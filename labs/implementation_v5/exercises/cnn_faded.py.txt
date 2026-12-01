@@ -1,0 +1,25 @@
+# N2 faded exercise. Copy to your own .py file; do not edit the reference solution.
+# Contract: x[N,C,H,W], w[O,C,Kh,Kw], stride>=1, padding>=0; no bias/dilation/groups.
+import numpy as np
+
+def cross_correlation(x, w, stride=1, padding=0):
+    n, c, h, width = x.shape
+    o, wc, kh, kw = w.shape
+    assert c == wc
+    oh = ...  # floor((H + 2P - Kh)/S) + 1
+    ow = ...
+    xp = ...  # pad only the last two axes
+    result = np.zeros((n, o, oh, ow))
+    for b in range(n):
+        for out_channel in range(o):
+            for i in range(oh):
+                for j in range(ow):
+                    patch = ...
+                    result[b, out_channel, i, j] = ...
+    return result
+
+# Next: derive dx/dw from an arbitrary dout, accumulate overlapping contributions
+# with +=, compare float64 gradients to torch.nn.functional.conv2d.
+# Self-check fixture: x=[[1,2],[3,4]], kernel=[[1,0],[0,-1]] -> output -3.
+# Max-pool exercise: [1,2;3,4] ->4, gradient routes to bottom-right for upstream1.
+# Tie case: declare a subgradient convention before comparing implementations.

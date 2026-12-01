@@ -1,0 +1,139 @@
+[
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      27,
+      "x"
+    ],
+    "resolution": "Primary sources now directly readable; specify binary partition, both directions, and empirical scope instead of universalizing no routing replay.",
+    "source_urls": [
+      "https://ringtech.notion.site/kpop",
+      "https://arxiv.org/html/2606.15079",
+      "https://areal-ai.io/docs/en/algorithms/grpo_series.html"
+    ]
+  },
+  {
+    "lesson_id": "u-tempo",
+    "path": [
+      "blocks",
+      7,
+      "cards",
+      0,
+      "p"
+    ],
+    "resolution": "Source figure depicts this comparison, not a universal requirement of GRPO.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "lesson_id": "u-tempo",
+    "path": [
+      "blocks",
+      7,
+      "cards",
+      1,
+      "p"
+    ],
+    "resolution": "Source figure does not prove PPO requires terminal trajectories.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "lesson_id": "u-tempo",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      1
+    ],
+    "resolution": "Primary reading confirms exact numbers; mark relative Score gains and preserve author attribution.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "lesson_id": "u-tempo",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      4
+    ],
+    "resolution": "Date the publication-status claim; remove unrelated IMO result from TEMPO evidence.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "lesson_id": "u-tempo",
+    "path": [
+      "blocks",
+      36,
+      "items",
+      4
+    ],
+    "resolution": "Sync summary with primary-confirmed numerical scope; avoid undated assertion that full paper has not appeared.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "lesson_id": "u-tempo",
+    "path": [
+      "blocks",
+      37,
+      "items",
+      0,
+      "t"
+    ],
+    "resolution": "Primary now read directly; old provenance asserted a user-provided HTML artifact auditor had not seen.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "lesson_id": "u-critic-map",
+    "path": [
+      "blocks",
+      20,
+      "qs",
+      3,
+      "exp"
+    ],
+    "resolution": "Original explanation implies TEMPO result only appeared in a chart caption without counts, contradicted by directly read primary experiments prose.",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "issue_id": "RL-NEW-001",
+    "lesson_id": "rl-bandits",
+    "resolution": "Applied fresh-review replacement; UCB rounding recomputed from ln(105).",
+    "status": "RESOLVED"
+  },
+  {
+    "issue_id": "RL-NEW-002",
+    "lesson_id": "rl-actor-critic",
+    "resolution": "Applied fresh-review replacement; UCB rounding recomputed from ln(105).",
+    "status": "RESOLVED"
+  },
+  {
+    "issue_id": "RL-NEW-003",
+    "lesson_id": "orl-cql",
+    "resolution": "Applied fresh-review replacement; UCB rounding recomputed from ln(105).",
+    "status": "RESOLVED"
+  },
+  {
+    "lesson_id": "g7-flextrap",
+    "resolution": "Toy hiện có mâu thuẫn về joint distribution: nếu mỗi nhánh có completion xác định khác nhau, quan sát completion ấy xác định nhánh hoàn toàn, không cho posterior0,99/0,01. Phép tính diversity đúng sau khi bỏ diễn giải Bayes không nhất quán.",
+    "status": "RESOLVED"
+  },
+  {
+    "lesson_id": "wm-physlaw",
+    "resolution": "Chỉ biết v_train≤2 chưa đủ xác định KNN trả22 vì dự đoán còn phụ thuộc x0 của hàng xóm, metric, scaling và k. Nêu một hàng xóm cụ thể để phép nhẩm đúng scope.",
+    "status": "RESOLVED"
+  }
+]

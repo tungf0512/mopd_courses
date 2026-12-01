@@ -1,0 +1,48 @@
+[
+  {
+    "old": "const frac=(p-1)/m;",
+    "new": "const frac=(p-1)/(m+p-1);",
+    "reason": "buildViz bubble: tránh điểm và phần trăm vượt100.",
+    "source_url": "https://arxiv.org/pdf/2104.04473"
+  },
+  {
+    "old": "Y((p-1)/mm)",
+    "new": "Y((p-1)/(mm+p-1))",
+    "reason": "buildViz bubble: sửa cả đường cong.",
+    "source_url": "https://arxiv.org/pdf/2104.04473"
+  },
+  {
+    "old": "tỉ lệ thời gian GPU rảnh (bubble) = (p−1)/m =",
+    "new": "tỉ lệ thời gian GPU rảnh (bubble) = (p−1)/(m+p−1) =",
+    "reason": "buildViz bubble: đúng nhãn mẫu số.",
+    "source_url": "https://arxiv.org/pdf/2104.04473"
+  },
+  {
+    "old": "BF16 giữ đúng 8-bit mũ của FP32 (cùng range, không cần loss scaling)",
+    "new": "BF16 có 8-bit mũ như FP32 (range normal gần tương đương, thường không cần loss scaling)",
+    "reason": "buildViz precision: bỏ tuyệt đối hóa.",
+    "source_url": "https://docs.pytorch.org/docs/2.15/amp.html"
+  },
+  {
+    "old": "FP8 đánh đổi cả hai để tăng gấp đôi tốc độ/giảm gấp đôi băng thông.",
+    "new": "FP8 giảm số byte mỗi phần tử; tốc độ thực tế phụ thuộc kernel, scaling và phần cứng.",
+    "reason": "Thông lượng khác băng thông vật lý.",
+    "source_url": ""
+  },
+  {
+    "old": "(bằng 1.0 khi chia đều hoàn hảo)",
+    "new": "(bằng 1.0 khi cả tải và xác suất trung bình đều uniform)",
+    "reason": "buildViz moe:mốc balancedphải nóiđủhai phân phối.",
+    "source_url": ""
+  },
+  {
+    "old": "Từ REINFORCE, trừ baseline không phụ thuộc action rồi xây group-relative advantage.",
+    "new": "Từ REINFORCE, phân biệt baseline độc lập action với trung bình nhóm chứa chính mẫu đang xét; đối chiếu leave-one-out và ảnh hưởng chuẩn hoá group-relative advantage.",
+    "reason": "Align retrieval prompts with corrected finite-group baseline and sequence-gradient scope."
+  },
+  {
+    "old": "Từ KL(student||teacher) trên student trajectories suy ra tín hiệu log-ratio khi dùng score-function.",
+    "new": "Suy ra log-ratio tại một prefix cố định, rồi giải thích vì sao gradient KL toàn sequence cần tính cả ảnh hưởng lên các prefix tương lai bằng reward-to-go.",
+    "reason": "Align retrieval prompts with corrected finite-group baseline and sequence-gradient scope."
+  }
+]

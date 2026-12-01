@@ -1,0 +1,113 @@
+# Build và kiểm tra v5 trên máy local
+
+Môi trường đã dùng: macOS 26.4 arm64, Python 3.13.2, Node.js 26.14.0.
+Các lệnh dưới đây chạy từ thư mục gốc repo. Node.js cần có trên `PATH` để kiểm tra JavaScript.
+
+## Cài môi trường
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+python -m pip check
+```
+
+Dependencies trực tiếp được ghim phiên bản trong `requirements-dev.txt`: pytest,
+Playwright, NumPy và PyTorch. Chromium do Playwright quản lý; không cần chỉ định
+`/usr/bin/chromium` hoặc thay đổi Chrome đang dùng hằng ngày. Xem thêm
+[hướng dẫn Playwright](https://playwright.dev/python/docs/intro).
+PyTorch được dùng cho toy MOPD; lab này có thể chạy bằng CPU trên máy Mac.
+
+## Build
+
+```bash
+# Build hoàn chỉnh vào bản latest; tự áp dụng các bản sửa cuối của v5.
+python source_and_tests/build_learning_science_v5.py
+
+# Build vào thư mục riêng để so sánh trước khi cập nhật latest.
+python source_and_tests/build_learning_science_v5.py --output build/mopd-v5.html
+```
+
+Đường dẫn mặc định được xác định từ vị trí script, không phụ thuộc thư mục hiện hành:
+
+- Nguồn: `versions/v4/mopd-course-research-edition-v4-learning-studio.html`.
+- Review nội dung: `curriculum_data/content_review/`, áp bởi `review_content_v5.py` sau patch và đăng ký R5–R14.
+- Kết quả: `latest/mopd-course-research-edition-v5-learning-science.html`.
+- Có thể chọn nguồn khác bằng `--source`; không cho ghi output đè lên source.
+- `patch_learning_science_v5.py` cung cấp hàm `patch_html` cho builder. Nếu cần
+  chạy riêng: `python source_and_tests/patch_learning_science_v5.py --input build/mopd-v5.html`.
+  Patch có thể chạy lại mà không nhân đôi nội dung.
+- `practical_curriculum_v5.py` áp bốn bài mới, phần thực hành và source pins từ `curriculum_data/implementation_v5/`, trước khi bộ đếm đăng ký bài. Nội dung lab được nhúng lúc build, không execute lúc build.
+
+Build hiện tái tạo HTML v5 đang lưu trong repo khớp từng byte. Quy trình vẫn dựa
+trên các điểm chèn trong HTML v4; khi đổi cấu trúc nguồn cần kiểm tra lại những điểm này.
+
+## Chạy kiểm tra
+
+```bash
+# Toàn bộ suite; tự khởi động và dừng HTTP server trên 127.0.0.1 với cổng trống.
+python -m pytest -q --junitxml=test-results/v5/results.xml
+
+# Smoke test nhanh với CDN thật, có xác nhận KaTeX render công thức.
+python -m pytest -q source_and_tests/test_learning_science_v5_quick.py --live-assets
+
+# Kiểm tra một HTML vừa build bằng cùng bộ browser tests.
+python -m pytest -q --course-html build/mopd-v5.html
+```
+
+Có thể gọi pytest bằng đường dẫn tuyệt đối tới `source_and_tests/` từ thư mục khác.
+Các giá trị `--course-html`, `--artifacts-dir`, `--source`, `--output` do người dùng
+truyền vào được tính theo thư mục hiện hành; các giá trị mặc định tính theo repo.
+
+Suite bao gồm:
+
+- Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
+  bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
+- Render toàn bộ 129 trang nội dung ở desktop 1366px và mobile 390px;
+  đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
+- Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
+- Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
+  tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
+- Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
+- Kiểm tra 127 bài có đủ phần giải thích và nguồn; ledger phủ 129 trang; chạy 155 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 129 trang không sinh lỗi KaTeX.
+- Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
+
+Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
+KaTeX được skip có chủ đích trong chế độ này; `--live-assets` bật kết nối thật.
+Các profile và dữ liệu thử nghiệm được tách khỏi trình duyệt cá nhân.
+
+Ảnh kiểm tra nằm trong `test-results/v5/`; khi test lỗi, suite lưu thêm ảnh
+và Playwright trace. Có thể xem trace bằng:
+
+```bash
+python -m playwright show-trace test-results/v5/ten-test.zip
+```
+
+## Phạm vi
+
+Suite kiểm tra website tĩnh và toy labs trên máy local. Không khởi động hoặc giả
+lập backend đăng nhập/đồng bộ; API server không nằm trong repo. Các GPU Lab
+nhúng trong bài được kiểm tra cú pháp và khả năng hiển thị, không chạy huấn luyện B300/8 GPU
+hay tái lập benchmark của các papers.
+
+Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` được gitignore.
+
+## Bộ đếm tiến độ đã được sửa
+
+Bộ đếm hiện có 127 bài có quiz, gồm HS/LS và R5–R14. Cả tử số và mẫu số dùng
+cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
+glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
+reload và giới hạn 100% trên desktop/mobile.
+
+Xem [bản đồ bổ sung RL và nguồn gốc](RL_FUNDAMENTALS_AUDIT.md). Nội dung R5–R14 ở
+`source_and_tests/rl_fundamentals_content.py`; các ví dụ NumPy ở
+`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite tự chạy cả 29 lab
+Python độc lập hiện có.
+
+Xem [báo cáo rà soát toàn khóa](COURSE_CONTENT_REVIEW.md) và bảng kiểm kê trước/sau trong `curriculum_data/MOPD_v5_Content_Review.csv`.
+
+## Snapshot nâng cấp thực hành
+
+Inventory hiện có129 trang nội dung,127 bài có quiz,155 ví dụ Python nhúng,28 GPU scripts và29 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](V5_IMPLEMENTATION_UPDATE.md). Bản test PASS cũ không áp dụng tự động cho source mới.

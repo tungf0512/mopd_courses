@@ -1,0 +1,159 @@
+{
+  "scope": "Static source review and original hand derivations, not an independent external scientific audit or runtime test suite.",
+  "records": [
+    {
+      "topic": "Vector calculus",
+      "source_url": "https://cs231n.github.io/optimization-2/",
+      "locator": "chain rule and vectorized backward",
+      "finding": "Use explicit variable/shape conventions; new numerical examples are original derivations, not measured results.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "K-means",
+      "source_url": "https://cs229.stanford.edu/notes_archive/cs229-notes7a.pdf",
+      "locator": "Lloyd objective and assignment/mean steps",
+      "finding": "Coordinate-wise nonincrease is scoped to declared Euclidean objective; empty-cluster/tie choices are stated.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "GMM",
+      "source_url": "https://cs229.stanford.edu/notes_archive/cs229-notes7b.pdf",
+      "locator": "responsibilities and weighted parameter updates",
+      "finding": "Keep old parameters fixed in E-step and responsibilities fixed in M-step; new E/M numerical examples explicitly separated.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "EM scope",
+      "source_url": "https://cs229.stanford.edu/notes_archive/cs229-notes8.pdf",
+      "locator": "Jensen/lower-bound derivation",
+      "finding": "Exact EM monotonicity does not imply global optimality or every approximate neural update; objective changes are declared.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "HMM",
+      "source_url": "https://web.stanford.edu/~jurafsky/slp3/A.pdf",
+      "locator": "forward/backward/Viterbi/Baum-Welch",
+      "finding": "Distinguish likelihood, smoothing, joint MAP and fixed-length/no-end-state convention; original counterexample and toy given.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "GRPO motivation",
+      "source_url": "https://arxiv.org/html/2402.03300v3",
+      "locator": "4.1 From PPO to GRPO",
+      "finding": "Critic replacement and resource motivation are historical paper claims; no universal ranking over PPO inferred.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "nanochat tokenizer",
+      "source_url": "https://github.com/karpathy/nanochat/blob/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd/nanochat/tokenizer.py",
+      "locator": "RustBPETokenizer, render_conversation, render_for_completion",
+      "finding": "Special tokens/rendered supervision mask differ from the deliberately simpler byte-codec lab.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "nanochat GPT",
+      "source_url": "https://github.com/karpathy/nanochat/blob/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd/nanochat/gpt.py",
+      "locator": "module header, GPTConfig, norm, apply_rotary_emb",
+      "finding": "Untied heads, QK norm, rotary convention and activation differ from the original TinyGPT reference; no checkpoint compatibility claim.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "nanochat batching/inference",
+      "source_url": "https://github.com/karpathy/nanochat/tree/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd/nanochat",
+      "locator": "dataloader.py and engine.py code excerpts",
+      "finding": "Trace IDs/labels/positions/state; do not claim every SFT/RL or tool execution path has been audited.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "verl dispatch/update",
+      "source_url": "https://github.com/verl-project/verl/blob/ad1bc16836ad07ac349598a1ae1ad26a6c8ada2f/verl/trainer/ppo/v1/trainer_base.py",
+      "locator": "_step_once, _compute_advantage, _update_actor; main_ppo.py and trainer_sync.py hooks",
+      "finding": "Mapped selected V1/sync path; old ray_trainer.py path is absent at this tree. No distributed runtime started.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "verl group convention",
+      "source_url": "https://github.com/verl-project/verl/blob/ad1bc16836ad07ac349598a1ae1ad26a6c8ada2f/verl/trainer/ppo/core_algos.py",
+      "locator": "compute_grpo_outcome_advantage",
+      "finding": "Selected function uses sample std plus epsilon and singleton mean0/std1. Worksheet uses explicit population std and zero-singleton fallback.",
+      "status": "SOURCE_EXCERPT_REVIEWED",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "topic": "B1 projection",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "a=(1,2), b=(2,0): w=2/5; projection=(.4,.8); residual=(1.6,-.8); a dot residual=0.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "B7 gradients",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "A=[[1,2],[0,1]], theta=[1,-1], b=[0,1]: residual=[-1,-2], L=2.5, gradient=[-1,-4], H=[[1,2],[2,5]].",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "B7 JVP/VJP",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "At x=[2,3], J=[[3,2],[4,1]], v=[1,-1], u=[2,-1]: Jv=[1,3], J^T u=[2,3]; inner-product identity=-1.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "F1/M1 probability",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "4 successes/1 failure and Beta(2,2) -> Beta(6,3), mean2/3, Var(p)=1/45, predictive Var=2/9, E[p(1-p)]=1/5.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "CL1 hand step",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "Points[0,2,8,10], centers[0,8] ->[1,9], objective8->4; keep-empty policy stated.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "CL2 weighted example",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "x[-1,1], fixed responsibilities[[.8,.2],[.2,.8]] -> weights[.5,.5], means[-.6,.6], variances[.64,.64]. Not claimed to be the previous E-step output.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "CL3 forward",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "Three alpha rows [.3,.04], [.113,.1026], [.06007,.009546]; likelihood .069616, path AAA mass .03675.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "CL3 MAP counterexample",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "Joint[AA=.24,AB=.36,BA=.396,BB=.004]; marginal modes AA, joint MAP BA.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "PPO worksheet",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "Population-std A=[1,-1], ratio rows[1.3,.7], epsilon.2: positive mean .95, negative mean -1.05 -> policy loss .05.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "GAE boundary",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "delta4.6, next episode delta100, gamma.9: correct trace4.6; leaked trace49.6 at lambda.5 or94.6 at lambda1.",
+      "execution": "NOT_A_CODE_RUN"
+    },
+    {
+      "topic": "Scaling units",
+      "status": "AUTHOR_HAND_DERIVATION",
+      "finding": "C=6ND at N=1e8,D=2e9 ->1.2e18; double N under same C halves D, not proof of optimality.",
+      "execution": "NOT_A_CODE_RUN"
+    }
+  ]
+}

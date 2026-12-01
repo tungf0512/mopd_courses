@@ -2,6 +2,14 @@
 
 **Bắt đầu:** mở `latest/mopd-course-research-edition-v5-learning-science.html` trong trình duyệt.
 
+**Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
+
+Bản v5 hiện có thêm **R5–R14 — RL Fundamentals**, 129 trang nội dung và bộ đếm 127 bài có quiz. Xem [bản rà soát kiến thức RL](docs/RL_FUNDAMENTALS_AUDIT.md).
+
+Ở snapshot trước, đã [rà soát toàn bộ nội dung v5](docs/COURSE_CONTENT_REVIEW.md), mở rộng 69 bài và bổ sung kiểm tra độ đầy đủ, công thức, ví dụ Python.
+
+Đã [triển khai kế hoạch cải thiện nội dung](docs/V5_IMPLEMENTATION_UPDATE.md): thêm B7/CL1–CL3, mở rộng 42 trang, 12 lab mới và các bài tập/source walkthrough/project. **Bản cập nhật này không chạy bộ test theo yêu cầu.** [Kế hoạch](docs/CONTENT_IMPROVEMENT_PLAN.md) · [Backlog 16 đầu việc](curriculum_data/MOPD_v5_Improvement_Backlog.csv).
+
 Thư mục:
 - `latest/` — website phiên bản mới nhất, có Learning Science v5.
 - `versions/` — bản gốc và các phiên bản Research Edition v1–v4 để đối chiếu.

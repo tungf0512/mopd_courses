@@ -1,0 +1,14 @@
+# R4/Chapter2 worksheet, intentionally incomplete and not an executable lab.
+# Rewards[response], groups[response], logp/old_logp/mask[response,time].
+# Declare population std (worksheet) or sample std (selected upstream function).
+adv = ...
+ratio = ...  # old_logp is frozen, current logp carries gradient
+surrogate = ...
+loss = ...  # document per-response mean vs global-token mean
+
+# Hand oracle: two responses, rewards [1,0], population-std advantage [+1,-1].
+# Both have two valid tokens; each ratio row [1.3,.7], epsilon=.2, beta=0.
+# Positive row surrogate [1.2,.7]; negative row [-1.3,-.8]. Policy loss=.05.
+# Add padding whose values are huge: loss/gradient must not change.
+# Constant reward and singleton handling are separate design choices.
+# A KL term may have nonzero gradient when the relative-reward signal is zero.

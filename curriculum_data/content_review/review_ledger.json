@@ -1,0 +1,3536 @@
+[
+  {
+    "id": "roadmap",
+    "status": "CORRECTED_SCOPE_AND_LINKS",
+    "needs_depth": false,
+    "issues": [
+      "Danh sách nguồn có nhiều entry chưa có link.",
+      "Một số status nói modules chưa được dựng đã lỗi thời.",
+      "RLVR claim thiếu scope benchmark."
+    ],
+    "instructional_words_before": 489,
+    "instructional_words_after": 1087,
+    "expanded": true,
+    "correction_count": 6,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P01",
+        "P16"
+      ]
+    }
+  },
+  {
+    "id": "learning-science",
+    "status": "REVIEWED_AND_EXPANDED",
+    "needs_depth": true,
+    "issues": [
+      "Bài cũ thiên về protocol, thiếu worked numerical example đủ bước."
+    ],
+    "instructional_words_before": 669,
+    "instructional_words_after": 1228,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P01",
+        "P14"
+      ]
+    }
+  },
+  {
+    "id": "learning-science-lab",
+    "status": "REVIEWED",
+    "needs_depth": false,
+    "issues": [],
+    "instructional_words_before": 1018,
+    "instructional_words_after": 1297,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P01",
+        "P14",
+        "P16"
+      ]
+    }
+  },
+  {
+    "id": "resources",
+    "status": "CORRECTED_LINKS_AND_SCOPE",
+    "needs_depth": false,
+    "issues": [
+      "Hai liên kết Notion trả404.",
+      "Câu nói chưa có systems chapters đã lỗi thời.",
+      "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
+    ],
+    "instructional_words_before": 387,
+    "instructional_words_after": 1531,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P13",
+        "P14"
+      ]
+    }
+  },
+  {
+    "id": "sys-accounting",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          4,
+          "whole"
+        ],
+        "finding": "6 ND không phải đếm chính xác mọi kiến trúc.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          4,
+          "read",
+          1,
+          "d"
+        ],
+        "finding": "Original nói cả untied head trong một Vd, thiếu một bản.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          6,
+          "x"
+        ],
+        "finding": "16 byte bao gồm parameter/gradient/master; moment Adam riêng là 8 byte.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "solution"
+        ],
+        "finding": "16 N là model states; Adam moments riêng 8 N.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "explain"
+        ],
+        "finding": "Sửa nhãn bộ nhớ và giải thích sai số ước lượng.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          7,
+          "x"
+        ],
+        "finding": "Tách absorption/rounding khỏi underflow.",
+        "source_url": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+      },
+      {
+        "path": [
+          "blocks",
+          15,
+          "x"
+        ],
+        "finding": "Không có nguồn trực tiếp cho range phổ quát.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          16,
+          "items",
+          2
+        ],
+        "finding": "Bỏ range không có phạm vi.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 594,
+    "instructional_words_after": 1171,
+    "expanded": true,
+    "correction_count": 8,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P11",
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "sys-inference",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          6,
+          "x"
+        ],
+        "finding": "Số 20–35% không được source pairing hỗ trợ.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "intuition"
+        ],
+        "finding": "Nhầm bảo đảm phân phối với tốc độ.",
+        "source_url": "https://arxiv.org/abs/2302.01318"
+      },
+      {
+        "path": [
+          "blocks",
+          14,
+          "x"
+        ],
+        "finding": "Điều kiện roofline và đánh đổi latency.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"
+      },
+      {
+        "path": [
+          "blocks",
+          19,
+          "items",
+          0
+        ],
+        "finding": "Đồng bộ summary với điều kiện.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          16,
+          "code"
+        ],
+        "finding": "Reset peak theo từng cấu hình, tránh peak tích lũy.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          0,
+          "why"
+        ],
+        "finding": "Không khẳng định phầnlớn chi phí lifetime cho mọiLLM.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 927,
+    "instructional_words_after": 1057,
+    "expanded": true,
+    "correction_count": 6,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P06"
+      ]
+    }
+  },
+  {
+    "id": "sys-precision",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "lede"
+        ],
+        "finding": "Bỏ hứa tăng tốc gấp đôi miễn phí.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          4,
+          "cards",
+          0,
+          "p"
+        ],
+        "finding": "Normal không phải min representable.",
+        "source_url": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+      },
+      {
+        "path": [
+          "blocks",
+          4,
+          "cards",
+          1,
+          "p"
+        ],
+        "finding": "BF16 không miễn nhiễm lỗi số.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/amp.html"
+      },
+      {
+        "path": [
+          "blocks",
+          6,
+          "x"
+        ],
+        "finding": "10^-7 không tự động bằng 0 trong FP16.",
+        "source_url": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "solution"
+        ],
+        "finding": "Dùng số thật khác0 dưới tiny để chứng minh subnormal.",
+        "source_url": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "explain"
+        ],
+        "finding": "Sửa diễn giải trực tiếp theo code.",
+        "source_url": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+      },
+      {
+        "path": [
+          "blocks",
+          15,
+          "x"
+        ],
+        "finding": "Reflist không có nguồn hỗ trợ claim DeepSeek-V4 MXFP4; chỉ giữ V3 đã mở.",
+        "source_url": "https://arxiv.org/html/2412.19437v2"
+      },
+      {
+        "path": [
+          "blocks",
+          16,
+          "items",
+          3
+        ],
+        "finding": "Loại claim V4 chưa có source pairing.",
+        "source_url": "https://arxiv.org/html/2412.19437v2"
+      },
+      {
+        "path": [
+          "blocks",
+          18,
+          "qs",
+          1,
+          "opts",
+          1
+        ],
+        "finding": "Đồng bộ quiz; không nói gradient không thể underflow.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/amp.html"
+      },
+      {
+        "path": [
+          "blocks",
+          18,
+          "qs",
+          1,
+          "exp"
+        ],
+        "finding": "Bỏ tuyệt đối hóa.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/amp.html"
+      },
+      {
+        "path": [
+          "blocks",
+          18,
+          "qs",
+          3,
+          "opts",
+          1
+        ],
+        "finding": "Đồng bộ quiz; không nói gradient không thể underflow.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/amp.html"
+      },
+      {
+        "path": [
+          "blocks",
+          18,
+          "qs",
+          3,
+          "exp"
+        ],
+        "finding": "Bỏ tuyệt đối hóa.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/amp.html"
+      },
+      {
+        "path": [
+          "blocks",
+          8,
+          "x"
+        ],
+        "finding": "Phân biệt kích thước phần tử, peak FLOP và băng thông vật lý.",
+        "source_url": "https://arxiv.org/abs/2209.05433"
+      },
+      {
+        "path": [
+          "blocks",
+          18,
+          "qs",
+          4,
+          "exp"
+        ],
+        "finding": "Đồng bộ quiz, bỏ hứa gấpđôi tốcđộ/băngthông.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 540,
+    "instructional_words_after": 935,
+    "expanded": true,
+    "correction_count": 15,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "sys-parallel",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          5,
+          "tex"
+        ],
+        "finding": "Mẫu số thời gian lý tưởng khác thời gian thực.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          5,
+          "whole"
+        ],
+        "finding": "Phân biệt hai đại lượng.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          5,
+          "origin"
+        ],
+        "finding": "1 F1 B không tự giảm hệ số bubble theo paper.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "prompt"
+        ],
+        "finding": "Đồng bộ code với định nghĩa.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "solution"
+        ],
+        "finding": "Original in ra300% rảnh cho p4,m1.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "explain"
+        ],
+        "finding": "Tính số nhất quán.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          3,
+          "opts",
+          1
+        ],
+        "finding": "Đồng bộ quiz.",
+        "source_url": "https://arxiv.org/pdf/2104.04473"
+      },
+      {
+        "path": [
+          "blocks",
+          5,
+          "intuition"
+        ],
+        "finding": "Đồng bộ hai định nghĩa.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          3,
+          "exp"
+        ],
+        "finding": "Quiz cần phân biệt mẫu số.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 671,
+    "instructional_words_after": 1007,
+    "expanded": true,
+    "correction_count": 9,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "sys-scaling",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          3,
+          "x"
+        ],
+        "finding": "Bỏ đánh giá tuyệt đối Kaplan tính sai.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          2,
+          "read",
+          2,
+          "d"
+        ],
+        "finding": "Không biến tham số fit thành định lý về giới hạn.",
+        "source_url": "https://arxiv.org/pdf/2203.15556"
+      },
+      {
+        "path": [
+          "blocks",
+          2,
+          "origin"
+        ],
+        "finding": "Dạng Chinchilla bị gán nhầm Kaplan.",
+        "source_url": "https://arxiv.org/pdf/2203.15556"
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          3,
+          "opts",
+          1
+        ],
+        "finding": "Đồng bộ quiz với thực nghiệm.",
+        "source_url": "https://arxiv.org/pdf/2203.15556"
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          3,
+          "exp"
+        ],
+        "finding": "Tránh extrapolation quá scope.",
+        "source_url": "https://arxiv.org/pdf/2203.15556"
+      },
+      {
+        "path": [
+          "blocks",
+          7,
+          "explain"
+        ],
+        "finding": "Phân biệt quy tắc xấp xỉ với định luật phổ quát.",
+        "source_url": "https://arxiv.org/pdf/2203.15556"
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "expect"
+        ],
+        "finding": "Bỏ hứa benchmark và suy ra entropy từ ít điểm.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 837,
+    "instructional_words_after": 1276,
+    "expanded": true,
+    "correction_count": 7,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P11",
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "sys-dpo",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          6,
+          "intuition"
+        ],
+        "finding": "Mâu thuẫn với mục cạm bẫy và không phải guarantee đơn điệu.",
+        "source_url": "https://huggingface.co/docs/trl/dpo_trainer"
+      },
+      {
+        "path": [
+          "blocks",
+          8,
+          "x"
+        ],
+        "finding": "DPO không bị cấm dùng verifier; tương đối empirical so với PPO.",
+        "source_url": "https://arxiv.org/html/2305.18290v2"
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "solution"
+        ],
+        "finding": "Stable logistic loss tránh overflow/inf với margin âm lớn.",
+        "source_url": "https://huggingface.co/docs/trl/dpo_trainer"
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 778,
+    "instructional_words_after": 974,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "math-dist",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          6,
+          "read",
+          2,
+          "d"
+        ],
+        "finding": "Original dùng CHỈ độc lập nhưng pairwise uncorrelated cũng đủ.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 578,
+    "instructional_words_after": 1106,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P02",
+        "P09"
+      ]
+    }
+  },
+  {
+    "id": "math-ineq",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          8,
+          "x"
+        ],
+        "finding": "CLT cần nêu iid/regularity và biến chuẩn hoá, không phải mọi tập biến độc lập.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          14,
+          "x"
+        ],
+        "finding": "64% không phải gần chắc chắn; union bound chỉ cận trên.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          1,
+          "opts",
+          1
+        ],
+        "finding": "Đồng bộ quiz xác suất.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          3,
+          "q"
+        ],
+        "finding": "Bổ sung giả định quiz.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "solution"
+        ],
+        "finding": "Skewness minh hoạ dùng moment chuẩn hoá NumPy, tránh dependency SciPy không khai báo.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 499,
+    "instructional_words_after": 854,
+    "expanded": true,
+    "correction_count": 6,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "math-markov",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          8,
+          "x"
+        ],
+        "finding": "Sửa hệ số sai và phạm vi đối xứng.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          14,
+          "items",
+          1
+        ],
+        "finding": "Sai scope stationary vs occupancy.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          3,
+          "origin"
+        ],
+        "finding": "Tách tồn tại, duy nhất và hội tụ.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          11,
+          "x"
+        ],
+        "finding": "Giới hạn phát biểu phổ; Jordan và norm constants.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 552,
+    "instructional_words_after": 1005,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "math-puzzle",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          10,
+          "x"
+        ],
+        "finding": "37% asymptotic, không đúng mọi n.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          15,
+          "x"
+        ],
+        "finding": "Edge=1−2 p=.02, khác1 điểm phần trăm xác suất.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 666,
+    "instructional_words_after": 1077,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "lab-b300",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          13,
+          "x"
+        ],
+        "finding": "Driver không nằm trong container như câu gốc.",
+        "source_url": "https://docs.nvidia.com/deeplearning/frameworks/user-guide/index.html"
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 918,
+    "instructional_words_after": 931,
+    "expanded": false,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "pt-tensor",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          9,
+          "tex"
+        ],
+        "finding": "Roofline là upper bound, không đẳng thức hiệu năng thực.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 544,
+    "instructional_words_after": 1033,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P04"
+      ]
+    }
+  },
+  {
+    "id": "pt-train",
+    "status": "REVIEWED",
+    "issues": [],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 431,
+    "instructional_words_after": 1036,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P04"
+      ]
+    }
+  },
+  {
+    "id": "pt-perf",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          5,
+          "x"
+        ],
+        "finding": "SDPA không đảm bảo FlashAttention và bitwise identical.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"
+      },
+      {
+        "path": [
+          "blocks",
+          11,
+          "code"
+        ],
+        "finding": "Không tích lũy gradient suốt warmup/benchmark khi mô tả mỗi bước riêng.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          14,
+          "qs",
+          1,
+          "opts",
+          1
+        ],
+        "finding": "Đồng bộ quiz điều kiện backend.",
+        "source_url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"
+      },
+      {
+        "path": [
+          "blocks",
+          11,
+          "expect"
+        ],
+        "finding": "Bỏ benchmark/time unsupported.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 462,
+    "instructional_words_after": 901,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "pt-dist",
+    "status": "REVIEWED",
+    "issues": [],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 542,
+    "instructional_words_after": 924,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "n-ml",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          8,
+          "x"
+        ],
+        "finding": "Không bắt buộc nghịch đảo; logistic feature map.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          15,
+          "map",
+          1,
+          "d"
+        ],
+        "finding": "Không biến noise population thành train-loss lower bound.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 893,
+    "instructional_words_after": 1036,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P08",
+        "P09"
+      ]
+    }
+  },
+  {
+    "id": "n-dl",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          3,
+          "origin"
+        ],
+        "finding": "Định lý universal approximation cần compact/activation assumptions.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          12,
+          "x"
+        ],
+        "finding": "Bỏ recipe mọi model theo đúng He/init norm.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 765,
+    "instructional_words_after": 1353,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P04"
+      ]
+    }
+  },
+  {
+    "id": "n-moe",
+    "status": "REVIEWED",
+    "issues": [],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 706,
+    "instructional_words_after": 882,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "n-diff",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          8,
+          "whole"
+        ],
+        "finding": "Đường conditional khác marginal ODE.",
+        "source_url": "https://arxiv.org/abs/2209.03003"
+      },
+      {
+        "path": [
+          "blocks",
+          8,
+          "intuition"
+        ],
+        "finding": "Tránh kết luận1-step exact từ linear interpolation.",
+        "source_url": "https://arxiv.org/abs/2209.03003"
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          1,
+          "opts",
+          1
+        ],
+        "finding": "Quiz cũ khẳng định học đường thẳng.",
+        "source_url": "https://arxiv.org/abs/2209.03003"
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          1,
+          "exp"
+        ],
+        "finding": "Đồng bộ lời giải.",
+        "source_url": "https://arxiv.org/abs/2209.03003"
+      },
+      {
+        "path": [
+          "blocks",
+          14,
+          "expect"
+        ],
+        "finding": "Bỏ benchmark1 phút và guarantee5 step.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 791,
+    "instructional_words_after": 1024,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "n-llm",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          10,
+          "code"
+        ],
+        "finding": "Default tied Embedding std1 không khớp kỳ vọng loss≈lnV; init scale nhỏ rõ ràng, eval trước sinh.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "expect"
+        ],
+        "finding": "Không gán số benchmark không tái lập.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 548,
+    "instructional_words_after": 1243,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P05",
+        "P06",
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "n-reason",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          13,
+          "map",
+          0,
+          "d"
+        ],
+        "finding": "Không thể kết luận causal effect CoT từ 2 confoundedconfigs.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          13,
+          "expect"
+        ],
+        "finding": "Bỏ guarantee tăng accuracy; giới hạn parser.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 807,
+    "instructional_words_after": 804,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "fw-mldl",
+    "status": "REVIEWED",
+    "issues": [],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 430,
+    "instructional_words_after": 1020,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P08"
+      ]
+    }
+  },
+  {
+    "id": "fw-rl",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          8,
+          "x"
+        ],
+        "finding": "Baseline same-trajectory gây bias; nêu mục tiêu hữu hạn.",
+        "source_url": "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/"
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "code"
+        ],
+        "finding": "Baseline độc lập episode hiện tại, discountγ^t cho mục tiêu tổng discounted return.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          10,
+          "map",
+          2,
+          "d"
+        ],
+        "finding": "Đồng bộ map code.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          13,
+          "qs",
+          2,
+          "q"
+        ],
+        "finding": "Đồng bộ quiz baseline.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          13,
+          "qs",
+          2,
+          "opts",
+          1
+        ],
+        "finding": "Độc lập chứ không guarantee variance giảm.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          13,
+          "qs",
+          2,
+          "exp"
+        ],
+        "finding": "Tránh variance guarantee.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 411,
+    "instructional_words_after": 902,
+    "expanded": true,
+    "correction_count": 7,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "fw-post",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          12,
+          "code"
+        ],
+        "finding": "Ghim objective/KL; parser không fallback last number, đòi1 answer đúng cúpháp cuối completion; chặn nhiều/nestedtags.",
+        "source_url": "https://huggingface.co/docs/trl/grpo_trainer"
+      },
+      {
+        "path": [
+          "blocks",
+          12,
+          "map",
+          3,
+          "d"
+        ],
+        "finding": "Scale reward phụ không bảo đảm tránh hack.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          12,
+          "expect"
+        ],
+        "finding": "Bỏ benchmark không kiểm chứng và nói rõ configs.",
+        "source_url": "https://huggingface.co/docs/trl/grpo_trainer"
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 620,
+    "instructional_words_after": 1417,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P12"
+      ]
+    }
+  },
+  {
+    "id": "foundations",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          11,
+          "x"
+        ],
+        "finding": "Không đồng nhất mọi OPD với thuật toán RL.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          19,
+          "items",
+          0
+        ],
+        "finding": "Sửa generalization không có nguồn, đối lập R1 lengthgrowth.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          22,
+          "cards",
+          0,
+          "p"
+        ],
+        "finding": "Giảm sai lệch khác giải quyết hoàn toàn.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          22,
+          "cards",
+          1,
+          "p"
+        ],
+        "finding": "Dense signal không tự giải quyết credit assignment.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          22,
+          "cards",
+          2,
+          "p"
+        ],
+        "finding": "LoRA rank không bounddistance.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 962,
+    "instructional_words_after": 1015,
+    "expanded": false,
+    "correction_count": 6,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g1-prob",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          22,
+          "x"
+        ],
+        "finding": "Không suy ý nghĩa khácbiệt từCI của1 accuracy.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          23,
+          "x"
+        ],
+        "finding": "iid đủ không cần thiết.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1302,
+    "instructional_words_after": 1565,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P02",
+        "P09",
+        "P10"
+      ]
+    }
+  },
+  {
+    "id": "g1-info",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          25,
+          "x"
+        ],
+        "finding": "Bỏ benchmark vô nguồn và phân biệt train/population.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1115,
+    "instructional_words_after": 1102,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g1-grad",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          6,
+          "solution"
+        ],
+        "finding": "Mean của chính batchgây bias hệ số(N−1)/N; dùng analytic independentbaseline trong demo.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          4,
+          "x"
+        ],
+        "finding": "Baseline unbiased không đồngnghĩa luôn giảm variance.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          3,
+          "intuition"
+        ],
+        "finding": "Không có theorem phổquát.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          6,
+          "explain"
+        ],
+        "finding": "Không để lời giải cũ phủ nhận lỗi bias được sửa.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1229,
+    "instructional_words_after": 1415,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P03"
+      ]
+    }
+  },
+  {
+    "id": "g1-optim",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          27,
+          "qs",
+          0,
+          "q"
+        ],
+        "finding": "Không có largestlr=.2; cần<.2.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          20,
+          "x"
+        ],
+        "finding": "Gradientclipping khác boundAdamparameterstep.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1357,
+    "instructional_words_after": 1511,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P03"
+      ]
+    }
+  },
+  {
+    "id": "g1-backprop",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          4,
+          "whole"
+        ],
+        "finding": "Phân biệt variance/secondmoment.",
+        "source_url": "https://arxiv.org/abs/1502.01852"
+      },
+      {
+        "path": [
+          "blocks",
+          19,
+          "whole"
+        ],
+        "finding": "Identitypath không guaranteeno cancellation.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          28,
+          "qs",
+          1,
+          "exp"
+        ],
+        "finding": "Quiz cũ nói không cầnqua tíchmatrices.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          19,
+          "tex"
+        ],
+        "finding": "Dùng recursion gradient cột để tránh tích Jacobian viết sai thứ tự.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1141,
+    "instructional_words_after": 1341,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P03",
+        "P04"
+      ]
+    }
+  },
+  {
+    "id": "g1-attn",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          26,
+          "qs",
+          4,
+          "q"
+        ],
+        "finding": "Bậc2 chỉ càiđặt vật lýhoá; FlashAttention ngoại lệ.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          20,
+          "x"
+        ],
+        "finding": "Không suy NoPE bất khả thi từ permutation equivariance không mask.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1107,
+    "instructional_words_after": 1394,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P05"
+      ]
+    }
+  },
+  {
+    "id": "g1-block",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          8,
+          "intuition"
+        ],
+        "finding": "Relative-position identity không phải monotonic decay/perfect extrapolation guarantee.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1219,
+    "instructional_words_after": 1629,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P05"
+      ]
+    }
+  },
+  {
+    "id": "g1-sampling",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          3,
+          "intuition"
+        ],
+        "finding": "PPLkhôngbị chặntrênbởiV.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          13,
+          "x"
+        ],
+        "finding": "Narrowguarantees.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          9,
+          "solution"
+        ],
+        "finding": "Hàmtrảdistributionkhônglàm tròncómấttổng1;chỉroundkhiin.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          21,
+          "x"
+        ],
+        "finding": "Thêm điều kiện support; tránh hứa framework tự sửa chính xác mọi truncatedsampling.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          26,
+          "items",
+          0
+        ],
+        "finding": "Đồng bộ summary với narrow claim.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          26,
+          "items",
+          3
+        ],
+        "finding": "Dịch máy không chỉ có một đáp án đúng.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 1266,
+    "instructional_words_after": 1448,
+    "expanded": true,
+    "correction_count": 7,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P05",
+        "P06"
+      ]
+    }
+  },
+  {
+    "id": "b-linalg",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          11,
+          "intuition"
+        ],
+        "finding": "Nêu norm trong định lý xấp xỉ tốt nhất.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 805,
+    "instructional_words_after": 1030,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P02",
+        "P08"
+      ]
+    }
+  },
+  {
+    "id": "b-token",
+    "status": "REVIEWED",
+    "issues": [],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 652,
+    "instructional_words_after": 1357,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P06",
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "b-general",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          13,
+          "explain"
+        ],
+        "finding": "Thựcchạy NumPy2.5.5; sửa con sốkhông khớpcode.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 810,
+    "instructional_words_after": 948,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P11"
+      ]
+    }
+  },
+  {
+    "id": "b-sft",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          17,
+          "x"
+        ],
+        "finding": "Rankkhông chặn norm/KL.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          20,
+          "qs",
+          0,
+          "exp"
+        ],
+        "finding": "Đồng bộ quiz lập luận.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          18,
+          "items",
+          2
+        ],
+        "finding": "Thu hẹp kết luận empirical và bỏ normbound.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 830,
+    "instructional_words_after": 923,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "b-moe",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          9,
+          "x"
+        ],
+        "finding": "Balanced1 không globalminimum; V3 vẫn cóauxloss.",
+        "source_url": "https://arxiv.org/html/2412.19437v2"
+      },
+      {
+        "path": [
+          "blocks",
+          17,
+          "qs",
+          2,
+          "exp"
+        ],
+        "finding": "Sửa quizglobalmin.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          12,
+          "explain"
+        ],
+        "finding": "Không bảo đảm exactly1/histogramđều.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          15,
+          "items",
+          1
+        ],
+        "finding": "Đồng bộ summary V3 với báo cáo gốc.",
+        "source_url": "https://arxiv.org/html/2412.19437v2"
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 638,
+    "instructional_words_after": 885,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "b-reward",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "path": [
+          "blocks",
+          15,
+          "items",
+          0
+        ],
+        "finding": "Sửa cơ chế hack sai khi lastnumberchỉ chấm1 số.",
+        "source_url": ""
+      },
+      {
+        "path": [
+          "blocks",
+          15,
+          "items",
+          1
+        ],
+        "finding": "Không có hệ số phổquát chốnghack.",
+        "source_url": ""
+      }
+    ],
+    "needs_depth": true,
+    "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
+    "instructional_words_before": 791,
+    "instructional_words_after": 991,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "b-calculus",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1163,
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P03"
+      ]
+    },
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+  },
+  {
+    "id": "cl-kmeans",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1248,
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P08"
+      ]
+    },
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+  },
+  {
+    "id": "cl-em",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1153,
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P09"
+      ]
+    },
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+  },
+  {
+    "id": "cl-hmm",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1086,
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P10"
+      ]
+    },
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+  },
+  {
+    "id": "rl-basics",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "RL bị mở rộng thành toàn bộ post-training; convergence thiếu reward bound; pure text MDP cần scope không bao gồm tool environments."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1680,
+    "instructional_words_after": 1692,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-value",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Standardized return std không chứng minh gradient variance giảm; group self-baseline có bias; GAE endpoint cần terminal; contraction cần γ<1."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1199,
+    "instructional_words_after": 1208,
+    "expanded": false,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-pg",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "REINFORCE backward lỗi thiếu requires_grad; giảm return thấp thành gradient âm là sai nếu return dương; sum/mean token và discounted weights cần scope."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 955,
+    "instructional_words_after": 1156,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07"
+      ]
+    }
+  },
+  {
+    "id": "rl-ppo",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "PPO clip không hard bound ratio/KL/20%; tùy ý baseline không luôn giảm variance; quiz IS không sửa occupancy; return-minus-V chỉ là advantage estimate."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1273,
+    "instructional_words_after": 1630,
+    "expanded": true,
+    "correction_count": 11,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07",
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "rl-bandits",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 509,
+    "instructional_words_after": 931,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-dp",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 417,
+    "instructional_words_after": 899,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-td",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 430,
+    "instructional_words_after": 846,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-control",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 423,
+    "instructional_words_after": 879,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-dqn",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 422,
+    "instructional_words_after": 869,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-actor-critic",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 486,
+    "instructional_words_after": 1044,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07"
+      ]
+    }
+  },
+  {
+    "id": "rl-continuous",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 430,
+    "instructional_words_after": 853,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-pomdp",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 410,
+    "instructional_words_after": 855,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-shaping",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 514,
+    "instructional_words_after": 875,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rl-evaluation",
+    "status": "EXPANSION_PROPOSED",
+    "issues": [],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 539,
+    "instructional_words_after": 1010,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P12"
+      ]
+    }
+  },
+  {
+    "id": "orl-intro",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "CQL card nhầm upper bound; offline training không cấm simulator evaluation; on-policy không bảo đảm sửa lỗi reward/teacher."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 844,
+    "instructional_words_after": 880,
+    "expanded": false,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "orl-bc",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "BC không có universal behavior ceiling; Q normalization không bảo đảm một α cho mọi task; DAgger/OPD là analogy có điều kiện."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 659,
+    "instructional_words_after": 987,
+    "expanded": true,
+    "correction_count": 8,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "orl-cql",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Pointwise Q lower bound bị khẳng định sai cho lifted-data objective; gap-expanding là expected distributions; mọi neural run/action không được safety guarantee."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 650,
+    "instructional_words_after": 1146,
+    "expanded": true,
+    "correction_count": 10,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "orl-iql",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Code comment đảo asymmetry; in-sample value training không khóa actor support; tổng quát hóa có thể vượt behavior return."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 643,
+    "instructional_words_after": 942,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "orl-seem",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Scalar s không phải SEEM: generator là s−1; theorem cần critical-point/kernel/policy conditions; LayerNorm empirical không no-bias mọi task."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 922,
+    "instructional_words_after": 957,
+    "expanded": false,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "orl-data",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Resampling là đổi objective, không tự là unbiased IS; positive support lý thuyết không đảm bảo every batch/deployment no OOD; priority formula generic không đúng nguyên ODPR."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 646,
+    "instructional_words_after": 979,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "wm-intro",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Error không universal exponential/monotonic; WorldModels dream không cần decode pixels để policy act; toy ratios chỉ số ví dụ."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 707,
+    "instructional_words_after": 971,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "wm-dreamer",
+    "status": "PARTIAL_WITH_BLOCKED_ITEMS",
+    "issues": [
+      "GPU performance ranges chưa có run log; lab educational không reproduction đầy đủ continuation/official losses; mọi miền phải hiểu miền benchmark."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1285,
+    "instructional_words_after": 1282,
+    "expanded": false,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "wm-muzero",
+    "status": "PARTIAL_WITH_BLOCKED_ITEMS",
+    "issues": [
+      "Gumbel guarantee vô điều kiện chưa xác minh; learned model không bảo đảm exact value-equivalence; pUCT toy không full MCTS."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1045,
+    "instructional_words_after": 1078,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "wm-dt",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "RTG chỉ nonincreasing khi rewards≥0; absolute no-extrapolation/no-divergence sai scope; CartPole ceiling500 không chứng minh data ceiling; GPU expected curves chưa chạy."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1022,
+    "instructional_words_after": 996,
+    "expanded": false,
+    "correction_count": 6,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "wm-vla",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Compute LLM giảm không đồng nghĩa end-to-end latency/điện năng cùng hệ số; chunking và multimodal generation không bảo đảm lỗi giảm mọi task."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 776,
+    "instructional_words_after": 1055,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "wm-physlaw",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Paper2D results không suy universal video model/scale bao nhiêu; KNN toy không cơ chế được chứng minh của diffusion; LLM analogy không theorem."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 602,
+    "instructional_words_after": 907,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "grpo",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "PPO clipping không ràng buộc ratio cứng; baseline mean chứa chính action; nhóm reward đồng nhất chỉ mất reward-gradient, vẫn có KL. Công thức đầu bỏ KL nhưng gọi loss GRPO gốc."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1117,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1117,
+    "instructional_words_after": 1477,
+    "expanded": true,
+    "correction_count": 8,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07",
+        "P13"
+      ]
+    }
+  },
+  {
+    "id": "opd",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "critical",
+        "detail": "Chứng minh categorical đúng nhưng suy ra immediate token log-ratio là sequence-KL gradient sai; G=1 throughput optimal và teacher ceiling/API claims quá tuyệt đối."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1267,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1267,
+    "instructional_words_after": 1366,
+    "expanded": false,
+    "correction_count": 14,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "kl",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Bổ sung cuối bài đã đúng nhưng các đoạn trước/summary vẫn đồng nhất on-policy với reverseKL và gọi reverseKL mặc định an toàn. Full-vocab chỉ hết action-sampling noise, không hết prefix/prompt noise."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1354,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1354,
+    "instructional_words_after": 1399,
+    "expanded": false,
+    "correction_count": 6,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "icepop",
+    "status": "PARTIAL_SOURCE_BLOCKED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Giải thích small logit error→huge rare-token relative error không đúng như phát biểu. Mask-only cần dán nhãn rút gọn; full-vocab không thay correction engine mismatch. KPop primary chưa đọc được."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1334,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1334,
+    "instructional_words_after": 1499,
+    "expanded": true,
+    "correction_count": 5,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "source_access_resolution": {
+      "lesson_id": "icepop",
+      "replace_blocked_claim": "KPop dùng binary-KL adaptive region và không cần routing replay.",
+      "new_verdict": "CONFIRMED",
+      "scope": "Binary KL confirmed; no-routing-replay is authors empirical report in their tested setups."
+    },
+    "source_access_status": "Primary sources KPop/TEMPO directly read; prior BLOCKED notes are historical. See source_access_resolutions.json.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P12"
+      ]
+    }
+  },
+  {
+    "id": "mopd",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "critical",
+        "detail": "Đẳng thức cộng immediate advantage↔sequence KL reward objective thiếu điều kiện reward-to-go, unclipped/on-policy/no reward normalization; blanket shared sampled advantage sai cho full-vocab V4."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1825,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1825,
+    "instructional_words_after": 1938,
+    "expanded": false,
+    "correction_count": 8,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mimo",
+    "status": "PARTIAL_NEEDS_NARROWING",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Các suy diễn Self snapshot và GLM same-lineage→pureOPD đủ là thiết kế/hypothesis, không phải định lý. Benchmark8/12 đúng phải ghi self-reported và họcviên biết cách đếm."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1265,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1265,
+    "instructional_words_after": 1292,
+    "expanded": false,
+    "correction_count": 7,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "nemotron",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Không suy causal rằng không làm mathRL vì SFT đủtốt; nguồn xác nhận SFT teacher, không chứng minh mọi thêm mathRL làm hại."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 965,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 965,
+    "instructional_words_after": 965,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "deepseek",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "FP4 statement needs component scope; full-vocab removes action-sampling variance only; simulated lengthbias numbers match CPU code, notmeasuredtraining."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1247,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1247,
+    "instructional_words_after": 1247,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "kimi",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Omitted student effort conditioning e in Eq15; synthetic pairprobability demo must not imply preclip unbiasedKL estimator."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 982,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 982,
+    "instructional_words_after": 982,
+    "expanded": false,
+    "correction_count": 4,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "rlvr",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "(c/n)^k sai ý nghĩa pass@k; estimator thiếu input validation/hat; ΔSE sign trái lower-is-better; empirical finite-k không proof RL không thể học mới; curriculum paper title sai."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 1708,
+    "instructional_words_after": 1720,
+    "expanded": false,
+    "correction_count": 12,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-drgrpo",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Std bias discussion should state constantreward group gives zero, not infinity; two-factorDrGRPO changes require factorial2×2 toattribute effects."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 903,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 903,
+    "instructional_words_after": 1039,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07"
+      ]
+    }
+  },
+  {
+    "id": "u-gspo",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Geometricmean ratio không phải exactIS; outsideclip!=blockedgradient withoutadvantage sign; clip% interpretation too categorical."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 805,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 805,
+    "instructional_words_after": 816,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-mismatch",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Batch-invariant inference doesnotguarantee crossenginebitwiseidentity/KL0."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 808,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 808,
+    "instructional_words_after": 949,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P12"
+      ]
+    }
+  },
+  {
+    "id": "u-entropy",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Empiricalfitb−a mustnotbeuniversal ceiling; entropyalwaysdecreasesfalse; PPOclip20%hardcapfalse."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 841,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 841,
+    "instructional_words_after": 874,
+    "expanded": false,
+    "correction_count": 6,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-spurious",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Plurality toy tie-break argmax favors correctlabel0; finitepassk decrease cannotprove no newcapability."
+      },
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 718,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 718,
+    "instructional_words_after": 874,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-scalerl",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Ais fittedasymptote, notuniversalcomputeceiling; Bnotsoleefficiencyparameter C_midmatters."
+      },
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 733,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 733,
+    "instructional_words_after": 895,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-razor",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Toyclaimmatchedaccuracywas.95vs.96; implicitKLbiasnotguaranteed retentionbound."
+      },
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 779,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 779,
+    "instructional_words_after": 891,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-value",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "GRPO/RLOOfactorrequiresnostd; λretentionabsolutes needLcondition; MCunbiasedness excludesclipping/normalization."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1914,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1914,
+    "instructional_words_after": 2062,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07"
+      ]
+    }
+  },
+  {
+    "id": "u-pvf",
+    "status": "REVIEWED_WITH_LIMITS",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "PVFunbiasedbaseline proofrequiresconditionalindependence andMCstopgradient; cannotextendautomatically tofullclippedsurrogate. Existingadvantage-vs-gradientvariance caveatgood."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1858,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1858,
+    "instructional_words_after": 1858,
+    "expanded": false,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-tether",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "StrictoracleMSEimprovementrequiresnondegenerateΔ; empiricalρestimateandincreasedsharing donotguaranteegeneralization/varianceimprovement."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1419,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1419,
+    "instructional_words_after": 1422,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-mira",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Summarycausalresidual=allocation overstatesmatched-tokencontrol; architecturealsochangescuration/reset."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1840,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1840,
+    "instructional_words_after": 1840,
+    "expanded": false,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-miraac",
+    "status": "REVIEWED_WITH_LIMITS",
+    "issues": [],
+    "needs_depth": false,
+    "prose_words_before": 2153,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 2153,
+    "instructional_words_after": 2153,
+    "expanded": false,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-sao",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "DIS ratiofactor shouldbedetachedinlogprob-weight loss; plainfunctionf(r)logp differentiatedliterallyadds terms. Single-rolloutcriticuseisdesign choice,nottheorem necessity."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1662,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1662,
+    "instructional_words_after": 1682,
+    "expanded": false,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-bpco",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "DPPOprobabilityclipcannotbephrasedhardconstraint; normalizedadvantage removalempiricalnotuniversalsafety."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1288,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1288,
+    "instructional_words_after": 1310,
+    "expanded": false,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-easyppo",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Mainminibatchdescriptionconflatesaveragedclippedgradienttheorywithsequentialoptimizersteps; positiveweightconditionaloptneedsunrestrictedpredictor."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1317,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1317,
+    "instructional_words_after": 1378,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-ac2",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Q=Vnextformulas requirezeroimmediatereward/nonterminalconvention; learnedendpointmeansnotunbiasedtrueV withoutaccuracycondition; priorpartialsourcewarning shouldupdate."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1596,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1596,
+    "instructional_words_after": 1623,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-tempo",
+    "status": "PARTIAL_SOURCE_BLOCKED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Nguồnprimarykhôngđọcđượctrongauditnày; giữattributionauthor-reportedvà markerBLOCKED. MacrostepgradientidentityexactonlyexactQadvantage/supportmatched/FIXEDK,notgenericlearnedcriticreturn."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 3204,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 3204,
+    "instructional_words_after": 3266,
+    "expanded": false,
+    "correction_count": 8,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "source_access_resolution": {
+      "lesson_id": "u-tempo",
+      "replace_blocked_claim": "dotsTEMPOprimaryblogmethod/31.6%ARCclaim.",
+      "new_verdict": "CONFIRMED",
+      "scope": "The primary blog was read in Chrome; method and numeric claims confirmed within the scopes above. Existing mathematical narrowing remains necessary."
+    },
+    "source_access_status": "Primary sources KPop/TEMPO directly read; prior BLOCKED notes are historical. See source_access_resolutions.json."
+  },
+  {
+    "id": "u-searchrl",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "GlossaryDrGRPOmissinglengthnormalization; no-signalmeansrewardtermzero (KLcouldremain); numerousblogresultsnotindependentlyreplicated."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 4728,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 4728,
+    "instructional_words_after": 4729,
+    "expanded": false,
+    "correction_count": 1,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "u-critic-map",
+    "status": "PARTIAL_NEEDS_NARROWING",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "Conflates MCcritictrainingtargetwithpurebaselineuse; LA-GAESAO/BPCObootstrap policyadvantage. TEMPOclaimsupportBLOCKED."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 1353,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 1353,
+    "instructional_words_after": 1491,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "source_access_resolution": {
+      "lesson_id": "u-critic-map",
+      "remove_issue_fragment": "TEMPOclaimsupportBLOCKED",
+      "scope": "Shared actor/critic, macro-step, generative value now supported by directly read primary; separate SAO/BPCO bootstrap corrections still apply."
+    },
+    "source_access_status": "Primary sources KPop/TEMPO directly read; prior BLOCKED notes are historical. See source_access_resolutions.json.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P07"
+      ]
+    }
+  },
+  {
+    "id": "g6-difficulty",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "0/0 thiếu epsilon; reward std/variance bị nhận là GRPO gradient norm; mixed outcomes là điều kiện có signal chứ không đủ gradient tổng; KL term ngoại lệ."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 711,
+    "instructional_words_after": 1039,
+    "expanded": true,
+    "correction_count": 8,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g6-sampler",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Toy metric không gradient mass; luật p-update gán sẵn ưu tiên trung gian; matched rollout/steps không luôn matched FLOPs/tokens; 3seed không universal đủ."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 578,
+    "instructional_words_after": 860,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g6-tokent",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "80/20 không hằng universal; toy entropy concentration không proof task credit; SFT memorizes vs RL generalizes mới hypothesis; entropy cao không đồng nhất sampled p thấp."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 757,
+    "instructional_words_after": 1021,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g6-credit",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Process immediate reward không bằng advantage; oracle toy không OPD theorem; sample-mean baseline gây shrink bias sửa sang p biết trước."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 730,
+    "instructional_words_after": 1020,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g6-agent",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "ReAct34/10 là percentage points; Reflexion toy gain assumed; observed history có thể POMDP khi summary/tool hidden state; no-weights ≠ policy không thay qua context."
+    ],
+    "needs_depth": false,
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 828,
+    "instructional_words_after": 834,
+    "expanded": false,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g6-eval",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Counts toy làm tròn np không chứng minh population p^k; pass@8 đầu không đúng bằng1; mixture tasks/independence cần scope; bestof-k cần selector."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 622,
+    "instructional_words_after": 892,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g7-diffusion",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "SDE/ODE equivalence needs exact score/conditions; general flow matching không chỉ same network sampler; diffusion không bảo đảm phủ mọi modes."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 665,
+    "instructional_words_after": 914,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g7-masked",
+    "status": "PARTIAL_WITH_BLOCKED_ITEMS",
+    "issues": [
+      "NELBO upper-bounds NLL chứ không upper NELBO; clamp t làm approximate bound; BERT không có sampler chuẩn không phải không thể sinh; GPU expected loss chưa chạy."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 789,
+    "instructional_words_after": 1090,
+    "expanded": true,
+    "correction_count": 4,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g7-dllm",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "L/K chỉ step ratio; likelihood marginal/path/NELBO nhầm; exact AR cache không áp thẳng không nghĩa mọi caching bất khả; confidence opening không tự sửa tokens đã khóa."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 689,
+    "instructional_words_after": 991,
+    "expanded": true,
+    "correction_count": 6,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g7-flextrap",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "Toy coverage collapse hardcoded, không causal test; JustGRPO AR cho sampling và learner loss không chỉ exploration; scope reasoning tasks và baseline protocol."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 646,
+    "instructional_words_after": 939,
+    "expanded": true,
+    "correction_count": 3,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "g7-capstone",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      "16N states không đủ kết luận full finetune fits1GPU/FSDP fits; compute controls và toy models không tự causal universal results."
+    ],
+    "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
+    "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
+    "instructional_words_before": 734,
+    "instructional_words_after": 1354,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P15"
+      ]
+    }
+  },
+  {
+    "id": "summary",
+    "status": "REWRITTEN",
+    "needs_depth": false,
+    "issues": [
+      "Blanket claims all5 frontier systems và onlyDeepSeek needsinfrastructure chưa được nguồn trong summary hỗ trợ.",
+      "Self-assessment7/10 không phải chứng nhận mastery.",
+      "Cam kết23 labs chạy đượcB300 chưa có log."
+    ],
+    "instructional_words_before": 1059,
+    "instructional_words_after": 1094,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr1",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 651,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 651,
+    "instructional_words_after": 930,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr2",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 310,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 310,
+    "instructional_words_after": 895,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr3",
+    "status": "CORRECTIONS_PROPOSED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Asyncwordingincorrectforrewardstaleness; headroomdenominatorneedsprinted. Expansionworkedtokenallocation math."
+      },
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 326,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 326,
+    "instructional_words_after": 971,
+    "expanded": true,
+    "correction_count": 2,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P15"
+      ]
+    }
+  },
+  {
+    "id": "mr4",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "Teacher-mixturegenericdiagramnotTrustMOPDexactloss; randomwhole-response teacherandconditionalmixture maydiffer; reliabilityproxyuncalibratedcorrectness."
+      },
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 238,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 238,
+    "instructional_words_after": 891,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr5",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 200,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 200,
+    "instructional_words_after": 852,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr6",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 226,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 226,
+    "instructional_words_after": 811,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr7",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 224,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 224,
+    "instructional_words_after": 944,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P15"
+      ]
+    }
+  },
+  {
+    "id": "mr8",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 158,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 158,
+    "instructional_words_after": 995,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P15"
+      ]
+    }
+  },
+  {
+    "id": "mr9",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 279,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 279,
+    "instructional_words_after": 1055,
+    "expanded": true,
+    "correction_count": 1,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P11",
+        "P15"
+      ]
+    }
+  },
+  {
+    "id": "mr10",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 369,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 369,
+    "instructional_words_after": 1216,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "implementation_update": {
+      "snapshot": "v5-practice-2026-12-01",
+      "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "task_ids": [
+        "P15"
+      ]
+    }
+  },
+  {
+    "id": "mr11",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 278,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 278,
+    "instructional_words_after": 960,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr12",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 467,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 467,
+    "instructional_words_after": 843,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr13",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "high",
+        "detail": "TopKomittedcoordinatehaszerodirectgradientonlyforrestrictedrenormalizedloss; full-vocabstudentsoftmaxcrossentropycanstillupdate omittedlogit. Expansionmakesdistinctionexplicit."
+      },
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 539,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 539,
+    "instructional_words_after": 907,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr14",
+    "status": "EXPANDED_AND_REVIEWED",
+    "issues": [
+      {
+        "severity": "depth",
+        "detail": "Bổ sung blocks chuyên biệt trong expansions.json; giữ ví dụ giả lập tách benchmark primary."
+      }
+    ],
+    "needs_depth": true,
+    "prose_words_before": 488,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 488,
+    "instructional_words_after": 837,
+    "expanded": true,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  },
+  {
+    "id": "mr15",
+    "status": "REVIEWED_WITH_LIMITS",
+    "issues": [
+      {
+        "severity": "medium",
+        "detail": "RLCRcoreconfirmed; derivativeglobalRsum requiresenvironmenttransitionsθ-independent andproperbaselines; benchmarkselfreported; derivedlatencynotmeasuredsamehardwarewallclock."
+      }
+    ],
+    "needs_depth": false,
+    "prose_words_before": 2649,
+    "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
+    "instructional_words_before": 2649,
+    "instructional_words_after": 2649,
+    "expanded": false,
+    "correction_count": 0,
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+  }
+]

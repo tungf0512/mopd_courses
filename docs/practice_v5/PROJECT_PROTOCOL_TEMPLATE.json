@@ -1,0 +1,20 @@
+{
+  "status": "NOT_RUN",
+  "project": "CHOOSE tokenizer-mask / ppo-grpo / routing-retention",
+  "question": "REPLACE with one falsifiable question",
+  "hypothesis": "REPLACE with the mechanism and prediction",
+  "alternative_explanations": ["REPLACE with a plausible competing mechanism"],
+  "data": {"origin": "REPLACE", "split": "REPLACE", "sha256": "NOT_COLLECTED", "synthetic": null},
+  "revisions": {"code": "NOT_RESOLVED", "model": "NOT_RESOLVED", "tokenizer": "NOT_RESOLVED", "framework_recipe": "NOT_RESOLVED"},
+  "baselines": ["no-update", "REPLACE with task-appropriate baseline"],
+  "controlled_variables": ["data", "initialization", "generation budget", "reward", "evaluation"],
+  "ablations": [{"changed_factor": "REPLACE one factor", "expected_if_hypothesis_true": "PREDICTION, not a measured result"}],
+  "budget": {"unit": "REPLACE tokens/interactions/seconds", "value": null, "included_costs": [], "excluded_costs": []},
+  "selection_rule": "REPLACE using validation, not final test",
+  "stopping_rule": "REPLACE before looking at final outcomes",
+  "metrics": {"primary": "REPLACE", "denominator": "REPLACE", "secondary": [], "retention_domains": []},
+  "uncertainty": {"problem_sampling": "NOT_ESTIMATED", "training_seeds": [], "limitations": "REPLACE"},
+  "execution": {"command": "NOT_RUN", "environment": "NOT_CAPTURED", "raw_outputs": [], "logs": []},
+  "results": null,
+  "claims": []
+}

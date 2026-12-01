@@ -1,0 +1,1378 @@
+{
+  "arxiv:2402.03300": {
+    "source_urls": [
+      "https://arxiv.org/html/2402.03300v2",
+      "https://arxiv.org/html/2402.03300"
+    ],
+    "excerpts": [
+      {
+        "text": "The policy model only has a single update following each exploration stage.",
+        "scope": "§4.1–4.2; chỉ cấu hình DeepSeekMath; clip bất hoạt chỉ khi rollout/training probabilities trùng và đúng một optimizer step."
+      },
+      {
+        "text": "Process Supervision RL with GRPO",
+        "scope": "Theo section4.1.3; PRM score không true task A."
+      },
+      {
+        "text": "The policy model only has a single update",
+        "scope": "§4.1–4.2; chỉ cấu hình DeepSeekMath; clip bất hoạt chỉ khi rollout/training probabilities trùng và đúng một optimizer step."
+      }
+    ]
+  },
+  "https://thinkingmachines.ai/blog/on-policy-distillation/": {
+    "source_urls": [
+      "https://thinkingmachines.ai/blog/on-policy-distillation/"
+    ],
+    "excerpts": [
+      {
+        "text": "the student only optimizes the immediate next token, with no consideration for future tokens.",
+        "scope": "Implementation của Thinking Machines, không phải gradient sequence-KL hoàn chỉnh."
+      },
+      {
+        "text": "the student only optimizes the immediate next token, with no consideration",
+        "scope": "Implementation của Thinking Machines, không phải gradient sequence-KL hoàn chỉnh."
+      }
+    ]
+  },
+  "arxiv:2306.13649": {
+    "source_urls": [
+      "https://arxiv.org/html/2306.13649v3"
+    ],
+    "excerpts": [
+      {
+        "text": "For GKD, we use JSD (0.1) on WMT and forward KL on other tasks.",
+        "scope": "GKD Figure1 minh họa on-policy forward KL; giữ sampling states tách divergence."
+      },
+      {
+        "text": "For GKD, we use JSD (0.1) on WMT and forward KL",
+        "scope": "GKD Figure1 minh họa on-policy forward KL; giữ sampling states tách divergence."
+      }
+    ]
+  },
+  "arxiv:2510.18855": {
+    "source_urls": [
+      "https://arxiv.org/html/2510.18855"
+    ],
+    "excerpts": [
+      {
+        "text": "IcePop only calibrates gradients within the acceptable region and discards all noisy gradient updates beyond that boundary",
+        "scope": "§2.3.2; mask-only demo không chứa toàn bộ trọng số."
+      },
+      {
+        "text": "IcePop only calibrates gradients within the acceptable region",
+        "scope": "§2.3.2; mask-only demo không chứa toàn bộ trọng số."
+      }
+    ]
+  },
+  "arxiv:2608.19098": {
+    "source_urls": [
+      "https://arxiv.org/html/2608.19098"
+    ],
+    "excerpts": [
+      {
+        "text": "standard M-OPD recovers only 35.6",
+        "scope": "Open-MOPD controlled SmolLM3-3B setup; kết quả không phổ quát."
+      },
+      {
+        "text": "standard M-OPD recovers only 35.6",
+        "scope": "Open-MOPD controlled SmolLM3-3B setup; kết quả không phổ quát."
+      }
+    ]
+  },
+  "arxiv:2602.12125": {
+    "source_urls": [
+      "https://arxiv.org/abs/2602.12125"
+    ],
+    "excerpts": [
+      {
+        "text": "Setting the reward scaling factor to be greater than 1 (i.e., reward extrapolation)",
+        "scope": "Primaryabstractandrepositoryread; strong-to-weakreferencecorrectionusespreRLteacher, extraoverhead; taskscope math/code."
+      },
+      {
+        "text": "Setting the reward scaling factor to be greater than 1 (i.e., reward",
+        "scope": "Primaryabstractandrepositoryread; strong-to-weakreferencecorrectionusespreRLteacher, extraoverhead; taskscope math/code."
+      }
+    ]
+  },
+  "arxiv:2601.02780": {
+    "source_urls": [
+      "https://arxiv.org/html/2601.02780"
+    ],
+    "excerpts": [
+      {
+        "text": "or even the student model itself.",
+        "scope": "Table7; đếm nhãn và dấu delta, không suy teacher routing thực tế là oracle từngbenchmark."
+      },
+      {
+        "text": "or even the student model itself.",
+        "scope": "Table7; đếm nhãn và dấu delta, không suy teacher routing thực tế là oracle từngbenchmark."
+      }
+    ]
+  },
+  "arxiv:2603.19220": {
+    "source_urls": [
+      "https://arxiv.org/html/2603.19220"
+    ],
+    "excerpts": [
+      {
+        "text": "The data mixture consists of approximately 55% MCQA, 30% agentic tool calling",
+        "scope": "§4.3–4.4; third domain structured output15%; teacher math=SFT init; chỉ tác giả báo cáo."
+      },
+      {
+        "text": "The data mixture consists of approximately 55% MCQA, 30% agentic tool calling",
+        "scope": "§4.3–4.4; third domain structured output15%; teacher math=SFT init; chỉ tác giả báo cáo."
+      }
+    ]
+  },
+  "arxiv:2606.19348": {
+    "source_urls": [
+      "https://arxiv.org/html/2606.19348"
+    ],
+    "excerpts": [
+      {
+        "text": "We address this by caching only the last-layer teacher hidden states in a centralized buffer during the forward pass.",
+        "scope": "§5.1.2,5.2.2–5.2.5; full logits reconstructed notpersisted; FP4 applies expertweights/indexerQK rather than allops."
+      },
+      {
+        "text": "We address this by caching only",
+        "scope": "§5.1.2,5.2.2–5.2.5; full logits reconstructed notpersisted; FP4 applies expertweights/indexerQK rather than allops."
+      }
+    ]
+  },
+  "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf": {
+    "source_urls": [
+      "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "we observed no clear advantage in either convergence speed or final performance in our setting.",
+        "scope": "§4.1.3 pp13–14; student explicitly conditions on effort e; 3×3=9 computed from stated axes."
+      },
+      {
+        "text": "we observed no clear advantage in either convergence speed or",
+        "scope": "§4.1.3 pp13–14; student explicitly conditions on effort e; 3×3=9 computed from stated axes."
+      }
+    ]
+  },
+  "arxiv:2503.20783": {
+    "source_urls": [
+      "https://arxiv.org/html/2503.20783"
+    ],
+    "excerpts": [
+      {
+        "text": "by removing the length and std normalization terms.",
+        "scope": "Figure1 and mainmethod; raw leave-in mean still differsLOO by(K−1)/K."
+      },
+      {
+        "text": "by removing the length and std normalization terms.",
+        "scope": "Figure1 and mainmethod; raw leave-in mean still differsLOO by(K−1)/K."
+      }
+    ]
+  },
+  "arxiv:2507.18071": {
+    "source_urls": [
+      "https://arxiv.org/html/2507.18071"
+    ],
+    "excerpts": [
+      {
+        "text": "we observe a difference of two orders of magnitude in the fractions of clipped tokens",
+        "scope": "§5.2; geometricmean normalizedratio is practicalsurrogate, not exact trajectoryIS."
+      },
+      {
+        "text": "we observe a difference of two orders of magnitude in",
+        "scope": "§5.2; geometricmean normalizedratio is practicalsurrogate, not exact trajectoryIS."
+      }
+    ]
+  },
+  "arxiv:2510.11370": {
+    "source_urls": [
+      "https://arxiv.org/html/2510.11370"
+    ],
+    "excerpts": [
+      {
+        "text": "tiny numerical differences can change the selected Top-K experts and thus alter the model’s computation path",
+        "scope": "§2.1 and§4; routing replaydoesnotremoveallnumericalmismatch."
+      },
+      {
+        "text": "tiny numerical differences can change the selected Top-K experts",
+        "scope": "§2.1 and§4; routing replaydoesnotremoveallnumericalmismatch."
+      }
+    ]
+  },
+  "arxiv:2505.22617": {
+    "source_urls": [
+      "https://arxiv.org/html/2505.22617"
+    ],
+    "excerpts": [
+      {
+        "text": "we propose two simple yet effective techniques, namely Clip-Cov and KL-Cov",
+        "scope": "Paperabstract andmethod; notuniversallaw entropyalwaysdecreases."
+      },
+      {
+        "text": "we propose two simple yet effective techniques, namely Clip-Cov and KL-Cov",
+        "scope": "Paperabstract andmethod; notuniversallaw entropyalwaysdecreases."
+      }
+    ]
+  },
+  "arxiv:2506.10947": {
+    "source_urls": [
+      "https://arxiv.org/html/2506.10947"
+    ],
+    "excerpts": [
+      {
+        "text": "code reasoning frequency increases from 65% to over 90% with spurious rewards.",
+        "scope": "PaperresultsMATH500; numericfromprimaryfulltext; randomrewardeffectdoesnotprove correctnessrewardunneeded."
+      },
+      {
+        "text": "code reasoning frequency increases from 65% to over 90% with spurious rewards.",
+        "scope": "PaperresultsMATH500; numericfromprimaryfulltext; randomrewardeffectdoesnotprove correctnessrewardunneeded."
+      }
+    ]
+  },
+  "arxiv:2510.13786": {
+    "source_urls": [
+      "https://arxiv.org/html/2510.13786"
+    ],
+    "excerpts": [
+      {
+        "text": "amounting to more than 400,000 GPU-hours",
+        "scope": "Abstract; sigmoidal fit describes studiedregime, notalgorithmtheoretical ceiling."
+      },
+      {
+        "text": "amounting to more than 400,000 GPU-hours",
+        "scope": "Abstract; sigmoidal fit describes studiedregime, notalgorithmtheoretical ceiling."
+      }
+    ]
+  },
+  "arxiv:2509.04259": {
+    "source_urls": [
+      "https://arxiv.org/html/2509.04259"
+    ],
+    "excerpts": [
+      {
+        "text": "none approached the predictive power of forward KL.",
+        "scope": "MaintextTable1; empiricalrelation and specifictheoryassumptions, notretentionguarantee everywhere."
+      },
+      {
+        "text": "none approached the predictive power of forward KL.",
+        "scope": "MaintextTable1; empiricalrelation and specifictheoryassumptions, notretentionguarantee everywhere."
+      }
+    ]
+  },
+  "arxiv:2608.16739": {
+    "source_urls": [
+      "https://arxiv.org/html/2608.16739"
+    ],
+    "excerpts": [
+      {
+        "text": "a baseline that adaptively interpolates between group-relative and value baselines depending on the value function accuracy.",
+        "scope": "§3,§5 andAppendixC; varianceadvantage reduction!=gradientvariancereduction; trials4Bnotmatchedtotalcompute."
+      },
+      {
+        "text": "a baseline that adaptively interpolates between group-relative and value",
+        "scope": "§3,§5 andAppendixC; varianceadvantage reduction!=gradientvariancereduction; trials4Bnotmatchedtotalcompute."
+      }
+    ]
+  },
+  "arxiv:2610.02525": {
+    "source_urls": [
+      "https://arxiv.org/html/2610.02525"
+    ],
+    "excerpts": [
+      {
+        "text": "a hierarchical architecture separating research allocation from execution.",
+        "scope": "§3; matchedoutputtokencontrol doesnotidentify allocationasexclusivecause."
+      },
+      {
+        "text": "a hierarchical architecture separating research allocation from execution.",
+        "scope": "§3; matchedoutputtokencontrol doesnotidentify allocationasexclusivecause."
+      }
+    ]
+  },
+  "arxiv:2607.07508": {
+    "source_urls": [
+      "https://arxiv.org/html/2607.07508"
+    ],
+    "excerpts": [
+      {
+        "text": "we replace group-wise sampling with single-rollout sampling, that is, using one rollout per prompt.",
+        "scope": "Abstract§3; LA-GAEγ/λ/observation conventionsmatter; double-sidedmaskbiased."
+      },
+      {
+        "text": "we replace group-wise sampling with single-rollout sampling, that is, using one",
+        "scope": "Abstract§3; LA-GAEγ/λ/observation conventionsmatter; double-sidedmaskbiased."
+      }
+    ]
+  },
+  "arxiv:2608.23566": {
+    "source_urls": [
+      "https://arxiv.org/html/2608.23566"
+    ],
+    "excerpts": [
+      {
+        "text": "a recipe that combines DPPO, value predictions bounded to the reward range, Monte Carlo value targets",
+        "scope": "§3; one-rolloutmatchestrajectorybudget, notcriticcompute."
+      },
+      {
+        "text": "a recipe that combines DPPO, value predictions bounded to",
+        "scope": "§3; one-rolloutmatchestrajectorybudget, notcriticcompute."
+      }
+    ]
+  },
+  "arxiv:2609.36802": {
+    "source_urls": [
+      "https://arxiv.org/html/2609.36802"
+    ],
+    "excerpts": [
+      {
+        "text": "Actor-only overlong filtering trains the critic on returns from both completed and truncated rollouts.",
+        "scope": "§3; idealpredictorconditionalobjective identitiesnotexactfullPPOguarantee; main3tasksone-runeach."
+      },
+      {
+        "text": "Actor-only overlong filtering trains the critic on returns from both completed",
+        "scope": "§3; idealpredictorconditionalobjective identitiesnotexactfullPPOguarantee; main3tasksone-runeach."
+      }
+    ]
+  },
+  "arxiv:2609.39247": {
+    "source_urls": [
+      "https://arxiv.org/html/2609.39247"
+    ],
+    "excerpts": [
+      {
+        "text": "allowing the policy to update without observing a terminal reward.",
+        "scope": "Abstract§3–4; decodingcostnotalltrainingcompute; criticmeanunbiasedonlyifcriticcorrect."
+      },
+      {
+        "text": "allowing the policy to update without observing a terminal reward.",
+        "scope": "Abstract§3–4; decodingcostnotalltrainingcompute; criticmeanunbiasedonlyifcriticcorrect."
+      }
+    ]
+  },
+  "https://jasperlu.com/blog/training-search-agents-grpo/": {
+    "source_urls": [
+      "https://jasperlu.com/blog/training-search-agents-grpo/"
+    ],
+    "excerpts": [
+      {
+        "text": "Dr. GRPO",
+        "scope": "PrimaryblogfulltextandREADMEretrieved; claimsareauthor-experimentnotgeneraltheorem; codechecksconfirmtoyF4arithmetic."
+      },
+      {
+        "text": "Dr. GRPO",
+        "scope": "PrimaryblogfulltextandREADMEretrieved; claimsareauthor-experimentnotgeneraltheorem; codechecksconfirmtoyF4arithmetic."
+      }
+    ]
+  },
+  "https://proceedings.mlr.press/v15/ross11a.html": {
+    "source_urls": [
+      "https://proceedings.mlr.press/v15/ross11a.html"
+    ],
+    "excerpts": [
+      {
+        "text": "We propose a new iterative algorithm",
+        "scope": "DAggerlearnerstates; HintonKDtempandseqKDchronologyverifiedfromprimaryrecords."
+      },
+      {
+        "text": "We propose a new iterative algorithm",
+        "scope": "DAggerlearnerstates; HintonKDtempandseqKDchronologyverifiedfromprimaryrecords."
+      }
+    ]
+  },
+  "arxiv:2609.23697": {
+    "source_urls": [
+      "https://arxiv.org/html/2609.23697"
+    ],
+    "excerpts": [
+      {
+        "text": "uses the resulting scores as proxies for local reliability to weight teacher-specific distillation losses.",
+        "scope": "TrustMOPDproxyteacher-displacementcalibrated, notliteralcorrectnessprobability."
+      },
+      {
+        "text": "uses the resulting scores as proxies for local reliability to weight",
+        "scope": "TrustMOPDproxyteacher-displacementcalibrated, notliteralcorrectnessprobability."
+      }
+    ]
+  },
+  "arxiv:2610.08398": {
+    "source_urls": [
+      "https://arxiv.org/html/2610.08398"
+    ],
+    "excerpts": [
+      {
+        "text": "then projects only violating candidates before they are committed to the parameters.",
+        "scope": "UPMOPDoptimstateupdatedusingoriginalmixedgradient; projectionlocalfirstorder."
+      },
+      {
+        "text": "then projects only violating candidates before they are committed to the parameters.",
+        "scope": "UPMOPDoptimstateupdatedusingoriginalmixedgradient; projectionlocalfirstorder."
+      }
+    ]
+  },
+  "arxiv:2610.10460": {
+    "source_urls": [
+      "https://arxiv.org/html/2610.10460"
+    ],
+    "excerpts": [
+      {
+        "text": "teacher-minus-base logit shift",
+        "scope": "frozenstudentreanchor, compositionvsrouted,phasedvsinterleavedscoped."
+      },
+      {
+        "text": "teacher-minus-base logit shift",
+        "scope": "frozenstudentreanchor, compositionvsrouted,phasedvsinterleavedscoped."
+      }
+    ]
+  },
+  "https://aclanthology.org/2025.findings-acl.419/": {
+    "source_urls": [
+      "https://aclanthology.org/2025.findings-acl.419/"
+    ],
+    "excerpts": [
+      {
+        "text": "Contextual Dynamical Mapping",
+        "scope": "PrimaryACLrecordsupportscontextualmappingmethod; text-onlybaselinevalid; noindexwiseKL acrossunmatchedtokens."
+      },
+      {
+        "text": "Contextual Dynamical Mapping",
+        "scope": "PrimaryACLrecordsupportscontextualmappingmethod; text-onlybaselinevalid; noindexwiseKL acrossunmatchedtokens."
+      }
+    ]
+  },
+  "arxiv:2107.03374": {
+    "source_urls": [
+      "https://arxiv.org/html/2107.03374",
+      "https://arxiv.org/abs/2107.03374"
+    ],
+    "excerpts": [
+      {
+        "text": "A numerically stable script for calculating an unbiased estimate of pass@k.",
+        "scope": "HumanEvaliidn-sampleref; formula verified algebraically, bootstrap iscourseprotocol notpapermeasurement."
+      },
+      {
+        "text": "unbiased estimator",
+        "scope": "Per-task iid draws cùng fixed sampler/checker; không retry-adaptive generations."
+      },
+      {
+        "text": "A numerically stable script for calculating an unbiased estimate of pass@k.",
+        "scope": "HumanEvaliidn-sampleref; formula verified algebraically, bootstrap iscourseprotocol notpapermeasurement."
+      }
+    ]
+  },
+  "https://aclanthology.org/D16-1139/": {
+    "source_urls": [
+      "https://aclanthology.org/D16-1139/"
+    ],
+    "excerpts": [
+      {
+        "text": "Sequence-Level Knowledge Distillation",
+        "scope": "TextteacherresponseKDpreexists; APIonlylacksexactteacherlogprobestimatornotallKD."
+      },
+      {
+        "text": "Sequence-Level Knowledge Distillation",
+        "scope": "TextteacherresponseKDpreexists; APIonlylacksexactteacherlogprobestimatornotallKD."
+      }
+    ]
+  },
+  "arxiv:2607.18293": {
+    "source_urls": [
+      "https://arxiv.org/html/2607.18293"
+    ],
+    "excerpts": [
+      {
+        "text": "at inference, all prompts are discarded.",
+        "scope": "PromptSDteacherfrozencore+trainsoftprefix; studentrolloutwithoutsoftprompt; twobackbonesfourtasksonly."
+      },
+      {
+        "text": "at inference, all prompts are discarded.",
+        "scope": "PromptSDteacherfrozencore+trainsoftprefix; studentrolloutwithoutsoftprompt; twobackbonesfourtasksonly."
+      }
+    ]
+  },
+  "arxiv:2607.07050": {
+    "source_urls": [
+      "https://arxiv.org/html/2607.07050"
+    ],
+    "excerpts": [
+      {
+        "text": "while lowering required-call recall by 12.4 points.",
+        "scope": "Qwen3.5-9Bprimarycausalchain; top32mass99.99;0.4%coverage500prompts;14.2→3.7overcallstradeoff."
+      },
+      {
+        "text": "while lowering required-call recall by 12.4 points.",
+        "scope": "Qwen3.5-9Bprimarycausalchain; top32mass99.99;0.4%coverage500prompts;14.2→3.7overcallstradeoff."
+      }
+    ]
+  },
+  "https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf": {
+    "source_urls": [
+      "https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "aligns relative logit differences across all vocabulary pairs",
+        "scope": "ICLR2026primarypp3–5; shiftinvariance,structuredweightslineargradient; toyuniformlossnotfullrecipe."
+      },
+      {
+        "text": "aligns relative logit differences across all vocabulary pairs",
+        "scope": "ICLR2026primarypp3–5; shiftinvariance,structuredweightslineargradient; toyuniformlossnotfullrecipe."
+      }
+    ]
+  },
+  "https://www.gr.inc/avalonm1.pdf": {
+    "source_urls": [
+      "https://www.gr.inc/avalonm1.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "All agents receive the same collective advantage, enabling joint training without per-agent credit assignment.",
+        "scope": "PDF81pagespp1,10–13,18–23,70; selfreportedjointsharedpolicy;K16,CISPOcap5,GKPO.2582;37.5−29.8=7.7pp,63.5−55.9=7.6pp."
+      },
+      {
+        "text": "All agents receive the same collective advantage, enabling joint training without",
+        "scope": "PDF81pagespp1,10–13,18–23,70; selfreportedjointsharedpolicy;K16,CISPOcap5,GKPO.2582;37.5−29.8=7.7pp,63.5−55.9=7.6pp."
+      }
+    ]
+  },
+  "arxiv:2302.01318": {
+    "source_urls": [
+      "https://arxiv.org/abs/2302.01318"
+    ],
+    "excerpts": [
+      {
+        "text": "preserves the distribution of the target model within hardware numerics",
+        "scope": "Bảo toàn phân phối không đặt cận trên cho chi phí chạy draft và verify."
+      }
+    ]
+  },
+  "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html": {
+    "source_urls": [
+      "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+    ],
+    "excerpts": [
+      {
+        "text": "smallest_normal is not actually the smallest positive representable value",
+        "scope": "Min-normal=2⁻¹⁴; min-subnormal=2⁻²⁴. NumPy float16(10⁻⁶) khác 0."
+      }
+    ]
+  },
+  "arxiv:2104.04473": {
+    "source_urls": [
+      "https://arxiv.org/pdf/2104.04473"
+    ],
+    "excerpts": [
+      {
+        "text": "the fraction of ideal computation time",
+        "scope": "p=4,m=1: overhead=3 nhưng idle fraction=3/(1+3)=0,75. Với m=32, idle fraction=3/35."
+      }
+    ]
+  },
+  "arxiv:2203.15556": {
+    "source_urls": [
+      "https://arxiv.org/pdf/2203.15556"
+    ],
+    "excerpts": [
+      {
+        "text": "for every doubling of model size the number of training tokens should also be doubled",
+        "scope": "D=20N là quy tắc gần đúng, không phải hằng số đúng cho mọi corpus và mục tiêu serving."
+      }
+    ]
+  },
+  "https://huggingface.co/docs/trl/dpo_trainer": {
+    "source_urls": [
+      "https://huggingface.co/docs/trl/dpo_trainer"
+    ],
+    "excerpts": [
+      {
+        "text": "eliminating the need for sampling from the LM during fine-tuning",
+        "scope": "Có thể tạo cặp trước bằng người hoặc verifier; điều đó không đổi công thức loss DPO."
+      }
+    ]
+  },
+  "https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf": {
+    "source_urls": [
+      "https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf"
+    ],
+    "excerpts": []
+  },
+  "https://developer.nvidia.com/cuda/gpus": {
+    "source_urls": [
+      "https://developer.nvidia.com/cuda/gpus"
+    ],
+    "excerpts": [
+      {
+        "text": "10.3",
+        "scope": "Bảng NVIDIA đặt B300 và GB300 trong nhóm compute capability 10.3."
+      }
+    ]
+  },
+  "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html": {
+    "source_urls": [
+      "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"
+    ],
+    "excerpts": [
+      {
+        "text": "There are currently three supported implementations",
+        "scope": "Tài liệu liệt kê FlashAttention, memory-efficient attention và math implementation; lựa chọn phụ thuộc đầu vào."
+      }
+    ]
+  },
+  "arxiv:2209.03003": {
+    "source_urls": [
+      "https://arxiv.org/abs/2209.03003"
+    ],
+    "excerpts": [
+      {
+        "text": "as much as possible",
+        "scope": "Mạng MSE học vận tốc trung bình có điều kiện. Rectification lặp có thể làm đường đi thẳng hơn; không có bảo đảm Euler ít bước chính xác chỉ từ nội suy tuyến tính."
+      }
+    ]
+  },
+  "arxiv:2201.11903": {
+    "source_urls": [
+      "https://arxiv.org/abs/2201.11903"
+    ],
+    "excerpts": [
+      {
+        "text": "Experiments on three large language models",
+        "scope": "Lab thay cả prompt và ngân sách token nên chênh lệch không cô lập riêng tác dụng CoT."
+      }
+    ]
+  },
+  "https://scikit-learn.org/stable/common_pitfalls.html": {
+    "source_urls": [
+      "https://scikit-learn.org/stable/common_pitfalls.html"
+    ],
+    "excerpts": [
+      {
+        "text": "The general rule is to never call fit on the test data.",
+        "scope": "Fit scaler trên train rồi transform test; Pipeline không tự sửa lỗi chia tập theo nhóm hoặc thời gian."
+      }
+    ]
+  },
+  "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/": {
+    "source_urls": [
+      "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/"
+    ],
+    "excerpts": [
+      {
+        "text": "when it ends due to truncation, we bootstrap",
+        "scope": "Với r=1,γ=0,9,V(next)=10: terminal target1; external truncation target10."
+      },
+      {
+        "text": "when it ends due to truncation, we bootstrap",
+        "scope": "Dùng final observation trước reset."
+      }
+    ]
+  },
+  "https://huggingface.co/docs/trl/grpo_trainer": {
+    "source_urls": [
+      "https://huggingface.co/docs/trl/grpo_trainer"
+    ],
+    "excerpts": [
+      {
+        "text": "beta (`float`, optional, defaults to `0.0`)",
+        "scope": "Docs hiện có loss_type mặc định dapo và beta0. Lab đã chọn loss_type=grpo,beta0,001 tường minh."
+      }
+    ]
+  },
+  "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/": {
+    "source_urls": [
+      "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+    ],
+    "excerpts": [
+      {
+        "text": "The first instance of diverging completions occurs at the 103rd token.",
+        "scope": "Qwen3-235B-A22B-Instruct-2507, non-thinking, prompt về Richard Feynman và1000 token; không suy rộng sang mọi backend."
+      }
+    ]
+  },
+  "arxiv:2305.11206": {
+    "source_urls": [
+      "https://arxiv.org/abs/2305.11206"
+    ],
+    "excerpts": [
+      {
+        "text": "a 65B parameter LLaMa language model",
+        "scope": "Paper dùng1000 cặp chọn lọc với LLaMA65B và nêu một giả thuyết thực nghiệm; không phải định lý phổ quát."
+      }
+    ]
+  },
+  "arxiv:2210.10760": {
+    "source_urls": [
+      "https://arxiv.org/abs/2210.10760"
+    ],
+    "excerpts": [
+      {
+        "text": "we use a synthetic setup",
+        "scope": "Đây không phải phép đo chất lượng thật phổ quát trên mọi nhiệm vụ hoặc người dùng."
+      }
+    ]
+  },
+  "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html": {
+    "source_urls": [
+      "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"
+    ],
+    "excerpts": [
+      {
+        "text": "maximize its cumulative reward, called return",
+        "scope": "Khung định nghĩa RL; không nói SFT đều là RL."
+      }
+    ]
+  },
+  "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf": {
+    "source_urls": [
+      "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "Exploration is useful because it gains information",
+        "scope": "Số trong khóa được tự chạy lại, không gán là số trong paper."
+      },
+      {
+        "text": "Thompson sampling implements probability matching",
+        "scope": "Lecture author; Beta update tự Bayes."
+      }
+    ]
+  },
+  "arxiv:1506.02438": {
+    "source_urls": [
+      "https://arxiv.org/html/1506.02438"
+    ],
+    "excerpts": [
+      {
+        "text": "an exponentially-weighted estimator of the advantage function",
+        "scope": "Paper GAE; terminal/cutoff conditions bổ sung theo R10."
+      },
+      {
+        "text": "at the cost of some bias",
+        "scope": "GAE paper + direct algebra; two masks là implementation construction, không trích như code nguyên bản paper."
+      }
+    ]
+  },
+  "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf": {
+    "source_urls": [
+      "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "Bellman equation gives recursive decomposition",
+        "scope": "Tự tính và đối chiếu solve/iteration/MC."
+      },
+      {
+        "text": "This operator is a γ-contraction",
+        "scope": "Finite MDP γ<1; không chuyển trực tiếp sang continuing γ=1."
+      }
+    ]
+  },
+  "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html": {
+    "source_urls": [
+      "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"
+    ],
+    "excerpts": [
+      {
+        "text": "The environment has no dependence on",
+        "scope": "Giả định rho,P,reward độc lập policy parameters; finite-horizon undiscounted derivation."
+      },
+      {
+        "text": "we’ll take",
+        "scope": "Số toy tự chạy; không suy lợi ích cho LLM terminal reward."
+      },
+      {
+        "text": "the choice",
+        "scope": "Self-derived Bernoulli/logit-coordinate example; fixed baseline p."
+      }
+    ]
+  },
+  "https://spinningup.openai.com/en/latest/algorithms/ppo.html": {
+    "source_urls": [
+      "https://spinningup.openai.com/en/latest/algorithms/ppo.html"
+    ],
+    "excerpts": [
+      {
+        "text": "doesn’t have a constraint at all",
+        "scope": "Objective loại incentive; parameters dùng chung và optimizer vẫn có thể đi xa."
+      },
+      {
+        "text": "it is still possible",
+        "scope": "Tự tính một sample term, không bảo đảm whole-policy trust region."
+      }
+    ]
+  },
+  "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-4-model-free-prediction-.pdf": {
+    "source_urls": [
+      "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-4-model-free-prediction-.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "TD learns from incomplete episodes, by bootstrapping",
+        "scope": "Frozen-value forward/backward view trong lab; không khẳng định online equivalence vô điều kiện."
+      }
+    ]
+  },
+  "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf": {
+    "source_urls": [
+      "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "All state-action pairs are explored infinitely many times",
+        "scope": "Tabular finite discounted setting; ε→0 riêng không đủ."
+      }
+    ]
+  },
+  "arxiv:1509.06461": {
+    "source_urls": [
+      "https://arxiv.org/html/1509.06461"
+    ],
+    "excerpts": [
+      {
+        "text": "evaluate the greedy policy according to the online network, but using the target network to estimate its value",
+        "scope": "Đã mở fulltext paper; kiểm công thức target và lab, không suy global convergence."
+      }
+    ]
+  },
+  "https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf": {
+    "source_urls": [
+      "https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "every C updates we clone the network Q to obtain a target network",
+        "scope": "Full PDF mở thành công khi retry; Methods p6. Không chạy Atari benchmark."
+      }
+    ]
+  },
+  "https://proceedings.mlr.press/v80/fujimoto18a.html": {
+    "source_urls": [
+      "https://proceedings.mlr.press/v80/fujimoto18a.html"
+    ],
+    "excerpts": [
+      {
+        "text": "taking the minimum value between a pair of critics",
+        "scope": "TD3 continuous-control paper; không đồng nhất với Double DQN."
+      }
+    ]
+  },
+  "https://proceedings.mlr.press/v80/haarnoja18b.html": {
+    "source_urls": [
+      "https://proceedings.mlr.press/v80/haarnoja18b.html"
+    ],
+    "excerpts": [
+      {
+        "text": "the actor aims to maximize expected reward while also maximizing entropy",
+        "scope": "Discrete softmax lab là analogue, không trainer continuous SAC."
+      }
+    ]
+  },
+  "https://cs.brown.edu/research/pubs/techreports/reports/96/cs96-08.pdf": {
+    "source_urls": [
+      "https://cs.brown.edu/research/pubs/techreports/reports/96/cs96-08.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "remember something about its history of actions and observations",
+        "scope": "Technical report CS-96-08, không nhầm edition 1996 với AIJ1998."
+      }
+    ]
+  },
+  "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf": {
+    "source_urls": [
+      "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "expressible as the difference in value of an arbitrary potential function",
+        "scope": "Cùng discount; bounded Φ infinite discounted hoặc zero terminal potential episodic."
+      }
+    ]
+  },
+  "https://web.eecs.umich.edu/~baveja/Papers/OffPolicy.pdf": {
+    "source_urls": [
+      "https://web.eecs.umich.edu/~baveja/Papers/OffPolicy.pdf"
+    ],
+    "excerpts": [
+      {
+        "text": "a non-zero probability of selecting every action",
+        "scope": "Paper xét stationary Markov/table lookup; course history extension được suy từ path likelihood, không nhận là nguyên văn paper."
+      }
+    ]
+  },
+  "https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html": {
+    "source_urls": [
+      "https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html"
+    ],
+    "excerpts": [
+      {
+        "text": "cannot ignore the uncertainty in results",
+        "scope": "Few-run deep RL aggregate evaluation; không đặt 3 seeds là đủ universal."
+      }
+    ]
+  },
+  "arxiv:1812.02900": {
+    "source_urls": [
+      "https://arxiv.org/abs/1812.02900"
+    ],
+    "excerpts": [
+      {
+        "text": "without offering further possibility for data collection",
+        "scope": "BCQ study; không suy mọi online algorithm luôn thất bại trên mọi dataset."
+      },
+      {
+        "text": "errors introduced by extrapolation",
+        "scope": "Toy được tự chạy, OOD Q cố định chứ không tái lập learned neural divergence."
+      }
+    ]
+  },
+  "arxiv:2106.06860": {
+    "source_urls": [
+      "https://arxiv.org/abs/2106.06860"
+    ],
+    "excerpts": [
+      {
+        "text": "adding a behavior cloning term to the policy update",
+        "scope": "Các task paper đã kiểm tra, không mọi môi trường."
+      }
+    ]
+  },
+  "https://raw.githubusercontent.com/sfujim/TD3_BC/main/TD3_BC.py": {
+    "source_urls": [
+      "https://raw.githubusercontent.com/sfujim/TD3_BC/main/TD3_BC.py"
+    ],
+    "excerpts": [
+      {
+        "text": "Q.abs().mean().detach()",
+        "scope": "Code hiện tại; course formula viết Q(s,a) có thể mơ hồ, ví dụ tính actor Q đúng."
+      }
+    ]
+  },
+  "arxiv:2006.04779": {
+    "source_urls": [
+      "https://arxiv.org/html/2006.04779"
+    ],
+    "excerpts": [
+      {
+        "text": "does not lower-bound the Q-value estimates pointwise",
+        "scope": "Theorem3.2 expectation over π khi μ=π; finite-sample và approximation assumptions."
+      },
+      {
+        "text": "lower-bounds the expected value",
+        "scope": "Derivative tự suy từ objective; không đồng nhất penalty demo với theorem."
+      }
+    ]
+  },
+  "arxiv:2110.06169": {
+    "source_urls": [
+      "https://arxiv.org/abs/2110.06169"
+    ],
+    "excerpts": [
+      {
+        "text": "never needs to evaluate actions outside of the dataset",
+        "scope": "Không phải mọi deployment action là empirical data action; expectile conditional trên state."
+      },
+      {
+        "text": "improve substantially over the best behavior",
+        "scope": "Paper empirical scope, không universal guarantee."
+      }
+    ]
+  },
+  "arxiv:2310.04411": {
+    "source_urls": [
+      "https://arxiv.org/html/2310.04411"
+    ],
+    "excerpts": [
+      {
+        "text": "training dynamics will reach a steady state",
+        "scope": "Assumption2 yêu cầu policy/NTK direction stability; khóa đang viết universal sign implication."
+      },
+      {
+        "text": "under certain conditions",
+        "scope": "Reject pairing s=λmax(A); toy là tự tính rời rạc."
+      }
+    ]
+  },
+  "arxiv:2306.05412": {
+    "source_urls": [
+      "https://arxiv.org/html/2306.05412"
+    ],
+    "excerpts": [
+      {
+        "text": "Uniform sample for policy evaluation",
+        "scope": "Algorithm1; paper report empirical stability, không bắt buộc universal mọi estimator."
+      },
+      {
+        "text": "set to zero across all tasks",
+        "scope": "Appendix: ngoại trừ Antmaze pbase=.2; formula toy positive pbase cần gắn nhãn riêng."
+      }
+    ]
+  },
+  "https://worldmodels.github.io/": {
+    "source_urls": [
+      "https://worldmodels.github.io/"
+    ],
+    "excerpts": [
+      {
+        "text": "transfer this policy back into the actual environment",
+        "scope": "Paper game experiments, không universal sim-to-real."
+      }
+    ]
+  },
+  "arxiv:1906.08253": {
+    "source_urls": [
+      "https://arxiv.org/abs/1906.08253"
+    ],
+    "excerpts": []
+  },
+  "arxiv:2301.04104": {
+    "source_urls": [
+      "https://arxiv.org/abs/2301.04104"
+    ],
+    "excerpts": [
+      {
+        "text": "over 150 diverse tasks, with a single configuration",
+        "scope": "Paper benchmark set, không mọi environment."
+      }
+    ]
+  },
+  "arxiv:1912.01603": {
+    "source_urls": [
+      "https://arxiv.org/abs/1912.01603"
+    ],
+    "excerpts": []
+  },
+  "arxiv:1911.08265": {
+    "source_urls": [
+      "https://arxiv.org/html/1911.08265"
+    ],
+    "excerpts": [
+      {
+        "text": "predicts the quantities most directly relevant to planning",
+        "scope": "57Atari+Go/chess/shogi study; theoretical value-equivalence là diễn giải cần scope."
+      }
+    ]
+  },
+  "https://openreview.net/pdf?id=bERaNdoegnO": {
+    "source_urls": [
+      "https://openreview.net/pdf?id=bERaNdoegnO"
+    ],
+    "excerpts": []
+  },
+  "arxiv:2106.01345": {
+    "source_urls": [
+      "https://arxiv.org/html/2106.01345"
+    ],
+    "excerpts": [
+      {
+        "text": "casts the problem of RL as conditional sequence modeling",
+        "scope": "Không Bellman critic; numerical optimization vẫn có thể lỗi."
+      }
+    ]
+  },
+  "arxiv:2206.01079": {
+    "source_urls": [
+      "https://arxiv.org/html/2206.01079"
+    ],
+    "excerpts": [
+      {
+        "text": "When does return-conditioned supervised learning work",
+        "scope": "Paper phân tích đủ conditions của RCSL; không universal impossibility của mọi generalization."
+      }
+    ]
+  },
+  "arxiv:2411.02359": {
+    "source_urls": [
+      "https://arxiv.org/html/2411.02359"
+    ],
+    "excerpts": [
+      {
+        "text": "computational costs of LLM by 5.2-6.5x",
+        "scope": "RoboFlamingo/CALVIN study; không total robot system cost."
+      }
+    ]
+  },
+  "arxiv:2406.09246": {
+    "source_urls": [
+      "https://arxiv.org/html/2406.09246"
+    ],
+    "excerpts": [
+      {
+        "text": "a 7B-parameter open-source VLA trained on a diverse collection of 970k real-world robot demonstrations",
+        "scope": "Đã mở paper abstract và project scope, không xác nhận all newest VLA recommendations."
+      }
+    ]
+  },
+  "https://proceedings.mlr.press/v267/kang25g.html": {
+    "source_urls": [
+      "https://proceedings.mlr.press/v267/kang25g.html"
+    ],
+    "excerpts": [
+      {
+        "text": "2D simulation testbed for object movement and collisions",
+        "scope": "Diffusion-based video models/scales tested; không Sora trực tiếp hay mọi future architecture."
+      },
+      {
+        "text": "physical laws",
+        "scope": "Tự chạy toy, chỉ minh họa inductive bias."
+      }
+    ]
+  },
+  "arxiv:2504.13837": {
+    "source_urls": [
+      "https://arxiv.org/html/2504.13837"
+    ],
+    "excerpts": [
+      {
+        "text": "as a proxy for upper-bound performance",
+        "scope": "Finite pass256 proxy; không support=0 proof; cross-paper contradictory evidence giữ lại."
+      }
+    ]
+  },
+  "arxiv:2606.22317": {
+    "source_urls": [
+      "https://arxiv.org/abs/2606.22317"
+    ],
+    "excerpts": [
+      {
+        "text": "9.8 percentage points",
+        "scope": "Abstract báo average trên Qwen,Llama,DeepSeek trong experiments; không claim reproduce hay theorem universal."
+      },
+      {
+        "text": "targeted teacher guidance",
+        "scope": "Paper không báo số toy; arithmetic/code tự chạy khác method paper."
+      }
+    ]
+  },
+  "arxiv:2503.14476": {
+    "source_urls": [
+      "https://arxiv.org/html/2503.14476"
+    ],
+    "excerpts": [
+      {
+        "text": "Dynamic Sampling",
+        "scope": "Algorithm reward binary group variance zero; các regularizers khác có thể tạo gradient."
+      },
+      {
+        "text": "Dynamic Sampling",
+        "scope": "Tự suy iid Bernoulli; không chứng minh expected norm∝p(1−p)."
+      },
+      {
+        "text": "over-sample and filter",
+        "scope": "DAPO dynamic sampling scheme; cost phải đo thêm tokens và learner updates."
+      }
+    ]
+  },
+  "arxiv:2506.01939": {
+    "source_urls": [
+      "https://arxiv.org/html/2506.01939"
+    ],
+    "excerpts": [
+      {
+        "text": "utilizing only 20% of the tokens",
+        "scope": "Qwen3 8/14/32B, DAPO setup và reported AIME tables."
+      },
+      {
+        "text": "could play a key role",
+        "scope": "Discussion hypothesis, không universal theorem/causal identification."
+      }
+    ]
+  },
+  "arxiv:2210.03629": {
+    "source_urls": [
+      "https://arxiv.org/abs/2210.03629"
+    ],
+    "excerpts": [
+      {
+        "text": "an absolute success rate of 34% and 10%",
+        "scope": "Paper baseline comparisons, không relative improvement."
+      }
+    ]
+  },
+  "arxiv:2303.11366": {
+    "source_urls": [
+      "https://arxiv.org/abs/2303.11366"
+    ],
+    "excerpts": [
+      {
+        "text": "not by updating weights, but instead through linguistic feedback",
+        "scope": "Benchmark study; không bảo đảm p tăng mỗi retry."
+      }
+    ]
+  },
+  "arxiv:2406.12045": {
+    "source_urls": [
+      "https://arxiv.org/abs/2406.12045"
+    ],
+    "excerpts": [
+      {
+        "text": "a new metric (pass^k)",
+        "scope": "IID repeated trial interpretation; adaptive retries không cùng p fixed."
+      }
+    ]
+  },
+  "arxiv:2011.13456": {
+    "source_urls": [
+      "https://arxiv.org/html/2011.13456"
+    ],
+    "excerpts": [
+      {
+        "text": "samples from the same distribution as the SDE",
+        "scope": "Exact continuous process; approximation/solver error không same marginals guarantee."
+      }
+    ]
+  },
+  "arxiv:2105.05233": {
+    "source_urls": [
+      "https://arxiv.org/abs/2105.05233"
+    ],
+    "excerpts": []
+  },
+  "arxiv:2406.07524": {
+    "source_urls": [
+      "https://arxiv.org/html/2406.07524"
+    ],
+    "excerpts": [
+      {
+        "text": "Rao-Blackwellized Likelihood Bounds",
+        "scope": "Linear schedule yields1/t masked CE; endpoint/truncation/normalization phải đúng."
+      }
+    ]
+  },
+  "arxiv:2502.09992": {
+    "source_urls": [
+      "https://arxiv.org/abs/2502.09992"
+    ],
+    "excerpts": [
+      {
+        "text": "LLaDA 8B is competitive",
+        "scope": "Không claim same compute/data hay mọi benchmark."
+      }
+    ]
+  },
+  "arxiv:2601.15165": {
+    "source_urls": [
+      "https://arxiv.org/html/2601.15165"
+    ],
+    "excerpts": [
+      {
+        "text": "intractable marginalization over permutations",
+        "scope": "πAR surrogate có exact product likelihood; diffusion marginal khác path likelihood."
+      },
+      {
+        "text": "surrogate autoregressive policy",
+        "scope": "Eq5–8 và remarks; constraint applied RL training objective+rollout."
+      }
+    ]
+  },
+  "https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/": {
+    "source_urls": [
+      "https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/"
+    ],
+    "excerpts": [
+      {
+        "text": "ICML 2026 Outstanding Paper Award",
+        "scope": "Official awards list nêu đúng title/authors."
+      }
+    ]
+  },
+  "https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html": {
+    "source_urls": [
+      "https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html"
+    ],
+    "excerpts": [
+      {
+        "text": "8 x 288 GB = 2.3 TB total",
+        "scope": "DGX B300 official spec; available memory thực thấp hơn nominal."
+      }
+    ]
+  },
+  "https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html": {
+    "source_urls": [
+      "https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html"
+    ],
+    "excerpts": [
+      {
+        "text": "shards model parameters, gradients and optimizer states",
+        "scope": "Arithmetic planning, chưa gồm activations/allgather/buffers."
+      }
+    ]
+  },
+  "https://ringtech.notion.site/kpop": {
+    "source_urls": [
+      "https://ringtech.notion.site/kpop"
+    ],
+    "excerpts": []
+  },
+  "https://studio.dots.ai/dots/tempo-blog.html": {
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ],
+    "excerpts": []
+  },
+  "doi:10.1007/s10648-018-9434-x": {
+    "source_urls": [
+      "https://doi.org/10.1007/s10648-018-9434-x"
+    ],
+    "excerpts": [
+      {
+        "text": "identified 69 effect sizes (from 64 research reports)",
+        "scope": "Meta-analysis theo inclusion criteria của paper; không xác minh hiệu quả website này."
+      }
+    ]
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/16719566/": {
+    "source_urls": [
+      "https://pubmed.ncbi.nlm.nih.gov/16719566/"
+    ],
+    "excerpts": [
+      {
+        "text": "839 assessments of distributed practice in 317 experiments located in 184 articles",
+        "scope": "Verbal recall distributed-practice research; không suy ra lịch1–3–7–14–30 tối ưu cho site."
+      }
+    ]
+  },
+  "doi:10.1111/j.1467-9280.2006.01693.x": {
+    "source_urls": [
+      "https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    ],
+    "excerpts": [
+      {
+        "text": "on the delayed tests, prior testing produced substantially greater retention than studying",
+        "scope": "Hai thí nghiệm prose passages; không phải benchmark học AI/RL."
+      }
+    ]
+  },
+  "https://alisawuffles.github.io/blog/job-search/": {
+    "source_urls": [
+      "https://alisawuffles.github.io/blog/job-search/"
+    ],
+    "excerpts": [
+      {
+        "text": "In total, I interviewed at 11 companies over 57 interviews.",
+        "scope": "Tự thuật một cá nhân, không phải thống kê population."
+      }
+    ]
+  },
+  "https://alisawuffles.notion.site/math-notes": {
+    "source_urls": [
+      "https://alisawuffles.notion.site/math-notes"
+    ],
+    "excerpts": []
+  },
+  "https://mml-book.github.io/": {
+    "source_urls": [
+      "https://mml-book.github.io/"
+    ],
+    "excerpts": [
+      {
+        "text": "Part I: Mathematical Foundations",
+        "scope": "Giáo trình tác giả, không khẳng định syllabus này duy nhất/tối ưu."
+      }
+    ]
+  },
+  "arxiv:2305.18290": {
+    "source_urls": [
+      "https://arxiv.org/abs/2305.18290"
+    ],
+    "excerpts": []
+  }
+}

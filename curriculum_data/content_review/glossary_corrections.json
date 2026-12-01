@@ -1,0 +1,97 @@
+[
+  {
+    "term": "On-Policy Distillation",
+    "old": "Chưng cất trong đó student tự sinh quỹ đạo (on-policy), teacher chấm dọc đường bằng reverse KL. Cắm gần như nguyên vẹn vào vòng lặp GRPO.",
+    "new": "Chưng cất trên states/prefixes do student tạo, dùng feedback của teacher. Divergence có thể là forward, reverse hoặc một lựa chọn khác; cần ghi rõ objective và estimator. Không bắt buộc phải được triển khai từ GRPO."
+  },
+  {
+    "term": "Multi-Teacher OPD",
+    "old": "Mở rộng OPD với nhiều teacher — mỗi năng lực một checkpoint mạnh nhất — để student hấp thụ tất cả cùng lúc.",
+    "new": "OPD với nhiều teacher và một quy tắc chọn hoặc trộn supervision. Teacher mạnh và số lượng lớn không tự bảo đảm giữ mọi năng lực; cần đo routing, budget, optimization và retention."
+  },
+  {
+    "term": "GRPO",
+    "old": "Thuật toán RL dùng nhóm câu trả lời để tính advantage tương đối (trừ mean, chia std trong nhóm). OPD là một chỉnh sửa trên GRPO.",
+    "new": "RL dùng nhóm rollout cùng prompt để xây advantage tương đối; biến thể có thể khác chuẩn hóa, KL và loss reduction. Một số cách triển khai OPD dùng lại hạ tầng này, nhưng hai khái niệm không đồng nhất."
+  },
+  {
+    "term": "Advantage",
+    "old": "Đại lượng đo \"token/câu này tốt hơn hay xấu hơn mốc\". Trong OPD, advantage = log(teacher/student).",
+    "new": "Chênh lệch giá trị action so với baseline dưới policy/objective đã xác định. Trong sampled-token OPD có thể dùng log-ratio teacher/student làm tín hiệu cục bộ; nó không mặc nhiên là full sequence advantage."
+  },
+  {
+    "term": "IcePop",
+    "old": "Kỹ thuật mask các token có tỉ lệ xác suất train/infer ngoài dải [α,β], để bỏ cập nhật nhiễu do lệch giữa engine train và infer.",
+    "new": "Phương pháp xử lý train–inference mismatch với vùng chấp nhận dựa trên probability ratio và masking. Mask là một thành phần của objective; cần phân biệt ratio giữa engines với ratio policy mới/cũ."
+  },
+  {
+    "term": "Self-distillation",
+    "old": "Chưng cất về một ảnh chụp cố định của chính student ở đầu MOPD, để chống trôi quá đà (catastrophic drift).",
+    "new": "Dùng snapshot hoặc teacher liên quan tới chính model để làm supervision/neo hành vi. Có thể hỗ trợ retention nhưng không bảo đảm chống forgetting nếu prompts, objective và update không phù hợp."
+  },
+  {
+    "term": "ORM",
+    "old": "Mô hình cho điểm dựa trên kết quả cuối. MiMo cộng advantage ORM lên OPD để vượt trần của teacher.",
+    "new": "Mô hình dự đoán reward theo kết quả cuối. Kết hợp outcome reward với distillation có thể cải thiện metric đã định nghĩa khi reward đủ đúng; không bảo đảm vượt teacher trên mọi năng lực."
+  },
+  {
+    "term": "Full-vocabulary logits",
+    "old": "Giữ toàn bộ phân phối logit khi tính reverse KL (thay vì chỉ token đã lấy mẫu) để giảm phương sai gradient. DeepSeek dùng cách này.",
+    "new": "Có phân phối trên toàn vocabulary để tính tổng token-conditional loss thay vì chỉ dùng token được lấy mẫu. Có thể loại riêng sampling noise của tổng đó, không loại nhiễu prefix/rollout hoặc mọi approximation khác."
+  },
+  {
+    "term": "Bounded value head",
+    "old": "Đầu giá trị bị chặn trong khoảng phần thưởng (ví dụ arctan hoặc sigmoid).",
+    "new": "Đầu critic bị giới hạn trong một range đã chọn. Range phải phù hợp return của task; tổng nhiều reward không nhất thiết nằm trong khoảng của từng reward riêng lẻ."
+  },
+  {
+    "term": "Length-adaptive GAE",
+    "old": "λ = 1 − 1/(αL) để lượng tín hiệu thưởng cuối còn ở token đầu xấp xỉ e^(−1/α), không phụ thuộc độ dài.",
+    "new": "Một họ chọn λ theo độ dài. Công thức λ≈1−1/(αL) cần α>0,L>0 và xử lý miền hợp lệ/clamping; giới hạn λ^L≈exp(−1/α) là xấp xỉ khi L đủ lớn, không phải đẳng thức mọi độ dài."
+  },
+  {
+    "term": "Advantage normalization",
+    "old": "Trừ trung bình và chia độ lệch chuẩn của advantage trong batch; khuếch đại nhiễu khi chính sách gần tối ưu.",
+    "new": "Chuẩn hóa advantage theo một tập mẫu. Có thể thay đổi scale, tương quan và bias của estimator hữu hạn mẫu; chia cho std rất nhỏ có thể khuếch đại nhiễu. Không mặc định luôn có lợi hoặc luôn giảm variance gradient."
+  },
+  {
+    "term": "Privileged critic",
+    "old": "Critic nhận thông tin chấm điểm mà policy không thấy; hợp lệ khi độc lập có điều kiện với token hiện tại.",
+    "new": "Critic được phép thấy thông tin bổ sung lúc training. Nếu dùng như score-function baseline, cần điều kiện độc lập với action hiện tại phù hợp; bootstrap bằng critic xấp xỉ vẫn có thể thêm bias."
+  },
+  {
+    "term": "No-signal group",
+    "old": "Nhóm mà mọi rollout cùng thưởng nên advantage bằng 0 và không sinh gradient; blog theo dõi số nhóm này (ví dụ 15/64 ở lần cập nhật 1).",
+    "new": "Nhóm có outcome reward đồng hạng nên phần reward advantage centered bằng0. KL, entropy hoặc các loss khác vẫn có thể tạo gradient; không đồng nghĩa toàn bộ optimizer update bằng0."
+  },
+  {
+    "term": "Entropy collapse",
+    "old": "Entropy của chính sách tụt nhanh khiến nó cam kết vào một bộ hành vi; với GRPO, nhóm hết phương sai nên học dừng (blog: entropy 1,1 → 0,34 nat ở lần chạy 8 nhóm/bước).",
+    "new": "Policy trở nên tập trung quá sớm, làm giảm diversity và khả năng có reward khác nhau trong nhóm. Khi đó reward-gradient của GRPO có thể yếu; các loss khác vẫn có thể cập nhật."
+  },
+  {
+    "term": "Best-of-N / headroom",
+    "old": "Điểm cao nhất trong N lần thử; khoảng cách best-of-N so với best-of-1 là dư địa mà RL có thể thu hẹp bằng cách mài sắc chính sách hiện có (blog search agent).",
+    "new": "Kết quả chọn tốt nhất trongN lượt theo một rule/verifier đã nêu. Khoảng cách với single-sample phản ánh dư địa dưới protocol hữu hạn đó, không chứng minh một trần năng lực tuyệt đối hoặc mọi RL chỉ làm sắc nét."
+  },
+  {
+    "term": "Format penalty",
+    "old": "Phạt cố định mỗi episode nếu có lời gọi công cụ sai dạng; trong blog search agent nâng điểm kiểm định từ 0,316 lên 0,418–0,424.",
+    "new": "Phạt lỗi định dạng theo rule đã chọn. Cần tách lỗi parser, lỗi task và scale reward; hiệu quả phụ thuộc setting, không phải một mức penalty tối ưu chung."
+  },
+  {
+    "term": "Format drift",
+    "old": "Tỉ lệ lời gọi công cụ sai định dạng tự tăng khi huấn luyện vì parser dễ dãi vẫn thưởng episode chứa chúng (blog: tới 99% episode có lỗi); sửa bằng phạt định dạng.",
+    "new": "Tỷ lệ output/tool-call không hợp lệ thay đổi trong training. Đo bằng parser và protocol cố định; một con số của một experiment không phải định nghĩa chung của hiện tượng."
+  },
+  {
+    "term": "SFT warmup",
+    "old": "Giai đoạn SFT ngắn trên nhiệm vụ dễ để mô hình học cách dùng bộ khung trước RL; blog ước tính khoảng một phần ba ngân sách dữ liệu đang dùng cho việc đó.",
+    "new": "Một giai đoạn SFT trước RL để học format hoặc hành vi khởi đầu. Thời lượng và dữ liệu cần ablation, không có tỷ lệ ngân sách phổ quát."
+  },
+  {
+    "term": "Prefix distribution shift",
+    "old": "Phân phối tiền tố được lưu lệch so với chính sách hiện tại; sửa bằng trọng số importance p_θ(τ<i)/p_θold(τ<i) trong gradient macro-step.",
+    "new": "Phân phối history thu thập khác policy đang đánh giá/học. Importance weighting theo trajectory/prefix cần đúng propensities, support và estimator; action ratio cục bộ không tự sửa toàn bộ state distribution."
+  }
+]

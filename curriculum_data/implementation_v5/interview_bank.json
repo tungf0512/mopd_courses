@@ -1,0 +1,173 @@
+{
+  "rubric": "Score each dimension 0–3 with evidence, do not sum into a mastery certificate.",
+  "dimensions": [
+    "correctness",
+    "assumptions",
+    "implementation",
+    "debugging",
+    "transfer"
+  ],
+  "questions": [
+    {
+      "id": "I1",
+      "lessons": [
+        "b-token",
+        "g1-sampling"
+      ],
+      "title": "Tokenizer và mask sau shifting",
+      "prompt": "IDs giả định[256,10,257,20,258], supervision mask[0,0,0,1,1]. Viết inputs, targets, target mask của manual next-token loss. Nếu tổng NLL là10 nats trên20 bytes, tính bits/byte.",
+      "solution": "Inputs[256,10,257,20], targets[10,257,20,258], target mask[0,0,1,1]. Bits/byte=10/(20ln2)≈0,72135. Mask gắn với target positions nên dịch cùng targets, không cùng inputs. Không suy token IDs giả định thành vocab thật.",
+      "follow_up": "Thêm tool-output segment và một literal role marker trong user text; giải thích vì sao cần renderer/special-token policy, không chỉ encode một string.",
+      "evidence": [
+        "Nêu đơn vị bytes/tokens và policy normalization",
+        "Map mask theo target, không sửa bằng reshape",
+        "Chỉ ra điều kiện để so bits/byte giữa models"
+      ],
+      "roles": [
+        "ML engineer",
+        "Research engineer"
+      ]
+    },
+    {
+      "id": "I2",
+      "lessons": [
+        "g1-attn",
+        "g1-block"
+      ],
+      "title": "Attention có cache và hai chiều sequence khác nhau",
+      "prompt": "B=2,H=2,Dh=4, cache length5, thêm2 tokens. Shape scores là gì và query đầu cấm key nào?",
+      "solution": "Q[2,2,2,4], K[2,2,7,4], scores[2,2,2,7]. Queries ở vị trí5,6; query5 cấm key6, query6 nhìn keys0…6. Chia dot product cho sqrt4=2. Với GQA cần chỉ rõ Hkv và cách share KV.",
+      "follow_up": "Tại sao một square mask2×2 hoặc is_causal mặc định không đọc convention có thể sai trong cached chunk? Thiết kế future-perturbation check độc lập.",
+      "evidence": [
+        "Phân biệt query/key axes",
+        "Theo dõi absolute positions",
+        "Dự đoán một failure case có thể tái hiện"
+      ],
+      "roles": [
+        "Research engineer",
+        "ML systems"
+      ]
+    },
+    {
+      "id": "I3",
+      "lessons": [
+        "n-llm",
+        "g1-sampling",
+        "pt-train"
+      ],
+      "title": "Loss giảm nhưng nhãn nhìn sai vị trí",
+      "prompt": "Với sequence[4,1,7,2], viết inputs/targets cho CE thủ công của mini-GPT. Code tạo targets[4,1,7] có vấn đề gì?",
+      "solution": "Inputs[4,1,7], targets[1,7,2]. Target giống inputs dạy copy token hiện tại trong hợp đồng causal next-token này, không phải dự đoán token sau. Đầu vào model đã có token hiện tại nên task có thể dễ giả. Khi API tự shift nhãn nội bộ, labels=input_ids có thể đúng; phải nói rõ API.",
+      "follow_up": "Thiết kế một batch có padding và cách giảm loss theo valid target tokens; checkpoint round-trip không tự bắt lỗi supervision này.",
+      "evidence": [
+        "Nêu hợp đồng manual shift/API shift",
+        "Không dùng loss giảm làm bằng chứng duy nhất",
+        "Có phép kiểm token/label cụ thể"
+      ],
+      "roles": [
+        "ML engineer"
+      ]
+    },
+    {
+      "id": "I4",
+      "lessons": [
+        "rl-ppo",
+        "grpo"
+      ],
+      "title": "Tính tay một clipped batch",
+      "prompt": "Hai responses, rewards[1,0], population std; hai valid tokens mỗi response, ratios[1,3;0,7], epsilon0,2, beta0. Tính policy loss và giải thích padding.",
+      "solution": "Advantages[1,−1]. Surrogates positive[1,2;0,7] mean0,95; negative[−1,3;−0,8] mean−1,05. Mean surrogate−0,05, policy loss0,05. Padding phải loại cả tử/mẫu theo reduction khai báo; gradient token bị mask bằng0. Ratios không bị cưỡng chế nằm trong dải.",
+      "follow_up": "Đổi thành sample std hoặc unequal response lengths; phần nào của loss thay? Giải thích vì sao KL có thể còn gradient khi reward advantage0.",
+      "evidence": [
+        "Bốn case min/clipping đúng dấu",
+        "Phân biệt std và reduction",
+        "Giải thích local gradient và shared parameters"
+      ],
+      "roles": [
+        "Research scientist",
+        "Research engineer"
+      ]
+    },
+    {
+      "id": "I5",
+      "lessons": [
+        "sys-accounting",
+        "sys-scaling"
+      ],
+      "title": "Cùng steps có phải cùng compute?",
+      "prompt": "Dùng xấp xỉ C=6ND với N=10^8,D=2×10^9. Tăng N gấp2, giữ D thì C đổi thế nào? Muốn giữ C thì D mới bằng bao nhiêu?",
+      "solution": "C=1,2×10^18 FLOPs theo xấp xỉ đã nêu. Giữ D và tăng N gấp2 làm C gấp2. Giữ C khi N mới2×10^8 thì D mới10^9. Đây là accounting trong mô hình chi phí này, chưa xác minh allocation tối ưu hoặc chi phí inference/RL.",
+      "follow_up": "Mô tả sweep N,D dưới nhiều budgets và hai cấu hình held-out; nói thêm loss floor, tokenizer units và repeated runs.",
+      "evidence": [
+        "Tính đúng đơn vị và assumptions",
+        "Tách accounting khỏi optimality",
+        "Có protocol kiểm dự đoán ngoài fit"
+      ],
+      "roles": [
+        "ML systems",
+        "Research engineer"
+      ]
+    },
+    {
+      "id": "I6",
+      "lessons": [
+        "grpo",
+        "u-value",
+        "fw-post"
+      ],
+      "title": "Khi nào bỏ critic là hợp lý?",
+      "prompt": "Giải thích quyết định GRPO trong DeepSeekMath và ba chi phí/sai số phải kiểm trước khi kết luận nó hơn PPO ở task mới.",
+      "solution": "Group-based baseline thay learned critic trong setting của paper để giảm tài nguyên critic. Cần xét chi phí group generation/reward, độ phân biệt rewards/variance theo prompt và temporal credit/critic error trên task mới. Không có guarantee GRPO luôn nhanh/tốt hơn PPO.",
+      "follow_up": "Tạo protocol equal-token hoặc equal-interaction budget và ghi rõ phần chi phí nằm ngoài budget. Đọc singleton/std fallback ở SHA framework thay vì suy từ tên thuật toán.",
+      "evidence": [
+        "Đúng ngữ cảnh nguồn primary",
+        "Nêu cả critic cost và rollout cost",
+        "Tách baseline-only khỏi bootstrap và bias"
+      ],
+      "roles": [
+        "Research scientist"
+      ]
+    },
+    {
+      "id": "I7",
+      "lessons": [
+        "cl-em",
+        "cl-hmm"
+      ],
+      "title": "Posterior inference khác chọn path thế nào?",
+      "prompt": "Một HMM hai bước có joint masses AA0,24;AB0,36;BA0,396;BB0,004. Marginal modes và joint best path là gì?",
+      "solution": "Marginal ở bước1: A0,6>B0,4. Bước2: A0,636>B0,364, nên marginal modes AA. Joint MAP là BA với0,396. Forward dùng sum, Viterbi dùng max/backpointers. Không thay thế hai câu hỏi bằng cùng argmax từng thời điểm.",
+      "follow_up": "Giải thích expected transition counts trong E-step của Baum–Welch và vì sao không tạo transition giữa hai sequences độc lập.",
+      "evidence": [
+        "Cộng đúng marginal masses",
+        "Tách inference mục tiêu khác nhau",
+        "Nêu sequence boundary và denominator"
+      ],
+      "roles": [
+        "Applied ML",
+        "Research scientist"
+      ]
+    },
+    {
+      "id": "I8",
+      "lessons": [
+        "mr9",
+        "mr10",
+        "g7-capstone"
+      ],
+      "title": "Phản biện một kết quả có thay budget",
+      "prompt": "Method mới tăng score nhưng đồng thời tăng max generation length, samples/problem và chọn best checkpoint trên test. Có thể quy mức tăng cho thuật toán mới không?",
+      "solution": "Chưa thể quy nhân quả cho thuật toán từ thiết kế này: decoding budget và checkpoint selection đã đổi, có nguy cơ test leakage. Cần baselines/ablations khóa yếu tố, quy tắc chọn checkpoint trên validation và eval cuối trên tập giữ riêng.",
+      "follow_up": "Lập hypothesis–evidence matrix, paired problem-level uncertainty và kế hoạch training seeds; nếu chỉ có một run thì giới hạn câu kết luận ra sao?",
+      "evidence": [
+        "Phân biệt các confounders cụ thể",
+        "Đề xuất control khả thi",
+        "Kết luận không vượt quá provenance/evidence"
+      ],
+      "roles": [
+        "Research scientist",
+        "Research engineer"
+      ]
+    }
+  ]
+}

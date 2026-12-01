@@ -1,0 +1,1715 @@
+[
+  {
+    "claim": "16N là toàn bộ trạng thái mô hình, không chỉ các moment optimizer.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "2+2+4+4+4=16 byte mỗi tham số; hai moment FP32 riêng là 4+4=8 byte.",
+    "lesson_id": "sys-accounting"
+  },
+  {
+    "claim": "Speculative sampling bảo toàn phân phối target nhưng không bảo đảm tăng tốc.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/abs/2302.01318",
+    "scope": "Bảo toàn phân phối không đặt cận trên cho chi phí chạy draft và verify.",
+    "arithmetic": "Bảo toàn phân phối không đặt cận trên cho chi phí chạy draft và verify.",
+    "lesson_id": "sys-inference",
+    "evidence_key": "arxiv:2302.01318",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2302.01318"
+  },
+  {
+    "claim": "tiny không phải số dương nhỏ nhất của FP16.",
+    "verdict": "REJECTED",
+    "source_url": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html",
+    "scope": "Min-normal=2⁻¹⁴; min-subnormal=2⁻²⁴. NumPy float16(10⁻⁶) khác 0.",
+    "arithmetic": "Min-normal=2⁻¹⁴; min-subnormal=2⁻²⁴. NumPy float16(10⁻⁶) khác 0.",
+    "lesson_id": "sys-precision",
+    "evidence_key": "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
+  },
+  {
+    "claim": "(p−1)/m dùng thời gian lý tưởng làm mẫu số.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/pdf/2104.04473",
+    "scope": "p=4,m=1: overhead=3 nhưng idle fraction=3/(1+3)=0,75. Với m=32, idle fraction=3/35.",
+    "arithmetic": "p=4,m=1: overhead=3 nhưng idle fraction=3/(1+3)=0,75. Với m=32, idle fraction=3/35.",
+    "lesson_id": "sys-parallel",
+    "evidence_key": "arxiv:2104.04473",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2104.04473"
+  },
+  {
+    "claim": "Chinchilla tìm thấy N và D tăng gần cùng tỷ lệ trong phạm vi nghiên cứu.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/pdf/2203.15556",
+    "scope": "D=20N là quy tắc gần đúng, không phải hằng số đúng cho mọi corpus và mục tiêu serving.",
+    "arithmetic": "D=20N là quy tắc gần đúng, không phải hằng số đúng cho mọi corpus và mục tiêu serving.",
+    "lesson_id": "sys-scaling",
+    "evidence_key": "arxiv:2203.15556",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2203.15556"
+  },
+  {
+    "claim": "DPO chuẩn không cần sinh rollout trong vòng fine-tuning trên cặp cố định.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://huggingface.co/docs/trl/dpo_trainer",
+    "scope": "Có thể tạo cặp trước bằng người hoặc verifier; điều đó không đổi công thức loss DPO.",
+    "arithmetic": "Có thể tạo cặp trước bằng người hoặc verifier; điều đó không đổi công thức loss DPO.",
+    "lesson_id": "sys-dpo",
+    "evidence_key": "https://huggingface.co/docs/trl/dpo_trainer",
+    "supporting_excerpt_ref": "source_excerpts.json#https://huggingface.co/docs/trl/dpo_trainer"
+  },
+  {
+    "claim": "Beta(1,1) và 0 câu đúng trong 8 lần thử cho posterior mean 0,1.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Posterior Beta(1,9); mean=1/(1+9)=0,1.",
+    "lesson_id": "math-dist"
+  },
+  {
+    "claim": "20 kiểm định độc lập ở mức 5% không cho xác suất gần 100% có dương tính giả.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "1−0,95²⁰≈0,641514. Union bound chỉ cho cận trên 20×0,05=1.",
+    "lesson_id": "math-ineq"
+  },
+  {
+    "claim": "First-step cho thời gian quay lại không có hệ số d nhân hitting time.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "E[τᵢ⁺]=1+ΣⱼPᵢⱼHⱼᵢ. Khi mọi Hⱼᵢ=h thì tổng có trọng số bằng h vì ΣⱼPᵢⱼ=1.",
+    "lesson_id": "math-markov"
+  },
+  {
+    "claim": "Toàn văn Markov Chains and Mixing Times chưa truy cập được.",
+    "verdict": "BLOCKED",
+    "source_url": "https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf",
+    "scope": "Không truy cập được toàn văn PDF sau hai lần thử; trang sách tác giả mở được.",
+    "arithmetic": "PDF timeout hai lần; trang sách của tác giả mở được. Không dùng PDF chưa đọc để xác nhận định lý.",
+    "lesson_id": "math-markov",
+    "evidence_key": "https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf"
+  },
+  {
+    "claim": "Xác suất thắng 0,49 trong trò trả ±1 tương ứng lợi thế kỳ vọng 2% cho nhà cái.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Kỳ vọng thay đổi tài sản=0,49−0,51=−0,02. Xác suất thắng thấp hơn 50% một điểm phần trăm.",
+    "lesson_id": "math-puzzle"
+  },
+  {
+    "claim": "B300 có compute capability 10.3.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://developer.nvidia.com/cuda/gpus",
+    "scope": "Bảng NVIDIA đặt B300 và GB300 trong nhóm compute capability 10.3.",
+    "arithmetic": "Bảng NVIDIA đặt B300 và GB300 trong nhóm compute capability 10.3.",
+    "lesson_id": "lab-b300",
+    "evidence_key": "https://developer.nvidia.com/cuda/gpus",
+    "supporting_excerpt_ref": "source_excerpts.json#https://developer.nvidia.com/cuda/gpus"
+  },
+  {
+    "claim": "Roofline là cận trên cho hiệu năng thực, không phải đẳng thức.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Hiệu năng≤min(peak compute, intensity×bandwidth); overhead có thể làm kết quả thấp hơn cận.",
+    "lesson_id": "pt-tensor"
+  },
+  {
+    "claim": "Autograd cộng dồn gradient qua các lần backward nếu chưa xoá grad.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "f=x³+2x tại x=2 cho đạo hàm 14; tính lại đồ thị và backward hai lần chưa xoá grad cho 28.",
+    "lesson_id": "pt-train"
+  },
+  {
+    "claim": "SDPA không bảo đảm luôn chọn FlashAttention.",
+    "verdict": "REJECTED",
+    "source_url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html",
+    "scope": "Tài liệu liệt kê FlashAttention, memory-efficient attention và math implementation; lựa chọn phụ thuộc đầu vào.",
+    "arithmetic": "Tài liệu liệt kê FlashAttention, memory-efficient attention và math implementation; lựa chọn phụ thuộc đầu vào.",
+    "lesson_id": "pt-perf",
+    "evidence_key": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"
+  },
+  {
+    "claim": "DDP trên 8 GPU với batch 32 mỗi GPU cho batch hiệu dụng 256 khi chưa accumulation.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "32×8=256. Nếu số token hợp lệ khác nhau giữa rank, cần chuẩn hoá theo token thay vì trung bình local mean ngây thơ.",
+    "lesson_id": "pt-dist"
+  },
+  {
+    "claim": "Phương sai nhiễu 0,01 không phải sàn cứng cho train MSE.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "σ=0,1 cho population Bayes risk σ²=0,01 trong mô hình sinh dữ liệu đã giả định; empirical train MSE có thể thấp hơn.",
+    "lesson_id": "n-ml"
+  },
+  {
+    "claim": "Conv3×3 từ 32 lên 64 kênh có 18.496 tham số khi có bias.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "32×64×3×3+64=18.496. Với dilation1, n28,p1,k3,s1 cho kích thước đầu ra28.",
+    "lesson_id": "n-dl"
+  },
+  {
+    "claim": "Số tổ hợp chọn 8 trong 64 khoảng 4,4 tỉ.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "C(64,8)=4.426.165.368; C(16,2)=120. Nhiều tổ hợp không tự chứng minh chất lượng tốt hơn.",
+    "lesson_id": "n-moe"
+  },
+  {
+    "claim": "Đường nội suy có điều kiện thẳng không bảo đảm quỹ đạo ODE đã học thẳng.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/abs/2209.03003",
+    "scope": "Mạng MSE học vận tốc trung bình có điều kiện. Rectification lặp có thể làm đường đi thẳng hơn; không có bảo đảm Euler ít bước chính xác chỉ từ nội suy tuyến tính.",
+    "arithmetic": "Mạng MSE học vận tốc trung bình có điều kiện. Rectification lặp có thể làm đường đi thẳng hơn; không có bảo đảm Euler ít bước chính xác chỉ từ nội suy tuyến tính.",
+    "lesson_id": "n-diff",
+    "evidence_key": "arxiv:2209.03003",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2209.03003"
+  },
+  {
+    "claim": "Mốc uniform ln(V) không phải loss khởi tạo bắt buộc.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "ln65≈4,174387. Tied embedding mặc định N(0,1) không bảo đảm logits đều; đã thêm khởi tạo scale0,02.",
+    "lesson_id": "n-llm"
+  },
+  {
+    "claim": "Kết quả CoT trong paper không bảo đảm accuracy tăng trong mọi cấu hình lab nhỏ.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/abs/2201.11903",
+    "scope": "Lab thay cả prompt và ngân sách token nên chênh lệch không cô lập riêng tác dụng CoT.",
+    "arithmetic": "Lab thay cả prompt và ngân sách token nên chênh lệch không cô lập riêng tác dụng CoT.",
+    "lesson_id": "n-reason",
+    "evidence_key": "arxiv:2201.11903",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2201.11903"
+  },
+  {
+    "claim": "Pipeline giúp ngăn fit preprocessing trên test nếu dùng split đúng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://scikit-learn.org/stable/common_pitfalls.html",
+    "scope": "Fit scaler trên train rồi transform test; Pipeline không tự sửa lỗi chia tập theo nhóm hoặc thời gian.",
+    "arithmetic": "Fit scaler trên train rồi transform test; Pipeline không tự sửa lỗi chia tập theo nhóm hoặc thời gian.",
+    "lesson_id": "fw-mldl",
+    "evidence_key": "https://scikit-learn.org/stable/common_pitfalls.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://scikit-learn.org/stable/common_pitfalls.html"
+  },
+  {
+    "claim": "Cần phân biệt truncation với termination khi bootstrap.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/",
+    "scope": "Với r=1,γ=0,9,V(next)=10: terminal target1; external truncation target10.",
+    "arithmetic": "Với r=1,γ=0,9,V(next)=10: terminal target1; external truncation target10.",
+    "lesson_id": "fw-rl",
+    "evidence_key": "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/"
+  },
+  {
+    "claim": "Tên GRPOTrainer không xác định objective và KL mặc định theo bài GRPO gốc.",
+    "verdict": "REJECTED",
+    "source_url": "https://huggingface.co/docs/trl/grpo_trainer",
+    "scope": "Docs hiện có loss_type mặc định dapo và beta0. Lab đã chọn loss_type=grpo,beta0,001 tường minh.",
+    "arithmetic": "Docs hiện có loss_type mặc định dapo và beta0. Lab đã chọn loss_type=grpo,beta0,001 tường minh.",
+    "lesson_id": "fw-post",
+    "evidence_key": "https://huggingface.co/docs/trl/grpo_trainer",
+    "supporting_excerpt_ref": "source_excerpts.json#https://huggingface.co/docs/trl/grpo_trainer"
+  },
+  {
+    "claim": "LoRA không phải ràng buộc trực tiếp khoảng cách tới model gốc.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "ΔW=cuvᵀ có hạng1 nhưng norm Frobenius=|c|‖u‖‖v‖ có thể lớn tuỳ ý.",
+    "lesson_id": "foundations"
+  },
+  {
+    "claim": "Khoảng tin cậy của một accuracy không đủ quyết định ý nghĩa chênh lệch giữa hai model ghép cặp.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "10 câu bất đồng đều nghiêng về A trên500 câu cho chênh2 điểm phần trăm; kiểm định nhị thức hai phía trên10 bất đồng cho p=2/2¹⁰≈0,001953.",
+    "lesson_id": "g1-prob"
+  },
+  {
+    "claim": "Loss trên train hữu hạn có thể gần0 khi model ghi nhớ.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Nếu q(yᵢ|xᵢ)→1 trên mọi mẫu train thì −mean lnq→0; entropy population không phải sàn cứng cho train loss.",
+    "lesson_id": "g1-info"
+  },
+  {
+    "claim": "Mean reward của chính batch không phải baseline độc lập của từng mẫu.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Với iid và E[score]=0, estimator dùng same-batch mean có kỳ vọng (1−1/N)E[f·score]; N2000 cho hệ số0,9995.",
+    "lesson_id": "g1-grad"
+  },
+  {
+    "claim": "Learning rate0,2 là biên không hội tụ cho quadratic có λmax10.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "1−0,2×10=−1 không co. Cần0<η<0,2 để hội tụ từ mọi điểm trên quadratic xác định dương.",
+    "lesson_id": "g1-optim"
+  },
+  {
+    "claim": "Identity path không bảo đảm gradient khác0.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Chọn F(x)=−x thì I+J_F=I−I=0: các số hạng có thể triệt tiêu.",
+    "lesson_id": "g1-backprop"
+  },
+  {
+    "claim": "Ví dụ attention ba token khớp phép tính trực tiếp.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "softmax([1/√2,0,1/√2])≈[0,401112;0,197776;0,401112]; đầu ra≈[1,604448;0,796664].",
+    "lesson_id": "g1-attn"
+  },
+  {
+    "claim": "Phép đếm GPT-2 và KV cache GQA khớp số học.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "12×12×768²+50257×768+1024×768=124.318.464; KV cache=2×32×8×128×2×128000/2³⁰=15,625GiB.",
+    "lesson_id": "g1-block"
+  },
+  {
+    "claim": "Thinking Machines báo cáo1000 lần sinh cho80 completion khác nhau, rẽ ở token103 trong cấu hình đã nêu.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+    "scope": "Qwen3-235B-A22B-Instruct-2507, non-thinking, prompt về Richard Feynman và1000 token; không suy rộng sang mọi backend.",
+    "arithmetic": "Qwen3-235B-A22B-Instruct-2507, non-thinking, prompt về Richard Feynman và1000 token; không suy rộng sang mọi backend.",
+    "lesson_id": "g1-sampling",
+    "evidence_key": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+  },
+  {
+    "claim": "SVD demo có sai số hạng5 khoảng3,78% và giữ99,86% năng lượng.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Chạy NumPy2.5.5: err≈0,0378, energy≈0,9986; 1−err²≈0,99857. Ma trận tín hiệu có hạng≤5, ma trận sau thêm nhiễu thường có hạng đầy đủ.",
+    "lesson_id": "b-linalg"
+  },
+  {
+    "claim": "Code BPE tạo tall trong ba lần gộp đầu rồi fast trong ba lần kế tiếp.",
+    "verdict": "CONFIRMED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Kết quả chạy: (t,a),(ta,l),(tal,l), mỗi cặp9lần; rồi(f,a),(fa,s),(fas,t), mỗi cặp7lần. Tie-break theo insertion order.",
+    "lesson_id": "b-token"
+  },
+  {
+    "claim": "Test MSE bậc11 của code không lớn hơn1,6.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Chạy NumPy2.5.5 cho0,0357; bậc3 cho0,0068.",
+    "lesson_id": "b-general"
+  },
+  {
+    "claim": "Rank thấp không bảo đảm cập nhật có norm nhỏ.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "Rank(cuvᵀ)=1 nhưng norm scale theo |c|.",
+    "lesson_id": "b-sft"
+  },
+  {
+    "claim": "LIMA không chứng minh mọi SFT chỉ dạy phong cách.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/abs/2305.11206",
+    "scope": "Paper dùng1000 cặp chọn lọc với LLaMA65B và nêu một giả thuyết thực nghiệm; không phải định lý phổ quát.",
+    "arithmetic": "Paper dùng1000 cặp chọn lọc với LLaMA65B và nêu một giả thuyết thực nghiệm; không phải định lý phổ quát.",
+    "lesson_id": "b-sft",
+    "evidence_key": "arxiv:2305.11206",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2305.11206"
+  },
+  {
+    "claim": "Giá trị1 không phải cận dưới tuyệt đối của EΣfᵢPᵢ.",
+    "verdict": "REJECTED",
+    "source_url": "",
+    "scope": "Phép tính hoặc phản ví dụ suy ra trực tiếp; không giả gán một câu trích nguồn.",
+    "arithmetic": "E2,T10: 9token cóp=(0,51;0,49),1token cóp=(0,01;0,99); f=(0,9;0,1),P=(0,46;0,54),aux=0,936.",
+    "lesson_id": "b-moe"
+  },
+  {
+    "claim": "Gold reward trong nghiên cứu Gao là model chuẩn trong một thiết lập tổng hợp.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/abs/2210.10760",
+    "scope": "Đây không phải phép đo chất lượng thật phổ quát trên mọi nhiệm vụ hoặc người dùng.",
+    "arithmetic": "Đây không phải phép đo chất lượng thật phổ quát trên mọi nhiệm vụ hoặc người dùng.",
+    "lesson_id": "b-reward",
+    "evidence_key": "arxiv:2210.10760",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2210.10760"
+  },
+  {
+    "claim": "RL tối ưu cumulative reward, khác supervised MLE.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html",
+    "scope": "Khung định nghĩa RL; không nói SFT đều là RL.",
+    "lesson_id": "rl-basics",
+    "evidence_key": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"
+  },
+  {
+    "claim": "Bandit example seed=0 cho regret khoảng 136/64/125.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf",
+    "scope": "Số trong khóa được tự chạy lại, không gán là số trong paper.",
+    "arithmetic": "200 runs×2.000 bước: 136.2, 63.7, 124.6; discounted [0,0,1], γ=.9=.81.",
+    "lesson_id": "rl-basics",
+    "evidence_key": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf"
+  },
+  {
+    "claim": "GAE dùng exponentially weighted advantage estimator với bias–variance trade-off.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/1506.02438",
+    "scope": "Paper GAE; terminal/cutoff conditions bổ sung theo R10.",
+    "lesson_id": "rl-value",
+    "evidence_key": "arxiv:1506.02438",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1506.02438"
+  },
+  {
+    "claim": "MDP numerical values [4.536,5.05,5] đúng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf",
+    "scope": "Tự tính và đối chiếu solve/iteration/MC.",
+    "arithmetic": "V2=5; V1=1+.9×.9×5=5.05; V0=.9×(.8×5.05+.2×5)=4.536.",
+    "lesson_id": "rl-value",
+    "evidence_key": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf"
+  },
+  {
+    "claim": "Dynamics không phụ thuộc θ biến mất khỏi score gradient.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+    "scope": "Giả định rho,P,reward độc lập policy parameters; finite-horizon undiscounted derivation.",
+    "lesson_id": "rl-pg",
+    "evidence_key": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"
+  },
+  {
+    "claim": "Reward-to-go example mean≈2.4, variance58.897→22.923.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+    "scope": "Số toy tự chạy; không suy lợi ích cho LLM terminal reward.",
+    "arithmetic": "10×.4×.6=2.4; observed variances 58.897 and22.923.",
+    "lesson_id": "rl-pg",
+    "evidence_key": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"
+  },
+  {
+    "claim": "PPO-Clip đặt hard constraint ratio hoặc KL.",
+    "verdict": "REJECTED",
+    "source_url": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
+    "scope": "Objective loại incentive; parameters dùng chung và optimizer vẫn có thể đi xa.",
+    "lesson_id": "rl-ppo",
+    "evidence_key": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://spinningup.openai.com/en/latest/algorithms/ppo.html"
+  },
+  {
+    "claim": "Clip four-case derivative table đúng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
+    "scope": "Tự tính một sample term, không bảo đảm whole-policy trust region.",
+    "arithmetic": "A=1,r=1.3: term1.2, derivative0; A=-1,r=1.3: term-1.3, derivative-1.",
+    "lesson_id": "rl-ppo",
+    "evidence_key": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://spinningup.openai.com/en/latest/algorithms/ppo.html"
+  },
+  {
+    "claim": "Thompson sampling dùng posterior model uncertainty; không phải softmax action sampling.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf",
+    "scope": "Lecture author; Beta update tự Bayes.",
+    "arithmetic": "Beta(1,1)+3wins+1loss=Beta(4,2), mean4/6=2/3.",
+    "lesson_id": "rl-bandits",
+    "evidence_key": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-9-exploration-and-exploitation.pdf"
+  },
+  {
+    "claim": "Policy iteration/evaluation và contraction đòi đúng discounted MDP assumptions.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf",
+    "scope": "Finite MDP γ<1; không chuyển trực tiếp sang continuing γ=1.",
+    "arithmetic": "Residual ε cho value error≤ε/(1−γ); lab V*=[.9,1,0].",
+    "lesson_id": "rl-dp",
+    "evidence_key": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-3-planning-by-dynamic-programming-.pdf"
+  },
+  {
+    "claim": "MC/TD/trace phân biệt target và termination/truncation đúng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-4-model-free-prediction-.pdf",
+    "scope": "Frozen-value forward/backward view trong lab; không khẳng định online equivalence vô điều kiện.",
+    "lesson_id": "rl-td",
+    "evidence_key": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-4-model-free-prediction-.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-4-model-free-prediction-.pdf"
+  },
+  {
+    "claim": "External timeout vẫn bootstrap.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/",
+    "scope": "Dùng final observation trước reset.",
+    "arithmetic": "1+.9×4=4.6; termination target1.",
+    "lesson_id": "rl-td",
+    "evidence_key": "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/"
+  },
+  {
+    "claim": "GLIE gồm infinite exploration và greedy limit.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf",
+    "scope": "Tabular finite discounted setting; ε→0 riêng không đủ.",
+    "arithmetic": "Lab targets [-3.6,1.26,1.8] đúng.",
+    "lesson_id": "rl-control",
+    "evidence_key": "https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/lecture-5-model-free-control-.pdf"
+  },
+  {
+    "claim": "Double DQN tách online selection và target evaluation.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/1509.06461",
+    "scope": "Đã mở fulltext paper; kiểm công thức target và lab, không suy global convergence.",
+    "arithmetic": "online[5,4] chọn0; target[1,3] đánh giá1; .9×1=.9 so DQN2.7.",
+    "lesson_id": "rl-dqn",
+    "evidence_key": "arxiv:1509.06461",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1509.06461"
+  },
+  {
+    "claim": "DQN dùng periodic target network update.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf",
+    "scope": "Full PDF mở thành công khi retry; Methods p6. Không chạy Atari benchmark.",
+    "lesson_id": "rl-dqn",
+    "evidence_key": "https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf"
+  },
+  {
+    "claim": "GAE trade-off và two-mask implementation tương thích TD boundaries.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/1506.02438",
+    "scope": "GAE paper + direct algebra; two masks là implementation construction, không trích như code nguyên bản paper.",
+    "arithmetic": "δ=[.22,1.1,1]; λ=1 gives[2.02,2,1]; timeout [4.6,100] không leak.",
+    "lesson_id": "rl-actor-critic",
+    "evidence_key": "arxiv:1506.02438",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1506.02438"
+  },
+  {
+    "claim": "TD3 dùng min pair critics và delayed policy updates.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.mlr.press/v80/fujimoto18a.html",
+    "scope": "TD3 continuous-control paper; không đồng nhất với Double DQN.",
+    "lesson_id": "rl-continuous",
+    "evidence_key": "https://proceedings.mlr.press/v80/fujimoto18a.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.mlr.press/v80/fujimoto18a.html"
+  },
+  {
+    "claim": "SAC tối ưu reward–entropy trade-off.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.mlr.press/v80/haarnoja18b.html",
+    "scope": "Discrete softmax lab là analogue, không trainer continuous SAC.",
+    "arithmetic": "Q=[1,2,0],α=.5→π[.11731,.86681,.01588],Vsoft2.07147.",
+    "lesson_id": "rl-continuous",
+    "evidence_key": "https://proceedings.mlr.press/v80/haarnoja18b.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.mlr.press/v80/haarnoja18b.html"
+  },
+  {
+    "claim": "POMDP belief cần history/dynamics và observation conditioning.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://cs.brown.edu/research/pubs/techreports/reports/96/cs96-08.pdf",
+    "scope": "Technical report CS-96-08, không nhầm edition 1996 với AIJ1998.",
+    "arithmetic": "Prior .5/.5×likelihood .8/.2→.8/.2; update nữa→16/17,1/17.",
+    "lesson_id": "rl-pomdp",
+    "evidence_key": "https://cs.brown.edu/research/pubs/techreports/reports/96/cs96-08.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://cs.brown.edu/research/pubs/techreports/reports/96/cs96-08.pdf"
+  },
+  {
+    "claim": "Potential-based shaping có điều kiện giữ policy invariance.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf",
+    "scope": "Cùng discount; bounded Φ infinite discounted hoặc zero terminal potential episodic.",
+    "arithmetic": "G′=G−Φ(s0)+γ^TΦ(sT); lab [1,.9]→[.6,.5].",
+    "lesson_id": "rl-shaping",
+    "evidence_key": "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf"
+  },
+  {
+    "claim": "Off-policy evaluation phân biệt behavior/target và phải có support.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://web.eecs.umich.edu/~baveja/Papers/OffPolicy.pdf",
+    "scope": "Paper xét stationary Markov/table lookup; course history extension được suy từ path likelihood, không nhận là nguyên văn paper.",
+    "arithmetic": "Lab direct/IS/PDIS=1.52; ESS9/7.86=1.145038.",
+    "lesson_id": "rl-evaluation",
+    "evidence_key": "https://web.eecs.umich.edu/~baveja/Papers/OffPolicy.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://web.eecs.umich.edu/~baveja/Papers/OffPolicy.pdf"
+  },
+  {
+    "claim": "Ít run cần uncertainty reporting.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html",
+    "scope": "Few-run deep RL aggregate evaluation; không đặt 3 seeds là đủ universal.",
+    "lesson_id": "rl-evaluation",
+    "evidence_key": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html"
+  },
+  {
+    "claim": "Fixed-batch RL chịu extrapolation/distribution mismatch.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/1812.02900",
+    "scope": "BCQ study; không suy mọi online algorithm luôn thất bại trên mọi dataset.",
+    "lesson_id": "orl-intro",
+    "evidence_key": "arxiv:1812.02900",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1812.02900"
+  },
+  {
+    "claim": "Offline Q toy [9.05,8.55] so [14.5,14] đúng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/1812.02900",
+    "scope": "Toy được tự chạy, OOD Q cố định chứ không tái lập learned neural divergence.",
+    "arithmetic": "Q0=1+.9Q1;Q1=.8+.9Q0→Q0=1.72/.19≈9.05263; OOD target1+.9×15=14.5.",
+    "lesson_id": "orl-intro",
+    "evidence_key": "arxiv:1812.02900",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1812.02900"
+  },
+  {
+    "claim": "TD3+BC thêm BC policy term và data normalization.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2106.06860",
+    "scope": "Các task paper đã kiểm tra, không mọi môi trường.",
+    "lesson_id": "orl-bc",
+    "evidence_key": "arxiv:2106.06860",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2106.06860"
+  },
+  {
+    "claim": "Official λ trong actor update dùng Q actor action và detach denominator.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://raw.githubusercontent.com/sfujim/TD3_BC/main/TD3_BC.py",
+    "scope": "Code hiện tại; course formula viết Q(s,a) có thể mơ hồ, ví dụ tính actor Q đúng.",
+    "arithmetic": "λ2.5/112.5=.022222;loss−1.573611.",
+    "lesson_id": "orl-bc",
+    "evidence_key": "https://raw.githubusercontent.com/sfujim/TD3_BC/main/TD3_BC.py",
+    "supporting_excerpt_ref": "source_excerpts.json#https://raw.githubusercontent.com/sfujim/TD3_BC/main/TD3_BC.py"
+  },
+  {
+    "claim": "CQL objective có nâng Q data cho pointwise lower bound mọi action.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2006.04779",
+    "scope": "Theorem3.2 expectation over π khi μ=π; finite-sample và approximation assumptions.",
+    "lesson_id": "orl-cql",
+    "evidence_key": "arxiv:2006.04779",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2006.04779"
+  },
+  {
+    "claim": "CQL gradient penalty là softmax(Q)−β̂.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2006.04779",
+    "scope": "Derivative tự suy từ objective; không đồng nhất penalty demo với theorem.",
+    "arithmetic": "Q[2,5,1]: penalty3.065884; giảm action1→2: .861995.",
+    "lesson_id": "orl-cql",
+    "evidence_key": "arxiv:2006.04779",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2006.04779"
+  },
+  {
+    "claim": "IQL không cần evaluate action ngoài dataset trong value learning.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2110.06169",
+    "scope": "Không phải mọi deployment action là empirical data action; expectile conditional trên state.",
+    "lesson_id": "orl-iql",
+    "evidence_key": "arxiv:2110.06169",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2110.06169"
+  },
+  {
+    "claim": "IQL có thể cải thiện hơn best behavior qua generalization.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2110.06169",
+    "scope": "Paper empirical scope, không universal guarantee.",
+    "lesson_id": "orl-iql",
+    "evidence_key": "arxiv:2110.06169",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2110.06169"
+  },
+  {
+    "claim": "SEEM được suy qua NTK và ổn định dynamics assumptions.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/html/2310.04411",
+    "scope": "Assumption2 yêu cầu policy/NTK direction stability; khóa đang viết universal sign implication.",
+    "lesson_id": "orl-seem",
+    "evidence_key": "arxiv:2310.04411",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2310.04411"
+  },
+  {
+    "claim": "Toy s threshold tương ứng s−1=0.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2310.04411",
+    "scope": "Reject pairing s=λmax(A); toy là tự tính rời rạc.",
+    "arithmetic": "qnew=(1+lr(s−1))q+lr r. Stability |1+lr(s−1)|<1; lr=.5→−3<s<1; s=1,r=1→q=20 sau40.",
+    "lesson_id": "orl-seem",
+    "evidence_key": "arxiv:2310.04411",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2310.04411"
+  },
+  {
+    "claim": "ODPR dùng prioritized policy constraint/improvement, uniform evaluation.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2306.05412",
+    "scope": "Algorithm1; paper report empirical stability, không bắt buộc universal mọi estimator.",
+    "lesson_id": "orl-data",
+    "evidence_key": "arxiv:2306.05412",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2306.05412"
+  },
+  {
+    "claim": "ODPR paper luôn pbase dương giữ mọi empirical support.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2306.05412",
+    "scope": "Appendix: ngoại trừ Antmaze pbase=.2; formula toy positive pbase cần gắn nhãn riêng.",
+    "lesson_id": "orl-data",
+    "evidence_key": "arxiv:2306.05412",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2306.05412"
+  },
+  {
+    "claim": "WorldModels có thể train controller trong dream rồi transfer.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://worldmodels.github.io/",
+    "scope": "Paper game experiments, không universal sim-to-real.",
+    "lesson_id": "wm-intro",
+    "evidence_key": "https://worldmodels.github.io/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://worldmodels.github.io/"
+  },
+  {
+    "claim": "Error luôn tăng theo horizon.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/abs/1906.08253",
+    "scope": "Counterexample tự tính từ chính toy; không gán là paper measurement.",
+    "arithmetic": "|.95^h−.90^h|→0 khi h→∞; tăng8 bước đầu không chứng minh đơn điệu mọi h.",
+    "lesson_id": "wm-intro",
+    "evidence_key": "arxiv:1906.08253",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1906.08253"
+  },
+  {
+    "claim": "DreamerV3 single configuration trên hơn150 tasks và diamond không human curricula.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2301.04104",
+    "scope": "Paper benchmark set, không mọi environment.",
+    "lesson_id": "wm-dreamer",
+    "evidence_key": "arxiv:2301.04104",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2301.04104"
+  },
+  {
+    "claim": "Return −150 tới−400 là expected result đã xác minh của dreamer.py.",
+    "verdict": "BLOCKED",
+    "source_url": "https://arxiv.org/abs/1912.01603",
+    "scope": "Không có GPU training log của mã minh họa; chỉ syntax/static review, không xác nhận sample efficiency hoặc return.",
+    "lesson_id": "wm-dreamer",
+    "evidence_key": "arxiv:1912.01603",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1912.01603"
+  },
+  {
+    "claim": "MuZero dự đoán reward, policy, value thay vì reconstruct observations.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/1911.08265",
+    "scope": "57Atari+Go/chess/shogi study; theoretical value-equivalence là diễn giải cần scope.",
+    "lesson_id": "wm-muzero",
+    "evidence_key": "arxiv:1911.08265",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:1911.08265"
+  },
+  {
+    "claim": "Gumbel MuZero đảm bảo true return tăng với vài simulations và arbitrary learned values.",
+    "verdict": "BLOCKED",
+    "source_url": "https://openreview.net/pdf?id=bERaNdoegnO",
+    "scope": "OpenReview fulltext và hashed PDF đều bị challenge; abstract có empirical few-simulation gains nhưng không đủ xác nhận theorem assumptions.",
+    "lesson_id": "wm-muzero",
+    "evidence_key": "https://openreview.net/pdf?id=bERaNdoegnO",
+    "supporting_excerpt_ref": "source_excerpts.json#https://openreview.net/pdf?id=bERaNdoegnO"
+  },
+  {
+    "claim": "DT dùng conditional sequence modeling và causal Transformer.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2106.01345",
+    "scope": "Không Bellman critic; numerical optimization vẫn có thể lỗi.",
+    "lesson_id": "wm-dt",
+    "evidence_key": "arxiv:2106.01345",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2106.01345"
+  },
+  {
+    "claim": "Return conditioning bảo đảm không ngoại suy vượt data.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2206.01079",
+    "scope": "Paper phân tích đủ conditions của RCSL; không universal impossibility của mọi generalization.",
+    "arithmetic": "CartPole target1000 vs500 có task ceiling500 confound.",
+    "lesson_id": "wm-dt",
+    "evidence_key": "arxiv:2206.01079",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2206.01079"
+  },
+  {
+    "claim": "DeeR giảm LLM compute5.2–6.5× và LLM GPU memory2–6× trên CALVIN.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2411.02359",
+    "scope": "RoboFlamingo/CALVIN study; không total robot system cost.",
+    "lesson_id": "wm-vla",
+    "evidence_key": "arxiv:2411.02359",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2411.02359"
+  },
+  {
+    "claim": "OpenVLA7B train970k robot demos.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2406.09246",
+    "scope": "Đã mở paper abstract và project scope, không xác nhận all newest VLA recommendations.",
+    "lesson_id": "wm-vla",
+    "evidence_key": "arxiv:2406.09246",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2406.09246"
+  },
+  {
+    "claim": "PhyWorld study đo ID/OOD/combinatorial trên 2D physical testbed.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.mlr.press/v267/kang25g.html",
+    "scope": "Diffusion-based video models/scales tested; không Sora trực tiếp hay mọi future architecture.",
+    "lesson_id": "wm-physlaw",
+    "evidence_key": "https://proceedings.mlr.press/v267/kang25g.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.mlr.press/v267/kang25g.html"
+  },
+  {
+    "claim": "KNN/linear toy output17.1/21.9 vs17/42 đúng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.mlr.press/v267/kang25g.html",
+    "scope": "Tự chạy toy, chỉ minh họa inductive bias.",
+    "arithmetic": "y=2+10×1.5=17; y=2+10×4=42; regression học[1,10,0].",
+    "lesson_id": "wm-physlaw",
+    "evidence_key": "https://proceedings.mlr.press/v267/kang25g.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.mlr.press/v267/kang25g.html"
+  },
+  {
+    "claim": "Pass@k estimator từ n iid samples,1≤k≤n là unbiased.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2107.03374",
+    "scope": "Per-task iid draws cùng fixed sampler/checker; không retry-adaptive generations.",
+    "arithmetic": "n8,c3,k4→1−C(5,4)/C(8,4)=65/70≈.928571.",
+    "lesson_id": "rlvr",
+    "evidence_key": "arxiv:2107.03374",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2107.03374"
+  },
+  {
+    "claim": "RLVR scope thu hẹp trong configurations paper xét.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/html/2504.13837",
+    "scope": "Finite pass256 proxy; không support=0 proof; cross-paper contradictory evidence giữ lại.",
+    "lesson_id": "rlvr",
+    "evidence_key": "arxiv:2504.13837",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2504.13837"
+  },
+  {
+    "claim": "Curriculum paper báo +9.8/+10.3 points pass256.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2606.22317",
+    "scope": "Abstract báo average trên Qwen,Llama,DeepSeek trong experiments; không claim reproduce hay theorem universal.",
+    "lesson_id": "rlvr",
+    "evidence_key": "arxiv:2606.22317",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2606.22317"
+  },
+  {
+    "claim": "Dynamic sampling lọc all-same outcome groups.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2503.14476",
+    "scope": "Algorithm reward binary group variance zero; các regularizers khác có thể tạo gradient.",
+    "lesson_id": "g6-difficulty",
+    "evidence_key": "arxiv:2503.14476",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2503.14476"
+  },
+  {
+    "claim": "P(mixed)=1−p^G−(1−p)^G.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2503.14476",
+    "scope": "Tự suy iid Bernoulli; không chứng minh expected norm∝p(1−p).",
+    "arithmetic": "G8,p.98:1−.98^8−.02^8=.1492369774; p.5:.9921875.",
+    "lesson_id": "g6-difficulty",
+    "evidence_key": "arxiv:2503.14476",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2503.14476"
+  },
+  {
+    "claim": "Sampler compute accounting cần đếm cả rejected rollouts.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2503.14476",
+    "scope": "DAPO dynamic sampling scheme; cost phải đo thêm tokens và learner updates.",
+    "lesson_id": "g6-sampler",
+    "evidence_key": "arxiv:2503.14476",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2503.14476"
+  },
+  {
+    "claim": "Curriculum toy passrate .954 vs .917 là số mô phỏng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2606.22317",
+    "scope": "Paper không báo số toy; arithmetic/code tự chạy khác method paper.",
+    "arithmetic": "Uniform .917,wasted76.6%;edge .954,wasted71.5%;hard .528,wasted100%.",
+    "lesson_id": "g6-sampler",
+    "evidence_key": "arxiv:2606.22317",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2606.22317"
+  },
+  {
+    "claim": "Chỉ top20% gradients có thể giữ/vượt full gradient trên Qwen settings tested.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2506.01939",
+    "scope": "Qwen3 8/14/32B, DAPO setup và reported AIME tables.",
+    "lesson_id": "g6-tokent",
+    "evidence_key": "arxiv:2506.01939",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2506.01939"
+  },
+  {
+    "claim": "Entropy cơ chế chứng minh SFT học vẹt còn RL tổng quát hóa mọi task.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2506.01939",
+    "scope": "Discussion hypothesis, không universal theorem/causal identification.",
+    "lesson_id": "g6-tokent",
+    "evidence_key": "arxiv:2506.01939",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2506.01939"
+  },
+  {
+    "claim": "Process GRPO advantage là sum normalized future step rewards.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2402.03300",
+    "scope": "Theo section4.1.3; PRM score không true task A.",
+    "lesson_id": "g6-credit",
+    "evidence_key": "arxiv:2402.03300",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2402.03300"
+  },
+  {
+    "claim": "Noise toy49×.0625=3.0625.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+    "scope": "Self-derived Bernoulli/logit-coordinate example; fixed baseline p.",
+    "arithmetic": "Var((R−.5)(a−.5))=.25×.25=.0625;49coordinates→3.0625.",
+    "lesson_id": "g6-credit",
+    "evidence_key": "https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"
+  },
+  {
+    "claim": "ReAct +34/+10 absolute success rates ở ALFWorld/WebShop.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2210.03629",
+    "scope": "Paper baseline comparisons, không relative improvement.",
+    "lesson_id": "g6-agent",
+    "evidence_key": "arxiv:2210.03629",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2210.03629"
+  },
+  {
+    "claim": "Reflexion dùng linguistic feedback/memory không cập nhật weights.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2303.11366",
+    "scope": "Benchmark study; không bảo đảm p tăng mỗi retry.",
+    "lesson_id": "g6-agent",
+    "evidence_key": "arxiv:2303.11366",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2303.11366"
+  },
+  {
+    "claim": "τ-bench đề xuất pass^k reliability.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2406.12045",
+    "scope": "IID repeated trial interpretation; adaptive retries không cùng p fixed.",
+    "arithmetic": "C(8,8)/C(16,8)=1/12870≈.0000777;C(15,8)/C(16,8)=.5; .95^8=.6634204.",
+    "lesson_id": "g6-eval",
+    "evidence_key": "arxiv:2406.12045",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2406.12045"
+  },
+  {
+    "claim": "Probability-flow ODE có same distribution under stated score SDE construction.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2011.13456",
+    "scope": "Exact continuous process; approximation/solver error không same marginals guarantee.",
+    "lesson_id": "g7-diffusion",
+    "evidence_key": "arxiv:2011.13456",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2011.13456"
+  },
+  {
+    "claim": "Likelihood-oriented diffusion bảo đảm phủ đủ mọi mode.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/abs/2105.05233",
+    "scope": "ImageNet comparative results không chứng minh universal coverage guarantee.",
+    "lesson_id": "g7-diffusion",
+    "evidence_key": "arxiv:2105.05233",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2105.05233"
+  },
+  {
+    "claim": "Masked diffusion nối weighted MLM với likelihood bound.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2406.07524",
+    "scope": "Linear schedule yields1/t masked CE; endpoint/truncation/normalization phải đúng.",
+    "lesson_id": "g7-masked",
+    "evidence_key": "arxiv:2406.07524",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2406.07524"
+  },
+  {
+    "claim": "GPULab loss1.8–2.2 và AR comparison đã đo.",
+    "verdict": "BLOCKED",
+    "source_url": "https://arxiv.org/html/2406.07524",
+    "scope": "Mã đã syntax/static review; chưa có training logs và không có held-out comparison cùng metric.",
+    "lesson_id": "g7-masked",
+    "evidence_key": "arxiv:2406.07524",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2406.07524"
+  },
+  {
+    "claim": "LLaDA8B cạnh tranh LLaMA3 8B ở benchmark tasks paper.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2502.09992",
+    "scope": "Không claim same compute/data hay mọi benchmark.",
+    "lesson_id": "g7-dllm",
+    "evidence_key": "arxiv:2502.09992",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2502.09992"
+  },
+  {
+    "claim": "Importance ratios có thể lấy exact marginal diffusion likelihood dễ dàng.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2601.15165",
+    "scope": "πAR surrogate có exact product likelihood; diffusion marginal khác path likelihood.",
+    "lesson_id": "g7-dllm",
+    "evidence_key": "arxiv:2601.15165",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2601.15165"
+  },
+  {
+    "claim": "JustGRPO định nghĩa surrogate AR policy, giữ parallel sampler compatibility.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2601.15165",
+    "scope": "Eq5–8 và remarks; constraint applied RL training objective+rollout.",
+    "lesson_id": "g7-flextrap",
+    "evidence_key": "arxiv:2601.15165",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2601.15165"
+  },
+  {
+    "claim": "Flexibility Trap là ICML2026 Outstanding Paper.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/",
+    "scope": "Official awards list nêu đúng title/authors.",
+    "lesson_id": "g7-flextrap",
+    "evidence_key": "https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/"
+  },
+  {
+    "claim": "B300 GPU memory288GB.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html",
+    "scope": "DGX B300 official spec; available memory thực thấp hơn nominal.",
+    "lesson_id": "g7-capstone",
+    "evidence_key": "https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html"
+  },
+  {
+    "claim": "16bytes×70B/8=140GB mỗi rank states dưới giả định shard đều.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html",
+    "scope": "Arithmetic planning, chưa gồm activations/allgather/buffers.",
+    "arithmetic": "16×70e9/8=140e9 bytes=140 decimalGB≈130.385GiB.",
+    "lesson_id": "g7-capstone",
+    "evidence_key": "https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://docs.pytorch.org/tutorials/intermediate/FSDP1_tutorial.html"
+  },
+  {
+    "claim": "GRPO bỏ critic, dùng group statistics; cấu hình DeepSeekMath lr1e-6, beta.04,G64,max1024,batch1024, một update/exploration.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2402.03300v2",
+    "scope": "§4.1–4.2; chỉ cấu hình DeepSeekMath; clip bất hoạt chỉ khi rollout/training probabilities trùng và đúng một optimizer step.",
+    "lesson_id": "grpo",
+    "evidence_key": "arxiv:2402.03300",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2402.03300"
+  },
+  {
+    "claim": "RL nói chung chỉ reweight và không thể nâng năng lực nền.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2402.03300v2",
+    "scope": "Tác giả quan sát GSM8K/MATH, 7B, temperature.7, tập prompt RL cố định; không phải định lý chung.",
+    "lesson_id": "grpo",
+    "evidence_key": "arxiv:2402.03300",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2402.03300"
+  },
+  {
+    "claim": "Bản immediate-token chọn discount0, không xét future tokens.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://thinkingmachines.ai/blog/on-policy-distillation/",
+    "scope": "Implementation của Thinking Machines, không phải gradient sequence-KL hoàn chỉnh.",
+    "lesson_id": "opd",
+    "evidence_key": "https://thinkingmachines.ai/blog/on-policy-distillation/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://thinkingmachines.ai/blog/on-policy-distillation/"
+  },
+  {
+    "claim": "On-policy distillation buộc dùng reverse KL.",
+    "verdict": "REJECTED",
+    "source_url": "https://arxiv.org/html/2306.13649v3",
+    "scope": "GKD Figure1 minh họa on-policy forward KL; giữ sampling states tách divergence.",
+    "lesson_id": "opd",
+    "evidence_key": "arxiv:2306.13649",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2306.13649"
+  },
+  {
+    "claim": "State-source và conditional divergence là hai trục riêng.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2306.13649v3",
+    "scope": "Figure1 và §3 GKD; full sequence forwardKL khác student-state conditional forwardKL.",
+    "lesson_id": "kl",
+    "evidence_key": "arxiv:2306.13649",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2306.13649"
+  },
+  {
+    "claim": "IcePop gồm double-sided calibration và masking.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2510.18855",
+    "scope": "§2.3.2; mask-only demo không chứa toàn bộ trọng số.",
+    "rejection_class": null,
+    "lesson_id": "icepop",
+    "evidence_key": "arxiv:2510.18855",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2510.18855"
+  },
+  {
+    "claim": "KPop dùng binary-KL adaptive region và không cần routing replay.",
+    "verdict": "CONFIRMED_WITH_SCOPE",
+    "source_url": "https://ringtech.notion.site/kpop",
+    "scope": "Primary source subsequently read directly; see source_access_resolutions.json for claim-specific conditions and author-reported result scope.",
+    "lesson_id": "icepop",
+    "evidence_key": "https://ringtech.notion.site/kpop",
+    "original_verdict": "BLOCKED",
+    "original_access_note": "Trang chỉ trả shell JavaScript 97 ký tự; chưa đọc được nội dung primary, không dùng secondary để CONFIRMED.",
+    "supporting_excerpt_ref": "source_excerpts.json#https://ringtech.notion.site/kpop"
+  },
+  {
+    "claim": "MOPD có nhiều estimator và không tự bảo đảm mọi domain giữ teacher peak.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.19098",
+    "scope": "Open-MOPD controlled SmolLM3-3B setup; kết quả không phổ quát.",
+    "lesson_id": "mopd",
+    "evidence_key": "arxiv:2608.19098",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.19098"
+  },
+  {
+    "claim": "ExOPD ngoại suy reward bằng scaling>1 và flexiblepreRLreference.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2602.12125",
+    "scope": "Primaryabstractandrepositoryread; strong-to-weakreferencecorrectionusespreRLteacher, extraoverhead; taskscope math/code.",
+    "lesson_id": "mopd",
+    "evidence_key": "arxiv:2602.12125",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2602.12125"
+  },
+  {
+    "claim": "MiMo Table7 bestteacherlabels RL6/Self5/SFT1 vàstudentwin8/12.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2601.02780",
+    "scope": "Table7; đếm nhãn và dấu delta, không suy teacher routing thực tế là oracle từngbenchmark.",
+    "arithmetic": "12 rows: RL6+Self5+SFT1=12; positive deltas8,negative4. HardPrompt54.1−50=4.1; BrowseComp45.4−51.7=−6.3; đơn vị điểm phần trăm.",
+    "lesson_id": "mimo",
+    "evidence_key": "arxiv:2601.02780",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2601.02780"
+  },
+  {
+    "claim": "Self chắc chắn là snapshot frozen đúng thời điểm bắt đầu MOPD trong primaryreport.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/html/2601.02780",
+    "scope": "PrimarysupportsstudentaspossibleteacherandSelftablelabels; exactfrozenstart/timingdetailnotestablishedintheinspectedparagraphs; narrowtoSelfcheckpointunlessimplementationevidence.",
+    "lesson_id": "mimo",
+    "evidence_key": "arxiv:2601.02780",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2601.02780"
+  },
+  {
+    "claim": "Multi-domain mix55/30/15 và MOPD phục hồi giữa pipeline.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2603.19220",
+    "scope": "§4.3–4.4; third domain structured output15%; teacher math=SFT init; chỉ tác giả báo cáo.",
+    "lesson_id": "nemotron",
+    "evidence_key": "arxiv:2603.19220",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2603.19220"
+  },
+  {
+    "claim": "V4 full-vocab KL, hơn10teachers, teacherhiddenstatecache, tokenWAL và DSec log.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2606.19348",
+    "scope": "§5.1.2,5.2.2–5.2.5; full logits reconstructed notpersisted; FP4 applies expertweights/indexerQK rather than allops.",
+    "lesson_id": "deepseek",
+    "evidence_key": "arxiv:2606.19348",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2606.19348"
+  },
+  {
+    "claim": "9experts=3domains×3efforts; clipped reward Eq15; top-kno clearadvantage.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf",
+    "scope": "§4.1.3 pp13–14; student explicitly conditions on effort e; 3×3=9 computed from stated axes.",
+    "lesson_id": "kimi",
+    "evidence_key": "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf"
+  },
+  {
+    "claim": "Bỏ response-length và reward-std normalization là DrGRPO.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2503.20783",
+    "scope": "Figure1 and mainmethod; raw leave-in mean still differsLOO by(K−1)/K.",
+    "lesson_id": "u-drgrpo",
+    "evidence_key": "arxiv:2503.20783",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2503.20783"
+  },
+  {
+    "claim": "GSPO lengthnormalized sequenceratio và clip responselevel.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2507.18071",
+    "scope": "§5.2; geometricmean normalizedratio is practicalsurrogate, not exact trajectoryIS.",
+    "lesson_id": "u-gspo",
+    "evidence_key": "arxiv:2507.18071",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2507.18071"
+  },
+  {
+    "claim": "MoE router amplifies perturbations; R3 replays rollout expert choices.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2510.11370",
+    "scope": "§2.1 and§4; routing replaydoesnotremoveallnumericalmismatch.",
+    "lesson_id": "u-mismatch",
+    "evidence_key": "arxiv:2510.11370",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2510.11370"
+  },
+  {
+    "claim": "Entropyperformance relation andcovariance intervention are empirical within studiedruns.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2505.22617",
+    "scope": "Paperabstract andmethod; notuniversallaw entropyalwaysdecreases.",
+    "lesson_id": "u-entropy",
+    "evidence_key": "arxiv:2505.22617",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2505.22617"
+  },
+  {
+    "claim": "Spurious reward gainsQwen2.5Math7B dependonmodel family.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2506.10947",
+    "scope": "PaperresultsMATH500; numericfromprimaryfulltext; randomrewardeffectdoesnotprove correctnessrewardunneeded.",
+    "lesson_id": "u-spurious",
+    "evidence_key": "arxiv:2506.10947",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2506.10947"
+  },
+  {
+    "claim": "ScaleRL >400kGPUh and100kGPUh fitextrapolation stated.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2510.13786",
+    "scope": "Abstract; sigmoidal fit describes studiedregime, notalgorithmtheoretical ceiling.",
+    "lesson_id": "u-scalerl",
+    "evidence_key": "arxiv:2510.13786",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2510.13786"
+  },
+  {
+    "claim": "ForwardKL(base||finetuned)onnewtask predictsforgetting inexperiments.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2509.04259",
+    "scope": "MaintextTable1; empiricalrelation and specifictheoryassumptions, notretentionguarantee everywhere.",
+    "lesson_id": "u-razor",
+    "evidence_key": "arxiv:2509.04259",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2509.04259"
+  },
+  {
+    "claim": "LeCritiquedistinguishes MCbaselineunbiasedness, privileged admissibility andTETHERinterpolation.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.16739",
+    "scope": "§3,§5 andAppendixC; varianceadvantage reduction!=gradientvariancereduction; trials4Bnotmatchedtotalcompute.",
+    "lesson_id": "u-value",
+    "evidence_key": "arxiv:2608.16739",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.16739"
+  },
+  {
+    "claim": "LeCritiquedistinguishes MCbaselineunbiasedness, privileged admissibility andTETHERinterpolation.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.16739",
+    "scope": "§3,§5 andAppendixC; varianceadvantage reduction!=gradientvariancereduction; trials4Bnotmatchedtotalcompute.",
+    "lesson_id": "u-pvf",
+    "evidence_key": "arxiv:2608.16739",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.16739"
+  },
+  {
+    "claim": "LeCritiquedistinguishes MCbaselineunbiasedness, privileged admissibility andTETHERinterpolation.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.16739",
+    "scope": "§3,§5 andAppendixC; varianceadvantage reduction!=gradientvariancereduction; trials4Bnotmatchedtotalcompute.",
+    "lesson_id": "u-tether",
+    "evidence_key": "arxiv:2608.16739",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.16739"
+  },
+  {
+    "claim": "MIRA hierarchicalmeta-reasoner/freshexecutor with persistentresearch state.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2610.02525",
+    "scope": "§3; matchedoutputtokencontrol doesnotidentify allocationasexclusivecause.",
+    "lesson_id": "u-mira",
+    "evidence_key": "arxiv:2610.02525",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2610.02525"
+  },
+  {
+    "claim": "MIRA-ACshared actor/critic optimizers; generativecriticatdecisionboundary.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2610.02525",
+    "scope": "§5.1–5.4 andAppendixH; numericRMSE/decisionbenchclaimsremain scopedtopaper.",
+    "lesson_id": "u-miraac",
+    "evidence_key": "arxiv:2610.02525",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2610.02525"
+  },
+  {
+    "claim": "SAOsingle-rollout with double-sidedDIS, enhancedcritictraining andGLM5.2deployment.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2607.07508",
+    "scope": "Abstract§3; LA-GAEγ/λ/observation conventionsmatter; double-sidedmaskbiased.",
+    "lesson_id": "u-sao",
+    "evidence_key": "arxiv:2607.07508",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2607.07508"
+  },
+  {
+    "claim": "BPCOboundedvaluehead, MCvaluetarget, rawadvantages,LA-GAE andprivilegedcriticoptional.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.23566",
+    "scope": "§3; one-rolloutmatchestrajectorybudget, notcriticcompute.",
+    "lesson_id": "u-bpco",
+    "evidence_key": "arxiv:2608.23566",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.23566"
+  },
+  {
+    "claim": "EasyPPOactor-onlyoverlongfilter, inverse-stdcriticloss, moderatecriticminibatches.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2609.36802",
+    "scope": "§3; idealpredictorconditionalobjective identitiesnotexactfullPPOguarantee; main3tasksone-runeach.",
+    "lesson_id": "u-easyppo",
+    "evidence_key": "arxiv:2609.36802",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2609.36802"
+  },
+  {
+    "claim": "AC2actionchunks, localreadiness, referencecritic,2.5xdecodingFLOPs claim.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2609.39247",
+    "scope": "Abstract§3–4; decodingcostnotalltrainingcompute; criticmeanunbiasedonlyifcriticcorrect.",
+    "lesson_id": "u-ac2",
+    "evidence_key": "arxiv:2609.39247",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2609.39247"
+  },
+  {
+    "claim": "dotsTEMPOprimaryblogmethod/31.6%ARCclaim.",
+    "verdict": "CONFIRMED_WITH_SCOPE",
+    "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+    "scope": "Primary source subsequently read directly; see source_access_resolutions.json for claim-specific conditions and author-reported result scope.",
+    "lesson_id": "u-tempo",
+    "evidence_key": "https://studio.dots.ai/dots/tempo-blog.html",
+    "original_verdict": "BLOCKED",
+    "original_access_note": "Primaryfetchreturns emptybody; originallesson citesuserprovidedHTML butauditorhasnotseenthatHTML. OtherTEMPOpapersdonotsupportdotsspecificclaims.",
+    "supporting_excerpt_ref": "source_excerpts.json#https://studio.dots.ai/dots/tempo-blog.html"
+  },
+  {
+    "claim": "BlogisDrGRPOwithF4,emptysetfloor,queryretrievalmetric,formatpenalty.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://jasperlu.com/blog/training-search-agents-grpo/",
+    "scope": "PrimaryblogfulltextandREADMEretrieved; claimsareauthor-experimentnotgeneraltheorem; codechecksconfirmtoyF4arithmetic.",
+    "lesson_id": "u-searchrl",
+    "evidence_key": "https://jasperlu.com/blog/training-search-agents-grpo/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://jasperlu.com/blog/training-search-agents-grpo/"
+  },
+  {
+    "claim": "PVF,TETHER,SAO,BPCO,EasyPPO,AC2mapmust distinguishbaselineandbootstrap.",
+    "verdict": "PARTIAL",
+    "source_url": "https://arxiv.org/html/2608.23566",
+    "scope": "SAO/BPCOλπ<1 usecriticbootstrap, notpurebaseline. dotsTEMPO primaryBLOCKED; mapcannotclaimallverified.",
+    "lesson_id": "u-critic-map",
+    "evidence_key": "arxiv:2608.23566",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.23566"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.mlr.press/v15/ross11a.html",
+    "scope": "DAggerlearnerstates; HintonKDtempandseqKDchronologyverifiedfromprimaryrecords.",
+    "lesson_id": "mr1",
+    "evidence_key": "https://proceedings.mlr.press/v15/ross11a.html",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.mlr.press/v15/ross11a.html"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2306.13649v3",
+    "scope": "on-policystate source independentofconditionaldivergence; gradientoccupancytermderivedinexpansion.",
+    "lesson_id": "mr2",
+    "evidence_key": "arxiv:2306.13649",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2306.13649"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.19098",
+    "scope": "35.6→83.4normalizedheadroomfrommixedSFTtoRouteRL; notrawaccuracy.",
+    "lesson_id": "mr3",
+    "evidence_key": "arxiv:2608.19098",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.19098"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2609.23697",
+    "scope": "TrustMOPDproxyteacher-displacementcalibrated, notliteralcorrectnessprobability.",
+    "lesson_id": "mr4",
+    "evidence_key": "arxiv:2609.23697",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2609.23697"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2610.08398",
+    "scope": "UPMOPDoptimstateupdatedusingoriginalmixedgradient; projectionlocalfirstorder.",
+    "lesson_id": "mr5",
+    "evidence_key": "arxiv:2610.08398",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2610.08398"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2610.10460",
+    "scope": "frozenstudentreanchor, compositionvsrouted,phasedvsinterleavedscoped.",
+    "lesson_id": "mr6",
+    "evidence_key": "arxiv:2610.10460",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2610.10460"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://aclanthology.org/2025.findings-acl.419/",
+    "scope": "PrimaryACLrecordsupportscontextualmappingmethod; text-onlybaselinevalid; noindexwiseKL acrossunmatchedtokens.",
+    "lesson_id": "mr7",
+    "evidence_key": "https://aclanthology.org/2025.findings-acl.419/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://aclanthology.org/2025.findings-acl.419/"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2610.10460",
+    "scope": "Sourcephasedroutingordergap10.50→6.42, notuniversalcontinualretention.",
+    "lesson_id": "mr8",
+    "evidence_key": "arxiv:2610.10460",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2610.10460"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2107.03374",
+    "scope": "HumanEvaliidn-sampleref; formula verified algebraically, bootstrap iscourseprotocol notpapermeasurement.",
+    "lesson_id": "mr9",
+    "evidence_key": "arxiv:2107.03374",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2107.03374"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2608.19098",
+    "scope": "Priorartdiagnosisnotnoveltyguarantee; courseproposedcapstoneprotocol.",
+    "lesson_id": "mr10",
+    "evidence_key": "arxiv:2608.19098",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2608.19098"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://aclanthology.org/D16-1139/",
+    "scope": "TextteacherresponseKDpreexists; APIonlylacksexactteacherlogprobestimatornotallKD.",
+    "lesson_id": "mr11",
+    "evidence_key": "https://aclanthology.org/D16-1139/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://aclanthology.org/D16-1139/"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2607.18293",
+    "scope": "PromptSDteacherfrozencore+trainsoftprefix; studentrolloutwithoutsoftprompt; twobackbonesfourtasksonly.",
+    "lesson_id": "mr12",
+    "evidence_key": "arxiv:2607.18293",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2607.18293"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/html/2607.07050",
+    "scope": "Qwen3.5-9Bprimarycausalchain; top32mass99.99;0.4%coverage500prompts;14.2→3.7overcallstradeoff.",
+    "lesson_id": "mr13",
+    "evidence_key": "arxiv:2607.07050",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2607.07050"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf",
+    "scope": "ICLR2026primarypp3–5; shiftinvariance,structuredweightslineargradient; toyuniformlossnotfullrecipe.",
+    "lesson_id": "mr14",
+    "evidence_key": "https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf"
+  },
+  {
+    "claim": "Methodattributionandcoremechanism describedinlesson.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://www.gr.inc/avalonm1.pdf",
+    "scope": "PDF81pagespp1,10–13,18–23,70; selfreportedjointsharedpolicy;K16,CISPOcap5,GKPO.2582;37.5−29.8=7.7pp,63.5−55.9=7.6pp.",
+    "lesson_id": "mr15",
+    "evidence_key": "https://www.gr.inc/avalonm1.pdf",
+    "supporting_excerpt_ref": "source_excerpts.json#https://www.gr.inc/avalonm1.pdf"
+  },
+  {
+    "claim": "Bisra et al. tổng hợp69 effect sizes từ64 research reports.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://doi.org/10.1007/s10648-018-9434-x",
+    "scope": "Meta-analysis theo inclusion criteria của paper; không xác minh hiệu quả website này.",
+    "lesson_id": "learning-science",
+    "evidence_key": "doi:10.1007/s10648-018-9434-x",
+    "supporting_excerpt_ref": "source_excerpts.json#doi:10.1007/s10648-018-9434-x"
+  },
+  {
+    "claim": "Cepeda et al. review317 experiments; interval phụ thuộc retention interval.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/16719566/",
+    "scope": "Verbal recall distributed-practice research; không suy ra lịch1–3–7–14–30 tối ưu cho site.",
+    "lesson_id": "learning-science-lab",
+    "evidence_key": "https://pubmed.ncbi.nlm.nih.gov/16719566/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://pubmed.ncbi.nlm.nih.gov/16719566/"
+  },
+  {
+    "claim": "Delayed retention có thể khác immediate performance khi so retrieval và restudy.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
+    "scope": "Hai thí nghiệm prose passages; không phải benchmark học AI/RL.",
+    "lesson_id": "learning-science-lab",
+    "evidence_key": "doi:10.1111/j.1467-9280.2006.01693.x",
+    "supporting_excerpt_ref": "source_excerpts.json#doi:10.1111/j.1467-9280.2006.01693.x"
+  },
+  {
+    "claim": "Tác giả blog tự báo cáo57 interviews tại11 companies.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://alisawuffles.github.io/blog/job-search/",
+    "scope": "Tự thuật một cá nhân, không phải thống kê population.",
+    "lesson_id": "resources",
+    "evidence_key": "https://alisawuffles.github.io/blog/job-search/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://alisawuffles.github.io/blog/job-search/"
+  },
+  {
+    "claim": "Hai link Notion có nội dung public đọc được trong lần audit.",
+    "verdict": "REJECTED",
+    "source_url": "https://alisawuffles.notion.site/math-notes",
+    "scope": "HTTP404 trong lần kiểm tra; không kết luận tài liệu không tồn tại ở địa chỉ khác.",
+    "lesson_id": "resources",
+    "evidence_key": "https://alisawuffles.notion.site/math-notes",
+    "supporting_excerpt_ref": "source_excerpts.json#https://alisawuffles.notion.site/math-notes"
+  },
+  {
+    "claim": "Mathematics for Machine Learning có phần mathematical foundations.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://mml-book.github.io/",
+    "scope": "Giáo trình tác giả, không khẳng định syllabus này duy nhất/tối ưu.",
+    "lesson_id": "roadmap",
+    "evidence_key": "https://mml-book.github.io/",
+    "supporting_excerpt_ref": "source_excerpts.json#https://mml-book.github.io/"
+  },
+  {
+    "claim": "Categorical reward-KL optimum trong ví dụ q=[.5,.5],R=[1,0],beta=1.",
+    "verdict": "CONFIRMED",
+    "source_url": "https://arxiv.org/abs/2305.18290",
+    "sentence_is_printed_not_derived": false,
+    "derivation_if_computed": "p*=q exp(R/beta)/Z; Lagrange stationary conditions và Hessian âm; p1=e/(e+1)=.7310585786, KL=.1109440717,J=.62011450696.",
+    "scope": "Phép suy ra/toy số ở fixed context, không phải empirical benchmark hay gradient sequence.",
+    "lesson_id": "summary",
+    "evidence_key": "arxiv:2305.18290",
+    "supporting_excerpt_ref": "source_excerpts.json#arxiv:2305.18290"
+  },
+  {
+    "claim": "KPop replaces a constant probability-ratio acceptance region with binary KL on the two-event partition sampled token versus all other tokens.",
+    "verdict": "CONFIRMED",
+    "evidence_refs": [
+      "kpop-notion",
+      "kpop-report"
+    ],
+    "source_location": "Notion highlights and final section; report §3.2.3 Eqs and adjacent prose",
+    "lesson_id": "icepop",
+    "source_urls": [
+      "https://ringtech.notion.site/kpop",
+      "https://arxiv.org/html/2606.15079"
+    ]
+  },
+  {
+    "claim": "The symmetric variant retains a token only if BOTH binary-KL directions do not exceed phi; this is equivalent to thresholding their maximum, not their sum or a single reverse-KL.",
+    "verdict": "CONFIRMED",
+    "evidence_refs": [
+      "kpop-report",
+      "kpop-areal"
+    ],
+    "source_location": "Report §3.2.3 mask equation; AReaL KPop formula",
+    "lesson_id": "icepop",
+    "source_urls": [
+      "https://arxiv.org/html/2606.15079",
+      "https://areal-ai.io/docs/en/algorithms/grpo_series.html"
+    ]
+  },
+  {
+    "claim": "The authors report stabilization without routing replay or RL-infrastructure modifications in their mixed-reasoning and long-horizon-coding experiments.",
+    "verdict": "CONFIRMED",
+    "scope": "Author-reported empirical finding in the tested setup; not a guarantee that routing replay is unnecessary for every MoE or backend.",
+    "evidence_refs": [
+      "kpop-notion"
+    ],
+    "source_location": "Notion Highlights third bullet",
+    "lesson_id": "icepop",
+    "source_urls": [
+      "https://ringtech.notion.site/kpop"
+    ]
+  },
+  {
+    "claim": "AReaL exposes metric=binary_kl, action=mask, use_decoupled_loss=true; lower bound is unused in this mode.",
+    "verdict": "CONFIRMED",
+    "scope": "Documentation of this implementation, not a universal KPop API.",
+    "evidence_refs": [
+      "kpop-areal"
+    ],
+    "source_location": "KPop config and notes",
+    "lesson_id": "icepop",
+    "source_urls": [
+      "https://areal-ai.io/docs/en/algorithms/grpo_series.html"
+    ]
+  },
+  {
+    "claim": "A macro-step consists of H consecutive model-environment rounds; the actor resumes from saved states with environment restoration, and endpoint generative value plus within-segment reward supplies the actor return.",
+    "verdict": "CONFIRMED",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "TEMPO",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "The generative critic reasons over interaction history, may use tools and privileged game state/rules/source unavailable to the actor, and is invoked at macro-step boundaries.",
+    "verdict": "CONFIRMED",
+    "scope": "Privileged information is critic-only; this is not evidence of actor access to game source.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Test-Time-Scaled Value Estimation; Why Macro-Step Value Estimation",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "Place the Knights uses six additional pieces plus two preset pieces, two64-round branches with equal additional environment reward, and estimated values2.29 versus3.80.",
+    "verdict": "CONFIRMED",
+    "scope": "One illustrative example of critic reasoning; no proof that generative critics are always superior or that the estimates are calibrated.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Place the Knights prose and Figures2–3",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "TD value target averages n macro-step returns; critic samples m estimates, receives estimation-error rewards normalized by remaining return range rho, and centers rewards within a group for GRPO.",
+    "verdict": "CONFIRMED",
+    "scope": "The blog does not specify the exact error function epsilon or all optimizer coefficients. The course absolute-error example must remain explicitly illustrative.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Value Training",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "Value warmup uses complete offline trajectories with Monte Carlo environment returns before critic-bootstrapped TD training.",
+    "verdict": "CONFIRMED",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Value Training; Figure4",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "Actor and critic share model parameters and are distinguished by prompts, contexts, and reward signals.",
+    "verdict": "CONFIRMED",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Actor as Its Own Critic",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "The appendix states fixed partition/fixed K, uniform macro-step sampling times K, current-policy prefix and segment, and prefix importance correction when old prefixes are reused.",
+    "verdict": "CONFIRMED",
+    "scope": "This confirms what the source states. Exactness still requires correct target advantage/conditional value, support, and exact weighting. A learned bootstrap critic or clipped/masked weights can bias training; keep existing corrections23.whole and36.items3.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Appendix: Macro-Step Policy Gradient",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "Evaluation compares TEMPO, same-initialization GRPO, and no-RL Base on public ARC-AGI-3,25 games, two evaluations per model per game, max2048 environment interactions.",
+    "verdict": "CONFIRMED",
+    "scope": "The stated evaluation design in this blog, not the complete official ARC benchmark protocol.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Experiments",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "At that budget, authors report mean Score gains GRPO+9.0% vs Base; TEMPO+31.6% vs Base and+20.7% vs GRPO.",
+    "verdict": "CONFIRMED",
+    "scope": "Relative change in the blog Score metric, not31.6 percentage points, not31.6% task pass rate, and not an independently replicated result.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Experiments paragraph before Figure5",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "At matched level pass rates, authors report higher Score, interpreted as fewer interactions for comparable progress.",
+    "verdict": "CONFIRMED",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Experiments",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  },
+  {
+    "claim": "The August2026 blog says the method is still being refined and a full paper will follow.",
+    "verdict": "CONFIRMED",
+    "scope": "A dated statement in the blog. It does not establish that no paper exists as of December2026.",
+    "evidence_refs": [
+      "tempo-primary"
+    ],
+    "source_location": "Looking Ahead",
+    "lesson_id": "u-tempo",
+    "source_urls": [
+      "https://studio.dots.ai/dots/tempo-blog.html"
+    ]
+  }
+]

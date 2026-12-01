@@ -1,0 +1,49 @@
+# Hướng dẫn thực hành: từ lời giải tới năng lực độc lập
+
+Áp dụng cho bản nâng cấp v5. Trong lượt cập nhật nội dung này không chạy test suite hoặc lab; các phép kiểm dưới đây là hoạt động dành cho lần thực hành của người học.
+
+## Bắt đầu bằng bằng chứng
+
+Mở sáu câu diagnostic ở LT. Tự làm trước khi xem đáp án, lưu bài nháp và mức trợ giúp. Nếu thiếu chain rule thì học B7 trước khi cố đọc dẫn xuất RL; nếu sai mask nhưng toán vững, tập trung F6/F7/F8 và lab tensor, không bắt đầu lại mọi chương. K-means/EM/HMM mở rộng nền tảng, không phải điều kiện bắt buộc của đường học nhanh MOPD.
+
+| Năng lực | Sản phẩm cần thấy | Chẩn đoán khi thiếu |
+|---|---|---|
+| Giải thích | Cơ chế bằng lời riêng, một ví dụ, một giả định và trường hợp không áp dụng | Quay về hình học/câu chuyện lấy mẫu thay vì học thêm ký hiệu. |
+| Suy ra | Các bước từ định nghĩa tới công thức, shape và reduction | Làm bài nhỏ bằng tay, đối chiếu từng phép biến đổi. |
+| Cài đặt | Code thỏa hợp đồng trên input mới, không chỉ copy reference | Dùng bản faded rồi khung trống, ghi dependency và state. |
+| Chẩn đoán | Minimal failure case, nguyên nhân, cách sửa và cách bảo vệ | Đặt các chiều khác nhau, thay masks/boundaries có chủ đích. |
+| Chuyển giao | Giải biến thể chưa thấy và nêu kết luận còn đúng/sai | Đổi một assumption, dự đoán trước rồi mới đối chiếu. |
+
+Rubric cho từng dòng:0 chưa có bằng chứng;1 làm khi xem lời giải;2 làm độc lập và giải thích được;3 làm được biến thể kèm giới hạn. Đây là mô tả hoạt động của khóa, không phải thang đo đã hiệu chuẩn; không cộng thành một chứng nhận mastery. Quiz/tiến độ tiếp tục chỉ ghi nhận việc đã làm.
+
+## Thực hành theo vòng
+
+1. Chọn đơn vị kiến thức nhỏ, viết prediction và lời giải trước khi mở reference.
+2. Dùng hint đủ để đi tiếp nếu cần, ghi dấu hỗ trợ; không biến việc đọc đáp án thành tự giải.
+3. Đối chiếu bằng một phép tính tay, source primary hoặc oracle khác cách tổ chức với code của mình.
+4. Ghi lỗi thuộc definition/assumption/algebra/axis/gradient/state/protocol; sửa đúng lỗi đó.
+5. Sau khoảng giãn phù hợp, giải lại bằng số liệu/shape mới khi đóng reference/trợ lý. Không có lịch ôn tối ưu phổ quát cho mọi người.
+
+## Dùng AI để học
+
+Yêu cầu AI gợi ý bước tiếp, giải thích điều kiện hoặc đề xuất counterexample; bạn vẫn phải hiểu vì sao nó có thể đúng. Với dẫn xuất, đánh dấu biến cố định và chỗ đổi đạo hàm/kỳ vọng. Với code, yêu cầu shape/dtype/device/mask/state, sau đó tự viết một case làm đáp án sai. Câu “đã kiểm chứng” từ AI không thay execution log hoặc primary source.
+
+Bài phản biện: “PPO clip khiến mọi ratio sau update nằm trong dải”. Đây là câu cố ý sai. Hãy dùng bốn case ở R4 và một ratio1,3 để giải thích clipping chặn lợi ích ở surrogate, rồi làm lại case A âm/ratio0,7 khi đóng tài liệu. Cần tính được min và hướng gradient, không chỉ nhớ khẩu hiệu.
+
+## Các bài debug có đặc tả
+
+| Triệu chứng/đoạn sai | Điều kiện của đề | Hướng giải đúng |
+|---|---|---|
+| Forward CNN đúng, dw sai khi cửa sổ overlap | Shared kernel, arbitrary dout | Cộng dồn mọi contribution bằng `+=`; so kernel gradient với autograd. |
+| Prefix logits đổi khi sửa future token | Eval, không dropout, giữ prefix/config | Kiểm mask query/key và hướng cấm, không chỉ shape. |
+| Cached chunk lệch full prefix | Cùng weights, positions và precision | Tạo rectangular mask với absolute query offset; giữ K/V cache đúng layer/head. |
+| Loss giảm rất nhanh với targets giống inputs | CE thủ công, model không tự shift | Shift labels đúng một lần; attention không được thấy future targets. |
+| Thêm padding làm loss đổi | Objective khai báo mean valid tokens hoặc mean mỗi response | Loại padding ở tử và mẫu theo đúng reduction, không `.mean()` trên cả padded rectangle. |
+| Ratio luôn1 và gradient mất | `old_logp` lấy trực tiếp từ graph hiện tại | Lưu/freeze old log-probs đúng mốc; phân biệt chúng với behavior và reference. |
+| Standard deviation của singleton thành NaN | Một nhánh dùng sample std | Chọn và công bố singleton policy; không cộng epsilon vào một NaN rồi tưởng đã sửa. |
+
+## Đọc source và làm project
+
+Theo [source walkthroughs](SOURCE_WALKTHROUGHS.md), ghi SHA, function, input/output, mask và câu hỏi chưa hiểu. Đi theo một sample thay vì đọc mọi file theo alphabet. Dùng [project protocols](RESEARCH_PROJECTS.md) để chuyển failure case thành giả thuyết có thể bác bỏ và artifact nhỏ có provenance.
+
+Các reference và bản faded nằm tại `labs/implementation_v5/`. CPU correctness, training diagnostic, upstream integration và task-quality evaluation là bốn tầng riêng; đừng dùng việc hoàn thành một tầng để nhận đã hoàn thành các tầng còn lại.

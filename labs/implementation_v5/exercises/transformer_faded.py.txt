@@ -1,0 +1,22 @@
+# F6/F7 faded exercise: supply these operations, then build a block without copying.
+# Input[B,T,D], H query heads, Hkv KV heads, Dh=D/H; require H%Hkv==0.
+def attention_forward(x, past_key_value=None):
+    q = ...  # project -> [B,H,T,Dh]
+    k = ...  # project -> [B,Hkv,T,Dh]
+    v = ...
+    past = ...
+    # If using RoPE: rotate Q/new K at absolute positions past..past+T-1.
+    # Concatenate cached K/V, retain only Hkv cache heads.
+    scores = ...  # scale by sqrt(Dh), not sqrt(D)
+    blocked = ... # key_position > absolute_query_position
+    probabilities = ...
+    out = ...     # weighted V -> [B,T,D], then output projection
+    return out, ...
+
+# Independent exercise: implement TinyGPT using only this specification.
+# - pre-norm residual attention and pre-norm residual MLP
+# - choose learned positions OR RoPE, declare the convention
+# - no dropout for the cache/full-prefix comparison
+# - next-token labels shifted exactly once
+# - compare future-perturbation invariance, cache chunks, checkpoint round-trip
+# Shape checks alone cannot establish causal correctness.

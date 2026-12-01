@@ -1,0 +1,295 @@
+[
+  {
+    "task_id": "P01",
+    "priority": "P0",
+    "title": "Chẩn đoán đầu vào và lộ trình theo năng lực",
+    "existing_lesson_ids": [
+      "roadmap",
+      "learning-science",
+      "learning-science-lab"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "curriculum_data/implementation_v5/p0_content.md#roadmap",
+      "docs/practice_v5/PRACTICE_GUIDE.md"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P02",
+    "priority": "P0",
+    "title": "Đặt trực giác hình học và lấy mẫu trước ký hiệu",
+    "existing_lesson_ids": [
+      "b-linalg",
+      "g1-prob",
+      "math-dist"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "labs/implementation_v5/linear_algebra_probability.py",
+      "curriculum_data/implementation_v5/p0_content.md"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P03",
+    "priority": "P0",
+    "title": "B7 — Giải tích đa biến cho ML",
+    "existing_lesson_ids": [
+      "g1-backprop",
+      "g1-grad",
+      "g1-optim"
+    ],
+    "new_lesson_id": "b-calculus",
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "curriculum_data/implementation_v5/new_lessons.md#b-calculus",
+      "labs/implementation_v5/calculus_gradients.py"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P04",
+    "priority": "P0",
+    "title": "CNN từ phép tích chập tới backward",
+    "existing_lesson_ids": [
+      "n-dl",
+      "pt-tensor",
+      "pt-train",
+      "g1-backprop"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "labs/implementation_v5/cnn_from_scratch.py",
+      "labs/implementation_v5/exercises/cnn_faded.py.txt"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P05",
+    "priority": "P0",
+    "title": "Transformer từ file trống và bài tập tìm lỗi",
+    "existing_lesson_ids": [
+      "g1-attn",
+      "g1-block",
+      "n-llm",
+      "g1-sampling"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "labs/implementation_v5/transformer_from_scratch.py",
+      "labs/implementation_v5/exercises/transformer_faded.py.txt"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P06",
+    "priority": "P0",
+    "title": "Đọc nanochat từ tokenizer đến sinh văn bản",
+    "existing_lesson_ids": [
+      "b-token",
+      "g1-sampling",
+      "n-llm",
+      "sys-inference"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "docs/practice_v5/SOURCE_WALKTHROUGHS.md",
+      "labs/implementation_v5/tokenizer_contracts.py",
+      "curriculum_data/implementation_v5/source_pins.json"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P07",
+    "priority": "P0",
+    "title": "PPO → GRPO bằng suy luận và một batch cố định",
+    "existing_lesson_ids": [
+      "rl-pg",
+      "rl-ppo",
+      "rl-actor-critic",
+      "grpo",
+      "u-drgrpo",
+      "u-value",
+      "u-critic-map"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "labs/implementation_v5/ppo_grpo_one_batch.py",
+      "labs/implementation_v5/exercises/ppo_grpo_faded.py.txt"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P08",
+    "priority": "P1",
+    "title": "CL1 — K-means và hình học clustering",
+    "existing_lesson_ids": [
+      "n-ml",
+      "b-linalg",
+      "fw-mldl"
+    ],
+    "new_lesson_id": "cl-kmeans",
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "curriculum_data/implementation_v5/new_lessons.md#cl-kmeans",
+      "labs/implementation_v5/kmeans.py"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P09",
+    "priority": "P1",
+    "title": "CL2 — Biến ẩn, GMM và EM",
+    "existing_lesson_ids": [
+      "g1-prob",
+      "g1-info",
+      "math-dist",
+      "n-ml"
+    ],
+    "new_lesson_id": "cl-em",
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "curriculum_data/implementation_v5/new_lessons.md#cl-em",
+      "labs/implementation_v5/gmm_em.py"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P10",
+    "priority": "P1",
+    "title": "CL3 — Hidden Markov Models",
+    "existing_lesson_ids": [
+      "math-markov",
+      "rl-pomdp",
+      "g1-prob"
+    ],
+    "new_lesson_id": "cl-hmm",
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "curriculum_data/implementation_v5/new_lessons.md#cl-hmm",
+      "labs/implementation_v5/hmm_inference.py"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P11",
+    "priority": "P1",
+    "title": "Scaling laws thành bài thí nghiệm và kiểm tra mô hình",
+    "existing_lesson_ids": [
+      "sys-accounting",
+      "sys-scaling",
+      "b-general",
+      "mr9"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "labs/implementation_v5/scaling_analysis.py",
+      "curriculum_data/implementation_v5/p1_content.md#sys-scaling"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P12",
+    "priority": "P1",
+    "title": "Theo một RL training step trong framework thật",
+    "existing_lesson_ids": [
+      "fw-post",
+      "icepop",
+      "u-mismatch",
+      "rl-evaluation"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "docs/practice_v5/SOURCE_WALKTHROUGHS.md",
+      "labs/implementation_v5/framework_trace.py"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P13",
+    "priority": "P1",
+    "title": "Phỏng vấn bằng giải thích, cài đặt và debug",
+    "existing_lesson_ids": [
+      "resources",
+      "math-puzzle",
+      "sys-accounting",
+      "b-token",
+      "sys-scaling",
+      "n-llm",
+      "rl-ppo",
+      "grpo"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "curriculum_data/implementation_v5/interview_bank.json",
+      "curriculum_data/implementation_v5/research_content.md#resources"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P14",
+    "priority": "P1",
+    "title": "Dùng AI để học và kiểm chứng",
+    "existing_lesson_ids": [
+      "learning-science",
+      "learning-science-lab",
+      "resources"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "docs/practice_v5/PRACTICE_GUIDE.md",
+      "curriculum_data/implementation_v5/research_content.md"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P15",
+    "priority": "P2",
+    "title": "Từ failure mode đến dự án có thể công bố",
+    "existing_lesson_ids": [
+      "g7-capstone",
+      "mr9",
+      "mr10",
+      "mr3",
+      "mr7",
+      "mr8"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "docs/practice_v5/RESEARCH_PROJECTS.md",
+      "docs/practice_v5/PROJECT_PROTOCOL_TEMPLATE.json",
+      "docs/practice_v5/WRITEUP_TEMPLATE.md",
+      "labs/implementation_v5/research_portfolio.py"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  },
+  {
+    "task_id": "P16",
+    "priority": "P0",
+    "title": "Chuẩn chung cho tất cả thay đổi",
+    "existing_lesson_ids": [
+      "roadmap",
+      "learning-science-lab"
+    ],
+    "new_lesson_id": null,
+    "status": "IMPLEMENTED_CONTENT",
+    "evidence": [
+      "source_and_tests/practical_curriculum_v5.py",
+      "curriculum_data/implementation_v5/inventory.json",
+      "curriculum_data/content_review/review_ledger.json"
+    ],
+    "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+  }
+]

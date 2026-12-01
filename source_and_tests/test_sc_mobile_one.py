@@ -1,11 +1,24 @@
-from playwright.sync_api import sync_playwright
-from pathlib import Path
-with sync_playwright() as p:
- b=p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-gpu'])
- page=b.new_page(viewport={'width':390,'height':844},is_mobile=True)
- errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.set_content(Path('/mnt/data/mopd-course-research-edition-v5-learning-science.html').read_text(),wait_until='domcontentloaded',timeout=30000)
- x=page.evaluate("()=>{goTo(LESSONS.findIndex(l=>l.id==='mr15'));return {width:innerWidth, doc:document.documentElement.scrollWidth,summary:document.querySelector('.sc-preflight > summary')?.textContent,study:document.querySelector('.learning-studio')!==null}}")
- print(x,'js errors',errors,flush=True)
- page.screenshot(path='/mnt/data/mopd_v5_mobile.png',full_page=False,timeout=10000)
- b.close()
+"""Mobile interaction and screenshot of MR15/RLCR."""
+
+import pytest
+from playwright.sync_api import expect
+
+from browser_helpers import go_to_lesson, open_details
+
+
+@pytest.mark.parametrize("viewport", [(390, 844)], indirect=True)
+def test_rlcr_mobile(page, artifacts_dir):
+    go_to_lesson(page, "mr15")
+    assert "nav-open" not in (page.locator("body").get_attribute("class") or "").split()
+    expect(page.locator("h2.lesson-title")).to_contain_text("Collective Rewards")
+    assert page.locator(".mathdeep").count() == 7
+    assert page.locator(".quiz .q").count() == 7
+    slider = page.locator('.viz[data-viz="rlcr-advantage"] input[type="range"]').first
+    old_value = slider.input_value()
+    slider.focus()
+    slider.press("ArrowRight" if old_value != slider.get_attribute("max") else "ArrowLeft")
+    assert slider.input_value() != old_value
+    open_details(page, ".sc-preflight")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("h2.lesson-title").scroll_into_view_if_needed()
+    page.screenshot(path=str(artifacts_dir / "v5-mobile-mr15.png"))

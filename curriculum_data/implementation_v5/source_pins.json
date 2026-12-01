@@ -1,0 +1,42 @@
+{
+  "resolved_on": "2026-12-01",
+  "resolution_method": "git ls-remote SSH HEAD; read-only upstream metadata",
+  "training_execution": "NOT_RUN",
+  "repositories": [
+    {
+      "repo": "karpathy/nanochat",
+      "sha": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+      "url": "https://github.com/karpathy/nanochat/tree/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+      "read_scope": "Code excerpts: tokenizer.py, dataloader.py, gpt.py, engine.py, scripts/base_train.py. SFT/RL entry points listed for further reading, not audited in full.",
+      "runtime_status": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "repo": "verl-project/verl",
+      "sha": "ad1bc16836ad07ac349598a1ae1ad26a6c8ada2f",
+      "url": "https://github.com/verl-project/verl/tree/ad1bc16836ad07ac349598a1ae1ad26a6c8ada2f",
+      "read_scope": "Code excerpts: main_ppo.py, ppo/core_algos.py, ppo/v1/trainer_base.py and trainer_sync.py; selected sync path and GRPO function, not every config.",
+      "runtime_status": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "repo": "THUDM/slime",
+      "sha": "e3b669fd1919b12e9c30749cbb11becfd6a271ce",
+      "url": "https://github.com/THUDM/slime/tree/e3b669fd1919b12e9c30749cbb11becfd6a271ce",
+      "read_scope": "Pinned README scope/architecture/training-approach excerpts; no deep trainer audit or execution.",
+      "runtime_status": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "repo": "radixark/miles",
+      "sha": "794491185a9e2e02489555e39a1e2c80c60d4115",
+      "url": "https://github.com/radixark/miles/tree/794491185a9e2e02489555e39a1e2c80c60d4115",
+      "read_scope": "Pinned README scope/architecture/training-approach excerpts; no deep trainer audit or execution.",
+      "runtime_status": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "repo": "hiyouga/LlamaFactory",
+      "sha": "c43870d3a1d9f84ee57b0855ea4b74aaf9ccf8db",
+      "url": "https://github.com/hiyouga/LlamaFactory/tree/c43870d3a1d9f84ee57b0855ea4b74aaf9ccf8db",
+      "read_scope": "Pinned README scope/architecture/training-approach excerpts; no deep trainer audit or execution.",
+      "runtime_status": "NOT_RUN_AT_USER_REQUEST"
+    }
+  ]
+}

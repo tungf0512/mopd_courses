@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "title": "Tổng kết: từ nền tảng đến thiết kế và kiểm chứng post-training",
+    "blocks": [
+      {
+        "t": "meaning",
+        "why": "Tổng hợp khóa học bằng một bản đồ quyết định có điều kiện: chọn dữ liệu, supervision, objective và phép đo phù hợp, rồi kiểm tra năng lực nào được giữ hoặc mất.",
+        "learn": [
+          "Phân biệt sampling distribution, objective và gradient estimator.",
+          "So sánh các thiết kế teacher/routing/budget theo cùng protocol thay vì theo một điểm số.",
+          "Dựng một thí nghiệm nhỏ, có falsifier và giới hạn kết luận rõ ràng."
+        ],
+        "pre": "F1–F4, R1–R14, Chương 2–6; chọn case study phù hợp.",
+        "next": "MR9/MR10 và D5 cho nghiên cứu độc lập."
+      },
+      {
+        "t": "h3",
+        "idx": "11.1",
+        "x": "Bản đồ chung: bốn quyết định không được nhập làm một"
+      },
+      {
+        "t": "p",
+        "x": "Một hệ thống post-training cần nói rõ ít nhất bốn quyết định. Thứ nhất là state hoặc prefix được lấy từ policy nào. Thứ hai là feedback quan sát được: reward cuối, process score, teacher text, sampled-token log-prob hay full distribution. Thứ ba là objective lý tưởng. Thứ tư là estimator và optimizer thực sự chạy. Hai hệ thống cùng dùng từ OPD có thể khác nhau ở cả bốn quyết định, nên chỉ so nhãn thuật toán sẽ bỏ qua cơ chế quan trọng."
+      },
+      {
+        "t": "p",
+        "x": "Ví dụ, forward conditional KL vẫn có thể được tối ưu trên prefixes do student tạo ra. Ngược lại, việc rollout do student sinh không tự làm một gradient đã bỏ qua dependence của prefix distribution trở thành gradient sequence chính xác. Cách đọc đúng là ghi riêng sampling law, loss và đường detach; sau đó xác định đang chứng minh kết quả tại một prefix cố định hay trên cả trajectory. MR2 và R14 cung cấp hai bài kiểm tra bổ sung cho sự phân biệt này."
+      },
+      {
+        "t": "h3",
+        "idx": "11.2",
+        "x": "Teacher và collective reward trả lời những câu hỏi khác nhau"
+      },
+      {
+        "t": "p",
+        "x": "Teacher distillation truyền một phân phối hoặc các mẫu hành vi. Outcome RL đánh giá thành công của hành vi được tạo ra. Collective reward huấn luyện một hệ nhiều agent bằng kết quả chung; nó không tự đồng nghĩa nhiều teacher. Một teacher giỏi trung bình vẫn có thể sai ở prompt cụ thể, và một team reward cao không chỉ ra duy nhất thành viên nào tạo ra cải thiện. Chọn phương pháp theo loại tín hiệu có thật, chi phí và lỗi cần sửa, thay vì giả định một tên phương pháp thay được tất cả."
+      },
+      {
+        "t": "p",
+        "x": "Nhiều teacher mở ra khả năng hợp nhất nhưng không bảo đảm student giữ nguyên mọi năng lực của từng teacher. Router, verifier, tokenizer, response length, gradient interference và optimizer states đều có thể thay kết quả. Vì vậy case study là các bằng chứng có điều kiện, không phải chứng minh rằng mọi hệ thống frontier dùng cùng loss hoặc cùng hạ tầng. Khi cần một con số tham số, context hay benchmark, đọc đúng technical report và version được dẫn trong bài case tương ứng."
+      },
+      {
+        "t": "h3",
+        "idx": "11.3",
+        "x": "Worked example: vượt reward của teacher không phải vượt mọi năng lực"
+      },
+      {
+        "t": "p",
+        "x": "Xét một context cố định, hai action và teacher q=[0,5;0,5]. Giả sử reward thật đã biết chính xác là R=[1;0], hệ số β=1 và student được chọn bất kỳ distribution trên hai action. Tối ưu kỳ vọng reward trừ reverse KL có nghiệm đóng. Đây là bài toán trên simplex tại một context; nó không mô tả đầy đủ mọi đường gradient, state distribution hay lỗi reward model trong LLM training."
+      },
+      {
+        "t": "mathdeep",
+        "name": "Reward-regularized categorical optimum",
+        "tex": "\\max_p\\ \\mathbb E_p[R]-\\beta D_{\\rm KL}(p\\Vert q),\\qquad p^*(a)=\\frac{q(a)e^{R(a)/\\beta}}{\\sum_bq(b)e^{R(b)/\\beta}}",
+        "whole": "Với β>0, reward hữu hạn và q dương trên các action đang xét, viết Lagrangian với ràng buộc tổng p=1 rồi giải điều kiện bậc nhất cho nghiệm trên. Đây là phép suy ra của ví dụ, không phải số đo từ benchmark.",
+        "intuition": "Teacher là phân phối neo; reward nghiêng khối xác suất về action được đánh giá tốt hơn, còn KL phạt dịch chuyển quá xa."
+      },
+      {
+        "t": "p",
+        "x": "Trong ví dụ, p*=[e/(e+1);1/(e+1)]≈[0,731059;0,268941]. Teacher có expected reward 0,5; p* có expected reward khoảng 0,731059. KL(p*||q)≈0,110944 nên objective mới khoảng 0,620115, cao hơn 0,5 tại p=q. Bạn có thể kiểm từng số và thử β lớn hơn: policy bị neo gần teacher hơn. Kết luận đúng chỉ là cải thiện reward đã định nghĩa trong bài toán này; nếu reward sai, student có thể giỏi khai thác reward nhưng kém task thật."
+      },
+      {
+        "t": "h3",
+        "idx": "11.4",
+        "x": "Đo nguyên nhân trước khi đổi phương pháp"
+      },
+      {
+        "t": "p",
+        "x": "Nếu domain code tăng còn toán giảm, hãy đo trước khi gán lỗi cho “teacher conflict”. Số prompt bằng nhau không có nghĩa số token bằng nhau; loss average theo toàn bộ token và average theo domain tạo trọng số khác nhau. Gradient cosine không âm cũng chưa chắc bước AdamW có lợi cho cả hai domain vì bước thực còn phụ thuộc trạng thái optimizer, clipping và weight decay. MR3–MR5 dạy các phép đo này ở các mức khác nhau."
+      },
+      {
+        "t": "p",
+        "x": "Một thí nghiệm có ích đổi một thành phần đã được xác định: chẳng hạn giữ nguyên prompts, teacher, optimizer và tổng token rồi chỉ đổi loss reduction. Ghi cả accuracy từng domain, total tokens, số teacher queries, wall time và uncertainty. Nếu không thể khóa mọi trục chi phí, báo các trục riêng thay vì dùng một từ “matched compute” che đi khác biệt. Khi thí nghiệm không phân biệt được hai giả thuyết, kết quả chưa đủ để chọn cơ chế giải thích."
+      },
+      {
+        "t": "h3",
+        "idx": "11.5",
+        "x": "Tự kiểm tra khả năng chuyển giao"
+      },
+      {
+        "t": "p",
+        "x": "Thay vì một ngưỡng “đúng bảy trên mười câu là nắm vững”, chọn ba sản phẩm có thể kiểm tra. Một là tự giải một ví dụ số với assumption và support đúng. Hai là viết hoặc sửa một đoạn code rồi giải thích vì sao test bắt được lỗi. Ba là thiết kế một ablation có kết quả có thể bác bỏ ý tưởng mình thích. Làm lại với biến thể sau một khoảng giãn giúp phân biệt truy hồi độc lập với việc vừa nhìn thấy công thức."
+      },
+      {
+        "t": "p",
+        "x": "Một bộ câu hỏi gợi ý: PPO clipping bỏ incentive ở vùng nào và vì sao ratio vẫn có thể vượt biên? Baseline phụ thuộc chính sample có hệ quả gì? Conditional KL và sequence KL khác ở đâu? Khi teacher chỉ trả text thì tín hiệu log-ratio nào không quan sát được? Pass@k hữu hạn có thể và không thể nói gì về xác suất thành công rất nhỏ? Mỗi câu cần kèm ví dụ hoặc counterexample; trả lời trôi chảy bằng một khẩu hiệu không thay thế phần chứng minh."
+      },
+      {
+        "t": "h3",
+        "idx": "11.6",
+        "x": "Từ khóa học tới một nghiên cứu có thể kiểm chứng"
+      },
+      {
+        "t": "p",
+        "x": "Chọn một câu hỏi hẹp, một baseline mạnh và setting nhỏ vẫn giữ cơ chế muốn nghiên cứu. Chạy sanity checks trước khi đầu tư vào mô hình lớn. Lab NumPy cho phép kiểm tra đẳng thức, dấu gradient và loss reduction; GPU labs là hướng dẫn triển khai cần đối chiếu phiên bản thư viện, hardware, dataset và checkpoint. Một đoạn mã có cú pháp đúng không chứng minh nó đã chạy trên server B300 hoặc tái lập benchmark của paper."
+      },
+      {
+        "t": "p",
+        "x": "Khi đọc paper mới, ghi bảng gồm claim, bằng chứng trực tiếp, assumptions và điều kiện thất bại. Tách kết quả tác giả báo cáo khỏi số tự tính và suy luận của người đọc. Công bố cả thất bại, seed, config và đường cong, không chỉ điểm cao nhất. Một kết luận tốt có thể hẹp nhưng kiểm tra được; mở rộng kết luận sang tokenizer, domain hoặc quy mô khác là một giả thuyết mới cần dữ liệu, không phải hệ quả tự động của một lần chạy thành công."
+      },
+      {
+        "t": "code",
+        "title": "Tự kiểm nghiệm categorical reward–KL optimum",
+        "lang": "Python / NumPy",
+        "prompt": "<p>Tự tính p*, KL và objective cho q=[0,5;0,5], R=[1;0], β=1. Kiểm tra nghiệm với một lưới xác suất rồi đổi reward hoặc β.</p>",
+        "solution": "import numpy as np\n\nq = np.array([0.5, 0.5])\nreward = np.array([1.0, 0.0])\nbeta = 1.0\nweights = q * np.exp(reward / beta)\np_star = weights / weights.sum()\n\n\ndef objective(p):\n    p = np.asarray(p)\n    return float(p @ reward - beta * np.sum(p * np.log(p / q)))\n\n\nkl = np.sum(p_star * np.log(p_star / q))\nassert np.allclose(p_star, [0.7310585786, 0.2689414214])\nassert np.isclose(kl, 0.1109440717)\nassert np.isclose(objective(p_star), 0.6201145070)\nassert objective(p_star) > objective(q)\nfor probability in np.linspace(0.001, 0.999, 1001):\n    assert objective([probability, 1 - probability]) <= objective(p_star) + 1e-12\nprint('p*', p_star, 'KL', kl, 'objective', objective(p_star))\n# This fixed-context numerical check is not a sequence-policy-gradient theorem.\n",
+        "explain": "Giữ q dương, β>0 và cùng một context. Không suy rộng việc nghiệm đóng đúng sang mọi estimator sequence hoặc mọi reward model."
+      },
+      {
+        "t": "summary",
+        "items": [
+          "Phân tách distribution, feedback, objective, estimator và optimizer.",
+          "Teacher, router và reward cần được đánh giá dưới điều kiện và chi phí đã công bố.",
+          "Tự kiểm bằng ví dụ mới, code và thí nghiệm có khả năng phản chứng; quiz không chứng nhận mastery."
+        ]
+      },
+      {
+        "t": "reflist",
+        "title": "Nguồn nền tảng để đối chiếu",
+        "items": [
+          {
+            "t": "Generalized Knowledge Distillation — on-policy states và divergence choices",
+            "u": "https://arxiv.org/abs/2306.13649"
+          },
+          {
+            "t": "Proximal Policy Optimization Algorithms",
+            "u": "https://arxiv.org/abs/1707.06347"
+          },
+          {
+            "t": "Evaluating Large Language Models Trained on Code — pass@k",
+            "u": "https://arxiv.org/abs/2107.03374"
+          },
+          {
+            "t": "Learning and Transfer — National Research Council",
+            "u": "https://www.nationalacademies.org/read/9853/chapter/6"
+          },
+          {
+            "t": "Direct Preference Optimization — derivation of the reward–KL optimal policy",
+            "u": "https://arxiv.org/abs/2305.18290"
+          }
+        ]
+      },
+      {
+        "t": "quiz",
+        "qs": [
+          {
+            "q": "Hai hệ thống cùng dùng student rollouts có bắt buộc tối ưu cùng objective/gradient không?",
+            "opts": [
+              "Có, on-policy quyết định mọi thứ",
+              "Không; còn divergence, feedback, estimator và detach choices",
+              "Chỉ nếu có nhiều teacher",
+              "Chỉ khác số GPU"
+            ],
+            "a": 1,
+            "exp": "Phân phối dữ liệu không quyết định duy nhất objective hay estimator."
+          },
+          {
+            "q": "Trong ví dụ q=[0,5;0,5], R=[1;0], β=1, p* của action đầu xấp xỉ bao nhiêu?",
+            "opts": [
+              "0,5",
+              "0,269",
+              "0,731",
+              "1 trong mọi trường hợp"
+            ],
+            "a": 2,
+            "exp": "p*(a1)=e/(e+1); đây là nghiệm categorical với reward và teacher đã cho."
+          },
+          {
+            "q": "Expected reward của p* cao hơn teacher có chứng minh student vượt mọi năng lực teacher không?",
+            "opts": [
+              "Có",
+              "Không; chỉ metric và assumptions của bài toán đã xét",
+              "Có nếu reward nhị phân",
+              "Có nếu loss giảm"
+            ],
+            "a": 1,
+            "exp": "Reward có thể sai hoặc chỉ đo một phần task; không suy rộng sang mọi năng lực."
+          },
+          {
+            "q": "Bằng chứng nào mạnh hơn cảm giác đã hiểu sau khi đọc?",
+            "opts": [
+              "Đọc lại thật nhanh",
+              "Tăng tự tin lên100%",
+              "Giải ví dụ mới và kiểm tra bằng code hoặc thí nghiệm phản chứng",
+              "Đếm số trang đã mở"
+            ],
+            "a": 2,
+            "exp": "Sản phẩm độc lập giúp kiểm tra điều kiện, tính toán và transfer."
+          }
+        ]
+      }
+    ]
+  }
+}

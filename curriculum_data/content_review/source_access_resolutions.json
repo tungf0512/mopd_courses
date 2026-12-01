@@ -1,0 +1,565 @@
+{
+  "task": "Resolve two previously blocked primary sources: dots TEMPO and KPop",
+  "checked_at": "2026-12-01",
+  "status": "RESOLVED_PRIMARY_READABILITY_BOTH_ITEMS",
+  "source_editing": "No source or HTML edited; this file supplies replacement text and provenance for integration.",
+  "scope": "CONFIRMED means the primary source states the specified method/result. It does not mean independent replication, universal efficacy, or validation of every mathematical argument in the source.",
+  "source_ledger": [
+    {
+      "id": "tempo-primary",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "title": "TEMPO: Test-Time-Scaled Value Estimation with Macro-Step Policy Optimization",
+      "primary": true,
+      "access": "READ_SUCCESSFULLY",
+      "publication_label": "August2026",
+      "retrieval_method": "Chrome normal public-page rendering through CUA; initial AX tree, complete DOM snapshot including appendix, then read-only DOM paragraph inspection retaining inline numeric spans. The iab browser was unavailable; Chrome succeeded. No sign-in, CAPTCHA, or security bypass.",
+      "read_sections": [
+        "Introduction",
+        "TEMPO",
+        "Test-Time-Scaled Value Estimation",
+        "Place the Knights example",
+        "Why Macro-Step Value Estimation",
+        "Value Training",
+        "Actor as Its Own Critic",
+        "Policy Optimization over Ultra-Long Horizons",
+        "Experiments",
+        "Looking Ahead",
+        "Appendix: Macro-Step Policy Gradient"
+      ]
+    },
+    {
+      "id": "kpop-notion",
+      "source_url": "https://ringtech.notion.site/kpop",
+      "title": "KPop: Taming Training–Inference Mismatch in Reinforcement Learning with Adaptive Masking Regions",
+      "primary": true,
+      "access": "READ_SUCCESSFULLY",
+      "publication_label": "Work In Progress | Published on May26,2026",
+      "retrieval_method": "web tool opened77 lines of primary Notion text. Read highlights, ratio-noise discussion, and binary-KL introduction.",
+      "read_sections": [
+        "Author/affiliation/publication metadata",
+        "Highlights",
+        "Something Overlooked in Training Stability",
+        "Revisiting Uniform Constant Ratio Region",
+        "KPop: Bounding Mismatch with KL Divergence"
+      ]
+    },
+    {
+      "id": "kpop-report",
+      "source_url": "https://arxiv.org/html/2606.15079",
+      "title": "Ling and Ring2.6 Technical Report",
+      "primary": true,
+      "access": "READ_SUCCESSFULLY",
+      "retrieval_method": "web tool; read §3.2.3 lines371–387 including binary-KL and symmetric mask equations.",
+      "read_sections": [
+        "3.2.3 KPop: Bounding Mismatch with Binary KL Divergence"
+      ]
+    },
+    {
+      "id": "kpop-areal",
+      "source_url": "https://areal-ai.io/docs/en/algorithms/grpo_series.html",
+      "title": "AReaL PPO, GRPO, and Related Algorithms documentation",
+      "primary": true,
+      "access": "READ_SUCCESSFULLY",
+      "retrieval_method": "web tool; read KPop implementation documentation lines302–325.",
+      "read_sections": [
+        "KPop"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "KPop",
+      "previous_verdict": "BLOCKED",
+      "verdict": "CONFIRMED_WITH_SCOPE",
+      "unresolved_primary_access": false,
+      "confirmed_claims": [
+        {
+          "claim": "KPop replaces a constant probability-ratio acceptance region with binary KL on the two-event partition sampled token versus all other tokens.",
+          "verdict": "CONFIRMED",
+          "evidence_refs": [
+            "kpop-notion",
+            "kpop-report"
+          ],
+          "source_location": "Notion highlights and final section; report §3.2.3 Eqs and adjacent prose"
+        },
+        {
+          "claim": "The symmetric variant retains a token only if BOTH binary-KL directions do not exceed phi; this is equivalent to thresholding their maximum, not their sum or a single reverse-KL.",
+          "verdict": "CONFIRMED",
+          "evidence_refs": [
+            "kpop-report",
+            "kpop-areal"
+          ],
+          "source_location": "Report §3.2.3 mask equation; AReaL KPop formula"
+        },
+        {
+          "claim": "The authors report stabilization without routing replay or RL-infrastructure modifications in their mixed-reasoning and long-horizon-coding experiments.",
+          "verdict": "CONFIRMED",
+          "scope": "Author-reported empirical finding in the tested setup; not a guarantee that routing replay is unnecessary for every MoE or backend.",
+          "evidence_refs": [
+            "kpop-notion"
+          ],
+          "source_location": "Notion Highlights third bullet"
+        },
+        {
+          "claim": "AReaL exposes metric=binary_kl, action=mask, use_decoupled_loss=true; lower bound is unused in this mode.",
+          "verdict": "CONFIRMED",
+          "scope": "Documentation of this implementation, not a universal KPop API.",
+          "evidence_refs": [
+            "kpop-areal"
+          ],
+          "source_location": "KPop config and notes"
+        }
+      ],
+      "theory_caution": "The Notion noise discussion is not a license to reintroduce the rejected claim that a bounded small logit perturbation yields arbitrarily large rare-token ratios. If iid equal-variance logit noise is modeled, first-order Var(log ratio_i)=sigma^2*(1-2*p_i+sum_j p_j^2); sigma*(1-p_i) drops a nonnegative contribution from other tokens. Existing bounded-logit correction remains necessary.",
+      "active_locations": [
+        {
+          "lesson_id": "icepop",
+          "paths": [
+            [
+              "blocks",
+              26
+            ],
+            [
+              "blocks",
+              27
+            ],
+            [
+              "blocks",
+              28,
+              "items",
+              4
+            ],
+            [
+              "blocks",
+              29
+            ]
+          ]
+        }
+      ],
+      "integration": "Remove the old primary-access BLOCKED marker; retain author-reported scope. Use the exact paragraph correction below."
+    },
+    {
+      "id": "dots-TEMPO",
+      "previous_verdict": "BLOCKED",
+      "verdict": "CONFIRMED_WITH_SCOPE",
+      "unresolved_primary_access": false,
+      "confirmed_claims": [
+        {
+          "claim": "A macro-step consists of H consecutive model-environment rounds; the actor resumes from saved states with environment restoration, and endpoint generative value plus within-segment reward supplies the actor return.",
+          "verdict": "CONFIRMED",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "TEMPO"
+        },
+        {
+          "claim": "The generative critic reasons over interaction history, may use tools and privileged game state/rules/source unavailable to the actor, and is invoked at macro-step boundaries.",
+          "verdict": "CONFIRMED",
+          "scope": "Privileged information is critic-only; this is not evidence of actor access to game source.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Test-Time-Scaled Value Estimation; Why Macro-Step Value Estimation"
+        },
+        {
+          "claim": "Place the Knights uses six additional pieces plus two preset pieces, two64-round branches with equal additional environment reward, and estimated values2.29 versus3.80.",
+          "verdict": "CONFIRMED",
+          "scope": "One illustrative example of critic reasoning; no proof that generative critics are always superior or that the estimates are calibrated.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Place the Knights prose and Figures2–3"
+        },
+        {
+          "claim": "TD value target averages n macro-step returns; critic samples m estimates, receives estimation-error rewards normalized by remaining return range rho, and centers rewards within a group for GRPO.",
+          "verdict": "CONFIRMED",
+          "scope": "The blog does not specify the exact error function epsilon or all optimizer coefficients. The course absolute-error example must remain explicitly illustrative.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Value Training"
+        },
+        {
+          "claim": "Value warmup uses complete offline trajectories with Monte Carlo environment returns before critic-bootstrapped TD training.",
+          "verdict": "CONFIRMED",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Value Training; Figure4"
+        },
+        {
+          "claim": "Actor and critic share model parameters and are distinguished by prompts, contexts, and reward signals.",
+          "verdict": "CONFIRMED",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Actor as Its Own Critic"
+        },
+        {
+          "claim": "The appendix states fixed partition/fixed K, uniform macro-step sampling times K, current-policy prefix and segment, and prefix importance correction when old prefixes are reused.",
+          "verdict": "CONFIRMED",
+          "scope": "This confirms what the source states. Exactness still requires correct target advantage/conditional value, support, and exact weighting. A learned bootstrap critic or clipped/masked weights can bias training; keep existing corrections23.whole and36.items3.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Appendix: Macro-Step Policy Gradient"
+        },
+        {
+          "claim": "Evaluation compares TEMPO, same-initialization GRPO, and no-RL Base on public ARC-AGI-3,25 games, two evaluations per model per game, max2048 environment interactions.",
+          "verdict": "CONFIRMED",
+          "scope": "The stated evaluation design in this blog, not the complete official ARC benchmark protocol.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Experiments"
+        },
+        {
+          "claim": "At that budget, authors report mean Score gains GRPO+9.0% vs Base; TEMPO+31.6% vs Base and+20.7% vs GRPO.",
+          "verdict": "CONFIRMED",
+          "scope": "Relative change in the blog Score metric, not31.6 percentage points, not31.6% task pass rate, and not an independently replicated result.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Experiments paragraph before Figure5"
+        },
+        {
+          "claim": "At matched level pass rates, authors report higher Score, interpreted as fewer interactions for comparable progress.",
+          "verdict": "CONFIRMED",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Experiments"
+        },
+        {
+          "claim": "The August2026 blog says the method is still being refined and a full paper will follow.",
+          "verdict": "CONFIRMED",
+          "scope": "A dated statement in the blog. It does not establish that no paper exists as of December2026.",
+          "evidence_refs": [
+            "tempo-primary"
+          ],
+          "source_location": "Looking Ahead"
+        }
+      ],
+      "arithmetic": [
+        {
+          "claim": "Illustrative value gap",
+          "calculation": "3.80-2.29=1.51",
+          "value": 1.5099999999999998
+        },
+        {
+          "claim": "Relative gains are mutually consistent to the displayed precision",
+          "calculation": "(1+0.316)/(1+0.090)-1=0.2073394495; rounded to one decimal percent=20.7%",
+          "value": 0.20733944954128436
+        },
+        {
+          "claim": "Number of evaluation runs implied by the design",
+          "calculation": "25 games*2 runs=50 per model;3 models*50=150 total",
+          "per_model": 50,
+          "total": 150
+        }
+      ],
+      "active_locations": [
+        {
+          "lesson_id": "u-tempo",
+          "paths": [
+            [
+              "lede"
+            ],
+            [
+              "blocks",
+              0
+            ],
+            [
+              "blocks",
+              2
+            ],
+            [
+              "blocks",
+              4
+            ],
+            [
+              "blocks",
+              6
+            ],
+            [
+              "blocks",
+              7
+            ],
+            [
+              "blocks",
+              8
+            ],
+            [
+              "blocks",
+              10
+            ],
+            [
+              "blocks",
+              11
+            ],
+            [
+              "blocks",
+              12
+            ],
+            [
+              "blocks",
+              14
+            ],
+            [
+              "blocks",
+              16
+            ],
+            [
+              "blocks",
+              17
+            ],
+            [
+              "blocks",
+              18
+            ],
+            [
+              "blocks",
+              20
+            ],
+            [
+              "blocks",
+              22
+            ],
+            [
+              "blocks",
+              23
+            ],
+            [
+              "blocks",
+              25
+            ],
+            [
+              "blocks",
+              27
+            ],
+            [
+              "blocks",
+              29,
+              "cards",
+              2
+            ],
+            [
+              "blocks",
+              32
+            ],
+            [
+              "blocks",
+              34
+            ],
+            [
+              "blocks",
+              36
+            ],
+            [
+              "blocks",
+              37
+            ]
+          ]
+        },
+        {
+          "lesson_id": "u-critic-map",
+          "paths": [
+            [
+              "blocks",
+              4,
+              "items",
+              5
+            ],
+            [
+              "blocks",
+              19,
+              "items",
+              6
+            ]
+          ]
+        }
+      ],
+      "unsupported_method_or_numeric_blocks_after_primary_read": [],
+      "integration": "Remove source-access BLOCKED markers on dots-TEMPO and its critic-map reference; preserve normal methodological caveats and explicit author-reported result scope. Do not substitute unrelated TEMPO papers2509.18314 or2604.19295."
+    }
+  ],
+  "review_updates": [
+    {
+      "lesson_id": "icepop",
+      "replace_blocked_claim": "KPop dùng binary-KL adaptive region và không cần routing replay.",
+      "new_verdict": "CONFIRMED",
+      "scope": "Binary KL confirmed; no-routing-replay is authors empirical report in their tested setups."
+    },
+    {
+      "lesson_id": "u-tempo",
+      "replace_blocked_claim": "dotsTEMPOprimaryblogmethod/31.6%ARCclaim.",
+      "new_verdict": "CONFIRMED",
+      "scope": "The primary blog was read in Chrome; method and numeric claims confirmed within the scopes above. Existing mathematical narrowing remains necessary."
+    },
+    {
+      "lesson_id": "u-critic-map",
+      "remove_issue_fragment": "TEMPOclaimsupportBLOCKED",
+      "scope": "Shared actor/critic, macro-step, generative value now supported by directly read primary; separate SAO/BPCO bootstrap corrections still apply."
+    }
+  ],
+  "retrieval_failures_retained_for_trace": [
+    {
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "method": "web open and raw HTTP",
+      "result": "Empty readable body or JavaScript formula-runtime shell. Not treated as evidence; normal Chrome rendering later succeeded."
+    },
+    {
+      "source_url": "https://x.com/ChaoQiao42/status/2088366133279867044",
+      "method": "web open",
+      "result": "403Forbidden. A mirrored author post was seen during discovery but was not used as primary confirmation."
+    },
+    {
+      "source_url": "https://ringtech.notion.site/kpop",
+      "method": "Earlier raw HTTP",
+      "result": "JavaScript shell. This failure is superseded by successful web-tool primary reading plus official report/documentation."
+    }
+  ],
+  "corrections": [
+    {
+      "lesson_id": "icepop",
+      "path": [
+        "blocks",
+        27,
+        "x"
+      ],
+      "old": "Nhóm phát triển Ring sau đó chỉ ra một hạn chế của IcePop: một dải tỉ lệ <b>cố định</b> ngầm coi mọi token có mức lệch như nhau, trong khi độ lệch phụ thuộc mạnh vào xác suất của token (như ví dụ ở 5.5). <b>KPop</b> thay dải cố định bằng một ràng buộc dựa trên KL nhị phân để phản ánh độ lệch không đồng đều giữa token xác suất cao và thấp, và được báo cáo là ổn định huấn luyện mà không cần routing replay. Đây là ví dụ điển hình về cách một thủ thuật hệ thống được tinh chỉnh dần thành một nguyên lý có cơ sở hơn.",
+      "new": "Trong blog KPop (26/5/2026), nhóm Ring báo cáo rằng dải tỉ lệ cố định có thể lọc token xác suất cao và thấp không phù hợp với mức nhiễu quan sát được. <b>KPop</b> xét hai biến cố: token đang lấy mẫu và phần từ vựng còn lại; giữ token khi <b>KL nhị phân theo cả hai chiều</b> giữa xác suất train và infer không vượt ngưỡng $\\phi$. Trong các thí nghiệm mixed reasoning và coding dài của nhóm, tác giả báo cáo huấn luyện ổn định mà không dùng routing replay; kết quả này chưa phải bảo đảm cho mọi mô hình hay backend. Báo cáo Ring-2.6 §3.2.3 viết công thức mask, còn AReaL cung cấp lựa chọn <code>metric=binary_kl</code>.",
+      "reason": "Primary sources now directly readable; specify binary partition, both directions, and empirical scope instead of universalizing no routing replay.",
+      "source_url": "https://ringtech.notion.site/kpop",
+      "source_urls": [
+        "https://ringtech.notion.site/kpop",
+        "https://arxiv.org/html/2606.15079",
+        "https://areal-ai.io/docs/en/algorithms/grpo_series.html"
+      ]
+    },
+    {
+      "lesson_id": "u-tempo",
+      "path": [
+        "blocks",
+        7,
+        "cards",
+        0,
+        "p"
+      ],
+      "old": "Mỗi rollout chạy đủ $T$ vòng tới điểm cuối mới có return; không dùng critic.",
+      "new": "Trong sơ đồ so sánh của blog, đối chứng GRPO chạy đủ $T$ vòng tới điểm cuối để nhận return và không dùng critic. Đây là cấu hình được minh hoạ trong bài.",
+      "reason": "Source figure depicts this comparison, not a universal requirement of GRPO.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    },
+    {
+      "lesson_id": "u-tempo",
+      "path": [
+        "blocks",
+        7,
+        "cards",
+        1,
+        "p"
+      ],
+      "old": "Cũng chạy tới $T$, nhưng ước lượng $V(s_t)$ dọc đường bằng một đầu giá trị vô hướng.",
+      "new": "Trong sơ đồ so sánh của blog, PPO cũng chạy tới $T$, đồng thời ước lượng $V(s_t)$ dọc đường bằng đầu giá trị vô hướng. Đây là cấu hình được minh hoạ trong bài.",
+      "reason": "Source figure does not prove PPO requires terminal trajectories.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    },
+    {
+      "lesson_id": "u-tempo",
+      "path": [
+        "blocks",
+        25,
+        "items",
+        1
+      ],
+      "old": "<b>Kết quả (tối đa 2048 tương tác môi trường):</b> GRPO tăng điểm trung bình 9,0% so với Base — cho thấy RL không dùng mô hình giá trị với rollout ngắn đã có lợi. TEMPO tăng 31,6% so với Base và tăng thêm 20,7% so với GRPO. Các bản tin thứ cấp đã làm tròn thành 31,5% và 20,6%; số trong blog gốc là 31,6% và 20,7%.",
+      "new": "<b>Kết quả tác giả báo cáo (tối đa 2048 tương tác môi trường):</b> điểm Score trung bình của GRPO cao hơn Base 9,0%; TEMPO cao hơn Base 31,6% và cao hơn GRPO 20,7%. Đây là mức tăng tương đối của Score trong thiết lập này, không phải điểm phần trăm hay tỉ lệ giải được trò chơi. Các số của blog nhất quán sau làm tròn: $1{,}316/1{,}09-1\\approx20{,}7\\%$.",
+      "reason": "Primary reading confirms exact numbers; mark relative Score gains and preserve author attribution.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    },
+    {
+      "lesson_id": "u-tempo",
+      "path": [
+        "blocks",
+        25,
+        "items",
+        4
+      ],
+      "old": "<b>Giới hạn cần nhớ:</b> một bộ đánh giá duy nhất, hai lần chạy mỗi trò, văn bản blog không nêu khoảng tin cậy hay seed của huấn luyện; blog tự nói phương pháp vẫn đang được hoàn thiện và một paper đầy đủ sẽ được công bố sau. Kết quả IMO 42/42 được nhà phát triển mô tả là của một harness nội bộ chạy quanh một nhánh của mô hình, không phải bằng chứng riêng cho TEMPO.",
+      "new": "<b>Giới hạn cần nhớ:</b> đây là kết quả do nhóm tác giả báo cáo trên một bộ đánh giá, hai lần chạy mỗi trò; văn bản blog không nêu khoảng tin cậy hay seed huấn luyện. Trong bài tháng 8/2026, tác giả nói phương pháp còn được hoàn thiện và một paper đầy đủ sẽ được công bố sau; câu này mô tả thời điểm blog, không khẳng định tình trạng công bố ở mọi thời điểm sau đó.",
+      "reason": "Date the publication-status claim; remove unrelated IMO result from TEMPO evidence.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    },
+    {
+      "lesson_id": "u-tempo",
+      "path": [
+        "blocks",
+        36,
+        "items",
+        4
+      ],
+      "old": "Trên ARC-AGI-3 (25 game, 2 lần chạy mỗi game, tối đa 2048 tương tác): GRPO +9,0% so với Base, TEMPO +31,6% so với Base và +20,7% so với GRPO; bằng chứng còn giới hạn (một benchmark, văn bản không có khoảng tin cậy, paper đầy đủ chưa ra).",
+      "new": "Trên bộ ARC-AGI-3 được blog dùng (25 game, 2 lần chạy mỗi game, tối đa 2048 tương tác), tác giả báo cáo Score trung bình của GRPO +9,0% so với Base, TEMPO +31,6% so với Base và +20,7% so với GRPO. Đây là mức tăng tương đối của Score, không phải pass rate; bằng chứng trong blog còn giới hạn và chưa phải tái lập độc lập.",
+      "reason": "Sync summary with primary-confirmed numerical scope; avoid undated assertion that full paper has not appeared.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    },
+    {
+      "lesson_id": "u-tempo",
+      "path": [
+        "blocks",
+        37,
+        "items",
+        0,
+        "t"
+      ],
+      "old": "dots lab — TEMPO: Test-Time-Scaled Value Estimation with Macro-Step Policy Optimization (blog kỹ thuật, 8/2026; toàn văn được đọc từ bản HTML do người dùng cung cấp)",
+      "new": "dots lab — TEMPO: Test-Time-Scaled Value Estimation with Macro-Step Policy Optimization (blog kỹ thuật, 8/2026; nội dung và phụ lục đã được đối chiếu trực tiếp trên trang gốc)",
+      "reason": "Primary now read directly; old provenance asserted a user-provided HTML artifact auditor had not seen.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    },
+    {
+      "lesson_id": "u-critic-map",
+      "path": [
+        "blocks",
+        20,
+        "qs",
+        3,
+        "exp"
+      ],
+      "old": "Đây đúng là nhận xét của một bản tin độc lập về con số ARC-AGI-3 của TEMPO.",
+      "new": "Một con số thiếu thiết lập, số lần chạy và độ biến thiên sẽ khó đánh giá độ tin cậy. Với TEMPO, blog gốc thực tế nêu 25 game và hai lần chạy mỗi mô hình trên mỗi game, nhưng không nêu khoảng tin cậy hay seed huấn luyện; cần đọc đúng những giới hạn này.",
+      "reason": "Original explanation implies TEMPO result only appeared in a chart caption without counts, contradicted by directly read primary experiments prose.",
+      "source_url": "https://studio.dots.ai/dots/tempo-blog.html",
+      "source_urls": [
+        "https://studio.dots.ai/dots/tempo-blog.html"
+      ]
+    }
+  ],
+  "counts": {
+    "primary_items_proposed": 2,
+    "primary_items_access_resolved": 2,
+    "primary_items_still_blocked": 0,
+    "claim_pairings_confirmed": 15,
+    "scope_corrections_proposed": 8,
+    "source_urls_read": 4
+  }
+}

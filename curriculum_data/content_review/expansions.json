@@ -1,0 +1,1628 @@
+{
+  "sys-accounting": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Lập một ngân sách có thể kiểm tra lại"
+    },
+    {
+      "t": "p",
+      "x": "Bắt đầu từ kiến trúc, không bắt đầu từ tên gọi “8 B”. Với lớp attention có d chiều, h query head và k KV head, đặt chiều mỗi head bằng d/h. Hai ma trận Q và O có tổng 2 d² tham số; K và V có tổng 2 d·k·d/h. Một SwiGLU có chiều giữa f dùng ba ma trận nên có 3 df tham số. Nhân tổng mỗi lớp với số lớp, cộng embedding và LM head theo trạng thái tied hoặc untied. Bias và norm có thể bỏ trong phép nhẩm, nhưng cần giữ khi đối chiếu số đếm từ model.parameters()."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ tự tính: một mô hình giả định có 10⁹ tham số dense, học 2 × 10¹⁰ token. Theo quy ước một nhân cộng tính hai FLOP, 6 ND=1,2 × 10²⁰ FLOP. Nếu throughput hữu ích đo được là 10¹⁴ FLOP/giây thì thời gian lý tưởng theo phép đo ấy là 1,2 × 10⁶ giây, tức khoảng 333 giờ GPU. Chia cho tám GPU chỉ hợp lý nếu hiệu năng tổng thực sự tăng tám lần; giao tiếp và batch quá nhỏ có thể phá giả định đó. Đây là phép tính minh hoạ, không phải benchmark của một GPU cụ thể."
+    },
+    {
+      "t": "p",
+      "x": "Bộ nhớ cần chia thành các ngăn có ý nghĩa. Với cấu hình 16 byte mỗi tham số, mô hình giả định trên cần 16 GB cho trạng thái mô hình. Hai moment Adam FP32 riêng chiếm 8 GB. Activation, buffer giao tiếp, bộ nhớ allocator dự phòng và engine rollout được cộng sau. Nếu đã dùng throughput hữu ích đo được thì không nhân thêm MFU lần nữa; nếu bắt đầu từ peak phần cứng mới dùng MFU để hạ xuống throughput dự kiến. Cũng phải thống nhất GB thập phân với GiB: 16 GB chỉ khoảng 14,9 GiB."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: giữ N cố định và tăng context gấp bốn trong khi tổng token huấn luyện không đổi. Phần 6 ND không đổi, nhưng số FLOP attention và peak activation có giữ nguyên không? Viết ra lý do vì sao cùng ngân sách 6 ND vẫn có thể có thời gian và bộ nhớ khác nhau. Sau đó kiểm số tham số bằng mã, ghi peak memory sau warmup và dùng kết quả đo để cập nhật ngân sách."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/pdf/2104.04473\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "sys-precision": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Ba kiểu mất tín hiệu cần phân biệt"
+    },
+    {
+      "t": "p",
+      "x": "Có ba câu hỏi khác nhau khi nhìn một con số nhỏ. Một: số đó có nằm trong khoảng biểu diễn không? Hai: nếu biểu diễn được, độ chính xác tương đối còn bao nhiêu? Ba: khi cộng nó vào một số lớn hơn nhiều, kết quả có đổi không? Underflow, lượng tử hoá subnormal và cập nhật bị nuốt khi cộng là ba cơ chế khác nhau. Một gradient khác 0 không bảo đảm trọng số sẽ đổi sau phép cộng ở dtype thấp."
+    },
+    {
+      "t": "p",
+      "x": "FP16 có normal nhỏ nhất 2⁻¹⁴≈6,10 × 10⁻⁵ nhưng subnormal nhỏ nhất 2⁻²⁴≈5,96 × 10⁻⁸. Vì thế 10⁻⁶ vẫn khác 0 khi ép kiểu bằng NumPy, còn 10⁻⁸ làm tròn về 0. Khoảng cách giữa hai subnormal liên tiếp gần như cố định, nên sai số tương đối lớn dần khi giá trị tiến về 0. Đọc thuộc tính tiny rồi kết luận mọi số nhỏ hơn tiny đều bằng 0 là một phép suy luận sai."
+    },
+    {
+      "t": "p",
+      "x": "Quanh giá trị 1, khoảng cách giữa hai số BF16 normal kế tiếp phía trên là 2⁻⁷=0,0078125. Cộng 0,0001 vào 1 rồi làm tròn BF16 sẽ cho lại 1 trong ví dụ này. Nếu giữ tổng ở FP32, các lần cộng nhỏ tích luỹ thành thay đổi lớn. Điều đó giải thích vai trò của độ chính xác khi cộng dồn; nó không nói rằng BF16 không thể biểu diễn riêng số 0,0001. Tương tự, loss scaling cứu nhiều gradient FP16 nhưng không sửa được dữ liệu đầu vào sai, phép chia cho 0 hay một cập nhật bị mất vì trọng số được cộng ở dtype quá thô."
+    },
+    {
+      "t": "p",
+      "x": "Khi chẩn đoán, chạy một batch cố định bằng FP32 trước, rồi bật từng tối ưu độ chính xác. So loss, norm gradient và tỷ lệ phần tử không hữu hạn; tìm phép tính đầu tiên sinh NaN hoặc inf thay vì chỉ nhìn loss cuối. Với kernel có tích luỹ FP32, dtype của đầu vào không tự nói hết dtype của tổng nội bộ. Tự kiểm: 70.000 là lỗi khoảng giá trị với FP16; 1+0,001 ở BF16 là lỗi độ phân giải. Hãy dự đoán từng kết quả trước khi chạy code và ghi rõ backend có giữ subnormal hay không."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://numpy.org/doc/stable/reference/generated/numpy.finfo.html\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "sys-parallel": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Chọn cách chia từ bộ nhớ đỉnh và loại giao tiếp"
+    },
+    {
+      "t": "p",
+      "x": "Đừng coi 16 N/G là toàn bộ bộ nhớ đỉnh của FSDP. Khi một lớp đang tính, tham số của lớp đó được ghép tạm; có thể còn buffer prefetch của lớp kế tiếp, activation giữ cho backward và buffer collective. Ví dụ một mô hình giả định có 8 tỉ tham số cần khoảng 128 GB trạng thái theo quy tắc 16 byte. Chia tám GPU cho phần trạng thái thường trú khoảng 16 GB mỗi GPU, nhưng một lớp 1 tỉ tham số ở BF16 cần thêm khoảng 2 GB khi all-gather, chưa tính các khoản khác."
+    },
+    {
+      "t": "p",
+      "x": "Với pipeline bốn stage cân bằng và tám micro-batch, thời gian hữu ích có tám đơn vị, bubble có ba đơn vị theo mô hình lịch đang xét. Tổng là mười một: phần rảnh là 3/11≈27,3%, còn overhead so với lý tưởng là 3/8=37,5%. Hai số đều đúng vì mẫu số khác nhau. Nếu giữ global batch cố định rồi chia thành nhiều micro-batch hơn, mỗi micro-batch nhỏ đi và GEMM có thể kém hiệu quả; nếu giữ kích thước micro-batch thì tăng số lượng của chúng lại làm global batch tăng."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: một mô hình không vừa một GPU vì optimizer state, nhưng mỗi lớp riêng lẻ vẫn nhỏ. Giải thích vì sao FSDP là ứng viên tự nhiên và DDP không giải quyết dung lượng đó. Nếu tham số của một lớp đơn lẻ không vừa GPU trong lúc tính, cần cách chia phép tính như tensor parallelism hoặc một kỹ thuật tính theo khối phù hợp. Khởi tạo trên meta device chỉ tránh cấp phát toàn bộ trọng số ngay lúc tạo mô hình; nó không làm lớp quá lớn tự vừa bộ nhớ lúc forward/backward. Đo communication time và memory peak trước khi kết luận thêm GPU sẽ nhanh hơn."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/pdf/2104.04473\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "sys-dpo": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đọc loss DPO bằng bốn log-prob"
+    },
+    {
+      "t": "p",
+      "x": "Giả sử cùng một prompt có chosen và rejected. Policy và reference cho log-prob tương ứng (−2,−4) và (−3,−2); với β=0,1, reward ngầm chosen là 0,1 và rejected là −0,2. Margin bằng 0,3; loss là log(1+exp(−0,3))≈0,554, thấp hơn ln2≈0,693 khi margin bằng 0. Tính loss bằng logaddexp hoặc logsigmoid để tránh overflow khi margin âm rất lớn."
+    },
+    {
+      "t": "p",
+      "x": "Đây là log-prob của cả completion, tức tổng log-prob các token được tính loss sau khi dịch nhãn đúng một vị trí. Prompt và padding phải được mask đúng; reference phải đánh giá đúng cùng văn bản, tokenizer và chat template. Giảm loss chỉ nói mô hình xếp cặp này tốt hơn theo log-ratio; không chứng minh chất lượng tuyệt đối tăng. Tự kiểm: tạo một thay đổi làm cả chosen và rejected giảm log-prob, nhưng rejected giảm nhiều hơn. Margin sẽ tăng hay giảm? Vì sao cần một tập đánh giá độc lập ngoài margin huấn luyện?"
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://huggingface.co/docs/trl/dpo_trainer\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "math-dist": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Từ câu chuyện lấy mẫu tới mô hình xác suất"
+    },
+    {
+      "t": "p",
+      "x": "Chọn phân phối bắt đầu từ đơn vị phép thử. Muốn dùng Binomial(n,p), phải có n phép thử, mỗi phép cùng xác suất p và độc lập theo mô hình. Với rollout LLM, điều này gần đúng khi cố định prompt, policy, sampling và mỗi lần sinh dùng ngẫu nhiên độc lập. Gộp kết quả của nhiều prompt có độ khó khác nhau rồi gán một p chung có thể làm sai phương sai và đánh giá độ chắc chắn. Đếm token trong cùng một câu cũng không phải n lần Categorical độc lập với cùng tham số, vì prefix thay đổi phân phối ở từng bước."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ hậu nghiệm: prior Beta(2,2), quan sát 3 câu đúng trong 8 lần thử. Cộng số đúng vào tham số đầu và số sai vào tham số sau cho Beta(5,7); trung bình là 5/12≈0,417. Tần suất thô là 3/8=0,375. Hai ước lượng khác nhau vì prior đã góp bốn quan sát giả theo cách diễn giải liên hợp. Đây không phải bằng chứng pass rate thật bằng 0,417: hậu nghiệm còn độ phân tán, và prior khác sẽ cho kết quả khác, đặc biệt khi n nhỏ."
+    },
+    {
+      "t": "p",
+      "x": "Với một prompt có p=0,01 và k=100 lần thử độc lập, xác suất chưa đúng lần nào là 0,99¹⁰⁰≈0,366; pass@100≈0,634. Xấp xỉ Poisson thay bằng exp(−kp)=exp(−1), cho pass khoảng 0,632. Bước lấy phần bù giúp tránh đếm mọi cách có một, hai hoặc nhiều câu đúng. Nếu các mẫu thực ra sao chép cùng một completion thì công thức độc lập không còn đúng: sinh một trăm bản sao không tạo thêm cơ hội tìm lời giải mới."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: viết hai bộ dữ liệu đều có trung bình một nửa câu đúng, nhưng bộ thứ nhất gồm prompt dễ và prompt khó, còn bộ thứ hai mọi prompt có p gần một nửa. So phương sai kết quả theo prompt và giải thích tại sao một Binomial chung có thể che mất cấu trúc ấy. Sau đó đổi quy ước Geometric từ số lần thử tới thành công sang số thất bại trước thành công; kỳ vọng phải đổi từ 1/p thành (1−p)/p."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "math-ineq": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Dùng cận để lập kế hoạch số mẫu"
+    },
+    {
+      "t": "p",
+      "x": "Phải ghi giả định trước con số đảm bảo. Markov cần biến không âm và ngưỡng dương. Chebyshev cần phương sai hữu hạn. Hoeffding trong dạng đang dùng cần các mẫu độc lập bị chặn trong [0,1]; nếu mỗi mẫu có cùng mean μ thì trung bình mẫu được so với μ. Những điều kiện này không tự đúng cho nhiều token trong cùng một rollout hoặc nhiều seed trên cùng một tập câu hỏi có cấu trúc phụ thuộc. Một cận chặt hơn dưới giả định sai không đáng tin hơn một cận lỏng dưới giả định đúng."
+    },
+    {
+      "t": "p",
+      "x": "Muốn sai số accuracy không quá ε=0,05 với xác suất thất bại tối đa δ=0,05, giải 2 exp(−2 nε²)≤δ. Lấy log cho n≥ln(2/δ)/(2 ε²)=ln40/0,005≈737,8; chọn ít nhất 738 mẫu độc lập theo mô hình. Đây là bảo đảm không biết p và thường bảo thủ. Nó không nói một tập có 737 mẫu sẽ thất bại, cũng không nói accuracy trên một quần thể khác được bảo đảm."
+    },
+    {
+      "t": "p",
+      "x": "Nếu muốn đồng thời kiểm 20 đại lượng, có thể dùng δ/20 cho mỗi cận rồi union bound. Khi đó ln(2 × 20/0,05)/(2 × 0,05²)=ln800/0,005≈1336,9, nên cần ít nhất 1337 mẫu cho bảo đảm này. Chi phí tăng theo log số phép so sánh trong ví dụ cố định ε,δ. Bonferroni cho kiểm định giả thuyết là cùng ý tưởng kiểm soát xác suất có ít nhất một sai lầm, nhưng p-value và khoảng sai số ước lượng là các khái niệm cần phân biệt."
+    },
+    {
+      "t": "p",
+      "x": "CLT cung cấp xấp xỉ thay vì cận hữu hạn mẫu kiểu Hoeffding. Với dữ liệu Bernoulli, xấp xỉ Gaussian có thể kém khi p gần 0 hoặc 1 và số thành công ít; khi đó khoảng đối xứng còn có thể vượt khỏi [0,1]. Tự kiểm: một mô hình đúng 0 trên 10 câu có chắc p=0 không? Dùng bất đẳng thức hoặc xác suất Binomial của biến cố đó để giải thích vì sao kết luận chắc chắn là quá mạnh. Cuối cùng, không dùng mô phỏng hữu hạn như chứng minh một định lý: số đo thực nghiệm cũng có nhiễu."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://cs229.stanford.edu/notes2022fall/main_notes.pdf\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "math-markov": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Giải hitting time với điều kiện biên"
+    },
+    {
+      "t": "p",
+      "x": "Phân biệt hitting time và return time ngay từ định nghĩa. Hitting time của tập đích A cho phép thời điểm 0, nên nếu khởi đầu trong A thì bằng 0. Return time về i thường đòi t≥1; nếu có self-loop, quay lại sau một bước vẫn tính. Vì vậy cùng một trạng thái có hitting time bằng 0 nhưng expected return dương. Công thức 1/π_i là về lần quay lại, không phải thời gian lần đầu từ mọi trạng thái khác."
+    },
+    {
+      "t": "p",
+      "x": "Xét ba trạng thái 0,1,2 trên một đường thẳng, trạng thái 2 là đích. Từ 0 luôn sang 1; từ 1 đi 0 hoặc 2 mỗi bên một nửa. Đặt h₂=0. First-step cho h₀=1+h₁ và h₁=1+0,5 h₀+0,5 h₂. Thay phương trình đầu vào phương trình sau: h₁=1,5+0,5 h₁, nên h₁=3 và h₀=4 bước. Số 1 ở mỗi phương trình là chi phí của bước vừa đi; quên số 1 sẽ cho nghiệm 0 vô nghĩa."
+    },
+    {
+      "t": "p",
+      "x": "Không phải hệ hitting time nào cũng có nghiệm hữu hạn. Nếu từ một trạng thái có xác suất đi vào lớp đóng không chứa đích, thời gian chạm đích có thể vô hạn. Cần kiểm tra khả năng tới đích trước khi gọi bộ giải tuyến tính. Tương tự, chuỗi hai trạng thái luân phiên 0→1→0 có stationary distribution(1/2,1/2), nhưng khởi đầu tại 0 thì phân phối tại thời điểm t cứ đổi qua lại; power iteration không hội tụ dù stationary tồn tại và duy nhất."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: thêm self-loop xác suất 1/2 vào mỗi trạng thái của chuỗi luân phiên. Viết ma trận mới, tính một bước từ bất kỳ phân phối đầu và giải thích vì sao periodicity đã thay đổi. Khi nối sang LLM, trạng thái toàn bộ prefix tăng chiều dài theo thời gian; đừng áp trực tiếp định lý stationary hữu hạn cho chuỗi prefix tăng mãi. Góc nhìn Markov ở đây dùng để biểu diễn điều kiện của bước tiếp theo, chưa phải lời khẳng định tồn tại cân bằng dài hạn."
+    },
+    {
+      "t": "p",
+      "x": "Đọc thêm: <a href=\"https://pages.uoregon.edu/dlevin/MARKOV/\" target=\"_blank\" rel=\"noopener\">tài liệu của tác giả hoặc nhà phát triển</a>. Các phép tính ví dụ ở trên được suy ra trực tiếp trong bài."
+    }
+  ],
+  "math-puzzle": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Nhận diện giả định trước khi nhớ đáp số"
+    },
+    {
+      "t": "p",
+      "x": "Bài birthday giả định các ngày sinh độc lập và đều trên 365 ngày, bỏ năm nhuận. Với 23 người, xác suất không trùng là tích 23 thừa số; lấy 1 trừ tích được khoảng 0,507. Nếu dữ liệu có mùa sinh hoặc các người được chọn có quan hệ gia đình, đáp số có thể đổi. Con số 23 thuộc mô hình đang xét, không phải định luật về mọi nhóm người thật."
+    },
+    {
+      "t": "p",
+      "x": "Coupon collector cũng cần xác suất mỗi loại như nhau và các lần mua độc lập. Với 4 loại đều, kỳ vọng là 4(1+1/2+1/3+1/4)=25/3≈8,33 lần mua. Nếu một loại cực hiếm, biểu thức nH_n không còn đúng và pha cuối có thể chậm hơn rất nhiều. Reservoir sampling khác ở chỗ nó không cần biết phân phối giá trị item: sự công bằng là theo vị trí trong luồng, với thuật toán thay mẫu xác suất 1/n."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm với Monty Hall: viết rõ host luôn biết xe, luôn mở cửa không có xe và luôn cho đổi. Nếu host chỉ cho đổi khi bạn đã chọn đúng ban đầu, quan sát “được cho đổi” làm bài toán khác hoàn toàn. Với secretary, thứ tự ngẫu nhiên, không quay lại và mục tiêu chọn đúng người giỏi nhất là điều kiện thiết yếu; mục tiêu tối đa hoá điểm kỳ vọng hoặc cho phép gọi lại sẽ cần chính sách khác."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "pt-tensor": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đọc shape và stride như một phần của thuật toán"
+    },
+    {
+      "t": "p",
+      "x": "Phân biệt phép nhân từng phần tử và phép nhân ma trận bằng shape trước khi chạy. Nếu x có shape(B,T,d) và W có shape(d,h), x@W cho(B,T,h): hai chiều đầu là batch của phép biến đổi tuyến tính áp trên từng token. Còn x*W chỉ dùng broadcasting, thường lỗi hoặc cho một đối tượng hoàn toàn khác mong muốn. Shape đúng chưa bảo đảm nghĩa đúng: cộng tensor(B,1,d) vào(B,T,d) chia sẻ cùng vector theo chiều token, trong khi cộng(1,T,d) chia sẻ theo chiều batch."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ liên tục bộ nhớ: một tensor 2 × 3 có stride(3,1), nghĩa là tăng chỉ số hàng nhảy ba phần tử và tăng cột nhảy một. Sau transpose, shape là 3 × 2 và stride(1,3). Vùng lưu trữ không bị chép, nhưng thứ tự truy cập thay đổi. view yêu cầu cách sắp xếp tương thích với shape đích; reshape có thể trả view hoặc tạo bản sao. Nếu cần chắc chắn độc lập dữ liệu, dùng clone; nếu cần layout liên tục để một kernel xử lý hiệu quả, cân nhắc contiguous và đo cả chi phí chép."
+    },
+    {
+      "t": "p",
+      "x": "Roofline yêu cầu nêu số byte qua tầng bộ nhớ nào. Với phép cộng hai mảng FP32, mỗi phần tử cần đọc hai số và ghi một số: 12 byte cho 1 FLOP, intensity khoảng 1/12 FLOP/byte nếu không tận dụng cache. Nếu băng thông đo được là 10¹² byte/giây thì cận băng thông là khoảng8,33 × 10¹⁰ FLOP/giây. Đây là số giả định để học đơn vị, không phải thông số B300. Những mảng rất nhỏ có thể bị giới hạn bởi launch overhead thay vì HBM."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: tạo x=torch.arange(6).reshape(2,3), lấy y=x.t(), sửa một phần tử y rồi dự đoán x thay đổi ở đâu. Sau đó thử reshape và clone để phân biệt quan hệ dùng chung bộ nhớ. Khi benchmark, đồng bộ đúng stream, warmup, lặp nhiều lần và giữ nguyên dtype, shape. Một thao tác nhanh hơn do dùng ít phần tử hoặc dtype khác không phải so sánh công bằng của hai cách cài cùng phép tính."
+    },
+    {
+      "t": "p",
+      "x": "Đọc thêm: <a href=\"https://docs.pytorch.org/docs/2.15/tensor_view.html\" target=\"_blank\" rel=\"noopener\">tài liệu của tác giả hoặc nhà phát triển</a>. Các phép tính ví dụ ở trên được suy ra trực tiếp trong bài."
+    }
+  ],
+  "pt-train": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một bước học được kiểm tra từ đầu tới cuối"
+    },
+    {
+      "t": "p",
+      "x": "Một vòng train đúng phải nối được ba đối tượng: tham số mà optimizer đang giữ, loss được tạo từ chính mô hình đó, và gradient chảy tới những tham số ấy. Nếu tạo optimizer trước rồi thay toàn bộ model bằng một model mới, optimizer có thể vẫn cập nhật tensor cũ. Nếu gọi item hoặc detach trước khi tạo loss, đồ thị có thể bị cắt. Kiểm tra vài tham số trước và sau step, in grad là None hay một tensor số 0, và thử overfit một batch nhỏ trước khi chạy cả tập dữ liệu."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ tuyến tính: w=2, x=3, y=5, dự đoán wx=6 và loss(wx−y)²=1. Đạo hàm theo w là 2(wx−y)x=6. Với SGD learning rate 0,01, bước mới là w=1,94. Tính lại dự đoán 5,82 và loss 0,6724: một bước nhỏ đã giảm loss ở ví dụ này. Nếu backward hai lần trên hai đồ thị tính lại mà không xoá grad, gradient thành 12 trước step. Điều này hữu ích khi chủ động accumulation, nhưng sẽ đổi bước cập nhật nếu vô tình quên zero_grad."
+    },
+    {
+      "t": "p",
+      "x": "Gradient accumulation cần chuẩn hoá đúng theo mục tiêu trung bình. Nếu hai micro-batch có cùng số mẫu và loss mỗi micro-batch đã là mean, chia mỗi loss cho 2 trước backward rồi step một lần cho gradient trung bình của batch ghép, dưới điều kiện mô hình không có hành vi phụ thuộc batch làm thay đổi forward. Nếu micro-batch có số token hợp lệ khác nhau, chia đều theo số micro-batch không còn đúng: cần trọng số theo số token hoặc cộng tổng loss rồi chia tổng token. Dropout và BatchNorm cũng khiến so sánh từng bit với batch lớn không đơn giản."
+    },
+    {
+      "t": "p",
+      "x": "eval và no_grad giải quyết hai chuyện khác nhau. eval thay hành vi các lớp như Dropout, BatchNorm; no_grad tắt việc dựng đồ thị gradient. Có thể bật eval mà vẫn tính gradient cho phân tích, hoặc quên eval trong no_grad khiến Dropout vẫn ngẫu nhiên. Sau khi đánh giá cần gọi train trở lại trước lượt tối ưu kế tiếp. Một checkpoint để huấn luyện tiếp nên giữ optimizer, scheduler, bước hiện tại và trạng thái ngẫu nhiên khi cần tái lập, ngoài model.state_dict."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: với mô hình không Dropout/BatchNorm, so gradient của một batch bốn mẫu với hai micro-batch hai mẫu chia loss cho 2. Sau đó làm hai micro-batch có độ dài khác nhau và chỉ giữ một số token được mask. Viết ra mẫu số đúng trước khi chạy. Nếu loss giảm trên train nhưng validation không cải thiện, vòng train có thể vẫn đúng; đó là tín hiệu cần xem dữ liệu, lựa chọn mô hình và tổng quát hoá, thay vì tiếp tục sửa autograd."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "pt-perf": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Biến tối ưu hiệu năng thành một phép so sánh có kiểm soát"
+    },
+    {
+      "t": "p",
+      "x": "Một bảng tốc độ có ý nghĩa khi các cấu hình thực hiện cùng công việc. Cố định batch, sequence length, số chiều, dtype tham số, loss và số bước; lưu seed và phiên bản. Đối với mixed precision, kiểm sai số đầu ra hoặc loss so với baseline FP32 ở mức chấp nhận được cho bài toán. Nếu kernel nhanh hơn vì đổi công thức, bỏ causal mask hoặc không còn chạy backward thì đó là một thí nghiệm khác."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ giả định: eager mất 100 ms mỗi bước; compile mất 60 ms sau khi biên dịch nhưng tốn 20 giây biên dịch ban đầu. Tiết kiệm mỗi bước là 40 ms, nên điểm hoà vốn về thời gian ở khoảng 20/0,04=500 bước. Với một phép đo 10 bước, compile có thể tốn tổng thời gian hơn; với một run dài, nó có thể có lợi. Đo riêng cold start và steady state giúp tránh kết luận tuỳ cách bấm giờ. Đây là phép tính chi phí minh hoạ, không phải số đo của lab."
+    },
+    {
+      "t": "p",
+      "x": "Peak memory phải reset sau warmup và trước vùng muốn đo. memory_allocated là tensor đang sống; memory_reserved còn gồm vùng allocator giữ để tái sử dụng; nvidia-smi còn nhìn thấy context và khoản khác. Chúng không phải ba cách đo cùng một đại lượng. empty_cache trả một số vùng cache chưa dùng cho hệ thống, không giải phóng tensor vẫn có tham chiếu. Khi OOM, trước hết kiểm tham chiếu đồ thị bị giữ trong list loss hoặc output, kích thước attention và activation, rồi mới thử đổi allocator."
+    },
+    {
+      "t": "p",
+      "x": "SDPA là một API chọn backend, không phải tên duy nhất của FlashAttention. Trong profiler, xác định kernel thực chạy và lý do fused backend có thể không đủ điều kiện, chẳng hạn dtype hoặc shape. torch.compile cũng có thể graph break khi code đi qua thao tác không hỗ trợ; đổi shape có thể sinh thêm lần biên dịch. Vì vậy ba lượt warmup không phải bảo đảm mọi hình dạng trong một workload động đã được biên dịch."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: dự đoán kernel nào chiếm ưu thế khi tăng sequence length nhưng giữ batch và d cố định, rồi so profiler. Ghi median hoặc phân bố thời gian qua nhiều lần lặp thay vì chỉ một lần nhanh nhất. Khi đã xác định bottleneck, chỉ thay một biến và đo lại; báo cả latency, peak memory và sai số để người khác hiểu chính xác lợi ích và đánh đổi."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "pt-dist": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Khi nào trung bình gradient tương đương batch lớn?"
+    },
+    {
+      "t": "p",
+      "x": "Giả sử mỗi rank có b mẫu và local loss là trung bình trên b mẫu. DDP lấy trung bình gradient của G rank thì thu được gradient trung bình trên Gb mẫu, khi các phép forward của mô hình độc lập giữa các mẫu. Nếu rank 0 có một mẫu và rank 1 có chín mẫu, trung bình hai local mean lại cho hai rank trọng số bằng nhau, không cho mỗi mẫu trọng số bằng nhau. Vấn đề tương tự xuất hiện ở LLM khi số token không bị mask khác nhau giữa rank."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ hai rank có tổng loss tương ứng 2 và 18, với số token hợp lệ 1 và 9. Local mean đều 2 nên trường hợp này tình cờ không lộ lỗi. Đổi tổng loss rank 0 thành 4, rank 1 vẫn 18: trung bình local mean bằng (4+2)/2=3, còn global mean đúng là 22/10=2,2. Khi tự viết distributed loss, hãy xuất phát từ tổng loss và tổng trọng số thực rồi kiểm cách DDP chia gradient. Không sửa mẫu số bằng một world size viết cứng mà chưa theo dõi đầy đủ các phép mean."
+    },
+    {
+      "t": "p",
+      "x": "FSDP thay cách lưu và giao tiếp tham số, không đổi mục tiêu học. Optimizer nên tạo sau khi áp fully_shard theo API đang dùng. Khởi tạo mô hình quá lớn trực tiếp trên từng GPU có thể OOM trước cả lúc shard; mô hình lớn cần quy trình khởi tạo và nạp checkpoint phù hợp. Bộ nhớ all-gather tạm, prefetch và activation làm peak khác với trạng thái thường trú 16 N/G. Vì thế giảm peak cần đo và có thể kết hợp checkpoint activation, không chỉ tăng số shard."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: chạy một bước với hai rank trên một tập nhỏ cố định rồi so với một GPU có batch ghép, tắt Dropout để dễ đối chiếu. So cả loss tổng hợp và tham số sau cập nhật. Khi sampler thêm mẫu để chia đều số phần tử, ghi rõ các mẫu lặp ở epoch đó; với đánh giá, tránh đếm một câu hỏi hai lần. Chỉ lưu checkpoint từ đúng giao thức distributed và kiểm nạp lại trước khi tin rằng run dài có thể khôi phục."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://docs.pytorch.org/tutorials/beginner/ddp_series_theory.html\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "n-dl": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Phi tuyến, khởi tạo và điều có thể kết luận từ lab"
+    },
+    {
+      "t": "p",
+      "x": "Với hai lớp tuyến tính không activation, W₂(W₁x+b₁)+b₂=(W₂W₁)x+(W₂b₁+b₂): vẫn chỉ là một ánh xạ affine. Đặt ReLU ở giữa tạo các miền khác nhau theo dấu của W₁x+b₁, nên mạng có thể ghép nhiều ánh xạ affine. Khả năng biểu diễn tăng không bảo đảm optimizer tìm được nghiệm hoặc mô hình tổng quát hoá tốt."
+    },
+    {
+      "t": "p",
+      "x": "Trong lab 20 lớp, gradient nhỏ còn phụ thuộc scale khởi tạo, width và dữ liệu. ReLU với khởi tạo không phù hợp cũng có thể vanishing; muốn so sánh công bằng nên chạy thêm He init cho ReLU và lựa chọn phù hợp cho sigmoid. Tự kiểm công thức conv: đầu vào 28, kernel 3, padding 1, stride 1 cho 28; sau max-pool 2 còn 14. Sau conv giữ 14 và pool còn 7, đúng đầu vào 64 × 7 × 7 của lớp cuối."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/abs/1502.01852\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "n-moe": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Phân biệt số tham số với chất lượng định tuyến"
+    },
+    {
+      "t": "p",
+      "x": "Với 32 expert, chọn 4 và một shared expert cùng kích thước, một token đi qua khoảng 5 phần MLP nhưng vẫn phải lưu 32 phần routed cộng phần shared. So với dense cùng số tham số kích hoạt, MoE có thể tốn thêm sắp xếp token, gather/scatter và giao tiếp. So với dense cùng tổng tham số, MoE dùng ít phép nhân hơn, nhưng tốc độ thực tế vẫn phụ thuộc số token mỗi expert và kernel. Không suy speedup trực tiếp từ tỷ lệ 5/33."
+    },
+    {
+      "t": "p",
+      "x": "Mốc aux bằng 1 cần đọc cùng histogram tải. Với 2 expert và 10 token, cho 9 token xác suất(0,51;0,49) và 1 token(0,01;0,99). Top-1 cho f=(0,9;0,1), xác suất trung bình P=(0,46;0,54), nên 2 ΣfP=0,936. Tải lệch nhưng loss nhỏ hơn 1: chỉ nhìn aux không đủ chẩn đoán. Tự kiểm: in max/mean, số expert không nhận token và phân bố tải theo nhiều batch; sau đó xem task loss để biết ép cân bằng có gây hại chất lượng không."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/html/2412.19437v2\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "n-diff": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "So sánh sampler bằng số lần gọi mạng"
+    },
+    {
+      "t": "p",
+      "x": "Một bước Euler flow matching không guidance đánh giá một nhánh mạng. Classifier-free guidance chuẩn đánh giá cả nhánh có điều kiện và nhánh không điều kiện; có thể ghép hai nhánh vào một batch và một API call nhưng vẫn tính cả hai. Vì vậy 20 bước có guidance và 20 bước không guidance chưa giữ compute bằng nhau. Báo số lượt đánh giá theo mẫu và nhánh, FLOP hoặc latency thực tế cùng chất lượng mẫu."
+    },
+    {
+      "t": "p",
+      "x": "Trong dữ liệu 8 cụm, chỉ đếm mẫu gần một tâm chưa đủ: mô hình có thể đặt mọi mẫu đúng một tâm và đạt điểm gần cụm cao. Đếm độ phủ giúp phát hiện điều này, nhưng vẫn không đo đúng độ phân tán Gaussian trong từng cụm. Tự kiểm: so một bộ mẫu lặp lại tám tâm với mẫu thật có nhiễu 0,08; cả hai có thể phủ đủ cụm, nhưng phân phối khác. Đây là lý do không đồng nhất vài chỉ số toy với chất lượng của mọi diffusion model."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/abs/2210.02747\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "n-llm": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Từ nhãn dịch một token tới một phép kiểm tra chống nhìn tương lai"
+    },
+    {
+      "t": "p",
+      "x": "Với chuỗi ký tự ABCD, miniGPT tự cài trong bài dùng đầu vào ABC và nhãn BCD: logit tại A dự đoán B, logit tại B dự đoán C. Nếu dùng cùng x làm nhãn trong chính hàm loss thủ công này mà không dịch, model sẽ học tái dựng token đang nhìn thấy. Quy ước khác ở Transformers AutoModelForCausalLM: thường truyền labels=input_ids vì model tự dịch nhãn bên trong. Phải đọc forward/loss của đúng API để tránh dịch hai lần. In ID đầu vào, nhãn và vị trí được chấm trên một batch ngắn trước khi train cả corpus."
+    },
+    {
+      "t": "p",
+      "x": "Causal mask phải được kiểm bằng hành vi. Lấy hai chuỗi có cùng ba token đầu và khác token thứ tư, chạy eval với dropout tắt. Logit ở ba vị trí đầu phải không đổi trong giới hạn sai số backend. Nếu đổi token tương lai làm logit quá khứ thay đổi, mô hình đang nhìn lén hoặc mask được áp sai chiều. Dùng tam giác trên và dưới khác nhau giữa các API là lỗi dễ gặp; đọc semantics của bool mask thay vì suy từ tên biến."
+    },
+    {
+      "t": "p",
+      "x": "Một miniGPT có tied embedding dùng một Parameter cho bảng đầu vào và LM head. Với 65 ký tự, mốc cross-entropy dự đoán đều là ln(65)≈4,174 nat. Đây là baseline tính được, không phải cam kết loss khởi tạo: embedding mặc định có scale lớn cộng residual có thể làm logits rất lệch. Khởi tạo rõ ràng các Linear và Embedding với scale nhỏ giúp bài thực hành dễ phân tích hơn. Norm giữ scale riêng; không khởi tạo mọi tensor bằng cùng một quy tắc bất kể vai trò."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm tổng token học: nếu batch 64, context 256 và 3000 bước thì mô hình xử lý 64 × 256 × 3000=49.152.000 vị trí dự đoán. Corpus Shakespeare nhỏ hơn nhiều nên token được thấy lặp lại; số token đã xử lý không bằng số token độc nhất. Theo dõi validation và mẫu sinh giúp nhận ra overfit hoặc lặp lại đoạn đã học. Sau mỗi thay đổi tokenizer, context hay loss masking, so sánh số token và nhiệm vụ thực tế trước khi đối chiếu loss hoặc tốc độ."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/abs/1706.03762\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "fw-mldl": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một workflow dữ liệu bảng có thể tin được"
+    },
+    {
+      "t": "p",
+      "x": "Chọn thư viện sau khi xác định kiểu split và chỉ số. Với bài dự đoán một khách hàng có rời dịch vụ không, nhiều dòng của cùng khách hàng không nên ngẫu nhiên rơi cả train lẫn test; với dữ liệu thời gian, test thường phải nằm sau train. Pipeline ngăn một loại rò rỉ từ preprocessing, nhưng không sửa một phép chia tập sai về đơn vị quan sát. Một baseline có kiểm soát giúp phát hiện lỗi dữ liệu trước khi tăng độ phức tạp của mô hình."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ một đặc trưng có train=[0,2] và test=[100]. Nếu chuẩn hoá bằng train, mean=1, standard deviation theo quy ước population=1; test biến thành 99. Nếu gộp cả test để fit scaler, mean=34 và độ lệch chuẩn thay đổi mạnh. Việc thấy test trước đã làm thay đổi mô tả dữ liệu mà model học. Fit StandardScaler trong Pipeline chỉ trên X_train rồi gọi predict trên X_test giúp áp đúng cùng biến đổi đã học. Với cross-validation, fit toàn bộ pipeline riêng trong mỗi fold."
+    },
+    {
+      "t": "p",
+      "x": "API giống nhau không bảo đảm thuật toán và kết quả giống nhau. XGBoost CPU và GPU có thể dùng cách giảm tổng hoặc histogram khác nhau; cùng seed vẫn không nên đòi mọi dự đoán giống từng bit. Với dữ liệu nhỏ, chi phí chuyển dữ liệu và khởi động GPU có thể lớn hơn phần huấn luyện được tăng tốc. So cùng tập train, siêu tham số, metric và ngân sách; báo thời gian bao gồm hay loại phần chuyển dữ liệu. Đừng chọn GPU chỉ vì nó có sẵn trong server."
+    },
+    {
+      "t": "p",
+      "x": "Với mô hình pretrained, tokenizer, model revision, chat template và phiên bản thư viện là một phần của thí nghiệm. Tải được model không chứng minh nó phù hợp cho nhãn hoặc miền dữ liệu. Trước fine-tuning, chạy baseline không cập nhật và ghi rõ chỉ số; sau fine-tuning, dùng tập chưa dùng để chọn hyperparameter. Với datasets.map, xem một vài bản ghi sau biến đổi để xác nhận nhãn không bị mất và padding/truncation đúng ý."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: đưa scaler ra ngoài pipeline và cố tình fit trên toàn dữ liệu, sau đó chỉ ra chính xác thông tin nào từ test đã tác động vào train. Tiếp theo tạo dataset có hai dòng gần trùng của cùng một đối tượng, so split theo dòng với split theo nhóm. Hai kiểm tra này giúp phân biệt lỗi workflow với việc thuật toán thực sự tốt hơn. Khi chuyển sang LLM, các ý tưởng tương ứng là chống trùng tài liệu, giữ test riêng và không dùng đáp án test để chọn prompt."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://scikit-learn.org/stable/common_pitfalls.html\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "fw-rl": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Tách giao diện môi trường, mục tiêu và giao thức đánh giá"
+    },
+    {
+      "t": "p",
+      "x": "Gymnasium cung cấp giao diện, không tự quyết định mục tiêu nghiên cứu. terminated cho biết trạng thái kết thúc theo nhiệm vụ; truncated cho biết quá trình thu thập bị cắt bởi giới hạn ngoài. Với một bài toán continuing được cắt sau 200 bước để chia dữ liệu, giá trị sau bước 200 vẫn có thể khác 0. Với nhiệm vụ hữu hạn thật sự có 200 bước và thời gian còn lại là một phần trạng thái, kết thúc ở chân trời lại có ý nghĩa khác. Cần ghi rõ đang giải bài toán nào trước khi đặt target bằng reward cuối."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ TD với r=1, γ=0,9 và ước lượng V(s′)=10: nếu transition thực sự terminal, target là 1; nếu chỉ truncated do giới hạn thu thập, target bootstrap là 1+0,9 × 10=10. Nhầm hai trường hợp thay target đi chín đơn vị. REINFORCE Monte Carlo không có critic để bootstrap mặc định; nếu coi đoạn bị cắt như episode trọn vẹn, ta đang tối ưu bài toán hữu hạn do đoạn đó định nghĩa hoặc chấp nhận sai lệch ở phần đuôi. Lab phải nói rõ lựa chọn này."
+    },
+    {
+      "t": "p",
+      "x": "Baseline của policy gradient là vấn đề khác. Một hằng số lấy từ episode trước độc lập với hành động hiện tại có kỳ vọng nhân score bằng 0. Trung bình return của chính episode lại dùng các reward do các hành động hiện tại tạo ra, nên không thể áp trực tiếp chứng minh độc lập ấy. Chia thêm standard deviation của cùng episode còn làm thay đổi trọng số ngẫu nhiên. Những heuristic này có thể học được, nhưng “code chạy và reward tăng” không chứng minh estimator không lệch."
+    },
+    {
+      "t": "p",
+      "x": "Đánh giá PPO và REINFORCE cần cùng định nghĩa reward, giới hạn episode và chính sách giải mã hành động. Policy ngẫu nhiên khi đánh giá có thể cho phân phối điểm khác với argmax. Dùng tập seed đánh giá khác seed thu thập train, chạy nhiều episode và báo trung bình cùng độ phân tán. Nếu chọn checkpoint tốt nhất bằng chính tập seed báo cáo thì tập ấy đã đóng vai validation. Một thư viện cài đúng PPO không ngăn được lỗi trong wrapper, reward scaling hoặc giao thức đánh giá của người dùng."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: ghi một transition truncated và một transition terminated, tính target bằng tay cho cả hai rồi đối chiếu replay hoặc rollout buffer. Sau đó chạy agent không học và lưu phân bố độ dài episode để hiểu baseline ngẫu nhiên. Cuối cùng thử tắt mọi chuẩn hoá reward, giữ lại một thay đổi mỗi lần và theo dõi learning curve qua nhiều seed. Mục tiêu là biết thuật toán đang học cái gì và số đo phản ánh cái gì, trước khi giải thích chênh lệch bằng critic hay clipping."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "fw-post": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Kiểm tra luồng dữ liệu trước khi chạy 300 bước"
+    },
+    {
+      "t": "p",
+      "x": "Một smoke test tốt bắt đầu từ một prompt duy nhất. In hội thoại đã áp template, token cuối của prompt, completion được sinh, phần parser đọc và reward từng thành phần. Với SFT, kiểm label−100 ở prompt và padding theo cấu hình mong muốn. Với GRPO, kiểm tám completion thuộc đúng một prompt có cùng gold và reward phản ánh từng câu riêng. Dataset có đúng tên cột chưa đủ nếu nội dung bị cắt hoặc gán nhầm nhóm."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ nhóm reward đúng/sai là [0,0,0,0,0,0,0,1]. Mean bằng 1/8 và có tín hiệu tương đối để tăng xác suất câu được chấm đúng. Nếu reward là [0,0,0,0,0,0,0,0], không có tín hiệu phân biệt trong nhóm từ correctness; thêm format reward có thể trở thành nguồn gradient duy nhất. Vì vậy hệ số 0,2 không ngăn policy học mẹo định dạng khi reward đúng hiếm. Ghi riêng tỷ lệ nhóm không có độ biến thiên thay vì chỉ nhìn reward trung bình."
+    },
+    {
+      "t": "p",
+      "x": "Tên GRPOTrainer không bảo đảm mọi default là objective của bài báo GRPO ban đầu. Chọn loss_type, β, cách scale reward, số iteration và cấu hình rollout tường minh; lưu version cùng config. Khi train và vLLM dùng engine khác nhau, đo log-prob mismatch và hiểu correction mà framework thực sự bật. Tự kiểm parser với thiếu thẻ, nhiều thẻ, số trong reasoning, phân số và câu trả lời bị cắt. Smoke test phải từ chối các output sai theo đúng quy tắc đã công bố trước khi thu thập reward để cập nhật policy."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://huggingface.co/docs/trl/grpo_trainer\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "b-token": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Tokenizer là một phần của không gian hành động"
+    },
+    {
+      "t": "p",
+      "x": "Không chỉ kích thước vocabulary mà cả ánh xạ ID→byte và quy tắc tách chuỗi phải khớp khi tính KL theo token giữa teacher và student. Hai từ điển đều có 100.000 ID vẫn có thể đặt ID42 cho hai mảnh văn bản khác nhau. Ngược lại, có thể có ánh xạ hoán vị ID rõ ràng và đổi thứ tự logits trước khi so sánh. Điều cần là cùng ý nghĩa của từng hành động tại cùng ranh giới prefix, không phải cùng một số V trên model card."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ teacher cắt “abcd” thành[ab,cd], student thành[a,bcd]. Xác suất token đầu của hai model nói về hai biến cố khác nhau; lấy logp(ab) trừ logp(a) không phải token-KL hợp lệ. Có thể dùng distillation ở mức văn bản: teacher tạo chuỗi rồi student token hoá lại để SFT, nhưng khi đó mục tiêu và tín hiệu khác với so logits từng bước. Tự kiểm: decode từng token ở hai tokenizer, kiểm special ID, EOS và cách xử lý khoảng trắng trước khi chạy bài OPD."
+    },
+    {
+      "t": "p",
+      "x": "Byte-level coverage cũng không nói mỗi token riêng lẻ là một ký tự Unicode hoàn chỉnh. Một emoji có thể được tách thành các byte ở nhiều token; decode từng token riêng có thể hiện ký tự thay thế, trong khi decode cả chuỗi đúng. Khi đo độ dài hoặc cắt đáp án, phân biệt byte, Unicode code point, ký tự người nhìn thấy và token. Giữ văn bản gốc để chấm nhiệm vụ và dùng token count riêng để báo chi phí."
+    },
+    {
+      "t": "p",
+      "x": "Đọc thêm: <a href=\"https://aclanthology.org/P16-1162/\" target=\"_blank\" rel=\"noopener\">tài liệu của tác giả hoặc nhà phát triển</a>. Các phép tính ví dụ ở trên được suy ra trực tiếp trong bài."
+    }
+  ],
+  "b-moe": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Hai phép so sánh compute cần được giữ riêng"
+    },
+    {
+      "t": "p",
+      "x": "MoE tiết kiệm phép tính so với một dense model có cùng tổng số tham số, nhưng không tự động nhanh hơn dense có cùng số tham số kích hoạt. Router, sắp xếp token và giao tiếp all-to-all đều là chi phí thêm. Chỉ số active parameter hữu ích để nhẩm FLOP của MLP; nó không tính đầy đủ attention, truyền dữ liệu hoặc hiệu suất GEMM khi mỗi expert nhận rất ít token."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ có 8 expert cùng kích thước và mỗi token chọn 2. Nếu bỏ router và phần dùng chung để nhẩm, chỉ 1/4 tham số expert tham gia cho token đó. Với batch có 800 token, tổng lượt gửi là 1600; tải đều thì mỗi expert nhận 200 lượt. Nếu một expert nhận 800 lượt, nó có thể thành nút thắt dù tổng active parameter không đổi. Tăng capacity hoặc dùng dropless thay đổi cách xử lý quá tải, không tự làm tải cân bằng."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm: giữ cùng task loss và cùng ngân sách token, đo histogram tải, FLOP, thời gian forward và peak memory. So dense cùng active và dense cùng total trong hai hàng riêng. Với DeepSeek-V3, tên auxiliary-loss-free chỉ cơ chế cân bằng chính bằng bias; báo cáo gốc còn nêu một sequence-wise auxiliary loss nhỏ. Không diễn giải tên phương pháp thành tuyên bố rằng không có bất cứ loss cân bằng nào."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/html/2412.19437v2\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "b-reward": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Kiểm thử bộ chấm như một thành phần của thuật toán"
+    },
+    {
+      "t": "p",
+      "x": "Với Bradley–Terry, cộng cùng một c(x) vào reward của mọi câu trả lời cho prompt x không đổi xác suất ưu tiên, vì chênh lệch tự khử. Điều này giải thích vì sao reward tuyệt đối không được xác định chỉ từ nhãn cặp. Điểm reward 2 không tự có nghĩa gấp đôi chất lượng so với 1, và đổi scale reward có thể đổi cân bằng với hệ số KL."
+    },
+    {
+      "t": "p",
+      "x": "Tự kiểm một verifier bằng bảng ca có đáp án biết trước: đúng nội dung và đúng format; đúng nội dung nhưng thiếu format; sai nội dung với nhiều số; đúng một số tình cờ ở cuối reasoning; và nhiều trường answer. Gán kết quả mong muốn trước khi chạy parser. Sau đó đo reward cao có thực sự tương ứng câu trả lời đúng trên tập chưa dùng để viết parser hay không. Điểm proxy tăng là quan sát cần giải thích, không phải định nghĩa chất lượng thật."
+    },
+    {
+      "t": "p",
+      "x": "Đọc nguồn: <a href=\"https://arxiv.org/abs/2210.10760\" target=\"_blank\" rel=\"noopener\">tài liệu gốc cho phần này</a>."
+    }
+  ],
+  "b-sft": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Hạng thấp không có nghĩa là bước cập nhật nhỏ"
+    },
+    {
+      "t": "p",
+      "x": "Lấy vector đơn vị u,v và cập nhật ΔW=100 uvᵀ. Ma trận này có hạng 1 nhưng norm Frobenius bằng 100; thay 100 bằng một số lớn hơn sẽ tăng norm mà không tăng hạng. LoRA giới hạn cách biểu diễn cập nhật, không trực tiếp giới hạn độ lớn hay KL của policy. Tự kiểm: với A khởi tạo khác 0 và B=0, gradient theo A ở bước đầu bằng 0, còn gradient theo B có thể khác 0. Nếu cả A và B cùng bằng 0 thì cả hai gradient cũng bằng 0 trong phép nhân BA, làm adapter không bắt đầu học. Đây là lý do cần phân biệt khởi tạo tổng cập nhật bằng 0 với khởi tạo cả hai thừa số bằng 0."
+    }
+  ],
+  "rl-bandits": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đọc một quyết định khám phá bằng cả reward và thông tin"
+    },
+    {
+      "t": "p",
+      "x": "Ta chỉ biết các mẫu reward, không biết μ thật. Với Bernoulli, μ vừa là xác suất thắng vừa là reward kỳ vọng; μ=0,7 không có nghĩa cứ mười lượt sẽ thắng đúng bảy lượt. Ước lượng 0,5 sau bốn lượt có thể là hai thắng hai thua; sau một trăm lượt có thể là năm mươi thắng năm mươi thua. Hai mean bằng nhau nhưng độ chắc khác nhau. UCB dùng counts để biểu diễn khác biệt ấy, còn Thompson dùng cả phân phối posterior. Cả hai vẫn cần một giả định về cách reward được sinh; thay đổi môi trường có thể làm bằng chứng cũ mất giá trị."
+    },
+    {
+      "t": "p",
+      "x": "Tính tay một bước UCB với c=1 tại lượt t=105, sau 104 lượt đã quan sát. Khi ấy log t≈4,654. Arm A có mean 0,6 và N=100, nên bonus là √(4,654/100)≈0,2157 và score≈0,8157. Arm B có mean 0,4 và N=4, nên bonus là √(4,654/4)≈1,0787 và score≈1,4787. UCB chọn B dù mean quan sát thấp hơn. Score vượt 1 không phải xác suất thắng bất hợp lệ: nó là chỉ số lạc quan để chọn action. Nếu μ thật của A và B lần lượt là 0,7 và 0,5 thì lượt chọn B có pseudo-regret 0,2; reward thực của B vẫn có thể bằng 1."
+    },
+    {
+      "t": "p",
+      "x": "Đọc posterior cũng phải tách lấy mẫu và lấy trung bình. Beta(4,2) có mean 4/6, nhưng Thompson không luôn đưa mean đó vào argmax. Nó rút một giả thuyết μ̃ mới mỗi vòng. Một arm còn ít bằng chứng có thể được rút một giá trị cao và được thử thêm. Nếu thay bước rút này bằng posterior mean, ta đã chuyển sang chiến lược tham lam Bayesian, không còn cơ chế probability matching ban đầu. Posterior còn có thể tự tin sai nếu giả định stationary hoặc likelihood sai."
+    },
+    {
+      "t": "p",
+      "x": "Khi làm lab, lưu cả counts, mean ước lượng và regret theo thời gian. Regret thấp ở cuối không cho biết thuật toán đã khám phá hiệu quả từ đầu hay chỉ gặp seed may mắn. So nhiều runs với cùng horizon và cùng tập μ, rồi thay riêng khoảng cách μ*−μa để thấy bài toán khó hơn khi hai arm gần đồng hạng. Tự kiểm: nếu counts của B tăng bốn lần, bonus của B đổi mấy lần khi giữ log t? Nếu reward sensor bị lệch có hệ thống, thêm dữ liệu có chữa được không? Đáp án đầu là giảm một nửa; đáp án sau cần sửa mô hình đo, không chỉ tăng counts."
+    }
+  ],
+  "rl-dp": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Từ Bellman residual tới một tiêu chí dừng có ý nghĩa"
+    },
+    {
+      "t": "p",
+      "x": "DP cần phân biệt ba đối tượng: model mô tả thế giới, policy chọn action và value dự đoán return của policy. Policy evaluation chỉ sửa value trong khi giữ policy cố định. Policy improvement dùng value vừa đánh giá để đổi action. Nếu đổi greedy action giữa lúc gọi một thủ tục là evaluation, ta thực ra đã làm generalized policy iteration. Việc tách vai trò giúp đọc log: value còn thay đổi chưa chắc policy đang thay đổi; policy ổn định cũng chưa đủ chứng minh evaluation đã chính xác nếu mới dừng sớm."
+    },
+    {
+      "t": "p",
+      "x": "Xét state s có action thoát, nhận 0,4 và kết thúc; action đi tiếp nhận 0 rồi tới u. Tại u, action tốt nhận 1 rồi kết thúc, còn action lặp nhận −0,1 và quay lại u. Policy ban đầu chọn lặp ở u, nên Vπ(u)=−0,1+0,9Vπ(u), suy ra Vπ(u)=−1. Với value này, đi tiếp tại s có Qπ=−0,9, nên thoát 0,4 còn tốt hơn. Improvement đầu tiên sửa action tại u thành kết thúc nhận 1. Sau evaluation mới, V(u)=1, lúc ấy đi tiếp tại s có Q=0,9 và được chọn. Ví dụ cho thấy một lượt improvement không nhất thiết sửa được mọi quyết định cùng lúc."
+    },
+    {
+      "t": "p",
+      "x": "Giả sử thuật toán cho ứng viên V và Bellman optimality residual là 0,01. Với γ=0,9, cận sai số value là 0,01/(1−0,9)=0,1. Giữ residual ấy nhưng tăng γ lên 0,99 thì cận thành 1. Đây là lý do không chọn tolerance chỉ vì nhìn nó nhỏ. Residual cần tính lại bằng đúng toán tử T* và đúng vector đang trả về, tránh lấy chênh lệch của hai iterate cũ rồi gắn cho nghiệm khác. Cận value này cũng không tự thành cùng một cận regret của greedy policy; muốn kết luận policy cần thêm bước lập luận."
+    },
+    {
+      "t": "p",
+      "x": "Failure mode quan trọng là model sai nhưng residual bằng 0: thuật toán đã giải hoàn hảo một MDP sai. Nếu xác suất chuyển tới u thực chỉ 0,1 nhưng model ghi 1, planning có thể chọn action tệ dù mọi assert nội bộ đều qua. Ngoài ra γ gần 1 làm lặp chậm, terminal reward bị cộng lặp sẽ thay objective, và tie-breaking không ổn định làm policy có vẻ dao động. Tự kiểm: với γ=0,2, action tại s nên là gì sau khi u tối ưu? Nó là thoát, vì 0,2&lt;0,4. Nếu terminal absorbing phát reward 1 mãi, tại sao không được đặt Vterminal=0? Vì model đã định nghĩa task continuing khác với một reward terminal duy nhất."
+    },
+    {
+      "t": "p",
+      "x": "Một test bổ sung là thay nhãn hai action mà không đổi reward/transition tương ứng: V* phải giữ nguyên, còn policy index phải đổi theo phép hoán vị. Test này bắt lỗi indexing mà chỉ assert nghiệm số một lần dễ bỏ qua. Với stochastic transitions, kiểm tổng xác suất mỗi hàng bằng 1 và terminal row không phát thêm reward."
+    }
+  ],
+  "rl-td": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một trajectory có thể tạo nhiều target khác nhau"
+    },
+    {
+      "t": "p",
+      "x": "Target là con số dùng trong regression ở hiện tại; value thật là kỳ vọng dưới policy đang xét. Không nên gọi mọi bootstrap target là giá trị thật chỉ vì target có công thức Bellman. MC dùng các reward đã quan sát tới cuối, còn TD dùng một phần tương lai do critic dự đoán. Khi phân tích bias, phải cố định policy, state bắt đầu và snapshot critic. Khi huấn luyện cả policy lẫn critic, các đối tượng đó đang di chuyển, nên kết quả prediction cố định chỉ là một phần của câu chuyện."
+    },
+    {
+      "t": "p",
+      "x": "Lấy trajectory ba transition có rewards [0,1,2], γ=0,9, value snapshot tại các state lần lượt [0,4;0,8;0,4], rồi terminal thật. Từ state đầu, MC return là 0+0,9×1+0,81×2=2,52. One-step target bằng 0+0,9×0,8=0,72. Two-step target bằng 0+0,9×1+0,81×0,4=1,224. Các target khác nhau vì hai target đầu còn dựa vào critic chưa đúng, không phải vì định nghĩa return thay đổi. Với α=0,1, update MC ở lần thăm đầu là 0,4+0,1(2,52−0,4)=0,612; không phải gán ngay value thành 2,52."
+    },
+    {
+      "t": "p",
+      "x": "Với λ=0,7 và còn H=3 bước, trọng số của one-step, two-step và full return lần lượt là 0,3; 0,21; 0,49. Tổng là 1. λ-return tại lần thăm đầu bằng 0,3×0,72+0,21×1,224+0,49×2,52=1,70784. Trừ V=0,4 cho sai số 1,30784. Nếu cùng state xuất hiện lại ở bước cuối, backward accumulating trace phải cộng cả đóng góp của lần thăm ấy; không thể xóa lần thăm cũ như thể replacing trace là cùng thuật toán. Khi so forward và backward, giữ snapshot value cố định như lab."
+    },
+    {
+      "t": "p",
+      "x": "Ranh giới dữ liệu quyết định bootstrap. Nếu transition cuối chỉ do timeout bên ngoài và value quan sát cuối là 4, full observed reward không còn là toàn bộ return; phải thêm continuation phù hợp. Nếu buffer tự reset, quan sát mới thuộc episode khác và không được dùng thay final observation. Tự kiểm: với reward cuối 2, γ=0,9 và continuation 4, target tại transition cuối là 5,6 khi truncation, nhưng chỉ 2 khi termination. Trong task có thời hạn nội tại, tại sao cần remaining time trong state? Vì cùng vị trí nhưng còn một hay mười bước có các tương lai khác nhau; bỏ thời gian tạo aliasing."
+    },
+    {
+      "t": "p",
+      "x": "Để kiểm code n-step, dùng n lớn hơn số bước còn lại: tại terminal thật nó phải tự rút về MC return thay vì đọc vượt mảng. Với external truncation, lưu cả observation cuối và cờ boundary; một cờ done duy nhất không đủ quyết định cả bootstrap lẫn việc reset trace."
+    }
+  ],
+  "rl-control": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đừng đánh đồng policy học được với hành vi đang khám phá"
+    },
+    {
+      "t": "p",
+      "x": "Một bảng Q có thể phục vụ hai policy khác nhau trong cùng run. Behavior dùng epsilon-greedy để tạo transitions, target của Q-learning dùng greedy action để mô tả tương lai mà thuật toán đang cố tối ưu. Vì vậy cùng mạng hoặc cùng bảng không có nghĩa on-policy. Ngược lại Expected SARSA không mặc định off-policy: nếu expectation lấy theo chính behavior thì nó đang đánh giá hành vi ấy. Cách đọc chắc nhất là ghi rõ μ và π ở mỗi nơi xuất hiện xác suất hoặc expectation."
+    },
+    {
+      "t": "p",
+      "x": "Tại next-state có Q=[2,−4], behavior [0,9;0,1], γ=0,9 và reward hiện tại bằng 0. SARSA có target 1,8 nếu action kế là action tốt, hoặc −3,6 nếu action kế là action xấu. Expected SARSA có target 0,9(0,9×2+0,1×(−4))=1,26. Trung bình hai target SARSA theo đúng xác suất behavior cũng là 1,26. Q-learning target là 0,9×2=1,8 vì nó giả định hành động tương lai greedy. Nếu Q hiện tại bằng 0,5 và α=0,2, ba update tương ứng với SARSA action xấu, Expected SARSA và Q-learning cho −0,32; 0,652; 0,76."
+    },
+    {
+      "t": "p",
+      "x": "Expected SARSA loại nhiễu do rút action kế tiếp khi đã cố định next-state và bảng Q. Nó không loại nhiễu reward, chuyển trạng thái, sai số function approximation hoặc việc policy thay đổi. Vì vậy câu “expectation có variance bằng 0” chỉ đúng có điều kiện với phần randomness đang được tích phân. Trong cliff walking, SARSA có thể chọn đường xa vách hơn vì đánh giá cả những action khám phá tương lai. Khi triển khai policy greedy riêng, kết quả so với training behavior có thể đổi; hãy báo rõ đang đo policy nào."
+    },
+    {
+      "t": "p",
+      "x": "Các giả định hội tụ có nội dung thực tế. Nếu ε giảm quá nhanh, một ngã rẽ cần hai hành động hiếm liên tiếp có thể không được thăm đủ dù ε vẫn dương ở mọi thời điểm. Nếu learning rate cố định, estimator tiếp tục dao động; điều đó có thể hữu ích trong môi trường thay đổi nhưng khác định lý hội tụ stationary. Tự kiểm: terminal transition còn cần chọn A′ cho SARSA không? Không, phần tương lai bằng 0. Nếu Expected SARSA dùng π greedy còn behavior vẫn epsilon-greedy, nó thuộc phía nào? Off-policy. Nếu dữ liệu cố định chỉ có một action mỗi state, điều kiện nào thiếu cho tabular Q-learning tối ưu? Coverage đủ cho các state–action cần đánh giá và cải thiện."
+    },
+    {
+      "t": "p",
+      "x": "Trong báo cáo, lưu epsilon lúc thu dữ liệu và epsilon lúc evaluation. Nếu chỉ thay epsilon eval từ 0,1 về 0 mà return tăng, đó có thể là giảm exploration cost lúc chạy, không phải bảng Q vừa học tốt hơn. Điều này đặc biệt rõ ở môi trường có vách đá."
+    }
+  ],
+  "rl-dqn": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đọc gradient của DQN trước khi tăng kích thước mạng"
+    },
+    {
+      "t": "p",
+      "x": "Một transition không cung cấp ground truth Q. Nó cung cấp reward và next-state để tạo bootstrap target. Target network chỉ đóng băng một ước lượng trong vài bước; nó vẫn có thể sai. Replay lấy lại dữ liệu cũ để tăng hiệu quả tương tác và bớt tương quan tuần tự, nhưng cũng tạo phân phối hành vi pha trộn. Hai kỹ thuật giải hai vấn đề khác nhau, nên bỏ một kỹ thuật trong ablation phải giữ cách lấy mẫu và số updates rõ ràng trước khi diễn giải kết quả."
+    },
+    {
+      "t": "p",
+      "x": "Tính một gradient scalar để thấy stop-gradient làm gì. Giả sử online Q(s,a)=0,5, reward 0 và DQN target từ target next=[1,3] là 2,7 với γ=0,9. Loss nửa bình phương là 0,5(0,5−2,7)²=2,42; đạo hàm theo dự đoán online là −2,2. Bước gradient descent α=0,1 tăng dự đoán từ 0,5 lên 0,72. Nếu dùng squared loss không chia hai thì đạo hàm gấp đôi; hệ số ấy có thể hấp thụ vào learning rate, nhưng phải giữ nhất quán khi so tính tay với code."
+    },
+    {
+      "t": "p",
+      "x": "Nếu online next=[5,4], Double DQN chọn action 0 rồi lấy target value 1, cho y=0,9. Với cùng dự đoán online hiện tại 0,5, đạo hàm nửa bình phương chỉ −0,4. Sự khác biệt đến từ selection/evaluation, không phải Double DQN luôn cho giá trị gần thật hơn trong từng transition. Hai mạng có thể cùng sai một hướng hoặc tương quan mạnh; tách chúng giảm một cơ chế overestimation nhưng không tạo estimator không thiên lệch nói chung. Target terminal reward 7 phải bằng 7 ở cả hai cách, bất kể next Q lớn bao nhiêu."
+    },
+    {
+      "t": "p",
+      "x": "Một bug phổ biến là tính target bằng online network mà không detach, khiến loss tối ưu cả dự đoán hiện tại lẫn chính nhãn của nó. Bug khác là argmax sai axis, lấy action tốt nhất toàn batch thay vì từng hàng. Replay còn cần lưu final observation đúng khi timeout. Tự kiểm: nếu Q tăng không ngừng trong khi TD loss nhỏ, có thể đang xảy ra điều gì? Predicted values và bootstrap labels cùng trôi, nên self-consistency tốt không đồng nghĩa return đúng. Trước Atari, dùng MDP nhỏ có nghiệm chính xác, so Q với MC return độc lập và kiểm gradient target bằng 0; sau đó mới đọc learning curve nhiều seed để đánh giá policy."
+    },
+    {
+      "t": "p",
+      "x": "Khi đo quá cao hay quá thấp, không chỉ lấy max Q ở states bất kỳ: hãy cố định policy để tạo MC returns từ chính những states có thể reset, rồi so cùng định nghĩa discount và terminal reward. Nếu không reset được về state, phải ghi rõ metric chỉ là proxy chẩn đoán."
+    }
+  ],
+  "rl-actor-critic": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Tính GAE từng hàng và tìm nơi thông tin bị nối nhầm"
+    },
+    {
+      "t": "p",
+      "x": "Actor loss cần một tín hiệu về chất lượng action tương đối với những lựa chọn cùng state. Critic tạo được tín hiệu ấy nhanh hơn chờ toàn episode, nhưng phải trả giá bằng phụ thuộc vào dự đoán. Một baseline state-only trừ khỏi MC return có tính chất bảo toàn kỳ vọng score-function; một bootstrap advantage xấp xỉ còn chứa lỗi value ở các state tương lai. Hai phát biểu này không mâu thuẫn: chúng nói về hai estimator khác nhau. Đừng dùng định lý baseline để hợp thức hóa mọi critic target."
+    },
+    {
+      "t": "p",
+      "x": "Lấy rewards [0,1,2], γ=0,9 và old values [0,5;0,8;1], next values [0,8;1;0] với terminal cuối. TD errors lần lượt là 0+0,9×0,8−0,5=0,22; 1+0,9×1−0,8=1,1; 2−1=1. Với λ=0,5, reverse scan cho A2=1, A1=1,1+0,45×1=1,55 và A0=0,22+0,45×1,55=0,9175. Critic λ-target tại state đầu bằng A0+Vold=1,4175. Với λ=1, A0=2,52−0,5=2,02, đúng MC return trừ baseline."
+    },
+    {
+      "t": "p",
+      "x": "Hai mask trả lời hai câu hỏi riêng. Bootstrap mask hỏi task còn có giá trị sau transition này không. Trace mask hỏi TD error ở hàng tiếp theo của buffer có còn thuộc cùng trajectory không. Để cô lập ví dụ timeout sau đây, đặt γ=0,9 và λ=1, khác λ=0,5 ở ví dụ trước. Row timeout có reward 1, old value 0 và final-observation value 4 cho δ=4,6. Giả sử row sau thuộc episode mới, kết thúc thật ngay với reward 100 và old value 0, nên advantage của row đó là 100. Trace mask ở row timeout phải bằng 0 để advantage của nó vẫn là 4,6; nếu nối nhầm hai episode, ta sẽ tính sai thành 4,6+0,9×1×100=94,6. Việc không reset carry tại segment cuối là an toàn chỉ khi carry được khởi tạo 0 và không mang qua segment độc lập."
+    },
+    {
+      "t": "p",
+      "x": "Khi actor và critic dùng chung backbone, stop-gradient advantage vẫn cần nhưng chưa đủ mô tả toàn bộ update: critic loss có thể thay các features actor dùng qua tham số chia sẻ. Hãy tách rõ gradient của từng loss và hệ số của chúng. Với LLM, chỉ action tokens mang policy score; tool output có thể ảnh hưởng state/value mà không mang actor loss. Tự kiểm: bỏ actor loss ở tool tokens có được đặt bootstrap mask bằng 0 ở đó không? Không, vì môi trường vẫn tiếp tục. Nếu λ=1 trên rollout timeout, tại sao vẫn có bias từ critic? Vì continuation ở cuối đoạn còn do critic ước lượng, không phải reward thật đã quan sát tới terminal."
+    }
+  ],
+  "rl-continuous": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Soft value và action density là hai chỗ dễ nhầm"
+    },
+    {
+      "t": "p",
+      "x": "Trong action liên tục, một điểm action cụ thể thường có xác suất bằng 0; policy được mô tả bằng density. Log-density có thể dương khi density lớn hơn 1 và differential entropy có thể âm. Điều này không vi phạm xác suất, vì xác suất của một vùng là tích phân density trên vùng ấy. Khi đọc SAC, phân biệt log-density với xác suất token rời rạc của LLM. Đổi đơn vị action cũng đổi differential entropy, nên action scaling phải nằm trong đặc tả model."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ rời rạc Q=[1,2,0] và α=0,5. Chia Q cho α cho logits [2,4,0]. Trừ 4 rồi exponentiate được [e⁻²,1,e⁻⁴]; chuẩn hóa cho policy xấp xỉ [0,1173;0,8668;0,0159]. Soft value bằng 2+0,5 log(1+e⁻²+e⁻⁴)=2,0715. Nó lớn hơn max Q=2 vì objective tính cả entropy bonus, không phải vì critic tìm được reward môi trường lớn hơn mọi action. Khi α tiến về 0, entropy bonus giảm và soft value tiến tới max Q dưới các điều kiện hữu hạn này."
+    },
+    {
+      "t": "p",
+      "x": "Trong actor liên tục a=tanh(u), log πa(a)=log πu(u)−log|1−tanh²(u)| cho một chiều, rồi cộng hiệu chỉnh scale nếu a được nhân thêm hằng số. Bỏ Jacobian khiến thuật toán thưởng entropy của biến u thay vì action thực. Gần biên tanh, nhiều giá trị u khác nhau bị nén vào một vùng action nhỏ, nên correction càng quan trọng. Khi implementation tính log(1−a²), cần một dạng ổn định số thay vì đợi a làm tròn thành ±1 rồi lấy log 0."
+    },
+    {
+      "t": "p",
+      "x": "DDPG/TD3 có failure mode khác: actor leo lên critic tại action mới, nên có thể khai thác một đỉnh Q giả. Với toy Q=−(a−2)², gradient tại a=0 là 4; learning rate 0,1 cho a mới 0,4. Phép tính đúng vì Q toy chính là hàm thật. Với critic học được, dấu gradient có thể sai và action bounds có thể chặn hướng đi. Tự kiểm: minimum hai critics có bảo đảm unbiased không? Không, nó có thể thêm pessimistic bias. Khi cập nhật actor, tại sao đóng băng critic parameters nhưng vẫn giữ gradient theo action? Vì chain rule qua Q theo a chính là tín hiệu của deterministic actor; detach toàn output Q sẽ xóa đường gradient ấy."
+    },
+    {
+      "t": "p",
+      "x": "Reward scale còn tương tác với α của SAC: nhân reward lên mười lần mà giữ α làm entropy tương đối yếu hơn. Automatic temperature tuning điều chỉnh theo target entropy đã chọn, không tự bảo đảm cùng trade-off cho mọi đơn vị action hoặc mọi task. Khi so hai cấu hình, ghi cả reward transform và log-density convention."
+    }
+  ],
+  "rl-pomdp": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Belief update là một phép tính có thể kiểm chứng"
+    },
+    {
+      "t": "p",
+      "x": "Belief không phải vector confidence tùy tiện mà là posterior về hidden state theo model và history đã quan sát. Nếu state dynamics và observation model biết đúng, belief gom thông tin history cần cho planning. Khi model chỉ là xấp xỉ hoặc memory bỏ sót observation, vector latent có thể hữu ích nhưng không tự trở thành sufficient statistic. Chính sự khác biệt ấy giải thích vì sao tăng context window hoặc thêm RNN không đồng nghĩa đã giải xong partial observability."
+    },
+    {
+      "t": "p",
+      "x": "Tính một update có chuyển trạng thái. Prior trái/phải là [0,5;0,5]. Robot ở trái giữ trái với xác suất 0,9; ở phải chuyển trái với xác suất 0,2. Predicted belief trái bằng 0,5×0,9+0,5×0,2=0,55, phải bằng 0,45. Cảm biến báo trái có likelihood [0,8;0,2]. Khối lượng chưa chuẩn hóa là [0,44;0,09], evidence là 0,53, posterior thành [44/53;9/53]≈[0,8302;0,1698]. Nếu nhân likelihood ngay vào prior rồi mới transition, ta sẽ được một posterior khác vì đã đổi thứ tự nhân quả của model."
+    },
+    {
+      "t": "p",
+      "x": "Belief ảnh hưởng quyết định chứ không chỉ độ tự tin. Giả sử action đi trái nhận +1 khi state trái và −2 khi state phải; đi phải nhận +1 khi state phải và −2 khi state trái. Với posterior trên, expected reward đi trái là 0,8302−2×0,1698≈0,4906; đi phải là 0,1698−2×0,8302≈−1,4906. Một action quan sát thêm có chi phí 0,1 có thể đáng làm nếu nó giảm bất định đủ để tránh lựa chọn nguy hiểm, nhưng phải tính value of information theo ảnh hưởng tới reward tương lai; entropy thấp hơn tự nó chưa bảo đảm task return cao hơn."
+    },
+    {
+      "t": "p",
+      "x": "Với agent LLM, cùng một trang web hiện tại có thể tương ứng hai histories: đơn hàng đã được gửi trước đó hay chưa. Summary bỏ chi tiết ấy có thể khiến agent gửi lại. Critic thấy cơ sở dữ liệu thật lúc train vẫn không truyền thông tin đó trực tiếp cho actor lúc inference. Tự kiểm: nếu likelihood của mọi state đều bằng 0, có nên chuẩn hóa bằng epsilon rồi tiếp tục không? Làm vậy che mất model mismatch; cần báo observation bất khả dưới model và xử lý nguyên nhân. Hai observation “trái” chỉ nhân likelihood hai lần như ví dụ khi chúng độc lập có điều kiện trên hidden state; cảm biến có noise tương quan cần model khác."
+    },
+    {
+      "t": "p",
+      "x": "Một bài kiểm tra memory hữu ích là tạo cặp episodes có ảnh cuối giống hệt nhưng cue đầu trái ngược. Policy dùng đúng memory phải chọn khác nhau theo cue. Nếu bỏ cue mà performance không đổi, có thể dataset có shortcut ở ảnh hoặc reward, nên chưa đo được khả năng nhớ như dự định."
+    }
+  ],
+  "rl-shaping": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một phép telescoping và hai loại thất bại khác nhau"
+    },
+    {
+      "t": "p",
+      "x": "Potential Φ là một hàm của state, không phải một nhãn “bước này đúng” bất kỳ. Shaping chuẩn cho transition là γΦ(next)−Φ(current), dùng cùng γ với return gốc. Khi cộng dọc trajectory, mỗi potential ở giữa vừa xuất hiện dương từ transition trước vừa âm ở transition sau với cùng hệ số chiết khấu, nên triệt tiêu. Tính bất biến policy đến từ phép triệt tiêu ấy cùng điều kiện boundary, không đến từ trực giác reward dày luôn tốt."
+    },
+    {
+      "t": "p",
+      "x": "Lấy γ=0,9, Φ(start)=0,4, Φ(mid)=0,8 và Φ(goal)=0. Đường A kết thúc ngay nhận reward 1: shaped reward là 1+0−0,4=0,6. Đường B nhận 0 khi đi mid rồi nhận 1 khi tới goal. Shaped rewards là 0+0,9×0,8−0,4=0,32 và 1+0−0,8=0,2; shaped return là 0,32+0,9×0,2=0,5. Original returns là 1 và 0,9. Cả hai bị trừ cùng 0,4 nên thứ hạng giữ nguyên. Shaping có thể thay TD errors và tốc độ học dù nghiệm policy không đổi."
+    },
+    {
+      "t": "p",
+      "x": "Bây giờ đặt Φ(goal)=1 và dừng tính ngay khi tới goal. Boundary của A là 0,9, của B là 0,81; shaped returns không còn chỉ khác original bởi một hằng chung. Với terminal khác nhau hoặc thời gian kết thúc khác nhau, các boundary có thể đảo preference. Một cách xử lý đơn giản trong ví dụ episodic là đặt potential ở mọi terminal bằng 0. Cách khác có thể mô hình hóa absorbing continuation nhất quán, nhưng phải tính cả chuỗi tương lai ấy; không được trộn hai quy ước terminal trong cùng chứng minh."
+    },
+    {
+      "t": "p",
+      "x": "Failure thứ nhất là thay objective mà tưởng chỉ giúp tối ưu: per-token bonus, reward clipping hoặc PRM score cộng thêm có thể chọn policy khác. Failure thứ hai là objective vẫn đúng nhưng learned potential/noisy reward làm estimator khó học hơn. Policy invariance không bảo đảm sample efficiency tăng. Tự kiểm: nếu scale mọi task rewards bởi số dương, ordering tối ưu có giữ không? Có trong cùng objective, nhưng learning dynamics và relative entropy/KL penalty có thể đổi. Nếu vừa thêm shaping vừa đổi γ, có còn dùng được phép so sánh trên không? Không, vì đã đổi cả ưu tiên thời gian và điều kiện telescoping cần cùng discount."
+    }
+  ],
+  "rl-evaluation": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đọc importance weight như xác suất của cả lịch sử"
+    },
+    {
+      "t": "p",
+      "x": "Off-policy evaluation cần một target policy cố định trước khi đánh giá và logs mô tả đúng behavior đã tạo từng action. Action propensity không chỉ là softmax của model hiện tại nếu lúc thu dữ liệu còn temperature, top-k, action masking hoặc policy override. Phải log phân phối behavior thực. Nếu policy chọn action dùng thông tin ẩn không có trong history ghi lại, viết μ(a|h) từ dữ liệu thiếu ấy có thể không đủ tái tạo điều kiện nhận dạng."
+    },
+    {
+      "t": "p",
+      "x": "Với hai bước độc lập của lab, μ=[0,5;0,5], π=[0,2;0,8], reward bằng action và γ=0,9. Trajectory [1,1] có xác suất behavior 0,25, target 0,64, weight 2,56 và return 1,9; đóng góp của nó vào expected IS là 0,25×2,56×1,9=1,216. Ba trajectory còn lại đóng góp tổng 0,304, nên J=1,52. Một trajectory riêng có weighted return 4,864 không phải policy value mới; chỉ expectation hoặc sample average trên các trajectory mới là estimator."
+    },
+    {
+      "t": "p",
+      "x": "Tại reward đầu của trajectory [1,1], PDIS chỉ dùng ratio đầu 1,6 thay vì tích 2,56, vì action thứ hai chưa thể ảnh hưởng reward đầu. Các trajectory có cùng action đầu nhưng action sau khác sẽ tự cộng đúng khi lấy expectation. Bỏ ratio đầu và chỉ dùng ratio action hiện tại ở bước hai lại sai nếu target và behavior tạo phân phối histories khác nhau. Công thức PPO action-ratio surrogate không thay thế phép sửa history của OPE."
+    },
+    {
+      "t": "p",
+      "x": "ESS minh họa tập trung weights: [0,1;0,1;2,8] có tổng 3, tổng bình phương 7,86, nên ESS=9/7,86≈1,145 dù có ba trajectory. Đây là cảnh báo, không phải confidence interval hay số trajectory độc lập thực sự. Khi target vượt support, thêm epsilon vào denominator không tạo dữ liệu còn thiếu; nó chỉ định nghĩa estimator khác với giả định không được kiểm chứng. Tự kiểm: 100 evaluation episodes của một checkpoint trả lời câu hỏi gì, và 10 training seeds trả lời câu hỏi gì? Nhóm đầu đo randomness của deployment cho model cố định; nhóm sau đo biến thiên do quá trình học. Với benchmark nhiều tasks, hãy bootstrap theo đúng tầng độc lập và giữ test set ngoài quá trình chọn checkpoint."
+    }
+  ],
+  "orl-bc": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "BC học một phân phối, không phải một điểm chất lượng"
+    },
+    {
+      "t": "p",
+      "x": "Với hành động liên tục và deterministic MSE, BC học conditional mean nếu model đủ biểu diễn. Mean của hai mode hợp lệ có thể là một action chưa từng xuất hiện và không tốt. Ví dụ ở cùng state có 50% action −1 và 50% action +1, nghiệm MSE là 0. Loss kỳ vọng tại 0 là 1, nhỏ hơn loss 2 tại một trong hai mode. Nếu chướng ngại nằm chính giữa, action có loss thấp hơn lại nguy hiểm hơn. Policy sinh đa mode có thể giữ hai lựa chọn, nhưng vẫn cần dữ liệu phủ đúng state khi triển khai."
+    },
+    {
+      "t": "p",
+      "x": "Trong ví dụ TD3+BC, mean |Q|=(120+80+200+50)/4=112,5 nên λ=2,5/112,5≈0,02222. Mean Q=72,5 nên λ mean Q≈1,61111. MSE action=(0,01+0,04+0,09+0,01)/4=0,0375, cho loss≈−1,57361. Chuẩn hóa Q không làm hai số hạng bằng nhau; nó chỉ điều chỉnh thang. Khi backprop, λ phải được coi như hệ số cố định của bước actor, như implementation chính chủ detach mean |Q|; nếu đạo hàm qua λ, objective gradient sẽ khác."
+    },
+    {
+      "t": "p",
+      "x": "Filtered BC không miễn phí: return cao có thể do luck, còn lọc cả trajectory thất bại có thể xóa các đoạn phục hồi hữu ích. DAgger yêu cầu chuyên gia có thể đưa nhãn trên states learner gặp, không chỉ có dataset tĩnh. OPD có tinh thần học trên prefixes của student nhưng teacher loss và bảo đảm không tự đồng nhất với DAgger. Tự kiểm: policy BC có thể vượt mean return của behavior không? Có thể nhờ denoising, tổng quát hóa hay hỗn hợp dữ liệu; BC không có bảo đảm vượt, cũng không có trần universal bằng behavior. Hãy so return thật thay vì suy quality từ likelihood."
+    }
+  ],
+  "orl-cql": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Từ gradient của penalty tới phạm vi của cận dưới"
+    },
+    {
+      "t": "p",
+      "x": "Ở action rời rạc, penalty logsumexp(Q)−Edata Q có gradient softmax(Q)−β̂. Với Q=[2,5,1], softmax xấp xỉ [0,0466;0,9362;0,0171]. Nếu toàn data action là 0, gradient penalty xấp xỉ [−0,9534;0,9362;0,0171]. Gradient descent nâng Q0 và hạ hai Q còn lại, mạnh nhất tại Q1 đang rất cao. Nếu dữ liệu cũng thường xuyên chọn action 1, lực hạ ấy đổi vì β̂1 không còn bằng 0. CQL không có một nhãn OOD nhị phân tách biệt mà tự điều chỉnh theo hai phân phối."
+    },
+    {
+      "t": "p",
+      "x": "Penalty trước bằng log(e²+e⁵+e¹)−2≈3,0659. Sau khi giảm Q1 xuống 2, nó thành log(e²+e²+e¹)−2≈0,8620. Đây là phép kiểm hướng gradient, không phải chứng minh các Q mới nằm dưới Q thật. Định lý 3.2 xét đánh giá một policy π cố định bằng objective Eq. 2: phân phối bị hạ phải là μ=π, Bellman loss lấy trên dữ liệu behavior với coverage và sai số lấy mẫu được kiểm soát, và các Bellman iterates được biểu diễn chính xác rồi hội tụ. α phải đủ lớn theo cận sai số của định lý. Khi đó E[a~π]Q̂(s,a)≤Vπ(s) trên các state được xét với xác suất của định lý; không có cận dưới ở từng action. Penalty logsumexp−EdataQ ở ví dụ là CQL-H: liên hệ lower bound khi cải thiện policy cần thêm điều kiện của theorem 3.3, gồm độ gần của policy với phân phối Boltzmann từ Q và một bất đẳng thức khống chế sai số đó. Không phải mọi neural run dùng penalty này đều có bảo đảm. Toy có Q ở action data thứ hai cao hơn target thật sau regularization, nên cũng cho thấy vì sao phải đọc đúng phạm vi cận."
+    },
+    {
+      "t": "p",
+      "x": "Khi action liên tục, không được thay tổng mọi action bằng một tập tùy ý rồi giữ nguyên lời giải thích theorem. Implementation phải nêu proposal sampling, density corrections và mức xấp xỉ tích phân. α lớn làm penalty chi phối có thể giảm hiệu năng; α nhỏ không tự sửa coverage thiếu. Tự kiểm: loss bảo thủ thấp có chứng minh policy an toàn không? Không. Cần evaluation trên task gốc, kiểm thang Q so với return và sensitivity theo α. Nếu tăng reward scale nhưng giữ α, tương quan giữa TD error và penalty thay đổi thế nào? Phải tính lại, không giả định cùng mức bảo thủ."
+    },
+    {
+      "t": "note",
+      "title": "Đọc đúng phạm vi định lý",
+      "x": "Trong objective có số hạng nâng Q dữ liệu, lower bound của theorem 3.2 là expected policy value dưới giả định đã nêu, không phải từng Q(s,a). Gap-expanding cũng là so chênh lệch kỳ vọng theo các phân phối, không bảo đảm mọi action đều an toàn."
+    }
+  ],
+  "orl-iql": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Expectile không phải quantile và actor không bị khóa support"
+    },
+    {
+      "t": "p",
+      "x": "Expectile dùng bình phương có trọng số bất đối xứng; quantile dùng absolute loss bất đối xứng. Chúng không có cùng diễn giải xác suất. Xét hai giá trị Q là 0 và 2, cùng tần suất. Với τ=0,8 và nghiệm m nằm giữa, điều kiện đạo hàm là 0,8(2−m)=0,2m, suy ra m=1,6. Không có nghĩa 80% samples nằm dưới 1,6: ở đây chỉ 50% nằm dưới. τ=0,5 cho m=1, còn τ tiến 1 thì m tiến 2 đối với tập hữu hạn này."
+    },
+    {
+      "t": "p",
+      "x": "Giả sử V(s)=1,6, hai advantages là −1,6 và 0,4. Với hệ số β=1 trong exp(βA), tỉ lệ trọng số action tốt so action xấu là exp(0,4)/exp(−1,6)=e²≈7,389. Trừ cùng V không đổi tỉ lệ tại một state, nhưng cách scale hoặc clip weights vẫn ảnh hưởng optimization và trọng số giữa các states. Nhiều implementation chặn weight để tránh vài mẫu thống trị; khi kiểm mã, phải nêu clamp chứ không chỉ chép công thức lý tưởng."
+    },
+    {
+      "t": "p",
+      "x": "IQL tránh truy vấn Q ở sampled actor actions trong value training; nó không bảo đảm learned Gaussian actor chỉ sinh các action nằm trong empirical dataset. State coverage, value approximation và policy extraction vẫn có thể lỗi. Trên dữ liệu mỗi state có một action, expectile không có nhiều action để chọn trực tiếp; tổng quát hóa qua mạng và transitions đóng vai trò lớn. Tự kiểm: nếu reward có noise, vì sao lấy expectile của Q đã tích phân dynamics khác lấy expectile trực tiếp của một-step sampled returns? Cách sau có thể chọn may mắn của transition thay vì chất lượng action. Đây là lý do phải đọc thứ tự expectation và expectile trong phương pháp."
+    }
+  ],
+  "orl-data": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Tái cân bằng phân phối khác với tạo thêm bằng chứng"
+    },
+    {
+      "t": "p",
+      "x": "Cho bốn dòng có returns [0,0,6,12], pbase=0,5 và β=1 trong toy. Weights chưa chuẩn hóa là [0,5;0,5;6,5;12,5], tổng 20, nên probabilities [0,025;0,025;0,325;0,625]. Weighted mean return bằng 0,325×6+0,625×12=9,45, trong khi uniform mean là 4,5. Điều đó mô tả phân phối resampling, không chứng minh một policy thật sẽ đạt return 9,45. Learned policy còn phải biến dữ liệu thành hành động trên occupancy do chính nó tạo."
+    },
+    {
+      "t": "p",
+      "x": "Mọi probability dương giữ support của phân phối lý thuyết trên các dòng. Tuy nhiên một minibatch hữu hạn vẫn có thể không chứa dòng hiếm; nếu xác suất một dòng là 0,025 và batch có 8 draws độc lập, xác suất dòng ấy vắng mặt là 0,975⁸≈0,817. “Giữ support” không nghĩa mỗi batch giữ mọi thông tin. Nếu một trajectory dài hơn, sampling đều transitions còn cho nó tổng mass lớn hơn sampling đều trajectories; cần công bố đơn vị lấy mẫu trước khi so returns."
+    },
+    {
+      "t": "p",
+      "x": "ODPR dùng decoupled samplers để ưu tiên phần policy constraint/improvement và giữ uniform cho policy evaluation. Định lý cải thiện prioritized behavior cần priority đơn điệu theo advantage thật; return quỹ đạo là proxy thực hành, có thể bị noise và reward luck làm lệch. Resampling không hiệu chỉnh ngược lại bằng inverse weights là cố ý đổi training objective. Tự kiểm: nếu lấy mẫu theo q rồi nhân p/q vào mọi loss, còn đang nghiêng objective về dữ liệu tốt không? Trong kỳ vọng ta quay về phân phối p, nên không còn cùng tác dụng rebalancing. Hãy báo cả held-out return, diversity và ESS, không dùng weighted training reward làm bằng chứng policy tốt hơn."
+    }
+  ],
+  "wm-intro": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một cận sai số phải nêu độ ổn định của hệ"
+    },
+    {
+      "t": "p",
+      "x": "Tách one-step model error và rollout error. Nếu dynamics thật f có hệ số Lipschitz L và sai số model tại vùng xét không quá ε, một lập luận tam giác cho e(t+1)≤L e(t)+ε. Với e0=0 và L≠1, cận là ε(L^t−1)/(L−1); với L=1 là tε. L&lt;1 cho cận bão hòa ε/(1−L), L&gt;1 cho cận có thể tăng nhanh. Đây là cận với giả định uniform trên vùng rollout đi tới, không phải định luật mọi observed error đều tăng."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ L=0,9 và ε=0,01 cho e1≤0,01, e2≤0,019 và giới hạn cận 0,1. Nếu L=1,1 với cùng ε, cận sau 10 bước là 0,01(1,1¹⁰−1)/0,1≈0,1594. Sai số tối ưu hóa planner còn cộng vào model error: planner chính xác hơn có thể tìm được vùng model sai có lợi hơn. Vì vậy tăng planning budget không bảo đảm return thật tăng khi model chưa đáng tin."
+    },
+    {
+      "t": "p",
+      "x": "MPC thực thi action đầu rồi quan sát lại giúp sửa dự đoán bằng dữ liệu mới, nhưng không cứu được kế hoạch nếu action đầu đã đưa vào trạng thái không thể phục hồi. Ensemble disagreement cũng không phải uncertainty oracle: các model có thể cùng sai do chung dữ liệu hoặc kiến trúc. Tự kiểm: latent reconstruction loss nhỏ có đủ chứng minh planning utility không? Không; cần action-conditioned multi-step prediction và return thật. Nếu một simulator sinh video đẹp nhưng không nhận action của agent, nó có đáp ứng model điều khiển cần cho planning không? Chưa, vì thiếu phản thực tế “nếu chọn action khác” trong đúng task."
+    }
+  ],
+  "wm-vla": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Action chunk là đơn vị quyết định, không phải bảo đảm mượt"
+    },
+    {
+      "t": "p",
+      "x": "Một action có thể là vị trí khớp, vận tốc, torque hoặc delta pose; các biểu diễn khác nhau có đơn vị, constraints và tần số điều khiển khác nhau. Chuyển action thành token chỉ giải bài toán giao diện mô hình, không tự giải grounding: token 128 phải được giải mã theo đúng normalization, embodiment và coordinate frame của dataset. Nếu train dùng delta trong camera frame nhưng inference hiểu là world frame, câu lệnh có thể đúng cú pháp mà chuyển động sai."
+    },
+    {
+      "t": "p",
+      "x": "Tính toy quantization: chia khoảng [−1,1] thành 256 bins đều thì độ rộng là 2/256=0,0078125. Nếu giải mã về tâm bin và action thật nằm trong khoảng, sai số mỗi chiều tối đa nửa bin, khoảng 0,00390625. Đây là bound do lượng tử hóa, không bao gồm perception, policy error hay calibration robot. Với 7 chiều, một bound Euclidean từ từng chiều ấy là √7×0,00390625≈0,01033 trong các tọa độ đã chuẩn hóa, chưa có nghĩa vật lý chung vì các chiều có thể mang đơn vị khác nhau."
+    },
+    {
+      "t": "p",
+      "x": "Chunk dài giảm số lần gọi mạng nhưng tăng thời gian hành động dựa trên quan sát cũ. Nếu robot chạy 20 Hz và thực thi open-loop 10 actions, nó đi nửa giây trước khi replan; vật cản di chuyển có thể làm chunk cũ nguy hiểm. Temporal ensembling hoặc receding horizon có thể giúp nhưng cần đo. Tự kiểm: tại sao compute giảm 6× không tự thành latency hay điện năng giảm 6×? Vì vision encoder, truyền dữ liệu, controller và phần cứng còn chi phí cố định. Claim DeeR phải giữ phạm vi LLM compute trên CALVIN, rồi đo end-to-end riêng khi triển khai."
+    }
+  ],
+  "wm-physlaw": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Thiết kế phép thử quy luật thay vì chỉ chọn video đẹp"
+    },
+    {
+      "t": "p",
+      "x": "Một kiểm tra OOD phải chỉ rõ trục nào vượt miền train. Nếu train vận tốc trong [1,2] rồi test v=4 với hình dạng và màu quen thuộc, ta đang kiểm ngoại suy vận tốc. Nếu test kết hợp màu đỏ và hình vuông từng xuất hiện riêng nhưng chưa đi cùng nhau, đó là compositional split khác. Trộn cả hai rồi gọi chung OOD làm khó biết failure do đâu. Nên giữ một bảng mô tả miền từng yếu tố và khóa split trước khi huấn luyện."
+    },
+    {
+      "t": "p",
+      "x": "Trong toy chuyển động đều, x0=2, v=4 và horizon 10 cho vị trí thật 2+10×4=42. Nếu hàng xóm được chọn trong mô hình 1-NN có cùng x0=2 và vận tốc v=2 thì dự đoán là vị trí 22; mô hình tuyến tính học y=w0 x0+w1 v+b có thể tìm [1,10,0] và ngoại suy đúng. Sự thành công này nhờ hypothesis class đúng với quy luật được chọn. Nếu quy luật thật phi tuyến nhưng vẫn ép linear model, nhãn “rule-based” không bảo đảm nó đúng. Toy minh họa inductive bias, không tái lập video diffusion hay chứng minh mạng video chính là KNN."
+    },
+    {
+      "t": "p",
+      "x": "Đánh giá vật lý cần metric từ trạng thái hoặc trajectory: độ lệch vận tốc khi không lực, sai số bảo toàn động lượng trong hệ kín, hay vị trí sau va chạm. Metric còn phải tính điều kiện áp dụng; không đòi bảo toàn động năng khi mô phỏng va chạm không đàn hồi. Visual realism có thể che lỗi nhỏ tích lũy theo thời gian. Tự kiểm: paper 2D có cho phép kết luận mọi video model tương lai đều không học được vật lý không? Không. Kết luận nên gắn model families, quy mô, môi trường và splits đã thử; thử nghiệm mới ngoài phạm vi ấy cần bằng chứng mới."
+    }
+  ],
+  "g6-difficulty": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một nhóm hỗn hợp mới chỉ mở khả năng có gradient"
+    },
+    {
+      "t": "p",
+      "x": "Giả sử các outcomes trong nhóm iid Bernoulli với cùng p. Xác suất tất cả đúng là p^G, tất cả sai là (1−p)^G, hai sự kiện rời nhau; phần còn lại là nhóm hỗn hợp. Với p=0,1 và G=8, xác suất hỗn hợp là 1−0,1⁸−0,9⁸≈0,56953. Với G=16 nó tăng thành khoảng 0,81470, nhưng số câu mỗi nhóm cũng tăng gấp đôi. Nhiều nhóm hữu ích hơn trên mỗi prompt không tự nghĩa hiệu quả cao hơn trên mỗi token hoặc giây GPU."
+    },
+    {
+      "t": "p",
+      "x": "Khi outcomes là [1,0,0,0] và dùng population std, mean=0,25, std=√0,1875≈0,4330. Advantage chuẩn hóa của mẫu đúng là √3≈1,7321, của mỗi mẫu sai là −1/√3≈−0,5774. Mean A² bằng 1. Vì đã chia std, không thể lại coi độ lớn advantage đơn giản tỉ lệ std reward. Gradient thật còn nhân score ∇logπ, ratio, mask và clip; các vector score có thể triệt tiêu hoặc đồng hướng."
+    },
+    {
+      "t": "p",
+      "x": "Với mọi reward giống nhau, công thức không epsilon là 0/0. Implementation phải bỏ nhóm hoặc quy định A=0 bằng ổn định số; kết luận bằng 0 chỉ cho outcome term. KL penalty, teacher supervision hoặc auxiliary loss vẫn có thể tạo update. Tự kiểm: một nhóm có cả đúng và sai có bảo đảm gradient tổng khác 0 không? Không, nó chỉ có advantage khác nhau; score và clipping còn quyết định. Nếu n=8 không thấy success, có thể khẳng định p=0 không? Không; với p=0,1, xác suất không thấy success vẫn là 0,9⁸≈43%, nên difficulty estimate cần uncertainty và refresh."
+    },
+    {
+      "t": "note",
+      "title": "Outcome signal không phải toàn bộ gradient",
+      "x": "Các tỷ lệ và proxy trong bài chỉ xét binary outcome term của một nhóm. Reward standard deviation không bằng chuẩn gradient GRPO; nhóm có advantage khác 0 chưa bảo đảm tổng gradient khác 0. KL, entropy hoặc teacher loss có thể vẫn cập nhật khi mọi outcome giống nhau."
+    }
+  ],
+  "g6-sampler": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Sampler đổi phân phối mục tiêu và hóa đơn compute"
+    },
+    {
+      "t": "p",
+      "x": "Giả sử pool có hai loại prompt: 80% dễ với p=0,99 và 20% trung bình với p=0,5. Với G=8, xác suất nhóm hỗn hợp ở loại dễ khoảng 0,0773, ở loại trung bình 0,9922. Uniform prompt sampling cho khoảng 0,8×0,0773+0,2×0,9922≈0,2602 nhóm hỗn hợp mỗi nhóm sinh. Chỉ lấy loại trung bình cho khoảng 0,9922, nhưng đã đổi phân phối training và có thể quên kỹ năng dễ hoặc bỏ toàn bộ chủ đề hiếm."
+    },
+    {
+      "t": "p",
+      "x": "Nếu dynamic sampling muốn giữ 100 nhóm hỗn hợp, chi phí kỳ vọng toy uniform là khoảng 100/0,2602≈384,3 nhóm sinh, còn sampler biết đúng difficulty cần khoảng 100/0,9922≈100,8. Cách tính dùng probabilities cố định và độc lập, chưa tính chi phí ước lượng p, độ dài lời giải hay policy đang thay đổi. Một nhóm dài gấp năm lần nhóm khác không có cùng token cost. Hãy ghi cả nhóm bị loại, số response tokens, prefill và update compute trước khi so wall-clock."
+    },
+    {
+      "t": "p",
+      "x": "Curriculum còn tạo selection feedback: prompt được lấy nhiều có p̂ mới hơn, prompt bị bỏ có estimate cũ. Một cách kiểm soát thực nghiệm là giữ một tỉ lệ exploration trong sampler và đánh giá trên tập tách biệt, thay vì tự chấm bằng đúng pool vừa ưu tiên. Tự kiểm: có cần bắt buộc vừa bằng rollout count vừa bằng optimizer steps trong mọi nghiên cứu không? Không phải lúc nào đồng thời khả thi. Nên công bố hai trục, dùng một protocol cô lập thay đổi và thêm đường cong matched total compute. Toy update p←p+0,5p(1−p) là luật giả định, nên thành công của sampler trong toy không thay thế kiểm chứng trên model thực."
+    }
+  ],
+  "g6-tokent": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Entropy cao không phải nhãn nhân quả của một token"
+    },
+    {
+      "t": "p",
+      "x": "Entropy là thuộc tính của toàn bộ phân phối ở một prefix. Một token hiếm được lấy mẫu không có nghĩa prefix có entropy cao: policy [0,999;0,001] có entropy thấp dù đôi lúc sinh action hiếm. Ngược lại uniform trên 100 tokens có entropy log100≈4,605 nat, nhưng sampled token nào cũng chỉ là một phần của phân phối ấy. Vì vậy chỉ nhìn −log p của token đã sinh không đủ đo chính xác full-distribution entropy trong một mẫu."
+    },
+    {
+      "t": "p",
+      "x": "So hai phân phối hai action. p=[0,5;0,5] có H=−2×0,5 log0,5≈0,6931. q=[0,99;0,01] có H≈0,0560. Nếu phần lớn 100 vị trí giống q và 20 vị trí giống p, khối lượng entropy top 20 vị trí là 20×0,6931/(20×0,6931+80×0,0560)≈75,6%. Con số này do phân phối toy được đặt, không phải hằng số 80/20 của ngôn ngữ. Một bộ dữ liệu hoặc model khác có profile khác; cần công bố cách chọn ngưỡng toàn batch, từng chuỗi hay từng prompt."
+    },
+    {
+      "t": "p",
+      "x": "Chọn mask theo entropy là thay estimator và cách phân bổ gradient; nếu mask phụ thuộc policy, thường coi quyết định mask là cố định trong bước loss, thay vì backprop qua thao tác ranking. Giữ hiệu năng khi bỏ low-entropy gradients là bằng chứng ablation trong setting đã thử, không chứng minh mọi low-entropy token vô nghĩa. Tự kiểm: một chữ số đáp án được dự đoán rất chắc nhưng sai có thể quan trọng không? Có. Khi áp dụng token mask, đo thêm accuracy, diversity, mask fraction và gradient theo nhóm token; không chỉ nhìn entropy tăng rồi kết luận reasoning tốt hơn."
+    }
+  ],
+  "g6-credit": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Oracle credit, process reward và value là ba đối tượng khác nhau"
+    },
+    {
+      "t": "p",
+      "x": "Toy có reward chỉ phụ thuộc action tại một vị trí biết trước, nên ta có oracle nhân quả để đặt gradient các vị trí khác bằng 0. Trong reasoning thực, không biết trước token then chốt và các token dùng chung tham số; một bước đầu có thể ảnh hưởng nhiều bước sau. Do đó kết quả oracle không chứng minh log-ratio teacher/student chính là true task advantage hoặc PRM luôn giảm variance. Teacher cung cấp supervision khác; hiệu quả phải đo theo task metric."
+    },
+    {
+      "t": "p",
+      "x": "Tính variance toy với p=0,5 và baseline thật b=0,5. Reward R và score của một token không liên quan độc lập, mỗi đại lượng lệch tâm có bình phương 0,25. Tích của chúng có mean 0 và variance 0,25×0,25=0,0625. Có 49 tọa độ độc lập kiểu ấy thì tổng marginal variances là 49×0,0625=3,0625. Tại token quyết định, (R−0,5)(a−0,5)=0,25 luôn, nên gradient signal là 0,25. Đây là phép tính cho tọa độ logits toy, chưa phải norm gradient của Transformer với tham số chia sẻ."
+    },
+    {
+      "t": "p",
+      "x": "Process score chấm prefix có thể đo xác suất hoàn thành dưới một continuation policy, không phải correctness logic tuyệt đối của bước. Một bước đúng nhưng khó tiếp tục có thể bị continuation yếu chấm thấp; một bước sai vẫn tới đáp án đúng nhờ sửa lỗi có thể được chấm cao. Tự kiểm: nếu PRM cho reward ở bước 2 và 5, token trước bước 2 nên nhận chỉ reward bước 2 hay cả reward-to-go? Trong estimator DeepSeekMath nêu trong bài, nó nhận tổng các step rewards chuẩn hóa từ vị trí đó trở đi. Token tool output không phải action của policy nên mask actor loss, nhưng vẫn có thể cung cấp evidence cho value và verifier."
+    }
+  ],
+  "g6-eval": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Độ tin cậy cần counts thật và một giả định độc lập rõ ràng"
+    },
+    {
+      "t": "p",
+      "x": "Với một task có xác suất thành công cố định p và các lần thử độc lập, pass@k=1−(1−p)^k, còn pass^k=p^k. Với nhiều tasks, phải lấy trung bình riêng các hàm của pi; không thay bằng hàm của mean p nếu các tasks khác nhau. Hai agent cùng mean success 0,5 có thể có reliability rất khác: agent giải chắc nửa số tasks có mean pass^8=0,5, còn agent p=0,5 ở mọi task có mean pass^8=0,5⁸≈0,003906."
+    },
+    {
+      "t": "p",
+      "x": "Counts n=16,c=8 cho estimator pass@8 bằng 1−1/12870≈0,999922, không đúng bằng 1; estimator pass^8 bằng 1/12870≈0,0000777. Đây là ước lượng từ một tập quan sát giả định, không phải giá trị population của agent có p=0,5. Nếu c=15 thì estimator pass^8=C(15,8)/C(16,8)=0,5; điều đó không mâu thuẫn p=0,95 cho true pass^8≈0,6634. Estimator biến động theo c ngẫu nhiên; làm tròn c=np trong toy không biểu diễn phân phối lấy mẫu."
+    },
+    {
+      "t": "p",
+      "x": "Retry có memory làm các lần thử phụ thuộc nhau, nên công thức iid trên một p cố định không còn áp thẳng. Khi so Reflection với independent best-of-k, định nghĩa rõ success sau ngân sách, cách chọn kết quả đúng và chi phí verifier. Nếu không có oracle chọn output tốt, pass@k chỉ là upper-envelope có verifier hỗ trợ, không phải accuracy deploy của một output tự chọn. Tự kiểm: best-of-k dùng test công khai để chọn code có bảo đảm pass hidden tests không? Không. Báo cả selection rule, held-out checker và failure taxonomy; giữ evaluator ngoài training reward giúp giảm overoptimization vào cùng một bộ chấm, nhưng vẫn cần kiểm evaluator độc lập có đúng không."
+    }
+  ],
+  "g7-diffusion": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Cùng marginal không nghĩa cùng quỹ đạo hay cùng sai số solver"
+    },
+    {
+      "t": "p",
+      "x": "Với lịch Gaussian xác định, có thể đổi từ dự đoán noise sang clean data theo x̂0=(xt−√(1−ᾱt) ε̂)/√ᾱt khi ᾱt&gt;0. Đây là quan hệ đại số ở cùng xt,t, không phải phép trừ noise một lần luôn khôi phục mẫu train. Ở mức nhiễu cao, nhiều x0 phù hợp cùng xt; model học một dự đoán có điều kiện và sampler còn phải tạo diversity. Chia cho √ᾱt rất nhỏ cũng làm error amplification lớn."
+    },
+    {
+      "t": "p",
+      "x": "Tính tại ᾱ=0,64, x0=2 và ε=−1 trong một chiều. xt=0,8×2+0,6×(−1)=1. Nếu model đoán ε̂=−0,8 thay vì −1, x̂0=(1−0,6×(−0,8))/0,8=1,85. Noise error 0,2 tạo clean-data error −0,15. Khi ᾱ=0,01, cùng noise error 0,2 tạo clean-data error khoảng −1,99 vì hệ số √(0,99)/0,1≈9,95. Vì thế weighting theo noise level và parameterization có ý nghĩa cho optimization."
+    },
+    {
+      "t": "p",
+      "x": "Reverse SDE và probability-flow ODE có cùng marginals khi score đúng và điều kiện toán học thích hợp, nhưng sample paths khác nhau; discrete solvers hữu hạn còn tạo bias khác. DDIM, consistency và distillation là các thiết kế liên quan nhưng không vì thế hoàn toàn tương đương ở mọi setting. Tự kiểm: nếu giảm số network evaluations mười lần, có bảo đảm FID hay downstream quality giữ nguyên không? Không; phải vẽ quality–compute curve trên cùng dữ liệu và model. Likelihood-oriented training cũng không bảo đảm mọi mode hiếm được model hữu hạn bao phủ; cần metric coverage phù hợp thay vì suy từ tên objective."
+    }
+  ],
+  "g7-masked": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Loss có trọng số và sampler là hai thiết kế cần kiểm riêng"
+    },
+    {
+      "t": "p",
+      "x": "Với linear masking t, mỗi vị trí bị mask xác suất t. Tại t=0,25 trong chuỗi 8 ký tự, số vị trí bị che kỳ vọng là 2. Nếu các vị trí bị che có CE bằng 1,5 nat và tạm giả định hai vị trí, tổng CE có trọng số là (2×1,5)/0,25=12; chia 8 cho 1,5 nat/ký tự. Không được chia thêm cho số mask rồi vẫn nhân 1/t mà gọi là cùng estimator: đó là thay normalization và trọng số noise levels."
+    },
+    {
+      "t": "p",
+      "x": "Nếu một chuỗi không có mask ở t nhỏ, đóng góp sum masked CE bằng 0 vẫn hợp lệ cho estimator này; model vẫn cần forward để có loss graph hoặc xử lý batch nhất quán. Cắt t ở ε để ổn định là một approximation phải công bố, vì bỏ/đổi phần interval gần 0 có thể ảnh hưởng diễn giải exact bound. Khi báo perplexity từ bound, dùng exp của held-out bound theo đúng đơn vị token, phân biệt với exact autoregressive NLL và không so char-level với subword-level tùy tiện."
+    },
+    {
+      "t": "p",
+      "x": "Sampler confidence-based của lab khóa token đã mở, nên nó không tự sửa token đó ở các bước sau. Muốn sửa phải có remasking hoặc sampler khác; bidirectional attention đơn thuần chưa cho self-correction. Với L=128 và K=8, mỗi bước mở khoảng 16 vị trí; các vị trí cùng bước được lấy mẫu từ cùng context cũ nên còn thiếu phụ thuộc mới giữa chúng. Tự kiểm: causal mask có nên bật trong denoiser này không? Không, vì objective dùng ngữ cảnh hai chiều. Nhưng khi so với AR về tốc độ, mỗi denoising step tính cả chuỗi, nên không được lấy 128/8 làm wall-clock speedup đã đo."
+    }
+  ],
+  "g7-dllm": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đếm network evaluations trước khi gọi đó là tăng tốc"
+    },
+    {
+      "t": "p",
+      "x": "Giả sử AR cần 512 decode steps cached, mỗi bước tốn 1 đơn vị thời gian. dLLM dùng 16 denoising passes nhưng mỗi pass toàn chuỗi tốn 20 đơn vị. Tổng lần lượt là 512 và 320, speedup toy là 1,6×, dù tỉ lệ số bước là 32×. Nếu mỗi pass tốn 40 thì dLLM chậm hơn với tổng 640. Đây là ví dụ tính toán, không phải số benchmark; thời gian thật còn gồm prefill, batching, communication và stop conditions."
+    },
+    {
+      "t": "p",
+      "x": "KV cache chính xác của causal AR dựa vào việc hidden states quá khứ không đổi khi thêm token tương lai. Bidirectional denoiser thường thay hidden states khi nội dung mask đổi nên không giữ được cùng quy tắc cache. Block-causal structure có thể cố định các khối trước, hoặc approximate caches chấp nhận sai số. Vì vậy cần tách “không dùng trực tiếp exact AR cache” khỏi “không thể có bất kỳ caching nào”. Đánh giá cache phải đo cả quality delta và end-to-end latency."
+    },
+    {
+      "t": "p",
+      "x": "Sequence likelihood của diffusion là xác suất output sau khi cộng qua các paths ẩn theo generative process đã định nghĩa. Log-prob một path không thay thế marginal log-prob của output chỉ vì cùng chuỗi cuối. NELBO là công cụ bound/training, không mặc định là exact policy score cho importance ratio. Tự kiểm: nếu dùng sampler mới confidence-based lúc inference, distribution có chắc trùng reverse sampler lý thuyết không? Không tự động. Khi làm RL, phải ghi rõ policy đang tối ưu, rollout sampler và learner estimator; JustGRPO là ví dụ định nghĩa một surrogate AR policy có likelihood tường minh để tránh một phần bài toán ấy."
+    }
+  ],
+  "g7-flextrap": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Phân biệt quỹ đạo AR lúc train với causal architecture"
+    },
+    {
+      "t": "p",
+      "x": "JustGRPO không cần thay Transformer bidirectional thành causal Transformer. Ở bước k, input chứa prefix đã quan sát và mask ở tương lai; model vẫn chạy attention hai chiều trên input ấy nhưng chỉ lấy phân phối tại vị trí kế tiếp. Tích các phân phối có điều kiện này định nghĩa πAR của một policy cụ thể. GRPO ratio phải dùng πAR mới/cũ cùng prefix, không lấy log-prob từ một context arbitrary-order khác rồi coi là cùng policy."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ prefix có hai nhánh A/B với xác suất 0,5 mỗi nhánh. Với rollout AR iid, xác suất hai mẫu phủ cả hai nhánh là 2×0,5×0,5=0,5. Xét một sampler giả định làm phân phối chọn nhánh lệch thành [0,99;0,01]; hai mẫu iid từ phân phối mới phủ cả hai nhánh với xác suất 2×0,99×0,01=0,0198. Đây là phép so sánh hai phân phối do ta đặt, không phải posterior suy ra từ completion xác định riêng của mỗi nhánh. Toy này giải thích diversity sensitivity, nhưng probabilities 0,99/0,01 là giả định; muốn chứng minh cơ chế trên dLLM phải đo entropy và coverage thực theo thứ tự mở."
+    },
+    {
+      "t": "p",
+      "x": "Training policy và inference sampler khác nhau tạo một câu hỏi transfer cần kiểm định, không phải nghịch lý. Paper báo model còn dùng được parallel decoding; mức quality khi giảm denoising steps phải đo riêng, cùng độ dài và task. System-level tables với baseline khác LoRA/full fine-tuning hoặc số token mở mỗi bước cần đọc kèm unified-protocol ablations. Tự kiểm: nếu ép AR order giúp trong math/code, có thể kết luận arbitrary order vô dụng cho Sudoku hay infilling không? Không, vì utility phụ thuộc dependency structure và task. Một freedom có failure mode không có nghĩa cách chữa universal là luôn bỏ freedom ấy."
+    }
+  ],
+  "g7-capstone": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Biến một ý tưởng thành protocol đủ để bác bỏ nó"
+    },
+    {
+      "t": "p",
+      "x": "Chọn một câu hỏi cụ thể: token entropy mask có tăng accuracy ở cùng training budget trên model nhỏ hay chỉ giảm số gradient terms? Ghi trước data split, checkpoint khởi tạo, sampler, response length, total generated tokens, optimizer updates và evaluator. So cả wall-clock và kết quả, vì tính full-vocabulary entropy có chi phí riêng. Mốc thành công cần chứa uncertainty hoặc effect size quan tâm, không chỉ “một run cao hơn baseline”."
+    },
+    {
+      "t": "p",
+      "x": "Lập bảng ngân sách toy: 1.000 prompts, mỗi prompt 8 responses trung bình 256 tokens cho 2.048.000 output tokens mỗi rollout sweep. Hai sweeps là 4.096.000, chưa tính prompt tokens và teacher scoring. Nếu sampler bỏ 25% nhóm nhưng sinh bù để giữ cùng số nhóm retained, expected generated responses tăng hệ số 1/0,75≈1,333. Bỏ qua nhóm rejected sẽ khiến “cùng batch size” che thêm một phần ba generation cost. Đây là arithmetic kế hoạch, cần thay bằng token counts thực từ log."
+    },
+    {
+      "t": "p",
+      "x": "Với model 70B, giả định persistent states 16 bytes/parameter cho 1,12×10¹² bytes=1.120 GB thập phân. Chia đều tám ranks được 140 GB/rank chỉ cho phần ấy; FSDP còn temporary unsharded parameters, activation, communication buffers và allocator overhead. Chạy một microbatch đại diện để profile peak trước khi hứa vừa GPU. Tự kiểm: nếu method chỉ tốt ở seed đã dùng để tuning, điều gì còn thiếu? Test độc lập và nhiều seeds. Nếu kết quả âm, vẫn lưu config, code revision, logs và failure cases; chúng giúp phân biệt ý tưởng sai với implementation sai và tránh lặp một kết luận chưa được kiểm chứng."
+    }
+  ],
+  "mr1": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một quyết định sai làm lộ sự khác nhau giữa các họ KD"
+    },
+    {
+      "t": "p",
+      "x": "Xét một trợ lý cần tìm hóa đơn rồi trả tổng tiền. Teacher luôn chọn đúng thư mục ngay ở bước đầu, nên tập câu trả lời mẫu chỉ chứa trạng thái đã mở đúng thư mục. Student thỉnh thoảng mở nhầm. Nếu chỉ học sequence teacher, student không được luyện cách nhận ra sai thư mục hoặc quay lại. Học thuộc nhiều cách cộng tiền trong thư mục đúng không trực tiếp sửa lỗ hổng này. Dữ liệu còn thiếu nằm ở trạng thái mà student tự tạo ra."
+    },
+    {
+      "t": "p",
+      "x": "Một vòng interactive imitation trước hết chạy student, lưu cả prefix mở sai thư mục, rồi hỏi expert hành động tiếp theo nên là gì. Thông tin mới có thể là văn bản sửa lỗi, phân phối next token hoặc hành động công cụ. Sau đó phải ghi rõ expert có nhìn cùng trạng thái với learner không. Nếu expert được thêm đáp án bí mật, bài toán đã có privileged information. Khi đánh giá, giữ một tập thư mục và kiểu lỗi chưa có trong huấn luyện để kiểm tra student đã học phục hồi thay vì ghi nhớ đường đi."
+    },
+    {
+      "t": "p",
+      "x": "Trong logit KD, teacher có thể cho xác suất khác nhau giữa “quay lại” và “tìm tiếp”; sequence KD chỉ cho một continuation cụ thể. Đây là khác biệt về tín hiệu, chưa nói ai đã sinh prefix. Một thí nghiệm tốt thay riêng từng trục: dùng cùng prefix để so hard với soft target, rồi dùng cùng loss để so teacher với student prefixes. Nếu thay cả hai cùng lúc, kết quả tốt hơn không xác định được thành phần nào đã tạo ra lợi ích."
+    }
+  ],
+  "mr2": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Worked example: giá trị KL tách được nhưng gradient chưa tách xong"
+    },
+    {
+      "t": "p",
+      "x": "Hãy dựng một quá trình chỉ có hai quyết định để thấy phần bị mất khi detach sampler. Bước đầu student chọn trái với xác suất p và chọn phải với xác suất 1−p. Sau nhánh trái, conditional divergence tại bước hai bằng 2; sau nhánh phải nó bằng 0. Tạm coi các conditional distributions ở bước hai cố định để chỉ nghiên cứu tác dụng của quyết định đầu. Giá trị expected divergence bước hai là 2p. Vì vậy đạo hàm của phần này theo p phải bằng 2."
+    },
+    {
+      "t": "p",
+      "x": "Nếu ta chỉ lấy prefix student đã sinh, tính loss bước hai rồi coi prefix là dữ liệu cố định, computational graph không còn đường từ loss về xác suất chọn trái. Gradient theo p của phép cập nhật cục bộ đó bằng 0. Sai khác không đến từ Monte Carlo quá ít mẫu: ngay cả khi thu vô hạn prefix rồi detach, ta vẫn bỏ mất đạo hàm của trọng số p. Đó là lý do phải gọi rõ một phương pháp là semi-gradient trên states vừa thu hay gradient đầy đủ của objective có occupancy phụ thuộc policy."
+    },
+    {
+      "t": "p",
+      "x": "Ở dạng score-function, phần bị bỏ có dạng loss tương lai nhân gradient log xác suất nhánh đã chọn. Với nhánh trái, loss bằng 2 và score theo p bằng 1/p; tích có kỳ vọng p×2×1/p bằng 2. Với nhánh phải, loss bằng 0 nên không đóng góp. Cách tính này khôi phục đúng đạo hàm tay. Nếu tối đa hóa negative KL thì dấu đổi thành −2. Khi tham số cũng tác động conditional distributions bước hai, còn phải cộng gradient trực tiếp của các conditional losses đó."
+    },
+    {
+      "t": "p",
+      "x": "Đối với reverse KL cấp chuỗi, hãy viết log xác suất cả chuỗi thành tổng log xác suất token. Đạo hàm của phân phối lấy mẫu làm xuất hiện score tại mỗi token, còn hệ số chứa tổng log-ratio teacher/student của phần tương lai. Dùng quy tắc nhân quả, các reward trước hành động hiện tại có kỳ vọng score bằng 0 và được bỏ đi, để lại reward-to-go từ vị trí hiện tại. Log-ratio ngay tại token chỉ là một phần của tổng đó. Length normalization hay discount khác 1 còn định nghĩa một mục tiêu khác nữa."
+    },
+    {
+      "t": "p",
+      "x": "Bốn ô prefix source × divergence vì thế phải đi kèm một câu về estimator. Teacher prefix cố định với forward KL cho một bài supervised matching quen thuộc. Student prefix với forward KL vẫn hợp lệ nếu teacher trả phân phối ở prefix ấy. Teacher prefix với reverse KL cũng tính được tại prefix cố định, nhưng không biến dữ liệu thành on-policy. Student prefix với reverse KL gần cách triển khai OPD phổ biến, song tên ô không quyết định có cộng future reward hay detach occupancy. Đừng suy ra thuật toán hoàn chỉnh chỉ từ nhãn “reverse KL”."
+    },
+    {
+      "t": "p",
+      "x": "Để kiểm chứng bằng số, không cần LLM lớn. Liệt kê mọi chuỗi của cây hai bước, tính objective chính xác và sai phân hữu hạn theo logit bước đầu. So ba vector: autograd qua tổng tường minh, score estimator có reward-to-go, và immediate-only estimator. Hai vector đầu phải khớp trong sai số số học; vector cuối có thể lệch khi hai nhánh có conditional divergence khác nhau. Sau đó cho hai nhánh cùng divergence: occupancy term bằng 0, nên immediate-only có thể đúng trong trường hợp đặc biệt này. Phản ví dụ lẫn trường hợp trùng nhau giúp xác định đúng phạm vi kết luận."
+    },
+    {
+      "t": "code",
+      "title": "Phản ví dụ hai bước: immediate reward và sequence KL gradient",
+      "lang": "Python / NumPy",
+      "prompt": "<p>Dự đoán gradient tại θ=0 khi conditional KL tương lai bằng2 ở nhánh trái và0 ở nhánh phải. So immediate-only, reward-to-go và sai phân hữu hạn của objective sequence.</p>",
+      "solution": "import numpy as np\n\n# First action is Bernoulli(p); theta is its logit.\n# Conditional reverse KL at the second step is fixed at 2 on left, 0 on right.\ndef probability(theta):\n    return 1 / (1 + np.exp(-theta))\n\n\ndef objective(theta):\n    p = probability(theta)\n    s = np.array([p, 1-p])\n    q = np.array([0.5, 0.5])\n    return -np.sum(s * np.log(s / q)) - 2 * p\n\n\ndef estimators(theta):\n    p = probability(theta)\n    s = np.array([p, 1-p])\n    score = np.array([1-p, -p])\n    immediate_reward = np.log(np.array([0.5, 0.5]) / s)\n    future_reward = np.array([-2.0, 0.0])\n    immediate = np.sum(s * immediate_reward * score)\n    reward_to_go = np.sum(s * (immediate_reward + future_reward) * score)\n    return immediate, reward_to_go\n\n\nfor theta in [0.0, -0.7, 0.9]:\n    eps = 1e-5\n    numerical = (objective(theta+eps) - objective(theta-eps)) / (2*eps)\n    immediate, complete = estimators(theta)\n    assert np.isclose(complete, numerical, atol=1e-8)\n    assert not np.isclose(immediate, numerical, atol=1e-3)\n    print('theta', theta, 'immediate', immediate, 'reward-to-go', complete, 'finite diff', numerical)\nassert np.allclose(estimators(0.0), [0.0, -0.5])\n",
+      "explain": "Đây là một cây hai bước liệt kê chính xác. Conditional KL ở bước hai cố định; chỉ xác suất prefix đổi theo θ. Ví dụ cô lập occupancy term bị bỏ khi detach prefix sampler."
+    }
+  ],
+  "mr3": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đọc ngân sách từ reduction đến bước cập nhật thật"
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ ở bài có 8 response toán, mỗi response 1.600 token, và 8 response instruction, mỗi response 120 token. Tổng token toán là 12.800, instruction là 960, toàn batch là 13.760. Global-token averaging cho toán tỷ phần 12.800/13.760≈93,02%, instruction chỉ 6,98%. Đây là tỷ phần hệ số loss trước khi xét hướng và độ lớn gradient; không phải tuyên bố rằng toán nhận đúng 93% độ thay đổi tham số. Gradient có thể triệt tiêu, optimizer có momentum và hai domain dùng chung nhiều tham số."
+    },
+    {
+      "t": "p",
+      "x": "Để chuyển sang equal-domain averaging, nhân loss mỗi token toán với 13.760/(2×12.800)=0,5375 và instruction với 13.760/(2×960)≈7,1667 trước reduction toàn batch. Khi đó mỗi domain có tổng hệ số bằng một nửa. Equal-response averaging lại cho mỗi response cùng trọng số; nó chỉ trùng equal-domain khi số response/domain bằng nhau. Nếu response trong một domain có độ dài biến thiên mạnh, equal-domain token average vẫn ưu tiên response dài bên trong domain. Vì thế cần ghi cả hai tầng chuẩn hóa thay vì chỉ nói “đã cân bằng”."
+    },
+    {
+      "t": "p",
+      "x": "Nguồn lệch động xuất hiện ngay cả khi token share đã bằng nhau. Giả sử instruction đã gần teacher còn toán còn xa; cấp mỗi domain một nửa ngân sách có thể lãng phí gradient nhỏ ở instruction. Chiều ngược lại, một domain đang plateau vì thiếu supervision không nhất thiết đáng được tăng compute vô hạn. Gap-following phải dựa trên tín hiệu đo tiến bộ có ý nghĩa, cùng một mốc teacher hoặc routed reference, và kiểm soát nhiễu validation. Đây là phân bổ ngân sách thực nghiệm, không phải chứng minh domain có loss lớn nhất luôn nên được ưu tiên."
+    },
+    {
+      "t": "p",
+      "x": "Reward staleness cũng không đồng nghĩa với rollout bất đồng bộ. Ngay trong một trainer đồng bộ, ta có thể tái dùng batch qua nhiều inner updates. Log-ratio teacher/student được tính lúc thu rollout trở thành cũ khi student đổi. Refresh reward làm mới phần student trong tín hiệu, nhưng không khiến prefix cũ trở thành mẫu mới từ student hiện tại. Tách rõ ba việc: đổi reward trên cùng token, dùng importance ratio để hiệu chỉnh action distribution, và thu lại trajectory. Mỗi việc có chi phí và mức sửa sai khác nhau."
+    },
+    {
+      "t": "p",
+      "x": "Một thiết kế kiểm chứng bắt đầu bằng một baseline chỉ thay reduction, giữ cùng seed, prompts, teacher assignment và tổng token. Sau đó thêm lịch phân bổ động, cuối cùng thêm refresh. Log effective token counts sau mask, độ lớn reward, gradient norm/domain và learning curve/domain. Báo cáo cả worst-domain cùng macro-average để tránh một domain lớn che regression của domain nhỏ. Nếu phương pháp tốn thêm teacher forward, cần có baseline được cấp tương đương số teacher query hoặc wall-clock; cùng optimizer steps chưa phải cùng compute."
+    },
+    {
+      "t": "p",
+      "x": "Một phản ví dụ hữu ích là hai domain dùng hai bảng tham số độc lập và Adam gần bất biến với việc nhân gradient bằng một hằng số. Trong trường hợp đó, chênh hệ số loss có thể ít ảnh hưởng hơn toy SGD. Nếu domain sharing mạnh, momentum hoặc BF16 rounding lại có thể đổi kết quả. Khi reduction không cải thiện, không nên kết luận budget vô nghĩa; hãy đo update displacement thực tế và kiểm tra domain có còn nhận gradient sau clipping/masking hay không. Kết luận nghiên cứu phải đi từ phép đo này tới cơ chế, thay vì gán mọi regression cho gradient conflict."
+    }
+  ],
+  "mr4": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Từ xác suất tin cậy đến quyết định cho phép teacher dạy"
+    },
+    {
+      "t": "p",
+      "x": "Một router theo domain trả lời câu hỏi teacher nào thường phù hợp, còn verifier trả lời một ứng viên cụ thể có đạt điều kiện hay không. Hai tín hiệu có thể bất đồng hợp lý. Teacher code mạnh nhất có thể viết sai một chương trình có corner case; teacher toán yếu hơn có thể tình cờ giải đúng. Nếu chỉ dùng thứ hạng trung bình, student nhận cả hai loại supervision như nhau. Eligibility thêm một cổng, nhưng chất lượng cổng phải được đo độc lập với điểm của teacher để tránh vòng tròn “teacher tự tin nên teacher đúng”."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ giả lập có 100 đáp án teacher, trong đó 60 đúng và 40 sai theo một bộ test độc lập. Verifier có sensitivity 90% và specificity 80%. Khi đó nó chấp nhận 54 đáp án đúng và 8 đáp án sai, tổng 62. Precision trong phần được chấp nhận là 54/62≈87,1%, cao hơn tỷ lệ đúng ban đầu 60%, nhưng vẫn còn 12,9% supervision sai. Verifier đồng thời loại 6 đáp án đúng. Những con số này do giả định của ví dụ, không phải kết quả MT-SDPO hay TrustMOPD."
+    },
+    {
+      "t": "p",
+      "x": "Nếu chuyển sang domain mà teacher chỉ đúng 10% trong khi sensitivity và specificity giữ nguyên, verifier chấp nhận 9 đáp án đúng và 18 đáp án sai trên 100 câu. Precision giờ chỉ 9/27≈33,3%. Cùng một verifier có thể trở thành nguồn false eligibility lớn khi base rate đổi. Vì vậy không đủ báo cáo accuracy verifier chung; cần confusion matrix theo domain và kiểu lỗi, cùng calibration trên các ngưỡng thực sự dùng để định tuyến. Đặc biệt, kiểm tra unit test có bao phủ specification hay chỉ kiểm tra ví dụ dễ."
+    },
+    {
+      "t": "p",
+      "x": "Reliability theo teacher displacement là một giả thuyết khác: teacher đã thay đổi so với reference nhiều đến mức nào trên prefix đang xét. Dịch chuyển lớn có thể là dấu hiệu specialization, nhưng cũng có thể là overfitting hoặc reward hacking. Dịch chuyển nhỏ có thể là thiếu tri thức mới, hoặc đơn giản base đã đúng. Muốn dùng proxy này, phải nêu reference, độ đo và phép calibration; sau đó kiểm tra tương quan với correctness trên tập không dùng để xây trọng số. Không nên đổi tên proxy thành “xác suất teacher đúng” nếu chưa hiệu chuẩn."
+    },
+    {
+      "t": "p",
+      "x": "Trong công thức mixture, trọng số không âm cộng bằng 1 bảo đảm target là phân phối hợp lệ, chưa bảo đảm nó tốt. Hai teacher có thể đồng thuận trên một lỗi, hoặc tạo ra continuation không nhất quán khi trộn token cục bộ. Chọn ngẫu nhiên một teacher cho cả response còn giữ tính nhất quán của teacher được chọn nhưng có phương sai giữa response. Với forward KL và trọng số cố định, averaging losses có quan hệ đơn giản với arithmetic mixture; reverse KL tới nhiều teacher lại dẫn tới geometric target sau chuẩn hóa khi các teacher có trọng số dương có common support không rỗng. Ví dụ q₁=(1,0), q₂=(0,1) với hai trọng số dương cho tích geometric bằng0 ở mọi action, nên không có target chuẩn hóa hữu hạn và tổng reverse KL vô hạn. Softmax hữu hạn thường dương, nhưng top-k và hard masking có thể tạo đúng phản ví dụ này. Cần phân biệt đúng phép trộn và support đang dùng."
+    },
+    {
+      "t": "p",
+      "x": "Một thí nghiệm reliability nên có oracle đúng/sai chỉ dùng cho phân tích, hard domain routing, proxy routing và random routing có cùng số teacher query. Đo student sau huấn luyện trên cả domain quen và domain mới, không dùng weighted teacher score làm thay thế. Tách budget verifier khỏi budget distillation; báo cáo số mẫu bị loại, độ đa dạng giảm và chất lượng worst-group. Nếu proxy chỉ thắng khi verifier gần hoàn hảo, kết luận là phương pháp phụ thuộc verifier mạnh, chưa phải cách chung để hợp nhất teacher bất kỳ."
+    }
+  ],
+  "mr5": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Worked example: gradient đồng thuận nhưng update vẫn làm hại một task"
+    },
+    {
+      "t": "p",
+      "x": "Xét hai task có gradient hiện tại g₁=(1,0) và g₂=(0,1). Chúng trực giao nên không có cosine âm. Mixed gradient là (0,5;0,5), và plain SGD đi theo (−0,5;−0,5) sẽ giảm cả hai loss ở bậc nhất. Nhưng giả sử optimizer còn momentum lớn từ batch trước theo hướng âm ở tọa độ đầu; candidate displacement hiện tại có thể là (+0,3;−1). Inner product g₁·Δθ=0,3 dương, tức loss task 1 tăng ở bậc một dù raw gradients hiện tại không xung đột."
+    },
+    {
+      "t": "p",
+      "x": "Chiếu candidate lên half-space g₁·Δθ≤0 cho update (0;−1), đúng như code. Với hai task, còn phải kiểm tra g₂·Δθ=−1≤0. Đây là một trường hợp đơn giản mà một lần chiếu đã đủ. Trong trường hợp tổng quát, chiếu theo constraint thứ hai có thể làm hỏng constraint thứ nhất; thứ tự duyệt domain tạo kết quả khác nhau. Phải phân biệt một heuristic chiếu tuần tự với nghiệm projection tối thiểu khoảng cách dưới toàn bộ ràng buộc. Báo cáo solver, dung sai và chi phí backward/domain khi mô tả phương pháp."
+    },
+    {
+      "t": "p",
+      "x": "Ngay cả khi mọi inner product không dương, loss thật vẫn có thể tăng vì khai triển bậc hai. Với một task có độ cong lớn, số hạng 1/2·ΔθᵀHΔθ đủ lớn để lấn phần giảm bậc một. Cách kiểm tra là chạy nhiều learning rate hoặc scale candidate update, rồi đo loss trước và sau trên chính batch dùng để dựng ràng buộc. Nếu dự đoán bậc một sai ở step lớn nhưng đúng khi scale nhỏ, vấn đề là curvature chứ chưa phải projection sai. Điều kiện cục bộ cũng không bảo đảm held-out accuracy tăng."
+    },
+    {
+      "t": "p",
+      "x": "Adam thêm hai trạng thái: trung bình gradient bậc nhất và trung bình bình phương gradient. Cập nhật đi qua preconditioner theo từng tọa độ, nên một phép scale loss có thể ảnh hưởng lịch sử optimizer khác với chỉ scale learning rate của bước hiện tại. Weight decay trong AdamW còn cộng một displacement riêng. Nếu đo conflict trước decay nhưng áp decay sau projection, update cuối có thể lại vi phạm constraint. Bài thực nghiệm phải nói rõ “candidate update” gồm những thành phần nào và có cập nhật optimizer state bằng gradient đã sửa hay gradient gốc."
+    },
+    {
+      "t": "p",
+      "x": "Precision tạo thêm một tầng quan sát. Một update có thể tồn tại trong master weights FP32 nhưng nhỏ hơn khoảng làm tròn của bản BF16 được dùng trong forward hoặc checkpoint xuất ra. Khi đó log displacement FP32 cho thấy tiến bộ mà loss thực dụng trên rounded weights hầu như không đổi. Cần so master model, cast model và mô hình được nạp lại từ checkpoint ở cùng batch. Không thể quy mọi khác biệt cho optimizer nếu cả định dạng weight lẫn phép reduction đã đổi cùng lúc."
+    },
+    {
+      "t": "p",
+      "x": "Để quy kết cơ chế, chạy một bảng factorial nhỏ: SGD/AdamW × raw-gradient surgery/update projection × FP32/BF16 forward weights. Giữ teacher, prompts và valid-token budget; đo inner products, actual loss changes, norm của bước sửa và tỷ lệ constraint vi phạm sau round-trip checkpoint. Thêm baseline giảm learning rate để kiểm tra phương pháp có chỉ làm update nhỏ hơn. Nếu projection thắng task trung bình nhưng làm worst-domain tệ hơn, phải báo cáo trade-off đó. “Giảm conflict” là một chẩn đoán optimization; muốn tuyên bố chuyển giao năng lực tốt hơn vẫn cần evaluation riêng."
+    },
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Một kiểm tra bổ sung trước khi kết luận"
+    },
+    {
+      "t": "p",
+      "x": "Hãy lưu candidate update trước và sau mọi bước biến đổi, kể cả weight decay và ép kiểu checkpoint. Sau đó tính lại từng inner product trên đúng displacement được commit. Nếu chỉ log gradient đã chiếu nhưng optimizer áp dụng một hướng khác, phép chẩn đoán sẽ báo thành công giả. Khi nhiều constraints gần suy biến, theo dõi cả norm của gradient và dung sai số học để tránh chia cho số gần không. Đây là kiểm tra tính đúng implementation, tách khỏi câu hỏi liệu phương pháp có tăng benchmark hay không."
+    }
+  ],
+  "mr6": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Tính tay target và hiểu phần delta thực sự chứa gì"
+    },
+    {
+      "t": "p",
+      "x": "Trong ví dụ ba token, base có logits (2,0,0), teacher có (2,1,0), student khởi tạo có (0,0,0). Teacher endpoint tương ứng xác suất khoảng (0,665;0,245;0,090). Delta teacher−base là (0,1,0); cộng vào student initialization được target logits (0,1,0), xác suất khoảng (0,212;0,576;0,212). Target mới nhấn mạnh token thứ hai vì đó là hướng teacher đã thay đổi, đồng thời không mang sang sự ưu tiên token đầu vốn thuộc base. Các giá trị này được tính từ softmax, không phải số đo một model thật."
+    },
+    {
+      "t": "p",
+      "x": "Ở cùng không gian token và cùng temperature, công thức còn viết được theo tỷ lệ xác suất: q_delta(v) tỷ lệ với p_S0(v)×p_T(v)/p_B(v), rồi chuẩn hóa trên vocabulary. Các hằng số partition của từng softmax bị hấp thụ vào phép chuẩn hóa cuối. Cách viết này cho thấy target không phải phép trừ hai phân phối xác suất, vốn có thể ra số âm. Nó là một phép nhân likelihood ratio lên student anchor. Khi p_B cực nhỏ ở một token, tỷ lệ có thể lớn và nhạy số học, nên temperature, clipping hoặc calibration đều là quyết định có ảnh hưởng."
+    },
+    {
+      "t": "p",
+      "x": "Delta cũng không phải nhãn “tri thức tốt do RL tạo ra”. Nó chứa mọi thay đổi giữa teacher và base: kiến thức, phong cách, độ dài, reward hacking và cả nhiễu optimization. Muốn gọi một phần là chuyển giao năng lực, phải chứng minh nó liên quan tới metric tác vụ, không chỉ thay đổi logits. Nếu base đã có kiến thức cần thiết mà RL chỉ làm teacher ít verbose hơn, delta có thể chuyển phong cách thay vì kỹ năng. Đây là phản ví dụ để tránh diễn giải teacher−base như bộ lọc chân lý tự động."
+    },
+    {
+      "t": "p",
+      "x": "Common-domain composition và routed-domain có mục tiêu khác nhau. Khi mọi teacher cùng chấm một prefix, có thể cộng nhiều delta vào một target; phải xử lý scaling theo số teacher và độ mạnh từng delta. Khi prompt chỉ được giao một teacher, student học các target khác nhau trên các vùng dữ liệu khác nhau. Trong phased training, target của phase sau có thể kéo ngược phần đã học ở phase trước; trong interleaving, các tín hiệu xuất hiện xen kẽ. Một kết quả về giảm order effect trong phased routing không đủ chứng minh lợi ích tương tự khi interleave."
+    },
+    {
+      "t": "p",
+      "x": "Nên khóa teacher và base pair trước khi chạy đối chứng. Nếu teacher A được RL từ base A mà ta trừ một checkpoint B không tương ứng, delta trộn cả khác biệt pretraining lẫn RL. Nếu student anchor thay đổi theo training thay vì đóng băng, mục tiêu cũng dịch chuyển; đó là thuật toán khác với re-anchor tại initialization. Tương tự, khác tokenizer không cho phép lấy hiệu trực tiếp theo index. Những kiểm tra này có thể thực hiện bằng metadata và unit tests trước khi đầu tư rollout lớn."
+    },
+    {
+      "t": "p",
+      "x": "Thiết kế kiểm chứng tối thiểu gồm endpoint, delta với đúng base, delta với base xáo trộn và student-anchor-only. Dùng cùng route, cùng response prefixes, cùng teacher calls và budget optimizer. Đo task score, KL tới teacher, KL tới anchor và retention theo domain; thử đổi thứ tự phase rồi báo cáo khoảng chênh lớn nhất. Nếu delta chỉ giảm KL tới anchor nhưng không cải thiện task score, kết quả mới chứng minh thay đổi hình học target. Nếu nó bền hơn qua nhiều thứ tự mà không hạ worst-domain, đó mới là bằng chứng phù hợp cho lập luận giảm negative transfer."
+    }
+  ],
+  "mr7": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Worked example: từ chuỗi ký tự đến xác suất sự kiện chung"
+    },
+    {
+      "t": "p",
+      "x": "Teacher tách “unbelievable” thành hai token “un” và “believable”, student tách thành “unbeliev” và “able”. Token đầu teacher là sự kiện dừng ở sau hai ký tự, còn token đầu student bao trùm tám ký tự. Dù cả hai có ID 42 thì không có lý do gì xác suất của chúng đại diện cùng biến cố. Padding hai vector về cùng kích thước chỉ làm phép tính số học chạy được; nó không tạo ra một không gian xác suất chung. Tương tự, so hidden states tại vị trí token thứ hai có thể so hai lượng thông tin ngữ cảnh khác nhau."
+    },
+    {
+      "t": "p",
+      "x": "Một cách an toàn về ngữ nghĩa là chọn văn bản hoàn chỉnh làm đối tượng. Teacher trả chuỗi ký tự, student tokenize lại và tối đa likelihood trên chính các token student. Không cần giữ nguyên số token hoặc vị trí teacher. Tuy nhiên, một sequence teacher sinh không cho biết xác suất của mọi continuation khác, nên hard-target text imitation mất phần soft information. Nếu teacher decoding dùng beam search hay temperature thấp, corpus còn biểu diễn distribution đã qua decoder; không thể gọi mặc nhiên là mẫu không thiên lệch từ phân phối teacher gốc."
+    },
+    {
+      "t": "p",
+      "x": "Nếu muốn tính xác suất một đoạn ký tự chung, phải tính đến mọi đường token hóa có thể sinh ra đoạn đó và điều kiện kết thúc. Với tokenizer tất định dùng khi encode, chuỗi encode chuẩn chỉ là một cách biểu diễn; mô hình sinh có thể có các chuỗi token khác giải mã ra cùng văn bản. Một phép nhân xác suất trên một segmentation không luôn bằng tổng xác suất của sự kiện văn bản. Đây là lý do các phương pháp cross-tokenizer phải nêu rõ đang xấp xỉ text probability, mapping token hay representation alignment."
+    },
+    {
+      "t": "p",
+      "x": "Contextual mapping chọn các cặp hoặc nhóm token tương ứng dựa trên chuỗi và prefix. Chẳng hạn, một token teacher có thể ánh xạ vào vài token student; ta cần xác định teacher distribution được phân bổ ra sao và ở vị trí nào student nhận loss. Không thể chỉ nhân xác suất các subtoken rồi ghép vào một vector softmax mà bỏ qua normalization và các continuation cạnh tranh. Cần đo tỷ lệ không ánh xạ được, collision, vị trí lệch boundary và độ nhạy theo ngôn ngữ hoặc domain, nhất là code, toán và ký tự hiếm."
+    },
+    {
+      "t": "p",
+      "x": "Representation alignment đổi bài toán sang học projector giữa hai không gian hidden states. Nó có thể dùng paired spans thay vì cùng token index, nhưng cần chỉ rõ tầng teacher/student, chiều vector, normalization và cách gộp nhiều token thành một span. Projector có thể hạ MSE mà vẫn bỏ thông tin hữu ích cho hành động tiếp theo. Đó là lý do nên giữ downstream task evaluation và các kiểm tra lexical boundary độc lập với loss alignment. Memory của teacher activations cũng có thể lớn hơn chi phí lưu sampled log-prob vốn quen thuộc trong OPD cùng tokenizer."
+    },
+    {
+      "t": "p",
+      "x": "Một protocol kiểm chứng nên có hai mức: cùng text nhưng tokenizer khớp, rồi cùng backbone/student budget với tokenizer khác. Thêm baseline text-only KD để biết mapping mềm có mang lại lợi ích vượt chi phí không. Giữ dữ liệu và tổng teacher compute, đồng thời báo cáo student tokens vì cùng số ký tự có thể tốn số token rất khác nhau. Kiểm tra trên các chuỗi có nhiều cách segmentation và các tool delimiter bắt buộc. Nếu mapping chỉ tốt trên từ phổ biến nhưng làm sai delimiter, average KL đẹp vẫn có thể đi cùng agent performance giảm mạnh."
+    }
+  ],
+  "mr8": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Retention là một ma trận, không phải một điểm trung bình"
+    },
+    {
+      "t": "p",
+      "x": "Giả sử student học lần lượt domain A, B và C. Sau mỗi phase, đánh giá lại tất cả domain đã gặp, tạo ma trận: hàng là checkpoint, cột là nhiệm vụ. Một số duy nhất ở cuối chỉ cho biết kết quả cuối, không cho biết C làm mất A vào lúc nào hoặc B từng được học tốt đến đâu. Với score càng cao càng tốt, forgetting của A có thể định nghĩa là score tốt nhất sau khi đã học A trừ score A ở checkpoint cuối. Phải ghi rõ định nghĩa và mốc được phép lấy cực đại; nếu tìm cực đại trên test nhiều lần, kết quả bị selection bias."
+    },
+    {
+      "t": "p",
+      "x": "Đọc đúng bảng giả lập trong code: A đạt80 sau phase A, còn73 sau B và61 sau C. Forgetting của A là80−61=19 điểm phần trăm. B đạt76 sau B và còn72 cuối nên mất4 điểm; mean forgetting của hai nhiệm vụ đã học trước phase cuối là(19+4)/2=11,5 điểm, và worst final score là61. Nếu student ban đầu chỉ đạt40 ở A, score cuối61 vẫn tăng so với khởi tạo. “Có quên” và “còn tốt hơn base” có thể cùng đúng. Một báo cáo chỉ nêu mức tăng so với base dễ che mất phần năng lực đã đạt rồi bị mất."
+    },
+    {
+      "t": "p",
+      "x": "Replay dùng lại dữ liệu cũ để nhắc student các trạng thái trước đây. Distillation regularizer thay nhãn cũ bằng phân phối model cũ hoặc teacher cũ. Cả hai cần một phân phối prompt để đánh giá preservation; nếu chỉ replay vài prompt dễ, KL thấp ở đó không chứng minh kỹ năng cũ được giữ trên miền rộng. Dữ liệu cũ có thể không lưu được vì chi phí hoặc quyền truy cập, nên cần ghi rõ rehearsal thật, dữ liệu tổng hợp hay teacher-only access. Đây là các điều kiện bài toán khác nhau, không phải các implementation hoàn toàn thay thế nhau."
+    },
+    {
+      "t": "p",
+      "x": "MOPD thêm khả năng giữ nhiều checkpoint teacher, nhưng teacher availability không tự bảo đảm retention. Nếu phase C không bao giờ query teacher A và optimizer update tác động tham số dùng chung, student vẫn có thể quên A. Nếu query A trên prompt C hoàn toàn ngoài miền, tín hiệu có thể không phản ánh kỹ năng A cần bảo tồn. Lịch chọn prompt, teacher route và target construction cùng quyết định vùng hành vi được neo. Vì vậy “có teacher Self” là một thiết kế cần đo, chưa phải bảo hiểm chống quên."
+    },
+    {
+      "t": "p",
+      "x": "Một phản ví dụ cho metric trung bình: phương pháp X đạt A=90, B=90, C=30, trung bình 70; phương pháp Y đạt 68 trên cả ba, trung bình 68. Nếu C là nhiệm vụ bắt buộc, Y có thể phù hợp hơn dù average thấp. Báo cáo macro-average, worst-domain và từng cột ma trận giúp người đọc tự đánh giá trade-off. Với metric có thang khác nhau, không cộng trực tiếp raw score; chuẩn hóa theo một rule công khai và tránh đổi weights sau khi đã nhìn kết quả."
+    },
+    {
+      "t": "p",
+      "x": "Để kiểm tra order sensitivity, chạy ít nhất các thứ tự A→B→C và C→B→A với cùng ngân sách mỗi domain, cùng teacher snapshots và cùng cách chọn checkpoint. So thêm interleaved training để tách hiệu ứng lịch khỏi bản thân target. Nếu một phương pháp chỉ thắng một thứ tự, cần xem domain cuối có chi phối không. Đánh giá cả model không cập nhật để biết test noise; dùng paired bootstrap theo prompt cho so sánh checkpoint và nhiều training seed cho độ biến thiên optimization. Hai nguồn bất định này khác nhau, không nên trộn vào một error bar mơ hồ."
+    },
+    {
+      "t": "p",
+      "x": "Một kế hoạch retention thực dụng xác định trước kỹ năng bắt buộc phải giữ, mức regression chấp nhận được và chi phí replay tối đa. Trong training, dùng validation nhỏ để chọn lịch và điểm dừng; chỉ dùng test khi recipe đã khóa. Nếu KL trên prompt mới tương quan với forgetting, nó có thể là tín hiệu cảnh báo rẻ, nhưng vẫn cần kiểm tra định kỳ task cũ khi có thể. Kết luận đáng tin là giữ được các kỹ năng đã đo trong protocol đã nêu, không phải student đã đạt khả năng học liên tục vô hạn."
+    }
+  ],
+  "mr9": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Worked example: tách sampling uncertainty khỏi training uncertainty"
+    },
+    {
+      "t": "p",
+      "x": "Một model trả đúng 60 trên 100 prompt và model khác đúng 64 không tự chứng minh mức tăng có ý nghĩa. Hãy lưu đúng/sai trên từng prompt. Nếu bốn câu được cải thiện đều là câu trước đây sai và không câu nào regress, dữ liệu paired khác hẳn trường hợp model mới sửa 20 câu nhưng làm hỏng 16 câu. Cùng chênh trung bình 4 điểm nhưng cấu trúc bất định khác nhau. Bootstrap nên resample prompt theo cặp để giữ tương quan hai model trên cùng bài."
+    },
+    {
+      "t": "p",
+      "x": "Pass@k đo cơ hội có ít nhất một mẫu đúng trong k lần thử theo một sampling protocol. Với n,c,k là số nguyên, 0≤c≤n và1≤k≤n, n mẫu tổng và c mẫu đúng phải được thu bằng cùng một sampler độc lập, cùng policy và quy tắc thành công. Khi k>n−c, quy ước choose(n−c,k)=0. Estimator quen thuộc là 1−choose(n−c,k)/choose(n,k), khi k≤n. Ví dụ n=10, c=2, k=3 thì pass@3 ước lượng bằng 1−56/120≈53,33%. Đây là một ước lượng từ pool mẫu, khác với việc chạy đúng ba mẫu rồi ghi nhận một kết quả nhị phân. Phải giữ temperature, top-p, token budget và verifier như nhau khi so model."
+    },
+    {
+      "t": "p",
+      "x": "Pass@k cũng không đánh giá trực tiếp chất lượng từng bước lý luận. Một mẫu có thể ra đáp án đúng nhờ đoán hoặc nhờ lỗi bù trừ. Nếu claim là cải thiện reasoning correctness, cần annotation hoặc verifier ở mức bước phù hợp, và báo cáo sai số của chính verifier đó. Mặt khác, không lấy pass@k hữu hạn không tăng làm chứng minh không có năng lực mới: sampling có thể bỏ sót vùng xác suất nhỏ, prompt set có thể thiếu loại bài mới và decoder có thể đổi exploration."
+    },
+    {
+      "t": "p",
+      "x": "Training seed đo một nguồn biến thiên khác. Bootstrap một checkpoint không mô phỏng việc huấn luyện lại từ seed khác; nó chỉ ước lượng độ nhạy theo tập prompt dưới model đã cố định. Nếu hai recipe được train mỗi loại một lần, kết luận nhân quả về recipe phải hạn chế. Có thể dùng nhiều seed nhỏ để ước lượng variance rồi một run lớn làm kiểm chứng, nhưng cần phân biệt run để tune với run xác nhận. Đừng gộp các checkpoint của cùng một trajectory thành các seed độc lập."
+    },
+    {
+      "t": "p",
+      "x": "Khi nói phương pháp hiệu quả compute hơn, khóa đơn vị ngân sách trước. Cùng số response không bằng cùng số token khi độ dài đổi. Cùng token không bằng cùng FLOPs khi số teacher hoặc context length đổi. Cùng GPU-hours còn phụ thuộc hardware và utilization. Một bảng tốt có student tokens, teacher forward tokens, optimizer steps, wall-clock và cấu hình máy; không cần một con số duy nhất gánh mọi khía cạnh. Mọi phép chuẩn hóa cost phải có công thức để người khác tính lại."
+    },
+    {
+      "t": "p",
+      "x": "Một nghiên cứu có thể kiểm tra nhiều task, nhiều K và nhiều checkpoint rồi chỉ chọn kết quả đẹp nhất. Cách hạn chế là định trước primary metric và một số secondary metrics, khóa validation/test split và báo cáo tất cả contrast đã hứa. Đối với MOPD, ngoài average còn cần domain regressions và worst-domain. Nếu hiệu ứng chỉ có ở một benchmark nhỏ, trình bày như giả thuyết để tái lập. Sự tái lập phải gồm data hash, code commit, model revision, prompt template, tool environment và quy tắc xử lý lỗi, chứ không chỉ một seed trong file cấu hình."
+    }
+  ],
+  "mr10": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Biến câu chuyện cơ chế thành một nghiên cứu có thể bác bỏ"
+    },
+    {
+      "t": "p",
+      "x": "Một điểm xuất phát cụ thể là instruction domain plateau sớm trong khi toán còn tăng. Observation này chưa chỉ ra nguyên nhân. Có ít nhất ba giả thuyết cạnh tranh: instruction nhận quá ít valid tokens, teacher instruction không đáng tin trên student prefixes, hoặc optimizer update từ toán làm tăng loss instruction. Viết cả ba trước khi chọn phương pháp sẽ giúp tránh thiết kế thí nghiệm chỉ đủ chứng minh ý tưởng đã thích. Với mỗi giả thuyết, nêu một phép đo mà nếu kết quả không xuất hiện thì bạn phải giảm niềm tin vào nó."
+    },
+    {
+      "t": "p",
+      "x": "Với budget imbalance, đo token share sau mask và chạy đối chứng chỉ đổi reduction. Với reliability, giữ route nhưng thay teacher bằng oracle correctness trên một tập nhỏ được kiểm tra độc lập. Với update conflict, đo inner product gradient instruction với displacement thật của optimizer, không chỉ cosine hai raw gradients. Ba diagnostic có thể cùng dương; khi đó chưa biết bottleneck nào giới hạn kết quả cuối. Ablation ladder cần thêm từng can thiệp và có combination để phát hiện tương tác, thay vì chọn một nguyên nhân duy nhất theo trực giác."
+    },
+    {
+      "t": "p",
+      "x": "Worked example: baseline đạt toán 70, instruction 40. Equal-domain reduction cho 68 và 50; reliability weighting cho 71 và 43; kết hợp cho 69 và 52. Đây là số giả lập. Ta chỉ có thể nói cân bằng budget giúp instruction nhiều hơn trong ví dụ, nhưng có cost ở toán. Chưa thể nói phương pháp tổng thể thắng nếu primary metric hoặc ngưỡng regression chưa được chốt. Nếu average hai domain là metric định trước, các mean lần lượt là 55, 59, 57 và 60,5; vẫn cần uncertainty trước khi xếp hạng chắc chắn."
+    },
+    {
+      "t": "p",
+      "x": "Baseline mạnh là một phần của lập luận. Nếu can thiệp chỉ tương đương tăng learning rate cho domain ngắn, phải so với domain-specific scale hoặc sampling đơn giản có cùng budget. Nếu thêm verifier, so với việc dùng budget ấy để lọc dữ liệu hoặc thu thêm rollout. Nếu thêm projection, so với giảm step size. Đây không phải cố tình làm bài toán khó hơn; mục tiêu là xác định phần đóng góp không thể giải thích bằng một thay đổi rẻ hơn đã biết."
+    },
+    {
+      "t": "p",
+      "x": "Novelty có thể nằm ở diagnosis, measurement protocol hoặc một ranh giới thất bại, không nhất thiết ở tên loss mới. Chẳng hạn, chỉ ra rằng một kết luận về raw gradients đảo chiều khi tính BF16 displacement có thể có giá trị nếu phép đo rõ, tái lập và tác động downstream. Phải phân biệt evidence mô tả với causal intervention: tương quan reward stale và regression chưa chứng minh refresh sẽ sửa; cần can thiệp refresh trong khi những yếu tố khác giữ cố định."
+    },
+    {
+      "t": "p",
+      "x": "Bản thảo nên có một claim ledger: mỗi claim gắn với hình, bảng hoặc proof thực sự hỗ trợ nó; ghi cả điều kiện và kết quả âm. Nếu một ablation không ủng hộ cơ chế, sửa claim thay vì giấu thí nghiệm. Viết phương pháp đủ để người khác tính loss, mask, reduction và cập nhật optimizer từ một batch cụ thể. Kết thúc bằng phạm vi đã kiểm tra và giả thuyết còn mở; một bài có kết luận hẹp nhưng chứng cứ chắc thường hữu ích hơn một recipe được quảng bá như giải pháp cho mọi MOPD."
+    }
+  ],
+  "mr11": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "API chỉ trả text: vẫn distill được, nhưng objective đổi"
+    },
+    {
+      "t": "p",
+      "x": "Quyền truy cập teacher có nhiều mức. Mức mạnh nhất trả toàn bộ logits tại mọi prefix; mức hẹp hơn trả top-k hoặc log-prob của token được chỉ định; mức cơ bản chỉ sinh văn bản. API có trường logprobs chưa chắc chấm được chuỗi student tùy ý: nó có thể chỉ trả xác suất trên token teacher tự sinh. Vì vậy trước khi xây estimator, phải kiểm tra API có nhận forced continuation hoặc scoring request không, vocab/tokenizer nào được dùng và có trả log-prob của token ngoài top-k không."
+    },
+    {
+      "t": "p",
+      "x": "Nếu chỉ có text, baseline rõ ràng nhất là sequence imitation: lấy prompt, yêu cầu teacher trả lời, student học cross-entropy trên văn bản đã tokenize lại. Đây là distillation ở mức sequence dù không có soft targets. Nó thường là off-policy về output vì teacher tạo sequence. Có thể lọc bằng verifier để giảm đáp án sai, nhưng khi lọc ta đang học phân phối có điều kiện được chấp nhận, không còn mô phỏng distribution nguyên bản của teacher. Giữ cả rejection rate để biết corpus đã thay đổi bao nhiêu."
+    },
+    {
+      "t": "p",
+      "x": "Muốn lấy supervision trên states của student, trước hết để student tự làm đến một prefix rồi gửi prefix đó cho teacher sửa tiếp hoặc đưa critique. Ví dụ student đã gọi sai tool; teacher có thể chỉ ra cần quay lại và đề xuất hành động tiếp. Dữ liệu này mang tính interactive vì trạng thái đến từ student. Nhưng teacher continuation không cung cấp log-prob cho chính token sai student đã chọn, nên không thể thay trực tiếp vào log(pi_T/pi_S) của OPD sampled-token. Đây là khác estimator, không phải bằng chứng API-only learning bất khả thi."
+    },
+    {
+      "t": "p",
+      "x": "Có thể ước lượng một xác suất từ nhiều teacher samples ở cùng prefix, nhưng cost và bias cần tính. Giả sử một hành động chỉ xuất hiện xác suất 1%. Sau 100 mẫu độc lập, xác suất không thấy lần nào là 0,99^100≈36,6%. Gán empirical probability bằng 0 rồi lấy log tạo −∞ dù xác suất thật dương. Smoothing tránh vô cực nhưng thêm thiên lệch; suy ra đầy đủ next-token distribution của vocab lớn bằng sampling text là cực đắt. Ví dụ này giải thích vì sao text access không tương đương log-prob access."
+    },
+    {
+      "t": "p",
+      "x": "Worked protocol nhỏ: chọn 50 prompt validation, thu một student rollout cho mỗi prompt, chọn một số prefix có lỗi bằng một rule định trước. Query teacher với instruction và serialization cố định để lấy continuation hoặc critique; log input/output tokens và số request thất bại. Tạo tập sửa lỗi và tập teacher-answer thông thường có cùng chi phí query. Huấn luyện hai student từ cùng initialization rồi đánh giá recovery trên lỗi mới cùng khả năng giải nguyên tác vụ. Cần thêm baseline student tự sửa mà không có teacher để tách tác dụng dữ liệu mới khỏi việc chỉ train thêm."
+    },
+    {
+      "t": "p",
+      "x": "Một failure mode quan trọng là teacher không hiểu prefix sai hoặc bị prompt injection trong lịch sử công cụ. Nó có thể tiếp tục hợp lý theo lỗi thay vì sửa, hoặc rò lời giải khiến task trở nên dễ giả tạo. Hãy giữ role boundaries, phân biệt dữ liệu môi trường và chỉ dẫn, đồng thời dùng kiểm chứng độc lập cho output teacher. Không để test answers đi vào training prompts. Khi teacher API đổi phiên bản, ghi model snapshot hoặc thời điểm query và giữ response cache theo điều kiện cho phép để phép so sánh không bị trôi theo dịch vụ."
+    },
+    {
+      "t": "p",
+      "x": "Báo cáo API-only distillation nên nói rõ mục tiêu đã thực hiện: học text teacher, học phản hồi sửa lỗi hay ước lượng preference. Đo student task quality, retention, số teacher queries và tổng token trả phí; không chỉ loss training. Nếu không truy cập được teacher probabilities, giới hạn là chưa tính được cùng token-level reverse-KL estimator, chứ không phải “không thể distill”. Một kết quả âm cũng hữu ích nếu nó chỉ ra query budget nào không đủ để khôi phục rare decisions và cách lựa chọn prefix ảnh hưởng độ phủ supervision."
+    }
+  ],
+  "mr12": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Soft prompt là privileged context cụ thể, không phải teacher miễn phí"
+    },
+    {
+      "t": "p",
+      "x": "Teacher PromptSD có thể hình dung như cùng một backbone nhưng được gắn một dải vector học được ở đầu input. Dải vector không cần tương ứng các từ mà người dùng đọc được; gradient cập nhật embeddings đó trong giai đoạn tạo teacher theo task, còn backbone giữ nguyên. Student trong giai đoạn distillation không nhận dải vector. Đây là bất đối xứng train-time context: teacher có tín hiệu chuyên biệt mà policy triển khai không được dùng, và distillation cố chuyển phần hành vi hữu ích vào student không prompt."
+    },
+    {
+      "t": "p",
+      "x": "Một vòng thực hành gồm ba bước. Trước hết fit prompt trên train split của từng task bằng gold supervision. Tiếp theo đóng băng prompt teachers, để student sinh rollout bằng input thông thường. Cuối cùng cho teacher tương ứng chấm cùng continuation nhưng có soft prefix và cập nhật student theo objective đã chọn. Cần phân biệt hai bộ tham số được tối ưu ở hai giai đoạn, đồng thời lưu snapshot để teacher không vô tình thay đổi cùng student. Nếu teacher và student dùng cùng một module trong code, freeze và detach cần kiểm tra riêng."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ giả lập, backbone không prompt cho token đáp án đúng xác suất 0,2, còn soft-prompt teacher cho 0,6 trên cùng visible prefix. Nếu student sinh token này, log-ratio log(0,6/0,2)=log3≈1,099 tạo hệ số dương cho cập nhật cục bộ. Tuy nhiên nếu student hiếm khi sinh token ấy, supervision sampled-token có độ phủ hạn chế; teacher tốt hơn trên gold prefixes cũng chưa chắc tốt hơn trên prefix student đã lạc. Hãy đo teacher quality ở cả hai loại prefix trước khi kết luận prompt đã tạo chuyên gia đủ mạnh."
+    },
+    {
+      "t": "p",
+      "x": "So sánh công bằng cần baseline nhiều LoRA teachers, một full fine-tuned teacher và self-distillation từ backbone không prompt dưới ngân sách phù hợp. Soft prompt ít tham số trainable không đồng nghĩa forward teacher miễn phí: vẫn chạy backbone trên chuỗi dài hơn vì thêm virtual tokens. Đo thời gian tạo teacher, teacher-query FLOPs, memory và student quality theo từng task. Nếu student cải thiện average mà task khó regress, việc nén teacher chưa thành công đồng đều. Không suy từ bốn task thử nghiệm sang một kho teacher không giới hạn."
+    }
+  ],
+  "mr13": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Vì sao cách chuẩn hóa top-k quyết định gradient"
+    },
+    {
+      "t": "p",
+      "x": "Có hai implementation thường bị gọi chung là top-k distillation. Một cách giữ target teacher trên top-k nhưng tính student log-softmax trên toàn vocabulary. Cách khác cắt cả teacher và student về support rồi chuẩn hóa lại trong support đó. Ở cách đầu, token không nằm trong target vẫn có thể nhận gradient qua mẫu số softmax toàn vocab. Ở cách sau, một logit hoàn toàn ngoài support có thể không xuất hiện trong loss. Vì thế câu “token bị bỏ khỏi teacher top-k nên mất gradient” cần nói rõ đang xét restricted divergence nào."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ forward cross-entropy với target được chuẩn hóa trên top-k nhưng student softmax toàn vocab: gradient ở token tool ngoài target là p_S(tool), vẫn dương và gradient descent sẽ hạ logit tool. Ngược lại, nếu student chỉ softmax trên top-k không chứa tool, loss không phụ thuộc logit tool và đạo hàm theo tọa độ đó bằng 0. Hai cách giữ cùng teacher mass nhưng tạo training dynamics khác nhau. Đây là một unit test nhỏ nên chạy trước khi dùng ví dụ support omission để giải thích một trainer thật."
+    },
+    {
+      "t": "p",
+      "x": "Support union làm một tọa độ được đưa vào loss, nhưng chưa bảo đảm magnitude hoặc sign của gradient bằng full-vocab objective. Việc chuẩn hóa lại và weighting vẫn thay đổi tất cả tọa độ trong support. Một audit đầy đủ lưu gradient reference ở một số prefix nhỏ, so cosine, norm và đặc biệt thành phần action-entry; average cosine cao có thể che sai lệch đúng tọa độ quyết định. Sau đó mới kiểm tra hành vi generation, vì hạ xác suất entry token còn có thể làm giảm required-call recall như số liệu paper đã cảnh báo."
+    },
+    {
+      "t": "p",
+      "x": "Khi báo cáo mức giảm over-calling, ghi rõ đơn vị là phần trăm hay điểm phần trăm, cách gộp seed và mẫu số prompts. Từ 14,2% xuống 3,7% là giảm 10,5 điểm phần trăm; tỷ lệ giảm tương đối khoảng 73,94%, được tính 10,5/14,2. Không gọi đó là tăng task success 73,94%, vì metric này chỉ đo một loại lỗi và chưa trừ chi phí missing required calls. Thiết kế deploy nên chọn operating point trên validation rồi khóa ngưỡng trước test."
+    }
+  ],
+  "mr14": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Từ tổng theo cặp tới phương sai có trọng số"
+    },
+    {
+      "t": "p",
+      "x": "Đặt e_i=z_S,i−z_T,i là sai khác logit tại token i. Sai khác pairwise gap bằng e_i−e_j. Nếu chọn trọng số phân rã w(i,j)=a_i a_j với a không âm và tổng a bằng 1, loss một nửa tổng a_i a_j(e_i−e_j)² bằng tổng a_i e_i² trừ bình phương tổng a_i e_i. Đó là phương sai có trọng số của e. Khai triển bình phương rồi dùng tổng a bằng 1 cho đẳng thức này; không cần dựng ma trận V×V để tính giá trị loss trong trường hợp trọng số này."
+    },
+    {
+      "t": "p",
+      "x": "Ví dụ e=(2,2,2) có weighted variance bằng 0 vì mọi logit chỉ lệch cùng offset. Với e=(2,1,2) và uniform weights, trung bình e là 5/3, mean squared error sau center là [(1/3)²+(−2/3)²+(1/3)²]/3=2/9. Đây là giá trị toy uniform-pair loss theo đúng hệ số một nửa trong bài. Nó kiểm tra được bằng hai implementation: tổng cặp trực tiếp và công thức variance; sai khác chỉ nên ở mức làm tròn số học."
+    },
+    {
+      "t": "p",
+      "x": "Đẳng thức giá trị loss chưa tự quyết định gradient nếu trọng số phụ thuộc student logits. Nếu a được coi hằng số hoặc detach, chỉ đạo hàm phần e. Nếu a được tính lại từ softmax student và cho gradient chảy qua, có thêm đạo hàm của weights. Hai loss có thể cùng scalar value ở một checkpoint nhưng backward khác nhau. Khi tái lập recipe cụ thể của paper, cần đọc đúng weighting, temperature và stop-gradient; không gán toy uniform loss thành đầy đủ phương pháp CSD."
+    },
+    {
+      "t": "p",
+      "x": "Support cũng quyết định khả năng nhận dạng. Nếu chỉ nối một số cặp token với positive weights, loss bằng 0 buộc sai khác e bằng nhau trong từng thành phần liên thông của đồ thị cặp; các thành phần tách rời còn có offset riêng. Vì vậy kết luận “student=teacher+c” đòi đồ thị trọng số kết nối toàn bộ support cần xét. Một ablation hữu ích thay support và giữ tổng budget cặp tương đương, đo cả loss lẫn decision-token fidelity. Common shift invariance là tính chất đại số đúng; hiệu quả task vẫn là câu hỏi thực nghiệm."
+    }
+  ],
+  "u-spurious": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Đối chứng để biết model đang tối ưu reward hay học nhiệm vụ"
+    },
+    {
+      "t": "p",
+      "x": "Một thí nghiệm spurious reward cần so đúng ground truth sau huấn luyện, không chỉ điểm reward đã dùng. Nếu reward luôn bằng 1 cho câu có đúng format, model có thể tăng accuracy thật nhờ thay đổi exploration hoặc format parser, nhưng điều đó không chứng minh correctness supervision vô ích. Hãy giữ prompt set, token budget, base checkpoint và evaluator; so reward đúng/sai, reward đảo, reward ngẫu nhiên và format-only. Log độ dài, entropy, tỷ lệ parser chấp nhận và contamination theo từng điều kiện. Khi hiệu ứng chỉ xuất hiện ở một họ base, giải thích phải phản ánh vai trò năng lực nền và dữ liệu pretraining. Một phản chứng mạnh là đổi sang bài có quy tắc hoặc số liệu mới không thể đoán bằng heuristic format rồi kiểm tra lợi ích còn tồn tại không."
+    }
+  ],
+  "u-scalerl": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Tham số fit là mô tả thực nghiệm, không phải trần bất biến"
+    },
+    {
+      "t": "p",
+      "x": "Trong đường cong minh họa, B điều khiển độ dốc theo log compute, còn C_mid dịch vị trí đường cong và ảnh hưởng lượng compute để đạt một mức score. Vì thế không nên đọc B riêng như toàn bộ hiệu quả compute. Hai recipe cùng A và B nhưng C_mid khác nhau vẫn có thể tốn GPU-hours rất khác. Trần A là tiệm cận của mô hình fit trong regime đo, chưa phải giới hạn toán học của thuật toán khi dữ liệu, model hoặc rollout horizon đổi. Khi chưa quan sát vùng bão hòa, nhiều cặp A và C_mid có thể khớp gần như nhau; cần interval hoặc sensitivity analysis. Một kiểm chứng hữu ích là fit các mốc đầu rồi dự đoán một đoạn chưa dùng để fit, thay vì đánh giá ngoại suy trên chính dữ liệu đã tối ưu tham số."
+    }
+  ],
+  "u-razor": [
+    {
+      "t": "h3",
+      "idx": "",
+      "x": "Giới hạn của KL như tín hiệu cảnh báo quên"
+    },
+    {
+      "t": "p",
+      "x": "KL nhỏ trên prompt nhiệm vụ mới là một diagnostic được kiểm chứng trong các thiết lập của paper, không phải bảo đảm giữ mọi kỹ năng cũ. Hai model có thể gần nhau trên miền mới nhưng khác mạnh ở một miền cũ không giao nhau. Khi còn truy cập được, hãy giữ một tập retention riêng và đo regression trực tiếp. Ví dụ toy trong bài còn cần phân biệt phân phối tái trọng số được dựng bằng công thức với nghiệm mà một optimizer RL thật chắc chắn tìm ra; chúng không đồng nhất nếu không nêu giả định và objective."
+    }
+  ],
+  "learning-science": [
+    {
+      "t": "h3",
+      "x": "Một vòng học có thể kiểm tra: tính KL rồi thay giả định"
+    },
+    {
+      "t": "p",
+      "x": "Bắt đầu bằng một câu hỏi nhỏ: student S=[0,9;0,1] và teacher T=[0,5;0,5] trên cùng hai action. Không mở công thức, hãy giải thích bằng lời “mô hình nào đang lấy kỳ vọng?”. Nếu chưa trả lời được, chỗ thiếu là ý nghĩa của distribution trong tổng, không phải khả năng nhớ tên forward/reverse. Đây là một đơn vị kiến thức đủ nhỏ để sửa rõ ràng trong một phiên học."
+    },
+    {
+      "t": "p",
+      "x": "Tự dựng lại reverse KL: 0,9·log(0,9/0,5)+0,1·log(0,1/0,5)=0,368064 nats. Đổi chiều tổng được 0,5·log(0,5/0,9)+0,5·log(0,5/0,1)=0,510826 nats. Hai số khác nhau vì trọng số và tỉ số đều đổi. Tự kiểm bằng NumPy, rồi giải thích tại sao cả hai phải bằng 0 khi S=T. Việc code ra hai số đúng chưa đủ nếu bạn vẫn nhầm distribution lấy kỳ vọng."
+    },
+    {
+      "t": "p",
+      "x": "Bước transfer là đổi một giả định có chủ đích. Cho teacher xác suất 0 ở action thứ hai trong khi student vẫn gán 0,1: reverse KL trở thành vô hạn theo định nghĩa, thay vì tiếp tục dùng log(0) như một số hữu hạn. Khi chuyển từ categorical tại một prefix sang sequence do student sinh, còn phải xét distribution của prefixes và estimator gradient. Đừng dùng sự đúng của phép tính hai action để khẳng định mọi cách triển khai OPD đều cùng một gradient."
+    },
+    {
+      "t": "p",
+      "x": "Sau một khoảng giãn, dùng số mới S=[0,7;0,3] và tự lập lại quy trình. Ghi rõ bước nào quên, bước nào trả lời nhầm rồi sửa từ nguồn. Bằng chứng bạn cần là một lời giải độc lập có assumption đúng và phép tính kiểm tra được; không phải số chữ, số lần nhấn nút hay một ngưỡng tự chấm chung cho tất cả học viên. Nếu chưa làm được biến thể, quay lại đúng khái niệm bị nhầm thay vì đọc lại cả chương một cách thụ động."
+    }
+  ]
+}

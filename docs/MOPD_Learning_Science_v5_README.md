@@ -4,12 +4,30 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **117 mục điều hướng**, gồm **115 trang nội dung** và hai mục chào mừng/glossary; 115/115 trang nội dung có Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **131 mục điều hướng**, gồm **129 trang nội dung** và hai mục chào mừng/glossary; 129 trang nội dung áp dụng các khối Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
 - **Interleaving:** câu hỏi so sánh bài hiện tại với một bài có liên hệ. Không xem một câu hỏi so sánh tự viết là kiểm định thành thạo.
 - Bổ sung chú giải rằng tiến độ quiz không phải chứng nhận mastery.
+
+## Bổ sung nền tảng RL — 01/12/2026
+
+- Thêm 10 bài R5–R14: bandits/UCB/Thompson, DP/GPI, MC/TD/n-step/traces,
+  tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
+  POMDP, reward shaping và RL evaluation/IS.
+- Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
+- Bộ đếm hiện dùng 127 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS.
+- Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
+  [cách build/test local](LOCAL_DEVELOPMENT.md).
+
+## Rà soát nội dung toàn khóa — 01/12/2026
+
+Đã đọc 125 trang, bổ sung/viết lại 69 bài, sửa nội dung khoa học và 19 mục glossary. Có kiểm tra độ đầy đủ cho 123 bài kiến thức, thực thi toàn bộ ví dụ Python và render công thức bằng KaTeX thật. Xem [phạm vi, bằng chứng và giới hạn rà soát](COURSE_CONTENT_REVIEW.md).
+
+## Nâng cấp thực hành từ kế hoạch
+
+Đã thêm B7/CL1–CL3, mở rộng42 trang,12 lab reference CPU,8 đề cơ chế, hai chuỗi source walkthrough và ba project starter. Inventory hiện129 trang/127 bài có quiz. Theo yêu cầu người dùng, không chạy test suite hoặc lab trong lượt nâng cấp này; các kết quả PASS dưới đây chỉ thuộc snapshot trước. Xem [chi tiết và trạng thái](V5_IMPLEMENTATION_UPDATE.md).
 
 ## Bắt đầu
 
@@ -21,14 +39,17 @@
 6. Cuối bài làm **Learning Studio** v4 và **Delayed Review**; thử tự nhắc trước khi mở rubric.
 7. Lịch ôn xuất hiện trong sidebar **Ôn tập**. Từ Review Hub có thể xuất toàn bộ ghi chú v4 và lịch ôn v5.
 
-## Kiểm tra đã thực hiện
+## Kiểm tra của snapshot trước nâng cấp thực hành
+
+Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản129 trang hiện tại.
 
 - JavaScript toàn trang được biên dịch kiểm tra cú pháp qua Node `vm.Script`: PASS.
-- Headless Chromium: 117 mục menu, kiểm tra 115/115 bài có thể tạo Preflight, Scaffolding, Pause và Review: PASS.
+- Headless Chromium: 127 mục menu, kiểm tra 125/125 bài có thể tạo Preflight, Scaffolding, Pause và Review: PASS.
 - Các trang đại diện LS, GRPO, MOPD, MR14 mở được, không có lỗi JavaScript: PASS.
-- Desktop: lưu baseline, đổi mode Independent, tạo vòng ôn và kiểm tra Hub/schedule với localStorage giả lập: PASS.
+- Desktop/mobile: lưu baseline, đổi mode, tạo vòng ôn, xuất JSON và đọc lại localStorage thật qua reload/persistent Chromium profile: PASS.
 - Mobile 390px: mở MR15 và xác nhận không tràn ngang, JS error=0: PASS.
-- Hạn chế: do môi trường trình duyệt kiểm thử chặn `file://` và HTTP, chưa kiểm chứng lưu trữ xuyên các lần mở browser bằng origin thật; chưa thử các hoạt động của backend đăng nhập thực tế.
+- Suite local sau rà soát: 58 test PASS, 2 test KaTeX skip có chủ đích khi chặn CDN. Lượt CDN thật và kết quả chi tiết được ghi tại `test-results/v5/REPORT.md`.
+- Phạm vi chưa kiểm thử: backend đăng nhập/đồng bộ thực tế và huấn luyện các GPU Labs trên B300/8 GPU.
 
 ## Lưu ý khoa học
 

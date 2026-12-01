@@ -1,0 +1,21 @@
+{
+  "snapshot": "v5-practice-2026-12-01",
+  "html_sha256": "8bbe49fa69ade8f4da3978a0eb03688c074598a1a517cbff42c4b06db7b4583c",
+  "implemented_backlog_tasks": 16,
+  "static_review": {
+    "snapshot": "v5-practice-2026-12-01",
+    "python_files_syntax_parsed": 14,
+    "inline_scripts_syntax_compiled": 1,
+    "method": "Python AST parse and node --check only; no Python lab body, browser, pytest or upstream training executed.",
+    "runtime_test_suite": "NOT_RUN_AT_USER_REQUEST"
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "upstream_training": "NOT_RUN",
+    "gpu_training": "NOT_RUN"
+  },
+  "previous_pass_reports_apply_to": "Previous 125-content-page snapshot only",
+  "git_provenance": "See repository commit history and GitHub Actions deployment for publication provenance."
+}

@@ -1,6 +1,6 @@
 # Đài Quan Sát MOPD — Learning Science Research Notes (v5)
 
-**Ngày rà soát: 27/10/2026.** Đây là ghi chú thiết kế khóa học dựa trên các công trình learning sciences và cognitive psychology. Đừng diễn giải nó như một thử nghiệm chứng minh rằng website v5 tốt hơn v4: chưa có RCT hay kết quả học tập của học viên trên chính sản phẩm.
+**Ngày rà soát nền tảng learning science: 27/10/2026.** Cập nhật curriculum ngày 01/12/2026: thêm R5–R14, hiện có 125 trang nội dung; xem [bản rà soát RL](RL_FUNDAMENTALS_AUDIT.md). Đây là ghi chú thiết kế khóa học dựa trên các công trình learning sciences và cognitive psychology. Đừng diễn giải nó như một thử nghiệm chứng minh rằng website v5 tốt hơn v4: chưa có RCT hay kết quả học tập của học viên trên chính sản phẩm.
 
 ## Luận điểm thiết kế
 
@@ -29,7 +29,7 @@ Một người đọc paper rất trôi chảy không mặc nhiên có retention
 | Hattie & Timperley 2007 | Feedback về goal, current status, next steps | Criteria lấy từ learning objectives và summary của bài | Rubric không chấm đúng/sai tự động |
 | NRC 2000 | Deep structured understanding cần cho transfer | Liên hệ cross-topic, đổi assumptions, thử code | Transfer phải đo bằng bài mới, không nhắc lại nguyên văn |
 
-## Chu kỳ triển khai ở **mỗi bài** (115 bài có nội dung)
+## Chu kỳ triển khai ở **mỗi bài** (125 trang có nội dung)
 
 **Trước khi đọc (Preflight):**
 - Viết những gì đã biết trước khi đọc; có thể ghi “chưa biết”.
