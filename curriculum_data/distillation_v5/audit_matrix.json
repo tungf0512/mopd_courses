@@ -1,0 +1,265 @@
+{
+  "snapshot": "v5-distillation-foundations-2026-12-02",
+  "baseline": "v5-rlhf-foundations-2026-12-02",
+  "method": "Read OPD/MOPD and related MR lesson content/coverage plus selected original papers and official documentation. Not an exhaustive frontier benchmark fact audit; no tests or labs run.",
+  "concepts": [
+    {
+      "concept": "Fixed-prefix KD objective and temperature",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "id": "mr1",
+          "title": "MR1 · Từ imitation learning đến policy distillation",
+          "headings": [
+            "Những bài toán khác nhau dễ bị gọi chung là distillation",
+            "Vì sao behavior cloning có thể bị lỗi tích lũy?",
+            "Bản đồ liên hệ và giới hạn của từng phương pháp",
+            "Hinton KD: soft targets, temperature và gradient scale",
+            "Nối chính xác DAgger → MiniLLM → GKD",
+            "Một quyết định sai làm lộ sự khác nhau giữa các họ KD",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "kl",
+          "title": "Reverse KL và Forward KL",
+          "headings": [
+            "Thí nghiệm: khớp một phân phối phức tạp",
+            "Mean-seeking vs mode-seeking",
+            "Vì sao reverse KL thường phù hợp — và giới hạn",
+            "Gốc rễ: kỳ vọng được lấy theo ai?",
+            "Zero-avoiding và zero-forcing",
+            "KL trên cả từ điển hay tại token được lấy mẫu?",
+            "Họ divergence rộng hơn",
+            "KL đóng nhiều vai trò khác nhau trong post-training",
+            "Bổ sung 2026: on-policy states KHÔNG đồng nghĩa reverse KL",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "mr14",
+          "title": "MR14 · Concrete Score Distillation (ICLR 2026)",
+          "headings": [
+            "Softmax không định danh absolute logit offset",
+            "CSD: bình phương sai lệch pairwise logit gaps",
+            "Nên so sánh ba objective nào?",
+            "Chi phí và giới hạn cần đọc kỹ",
+            "Research assignment: kết hợp với on-policy prefixes",
+            "Từ tổng theo cặp tới phương sai có trọng số"
+          ]
+        }
+      ],
+      "gap": "Temperature and CE/KL are covered, but no connected two-token worked derivation of CE−entropy, T² gradients, log-space and reduction contracts.",
+      "new_lesson_id": "kd-distributions",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "OPD computational graph and sparse MOPD loss",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "id": "opd",
+          "title": "Từ GRPO đến On-Policy Distillation",
+          "headings": [
+            "Phép thay thế",
+            "Vì sao \"on-policy\"? Và vì sao group size = 1?",
+            "On-policy vs off-policy distillation",
+            "Chứng minh: OPD chính là policy gradient của reverse KL",
+            "Mật độ tín hiệu: vì sao một mẫu là đủ",
+            "Ví dụ tính tay",
+            "Những điều kiện và lựa chọn khi triển khai",
+            "Giới hạn: khớp teacher không đồng nghĩa tối ưu task reward",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "mr2",
+          "title": "MR2 · Phân phối trạng thái và hình học KL",
+          "headings": [
+            "Ma trận 2×2: data distribution và divergence",
+            "Hai phát biểu phải kèm điều kiện",
+            "Worked example: giá trị KL tách được nhưng gradient chưa tách xong",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "mr13",
+          "title": "MR13 · When Top-K Misses the Decision",
+          "headings": [
+            "Trường hợp sai: teacher top-K che mất token student đánh giá quá cao",
+            "Điểm chính trong paper: một audit có tính nhân quả nhưng giới hạn",
+            "Ba tầng can thiệp không nên đánh đồng",
+            "Research assignment: support fidelity và action fidelity",
+            "Vì sao cách chuẩn hóa top-k quyết định gradient"
+          ]
+        }
+      ],
+      "gap": "Sequence occupancy already has a worked example; missing a unified logits/score/detach walkthrough and generalized sparse Eq.5 versus renormalized restricted KL.",
+      "new_lesson_id": "kd-estimators",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "Multiple-teacher target semantics",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "id": "mopd",
+          "title": "MOPD: Từ một thầy đến nhiều thầy · Research Edition",
+          "headings": [
+            "Hai vai trò của MOPD",
+            "Bức tranh 5 mô hình",
+            "Gốc rễ: bài toán bập bênh giữa các năng lực",
+            "Định tuyến teacher: \"nhiều thầy\" nghĩa là gì",
+            "Teacher \"Self\": một chiếc neo an toàn",
+            "Khi học trò vượt thầy: kết hợp với outcome reward",
+            "Ai là thầy tốt nhất?",
+            "Đặt MOPD ở đâu trong pipeline",
+            "Những câu hỏi còn mở",
+            "MOPD không tự bảo đảm giữ được mọi năng lực"
+          ]
+        },
+        {
+          "id": "mr4",
+          "title": "MR4 · Teacher Reliability, Routing & Verification",
+          "headings": [
+            "Teacher giỏi trung bình vẫn có thể sai trên câu cụ thể",
+            "Reliability proxy ≠ correctness",
+            "Từ xác suất tin cậy đến quyết định cho phép teacher dạy",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Hard/soft routing and pooling/support caveats exist, but no full KL identities, numeric arithmetic/geometric comparison or sequence-mixture posterior example.",
+      "new_lesson_id": "kd-mixtures",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "Teacher scoring and provenance",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "id": "opd",
+          "title": "Từ GRPO đến On-Policy Distillation",
+          "headings": [
+            "Phép thay thế",
+            "Vì sao \"on-policy\"? Và vì sao group size = 1?",
+            "On-policy vs off-policy distillation",
+            "Chứng minh: OPD chính là policy gradient của reverse KL",
+            "Mật độ tín hiệu: vì sao một mẫu là đủ",
+            "Ví dụ tính tay",
+            "Những điều kiện và lựa chọn khi triển khai",
+            "Giới hạn: khớp teacher không đồng nghĩa tối ưu task reward",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "icepop",
+          "title": "Khoảng cách Train–Inference & IcePop",
+          "headings": [
+            "IcePop: vứt bỏ những cập nhật nhiễu nhất",
+            "Gốc rễ: độ lệch đến từ đâu",
+            "Vì sao sai khác nhỏ vẫn nguy hiểm",
+            "Nguồn gốc và cơ chế chính xác",
+            "Ví dụ tính tay",
+            "So sánh các cách xử lý độ lệch",
+            "Theo dõi độ lệch khi huấn luyện",
+            "Hướng tiếp theo: KPop",
+            "Trace train–inference mismatch bằng một record có provenance"
+          ]
+        },
+        {
+          "id": "mr7",
+          "title": "MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation",
+          "headings": [
+            "Không gian sự kiện phải khớp",
+            "Ba họ lời giải",
+            "Worked example: từ chuỗi ký tự đến xác suất sự kiện chung",
+            "Cross-tokenizer project phải khóa đơn vị và alignment"
+          ]
+        },
+        {
+          "id": "mr11",
+          "title": "MR11 · Black-Box / API-Only Distillation",
+          "headings": [
+            "Bốn mức teacher access",
+            "Finite teacher-query budget và giới hạn thống kê",
+            "Research assignment: cost–quality frontier",
+            "API chỉ trả text: vẫn distill được, nhưng objective đổi"
+          ]
+        },
+        {
+          "id": "mr12",
+          "title": "MR12 · One Student, Many Teachers: PromptSD",
+          "headings": [
+            "Ba cách trao lợi thế thông tin cho teacher",
+            "On-policy student distillation: hai giai đoạn tách bạch",
+            "Báo cáo thực nghiệm và giới hạn",
+            "Research exercises & falsification",
+            "Soft prompt là privileged context cụ thể, không phải teacher miễn phí"
+          ]
+        }
+      ],
+      "gap": "Access, mismatch and privileged context are discussed; missing a self-contained shift/mask/EOS scoring contract and explicit frozen/live Self/cache conditions.",
+      "new_lesson_id": "kd-contracts",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "Capacity and evidence of distillation transfer",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "id": "mr2",
+          "title": "MR2 · Phân phối trạng thái và hình học KL",
+          "headings": [
+            "Ma trận 2×2: data distribution và divergence",
+            "Hai phát biểu phải kèm điều kiện",
+            "Worked example: giá trị KL tách được nhưng gradient chưa tách xong",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "mr3",
+          "title": "MR3 · MOPD Failure Modes và ngân sách tối ưu",
+          "headings": [
+            "Benchmark: con số có bối cảnh",
+            "Token budget là một quyết định thiết kế objective",
+            "Ba nguồn lệch cần kiểm chứng riêng",
+            "Đọc ngân sách từ reduction đến bước cập nhật thật",
+            "Bắt đầu failure analysis từ một baseline nhỏ"
+          ]
+        },
+        {
+          "id": "mr8",
+          "title": "MR8 · Continual Learning và Capability Retention",
+          "headings": [
+            "Stability–plasticity là vấn đề đo được",
+            "Thiết kế ablation",
+            "Retention là một ma trận, không phải một điểm trung bình",
+            "Retention project: ghi cả lịch sử và một giới hạn năng lực có chủ đích",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "id": "mr9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "headings": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng",
+            "Worked example: tách sampling uncertainty khỏi training uncertainty",
+            "Hồ sơ kết quả: tách điều đã làm khỏi điều định làm",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Capacity and evaluation are discussed; missing a solvable constrained-family projection tying approximation, coverage, optimization and task metrics together.",
+      "new_lesson_id": "kd-capacity",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
+  ]
+}

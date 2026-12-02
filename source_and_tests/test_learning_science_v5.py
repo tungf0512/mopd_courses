@@ -38,5 +38,5 @@ def test_all_lessons_render(page, viewport):
     assert result["failures"] == []
     # Compare stable IDs without coupling the audit CSV to editorial menu order.
     assert set(result["ids"]) == set(expected_ids)
-    assert len(result["ids"]) == len(set(result["ids"])) == len(expected_ids) == 142
-    assert result["navigationCount"] == 144
+    assert len(result["ids"]) == len(set(result["ids"])) == len(expected_ids) == 147
+    assert result["navigationCount"] == 149

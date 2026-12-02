@@ -1,0 +1,8 @@
+{
+  "kd-distributions": [
+    {"video":"lec0","why":"ôn cross-entropy và KL trước khi suy loss distillation; ví dụ temperature được triển khai trong bài này.","question":"CE và KL trừ nhau bởi đại lượng nào, và khi nào phần đó không phụ thuộc student?"}
+  ],
+  "kd-estimators": [
+    {"video":"lec7","why":"nối on-policy distillation với synthetic-data post-training; đọc kèm đính chính sampled KL.","question":"Một sampled log-ratio đúng giá trị kỳ vọng đã đủ chứng minh code có đúng gradient chưa?"}
+  ]
+}

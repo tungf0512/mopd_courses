@@ -16,5 +16,6 @@
     "video_playback": "NOT_VERIFIED"
   },
   "source_review": "Selected primary-source passages and original finite worked examples; no exhaustive scientific correctness or full-video certification.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not the current RLHF foundations update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not the current RLHF foundations update.",
+  "superseded_by": "curriculum_data/distillation_v5/release_status.json"
 }

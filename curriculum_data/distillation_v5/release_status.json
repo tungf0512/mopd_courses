@@ -1,0 +1,21 @@
+{
+  "snapshot": "v5-distillation-foundations-2026-12-02",
+  "html_sha256": "bc76057a0d8f61e9e5babbd82c9219d5bc5ad1bcb4ced5c24ca5fc9d4e27759d",
+  "static_review": {
+    "python_files_syntax_parsed": 10,
+    "modified_embedded_python_examples_syntax_parsed": 2,
+    "inline_scripts_syntax_compiled": 1,
+    "method": "HTML build, Python AST and JSON parse, node --check, git diff --check. No lab body, inline JavaScript execution, browser, test suite or training executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "teacher_model_calls": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected primary-source passages, official framework documentation, original finite worked examples, and checked MiMo Table 7/section 4.4. No exhaustive scientific certification or full frontier-report/video audit.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not the current distillation foundations update."
+}

@@ -11,6 +11,7 @@ from review_content_v5 import reviewed_html
 from practical_curriculum_v5 import practical_html
 from rlvr_curriculum_v5 import rlvr_html
 from rlhf_curriculum_v5 import rlhf_html
+from distillation_curriculum_v5 import distillation_html
 
 
 def build_html(s: str) -> str:
@@ -241,7 +242,7 @@ function scUpdateHub(){
     # title and notes
     s=s.replace('Learning Studio v4 — Feynman · First Principles · Synthetic Mastery','Learning Science v5 — Retrieval · Feedback · Spacing · Transfer')
     s=s.replace('114 trang có Learning Studio','114 trang có Learning Studio')
-    return rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s))))))
+    return distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))
 
 
 def main() -> None:

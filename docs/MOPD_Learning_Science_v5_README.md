@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **144 mục điều hướng**, gồm **142 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **149 mục điều hướng**, gồm **147 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 140 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6 và HF1–HF7.
+- Bộ đếm hiện dùng 145 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7 và KD1–KD5.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -33,9 +33,15 @@
 
 Thêm VR1–VR6 với objective, verifier, recipe/dữ liệu, estimator, rollout/DAPO và evaluation/capstone. Có 6 lab CPU, 24 quiz và 18 prompt Learning Studio mới. Gắn 14 bài giảng chính cùng Q&A đính chính của Nathan Lambert theo chủ đề vào29 bài, kèm mục tiêu xem và câu hỏi truy hồi. Inventory mới135 trang/133 bài có quiz. Đã build và kiểm cú pháp; chưa chạy suite/lab hoặc xác nhận playback của từng video. [Báo cáo](RLVR_RLHF_UPDATE.md) · [Video guide](NATHAN_LAMBERT_VIDEO_GUIDE.md).
 
-## Bắt đầu
+## Nền tảng RLHF — 02/12/2026
 
-Đợt mới nhất bổ sung **HF1–HF7 — Nền tảng RLHF**: preference data/người chấm, reward modeling/calibration, KL objective, token PPO batch, selection/optimization, RLAIF/Constitutional AI và evaluation. Có7 lab CPU,28 quiz,21 prompt mới cùng38 chỉnh sửa trong4 bài cũ. [Báo cáo và giới hạn kiểm tra](RLHF_FUNDAMENTALS_AUDIT.md). Không chạy test hoặc lab cho snapshot này.
+Đã bổ sung **HF1–HF7 — Nền tảng RLHF**: preference data/người chấm, reward modeling/calibration, KL objective, token PPO batch, selection/optimization, RLAIF/Constitutional AI và evaluation. Có7 lab CPU,28 quiz,21 prompt mới cùng38 chỉnh sửa trong4 bài cũ. [Báo cáo và giới hạn kiểm tra](RLHF_FUNDAMENTALS_AUDIT.md). Không chạy test hoặc lab cho snapshot này.
+
+## Nền tảng distillation, OPD/MOPD — 02/12/2026
+
+Thêm **KD1–KD5** về soft targets/temperature, OPD gradients và sparse losses, arithmetic/geometric teacher pooling, hợp đồng chấm rollout, capacity và transfer. Có **5 lab CPU, 20 câu quiz, 15 prompt** và 75 chỉnh sửa có guard trong OPD/MOPD cùng các mục nguồn liên quan. Inventory hiện có 147 trang nội dung/145 bài có quiz; video được gắn vào 38 bài. Đã build và kiểm cú pháp, không chạy test/lab. [Báo cáo và nguồn đối chiếu](DISTILLATION_FUNDAMENTALS_AUDIT.md).
+
+## Bắt đầu
 
 1. Mở `mopd-course-research-edition-v5-learning-science.html` bằng trình duyệt hiện đại. Các thư viện ngoài (fonts, KaTeX) cần mạng để tải lần đầu; text content hoạt động kể cả khi thiếu font.
 2. Vào **HS → LS Learning Science** để đọc cơ sở phương pháp.
@@ -47,7 +53,7 @@ Thêm VR1–VR6 với objective, verifier, recipe/dữ liệu, estimator, rollou
 
 ## Kiểm tra của snapshot trước nâng cấp thực hành
 
-Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản142 trang hiện tại.
+Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản147 trang hiện tại.
 
 - JavaScript toàn trang được biên dịch kiểm tra cú pháp qua Node `vm.Script`: PASS.
 - Headless Chromium: 127 mục menu, kiểm tra 125/125 bài có thể tạo Preflight, Scaffolding, Pause và Review: PASS.

@@ -1,6 +1,6 @@
 # Rà soát và bổ sung nền tảng Reinforcement Learning cho v5
 
-> Hồ sơ lịch sử trước nâng cấp thực hành. Bản hiện tại có142 trang/140 bài có quiz; xem [trạng thái nền tảng RLHF mới](RLHF_FUNDAMENTALS_AUDIT.md). Kết quả chạy trước đây không được gán sang snapshot mới.
+> Hồ sơ lịch sử trước nâng cấp thực hành. Bản hiện tại có 147 trang/145 bài có quiz; xem [nền tảng distillation mới](DISTILLATION_FUNDAMENTALS_AUDIT.md). Kết quả chạy trước đây không được gán sang snapshot mới.
 
 Ngày: 01/12/2026. Phạm vi: kiến thức nền để đọc, triển khai và đánh giá các nhánh
 RL đã xuất hiện trong khóa MOPD; không tuyên bố bao phủ toàn bộ nghiên cứu RL.

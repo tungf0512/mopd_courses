@@ -1,6 +1,6 @@
 # Rà soát toàn bộ nội dung MOPD v5 — 01/12/2026
 
-> Hồ sơ lịch sử trước nâng cấp thực hành. Bản hiện tại có142 trang/140 bài có quiz; xem [trạng thái nền tảng RLHF mới](RLHF_FUNDAMENTALS_AUDIT.md). Kết quả chạy trước đây không được gán sang snapshot mới.
+> Hồ sơ lịch sử trước nâng cấp thực hành. Bản hiện tại có 147 trang/145 bài có quiz; xem [nền tảng distillation mới](DISTILLATION_FUNDAMENTALS_AUDIT.md). Kết quả chạy trước đây không được gán sang snapshot mới.
 
 Đã đọc toàn bộ **125 trang nội dung**, gồm **123 bài có quiz** và hai trang định hướng/tài nguyên. Đã bổ sung hoặc viết lại **69 bài**, sửa diễn giải, ví dụ, code, quiz, nguồn và glossary. Bản v0–v4 không bị thay đổi.
 

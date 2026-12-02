@@ -4,15 +4,18 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **142 trang nội dung**, bộ đếm **140 bài có quiz**, gồm R5–R14, **VR1–VR6 về RLVR** và **HF1–HF7 về nền tảng RLHF**. Xem [rà soát/bổ sung RLHF](docs/RLHF_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **147 trang nội dung**, bộ đếm **145 bài có quiz**, gồm R5–R14, **VR1–VR6 về RLVR**, **HF1–HF7 về nền tảng RLHF** và **KD1–KD5 về nền tảng distillation, OPD/MOPD**. Xem [rà soát distillation mới nhất](docs/DISTILLATION_FUNDAMENTALS_AUDIT.md).
 
-Đợt RLHF mới thêm7 bài,7 lab CPU,28 câu quiz và sửa38 mục nội dung/quiz trong4 bài liên quan. Video Nathan Lambert đã được gắn vào36 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**. [Đợt RLVR/video trước](docs/RLVR_RLHF_UPDATE.md).
+Đợt distillation thêm **5 bài, 5 lab CPU, 20 câu quiz và 15 prompt Learning Studio**, cùng 75 chỉnh sửa có guard trong OPD/MOPD và các mục nguồn liên quan. Nội dung làm rõ soft targets/temperature, gradient/stop-gradient, nhiều teacher, hợp đồng chấm rollout và giới hạn năng lực student. Video Nathan Lambert hiện được gắn vào 38 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
+
+Đợt trước đã [bổ sung HF1–HF7](docs/RLHF_FUNDAMENTALS_AUDIT.md) với 7 lab CPU, 28 câu quiz và sửa 38 mục nội dung/quiz trong 4 bài liên quan. [Đợt RLVR/video](docs/RLVR_RLHF_UPDATE.md).
 
 Ở snapshot trước, đã [rà soát toàn bộ nội dung v5](docs/COURSE_CONTENT_REVIEW.md), mở rộng 69 bài và bổ sung kiểm tra độ đầy đủ, công thức, ví dụ Python.
 
 Đã [triển khai kế hoạch cải thiện nội dung](docs/V5_IMPLEMENTATION_UPDATE.md): thêm B7/CL1–CL3, mở rộng 42 trang, 12 lab mới và các bài tập/source walkthrough/project. **Bản cập nhật này không chạy bộ test theo yêu cầu.** [Kế hoạch](docs/CONTENT_IMPROVEMENT_PLAN.md) · [Backlog 16 đầu việc](curriculum_data/MOPD_v5_Improvement_Backlog.csv).
 
 Thư mục:
+
 - `latest/` — website phiên bản mới nhất, có Learning Science v5.
 - `versions/` — bản gốc và các phiên bản Research Edition v1–v4 để đối chiếu.
 - `docs/` — README các phiên bản và Learning Science research notes.

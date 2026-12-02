@@ -1,0 +1,1018 @@
+[
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "OPD là \"phép biến hình\" trung tâm của khoá học: chỉ đổi <b>một dòng</b> — công thức advantage — là vòng lặp GRPO trở thành distillation với tín hiệu dày theo từng token. Bài này chứng minh vì sao phép thay thế đó đúng về mặt toán học (nó cho gradient reverse KL tại prefix cố định; bản immediate-token là một semi-gradient khi prefix do policy sinh), vì sao nó giải quyết được exposure bias của SFT, và những giới hạn cần biết trước khi áp dụng trên hệ thống thật.",
+    "new": "OPD học từ teacher trên những prefix do student tạo hoặc có tham gia tạo. Một nhánh sampled-token có thể tái dùng hạ tầng GRPO/PPO với hệ số log teacher/student; các phương pháp khác dùng conditional full-vocabulary losses hoặc sequence estimators. Bài này phân biệt gradient ở prefix cố định, local updates và sequence objectives, đồng thời nêu giới hạn về coverage, teacher access và task quality.",
+    "reason": "Do not define all OPD as a one-line GRPO change or a complete exposure-bias cure."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      1
+    ],
+    "old": "Giải thích vì sao OPD cho nhiều thông tin trên mỗi mẫu hơn hẳn outcome reward, nên chỉ cần G = 1.",
+    "new": "Giải thích supervision theo token và vì sao một sampled log-ratio tính được với G=1; không suy ra một mẫu đủ chính xác hay luôn tối ưu compute.",
+    "reason": "A well-defined estimator does not guarantee low variance or best throughput."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "<mark>On-Policy Distillation (OPD)</mark> lấy đúng vòng lặp GRPO ở Chương 2, và <b>chỉ thay một thứ duy nhất</b>: thay advantage (vốn đến từ điểm thưởng nhóm) bằng <b>reverse KL giữa student và teacher</b>.",
+    "new": "Một biến thể OPD dùng student rollouts rồi lấy teacher log-probs tại cùng prefix để dựng hệ số sampled-token A=sg[logπT−logπS]. Có thể đưa hệ số này vào một GRPO/PPO-style surrogate, nhưng KL value, estimator và toàn bộ algorithm không đồng nhất. GKD còn có các conditional divergence choices; MiniLLM xử lý sequence gradients và các kỹ thuật ổn định riêng.",
+    "reason": "Separate feedback, estimator and optimizer; sampled coefficient is not the entire KL."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Phép thay thế",
+    "new": "Một nhánh sampled-token: tái sử dụng surrogate có điều kiện",
+    "reason": "Scope the section to an implementation family."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "read",
+      0,
+      "d"
+    ],
+    "old": "Advantage cho token $t$ của câu $i$ — điền vào ĐÚNG chỗ advantage trong khung PPO/GRPO (R4).",
+    "new": "Hệ số tại token t theo một nhánh sampled-token. Ghi snapshot student/refresh rule, rồi đưa nó vào surrogate đã định; không mặc nhiên là advantage của mọi OPD objective.",
+    "reason": "Clarify snapshot and estimator semantics."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "read",
+      4,
+      "d"
+    ],
+    "old": "Stop-gradient — coi như hằng số khi đạo hàm (chỉ dùng làm hệ số thưởng, không backprop qua teacher).",
+    "new": "Stop-gradient của toàn hệ số khi dùng score surrogate; không chỉ tắt gradient teacher mà còn tránh lấy thêm đạo hàm qua student log-prob bên trong hệ số.",
+    "reason": "Teacher freezing alone is not the same as detaching the full coefficient."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "whole"
+    ],
+    "old": "Advantage mỗi token = teacher \"tán thành\" token đó hơn hay kém student bao nhiêu. Nó thay thế hoàn toàn advantage-theo-reward của GRPO.",
+    "new": "Hệ số logπT−logπS cho biết teacher/student log-probs khác nhau tại action đã chọn. Kỳ vọng theo đúng student ở prefix cố định là negative conditional reverse KL; một sample không bằng cả KL. Nó có thể thay group-centered reward trong một surrogate cụ thể, nhưng không định nghĩa duy nhất mọi thuật toán OPD.",
+    "reason": "State the fixed-prefix expectation and remove a full-algorithm identity."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "origin"
+    ],
+    "old": "Nhớ R2–R4: ô \"advantage\" trong PPO/GRPO nhận <i>bất kỳ</i> tín hiệu \"hơn/kém baseline\" nào. Cú hích của OPD là nhét vào đó một reverse-KL theo token, biến \"chưng cất\" thành một bài RL mà teacher đóng vai hàm thưởng — nhờ vậy toàn bộ hạ tầng GRPO được tái dùng gần như nguyên vẹn.",
+    "new": "Thinking Machines Lab trình bày một sampled-token implementation; GKD và MiniLLM cho các choices khác về divergence, sampling và gradient. Tái sử dụng hạ tầng RL không tự chứng minh các estimators có cùng objective. Xem KD2 để suy fixed-prefix gradients và sequence caveats.",
+    "reason": "Use sources for their actual scope instead of an arbitrary-advantage argument."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "Cơ chế rất trực quan: <b>khi teacher gán xác suất cao hơn student</b> cho một token → log dương → advantage dương → gradient đẩy student <i>tăng</i> token đó. Ngược lại, teacher gán thấp hơn → advantage âm → đẩy <i>xuống</i>. Teacher trở thành <mark>phần thưởng dày đặc theo từng token</mark>.",
+    "new": "Với A=logπT−logπS, teacher probability cao hơn cho A dương. Term score-surrogate riêng có hướng ưu tiên tăng log-prob action đó trong một small-step analysis; A âm thì ngược lại. Gradient từ các positions khác, clipping, shared parameters và optimizer có thể đổi probability sau step thực tế. Không xem dấu một coefficient là bảo đảm hành vi toàn model.",
+    "reason": "Scope a local score direction rather than promising an unconditional probability change."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Học lái xe kiểu off-policy = xem thầy lái và học thuộc từng động tác của thầy. Học kiểu on-policy = <b>bạn tự cầm lái</b>, còn thầy ngồi cạnh và mỗi giây lại nói \"chỗ này nên nghiêng về X hơn\". Bạn được sửa trên chính những khúc cua bạn thật sự phải xử lý — nên học nhanh và bám sát thực tế hơn nhiều.",
+    "new": "Ví dụ lái xe: học từ demonstrations là xem expert chạy qua những trạng thái của expert; interactive supervision hỏi expert tại trạng thái learner gặp. Nó có thể giảm một dạng distribution mismatch, nhưng expert có thể không sửa được mọi trạng thái sai, và hiệu quả học/compute vẫn cần đo. Đây là ví dụ về nguồn trạng thái, không quyết định chiều KL.",
+    "reason": "Qualify the analogy and decouple state source from divergence."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "Có hai họ distillation, phân biệt bởi <b>ai sinh ra dữ liệu để học</b>:",
+    "new": "Một trục phân loại quan trọng là nguồn prefix: teacher/dataset, student hoặc một mixture đã định. Trục khác là target/loss, nên không gắn cố định on-policy với reverse KL hoặc mọi off-policy KD với forward KL.",
+    "reason": "Avoid a false exhaustive binary taxonomy."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      12,
+      "cards",
+      1,
+      "h"
+    ],
+    "old": "Off-policy (SKD)",
+    "new": "Teacher/dataset prefixes — ví dụ off-policy KD",
+    "reason": "Sequence KD is one example, not a synonym for all off-policy targets."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      12,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Học trên dữ liệu do teacher sinh sẵn. Dùng <b>forward KL</b> (sequence knowledge distillation). Student bắt chước quỹ đạo của teacher.",
+    "new": "Học trên prefixes/outputs từ teacher hoặc một corpus đã chọn. Sequence imitation thường dùng cross-entropy; conditional losses khác cũng có thể dùng nếu có teacher information. Chọn nguồn prefix không tự quyết định divergence.",
+    "reason": "Distinguish source, signal and loss."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      13,
+      "title"
+    ],
+    "old": "Vì sao OPD \"cắm vừa khít\" vào GRPO",
+    "new": "Phần hạ tầng có thể tái sử dụng",
+    "reason": "Reuse is conditional, not an identity of complete methods."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Vì bạn chỉ đổi công thức advantage — toàn bộ hạ tầng RL (sinh mẫu, tính gradient, cập nhật) gần như giữ nguyên. Đó là lý do năm phòng lab lớn đều có thể áp dụng OPD với chi phí kỹ thuật nhỏ. Đây cũng là lý do tài liệu gọi OPD là một \"primitive\" (khối xây dựng nền tảng) mới.",
+    "new": "Rollout, actor update, batching và distributed infrastructure có thể được tái sử dụng trong một nhánh OPD. Vẫn phải thiết kế teacher scoring, causal indexing, snapshot/cache, support, estimator và reduction đúng cách. Cùng một tensor slot tên advantage không làm mọi loss trở thành cùng một thuật toán hoặc bảo đảm chi phí kỹ thuật nhỏ.",
+    "reason": "Spell out the missing contracts behind a one-line substitution slogan."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Chứng minh: OPD chính là policy gradient của reverse KL",
+    "new": "Dẫn xuất tại prefix cố định và giới hạn cấp sequence",
+    "reason": "Match the heading to the proof actually given."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      17,
+      "read",
+      0,
+      "d"
+    ],
+    "old": "Kỳ vọng lấy theo chính student — nên ước lượng được bằng các câu student tự sinh (on-policy).",
+    "new": "Kỳ vọng theo student; y có thể là action tại một prefix cố định hoặc cả sequence, nhưng việc tách thành token estimator phải theo đúng objective.",
+    "reason": "Keep the random variable explicit."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      17,
+      "intuition"
+    ],
+    "old": "Với chuỗi token, quy tắc chuỗi tách giá trị KL thành tổng conditional KL, nhưng phân phối prefix cũng phụ thuộc student. Gradient chính xác cần reward-to-go: tại token $t$, dùng tổng log-ratio từ $t$ tới cuối làm hệ số score. Chỉ dùng log-ratio ngay tại $t$ giữ prefix cố định khi cập nhật và bỏ ảnh hưởng lên các prefix tương lai. OPD vì thế \"cắm\" thẳng vào vòng lặp GRPO: chỉ thay công thức advantage.",
+    "new": "Nếu y là cả sequence, identity dùng log-ratio cả chuỗi nhân score cả chuỗi. Khai triển theo thời gian cho reward-to-go. Nếu dùng log-ratio ngay token t để cập nhật tại prefix h_t, đó là local/semi-gradient design; nó không tự khôi phục occupancy effect lên những prefixes tương lai. Xem MR2 và KD2.",
+    "reason": "Remove the inference that the sequence proof justifies every immediate-token implementation."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      17,
+      "origin"
+    ],
+    "old": "Đây là lập luận nền của các công trình on-policy distillation như GKD (Agarwal và cộng sự, 2024) và MiniLLM (Gu và cộng sự, 2024). Bài tập bên dưới kiểm chứng đẳng thức bằng số.",
+    "new": "Score-function identity với teacher frozen và support/regularity phù hợp. GKD có conditional losses với sampling được detach; MiniLLM bàn sequence reverse KL cùng single-step/long-term decomposition. Không coi hai protocol là cùng computational graph.",
+    "reason": "Distinguish GKD and MiniLLM on gradient scope."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      19,
+      "x"
+    ],
+    "old": "Mật độ tín hiệu: vì sao một mẫu là đủ",
+    "new": "Mật độ tín hiệu và ý nghĩa giới hạn của G=1",
+    "reason": "A computable coefficient is not a sufficient-statistics guarantee."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Với outcome reward đúng/sai, mỗi câu trả lời dài hàng nghìn token chỉ mang về <b>tối đa khoảng 1 bit</b> thông tin, và phải so với các câu khác trong nhóm mới biết nó tốt hay xấu — vì vậy GRPO cần G lớn. OPD cho một con số có dấu và độ lớn ở <b>từng token</b>: teacher đồng ý tới đâu tại mỗi vị trí. Thông tin trên mỗi mẫu nhiều hơn rất nhiều, và không cần baseline nhóm — nên <b>G = 1 hợp lệ; lựa chọn thông lượng tốt nhất cần đo trên hệ thống cụ thể</b>. Tín hiệu này làm supervision dày hơn, nhưng không giải quyết hoàn toàn credit assignment: teacher có thể chấm cao một token hợp lý cục bộ sau một quyết định sai từ trước, và immediate reward bỏ qua ảnh hưởng tới tương lai. Qwen3 dùng on-policy distillation để huấn luyện các mô hình nhỏ từ mô hình lớn, và Thinking Machines (2025) đã phân tích chi tiết vì sao cách này hiệu quả về compute so với RL.",
+    "new": "Outcome reward nhị phân chỉ có hai giá trị, còn teacher có thể cung cấp log-prob hoặc distribution tại từng action prefix. Điều này tạo supervision dày hơn về vị trí, nhưng chất lượng thông tin còn phụ thuộc teacher và support. Không cần group baseline để tính logπT−logπS, nên G=1 là một cấu hình hợp lệ; variance, coverage và throughput vẫn cần đo. Scalar outcome reward cũng có thể học với REINFORCE hoặc critic mà không bắt buộc nhiều rollout một prompt. Dense immediate supervision chưa giải xong credit assignment và có thể củng cố continuation cục bộ sau một quyết định sai.",
+    "reason": "Do not infer one useful bit, mandatory groups, or universal sample/compute superiority."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      24,
+      "items",
+      0
+    ],
+    "old": "<b>Tokenizer chung:</b> log-ratio chỉ có nghĩa khi teacher và student dùng cùng từ điển. Trong thực tế, teacher thường là các checkpoint cùng dòng họ với student, nên chi phí kỹ thuật thấp (như paper MOPD nhận xét).",
+    "new": "<b>Không gian sự kiện:</b> direct token log-ratio cần teacher/student probabilities cho cùng event với conditioning được mô tả. Common tokenizer là trường hợp thuận lợi; tokenizer khác cần alignment hoặc mục tiêu sequence khác, không chỉ ghép cùng ID.",
+    "reason": "State the mathematical condition rather than a universal identical-tokenizer requirement."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      24,
+      "items",
+      1
+    ],
+    "old": "<b>Chi phí teacher:</b> mỗi câu của student cần MỘT lượt forward của teacher để lấy log-prob (chỉ prefill, không phải sinh) — rẻ hơn nhiều so với sinh câu trả lời.",
+    "new": "<b>Chi phí teacher:</b> teacher-forcing có thể chấm nhiều positions bằng causal forward thay vì autoregressive generation; số batches/chunks, memory và chi phí phụ thuộc model, độ dài, logits và hạ tầng. Không có tỷ lệ tiết kiệm cố định; selected-logprob output không đồng nghĩa chỉ tính một vocabulary logit.",
+    "reason": "Qualify teacher scoring cost and normalization requirements."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      24,
+      "items",
+      3
+    ],
+    "old": "<b>Chỉ token được lấy mẫu hay cả từ điển:</b> tính log-ratio tại đúng token đã sinh là rẻ; tính KL trên toàn bộ từ điển ở mỗi vị trí chính xác hơn nhưng tốn bộ nhớ và giao tiếp (Chương 4).",
+    "new": "<b>Selected token, full vocab hoặc sparse loss:</b> full conditional expectation loại một nguồn action-sampling variance tại prefix, nhưng không tự sửa occupancy, stale data hoặc biased truncation. Ghi đúng objective và support; paper MOPD Eq.5 có generalized sparse loss với các hạng−p+q.",
+    "reason": "Separate exact conditional sums from sequence correctness and sparse objectives."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      27,
+      "items",
+      1
+    ],
+    "old": "Kỳ vọng lấy theo student nên dùng được chính các câu student tự sinh — giải quyết exposure bias của SFT.",
+    "new": "Student prefixes giúp supervision bám distribution learner gặp trong vòng thu dữ liệu; không tự loại mọi exposure bias, coverage gap hoặc drift sau update.",
+    "reason": "Avoid a complete exposure-bias guarantee."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      27,
+      "items",
+      3
+    ],
+    "old": "Cần tokenizer chung và một lượt forward của teacher cho mỗi mẫu; có nhiều lựa chọn thiết kế (chỉ token hiện tại, chỉ token được lấy mẫu hay cả từ điển).",
+    "new": "Direct token matching cần compatible events và teacher scoring đúng prefix; chi phí, access, full/sparse support và gradient scope là các quyết định riêng.",
+    "reason": "Keep the summary consistent with access and cost caveats."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      0,
+      "q"
+    ],
+    "old": "Vì sao advantage của OPD được bọc stop-gradient?",
+    "new": "Vì sao coefficient logπT−logπS cần detach khi dùng fixed-prefix score surrogate?",
+    "reason": "Make the specific estimator explicit in the assessment."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      0,
+      "exp"
+    ],
+    "old": "Đó là cấu trúc chuẩn của policy gradient: hệ số × ∇log π.",
+    "new": "Identity xét teacher frozen và sampling/regularity phù hợp. Stop-gradient áp lên toàn coefficient; full sequence gradient cần reward-to-go, không chỉ immediate token coefficient.",
+    "reason": "Scope the fixed-prefix result and detach placement."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      1,
+      "q"
+    ],
+    "old": "Vì sao OPD chỉ cần một câu trả lời cho mỗi prompt (G = 1)?",
+    "new": "Vì sao G=1 tính được sampled-token OPD coefficient?",
+    "reason": "Avoid suggesting one sample is sufficient for accurate learning."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "OPD thay đổi điều gì trong vòng lặp GRPO?",
+      "opts": [
+        "Thay toàn bộ thuật toán bằng một thứ mới",
+        "Chỉ thay công thức advantage bằng log-ratio reverse KL (teacher/student)",
+        "Bỏ hoàn toàn student",
+        "Thêm nhiều lớp mạng"
+      ],
+      "a": 1,
+      "exp": "OPD giữ nguyên khung GRPO và chỉ thay advantage = $\\operatorname{sg}[\\log(\\pi_{teacher}/\\pi_{student})]$. Đó là toàn bộ ý tưởng."
+    },
+    "new": {
+      "q": "Quan hệ đúng giữa một OPD implementation và GRPO-style infrastructure?",
+      "opts": [
+        "Mọi OPD luôn giữ nguyên toàn bộ GRPO",
+        "Có thể tái dùng surrogate và rollout infrastructure, nhưng teacher scoring/loss/estimator cần đặc tả riêng",
+        "OPD không có student",
+        "OPD bắt buộc thêm layers"
+      ],
+      "a": 1,
+      "exp": "GKD, MiniLLM và các MOPD variants không có cùng computational graph chỉ vì đều dùng student outputs."
+    },
+    "reason": "Replace the one-line-only identity in the quiz."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      3,
+      "opts",
+      1
+    ],
+    "old": "Advantage dương, gradient đẩy student tăng xác suất token đó",
+    "new": "Coefficient dương; term score-surrogate cục bộ ưu tiên tăng log-prob, không bảo đảm toàn optimizer step tăng nó",
+    "reason": "Make the probability-direction answer conditional."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      3,
+      "exp"
+    ],
+    "old": "Log(teacher/student) > 0 → advantage dương → student được đẩy để nâng token đó lên. Teacher hoạt động như reward dày đặc theo token.",
+    "new": "Log teacher/student dương cho coefficient dương. Kết luận hướng cục bộ cần tách khỏi clipping, các samples khác, shared parameters và optimizer step.",
+    "reason": "Align the explanation with the qualified local update."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "MOPD là nội dung trung tâm của khoá học. Theo paper gốc, nó là một <b>\"primitive\" mới của post-training</b>: năm báo cáo frontier năm 2026 (MiMo-V2-Flash, GLM-5, Nemotron-Cascade 2, DeepSeek-V4, Kimi K3) đều hội tụ về cùng một lõi — reverse KL trên chính câu trả lời của student, với nhiều teacher — dù động cơ ban đầu rất khác nhau. Bài này đi sâu vào những câu hỏi thiết kế thật sự: định tuyến teacher thế nào, ai là thầy tốt nhất, khi nào học trò vượt thầy, và nên đặt MOPD ở đâu trong pipeline.",
+    "new": "MOPD học từ nhiều domain/task teachers trên student rollouts để thử tích hợp các năng lực chuyên biệt. Paper phương pháp của Ma và cộng sự mô tả pipeline/thí nghiệm; bài viết tổng hợp của Yumo Xu so sánh các case study frontier, là nguồn có vai trò khác. Thiết kế cần rõ routing unit, target construction, teacher access, budget và evaluation; nhiều teacher không tự bảo đảm student giữ mọi capability.",
+    "reason": "Distinguish the method paper from the source tour and remove a universal integration claim."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      0
+    ],
+    "old": "Giải thích bài toán \"bập bênh\" giữa các năng lực và vì sao MOPD giải quyết được nó.",
+    "new": "Giải thích motivation tích hợp capability và các điều kiện khiến MOPD vẫn có thể gặp trade-offs.",
+    "reason": "A motivation is not a guarantee."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      2
+    ],
+    "old": "Suy ra nghiệm tối ưu khi kết hợp OPD với outcome reward và kiểm chứng việc student vượt teacher.",
+    "new": "Suy optimum của objective distribution lý tưởng khi cộng reward và nêu vì sao chưa bảo đảm cho clipped immediate-token neural implementations.",
+    "reason": "Do not present a distribution optimum as proof of real student superiority."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "<mark>Multi-Teacher OPD (MOPD)</mark> là mở rộng hiển nhiên: thay vì một teacher, hãy lấy <b>checkpoint mạnh nhất của mỗi năng lực</b> làm một teacher, rồi để student hấp thụ tất cả cùng lúc. Vì các teacher thường <i>chung tokenizer và chung dòng dõi</i> với student, chi phí kỹ thuật nhỏ.",
+    "new": "MOPD mở rộng distillation bằng một pool teachers chuyên biệt và một protocol dùng feedback của chúng trên student trajectories. Có thể chọn teacher theo domain hoặc thiết kế target khác. Common lineage/tokenizer thuận lợi cho alignment, nhưng teacher compute, logits payload và tối ưu shared parameters vẫn có chi phí và failure modes riêng.",
+    "reason": "Avoid arbitrary strongest-checkpoint and low-overhead guarantees."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Bạn có một thầy toán xuất chúng, một chuyên gia lập trình, một huấn luyện viên viết lách. Học lần lượt từng người thì học code xong lại quên toán. MOPD = học từ <b>cả ba cùng lúc</b>, gộp mỗi sở trường vào một con người toàn diện — không đánh đổi lẫn nhau. Đây chính là liều thuốc cho \"vấn đề bập bênh\" ở Chương 1.",
+    "new": "Nhiều gia sư có thể cung cấp các kỹ năng bổ sung, nhưng student còn phải có capacity, conditioning, lịch học và supervision phù hợp. Học đồng thời là một cách thử giảm sequential forgetting, không chứng minh mọi kiến thức sẽ được gộp mà không đánh đổi. MR3–MR9 và KD3–KD5 phân tích các giới hạn này.",
+    "reason": "Qualify the no-tradeoff analogy."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Cả năm báo cáo frontier năm 2026 đều hội tụ về MOPD nhưng triển khai khác nhau. Bảng này so sánh theo 5 trục: <b>khởi tạo student, tập teacher, nguồn prompt, vị trí trong pipeline, và bộ ước lượng advantage</b>. Hãy quay lại bảng này sau mỗi case study.",
+    "new": "Bài tổng hợp của Yumo Xu đối chiếu năm case study theo initialization, teacher pool, prompt source, vị trí trong pipeline và estimator. Đây không phải kết luận rằng mọi MOPD có cùng objective hoặc lịch teacher. Khi dùng số liệu của một hệ thống, cần đọc technical report của chính hệ thống đó.",
+    "reason": "Attribute a source tour as a source tour, not the single method paper."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "read",
+      1,
+      "d"
+    ],
+    "old": "Teacher được chọn cho prompt đó — checkpoint mạnh nhất của năng lực tương ứng.",
+    "new": "Teacher được router chọn cho prompt; tính phù hợp cần kiểm trên supervision/transfer, không được bảo đảm chỉ từ benchmark rank.",
+    "reason": "Strong standalone scores are not a per-prefix or transfer guarantee."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "whole"
+    ],
+    "old": "MOPD giữ NGUYÊN loss OPD, chỉ khác: teacher không cố định mà được CHỌN THEO PROMPT. Trộn nhiều domain trong một batch → student hấp thụ mọi năng lực cùng lúc.",
+    "new": "Công thức minh họa sampled-token OPD với hard prompt routing. Pool nhiều domain có thể cung cấp các tín hiệu bổ sung; các thiết kế soft pooling, sparse/full losses hoặc router theo token cần công thức riêng. Nó không bảo đảm mọi capability được hấp thụ cùng lúc.",
+    "reason": "Scope the hard-route formula and remove full algorithm equivalence."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "intuition"
+    ],
+    "old": "Mỗi câu hỏi được kèm đúng \"gia sư\" của nó; với các checkpoint chung tokenizer/dòng dõi, việc căn chỉnh token đơn giản hơn; teacher compute và full-vocabulary data vẫn có thể rất lớn. Đây là liều thuốc cho vấn đề bập bênh (Chương 1): không phải học tuần tự rồi quên, mà hợp nhất song song.",
+    "new": "Một prompt được gắn teacher phù hợp theo router. Matching event spaces có thể đơn giản hơn với cùng tokenizer, nhưng supervision sai, weighting, capacity và optimization vẫn có thể gây regression. KD3 phân biệt arithmetic/geometric target và sequence teacher mixtures.",
+    "reason": "Avoid describing routing as a universal cure."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "Paper MOPD mở đầu bằng một quan sát quen thuộc với mọi đội post-training: mỗi giai đoạn chuyên môn hoá đều <b>đánh đổi</b> với các giai đoạn khác. RLVR cho toán làm chuỗi suy luận ngắn lại và làm hại khả năng viết mở; RLHF mua được sự phù hợp với sở thích con người nhưng đánh đổi khả năng làm theo chỉ dẫn chặt chẽ; RL cho việc dùng công cụ lại làm trôi hiệu năng STEM. Nemotron-Cascade 2 còn ghi nhận hiện tượng trôi năng lực ngày càng rõ khi số môi trường huấn luyện tăng. Khi mọi giai đoạn đều kéo co với nhau, giữ được tất cả trong một mô hình duy nhất trở nên rất khó.",
+    "new": "Chuyên biệt hóa một capability có thể gây regression ở capability khác, tùy dữ liệu, reward, model và protocol. Không có định luật rằng RLVR luôn rút ngắn reasoning hoặc RLHF luôn làm hại instruction following. Động lực MOPD là thử tích hợp các teachers chuyên biệt và đo trade-offs, thay vì mặc định mọi stage hoặc mọi domain đều có cùng hiệu ứng.",
+    "reason": "Qualify the broad cross-stage regression statements."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      19,
+      "x"
+    ],
+    "old": "Teacher \"Self\": một chiếc neo an toàn",
+    "new": "Teacher Self: snapshot và lịch cập nhật cần được đặc tả",
+    "reason": "Self is not automatically a safe frozen anchor."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "MiMo-V2-Flash thêm vào nhóm teacher một thành viên đặc biệt: <b>Self</b> — checkpoint student tham chiếu (nhãn Self trong bảng). Việc dùng snapshot đóng băng làm dây neo là cách diễn giải triển khai; phần primary được đối chiếu ở đây chưa chỉ rõ toàn bộ lịch cập nhật Self. Ở những vị trí mà các teacher chuyên biệt đẩy student vào vùng xa lạ, distill về phía Self giúp student không trôi quá xa. Về bản chất, Self đóng vai trò giống <b>dây neo KL vào reference</b> (Bài 4.8) — nhưng được lồng tự nhiên vào cùng một cơ chế teacher. Kết quả trong paper: Self là teacher tốt nhất ở 5 trên 12 benchmark, chủ yếu ở các nhiệm vụ rộng và mở.",
+    "new": "Một Self teacher có thể được thiết kế là frozen student snapshot để regularize trên những prefixes được chấm. Nếu source chưa nói rõ lịch cập nhật, không tự coi snapshot, EMA và live student là một cơ chế. Với cùng weights/input/mode, live student matching chính distribution hiện tại có local KL và gradient bằng0; nó không tạo lực kéo về initialization. KD4 giải thích điều kiện này; retention vẫn phải được đo.",
+    "reason": "Replace an under-specified Self schedule with explicit alternatives and their scope."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      22,
+      "tex"
+    ],
+    "old": "A_{i,t}=A^{\\text{OPD}}_{i,t}+\\alpha\\,A^{\\text{ORM}}_{i,t}\\;\\;\\longleftrightarrow\\;\\;\\max_{\\pi}\\;\\alpha\\,\\mathbb{E}_{y\\sim\\pi}[R(y)]-D_{KL}(\\pi\\Vert\\pi_T)\\;\\;\\Rightarrow\\;\\;\\pi^{*}(y)\\propto\\pi_T(y)\\,e^{\\alpha R(y)}",
+    "new": "\\max_{\\pi}\\left\\{\\alpha\\,\\mathbb E_{y\\sim\\pi}[R(y)]-D_{\\mathrm{KL}}(\\pi\\Vert\\pi_T)\\right\\}\\quad\\Longrightarrow\\quad\\pi^*(y)\\propto\\pi_T(y)e^{\\alpha R(y)}",
+    "reason": "Show only the ideal distribution objective/optimum; do not imply an unconditional equivalence from implemented token coefficients."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      22,
+      "intuition"
+    ],
+    "old": "Với $\\alpha=0$: bắt chước thuần tuý, nghiệm distribution matching lý tưởng là teacher; điều đó không tạo bound cho mọi task metric của student. Với $\\alpha$ lớn: tiến gần RL thuần. Ở giữa: student giữ được những gì teacher làm tốt, đồng thời sửa được những chỗ teacher sai mà phần thưởng phát hiện ra.",
+    "new": "Với α=0, unconstrained distribution-matching optimum là teacher khi assumptions phù hợp; điều đó không tạo universal teacher ceiling cho mọi task metric. Tăng α thay trade-off với reward và có thể đổi task quality. Kết quả còn tùy reward validity, support và optimization; không bảo đảm vừa giữ mọi điểm tốt vừa sửa hết lỗi teacher.",
+    "reason": "Do not turn exponential tilting into a universal retention/improvement result."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      29,
+      "x"
+    ],
+    "old": "Paper tóm tắt sự hội tụ: mọi hệ thống đều dùng reverse KL trên câu của student làm loss trung tâm, đều dùng khung nhiều teacher, và ba trên năm hệ thống dùng rõ ràng cơ chế giảm độ lệch kiểu IcePop. Sự khác biệt nằm ở thành phần teacher, vị trí trong pipeline, tín hiệu bổ sung, và quy mô kỹ thuật.",
+    "new": "Các case study được bài tổng hợp đối chiếu chia sẻ nhiều ý tưởng về student rollouts, teacher feedback và capability integration. Target construction, divergence, clipping, support, teacher schedule và extra rewards có thể khác. Đây là các trục phải ghi rõ; không định nghĩa mọi MOPD bằng một sampled-token reverse-KL loss duy nhất.",
+    "reason": "Keep a source-tour comparison separate from a universal algorithm definition."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      32,
+      "idx"
+    ],
+    "old": "6.9",
+    "new": "6.10",
+    "reason": "Disambiguate the duplicated6.9 section number."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      37,
+      "items",
+      0
+    ],
+    "old": "MOPD giải bài toán bập bênh: mỗi năng lực có một teacher là checkpoint mạnh nhất, student hấp thụ tất cả bằng OPD on-policy — ít quên hơn.",
+    "new": "MOPD thử tích hợp supervision từ nhiều teachers; coverage, capacity, routing, budget và shared optimization quyết định khả năng giữ các capabilities.",
+    "reason": "Remove an unconditional less-forgetting integration claim."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      37,
+      "items",
+      2
+    ],
+    "old": "Teacher Self (bản chụp student lúc bắt đầu) đóng vai trò dây neo chống trôi.",
+    "new": "Self teacher cần ghi weights/context/mode và lịch frozen, EMA hay live; không suy lịch chưa công bố hoặc bảo đảm retention.",
+    "reason": "Keep the summary consistent with target schedules."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Cộng thêm advantage từ outcome reward với hệ số α vào OPD thì nghiệm tối ưu của student có dạng gì?",
+      "opts": [
+        "Bằng đúng teacher",
+        "Tỉ lệ với π_T(y)·exp(αR(y)) — teacher được nghiêng về các câu có phần thưởng cao, nên student có thể vượt teacher",
+        "Phân phối đều",
+        "Chỉ chọn câu có R cao nhất"
+      ],
+      "a": 1,
+      "exp": "Đây là nghiệm của bài toán tối đa αE[R] trừ reverse KL tới teacher; bài tập đã kiểm chứng bằng số."
+    },
+    "new": {
+      "q": "Objective distribution lý tưởng αEπ[R]−KL(π||q), teacher/reward frozen, support phù hợp: optimum?",
+      "opts": [
+        "Luôn q",
+        "Tỷ lệ q(y)exp(αR(y)) sau normalization",
+        "Luôn uniform",
+        "Mọi neural implementation đạt đúng nó"
+      ],
+      "a": 1,
+      "exp": "Đây là optimum trong setting đã nêu, không bảo đảm clipped immediate-token trainer đạt nghiệm hay student tăng mọi task metric."
+    },
+    "reason": "Align the assessment with the scope of the ideal derivation."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "MOPD là gì?",
+      "opts": [
+        "Một loại tokenizer mới",
+        "Lấy checkpoint mạnh nhất của mỗi năng lực làm teacher, cho student hấp thụ tất cả cùng lúc",
+        "Một hàm reward",
+        "Một kiến trúc mạng nơ-ron"
+      ],
+      "a": 1,
+      "exp": "MOPD = Multi-Teacher OPD: nhiều teacher chuyên biệt, student học đồng thời. Chi phí nhỏ vì các teacher chung tokenizer/dòng dõi với student."
+    },
+    "new": {
+      "q": "MOPD bổ sung bài toán nào vào distillation?",
+      "opts": [
+        "Một tokenizer mới",
+        "Một student học từ nhiều teachers trên student trajectories theo protocol routing/target đã định",
+        "Một bảo đảm giữ mọi capability",
+        "Một kiến trúc neural duy nhất"
+      ],
+      "a": 1,
+      "exp": "Teachers và student có thể chung lineage, nhưng alignment/compute/optimization vẫn cần thiết kế và đo."
+    },
+    "reason": "Define the paradigm without mandatory strongest teachers or low cost."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "MOPD là \"liều thuốc\" cho vấn đề nào đã nêu ở Chương 1?",
+      "opts": [
+        "Vấn đề bập bênh (see-saw) giữa các kỹ năng",
+        "Việc thiếu dữ liệu",
+        "Tốc độ inference chậm",
+        "Kích thước mô hình quá lớn"
+      ],
+      "a": 0,
+      "exp": "Bằng cách gộp nhiều teacher chuyên biệt vào một student, MOPD giúp giữ trọn năng lực mà không đánh đổi kỹ năng này lấy kỹ năng khác."
+    },
+    "new": {
+      "q": "Vì sao capability integration của MOPD vẫn cần retention evaluation?",
+      "opts": [
+        "Nhiều teachers không loại capacity, budget, interference và target errors",
+        "Vì MOPD luôn giữ mọi kỹ năng",
+        "Vì teacher luôn đúng",
+        "Chỉ để đo inference speed"
+      ],
+      "a": 0,
+      "exp": "Motivation giảm capability seesaw không phải định lý giữ trọn mọi capability. Cần per-domain/retention baselines."
+    },
+    "reason": "Remove the no-tradeoff claim in the final quiz."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      0
+    ],
+    "old": {
+      "t": "Xu — Multi-Teacher On-Policy Distillation: A New Post-Training Primitive (2026, tài liệu gốc của khoá học)"
+    },
+    "new": {
+      "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+      "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+    },
+    "reason": "Resolve the author source and distinguish an overview article from the Ma et al. method paper."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      5
+    ],
+    "old": {
+      "t": "Yumo Xu — Multi-Teacher On-Policy Distillation: A New Post-Training Primitive (2026)"
+    },
+    "new": {
+      "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+      "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+    },
+    "reason": "Resolve the author source and distinguish an overview article from the Ma et al. method paper."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      6
+    ],
+    "old": {
+      "t": "Thinking Machines Lab — On-Policy Distillation (kết hợp reward dày của distillation với tính on-policy của RL)"
+    },
+    "new": {
+      "t": "Thinking Machines Lab — On-Policy Distillation (kết hợp reward dày của distillation với tính on-policy của RL)",
+      "u": "https://thinkingmachines.ai/blog/on-policy-distillation/"
+    },
+    "reason": "Provide the verified first-party implementation source link."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      38,
+      "items",
+      0
+    ],
+    "old": {
+      "t": "Xu — Multi-Teacher On-Policy Distillation: A New Post-Training Primitive (2026, tài liệu gốc của khoá học)"
+    },
+    "new": {
+      "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+      "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+    },
+    "reason": "Resolve the author source and distinguish an overview article from the Ma et al. method paper."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      38,
+      "items",
+      2
+    ],
+    "old": {
+      "t": "Yumo Xu — Multi-Teacher On-Policy Distillation: A New Post-Training Primitive (nguồn gốc của khoá, 2026)"
+    },
+    "new": {
+      "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+      "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+    },
+    "reason": "Resolve the author source and distinguish an overview article from the Ma et al. method paper."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      30,
+      "items",
+      2
+    ],
+    "old": {
+      "t": "Xu — Multi-Teacher On-Policy Distillation (so sánh cách tính KL của MiMo, GLM-5, DeepSeek-V4, Kimi K3)"
+    },
+    "new": {
+      "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+      "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+    },
+    "reason": "Resolve the author source and distinguish an overview article from the Ma et al. method paper."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      29,
+      "items",
+      4
+    ],
+    "old": {
+      "t": "Yumo Xu — Multi-Teacher On-Policy Distillation: A New Post-Training Primitive (mô tả IcePop, 2026)"
+    },
+    "new": {
+      "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+      "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+    },
+    "reason": "Resolve the author source and distinguish an overview article from the Ma et al. method paper."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      14,
+      "solution"
+    ],
+    "old": "import torch\n\ndef opd_advantage(logp_teacher, logp_student):\n    # log(pi_teacher / pi_student) = logp_teacher - logp_student\n    adv = logp_teacher - logp_student\n    return adv.detach()          # stop-gradient: chỉ dùng như hệ số thưởng\n\nlogp_teacher = torch.tensor([-0.20, -2.30, -0.10])   # teacher tự tin ở token 0,2\nlogp_student = torch.tensor([-0.90, -0.80, -0.40])\nadv = opd_advantage(logp_teacher, logp_student)\nprint(adv)   # token teacher>student -> dương (đẩy lên); ngược lại -> âm",
+    "new": "import torch\n\ndef opd_advantage(logp_teacher, logp_student):\n    # log(pi_teacher / pi_student) = logp_teacher - logp_student\n    adv = logp_teacher - logp_student\n    return adv.detach()          # stop-gradient: chỉ dùng như hệ số thưởng\n\nlogp_teacher = torch.tensor([-0.20, -2.30, -0.10])   # teacher tự tin ở token 0,2\nlogp_student = torch.tensor([-0.90, -0.80, -0.40])\nadv = opd_advantage(logp_teacher, logp_student)\nprint(adv)   # teacher log-prob lớn hơn -> coefficient dương; đọc surrogate trước khi suy update",
+    "reason": "Keep code explanations consistent with fixed-prefix gradient scope; finite samples and shared-parameter optimizer updates are not exact deterministic probability guarantees."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      14,
+      "explain"
+    ],
+    "old": "Token 0 và 2: teacher tự tin hơn student → advantage <b>dương</b> → student được đẩy nâng xác suất. Token 1: teacher chê hơn → advantage <b>âm</b> → kéo xuống. <code>.detach()</code> chính là $\\operatorname{sg}$: gradient chỉ chảy qua $\\log\\pi_{\\text{student}}$ trong hàm loss, không chảy qua advantage.",
+    "new": "Token 0 và 2 có teacher log-prob cao hơn nên coefficient dương; token 1 có coefficient âm. Trong term score-surrogate cục bộ, các dấu ấy ưu tiên tăng/giảm log-prob tương ứng. Tác động sau toàn optimizer step còn tùy các positions khác, clipping và tham số dùng chung. <code>.detach()</code> áp lên toàn coefficient; gradient actor đi qua phần log-prob trong loss đã định.",
+    "reason": "Keep code explanations consistent with fixed-prefix gradient scope; finite samples and shared-parameter optimizer updates are not exact deterministic probability guarantees."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      18,
+      "title"
+    ],
+    "old": "Kiểm chứng: advantage OPD cho đúng gradient của reverse KL",
+    "new": "Ví dụ tại prefix cố định: gradient reverse KL và sampled score estimator",
+    "reason": "Keep code explanations consistent with fixed-prefix gradient scope; finite samples and shared-parameter optimizer updates are not exact deterministic probability guarantees."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      18,
+      "explain"
+    ],
+    "old": "Hai vector gradient khớp tới khoảng ba chữ số thập phân: ước lượng OPD từ mẫu chính là gradient của reverse KL. Dòng cuối là advantage của từng token: token 0 được teacher đánh giá cao hơn student (+0,71) nên được đẩy lên; token 3 bị student đánh giá quá cao so với teacher (−1,40) nên bị đẩy xuống mạnh.",
+    "new": "Ở prefix cố định và sampling đúng student, kỳ vọng của score estimator bằng gradient của negative reverse KL. Code so một sai phân hữu hạn với ước lượng Monte Carlo; một run hữu hạn chỉ khớp xấp xỉ theo sai số số học/lấy mẫu, không bảo đảm một số chữ số cố định. Dấu coefficient cho từng token cần tách khỏi tác động của toàn optimizer step. Ví dụ này không tính full sequence occupancy gradient; xem KD2/MR2.",
+    "reason": "Keep code explanations consistent with fixed-prefix gradient scope; finite samples and shared-parameter optimizer updates are not exact deterministic probability guarantees."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      13,
+      "explain"
+    ],
+    "old": "Prompt toán học từ teacher-toán, prompt code từ teacher-code; token nào teacher chuyên biệt tự tin hơn student → advantage dương. Định tuyến $\\tau(x)$ là toàn bộ khác biệt của MOPD so với OPD một-teacher.",
+    "new": "Ví dụ này minh họa hard prompt routing: prompt toán nhận scores từ teacher toán, prompt code từ teacher code. NumPy chỉ tính hệ số số học, không có autograd graph. Trong trainer, cần đặc tả snapshot/detach, mask và surrogate; soft pooling hoặc routing ở cấp khác cần công thức riêng. Đây không phải toàn bộ khác biệt của mọi MOPD implementation so với một teacher.",
+    "reason": "Hard routing is one multi-teacher protocol, not a universal definition of all MOPD implementations."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      22,
+      "name"
+    ],
+    "old": "Nghiệm tối ưu khi cộng advantage ORM vào OPD",
+    "new": "Nghiệm của objective reward trừ KL trong setting lý tưởng",
+    "reason": "Match the equation heading and symbol reading to the stated distribution-level objective."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      22,
+      "read"
+    ],
+    "old": [
+      {
+        "s": "A^{\\text{OPD}}",
+        "d": "Log-ratio với teacher — kéo student về phía teacher (Chương 3)."
+      },
+      {
+        "s": "\\alpha A^{\\text{ORM}}",
+        "d": "Advantage từ outcome reward, nhân hệ số $\\alpha$ — kéo student về phía làm đúng."
+      },
+      {
+        "s": "\\pi_T(y)e^{\\alpha R(y)}",
+        "d": "Nghiệm tối ưu: phân phối của teacher được \"nghiêng\" về phía các câu trả lời có phần thưởng cao."
+      }
+    ],
+    "new": [
+      {
+        "s": "\\alpha\\,\\mathbb E_{y\\sim\\pi}[R(y)]",
+        "d": "Expected reward có trọng số α, với R cố định theo policy trong bài toán phân phối này."
+      },
+      {
+        "s": "D_{\\mathrm{KL}}(\\pi\\Vert\\pi_T)",
+        "d": "Penalty tới teacher/reference cố định; policy phải có support phù hợp để KL hữu hạn."
+      },
+      {
+        "s": "\\pi_T(y)e^{\\alpha R(y)}",
+        "d": "Teacher distribution được nghiêng theo reward rồi chuẩn hóa; cần partition function hữu hạn. Nghiệm không bảo đảm một neural trainer hữu hạn đạt tới."
+      }
+    ],
+    "reason": "The previous symbol list described sampled advantages after the equation had been clarified as an ideal distribution objective."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      22,
+      "origin"
+    ],
+    "old": "Đây là cùng dạng nghiệm với RLHF có KL (và là nền của DPO ở Bài S6), chỉ thay reference bằng teacher. Paper MOPD lưu ý MiMo-V2-Flash không công bố giá trị α và cách cài đặt chính xác của advantage ORM.",
+    "new": "Đây là cùng dạng KL-regularized optimum đã suy ở HF3, với teacher làm reference. MiMo-V2-Flash §4.4 Eq.9 báo công thức cộng advantage OPD và ORM; không từ đó suy mọi clipping, token reduction hoặc reward normalization đều giữ nguyên nghiệm lý tưởng ở trên.",
+    "reason": "Attribute the implemented advantage combination directly to MiMo report Eq.9, while keeping it distinct from the ideal optimum."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      23,
+      "solution"
+    ],
+    "old": "import numpy as np\nrng = np.random.default_rng(0)\nteacher = np.array([0.60, 0.30, 0.05, 0.05])     # teacher gioi nhung chua hoan hao: dap an dung la 0\nR = np.array([1.0, 0.0, 0.0, 0.0])               # phan thuong ket qua (ORM / verifier)\n\n\ndef softmax(v):\n    e = np.exp(v - v.max())\n    return e / e.sum()\n\n\ndef train(alpha, steps=3000, n=512, lr=0.1):\n    z = np.zeros(4)\n    for _ in range(steps):\n        s = softmax(z)\n        y = rng.choice(4, size=n, p=s)\n        a_opd = np.log(teacher[y]) - np.log(s[y])            # A_OPD\n        a_orm = R[y] - R[y].mean()                           # A_ORM (baseline trung binh)\n        adv = a_opd + alpha * a_orm\n        z += lr * (adv[:, None] * (np.eye(4)[y] - s)).mean(0)\n    return softmax(z)\n\n\nfor alpha in [0.0, 1.0, 2.0]:\n    s = train(alpha)\n    closed = teacher * np.exp(alpha * R)\n    closed /= closed.sum()\n    print(\"alpha=%.1f: student chon dung = %.3f (ly thuyet %.3f) | teacher = %.2f\" % (alpha, s[0], closed[0], teacher[0]))",
+    "new": "import numpy as np\nrng = np.random.default_rng(0)\nteacher = np.array([0.60, 0.30, 0.05, 0.05])     # teacher gioi nhung chua hoan hao: dap an dung la 0\nR = np.array([1.0, 0.0, 0.0, 0.0])               # phan thuong ket qua (ORM / verifier)\n\n\ndef softmax(v):\n    e = np.exp(v - v.max())\n    return e / e.sum()\n\n\ndef train(alpha, steps=3000, n=512, lr=0.1):\n    z = np.zeros(4)\n    for _ in range(steps):\n        s = softmax(z)\n        y = rng.choice(4, size=n, p=s)\n        a_opd = np.log(teacher[y]) - np.log(s[y])            # A_OPD\n        baseline = float(s @ R)                            # exact current-policy mean, fixed in score update\n        a_orm = R[y] - baseline                            # avoids same-batch self-inclusion bias\n        adv = a_opd + alpha * a_orm\n        z += lr * (adv[:, None] * (np.eye(4)[y] - s)).mean(0)\n    return softmax(z)\n\n\nfor alpha in [0.0, 1.0, 2.0]:\n    s = train(alpha)\n    closed = teacher * np.exp(alpha * R)\n    closed /= closed.sum()\n    print(\"alpha=%.1f: student chon dung = %.3f (ly thuyet %.3f) | teacher = %.2f\" % (alpha, s[0], closed[0], teacher[0]))",
+    "reason": "In this finite bandit, use the exact current-policy expected reward as action-independent baseline. Including each sample in its own batch mean otherwise scales the expected reward gradient by (1-1/n). No code was executed."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      23,
+      "title"
+    ],
+    "old": "Kiểm chứng: thêm outcome reward giúp student vượt teacher",
+    "new": "Ví dụ bandit: reward thay đổi KL-regularized optimum",
+    "reason": "A toy estimator illustrates an objective; it does not establish convergence or a frontier-model causal mechanism."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      23,
+      "prompt"
+    ],
+    "old": "<p>Teacher trên 4 đáp án là (0,60; 0,30; 0,05; 0,05), đáp án đúng là 0. Huấn luyện student bằng policy gradient với advantage $=\\log\\pi_T-\\log\\pi_S+\\alpha(R-\\bar{R})$ cho α = 0; 1; 2, rồi so với nghiệm lý thuyết $\\pi_T e^{\\alpha R}$.</p>",
+    "new": "<p>Trong bandit một bước, teacher trên 4 actions là (0,60; 0,30; 0,05; 0,05), reward bằng 1 cho action 0 và bằng 0 cho các action còn lại. Dùng score update cho objective αE[R]−KL(S||T), với baseline expected reward tính chính xác từ student hiện tại. Trước khi chạy, suy optimum tỷ lệ πT exp(αR) cho α = 0; 1; 2; sau đó phân biệt nghiệm đó với output hữu hạn của optimizer.</p>",
+    "reason": "State the one-step, fixed reward/teacher assumptions and use an action-independent baseline."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      23,
+      "explain"
+    ],
+    "old": "Với α = 0, student hội tụ về đúng 0,600 — bằng teacher, không hơn. Với α = 1, xác suất chọn đúng lên 0,803; với α = 2 lên 0,917 — vượt teacher rõ rệt, và khớp chính xác nghiệm lý thuyết. Đây là cơ chế đứng sau ablation của MiMo-V2-Flash: MOPD có ORM tốt hơn MOPD không có ORM, và cả hai tốt hơn chỉ dùng ORM.",
+    "new": "Nghiệm phân phối lý tưởng có probability action đúng khoảng 0,600; 0,803; 0,917 khi α lần lượt là 0; 1; 2. Đây là giá trị tự tính từ công thức, không phải output đã đo của code. Baseline s·R là expected reward tại student hiện tại và được coi là hệ số cố định trong score update; dùng R[y].mean() có chứa chính sample sẽ làm gradient reward lệch một hệ số 1−1/n. Lặp optimizer hữu hạn chỉ nhằm minh họa và có thể khác optimum. Ví dụ bandit không chứng minh cơ chế hay hiệu quả của một hệ thống MOPD/ORM trên LLM.",
+    "reason": "Separate exact ideal probabilities from unexecuted stochastic optimization, and explain the baseline correction without claiming convergence."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      24,
+      "x"
+    ],
+    "old": "Theo paper MOPD, student của MiMo-V2-Flash vượt teacher tốt nhất ở 8 trên 12 benchmark (tăng nhiều nhất +4,1 điểm trên Arena-Hard Hard Prompt), và thua ở 4 (giảm nhiều nhất −6,3 trên BrowseComp, nơi teacher SFT là tốt nhất). Một hướng khác, <b>ExOPD</b>, dùng thêm một mô hình tham chiếu (thường là checkpoint trước RL) và ngoại suy vượt teacher theo hướng mà teacher đã cải thiện so với tham chiếu. Cả hai giữ chung một công thức: OPD làm lõi bắt chước dày đặc, cộng thêm một số hạng hiệu chỉnh có hệ số.",
+    "new": "Theo <a href=\"https://arxiv.org/html/2601.02780v2\" target=\"_blank\" rel=\"noopener noreferrer\">Table 7 của MiMo-V2-Flash Technical Report</a>, student sau MOPD cao hơn best teacher ở 8/12 benchmark và thấp hơn ở 4. Chênh lệch lớn nhất trong bảng là +4,1 điểm ở Arena-Hard Hard Prompt và −6,3 ở BrowseComp. Đây là số liệu tác giả báo cáo cho setup cụ thể, chưa được repo tái lập. Nó cho thấy cần đọc per-task trade-offs; không chứng minh rằng thêm ORM hoặc MOPD luôn giúp mọi metric vượt teacher.",
+    "reason": "Attribute the checked numbers to MiMo Table 7, not the separate Ma MOPD method paper; distinguish a reported result from a guarantee or reproduction."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      26,
+      "x"
+    ],
+    "old": "Trong bảng của MiMo-V2-Flash, trên 12 benchmark, teacher RL tốt nhất ở 6, Self ở 5, và teacher SFT ở 1. Teacher RL thắng ở các bài có phần thưởng kiểm chứng được (toán, code, suy luận); Self thắng ở các nhiệm vụ rộng và mở, nơi các teacher chuyên biệt dễ làm lệch calibration. Bài học quan trọng nhất: <b>teacher mạnh nhất khi đứng riêng chưa chắc là teacher distill tốt nhất</b>. OPD không quan tâm điểm benchmark cuối cùng của teacher, mà quan tâm <b>phân phối có điều kiện của teacher trên chính các câu student sinh ra</b>. Một teacher có điểm cao hơn vẫn có thể tệ hơn nếu calibration kém, gán xác suất thấp cho những đoạn student hay viết, hoặc có phong cách lệch xa student.",
+    "new": "Cũng trong Table 7, best-teacher labels là RL ở 6 hàng, Self ở 5 và SFT ở 1. Bảng chỉ nêu teacher mạnh nhất khi đánh giá task; nó chưa là thí nghiệm đối chứng mọi teacher trên cùng student prefixes để xác định teacher nào dạy tốt nhất, cũng chưa xác định nguyên nhân calibration. Khi chọn teacher, ngoài task score cần đo conditional supervision trên prefixes student, teacher access/cost và transfer sau distillation. Confidence, style mismatch và support là các giả thuyết cần kiểm, không là kết luận nhân quả rút trực tiếp từ bảng này.",
+    "reason": "Do not conflate standalone benchmark ranking with measured teaching quality or infer a calibration mechanism from a table."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      38,
+      "items",
+      1
+    ],
+    "old": {
+      "t": "Các báo cáo kỹ thuật được phân tích: MiMo-V2-Flash (01/2026), GLM-5 (02/2026), Nemotron-Cascade 2 (03/2026), DeepSeek-V4 (04/2026), Kimi K3 (07/2026)"
+    },
+    "new": {
+      "t": "MiMo-V2-Flash Technical Report · Table 7 và §4.4 Eq.5–9",
+      "u": "https://arxiv.org/html/2601.02780v2"
+    },
+    "reason": "Provide the primary technical-report source for the checked table and implemented advantage combination."
+  }
+]
