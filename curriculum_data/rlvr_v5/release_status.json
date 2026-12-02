@@ -1,0 +1,19 @@
+{
+  "snapshot": "v5-rlvr-2026-12-02",
+  "html_sha256": "290371c9a97f5b37b195be2e0467af68d58f5c8eb12601c9351a78dda77d7e3e",
+  "static_review": {
+    "python_files_syntax_parsed": 12,
+    "inline_scripts_syntax_compiled": 1,
+    "method": "HTML build, Python AST parse, node --check and git diff --check only. No lab or inline browser JavaScript execution."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "video_playback": "NOT_VERIFIED",
+    "full_video_review": "NOT_PERFORMED"
+  },
+  "source_review": "Selected primary-source sections and official course/slide metadata; not an exhaustive scientific certification.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not v5-rlvr-2026-12-02"
+}

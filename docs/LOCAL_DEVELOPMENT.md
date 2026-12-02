@@ -64,14 +64,14 @@ Suite bao gồm:
 
 - Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
   bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
-- Render toàn bộ 129 trang nội dung ở desktop 1366px và mobile 390px;
+- Render toàn bộ 135 trang nội dung ở desktop 1366px và mobile 390px;
   đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
 - Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 127 bài có đủ phần giải thích và nguồn; ledger phủ 129 trang; chạy 155 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
-- Với `--live-assets`, kiểm tra mọi công thức trong 129 trang không sinh lỗi KaTeX.
+- Kiểm tra 133 bài có đủ phần giải thích và nguồn; ledger phủ 135 trang; chạy 161 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 135 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -96,18 +96,20 @@ Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` �
 
 ## Bộ đếm tiến độ đã được sửa
 
-Bộ đếm hiện có 127 bài có quiz, gồm HS/LS và R5–R14. Cả tử số và mẫu số dùng
+Bộ đếm hiện có 133 bài có quiz, gồm HS/LS, R5–R14 và VR1–VR6. Cả tử số và mẫu số dùng
 cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
 glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
 reload và giới hạn 100% trên desktop/mobile.
 
 Xem [bản đồ bổ sung RL và nguồn gốc](RL_FUNDAMENTALS_AUDIT.md). Nội dung R5–R14 ở
 `source_and_tests/rl_fundamentals_content.py`; các ví dụ NumPy ở
-`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite tự chạy cả 29 lab
+`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy cả 35 lab
 Python độc lập hiện có.
 
 Xem [báo cáo rà soát toàn khóa](COURSE_CONTENT_REVIEW.md) và bảng kiểm kê trước/sau trong `curriculum_data/MOPD_v5_Content_Review.csv`.
 
-## Snapshot nâng cấp thực hành
+## Snapshot nâng cấp RLVR và video RLHF
 
-Inventory hiện có129 trang nội dung,127 bài có quiz,155 ví dụ Python nhúng,28 GPU scripts và29 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](V5_IMPLEMENTATION_UPDATE.md). Bản test PASS cũ không áp dụng tự động cho source mới.
+Inventory hiện có135 trang nội dung,133 bài có quiz,161 ví dụ Python nhúng,28 GPU scripts và35 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](RLVR_RLHF_UPDATE.md). Bản test PASS cũ không áp dụng tự động cho source mới.
+
+Nguồn VR1–VR6 ở `curriculum_data/rlvr_v5/{lessons,advanced_lessons}.md`, mapping video ở `nathan_lambert_videos.json`, lab ở `labs/rlvr_v5/`. Stage `source_and_tests/rlvr_curriculum_v5.py` chạy sau practical curriculum và trước khi tính `LEARNING_IDS`; build chỉ nhúng code, không thực thi lab. Hướng dẫn video và giới hạn xác minh ở [video guide](NATHAN_LAMBERT_VIDEO_GUIDE.md).

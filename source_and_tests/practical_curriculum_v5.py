@@ -35,7 +35,7 @@ def inline(text):
     return re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', value)
 
 
-def read_sections(filename):
+def read_sections(filename, *, directory=DATA_DIR):
     output, current, paragraph, bullets = {}, None, [], []
     def flush():
         if paragraph:
@@ -44,7 +44,7 @@ def read_sections(filename):
         if bullets:
             output[current].append({'t':'ul','items':[inline(x) for x in bullets]})
             bullets.clear()
-    for line in (DATA_DIR / filename).read_text(encoding='utf-8').splitlines():
+    for line in (directory / filename).read_text(encoding='utf-8').splitlines():
         if line.startswith('# '):
             if current is not None:
                 flush()

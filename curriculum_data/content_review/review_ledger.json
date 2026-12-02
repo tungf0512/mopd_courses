@@ -9,10 +9,10 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1087,
+    "instructional_words_after": 1114,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -21,6 +21,12 @@
         "P01",
         "P16"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": false
     }
   },
   {
@@ -76,10 +82,10 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1531,
+    "instructional_words_after": 1589,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -88,6 +94,12 @@
         "P13",
         "P14"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": false
     }
   },
   {
@@ -643,10 +655,16 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 778,
-    "instructional_words_after": 974,
+    "instructional_words_after": 1025,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "math-dist",
@@ -1194,10 +1212,16 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 807,
-    "instructional_words_after": 804,
-    "expanded": false,
+    "instructional_words_after": 858,
+    "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "fw-mldl",
@@ -1332,10 +1356,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 620,
-    "instructional_words_after": 1417,
+    "instructional_words_after": 1470,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1343,6 +1367,12 @@
       "task_ids": [
         "P12"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {
@@ -1405,10 +1435,16 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 962,
-    "instructional_words_after": 1015,
-    "expanded": false,
+    "instructional_words_after": 1061,
+    "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "g1-prob",
@@ -1468,10 +1504,16 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1115,
-    "instructional_words_after": 1102,
-    "expanded": false,
+    "instructional_words_after": 1179,
+    "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "g1-grad",
@@ -1517,10 +1559,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1229,
-    "instructional_words_after": 1415,
+    "instructional_words_after": 1464,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1528,6 +1570,12 @@
       "task_ids": [
         "P03"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {
@@ -1900,10 +1948,16 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 830,
-    "instructional_words_after": 923,
+    "instructional_words_after": 1042,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "b-moe",
@@ -1985,10 +2039,16 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 791,
-    "instructional_words_after": 991,
+    "instructional_words_after": 1120,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "b-calculus",
@@ -2099,10 +2159,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 955,
-    "instructional_words_after": 1156,
+    "instructional_words_after": 1208,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2110,6 +2170,12 @@
       "task_ids": [
         "P07"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {
@@ -2121,10 +2187,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1273,
-    "instructional_words_after": 1630,
+    "instructional_words_after": 1682,
     "expanded": true,
     "correction_count": 11,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2133,6 +2199,12 @@
         "P07",
         "P13"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {
@@ -2452,10 +2524,10 @@
     "prose_words_before": 1117,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1117,
-    "instructional_words_after": 1477,
+    "instructional_words_after": 1529,
     "expanded": true,
     "correction_count": 8,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2464,6 +2536,12 @@
         "P07",
         "P13"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {
@@ -2479,10 +2557,16 @@
     "prose_words_before": 1267,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1267,
-    "instructional_words_after": 1366,
-    "expanded": false,
+    "instructional_words_after": 1453,
+    "expanded": true,
     "correction_count": 14,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "kl",
@@ -2497,10 +2581,16 @@
     "prose_words_before": 1354,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1354,
-    "instructional_words_after": 1399,
-    "expanded": false,
+    "instructional_words_after": 1458,
+    "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "icepop",
@@ -2626,6 +2716,102 @@
     "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
   },
   {
+    "id": "vr-foundations",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1311,
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    },
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+  },
+  {
+    "id": "vr-verifiers",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1129,
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    },
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+  },
+  {
+    "id": "vr-recipe",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1408,
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    },
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+  },
+  {
+    "id": "vr-estimators",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1081,
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    },
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+  },
+  {
+    "id": "vr-systems",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1116,
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    },
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+  },
+  {
+    "id": "vr-evaluation",
+    "status": "AUTHORED_STATIC_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1155,
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    },
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+  },
+  {
     "id": "rlvr",
     "status": "CORRECTIONS_PROPOSED",
     "issues": [
@@ -2634,10 +2820,16 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1708,
-    "instructional_words_after": 1720,
-    "expanded": false,
+    "instructional_words_after": 1821,
+    "expanded": true,
     "correction_count": 12,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "u-drgrpo",
@@ -2744,10 +2936,16 @@
     "prose_words_before": 718,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 718,
-    "instructional_words_after": 874,
+    "instructional_words_after": 925,
     "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "u-scalerl",
@@ -2806,10 +3004,10 @@
     "prose_words_before": 1914,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1914,
-    "instructional_words_after": 2062,
+    "instructional_words_after": 2136,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2817,6 +3015,12 @@
       "task_ids": [
         "P07"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": false
     }
   },
   {
@@ -2996,10 +3200,16 @@
     "prose_words_before": 4728,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 4728,
-    "instructional_words_after": 4729,
-    "expanded": false,
+    "instructional_words_after": 4785,
+    "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "u-critic-map",
@@ -3098,10 +3308,16 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 828,
-    "instructional_words_after": 834,
-    "expanded": false,
+    "instructional_words_after": 890,
+    "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "g6-eval",
@@ -3112,10 +3328,16 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 622,
-    "instructional_words_after": 892,
+    "instructional_words_after": 948,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "g7-diffusion",
@@ -3223,10 +3445,16 @@
     "prose_words_before": 651,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 651,
-    "instructional_words_after": 930,
+    "instructional_words_after": 1021,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "mr2",
@@ -3241,10 +3469,16 @@
     "prose_words_before": 310,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 310,
-    "instructional_words_after": 895,
+    "instructional_words_after": 988,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "mr3",
@@ -3293,10 +3527,16 @@
     "prose_words_before": 238,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 238,
-    "instructional_words_after": 891,
+    "instructional_words_after": 944,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
+    }
   },
   {
     "id": "mr5",
@@ -3373,10 +3613,10 @@
     "prose_words_before": 158,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 158,
-    "instructional_words_after": 995,
+    "instructional_words_after": 1051,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -3384,6 +3624,12 @@
       "task_ids": [
         "P15"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {
@@ -3399,10 +3645,10 @@
     "prose_words_before": 279,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 279,
-    "instructional_words_after": 1055,
+    "instructional_words_after": 1112,
     "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -3411,6 +3657,12 @@
         "P11",
         "P15"
       ]
+    },
+    "rlvr_update": {
+      "snapshot": "v5-rlvr-2026-12-02",
+      "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
+      "video_mapping": true
     }
   },
   {

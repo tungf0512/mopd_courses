@@ -17,5 +17,6 @@
     "gpu_training": "NOT_RUN"
   },
   "previous_pass_reports_apply_to": "Previous 125-content-page snapshot only",
-  "git_provenance": "See repository commit history and GitHub Actions deployment for publication provenance."
+  "git_provenance": "See repository commit history and GitHub Actions deployment for publication provenance.",
+  "superseded_by": "curriculum_data/rlvr_v5/release_status.json"
 }

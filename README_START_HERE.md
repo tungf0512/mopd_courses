@@ -4,7 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có thêm **R5–R14 — RL Fundamentals**, 129 trang nội dung và bộ đếm 127 bài có quiz. Xem [bản rà soát kiến thức RL](docs/RL_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **135 trang nội dung**, bộ đếm **133 bài có quiz**, gồm R5–R14 và **VR1–VR6 về RLVR**. Xem [bổ sung RLVR và video RLHF](docs/RLVR_RLHF_UPDATE.md).
+
+Đã thêm 6 bài RLVR, 6 lab CPU và 24 câu quiz; gắn 14 bài giảng chính cùng video đính chính của Nathan Lambert vào 29 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
 
 Ở snapshot trước, đã [rà soát toàn bộ nội dung v5](docs/COURSE_CONTENT_REVIEW.md), mở rộng 69 bài và bổ sung kiểm tra độ đầy đủ, công thức, ví dụ Python.
 

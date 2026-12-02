@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **131 mục điều hướng**, gồm **129 trang nội dung** và hai mục chào mừng/glossary; 129 trang nội dung áp dụng các khối Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **137 mục điều hướng**, gồm **135 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 127 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS.
+- Bộ đếm hiện dùng 133 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS và VR1–VR6.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -27,7 +27,11 @@
 
 ## Nâng cấp thực hành từ kế hoạch
 
-Đã thêm B7/CL1–CL3, mở rộng42 trang,12 lab reference CPU,8 đề cơ chế, hai chuỗi source walkthrough và ba project starter. Inventory hiện129 trang/127 bài có quiz. Theo yêu cầu người dùng, không chạy test suite hoặc lab trong lượt nâng cấp này; các kết quả PASS dưới đây chỉ thuộc snapshot trước. Xem [chi tiết và trạng thái](V5_IMPLEMENTATION_UPDATE.md).
+Đã thêm B7/CL1–CL3, mở rộng42 trang,12 lab reference CPU,8 đề cơ chế, hai chuỗi source walkthrough và ba project starter. Snapshot sau đợt này có129 trang/127 bài có quiz. Theo yêu cầu người dùng, không chạy test suite hoặc lab trong lượt nâng cấp này; các kết quả PASS dưới đây chỉ thuộc snapshot trước. Xem [chi tiết và trạng thái](V5_IMPLEMENTATION_UPDATE.md).
+
+## RLVR và video RLHF — 02/12/2026
+
+Thêm VR1–VR6 với objective, verifier, recipe/dữ liệu, estimator, rollout/DAPO và evaluation/capstone. Có 6 lab CPU, 24 quiz và 18 prompt Learning Studio mới. Gắn 14 bài giảng chính cùng Q&A đính chính của Nathan Lambert theo chủ đề vào29 bài, kèm mục tiêu xem và câu hỏi truy hồi. Inventory mới135 trang/133 bài có quiz. Đã build và kiểm cú pháp; chưa chạy suite/lab hoặc xác nhận playback của từng video. [Báo cáo](RLVR_RLHF_UPDATE.md) · [Video guide](NATHAN_LAMBERT_VIDEO_GUIDE.md).
 
 ## Bắt đầu
 
@@ -41,7 +45,7 @@
 
 ## Kiểm tra của snapshot trước nâng cấp thực hành
 
-Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản129 trang hiện tại.
+Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản135 trang hiện tại.
 
 - JavaScript toàn trang được biên dịch kiểm tra cú pháp qua Node `vm.Script`: PASS.
 - Headless Chromium: 127 mục menu, kiểm tra 125/125 bài có thể tạo Preflight, Scaffolding, Pause và Review: PASS.

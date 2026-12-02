@@ -1,0 +1,70 @@
+[
+  {
+    "id": "u-value",
+    "index": 8,
+    "field": "x",
+    "before": "Với phần thưởng cuối $R_i$ của câu $i$ trong nhóm K câu, advantage cấp câu là $A_i=R_i-b_i$. GRPO lấy $b_i$ là trung bình của <b>cả nhóm</b> (gồm chính câu $i$); RLOO (Ahmadian và cộng sự, 2024) lấy trung bình của $K-1$ câu <b>còn lại</b>. Hai cách chỉ khác nhau một hằng số:",
+    "after": "Với reward cuối chuỗi và K≥2 phản hồi iid cho cùng đề, xét advantage chưa chuẩn hóa theo std: group centering trừ mean cả nhóm, còn RLOO trừ mean của K−1 phản hồi còn lại. Trong setting này, hai vector advantage có quan hệ tỷ lệ dưới đây; phát biểu chưa bao gồm clipping, KL, masks hoặc loss reduction."
+  },
+  {
+    "id": "u-value",
+    "index": 9,
+    "field": "name",
+    "before": "GRPO và RLOO chỉ khác một hệ số",
+    "after": "Group centering và RLOO: hệ số trước chuẩn hóa"
+  },
+  {
+    "id": "u-value",
+    "index": 9,
+    "field": "tex",
+    "before": "b_i^{\\text{LOO}}=\\dfrac{1}{K-1}\\sum_{j\\ne i}R_j,\\qquad A_i^{\\text{GRPO}}=R_i-\\bar{R}=\\dfrac{K-1}{K}\\,\\big(R_i-b_i^{\\text{LOO}}\\big)=\\dfrac{K-1}{K}\\,A_i^{\\text{LOO}}",
+    "after": "b_i^{\\text{LOO}}=\\dfrac{1}{K-1}\\sum_{j\\ne i}R_j,\\qquad A_i^{\\text{center}}=R_i-\\bar{R}=\\dfrac{K-1}{K}\\,\\big(R_i-b_i^{\\text{LOO}}\\big)=\\dfrac{K-1}{K}\\,A_i^{\\text{LOO}}"
+  },
+  {
+    "id": "u-value",
+    "index": 9,
+    "field": "read",
+    "before": [
+      {
+        "s": "\\bar{R}=\\tfrac{1}{K}\\sum_j R_j",
+        "d": "Trung bình cả nhóm — có chứa chính $R_i$."
+      },
+      {
+        "s": "\\bar{R}=\\tfrac{1}{K}\\big(R_i+(K-1)\\,b_i^{\\text{LOO}}\\big)",
+        "d": "Tách riêng $R_i$ ra khỏi trung bình: phần còn lại chính là baseline LOO."
+      },
+      {
+        "s": "R_i-\\bar{R}=\\tfrac{K-1}{K}(R_i-b_i^{\\text{LOO}})",
+        "d": "Thế vào và rút gọn: advantage GRPO = advantage LOO nhân $(K-1)/K$."
+      }
+    ],
+    "after": [
+      {
+        "s": "\\bar{R}=\\tfrac{1}{K}\\sum_j R_j",
+        "d": "Trung bình cả nhóm — có chứa chính $R_i$."
+      },
+      {
+        "s": "\\bar{R}=\\tfrac{1}{K}\\big(R_i+(K-1)\\,b_i^{\\text{LOO}}\\big)",
+        "d": "Tách riêng $R_i$ ra khỏi trung bình: phần còn lại chính là baseline LOO."
+      },
+      {
+        "s": "R_i-\\bar{R}=\\tfrac{K-1}{K}(R_i-b_i^{\\text{LOO}})",
+        "d": "Thế vào và rút gọn: centered reward bằng advantage LOO nhân (K−1)/K; đây chưa phải standardized GRPO."
+      }
+    ]
+  },
+  {
+    "id": "u-value",
+    "index": 9,
+    "field": "whole",
+    "before": "Baseline GRPO có dính một chút return của chính câu $i$ nên về kỹ thuật thiên lệch; baseline LOO thì không (điều kiện ở U8.5). Nhưng vì chỉ khác một hằng số, thiên lệch này thực tế không đáng lo — khi bỏ qua bước chuẩn hoá theo độ lệch chuẩn.",
+    "after": "Trong setting reward-only với các mẫu iid có điều kiện theo đề, baseline LOO độc lập với phản hồi đang xét nên giữ kỳ vọng score gradient. Mean có chứa reward của chính mẫu làm kỳ vọng centered estimator bằng (K−1)/K lần gradient reward thô. Chuẩn hóa theo std ngẫu nhiên, clipping và các thành phần khác cần phân tích riêng."
+  },
+  {
+    "id": "u-value",
+    "index": 9,
+    "field": "intuition",
+    "before": "Với K = 8, hệ số là 7/8: advantage GRPO chỉ nhỏ hơn LOO 12,5%. Tuy vậy nó cho một ví dụ rõ về nguyên tắc: baseline phải KHÔNG phụ thuộc vào chính mẫu đang được chấm (Bài F3.6).",
+    "after": "K=8 cho centered reward bằng 7/8 advantage LOO trước chuẩn hóa. Hệ số này không chứng minh toàn bộ các pipeline GRPO/RLOO tương đương, hoặc khác biệt thực nghiệm luôn nhỏ; xem VR4 để tính cùng một batch và nêu rõ giả định."
+  }
+]

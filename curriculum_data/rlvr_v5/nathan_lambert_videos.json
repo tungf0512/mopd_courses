@@ -1,0 +1,389 @@
+{
+  "snapshot": "v5-rlvr-2026-12-02",
+  "retrieved_date": "2026-12-02",
+  "official_course": "https://rlhfbook.com/course",
+  "official_channel": "https://www.youtube.com/channel/UCayQjCHzSnqPszcHNMmfkSg",
+  "source_repository": "https://github.com/natolambert/rlhf-book",
+  "source_commit": "16032332a01bf2eaf9d5cee61ba1344cae68f8cc",
+  "verification_scope": "Official course watch/slide links and pinned author source metadata; selected correction slides read. No playback or full-video/transcript verification.",
+  "videos": {
+    "lec0": {
+      "label": "Lecture 0",
+      "topic": "The ML Foundations of LLM Post-Training",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=MMDNaeIFVy8",
+      "slides": "https://rlhfbook.com/teach/course/lec0-prereq-review/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec0-prereq-review.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED",
+      "correction": "**Xem kèm đính chính của tác giả:** KL không phải metric đối xứng; khi nghe từ distance, đối chiếu định nghĩa divergence. [Q&A 2](https://www.youtube.com/watch?v=gB-bYUECpzE)."
+    },
+    "lec1": {
+      "label": "Lecture 1",
+      "topic": "Overview",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=o6l6tJQgUg4",
+      "slides": "https://rlhfbook.com/teach/course/lec1-chap1-3/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec1-chap1-3.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec2": {
+      "label": "Lecture 2",
+      "topic": "IFT, Reward Models, & Rejection Sampling",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=4gIwiSPmQkU",
+      "slides": "https://rlhfbook.com/teach/course/lec2-chap4-5-9/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec2-chap4-5-9.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED",
+      "correction": "**Xem kèm đính chính của tác giả:** Với nhiều preference pairs, objective likelihood là tích xác suất, tương đương tổng log-likelihood; không thay bằng tổng xác suất từng cặp. [Q&A 2](https://www.youtube.com/watch?v=gB-bYUECpzE)."
+    },
+    "lec3": {
+      "label": "Lecture 3",
+      "topic": "RL Motivation & Math",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=K_Sj_-1BUMM",
+      "slides": "https://rlhfbook.com/teach/course/lec3-chap6-p1/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec3-chap6-p1.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec4": {
+      "label": "Lecture 4",
+      "topic": "RL Implementation & Practice",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=i-AIMpZHgeg",
+      "slides": "https://rlhfbook.com/teach/course/lec4-chap6-p2/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec4-chap6-p2.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec5": {
+      "label": "Lecture 5",
+      "topic": "The Rise of Reasoning Models",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=o4AB5xHIDdM",
+      "slides": "https://rlhfbook.com/teach/course/lec5-chap7/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec5-chap7.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec6": {
+      "label": "Lecture 6",
+      "topic": "Direct Preference Optimization",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=6g6b4gvO-y0",
+      "slides": "https://rlhfbook.com/teach/course/lec6-chap8-dpo/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec6-chap8-dpo.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec7": {
+      "label": "Lecture 7",
+      "topic": "Synthetic Data and Modern Post-training Methods",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=6nyJ8y8ghsE",
+      "slides": "https://rlhfbook.com/teach/course/lec7-chap12-synthetic-data/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec7-chap12-synthetic-data.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED",
+      "correction": "**Xem kèm đính chính của tác giả:** Log-ratio trên một token student-sampled là Monte Carlo estimate của reverse KL, không đồng nhất với toàn bộ kỳ vọng hoặc tự động là toàn bộ gradient OPD. [Q&A 2](https://www.youtube.com/watch?v=gB-bYUECpzE)."
+    },
+    "qa2": {
+      "label": "Q&A 2",
+      "topic": "Reader questions, lec. 5-7",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=gB-bYUECpzE",
+      "slides": "https://rlhfbook.com/teach/course/qa-02/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/qa-02.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec8": {
+      "label": "Lecture 8",
+      "topic": "On \"Preferences\" and Preference Data",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=Y2tv5vuaxFs",
+      "slides": "https://rlhfbook.com/teach/course/lec8-chap10-11-preferences/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec8-chap10-11-preferences.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec9": {
+      "label": "Lecture 9",
+      "topic": "Over-Optimization and RLHF's Bad Reputation",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=y04JhXpiI4s",
+      "slides": "https://rlhfbook.com/teach/course/lec9-chap14-appb-overoptimization/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec9-chap14-appb-overoptimization.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec10": {
+      "label": "Lecture 10",
+      "topic": "Regularization in RL, Why RL Generalizes, and Why SFT Forgets",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=IwpYxANrpUs",
+      "slides": "https://rlhfbook.com/teach/course/lec10-chap15-regularization/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec10-chap15-regularization.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec11": {
+      "label": "Lecture 11",
+      "topic": "Tool Use, Function Calling and The Road to Agents",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=GMry2DzC304",
+      "slides": "https://rlhfbook.com/teach/course/lec11-chap13-tools/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec11-chap13-tools.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec12": {
+      "label": "Lecture 12",
+      "topic": "The Evolution of Frontier Model Evaluation",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=dFafQmClYq4",
+      "slides": "https://rlhfbook.com/teach/course/lec12-chap16-evals/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec12-chap16-evals.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    },
+    "lec13": {
+      "label": "Lecture 13",
+      "topic": "An Introduction to Character Training",
+      "author": "Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=xECWRYBxq1E",
+      "slides": "https://rlhfbook.com/teach/course/lec13-chap17-character/",
+      "official_course_url": "https://rlhfbook.com/course",
+      "pinned_source": "https://github.com/natolambert/rlhf-book/blob/16032332a01bf2eaf9d5cee61ba1344cae68f8cc/teach/course/lec13-chap17-character.md?plain=1",
+      "verification": "OFFICIAL_COURSE_LINK_MAPPING_VERIFIED; PLAYBACK_NOT_VERIFIED; FULL_VIDEO_NOT_WATCHED"
+    }
+  },
+  "lesson_mapping": {
+    "foundations": [
+      {
+        "video": "lec1",
+        "why": "đặt RLHF/RLVR trong chuỗi post-training.",
+        "question": "Reward model, policy và reference giữ vai trò nào?"
+      }
+    ],
+    "g1-info": [
+      {
+        "video": "lec0",
+        "why": "ôn cross-entropy và KL trước khi đọc loss.",
+        "question": "KL có đối xứng và thỏa bất đẳng thức tam giác không?"
+      }
+    ],
+    "b-sft": [
+      {
+        "video": "lec2",
+        "why": "nối instruction tuning với reward modeling và lọc phản hồi.",
+        "question": "SFT trên phản hồi được lọc khác một bước online RL ở đâu?"
+      },
+      {
+        "video": "lec13",
+        "why": "mở rộng tùy chọn về mục tiêu hành vi và character sau phần SFT.",
+        "question": "Một thay đổi phong cách có đủ chứng minh reasoning accuracy tăng không?"
+      }
+    ],
+    "b-reward": [
+      {
+        "video": "lec2",
+        "why": "đối chiếu học reward từ preference với reward kiểm được.",
+        "question": "Viết likelihood Bradley–Terry cho hai cặp nhãn."
+      },
+      {
+        "video": "lec8",
+        "why": "xem nguồn gốc và giới hạn của preference data.",
+        "question": "Nhãn preference đại diện cho nhóm người và protocol nào?"
+      },
+      {
+        "video": "lec9",
+        "why": "nối reward over-optimization với audit độc lập.",
+        "question": "Reward tăng nhưng gold accuracy giảm có thể do cơ chế nào?"
+      }
+    ],
+    "g1-grad": [
+      {
+        "video": "lec3",
+        "why": "đọc score-function gradient trong ngữ cảnh LLM.",
+        "question": "Vì sao action-independent baseline không đổi kỳ vọng score gradient?"
+      }
+    ],
+    "rl-pg": [
+      {
+        "video": "lec3",
+        "why": "nối policy-gradient theorem với phản hồi nhiều token.",
+        "question": "Phần nào của đạo hàm đổi khi reward phụ thuộc tham số?"
+      }
+    ],
+    "rl-ppo": [
+      {
+        "video": "lec4",
+        "why": "đối chiếu PPO/advantage với cách triển khai loss.",
+        "question": "Clipping surrogate có cưỡng chế một KL bound cứng sau update không?"
+      }
+    ],
+    "grpo": [
+      {
+        "video": "lec4",
+        "why": "chú ý aggregation, masks và phiên bản dữ liệu.",
+        "question": "Đổi token mean sang response mean làm thay trọng số nào?"
+      }
+    ],
+    "sys-dpo": [
+      {
+        "video": "lec6",
+        "why": "theo diễn giải DPO và kiểm lại assumptions của derivation.",
+        "question": "Reference policy và beta xuất hiện từ objective nào?"
+      }
+    ],
+    "kl": [
+      {
+        "video": "lec10",
+        "why": "đặt KL regularization trong bài toán tổng quát hóa.",
+        "question": "Kết luận thực nghiệm của một recipe có phải định lý RL luôn quên ít hơn SFT không?"
+      }
+    ],
+    "opd": [
+      {
+        "video": "lec7",
+        "why": "liên hệ on-policy distillation với AI feedback.",
+        "question": "Phân phối nào lấy mẫu action trong sampled reverse-KL estimate?"
+      }
+    ],
+    "mr1": [
+      {
+        "video": "lec7",
+        "why": "đặt distillation vào hệ sinh thái synthetic data.",
+        "question": "Cần báo những nguồn teacher nào khi kết luận student học được gì?"
+      }
+    ],
+    "mr2": [
+      {
+        "video": "lec7",
+        "why": "đọc khác biệt giữa KL tại một state và sampled log-ratio.",
+        "question": "Single-token estimate khác kỳ vọng KL và gradient đầy đủ ở đâu?"
+      }
+    ],
+    "mr4": [
+      {
+        "video": "lec8",
+        "why": "đặt câu hỏi về diversity và chất lượng feedback.",
+        "question": "Teacher routing cần evaluation nào ngoài độ tự tin của chính teacher?"
+      }
+    ],
+    "mr8": [
+      {
+        "video": "lec10",
+        "why": "tìm giả thuyết về regularization và retention để kiểm tra.",
+        "question": "Bạn sẽ giữ protocol nào cố định khi so forgetting sau SFT và RL?"
+      }
+    ],
+    "mr9": [
+      {
+        "video": "lec12",
+        "why": "đối chiếu cách xây evaluator với bằng chứng cần báo cáo.",
+        "question": "Nguồn bất định do đề và do seed huấn luyện khác nhau thế nào?"
+      }
+    ],
+    "n-reason": [
+      {
+        "video": "lec5",
+        "why": "nối reasoning models với RLVR và inference-time compute.",
+        "question": "Tăng số lần thử có tự chứng minh policy sau training tốt hơn không?"
+      }
+    ],
+    "fw-post": [
+      {
+        "video": "lec4",
+        "why": "đọc implementation với câu hỏi về reduction và async data.",
+        "question": "Bạn sẽ trace log-probs và response mask qua những bước nào?"
+      }
+    ],
+    "u-spurious": [
+      {
+        "video": "lec9",
+        "why": "đọc reward hacking qua phép đo ngoài reward training.",
+        "question": "Một deterministic checker có thể cho false positives thế nào?"
+      }
+    ],
+    "g6-agent": [
+      {
+        "video": "lec11",
+        "why": "nối tool calls, harness và vòng hành động của agent.",
+        "question": "Observation do tool trả về có được coi là action token của policy không?"
+      }
+    ],
+    "u-searchrl": [
+      {
+        "video": "lec11",
+        "why": "đặt reward của search agent trong harness cụ thể.",
+        "question": "Success metric có thể bị khai thác bằng số tool calls hoặc format ra sao?"
+      }
+    ],
+    "g6-eval": [
+      {
+        "video": "lec12",
+        "why": "đặt agent benchmarks trong evolution của evaluation.",
+        "question": "Một selector được dùng gold labels khi nào và vì sao không thể triển khai như vậy?"
+      }
+    ],
+    "vr-foundations": [
+      {
+        "video": "lec5",
+        "why": "đặt định nghĩa RLVR cạnh các ví dụ reasoning models.",
+        "question": "Nguồn feedback khác optimizer ở điểm nào?"
+      }
+    ],
+    "vr-verifiers": [
+      {
+        "video": "lec11",
+        "why": "hiểu harness của task có tools và phần môi trường kiểm kết quả.",
+        "question": "Unit tests kiểm được điều gì và bỏ sót điều gì?"
+      }
+    ],
+    "vr-recipe": [
+      {
+        "video": "lec2",
+        "why": "nối SFT/rejection sampling với đồ thị dữ liệu của recipe.",
+        "question": "Bạn chia bài gốc trước hay sau khi sinh traces?"
+      },
+      {
+        "video": "lec5",
+        "why": "đối chiếu R1-Zero và recipe nhiều giai đoạn.",
+        "question": "So model cuối có đủ tách hiệu quả riêng của cold start không?"
+      }
+    ],
+    "vr-estimators": [
+      {
+        "video": "lec3",
+        "why": "kiểm baseline và điều kiện của score gradient.",
+        "question": "RLOO bằng bao nhiêu lần centered reward khi G cố định?"
+      }
+    ],
+    "vr-systems": [
+      {
+        "video": "lec4",
+        "why": "kiểm masks, aggregation và rollout implementation.",
+        "question": "Những nhóm bị lọc có được tính vào generated tokens không?"
+      }
+    ],
+    "vr-evaluation": [
+      {
+        "video": "lec12",
+        "why": "kết nối audit checker với evaluation protocol.",
+        "question": "FPR thấp có bảo đảm reward precision cao khi base rate thấp không?"
+      }
+    ],
+    "rlvr": [
+      {
+        "video": "lec5",
+        "why": "có bối cảnh reasoning trước khi đọc tranh luận pass@k.",
+        "question": "pass@k, selected accuracy và compute budget trả lời ba câu hỏi nào?"
+      }
+    ]
+  }
+}

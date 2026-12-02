@@ -2,6 +2,8 @@
 
 Snapshot: `v5-practice-2026-12-01`.
 
+> Hồ sơ đợt nâng cấp thực hành trước. Snapshot mới hơn có135 trang/133 bài có quiz và VR1–VR6; xem [bổ sung RLVR và video RLHF](RLVR_RLHF_UPDATE.md). Các con số dưới đây thuộc snapshot ghi ở trên.
+
 **Đã triển khai nội dung của 16 đầu việc**, bắt đầu từ P0. Theo yêu cầu người dùng, lần cập nhật này **không chạy pytest, browser tests, lab scripts hoặc upstream training**. Đã build lại HTML và đọc/kiểm cấu trúc nguồn; không gán kết quả PASS của snapshot trước sang bản mới.
 
 ## Phần đã bổ sung
