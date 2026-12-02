@@ -9,10 +9,10 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1196,
+    "instructional_words_after": 1234,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -38,6 +38,13 @@
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -96,10 +103,10 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1678,
+    "instructional_words_after": 1717,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -125,6 +132,13 @@
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -1391,10 +1405,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 620,
-    "instructional_words_after": 1470,
+    "instructional_words_after": 1495,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1408,6 +1422,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -1546,15 +1567,22 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1115,
-    "instructional_words_after": 1179,
+    "instructional_words_after": 1188,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 7,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2208,10 +2236,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 955,
-    "instructional_words_after": 1208,
+    "instructional_words_after": 1225,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2225,6 +2253,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 2,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2236,10 +2271,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1273,
-    "instructional_words_after": 1746,
+    "instructional_words_after": 1822,
     "expanded": true,
     "correction_count": 11,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2258,6 +2293,13 @@
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 12,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
       "guarded_corrections": 12,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2625,7 +2667,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1077,
+    "instructional_words_after": 1101,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2633,7 +2675,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "hf-selection",
@@ -2687,6 +2736,91 @@
     "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
   },
   {
+    "id": "pg-surrogate",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1012,
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pg-clipping",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1030,
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pg-group-statistics",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1047,
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pg-kl-gradients",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1033,
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pg-weighting",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1179,
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
     "id": "grpo",
     "status": "CORRECTIONS_PROPOSED",
     "issues": [
@@ -2699,10 +2833,10 @@
     "prose_words_before": 1117,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1117,
-    "instructional_words_after": 1529,
+    "instructional_words_after": 1612,
     "expanded": true,
     "correction_count": 8,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2717,6 +2851,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 28,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -3065,14 +3206,21 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1081,
+    "instructional_words_after": 1106,
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
     },
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "vr-systems",
@@ -3081,14 +3229,21 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1116,
+    "instructional_words_after": 1137,
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
     },
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "vr-evaluation",
@@ -3139,10 +3294,10 @@
     "prose_words_before": 903,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 903,
-    "instructional_words_after": 1039,
+    "instructional_words_after": 1027,
     "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -3150,6 +3305,13 @@
       "task_ids": [
         "P07"
       ]
+    },
+    "ppo_grpo_update": {
+      "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+      "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 15,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {

@@ -1,0 +1,885 @@
+[
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "GRPO là điểm khởi đầu của cả khoá học: thuật toán giúp DeepSeek-R1 học suy luận, và là \"bộ khung\" mà OPD, MOPD cắm vào chỉ bằng cách thay advantage. Bài này đọc lại GRPO <b>từ chính paper gốc</b> (DeepSeekMath, 2024) thay vì từ các bản tóm tắt trên mạng. Nhờ vậy bạn thấy được phần nào là cốt lõi, phần nào là chi tiết phụ. Ví dụ: trong cấu hình gốc, policy chỉ được cập nhật <i>một lần</i> sau mỗi lượt sinh, nên phép clip thực ra không bao giờ kích hoạt.",
+    "new": "GRPO dùng rewards của nhiều responses cùng prompt để tạo group-relative advantages, giúp tránh một learned value model trong recipe phù hợp. Bài này đọc DeepSeekMath §4, phân biệt clipped actor term với KL và đối chiếu chi phí/giới hạn. OPD/MOPD còn có teacher targets và estimators riêng; không định nghĩa toàn bộ các thuật toán bằng cách thay một tensor advantage. Cụm PG1–PG5 bổ sung các dẫn xuất để đọc implementation đúng phạm vi.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      3
+    ],
+    "old": "Biết phát hiện \"RL tăng Maj@K nhưng không tăng Pass@K\" và hệ quả của các nhóm có phương sai bằng 0.",
+    "new": "Đọc kết quả Maj@K/Pass@K trong phạm vi thí nghiệm DeepSeekMath và xử lý nhóm reward đồng nhất mà không quên KL/auxiliary terms.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      4,
+      "read",
+      4,
+      "d"
+    ],
+    "old": "Advantage token: GRPO tính theo nhóm; OPD sẽ thay bằng log-ratio teacher/student.",
+    "new": "Coefficient của token trong protocol đã chọn. Outcome GRPO thường dùng cùng standardized response reward cho mọi token; process supervision hoặc distillation cần đặc tả riêng.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      4,
+      "whole"
+    ],
+    "old": "Đây <b>đúng là hàm mục tiêu PPO ở R4</b>, chỉ viết cho ngữ cảnh LLM: lấy trung bình theo nhóm câu rồi theo token, mỗi token nhân advantage với ratio đã cắt.",
+    "new": "Công thức này là clipped actor-surrogate dạng PPO được viết theo nhóm và response/token reduction. Nó chưa bao gồm KL của GRPO gốc, và không chứng minh toàn bộ hai pipelines chỉ khác advantage. Sampling, normalization, masks và lịch cập nhật cũng thuộc objective/implementation.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      4,
+      "intuition"
+    ],
+    "old": "\"Đẩy token của các câu trên-trung-bình lên, kéo token của các câu dưới-trung-bình xuống — nhưng mỗi bước đừng đi quá xa.\" Cả vế phải chỉ là cách nói đó bằng toán.",
+    "new": "Term score-surrogate ưu tiên các actions trong response có coefficient dương, theo phạm vi gradient đã định. Các terms khác, shared parameters và optimizer có thể đổi hiệu ứng của một step; clipping không là hard probability bound.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Giống chấm điểm theo đường cong (grading on a curve). Bạn không cho điểm tuyệt đối; bạn hỏi: \"Bài này khá hơn hay tệ hơn mức trung bình của cả lớp học nhóm hôm nay?\". Nhờ vậy tín hiệu học luôn có ý nghĩa tương đối, kể cả khi bài nào cũng khó.",
+    "new": "Giống chấm theo đường cong: so một bài với nhóm cùng đề. Trực giác này hữu ích khi nhóm có chênh lệch rewards, nhưng không tạo tương phản khi mọi rewards bằng nhau. Mean/std cũng phụ thuộc sampled responses nên cần phân tích estimator thay vì coi đó là baseline độc lập action tự động.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Chú ý: cùng một $R_i$ được gán cho <i>mọi token</i> trong câu trả lời $i$ — cả câu được thưởng như một khối. Đây là điểm yếu mà OPD sẽ khắc phục (tín hiệu dày đặc theo từng token).",
+    "new": "Trong outcome-supervised GRPO, cùng coefficient từ reward response được dùng ở mọi action token; các token vẫn có score gradients và ratios khác nhau. Đây là một hạn chế về độ phân giải feedback, không là toàn bộ mọi GRPO: paper còn có process supervision. Teacher feedback trong OPD có thể dày hơn nhưng chưa tự giải causal credit assignment hoặc bảo đảm teacher đúng.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Tài liệu giữ nguyên dạng GRPO gốc cho dễ đọc, nhưng lưu ý các biến thể phổ biến (bỏ chia std trong advantage, đổi cách chuẩn hoá độ dài…) đều áp dụng được dễ dàng. Bạn không cần thuộc lòng biến thể.",
+    "new": "Bài giữ công thức GRPO gốc để đối chiếu. Bỏ chia std, đổi length normalization, KL placement hoặc group sampling có thể đổi weighting và gradient; đó là các lựa chọn cần ghi rõ, không phải các thay đổi vô hại mặc định. PG3–PG5 có ví dụ hữu hạn cho từng khác biệt.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      15,
+      "explain"
+    ],
+    "old": "Câu trên trung bình → advantage dương, dưới trung bình → âm; tổng cả nhóm ≈ 0 vì trung bình nhóm chính là baseline. Đây là toàn bộ \"phép màu\" của GRPO: bỏ critic $V(s)$, dùng chính nhóm làm mốc.",
+    "new": "Code dùng population std của NumPy và epsilon cộng vào std. Tổng centered advantages gần 0 là một tính chất đại số, chưa chứng minh estimator không lệch của raw expected reward. Mean chứa chính sample và random std cần phân tích như VR4/PG3; đây chỉ là phần tạo coefficients, chưa là toàn trainer GRPO.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Gốc rễ: vì sao phải bỏ critic",
+    "new": "Vì sao cân nhắc thay learned critic?",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "PPO cho LLM cần một critic cỡ bằng policy (Bài R2.8, R4.6): gấp đôi bộ nhớ, và critic phải học giá trị ở từng token chỉ từ một phần thưởng cuối câu — rất khó. GRPO thay critic bằng một ý tưởng đơn giản: với mỗi câu hỏi, sinh <b>một nhóm G câu trả lời</b>, rồi dùng thống kê của chính nhóm đó làm mốc so sánh. Paper gốc còn chỉ ra một lý do tinh tế: cách so sánh trong nhóm <b>khớp với bản chất của reward model</b>, vốn được huấn luyện từ các cặp so sánh giữa những câu trả lời cho cùng một câu hỏi (Bài B6).",
+    "new": "Trong bối cảnh DeepSeekMath, value model cỡ tương đương policy tạo thêm memory/compute và phải học values ở prefixes từ feedback thường ở cuối. Đó là motivation của GRPO, không phải quy tắc PPO bắt buộc một transformer độc lập cùng kích thước. Group baseline cần thêm responses/checker calls; critic có thể share, nhỏ hơn hoặc hữu ích cho prefix credit assignment. So sánh cần giữ ngân sách và evaluation phù hợp. Paper cũng nêu liên hệ group-relative scores với reward model được học từ comparisons cùng prompt.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      19,
+      "items",
+      0
+    ],
+    "old": "<b>KL nằm trong loss, không nằm trong phần thưởng:</b> khác PPO kiểu InstructGPT (Bài R4.6), GRPO cộng thẳng số hạng $\\beta\\,D_{KL}(\\pi_\\theta\\Vert\\pi_{\\text{ref}})$ vào loss để phép tính advantage không bị phức tạp thêm.",
+    "new": "<b>KL trong công thức GRPO gốc:</b> DeepSeekMath Eq.3 đặt penalty tới reference trực tiếp trong objective, thay vì gộp nó vào reward dùng để tính group advantages. Đây là lựa chọn recipe; KL-in-reward trong HF4 được mô tả riêng, không cộng hai lần cùng penalty.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      19,
+      "items",
+      1
+    ],
+    "old": "<b>Ước lượng KL không âm; không thiên lệch cho giá trị KL khi token được lấy mẫu đúng từ policy đang ở mẫu số:</b> $\\frac{\\pi_{\\text{ref}}}{\\pi_\\theta}-\\log\\frac{\\pi_{\\text{ref}}}{\\pi_\\theta}-1$ — chính là ước lượng k3 ở Bài F2.7.",
+    "new": "<b>k3 và distribution lấy mẫu:</b> Eq.4 dùng q/p−1+log(p/q), với q là reference và p là actor. Giá trị không âm; expectation bằng KL(p||q) dưới đúng p và điều kiện support/chuẩn hóa phù hợp. Direct backward trên frozen samples không tự có full KL gradient; PG4 suy các graphs khác nhau.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      19,
+      "items",
+      3
+    ],
+    "old": "<b>Một lần cập nhật cho mỗi lượt sinh:</b> paper ghi rõ policy chỉ được cập nhật một lần sau mỗi giai đoạn khám phá.",
+    "new": "<b>Một update sau exploration:</b> §4.2 báo single update cho cấu hình thí nghiệm. Câu mô tả này chưa đủ suy số optimizer steps hoặc minibatch/accumulation semantics của mọi implementation.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      20,
+      "title"
+    ],
+    "old": "Hệ quả bất ngờ của \"một lần cập nhật\"",
+    "new": "Khi nào clip chưa làm phẳng ở lần backward đầu?",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Nếu chỉ cập nhật một lần trên dữ liệu vừa sinh, thì tại thời điểm tính gradient $\\pi_\\theta=\\pi_{\\text{old}}$, nên tỉ lệ importance bằng đúng 1 và phép clip <b>không bao giờ kích hoạt</b>. GRPO gốc khi đó thực chất là <b>policy gradient với baseline theo nhóm</b> (có chuẩn hoá độ lệch chuẩn), cộng KL penalty. Clip chỉ thật sự có tác dụng khi ta cập nhật nhiều lần trên cùng dữ liệu, khi rollout bất đồng bộ, hoặc khi engine sinh và engine train cho xác suất khác nhau — trường hợp cuối chính là vấn đề của Chương 5 (IcePop).",
+    "new": "Nếu actor khớp old distribution tại mọi action đang chấm, denominator/advantages frozen, cùng mode/sampler và đúng một optimizer step sau toàn batch, ratios trước step bằng 1. Khi ε>0, clip không làm phẳng lần backward đó; policy gradient vẫn có thể khác 0 và ratios sau step có thể vượt biên. Một epoch có nhiều minibatch steps, rollout bất đồng bộ hoặc engine mismatch có thể khác ngay trong chu kỳ. Không từ chữ single update trong paper suy một bảo đảm clip không bao giờ kích hoạt; xem PG2.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      26,
+      "x"
+    ],
+    "old": "Nếu cả G câu trả lời đều đúng (hoặc đều sai), mọi phần thưởng bằng nhau, nên advantage của cả nhóm bằng 0 — <b>prompt đó không đóng góp reward-gradient của surrogate; KL regularizer vẫn có thể tạo gradient</b> mà vẫn tốn toàn bộ compute để sinh. Với prompt quá dễ hoặc quá khó, chuyện này xảy ra rất thường xuyên. Đây là lý do DAPO lọc bỏ các nhóm như vậy (dynamic sampling, Bài A1), và ScaleRL xem việc lọc nhóm có phương sai bằng 0 là một thành phần giúp nâng trần hiệu năng (Bài U6).",
+    "new": "Nếu mọi rewards bằng nhau, centered numerators bằng 0. Cần xử lý std=0/0 rõ ràng, chẳng hạn epsilon hoặc một zero-signal branch; công thức chia std nguyên văn không xác định. Trong protocol centered-reward hợp lệ, nhóm không có reward-gradient của surrogate nhưng KL/entropy/auxiliary terms vẫn có thể tác động. Lọc các nhóm ấy là một lựa chọn dynamic sampling có chi phí và đổi retained-prompt distribution; xem VR5/PG3.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      27,
+      "prompt"
+    ],
+    "old": "<p>Tính advantage GRPO cho bốn nhóm phần thưởng [1,0,0,1], [1,0,0,0], [0,0,0,0], [1,1,1,1] và tổng độ lớn của chúng. Sau đó kiểm tra tỉ lệ importance khi policy chỉ cập nhật một lần sau mỗi lượt sinh.</p>",
+    "new": "<p>Tính standardized advantages cho bốn groups [1,0,0,1], [1,0,0,0], [0,0,0,0], [1,1,1,1]. Sau đó minh họa ratios trước step trong điều kiện actor/old selected log-probs khớp; ví dụ không mô phỏng một lịch optimizer hoặc chứng minh mọi single-update recipe tắt clip.</p>",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      27,
+      "solution"
+    ],
+    "old": "import numpy as np\n\n\ndef grpo_adv(R, use_std=True):\n    R = np.asarray(R, float)\n    d = R - R.mean()\n    s = R.std()\n    return d / (s + 1e-6) if use_std else d\n\n\nfor R in [[1, 0, 0, 1], [1, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1]]:\n    print(\"thuong\", R, \"-> advantage\", np.round(grpo_adv(R), 3), \"| tong |A| =\", round(float(np.abs(grpo_adv(R)).sum()), 3))\n\n# Chi cap nhat MOT lan moi luot sinh (nhu DeepSeekMath): luc tinh gradient pi_theta = pi_old\nlogp_new = np.log(np.array([0.30, 0.10, 0.25]))\nlogp_old = logp_new.copy()\nratio = np.exp(logp_new - logp_old)\nprint(\"ratio khi mu = 1:\", ratio, \"-> clip khong bao gio kich hoat, GRPO = policy gradient + baseline nhom\")",
+    "new": "import numpy as np\n\n\ndef grpo_adv(R, use_std=True):\n    R = np.asarray(R, float)\n    d = R - R.mean()\n    s = R.std()\n    return d / (s + 1e-6) if use_std else d\n\n\nfor R in [[1, 0, 0, 1], [1, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1]]:\n    print(\"thuong\", R, \"-> advantage\", np.round(grpo_adv(R), 3), \"| tong |A| =\", round(float(np.abs(grpo_adv(R)).sum()), 3))\n\n# Fixture truoc step: actor va old selected log-probs duoc dat bang nhau; khong mo phong optimizer\nlogp_new = np.log(np.array([0.30, 0.10, 0.25]))\nlogp_old = logp_new.copy()\nratio = np.exp(logp_new - logp_old)\nprint(\"ratios truoc step khi actor=old:\", ratio, \"-> chua o mien phang cua clip; khong rang buoc ratios sau step\")",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      27,
+      "explain"
+    ],
+    "old": "Nhóm [1,0,0,1] cho advantage ±1. Nhóm [1,0,0,0] cho câu đúng duy nhất +1,73 và mỗi câu sai −0,58 — câu đúng hiếm được thưởng mạnh. Hai nhóm đồng nhất cho advantage bằng 0: không có tín hiệu học. Dòng cuối: khi chỉ cập nhật một lần, tỉ lệ bằng đúng 1 ở mọi token nên clip không có tác dụng.",
+    "new": "Với population std và epsilon nhỏ của code, các nhóm có tương phản cho magnitudes xấp xỉ ±1 hoặc +1,73/−0,58. Groups đồng nhất cho centered reward coefficient 0 trong nhánh tính này, chưa loại KL/auxiliary gradients. Phần ratio chỉ gán actor=old trước step nên nhận 1; không có optimizer được mô phỏng và không chứng minh clip vô hiệu cho mọi lịch single update.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      0
+    ],
+    "old": "GRPO bỏ critic bằng cách dùng thống kê của nhóm G câu trả lời làm baseline — khớp với bản chất so sánh của reward model.",
+    "new": "GRPO thay learned critic bằng group-relative coefficients trong recipe phù hợp; chi phí rollout, variance và prefix credit assignment vẫn cần so với PPO.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      1
+    ],
+    "old": "Paper gốc đặt KL trong loss với ước lượng k3 không âm; siêu tham số điển hình: lr 1e-6, β = 0,04, G = 64.",
+    "new": "DeepSeekMath đặt KL vào loss với dạng k3; unbiased value cần đúng sampling distribution/support, không tự xác định gradient từ mọi graph. Cấu hình được báo có G=64, β=0,04.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      2
+    ],
+    "old": "Với một lần cập nhật mỗi lượt sinh, tỉ lệ importance bằng 1 và clip không kích hoạt — GRPO gốc về bản chất là policy gradient với baseline nhóm.",
+    "new": "Actor=old ở mọi action trước một full-batch step thì ratios=1 và clip chưa phẳng tại backward đó. Epoch, minibatch và optimizer step phải được phân biệt; ratios sau step vẫn có thể vượt biên.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Trong DeepSeekMath, vì sao phép clip của GRPO thực tế không kích hoạt?",
+      "opts": [
+        "Vì ε quá lớn",
+        "Vì policy chỉ cập nhật một lần sau mỗi lượt sinh, nên lúc tính gradient π_θ = π_old và tỉ lệ bằng 1",
+        "Vì không có advantage",
+        "Vì dùng critic"
+      ],
+      "a": 1,
+      "exp": "Clip chỉ có tác dụng khi dữ liệu đã \"cũ\" so với policy đang cập nhật."
+    },
+    "new": {
+      "q": "Actor=old distribution, ε>0, cùng scoring mode và đúng một full-batch optimizer step: clip thế nào trước step?",
+      "opts": [
+        "Mọi gradient bằng 0",
+        "Ratios=1 nên clip chưa làm phẳng backward đó; sau step có thể vượt biên",
+        "KL sau step buộc bằng 0",
+        "Mọi epoch chỉ có một optimizer step"
+      ],
+      "a": 1,
+      "exp": "Đây là kết luận có điều kiện về thời điểm trước step. Cụm single update trong một paper chưa tự mô tả mọi minibatch/accumulation schedule."
+    },
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Theo paper gốc, RL tác động thế nào tới Maj@K và Pass@K?",
+      "opts": [
+        "Tăng cả hai mạnh",
+        "Tăng Maj@K nhưng gần như không tăng Pass@K — RL làm phân phối vững hơn chứ không nâng năng lực nền",
+        "Giảm cả hai",
+        "Chỉ tăng Pass@K"
+      ],
+      "a": 1,
+      "exp": "Đây là tiền đề cho phân tích về giới hạn của RLVR ở Chương C1."
+    },
+    "new": {
+      "q": "Quan sát Maj@K/Pass@K của thí nghiệm DeepSeekMath nên được hiểu thế nào?",
+      "opts": [
+        "Một định lý mọi RL không mở rộng năng lực",
+        "Trong setup đó, Maj@K tăng còn Pass@K ít đổi; hữu hạn K chưa chứng minh giới hạn chung của RL",
+        "Mọi benchmark đều tăng Pass@K vô hạn",
+        "Chỉ cần loss giảm để chứng minh capability"
+      ],
+      "a": 1,
+      "exp": "Ghi model, tasks và finite sampling protocol; không kéo một quan sát thành universal capability ceiling."
+    },
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Vì sao GRPO cần cơ chế clip / min?",
+      "opts": [
+        "Để tăng tốc độ tính toán",
+        "Để tránh cập nhật quá lớn khi tỉ lệ $r$ lệch nhiều, giữ ổn định",
+        "Để làm câu trả lời dài hơn",
+        "Để loại bỏ teacher"
+      ],
+      "a": 1,
+      "exp": "Clip hãm importance ratio quanh 1, tránh việc một mẫu đơn lẻ kéo mô hình đi quá xa và gây mất ổn định."
+    },
+    "new": {
+      "q": "Phần min/clip trong một PPO-style GRPO surrogate làm gì?",
+      "opts": [
+        "Ép mọi ratio nằm trong dải",
+        "Bỏ lợi ích trực tiếp khi ratio đi xa theo hướng advantage; không hard-bound policy/KL",
+        "Loại learned teacher tự động",
+        "Tự sửa missing support"
+      ],
+      "a": 1,
+      "exp": "Cận dưới so với unclipped surrogate trên cùng batch; theo dõi KL, schedule và quality riêng."
+    },
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      41,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "Điểm yếu của reward kiểu GRPO mà OPD sẽ khắc phục là gì?",
+      "opts": [
+        "Reward quá phức tạp",
+        "Cả câu trả lời chỉ nhận MỘT điểm chung, không có tín hiệu theo từng token",
+        "Reward luôn bằng 0",
+        "Reward cần con người chấm tay"
+      ],
+      "a": 1,
+      "exp": "Trong GRPO, mọi token trong một câu chia sẻ cùng $R_i$. OPD tạo tín hiệu dày đặc, khác nhau cho từng token."
+    },
+    "new": {
+      "q": "Giới hạn của outcome-only GRPO so với feedback dày theo token?",
+      "opts": [
+        "Mọi GRPO đều không dùng process rewards",
+        "Cùng response reward coefficient dùng cho các tokens; teacher feedback có thể dày hơn nhưng chưa tự giải credit assignment",
+        "Không thể học gì từ terminal reward",
+        "Bắt buộc con người chấm tay"
+      ],
+      "a": 1,
+      "exp": "DeepSeekMath còn mô tả process supervision; dense supervision không là một bảo đảm đúng hoặc đủ cho causal credit."
+    },
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      29,
+      "items",
+      3
+    ],
+    "old": {
+      "t": "Schulman et al. — Proximal Policy Optimization (PPO, khung clipped surrogate)"
+    },
+    "new": {
+      "t": "Schulman et al. · Proximal Policy Optimization Algorithms, §2–5",
+      "u": "https://arxiv.org/pdf/1707.06347v2"
+    },
+    "reason": "Add the primary PPO source for the guarded mathematical clarifications."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      2,
+      "origin"
+    ],
+    "old": "Nhận xét mấu chốt: $\\mathbb{E}_{a\\sim\\pi}[\\nabla\\log\\pi]=0$. Do đó nhân $b$ (hằng theo action) vào rồi lấy kỳ vọng cho ra 0 — nghĩa là <b>trừ baseline không thêm thiên lệch (bias)</b>, có thể giảm phương sai nếu chọn phù hợp. Đây là \"bữa trưa miễn phí\" hiếm hoi của RL.",
+    "new": "Với normalized policy và support/regularity phù hợp, expected score theo action bằng 0. Baseline không phụ thuộc action đang lấy mẫu, được giữ cố định trong score surrogate, do đó không đổi expectation; điều kiện độc lập cần xét lại khi fit từ chính sampled outcomes. Lập luận chưa tự đi qua clipping, random normalization hoặc length-dependent weights; PG2/PG3/PG5 có phản ví dụ.",
+    "reason": "Distinguish outcome GRPO from other reward/estimator protocols and state zero-std/IID/normalization assumptions."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      6,
+      "read",
+      1,
+      "d"
+    ],
+    "old": "Tỉ lệ xác suất mới/cũ cho cùng action. $r=1$ nghĩa là chưa đổi gì.",
+    "new": "Tỉ lệ mới/cũ cho cùng action tại cùng state. Ratio=1 chỉ nói probability của event đang chấm bằng nhau, chưa chứng minh toàn policy không đổi.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      6,
+      "origin"
+    ],
+    "old": "Mượn thẳng từ kỹ thuật importance sampling trong thống kê: muốn tính kỳ vọng theo phân phối này nhưng chỉ có mẫu từ phân phối kia thì nhân theo tỉ lệ mật độ. Nó mở khoá việc học nhiều epoch trên một mẻ rollout — cực kỳ quan trọng cho hiệu quả.",
+    "new": "Importance sampling đổi action expectation tại các states đang được lấy mẫu, dưới điều kiện support thích hợp. PPO đóng băng old-state distribution để tạo local surrogate và còn có clipping; không coi nó là full-return IS chính xác khi actor đã thay đổi occupancy. PG1 suy tangency bậc nhất.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      12,
+      "prompt"
+    ],
+    "old": "<p>Cho <code>logp</code> (policy mới), <code>logp_old</code> (policy cũ, đã tách gradient) và <code>adv</code> (advantage), hãy tính <b>PPO loss</b> với biên <code>eps</code>. Đây đúng là lõi vòng lặp GRPO.</p>",
+    "new": "<p>Cho selected action log-probs mới/cũ và advantage targets, tính âm mean clipped surrogate cho các positions hợp lệ đã được chọn sẵn. Old log-probs và advantage phải frozen trong graph này. Đây là một term có thể được dùng trong PPO-style recipes, chưa gồm masks, value/KL losses hoặc toàn bộ GRPO/OPD.</p>",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      12,
+      "solution"
+    ],
+    "old": "import torch\n\ndef ppo_loss(logp, logp_old, adv, eps=0.2):\n    ratio = torch.exp(logp - logp_old)          # r_t = π_new / π_old\n    unclipped = ratio * adv\n    clipped   = torch.clamp(ratio, 1 - eps, 1 + eps) * adv\n    # min() chốt trần lợi ích -> không thưởng cho việc đi quá xa\n    return -torch.min(unclipped, clipped).mean()\n\nlogp     = torch.tensor([-0.30, -1.20, -0.70], requires_grad=True)\nlogp_old = torch.tensor([-0.35, -1.00, -0.60])\nadv      = torch.tensor([ 1.50, -0.80,  0.40])\nprint(ppo_loss(logp, logp_old, adv).item())",
+    "new": "import torch\n\ndef ppo_loss(logp, logp_old, adv, eps=0.2):\n    ratio = torch.exp(logp - logp_old.detach())  # old denominator is frozen\n    adv = adv.detach()                         # fixed targets in this surrogate\n    unclipped = ratio * adv\n    clipped   = torch.clamp(ratio, 1 - eps, 1 + eps) * adv\n    # min() chốt trần lợi ích -> không thưởng cho việc đi quá xa\n    return -torch.min(unclipped, clipped).mean()\n\nlogp     = torch.tensor([-0.30, -1.20, -0.70], requires_grad=True)\nlogp_old = torch.tensor([-0.35, -1.00, -0.60])\nadv      = torch.tensor([ 1.50, -0.80,  0.40])\nprint(ppo_loss(logp, logp_old, adv).item())",
+    "reason": "Make the old denominator and advantage targets explicitly detached in the educational actor surrogate, even if a caller passes tensors carrying a graph."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      12,
+      "explain"
+    ],
+    "old": "Dùng <code>exp(logp - logp_old)</code> thay vì chia trực tiếp giúp ổn định số học. Đổi <code>adv</code> sang advantage-theo-nhóm là bạn có GRPO; đổi <code>adv</code> sang $\\log(\\pi_{\\text{teacher}}/\\pi_{\\text{student}})$ là bạn có OPD.",
+    "new": "Log-space subtraction tránh chia trực tiếp hai probabilities nhỏ; exp vẫn có thể overflow nếu log-ratio quá lớn. Code đóng băng old denominator và advantage targets, rồi mean trên các positions đã chọn. Một GRPO/OPD recipe còn phải nêu sampling, target construction, masks, reduction, KL và update schedule; không chỉ thay tensor advantage rồi suy toàn algorithm tương đương.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      3
+    ],
+    "old": "<b>Theo dõi approx KL và tỉ lệ token bị clip:</b> tăng đột ngột là dấu hiệu learning rate quá lớn hoặc dữ liệu quá cũ.",
+    "new": "<b>Theo dõi đúng diagnostic:</b> ghi chiều/sampling source của approx KL, định nghĩa ratio-outside hay flat-by-clip fraction, gradient norms và độ cũ dữ liệu. Một spike có nhiều nguyên nhân; nó chưa tự xác định learning rate là thủ phạm. PG2/PG4 có các định nghĩa và phản ví dụ.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      0
+    ],
+    "old": "TRPO tối ưu surrogate trong vùng tin cậy đo bằng KL; PPO thay ràng buộc bằng phép clip đơn giản.",
+    "new": "TRPO và PPO đều có động lực trust-region; PPO có Clip/Penalty variants. PPO-Clip không giải chính xác hard KL constraint hoặc tự bảo đảm return cải thiện.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      1
+    ],
+    "old": "Gradient chỉ bị chặn khi policy đã đi đủ xa theo hướng có lợi (A &gt; 0 và r &gt; 1+ε, hoặc A &lt; 0 và r &lt; 1−ε).",
+    "new": "Một clipped policy term riêng phẳng khi A>0,ρ>1+ε hoặc A<0,ρ<1−ε. Tổng optimizer gradient có thể còn từ terms/positions khác; derivative theo log-ratio ở miền chưa phẳng là ρA.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      2
+    ],
+    "old": "Clip là cận dưới bi quan: đi sai hướng thì không được \"tha\"; term của token advantage dương ngừng tăng lợi ích khi ratio vượt 1+ε, nhưng xác suất không bị chặn cứng — động lực của DAPO và CISPO.",
+    "new": "Phép min tạo lower bound của unclipped surrogate cùng batch, không tự là bound của true return. Ratio/KL thật không bị chặn cứng; PG1/PG2 tính các counterexamples.",
+    "reason": "Qualify local clipping/ratio statements; separate old-state surrogate, optimizer schedule and full-policy guarantees."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      27,
+      "items",
+      4
+    ],
+    "old": {
+      "t": "Schulman et al. — Proximal Policy Optimization Algorithms (PPO, 2017)"
+    },
+    "new": {
+      "t": "Schulman et al. · PPO, primary PDF",
+      "u": "https://arxiv.org/pdf/1707.06347v2"
+    },
+    "reason": "Fill missing direct primary-source URL."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      27,
+      "items",
+      6
+    ],
+    "old": {
+      "t": "OpenAI Spinning Up — PPO"
+    },
+    "new": {
+      "t": "OpenAI Spinning Up · PPO-Clip/Penalty và early stopping",
+      "u": "https://spinningup.openai.com/en/latest/algorithms/ppo.html"
+    },
+    "reason": "Fill missing official-documentation URL."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Trong RL, ta không cộng được trên toàn bộ từ điển cho mọi vị trí một cách rẻ, nên thường ước lượng $D_{KL}(\\pi\\Vert\\pi_{\\text{ref}})$ từ chính các token $\\pi$ đã sinh. Đặt $r=\\pi_{\\text{ref}}(x)/\\pi(x)$. John Schulman (2020) phân tích ba ước lượng: <b>k1</b> $=-\\log r$ (không thiên lệch nhưng có thể âm, phương sai cao); <b>k2</b> $=\\tfrac12(\\log r)^2$ (luôn dương, hơi thiên lệch, phương sai thấp); <b>k3</b> $=(r-1)-\\log r$ (không thiên lệch VÀ luôn không âm). GRPO trong DeepSeekMath dùng dạng k3. Chương 3–4 của khoá học phân tích sâu lựa chọn này; đoạn code dưới đây kiểm chứng tính chất của k1 và k3.",
+    "new": "Tại prefix cố định, đặt p là actor, q là reference, ℓ=logp−logq. k1=ℓ có expectation D(p||q) dưới p nhưng từng mẫu có thể âm. k2=ℓ²/2 không âm và là một local approximation, không nói chung unbiased. k3=exp(−ℓ)−1+ℓ không âm, có expectation bằng KL nếu lấy mẫu đúng từ p và có support/chuẩn hóa phù hợp. Variance cần đo theo distributions; unbiased value chưa bảo đảm direct backward trên frozen samples có full KL gradient. DeepSeekMath Eq.4 dùng dạng k3; PG4 suy các graphs rõ ràng.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      23,
+      "explain"
+    ],
+    "old": "Đẳng thức đúng tới sai số máy tính, và hai chiều KL cho hai số khác nhau. Cả k1 lẫn k3 đều cho trung bình sát KL thật (chúng không thiên lệch), nhưng k1 có nhiều giá trị âm từng mẫu và độ lệch chuẩn lớn hơn hẳn; k3 luôn không âm và ổn định hơn khi hai phân phối gần nhau — lý do nó được ưa chuộng làm KL penalty.",
+    "new": "Ví dụ so arithmetic identities và Monte Carlo estimates; output hữu hạn có sampling/numerical error. Với common positive support và samples từ p, k1/k3 đều không lệch cho giá trị KL(p||q), còn k3 không âm từng mẫu. Không từ một run suy thứ hạng variance phổ quát hoặc gradient đúng của penalty; PG4 tách value expectation khỏi computational graph.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      3
+    ],
+    "old": "KL không đối xứng và không phải khoảng cách; forward KL phủ mọi mode, reverse KL bám một mode.",
+    "new": "KL không đối xứng và không phải metric. Mode-covering/seeking là trực giác cho một số constrained projections, không bảo đảm mọi model có một kiểu generation cố định; với đủ expressivity, cả hai KL cùng có minimum 0 tại target.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      4
+    ],
+    "old": "Trong RL, KL được ước lượng từ mẫu; k3 $=(r-1)-\\log r$ không thiên lệch và luôn không âm.",
+    "new": "k3 không âm; expectation đúng cho KL cần đúng sampling distribution và support. Direct backward trên sampled values còn là một bài toán gradient riêng, xem PG4.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      33,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Ước lượng KL k3 = (r − 1) − log r có ưu điểm gì so với k1 = −log r?",
+      "opts": [
+        "Nhanh hơn",
+        "Vẫn không thiên lệch nhưng luôn không âm và thường có phương sai thấp hơn",
+        "Không cần mẫu",
+        "Thiên lệch ít hơn k1"
+      ],
+      "a": 1,
+      "exp": "k1 cũng không thiên lệch nhưng từng mẫu có thể âm và dao động mạnh."
+    },
+    "new": {
+      "q": "k3 so với k1 trong fixed-prefix KL estimation có tính chất nào?",
+      "opts": [
+        "Luôn ít variance hơn cho mọi distributions",
+        "Cả hai không lệch về giá trị dưới đúng sampling/support; k3 không âm nhưng chưa xác định đúng mọi backward",
+        "Không cần lấy mẫu",
+        "k1 luôn âm"
+      ],
+      "a": 1,
+      "exp": "Kỳ vọng và nonnegativity là các tính chất khác variance và gradient. PG4 đưa một pair có direct-k3 gradient khác reverse KL."
+    },
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      33,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Forward KL $D(p\\Vert q)$ dẫn tới hành vi nào?",
+      "opts": [
+        "Mode-seeking (co về một mode)",
+        "Mode-covering (phủ mọi mode, trải rộng)",
+        "Bỏ qua p",
+        "Luôn bằng reverse KL"
+      ],
+      "a": 1,
+      "exp": "Forward KL phạt nặng khi q=0 ở nơi p>0, nên q buộc phải phủ hết các mode."
+    },
+    "new": {
+      "q": "Muốn KL(target||student) hữu hạn, điều gì cần tại event target gán probability dương?",
+      "opts": [
+        "Student phải bằng 0 ở đó",
+        "Student phải có probability dương ở đó; điều này chưa là định luật mọi generation phải phủ hết modes",
+        "Student phải luôn chọn argmax target",
+        "Không cần điều kiện support"
+      ],
+      "a": 1,
+      "exp": "Nếu target(v)>0 còn student(v)=0, hạng target(v)log[target(v)/student(v)] vô hạn. Mode-covering là trực giác phụ thuộc họ xấp xỉ và cách giải, không thay điều kiện toán này."
+    },
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      33,
+      "qs",
+      4,
+      "exp"
+    ],
+    "old": "Đổi vai trò p và q cho kết quả khác nhau, dẫn tới mode-covering vs mode-seeking.",
+    "new": "Đổi thứ tự arguments nói chung đổi giá trị KL và gradient. Các trực giác mode-covering/seeking cần assumptions về family/support và không là universal decoding guarantees.",
+    "reason": "Separate unbiased KL value under the correct sampling distribution from frozen-sample backward and universal variance claims."
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      23,
+      "items",
+      1
+    ],
+    "old": "Reward-to-go bỏ các phần thưởng trước bước $t$: không đổi kỳ vọng nhưng giảm mạnh phương sai.",
+    "new": "Reward-to-go bỏ các phần thưởng quá khứ khỏi score term mà không đổi expectation dưới assumptions nhân quả/regularity; thường giảm nhiễu, không là một bảo đảm variance phổ quát cho mọi joint distribution.",
+    "reason": "Qualify variance claims; score expectation identities do not by themselves order the covariance of all possible estimators."
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      23,
+      "items",
+      2
+    ],
+    "old": "Policy gradient là \"SFT có trọng số trên mẫu tự sinh\"; mọi phương pháp post-training khác nhau ở nguồn dữ liệu, hàm thưởng và hệ số gradient.",
+    "new": "Weighted log-prob surrogates giúp triển khai nhiều score estimators, nhưng source, coefficient, detach paths, reductions và các loss khác phải được đặc tả. Không đồng nhất mọi post-training algorithm với một weighted-SFT objective duy nhất.",
+    "reason": "Keep score-function implementation intuition scoped rather than a universal algorithm equivalence."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "Tưởng tượng một thầy giáo chấm bài theo kiểu: bài SAI bị trừ 1 điểm, nhưng số điểm đó được <i>chia đều cho số dòng</i> của bài. Bài sai viết 5 dòng thì mỗi dòng bị trừ 0.2; bài sai viết 50 dòng thì mỗi dòng chỉ bị trừ 0.02. Học sinh sẽ sớm nhận ra: nếu không chắc đúng, cứ viết thật dài — từng câu chữ sẽ gần như không bị phạt. GRPO gốc vô tình làm đúng điều này.",
+    "new": "Ẩn dụ: cùng một negative coefficient được chia cho nhiều vị trí hơn thì mỗi vị trí nhận weight nhỏ hơn. Điều này giúp thấy tác dụng của actual-length normalization, nhưng không tự dự đoán tổng gradient hay nói model có ý định viết dài để tránh phạt. Shared parameters, sampled lengths, KL và reward protocol vẫn quan trọng; PG5 suy một phản ví dụ length/baseline cụ thể.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Dr. GRPO là ví dụ điển hình về việc một chi tiết cài đặt nhỏ — chia loss cho độ dài câu, chia advantage cho độ lệch chuẩn — có thể tạo ra hiện tượng mà cả cộng đồng diễn giải sai (\"mô hình suy nghĩ sâu hơn\"). Học bài này là học cách nghi ngờ đúng chỗ khi đọc biểu đồ huấn luyện — và giờ bạn có thể tự kiểm chứng trên B300.",
+    "new": "Dr. GRPO là một case study về tác động của length/std normalization tới objective và diagnostics. Bài này phân biệt cơ chế weighting, kết quả tác giả báo trong setup cụ thể và giả thuyết cần ablation thêm. Độ dài sinh tăng không tự chứng minh reasoning tốt hơn hoặc xác định duy nhất nguyên nhân; PG3/PG5 có ví dụ toán hữu hạn trước khi thử lab GPU.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Trong công thức GRPO, loss của mỗi câu trả lời được <b>chia cho độ dài của chính nó</b> $|o_i|$. Với câu ĐÚNG (advantage dương), câu ngắn được đẩy lên mạnh hơn trên từng token. Nhưng với câu SAI (advantage âm), câu DÀI lại bị phạt NHẸ hơn trên từng token. Hệ quả: model dần sinh ra những câu trả lời sai ngày càng dài — và một phần \"độ dài tăng\" mà ta tưởng là suy luận sâu hơn thực ra là do thiên lệch này.",
+    "new": "Hệ số 1/|o_i| làm per-token contribution của response dài nhỏ hơn với cùng advantage. Dr. GRPO phân tích đây là một nguồn length weighting khác expected total-reward objective, và báo hiệu ứng length/quality trong các experiments của họ. Việc một model thật dài ra còn phụ thuộc data, rewards và optimization; không suy độ dài tăng ở mọi run chỉ từ một hệ số hoặc coi nó là chứng cứ reasoning tốt hơn.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "GRPO còn chia advantage cho <b>độ lệch chuẩn</b> điểm thưởng trong nhóm. Với câu hỏi quá dễ hoặc quá khó (gần như mọi câu trả lời cùng đúng hoặc cùng sai), độ lệch chuẩn rất nhỏ → chia cho số nhỏ → các câu hỏi đó được <b>khuếch đại trọng số</b>. Chuẩn hoá advantage vốn là mẹo phổ biến trong RL, nhưng thường làm trên cả batch; làm riêng từng câu hỏi thì vô tình ưu ái một số câu hỏi hơn những câu khác.",
+    "new": "Chia centered rewards cho std theo prompt-group đổi weighting giữa groups và phụ thuộc chính sampled outcomes. Trong groups gần đồng hạng nhưng chưa hoàn toàn, scale có thể lớn; nếu đồng hạng thật, numerator=0 và cần xử lý std=0 rõ ràng. Net update không chỉ do inverse std: tần suất groups có tương phản, token scores, clipping và sampling cũng tham gia. PG3 liệt kê G=2 để thấy gradient đổi hướng tương đối.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      10,
+      "whole"
+    ],
+    "old": "Advantage mà GRPO thật sự dùng là phiên bản đã bị nhân thêm hai hệ số không cần thiết. Dr. GRPO (\"GRPO Done Right\") đơn giản là bỏ cả hai.",
+    "new": "Dr. GRPO bỏ actual-response-length normalization và group-std normalization để nhắm lại objective được paper phân tích. Đây là hai thay đổi weighting, không tự loại mọi bias do critic estimates, clipping, self-included mean, sampling hoặc optimizer hữu hạn.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      10,
+      "intuition"
+    ],
+    "old": "Thay vì chia cho độ dài của từng câu, Dr. GRPO chia cho một hằng số cố định (ví dụ độ dài tối đa cho phép). Mọi token của mọi câu được đối xử công bằng, không còn \"lợi\" khi viết dài.",
+    "new": "Một denominator K cố định thay actual length chỉ đổi scale chung của sequence-sum objective khi các điều kiện còn lại giữ nguyên. Nó không cấp mọi token cùng gradient hoặc bảo đảm output dài không còn lợi trong mọi task; PG5 nối reduction tới score estimator.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      10,
+      "origin"
+    ],
+    "old": "Nhóm tác giả còn phát hiện nhiều cài đặt PPO mã nguồn mở cũng chia loss theo độ dài câu trả lời — một thói quen có thể thừa hưởng từ code pretraining, nơi mọi chuỗi được đóng gói về cùng một độ dài cố định nên việc chia đó vô hại.",
+    "new": "Paper §3 chỉ ra một số implementations tại thời điểm khảo sát dùng actual-length normalization. Giả thuyết rằng nó thừa hưởng từ pretraining là suy đoán của tác giả; không là fact đã chứng minh về nguồn gốc mọi trainer hay default hiện tại.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      17,
+      "items",
+      0
+    ],
+    "old": "GRPO gốc chia loss cho độ dài câu — câu sai dài bị phạt nhẹ hơn mỗi token, nên dài ra; và chia advantage cho độ lệch chuẩn — ưu ái câu hỏi quá dễ hoặc quá khó.",
+    "new": "Actual-length và group-std normalization đổi response/prompt weights; groups đồng hạng cần fallback rõ. Per-token weight chưa xác định một universal causal claim về độ dài sinh.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      17,
+      "items",
+      1
+    ],
+    "old": "Dr. GRPO bỏ cả hai hệ số; độ dài câu sai được kìm lại mà hiệu năng giữ nguyên.",
+    "new": "Dr. GRPO bỏ hai normalizations và báo cải thiện token efficiency trong setup của họ; transfer sang model/task khác cần controls, không bảo đảm mọi run giữ nguyên quality.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      0,
+      "q"
+    ],
+    "old": "Trong lab U1.4, dấu hiệu nào cho thấy độ dài tăng là do thiên lệch chứ không phải suy luận tốt hơn?",
+    "new": "Dấu hiệu nào gợi ý cần kiểm giả thuyết length weighting thay vì kết luận reasoning tốt hơn?",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      0,
+      "exp"
+    ],
+    "old": "Đây là lý do phải tách độ dài theo đúng/sai.",
+    "new": "Sai/đúng length curves là diagnostic hữu ích; muốn quy nguyên nhân cần ablation normalization với budget/reward/eval phù hợp, không chỉ một biểu đồ tương quan.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      1,
+      "exp"
+    ],
+    "old": "Hình phạt của câu sai bị chia đều cho nhiều token hơn, nên mỗi token gần như không bị phạt — viết dài thành \"an toàn\".",
+    "new": "1/length giảm per-token magnitude khi advantage giữ nguyên. Nó có thể tạo length weighting khác objective mong muốn, chưa tự chứng minh model luôn dài ra hoặc gần như không bị phạt tổng cộng.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      1,
+      "q"
+    ],
+    "old": "Vì sao chia loss cho độ dài câu trả lời lại khuyến khích câu SAI dài ra?",
+    "new": "Với cùng negative advantage và cùng các yếu tố khác, chia actual response length làm per-token magnitude thế nào?",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      2,
+      "exp"
+    ],
+    "old": "Câu hỏi quá dễ hoặc quá khó có độ lệch chuẩn nhỏ, nên bị phóng to trọng số một cách không mong muốn.",
+    "new": "Group-specific random std thay relative weights; constant groups có centered numerator 0, và tần suất mixed groups cũng ảnh hưởng net signal. Không chỉ nhìn inverse std để đo importance toàn prompt.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  },
+  {
+    "lesson_id": "u-drgrpo",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      3,
+      "exp"
+    ],
+    "old": "Chỉ giữ lại phần cốt lõi R − mean(R); mọi token được đối xử công bằng.",
+    "new": "Bỏ hai normalizations để thay weighting theo objective đã định; centered mean còn hệ số self-inclusion trong iid reward-only score expectation. Không phải mọi bias hoặc gradient đều biến mất.",
+    "reason": "Scope length/std-weighting mechanisms and reported Dr. GRPO findings; they do not establish a universal causal outcome or eliminate all estimator bias."
+  }
+]

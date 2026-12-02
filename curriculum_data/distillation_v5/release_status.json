@@ -17,5 +17,6 @@
     "video_playback": "NOT_VERIFIED"
   },
   "source_review": "Selected primary-source passages, official framework documentation, original finite worked examples, and checked MiMo Table 7/section 4.4. No exhaustive scientific certification or full frontier-report/video audit.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not the current distillation foundations update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not the current distillation foundations update.",
+  "superseded_by": "curriculum_data/ppo_grpo_v5/release_status.json"
 }

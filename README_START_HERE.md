@@ -4,9 +4,11 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **147 trang nội dung**, bộ đếm **145 bài có quiz**, gồm R5–R14, **VR1–VR6 về RLVR**, **HF1–HF7 về nền tảng RLHF** và **KD1–KD5 về nền tảng distillation, OPD/MOPD**. Xem [rà soát distillation mới nhất](docs/DISTILLATION_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **152 trang nội dung**, bộ đếm **150 bài có quiz**, gồm R5–R14, **VR1–VR6 về RLVR**, **HF1–HF7 về RLHF**, **KD1–KD5 về distillation/OPD/MOPD** và **PG1–PG5 về nền tảng PPO/GRPO**. Xem [rà soát PPO/GRPO mới nhất](docs/PPO_GRPO_FUNDAMENTALS_AUDIT.md).
 
-Đợt distillation thêm **5 bài, 5 lab CPU, 20 câu quiz và 15 prompt Learning Studio**, cùng 75 chỉnh sửa có guard trong OPD/MOPD và các mục nguồn liên quan. Nội dung làm rõ soft targets/temperature, gradient/stop-gradient, nhiều teacher, hợp đồng chấm rollout và giới hạn năng lực student. Video Nathan Lambert hiện được gắn vào 38 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
+Đợt PPO/GRPO thêm **5 bài, 5 lab CPU, 20 câu quiz và 15 prompt Learning Studio**, cùng 64 chỉnh sửa có guard trong các bài liên quan. Nội dung làm rõ return/surrogate, clipping và optimizer steps, group baselines/std, KL value/gradient và trọng số token/prompt/batch. Video Nathan Lambert hiện được gắn vào 41 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
+
+Đợt trước đã [bổ sung nền tảng distillation](docs/DISTILLATION_FUNDAMENTALS_AUDIT.md): 5 bài, 5 lab, 20 câu quiz, 15 prompt và 75 chỉnh sửa có guard, từ soft targets/temperature tới teacher pooling, scoring contract và capacity/transfer.
 
 Đợt trước đã [bổ sung HF1–HF7](docs/RLHF_FUNDAMENTALS_AUDIT.md) với 7 lab CPU, 28 câu quiz và sửa 38 mục nội dung/quiz trong 4 bài liên quan. [Đợt RLVR/video](docs/RLVR_RLHF_UPDATE.md).
 

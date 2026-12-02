@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **149 mục điều hướng**, gồm **147 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **154 mục điều hướng**, gồm **152 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 145 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7 và KD1–KD5.
+- Bộ đếm hiện dùng 150 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5 và PG1–PG5.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -39,7 +39,11 @@ Thêm VR1–VR6 với objective, verifier, recipe/dữ liệu, estimator, rollou
 
 ## Nền tảng distillation, OPD/MOPD — 02/12/2026
 
-Thêm **KD1–KD5** về soft targets/temperature, OPD gradients và sparse losses, arithmetic/geometric teacher pooling, hợp đồng chấm rollout, capacity và transfer. Có **5 lab CPU, 20 câu quiz, 15 prompt** và 75 chỉnh sửa có guard trong OPD/MOPD cùng các mục nguồn liên quan. Inventory hiện có 147 trang nội dung/145 bài có quiz; video được gắn vào 38 bài. Đã build và kiểm cú pháp, không chạy test/lab. [Báo cáo và nguồn đối chiếu](DISTILLATION_FUNDAMENTALS_AUDIT.md).
+Thêm **KD1–KD5** về soft targets/temperature, OPD gradients và sparse losses, arithmetic/geometric teacher pooling, hợp đồng chấm rollout, capacity và transfer. Có **5 lab CPU, 20 câu quiz, 15 prompt** và 75 chỉnh sửa có guard trong OPD/MOPD cùng các mục nguồn liên quan. Snapshot đợt này có 147 trang nội dung/145 bài có quiz; video được gắn vào 38 bài. Đã build và kiểm cú pháp, không chạy test/lab. [Báo cáo và nguồn đối chiếu](DISTILLATION_FUNDAMENTALS_AUDIT.md).
+
+## Nền tảng PPO/GRPO — 03/12/2026
+
+Thêm **PG1–PG5** về performance difference/local surrogate, clipping và lịch optimizer steps, variance/group baselines, KL value so với gradient, length/prompt/distributed weighting. Có **5 lab CPU, 20 câu quiz, 15 prompt** và 64 chỉnh sửa có guard trong các bài liên quan. Hiện có 152 trang nội dung/150 bài có quiz, 178 code examples và 52 labs; video gắn vào 41 bài. Đã build và kiểm cú pháp; không chạy test/lab. [Báo cáo và nguồn đối chiếu](PPO_GRPO_FUNDAMENTALS_AUDIT.md).
 
 ## Bắt đầu
 
@@ -53,7 +57,7 @@ Thêm **KD1–KD5** về soft targets/temperature, OPD gradients và sparse loss
 
 ## Kiểm tra của snapshot trước nâng cấp thực hành
 
-Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản147 trang hiện tại.
+Các kết quả trong phần này thuộc bản125 trang, không xác nhận bản152 trang hiện tại.
 
 - JavaScript toàn trang được biên dịch kiểm tra cú pháp qua Node `vm.Script`: PASS.
 - Headless Chromium: 127 mục menu, kiểm tra 125/125 bài có thể tạo Preflight, Scaffolding, Pause và Review: PASS.

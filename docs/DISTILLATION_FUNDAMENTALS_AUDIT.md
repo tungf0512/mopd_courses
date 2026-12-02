@@ -1,5 +1,7 @@
 # Rà soát nền tảng distillation, OPD và MOPD — 02/12/2026
 
+> Hồ sơ đợt KD1–KD5. Bản hiện tại có 152 trang nội dung/150 bài có quiz và thêm PG1–PG5; xem [nền tảng PPO/GRPO](PPO_GRPO_FUNDAMENTALS_AUDIT.md). Các số liệu bên dưới giữ theo snapshot distillation.
+
 Snapshot: `v5-distillation-foundations-2026-12-02`. Baseline: bản HF1–HF7 đã commit trước đó với 144 mục điều hướng, 142 trang nội dung và 140 bài có quiz. Đã bổ sung source và build HTML; **không chạy test suite, browser tests, lab scripts hoặc training** theo yêu cầu.
 
 ## Kết quả rà soát

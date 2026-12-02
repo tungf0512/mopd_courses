@@ -1,0 +1,5 @@
+{
+  "pg-clipping": [{"video":"lec4","why":"ôn nền PPO và cách đọc một vòng cập nhật trước khi làm các counterexamples của PG2.","question":"Một epoch khác một optimizer step ở điểm nào, và clip có hard-bound KL không?"}],
+  "pg-group-statistics": [{"video":"lec4","why":"đối chiếu phần thực hành advantage/GRPO với các dẫn xuất group statistics tự xây trong PG3.","question":"Bỏ critic đổi những chi phí và nguồn tín hiệu nào?"}],
+  "pg-kl-gradients": [{"video":"lec0","why":"ôn nền xác suất, entropy và KL trước phần suy computational graphs ở PG4.","question":"Không lệch về expected KL value có tự bảo đảm direct backward cho đúng gradient không?"}]
+}

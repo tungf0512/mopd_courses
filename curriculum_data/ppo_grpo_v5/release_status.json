@@ -1,0 +1,22 @@
+{
+  "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+  "html_sha256": "af037448393c1dec58a5c94d14260dff63de0b5c827e8edb52c49a08309c1249",
+  "static_review": {
+    "python_files_syntax_parsed": 10,
+    "modified_embedded_python_examples_syntax_parsed": 2,
+    "inline_scripts_syntax_compiled": 1,
+    "method": "HTML build, Python AST and JSON parse, node --check and git diff --check. Pure authoring transform applied guarded edits to the frozen prior catalogue for metadata; no lab body, inline JavaScript, browser or test runner executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "distributed_ddp": "NOT_RUN",
+    "teacher_model_calls": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected primary-paper passages and official documentation, with original finite worked examples and analytic derivations. No external expert certification, exhaustive literature audit, neural benchmark reproduction or full-video review.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this PPO/GRPO foundations update."
+}

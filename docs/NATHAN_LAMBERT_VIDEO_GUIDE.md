@@ -44,6 +44,9 @@
 | HF7 · Đánh giá RLHF & Giới hạn | [Lecture 9](https://www.youtube.com/watch?v=y04JhXpiI4s); [Lecture 12](https://www.youtube.com/watch?v=dFafQmClYq4) | đọc reward overoptimization như một failure mode cần phép đo độc lập; đối chiếu protocol evaluation với population, costs và bằng chứng cần báo cáo |
 | KD1 · Soft Targets · CE · Temperature | [Lecture 0](https://www.youtube.com/watch?v=MMDNaeIFVy8) | ôn cross-entropy và KL trước khi suy loss distillation; ví dụ temperature được triển khai trong bài này |
 | KD2 · OPD Gradient & Sparse Loss | [Lecture 7](https://www.youtube.com/watch?v=6nyJ8y8ghsE) | nối on-policy distillation với synthetic-data post-training; đọc kèm đính chính sampled KL |
+| PG2 · Clipping · Baseline · Update | [Lecture 4](https://www.youtube.com/watch?v=i-AIMpZHgeg) | ôn nền PPO và cách đọc một vòng cập nhật trước khi làm các counterexamples của PG2 |
+| PG3 · GRPO · Baselines & Group Std | [Lecture 4](https://www.youtube.com/watch?v=i-AIMpZHgeg) | đối chiếu phần thực hành advantage/GRPO với các dẫn xuất group statistics tự xây trong PG3 |
+| PG4 · KL Value ≠ KL Gradient | [Lecture 0](https://www.youtube.com/watch?v=MMDNaeIFVy8) | ôn nền xác suất, entropy và KL trước phần suy computational graphs ở PG4 |
 
 ## 2. Danh mục video và slides
 
@@ -73,4 +76,4 @@
 
 [Q&A2](https://www.youtube.com/watch?v=gB-bYUECpzE) · [Slides đính chính](https://rlhfbook.com/teach/course/qa-02/). Các ghi chú này được đặt cạnh video liên quan trong HTML.
 
-[Mapping RLVR và pinned source từng video](../curriculum_data/rlvr_v5/nathan_lambert_videos.json) · [Mapping HF1–HF7](../curriculum_data/rlhf_v5/video_mapping.json) · [Mapping KD mới](../curriculum_data/distillation_v5/video_mapping.json). Tổng hiện có 38 bài được gắn video với 43 vị trí bài giảng, ngoài Q&A đính chính và mục tra cứu.
+[Mapping RLVR và pinned source từng video](../curriculum_data/rlvr_v5/nathan_lambert_videos.json) · [Mapping HF1–HF7](../curriculum_data/rlhf_v5/video_mapping.json) · [Mapping KD](../curriculum_data/distillation_v5/video_mapping.json) · [Mapping PG](../curriculum_data/ppo_grpo_v5/video_mapping.json). Tổng hiện có 41 bài được gắn video với 46 vị trí bài giảng, ngoài Q&A đính chính và mục tra cứu.

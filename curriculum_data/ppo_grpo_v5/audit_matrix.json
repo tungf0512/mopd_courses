@@ -1,0 +1,143 @@
+{
+  "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
+  "baseline": {
+    "commit": "bbeb6b40a7804800e37a9ad58e4890e0fe0dd597",
+    "navigation_entries": 149,
+    "content_pages": 147,
+    "quiz_lessons": 145
+  },
+  "method": "Read relevant existing lessons and related primary-source passages. Classify partial coverage and implementation ambiguity; do not infer absence from a missing keyword. No tests, browser or labs executed.",
+  "already_covered_preserved": [
+    "PPO four clip cases and a visualization",
+    "Actor–critic, GAE, terminal/truncation masks in R10",
+    "Full scalar RLHF reward/GAE/actor/critic batch in HF4",
+    "Reference/behavior/actor distinctions in HF3/HF4/U3",
+    "RLOO/GRPO/ReMax taxonomy in VR4",
+    "Dynamic sampling, truncation and accounting in VR5"
+  ],
+  "concepts": [
+    {
+      "key": "policy_surrogate",
+      "concept": "Performance difference và local surrogate",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "rl-ppo",
+          "topic": "Surrogate với importance ratio; Phạm vi của action ratio"
+        },
+        {
+          "lesson_id": "rl-evaluation",
+          "topic": "PPO ratio không phải một OPE estimator hoàn chỉnh"
+        },
+        {
+          "lesson_id": "mr2",
+          "topic": "Sequence occupancy và detached sampling"
+        }
+      ],
+      "gap": "Đã có caveats về occupancy nhưng thiếu telescoping proof, first-order tangency và một cây có surrogate/return cải thiện lệch dấu.",
+      "new_lesson_id": "pg-surrogate",
+      "acceptance_artifact": "Suy finite-horizon identity; tính cây Go/Success; phân biệt old/new occupancy và action/history ratios.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "clipping_schedule",
+      "concept": "Clipping geometry, baseline và lịch update",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "rl-ppo",
+          "topic": "Bốn trường hợp của hàm clip; Worksheet bốn case"
+        },
+        {
+          "lesson_id": "hf-ppo",
+          "topic": "Reuse dữ liệu và các nguồn sai lệch"
+        },
+        {
+          "lesson_id": "grpo",
+          "topic": "Hệ quả của một lần cập nhật"
+        }
+      ],
+      "gap": "Bốn case đã có; thiếu explicit KL-unbounded plateau, baseline-after-clipping counterexample và distinction ngoài dải/flat. Câu single update quá tuyệt đối.",
+      "new_lesson_id": "pg-clipping",
+      "acceptance_artifact": "Suy hai tọa độ derivative; plateau; baseline counterexample; schedules và metrics có definitions.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "group_statistics",
+      "concept": "Variance-optimal baseline và random group std",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "vr-estimators",
+          "topic": "RLOO; GRPO và chuẩn hóa theo nhóm"
+        },
+        {
+          "lesson_id": "u-drgrpo",
+          "topic": "Thiên lệch độ khó"
+        },
+        {
+          "lesson_id": "kd-estimators",
+          "topic": "Self-included mean trong one-step reward"
+        }
+      ],
+      "gap": "Đã có LOO/self-inclusion; chưa có variance-optimal scalar derivation và exact G=2 vector cho thấy standardized update không chỉ scale raw gradient.",
+      "new_lesson_id": "pg-group-statistics",
+      "acceptance_artifact": "Suy b*, Bernoulli zero-variance fixture, liệt kê ordered pairs, nêu iid/std/epsilon/constant/singleton và mixed-group probability.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "kl_computation_graph",
+      "concept": "KL value estimator và gradient computational graph",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "g1-info",
+          "topic": "Ước lượng KL trong RL"
+        },
+        {
+          "lesson_id": "grpo",
+          "topic": "DeepSeekMath k3 trong loss"
+        },
+        {
+          "lesson_id": "kd-estimators",
+          "topic": "Hai bẫy autodiff"
+        },
+        {
+          "lesson_id": "hf-ppo",
+          "topic": "KL-in-reward protocol"
+        }
+      ],
+      "gap": "Đã có k1/k3 value properties và general score caveat; thiếu derivation cho direct-k3 versus exact reverse-KL gradient và importance-weight graph paths.",
+      "new_lesson_id": "pg-kl-gradients",
+      "acceptance_artifact": "Tính values/analytic logits gradients, both-path weighted-k3, sampling support và old/reference KL direction.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "loss_weighting",
+      "concept": "Length, prompt, rank và microbatch weights",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "vr-systems",
+          "topic": "Worked example về loss reduction"
+        },
+        {
+          "lesson_id": "hf-ppo",
+          "topic": "Global/local means có token counts khác nhau"
+        },
+        {
+          "lesson_id": "u-drgrpo",
+          "topic": "Length/std weights"
+        },
+        {
+          "lesson_id": "fw-post",
+          "topic": "Framework payload trace"
+        }
+      ],
+      "gap": "Đã có normalization/mask warnings; thiếu length-dependent baseline counterexample, algebra cho gradient averaging và group-statistics split contract.",
+      "new_lesson_id": "pg-weighting",
+      "acceptance_artifact": "Suy sequence-score objective, b/T effect, prompt weights, rank/global denominators, accumulation/step distinction.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    }
+  ]
+}
