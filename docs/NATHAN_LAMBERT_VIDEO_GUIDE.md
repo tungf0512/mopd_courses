@@ -35,6 +35,13 @@
 | VR5 · Rollout · DAPO · Ổn định | [Lecture 4](https://www.youtube.com/watch?v=i-AIMpZHgeg) | kiểm masks, aggregation và rollout implementation |
 | VR6 · Đánh giá RLVR & Capstone | [Lecture 12](https://www.youtube.com/watch?v=dFafQmClYq4) | kết nối audit checker với evaluation protocol |
 | C1 · RLVR & pass@k | [Lecture 5](https://www.youtube.com/watch?v=o4AB5xHIDdM) | có bối cảnh reasoning trước khi đọc tranh luận pass@k |
+| HF1 · Preference Data & Người chấm | [Lecture 8](https://www.youtube.com/watch?v=Y2tv5vuaxFs) | đối chiếu nguồn gốc preference data với rubric và nhóm người chấm |
+| HF2 · Reward Model: Fit & Calibration | [Lecture 2](https://www.youtube.com/watch?v=4gIwiSPmQkU) | nối instruction tuning, reward modeling và likelihood từ so sánh cặp |
+| HF3 · KL-Regularized RLHF | [Lecture 10](https://www.youtube.com/watch?v=IwpYxANrpUs) | đặt KL/reference và regularization trong các câu hỏi generalization |
+| HF4 · PPO cho LLM: Một batch đầy đủ | [Lecture 4](https://www.youtube.com/watch?v=i-AIMpZHgeg) | đối chiếu batch token, loss reduction và vòng implementation |
+| HF5 · Best-of-N · Rejection · Online | [Lecture 2](https://www.youtube.com/watch?v=4gIwiSPmQkU) | đặt rejection sampling cạnh SFT và reward modeling |
+| HF6 · RLAIF & Constitutional AI | [Lecture 7](https://www.youtube.com/watch?v=6nyJ8y8ghsE) | nối AI feedback và Constitutional AI với các recipe synthetic data |
+| HF7 · Đánh giá RLHF & Giới hạn | [Lecture 9](https://www.youtube.com/watch?v=y04JhXpiI4s); [Lecture 12](https://www.youtube.com/watch?v=dFafQmClYq4) | đọc reward overoptimization như một failure mode cần phép đo độc lập; đối chiếu protocol evaluation với population, costs và bằng chứng cần báo cáo |
 
 ## 2. Danh mục video và slides
 
@@ -64,4 +71,4 @@
 
 [Q&A2](https://www.youtube.com/watch?v=gB-bYUECpzE) · [Slides đính chính](https://rlhfbook.com/teach/course/qa-02/). Các ghi chú này được đặt cạnh video liên quan trong HTML.
 
-[Mapping machine-readable và pinned source từng bài](../curriculum_data/rlvr_v5/nathan_lambert_videos.json).
+[Mapping RLVR và pinned source từng video](../curriculum_data/rlvr_v5/nathan_lambert_videos.json) · [Bổ sung mapping cho HF1–HF7](../curriculum_data/rlhf_v5/video_mapping.json). Tổng hiện có36 bài được gắn video với41 vị trí bài giảng, ngoài Q&A đính chính và mục tra cứu.

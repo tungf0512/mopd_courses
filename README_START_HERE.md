@@ -4,9 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **135 trang nội dung**, bộ đếm **133 bài có quiz**, gồm R5–R14 và **VR1–VR6 về RLVR**. Xem [bổ sung RLVR và video RLHF](docs/RLVR_RLHF_UPDATE.md).
+Bản v5 hiện có **142 trang nội dung**, bộ đếm **140 bài có quiz**, gồm R5–R14, **VR1–VR6 về RLVR** và **HF1–HF7 về nền tảng RLHF**. Xem [rà soát/bổ sung RLHF](docs/RLHF_FUNDAMENTALS_AUDIT.md).
 
-Đã thêm 6 bài RLVR, 6 lab CPU và 24 câu quiz; gắn 14 bài giảng chính cùng video đính chính của Nathan Lambert vào 29 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
+Đợt RLHF mới thêm7 bài,7 lab CPU,28 câu quiz và sửa38 mục nội dung/quiz trong4 bài liên quan. Video Nathan Lambert đã được gắn vào36 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**. [Đợt RLVR/video trước](docs/RLVR_RLHF_UPDATE.md).
 
 Ở snapshot trước, đã [rà soát toàn bộ nội dung v5](docs/COURSE_CONTENT_REVIEW.md), mở rộng 69 bài và bổ sung kiểm tra độ đầy đủ, công thức, ví dụ Python.
 

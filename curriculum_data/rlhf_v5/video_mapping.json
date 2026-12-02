@@ -1,0 +1,24 @@
+{
+  "hf-data": [
+    {"video":"lec8","why":"đối chiếu nguồn gốc preference data với rubric và nhóm người chấm.","question":"Agreement cao có bảo đảm protocol đo đúng quality mục tiêu không?"}
+  ],
+  "hf-reward": [
+    {"video":"lec2","why":"nối instruction tuning, reward modeling và likelihood từ so sánh cặp.","question":"Vì sao tổng log-likelihood khác tối đa tổng probability của các labels?"}
+  ],
+  "hf-objective": [
+    {"video":"lec10","why":"đặt KL/reference và regularization trong các câu hỏi generalization.","question":"β có ý nghĩa thế nào khi đổi reward scale hoặc đơn vị KL?"}
+  ],
+  "hf-ppo": [
+    {"video":"lec4","why":"đối chiếu batch token, loss reduction và vòng implementation.","question":"Bạn sẽ lưu old log-probs, rewards và GAE targets ở thời điểm nào?"}
+  ],
+  "hf-selection": [
+    {"video":"lec2","why":"đặt rejection sampling cạnh SFT và reward modeling.","question":"Scorer tham gia lọc dữ liệu có biến bước SFT sau đó thành PPO không?"}
+  ],
+  "hf-ai-feedback": [
+    {"video":"lec7","why":"nối AI feedback và Constitutional AI với các recipe synthetic data.","question":"Những quyết định nào vẫn do con người xác định khi labels được AI tạo?"}
+  ],
+  "hf-evaluation": [
+    {"video":"lec9","why":"đọc reward overoptimization như một failure mode cần phép đo độc lập.","question":"Training reward tăng hỗ trợ kết luận gì và chưa hỗ trợ kết luận gì?"},
+    {"video":"lec12","why":"đối chiếu protocol evaluation với population, costs và bằng chứng cần báo cáo.","question":"Ba win metrics của fixture60/20/20 khác nhau vì denominator nào?"}
+  ]
+}

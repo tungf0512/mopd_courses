@@ -1,0 +1,281 @@
+{
+  "baseline": "v5-rlvr-2026-12-02",
+  "snapshot": "v5-rlhf-foundations-2026-12-02",
+  "method": "Read related lesson blocks and catalogue-wide feedback concept coverage; inspect selected primary-source sections. No tests or labs run.",
+  "concepts": [
+    {
+      "concept": "Human feedback protocol and plural preferences",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "b-sft",
+          "title": "SFT, Instruction Tuning & LoRA",
+          "headings": [
+            "Chat template: định dạng cuộc hội thoại",
+            "Loss masking: chỉ học phần trả lời",
+            "Chất lượng hơn số lượng",
+            "LoRA: fine-tune với một phần nhỏ tham số",
+            "Siêu tham số LoRA thực sự quan trọng",
+            "LoRA học ít hơn — và quên ít hơn",
+            "Hạng thấp không có nghĩa là bước cập nhật nhỏ",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "b-reward",
+          "title": "Reward Model & Reward Hacking: Khi thước đo thành mục tiêu",
+          "headings": [
+            "Bốn nguồn phần thưởng phổ biến",
+            "Huấn luyện reward model từ sở thích",
+            "Reward hacking và luật Goodhart",
+            "Tối ưu quá tay (over-optimization)",
+            "Phần thưởng kiểm chứng được cũng có kẽ hở",
+            "Kiểm thử bộ chấm như một thành phần của thuật toán",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Demonstrations/preference mentioned, but no full annotation, tie/abstain, ranking dependence or majority-cycle lesson.",
+      "new_lesson_id": "hf-data",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "Reward model training and probabilistic evaluation",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "b-reward",
+          "title": "Reward Model & Reward Hacking: Khi thước đo thành mục tiêu",
+          "headings": [
+            "Bốn nguồn phần thưởng phổ biến",
+            "Huấn luyện reward model từ sở thích",
+            "Reward hacking và luật Goodhart",
+            "Tối ưu quá tay (over-optimization)",
+            "Phần thưởng kiểm chứng được cũng có kẽ hở",
+            "Kiểm thử bộ chấm như một thành phần của thuật toán",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Bradley-Terry and offset noted, but no full likelihood gradient, MLE, calibration or RM data pipeline.",
+      "new_lesson_id": "hf-reward",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "KL-regularized RLHF objective and roles",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "sys-dpo",
+          "title": "DPO: Direct Preference Optimization",
+          "headings": [
+            "Nghiệm closed-form — chìa khoá của DPO",
+            "Từ reward tới loss phân loại nhị phân",
+            "Tự chạy DPO trên GPU",
+            "Cạm bẫy và các biến thể",
+            "Đọc loss DPO bằng bốn log-prob",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "kl",
+          "title": "Reverse KL và Forward KL",
+          "headings": [
+            "Thí nghiệm: khớp một phân phối phức tạp",
+            "Mean-seeking vs mode-seeking",
+            "Vì sao reverse KL thường phù hợp — và giới hạn",
+            "Gốc rễ: kỳ vọng được lấy theo ai?",
+            "Zero-avoiding và zero-forcing",
+            "KL trên cả từ điển hay tại token được lấy mẫu?",
+            "Họ divergence rộng hơn",
+            "KL đóng nhiều vai trò khác nhau trong post-training",
+            "Bổ sung 2026: on-policy states KHÔNG đồng nghĩa reverse KL",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "rl-ppo",
+          "title": "Baseline, Importance Sampling & PPO",
+          "headings": [
+            "Trừ baseline để giảm phương sai",
+            "Importance sampling: tái dùng mẫu cũ",
+            "PPO: hàm mục tiêu bị cắt (clipped surrogate)",
+            "Từ TRPO tới PPO",
+            "Bốn trường hợp của hàm clip",
+            "PPO cho LLM: bốn mô hình trong một vòng lặp",
+            "Những chi tiết cài đặt quyết định thành bại",
+            "Worksheet bốn case: clip chặn lợi ích ở đâu?",
+            "Một batch có đáp án tay, kể cả padding",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Optimum formula and KL already taught; missing a connected finite worked derivation with support, scale, reference/behavior distinctions.",
+      "new_lesson_id": "hf-objective",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "End-to-end token-level actor-critic RLHF",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "rl-ppo",
+          "title": "Baseline, Importance Sampling & PPO",
+          "headings": [
+            "Trừ baseline để giảm phương sai",
+            "Importance sampling: tái dùng mẫu cũ",
+            "PPO: hàm mục tiêu bị cắt (clipped surrogate)",
+            "Từ TRPO tới PPO",
+            "Bốn trường hợp của hàm clip",
+            "PPO cho LLM: bốn mô hình trong một vòng lặp",
+            "Những chi tiết cài đặt quyết định thành bại",
+            "Worksheet bốn case: clip chặn lợi ích ở đâu?",
+            "Một batch có đáp án tay, kể cả padding",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "rl-actor-critic",
+          "title": "Actor–Critic & GAE: từ TD Error tới Advantage đúng ranh giới episode",
+          "headings": [
+            "Hai mô hình, hai vai trò",
+            "Suy ra GAE từ chuỗi TD errors",
+            "A2C, A3C và PPO không đồng nghĩa",
+            "Tính GAE từng hàng và tìm nơi thông tin bị nối nhầm",
+            "Bootstrap mask và trace mask nhìn trên một buffer cụ thể"
+          ]
+        }
+      ],
+      "gap": "PPO and generic GAE/masks exist, but no single complete LLM reward→GAE→targets→loss numerical batch.",
+      "new_lesson_id": "hf-ppo",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "Selection, rejection SFT and iterative preference data",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "sys-dpo",
+          "title": "DPO: Direct Preference Optimization",
+          "headings": [
+            "Nghiệm closed-form — chìa khoá của DPO",
+            "Từ reward tới loss phân loại nhị phân",
+            "Tự chạy DPO trên GPU",
+            "Cạm bẫy và các biến thể",
+            "Đọc loss DPO bằng bốn log-prob",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "vr-foundations",
+          "title": "RLVR từ đầu: Nhiệm vụ, Verifier, Reward & Policy Objective",
+          "headings": [
+            "RLVR trả lời câu hỏi nào?",
+            "Đặc tả một bài toán nhỏ",
+            "Terminal reward và credit assignment",
+            "Reward quan sát được và thành công thật",
+            "RLVR khác SFT và tìm kiếm ở đâu?",
+            "Chọn nhiệm vụ có tín hiệu học được",
+            "Bài tập chuyển giao",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "vr-recipe",
+          "title": "Recipe RLVR: Cold Start, Rollout, Rejection Sampling & Chống Leakage",
+          "headings": [
+            "Recipe là chuỗi can thiệp có dữ liệu",
+            "Hai ví dụ gốc và điều có thể chuyển giao",
+            "Split theo bài gốc trước khi tạo biến thể",
+            "Dòng dữ liệu của một vòng RL",
+            "Rejection sampling, distillation và quyền kết luận",
+            "Retention và mục tiêu hỗn hợp",
+            "Artifact tối thiểu để người khác đọc lại",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Scattered selection/rejection/online mentions; no dedicated RLHF protocol lesson separating inference selection, dataset filtering and parameter optimization.",
+      "new_lesson_id": "hf-selection",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "RLAIF and Constitutional AI",
+      "before_status": "MENTION_ONLY",
+      "existing_evidence": [
+        {
+          "lesson_id": "vr-foundations",
+          "title": "RLVR từ đầu: Nhiệm vụ, Verifier, Reward & Policy Objective",
+          "headings": [
+            "RLVR trả lời câu hỏi nào?",
+            "Đặc tả một bài toán nhỏ",
+            "Terminal reward và credit assignment",
+            "Reward quan sát được và thành công thật",
+            "RLVR khác SFT và tìm kiếm ở đâu?",
+            "Chọn nhiệm vụ có tín hiệu học được",
+            "Bài tập chuyển giao",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Feedback-source definitions and videos exist; no full original prose lesson on AI labeling, constitutional stages and judge audit.",
+      "new_lesson_id": "hf-ai-feedback",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    },
+    {
+      "concept": "Human preference and RM/policy evaluation",
+      "before_status": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "g6-eval",
+          "title": "Đánh giá Agent & Phân loại lỗi",
+          "headings": [
+            "Bộ metric đa chiều",
+            "Phân loại lỗi (failure taxonomy)",
+            "pass@k và pass^k: khả năng vs độ tin cậy",
+            "Nhiễu thống kê trong đánh giá agent",
+            "Những cái bẫy của LLM-as-judge",
+            "Nhiễm dữ liệu và benchmark bão hoà",
+            "Độ tin cậy cần counts thật và một giả định độc lập rõ ràng",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "mr9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "headings": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng",
+            "Worked example: tách sampling uncertainty khỏi training uncertainty",
+            "Hồ sơ kết quả: tách điều đã làm khỏi điều định làm",
+            "Học cùng video của Nathan Lambert"
+          ]
+        },
+        {
+          "lesson_id": "b-reward",
+          "title": "Reward Model & Reward Hacking: Khi thước đo thành mục tiêu",
+          "headings": [
+            "Bốn nguồn phần thưởng phổ biến",
+            "Huấn luyện reward model từ sở thích",
+            "Reward hacking và luật Goodhart",
+            "Tối ưu quá tay (over-optimization)",
+            "Phần thưởng kiểm chứng được cũng có kẽ hở",
+            "Kiểm thử bộ chấm như một thành phần của thuật toán",
+            "Học cùng video của Nathan Lambert"
+          ]
+        }
+      ],
+      "gap": "Agent evaluation, uncertainty and Goodhart already covered; no connected preference protocol with ties, estimand, aggregation and three evaluation levels.",
+      "new_lesson_id": "hf-evaluation",
+      "after_status": "AUTHORED_STATIC_SOURCE_REVIEW",
+      "execution": "NOT_RUN_AT_USER_REQUEST"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "snapshot": "v5-rlhf-foundations-2026-12-02",
+  "html_sha256": "d32a32172ab3b43625ae69f0ab13bcfe13caa5cfbc5011f5bac3e715fcc2daa3",
+  "static_review": {
+    "python_files_syntax_parsed": 12,
+    "inline_scripts_syntax_compiled": 1,
+    "method": "HTML build, Python AST and JSON parse, node --check, git diff --check. No lab body, browser, test suite or training executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "human_study": "NOT_PERFORMED",
+    "ai_labeling_calls": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected primary-source passages and original finite worked examples; no exhaustive scientific correctness or full-video certification.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not the current RLHF foundations update."
+}

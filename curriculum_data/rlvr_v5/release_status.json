@@ -15,5 +15,6 @@
     "full_video_review": "NOT_PERFORMED"
   },
   "source_review": "Selected primary-source sections and official course/slide metadata; not an exhaustive scientific certification.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not v5-rlvr-2026-12-02"
+  "previous_pass_reports_apply_to": "Their original snapshots only; not v5-rlvr-2026-12-02",
+  "superseded_by": "curriculum_data/rlhf_v5/release_status.json"
 }

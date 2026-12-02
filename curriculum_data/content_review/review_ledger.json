@@ -9,10 +9,10 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1114,
+    "instructional_words_after": 1162,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -27,6 +27,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": false
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -82,10 +89,10 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1589,
+    "instructional_words_after": 1637,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -100,6 +107,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": false
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -655,15 +669,22 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 778,
-    "instructional_words_after": 1025,
+    "instructional_words_after": 1104,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 11,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -1435,15 +1456,22 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 962,
-    "instructional_words_after": 1061,
+    "instructional_words_after": 1119,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2039,15 +2067,22 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 791,
-    "instructional_words_after": 1120,
+    "instructional_words_after": 1198,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 13,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2187,10 +2222,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1273,
-    "instructional_words_after": 1682,
+    "instructional_words_after": 1746,
     "expanded": true,
     "correction_count": 11,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2205,6 +2240,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 12,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2512,6 +2554,125 @@
     "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
   },
   {
+    "id": "hf-data",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1297,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
+    "id": "hf-reward",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1072,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
+    "id": "hf-objective",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1034,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
+    "id": "hf-ppo",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1077,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
+    "id": "hf-selection",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1229,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
+    "id": "hf-ai-feedback",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1395,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
+    "id": "hf-evaluation",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1266,
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+  },
+  {
     "id": "grpo",
     "status": "CORRECTIONS_PROPOSED",
     "issues": [
@@ -2581,15 +2742,22 @@
     "prose_words_before": 1354,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1354,
-    "instructional_words_after": 1458,
+    "instructional_words_after": 1485,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -3328,15 +3496,22 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 622,
-    "instructional_words_after": 948,
+    "instructional_words_after": 950,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "rlhf_update": {
+      "snapshot": "v5-rlhf-foundations-2026-12-02",
+      "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
+      "guarded_corrections": 2,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {

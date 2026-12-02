@@ -2,6 +2,8 @@
 
 Snapshot: `v5-rlvr-2026-12-02`. Đã cập nhật source và build lại HTML v5. Không chạy pytest, browser tests, lab scripts hoặc training theo yêu cầu người dùng.
 
+> Hồ sơ đợt RLVR/video trước. Bản mới hơn có142 trang/140 bài có quiz và HF1–HF7; xem [nền tảng RLHF](RLHF_FUNDAMENTALS_AUDIT.md). Các số liệu của đợt cũ bên dưới giữ theo snapshot ghi ở trên.
+
 ## 1. Rà soát và bổ sung RLVR
 
 Trước đợt này, C1 tập trung vào pass@k và tranh luận về năng lực; GRPO, B6, U1/U5/U8 và A1–A6 đã có nhiều thành phần liên quan. Tuy nhiên, người mới chưa có một chuỗi bài đi từ định nghĩa đến thí nghiệm RLVR có thể kiểm tra. Đã thêm sáu bài có prerequisite, ví dụ tính tay, giả định, failure cases, lab, nguồn, bốn câu quiz có giải thích và ba prompt Learning Studio mỗi bài.

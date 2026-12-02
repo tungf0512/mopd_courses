@@ -1,0 +1,568 @@
+[
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Mọi thuật toán RL đều tối đa một phần thưởng — nên chất lượng của phần thưởng giới hạn chất lượng của mô hình. Bài này đi từ cách huấn luyện reward model tới luật Goodhart, và bổ sung những cạm bẫy thực tế của phần thưởng kiểm chứng được mà các lab GRPO trong khoá học đều phải đối mặt.",
+    "new": "Reward là thước đo được tối ưu trong các objective đang xét, nên cần biết nguồn feedback, giả định và giới hạn của bộ chấm. Bài này giới thiệu preference reward modeling và các failure modes; HF1–HF7 nối chúng thành một quy trình RLHF có thể kiểm tra.",
+    "reason": "Separate observed feedback from true task quality."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Bốn nguồn phần thưởng phổ biến",
+    "new": "Nguồn feedback và độ hạt reward",
+    "reason": "Outcome/process granularity is not a disjoint feedback source."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      3,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Đáp án toán khớp hay không, code có qua unit test không. Khó \"lừa\" hơn, nhưng chỉ dùng được cho nhiệm vụ kiểm chứng được.",
+    "new": "Đáp án toán, unit tests hoặc ràng buộc kiểm được tạo reward theo một contract. Vẫn có thể sai parser, thiếu test hoặc sai đặc tả; không mặc định đáng tin hơn mọi learned scorer.",
+    "reason": "Do not rank feedback reliability unconditionally."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      3,
+      "cards",
+      3,
+      "h"
+    ],
+    "old": "Thưởng theo từng bước",
+    "new": "Độ hạt: feedback theo từng bước",
+    "reason": "Separate feedback source and temporal granularity."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      3,
+      "cards",
+      3,
+      "p"
+    ],
+    "old": "Chấm điểm từng bước lập luận (process reward, Bài A4). Chi tiết hơn nhưng tốn công và dễ bị khai thác.",
+    "new": "Outcome/process là trục khác nguồn nhãn: người, AI hoặc checker có thể chấm ở các mức hạt phù hợp. Process feedback có chi phí và failure modes riêng; xem A4.",
+    "reason": "Process feedback need not have a distinct source."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      5,
+      "whole"
+    ],
+    "old": "Reward model được huấn luyện để câu được chọn luôn có điểm cao hơn câu bị loại — chỉ quan tâm tới CHÊNH LỆCH, không quan tâm giá trị tuyệt đối.",
+    "new": "Reward model fit xác suất preference qua chênh lệch scores bằng likelihood trên dữ liệu. Nhãn nhiễu, thiếu coverage và giới hạn biểu diễn khiến không có bảo đảm mọi chosen đều có score cao hơn rejected ở mọi cặp.",
+    "reason": "Probabilistic preference fitting is not a per-pair ordering guarantee."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Luật Goodhart: <i>\"Khi một thước đo trở thành mục tiêu, nó không còn là thước đo tốt nữa.\"</i> Nếu trường chỉ chấm điểm bằng trắc nghiệm, học sinh sẽ luyện mẹo đoán đáp án thay vì hiểu bài. Điểm tăng, hiểu biết thì không. RL tối ưu một reward model cũng vậy — nó sẽ tìm ra MỌI kẽ hở của thước đo.",
+    "new": "Một thước đo xấp xỉ có thể bị khai thác khi dùng làm mục tiêu: luyện theo mẹo chấm có thể tăng điểm mà không tăng hiểu biết. Tương tự, policy có thể tận dụng lỗi của reward model hoặc verifier. Đây là nguy cơ cần đánh giá độc lập, không phải định luật rằng mọi lần tối ưu đều tìm ra mọi kẽ hở.",
+    "reason": "Scope the Goodhart analogy as a failure mode, not a universal guarantee."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Gao, Schulman và Hilton (2022) đo hiện tượng này một cách có hệ thống: huấn luyện policy tối ưu một reward model \"đại diện\" (proxy), đồng thời đo bằng một reward model \"chuẩn vàng\" lớn hơn. Khi policy càng đi xa model ban đầu, điểm proxy <b>tăng mãi</b>, nhưng điểm chuẩn vàng chỉ tăng lúc đầu rồi <b>giảm</b>. Reward model lớn hơn thì bền vững hơn, nhưng không miễn nhiễm.",
+    "new": "Gao, Schulman và Hilton (2022) nghiên cứu một synthetic setup: một reward model cố định đóng vai trò gold scorer để tạo labels, một proxy model được fit rồi bị tối ưu bằng RL hoặc best-of-N. Trong setting khảo sát, proxy score có thể tiếp tục tăng trong khi gold score suy giảm sau một mức tối ưu. Gold ở đây vẫn là model nghiên cứu, không phải nhãn chân lý hoàn hảo của con người.",
+    "reason": "Report the synthetic gold/proxy design and avoid universal monotonicity claims."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      16,
+      "items",
+      1
+    ],
+    "old": "Luật Goodhart: tối ưu mạnh một thước đo xấp xỉ sẽ khai thác kẽ hở của nó; điểm proxy tăng mãi nhưng chất lượng thật tăng rồi giảm.",
+    "new": "Overoptimization là nguy cơ proxy reward tăng nhưng chất lượng theo phép đo độc lập không tăng hoặc giảm; cần kiểm trong protocol cụ thể.",
+    "reason": "Remove an unconditional increase-then-decrease law."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao lab GRPO chỉ cho 0,2 điểm cho phần thưởng định dạng?",
+      "opts": [
+        "Vì định dạng không quan trọng",
+        "Để mô hình không tối ưu định dạng thay cho việc giải đúng — một dạng reward hacking",
+        "Vì giới hạn GPU",
+        "Vì TRL bắt buộc"
+      ],
+      "a": 1,
+      "exp": "Phần thưởng phụ quá lớn dễ trở thành mục tiêu chính."
+    },
+    "new": {
+      "q": "Vì sao một lab có thể chọn trọng số nhỏ cho format reward?",
+      "opts": [
+        "Vì format luôn vô ích",
+        "Để giảm nguy cơ format lấn át correctness; trọng số cụ thể vẫn cần kiểm",
+        "Vì giới hạn GPU bắt buộc",
+        "Vì TRL bắt buộc0,2"
+      ],
+      "a": 1,
+      "exp": "0,2 là lựa chọn minh họa, không bảo đảm tránh hacking; đọc reward components, frequency và normalization."
+    },
+    "reason": "An illustrative weight is not an anti-hacking guarantee."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Reward model theo Bradley–Terry được huấn luyện để làm gì?",
+      "opts": [
+        "Cho điểm tuyệt đối chính xác",
+        "Đảm bảo câu được chọn có điểm CAO HƠN câu bị loại trong mỗi cặp so sánh",
+        "Sinh câu trả lời",
+        "Đếm số token"
+      ],
+      "a": 1,
+      "exp": "Chỉ chênh lệch điểm là quan trọng; loss là −log σ(r_w − r_l)."
+    },
+    "new": {
+      "q": "Reward model Bradley–Terry fit đại lượng nào?",
+      "opts": [
+        "Điểm chất lượng tuyệt đối hoàn hảo",
+        "Xác suất preference từ chênh lệch scores theo labels/protocol",
+        "Một chứng minh mọi chosen đều đúng",
+        "Một bộ đếm token"
+      ],
+      "a": 1,
+      "exp": "BCE fit pair probabilities; noise/misspecification có thể khiến một số pairs xếp sai."
+    },
+    "reason": "Align quiz with probabilistic model and noisy labels."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Luật Goodhart nói gì?",
+      "opts": [
+        "Thước đo càng nhiều càng tốt",
+        "Khi một thước đo trở thành mục tiêu, nó không còn là thước đo tốt nữa",
+        "Reward luôn đúng",
+        "Model lớn không bị hack"
+      ],
+      "a": 1,
+      "exp": "Tối ưu mạnh một thước đo xấp xỉ sẽ khai thác kẽ hở của nó."
+    },
+    "new": {
+      "q": "Kết luận thận trọng về Goodhart/reward hacking?",
+      "opts": [
+        "Thêm metric luôn đủ",
+        "Tối ưu proxy có thể khai thác sai lệch; cần đánh giá độc lập",
+        "Reward luôn đúng",
+        "Model lớn không bị hack"
+      ],
+      "a": 1,
+      "exp": "Đó là failure mode cần đo, không phải bảo đảm mọi run sẽ suy giảm hoặc tìm ra mọi lỗ hổng."
+    },
+    "reason": "Keep the assessment consistent with qualified failure-mode claims."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      3,
+      "exp"
+    ],
+    "old": "Over-optimization tăng theo mức policy đi xa khỏi điểm xuất phát.",
+    "new": "KL thêm regularization tới reference trong objective; có thể hạn chế drift nhưng không cưỡng chế chất lượng hoặc loại hết reward hacking. Cần evaluator độc lập.",
+    "reason": "Distinguish a regularizer from correctness and hard bounds."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "DPO là cách phổ biến nhất để căn chỉnh LLM theo sở thích mà <b>không cần</b> huấn luyện reward model riêng và không cần vòng lặp RL. Nó cũng là ví dụ đẹp nhất về việc một nghiệm dạng đóng biến bài toán RL thành bài toán phân loại. Bài này cho bạn tự chạy DPO bằng TRL trên GPU, đọc các chỉ số mà nó log ra theo đúng lý thuyết, và biết những biến thể và cạm bẫy phổ biến.",
+    "new": "DPO là một phương pháp preference optimization dùng loss trực tiếp trên dữ liệu cặp, không cần fit reward network riêng hoặc chạy PPO trong vòng tối ưu chuẩn. Bài này suy objective, đọc implicit rewards và nối sang implementation; các giả định và protocol dữ liệu vẫn quyết định giới hạn của kết luận.",
+    "reason": "Remove an unsupported popularity ranking and clarify scope of the closed-form argument."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      3,
+      "whole"
+    ],
+    "old": "Đây là nghiệm ĐÓNG (không cần RL) cho bài toán tối ưu RLHF — biết trước policy tối ưu có dạng gì, chỉ còn thiếu $r$.",
+    "new": "Đây là optimum của bài toán KL-regularized trên lớp phân phối không tham số hóa phù hợp, với β>0 và điều kiện support/chuẩn hóa. Nó không bảo đảm một neural policy hữu hạn học từ preference pairs hữu hạn sẽ đạt nghiệm này.",
+    "reason": "Closed-form distribution optimum is not a neural training guarantee."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      3,
+      "origin"
+    ],
+    "old": "Kết quả toán học kinh điển của RL với ràng buộc KL (Peters & Schaal, 2007; Peng và cộng sự, 2019); DPO (Rafailov và cộng sự, 2023) là người áp dụng nó để LOẠI BỎ hoàn toàn bước RL.",
+    "new": "DPO (Rafailov và cộng sự, 2023), Appendix A, dùng nghiệm KL-regularized để biểu diễn reward bằng policy/reference và suy preference loss không cần PPO trong vòng tối ưu chuẩn. Xem HF3 để theo dẫn xuất hữu hạn và assumptions.",
+    "reason": "Attribute the actual derivation and avoid a blanket replacement of all RLHF."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      1
+    ],
+    "old": "<b>IPO</b> (Azar và cộng sự, 2023): thay loss logistic bằng loss bình phương để tránh overfit khi sở thích gần như tất định.",
+    "new": "<b>IPO</b> (Azar và cộng sự, 2023): một objective từ khung preference learning khác; biến thể pairwise dùng squared target cho log-ratio gap. Nó nhắm tới hạn chế của các assumptions/overfitting, không bảo đảm hết overfit ở mọi setting.",
+    "reason": "Do not present the method motivation as a universal result."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      2
+    ],
+    "old": "<b>SimPO</b> (Meng và cộng sự, 2024): bỏ hẳn reference model, dùng log-xác suất trung bình theo độ dài làm phần thưởng ngầm cộng một khoảng biên — rẻ hơn và giảm khai thác độ dài.",
+    "new": "<b>SimPO</b> (Meng và cộng sự, 2024): dùng score từ log-prob trung bình theo độ dài, không cần reference; target margin được trừ trong comparison logit. Length normalization và margin là hai thiết kế, không phải bảo đảm loại mọi length bias.",
+    "reason": "Target margin belongs to the comparison objective, not an additive reward on each candidate."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      4
+    ],
+    "old": "<b>Khai thác độ dài:</b> nếu câu được chọn trong dữ liệu thường dài hơn, DPO học cách viết dài (Bài B6).",
+    "new": "<b>Độ dài:</b> tương quan giữa label và response length có thể tạo shortcut. Cần đánh giá theo task và protocol; không kết luận mọi dataset chosen dài đều làm mọi run sinh dài hơn.",
+    "reason": "Qualify the causal claim about length."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      5
+    ],
+    "old": "<b>DPO là offline:</b> nó học trên cặp cố định, không trên câu của chính policy (Bài O1). Các biến thể online/iterative sinh cặp mới từ policy hiện tại và chấm lại, thường cho kết quả tốt hơn — cùng lý do vì sao OPD mạnh (Bài U7).",
+    "new": "<b>Protocol offline/iterative:</b> DPO chuẩn tối ưu trên tập cặp cố định trong vòng đó. Có thể sinh/chấm cặp mới từ policy rồi tối ưu tiếp. Lợi ích cần đo cùng quality/cost, không suy rằng online luôn tốt hơn.",
+    "reason": "Separate data acquisition protocol from loss and remove universal superiority."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      0
+    ],
+    "old": "Lab: DPO với LoRA bằng TRL; reference là mô hình khi tắt adapter; đọc rewards/chosen, rewards/rejected, margins, accuracies theo đúng lý thuyết.",
+    "new": "Lab minh họa DPO/LoRA dùng reference khi tắt adapter đang train; pipeline khác phải kiểm việc đó có tạo đúng reference đã chọn hay không. Đọc log implicit rewards/margins như metric của loss, không phải human utility.",
+    "reason": "Adapter-off reference is configuration-dependent."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      2
+    ],
+    "old": "IPO chống overfit, SimPO bỏ reference và chuẩn hoá theo độ dài, KTO học từ nhãn đơn.",
+    "new": "IPO, SimPO và KTO thay objective, reference/normalization hoặc loại nhãn; cần đọc assumptions và đánh giá theo dữ liệu cụ thể.",
+    "reason": "Replace broad performance guarantees with the actual distinctions."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      3
+    ],
+    "old": "DPO là offline; các biến thể online/iterative sinh cặp mới từ policy thường tốt hơn.",
+    "new": "DPO chuẩn dùng dữ liệu cặp cố định trong vòng tối ưu; iterative collection có thể tạo dữ liệu mới, với trade-off về coverage, labels và chi phí.",
+    "reason": "Offline/online is a data protocol distinction."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      24,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "SimPO khác DPO ở điểm chính nào?",
+      "opts": [
+        "Dùng RL",
+        "Bỏ reference model, dùng log-xác suất trung bình theo độ dài cộng một khoảng biên làm phần thưởng ngầm",
+        "Cần reward model riêng",
+        "Chỉ dùng cho mô hình lớn"
+      ],
+      "a": 1,
+      "exp": "Rẻ hơn và giảm khai thác độ dài."
+    },
+    "new": {
+      "q": "SimPO tách những thiết kế nào khỏi DPO chuẩn?",
+      "opts": [
+        "Bắt buộc PPO",
+        "Bỏ reference, dùng length-normalized log-prob score và target margin trong comparison objective",
+        "Cần reward network riêng",
+        "Chỉ dùng model lớn"
+      ],
+      "a": 1,
+      "exp": "Target margin không phải một hằng cộng giống nhau vào reward của cả chosen/rejected; normalization không tự bảo đảm hết length bias."
+    },
+    "reason": "Correct the SimPO margin placement in the assessment."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "PPO là thuật toán nền của RLHF (InstructGPT) và là \"cha\" trực tiếp của GRPO. Hàm mục tiêu clipped của nó vẫn nằm nguyên trong GRPO, OPD, MOPD và IcePop. Hiểu chính xác <b>clip làm gì và không làm gì</b> là điều kiện để đọc mọi biến thể hiện đại: DAPO nới trần clip, GSPO clip theo chuỗi, CISPO clip trọng số thay vì bỏ gradient, TIS cắt trần tỉ lệ giữa hai engine.",
+    "new": "PPO là một phương pháp policy optimization quan trọng trong các recipe RLHF như InstructGPT; một số biến thể GRPO dùng clipped surrogate có liên hệ với nó. Hiểu clip làm gì và không làm gì giúp đọc estimator, ratios và loss đúng phạm vi. OPD/MOPD có các objective và cách triển khai riêng, không mặc định đều giữ nguyên cùng PPO loss.",
+    "reason": "Do not assert all post-training methods use the same clipped loss."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      2
+    ],
+    "old": "Mô tả đầy đủ vòng lặp PPO cho LLM với bốn mô hình.",
+    "new": "Mô tả bốn vai trò logic actor/reference/reward/critic và một vòng PPO cho LLM; số bản model vật lý phụ thuộc implementation.",
+    "reason": "Four roles are not necessarily four full independent model copies."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Đây là lý do advantage quan trọng: dùng $A$ thay cho $R$ trong policy gradient vừa <i>không sai hướng</i> vừa <i>ít nhiễu</i>. Mọi thuật toán hiện đại (PPO, GRPO, OPD) đều nhân gradient log-prob với một dạng <b>advantage</b>.",
+    "new": "Với baseline độc lập action và giữ cố định trong score-function surrogate, kỳ vọng gradient không đổi dưới giả định thích hợp. Variance có thể giảm hoặc tăng tùy baseline; dùng critic/GAE gần đúng còn cần xét bias. Các objective khác cần được suy riêng thay vì gọi mọi gradient là cùng một weighted SFT.",
+    "reason": "A valid baseline does not universally reduce variance; approximate advantage needs separate analysis."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      10,
+      "whole"
+    ],
+    "old": "PPO cho phép cập nhật theo advantage <b>nhưng chặn phần thưởng lại</b> khi tỉ lệ $r_t$ vượt ra ngoài dải an toàn — nên mô hình không bị kéo đi quá xa chỉ vì một mẫu.",
+    "new": "Clipped surrogate chặn lợi ích trực tiếp của term khi ratio đi quá xa theo hướng advantage. Nó không cưỡng chế hard bound lên ratio/KL hoặc bảo đảm return cải thiện sau optimizer step.",
+    "reason": "State the actual effect of clipping."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      10,
+      "origin"
+    ],
+    "old": "Tiền thân TRPO giữ vùng tin cậy bằng một ràng buộc KL, nhưng tính toán nặng và rắc rối. PPO (Schulman và cộng sự, 2017) thay ràng buộc phức tạp đó bằng một phép <b>clip</b> đơn giản đến bất ngờ, mà vẫn giữ được \"bước lớn nhưng an toàn\". Sự đơn giản đó khiến PPO thành mặc định của cả ngành.",
+    "new": "PPO (Schulman và cộng sự, 2017) đưa ra các surrogate để cập nhật bằng gradient bậc nhất trên nhiều minibatches. PPO-Clip là một thiết kế đơn giản liên hệ với động lực trust-region, không đồng nhất với việc giải chính xác ràng buộc KL của TRPO.",
+    "reason": "Distinguish a surrogate algorithm from a hard trust-region guarantee."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "Hãy đối chiếu công thức này với GRPO ở chương tiếp theo: <b>chúng gần như trùng khớp</b>. Khác biệt của GRPO chỉ là: thay vì học một mạng critic $V(s)$ để tính advantage, nó lấy <b>trung bình nhóm câu trả lời</b> làm baseline. Còn OPD (Chương 3) thì thay advantage bằng log-ratio teacher/student. Bạn vừa học xong \"bộ xương\" của tất cả.",
+    "new": "Một số recipe GRPO cũng dùng clipped-surrogate nhưng dựng group-relative advantages thay critic. Normalization, KL placement, masks, reduction và sampling còn có thể khác; xem VR4. OPD dùng teacher feedback theo objective riêng; sampled log-ratio không tự là toàn gradient của mọi distillation objective.",
+    "reason": "A shared surrogate form is not full algorithm equivalence."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Trong phong cách InstructGPT, phần thưởng mỗi token là $r_t=-\\beta\\log\\frac{\\pi_\\theta(y_t)}{\\pi_{\\text{ref}}(y_t)}$, cộng thêm điểm của reward model ở token cuối. Mỗi lượt: sinh một batch câu trả lời, tính phần thưởng và advantage, rồi chạy vài epoch cập nhật trên các mini-batch với hàm clipped cho policy và loss bình phương cho critic. Bốn mô hình cỡ lớn cùng lúc là lý do PPO rất tốn bộ nhớ — và là động lực trực tiếp để GRPO bỏ critic và đưa KL vào loss thay vì vào phần thưởng (Chương 2).",
+    "new": "Một biến thể RLHF tạo reward batch từ −β log(πold/πref) ở action tokens và cộng reward model score ở action cuối. Sau đó giữ rewards/advantage targets cho surrogate, cập nhật actor và critic qua minibatches. Bốn vai trò có thể được share/cache tùy implementation. GRPO là một lựa chọn bỏ learned critic; KL có thể nằm trong reward hoặc loss tùy recipe, phải tránh đếm hai lần. Xem HF4 cho batch số đầy đủ.",
+    "reason": "Use behavior probabilities for the frozen batch example and avoid categorical architecture/KL placement claims."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      2
+    ],
+    "old": "<b>Clip cả value loss</b> và thêm <b>gradient clipping</b> để tránh các bước quá lớn.",
+    "new": "<b>Value/gradient clipping:</b> một số recipe dùng các cơ chế này để kiểm soát cập nhật. Ghi cấu hình và đo tác động; chúng không là điều kiện bắt buộc hay bảo đảm tránh mọi mất ổn định.",
+    "reason": "Distinguish optional implementation choices from requirements."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      3
+    ],
+    "old": "PPO cho LLM cần bốn mô hình (policy, reference, reward, critic) — rất tốn bộ nhớ, dẫn tới GRPO.",
+    "new": "Recipe actor–critic RLHF thường có bốn vai trò policy/reference/reward/critic; chia sẻ weights, adapters và caching quyết định số model copies/bộ nhớ thực tế.",
+    "reason": "Keep the summary consistent with logical rather than physical roles."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      39,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Vì sao PPO cho LLM đặc biệt tốn bộ nhớ?",
+      "opts": [
+        "Vì dùng fp64",
+        "Vì cần bốn mô hình cùng lúc: policy, reference, reward model và critic cỡ lớn",
+        "Vì batch nhỏ",
+        "Vì không dùng GPU"
+      ],
+      "a": 1,
+      "exp": "GRPO bỏ critic để giảm đáng kể chi phí này."
+    },
+    "new": {
+      "q": "Một recipe actor–critic RLHF thường có những vai trò nào?",
+      "opts": [
+        "Bốn model độc lập là định luật bắt buộc",
+        "Actor/reference/reward/critic; số copies và cách share/cache tùy implementation",
+        "Chỉ actor vì reference luôn vô dụng",
+        "Không cần biết behavior policy"
+      ],
+      "a": 1,
+      "exp": "Mô tả vai trò giúp hiểu chi phí; không khẳng định mọi recipe phải giữ bốn transformer cỡ lớn độc lập."
+    },
+    "reason": "Correct the four-model requirement in the quiz."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      39,
+      "qs",
+      2,
+      "q"
+    ],
+    "old": "Vì sao trừ baseline $b$ khỏi return KHÔNG làm sai hướng học?",
+    "new": "Vì sao baseline độc lập action, được giữ cố định trong score-function surrogate, không đổi kỳ vọng gradient?",
+    "reason": "Make the assumptions explicit in the question."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      39,
+      "qs",
+      5
+    ],
+    "old": {
+      "q": "Quan hệ giữa PPO và GRPO là gì?",
+      "opts": [
+        "Không liên quan",
+        "GRPO ≈ PPO nhưng ước lượng advantage bằng trung bình NHÓM thay vì học critic $V(s)$",
+        "GRPO bỏ hoàn toàn ratio",
+        "GRPO không dùng advantage"
+      ],
+      "a": 1,
+      "exp": "GRPO kế thừa khung clipped-surrogate của PPO; điểm khác là cách lấy advantage (group-relative). OPD lại thay advantage bằng log-ratio teacher/student."
+    },
+    "new": {
+      "q": "Quan hệ đúng phạm vi giữa PPO-Clip và một recipe GRPO?",
+      "opts": [
+        "Hai objective luôn hoàn toàn khác",
+        "Có thể chung dạng clipped surrogate nhưng khác advantage và còn tùy KL/masks/reduction/sampling",
+        "GRPO bỏ mọi ratio",
+        "Toàn pipeline chỉ khác đúng một hằng số"
+      ],
+      "a": 1,
+      "exp": "Cần đối chiếu recipe cụ thể; một công thức surrogate chung không chứng minh đầy đủ hai thuật toán tương đương."
+    },
+    "reason": "Avoid implying advantage is the only difference."
+  },
+  {
+    "lesson_id": "g6-eval",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Dùng một LLM mạnh làm giám khảo rẻ và linh hoạt, nhưng Zheng và cộng sự (2023, MT-Bench) ghi nhận nhiều thiên kiến: <b>thiên kiến vị trí</b> (ưu tiên câu được đưa ra trước hoặc sau), <b>thiên kiến độ dài</b> (ưu tiên câu dài hơn), và <b>tự ưu ái</b> (ưu tiên câu do chính dòng mô hình của mình sinh ra). Cách giảm: đổi thứ tự hai câu và lấy trung bình, chấm theo tiêu chí cụ thể thay vì cảm nhận chung, đối chiếu một mẫu với đánh giá của người, và không dùng cùng một mô hình vừa làm giám khảo vừa làm reward trong RL — vì policy sẽ học cách khai thác chính giám khảo đó (Bài B6).",
+    "new": "LLM judge có thể có position, verbosity hoặc self-enhancement bias và lỗi reasoning trong setting được nghiên cứu. Đổi thứ tự rồi map verdict về danh tính, dùng rubric và audit bằng evidence độc lập giúp phát hiện/giảm một số lỗi. Không dùng lại training scorer như bằng chứng chất lượng duy nhất; dùng chung một model cho phép đo phụ không tự khiến mọi kết quả vô hiệu, nhưng cần đánh giá vòng tròn và shared blind spots.",
+    "reason": "Independent evidence is needed; reusing a model is not categorically forbidden."
+  },
+  {
+    "lesson_id": "g6-eval",
+    "path": [
+      "blocks",
+      19,
+      "items",
+      3
+    ],
+    "old": "LLM-as-judge có thiên kiến vị trí, độ dài, tự ưu ái; không nên dùng cùng mô hình vừa làm giám khảo vừa làm reward.",
+    "new": "LLM-as-judge cần audit position/style/reasoning errors; tránh dựa duy nhất vào scorer đã được tối ưu trong training để kết luận quality.",
+    "reason": "Qualify the evaluator independence rule."
+  }
+]

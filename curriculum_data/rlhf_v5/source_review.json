@@ -1,0 +1,207 @@
+{
+  "snapshot": "v5-rlhf-foundations-2026-12-02",
+  "review_scope": "Selected primary-source passages plus original worked examples; not an exhaustive literature or expert peer review.",
+  "sources": [
+    {
+      "key": "instruct",
+      "title": "InstructGPT · Methods, human feedback và evaluation",
+      "url": "https://arxiv.org/html/2203.02155v1",
+      "read_scope": "Methods §3.4–3.5 and evaluation framing, plus method overview",
+      "supports": "Human labeling protocol; SFT/RM/PPO roles; limits of inference from reported recipe",
+      "lessons": [
+        "hf-data",
+        "hf-reward",
+        "hf-objective",
+        "hf-ppo"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "summarize",
+      "title": "Learning to Summarize from Human Feedback · §3–4",
+      "url": "https://arxiv.org/html/2009.01325v3",
+      "read_scope": "§3.3 collecting human feedback; §3.4 model roles and §4 discussion",
+      "supports": "Labeler rubric/quality alignment, RM and policy evaluation; no reproduced benchmark claim",
+      "lessons": [
+        "hf-data",
+        "hf-reward",
+        "hf-selection"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "preferences",
+      "title": "Deep RL from Human Preferences · feedback trên trajectory segments",
+      "url": "https://arxiv.org/abs/1706.03741v4",
+      "read_scope": "Abstract: preferences between trajectory segments",
+      "supports": "Human feedback is broader than LLM pairwise chat labels",
+      "lessons": [
+        "hf-data"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "dpo",
+      "title": "DPO · §3–4 và Appendix A, assumptions của optimum",
+      "url": "https://arxiv.org/html/2305.18290v3",
+      "read_scope": "§3–4 and Appendix A.1–A.2",
+      "supports": "Nonparametric KL-regularized optimum, preference loss and finite-data assumptions",
+      "lessons": [
+        "hf-objective",
+        "hf-selection",
+        "sys-dpo"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "ppo",
+      "title": "PPO · clipped surrogate và protocol cập nhật",
+      "url": "https://arxiv.org/abs/1707.06347",
+      "read_scope": "Paper PDF, clipped-surrogate and batch update sections; abstract",
+      "supports": "Clipped surrogate, behavior ratios and repeated minibatch updates; not a hard KL guarantee",
+      "lessons": [
+        "hf-ppo",
+        "rl-ppo"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "gae",
+      "title": "Generalized Advantage Estimation · TD residual và λ-return",
+      "url": "https://arxiv.org/abs/1506.02438",
+      "read_scope": "§3, TD residual and GAE definitions, λ=0/1 cases",
+      "supports": "Weighted residual estimator and distinction between targets and observed returns",
+      "lessons": [
+        "hf-ppo"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "overopt",
+      "title": "Scaling Laws for Reward Model Overoptimization · synthetic proxy/gold setup",
+      "url": "https://arxiv.org/abs/2210.10760",
+      "read_scope": "Abstract and experimental-design description",
+      "supports": "Synthetic gold/proxy scorers; RL/BoN optimization as settings where overoptimization can be studied",
+      "lessons": [
+        "hf-selection",
+        "hf-evaluation",
+        "b-reward"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "cai",
+      "title": "Constitutional AI · supervised revision và RLAIF, §1.2/3/4",
+      "url": "https://arxiv.org/html/2212.08073v1",
+      "read_scope": "§1.2, §3.1 and §4.1",
+      "supports": "Critique/revision/SFT and AI preference/RL; human helpfulness labels remain in the reported RL stage",
+      "lessons": [
+        "hf-ai-feedback"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "rlaif",
+      "title": "RLAIF vs. RLHF · §2, AI labeling và direct RLAIF",
+      "url": "https://arxiv.org/html/2309.00267v3",
+      "read_scope": "§2.1, §2.1.1, §2.2.1–2.2.2",
+      "supports": "AI preference labels, position reversal and canonical versus direct RLAIF",
+      "lessons": [
+        "hf-ai-feedback"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "judge",
+      "title": "MT-Bench/Chatbot Arena · §3–4, judge biases và agreement",
+      "url": "https://arxiv.org/html/2306.05685v4",
+      "read_scope": "§3.3–3.4 and agreement study framing",
+      "supports": "Position/verbosity/self-enhancement biases, limits of consistency and agreement",
+      "lessons": [
+        "hf-ai-feedback",
+        "hf-evaluation",
+        "g6-eval"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "rewardbench",
+      "title": "RewardBench · dataset, scoring và limitations",
+      "url": "https://arxiv.org/html/2403.13787v2",
+      "read_scope": "Abstract; §4.1–4.2 and benchmark limitations",
+      "supports": "Reward model evaluation across tasks with explicit scoring; not a universal alignment certificate",
+      "lessons": [
+        "hf-reward",
+        "hf-evaluation"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "limits",
+      "title": "Open Problems and Fundamental Limitations of RLHF · §3–4",
+      "url": "https://arxiv.org/html/2307.15217v2",
+      "read_scope": "§3–4 taxonomy and scope",
+      "supports": "Feedback quality, aggregation, reward/policy distribution shifts, limits of preference-only evidence",
+      "lessons": [
+        "hf-data",
+        "hf-ai-feedback",
+        "hf-evaluation"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "ipo",
+      "title": "IPO · theoretical framework for learning from preferences",
+      "url": "https://arxiv.org/abs/2310.12036v2",
+      "read_scope": "Abstract and squared-objective discussion, selected equations",
+      "supports": "Preference-learning framework and squared log-ratio-gap targets; no universal anti-overfit claim",
+      "lessons": [
+        "sys-dpo",
+        "hf-selection"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "simpo",
+      "title": "SimPO · reference-free length-normalized score và target margin",
+      "url": "https://arxiv.org/abs/2405.14734v3",
+      "read_scope": "§2.2–2.3, especially Eq.5 target margin",
+      "supports": "Reference-free length-normalized score; target margin subtracted in comparison logit",
+      "lessons": [
+        "sys-dpo",
+        "hf-selection"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "kto",
+      "title": "KTO · desirable/undesirable feedback",
+      "url": "https://arxiv.org/abs/2402.01306",
+      "read_scope": "Abstract only",
+      "supports": "Desirable/undesirable labels rather than paired comparisons; no detailed implementation or performance claim",
+      "lessons": [
+        "sys-dpo",
+        "hf-selection"
+      ],
+      "limit": "Selected-source author review only. No training, benchmark reproduction, or universal comparative-performance conclusion."
+    },
+    {
+      "key": "lambert_videos",
+      "url": "https://rlhfbook.com/course",
+      "pinned_repository_commit": "16032332a01bf2eaf9d5cee61ba1344cae68f8cc",
+      "read_scope": "Reuse the official watch/slide/source mappings verified for the preceding RLVR update.",
+      "supports": "Topic mapping to the seven new lessons.",
+      "limit": "No new playback or full-video/transcript verification."
+    }
+  ],
+  "original_worked_examples": [
+    "Three-profile majority cycle and ranking-to-pair weighting",
+    "Bradley-Terry/BCE gradient and 8-win/2-loss empirical optimum; NLL/Brier versus accuracy",
+    "Finite two-completion KL objective and joint reward/beta scaling",
+    "Two-action KL reward, GAE and actor/value loss arithmetic",
+    "Best-of-N scorer error and DPO margin despite falling chosen likelihood",
+    "Two-criterion rubric threshold at alpha=.7",
+    "Tie-aware denominators, micro/macro and identity-mapped order audit"
+  ],
+  "execution_status": "BUILD_AND_STATIC_SYNTAX_ONLY; NO_TEST_SUITE_OR_LAB_EXECUTION"
+}
