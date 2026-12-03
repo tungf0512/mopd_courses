@@ -23,5 +23,7 @@
   "source_review": "Selected DPO/IPO/Robust-DPO passages, official docs and pinned TRL source were read. New finite examples/derivations were authored; no exhaustive scientific certification, training/benchmark reproduction or full-video review.",
   "implementation_source_pin": "eff0e0507d1a9b0030818e14152ab3dda17dc9cb",
   "dependency_limit": "The educational GPU snippet pins the inspected TRL commit, not every dependency. No dependency installation or compatibility/runtime certification was performed.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not the current DPO foundations update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not the current DPO foundations update.",
+  "superseded_by": "v5-preference-methods-2026-12-03",
+  "current_release_status": "../preference_methods_v5/release_status.json"
 }

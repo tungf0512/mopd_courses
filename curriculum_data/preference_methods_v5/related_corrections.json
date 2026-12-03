@@ -1,0 +1,70 @@
+[
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "lede"
+    ],
+    "old": "RLHF cần huấn luyện một reward model rồi chạy RL — hai giai đoạn, nhiều điểm dễ vỡ. DPO chứng minh: có thể GỘP CẢ HAI thành một hàm loss classification đơn giản.",
+    "new": "DPO dùng preference likelihood trực tiếp trên dữ liệu cặp. IPO, SimPO và KTO thay objective, score hoặc loại supervision; đọc IP1–IP2, SP1–SP2 và KT1–KT2 để theo dẫn xuất và implementation contracts.",
+    "reason": "Connect overview to the new foundations without implying every RLHF pipeline uses the same two stages."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      2
+    ],
+    "old": "Biết các biến thể IPO, SimPO, KTO và vấn đề mỗi biến thể giải quyết.",
+    "new": "Phân biệt identity expected-win objective của IPO, mean-score/margin của SimPO và unpaired bounded utility của KTO.",
+    "reason": "Replace name recognition with an assessable distinction."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "FW3 (TRL), Chương 6.6 (cùng dạng nghiệm với MOPD + ORM), U7 (KL và mức quên).",
+    "new": "DP1–DP5 đào sâu DPO; IP1–IP2 về IPO, SP1–SP2 về SimPO, KT1–KT2 về KTO; FW3 về source walkthrough.",
+    "reason": "Prerequisites and follow-on route."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      1
+    ],
+    "old": "<b>IPO</b> (Azar và cộng sự, 2023): một objective từ khung preference learning khác; biến thể pairwise dùng squared target cho log-ratio gap. Nó nhắm tới hạn chế của các assumptions/overfitting, không bảo đảm hết overfit ở mọi setting.",
+    "new": "<b>IPO</b>: Identity-Ψ tối ưu expected win probability với opponent distribution μ và KL tới q. Sampled winner-first squared loss có target gap 1/(2τ); finite target không bảo đảm hết overfit. IP1/IP2 suy population objective, symmetry, coverage và score normalization.",
+    "reason": "Clarify objective, estimator target and scope."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      2
+    ],
+    "old": "<b>SimPO</b> (Meng và cộng sự, 2024): dùng score từ log-prob trung bình theo độ dài, không cần reference; target margin được trừ trong comparison logit. Length normalization và margin là hai thiết kế, không phải bảo đảm loại mọi length bias.",
+    "new": "<b>SimPO</b>: base sigmoid loss dùng β lần mean-token log-prob gap trừ γ, không cần reference model. Margin không là finite zero-gradient target; mean scores còn có length/shared-prefix effects. SP1/SP2 suy gradient, γ/β, metrics và contracts.",
+    "reason": "Disambiguate logistic margin from IPO target."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      3
+    ],
+    "old": "<b>KTO</b> (Ethayarajh và cộng sự, 2024): học từ nhãn đơn \"tốt/xấu\" cho từng câu, không cần cặp so sánh — dựa trên lý thuyết triển vọng.",
+    "new": "<b>KTO</b>: học từng response có nhãn desirable/undesirable theo rubric, dùng reference q và bounded sigmoid utility quanh một detached point. Winner/loser không tự tương đương tốt/xấu; mismatched-output point là biased proxy, không là exact KL. KT1/KT2 suy utility, weights và reductions.",
+    "reason": "Distinguish label semantics, reference and surrogate point."
+  }
+]

@@ -47,3 +47,7 @@ Bài phản biện: “PPO clip khiến mọi ratio sau update nằm trong dải
 Theo [source walkthroughs](SOURCE_WALKTHROUGHS.md), ghi SHA, function, input/output, mask và câu hỏi chưa hiểu. Đi theo một sample thay vì đọc mọi file theo alphabet. Dùng [project protocols](RESEARCH_PROJECTS.md) để chuyển failure case thành giả thuyết có thể bác bỏ và artifact nhỏ có provenance.
 
 Các reference và bản faded nằm tại `labs/implementation_v5/`. CPU correctness, training diagnostic, upstream integration và task-quality evaluation là bốn tầng riêng; đừng dùng việc hoàn thành một tầng để nhận đã hoàn thành các tầng còn lại.
+
+## IPO, SimPO và KTO
+
+Sau DP1–DP5, học IP1–IP2/SP1–SP2/KT1–KT2 để so objectives và loại supervision. Sáu [lab hữu hạn](../../labs/preference_methods_v5/) cho phép tự tính population optimum, sampled target, length/shared-prefix effects, utility saturation và biased point/reduction. Hãy dự đoán trước khi chạy ở buổi thực hành; đợt cập nhật nội dung chưa thực thi các labs. [Nguồn, phạm vi và audit](../IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md).

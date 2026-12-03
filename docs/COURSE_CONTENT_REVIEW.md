@@ -1,6 +1,6 @@
 # Rà soát toàn bộ nội dung MOPD v5 — 01/12/2026
 
-> Hồ sơ lịch sử trước nâng cấp thực hành. Bản hiện tại có 157 trang/155 bài có quiz; xem [nền tảng DPO mới](DPO_FUNDAMENTALS_AUDIT.md). Kết quả chạy trước đây không được gán sang snapshot mới.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 163 trang nội dung/161 bài có quiz; xem [nền tảng IPO/SimPO/KTO](IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Đã đọc toàn bộ **125 trang nội dung**, gồm **123 bài có quiz** và hai trang định hướng/tài nguyên. Đã bổ sung hoặc viết lại **69 bài**, sửa diễn giải, ví dụ, code, quiz, nguồn và glossary. Bản v0–v4 không bị thay đổi.
 

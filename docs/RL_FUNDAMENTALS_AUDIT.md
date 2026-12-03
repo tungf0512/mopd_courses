@@ -1,6 +1,6 @@
 # Rà soát và bổ sung nền tảng Reinforcement Learning cho v5
 
-> Hồ sơ lịch sử trước nâng cấp thực hành. Bản hiện tại có 157 trang/155 bài có quiz; xem [nền tảng DPO mới](DPO_FUNDAMENTALS_AUDIT.md). Kết quả chạy trước đây không được gán sang snapshot mới.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 163 trang nội dung/161 bài có quiz; xem [nền tảng IPO/SimPO/KTO](IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Ngày: 01/12/2026. Phạm vi: kiến thức nền để đọc, triển khai và đánh giá các nhánh
 RL đã xuất hiện trong khóa MOPD; không tuyên bố bao phủ toàn bộ nghiên cứu RL.

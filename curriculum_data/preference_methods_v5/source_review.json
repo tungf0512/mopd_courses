@@ -1,0 +1,36 @@
+{
+  "snapshot": "v5-preference-methods-2026-12-03",
+  "read_date": "2026-12-03",
+  "papers": [
+    {
+      "url": "https://arxiv.org/html/2310.12036v2",
+      "read_scope": "Sections 5.1–5.3, Eq.8–17 and proof; revisit preference assumptions in Sections 3–4.",
+      "used_for": [
+        "Identity expected-win objective and opponent/reference distinction",
+        "Population-to-sampled loss equivalence assumptions",
+        "Finite target and two-action comparison"
+      ]
+    },
+    {
+      "url": "https://arxiv.org/html/2405.14734v3",
+      "read_scope": "Sections 2.1–2.3, Eq.3–6, Appendix E–F and gradient.",
+      "used_for": [
+        "Mean log-probability, margin and beta units",
+        "Base sigmoid gradient",
+        "Length interpretation and evaluation limits"
+      ]
+    },
+    {
+      "url": "https://arxiv.org/html/2402.01306v5",
+      "read_scope": "Sections 4.1–4.2; utility, Eq.8, detached reference point, mismatched-output surrogate and weighting.",
+      "used_for": [
+        "Binary versus pair label semantics",
+        "Bounded utility and detached point",
+        "Biased surrogate and empirical weight guidance scope"
+      ]
+    }
+  ],
+  "authored_derivations": "Own finite examples and algebra derived from declared objectives: symmetrization/repeated-pair/triangle IPO; SimPO margin, valid probability tree and shared-score weighting; KTO derivatives, proposal mismatch, clamps/rank means and class masses.",
+  "execution": "NO_TESTS_LABS_TRAINERS_BROWSER_OR_UPSTREAM_IMPORTS",
+  "limits": "Selected primary passages and source text reviewed. No exhaustive scientific certification or measured quality/robustness claim."
+}

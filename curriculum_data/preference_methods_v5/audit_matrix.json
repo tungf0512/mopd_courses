@@ -1,0 +1,44 @@
+[
+  {
+    "lesson_id": "ipo-objective",
+    "prior_coverage": "S6 overview and DP4 deterministic-data caveat",
+    "gap": "No dedicated identity-Ψ / opponent μ / population optimum derivation",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute gμ and π* for two actions; distinguish p=0.8 from π=0.5744."
+  },
+  {
+    "lesson_id": "ipo-estimation",
+    "prior_coverage": "Squared-target variant mentioned; DP3 sum/mean context",
+    "gap": "No sampled symmetry derivation or finite target gradient/conflicting-edge example",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Complete square; derive repeated-pair optimum; solve triangle compromise."
+  },
+  {
+    "lesson_id": "simpo-objective",
+    "prior_coverage": "S6 names reference-free mean score and target margin",
+    "gap": "No beta/gamma units, gradient or finite-target/probability distinction",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute shifted margin and per-token derivatives; contrast IPO."
+  },
+  {
+    "lesson_id": "simpo-contracts",
+    "prior_coverage": "DP3 sum/mean contracts and S6 length caveat",
+    "gap": "No SimPO-specific shared-prefix derivation or source metric mapping",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Construct valid rank reversal; derive shared coefficient -1/6; map raw accuracy."
+  },
+  {
+    "lesson_id": "kto-objective",
+    "prior_coverage": "S6 unpaired good/bad description; HF1 label taxonomy",
+    "gap": "No bounded utility, detached reference point, BCE comparison or label-conversion counterexamples",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive two class losses/gradients; explain both-good/both-bad pairs."
+  },
+  {
+    "lesson_id": "kto-reference",
+    "prior_coverage": "HF3/PG4 sampling/graph and HF1 bias foundations",
+    "gap": "No KTO mismatch proxy, reduction or sampling/weights walkthrough",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute exact/proxy KL, clamp/rank differences and effective class masses."
+  }
+]

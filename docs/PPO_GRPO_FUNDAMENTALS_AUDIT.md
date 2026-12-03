@@ -1,6 +1,6 @@
 # Rà soát nền tảng PPO và GRPO — 03/12/2026
 
-> Hồ sơ đợt PG1–PG5. Bản hiện tại có 157 trang nội dung/155 bài có quiz và thêm DP1–DP5; xem [nền tảng DPO](DPO_FUNDAMENTALS_AUDIT.md). Các số liệu bên dưới giữ theo snapshot PPO/GRPO.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 163 trang nội dung/161 bài có quiz; xem [nền tảng IPO/SimPO/KTO](IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-ppo-grpo-foundations-2026-12-03`. Baseline: commit `bbeb6b4`, 149 mục điều hướng, 147 trang nội dung và 145 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab, DDP hoặc training** theo yêu cầu.
 

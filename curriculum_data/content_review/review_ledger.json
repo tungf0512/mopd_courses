@@ -9,7 +9,7 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1269,
+    "instructional_words_after": 1307,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -52,6 +52,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -110,7 +117,7 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1753,
+    "instructional_words_after": 1797,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -153,6 +160,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -683,7 +697,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1020,
+    "instructional_words_after": 1040,
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
@@ -691,7 +705,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "dpo-gradients",
@@ -700,7 +721,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1005,
+    "instructional_words_after": 1037,
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
@@ -708,7 +729,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "dpo-contracts",
@@ -717,7 +745,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1024,
+    "instructional_words_after": 1043,
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
@@ -725,7 +753,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "dpo-coverage",
@@ -734,7 +769,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1061,
+    "instructional_words_after": 1079,
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
@@ -742,7 +777,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "dpo-noise-evaluation",
@@ -796,7 +838,7 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 778,
-    "instructional_words_after": 1240,
+    "instructional_words_after": 1293,
     "expanded": true,
     "correction_count": 3,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -819,7 +861,116 @@
       "guarded_corrections": 21,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 6,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "ipo-objective",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 862,
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "ipo-estimation",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 878,
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "simpo-objective",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 878,
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "simpo-contracts",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1002,
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "kto-objective",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 910,
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "kto-reference",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 860,
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "math-dist",
@@ -2743,7 +2894,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1316,
+    "instructional_words_after": 1337,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2755,6 +2906,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2791,7 +2949,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1061,
+    "instructional_words_after": 1081,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2803,6 +2961,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2839,7 +3004,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1252,
+    "instructional_words_after": 1292,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2851,6 +3016,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2880,7 +3052,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1287,
+    "instructional_words_after": 1310,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2892,6 +3064,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "preference_methods_update": {
+      "snapshot": "v5-preference-methods-2026-12-03",
+      "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"

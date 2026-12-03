@@ -1,6 +1,6 @@
 # Rà soát và bổ sung nền tảng RLHF — 02/12/2026
 
-> Hồ sơ đợt HF1–HF7. Bản hiện tại có 157 trang nội dung/155 bài có quiz và thêm KD1–KD5; xem [nền tảng DPO](DPO_FUNDAMENTALS_AUDIT.md). Các con số bên dưới thuộc snapshot RLHF.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 163 trang nội dung/161 bài có quiz; xem [nền tảng IPO/SimPO/KTO](IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-rlhf-foundations-2026-12-02`. Baseline là bản RLVR/video đã commit trước đó:137 mục điều hướng,135 trang nội dung,133 bài có quiz. Đã bổ sung nội dung và build lại HTML; **không chạy test suite, browser tests, lab scripts hoặc training** theo yêu cầu.
 

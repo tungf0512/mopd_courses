@@ -4,9 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **157 trang nội dung**, bộ đếm **155 bài có quiz**, gồm R5–R14, **VR1–VR6 về RLVR**, **HF1–HF7 về RLHF**, **KD1–KD5 về distillation/OPD/MOPD**, **PG1–PG5 về PPO/GRPO** và **DP1–DP5 về nền tảng DPO**. Xem [rà soát DPO mới nhất](docs/DPO_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **163 trang nội dung**, bộ đếm **161 bài có quiz**, gồm R5–R14, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5 và **IP1–IP2 về IPO, SP1–SP2 về SimPO, KT1–KT2 về KTO**. Xem [rà soát mới nhất](docs/IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md).
 
-Đợt DPO thêm **5 bài, 5 lab CPU, 20 câu quiz và 15 prompt Learning Studio**, cùng 21 chỉnh sửa có guard trong S6 và 3 chỉnh sửa widget β. Nội dung nối objective với gradient/β, pair scoring/reference, offline identifiability và label noise/evaluation. Video Nathan Lambert hiện được gắn vào 43 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
+Đợt IPO/SimPO/KTO thêm **6 bài, 6 lab CPU, 24 câu quiz và 18 prompt Learning Studio**, cùng 6 chỉnh sửa có guard trong S6. Nội dung nối population/sampled objectives, finite target/margin, utility gradient, score/label contracts và biased reference-point estimation. Video Nathan Lambert vẫn được gắn vào 43 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
 
 Đợt [nền tảng PPO/GRPO](docs/PPO_GRPO_FUNDAMENTALS_AUDIT.md) trước đó thêm 5 bài, 5 lab, 20 câu quiz, 15 prompt và 64 chỉnh sửa có guard, từ performance difference/clipping tới group statistics, KL graph và loss weighting.
 

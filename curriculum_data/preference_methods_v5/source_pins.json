@@ -1,0 +1,109 @@
+{
+  "read_date": "2026-12-03",
+  "execution": "SOURCE_TEXT_ONLY_NO_UPSTREAM_IMPORT_OR_TRAINING",
+  "repositories": [
+    {
+      "repository": "https://github.com/princeton-nlp/SimPO",
+      "commit": "1b3e8f3528a23bce3da514a2dce8ea7490d4bc75",
+      "files": [
+        {
+          "path": "scripts/simpo_trainer.py",
+          "url": "https://github.com/princeton-nlp/SimPO/blob/1b3e8f3528a23bce3da514a2dce8ea7490d4bc75/scripts/simpo_trainer.py",
+          "sections": [
+            {
+              "lines": [
+                560,
+                595
+              ],
+              "purpose": "Base sigmoid, smoothing, hinge and ratio units"
+            },
+            {
+              "lines": [
+                625,
+                683
+              ],
+              "purpose": "Causal shift, mean scores and masks"
+            },
+            {
+              "lines": [
+                690,
+                730
+              ],
+              "purpose": "Optional SFT and strict raw-score metric"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/huggingface/trl",
+      "commit": "1e5490f9ba4ed754e1625aaad276f0d3ead3d349",
+      "files": [
+        {
+          "path": "trl/trainer/dpo_trainer.py",
+          "url": "https://github.com/huggingface/trl/blob/1e5490f9ba4ed754e1625aaad276f0d3ead3d349/trl/trainer/dpo_trainer.py",
+          "sections": [
+            {
+              "lines": [
+                1520,
+                1531
+              ],
+              "purpose": "IPO completion mean convention and target"
+            }
+          ]
+        },
+        {
+          "path": "trl/trainer/kto_trainer.py",
+          "url": "https://github.com/huggingface/trl/blob/1e5490f9ba4ed754e1625aaad276f0d3ead3d349/trl/trainer/kto_trainer.py",
+          "sections": [
+            {
+              "lines": [
+                1245,
+                1278
+              ],
+              "purpose": "Text dataset cyclic mismatched completions"
+            },
+            {
+              "lines": [
+                1525,
+                1600
+              ],
+              "purpose": "Reference scoring, detached gathered point and weighted utilities"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/ContextualAI/HALOs",
+      "commit": "4831988636b4cbc1c30c0bce78df568cf0f8103b",
+      "files": [
+        {
+          "path": "train/trainers.py",
+          "url": "https://github.com/ContextualAI/HALOs/blob/4831988636b4cbc1c30c0bce78df568cf0f8103b/train/trainers.py",
+          "sections": [
+            {
+              "lines": [
+                160,
+                192
+              ],
+              "purpose": "Sequence rewards and optional transforms"
+            },
+            {
+              "lines": [
+                851,
+                917
+              ],
+              "purpose": "KTO loss, detach and nonzero-count reduction"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Pinned passages only; not an exhaustive review of every upstream branch.",
+    "No dependency lock, benchmark reproduction or runtime compatibility claim.",
+    "Historical DPO source pin remains unchanged."
+  ]
+}

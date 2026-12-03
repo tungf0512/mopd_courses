@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **159 mục điều hướng**, gồm **157 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **165 mục điều hướng**, gồm **163 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 155 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5 và DP1–DP5.
+- Bộ đếm hiện dùng 161 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2 và KT1–KT2.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -47,7 +47,7 @@ Thêm **PG1–PG5** về performance difference/local surrogate, clipping và l�
 
 ## Nền tảng DPO — 03/12/2026
 
-Thêm **DP1–DP5** về reward-policy-preference map, gradient/β, pair scoring/reference contract, offline identifiability và label noise/evaluation. Có **5 lab CPU, 20 câu quiz, 15 prompt**, 21 lesson-field corrections trong S6 và 3 widget text corrections có guard; pin TRL source để đọc adapters/masks/loss branches. Hiện có 157 trang nội dung/155 bài có quiz, 183 code examples và 57 labs; video gắn vào 43 bài. Đã build và kiểm cú pháp, không chạy test/lab/trainer. [Báo cáo và phạm vi xác minh](DPO_FUNDAMENTALS_AUDIT.md).
+Thêm **DP1–DP5** về reward-policy-preference map, gradient/β, pair scoring/reference contract, offline identifiability và label noise/evaluation. Có **5 lab CPU, 20 câu quiz, 15 prompt**, 21 lesson-field corrections trong S6 và 3 widget text corrections có guard; pin TRL source để đọc adapters/masks/loss branches. Snapshot DPO có 157 trang nội dung/155 bài có quiz, 183 code examples và 57 labs; video gắn vào 43 bài. Đã build và kiểm cú pháp, không chạy test/lab/trainer. [Báo cáo và phạm vi xác minh](DPO_FUNDAMENTALS_AUDIT.md).
 
 ## Bắt đầu
 
@@ -78,3 +78,7 @@ Các kết quả trong phần này thuộc bản125 trang, không xác nhận b�
 - Self-assessment không xác minh câu trả lời tự do; muốn kiểm định tác dụng giáo dục phải đo delayed retention và novel transfer so với nhóm đối chứng.
 
 Đọc thêm `LEARNING_SCIENCE_v5_RESEARCH_NOTES.md` để xem bảng nguồn → quyết định thiết kế, giới hạn, gợi ý experiment design và danh mục 14 nguồn.
+
+## Nền tảng IPO/SimPO/KTO — 03/12/2026
+
+Thêm **IP1–IP2, SP1–SP2, KT1–KT2**: identity expected-win objective và sampled estimator, mean-score margin/length effects, unpaired bounded utility và biased reference-point proxy. Có **6 lab CPU, 24 câu quiz, 18 prompt** cùng 6 field corrections có guard trong S6. Hiện có 163 trang nội dung/161 bài có quiz, 189 code examples và 63 labs. Đã build/kiểm cú pháp, không chạy test/lab/trainer. [Báo cáo và phạm vi xác minh](IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md).
