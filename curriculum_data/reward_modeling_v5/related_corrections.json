@@ -1,0 +1,103 @@
+[
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "lede"
+    ],
+    "old": "RL chỉ tốt bằng phần thưởng của nó. Bài này nói về các nguồn phần thưởng, cách huấn luyện một reward model — và lý do vì sao tối ưu phần thưởng quá tay lại làm model tệ đi.",
+    "new": "Reward model học một proxy từ feedback theo protocol. Bài này giới thiệu preference modeling, reward hacking và nguy cơ overoptimization; HF2/RM1–RM6 đào sâu objective, scorer contracts và đánh giá.",
+    "reason": "Avoid implying that every increase in optimization necessarily lowers quality."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "S6 (DPO), U5 (spurious rewards), A4 (process reward), A6.5 (LLM làm giám khảo), FW3 (lab GRPO).",
+    "new": "HF1/HF2 về labels và BT; RM1–RM6 về scorer, likelihood, uncertainty, selection, multi-objective và process targets; A4 về credit assignment.",
+    "reason": "Connect overview to dedicated foundations."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "(1) <b>Phạt KL</b> với model tham chiếu — chính là hệ số $\\beta$ trong RLHF và DPO (Bài S6), giữ policy không đi quá xa. (2) <b>Dùng nhiều reward model</b> (ensemble) để khó lừa đồng thời tất cả. (3) <b>Dừng sớm</b> dựa trên một bộ đánh giá độc lập. (4) Ưu tiên <b>phần thưởng kiểm chứng được</b> khi có thể — một lý do lớn khiến RLVR thành xu hướng. (5) <b>Đọc tận mắt các mẫu</b>: nhiều kiểu hack chỉ phát hiện được khi nhìn vào câu trả lời thật.",
+    "new": "Các công cụ giảm rủi ro gồm KL penalty tới reference, ensemble, dừng sớm theo evaluator độc lập, verifier khi đặc tả kiểm được và audit các high-score samples. KL không là hard quality bound; ensemble có thể chung blind spots; verifier vẫn cần contract/coverage. RM3/RM4 suy các giới hạn và stress theo mức tối ưu, không coi một công cụ nào là bảo đảm loại hết reward hacking.",
+    "reason": "State controls with their conditions, not universal protection."
+  },
+  {
+    "lesson_id": "b-reward",
+    "path": [
+      "blocks",
+      16,
+      "items",
+      2
+    ],
+    "old": "Phòng tránh bằng KL tới reference, ensemble, dừng sớm, phần thưởng kiểm chứng được, và đọc mẫu.",
+    "new": "KL, ensemble, dừng sớm và verifier/audit là các controls cần đánh giá theo task và optimization pressure; không tự bảo đảm scorer không bị khai thác.",
+    "reason": "Keep summary consistent with guarded controls."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "HF3: reward/KL scale; HF4: frozen RM trong PPO; HF7: end-to-end evaluation.",
+    "new": "RM1–RM6 đào sâu neural scorer, ranking/ties, uncertainty, optimization pressure, multi-objective và process/value targets; HF3/HF4 nối reward tới policy objective/batch; HF7 đánh giá end-to-end.",
+    "reason": "Add prerequisite-aligned learning path."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      3
+    ],
+    "old": "Thiết kế indexing, split và held-out slices cho neural reward model.",
+    "new": "Thiết kế indexing/split/slices cơ bản; RM1–RM6 mở rộng thành score, likelihood, uncertainty và decision contracts.",
+    "reason": "Distinguish introductory coverage from new detailed lessons."
+  },
+  {
+    "lesson_id": "g6-credit",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "PRM hấp dẫn nhưng nguy hiểm: model có thể <b>hack</b> điểm quá trình (tạo bước trông hợp lý nhưng vô nghĩa) và PRM tự nó tốn công gán nhãn/huấn luyện. Nhiều hệ thống SOTA vẫn chuộng outcome reward + verifier chắc chắn (RLVR) vì khó bị hack hơn.",
+    "new": "PRM học được có thể chấm cao bước trông hợp lý nhưng sai/vô nghĩa; boundary parser và label collection cũng có sai lệch. Outcome verifier cũng có thể bị khai thác nếu đặc tả hoặc coverage yếu. Chọn process/outcome theo task, labeling cost và independent stress evaluation, không suy một loại luôn khó hack hơn. RM6 tách target/aggregation; RM4 đo tác động optimization pressure.",
+    "reason": "Remove unsupported universal comparison between learned process scores and verifiable outcomes."
+  },
+  {
+    "lesson_id": "g6-credit",
+    "path": [
+      "blocks",
+      23,
+      "qs",
+      4,
+      "exp"
+    ],
+    "old": "Vì thế nhiều hệ thống vẫn ưu tiên outcome + verifier chắc (RLVR) khó hack hơn.",
+    "new": "PRM có thể bị khai thác và tốn nhãn/compute; outcome verifier cũng cần kiểm đặc tả/coverage. Mức rủi ro tương đối cần đo theo task và budget, không suy một loại luôn tốt hơn.",
+    "reason": "Align quiz explanation with process/outcome scope."
+  },
+  {
+    "lesson_id": "g6-credit",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Lightman và cộng sự (2023, \"Let’s Verify Step by Step\") cho thấy một verifier được huấn luyện trên nhãn <b>từng bước</b> (bộ dữ liệu PRM800K do người gán) chọn lời giải đúng tốt hơn rõ rệt so với verifier chỉ dựa trên đáp án cuối. Gán nhãn từng bước bằng người rất đắt, nên Math-Shepherd (Wang và cộng sự, 2023) tự động hoá: từ mỗi bước, chạy tiếp nhiều lần và xem bao nhiêu lần tới được đáp án đúng — một ước lượng Monte Carlo của \"giá trị\" của bước đó (Bài R2). Rủi ro: PRM là một reward model học được nên <b>bị khai thác được</b> (Bài B6) — policy có thể học viết những bước \"trông giống đúng\"; việc tách lời giải thành các bước cũng không phải lúc nào cũng rõ ràng.",
+    "new": "Lightman và cộng sự (2023, \"Let’s Verify Step by Step\") cho thấy một verifier được huấn luyện trên nhãn <b>từng bước</b> (bộ dữ liệu PRM800K do người gán) chọn lời giải đúng tốt hơn verifier outcome trong thiết lập MATH/budget được nghiên cứu; không phải định lý ưu thế trên mọi task hoặc mọi label budget. Gán nhãn từng bước bằng người rất đắt, nên Math-Shepherd (Wang và cộng sự, 2023) tự động hoá: từ mỗi bước, chạy tiếp nhiều lần và xem bao nhiêu lần tới được đáp án đúng — một ước lượng Monte Carlo của \"giá trị\" của bước đó (Bài R2). Rủi ro: PRM là một reward model học được nên <b>bị khai thác được</b> (Bài B6) — policy có thể học viết những bước \"trông giống đúng\"; việc tách lời giải thành các bước cũng không phải lúc nào cũng rõ ràng.",
+    "reason": "Scope the PRM empirical result to the inspected study."
+  }
+]

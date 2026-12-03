@@ -9,7 +9,7 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1307,
+    "instructional_words_after": 1340,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -59,6 +59,13 @@
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -117,7 +124,7 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1797,
+    "instructional_words_after": 1833,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -167,6 +174,13 @@
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -945,7 +959,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 910,
+    "instructional_words_after": 934,
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
@@ -953,7 +967,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "kto-reference",
@@ -1662,7 +1683,7 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 620,
-    "instructional_words_after": 1520,
+    "instructional_words_after": 1539,
     "expanded": true,
     "correction_count": 4,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -1690,6 +1711,13 @@
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2380,7 +2408,7 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 791,
-    "instructional_words_after": 1218,
+    "instructional_words_after": 1244,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -2401,6 +2429,13 @@
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 4,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
@@ -2894,7 +2929,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1337,
+    "instructional_words_after": 1357,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2913,6 +2948,13 @@
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2925,7 +2967,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1092,
+    "instructional_words_after": 1134,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2940,7 +2982,116 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 2,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "rm-scorer",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 876,
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "rm-observations",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 858,
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "rm-uncertainty",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 893,
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "rm-overoptimization",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 834,
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "rm-multiobjective",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 962,
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "rm-process",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 866,
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "hf-objective",
@@ -2949,7 +3100,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1081,
+    "instructional_words_after": 1101,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2968,6 +3119,13 @@
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -3004,7 +3162,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1292,
+    "instructional_words_after": 1314,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -3023,6 +3181,13 @@
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -3052,7 +3217,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1310,
+    "instructional_words_after": 1329,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -3071,6 +3236,13 @@
     "preference_methods_update": {
       "snapshot": "v5-preference-methods-2026-12-03",
       "scope": "IPO/SimPO/KTO foundations: population and sampled objectives, finite targets versus shifted margins, bounded utility, score/label contracts and biased reference-point estimation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -3515,14 +3687,21 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1129,
+    "instructional_words_after": 1156,
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
     },
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "vr-recipe",
@@ -4092,10 +4271,17 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 730,
-    "instructional_words_after": 1020,
+    "instructional_words_after": 1075,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "reward_modeling_update": {
+      "snapshot": "v5-reward-modeling-2026-12-03",
+      "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 3,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "g6-agent",

@@ -1,0 +1,44 @@
+{
+  "snapshot": "v5-reward-modeling-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "url": "https://arxiv.org/html/2203.02155v1",
+      "scope": "Section 3.5: scalar RM, grouped comparisons, bias normalization; no universal hyperparameter or model-size claim."
+    },
+    {
+      "url": "https://arxiv.org/html/1706.03741v4",
+      "scope": "Sections 2.2.1–2.2.4: segment likelihood, tie/incomparable labels, ensemble and limitations of disagreement acquisition."
+    },
+    {
+      "url": "https://ojs.aaai.org/index.php/AAAI/article/download/26114/25886",
+      "scope": "Introduction, Eq.1–2: PL full-ranking likelihood and BT pair marginals, mixture motivation; not the full EM algorithm."
+    },
+    {
+      "url": "https://www.jmlr.org/papers/volume24/22-1086/22-1086.pdf",
+      "scope": "Section 6, Eq.28: Davidson explicit ties with 2*nu convention; not an implementation of the ranking solver."
+    },
+    {
+      "url": "https://arxiv.org/html/1706.04599v2",
+      "scope": "Definitions and Section 4.2: calibration metrics/temperature. Applying binary temperature algebra to RM is instructional, not a claim this paper validated every RM."
+    },
+    {
+      "url": "https://arxiv.org/html/1612.01474v3",
+      "scope": "Section 2: proper scoring and probability-mixture ensemble; no exact posterior guarantee for arbitrary neural ensembles."
+    },
+    {
+      "url": "https://arxiv.org/html/2210.10760v1",
+      "scope": "Synthetic gold/proxy setup, RL/BoN framing and limitations; no extrapolation of fitted coefficients to repository training."
+    },
+    {
+      "url": "https://arxiv.org/html/2406.12845v1",
+      "scope": "Sections 3.1–3.2: multi-rating heads and prompt-conditioned gating; vector/gauge/mask examples are own derivations."
+    },
+    {
+      "url": "https://arxiv.org/html/2305.20050v1",
+      "scope": "Sections 2.5–2.6, Appendix E–F: ORM/PRM targets, first-error labels, neutral handling and product/min reductions."
+    }
+  ],
+  "own_derivations": "Linear scalar-head partials/centering, PL/composite finite example, entropy mixture/gauge/calibration fixtures, rare-error amplification and uniform-error regret proof, scalarization/units/missing-mask examples, joint-event bounds and process-versus-value fixtures.",
+  "limits": "Selected source passages only; no exhaustive scientific certification, neural training, benchmark reproduction, lab execution, browser rendering or video playback."
+}

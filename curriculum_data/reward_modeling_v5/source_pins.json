@@ -1,0 +1,47 @@
+{
+  "read_date": "2026-12-03",
+  "repository": "https://github.com/huggingface/trl",
+  "commit": "1e5490f9ba4ed754e1625aaad276f0d3ead3d349",
+  "execution": "SOURCE_TEXT_ONLY_NO_UPSTREAM_IMPORT_OR_TRAINING",
+  "files": [
+    {
+      "path": "trl/trainer/reward_trainer.py",
+      "url": "https://github.com/huggingface/trl/blob/1e5490f9ba4ed754e1625aaad276f0d3ead3d349/trl/trainer/reward_trainer.py",
+      "sections": [
+        {
+          "lines": [
+            187,
+            235
+          ],
+          "purpose": "Chosen-then-rejected collator, right padding and attention masks"
+        },
+        {
+          "lines": [
+            390,
+            425
+          ],
+          "purpose": "Sequence classification, num_labels=1 and validation"
+        },
+        {
+          "lines": [
+            733,
+            809
+          ],
+          "purpose": "Untokenized EOS/template processing and max-length filtering"
+        },
+        {
+          "lines": [
+            840,
+            880
+          ],
+          "purpose": "Scalar logits, pair loss, optional margin/centering and strict accuracy"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Model-class pooling and position handling are not verified by trainer source alone.",
+    "Preprocessed data paths, other releases/model families can differ.",
+    "No dependency installation/lock or GPU/trainer compatibility certification."
+  ]
+}

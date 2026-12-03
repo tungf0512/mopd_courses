@@ -1,0 +1,44 @@
+[
+  {
+    "lesson_id": "rm-scorer",
+    "prior_coverage": "HF2 mentions scalar head, indexing, centering and scoring consistency.",
+    "gap": "No stepwise head/backbone gradient, left/right index fixture or centering/source walkthrough.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive head/bias gradients; choose last-valid index and compare centering penalties."
+  },
+  {
+    "lesson_id": "rm-observations",
+    "prior_coverage": "HF1 ranking dependence; HF2 binary BCE/soft tie; DP5 noise/cycles.",
+    "gap": "No PL full-ranking or explicit tie likelihood worked example.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute PL=1/3 versus composite=3/10 and three-outcome tie probabilities."
+  },
+  {
+    "lesson_id": "rm-uncertainty",
+    "prior_coverage": "HF2 NLL/Brier/temperature; HF1 active selection; HF7 uncertainty.",
+    "gap": "No ensemble gauge, probability-mixture/entropy decomposition or confidence decision fixtures.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Distinguish offset from disagreement; derive entropy I; specify group calibration/acquisition audit."
+  },
+  {
+    "lesson_id": "rm-overoptimization",
+    "prior_coverage": "B6 Goodhart/BoN simulation; HF5 selector errors; HF7 independent evaluation.",
+    "gap": "No exact rare-error selection law, fixed-set regret proof or pressure-aligned scorer stress protocol.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute 1-(1-epsilon)^N; prove regret<=2delta; compare selected utility and pass@N."
+  },
+  {
+    "lesson_id": "rm-multiobjective",
+    "prior_coverage": "HF1 rubric/user differences and aggregation.",
+    "gap": "No vector scalarization/units, masks/gating or relative-head absolute-threshold derivation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute Pareto/weight threshold, rescaling reversal and missing-head means."
+  },
+  {
+    "lesson_id": "rm-process",
+    "prior_coverage": "A4 process credit/value distinction; VR2 verifier; PRM sources already present.",
+    "gap": "No connected target/information contract, joint-probability reduction derivation or marginal bounds.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Contrast local PRM with continuation value; derive chain rule/bounds and reduction rank reversals."
+  }
+]

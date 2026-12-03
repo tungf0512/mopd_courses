@@ -1,6 +1,6 @@
 # Rà soát nền tảng DPO — 03/12/2026
 
-> Hồ sơ đợt DP1–DP5. Bản hiện tại có 163 trang nội dung/161 bài có quiz; xem [nền tảng IPO/SimPO/KTO](IPO_SIMPO_KTO_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot DPO.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 169 trang nội dung/167 bài có quiz; xem [nền tảng Reward Modeling](REWARD_MODELING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-dpo-foundations-2026-12-03`. Baseline: commit `0804f06`, 154 mục điều hướng, 152 trang nội dung và 150 bài có quiz. Đợt này bổ sung nội dung/build HTML; **không chạy test suite, browser, lab, trainer hoặc GPU training** theo yêu cầu.
 
