@@ -1,5 +1,7 @@
 # Rà soát Attention, Positional Encoding và KV Cache — 03/12/2026
 
+> Hồ sơ đợt AT1–AT3/PE1–PE2/KV1–KV3. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+
 Snapshot: `v5-attention-position-cache-2026-12-03`. Baseline: commit `82b796a`, 202 mục điều hướng, 200 trang nội dung và 198 bài có quiz. Đợt này bổ sung tám bài, sửa các mô tả thiếu điều kiện và build HTML. **Không chạy test, lab, browser, model hoặc attention/cache backend** theo yêu cầu.
 
 F6/F7/S2 đã có QKV, scale, multi-head, RoPE, GQA, prefill/decode và paging nhập môn. TF1–TF3 đã có architectures, attention VJP, rotary identity/pairing; SF3 có mask/packing và N5 có implementation walkthrough. Audit ghi nhận các nội dung ấy, rồi bổ sung những chuỗi giải thích còn thiếu giữa phép toán, tensor axes, positional coordinates và inference state.

@@ -1,0 +1,759 @@
+[
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Bài này nối hai đầu của một mô hình ngôn ngữ: cách nó <b>học</b> (next-token prediction với teacher forcing) và cách nó <b>nói</b> (các chiến lược sampling). Khoảng trống giữa hai cách đó — mô hình học trên văn bản \"chuẩn\" nhưng phải sinh tiếp trên văn bản của chính mình — là một trong những lý do sâu xa nhất khiến các phương pháp <i>on-policy</i> như RL và on-policy distillation (trọng tâm của khoá học) lại hiệu quả đến vậy.",
+      "learn": [
+        "Hiểu teacher forcing, exposure bias, và vì sao đây là động lực của on-policy distillation.",
+        "Biết cách dữ liệu được đóng gói (packing) khi huấn luyện LM.",
+        "Chuyển đổi cross-entropy, perplexity, bit/token, bit/byte, và biết khi nào so sánh perplexity là vô nghĩa.",
+        "Nắm các chiến lược giải mã và hệ quả của sampling đối với RL: log-prob, temperature, tính tất định."
+      ],
+      "pre": "F2 (cross-entropy, entropy), F6–F7 (Transformer), B2 (tokenization).",
+      "next": "Chương 3 (OPD), Chương 6 (MOPD), C1 (pass@k và temperature), U3 (độ lệch train–inference), N5 (GPT từ đầu), N6 (self-consistency)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Bài nối next-token training với deployment decoding.Teacher forcing dùng data prefixes;sinh dùng prefixes từ decoder policy.Hiểu probability,transforms và stopping giúp đọc rollout và tránh nhầm base model likelihood với behavior log-probs.On-policy learning có thể giảm một số prefix mismatch,không bảo đảm mọi task tốt hơn.",
+      "learn": [
+        "Hiểu teacher forcing, exposure bias, và vì sao đây là động lực của on-policy distillation.",
+        "Biết cách dữ liệu được đóng gói (packing) khi huấn luyện LM.",
+        "Chuyển đổi cross-entropy, perplexity, bit/token, bit/byte, và biết khi nào so sánh perplexity là vô nghĩa.",
+        "Nắm các chiến lược giải mã và hệ quả của sampling đối với RL: log-prob, temperature, tính tất định."
+      ],
+      "pre": "F2 (cross-entropy, entropy), F6–F7 (Transformer), B2 (tokenization).",
+      "next": "Chương 3 (OPD), Chương 6 (MOPD), C1 (pass@k và temperature), U3 (độ lệch train–inference), N5 (GPT từ đầu), N6 (self-consistency)."
+    }
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      3
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Perplexity",
+      "tex": "\\text{PPL}=\\exp\\Big(-\\tfrac{1}{N}\\sum_{t=1}^{N}\\log p_\\theta(x_t\\mid x_{\\lt t})\\Big)=\\exp(\\text{cross-entropy})",
+      "read": [
+        {
+          "s": "\\log p_\\theta(x_t\\mid x_{\\lt t})",
+          "d": "Log xác suất model gán cho token đúng thứ $t$."
+        },
+        {
+          "s": "\\exp(\\text{cross-entropy})",
+          "d": "Perplexity chỉ là mũ của cross-entropy trung bình."
+        }
+      ],
+      "whole": "Perplexity là \"số lựa chọn phân vân trung bình\" ở mỗi bước — càng thấp càng tốt.",
+      "intuition": "PPL=1 nghĩa là mô hình gán xác suất 1 cho token thật tại mọi vị trí được chấm. Phân phối đều trên V token cho PPL=V, nhưng PPL=V không chứng minh phân phối đều và mô hình rất sai có thể có PPL lớn hơn V. Dùng cùng tokenizer và corpus để so sánh.",
+      "origin": "Định nghĩa từ lý thuyết thông tin: mũ của entropy chéo trên chuỗi."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Perplexity",
+      "tex": "\\text{PPL}=\\exp\\Big(-\\tfrac{1}{N}\\sum_{t=1}^{N}\\log p_\\theta(x_t\\mid x_{\\lt t})\\Big)=\\exp(\\text{cross-entropy})",
+      "read": [
+        {
+          "s": "\\log p_\\theta(x_t\\mid x_{\\lt t})",
+          "d": "Log xác suất model gán cho token đúng thứ $t$."
+        },
+        {
+          "s": "\\exp(\\text{cross-entropy})",
+          "d": "Perplexity chỉ là mũ của cross-entropy trung bình."
+        }
+      ],
+      "whole": "Perplexity là exponential của mean token NLL theo data/tokenizer/masks/reduction đã định;không là số options literal hoặc task-quality guarantee.",
+      "intuition": "PPL=1 nghĩa là mô hình gán xác suất 1 cho token thật tại mọi vị trí được chấm. Phân phối đều trên V token cho PPL=V, nhưng PPL=V không chứng minh phân phối đều và mô hình rất sai có thể có PPL lớn hơn V. Dùng cùng tokenizer và corpus để so sánh.",
+      "origin": "Định nghĩa từ lý thuyết thông tin: mũ của entropy chéo trên chuỗi."
+    }
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Từ phân phối token kế tiếp, có nhiều cách chọn: <b>greedy</b> (luôn lấy token cao nhất — đơn điệu, dễ lặp); <b>temperature</b> (chia logits cho $t$ trước softmax); <b>top-k</b> (chỉ giữ $k$ token cao nhất); <b>top-p / nucleus</b> (giữ tập nhỏ nhất có tổng xác suất $\\ge p$).",
+    "new": "Từ logits,greedy chọn conditional argmax với tie rule;sampling chọn theo một categorical policy.Temperature chia finite eligible logits cho τ>0;top-k/top-p cắt support rồi normalize.Greedy chưa chắc là global sequence MAP và không luôn gây lặp.Tên algorithm,order và stopping protocol phải được khai báo;SD1–SD4 suy các điểm này."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      6
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Temperature softmax",
+      "tex": "p_i=\\dfrac{\\exp(z_i/t)}{\\sum_j \\exp(z_j/t)}",
+      "read": [
+        {
+          "s": "z_i",
+          "d": "Logit của token $i$."
+        },
+        {
+          "s": "t\\lt 1",
+          "d": "Làm phân phối NHỌN hơn (ưu tiên token xác suất cao, ít đa dạng)."
+        },
+        {
+          "s": "t\\gt 1",
+          "d": "Làm phân phối PHẲNG hơn (đa dạng hơn, rủi ro lạc đề)."
+        }
+      ],
+      "whole": "Nhiệt độ co giãn logits: nhỏ thì quyết đoán, lớn thì phóng khoáng.",
+      "intuition": "$t\\to 0$ tiệm cận greedy; $t\\to\\infty$ tiệm cận lấy mẫu đều. Đây là \"núm vặn\" cơ bản nhất cho độ sáng tạo.",
+      "origin": "Mượn từ phân phối Boltzmann trong vật lý thống kê."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Temperature softmax",
+      "tex": "p_i=\\dfrac{\\exp(z_i/t)}{\\sum_j \\exp(z_j/t)}",
+      "read": [
+        {
+          "s": "z_i",
+          "d": "Logit của token $i$."
+        },
+        {
+          "s": "t\\lt 1",
+          "d": "Với fixed logits/support,0<t<1 ưu tiên các logits cao hơn;không bảo đảm task quality."
+        },
+        {
+          "s": "t\\gt 1",
+          "d": "Với fixed logits/support,t>1 tăng hoặc giữ entropy;behavior theo whole sequence còn phụ thuộc prefixes."
+        }
+      ],
+      "whole": "Temperature co giãn logit differences trước softmax;đây là distribution transform,không là thước đo sáng tạo.",
+      "intuition": "t→0 dương cho unique-max point mass hoặc uniform trên tied maxima;t→∞ cho uniform trên finite eligible support.Greedy t0 là special rule,không chia logits cho0.Hard-masked tokens vẫn bị loại.",
+      "origin": "Mượn từ phân phối Boltzmann trong vật lý thống kê."
+    }
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "<b>top-k</b> luôn giữ đúng $k$ token — có thể quá hẹp (khi model phân vân) hoặc quá rộng (khi model chắc chắn). <b>top-p</b> (Holtzman 2019) điều chỉnh ĐỘNG: phân phối nhọn → nhân nhỏ; phân phối phẳng → nhân lớn. Nucleus sampling thường cho văn bản mạch lạc và đa dạng hơn top-k cố định.",
+    "new": "<b>Top-k:</b> recipe có tie order có thể giữ đúng k;threshold theo score có thể giữ thêm ties.<b>Top-p:</b> giữ smallest sorted prefix có cumulative mass≥p,bao gồm crossing token,then normalize.Nucleus size thay đổi theo distribution;quality comparisons của Holtzman thuộc tasks/settings cụ thể,không là universal superiority."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      9
+    ],
+    "old": {
+      "t": "code",
+      "title": "Cài temperature + top-k + top-p",
+      "lang": "Python",
+      "prompt": "<p>Từ một vector logits, áp dụng temperature rồi lọc top-k HOẶC top-p, và chuẩn hoá lại thành phân phối lấy mẫu.</p>",
+      "solution": "import numpy as np\n\ndef decode(logits, temp=1.0, k=None, p=None):\n    z = logits/temp; z = z - z.max()\n    pr = np.exp(z); pr /= pr.sum()\n    order = np.argsort(pr)[::-1]\n    keep = np.zeros_like(pr, bool)\n    if k:                                   # top-k: giu k token cao nhat\n        keep[order[:k]] = True\n    elif p:                                 # top-p: nucleus\n        c = np.cumsum(pr[order]); n = np.searchsorted(c, p) + 1\n        keep[order[:n]] = True\n    else:\n        keep[:] = True\n    out = np.where(keep, pr, 0.0); out /= out.sum()\n    return out\n\nlg = np.array([2.0, 1.0, 0.5, 0.1, -1.0])\nprint(\"temp=1.0 :\", decode(lg))\nprint(\"temp=0.5 :\", decode(lg, temp=0.5))     # nhon hon\nprint(\"top-k=2  :\", decode(lg, k=2))\nprint(\"top-p=0.8:\", decode(lg, p=0.8))",
+      "explain": "Nhiệt độ thấp làm phân phối nhọn; top-k giữ số token cố định; top-p giữ \"nhân\" xác suất động. Cả ba là công cụ chuẩn khi đánh giá và triển khai LLM."
+    },
+    "new": {
+      "t": "code",
+      "title": "Tạo probabilities: temperature và một truncation rule",
+      "lang": "Python · standard library",
+      "prompt": "<p>Định nghĩa probabilities từ finite logits với temperature dương;chọn top-k HOẶC top-p,khai báo tie order và normalize.Sampler chọn token là bước riêng.Toy này chủ động báo lỗi khi truyền cả k và p;SD3 giải một pipeline kết hợp có order rõ.</p>",
+      "solution": "from math import exp, isfinite\n\n\ndef sampling_probabilities(logits, temp=1.0, k=None, p=None):\n    if not logits or not isfinite(temp) or temp <= 0:\n        raise ValueError('Need nonempty logits and finite positive temperature')\n    if not all(isfinite(z) for z in logits):\n        raise ValueError('This introductory toy accepts finite logits only')\n    if k is not None and p is not None:\n        raise ValueError('Choose one truncation rule in this toy')\n    if k is not None and (type(k) is not int or not 1 <= k <= len(logits)):\n        raise ValueError('Need integer 1<=k<=vocabulary size')\n    if p is not None and (not isfinite(p) or not 0 < p <= 1):\n        raise ValueError('Need 0<p<=1')\n    scaled = [z / temp for z in logits]\n    if not all(isfinite(z) for z in scaled):\n        raise ValueError('Scaled logits exceed this toy numerical domain')\n    maximum = max(scaled)\n    weights = [exp(z - maximum) for z in scaled]\n    probabilities = [w / sum(weights) for w in weights]\n    order = sorted(range(len(logits)), key=lambda i: (-probabilities[i], i))\n    if k is not None:\n        selected = order[:k]\n    elif p is not None:\n        selected, mass = [], 0.0\n        for i in order:\n            selected.append(i)\n            mass += probabilities[i]\n            if mass >= p:\n                break\n    else:\n        selected = order\n    selected = set(selected)\n    kept = [w if i in selected else 0.0 for i, w in enumerate(weights)]\n    total = sum(kept)\n    return [w / total for w in kept]\n\n\nlogits = [2.0, 1.0, 0.5, 0.1, -1.0]\nprint('base:', sampling_probabilities(logits))\nprint('temperature .5:', sampling_probabilities(logits, temp=.5))\nprint('top-k2:', sampling_probabilities(logits, k=2))\nprint('top-p.8:', sampling_probabilities(logits, p=.8))\n# No random token is drawn here;temperature0 belongs to a separate greedy rule.\n",
+      "explain": "Đây là probability-construction reference với finite-domain validation,index tie order và one-rule truncation;không là kết quả chạy generation API.Các combinations/order và support failures được suy tại SD3/SD5/SD8."
+    }
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Nhiệt độ tối ưu cho <b>pass@1</b> (một lần thử) thường khác cho <b>pass@64</b> (nhiều lần thử): pass@k cao cần ĐA DẠNG nên ưa nhiệt độ cao hơn. Chủ đề pass@k và giới hạn của RLVR được đào sâu ở chương <b>\"Giới hạn của RLVR\"</b> phía sau. Luôn kèm eval hygiene: nhiều seed, báo cáo mean ± khoảng tin cậy, tách dev/test và chống nhiễm dữ liệu.",
+    "new": "Nhiệt độ cho pass@1 và pass@k cần chọn theo model,task,selector và budget;không có định lý pass@k luôn thích temperature cao hơn.Pass@1 cũng có thể đo dưới stochastic sampling.Báo decoding/stopping protocol,sample count,uncertainty và dev/test separation;SD6/SD8 tách oracle coverage khỏi selected accuracy."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Khi huấn luyện, mô hình luôn được nhìn <b>prefix đúng</b> từ dữ liệu (teacher forcing): dù nó đoán sai token thứ 5, bước thứ 6 vẫn nhận token thứ 5 đúng. Khi sinh thật, prefix là <b>chính những gì nó đã sinh</b> — kể cả những lỗi của nó. Mô hình chưa bao giờ được học cách \"gỡ\" khỏi những prefix có lỗi mà chính nó tạo ra, nên một sai sót nhỏ có thể dẫn tới những sai sót tiếp theo. Hiện tượng này gọi là <b>exposure bias</b> (Bengio và cộng sự, 2015; Ranzato và cộng sự, 2016).",
+    "new": "Teacher forcing dùng data prefixes thay vì rollout errors của policy hiện tại.Distribution của deployment prefixes có thể khác,đặc biệt sau một sai sót,nhưng không đúng rằng model chưa từng học từ mọi noisy/error-like prefix.Training data và recipe quyết định coverage.On-policy collection có thể giảm một số prefix mismatch;không tự bảo đảm error recovery,quality hoặc chống quên."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "SFT và distillation \"cổ điển\" (off-policy) đều là teacher forcing trên văn bản của người khác. <b>On-policy distillation</b> (Chương 3) giảm lệch prefix giữa huấn luyện và triển khai bằng cách cho student <b>tự sinh</b> câu trả lời, rồi để teacher chấm từng token trên chính những câu đó — student học đúng trên phân phối mà nó sẽ gặp khi dùng thật. RL on-policy cũng có tính chất này, và Bài U7 cho thấy nó còn giúp giảm quên. Đây là sợi chỉ nối F8 với MOPD.",
+    "new": "Off-policy SFT/distillation tối ưu trên prefixes của data pipeline;OPD dùng student rollouts rồi teacher signals trên những prefixes ấy.RL on-policy cũng gắn collection với policy đang học.Giảm prefix mismatch là một động cơ,không là universal quality/no-forgetting guarantee.Sampling transforms,model versions và update objective phải khớp contract;SD8 nối sang PG/KD."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "ul",
+      "items": [
+        "<b>Beam search:</b> giữ $k$ chuỗi có xác suất cao nhất ở mỗi bước. Tốt cho dịch máy (một đáp án đúng rõ ràng), nhưng với văn bản mở thường sinh ra câu nhạt, lặp lại — Holtzman và cộng sự (2019) gọi là \"neural text degeneration\" và đề xuất top-p.",
+        "<b>Repetition penalty:</b> giảm logit của những token đã xuất hiện để tránh lặp.",
+        "<b>min-p</b> (Nguyen và cộng sự, 2024): giữ những token có xác suất ít nhất bằng một tỉ lệ của token cao nhất — ngưỡng tự co giãn theo độ tự tin của mô hình.",
+        "<b>Trong RL và đánh giá:</b> cần sampling có nhiệt độ để tạo đa dạng (nhiều lời giải khác nhau cho GRPO, self-consistency ở Bài N6), trong khi đánh giá pass@1 thường dùng greedy hoặc nhiệt độ thấp."
+      ]
+    },
+    "new": {
+      "t": "ul",
+      "items": [
+        "<b>Beam search:</b>giữ finite hypotheses theo score/pruning/EOS policy;xấp xỉ sequence search,chưa bảo đảm MAP hoặc task utility.Một translation/task có thể có nhiều outputs đúng.SD4 suy greedy/beam/length objectives.",
+        "<b>Repetition:</b>presence/frequency/sign-aware penalties và no-repeat-ngram là các rules khác,phụ thuộc tokenization/history/prompt inclusion.SD5 giải formula và state.",
+        "<b>Min-p:</b>relative threshold p_i≥a*p_max rồi normalize;khác cumulative nucleus mass.Các choices/order cần khai báo,không có universal quality ranking.",
+        "<b>Sampling và evaluation:</b>diversity/correctness/budget cần đo theo task;pass@1 không bắt buộc greedy và nhiều candidates không tự cho selector chính xác.SD6/SD8 phân biệt protocols."
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Greedy decoding trên lý thuyết là tất định, nhưng trên thực tế thì không. Thinking Machines Lab (Horace He, 9/2025) sinh 1.000 lần cùng một prompt ở temperature 0 với Qwen3-235B và nhận được 80 kết quả khác nhau, bắt đầu rẽ nhánh ở token thứ 103. Nguyên nhân chính không phải \"phép cộng số thực chạy song song\" như thường được giải thích, mà là <b>kernel không bất biến theo batch</b>: kết quả số học của một request thay đổi tuỳ số request khác được gộp cùng batch — thứ thay đổi liên tục theo tải của server. Họ công bố các kernel bất biến theo batch cho matmul, RMSNorm và attention, cho kết quả giống hệt từng bit, và chỉ ra ý nghĩa với RL on-policy: khi sampler và trainer cho kết quả giống hệt nhau, KL giữa hai bên bằng 0 — đúng vấn đề mà IcePop và Bài U3 phải xử lý.",
+    "new": "Greedy là hàm tất định khi logits và tie rule cố định.Numerical logits có thể đổi theo kernel,batch composition,dtype hoặc execution context;seed cũng chưa khóa mọi backend.Thinking Machines2025 phân tích batch invariance trong setting inference/RL cụ thể,không chứng minh đó là nguyên nhân duy nhất mọi service.Numeric sampler/trainer parity còn cần cùng transforms/protocol để suy cùng policy;không suy KL0 nếu behavior distribution khác.SD2/SD8 tách distributional equivalence,seeded repeatability và batch invariance."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      26
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Teacher forcing dùng prefix dữ liệu; on-policy training dùng prefix từ policy nên có thể giảm lệch phân phối prefix, không bảo đảm loại hết exposure bias hoặc ngăn quên.",
+        "Dữ liệu pretraining được token hoá, đóng gói thành các đoạn dài bằng ngữ cảnh; mỗi đoạn cho T bài toán dự đoán cùng lúc.",
+        "Perplexity=exp(mean token NLL) theo masks/reduction đã định. Khi so tokenizers, có thể dùng bits/byte với cùng text/byte/preprocessing convention; không so raw per-token perplexities như cùng đơn vị.",
+        "Beam search là chiến lược tìm chuỗi xác suất cao; suitability phụ thuộc nhiệm vụ. Văn bản mở thường đánh giá thêm sampling với temperature, top-k, top-p hoặc min-p.",
+        "Trong RL, log-prob phải khớp với phân phối đã lấy mẫu; và temperature 0 vẫn không tất định do kernel không bất biến theo batch."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Teacher forcing dùng prefix dữ liệu; on-policy training dùng prefix từ policy nên có thể giảm lệch phân phối prefix, không bảo đảm loại hết exposure bias hoặc ngăn quên.",
+        "Dữ liệu pretraining được token hoá, đóng gói thành các đoạn dài bằng ngữ cảnh; mỗi đoạn cho T bài toán dự đoán cùng lúc.",
+        "Perplexity=exp(mean token NLL) theo masks/reduction đã định. Khi so tokenizers, có thể dùng bits/byte với cùng text/byte/preprocessing convention; không so raw per-token perplexities như cùng đơn vị.",
+        "Greedy/beam tối ưu lựa chọn/search scores;sampling định nghĩa một law.SD1–SD8 tách EOS/caps,categorical draws,transforms/order,constraints,decisions và evaluation.",
+        "Behavior log-probs phải theo actual policy và history;temperature0 không là execution determinism guarantee.Importance support thiếu không sửa được chỉ bằng retained samples."
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      33
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Exposure bias là gì?",
+          "opts": [
+            "Mô hình bị lộ dữ liệu test",
+            "Khi huấn luyện mô hình luôn thấy prefix đúng, nhưng khi sinh phải đi tiếp trên prefix có lỗi của chính nó",
+            "Mô hình thiên vị một ngôn ngữ",
+            "Lỗi của GPU"
+          ],
+          "a": 1,
+          "exp": "On-policy distillation và RL on-policy cho mô hình học trên chính các câu nó sinh ra, khắc phục khoảng trống này."
+        },
+        {
+          "q": "Theo Thinking Machines (2025), nguyên nhân chính khiến LLM ở temperature 0 vẫn cho kết quả khác nhau là gì?",
+          "opts": [
+            "Seed ngẫu nhiên",
+            "Kernel không bất biến theo batch: kết quả số học của một request thay đổi theo số request khác được gộp cùng batch",
+            "Lỗi của tokenizer",
+            "Do mô hình quá lớn"
+          ],
+          "a": 1,
+          "exp": "Kernel bất biến theo batch cho kết quả giống hệt từng bit, và giúp KL giữa sampler và trainer bằng 0 trong RL."
+        },
+        {
+          "q": "Perplexity liên hệ với cross-entropy thế nào?",
+          "opts": [
+            "PPL = CE",
+            "PPL = exp(cross-entropy)",
+            "PPL = log(CE)",
+            "Không liên quan"
+          ],
+          "a": 1,
+          "exp": "Perplexity là mũ của cross-entropy trung bình; càng thấp model càng ít phân vân."
+        },
+        {
+          "q": "Temperature $t\\lt 1$ làm gì với phân phối?",
+          "opts": [
+            "Phẳng hơn (đa dạng)",
+            "Nhọn hơn (ưu tiên token xác suất cao)",
+            "Không đổi",
+            "Đảo ngược"
+          ],
+          "a": 1,
+          "exp": "Chia logits cho t&lt;1 khuếch đại chênh lệch → phân phối nhọn, gần greedy."
+        },
+        {
+          "q": "Ưu điểm của top-p so với top-k cố định?",
+          "opts": [
+            "Luôn nhanh hơn",
+            "Kích thước tập ứng viên thay đổi ĐỘNG theo độ nhọn của phân phối",
+            "Không cần softmax",
+            "Bỏ được temperature"
+          ],
+          "a": 1,
+          "exp": "Nucleus giữ nhân xác suất ≥ p: nhỏ khi model chắc chắn, lớn khi model phân vân."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Exposure bias là gì?",
+          "opts": [
+            "Mô hình bị lộ dữ liệu test",
+            "Khi huấn luyện mô hình luôn thấy prefix đúng, nhưng khi sinh phải đi tiếp trên prefix có lỗi của chính nó",
+            "Mô hình thiên vị một ngôn ngữ",
+            "Lỗi của GPU"
+          ],
+          "a": 1,
+          "exp": "Data-prefix/deployment-prefix mismatch là một động cơ on-policy learning;giảm mismatch không bảo đảm loại hết errors hoặc quên."
+        },
+        {
+          "q": "Với greedy decoding,điều nào đủ để output token ở một bước cố định theo định nghĩa thuật toán?",
+          "opts": [
+            "Chỉ temperature0",
+            "Logits và tie rule cố định",
+            "Chỉ cùng model name",
+            "Chỉ cùng max tokens"
+          ],
+          "a": 1,
+          "exp": "Execution có thể làm logits đổi theo batch/backend.Numeric equality và actual sampling-policy equality còn cần phân biệt."
+        },
+        {
+          "q": "Perplexity liên hệ với cross-entropy thế nào?",
+          "opts": [
+            "PPL = CE",
+            "PPL = exp(cross-entropy)",
+            "PPL = log(CE)",
+            "Không liên quan"
+          ],
+          "a": 1,
+          "exp": "PPL=exp(mean token NLL) trong cùng tokenizer/data/mask/reduction protocol;không là task accuracy."
+        },
+        {
+          "q": "Với fixed finite logits/support và0<t<1,temperature tác động thế nào?",
+          "opts": [
+            "Phẳng hơn (đa dạng)",
+            "Nhọn hơn (ưu tiên token xác suất cao)",
+            "Không đổi",
+            "Đảo ngược"
+          ],
+          "a": 1,
+          "exp": "Scale tăng chênh lệch logits;entropy không tăng trong fixed-support model,nhưng quality và sequence behavior cần đánh giá riêng."
+        },
+        {
+          "q": "Ưu điểm của top-p so với top-k cố định?",
+          "opts": [
+            "Luôn nhanh hơn",
+            "Kích thước tập ứng viên thay đổi ĐỘNG theo độ nhọn của phân phối",
+            "Không cần softmax",
+            "Bỏ được temperature"
+          ],
+          "a": 1,
+          "exp": "Nucleus giữ sorted prefix có cumulative mass≥p gồm crossing token;support size thích nghi nhưng không bảo đảm quality hơn mọi top-k setting."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Sinh tự hồi quy CHẬM vì tuần tự. <b>Speculative decoding</b> (Leviathan và cộng sự; Chen và cộng sự, 2023) dùng một <b>draft model</b> nhỏ, rẻ để đoán trước $\\gamma$ token, rồi <b>model đích</b> (to, chính xác) chấm điểm TẤT CẢ $\\gamma$ token đó trong <b>MỘT lượt forward song song</b> (vì attention parallel hoá được theo chiều chuỗi).",
+    "new": "Draft model/policy đề xuất γ tokens theo successive prefixes;target score các vị trí trong một causal verification pass với inputs/cache/positions đúng.Accept prefix liên tiếp,cắt tại rejection và sample correction;all accepted có thể thêm target bonus.Draft không cần nhỏ hoặc rẻ trong định lý distribution;speed phụ thuộc actual costs.SD7 suy proof và EOS/cap/state contract."
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      9
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Rejection sampling giữ đúng phân phối (lossless)",
+      "tex": "\\text{accept } \\hat{x}_i \\text{ với xác suất } \\min\\!\\Big(1,\\dfrac{q(\\hat{x}_i)}{p(\\hat{x}_i)}\\Big);\\quad \\text{nếu reject, resample từ } \\big[q(\\cdot)-p(\\cdot)\\big]^{+}",
+      "read": [
+        {
+          "s": "p(\\cdot)",
+          "d": "Phân phối của DRAFT model (rẻ, có thể kém chính xác)."
+        },
+        {
+          "s": "q(\\cdot)",
+          "d": "Phân phối của TARGET model (đắt, chính xác — đây là phân phối ta MUỐN lấy mẫu từ)."
+        },
+        {
+          "s": "[q-p]^{+}",
+          "d": "Phần dư dương của $q-p$, chuẩn hoá lại thành phân phối — dùng khi từ chối token."
+        }
+      ],
+      "whole": "Quy tắc accept/reject này bảo đảm token cuối cùng thu được có ĐÚNG phân phối $q$ của target model, dù phần lớn công việc do draft model rẻ làm.",
+      "intuition": "Nếu draft gần target, acceptance cao và có thể tăng tốc. Nếu draft lệch nhiều, chi phí chạy draft và verify có thể khiến hệ thống chậm hơn target đơn lẻ. Bảo đảm lossless nói về phân phối lấy mẫu, trong giới hạn số học và cài đặt đúng; nó không bảo đảm tăng tốc.",
+      "origin": "Đây là một dạng rejection sampling kinh điển được thiết kế khéo để: (1) không cần biết $q,p$ dưới dạng closed-form, chỉ cần đánh giá được; (2) tận dụng được việc target có thể chấm NHIỀU token trong một lượt forward."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Rejection sampling giữ đúng phân phối (lossless)",
+      "tex": "a_i=\\min(1,q_i/p_i),\\quad\\alpha=\\sum_i\\min(p_i,q_i),\\quad R_i=\\frac{[q_i-p_i]_+}{1-\\alpha}\\;(\\alpha<1)",
+      "read": [
+        {
+          "s": "p(\\cdot)",
+          "d": "Actual proposal/draft distribution tại cùng prefix,sau sampling transforms của nó."
+        },
+        {
+          "s": "q(\\cdot)",
+          "d": "Desired target decoding distribution;scores và transformations thuộc target contract."
+        },
+        {
+          "s": "[q-p]^{+}",
+          "d": "Residual cần normalize;alpha1 không có rejection và không cần chia zero residual."
+        }
+      ],
+      "whole": "Trong exact arithmetic,accepted mass min(p_i,q_i) cộng residual mass[q_i−p_i]_+ bằng q_i.Need actual conditional distributions,correct proposal sampler,state và normalized residual;không suy same-seed identical sequence.",
+      "intuition": "Nếu draft gần target, acceptance cao và có thể tăng tốc. Nếu draft lệch nhiều, chi phí chạy draft và verify có thể khiến hệ thống chậm hơn target đơn lẻ. Bảo đảm lossless nói về phân phối lấy mẫu, trong giới hạn số học và cài đặt đúng; nó không bảo đảm tăng tốc.",
+      "origin": "Leviathan et al.Algorithm1/AppendixA và Chen et al.speculative sampling.Letter conventions của paper có thể đảo target/proposal;SD7 map rõ P=draft,Q=target."
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      12
+    ],
+    "old": {
+      "t": "code",
+      "title": "Mô phỏng tăng tốc của speculative decoding",
+      "lang": "Python",
+      "prompt": "<p>Mô phỏng vòng lặp draft→verify: mỗi token trong γ token nháp được accept với xác suất α (giả định cố định), nếu reject thì dừng sớm; luôn có ít nhất 1 token mỗi vòng (accept hoặc resample). Kiểm chứng số token kỳ vọng mỗi vòng khớp công thức đóng $(1-\\alpha^{\\gamma+1})/(1-\\alpha)$.</p>",
+      "solution": "import numpy as np\nrng = np.random.default_rng(0)\n\ndef sim_round(alpha, gamma):\n    accepted = 0\n    for _ in range(gamma):\n        if rng.random() < alpha: accepted += 1\n        else: break\n    return accepted + 1                     # +1: token bonus (het draft) hoac resample (bi reject)\n\ndef expected_tokens(alpha, gamma, trials=200_000):\n    return np.mean([sim_round(alpha, gamma) for _ in range(trials)])\n\nfor alpha in [0.5, 0.7, 0.9]:\n    gamma = 5\n    sim = expected_tokens(alpha, gamma)\n    closed = (1 - alpha**(gamma+1)) / (1 - alpha)\n    print(\"alpha=%.1f  mo_phong=%.3f  cong_thuc_dong=%.3f\" % (alpha, sim, closed))",
+      "explain": "Mô phỏng khớp sát công thức đóng. Với acceptance rate cao (α=0.9), mỗi lượt target-forward sinh ra gần 4.7 token thay vì 1 — đây chính là nguồn tăng tốc, đổi lấy việc phải chạy thêm draft model (rẻ) và một lượt verify song song."
+    },
+    "new": {
+      "t": "code",
+      "title": "Toy acceptance-count simulation · không phải engine benchmark",
+      "lang": "Python",
+      "prompt": "<p>Source minh họa constant independent conditional acceptance α,γ draft positions,không EOS/cap,mỗi round thêm correction hoặc bonus.Expected tokens là1+α+...+α^γ với α∈[0,1).Không chạy simulation trong đợt cập nhật này;SD7 có finite mass/cost derivation.</p>",
+      "solution": "import numpy as np\nrng = np.random.default_rng(0)\n\ndef sim_round(alpha, gamma):\n    accepted = 0\n    for _ in range(gamma):\n        if rng.random() < alpha: accepted += 1\n        else: break\n    return accepted + 1                     # +1: token bonus (het draft) hoac resample (bi reject)\n\ndef expected_tokens(alpha, gamma, trials=200_000):\n    return np.mean([sim_round(alpha, gamma) for _ in range(trials)])\n\nfor alpha in [0.5, 0.7, 0.9]:\n    gamma = 5\n    sim = expected_tokens(alpha, gamma)\n    closed = (1 - alpha**(gamma+1)) / (1 - alpha)\n    print(\"alpha=%.1f  mo_phong=%.3f  cong_thuc_dong=%.3f\" % (alpha, sim, closed))",
+      "explain": "Source chỉ là toy chưa được chạy trong cập nhật này.Analytic expectation với α.9,γ5 khoảng4.686 tokens/round theo giả định fixed acceptance;không là measured speedup.Cần draft/verify/overhead costs và stopping protocol để suy latency."
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      26
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Khi decode batch nhỏ bị weight-bandwidth bound,tăng batch có thể tăng throughput vì sao?",
+          "opts": [
+            "Vì GPU chạy nhanh hơn",
+            "Có thể amortize weight reads qua nhiều sequences,đến khi gặp compute/cache/latency limits",
+            "Vì bỏ được KV cache",
+            "Vì prompt ngắn hơn"
+          ],
+          "a": 1,
+          "exp": "Đây là conditional roofline argument,không bảo đảm tăng mạnh trên mọi workload."
+        },
+        {
+          "q": "PagedAttention giải quyết vấn đề gì?",
+          "opts": [
+            "Tăng độ chính xác",
+            "Phân mảnh bộ nhớ KV cache khi các chuỗi có độ dài khác nhau và thay đổi liên tục; cho phép chia sẻ tiền tố chung",
+            "Giảm số tham số",
+            "Bỏ attention"
+          ],
+          "a": 1,
+          "exp": "Block mapping giảm một số fragmentation/sharing costs nhưng vẫn có rounding và metadata overhead."
+        },
+        {
+          "q": "GQA (grouped-query attention) giúp gì cho KV cache?",
+          "opts": [
+            "Tăng chất lượng mô hình",
+            "Giảm KV-heads được lưu;quality tradeoff cần training/checkpoint/evaluation cụ thể",
+            "Bỏ hẳn KV cache",
+            "Tăng context length vô hạn"
+          ],
+          "a": 1,
+          "exp": "Full KV payload tỉ lệ Hkv khi dimensions/dtype/retained tokens cố định.Không suy quality equivalence từ memory formula."
+        },
+        {
+          "q": "Speculative decoding giữ đúng phân phối target bằng cơ chế gì?",
+          "opts": [
+            "Luôn tin draft model",
+            "Rejection sampling: accept với xác suất min(1, q/p), reject thì resample từ phần dư [q-p]⁺",
+            "Bỏ draft model",
+            "Làm tròn xác suất"
+          ],
+          "a": 1,
+          "exp": "Trong exact arithmetic,với proposal/target probabilities,normalized residual và sampling protocol phù hợp,cơ chế này giữ target distribution.Rollback K/V/metadata phải khớp accepted prefix;đây không là universal speed claim."
+        },
+        {
+          "q": "FlashAttention nhanh hơn nhờ đâu?",
+          "opts": [
+            "Biến mọi dense attention thành linear arithmetic",
+            "Giảm lưu lượng đọc/ghi bộ nhớ HBM (IO-aware) bằng online softmax theo tile, kết quả toán học giống attention chuẩn",
+            "Xấp xỉ attention",
+            "Bỏ softmax"
+          ],
+          "a": 1,
+          "exp": "IO/tiling/fusion và work partitioning là các yếu tố;FLOP counts có thể đổi.Exact mathematical operator không là bitwise equality hoặc universal speed guarantee."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Khi decode batch nhỏ bị weight-bandwidth bound,tăng batch có thể tăng throughput vì sao?",
+          "opts": [
+            "Vì GPU chạy nhanh hơn",
+            "Có thể amortize weight reads qua nhiều sequences,đến khi gặp compute/cache/latency limits",
+            "Vì bỏ được KV cache",
+            "Vì prompt ngắn hơn"
+          ],
+          "a": 1,
+          "exp": "Đây là conditional roofline argument,không bảo đảm tăng mạnh trên mọi workload."
+        },
+        {
+          "q": "PagedAttention giải quyết vấn đề gì?",
+          "opts": [
+            "Tăng độ chính xác",
+            "Phân mảnh bộ nhớ KV cache khi các chuỗi có độ dài khác nhau và thay đổi liên tục; cho phép chia sẻ tiền tố chung",
+            "Giảm số tham số",
+            "Bỏ attention"
+          ],
+          "a": 1,
+          "exp": "Block mapping giảm một số fragmentation/sharing costs nhưng vẫn có rounding và metadata overhead."
+        },
+        {
+          "q": "GQA (grouped-query attention) giúp gì cho KV cache?",
+          "opts": [
+            "Tăng chất lượng mô hình",
+            "Giảm KV-heads được lưu;quality tradeoff cần training/checkpoint/evaluation cụ thể",
+            "Bỏ hẳn KV cache",
+            "Tăng context length vô hạn"
+          ],
+          "a": 1,
+          "exp": "Full KV payload tỉ lệ Hkv khi dimensions/dtype/retained tokens cố định.Không suy quality equivalence từ memory formula."
+        },
+        {
+          "q": "Speculative decoding giữ đúng phân phối target bằng cơ chế gì?",
+          "opts": [
+            "Luôn tin draft model",
+            "Rejection sampling: accept với xác suất min(1, q/p), reject thì resample từ phần dư [q-p]⁺",
+            "Bỏ draft model",
+            "Làm tròn xác suất"
+          ],
+          "a": 1,
+          "exp": "Với actual draft p,target q cùng prefix,normalized residual và correct state,theorem giữ target law trong exact arithmetic.SD7 chứng minh mass,phân biệt seeded sample equality và cost;KV3 theo rollback."
+        },
+        {
+          "q": "FlashAttention nhanh hơn nhờ đâu?",
+          "opts": [
+            "Biến mọi dense attention thành linear arithmetic",
+            "Giảm lưu lượng đọc/ghi bộ nhớ HBM (IO-aware) bằng online softmax theo tile, kết quả toán học giống attention chuẩn",
+            "Xấp xỉ attention",
+            "Bỏ softmax"
+          ],
+          "a": 1,
+          "exp": "IO/tiling/fusion và work partitioning là các yếu tố;FLOP counts có thể đổi.Exact mathematical operator không là bitwise equality hoặc universal speed guarantee."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "n-reason",
+    "path": [
+      "blocks",
+      5
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Self-consistency: bỏ phiếu đa số giữa nhiều lời giải",
+      "tex": "\\hat{a}=\\arg\\max_{a}\\sum_{i=1}^{k}\\mathbf{1}\\big[a_i=a\\big],\\qquad a_i=\\text{đáp án cuối của lời giải thứ } i\\sim p_\\theta(\\cdot\\mid x)",
+      "read": [
+        {
+          "s": "a_i",
+          "d": "Đáp án rút ra từ lời giải thứ $i$, được lấy mẫu với temperature > 0 để các lời giải khác nhau."
+        },
+        {
+          "s": "\\mathbf{1}[a_i=a]",
+          "d": "Bằng 1 nếu lời giải thứ $i$ ra đáp án $a$."
+        },
+        {
+          "s": "\\arg\\max_a",
+          "d": "Chọn đáp án được nhiều lời giải đồng thuận nhất."
+        }
+      ],
+      "whole": "Sinh $k$ lời giải độc lập, rồi chọn đáp án xuất hiện nhiều nhất.",
+      "intuition": "Có nhiều cách sai khác nhau nhưng thường chỉ có một đáp án đúng — nên các lời giải đúng hay \"tụ lại\" một chỗ còn lời giải sai tản mát. Điều này chỉ hiệu quả khi mỗi lời giải đơn lẻ đã đúng đủ thường xuyên (Bài U5 đã mô phỏng).",
+      "origin": "Wang và cộng sự (2022). Đây là cách đơn giản nhất để đổi thêm compute lúc suy luận lấy độ chính xác, không cần huấn luyện thêm."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Self-consistency: aggregate final-answer counts",
+      "tex": "\\hat a=\\arg\\max_a\\sum_{j=1}^{N}\\mathbf1[\\operatorname{extract}(r_j)=a],\\qquad r_j\\sim q_{\\mathrm{decode}}(\\cdot\\mid x)",
+      "read": [
+        {
+          "s": "a_i",
+          "d": "Final answer qua extractor cố định từ sampled reasoning path;distribution q_decode gồm transforms và stopping."
+        },
+        {
+          "s": "\\mathbf{1}[a_i=a]",
+          "d": "Bằng 1 nếu lời giải thứ $i$ ra đáp án $a$."
+        },
+        {
+          "s": "\\arg\\max_a",
+          "d": "Chọn đáp án được nhiều lời giải đồng thuận nhất."
+        }
+      ],
+      "whole": "Sample paths theo protocol đã định rồi plurality vote trên extracted answers;treat ties/invalids rõ.Iid là assumption cho diễn giải statistical convergence,không tự suy từ temperature>0.",
+      "intuition": "Nhiều paths đúng có thể gộp mass,nhưng wrong answers cũng có thể tập trung.Khi correct answer là unique mode và iid samples,empirical mode hội tụ về nó;wrong modal answer làm thêm votes ổn định quanh sai lầm.SD6 có path/answer/utility examples.",
+      "origin": "Wang et al.2022/ICLR2023 báo empirical gains trên benchmark settings cụ thể,không universal accuracy guarantee."
+    }
+  },
+  {
+    "lesson_id": "n-reason",
+    "path": [
+      "blocks",
+      14
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Chain-of-thought cho thêm compute cho mỗi câu trả lời và ghi lại kết quả trung gian như nháp.",
+        "Self-consistency bỏ phiếu đa số giữa nhiều lời giải; test-time compute tăng theo chiều song song hoặc tuần tự.",
+        "Mô hình suy luận hiện đại được huấn luyện bằng RLVR; distillation chuỗi suy luận hiệu quả cho mô hình nhỏ; s1 dùng budget forcing.",
+        "Vấn đề còn mở: nghĩ quá nhiều, tính trung thực của chuỗi suy nghĩ, reward hacking, nhiễm dữ liệu."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Chain-of-thought cho thêm compute cho mỗi câu trả lời và ghi lại kết quả trung gian như nháp.",
+        "Self-consistency plurality vote phụ thuộc answer distribution,extractor,ties và sample assumptions;test-time compute có thể tăng song song hoặc tuần tự,budget và quality phải báo riêng.",
+        "Mô hình suy luận hiện đại được huấn luyện bằng RLVR; distillation chuỗi suy luận hiệu quả cho mô hình nhỏ; s1 dùng budget forcing.",
+        "Vấn đề còn mở: nghĩ quá nhiều, tính trung thực của chuỗi suy nghĩ, reward hacking, nhiễm dữ liệu."
+      ]
+    }
+  },
+  {
+    "lesson_id": "n-reason",
+    "path": [
+      "blocks",
+      20
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Một cách hiểu vì sao chain-of-thought giúp mô hình giỏi hơn là gì?",
+          "opts": [
+            "Vì prompt dài hơn",
+            "Vì mỗi token là một lượt tính toán, và các kết quả trung gian được ghi lại trong ngữ cảnh như nháp",
+            "Vì mô hình được huấn luyện lại",
+            "Vì dùng ít token hơn"
+          ],
+          "a": 1,
+          "exp": "Viết ra các bước vừa tăng compute cho câu trả lời vừa cho mô hình \"bộ nhớ ngoài\"."
+        },
+        {
+          "q": "Self-consistency hoạt động thế nào?",
+          "opts": [
+            "Chạy greedy một lần",
+            "Sinh nhiều lời giải với temperature > 0 và chọn đáp án được nhiều lời giải đồng thuận nhất",
+            "Huấn luyện thêm bằng RL",
+            "Dùng mô hình lớn hơn"
+          ],
+          "a": 1,
+          "exp": "Đổi compute lúc suy luận lấy độ chính xác mà không cần cập nhật trọng số."
+        },
+        {
+          "q": "Budget forcing trong s1 là gì?",
+          "opts": [
+            "Giới hạn số GPU",
+            "Điều khiển độ dài suy nghĩ: chèn \"Wait\" để buộc nghĩ tiếp, hoặc chặn để buộc dừng",
+            "Giảm learning rate",
+            "Cắt bớt dữ liệu"
+          ],
+          "a": 1,
+          "exp": "Một cách đơn giản để tạo hiệu ứng \"nghĩ lâu hơn thì đúng hơn\"."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Một cách hiểu vì sao chain-of-thought giúp mô hình giỏi hơn là gì?",
+          "opts": [
+            "Vì prompt dài hơn",
+            "Vì mỗi token là một lượt tính toán, và các kết quả trung gian được ghi lại trong ngữ cảnh như nháp",
+            "Vì mô hình được huấn luyện lại",
+            "Vì dùng ít token hơn"
+          ],
+          "a": 1,
+          "exp": "Viết ra các bước vừa tăng compute cho câu trả lời vừa cho mô hình \"bộ nhớ ngoài\"."
+        },
+        {
+          "q": "Self-consistency hoạt động thế nào?",
+          "opts": [
+            "Chạy greedy một lần",
+            "Sample nhiều paths theo decoder protocol rồi plurality vote trên extracted final answers",
+            "Huấn luyện thêm bằng RL",
+            "Dùng mô hình lớn hơn"
+          ],
+          "a": 1,
+          "exp": "Không update weights nhưng tốn compute;quality gain phụ thuộc answer distribution,extractor,sample dependence và ties,không tự bảo đảm."
+        },
+        {
+          "q": "Budget forcing trong s1 là gì?",
+          "opts": [
+            "Giới hạn số GPU",
+            "Điều khiển độ dài suy nghĩ: chèn \"Wait\" để buộc nghĩ tiếp, hoặc chặn để buộc dừng",
+            "Giảm learning rate",
+            "Cắt bớt dữ liệu"
+          ],
+          "a": 1,
+          "exp": "Budget forcing điều khiển generation budget;không bảo đảm mọi lần kéo dài reasoning đều tăng correctness."
+        }
+      ]
+    }
+  }
+]

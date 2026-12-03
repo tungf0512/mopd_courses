@@ -1,6 +1,6 @@
 # Rà soát toàn bộ nội dung MOPD v5 — 01/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Đã đọc toàn bộ **125 trang nội dung**, gồm **123 bài có quiz** và hai trang định hướng/tài nguyên. Đã bổ sung hoặc viết lại **69 bài**, sửa diễn giải, ví dụ, code, quiz, nguồn và glossary. Bản v0–v4 không bị thay đổi.
 

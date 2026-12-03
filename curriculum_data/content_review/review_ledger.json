@@ -9,10 +9,10 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1502,
+    "instructional_words_after": 1528,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -104,6 +104,13 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -159,10 +166,10 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 2001,
+    "instructional_words_after": 2015,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -251,6 +258,13 @@
     "attention_position_cache_update": {
       "snapshot": "v5-attention-position-cache-2026-12-03",
       "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -416,10 +430,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 927,
-    "instructional_words_after": 985,
+    "instructional_words_after": 956,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -432,6 +446,13 @@
       "snapshot": "v5-attention-position-cache-2026-12-03",
       "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 7,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 4,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
@@ -460,7 +481,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 812,
+    "instructional_words_after": 831,
     "attention_position_cache_update": {
       "snapshot": "v5-attention-position-cache-2026-12-03",
       "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
@@ -468,7 +489,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "kv-validity",
@@ -477,7 +505,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 989,
+    "instructional_words_after": 1009,
     "attention_position_cache_update": {
       "snapshot": "v5-attention-position-cache-2026-12-03",
       "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
@@ -485,7 +513,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "sys-precision",
@@ -1730,15 +1765,22 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 807,
-    "instructional_words_after": 858,
+    "instructional_words_after": 849,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 3,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2840,10 +2882,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1266,
-    "instructional_words_after": 1452,
+    "instructional_words_after": 1227,
     "expanded": true,
     "correction_count": 7,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2866,7 +2908,150 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 13,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "sd-sequences",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 884,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-categorical",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 846,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-transforms",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 871,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-search",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 912,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-constraints",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 885,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-decisions",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 906,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-speculation",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 831,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "sd-protocol",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 901,
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "b-linalg",
@@ -3047,7 +3232,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 906,
+    "instructional_words_after": 921,
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
@@ -3055,7 +3240,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "em-lookup",
@@ -3222,7 +3414,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 823,
+    "instructional_words_after": 841,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -3230,7 +3422,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "sft-data",
@@ -4118,7 +4317,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 834,
+    "instructional_words_after": 847,
     "reward_modeling_update": {
       "snapshot": "v5-reward-modeling-2026-12-03",
       "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
@@ -4126,7 +4325,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "rm-multiobjective",
@@ -4382,7 +4588,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1033,
+    "instructional_words_after": 1050,
     "ppo_grpo_update": {
       "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
       "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
@@ -4390,7 +4596,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "pg-weighting",
@@ -4473,7 +4686,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1208,
+    "instructional_words_after": 1226,
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
@@ -4481,7 +4694,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "kd-mixtures",
@@ -4855,14 +5075,21 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1155,
+    "instructional_words_after": 1172,
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
     },
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "sampling_decoding_update": {
+      "snapshot": "v5-sampling-decoding-2026-12-03",
+      "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "rlvr",

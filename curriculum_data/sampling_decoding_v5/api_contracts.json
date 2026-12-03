@@ -1,0 +1,56 @@
+{
+  "read_date": "2026-12-03",
+  "inspection": "DOCUMENTATION_AND_PINNED_SOURCE_TEXT_ONLY_NOT_IMPORTED",
+  "documentation_scope": "PyTorch2.15 versioned multinomial/reproducibility docs;Transformers generation docs read on this date.",
+  "source_pin": {
+    "repository": "huggingface/transformers",
+    "commit": "98143127ad83facfb0711268fcdcf2bc17cb0cf5",
+    "path": "src/transformers/generation/logits_process.py",
+    "raw_url": "https://raw.githubusercontent.com/huggingface/transformers/98143127ad83facfb0711268fcdcf2bc17cb0cf5/src/transformers/generation/logits_process.py",
+    "url": "https://github.com/huggingface/transformers/blob/98143127ad83facfb0711268fcdcf2bc17cb0cf5/src/transformers/generation/logits_process.py",
+    "sha256": "25e1faaed94a0fff1a243c7491268910d529f0d7052c362a110bf6a124c22ca6",
+    "inspection": "SOURCE_TEXT_ONLY_NOT_IMPORTED",
+    "read_date": "2026-12-03",
+    "selected_classes": {
+      "RepetitionPenaltyLogitsProcessor": {
+        "definition_line": 306,
+        "scope": "Selected history/prompt-ignore and sign-aware penalty branches;not every dimension/compile/backend branch audited."
+      },
+      "TopPLogitsWarper": {
+        "definition_line": 502,
+        "scope": "Sorted-tail cumulative threshold,masking and minimum-tokens-to-keep;teaching recipe declares its own tie/boundary contract."
+      },
+      "MinPLogitsWarper": {
+        "definition_line": 733,
+        "scope": "Probability threshold min_p*p_max,masking and minimum-keep override."
+      }
+    }
+  },
+  "contracts": [
+    {
+      "key": "multinomial",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.multinomial.html",
+      "selected_contract": "Weights nonnegative finite with positive sum;returns sampled indices;replacement/generator options have semantics distinct from multinomial count vectors."
+    },
+    {
+      "key": "generation",
+      "url": "https://huggingface.co/docs/transformers/main_classes/text_generation",
+      "selected_contract": "Decoder/stopping configuration,score outputs and compute_transition_scores normalization/beam history need their documented context."
+    },
+    {
+      "key": "processors",
+      "url": "https://huggingface.co/docs/transformers/internal/generation_utils",
+      "selected_contract": "Selected repetition prompt inclusion/once-per-token,typical criterion and prefix-allowed token concepts;no universal order claimed."
+    },
+    {
+      "key": "reproducibility",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+      "selected_contract": "Same seeds do not guarantee results across releases/platforms/CPU-GPU;RNG and algorithm setup are distinct from distributional equivalence."
+    }
+  ],
+  "limits": [
+    "Pinned file was downloaded/read as source text,never imported/executed;no weights downloaded.",
+    "Paper/API letter and length conventions are not assumed identical;teaching toys declare theirs explicitly.",
+    "No framework/backend/tokenizer/grammar-engine parity audit or generation call was performed."
+  ]
+}

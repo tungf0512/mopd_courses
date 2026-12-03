@@ -1,6 +1,6 @@
 # Rà soát nền tảng Tokenization và Embedding — 03/12/2026
 
-> Hồ sơ đợt TK1–TK3/EM1–EM3. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt TK1–TK3/EM1–EM3. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-token-embedding-2026-12-03`. Baseline: commit `891ae9c`, 178 mục điều hướng, 176 trang nội dung và 174 bài có quiz. Đợt này bổ sung sáu bài, làm rõ B2 và build lại HTML; **không chạy test, browser, lab hoặc training** theo yêu cầu.
 

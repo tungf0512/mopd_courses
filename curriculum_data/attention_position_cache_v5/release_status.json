@@ -32,5 +32,7 @@
   "source_review": "Selected primary paper passages,versioned PyTorch2.15 docs and dated Hugging Face cache guides were read. Finite derivations/ownership records were authored;no exhaustive scientific certification,all-backend audit or benchmark reproduction.",
   "api_contracts": "api_contracts.json",
   "dependency_limit": "New labs use standard library only;no dependencies installed. Docs references are not runtime/environment locks.",
-  "previous_pass_reports_apply_to": "Their original snapshots only;not this Attention/Positional Encoding/KV Cache update."
+  "previous_pass_reports_apply_to": "Their original snapshots only;not this Attention/Positional Encoding/KV Cache update.",
+  "superseded_by": "v5-sampling-decoding-2026-12-03",
+  "current_release_status": "../sampling_decoding_v5/release_status.json"
 }

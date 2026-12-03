@@ -1,0 +1,102 @@
+{
+  "snapshot": "v5-sampling-decoding-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "title": "Meister et al. · probabilistic strings and locally typical decoding §2/4",
+      "url": "https://arxiv.org/html/2202.00666v2",
+      "scope": "§2 probabilistic generation and §4.2 equation10/greedy distance-to-entropy support construction;no claim typical means correct or universally best."
+    },
+    {
+      "title": "Huijben et al. · categorical/CDF and Gumbel-max §II/IV/V",
+      "url": "https://arxiv.org/html/2110.01515v2",
+      "scope": "§II categorical/CDF and §IV-A Gumbel-max plus gradient-relaxation framing;own supplied-uniform/race and temperature examples state their domains."
+    },
+    {
+      "title": "PyTorch2.15 multinomial · weights,indices,replacement and generator contract",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.multinomial.html",
+      "scope": "PyTorch2.15 weights/domain/indices/replacement/generator documentation;no torch import or sampler execution."
+    },
+    {
+      "title": "Holtzman et al. · nucleus truncation and task-specific empirical scope",
+      "url": "https://arxiv.org/pdf/1904.09751",
+      "scope": "§3.1 equations2–3 sorted retained mass and renormalization;empirical quality claims limited to source settings,not a universal ranking."
+    },
+    {
+      "title": "Transformers generation · decoding,stopping,score and configuration contracts",
+      "url": "https://huggingface.co/docs/transformers/main_classes/text_generation",
+      "scope": "Selected configuration/stopping and compute_transition_scores score-normalization/beam-index passages;no generation API called."
+    },
+    {
+      "title": "Transformers generation utilities · selected processor semantics",
+      "url": "https://huggingface.co/docs/transformers/internal/generation_utils",
+      "scope": "Selected repetition prompt/count and typical/prefix-allowed utility documentation;floating docs date recorded,not a runtime lock."
+    },
+    {
+      "title": "Transformers logits_process.py · pinned source inspected as text only",
+      "url": "https://github.com/huggingface/transformers/blob/98143127ad83facfb0711268fcdcf2bc17cb0cf5/src/transformers/generation/logits_process.py",
+      "scope": "Pinned logits_process.py selected RepetitionPenalty/TopP/MinP source branches;see api_contracts.json for SHA/digest/line anchors,not all-branches certification."
+    },
+    {
+      "title": "Wu et al. · GNMT beam objective and length normalization",
+      "url": "https://arxiv.org/pdf/1609.08144",
+      "scope": "§7 decoding discussion:length normalization/coverage refine raw beam objective;no translation result reproduced."
+    },
+    {
+      "title": "Murray & Chiang · length bias and decoding objectives",
+      "url": "https://aclanthology.org/W18-6322/",
+      "scope": "Selected abstract/problem and length-score discussion from Murray/Chiang;own finite tree and stopping bound are separate derivations."
+    },
+    {
+      "title": "Eikema & Aziz · §7.4,MAP versus expected-utility decoding",
+      "url": "https://arxiv.org/html/2005.10283v2",
+      "scope": "§7.4 expected-utility objective and distinction from sequence mode;own three-reference utility matrix,not a translation benchmark."
+    },
+    {
+      "title": "Eikema & Aziz · sampling approximations,candidates and utility-estimation budgets",
+      "url": "https://aclanthology.org/2022.emnlp-main.754/",
+      "scope": "Abstract/method framing separates candidate exploration from expected-utility estimation;no empirical approximation ranking reproduced."
+    },
+    {
+      "title": "Wang et al. · sample paths and aggregate answers",
+      "url": "https://arxiv.org/html/2203.11171v4",
+      "scope": "Selected reasoning-path sampling/answer marginalization and empirical comparisons;no universal voting or correctness guarantee."
+    },
+    {
+      "title": "Leviathan et al. · Algorithm1,acceptance proof and cost assumptions",
+      "url": "https://proceedings.mlr.press/v202/leviathan23a/leviathan23a.pdf",
+      "scope": "§2.2/2.3,Algorithm1 and §3 expected-token/cost assumptions;our P=draft,Q=target convention explicitly maps paper notation."
+    },
+    {
+      "title": "Chen et al. · exact speculative sampling and target/proposal probabilities",
+      "url": "https://arxiv.org/pdf/2302.01318",
+      "scope": "Algorithm2,PDF page3:conditional proposal/target ratios,residual correction,bonus and parallel target scoring;no measured speed reproduced."
+    },
+    {
+      "title": "Chen et al. · pass@k evaluation and estimator",
+      "url": "https://arxiv.org/pdf/2107.03374",
+      "scope": "Equation1/AppendixA pass@k estimator,counts and sampling assumptions;own finite subset example,not code generation evaluation."
+    },
+    {
+      "title": "PyTorch2.15 reproducibility · seeds and execution-environment limits",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+      "scope": "PyTorch2.15 randomness/reproducibility environment/seed scope;no deterministic-kernel experiment."
+    },
+    {
+      "title": "Thinking Machines · batch invariance and inference nondeterminism,2025 source",
+      "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+      "scope": "Original2025 source selected introduction/batch-invariance and RL logprob discussion;scope limited to its setup,numeric parity distinguished from transformed-policy parity."
+    }
+  ],
+  "own_derivations": [
+    "Finite A/EOS tree,prefix/completion/cap events and selection conditioning.",
+    "CDF intervals,exponential-race/Gumbel scale identity and fixed-support temperature entropy derivative/limits.",
+    "Truncation normalization/order counterexample,finite greedy/MAP tree,raw-prefix bound and length-score reversal.",
+    "Sign-aware penalty toy,local feasibility versus global conditioning and count/parser/cache ownership.",
+    "Path-versus-answer mass,oracle coverage,three-reference expected utility and correct sample/reference weighting.",
+    "Accepted-plus-residual target proof,overlap/TV,proposal-zero cases,constant-acceptance expectation and cost counterexample.",
+    "Behavior-logZ correction,importance-support counterexample and finite combinatorial subset coverage."
+  ],
+  "verification_limit": "Selected sources and analytic author review only,not exhaustive scientific certification. No tests,lab bodies,embedded Python,inline JavaScript,Torch/model/sampler/grammar/cache engine,Monte Carlo,training or benchmark executed.",
+  "new_lab_dependencies": "Python standard library only;no dependencies installed."
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "lesson_id": "sd-sequences",
+    "prior_coverage": "F8/SF1:next-token likelihood;TK3:token/text events;KV1:sample/feed counters.",
+    "gap": "No integrated sequence-law/EOS/capped-output/selection/termination explanation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute.24 complete versus.6 prefix,cap mass.36 and conditional share.625."
+  },
+  {
+    "lesson_id": "sd-categorical",
+    "prior_coverage": "PB1 discrete probabilities;F8 softmax/sampling overview;CA3 estimator families.",
+    "gap": "No CDF interval/supplied-uniform/replacement/Gumbel/noise-scaling and RNG route.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Choose CDF indices,derive exponential race and distinguish hard sampling from relaxation."
+  },
+  {
+    "lesson_id": "sd-transforms",
+    "prior_coverage": "F8 temperature/top-k/top-p/min-p;PG/KD mention support mismatch.",
+    "gap": "No ordered transforms,ties,temperature limits/entropy and exact truncation-normalization lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive top-k/top-p order counterexample and scoped entropy/limit statements."
+  },
+  {
+    "lesson_id": "sd-search",
+    "prior_coverage": "F8 beam overview;KV2 beam parent/cache ownership.",
+    "gap": "No greedy-versus-MAP tree,pruning/finished-state and objective-specific stopping/length treatment.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute greedy.306 versus MAP.396 and normalized-score reversal."
+  },
+  {
+    "lesson_id": "sd-constraints",
+    "prior_coverage": "F8 repetition overview;SF/TK cover masks/token boundaries;KV3 rollback dependencies.",
+    "gap": "No precise penalty/count/ngram/parser/empty-support and local-versus-global conditioning treatment.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute sign-aware1/−4,banned B and local.5 versus global.9 branch probabilities."
+  },
+  {
+    "lesson_id": "sd-decisions",
+    "prior_coverage": "N6 self-consistency;RM4 best-of-N/selection risk;VR/HF evaluation.",
+    "gap": "No unified path/answer/selector/utility distinction and weighted-reference sampling lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute answer mass.6,oracle coverage.67232 and MBR utility.575."
+  },
+  {
+    "lesson_id": "sd-speculation",
+    "prior_coverage": "S2 accept/residual formula and acceptance-count simulation;KV3 rollback.",
+    "gap": "No standalone mass proof,proposal support,conditional chunk/bonus and cost/stopping derivation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive overlap.6,exact target mass and speed-ratio counterexample.875 without Monte Carlo."
+  },
+  {
+    "lesson_id": "sd-protocol",
+    "prior_coverage": "F8/PG4/KD2 probability/support contracts;TK3 likelihood units;VR6 evaluation.",
+    "gap": "No end-to-end base/behavior/search/reward record,termination,RNG and metric artifact lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute logZ correction,support failure and subset estimator.4;name every score/metric protocol."
+  }
+]

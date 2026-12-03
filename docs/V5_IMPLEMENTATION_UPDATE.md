@@ -2,7 +2,7 @@
 
 Snapshot: `v5-practice-2026-12-01`.
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 **Đã triển khai nội dung của 16 đầu việc**, bắt đầu từ P0. Theo yêu cầu người dùng, lần cập nhật này **không chạy pytest, browser tests, lab scripts hoặc upstream training**. Đã build lại HTML và đọc/kiểm cấu trúc nguồn; không gán kết quả PASS của snapshot trước sang bản mới.
 

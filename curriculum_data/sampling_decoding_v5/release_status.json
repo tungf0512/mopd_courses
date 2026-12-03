@@ -1,0 +1,39 @@
+{
+  "snapshot": "v5-sampling-decoding-2026-12-03",
+  "html_sha256": "e1a3b202544d24c74f51baff7988fc8ee093fea752cfa421e66ecaf3cd4e5eac",
+  "static_review": {
+    "python_files_syntax_parsed": 13,
+    "corrected_embedded_python_sources_syntax_parsed": 2,
+    "json_files_parsed_before_release": 7,
+    "inline_scripts_syntax_compiled": 1,
+    "new_lesson_links_resolve_in_authoring_catalogue": true,
+    "quiz_answer_indices_in_range": true,
+    "executed_lab_bodies": 0,
+    "executed_inline_scripts": 0,
+    "test_runners_invoked": 0,
+    "method": "HTML build;guarded pure authoring transform;Python AST parse of files/embedded source strings;JSON parse;node --check on extracted inline script;authoring link/ID/quiz-index inspection;git diff --check. No tests,lab/embedded Python bodies,inline script,model/sampler/grammar/cache API,simulation or benchmark executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "embedded_python_execution": "NOT_PERFORMED",
+    "inline_javascript_execution": "NOT_PERFORMED",
+    "pytorch_or_transformers_import": "NOT_PERFORMED",
+    "sampling_or_generation_api_execution": "NOT_PERFORMED",
+    "model_or_tokenizer_executable_load": "NOT_PERFORMED",
+    "model_weight_download": "NOT_PERFORMED",
+    "grammar_or_cache_engine_execution": "NOT_PERFORMED",
+    "gpu_training": "NOT_RUN",
+    "trainer_execution": "NOT_RUN",
+    "runtime_rendering": "NOT_VERIFIED",
+    "performance_or_quality_benchmark": "NOT_PERFORMED",
+    "statistical_simulation": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected primary papers,versioned PyTorch2.15 docs,dated Transformers docs and pinned logits_process.py source were read. Finite probability/tree/cost records were authored;no exhaustive scientific certification,all-backend audit or experiment reproduction.",
+  "api_contracts": "api_contracts.json",
+  "dependency_limit": "New labs and corrected F8 helper use standard library;no dependencies installed. Docs/source pins are not a runtime/environment lock.",
+  "previous_pass_reports_apply_to": "Their original snapshots only;not this Sampling/Decoding update."
+}

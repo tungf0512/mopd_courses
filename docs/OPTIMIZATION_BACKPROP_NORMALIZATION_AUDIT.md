@@ -1,6 +1,6 @@
 # Rà soát Optimization, Backpropagation và Normalization — 03/12/2026
 
-> Hồ sơ đợt OP1–OP3/BP1–BP3/NM1–NM3. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt OP1–OP3/BP1–BP3/NM1–NM3. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-optimization-backprop-norm-2026-12-03`. Baseline: commit `4bd2f5d`, 193 mục điều hướng, 191 trang nội dung và 189 bài có quiz. Đợt này bổ sung chín bài, sửa các phát biểu thiếu scope và build HTML; **không chạy test, browser, lab hoặc training** theo yêu cầu.
 

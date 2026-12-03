@@ -1,6 +1,6 @@
 # Rà soát nền tảng IPO, SimPO và KTO — 03/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-preference-methods-2026-12-03`. Baseline: commit `4870313`, 159 mục điều hướng, 157 trang nội dung và 155 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab hoặc trainer** theo yêu cầu.
 

@@ -1,6 +1,6 @@
 # Rà soát nền tảng PPO và GRPO — 03/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-ppo-grpo-foundations-2026-12-03`. Baseline: commit `bbeb6b4`, 149 mục điều hướng, 147 trang nội dung và 145 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab, DDP hoặc training** theo yêu cầu.
 
