@@ -1,0 +1,36 @@
+{
+  "snapshot": "v5-sft-transformer-2026-12-03",
+  "html_sha256": "03132828e4a02a694677843d70cde517c90dae764dc67de6f50cd0ab933f9c00",
+  "static_review": {
+    "modified_embedded_gpu_scripts_syntax_parsed": 1,
+    "python_files_syntax_parsed": 12,
+    "json_files_parsed_before_release": 7,
+    "inline_scripts_syntax_compiled": 1,
+    "new_lesson_links_resolve_in_authoring_catalogue": true,
+    "quiz_answer_indices_in_range": true,
+    "executed_lab_bodies": 0,
+    "executed_inline_scripts": 0,
+    "test_runners_invoked": 0,
+    "method": "HTML build; guarded pure authoring transform from the prior catalogue; Python AST/JSON parse including modified GPU snippet; node --check on extracted inline script; git diff --check. No lab body, inline script, template renderer, upstream Python module, browser or test runner executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "trainer_execution": "NOT_RUN",
+    "upstream_python_import": "NOT_PERFORMED",
+    "template_rendering": "NOT_PERFORMED",
+    "model_or_tokenizer_executable_load": "NOT_PERFORMED",
+    "model_weight_download": "NOT_PERFORMED",
+    "runtime_rendering": "NOT_VERIFIED",
+    "teacher_model_calls": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected primary passages, official docs, pinned SFTTrainer/template-helper text and Qwen tokenizer JSON metadata were read. Analytic examples were authored; no exhaustive scientific certification or training/benchmark reproduction.",
+  "implementation_source_pin": "1e5490f9ba4ed754e1625aaad276f0d3ead3d349",
+  "model_metadata_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "dependency_limit": "No dependency installation/full lock, template runtime, backend equivalence, PEFT/GPU/DDP compatibility or measured quality/retention claim.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this SFT/Transformer update."
+}

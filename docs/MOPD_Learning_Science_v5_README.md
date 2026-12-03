@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **171 mục điều hướng**, gồm **169 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **178 mục điều hướng**, gồm **176 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 167 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2 và RM1–RM6.
+- Bộ đếm hiện dùng 174 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3 và SF1–SF4.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -85,4 +85,8 @@ Thêm **IP1–IP2, SP1–SP2, KT1–KT2**: identity expected-win objective và s
 
 ## Nền tảng Reward Modeling — 03/12/2026
 
-Thêm **RM1–RM6**: scalar head/score contract, ranking và tie likelihood, calibration/ensemble uncertainty, selection/optimization pressure, multi-objective units và process/value targets. Có **6 lab CPU, 24 quiz, 18 prompt**, 9 field corrections có guard trong B6/HF2/A4. Hiện có 169 trang nội dung/167 bài có quiz, 195 code examples và 69 labs. Đã build/kiểm cú pháp; không chạy test/lab/trainer. [Báo cáo và phạm vi xác minh](REWARD_MODELING_FUNDAMENTALS_AUDIT.md).
+Thêm **RM1–RM6**: scalar head/score contract, ranking và tie likelihood, calibration/ensemble uncertainty, selection/optimization pressure, multi-objective units và process/value targets. Có **6 lab CPU, 24 quiz, 18 prompt**, 9 field corrections có guard trong B6/HF2/A4. Snapshot Reward Modeling có 169 trang nội dung/167 bài có quiz, 195 code examples và 69 labs. Đã build/kiểm cú pháp; không chạy test/lab/trainer. [Báo cáo và phạm vi xác minh](REWARD_MODELING_FUNDAMENTALS_AUDIT.md).
+
+## Nền tảng SFT và Transformer — 03/12/2026
+
+Thêm **TF1–TF3 và SF1–SF4** về architectures, attention backward, block/position geometry, conditional MLE, chat supervision, packing/reductions và adapter/evaluation contracts. Có **7 lab CPU, 28 quiz, 21 prompt** và 23 field/object edits có guard, gồm SFT GPU snippet với template/masks/source pin rõ. Hiện có 176 trang nội dung/174 bài có quiz, 202 code examples và 76 labs. Đã build/kiểm cú pháp; không chạy test/lab/trainer/template rendering. [Báo cáo và phạm vi xác minh](SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md).

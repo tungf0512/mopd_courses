@@ -1,0 +1,93 @@
+{
+  "read_date": "2026-12-03",
+  "execution": "SOURCE_TEXT_ONLY_NO_UPSTREAM_IMPORT_OR_TRAINING",
+  "repositories": [
+    {
+      "repository": "https://github.com/huggingface/trl",
+      "commit": "1e5490f9ba4ed754e1625aaad276f0d3ead3d349",
+      "files": [
+        {
+          "path": "trl/trainer/sft_trainer.py",
+          "url": "https://github.com/huggingface/trl/blob/1e5490f9ba4ed754e1625aaad276f0d3ead3d349/trl/trainer/sft_trainer.py",
+          "sections": [
+            {
+              "lines": [
+                175,
+                245
+              ],
+              "purpose": "Collator: IDs/labels/positions, packed sequence starts and varlen boundaries"
+            },
+            {
+              "lines": [
+                727,
+                810
+              ],
+              "purpose": "Model/processing class, EOS and template setup"
+            },
+            {
+              "lines": [
+                1054,
+                1085
+              ],
+              "purpose": "Assistant-only templates and supervised end-of-turn handling"
+            },
+            {
+              "lines": [
+                1422,
+                1514
+              ],
+              "purpose": "Tokenization, common prefix and assistant masks"
+            },
+            {
+              "lines": [
+                1524,
+                1549
+              ],
+              "purpose": "Build ignored labels from applicable masks"
+            },
+            {
+              "lines": [
+                1589,
+                1603
+              ],
+              "purpose": "Packing sequence lengths"
+            },
+            {
+              "lines": [
+                1678,
+                1747
+              ],
+              "purpose": "Loss routes, supervised counts and distributed scaling conditions"
+            }
+          ]
+        },
+        {
+          "path": "trl/chat_template_utils.py",
+          "url": "https://github.com/huggingface/trl/blob/1e5490f9ba4ed754e1625aaad276f0d3ead3d349/trl/chat_template_utils.py",
+          "sections": [
+            {
+              "lines": [
+                1965,
+                1983
+              ],
+              "purpose": "Fallback for an explicit custom template already containing generation markers"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "model_metadata": {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "inspected_file": "tokenizer_config.json",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/060db6499f32faf8b98477b0a26969ef7d8b9987/tokenizer_config.json",
+    "purpose": "Special-token metadata inspection only; no weights, tokenizer implementation or model execution."
+  },
+  "limits": [
+    "Only selected branches were read; no complete framework or all-backend audit.",
+    "The custom text-only pedagogical template is not the vendor tools template.",
+    "Model/tokenizer metadata and TRL pins do not lock all dependencies or certify GPU/DDP compatibility.",
+    "No model/tokenizer executable code or weights were loaded."
+  ]
+}

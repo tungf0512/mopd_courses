@@ -1,0 +1,318 @@
+[
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "lede"
+    ],
+    "old": "Bước đầu tiên để biến một base model \"chỉ biết viết tiếp\" thành một trợ lý biết trò chuyện — và kỹ thuật giúp làm điều đó với một phần rất nhỏ chi phí.",
+    "new": "SFT chọn supervised objective/data để thích nghi model; LoRA chọn dạng update tham số. Bài này giới thiệu chat template, masks và low-rank adapters; SF1–SF4 suy gradients, data/packing contracts và cách đánh giá recipe.",
+    "reason": "Separate supervised objective from parameterization."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "SFT là bước đầu tiên biến base model thành trợ lý, và LoRA là cách rẻ nhất để làm việc đó. Hiểu chat template, loss masking, và những siêu tham số thật sự quan trọng của LoRA giúp tránh các lỗi âm thầm phổ biến nhất trong fine-tuning — và hiểu vì sao LoRA \"học ít hơn nhưng quên ít hơn\".",
+    "new": "Chat SFT học các targets được chọn trên conversation đã serialize theo model contract. Full fine-tuning và LoRA là các lựa chọn update có chi phí/giới hạn khác nhau; không mặc định LoRA rẻ nhất hoặc giữ năng lực tốt nhất trong mọi setting.",
+    "reason": "Avoid universal claims about cost and forgetting."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "FW3 (lab SFT với LoRA), S6 (DPO với LoRA), U7 (RL’s Razor), O2 (SFT là behavior cloning).",
+    "new": "SF1–SF4 về conditional MLE, chat data, packing và adapter/evaluation; FW3 có source-pinned SFT example; S6/DP3 nối preference optimization.",
+    "reason": "Add learning path."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Mỗi đoạn hội thoại được viết theo một khuôn cố định với các <b>vai</b> (system, user, assistant) được đánh dấu bằng token đặc biệt. Model học rằng sau dấu hiệu \"đến lượt assistant\" thì phải trả lời. Khi dùng model, bắt buộc phải dùng <b>đúng template</b> đã dùng khi huấn luyện — sai template thì chất lượng giảm rõ rệt (nhớ lại Bài U1: Qwen2.5 base phản ứng khác nhau tuỳ template).",
+    "new": "Chat template serialize roles/content thành định dạng model đã được huấn luyện hoặc thích nghi. Training/inference cần compatible tokenizer/template/generation prefix; một model có thể học nhiều formats theo recipe. Không có template universal, và quality effect của mismatch cần đo theo task. SF2 theo actual token spans, EOS/EOT và tool contract.",
+    "reason": "Replace absolute template rule with conditioning contract."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Ta không muốn model học cách viết CÂU HỎI của người dùng, mà chỉ học cách TRẢ LỜI. Vì vậy loss cross-entropy (Bài F2) chỉ được tính trên các token của assistant; các token của prompt được \"che\" (mask) khỏi loss. Đây là một chi tiết nhỏ nhưng rất hay bị cài sai.",
+    "new": "Một recipe chat SFT thường bỏ direct loss trên system/user context và chấm assistant targets. Full-sequence, completion-only và assistant-only là các objective choices khác nhau, không là định nghĩa mọi SFT. Mask prompt target không detach prompt representations: answer loss vẫn có thể học qua context. SF1/SF2 suy và chỉ rõ spans/shift.",
+    "reason": "Clarify optional supervision policy and gradient paths."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Nghiên cứu <b>LIMA</b> (Zhou và cộng sự, 2023) cho thấy chỉ khoảng <b>1.000 ví dụ được chọn lọc kỹ</b> đã đủ để có một trợ lý rất tốt. Nhóm tác giả gọi đây là \"giả thuyết căn chỉnh bề mặt\": hầu hết kiến thức đến từ pretraining, còn SFT chủ yếu dạy <b>định dạng và phong cách</b> trả lời. Ý tưởng này rất gần với những gì ta thấy ở RLVR (Chương C1, Bài U5): post-training thường \"đánh thức\" năng lực có sẵn hơn là tạo ra năng lực mới.",
+    "new": "LIMA (Zhou et al., 2023) nghiên cứu instruction tuning trên một tập khoảng 1.000 demonstrations được chọn lọc và nêu superficial alignment hypothesis trong setting đó. Kết quả hỗ trợ quan tâm chất lượng/diversity và base capabilities; không chứng minh mọi SFT chỉ học style, không học kiến thức mới hoặc 1.000 examples luôn đủ. SF2/SF4 nêu data/budget/evaluation contracts để kiểm các giả thuyết ấy.",
+    "reason": "Scope the empirical small-data hypothesis."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Fine-tune toàn bộ model tốn rất nhiều bộ nhớ (khoảng 16 byte cho mỗi tham số khi dùng Adam — Bài S1). <b>LoRA</b> (Hu và cộng sự, 2021) dựa trên một quan sát: phần <b>thay đổi</b> của trọng số khi fine-tune thường có <b>hạng thấp</b> (Bài B1). Vậy thì chỉ cần học phần thay đổi đó dưới dạng tích của hai ma trận \"gầy\".",
+    "new": "Full fine-tuning cập nhật nhiều Parameters và có thể tốn optimizer/gradient memory lớn; S1 tách các accounting assumptions. LoRA parameterize update của selected matrices bằng tích hạng thấp trong khi giữ base frozen. Đây là một constraint/modeling choice hữu ích trong nhiều settings, không là định luật mọi task đều có update rank thấp hoặc mọi memory component giảm cùng trainable count.",
+    "reason": "Scope rank hypothesis and memory accounting."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      10,
+      "intuition"
+    ],
+    "old": "Giống dán một lớp \"phim điều chỉnh màu\" mỏng lên một bức ảnh thay vì vẽ lại cả bức. Sau khi huấn luyện, có thể cộng thẳng $BA$ vào $W_0$ — khi chạy thật không chậm thêm chút nào.",
+    "new": "LoRA học một update ΔW=(α/r)BA trên các modules được chọn. Ở eval với cùng linear-map conventions và dropout tắt, có thể merge vào W0 để bỏ extra adapter branches; dtype, quantization và serving route còn ảnh hưởng equality/latency. SF4 suy gradients/init và merge conditions; không bảo đảm mọi runtime không có overhead.",
+    "reason": "Include scaling and conditions for merge."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      15,
+      "items"
+    ],
+    "old": [
+      "<b>Learning rate:</b> LoRA thường cần learning rate <i>cao hơn</i> fine-tune toàn phần khoảng một bậc độ lớn (ví dụ 1e-4 tới 2e-4 so với 1e-5), vì chỉ học một phần nhỏ tham số khởi đầu từ 0.",
+      "<b>Gắn vào lớp nào:</b> gắn LoRA vào mọi lớp tuyến tính (<code>target_modules=\"all-linear\"</code>, như lab FW3) thường tốt hơn chỉ gắn vào query/value như bản gốc.",
+      "<b>Hạng r và α:</b> r từ 8 tới 64 là phổ biến; α/r điều chỉnh độ lớn hiệu dụng của phần cập nhật — đổi r thì thường cần xem lại learning rate.",
+      "<b>Khi nào LoRA không đủ:</b> khi nhiệm vụ đòi hỏi thay đổi lớn (học một ngôn ngữ mới, kiến thức mới nhiều), phần cập nhật không còn hạng thấp và LoRA tụt lại so với fine-tune toàn phần."
+    ],
+    "new": [
+      "<b>Learning rate:</b> tune theo data/model/optimizer/steps và adapter parameterization; một số recipes dùng LR cao hơn full tuning, không có hệ số ×10 universal.",
+      "<b>Target modules:</b> Q/V-only và all-linear có trainable count, capacity và budget khác nhau; chọn bằng validation, không gọi all-linear luôn tốt hơn.",
+      "<b>Rank/scaling:</b> ghi r, α/r hoặc scaling variant, initialization/dropout và actual modules. Rank giới hạn dạng matrix update, không trực tiếp giới hạn norm hay KL.",
+      "<b>Khi LoRA chưa đạt mục tiêu:</b> kiểm data/labels/coverage/optimization và budget; không suy intrinsic rank hoặc khả năng học kiến thức chỉ từ tên task. So full/PEFT theo quality, retention và cost."
+    ],
+    "reason": "Replace unsupported universal hyperparameter/capacity rules with measurable choices."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      18,
+      "items",
+      0
+    ],
+    "old": "SFT dạy định dạng và làm theo chỉ dẫn; cần đúng chat template và loss masking chỉ trên phần trả lời.",
+    "new": "Chat SFT tối ưu targets theo data/template contract; assistant-only là một lựa chọn. Mask/shift/context và generation evaluation đều cần khai báo.",
+    "reason": "Align summary with supervised target scope."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      18,
+      "items",
+      1
+    ],
+    "old": "LoRA: $W_0$ đóng băng, học $BA$ hạng thấp với B khởi tạo bằng 0; learning rate thường cao hơn fine-tune toàn phần khoảng một bậc; nên gắn vào mọi lớp tuyến tính.",
+    "new": "LoRA giữ selected base weights frozen và học low-rank factors với scaling/init cụ thể. Rank/modules/LR cần chọn theo validation; merge và memory benefits có conditions.",
+    "reason": "Remove blanket learning-rate and target-module recommendation."
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "Trong mô hình sinh (decoder), token chỉ được nhìn về QUÁ KHỨ: ta đặt các điểm số ở \"tương lai\" thành $-\\infty$ trước softmax (<b>causal mask</b>). Lưu ý: ma trận điểm số cỡ $L\\times L$ nên bộ nhớ/tính toán tăng theo $O(L^2)$ với độ dài $L$ — đây là nút thắt của context dài.",
+    "new": "Trong causal decoder, query ở input position i đọc keys j≤i; logit ấy thường dự đoán target i+1. Mask future scores trước softmax. Dense full attention tạo ma trận query×key và có compute bậc hai theo length khi hai trục cùng tăng; backend fused có thể tránh lưu toàn matrix. TF1/TF2 tách architectures, target shifts và backward/numerics.",
+    "reason": "Clarify current-token visibility and dense-memory assumption."
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Truy vấn \"hướng về trục thứ nhất\" nên chú ý nhiều vào $k_1$ và $k_3$ (cùng có thành phần thứ nhất bằng 1), ít vào $k_2$. Nhưng $k_2$ vẫn nhận gần 20% trọng số — attention không bao giờ \"tắt hẳn\" một vị trí trừ khi bị mask.",
+    "new": "Trong ví dụ, q hợp với k1/k3 hơn k2 nhưng k2 vẫn có weight dương. Về toán, softmax trên finite unmasked logits cho probabilities dương; masking, dropout, sparse-attention variants hoặc floating-point underflow có thể tạo zeros. Không biến property của dense mathematical softmax thành mọi attention implementation.",
+    "reason": "State positivity with numerical/algorithm assumptions."
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      24,
+      "items",
+      4
+    ],
+    "old": "Attention đẳng biến với hoán vị nên cần mã hoá vị trí; trọng số attention không phải lời giải thích đáng tin cho dự đoán.",
+    "new": "Unmasked attention không position information là permutation-equivariant; causal mask đã mang order asymmetry. Positional choices như RoPE bổ sung geometry cụ thể; attention maps chưa là causal explanations.",
+    "reason": "Make summary consistent with the existing qualified body."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "<b>Post-norm</b> (Transformer gốc): norm SAU residual — khó train khi rất sâu. <b>Pre-norm</b>: norm TRƯỚC khi vào sublayer ($x+\\text{Sublayer}(\\text{Norm}(x))$) — giữ một \"đường cao tốc\" residual sạch, ổn định hơn nhiều, nên gần như mọi LLM hiện đại (GPT-3, LLaMA) đều dùng pre-norm.",
+    "new": "Post-norm đặt normalization sau residual; pre-norm dùng h+F(N(h)), có direct identity term trong Jacobian. Các analyses/experiments ở setting cụ thể giải thích khác biệt optimization; không suy mọi pre-norm luôn ổn định hơn, không cần warmup hoặc mọi LLM cùng recipe. TF3 suy hai Jacobians và norms theo đúng assumptions.",
+    "reason": "Scope pre/post-norm optimization claims."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Attention tự nó KHÔNG biết thứ tự token, nên phải bơm thông tin vị trí. Bản gốc dùng sóng sin cộng vào embedding. <b>RoPE</b> (Rotary Position Embedding) thì XOAY vector q, k một góc phụ thuộc vị trí.",
+    "new": "Unmasked attention không có positional information là permutation-equivariant; causal mask đã tạo một dạng bất đối xứng theo thứ tự. Nhiều architectures còn dùng learned/sinusoidal positions hoặc RoPE để biểu diễn vị trí/khoảng cách rõ hơn. RoPE xoay Q/K theo positions; TF3 suy relative identity và cache coordinate contract.",
+    "reason": "Avoid universal positional-encoding necessity claim for every causal model."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      5,
+      "intuition"
+    ],
+    "old": "Cổng cho phép mạng điều tiết thông tin đi qua mượt hơn; thực nghiệm cho perplexity tốt hơn ReLU/GELU. LLaMA dùng chiều ẩn $\\tfrac{2}{3}\\cdot 4d$ để giữ số tham số tương đương.",
+    "new": "Gating phối hợp hai projected feature branches. Shazeer (2020) báo improvements của một số GLU variants trong experiments T5 cụ thể; không là universal activation ranking. Chọn hidden width khoảng 8D/3 so với ordinary width 4D giúp match matrix parameter budget, rồi làm tròn theo architecture/kernel.",
+    "reason": "Separate empirical activation results from parameter-count identity."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      25,
+      "x"
+    ],
+    "old": "<b>\"Perplexity thấp hơn luôn nghĩa là mô hình tốt hơn\":</b> chỉ đúng khi cùng tokenizer và cùng dữ liệu kiểm tra; và perplexity không đo được việc làm theo chỉ dẫn hay suy luận. <b>\"Temperature 0 là tất định\":</b> không, xem F8.8. <b>\"Beam search luôn cho câu tốt hơn sampling\":</b> với văn bản mở, beam search dễ sinh câu lặp và nhạt. <b>\"Có thể tính log-prob ở bất kỳ temperature nào\":</b> trong RL, log-prob phải khớp với phân phối đã dùng để lấy mẫu.",
+    "new": "<b>Perplexity:</b> thấp hơn nghĩa tốt hơn theo token likelihood khi data/tokenizer/masks/reduction cùng protocol; chưa bảo đảm instruction following hoặc task quality. <b>Temperature 0:</b> không bảo đảm mọi backend/batching tất định. <b>Decoding:</b> beam/sampling phù hợp tùy task. <b>RL log-probs:</b> phải gắn với đúng distribution lấy mẫu. SF1–SF4 tách supervised metric, generation và update contracts.",
+    "reason": "Avoid interpreting same-tokenizer perplexity as general quality guarantee."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      2
+    ],
+    "old": "Perplexity $=e^{\\text{CE}}$; so sánh giữa các tokenizer phải dùng bit/byte.",
+    "new": "Perplexity=exp(mean token NLL) theo masks/reduction đã định. Khi so tokenizers, có thể dùng bits/byte với cùng text/byte/preprocessing convention; không so raw per-token perplexities như cùng đơn vị.",
+    "reason": "State common-data requirements for cross-tokenizer units."
+  },
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Một <b>mô hình ngôn ngữ lớn</b> (LLM) về bản chất chỉ làm một việc: <b>đoán token tiếp theo</b>. Nhưng khi được huấn luyện trên hàng nghìn tỉ token với hàng tỉ tham số, việc \"chỉ đoán từ tiếp theo\" buộc mô hình phải học ngữ pháp, kiến thức, và cả một mức độ suy luận nhất định — vì đó là những thứ cần để đoán đúng.",
+    "new": "Bài này xây một autoregressive decoder-only LM, tối ưu next-token likelihood theo prefix. Transformer còn có encoder/encoder–decoder và masked objectives khác; TF1 phân biệt chúng. Dữ liệu/scale có thể hỗ trợ nhiều capabilities, nhưng objective next-token tự nó không chứng minh reasoning hoặc factual correctness của mọi model.",
+    "reason": "Scope this implementation to autoregressive models."
+  },
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      11,
+      "items",
+      0
+    ],
+    "old": "LLM phân rã xác suất câu thành tích xác suất từng token; huấn luyện bằng cross-entropy trên mọi vị trí song song.",
+    "new": "Autoregressive LM trong bài factorize sequence theo next-token conditionals; teacher forcing tính nhiều positions trong một causal forward.",
+    "reason": "Distinguish model family from all LLM architectures."
+  },
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      11,
+      "items",
+      1
+    ],
+    "old": "Kiến trúc: token → embedding + vị trí → N khối (attention causal + MLP, residual, pre-norm) → norm → LM head tied → softmax.",
+    "new": "TinyGPT giảng dạy chọn token/position embeddings, causal attention, MLP, residual/pre-norm và tied LM head; upstream models có thể chọn khác.",
+    "reason": "Scope tied/pre-norm architecture to the actual educational model."
+  },
+  {
+    "lesson_id": "fw-post",
+    "path": [
+      "blocks",
+      11
+    ],
+    "old": {
+      "t": "gpulab",
+      "title": "Lab 1 — SFT một base model bằng LoRA",
+      "file": "sft_lora.py",
+      "goal": "Biến Qwen2.5-0.5B (base, chỉ biết viết tiếp) thành một mô hình biết hội thoại bằng SFT với LoRA trên bộ dữ liệu Capybara.",
+      "env": "python3 -m venv ~/venvs/trl\nsource ~/venvs/trl/bin/activate\npip install torch --index-url https://download.pytorch.org/whl/cu130\npip install \"trl[vllm]\" peft datasets accelerate",
+      "run": "python sft_lora.py\naccelerate launch --num_processes 8 sft_lora.py",
+      "code": "from datasets import load_dataset\nfrom peft import LoraConfig\nfrom trl import SFTConfig, SFTTrainer\n\nds = load_dataset(\"trl-lib/Capybara\", split=\"train\")          # cot \"messages\": hoi thoai nhieu luot\n\ncfg = SFTConfig(\n    output_dir=\"qwen0.5b-sft-lora\",\n    max_length=1024,                     # cat chuoi dai hon 1024 token\n    per_device_train_batch_size=8,\n    gradient_accumulation_steps=2,       # batch hieu dung = 8 x so GPU x 2 (Bai P4)\n    learning_rate=2e-4,                  # LoRA thuong dung LR cao hon full fine-tune\n    max_steps=300,\n    logging_steps=20,\n    bf16=True,\n    report_to=\"none\",\n)\nlora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,\n                  target_modules=\"all-linear\", task_type=\"CAUSAL_LM\")      # Bai B4\n\ntrainer = SFTTrainer(model=\"Qwen/Qwen2.5-0.5B\", args=cfg, train_dataset=ds, peft_config=lora)\ntrainer.model.print_trainable_parameters()\ntrainer.train()\ntrainer.save_model()",
+      "map": [
+        {
+          "s": "FW3.2 · Dữ liệu",
+          "d": "Capybara có cột <code>messages</code>; SFTTrainer tự áp chat template của Qwen và token hoá."
+        },
+        {
+          "s": "Bài B4 · LoRA",
+          "d": "<code>target_modules=\"all-linear\"</code> gắn LoRA vào mọi lớp tuyến tính; <code>r=16, lora_alpha=32</code> nghĩa là hệ số tỉ lệ α/r = 2. <code>print_trainable_parameters</code> cho thấy chỉ khoảng một phần trăm tham số được huấn luyện."
+        },
+        {
+          "s": "Bài P4 · Nhiều GPU",
+          "d": "Cùng một script chạy trên 1 GPU bằng <code>python</code>, hoặc 8 GPU bằng <code>accelerate launch --num_processes 8</code> (DDP). Batch hiệu dụng tăng theo số GPU."
+        }
+      ],
+      "expect": "Loss huấn luyện giảm đều qua các lần log. Thư mục <code>qwen0.5b-sft-lora</code> chứa adapter LoRA (vài chục MB) chứ không phải toàn bộ mô hình."
+    },
+    "new": {
+      "t": "gpulab",
+      "title": "Lab 1 — SFT một base model bằng LoRA",
+      "file": "sft_lora.py",
+      "goal": "Minh họa chat SFT với LoRA trên Qwen2.5-0.5B base, text-only template có assistant generation spans/EOT rõ. Model/TRL source được ghim; code chưa chạy GPU hoặc xác minh mọi dependencies.",
+      "env": "pip install \"git+https://github.com/huggingface/trl.git@1e5490f9ba4ed754e1625aaad276f0d3ead3d349\" peft datasets accelerate",
+      "run": "python sft_lora.py\naccelerate launch --num_processes 8 sft_lora.py",
+      "code": "\"\"\"Text-only educational GPU recipe; not executed or dependency-certified here.\"\"\"\nfrom datasets import load_dataset\nfrom peft import LoraConfig\nfrom transformers import AutoTokenizer\nfrom trl import SFTConfig, SFTTrainer\n\nname = \"Qwen/Qwen2.5-0.5B\"\nrevision = \"060db6499f32faf8b98477b0a26969ef7d8b9987\"\ntok = AutoTokenizer.from_pretrained(name, revision=revision)\n# Pedagogical text-only ChatML contract, not the vendor's full tools template.\n# Both marker tokens are in the inspected tokenizer metadata. EOT is supervised.\ntok.chat_template = (\n    \"{% for message in messages %}\"\n    \"{{ '<|im_start|>' + message['role'] + '\\n' }}\"\n    \"{% if message['role'] == 'assistant' %}{% generation %}\"\n    \"{{ message['content'] + '<|im_end|>' }}{% endgeneration %}\"\n    \"{% else %}{{ message['content'] + '<|im_end|>' }}{% endif %}\"\n    \"{{ '\\n' }}{% endfor %}\"\n    \"{% if add_generation_prompt %}{{ '<|im_start|>assistant\\n' }}{% endif %}\"\n)\nds = load_dataset(\"trl-lib/Capybara\", split=\"train\")\n\n\ndef text_only(example):\n    messages = example[\"messages\"]\n    return bool(messages) and any(m[\"role\"] == \"assistant\" for m in messages) and all(\n        m[\"role\"] in {\"system\", \"user\", \"assistant\"}\n        and isinstance(m[\"content\"], str) and not m.get(\"tool_calls\") for m in messages\n    )\n\n\nds = ds.filter(text_only)  # Record accepted/rejected counts in a real experiment.\ncfg = SFTConfig(\n    output_dir=\"qwen0.5b-sft-lora\",\n    model_init_kwargs={\"revision\": revision},\n    eos_token=\"<|im_end|>\",\n    max_length=1024,  # Cutoff policy must be audited for remaining assistant targets.\n    assistant_only_loss=True,\n    completion_only_loss=False,  # This is a conversational LM dataset.\n    packing=False,\n    loss_type=\"nll\",\n    per_device_train_batch_size=8,\n    gradient_accumulation_steps=2,  # Count supervised tokens, not just rows, for loss units.\n    learning_rate=2e-4,  # Illustrative, not a validated best LR.\n    max_steps=300,\n    logging_steps=20,\n    bf16=True,\n    report_to=\"none\",\n)\nlora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,\n                  target_modules=\"all-linear\", task_type=\"CAUSAL_LM\")\ntrainer = SFTTrainer(model=name, processing_class=tok, args=cfg,\n                     train_dataset=ds, peft_config=lora)\ntrainer.model.print_trainable_parameters()\ntrainer.train()\ntrainer.save_model()\ntok.save_pretrained(cfg.output_dir)  # Save the explicit template with the adapter artifact.\n",
+      "map": [
+        {
+          "s": "SF2 · Dữ liệu/template",
+          "d": "Giữ conversations text-only system/user/assistant, khai báo template sư phạm có generation spans; không mô phỏng vendor tools template. EOT nằm trong supervised assistant span, PAD vẫn theo validity."
+        },
+        {
+          "s": "SF4 · Parameterization",
+          "d": "r=16,α=32 là config minh họa với original scaling; actual target modules/trainable count cần inspect. Không gán quality/memory outcome từ tỷ lệ Parameters."
+        },
+        {
+          "s": "SF3 · Loss/budget",
+          "d": "assistant_only_loss=True, completion_only_loss=False, packing=False và nll được khai báo. Row batch/accumulation không thay accounting supervised targets và step/reduction semantics."
+        },
+        {
+          "s": "Checkpoint",
+          "d": "Lưu cả adapter và tokenizer/template; model/tokenizer revision được ghim. Source pin không lock mọi dependencies hoặc chứng nhận multi-GPU/runtime compatibility."
+        }
+      ],
+      "expect": "Chưa có learning curve, VRAM/throughput hoặc generation quality được đo. Trước run thực cần inspect rendered labels/cutoff/splits, giữ validation/evaluation riêng và kiểm artifact adapter+template; không kỳ vọng train loss giảm đơn điệu hoặc một kích thước checkpoint cố định."
+    },
+    "reason": "Make educational SFT recipe explicit about template/masks/termination and source/runtime scope."
+  }
+]

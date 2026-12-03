@@ -1,0 +1,65 @@
+{
+  "snapshot": "v5-sft-transformer-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "url": "https://arxiv.org/html/1706.03762v7",
+      "scope": "Section 3.1–3.5: architectures, self/cross attention, FFN and embedding/output contract."
+    },
+    {
+      "url": "https://arxiv.org/html/1810.04805v2",
+      "scope": "Section 3/3.1: encoder and corrupted-input masked language modeling, not autoregressive likelihood."
+    },
+    {
+      "url": "https://arxiv.org/html/2002.04745v1",
+      "scope": "Section 3 selected initialization/normalization passages; own pre/post Jacobian derivations do not extend the theory to arbitrary models."
+    },
+    {
+      "url": "https://arxiv.org/html/1910.07467v1",
+      "scope": "Section 4 core RMS formula/invariances; own epsilon-aware Jacobian/null-direction algebra."
+    },
+    {
+      "url": "https://arxiv.org/html/2002.05202v1",
+      "scope": "Section 2 GLU formulas and width/parameter-budget matching."
+    },
+    {
+      "url": "https://arxiv.org/html/2104.09864v5",
+      "scope": "Section 3.2 2D/general rotary formulation; own finite-angle/cache-contract examples."
+    },
+    {
+      "url": "https://arxiv.org/html/2106.09685v2",
+      "scope": "Section 4.1–4.2: low-rank update, factor initialization/scaling and merge; own VJP/factor/composition algebra."
+    },
+    {
+      "url": "https://arxiv.org/html/2305.14314v1",
+      "scope": "Sections 2–3 selected storage/compute/frozen-base gradient passages; no quantization benchmark reproduction."
+    },
+    {
+      "url": "https://arxiv.org/html/2305.11206v1",
+      "scope": "Hypothesis and small curated-data/evaluation framing; no universal small-data or style-only conclusion."
+    },
+    {
+      "url": "https://arxiv.org/html/2203.02155v1",
+      "scope": "Previously read Methods/SFT demonstration framing, reused as supervised-learning context."
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html",
+      "scope": "Boolean masks, dropout_p and numerical/backend contract; no local backend execution."
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html",
+      "scope": "Logit inputs, ignore_index and reduction; no training call."
+    },
+    {
+      "url": "https://huggingface.co/docs/transformers/chat_templating",
+      "scope": "Serialization/generation prompt and special-token contract."
+    },
+    {
+      "url": "https://huggingface.co/docs/trl/sft_trainer",
+      "scope": "Data formats, assistant-only/completion-only, generation markers and packing overview; mutable docs distinguished from exact source pin."
+    }
+  ],
+  "own_derivations": "Tensor/visibility examples; analytic attention VJP and equal-value/single-key cases; norm/residual/RoPE algebra; masked CE/context gradient; span/packing/reduction accounting; LoRA factor VJP, composition and merge examples.",
+  "execution": "NO_TESTS_LABS_BROWSER_TRAINING_UPSTREAM_IMPORTS_OR_TEMPLATE_RENDERING",
+  "limits": "Selected passages and source text only. No exhaustive scientific certification, architecture/trainer reproduction, runtime compatibility or measured training/retention quality."
+}

@@ -29,5 +29,7 @@
   "source_review": "Selected primary passages and pinned official RewardTrainer source were read. Finite examples/derivations were authored. No exhaustive scientific certification, neural RM training, benchmark reproduction or full-video review.",
   "implementation_source_pin": "1e5490f9ba4ed754e1625aaad276f0d3ead3d349",
   "dependency_limit": "No dependency installation, complete dependency lock or runtime compatibility certification. Model-class pooling/position handling is not verified by trainer source alone.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not this Reward Modeling update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this Reward Modeling update.",
+  "superseded_by": "v5-sft-transformer-2026-12-03",
+  "current_release_status": "../sft_transformer_v5/release_status.json"
 }

@@ -1,6 +1,6 @@
 # Rà soát nền tảng PPO và GRPO — 03/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 169 trang nội dung/167 bài có quiz; xem [nền tảng Reward Modeling](REWARD_MODELING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 176 trang nội dung/174 bài có quiz; xem [nền tảng SFT/Transformer](SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-ppo-grpo-foundations-2026-12-03`. Baseline: commit `bbeb6b4`, 149 mục điều hướng, 147 trang nội dung và 145 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab, DDP hoặc training** theo yêu cầu.
 

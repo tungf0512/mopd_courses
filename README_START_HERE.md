@@ -4,9 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **169 trang nội dung**, bộ đếm **167 bài có quiz**, gồm R5–R14, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2 và **RM1–RM6 về Reward Modeling**. Xem [rà soát mới nhất](docs/REWARD_MODELING_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **176 trang nội dung**, bộ đếm **174 bài có quiz**, gồm các nhánh RL/RLHF/distillation/preference optimization/Reward Modeling và **TF1–TF3 về Transformer, SF1–SF4 về SFT**. Xem [rà soát mới nhất](docs/SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md).
 
-Đợt Reward Modeling thêm **6 bài, 6 lab CPU, 24 câu quiz và 18 prompt Learning Studio**, cùng 9 field corrections có guard trong B6/HF2/A4. Nội dung nối scalar head và scoring contract, ranking/tie likelihood, uncertainty/calibration, optimization pressure, multi-objective và process/value targets. Video Nathan Lambert vẫn gắn vào 43 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
+Đợt SFT/Transformer thêm **7 bài, 7 lab CPU, 28 câu quiz và 21 prompt Learning Studio**, cùng 23 field/object edits có guard trong B4/F6/F7/F8/N5/FW3. Nội dung nối architecture/backward/block geometry với conditional MLE, chat spans, packing/reductions và LoRA/QLoRA. Video Nathan Lambert vẫn gắn vào 43 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
 
 Đợt [nền tảng PPO/GRPO](docs/PPO_GRPO_FUNDAMENTALS_AUDIT.md) trước đó thêm 5 bài, 5 lab, 20 câu quiz, 15 prompt và 64 chỉnh sửa có guard, từ performance difference/clipping tới group statistics, KL graph và loss weighting.
 

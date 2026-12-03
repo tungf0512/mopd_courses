@@ -55,3 +55,7 @@ Sau DP1–DP5, học IP1–IP2/SP1–SP2/KT1–KT2 để so objectives và loạ
 ## Reward Modeling
 
 Sau HF2, học RM1–RM6 để nối scorer implementation với loại nhãn và downstream decisions. Sáu [lab hữu hạn](../../labs/reward_modeling_v5/) có head/pooling, PL/ties, ensemble entropy, rare-exploit selection, criterion units và process reductions. Hãy tự suy trước khi thực hành; đợt cập nhật này chưa chạy các labs. [Audit, nguồn và giới hạn](../REWARD_MODELING_FUNDAMENTALS_AUDIT.md).
+
+## SFT và Transformer
+
+Sau F6/F7 học TF1–TF3 để theo architectures, attention VJP và block geometry; sau B4/F8 học SF1–SF4 để suy supervised targets, chat spans, packing/counts và PEFT contracts. Bảy [lab hữu hạn](../../labs/sft_transformer_v5/) chỉ là code tham chiếu, chưa chạy trong đợt cập nhật. FW3 giữ GPU recipe có template/model/source pin riêng, chưa có runtime/quality outcome. [Audit và giới hạn](../SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md).

@@ -72,3 +72,7 @@ Read statically / executed locally / upstream integration status:
 ```
 
 Nộp source note cùng một failure case mới và mapping về công thức trong bài, không chỉ screenshot command thành công. Bộ source pins máy đọc được nằm trong `curriculum_data/implementation_v5/source_pins.json`.
+
+## SFTTrainer: supervision và packing theo source pin
+
+TF1–TF3/SF1–SF4 bổ sung graph và objective trước khi đọc framework. Đợt này đọc selected branches của [TRL SFTTrainer tại `1e5490f`](https://github.com/huggingface/trl/blob/1e5490f9ba4ed754e1625aaad276f0d3ead3d349/trl/trainer/sft_trainer.py): common-prefix/token spans, applicable masks→ignored labels, per-sequence packing boundaries và valid-token denominator. Custom template chứa generation markers có fallback trong helper đã ghim. [Ranges/model metadata pin](../../curriculum_data/sft_transformer_v5/source_pins.json) · [Audit](../SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md). Không import trainer, render template hoặc chạy upstream; không thay pin nanochat/verl lịch sử ở các phần trên.

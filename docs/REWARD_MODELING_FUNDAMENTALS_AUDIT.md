@@ -1,5 +1,7 @@
 # Rà soát nền tảng Reward Modeling — 03/12/2026
 
+> Hồ sơ đợt RM1–RM6. Bản hiện tại có 176 trang nội dung/174 bài có quiz; xem [nền tảng SFT/Transformer](SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+
 Snapshot: `v5-reward-modeling-2026-12-03`. Baseline: commit `6dc6009`, 165 mục điều hướng, 163 trang nội dung và 161 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab hoặc trainer** theo yêu cầu.
 
 ## Phạm vi và khoảng trống

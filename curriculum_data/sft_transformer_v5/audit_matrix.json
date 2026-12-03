@@ -1,0 +1,51 @@
+[
+  {
+    "lesson_id": "tf-architectures",
+    "prior_coverage": "F6 self/cross; F7 shapes/tying; N5 causal TinyGPT.",
+    "gap": "No connected encoder/decoder/seq2seq information/target contract or tied-parameter gradient interpretation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Trace rectangular cross shapes, masks/objectives and two tied-weight gradient paths."
+  },
+  {
+    "lesson_id": "tf-attention-backward",
+    "prior_coverage": "F6 forward/masks/cache and B7 generic softmax gradient.",
+    "gap": "No full attention VJP chain or equal-values/single-key/empty-row backward interpretation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive dV,dP,dS,dQ,dK,dX with fixed-mask assumptions."
+  },
+  {
+    "lesson_id": "tf-block-geometry",
+    "prior_coverage": "F5/F7 norm/residual/SwiGLU/RoPE overview and cache lab.",
+    "gap": "No residual-Jacobian, epsilon-aware norm/null-direction or detailed rotary worked derivations.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive pre/post/J_RMS, compute norm shift/rotation fixtures and FFN counts."
+  },
+  {
+    "lesson_id": "sft-objective",
+    "prior_coverage": "B4 chat masking; F8/N5 shifting, teacher forcing and CE.",
+    "gap": "No dedicated conditional MLE/mask-gradient derivation or context-gradient counterexample.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute CE/shift bits and explain prompt can receive gradient without direct prompt loss."
+  },
+  {
+    "lesson_id": "sft-data",
+    "prior_coverage": "B2 token/template contract; B4 LIMA/assistant loss; HF1 data provenance.",
+    "gap": "No integrated role/tool span, boundary divergence, truncation/empty-target and supervised-mixture contract.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Trace IDs/labels across roles/cutoff and specify task-aligned data/splits."
+  },
+  {
+    "lesson_id": "sft-packing",
+    "prior_coverage": "N5 TinyGPT; source walkthrough asks about BOS; PG5 general reductions.",
+    "gap": "No SFT-specific independent-pack information/target/position derivation and token-count source map.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Draw block visibility and shifted boundary bits; compute token/example/accumulation means."
+  },
+  {
+    "lesson_id": "sft-adapters",
+    "prior_coverage": "B4 LoRA rank/init and norm counterexample, empirical forgetting scope.",
+    "gap": "No full LoRA VJP/frozen-base graph/memory/QLoRA/merge/evaluation contract.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive factor gradients, zero-init/merge/composition and compare quality/retention/cost."
+  }
+]
