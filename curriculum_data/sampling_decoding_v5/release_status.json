@@ -35,5 +35,7 @@
   "source_review": "Selected primary papers,versioned PyTorch2.15 docs,dated Transformers docs and pinned logits_process.py source were read. Finite probability/tree/cost records were authored;no exhaustive scientific certification,all-backend audit or experiment reproduction.",
   "api_contracts": "api_contracts.json",
   "dependency_limit": "New labs and corrected F8 helper use standard library;no dependencies installed. Docs/source pins are not a runtime/environment lock.",
-  "previous_pass_reports_apply_to": "Their original snapshots only;not this Sampling/Decoding update."
+  "previous_pass_reports_apply_to": "Their original snapshots only;not this Sampling/Decoding update.",
+  "superseded_by": "v5-information-theory-2026-12-03",
+  "current_release_status": "../information_theory_v5/release_status.json"
 }

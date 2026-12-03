@@ -64,14 +64,14 @@ Suite bao gồm:
 
 - Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
   bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
-- Render toàn bộ 216 trang nội dung ở desktop 1366px và mobile 390px;
+- Render toàn bộ 225 trang nội dung ở desktop 1366px và mobile 390px;
   đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
 - Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 214 bài có đủ phần giải thích và nguồn; ledger phủ 216 trang; chạy 242 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
-- Với `--live-assets`, kiểm tra mọi công thức trong 216 trang không sinh lỗi KaTeX.
+- Kiểm tra 223 bài có đủ phần giải thích và nguồn; ledger phủ 225 trang; chạy 251 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 225 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -96,21 +96,21 @@ Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` �
 
 ## Bộ đếm tiến độ đã được sửa
 
-Bộ đếm hiện có 214 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3 và SD1–SD8. Cả tử số và mẫu số dùng
+Bộ đếm hiện có 223 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8 và IT1–IT9. Cả tử số và mẫu số dùng
 cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
 glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
 reload và giới hạn 100% trên desktop/mobile.
 
 Xem [bản đồ bổ sung RL và nguồn gốc](RL_FUNDAMENTALS_AUDIT.md). Nội dung R5–R14 ở
 `source_and_tests/rl_fundamentals_content.py`; các ví dụ NumPy ở
-`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy cả 116 lab
+`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy cả 125 lab
 Python độc lập hiện có.
 
 Xem [báo cáo rà soát toàn khóa](COURSE_CONTENT_REVIEW.md) và bảng kiểm kê trước/sau trong `curriculum_data/MOPD_v5_Content_Review.csv`.
 
-## Snapshot nền tảng Sampling/Decoding
+## Snapshot nền tảng Information Theory/Entropy/CE/KL
 
-Inventory hiện có 216 trang nội dung, 214 bài có quiz, 242 ví dụ Python nhúng, 28 GPU scripts và 116 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Bản test PASS cũ không áp dụng tự động cho source mới.
+Inventory hiện có 225 trang nội dung, 223 bài có quiz, 251 ví dụ Python nhúng, 28 GPU scripts và 125 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Bản test PASS cũ không áp dụng tự động cho source mới.
 
 Nguồn VR1–VR6 ở `curriculum_data/rlvr_v5/{lessons,advanced_lessons}.md`, mapping video ở `nathan_lambert_videos.json`, lab ở `labs/rlvr_v5/`. Stage `source_and_tests/rlvr_curriculum_v5.py` chạy sau practical curriculum và trước khi tính `LEARNING_IDS`; build chỉ nhúng code, không thực thi lab. Hướng dẫn video và giới hạn xác minh ở [video guide](NATHAN_LAMBERT_VIDEO_GUIDE.md).
 
@@ -137,3 +137,5 @@ Nguồn OP1–OP3/BP1–BP3/NM1–NM3 ở `curriculum_data/optimization_backprop
 Nguồn AT1–AT3/PE1–PE2/KV1–KV3 ở `curriculum_data/attention_position_cache_v5/{attention,positions,cache}.md`, lab ở `labs/attention_position_cache_v5/`. Stage `source_and_tests/attention_position_cache_v5.py` chạy sau OP/BP/NM và trước `LEARNING_IDS`; chèn AT sau F6, PE sau F7, KV sau S2. Corrections có old-value guards; docs đọc theo version/date trong source review, không là xác nhận backend thực thi. [Audit và giới hạn](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md).
 
 Nguồn SD1–SD8 ở `curriculum_data/sampling_decoding_v5/{probability,algorithms,decision_systems}.md`, lab ở `labs/sampling_decoding_v5/`. Stage `source_and_tests/sampling_decoding_v5.py` chạy sau AT/PE/KV và trước `LEARNING_IDS`, chèn tám bài sau F8. Corrections có old-value guards; Transformers source pin trong `api_contracts.json` chỉ được đọc như text, không import upstream. Build nhúng code mà không chạy sampler hoặc simulation. [Audit và giới hạn](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md).
+
+Nguồn IT1–IT9 ở `curriculum_data/information_theory_v5/{foundations,divergences,measurement}.md`, lab ở `labs/information_theory_v5/`. Stage `source_and_tests/information_theory_v5.py` chạy sau SD và trước `LEARNING_IDS`, chèn chín bài sau F2. Corrections có old-value guards; API contracts là PyTorch2.15 docs được đọc, không import/call upstream. Build nhúng lab source và corrected code strings mà không thực thi. [Audit và giới hạn](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md).

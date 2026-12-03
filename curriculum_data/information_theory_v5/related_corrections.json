@@ -1,0 +1,1234 @@
+[
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Cross-entropy là hàm loss của mọi mô hình ngôn ngữ; KL divergence xuất hiện trong penalty của RLHF, trong trust region của PPO, trong distillation (OPD, MOPD) và trong định luật quên (Bài U7). Hiểu tận gốc vì sao các đại lượng này có dạng như vậy giúp bạn đọc mọi paper post-training mà không bị \"ngợp\" bởi ký hiệu — và nhận ra khi nào một lựa chọn forward hay reverse KL làm thay đổi hẳn hành vi của mô hình.",
+      "learn": [
+        "Hiểu vì sao \"lượng thông tin\" được định nghĩa bằng $-\\log p$ và đơn vị bit/nat.",
+        "Tự tính entropy, cross-entropy, KL bằng tay và kiểm chứng đẳng thức $H(p,q)=H(p)+D_{KL}$.",
+        "Suy ra MLE cho những ví dụ đơn giản và thấy MSE, cross-entropy đều là MLE.",
+        "Chứng minh KL không âm và biết cách ước lượng KL từ mẫu như trong code RL."
+      ],
+      "pre": "F1 (kỳ vọng, phân phối); biết đạo hàm cơ bản và tính chất của log.",
+      "next": "F8 (perplexity), Chương 3–4 (OPD và các ước lượng KL), Chương 6 (MOPD), B4 (SFT), B6 (Bradley–Terry là MLE), U7 (KL dự đoán mức quên)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Cross-entropy là objective phổ biến của language models;KL có nhiều vai trò trong RLHF,distillation và policy comparison.Information theory giúp định nghĩa distribution,units,support và weighting trước khi diễn giải loss.Direction/model family/optimizer quyết định kết quả;entropy hoặc reverseKL chưa là truth/quality guarantee.",
+      "learn": [
+        "Hiểu vì sao \"lượng thông tin\" được định nghĩa bằng $-\\log p$ và đơn vị bit/nat.",
+        "Tự tính entropy, cross-entropy, KL bằng tay và kiểm chứng đẳng thức $H(p,q)=H(p)+D_{KL}$.",
+        "Suy ra MLE cho những ví dụ đơn giản và thấy MSE, cross-entropy đều là MLE.",
+        "Chứng minh KL không âm và biết cách ước lượng KL từ mẫu như trong code RL."
+      ],
+      "pre": "F1 (kỳ vọng, phân phối); biết đạo hàm cơ bản và tính chất của log.",
+      "next": "F8 (perplexity), Chương 3–4 (OPD và các ước lượng KL), Chương 6 (MOPD), B4 (SFT), B6 (Bradley–Terry là MLE), U7 (KL dự đoán mức quên)."
+    }
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      2
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Từ likelihood tới cross-entropy",
+      "tex": "\\theta^{*}=\\arg\\max_\\theta \\sum_i \\log p_\\theta(y_i\\mid x_i)=\\arg\\min_\\theta \\Big[-\\tfrac{1}{N}\\sum_i \\log p_\\theta(y_i\\mid x_i)\\Big]",
+      "read": [
+        {
+          "s": "\\log p_\\theta(y_i\\mid x_i)",
+          "d": "Log xác suất model gán cho nhãn đúng $y_i$."
+        },
+        {
+          "s": "-\\tfrac{1}{N}\\sum_i \\log p_\\theta",
+          "d": "NLL trung bình — chính là cross-entropy giữa nhãn thật và phân phối dự đoán."
+        }
+      ],
+      "whole": "Cực tiểu NLL = cực tiểu cross-entropy = cực đại likelihood. Ba cách nói của cùng một việc.",
+      "intuition": "Với nhãn nhị phân Bernoulli, NLL rút gọn thành <b>binary cross-entropy</b>; với nhãn nhiều lớp categorical + softmax, nó thành <b>softmax cross-entropy</b>.",
+      "origin": "Giả định dữ liệu i.i.d. nên likelihood là TÍCH các xác suất; lấy log biến tích thành tổng, thêm dấu trừ để thành bài toán cực tiểu."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Từ likelihood tới cross-entropy",
+      "tex": "\\theta^{*}=\\arg\\max_\\theta \\sum_i \\log p_\\theta(y_i\\mid x_i)=\\arg\\min_\\theta \\Big[-\\tfrac{1}{N}\\sum_i \\log p_\\theta(y_i\\mid x_i)\\Big]",
+      "read": [
+        {
+          "s": "\\log p_\\theta(y_i\\mid x_i)",
+          "d": "Log xác suất model gán cho nhãn đúng $y_i$."
+        },
+        {
+          "s": "-\\tfrac{1}{N}\\sum_i \\log p_\\theta",
+          "d": "NLL trung bình — chính là cross-entropy giữa nhãn thật và phân phối dự đoán."
+        }
+      ],
+      "whole": "Với likelihood/data weights đã khai báo,NLL minimization tương đương MLE.Empirical categorical log-loss là CE của empirical labels;CE–KL gradient equivalence cần fixed normalized target.",
+      "intuition": "Với nhãn nhị phân Bernoulli, NLL rút gọn thành <b>binary cross-entropy</b>; với nhãn nhiều lớp categorical + softmax, nó thành <b>softmax cross-entropy</b>.",
+      "origin": "Independent observations cho likelihood product;conditional sequence likelihood có chain rule thay vì giả định tokens independent.Weights/masks/mean reductions định nghĩa objective cụ thể;IT3/IT8 phân biệt các cases."
+    }
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "<b>Entropy</b> $H(p)=-\\sum_x p(x)\\log p(x)$ đo độ bất định trung bình. <b>Cross-entropy</b> $H(p,q)=-\\sum_x p(x)\\log q(x)$ đo chi phí khi mã hoá $p$ bằng mã tối ưu cho $q$. <b>KL divergence</b> $D_{KL}(p\\Vert q)=\\sum_x p(x)\\log\\dfrac{p(x)}{q(x)}\\ge 0$ đo \"phần dư\" đó.",
+    "new": "Discrete entropy H(p)=−Σp_i logp_i,cross-entropy H(p,q)=−Σp_i logq_i và KL(p||q)=Σp_i log(p_i/q_i) cần cùng outcome space,normalization/log base/support.Zero target contributions dùng convention0;positive p tại q0 cho infinite CE/KL.Coding interpretation là ideal/asymptotic cost hoặc bound theo code contract,không mọi actual compressed file size."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      5
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Phân rã then chốt",
+      "tex": "H(p,q)=H(p)+D_{KL}(p\\Vert q)",
+      "read": [
+        {
+          "s": "H(p)",
+          "d": "Entropy của phân phối thật — hằng số với dữ liệu cố định."
+        },
+        {
+          "s": "D_{KL}(p\\Vert q)\\ge 0",
+          "d": "Luôn không âm, bằng 0 chỉ khi $q=p$."
+        }
+      ],
+      "whole": "Cross-entropy = entropy (không đổi) cộng KL. Nên cực tiểu cross-entropy CHÍNH LÀ cực tiểu KL giữa dự đoán và nhãn.",
+      "intuition": "Vì $H(p)$ cố định, huấn luyện bằng cross-entropy thực chất đang kéo phân phối dự đoán $q$ về sát phân phối thật $p$ theo nghĩa KL.",
+      "origin": "Tách $\\log\\tfrac{p}{q}=\\log p-\\log q$ trong công thức KL rồi gộp lại sẽ ra đẳng thức này."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Phân rã then chốt",
+      "tex": "H(p,q)=H(p)+D_{KL}(p\\Vert q)",
+      "read": [
+        {
+          "s": "H(p)",
+          "d": "Entropy target cố định theo variables đang optimize,khi target thật sự fixed."
+        },
+        {
+          "s": "D_{KL}(p\\Vert q)\\ge 0",
+          "d": "KL của normalized distributions không âm;bằng0 iff p=q.Support/integrability quyết định finite cases."
+        }
+      ],
+      "whole": "Trong domain mà identity được định nghĩa,CE=H(target)+KL(target||prediction).Fixed target làm hai objectives cùng gradient theo prediction,không cùng scalar value hoặc arbitrary learned-target graph.",
+      "intuition": "Target entropy có thể khác giữa tasks/teachers;raw CE khác chưa tự chứng minh matching kém hơn.Khi target cũng trainable,entropy term có thể đổi;IT3 có self-target counterexample.",
+      "origin": "Tách $\\log\\tfrac{p}{q}=\\log p-\\log q$ trong công thức KL rồi gộp lại sẽ ra đẳng thức này."
+    }
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "<b>Forward KL</b> $D(p\\Vert q)$ phạt nặng khi $q\\approx 0$ ở nơi $p\\gt 0$ → $q$ buộc phải <b>phủ mọi mode</b> (mode-covering), trải rộng, đặt cả khối lượng vào vùng trũng. <b>Reverse KL</b> $D(q\\Vert p)$ phạt nặng khi $q\\gt 0$ ở nơi $p\\approx 0$ → $q$ <b>co về một mode</b> (mode-seeking), sắc nét. MLE dùng forward KL; nhiều phương pháp variational/RL dùng reverse KL.",
+    "new": "Với target p,student q,forward KL(p||q) phạt support omission và reverse KL(q||p) phạt student mass ở teacher-zero events.Mode-covering/seeking là trực giác cho một số constrained families và optima,không guarantee mọi model hay decoder.Nếu q có thể bằngp và optimize globally,cả hai đạt0.IT4/IT5 phân biệt support,geometry và optimization scope."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      10
+    ],
+    "old": {
+      "t": "code",
+      "title": "Entropy, cross-entropy, KL và đẳng thức",
+      "lang": "Python",
+      "prompt": "<p>Cài entropy, cross-entropy, KL cho phân phối rời rạc và kiểm chứng đẳng thức $H(p,q)=H(p)+D_{KL}(p\\Vert q)$.</p>",
+      "solution": "import numpy as np\n\ndef H(p):     p=np.asarray(p); return -np.sum(p*np.log(p))\ndef CE(p,q):  p,q=np.asarray(p),np.asarray(q); return -np.sum(p*np.log(q))\ndef KL(p,q):  p,q=np.asarray(p),np.asarray(q); return np.sum(p*np.log(p/q))\n\np=[0.7,0.2,0.1]; q=[0.5,0.3,0.2]\nprint(\"H(p)      =\", round(H(p),4))\nprint(\"CE(p,q)   =\", round(CE(p,q),4))\nprint(\"H(p)+KL   =\", round(H(p)+KL(p,q),4))\nprint(\"khop:\", np.isclose(CE(p,q), H(p)+KL(p,q)))",
+      "explain": "Cross-entropy luôn bằng entropy cộng KL. Vì entropy của nhãn cố định, tối thiểu cross-entropy tương đương kéo dự đoán về sát nhãn theo KL."
+    },
+    "new": {
+      "t": "code",
+      "title": "Entropy, cross-entropy, KL và đẳng thức",
+      "lang": "Python · standard library",
+      "prompt": "<p>Định nghĩa finite-PMF entropy/CE/KL bằng natural logs,với domain validation,0log0 convention và infinite divergence khi denominator support thiếu.Không thêm epsilon rồi gọi kết quả là exact original KL.</p>",
+      "solution": "from math import inf, isclose, isfinite, log\n\n\ndef pmf(values):\n    result = [float(x) for x in values]\n    if not result or any(not isfinite(x) or x < 0 for x in result):\n        raise ValueError('Finite nonnegative probabilities required')\n    if not isclose(sum(result), 1.0, rel_tol=0, abs_tol=1e-12):\n        raise ValueError('PMF must already be normalized')\n    return result\n\n\ndef H(values):\n    p = pmf(values)\n    return -sum(x * log(x) for x in p if x > 0)\n\n\ndef CE(first, second):\n    p, q = pmf(first), pmf(second)\n    if len(p) != len(q):\n        raise ValueError('Matched outcome spaces required')\n    if any(a > 0 and b == 0 for a, b in zip(p, q)):\n        return inf\n    return -sum(a * log(b) for a, b in zip(p, q) if a > 0)\n\n\ndef KL(first, second):\n    p, q = pmf(first), pmf(second)\n    if len(p) != len(q):\n        raise ValueError('Matched outcome spaces required')\n    if any(a > 0 and b == 0 for a, b in zip(p, q)):\n        return inf\n    return sum(a * (log(a) - log(b)) for a, b in zip(p, q) if a > 0)\n\np = [.7, .2, .1]\nq = [.5, .3, .2]\nprint('H,CE,KL,H+KL:', H(p), CE(p, q), KL(p, q), H(p) + KL(p, q))\nprint('zero target coordinate:', H([1, 0]))\nprint('asymmetric support:', KL([1, 0], [.5, .5]), KL([.5, .5], [1, 0]))\n# Source only in this update;no sampler or framework is invoked.\n",
+      "explain": "Finite normalized distributions,nats và explicit zero-support conventions.Identity và gradients có assumptions riêng;code là reference chưa được thực thi trong cập nhật này."
+    }
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Claude Shannon (1948) muốn một thước đo \"độ bất ngờ\" $I(x)$ của một sự kiện thoả ba điều hợp lý: (1) sự kiện càng hiếm thì càng bất ngờ; (2) sự kiện chắc chắn ($p=1$) không mang thông tin; (3) hai sự kiện độc lập thì độ bất ngờ <b>cộng lại</b>: $I(x,y)=I(x)+I(y)$. Vì xác suất của hai sự kiện độc lập <b>nhân</b> với nhau, hàm biến tích thành tổng chính là logarit. Vậy $I(x)=-\\log p(x)$. Dùng log cơ số 2 ta đo bằng <b>bit</b>; dùng log tự nhiên ta đo bằng <b>nat</b> (PyTorch dùng nat). Tung đồng xu cân đối: $-\\log_2 0{,}5=1$ bit. Một sự kiện xác suất 1/8: 3 bit — cần 3 câu hỏi có/không để xác định.",
+    "new": "Surprisal −logp có cộng tính trên independent outcomes vì probabilities nhân nhau;regularity/scale assumptions dẫn tới logarithm.Bits dùng log2,nats dùng natural log.Một fair coin outcome cho1bit;probability1/8 có surprisal3bits,không chứng minh mọi outcome như vậy luôn được identify bằng đúng3 câu hỏi trong mọi code/tree.IT1 tách coding lengths và ideal information."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "<b>Entropy</b> là độ bất ngờ <i>trung bình</i>: $H(p)=\\mathbb{E}_{x\\sim p}[-\\log p(x)]$. <b>Cross-entropy</b> $H(p,q)=\\mathbb{E}_{x\\sim p}[-\\log q(x)]$ là độ bất ngờ trung bình khi sự thật đến từ $p$ nhưng ta \"đoán\" bằng $q$ — hay theo góc nhìn nén dữ liệu: số bit trung bình nếu mã hoá dữ liệu của $p$ bằng một bộ mã tối ưu cho $q$.",
+    "new": "Entropy là expected surprisal theo p;cross-entropy dùng logq nhưng expectation vẫn theo p.Mismatched ideal coding cost trừ optimal ideal cost cho KL,trong coding/domain assumptions tương ứng.Prefix-code rounding,block framing và physical precision có thể đổi actual length;IT1 tính một code ba symbols."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Tung một đồng xu 10 lần được 7 mặt ngửa. Log-likelihood của tham số $\\theta$ (xác suất ngửa) là $\\ell(\\theta)=7\\log\\theta+3\\log(1-\\theta)$. Đặt đạo hàm bằng 0: $7/\\theta-3/(1-\\theta)=0\\Rightarrow\\theta^*=0{,}7$ — đúng tần suất quan sát, như trực giác. Với dữ liệu liên tục và giả định nhiễu Gaussian $y=f_\\theta(x)+\\varepsilon$, log-likelihood bằng $-\\tfrac{1}{2\\sigma^2}\\sum_i(y_i-f_\\theta(x_i))^2+\\text{hằng số}$, nên MLE tương đương <b>cực tiểu MSE</b> (Bài N1). Với nhãn phân loại và mô hình softmax, MLE tương đương <b>cực tiểu cross-entropy</b>. Hai loss phổ biến nhất của ML hoá ra là một nguyên lý duy nhất.",
+    "new": "Coin data7/10 cho BernoulliMLEtheta.7 ở independent identical-trial setting.Gaussian regression với independent homoskedastic noise và variance sigma² cố định cho NLL=(1/(2sigma²))sum squared errors+constant theo regression parameters,nên cùng optimizer với MSE khi reduction/weights fixed.Nếu variance được học hoặc heteroskedastic,mục tiêu còn log-variance/weights riêng.Categorical NLL cho CE với event/target contract đã nêu ở IT3."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Bất đẳng thức Gibbs",
+      "tex": "-D_{KL}(p\\Vert q)=\\sum_x p(x)\\log\\dfrac{q(x)}{p(x)}\\;\\le\\;\\log\\sum_x p(x)\\dfrac{q(x)}{p(x)}=\\log\\sum_x q(x)=\\log 1=0",
+      "read": [
+        {
+          "s": "\\sum_x p(x)\\log(\\cdot)",
+          "d": "Kỳ vọng của một hàm log dưới $p$."
+        },
+        {
+          "s": "\\le\\log\\sum_x p(x)(\\cdot)",
+          "d": "Bất đẳng thức Jensen: vì log là hàm lõm, trung bình của log không vượt quá log của trung bình."
+        },
+        {
+          "s": "\\log 1=0",
+          "d": "Tổng xác suất của $q$ bằng 1."
+        }
+      ],
+      "whole": "Suy ra $D_{KL}(p\\Vert q)\\ge 0$, dấu bằng khi và chỉ khi $p=q$. Vì $H(p,q)=H(p)+D_{KL}(p\\Vert q)$, cross-entropy luôn lớn hơn hoặc bằng entropy.",
+      "intuition": "Đoán bằng một phân phối sai bao giờ cũng tốn thêm \"độ bất ngờ\" so với đoán bằng phân phối đúng. KL chính là phần tốn thêm đó. Khi huấn luyện LM bằng cross-entropy, phần $H(p)$ của dữ liệu là hằng số không đổi được — mọi cải thiện đều đến từ việc giảm KL giữa mô hình và dữ liệu.",
+      "origin": "Jensen (1906), Gibbs; trong lý thuyết thông tin được trình bày đầy đủ trong Cover & Thomas, Elements of Information Theory."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Bất đẳng thức Gibbs",
+      "tex": "-D(p\\Vert q)=\\sum_{i\\in S}p_i\\log\\frac{q_i}{p_i}\\leq\\log\\sum_{i\\in S}q_i\\leq0,\\qquad S=\\{i:p_i>0\\}",
+      "read": [
+        {
+          "s": "S",
+          "d": "Support p;trường hợp q0 tại positive p được tách như infiniteKL."
+        },
+        {
+          "s": "\\leq\\log\\sum_{i\\in S}q_i",
+          "d": "Jensen với log lõm và weights p."
+        },
+        {
+          "s": "\\sum_{i\\in S}q_i\\leq1",
+          "d": "q có thể có mass ngoài support p;nên không luôn equality1."
+        }
+      ],
+      "whole": "D(p||q)≥0 cho normalized PMFs.Eq case cần ratio constant trênS và không mass q ngoàiS,suy ra p=q.Finite-space CE identity theo conventions tương ứng.",
+      "intuition": "Individual log-ratios/KL contributions có thể âm;nonnegativity thuộc expected sum,không từng token.IT4 có point-mass và infinite-tail examples.",
+      "origin": "Jensen (1906), Gibbs; trong lý thuyết thông tin được trình bày đầy đủ trong Cover & Thomas, Elements of Information Theory."
+    }
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Tại prefix cố định, đặt p là actor, q là reference, ℓ=logp−logq. k1=ℓ có expectation D(p||q) dưới p nhưng từng mẫu có thể âm. k2=ℓ²/2 không âm và là một local approximation, không nói chung unbiased. k3=exp(−ℓ)−1+ℓ không âm, có expectation bằng KL nếu lấy mẫu đúng từ p và có support/chuẩn hóa phù hợp. Variance cần đo theo distributions; unbiased value chưa bảo đảm direct backward trên frozen samples có full KL gradient. DeepSeekMath Eq.4 dùng dạng k3; PG4 suy các graphs rõ ràng.",
+    "new": "Tại fixed prefix,actor p,reference q và ell=logp−logq:k1=ell unbiased value dưới p nếu finite expectation;k2=ell²/2 là local approximation;k3=exp(−ell)−1+ell không âm.Common positive support trên finite alphabet bảo đảm E_p[q/p]=1 và k3 expectation bằng KL;positive q mass ngoài support p làm identity correction khác.Variance và direct-backward gradient không suy chỉ từ unbiased value.PG4 giữ các graph paths;IT9 tách estimator và numerical/API scope."
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      26
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Thông tin của một sự kiện là $-\\log p$: hiếm thì bất ngờ, và độ bất ngờ của các sự kiện độc lập cộng lại.",
+        "Entropy là độ bất ngờ trung bình; cross-entropy là độ bất ngờ khi đoán bằng phân phối sai; KL là phần chênh lệch và luôn không âm.",
+        "MLE thống nhất các loss: nhiễu Gaussian cho MSE, nhãn phân loại cho cross-entropy.",
+        "KL không đối xứng và không phải metric. Mode-covering/seeking là trực giác cho một số constrained projections, không bảo đảm mọi model có một kiểu generation cố định; với đủ expressivity, cả hai KL cùng có minimum 0 tại target.",
+        "k3 không âm; expectation đúng cho KL cần đúng sampling distribution và support. Direct backward trên sampled values còn là một bài toán gradient riêng, xem PG4."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Thông tin của một sự kiện là $-\\log p$: hiếm thì bất ngờ, và độ bất ngờ của các sự kiện độc lập cộng lại.",
+        "Entropy/CE/KL theo declared distribution,units và support;CE−KL=H(target),fixed target mới cho gradient equivalence.",
+        "MLE cho Bernoulli/categorical và fixed-variance independent Gaussian giải thích các losses tương ứng;thay noise/targets/weights có thể đổi objective.",
+        "KL không đối xứng và không phải metric. Mode-covering/seeking là trực giác cho một số constrained projections, không bảo đảm mọi model có một kiểu generation cố định; với đủ expressivity, cả hai KL cùng có minimum 0 tại target.",
+        "k3 không âm; expectation đúng cho KL cần đúng sampling distribution và support. Direct backward trên sampled values còn là một bài toán gradient riêng, xem PG4."
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      36
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Vì sao lượng thông tin được định nghĩa bằng logarit của xác suất?",
+          "opts": [
+            "Vì log dễ tính",
+            "Vì xác suất của các sự kiện độc lập nhân với nhau, còn ta muốn độ bất ngờ của chúng cộng lại — chỉ log biến tích thành tổng",
+            "Vì log luôn dương",
+            "Vì Shannon thích log"
+          ],
+          "a": 1,
+          "exp": "Yêu cầu cộng tính cho sự kiện độc lập dẫn thẳng tới hàm logarit."
+        },
+        {
+          "q": "k3 so với k1 trong fixed-prefix KL estimation có tính chất nào?",
+          "opts": [
+            "Luôn ít variance hơn cho mọi distributions",
+            "Cả hai không lệch về giá trị dưới đúng sampling/support; k3 không âm nhưng chưa xác định đúng mọi backward",
+            "Không cần lấy mẫu",
+            "k1 luôn âm"
+          ],
+          "a": 1,
+          "exp": "Kỳ vọng và nonnegativity là các tính chất khác variance và gradient. PG4 đưa một pair có direct-k3 gradient khác reverse KL."
+        },
+        {
+          "q": "Tối thiểu cross-entropy tương đương với gì?",
+          "opts": [
+            "Tối đa entropy",
+            "Cực đại likelihood / cực tiểu KL giữa dự đoán và nhãn",
+            "Tối thiểu variance",
+            "Tối đa reward"
+          ],
+          "a": 1,
+          "exp": "Vì $H(p,q)=H(p)+KL(p\\Vert q)$ và $H(p)$ cố định, cực tiểu CE = cực tiểu KL = MLE."
+        },
+        {
+          "q": "Muốn KL(target||student) hữu hạn, điều gì cần tại event target gán probability dương?",
+          "opts": [
+            "Student phải bằng 0 ở đó",
+            "Student phải có probability dương ở đó; điều này chưa là định luật mọi generation phải phủ hết modes",
+            "Student phải luôn chọn argmax target",
+            "Không cần điều kiện support"
+          ],
+          "a": 1,
+          "exp": "Nếu target(v)>0 còn student(v)=0, hạng target(v)log[target(v)/student(v)] vô hạn. Mode-covering là trực giác phụ thuộc họ xấp xỉ và cách giải, không thay điều kiện toán này."
+        },
+        {
+          "q": "Vì sao KL được gọi là bất đối xứng?",
+          "opts": [
+            "Vì nó âm",
+            "Vì $D(p\\Vert q)\\ne D(q\\Vert p)$ nói chung",
+            "Vì nó không đo được",
+            "Vì nó bằng entropy"
+          ],
+          "a": 1,
+          "exp": "Đổi thứ tự arguments nói chung đổi giá trị KL và gradient. Các trực giác mode-covering/seeking cần assumptions về family/support và không là universal decoding guarantees."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Vì sao lượng thông tin được định nghĩa bằng logarit của xác suất?",
+          "opts": [
+            "Vì log dễ tính",
+            "Vì xác suất của các sự kiện độc lập nhân với nhau, còn ta muốn độ bất ngờ của chúng cộng lại — chỉ log biến tích thành tổng",
+            "Vì log luôn dương",
+            "Vì Shannon thích log"
+          ],
+          "a": 1,
+          "exp": "Yêu cầu cộng tính cho sự kiện độc lập dẫn thẳng tới hàm logarit."
+        },
+        {
+          "q": "k3 so với k1 trong fixed-prefix KL estimation có tính chất nào?",
+          "opts": [
+            "Luôn ít variance hơn cho mọi distributions",
+            "Cả hai không lệch về giá trị dưới đúng sampling/support; k3 không âm nhưng chưa xác định đúng mọi backward",
+            "Không cần lấy mẫu",
+            "k1 luôn âm"
+          ],
+          "a": 1,
+          "exp": "Kỳ vọng và nonnegativity là các tính chất khác variance và gradient. PG4 đưa một pair có direct-k3 gradient khác reverse KL."
+        },
+        {
+          "q": "Với fixed normalized target và declared likelihood/reduction,minimize CE theo prediction tương đương gì?",
+          "opts": [
+            "Tối đa entropy",
+            "Minimize KL(target||prediction);empirical categorical NLL còn tương đương MLE theo contract",
+            "Tối thiểu variance",
+            "Tối đa reward"
+          ],
+          "a": 1,
+          "exp": "Entropy target là constant theo prediction variables;learned-target graphs hoặc đổi weights cần phân tích riêng."
+        },
+        {
+          "q": "Muốn KL(target||student) hữu hạn, điều gì cần tại event target gán probability dương?",
+          "opts": [
+            "Student phải bằng 0 ở đó",
+            "Student phải có probability dương ở đó; điều này chưa là định luật mọi generation phải phủ hết modes",
+            "Student phải luôn chọn argmax target",
+            "Không cần điều kiện support"
+          ],
+          "a": 1,
+          "exp": "Positive denominator trên p-support là necessary.Finite alphabet đủ cho finiteKL;countably infinite spaces còn cần expected-log-ratio integrability,IT4 có counterexample."
+        },
+        {
+          "q": "Vì sao KL được gọi là bất đối xứng?",
+          "opts": [
+            "Vì nó âm",
+            "Vì $D(p\\Vert q)\\ne D(q\\Vert p)$ nói chung",
+            "Vì nó không đo được",
+            "Vì nó bằng entropy"
+          ],
+          "a": 1,
+          "exp": "Đổi thứ tự arguments nói chung đổi giá trị KL và gradient. Các trực giác mode-covering/seeking cần assumptions về family/support và không là universal decoding guarantees."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Chọn chiều của KL là chọn \"tính cách\" cho student: <b>phủ</b> mọi khả năng của teacher (forward) hay <b>tập trung</b> vào những khả năng chính (reverse). Lựa chọn divergence tương tác với cách lấy mẫu; phân phối prefix và chiều conditional KL là hai quyết định riêng, tốn bao nhiêu tính toán, và mắc những lỗi đặc trưng nào. Hiểu nó từ gốc giúp bạn đọc đúng các thiết kế rất khác nhau của MiMo, GLM-5, DeepSeek-V4 và Kimi K3 ở các chương case study.",
+      "learn": [
+        "Phân biệt sequence KL với conditional token KL, và giải thích vì sao cả forward KL lẫn reverse KL đều dùng được trên student prefixes.",
+        "Hiểu zero-avoiding và zero-forcing qua công thức và tự tính trên ví dụ số.",
+        "Phân biệt KL trên toàn bộ từ điển với ước lượng tại token được lấy mẫu.",
+        "Biết họ divergence mở rộng (GKD) và các vai trò khác nhau của KL trong post-training."
+      ],
+      "pre": "F2 (KL, Gibbs, ước lượng k1/k3), Chương 3 (OPD).",
+      "next": "Chương 5–6, các case study 7–10, U7 (KL dự đoán mức quên), B6 (β chống reward hacking), S6 (DPO)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "KL direction xác định expectation và support requirements.Direction tương tác với model family,sampler,parameters và optimization;không tự ấn định tính cách hay quality của student.Sequence KL,prefix source và conditional divergence cần được viết riêng để đọc đúng distillation/RL objectives.",
+      "learn": [
+        "Phân biệt sequence KL với conditional token KL, và giải thích vì sao cả forward KL lẫn reverse KL đều dùng được trên student prefixes.",
+        "Hiểu zero-avoiding và zero-forcing qua công thức và tự tính trên ví dụ số.",
+        "Phân biệt KL trên toàn bộ từ điển với ước lượng tại token được lấy mẫu.",
+        "Biết họ divergence mở rộng (GKD) và các vai trò khác nhau của KL trong post-training."
+      ],
+      "pre": "F2 (KL, Gibbs, ước lượng k1/k3), Chương 3 (OPD).",
+      "next": "Chương 5–6, các case study 7–10, U7 (KL dự đoán mức quên), B6 (β chống reward hacking), S6 (DPO)."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      6
+    ],
+    "old": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--mimo)",
+          "h": "Forward KL — mean-seeking",
+          "p": "$\\mathrm{KL}[\\text{teacher}\\|\\text{student}]$. Ép student <b>phủ hết mọi đỉnh</b> của teacher, kể cả đỉnh hiếm. Kết quả: trải rộng, mượt nhưng nhạt nhoà, thậm chí gán xác suất cho cả những vùng vô nghĩa giữa các đỉnh."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "Reverse KL — mode-seeking",
+          "p": "$\\mathrm{KL}[\\text{student}\\|\\text{teacher}]$. Khuyến khích student <b>dồn khối lượng vào đỉnh trội</b> và né vùng trống. Khi họ student bị hạn chế, nghiệm thường tập trung vào một mode; nhưng tối ưu cả hai chiều đều khớp teacher nếu student đủ năng lực và tối ưu toàn cục."
+        }
+      ]
+    },
+    "new": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--mimo)",
+          "h": "Forward KL — mean-seeking",
+          "p": "KL(teacher||student) phạt support omission;constrained Gaussian approximation có thể trải qua nhiều target modes.Đây không là theorem mọi student sẽ nhạt hoặc sinh vùng vô nghĩa."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "Reverse KL — mode-seeking",
+          "p": "KL(student||teacher) phạt positive student mass ở teacher-zero events.Certain constrained projections có thể chọn một mode;nếu target feasible,cả hai directions cùng global optimum0 tại target."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Học nấu ăn từ một đầu bếp giỏi. <b>Forward KL</b> = cố sao chép <i>mọi</i> món ông ấy từng làm, kể cả các món thử nghiệm kỳ quặc — bạn thành ra làng nhàng ở mọi thứ. <b>Reverse KL</b> = tập trung thành thạo các món tủ trứ danh của ông ấy — bạn xuất sắc ở phần cốt lõi, dù có thể không đụng tới vài món lạ.",
+    "new": "Ví dụ fitting một Gaussian vào mixture nhiều modes minh họa hai constrained projections khác nhau.Từ ví dụ ấy không suy một chiều làm student làng nhàng hay chiều kia truyền kiến thức đúng hơn.KL chỉ so distributions trong declared domain;teacher probability không phải truth probability của mọi phát biểu."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      11
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Reverse KL — chiều dùng trong OPD",
+      "tex": "\\mathrm{KL}[\\pi_{\\text{student}}\\,\\|\\,\\pi_{\\text{teacher}}] = \\mathbb{E}_{y\\sim \\pi_{\\text{student}}}\\!\\left[\\log\\frac{\\pi_{\\text{student}}(y)}{\\pi_{\\text{teacher}}(y)}\\right]",
+      "read": [
+        {
+          "s": "\\pi_{\\text{student}}\\,\\|\\,\\pi_{\\text{teacher}}",
+          "d": "Thứ tự QUAN TRỌNG: \"student so với teacher\" — student đứng trước."
+        },
+        {
+          "s": "\\mathbb{E}_{y\\sim\\pi_{\\text{student}}}",
+          "d": "Kỳ vọng lấy theo MẪU CỦA STUDENT — mấu chốt của on-policy."
+        },
+        {
+          "s": "\\log(\\pi_{\\text{student}}/\\pi_{\\text{teacher}})",
+          "d": "Log-ratio; tối thiểu hoá nó kéo student về phía teacher ở những chỗ student hay ghé."
+        }
+      ],
+      "whole": "Reverse KL đo student lệch teacher bao nhiêu, nhưng <b>chỉ tại những vùng student thực sự sinh ra</b> — nên nó gắn chặt với dữ liệu on-policy.",
+      "intuition": "Vì chỉ nhìn nơi student hay xuất hiện, reverse KL \"bám đỉnh\": nó dồn student vào (các) mode trội của teacher và né vùng trống — sắc nét thay vì trải mỏng (forward KL thì ngược lại).",
+      "origin": "Đây là mảnh ghép khiến OPD ăn khớp RL: kỳ vọng theo $\\pi_{\\text{student}}$ nghĩa là chỉ cần <b>để student tự sinh rồi so với teacher</b> — đúng vòng lặp on-policy của GRPO. Với KL trên TOÀN chuỗi, forward KL kỳ vọng theo teacher; tuy nhiên forward KL theo token vẫn có thể tính trên prefix do student tạo. Xem MR2 để tách hai trục: phân phối prefix và chiều divergence."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Reverse KL — chiều dùng trong OPD",
+      "tex": "\\mathrm{KL}[\\pi_{\\text{student}}\\,\\|\\,\\pi_{\\text{teacher}}] = \\mathbb{E}_{y\\sim \\pi_{\\text{student}}}\\!\\left[\\log\\frac{\\pi_{\\text{student}}(y)}{\\pi_{\\text{teacher}}(y)}\\right]",
+      "read": [
+        {
+          "s": "\\pi_{\\text{student}}\\,\\|\\,\\pi_{\\text{teacher}}",
+          "d": "Thứ tự QUAN TRỌNG: \"student so với teacher\" — student đứng trước."
+        },
+        {
+          "s": "\\mathbb{E}_{y\\sim\\pi_{\\text{student}}}",
+          "d": "Kỳ vọng lấy theo MẪU CỦA STUDENT — mấu chốt của on-policy."
+        },
+        {
+          "s": "\\log(\\pi_{\\text{student}}/\\pi_{\\text{teacher}})",
+          "d": "Log-ratio; tối thiểu hoá nó kéo student về phía teacher ở những chỗ student hay ghé."
+        }
+      ],
+      "whole": "KL(student||teacher) lấy expectation theo student;zero-probability coordinates và prefix law cần conventions rõ.Expected objective không chỉ là một frozen-sample backward.",
+      "intuition": "Mode-seeking phụ thuộc constrained family/support/optimization;không kết luận mọi reverseKL training tự dồn vào một mode hoặc giảm hallucination.IT4/IT5 cho math scope;KD2/PG4 cho gradients.",
+      "origin": "Đây là mảnh ghép khiến OPD ăn khớp RL: kỳ vọng theo $\\pi_{\\text{student}}$ nghĩa là chỉ cần <b>để student tự sinh rồi so với teacher</b> — đúng vòng lặp on-policy của GRPO. Với KL trên TOÀN chuỗi, forward KL kỳ vọng theo teacher; tuy nhiên forward KL theo token vẫn có thể tính trên prefix do student tạo. Xem MR2 để tách hai trục: phân phối prefix và chiều divergence."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      12
+    ],
+    "old": {
+      "t": "code",
+      "title": "Tự tính forward KL và reverse KL",
+      "lang": "Python (NumPy)",
+      "prompt": "<p>Cho hai phân phối rời rạc <code>p</code> và <code>q</code>, hãy viết một hàm KL <b>dùng được cho cả hai chiều</b>, rồi in ra để thấy $\\mathrm{KL}[p\\|q]\\neq\\mathrm{KL}[q\\|p]$ (không đối xứng).</p><ul><li>Nhớ: kỳ vọng lấy theo phân phối ĐỨNG TRƯỚC trong ngoặc.</li></ul>",
+      "solution": "import numpy as np\n\ndef kl(a, b, eps=1e-12):\n    a = np.asarray(a, float); b = np.asarray(b, float)\n    # KL[a || b] = sum_x a(x) * log(a(x)/b(x))   -> kỳ vọng theo a\n    return float(np.sum(a * np.log((a + eps) / (b + eps))))\n\nteacher = [0.45, 0.45, 0.10]     # hai đỉnh\nstudent = [0.90, 0.05, 0.05]     # dồn vào một đỉnh (mode-seeking)\n\nprint(\"forward  KL[teacher||student] =\", round(kl(teacher, student), 3))\nprint(\"reverse  KL[student||teacher] =\", round(kl(student, teacher), 3))\n# hai số khác nhau -> KL không đối xứng",
+      "explain": "Chỉ đổi thứ tự tham số là ra hai đại lượng khác nhau. <b>Reverse</b> KL$[student\\|teacher]$ (kỳ vọng theo student) là chiều OPD dùng: student chỉ bị \"phạt\" ở những token nó thực sự sinh ra → gắn với on-policy và có xu hướng bám đỉnh."
+    },
+    "new": {
+      "t": "code",
+      "title": "Tự tính forward KL và reverse KL",
+      "lang": "Python · standard library",
+      "prompt": "<p>Cho hai phân phối rời rạc <code>p</code> và <code>q</code>, hãy viết một hàm KL <b>dùng được cho cả hai chiều</b>, rồi in ra để thấy $\\mathrm{KL}[p\\|q]\\neq\\mathrm{KL}[q\\|p]$ (không đối xứng).</p><ul><li>Nhớ: kỳ vọng lấy theo phân phối ĐỨNG TRƯỚC trong ngoặc.</li></ul>",
+      "solution": "from math import inf, isclose, isfinite, log\n\n\ndef pmf(values):\n    result = [float(x) for x in values]\n    if not result or any(not isfinite(x) or x < 0 for x in result):\n        raise ValueError('Finite nonnegative probabilities required')\n    if not isclose(sum(result), 1.0, rel_tol=0, abs_tol=1e-12):\n        raise ValueError('PMF must already be normalized')\n    return result\n\n\ndef H(values):\n    p = pmf(values)\n    return -sum(x * log(x) for x in p if x > 0)\n\n\ndef CE(first, second):\n    p, q = pmf(first), pmf(second)\n    if len(p) != len(q):\n        raise ValueError('Matched outcome spaces required')\n    if any(a > 0 and b == 0 for a, b in zip(p, q)):\n        return inf\n    return -sum(a * log(b) for a, b in zip(p, q) if a > 0)\n\n\ndef KL(first, second):\n    p, q = pmf(first), pmf(second)\n    if len(p) != len(q):\n        raise ValueError('Matched outcome spaces required')\n    if any(a > 0 and b == 0 for a, b in zip(p, q)):\n        return inf\n    return sum(a * (log(a) - log(b)) for a, b in zip(p, q) if a > 0)\n\nteacher = [.45, .45, .10]\nstudent = [.90, .05, .05]\nprint('teacher||student:', KL(teacher, student))\nprint('student||teacher:', KL(student, teacher))\nprint('missing student support:', KL([.5, .5], [1, 0]))\n# No epsilon changes the distributions;no optimizer or sampler is run.\n",
+      "explain": "Đổi order đổi expected log-ratio.KL helper xử lý zeros theo definition,không thêm epsilon.Code so hai supplied PMFs,không chứng minh trajectory/mode-seeking behavior của một optimizer;reference chưa chạy trong cập nhật này."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Forward KL $D_{KL}(\\pi_T\\Vert\\pi_S)=\\mathbb{E}_{y\\sim\\pi_T}[\\log\\pi_T(y)-\\log\\pi_S(y)]$ lấy kỳ vọng theo <b>teacher</b>: muốn ước lượng nó cần các câu do teacher sinh ra. Cực tiểu nó theo student tương đương tối đa $\\mathbb{E}_{y\\sim\\pi_T}[\\log\\pi_S(y)]$ — chính là <b>SFT trên câu trả lời của teacher</b> (sequence-level knowledge distillation, Kim & Rush, 2016). Reverse KL $D_{KL}(\\pi_S\\Vert\\pi_T)$ lấy kỳ vọng theo <b>student</b>: chỉ cần các câu student tự sinh, rồi hỏi teacher chấm. Đó là lý do reverse KL là chiều \"tự nhiên\" của học on-policy — nó khớp khít với vòng lặp RL (Chương 3).",
+    "new": "Forward sequenceKL teacher||student lấy expectation theo teacher law;negative expected student loglikelihood cho CE với entropy teacher fixed.Có thể tính exact sums trên finite space hoặc estimate theo sampling/importance contracts,không nhất thiết chỉ có teacher-generated dataset.Reverse sequenceKL lấy expectation theo student nhưng gradient còn đi qua sampling law.Conditional KL tại arbitrary prefixes là quantity khác;IT8 suy chain rule cònKD2/PG4 suy graphs."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      16
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Nhìn vào từng số hạng của hai chiều KL",
+      "tex": "D_{KL}(p\\Vert q)=\\sum_y p(y)\\log\\dfrac{p(y)}{q(y)}\\;\\;(\\to\\infty\\text{ nếu }q\\to0\\text{ ở nơi }p\\gt0)\\qquad D_{KL}(q\\Vert p)=\\sum_y q(y)\\log\\dfrac{q(y)}{p(y)}\\;\\;(\\to\\infty\\text{ nếu }q\\gt0\\text{ ở nơi }p\\to0)",
+      "read": [
+        {
+          "s": "p",
+          "d": "Phân phối mục tiêu (teacher)."
+        },
+        {
+          "s": "q",
+          "d": "Phân phối được học (student), thường \"đơn giản\" hơn teacher."
+        },
+        {
+          "s": "q\\to0\\text{ ở nơi }p\\gt0",
+          "d": "Forward KL phạt vô cùng nếu student bỏ sót một khả năng của teacher → student phải phủ khắp nơi (zero-avoiding)."
+        },
+        {
+          "s": "q\\gt0\\text{ ở nơi }p\\to0",
+          "d": "Reverse KL phạt vô cùng nếu student đặt xác suất vào chỗ teacher cho là không thể → student phải \"ép về 0\" những chỗ đó (zero-forcing)."
+        }
+      ],
+      "whole": "Forward KL sợ nhất là <i>bỏ sót</i>; reverse KL sợ nhất là <i>bịa ra</i>. Khi student không đủ sức mô tả hết teacher, hai nỗi sợ này dẫn tới hai hành vi đối lập: phủ rộng (mean-seeking) và bám một mode (mode-seeking).",
+      "intuition": "Với sinh văn bản, \"bịa ra\" — đặt xác suất vào những chuỗi mà teacher cho là vô lý — thường nguy hiểm hơn \"bỏ sót\" vài cách diễn đạt. Vì vậy nhiều hệ thống OPD ưu tiên reverse KL trong thiết lập của họ; không có bảo đảm rằng reverse KL luôn tốt hơn trên mọi student, reward và evaluation.",
+      "origin": "Phân tích kinh điển trong học máy xác suất (ví dụ Bishop, PRML, mục 10.1); MiniLLM (Gu và cộng sự) dùng chính hình ảnh này để lập luận cho reverse KL khi distill LLM."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Nhìn vào từng số hạng của hai chiều KL",
+      "tex": "D_{KL}(p\\Vert q)=\\sum_y p(y)\\log\\dfrac{p(y)}{q(y)}\\;\\;(\\to\\infty\\text{ nếu }q\\to0\\text{ ở nơi }p\\gt0)\\qquad D_{KL}(q\\Vert p)=\\sum_y q(y)\\log\\dfrac{q(y)}{p(y)}\\;\\;(\\to\\infty\\text{ nếu }q\\gt0\\text{ ở nơi }p\\to0)",
+      "read": [
+        {
+          "s": "p",
+          "d": "Phân phối mục tiêu (teacher)."
+        },
+        {
+          "s": "q",
+          "d": "Phân phối được học (student), thường \"đơn giản\" hơn teacher."
+        },
+        {
+          "s": "q\\to0\\text{ ở nơi }p\\gt0",
+          "d": "Forward KL phạt vô cùng nếu student bỏ sót một khả năng của teacher → student phải phủ khắp nơi (zero-avoiding)."
+        },
+        {
+          "s": "q\\gt0\\text{ ở nơi }p\\to0",
+          "d": "Reverse KL phạt vô cùng nếu student đặt xác suất vào chỗ teacher cho là không thể → student phải \"ép về 0\" những chỗ đó (zero-forcing)."
+        }
+      ],
+      "whole": "Finite-space support constraints giải thích penalization khi một denominator probability tiến0.Covering/seeking là projection intuition với family/optimization assumptions,không là phân loại truth,bịa hay câu trả lời đúng.",
+      "intuition": "Teacher có thể sai hoặc miscalibrated;low probability under teacher không đồng nhất factual impossibility.Chọn divergence bằng objective,support,cost và evaluation thay vì giả định một direction có quality guarantee.",
+      "origin": "Phân tích kinh điển trong học máy xác suất (ví dụ Bishop, PRML, mục 10.1); MiniLLM (Gu và cộng sự) dùng chính hình ảnh này để lập luận cho reverse KL khi distill LLM."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      17
+    ],
+    "old": {
+      "t": "code",
+      "title": "Ví dụ số: phủ rộng hay bám một mode?",
+      "lang": "Python",
+      "prompt": "<p>Teacher có hai mode bằng nhau (0,5; 0,5) và token thứ ba gần như không thể (1e-6). So sánh forward và reverse KL của ba student: phủ cả hai mode nhưng rò rỉ 10% vào token không thể; bám một mode; và gần đúng.</p>",
+      "solution": "import numpy as np\np = np.array([0.5, 0.5, 1e-6]); p /= p.sum()          # \"teacher\": 2 mode, token 3 gan nhu khong the\ncands = {\"phu ca hai mode + ro ri\": np.array([0.45, 0.45, 0.10]),\n         \"bam mot mode\":            np.array([0.97, 0.02, 0.01]),\n         \"gan dung\":                np.array([0.49, 0.49, 0.02])}\nkl = lambda a, b: (a * np.log(a / b)).sum()\nfor name, q in cands.items():\n    print(\"%-26s forward KL(p||q)=%.3f | reverse KL(q||p)=%.3f\" % (name, kl(p, q), kl(q, p)))",
+      "explain": "Student \"phủ + rò rỉ\" có forward KL nhỏ (0,11) nhưng reverse KL lớn (1,06) — vì 10% xác suất đặt vào token teacher cho là không thể bị reverse KL phạt rất nặng. Student \"bám một mode\" ngược lại: forward KL lớn (1,28) vì bỏ sót mode thứ hai, reverse KL nhỏ hơn (0,67). Hai chiều KL xếp hạng hai student theo thứ tự ngược nhau — đó chính là \"tính cách\" khác nhau của chúng."
+    },
+    "new": {
+      "t": "code",
+      "title": "Ví dụ số: phủ rộng hay bám một mode?",
+      "lang": "Python",
+      "prompt": "<p>Teacher có hai mode bằng nhau (0,5; 0,5) và token thứ ba gần như không thể (1e-6). So sánh forward và reverse KL của ba student: phủ cả hai mode nhưng rò rỉ 10% vào token không thể; bám một mode; và gần đúng.</p>",
+      "solution": "import numpy as np\np = np.array([0.5, 0.5, 1e-6]); p /= p.sum()          # \"teacher\": 2 mode, token 3 gan nhu khong the\ncands = {\"phu ca hai mode + ro ri\": np.array([0.45, 0.45, 0.10]),\n         \"bam mot mode\":            np.array([0.97, 0.02, 0.01]),\n         \"gan dung\":                np.array([0.49, 0.49, 0.02])}\nkl = lambda a, b: (a * np.log(a / b)).sum()\nfor name, q in cands.items():\n    print(\"%-26s forward KL(p||q)=%.3f | reverse KL(q||p)=%.3f\" % (name, kl(p, q), kl(q, p)))",
+      "explain": "Toy positive PMFs cho forward/reverse scores khác nhau và có thể đảo rank giữa supplied candidates.Teacher token3 có probability rất nhỏ nhưng không bằng0;numbers không chứng minh một optimization family luôn mode-seeking hoặc teacher thấp nghĩa fact sai.Reference source được giữ,chưa chạy trong cập nhật này."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "ul",
+      "items": [
+        "<b>Tại token được lấy mẫu:</b> chỉ cần log-prob của teacher tại đúng token student đã sinh — rẻ, nhưng là một ước lượng một mẫu (giống k1 ở Bài F2.7) nên nhiễu. Đa số hệ thống (GLM-5, Nemotron-Cascade 2) dùng tín hiệu này kèm cơ chế giảm độ lệch kiểu IcePop.",
+        "<b>Trên toàn bộ từ điển:</b> $\\sum_v\\pi_S(v)\\log\\frac{\\pi_S(v)}{\\pi_T(v)}$ ở mỗi vị trí — chính xác theo action ở prefix cố định; vẫn còn nhiễu từ prompt và prefix được lấy mẫu, nhưng cần truyền và lưu toàn bộ logit của teacher (khoảng 150.000 số mỗi vị trí). Theo paper MOPD, DeepSeek-V4 dùng cách này cùng với hạ tầng xây riêng.",
+        "<b>Ở giữa:</b> chỉ dùng top-k token của teacher, hoặc cắt (clip) log-ratio tại token được lấy mẫu. Kimi K3 dùng log-ratio đã clip và báo cáo không thấy lợi ích rõ ràng từ mục tiêu top-k."
+      ]
+    },
+    "new": {
+      "t": "ul",
+      "items": [
+        "<b>Sampled action:</b>log-ratio tại token sampled có thể estimate conditional KL value theo actual action law và support.Need prompt/prefix/behavior weighting và đúng gradient graph;nên không tự đủ chỉ vì có teacher logprob.",
+        "<b>Full vocabulary:</b>sum conditional action KL exact tại fixed prefix với probabilities đúng/đầy đủ;prefix/prompt expectation vẫn sampled.Truy cập logits,communication và implementation quyết định costs.",
+        "<b>Restricted/clip:</b>top-k support selection,renormalization hoặc log-ratio clipping có thể đổi objective/estimator/gradient.KD1/KD2/MR13 phân biệt những operations này;không mặc định chúng là fullKL."
+      ]
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Forward và reverse KL chỉ là hai đầu của một dải. <b>GKD</b> (Agarwal và cộng sự, 2024) dùng <b>Jensen–Shannon tổng quát</b> với một tham số $\\beta$ nội suy giữa hai chiều, và cho phép trộn dữ liệu của student với dữ liệu cố định. Các biến thể khác như skew KL hay họ α-divergence cũng cho những đánh đổi riêng. Một nhận xét hữu ích: khi student đã <b>gần</b> teacher, mọi divergence này đều xấp xỉ cùng một đại lượng bậc hai, nên sự khác biệt giữa chúng lớn nhất ở giai đoạn đầu, khi hai phân phối còn xa nhau.",
+    "new": "Weighted JS dùng mixture m=lambda*p+(1−lambda)*q và lambda*KL(p||m)+(1−lambda)*KL(q||m).Unscaled endpoints tiến0;scaled limits mới có thể cho hai KL directions dưới common-positive/regular conditions.Local Fisher equivalence chỉ cho suitable smooth divergences với normalization và interior assumptions,không mọi divergence như TV.IT5 định nghĩa JS,f-divergences,Hellinger và local geometry rõ."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      23
+    ],
+    "old": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--moon)",
+          "h": "Dây neo vào reference",
+          "p": "$\\beta\\,D_{KL}(\\pi\\Vert\\pi_{\\text{ref}})$ trong RLHF và GRPO (β = 0,04 ở DeepSeekMath): giữ policy không trôi xa, hạn chế reward hacking (Bài B6)."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "Vùng tin cậy",
+          "p": "KL giữa policy cũ và mới trong TRPO/PPO: giới hạn độ lớn của một bước cập nhật (Bài R4)."
+        },
+        {
+          "c": "var(--nemo)",
+          "h": "Tín hiệu dạy",
+          "p": "Reverse KL tới teacher trong OPD/MOPD: không phải để giữ yên mà để kéo student về phía teacher (Chương 3, 6)."
+        },
+        {
+          "c": "var(--dsk)",
+          "h": "Thước đo mức quên",
+          "p": "KL giữa mô hình mới và mô hình gốc trên dữ liệu nhiệm vụ mới dự đoán mức quên kỹ năng cũ (Bài U7)."
+        }
+      ]
+    },
+    "new": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--moon)",
+          "h": "Dây neo vào reference",
+          "p": "Beta KL(policy||reference) thay expected reward tradeoff;không bảo đảm loại reward hacking hoặc giữ mọi skill trên prompt distributions khác."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "Vùng tin cậy",
+          "p": "TRPO dùng trust-region construction;PPO clipping không tự là hard KL bound.Ghi old/new/reference directions và state distribution,PG1–PG4."
+        },
+        {
+          "c": "var(--nemo)",
+          "h": "Tín hiệu dạy",
+          "p": "Teacher matching là một objective dùng KL;prefix policy và direction tách riêng,teacher errors có thể truyền sang student."
+        },
+        {
+          "c": "var(--dsk)",
+          "h": "Thước đo mức quên",
+          "p": "KL trên declared tasks có thể là drift diagnostic hoặc correlate với forgetting trong particular studies;không universal measure của mọi skill loss."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      29
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Forward KL lấy kỳ vọng theo teacher (tương đương SFT trên câu của teacher); reverse KL lấy kỳ vọng theo student nên hợp với học on-policy.",
+        "Forward KL là zero-avoiding (sợ bỏ sót, phủ rộng); reverse KL là zero-forcing (sợ bịa ra, bám mode chính).",
+        "Reverse KL có thể phù hợp với một số giới hạn biểu diễn; không có bảo đảm an toàn hay giảm hallucination. Chọn divergence bằng đánh giá cụ thể.",
+        "KL có thể tính tại token được lấy mẫu (rẻ, nhiễu) hoặc trên cả từ điển (chính xác, tốn hạ tầng); các hệ thống thật chọn khác nhau.",
+        "KL đóng bốn vai trò: dây neo vào reference, vùng tin cậy, tín hiệu dạy của OPD, và thước đo mức quên."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Direction viết explicitKL(p||q),roles,support và log base;mode-seeking/covering cần constrained-family scope.",
+        "Fixed-teacher forwardCE/KL có cùng prediction gradient;learned targets/sequence occupancy cần derivation riêng.",
+        "Sampled token values,full conditional action sums và full sequence expectations khác nhau;IT8 giữ prefix weights.",
+        "JS/f-divergence/geometry claims cần definition,scale và regularity,IT5;teacher probabilities không là truth guarantees.",
+        "KL roles reference/teacher/old policy/diagnostic phải gắn distributions và objective;PPO clipping chưa hard trust-region guarantee."
+      ]
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      37
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Vì sao forward KL từ teacher tới student tương đương SFT trên câu trả lời của teacher?",
+          "opts": [
+            "Vì cả hai dùng GPU",
+            "Vì cực tiểu nó theo student tương đương tối đa log-likelihood của student trên các câu do teacher sinh ra",
+            "Vì forward KL luôn bằng 0",
+            "Vì SFT dùng reverse KL"
+          ],
+          "a": 1,
+          "exp": "Phần entropy của teacher là hằng số; còn lại là cross-entropy trên dữ liệu của teacher."
+        },
+        {
+          "q": "Student đặt 10% xác suất vào một token mà teacher cho là gần như không thể. Chiều KL nào phạt nặng điều này?",
+          "opts": [
+            "Forward KL",
+            "Reverse KL (zero-forcing)",
+            "Cả hai đều không phạt",
+            "Chỉ JSD"
+          ],
+          "a": 1,
+          "exp": "Số hạng q·log(q/p) phình rất lớn khi p gần 0 mà q vẫn dương."
+        },
+        {
+          "q": "Reverse KL có xu hướng gì?",
+          "opts": [
+            "Mean-seeking: trải mỏng khắp mọi đỉnh",
+            "Mode-seeking: dồn vào (các) đỉnh trội, né vùng trống",
+            "Luôn cho ra phân phối đều",
+            "Bỏ qua teacher hoàn toàn"
+          ],
+          "a": 1,
+          "exp": "Trong ví dụ có giới hạn biểu diễn, reverse KL có xu hướng mode-seeking; không khái quát rằng luôn tốt hơn trên mọi LLM."
+        },
+        {
+          "q": "Forward KL thường phù hợp khi nào?",
+          "opts": [
+            "Khi KL không đối xứng",
+            "Khi cần phủ teacher probabilities ở prefix đã chọn (có thể là teacher hoặc student prefix)",
+            "Khi không có teacher",
+            "Chỉ khi tokenizer khác nhau"
+          ],
+          "a": 1,
+          "exp": "Forward conditional KL có thể tính tại student prefixes. Mean-seeking là trực giác trong bài toán xấp xỉ bị giới hạn, không phải quy luật cho mọi LLM."
+        },
+        {
+          "q": "Vì sao chiều reverse KL \"khớp\" tự nhiên với on-policy?",
+          "opts": [
+            "Vì nó lấy kỳ vọng theo student, nên chỉ cần student tự sinh mẫu rồi so với teacher",
+            "Vì nó không cần teacher",
+            "Vì nó luôn nhanh hơn",
+            "Vì nó dùng ít bộ nhớ hơn"
+          ],
+          "a": 0,
+          "exp": "Reverse KL = $\\mathbb{E}_{y\\sim student}[\\dots]$. Kỳ vọng theo student cho phép lấy mẫu on-policy từ chính student — đúng cơ chế OPD."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Với fixed teacher law,minimize forward sequenceKL theo student tương đương gì?",
+          "opts": [
+            "Vì cả hai dùng GPU",
+            "Vì cực tiểu nó theo student tương đương tối đa log-likelihood của student trên các câu do teacher sinh ra",
+            "Vì forward KL luôn bằng 0",
+            "Vì SFT dùng reverse KL"
+          ],
+          "a": 1,
+          "exp": "Entropy teacher constant theo student;conditional/prefix expectations phải theo objective đã chọn,không mọi sampled-data loss đều là same sequenceKL."
+        },
+        {
+          "q": "Student đặt 10% xác suất vào một token mà teacher cho là gần như không thể. Chiều KL nào phạt nặng điều này?",
+          "opts": [
+            "Forward KL",
+            "Reverse KL (zero-forcing)",
+            "Cả hai đều không phạt",
+            "Chỉ JSD"
+          ],
+          "a": 1,
+          "exp": "Với fixed positive student mass và teacher probability tiến0,reverseKL term tăng không bị chặn;teacher low probability chưa là factual impossibility."
+        },
+        {
+          "q": "Reverse KL có xu hướng gì?",
+          "opts": [
+            "Mean-seeking: trải mỏng khắp mọi đỉnh",
+            "Mode-seeking: dồn vào (các) đỉnh trội, né vùng trống",
+            "Luôn cho ra phân phối đều",
+            "Bỏ qua teacher hoàn toàn"
+          ],
+          "a": 1,
+          "exp": "Trong ví dụ có giới hạn biểu diễn, reverse KL có xu hướng mode-seeking; không khái quát rằng luôn tốt hơn trên mọi LLM."
+        },
+        {
+          "q": "Forward KL thường phù hợp khi nào?",
+          "opts": [
+            "Khi KL không đối xứng",
+            "Khi cần phủ teacher probabilities ở prefix đã chọn (có thể là teacher hoặc student prefix)",
+            "Khi không có teacher",
+            "Chỉ khi tokenizer khác nhau"
+          ],
+          "a": 1,
+          "exp": "Forward conditional KL có thể tính tại student prefixes. Mean-seeking là trực giác trong bài toán xấp xỉ bị giới hạn, không phải quy luật cho mọi LLM."
+        },
+        {
+          "q": "Vì sao chiều reverse KL \"khớp\" tự nhiên với on-policy?",
+          "opts": [
+            "Expectation theo student cho một natural sampling law,nhưng value/gradient/prefix contracts vẫn cần đúng",
+            "Vì nó không cần teacher",
+            "Vì nó luôn nhanh hơn",
+            "Vì nó dùng ít bộ nhớ hơn"
+          ],
+          "a": 0,
+          "exp": "Direction không tự chọn prefix population hoặc đóng đủ derivative paths;KD2/PG4/IT8 phân biệt các levels."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Entropy là \"ngân sách khám phá\" của policy: RL tiêu nó để đổi lấy hiệu năng, và khi nó cạn, hiệu năng chạm trần. Bài này cho quy luật định lượng, cơ chế giải thích, và — trong phần bổ sung — những núm vặn thực tế để giữ entropy khi huấn luyện trên hệ thống của bạn.",
+      "learn": [
+        "Dùng định luật R = −a·e^H + b để dự đoán trần hiệu năng.",
+        "Giải thích vì sao entropy giảm bằng hiệp phương sai giữa log-prob và advantage.",
+        "Biết các núm vặn thực tế để kiểm soát entropy và cách theo dõi."
+      ],
+      "pre": "F2 (entropy), F3 (policy gradient), A3 (forking tokens).",
+      "next": "A1 (DAPO clip-higher), U6 (ScaleRL), D4 (flexibility trap), W2.8."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Entropy mô tả action uncertainty theo policy/prefix/units cụ thể,có thể liên quan exploration nhưng không đồng nhất useful reasoning hay correctness.Bài đọc empirical entropy/reward fit và update-dependent dynamics;không coi một fit là universal resource law hoặc performance ceiling.",
+      "learn": [
+        "Đọc fitted R=−a expH+b trong dataset/model/recipe scope;phân biệt extrapolation và bound.",
+        "Suy fixed-state first-order entropy change theo actual logits displacement;không thay advantage cho mọi optimizer.",
+        "Biết các núm vặn thực tế để kiểm soát entropy và cách theo dõi."
+      ],
+      "pre": "F2 (entropy), F3 (policy gradient), A3 (forking tokens).",
+      "next": "A1 (DAPO clip-higher), U6 (ScaleRL), D4 (flexibility trap), W2.8."
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Một thợ mới thử đủ mọi cách làm. Sau vài lần một cách nào đó thành công, anh ta bắt đầu chỉ dùng đúng cách đó — nhanh và ổn định hơn, nhưng không bao giờ phát hiện được cách tốt hơn nữa. RL cho LLM thường gặp đúng tình huống này: entropy \"cạn\" rất sớm, model quá tự tin vào lời giải quen thuộc, và hiệu năng dừng lại ở một mức trần.",
+    "new": "Một policy trở nên tập trung có thể thử ít actions khác hơn;điều đó chỉ có ích cho exploration khi alternatives có liên quan task.Entropy thấp không tự chứng minh skill cạn,entropy cao không tự chứng minh useful diversity.Empirical patterns cần giữ model/data/decoder và measurement contract."
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      5
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Quan hệ entropy – hiệu năng",
+      "tex": "R=-a\\,e^{\\mathcal{H}}+b\\qquad\\Rightarrow\\qquad \\text{khi }\\mathcal{H}=0:\\;R=b-a",
+      "read": [
+        {
+          "s": "\\mathcal{H}",
+          "d": "Entropy của policy (mức \"phân vân\" trung bình)."
+        },
+        {
+          "s": "R",
+          "d": "Hiệu năng trên tập kiểm định."
+        },
+        {
+          "s": "a,\\;b",
+          "d": "Hai hệ số khớp từ dữ liệu của từng lần chạy."
+        },
+        {
+          "s": "b-a",
+          "d": "Trần hiệu năng khi entropy đã cạn hoàn toàn — có thể DỰ ĐOÁN trước."
+        }
+      ],
+      "whole": "Hiệu năng có được bằng cách \"tiêu\" entropy. Trong đường fit thực nghiệm này, H=0 cho giá trị dự báo b−a. Đây không phải cận hiệu năng bất biến khi đổi reward, dữ liệu, optimizer hoặc model.",
+      "intuition": "Hãy nghĩ entropy như một khoản tiết kiệm: mỗi bước RL rút ra một ít để đổi lấy điểm số. Tiêu hết sạch quá sớm thì không còn gì để đổi tiếp — muốn đi xa hơn phải biết \"giữ tiền\".",
+      "origin": "Một quy luật thực nghiệm, tương tự như scaling law: không suy ra từ lý thuyết thuần tuý mà khớp rất sát trên nhiều model và bộ dữ liệu."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Quan hệ entropy – hiệu năng",
+      "tex": "R=-a\\,e^{\\mathcal{H}}+b\\qquad\\Rightarrow\\qquad \\text{khi }\\mathcal{H}=0:\\;R=b-a",
+      "read": [
+        {
+          "s": "\\mathcal{H}",
+          "d": "Policy entropy theo distribution/prefix/reduction/log base đã định trong fit."
+        },
+        {
+          "s": "R",
+          "d": "Hiệu năng trên tập kiểm định."
+        },
+        {
+          "s": "a,\\;b",
+          "d": "Hai hệ số khớp từ dữ liệu của từng lần chạy."
+        },
+        {
+          "s": "b-a",
+          "d": "Giá trị curve extrapolate tạiH0,không là bound cho mọi training recipe."
+        }
+      ],
+      "whole": "R=−a expH+b là empirical fit trong studied settings.H0 cho dự báo b−a nếu extrapolation còn hợp lệ;không intrinsic upper bound khi đổi task/model/reward/data/optimizer.",
+      "intuition": "Các points trên fitted curve mô tả một observed relation;không suy causality hoặc monotonic entropy trong mọi RL update.Source§2.6 cũng nêu settings có entropy patterns khác.",
+      "origin": "Một quy luật thực nghiệm, tương tự như scaling law: không suy ra từ lý thuyết thuần tuý mà khớp rất sát trên nhiều model và bộ dữ liệu."
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      8
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Động lực của entropy (dạng xấp xỉ)",
+      "tex": "\\Delta\\mathcal{H}\\;\\approx\\;-\\,\\eta\\;\\operatorname{Cov}_{a\\sim\\pi}\\big(\\log\\pi(a\\mid s),\\;A(s,a)\\big)",
+      "read": [
+        {
+          "s": "\\log\\pi(a\\mid s)",
+          "d": "Model đang tự tin vào hành động $a$ đến mức nào."
+        },
+        {
+          "s": "A(s,a)",
+          "d": "Hành động đó tốt hơn trung bình bao nhiêu (advantage)."
+        },
+        {
+          "s": "\\operatorname{Cov}(\\cdot,\\cdot)",
+          "d": "Hai đại lượng này có \"đi cùng nhau\" không: hành động được tin nhiều có thường cũng là hành động tốt không?"
+        }
+      ],
+      "whole": "Nếu những hành động model đã tin tưởng cũng thường là hành động được thưởng (hiệp phương sai dương), một bước cập nhật sẽ làm phân phối nhọn hơn → entropy giảm.",
+      "intuition": "RL thưởng cho cái model đã giỏi → model càng tin vào cái đó → càng ít thử cái khác. Nghiên cứu thấy hiệp phương sai này hầu như luôn dương trong suốt quá trình huấn luyện, giải thích vì sao entropy giảm gần như đơn điệu.",
+      "origin": "Dạng chính xác phụ thuộc thuật toán (với policy gradient thông thường, biểu thức có thêm trọng số theo xác suất), nhưng tinh thần giống nhau. Nhóm tác giả kiểm chứng: giá trị hiệp phương sai khớp rất sát với độ giảm entropy đo được."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Fixed-state softmax: entropy theo logits displacement",
+      "tex": "\\Delta H_s\\approx-\\operatorname{Cov}_{a\\sim\\pi(\\cdot|s)}\\big(\\log\\pi(a|s),\\Delta z_{s,a}\\big)",
+      "read": [
+        {
+          "s": "\\Delta z",
+          "d": "Actual small logit displacement ở fixed state,không mặc định bằng eta*advantage."
+        },
+        {
+          "s": "\\operatorname{Cov}_{a\\sim\\pi}",
+          "d": "Expectation theo policy trước step;tính weights và centering theo chính policy ấy."
+        },
+        {
+          "s": "\\Delta H_s",
+          "d": "First-order local change;average qua states còn cần state weights và occupancy changes."
+        }
+      ],
+      "whole": "First-order sign phụ thuộc covariance giữa logp và actual displacement.Nếu một update được định nghĩa Delta z=eta A,formula rút về−etaCov(logp,A);ordinary PG/Adam hoặc shared parameters nói chung cần displacement khác.",
+      "intuition": "Tại p(.8,.2),tăng logit đầu giảm entropy bậc một;đổi sang tăng logit thứ hai làm tăng entropy.Tại uniform,first derivative0 nhưng finite steps có higher-order changes.",
+      "origin": "Cui et al.§3.1/3.2 phân biệt general logit difference,tabular vanilla PG và natural-PG cases.IT9/lab dùng analytic fixed-state examples,không chạy training."
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Cả hai giúp model giữ entropy cao hơn trong suốt quá trình huấn luyện và cho kết quả tốt hơn — trên Qwen2.5-32B, cải thiện khoảng 15.0% trên AIME24 và 14.6% trên AIME25 so với GRPO. Cả hai phương pháp có mã nguồn công khai; cần khóa commit và kiểm tra tích hợp cụ thể khi dùng verl.",
+    "new": "Paper báo empirical gains cho selected entropy-control recipes trên các model/task settings được nghiên cứu;đó không là guarantee mọi model hay token subset hưởng lợi.Cần pin actual code/config và same-budget baselines trước khi tái lập;đợt cập nhật này không chạy method hoặc benchmark."
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      14
+    ],
+    "old": {
+      "t": "code",
+      "title": "Kiểm chứng: độ giảm entropy ≈ −η × hiệp phương sai",
+      "lang": "Python",
+      "prompt": "<p>Một bài toán \"chọn 1 trong 5 hành động\" với phần thưởng cố định. Cập nhật policy softmax theo policy gradient (dạng tự nhiên cho softmax: logit += η·advantage). Mỗi bước, so sánh độ giảm entropy thực tế với dự đoán −η·Cov(log π, A).</p>",
+      "solution": "import numpy as np\n\nr = np.array([1.0, 0.8, 0.5, 0.2, 0.0])     # phan thuong cua 5 hanh dong\nz = np.zeros(5); eta = 0.3\nH = lambda p: -(p * np.log(p)).sum()\n\nfor k in range(6):\n    p = np.exp(z - z.max()); p /= p.sum()\n    A = r - (p * r).sum()                     # advantage\n    logp = np.log(p)\n    cov = (p * (logp - (p*logp).sum()) * (A - (p*A).sum())).sum()\n    z_new = z + eta * A\n    p_new = np.exp(z_new - z_new.max()); p_new /= p_new.sum()\n    print(\"buoc %d: H=%.4f  dH thuc te=%+.4f  du doan -eta*Cov=%+.4f\" % (k, H(p), H(p_new)-H(p), -eta*cov))\n    z = z_new",
+      "explain": "Entropy giảm đều qua từng bước và độ giảm khớp khá sát với dự đoán −η·Cov (sai khác nhỏ vì đây chỉ là xấp xỉ bậc một; ở bước đầu policy còn đều tuyệt đối nên hiệp phương sai bằng 0). Hiệp phương sai dương nghĩa là: hành động tốt lại đúng là hành động đang được tin nhiều — nên RL cứ thế làm phân phối nhọn dần."
+    },
+    "new": {
+      "t": "code",
+      "title": "Toy đã định nghĩa logit update z+=eta*A · không phải mọi vanillaPG",
+      "lang": "Python",
+      "prompt": "<p>Source dùng fixed rewards và declared logit displacement Delta z=eta*A,so finite entropy difference với first-order−etaCov(logp,A).Đây là một particular update rule,không tự đại diện ordinary policy-gradient/Adam/shared-parameter model.Không chạy loop trong cập nhật này.</p>",
+      "solution": "import numpy as np\n\nr = np.array([1.0, 0.8, 0.5, 0.2, 0.0])     # phan thuong cua 5 hanh dong\nz = np.zeros(5); eta = 0.3\nH = lambda p: -(p * np.log(p)).sum()\n\nfor k in range(6):\n    p = np.exp(z - z.max()); p /= p.sum()\n    A = r - (p * r).sum()                     # advantage\n    logp = np.log(p)\n    cov = (p * (logp - (p*logp).sum()) * (A - (p*A).sum())).sum()\n    z_new = z + eta * A\n    p_new = np.exp(z_new - z_new.max()); p_new /= p_new.sum()\n    print(\"buoc %d: H=%.4f  dH thuc te=%+.4f  du doan -eta*Cov=%+.4f\" % (k, H(p), H(p_new)-H(p), -eta*cov))\n    z = z_new",
+      "explain": "Reference source chưa chạy trong cập nhật này.Tại uniform,first-order term0 dù finite step thường làm entropy giảm bậc hai.Ngoài special displacement rule,phải dùng actual Delta z và state weights thay vì gán mọi entropy dynamics cho Cov(logp,A)."
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      16
+    ],
+    "old": {
+      "t": "ul",
+      "items": [
+        "<b>Nhiệt độ lấy mẫu rollout:</b> tăng nhiệt độ tăng đa dạng của rollout, nhưng nhớ log-prob phải khớp với phân phối đã lấy mẫu (Bài F8.7).",
+        "<b>Clip-higher:</b> nới riêng trần trên $\\varepsilon_{\\text{high}}$ (DAPO dùng khoảng 0,28 so với 0,2) để token xác suất thấp có advantage dương được tăng nhiều hơn (Bài R4.5, A1).",
+        "<b>Clip-Cov / KL-Cov:</b> can thiệp có chọn lọc vào nhóm nhỏ token có hiệp phương sai cao nhất (U4.3).",
+        "<b>Entropy bonus:</b> cộng thẳng entropy vào mục tiêu — đơn giản nhưng khó chỉnh, dễ làm hại hiệu năng hoặc làm entropy bùng nổ.",
+        "<b>Chọn dữ liệu:</b> bỏ prompt quá dễ (Bài A1.5) — chúng đẩy nhanh việc tiêu entropy mà không cho tín hiệu học.",
+        "<b>Theo dõi:</b> log entropy trung bình theo bước và khớp định luật ở U4.1 sau vài trăm bước để ước lượng trần — nếu trần dự đoán quá thấp, cần can thiệp sớm."
+      ]
+    },
+    "new": {
+      "t": "ul",
+      "items": [
+        "<b>Rollout temperature:</b>ở fixed logits/support,temperature đổi categorical law;không đồng nhất giữ raw model entropy hoặc useful exploration.Behavior log-probs phải khớp sampler.",
+        "<b>Clip-higher:</b> nới riêng trần trên $\\varepsilon_{\\text{high}}$ (DAPO dùng khoảng 0,28 so với 0,2) để token xác suất thấp có advantage dương được tăng nhiều hơn (Bài R4.5, A1).",
+        "<b>Clip-Cov / KL-Cov:</b> can thiệp có chọn lọc vào nhóm nhỏ token có hiệp phương sai cao nhất (U4.3).",
+        "<b>Entropy bonus:</b> cộng thẳng entropy vào mục tiêu — đơn giản nhưng khó chỉnh, dễ làm hại hiệu năng hoặc làm entropy bùng nổ.",
+        "<b>Chọn dữ liệu:</b> bỏ prompt quá dễ (Bài A1.5) — chúng đẩy nhanh việc tiêu entropy mà không cho tín hiệu học.",
+        "<b>Monitoring:</b>ghi base/behavior policy,conditioning,units/state/length weights và fit range;curve extrapolation là hypothesis cần đánh giá,khi recipe/domain đổi cần xét lại."
+      ]
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      17
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Định luật R = −a·e^H + b: hiệu năng được đổi từ entropy; khi entropy cạn, hiệu năng chạm trần b − a.",
+        "Entropy giảm vì hiệp phương sai giữa log-prob và advantage hầu như luôn dương; Clip-Cov/KL-Cov can thiệp vào nhóm token có hiệp phương sai cao nhất.",
+        "Núm vặn thực tế: nhiệt độ rollout, clip-higher, Clip-Cov/KL-Cov, lọc prompt quá dễ; theo dõi entropy và khớp định luật sớm để dự đoán trần."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Entropy/reward curve là empirical relation theo recipe,không universal ceiling hoặc định luật phải tiêu entropy.",
+        "Fixed-state first-order DeltaH≈−Cov(logp,Delta z);actual optimizer/parameterization/state visitation quyết định displacement/metric changes.",
+        "Temperature,clipping,covariance controls,data và bonus là interventions cần same-budget evaluation;entropy cao/thấp chưa là task correctness."
+      ]
+    }
+  },
+  {
+    "lesson_id": "u-entropy",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Clip-higher của DAPO giúp giữ entropy bằng cách nào?",
+          "opts": [
+            "Giảm learning rate",
+            "Nới riêng trần trên của khoảng clip để token xác suất thấp có advantage dương được tăng nhiều hơn mỗi vòng",
+            "Tăng số GPU",
+            "Bỏ KL"
+          ],
+          "a": 1,
+          "exp": "Với clip đối xứng 0,2, surrogate ngừng khuyến khích tăng thêm với advantage dương khi ratio vượt1,2; xác suất thật vẫn có thể tăng hơn do các mẫu khác và tham số chung."
+        },
+        {
+          "q": "Định luật R = −a·e^H + b nói gì?",
+          "opts": [
+            "Entropy càng cao hiệu năng càng thấp mãi mãi",
+            "Hiệu năng được \"đổi\" từ entropy; khi entropy cạn (H=0), hiệu năng chạm trần b − a có thể dự đoán trước",
+            "Entropy không liên quan tới hiệu năng",
+            "Hiệu năng luôn bằng 1"
+          ],
+          "a": 1,
+          "exp": "Đây là lý do cần quản lý entropy nếu muốn RL tiếp tục cải thiện khi tăng compute."
+        },
+        {
+          "q": "Vì sao entropy thường giảm đơn điệu khi huấn luyện RL?",
+          "opts": [
+            "Vì learning rate giảm",
+            "Vì hiệp phương sai giữa độ tự tin (log π) và advantage hầu như luôn dương — RL thưởng cho cái model đã tin",
+            "Vì dữ liệu hết",
+            "Vì tokenizer"
+          ],
+          "a": 1,
+          "exp": "Hành động vừa được tin vừa được thưởng → phân phối nhọn hơn → entropy giảm."
+        },
+        {
+          "q": "Clip-Cov khác cách cộng entropy bonus thông thường ở đâu?",
+          "opts": [
+            "Không khác",
+            "Chỉ nhắm vào một nhóm nhỏ token có hiệp phương sai cao nhất, thay vì tác động đều lên mọi token",
+            "Tăng entropy lên vô hạn",
+            "Bỏ advantage"
+          ],
+          "a": 1,
+          "exp": "Can thiệp có chọn lọc vào đúng \"thủ phạm\" hiệu quả hơn một số hạng entropy chung."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Clip-higher của DAPO giúp giữ entropy bằng cách nào?",
+          "opts": [
+            "Giảm learning rate",
+            "Nới riêng trần trên của khoảng clip để token xác suất thấp có advantage dương được tăng nhiều hơn mỗi vòng",
+            "Tăng số GPU",
+            "Bỏ KL"
+          ],
+          "a": 1,
+          "exp": "Với clip đối xứng 0,2, surrogate ngừng khuyến khích tăng thêm với advantage dương khi ratio vượt1,2; xác suất thật vẫn có thể tăng hơn do các mẫu khác và tham số chung."
+        },
+        {
+          "q": "Định luật R = −a·e^H + b nói gì?",
+          "opts": [
+            "Entropy càng cao hiệu năng càng thấp mãi mãi",
+            "Trong fitted setting,H0 cho extrapolated R=b−a;không universal performance ceiling",
+            "Entropy không liên quan tới hiệu năng",
+            "Hiệu năng luôn bằng 1"
+          ],
+          "a": 1,
+          "exp": "Source§2.6 thảo luận non-universality;đổi task/model/recipe có thể đổi entropy patterns."
+        },
+        {
+          "q": "Fixed-state softmax với small actual logits displacementDelta z:entropy change bậc một là gì?",
+          "opts": [
+            "Luôn âm",
+            "−Cov_pi(logpi,Delta z),có thể dương hoặc âm",
+            "Luôn−etaCov(logpi,A) cho mọi optimizer",
+            "Không phụ thuộc update"
+          ],
+          "a": 1,
+          "exp": "Advantage chỉ thay được displacement khi update contract cho phép;uniform có first-order0 nhưng finite changes vẫn có thể khác0."
+        },
+        {
+          "q": "Clip-Cov khác cách cộng entropy bonus thông thường ở đâu?",
+          "opts": [
+            "Không khác",
+            "Chỉ nhắm vào một nhóm nhỏ token có hiệp phương sai cao nhất, thay vì tác động đều lên mọi token",
+            "Tăng entropy lên vô hạn",
+            "Bỏ advantage"
+          ],
+          "a": 1,
+          "exp": "Selective intervention khác generic entropy bonus;empirical benefit cần đúng method/model/task/budget,không universal advantage."
+        }
+      ]
+    }
+  }
+]

@@ -1,6 +1,6 @@
 # Rà soát nền tảng Reward Modeling — 03/12/2026
 
-> Hồ sơ đợt RM1–RM6. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt RM1–RM6. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-reward-modeling-2026-12-03`. Baseline: commit `6dc6009`, 165 mục điều hướng, 163 trang nội dung và 161 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab hoặc trainer** theo yêu cầu.
 

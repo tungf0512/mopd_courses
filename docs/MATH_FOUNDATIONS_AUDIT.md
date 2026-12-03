@@ -1,6 +1,6 @@
 # Rà soát Linear Algebra, Probability và Calculus — 03/12/2026
 
-> Hồ sơ đợt LA1–LA3/PB1–PB3/CA1–CA3. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt LA1–LA3/PB1–PB3/CA1–CA3. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-math-foundations-2026-12-03`. Baseline: commit `003c1f7`, 184 mục điều hướng, 182 trang nội dung và 180 bài có quiz. Đợt này bổ sung chín bài và làm chặt các phát biểu nền tảng; **không chạy test, browser, lab hoặc training** theo yêu cầu.
 

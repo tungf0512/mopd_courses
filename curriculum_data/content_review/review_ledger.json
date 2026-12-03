@@ -9,7 +9,7 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1528,
+    "instructional_words_after": 1557,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
@@ -111,6 +111,13 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -166,7 +173,7 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 2015,
+    "instructional_words_after": 2028,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
@@ -265,6 +272,13 @@
     "sampling_decoding_update": {
       "snapshot": "v5-sampling-decoding-2026-12-03",
       "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2130,7 +2144,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 815,
+    "instructional_words_after": 832,
     "math_foundations_update": {
       "snapshot": "v5-math-foundations-2026-12-03",
       "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
@@ -2138,7 +2152,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "g1-info",
@@ -2157,10 +2178,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1115,
-    "instructional_words_after": 1226,
+    "instructional_words_after": 1051,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
@@ -2187,7 +2208,167 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 13,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "it-coding",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 807,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-dependence",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 837,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-logloss",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 816,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-relative-entropy",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 846,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-divergences",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 828,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-variational",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 818,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-continuous",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 854,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-sequences",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 853,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "it-measurement",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 858,
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "g1-grad",
@@ -2924,7 +3105,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 884,
+    "instructional_words_after": 901,
     "sampling_decoding_update": {
       "snapshot": "v5-sampling-decoding-2026-12-03",
       "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2932,7 +3113,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "sd-categorical",
@@ -3043,7 +3231,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 901,
+    "instructional_words_after": 919,
     "sampling_decoding_update": {
       "snapshot": "v5-sampling-decoding-2026-12-03",
       "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
@@ -3051,7 +3239,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "b-linalg",
@@ -3414,7 +3609,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 841,
+    "instructional_words_after": 857,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -3426,6 +3621,13 @@
     "sampling_decoding_update": {
       "snapshot": "v5-sampling-decoding-2026-12-03",
       "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -3751,7 +3953,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1153,
+    "instructional_words_after": 1166,
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -3760,7 +3962,14 @@
         "P09"
       ]
     },
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "cl-hmm",
@@ -4300,7 +4509,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 893,
+    "instructional_words_after": 916,
     "reward_modeling_update": {
       "snapshot": "v5-reward-modeling-2026-12-03",
       "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
@@ -4308,7 +4517,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "rm-overoptimization",
@@ -4375,7 +4591,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1101,
+    "instructional_words_after": 1115,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -4383,7 +4599,7 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "dpo_update": {
       "snapshot": "v5-dpo-foundations-2026-12-03",
       "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
@@ -4401,6 +4617,13 @@
     "reward_modeling_update": {
       "snapshot": "v5-reward-modeling-2026-12-03",
       "scope": "Reward Modeling foundations: scalar head and scoring contracts, ranking/tie likelihood, calibration and ensemble uncertainty, optimization pressure, multi-objective units and process/value targets. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -4588,7 +4811,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1050,
+    "instructional_words_after": 1071,
     "ppo_grpo_update": {
       "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
       "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
@@ -4600,6 +4823,13 @@
     "sampling_decoding_update": {
       "snapshot": "v5-sampling-decoding-2026-12-03",
       "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -4669,7 +4899,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1161,
+    "instructional_words_after": 1178,
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
@@ -4677,7 +4907,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "kd-estimators",
@@ -4805,10 +5042,10 @@
     "prose_words_before": 1354,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1354,
-    "instructional_words_after": 1485,
+    "instructional_words_after": 1219,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
@@ -4826,6 +5063,13 @@
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
       "guarded_corrections": 1,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 13,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
@@ -5201,10 +5445,17 @@
     "prose_words_before": 841,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 841,
-    "instructional_words_after": 874,
-    "expanded": false,
+    "instructional_words_after": 944,
+    "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "information_theory_update": {
+      "snapshot": "v5-information-theory-2026-12-03",
+      "scope": "Coding/joint/conditional/mutual information; proper log-loss/support/divergences/variational/continuous/sequence identities; numerical/estimator/reduction and entropy-update scope. No tests, browser, labs or training executed.",
+      "guarded_corrections": 9,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "u-spurious",

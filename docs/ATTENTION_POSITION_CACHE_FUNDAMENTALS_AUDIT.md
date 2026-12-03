@@ -1,6 +1,6 @@
 # Rà soát Attention, Positional Encoding và KV Cache — 03/12/2026
 
-> Hồ sơ đợt AT1–AT3/PE1–PE2/KV1–KV3. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt AT1–AT3/PE1–PE2/KV1–KV3. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-attention-position-cache-2026-12-03`. Baseline: commit `82b796a`, 202 mục điều hướng, 200 trang nội dung và 198 bài có quiz. Đợt này bổ sung tám bài, sửa các mô tả thiếu điều kiện và build HTML. **Không chạy test, lab, browser, model hoặc attention/cache backend** theo yêu cầu.
 

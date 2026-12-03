@@ -1,6 +1,6 @@
 # Rà soát và bổ sung nền tảng RLHF — 02/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-rlhf-foundations-2026-12-02`. Baseline là bản RLVR/video đã commit trước đó:137 mục điều hướng,135 trang nội dung,133 bài có quiz. Đã bổ sung nội dung và build lại HTML; **không chạy test suite, browser tests, lab scripts hoặc training** theo yêu cầu.
 

@@ -1,6 +1,6 @@
 # Rà soát nền tảng DPO — 03/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-dpo-foundations-2026-12-03`. Baseline: commit `0804f06`, 154 mục điều hướng, 152 trang nội dung và 150 bài có quiz. Đợt này bổ sung nội dung/build HTML; **không chạy test suite, browser, lab, trainer hoặc GPU training** theo yêu cầu.
 

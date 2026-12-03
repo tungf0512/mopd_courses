@@ -2,7 +2,7 @@
 
 Snapshot: `v5-rlvr-2026-12-02`. Đã cập nhật source và build lại HTML v5. Không chạy pytest, browser tests, lab scripts hoặc training theo yêu cầu người dùng.
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 216 trang nội dung/214 bài có quiz; xem [Sampling/Decoding](SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 ## 1. Rà soát và bổ sung RLVR
 

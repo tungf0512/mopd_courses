@@ -4,9 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **216 trang nội dung**, bộ đếm **214 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **SD1–SD8 về Sampling/Decoding**. Xem [rà soát mới nhất](docs/SAMPLING_DECODING_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **225 trang nội dung**, bộ đếm **223 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Xem [rà soát mới nhất](docs/INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md).
 
-Đợt Sampling/Decoding thêm **8 bài, 8 lab CPU, 32 quiz, 24 prompt**, cùng 20 field/object edits có guard trong F8/S2/N6. Nội dung đi từ sequence/EOS/categorical sampling đến transforms/search/constraints, multi-candidate decisions, speculative correction và evaluation contracts. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
+Đợt Information Theory thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt**, cùng 35 field/object edits có guard trong F2/KL/U4. Nội dung nối coding/joint/conditional information với proper log-loss, support/divergences/variational/continuous/sequence identities và đo lường. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 
 Đợt Linear Algebra/Probability/Calculus trước đó thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt** và 38 field/object edits có guard trong B1/F1/F3/M2. Nội dung nối spaces/projection/SVD với events/moments/densities và limits/curvature/expectation derivatives. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 

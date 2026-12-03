@@ -1,0 +1,27 @@
+{
+  "read_date": "2026-12-03",
+  "documentation_version": "PyTorch2.15",
+  "inspection": "DOCUMENTATION_TEXT_ONLY_NO_TORCH_IMPORT",
+  "contracts": [
+    {
+      "key": "ce-api",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html",
+      "selected_contract": "Input logits,class-index/probability targets,validity responsibility and weighted reductions need explicit contract;no assumption soft targets auto-normalized."
+    },
+    {
+      "key": "kl-api",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.KLDivLoss.html",
+      "selected_contract": "input=logq,target=p gives p(logp−logq);log_target changes representation;mean over elements differs from batchmean=sum/first-axis size and valid-token mean."
+    },
+    {
+      "key": "logsoftmax",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.log_softmax.html",
+      "selected_contract": "Combined log_softmax uses an alternative stable formula;axis/dtype and masked/invalid-domain policies remain explicit."
+    }
+  ],
+  "limits": [
+    "Documentation references are not an environment lock or an all-branches/backend audit.",
+    "Labs/helper values are finite analytic references,not observed library outputs.",
+    "No CrossEntropyLoss,KLDivLoss,autograd,optimizer,model or sampler was called."
+  ]
+}

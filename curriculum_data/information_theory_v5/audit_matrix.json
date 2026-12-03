@@ -1,0 +1,65 @@
+[
+  {
+    "lesson_id": "it-coding",
+    "prior_coverage": "F2 surprisal/units/basic entropy;TK3 likelihood units.",
+    "gap": "No coding-contract/prefix/Kraft/length-bound explanation and ideal-versus-actual cost fixture.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute1.5bits,Kraft1 and distinguish uniform ideal cost from fixed2bit code."
+  },
+  {
+    "lesson_id": "it-dependence",
+    "prior_coverage": "F2 entropy/KL;PB1 conditionals;RM3 ensemble mixture information.",
+    "gap": "No dedicated joint/conditional entropy,MI/CMI,conditioning-average and Markov/DPI route.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive copy/XOR/rare-group identities and identify Markov side inputs."
+  },
+  {
+    "lesson_id": "it-logloss",
+    "prior_coverage": "F2 MLE;SF1/KD1 fixed-target CE and temperature gradients.",
+    "gap": "No integrated proper-score,target mass,Bernoulli versus categorical,learned-target and calibration/reduction lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "ComputeH.562335,CE.693147,weighted-target gradient−1/+1 and improper score counterexample."
+  },
+  {
+    "lesson_id": "it-relative-entropy",
+    "prior_coverage": "F2 Gibbs/estimator introduction;KL direction lesson;PG4 support.",
+    "gap": "Jensen support sum was too broad;need finite/infinite integrability,likelihood-ratio,TV/Pinsker and processing scope.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Prove Jensen viaS,negative terms/support infinities and bound absolute event differences."
+  },
+  {
+    "lesson_id": "it-divergences",
+    "prior_coverage": "KL has divergence/JS overview;CA2 has quadratic geometry.",
+    "gap": "No precise weighted JS/endpoint scaling,f-divergence/Hellinger conventions or Fisher regularity treatment.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute disjointJSln2,scaled limits,Bernoulli2delta² and explain redundant parameter directions."
+  },
+  {
+    "lesson_id": "it-variational",
+    "prior_coverage": "HF3 reward-KL tilt;CL2 latent variable/EM.",
+    "gap": "No unified variational-KL/Gibbs/max-entropy/ELBO derivation with posterior/prior distinction.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute tiltZ2 and evidence.5,ELBO−.916291,posterior gap.223144."
+  },
+  {
+    "lesson_id": "it-continuous",
+    "prior_coverage": "PB3 introduced differential entropy/coordinate changes/singular distributions.",
+    "gap": "Need coding-precision,Gaussian moment derivation,continuous CE/max-entropy and MI caveats connected in one lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute−ln2,binln4,Gaussian KL.443147 and common-scale invariance."
+  },
+  {
+    "lesson_id": "it-sequences",
+    "prior_coverage": "SD1 trajectory/EOS;MR2/KD1/PG4 distinguish prefix sources and KL graphs.",
+    "gap": "No standalone entropy/KL sequence chain rule with exact joint table,occupancy,rate and reduction examples.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute jointKL.238693 versus uniform-prefix diagnostic and repeated-bit entropy rate0."
+  },
+  {
+    "lesson_id": "it-measurement",
+    "prior_coverage": "F2/PG4 sampled estimators;RM3 mixture entropy;U4 entropy dynamics.",
+    "gap": "Need exact/sample/histogram distinctions,finite-data bias,API/reduction/zeros/numerics and actual-logit-update interpretation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Enumerate expected plugin.5bit,mixture gapln2,normalization failure and opposite entropy direction rates."
+  }
+]

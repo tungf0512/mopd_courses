@@ -1,5 +1,7 @@
 # Rà soát Sampling và Decoding — 03/12/2026
 
+> Hồ sơ đợt SD1–SD8. Bản hiện tại có 225 trang nội dung/223 bài có quiz; xem [Information Theory/Entropy/CE/KL](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+
 Snapshot: `v5-sampling-decoding-2026-12-03`. Baseline: commit `07c5109`, 210 mục điều hướng, 208 trang nội dung và206 bài có quiz. Đợt này bổ sung tám bài sau F8, sửa những phát biểu thiếu điều kiện và build HTML. **Không chạy test, lab, inline JavaScript, model, sampler, Monte Carlo hoặc benchmark** theo yêu cầu.
 
 F8 đã có next-token prediction, temperature/top-k/top-p/min-p, beam và log-prob/support nhập môn. S2 có speculative acceptance/residual formula; N6 có self-consistency; PG/KD/RM/VR có các phần probability mismatch, selection và evaluation. Audit ghi nhận coverage đó, rồi bổ sung những phép suy và hợp đồng chưa được nối thành bài tự học. [Audit matrix](../curriculum_data/sampling_decoding_v5/audit_matrix.json) ghi prior coverage, khoảng trống và learner evidence từng bài.
