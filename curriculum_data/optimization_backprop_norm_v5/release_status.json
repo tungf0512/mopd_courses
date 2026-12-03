@@ -33,5 +33,7 @@
   "source_review": "Selected primary paper/textbook passages and versioned PyTorch2.15 documentation were read. Finite derivations and toy records were authored;no exhaustive certification,framework-source/all-backend audit or training/benchmark reproduction.",
   "api_contracts": "api_contracts.json",
   "dependency_limit": "New labs use Python standard library;no new dependency installation. References do not constitute a runtime/environment lock or measured performance/quality claim.",
-  "previous_pass_reports_apply_to": "Their original snapshots only;not this Optimization/Backpropagation/Normalization update."
+  "previous_pass_reports_apply_to": "Their original snapshots only;not this Optimization/Backpropagation/Normalization update.",
+  "superseded_by": "v5-attention-position-cache-2026-12-03",
+  "current_release_status": "../attention_position_cache_v5/release_status.json"
 }

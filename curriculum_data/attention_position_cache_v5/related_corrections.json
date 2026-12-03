@@ -1,0 +1,1087 @@
+[
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      2
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Công thức attention",
+      "tex": "\\operatorname{Attn}(Q,K,V)=\\operatorname{softmax}\\!\\Big(\\dfrac{QK^{\\top}}{\\sqrt{d_k}}\\Big)V",
+      "read": [
+        {
+          "s": "QK^{\\top}",
+          "d": "Ma trận điểm số: mỗi ô là độ tương hợp giữa một query và một key."
+        },
+        {
+          "s": "1/\\sqrt{d_k}",
+          "d": "Chia cho căn số chiều để điểm số không quá lớn."
+        },
+        {
+          "s": "\\operatorname{softmax}(\\cdot)",
+          "d": "Biến mỗi hàng điểm số thành phân phối trọng số (tổng 1)."
+        },
+        {
+          "s": "(\\cdots)V",
+          "d": "Trộn các value theo trọng số → đầu ra cho mỗi token."
+        }
+      ],
+      "whole": "Với mỗi token: tính độ hợp với mọi token, chuẩn hoá bằng softmax, rồi lấy trung bình có trọng số các value.",
+      "intuition": "Tích vô hướng của hai vector $d$ chiều có phương sai ~ $d$; nếu không chia $\\sqrt{d}$, điểm số quá lớn đẩy softmax vào vùng bão hoà (gần one-hot) khiến gradient teo. Chia $\\sqrt{d}$ giữ phương sai ~ 1.",
+      "origin": "Vaswani và cộng sự (2017) thêm hệ số $1/\\sqrt{d_k}$ chính để chống hiện tượng softmax bão hoà khi $d_k$ lớn."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Công thức attention",
+      "tex": "\\operatorname{Attn}(Q,K,V)=\\operatorname{softmax}\\!\\Big(\\dfrac{QK^{\\top}}{\\sqrt{d_k}}\\Big)V",
+      "read": [
+        {
+          "s": "QK^{\\top}",
+          "d": "Ma trận điểm số: mỗi ô là độ tương hợp giữa một query và một key."
+        },
+        {
+          "s": "1/\\sqrt{d_k}",
+          "d": "Scale 1/√d_k hạn chế dot-product magnitude theo mô hình variance giả định;không bảo đảm logits đã học có variance1."
+        },
+        {
+          "s": "\\operatorname{softmax}(\\cdot)",
+          "d": "Chuẩn hóa từng hàng trên keys hợp lệ không rỗng,trước attention dropout."
+        },
+        {
+          "s": "(\\cdots)V",
+          "d": "Trộn các value theo trọng số → đầu ra cho mỗi token."
+        }
+      ],
+      "whole": "Mỗi query so với keys hợp lệ,softmax theo trục key rồi trộn values;mask/bias/dropout phải khai báo.",
+      "intuition": "Nếu các tích q_i k_i độc lập,mean0,variance1 thì Var(qᵀk)=d_k và chia√d_k cho variance1. Trained Q/K có thể khác assumptions;large score differences có thể gây saturation,không có gradient guarantee.",
+      "origin": "Vaswani và cộng sự (2017) thêm hệ số $1/\\sqrt{d_k}$ chính để chống hiện tượng softmax bão hoà khi $d_k$ lớn."
+    }
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      15
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Phương sai của tích vô hướng",
+      "tex": "q\\cdot k=\\sum_{i=1}^{d_k}q_ik_i,\\quad q_i,k_i\\stackrel{\\text{iid}}{\\sim}(0,1)\\;\\Rightarrow\\;\\operatorname{Var}(q\\cdot k)=\\sum_{i=1}^{d_k}\\operatorname{Var}(q_ik_i)=d_k\\;\\Rightarrow\\;\\operatorname{Var}\\!\\Big(\\dfrac{q\\cdot k}{\\sqrt{d_k}}\\Big)=1",
+      "read": [
+        {
+          "s": "\\operatorname{Var}(q_ik_i)=1",
+          "d": "Tích của hai biến độc lập trung bình 0, phương sai 1 có phương sai bằng 1."
+        },
+        {
+          "s": "\\operatorname{Var}(q\\cdot k)=d_k",
+          "d": "Cộng $d_k$ số hạng độc lập — phương sai cộng lại (Bài F1)."
+        },
+        {
+          "s": "/\\sqrt{d_k}",
+          "d": "Chia cho độ lệch chuẩn đưa phương sai về 1, bất kể số chiều."
+        }
+      ],
+      "whole": "Không chia, điểm số có độ lệch chuẩn $\\sqrt{d_k}$ — với $d_k=128$ là khoảng 11. Softmax của những số lớn như vậy gần như one-hot.",
+      "intuition": "Softmax gần one-hot có gradient gần 0 ở hầu hết vị trí (Bài F2: softmax bão hoà) — mô hình khó học vì tín hiệu không lan tới các key khác. Chia $\\sqrt{d_k}$ giữ softmax ở vùng \"còn mềm\", nơi gradient chảy tốt.",
+      "origin": "Lập luận này có trong chính bài báo Transformer gốc (Vaswani và cộng sự, 2017). Một số mô hình sau này còn chuẩn hoá thêm q và k (QK-norm) để giữ điểm số ổn định khi huấn luyện rất lớn."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Phương sai của tích vô hướng",
+      "tex": "q\\cdot k=\\sum_{i=1}^{d_k}q_ik_i,\\quad q_i,k_i\\stackrel{\\text{iid}}{\\sim}(0,1)\\;\\Rightarrow\\;\\operatorname{Var}(q\\cdot k)=\\sum_{i=1}^{d_k}\\operatorname{Var}(q_ik_i)=d_k\\;\\Rightarrow\\;\\operatorname{Var}\\!\\Big(\\dfrac{q\\cdot k}{\\sqrt{d_k}}\\Big)=1",
+      "read": [
+        {
+          "s": "\\operatorname{Var}(q_ik_i)=1",
+          "d": "Tích của hai biến độc lập trung bình 0, phương sai 1 có phương sai bằng 1."
+        },
+        {
+          "s": "\\operatorname{Var}(q\\cdot k)=d_k",
+          "d": "Cộng $d_k$ số hạng độc lập — phương sai cộng lại (Bài F1)."
+        },
+        {
+          "s": "/\\sqrt{d_k}",
+          "d": "Variance bằng1 trong đúng mô hình độc lập,mean0,variance1 đang xét."
+        }
+      ],
+      "whole": "Trong giả định trên,d_k128 cho std√128≈11,31. Softmax phụ thuộc differences của scores trong hàng,nên std lớn là động cơ scale,không quyết định mọi hàng sẽ one-hot.",
+      "intuition": "Saturation có thể làm softmax Jacobian nhỏ. Scale là biện pháp điều chỉnh magnitude,không bảo đảm mọi trained Q/K hay gradient ổn định;xem AT1 và TF2.",
+      "origin": "Lập luận này có trong chính bài báo Transformer gốc (Vaswani và cộng sự, 2017). Một số mô hình sau này còn chuẩn hoá thêm q và k (QK-norm) để giữ điểm số ổn định khi huấn luyện rất lớn."
+    }
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      18
+    ],
+    "old": {
+      "t": "ul",
+      "items": [
+        "<b>Self-attention:</b> query, key, value đều đến từ cùng một chuỗi — mỗi token nhìn các token khác trong chính câu đó. Đây là loại dùng trong LLM decoder-only.",
+        "<b>Cross-attention:</b> query từ một chuỗi, key/value từ chuỗi khác — ví dụ decoder dịch máy nhìn câu nguồn, hay mô hình sinh ảnh nhìn câu mô tả (Bài N4).",
+        "<b>Chi phí:</b> với độ dài $L$, ma trận điểm số có $L^2$ phần tử — compute $O(L^2d)$ và bộ nhớ $O(L^2)$ nếu lưu đầy đủ. FlashAttention (Bài P3) không lưu ma trận này.",
+        "<b>KV cache khi sinh:</b> ở bước sinh token thứ $t$, key và value của mọi token trước đó không đổi — lưu lại và chỉ tính query/key/value cho token mới. Chi phí mỗi bước giảm từ $O(t^2)$ xuống $O(t)$, đổi lại bộ nhớ KV cache tăng tuyến tính theo độ dài (Bài S2, F7)."
+      ]
+    },
+    "new": {
+      "t": "ul",
+      "items": [
+        "<b>Self-attention:</b> query, key, value đều đến từ cùng một chuỗi — mỗi token nhìn các token khác trong chính câu đó. Đây là loại dùng trong LLM decoder-only.",
+        "<b>Cross-attention:</b> query từ một chuỗi, key/value từ chuỗi khác — ví dụ decoder dịch máy nhìn câu nguồn, hay mô hình sinh ảnh nhìn câu mô tả (Bài N4).",
+        "<b>Chi phí:</b> với độ dài $L$, ma trận điểm số có $L^2$ phần tử — compute $O(L^2d)$ và bộ nhớ $O(L^2)$ nếu lưu đầy đủ. FlashAttention (Bài P3) không lưu ma trận này.",
+        "<b>KV cache:</b> với causal computation cố định và prefix/positions/mask/mode phù hợp,old K/V không đổi khi append. Phần attention cho query mới đọc t keys là O(td_head) mỗi head,so với O(t²d_head) nếu tính lại mọi prefix queries. Không bao gồm toàn bộ projections/MLP;full uncompressed retained cache tăng theo token được giữ. KV1–KV3 nêu scope và invalidation."
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "<b>\"Attention chọn MỘT token\":</b> nó luôn trộn mọi value theo trọng số (trừ vị trí bị mask). <b>\"Chi phí attention luôn chiếm chủ đạo\":</b> với ngữ cảnh vừa phải, phần MLP và các phép chiếu thường tốn FLOP hơn; attention chỉ áp đảo khi ngữ cảnh rất dài. <b>\"Chia $\\sqrt{d_k}$ chỉ là chi tiết kỹ thuật\":</b> bỏ đi, mô hình lớn có thể không học được vì softmax bão hoà.",
+    "new": "<b>Weights:</b> finite unmasked softmax dương trong số thực;mask,dropout,sparse operators và underflow có thể cho zero. <b>Chi phí:</b> attention/MLP dominance phụ thuộc shapes và workload. <b>Scale:</b> 1/√d_k có variance motivation với assumptions rõ,không là theorem model chắc chắn học hoặc không học."
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      24
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Attention sinh ra để phá nút cổ chai \"nén cả câu vào một vector\" của seq2seq RNN.",
+        "Nó là phép tra cứu mềm: so query với mọi key, softmax thành trọng số, trả về trung bình có trọng số của các value.",
+        "Chia $\\sqrt{d_k}$ đưa phương sai điểm số về 1, giữ softmax không bão hoà để gradient chảy được.",
+        "Chi phí bậc hai theo độ dài; KV cache giảm chi phí sinh từng token nhưng tốn bộ nhớ tuyến tính theo ngữ cảnh.",
+        "Unmasked attention không position information là permutation-equivariant; causal mask đã mang order asymmetry. Positional choices như RoPE bổ sung geometry cụ thể; attention maps chưa là causal explanations."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Attention sinh ra để phá nút cổ chai \"nén cả câu vào một vector\" của seq2seq RNN.",
+        "Nó là phép tra cứu mềm: so query với mọi key, softmax thành trọng số, trả về trung bình có trọng số của các value.",
+        "Scale1/√d_k có variance motivation dưới assumptions;trained logits và gradients cần đánh giá riêng.",
+        "Dense full attention có số cặp bậc hai;KV cache tránh tính lại old causal states,đổi thêm retained storage và cache reads.",
+        "Unmasked attention không position information là permutation-equivariant; causal mask đã mang order asymmetry. Positional choices như RoPE bổ sung geometry cụ thể; attention maps chưa là causal explanations."
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      34
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Nếu q và k có các thành phần độc lập, trung bình 0, phương sai 1, thì tích vô hướng q·k với d_k = 64 có độ lệch chuẩn khoảng bao nhiêu?",
+          "opts": [
+            "1",
+            "8",
+            "64",
+            "0"
+          ],
+          "a": 1,
+          "exp": "Phương sai bằng d_k = 64, nên độ lệch chuẩn bằng căn 64 = 8. Chia cho căn d_k đưa nó về 1."
+        },
+        {
+          "q": "KV cache giúp gì khi sinh văn bản?",
+          "opts": [
+            "Giảm số tham số",
+            "Lưu key/value của các token trước để mỗi bước chỉ tính cho token mới, giảm chi phí mỗi bước từ bậc hai xuống tuyến tính",
+            "Tăng độ chính xác",
+            "Bỏ được softmax"
+          ],
+          "a": 1,
+          "exp": "Đổi lại là bộ nhớ KV cache tăng theo độ dài ngữ cảnh."
+        },
+        {
+          "q": "Vì sao chia điểm số cho $\\sqrt{d_k}$?",
+          "opts": [
+            "Để tiết kiệm bộ nhớ",
+            "Vì tích vô hướng có phương sai ~ d; không chia thì softmax bão hoà và gradient teo",
+            "Để điểm số dương",
+            "Để bỏ mask"
+          ],
+          "a": 1,
+          "exp": "Chuẩn hoá phương sai điểm số về ~1 giữ softmax trong vùng có gradient tốt."
+        },
+        {
+          "q": "Causal mask làm gì?",
+          "opts": [
+            "Xoá value",
+            "Đặt điểm số ở vị trí tương lai thành $-\\infty$ nên token chỉ nhìn quá khứ",
+            "Chuẩn hoá batch",
+            "Tăng số head"
+          ],
+          "a": 1,
+          "exp": "Cần cho mô hình sinh tự hồi quy: không được nhìn token chưa sinh."
+        },
+        {
+          "q": "Attention cài đặt chuẩn có lưu ma trận điểm L×L cần bao nhiêu bộ nhớ theo L, khi giữ số head và d cố định?",
+          "opts": [
+            "$O(L)$",
+            "$O(L^2)$ vì ma trận điểm số $L\\times L$",
+            "$O(\\log L)$",
+            "Không đổi"
+          ],
+          "a": 1,
+          "exp": "Ma trận điểm số bậc hai theo độ dài là nút thắt cho context dài."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Nếu q và k có các thành phần độc lập, trung bình 0, phương sai 1, thì tích vô hướng q·k với d_k = 64 có độ lệch chuẩn khoảng bao nhiêu?",
+          "opts": [
+            "1",
+            "8",
+            "64",
+            "0"
+          ],
+          "a": 1,
+          "exp": "Phương sai bằng d_k = 64, nên độ lệch chuẩn bằng căn 64 = 8. Chia cho căn d_k đưa nó về 1."
+        },
+        {
+          "q": "Trong causal incremental inference với computation/prefix hợp lệ,KV cache giúp gì cho phần attention mỗi bước?",
+          "opts": [
+            "Giảm parameters",
+            "Dùng old K/V,query mới đọc t keys thay vì tính lại mọi prefix queries",
+            "Bảo đảm tăng chất lượng",
+            "Bỏ softmax"
+          ],
+          "a": 1,
+          "exp": "O(td_head) cho một query/head so với O(t²d_head) khi tính lại full prefix attention;projections/MLP và cache bytes là phần riêng."
+        },
+        {
+          "q": "Vì sao chia điểm số cho $\\sqrt{d_k}$?",
+          "opts": [
+            "Để tiết kiệm bộ nhớ",
+            "Có động cơ variance d_k dưới assumptions;giảm nguy cơ scores quá chênh lệch",
+            "Để điểm số dương",
+            "Để bỏ mask"
+          ],
+          "a": 1,
+          "exp": "Trong mô hình independent mean0 variance1,scale đưa variance dot product về1;không bảo đảm mọi trained attention row hoặc gradient."
+        },
+        {
+          "q": "Causal mask làm gì?",
+          "opts": [
+            "Xoá value",
+            "Chặn keys tương lai;query i có thể thấy j≤i,bao gồm chính input i",
+            "Chuẩn hoá batch",
+            "Tăng số head"
+          ],
+          "a": 1,
+          "exp": "Input tại i có thể dự đoán target i+1;không được thấy target ấy qua attention."
+        },
+        {
+          "q": "Attention cài đặt chuẩn có lưu ma trận điểm L×L cần bao nhiêu bộ nhớ theo L, khi giữ số head và d cố định?",
+          "opts": [
+            "$O(L)$",
+            "$O(L^2)$ vì ma trận điểm số $L\\times L$",
+            "$O(\\log L)$",
+            "Không đổi"
+          ],
+          "a": 1,
+          "exp": "Ma trận điểm số bậc hai theo độ dài là nút thắt cho context dài."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Khối Transformer là \"đơn vị lắp ráp\" của mọi LLM: GPT, LLaMA, Qwen, DeepSeek khác nhau phần lớn chỉ ở vài lựa chọn trong khối này. Biết đếm tham số, ước lượng KV cache và hiểu vì sao các mô hình mới chọn pre-RMSNorm, RoPE, GQA, SwiGLU giúp bạn đọc một model card như đọc bản vẽ kỹ thuật — và tự ước lượng được chi phí huấn luyện, suy luận trên server của mình.",
+      "learn": [
+        "Nhìn Transformer theo góc \"residual stream\": mỗi khối đọc và ghi vào một dòng chảy chung.",
+        "Tự đếm tham số của một GPT và kiểm chứng với GPT-2 (124M).",
+        "Tính kích thước KV cache và hiểu vì sao GQA, MQA, MLA ra đời.",
+        "Biết \"công thức khối hiện đại\" và các kỹ thuật kéo dài ngữ cảnh dựa trên RoPE."
+      ],
+      "pre": "F5 (residual, normalization), F6 (attention).",
+      "next": "N5 (tự xây GPT), S1 (tham số và FLOP), S2 (KV cache), B5/N3 (MoE thay MLP), P3 (FlashAttention)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Khối attention/MLP/residual/norm là nền tảng của nhiều LLM Transformer. Đếm parameters và cache cần widths,head sharing,positional rules và architecture cụ thể;không có một recipe đại diện mọi LLM. F7 cho baseline,AT/PE/KV đào sâu operator,geometry và inference state.",
+      "learn": [
+        "Nhìn Transformer theo góc \"residual stream\": mỗi khối đọc và ghi vào một dòng chảy chung.",
+        "Tự đếm tham số của một GPT và kiểm chứng với GPT-2 (124M).",
+        "Tính kích thước KV cache và hiểu vì sao GQA, MQA, MLA ra đời.",
+        "Biết \"công thức khối hiện đại\" và các kỹ thuật kéo dài ngữ cảnh dựa trên RoPE."
+      ],
+      "pre": "F5 (residual, normalization), F6 (attention).",
+      "next": "N5 (tự xây GPT), S1 (tham số và FLOP), S2 (KV cache), B5/N3 (MoE thay MLP), P3 (FlashAttention)."
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "<b>Multi-head</b>: chạy nhiều attention song song trên các không gian con khác nhau rồi ghép lại — cho phép mỗi \"đầu\" học một kiểu quan hệ. <b>Residual</b> $x+\\text{Sublayer}(x)$ giúp gradient chảy qua mạng sâu.",
+    "new": "<b>Multi-head:</b> nhiều phép chiếu/tra cứu song song rồi ghép và chiếu output;không quy định mỗi head bắt buộc học một quan hệ ngôn ngữ riêng. <b>Residual:</b> tạo identity path cộng với sublayer Jacobian;không bảo đảm gradient toàn mạng luôn ổn định."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      8
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "RoPE — xoay để mã hoá vị trí tương đối",
+      "tex": "\\langle \\operatorname{RoPE}(q,m),\\,\\operatorname{RoPE}(k,n)\\rangle = q^{\\top} R_{\\,n-m}\\, k",
+      "read": [
+        {
+          "s": "\\operatorname{RoPE}(q,m)",
+          "d": "Xoay $q$ theo góc tỉ lệ vị trí $m$ (trên từng cặp chiều 2D, góc $m\\theta_i$)."
+        },
+        {
+          "s": "R_{\\,n-m}",
+          "d": "Kết quả chỉ phụ thuộc HIỆU vị trí $n-m$ (vị trí tương đối)."
+        },
+        {
+          "s": "\\theta_i=\\text{base}^{-2i/d}",
+          "d": "Mỗi cặp chiều xoay với một tần số riêng (base thường 10000)."
+        }
+      ],
+      "whole": "Vì tích vô hướng của hai vector đã xoay chỉ phụ thuộc khoảng cách vị trí, attention tự động mã hoá \"cách nhau bao xa\".",
+      "intuition": "Phép xoay không thêm tham số học và giữ norm; với q,k cố định, tích vô hướng phụ thuộc hiệu vị trí. Điều này không bảo đảm từng điểm attention giảm đơn điệu theo khoảng cách hoặc model tự ngoại suy context tốt. Cần kiểm tra miền độ dài và các kỹ thuật nội suy theo kiến trúc.",
+      "origin": "Su và cộng sự (RoFormer, 2021): thiết kế phép xoay sao cho $\\langle f(q,m),f(k,n)\\rangle$ là hàm của $(q,k,n-m)$."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "RoPE — xoay để mã hoá vị trí tương đối",
+      "tex": "\\langle \\operatorname{RoPE}(q,m),\\,\\operatorname{RoPE}(k,n)\\rangle = q^{\\top} R_{\\,n-m}\\, k",
+      "read": [
+        {
+          "s": "\\operatorname{RoPE}(q,m)",
+          "d": "Xoay $q$ theo góc tỉ lệ vị trí $m$ (trên từng cặp chiều 2D, góc $m\\theta_i$)."
+        },
+        {
+          "s": "R_{\\,n-m}",
+          "d": "Với base q,k và frequencies cố định,positional factor phụ thuộc n−m;score vẫn phụ thuộc nội dung q,k."
+        },
+        {
+          "s": "\\theta_i=\\text{base}^{-2i/D_r}",
+          "d": "D_r chẵn là rotary dimension;partial rotation có thể D_r<d_head.Pair layout/base/scaling thuộc model contract."
+        }
+      ],
+      "whole": "Column-vector convention cho (R_m q)ᵀ(R_n k)=qᵀR_(n−m)k. Đây là relative-position identity khi giữ base vectors cố định,không phải content-free score hoặc model shift-invariance theorem.",
+      "intuition": "Phép xoay không thêm tham số học và giữ norm; với q,k cố định, tích vô hướng phụ thuộc hiệu vị trí. Điều này không bảo đảm từng điểm attention giảm đơn điệu theo khoảng cách hoặc model tự ngoại suy context tốt. Cần kiểm tra miền độ dài và các kỹ thuật nội suy theo kiến trúc.",
+      "origin": "Su và cộng sự (RoFormer, 2021): thiết kế phép xoay sao cho $\\langle f(q,m),f(k,n)\\rangle$ là hàm của $(q,k,n-m)$."
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      11
+    ],
+    "old": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--glm)",
+          "h": "Công thức LLaMA",
+          "p": "Pre-norm + <b>RMSNorm</b> + <b>SwiGLU</b> + <b>RoPE</b> — bộ tứ đã thành chuẩn de facto cho LLM mở hiện đại."
+        },
+        {
+          "c": "var(--moon)",
+          "h": "Vì sao quan trọng",
+          "p": "Đây chính là kiến trúc mà các model ở giai đoạn sau (post-training, RLVR, distillation) chạy trên đó."
+        }
+      ]
+    },
+    "new": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--glm)",
+          "h": "Một họ kiến trúc phổ biến",
+          "p": "Pre-norm,RMSNorm,SwiGLU,RoPE là các lựa chọn thường được kết hợp trong một số decoder families;cần đọc config/checkpoint cụ thể."
+        },
+        {
+          "c": "var(--moon)",
+          "h": "Vì sao quan trọng",
+          "p": "Post-training/RLVR/distillation có thể chạy trên nhiều kiến trúc.Những phần sau nêu assumptions thay vì coi một block recipe là bắt buộc."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      15
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Số tham số xấp xỉ",
+      "tex": "\\underbrace{4d^2}_{W_Q,W_K,W_V,W_O}+\\underbrace{8d^2}_{\\text{MLP }d\\to4d\\to d}=12d^2\\;\\text{mỗi khối}\\qquad N\\approx12\\,L\\,d^2+\\underbrace{V d}_{\\text{embedding}}+\\underbrace{T_{\\max}d}_{\\text{vị trí (nếu học)}}",
+      "read": [
+        {
+          "s": "4d^2",
+          "d": "Bốn ma trận chiếu $d\\times d$ của attention (multi-head chỉ chia $d$ thành $h$ phần, không đổi tổng)."
+        },
+        {
+          "s": "8d^2",
+          "d": "MLP mở rộng 4 lần: $d\\cdot4d+4d\\cdot d$."
+        },
+        {
+          "s": "Vd",
+          "d": "Bảng embedding $V$ token × $d$ chiều (dùng chung với LM head nếu tied)."
+        }
+      ],
+      "whole": "Bỏ qua bias và norm (rất nhỏ), gần như toàn bộ tham số nằm ở các ma trận $d\\times d$ trong khối và bảng embedding.",
+      "intuition": "GPT-2 small: $L=12$, $d=768$ → $12\\cdot12\\cdot768^2\\approx84{,}9$M trong các khối, cộng $50.257\\cdot768\\approx38{,}6$M embedding và $1.024\\cdot768\\approx0{,}8$M vị trí → khoảng <b>124M</b>, đúng con số công bố. Ở mô hình nhỏ, embedding chiếm tới gần 1/3; ở mô hình lớn, phần $12Ld^2$ áp đảo.",
+      "origin": "Công thức này là cơ sở của phép tính \"6N FLOP mỗi token\" và các scaling law ở Bài S1, S5."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Số tham số xấp xỉ",
+      "tex": "\\underbrace{4d^2}_{W_Q,W_K,W_V,W_O}+\\underbrace{8d^2}_{\\text{MLP }d\\to4d\\to d}=12d^2\\;\\text{mỗi khối}\\qquad N\\approx12\\,L\\,d^2+\\underbrace{V d}_{\\text{embedding}}+\\underbrace{T_{\\max}d}_{\\text{vị trí (nếu học)}}",
+      "read": [
+        {
+          "s": "4d^2",
+          "d": "Baseline MHA với Q/K/V/O d×d;giữ d cố định và d_head=d/h thì chia heads không đổi4d²."
+        },
+        {
+          "s": "8d^2",
+          "d": "MLP mở rộng 4 lần: $d\\cdot4d+4d\\cdot d$."
+        },
+        {
+          "s": "Vd",
+          "d": "Bảng embedding $V$ token × $d$ chiều (dùng chung với LM head nếu tied)."
+        }
+      ],
+      "whole": "Ước lượng cho dense MHA + hai-layer MLP width4d,bỏ bias/norm;Vd một lần khi embedding/head tied và cộng learned absolute table nếu có.GQA,gated/MoE widths và untying đổi số parameters.",
+      "intuition": "GPT-2 small: $L=12$, $d=768$ → $12\\cdot12\\cdot768^2\\approx84{,}9$M trong các khối, cộng $50.257\\cdot768\\approx38{,}6$M embedding và $1.024\\cdot768\\approx0{,}8$M vị trí → khoảng <b>124M</b>, đúng con số công bố. Ở mô hình nhỏ, embedding chiếm tới gần 1/3; ở mô hình lớn, phần $12Ld^2$ áp đảo.",
+      "origin": "Các ước lượng training FLOPs dùng parameter count còn cần assumptions;đây không là công thức tổng quát cho mọi inference/attention cost."
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "MLP thường dùng hai ma trận ($d\\to4d\\to d$), tổng $8d^2$ tham số. SwiGLU dùng <b>ba</b> ma trận ($W_1,W_3$ để tạo cổng, $W_2$ để chiếu về). Để giữ cùng số tham số, chiều ẩn phải giảm: $3\\cdot d\\cdot d_{ff}=8d^2\\Rightarrow d_{ff}=\\tfrac83d$. Shazeer (2020, \"GLU Variants Improve Transformer\") cho thấy với cùng số tham số, các biến thể có cổng như SwiGLU cho chất lượng tốt hơn. Trên thực tế, $d_{ff}$ thường được làm tròn lên bội số của 64 hoặc 256 để nhân ma trận hiệu quả trên GPU.",
+    "new": "Baseline MLP d→4d→d có8d² weights. SwiGLU với ba projections và hidden width d_ff có3d*d_ff weights;bằng budget trên khi d_ff=8d/3 trước rounding. Đây là một budget choice.Kết quả gated variants trong Shazeer2020 là empirical trên setting của paper,không bảo đảm tốt hơn mọi activation/model. Width thực cần đọc config và các ràng buộc chia hết."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Kích thước KV cache",
+      "tex": "\\text{KV cache}=2\\times L\\times n_{kv}\\times d_{\\text{head}}\\times\\text{số byte}\\times\\text{số token}",
+      "read": [
+        {
+          "s": "2",
+          "d": "Một bản cho key, một bản cho value."
+        },
+        {
+          "s": "n_{kv}",
+          "d": "Số head của key/value. Multi-head chuẩn (MHA) có $n_{kv}=h$."
+        },
+        {
+          "s": "d_{\\text{head}}",
+          "d": "Số chiều mỗi head (thường 64 hoặc 128)."
+        }
+      ],
+      "whole": "Với một mô hình cỡ LLaMA-3-8B ($L=32$, $d_{\\text{head}}=128$, bf16), ngữ cảnh 128k token: MHA với 32 KV head cần khoảng 62,5 GiB; GQA với 8 KV head chỉ khoảng 15,6 GiB; MQA với 1 KV head khoảng 2 GiB.",
+      "intuition": "KV cache — không phải trọng số — thường là thứ giới hạn số người dùng đồng thời và độ dài ngữ cảnh khi phục vụ LLM. Giảm số KV head là cách trực tiếp nhất để thu nhỏ nó.",
+      "origin": "MQA: Shazeer (2019). GQA: Ainslie và cộng sự (2023) — nhóm vài query head dùng chung một KV head, chất lượng gần MHA mà bộ nhớ gần MQA; được LLaMA-2/3 và Qwen dùng. DeepSeek-V2 (2024) đề xuất MLA: nén key/value vào một vector ẩn nhỏ rồi giải nén khi cần."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Kích thước KV cache",
+      "tex": "\\text{KV payload}=2LB\\,n_{kv}d_{head}T\\,b",
+      "read": [
+        {
+          "s": "2",
+          "d": "Hai tensors K/V với cùng head dimension và bytes/elem trong setting này."
+        },
+        {
+          "s": "B,T",
+          "d": "B sequences cùng retained length T;full homogeneous uncompressed payload,không bao gồm overhead/capacity."
+        },
+        {
+          "s": "n_{kv}",
+          "d": "KV heads thực sự được lưu,khác query heads trong GQA/MQA."
+        }
+      ],
+      "whole": "Ví dụ kiến trúc giả định L32,d_head128,b2,B1,T128000:MHA32 heads62,5GiB;GQA8 heads15,625GiB;MQA1 head1,953125GiB.GiB=2³⁰ bytes.Nếu T131072,các số là64/16/2GiB;đây không là memory measurement hoặc quality-equivalent checkpoint conversion.",
+      "intuition": "Payload tăng theo retained tokens và KV heads;weights,workspace,allocation metadata cũng chiếm memory.GQA giảm K/V storage nếu không lưu bản repeat theo query heads.",
+      "origin": "GQA paper nghiên cứu grouping/uptraining với empirical quality-speed tradeoffs;không bảo đảm mọi checkpoint giữ nguyên chất lượng.Các dạng latent/compressed cache như MLA cần công thức theo representation thực,không áp full-KV formula máy móc."
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Mô hình huấn luyện với ngữ cảnh 4k token thường hỏng khi gặp vị trí 32k — các góc xoay RoPE ở vị trí xa chưa từng xuất hiện khi huấn luyện. <b>Position interpolation</b> (Chen và cộng sự, 2023) co các vị trí lại để chúng rơi vào vùng đã thấy, rồi fine-tune ngắn. <b>YaRN</b> (Peng và cộng sự, 2023) co khác nhau cho từng tần số: tần số cao (mã hoá quan hệ gần) giữ nguyên, tần số thấp (quan hệ xa) được nội suy. Đây là lý do nhiều mô hình có thể mở rộng ngữ cảnh sau khi đã pretraining ở ngữ cảnh ngắn hơn.",
+    "new": "Tính được RoPE ở vị trí ngoài training range chưa chứng minh dùng context ấy tốt.Position Interpolation thay tọa độ t bằng t/s và có recipe fine-tuning trong paper;frequency-aware schemes có thể đổi các bands khác nhau.Đổi base,scaling,rotary dimension hoặc rule phụ thuộc current length đều cần giữ checkpoint/cache contract.Xem PE2 để tách mathematical domain,indexing/memory và long-context evaluation;không có một config switch bảo đảm ngoại suy."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      25,
+      "x"
+    ],
+    "old": "<b>\"Nhiều head hơn thì nhiều tham số hơn\":</b> không — số head chỉ chia $d$ thành các phần nhỏ hơn, tổng tham số attention vẫn là $4d^2$. <b>\"Tham số quyết định bộ nhớ khi suy luận\":</b> với ngữ cảnh dài và nhiều người dùng, KV cache có thể lớn hơn cả trọng số. <b>\"Transformer hiện đại khác hẳn bản gốc\":</b> ý tưởng cốt lõi (attention + MLP + residual + norm) vẫn giữ nguyên; các thay đổi chủ yếu là vị trí norm, cách mã hoá vị trí, cách chia sẻ KV và loại MLP.",
+    "new": "<b>Heads/parameters:</b>4d² thuộc baseline MHA giữ d cố định,không mọi head-width/GQA setting.<b>Memory:</b>full retained KV có thể lớn ở context/batch dài;payload khác reserved allocation.<b>Block recipe:</b>kiến trúc cụ thể quyết định norm,positions,head sharing và MLP;không một tổ hợp bắt buộc cho mọi LLM."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      26
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Residual stream là dòng chảy chung; attention chuyển thông tin giữa các token, MLP xử lý tại chỗ từng token.",
+        "Mỗi khối có khoảng $12d^2$ tham số; mô hình có $N\\approx12Ld^2+Vd$ — GPT-2 small ra đúng khoảng 124M.",
+        "SwiGLU dùng chiều ẩn $\\tfrac83d$ để giữ cùng số tham số với MLP 4× thông thường.",
+        "KV cache $=2Ln_{kv}d_{\\text{head}}\\times$byte$\\times$token; GQA/MQA/MLA giảm nó nhiều lần.",
+        "Khối hiện đại: pre-RMSNorm, RoPE, GQA, SwiGLU không bias; ngữ cảnh kéo dài bằng nội suy RoPE (PI, YaRN)."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Residual stream là dòng chảy chung; attention chuyển thông tin giữa các token, MLP xử lý tại chỗ từng token.",
+        "12d²/block là baseline MHA + MLP4d,bỏ bias/norm;embedding/head tying và positional params phải đếm riêng.",
+        "SwiGLU width8d/3 khớp budget8d² trước rounding,không phải mọi model bắt buộc dùng width ấy.",
+        "Full homogeneous uncompressed KV payload2LBTHkvDh*b;GQA/MQA thay Hkv,compressed/latent layouts cần accounting riêng.",
+        "Norm/MLP/positional recipes phụ thuộc model;RoPE extension cần contract và quality evaluation."
+      ]
+    }
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      37
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Một khối Transformer (attention + MLP mở rộng 4 lần) có khoảng bao nhiêu tham số theo d?",
+          "opts": [
+            "$d^2$",
+            "$4d^2$",
+            "$12d^2$",
+            "$d^3$"
+          ],
+          "a": 2,
+          "exp": "4d² cho bốn ma trận chiếu của attention và 8d² cho MLP."
+        },
+        {
+          "q": "GQA giảm KV cache bằng cách nào?",
+          "opts": [
+            "Giảm số lớp",
+            "Cho nhiều query head dùng chung một key/value head, nên số KV head nhỏ hơn số query head",
+            "Dùng fp64",
+            "Bỏ attention"
+          ],
+          "a": 1,
+          "exp": "Ví dụ 32 query head dùng chung 8 KV head giảm KV cache 4 lần."
+        },
+        {
+          "q": "Vì sao pre-norm ổn định hơn post-norm khi mạng sâu?",
+          "opts": [
+            "Vì ít tham số hơn",
+            "Vì giữ một đường residual sạch, gradient chảy thẳng qua nhiều lớp",
+            "Vì bỏ attention",
+            "Vì dùng batchnorm"
+          ],
+          "a": 1,
+          "exp": "Norm đặt trước sublayer nên nhánh residual không bị chuẩn hoá, giúp huấn luyện sâu ổn định."
+        },
+        {
+          "q": "SwiGLU thay đổi gì so với MLP ReLU?",
+          "opts": [
+            "Bỏ MLP",
+            "Dùng cơ chế CỔNG: nhân nhánh Swish với một nhánh tuyến tính",
+            "Thêm attention",
+            "Chuẩn hoá theo batch"
+          ],
+          "a": 1,
+          "exp": "GLU-gating (Swish ⊙ linear) cho perplexity tốt hơn; LLaMA/PaLM dùng."
+        },
+        {
+          "q": "Tính chất then chốt của RoPE là gì?",
+          "opts": [
+            "Thêm nhiều tham số",
+            "Điểm số attention chỉ phụ thuộc vị trí TƯƠNG ĐỐI (m−n) và phép xoay giữ norm",
+            "Chỉ dùng cho ảnh",
+            "Cộng sóng sin vào value"
+          ],
+          "a": 1,
+          "exp": "Xoay q,k theo vị trí khiến tích vô hướng là hàm của (m−n) → mã hoá khoảng cách."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Baseline MHA bốn d×d projections + MLP4d,bỏ bias/norm:có bao nhiêu weights/block?",
+          "opts": [
+            "$d^2$",
+            "$4d^2$",
+            "$12d^2$",
+            "$d^3$"
+          ],
+          "a": 2,
+          "exp": "4d² cho bốn ma trận chiếu của attention và 8d² cho MLP."
+        },
+        {
+          "q": "GQA giảm KV cache bằng cách nào?",
+          "opts": [
+            "Giảm số lớp",
+            "Cho nhiều query head dùng chung một key/value head, nên số KV head nhỏ hơn số query head",
+            "Dùng fp64",
+            "Bỏ attention"
+          ],
+          "a": 1,
+          "exp": "Ví dụ 32 query head dùng chung 8 KV head giảm KV cache 4 lần."
+        },
+        {
+          "q": "Pre-norm residual y=x+F(Norm(x)) cung cấp đường gradient trực tiếp nào?",
+          "opts": [
+            "Vì ít tham số hơn",
+            "Identity term cộng với sublayer derivative;không tự bảo đảm gradient toàn mạng ổn định",
+            "Vì bỏ attention",
+            "Vì dùng batchnorm"
+          ],
+          "a": 1,
+          "exp": "Jacobian là I+J_F J_Norm trong local expression;deep products vẫn cần assumptions."
+        },
+        {
+          "q": "SwiGLU thay đổi gì so với MLP ReLU?",
+          "opts": [
+            "Bỏ MLP",
+            "Dùng cơ chế CỔNG: nhân nhánh Swish với một nhánh tuyến tính",
+            "Thêm attention",
+            "Chuẩn hoá theo batch"
+          ],
+          "a": 1,
+          "exp": "SwiGLU dùng Swish-gated linear branch;quality comparisons cần model/data/budget cụ thể."
+        },
+        {
+          "q": "Tính chất then chốt của RoPE là gì?",
+          "opts": [
+            "Thêm nhiều tham số",
+            "Với q,k cố định và matching frequencies,dot có relative phase n−m;rotations giữ norm",
+            "Chỉ dùng cho ảnh",
+            "Cộng sóng sin vào value"
+          ],
+          "a": 1,
+          "exp": "Score vẫn phụ thuộc content q,k;không bảo đảm monotonic decay hoặc quality ngoài training length."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Suy luận và sinh rollout có thể chiếm phần đáng kể chi phí, tuỳ số request và giao thức huấn luyện. Hiểu KV cache, batching và FlashAttention giúp đo nút thắt trên workload thật, chọn engine và ước lượng thời gian một vòng post-training.",
+      "learn": [
+        "Tự đo hiệu quả của KV cache và của batching trên GPU.",
+        "Phân biệt prefill (compute-bound) và decode (memory-bound) bằng mô hình roofline.",
+        "Hiểu continuous batching và PagedAttention.",
+        "Ước lượng giới hạn batch do KV cache."
+      ],
+      "pre": "F6.5 (KV cache), F7.6 (kích thước KV cache), P1 (roofline), S1.",
+      "next": "FW3 (vLLM trong GRPO), N6 (self-consistency tốn token), D3 (KV cache với dLLM), U3 (engine sinh vs engine train)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Suy luận và sinh rollout có thể chiếm phần đáng kể chi phí, tuỳ số request và giao thức huấn luyện. Hiểu KV cache, batching và FlashAttention giúp đo nút thắt trên workload thật, chọn engine và ước lượng thời gian một vòng post-training.",
+      "learn": [
+        "Tự đo hiệu quả của KV cache và của batching trên GPU.",
+        "Phân tích khi nào prefill nghiêng compute và decode nghiêng bandwidth,tuỳ shapes/workload/roofline.",
+        "Hiểu continuous batching và PagedAttention.",
+        "Ước lượng giới hạn batch do KV cache."
+      ],
+      "pre": "F6.5 (KV cache), F7.6 (kích thước KV cache), P1 (roofline), S1.",
+      "next": "FW3 (vLLM trong GRPO), N6 (self-consistency tốn token), D3 (KV cache với dLLM), U3 (engine sinh vs engine train)."
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Ở mỗi bước sinh, attention (Bài F6) cần Key/Value của <b>MỌI</b> token trước đó. Không có cache, ta phải tính lại K,V của toàn bộ chuỗi ở MỖI bước — lãng phí khủng khiếp. <b>KV cache</b> lưu lại K,V của các token đã xử lý, mỗi bước chỉ cần tính K,V cho token MỚI.",
+    "new": "Trong full causal incremental inference với weights,prefix,positions,mask và mode tương thích,old K/V có thể dùng lại;mỗi forward xử lý tokens mới rồi append state tương ứng.Windowed/cross/bidirectional attention có dependencies khác.Sample một token chưa tự tạo K/V cho nó;KV1 theo prefill/sample/feed và chunk offsets."
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      3
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Dung lượng KV cache",
+      "tex": "\\text{bytes} = 2 \\times n_{\\text{layer}} \\times n_{\\text{kv-heads}} \\times d_{\\text{head}} \\times \\text{seq\\_len} \\times \\text{batch} \\times \\text{bytes/elem}",
+      "read": [
+        {
+          "s": "2",
+          "d": "Một cho Key, một cho Value."
+        },
+        {
+          "s": "n_{\\text{kv-heads}}",
+          "d": "Số KV-head — với <b>GQA</b> (grouped-query attention) số này NHỎ HƠN số Q-head, giảm mạnh dung lượng."
+        },
+        {
+          "s": "\\text{seq\\_len}\\times\\text{batch}",
+          "d": "Cache phình TUYẾN TÍNH theo cả độ dài chuỗi và số request đang xử lý cùng lúc."
+        }
+      ],
+      "whole": "Mỗi token sinh ra buộc phải lưu thêm một lượng K,V cố định cho mỗi lớp — nên cache lớn dần không giới hạn theo context.",
+      "intuition": "Ở context dài (128K+), KV cache có thể VƯỢT dung lượng trọng số model. Đây là lý do các model hiện đại (LLaMA-3, Qwen2.5) chuyển sang GQA: giữ chất lượng gần MHA nhưng cache nhỏ hơn nhiều lần.",
+      "origin": "Đánh đổi compute-vs-memory kinh điển: KV cache đổi BỘ NHỚ để lấy TỐC ĐỘ (không phải tính lại), nhưng bộ nhớ đó không miễn phí — trở thành nút thắt chính khi serving nhiều request dài."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Dung lượng KV cache",
+      "tex": "\\text{bytes} = 2 \\times n_{\\text{layer}} \\times n_{\\text{kv-heads}} \\times d_{\\text{head}} \\times \\text{seq\\_len} \\times \\text{batch} \\times \\text{bytes/elem}",
+      "read": [
+        {
+          "s": "2",
+          "d": "Một cho Key, một cho Value."
+        },
+        {
+          "s": "n_{\\text{kv-heads}}",
+          "d": "Số KV-head — với <b>GQA</b> (grouped-query attention) số này NHỎ HƠN số Q-head, giảm mạnh dung lượng."
+        },
+        {
+          "s": "\\text{seq\\_len}\\times\\text{batch}",
+          "d": "Payload tỉ lệ batch×retained length trong setting full homogeneous uncompressed cache;allocated slots/capacity khác retained tokens."
+        }
+      ],
+      "whole": "Công thức giả định cùng d_head và dtype cho K/V ở mọi layer.Full retained cache tăng theo số input tokens đã forward;static allocation có capacity cố định,local/window layers có thể giữ số tokens bounded,hybrid layers cần cộng riêng.",
+      "intuition": "Cache có thể lớn hơn weights ở context/batch dài.GQA giảm payload theo Hkv thực được lưu;quality parity với MHA là empirical,không được bảo đảm bằng footprint formula.",
+      "origin": "Đánh đổi compute-vs-memory kinh điển: KV cache đổi BỘ NHỚ để lấy TỐC ĐỘ (không phải tính lại), nhưng bộ nhớ đó không miễn phí — trở thành nút thắt chính khi serving nhiều request dài."
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "Attention chuẩn (Bài F6) vật lý hoá ma trận $QK^\\top$ kích thước $L\\times L$ ra bộ nhớ HBM (chậm) rồi đọc lại để tính softmax và nhân $V$. <b>FlashAttention</b> (Dao và cộng sự, 2022) dùng <b>online softmax</b>: chia $Q,K$ thành các \"tile\" nhỏ, chạy qua từng tile và cập nhật max/tổng chạy (running max, running sum) mà KHÔNG BAO GIỜ ghi toàn bộ ma trận $L\\times L$ ra HBM — kết quả TOÁN HỌC giống attention chuẩn (không xấp xỉ) nhưng nhanh hơn nhiều nhờ giảm lưu lượng bộ nhớ (IO-aware), không phải giảm FLOPs.",
+    "new": "Dense attention cài trực tiếp có thể materialize scores L×L xuống HBM.FlashAttention dùng tiling/online normalization và fusion để tính cùng dense operator trong số thực mà không lưu toàn bộ intermediate ấy;floating point không bảo đảm bitwise parity.Dense arithmetic vẫn bậc hai,nhưng FLOP counts có thể đổi do recomputation và non-matmul optimizations.FlashAttention2 còn giảm non-matmul FLOPs và đổi work partitioning;speed phụ thuộc workload/backend.AT3 suy merge max,mass,numerator."
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Batching tĩnh chờ mọi chuỗi trong batch xong mới nhận chuỗi mới — chuỗi ngắn xong sớm phải ngồi chờ chuỗi dài. <b>Continuous batching</b> thêm chuỗi mới vào ngay khi có chỗ trống ở từng bước. Nhưng KV cache của các chuỗi có độ dài khác nhau và thay đổi liên tục, nên cấp phát liền mạch gây phân mảnh bộ nhớ. <b>PagedAttention</b> (Kwon và cộng sự, 2023, nền của vLLM) chia KV cache thành các \"trang\" cố định như bộ nhớ ảo của hệ điều hành, gần như loại bỏ lãng phí và cho phép chia sẻ tiền tố chung giữa nhiều chuỗi — rất hữu ích khi GRPO sinh G câu trả lời cho cùng một prompt.",
+    "new": "Một policy batching tĩnh giữ batch đến khi các requests hoàn tất;continuous batching cho phép điều phối request mới theo chỗ trống ở các iteration.PagedAttention ánh xạ logical blocks sang physical KV blocks và hỗ trợ sharing/copy-on-write.Paging vẫn có block rounding và metadata overhead;throughput/memory benefit phụ thuộc lengths,block size và workload.Prefix sharing cần token/computation compatibility và ownership đúng,đặc biệt khi nhiều completions chung prompt;KV2 giải chi tiết."
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Prefill dài thường nghiêng về compute; decode batch nhỏ thường nghiêng về băng thông. Tăng batch đổi throughput lấy bộ nhớ và có thể latency.",
+        "Lab đo trực tiếp lợi ích của KV cache và của batching trên B300.",
+        "Continuous batching nhận chuỗi mới ở từng bước; PagedAttention chia KV cache thành trang để tránh phân mảnh và chia sẻ tiền tố — nền của vLLM."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Prefill dài thường nghiêng về compute; decode batch nhỏ thường nghiêng về băng thông. Tăng batch đổi throughput lấy bộ nhớ và có thể latency.",
+        "GPU lab là template để tự đo cache/batching trên hardware phù hợp,không là kết quả B300 đã chạy trong cập nhật này.",
+        "Continuous scheduling,paging và prefix sharing có contracts/overheads khác;phải đo cùng workload và theo state ownership."
+      ]
+    }
+  },
+  {
+    "lesson_id": "sys-inference",
+    "path": [
+      "blocks",
+      25
+    ],
+    "old": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Vì sao tăng batch khi decode làm thông lượng tăng mạnh?",
+          "opts": [
+            "Vì GPU chạy nhanh hơn",
+            "Vì decode là memory-bound: đọc trọng số một lần có thể phục vụ nhiều chuỗi cùng lúc",
+            "Vì bỏ được KV cache",
+            "Vì prompt ngắn hơn"
+          ],
+          "a": 1,
+          "exp": "Cho tới khi chạm giới hạn compute hoặc bộ nhớ KV cache."
+        },
+        {
+          "q": "PagedAttention giải quyết vấn đề gì?",
+          "opts": [
+            "Tăng độ chính xác",
+            "Phân mảnh bộ nhớ KV cache khi các chuỗi có độ dài khác nhau và thay đổi liên tục; cho phép chia sẻ tiền tố chung",
+            "Giảm số tham số",
+            "Bỏ attention"
+          ],
+          "a": 1,
+          "exp": "Ý tưởng mượn từ bộ nhớ ảo của hệ điều hành."
+        },
+        {
+          "q": "GQA (grouped-query attention) giúp gì cho KV cache?",
+          "opts": [
+            "Tăng chất lượng mô hình",
+            "Giảm số KV-head (so với Q-head) → giảm mạnh dung lượng cache mà chất lượng gần như không đổi",
+            "Bỏ hẳn KV cache",
+            "Tăng context length vô hạn"
+          ],
+          "a": 1,
+          "exp": "Dung lượng KV cache tỉ lệ với số KV-head; GQA dùng ít KV-head hơn Q-head nên tiết kiệm nhiều lần."
+        },
+        {
+          "q": "Speculative decoding giữ đúng phân phối target bằng cơ chế gì?",
+          "opts": [
+            "Luôn tin draft model",
+            "Rejection sampling: accept với xác suất min(1, q/p), reject thì resample từ phần dư [q-p]⁺",
+            "Bỏ draft model",
+            "Làm tròn xác suất"
+          ],
+          "a": 1,
+          "exp": "Đây chính là điều làm speculative decoding LOSSLESS — không đánh đổi chất lượng để lấy tốc độ."
+        },
+        {
+          "q": "FlashAttention nhanh hơn nhờ đâu?",
+          "opts": [
+            "Giảm số FLOPs",
+            "Giảm lưu lượng đọc/ghi bộ nhớ HBM (IO-aware) bằng online softmax theo tile, kết quả toán học giống attention chuẩn",
+            "Xấp xỉ attention",
+            "Bỏ softmax"
+          ],
+          "a": 1,
+          "exp": "Không vật lý hoá ma trận L×L ra HBM; tăng tốc từ giảm IO chứ không giảm compute, và không đổi kết quả."
+        }
+      ]
+    },
+    "new": {
+      "t": "quiz",
+      "qs": [
+        {
+          "q": "Khi decode batch nhỏ bị weight-bandwidth bound,tăng batch có thể tăng throughput vì sao?",
+          "opts": [
+            "Vì GPU chạy nhanh hơn",
+            "Có thể amortize weight reads qua nhiều sequences,đến khi gặp compute/cache/latency limits",
+            "Vì bỏ được KV cache",
+            "Vì prompt ngắn hơn"
+          ],
+          "a": 1,
+          "exp": "Đây là conditional roofline argument,không bảo đảm tăng mạnh trên mọi workload."
+        },
+        {
+          "q": "PagedAttention giải quyết vấn đề gì?",
+          "opts": [
+            "Tăng độ chính xác",
+            "Phân mảnh bộ nhớ KV cache khi các chuỗi có độ dài khác nhau và thay đổi liên tục; cho phép chia sẻ tiền tố chung",
+            "Giảm số tham số",
+            "Bỏ attention"
+          ],
+          "a": 1,
+          "exp": "Block mapping giảm một số fragmentation/sharing costs nhưng vẫn có rounding và metadata overhead."
+        },
+        {
+          "q": "GQA (grouped-query attention) giúp gì cho KV cache?",
+          "opts": [
+            "Tăng chất lượng mô hình",
+            "Giảm KV-heads được lưu;quality tradeoff cần training/checkpoint/evaluation cụ thể",
+            "Bỏ hẳn KV cache",
+            "Tăng context length vô hạn"
+          ],
+          "a": 1,
+          "exp": "Full KV payload tỉ lệ Hkv khi dimensions/dtype/retained tokens cố định.Không suy quality equivalence từ memory formula."
+        },
+        {
+          "q": "Speculative decoding giữ đúng phân phối target bằng cơ chế gì?",
+          "opts": [
+            "Luôn tin draft model",
+            "Rejection sampling: accept với xác suất min(1, q/p), reject thì resample từ phần dư [q-p]⁺",
+            "Bỏ draft model",
+            "Làm tròn xác suất"
+          ],
+          "a": 1,
+          "exp": "Trong exact arithmetic,với proposal/target probabilities,normalized residual và sampling protocol phù hợp,cơ chế này giữ target distribution.Rollback K/V/metadata phải khớp accepted prefix;đây không là universal speed claim."
+        },
+        {
+          "q": "FlashAttention nhanh hơn nhờ đâu?",
+          "opts": [
+            "Biến mọi dense attention thành linear arithmetic",
+            "Giảm lưu lượng đọc/ghi bộ nhớ HBM (IO-aware) bằng online softmax theo tile, kết quả toán học giống attention chuẩn",
+            "Xấp xỉ attention",
+            "Bỏ softmax"
+          ],
+          "a": 1,
+          "exp": "IO/tiling/fusion và work partitioning là các yếu tố;FLOP counts có thể đổi.Exact mathematical operator không là bitwise equality hoặc universal speed guarantee."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "pt-perf",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Cùng một mô hình có thể chạy nhanh hơn nhiều lần và tốn ít bộ nhớ hơn hẳn chỉ nhờ vài thay đổi: bf16, SDPA, torch.compile. Với RL — nơi mỗi bước gồm cả sinh rollout lẫn cập nhật — những khác biệt này quyết định một thí nghiệm mất vài giờ hay vài ngày.",
+      "learn": [
+        "Dùng TF32 và bf16 autocast đúng cách.",
+        "Dùng SDPA (FlashAttention) và torch.compile.",
+        "Đo đỉnh bộ nhớ và dùng profiler để tìm điểm nghẽn."
+      ],
+      "pre": "P1–P2, F6 (attention).",
+      "next": "P4, S2, S3, N5."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Cùng một mô hình có thể chạy nhanh hơn nhiều lần và tốn ít bộ nhớ hơn hẳn chỉ nhờ vài thay đổi: bf16, SDPA, torch.compile. Với RL — nơi mỗi bước gồm cả sinh rollout lẫn cập nhật — những khác biệt này quyết định một thí nghiệm mất vài giờ hay vài ngày.",
+      "learn": [
+        "Dùng TF32 và bf16 autocast đúng cách.",
+        "Dùng SDPA backend selection và torch.compile với documented eligibility và measurement scope.",
+        "Đo đỉnh bộ nhớ và dùng profiler để tìm điểm nghẽn."
+      ],
+      "pre": "P1–P2, F6 (attention).",
+      "next": "P4, S2, S3, N5."
+    }
+  },
+  {
+    "lesson_id": "pt-perf",
+    "path": [
+      "blocks",
+      10
+    ],
+    "old": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--moon)",
+          "h": "Tính toán nhiều",
+          "p": "bf16/TF32 để dùng Tensor Core."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "Di chuyển dữ liệu nhiều",
+          "p": "torch.compile gộp kernel; SDPA tránh ma trận L×L."
+        },
+        {
+          "c": "var(--nemo)",
+          "h": "Điều phối nhiều",
+          "p": "torch.compile giảm số kernel; tăng batch để mỗi kernel làm nhiều việc hơn."
+        },
+        {
+          "c": "var(--dsk)",
+          "h": "Hết bộ nhớ",
+          "p": "bf16, SDPA, activation checkpointing (tính lại activation khi backward), hoặc chia nhiều GPU (Bài P4)."
+        }
+      ]
+    },
+    "new": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--moon)",
+          "h": "Tính toán nhiều",
+          "p": "bf16/TF32 để dùng Tensor Core."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "Di chuyển dữ liệu nhiều",
+          "p": "torch.compile có thể fuse operations;eligible fused SDPA backends tránh full L×L intermediate,math fallback cần xét riêng."
+        },
+        {
+          "c": "var(--nemo)",
+          "h": "Điều phối nhiều",
+          "p": "torch.compile giảm số kernel; tăng batch để mỗi kernel làm nhiều việc hơn."
+        },
+        {
+          "c": "var(--dsk)",
+          "h": "Hết bộ nhớ",
+          "p": "bf16, SDPA, activation checkpointing (tính lại activation khi backward), hoặc chia nhiều GPU (Bài P4)."
+        }
+      ]
+    }
+  },
+  {
+    "lesson_id": "pt-perf",
+    "path": [
+      "blocks",
+      12
+    ],
+    "old": {
+      "t": "summary",
+      "items": [
+        "Thời gian đi vào ba nơi: tính toán, di chuyển dữ liệu, chi phí điều phối — mỗi công cụ nhắm vào một nơi.",
+        "bf16 autocast không cần GradScaler; SDPA tránh ma trận L×L; torch.compile gộp kernel nhưng lần đầu phải biên dịch.",
+        "Đo trước, tối ưu sau: max_memory_allocated và profiler cho biết điểm nghẽn thật."
+      ]
+    },
+    "new": {
+      "t": "summary",
+      "items": [
+        "Thời gian đi vào ba nơi: tính toán, di chuyển dữ liệu, chi phí điều phối — mỗi công cụ nhắm vào một nơi.",
+        "Precision/compile/backend choices cần hợp đồng và đo thực tế;eligible fused SDPA tránh full score materialization,API SDPA nói chung có thể fallback.",
+        "Đo trước, tối ưu sau: max_memory_allocated và profiler cho biết điểm nghẽn thật."
+      ]
+    }
+  }
+]

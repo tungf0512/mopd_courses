@@ -1,0 +1,76 @@
+{
+  "snapshot": "v5-attention-position-cache-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "title": "Vaswani et al. · §3.2/3.5, scaled attention, heads and sinusoidal positions",
+      "url": "https://arxiv.org/html/1706.03762v7",
+      "scope": "§3.2/3.5 selected attention/head/scale and positional-encoding passages;not a reproduction of translation experiments. Algebraic examples and operator/shape deductions are authored separately."
+    },
+    {
+      "title": "Ainslie et al. · GQA, shared K/V groups and empirical quality scope",
+      "url": "https://arxiv.org/pdf/2305.13245",
+      "scope": "§2/figures1–2:query groups share K/V;checkpoint conversion then uptraining;empirical quality-speed scope,not universal checkpoint parity."
+    },
+    {
+      "title": "Dao et al. · FlashAttention §3.1, block normalization and recomputation",
+      "url": "https://arxiv.org/pdf/2205.14135",
+      "scope": "§3.1 equations1 and block normalization/recomputation discussion,PDF pages3–4. Scalar-value merge derivation is an explicit finite teaching example."
+    },
+    {
+      "title": "Dao · FlashAttention2, non-matmul FLOPs and work partitioning",
+      "url": "https://arxiv.org/pdf/2307.08691",
+      "scope": "Abstract and algorithm discussion:reduced non-matmul FLOPs,parallelism/work partitioning. No latency/FLOP benchmark reproduced."
+    },
+    {
+      "title": "Su et al. · RoFormer §3.2, 2D rotation and general form",
+      "url": "https://arxiv.org/html/2104.09864v5",
+      "scope": "§3.2.1/3.2.2 and relative identity:2D rotation,general paired dimensions. Own -11 fixture and dependency caveats are not universal quality claims."
+    },
+    {
+      "title": "Press et al. · relative-bias discussion and ALiBi §3",
+      "url": "https://arxiv.org/pdf/2108.12409",
+      "scope": "§2 relative/T5 bias discussion and §3/Figure3:fixed head slopes times negative causal distance. Own ln2 probability fixture;no extrapolation experiment reproduced."
+    },
+    {
+      "title": "Chen et al. · Position Interpolation, coordinate scaling and fine-tuning scope",
+      "url": "https://arxiv.org/pdf/2306.15595",
+      "scope": "Abstract/position-interpolation coordinate scaling and fine-tuning scope. No assertion that arbitrary config changes preserve model quality."
+    },
+    {
+      "title": "Kwon et al. · PagedAttention §4, block tables, sharing and copy-on-write",
+      "url": "https://arxiv.org/pdf/2309.06180",
+      "scope": "§4 logical/physical blocks and §4.4/Figures8–9 copy-on-write,reference counts and beam/prefix sharing. Own page-slack/ownership records,not vLLM runtime observations."
+    },
+    {
+      "title": "PyTorch2.15 SDPA · shapes, boolean/dropout and rectangular causal contract",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html",
+      "scope": "PyTorch2.15 signature/reference formulation,mask polarity,dropout warning,rectangular upper-left alignment,shape/GQA and floating-point backend notes. No torch import or backend call."
+    },
+    {
+      "title": "PyTorch2.15 MultiheadAttention · boolean mask polarity",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.MultiheadAttention.html",
+      "scope": "PyTorch2.15 forward attn_mask/key_padding_mask boolean polarity and causal-hint warning. No MultiheadAttention execution."
+    },
+    {
+      "title": "Hugging Face · cache explanation, per-layer K/V reuse and attention lengths",
+      "url": "https://huggingface.co/docs/transformers/cache_explanation",
+      "scope": "Selected per-layer K/V reuse/inference-state explanation. Equations in the course define visibility by an allowed set/additive exclusion rather than copying an ambiguous multiplicative mask notation from the guide."
+    },
+    {
+      "title": "Hugging Face · cache strategies, windows, offload, quantization and rollback limits",
+      "url": "https://huggingface.co/docs/transformers/kv_cache",
+      "scope": "Selected windows,offload,quantized cache and crop/rollback caveats. Documentation read2026-12-03;no floating API-name compatibility promise or cache implementation invocation."
+    }
+  ],
+  "own_derivations": [
+    "Row shift/scaling/convex-combination scope and fixed-vector permutation identities.",
+    "Head/projection/cache dimension accounting and logical-position visibility fixtures.",
+    "Max/mass/numerator merge with scalar values and empty-block identity.",
+    "Absolute four-term expansion,sinusoid offset identity,ALiBi ln2 toy and column-vector rotary -11 fixture.",
+    "Causal-state induction,prefill/sample/feed counters,payload/GiB/pages/beam and ownership examples.",
+    "Fixed-row eviction mixture/2Malpha bound and dependency-based invalidation/rollback arguments."
+  ],
+  "verification_limit": "Selected primary passages and analytic author review only,not exhaustive scientific certification. No tests,lab bodies,browser scripts,Torch/model/kernel/cache engine,training or benchmark executed.",
+  "new_lab_dependencies": "Python standard library only;no dependency installation."
+}

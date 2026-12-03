@@ -1,5 +1,7 @@
 # Rà soát Optimization, Backpropagation và Normalization — 03/12/2026
 
+> Hồ sơ đợt OP1–OP3/BP1–BP3/NM1–NM3. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+
 Snapshot: `v5-optimization-backprop-norm-2026-12-03`. Baseline: commit `4bd2f5d`, 193 mục điều hướng, 191 trang nội dung và 189 bài có quiz. Đợt này bổ sung chín bài, sửa các phát biểu thiếu scope và build HTML; **không chạy test, browser, lab hoặc training** theo yêu cầu.
 
 F4/F5 đã có SGD–Adam, backprop, initialization và norm nhập môn. B7/CA2 có gradients, Hessian và quadratic steps; TF2/TF3 có attention VJP, residual/norm geometry; SF3/SF4 và EM1 đã có reductions, frozen-base và shared-gradient paths. Audit không coi các phần ấy vắng mặt. Khoảng trống chủ yếu là nối math, tensor axes, state và thứ tự cập nhật thành những bài có thể tự suy.

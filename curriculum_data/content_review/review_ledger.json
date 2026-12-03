@@ -9,10 +9,10 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1474,
+    "instructional_words_after": 1502,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -97,6 +97,13 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -152,10 +159,10 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1976,
+    "instructional_words_after": 2001,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -237,6 +244,13 @@
     "optimization_backprop_norm_update": {
       "snapshot": "v5-optimization-backprop-norm-2026-12-03",
       "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -402,10 +416,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 927,
-    "instructional_words_after": 1057,
+    "instructional_words_after": 985,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -413,7 +427,65 @@
       "task_ids": [
         "P06"
       ]
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 7,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "kv-lifecycle",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1011,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "kv-layout",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 812,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "kv-validity",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 989,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "sys-precision",
@@ -1388,10 +1460,17 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 462,
-    "instructional_words_after": 901,
+    "instructional_words_after": 924,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 3,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "pt-dist",
@@ -1587,10 +1666,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 548,
-    "instructional_words_after": 1287,
+    "instructional_words_after": 1306,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1611,6 +1690,13 @@
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2441,10 +2527,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1107,
-    "instructional_words_after": 1407,
+    "instructional_words_after": 1370,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2459,7 +2545,65 @@
       "guarded_corrections": 3,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 6,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "at-operator",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1001,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "at-heads",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 819,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "at-streaming",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 860,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "g1-block",
@@ -2478,10 +2622,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1219,
-    "instructional_words_after": 1687,
+    "instructional_words_after": 1556,
     "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2496,7 +2640,48 @@
       "guarded_corrections": 3,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 11,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "pe-families",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 934,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pe-rotary",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 828,
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "tf-architectures",
@@ -2505,7 +2690,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 923,
+    "instructional_words_after": 940,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2513,10 +2698,17 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2529,7 +2721,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 860,
+    "instructional_words_after": 880,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2537,10 +2729,17 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "optimization_backprop_norm_update": {
       "snapshot": "v5-optimization-backprop-norm-2026-12-03",
       "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2553,7 +2752,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 860,
+    "instructional_words_after": 873,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2561,10 +2760,17 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "optimization_backprop_norm_update": {
       "snapshot": "v5-optimization-backprop-norm-2026-12-03",
       "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2817,7 +3023,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 840,
+    "instructional_words_after": 862,
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
@@ -2825,7 +3031,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "tk-unigram",
@@ -3050,7 +3263,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 963,
+    "instructional_words_after": 981,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -3058,10 +3271,17 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
     "optimization_backprop_norm_update": {
       "snapshot": "v5-optimization-backprop-norm-2026-12-03",
       "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "attention_position_cache_update": {
+      "snapshot": "v5-attention-position-cache-2026-12-03",
+      "scope": "Attention operator/head/mask/online-softmax contracts; positional families/RoPE coordinates; KV lifecycle/layout/validity. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"

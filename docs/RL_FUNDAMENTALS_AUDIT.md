@@ -1,6 +1,6 @@
 # Rà soát và bổ sung nền tảng Reinforcement Learning cho v5
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 200 trang nội dung/198 bài có quiz; xem [Optimization/Backpropagation/Normalization](OPTIMIZATION_BACKPROP_NORMALIZATION_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 208 trang nội dung/206 bài có quiz; xem [Attention/Positional Encoding/KV Cache](ATTENTION_POSITION_CACHE_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Ngày: 01/12/2026. Phạm vi: kiến thức nền để đọc, triển khai và đánh giá các nhánh
 RL đã xuất hiện trong khóa MOPD; không tuyên bố bao phủ toàn bộ nghiên cứu RL.

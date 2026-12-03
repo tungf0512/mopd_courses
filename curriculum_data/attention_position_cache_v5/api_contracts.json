@@ -1,0 +1,32 @@
+{
+  "read_date": "2026-12-03",
+  "documentation_scope": "PyTorch2.15 versioned docs;Hugging Face cache guides read on this date.",
+  "inspection": "DOCUMENTATION_TEXT_ONLY_NO_UPSTREAM_PYTHON_IMPORT",
+  "contracts": [
+    {
+      "key": "sdpa",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html",
+      "selected_contract": "PyTorch2.15 signature/reference formulation,mask polarity,dropout warning,rectangular upper-left alignment,shape/GQA and floating-point backend notes. No torch import or backend call."
+    },
+    {
+      "key": "mha",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.MultiheadAttention.html",
+      "selected_contract": "PyTorch2.15 forward attn_mask/key_padding_mask boolean polarity and causal-hint warning. No MultiheadAttention execution."
+    },
+    {
+      "key": "cache",
+      "url": "https://huggingface.co/docs/transformers/cache_explanation",
+      "selected_contract": "Selected per-layer K/V reuse/inference-state explanation. Equations in the course define visibility by an allowed set/additive exclusion rather than copying an ambiguous multiplicative mask notation from the guide."
+    },
+    {
+      "key": "strategies",
+      "url": "https://huggingface.co/docs/transformers/kv_cache",
+      "selected_contract": "Selected windows,offload,quantized cache and crop/rollback caveats. Documentation read2026-12-03;no floating API-name compatibility promise or cache implementation invocation."
+    }
+  ],
+  "limits": [
+    "Documentation references are not a package/environment lock or all-backend source audit.",
+    "Toy records illustrate declared algebra/ownership policies;they are not observations of framework runtime.",
+    "No generic cache API method is prescribed for every model;logical positions and processed/retained/allocated lengths are kept distinct."
+  ]
+}

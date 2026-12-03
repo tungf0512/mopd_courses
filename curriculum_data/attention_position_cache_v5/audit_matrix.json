@@ -1,0 +1,58 @@
+[
+  {
+    "lesson_id": "at-operator",
+    "prior_coverage": "F6/TF2: QKV,variance motivation,softmax VJP and masks.",
+    "gap": "No connected forward geometry/convex-hull/dropout/empty-row operator lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute1.5,row-shift invariance and mask/projection counterexamples."
+  },
+  {
+    "lesson_id": "at-heads",
+    "prior_coverage": "F7/TF1: projections,head dimensions and basic GQA;F6 cached-mask fixture.",
+    "gap": "No unified Dk/Dv/Hq/Hkv accounting and versioned rectangular-mask/API polarity lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive256/160 weights,group mapping and2x5 visibility."
+  },
+  {
+    "lesson_id": "at-streaming",
+    "prior_coverage": "P3/S2: SDPA dispatch,FlashAttention/IO overview.",
+    "gap": "No normalization-state derivation;S2 incorrectly ruled out FLOP-count changes.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Merge max/mass/numerator to1.5 instead of mean1;separate exactness,IO and arithmetic."
+  },
+  {
+    "lesson_id": "pe-families",
+    "prior_coverage": "F7/TF3: RoPE and order discussion;TinyGPT learned absolute positions.",
+    "gap": "No comparative explanation of absolute cross terms,sinusoidal identities,buckets and ALiBi.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Expand score21 and derive4/7,2/7,1/7 distance prior."
+  },
+  {
+    "lesson_id": "pe-rotary",
+    "prior_coverage": "TF3: relative rotation identity,pair layouts and cached K rotated once.",
+    "gap": "Need deeper coordinates/partial rotation/context-extension and dynamic-rule dependency treatment.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute -11 and distinguish fixed-vector identity from model generalization."
+  },
+  {
+    "lesson_id": "kv-lifecycle",
+    "prior_coverage": "S2/F7/N5: prefill/decode overview and implementation cache.",
+    "gap": "No dedicated causal induction,processed-versus-sampled timeline,cross-cache and chunk lifecycle.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Track3→sample still3→forward4 and logical offset mask."
+  },
+  {
+    "lesson_id": "kv-layout",
+    "prior_coverage": "F7/S2: KV formula,GQA,paging overview.",
+    "gap": "Need full payload/capacity units,page slack,sharing ownership and beam-parent mapping.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Count64bytes/12slots/62.5GiB and trace parents[2,0,2]."
+  },
+  {
+    "lesson_id": "kv-validity",
+    "prior_coverage": "S2: inference/speculative decoding;TK2:tokenization boundaries.",
+    "gap": "No integrated invalidation,architectural-window versus eviction,approximation and rollback-state lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive output2→3 and fixed-row2Malpha bound;identify overwrite/crop failure."
+  }
+]

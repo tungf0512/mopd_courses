@@ -1,0 +1,36 @@
+{
+  "snapshot": "v5-attention-position-cache-2026-12-03",
+  "html_sha256": "e9edb3e196f7baa2bbb739f387f03a78eb58e1db4f156309857c70f77a0d655c",
+  "static_review": {
+    "python_files_syntax_parsed": 13,
+    "json_files_parsed_before_release": 7,
+    "inline_scripts_syntax_compiled": 1,
+    "new_lesson_links_resolve_in_authoring_catalogue": true,
+    "quiz_answer_indices_in_range": true,
+    "executed_lab_bodies": 0,
+    "executed_inline_scripts": 0,
+    "test_runners_invoked": 0,
+    "method": "HTML build;guarded pure authoring transform from prior catalogue;Python AST/JSON parse;node --check on extracted inline script;authoring link/ID/quiz-index inspection;git diff --check. No test runner,lab body,inline script,model,attention/cache backend or benchmark executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "trainer_execution": "NOT_RUN",
+    "pytorch_or_training_framework_import": "NOT_PERFORMED",
+    "attention_or_cache_api_execution": "NOT_PERFORMED",
+    "model_or_tokenizer_executable_load": "NOT_PERFORMED",
+    "model_weight_download": "NOT_PERFORMED",
+    "runtime_rendering": "NOT_VERIFIED",
+    "performance_or_quality_benchmark": "NOT_PERFORMED",
+    "teacher_model_calls": "NOT_PERFORMED",
+    "statistical_simulation": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected primary paper passages,versioned PyTorch2.15 docs and dated Hugging Face cache guides were read. Finite derivations/ownership records were authored;no exhaustive scientific certification,all-backend audit or benchmark reproduction.",
+  "api_contracts": "api_contracts.json",
+  "dependency_limit": "New labs use standard library only;no dependencies installed. Docs references are not runtime/environment locks.",
+  "previous_pass_reports_apply_to": "Their original snapshots only;not this Attention/Positional Encoding/KV Cache update."
+}
