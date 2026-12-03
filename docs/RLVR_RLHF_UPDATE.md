@@ -2,7 +2,7 @@
 
 Snapshot: `v5-rlvr-2026-12-02`. Đã cập nhật source và build lại HTML v5. Không chạy pytest, browser tests, lab scripts hoặc training theo yêu cầu người dùng.
 
-> Hồ sơ đợt RLVR/video trước. Bản mới hơn có 152 trang/150 bài có quiz, HF1–HF7 và KD1–KD5; xem [nền tảng PPO/GRPO](PPO_GRPO_FUNDAMENTALS_AUDIT.md). Các số liệu của đợt cũ bên dưới giữ theo snapshot ghi ở trên.
+> Hồ sơ đợt RLVR/video trước. Bản mới hơn có 157 trang/155 bài có quiz, HF1–HF7 và KD1–KD5; xem [nền tảng DPO](DPO_FUNDAMENTALS_AUDIT.md). Các số liệu của đợt cũ bên dưới giữ theo snapshot ghi ở trên.
 
 ## 1. Rà soát và bổ sung RLVR
 

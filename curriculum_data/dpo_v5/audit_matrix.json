@@ -1,0 +1,135 @@
+{
+  "snapshot": "v5-dpo-foundations-2026-12-03",
+  "baseline": {
+    "commit": "0804f06df6d09f975f015c49cb4206faefe6ce37",
+    "navigation_entries": 154,
+    "content_pages": 152,
+    "quiz_lessons": 150
+  },
+  "method": "Read existing DPO/RLHF lessons and selected primary-paper/official implementation passages; mark partial coverage from evidence rather than keyword absence. No tests, browser, labs or trainer executed.",
+  "already_covered_preserved": [
+    "DPO scalar loss, four log-prob example and introductory visualization in S6",
+    "Bradley–Terry likelihood, identifiability and soft labels in HF2",
+    "Full finite reward-minus-KL optimum in HF3",
+    "Preference data annotation/ranking/evaluation in HF1/HF7",
+    "Offline/iterative protocols and nonmonotonic chosen likelihood in HF5",
+    "IPO/SimPO/KTO overview in S6"
+  ],
+  "concepts": [
+    {
+      "key": "objective_bridge",
+      "concept": "Reward-policy-preference map và assumptions",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "sys-dpo",
+          "topic": "Closed-form optimum và Bradley–Terry substitution"
+        },
+        {
+          "lesson_id": "hf-objective",
+          "topic": "Lagrangian/finite KL decomposition"
+        },
+        {
+          "lesson_id": "hf-reward",
+          "topic": "Offset/scale và Bradley–Terry likelihood"
+        }
+      ],
+      "gap": "Các công thức đã có; cần nối inversion, normalized reward representative, same-prompt cancellation và ba probabilities/scores bằng một worked example chung.",
+      "new_lesson_id": "dpo-objective",
+      "acceptance_artifact": "Suy J decomposition/inverse map và ví dụ q=[.8,.2], reward=[0,ln4] với generation B=.5 nhưng preference B>A=.8.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "gradient_beta",
+      "concept": "Gradient, initialization và hai vai trò β",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "sys-dpo",
+          "topic": "Bốn log-probs và trực giác sigmoid weighting"
+        },
+        {
+          "lesson_id": "hf-selection",
+          "topic": "Chosen likelihood có thể giảm"
+        },
+        {
+          "lesson_id": "pg-kl-gradients",
+          "topic": "Phân biệt value/graph nói chung"
+        }
+      ],
+      "gap": "Thiếu explicit coefficient/curvature derivation cho DPO và fixed-checkpoint beta khác ideal-optimum regularization; cách đọc actor=reference/β=0 còn dễ nhầm.",
+      "new_lesson_id": "dpo-gradients",
+      "acceptance_artifact": "Suy −βσ(−m)(∇a−∇b), init loss ln2/nonzero gradient, fixed-gap beta curve và parameterization caveats.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "pair_scoring",
+      "concept": "Pair event, reference/adapter và cache contracts",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "sys-dpo",
+          "topic": "Paragraph sequence sums/masks và GPU LoRA lab"
+        },
+        {
+          "lesson_id": "kd-contracts",
+          "topic": "Causal indexing/modes/cache trong distillation"
+        },
+        {
+          "lesson_id": "hf-data",
+          "topic": "Preference-unit definition"
+        }
+      ],
+      "gap": "Chưa đủ pair-specific shared-prefix/length/truncation arithmetic, cache validity theo β và nhánh pretrained-adapter reference; widget β đang diễn giải quá mạnh.",
+      "new_lesson_id": "dpo-contracts",
+      "acceptance_artifact": "Dựng shifted pair masks/EOS, margin .1ln(16/7), sum-to-mean sign flip và đối chiếu source pin.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "offline_identifiability",
+      "concept": "Coverage, component masses và separability",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "hf-reward",
+          "topic": "Disconnected comparison-graph offsets"
+        },
+        {
+          "lesson_id": "hf-selection",
+          "topic": "Margin tăng không đủ cho quality"
+        },
+        {
+          "lesson_id": "sys-dpo",
+          "topic": "Offline/iterative caveat"
+        }
+      ],
+      "gap": "Đã có warnings; thiếu normalized-policy counterexample cùng pair loss/unseen utility khác, và nối empirical separability với ideal fixed-reward optimum.",
+      "new_lesson_id": "dpo-coverage",
+      "acceptance_artifact": "Giải family [2t,t,1−3t], graph components, q support khác labeled coverage và hard-win logistic limit.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    },
+    {
+      "key": "noise_evaluation",
+      "concept": "Nhãn bất đồng/noise và metric semantics",
+      "prior_coverage": "PARTIAL",
+      "existing_evidence": [
+        {
+          "lesson_id": "hf-reward",
+          "topic": "Repeated labels, soft targets và ties"
+        },
+        {
+          "lesson_id": "hf-data",
+          "topic": "Rater/ranking dependence"
+        },
+        {
+          "lesson_id": "hf-evaluation",
+          "topic": "Ba tầng đánh giá và denominators"
+        }
+      ],
+      "gap": "Cần DPO-specific preference-to-policy odds theo β/q, phân biệt smoothing/noise likelihood/corrected risk, cyclic probabilities và strict implicit-accuracy ties.",
+      "new_lesson_id": "dpo-noise-evaluation",
+      "acceptance_artifact": "Suy repeated-pair optimum, .8→.74 noise example, corrected-loss identity, cycle contradiction và evaluation artifacts.",
+      "status": "AUTHORED_STATIC_SOURCE_REVIEW"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+[
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "B6 (Bradley–Terry), S6.1–S6.2 (nghiệm dạng đóng), B4 (LoRA), O1 (offline).",
+    "new": "B6/HF2 về Bradley–Terry, HF3 về reward trừ KL, B7/F2/F3 về đạo hàm/xác suất; DP1–DP5 có dẫn xuất và contracts chi tiết.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Nhắc lại RLHF (đã gặp ở phần post-training): tối ưu $\\max_\\pi \\mathbb{E}_{y\\sim\\pi}[r(x,y)] - \\beta\\, D_{KL}(\\pi\\Vert\\pi_{\\text{ref}})$ — cực đại phần thưởng nhưng bị ràng buộc KL để không đi quá xa policy tham chiếu (đúng dạng reverse-KL regularization đã học ở Bài 4 KL). RLHF chuẩn giải bài này bằng RL (PPO) sau khi huấn luyện một reward model $r_\\phi$ riêng.",
+    "new": "Một objective RLHF phổ biến là expected reward trừ β lần KL(policy||reference), với β>0. Đây là penalty, không phải hard radius cưỡng chế mọi policy trong một khoảng KL. Một pipeline fit reward model rồi dùng PPO là một cách gần đúng để tối ưu; DPO dùng reward reparameterization và preference likelihood dưới assumptions riêng. HF3/DP1 nêu setting hữu hạn và giới hạn khi chuyển sang neural model/dữ liệu hữu hạn.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Thay $r$ bằng chính công thức trên vào mô hình sở thích <b>Bradley-Terry</b> $p(y_w\\succ y_l\\mid x)=\\sigma(r(x,y_w)-r(x,y_l))$: số hạng $\\log Z(x)$ TRIỆT TIÊU (vì xuất hiện ở cả $y_w$ và $y_l$ với cùng $x$) — không cần biết $Z(x)$ khó tính!",
+    "new": "Thay reward-to-policy inversion vào Bradley–Terry cho cùng prompt x, common offset βlogZ(x) khử trong reward difference. Ta được logistic preference model từ hiệu hai policy/reference log-ratios. Điều này cần same conditioning, support và score convention phù hợp; chưa chứng minh mọi empirical neural fit đạt đúng optimum của một reward chân lý đã biết. DP1 suy từng bước.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      6,
+      "read",
+      1,
+      "d"
+    ],
+    "old": "Implicit reward — không cần reward model riêng, suy ra TRỰC TIẾP từ chính policy đang huấn luyện.",
+    "new": "Một đại diện implicit reward βlog(πθ/q) theo reference và β đã chọn, xác định tới reward-class conventions; không phải calibrated human utility hoặc factual correctness.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      6,
+      "whole"
+    ],
+    "old": "DPO tối thiểu hoá đúng một hàm binary cross-entropy (giống MLE logistic regression) trên dữ liệu ưu tiên — KHÔNG có reward model, KHÔNG có rollout, KHÔNG có PPO.",
+    "new": "Standard DPO tối ưu binary preference likelihood qua implicit reward parameterization. Vòng tối ưu trên fixed pairs không cần fit reward network riêng hoặc rollout on-policy/PPO; việc thu/chấm pairs, SGD nhiều steps và evaluation vẫn có chi phí. Iterative acquisition là một protocol khác cần mô tả.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      6,
+      "origin"
+    ],
+    "old": "Rafailov và cộng sự (2023): thay vì học $r_\\phi$ rồi RL để tối ưu $\\pi$ theo $r_\\phi$, học TRỰC TIẾP $\\pi_\\theta$ sao cho implicit reward của nó khớp dữ liệu ưu tiên — một bước tối ưu duy nhất, ổn định như supervised learning.",
+    "new": "Rafailov et al. §4 Eq.7 và gradient ngay sau Eq.7 suy một preference-likelihood objective không cần bước RL riêng trong vòng tối ưu chuẩn. Single-stage objective không có nghĩa một optimizer step, ổn định ở mọi run hoặc hết mọi statistical/coverage problem. DP1/DP4 đối chiếu các assumptions.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      9,
+      "prompt"
+    ],
+    "old": "<p>Cho log-prob của policy và reference model tại câu trả lời \"thắng\" và \"thua\", tính implicit reward mỗi câu và loss DPO. Kiểm chứng: reward margin dương → loss thấp (mô hình đang đúng hướng).</p>",
+    "new": "<p>Cho sequence log-probs chosen/rejected dưới actor/reference cho cùng prompt, tính margin và standard DPO loss ổn định. Đọc margin như thứ tự implicit scores trên observed pair; nó chưa là xác suất factual correctness hoặc kiểm định generation quality.</p>",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      9,
+      "explain"
+    ],
+    "old": "Margin dương nghĩa là implicit reward của câu thắng đã cao hơn câu thua — đúng thứ tự ưu tiên — nên loss thấp. Nếu margin âm (mô hình đang xếp hạng NGƯỢC), loss sẽ lớn và gradient sẽ mạnh để sửa.",
+    "new": "Margin dương cho predicted preference probability lớn hơn 0,5 trong mô hình nhãn và loss thấp hơn ln2 với standard hard-label pair. Gradient coefficient theo log-prob gap là βσ(−m): negative margin tăng coefficient về β, nhưng norm parameter gradient còn phụ thuộc score Jacobians. Dấu này không bảo đảm chosen likelihood tăng sau mọi shared-parameter optimizer step; xem DP2.",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "goal"
+    ],
+    "old": "Căn chỉnh Qwen2.5-0.5B-Instruct bằng DPO trên các cặp (câu được chọn, câu bị loại), dùng LoRA để reference model chỉ là chính mô hình khi tắt adapter.",
+    "new": "Minh họa DPO với adapter LoRA mới trên Qwen2.5-0.5B-Instruct và preference pairs. Trong setup mới này, reference có thể là base checkpoint khi tắt adapter mới; pretrained SFT adapters hoặc reference khác cần chọn nhánh phù hợp. Code được đối chiếu source pin, chưa chạy GPU hoặc xác minh full dependency compatibility.",
+    "reason": "Reference/scoring semantics depend on the declared setup and source branch; source reading does not certify a GPU run."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "env"
+    ],
+    "old": "pip install trl peft datasets accelerate",
+    "new": "pip install \"git+https://github.com/huggingface/trl.git@eff0e0507d1a9b0030818e14152ab3dda17dc9cb\" peft datasets accelerate",
+    "reason": "Pin the TRL source inspected for this educational GPU example; other dependencies and runtime remain unverified, not a complete lockfile."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "code"
+    ],
+    "old": "from datasets import load_dataset\nfrom peft import LoraConfig\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\nfrom trl import DPOConfig, DPOTrainer\n\nname = \"Qwen/Qwen2.5-0.5B-Instruct\"\nmodel = AutoModelForCausalLM.from_pretrained(name)\ntok = AutoTokenizer.from_pretrained(name)\nds = load_dataset(\"trl-lib/ultrafeedback_binarized\", split=\"train\")   # cot: prompt, chosen, rejected\n\ncfg = DPOConfig(\n    output_dir=\"qwen0.5b-dpo-lora\",\n    beta=0.1,                            # S6: he so beta trong loss DPO\n    per_device_train_batch_size=8,\n    gradient_accumulation_steps=2,\n    learning_rate=5e-5,                  # LoRA dung LR cao hon full fine-tune\n    max_steps=300,\n    logging_steps=10,\n    bf16=True,\n    report_to=\"none\",\n)\nlora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=\"all-linear\", task_type=\"CAUSAL_LM\")\n# Voi peft_config, TRL dung chinh mo hinh khi tat adapter lam reference -> khong can nap them mot ban sao\ntrainer = DPOTrainer(model=model, args=cfg, train_dataset=ds, processing_class=tok, peft_config=lora)\ntrainer.train()\ntrainer.save_model()",
+    "new": "from datasets import load_dataset\nfrom peft import LoraConfig\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\nfrom trl import DPOConfig, DPOTrainer\n\nname = \"Qwen/Qwen2.5-0.5B-Instruct\"\nmodel = AutoModelForCausalLM.from_pretrained(name)\ntok = AutoTokenizer.from_pretrained(name)\nds = load_dataset(\"trl-lib/ultrafeedback_binarized\", split=\"train\")   # cot: prompt, chosen, rejected\n\ncfg = DPOConfig(\n    output_dir=\"qwen0.5b-dpo-lora\",\n    beta=0.1,                            # illustrative beta; inspect DP1/DP2\n    loss_type=[\"sigmoid\"],\n    f_divergence_type=\"reverse_kl\",\n    disable_dropout=True,\n    ld_alpha=None,                       # standard sequence sums\n    per_device_train_batch_size=8,\n    gradient_accumulation_steps=2,\n    learning_rate=5e-5,                  # illustrative hyperparameter; not a validated optimum\n    max_steps=300,\n    logging_steps=10,\n    bf16=True,\n    report_to=\"none\",\n)\nlora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=\"all-linear\", task_type=\"CAUSAL_LM\")\n# New adapter on this base: the pinned TRL branch scores the base as reference.\n# Existing/pretrained adapters have a separate reference-copy/fallback branch; inspect DP3/source pin.\ntrainer = DPOTrainer(model=model, args=cfg, train_dataset=ds, processing_class=tok, peft_config=lora)\ntrainer.train()\ntrainer.save_model()",
+    "reason": "Declare standard sigmoid/reverse-KL/summed-score semantics explicitly and scope the adapter reference comment to the actual new-adapter setup; no trainer was run."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "map",
+      1,
+      "d"
+    ],
+    "old": "<code>beta=0.1</code> là hệ số KL ngầm trong nghiệm dạng đóng: β nhỏ cho phép policy đi xa reference hơn, β lớn giữ nó gần reference.",
+    "new": "β đặt trade-off trong ideal reward−KL derivation; tại fixed checkpoint, coefficient còn là βσ(−βδ). β lớn không có nghĩa mọi gradient nhỏ hơn hoặc mọi finite run giữ một hard KL radius. DP1/DP2 tách hai câu hỏi.",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "map",
+      2,
+      "s"
+    ],
+    "old": "Bài B4 · Reference miễn phí",
+    "new": "B4/DP3 · Reference qua adapter có điều kiện",
+    "reason": "Reference/scoring semantics depend on the declared setup and source branch; source reading does not certify a GPU run."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "map",
+      2,
+      "d"
+    ],
+    "old": "Với <code>peft_config</code>, TRL dùng chính mô hình khi tắt adapter LoRA làm reference — không cần nạp thêm một bản sao mô hình, tiết kiệm bộ nhớ.",
+    "new": "Với adapter DPO mới trên base đã chọn, disable adapter mới có thể cho đúng reference và giảm số copies. Source pin có nhánh retrain pretrained adapter giữ một ref copy cùng version-dependent fallback; không khẳng định mọi setup đều tắt mọi adapter hoặc khôi phục đúng SFT theo ý định.",
+    "reason": "Reference/scoring semantics depend on the declared setup and source branch; source reading does not certify a GPU run."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "map",
+      3,
+      "d"
+    ],
+    "old": "TRL log <code>rewards/chosen</code> và <code>rewards/rejected</code> (= β × log-ratio với reference), <code>rewards/margins</code> (hiệu của hai giá trị) và <code>rewards/accuracies</code> (tỉ lệ cặp mà câu được chọn có phần thưởng ngầm cao hơn). Theo dõi xem rewards/chosen tăng hay chỉ rewards/rejected giảm.",
+    "new": "Implicit rewards/margins là functions của actor/reference scores. Ở source pin, rewards/accuracies dùng chosen_reward > rejected_reward nghiêm ngặt; ties không được tính thắng. Pair likelihood/accuracy không là human generation win rate; DP5 tách các tầng đánh giá.",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      11,
+      "expect"
+    ],
+    "old": "Loss giảm từ khoảng 0,69 (= ln 2, lúc hai câu chưa được phân biệt); rewards/accuracies tăng lên trên 0,5 và margin tăng dần. Thường thấy cả rewards/chosen lẫn rewards/rejected cùng giảm, với rejected giảm nhanh hơn — xem S6.4.",
+    "new": "Nếu actor và reference thật sự khớp distributions/scoring trước training, standard pair margins bằng 0 và loss bằng ln2; metric strict-margin accuracy có thể bằng 0 do ties, dù predicted preference probability là 0,5. Code chưa chạy nên không gán learning curve, memory/throughput hoặc quality outcome. Đánh giá cần pair holdout, generation và task/retention ngoài train logs.",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      0
+    ],
+    "old": "<b>Xác suất của câu được chọn cũng giảm:</b> DPO chỉ tối ưu <i>hiệu</i> giữa hai câu, nên có thể đạt mục tiêu bằng cách đẩy câu bị loại xuống mạnh hơn trong khi câu được chọn cũng tụt. Đây là hiện tượng thường thấy trong log và là động lực của nhiều biến thể.",
+    "new": "<b>Chosen likelihood cũng có thể giảm:</b> standard pair loss ràng buộc reference-adjusted gap, không tự bảo đảm likelihood tuyệt đối chosen tăng. DP4 có hai normalized distributions cùng pair loss nhưng unseen mass khác nhau; tần suất hiện tượng trong một run cần đo, không suy từ công thức.",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      0
+    ],
+    "old": "Lab minh họa DPO/LoRA dùng reference khi tắt adapter đang train; pipeline khác phải kiểm việc đó có tạo đúng reference đã chọn hay không. Đọc log implicit rewards/margins như metric của loss, không phải human utility.",
+    "new": "Reference phải được định danh bằng weights/adapter/context và scoring contract. Lab adapter mới có một nhánh tiết kiệm copies; pretrained adapters có thể khác. Đọc implicit rewards/margins như metrics của pair objective, không là human utility; cache cần provenance.",
+    "reason": "Reference/scoring semantics depend on the declared setup and source branch; source reading does not certify a GPU run."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      26,
+      "qs",
+      0,
+      "exp"
+    ],
+    "old": "Đây là động lực của nhiều biến thể DPO.",
+    "new": "Shared parameterization và unobserved mass cho phép nhiều thay đổi probabilities có cùng hoặc tốt hơn observed pair gap. DP4 đưa fixture chuẩn hóa; cần generation evaluation riêng.",
+    "reason": "Distinguish score-coordinate gradient/coefficient and empirical pair metrics from shared-parameter updates and policy quality."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      26,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "DPO tránh được bước nào so với RLHF chuẩn?",
+      "opts": [
+        "Không cần dữ liệu",
+        "Không cần huấn luyện reward model riêng và không cần chạy RL (PPO) — gộp thành một loss classification",
+        "Không cần policy",
+        "Không cần π_ref"
+      ],
+      "a": 1,
+      "exp": "DPO thay hai giai đoạn (train reward model + RL) bằng một bước tối ưu trực tiếp trên dữ liệu ưu tiên."
+    },
+    "new": {
+      "q": "Standard DPO bỏ bước nào trong vòng tối ưu trên fixed preference pairs?",
+      "opts": [
+        "Không cần dữ liệu preference",
+        "Không cần fit reward network riêng rồi chạy PPO; vẫn cần actor optimization và dữ liệu/evaluation",
+        "Không cần reference hoặc scoring contract",
+        "Luôn chỉ có một optimizer step"
+      ],
+      "a": 1,
+      "exp": "Single-stage preference objective có thể dùng nhiều SGD/minibatch updates; data acquisition và runtime costs vẫn phải báo."
+    },
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  },
+  {
+    "lesson_id": "sys-dpo",
+    "path": [
+      "blocks",
+      26,
+      "qs",
+      4,
+      "exp"
+    ],
+    "old": "Đây là insight trung tâm: chính ngôn ngữ model, qua log-ratio với reference, ĐÃ LÀ một reward model.",
+    "new": "βlog(πθ/q) là một representative score theo chosen reference/β, dùng để model preference differences. Reparameterization không biến model thành một calibrated oracle của human utility.",
+    "reason": "Scope standard DPO as preference-likelihood fitting under assumptions, not a universal equivalence/convergence or no-data-collection claim."
+  }
+]

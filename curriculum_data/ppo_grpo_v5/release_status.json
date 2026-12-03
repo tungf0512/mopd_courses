@@ -18,5 +18,6 @@
     "video_playback": "NOT_VERIFIED"
   },
   "source_review": "Selected primary-paper passages and official documentation, with original finite worked examples and analytic derivations. No external expert certification, exhaustive literature audit, neural benchmark reproduction or full-video review.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not this PPO/GRPO foundations update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this PPO/GRPO foundations update.",
+  "superseded_by": "curriculum_data/dpo_v5/release_status.json"
 }

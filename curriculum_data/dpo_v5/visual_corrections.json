@@ -1,0 +1,17 @@
+[
+  {
+    "old": "mkSlider('β (độ mạnh ràng buộc KL)'",
+    "new": "mkSlider('β · giữ log-ratio gap cố định'",
+    "reason": "The widget changes beta at a fixed checkpoint gap; it does not optimize or measure KL drift."
+  },
+  {
+    "old": "σ(margin) — xác suất mô hình \"đoán đúng\" cặp",
+    "new": "σ(margin) — preference probability dự đoán",
+    "reason": "Preference probability is not factual correctness or measured human-generation win rate."
+  },
+  {
+    "old": "Loss DPO = −log σ(r(y_w)−r(y_l)) = ${loss.toFixed(3)}. β nhỏ → reward gần 0, ràng buộc KL với π_ref YẾU (policy có thể đi xa π_ref); β lớn → reward khuếch đại chênh lệch log-ratio, ràng buộc MẠNH hơn (giữ policy gần π_ref). Không có reward model, không cần rollout — chỉ cần 4 log-prob mỗi cặp.",
+    "new": "Loss DPO = ${loss.toFixed(3)}; hệ số gradient c = βσ(−m) = ${(beta/(1+Math.exp(margin))).toFixed(4)}. Minh họa giữ δ=2,5 cố định rồi đổi β; không huấn luyện policy hoặc đo khoảng cách KL. Ý nghĩa regularization ở optimum cần reward/reference cố định và assumptions ở DP1/DP2. Standard DPO dùng dữ liệu pairs đã chấm; không tự bỏ chi phí thu dữ liệu.",
+    "reason": "Show the local coefficient and distinguish a fixed-score visualization from an optimized reward/KL trade-off."
+  }
+]

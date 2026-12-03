@@ -1,0 +1,88 @@
+{
+  "repository": "https://github.com/huggingface/trl",
+  "commit": "eff0e0507d1a9b0030818e14152ab3dda17dc9cb",
+  "read_date": "2026-12-03",
+  "execution": "SOURCE_READ_ONLY_NO_IMPORT_OR_TRAINING",
+  "files": [
+    {
+      "path": "trl/trainer/dpo_trainer.py",
+      "url": "https://github.com/huggingface/trl/blob/eff0e0507d1a9b0030818e14152ab3dda17dc9cb/trl/trainer/dpo_trainer.py",
+      "sections": [
+        {
+          "lines": [
+            745,
+            777
+          ],
+          "purpose": "Pretrained PEFT adapter reference copy and version-dependent fallback"
+        },
+        {
+          "lines": [
+            1369,
+            1409
+          ],
+          "purpose": "Reference scoring, masks and sequence sums"
+        },
+        {
+          "lines": [
+            1411,
+            1473
+          ],
+          "purpose": "Actor/reference forwards, cached log-probs and pair splitting"
+        },
+        {
+          "lines": [
+            1509,
+            1530
+          ],
+          "purpose": "Standard sigmoid and IPO branches"
+        },
+        {
+          "lines": [
+            1554,
+            1557
+          ],
+          "purpose": "Robust corrected loss branch"
+        },
+        {
+          "lines": [
+            1630,
+            1635
+          ],
+          "purpose": "Length-normalized sigmoid branch"
+        },
+        {
+          "lines": [
+            1728,
+            1730
+          ],
+          "purpose": "Strict chosen-greater-than-rejected implicit reward accuracy"
+        }
+      ]
+    },
+    {
+      "path": "trl/trainer/dpo_config.py",
+      "url": "https://github.com/huggingface/trl/blob/eff0e0507d1a9b0030818e14152ab3dda17dc9cb/trl/trainer/dpo_config.py",
+      "sections": [
+        {
+          "lines": [
+            190,
+            195
+          ],
+          "purpose": "Disable-dropout configuration"
+        },
+        {
+          "lines": [
+            252,
+            300
+          ],
+          "purpose": "Loss and divergence configuration"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Current docs can evolve; exact source statements refer to this commit.",
+    "No complete dependency lock or GPU/DDP/runtime validation is claimed.",
+    "New standard-library labs are independent educational arithmetic, not executions of upstream code."
+  ]
+}

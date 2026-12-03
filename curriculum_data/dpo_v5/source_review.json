@@ -1,0 +1,90 @@
+{
+  "snapshot": "v5-dpo-foundations-2026-12-03",
+  "review_scope": "Selected primary research passages, official documentation and pinned TRL source, plus original finite mathematical examples. Not an external expert certification, exhaustive DPO literature review or neural-training reproduction.",
+  "sources": [
+    {
+      "key": "dpo",
+      "title": "Rafailov et al. · DPO, §3–5, Eq.7 và gradient ở §4; Appendix A.1–A.2",
+      "url": "https://arxiv.org/html/2305.18290v3",
+      "read_scope": "§3–5, Eq.3–7, main-text gradient immediately after Eq.7, reward classes and Appendix A.1–A.2. Gradient was independently differentiated from Eq.7 rather than copied from appendix HTML notation.",
+      "lesson_ids": [
+        "dpo-objective",
+        "dpo-gradients",
+        "dpo-coverage",
+        "sys-dpo"
+      ],
+      "limit": "Source/author review only; no benchmark, model, GPU/trainer, browser, AI-labeling or full-video execution."
+    },
+    {
+      "key": "ipo",
+      "title": "Azar et al. · preference assumptions, coverage và deterministic-data overfitting",
+      "url": "https://arxiv.org/html/2310.12036v2",
+      "read_scope": "§3.2 and §4.1–4.2, especially deterministic preferences, finite data, separability and regularization limits; not a claim of universal IPO superiority.",
+      "lesson_ids": [
+        "dpo-objective",
+        "dpo-coverage"
+      ],
+      "limit": "Source/author review only; no benchmark, model, GPU/trainer, browser, AI-labeling or full-video execution."
+    },
+    {
+      "key": "robust",
+      "title": "Chowdhury et al. · Robust DPO, symmetric flips và corrected risk",
+      "url": "https://arxiv.org/html/2403.00409v2",
+      "read_scope": "§2–3.2: known random preference flips, noisy-label likelihood versus conservative smoothing, corrected loss Eq.12/unbiased conditional expectation; theorem assumptions noted but bounds/experiments not reproduced.",
+      "lesson_ids": [
+        "dpo-noise-evaluation"
+      ],
+      "limit": "Source/author review only; no benchmark, model, GPU/trainer, browser, AI-labeling or full-video execution."
+    },
+    {
+      "key": "trl_docs",
+      "title": "Hugging Face · DPO Trainer: dataset format và metric definitions",
+      "url": "https://huggingface.co/docs/trl/dpo_trainer",
+      "read_scope": "Preference dataset formats, standard loss description, logged rewards/margins/accuracy and adapter/config overview; current docs may evolve. Exact branch claims use the source pin.",
+      "lesson_ids": [
+        "dpo-contracts",
+        "sys-dpo"
+      ],
+      "limit": "Source/author review only; no benchmark, model, GPU/trainer, browser, AI-labeling or full-video execution."
+    },
+    {
+      "key": "trl_source",
+      "title": "TRL pinned source · completion scoring, reference adapters và loss branches",
+      "url": "https://github.com/huggingface/trl/blob/eff0e0507d1a9b0030818e14152ab3dda17dc9cb/trl/trainer/dpo_trainer.py",
+      "read_scope": "Pinned source ranges in source_pins.json: PEFT reference setup, completion masks/sequence sums, frozen reference/cache paths, sigmoid/robust branches and strict reward accuracy. Read as text; no imports/execution.",
+      "lesson_ids": [
+        "dpo-contracts",
+        "dpo-noise-evaluation",
+        "sys-dpo"
+      ],
+      "limit": "Source/author review only; no benchmark, model, GPU/trainer, browser, AI-labeling or full-video execution."
+    },
+    {
+      "key": "trl_config",
+      "title": "TRL pinned config · loss, divergence và dropout conventions",
+      "url": "https://github.com/huggingface/trl/blob/eff0e0507d1a9b0030818e14152ab3dda17dc9cb/trl/trainer/dpo_config.py",
+      "read_scope": "Pinned DPOConfig fields: dropout, loss_type, ld_alpha, divergence and label_smoothing conventions. No dependency compatibility or GPU validation.",
+      "lesson_ids": [
+        "dpo-contracts",
+        "sys-dpo"
+      ],
+      "limit": "Source/author review only; no benchmark, model, GPU/trainer, browser, AI-labeling or full-video execution."
+    }
+  ],
+  "original_worked_derivations": [
+    "Finite two-action reward-policy-preference example: q=[.8,.2], r=[0,ln4], beta=1 gives pi=[.5,.5], BT P(B>A)=.8 and implicit reward offset log1.6.",
+    "DPO score derivatives and beta*sigma(-beta*delta), beta=0 constant loss and beta/noise-temperature units; graph statements qualified by derivative coordinate.",
+    "Synthetic shared-prefix pair mask and sequence probabilities .24/.18 versus .105/.18, margin .1ln(16/7); sum versus mean logratio gaps +.5/-.5.",
+    "Normalized family [2t,t,1-3t] with fixed observed loss ln1.5 and additional hypothetical utility .5 versus -.85; support/coverage and graph component interpretation.",
+    "Repeated pair rate .75 gives margin ln3 and policy odds dependent on beta/q; scalar-score cycle with three .8 edges cannot fit exactly.",
+    "Symmetric-noise probability .1+.8*.8=.74; corrected observed-win loss at m=2,epsilon=.1 about -.1231, with flip expectation recovering clean loss .1269.",
+    "Existing beta widget now displays fixed-gap coefficient and explicitly does not simulate optimization or measure KL."
+  ],
+  "implementation_source_pin": {
+    "repository": "https://github.com/huggingface/trl",
+    "commit": "eff0e0507d1a9b0030818e14152ab3dda17dc9cb",
+    "details": "curriculum_data/dpo_v5/source_pins.json"
+  },
+  "video_provenance": "Reuse pinned Nathan Lambert Lecture 6 metadata from curriculum_data/rlvr_v5/nathan_lambert_videos.json for DP1/DP2; no new IDs/timestamps or playback/full-video-review claim.",
+  "execution_status": "BUILD_AND_STATIC_SYNTAX_ONLY; NO_TEST_SUITE_LABS_BROWSER_UPSTREAM_IMPORT_OR_TRAINING"
+}

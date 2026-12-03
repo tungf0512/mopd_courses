@@ -9,7 +9,7 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1234,
+    "instructional_words_after": 1269,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -45,6 +45,13 @@
     "ppo_grpo_update": {
       "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
       "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -103,7 +110,7 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1717,
+    "instructional_words_after": 1753,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -139,6 +146,13 @@
     "ppo_grpo_update": {
       "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
       "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -663,6 +677,91 @@
     }
   },
   {
+    "id": "dpo-objective",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1020,
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "dpo-gradients",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1005,
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": true,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "dpo-contracts",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1024,
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "dpo-coverage",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1061,
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "dpo-noise-evaluation",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1169,
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
     "id": "sys-dpo",
     "status": "CORRECTIONS_PROPOSED",
     "issues": [
@@ -697,10 +796,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 778,
-    "instructional_words_after": 1104,
+    "instructional_words_after": 1240,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
@@ -711,6 +810,13 @@
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
       "guarded_corrections": 11,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 21,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
@@ -1405,7 +1511,7 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 620,
-    "instructional_words_after": 1495,
+    "instructional_words_after": 1520,
     "expanded": true,
     "correction_count": 4,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -1426,6 +1532,13 @@
     "ppo_grpo_update": {
       "snapshot": "v5-ppo-grpo-foundations-2026-12-03",
       "scope": "PPO/GRPO foundations: performance-difference/surrogate, clipping and update schedule, group baselines/normalization, KL value/gradient and loss weighting. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2018,15 +2131,22 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 830,
-    "instructional_words_after": 1042,
+    "instructional_words_after": 1074,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2109,10 +2229,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 791,
-    "instructional_words_after": 1198,
+    "instructional_words_after": 1218,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
@@ -2123,6 +2243,13 @@
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
       "guarded_corrections": 13,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
@@ -2616,7 +2743,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1297,
+    "instructional_words_after": 1316,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2624,7 +2751,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "hf-reward",
@@ -2633,7 +2767,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1072,
+    "instructional_words_after": 1092,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2641,7 +2775,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "hf-objective",
@@ -2650,7 +2791,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1034,
+    "instructional_words_after": 1061,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2658,7 +2799,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "hf-ppo",
@@ -2691,7 +2839,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1229,
+    "instructional_words_after": 1252,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2699,7 +2847,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "hf-ai-feedback",
@@ -2725,7 +2880,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1266,
+    "instructional_words_after": 1287,
     "rlhf_update": {
       "snapshot": "v5-rlhf-foundations-2026-12-02",
       "scope": "Foundational RLHF prose, original worked arithmetic, selected primary sources and existing official lecture mapping. No tests, browser, labs, AI calls or training executed.",
@@ -2733,7 +2888,14 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "dpo_update": {
+      "snapshot": "v5-dpo-foundations-2026-12-03",
+      "scope": "DPO foundations: reward-policy-preference mapping, gradients/beta, pair scoring/reference contract, offline coverage/identifiability and label noise/evaluation. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "pg-surrogate",

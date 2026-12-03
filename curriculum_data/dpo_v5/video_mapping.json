@@ -1,0 +1,4 @@
+{
+  "dpo-objective": [{"video":"lec6","why":"ôn dẫn xuất DPO và vai trò reference trước khi tự giải finite example của DP1.","question":"Vì sao normalizer khử trong pair likelihood nhưng không được bỏ khi tính generation probabilities?"}],
+  "dpo-gradients": [{"video":"lec6","why":"đối chiếu nền DPO và implicit reward với phần tự suy gradient/β của DP2.","question":"Actor bằng reference có làm preference gradient bằng 0 không?"}]
+}

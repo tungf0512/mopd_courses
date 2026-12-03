@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-dpo-foundations-2026-12-03",
+  "html_sha256": "33d805d30ec67d0663cf03dcb52f7a1ce2121a546337872003ffc1e5422713f4",
+  "static_review": {
+    "python_files_syntax_parsed": 10,
+    "modified_embedded_gpu_scripts_syntax_parsed": 1,
+    "inline_scripts_syntax_compiled": 1,
+    "method": "HTML build, Python AST and JSON parse, node --check, git diff --check. Guarded pure authoring transform emitted metadata from the frozen prior catalogue. Build checked and replaced three original widget text fragments. No lab body, upstream Python module, inline JavaScript, browser or test runner executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "trainer_execution": "NOT_RUN",
+    "upstream_python_import": "NOT_PERFORMED",
+    "widget_runtime": "NOT_VERIFIED",
+    "teacher_model_calls": "NOT_PERFORMED",
+    "ai_labeling_calls": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected DPO/IPO/Robust-DPO passages, official docs and pinned TRL source were read. New finite examples/derivations were authored; no exhaustive scientific certification, training/benchmark reproduction or full-video review.",
+  "implementation_source_pin": "eff0e0507d1a9b0030818e14152ab3dda17dc9cb",
+  "dependency_limit": "The educational GPU snippet pins the inspected TRL commit, not every dependency. No dependency installation or compatibility/runtime certification was performed.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not the current DPO foundations update."
+}

@@ -2,7 +2,7 @@
 
 Snapshot: `v5-practice-2026-12-01`.
 
-> Hồ sơ đợt nâng cấp thực hành trước. Snapshot mới hơn có 152 trang/150 bài có quiz, VR1–VR6, HF1–HF7 và KD1–KD5; xem [nền tảng PPO/GRPO](PPO_GRPO_FUNDAMENTALS_AUDIT.md). Các con số dưới đây thuộc snapshot ghi ở trên.
+> Hồ sơ đợt nâng cấp thực hành trước. Snapshot mới hơn có 157 trang/155 bài có quiz, VR1–VR6, HF1–HF7 và KD1–KD5; xem [nền tảng DPO](DPO_FUNDAMENTALS_AUDIT.md). Các con số dưới đây thuộc snapshot ghi ở trên.
 
 **Đã triển khai nội dung của 16 đầu việc**, bắt đầu từ P0. Theo yêu cầu người dùng, lần cập nhật này **không chạy pytest, browser tests, lab scripts hoặc upstream training**. Đã build lại HTML và đọc/kiểm cấu trúc nguồn; không gán kết quả PASS của snapshot trước sang bản mới.
 
