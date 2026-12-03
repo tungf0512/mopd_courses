@@ -1,0 +1,976 @@
+[
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Mọi phép tính trong mạng nơ-ron là đại số tuyến tính, và nhiều hiện tượng tưởng như \"bí ẩn\" — GD hội tụ chậm, LoRA hiệu quả, Q-value phân kỳ, chuỗi Markov trộn chậm — đều có lời giải thích bằng trị riêng và giá trị kỳ dị. Bài này là \"ngôn ngữ chung\" để hiểu những lời giải thích đó.",
+    "new": "Đại số tuyến tính mô tả spaces, linear maps và local geometry trong ML. LA1–LA3 bổ sung phép suy từ rank/null space tới projection, SVD/PCA và conditioning; nonlinearities, sampling và task evaluation còn cần các công cụ khác.",
+    "reason": "Scope the role of linear algebra and link the extended route."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "F4.1 (condition number trong GD), F6 (attention), B4 (LoRA), O5 (SEEM), M3 (stationary distribution).",
+    "new": "LA1–LA3; B7/CA2 gradients và curvature; F6 attention; SF4 low-rank adapters; EM1–EM3 representation geometry.",
+    "reason": "Link prerequisite-aware learning route."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Một <b>vector</b> chỉ là một danh sách số, ví dụ $v=(0.2,\\,-1.3,\\,0.7)$. Ta có thể xem nó như một <b>điểm</b> hoặc một <b>mũi tên</b> trong không gian. Trong LLM, mỗi token được biểu diễn bằng một vector vài nghìn chiều (embedding) — mỗi chiều mã hoá một khía cạnh nào đó của nghĩa, dù ta không đặt tên được cho từng chiều.",
+    "new": "Một vector có thể biểu diễn bằng danh sách tọa độ trong một basis; đổi basis có thể đổi các numbers mà không đổi đối tượng hình học. Trong ML, embedding rows và hidden states là learned representations; không bảo đảm mỗi coordinate riêng mang một khía cạnh nghĩa duy nhất. LA1 giải basis/coordinates, EM2 giải objective-dependent geometry.",
+    "reason": "Remove coordinate-wise semantic guarantee."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "<b>Tích vô hướng</b> (dot product) $a\\cdot b=\\sum_i a_i b_i$ lớn khi hai vector cùng hướng, gần 0 khi vuông góc, âm khi ngược hướng. Chia cho độ dài hai vector ta được <b>cosine similarity</b> — thước đo độ giống nhau chỉ phụ thuộc vào hướng. Đây chính là phép tính trong attention (Bài F6): điểm attention giữa hai token là tích vô hướng giữa query và key.",
+    "new": "Với Euclidean dot product, aᵀb=||a||||b||cosθ. Khi cả hai vectors khác0, sign cho biết góc nhọn/vuông/tù và cosine loại positive scales. Dot lớn còn có thể do norms lớn; gần0 theo trị tuyệt đối chưa chứng minh gần vuông góc nếu norms rất nhỏ. Cosine không được định nghĩa bởi công thức này cho zero vector. Attention dùng query–key scores theo training/normalization contract, không tự là semantic truth.",
+    "reason": "State nonzero/norm conditions and angle versus magnitude."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Một <b>ma trận</b> $W$ biến một vector thành một vector khác: $y=Wx$. Về hình học, nó có thể xoay, kéo giãn, nén hoặc chiếu vector. Mỗi lớp tuyến tính trong mạng nơ-ron chính là $y=Wx+b$. Nhân hai ma trận liên tiếp = thực hiện hai phép biến đổi nối tiếp, và <b>thứ tự quan trọng</b>: xoay rồi kéo giãn khác với kéo giãn rồi xoay.",
+    "new": "Ma trận A∈Rᵐˣⁿ cho linear map x↦Ax từ Rⁿ sang Rᵐ. Nó có thể rotate, stretch, project hoặc làm mất null directions. y=Wx+b với bias khác0 là affine map; tên linear layer trong frameworks thường bao gồm bias. Composition AB áp B trước A, cần compatible shapes và nói chung không giao hoán. LA1 có ví dụ coordinates và thứ tự biến đổi.",
+    "reason": "Separate linear from affine and pin composition order."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "<b>Hạng</b> của ma trận là số hướng độc lập mà nó thực sự dùng. Một ma trận 1000×1000 có thể chỉ có hạng 5 — nghĩa là mọi thứ nó làm chỉ nằm trong 5 hướng, dù trông rất lớn. Nhiều ma trận trong thực tế <b>gần như hạng thấp</b>: phần lớn thông tin tập trung ở vài hướng chính, phần còn lại chỉ là chi tiết nhỏ.",
+    "new": "Rank là dimension của image/column space, bằng row-space dimension. A shape1000×1000 rank5 chỉ tạo outputs trong một subspace dimension5; nullity995. Approximate low rank cần metric/tolerance và singular spectrum. Không phải mọi learned matrix đều có singular values giảm nhanh; reconstruction nhỏ cũng chưa là downstream task error nhỏ. LA1/LA3 đưa exact và numerical definitions.",
+    "reason": "Distinguish exact/approximate rank and task performance."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Với ma trận vuông đối xứng $A$ (như Hessian của loss hay ma trận hiệp phương sai), phân tích trị riêng $A=Q\\Lambda Q^{\\top}$ cho các <b>hướng chính</b> (cột của $Q$) và <b>độ co giãn</b> theo từng hướng (trị riêng $\\lambda_i$). Nếu mọi $\\lambda_i\\ge0$, ma trận là <b>nửa xác định dương</b> — hiệp phương sai luôn như vậy, và Hessian tại một điểm cực tiểu cũng vậy. Tỉ số $\\kappa=\\lambda_{\\max}/\\lambda_{\\min}$ là <b>condition number</b>: nó đo bề mặt loss \"méo\" tới đâu, và quyết định trực tiếp tốc độ của gradient descent (Bài F4.1). SVD là phiên bản tổng quát cho mọi ma trận (kể cả không vuông): giá trị kỳ dị của $A$ là căn bậc hai của trị riêng của $A^{\\top}A$.",
+    "new": "Với real symmetric A, spectral theorem cho A=QΛQᵀ, orthogonal Q và real eigenvalues. A PSD khi vᵀAv≥0 với mọi v; covariance hữu hạn và AᵀA thỏa điều này. Hessian của hàm C² tại interior local minimum phải PSD, nhưng PSD tại một điểm chưa đủ kết luận minimum. Với square nonsingular A, κ₂=σmax/σmin; chỉ khi SPD mới bằng positive λmax/λmin. General real matrices có SVD dù không vuông; eigenvalues của AᵀA là squared singular values, có thêm zeros theo dimension. LA3/CA2 nêu numerical và optimization scope.",
+    "reason": "Scope Hessian/PSD/eigenvalue/condition-number statements."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      18,
+      "items"
+    ],
+    "old": [
+      "<b>Tích vô hướng:</b> điểm attention (F6), cosine similarity của embedding (B2), kernel trong NTK (O5).",
+      "<b>Hạng thấp / SVD:</b> LoRA (B4), nén mô hình, phân tích biểu diễn.",
+      "<b>Trị riêng lớn nhất:</b> giới hạn learning rate $2/\\lambda_{\\max}$ (F4.1), điều kiện phân kỳ của Q-learning (O5).",
+      "<b>Trị riêng lớn thứ hai:</b> tốc độ trộn của chuỗi Markov (M3.3).",
+      "<b>Vector riêng của trị riêng 1:</b> stationary distribution (M3), PageRank."
+    ],
+    "new": [
+      "Dot/Frobenius inner products cần shape/metric; attention scores khác calibrated semantic probabilities.",
+      "SVD và rank≤k approximation: LA3; low-rank updates: SF4. Tối ưu Frobenius/spectral reconstruction không tự tối ưu task loss.",
+      "Với SPD fixed quadratic, λmax kiểm soát interval GD step và κ kiểm soát worst-case contraction; CA2 phân biệt chúng với nonconvex training.",
+      "Markov-chain stationary distribution gắn eigenvalue1 và convention trái/phải; mixing-rate claims còn cần ergodicity, spectral magnitude và conditions phù hợp. Không suy một second signed eigenvalue đủ cho mọi chain."
+    ],
+    "reason": "Avoid transferring spectral conclusions beyond their assumptions."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      19,
+      "items"
+    ],
+    "old": [
+      "Vector là danh sách số có ý nghĩa; tích vô hướng đo độ cùng hướng; ma trận là một phép biến đổi.",
+      "SVD tách ma trận thành các thành phần hạng 1 có trọng số; giữ k thành phần lớn nhất là xấp xỉ hạng k tốt nhất — nền của LoRA.",
+      "Trị riêng và condition number của Hessian quyết định tốc độ GD; trị riêng còn giải thích phân kỳ Q-learning và tốc độ trộn của chuỗi Markov."
+    ],
+    "new": [
+      "Basis/coordinates, rank/nullity và linear/affine maps giải các hướng input/output độc lập; cosine cần nonzero vectors và dot còn phụ thuộc norms.",
+      "Truncated SVD cho rank≤k approximation tối ưu theo Frobenius/spectral norms, chưa là downstream optimum hoặc bound update magnitude.",
+      "Condition number phụ thuộc problem/norm/rank; SPD quadratic GD, PCA và Markov chains có spectral statements với assumptions khác nhau."
+    ],
+    "reason": "Align summary with scoped spectral claims."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      28,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Condition number của Hessian ảnh hưởng tới gradient descent thế nào?",
+      "opts": [
+        "Không ảnh hưởng",
+        "Nó đo độ \"méo\" của bề mặt loss; κ lớn buộc learning rate nhỏ (vì hướng cong nhất) và làm hội tụ chậm (vì hướng phẳng nhất)",
+        "Nó quyết định số lớp",
+        "Nó chỉ ảnh hưởng tới Adam"
+      ],
+      "a": 1,
+      "exp": "Xem phân tích ở Bài F4.1."
+    },
+    "new": {
+      "q": "Với fixed SPD quadratic và GD step phù hợp, condition number lớn gợi ý gì?",
+      "opts": [
+        "Không ảnh hưởng",
+        "Eigenvalue spread lớn có thể làm worst-case contraction chậm; absolute λmax đặt step scale, không phải κ đơn độc",
+        "Nó quyết định số lớp",
+        "Nó chỉ ảnh hưởng tới Adam"
+      ],
+      "a": 1,
+      "exp": "Worst-case contraction có thể chậm vì eigenvalues trải rộng. Absolute λmax quyết định step scale; nhân H với constant giữ κ nhưng đổi interval step."
+    },
+    "reason": "Distinguish condition number from absolute step bound."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      28,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Cosine similarity giữa hai vector đo điều gì?",
+      "opts": [
+        "Độ dài của chúng",
+        "Mức độ cùng HƯỚNG, không phụ thuộc độ dài",
+        "Số chiều",
+        "Tổng các phần tử"
+      ],
+      "a": 1,
+      "exp": "Tích vô hướng chia cho tích độ dài — chỉ còn thông tin về góc giữa hai vector."
+    },
+    "new": {
+      "q": "Cosine similarity giữa hai nonzero vectors theo Euclidean geometry đo gì?",
+      "opts": [
+        "Độ dài của chúng",
+        "Mức độ cùng HƯỚNG, không phụ thuộc độ dài",
+        "Số chiều",
+        "Tổng các phần tử"
+      ],
+      "a": 1,
+      "exp": "Chia dot cho tích nonzero norms; công thức không định nghĩa cho zero vector."
+    },
+    "reason": "Add nonzero condition."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      28,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "\"Hạng thấp\" của một ma trận nghĩa là gì?",
+      "opts": [
+        "Ma trận có ít phần tử",
+        "Mọi thứ ma trận làm chỉ nằm trong một số ít hướng độc lập",
+        "Ma trận toàn số 0",
+        "Ma trận không nhân được"
+      ],
+      "a": 1,
+      "exp": "Một ma trận lớn vẫn có thể chỉ dùng vài hướng — nên nén được rất hiệu quả."
+    },
+    "new": {
+      "q": "\"Hạng thấp\" của một ma trận nghĩa là gì?",
+      "opts": [
+        "Ma trận có ít phần tử",
+        "Mọi thứ ma trận làm chỉ nằm trong một số ít hướng độc lập",
+        "Ma trận toàn số 0",
+        "Ma trận không nhân được"
+      ],
+      "a": 1,
+      "exp": "Rank là dimension của column space; nén hiệu quả còn phụ thuộc factor-storage cost, spectrum và task constraints."
+    },
+    "reason": "Avoid rank alone guaranteeing effective compression."
+  },
+  {
+    "lesson_id": "b-linalg",
+    "path": [
+      "blocks",
+      28,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Giữ k giá trị kỳ dị lớn nhất trong SVD cho ta điều gì?",
+      "opts": [
+        "Ma trận nghịch đảo",
+        "Xấp xỉ hạng k tốt nhất của ma trận gốc (định lý Eckart–Young)",
+        "Ma trận đơn vị",
+        "Định thức"
+      ],
+      "a": 1,
+      "exp": "Đây là cách nén ma trận tối ưu — nền tảng trực giác của LoRA."
+    },
+    "new": {
+      "q": "Giữ k giá trị kỳ dị lớn nhất trong SVD cho ta điều gì?",
+      "opts": [
+        "Ma trận nghịch đảo",
+        "Xấp xỉ rank≤k tối ưu theo Frobenius/spectral norms",
+        "Ma trận đơn vị",
+        "Định thức"
+      ],
+      "a": 1,
+      "exp": "Eckart–Young–Mirsky dưới hai norms này; ties có thể không unique, không bảo đảm optimal downstream task hoặc LoRA training."
+    },
+    "reason": "Name the approximation norms and rank inequality."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Để ước lượng $\\mu=\\mathbb{E}[X]$, ta lấy $n$ mẫu độc lập và tính trung bình mẫu $\\bar{X}_n=\\tfrac{1}{n}\\sum_i X_i$. Luật số lớn bảo đảm $\\bar{X}_n\\to\\mu$; định lý giới hạn trung tâm cho biết sai số phân bố gần Gaussian.",
+    "new": "Với iid samples và mean hữu hạn theo LLN conditions, sample mean hội tụ về mean. Nếu còn finite positive variance σ², CLT cho standardized error √n(X̄−μ)/σ hội tụ theo distribution về N(0,1); finite-n Gaussian interval vẫn là approximation trừ special models như iid Normal. PB2 phân biệt LLN, CLT và standard error.",
+    "reason": "Separate convergence, finite moments and asymptotic distribution."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      4
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Sai số của trung bình mẫu",
+      "tex": "\\operatorname{Var}(\\bar{X}_n)=\\dfrac{\\sigma^2}{n}\\quad\\Rightarrow\\quad \\text{sai số chuẩn}=\\dfrac{\\sigma}{\\sqrt{n}}",
+      "read": [
+        {
+          "s": "\\sigma^2=\\operatorname{Var}(X)",
+          "d": "Phương sai của một mẫu đơn lẻ."
+        },
+        {
+          "s": "\\operatorname{Var}(\\bar{X}_n)=\\sigma^2/n",
+          "d": "Vì các mẫu độc lập, phương sai của trung bình giảm tuyến tính theo $n$."
+        },
+        {
+          "s": "\\sigma/\\sqrt{n}",
+          "d": "Sai số chuẩn (độ lệch chuẩn của ước lượng) giảm theo căn của $n$."
+        }
+      ],
+      "whole": "Trung bình của $n$ mẫu độc lập có phương sai bằng $1/n$ lần phương sai gốc; độ lệch chuẩn vì thế tỉ lệ $1/\\sqrt{n}$.",
+      "intuition": "Muốn giảm sai số một nửa, phải tăng số mẫu gấp BỐN. Đây là lý do MC hội tụ chậm — nhưng tốc độ này KHÔNG phụ thuộc số chiều, nên MC lại vô địch ở không gian nhiều chiều.",
+      "origin": "Từ $\\operatorname{Var}(\\sum X_i)=\\sum\\operatorname{Var}(X_i)=n\\sigma^2$ cho biến độc lập, chia cho $n^2$ ra $\\sigma^2/n$."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Sai số của trung bình mẫu",
+      "tex": "\\operatorname{Var}(\\bar{X}_n)=\\dfrac{\\sigma^2}{n}\\quad\\Rightarrow\\quad \\text{sai số chuẩn}=\\dfrac{\\sigma}{\\sqrt{n}}",
+      "read": [
+        {
+          "s": "\\sigma^2=\\operatorname{Var}(X)",
+          "d": "Phương sai của một mẫu đơn lẻ."
+        },
+        {
+          "s": "\\operatorname{Var}(\\bar{X}_n)=\\sigma^2/n",
+          "d": "Vì các mẫu độc lập, phương sai của trung bình giảm tuyến tính theo $n$."
+        },
+        {
+          "s": "\\sigma/\\sqrt{n}",
+          "d": "Sai số chuẩn (độ lệch chuẩn của ước lượng) giảm theo căn của $n$."
+        }
+      ],
+      "whole": "Với independent samples cùng finite variance σ², Var(X̄)=σ²/n; iid là một setting đủ quen thuộc. Standard error là σ/√n.",
+      "intuition": "Giữ cùng sampling distribution và finite variance, tăng n gấp4 giảm SE một nửa. Rate exponent không trực tiếp phụ thuộc dimension, nhưng variance, cost/sample và required n có thể phụ thuộc dimension rất mạnh; không suy MC luôn là phương pháp tốt nhất.",
+      "origin": "Từ $\\operatorname{Var}(\\sum X_i)=\\sum\\operatorname{Var}(X_i)=n\\sigma^2$ cho biến độc lập, chia cho $n^2$ ra $\\sigma^2/n$."
+    },
+    "reason": "Limit dimension-free-rate and moment claims."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      10,
+      "items"
+    ],
+    "old": [
+      "<b>Kỳ vọng</b> $\\mathbb{E}[X]=\\sum_x x\\,p(x)$ — \"trọng tâm\" của phân phối, giá trị trung bình nếu lặp lại vô số lần. Xúc xắc cân đối: $\\mathbb{E}[X]=(1+2+\\dots+6)/6=3{,}5$ — một giá trị không bao giờ xuất hiện, nhưng là trung bình dài hạn.",
+      "<b>Tính tuyến tính:</b> $\\mathbb{E}[aX+bY]=a\\,\\mathbb{E}[X]+b\\,\\mathbb{E}[Y]$ — đúng <i>kể cả khi X và Y phụ thuộc nhau</i>. Đây là công cụ được dùng nhiều nhất trong mọi chứng minh của khoá học (ví dụ: loss của cả chuỗi là tổng loss từng token).",
+      "<b>Phương sai</b> $\\operatorname{Var}(X)=\\mathbb{E}[(X-\\mathbb{E}X)^2]=\\mathbb{E}[X^2]-(\\mathbb{E}X)^2$ — mức độ \"toả\" quanh kỳ vọng. Căn bậc hai của nó là độ lệch chuẩn $\\sigma$, cùng đơn vị với $X$.",
+      "<b>Độc lập:</b> nếu $X,Y$ độc lập thì $\\operatorname{Var}(X+Y)=\\operatorname{Var}X+\\operatorname{Var}Y$. Không độc lập thì phải cộng thêm hiệp phương sai $2\\operatorname{Cov}(X,Y)$ — điều sẽ quay lại ở Bài U4 (entropy giảm vì hiệp phương sai dương)."
+    ],
+    "new": [
+      "<b>Kỳ vọng</b> $\\mathbb{E}[X]=\\sum_x x\\,p(x)$ — \"trọng tâm\" của phân phối, giá trị trung bình nếu lặp lại vô số lần. Xúc xắc cân đối: $\\mathbb{E}[X]=(1+2+\\dots+6)/6=3{,}5$ — một giá trị không bao giờ xuất hiện, nhưng là trung bình dài hạn.",
+      "Tính tuyến tính E[aX+bY]=aE[X]+bE[Y] không cần independence khi các kỳ vọng hữu hạn thích hợp; không dùng để xử lý ∞−∞.",
+      "<b>Phương sai</b> $\\operatorname{Var}(X)=\\mathbb{E}[(X-\\mathbb{E}X)^2]=\\mathbb{E}[X^2]-(\\mathbb{E}X)^2$ — mức độ \"toả\" quanh kỳ vọng. Căn bậc hai của nó là độ lệch chuẩn $\\sigma$, cùng đơn vị với $X$.",
+      "<b>Độc lập:</b> nếu $X,Y$ độc lập thì $\\operatorname{Var}(X+Y)=\\operatorname{Var}X+\\operatorname{Var}Y$. Không độc lập thì phải cộng thêm hiệp phương sai $2\\operatorname{Cov}(X,Y)$ — điều sẽ quay lại ở Bài U4 (entropy giảm vì hiệp phương sai dương)."
+    ],
+    "reason": "State integrability for expectation linearity."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      17,
+      "items"
+    ],
+    "old": [
+      "<b>SGD:</b> gradient trên một mini-batch là ước lượng Monte Carlo của gradient trên toàn bộ dữ liệu — không thiên lệch nhưng có nhiễu, và nhiễu giảm khi batch lớn hơn (Bài F4).",
+      "<b>Policy gradient:</b> $\\nabla J=\\mathbb{E}[R\\,\\nabla\\log\\pi]$ không tính chính xác được, nên ta lấy mẫu vài câu trả lời và lấy trung bình (Bài F3, R3).",
+      "<b>Advantage theo nhóm của GRPO:</b> trung bình phần thưởng của G câu trả lời là một ước lượng Monte Carlo của giá trị kỳ vọng — G = 8 cho sai số lớn hơn G = 64 khoảng $\\sqrt{8}\\approx2{,}8$ lần.",
+      "<b>Đánh giá mô hình:</b> điểm trên một benchmark là trung bình của hữu hạn câu hỏi — cũng là một ước lượng có sai số (xem ví dụ ở F1.7)."
+    ],
+    "new": [
+      "SGD: uniform sample mean của per-example gradients cho fixed empirical objective có conditional unbiasedness khi các gradients được định nghĩa và reductions/weights khớp; nonuniform/adaptive sampling cần accounting riêng.",
+      "Policy gradients: Monte Carlo dùng đúng objective/distribution/support và gradient identity; một clipped/local surrogate là lựa chọn khác population identity.",
+      "Group means: với conditionally iid responses cùng prompt và finite fixed variance, G8 so G64 cho SE ratio sqrt8. Dependence/filtering/nonstationarity có thể đổi phép so.",
+      "Evaluation: sampling unit và dependence cần rõ; repeated decoding không thay independent question coverage. PB2/F1.7 tách các nguồn uncertainty."
+    ],
+    "reason": "Scope unbiased mini-batch/group estimation."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Importance sampling",
+      "tex": "\\mathbb{E}_{x\\sim p}[f(x)]=\\sum_x p(x)f(x)=\\sum_x q(x)\\,\\dfrac{p(x)}{q(x)}\\,f(x)=\\mathbb{E}_{x\\sim q}\\!\\left[\\dfrac{p(x)}{q(x)}\\,f(x)\\right]",
+      "read": [
+        {
+          "s": "p",
+          "d": "Phân phối ta MUỐN tính kỳ vọng (ví dụ: policy đang cập nhật)."
+        },
+        {
+          "s": "q",
+          "d": "Phân phối ta THỰC SỰ có mẫu (ví dụ: policy cũ đã sinh dữ liệu, hoặc engine vLLM)."
+        },
+        {
+          "s": "p(x)/q(x)",
+          "d": "Trọng số importance — mẫu nào \"hiếm dưới q nhưng phổ biến dưới p\" được tăng trọng số, và ngược lại."
+        }
+      ],
+      "whole": "Nhân thêm một hệ số tỉ lệ là có thể dùng mẫu của $q$ để ước lượng kỳ vọng dưới $p$, và ước lượng vẫn không thiên lệch (miễn $q(x)\\gt 0$ ở mọi nơi $p(x)\\gt 0$).",
+      "intuition": "Cái giá phải trả là phương sai: khi $p$ và $q$ khác nhau nhiều, vài mẫu hiếm mang trọng số khổng lồ và chi phối toàn bộ ước lượng. Đây chính là lý do PPO/GRPO phải <b>clip</b> tỉ lệ, GSPO lấy trung bình nhân theo chuỗi (Bài U2), và TIS cắt trần tỉ lệ (Bài U3).",
+      "origin": "Kỹ thuật kinh điển của thống kê tính toán. \"Effective sample size\" $\\text{ESS}=(\\sum w)^2/\\sum w^2$ đo xem $n$ mẫu có trọng số tương đương bao nhiêu mẫu \"thật\"."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Importance sampling",
+      "tex": "\\mathbb{E}_{x\\sim p}[f(x)]=\\sum_x p(x)f(x)=\\sum_x q(x)\\,\\dfrac{p(x)}{q(x)}\\,f(x)=\\mathbb{E}_{x\\sim q}\\!\\left[\\dfrac{p(x)}{q(x)}\\,f(x)\\right]",
+      "read": [
+        {
+          "s": "p",
+          "d": "Phân phối ta MUỐN tính kỳ vọng (ví dụ: policy đang cập nhật)."
+        },
+        {
+          "s": "q",
+          "d": "Phân phối ta THỰC SỰ có mẫu (ví dụ: policy cũ đã sinh dữ liệu, hoặc engine vLLM)."
+        },
+        {
+          "s": "p(x)/q(x)",
+          "d": "Trọng số importance — mẫu nào \"hiếm dưới q nhưng phổ biến dưới p\" được tăng trọng số, và ngược lại."
+        }
+      ],
+      "whole": "Ordinary IS sample mean không thiên lệch với đúng q draws, target contribution được q bao phủ và integrability phù hợp. Finite variance cần thêm E_q[(wf)²]<∞; self-normalized/clipped estimators khác ordinary IS.",
+      "intuition": "Weights lớn có thể làm variance cao; không phải mỗi khoảng cách distribution đều quyết định variance cho mọi f. PPO clipping là local surrogate design, chưa là unbiased full-return IS identity.",
+      "origin": "Weight ESS=(sum w)²/sum w² là concentration diagnostic cho nonnegative finite weights có sum dương; không là exact effective independent count cho mọi f hoặc serial dependence."
+    },
+    "reason": "Distinguish IS identity, variance, surrogate and ESS diagnostic."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "<b>\"Trung bình nhiều mẫu thì luôn đúng\":</b> dạng LLN cơ bản dùng mẫu độc lập cùng phân phối và kỳ vọng hữu hạn; có những LLN khác cho dữ liệu phụ thuộc dưới điều kiện bổ sung. Các bước trong một episode RL, hay các token trong một câu, <i>phụ thuộc nhau</i> — số mẫu hiệu dụng nhỏ hơn số mẫu đếm được. <b>\"Không thiên lệch nghĩa là tốt\":</b> một ước lượng không thiên lệch nhưng phương sai khổng lồ (như importance sampling với $q$ xa $p$) có thể tệ hơn một ước lượng hơi lệch nhưng ổn định — đó chính là lý do tồn tại của clipping. <b>\"Xác suất có điều kiện đối xứng\":</b> $P(A\\mid B)\\ne P(B\\mid A)$, như ví dụ xét nghiệm ở F1.3.",
+    "new": "LLN iid cần integrability; CLT iid cơ bản cần finite positive variance. Samples phụ thuộc có covariance terms nên sample-mean variance có thể tăng hoặc giảm so với iid, không luôn ESS nhỏ hơn raw count. Unbiasedness chưa bảo đảm finite variance hoặc MSE nhỏ. Conditional probability không đối xứng; sampling/selection và support phải được xác định trước khi dùng ratios.",
+    "reason": "Correct unconditional ESS and estimator guarantees."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      24,
+      "items"
+    ],
+    "old": [
+      "Kỳ vọng là trung bình dài hạn; tính tuyến tính của kỳ vọng luôn đúng, kể cả khi các biến phụ thuộc nhau.",
+      "Quy tắc chuỗi $p(x_{1:T})=\\prod_t p(x_t\\mid x_{\\lt t})$ là nền của mọi mô hình ngôn ngữ; Bayes cho phép đảo chiều điều kiện.",
+      "Ước lượng Monte Carlo không thiên lệch và có sai số chuẩn $\\sigma/\\sqrt{n}$ — muốn giảm sai số một nửa phải tăng gấp 4 số mẫu.",
+      "Importance sampling dùng mẫu của $q$ để ước lượng dưới $p$, nhưng phương sai bùng nổ khi hai phân phối xa nhau — gốc rễ của clipping trong PPO/GRPO.",
+      "Mọi điểm benchmark đều có sai số; hãy tính $\\sqrt{p(1-p)/n}$ trước khi kết luận một cải tiến là thật."
+    ],
+    "new": [
+      "Expectation tuyến tính không cần independence khi expectations hữu hạn; conditional/joint và Bayes cần đúng event/support/protocol.",
+      "Sample mean SE=σ/sqrt(n) trong setting independent equal finite variance; LLN và CLT là các kết luận khác nhau.",
+      "Ordinary IS cần support/integrability; SNIS/clipping/weight ESS có scope riêng và không tự đo mọi estimator uncertainty.",
+      "Benchmark error bars cần sampling units, dependence và paired comparison protocol; thêm decoding draws không tự thêm question coverage."
+    ],
+    "reason": "Align summary with probability assumptions."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Sai số chuẩn của trung bình mẫu tỉ lệ thế nào với số mẫu n?",
+      "opts": [
+        "$1/n$",
+        "$1/\\sqrt{n}$",
+        "$1/n^2$",
+        "Không đổi"
+      ],
+      "a": 1,
+      "exp": "Var giảm theo $1/n$ nên độ lệch chuẩn (sai số chuẩn) giảm theo $1/\\sqrt{n}$."
+    },
+    "new": {
+      "q": "Với iid samples finite variance cố định, SE của sample mean tỉ lệ thế nào với n?",
+      "opts": [
+        "$1/n$",
+        "$1/\\sqrt{n}$",
+        "$1/n^2$",
+        "Không đổi"
+      ],
+      "a": 1,
+      "exp": "Var giảm theo $1/n$ nên độ lệch chuẩn (sai số chuẩn) giảm theo $1/\\sqrt{n}$."
+    },
+    "reason": "Scope standard-error scaling."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Muốn giảm sai số Monte Carlo một nửa, cần làm gì?",
+      "opts": [
+        "Tăng số mẫu gấp đôi",
+        "Tăng số mẫu gấp BỐN",
+        "Giảm số mẫu",
+        "Đổi seed"
+      ],
+      "a": 1,
+      "exp": "Vì sai số ~ $1/\\sqrt{n}$, giảm một nửa cần $n$ gấp 4."
+    },
+    "new": {
+      "q": "Giữ iid sampling distribution và finite variance, muốn giảm Monte Carlo SE một nửa cần gì?",
+      "opts": [
+        "Tăng số mẫu gấp đôi",
+        "Tăng số mẫu gấp BỐN",
+        "Giảm số mẫu",
+        "Đổi seed"
+      ],
+      "a": 1,
+      "exp": "Vì sai số ~ $1/\\sqrt{n}$, giảm một nửa cần $n$ gấp 4."
+    },
+    "reason": "Scope fourfold sample-count rule."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "LLN và CLT khác nhau ở điểm nào?",
+      "opts": [
+        "Giống hệt nhau",
+        "LLN: trung bình mẫu hội tụ về kỳ vọng; CLT: mô tả hình dạng (Gaussian) và độ rộng của sai số",
+        "CLT nói về hội tụ, LLN nói về hình dạng",
+        "Cả hai đều về phương sai"
+      ],
+      "a": 1,
+      "exp": "LLN về sự hội tụ; CLT về phân phối của sai số quanh giá trị đúng."
+    },
+    "new": {
+      "q": "LLN và CLT khác nhau ở điểm nào?",
+      "opts": [
+        "Giống hệt nhau",
+        "LLN cho sample mean hội tụ; CLT với finite positive variance cho standardized error hội tụ theo distribution tới N(0,1)",
+        "CLT exact cho mọi n",
+        "Cả hai đều đòi population Gaussian"
+      ],
+      "a": 1,
+      "exp": "Không nhầm asymptotic standardized-error law với sample mean exact Gaussian cho mọi finite n."
+    },
+    "reason": "State CLT in standardized form."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      2
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "1 · Score-function estimator (REINFORCE)",
+      "tex": "\\nabla_\\theta \\mathbb{E}_{p_\\theta}[f(x)]=\\mathbb{E}_{p_\\theta}\\big[f(x)\\,\\nabla_\\theta \\log p_\\theta(x)\\big]",
+      "read": [
+        {
+          "s": "\\nabla_\\theta \\log p_\\theta(x)",
+          "d": "\"Score\" — gradient của log xác suất theo tham số."
+        },
+        {
+          "s": "f(x)\\,\\nabla_\\theta\\log p_\\theta(x)",
+          "d": "Nhân phần thưởng với score rồi lấy kỳ vọng → gradient."
+        }
+      ],
+      "whole": "Gradient của kỳ vọng bằng kỳ vọng của \"$f$ nhân score\". Chỉ cần lấy mẫu và biết $\\nabla\\log p$ — KHÔNG cần $f$ khả vi.",
+      "intuition": "Tăng xác suất cho các mẫu có $f$ cao, giảm cho mẫu $f$ thấp. Đây chính là REINFORCE trong RL (Bài R3). Nhược điểm: variance rất cao.",
+      "origin": "Dùng \"log-derivative trick\": $\\nabla p=p\\,\\nabla\\log p$. Thay vào $\\nabla\\int f\\,p\\,dx$ ra ngay công thức."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "1 · Score-function estimator (REINFORCE)",
+      "tex": "\\nabla_\\theta \\mathbb{E}_{p_\\theta}[f(x)]=\\mathbb{E}_{p_\\theta}\\big[f(x)\\,\\nabla_\\theta \\log p_\\theta(x)\\big]",
+      "read": [
+        {
+          "s": "\\nabla_\\theta \\log p_\\theta(x)",
+          "d": "\"Score\" — gradient của log xác suất theo tham số."
+        },
+        {
+          "s": "f(x)\\,\\nabla_\\theta\\log p_\\theta(x)",
+          "d": "Nhân phần thưởng với score rồi lấy kỳ vọng → gradient."
+        }
+      ],
+      "whole": "Với integrand không phụ thuộc trực tiếp θ, fixed support/regularity và derivative–expectation interchange hợp lệ, gradient kỳ vọng bằng E[f score]. Không cần f khả vi theo x; nếu fθ còn phụ thuộc trực tiếp θ, cần thêm E[∂θfθ].",
+      "intuition": "Estimator dùng sample reward và score; variance phụ thuộc integrand/distribution/baseline. Không khẳng định mọi sample probability đều khả vi trong mọi parameterization.",
+      "origin": "Dùng \"log-derivative trick\": $\\nabla p=p\\,\\nabla\\log p$. Thay vào $\\nabla\\int f\\,p\\,dx$ ra ngay công thức."
+    },
+    "reason": "Scope score identity and direct integrand dependence."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      3
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "2 · Reparameterization trick",
+      "tex": "x=g_\\theta(\\epsilon),\\;\\epsilon\\sim p(\\epsilon)\\;\\Rightarrow\\;\\nabla_\\theta \\mathbb{E}[f(x)]=\\mathbb{E}_{\\epsilon}\\big[\\nabla_\\theta f(g_\\theta(\\epsilon))\\big]",
+      "read": [
+        {
+          "s": "x=g_\\theta(\\epsilon)",
+          "d": "Viết mẫu như một hàm KHẢ VI của $\\theta$ và một nhiễu độc lập $\\epsilon$ (vd $x=\\mu+\\sigma\\epsilon$)."
+        },
+        {
+          "s": "\\nabla_\\theta f(g_\\theta(\\epsilon))",
+          "d": "Giờ gradient chui thẳng vào $f$ qua chain rule."
+        }
+      ],
+      "whole": "Tách ngẫu nhiên ra một nhiễu $\\epsilon$ cố định phân phối, đưa toàn bộ phụ thuộc $\\theta$ vào một hàm khả vi → truyền gradient trực tiếp.",
+      "intuition": "Reparameterization cho gradient đi qua một đường khả vi. Trong nhiều bài toán trơn, nó có phương sai thấp hơn score-function estimator, nhưng không có thứ tự phương sai đúng với mọi hàm f. Nó cần f và phép biến đổi g khả vi, nên phù hợp với latent liên tục của VAE; không áp trực tiếp cho lựa chọn token rời rạc.",
+      "origin": "Kingma & Welling (VAE, 2013): đổi biến để kỳ vọng lấy theo $\\epsilon$ không phụ thuộc $\\theta$, nên $\\nabla_\\theta$ vào thẳng trong."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "2 · Reparameterization trick",
+      "tex": "x=g_\\theta(\\epsilon),\\;\\epsilon\\sim p(\\epsilon)\\;\\Rightarrow\\;\\nabla_\\theta \\mathbb{E}[f(x)]=\\mathbb{E}_{\\epsilon}\\big[\\nabla_\\theta f(g_\\theta(\\epsilon))\\big]",
+      "read": [
+        {
+          "s": "x=g_\\theta(\\epsilon)",
+          "d": "Viết mẫu như một hàm KHẢ VI của $\\theta$ và một nhiễu độc lập $\\epsilon$ (vd $x=\\mu+\\sigma\\epsilon$)."
+        },
+        {
+          "s": "\\nabla_\\theta f(g_\\theta(\\epsilon))",
+          "d": "Giờ gradient chui thẳng vào $f$ qua chain rule."
+        }
+      ],
+      "whole": "Dùng base noise có distribution độc lập θ và differentiable transform/integrand, cùng interchange justification, để lấy pathwise derivative. Có differentiable sample paths đơn độc chưa đủ.",
+      "intuition": "Reparameterization cho gradient đi qua một đường khả vi. Trong nhiều bài toán trơn, nó có phương sai thấp hơn score-function estimator, nhưng không có thứ tự phương sai đúng với mọi hàm f. Nó cần f và phép biến đổi g khả vi, nên phù hợp với latent liên tục của VAE; không áp trực tiếp cho lựa chọn token rời rạc.",
+      "origin": "VAE dùng Gaussian reparameterization; CA3 có Uniform moving-support example và điều kiện đổi derivative/expectation. Mohamed et al. tổng hợp assumptions và variance comparisons."
+    },
+    "reason": "Add interchange requirement to reparameterization."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "<b>\"Gradient estimator không thiên lệch thì dùng ít mẫu cũng được\":</b> không thiên lệch chỉ đảm bảo đúng <i>về trung bình</i>; với phương sai cao, một bước cập nhật có thể đi sai hướng hoàn toàn. <b>\"Baseline càng giống phần thưởng càng tốt\":</b> baseline phải không phụ thuộc vào hành động của chính mẫu đó — nếu có, nó gây thiên lệch (lý do RLOO dùng leave-one-out). <b>\"Chuẩn hoá advantage luôn vô hại\":</b> chia cho độ lệch chuẩn theo từng câu hỏi tạo ra thiên lệch độ khó (Bài U1).",
+    "new": "Unbiased gradient estimator vẫn có thể rất nhiễu. Với score có conditional mean0, action-independent baseline là sufficient choice giữ unbiasedness; general condition là E[b score]=0 hoặc một correction đúng. Action dependence chưa tự chứng minh bias trong mọi cấu trúc, còn reuse own sample/group baseline có thể gây bias như PG3 phân tích. Standardization/clipping thay estimator hoặc surrogate; cần nêu objective và weighting trước khi tuyên bố variance reduction.",
+    "reason": "Avoid universal baseline and clipping claims."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      23,
+      "items"
+    ],
+    "old": [
+      "Lấy mẫu token rời rạc và phần thưởng bên ngoài làm đứt chuỗi backprop; score-function estimator chỉ cần gradient của log-xác suất.",
+      "Log-derivative trick: $\\nabla\\mathbb{E}[f]=\\mathbb{E}[f\\nabla\\log p]$, cần $f$ không phụ thuộc tham số.",
+      "Score có kỳ vọng 0 nên trừ baseline không gây thiên lệch; baseline tối ưu có công thức riêng và không phải lúc nào cũng là trung bình phần thưởng.",
+      "Reparameterization cho phương sai thấp hơn nhiều nhưng chỉ dùng được khi mẫu là hàm khả vi của tham số.",
+      "Reward-to-go, critic, baseline nhóm, leave-one-out và clipping đều là các cách giảm phương sai — chuỗi tiến hoá từ REINFORCE tới GRPO."
+    ],
+    "new": [
+      "Score estimator không cần derivative của reward theo sampled action, nhưng cần regularity/support và thêm direct term khi reward/integrand phụ thuộc θ.",
+      "Pathwise cần fixed base-noise distribution, suitable differentiability và interchange conditions; không có variance ordering universal.",
+      "Valid baseline thỏa E[b score]=0; action-independence có điều kiện là sufficient, không phải mọi baseline hợp lệ đều giảm variance.",
+      "Reward-to-go, critics, group baselines, leave-one-out và clipping có các bias/variance/surrogate effects khác; phân biệt theo assumptions của từng recipe."
+    ],
+    "reason": "Unify summary with estimator scope."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Score-function estimator dùng được khi nào?",
+      "opts": [
+        "Chỉ khi f khả vi",
+        "Cả khi f KHÔNG khả vi (chỉ cần lấy mẫu và biết ∇log p) — nhưng variance cao",
+        "Chỉ cho Gaussian",
+        "Không cần lấy mẫu"
+      ],
+      "a": 1,
+      "exp": "REINFORCE không đòi hỏi f khả vi, nên dùng được cho action rời rạc/reward hộp đen, đổi lại variance lớn."
+    },
+    "new": {
+      "q": "Score-function estimator dùng được khi nào?",
+      "opts": [
+        "Chỉ khi f khả vi",
+        "Kể cả f không khả vi theo action, nếu score/support/interchange assumptions hợp lệ",
+        "Chỉ cho Gaussian",
+        "Không cần samples"
+      ],
+      "a": 1,
+      "exp": "Fixed-support regular model cho identity; variance không luôn cao hơn mọi pathwise method, fθ cần thêm direct derivative."
+    },
+    "reason": "Scope score quiz and variance statement."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Reparameterization trick lợi gì?",
+      "opts": [
+        "Không cần nhiễu",
+        "Đưa gradient qua đường KHẢ VI nên variance thấp hơn nhiều",
+        "Dùng cho action rời rạc",
+        "Loại bỏ f"
+      ],
+      "a": 1,
+      "exp": "Viết $x=\\mu+\\sigma\\epsilon$ cho phép truyền gradient thẳng qua f; variance thấp nhưng cần khả vi."
+    },
+    "new": {
+      "q": "Reparameterization trick lợi gì?",
+      "opts": [
+        "Không cần noise",
+        "Cho pathwise derivative qua transform/integrand khi assumptions hợp lệ; variance có thể thấp hơn",
+        "Exact cho mọi discrete token",
+        "Loại bỏ f"
+      ],
+      "a": 1,
+      "exp": "Base noise distribution cố định; differentiability/interchange cần kiểm. Variance phụ thuộc problem/control variates."
+    },
+    "reason": "Remove universal pathwise variance ordering."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "Vì sao baseline không gây bias?",
+      "opts": [
+        "Vì nó nhỏ",
+        "Vì $\\mathbb{E}[b\\,\\nabla\\log p]=0$ khi b độc lập với hành động",
+        "Vì nó ngẫu nhiên",
+        "Vì nó bằng f"
+      ],
+      "a": 1,
+      "exp": "Kỳ vọng của score bằng 0, nên trừ một hằng/độc-lập không đổi kỳ vọng gradient, chỉ giảm variance."
+    },
+    "new": {
+      "q": "Vì sao baseline không gây bias?",
+      "opts": [
+        "Vì nó nhỏ",
+        "Vì $\\mathbb{E}[b\\,\\nabla\\log p]=0$ khi b độc lập với hành động",
+        "Vì nó ngẫu nhiên",
+        "Vì nó bằng f"
+      ],
+      "a": 1,
+      "exp": "E[b score]=0 giữ mean; action-independence có điều kiện là sufficient. Một baseline hợp lệ vẫn có thể làm variance tăng."
+    },
+    "reason": "Separate unbiasedness and variance reduction."
+  },
+  {
+    "lesson_id": "math-ineq",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Bất đẳng thức xác suất trả lời câu hỏi: \"trung bình của n mẫu có thể lệch khỏi giá trị thật bao xa?\" — mà <b>không cần biết chính xác phân phối</b>. Đó chính là câu hỏi đứng sau mọi khoảng tin cậy của benchmark, mọi đảm bảo trong lý thuyết học, và mọi quyết định \"chạy thêm bao nhiêu seed\". Bài này bổ sung bất đẳng thức Hoeffding — chặt hơn Chebyshev rất nhiều khi độ lệch lớn — và cái bẫy khi so sánh trên nhiều benchmark cùng lúc.",
+    "new": "Bất đẳng thức xác suất cho error guarantees dưới assumptions cụ thể. Markov, Chebyshev và Hoeffding dùng thông tin/điều kiện khác nhau; không có thứ tự độ chặt đúng cho mọi n, threshold và variance. PB2 làm rõ sampling units/moments; M2 nối chúng với concentration và multiple comparisons.",
+    "reason": "Scope concentration-bound comparisons."
+  },
+  {
+    "lesson_id": "math-ineq",
+    "path": [
+      "blocks",
+      2
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Từ Markov tới Chebyshev",
+      "tex": "\\text{Markov: } P(X\\ge a)\\le\\dfrac{\\mathbb{E}[X]}{a}\\;(X\\ge 0)\\qquad\\Rightarrow\\qquad \\text{Chebyshev: } P(|X-\\mu|\\ge k\\sigma)\\le\\dfrac{1}{k^2}",
+      "read": [
+        {
+          "s": "P(X\\ge a)\\le \\mathbb{E}[X]/a",
+          "d": "Markov: chỉ cần biết $X\\ge 0$ và $\\mathbb{E}[X]$ — CHẶN RẤT LỎNG nhưng luôn đúng."
+        },
+        {
+          "s": "P(|X-\\mu|\\ge k\\sigma)\\le 1/k^2",
+          "d": "Chebyshev: áp Markov cho $(X-\\mu)^2$ (luôn không âm) với $a=k^2\\sigma^2$."
+        }
+      ],
+      "whole": "Chebyshev là Markov áp dụng gián tiếp lên $(X-\\mu)^2$ — biến bất kỳ RV có phương sai hữu hạn thành một chặn cụ thể trên độ lệch khỏi trung bình.",
+      "intuition": "Với $k=2$: ít nhất 75% khối lượng xác suất nằm trong 2 độ lệch chuẩn quanh trung bình — đúng cho MỌI phân phối, không cần biết hình dạng.",
+      "origin": "Cả hai được chứng minh bằng một quan sát đơn giản: $\\mathbb{E}[X]\\ge \\sum_{x\\ge a}xP(X=x)\\ge a\\,P(X\\ge a)$."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Từ Markov tới Chebyshev",
+      "tex": "P(X\\ge a)\\le\\mathbb E[X]/a\\quad(X\\ge0,a>0),\\qquad P(|X-\\mu|\\ge t)\\le\\sigma^2/t^2\\quad(t>0)",
+      "read": [
+        {
+          "s": "\\mathbb E[X]/a",
+          "d": "Markov với biến không âm, threshold a>0 và finite expectation cho finite useful bound."
+        },
+        {
+          "s": "\\sigma^2/t^2",
+          "d": "Chebyshev với finite variance, threshold t>0. Dạng k standard deviations thêm σ>0,k>0."
+        }
+      ],
+      "whole": "Chebyshev là Markov trên squared deviation. Nếu σ=0, X=μ almost surely và dùng threshold t>0; không dùng event |X−μ|≥kσ với σ0 để suy bound1/k².",
+      "intuition": "Với σ>0,k2, tail tại2σ có probability≤1/4. Với arbitrary distribution cần finite variance; bound có thể lỏng.",
+      "origin": "Cả hai được chứng minh bằng một quan sát đơn giản: $\\mathbb{E}[X]\\ge \\sum_{x\\ge a}xP(X=x)\\ge a\\,P(X\\ge a)$."
+    },
+    "reason": "Avoid zero-variance threshold degeneracy and name positive thresholds."
+  },
+  {
+    "lesson_id": "math-ineq",
+    "path": [
+      "blocks",
+      15,
+      "items"
+    ],
+    "old": [
+      "Hoeffding: $P(|\\bar X_n-\\mu|\\ge\\varepsilon)\\le2e^{-2n\\varepsilon^2}$ cho biến bị chặn — giảm theo cấp số nhân.",
+      "Với độ lệch lớn, Hoeffding chặt hơn Chebyshev nhiều bậc độ lớn; với độ lệch nhỏ, cả hai đều lỏng.",
+      "Union bound cảnh báo: so sánh trên nhiều benchmark dễ sinh ra khác biệt \"có ý nghĩa\" giả; cần hiệu chỉnh ngưỡng."
+    ],
+    "new": [
+      "Hoeffding dạng2 exp(−2nε²) dùng independent [0,1]-bounded variables và deviation khỏi mean tương ứng.",
+      "Chebyshev dùng finite variance; Hoeffding dùng thêm boundedness/independence. Độ chặt cần so theo n,ε,variance, không universal dominance.",
+      "Union bound không cần independence; multiple comparisons cần kiểm soát family-wise error hoặc criterion khác đã chọn."
+    ],
+    "reason": "Scope Hoeffding assumptions and comparisons."
+  },
+  {
+    "lesson_id": "math-ineq",
+    "path": [
+      "blocks",
+      23,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao Hoeffding chặt hơn Chebyshev khi độ lệch lớn?",
+      "opts": [
+        "Vì dùng nhiều mẫu hơn",
+        "Vì Hoeffding dùng thêm giả định biến bị chặn, cho cận giảm theo cấp số nhân thay vì theo đa thức",
+        "Vì Chebyshev sai",
+        "Vì Hoeffding không cần độc lập"
+      ],
+      "a": 1,
+      "exp": "Chebyshev chỉ dùng phương sai nên phải phòng hờ cho cả những phân phối đuôi dài."
+    },
+    "new": {
+      "q": "Hoeffding dùng thêm thông tin gì so với Chebyshev trong sample-mean setup?",
+      "opts": [
+        "Vì dùng nhiều mẫu hơn",
+        "Vì Hoeffding dùng thêm giả định biến bị chặn, cho cận giảm theo cấp số nhân thay vì theo đa thức",
+        "Vì Chebyshev sai",
+        "Vì Hoeffding không cần độc lập"
+      ],
+      "a": 1,
+      "exp": "Boundedness cùng independence cho exponential-n bound; nó không luôn nhỏ hơn Chebyshev ở mọi n/epsilon/variance."
+    },
+    "reason": "Avoid a universal tighter-bound claim."
+  },
+  {
+    "lesson_id": "math-ineq",
+    "path": [
+      "blocks",
+      23,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Chebyshev suy ra từ Markov bằng cách nào?",
+      "opts": [
+        "Không liên quan tới Markov",
+        "Áp Markov cho biến (X−μ)² (luôn không âm) với a=k²σ²",
+        "Áp Markov cho log X",
+        "Đảo ngược bất đẳng thức"
+      ],
+      "a": 1,
+      "exp": "Chebyshev là Markov gián tiếp qua biến bình phương độ lệch."
+    },
+    "new": {
+      "q": "Chebyshev suy ra từ Markov bằng cách nào?",
+      "opts": [
+        "Không liên quan",
+        "Áp Markov cho (X−μ)² với threshold t²>0",
+        "Áp Markov cho logX",
+        "Đảo inequality"
+      ],
+      "a": 1,
+      "exp": "Finite variance và t>0 cho P(|X−μ|≥t)≤σ²/t²; kσ form cần σ>0."
+    },
+    "reason": "Use a nondegenerate Chebyshev threshold."
+  },
+  {
+    "lesson_id": "math-ineq",
+    "path": [
+      "blocks",
+      23,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "CLT cơ bản nói gì khi X_i độc lập cùng phân phối, có kỳ vọng μ và phương sai hữu hạn dương?",
+      "opts": [
+        "Luôn bằng μ",
+        "Tiến về phân phối Gaussian N(μ, σ²/n) dù X_i có hình dạng gì (phương sai hữu hạn)",
+        "Luôn là Poisson",
+        "Không hội tụ"
+      ],
+      "a": 1,
+      "exp": "CLT là lý do Gaussian phổ biến: bất kể phân phối gốc, TRUNG BÌNH nhiều bản sao độc lập vẫn tiến về Gaussian."
+    },
+    "new": {
+      "q": "CLT cơ bản nói gì khi X_i độc lập cùng phân phối, có kỳ vọng μ và phương sai hữu hạn dương?",
+      "opts": [
+        "Sample mean luôn bằngμ",
+        "sqrt(n)(Xbar−μ)/σ hội tụ theo distribution tới N(0,1)",
+        "Exact Gaussian cho mọi n",
+        "Không hội tụ"
+      ],
+      "a": 1,
+      "exp": "CLT là asymptotic distribution của standardized error, không là exact finite-n Gaussian claim."
+    },
+    "reason": "Correct standardized CLT formulation."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Backprop (Bài F5) cần một chuỗi phép tính <b>khả vi</b> từ tham số tới loss. Trong RL cho LLM, chuỗi này bị đứt ở hai chỗ: (1) <b>lấy mẫu token là rời rạc</b> — chọn token số 1234 hay 1235 không phải là một hàm liên tục của tham số, nên \"đạo hàm của lựa chọn\" không tồn tại; (2) <b>phần thưởng đến từ bên ngoài</b> — một bộ kiểm tra đáp án toán hay một bộ unit test không có gradient. Score-function estimator giải quyết cả hai: nó chỉ cần đạo hàm của $\\log p_\\theta(x)$ — xác suất mà <i>chính mô hình</i> gán cho mẫu đã sinh — thứ luôn khả vi.",
+    "new": "Sampling categorical token thường có discrete threshold và external verifier có thể không khả vi theo action. Vì thế ordinary pathwise backprop qua sampled IDs/reward không cho gradient kỳ vọng cần tìm. Score-function estimator dùng gradient của log-probability tại observed action khi model/support/regularity assumptions hợp lệ; nó không yêu cầu differentiable verifier. Log-probability vẫn phải khả vi theo parameters ở điểm được xét, không được tuyên bố điều đó đúng với mọi parameterization.",
+    "reason": "Separate discrete pathwise obstruction from score differentiability requirements."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      12
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Score có kỳ vọng bằng 0",
+      "tex": "\\mathbb{E}_{x\\sim p_\\theta}[\\nabla_\\theta\\log p_\\theta(x)]=\\sum_x\\nabla_\\theta p_\\theta(x)=\\nabla_\\theta\\sum_x p_\\theta(x)=\\nabla_\\theta 1=0\\qquad b^{*}=\\dfrac{\\mathbb{E}\\big[f(x)\\,\\lVert\\nabla\\log p\\rVert^2\\big]}{\\mathbb{E}\\big[\\lVert\\nabla\\log p\\rVert^2\\big]}",
+      "read": [
+        {
+          "s": "\\mathbb{E}[\\nabla\\log p]=0",
+          "d": "Tổng xác suất luôn bằng 1, nên đạo hàm của nó bằng 0."
+        },
+        {
+          "s": "b^{*}",
+          "d": "Baseline làm phương sai nhỏ nhất: trung bình của phần thưởng, nhưng có trọng số theo độ lớn của score."
+        }
+      ],
+      "whole": "Vì score có kỳ vọng 0, trừ bất kỳ hằng số $b$ nào khỏi $f$ cũng không đổi kỳ vọng của gradient: $\\mathbb{E}[(f-b)\\nabla\\log p]=\\mathbb{E}[f\\nabla\\log p]$. Nhưng phương sai thì thay đổi — và có một $b^*$ tối ưu.",
+      "intuition": "Baseline trả lời câu hỏi \"tốt hơn cái gì?\". Không có baseline, mọi mẫu có phần thưởng dương đều được đẩy lên, chỉ là mạnh yếu khác nhau — tín hiệu rất nhiễu. Có baseline, chỉ mẫu <i>tốt hơn mức thường gặp</i> mới được đẩy lên.",
+      "origin": "Kết quả kinh điển của lý thuyết giảm phương sai (control variates). Trên thực tế $b^*$ khó tính, nên người ta dùng trung bình phần thưởng như một xấp xỉ — ví dụ trung bình nhóm của GRPO."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Score có kỳ vọng bằng 0",
+      "tex": "\\mathbb{E}_{x\\sim p_\\theta}[\\nabla_\\theta\\log p_\\theta(x)]=\\sum_x\\nabla_\\theta p_\\theta(x)=\\nabla_\\theta\\sum_x p_\\theta(x)=\\nabla_\\theta 1=0\\qquad b^{*}=\\dfrac{\\mathbb{E}\\big[f(x)\\,\\lVert\\nabla\\log p\\rVert^2\\big]}{\\mathbb{E}\\big[\\lVert\\nabla\\log p\\rVert^2\\big]}",
+      "read": [
+        {
+          "s": "\\mathbb{E}[\\nabla\\log p]=0",
+          "d": "Tổng xác suất luôn bằng 1, nên đạo hàm của nó bằng 0."
+        },
+        {
+          "s": "b^{*}",
+          "d": "Baseline làm phương sai nhỏ nhất: trung bình của phần thưởng, nhưng có trọng số theo độ lớn của score."
+        }
+      ],
+      "whole": "Với fixed-support regular score có mean0, baseline constant b giữ E[(f−b)score]=E[f score]. Khi E||score||² hữu hạn dương và moments numerator/gradient cần thiết hữu hạn, b* trong công thức tối thiểu tổng component variances của vector estimator trong family constant scalar baselines. Không bảo đảm cùng b tối ưu từng component riêng, hoặc mọi baseline hợp lệ giảm variance.",
+      "intuition": "Baseline trả lời câu hỏi \"tốt hơn cái gì?\". Không có baseline, mọi mẫu có phần thưởng dương đều được đẩy lên, chỉ là mạnh yếu khác nhau — tín hiệu rất nhiễu. Có baseline, chỉ mẫu <i>tốt hơn mức thường gặp</i> mới được đẩy lên.",
+      "origin": "Đây là control-variate result dưới sampling law đã chọn. Baseline từ group cần xét own-action reuse/conditional dependence; PG3 phân biệt own-group, leave-one-out và cross-fitting thay vì coi mọi group mean là unbiased substitute."
+    },
+    "reason": "Scope optimal-baseline objective, finite moments and same-sample reuse."
+  }
+]

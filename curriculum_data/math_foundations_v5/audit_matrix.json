@@ -1,0 +1,65 @@
+[
+  {
+    "lesson_id": "la-spaces",
+    "prior_coverage": "B1 matrix/vector/rank overview and one null-vector example.",
+    "gap": "No connected spaces/basis/coordinates/four-subspace/solvability framework.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Solve rectangular systems, count nullity, distinguish affine/injective/surjective and track composition."
+  },
+  {
+    "lesson_id": "la-projection",
+    "prior_coverage": "B1 line projection; B7 least-squares gradient.",
+    "gap": "No full projection/QR/minimum-norm/ridge/metric-numerics distinction.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute orthogonal residual, projector, nonunique fits and ridge support trade-off."
+  },
+  {
+    "lesson_id": "la-spectrum",
+    "prior_coverage": "B1 SVD/eigen/PSD overview; SF4 low-rank magnitude caveat.",
+    "gap": "No worked PCA/reconstruction/condition/stability sequence, and some old spectral claims lacked scope.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Calculate singular truncation errors, centered/scaled PCA and inverse sensitivity."
+  },
+  {
+    "lesson_id": "pb-events",
+    "prior_coverage": "F1 Bayes/chain-rule basics; M1 distribution catalog; HF1 selection/data.",
+    "gap": "No full sample-space/joint/selection/dependence counterexample lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Enumerate conditional outcomes, base-rate posterior and dependence despite covariance0."
+  },
+  {
+    "lesson_id": "pb-moments",
+    "prior_coverage": "F1 Monte Carlo/SE and posterior example; M2 concentration/CLT; PG3 group statistics.",
+    "gap": "No connected total-expectation/variance/projection/MSE and dependence/ESS framework.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Calculate within/between variance, signed dependence and IS/SNIS risk with moment conditions."
+  },
+  {
+    "lesson_id": "pb-density",
+    "prior_coverage": "F1 discrete/continuous distinction; R11 mentions squashed-action Jacobian.",
+    "gap": "No PDF/CDF/atoms/units/multiple-inverse-branch/Gaussian-rank derivation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Preserve event mass through transformations and distinguish entropy coordinates from KL invariance."
+  },
+  {
+    "lesson_id": "ca-limits",
+    "prior_coverage": "B7 assumes small-change/derivative intuition and has multivariate chain rules.",
+    "gap": "No dedicated limits/continuity/integral/FTC bridge before vector calculus.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive a quotient, explain a kink and compute signed integral/upper-bound chain factor."
+  },
+  {
+    "lesson_id": "ca-curvature",
+    "prior_coverage": "B7 has Hessian/saddle; F4 has optimizers; B1 condition-number overview.",
+    "gap": "No full Taylor/convexity/strong-convexity/metric/constraint conditions lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Distinguish PSD point/global claims and calculate exact quadratic steps and feasible directions."
+  },
+  {
+    "lesson_id": "ca-expectations",
+    "prior_coverage": "F3 score/pathwise/baselines; B7 mentions moving support; MR2 separates surrogate/total gradients.",
+    "gap": "No connected direct/distribution/boundary/interchange worked treatment.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive finite-sum product rule, moving-Uniform boundary and fixed-noise/threshold examples."
+  }
+]

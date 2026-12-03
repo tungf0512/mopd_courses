@@ -9,7 +9,7 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1411,
+    "instructional_words_after": 1443,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -83,6 +83,13 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -138,7 +145,7 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1899,
+    "instructional_words_after": 1951,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -209,6 +216,13 @@
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -1047,10 +1061,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 578,
-    "instructional_words_after": 1106,
+    "instructional_words_after": 1125,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1059,6 +1073,13 @@
         "P02",
         "P09"
       ]
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -1119,10 +1140,17 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 499,
-    "instructional_words_after": 854,
+    "instructional_words_after": 855,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 6,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "math-markov",
@@ -1883,10 +1911,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1302,
-    "instructional_words_after": 1565,
+    "instructional_words_after": 1441,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1896,7 +1924,65 @@
         "P09",
         "P10"
       ]
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 10,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "pb-events",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 889,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pb-moments",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 839,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "pb-density",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 815,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "g1-info",
@@ -1915,7 +2001,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1115,
-    "instructional_words_after": 1208,
+    "instructional_words_after": 1226,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -1935,6 +2021,13 @@
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -1984,10 +2077,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1229,
-    "instructional_words_after": 1464,
+    "instructional_words_after": 1442,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2001,6 +2094,13 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 9,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2031,10 +2131,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1357,
-    "instructional_words_after": 1511,
+    "instructional_words_after": 1528,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2042,6 +2142,13 @@
       "task_ids": [
         "P03"
       ]
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2363,7 +2470,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 805,
-    "instructional_words_after": 1045,
+    "instructional_words_after": 1015,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -2382,7 +2489,65 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 13,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "la-spaces",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 931,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "la-projection",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 850,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "la-spectrum",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 947,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "b-token",
@@ -2494,7 +2659,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 847,
+    "instructional_words_after": 864,
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
@@ -2502,7 +2667,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "em-sentence",
@@ -2679,7 +2851,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 901,
+    "instructional_words_after": 918,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2691,6 +2863,13 @@
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -2815,7 +2994,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1163,
+    "instructional_words_after": 1178,
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2824,7 +3003,65 @@
         "P03"
       ]
     },
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
+  },
+  {
+    "id": "ca-limits",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 839,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "ca-curvature",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 853,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "ca-expectations",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 824,
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "cl-kmeans",
@@ -2833,7 +3070,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1248,
+    "instructional_words_after": 1268,
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -2842,7 +3079,14 @@
         "P08"
       ]
     },
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "math_foundations_update": {
+      "snapshot": "v5-math-foundations-2026-12-03",
+      "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "cl-em",

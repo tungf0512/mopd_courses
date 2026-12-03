@@ -1,6 +1,6 @@
 # Rà soát nền tảng distillation, OPD và MOPD — 02/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 182 trang nội dung/180 bài có quiz; xem [nền tảng Tokenization/Embedding](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 191 trang nội dung/189 bài có quiz; xem [nền tảng toán học](MATH_FOUNDATIONS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-distillation-foundations-2026-12-02`. Baseline: bản HF1–HF7 đã commit trước đó với 144 mục điều hướng, 142 trang nội dung và 140 bài có quiz. Đã bổ sung source và build HTML; **không chạy test suite, browser tests, lab scripts hoặc training** theo yêu cầu.
 

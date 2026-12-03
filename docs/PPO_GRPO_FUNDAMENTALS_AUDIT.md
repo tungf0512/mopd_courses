@@ -1,6 +1,6 @@
 # Rà soát nền tảng PPO và GRPO — 03/12/2026
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 182 trang nội dung/180 bài có quiz; xem [nền tảng Tokenization/Embedding](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 191 trang nội dung/189 bài có quiz; xem [nền tảng toán học](MATH_FOUNDATIONS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-ppo-grpo-foundations-2026-12-03`. Baseline: commit `bbeb6b4`, 149 mục điều hướng, 147 trang nội dung và 145 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab, DDP hoặc training** theo yêu cầu.
 

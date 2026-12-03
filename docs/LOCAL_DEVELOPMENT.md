@@ -64,14 +64,14 @@ Suite bao gồm:
 
 - Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
   bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
-- Render toàn bộ 182 trang nội dung ở desktop 1366px và mobile 390px;
+- Render toàn bộ 191 trang nội dung ở desktop 1366px và mobile 390px;
   đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
 - Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 180 bài có đủ phần giải thích và nguồn; ledger phủ 182 trang; chạy 208 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
-- Với `--live-assets`, kiểm tra mọi công thức trong 182 trang không sinh lỗi KaTeX.
+- Kiểm tra 189 bài có đủ phần giải thích và nguồn; ledger phủ 191 trang; chạy 217 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 191 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -96,21 +96,21 @@ Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` �
 
 ## Bộ đếm tiến độ đã được sửa
 
-Bộ đếm hiện có 180 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3 và EM1–EM3. Cả tử số và mẫu số dùng
+Bộ đếm hiện có 189 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3 và CA1–CA3. Cả tử số và mẫu số dùng
 cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
 glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
 reload và giới hạn 100% trên desktop/mobile.
 
 Xem [bản đồ bổ sung RL và nguồn gốc](RL_FUNDAMENTALS_AUDIT.md). Nội dung R5–R14 ở
 `source_and_tests/rl_fundamentals_content.py`; các ví dụ NumPy ở
-`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy cả 82 lab
+`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy cả 91 lab
 Python độc lập hiện có.
 
 Xem [báo cáo rà soát toàn khóa](COURSE_CONTENT_REVIEW.md) và bảng kiểm kê trước/sau trong `curriculum_data/MOPD_v5_Content_Review.csv`.
 
-## Snapshot nền tảng Tokenization/Embedding
+## Snapshot nền tảng Linear Algebra/Probability/Calculus
 
-Inventory hiện có 182 trang nội dung, 180 bài có quiz, 208 ví dụ Python nhúng, 28 GPU scripts và 82 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md). Bản test PASS cũ không áp dụng tự động cho source mới.
+Inventory hiện có 191 trang nội dung, 189 bài có quiz, 217 ví dụ Python nhúng, 28 GPU scripts và 91 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](MATH_FOUNDATIONS_AUDIT.md). Bản test PASS cũ không áp dụng tự động cho source mới.
 
 Nguồn VR1–VR6 ở `curriculum_data/rlvr_v5/{lessons,advanced_lessons}.md`, mapping video ở `nathan_lambert_videos.json`, lab ở `labs/rlvr_v5/`. Stage `source_and_tests/rlvr_curriculum_v5.py` chạy sau practical curriculum và trước khi tính `LEARNING_IDS`; build chỉ nhúng code, không thực thi lab. Hướng dẫn video và giới hạn xác minh ở [video guide](NATHAN_LAMBERT_VIDEO_GUIDE.md).
 
@@ -129,3 +129,5 @@ Nguồn RM1–RM6 ở `curriculum_data/reward_modeling_v5/{scorer_observations,u
 Nguồn TF1–TF3/SF1–SF4 ở `curriculum_data/sft_transformer_v5/{transformer,sft_objective_data,sft_packing_adapters}.md`, lab ở `labs/sft_transformer_v5/`. Stage `source_and_tests/sft_transformer_v5.py` chạy sau Reward Modeling, trước `LEARNING_IDS`; chèn TF sau F7 và SF sau B4 với guards. FW3 GPU snippet pin TRL/model metadata và khai báo text-only template; chưa xác minh rendering/dependencies/GPU runtime. [Báo cáo SFT/Transformer](SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md).
 
 Nguồn TK1–TK3/EM1–EM3 ở `curriculum_data/token_embedding_v5/{tokenization,embeddings}.md`, lab ở `labs/token_embedding_v5/`. Stage `source_and_tests/token_embedding_v5.py` chạy sau SFT/Transformer, trước `LEARNING_IDS`; chèn hai nhóm ngay sau B2 và áp corrections có old-value guards. Build đọc lab source thành text, không thực thi tokenizer hoặc embeddings. [Audit và source pins](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md).
+
+Nguồn LA1–LA3/PB1–PB3/CA1–CA3 ở `curriculum_data/math_foundations_v5/{linear_algebra,probability,calculus}.md`, lab ở `labs/math_foundations_v5/`. Stage `source_and_tests/math_foundations_v5.py` chạy sau Tokenization/Embedding và trước `LEARNING_IDS`; chèn LA sau B1, PB sau F1, CA sau B7. Corrections có old-value guards; source snapshots là tài liệu PDF được đọc, không là code upstream đã chạy. [Audit và giới hạn](MATH_FOUNDATIONS_AUDIT.md).

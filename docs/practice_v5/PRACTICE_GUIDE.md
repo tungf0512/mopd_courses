@@ -63,3 +63,7 @@ Sau F6/F7 học TF1–TF3 để theo architectures, attention VJP và block geom
 ## Tokenization và Embedding
 
 Sau B2, học TK1–TK3 để theo text units/pipeline, BPE/WordPiece và segmentation probabilities; EM1–EM3 nối lookup gradients với representation objectives, geometry và sentence retrieval. Sáu [lab hữu hạn](../../labs/token_embedding_v5/) có ví dụ tiếng Việt, merge ranks, sum/max DP, repeated-ID gradients, metric reversal và retrieval denominators. Tự dự đoán trước khi thực hành; các labs chưa chạy trong đợt cập nhật. [Audit và giới hạn](../TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md).
+
+## Linear Algebra, Probability và Calculus
+
+LA1–LA3 mở rộng B1 từ spaces/rank/systems tới projection, SVD/PCA và conditioning. PB1–PB3 mở rộng F1 từ events/conditioning tới moments/estimators/densities. Nếu chưa học giải tích, bắt đầu CA1 trước B7; CA2/CA3 nối multivariate derivatives với curvature/constraints và derivative của expectation. Chín [lab hữu hạn](../../labs/math_foundations_v5/) chỉ là reference chưa chạy trong đợt cập nhật. Tự suy null direction, base-rate posterior, moving-boundary derivative và assumptions của mỗi đáp số trước khi xem code. [Audit/nguồn/giới hạn](../MATH_FOUNDATIONS_AUDIT.md).

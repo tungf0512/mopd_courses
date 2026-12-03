@@ -1,0 +1,35 @@
+{
+  "snapshot": "v5-math-foundations-2026-12-03",
+  "html_sha256": "8917b819f277d5f284cc1e1990364f014692c2924bfd0c669130587be87949b9",
+  "static_review": {
+    "python_files_syntax_parsed": 14,
+    "json_files_parsed_before_release": 7,
+    "inline_scripts_syntax_compiled": 1,
+    "new_lesson_links_resolve_in_authoring_catalogue": true,
+    "quiz_answer_indices_in_range": true,
+    "executed_lab_bodies": 0,
+    "executed_inline_scripts": 0,
+    "test_runners_invoked": 0,
+    "method": "HTML build; guarded pure authoring transform from prior catalogue; Python AST/JSON parse; node --check on extracted inline script; git diff --check. No lab body, inline script, browser, numerical experiment or test runner executed."
+  },
+  "execution_status": {
+    "pytest": "NOT_RUN_AT_USER_REQUEST",
+    "browser_tests": "NOT_RUN_AT_USER_REQUEST",
+    "lab_scripts": "NOT_RUN_AT_USER_REQUEST",
+    "gpu_training": "NOT_RUN",
+    "trainer_execution": "NOT_RUN",
+    "upstream_python_import": "NOT_PERFORMED",
+    "tokenizer_or_encoder_execution": "NOT_PERFORMED",
+    "model_or_tokenizer_executable_load": "NOT_PERFORMED",
+    "model_weight_download": "NOT_PERFORMED",
+    "runtime_rendering": "NOT_VERIFIED",
+    "teacher_model_calls": "NOT_PERFORMED",
+    "statistical_simulation": "NOT_PERFORMED",
+    "human_study": "NOT_PERFORMED",
+    "video_playback": "NOT_VERIFIED"
+  },
+  "source_review": "Selected textbook/author lecture/official-paper passages were read; PDF documents were downloaded/extracted as text and source snapshots recorded. Finite mathematical examples were authored/rederived under explicit assumptions; no exhaustive certification or benchmark reproduction.",
+  "source_snapshots": "source_snapshots.json",
+  "dependency_limit": "New standalone labs use Python standard library. No new dependency installation or general-purpose numerical solver/runtime equivalence claim.",
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this Linear Algebra/Probability/Calculus update."
+}

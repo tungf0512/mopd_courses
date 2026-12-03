@@ -1,0 +1,40 @@
+{
+  "snapshot": "v5-math-foundations-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "url": "https://mml-book.github.io/book/mml-book.pdf",
+      "scope": "Selected basis/rank/maps, projections, SVD/spectral approximation, Taylor, joint/independence/covariance, change-of-variable and centered-PCA passages. Source snapshot records PDF pages; finite fixtures independently derived under lesson assumptions."
+    },
+    {
+      "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+      "scope": "Selected §3.1 convexity/first-second-order conditions, §4.2 local/global scope, §5.5 KKT conditions and §9.2 descent-method passages. No general constrained-optimization solver claim."
+    },
+    {
+      "url": "https://nhigham.com/2020/03/19/what-is-a-condition-number/",
+      "scope": "Problem/data/norm dependence, worst-case sensitivity and stability distinction; own diagonal perturbation examples."
+    },
+    {
+      "url": "https://faculty.washington.edu/yenchic/20A_stat512/Lec4_conditional.html",
+      "scope": "Conditional density/mass, tower law, conditional prediction and total variance. Own easy/hard Bernoulli mixture and dependence fixtures."
+    },
+    {
+      "url": "https://imai.fas.harvard.edu/teaching/files/Convergence.pdf",
+      "scope": "Theorem1 sample-mean/sample-variance unbiasedness; Theorem8 iid integrable SLLN and Theorem9 iid finite-positive-variance CLT. Avoid treating an asymptotic law as exact finite-n Gaussianity."
+    },
+    {
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+      "scope": "Derivative limit/difference quotient and local linear approximation; standard polynomial illustration is also used in the textbook."
+    },
+    {
+      "url": "https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus",
+      "scope": "Continuous-integrand FTC and chain factor for variable integration limit. Broader Leibniz rule is derived with explicit regularity scope."
+    },
+    {
+      "url": "https://jmlr.org/papers/volume21/19-346/19-346.pdf",
+      "scope": "Selected §3 estimator variance comparisons, §4.1–4.3 score/interchange/support assumptions and §5.1 pathwise framing. Uniform moving-support failure is a standard counterexample also discussed in §4.3.2; no Monte Carlo experiments reproduced."
+    }
+  ],
+  "verification_limit": "Primary text and analytic author review. No course test runner, numerical lab execution, browser/KaTeX rendering, optimizer training, statistical experiment or expert/human validation.",
+  "new_lab_dependencies": "Python standard library only; no new installation required."
+}

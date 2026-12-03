@@ -1,0 +1,72 @@
+{
+  "read_date": "2026-12-03",
+  "scope": "Selected passages/definitions only; local ignored PDFs were read as documents, never executable course code.",
+  "page_numbering": "one-based PDF pages, not printed book page numbers",
+  "documents": [
+    {
+      "url": "https://mml-book.github.io/book/mml-book.pdf",
+      "sha256": "3f87b70c64a35d30ec4e565b4d5cfd18fe913002d3b3bed44691c7d0838911bc",
+      "edition_observed": "Draft 2024-01-15, copyright2024, Cambridge publication2020",
+      "selected_pdf_pages": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        60,
+        87,
+        88,
+        89,
+        90,
+        91,
+        125,
+        126,
+        127,
+        135,
+        136,
+        137,
+        171,
+        172,
+        190,
+        191,
+        198,
+        199,
+        200,
+        201,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        327,
+        330
+      ]
+    },
+    {
+      "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+      "sha256": "40d976c83c18cce1900eff8c41bd5ad408c102b813af39d05ff85678ccf8d76e",
+      "selected_pdf_pages": [
+        82,
+        83,
+        84,
+        85,
+        151,
+        152,
+        153,
+        255,
+        256,
+        257,
+        478,
+        479
+      ]
+    }
+  ],
+  "limits": [
+    "Document hashes identify downloaded source snapshots, not a claim that all pages were audited.",
+    "No third-party code/model/tokenizer was imported; PDF text extraction is separate from executing course labs.",
+    "Own finite examples and derivations do not constitute training/benchmark reproduction or exhaustive mathematical certification."
+  ]
+}

@@ -4,9 +4,11 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **182 trang nội dung**, bộ đếm **180 bài có quiz**, gồm các nhánh RL/RLHF/distillation/preference optimization/Reward Modeling, Transformer/SFT và **TK1–TK3 về Tokenization, EM1–EM3 về Embedding**. Xem [rà soát mới nhất](docs/TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **191 trang nội dung**, bộ đếm **189 bài có quiz**, gồm RL/RLHF/distillation/preference optimization, Transformer/SFT, Tokenization/Embedding và **LA1–LA3, PB1–PB3, CA1–CA3 về ba nền tảng toán học**. Xem [rà soát mới nhất](docs/MATH_FOUNDATIONS_AUDIT.md).
 
-Đợt Tokenization/Embedding thêm **6 bài, 6 lab CPU, 24 quiz và 18 prompt**, cùng 12 field/object edits có guard trong B2. Nội dung nối Unicode/pipeline, BPE/WordPiece/Unigram với lookup gradients, representation objectives và sentence retrieval. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
+Đợt Linear Algebra/Probability/Calculus thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt** và 38 field/object edits có guard trong B1/F1/F3/M2. Nội dung nối spaces/projection/SVD với events/moments/densities và limits/curvature/expectation derivatives. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
+
+Đợt Tokenization/Embedding trước đó thêm **6 bài, 6 lab CPU, 24 quiz và 18 prompt**, cùng 12 field/object edits có guard trong B2. Nội dung nối Unicode/pipeline, BPE/WordPiece/Unigram với lookup gradients, representation objectives và sentence retrieval. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 
 Đợt SFT/Transformer trước đó thêm **7 bài, 7 lab CPU, 28 câu quiz và 21 prompt Learning Studio**, cùng 23 field/object edits có guard trong B4/F6/F7/F8/N5/FW3. Nội dung nối architecture/backward/block geometry với conditional MLE, chat spans, packing/reductions và LoRA/QLoRA. Video Nathan Lambert vẫn gắn vào 43 bài phù hợp. [Bản đồ video](docs/NATHAN_LAMBERT_VIDEO_GUIDE.md). Bản này đã build và kiểm cú pháp; **không chạy bộ test/lab theo yêu cầu**.
 

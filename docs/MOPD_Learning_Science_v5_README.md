@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **184 mục điều hướng**, gồm **182 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **193 mục điều hướng**, gồm **191 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 180 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3 và EM1–EM3.
+- Bộ đếm hiện dùng 189 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3 và CA1–CA3.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -93,4 +93,8 @@ Thêm **TF1–TF3 và SF1–SF4** về architectures, attention backward, block/
 
 ## Nền tảng Tokenization và Embedding — 03/12/2026
 
-Thêm **TK1–TK3 và EM1–EM3**: Unicode/normalization/pipeline, weighted BPE/rank inference/WordPiece, Unigram/token-text likelihood, lookup/head gradients/vocabulary, Skip-gram/SGNS/geometry và sentence pooling/contrastive/retrieval. Có **6 lab CPU, 24 quiz, 18 prompt** cùng 12 field/object edits có guard trong B2. Snapshot hiện có 182 trang nội dung/180 bài có quiz, 208 code examples và 82 labs. Đã build/kiểm cú pháp; không chạy test/lab/tokenizer/model. [Báo cáo và nguồn đối chiếu](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md).
+Thêm **TK1–TK3 và EM1–EM3**: Unicode/normalization/pipeline, weighted BPE/rank inference/WordPiece, Unigram/token-text likelihood, lookup/head gradients/vocabulary, Skip-gram/SGNS/geometry và sentence pooling/contrastive/retrieval. Có **6 lab CPU, 24 quiz, 18 prompt** cùng 12 field/object edits có guard trong B2. Snapshot Tokenization/Embedding có 182 trang nội dung/180 bài có quiz, 208 code examples và 82 labs. Đã build/kiểm cú pháp; không chạy test/lab/tokenizer/model. [Báo cáo và nguồn đối chiếu](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md).
+
+## Nền tảng Linear Algebra, Probability và Calculus — 03/12/2026
+
+Thêm **LA1–LA3, PB1–PB3, CA1–CA3**: spaces/basis/rank–nullity, projection/QR/pseudoinverse/ridge, SVD/PCA/conditioning; events/conditioning, moments/estimators, densities/transforms; limits/FTC, curvature/constraints và expectation derivatives. Có **9 lab CPU, 36 quiz, 27 prompt**, 38 field/object edits có guard trong B1/F1/F3/M2. Snapshot hiện có 191 trang nội dung/189 bài có quiz, 217 code examples và 91 labs. Đã build/kiểm cú pháp; không chạy test/lab/browser hoặc training. [Audit và nguồn đối chiếu](MATH_FOUNDATIONS_AUDIT.md).

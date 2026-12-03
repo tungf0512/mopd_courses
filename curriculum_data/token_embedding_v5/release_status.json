@@ -33,5 +33,7 @@
     "google-research/bert": "eedf5716ce1268e56f0a50264a88cafad334ac61"
   },
   "dependency_limit": "New labs use only the standard library. No new dependency installation/full environment lock, production tokenizer parity, model training or retrieval-quality measurement.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not this Tokenization/Embedding update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this Tokenization/Embedding update.",
+  "superseded_by": "v5-math-foundations-2026-12-03",
+  "current_release_status": "../math_foundations_v5/release_status.json"
 }
