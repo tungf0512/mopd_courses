@@ -1,0 +1,119 @@
+{
+  "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "title": "PyTorch 2.15 SGD · buffer, dampening, Nesterov and LR conventions",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html",
+      "scope": "Momentum/Nesterov buffer,dampening and initial-state/LR-placement notes. Own heavy-ball stability and look-ahead fixtures do not claim API trajectory parity."
+    },
+    {
+      "title": "Boyd & Vandenberghe · §9.2 descent and Armijo backtracking",
+      "url": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+      "scope": "Boyd §9.2,PDF pages478–479 selected Armijo/backtracking passage,read from previous source snapshot recorded under math_foundations_v5."
+    },
+    {
+      "title": "PyTorch 2.15 L-BFGS · closure/history/line-search API contract",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.LBFGS.html",
+      "scope": "Closure reevaluating model/loss and documented history/evaluation/line-search parameters;no optimizer run."
+    },
+    {
+      "title": "Kingma & Ba · Adam Algorithm 1 and moment initialization corrections",
+      "url": "https://arxiv.org/pdf/1412.6980v9",
+      "scope": "Algorithm1,§2–3 raw moments and stationary zero-initialization correction. No convergence theorem or benchmark reproduced."
+    },
+    {
+      "title": "Loshchilov & Hutter · §2, coupled and decoupled decay",
+      "url": "https://arxiv.org/html/1711.05101v3",
+      "scope": "§2 and Algorithms1/2 coupled versus decoupled regularization;paper/API LR/decay coefficient conventions distinguished."
+    },
+    {
+      "title": "PyTorch 2.15 AdamW · selected update specification",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.AdamW.html",
+      "scope": "Selected update recurrence and decoupled moment behavior;no all-flags/fused/backend equivalence audit."
+    },
+    {
+      "title": "PyTorch 2.15 zero_grad · None/zero and optimizer skip behavior",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.Optimizer.zero_grad.html",
+      "scope": "None versus zero gradient storage and optimizer skip distinction."
+    },
+    {
+      "title": "PyTorch 2.15 AMP examples · unscale/clip/accumulate/skip order",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/amp_examples.html",
+      "scope": "Clipping/unscale and effective-batch accumulation sections;constant scale,once-per-optimizer unscale and nonfinite skip semantics."
+    },
+    {
+      "title": "PyTorch 2.15 DDP · reducer averaging and synchronization scope",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/ddp.html",
+      "scope": "Reducer allreduce mean,gradient synchronization and order;custom hooks/sharding require their own semantics."
+    },
+    {
+      "title": "PyTorch 2.15 autograd mechanics · graph, leaf/modes, saved tensors and invalid operations",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/autograd.html",
+      "scope": "Saved tensors,leaf/non-leaf storage,modes/freezing,nonsmooth conventions,in-place version checks and invalid-operation masking."
+    },
+    {
+      "title": "PyTorch 2.15 autograd.grad · VJP seeds, gradient storage, retain/create graph",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.autograd.grad.html",
+      "scope": "VJP grad_outputs,returned gradients rather than .grad accumulation,retain_graph versus create_graph."
+    },
+    {
+      "title": "PyTorch 2.15 checkpoint · recomputation, mutable/RNG state and variants",
+      "url": "https://docs.pytorch.org/docs/2.15/checkpoint.html",
+      "scope": "Recompute and selected RNG/device/mutable-state/variant limitations;no runtime/memory benchmark."
+    },
+    {
+      "title": "Ioffe & Szegedy · §3, current-batch transform and gradients",
+      "url": "https://proceedings.mlr.press/v37/ioffe15.pdf",
+      "scope": "§3/Algorithm1 batch coupling,biased current-group statistics and gradient dependence;no ImageNet experiments reproduced."
+    },
+    {
+      "title": "PyTorch 2.15 BatchNorm1d · estimators, buffers and train/eval policy",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.BatchNorm1d.html",
+      "scope": "Per-channel axes,biased forward versus unbiased running variance,momentum convention,track_running_stats and train/eval."
+    },
+    {
+      "title": "Ba et al. · Layer Normalization, axes and invariance/geometry",
+      "url": "https://arxiv.org/html/1607.06450v1",
+      "scope": "§3 and selected §5 invariance/geometry discussion;own epsilon-aware VJPs and scale-direction toy are stated separately."
+    },
+    {
+      "title": "PyTorch 2.15 LayerNorm · normalized_shape and affine/statistics contract",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.LayerNorm.html",
+      "scope": "Trailing normalized_shape axes,per-element affine and same input-stat rule across modes."
+    },
+    {
+      "title": "PyTorch 2.15 GroupNorm · per-sample group statistics",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.GroupNorm.html",
+      "scope": "Channel grouping,per-channel affine,biased variance and input statistics in train/eval."
+    },
+    {
+      "title": "Zhang & Sennrich · RMSNorm §4, shift/scale and gradients",
+      "url": "https://arxiv.org/html/1910.07467v1",
+      "scope": "§4 invariance and gradient framing;explicit finite-epsilon and affine caveats in own derivations."
+    },
+    {
+      "title": "He et al. · §2.2, preactivation variance versus ReLU second moments",
+      "url": "https://arxiv.org/html/1502.01852v1",
+      "scope": "§2.2 equations7–14:preactivation variance/input second moments,ReLU symmetry and forward/backward fan assumptions."
+    },
+    {
+      "title": "Glorot & Bengio · §4.2, approximate forward/backward balancing",
+      "url": "https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf",
+      "scope": "§4.2 approximate signal/gradient propagation and normalized uniform initialization;no universal nonlinear-network guarantee."
+    },
+    {
+      "title": "PyTorch 2.15 nn.init · fan/layout/gain and initializer conventions",
+      "url": "https://docs.pytorch.org/docs/2.15/nn.init.html",
+      "scope": "Fan/layout,variance-versus-std,gain and transposed-weight convention of selected initializers."
+    }
+  ],
+  "own_derivations": [
+    "Heavy-ball characteristic polynomial and finite two-step conventions;preconditioned/Newton direction examples.",
+    "Finite Adam state,epsilon scaling,coupled/decoupled recurrence,decay exposure and effective denominator/clip/scale/DDP algebra.",
+    "Shared-graph and temporal paths,affine/broadcast/softmax VJPs,storage/path distinctions and analytic HVP.",
+    "BN statistics/train-eval/group merge,finite-epsilon LN/RMS/affine VJPs,ReLU/dropout moments and normalized-direction geometry."
+  ],
+  "verification_limit": "Selected primary passages/API specifications and analytic author review,not exhaustive scientific certification. No test runner,lab body,inline JavaScript,PyTorch/AMP/DDP/kernel/model,training or statistical experiment executed.",
+  "new_lab_dependencies": "Python standard library only;no new dependency installation."
+}

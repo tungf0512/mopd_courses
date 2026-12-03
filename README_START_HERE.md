@@ -4,9 +4,11 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **191 trang nội dung**, bộ đếm **189 bài có quiz**, gồm RL/RLHF/distillation/preference optimization, Transformer/SFT, Tokenization/Embedding và **LA1–LA3, PB1–PB3, CA1–CA3 về ba nền tảng toán học**. Xem [rà soát mới nhất](docs/MATH_FOUNDATIONS_AUDIT.md).
+Bản v5 hiện có **200 trang nội dung**, bộ đếm **198 bài có quiz**, gồm RL/RLHF/distillation, Transformer/SFT, Tokenization/Embedding, ba nền tảng toán học và **OP1–OP3, BP1–BP3, NM1–NM3 về Optimization/Backpropagation/Normalization**. Xem [rà soát mới nhất](docs/OPTIMIZATION_BACKPROP_NORMALIZATION_AUDIT.md).
 
-Đợt Linear Algebra/Probability/Calculus thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt** và 38 field/object edits có guard trong B1/F1/F3/M2. Nội dung nối spaces/projection/SVD với events/moments/densities và limits/curvature/expectation derivatives. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
+Đợt Optimization/Backpropagation/Normalization thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt**, cùng 37 field/object edits có guard trong F4/F5/P2. Nội dung nối optimizer dynamics/state/effective steps với graph/tensor/autograd và norm statistics/backward/initialization. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
+
+Đợt Linear Algebra/Probability/Calculus trước đó thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt** và 38 field/object edits có guard trong B1/F1/F3/M2. Nội dung nối spaces/projection/SVD với events/moments/densities và limits/curvature/expectation derivatives. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 
 Đợt Tokenization/Embedding trước đó thêm **6 bài, 6 lab CPU, 24 quiz và 18 prompt**, cùng 12 field/object edits có guard trong B2. Nội dung nối Unicode/pipeline, BPE/WordPiece/Unigram với lookup gradients, representation objectives và sentence retrieval. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 

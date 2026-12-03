@@ -67,3 +67,7 @@ Sau B2, học TK1–TK3 để theo text units/pipeline, BPE/WordPiece và segmen
 ## Linear Algebra, Probability và Calculus
 
 LA1–LA3 mở rộng B1 từ spaces/rank/systems tới projection, SVD/PCA và conditioning. PB1–PB3 mở rộng F1 từ events/conditioning tới moments/estimators/densities. Nếu chưa học giải tích, bắt đầu CA1 trước B7; CA2/CA3 nối multivariate derivatives với curvature/constraints và derivative của expectation. Chín [lab hữu hạn](../../labs/math_foundations_v5/) chỉ là reference chưa chạy trong đợt cập nhật. Tự suy null direction, base-rate posterior, moving-boundary derivative và assumptions của mỗi đáp số trước khi xem code. [Audit/nguồn/giới hạn](../MATH_FOUNDATIONS_AUDIT.md).
+
+## Optimization, Backpropagation và Normalization
+
+Sau F4 học OP1–OP3 để theo optimizer state/conventions, coupled/decoupled decay và effective-step denominators/order/clocks. Sau F5 học BP1–BP3 cho graph/tensor/autograd, rồi NM1–NM3 cho statistics/axes/VJP và initialization geometry. Chín [lab hữu hạn](../../labs/optimization_backprop_norm_v5/) dùng arithmetic và analytic records, chưa chạy trong đợt cập nhật. Tự suy shared-gradient44, frozen-layer dx24, unequal-count mean5 và LN epsilon VJP trước khi xem reference. [Audit/nguồn/giới hạn](../OPTIMIZATION_BACKPROP_NORMALIZATION_AUDIT.md).

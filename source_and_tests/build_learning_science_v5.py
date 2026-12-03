@@ -19,6 +19,7 @@ from reward_modeling_v5 import reward_modeling_html
 from sft_transformer_v5 import sft_transformer_html
 from token_embedding_v5 import token_embedding_html
 from math_foundations_v5 import math_foundations_html
+from optimization_backprop_norm_v5 import optimization_backprop_norm_html
 
 
 def build_html(s: str) -> str:
@@ -249,7 +250,7 @@ function scUpdateHub(){
     # title and notes
     s=s.replace('Learning Studio v4 — Feynman · First Principles · Synthetic Mastery','Learning Science v5 — Retrieval · Feedback · Spacing · Transfer')
     s=s.replace('114 trang có Learning Studio','114 trang có Learning Studio')
-    return math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s))))))))))))))
+    return optimization_backprop_norm_html(math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))))))))))
 
 
 def main() -> None:

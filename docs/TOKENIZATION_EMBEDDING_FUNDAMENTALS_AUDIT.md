@@ -1,6 +1,6 @@
 # Rà soát nền tảng Tokenization và Embedding — 03/12/2026
 
-> Hồ sơ đợt TK1–TK3/EM1–EM3. Bản hiện tại có 191 trang nội dung/189 bài có quiz; xem [nền tảng toán học](MATH_FOUNDATIONS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt TK1–TK3/EM1–EM3. Bản hiện tại có 200 trang nội dung/198 bài có quiz; xem [Optimization/Backpropagation/Normalization](OPTIMIZATION_BACKPROP_NORMALIZATION_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
 
 Snapshot: `v5-token-embedding-2026-12-03`. Baseline: commit `891ae9c`, 178 mục điều hướng, 176 trang nội dung và 174 bài có quiz. Đợt này bổ sung sáu bài, làm rõ B2 và build lại HTML; **không chạy test, browser, lab hoặc training** theo yêu cầu.
 

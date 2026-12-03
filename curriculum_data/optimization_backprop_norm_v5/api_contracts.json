@@ -1,0 +1,76 @@
+{
+  "read_date": "2026-12-03",
+  "documentation_version": "PyTorch2.15",
+  "inspection": "DOCUMENTATION_TEXT_ONLY_NO_UPSTREAM_PYTHON_IMPORT",
+  "contracts": [
+    {
+      "key": "sgd",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html",
+      "selected_contract": "Buffer convention,initialization,dampening and LR placement must be mapped,not guessed from optimizer name."
+    },
+    {
+      "key": "adamw-api",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.AdamW.html",
+      "selected_contract": "Decay is outside data-gradient moments in the selected recurrence;flags/groups/None behavior remain part of implementation scope."
+    },
+    {
+      "key": "zero",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.Optimizer.zero_grad.html",
+      "selected_contract": "Zero gradient tensor can trigger momentum/decay;None can skip a parameter step."
+    },
+    {
+      "key": "autograd",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/autograd.html",
+      "selected_contract": "Path/recording/leaf storage/modes/frozen inputs are separate concepts;invalid ops need valid-domain graph construction."
+    },
+    {
+      "key": "grad",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.autograd.grad.html",
+      "selected_contract": "grad_outputs is a cotangent;grad returns requested derivatives;retain_graph and create_graph serve different purposes."
+    },
+    {
+      "key": "checkpoint",
+      "url": "https://docs.pytorch.org/docs/2.15/checkpoint.html",
+      "selected_contract": "Recomputation must respect original function,state and RNG/device policy;no universal determinism or memory/speed claim."
+    },
+    {
+      "key": "amp",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/amp_examples.html",
+      "selected_contract": "Accumulate with consistent scale;unscale before raw-unit clipping and follow effective-step/nonfinite policy."
+    },
+    {
+      "key": "ddp",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/ddp.html",
+      "selected_contract": "Default reducer averaging requires correct rank/global-count factors;gradient sync does not imply equal BN statistics."
+    },
+    {
+      "key": "bn",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.BatchNorm1d.html",
+      "selected_contract": "Forward variance denominator m versus running estimator m−1;running alpha weights new statistic;eval config changes statistics source."
+    },
+    {
+      "key": "ln",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.LayerNorm.html",
+      "selected_contract": "normalized_shape selects trailing axes and affine shape;input statistics are used in both modes."
+    },
+    {
+      "key": "group",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.GroupNorm.html",
+      "selected_contract": "Per-sample group reduction/affine shape differs from token-wise LN despite some special-case core equivalences."
+    },
+    {
+      "key": "init",
+      "url": "https://docs.pytorch.org/docs/2.15/nn.init.html",
+      "selected_contract": "Read fan layout,gain and distribution conventions;std and variance cannot be interchanged."
+    },
+    {
+      "key": "lbfgs",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.optim.LBFGS.html",
+      "selected_contract": "Closure/evaluation counts differ from an optimizer-update clock;no library execution performed."
+    }
+  ],
+  "limits": [
+    "Versioned documentation references are not a dependency lock or a source-code/backend parity audit.",
+    "Labs demonstrate formulas/declared toy policies,not live PyTorch state observations."
+  ]
+}

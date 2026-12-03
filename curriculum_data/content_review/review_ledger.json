@@ -9,7 +9,7 @@
       "RLVR claim thiếu scope benchmark."
     ],
     "instructional_words_before": 489,
-    "instructional_words_after": 1443,
+    "instructional_words_after": 1474,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -90,6 +90,13 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -145,7 +152,7 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 1951,
+    "instructional_words_after": 1976,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -223,6 +230,13 @@
     "math_foundations_update": {
       "snapshot": "v5-math-foundations-2026-12-03",
       "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -550,10 +564,17 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 540,
-    "instructional_words_after": 935,
+    "instructional_words_after": 954,
     "expanded": true,
     "correction_count": 15,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "sys-parallel",
@@ -1300,10 +1321,10 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 431,
-    "instructional_words_after": 1036,
+    "instructional_words_after": 1055,
     "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -1311,6 +1332,13 @@
       "task_ids": [
         "P04"
       ]
+    },
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 5,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
   },
   {
@@ -2131,7 +2159,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1357,
-    "instructional_words_after": 1528,
+    "instructional_words_after": 1241,
     "expanded": true,
     "correction_count": 3,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -2149,7 +2177,65 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 16,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "opt-dynamics",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 898,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "opt-adaptive",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 802,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "opt-training-step",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 835,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "g1-backprop",
@@ -2197,7 +2283,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1141,
-    "instructional_words_after": 1358,
+    "instructional_words_after": 1187,
     "expanded": true,
     "correction_count": 4,
     "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
@@ -2216,7 +2302,116 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 16,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     }
+  },
+  {
+    "id": "bp-graph",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 884,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "bp-tensor",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 835,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "bp-autograd",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 911,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "nm-statistics",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 854,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "nm-backward",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 822,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+  },
+  {
+    "id": "nm-initialization",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 855,
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
   },
   {
     "id": "g1-attn",
@@ -2334,7 +2529,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 840,
+    "instructional_words_after": 860,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2342,7 +2537,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "tf-block-geometry",
@@ -2351,7 +2553,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 841,
+    "instructional_words_after": 860,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2359,7 +2561,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "g1-sampling",
@@ -2642,7 +2851,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 974,
+    "instructional_words_after": 995,
     "token_embedding_update": {
       "snapshot": "v5-token-embedding-2026-12-03",
       "scope": "Tokenization/Embedding foundations: Unicode/pipeline, BPE/WordPiece ranks, Unigram and text/token likelihood, lookup/head gradients, objectives/geometry and sentence retrieval contracts. No tests, browser, labs or training executed.",
@@ -2650,7 +2859,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "em-objectives",
@@ -2834,7 +3050,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 946,
+    "instructional_words_after": 963,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2842,7 +3058,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "sft-adapters",
@@ -2851,7 +3074,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 918,
+    "instructional_words_after": 937,
     "sft_transformer_update": {
       "snapshot": "v5-sft-transformer-2026-12-03",
       "scope": "Transformer/SFT foundations: architecture and analytic backward, block geometry, conditional MLE, chat supervision spans, packing/reductions and adapter/evaluation contracts. No tests, browser, labs or training executed.",
@@ -2870,6 +3093,13 @@
     "math_foundations_update": {
       "snapshot": "v5-math-foundations-2026-12-03",
       "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
@@ -3036,7 +3266,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 853,
+    "instructional_words_after": 871,
     "math_foundations_update": {
       "snapshot": "v5-math-foundations-2026-12-03",
       "scope": "Linear algebra spaces/projections/spectra/conditioning; probability events/moments/densities/estimators; calculus limits/curvature/constraints/expectation derivatives. No tests, browser, labs or training executed.",
@@ -3044,7 +3274,14 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "optimization_backprop_norm_update": {
+      "snapshot": "v5-optimization-backprop-norm-2026-12-03",
+      "scope": "Optimizer dynamics/adaptive state/effective step; shared graph/tensor VJPs/autograd storage; norm statistics/backward/initialization geometry. No tests, browser, labs or training executed.",
+      "guarded_corrections": 0,
+      "video_mapping": false,
+      "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    }
   },
   {
     "id": "ca-expectations",

@@ -2,7 +2,7 @@
 
 Snapshot: `v5-rlvr-2026-12-02`. Đã cập nhật source và build lại HTML v5. Không chạy pytest, browser tests, lab scripts hoặc training theo yêu cầu người dùng.
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 191 trang nội dung/189 bài có quiz; xem [nền tảng toán học](MATH_FOUNDATIONS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 200 trang nội dung/198 bài có quiz; xem [Optimization/Backpropagation/Normalization](OPTIMIZATION_BACKPROP_NORMALIZATION_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 ## 1. Rà soát và bổ sung RLVR
 

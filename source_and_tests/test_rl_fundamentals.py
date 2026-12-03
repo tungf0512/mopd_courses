@@ -27,4 +27,4 @@ def test_new_fundamentals_content_and_math(page, viewport, pytestconfig, artifac
         if lesson['id'] == 'rl-actor-critic':
             name = 'desktop' if viewport['width'] > 640 else 'mobile'
             page.screenshot(path=str(artifacts_dir / f'v5-rl-foundations-{name}.png'))
-    assert page.evaluate('LEARNING_IDS.length') == 189
+    assert page.evaluate('LEARNING_IDS.length') == 198

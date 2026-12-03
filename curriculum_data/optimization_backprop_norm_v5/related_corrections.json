@@ -1,0 +1,946 @@
+[
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Mọi mô hình trong khoá học đều được huấn luyện bằng một optimizer, và vài siêu tham số của nó — learning rate, β, weight decay, lịch LR — thường ảnh hưởng tới kết quả nhiều hơn bất kỳ thay đổi kiến trúc nào. Bài này giúp bạn hiểu <b>vì sao</b> mỗi thành phần tồn tại, để khi một lần chạy bị phân kỳ, loss \"nhảy vọt\", hay RL post-training cần learning rate chỉ 1e-6, bạn biết phải nhìn vào đâu.",
+      "learn": [
+        "Giải thích vai trò của condition number và giới hạn learning rate $2/\\lambda_{\\max}$.",
+        "Hiểu nhiễu mini-batch, momentum, và từng thành phần của Adam, kể cả bias correction.",
+        "Phân biệt L2 regularization với weight decay tách rời (AdamW) và biết vì sao chúng khác nhau.",
+        "Biết vai trò của warmup, cosine decay, gradient clipping và chi phí bộ nhớ của optimizer."
+      ],
+      "pre": "F1–F3; biết gradient là gì; đại số tuyến tính cơ bản (Bài B1).",
+      "next": "P2–P3 (vòng huấn luyện), N5 (huấn luyện GPT), S1 (16 byte/tham số), FW3 (learning rate cho SFT và GRPO), U6 (hiệu quả compute)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Optimizer biến gradient cùng state/history thành parameter displacement. Bài nhập môn nối update equations với objective,curvature và budget; OP1–OP3 suy chi tiết dynamics,adaptive state và effective-step contract. So optimization/generalization/retention cần measurements riêng,không có ranking optimizer tốt nhất vô điều kiện.",
+      "learn": [
+        "Đọc learning-rate/condition-number claims với fixed SPD quadratic assumptions.",
+        "Phân biệt gradient,momentum,raw second moment,bias corrections và displacement.",
+        "Suy vanilla SGD L2 equivalence và coupled/decoupled state khác nhau.",
+        "Giữ reductions,clipping/AMP order,schedule clock và memory assumptions rõ."
+      ],
+      "pre": "F1–F3; biết gradient là gì; đại số tuyến tính cơ bản (Bài B1).",
+      "next": "OP1–OP3;BP1–BP3/NM1–NM3;P2/P3,SF3/SF4,CA2 về training math và state."
+    },
+    "reason": "Replace universal tuning claims with scoped outcomes."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      2
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Cập nhật Adam",
+      "tex": "m_t=\\beta_1 m_{t-1}+(1-\\beta_1)g_t,\\;\\; v_t=\\beta_2 v_{t-1}+(1-\\beta_2)g_t^2,\\;\\; \\theta_t=\\theta_{t-1}-\\eta\\,\\dfrac{\\hat{m}_t}{\\sqrt{\\hat{v}_t}+\\varepsilon}",
+      "read": [
+        {
+          "s": "m_t",
+          "d": "Trung bình trượt của gradient (moment bậc 1) — hướng đi."
+        },
+        {
+          "s": "v_t",
+          "d": "Trung bình trượt của gradient bình phương (bậc 2) — độ lớn theo từng chiều."
+        },
+        {
+          "s": "\\hat{m}_t=m_t/(1-\\beta_1^t),\\;\\hat{v}_t=v_t/(1-\\beta_2^t)",
+          "d": "Hiệu chỉnh bias những bước đầu (khi $m,v$ còn khởi tạo 0)."
+        },
+        {
+          "s": "\\hat{m}_t/(\\sqrt{\\hat{v}_t}+\\varepsilon)",
+          "d": "Chia cho căn bậc-hai moment → mỗi chiều có learning rate thích ứng."
+        }
+      ],
+      "whole": "Adam đi theo gradient được làm mượt, chia cho độ lớn từng chiều, nên bước đều đặn kể cả khi các chiều rất khác thang.",
+      "intuition": "Chiều nào gradient hay lớn thì bị chia nhiều (bước ngắn lại), chiều nào thoải thì bước dài ra → đi thẳng về đáy thay vì zig-zag.",
+      "origin": "Kết hợp momentum (moment bậc 1) với RMSProp (moment bậc 2), thêm bias-correction cho các bước đầu."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Cập nhật Adam",
+      "tex": "m_t=\\beta_1 m_{t-1}+(1-\\beta_1)g_t,\\;\\; v_t=\\beta_2 v_{t-1}+(1-\\beta_2)g_t^2,\\;\\; \\theta_t=\\theta_{t-1}-\\eta\\,\\dfrac{\\hat{m}_t}{\\sqrt{\\hat{v}_t}+\\varepsilon}",
+      "read": [
+        {
+          "s": "m_t",
+          "d": "Trung bình trượt của gradient (moment bậc 1) — hướng đi."
+        },
+        {
+          "s": "v_t",
+          "d": "Trung bình trượt của gradient bình phương (bậc 2) — độ lớn theo từng chiều."
+        },
+        {
+          "s": "\\hat{m}_t=m_t/(1-\\beta_1^t),\\;\\hat{v}_t=v_t/(1-\\beta_2^t)",
+          "d": "Hiệu chỉnh bias những bước đầu (khi $m,v$ còn khởi tạo 0)."
+        },
+        {
+          "s": "\\hat{m}_t/(\\sqrt{\\hat{v}_t}+\\varepsilon)",
+          "d": "Chia cho căn bậc-hai moment → mỗi chiều có learning rate thích ứng."
+        }
+      ],
+      "whole": "Adam dùng first và uncentered second gradient-moment buffers,zero-initialization corrections và coordinate-wise denominator. Update ratio không tự là unbiased gradient/Newton direction hoặc guarantee đi thẳng tới optimum.",
+      "intuition": "Adaptive scaling có thể giảm một số effects của gradient scales trong setting phù hợp;epsilon,history,momentum và objective còn quyết định direction/magnitude. OP2 tính hai steps và nêu scale assumptions.",
+      "origin": "Kết hợp momentum (moment bậc 1) với RMSProp (moment bậc 2), thêm bias-correction cho các bước đầu."
+    },
+    "reason": "Scope adaptive-moment interpretation."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "<b>AdamW</b> tách weight decay ra khỏi bước Adam (decoupled) — regularize đúng hơn Adam gốc, nên là mặc định cho Transformer. <b>Gradient clipping</b> cắt chuẩn gradient để tránh \"nổ\" (quan trọng khi train LM). <b>LR schedule</b> điển hình: <i>warmup</i> tăng dần lúc đầu rồi <i>cosine decay</i> — giúp ổn định giai đoạn đầu và hội tụ mượt về sau.",
+    "new": "AdamW tách decay khỏi gradient-moment buffers;đó là một update definition khác coupled L2,không là theorem regularization tốt hơn mọi task. Global raw-gradient clipping và LR schedule cần nêu threshold/units/clock. OP3 phân biệt aggregate/unscale/clip/step order;recipe ổn định và quality vẫn cần được đánh giá theo model/data/budget.",
+    "reason": "Remove universal optimizer/default and stability guarantees."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      8
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Gradient descent trên một \"thung lũng\" bậc hai",
+      "tex": "\\mathcal{L}(\\theta)=\\tfrac12\\sum_i\\lambda_i\\theta_i^2\\;\\Rightarrow\\;\\theta_i\\leftarrow(1-\\eta\\lambda_i)\\,\\theta_i,\\qquad \\text{hội tụ}\\iff\\eta\\lt\\dfrac{2}{\\lambda_{\\max}},\\qquad \\kappa=\\dfrac{\\lambda_{\\max}}{\\lambda_{\\min}}",
+      "read": [
+        {
+          "s": "\\lambda_i",
+          "d": "Độ cong (trị riêng của ma trận Hessian) theo hướng thứ $i$ — hướng dốc đứng có $\\lambda$ lớn, hướng thoai thoải có $\\lambda$ nhỏ."
+        },
+        {
+          "s": "(1-\\eta\\lambda_i)",
+          "d": "Mỗi bước, sai số theo hướng $i$ bị nhân với hệ số này."
+        },
+        {
+          "s": "\\eta\\lt 2/\\lambda_{\\max}",
+          "d": "Nếu vượt quá, hướng dốc nhất bị nhân với số có trị tuyệt đối lớn hơn 1 → phân kỳ."
+        },
+        {
+          "s": "\\kappa",
+          "d": "Condition number — tỉ lệ giữa độ cong lớn nhất và nhỏ nhất."
+        }
+      ],
+      "whole": "Learning rate bị <b>chặn trên</b> bởi hướng cong nhất, còn tốc độ hội tụ bị <b>kìm lại</b> bởi hướng phẳng nhất. Khi $\\kappa$ lớn, không có learning rate nào vừa an toàn vừa nhanh.",
+      "intuition": "Ví dụ: $\\lambda=(10;\\,0{,}1)$, tức $\\kappa=100$. Learning rate phải nhỏ hơn 0,2. Với $\\eta=0{,}19$, hướng phẳng chỉ co lại theo hệ số $1-0{,}019$ mỗi bước — cần khoảng 240 bước để sai số giảm 100 lần. Với $\\eta=0{,}21$, hướng dốc phân kỳ ngay.",
+      "origin": "Phân tích kinh điển của tối ưu lồi. Mạng nơ-ron không lồi, nhưng cục bộ quanh một điểm, bề mặt loss thường giống một thung lũng như vậy với $\\kappa$ rất lớn."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Gradient descent trên một \"thung lũng\" bậc hai",
+      "tex": "\\mathcal L(\\theta)=\\tfrac12\\sum_i\\lambda_i\\theta_i^2,\\quad 0<\\lambda_{\\min}\\le\\lambda_i\\le\\lambda_{\\max},\\quad \\theta_i\\leftarrow(1-\\eta\\lambda_i)\\theta_i,\\quad 0<\\eta<2/\\lambda_{\\max},\\quad \\kappa=\\lambda_{\\max}/\\lambda_{\\min}",
+      "read": [
+        {
+          "s": "\\lambda_i",
+          "d": "Độ cong (trị riêng của ma trận Hessian) theo hướng thứ $i$ — hướng dốc đứng có $\\lambda$ lớn, hướng thoai thoải có $\\lambda$ nhỏ."
+        },
+        {
+          "s": "(1-\\eta\\lambda_i)",
+          "d": "Mỗi bước, sai số theo hướng $i$ bị nhân với hệ số này."
+        },
+        {
+          "s": "\\eta\\lt 2/\\lambda_{\\max}",
+          "d": "Nếu vượt quá, hướng dốc nhất bị nhân với số có trị tuyệt đối lớn hơn 1 → phân kỳ."
+        },
+        {
+          "s": "\\kappa",
+          "d": "Condition number — tỉ lệ giữa độ cong lớn nhất và nhỏ nhất."
+        }
+      ],
+      "whole": "Với fixed SPD quadratic và fixed scalar GD step,hội tụ từ mọi start khi 0<eta<2/lambda_max. Eigenvalue spread ảnh hưởng worst-case contraction;absolute lambda_max đặt step scale. Không mang interval này sang mọi optimizer/nonconvex loss.",
+      "intuition": "Ví dụ: $\\lambda=(10;\\,0{,}1)$, tức $\\kappa=100$. Learning rate phải nhỏ hơn 0,2. Với $\\eta=0{,}19$, hướng phẳng chỉ co lại theo hệ số $1-0{,}019$ mỗi bước — cần khoảng 240 bước để sai số giảm 100 lần. Với $\\eta=0{,}21$, hướng dốc phân kỳ ngay.",
+      "origin": "Đây là exact eigenmode analysis của SPD quadratic,không giả định mọi neural neighborhood là một convex valley. CA2/OP1 tách local curvature,finite steps và momentum dynamics."
+    },
+    "reason": "State positive step and SPD quadratic scope."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Gradient trên một mini-batch $B$ mẫu là ước lượng Monte Carlo của gradient thật (Bài F1): không thiên lệch, phương sai giảm theo $1/B$. Nhiễu này không hẳn là xấu — nó giúp thoát khỏi các điểm yên ngựa và có thể cải thiện khả năng tổng quát hoá. Khi tăng batch, gradient ít nhiễu hơn nên có thể dùng learning rate lớn hơn; quy tắc thực nghiệm \"tăng batch k lần thì tăng LR k lần\" (Goyal và cộng sự, 2017) hoạt động tốt tới một ngưỡng, sau đó lợi ích giảm dần.",
+    "new": "Với iid per-example gradients tại cùng theta,cùng fixed empirical objective/reduction và finite covariance,Sigma/B là covariance của minibatch mean. Sampling không hoàn lại,adaptive weighting,sequence dependence hoặc batch-dependent layers có conditions khác. Noise có thể giúp trong một số settings,không bảo đảm thoát saddle/generalize tốt. Linear LR scaling theo batch là một empirical recipe cần scope/budget,tuning và kiểm tra riêng;không là hệ quả universal của variance1/B.",
+    "reason": "Scope mini-batch unbiasedness,noise and LR scaling."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Momentum giữ một trung bình trượt của gradient: $m_t=\\beta m_{t-1}+g_t$, rồi cập nhật theo $m_t$. Ở hướng mà gradient <b>luôn cùng dấu</b> (thung lũng dài), các bước cộng dồn — tốc độ hiệu dụng lên tới $\\eta/(1-\\beta)$, tức gấp 10 lần với $\\beta=0{,}9$. Ở hướng gradient <b>đổi dấu liên tục</b> (vách thung lũng), các bước triệt tiêu nhau — giảm zig-zag. Giống quả bóng nặng lăn xuống dốc: quán tính giúp nó đi thẳng thay vì nảy qua nảy lại.",
+    "new": "Chọn heavy-ball buffer v_t=beta v_previous+g_t,theta_new=theta_old−eta v_t,v0=0. Đây là exponentially weighted sum;EMA có thêm factor1−beta trước g. Với constant gradient,dạng tổng có asymptotic gain1/(1−beta),không là speedup guarantee của mọi objective. Initial state,dampening,Nesterov và vị trí LR trong buffer cần được map theo implementation,nhất là khi schedule đổi LR. OP1 tính hai conventions bằng số.",
+    "reason": "Distinguish momentum sum/EMA and conventions."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      14,
+      "items"
+    ],
+    "old": [
+      "<b>$m_t$ (moment bậc một):</b> momentum với trung bình trượt kiểu mũ, $\\beta_1=0{,}9$ — nhớ khoảng 10 bước gần nhất.",
+      "<b>$v_t$ (moment bậc hai):</b> trung bình trượt của $g^2$, $\\beta_2=0{,}999$ (LLM thường dùng 0,95) — ước lượng \"độ lớn điển hình\" của gradient cho <i>từng tham số riêng</i>.",
+      "<b>Chia cho $\\sqrt{\\hat v_t}$:</b> mỗi tham số có learning rate riêng — tham số có gradient lớn bị kìm lại, tham số có gradient nhỏ được đẩy lên. Kết quả: bước cập nhật mỗi tham số có độ lớn cỡ $\\eta$, gần như không phụ thuộc thang đo của gradient. Đây là lý do Adam ít nhạy với việc bề mặt loss \"méo\" (condition number lớn) hơn SGD.",
+      "<b>Bias correction:</b> vì $m_0=v_0=0$, ở những bước đầu $m_t,v_t$ bị kéo về 0. Nếu gradient ổn định, $\\mathbb{E}[m_t]=(1-\\beta_1^t)\\mathbb{E}[g]$, nên chia cho $(1-\\beta_1^t)$ là bù đúng phần thiếu. Ở bước 1 với $g=0{,}5$: $m_1=0{,}05$ nhưng $\\hat m_1=0{,}5$; $\\hat v_1=0{,}25$; bước cập nhật $=\\eta\\cdot0{,}5/\\sqrt{0{,}25}=\\eta$.",
+      "<b>$\\epsilon$:</b> tránh chia cho 0 khi $\\hat v$ rất nhỏ; trong thực tế giá trị này cũng ảnh hưởng tới hành vi với tham số có gradient cực nhỏ."
+    ],
+    "new": [
+      "m là EMA của gradient;v là EMA của gradient bình phương,không phải centered variance hoặc true Hessian. Beta xác định weighting history;effective memory1/(1−beta) chỉ là heuristic,không là finite window.",
+      "Update dùng mhat/(sqrt(vhat)+epsilon). Epsilon placement,history và changing gradient distribution ảnh hưởng behavior;không suy mỗi coordinate luôn đi đúng eta hoặc Adam khắc phục mọi condition number.",
+      "Với stationary moment assumptions và zero initial buffers,chia1−beta^t sửa zero-initialization attenuation của EMA. Ratio nonlinear của corrected moments chưa vì thế là unbiased gradient.",
+      "Toy g=.5 ở step1 có mhat=.5,vhat=.25;ratio bằng1 khi epsilon0 và gần1 khi epsilon nhỏ so .5. Ghi epsilon/rule rõ trước khi coi equality exact.",
+      "OP2 phân biệt rescale toàn history với chỉ current loss,gradient0 với None và decay/counter states."
+    ],
+    "reason": "Keep moment/scaling/bias-correction units explicit."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Với SGD, cộng $\\tfrac{\\lambda}{2}\\lVert\\theta\\rVert^2$ vào loss (L2) và \"co\" tham số $\\theta\\leftarrow(1-\\eta\\lambda)\\theta$ mỗi bước (weight decay) là <b>tương đương</b>. Với Adam thì không: số hạng $\\lambda\\theta$ của L2 được cộng vào gradient rồi <b>bị chia cho</b> $\\sqrt{\\hat v}$ — tham số có gradient lớn lại bị co ít hơn, trái với ý định. <b>AdamW</b> (Loshchilov & Hutter, 2017) tách weight decay ra khỏi bước Adam và áp trực tiếp lên tham số, nên mọi tham số được co đều theo đúng tỉ lệ. Trong thực tế, người ta thường không áp weight decay lên bias và tham số của LayerNorm/RMSNorm.",
+    "new": "Với vanilla SGD không momentum/adaptation,theta−eta(g+lambda theta)=(1−eta lambda)theta−eta g. Nếu coupled penalty đi vào momentum/adaptive buffers nhưng decoupled decay không vào,trajectories nói chung khác. Trong Adam,coupled L2 ảnh hưởng cả m và v;AdamW lấy data gradients vào moments rồi áp decay theo convention/parameter groups. Không chỉ là chia một penalty fixed cho sqrt(v). Bias/norm exclusions và total decay exposure theo number of participating steps là recipe choices;OP2 suy cụ thể.",
+    "reason": "Scope L2/decay equivalence and state dependence."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      18,
+      "items"
+    ],
+    "old": [
+      "<b>Warmup:</b> tăng LR từ gần 0 lên giá trị đích trong vài trăm tới vài nghìn bước đầu. Lý do: lúc đầu ước lượng $v_t$ của Adam còn dựa trên rất ít bước, và mô hình khởi tạo ngẫu nhiên có gradient lớn, hướng thay đổi nhanh — bước lớn lúc này dễ làm hỏng mô hình. Với Transformer post-norm, warmup gần như bắt buộc (Bài F7).",
+      "<b>Cosine decay:</b> giảm LR theo nửa chu kỳ cos về một giá trị nhỏ ở cuối — những bước cuối nhỏ giúp mô hình \"lắng\" xuống đáy thung lũng thay vì dao động quanh đó.",
+      "<b>Warmup–Stable–Decay (WSD):</b> giữ LR không đổi phần lớn thời gian rồi giảm nhanh ở cuối (được phổ biến bởi MiniCPM, 2024). Ưu điểm: có thể tiếp tục huấn luyện từ checkpoint trước pha giảm mà không cần biết trước tổng số bước.",
+      "<b>Post-training:</b> SFT/LoRA thường dùng LR ~1e-5 tới 2e-4; RL như GRPO thường chỉ ~1e-6 (Bài FW3) — vì tín hiệu RL rất nhiễu và ta muốn policy đi những bước nhỏ, gần mô hình gốc (liên hệ Bài U7)."
+    ],
+    "new": [
+      "Warmup tăng LR theo một clock đã chọn. Nó có thể hỗ trợ stability trong recipes cụ thể;norm placement,initialization,optimizer và data đều có vai trò,không phải mọi post-norm model bắt buộc cùng warmup.",
+      "Cosine schedule xác định LR theo progress/total budget và minimum LR đã chọn;định nghĩa theo updates khác theo consumed tokens. Không bảo đảm quality chỉ từ tên schedule.",
+      "Warmup–Stable–Decay giữ stable phase rồi decay theo recipe;continuation/checkpoint và remaining budget cần công bố. Schedule shape không thay objective hoặc tự làm moments đáng tin.",
+      "SFT/LoRA/RL không có một LR universal chỉ từ task label;loss reduction,parameterization/model scale,optimizer,reference constraints và budget ảnh hưởng units và trajectory. OP3 ghi clock/skip policy thay fixed numeric recommendations."
+    ],
+    "reason": "Remove universal warmup/LR prescriptions;specify schedule clocks."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Adam giữ hai trạng thái ($m$, $v$) cho mỗi tham số — 8 byte ở fp32 — chiếm phần lớn trong quy tắc 16 byte/tham số của Bài S1. Nhiều nghiên cứu tìm cách giảm con số này (optimizer 8-bit, Adafactor) hoặc thay đổi hẳn cách cập nhật. Một hướng đáng theo dõi là <b>Muon</b>, trực giao hoá bước momentum cho các ma trận trọng số; Kimi K2 dùng biến thể MuonClip khi pretraining. AdamW vẫn là lựa chọn mặc định an toàn nhất hiện nay.",
+    "new": "Adam baseline lưu hai buffers m,v mỗi scalar Parameter. Nếu cả hai fp32 thì riêng hai buffers tốn8 bytes/parameter;gradients,weights,master copies,temporary buffers và sharding là phần khác. Optimizer quantization/factorization hoặc alternative update families đổi memory/math trade-offs;phải ghi dtype,implementation và budget khi so. Không xếp một optimizer là default an toàn nhất cho mọi task chỉ từ tên hoặc publication recency.",
+    "reason": "Scope memory accounting and avoid unsupported current ranking."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      24,
+      "x"
+    ],
+    "old": "<b>\"Adam không cần chỉnh learning rate\":</b> Adam ít nhạy hơn SGD nhưng LR vẫn là siêu tham số quan trọng nhất. <b>\"Batch càng lớn càng tốt\":</b> vượt một ngưỡng, tăng batch không giảm số bước cần thiết nữa mà chỉ tốn thêm compute. <b>\"Loss giảm đều là mọi thứ ổn\":</b> hãy theo dõi cả chuẩn gradient, learning rate thực tế và loss trên tập kiểm định. <b>\"Weight decay là L2\":</b> chỉ tương đương với SGD, không tương đương với Adam.",
+    "new": "Adam vẫn cần chọn LR và hyperparameters theo objective/units/state. Batch size lớn không tự cho quality/compute optimum;loss giảm cũng chưa chứng minh validation/retention tốt. L2 và multiplicative decay chỉ tương đương dưới update conventions phù hợp,không phải mọi SGD/momentum branch. Khi debug,ghi gradient,state,actual displacement,LR/count và data/mode trước khi kết luận nguyên nhân.",
+    "reason": "Align diagnostics with scoped update mechanics."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      "Learning rate bị chặn bởi hướng cong nhất ($\\eta\\lt2/\\lambda_{\\max}$), tốc độ bị kìm bởi hướng phẳng nhất — condition number lớn làm GD chậm.",
+      "Gradient mini-batch là ước lượng Monte Carlo; nhiễu giảm theo $1/B$ và có lợi cho việc thoát điểm yên ngựa.",
+      "Momentum cộng dồn các bước cùng hướng và triệt tiêu dao động; Adam còn chuẩn hoá theo độ lớn gradient của từng tham số, kèm bias correction cho những bước đầu.",
+      "AdamW tách weight decay khỏi bước Adam — khác với L2 regularization.",
+      "Warmup, cosine/WSD, gradient clipping là bộ công cụ chuẩn; RL post-training dùng LR rất nhỏ vì tín hiệu nhiễu và cần đi gần mô hình gốc."
+    ],
+    "new": [
+      "Fixed SPD quadratic GD có 0<eta<2/lambda_max;absolute curvature scale và condition-number spread là hai đại lượng khác.",
+      "Minibatch variance scaling cần sampling/moment/objective assumptions;noise không universal beneficial.",
+      "Momentum conventions và adaptive buffers quyết định displacement;bias correction chưa là gradient-unbiasedness guarantee.",
+      "AdamW decay tách khỏi moments;vanilla SGD equivalence không tự mở rộng sang momentum.",
+      "Effective-step denominators,unscale/clipping order,schedule clock và resume state cần cùng contract."
+    ],
+    "reason": "Synchronize summary with new foundations."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Trên thung lũng bậc hai có độ cong 10 và 0,1, ngưỡng trên nghiêm của learning rate để GD hội tụ từ mọi điểm khởi đầu là bao nhiêu?",
+      "opts": [
+        "20",
+        "2",
+        "0,2",
+        "0,02"
+      ],
+      "a": 2,
+      "exp": "Điều kiện là η nhỏ hơn 2/λ_max = 2/10 = 0,2."
+    },
+    "new": {
+      "q": "Fixed SPD quadratic eigenvalues10 và0.1,scalar GD step dương: strict upper bound để hội tụ mọi start?",
+      "opts": [
+        "20",
+        "2",
+        "0,2",
+        "0,02"
+      ],
+      "a": 2,
+      "exp": "0<eta<2/lambda_max=.2;không là general bound cho Adam hoặc nonconvex networks."
+    },
+    "reason": "Scope quadratic learning-rate quiz."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Vì sao L2 regularization trong Adam không tương đương weight decay?",
+      "opts": [
+        "Vì Adam không dùng gradient",
+        "Vì số hạng L2 bị chia cho căn của v theo từng tham số, nên tham số có gradient lớn bị co ít hơn",
+        "Vì L2 chỉ dùng cho SGD",
+        "Vì weight decay tăng tham số"
+      ],
+      "a": 1,
+      "exp": "AdamW áp weight decay trực tiếp lên tham số nên mọi tham số được co đều."
+    },
+    "new": {
+      "q": "Vì sao L2 regularization trong Adam không tương đương weight decay?",
+      "opts": [
+        "Vì Adam không dùng gradient",
+        "Coupled L2 đi vào cả m/v history;decoupled decay không vào những buffers ấy",
+        "L2 chỉ dùng cho SGD",
+        "Decay tăng Parameters"
+      ],
+      "a": 1,
+      "exp": "Update/state definitions khác;không chỉ một fixed penalty bị chia khác nhau ở một bước."
+    },
+    "reason": "Correct coupled/adaptive explanation."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "AdamW khác Adam ở điểm chính nào?",
+      "opts": [
+        "Không có momentum",
+        "Tách (decouple) weight decay khỏi bước cập nhật thích ứng",
+        "Không cần learning rate",
+        "Dùng SGD"
+      ],
+      "a": 1,
+      "exp": "Decoupled weight decay giúp regularize đúng hơn; AdamW là mặc định cho Transformer."
+    },
+    "new": {
+      "q": "AdamW khác Adam ở điểm chính nào?",
+      "opts": [
+        "Không có momentum",
+        "Tách (decouple) weight decay khỏi bước cập nhật thích ứng",
+        "Không cần learning rate",
+        "Dùng SGD"
+      ],
+      "a": 1,
+      "exp": "Decoupling định nghĩa update khác,cần đọc units/groups/step counts. Không chứng minh tốt hơn mọi task hoặc universal default."
+    },
+    "reason": "Remove universal AdamW ranking."
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "Vai trò của warmup trong LR schedule?",
+      "opts": [
+        "Giảm LR ngay từ đầu",
+        "Tăng LR dần lúc đầu để ổn định, trước khi decay",
+        "Giữ LR cố định",
+        "Tắt gradient"
+      ],
+      "a": 1,
+      "exp": "Warmup tránh bước quá lớn khi thống kê moment còn chưa ổn định ở giai đoạn đầu."
+    },
+    "new": {
+      "q": "Vai trò của warmup trong LR schedule?",
+      "opts": [
+        "Giảm LR ngay từ đầu",
+        "Tăng LR dần lúc đầu để ổn định, trước khi decay",
+        "Giữ LR cố định",
+        "Tắt gradient"
+      ],
+      "a": 1,
+      "exp": "Warmup là schedule choice có thể hỗ trợ selected recipes;clock,init,norm và optimizer effects cần được nêu,không guarantee universal."
+    },
+    "reason": "Scope warmup mechanism."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Backprop là thuật toán khiến deep learning khả thi: nó tính gradient cho hàng tỉ tham số với chi phí chỉ cỡ vài lần một lượt forward. Khởi tạo, residual và normalization là ba \"trụ đỡ\" quyết định việc mạng rất sâu có học được hay không. Khi một lần huấn luyện bị loss NaN, gradient bằng 0, hay loss đứng yên từ đầu, gốc rễ gần như luôn nằm trong bài này.",
+      "learn": [
+        "Tự thực hiện backprop bằng tay trên một đồ thị nhỏ và kiểm chứng bằng sai phân hữu hạn.",
+        "Giải thích vì sao reverse-mode hiệu quả và vì sao huấn luyện tốn khoảng 3 lần một lượt forward.",
+        "Tự suy ra công thức He/Xavier từ yêu cầu \"giữ phương sai qua các lớp\".",
+        "Hiểu residual connection là \"đường cao tốc cho gradient\" và phân biệt BatchNorm, LayerNorm, RMSNorm."
+      ],
+      "pre": "F1 (phương sai), F4 (gradient descent), quy tắc chuỗi của đạo hàm.",
+      "next": "P2 (autograd), N2 (vanishing gradient), F7 (pre-norm, residual stream), S1 (6N FLOPs/token), O5 (LayerNorm chặn Q-value phân kỳ)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Backprop áp local chain rules để tính sensitivities trên computational graph;optimizer mới tạo parameter updates. Initialization,residual và normalization ảnh hưởng paths/scales/state,nhưng không giải thích mọi training failure. BP1–BP3/NM1–NM3 nối finite math với versioned API semantics.",
+      "learn": [
+        "Cộng contributions trên graph và suy tensor VJPs theo shapes/axes.",
+        "Phân biệt reverse/forward mode,gradient storage và compute/memory heuristics.",
+        "Suy He/Xavier bằng second moments với symmetry/independence/fan assumptions.",
+        "Tách norm axes/estimators/epsilon/affine/running state và actual backward."
+      ],
+      "pre": "F1 (phương sai), F4 (gradient descent), quy tắc chuỗi của đạo hàm.",
+      "next": "BP1–BP3,NM1–NM3;P2,P3,TF2,TF3,SF4 và OP1–OP3."
+    },
+    "reason": "Replace universal cost/failure claims with explicit graph/norm outcomes."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "<b>Backpropagation</b> chỉ là quy tắc chuỗi áp dụng ngược (reverse-mode autodiff): lan gradient của loss từ đầu ra về từng tham số, tái dùng các kết quả trung gian. Cách kiểm tra cài đúng: <b>gradient check</b> bằng sai phân hữu hạn $\\dfrac{f(\\theta+\\varepsilon)-f(\\theta-\\varepsilon)}{2\\varepsilon}$ so với gradient giải tích.",
+    "new": "Backprop là reverse-mode differentiation qua local operations đã thực thi,với upstream cotangent và các factors được giữ cố định. Shared nodes cộng mọi contributions. Finite differences có thể đối chiếu một smooth scalar function với đúng numerical assumptions,không là proof mọi branches/shapes hoặc oracle tại kink. BP1/BP2 suy graph/tensor rules;BP3 tách engine recording/storage khỏi derivative.",
+    "reason": "Scope graph and numerical-check interpretation."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Nếu trọng số quá lớn, phương sai activation nhân lên qua mỗi lớp → <b>bùng nổ</b>; quá nhỏ → <b>triệt tiêu</b>. Cả hai làm gradient hỏng. Lời giải là chọn phương sai khởi tạo giữ tín hiệu ổn định theo độ sâu.",
+    "new": "Weights/activation scales có thể làm forward moments hoặc product Jacobians tăng/giảm theo depth. Initialization chọn scale theo architecture/nonlinearity/fans/independence assumptions để bắt đầu ở regime phù hợp,không tự bảo đảm gradient/optimization/quality. Norm,residual,epsilon,biases và data còn quyết định graph;NM3 nêu moment nào được giữ thay vì đồng nhất activation variance với second moment.",
+    "reason": "Distinguish signal moment,gradient paths and guarantee."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      4
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "He initialization (cho ReLU)",
+      "tex": "W_{ij}\\sim\\mathcal{N}\\!\\Big(0,\\;\\dfrac{2}{n_{\\text{in}}}\\Big)",
+      "read": [
+        {
+          "s": "n_{\\text{in}}",
+          "d": "Số đầu vào của lớp (fan-in)."
+        },
+        {
+          "s": "2/n_{\\text{in}}",
+          "d": "Hệ số 2 bù cho việc ReLU chặn một nửa tín hiệu (Xavier dùng $1/n$ cho tanh)."
+        }
+      ],
+      "whole": "He init Var(W)=2/fan_in giữ second moment (năng lượng trung bình) xấp xỉ ổn định qua mạng ReLU dưới các giả định độc lập, đối xứng và mean-field; variance của ReLU không bằng chính second moment vì mean của ReLU dương.",
+      "intuition": "Mỗi lớp ReLU nhân phương sai với $\\approx \\text{gain}/2$. Đặt gain $=2$ → nhân với 1 → std ổn định; gain lớn hơn bùng nổ, nhỏ hơn triệt tiêu.",
+      "origin": "He và cộng sự (2015) phân tích lan truyền phương sai qua ReLU và tìm ra hệ số 2, cho phép huấn luyện mạng rất sâu."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "He initialization (cho ReLU)",
+      "tex": "W_{ij}\\sim\\mathcal{N}\\!\\Big(0,\\;\\dfrac{2}{n_{\\text{in}}}\\Big)",
+      "read": [
+        {
+          "s": "n_{\\text{in}}",
+          "d": "Số đầu vào của lớp (fan-in)."
+        },
+        {
+          "s": "2/n_{\\text{in}}",
+          "d": "Var(W)=2/fan_in cho ReLU forward second-moment analysis;Xavier2/(fan_in+fan_out) chỉ thành1/n khi fans bằng nhau."
+        }
+      ],
+      "whole": "He init Var(W)=2/fan_in giữ second moment (năng lượng trung bình) xấp xỉ ổn định qua mạng ReLU dưới các giả định độc lập, đối xứng và mean-field; variance của ReLU không bằng chính second moment vì mean của ReLU dương.",
+      "intuition": "Với symmetric preactivation,ReLU giữ nửa second moment. Mean output nói chung dương nên variance khác second moment. Scale gain và fan assumptions tạo approximation,không guarantee theo từng run.",
+      "origin": "He và cộng sự (2015) phân tích lan truyền phương sai qua ReLU và tìm ra hệ số 2, cho phép huấn luyện mạng rất sâu."
+    },
+    "reason": "Correct ReLU variance-versus-second-moment wording."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      8
+    ],
+    "old": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--nemo)",
+          "h": "BatchNorm",
+          "p": "Chuẩn hoá theo chiều BATCH. Mạnh cho CNN nhưng lệ thuộc kích thước batch và khó dùng cho chuỗi/độ dài thay đổi."
+        },
+        {
+          "c": "var(--moon)",
+          "h": "LayerNorm",
+          "p": "Chuẩn hoá theo chiều ĐẶC TRƯNG của từng token (trừ mean, chia std, rồi scale/shift). Không phụ thuộc batch → chuẩn cho Transformer."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "RMSNorm",
+          "p": "Bỏ luôn bước trừ mean, chỉ chia theo RMS: $x/\\sqrt{\\text{mean}(x^2)}\\cdot g$. Rẻ hơn LayerNorm, hiệu năng tương đương → dùng trong LLaMA."
+        }
+      ]
+    },
+    "new": {
+      "t": "cards2",
+      "cards": [
+        {
+          "c": "var(--nemo)",
+          "h": "BatchNorm",
+          "p": "Current-stat BN gộp observations theo channel/reduction axes;running buffers và train/eval policy tùy config. Không tự nhận padding mask."
+        },
+        {
+          "c": "var(--moon)",
+          "h": "LayerNorm",
+          "p": "LayerNorm(D) trên[B,T,D] chuẩn hóa từng token theoD;normalized_shape khác tạo axes khác. Epsilon/affine Parameters cần khai báo."
+        },
+        {
+          "c": "var(--glm)",
+          "h": "RMSNorm",
+          "p": "RMS core chia theo root mean square,không trừ mean;khác LN về shift invariance/backward. Runtime/quality comparisons cần architecture/kernel/task measurements."
+        }
+      ]
+    },
+    "reason": "Replace norm-name shortcuts and equivalence claim."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Ở Bài O5 (offline RL) ta đã thấy LayerNorm còn giúp CHẶN Q-value divergence bằng cách điều tiết generalization. Cùng một công cụ ổn định, hai vai trò rất khác nhau.",
+    "new": "O5 thảo luận LayerNorm trong selected offline-Q-learning setting;đó không là theorem mọi LayerNorm chặn Q divergence. Norm axes,architecture,objective/data và optimization assumptions vẫn phải đọc theo nguồn và recipe. NM1–NM3 tách stabilization mechanisms khỏi universal guarantees.",
+    "reason": "Scope normalization/divergence application."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "Autodiff có hai chiều. <b>Forward-mode</b> lan đạo hàm theo MỘT tham số đầu vào tới mọi đầu ra — cần $N$ lượt cho $N$ tham số. <b>Reverse-mode</b> lan đạo hàm của MỘT đầu ra (loss vô hướng) về mọi tham số — chỉ cần một lượt. Mạng nơ-ron có hàng tỉ tham số và một loss duy nhất, nên reverse-mode là lựa chọn duy nhất khả thi. Chi phí một lượt backward xấp xỉ gấp đôi forward (mỗi phép nhân ma trận sinh ra hai phép nhân khi backward: một cho gradient theo đầu vào, một cho gradient theo trọng số). Vì vậy một bước huấn luyện tốn khoảng 3 lần forward — nguồn gốc của công thức \"6N FLOP mỗi token\" ở Bài S1 (2N cho forward, 4N cho backward).",
+    "new": "Forward-mode với input seed v tính Jv;reverse-mode với output cotangent u tính Jᵀu. Toàn Jacobian cần nhiều basis sweeps tương ứng,nhưng một scalar loss với rất nhiều Parameters thuận lợi cho reverse mode. Dense matmul backward thường có hai products khi cả inputs cần gradients;nên khoảng3x forward là compute heuristic,không fixed runtime/cost của mọi architecture. Frozen paths,recompute/sparse/fused ops và optimizer memory traffic đổi cost. BP1 phân biệt mode/cost/memory scope.",
+    "reason": "Scope AD mode selection and 3x/6N heuristic."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      17
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Giữ phương sai không đổi qua một lớp",
+      "tex": "y_j=\\sum_{i=1}^{n_{\\text{in}}}W_{ji}x_i\\;\\Rightarrow\\;\\operatorname{Var}(y_j)=n_{\\text{in}}\\operatorname{Var}(W)\\operatorname{Var}(x)\\qquad\\text{ReLU: }\\mathbb{E}[\\operatorname{relu}(y)^2]=\\tfrac12\\operatorname{Var}(y)",
+      "read": [
+        {
+          "s": "n_{\\text{in}}\\operatorname{Var}(W)",
+          "d": "Hệ số khuếch đại phương sai của một lớp tuyến tính (giả định trọng số và đầu vào độc lập, trung bình 0)."
+        },
+        {
+          "s": "\\tfrac12",
+          "d": "ReLU cắt bỏ nửa âm của một phân phối đối xứng, nên chỉ giữ lại một nửa \"năng lượng\"."
+        }
+      ],
+      "whole": "Muốn tín hiệu không bùng nổ hay tắt dần qua $L$ lớp, hệ số khuếch đại mỗi lớp phải bằng 1. Với ReLU: $n_{\\text{in}}\\operatorname{Var}(W)\\cdot\\tfrac12=1\\Rightarrow\\operatorname{Var}(W)=2/n_{\\text{in}}$ (He, 2015). Với tanh (gần tuyến tính quanh 0) và muốn cân bằng cả forward lẫn backward: $\\operatorname{Var}(W)=2/(n_{\\text{in}}+n_{\\text{out}})$ (Xavier/Glorot, 2010).",
+      "intuition": "Nếu mỗi lớp nhân phương sai với 1,1, sau 100 lớp tín hiệu phóng đại $1{,}1^{100}\\approx13.780$ lần; nếu là 0,9 thì còn $0{,}9^{100}\\approx0{,}00003$. Khởi tạo đúng là đặt hệ số này sát 1 ngay từ đầu.",
+      "origin": "Glorot & Bengio (2010); He và cộng sự (2015). Các LLM hiện đại thường còn thu nhỏ thêm lớp chiếu cuối của mỗi khối theo độ sâu để residual stream không phình to."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Giữ phương sai không đổi qua một lớp",
+      "tex": "z_j=\\sum_iW_{ji}x_i,\\quad\\mathbb E[z_j^2]=n_{\\rm in}\\operatorname{Var}(W)\\mathbb E[x_i^2],\\qquad\\mathbb E[\\operatorname{ReLU}(z)^2]=\\tfrac12\\mathbb E[z^2]",
+      "read": [
+        {
+          "s": "\\mathbb E[x_i^2]",
+          "d": "Input second moment,không thay bằng variance khi mean khác0;linear formula dùng zero-mean uncorrelated weights độc lập inputs,cùng second moments."
+        },
+        {
+          "s": "\\tfrac12\\mathbb E[z^2]",
+          "d": "ReLU identity cần symmetric finite-second-moment preactivation;ReLU mean nói chung dương."
+        }
+      ],
+      "whole": "He fan-in variance2/n_in tạo approximate forward second-moment gain1 qua ReLU under stated assumptions. Xavier2/(n_in+n_out) cân bằng near-linear forward/backward scales. Neither preserves every Jacobian singular value or guarantees optimization/generalization.",
+      "intuition": "Ideal fixed gain c qua L layers tạo c^L;đây là model calculation,không measured variance của mọi network. Actual correlations,norm,residual/dropout và gates thay propagation.",
+      "origin": "Glorot–Bengio2010 và He et al.2015 phân tích selected initialization assumptions. Fan/layout/std-versus-variance và recipe-specific depth scaling cần được lưu;NM3 suy finite examples."
+    },
+    "reason": "Use second moments and state initialization assumptions consistently."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Gradient qua một khối residual",
+      "tex": "x_{l+1}=x_l+F_l(x_l),\\qquad g_l=\\left(I+J_{F_l}(x_l)\\right)^{\\top}g_{l+1},\\qquad g_l=\\nabla_{x_l}\\mathcal L",
+      "read": [
+        {
+          "s": "x_l+F(x_l)",
+          "d": "Đầu ra = đầu vào + một \"hiệu chỉnh\" do khối tính ra."
+        },
+        {
+          "s": "I+\\partial F/\\partial x",
+          "d": "Jacobian luôn chứa ma trận đơn vị — một đường đi thẳng cho gradient."
+        }
+      ],
+      "whole": "Đường identity tạo một số hạng truyền gradient trực tiếp trong khai triển, giúp tối ưu dễ hơn. Những số hạng khác vẫn có thể khuếch đại hoặc triệt tiêu nó; residual không chứng minh gradient luôn giữ nguyên. Ví dụ F(x)=−x làm Jacobian I+J_F=0.",
+      "intuition": "Không có residual, gradient phải \"leo\" qua từng lớp như qua một chuỗi dài những tấm kính mờ. Có residual, luôn có một đường thẳng không bị che. Mỗi khối chỉ cần học một phần <i>bổ sung</i> nhỏ thay vì cả một phép biến đổi mới.",
+      "origin": "He và cộng sự, ResNet (2016). Mọi Transformer đều dựng trên residual; Bài F7 gọi đây là \"residual stream\"."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Gradient qua một khối residual",
+      "tex": "x_{l+1}=x_l+F_l(x_l),\\qquad g_l=\\left(I+J_{F_l}(x_l)\\right)^{\\top}g_{l+1},\\qquad g_l=\\nabla_{x_l}\\mathcal L",
+      "read": [
+        {
+          "s": "x_l+F(x_l)",
+          "d": "Đầu ra = đầu vào + một \"hiệu chỉnh\" do khối tính ra."
+        },
+        {
+          "s": "I+\\partial F/\\partial x",
+          "d": "Jacobian luôn chứa ma trận đơn vị — một đường đi thẳng cho gradient."
+        }
+      ],
+      "whole": "Đường identity tạo một số hạng truyền gradient trực tiếp trong khai triển, giúp tối ưu dễ hơn. Những số hạng khác vẫn có thể khuếch đại hoặc triệt tiêu nó; residual không chứng minh gradient luôn giữ nguyên. Ví dụ F(x)=−x làm Jacobian I+J_F=0.",
+      "intuition": "Identity term cung cấp một contribution trực tiếp trong residual Jacobian expansion. Những contributions khác vẫn có thể triệt tiêu/khuếch đại;F(x)=−x cho total derivative0. Không cần F lúc nào cũng nhỏ hoặc mỗi layer luôn gradient bounded.",
+      "origin": "Residual architectures cung cấp một cách parameterize corrections;placement/scale/init của Transformer variants cần đọc cụ thể,như TF3 phân biệt pre/post norm."
+    },
+    "reason": "Remove identity-path and architecture universals."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      21,
+      "items"
+    ],
+    "old": [
+      "<b>BatchNorm</b> (Ioffe & Szegedy, 2015): chuẩn hoá mỗi đặc trưng theo trung bình và phương sai <i>của cả batch</i>. Rất hiệu quả cho CNN, nhưng phụ thuộc batch: khác nhau giữa huấn luyện và suy luận, khó với chuỗi độ dài thay đổi và batch nhỏ.",
+      "<b>LayerNorm</b> (Ba và cộng sự, 2016): chuẩn hoá theo các chiều đặc trưng của <i>từng token riêng</i>: $\\hat{x}=(x-\\mu)/\\sqrt{\\sigma^2+\\epsilon}$, rồi nhân–cộng tham số học được $\\gamma,\\beta$. Không phụ thuộc batch — phù hợp với chuỗi và sinh từng token.",
+      "<b>RMSNorm</b> (Zhang & Sennrich, 2019): bỏ bước trừ trung bình, chỉ chia cho căn trung bình bình phương: $\\hat{x}=x/\\sqrt{\\tfrac1d\\sum_i x_i^2+\\epsilon}$. Rẻ hơn, và thực nghiệm cho thấy chất lượng tương đương — là lựa chọn của LLaMA, Qwen, DeepSeek."
+    ],
+    "new": [
+      "BatchNorm lấy per-channel statistics trên observation axes của API. Current-batch train và running-stat eval khác;track_running_stats=False có eval policy khác. Denominators forward/buffer variance có thể khác theo version.",
+      "LayerNorm normalized_shape chọn trailing reduction axes;LayerNorm(D) thường per-token trên[B,T,D],nhưng LayerNorm(T,D) mix thêm time. Không tự giữ causal/padding protocol từ tên norm.",
+      "RMSNorm bỏ centering nhưng giữ denominator dependence;epsilon/affine/gain implementation-specific. Không có mathematical equivalence hoặc universal quality/runtime guarantee với LN."
+    ],
+    "reason": "Scope axes,state and LN/RMS distinctions."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      23,
+      "items"
+    ],
+    "old": [
+      "<b>Loss đứng yên ngay từ đầu:</b> kiểm tra learning rate, gradient có bị tắt (ReLU chết, sigmoid bão hoà), hoặc quên <code>zero_grad</code>/<code>step</code> (Bài P2).",
+      "<b>Loss thành NaN:</b> gradient bùng nổ (thêm clipping, giảm LR), chia cho 0, log của 0, hoặc tràn số fp16.",
+      "<b>Chuẩn gradient theo từng lớp:</b> lớp đầu có gradient nhỏ hơn lớp cuối nhiều bậc độ lớn là dấu hiệu vanishing gradient.",
+      "<b>Kiểm tra gradient bằng sai phân hữu hạn</b> khi tự viết một phép tính mới — như bài tập dưới đây."
+    ],
+    "new": [
+      "Loss đứng yên:kiểm objective/labels,parameter ownership,gradient paths,optimizer state và actual displacement;không suy một nguyên nhân từ riêng scalar loss.",
+      "Nonfinite values:theo operation đầu tiên invalid,scales/dtypes và masks. Clipping không sửa log/division undefined hoặc graph sai;BP3 có masking-before-invalid-operation example.",
+      "Per-layer gradients có thể hỗ trợ diagnosis nhưng cần so scales/parameterization và selected paths;gradient nhỏ không tự chứng minh failure.",
+      "Numerical/analytic comparisons sau này cần smooth points,đúng scalar/fixed factors/axes/dtype/tolerances;đợt nội dung này không thực thi các labs."
+    ],
+    "reason": "Make diagnostics conditional and graph-aware."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      26,
+      "items"
+    ],
+    "old": [
+      "Backprop là quy tắc chuỗi áp ngược, tái sử dụng gradient trung gian; nó cần lưu activation của forward.",
+      "Reverse-mode cho mọi gradient trong một lượt; backward tốn khoảng 2 lần forward, nên huấn luyện tốn khoảng 6N FLOP mỗi token.",
+      "He init $\\operatorname{Var}(W)=2/n_{\\text{in}}$ giữ phương sai tín hiệu qua các lớp ReLU; Xavier dùng $2/(n_{\\text{in}}+n_{\\text{out}})$.",
+      "Residual connection tạo đường đi thẳng cho gradient; mỗi khối chỉ học phần hiệu chỉnh.",
+      "LayerNorm/RMSNorm chuẩn hoá theo từng token nên hợp với chuỗi; RMSNorm rẻ hơn và là lựa chọn của đa số LLM hiện đại."
+    ],
+    "new": [
+      "Backprop tính VJP trên graph và cộng shared paths;không là optimizer hoặc objective-quality guarantee.",
+      "Saved values/recompute,modes/seeds và required gradients quyết định cost/storage;3x forward/6N là heuristics có assumptions.",
+      "He/Xavier gắn second-moment/near-linear/fan assumptions;ReLU variance khác second moment.",
+      "Residual identity term có thể bị terms khác triệt tiêu;norm placement/init/epsilon vẫn matters.",
+      "Norm axes/current-versus-running statistics/affine state/backward cần explicit contract,không chỉ tên BN/LN/RMS."
+    ],
+    "reason": "Synchronize F5 summary with new foundations."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao huấn luyện một mạng tốn khoảng 3 lần chi phí của một lượt forward?",
+      "opts": [
+        "Vì phải chạy ba mô hình",
+        "Vì backward tốn khoảng gấp đôi forward — mỗi phép nhân ma trận sinh ra hai phép nhân khi tính gradient",
+        "Vì optimizer rất đắt",
+        "Vì phải đọc dữ liệu ba lần"
+      ],
+      "a": 1,
+      "exp": "Một cho gradient theo đầu vào, một cho gradient theo trọng số; cộng với forward là khoảng 3 lần."
+    },
+    "new": {
+      "q": "Vì sao dense-layer training thường được ước lượng khoảng3x forward khi cả inputs/weights cần gradient?",
+      "opts": [
+        "Vì phải chạy ba mô hình",
+        "Vì backward tốn khoảng gấp đôi forward — mỗi phép nhân ma trận sinh ra hai phép nhân khi tính gradient",
+        "Vì optimizer rất đắt",
+        "Vì phải đọc dữ liệu ba lần"
+      ],
+      "a": 1,
+      "exp": "Một matmul có hai backward contractions trong setting này;frozen/recompute/sparse/fused/model effects khiến ratio runtime/FLOPs không universal."
+    },
+    "reason": "Scope 3x compute heuristic."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "He initialization đặt phương sai trọng số bằng bao nhiêu (ReLU)?",
+      "opts": [
+        "$1/n_{in}$",
+        "$2/n_{in}$",
+        "$n_{in}$",
+        "0"
+      ],
+      "a": 1,
+      "exp": "Hệ số 2 bù cho việc ReLU chặn một nửa tín hiệu, giữ phương sai activation ổn định."
+    },
+    "new": {
+      "q": "He initialization đặt phương sai trọng số bằng bao nhiêu (ReLU)?",
+      "opts": [
+        "$1/n_{in}$",
+        "$2/n_{in}$",
+        "$n_{in}$",
+        "0"
+      ],
+      "a": 1,
+      "exp": "2/fan_in cho ReLU forward second-moment analysis dưới symmetry/independence;không tự giữ activation variance chính xác hoặc mọi gradients."
+    },
+    "reason": "Correct He quiz interpretation."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "RMSNorm khác LayerNorm ở chỗ nào?",
+      "opts": [
+        "Chuẩn hoá theo batch",
+        "BỎ bước trừ mean, chỉ chia theo RMS (rẻ hơn, tương đương)",
+        "Không có tham số",
+        "Chỉ dùng cho CNN"
+      ],
+      "a": 1,
+      "exp": "RMSNorm chỉ tái tỉ lệ theo RMS; bằng LayerNorm khi mean=0, nhưng nhẹ hơn."
+    },
+    "new": {
+      "q": "RMSNorm khác LayerNorm ở chỗ nào?",
+      "opts": [
+        "Chuẩn hóa theo batch",
+        "Bỏ trừ mean,chỉ chia root mean square theo declared axes/epsilon/affine",
+        "Không có Parameters",
+        "Chỉ cho CNN"
+      ],
+      "a": 1,
+      "exp": "RMS và LN khác nói chung. Khi mean0 và cùng epsilon/affine thì cores có thể trùng;tốc độ/quality cần measurements,không là equivalence theorem."
+    },
+    "reason": "Remove false RMS/LN equivalence."
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      32,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "Vì sao Transformer dùng LayerNorm/RMSNorm thay vì BatchNorm?",
+      "opts": [
+        "Vì đẹp hơn",
+        "Vì chúng KHÔNG phụ thuộc kích thước batch và hợp với chuỗi độ dài thay đổi",
+        "Vì nhanh hơn GPU",
+        "Vì bỏ được gradient"
+      ],
+      "a": 1,
+      "exp": "Chuẩn hoá theo đặc trưng của từng token ổn định bất kể batch, phù hợp NLP."
+    },
+    "new": {
+      "q": "Per-token LayerNorm(D)/RMS theoD trên[B,T,D] có lợi về dependence gì so với current-batch normalization?",
+      "opts": [
+        "Luôn runtime nhanh hơn",
+        "Không lấy stats qua samples/tokens khác trong norm group ấy;hợp causal-token layout khi mask/model còn đúng",
+        "Bỏ được gradient",
+        "Luôn cần batch lớn"
+      ],
+      "a": 1,
+      "exp": "Nêu đúng axes;LayerNorm(T,D) hoặc whole model vẫn có thể mix time/samples qua các operations khác."
+    },
+    "reason": "Scope per-token normalization benefit."
+  },
+  {
+    "lesson_id": "pt-train",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Khi một tensor có <code>requires_grad=True</code>, PyTorch ghi lại mọi phép tính dùng nó thành một <b>đồ thị tính toán</b>. Gọi <code>loss.backward()</code>, PyTorch đi ngược đồ thị và áp quy tắc chuỗi (Bài F5) để tính gradient cho mọi tham số, lưu vào thuộc tính <code>.grad</code>.",
+    "new": "Trong default grad mode,operations differentiable liên quan inputs cần gradient được ghi để backward. Mặc định leaf Parameters requires_grad=True là nơi backward accumulate .grad;non-leaf intermediates vẫn có derivative paths nhưng không mặc định giữ field. autograd.grad trả requested VJPs với storage semantics khác. BP1–BP3 giải graph/axes/modes và gradient ownership.",
+    "reason": "Correct graph recording and gradient storage scope."
+  },
+  {
+    "lesson_id": "pt-train",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Mỗi lần gọi <code>backward()</code>, gradient mới được <b>cộng thêm</b> vào <code>.grad</code> cũ chứ không ghi đè. Vì vậy mỗi bước huấn luyện phải gọi <code>optimizer.zero_grad()</code>. Hành vi này có chủ đích: nó cho phép <i>gradient accumulation</i> — cộng gradient của nhiều mini-batch nhỏ trước khi cập nhật, để mô phỏng batch lớn khi thiếu bộ nhớ.",
+    "new": "backward accumulate contributions vào gradient fields phù hợp. Reset theo effective optimizer-step boundary khi không muốn trộn các effective batches;không reset giữa micro-batches đang chủ động accumulation. None và zero tensor có optimizer semantics khác;denominators,modes và valid counts quyết định accumulation equivalence,như OP3/SF3.",
+    "reason": "State effective-step reset and None/zero semantics."
+  },
+  {
+    "lesson_id": "pt-train",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Khi đánh giá, bọc code trong <code>torch.no_grad()</code> để PyTorch không ghi đồ thị (tiết kiệm bộ nhớ và nhanh hơn), và gọi <code>model.eval()</code>. Lưu mô hình bằng <code>state_dict()</code> — một từ điển tên tham số → tensor.",
+    "new": "Khi evaluation không cần gradients,có thể chọn no_grad cùng eval mode theo recipe:hai cơ chế giải quyết graph recording và module behavior khác nhau. model.state_dict chứa Parameters và persistent buffers như BN running statistics,không chỉ trainable tensors. Exact training resume còn cần optimizer/scheduler/scaler/data/RNG state phù hợp;weights-only phù hợp mục tiêu khác.",
+    "reason": "Include buffers and separate modes/resume."
+  },
+  {
+    "lesson_id": "pt-train",
+    "path": [
+      "blocks",
+      14,
+      "items"
+    ],
+    "old": [
+      "Autograd ghi đồ thị tính toán và tính gradient bằng backward; gradient cộng dồn nên phải zero_grad mỗi bước.",
+      "nn.Module đóng gói tham số; train()/eval() đổi hành vi của Dropout; no_grad khi đánh giá.",
+      "Vòng lặp chuẩn: forward → loss → zero_grad → backward → step; lưu cả state_dict của mô hình và optimizer."
+    ],
+    "new": [
+      "Backprop/VJP paths,leaf/non-leaf gradient storage và optimizer ownership là các lớp khác nhau.",
+      "train/eval điều khiển behavior/state của selected modules;no_grad/inference/flags điều khiển recording,không tự thay nhau.",
+      "Reset/accumulate/unscale/clip/step theo effective objective và clock;save Parameters/persistent buffers cùng required optimizer/data states cho mục tiêu resume."
+    ],
+    "reason": "Align training-loop summary with state semantics."
+  },
+  {
+    "lesson_id": "pt-train",
+    "path": [
+      "blocks",
+      26,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao phải gọi optimizer.zero_grad() mỗi bước?",
+      "opts": [
+        "Để tăng learning rate",
+        "Vì backward() CỘNG gradient mới vào gradient cũ; không xoá thì cập nhật sai",
+        "Để lưu mô hình",
+        "Để bật GPU"
+      ],
+      "a": 1,
+      "exp": "Hành vi cộng dồn có ích cho gradient accumulation, nhưng phải chủ động xoá khi không cần."
+    },
+    "new": {
+      "q": "Vì sao cần reset gradients ở boundary của các effective optimizer batches độc lập?",
+      "opts": [
+        "Để tăng LR",
+        "Backward accumulate;không reset sẽ trộn contributions ngoài intended effective batch",
+        "Để lưu model",
+        "Để bật GPU"
+      ],
+      "a": 1,
+      "exp": "Trong intentional microbatch accumulation phải giữ contributions tới đúng step boundary;không bắt buộc zero mỗi micro forward."
+    },
+    "reason": "Avoid conflating microbatch and optimizer step."
+  }
+]

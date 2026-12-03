@@ -1,5 +1,7 @@
 # Rà soát Linear Algebra, Probability và Calculus — 03/12/2026
 
+> Hồ sơ đợt LA1–LA3/PB1–PB3/CA1–CA3. Bản hiện tại có 200 trang nội dung/198 bài có quiz; xem [Optimization/Backpropagation/Normalization](OPTIMIZATION_BACKPROP_NORMALIZATION_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+
 Snapshot: `v5-math-foundations-2026-12-03`. Baseline: commit `003c1f7`, 184 mục điều hướng, 182 trang nội dung và 180 bài có quiz. Đợt này bổ sung chín bài và làm chặt các phát biểu nền tảng; **không chạy test, browser, lab hoặc training** theo yêu cầu.
 
 ## Phần đã có và phần cần bổ sung

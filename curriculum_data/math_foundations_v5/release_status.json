@@ -31,5 +31,7 @@
   "source_review": "Selected textbook/author lecture/official-paper passages were read; PDF documents were downloaded/extracted as text and source snapshots recorded. Finite mathematical examples were authored/rederived under explicit assumptions; no exhaustive certification or benchmark reproduction.",
   "source_snapshots": "source_snapshots.json",
   "dependency_limit": "New standalone labs use Python standard library. No new dependency installation or general-purpose numerical solver/runtime equivalence claim.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not this Linear Algebra/Probability/Calculus update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this Linear Algebra/Probability/Calculus update.",
+  "superseded_by": "v5-optimization-backprop-norm-2026-12-03",
+  "current_release_status": "../optimization_backprop_norm_v5/release_status.json"
 }

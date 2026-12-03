@@ -1,0 +1,65 @@
+[
+  {
+    "lesson_id": "opt-dynamics",
+    "prior_coverage": "F4 momentum/GD overview;CA2 fixed-SPD quadratic/metric analysis.",
+    "gap": "No connected state recurrence,look-ahead convention,preconditioning/Newton and line-search budget explanation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute two steps,mode polynomial and a non-descent Newton example."
+  },
+  {
+    "lesson_id": "opt-adaptive",
+    "prior_coverage": "F4 Adam/bias correction/decay overview;EM1 mentions optimizer paths.",
+    "gap": "No finite multi-step moments/epsilon/None/zero/coupled-decoupled/decay exposure treatment.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Explain buffers versus variance/curvature and compare exact supplied-gradient updates."
+  },
+  {
+    "lesson_id": "opt-training-step",
+    "prior_coverage": "SF3/PG5 loss reductions;P2 accumulation;S3 precision.",
+    "gap": "No integrated effective-step contract for counts,nonlinear clipping,AMP,DDP and schedule clocks.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Calculate unequal-count mean,clipping/scale order and rank weighting."
+  },
+  {
+    "lesson_id": "bp-graph",
+    "prior_coverage": "B7 JVP/VJP;F5 scalar backprop;TF2 attention VJP.",
+    "gap": "No standalone fan-out/seed/mode/saved-value graph route with temporal truncation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive shared-gradient44,stopped32 and recurrent full/truncated paths."
+  },
+  {
+    "lesson_id": "bp-tensor",
+    "prior_coverage": "B7 regression gradient;TF2 projections;EM1 scatter and SF4 factor gradients.",
+    "gap": "No general affine/broadcast/reduction/structured-parameter adjoint lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute dX/dW/db,mean/sum factors,softmax coupling and symmetry sharing."
+  },
+  {
+    "lesson_id": "bp-autograd",
+    "prior_coverage": "P2 basic autograd/modes;SF4 frozen-base pathways.",
+    "gap": "No full path-versus-storage/leaf/retain-create/checkpoint/invalid-op framework.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Classify missing grads and preserve input path through a frozen layer;calculate an analytic HVP."
+  },
+  {
+    "lesson_id": "nm-statistics",
+    "prior_coverage": "F5 norm overview;TF3 LN/RMS axes;SF3 mentions batch-dependent accumulation.",
+    "gap": "No current/running estimators,modes,axes/masks and group-merge worked lesson.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute BN buffer update,train-eval and split/full statistics."
+  },
+  {
+    "lesson_id": "nm-backward",
+    "prior_coverage": "TF3 RMS Jacobian/invariance;F5 norm formulas.",
+    "gap": "No connected centered/RMS/BN VJP,affine reductions and finite-epsilon/degenerate fixtures.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive full denominator/centering paths and explain zero versus finite-epsilon input gradients."
+  },
+  {
+    "lesson_id": "nm-initialization",
+    "prior_coverage": "F5 He/Xavier/residual overview;TF3 pre/post norm;CA2 coordinate effects.",
+    "gap": "No consistent second-moment/fan/dropout/scale-invariance route to optimizer geometry.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute ReLU moments,init scales and different relative steps at equivalent forward scales."
+  }
+]
