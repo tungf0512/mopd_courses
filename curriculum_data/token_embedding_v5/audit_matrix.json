@@ -1,0 +1,44 @@
+[
+  {
+    "lesson_id": "tk-text",
+    "prior_coverage": "B2 already introduces bytes, Unicode, round-trip and chat/special-token contracts; SF2 covers role spans.",
+    "gap": "No connected codepoint/code-unit/grapheme/byte/offset pipeline with normalization and streaming examples.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Trace Vietnamese canonical equivalents, lossy compatibility normalization, byte offsets and special/control policies."
+  },
+  {
+    "lesson_id": "tk-bpe",
+    "prior_coverage": "B2 introduces frequent-pair merges; N5 contrasts character and subword models.",
+    "gap": "No weighted multi-step training or rank-based inference versus longest-prefix derivation.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Compute weighted counts/overlaps, encode abcd two ways and map source-pin inference assumptions."
+  },
+  {
+    "lesson_id": "tk-unigram",
+    "prior_coverage": "F2/F8 cover likelihood/entropy/BPB; CL2/CL3 introduce latent responsibilities and sum/max DP.",
+    "gap": "No Unigram segmentation lattice/posterior connecting token paths, text events and evaluation units.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive sum/max DP and fractional counts; calculate complete-path likelihood gap and BPB with boundary conventions."
+  },
+  {
+    "lesson_id": "em-lookup",
+    "prior_coverage": "B1/B2 cover matrices and lookup; TF1 covers tied gradients at a conceptual level.",
+    "gap": "No repeated-ID scatter-add, dense-head gradient and vocabulary-support migration worked sequence.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Trace lookup/output/shared gradient paths and compute consistent permutation and vocabulary expansion."
+  },
+  {
+    "lesson_id": "em-objectives",
+    "prior_coverage": "B2 has semantic-neighbor intuition; TF1 distinguishes contextual states.",
+    "gap": "No representation-learning objective/noise dependence or non-identifiability and metric counterexamples.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Derive SGNS scalar optimum, dot/cosine reversal and compensated bilinear basis transform."
+  },
+  {
+    "lesson_id": "em-sentence",
+    "prior_coverage": "Transformer/SFT sections explain hidden states, validity and training masks; HF7 covers evaluation design.",
+    "gap": "No sentence pooling/contrastive/retrieval contract or explicit metrics and cross-encoder compatibility example.",
+    "status": "EXPANDED_WITH_DEDICATED_LESSON",
+    "learner_evidence": "Calculate masked mean, score gradients, unit-vector rankings, MRR/recall/hit and query-index compatibility."
+  }
+]

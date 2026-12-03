@@ -2,7 +2,7 @@
 
 Snapshot: `v5-practice-2026-12-01`.
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 176 trang nội dung/174 bài có quiz; xem [nền tảng SFT/Transformer](SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 182 trang nội dung/180 bài có quiz; xem [nền tảng Tokenization/Embedding](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 **Đã triển khai nội dung của 16 đầu việc**, bắt đầu từ P0. Theo yêu cầu người dùng, lần cập nhật này **không chạy pytest, browser tests, lab scripts hoặc upstream training**. Đã build lại HTML và đọc/kiểm cấu trúc nguồn; không gán kết quả PASS của snapshot trước sang bản mới.
 

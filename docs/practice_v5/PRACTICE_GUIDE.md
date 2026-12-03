@@ -59,3 +59,7 @@ Sau HF2, học RM1–RM6 để nối scorer implementation với loại nhãn v�
 ## SFT và Transformer
 
 Sau F6/F7 học TF1–TF3 để theo architectures, attention VJP và block geometry; sau B4/F8 học SF1–SF4 để suy supervised targets, chat spans, packing/counts và PEFT contracts. Bảy [lab hữu hạn](../../labs/sft_transformer_v5/) chỉ là code tham chiếu, chưa chạy trong đợt cập nhật. FW3 giữ GPU recipe có template/model/source pin riêng, chưa có runtime/quality outcome. [Audit và giới hạn](../SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md).
+
+## Tokenization và Embedding
+
+Sau B2, học TK1–TK3 để theo text units/pipeline, BPE/WordPiece và segmentation probabilities; EM1–EM3 nối lookup gradients với representation objectives, geometry và sentence retrieval. Sáu [lab hữu hạn](../../labs/token_embedding_v5/) có ví dụ tiếng Việt, merge ranks, sum/max DP, repeated-ID gradients, metric reversal và retrieval denominators. Tự dự đoán trước khi thực hành; các labs chưa chạy trong đợt cập nhật. [Audit và giới hạn](../TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md).

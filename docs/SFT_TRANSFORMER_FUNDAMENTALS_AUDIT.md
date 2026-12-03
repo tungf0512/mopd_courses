@@ -1,5 +1,7 @@
 # Rà soát nền tảng SFT và Transformer — 03/12/2026
 
+> Hồ sơ đợt TF1–TF3/SF1–SF4. Bản hiện tại có 182 trang nội dung/180 bài có quiz; xem [nền tảng Tokenization/Embedding](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md). Số liệu bên dưới giữ theo snapshot gốc.
+
 Snapshot: `v5-sft-transformer-2026-12-03`. Baseline: commit `621f55d`, 171 mục điều hướng, 169 trang nội dung và 167 bài có quiz. Đợt này bổ sung nội dung và build HTML; **không chạy test suite, browser, lab, template renderer hoặc trainer** theo yêu cầu.
 
 ## Kết quả rà soát

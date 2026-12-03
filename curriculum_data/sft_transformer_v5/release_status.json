@@ -32,5 +32,7 @@
   "implementation_source_pin": "1e5490f9ba4ed754e1625aaad276f0d3ead3d349",
   "model_metadata_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
   "dependency_limit": "No dependency installation/full lock, template runtime, backend equivalence, PEFT/GPU/DDP compatibility or measured quality/retention claim.",
-  "previous_pass_reports_apply_to": "Their original snapshots only; not this SFT/Transformer update."
+  "previous_pass_reports_apply_to": "Their original snapshots only; not this SFT/Transformer update.",
+  "superseded_by": "v5-token-embedding-2026-12-03",
+  "current_release_status": "../token_embedding_v5/release_status.json"
 }

@@ -1,6 +1,6 @@
 # Rà soát và bổ sung nền tảng Reinforcement Learning cho v5
 
-> Hồ sơ đợt cập nhật trước. Bản hiện tại có 176 trang nội dung/174 bài có quiz; xem [nền tảng SFT/Transformer](SFT_TRANSFORMER_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
+> Hồ sơ đợt cập nhật trước. Bản hiện tại có 182 trang nội dung/180 bài có quiz; xem [nền tảng Tokenization/Embedding](TOKENIZATION_EMBEDDING_FUNDAMENTALS_AUDIT.md). Số liệu và kết quả bên dưới giữ theo snapshot gốc.
 
 Ngày: 01/12/2026. Phạm vi: kiến thức nền để đọc, triển khai và đánh giá các nhánh
 RL đã xuất hiện trong khóa MOPD; không tuyên bố bao phủ toàn bộ nghiên cứu RL.

@@ -1,0 +1,234 @@
+[
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Tokenizer là \"đôi mắt\" của mô hình: nó quyết định mô hình thấy văn bản thành những mảnh nào. Nhiều hành vi lạ của LLM, chi phí khác nhau giữa các ngôn ngữ, và cả những ràng buộc kỹ thuật trong post-training (như việc OPD cần teacher và student dùng chung từ điển) đều bắt nguồn từ đây.",
+    "new": "Tokenizer định nghĩa các input/action pieces, còn embedding ánh xạ IDs tới vectors học được. Cần giữ text/bytes/normalization/segmentation/ID/decoder contract trước khi so probabilities, post-training signals hoặc vector similarities. TK1–TK3 và EM1–EM3 đào sâu các phép suy.",
+    "reason": "Separate tokenizer events from learned representations."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Hiểu thuật toán BPE và byte-level BPE.",
+      "Giải thích các hành vi lạ do tokenization gây ra.",
+      "Nắm các vấn đề tokenization khi làm RL, OPD và đánh giá."
+    ],
+    "new": [
+      "Hiểu pipeline và training/inference BPE cơ bản; TK1–TK3 mở rộng Unicode/ranks/Unigram/probability units.",
+      "Giải thích tokenization có thể ảnh hưởng letter/number processing và cost mà không quy mọi lỗi cho tokenizer.",
+      "Phân biệt embedding lookup, contextual states và sentence vectors; EM1–EM3 có gradient/objective/metric derivations.",
+      "Giữ action/prefix/ID/decoder contracts khi distill hoặc so model."
+    ],
+    "reason": "Replace name-level coverage with explicit follow-on outcomes."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "F8.5 (bit/byte), Chương 3.7 (OPD cần tokenizer chung), B4 (chat template), N5 (GPT ký tự).",
+    "new": "TK1–TK3 về text pipeline, BPE/WordPiece và segmentation probabilities; EM1–EM3 về lookup/geometry/sentence embeddings; SF2/SF3 về chat/packing; KD4 về distillation scoring.",
+    "reason": "Connect dedicated foundations."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Trước khi vào model, văn bản phải được biến thành <b>các con số</b>. Bước đó gọi là <b>tokenization</b>: cắt văn bản thành các mảnh (token), mỗi mảnh có một mã số (ID) trong một <b>từ điển</b> (vocabulary) cố định. Model chỉ thấy chuỗi ID — ví dụ \"Xin chào\" có thể thành [5021, 88312] — chứ không thấy chữ.",
+    "new": "Trước khi vào model text thông thường, tokenizer biến văn bản thành token IDs theo một pipeline. Ví dụ IDs giả định [7,23] có thể mã hóa hai pieces của một chuỗi; số ID chỉ có nghĩa qua artifact cụ thể, không phải một semantic coordinate. Token count và bytes/characters không cùng đơn vị; TK1 xác định rõ từng bước giữ/mất thông tin.",
+    "reason": "Mark illustrative IDs and avoid equating indices with semantics."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Kết quả: những từ rất phổ biến trở thành một token duy nhất, còn từ hiếm được ghép từ vài mảnh — nhờ vậy model xử lý được cả những từ chưa từng thấy. <b>GPT-2</b> cải tiến thành <b>byte-level BPE</b>: bắt đầu từ 256 byte thay vì ký tự, nên biểu diễn được MỌI văn bản (mọi ngôn ngữ, emoji, code) mà không bao giờ cần token \"không xác định\".",
+    "new": "BPE tạo pieces qua merges trên alphabet/corpus/normalization đã chọn. Một byte-level scheme giữ đủ 256 byte values có thể biểu diễn UTF-8 bytes của valid input nếu preprocessing/encoder không loại chúng. Điều đó giải quyết một loại unknown-symbol coverage, không tự chứng minh pipeline lossless, mọi API nhận invalid bytes hoặc model hiểu mọi ngôn ngữ. TK1/TK2 nêu conditions và source pin.",
+    "reason": "Scope byte coverage and distinguish it from language understanding."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      10,
+      "items"
+    ],
+    "old": [
+      "<b>Đếm chữ cái khó:</b> hỏi \"từ strawberry có mấy chữ r\" khó với model, vì nó thấy vài token chứ không thấy từng chữ cái.",
+      "<b>Tính toán số học dễ sai:</b> các con số bị cắt thành token không đều (ví dụ \"12345\" có thể thành \"123\" + \"45\"), khiến việc căn hàng chữ số khó hơn.",
+      "<b>Ngôn ngữ ít dữ liệu tốn token hơn:</b> tiếng Việt và nhiều ngôn ngữ khác thường cần nhiều token hơn tiếng Anh cho cùng một ý — nghĩa là tốn chi phí hơn và \"ngữ cảnh hiệu dụng\" ngắn hơn.",
+      "<b>Đánh đổi kích thước từ điển:</b> từ điển lớn hơn → chuỗi ngắn hơn, nhưng ma trận embedding (vocab × d, Bài S1) lớn hơn."
+    ],
+    "new": [
+      "<b>Đếm chữ cái:</b> subword pieces có thể che ranh giới chữ cái cần đếm; đây là một cơ chế gây khó, không là giải thích duy nhất mọi lỗi.",
+      "<b>Số học:</b> digit segmentation không đều có thể ảnh hưởng biểu diễn/căn hàng; model architecture/data/training cũng quyết định năng lực.",
+      "<b>Ngôn ngữ/domain:</b> fertility và tokens/byte phụ thuộc corpus/tokenizer/script/task; đo slices cụ thể, không nói mọi câu tiếng Việt luôn dài hơn tiếng Anh.",
+      "<b>Vocabulary budget:</b> V lớn hơn trong một recipe có thể rút ngắn sequences nhưng tăng embedding/head cost; đổi cả rules/preprocessing không cho một monotonic guarantee chung."
+    ],
+    "reason": "Scope causal and cost generalizations."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Sau khi có ID, model tra một <b>bảng embedding</b> — một ma trận kích thước (số token trong từ điển) × (số chiều $d$). Mỗi ID lấy ra đúng một hàng, chính là vector của token đó (Bài B1). Bảng này được học cùng model: qua huấn luyện, các token có nghĩa hoặc cách dùng tương tự sẽ có vector gần nhau. Nhiều model dùng chung bảng này cho cả đầu vào và đầu ra (<i>tied embeddings</i>) để tiết kiệm tham số.",
+    "new": "Embedding lookup lấy hàng của table [V,D] theo categorical IDs và có thể được train hoặc freeze. Similarity geometry phụ thuộc objective/corpus/metric; không bảo đảm mọi tokens gần nghĩa luôn có vectors gần nhau. Static rows khác contextual hidden states và pooled sentence embeddings. Weight tying dùng cùng Parameter cho input/head và cộng cả hai gradient paths; EM1–EM3 suy chi tiết.",
+    "reason": "Replace a universal semantic-neighbor interpretation with objective-dependent geometry."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      15,
+      "items"
+    ],
+    "old": [
+      "<b>OPD cần từ điển chung:</b> log-ratio $\\log\\pi_T-\\log\\pi_S$ chỉ có nghĩa khi hai mô hình cắt văn bản giống nhau (Chương 3.7). Distill giữa hai họ mô hình khác tokenizer cần thêm bước căn chỉnh từ điển — một bài toán khó.",
+      "<b>Ranh giới prompt:</b> nếu prompt kết thúc giữa một \"từ\" mà tokenizer thường gộp với ký tự tiếp theo, mô hình bị buộc sinh từ một vị trí bất thường — kết quả có thể tệ đi rõ rệt. Chat template giúp tránh vấn đề này vì prompt kết thúc bằng token đặc biệt.",
+      "<b>Token đặc biệt:</b> các token như bắt đầu/kết thúc lượt, &lt;think&gt; trong mô hình suy luận, phải được xử lý nhất quán giữa huấn luyện, sinh rollout và chấm điểm — nếu không, loss masking và trích đáp án sẽ sai.",
+      "<b>So sánh mô hình:</b> perplexity theo token phụ thuộc tokenizer; dùng bit/byte khi so sánh các mô hình khác tokenizer (Bài F8.5)."
+    ],
+    "new": [
+      "<b>Distillation:</b> token-level ratios/KL cần aligned action meanings tại aligned prefixes. Cùng V chưa đủ; permutation có thể align IDs, còn đổi boundaries cần objective/mapping khác. Text-level distillation rồi retokenize là một lựa chọn khác token-logit matching.",
+      "<b>Prompt boundary:</b> token merges/template branches có thể làm tokenize(prompt) không là prefix của tokenize(prompt+answer). Special markers có thể giúp tạo boundary nhưng không tự bảo đảm mọi renderer/API khớp; SF2/TK1 yêu cầu actual IDs/spans contract.",
+      "<b>Special tokens:</b> trusted control IDs và literal user text giống marker phải theo policy nhất quán; EOS/EOT/PAD/cleanup/decoder choices cần được lưu.",
+      "<b>So sánh:</b> per-token perplexity khác đơn vị khi tokenizer khác. BPB cần cùng text/context/normalization/termination/accounting và vẫn là scoring convention, chưa tự marginalize equivalent decoded paths."
+    ],
+    "reason": "Clarify alignment, special-policy and likelihood-unit conditions."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      16,
+      "items"
+    ],
+    "old": [
+      "BPE gộp dần cặp token phổ biến nhất; byte-level BPE biểu diễn được mọi văn bản mà không cần token \"không xác định\".",
+      "Tokenization giải thích việc đếm chữ cái khó, số học dễ sai, và vì sao một số ngôn ngữ tốn token hơn.",
+      "Trong post-training: OPD cần từ điển chung, cần xử lý ranh giới prompt và token đặc biệt nhất quán, và so sánh mô hình phải dùng bit/byte."
+    ],
+    "new": [
+      "BPE training học merge priorities; rank-based inference, WordPiece longest-match và Unigram best-path là các algorithms khác nhau.",
+      "Byte coverage và token efficiency khác semantic understanding; normalization/decoder có thể thay round-trip event.",
+      "Embedding geometry phụ thuộc objective/context/metric. Post-training giữ đúng action/prefix contract; compare models cần khai báo canonical/text events và units."
+    ],
+    "reason": "Align summary with new distinctions."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao on-policy distillation giữa hai họ mô hình có tokenizer khác nhau lại khó?",
+      "opts": [
+        "Vì chúng dùng GPU khác nhau",
+        "Vì log-ratio giữa teacher và student chỉ có nghĩa khi hai mô hình cắt văn bản thành cùng các token",
+        "Vì teacher quá lớn",
+        "Vì không có reward"
+      ],
+      "a": 1,
+      "exp": "Cần căn chỉnh từ điển trước khi so xác suất theo từng token."
+    },
+    "new": {
+      "q": "Vì sao on-policy distillation giữa hai họ mô hình có tokenizer khác nhau lại khó?",
+      "opts": [
+        "Vì chúng dùng GPU khác nhau",
+        "Vì token-level ratios/KL cần cùng ý nghĩa hành động và aligned prefixes; tokenizers có thể khác mappings/boundaries",
+        "Vì teacher quá lớn",
+        "Vì không có reward"
+      ],
+      "a": 1,
+      "exp": "Cùng vocabulary size chưa đủ. Có thể align một permutation rõ; text-level distillation/retokenization là objective khác và không bị tuyên bố bất khả thi."
+    },
+    "reason": "Scope the difficulty to token-level comparison, not all distillation."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Vì sao byte-level BPE (GPT-2) không cần token \"không xác định\"?",
+      "opts": [
+        "Vì từ điển vô hạn",
+        "Vì bắt đầu từ 256 byte nên mọi văn bản đều biểu diễn được",
+        "Vì bỏ qua ký tự lạ",
+        "Vì chỉ hỗ trợ tiếng Anh"
+      ],
+      "a": 1,
+      "exp": "Mọi chuỗi đều là một dãy byte, nên luôn có cách tách."
+    },
+    "new": {
+      "q": "Một byte-level scheme giữ đủ 256 byte values biểu diễn valid UTF-8 input nhờ đâu, khi preprocessing không loại thông tin?",
+      "opts": [
+        "Vì từ điển vô hạn",
+        "Vì mỗi byte đều có atomic representation, rồi có thể gộp theo rules",
+        "Vì bỏ qua ký tự lạ",
+        "Vì chỉ hỗ trợ tiếng Anh"
+      ],
+      "a": 1,
+      "exp": "Đây là coverage của bytes dưới assumptions đã nêu, không bảo đảm mọi API chấp nhận invalid bytes hoặc model hiểu mọi nội dung."
+    },
+    "reason": "State byte-coverage assumptions in the quiz event."
+  },
+  {
+    "lesson_id": "b-token",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Vì sao model hay đếm sai số chữ cái trong một từ?",
+      "opts": [
+        "Vì model không biết chữ cái",
+        "Vì model nhìn thấy token (mảnh từ), không nhìn thấy từng chữ cái riêng lẻ",
+        "Vì từ quá dài",
+        "Vì thiếu GPU"
+      ],
+      "a": 1,
+      "exp": "Thông tin chữ cái bị \"gói\" bên trong token, model phải suy luận gián tiếp."
+    },
+    "new": {
+      "q": "Một cơ chế tokenization có thể làm đếm chữ cái khó hơn là gì?",
+      "opts": [
+        "Vì model không biết chữ cái",
+        "Subword pieces có thể gói nhiều chữ cái, nên target counting boundaries không trùng token boundaries",
+        "Vì từ quá dài",
+        "Vì thiếu GPU"
+      ],
+      "a": 1,
+      "exp": "Đây là một representational difficulty có thể góp phần; không suy mọi counting error chỉ do tokenizer hoặc model không có thông tin chữ cái."
+    },
+    "reason": "Avoid a single-cause explanation of counting errors."
+  }
+]

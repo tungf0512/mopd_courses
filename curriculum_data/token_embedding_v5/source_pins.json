@@ -1,0 +1,57 @@
+{
+  "read_date": "2026-12-03",
+  "execution": "SOURCE_TEXT_ONLY_NO_UPSTREAM_IMPORT_OR_MODEL_EXECUTION",
+  "repositories": [
+    {
+      "repository": "https://github.com/openai/tiktoken",
+      "commit": "79dc2c0533685b893616c78160b5d9e40876e724",
+      "files": [
+        {
+          "path": "tiktoken/_educational.py",
+          "url": "https://github.com/openai/tiktoken/blob/79dc2c0533685b893616c78160b5d9e40876e724/tiktoken/_educational.py",
+          "sections": [
+            {
+              "lines": [
+                83,
+                115
+              ],
+              "purpose": "Educational bpe_encode: concatenated adjacent bytes, minimum rank and leftmost tie handling."
+            },
+            {
+              "lines": [
+                119,
+                185
+              ],
+              "purpose": "Educational bpe_train: byte alphabet, chunking, weighted adjacent counts and non-overlapping merge pass."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/google-research/bert",
+      "commit": "eedf5716ce1268e56f0a50264a88cafad334ac61",
+      "files": [
+        {
+          "path": "tokenization.py",
+          "url": "https://github.com/google-research/bert/blob/eedf5716ce1268e56f0a50264a88cafad334ac61/tokenization.py#L300-L360",
+          "sections": [
+            {
+              "lines": [
+                300,
+                360
+              ],
+              "purpose": "WordpieceTokenizer inference on pre-tokenized words: greedy longest-match-first, continuation marker and whole-word unknown/length-limit behavior."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Selected educational/inference source text only; no production Rust/core tokenizer audit.",
+    "BERT inference does not specify or prove a WordPiece training algorithm.",
+    "No upstream Python module, tokenizer runtime, weights or model was loaded.",
+    "Pins do not lock dependencies or certify runtime equivalence with the finite symbolic labs."
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "snapshot": "v5-token-embedding-2026-12-03",
+  "read_date": "2026-12-03",
+  "primary_readings": [
+    {
+      "url": "https://www.unicode.org/reports/tr15/tr15-58.html",
+      "scope": "UAX15 revision 58: canonical/compatibility equivalence, normalization forms and information-preservation conditions. Long-stable Vietnamese and circled-digit examples; no full normalizer conformance claim."
+    },
+    {
+      "url": "https://www.unicode.org/reports/tr29/tr29-49.html",
+      "scope": "UAX29 revision 49: grapheme/text boundary units and conformance/profile scope. Lab is not a grapheme segmenter."
+    },
+    {
+      "url": "https://aclanthology.org/P16-1162.pdf",
+      "scope": "Section 3.2: weighted symbol-pair training/merging for subword BPE. No claim that every byte BPE variant has identical boundary/overlap semantics."
+    },
+    {
+      "url": "https://aclanthology.org/P18-1007.pdf",
+      "scope": "Sections 3.2–3.4: unigram segmentation product, Viterbi, marginal-likelihood/EM framing and subword regularization. Fixed-q DP and posterior-count fixtures are own derivations, not full vocabulary training."
+    },
+    {
+      "url": "https://aclanthology.org/D18-2012.pdf",
+      "scope": "SentencePiece system/model choices and section 3.4 normalization. Current artifacts must be inspected separately; do not infer every implementation performs identical full normalization from the historical paper."
+    },
+    {
+      "url": "https://arxiv.org/html/1310.4546v1",
+      "scope": "Sections 2/2.2: Skip-gram full context softmax and negative sampling, including distinction from NCE. Population scalar optimum and basis-change geometry are own derivations under stated assumptions."
+    },
+    {
+      "url": "https://arxiv.org/html/1908.10084v1",
+      "scope": "Sections 3–4: sentence representation pooling, task objectives and STS/evaluation scope; no reproduction of benchmark numbers."
+    },
+    {
+      "url": "https://arxiv.org/html/2104.08821v2",
+      "scope": "Sections 2–3: contrastive candidate-set objective and unsupervised dropout positive views; no universal pooling or negative-sampling guarantee."
+    },
+    {
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Embedding.html",
+      "scope": "Versioned API: lookup shape, padding_idx path, scale_grad_by_freq, sparse and max_norm in-place behavior. Shared-head/optimizer caveats follow graph reasoning, not a universal row-freeze promise."
+    },
+    {
+      "url": "https://huggingface.co/docs/tokenizers/pipeline",
+      "scope": "Official pipeline documentation: normalization, pre-tokenization, model and post-processing roles. Mutable documentation read as text; no API execution."
+    }
+  ],
+  "implementation_pins": "source_pins.json",
+  "own_derivations": [
+    "Weighted BPE and rank/longest-prefix counterexample.",
+    "Fixed-q lattice evidence/posterior/expected counts; canonical-path versus decoded-text complete-event likelihood and BPB.",
+    "Lookup scatter-add, dense output gradients, ID permutation and vocabulary support expansion.",
+    "SGNS population scalar optimum/derivatives and untied bilinear coordinate invariance.",
+    "Masked pooling, contrastive score partials, normalized metric identity and retrieval denominators."
+  ],
+  "verification_limit": "Selected primary passages and source branches plus analytic review. No exhaustive scientific certification, tokenizer conformance, lab execution, neural training, runtime rendering or benchmark reproduction."
+}
