@@ -1,0 +1,14 @@
+{
+  "snapshot": "v5-kl-free-opd-2026-12-04",
+  "html_sha256": "ebb9b33ed435ea83a8dbbd1d63f5a48bd3dabebeeac71359bbebee1e0a735625",
+  "static_review": {
+    "python_files_ast_parsed": 3,
+    "inline_scripts_syntax_compiled": 1,
+    "authoring_ids_links_quiz_indices_inspected": true
+  },
+  "test_execution": "NOT_RUN_AT_USER_REQUEST",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "paper_experiments": "NOT_REPRODUCED",
+  "git_publish": "NOT_REQUESTED"
+}

@@ -4,7 +4,7 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **225 trang nội dung**, bộ đếm **223 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Xem [rà soát mới nhất](docs/INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md).
+Bản v5 hiện có **226 trang nội dung**, bộ đếm **224 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 
 Đợt Information Theory thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt**, cùng 35 field/object edits có guard trong F2/KL/U4. Nội dung nối coding/joint/conditional information với proper log-loss, support/divergences/variational/continuous/sequence identities và đo lường. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 

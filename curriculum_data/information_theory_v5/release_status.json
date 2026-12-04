@@ -36,5 +36,6 @@
   "source_review": "Selected primary information-theory notes,papers and versioned PyTorch2.15 documentation were read. Finite coding/probability/geometry/variational/measurement records were authored;no exhaustive scientific certification,all-backend audit or experiment reproduction.",
   "api_contracts": "api_contracts.json",
   "dependency_limit": "New labs and corrected F2/KL helpers use standard library;no dependencies installed. References do not constitute a runtime/environment lock.",
-  "previous_pass_reports_apply_to": "Their original snapshots only;not this Information Theory/Entropy/Cross-Entropy/KL update."
+  "previous_pass_reports_apply_to": "Their original snapshots only;not this Information Theory/Entropy/Cross-Entropy/KL update.",
+  "superseded_by": "v5-kl-free-opd-2026-12-04"
 }

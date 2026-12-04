@@ -173,10 +173,10 @@
       "Không có artifact để xác nhận đã đọc PDF ghi chú cá nhân."
     ],
     "instructional_words_before": 387,
-    "instructional_words_after": 2028,
+    "instructional_words_after": 2052,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -282,6 +282,10 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
     }
   },
   {
@@ -4923,7 +4927,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1226,
+    "instructional_words_after": 1250,
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
@@ -4931,13 +4935,17 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
     "sampling_decoding_update": {
       "snapshot": "v5-sampling-decoding-2026-12-03",
       "scope": "Sequence/EOS/categorical laws; decoder transforms/search/constraints; candidate decisions,speculative correction and behavior/evaluation contracts. No tests, browser, labs or training executed.",
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
     }
   },
   {
@@ -4947,7 +4955,7 @@
     "expanded": true,
     "correction_count": 0,
     "needs_depth": false,
-    "instructional_words_after": 1004,
+    "instructional_words_after": 1028,
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
@@ -4955,7 +4963,11 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
+    }
   },
   {
     "id": "kd-contracts",
@@ -5011,10 +5023,10 @@
     "prose_words_before": 1267,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1267,
-    "instructional_words_after": 1530,
+    "instructional_words_after": 1554,
     "expanded": true,
     "correction_count": 14,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
@@ -5027,6 +5039,10 @@
       "guarded_corrections": 39,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
     }
   },
   {
@@ -5042,10 +5058,10 @@
     "prose_words_before": 1354,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1354,
-    "instructional_words_after": 1219,
+    "instructional_words_after": 1243,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
     "rlvr_update": {
       "snapshot": "v5-rlvr-2026-12-02",
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
@@ -5072,6 +5088,10 @@
       "guarded_corrections": 13,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
     }
   },
   {
@@ -5127,17 +5147,35 @@
     "prose_words_before": 1825,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1825,
-    "instructional_words_after": 1820,
+    "instructional_words_after": 1844,
     "expanded": true,
     "correction_count": 8,
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
     "distillation_update": {
       "snapshot": "v5-distillation-foundations-2026-12-02",
       "scope": "Distillation foundations: objectives/estimators, teacher mixtures, scoring contracts and capacity projections; guarded OPD/MOPD corrections. No test suite, browser, labs or training executed.",
       "guarded_corrections": 34,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
     }
+  },
+  {
+    "id": "paper-kl-free-opd",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 6964,
+    "kl_free_opd_update": {
+      "snapshot": "v5-kl-free-opd-2026-12-04",
+      "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
+    },
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering."
   },
   {
     "id": "mimo",

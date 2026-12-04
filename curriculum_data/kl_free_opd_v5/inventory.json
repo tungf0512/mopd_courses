@@ -1,0 +1,18 @@
+{
+  "snapshot": "v5-kl-free-opd-2026-12-04",
+  "navigation_entries": 228,
+  "content_pages": 226,
+  "quiz_lessons": 224,
+  "new_lesson_ids": [
+    "paper-kl-free-opd"
+  ],
+  "new_lesson_teaching_words": 6964,
+  "new_quiz_questions": 14,
+  "new_studio_prompts": 3,
+  "embedded_python_examples": 252,
+  "standalone_lab_scripts": 126,
+  "embedded_gpu_scripts": 28,
+  "video_count": 15,
+  "video_mapped_lessons": 43,
+  "video_placements": 48
+}

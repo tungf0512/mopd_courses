@@ -1,0 +1,27 @@
+{
+  "read_date": "2026-12-04",
+  "source": "User-provided PDF;28 pages;anonymous ICLR2027 under-review header",
+  "pdf_sha256": "e9d687f55aec1c617160106e95fa959270f2b4c8c773c2599245afee167fd485",
+  "primary_public_record": "https://arxiv.org/abs/2609.33791",
+  "public_record_scope": "Title/abstract/code pointer verified;HTML v1 inspected and has different appendix ordering/content from supplied PDF. Numerical claims and appendix numbering follow supplied PDF.",
+  "selected_sections_read": [
+    "Sections3–7",
+    "Tables1–4",
+    "AppendicesA–F",
+    "AppendixG/Table11",
+    "AppendixH/I/J discussion"
+  ],
+  "visual_pages_inspected": [
+    3,
+    5,
+    24
+  ],
+  "claim_limits": [
+    "No claim of conference acceptance",
+    "Benchmarks are reported paper results;not reproduced",
+    "Avg@8 is not pass@8 or eight training seeds",
+    "Fixed-prefix gradient distinct from complete occupancy derivative",
+    "TV identity,probability tangent,occupancy counterexample and worked exercises are separately derived teaching extensions",
+    "Authors code linked;implementation not audited or run"
+  ]
+}

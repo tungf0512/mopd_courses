@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **227 mục điều hướng**, gồm **225 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **228 mục điều hướng**, gồm **226 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 223 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD5, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8 và IT1–IT9.
+- Bộ đếm hiện dùng 224 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8 và IT1–IT9.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -39,7 +39,7 @@ Thêm VR1–VR6 với objective, verifier, recipe/dữ liệu, estimator, rollou
 
 ## Nền tảng distillation, OPD/MOPD — 02/12/2026
 
-Thêm **KD1–KD5** về soft targets/temperature, OPD gradients và sparse losses, arithmetic/geometric teacher pooling, hợp đồng chấm rollout, capacity và transfer. Có **5 lab CPU, 20 câu quiz, 15 prompt** và 75 chỉnh sửa có guard trong OPD/MOPD cùng các mục nguồn liên quan. Snapshot đợt này có 147 trang nội dung/145 bài có quiz; video được gắn vào 38 bài. Đã build và kiểm cú pháp, không chạy test/lab. [Báo cáo và nguồn đối chiếu](DISTILLATION_FUNDAMENTALS_AUDIT.md).
+Thêm **KD1–KD6** về soft targets/temperature, OPD gradients và sparse losses, arithmetic/geometric teacher pooling, hợp đồng chấm rollout, capacity và transfer. Có **5 lab CPU, 20 câu quiz, 15 prompt** và 75 chỉnh sửa có guard trong OPD/MOPD cùng các mục nguồn liên quan. Snapshot đợt này có 147 trang nội dung/145 bài có quiz; video được gắn vào 38 bài. Đã build và kiểm cú pháp, không chạy test/lab. [Báo cáo và nguồn đối chiếu](DISTILLATION_FUNDAMENTALS_AUDIT.md).
 
 ## Nền tảng PPO/GRPO — 03/12/2026
 
@@ -114,3 +114,9 @@ Thêm **SD1–SD8** về sequence law/EOS/caps, categorical/CDF/Gumbel, temperat
 ## Nền tảng Information Theory, Entropy, Cross-Entropy và KL — 03/12/2026
 
 Thêm **IT1–IT9** về coding/units, joint/conditional entropy/MI, proper log-loss/targets, support/Gibbs/TV, JS/f-divergence/Fisher, variational/Gibbs/ELBO, differential entropy/precision, sequence occupancy/rate và estimation/numerics/API/dynamics. Có **9 lab CPU, 36 quiz, 27 prompt**, 35 field/object edits có guard trong F2/KL/U4. Snapshot mới có **225 trang nội dung/223 bài có quiz, 251 code examples, 28 GPU scripts và 125 labs**. Đã build/kiểm cú pháp; không chạy test/lab/browser/Torch/Monte Carlo hoặc training. [Audit và nguồn đối chiếu](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md).
+
+## Paper study BinaryOPD/C-MOPD · 2026-12-04
+
+Thêm **KD6** sau MOPD: fixed-prefix gradients, sign rewards, high-disagreement ablations, C-MOPD veto, reported results và limitations; 14 quiz, 3 studio prompts, một lab. Snapshot hiện có **226 trang nội dung/224 bài có quiz, 252 code examples và 126 labs**. Đã build và kiểm cú pháp; chưa chạy test/lab/browser hoặc reproduction. [Báo cáo bài học](KL_FREE_OPD_PAPER_LESSON.md).
+
+KD6 đã được làm sâu với năm worked examples, occupancy counterexample, pseudocode, ablation/baseline analysis và các bài bắt lỗi có lời giải; xem báo cáo KD6 để biết phạm vi.
