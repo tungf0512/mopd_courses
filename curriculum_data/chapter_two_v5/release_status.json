@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-two-grpo-2026-12-09",
+  "html_sha256": "e1909164fcc9fd371b2f26e68dd15ddf0c43fb1fe3712a0af280a6728fe0bedf",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-three-opd-2026-12-09"
+}

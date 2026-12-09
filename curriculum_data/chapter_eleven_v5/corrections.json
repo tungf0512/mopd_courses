@@ -1,0 +1,267 @@
+[
+  {
+    "lesson_id": "summary",
+    "path": [
+      "lede"
+    ],
+    "old": "Năm mô hình rất khác nhau, nhưng cùng đáp xuống một lõi thuật toán. Đây là bức tranh lớn — và bài kiểm tra tổng.",
+    "new": "Từ feedback và objective tới một claim có thể kiểm chứng: chọn phương pháp, kiểm điều kiện toán, xác nhận retention và giữ model-selection history."
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Tổng hợp khóa học bằng một bản đồ quyết định có điều kiện: chọn dữ liệu, supervision, objective và phép đo phù hợp, rồi kiểm tra năng lực nào được giữ hoặc mất.",
+      "learn": [
+        "Phân biệt sampling distribution, objective và gradient estimator.",
+        "So sánh các thiết kế teacher/routing/budget theo cùng protocol thay vì theo một điểm số.",
+        "Dựng một thí nghiệm nhỏ, có falsifier và giới hạn kết luận rõ ràng."
+      ],
+      "pre": "F1–F4, R1–R14, Chương 2–6; chọn case study phù hợp.",
+      "next": "MR9/MR10 và D5 cho nghiên cứu độc lập."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Chương kết nối foundations với research decisions: chọn supervision khả thi, viết objective/estimator/optimizer contracts, rồi đánh giá improvements và retention theo population, margins, cost và selection protocol. Bài phân biệt finite mathematical certificate với source facts và empirical evidence.",
+      "learn": [
+        "Chọn candidate methods từ feedback/interface thật, không xếp hạng chỉ bằng algorithm label.",
+        "Dẫn xuất reward–KL gap identity và giới hạn support/student family của finite optimum.",
+        "Phân biệt point score, practical retention/equivalence và uncertainty đúng experimental unit.",
+        "Giữ validation/test/search/early-stopping history để kết luận không vượt evidence."
+      ],
+      "pre": "Chương1–10; MR2–MR5/MR8/MR9, CS1/CS2 và NE1.",
+      "next": "SY1 về retention evidence; SY2 về selection validity; MR10/D5 cho capstone."
+    }
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Một thí nghiệm có ích đổi một thành phần đã được xác định: chẳng hạn giữ nguyên prompts, teacher, optimizer và tổng token rồi chỉ đổi loss reduction. Ghi cả accuracy từng domain, total tokens, số teacher queries, wall time và uncertainty. Nếu không thể khóa mọi trục chi phí, báo các trục riêng thay vì dùng một từ “matched compute” che đi khác biệt. Khi thí nghiệm không phân biệt được hai giả thuyết, kết quả chưa đủ để chọn cơ chế giải thích.",
+    "new": "Chốt component/recipe estimand và primary budget axis trước comparison; một full on-policy change có thể kéo theo collection-law changes nên không luôn khóa đồng thời mọi exposure. Báo task vector, generated/retained tokens, teacher/scorer work, elapsed time và uncertainty theo appropriate units. CS1/NE1 đặt budget/comparator contracts, SY1/SY2 thêm practical margins và selection scope."
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Chọn một câu hỏi hẹp, một baseline mạnh và setting nhỏ vẫn giữ cơ chế muốn nghiên cứu. Chạy sanity checks trước khi đầu tư vào mô hình lớn. Lab NumPy cho phép kiểm tra đẳng thức, dấu gradient và loss reduction; GPU labs là hướng dẫn triển khai cần đối chiếu phiên bản thư viện, hardware, dataset và checkpoint. Một đoạn mã có cú pháp đúng không chứng minh nó đã chạy trên server B300 hoặc tái lập benchmark của paper.",
+    "new": "Chọn setting nhỏ vẫn giữ mechanism; làm source/algebra/fixed-batch checks trước khi đầu tư model runs. Syntax-only evidence, finite mathematical oracles và measured model behavior là các products khác nhau. GPU recipes cần matching versions/data/hardware contracts; một successful build không chứng minh lab đã chạy hoặc tái lập authors’ results."
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      20
+    ],
+    "old": {
+      "t": "code",
+      "title": "Tự kiểm nghiệm categorical reward–KL optimum",
+      "lang": "Python / NumPy",
+      "prompt": "<p>Tự tính p*, KL và objective cho q=[0,5;0,5], R=[1;0], β=1. Kiểm tra nghiệm với một lưới xác suất rồi đổi reward hoặc β.</p>",
+      "solution": "import numpy as np\n\nq = np.array([0.5, 0.5])\nreward = np.array([1.0, 0.0])\nbeta = 1.0\nweights = q * np.exp(reward / beta)\np_star = weights / weights.sum()\n\n\ndef objective(p):\n    p = np.asarray(p)\n    return float(p @ reward - beta * np.sum(p * np.log(p / q)))\n\n\nkl = np.sum(p_star * np.log(p_star / q))\nassert np.allclose(p_star, [0.7310585786, 0.2689414214])\nassert np.isclose(kl, 0.1109440717)\nassert np.isclose(objective(p_star), 0.6201145070)\nassert objective(p_star) > objective(q)\nfor probability in np.linspace(0.001, 0.999, 1001):\n    assert objective([probability, 1 - probability]) <= objective(p_star) + 1e-12\nprint('p*', p_star, 'KL', kl, 'objective', objective(p_star))\n# This fixed-context numerical check is not a sequence-policy-gradient theorem.\n",
+      "explain": "Giữ q dương, β>0 và cùng một context. Không suy rộng việc nghiệm đóng đúng sang mọi estimator sequence hoặc mọi reward model."
+    },
+    "new": {
+      "t": "code",
+      "title": "Reward–KL optimum và exact gap identity tại fixed context",
+      "lang": "Python · standard library",
+      "prompt": "<p>Tính p*,logZ,J(p) và gapβKL(p||p*) cho q=[.5,.5],R=[1,0],β=1. Thay candidate p và giải thích vì sao zero mass term cần convention đúng.</p>",
+      "solution": "\"\"\"Fixed-context Gibbs optimum and exact-arithmetic gap identity illustrated in floats.\n\nStandard-library finite fixture; no model, optimizer, grid search or benchmarks.\n\"\"\"\nfrom math import exp, log, inf\n\n\ndef kl(p, q):\n    total = 0.0\n    for pv, qv in zip(p, q):\n        if pv == 0:\n            continue  # 0 log(0/q) = 0 on its limiting convention.\n        if qv == 0:\n            return inf\n        total += pv * log(pv / qv)\n    return total\n\n\nq, reward, beta = [.5, .5], [1.0, 0.0], 1.0\nlog_weights = [log(qv) + rv / beta for qv, rv in zip(q, reward)]\noffset = max(log_weights)\nscaled = [exp(value - offset) for value in log_weights]\nz_scaled = sum(scaled)\np_star = [value / z_scaled for value in scaled]\nlog_z = offset + log(z_scaled)\noptimal_value = beta * log_z\n\nfor p in [q, [.8, .2], p_star, [1.0, 0.0]]:\n    objective = sum(pv * rv for pv, rv in zip(p, reward)) - beta * kl(p, q)\n    gap = optimal_value - objective\n    certificate = beta * kl(p, p_star)\n    print(p, \"J\", objective, \"gap\", gap, \"beta*KL(p||p*)\", certificate)\n# p* about [.731059,.268941], J* about .620115.\n# Equality is algebraic under the given finite-support assumptions; printed\n# arithmetic may differ by rounding. It is not an LLM optimizer convergence proof.\n",
+      "explain": "Stable finite-support analytic fixture; gap identity được dẫn xuất trong bài, printed arithmetic có rounding. Chưa chạy trong đợt authoring; không phải proof optimizer/LLM convergence hoặc measured transfer."
+    }
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      21,
+      "items"
+    ],
+    "old": [
+      "Phân tách distribution, feedback, objective, estimator và optimizer.",
+      "Teacher, router và reward cần được đánh giá dưới điều kiện và chi phí đã công bố.",
+      "Tự kiểm bằng ví dụ mới, code và thí nghiệm có khả năng phản chứng; quiz không chứng nhận mastery."
+    ],
+    "new": [
+      "Chọn methods theo available feedback, event/support/interface và intended objective; sampler/estimator/optimizer là các contracts riêng.",
+      "Reward–KL gap identity chứng nhận fixed-context simplex optimum dưới assumptions, không chứng minh restricted model family hoặc on-policy optimizer đạt nó.",
+      "Preservation cần population/comparator/margins và uncertainty; no significant difference chưa là equivalence.",
+      "Validation/teacher/checkpoint/metric selection là một phần procedure; report confirmation, campaign cost và limitations.",
+      "SY1/SY2 nối practical evidence với capstone. Quiz/self-confidence không chứng nhận mastery hoặc empirical reproduction."
+    ]
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      22,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Generalized Knowledge Distillation — on-policy states và divergence choices",
+        "u": "https://arxiv.org/abs/2306.13649"
+      },
+      {
+        "t": "Proximal Policy Optimization Algorithms",
+        "u": "https://arxiv.org/abs/1707.06347"
+      },
+      {
+        "t": "Evaluating Large Language Models Trained on Code — pass@k",
+        "u": "https://arxiv.org/abs/2107.03374"
+      },
+      {
+        "t": "Learning and Transfer — National Research Council",
+        "u": "https://www.nationalacademies.org/read/9853/chapter/6"
+      },
+      {
+        "t": "Direct Preference Optimization — derivation of the reward–KL optimal policy",
+        "u": "https://arxiv.org/abs/2305.18290"
+      }
+    ],
+    "new": [
+      {
+        "t": "Generalized Knowledge Distillation — on-policy states và divergence choices",
+        "u": "https://arxiv.org/abs/2306.13649"
+      },
+      {
+        "t": "Proximal Policy Optimization Algorithms",
+        "u": "https://arxiv.org/abs/1707.06347"
+      },
+      {
+        "t": "Evaluating Large Language Models Trained on Code — pass@k",
+        "u": "https://arxiv.org/abs/2107.03374"
+      },
+      {
+        "t": "Learning and Transfer — National Research Council",
+        "u": "https://www.nationalacademies.org/read/9853/chapter/6"
+      },
+      {
+        "t": "Direct Preference Optimization — derivation of the reward–KL optimal policy",
+        "u": "https://arxiv.org/abs/2305.18290"
+      },
+      {
+        "t": "Lakens · Equivalence tests and prespecified bounds",
+        "u": "https://doi.org/10.1177/1948550617697177"
+      },
+      {
+        "t": "NIST · Bonferroni simultaneous confidence coverage",
+        "u": "https://itl.nist.gov/div898/handbook/prc/section4/prc473.htm"
+      },
+      {
+        "t": "Dwork et al. · Adaptive data analysis and holdout reuse",
+        "u": "https://proceedings.neurips.cc/paper_files/paper/2015/hash/bad5f33780c42f2588878a9d07405083-Abstract.html"
+      }
+    ]
+  },
+  {
+    "lesson_id": "summary",
+    "path": [
+      "blocks",
+      23,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Hai hệ thống cùng dùng student rollouts có bắt buộc tối ưu cùng objective/gradient không?",
+        "opts": [
+          "Có, on-policy quyết định mọi thứ",
+          "Không; còn divergence, feedback, estimator và detach choices",
+          "Chỉ nếu có nhiều teacher",
+          "Chỉ khác số GPU"
+        ],
+        "a": 1,
+        "exp": "Phân phối dữ liệu không quyết định duy nhất objective hay estimator."
+      },
+      {
+        "q": "Trong ví dụ q=[0,5;0,5], R=[1;0], β=1, p* của action đầu xấp xỉ bao nhiêu?",
+        "opts": [
+          "0,5",
+          "0,269",
+          "0,731",
+          "1 trong mọi trường hợp"
+        ],
+        "a": 2,
+        "exp": "p*(a1)=e/(e+1); đây là nghiệm categorical với reward và teacher đã cho."
+      },
+      {
+        "q": "Expected reward của p* cao hơn teacher có chứng minh student vượt mọi năng lực teacher không?",
+        "opts": [
+          "Có",
+          "Không; chỉ metric và assumptions của bài toán đã xét",
+          "Có nếu reward nhị phân",
+          "Có nếu loss giảm"
+        ],
+        "a": 1,
+        "exp": "Reward có thể sai hoặc chỉ đo một phần task; không suy rộng sang mọi năng lực."
+      },
+      {
+        "q": "Bằng chứng nào mạnh hơn cảm giác đã hiểu sau khi đọc?",
+        "opts": [
+          "Đọc lại thật nhanh",
+          "Tăng tự tin lên100%",
+          "Giải ví dụ mới và kiểm tra bằng code hoặc thí nghiệm phản chứng",
+          "Đếm số trang đã mở"
+        ],
+        "a": 2,
+        "exp": "Sản phẩm độc lập giúp kiểm tra điều kiện, tính toán và transfer."
+      }
+    ],
+    "new": [
+      {
+        "q": "Chỉ có text từ API teacher có đủ tính selected-token log-ratio teacher/student?",
+        "opts": [
+          "Có luôn",
+          "Chưa; teacher probability interface không được quan sát chỉ từ text",
+          "Chỉ cần đổi tokenizer",
+          "Có nếu teacher lớn"
+        ],
+        "a": 1,
+        "exp": "Method feasibility phải theo feedback/events thật; text sampling và probability access có estimators khác."
+      },
+      {
+        "q": "Vớiβ>0,qpositive,finite reward, gapJ*−J(p) bằng gì?",
+        "opts": [
+          "KL(p||q) luôn",
+          "0cho mọip",
+          "βKL(p||p*) trong fixed-context simplex problem",
+          "Benchmark accuracy gap"
+        ],
+        "a": 2,
+        "exp": "J(p)=βlogZ−βKL(p||p*); sequence/parametric optimizer còn conditions riêng."
+      },
+      {
+        "q": "Không rejectΔ=0 có tự chứng minh practical retention?",
+        "opts": [
+          "Có",
+          "Không; cần margin và informative evidence theo đúng claim",
+          "Có nếu estimate0",
+          "Có nếu nhiều tokens"
+        ],
+        "a": 1,
+        "exp": "Weak power hoặc wide uncertainty có thể làm inconclusive; SY1 tách noninferiority/equivalence."
+      },
+      {
+        "q": "Selected checkpoint score trên validation có tự là independent confirmation?",
+        "opts": [
+          "Có",
+          "Chỉ cần no gradient",
+          "Không; selection history và independent test protocol cần giữ rõ",
+          "Có nếu bestseed"
+        ],
+        "a": 2,
+        "exp": "Test access/adaptivity định nghĩa evidence; tên file hoặc no-gradient chưa loại selection bias."
+      }
+    ]
+  }
+]

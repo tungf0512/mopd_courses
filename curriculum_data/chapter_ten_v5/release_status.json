@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-ten-kimi-2026-12-09",
+  "html_sha256": "6f3d1a934cc3e58789bc27838540551de6dae743c22ffa3415bf122fdcf42598",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-eleven-synthesis-2026-12-09"
+}

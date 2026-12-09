@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
+  "reviewed_existing_lessons": 26,
+  "expanded_existing_lessons": 15,
+  "corrected_only_existing_lessons": [],
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "ne-efficiency",
+    "ne-scheduling"
+  ],
+  "new_lesson_teaching_words": {
+    "ne-efficiency": 1243,
+    "ne-scheduling": 1267
+  },
+  "new_quiz_questions": 12,
+  "new_studio_prompts": 6,
+  "guarded_field_edits": 26,
+  "guarded_diagram_text_edits": 1,
+  "navigation_entries": 251,
+  "content_pages": 249,
+  "quiz_lessons": 247,
+  "embedded_python_examples": 277,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 151
+}

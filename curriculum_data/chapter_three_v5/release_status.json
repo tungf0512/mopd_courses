@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-three-opd-2026-12-09",
+  "html_sha256": "d86c166ff69c9b15a8b8dea5dfbdf92185ef761370947ef2c318f3abb1d174a0",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-four-kl-2026-12-09"
+}

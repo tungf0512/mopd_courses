@@ -1,0 +1,1283 @@
+{
+  "snapshot": "v5-chapter-one-foundations-2026-12-09",
+  "scope": "Bài số 1, toàn cụm F1–F8 và bài nối từ N1/FW đến B7/CL3. Roadmap được cập nhật để dẫn người học.",
+  "decisions": {
+    "expanded_in_place": "Thêm ví dụ, dẫn xuất hoặc hợp đồng vào chính bài có ID đã có.",
+    "retain_existing": "Đã có cơ chế, giả định và ví dụ tại mức bài này hoặc trong nhánh được dẫn; tránh nhân đôi nội dung."
+  },
+  "groups": [
+    {
+      "area": "Post-training và quy trình học",
+      "range": "N1–N6, FW1–FW3 và bài số 1",
+      "lessons": [
+        {
+          "id": "n-ml",
+          "chapter": "N1",
+          "title": "Machine Learning cơ bản: dữ liệu, mô hình, loss và tối ưu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn thành phần của mọi bài toán học máy",
+            "Hồi quy tuyến tính: đường thẳng khớp nhất",
+            "Gradient descent: đi xuống dốc từng bước"
+          ],
+          "words_before": 1036,
+          "words_after": 1185,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Từ xác suất dự đoán đến quyết định có chi phí"
+          ]
+        },
+        {
+          "id": "n-dl",
+          "chapter": "N2",
+          "title": "Deep Learning cơ bản: nơ-ron, MLP, CNN, RNN và vì sao Transformer thắng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "MLP và vì sao cần phi tuyến",
+            "Hàm kích hoạt",
+            "CNN: tận dụng cấu trúc không gian của ảnh"
+          ],
+          "words_before": 1353,
+          "words_after": 1519,
+          "guarded_edits": 0,
+          "new_sections": [
+            "So inductive bias trên một phép tính có shape"
+          ]
+        },
+        {
+          "id": "n-moe",
+          "chapter": "N3",
+          "title": "Mixture of Experts thực hành: fine-grained, shared expert và cài đặt từ đầu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Expert chia nhỏ (fine-grained) và expert dùng chung (shared)",
+            "Những chi tiết giúp router ổn định",
+            "Cài đặt: gửi đi – tính – gom lại"
+          ],
+          "words_before": 882,
+          "words_after": 1039,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Dispatch, capacity và combine trên bốn tokens"
+          ]
+        },
+        {
+          "id": "n-diff",
+          "chapter": "N4",
+          "title": "Diffusion thực hành: DDPM, flow matching và classifier-free guidance",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "DDPM: huấn luyện và lấy mẫu",
+            "Lấy mẫu nhanh hơn và góc nhìn \"score\"",
+            "Flow matching: đi đường thẳng"
+          ],
+          "words_before": 1024,
+          "words_after": 1144,
+          "guarded_edits": 6,
+          "new_sections": [
+            "Một bước nhiễu Gaussian với các đại lượng có thể kiểm"
+          ]
+        },
+        {
+          "id": "n-llm",
+          "chapter": "N5",
+          "title": "LLM từ đầu: một GPT nhỏ, huấn luyện trọn vẹn trên GPU",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Công thức xác suất",
+            "Kiến trúc decoder-only, từ đầu tới cuối",
+            "Vòng đời của một LLM thật"
+          ],
+          "words_before": 1306,
+          "words_after": 1451,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Chẩn đoán mini-GPT từ batch tới likelihood"
+          ]
+        },
+        {
+          "id": "n-reason",
+          "chapter": "N6",
+          "title": "Reasoning LLM: từ chain-of-thought tới mô hình \"suy nghĩ\" bằng RL",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Chain-of-thought: viết các bước ra",
+            "Self-consistency và test-time compute",
+            "Mô hình suy luận huấn luyện bằng RL"
+          ],
+          "words_before": 849,
+          "words_after": 1001,
+          "guarded_edits": 3,
+          "new_sections": [
+            "Cùng model, cùng token budget, khác cách chọn đáp án"
+          ]
+        },
+        {
+          "id": "fw-mldl",
+          "chapter": "FW1",
+          "title": "Bản đồ framework ML & DL: scikit-learn, XGBoost, Hugging Face",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Học máy cổ điển",
+            "Framework deep learning",
+            "Hệ sinh thái Hugging Face"
+          ],
+          "words_before": 1020,
+          "words_after": 1171,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Kiểm một pipeline khi chuyển từ notebook sang framework"
+          ]
+        },
+        {
+          "id": "fw-rl",
+          "chapter": "FW2",
+          "title": "Framework RL: Gymnasium, Stable-Baselines3 và tự viết REINFORCE",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gymnasium: giao diện chuẩn cho môi trường",
+            "Stable-Baselines3 và CleanRL",
+            "Tự viết REINFORCE: nối lại với lý thuyết"
+          ],
+          "words_before": 902,
+          "words_after": 1039,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một bước time limit có thể làm đổi target"
+          ]
+        },
+        {
+          "id": "fw-post",
+          "chapter": "FW3",
+          "title": "Framework post-training: TRL, vLLM, verl — SFT với LoRA và GRPO trên 8 GPU",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Các lớp trong một hệ thống post-training",
+            "SFT với LoRA bằng TRL",
+            "GRPO với vLLM: dữ liệu chảy như thế nào"
+          ],
+          "words_before": 1589,
+          "words_after": 1745,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một record theo từ generation đến một optimizer step"
+          ]
+        },
+        {
+          "id": "foundations",
+          "chapter": "1",
+          "title": "Nền tảng: Ngôn ngữ của Post-training",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Token, logit, và policy",
+            "Các giai đoạn post-training",
+            "KL divergence — thước đo \"hai phân phối khác nhau bao nhiêu\""
+          ],
+          "words_before": 1119,
+          "words_after": 1552,
+          "guarded_edits": 14,
+          "new_sections": [
+            "Theo một prompt qua SFT, GRPO và OPD",
+            "Lộ trình theo kiến thức tiên quyết"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "Xác suất và Monte Carlo",
+      "range": "F1, PB1–PB3",
+      "lessons": [
+        {
+          "id": "g1-prob",
+          "chapter": "F1",
+          "title": "Xác suất & Monte Carlo",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao Monte Carlo hội tụ chậm nhưng vững",
+            "Gốc rễ: biến ngẫu nhiên, kỳ vọng và phương sai",
+            "Xác suất có điều kiện, quy tắc chuỗi và Bayes"
+          ],
+          "words_before": 1441,
+          "words_after": 1609,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng accuracy, hai nguồn bất định"
+          ]
+        },
+        {
+          "id": "pb-events",
+          "chapter": "PB1",
+          "title": "Xác suất từ Gốc: Events, Joint/Marginal, Bayes, Independence & Selection",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Xác suất bắt đầu từ sample space và biến cố",
+            "Random variable là ánh xạ, realization là giá trị",
+            "Điều kiện là hạn chế và chuẩn hóa lại"
+          ],
+          "words_before": 889,
+          "words_after": 889,
+          "guarded_edits": 0
+        },
+        {
+          "id": "pb-moments",
+          "chapter": "PB2",
+          "title": "Kỳ vọng và Ước lượng: Covariance, Tower Law, Total Variance, LLN/CLT & IS",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Kỳ vọng tồn tại trước khi ta ước lượng nó",
+            "Vector moments nối về PSD",
+            "Conditional expectation là dự đoán theo thông tin"
+          ],
+          "words_before": 839,
+          "words_after": 952,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng expectation qua conditioning, khác biến thiên"
+          ]
+        },
+        {
+          "id": "pb-density",
+          "chapter": "PB3",
+          "title": "Biến Liên tục: PDF/CDF, Jacobian, Gaussian Transforms & Đơn vị Entropy",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Probability mass, density và CDF",
+            "Conditional densities không chia cho point probability 0",
+            "Đổi biến một chiều bằng bảo toàn mass"
+          ],
+          "words_before": 832,
+          "words_after": 832,
+          "guarded_edits": 0
+        }
+      ]
+    },
+    {
+      "area": "MLE và Information Theory",
+      "range": "F2, IT1–IT9",
+      "lessons": [
+        {
+          "id": "g1-info",
+          "chapter": "F2",
+          "title": "MLE & Lý thuyết thông tin",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Entropy, cross-entropy, KL",
+            "Forward KL vs Reverse KL",
+            "Gốc rễ: vì sao \"thông tin\" lại là $-\\log p$?"
+          ],
+          "words_before": 1051,
+          "words_after": 1216,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng log-loss nhưng khác câu hỏi thống kê"
+          ]
+        },
+        {
+          "id": "it-coding",
+          "chapter": "IT1",
+          "title": "Information và Entropy: Surprisal, Units, Prefix Codes & Compression",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đang đo thông tin về một biến nào?",
+            "Entropy là kỳ vọng, không phải score của một sample",
+            "Vì sao entropy liên quan chiều dài mã?"
+          ],
+          "words_before": 807,
+          "words_after": 807,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-dependence",
+          "chapter": "IT2",
+          "title": "Nhiều Biến Ngẫu Nhiên: Joint Entropy, Conditional Entropy, MI & Data Processing",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Joint entropy bắt đầu từ joint distribution",
+            "Copy bit, independent bits và XOR",
+            "Mutual information là một KL của joint với product"
+          ],
+          "words_before": 837,
+          "words_after": 837,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-logloss",
+          "chapter": "IT3",
+          "title": "Cross-Entropy Đúng Nghĩa: Proper Log-loss, Target Mass, BCE & Reduction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Log-loss được chấm theo distribution của outcomes thật",
+            "Tính cả entropy floor và excess loss",
+            "Gradient softmax phụ thuộc target mass"
+          ],
+          "words_before": 816,
+          "words_after": 816,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-relative-entropy",
+          "chapter": "IT4",
+          "title": "KL Divergence từ Định Nghĩa: Support, Nonnegativity, Asymmetry & Bounds",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Định nghĩa trước khi gán tên forward hay reverse",
+            "Chứng minh Gibbs mà không làm mất phần support",
+            "Positive support chưa đủ cho mọi không gian vô hạn"
+          ],
+          "words_before": 846,
+          "words_after": 846,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-divergences",
+          "chapter": "IT5",
+          "title": "So Sánh Distributions: Jensen–Shannon, f-Divergences & Local Fisher Geometry",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một divergence không chỉ có một tên gọi",
+            "Jensen–Shannon dùng một mixture trung gian",
+            "Disjoint support vẫn có JS hữu hạn"
+          ],
+          "words_before": 828,
+          "words_after": 828,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-variational",
+          "chapter": "IT6",
+          "title": "Góc Nhìn Biến Phân: KL, Exponential Tilt, Maximum Entropy & ELBO",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ log-partition đến một bài toán trên distributions",
+            "Một fixture có thể tính partition bằng tay",
+            "Gibbs variational principle là cùng phép khai triển"
+          ],
+          "words_before": 818,
+          "words_after": 818,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-continuous",
+          "chapter": "IT7",
+          "title": "Information Liên Tục: Differential Entropy, Quantization & Coordinate Invariance",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Density và probability không cùng đơn vị",
+            "Đổi đơn vị làm entropy đổi",
+            "Precision khôi phục liên hệ với coding"
+          ],
+          "words_before": 854,
+          "words_after": 854,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-sequences",
+          "chapter": "IT8",
+          "title": "Entropy và KL Trên Chuỗi: Chain Rule, Prefix Occupancy, EOS & Reductions",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Chain rule của log-prob chưa đủ nếu bỏ distribution ngoài",
+            "Một cây hai bước để kiểm mọi trọng số",
+            "Đổi prefix distribution đổi quantity"
+          ],
+          "words_before": 853,
+          "words_after": 853,
+          "guarded_edits": 0
+        },
+        {
+          "id": "it-measurement",
+          "chapter": "IT9",
+          "title": "Đo Entropy, Cross-Entropy và KL: Estimators, Log-space, Reductions & Dynamics",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bốn quantity dễ bị gọi cùng là entropy",
+            "Plug-in entropy có bias ngay trong một toy nhỏ",
+            "Unseen outcomes và smoothing đổi câu hỏi"
+          ],
+          "words_before": 858,
+          "words_after": 858,
+          "guarded_edits": 0
+        }
+      ]
+    },
+    {
+      "area": "Gradient và optimization",
+      "range": "F3–F4, OP1–OP3",
+      "lessons": [
+        {
+          "id": "g1-grad",
+          "chapter": "F3",
+          "title": "Ước lượng Gradient: score-function vs reparam",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gốc rễ: vì sao không lan truyền ngược thẳng được?",
+            "Chứng minh log-derivative trick từng bước",
+            "Baseline: vì sao không gây lệch, và baseline nào là tốt nhất?"
+          ],
+          "words_before": 1442,
+          "words_after": 1587,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Baseline giảm phương sai khi nào và có thể gây lệch ra sao?"
+          ]
+        },
+        {
+          "id": "g1-optim",
+          "chapter": "F4",
+          "title": "Optimization: SGD, Momentum, Adam, AdamW",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gốc rễ: vì sao gradient descent đôi khi rất chậm",
+            "SGD và nhiễu mini-batch",
+            "Momentum: quả bóng lăn xuống dốc"
+          ],
+          "words_before": 1241,
+          "words_after": 1391,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng gradient norm, khác độ cong và giới hạn bước"
+          ]
+        },
+        {
+          "id": "opt-dynamics",
+          "chapter": "OP1",
+          "title": "Động lực học Tối ưu: Momentum, Nesterov, Preconditioning & Newton",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Gradient và bước cập nhật là hai đối tượng",
+            "Momentum dạng tổng và dạng EMA",
+            "Ổn định đọc từ recurrence bậc hai"
+          ],
+          "words_before": 898,
+          "words_after": 898,
+          "guarded_edits": 0
+        },
+        {
+          "id": "opt-adaptive",
+          "chapter": "OP2",
+          "title": "Adaptive Optimizers từ State: Adam, Bias Correction, Epsilon, L2 & AdamW",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Adaptive state không phải Hessian được đo trực tiếp",
+            "Bias correction sửa điều gì?",
+            "Tính hai bước thay vì chỉ nhớ bước đầu"
+          ],
+          "words_before": 802,
+          "words_after": 802,
+          "guarded_edits": 0
+        },
+        {
+          "id": "opt-training-step",
+          "chapter": "OP3",
+          "title": "Một Training Step có Nghĩa: Denominators, Clipping, AMP, DDP & Schedule",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một optimizer step phải tương ứng một objective rõ",
+            "Accumulation giữ weights, không giữ mọi state của model",
+            "Global-norm clipping là phép phi tuyến"
+          ],
+          "words_before": 835,
+          "words_after": 835,
+          "guarded_edits": 0
+        }
+      ]
+    },
+    {
+      "area": "Backprop và normalization",
+      "range": "F5, BP1–BP3, NM1–NM3",
+      "lessons": [
+        {
+          "id": "g1-backprop",
+          "chapter": "F5",
+          "title": "Backprop, Initialization & Normalization",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Khởi tạo: vì sao độ sâu làm vỡ tín hiệu",
+            "Normalization",
+            "Backprop từng bước trên một ví dụ có số"
+          ],
+          "words_before": 1187,
+          "words_after": 1324,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Tính một gradient mà cả hai nhánh đều có vai trò"
+          ]
+        },
+        {
+          "id": "bp-graph",
+          "chapter": "BP1",
+          "title": "Backprop từ Computational Graph: Adjoint, Fan-Out, VJP Seeds & Chi phí",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Backprop là thuật toán tính đạo hàm trên một graph",
+            "Adjoint là gradient nhận từ phía sau",
+            "Tính một graph có fan-out bằng tay"
+          ],
+          "words_before": 884,
+          "words_after": 884,
+          "guarded_edits": 0
+        },
+        {
+          "id": "bp-tensor",
+          "chapter": "BP2",
+          "title": "Tensor Backward từ Shape: Matmul, Broadcasting, Reductions & Shared Parameters",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Shape là một phần của derivative specification",
+            "Suy backward của affine layer",
+            "Broadcasting backward là sum về input shape"
+          ],
+          "words_before": 835,
+          "words_after": 835,
+          "guarded_edits": 0
+        },
+        {
+          "id": "bp-autograd",
+          "chapter": "BP3",
+          "title": "Autograd theo Đúng State: Leaf, Grad Storage, Freeze/Detach & Higher Order",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Có gradient path khác với có một <code>.grad</code> được lưu",
+            "Backward accumulation và functional gradient",
+            "Freeze weights vẫn có thể cần backward qua layer"
+          ],
+          "words_before": 911,
+          "words_after": 911,
+          "guarded_edits": 0
+        },
+        {
+          "id": "nm-statistics",
+          "chapter": "NM1",
+          "title": "Normalization từ Axes và State: BatchNorm, LayerNorm, Groups & Masks",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Normalization cần chỉ rõ cái gì được chuẩn hóa",
+            "BatchNorm chuẩn hóa một channel qua nhiều observations",
+            "Train và eval dùng statistics nào?"
+          ],
+          "words_before": 854,
+          "words_after": 854,
+          "guarded_edits": 0
+        },
+        {
+          "id": "nm-backward",
+          "chapter": "NM2",
+          "title": "Backward của Normalization: LayerNorm, RMSNorm, BatchNorm & Affine Paths",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Không được coi mean và variance trong graph là constants",
+            "Centering và denominator tạo hai correction terms",
+            "Một nhóm hai features có gradient đặc biệt"
+          ],
+          "words_before": 822,
+          "words_after": 822,
+          "guarded_edits": 0
+        },
+        {
+          "id": "nm-initialization",
+          "chapter": "NM3",
+          "title": "Khởi tạo quanh Normalization: He/Xavier, Residuals, Signal Moments & Effective LR",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Khởi tạo kiểm soát tín hiệu trước khi optimizer học được gì",
+            "ReLU giữ nửa second moment, không nửa variance nói chung",
+            "Fan-in, fan-out và distribution convention"
+          ],
+          "words_before": 855,
+          "words_after": 855,
+          "guarded_edits": 0
+        }
+      ]
+    },
+    {
+      "area": "Attention, positions và kiến trúc",
+      "range": "F6–F7, AT1–AT3, PE1–PE2, TF1–TF3",
+      "lessons": [
+        {
+          "id": "g1-attn",
+          "chapter": "F6",
+          "title": "Scaled Dot-Product Attention",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gốc rễ: nút cổ chai của mô hình seq2seq",
+            "Attention là một phép tra cứu mềm",
+            "Ví dụ tính tay với ba token"
+          ],
+          "words_before": 1370,
+          "words_after": 1513,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Mask làm đổi cả mẫu số và cách đọc ảnh hưởng"
+          ]
+        },
+        {
+          "id": "at-operator",
+          "chapter": "AT1",
+          "title": "Attention từ Một Hàng: Scores, Softmax, Geometry & Visibility",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ truy vấn đến một tổ hợp có trọng số",
+            "Một hàng attention có thể tính bằng tay",
+            "Scale, temperature và hình học"
+          ],
+          "words_before": 1001,
+          "words_after": 1001,
+          "guarded_edits": 0
+        },
+        {
+          "id": "at-heads",
+          "chapter": "AT2",
+          "title": "Attention qua Tensor Axes: MHA, MQA, GQA & Rectangular Masks",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một head trước, rồi mới ghép nhiều head",
+            "Self-attention, cross-attention và phép chiếu",
+            "MHA, MQA và GQA chia sẻ cái gì?"
+          ],
+          "words_before": 819,
+          "words_after": 819,
+          "guarded_edits": 0
+        },
+        {
+          "id": "at-streaming",
+          "chapter": "AT3",
+          "title": "Online Softmax & FlashAttention: Gộp Blocks với Đúng Mẫu Số",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vì sao chia softmax thành block không thể lấy trung bình tùy ý?",
+            "State đủ để gộp chính xác một hàng",
+            "Tính lại ví dụ hai phần tử"
+          ],
+          "words_before": 860,
+          "words_after": 860,
+          "guarded_edits": 0
+        },
+        {
+          "id": "g1-block",
+          "chapter": "F7",
+          "title": "Transformer Block: MHA, Norm, SwiGLU, RoPE",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Multi-head attention & vị trí norm",
+            "Mã hoá vị trí: RoPE",
+            "Residual stream: một dòng chảy chung mà mọi khối cùng đọc và ghi"
+          ],
+          "words_before": 1556,
+          "words_after": 1707,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Theo shape và parameter budget của một block"
+          ]
+        },
+        {
+          "id": "pe-families",
+          "chapter": "PE1",
+          "title": "Các Họ Positional Encoding: Absolute, Sinusoidal, Relative Bias & ALiBi",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Thứ tự đi vào attention ở đâu?",
+            "Learned absolute embeddings và bốn hạng của score",
+            "Sinusoidal encoding và ý nghĩa của nhiều tần số"
+          ],
+          "words_before": 934,
+          "words_after": 934,
+          "guarded_edits": 0
+        },
+        {
+          "id": "pe-rotary",
+          "chapter": "PE2",
+          "title": "RoPE từ Tọa Độ: Relative Identity, Pairing & Context Extension",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Xác định đúng vector và tọa độ được quay",
+            "Ví dụ có cả hai tọa độ khác zero",
+            "Nhiều cặp, partial rotation và checkpoint layout"
+          ],
+          "words_before": 828,
+          "words_after": 828,
+          "guarded_edits": 0
+        },
+        {
+          "id": "tf-architectures",
+          "chapter": "TF1",
+          "title": "Transformer từ Tokens tới Outputs: Encoder, Decoder, Cross-Attention & Weight Tying",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Transformer là họ kiến trúc, không chỉ một causal language model",
+            "Decoder-only và next-token event",
+            "Encoder và masked prediction không cùng factorization ấy"
+          ],
+          "words_before": 940,
+          "words_after": 1079,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một phép đổi mask đổi nhiệm vụ mà model nhìn thấy"
+          ]
+        },
+        {
+          "id": "tf-attention-backward",
+          "chapter": "TF2",
+          "title": "Backward của Attention: Softmax VJP, Q/K/V Gradients, Masks & Numerics",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vì sao cần hiểu backward của attention?",
+            "Bắt đầu từ phép trộn values",
+            "Softmax VJP là trừ một weighted mean"
+          ],
+          "words_before": 880,
+          "words_after": 880,
+          "guarded_edits": 0
+        },
+        {
+          "id": "tf-block-geometry",
+          "chapter": "TF3",
+          "title": "Hình học Transformer Block: Residual Jacobian, Norm Invariance, SwiGLU & RoPE",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Residual, normalization, FFN và positions làm những việc khác nhau",
+            "Một identity path chưa là gradient guarantee",
+            "LayerNorm và RMSNorm theo đúng trục"
+          ],
+          "words_before": 873,
+          "words_after": 873,
+          "guarded_edits": 0
+        }
+      ]
+    },
+    {
+      "area": "Language modeling và decoding",
+      "range": "F8, SD1–SD8",
+      "lessons": [
+        {
+          "id": "g1-sampling",
+          "chapter": "F8",
+          "title": "Huấn luyện LM & Sampling",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Huấn luyện: next-token prediction",
+            "Sampling: điều khiển cách sinh",
+            "Teacher forcing và exposure bias — gốc rễ của on-policy"
+          ],
+          "words_before": 1227,
+          "words_after": 1371,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một model, ba câu hỏi về token tiếp theo"
+          ]
+        },
+        {
+          "id": "sd-sequences",
+          "chapter": "SD1",
+          "title": "Sampling trên Cả Chuỗi: Chain Rule, EOS, Stopping & Output Events",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Model cho scores, decoder tạo ra phân phối triển khai",
+            "Chain rule trên một chuỗi đã kết thúc",
+            "Prefix event khác completed-sequence event"
+          ],
+          "words_before": 901,
+          "words_after": 901,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-categorical",
+          "chapter": "SD2",
+          "title": "Một Bước Lấy Mẫu: Categorical, Inverse CDF, Gumbel-max & Random State",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Categorical là chọn một index theo trọng số",
+            "Inverse CDF bằng các khoảng trên đoạn đơn vị",
+            "Lấy nhiều mẫu không có nghĩa cấm token lặp"
+          ],
+          "words_before": 846,
+          "words_after": 846,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-transforms",
+          "chapter": "SD3",
+          "title": "Tạo Phân Phối Giải Mã: Temperature, Top-k, Top-p, Min-p & Typical",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Phân biệt sửa xác suất với chọn một sample",
+            "Temperature điều khiển entropy, không chấm điểm sáng tạo",
+            "Top-k: cardinality và ties thuộc contract"
+          ],
+          "words_before": 871,
+          "words_after": 871,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-search",
+          "chapter": "SD4",
+          "title": "Tìm Kiếm Chuỗi: Greedy, Beam Search, Length Scores & Stopping Bounds",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Tìm một chuỗi tốt khác lấy mẫu từ một phân phối",
+            "Greedy có thể bỏ lỡ chuỗi xác suất cao nhất",
+            "Beam expansion và pruning làm mất những gì?"
+          ],
+          "words_before": 912,
+          "words_after": 912,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-constraints",
+          "chapter": "SD5",
+          "title": "Giải Mã Có Ràng Buộc: Repetition, N-grams, Grammar & Dead Ends",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Soft preference khác hard validity",
+            "Repetition penalties có nhiều công thức",
+            "No-repeat n-gram và finite-state constraints"
+          ],
+          "words_before": 885,
+          "words_after": 885,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-decisions",
+          "chapter": "SD6",
+          "title": "Chọn Giữa Nhiều Câu Trả Lời: Answer Mass, Self-consistency, Best-of-N & MBR",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Có candidates rồi vẫn còn một bài toán quyết định",
+            "Tổng mass của đáp án khác mass của một đường suy luận",
+            "Self-consistency có điều kiện thành công"
+          ],
+          "words_before": 906,
+          "words_after": 906,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-speculation",
+          "chapter": "SD7",
+          "title": "Speculative Sampling từ Probability Mass: Acceptance, Residual, Chunk & Cost",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đặt lại ký hiệu trước khi lấy tỉ số",
+            "Chứng minh accept/reject cho một token",
+            "Một bảng số hữu hạn thay cho mô phỏng"
+          ],
+          "words_before": 831,
+          "words_after": 831,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sd-protocol",
+          "chapter": "SD8",
+          "title": "Hợp Đồng Sampling/Decoding: Behavior Log-probs, Reproducibility & Evaluation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Cần ghi phân phối nào để hiểu một rollout?",
+            "Đối chiếu theo cùng history và version",
+            "Importance sampling cần support ở cấp trajectory"
+          ],
+          "words_before": 919,
+          "words_after": 1027,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một record scoring và một record rollout"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "Tensor, tokenization và embedding",
+      "range": "B1–B2, LA1–LA3, TK1–TK3, EM1–EM3",
+      "lessons": [
+        {
+          "id": "b-linalg",
+          "chapter": "B1",
+          "title": "Đại số tuyến tính cho ML: Vector, Ma trận & Hạng thấp",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vector: một danh sách số có ý nghĩa",
+            "Tích vô hướng: đo độ giống nhau",
+            "Ma trận: một phép biến đổi"
+          ],
+          "words_before": 1015,
+          "words_after": 1015,
+          "guarded_edits": 0
+        },
+        {
+          "id": "la-spaces",
+          "chapter": "LA1",
+          "title": "Không gian Tuyến tính: Basis, Rank–Nullity, Ánh xạ & Nghiệm Hệ phương trình",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ danh sách số tới không gian và phép biến đổi",
+            "Span, độc lập, basis và tọa độ",
+            "Phép nhân ma trận là ghép ánh xạ"
+          ],
+          "words_before": 931,
+          "words_after": 931,
+          "guarded_edits": 0
+        },
+        {
+          "id": "la-projection",
+          "chapter": "LA2",
+          "title": "Projection và Least Squares: Trực giao, QR, Pseudoinverse & Ridge",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Least squares chọn một đầu ra khả thi gần dữ liệu",
+            "Điều kiện residual vuông góc",
+            "Một ví dụ projection có số và phần dư"
+          ],
+          "words_before": 850,
+          "words_after": 850,
+          "guarded_edits": 0
+        },
+        {
+          "id": "la-spectrum",
+          "chapter": "LA3",
+          "title": "Spectrum và Hình học Số: PSD, SVD, PCA, Low Rank & Condition Number",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Eigenvectors và singular vectors trả lời hai câu hỏi",
+            "PSD là điều kiện trên mọi hướng",
+            "SVD định lượng xấp xỉ hạng thấp"
+          ],
+          "words_before": 947,
+          "words_after": 947,
+          "guarded_edits": 0
+        },
+        {
+          "id": "b-token",
+          "chapter": "B2",
+          "title": "Tokenization & Embedding: Model \"nhìn\" văn bản như thế nào",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Ba cách cắt văn bản",
+            "Byte-Pair Encoding (BPE): gộp dần các cặp phổ biến",
+            "Tokenization giải thích những hành vi \"kỳ lạ\""
+          ],
+          "words_before": 1313,
+          "words_after": 1313,
+          "guarded_edits": 0
+        },
+        {
+          "id": "tk-text",
+          "chapter": "TK1",
+          "title": "Tokenizer từ Văn bản tới IDs: Unicode, Bytes, Normalization, Boundaries & Special Tokens",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bắt đầu từ đơn vị văn bản trước khi đếm tokens",
+            "Ví dụ tiếng Việt có cùng biểu diễn nhìn thấy",
+            "NFC không giống NFKC hoặc bỏ dấu"
+          ],
+          "words_before": 977,
+          "words_after": 977,
+          "guarded_edits": 0
+        },
+        {
+          "id": "tk-bpe",
+          "chapter": "TK2",
+          "title": "BPE và WordPiece từ Đầu: Weighted Counts, Merge Ranks, Longest Match & Coverage",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Training một vocabulary khác encoding một chuỗi mới",
+            "Tính hai training steps trên weighted corpus",
+            "Encoding dùng rank đã học"
+          ],
+          "words_before": 862,
+          "words_after": 862,
+          "guarded_edits": 0
+        },
+        {
+          "id": "tk-unigram",
+          "chapter": "TK3",
+          "title": "Unigram Tokenization: Viterbi, Evidence, Sampling & Token/Text Likelihood",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một văn bản có thể có nhiều segmentations",
+            "Viterbi dùng max, evidence dùng sum",
+            "Segmentation sampling là augmentation có mục tiêu riêng"
+          ],
+          "words_before": 921,
+          "words_after": 921,
+          "guarded_edits": 0
+        },
+        {
+          "id": "em-lookup",
+          "chapter": "EM1",
+          "title": "Embedding từ Lookup tới Gradient: Scatter-Add, Tying, Padding & Vocabulary Changes",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Embedding là lookup có tham số, không phải phép nội suy ID",
+            "Backward là scatter-add khi IDs lặp",
+            "Unembedding tạo một đường học khác"
+          ],
+          "words_before": 995,
+          "words_after": 995,
+          "guarded_edits": 0
+        },
+        {
+          "id": "em-objectives",
+          "chapter": "EM2",
+          "title": "Embedding Học Điều gì? Skip-Gram, Negative Sampling, Similarity & Không nhận dạng",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Embedding được học để làm tốt bài toán nào?",
+            "Skip-gram softmax và hai tables",
+            "Negative sampling là binary discrimination objective"
+          ],
+          "words_before": 864,
+          "words_after": 864,
+          "guarded_edits": 0
+        },
+        {
+          "id": "em-sentence",
+          "chapter": "EM3",
+          "title": "Từ Hidden States tới Sentence Embeddings: Pooling, Contrastive Loss & Retrieval Metrics",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một sentence vector cần nhiều choices hơn lấy mean tùy ý",
+            "Pooling theo validity, không theo padded length",
+            "Contrastive objective đặt một quan hệ được học"
+          ],
+          "words_before": 873,
+          "words_after": 873,
+          "guarded_edits": 0
+        }
+      ]
+    },
+    {
+      "area": "Generalization, SFT, MoE và reward",
+      "range": "B3–B6, SF1–SF4",
+      "lessons": [
+        {
+          "id": "b-general",
+          "chapter": "B3",
+          "title": "Generalization: Học thật hay học thuộc?",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba tập dữ liệu với ba vai trò",
+            "Underfit và overfit",
+            "Hộp đồ nghề điều chuẩn (regularization)"
+          ],
+          "words_before": 948,
+          "words_after": 986,
+          "guarded_edits": 6,
+          "new_sections": [
+            "Khi điểm tổng tăng nhưng mọi nhóm cùng giảm"
+          ]
+        },
+        {
+          "id": "b-sft",
+          "chapter": "B4",
+          "title": "SFT, Instruction Tuning & LoRA",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Chat template: định dạng cuộc hội thoại",
+            "Loss masking: chỉ học phần trả lời",
+            "Chất lượng hơn số lượng"
+          ],
+          "words_before": 1033,
+          "words_after": 1177,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Diễn giải hai loss masks trên cùng cuộc hội thoại"
+          ]
+        },
+        {
+          "id": "sft-objective",
+          "chapter": "SF1",
+          "title": "SFT từ Likelihood tới Gradient: Teacher Forcing, Masked CE & Prompt Context",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "SFT trước hết là một objective có điều kiện",
+            "Teacher forcing không cần sampling target tokens",
+            "Cross-entropy gradient đi từ logits tới context"
+          ],
+          "words_before": 857,
+          "words_after": 857,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sft-data",
+          "chapter": "SF2",
+          "title": "Dữ liệu SFT: Chat Template, Roles/Tools, EOS, Spans, Quality & Splits",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Dataset SFT không chỉ là hai cột text",
+            "Chọn phần nào được giám sát là quyết định objective",
+            "Render spans thay vì đoán bằng marker trong text"
+          ],
+          "words_before": 979,
+          "words_after": 1113,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Dedupe ở cấp dữ liệu hội thoại"
+          ]
+        },
+        {
+          "id": "sft-packing",
+          "chapter": "SF3",
+          "title": "SFT Packing và Chuẩn hóa Loss: Boundaries, Token Weights & Optimizer Steps",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Packing là tối ưu layout hay thay objective?",
+            "Ba thành phần để cách ly examples",
+            "Fixture hai sequences có BOS/EOS"
+          ],
+          "words_before": 981,
+          "words_after": 981,
+          "guarded_edits": 0
+        },
+        {
+          "id": "sft-adapters",
+          "chapter": "SF4",
+          "title": "SFT với LoRA/QLoRA: Gradient Paths, Rank, Memory, Merge & Đánh giá",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "LoRA giới hạn dạng update, không định nghĩa toàn bộ SFT",
+            "Suy gradients và đọc initialization",
+            "Rank, scale và optimizer không đổi theo cùng cách"
+          ],
+          "words_before": 937,
+          "words_after": 937,
+          "guarded_edits": 0
+        },
+        {
+          "id": "b-moe",
+          "chapter": "B5",
+          "title": "Mixture of Experts (MoE): Model khổng lồ nhưng chạy nhẹ",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tổng tham số và tham số kích hoạt",
+            "Cân bằng tải: đừng để một expert làm hết việc",
+            "Bản đồ: MoE gây ra vấn đề gì cho RL, và ai xử lý"
+          ],
+          "words_before": 885,
+          "words_after": 997,
+          "guarded_edits": 5,
+          "new_sections": [
+            "Đọc router theo hai cấp phân phối"
+          ]
+        },
+        {
+          "id": "b-reward",
+          "chapter": "B6",
+          "title": "Reward Model & Reward Hacking: Khi thước đo thành mục tiêu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Nguồn feedback và độ hạt reward",
+            "Huấn luyện reward model từ sở thích",
+            "Reward hacking và luật Goodhart"
+          ],
+          "words_before": 1244,
+          "words_after": 1379,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Sai số bộ chấm ảnh hưởng việc chọn model như thế nào?"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "Giải tích và ML cổ điển",
+      "range": "B7, CA1–CA3, CL1–CL3",
+      "lessons": [
+        {
+          "id": "b-calculus",
+          "chapter": "B7",
+          "title": "Giải tích đa biến cho ML: Gradient, Chain Rule, Jacobian & Hessian",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bắt đầu từ một phép thay đổi nhỏ",
+            "Đạo hàm riêng và đạo hàm toàn phần",
+            "Từ residual tới gradient của hồi quy"
+          ],
+          "words_before": 1178,
+          "words_after": 1178,
+          "guarded_edits": 0
+        },
+        {
+          "id": "ca-limits",
+          "chapter": "CA1",
+          "title": "Giải tích Một biến: Giới hạn, Liên tục, Đạo hàm, Tích phân & FTC",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Giới hạn mô tả hành vi lân cận, không chỉ giá trị tại điểm",
+            "Tiếp cận từ trái và phải",
+            "Đạo hàm là hệ số tuyến tính tốt nhất ở bậc nhất"
+          ],
+          "words_before": 839,
+          "words_after": 839,
+          "guarded_edits": 0
+        },
+        {
+          "id": "ca-curvature",
+          "chapter": "CA2",
+          "title": "Độ cong và Tối ưu: Taylor, Hessian, Convexity, Bước GD & Constraints",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ tangent tới độ cong",
+            "Stationary point và điều kiện bậc hai",
+            "Convexity là property trên cả miền"
+          ],
+          "words_before": 871,
+          "words_after": 871,
+          "guarded_edits": 0
+        },
+        {
+          "id": "ca-expectations",
+          "chapter": "CA3",
+          "title": "Đạo hàm Kỳ vọng: Product Rule, Leibniz Boundaries, Score & Pathwise",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đạo hàm của kỳ vọng có hai đường phụ thuộc",
+            "Tính một ví dụ có cả hai terms",
+            "Đổi derivative và integral cần điều kiện kiểm soát"
+          ],
+          "words_before": 824,
+          "words_after": 824,
+          "guarded_edits": 0
+        },
+        {
+          "id": "cl-kmeans",
+          "chapter": "CL1",
+          "title": "K-means: Objective, Hình học, Lloyd Steps & Giới hạn",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ khoảng cách đến một câu hỏi học máy",
+            "Viết objective với đủ chỉ số",
+            "Vì sao hai bước Lloyd không làm objective tăng?"
+          ],
+          "words_before": 1268,
+          "words_after": 1268,
+          "guarded_edits": 0
+        },
+        {
+          "id": "cl-em",
+          "chapter": "CL2",
+          "title": "Biến ẩn, Gaussian Mixtures & EM: từ Bayes đến Lower Bound",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vì sao thêm biến mà bài toán lại dễ hơn?",
+            "Likelihood và nút khó của log tổng",
+            "E-step là suy luận, không phải sửa tham số"
+          ],
+          "words_before": 1166,
+          "words_after": 1166,
+          "guarded_edits": 0
+        },
+        {
+          "id": "cl-hmm",
+          "chapter": "CL3",
+          "title": "Hidden Markov Models: Likelihood, Smoothing, Viterbi & Baum–Welch",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Ba câu hỏi khác nhau về chuỗi",
+            "Định nghĩa và những giả định phải giữ",
+            "Forward: cộng các đường đi mà không liệt kê hết"
+          ],
+          "words_before": 1086,
+          "words_after": 1086,
+          "guarded_edits": 0
+        }
+      ]
+    }
+  ]
+}

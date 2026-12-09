@@ -1,0 +1,278 @@
+[
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Ta đã biết KL không đối xứng. Giờ là lúc thấy tận mắt hai chiều tạo ra hai \"tính cách học\" thế nào. Chỉ cần một hình động là đủ hiểu.",
+    "new": "Hai chiều KL dùng hai laws khác nhau để lấy expectation. Ta sẽ tách support, family xấp xỉ, giá trị loss và gradient; sau đó dùng các ví dụ hữu hạn để kiểm từng kết luận."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Thí nghiệm: khớp một phân phối phức tạp",
+    "new": "Hình minh họa: các hình dạng xấp xỉ một mục tiêu đa đỉnh"
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Giả sử teacher (phân phối mục tiêu) có <b>nhiều đỉnh</b> — một đỉnh nhỏ và một đỉnh lớn (rất giống phân phối token của văn bản thật). Student chỉ có thể dùng một \"hình dạng\" đơn giản để bắt chước. Bấm các nút bên dưới để xem hai chiều KL chọn cách khớp khác nhau ra sao.",
+    "new": "Widget dưới đây dùng <b>các đường cong vẽ sẵn, chưa chuẩn hóa</b> để minh họa hình dạng phủ rộng và bám một đỉnh. Nó không tính KL hoặc chạy optimizer, nên không thể dùng vị trí hay độ cao các đường làm bằng chứng về optimum. Phần Gaussian moment matching phía sau cung cấp một bài toán đã định nghĩa và có dẫn xuất cụ thể."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Vì sao reverse KL thường phù hợp — và giới hạn",
+    "new": "Từ sampling law tới lựa chọn objective"
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Ngoài ra, như đã nói ở Chương 3, reverse KL <b>cho phép lấy mẫu từ student</b> ($y\\sim\\pi_{\\text{student}}$) — đúng tinh thần on-policy. Forward KL thì lấy kỳ vọng theo teacher, phù hợp với distillation off-policy (SKD). Đây là tương ứng tự nhiên ở cấp chuỗi, không phải tương đương định nghĩa: forward conditional KL vẫn tính được trên prefix do student sinh.",
+    "new": "Reverse <b>sequence KL</b> lấy expectation theo student sequence law, còn forward sequence KL lấy expectation theo teacher sequence law. Đây là cách lấy mẫu tự nhiên cho từng expression, chưa là định nghĩa on-/off-policy cho mọi conditional loss. Tại các prefixes do student sinh, vẫn tính được forward hoặc reverse next-token KL; graph của gradient và costs phụ thuộc estimator được chọn."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      11,
+      "name"
+    ],
+    "old": "Reverse KL — chiều dùng trong OPD",
+    "new": "Reverse sequence KL: expectation theo student"
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      11,
+      "read",
+      1,
+      "d"
+    ],
+    "old": "Kỳ vọng lấy theo MẪU CỦA STUDENT — mấu chốt của on-policy.",
+    "new": "Student là first law của expectation trên chuỗi này; prefix/action laws của conditional objectives cần ghi riêng."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      11,
+      "read",
+      2,
+      "d"
+    ],
+    "old": "Log-ratio; tối thiểu hoá nó kéo student về phía teacher ở những chỗ student hay ghé.",
+    "new": "Log-ratio cho value tại một outcome. Gradient của expectation còn phụ thuộc student law, không chỉ backward một sampled log-ratio."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      11,
+      "origin"
+    ],
+    "old": "Đây là mảnh ghép khiến OPD ăn khớp RL: kỳ vọng theo $\\pi_{\\text{student}}$ nghĩa là chỉ cần <b>để student tự sinh rồi so với teacher</b> — đúng vòng lặp on-policy của GRPO. Với KL trên TOÀN chuỗi, forward KL kỳ vọng theo teacher; tuy nhiên forward KL theo token vẫn có thể tính trên prefix do student tạo. Xem MR2 để tách hai trục: phân phối prefix và chiều divergence.",
+    "new": "Đây là reverse KL trên laws của toàn response. Để huấn luyện, cần một estimator và gradient graph phù hợp, cùng teacher access để score outputs. Forward conditional KL trên student prefixes vẫn là một lựa chọn trong OPD; MR2 và OD1 tách state law, action divergence và sequence derivative."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      16,
+      "read",
+      2,
+      "d"
+    ],
+    "old": "Forward KL phạt vô cùng nếu student bỏ sót một khả năng của teacher → student phải phủ khắp nơi (zero-avoiding).",
+    "new": "Nếu teacher mass tại event được giữ dương còn student probability tiến0, forward KL tăng vô hạn. Điều này mô tả support constraint, chưa quyết định một optimizer phủ mọi mode ở hữu hạn dữ liệu."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      16,
+      "read",
+      3,
+      "d"
+    ],
+    "old": "Reverse KL phạt vô cùng nếu student đặt xác suất vào chỗ teacher cho là không thể → student phải \"ép về 0\" những chỗ đó (zero-forcing).",
+    "new": "Nếu student mass được giữ dương còn teacher probability tiến0, reverse KL tăng vô hạn. Teacher-zero là điều kiện của law, không phải chứng nhận event sai về mặt factual."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      17,
+      "prompt"
+    ],
+    "old": "<p>Teacher có hai mode bằng nhau (0,5; 0,5) và token thứ ba gần như không thể (1e-6). So sánh forward và reverse KL của ba student: phủ cả hai mode nhưng rò rỉ 10% vào token không thể; bám một mode; và gần đúng.</p>",
+    "new": "<p>Teacher có hai outcomes probability gần0,5 và outcome thứ ba có probability rất nhỏ nhưng dương sau normalization. So forward và reverse KL của ba PMFs student đã cho. Đây là phép so candidates, không là kết quả tối ưu trên một family.</p>"
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      30,
+      "items",
+      5
+    ],
+    "old": {
+      "t": "Wang et al. — MiniLM (nguồn hình minh hoạ forward/reverse KL khớp hỗn hợp Gaussian)"
+    },
+    "new": {
+      "t": "Widget của khóa học: đường cong minh họa vẽ sẵn, chưa chuẩn hóa; không phải kết quả fit từ MiniLM hoặc optimizer."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      42,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Reverse KL có xu hướng gì?",
+      "opts": [
+        "Mean-seeking: trải mỏng khắp mọi đỉnh",
+        "Mode-seeking: dồn vào (các) đỉnh trội, né vùng trống",
+        "Luôn cho ra phân phối đều",
+        "Bỏ qua teacher hoàn toàn"
+      ],
+      "a": 1,
+      "exp": "Trong ví dụ có giới hạn biểu diễn, reverse KL có xu hướng mode-seeking; không khái quát rằng luôn tốt hơn trên mọi LLM."
+    },
+    "new": {
+      "q": "Trong family student chỉ gồm hai point masses, teacher q=(0,6;0,4), reverse KL chọn gì?",
+      "opts": [
+        "δ_B vì bỏ mode lớn",
+        "δ_A vì −ln0,6 nhỏ hơn −ln0,4",
+        "Luôn uniform",
+        "Không phụ thuộc q"
+      ],
+      "a": 1,
+      "exp": "Đây là constrained family cụ thể. Nếu family chứa q thì cả forward/reverse có optimum0 tại q; không suy mọi neural student chọn một mode."
+    }
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      42,
+      "qs",
+      4,
+      "q"
+    ],
+    "old": "Vì sao chiều reverse KL \"khớp\" tự nhiên với on-policy?",
+    "new": "Vì sao reverse sequence KL có một sampling law tự nhiên theo student?"
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "lede"
+    ],
+    "old": "Vì sao cross-entropy là hàm loss mặc định, và vì sao forward KL với reverse KL cho hai hành vi trái ngược (mode-covering vs mode-seeking).",
+    "new": "Vì sao MLE dẫn tới cross-entropy; KL so hai probability laws ra sao; và khi nào forward/reverse projections có hành vi khác nhau dưới giới hạn biểu diễn."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "KL direction xác định expectation và support requirements.Direction tương tác với model family,sampler,parameters và optimization;không tự ấn định tính cách hay quality của student.Sequence KL,prefix source và conditional divergence cần được viết riêng để đọc đúng distillation/RL objectives.",
+    "new": "Chiều KL quyết định law dùng để lấy expectation và điều kiện support. Hành vi của student còn phụ thuộc family biểu diễn, sampler và optimizer. Tách sequence KL, prefix distribution và conditional loss giúp đọc đúng các objectives của distillation và RL."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      6,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "KL(teacher||student) phạt support omission;constrained Gaussian approximation có thể trải qua nhiều target modes.Đây không là theorem mọi student sẽ nhạt hoặc sinh vùng vô nghĩa.",
+    "new": "Forward KL là KL(teacher||student). Nếu student bỏ một event mà teacher gán mass dương, loss có thể vô hạn. Trong family Gaussian bị hạn chế, nghiệm có thể trải qua nhiều teacher modes; điều đó không chứng minh mọi language model dùng forward KL sinh nội dung nhạt hoặc sai."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      6,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "KL(student||teacher) phạt positive student mass ở teacher-zero events.Certain constrained projections có thể chọn một mode;nếu target feasible,cả hai directions cùng global optimum0 tại target.",
+    "new": "Reverse KL là KL(student||teacher). Positive student mass ở teacher-zero events làm loss vô hạn. Một số constrained projections chọn gần một mode. Nếu family chứa teacher, cả hai directions cùng đạt global minimum0 tại teacher."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Ví dụ fitting một Gaussian vào mixture nhiều modes minh họa hai constrained projections khác nhau.Từ ví dụ ấy không suy một chiều làm student làng nhàng hay chiều kia truyền kiến thức đúng hơn.KL chỉ so distributions trong declared domain;teacher probability không phải truth probability của mọi phát biểu.",
+    "new": "Một Gaussian xấp xỉ mixture nhiều modes có thể cho hai projections khác nhau. Muốn kết luận cụ thể phải định nghĩa density, family và objective rồi giải hoặc so các candidates. Teacher probability cũng chưa đồng nghĩa probability rằng một phát biểu đúng về mặt factual."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Forward sequenceKL teacher||student lấy expectation theo teacher law;negative expected student loglikelihood cho CE với entropy teacher fixed.Có thể tính exact sums trên finite space hoặc estimate theo sampling/importance contracts,không nhất thiết chỉ có teacher-generated dataset.Reverse sequenceKL lấy expectation theo student nhưng gradient còn đi qua sampling law.Conditional KL tại arbitrary prefixes là quantity khác;IT8 suy chain rule cònKD2/PG4 suy graphs.",
+    "new": "Forward sequence KL lấy expectation theo teacher law. Khi teacher cố định, entropy teacher là constant theo student nên minimize KL tương đương minimize cross-entropy trên cùng law. Reverse sequence KL lấy expectation theo student; đạo hàm còn đi qua law sinh mẫu. Conditional KL tại một tập prefixes chọn riêng là quantity khác. IT8 suy chain rule; KD2 và PG4 phân tích các computational graphs."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      19,
+      "items"
+    ],
+    "old": [
+      "<b>Sampled action:</b>log-ratio tại token sampled có thể estimate conditional KL value theo actual action law và support.Need prompt/prefix/behavior weighting và đúng gradient graph;nên không tự đủ chỉ vì có teacher logprob.",
+      "<b>Full vocabulary:</b>sum conditional action KL exact tại fixed prefix với probabilities đúng/đầy đủ;prefix/prompt expectation vẫn sampled.Truy cập logits,communication và implementation quyết định costs.",
+      "<b>Restricted/clip:</b>top-k support selection,renormalization hoặc log-ratio clipping có thể đổi objective/estimator/gradient.KD1/KD2/MR13 phân biệt những operations này;không mặc định chúng là fullKL."
+    ],
+    "new": [
+      "<b>Sampled action:</b> log-ratio ở một action có thể là estimator của KL value nếu đúng sampling law và support. Cần ghi prompt/prefix weighting và gradient graph; có teacher log-prob chưa tự đủ.",
+      "<b>Full vocabulary:</b> cộng toàn bộ action terms cho exact conditional KL tại một prefix đã cố định, khi probabilities đầy đủ và tương thích. Prompt/prefix expectation vẫn có thể sampled. Chi phí phụ thuộc teacher forward, head và communication.",
+      "<b>Restricted hoặc clipped:</b> chọn top-k, renormalize hay clip log-ratios có thể thay objective, estimator và gradients. KL1 phân rã bucket/tail; KD2 và MR13 giải thích sparse contracts."
+    ]
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Weighted JS dùng mixture m=lambda*p+(1−lambda)*q và lambda*KL(p||m)+(1−lambda)*KL(q||m).Unscaled endpoints tiến0;scaled limits mới có thể cho hai KL directions dưới common-positive/regular conditions.Local Fisher equivalence chỉ cho suitable smooth divergences với normalization và interior assumptions,không mọi divergence như TV.IT5 định nghĩa JS,f-divergences,Hellinger và local geometry rõ.",
+    "new": "Weighted JS dùng mixture m=λp+(1−λ)q và λKL(p||m)+(1−λ)KL(q||m). Các unscaled endpoints tiến0; muốn thu các KL directions cần normalization và giới hạn có điều kiện. Các smooth divergences phù hợp có thể chung local Fisher geometry sau khi chuẩn hóa scale ở interior; điều này không áp dụng nguyên xi cho TV. IT5 định nghĩa từng divergence, KL2 làm sâu ý nghĩa cục bộ."
+  }
+]

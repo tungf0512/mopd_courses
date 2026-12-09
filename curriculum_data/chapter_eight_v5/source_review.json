@@ -1,0 +1,37 @@
+{
+  "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2603.19220v1",
+      "reviewed": "Section4.1 stage order and setting-dependent order, 4.3 mixture/systems rationale, 4.4 Eq2–4, teacher provenance, batch and warm-up paragraphs, Figure3 labels and Table3, plus neighboring4.5 context.",
+      "use": "Correct reported metrics/comparators, sampled-token objective and intermediate-stage interpretation. Do not invent a complete checkpoint DAG, periodic schedule, universal math-RL harm, causal signal-density result or wall-clock speedup."
+    },
+    {
+      "url": "https://arxiv.org/abs/1910.01500",
+      "full_text_read": "https://proceedings.mlsys.org/paper_files/paper/2020/file/411e39b117e885341f25efb8912945f7-Paper.pdf",
+      "reviewed": "Abstract/introduction on training throughput versus time-to-solution, stochastic variation and quality-threshold context; not all benchmark rules.",
+      "use": "Background for measuring time to declared quality. NE1's persistence/censoring and OPD accounting examples are independently designed; not claimed to be MLPerf compliance rules."
+    },
+    {
+      "url": "https://research.google/pubs/the-tail-at-scale/",
+      "reviewed": "Author publication page, bibliographic metadata and abstract describing tail-latency amplification; no full-paper reproduction.",
+      "use": "Systems motivation and further reading. NE2's iid maximum, shared-shock counterexample, schedules and completion counts are independent analytic fixtures, not source measurements."
+    },
+    {
+      "url": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation",
+      "reviewed": "Overview/context only; not used as the sole source for configuration or mathematical claims.",
+      "use": "Retain secondary synthesis link while citing versioned primary report for case facts."
+    }
+  ],
+  "independently_derived_examples": [
+    "A30x128x1x1000 = 3,840,000 generated tokens versus B100x32x1x200 = 640,000; illustrative update times1200/500 seconds",
+    "First observed target hit10 versus no two-consecutive-hit confirmation through30 for costs0/10/20/30 and scores70/81/79/83",
+    "Teacher cost900 plus marginal100 gives amortized1000/200 for one/nine students",
+    "Jobs(g,v)=(9,1),(1,9): per-job overlap makespan10 versus global-stage barriers18 under stated worker assumptions",
+    "iid two-point durations: P(any slow)=1-.99^64; perfectly shared shock gives.01 instead",
+    "Two-worker batches of durations1/1/9/9: mixed18 versus bucketed10, with ideal occupancy20/36 versus20/20",
+    "Dedicated deterministic workers at1s/4s per job:8/2 completions in(0,8], equal-completion mix80/20",
+    "Fixed-prefix teacher/behavior(.8,.2),train(.5,.5): advantages log1.6/log.4, ratios.625/2.5, full/masked local ascent log4/4 versus log1.6/4"
+  ],
+  "verification_limits": "HTML build and static authoring review only. No test suite, lab execution, browser rendering, training, systems benchmark or empirical reproduction. Author-reported scores remain report observations; no uncertainty or speedup is inferred from aggregate step curves."
+}

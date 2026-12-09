@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-four-kl-2026-12-09",
+  "html_sha256": "90709cb437d52a4795820e9b0c3d9eca2e51a3a568e3bf8dc8770eec9c97e7bf",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-five-mismatch-2026-12-09"
+}

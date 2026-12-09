@@ -1,0 +1,32 @@
+{
+  "review_date": "2026-12-09",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2306.13649v3",
+      "read_scope": "§3.1 equations 2–5 and Algorithm1; mixture of fixed/student-generated sequences; explicit detached sampling.",
+      "use": "OPD local objective, frozen sampling and collection choices."
+    },
+    {
+      "url": "https://arxiv.org/html/2306.08543v6",
+      "read_scope": "§2.2 gradient derivation, single-step/long-term decomposition, teacher-mixed sampling and §3.4 ablations.",
+      "use": "Full sequence gradient scope and decomposition. Notation in lesson uses p student, q teacher, different from the paper."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v15/ross11a/ross11a.pdf",
+      "read_scope": "Abstract/introduction, error compounding and dataset aggregation framing.",
+      "use": "Learner-state supervision. Toy union bound derived in lesson; no claim of general neural convergence guarantee."
+    },
+    {
+      "url": "https://thinkingmachines.ai/blog/on-policy-distillation/",
+      "read_scope": "Implementation, per-token immediate reward and discount-zero discussion.",
+      "use": "One sampled-token implementation and teacher-forcing cost context."
+    }
+  ],
+  "teaching_extensions": [
+    "Four-leaf analytic chain-KL, local/full derivatives and enumerated score expectation.",
+    "Fixed-horizon toy union bound, fresh/replay empirical mixtures and two collection laws.",
+    "Hidden-answer identifiability fixture with same student-visible input.",
+    "Two teacher tails sharing top-1 and inverse-probability selection on frozen contributions."
+  ],
+  "verification_scope": "Selected primary-source passages and authored finite examples. No upstream source execution or experiment reproduction."
+}

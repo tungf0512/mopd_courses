@@ -1,0 +1,26 @@
+{
+  "snapshot": "v5-chapter-five-mismatch-2026-12-09",
+  "sources": [
+    {"url": "https://arxiv.org/html/2510.18855v1", "reviewed": "Section2.3.2 Eq.1–3, M(k)=k inside interval and0 outside, old-train/infer ratio and actor/reference-KL placement; Appendix8 assumptions inspected.", "use": "Fix binary-mask/full-weight inconsistency and scope numerical stability statements."},
+    {"url": "https://ringtech.notion.site/icepop", "reviewed": "Original blog provenance/date and mechanism context.", "use": "Source provenance, not universal collapse thresholds."},
+    {"url": "https://fengyao.notion.site/off-policy-rl", "reviewed": "Behavior/learner execution laws and mismatch formulation.", "use": "Correction motivation; finite examples and identities derived independently."},
+    {"url": "https://arxiv.org/html/2510.11370v1", "reviewed": "Sections3/4.1: numerical/routing discrepancy, inference-selected mask, training-side gate recomputation.", "use": "Distinguish replay mask from copied gates/activations and avoid full-parity guarantee."},
+    {"url": "https://arxiv.org/html/2512.01374v1", "reviewed": "Sections2/3: sequence/token objectives, first-order scope, staleness and R2/R3 route sources with replay-path bias.", "use": "Qualify U3 explanation; no universal empirical stability claim."},
+    {"url": "https://arxiv.org/html/2606.15079v1", "reviewed": "Section3.2.3 exact Bernoulli KL and symmetric criterion, both directions <=phi.", "use": "TM3 acceptance definition, distinguished from sum-KL and full-vocab KL."},
+    {"url": "https://ringtech.notion.site/kpop", "reviewed": "Probability-dependent acceptance motivation and non-monotonic mask-fraction observation.", "use": "Keep-rate alone is not numerical-parity evidence; empirical scope retained."},
+    {"url": "https://github.com/areal-project/AReaL/commit/13353cc6767b7e47d45eed5fd87a0a6e669a246c", "reviewed": "Immutable merge diff: rejection_sampling/binary_kl configuration, detached inputs, max directions and probability clamp. PR1405 context reviewed; superseded initial flags not treated as final API.", "use": "Version-specific implementation reading, not a claim about every latest AReaL revision."},
+    {"url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/", "reviewed": "Floating-point non-associativity, batch-invariance distinction and inference execution scope.", "use": "TM3 controls; source benchmark numbers not reproduced."}
+  ],
+  "independently_derived_examples": [
+    "k1.2*r1.1=1.32 and clipping non-commutation",
+    "Two-step action-only .5 vs prefix-corrected .75 expectation",
+    "Top-k support failure E_b[o/b]=.9",
+    "Normalized Bernoulli expected token ratio1 and negative expected log-ratio",
+    "Masked IS .8, original target1.4, keep fraction.5 and target mass.8",
+    "Discarded-contribution bound .6 and masked constant-baseline score .16",
+    "Infinity-norm final-logit perturbation gives2delta log-prob bound",
+    "Near-tie router switch with scalar expert outputs10/-10",
+    "Two pairs of probabilities with ratio2 but different binary-KL acceptance"
+  ],
+  "verification_limits": "Static authoring/algebra/source review; no test suites, labs, browser execution or empirical reproduction."
+}

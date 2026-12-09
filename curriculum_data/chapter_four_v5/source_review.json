@@ -1,0 +1,43 @@
+{
+  "snapshot": "v5-chapter-four-kl-2026-12-09",
+  "sources": [
+    {
+      "url": "https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/184197ca5d5418da2415d37e929860b9_MIT6_441S16_chapter_2.pdf",
+      "reviewed": "Conditional divergence, chain rule, deterministic-map DPI and binary-event corollary, pages 1–4.",
+      "use": "KL1 decomposition and event-bound background. Finite numerical examples independently derived."
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/62759bed38f742cf4ed72f344ba40a3e_MIT6_441S16_chapter_4.pdf",
+      "reviewed": "Section4.1, joint convexity theorem and common-mixture-weight construction.",
+      "use": "KD3 expansion. This chapter is not cited as the source of the Fisher derivation."
+    },
+    {
+      "url": "https://arxiv.org/html/1502.05477v5",
+      "reviewed": "Maximum/average state constraints in section4, local quadratic connection in section7 and search/Fisher-vector construction in Appendix C.",
+      "use": "KL2 regularity, approximation and acceptance scope; no monotonic guarantee assigned to arbitrary practical updates."
+    },
+    {
+      "url": "https://people.lids.mit.edu/yp/homepage/data/LN_fdiv.pdf",
+      "reviewed": "Opening definition/properties only; subsequent full-text access failed.",
+      "use": "Further reading; not recorded as a complete source verification."
+    },
+    {
+      "url": "https://joschu.net/blog/kl-approx.html",
+      "reviewed": "Direct web access failed and local HTTPS attempt timed out.",
+      "use": "Known further-reading reference retained. k3 algebra/support correction is explicitly derived independently in KL3."
+    }
+  ],
+  "independently_derived_examples": [
+    "Partition equality .6ln4 and hidden within-group discrepancy .4ln9",
+    "Bernoulli directional values and logit derivatives at u=.5, q=.75",
+    "Gaussian forward projection by optimizing mean/variance",
+    "Point-mass restricted-family support example",
+    "Categorical-logit Fisher nullspace and Bernoulli coordinate transformation",
+    "Natural direction under a local quadratic constraint",
+    "Fixed-anchor .75 and moving-anchor .9 tilt",
+    "Rare-event true KL approximately .992092745 and no-rare probability .999^100",
+    "k3 support-mass correction and ln2−.5 counterexample",
+    "Sampled common ratio near1 with missed rare-action KL contribution"
+  ],
+  "limits": "Static source and algebra review. No tests, lab execution, browser rendering or empirical reproduction."
+}

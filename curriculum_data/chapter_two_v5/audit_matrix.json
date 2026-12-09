@@ -1,0 +1,646 @@
+{
+  "snapshot": "v5-chapter-two-grpo-2026-12-09",
+  "scope": "Chương 2 (GRPO), R1–R14, PG1–PG5, VR1–VR6/C1, U1–U6 và A1–A4. Roadmap có liên kết tới GR1–GR3.",
+  "decisions": {
+    "expanded_in_place": "Thêm ví dụ, dẫn xuất hoặc hợp đồng vào chính bài có ID đã có.",
+    "retain_existing": "Đã có cơ chế, giả định và ví dụ tại mức bài này hoặc trong nhánh được dẫn; tránh nhân đôi nội dung."
+  },
+  "groups": [
+    {
+      "area": "Nền tảng RL",
+      "range": "R1–R14",
+      "lessons": [
+        {
+          "id": "rl-basics",
+          "chapter": "R1",
+          "title": "Học tăng cường là gì?",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Năm mảnh ghép của RL",
+            "Ánh xạ sang mô hình ngôn ngữ",
+            "Phần thưởng tích luỹ (return) và chiết khấu"
+          ],
+          "words_before": 1692,
+          "words_after": 1844,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một token thuộc policy và một observation thuộc môi trường"
+          ]
+        },
+        {
+          "id": "rl-value",
+          "chapter": "R2",
+          "title": "Value, Q và Advantage",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hàm giá trị trạng thái $V$",
+            "Hàm giá trị hành động $Q$",
+            "Advantage: hành động này hơn mức trung bình bao nhiêu"
+          ],
+          "words_before": 1208,
+          "words_after": 1346,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng action, đổi continuation thì Q đổi"
+          ]
+        },
+        {
+          "id": "rl-pg",
+          "chapter": "R3",
+          "title": "Policy Gradient & REINFORCE",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Thủ thuật log-derivative (score function)",
+            "Thuật toán REINFORCE, bốn bước",
+            "Vấn đề: phương sai quá cao"
+          ],
+          "words_before": 1225,
+          "words_after": 1351,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Reward quá khứ triệt tiêu trong kỳ vọng như thế nào?"
+          ]
+        },
+        {
+          "id": "rl-ppo",
+          "chapter": "R4",
+          "title": "Baseline, Importance Sampling & PPO",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Trừ baseline để giảm phương sai",
+            "Importance sampling: tái dùng mẫu cũ",
+            "PPO: hàm mục tiêu bị cắt (clipped surrogate)"
+          ],
+          "words_before": 1822,
+          "words_after": 1962,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một rollout, hai learner steps"
+          ]
+        },
+        {
+          "id": "rl-bandits",
+          "chapter": "R5",
+          "title": "Bandits & Exploration: từ ε-greedy tới UCB và Thompson Sampling",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bandit là điểm xuất phát, không phải MDP bị đổi tên",
+            "UCB: cộng thưởng cho điều chưa chắc",
+            "Thompson sampling: lấy mẫu giả thuyết về thế giới"
+          ],
+          "words_before": 931,
+          "words_after": 931,
+          "guarded_edits": 0
+        },
+        {
+          "id": "rl-dp",
+          "chapter": "R6",
+          "title": "Dynamic Programming: Policy Evaluation, Policy Iteration & Value Iteration",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Biết model nghĩa là biết điều gì?",
+            "Policy improvement rồi policy iteration",
+            "Ví dụ hai bước và cái bẫy reward trước mắt"
+          ],
+          "words_before": 899,
+          "words_after": 899,
+          "guarded_edits": 0
+        },
+        {
+          "id": "rl-td",
+          "chapter": "R7",
+          "title": "Model-Free Prediction: Monte Carlo, TD(0), n-step & Eligibility Traces",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Prediction: học giá trị của policy đang xét",
+            "λ-return: trộn nhiều độ dài backup",
+            "Termination và truncation là hai loại mask"
+          ],
+          "words_before": 846,
+          "words_after": 969,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Hai masks cho cùng transition bị cắt"
+          ]
+        },
+        {
+          "id": "rl-control",
+          "chapter": "R8",
+          "title": "Tabular Control: SARSA, Expected SARSA & Q-learning",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Behavior μ khác target π như thế nào?",
+            "Cliff walking: học hành vi có khám phá hay policy greedy?",
+            "Hội tụ cần coverage và lịch cập nhật"
+          ],
+          "words_before": 879,
+          "words_after": 879,
+          "guarded_edits": 0
+        },
+        {
+          "id": "rl-dqn",
+          "chapter": "R9",
+          "title": "Deep Value Learning: Function Approximation, DQN & Double DQN",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Từ bảng Q sang tham số dùng chung",
+            "Replay và target network giải quyết hai việc khác nhau",
+            "Unit tests trước Atari"
+          ],
+          "words_before": 869,
+          "words_after": 1007,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Tách lỗi bootstrap khỏi maximization bias"
+          ]
+        },
+        {
+          "id": "rl-actor-critic",
+          "chapter": "R10",
+          "title": "Actor–Critic & GAE: từ TD Error tới Advantage đúng ranh giới episode",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hai mô hình, hai vai trò",
+            "Suy ra GAE từ chuỗi TD errors",
+            "A2C, A3C và PPO không đồng nghĩa"
+          ],
+          "words_before": 1044,
+          "words_after": 1181,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Sai ở critic có thể lan dài qua GAE ra sao?"
+          ]
+        },
+        {
+          "id": "rl-continuous",
+          "chapter": "R11",
+          "title": "Continuous Control & Maximum Entropy RL: DDPG, TD3 và SAC",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Tối đa Q khi action không đếm được",
+            "TD3: ba sửa đổi có thể kiểm tra riêng",
+            "Soft improvement và chi tiết triển khai"
+          ],
+          "words_before": 853,
+          "words_after": 853,
+          "guarded_edits": 0
+        },
+        {
+          "id": "rl-pomdp",
+          "chapter": "R12",
+          "title": "Partial Observability: POMDP, Belief States và Memory của Agent",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "State không đồng nghĩa observation",
+            "Ví dụ cảm biến bên trái",
+            "Liên hệ agent LLM và critic đặc quyền"
+          ],
+          "words_before": 855,
+          "words_after": 1004,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Đủ thông tin cho critic khác đủ thông tin cho actor"
+          ]
+        },
+        {
+          "id": "rl-shaping",
+          "chapter": "R13",
+          "title": "Reward Design & Potential-Based Shaping: khi thêm thưởng làm đổi bài toán",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Reward là một phần của objective",
+            "Bonus sống lâu có thể đổi policy",
+            "Process rewards của LLM cần kiểm định riêng"
+          ],
+          "words_before": 875,
+          "words_after": 1012,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Potential tại terminal có thể phá phép triệt tiêu"
+          ]
+        },
+        {
+          "id": "rl-evaluation",
+          "chapter": "R14",
+          "title": "RL Evaluation: On-policy Return, Off-policy IS, Coverage & Uncertainty",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "On-policy evaluation và đơn vị bất định",
+            "Coverage là điều kiện nhận dạng, không phải tham số clip",
+            "PPO ratio không phải một OPE estimator hoàn chỉnh"
+          ],
+          "words_before": 1010,
+          "words_after": 1155,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng score, khác đơn vị sai số"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "GRPO và PPO",
+      "range": "Chương 2, PG1–PG5",
+      "lessons": [
+        {
+          "id": "pg-surrogate",
+          "chapter": "PG1",
+          "title": "Từ Expected Return tới PPO Surrogate: Performance Difference, Occupancy & Local Gradient",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao PPO tối ưu surrogate thay vì return trực tiếp?",
+            "Đẳng thức performance difference",
+            "Bước xấp xỉ: đóng băng nơi policy đi tới"
+          ],
+          "words_before": 1012,
+          "words_after": 1161,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Phân biệt thay action và thay nơi ghé"
+          ]
+        },
+        {
+          "id": "pg-clipping",
+          "chapter": "PG2",
+          "title": "PPO Clipping từ Gradient tới Vòng cập nhật: Plateau, Baselines & Diagnostics",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "PPO là một họ phương pháp, clipping là một lựa chọn",
+            "Hai tọa độ đạo hàm khác nhau",
+            "Một plateau mà KL có thể lớn tùy ý"
+          ],
+          "words_before": 1030,
+          "words_after": 1144,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Tách tỉ lệ ngoài biên khỏi tỉ lệ ở plateau"
+          ]
+        },
+        {
+          "id": "pg-group-statistics",
+          "chapter": "PG3",
+          "title": "Nền toán Group-Relative Advantages: Optimal Baseline, RLOO, Random Std & Zero Groups",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Baseline đúng về kỳ vọng chưa chắc tốt nhất về variance",
+            "Tự suy baseline giảm tổng variance của gradient",
+            "Group mean và leave-one-out: điều kiện nằm ở đâu?"
+          ],
+          "words_before": 1047,
+          "words_after": 1162,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Trung bình leave-one-out có thể nhìn thấy chính action qua phụ thuộc"
+          ]
+        },
+        {
+          "id": "pg-kl-gradients",
+          "chapter": "PG4",
+          "title": "KL trong PPO/GRPO: k1/k2/k3, Sampling Distribution & Computational Graph",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một con số KL đúng chưa xác định đúng gradient",
+            "Ba estimator cho giá trị",
+            "Lấy đạo hàm qua cả distribution lấy mẫu"
+          ],
+          "words_before": 1071,
+          "words_after": 1203,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng một số k3, khác phép vi phân trong code"
+          ]
+        },
+        {
+          "id": "pg-weighting",
+          "chapter": "PG5",
+          "title": "Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tên thuật toán chưa quyết định một sample nặng bao nhiêu",
+            "Bốn phép reduction cần gọi tên",
+            "Vì sao outcome reward đi với tổng scores của sequence?"
+          ],
+          "words_before": 1179,
+          "words_after": 1302,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Hai prompt có số responses hữu hiệu khác nhau"
+          ]
+        },
+        {
+          "id": "grpo",
+          "chapter": "2",
+          "title": "GRPO: Điểm khởi đầu của mọi thứ",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hàm mất mát GRPO",
+            "Group-relative advantage: chấm điểm theo đường cong",
+            "Importance ratio và clipping"
+          ],
+          "words_before": 1612,
+          "words_after": 1989,
+          "guarded_edits": 8,
+          "new_sections": [
+            "Worked example: một nhóm GRPO từ reward tới backward",
+            "Tự chọn thuật toán bằng một câu hỏi có thể kiểm chứng"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "RLVR và đánh giá coverage",
+      "range": "VR1–VR6, C1",
+      "lessons": [
+        {
+          "id": "vr-foundations",
+          "chapter": "VR1",
+          "title": "RLVR từ đầu: Nhiệm vụ, Verifier, Reward & Policy Objective",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "RLVR trả lời câu hỏi nào?",
+            "Đặc tả một bài toán nhỏ",
+            "Terminal reward và credit assignment"
+          ],
+          "words_before": 1311,
+          "words_after": 1311,
+          "guarded_edits": 0
+        },
+        {
+          "id": "vr-verifiers",
+          "chapter": "VR2",
+          "title": "Thiết kế Verifier: Contract, Lỗi chấm, Math/Code/Proof & Audit",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bắt đầu bằng hợp đồng chấm",
+            "Ví dụ tính được: đáp án hữu tỉ",
+            "Khi nào dùng tolerance?"
+          ],
+          "words_before": 1156,
+          "words_after": 1156,
+          "guarded_edits": 0
+        },
+        {
+          "id": "vr-recipe",
+          "chapter": "VR3",
+          "title": "Recipe RLVR: Cold Start, Rollout, Rejection Sampling & Chống Leakage",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Recipe là chuỗi can thiệp có dữ liệu",
+            "Hai ví dụ gốc và điều có thể chuyển giao",
+            "Split theo bài gốc trước khi tạo biến thể"
+          ],
+          "words_before": 1408,
+          "words_after": 1408,
+          "guarded_edits": 0
+        },
+        {
+          "id": "vr-estimators",
+          "chapter": "VR4",
+          "title": "Estimator cho RLVR: RLOO, ReMax, GRPO & Vai trò của Critic",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tách reward, advantage và surrogate",
+            "RLOO: lấy những phản hồi khác làm baseline",
+            "GRPO và chuẩn hóa theo nhóm"
+          ],
+          "words_before": 1106,
+          "words_after": 1215,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng một nhóm, so raw mean, leave-one-out và std"
+          ]
+        },
+        {
+          "id": "vr-systems",
+          "chapter": "VR5",
+          "title": "Vận hành RLVR: Dynamic Sampling, DAPO, Length Bias & Accounting",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đơn vị công việc là toàn bộ vòng rollout",
+            "Dynamic sampling tạo phân phối mới",
+            "Đọc DAPO như một recipe có phạm vi"
+          ],
+          "words_before": 1137,
+          "words_after": 1262,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Khi retry có điều kiện đổi composition và chi phí"
+          ]
+        },
+        {
+          "id": "vr-evaluation",
+          "chapter": "VR6",
+          "title": "Đánh giá RLVR: Verifier Audit, pass@k, Budget & Bằng chứng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi cần đo riêng",
+            "Confusion matrix của verifier",
+            "pass@k không phải chất lượng bộ chọn"
+          ],
+          "words_before": 1172,
+          "words_after": 1299,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Phân biệt chênh lệch nhiều lần thử với đổi selector"
+          ]
+        },
+        {
+          "id": "rlvr",
+          "chapter": "C1",
+          "title": "RLVR có mở rộng năng lực suy luận? — pass@k & giới hạn năng lực",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "pass@k — đo \"ranh giới năng lực\", không phải độ hữu dụng",
+            "Phát hiện chính: hiệu quả lấy mẫu ≠ mở rộng ranh giới",
+            "Distillation thì KHÁC — nó thật sự mở rộng ranh giới"
+          ],
+          "words_before": 1821,
+          "words_after": 1879,
+          "guarded_edits": 8,
+          "new_sections": [
+            "Pass@k bão hòa có thể che một chênh lệch lớn ở pass@1"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "Biến thể, ổn định và bằng chứng thực nghiệm",
+      "range": "U1–U6",
+      "lessons": [
+        {
+          "id": "u-drgrpo",
+          "chapter": "U1",
+          "title": "Dr. GRPO: Hai thiên lệch ẩn trong GRPO",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Phát hiện về base model: \"phép màu\" có sẵn từ trước",
+            "Thiên lệch thứ nhất: độ dài câu trả lời",
+            "Thiên lệch thứ hai: độ khó của câu hỏi"
+          ],
+          "words_before": 1027,
+          "words_after": 1150,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Thiết kế ablation để không đổi đồng thời hai trục"
+          ]
+        },
+        {
+          "id": "u-gspo",
+          "chapter": "U2",
+          "title": "GSPO & CISPO: Hiệu chỉnh theo token hay theo cả câu?",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao tỉ lệ theo token gây rắc rối",
+            "GSPO: một tỉ lệ duy nhất cho cả câu",
+            "CISPO: đừng vứt bỏ token nào"
+          ],
+          "words_before": 816,
+          "words_after": 813,
+          "guarded_edits": 11,
+          "new_sections": [
+            "Một completion có ratio lớn và nhỏ ở hai token"
+          ]
+        },
+        {
+          "id": "u-mismatch",
+          "chapter": "U3",
+          "title": "Độ lệch Train–Inference: Khi \"on-policy\" không còn là on-policy",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao hai engine cho kết quả khác nhau",
+            "Ba cách sửa",
+            "Bốn tầng xử lý, từ hạ nguồn tới thượng nguồn"
+          ],
+          "words_before": 949,
+          "words_after": 1070,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cô lập version drift khỏi engine drift"
+          ]
+        },
+        {
+          "id": "u-entropy",
+          "chapter": "U4",
+          "title": "Sụp đổ Entropy: Khi model tự tin quá sớm",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một \"định luật\" giữa entropy và hiệu năng",
+            "Khi nào entropy giảm: câu chuyện về hiệp phương sai",
+            "Clip-Cov và KL-Cov: kìm đúng những token \"thủ phạm\""
+          ],
+          "words_before": 944,
+          "words_after": 1060,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Entropy giảm có thể là cải thiện hoặc mất coverage"
+          ]
+        },
+        {
+          "id": "u-spurious",
+          "chapter": "U5",
+          "title": "Phần thưởng thực sự dạy model điều gì? — Spurious Rewards",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Kết quả gây sốc",
+            "Nhưng chỉ đúng với một họ model",
+            "Các tín hiệu không cần đáp án đúng"
+          ],
+          "words_before": 925,
+          "words_after": 1053,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Tách giám sát có thông tin khỏi nhiễu cùng tỷ lệ positive"
+          ]
+        },
+        {
+          "id": "u-scalerl",
+          "chapter": "U6",
+          "title": "Scaling RL Compute: Đường cong chữ S của ScaleRL",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đường cong chữ S thay cho power-law",
+            "Ba phát hiện chính",
+            "Công thức ScaleRL gồm những gì"
+          ],
+          "words_before": 895,
+          "words_after": 1029,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Fit đường cong trên một phân đoạn chưa thấy plateau"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "Curriculum và credit assignment",
+      "range": "A1–A4",
+      "lessons": [
+        {
+          "id": "g6-difficulty",
+          "chapter": "A1",
+          "title": "Đo độ khó & Vùng gradient học được",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Sáu proxy đo độ khó",
+            "Ba vùng gradient",
+            "Gốc rễ toán học: khi nào một nhóm có tín hiệu"
+          ],
+          "words_before": 1039,
+          "words_after": 1129,
+          "guarded_edits": 10,
+          "new_sections": [
+            "Difficulty proxy phụ thuộc label noise và số lần thử"
+          ]
+        },
+        {
+          "id": "g6-sampler",
+          "chapter": "A2",
+          "title": "Curriculum Samplers & So sánh có kiểm soát",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Các họ curriculum sampler",
+            "Mô phỏng: vì sao \"khó trước\" có thể thất bại hoàn toàn",
+            "So sánh có kiểm soát: kỹ năng nghiên cứu cốt lõi"
+          ],
+          "words_before": 860,
+          "words_after": 974,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Đo chi phí của quota và chi phí của lọc"
+          ]
+        },
+        {
+          "id": "g6-tokent",
+          "chapter": "A3",
+          "title": "Token Entropy & High-Entropy Minority Tokens",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Forking tokens: thiểu số ~20% quyết định",
+            "Entropy theo từng token: một phân phối rất lệch",
+            "Phát hiện 80/20: học ở đâu là đủ?"
+          ],
+          "words_before": 1021,
+          "words_after": 1021,
+          "guarded_edits": 0
+        },
+        {
+          "id": "g6-credit",
+          "chapter": "A4",
+          "title": "Credit Assignment: Sequence · Token · Process",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Credit assignment nhiều lượt (agent)",
+            "Ba mức gán công",
+            "Mô phỏng: gán công cả chuỗi đưa vào bao nhiêu nhiễu?"
+          ],
+          "words_before": 1075,
+          "words_after": 1221,
+          "guarded_edits": 2,
+          "new_sections": [
+            "Process label và đối chứng theo action"
+          ]
+        }
+      ]
+    }
+  ]
+}

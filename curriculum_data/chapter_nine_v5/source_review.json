@@ -1,0 +1,42 @@
+{
+  "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2606.19348v1",
+      "reviewed": "Abstract/model-scale context; Section5.1.1 reasoning-mode table/context; 5.1.2 Eq29 and full-vocabulary rationale; 5.2.1 QAT components, scale-conditioned dequantization and STE; 5.2.2 hidden/head scheduling; 5.2.3 token WAL; 5.2.4 metadata/payload loader; 5.2.5 retained sandbox/trajectory fast-forward. Relevant3.3 batch-invariance/deterministic-accumulation paragraphs.",
+      "use": "Correct FP4/all-forward and all-teachers-per-sample overstatements; keep report-design facts separate from our derivations and guarantees not supplied by report-level descriptions. Do not infer an unpublished KL backward kernel or an atomic tool/trainer commit implementation."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/wal-intro.html",
+      "reviewed": "WAL introduction: durable log-before-data principle and REDO context; version18 page.",
+      "use": "Explain durability ordering as a systems background principle, not claim token WAL is PostgreSQL or shares all database transactions/commit rules."
+    },
+    {
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "reviewed": "Caller-provided unique request identifier, atomically recording idempotent token with mutating effect, semantic equivalent retry replies, same ID/different intent and retention context.",
+      "use": "Background for tool retry ambiguity and server-side operation identity. Sequential in-memory counter lab is independently authored and does not implement real ACID/crash/concurrency guarantees."
+    },
+    {
+      "url": "https://arxiv.org/abs/2205.14135v2",
+      "reviewed": "Abstract/metadata: IO-aware tiling for exact attention and distinction between IO and FLOPs; not the full algorithm proof.",
+      "use": "Further reading on IO-aware computation. DS1's tiled vocabulary-KL reduction is independently derived and not attributed to FlashAttention or claimed to be the DeepSeek kernel."
+    },
+    {
+      "url": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation",
+      "reviewed": "Overview and case-study framing, primary-source cross-link.",
+      "use": "Retain secondary synthesis; use versioned primary report for mathematical/configuration facts."
+    }
+  ],
+  "independently_derived_examples": [
+    "N8192,d4096,V131072,b2 gives logits2GiB,hidden64MiB,head1GiB, cache-payload ratio32; not total peak memory",
+    "Stable logit identity KL=E_p[z-u]-logZp+logZq and rescaled tile merge statistics",
+    "Finite p(.5,.3,.15,.05),q(.4,.3,.2,.1) gives KL about.0337621 nats",
+    "Hypothetical1GiB head/16GiB-per-second link gives minimum62.5ms transfer, no measured hardware specification",
+    "One-resident-head empty-cache dispatch A/B/A/C/B/C versus A/A/B/B/C/C gives6 versus3 loads under fixed assumptions",
+    "Independent discard/resample accepted law proportional P(trajectory)*acceptance, with positive normalizer; constant acceptance cancels",
+    "Lengths2/6 with equal original mass and per-interval survival4/5 give accepted short probability1/(1+(4/5)^4), mean about3.1623 versus4",
+    "Durable-prefix3/KV5 mismatch and reverse-direction missing suffix require consistent recovery state",
+    "In-memory atomic-effect-plus-ID counter model returns1/1/2 for same-ID retry then new intended operation; no durability proof"
+  ],
+  "verification_limits": "HTML build and static authoring/source/algebra consistency only. No test suite, lab execution, stochastic simulation, browser rendering, kernel/hardware benchmark, distributed failure injection or empirical reproduction. Unbroken/resumed protocols are proposed experiments, not measurements completed in this update."
+}

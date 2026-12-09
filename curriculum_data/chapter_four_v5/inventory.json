@@ -1,0 +1,28 @@
+{
+  "snapshot": "v5-chapter-four-kl-2026-12-09",
+  "reviewed_existing_lessons": 35,
+  "expanded_existing_lessons": 18,
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "kl-partitions",
+    "kl-trust-geometry",
+    "kl-estimation-audit"
+  ],
+  "new_lesson_teaching_words": {
+    "kl-partitions": 1028,
+    "kl-trust-geometry": 1000,
+    "kl-estimation-audit": 897
+  },
+  "new_quiz_questions": 18,
+  "new_studio_prompts": 9,
+  "guarded_field_edits": 23,
+  "guarded_diagram_text_edits": 3,
+  "navigation_entries": 241,
+  "content_pages": 239,
+  "quiz_lessons": 237,
+  "embedded_python_examples": 265,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 139
+}

@@ -1,0 +1,29 @@
+{
+  "snapshot": "v5-chapter-ten-kimi-2026-12-09",
+  "reviewed_existing_lessons": 30,
+  "expanded_existing_lessons": 17,
+  "corrected_only_existing_lessons": [],
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "kc-effort-budgets",
+    "kc-clipped-signals",
+    "kc-partial-rollouts"
+  ],
+  "new_lesson_teaching_words": {
+    "kc-effort-budgets": 1059,
+    "kc-clipped-signals": 1032,
+    "kc-partial-rollouts": 1039
+  },
+  "new_quiz_questions": 18,
+  "new_studio_prompts": 9,
+  "guarded_field_edits": 21,
+  "guarded_diagram_text_edits": 1,
+  "navigation_entries": 256,
+  "content_pages": 254,
+  "quiz_lessons": 252,
+  "embedded_python_examples": 282,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 158
+}

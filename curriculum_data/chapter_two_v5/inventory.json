@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-chapter-two-grpo-2026-12-09",
+  "reviewed_existing_lessons": 37,
+  "expanded_existing_lessons": 29,
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "gr-group-design",
+    "gr-credit-design",
+    "gr-update-audit"
+  ],
+  "new_lesson_teaching_words": {
+    "gr-group-design": 920,
+    "gr-credit-design": 970,
+    "gr-update-audit": 877
+  },
+  "new_quiz_questions": 12,
+  "new_studio_prompts": 9,
+  "guarded_field_edits": 39,
+  "navigation_entries": 235,
+  "content_pages": 233,
+  "quiz_lessons": 231,
+  "embedded_python_examples": 259,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 133
+}

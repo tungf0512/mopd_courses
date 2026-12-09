@@ -1,0 +1,500 @@
+[
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Đây là cửa vào của khoá học: nó định nghĩa những từ mà mọi chương sau đều dùng — token, logit, policy, các giai đoạn post-training, KL — và nêu vấn đề trung tâm mà MOPD sinh ra để giải: <b>bập bênh giữa các năng lực</b>. Bài này còn cho bạn ba câu hỏi xuyên suốt để \"đặt\" bất kỳ phương pháp nào trong khoá học (hay trong một paper mới) vào đúng vị trí.",
+    "new": "Bài mở đầu định nghĩa token, logit, policy, feedback, reference và KL. Theo cùng một prompt qua SFT, GRPO và OPD để thấy dữ liệu đến từ đâu và gradient nhận tín hiệu nào."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Sau pre-train, mô hình biết ngôn ngữ nhưng chưa biết \"làm trợ lý\". Người ta tinh chỉnh nó qua các giai đoạn:",
+    "new": "Pretraining tối ưu dự đoán token theo corpus. Base model có thể có nhiều năng lực, nhưng hành vi trợ lý sẽ phụ thuộc vào dữ liệu, prompt và các giai đoạn thích nghi. Sau đây là những thành phần thường gặp trong post-training."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Đây là khái niệm quan trọng nhất của cả tài liệu, nên ta đi chậm. <mark>KL divergence</mark> đo mức độ <i>một phân phối xác suất lệch khỏi phân phối khác</i>. Nó bằng 0 khi hai phân phối trùng khớp, và càng lớn khi chúng càng khác nhau.",
+    "new": "KL đo độ lệch có hướng giữa hai phân phối trên cùng outcome space. Trên vocabulary hữu hạn, KL(P||Q) bằng 0 khi P=Q và vô hạn nếu P có mass dương tại outcome Q gán xác suất 0. Muốn so hai số KL cần giữ chiều, averaging measure và log base."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      15,
+      "title"
+    ],
+    "old": "Điều duy nhất cần nhớ về KL",
+    "new": "Luôn đọc chiều và phân phối ở ngoài"
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "KL <b>không đối xứng</b>. \"Khớp $P$ với $Q$\" và \"khớp $Q$ với $P$\" cho ra hai hành vi học khác hẳn nhau. Cả bài này thực chất là câu chuyện về việc chọn chiều KL nào cho đúng.",
+    "new": "Đổi P và Q đổi distribution làm trọng số, và có thể đổi cả support hoặc gradient. Một số cặp có hai giá trị KL bằng nhau. Hãy ghi rõ vai trò hai phân phối trước khi gán tên forward hay reverse."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Vậy tại sao cần một kỹ thuật mới? Vì post-training hiện đại có một căn bệnh: <b>tối ưu một kỹ năng thường làm hỏng kỹ năng khác</b>. Tài liệu nêu ba ví dụ:",
+    "new": "Nhiều bước chuyên biệt có thể tạo chênh lệch giữa các năng lực. Để đo, lập bảng từng domain trên một evaluation suite giữ cố định. Các ví dụ sau là câu hỏi kiểm chứng, tùy dữ liệu, teacher và mục tiêu."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      19,
+      "items"
+    ],
+    "old": [
+      "Chuyên biệt hoá bằng RLVR có thể làm thay đổi độ dài và các năng lực khác; chiều thay đổi phụ thuộc reward, dữ liệu, mô hình và công thức, không có quy luật chung rằng RLVR rút ngắn suy luận.",
+      "RLHF mua được sự \"dễ chịu, hợp ý người\" nhưng đôi khi đánh đổi khả năng <i>tuân thủ chỉ dẫn</i> chặt chẽ.",
+      "RL cho công cụ (tool-use) kéo mô hình <i>trôi khỏi</i> các benchmark STEM."
+    ],
+    "new": [
+      "RLVR chuyên toán thay đổi accuracy, độ dài và code retention thế nào trên cùng decoding budget?",
+      "Feedback ưu tiên phong cách trò chuyện có ảnh hưởng compliance với định dạng chặt không?",
+      "Huấn luyện tool-use có chuyển giao sang STEM giữ riêng không, và có phụ thuộc việc cho dùng tools lúc eval không?"
+    ]
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Khi mỗi giai đoạn chuyên biệt hoá lại giẫm lên giai đoạn khác, việc xuất xưởng <b>một mô hình duy nhất giữ được mọi thứ</b> trở nên rất khó. On-Policy Distillation ra đời để giải đúng bài toán này — và đó là nội dung Chương 3.",
+    "new": "OPD cung cấp supervision theo teacher trên prefix của student. MOPD dùng nhiều teachers để kết hợp các năng lực. Mức giữ năng lực vẫn cần đo theo teacher coverage, routing, recipe và các nhóm đánh giá."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Ví dụ: <b>MOPD</b> = dữ liệu on-policy + tín hiệu dày theo token + kéo về phía nhiều teacher (và Self làm neo). <b>GRPO</b> = on-policy + tín hiệu thưa + neo bằng KL tới reference. <b>DPO</b> = dữ liệu cố định + tín hiệu theo cặp câu + neo bằng β. Gặp một phương pháp mới, hãy trả lời ba câu hỏi này trước — phần lớn đặc điểm của nó sẽ hiện ra.",
+    "new": "<b>MOPD</b> chấm student rollouts với nhiều teachers ở cấp pipeline; mỗi example có thể được route tới một teacher hoặc được gộp nhiều tín hiệu. <b>GRPO</b> xây advantage từ nhóm rollouts; outcome rewards thường ở cấp chuỗi, và KL tới reference tùy objective. <b>DPO chuẩn</b> dùng cặp ưu tiên trên dữ liệu đã thu, log-prob ratios tới một reference và hệ số β đi cùng đặc tả objective."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      0
+    ],
+    "old": "<b>Nền tảng:</b> Giai đoạn 1 (F1–F8) và Nền tảng bổ sung (B1–B6); nếu muốn thực hành ngay, làm song song G0 và P1–P4 trên B300.",
+    "new": "Nền tảng: B1–B2/B7, F1–F8 và các bài nối MC1, ST1, LM1–LM2. Các bài thực hành N1–N6 và P1–P4 thích hợp để theo song song."
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      26,
+      "items"
+    ],
+    "old": [
+      "LLM là một policy trên token; logit qua softmax thành phân phối; KL đo hai phân phối khác nhau bao nhiêu.",
+      "Post-training gồm nhiều giai đoạn, và các giai đoạn chuyên môn hoá thường \"giẫm chân\" nhau — vấn đề bập bênh mà MOPD giải quyết.",
+      "Ba câu hỏi xuyên suốt: dữ liệu từ đâu (on/off-policy), tín hiệu dày hay thưa, và được đi xa mô hình gốc bao nhiêu."
+    ],
+    "new": [
+      "Policy gốc ánh xạ prefix thành token probabilities. Decoder có thể biến đổi distribution khi sinh.",
+      "Tách nguồn rollout, nguồn supervision và reference trước khi so objective.",
+      "Đo từng domain trên cùng evaluation suite để kiểm transfer và retention."
+    ]
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Theo ba câu hỏi xuyên suốt, MOPD khác GRPO ở điểm nào?",
+      "opts": [
+        "MOPD dùng dữ liệu cố định",
+        "Cả hai đều on-policy, nhưng MOPD có tín hiệu dày theo từng token từ teacher, còn GRPO có tín hiệu thưa theo cả câu",
+        "GRPO không dùng KL",
+        "Không khác gì"
+      ],
+      "a": 1,
+      "exp": "Câu hỏi thứ hai — tín hiệu dày hay thưa — phân biệt hai phương pháp."
+    },
+    "new": {
+      "q": "Routed MOPD và outcome-GRPO trong ví dụ khác nhau ở đâu?",
+      "opts": [
+        "MOPD dùng teacher feedback trên sampled tokens, outcome-GRPO dùng rewards của cả rollouts để xây advantage nhóm.",
+        "Hai phương pháp dùng cùng teacher targets.",
+        "GRPO cần đáp án mẫu ở từng token.",
+        "MOPD chỉ chấm final correctness."
+      ],
+      "a": 0,
+      "exp": "Cả hai có thể dùng student rollout. Nguồn và độ hạt của tín hiệu học khác nhau."
+    }
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Đặc điểm nào của KL divergence khiến nó là \"linh hồn\" của tài liệu này?",
+      "opts": [
+        "Nó luôn bằng 0",
+        "Nó đối xứng, đổi vai vẫn như nhau",
+        "Nó KHÔNG đối xứng — đổi chiều cho hành vi học khác hẳn",
+        "Nó chỉ dùng cho ảnh"
+      ],
+      "a": 2,
+      "exp": "KL không đối xứng. \"Khớp student với teacher\" khác \"khớp teacher với student\". Việc chọn chiều nào tạo nên toàn bộ khác biệt ở Chương 4 (reverse vs forward KL)."
+    },
+    "new": {
+      "q": "Hai giá trị KL(P||Q) và KL(Q||P) có quan hệ gì nói chung?",
+      "opts": [
+        "Luôn bằng nhau.",
+        "Luôn đối dấu.",
+        "Có thể khác vì expectation và support đổi vai.",
+        "Luôn hữu hạn."
+      ],
+      "a": 2,
+      "exp": "Direction đổi phân phối lấy kỳ vọng và có thể đổi điều kiện support."
+    }
+  },
+  {
+    "lesson_id": "foundations",
+    "path": [
+      "blocks",
+      34,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "\"Vấn đề bập bênh\" (see-saw) mô tả điều gì?",
+      "opts": [
+        "Mô hình chạy chậm dần",
+        "Tối ưu mạnh một kỹ năng thường làm suy giảm một kỹ năng khác",
+        "Dữ liệu bị trùng lặp",
+        "Reward luôn âm"
+      ],
+      "a": 1,
+      "exp": "Mỗi giai đoạn chuyên biệt hoá (toán, RLHF, tool-use) có xu hướng đánh đổi với các kỹ năng khác, khiến khó giữ trọn năng lực trong một mô hình."
+    },
+    "new": {
+      "q": "Vấn đề bập bênh được kiểm như thế nào?",
+      "opts": [
+        "Nhìn train loss giảm.",
+        "Chỉ chấm domain vừa train.",
+        "Suy từ tên optimizer.",
+        "So trước và sau trên từng domain với cùng protocol."
+      ],
+      "a": 3,
+      "exp": "Tăng ở mục tiêu train có thể đi kèm giảm trên một slice khác. Cần giữ evaluation protocol để đọc chênh lệch."
+    }
+  },
+  {
+    "lesson_id": "b-general",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Một học sinh thuộc lòng đáp án của 100 bài tập trong sách có thể đạt điểm tuyệt đối khi làm lại đúng 100 bài đó — nhưng gặp bài mới thì bó tay. Học máy có đúng vấn đề này. <b>Generalization</b> (khả năng tổng quát hoá) là khả năng làm tốt trên dữ liệu mới, và là thứ duy nhất ta thực sự quan tâm.",
+    "new": "Generalization là hiệu suất trên dữ liệu mới từ một population đã khai báo. Ví dụ đo trên câu hỏi mới cùng dạng khác đo trên một domain mà train chưa bao giờ thấy."
+  },
+  {
+    "lesson_id": "b-general",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "Model quá đơn giản thì <b>underfit</b>: không đủ sức nắm quy luật, sai cả trên train lẫn test. Model quá phức tạp so với lượng dữ liệu thì <b>overfit</b>: uốn theo cả nhiễu, train gần như hoàn hảo nhưng test tệ. Dấu hiệu nhận biết overfit: <b>khoảng cách giữa sai số train và sai số test ngày càng lớn</b>.",
+    "new": "Underfit mô tả kết quả học chưa khớp signal cần thiết, có thể do model class, dữ liệu đầu vào hoặc optimization. So train với validation trên metrics và protocols tương thích để phát hiện overfitting. Gap cũng có thể do distribution shift hoặc tập đánh giá khó hơn."
+  },
+  {
+    "lesson_id": "b-general",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "Lý thuyết cổ điển dự đoán sai số test có hình chữ U theo độ phức tạp model. Nhưng các mạng nơ-ron hiện đại có số tham số khổng lồ — vượt xa số điểm dữ liệu — mà vẫn tổng quát hoá tốt. Belkin và cộng sự (2019), rồi Nakkiran và cộng sự (2019) mô tả hiện tượng <b>double descent</b>: sai số test tăng lên khi model vừa đủ lớn để khớp khít dữ liệu (ngưỡng nội suy), nhưng nếu tiếp tục tăng kích thước thì sai số test lại <b>giảm lần thứ hai</b>. Đây là một phần lý do \"model càng to càng tốt\" thường đúng trong deep learning, dù nó trái với trực giác kiểu đa thức ở trên.",
+    "new": "Belkin và Nakkiran mô tả double descent trong các thiết lập có đỉnh gần ngưỡng nội suy rồi test error giảm ở một số mức capacity cao hơn. Hình dạng phụ thuộc data, model class, training recipe và metric. Một đường cong trên một setup chưa định ra quy luật cho mọi model. <a href=\"https://arxiv.org/abs/1912.02292\" target=\"_blank\" rel=\"noopener\">Nakkiran et al.</a>"
+  },
+  {
+    "lesson_id": "b-general",
+    "path": [
+      "blocks",
+      17,
+      "items"
+    ],
+    "old": [
+      "Underfit sai cả train lẫn test; overfit khớp cả nhiễu, khoảng cách train–test ngày càng lớn.",
+      "Sai số trên dữ liệu mới = bias² + variance + nhiễu; weight decay, dropout, early stopping, thêm dữ liệu là các công cụ điều chuẩn.",
+      "Double descent và grokking cho thấy mô hình lớn và huấn luyện lâu có thể tổng quát hoá tốt hơn lý thuyết cổ điển dự đoán.",
+      "Ở LLM, câu hỏi ghi nhớ vs tổng quát hoá xuất hiện qua nhiễm dữ liệu, tổng quát hoá theo trường hợp, và giới hạn của RLVR."
+    ],
+    "new": [
+      "So train và validation theo cùng contract, rồi kiểm shift và cách chọn recipe.",
+      "Với squared error, tại x và dưới giả định noise phù hợp, phân rã thành bias², variance qua training sets và noise variance.",
+      "Double descent và grokking là hiện tượng được quan sát trong các thiết lập cụ thể.",
+      "Ghi từng slice và mixture weights, kiểm trùng lặp trước khi diễn giải transfer."
+    ]
+  },
+  {
+    "lesson_id": "b-general",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "Trong phân rã bias–variance, model quá phức tạp thường có vấn đề gì?",
+      "opts": [
+        "Bias cao",
+        "Variance cao — thay đổi nhiều khi huấn luyện trên bộ dữ liệu khác",
+        "Không có nhiễu",
+        "Bias âm"
+      ],
+      "a": 1,
+      "exp": "Model phức tạp \"trung bình thì đúng\" nhưng rất bấp bênh."
+    },
+    "new": {
+      "q": "Variance trong phân rã squared error tại x đo gì?",
+      "opts": [
+        "Độ biến thiên của dự đoán tại x khi đổi training set theo sampling law.",
+        "Chênh lệch giữa dự đoán trung bình và target.",
+        "Nhiễu của target mới.",
+        "Số tham số của model."
+      ],
+      "a": 0,
+      "exp": "Giữ x cố định và xét predictor được fit lại trên nhiều training sets."
+    }
+  },
+  {
+    "lesson_id": "b-general",
+    "path": [
+      "blocks",
+      22,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Double descent mô tả hiện tượng gì?",
+      "opts": [
+        "Loss giảm hai lần mỗi epoch",
+        "Sai số test tăng ở ngưỡng nội suy rồi GIẢM LẠI khi model tiếp tục lớn hơn",
+        "Học hai nhiệm vụ cùng lúc",
+        "Learning rate giảm hai lần"
+      ],
+      "a": 1,
+      "exp": "Giải thích một phần vì sao các model rất lớn vẫn tổng quát hoá tốt."
+    },
+    "new": {
+      "q": "Double descent mô tả mẫu hình nào được thấy ở một số setup?",
+      "opts": [
+        "Test error luôn giảm khi tăng width.",
+        "Có đỉnh gần vùng nội suy và một đoạn giảm ở phía sau.",
+        "Train error luôn tăng khi tăng width.",
+        "Loss độc lập với data."
+      ],
+      "a": 1,
+      "exp": "Vị trí và sự xuất hiện của đỉnh phụ thuộc setup."
+    }
+  },
+  {
+    "lesson_id": "n-diff",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Bài này đi hết con đường của một mô hình diffusion: huấn luyện và lấy mẫu DDPM, flow matching mà các mô hình sinh ảnh hiện đại dùng, và guidance để bám sát điều kiện — tất cả được kiểm chứng trong một lab chạy nhanh trên GPU.",
+    "new": "Học DDPM, flow matching và classifier-free guidance qua một bài lab GPU minh họa. So sánh samplers bằng quality, số lần gọi mạng và latency."
+  },
+  {
+    "lesson_id": "n-diff",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      1
+    ],
+    "old": "Hiểu flow matching và vì sao cần ít bước hơn.",
+    "new": "Theo velocity field của flow matching và yếu tố quyết định số bước solver."
+  },
+  {
+    "lesson_id": "n-diff",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "DDPM cần hàng trăm tới hàng nghìn bước — rất chậm. <b>DDIM</b> (Song, Meng, Ermon, 2020) dùng lại đúng mạng đã huấn luyện nhưng đi theo một đường tất định, nhảy qua nhiều bước một lúc, giảm xuống vài chục bước. Một góc nhìn sâu hơn (Song và cộng sự, 2021): nhiễu dự đoán tỉ lệ với <b>score</b> — gradient của log mật độ dữ liệu, $\\epsilon_\\theta\\approx-\\sqrt{1-\\bar\\alpha_t}\\,\\nabla_x\\log p_t(x)$. Tức là mạng đang học một \"la bàn\" chỉ về phía có nhiều dữ liệu.",
+    "new": "<a href=\"https://arxiv.org/abs/2010.02502\" target=\"_blank\" rel=\"noopener\">DDIM</a> dùng cùng loại mạng đã huấn luyện với DDPM, có thể dùng một lịch bước thưa hơn và có trường hợp lấy mẫu tất định từ noise ban đầu. Số bước cần thiết phụ thuộc model và tiêu chí chất lượng. Với Gaussian forward corruption, noise predictor tối ưu theo squared loss tỉ lệ với score của noisy marginal ở mức t."
+  },
+  {
+    "lesson_id": "n-diff",
+    "path": [
+      "blocks",
+      15,
+      "items",
+      1
+    ],
+    "old": "Flow matching học vận tốc dọc đường thẳng từ dữ liệu tới nhiễu, nên cần ít bước Euler hơn.",
+    "new": "Flow matching học trường vận tốc trung bình từ conditional paths. Coupling, độ cong, solver và tiêu chí chất lượng ảnh hưởng số bước."
+  },
+  {
+    "lesson_id": "n-diff",
+    "path": [
+      "blocks",
+      15,
+      "items",
+      0
+    ],
+    "old": "DDPM học dự đoán nhiễu; lấy mẫu bằng cách trừ dần nhiễu qua nhiều bước.",
+    "new": "DDPM có thể học dự đoán nhiễu và dùng noise prediction để tham số hóa reverse transition của sampler."
+  },
+  {
+    "lesson_id": "n-diff",
+    "path": [
+      "blocks",
+      21,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Mạng trong DDPM được huấn luyện để làm gì?",
+      "opts": [
+        "Phân loại ảnh",
+        "Dự đoán nhiễu đã được thêm vào ảnh ở một mức nhiễu t",
+        "Nén ảnh",
+        "Dự đoán nhãn"
+      ],
+      "a": 1,
+      "exp": "Biết nhiễu thì trừ được nhiễu — lặp lại nhiều bước là ra mẫu."
+    },
+    "new": {
+      "q": "Với noise-prediction squared loss, optimal predictor tại x_t,t là gì?",
+      "opts": [
+        "Noise đã dùng chắc chắn của từng mẫu.",
+        "Conditional mean E[ε|x_t,t].",
+        "Luôn bằng 0.",
+        "Xác suất EOS."
+      ],
+      "a": 1,
+      "exp": "Mạng nhận noisy input và timestep, nên MSE chọn conditional mean qua các cặp dữ liệu/nhiễu có thể tạo input ấy."
+    }
+  },
+  {
+    "lesson_id": "b-moe",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "MoE cho phép mô hình \"biết nhiều\" mà mỗi token vẫn \"chạy nhẹ\" — và là kiến trúc của hầu hết mô hình frontier hiện nay. Router, việc chọn top-k và cân bằng tải cũng chính là gốc rễ của một loạt vấn đề ổn định khi RL, mà khoá học xử lý ở GSPO, R3 và IcePop.",
+    "new": "MoE dùng một router để chọn expert cho mỗi token. So tổng tham số, phần expert kích hoạt và chi phí dispatch, rồi theo tác động có thể có lên log-prob khi rollout và train dùng đường tính khác nhau."
+  },
+  {
+    "lesson_id": "b-moe",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Trong một model <b>dense</b> (đặc) thông thường, mỗi token đi qua TẤT CẢ tham số. Muốn model thông minh hơn thì phải to hơn — và mỗi token tốn compute nhiều hơn tương ứng. <b>Mixture of Experts</b> phá vỡ ràng buộc đó: thay mỗi khối MLP bằng NHIỀU khối MLP song song gọi là <b>expert</b>, và một <b>router</b> quyết định mỗi token chỉ đi qua vài expert.",
+    "new": "Trong dense Transformer, feed-forward block dùng chung một tập weights cho mọi token hợp lệ. MoE thay phần này bằng một tập expert MLP và chọn một số expert cho mỗi token. Attention, embeddings và các phần shared vẫn có chi phí riêng."
+  },
+  {
+    "lesson_id": "b-moe",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Vì compute mỗi token phụ thuộc vào tham số <b>kích hoạt</b>, MoE cho phép tăng \"dung lượng kiến thức\" mà gần như không tăng chi phí tính toán mỗi token (dù vẫn tốn BỘ NHỚ để chứa tất cả expert).",
+    "new": "Với cùng số và chiều rộng expert kích hoạt, thêm routed experts tăng stored parameters mà không tăng số phép nhân trong expert MLP trên mỗi token. Router, bộ nhớ và giao tiếp vẫn có thể đổi chi phí thực tế. Độ lớn mô hình chưa đo số kiến thức giữ được."
+  },
+  {
+    "lesson_id": "b-moe",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "<b>Expert parallelism</b> (Bài S4) đặt các expert lên những GPU khác nhau. <b>IcePop</b> (Chương 5) và <b>R3</b> (Bài U3) xử lý việc engine sinh và engine train chọn khác expert. <b>GSPO</b> (Bài U2) ra đời một phần vì tỉ lệ importance theo token trở nên thiếu tin cậy khi khoảng 10% expert thay đổi sau mỗi lần cập nhật. Hiểu router là hiểu gốc rễ của cả một loạt kỹ thuật ổn định RL hiện nay.",
+    "new": "<a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='sys-parallel'));return false\">S4</a> đặt các expert trên nhiều GPU. <a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='u-mismatch'));return false\">U3</a> bàn về consistency giữa rollout và train. <a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='u-gspo'));return false\">U2</a> và <a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='icepop'));return false\">IcePop</a> thảo luận các biến thể xử lý importance ratios hoặc mismatch theo recipe. Muốn quy drift cho routing cần kiểm actual routes và log-probs ở cùng prefix, checkpoint và dtype."
+  },
+  {
+    "lesson_id": "b-moe",
+    "path": [
+      "blocks",
+      15,
+      "items",
+      2
+    ],
+    "old": "Quyết định top-k \"cứng\" là gốc rễ của các vấn đề RL cho MoE, được xử lý bởi GSPO, R3 và IcePop.",
+    "new": "Top-k routing đổi các expert được chọn và có thể làm log-prob thay đổi. Đo actual behavior/current scores trước khi diễn giải policy drift."
+  },
+  {
+    "lesson_id": "n-reason",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Reasoning model là bước nhảy lớn nhất của LLM gần đây, và là mục tiêu của phần lớn kỹ thuật post-training trong khoá học. Bài này đi qua các cột mốc — chain-of-thought, self-consistency, test-time compute, RL — và cho bạn tự đo cái giá (token) của mỗi cách trên GPU.",
+    "new": "So chain-of-thought, self-consistency, test-time compute và các recipe RL hoặc distillation bằng cùng metric và ngân sách."
+  },
+  {
+    "lesson_id": "n-reason",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Một LLM thông thường trả lời gần như ngay lập tức. Một <b>reasoning model</b> dành thêm rất nhiều token để \"suy nghĩ\" — thử cách giải, kiểm tra lại, quay lui khi phát hiện sai — trước khi đưa ra đáp án. Sự khác biệt này đã tạo ra bước nhảy lớn ở toán, lập trình và khoa học từ năm 2024.",
+    "new": "Một reasoning model có thể dùng thêm tokens hoặc lượt thử để giải bài, tùy checkpoint và inference protocol. Kết quả ở toán và code phụ thuộc cách đo, selector và budget. Độ dài câu trả lời cho biết một phần compute, còn correctness cần chấm riêng."
+  },
+  {
+    "lesson_id": "n-reason",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      2
+    ],
+    "old": "Mô hình suy luận hiện đại được huấn luyện bằng RLVR; distillation chuỗi suy luận hiệu quả cho mô hình nhỏ; s1 dùng budget forcing.",
+    "new": "RLVR, supervised training và distillation có thể góp vào reasoning behavior theo từng recipe. Báo số tokens, số lượt thử và cách chọn đáp án."
+  }
+]

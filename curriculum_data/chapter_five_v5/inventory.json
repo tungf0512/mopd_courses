@@ -1,0 +1,28 @@
+{
+  "snapshot": "v5-chapter-five-mismatch-2026-12-09",
+  "reviewed_existing_lessons": 26,
+  "expanded_existing_lessons": 16,
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "tm-policy-laws",
+    "tm-selection-bias",
+    "tm-system-audit"
+  ],
+  "new_lesson_teaching_words": {
+    "tm-policy-laws": 953,
+    "tm-selection-bias": 891,
+    "tm-system-audit": 914
+  },
+  "new_quiz_questions": 18,
+  "new_studio_prompts": 9,
+  "guarded_field_edits": 47,
+  "guarded_diagram_text_edits": 2,
+  "navigation_entries": 244,
+  "content_pages": 242,
+  "quiz_lessons": 240,
+  "embedded_python_examples": 268,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 142
+}

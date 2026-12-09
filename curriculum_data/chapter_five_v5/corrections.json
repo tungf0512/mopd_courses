@@ -1,0 +1,732 @@
+[
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "lede"
+    ],
+    "old": "Một chi tiết kỹ thuật tưởng nhỏ nhưng làm hỏng huấn luyện nếu bỏ qua — và cách vá đơn giản mà 3/5 mô hình đều dùng.",
+    "new": "Tách engine mismatch, sampler mismatch và checkpoint lag; hiểu chính xác correction, masking và những trade-offs mà chúng đưa vào update."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Đây là bài nằm đúng ranh giới giữa lý thuyết và hệ thống. Trên giấy, GRPO và OPD là on-policy; trong thực tế, hai phần mềm khác nhau cho <b>xác suất hơi khác nhau</b> cho cùng một token, và sai khác nhỏ đó tích luỹ tới mức làm sụp cả lần huấn luyện — nhất là với MoE và chuỗi suy luận dài. IcePop là một cách xử lý đơn giản đến bất ngờ, và theo paper MOPD, 3 trên 5 hệ thống frontier được phân tích đã dùng nó.",
+      "learn": [
+        "Liệt kê các nguồn gây lệch giữa engine sinh và engine train, và vì sao MoE làm nó tệ hơn.",
+        "Hiểu vì sao sai khác rất nhỏ vẫn nguy hiểm: tích luỹ theo độ dài và đuôi nặng ở token xác suất thấp.",
+        "Nắm nguồn gốc và cơ chế chính xác của IcePop (mask hai phía, trọng số hiệu chỉnh).",
+        "So sánh IcePop với TIS, routing replay, GSPO, kernel bất biến theo batch, và biết cách theo dõi độ lệch khi huấn luyện."
+      ],
+      "pre": "Chương 2 (clip), F1.6 (importance sampling), F8.8 (temperature 0 không tất định), B5 (router MoE).",
+      "next": "Chương 6 (MOPD dùng IcePop), U3 (TIS, R3), U2 (GSPO), các case study 7–8."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Behavior law thực sự sinh dữ liệu có thể khác learner law do sampler, versions hoặc numerical execution. IcePop dùng một acceptance region cùng ratio correction để sửa local actor surrogate; masking đánh đổi bias, variance và coverage, không tự bảo đảm training ổn định.",
+      "learn": [
+        "Tách behavior, old/proximal, current và teacher/reference distributions.",
+        "Viết đúng binary mask M và full correction weight w=kM của Ring-1T.",
+        "Tính normalized token/trajectory examples, selection bias và denominator effects.",
+        "Thiết kế no-update parity audit, rồi phân biệt TIS, R3, GSPO và KPop theo tầng xử lý."
+      ],
+      "pre": "Chương2/4, F1/PB2, SD8 và B5.",
+      "next": "TM1–TM3, U2/U3, PG5/OP3 và Chương6."
+    }
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Có một sự thật khó chịu: <b>engine dùng để huấn luyện và engine dùng để sinh mẫu (inference) thường cho ra logits hơi khác nhau</b> cho cùng một đầu vào. Nguyên nhân: kernel tính toán khác, thứ tự cộng dồn (batch invariance), và với mô hình MoE còn thêm <i>tính bất định của định tuyến expert</i>.",
+    "new": "Engine sinh và learner <b>có thể</b> trả probabilities khác nhau cho cùng action/prefix dù dùng cùng checkpoint. Để gọi đó là numerical engine mismatch, cần khớp IDs, positions, masks, scoring rule và versions. Sampler transforms hoặc rollout checkpoint cũ là những nguồn khác cần tách riêng."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Như hai chiếc máy tính cầm tay khác hãng cho ra kết quả lệch nhau ở vài chữ số cuối do làm tròn khác nhau. Từng phép thì bé, nhưng khi bạn <i>học từ hiệu của chúng</i>, sai lệch đó biến thành nhiễu độc hại kéo mô hình đi sai.",
+    "new": "Hai chiếc cân có thể cần calibration, nhưng việc bỏ các số đo lệch không tự biết chiếc nào đúng. Tương tự, mask theo probability ratio là một lựa chọn selection: nó có thể giảm extreme contributions đồng thời bỏ tín hiệu cần học. Phải đo cả discrepancy, coverage và task outcome."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "IcePop: vứt bỏ những cập nhật nhiễu nhất",
+    "new": "IcePop: correction trong dải, loại contribution ngoài dải"
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "<mark>IcePop</mark> xử lý theo cách thẳng thắn: với mỗi token, tính tỉ lệ xác suất train/infer; nếu tỉ lệ đó <b>rơi ra ngoài một dải dung sai $[\\alpha,\\beta]$</b>, ta <i>che</i> (mask) token đó đi — bỏ hoàn toàn cập nhật từ nó. Chỉ giữ lại những token mà train và infer còn \"đồng thuận\".",
+    "new": "Đặt k là old-trainer/behavior probability ratio tại cùng sampled action và prefix. Binary mask M=1[α≤k≤β] chọn accepted tokens. Trong Ring-1T, <b>full multiplier là w=kM</b>: trong dải vẫn giữ ratio correction, ngoài dải bằng0. Chỉ nhân binary mask là một variant khác nếu ratio chưa được áp ở nơi khác trong loss."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      5,
+      "tex"
+    ],
+    "old": "-\\,\\mathbb{E}\\!\\left[\\frac{1}{G}\\sum_{i}\\frac{1}{|y_i|}\\sum_{t}\\ \\mathcal{M}\\!\\Big(\\tfrac{\\pi_{\\text{train}}}{\\pi_{\\text{infer}}};\\,\\alpha,\\beta\\Big)\\cdot \\min\\big(r_{i,t}\\hat{A}_{i,t},\\ \\text{clip}(\\cdots)\\hat{A}_{i,t}\\big)\\right]",
+    "new": "-\\mathbb E_{y\\sim b}\\!\\left[\\frac1G\\sum_i\\frac1{T_i}\\sum_t w_{i,t}\\min\\!\\left(r_{i,t}\\widehat A_{i,t},\\operatorname{clip}(r_{i,t},1-\\varepsilon,1+\\varepsilon)\\widehat A_{i,t}\\right)\\right],\\quad k=\\frac{o}{b},\\quad r=\\frac{p_\\theta}{o},\\quad w=k\\mathbf1[\\alpha\\le k\\le\\beta]."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      5,
+      "cap"
+    ],
+    "old": "$\\mathcal{M}(\\cdot;\\alpha,\\beta)$ là <b>hàm mask</b>: bằng 0 (bỏ token) khi tỉ lệ train/infer ngoài dải $[\\alpha,\\beta]$, ngược lại giữ nguyên cập nhật. Lưu ý nó nhân vào <i>chung</i> cho cả mục tiêu OPD lẫn GRPO.",
+    "new": "Negative actor surrogate để minimize. o là frozen old/proximal learner, b là actual behavior, pθ là current learner; ratios so cùng token/prefix. k, mask và advantage được giữ cố định trong update này. Auxiliary losses có masks/reduction riêng; ở Ring-1T Eq.1, reference KL nằm ngoài masked actor factor."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      6
+    ],
+    "old": {
+      "t": "note",
+      "title": "Ai dùng IcePop?",
+      "x": "<b>3 trong 5</b> mô hình nêu rõ dùng IcePop-style: MiMo-V2-Flash, GLM-5 và Nemotron-Cascade 2. Full-vocabulary KL của DeepSeek-V4 giảm phương sai lấy mẫu action; nó không tự sửa train/inference mismatch. Kimi K3 còn có <b>clip trực tiếp reward OPD</b> (Chương 10)."
+    },
+    "new": {
+      "t": "note",
+      "title": "Đọc một recipe theo đúng tầng xử lý",
+      "x": "Full-vocabulary action KL có thể bỏ action-sampling noise tại fixed prefixes; nó chưa sửa numerical mismatch hoặc outer state coverage. Teacher/student reward clipping xử lý supervision, còn IcePop so proximal/behavior. Các case studies cần được đọc theo loss graph và nguồn reports của từng hệ thống, không chỉ theo tên cơ chế ổn định."
+    }
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      8
+    ],
+    "old": {
+      "t": "code",
+      "title": "Hàm mask nhị phân của IcePop (chưa gồm trọng số hiệu chỉnh k)",
+      "lang": "Python (NumPy)",
+      "prompt": "<p>Cho xác suất token theo engine train và engine infer, hãy tạo <b>mask</b> $\\mathcal{M}$: bằng 1 nếu tỉ lệ $\\pi_{\\text{train}}/\\pi_{\\text{infer}}$ nằm trong dải $[\\alpha,\\beta]$, bằng 0 nếu ra ngoài. Sau đó nhân mask vào token-loss để \"vứt\" các token nhiễu.</p>",
+      "solution": "import numpy as np\n\ndef icepop_mask(p_train, p_infer, alpha=0.5, beta=2.0, eps=1e-12):\n    ratio = (np.asarray(p_train, float) + eps) / (np.asarray(p_infer, float) + eps)\n    keep = (ratio >= alpha) & (ratio <= beta)   # trong dải -> giữ\n    return keep.astype(float)                   # 1.0 giữ, 0.0 bỏ\n\np_train = [0.40, 0.10, 0.35]\np_infer = [0.38, 0.90, 0.34]                    # token 1 lệch rất mạnh\nm = icepop_mask(p_train, p_infer)\nprint(\"mask     :\", m)                          # token 1 bị mask (0)\ntoken_loss = np.array([1.2, 5.0, 0.8])          # token 1 loss lớn (nhiễu)\nprint(\"loss sau :\", token_loss * m)             # loss token 1 -> 0",
+      "explain": "Token 1 có tỉ lệ train/infer $\\approx 0.11$ (ngoài dải) → mask = 0 → phần loss nhiễu của nó bị loại. Mask nhân <b>chung</b> cho cả số hạng OPD lẫn GRPO, nên chỉ những token mà hai engine \"đồng thuận\" mới đóng góp gradient."
+    },
+    "new": {
+      "t": "code",
+      "title": "Binary indicator và full IcePop multiplier trong log space",
+      "lang": "Python · standard library",
+      "prompt": "<p>Tính indicator M và full weight w=kM cho năm selected-token records, dùng đúng old/behavior log-probs. Các rows không phải một PMF chung. Dự đoán token nào bị loại trước khi đọc output.</p>",
+      "solution": "from math import exp, isfinite, log\n\n\ndef icepop(log_old_train, log_behavior, alpha=.5, beta=2.):\n    if not 0 < alpha <= beta or not isfinite(beta):\n        raise ValueError(\"Finite positive ordered thresholds required\")\n    if len(log_old_train) != len(log_behavior):\n        raise ValueError(\"Match token records first\")\n    mask, weight = [], []\n    for old, behavior in zip(log_old_train, log_behavior):\n        if not isfinite(old) or not isfinite(behavior) or max(old, behavior) > 0:\n            raise ValueError(\"This example requires finite log-probabilities <= 0\")\n        delta = old - behavior\n        keep = log(alpha) <= delta <= log(beta)\n        mask.append(int(keep))\n        weight.append(exp(delta) if keep else 0.)\n    return mask, weight\n\n# Each pair scores one selected action; rows may belong to different prefixes.\np_old = [.30, .05, .60, .001, .20]\np_behavior = [.31, .02, .58, .01, .21]\nmask, weights = icepop([log(v) for v in p_old], [log(v) for v in p_behavior])\nprint(\"binary mask:\", mask)\nprint(\"full correction weights:\", weights)\ncontributions = [1., 1., 1., 1., 1.]\nprint(\"per-row weighted contributions:\", [w*f for w, f in zip(weights, contributions)])\n# No epsilon modifies the laws. This is frozen arithmetic, not a trainer.\n",
+      "explain": "Tokens có ratios2,5 và0,1 nằm ngoài dải nên weights bằng0. Các tokens được giữ có weights bằng chính ratio, không mặc định bằng1. Không chạy optimizer; hard-zero/missing-support cases cần contract riêng thay vì thêm epsilon."
+    }
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      10
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Mục tiêu GRPO/OPD có mask IcePop",
+      "tex": "-\\,\\mathbb{E}\\Big[\\tfrac{1}{G}\\sum_i \\tfrac{1}{|y_i|}\\sum_t \\mathcal{M}\\!\\big(\\tfrac{\\pi_{\\text{train}}}{\\pi_{\\text{infer}}};\\,\\alpha,\\beta\\big)\\cdot \\min\\big(r_{i,t}\\hat{A}_{i,t},\\ \\mathrm{clip}(r_{i,t},1-\\varepsilon,1+\\varepsilon)\\hat{A}_{i,t}\\big)\\Big]",
+      "read": [
+        {
+          "s": "\\mathcal{M}(\\cdot;\\alpha,\\beta)",
+          "d": "Cổng nhị phân: =1 nếu tỉ lệ $\\pi_{\\text{train}}/\\pi_{\\text{infer}}$ nằm trong $[\\alpha,\\beta]$, =0 nếu ra ngoài."
+        },
+        {
+          "s": "\\pi_{\\text{train}}/\\pi_{\\text{infer}}",
+          "d": "Tỉ lệ xác suất cùng token giữa engine TRAIN và engine INFER."
+        },
+        {
+          "s": "\\min(\\cdots)",
+          "d": "Chính là surrogate GRPO/OPD (không đổi) — mask chỉ NHÂN ra ngoài."
+        }
+      ],
+      "whole": "IcePop chèn một cổng $\\mathcal{M}$ vào đúng loss GRPO/OPD: token có train/infer lệch quá dải bị loại khỏi gradient.",
+      "intuition": "Chỉ giữ token mà hai engine \"đồng thuận\"; vứt các cập nhật nhiễu nhất. Mask nhân CHUNG cho cả số hạng OPD lẫn GRPO.",
+      "origin": "Train và infer cho logits khác nhau (kernel, batch-invariance, và nhất là định tuyến expert bất định của MoE). IcePop là một dạng truncated importance weighting kiểu mask cứng."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Actor surrogate với frozen mismatch correction",
+      "tex": "-\\mathbb E_{y\\sim b}\\!\\left[\\frac1G\\sum_i\\frac1{T_i}\\sum_t w_{i,t}\\min\\!\\left(r_{i,t}\\widehat A_{i,t},\\operatorname{clip}(r_{i,t},1-\\varepsilon,1+\\varepsilon)\\widehat A_{i,t}\\right)\\right],\\quad k=\\frac{o}{b},\\quad r=\\frac{p_\\theta}{o},\\quad w=k\\mathbf1[\\alpha\\le k\\le\\beta].",
+      "read": [
+        {
+          "s": "k=o/b",
+          "d": "Frozen proximal/behavior ratio; có thể chứa engine, sampler hoặc version difference nếu chưa tách."
+        },
+        {
+          "s": "r=p_\\theta/o",
+          "d": "Current learner so với frozen proximal law; đây là ratio được PPO clip ở expression này."
+        },
+        {
+          "s": "w=k\\mathbf1[\\alpha\\le k\\le\\beta]",
+          "d": "Binary acceptance nhân ratio correction. Ring-1T dùng ký hiệu M(k) cho chính full weight này."
+        }
+      ],
+      "whole": "Expression mô tả một masked local actor surrogate với token/response reduction đã ghi. Nó chưa là exact full-trajectory change of measure hoặc full-sequence gradient.",
+      "intuition": "Correction giữ các accepted contributions theo ratio; selection bỏ phần còn lại nên có bias/coverage trade-off. Clip k×r thay cho clip r sẽ đổi surrogate.",
+      "origin": "Ring-1T §2.3.2 Eq.1–3: M(k)=k trong dải,0 ngoài dải. Reference KL trong Eq.1 nằm ngoài actor correction; OPD hoặc recipe khác cần ghi graph và masks riêng."
+    }
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      12,
+      "items"
+    ],
+    "old": [
+      "<b>Kernel và batch:</b> engine sinh (vLLM, SGLang) và engine train (FSDP, Megatron) dùng các kernel khác nhau; kết quả số học còn phụ thuộc vào số request trong batch (Bài F8.8).",
+      "<b>Độ chính xác và song song hoá:</b> bf16 hay fp32 ở những chỗ khác nhau, thứ tự cộng khác nhau khi chia tensor ra nhiều GPU.",
+      "<b>Router MoE:</b> một sai khác số học rất nhỏ có thể đổi lựa chọn top-k expert (Bài B5); đổi expert là đổi hẳn phép tính cho token đó.",
+      "<b>Độ lệch lớn dần theo thời gian:</b> nhóm phát triển Ring quan sát thấy với GRPO thuần, độ lệch giữa hai engine tăng rất nhanh theo số bước huấn luyện, và khi chênh lệch xác suất tương đối của cùng một token vượt khoảng 5% thì việc huấn luyện gần như thất bại."
+    ],
+    "new": [
+      "<b>Kernel và batch:</b> reductions, attention và matrix multiplication có thể thay đổi numerical results theo execution path.",
+      "<b>Precision và topology:</b> dtype, accumulation, parallel reductions và quantization cần được đối chiếu tại cùng checkpoint.",
+      "<b>Router:</b> top-k expert selection có thể đổi gần ties; replay selection chưa bảo đảm mọi activations khớp.",
+      "<b>Versions và transforms:</b> checkpoint lag hoặc sampler khác tạo law mismatch riêng. Không có một ngưỡng relative difference như5% bảo đảm mọi training setup thất bại hoặc ổn định."
+    ]
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Có hai cơ chế khuếch đại. <b>Thứ nhất, tích luỹ theo độ dài:</b> xác suất của cả chuỗi là tích xác suất các token, nên tỉ lệ của cả chuỗi là tích các tỉ lệ token. Mỗi token lệch rất ít, nhưng một chuỗi suy luận hàng nghìn token cộng dồn hàng nghìn sai số (bài tập bên dưới cho thấy điều này rõ ràng). <b>Thứ hai, đuôi nặng ở token xác suất thấp:</b> sai khác tính toán có thể bị khuếch đại qua router hoặc tích lũy trong mạng rồi tạo outlier ở log-prob. Xác suất nhỏ tự nó không khiến một nhiễu logit bị chặn nhỏ tạo ratio tùy ý lớn: nếu mọi logit lệch tối đa δ thì ratio softmax ở mỗi token nằm trong [exp(−2δ), exp(2δ)]. Và token xác suất thấp lại thường chính là những \"ngã rẽ\" mà RL đang cố thay đổi nhiều nhất (Bài A3).",
+    "new": "Likelihood ratio của một fixed finite trajectory là tích conditional ratios khi laws có cùng protocol và support; log ratio là tổng. Cùng chiều hoặc tương quan qua tokens có thể tạo product lớn dù từng factor gần1. Probability nhỏ riêng nó không làm bounded final-logit perturbation sinh ratio tùy ý lớn: nếu mọi logits đổi tối đaδ thì mỗi log-prob đổi tối đa2δ. Router switches có thể làm giả định final-logit bound ấy không còn đúng; TM3 phân tích từng tầng."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      15
+    ],
+    "old": {
+      "t": "code",
+      "title": "Sai khác nhỏ tích luỹ theo độ dài, và IcePop chọn token nào để bỏ",
+      "lang": "Python",
+      "prompt": "<p>(1) Giả sử log-tỉ lệ train/infer của mỗi token là nhiễu nhỏ với độ lệch chuẩn σ = 0,01; 0,03; 0,05. Với chuỗi dài 100; 1.000; 8.000 token, bao nhiêu phần trăm chuỗi có tỉ lệ tổng nằm ngoài [0,5; 2], trong khi bao nhiêu phần trăm token riêng lẻ nằm ngoài dải? (2) Với 5 token cụ thể, tính mask IcePop (α = 0,5; β = 2), trọng số TIS (C = 2) và trọng số IcePop có hiệu chỉnh.</p>",
+      "solution": "import numpy as np\nrng = np.random.default_rng(0)\n# log(pi_train / pi_infer) moi token ~ N(0, sigma): sai khac nho giua hai engine\nfor sigma in [0.01, 0.03, 0.05]:\n    for L in [100, 1000, 8000]:\n        lr = rng.normal(0, sigma, size=(2000, L))\n        seq = np.exp(lr.sum(1))                         # ti le ca chuoi = tich cac ti le token\n        tok_out = np.mean((np.exp(lr) < 0.5) | (np.exp(lr) > 2.0))\n        print(\"sigma=%.2f L=%5d: ti le chuoi nam ngoai [0.5, 2] = %5.1f%% | token ngoai dai = %.4f%%\"\n              % (sigma, L, 100 * np.mean((seq < 0.5) | (seq > 2)), 100 * tok_out))\n\np_train = np.array([0.30, 0.050, 0.60, 0.0010, 0.20])\np_infer = np.array([0.31, 0.020, 0.58, 0.0100, 0.21])\nk = p_train / p_infer\nalpha, beta = 0.5, 2.0\nmask = ((k >= alpha) & (k <= beta)).astype(float)\nprint(\"ti le train/infer :\", k.round(3))\nprint(\"mask IcePop       :\", mask)\nprint(\"trong so TIS (C=2):\", np.minimum(k, 2.0).round(3))\nprint(\"IcePop co hieu chinh (mask * ti le):\", (mask * k).round(3))",
+      "explain": "(1) Không token nào ra khỏi dải [0,5; 2], vậy mà với σ = 0,03 và chuỗi 1.000 token, gần một nửa số chuỗi đã có tỉ lệ tổng lệch khỏi dải; ở 8.000 token là gần 80%. Đây là lý do không nên nhân thẳng tỉ lệ theo cả chuỗi (liên hệ GSPO dùng trung bình nhân, Bài U2). (2) Hai token bị IcePop loại bỏ đều là token xác suất thấp (0,05 so với 0,02; và 0,001 so với 0,01) — đúng nơi độ lệch tương đối lớn nhất. TIS vẫn giữ chúng với trọng số 2,0 và 0,1; IcePop bỏ hẳn, còn các token trong dải được nhân với tỉ lệ để hiệu chỉnh."
+    },
+    "new": {
+      "t": "code",
+      "title": "Tích ratios từ hai Bernoulli laws đã chuẩn hóa",
+      "lang": "Python · standard library",
+      "prompt": "<p>Behavior b=(0,5;0,5), old=(0,51;0,49), dùng cùng independent laws ở mỗi bước của toy. Tính mean token ratio, mean log-ratio, sum variance và trajectory log-ratio theo số lần chọn A. Phân biệt một path cực đoan với expected product.</p>",
+      "solution": "from math import log, exp, sqrt\n\n# Valid normalized iid laws at every step; behavior draws A/B equally.\nb_a, old_a = .5, .51\nk_a, k_b = old_a/b_a, (1-old_a)/(1-b_a)\nmean_log = .5*(log(k_a)+log(k_b))\nvariance_log = .25*(log(k_a)-log(k_b))**2\nprint(\"per-action ratios:\", k_a, k_b)\nprint(\"E_b[k], E_b[log k]:\", .5*(k_a+k_b), mean_log)\nfor length in [100, 1000, 8000]:\n    print(\"length, expected sum log-ratio, iid SD:\", length, length*mean_log,\n          sqrt(length*variance_log))\n    for count_a in [0, length//2, length]:\n        log_weight = count_a*log(k_a)+(length-count_a)*log(k_b)\n        print(\"A count, trajectory log-ratio:\", count_a, log_weight)\n# At length100, all-A ratio is1.02**100, balanced ratio(.9996)**50.\n# E_behavior[trajectory weight]=1 by normalization at finite fixed horizon.\n# This example does not claim iid structure for a real LLM rollout.\n",
+      "explain": "E_b[k]=1, còn E_b[log k]=−KL(b||old)<0. Với assumptions iid của toy, variance tổng bằng T lần variance mỗi bước; LLM histories nói chung có dependence. Product của cả trajectory và geometric mean là hai quantities khác. Ví dụ không dùng Gaussian log-ratios mean0 tùy ý như một normalized-policy model."
+    }
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "IcePop do nhóm Ling của Ant Group (inclusionAI) đề xuất, lần đầu qua bài blog <i>\"Small Leak Can Sink a Great Ship\"</i>, dùng khi huấn luyện Ring-flash-2.0 (100 tỉ tham số, 6,1 tỉ kích hoạt), rồi được hình thức hoá trong báo cáo kỹ thuật của Ring-1T (mô hình suy luận MoE một nghìn tỉ tham số). Tên gọi có ý \"làm nguội\" độ lệch đang tăng nhanh giữa hai engine.",
+    "new": "Nhóm Ling/Ant giới thiệu IcePop trong blog ngày19/9/2025 và báo cáo Ring-1T. Nguồn dùng double-sided acceptance cùng ratio correction trong actor surrogate. Phần dưới tách indicator khỏi multiplier để đọc Eq.1–3 và implementations rõ hơn; các thresholds của một run không phải universal constants."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      18,
+      "read",
+      0,
+      "d"
+    ],
+    "old": "Tỉ lệ xác suất của cùng một token giữa engine train và engine sinh (đều ở tham số cũ).",
+    "new": "Old/proximal training probability chia actual behavior probability tại cùng action/prefix; khi nghiên cứu pure engine mismatch cần khớp checkpoint và scoring rule."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      18,
+      "whole"
+    ],
+    "old": "IcePop là importance sampling có mask: hiệu chỉnh những token lệch ít, bỏ hẳn những token lệch nhiều. Trọng số $w_t$ nhân vào số hạng GRPO/OPD thông thường của token đó.",
+    "new": "Full weight bằng k trong accepted interval và0 ngoài interval. Đây là action-level correction có selection; outer state weights và auxiliary losses cần được đặc tả riêng."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      18,
+      "intuition"
+    ],
+    "old": "Như một bộ lọc nhiễu: khi hai \"chiếc cân\" (Bài U3) chênh nhau vài gam, ta hiệu chỉnh theo tỉ lệ; khi chúng chênh nhau cả cân, ta vứt số đo đó đi, vì không biết chiếc nào đúng. Bỏ một ít token cũng không sao, vì còn hàng nghìn token khác trong batch.",
+    "new": "Discarding contributions có thể giảm extreme weights nhưng cũng đổi expected gradient. Tỷ lệ bị loại nhỏ chưa bảo đảm ít target mass hoặc ít task-critical information bị mất; TM2 cho finite counterexamples."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      18,
+      "origin"
+    ],
+    "old": "Theo mô tả trong blog và báo cáo Ring-1T, token trong dải giữ tỉ lệ như trọng số hiệu chỉnh. Paper MOPD viết một dạng rút gọn chỉ có mask nhân vào hàm mục tiêu GRPO/OPD; hai dạng có chung ý tưởng cốt lõi: loại bỏ hoàn toàn những cập nhật nhiễu nhất.",
+    "new": "Ring-1T Eq.2 định nghĩa M(k)=k trong dải và0 ngoài dải. Một ký hiệu mask-only ở nơi khác phải được đọc cùng các ratio factors còn lại; không mặc định hai computational graphs có cùng gradient."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Năm token có xác suất ở engine train và engine sinh lần lượt là (0,30 | 0,31), (0,05 | 0,02), (0,60 | 0,58), (0,001 | 0,01), (0,20 | 0,21). Tỉ lệ: 0,968; 2,5; 1,034; 0,1; 0,952. Với dải [0,5; 2], token 2 (tỉ lệ 2,5) và token 4 (tỉ lệ 0,1) bị loại; ba token còn lại giữ với trọng số bằng chính tỉ lệ của chúng. Để ý: cả hai token bị loại đều có xác suất nhỏ — ở token phổ biến, cùng một độ lệch nhỏ chỉ tạo tỉ lệ gần 1.",
+    "new": "Năm selected-token records có old-train/behavior probabilities (0,30|0,31), (0,05|0,02), (0,60|0,58), (0,001|0,01), (0,20|0,21). Ratios xấp xỉ0,968;2,5;1,034;0,1;0,952. Với[0,5;2], records thứ2 và4 bị loại; ba records còn lại giữ chính ratios làm weights. Các rows có thể ở những prefixes khác nhau, không phải PMF trên năm tokens. Việc hai outliers có low probabilities trong fixture này không chứng minh mọi rare token có mismatch lớn."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      22,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "Giữ mọi token, nhân với $\\min(k,C)$. Không bỏ tín hiệu nào, nhưng token lệch nặng vẫn góp phần (Bài U3).",
+    "new": "Weight min(k,C) cắt trần thay vì chủ động loại cả hai tails theo một acceptance gate. Nó thường tạo bias đối với original expectation; masks và support khác vẫn cần kiểm."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      22,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Bỏ token (IcePop) hoặc cả chuỗi (MIS) lệch quá nhiều. Báo cáo Ring-1T cho thấy IcePop ổn định hơn và đạt kết quả cuối tốt hơn TIS.",
+    "new": "Token-level hoặc sequence-level selection bỏ direct actor contributions ngoài acceptance region. Đọc threshold, weights và denominator; cải thiện được báo cáo theo setting cụ thể, chưa là guarantee mọi run."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      22,
+      "cards",
+      2,
+      "p"
+    ],
+    "old": "Sửa tận gốc cho MoE: ghi lại expert engine sinh đã chọn và dùng lại khi train (Bài U3).",
+    "new": "Replay expert-selection mask giảm một nguồn route mismatch. Gating, expert activations, kernels và cache vẫn có thể khác; TM3 tách các controls."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      22,
+      "cards",
+      3,
+      "p"
+    ],
+    "old": "GSPO dùng tỉ lệ theo chuỗi với trung bình nhân (Bài U2). Kernel bất biến theo batch loại bỏ độ lệch số học từ gốc nhưng tốn tốc độ (Bài F8.8).",
+    "new": "GSPO dùng geometric mean làm sequence surrogate score; nó khác exact trajectory product. Batch-invariant kernels xử lý một nguồn numerical dependence, chưa bảo đảm mọi engine probabilities khớp."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      "<b>Tỉ lệ token bị mask</b> theo thời gian: tăng dần là dấu hiệu độ lệch đang lớn lên — cần kiểm tra lại engine, precision hoặc router.",
+      "<b>Độ lệch trung bình</b> $\\mathbb{E}|\\log k_t|$ hoặc một ước lượng KL giữa hai engine trên các token đã sinh.",
+      "<b>Chuẩn gradient:</b> các đợt bùng nổ gradient thường đi kèm với việc độ lệch tăng vọt.",
+      "<b>Chọn dải vừa phải:</b> dải quá hẹp vứt bỏ nhiều tín hiệu học; dải quá rộng thì không còn tác dụng lọc nhiễu."
+    ],
+    "new": [
+      "<b>Selection:</b> báo counts gốc/còn lại, behavior keep fraction và retained weighted mass theo domain/position/probability bins.",
+      "<b>Discrepancy:</b> signed và absolute log-prob gap, quantiles/outliers, full conditional KL khi có đủ logits; giữ đúng same-prefix/version contract.",
+      "<b>Update:</b> gradient norm, clip branch, actual parameter displacement và auxiliary-loss masks; correlation chưa chứng minh nguyên nhân.",
+      "<b>Threshold:</b> chọn trên dev và kiểm task quality trên unfiltered held-out population. Keep rate thấp hoặc giảm không tự xác nhận numerical parity; log throughput và scoring/replay overhead."
+    ]
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      28,
+      "items"
+    ],
+    "old": [
+      "Độ lệch train–inference đến từ kernel, batch, precision, song song hoá, và đặc biệt là router MoE; nó có thể tăng nhanh theo thời gian huấn luyện.",
+      "Sai khác nhỏ vẫn nguy hiểm vì tích luỹ theo độ dài chuỗi và vì tỉ lệ ở token xác suất thấp có đuôi rất nặng.",
+      "IcePop: $w_t=k_t\\cdot\\mathbf{1}[\\alpha\\le k_t\\le\\beta]$ — hiệu chỉnh token lệch ít, bỏ hẳn token lệch nhiều theo cả hai chiều.",
+      "IcePop, TIS, routing replay, GSPO và kernel bất biến theo batch xử lý ở các tầng khác nhau và có thể kết hợp.",
+      "Theo dõi tỉ lệ token bị mask, độ lệch trung bình và chuẩn gradient; KPop cải tiến bằng ràng buộc thích ứng theo xác suất token."
+    ],
+    "new": [
+      "Phân biệt numerical engine difference với decoder transforms và checkpoint lag trước khi diễn giải một ratio.",
+      "Ring-1T dùng full weight w=k×1[α≤k≤β], k=old-train/behavior; binary mask riêng chưa là toàn multiplier.",
+      "Normalized laws cho E_behavior[k]=1 và E_behavior[log k]=−KL(behavior||old); arbitrary zero-mean noise toy cần scope riêng.",
+      "Masking thay expected contribution, baseline cancellation và reduction; actor mask chưa freeze shared outputs hoặc quy định auxiliary KL mask.",
+      "R3, TIS, GSPO và KPop xử lý các tầng/metrics khác nhau. Audit numerical parity, coverage và task outcome riêng."
+    ]
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      36,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Trong thí nghiệm ở bài tập, không token nào có tỉ lệ ngoài [0,5; 2], vậy mà nhiều chuỗi lại có. Vì sao?",
+      "opts": [
+        "Do lỗi code",
+        "Vì tỉ lệ của cả chuỗi là tích các tỉ lệ token: sai số rất nhỏ ở từng token tích luỹ qua hàng nghìn token",
+        "Vì chuỗi dài có nhiều token hiếm",
+        "Vì dải quá hẹp"
+      ],
+      "a": 1,
+      "exp": "Log-tỉ lệ của chuỗi là tổng log-tỉ lệ các token, nên độ lệch chuẩn của nó tăng theo căn của độ dài."
+    },
+    "new": {
+      "q": "b=(.5,.5),old=(.51,.49) ở mỗi bước. Vì sao từng ratio gần1 chưa bảo đảm trajectory ratio gần1?",
+      "opts": [
+        "Do lỗi code",
+        "Trajectory ratio là tích; path100 lần A có1.02^100 dù mỗi factor1.02",
+        "Vì expected ratio luôn lớn hơn1",
+        "Vì mọi log-ratio phải mean0"
+      ],
+      "a": 1,
+      "exp": "Theo đúng laws, E_b[k]=1 và E_b[log k]<0. Độ biến thiên tổng phụ thuộc dependence; sqrt(T) scaling cần assumptions riêng."
+    }
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      36,
+      "qs",
+      2,
+      "exp"
+    ],
+    "old": "IcePop bỏ các cập nhật nhiễu nhất — token mà tỉ lệ xác suất train/infer lệch quá dải dung sai — để tránh học từ nhiễu do khác biệt engine.",
+    "new": "Nó chỉnh masked local actor surrogate theo proximal/behavior discrepancy. Selection có bias/coverage trade-off và chưa là guarantee sửa mọi mismatch hoặc ổn định mọi run."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      36,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Trong 5 mô hình, bao nhiêu mô hình nêu rõ dùng IcePop-style?",
+      "opts": [
+        "Tất cả 5",
+        "3 (MiMo, GLM-5, Nemotron)",
+        "1",
+        "Không có mô hình nào"
+      ],
+      "a": 1,
+      "exp": "MiMo-V2-Flash, GLM-5, Nemotron-Cascade 2 dùng IcePop-style. DeepSeek-V4 dùng full-vocab KL cho action-sampling variance; Kimi K3 clip reward. Không suy từ đó hai hệ thống không xử lý engine mismatch bằng cách khác."
+    },
+    "new": {
+      "q": "Token có k=1.5 trong accepted interval. Full Ring-1T multiplier bằng gì?",
+      "opts": [
+        "Luôn1",
+        "1.5",
+        "0",
+        "Chỉ depends teacher probability"
+      ],
+      "a": 1,
+      "exp": "Eq.2 cho weight k trong dải; indicator riêng bằng1 nhưng multiplier đầy đủ làk."
+    }
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Trong hệ thống RL thật, \"on-policy\" chỉ đúng trên giấy: engine sinh và engine train cho xác suất khác nhau. Bài này tổng hợp các cách xử lý ở các tầng khác nhau — từ hiệu chỉnh gradient (TIS), loại bỏ token (IcePop), sửa router (R3) tới sửa số học tận gốc (kernel bất biến theo batch) — thành một bức tranh để bạn chọn đúng công cụ.",
+    "new": "Behavior và learner laws có thể khác do numerical execution, sampler hoặc versions. Bài này phân loại correction, selection và replay, đồng thời giữ rõ scope của local surrogate với full-trajectory expectation."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      4,
+      "items",
+      3
+    ],
+    "old": "<b>Với MoE — nguồn lớn nhất:</b> router có thể chọn KHÁC expert ở hai engine; thậm chí cùng một engine chạy lại hai lần cũng có thể chọn khác.",
+    "new": "<b>MoE router:</b> top-k selection là một nguồn discrepancy quan trọng trong các setups được nghiên cứu; không mặc định là nguyên nhân lớn nhất của mọi model/backend."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      7,
+      "cards",
+      2,
+      "p"
+    ],
+    "old": "Ghi lại expert mà engine sinh đã chọn rồi \"phát lại\" y hệt khi train — độ lệch do router biến mất.",
+    "new": "Replay inference-selected expert mask để giảm selection mismatch; training gating weights vẫn được recompute. Đây chưa là bảo đảm mọi final probabilities hoặc numerical paths khớp."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Nguyên tắc chọn: càng sửa gần thượng nguồn thì càng ít phải vứt bỏ tín hiệu học (quan trọng vì token bị lệch nhiều thường là token entropy cao, Bài A3.4), nhưng càng tốn công hạ tầng. Thực tế nhiều hệ thống kết hợp: giảm độ lệch từ gốc ở mức có thể, rồi dùng TIS hoặc IcePop để chặn phần còn lại. Luôn log <b>tỉ lệ token bị mask/cắt</b> và <b>độ lệch trung bình</b> giữa hai engine theo thời gian.",
+    "new": "Sửa một nguồn mismatch trong computation có thể giảm nhu cầu filtering, nhưng cần đo overhead và residual discrepancy. Tokens có ratio outlier chưa tự đồng nghĩa high entropy hay task-critical; kiểm các slices ấy bằng dữ liệu. Có thể kết hợp replay với correction/masking, song phải log acceptance, weighted mass, numerical gaps và task outcome theo cùng protocol."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      23,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao nên ưu tiên sửa độ lệch ở gần thượng nguồn khi có thể?",
+      "opts": [
+        "Vì rẻ hơn",
+        "Vì các cách ở hạ nguồn (mask, cắt) vứt bỏ hoặc làm yếu tín hiệu của chính những token hay bị lệch — thường là token entropy cao quan trọng cho việc học",
+        "Vì hạ nguồn không hoạt động",
+        "Vì không cần theo dõi"
+      ],
+      "a": 1,
+      "exp": "Xem mối căng thẳng ở Bài A3.4."
+    },
+    "new": {
+      "q": "Vì sao nên đo numerical parity trước khi chọn mask threshold?",
+      "opts": [
+        "Để không cần task evaluation",
+        "Để cô lập nguồn discrepancy và biết filter đang loại gì; vẫn cần coverage/cost checks",
+        "Vì upstream luôn rẻ hơn",
+        "Vì mọi masked token là noise"
+      ],
+      "a": 1,
+      "exp": "Upstream fixes xử lý một nguồn computation; downstream selection vẫn có bias/coverage trade-off."
+    }
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      6,
+      "intuition"
+    ],
+    "old": "Nếu nhân thẳng tất cả tỉ lệ token lại, câu dài 1000 token sẽ có tỉ lệ cực lớn hoặc cực nhỏ. Lấy trung bình nhân giữ con số ổn định quanh 1, dù câu dài bao nhiêu.",
+    "new": "Geometric mean dùng mean log-ratio thay sum nên đổi scale của sequence score. Nó vẫn có thể lệch xa1 khi có drift hoặc correlation; không bảo đảm score luôn quanh1 hay tạo exact trajectory IS."
+  },
+  {
+    "lesson_id": "sys-precision",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      1
+    ],
+    "old": "Hiểu vì sao trọng số gốc và phép cộng dồn phải giữ ở fp32.",
+    "new": "Giải thích lost updates ở low precision và vai trò của master weights hoặc optimizer accumulation precision."
+  },
+  {
+    "lesson_id": "sys-precision",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      2
+    ],
+    "old": "<b>Cộng dồn và phép rút gọn ở fp32:</b> tổng trong matmul, softmax, LayerNorm, loss, và việc cộng gradient giữa các GPU (<code>reduce_dtype=float32</code> ở Bài P4).",
+    "new": "<b>Accumulation/reduction:</b> nhiều mixed-precision recipes dùng FP32 ở các phép cộng nhạy. Cần kiểm actual accumulator, communication và output dtype; tensor đầu vào BF16 chưa cho biết toàn bộ phép tính bên trong."
+  },
+  {
+    "lesson_id": "sys-precision",
+    "path": [
+      "blocks",
+      13,
+      "items",
+      3
+    ],
+    "old": "<b>fp16 cần loss scaling:</b> nhân loss với một hệ số lớn trước backward để gradient nhỏ không bị tràn số dưới, rồi chia lại trước khi cập nhật (GradScaler). bf16 không cần bước này.",
+    "new": "<b>Loss scaling:</b> thường dùng cho FP16 để bảo vệ gradients nhỏ. BF16 thường không cần trong các cấu hình thông dụng; điều đó không loại mọi overflow/underflow hoặc error sources khác."
+  },
+  {
+    "lesson_id": "sys-precision",
+    "path": [
+      "blocks",
+      16,
+      "items",
+      1
+    ],
+    "old": "Cập nhật nhỏ cộng vào bf16 có thể bị \"đứng yên\" — vì vậy giữ trọng số gốc và phép cộng dồn ở fp32.",
+    "new": "Cập nhật nhỏ vào low-precision weights có thể bị làm tròn mất; master/optimizer state ở precision cao là một recipe để giảm hiện tượng này, không phải layout duy nhất."
+  },
+  {
+    "lesson_id": "sys-precision",
+    "path": [
+      "blocks",
+      16,
+      "items",
+      2
+    ],
+    "old": "Mixed precision chuẩn: tính bf16, cộng dồn và rút gọn fp32, trọng số gốc fp32; fp16 cần thêm loss scaling.",
+    "new": "Mixed precision phải ghi per-operation, accumulation, communication và optimizer dtypes. BF16 thường không cần loss scaling; FP16 thường dùng scaling để giữ gradients hữu ích."
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      29,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Ling Team (Ant Group) — Every Step Evolves: Scaling RL for Trillion-Scale Thinking Model (Ring-1T, IcePop ở mục 2.3.2)",
+        "u": "https://arxiv.org/abs/2510.18855"
+      },
+      {
+        "t": "Ant Ling — Ring-flash-2.0: Conquering the RL Stability Challenge in MoE with Icepop",
+        "u": "https://ant-ling.medium.com/ring-flash-2-0-4bf5b62204f5"
+      },
+      {
+        "t": "Ring Team — KPop: Taming Training–Inference Mismatch with Adaptive Masking Regions",
+        "u": "https://ringtech.notion.site/kpop"
+      },
+      {
+        "t": "Ma et al. — Stabilizing MoE RL by Aligning Training and Inference Routers (R3)",
+        "u": "https://arxiv.org/abs/2510.11370"
+      },
+      {
+        "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      },
+      {
+        "t": "MiMo-V2-Flash · GLM-5 · Nemotron-Cascade 2 — ba báo cáo nêu rõ dùng IcePop-style train/infer masking (2026)"
+      }
+    ],
+    "new": [
+      {
+        "t": "Ling Team · Ring-1T §2.3.2 Eq.1–3: accepted weight k, rejected weight0",
+        "u": "https://arxiv.org/html/2510.18855v1#S2.SS3.SSS2"
+      },
+      {
+        "t": "Ant Group · IcePop blog, 19/9/2025",
+        "u": "https://ringtech.notion.site/icepop"
+      },
+      {
+        "t": "Ling/Ring2.6 §3.2.3: bidirectional binary KL criterion",
+        "u": "https://arxiv.org/html/2606.15079v1#S3.SS2.SSS3"
+      },
+      {
+        "t": "Ma et al. · R3 §4.1: inference-mask replay with recomputed training gates",
+        "u": "https://arxiv.org/html/2510.11370v1#S4.SS1"
+      },
+      {
+        "t": "AReaL · Pinned implementation at13353cc, not an assertion about all current versions",
+        "u": "https://github.com/areal-project/AReaL/commit/13353cc6767b7e47d45eed5fd87a0a6e669a246c"
+      },
+      {
+        "t": "Yao et al. · Off-policy training mismatch and correction",
+        "u": "https://fengyao.notion.site/off-policy-rl"
+      }
+    ]
+  },
+  {
+    "lesson_id": "icepop",
+    "path": [
+      "blocks",
+      18,
+      "read",
+      1,
+      "d"
+    ],
+    "old": "Mask hai phía: token lệch quá nhiều theo BẤT KỲ chiều nào bị loại khỏi gradient.",
+    "new": "Indicator hai phía chọn positions có ratio trong dải. Outside positions không có direct actor-loss contribution qua term này; shared parameters và losses khác vẫn có thể đổi outputs."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Trong hệ thống RL thực tế, có <b>hai \"cỗ máy\" riêng</b>: một engine chuyên SINH câu trả lời thật nhanh (như vLLM, SGLang) và một engine chuyên HUẤN LUYỆN (như FSDP, Megatron). Về lý thuyết cả hai chạy cùng một bộ trọng số nên phải cho cùng một xác suất. Thực tế thì không — và Chương 5 (IcePop) đã giới thiệu một cách xử lý. Bài này mở rộng bức tranh với các nghiên cứu mới cuối 2025.",
+    "new": "Một pipeline có rollout backend và learner backend với execution paths khác nhau. Cùng weights chưa đủ cho probability equality nếu precision, masks, routing, cache hoặc normalization khác. Ngược lại, numerical mismatch không phải điều bắt buộc ở mọi pipeline; đo same-event parity trước khi chọn correction."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Bạn cân nguyên liệu bằng một chiếc cân ở siêu thị, rồi về nhà làm bánh theo công thức tính bằng chiếc cân khác. Mỗi chiếc lệch vài gam — với một món thì không sao, nhưng với hàng nghìn nguyên liệu và hàng nghìn mẻ bánh, sai lệch tích luỹ thành thảm hoạ. RL cũng vậy: dữ liệu tưởng là \"của chính policy đang học\" nhưng thực ra đến từ một phiên bản hơi khác — tức là đã <b>off-policy</b> mà ta không biết.",
+    "new": "Hai chiếc cân là ví dụ cho nhu cầu calibration và provenance. Với RL, phải biết behavior law thực sự sinh action và learner law đang được score. Reweighting hoặc bỏ observations là các quyết định estimator riêng, không tự chứng nhận rằng số đo còn lại đúng hoặc training sẽ ổn định."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      6,
+      "whole"
+    ],
+    "old": "Hiệu chỉnh gradient bằng tỉ lệ giữa hai engine (đúng tinh thần importance sampling), nhưng giới hạn trần để tránh phương sai quá lớn.",
+    "new": "Capped importance weighting thay scale của score-gradient contributions trong một local surrogate. Cắt trần thường đổi expectation so với ordinary IS; full trajectory hoặc state correction cần thêm derivation."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Nghiên cứu \"Stabilizing Reinforcement Learning with LLMs: Formulation and Practices\" (12/2025) chỉ ra: hàm mục tiêu theo token mà ta hay dùng chỉ là một <b>xấp xỉ</b>, và xấp xỉ đó chỉ đáng tin khi <b>cả hai</b> thứ đều nhỏ — độ lệch train–inference VÀ độ \"cũ\" của policy sinh dữ liệu. Điều này giải thích một cách gọn gàng vì sao importance sampling correction, clipping và Routing Replay đều quan trọng. Thêm một ví dụ: ScaleRL (Bài U6) phát hiện chỉ cần tính lớp đầu ra cuối cùng (LM head) bằng FP32 cũng nâng đáng kể hiệu năng tối đa — số học thực sự quan trọng.",
+    "new": "Trong setting sequence-level rewards của “Formulation and Practices” (§2–3), tác giả phân tích token-level surrogate như một local first-order approximation, đối chiếu numerical mismatch và policy staleness. Đây là lập luận có objective, ratios và gradient graph cụ thể, không phải theorem mọi token loss đều đúng khi hai dashboard metrics nhỏ. Routing replay giảm một nguồn discrepancy nhưng cũng cần đọc objective/path bias. Các cải thiện precision của recipe khác cần được đánh giá theo cấu hình riêng."
+  },
+  {
+    "lesson_id": "u-mismatch",
+    "path": [
+      "blocks",
+      15,
+      "items",
+      0
+    ],
+    "old": "Engine sinh và engine train lệch nhau vì kernel, batch, precision, song song hoá và router MoE — huấn luyện \"on-policy\" thực chất thành off-policy.",
+    "new": "Behavior và learner có thể khác do engine/config/sampler/versions; numerical mismatch cần được cô lập bằng same-event fixed-checkpoint scoring."
+  }
+]

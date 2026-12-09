@@ -1,0 +1,443 @@
+{
+  "snapshot": "v5-chapter-five-mismatch-2026-12-09",
+  "scope": "Chương5/U2/U3; F1/PB2/MC1/R14; PG1/PG2/PG4/PG5/GR3; KD4/SD8/SD1/F8; B5/N3/KV3/OP3/S3; IT8/KL1/KL3/VR5 và Chương6.",
+  "decisions": {
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 5 và các nhánh train–inference mismatch",
+      "range": "26 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "kv-validity",
+          "chapter": "KV3",
+          "title": "Tính Hợp Lệ của KV Cache: Invalidation, Windows, Quantization & Rollback",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Cache hit là lời khẳng định về computation",
+            "Prefix reuse dùng token boundary thật",
+            "Sliding window khác bỏ bớt một full-attention cache"
+          ],
+          "words_before": 1009,
+          "words_after": 1106,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cache parity cũng là một phần của train–inference audit"
+          ]
+        },
+        {
+          "id": "sys-precision",
+          "chapter": "S3",
+          "title": "Precision & Ổn định số học",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "fp16 vs bf16 — cùng 16-bit, đánh đổi khác nhau",
+            "FP8 và biên giới hiện tại",
+            "Tự tái hiện các lỗi số học"
+          ],
+          "words_before": 954,
+          "words_after": 1061,
+          "guarded_edits": 5,
+          "new_sections": [
+            "Bound ở final logits khác bound ở một phép cộng trung gian"
+          ]
+        },
+        {
+          "id": "n-moe",
+          "chapter": "N3",
+          "title": "Mixture of Experts thực hành: fine-grained, shared expert và cài đặt từ đầu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Expert chia nhỏ (fine-grained) và expert dùng chung (shared)",
+            "Những chi tiết giúp router ổn định",
+            "Cài đặt: gửi đi – tính – gom lại"
+          ],
+          "words_before": 1039,
+          "words_after": 1135,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Replay indices không phải replay mọi computation"
+          ]
+        },
+        {
+          "id": "g1-prob",
+          "chapter": "F1",
+          "title": "Xác suất & Monte Carlo",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vì sao Monte Carlo hội tụ chậm nhưng vững",
+            "Gốc rễ: biến ngẫu nhiên, kỳ vọng và phương sai",
+            "Xác suất có điều kiện, quy tắc chuỗi và Bayes"
+          ],
+          "words_before": 1609,
+          "words_after": 1609,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có ordinary IS/support/integrability và ESS caveats; TM1 chuyên các laws trong mismatch."
+        },
+        {
+          "id": "pb-moments",
+          "chapter": "PB2",
+          "title": "Kỳ vọng và Ước lượng: Covariance, Tower Law, Total Variance, LLN/CLT & IS",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Kỳ vọng tồn tại trước khi ta ước lượng nó",
+            "Vector moments nối về PSD",
+            "Conditional expectation là dự đoán theo thông tin"
+          ],
+          "words_before": 952,
+          "words_after": 952,
+          "guarded_edits": 0,
+          "retention_reason": "Đã phân biệt finite mean/variance, IS/SNIS và dependence; TM2 áp dụng selection cụ thể."
+        },
+        {
+          "id": "mc-design",
+          "chapter": "MC1",
+          "title": "Thiết kế Monte Carlo: Phân tầng, Paired Samples & Control Variates",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ một ước lượng đúng trung bình đến một phép đo đáng tin",
+            "Phân tầng: dùng trọng số population sau khi tự chọn số mẫu",
+            "Paired comparison: tính trên hiệu của cùng một prompt"
+          ],
+          "words_before": 850,
+          "words_after": 850,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có pairing, stratification, control variates và heavy tails; không lặp thiết kế MC."
+        },
+        {
+          "id": "it-sequences",
+          "chapter": "IT8",
+          "title": "Entropy và KL Trên Chuỗi: Chain Rule, Prefix Occupancy, EOS & Reductions",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Chain rule của log-prob chưa đủ nếu bỏ distribution ngoài",
+            "Một cây hai bước để kiểm mọi trọng số",
+            "Đổi prefix distribution đổi quantity"
+          ],
+          "words_before": 942,
+          "words_after": 942,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có conditional chain rule và occupancy derivation; không thay bằng unnormalized log-noise toy."
+        },
+        {
+          "id": "opt-training-step",
+          "chapter": "OP3",
+          "title": "Một Training Step có Nghĩa: Denominators, Clipping, AMP, DDP & Schedule",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một optimizer step phải tương ứng một objective rõ",
+            "Accumulation giữ weights, không giữ mọi state của model",
+            "Global-norm clipping là phép phi tuyến"
+          ],
+          "words_before": 835,
+          "words_after": 940,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Actor mask không quyết định toàn bộ optimizer step"
+          ]
+        },
+        {
+          "id": "g1-sampling",
+          "chapter": "F8",
+          "title": "Huấn luyện LM & Sampling",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Huấn luyện: next-token prediction",
+            "Sampling: điều khiển cách sinh",
+            "Teacher forcing và exposure bias — gốc rễ của on-policy"
+          ],
+          "words_before": 1371,
+          "words_after": 1462,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng seed chưa tách được nguồn mismatch"
+          ]
+        },
+        {
+          "id": "sd-sequences",
+          "chapter": "SD1",
+          "title": "Sampling trên Cả Chuỗi: Chain Rule, EOS, Stopping & Output Events",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Model cho scores, decoder tạo ra phân phối triển khai",
+            "Chain rule trên một chuỗi đã kết thúc",
+            "Prefix event khác completed-sequence event"
+          ],
+          "words_before": 901,
+          "words_after": 901,
+          "guarded_edits": 0,
+          "retention_reason": "Đã định nghĩa joint laws, EOS, stopping và truncation; TM1 dùng common-protocol assumptions."
+        },
+        {
+          "id": "sd-protocol",
+          "chapter": "SD8",
+          "title": "Hợp Đồng Sampling/Decoding: Behavior Log-probs, Reproducibility & Evaluation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Cần ghi phân phối nào để hiểu một rollout?",
+            "Đối chiếu theo cùng history và version",
+            "Importance sampling cần support ở cấp trajectory"
+          ],
+          "words_before": 1096,
+          "words_after": 1193,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Giữ raw engine score bên cạnh actual behavior score"
+          ]
+        },
+        {
+          "id": "b-moe",
+          "chapter": "B5",
+          "title": "Mixture of Experts (MoE): Model khổng lồ nhưng chạy nhẹ",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tổng tham số và tham số kích hoạt",
+            "Cân bằng tải: đừng để một expert làm hết việc",
+            "Bản đồ: MoE gây ra vấn đề gì cho RL, và ai xử lý"
+          ],
+          "words_before": 997,
+          "words_after": 1089,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Top-k boundary và inference-mask replay"
+          ]
+        },
+        {
+          "id": "rl-evaluation",
+          "chapter": "R14",
+          "title": "RL Evaluation: On-policy Return, Off-policy IS, Coverage & Uncertainty",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "On-policy evaluation và đơn vị bất định",
+            "Coverage là điều kiện nhận dạng, không phải tham số clip",
+            "PPO ratio không phải một OPE estimator hoàn chỉnh"
+          ],
+          "words_before": 1155,
+          "words_after": 1155,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có trajectory/PDIS và coverage counterexamples; TM1 thêm action-versus-prefix tree."
+        },
+        {
+          "id": "pg-surrogate",
+          "chapter": "PG1",
+          "title": "Từ Expected Return tới PPO Surrogate: Performance Difference, Occupancy & Local Gradient",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vì sao PPO tối ưu surrogate thay vì return trực tiếp?",
+            "Đẳng thức performance difference",
+            "Bước xấp xỉ: đóng băng nơi policy đi tới"
+          ],
+          "words_before": 1265,
+          "words_after": 1265,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có action/state distinction và first-order local surrogate proof; TM1 giữ đúng scope này."
+        },
+        {
+          "id": "pg-clipping",
+          "chapter": "PG2",
+          "title": "PPO Clipping từ Gradient tới Vòng cập nhật: Plateau, Baselines & Diagnostics",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "PPO là một họ phương pháp, clipping là một lựa chọn",
+            "Hai tọa độ đạo hàm khác nhau",
+            "Một plateau mà KL có thể lớn tùy ý"
+          ],
+          "words_before": 1235,
+          "words_after": 1318,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Multiplication và clipping không giao hoán"
+          ]
+        },
+        {
+          "id": "pg-kl-gradients",
+          "chapter": "PG4",
+          "title": "KL trong PPO/GRPO: k1/k2/k3, Sampling Distribution & Computational Graph",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một con số KL đúng chưa xác định đúng gradient",
+            "Ba estimator cho giá trị",
+            "Lấy đạo hàm qua cả distribution lấy mẫu"
+          ],
+          "words_before": 1306,
+          "words_after": 1404,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Mask theo mismatch là action-dependent weighting"
+          ]
+        },
+        {
+          "id": "pg-weighting",
+          "chapter": "PG5",
+          "title": "Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tên thuật toán chưa quyết định một sample nặng bao nhiêu",
+            "Bốn phép reduction cần gọi tên",
+            "Vì sao outcome reward đi với tổng scores của sequence?"
+          ],
+          "words_before": 1302,
+          "words_after": 1400,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Sau mask cần giữ numerator lẫn denominator"
+          ]
+        },
+        {
+          "id": "gr-update-audit",
+          "chapter": "GR3",
+          "title": "Kiểm tra Một Update GRPO: Policy Versions, Clip Fraction, ESS & Giảm Loss",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Từ một triệu chứng tới một bảng có thể tính tay",
+            "Ba tỉ số cùng có thể xuất hiện trên một token",
+            "Đọc clip fraction và ESS cùng lúc"
+          ],
+          "words_before": 877,
+          "words_after": 972,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Giữ hai health checks ngoài clip fraction"
+          ]
+        },
+        {
+          "id": "kd-contracts",
+          "chapter": "KD4",
+          "title": "Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher chấm chính xác sự kiện nào?",
+            "Ví dụ shifting có đủ EOS và padding",
+            "Selected log-prob, full vocab và dấu của tín hiệu"
+          ],
+          "words_before": 1295,
+          "words_after": 1407,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Provenance của teacher score khác provenance của behavior score"
+          ]
+        },
+        {
+          "id": "kl-partitions",
+          "chapter": "KL1",
+          "title": "KL qua Phép Gộp: Partition Chain Rule, Top-k/Tail & Event Bounds",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ một token tới một nhóm sự kiện",
+            "Hai fixture để hiểu equality và khoảng trống",
+            "Top-k, tail bucket và renormalization là ba operations"
+          ],
+          "words_before": 1028,
+          "words_after": 1028,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có partition identity và hidden residual; TM3 dùng nó để giới hạn binary-KL acceptance claim."
+        },
+        {
+          "id": "kl-estimation-audit",
+          "chapter": "KL3",
+          "title": "Kiểm toán Phép Đo KL: Rare Events, Support, k1/k3 & Finite-Sample Uncertainty",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một expectation đúng vẫn có thể khó đo",
+            "Nonnegative estimator cũng cần support",
+            "Zero thực, zero do dữ liệu và zero do số học"
+          ],
+          "words_before": 897,
+          "words_after": 897,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có rare-event/support/uncertainty audit; TM3 thêm numerical replay controls."
+        },
+        {
+          "id": "icepop",
+          "chapter": "5",
+          "title": "Khoảng cách Train–Inference & IcePop",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "IcePop: vứt bỏ những cập nhật nhiễu nhất",
+            "Gốc rễ: độ lệch đến từ đâu",
+            "Vì sao sai khác nhỏ vẫn nguy hiểm"
+          ],
+          "words_before": 1624,
+          "words_after": 2093,
+          "guarded_edits": 31,
+          "new_sections": [
+            "Viết đầy đủ distributions và vị trí của từng factor",
+            "Numerical mismatch, sampler mismatch và version lag",
+            "Tích ratios phải tôn trọng normalization",
+            "Lọc ít token chưa có nghĩa mất ít tín hiệu",
+            "Đọc health metrics và KPop có giới hạn"
+          ]
+        },
+        {
+          "id": "mopd",
+          "chapter": "6",
+          "title": "MOPD: Từ một thầy đến nhiều thầy · Research Edition",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Hai vai trò của MOPD",
+            "Bức tranh 5 mô hình",
+            "Gốc rễ: bài toán bập bênh giữa các năng lực"
+          ],
+          "words_before": 1952,
+          "words_after": 1952,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách teacher-routing, ideal objective và implementation scope; Chương5 sửa correction contract được dẫn."
+        },
+        {
+          "id": "vr-systems",
+          "chapter": "VR5",
+          "title": "Vận hành RLVR: Dynamic Sampling, DAPO, Length Bias & Accounting",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đơn vị công việc là toàn bộ vòng rollout",
+            "Dynamic sampling tạo phân phối mới",
+            "Đọc DAPO như một recipe có phạm vi"
+          ],
+          "words_before": 1262,
+          "words_after": 1357,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Useful tokens sau filtering là budget mới cần báo"
+          ]
+        },
+        {
+          "id": "u-gspo",
+          "chapter": "U2",
+          "title": "GSPO & CISPO: Hiệu chỉnh theo token hay theo cả câu?",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao tỉ lệ theo token gây rắc rối",
+            "GSPO: một tỉ lệ duy nhất cho cả câu",
+            "CISPO dùng clipped importance weights đã detach"
+          ],
+          "words_before": 813,
+          "words_after": 926,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Cùng geometric mean chưa phải cùng change of measure"
+          ]
+        },
+        {
+          "id": "u-mismatch",
+          "chapter": "U3",
+          "title": "Độ lệch Train–Inference: Khi \"on-policy\" không còn là on-policy",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao hai engine cho kết quả khác nhau",
+            "Ba cách sửa",
+            "Bốn tầng xử lý, từ hạ nguồn tới thượng nguồn"
+          ],
+          "words_before": 1070,
+          "words_after": 1119,
+          "guarded_edits": 10,
+          "new_sections": [
+            "Từ tên field trong code tới hai ratios có semantics rõ",
+            "R2 và R3 lấy route từ đâu?"
+          ]
+        }
+      ]
+    }
+  ]
+}

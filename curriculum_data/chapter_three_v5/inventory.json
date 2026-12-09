@@ -1,0 +1,28 @@
+{
+  "snapshot": "v5-chapter-three-opd-2026-12-09",
+  "reviewed_existing_lessons": 32,
+  "expanded_existing_lessons": 26,
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "od-sequence-gradients",
+    "od-state-coverage",
+    "od-query-design"
+  ],
+  "new_lesson_teaching_words": {
+    "od-sequence-gradients": 900,
+    "od-state-coverage": 1002,
+    "od-query-design": 909
+  },
+  "new_quiz_questions": 18,
+  "new_studio_prompts": 9,
+  "guarded_field_edits": 14,
+  "guarded_diagram_text_edits": 3,
+  "navigation_entries": 238,
+  "content_pages": 236,
+  "quiz_lessons": 234,
+  "embedded_python_examples": 262,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 136
+}

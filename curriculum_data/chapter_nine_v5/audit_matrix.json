@@ -1,0 +1,474 @@
+{
+  "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
+  "scope": "Chương9, S1–S4/FW3/F8, KD2–KD4, KL1/KL3, KV1–KV3, SD5/SD7/SD8, TM1–TM3, NE1/NE2, A5/A6, MR7/MR9/MR11. Related foundations read for Chapter9 dependencies; not a fresh whole-course audit.",
+  "decisions": {
+    "corrected_in_place": "Sửa case/summary scope và numbers theo primary source; không nhận đã tái lập empirical report.",
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 9 và các nền tảng full-vocabulary/recovery",
+      "range": "28 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "sys-accounting",
+          "chapter": "S1",
+          "title": "Transformer Accounting: Tham số, FLOPs & Bộ nhớ",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đếm tham số",
+            "Bộ nhớ: quy tắc \"16 byte mỗi tham số\"",
+            "FLOP mỗi token: 6N và phần attention"
+          ],
+          "words_before": 1286,
+          "words_after": 1365,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cache nhỏ hơn chưa cho cùng tỷ lệ giảm peak memory"
+          ]
+        },
+        {
+          "id": "sys-inference",
+          "chapter": "S2",
+          "title": "Suy luận hiệu quả: KV Cache, Batching & Speculative Decoding",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "KV cache — nhớ lại thay vì tính lại",
+            "Batching & packing",
+            "Speculative decoding — đoán trước rồi xác minh"
+          ],
+          "words_before": 956,
+          "words_after": 1050,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Request identity sống qua preemption"
+          ]
+        },
+        {
+          "id": "kv-lifecycle",
+          "chapter": "KV1",
+          "title": "KV Cache từ Causal Invariance: Prefill, Decode, Chunks & Logit Shift",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Tại sao được phép giữ lại keys và values?",
+            "Prefill tạo state và logits nào?",
+            "Vì sao thường cache K/V mà không cache old Q?"
+          ],
+          "words_before": 1011,
+          "words_after": 1011,
+          "guarded_edits": 0,
+          "retention_reason": "Đã giải prefill/decode/offset/masks; DS2 áp dụng vào prefix reconstruction."
+        },
+        {
+          "id": "kv-layout",
+          "chapter": "KV2",
+          "title": "Bộ Nhớ KV Cache: GQA, Paging, Prefix Sharing & Beam Reorder",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đếm payload trước khi đếm dung lượng được cấp",
+            "Một ví dụ nhỏ và một ví dụ dung lượng lớn",
+            "Paging tách địa chỉ logic khỏi vật lý"
+          ],
+          "words_before": 831,
+          "words_after": 831,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có payload/layout/paging/prefix sharing; DS1 bổ sung teacher hidden/head memory thay vì lặp K/V accounting."
+        },
+        {
+          "id": "kv-validity",
+          "chapter": "KV3",
+          "title": "Tính Hợp Lệ của KV Cache: Invalidation, Windows, Quantization & Rollback",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Cache hit là lời khẳng định về computation",
+            "Prefix reuse dùng token boundary thật",
+            "Sliding window khác bỏ bớt một full-attention cache"
+          ],
+          "words_before": 1106,
+          "words_after": 1194,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Log offset và KV snapshot phải cùng recovery boundary"
+          ]
+        },
+        {
+          "id": "sys-precision",
+          "chapter": "S3",
+          "title": "Precision & Ổn định số học",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "fp16 vs bf16 — cùng 16-bit, đánh đổi khác nhau",
+            "FP8 và biên giới hiện tại",
+            "Tự tái hiện các lỗi số học"
+          ],
+          "words_before": 1061,
+          "words_after": 1248,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Lossless dequant không đảo ngược quantization loss"
+          ]
+        },
+        {
+          "id": "sys-parallel",
+          "chapter": "S4",
+          "title": "Song song hoá khi huấn luyện LLM",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Pipeline bubble",
+            "Collective operations — \"ngôn ngữ\" của giao tiếp phân tán",
+            "Bản đồ các kiểu song song hoá"
+          ],
+          "words_before": 1130,
+          "words_after": 1230,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Teacher sharding khác teacher ensemble trên mỗi response"
+          ]
+        },
+        {
+          "id": "fw-post",
+          "chapter": "FW3",
+          "title": "Framework post-training: TRL, vLLM, verl — SFT với LoRA và GRPO trên 8 GPU",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Các lớp trong một hệ thống post-training",
+            "SFT với LoRA bằng TRL",
+            "GRPO với vLLM: dữ liệu chảy như thế nào"
+          ],
+          "words_before": 1745,
+          "words_after": 1849,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Checkpoint phải ghép optimizer với data-consumption cursor"
+          ]
+        },
+        {
+          "id": "g1-sampling",
+          "chapter": "F8",
+          "title": "Huấn luyện LM & Sampling",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Huấn luyện: next-token prediction",
+            "Sampling: điều khiển cách sinh",
+            "Teacher forcing và exposure bias — gốc rễ của on-policy"
+          ],
+          "words_before": 1462,
+          "words_after": 1558,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Same law khác same random trajectory"
+          ]
+        },
+        {
+          "id": "sd-constraints",
+          "chapter": "SD5",
+          "title": "Giải Mã Có Ràng Buộc: Repetition, N-grams, Grammar & Dead Ends",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Soft preference khác hard validity",
+            "Repetition penalties có nhiều công thức",
+            "No-repeat n-gram và finite-state constraints"
+          ],
+          "words_before": 885,
+          "words_after": 885,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có grammar/counts/stop state và rollback; DS2 giữ các fields ấy trong suspended request."
+        },
+        {
+          "id": "sd-speculation",
+          "chapter": "SD7",
+          "title": "Speculative Sampling từ Probability Mass: Acceptance, Residual, Chunk & Cost",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đặt lại ký hiệu trước khi lấy tỉ số",
+            "Chứng minh accept/reject cho một token",
+            "Một bảng số hữu hạn thay cho mô phỏng"
+          ],
+          "words_before": 831,
+          "words_after": 831,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có distributional exactness và chunk/state assumptions; không dùng recovery để thay speculative acceptance proof."
+        },
+        {
+          "id": "sd-protocol",
+          "chapter": "SD8",
+          "title": "Hợp Đồng Sampling/Decoding: Behavior Log-probs, Reproducibility & Evaluation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Cần ghi phân phối nào để hiểu một rollout?",
+            "Đối chiếu theo cùng history và version",
+            "Importance sampling cần support ở cấp trajectory"
+          ],
+          "words_before": 1193,
+          "words_after": 1193,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có behavior law, execution reproducibility và per-token provenance; DS2 nối với durable recovery boundaries."
+        },
+        {
+          "id": "kd-estimators",
+          "chapter": "KD2",
+          "title": "Gradient OPD: Full-Vocab, Score Estimator, Stop-Gradient & Top-k MOPD",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Viết objective trước khi gọi tên estimator",
+            "Score estimator và stop-gradient",
+            "Hai bẫy autodiff khác nhau"
+          ],
+          "words_before": 1499,
+          "words_after": 1594,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Exact action sum không đồng nghĩa dense logits phải tồn tại lâu"
+          ]
+        },
+        {
+          "id": "kd-mixtures",
+          "chapter": "KD3",
+          "title": "Toán nền MOPD: Arithmetic/Geometric Pooling, Routing & Sequence Mixtures",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Nhiều teacher không xác định duy nhất một target",
+            "Trung bình forward-KL losses",
+            "Trung bình reverse-KL losses"
+          ],
+          "words_before": 1349,
+          "words_after": 1349,
+          "guarded_edits": 0,
+          "retention_reason": "Đã phân biệt routing/pooling/sequence mixtures; teacher scheduling là memory locality, chưa là target-mixture definition."
+        },
+        {
+          "id": "kd-contracts",
+          "chapter": "KD4",
+          "title": "Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher chấm chính xác sự kiện nào?",
+            "Ví dụ shifting có đủ EOS và padding",
+            "Selected log-prob, full vocab và dấu của tín hiệu"
+          ],
+          "words_before": 1594,
+          "words_after": 1689,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Hidden-cache identity gồm cả prediction head"
+          ]
+        },
+        {
+          "id": "kl-partitions",
+          "chapter": "KL1",
+          "title": "KL qua Phép Gộp: Partition Chain Rule, Top-k/Tail & Event Bounds",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ một token tới một nhóm sự kiện",
+            "Hai fixture để hiểu equality và khoảng trống",
+            "Top-k, tail bucket và renormalization là ba operations"
+          ],
+          "words_before": 1028,
+          "words_after": 1028,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có full/top-k/tail event distinctions; DS1 giữ full action sum thay renormalized truncation."
+        },
+        {
+          "id": "kl-estimation-audit",
+          "chapter": "KL3",
+          "title": "Kiểm toán Phép Đo KL: Rare Events, Support, k1/k3 & Finite-Sample Uncertainty",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một expectation đúng vẫn có thể khó đo",
+            "Nonnegative estimator cũng cần support",
+            "Zero thực, zero do dữ liệu và zero do số học"
+          ],
+          "words_before": 897,
+          "words_after": 897,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách conditional full action sum khỏi outer randomness; DS1 thêm memory/reduction implementation contract."
+        },
+        {
+          "id": "tm-policy-laws",
+          "chapter": "TM1",
+          "title": "Train–Inference Mismatch từ Các Laws: Behavior, Proximal, Current & Prefix Correction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bốn vai trò trước khi viết một ratio",
+            "Local action correction sửa đúng tầng nào?",
+            "Từ từng bước tới cả trajectory"
+          ],
+          "words_before": 953,
+          "words_after": 953,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có local versus trajectory ratios và per-chunk behavior versions; DS2 không biến resume thành full occupancy correction."
+        },
+        {
+          "id": "tm-selection-bias",
+          "chapter": "TM2",
+          "title": "Sau Khi Lọc Token: Selection Bias, Baseline Cancellation, Denominators & ESS",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Mask làm thay đổi expectation như thế nào?",
+            "Một bảng hai outcomes đủ phân biệt các reductions",
+            "Bias bound cho contributions bị bỏ"
+          ],
+          "words_before": 891,
+          "words_after": 891,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có selection expectation/denominator/support; DS2 thêm request-level accepted-restart derivation."
+        },
+        {
+          "id": "tm-system-audit",
+          "chapter": "TM3",
+          "title": "Chẩn đoán Engine Mismatch: Numerical Parity, Router Replay & Binary-KL Filtering",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Xác định loại equality muốn kiểm",
+            "Một perturbation logit bị chặn có bound cụ thể",
+            "Router làm assumption ở đầu ra khó giữ"
+          ],
+          "words_before": 914,
+          "words_after": 914,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có engine parity/router/numerical contracts; QAT scope corrections nối thẳng về controls đã có."
+        },
+        {
+          "id": "ne-efficiency",
+          "chapter": "NE1",
+          "title": "Đo Hiệu quả Huấn luyện: Steps, Samples, Compute, Time-to-Target & Teacher Costs",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một chữ “hiệu quả” đang dùng mẫu số nào?",
+            "Lập sổ công việc trước khi quy đổi thành tiền",
+            "Phản ví dụ: ít bước hơn nhưng nhiều tokens hơn"
+          ],
+          "words_before": 1243,
+          "words_after": 1243,
+          "guarded_edits": 0,
+          "retention_reason": "Chương8 vừa bổ sung cost accounting, work/time và unfinished runs; dùng trực tiếp cho recompute/retry costs."
+        },
+        {
+          "id": "ne-scheduling",
+          "chapter": "NE2",
+          "title": "Lập lịch RL Rollouts: Critical Path, Stragglers, Barriers, Async & Completion Bias",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Rollout là một đồ thị phụ thuộc",
+            "Hai lịch có cùng jobs nhưng critical path khác",
+            "Mean latency chưa quyết định batch latency"
+          ],
+          "words_before": 1267,
+          "words_after": 1363,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Preemption thay cả service time lẫn inclusion policy"
+          ]
+        },
+        {
+          "id": "deepseek",
+          "chapter": "9",
+          "title": "DeepSeek-V4: Mở rộng quy mô bằng hạ tầng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Thách thức bộ nhớ, và 4 mẹo hạ tầng",
+            "Phục hồi đúng khi bị gián đoạn: WAL",
+            "Tách metadata khỏi payload theo token"
+          ],
+          "words_before": 1247,
+          "words_after": 1870,
+          "guarded_edits": 28,
+          "new_sections": [
+            "Đọc Eq.29 cùng routing và reduction contract",
+            "Full-vocabulary loss loại một tầng sampling noise",
+            "Teacher hidden cache là một computation contract",
+            "Reorder theo teacher giữ objective trong conditions nào?",
+            "QAT có hai mức precision và một approximation",
+            "Từ length-selection story tới một finite proof",
+            "Phục hồi prefix, seeded trace và tool state",
+            "Một protocol đánh giá hạ tầng mà không đổi câu hỏi học"
+          ]
+        },
+        {
+          "id": "g6-agent",
+          "chapter": "A5",
+          "title": "Kiến trúc Agent: ReAct, Toolformer, Reflexion",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "ReAct — vòng Thought → Action → Observation",
+            "Toolformer — tự học dùng tool",
+            "Planning & Memory → Reflexion"
+          ],
+          "words_before": 890,
+          "words_after": 991,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Tool retries cần operation identity và state boundary"
+          ]
+        },
+        {
+          "id": "g6-eval",
+          "chapter": "A6",
+          "title": "Đánh giá Agent & Phân loại lỗi",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bộ metric đa chiều",
+            "Phân loại lỗi (failure taxonomy)",
+            "pass@k và pass^k: khả năng vs độ tin cậy"
+          ],
+          "words_before": 950,
+          "words_after": 1039,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Reliability qua restart cần kiểm state và duplicates"
+          ]
+        },
+        {
+          "id": "mr7",
+          "chapter": "MR7",
+          "title": "MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Không gian sự kiện phải khớp",
+            "Ba họ lời giải",
+            "Worked example: từ chuỗi ký tự đến xác suất sự kiện chung"
+          ],
+          "words_before": 1194,
+          "words_after": 1194,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có shared-event/tokenizer alignment contracts; head reconstruction không tự giải heterogeneous tokenizers."
+        },
+        {
+          "id": "mr9",
+          "chapter": "MR9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng"
+          ],
+          "words_before": 1523,
+          "words_after": 1611,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Fault-tolerance evidence cần failure model công khai"
+          ]
+        },
+        {
+          "id": "mr11",
+          "chapter": "MR11",
+          "title": "MR11 · Black-Box / API-Only Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn mức teacher access",
+            "Finite teacher-query budget và giới hạn thống kê",
+            "Research assignment: cost–quality frontier"
+          ],
+          "words_before": 1131,
+          "words_after": 1224,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Hidden-state caching đòi một teacher interface mạnh"
+          ]
+        }
+      ]
+    }
+  ]
+}

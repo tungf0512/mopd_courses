@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-five-mismatch-2026-12-09",
+  "html_sha256": "b2a50755f01353318993dca049540b22425976328e85b826e2fb0e255178762b",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-six-mopd-2026-12-09"
+}

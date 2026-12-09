@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-chapter-seven-cases-2026-12-09",
+  "reviewed_existing_lessons": 26,
+  "expanded_existing_lessons": 15,
+  "corrected_only_existing_lessons": [],
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "cs-ablation-design",
+    "cs-benchmark-evidence"
+  ],
+  "new_lesson_teaching_words": {
+    "cs-ablation-design": 957,
+    "cs-benchmark-evidence": 836
+  },
+  "new_quiz_questions": 12,
+  "new_studio_prompts": 6,
+  "guarded_field_edits": 34,
+  "guarded_diagram_text_edits": 3,
+  "navigation_entries": 249,
+  "content_pages": 247,
+  "quiz_lessons": 245,
+  "embedded_python_examples": 274,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 148
+}

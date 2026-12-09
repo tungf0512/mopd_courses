@@ -1,0 +1,470 @@
+[
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "lede"
+    ],
+    "old": "Điều gì xảy ra khi bạn không đợi tới cuối mới hợp nhất, mà \"tái neo\" liên tục giữa đường?",
+    "new": "Đọc intermediate MOPD theo report: checkpoint history, sampled-token objective, restoration và giới hạn của step-efficiency evidence."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Nemotron-Cascade 2 cho thấy MOPD không nhất thiết là bước cuối: nó có thể là một <b>điểm \"neo lại\"</b> giữa các giai đoạn chuyên môn hoá. Case study này dạy một bài học quan trọng về động lực của việc quên trong post-training nhiều giai đoạn, và cho những con số hiếm hoi về <b>tốc độ</b> của MOPD so với RL — giúp bạn hình dung chi phí thật khi chọn giữa hai cách.",
+      "learn": [
+        "Hiểu hiện tượng trôi năng lực khi số môi trường RL tăng và cơ chế gây ra nó.",
+        "Biết cách Nemotron gộp nhiều lĩnh vực vào một giai đoạn RL và lý do về hệ thống đằng sau.",
+        "Nắm các con số hiệu quả: MOPD đạt mức teacher trong vài chục bước.",
+        "Hiểu lựa chọn đáng chú ý: teacher toán chính là checkpoint SFT."
+      ],
+      "pre": "Chương 6 (MOPD), U4 (sụp đổ entropy), U7 (RL’s Razor).",
+      "next": "Chương 9–10, A1–A2 (trộn và chọn dữ liệu), U6 (hiệu quả compute)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Nemotron-Cascade 2 mô tả MOPD như một bước phục hồi/cân bằng giữa cascade. Bài học tách reported stage/config/score facts khỏi hypotheses về entropy, signal density và cost; dùng finite fixtures để đọc objective, scheduling và recovery contracts.",
+      "learn": [
+        "Phân biệt stage path với teacher archive, restoration với reset trọng số hoặc retention guarantee.",
+        "Đọc selected-token teacher gap, detached multiplier và ratio filter theo Eq.2–4.",
+        "So Hard/Creative riêng và phân biệt updates, generated tokens, compute với elapsed time.",
+        "Đề xuất recovery evaluation có cùng starting checkpoint, task vector và budget."
+      ],
+      "pre": "Chương3–6, TM1/TM2 và MI1–MI3; CS1/CS2 cho evidence.",
+      "next": "NE1 về efficiency; NE2 về scheduling; MR8/MR9 và Chương9."
+    }
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Nemotron-Cascade 2 quan sát thấy hiện tượng <mark>capability drift</mark> — năng lực trôi mất khi số môi trường huấn luyện tăng lên. Cụ thể:",
+    "new": "Báo cáo §4.4 ghi nhận capability drift trên các nhóm benchmark trong post-training nhiều giai đoạn; tác động phụ thuộc stage và recipe. Những observations ấy đặt câu hỏi về phục hồi năng lực, chưa phải một quy luật mọi RLVR/RLHF phải làm giảm kỹ năng khác."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      2,
+      "items"
+    ],
+    "old": [
+      "<b>RLVR phi-toán → Suy luận toán:</b> một số RLVR làm <i>giảm entropy</i> và rút ngắn chuỗi suy luận, gây hại cho toán.",
+      "<b>RLHF → Tuân thủ chỉ dẫn (IF):</b> tối ưu kiểu RLHF có thể đánh đổi một phần với khả năng tuân thủ chỉ dẫn."
+    ],
+    "new": [
+      "Một số RLVR settings đi cùng entropy/trace-length giảm và mathematical performance regress theo observations trong report. Chưa isolate entropy hoặc length là nguyên nhân duy nhất.",
+      "RLHF-oriented optimization có thể đánh đổi instruction following trong một số settings; cần đọc metric, thinking mode và stage cụ thể."
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Trong khi MiMo/GLM-5 đặt MOPD ở cuối, Nemotron chèn nó <b>xen giữa pipeline</b> như bước ổn định. Vai trò đổi: thay vì hợp nhất một lần cuối, MOPD là <b>điểm tái neo định kỳ giữa các giai đoạn chuyên biệt hoá</b>.",
+    "new": "Khác vị trí cuối của các case MiMo/GLM đang học, đường chính Nemotron đặt MOPD sau IF-RL + Multi-domain RL và trước các stages chuyên biệt tiếp theo. Đây là intermediate intervention được report; không tự suy thành một periodic schedule đã thử tối ưu."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Giống người leo núi cắm lại chốt an toàn sau mỗi đoạn khó, thay vì leo một mạch rồi mới kiểm tra dây ở đỉnh. Mỗi giai đoạn RL sau dễ làm regress kỹ năng trước; MOPD \"reset giữa chừng\" neo student về checkpoint mạnh nhất của mỗi năng lực <i>trước khi</i> chuyên biệt hoá tiếp — nên các giai đoạn sau xây trên nền cân bằng.",
+    "new": "Có thể hình dung checkpoint archive như bộ tài liệu tham chiếu cho từng kỹ năng. Student làm bài trên các states của mình và nhận teacher feedback để học lại. Đây là cập nhật tham số bằng objective, không copy/reset weights về teachers; kết quả cân bằng và độ bền qua stages sau vẫn cần đo."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Trước MOPD, Nemotron chạy một giai đoạn RL đa domain gộp ba năng lực: <b>QA trắc nghiệm STEM (55%)</b>, <b>gọi công cụ agentic (30%)</b>, và <b>xuất định dạng có cấu trúc cho tuân thủ chỉ dẫn (15%)</b>.",
+    "new": "§4.3 báo cáo mixture xấp xỉ 55% STEM MCQA, 30% agentic tool calling và 15% structured output trong multi-domain RL. Các tỷ lệ là mô tả data mix ở stage ấy, không tự là MOPD teacher weights, retained-token shares hoặc deployment utility weights."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      9,
+      "items"
+    ],
+    "old": [
+      "<b>Không thấy suy giảm</b> trên các benchmark khi trộn domain — trái lại còn cải thiện đều (MMLU-Pro, τ-Bench, IF-Bench).",
+      "<b>Độ dài phản hồi và thời gian kiểm chứng tương đồng</b> giữa các bộ dữ liệu → giảm lãng phí do phải chờ generation dài hoặc verify chậm."
+    ],
+    "new": [
+      "Trong các benchmarks được theo dõi, tác giả không thấy degradation từ blend này và báo improvements gồm MMLU-Pro, τ²-Bench và IFBench. Scope là experimental setting đã thử.",
+      "Response lengths và verification times tương tự giúp giảm bất cân xứng thời gian. Vẫn có thể có stragglers, resource contention và barriers; NE2 giải thích các assumptions."
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "MOPD của Nemotron dùng <b>ba teacher, mỗi năng lực một</b>: một teacher toán (chính là SFT init), một teacher RLHF (căn chỉnh hữu ích/an toàn), và một teacher đa-domain (checkpoint IF-RL + Multi-domain RL).",
+    "new": "§4.4 nêu ba domain teachers: math dùng initial SFT checkpoint, RLHF dùng checkpoint đã tối ưu RLHF, RLVR lấy từ early IF-RL + Multi-domain RL. Tách teacher provenance này khỏi thứ tự đường chính: report không cung cấp ở đây execution DAG đầy đủ của mọi candidate run."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Teacher toán của Nemotron chính là <b>bản SFT khởi tạo</b>, KHÔNG phải một checkpoint RL chuyên toán. Đội ngũ chỉ dựa vào dữ liệu SFT chất lượng cao cho tín hiệu toán. Báo cáo dùng checkpoint SFT làm teacher toán để phục hồi năng lực. Quan sát regress sau một số giai đoạn RLVR không chứng minh rằng thêm mọi loại RL toán đều gây hại.",
+    "new": "Math teacher là SFT init theo recipe được report. Điều này cho thấy checkpoint trước specialization có thể hữu ích để restoration; không chứng minh RL toán nói chung gây hại hoặc authors đã ablate rồi loại mọi mathematical RL. Distillation vẫn dùng student rollouts và teacher scoring, không chỉ train lại trên original SFT labels."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Teacher được chọn thẳng từ pipeline Cascade RL bằng cách lấy <b>checkpoint validation mạnh nhất cho mỗi hạng mục benchmark</b> — dễ lắp ráp một tập teacher đa dạng mà không cần mô hình ngoài. Prompt lấy từ các bể RL (RLHF, IF-RL, Multi-domain) cộng AceReason-Math cho toán. Giống MiMo, Nemotron áp dụng <b>IcePop-style</b> truncated importance weighting để chống lệch train–infer.",
+    "new": "Tác giả mô tả chọn validation checkpoint mạnh theo category từ cùng SFT lineage, với tokenizer/vocabulary tương thích. Prompts lấy từ RL pools và AceReason-Math. Cần lưu mapping prompt→teacher và selection split để tái lập; selected-token supervision và train–inference weighting có công thức cụ thể ở phần dưới."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Hiệu quả huấn luyện",
+    "new": "Learning curves và comparator cần đọc riêng"
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "MOPD tiết kiệm mẫu và bước rõ rệt. Từ cùng một checkpoint xuất phát:",
+    "new": "Figure3 và Table3 báo scores theo optimization steps. Chúng hỗ trợ so sánh ở đúng settings và checkpoints; chưa đủ để quy đổi thành sample/token, compute hoặc wall-clock efficiency khi thiếu cost ledger tương ứng."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      16,
+      "items"
+    ],
+    "old": [
+      "Trên <b>AIME25</b>: MOPD đạt mức teacher (≈92% accuracy) chỉ trong <b>~30 bước</b>, nhanh hơn hẳn GRPO.",
+      "Trên <b>ArenaHard v2</b>: sau ~52 bước, MOPD đạt <b>85.5</b> (Hard Prompt) và <b>71.0</b> (Creative Writing), vượt RLHF vốn cần nhiều bước hơn mà vẫn tụt lại."
+    ],
+    "new": [
+      "AIME25 Figure3(c), math-only setting: report ghi GRPO 89,9→91,0 sau25 steps; MOPD đạt92,0 trong30 steps và phục hồi teacher-level performance. Giữ avg@64 evaluation label của figure.",
+      "ArenaHard V2 Table3: MOPD52 đạt Hard85,5/Creative71,0. RLHF100 là81,7/68,6; RLHF160 là80,7/71,2. MOPD cao hơn Hard nhưng thấp hơn Creative so với checkpoint160."
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Trôi năng lực: vì sao các giai đoạn \"giẫm chân\" nhau",
+    "new": "Capability drift: observations và kiểm định cơ chế"
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      18,
+      "items"
+    ],
+    "old": [
+      "<b>RLVR ngoài toán → suy luận toán:</b> một số dạng RLVR làm giảm entropy và rút ngắn chuỗi suy luận (Bài U4), từ đó làm hại khả năng giải toán vốn cần suy luận dài.",
+      "<b>RLHF → làm theo chỉ dẫn:</b> tối ưu theo sở thích con người có thể đánh đổi một phần khả năng tuân thủ chỉ dẫn chặt chẽ.",
+      "<b>Càng nhiều môi trường, càng trôi:</b> mỗi giai đoạn phía sau có thể làm thoái hoá năng lực đã xây ở giai đoạn trước."
+    ],
+    "new": [
+      "Đo task vector sau mỗi phase trên cùng evaluation population và budget để phân biệt retention loss với metric/protocol change.",
+      "Đọc entropy trên fixed-prefix probes riêng với changing rollout occupancy. Entropy thấp và reasoning ngắn chưa tự là chất lượng thấp.",
+      "Muốn quy nguyên nhân cho length/entropy/signal density, cần controlled interventions cùng start và declared budget; before/after correlation chưa đủ."
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      19,
+      "x"
+    ],
+    "old": "Vì vậy Nemotron-Cascade 2 chèn MOPD <b>giữa pipeline</b>: trước khi chuyên môn hoá tiếp, student được kéo về gần checkpoint mạnh nhất của từng năng lực, để các giai đoạn sau xây trên một policy cân bằng. Theo góc nhìn của Bài U7, đây là cách chủ động kiểm soát mức \"đi xa\" (KL) khỏi các năng lực tốt đã có.",
+    "new": "Teacher-gap objective cung cấp restoring supervision ở domains/states được lấy mẫu. Nó không impose một hard KL bound tới mọi teacher và không tự bảo đảm stages sau giữ lại mọi capability. Gọi đây là thử nghiệm phục hồi/cân bằng, rồi kiểm retention và joint-task suites như MR8/MI3."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Gộp nhiều lĩnh vực vào một giai đoạn RL — và lý do hệ thống",
+    "new": "Systems rationale: giảm imbalance chưa loại hết waiting"
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Giai đoạn multi-domain RL trộn ba loại dữ liệu: trắc nghiệm STEM (55%), gọi công cụ (30%), và đầu ra có cấu trúc cho làm theo chỉ dẫn (15%). Hai lý do được nêu: (1) không thấy suy giảm trên các benchmark khi trộn, trái lại cải thiện đều trên MMLU-Pro, τ-Bench, IF-Bench; (2) <b>độ dài câu trả lời và thời gian kiểm chứng của các tập này tương tự nhau</b>. Lý do thứ hai là một chi tiết hệ thống quan trọng: trong RL đồng bộ, cả batch phải chờ câu trả lời dài nhất và bộ chấm chậm nhất — trộn các nhiệm vụ có thời gian rất khác nhau sẽ làm GPU ngồi chờ.",
+    "new": "Blend có durations gần nhau có thể giảm chờ trong synchronous collection. Tuy nhiên critical path phụ thuộc barrier placement và shared resources: max(generation+verification theo job) khác max generation + max verification khi hai maxima thuộc jobs khác nhau. Độ dài cũng chưa xác định verifier latency. NE2 đưa hai schedules có đủ assumptions và giải thích completion-based domain bias."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Những con số về tốc độ",
+    "new": "Restoration và tín hiệu dày: claim nào còn cần kiểm?"
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Từ cùng một checkpoint khởi đầu, MOPD đạt lại mức của teacher trên AIME25 <b>chỉ trong khoảng 30 bước</b> (92,0% khi chỉ huấn luyện toán), nhanh hơn GRPO rất nhiều. Trên ArenaHard v2, sau khoảng 52 bước MOPD đạt 85,5 ở Hard Prompt và 71,0 ở Creative Writing (51 bước), trong khi RLHF vẫn tụt lại dù chạy nhiều bước hơn. Hai lý do: tín hiệu dày theo từng token (Chương 3.5), và bản chất của nhiệm vụ — student đang <b>phục hồi</b> một năng lực mà teacher đã có sẵn, chứ không phải khám phá một năng lực mới.",
+    "new": "Dense token-level teacher gap khác sparse outcome feedback về interface và objective. Report diễn giải convergence gains theo signal density; một so sánh recipe còn có teacher access, batch, LR và data differences cần đọc. Muốn kiểm cơ chế, dùng same-start controlled arms với cost-to-target, uncertainty và retained-domain constraints; không đổi “vài chục steps” thành speedup theo giờ GPU khi chưa có timings."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      24,
+      "x"
+    ],
+    "old": "Nemotron dùng ba teacher: toán, RLHF, và multi-domain RL. Teacher toán <b>không</b> phải một checkpoint RL chuyên toán mà là chính checkpoint SFT khởi đầu — nhóm tác giả dựa vào dữ liệu SFT chất lượng cao cho tín hiệu toán, và tránh RL toán thêm vì nó có thể rút ngắn chuỗi suy luận (đúng kiểu thoái hoá mà chính báo cáo cảnh báo). Teacher được chọn trực tiếp từ pipeline Cascade RL theo checkpoint kiểm định tốt nhất cho từng nhóm benchmark; Nemotron cũng dùng trọng số importance cắt ngọn kiểu IcePop cho độ lệch train–inference.",
+    "new": "Lưu checkpoint SFT như một candidate teacher là cách giữ quyền truy cập một reference trước specialization. Việc teacher toán này hữu ích trong recipe không xác nhận mọi old checkpoint đều tốt để dạy mọi state. Đọc teacher validation, actual transfer, recovery matrix và cost-to-target thành bốn measurements riêng."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      "Capability drift cần đọc theo tasks, phases và protocol cụ thể; không có quy luật mọi RLVR rút ngắn reasoning hoặc mọi RLHF làm hại instruction following.",
+      "Nemotron-Cascade 2 chèn MOPD giữa pipeline như một lần \"neo lại\" trước khi chuyên môn hoá tiếp.",
+      "Gộp các lĩnh vực có độ dài và thời gian kiểm chứng tương tự vào một giai đoạn RL giúp tránh GPU phải chờ.",
+      "Bài mô tả learning curve và restoration trong report; step count của case study chưa chứng minh causal explanation về signal density hay guarantee hội tụ cho hệ khác.",
+      "Teacher toán chính là checkpoint SFT — tránh RL toán thêm vì nó có thể rút ngắn chuỗi suy luận."
+    ],
+    "new": [
+      "Intermediate MOPD là reported placement, không là reset weights, periodic-schedule proof hoặc chống quên bảo đảm.",
+      "Teacher manifest và main-stage order là hai contracts cần phân biệt; report dùng SFT math, RLHF và early RLVR teachers.",
+      "Selected-token gap, detached advantage/multiplier, per-response valid-token mean và bounded-ratio dropping xác định surrogate.",
+      "MOPD52 cao hơn Hard nhưng thấp hơn Creative so RLHF160 trong Table3; không suy significance hoặc causal mechanism từ aggregate scores.",
+      "NE1 tách steps/samples/compute/time và recovery targets; NE2 tách critical path, staleness và completion selection."
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      26,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Xu — Multi-Teacher On-Policy Distillation (mục Nemotron-Cascade 2)"
+      },
+      {
+        "t": "NVIDIA — Nemotron-Cascade 2 Technical Report (03/2026)",
+        "u": "https://arxiv.org/html/2603.19220"
+      },
+      {
+        "t": "Yumo Xu — Multi-Teacher On-Policy Distillation (phần Nemotron-Cascade 2, 2026)"
+      },
+      {
+        "t": "Báo cáo kỹ thuật Nemotron-Cascade 2 (2026)"
+      }
+    ],
+    "new": [
+      {
+        "t": "Nemotron-Cascade 2 v1 · §4.1, §4.3–4.5, Figure3 và Table3",
+        "u": "https://arxiv.org/html/2603.19220v1"
+      },
+      {
+        "t": "Yumo Xu · Multi-Teacher OPD, secondary synthesis",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      },
+      {
+        "t": "MLPerf Training Benchmark · time-to-quality context",
+        "u": "https://arxiv.org/abs/1910.01500"
+      },
+      {
+        "t": "Dean & Barroso · The Tail at Scale",
+        "u": "https://research.google/pubs/the-tail-at-scale/"
+      }
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      27,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Vì sao Nemotron chèn MOPD vào giữa pipeline thay vì chỉ ở cuối?",
+        "opts": [
+          "Vì thiếu GPU",
+          "Để định kỳ \"neo lại\" student vào checkpoint mạnh nhất của từng năng lực trước khi chuyên môn hoá tiếp, ngăn năng lực trôi dần",
+          "Vì MOPD không dùng được ở cuối",
+          "Để tăng độ dài câu trả lời"
+        ],
+        "a": 1,
+        "exp": "Mỗi giai đoạn sau dễ làm thoái hoá năng lực của giai đoạn trước."
+      },
+      {
+        "q": "Một lý do hệ thống khiến Nemotron gộp ba loại dữ liệu vào cùng một giai đoạn RL là gì?",
+        "opts": [
+          "Chúng dùng cùng tokenizer",
+          "Độ dài câu trả lời và thời gian kiểm chứng tương tự nhau, nên batch không phải chờ tác vụ chậm nhất",
+          "Chúng có cùng đáp án",
+          "Để giảm số tham số"
+        ],
+        "a": 1,
+        "exp": "Trong RL đồng bộ, cả batch chờ phần tử chậm nhất."
+      },
+      {
+        "q": "Vì sao teacher toán của Nemotron lại là SFT init chứ không phải checkpoint RL chuyên toán?",
+        "opts": [
+          "Vì họ không có dữ liệu toán",
+          "Vì SFT chất lượng cao đủ tốt, và RL toán thêm có nguy cơ rút ngắn chuỗi suy luận",
+          "Vì SFT rẻ hơn",
+          "Vì teacher RL bị lỗi"
+        ],
+        "a": 1,
+        "exp": "Đây là lựa chọn cố ý: khi dữ liệu SFT đủ tốt, RL toán bổ sung có thể gây regress (rút ngắn reasoning trace) — chính chế độ họ muốn tránh."
+      },
+      {
+        "q": "Vai trò của MOPD trong Nemotron khác 4 mô hình kia ở điểm nào?",
+        "opts": [
+          "Nó đặt ở cuối pipeline",
+          "Nó là bước ổn định XEN GIỮA các giai đoạn RL, tái neo chống quên trước khi chuyên biệt hoá tiếp",
+          "Nó thay thế reverse KL",
+          "Nó không dùng teacher"
+        ],
+        "a": 1,
+        "exp": "Nemotron chèn MOPD giữa pipeline như một điểm tái neo định kỳ, thay vì hợp nhất một lần ở cuối."
+      },
+      {
+        "q": "Vì sao gộp STEM/agentic/IF vào MỘT giai đoạn RL đa domain?",
+        "opts": [
+          "Để tiết kiệm điện",
+          "Vì không thấy suy giảm khi trộn, và độ dài phản hồi / thời gian verify tương đồng nên hiệu quả hơn",
+          "Vì bắt buộc theo phần cứng",
+          "Vì chỉ có một loại dữ liệu"
+        ],
+        "a": 1,
+        "exp": "Trộn domain không gây regress (thậm chí cải thiện), và các bộ dữ liệu có độ dài + thời gian verify tương đồng → giảm lãng phí khi chờ generation/verify."
+      }
+    ],
+    "new": [
+      {
+        "q": "MOPD52 là85,5/71,0; RLHF160 là80,7/71,2. Đọc đúng?",
+        "opts": [
+          "MOPD cao hơn cả hai",
+          "Hard+4,8; Creative−.2, chưa suy significance",
+          "Creative+4,8",
+          "RLHF thấp hơn mọi checkpoint"
+        ],
+        "a": 1,
+        "exp": "Hai metrics và comparator160 phải được giữ riêng; aggregate scores chưa cho uncertainty."
+      },
+      {
+        "q": "30 optimizer updates có tự chứng minh rẻ hơn100 updates?",
+        "opts": [
+          "Có nếu gọi là OPD",
+          "Có nếu cùng GPU model",
+          "Chưa; cần batch/length/scorer work và cost-to-target",
+          "Có vì ít lần backward"
+        ],
+        "a": 2,
+        "exp": "Work/step và quality target có thể khác; NE1 có finite counterexample."
+      },
+      {
+        "q": "Điều gì đúng về SFT math teacher?",
+        "opts": [
+          "Chứng minh mọi RL toán có hại",
+          "Là checkpoint được report dùng để restoration; chưa là universal rule",
+          "MOPD chỉ đọc original SFT labels",
+          "Teacher không cần score student prefixes"
+        ],
+        "a": 1,
+        "exp": "Teacher provenance không thay thế ablation hoặc actual-transfer evidence."
+      },
+      {
+        "q": "Nemotron Eq.3 với r=2,5 và bounds[.5,2] cho multiplier nào?",
+        "opts": [
+          "2",
+          "2,5",
+          "1",
+          "0"
+        ],
+        "a": 3,
+        "exp": "Multiplier là detached r nhân indicator; ngoài interval thì drop, không clamp ratio."
+      },
+      {
+        "q": "Hai jobs(9,1),(1,9) có đủ generation/verification workers riêng: per-job overlap so global-stage barriers?",
+        "opts": [
+          "10 so18 giây",
+          "18 so10 giây",
+          "Cả hai1giây",
+          "Cả hai luôn18giây"
+        ],
+        "a": 0,
+        "exp": "Verify từng job ngay khi nó generate xong khác đợi toàn batch generate. NE2 chỉ rõ assumptions."
+      }
+    ]
+  },
+  {
+    "lesson_id": "u-scalerl",
+    "path": [
+      "blocks",
+      14,
+      "items"
+    ],
+    "old": [
+      "Hiệu năng RL theo compute có dạng chữ S; A là trần, B là độ dốc, C_mid là điểm giữa.",
+      "Nhiều chi tiết chỉ đổi tốc độ, không đổi trần; CISPO/GSPO, FP32 LM head và lọc prompt giúp nâng trần.",
+      "Tự khớp đường cong trên các lần chạy nhỏ và so sánh theo cặp (A, B), thận trọng khi ngoại suy."
+    ],
+    "new": [
+      "ScaleRL mô tả empirical S-shaped fits trên các recipes/ranges đã khảo sát; parameters và plateau cần scope theo data/teacher/compute axis.",
+      "Những interventions được report cần đọc cùng settings; một fit chưa chứng minh mọi thay đổi chỉ ảnh hưởng tốc độ hoặc mọi extrapolation đúng.",
+      "So quality under fixed cost và cost-to-target, báo unfinished runs; optimizer steps chưa là unit compute chung cho mọi recipe."
+    ]
+  }
+]

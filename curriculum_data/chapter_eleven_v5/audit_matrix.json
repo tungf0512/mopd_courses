@@ -1,0 +1,440 @@
+{
+  "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
+  "scope": "Chương11, MR8–MR10, D5, CS1/CS2, MI1–MI3, NE1/KC1, HF7, HS/LS, F1/MC1/ST1/R14, KD4/KD5, MR3/PG5/SD8/DS2/A6. Related foundations reviewed for Chapter11 dependencies; not a fresh whole-course audit.",
+  "decisions": {
+    "corrected_in_place": "Sửa case/summary scope và numbers theo primary source; không nhận đã tái lập empirical report.",
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 11 và các nền tảng synthesis/evidence",
+      "range": "26 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "learning-science",
+          "chapter": "HS",
+          "title": "Học để nghiên cứu: Feynman Technique → First Principles → Synthetic Mastery",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba kỹ thuật không có cùng mức độ bằng chứng",
+            "Workflow thực hành: Recall → Reconstruct → Transfer → Verify",
+            "Worked example: From GRPO to OPD to collective rewards"
+          ],
+          "words_before": 1228,
+          "words_after": 1326,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Chấm transfer theo evidence product"
+          ]
+        },
+        {
+          "id": "learning-science-lab",
+          "chapter": "LS",
+          "title": "Learning Science for AI Researchers — Từ đọc hiểu đến năng lực truy hồi, chuyển giao và phản chứng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đọc trôi chảy không phải là nhớ được hay áp dụng được",
+            "Retrieval practice: Nhớ trước khi nhìn lại",
+            "Spacing: Đặt lịch ôn có cơ sở, không giả vờ tính độ nhớ chính xác"
+          ],
+          "words_before": 1297,
+          "words_after": 1387,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Evaluation của learning intervention cũng có selection"
+          ]
+        },
+        {
+          "id": "g1-prob",
+          "chapter": "F1",
+          "title": "Xác suất & Monte Carlo",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Vì sao Monte Carlo hội tụ chậm nhưng vững",
+            "Gốc rễ: biến ngẫu nhiên, kỳ vọng và phương sai",
+            "Xác suất có điều kiện, quy tắc chuỗi và Bayes"
+          ],
+          "words_before": 1609,
+          "words_after": 1609,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có expectation/variance và hai uncertainty layers; SY1 thêm inferential targets/margins thay lặp foundations."
+        },
+        {
+          "id": "mc-design",
+          "chapter": "MC1",
+          "title": "Thiết kế Monte Carlo: Phân tầng, Paired Samples & Control Variates",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ một ước lượng đúng trung bình đến một phép đo đáng tin",
+            "Phân tầng: dùng trọng số population sau khi tự chọn số mẫu",
+            "Paired comparison: tính trên hiệu của cùng một prompt"
+          ],
+          "words_before": 850,
+          "words_after": 850,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có pairing/stratification/control variates; SY1 giữ unit/design prerequisites khi đọc confidence bounds."
+        },
+        {
+          "id": "st-likelihood",
+          "chapter": "ST1",
+          "title": "Từ Likelihood đến Dự đoán: MLE, MAP & Posterior Predictive",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Likelihood là một hàm của tham số",
+            "Suy prior, posterior và predictive bằng một toy có số",
+            "Đổi tọa độ để thấy mode của density dịch đi"
+          ],
+          "words_before": 879,
+          "words_after": 879,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách likelihood/posterior/predictive và unseen data; SY1 không diễn giải frequentist CI thành posterior."
+        },
+        {
+          "id": "sd-protocol",
+          "chapter": "SD8",
+          "title": "Hợp Đồng Sampling/Decoding: Behavior Log-probs, Reproducibility & Evaluation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Cần ghi phân phối nào để hiểu một rollout?",
+            "Đối chiếu theo cùng history và version",
+            "Importance sampling cần support ở cấp trajectory"
+          ],
+          "words_before": 1193,
+          "words_after": 1193,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có behavior/decoder/evaluation protocols; statistical evidence không tự sửa sampling-law mismatches."
+        },
+        {
+          "id": "rl-evaluation",
+          "chapter": "R14",
+          "title": "RL Evaluation: On-policy Return, Off-policy IS, Coverage & Uncertainty",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "On-policy evaluation và đơn vị bất định",
+            "Coverage là điều kiện nhận dạng, không phải tham số clip",
+            "PPO ratio không phải một OPE estimator hoàn chỉnh"
+          ],
+          "words_before": 1155,
+          "words_after": 1155,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có coverage/OPE/independent-unit contracts; Chương11 giữ same distinction trước model-level claims."
+        },
+        {
+          "id": "hf-evaluation",
+          "chapter": "HF7",
+          "title": "Đánh giá RLHF: Human Preference, RM Metrics, Judge Audit & Giới hạn",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "RLHF có ba tầng đánh giá khác nhau",
+            "Viết estimand trước khi lấy mean",
+            "Tie và denominator có thể đổi kết luận"
+          ],
+          "words_before": 1329,
+          "words_after": 1402,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Non-significant preference change chưa là practical equivalence"
+          ]
+        },
+        {
+          "id": "pg-weighting",
+          "chapter": "PG5",
+          "title": "Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Tên thuật toán chưa quyết định một sample nặng bao nhiêu",
+            "Bốn phép reduction cần gọi tên",
+            "Vì sao outcome reward đi với tổng scores của sequence?"
+          ],
+          "words_before": 1563,
+          "words_after": 1563,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có token/response/domain denominators; decision map giữ reduction như contract riêng, không lặp ví dụ."
+        },
+        {
+          "id": "kd-contracts",
+          "chapter": "KD4",
+          "title": "Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Teacher chấm chính xác sự kiện nào?",
+            "Ví dụ shifting có đủ EOS và padding",
+            "Selected log-prob, full vocab và dấu của tín hiệu"
+          ],
+          "words_before": 1767,
+          "words_after": 1767,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có interface/state/teacher snapshot/cache provenance; main method map dùng constraints ấy để chọn khả thi."
+        },
+        {
+          "id": "kd-capacity",
+          "chapter": "KD5",
+          "title": "Giới hạn Distillation: Student Capacity, Projection & Bằng chứng Transfer",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Loss thấp không đồng nghĩa mọi kiến thức đã được chuyển",
+            "Ví dụ có capacity constraint nhìn thấy được",
+            "Reverse KL tìm một projection khác"
+          ],
+          "words_before": 1347,
+          "words_after": 1347,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có restricted family/projection/capacity trade-off; main gap identity khai triển finite simplex result và giới hạn family."
+        },
+        {
+          "id": "mi-objectives",
+          "chapter": "MI1",
+          "title": "Định nghĩa Capability Integration: Multi-Task Objectives, Pareto & Effective Domain Weights",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hợp nhất năng lực phải bắt đầu từ một vector mục tiêu",
+            "Pareto qua một scalar student có thể giải bằng tay",
+            "Weighted optimum và Pareto stationarity khác nhau"
+          ],
+          "words_before": 1038,
+          "words_after": 1129,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Optimization weights chưa là statistical preservation evidence"
+          ]
+        },
+        {
+          "id": "mi-teacher-complementarity",
+          "chapter": "MI2",
+          "title": "Chọn Teacher Pool: Error Overlap, Oracle Coverage, Disagreement Floors & Marginal Cost",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Teacher mạnh và teacher bổ sung là hai câu hỏi",
+            "Một bảng tám problems cho thấy complementarity",
+            "Từ outcome complementarity tới token supervision"
+          ],
+          "words_before": 919,
+          "words_after": 919,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có teacher quality/complementarity/transfer; SY1 không coi selected benchmark teacher là preservation guarantee."
+        },
+        {
+          "id": "mi-conditioning-composition",
+          "chapter": "MI3",
+          "title": "Từ Integration tới Composition: Observable Routing, Hidden Context & Coverage của Kỹ năng Kết hợp",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher router biết gì và student nhìn thấy gì?",
+            "Phân biệt thiếu thông tin và chưa học dùng thông tin",
+            "Tách integration của skills và composition của skills"
+          ],
+          "words_before": 1010,
+          "words_after": 1088,
+          "guarded_edits": 0,
+          "new_sections": [
+            "In-scope retention chưa là transport sang unseen conjunctions"
+          ]
+        },
+        {
+          "id": "cs-ablation-design",
+          "chapter": "CS1",
+          "title": "Từ Case Study tới Component Effect: Factorial Ablations, Interaction, Budgets & Replication",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một so sánh có thể trả lời câu hỏi nào?",
+            "Factorial 2×2 làm lộ interaction",
+            "Có ba arms chưa chắc đã có full factorial"
+          ],
+          "words_before": 957,
+          "words_after": 1036,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Factorial fit chưa giải post-selection inference"
+          ]
+        },
+        {
+          "id": "cs-benchmark-evidence",
+          "chapter": "CS2",
+          "title": "Đọc Bảng Benchmark Chính Xác: Comparators, Units, Pairing, Rounding & Winner Selection",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đọc một hàng trước khi đếm số hàng thắng",
+            "Điểm phần trăm, relative gain và error reduction",
+            "Hai accuracies giống nhau chưa cho cùng paired evidence"
+          ],
+          "words_before": 836,
+          "words_after": 912,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Selected rows và “không giảm đáng kể” cần claim khác"
+          ]
+        },
+        {
+          "id": "ne-efficiency",
+          "chapter": "NE1",
+          "title": "Đo Hiệu quả Huấn luyện: Steps, Samples, Compute, Time-to-Target & Teacher Costs",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một chữ “hiệu quả” đang dùng mẫu số nào?",
+            "Lập sổ công việc trước khi quy đổi thành tiền",
+            "Phản ví dụ: ít bước hơn nhưng nhiều tokens hơn"
+          ],
+          "words_before": 1314,
+          "words_after": 1390,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cost-to-target có selection và uncertainty unit"
+          ]
+        },
+        {
+          "id": "ds-recovery",
+          "chapter": "DS2",
+          "title": "Phục hồi RL/OPD Đúng Trạng thái: Failure-Conditioned Sampling, Token WAL, RNG, Tool Effects & Commit Boundaries",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Ba mục tiêu phục hồi cần gọi tên",
+            "Bỏ unfinished samples tạo distribution nào?",
+            "State tối thiểu của một suspended generation"
+          ],
+          "words_before": 1263,
+          "words_after": 1263,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có generation/tool/trainer recovery and consumption identities; reproducibility ledger nối tới contracts đã có."
+        },
+        {
+          "id": "kc-effort-budgets",
+          "chapter": "KC1",
+          "title": "Effort-Conditioned Policies và Phân bổ Compute: Relative Budgets, Constraints, Frontiers & Controllers",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Học nhiều mức effort khác tự chọn effort",
+            "Budget có đơn vị và scope",
+            "Override reward, soft cost và hard constraint khác nhau"
+          ],
+          "words_before": 1059,
+          "words_after": 1134,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Allocation frontier cũng có thể bị chọn theo noise"
+          ]
+        },
+        {
+          "id": "g6-eval",
+          "chapter": "A6",
+          "title": "Đánh giá Agent & Phân loại lỗi",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bộ metric đa chiều",
+            "Phân loại lỗi (failure taxonomy)",
+            "pass@k và pass^k: khả năng vs độ tin cậy"
+          ],
+          "words_before": 1122,
+          "words_after": 1122,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có agent metrics/independence/restart state audit; SY1/SY2 thêm margin/selection scope chung."
+        },
+        {
+          "id": "g7-capstone",
+          "chapter": "D5",
+          "title": "Capstone: Nghiên cứu độc lập & Nguyên lý xuyên suốt",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn nguyên lý xuyên suốt",
+            "Bắt tay nghiên cứu độc lập",
+            "Một quy trình nghiên cứu gọn"
+          ],
+          "words_before": 1354,
+          "words_after": 1452,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Nộp claim card cùng selection ledger"
+          ]
+        },
+        {
+          "id": "summary",
+          "chapter": "11",
+          "title": "Tổng kết: từ nền tảng đến thiết kế và kiểm chứng post-training",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bản đồ chung: bốn quyết định không được nhập làm một",
+            "Teacher và collective reward trả lời những câu hỏi khác nhau",
+            "Worked example: vượt reward của teacher không phải vượt mọi năng lực"
+          ],
+          "words_before": 1094,
+          "words_after": 1861,
+          "guarded_edits": 8,
+          "new_sections": [
+            "Chọn phương pháp bắt đầu từ feedback có thật",
+            "Nghiệm reward–KL có một gap certificate",
+            "Hai loại evidence cho “giữ năng lực”",
+            "Best checkpoint là kết quả của cả quá trình lựa chọn",
+            "Một capstone nhỏ có đủ chain of evidence",
+            "Transfer sau khóa học phải được kiểm bằng thay giả định"
+          ]
+        },
+        {
+          "id": "mr3",
+          "chapter": "MR3",
+          "title": "MR3 · MOPD Failure Modes và ngân sách tối ưu",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Benchmark: con số có bối cảnh",
+            "Token budget là một quyết định thiết kế objective",
+            "Ba nguồn lệch cần kiểm chứng riêng"
+          ],
+          "words_before": 1340,
+          "words_after": 1340,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có domain/reduction/teacher budget ledger; NE1 expansion và SY2 thêm campaign selection cost."
+        },
+        {
+          "id": "mr8",
+          "chapter": "MR8",
+          "title": "MR8 · Continual Learning và Capability Retention",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Stability–plasticity là vấn đề đo được",
+            "Thiết kế ablation",
+            "Retention là một ma trận, không phải một điểm trung bình"
+          ],
+          "words_before": 1607,
+          "words_after": 1696,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Retention point score và evidence margin khác nhau"
+          ]
+        },
+        {
+          "id": "mr9",
+          "chapter": "MR9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng"
+          ],
+          "words_before": 1695,
+          "words_after": 1770,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Chốt family và selection scope trước confidence claims"
+          ]
+        },
+        {
+          "id": "mr10",
+          "chapter": "MR10",
+          "title": "MR10 · Từ một failure mode đến research paper",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi có thể chọn — không tự nhận novelty",
+            "Research plan — khóa quyết định trước khi nhìn kết quả",
+            "Ma trận bằng chứng và cách chấm"
+          ],
+          "words_before": 1691,
+          "words_after": 1768,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Protocol có thể dẫn tới ba kết luận hợp lệ"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,5 +10,6 @@
   "lab_execution": "NOT_RUN",
   "browser_rendering": "NOT_VERIFIED",
   "paper_experiments": "NOT_REPRODUCED",
-  "git_publish": "NOT_REQUESTED"
+  "git_publish": "NOT_REQUESTED",
+  "superseded_by": "v5-chapter-one-foundations-2026-12-09"
 }

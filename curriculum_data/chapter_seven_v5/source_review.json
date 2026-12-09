@@ -1,0 +1,21 @@
+{
+  "snapshot": "v5-chapter-seven-cases-2026-12-09",
+  "sources": [
+    {"url": "https://arxiv.org/html/2601.02780v2", "reviewed": "Section4.4 Eq.5–9: local teacher gap, train/infer correction, blended outcome advantage. Figure6 three-arm labels and Table7 row comparators including HLE w/o Tool.", "use": "Fix guarantees/teacher-utility inferences; retain reported numbers and explicitly separate missing recipe details from facts."},
+    {"url": "https://arxiv.org/html/2602.15763v1", "reviewed": "Section3.2 correction ratios/pop and omitted reference penalty; section3.4 hybrid rewards; section3.5 teacher-inference/student-training coefficient, G1/batch1024 and future backend plan.", "use": "Stage-local contracts, recovery intent, actual published formula and direct primary link. No assumptions added about complete teacher manifest/mixing proportions."},
+    {"url": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation", "reviewed": "Synthesis overview and linked MiMo/GLM case context.", "use": "Secondary framing, not the sole source for algorithm/config claims."},
+    {"url": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm", "reviewed": "Definition/all factor-level combinations and two-level factorial run counts.", "use": "CS1 design background; synthetic OPD/ORM outcomes independently constructed."},
+    {"url": "https://www.itl.nist.gov/div898/handbook/pri/section6/pri615.htm", "reviewed": "Effects/coding conventions and saturated-fit absence of residual error degrees of freedom without replication.", "use": "CS1 distinguishes 0/1-coded difference-of-differences from other interaction coefficient conventions."},
+    {"url": "https://pubmed.ncbi.nlm.nih.gov/9744903/", "reviewed": "Abstract and metadata only, paired/McNemar test context.", "use": "Further-reading context; no full-paper verification claim and no automatic recommendation for arbitrary benchmark metrics."}
+  ],
+  "independently_derived_examples": [
+    "Factorial cell means50/58/54/65, conditional ORM effects4/7 and interaction3",
+    "Local matching gradient ln4/4 against raw outcome derivative−1/4; alpha zero-direction ln4",
+    "Before/after4.8 vs best-teacher gap.2 for displayed AIME values",
+    "Percentage-point, relative-success and relative-error denominators",
+    "Paired100-problem tables with fixes/regressions4/0 and20/16; equal mean gap, different SE",
+    "Exact conditional two-sided binomial tail.125 for four one-direction discordances under symmetry null",
+    "Two equal-quality candidates with independent40/60 estimates have expected selected estimate55"
+  ],
+  "verification_limits": "Static source/algebra/authoring review. No test suites, labs, browser rendering, training or empirical reproduction. No actual paper uncertainty statistics inferred from rounded aggregate scores."
+}

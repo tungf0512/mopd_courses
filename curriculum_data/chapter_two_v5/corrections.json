@@ -1,0 +1,545 @@
+[
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Hai thành phần cần giải thích: <b>advantage</b> $\\hat{A}_{i,t}$ (token này tốt hay xấu?) và <b>importance ratio</b> $r_{i,t}$ (chính sách đã đổi bao nhiêu?).",
+    "new": "Advantage là hệ số học được gán cho action từ protocol reward. Trong outcome GRPO, hệ số được tính ở cấp response. Importance ratio so current với old tại action và prefix đã quan sát."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      7,
+      "cap"
+    ],
+    "old": "$R_i$ = điểm thưởng cho cả câu trả lời thứ $i$. Ta <b>trừ trung bình nhóm rồi chia độ lệch chuẩn</b>. Câu trên trung bình → advantage dương; dưới trung bình → âm.",
+    "new": "Khi group std dương, reward trên mean cho advantage dương và reward dưới mean cho advantage âm. Với std=0, xem nhánh xử lý nhóm đồng nhất bên dưới."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      11,
+      "cap"
+    ],
+    "old": "Tỉ lệ giữa xác suất theo policy <b>mới</b> ($\\theta$) và policy <b>cũ đã dùng để sinh mẫu</b> ($\\theta_{\\text{old}}$). Nếu $r\\gt 1$ nghĩa là policy mới thích token này hơn trước.",
+    "new": "Tỉ lệ current/old của cùng action và prefix. Trong công thức gốc, old sinh mẫu. Khi engine hoặc decoding law khác, ghi thêm actual behavior log-prob và correction nếu có."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      22,
+      "items",
+      0
+    ],
+    "old": "<b>Outcome supervision:</b> phần thưởng chỉ ở cuối; advantage của MỌI token trong câu trả lời $i$ bằng phần thưởng đã chuẩn hoá $(r_i-\\text{mean})/\\text{std}$.",
+    "new": "<b>Outcome supervision:</b> cùng một group-standardized reward của response được gán cho các action tokens hợp lệ. Xử lý std=0 theo protocol."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      22,
+      "items",
+      1
+    ],
+    "old": "<b>Process supervision:</b> một process reward model chấm điểm cuối mỗi bước lập luận; các điểm được chuẩn hoá trong nhóm, và advantage của một token là <b>tổng điểm chuẩn hoá của các bước từ vị trí đó trở về sau</b> — chính là tinh thần reward-to-go (Bài R3.5, A4).",
+    "new": "<b>Process supervision:</b> DeepSeekMath §4.1.3 chuẩn hóa step rewards trên toàn bộ step scores của G outputs cùng prompt. Advantage tại một token cộng các scores chuẩn hóa của chính response đó tại những step-end indices từ token ấy trở đi."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      22,
+      "items",
+      2
+    ],
+    "old": "<b>Iterative RL:</b> khi policy tiến bộ, reward model cũ không còn đủ sức giám sát. Paper huấn luyện tiếp reward model trên mẫu mới của policy (giữ lại 10% dữ liệu cũ để không quên), đặt lại reference bằng policy hiện tại, rồi tiếp tục RL.",
+    "new": "<b>Iterative RL:</b> Algorithm 1 đặt reference bằng actor ở đầu outer iteration, refresh old ở mỗi rollout step và cập nhật reward model qua replay sau outer iteration. DeepSeekMath mô tả replay dùng 10% dữ liệu lịch sử. Tách hai đồng hồ old và reference khi đọc công thức."
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Vì sao RL hiệu quả? Maj@K tăng, Pass@K không",
+    "new": "DeepSeekMath đo Maj@K và Pass@K như thế nào?"
+  },
+  {
+    "lesson_id": "grpo",
+    "path": [
+      "blocks",
+      24,
+      "x"
+    ],
+    "old": "Paper đo hai chỉ số trên mô hình trước và sau RL. <b>Maj@K</b> (bỏ phiếu đa số trong K câu trả lời) tăng rõ; nhưng <b>Pass@K</b> (ít nhất một trong K câu đúng) gần như không đổi. Kết luận của chính tác giả: trong thí nghiệm DeepSeekMath 7B trên GSM8K/MATH, RL dường như làm phân phối đầu ra <b>vững hơn</b>, tăng trọng số cho đáp án đúng đã lấy mẫu được. Pass@K hữu hạn không chứng minh RL nói chung không thể mở rộng năng lực. Đây là quan sát sớm của hiện tượng mà Chương C1 phân tích sâu (RLVR làm sắc nét năng lực có sẵn), và gợi ý vì sao distillation hay OPD — những phương pháp đưa thông tin <i>mới</i> từ teacher vào — lại bổ sung tốt cho RL.",
+    "new": "Figure 7 so DeepSeekMath-Instruct và DeepSeekMath-RL 7B trên GSM8K và MATH ở temperature 0,7. Tác giả báo Maj@K tăng còn Pass@K không có cải thiện rõ trong phép đo đó. Maj@K chấm đáp án do majority vote chọn. Pass@K chấm sự có mặt của ít nhất một đáp án đúng trong K thử. Kết quả gợi ý xác suất của đáp án đúng trong các groups đã đổi. Để kết luận về khả năng trên task mới, cần thêm dữ liệu và protocol so sánh. <a href=\"https://arxiv.org/html/2402.03300v3#S5.SS2.SSS2\" target=\"_blank\" rel=\"noopener\">DeepSeekMath §5.2.2</a>"
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "GSPO và CISPO trả lời một câu hỏi tưởng nhỏ nhưng quyết định độ ổn định của RL quy mô lớn: hiệu chỉnh importance nên làm theo token hay theo cả câu, và token bị clip có nên bị vứt bỏ? Cả hai được ScaleRL xác nhận là cho trần hiệu năng cao hơn DAPO.",
+    "new": "GSPO clip một score theo chuỗi. CISPO dùng clipped importance weights đã detach để nhân score gradient. So hai phép đổi trên cùng batch trước khi đọc benchmark."
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Nhắc lại một chút (Bài R4 và Chương 2): khi dữ liệu được sinh bởi policy \"cũ\" nhưng ta đang cập nhật policy \"mới\", PPO và GRPO nhân thêm một <b>tỉ lệ importance</b> $w=\\pi_{\\text{mới}}/\\pi_{\\text{cũ}}$ để hiệu chỉnh, rồi <b>clip</b> tỉ lệ này để mỗi bước cập nhật không đi quá xa. Trong GRPO, tỉ lệ đó được tính <b>riêng cho từng token</b>.",
+    "new": "PPO-style GRPO dùng tỉ lệ xác suất current/old tại sampled action và prefix. Phép min với term đã clip tạo plateau theo dấu advantage. Đây là local surrogate trên rollout batch. Current policy có thể đi ra ngoài biên sau update."
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      4,
+      "items"
+    ],
+    "old": [
+      "<b>Lệch đơn vị:</b> phần thưởng thuộc về cả câu, nhưng việc hiệu chỉnh lại theo token — mỗi token chỉ có MỘT mẫu nên ước lượng rất nhiễu.",
+      "<b>Câu dài làm nhiễu tích luỹ:</b> với chuỗi suy luận hàng nghìn token, các dao động nhỏ cộng lại thành bất ổn lớn.",
+      "<b>MoE càng tệ hơn:</b> với Qwen3-30B-A3B (48 lớp), sau MỖI lần cập nhật, khoảng 10% số expert được kích hoạt cho cùng một câu trả lời đã thay đổi. Tỉ lệ theo token vì thế dao động dữ dội, có thể làm huấn luyện sụp đổ. GRPO phải dùng thêm một kỹ thuật tên là <i>Routing Replay</i> mới hội tụ được."
+    ],
+    "new": [
+      "Token ratios và response rewards hoạt động ở hai mức. Action ratios ở fixed histories chưa reweight được prefix occupancy.",
+      "Tích nhiều ratios là trajectory factor khi support và dynamics phù hợp. GSPO dùng trung bình nhân làm surrogate score riêng.",
+      "Qwen báo routing volatility trong thí nghiệm MoE của họ. Degree of drift và lợi ích của Routing Replay phụ thuộc model và hệ thống."
+    ]
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "GSPO clip nhiều token hơn GRPO tới <b>hai bậc độ lớn</b> (khoảng 15% so với 0.13%), tức dùng ÍT token hơn hẳn để tính gradient — vậy mà vẫn huấn luyện hiệu quả hơn. Điều này gợi ý rằng tín hiệu theo từng token của GRPO nhiễu tới mức bỏ bớt đi còn tốt hơn. GSPO cũng <b>không cần Routing Replay</b> cho MoE và là một trong những nền tảng giúp các model Qwen3 cải thiện mạnh.",
+    "new": "Figure 2 của GSPO báo tỷ lệ clipped tokens khác nhau khoảng hai bậc độ lớn trong thí nghiệm Qwen3-30B-A3B. GRPO và GSPO dùng clip theo các đơn vị khác nhau. Cùng báo token counts giúp mô tả khác biệt, còn cải thiện hiệu quả và khả năng bỏ Routing Replay được quan sát trong các cấu hình tác giả đánh giá. <a href=\"https://arxiv.org/html/2507.18071v1#S5\" target=\"_blank\" rel=\"noopener\">GSPO §5</a>"
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "CISPO: đừng vứt bỏ token nào",
+    "new": "CISPO dùng clipped importance weights đã detach"
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Một hướng khác đến từ MiniMax (model MiniMax-M1): <b>CISPO</b> không clip lượng cập nhật của token như PPO/GRPO — vì clip kiểu đó thực chất là <b>bỏ hẳn gradient</b> của các token bị cắt. Các token bị cắt thường là token hiếm, có xác suất thấp, nhưng có thể lại là những \"ngã rẽ\" quan trọng trong lập luận (nhớ lại forking tokens ở Bài A3). CISPO thay vào đó <b>clip chính trọng số importance</b> (và không cho gradient đi qua trọng số đó), nên MỌI token vẫn đóng góp vào việc học, chỉ là với trọng số được giới hạn.",
+    "new": "Trong CISPO của MiniMax-M1, clipped importance weight được detach rồi nhân advantage và differentiable log-prob. Khi ratio vượt cap và advantage khác 0, gradient từ log-prob vẫn có thể khác 0. Masks, advantage bằng 0 và shared gradients vẫn ảnh hưởng update. Việc các phản hồi reflective bị clip nhiều là quan sát trong setup được báo cáo. <a href=\"https://arxiv.org/html/2506.13585v1#S3.SS1\" target=\"_blank\" rel=\"noopener\">MiniMax-M1 §3.1</a>"
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      1
+    ],
+    "old": "<b>Khoảng clip rất khác:</b> vì tỉ lệ theo chuỗi là trung bình nhân nên dao động quanh 1 hẹp hơn nhiều so với tỉ lệ từng token; khoảng clip của GSPO vì thế nhỏ hơn hẳn khoảng ±0,2 quen thuộc của PPO. Dùng lại khoảng của PPO sẽ gần như không clip gì.",
+    "new": "Chọn clip range theo phân bố sequence score và chất lượng trên dev. Paper GSPO dùng phạm vi riêng. Mức dao động của mean log-ratio còn phụ thuộc tương quan qua tokens, length và policy drift."
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      15,
+      "items"
+    ],
+    "old": [
+      "Phần thưởng theo cả câu nhưng hiệu chỉnh theo token gây nhiễu, tích luỹ theo độ dài và tệ hơn với MoE.",
+      "GSPO dùng một tỉ lệ theo chuỗi (trung bình nhân) và clip theo cả câu, với khoảng clip nhỏ hơn nhiều so với PPO.",
+      "CISPO clip trọng số importance thay vì bỏ gradient, nên mọi token — kể cả token hiếm — vẫn đóng góp vào việc học.",
+      "Lời giải thích vì sao GSPO hiệu quả vẫn còn tranh luận."
+    ],
+    "new": [
+      "GRPO dùng action ratios. GSPO dùng geometric mean của action ratios và clip ở cấp response.",
+      "Geometric mean có length normalization. Full trajectory ratio là tích.",
+      "CISPO giữ log-prob trong graph và detach clipped weight. Xem mask và advantage khi đếm token có gradient.",
+      "Đọc kết quả MoE, clipping và tốc độ theo setting paper."
+    ]
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      17,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao không nên dùng lại khoảng clip ±0,2 của PPO cho GSPO?",
+      "opts": [
+        "Vì GSPO không clip",
+        "Vì tỉ lệ theo chuỗi là trung bình nhân nên dao động quanh 1 hẹp hơn nhiều — khoảng ±0,2 gần như không clip gì",
+        "Vì GSPO dùng fp8",
+        "Vì PPO sai"
+      ],
+      "a": 1,
+      "exp": "GSPO dùng khoảng clip nhỏ hơn nhiều so với PPO."
+    },
+    "new": {
+      "q": "Vì sao nên đối chiếu clip bounds khi chuyển từ GRPO sang GSPO?",
+      "opts": [
+        "Hai thuật toán luôn có cùng log-ratio.",
+        "GSPO clip trên geometric mean. Distribution của score này có thể khác token ratios.",
+        "Mọi response có cùng độ dài.",
+        "GSPO chỉ đổi thứ tự cộng."
+      ],
+      "a": 1,
+      "exp": "Đo sequence scores và plateau theo advantage trước khi chọn bounds."
+    }
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      17,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "GSPO khác GRPO ở điểm cốt lõi nào?",
+      "opts": [
+        "GSPO dùng critic",
+        "GSPO tính MỘT tỉ lệ importance cho cả câu (trung bình nhân) và clip theo cả câu, thay vì theo từng token",
+        "GSPO bỏ reward",
+        "GSPO chỉ dùng cho model dense"
+      ],
+      "a": 1,
+      "exp": "Hiệu chỉnh ở đúng đơn vị của phần thưởng — cả câu trả lời."
+    },
+    "new": {
+      "q": "GSPO tạo score nào từ token ratios của một response?",
+      "opts": [
+        "Tổng ratios.",
+        "Geometric mean và clipping ở cấp response.",
+        "Critic value.",
+        "Reference reward."
+      ],
+      "a": 1,
+      "exp": "Với T tokens, score là exp(mean log ratio). Full trajectory ratio dùng sum log ratio."
+    }
+  },
+  {
+    "lesson_id": "u-gspo",
+    "path": [
+      "blocks",
+      17,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "CISPO cải thiện điều gì so với clip kiểu PPO?",
+      "opts": [
+        "Không dùng importance sampling",
+        "Clip TRỌNG SỐ importance thay vì bỏ gradient của token bị cắt — mọi token vẫn đóng góp vào việc học",
+        "Tăng số expert",
+        "Bỏ KL"
+      ],
+      "a": 1,
+      "exp": "Giữ lại tín hiệu của các token hiếm nhưng có thể quan trọng, thay vì vứt bỏ chúng."
+    },
+    "new": {
+      "q": "CISPO đặt clip và stop-gradient ở đâu?",
+      "opts": [
+        "Cắt EOS.",
+        "Clip importance weight, detach weight, rồi nhân advantage và current log-prob.",
+        "Detach current log-prob.",
+        "Clip reward của verifier."
+      ],
+      "a": 1,
+      "exp": "A valid token có nonzero advantage vẫn có thể góp gradient khi weight chạm cap."
+    }
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Không phải prompt nào cũng dạy được mô hình điều gì. Với GRPO, một prompt quá dễ hay quá khó đều cho advantage bằng 0 — tốn toàn bộ compute để sinh mà không đóng góp gì cho gradient. Bài này đưa ra công thức định lượng cho \"prompt nào học được\", giải thích gốc rễ của dynamic sampling (DAPO), lọc prompt thích ứng (ScaleRL), và vì sao prompt nằm ngoài ranh giới năng lực cần một cách tiếp cận khác hẳn.",
+    "new": "Tính xác suất group có tương phản theo prompt pass rate, G và assumptions về draws. Dùng cùng verifier, compute và thống kê mixed groups để đọc curriculum."
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      0
+    ],
+    "old": "Tự suy ra xác suất một nhóm có tín hiệu học: $1-p^G-(1-p)^G$.",
+    "new": "Tự suy xác suất một nhóm nhị phân hỗn hợp: 1−p^G−(1−p)^G."
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      0,
+      "learn",
+      1
+    ],
+    "old": "Hiểu vì sao $p(1-p)$ là thước đo tự nhiên của độ \"học được\".",
+    "new": "Phân biệt variance reward Bernoulli với gradient norm và hiệu quả theo compute."
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "DAPO (Yu và cộng sự, 2025) đưa \"dynamic sampling\" thành kỹ thuật cốt lõi: <b>lọc bỏ các nhóm prompt có accuracy = 0 hoặc = 1</b>, chỉ giữ nhóm có gradient hiệu quả, giữ số prompt hữu ích ổn định qua các batch. Đây chính là \"boundary-aware\" ở cấp hệ thống.",
+    "new": "DAPO dùng dynamic sampling để lấp batch bằng groups có ít nhất một outcome đúng và một outcome sai, theo scorer trong paper. Nhóm hỗn hợp có các reward coefficients khác nhau. Actual gradient còn phụ thuộc scores, ratio và masks. <a href=\"https://arxiv.org/html/2503.14476v2#S3.SS2\" target=\"_blank\" rel=\"noopener\">DAPO §3.2</a>"
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      11,
+      "name"
+    ],
+    "old": "Xác suất một nhóm G câu trả lời cho gradient khác 0",
+    "new": "Xác suất quan sát cả hai nhãn trên G draws độc lập"
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      11,
+      "whole"
+    ],
+    "old": "Một prompt chỉ đóng góp gradient khi nhóm câu trả lời có cả đúng lẫn sai. Khả năng đó và độ lớn tín hiệu đều cực đại ở $p=0{,}5$ và tụt về 0 ở hai đầu.",
+    "new": "Với rewards iid Bernoulli, hai events all-pass và all-fail rời nhau. Phần còn lại là mixed group, một proxy cho outcome contrast."
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      17,
+      "items",
+      0
+    ],
+    "old": "Một nhóm chỉ cho gradient khi có cả câu đúng lẫn câu sai; xác suất đó là $1-p^G-(1-p)^G$.",
+    "new": "Xác suất mixed group của G≥2 iid Bernoulli draws là 1−p^G−(1−p)^G."
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      17,
+      "items",
+      3
+    ],
+    "old": "Prompt quá dễ lãng phí compute; prompt ngoài ranh giới cần thông tin từ teacher chứ không thể chỉ dùng RL.",
+    "new": "Khi success hiếm, cân nhắc thay G, chọn prompt, điều chỉnh feedback hoặc thử teacher guidance theo budget và bằng chứng."
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      24,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Với G = 8 và pass rate p = 0,98, xác suất một nhóm cho tín hiệu học khoảng bao nhiêu?",
+      "opts": [
+        "99%",
+        "Khoảng 15%",
+        "50%",
+        "0%"
+      ],
+      "a": 1,
+      "exp": "1 − 0,98⁸ − 0,02⁸ ≈ 0,149: phần lớn các lượt sinh không đóng góp gì cho gradient."
+    },
+    "new": {
+      "q": "Với G=8 và p=0,98, xác suất group chứa cả hai nhãn khoảng bao nhiêu?",
+      "opts": [
+        "99%",
+        "15%",
+        "50%",
+        "0%"
+      ],
+      "a": 1,
+      "exp": "1−0,98⁸−0,02⁸≈0,149 dưới giả định iid."
+    }
+  },
+  {
+    "lesson_id": "g6-difficulty",
+    "path": [
+      "blocks",
+      24,
+      "qs",
+      4
+    ],
+    "old": {
+      "q": "DAPO \"dynamic sampling\" làm gì?",
+      "opts": [
+        "Tăng batch size",
+        "Lọc bỏ nhóm prompt accuracy=0 và =1, giữ nhóm có gradient hiệu quả",
+        "Đổi optimizer",
+        "Bỏ KL"
+      ],
+      "a": 1,
+      "exp": "Giữ mật độ prompt hữu ích ổn định, tránh lãng phí rollout vào vùng không có tín hiệu."
+    },
+    "new": {
+      "q": "DAPO dynamic sampling giữ nhóm nào trong case binary?",
+      "opts": [
+        "Chỉ all-pass.",
+        "Có cả pass và fail theo scorer.",
+        "Chỉ all-fail.",
+        "Mọi nhóm đều giữ."
+      ],
+      "a": 1,
+      "exp": "Criterion theo nhãn reward tạo contrast. Gradient còn tùy các term và reduction."
+    }
+  },
+  {
+    "lesson_id": "g6-credit",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "Giữa hai cực có <b>token masking theo entropy</b> (Bài A3): dồn credit vào ~20% forking token — một cách \"định vị\" tín hiệu mà KHÔNG cần PRM.",
+    "new": "Entropy-based token masking trong <a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='g6-tokent'));return false\">A3</a> chọn vị trí nhận gradient theo một proxy. Kiểm chất lượng và bias của selection khi dùng nó thay cho all-token updates. Entropy không trực tiếp đo tác động nhân quả của action."
+  },
+  {
+    "lesson_id": "g6-credit",
+    "path": [
+      "blocks",
+      17,
+      "items",
+      2
+    ],
+    "old": "Gán công cả chuỗi không thiên lệch nhưng đưa nhiều nhiễu vào các token không liên quan — càng dài càng nhiễu.",
+    "new": "Với raw on-policy reward nhân sequence score, các vị trí không liên quan có thể thêm variance. Group normalization, clipping và length normalization cần phân tích estimator riêng."
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "pass@k — đo \"ranh giới năng lực\", không phải độ hữu dụng",
+    "new": "pass@k đo coverage trong ngân sách k lần thử"
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "Distillation thì KHÁC — nó thật sự mở rộng ranh giới",
+    "new": "Distillation cho kết quả nào trong phép so sánh của paper?"
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Hệ quả: đường $\\text{pass@}k$ của mô hình <b>distilled</b> nằm <b>trên</b> base ở <i>mọi</i> $k$ — kể cả k lớn. Trong paper, mô hình đại diện là <b>DeepSeek-R1-Distill-Qwen-7B</b> (chưng cất DeepSeek-R1 vào Qwen2.5-Math-7B): khác với mô hình RL (bị base vượt ở k lớn), mô hình distilled trong thiết lập này vượt base ngay cả ở k lớn. Điều đó ủng hộ khả năng chuyển giao từ teacher, nhưng k hữu hạn không chứng minh base có xác suất đúng bằng 0 hoặc “không bao giờ” sinh được lời giải.",
+    "new": "Figure 6 (phải) và các phép so sánh của tác giả cần đọc theo đúng model, protocol và trục. Với DeepSeek-R1-Distill-Qwen-7B, paper báo coverage cao hơn base ở các k được trình bày, gồm cả k lớn. K hữu hạn và verifier đang dùng giới hạn kết luận về tập lời giải mà base có thể sinh."
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Đây là nền tảng sâu xa của toàn bộ site: nếu mục tiêu là <b>thật sự mở rộng năng lực</b> (không chỉ tăng hiệu quả lấy mẫu), thì <b>học từ một teacher mạnh hơn</b> — tức OPD/MOPD — là con đường. RLVR và distillation <b>bổ sung</b> cho nhau: RLVR mài giũa cái đã có, distillation mở rộng cái có thể.",
+    "new": "Kết quả hỗ trợ thử distillation khi cần chuyển giao từ teacher. Hiệu quả phụ thuộc teacher, dữ liệu và cách đo transfer. MOPD bổ sung lựa chọn dùng nhiều teacher, với mục tiêu giữ và kết hợp những năng lực phù hợp."
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Kết luận <b>không</b> phải \"RLVR vô dụng\" — tăng pass@1 rất giá trị trong thực tế. Nhưng để vượt <i>ranh giới</i> của base cần những paradigm mạnh hơn: <b>continual scaling</b>, <b>tương tác multi-turn agent–environment</b>, và <b>distillation</b> từ teacher mạnh (theo tóm tắt của paper).",
+    "new": "Tăng pass@1 có giá trị khi sản phẩm chỉ đủ ngân sách cho một lần thử. Paper gợi ý continual scaling, tương tác multi-turn và distillation như các hướng nghiên cứu bổ sung. Đọc từng hướng theo budget và nhiệm vụ nơi nó được đánh giá."
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Yue và cộng sự định nghĩa <b>khoảng cách hiệu quả lấy mẫu</b> $\\Delta_{SE}$ = pass@256 của base trừ pass@1 của mô hình sau RL — khoảng cách không âm càng nhỏ càng gần proxy trần. Nó đo xem RL đã \"gom\" được bao nhiêu phần năng lực tiềm ẩn của base (thể hiện qua pass@256) vào một lần thử. Để so sánh công bằng, họ cài lại sáu thuật toán — PPO, GRPO, Reinforce++, RLOO, ReMax, DAPO — trên cùng framework verl, bỏ KL để không kìm việc học, cùng learning rate 1e-6, cùng batch 256 prompt với 8 câu trả lời mỗi prompt. Theo paper, các thuật toán cho kết quả khá gần nhau và đều còn cách xa pass@256 của base: khác biệt giữa các thuật toán nhỏ hơn nhiều so với khoảng cách còn lại. Đây là một mẫu thiết kế thí nghiệm đáng học: cố định mọi thứ, chỉ đổi đúng một yếu tố (liên hệ Bài A2).",
+    "new": "Yue và cộng sự định nghĩa <b>khoảng cách hiệu quả lấy mẫu</b> $\\Delta_{SE}$ = pass@256 của base trừ pass@1 của mô hình sau RL — gap càng nhỏ thì pass@1 sau RL càng gần mốc base sau 256 lần thử khi gap còn dương. Nó đo xem RL đã \"gom\" được bao nhiêu phần năng lực tiềm ẩn của base (thể hiện qua pass@256) vào một lần thử. Để so sánh công bằng, họ cài lại sáu thuật toán — PPO, GRPO, Reinforce++, RLOO, ReMax, DAPO — trên cùng framework verl, bỏ KL để không kìm việc học, cùng learning rate 1e-6, cùng batch 256 prompt với 8 câu trả lời mỗi prompt. Theo paper, các thuật toán cho kết quả khá gần nhau và đều còn cách xa pass@256 của base: khác biệt giữa các thuật toán nhỏ hơn nhiều so với khoảng cách còn lại. Đây là một mẫu thiết kế thí nghiệm đáng học: cố định mọi thứ, chỉ đổi đúng một yếu tố (liên hệ Bài A2). Gap có thể âm nếu pass@1 sau RL lớn hơn pass@256 của base."
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      26,
+      "x"
+    ],
+    "old": "RL thuần giỏi <b>khai thác</b> những gì đã nằm trong tầm với của mô hình (tăng pass@1, Maj@K); nó yếu ở việc <b>đưa vào</b> những gì nằm ngoài tầm với. Thông tin mới phải đến từ đâu đó — một teacher (distillation, OPD, MOPD), dữ liệu gợi ý, hay hướng dẫn có chủ đích. Cách kết hợp hợp lý là: dùng thông tin từ bên ngoài để mở rộng ranh giới, rồi dùng RL để biến những gì mới học thành hành vi ổn định. Bài A1–A2 cho thấy cùng logic đó ở cấp độ chọn prompt.",
+    "new": "Boundary-aware curriculum là một cách kết hợp feedback với teacher guidance ở các vùng ít thấy success. Đo độ khó và coverage theo finite budget. Nếu thử recipe khác, giữ split và verifier để phân biệt hiệu quả chọn đề, training và inference."
+  },
+  {
+    "lesson_id": "rlvr",
+    "path": [
+      "blocks",
+      42,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Khác biệt cốt lõi giữa RLVR và distillation (theo paper)?",
+      "opts": [
+        "Giống hệt nhau",
+        "RLVR phân bố lại xác suất TRONG base; distillation tiêm kiến thức mới từ teacher → thật sự mở rộng ranh giới",
+        "Distillation không cần teacher",
+        "RLVR làm tăng số tham số"
+      ],
+      "a": 1,
+      "exp": "RLVR khai thác cái base đã có; distillation đưa vào lối suy luận mới từ teacher mạnh hơn, nên pass@k của mô hình distilled được kiểm tra vượt base trên các k đã đo; không phải bảo đảm mọi teacher/student, task hay k."
+    },
+    "new": {
+      "q": "Đọc kết quả về distillation và RLVR trong các cấu hình này như thế nào?",
+      "opts": [
+        "Mọi teacher luôn mở rộng năng lực.",
+        "Một số phép đo cho thấy gain ở k lớn sau distillation, trong khi RLVR thường tăng hiệu quả lấy mẫu ở k nhỏ.",
+        "Pass@k suy ra xác suất bằng 0 ở mọi output chưa thấy.",
+        "Hai interventions luôn cho cùng curve."
+      ],
+      "a": 1,
+      "exp": "So sánh thực nghiệm theo model, verifier và budget. Không suy zero support hoặc khả năng chuyển giao phổ quát."
+    }
+  }
+]

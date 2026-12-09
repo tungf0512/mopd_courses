@@ -1,0 +1,14 @@
+[
+  {
+    "old": "Vòng lặp OPD: student tự làm bài, teacher đóng vai phần thưởng dày đặc theo từng token. Khung y hệt GRPO, chỉ đổi công thức advantage.",
+    "new": "Một nhánh sampled-token OPD: student sinh rollout, teacher chấm cùng prefixes, rồi learner dùng score surrogate đã khai báo. Sampling law, snapshots, masks và reduction quyết định update."
+  },
+  {
+    "old": "on-policy, G=1</span>",
+    "new": "student rollout · G có thể bằng 1</span>"
+  },
+  {
+    "old": "Advantage = log(teacher / student) <span class=\"nlab\">reverse KL</span>",
+    "new": "Hệ số = sg[log(teacher / student)] <span class=\"nlab\">local score surrogate</span>"
+  }
+]

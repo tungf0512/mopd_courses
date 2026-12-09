@@ -1,0 +1,506 @@
+{
+  "snapshot": "v5-chapter-ten-kimi-2026-12-09",
+  "scope": "Chương10; N6, MI1–MI3, MR3/MR9/MR10, PG3–PG5, KD2/KD4/KD5, KL1, TM1/TM2, NE1/NE2, DS1/DS2, A4–A6, VR6/C1, SD6/SD8, OP3 và KV3. Related foundations read for Chapter10 dependencies, not a fresh whole-course audit.",
+  "decisions": {
+    "corrected_in_place": "Sửa case/summary scope và numbers theo primary source; không nhận đã tái lập empirical report.",
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 10 và các nền tảng effort/clipping/partial rollouts",
+      "range": "30 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "kv-validity",
+          "chapter": "KV3",
+          "title": "Tính Hợp Lệ của KV Cache: Invalidation, Windows, Quantization & Rollback",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Cache hit là lời khẳng định về computation",
+            "Prefix reuse dùng token boundary thật",
+            "Sliding window khác bỏ bớt một full-attention cache"
+          ],
+          "words_before": 1194,
+          "words_after": 1194,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có weight/cache invalidation và rollback; main Kimi không suy retained CPU states valid qua mọi update."
+        },
+        {
+          "id": "n-reason",
+          "chapter": "N6",
+          "title": "Reasoning LLM: từ chain-of-thought tới mô hình \"suy nghĩ\" bằng RL",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Chain-of-thought: viết các bước ra",
+            "Self-consistency và test-time compute",
+            "Mô hình suy luận huấn luyện bằng RL"
+          ],
+          "words_before": 1001,
+          "words_after": 1095,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Effort control cần một decision policy riêng"
+          ]
+        },
+        {
+          "id": "opt-training-step",
+          "chapter": "OP3",
+          "title": "Một Training Step có Nghĩa: Denominators, Clipping, AMP, DDP & Schedule",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một optimizer step phải tương ứng một objective rõ",
+            "Accumulation giữ weights, không giữ mọi state của model",
+            "Global-norm clipping là phép phi tuyến"
+          ],
+          "words_before": 1055,
+          "words_after": 1055,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có global denominator, accumulation và optimizer clocks; KC3 dùng counterexample unequal chunks."
+        },
+        {
+          "id": "sd-decisions",
+          "chapter": "SD6",
+          "title": "Chọn Giữa Nhiều Câu Trả Lời: Answer Mass, Self-consistency, Best-of-N & MBR",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Có candidates rồi vẫn còn một bài toán quyết định",
+            "Tổng mass của đáp án khác mass của một đường suy luận",
+            "Self-consistency có điều kiện thành công"
+          ],
+          "words_before": 906,
+          "words_after": 906,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có parallel samples/selector/MBR distinctions; KC1 nối allocation/actual costs, không lặp voting math."
+        },
+        {
+          "id": "sd-protocol",
+          "chapter": "SD8",
+          "title": "Hợp Đồng Sampling/Decoding: Behavior Log-probs, Reproducibility & Evaluation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Cần ghi phân phối nào để hiểu một rollout?",
+            "Đối chiếu theo cùng history và version",
+            "Importance sampling cần support ở cấp trajectory"
+          ],
+          "words_before": 1193,
+          "words_after": 1193,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có behavior/decoder/seed contract; KC3 thêm multi-iteration completion/groups và data clocks."
+        },
+        {
+          "id": "pg-group-statistics",
+          "chapter": "PG3",
+          "title": "Nền toán Group-Relative Advantages: Optimal Baseline, RLOO, Random Std & Zero Groups",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Baseline đúng về kỳ vọng chưa chắc tốt nhất về variance",
+            "Tự suy baseline giảm tổng variance của gradient",
+            "Group mean và leave-one-out: điều kiện nằm ở đâu?"
+          ],
+          "words_before": 1246,
+          "words_after": 1246,
+          "guarded_edits": 0,
+          "retention_reason": "Đã giải singleton/centered-group và correlation assumptions; KC3 áp vào completed-group eligibility."
+        },
+        {
+          "id": "pg-kl-gradients",
+          "chapter": "PG4",
+          "title": "KL trong PPO/GRPO: k1/k2/k3, Sampling Distribution & Computational Graph",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một con số KL đúng chưa xác định đúng gradient",
+            "Ba estimator cho giá trị",
+            "Lấy đạo hàm qua cả distribution lấy mẫu"
+          ],
+          "words_before": 1404,
+          "words_after": 1404,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có value/backward/sampling-law distinctions; KC2 suy exact clipping perturbation trên cùng local contracts."
+        },
+        {
+          "id": "pg-weighting",
+          "chapter": "PG5",
+          "title": "Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tên thuật toán chưa quyết định một sample nặng bao nhiêu",
+            "Bốn phép reduction cần gọi tên",
+            "Vì sao outcome reward đi với tổng scores của sequence?"
+          ],
+          "words_before": 1486,
+          "words_after": 1563,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Chia một response thành chunks chưa tạo thêm independent samples"
+          ]
+        },
+        {
+          "id": "kd-estimators",
+          "chapter": "KD2",
+          "title": "Gradient OPD: Full-Vocab, Score Estimator, Stop-Gradient & Top-k MOPD",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Viết objective trước khi gọi tên estimator",
+            "Score estimator và stop-gradient",
+            "Hai bẫy autodiff khác nhau"
+          ],
+          "words_before": 1594,
+          "words_after": 1666,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Clipped log-gap không còn original local KL gradient"
+          ]
+        },
+        {
+          "id": "kd-contracts",
+          "chapter": "KD4",
+          "title": "Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher chấm chính xác sự kiện nào?",
+            "Ví dụ shifting có đủ EOS và padding",
+            "Selected log-prob, full vocab và dấu của tín hiệu"
+          ],
+          "words_before": 1689,
+          "words_after": 1767,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Effort và chunk provenance nằm trong scoring record"
+          ]
+        },
+        {
+          "id": "kd-capacity",
+          "chapter": "KD5",
+          "title": "Giới hạn Distillation: Student Capacity, Projection & Bằng chứng Transfer",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Loss thấp không đồng nghĩa mọi kiến thức đã được chuyển",
+            "Ví dụ có capacity constraint nhìn thấy được",
+            "Reverse KL tìm một projection khác"
+          ],
+          "words_before": 1347,
+          "words_after": 1347,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có feasible family/teacher compromise; main normalized shared-parameter counterexample dùng cùng distinction."
+        },
+        {
+          "id": "kl-partitions",
+          "chapter": "KL1",
+          "title": "KL qua Phép Gộp: Partition Chain Rule, Top-k/Tail & Event Bounds",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ một token tới một nhóm sự kiện",
+            "Hai fixture để hiểu equality và khoảng trống",
+            "Top-k, tail bucket và renormalization là ba operations"
+          ],
+          "words_before": 1028,
+          "words_after": 1028,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách top-k partial/renormalized/tail objectives; không coi Kimi top-k result là exact/full comparison."
+        },
+        {
+          "id": "tm-policy-laws",
+          "chapter": "TM1",
+          "title": "Train–Inference Mismatch từ Các Laws: Behavior, Proximal, Current & Prefix Correction",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn vai trò trước khi viết một ratio",
+            "Local action correction sửa đúng tầng nào?",
+            "Từ từng bước tới cả trajectory"
+          ],
+          "words_before": 953,
+          "words_after": 1037,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một partial response có thể là composite behavior policy"
+          ]
+        },
+        {
+          "id": "tm-selection-bias",
+          "chapter": "TM2",
+          "title": "Sau Khi Lọc Token: Selection Bias, Baseline Cancellation, Denominators & ESS",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Mask làm thay đổi expectation như thế nào?",
+            "Một bảng hai outcomes đủ phân biệt các reductions",
+            "Bias bound cho contributions bị bỏ"
+          ],
+          "words_before": 891,
+          "words_after": 891,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có mask/denominator/support math; clipping a teacher gap là operation khác, được khai triển ở KC2."
+        },
+        {
+          "id": "mi-objectives",
+          "chapter": "MI1",
+          "title": "Định nghĩa Capability Integration: Multi-Task Objectives, Pareto & Effective Domain Weights",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hợp nhất năng lực phải bắt đầu từ một vector mục tiêu",
+            "Pareto qua một scalar student có thể giải bằng tay",
+            "Weighted optimum và Pareto stationarity khác nhau"
+          ],
+          "words_before": 950,
+          "words_after": 1038,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Domain×effort tạo thêm các constraint cells"
+          ]
+        },
+        {
+          "id": "mi-teacher-complementarity",
+          "chapter": "MI2",
+          "title": "Chọn Teacher Pool: Error Overlap, Oracle Coverage, Disagreement Floors & Marginal Cost",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Teacher mạnh và teacher bổ sung là hai câu hỏi",
+            "Một bảng tám problems cho thấy complementarity",
+            "Từ outcome complementarity tới token supervision"
+          ],
+          "words_before": 919,
+          "words_after": 919,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách benchmark quality, complementarity và actual transfer; effort grid cần thêm cost/controller measurement của KC1."
+        },
+        {
+          "id": "mi-conditioning-composition",
+          "chapter": "MI3",
+          "title": "Từ Integration tới Composition: Observable Routing, Hidden Context & Coverage của Kỹ năng Kết hợp",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher router biết gì và student nhìn thấy gì?",
+            "Phân biệt thiếu thông tin và chưa học dùng thông tin",
+            "Tách integration của skills và composition của skills"
+          ],
+          "words_before": 923,
+          "words_after": 1010,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Effort label là information contract, không là controller"
+          ]
+        },
+        {
+          "id": "ne-efficiency",
+          "chapter": "NE1",
+          "title": "Đo Hiệu quả Huấn luyện: Steps, Samples, Compute, Time-to-Target & Teacher Costs",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một chữ “hiệu quả” đang dùng mẫu số nào?",
+            "Lập sổ công việc trước khi quy đổi thành tiền",
+            "Phản ví dụ: ít bước hơn nhưng nhiều tokens hơn"
+          ],
+          "words_before": 1243,
+          "words_after": 1314,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Expected budget khác cap trên từng request"
+          ]
+        },
+        {
+          "id": "ne-scheduling",
+          "chapter": "NE2",
+          "title": "Lập lịch RL Rollouts: Critical Path, Stragglers, Barriers, Async & Completion Bias",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Rollout là một đồ thị phụ thuộc",
+            "Hai lịch có cùng jobs nhưng critical path khác",
+            "Mean latency chưa quyết định batch latency"
+          ],
+          "words_before": 1363,
+          "words_after": 1445,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Fraction-completed barrier chưa xác định trainer eligibility"
+          ]
+        },
+        {
+          "id": "ds-full-vocab",
+          "chapter": "DS1",
+          "title": "Full-Vocabulary OPD trong Bộ nhớ Hữu hạn: Hidden Cache, Tiled KL, Recomputation & Teacher Locality",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Full-vocabulary nói về tổng nào?",
+            "Full sum không bắt buộc giữ tensor T×V lâu dài",
+            "Khôi phục logits cần đúng hidden và đúng head"
+          ],
+          "words_before": 1081,
+          "words_after": 1081,
+          "guarded_edits": 0,
+          "retention_reason": "Chương9 vừa thêm full action-sum/memory contracts; main Kimi giữ cross-report confounds thay lặp tiled derivation."
+        },
+        {
+          "id": "ds-recovery",
+          "chapter": "DS2",
+          "title": "Phục hồi RL/OPD Đúng Trạng thái: Failure-Conditioned Sampling, Token WAL, RNG, Tool Effects & Commit Boundaries",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Ba mục tiêu phục hồi cần gọi tên",
+            "Bỏ unfinished samples tạo distribution nào?",
+            "State tối thiểu của một suspended generation"
+          ],
+          "words_before": 1263,
+          "words_after": 1263,
+          "guarded_edits": 0,
+          "retention_reason": "Chương9 vừa thêm prefix/RNG/environment/consumption recovery; KC3 nối scheduling eligibility với state contracts ấy."
+        },
+        {
+          "id": "kimi",
+          "chapter": "10",
+          "title": "Kimi K3: Chưng cất qua Domain × Nỗ lực suy luận",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Lưới 9 teacher: 3 domain × 3 mức nỗ lực",
+            "Tín hiệu OPD: sampled-token có clip",
+            "Pipeline và ba lĩnh vực"
+          ],
+          "words_before": 982,
+          "words_after": 1417,
+          "guarded_edits": 21,
+          "new_sections": [
+            "Effort experts được tạo bằng budget curriculum",
+            "Viết một rollout-to-loss record cho Eq.15",
+            "Scalar saturation không giữ nguyên total gradient",
+            "Partial rollout: collection boundary khác eligible training record",
+            "Cache và quantization không phải chi tiết ngoài objective",
+            "Top-k comparison cần cùng question và đủ specification"
+          ]
+        },
+        {
+          "id": "vr-evaluation",
+          "chapter": "VR6",
+          "title": "Đánh giá RLVR: Verifier Audit, pass@k, Budget & Bằng chứng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi cần đo riêng",
+            "Confusion matrix của verifier",
+            "pass@k không phải chất lượng bộ chọn"
+          ],
+          "words_before": 1401,
+          "words_after": 1472,
+          "guarded_edits": 0,
+          "new_sections": [
+            "So inference budgets trước khi đọc frontier gains"
+          ]
+        },
+        {
+          "id": "rlvr",
+          "chapter": "C1",
+          "title": "RLVR có mở rộng năng lực suy luận? — pass@k & giới hạn năng lực",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "pass@k đo coverage trong ngân sách k lần thử",
+            "Phát hiện chính: hiệu quả lấy mẫu ≠ mở rộng ranh giới",
+            "Distillation cho kết quả nào trong phép so sánh của paper?"
+          ],
+          "words_before": 1879,
+          "words_after": 1879,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có pass@k/selected quality và budget evidence; KC1 không dùng oracle coverage thay controller accuracy."
+        },
+        {
+          "id": "g6-credit",
+          "chapter": "A4",
+          "title": "Credit Assignment: Sequence · Token · Process",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Credit assignment nhiều lượt (agent)",
+            "Ba mức gán công",
+            "Mô phỏng: gán công cả chuỗi đưa vào bao nhiêu nhiễu?"
+          ],
+          "words_before": 1221,
+          "words_after": 1295,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Artificial pause chưa là terminal outcome"
+          ]
+        },
+        {
+          "id": "g6-agent",
+          "chapter": "A5",
+          "title": "Kiến trúc Agent: ReAct, Toolformer, Reflexion",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "ReAct — vòng Thought → Action → Observation",
+            "Toolformer — tự học dùng tool",
+            "Planning & Memory → Reflexion"
+          ],
+          "words_before": 991,
+          "words_after": 1071,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Effort budget phải đếm đúng actions trong agent loop"
+          ]
+        },
+        {
+          "id": "g6-eval",
+          "chapter": "A6",
+          "title": "Đánh giá Agent & Phân loại lỗi",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bộ metric đa chiều",
+            "Phân loại lỗi (failure taxonomy)",
+            "pass@k và pass^k: khả năng vs độ tin cậy"
+          ],
+          "words_before": 1039,
+          "words_after": 1122,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Matrix domain×effort cần metrics cho compliance"
+          ]
+        },
+        {
+          "id": "mr3",
+          "chapter": "MR3",
+          "title": "MR3 · MOPD Failure Modes và ngân sách tối ưu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Benchmark: con số có bối cảnh",
+            "Token budget là một quyết định thiết kế objective",
+            "Ba nguồn lệch cần kiểm chứng riêng"
+          ],
+          "words_before": 1263,
+          "words_after": 1340,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Effort grid đổi cả sampling budget và teacher cost"
+          ]
+        },
+        {
+          "id": "mr9",
+          "chapter": "MR9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng"
+          ],
+          "words_before": 1611,
+          "words_after": 1695,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Đọc effort results bằng actual cost và eligibility"
+          ]
+        },
+        {
+          "id": "mr10",
+          "chapter": "MR10",
+          "title": "MR10 · Từ một failure mode đến research paper",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi có thể chọn — không tự nhận novelty",
+            "Research plan — khóa quyết định trước khi nhìn kết quả",
+            "Ma trận bằng chứng và cách chấm"
+          ],
+          "words_before": 1598,
+          "words_after": 1691,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một hypothesis hẹp từ domain×effort distillation"
+          ]
+        }
+      ]
+    }
+  ]
+}

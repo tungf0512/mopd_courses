@@ -1,0 +1,442 @@
+{
+  "snapshot": "v5-chapter-seven-cases-2026-12-09",
+  "scope": "Chương7/6, HF3, RM3/RM4/VR2, PG3/PG4/PG5, GR1/GR3, KD2/KD4/KD5, MR4/MR8/MR9/MR10, MI1–MI3, TM1/TM2, A2/MC1/ST1.",
+  "decisions": {
+    "corrected_in_place": "Sửa scope của summary; giữ phần thân case study và không nhận đã tái lập empirical report.",
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 7 và các nhánh case-study evidence",
+      "range": "26 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "mc-design",
+          "chapter": "MC1",
+          "title": "Thiết kế Monte Carlo: Phân tầng, Paired Samples & Control Variates",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Từ một ước lượng đúng trung bình đến một phép đo đáng tin",
+            "Phân tầng: dùng trọng số population sau khi tự chọn số mẫu",
+            "Paired comparison: tính trên hiệu của cùng một prompt"
+          ],
+          "words_before": 850,
+          "words_after": 850,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có paired sampling/variance và control variates; CS2 khai triển paired binary sufficient statistics."
+        },
+        {
+          "id": "st-likelihood",
+          "chapter": "ST1",
+          "title": "Từ Likelihood đến Dự đoán: MLE, MAP & Posterior Predictive",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Likelihood là một hàm của tham số",
+            "Suy prior, posterior và predictive bằng một toy có số",
+            "Đổi tọa độ để thấy mode của density dịch đi"
+          ],
+          "words_before": 879,
+          "words_after": 879,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có likelihood/posterior/predictive distinction; CS2 không biến p-value thành posterior probability."
+        },
+        {
+          "id": "rm-uncertainty",
+          "chapter": "RM3",
+          "title": "Reward Model Uncertainty: Calibration, Gauges, Ensembles & Active Queries",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Prediction, calibration và uncertainty trả lời khác câu hỏi",
+            "Calibration tổng thể có thể che lệch theo nhóm",
+            "Ensemble phải so cùng event và cùng gauge"
+          ],
+          "words_before": 916,
+          "words_after": 1001,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Teacher rank không nhận dạng calibration"
+          ]
+        },
+        {
+          "id": "rm-overoptimization",
+          "chapter": "RM4",
+          "title": "Từ RM Accuracy tới Quyết định: Best-of-N, Lỗi Hiếm, Regret & Stress Evaluation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Scorer dự đoán cặp tốt chưa đủ để chọn thật tốt",
+            "Một lỗi hiếm thành lựa chọn thường gặp",
+            "Bảo đảm hữu ích cần mạnh tới đâu?"
+          ],
+          "words_before": 847,
+          "words_after": 928,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Chọn best teacher và tối ưu một scorer có chung selection risk"
+          ]
+        },
+        {
+          "id": "hf-objective",
+          "chapter": "HF3",
+          "title": "Objective RLHF: KL tới Reference, Nghiệm tối ưu, Support & Reward Scale",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao thêm KL vào reward maximization?",
+            "Suy nghiệm bằng ràng buộc chuẩn hóa",
+            "Ví dụ hai completion"
+          ],
+          "words_before": 1226,
+          "words_after": 1324,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một hệ số trộn chưa xác định effective reward scale"
+          ]
+        },
+        {
+          "id": "pg-group-statistics",
+          "chapter": "PG3",
+          "title": "Nền toán Group-Relative Advantages: Optimal Baseline, RLOO, Random Std & Zero Groups",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Baseline đúng về kỳ vọng chưa chắc tốt nhất về variance",
+            "Tự suy baseline giảm tổng variance của gradient",
+            "Group mean và leave-one-out: điều kiện nằm ở đâu?"
+          ],
+          "words_before": 1162,
+          "words_after": 1246,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Đừng chuyển group size giữa các stages chỉ vì cùng framework"
+          ]
+        },
+        {
+          "id": "pg-kl-gradients",
+          "chapter": "PG4",
+          "title": "KL trong PPO/GRPO: k1/k2/k3, Sampling Distribution & Computational Graph",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một con số KL đúng chưa xác định đúng gradient",
+            "Ba estimator cho giá trị",
+            "Lấy đạo hàm qua cả distribution lấy mẫu"
+          ],
+          "words_before": 1404,
+          "words_after": 1404,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có sampler/support/backward audit; Chương7 phân biệt teacher matching, reference KL và mismatch correction."
+        },
+        {
+          "id": "pg-weighting",
+          "chapter": "PG5",
+          "title": "Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Tên thuật toán chưa quyết định một sample nặng bao nhiêu",
+            "Bốn phép reduction cần gọi tên",
+            "Vì sao outcome reward đi với tổng scores của sequence?"
+          ],
+          "words_before": 1486,
+          "words_after": 1486,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có token/response/domain reductions và masks; giữ làm contract khi đọc α/budgets."
+        },
+        {
+          "id": "gr-group-design",
+          "chapter": "GR1",
+          "title": "Nhóm GRPO từ đầu: Kích thước Nhóm, Tín hiệu Kỳ vọng & Chi phí Lấy mẫu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Nhóm có tín hiệu và tín hiệu kỳ vọng là hai phép đo",
+            "Tính hết gradient trong một toy có thể liệt kê",
+            "Tăng G dưới cùng ngân sách"
+          ],
+          "words_before": 920,
+          "words_after": 1009,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Shared-rollout và separate-rollout blends là hai estimators"
+          ]
+        },
+        {
+          "id": "gr-update-audit",
+          "chapter": "GR3",
+          "title": "Kiểm tra Một Update GRPO: Policy Versions, Clip Fraction, ESS & Giảm Loss",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Từ một triệu chứng tới một bảng có thể tính tay",
+            "Ba tỉ số cùng có thể xuất hiện trên một token",
+            "Đọc clip fraction và ESS cùng lúc"
+          ],
+          "words_before": 972,
+          "words_after": 1059,
+          "guarded_edits": 0,
+          "new_sections": [
+            "So từng source contribution trước khi nhìn total advantage"
+          ]
+        },
+        {
+          "id": "kd-estimators",
+          "chapter": "KD2",
+          "title": "Gradient OPD: Full-Vocab, Score Estimator, Stop-Gradient & Top-k MOPD",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Viết objective trước khi gọi tên estimator",
+            "Score estimator và stop-gradient",
+            "Hai bẫy autodiff khác nhau"
+          ],
+          "words_before": 1499,
+          "words_after": 1499,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có local/full/sparse gradient contracts; Chapter7 dùng scope đó cho additive coefficient example."
+        },
+        {
+          "id": "kd-contracts",
+          "chapter": "KD4",
+          "title": "Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher chấm chính xác sự kiện nào?",
+            "Ví dụ shifting có đủ EOS và padding",
+            "Selected log-prob, full vocab và dấu của tín hiệu"
+          ],
+          "words_before": 1506,
+          "words_after": 1594,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Report label, snapshot identity và execution engine cần ba fields"
+          ]
+        },
+        {
+          "id": "kd-capacity",
+          "chapter": "KD5",
+          "title": "Giới hạn Distillation: Student Capacity, Projection & Bằng chứng Transfer",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Loss thấp không đồng nghĩa mọi kiến thức đã được chuyển",
+            "Ví dụ có capacity constraint nhìn thấy được",
+            "Reverse KL tìm một projection khác"
+          ],
+          "words_before": 1347,
+          "words_after": 1347,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách matching loss, feasible family và task transfer; CS2 thêm benchmark evidence, không lặp capacity derivation."
+        },
+        {
+          "id": "tm-policy-laws",
+          "chapter": "TM1",
+          "title": "Train–Inference Mismatch từ Các Laws: Behavior, Proximal, Current & Prefix Correction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bốn vai trò trước khi viết một ratio",
+            "Local action correction sửa đúng tầng nào?",
+            "Từ từng bước tới cả trajectory"
+          ],
+          "words_before": 953,
+          "words_after": 953,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có behavior/proximal/current ratios và prefix correction; GLM stage-specific engines được nối về bài này."
+        },
+        {
+          "id": "tm-selection-bias",
+          "chapter": "TM2",
+          "title": "Sau Khi Lọc Token: Selection Bias, Baseline Cancellation, Denominators & ESS",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Mask làm thay đổi expectation như thế nào?",
+            "Một bảng hai outcomes đủ phân biệt các reductions",
+            "Bias bound cho contributions bị bỏ"
+          ],
+          "words_before": 891,
+          "words_after": 891,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có action-mask baseline/correction/denominator examples; không lặp selection theorem ở case study."
+        },
+        {
+          "id": "mopd",
+          "chapter": "6",
+          "title": "MOPD: Từ một thầy đến nhiều thầy · Research Edition",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hai vai trò của MOPD",
+            "Bức tranh 5 mô hình",
+            "Gốc rễ: bài toán bập bênh giữa các năng lực"
+          ],
+          "words_before": 2678,
+          "words_after": 2760,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một case study có nhiều loại evidence"
+          ]
+        },
+        {
+          "id": "mi-objectives",
+          "chapter": "MI1",
+          "title": "Định nghĩa Capability Integration: Multi-Task Objectives, Pareto & Effective Domain Weights",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Hợp nhất năng lực phải bắt đầu từ một vector mục tiêu",
+            "Pareto qua một scalar student có thể giải bằng tay",
+            "Weighted optimum và Pareto stationarity khác nhau"
+          ],
+          "words_before": 950,
+          "words_after": 950,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có objective/Pareto/effective weights; CS1 đặt experimental component effects riêng với objective geometry."
+        },
+        {
+          "id": "mi-teacher-complementarity",
+          "chapter": "MI2",
+          "title": "Chọn Teacher Pool: Error Overlap, Oracle Coverage, Disagreement Floors & Marginal Cost",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Teacher mạnh và teacher bổ sung là hai câu hỏi",
+            "Một bảng tám problems cho thấy complementarity",
+            "Từ outcome complementarity tới token supervision"
+          ],
+          "words_before": 919,
+          "words_after": 919,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có overlap/oracle/vote/transfer distinction; CS2 thêm winner selection và table comparators."
+        },
+        {
+          "id": "mi-conditioning-composition",
+          "chapter": "MI3",
+          "title": "Từ Integration tới Composition: Observable Routing, Hidden Context & Coverage của Kỹ năng Kết hợp",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Teacher router biết gì và student nhìn thấy gì?",
+            "Phân biệt thiếu thông tin và chưa học dùng thông tin",
+            "Tách integration của skills và composition của skills"
+          ],
+          "words_before": 923,
+          "words_after": 923,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có hidden-route và held-out-combination counterexamples; case comparison không thay deployment input contract."
+        },
+        {
+          "id": "mimo",
+          "chapter": "7",
+          "title": "MiMo-V2-Flash & GLM-5: Hợp nhất và phục hồi",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "MiMo-V2-Flash: tập teacher trộn nguồn",
+            "Vượt qua teacher: cộng thêm reward kết quả",
+            "Ai là thầy tốt nhất? (một phát hiện phản trực giác)"
+          ],
+          "words_before": 1292,
+          "words_after": 1956,
+          "guarded_edits": 34,
+          "new_sections": [
+            "Đọc technical report theo ba tầng evidence",
+            "Hai local signals có thể kéo ngược hướng",
+            "G=1 của OPD khác G=1 của centered group reward",
+            "Ba vai trò dễ bị gọi chung là KL",
+            "Bảng kết quả không thay một teacher-transfer experiment",
+            "Recovery cần checkpoint matrix cùng quyền truy cập"
+          ]
+        },
+        {
+          "id": "vr-verifiers",
+          "chapter": "VR2",
+          "title": "Thiết kế Verifier: Contract, Lỗi chấm, Math/Code/Proof & Audit",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bắt đầu bằng hợp đồng chấm",
+            "Ví dụ tính được: đáp án hữu tỉ",
+            "Khi nào dùng tolerance?"
+          ],
+          "words_before": 1156,
+          "words_after": 1233,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Outcome advantage chưa là ground truth"
+          ]
+        },
+        {
+          "id": "g6-sampler",
+          "chapter": "A2",
+          "title": "Curriculum Samplers & So sánh có kiểm soát",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Các họ curriculum sampler",
+            "Mô phỏng: vì sao \"khó trước\" có thể thất bại hoàn toàn",
+            "So sánh có kiểm soát: kỹ năng nghiên cứu cốt lõi"
+          ],
+          "words_before": 1055,
+          "words_after": 1125,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Domain-mix changes cũng là một component của comparison"
+          ]
+        },
+        {
+          "id": "mr4",
+          "chapter": "MR4",
+          "title": "MR4 · Teacher Reliability, Routing & Verification",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher giỏi trung bình vẫn có thể sai trên câu cụ thể",
+            "Reliability proxy ≠ correctness",
+            "Từ xác suất tin cậy đến quyết định cho phép teacher dạy"
+          ],
+          "words_before": 1176,
+          "words_after": 1254,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Best benchmark teacher chưa là best transfer teacher"
+          ]
+        },
+        {
+          "id": "mr8",
+          "chapter": "MR8",
+          "title": "MR8 · Continual Learning và Capability Retention",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Stability–plasticity là vấn đề đo được",
+            "Thiết kế ablation",
+            "Retention là một ma trận, không phải một điểm trung bình"
+          ],
+          "words_before": 1416,
+          "words_after": 1501,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Recovery contrast phải giữ student starting point"
+          ]
+        },
+        {
+          "id": "mr9",
+          "chapter": "MR9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng"
+          ],
+          "words_before": 1336,
+          "words_after": 1416,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Rounded scores và win counts chưa tạo error bars"
+          ]
+        },
+        {
+          "id": "mr10",
+          "chapter": "MR10",
+          "title": "MR10 · Từ một failure mode đến research paper",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi có thể chọn — không tự nhận novelty",
+            "Research plan — khóa quyết định trước khi nhìn kết quả",
+            "Ma trận bằng chứng và cách chấm"
+          ],
+          "words_before": 1422,
+          "words_after": 1489,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Missing factorial cell là một gap có thể chỉ rõ"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
+  "sources": [
+    {
+      "url": "https://doi.org/10.1177/1948550617697177",
+      "full_text_read": "https://pure.tue.nl/ws/portalfiles/portal/80918653/lakeequi2017.pdf",
+      "reviewed": "Publisher's PDF on author institution portal: introductory nonsignificance/equivalence distinction, TOST composite nulls, one-sided questions, matching90%CI explanation, paired-mean context and prespecified equivalence bounds. Not every worked psychology example or software recipe.",
+      "use": "Ground claim forms and margin/CI distinctions. SY1 fixtures, known-Normal one-sided planning equation, multi-domain all-pass proof and numerical means/SEs are independently derived; not empirical model results or copied source examples."
+    },
+    {
+      "url": "https://itl.nist.gov/div898/handbook/prc/section4/prc473.htm",
+      "reviewed": "Finite preplanned contrasts, Bonferroni general inequality, simultaneous confidence interpretation and marginal alpha allocation; NIST's displayed ANOVA-specific t example read as context only.",
+      "use": "Union-bound background. Labs use explicitly assumed known-Normal estimator laws and one-sided bounds, not NIST's ANOVA data or a universal z-interval recipe."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2015/hash/bad5f33780c42f2588878a9d07405083-Abstract.html",
+      "reviewed": "Primary proceedings abstract and bibliographic metadata on adaptive analysis, repeated holdout use and overfitting. Did not audit full reusable-holdout algorithms/proofs.",
+      "use": "Background for distinguishing adaptive development from confirmation. No claim to implement differential privacy, reusable holdouts, selective inference or sequential confidence guarantees."
+    },
+    {
+      "url": "https://arxiv.org/abs/2305.18290v3",
+      "reviewed": "Abstract/metadata on closed-form reward-policy parameterization; existing course reference retained. No new claim of full-paper algorithm verification.",
+      "use": "Background for fixed-context reward-KL optimum. Partition/gap identity and stable finite lab are independently derived in the lesson, with support/family limits stated."
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5502906/",
+      "reviewed": "PMC browser challenge only; full text read instead from author's institutional portal.",
+      "use": "Do not treat challenge page as source content or claim PMC full-text review."
+    }
+  ],
+  "independently_derived_examples": [
+    "Finite reward-KL optimum J(p)=beta*logZ-beta*KL(p||p*), unique simplex optimum under stated positive-reference/finite-reward assumptions and restricted-family projection limitation",
+    "Three-domain estimates(2,-.4,.2), knownSEs(.45,.6,1.2), margins2; simultaneous one-sided95%Bonferroni lower bounds about(1.042,-1.677,-2.354) despite point average+.6",
+    "Known-Normal estimate-.5/SE.2: lower95%bound about-.829 passes margin1 while two-sided95%CI remains below0",
+    "Fixed all-domains-pass intersection-union typeI proof is a different target from simultaneous intervals",
+    "Known-Normal one-sided noninferiority planning power withsigma4,anticipatedDelta0,margin1,alpha.05,power.8 gives99independent paired units; not a general TOST/unknown-variance planning guarantee",
+    "M equal true-quality50 candidates with independent40/60 validation estimates give expected displayed max60-20*2^(-M); M4 gives58.75",
+    "20 independent all-null tests each exact typeI.05 give family error1-.95^20 about.6415; per-test.05/20 gives about.04883 and union-bound guarantee under valid component probabilities"
+  ],
+  "verification_limits": "HTML build and static authoring/source/algebra review only. No tests, labs, stochastic simulation, browser rendering, statistical analysis of real model data, model training or empirical replication. Numeric intervals/power are assumed-law fixtures; proposed capstone/evaluation procedures are not completed experiments."
+}

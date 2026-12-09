@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
+  "reviewed_existing_lessons": 28,
+  "expanded_existing_lessons": 15,
+  "corrected_only_existing_lessons": [],
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "ds-full-vocab",
+    "ds-recovery"
+  ],
+  "new_lesson_teaching_words": {
+    "ds-full-vocab": 1081,
+    "ds-recovery": 1263
+  },
+  "new_quiz_questions": 12,
+  "new_studio_prompts": 6,
+  "guarded_field_edits": 28,
+  "guarded_diagram_text_edits": 2,
+  "navigation_entries": 253,
+  "content_pages": 251,
+  "quiz_lessons": 249,
+  "embedded_python_examples": 279,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 154
+}

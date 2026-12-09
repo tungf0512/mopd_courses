@@ -1,0 +1,187 @@
+[
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "\"On-policy\" nghĩa là ta <b>lấy mẫu quỹ đạo từ chính student</b> (student tự làm bài), rồi teacher chấm dọc theo con đường student đã đi. Student học trên những tình huống <i>nó thực sự gặp</i>, chứ không phải trên lời giải mẫu của teacher.",
+    "new": "Trong cấu hình on-policy thuần, rollout được sinh theo student policy đã khai báo. Teacher chấm các prefixes của rollout ấy. Nếu dùng mixture, top-p hoặc teacher continuation, ghi actual behavior law và phần state source tương ứng. Sau khi learner cập nhật hoặc dùng lại batch, dữ liệu cũ có thể khác current policy."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "name"
+    ],
+    "old": "Advantage của OPD — trái tim của phương pháp",
+    "new": "Hệ số log-ratio của một nhánh sampled-token OPD"
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "intuition"
+    ],
+    "old": "Teacher trở thành một giám khảo <b>dày đặc</b>, chấm từng token: token nào teacher thích hơn thì được đẩy lên, token nào teacher chê thì bị kéo xuống. Không cần đáp án đúng — chỉ cần ý kiến teacher tại mỗi bước.",
+    "new": "Teacher cung cấp conditional probability tại các positions student đã ghé. Một score term có dấu theo teacher/student discrepancy. Actual parameter step còn cộng mọi token contributions, masks và optimizer transform."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      17,
+      "name"
+    ],
+    "old": "Gradient của reverse KL theo tham số student",
+    "new": "Score identity cho negative reverse KL"
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      17,
+      "whole"
+    ],
+    "old": "Áp log-derivative trick (Bài F3) cho $J$, ta được đúng dạng policy gradient với \"advantage\" $=\\log\\pi_T-\\log\\pi_\\theta$. Số hạng phát sinh từ việc đạo hàm $-\\log\\pi_\\theta$ bên trong có dạng $\\mathbb{E}[\\nabla\\log\\pi_\\theta]=0$ nên biến mất. Vì vậy advantage được bọc stop-gradient: nó chỉ là một hệ số, không phải thứ để lan truyền ngược.",
+    "new": "Giữ teacher đóng băng và support phù hợp. Với y là cả sequence, hệ số là full sequence log-ratio. Khai triển score theo tokens và dùng conditional expected-score identity cho reward-to-go. Với một fixed prefix, cùng phép suy cho local action expectation. Detached coefficient được dùng trong sampled score surrogate; full-vocabulary exact KL có thể được đạo hàm trực tiếp."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Tại một vị trí, teacher cho xác suất (0,50; 0,30; 0,15; 0,05) trên 4 token; student có logit (0,2; 0,6; −0,1; 0) tức xác suất ≈ (0,247; 0,368; 0,183; 0,202). Nếu student lấy mẫu trúng token 0, advantage là $\\ln(0{,}50/0{,}247)\\approx+0{,}71$ → tăng xác suất token 0. Nếu trúng token 3: $\\ln(0{,}05/0{,}202)\\approx-1{,}40$ → giảm mạnh. Token 1 và 2 cho khoảng −0,20: student hơi quá tay. Qua nhiều mẫu, student dần tiến về phân phối của teacher — nhưng chỉ ở những vị trí <b>chính nó thực sự đi qua</b>.",
+    "new": "Giữ prefix và common vocabulary. Teacher q=(0,50;0,30;0,15;0,05), student p≈(0,247;0,368;0,183;0,202). Sample token đầu cho coefficient khoảng +0,71; token cuối khoảng −1,40. Đây là hệ số có dấu của một score contribution. Để tính actual update, nhân gradient log-prob theo model parameters, áp mask và reduction, rồi cộng toàn batch. Chỉ so hai coefficients không đủ xác định độ lớn hoặc dấu probability change sau step."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      27,
+      "items",
+      0
+    ],
+    "old": "Tại một prefix cố định, log-ratio stop-gradient nhân score cho gradient reverse KL. Với KL cấp chuỗi, gradient chính xác cần cộng reward-to-go; bản immediate-token là một xấp xỉ thực dụng.",
+    "new": "Tách local conditional matching trên prefixes giữ cố định và objective sequence KL có occupancy derivative. Mỗi mục tiêu cần estimator, sampling law và graph tương ứng."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "Chương 4 (chiều KL), Chương 5 (IcePop), Chương 6 (MOPD), U7 (RL’s Razor), các case study 7–10.",
+    "new": "OD1–OD3 về sequence gradients, state collection và query design. Tiếp theo Chương 4–6 về KL, mismatch và nhiều teacher."
+  },
+  {
+    "lesson_id": "mr2",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "Để kiểm chứng bằng số, không cần LLM lớn. Liệt kê mọi chuỗi của cây hai bước, tính objective chính xác và sai phân hữu hạn theo logit bước đầu. So ba vector: autograd qua tổng tường minh, score estimator có reward-to-go, và immediate-only estimator. Hai vector đầu phải khớp trong sai số số học; vector cuối có thể lệch khi hai nhánh có conditional divergence khác nhau. Sau đó cho hai nhánh cùng divergence: occupancy term bằng 0, nên immediate-only có thể đúng trong trường hợp đặc biệt này. Phản ví dụ lẫn trường hợp trùng nhau giúp xác định đúng phạm vi kết luận.",
+    "new": "Để đối chiếu bằng số, liệt kê joint law của cây hai bước rồi tính exact objective. Suy analytic gradient theo logits ở root và hai branches, tính expectation score estimator bằng enumeration, và đối chiếu với local immediate-only vector. <a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='od-sequence-gradients'));return false\">OD1</a> cung cấp đúng fixture. Có thể tự thêm finite difference với fixed teacher và perturb cùng parameterization khi muốn thực hành."
+  },
+  {
+    "lesson_id": "mr14",
+    "path": [
+      "blocks",
+      5,
+      "whole"
+    ],
+    "old": "Không khớp absolute logits mà khớp mọi chênh lệch logit có trọng số. Trường hợp đầy đủ có nghiệm student = teacher + một hằng số.",
+    "new": "Pairwise matching buộc logit errors bằng nhau trên những cặp có positive weight. Nếu graph các cặp nối toàn vocabulary, zero loss buộc student logits bằng teacher logits cộng một common offset."
+  },
+  {
+    "lesson_id": "mr11",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Muốn lấy supervision trên states của student, trước hết để student tự làm đến một prefix rồi gửi prefix đó cho teacher sửa tiếp hoặc đưa critique. Ví dụ student đã gọi sai tool; teacher có thể chỉ ra cần quay lại và đề xuất hành động tiếp. Dữ liệu này mang tính interactive vì trạng thái đến từ student. Nhưng teacher continuation không cung cấp log-prob cho chính token sai student đã chọn, nên không thể thay trực tiếp vào log(pi_T/pi_S) của OPD sampled-token. Đây là khác estimator, không phải bằng chứng API-only learning bất khả thi.",
+    "new": "Để lấy supervision ở learner states, thu student prefix rồi yêu cầu teacher chấm action được chọn hoặc sinh continuation. Selected log-prob của arbitrary student token cần scoring interface phù hợp. Nếu chỉ sample được một teacher action từ đúng q tại fixed prefix, dùng action ấy làm CE target cho một estimator forward matching. Nếu chỉ nhận greedy continuation hoặc critique, đặc tả target mới theo dữ liệu đã nhận. <a href=\"#\" onclick=\"goTo(LESSONS.findIndex(l=>l.id==='od-query-design'));return false\">OD3</a> đi từng interface."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      3,
+      "read",
+      3,
+      "d"
+    ],
+    "old": "Log của tỉ lệ: dương khi teacher \"tự tin hơn\" student, âm khi ngược lại.",
+    "new": "Dương nếu teacher gán xác suất cao hơn student cho cùng event và conditioning đã khai báo. Đây là probability ratio, không tự là correctness label."
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      38,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vì sao coefficient logπT−logπS cần detach khi dùng fixed-prefix score surrogate?",
+      "opts": [
+        "Để tăng tốc",
+        "Vì trong đạo hàm của reverse KL, advantage chỉ đóng vai trò hệ số; số hạng phát sinh từ đạo hàm của log π_S bên trong có kỳ vọng bằng 0",
+        "Để teacher cũng được cập nhật",
+        "Vì log-ratio luôn âm"
+      ],
+      "a": 1,
+      "exp": "Identity xét teacher frozen và sampling/regularity phù hợp. Stop-gradient áp lên toàn coefficient; full sequence gradient cần reward-to-go, không chỉ immediate token coefficient."
+    },
+    "new": {
+      "q": "Đối với sampled fixed-prefix score surrogate, graph nào thể hiện coefficient log teacher/student đúng vai trò?",
+      "opts": [
+        "Detach toàn bộ current log-prob.",
+        "Detach coefficient, giữ current log-prob nhận gradient.",
+        "Cho teacher weights cập nhật theo student loss.",
+        "Chỉ tính mean log-ratio rồi gọi backward."
+      ],
+      "a": 1,
+      "exp": "Direct derivative của exact full-vocabulary KL là một cách tính riêng. Khi dùng sampled score surrogate, coefficient được đóng băng theo protocol."
+    }
+  },
+  {
+    "lesson_id": "opd",
+    "path": [
+      "blocks",
+      38,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Khi teacher gán xác suất CAO HƠN student cho một token, điều gì xảy ra?",
+      "opts": [
+        "Advantage âm, đẩy token xuống",
+        "Coefficient dương; term score-surrogate cục bộ ưu tiên tăng log-prob, không bảo đảm toàn optimizer step tăng nó",
+        "Không có gì thay đổi",
+        "Mô hình dừng huấn luyện"
+      ],
+      "a": 1,
+      "exp": "Log teacher/student dương cho coefficient dương. Kết luận hướng cục bộ cần tách khỏi clipping, các samples khác, shared parameters và optimizer step."
+    },
+    "new": {
+      "q": "Teacher probability cao hơn student tại sampled token cho biết điều gì?",
+      "opts": [
+        "Hệ số log-ratio dương cho term đang xét.",
+        "Probability token chắc chắn tăng sau toàn bộ batch.",
+        "Token chắc chắn đúng task.",
+        "Teacher và student có cùng tokenizer."
+      ],
+      "a": 0,
+      "exp": "Actual update phụ thuộc score vectors, shared parameters, clip, reduction và optimizer."
+    }
+  }
+]

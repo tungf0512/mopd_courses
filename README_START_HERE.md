@@ -4,7 +4,29 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **226 trang nội dung**, bộ đếm **224 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
+Bản v5 hiện có **256 trang nội dung**, bộ đếm **254 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
+
+Đợt rà soát Chương 11 nối 26 bài chính/liên quan, mở rộng 14 bài và thêm **SY1–SY2** về retention evidence và selection validity. Làm sâu decision map, reward–KL gap identity, margins/uncertainty, holdout/search/stopping contracts và capstone artifacts. [Bản đồ cập nhật](docs/CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
+
+Đợt rà soát Chương 10 nối 30 bài chính/liên quan, mở rộng 17 bài và thêm **KC1–KC3** về effort/budgets, clipped-gradient contracts và partial rollouts. Sửa effort/controller guarantees, scalar clip so gradient/update, all-K eligibility và scope top-k evidence. [Bản đồ cập nhật](docs/CHAPTER_TEN_KIMI_AUDIT.md).
+
+Đợt rà soát Chương 9 nối 28 bài chính/liên quan, mở rộng 15 bài và thêm **DS1–DS2** về full-vocabulary memory/reduction và recovery correctness. Sửa FP4 scope, hidden/head reconstruction, length-selection assumptions và WAL/tool/trainer commit boundaries. [Bản đồ cập nhật](docs/CHAPTER_NINE_DEEPSEEK_AUDIT.md).
+
+Đợt rà soát Chương 8 làm sâu bài Nemotron và các nhánh liên quan: 26 bài trong phạm vi, mở rộng 15 bài, thêm **NE1–NE2** về efficiency accounting và rollout scheduling. Sửa Table3 comparators, stage/teacher provenance, sampled-token objective và giới hạn của step-efficiency claims. [Bản đồ cập nhật](docs/CHAPTER_EIGHT_NEMOTRON_AUDIT.md).
+
+Đợt rà soát Chương 7 rà 26 bài, làm sâu 15 bài và thêm **CS1–CS2** về factorial ablation và benchmark evidence. Sửa Self/ORM/teacher-utility claims, bổ sung GLM stage config và sửa nhãn HLE không tool. [Bản đồ cập nhật](docs/CHAPTER_SEVEN_CASE_STUDIES_AUDIT.md).
+
+Đợt rà soát Chương 6 rà 31 bài, làm sâu 20 bài và thêm **MI1–MI3** về multi-task objectives/Pareto, teacher complementarity và conditioning/composition. Làm rõ Self/EMA anchors, retention metrics và sửa widget pooling. [Bản đồ cập nhật](docs/CHAPTER_SIX_MOPD_AUDIT.md).
+
+Đợt rà soát Chương 5 rà 26 bài, mở rộng 16 bài và thêm **TM1–TM3** về policy laws/prefix ratios, selection bias và numerical/router audit. Sửa công thức, code và widget IcePop để phân biệt indicator với full correction weight. [Bản đồ cập nhật](docs/CHAPTER_FIVE_MISMATCH_AUDIT.md).
+
+Đợt rà soát Chương 4 rà 35 bài, mở rộng 18 bài và thêm **KL1–KL3** về group/tail decomposition, Fisher/trust geometry và kiểm toán phép đo KL. Sửa cách diễn giải trong hình tương tác và quiz. [Bản đồ cập nhật](docs/CHAPTER_FOUR_KL_AUDIT.md).
+
+Đợt rà soát Chương 3 kiểm 32 bài, mở rộng 26 bài và thêm **OD1–OD3** về gradient sequence, learner states/replay và teacher queries. [Bản đồ cập nhật](docs/CHAPTER_THREE_OPD_AUDIT.md).
+
+Đợt rà soát Chương 2 kiểm 37 bài, mở rộng 29 bài và thêm **GR1–GR3** về group sampling, credit theo prefix và truy vết optimizer update. [Bản đồ cập nhật](docs/CHAPTER_TWO_GRPO_AUDIT.md).
+
+Đợt rà soát Chương 1 kiểm 81 bài, mở rộng 26 bài và thêm **MC1, ST1, LM1, LM2** về Monte Carlo, suy luận thống kê, dữ liệu pretraining và đánh giá likelihood. [Bản đồ cập nhật](docs/CHAPTER_ONE_FOUNDATIONS_AUDIT.md).
 
 Đợt Information Theory thêm **9 bài, 9 lab CPU, 36 quiz, 27 prompt**, cùng 35 field/object edits có guard trong F2/KL/U4. Nội dung nối coding/joint/conditional information với proper log-loss, support/divergences/variational/continuous/sequence identities và đo lường. Đã build và kiểm cú pháp; **không chạy test/lab theo yêu cầu**.
 

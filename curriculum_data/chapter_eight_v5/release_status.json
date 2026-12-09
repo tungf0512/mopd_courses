@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
+  "html_sha256": "f81666fe81c254f88a88cdcba6eade97870bee4c0ecac703a68202c2434020ff",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-nine-deepseek-2026-12-09"
+}

@@ -1,0 +1,580 @@
+{
+  "snapshot": "v5-chapter-four-kl-2026-12-09",
+  "scope": "Chương 4; IT1–IT9; F2/PB3; PG1/PG2/PG4; HF3/DP1/IP1/KT2; KD1/KD2/KD3/KD5/KD6; Chương 3/6; OD1/OD3; MR2/MR6/MR7/MR13/MR14; OP1/U4.",
+  "decisions": {
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 4 và các nhánh KL liên quan",
+      "range": "35 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "dpo-objective",
+          "chapter": "DP1",
+          "title": "Dẫn xuất DPO từ đầu: KL Objective, Reward Equivalence, Reference & Bradley–Terry",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "DPO nối ba đối tượng khác nhau",
+            "Từ reward đã biết tới policy tối ưu",
+            "Đảo ánh xạ: policy biểu diễn một reward class"
+          ],
+          "words_before": 1040,
+          "words_after": 1040,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có exact tilt, prompt offsets và BT reparameterization; fixed-reference nền được làm sâu ở HF3/KL2."
+        },
+        {
+          "id": "ipo-objective",
+          "chapter": "IP1",
+          "title": "IPO từ Expected Wins tới Policy: Identity Mapping, Opponent Distribution & KL",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "IPO là Identity Preference Optimization",
+            "Tối đa xác suất thắng đối thủ nào?",
+            "Cặp xác suất 0,8 không biến thành generation 0,8"
+          ],
+          "words_before": 862,
+          "words_after": 862,
+          "guarded_edits": 0,
+          "retention_reason": "Đã tách opponent law, reference và closed form; không nhập local trust step thành IPO guarantee."
+        },
+        {
+          "id": "kto-reference",
+          "chapter": "KT2",
+          "title": "KTO Reference Point trong Thực hành: Biased Proxy, Clamp, Batch & Class Weights",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Reference point lý tưởng và phép ước lượng đang dùng",
+            "Phản ví dụ hai actions",
+            "Thứ tự reductions có tác động"
+          ],
+          "words_before": 860,
+          "words_after": 860,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có counterexample, clamp/mean order và biased mismatch proxy; KL3 thêm generic measurement audit."
+        },
+        {
+          "id": "pb-density",
+          "chapter": "PB3",
+          "title": "Biến Liên tục: PDF/CDF, Jacobian, Gaussian Transforms & Đơn vị Entropy",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Probability mass, density và CDF",
+            "Conditional densities không chia cho point probability 0",
+            "Đổi biến một chiều bằng bảo toàn mass"
+          ],
+          "words_before": 832,
+          "words_after": 960,
+          "guarded_edits": 0,
+          "new_sections": [
+            "KL giữa density cần chung base measure"
+          ]
+        },
+        {
+          "id": "g1-info",
+          "chapter": "F2",
+          "title": "MLE & Lý thuyết thông tin",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Entropy, cross-entropy, KL",
+            "Forward KL vs Reverse KL",
+            "Gốc rễ: vì sao \"thông tin\" lại là $-\\log p$?"
+          ],
+          "words_before": 1216,
+          "words_after": 1326,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Không nhầm constant theo tham số với constant trong mọi phép đo"
+          ]
+        },
+        {
+          "id": "it-coding",
+          "chapter": "IT1",
+          "title": "Information và Entropy: Surprisal, Units, Prefix Codes & Compression",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đang đo thông tin về một biến nào?",
+            "Entropy là kỳ vọng, không phải score của một sample",
+            "Vì sao entropy liên quan chiều dài mã?"
+          ],
+          "words_before": 807,
+          "words_after": 807,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có coding assumptions, entropy/CE distinction và worked examples; KL1 thêm group decomposition."
+        },
+        {
+          "id": "it-dependence",
+          "chapter": "IT2",
+          "title": "Nhiều Biến Ngẫu Nhiên: Joint Entropy, Conditional Entropy, MI & Data Processing",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Joint entropy bắt đầu từ joint distribution",
+            "Copy bit, independent bits và XOR",
+            "Mutual information là một KL của joint với product"
+          ],
+          "words_before": 837,
+          "words_after": 837,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có joint/conditional examples và common-channel DPI; KL1 khai triển conditional divergence."
+        },
+        {
+          "id": "it-logloss",
+          "chapter": "IT3",
+          "title": "Cross-Entropy Đúng Nghĩa: Proper Log-loss, Target Mass, BCE & Reduction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Log-loss được chấm theo distribution của outcomes thật",
+            "Tính cả entropy floor và excess loss",
+            "Gradient softmax phụ thuộc target mass"
+          ],
+          "words_before": 816,
+          "words_after": 816,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có proper-loss derivation, target mass, smoothing và reductions; giữ cùng KD1/F2 mở rộng."
+        },
+        {
+          "id": "it-relative-entropy",
+          "chapter": "IT4",
+          "title": "KL Divergence từ Định Nghĩa: Support, Nonnegativity, Asymmetry & Bounds",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Định nghĩa trước khi gán tên forward hay reverse",
+            "Chứng minh Gibbs mà không làm mất phần support",
+            "Positive support chưa đủ cho mọi không gian vô hạn"
+          ],
+          "words_before": 846,
+          "words_after": 959,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Từ support inclusion tới condition mạnh hơn của một estimator"
+          ]
+        },
+        {
+          "id": "it-divergences",
+          "chapter": "IT5",
+          "title": "So Sánh Distributions: Jensen–Shannon, f-Divergences & Local Fisher Geometry",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một divergence không chỉ có một tên gọi",
+            "Jensen–Shannon dùng một mixture trung gian",
+            "Disjoint support vẫn có JS hữu hạn"
+          ],
+          "words_before": 828,
+          "words_after": 918,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Local agreement không xóa khác biệt ở finite step"
+          ]
+        },
+        {
+          "id": "it-variational",
+          "chapter": "IT6",
+          "title": "Góc Nhìn Biến Phân: KL, Exponential Tilt, Maximum Entropy & ELBO",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Từ log-partition đến một bài toán trên distributions",
+            "Một fixture có thể tính partition bằng tay",
+            "Gibbs variational principle là cùng phép khai triển"
+          ],
+          "words_before": 818,
+          "words_after": 925,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Nghiệm exponential tilt cho update, không chỉ cho anchor"
+          ]
+        },
+        {
+          "id": "it-continuous",
+          "chapter": "IT7",
+          "title": "Information Liên Tục: Differential Entropy, Quantization & Coordinate Invariance",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Density và probability không cùng đơn vị",
+            "Đổi đơn vị làm entropy đổi",
+            "Precision khôi phục liên hệ với coding"
+          ],
+          "words_before": 854,
+          "words_after": 854,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có Gaussian formula, Jacobian invariance và singular support; PB3 thêm directional fixture."
+        },
+        {
+          "id": "it-sequences",
+          "chapter": "IT8",
+          "title": "Entropy và KL Trên Chuỗi: Chain Rule, Prefix Occupancy, EOS & Reductions",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Chain rule của log-prob chưa đủ nếu bỏ distribution ngoài",
+            "Một cây hai bước để kiểm mọi trọng số",
+            "Đổi prefix distribution đổi quantity"
+          ],
+          "words_before": 942,
+          "words_after": 942,
+          "guarded_edits": 0,
+          "retention_reason": "Đã suy chain rule và occupancy trong đợt Chương3; OD1 có exact gradient oracle."
+        },
+        {
+          "id": "it-measurement",
+          "chapter": "IT9",
+          "title": "Đo Entropy, Cross-Entropy và KL: Estimators, Log-space, Reductions & Dynamics",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn quantity dễ bị gọi cùng là entropy",
+            "Plug-in entropy có bias ngay trong một toy nhỏ",
+            "Unseen outcomes và smoothing đổi câu hỏi"
+          ],
+          "words_before": 858,
+          "words_after": 972,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một bài tập measurement trước khi đọc dashboard"
+          ]
+        },
+        {
+          "id": "opt-dynamics",
+          "chapter": "OP1",
+          "title": "Động lực học Tối ưu: Momentum, Nesterov, Preconditioning & Newton",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Gradient và bước cập nhật là hai đối tượng",
+            "Momentum dạng tổng và dạng EMA",
+            "Ổn định đọc từ recurrence bậc hai"
+          ],
+          "words_before": 898,
+          "words_after": 898,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có preconditioning và local/global caveats; KL2 cung cấp Fisher specialization."
+        },
+        {
+          "id": "hf-objective",
+          "chapter": "HF3",
+          "title": "Objective RLHF: KL tới Reference, Nghiệm tối ưu, Support & Reward Scale",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao thêm KL vào reward maximization?",
+            "Suy nghiệm bằng ràng buộc chuẩn hóa",
+            "Ví dụ hai completion"
+          ],
+          "words_before": 1115,
+          "words_after": 1226,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Bounded KL tới reference nói gì về task risk?"
+          ]
+        },
+        {
+          "id": "pg-surrogate",
+          "chapter": "PG1",
+          "title": "Từ Expected Return tới PPO Surrogate: Performance Difference, Occupancy & Local Gradient",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao PPO tối ưu surrogate thay vì return trực tiếp?",
+            "Đẳng thức performance difference",
+            "Bước xấp xỉ: đóng băng nơi policy đi tới"
+          ],
+          "words_before": 1161,
+          "words_after": 1265,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Average state constraint có thể che một vùng thay đổi lớn"
+          ]
+        },
+        {
+          "id": "pg-clipping",
+          "chapter": "PG2",
+          "title": "PPO Clipping từ Gradient tới Vòng cập nhật: Plateau, Baselines & Diagnostics",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "PPO là một họ phương pháp, clipping là một lựa chọn",
+            "Hai tọa độ đạo hàm khác nhau",
+            "Một plateau mà KL có thể lớn tùy ý"
+          ],
+          "words_before": 1144,
+          "words_after": 1235,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một sampled ratio gần1 vẫn có thể bỏ sót KL lớn"
+          ]
+        },
+        {
+          "id": "pg-kl-gradients",
+          "chapter": "PG4",
+          "title": "KL trong PPO/GRPO: k1/k2/k3, Sampling Distribution & Computational Graph",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một con số KL đúng chưa xác định đúng gradient",
+            "Ba estimator cho giá trị",
+            "Lấy đạo hàm qua cả distribution lấy mẫu"
+          ],
+          "words_before": 1203,
+          "words_after": 1306,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một bước kiểm support trước k3"
+          ]
+        },
+        {
+          "id": "kd-distributions",
+          "chapter": "KD1",
+          "title": "Loss Distillation từ đầu: Hard/Soft Targets, Cross-Entropy, KL & Temperature",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Distill đại lượng nào, trên điều kiện nào?",
+            "Hard targets, soft targets và mục tiêu tổng hợp",
+            "Cross-entropy và forward KL"
+          ],
+          "words_before": 1300,
+          "words_after": 1403,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Temperature thay loss geometry lẫn target distribution"
+          ]
+        },
+        {
+          "id": "kd-estimators",
+          "chapter": "KD2",
+          "title": "Gradient OPD: Full-Vocab, Score Estimator, Stop-Gradient & Top-k MOPD",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Viết objective trước khi gọi tên estimator",
+            "Score estimator và stop-gradient",
+            "Hai bẫy autodiff khác nhau"
+          ],
+          "words_before": 1384,
+          "words_after": 1499,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Partition oracle cho top-k audit"
+          ]
+        },
+        {
+          "id": "kd-mixtures",
+          "chapter": "KD3",
+          "title": "Toán nền MOPD: Arithmetic/Geometric Pooling, Routing & Sequence Mixtures",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Nhiều teacher không xác định duy nhất một target",
+            "Trung bình forward-KL losses",
+            "Trung bình reverse-KL losses"
+          ],
+          "words_before": 1158,
+          "words_after": 1265,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cùng weights mới áp dụng joint convexity theo cách này"
+          ]
+        },
+        {
+          "id": "kd-capacity",
+          "chapter": "KD5",
+          "title": "Giới hạn Distillation: Student Capacity, Projection & Bằng chứng Transfer",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Loss thấp không đồng nghĩa mọi kiến thức đã được chuyển",
+            "Ví dụ có capacity constraint nhìn thấy được",
+            "Reverse KL tìm một projection khác"
+          ],
+          "words_before": 1146,
+          "words_after": 1255,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Teacher feasible là một giả định có nội dung"
+          ]
+        },
+        {
+          "id": "opd",
+          "chapter": "3",
+          "title": "Từ GRPO đến On-Policy Distillation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Một nhánh sampled-token: tái sử dụng surrogate có điều kiện",
+            "Vì sao \"on-policy\"? Và vì sao group size = 1?",
+            "On-policy vs off-policy distillation"
+          ],
+          "words_before": 1963,
+          "words_after": 1963,
+          "guarded_edits": 0,
+          "retention_reason": "Vừa được làm sâu ở Chương3 với graphs, sequence scope và implementation worksheet."
+        },
+        {
+          "id": "od-sequence-gradients",
+          "chapter": "OD1",
+          "title": "Gradient OPD trên Cả Chuỗi: Joint Law, Prefix Occupancy & Reward-to-Go",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đặt rõ biến trước khi lấy đạo hàm",
+            "Chain rule trên giá trị objective",
+            "Vì sao local objective cho một vector khác?"
+          ],
+          "words_before": 900,
+          "words_after": 900,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có four-leaf exact values và full/local gradients; giữ nguyên oracle mới của Chương3."
+        },
+        {
+          "id": "od-query-design",
+          "chapter": "OD3",
+          "title": "Thiết kế Teacher Queries: Interface, Tail Information & Inverse-Probability Weighting",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Mức truy cập teacher định nghĩa những estimator làm được",
+            "Selected probabilities chưa xác định teacher tail",
+            "Phân bổ ít queries bằng một selector có trọng số"
+          ],
+          "words_before": 909,
+          "words_after": 909,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có top-1 tail counterexample và query weighting; KL1 phát triển partition identity."
+        },
+        {
+          "id": "kl",
+          "chapter": "4",
+          "title": "Reverse KL và Forward KL",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Thí nghiệm: khớp một phân phối phức tạp",
+            "Mean-seeking vs mode-seeking",
+            "Vì sao reverse KL thường phù hợp — và giới hạn"
+          ],
+          "words_before": 1352,
+          "words_after": 2123,
+          "guarded_edits": 22,
+          "new_sections": [
+            "Hai directions trên cùng một Bernoulli và cùng một biến học",
+            "Mean-seeking xuất phát từ một projection có constraint",
+            "Một family rời rạc làm rõ giới hạn support",
+            "Ba nhánh đọc tiếp để ra quyết định đúng"
+          ]
+        },
+        {
+          "id": "mopd",
+          "chapter": "6",
+          "title": "MOPD: Từ một thầy đến nhiều thầy · Research Edition",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Hai vai trò của MOPD",
+            "Bức tranh 5 mô hình",
+            "Gốc rễ: bài toán bập bênh giữa các năng lực"
+          ],
+          "words_before": 1952,
+          "words_after": 1952,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có exponential-tilt outcome example và support assumptions; KD3/KL2 bổ sung pooling/anchor algebra."
+        },
+        {
+          "id": "paper-kl-free-opd",
+          "chapter": "KD6",
+          "title": "KL có cần thiết cho OPD? BinaryOPD, High-Disagreement Tokens & C-MOPD",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Câu hỏi nghiên cứu và cách đọc nguồn",
+            "Bản đồ học: từ một token tới cả thuật toán",
+            "Full-vocabulary KL và sampled-token feedback khác nhau ra sao?"
+          ],
+          "words_before": 6964,
+          "words_after": 6964,
+          "guarded_edits": 0,
+          "retention_reason": "KD6 đã có24 sections, finite gradient examples, TV link và consensus cases; không suy sign reward là KL value."
+        },
+        {
+          "id": "u-entropy",
+          "chapter": "U4",
+          "title": "Sụp đổ Entropy: Khi model tự tin quá sớm",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một \"định luật\" giữa entropy và hiệu năng",
+            "Khi nào entropy giảm: câu chuyện về hiệp phương sai",
+            "Clip-Cov và KL-Cov: kìm đúng những token \"thủ phạm\""
+          ],
+          "words_before": 1060,
+          "words_after": 1142,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Entropy giảm không xác định hướng KL tới teacher"
+          ]
+        },
+        {
+          "id": "mr2",
+          "chapter": "MR2",
+          "title": "MR2 · Phân phối trạng thái và hình học KL",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Ma trận 2×2: data distribution và divergence",
+            "Hai phát biểu phải kèm điều kiện",
+            "Worked example: giá trị KL tách được nhưng gradient chưa tách xong"
+          ],
+          "words_before": 1068,
+          "words_after": 1068,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có data/divergence taxonomy và exact occupancy derivative; KL2 thêm nhánh local geometry."
+        },
+        {
+          "id": "mr6",
+          "chapter": "MR6",
+          "title": "MR6 · Endpoint vs Delta Distillation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Hai loại tín hiệu",
+            "Hai thiết lập cần test tách biệt",
+            "Tính tay target và hiểu phần delta thực sự chứa gì"
+          ],
+          "words_before": 913,
+          "words_after": 913,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có target/delta logit fixtures và information-gain caveats; không có gap nền cần bài lặp."
+        },
+        {
+          "id": "mr7",
+          "chapter": "MR7",
+          "title": "MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Không gian sự kiện phải khớp",
+            "Ba họ lời giải",
+            "Worked example: từ chuỗi ký tự đến xác suất sự kiện chung"
+          ],
+          "words_before": 1078,
+          "words_after": 1194,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Coarse graining khác arbitrary tokenizer alignment"
+          ]
+        },
+        {
+          "id": "mr13",
+          "chapter": "MR13",
+          "title": "MR13 · When Top-K Misses the Decision",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Trường hợp sai: teacher top-K che mất token student đánh giá quá cao",
+            "Điểm chính trong paper: một audit có tính nhân quả nhưng giới hạn",
+            "Ba tầng can thiệp không nên đánh đồng"
+          ],
+          "words_before": 1007,
+          "words_after": 1120,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Tail bucket xác nhận được gì?"
+          ]
+        },
+        {
+          "id": "mr14",
+          "chapter": "MR14",
+          "title": "MR14 · Concrete Score Distillation (ICLR 2026)",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Softmax không định danh absolute logit offset",
+            "CSD: bình phương sai lệch pairwise logit gaps",
+            "Nên so sánh ba objective nào?"
+          ],
+          "words_before": 943,
+          "words_after": 943,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có softmax gauge, pairwise-gap loss và weighted-variance identity; KL2 nối Fisher nullspace."
+        }
+      ]
+    }
+  ]
+}

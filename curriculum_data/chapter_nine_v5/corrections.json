@@ -1,0 +1,499 @@
+[
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "lede"
+    ],
+    "old": "Khi bạn đẩy MOPD lên full-vocabulary, 10+ teacher, 1.6 nghìn tỷ tham số và 1 triệu token ngữ cảnh — thuật toán không đổi, nhưng kỹ thuật hệ thống phải làm lại.",
+    "new": "Từ full-vocabulary OPD tới teacher scheduling, precision và crash recovery: hạ tầng định nghĩa cả chi phí lẫn dữ liệu thực sự được học."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Khi MOPD được đẩy lên quy mô rất lớn, nhiều câu hỏi <b>đúng/sai về thuật toán</b> trở thành <b>vấn đề hệ thống</b>. Ví dụ điển hình trong case study này: một quyết định tưởng vô hại — sinh lại từ đầu một rollout bị ngắt giữa chừng — âm thầm làm lệch phân phối dữ liệu về phía câu trả lời ngắn. Hiểu những chi tiết này giúp bạn thiết kế hệ thống RL/OPD của riêng mình đúng từ đầu.",
+      "learn": [
+        "Giải thích vì sao DeepSeek-V4 chọn KL trên toàn bộ từ điển và cái giá về bộ nhớ.",
+        "Hiểu vai trò của FP4 cho các lượt forward chỉ-suy-luận khi có hơn 10 teacher.",
+        "Chứng minh bằng mô phỏng vì sao sinh lại rollout bị ngắt gây thiên lệch độ dài, và WAL sửa nó thế nào.",
+        "Mở rộng ý tưởng sang agent: vì sao môi trường cũng phải \"phát lại\" được."
+      ],
+      "pre": "Chương 4.6 (KL trên từ điển vs tại token), F8.8 (tính tất định), S1–S3 (bộ nhớ, precision).",
+      "next": "Chương 10 (Kimi K3), A5 (agent), U3 (độ lệch train–inference), FW3 (framework post-training)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "DeepSeek-V4 mô tả một full-vocabulary multi-teacher OPD stack với teacher scheduling, quantization-aware training và rollout recovery. Bài phân biệt report facts, mathematical contracts và finite examples; các optimization về storage/scheduling phải giữ đúng events, versions và consumption boundaries.",
+      "learn": [
+        "Đọc full-vocabulary local KL, hidden-cache reconstruction và head-memory trade-offs.",
+        "Phân biệt expert/indexer FP4, FP8 computation, FP32 masters và conditional lossless dequantization.",
+        "Dẫn xuất accepted-restart law và length bias dưới failure/selection assumptions rõ.",
+        "Tách prefix resume, seeded replay, sandbox state và external effect/optimizer commit contracts."
+      ],
+      "pre": "Chương3–6; KD2/KD4, S1–S4, KV3, SD8 và NE1/NE2.",
+      "next": "DS1 về full-vocabulary memory; DS2 về recovery; Chương10 và MR9."
+    }
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "DeepSeek-V4 huấn luyện các chuyên gia domain <i>độc lập</i> bằng SFT + RL riêng cho từng domain. Điểm khiến nó khác biệt không phải công thức, mà là <b>quy mô</b> trên hai trục — và quy mô đó đòi hạ tầng xây riêng.",
+    "new": "Theo §5.1, specialists được fine-tune/RL theo domain và reasoning-effort settings, rồi multi-teacher OPD hợp nhất vào student. Đọc case này như một implementation profile: quy mô làm nổi rõ memory/IO và failure-recovery contracts, không biến một design thành thuật toán tối ưu cho mọi model."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      2,
+      "cards"
+    ],
+    "old": [
+      {
+        "c": "var(--dsk)",
+        "h": "1. Full-vocabulary logits",
+        "p": "Nhiều bản OPD chỉ ước lượng KL trên <i>token đã lấy mẫu</i> (rẻ nhưng gradient nhiễu, dễ mất ổn định). DeepSeek giữ <b>toàn bộ phân phối logit</b> khi tính reverse KL."
+      },
+      {
+        "c": "var(--dsk)",
+        "h": "2. Hơn 10 teacher",
+        "p": "10+ teacher, trải ≥4 domain (toán, code, agent, tuân thủ chỉ dẫn), một số domain còn tách theo <b>3 mức nỗ lực suy luận</b> (Non-think, Think High, Think Max), mỗi mức là một chuyên gia RL riêng."
+      }
+    ],
+    "new": [
+      {
+        "c": "var(--dsk)",
+        "h": "1. Full-vocabulary local reverse KL",
+        "p": "§5.1.2 dùng đầy đủ vocabulary tại student prefixes để giảm một tầng action-sampling noise. Không có nghĩa mọi prefix được liệt kê hoặc mọi logits phải được lưu lâu dài."
+      },
+      {
+        "c": "var(--dsk)",
+        "h": "2. Hơn 10 teachers trong pool",
+        "p": "Report nêu hơn10 teachers và ba reasoning-effort modes. Pool size không có nghĩa mọi sample chạy tất cả teachers, cũng không tự xác định đầy đủ domain×mode routing matrix."
+      }
+    ]
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Cộng với kích thước mô hình (1.6T tham số, 49B kích hoạt ở bản V4-Pro) và ngữ cảnh 1M token, đây là một loạt thách thức mới cho hệ thống.",
+    "new": "Report mô tả V4-Pro có1,6T tổng parameters,49B activated và hỗ trợ context1M tokens. Activated count chưa là resident-weight memory, và maximum context chưa là độ dài mọi rollout. Tính memory/cost theo actual workload và per-component precision."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "Thách thức bộ nhớ, và 4 mẹo hạ tầng",
+    "new": "Bốn thiết kế để kiểm soát teacher storage và IO"
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Hai nút thắt: (a) <b>quá nhiều teacher</b> (framework hỗ trợ số teacher gần như không giới hạn, mỗi cái rất lớn); và (b) <b>full logits khổng lồ</b> — với từ điển &gt;100K, logits cỡ <code>num_tokens × vocab_size</code>, lưu cho mọi token × mọi teacher thì bùng nổ. Bốn kỹ thuật giải quyết:",
+    "new": "Teacher weights được offload/on-demand; cache teacher last-layer features thay persistent full logits; dispatch theo teacher để giảm head residency/loading; specialized kernel tính full-vocabulary KL. “Effectively unbounded” trong report không là vô hạn physical storage/bandwidth. Các design này cần thêm snapshot, tensor-boundary và reduction contracts để tái lập."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Không riêng cho OPD, nhưng đáng chú ý: DeepSeek dùng lượng tử hoá <b>FP4 (MXFP4)</b> cho <i>mọi</i> lượt forward chỉ-inference (gồm cả teacher và reference). Bước huấn luyện vẫn ở FP8 nhờ dequant FP4→FP8 không mất mát, giữ nguyên pipeline backward. Tiết kiệm này rất quan trọng vì mỗi batch có thể \"bắn\" 10+ lượt forward của teacher.",
+    "new": "§5.2.1 áp dụng FP4 cho MoE expert weights và CSA indexer QK path. Expert QAT đi FP32 master→FP4→FP8 computation, backward dùng STE; inference/rollout dùng native quantized paths được mô tả. FP4→FP8 lossless có scaling/range conditions trong report, không khôi phục mất mát FP32→FP4 và không nói mọi operation chạyFP4."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Ở quy mô lớn, việc bị <b>preempt (chen ngang)</b> và lỗi phần cứng là chuyện thường. Với huấn luyện giám sát bình thường, hỏng một mini-batch thì chạy lại là xong. Nhưng rollout OPD/RL tinh tế hơn: mô hình đang <i>lấy mẫu quỹ đạo ngẫu nhiên</i>. Nếu phục hồi bằng ngẫu nhiên mới, bạn đã lấy một quỹ đạo <b>khác</b>, khiến phân phối huấn luyện on-policy bị trôi.",
+    "new": "Preemption/hardware failure tạo một suspended request. Hệ thống phải chọn resume, reconstruct hay fresh resample, ghi acceptance/deadline policy và behavior version. Fresh randomness chưa tự làm distribution sai; nhưng bỏ unfinished attempts theo duration có thể chọn một population khác. SFT cũng cần state/data-cursor consistency khi recovery, không mặc định replay mọi mini-batch đều vô hại."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Tệ hơn, việc sinh-lại-từ-đầu tạo <mark>length bias</mark> (thiên lệch độ dài):",
+    "new": "Một cơ chế length-selection cụ thể: mỗi attempt mới độc lập, unfinished sample bị bỏ và chỉ completions được nhận. Khi probability completion giảm theo duration/length, accepted distribution có thể nghiêng về mẫu ngắn:"
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      11,
+      "items"
+    ],
+    "old": [
+      "Câu trả lời <b>ngắn</b> dễ kịp hoàn tất trước khi bị chen ngang.",
+      "Câu trả lời <b>dài</b> dễ bị chen ngang giữa chừng.",
+      "Nếu cứ sinh lại các mẫu bị gián đoạn, mẫu dài bị thay thế thường xuyên hơn → phân phối được chấp nhận lệch về phía ngắn. Vì thế sinh-lại-từ-đầu là <b>sai về mặt toán học</b>."
+    ],
+    "new": [
+      "Dưới failure model có interruptions trong quá trình chạy, response dài có thể có probability completion thấp hơn; đây là assumption cần kiểm theo actual service times.",
+      "Với independent attempts và acceptance a(τ), accepted law tỷ lệP(τ)a(τ). Constant acceptance là counterexample không đổi law.",
+      "Resume cùng request đến eventual completion là contract khác với discard/resample; deadline/retry cap vẫn có thể làm thiếu trajectories. DS2 dẫn xuất bằng finite fixture."
+    ]
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Giải pháp: <b>Write-Ahead Log (WAL) ở mức token</b>. Mỗi khi sinh một token, nó được ghi ngay vào WAL của request. Khi bị chen ngang, engine tạm dừng và lưu KV cache của các request dở; khi phục hồi, hệ thống <i>tiếp tục giải mã</i> từ WAL và KV cache đã lưu. Nếu lỗi phần cứng nặng, có thể chạy lại prefill trên các token WAL để dựng lại KV cache.",
+    "new": "§5.2.3 mô tả token-granular WAL, save KV khi preempt và prefill lại persisted tokens khi cần reconstruct. WAL giữ committed prefix; exact continuation còn cần đúng model/decoder/position state và, nếu yêu cầu cùng seeded trace, RNG/execution contract. Durability/ack boundaries và consistency giữa token offset với cache snapshot cần được ghi, không suy từ tên WAL là đủ."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Với agentic, rollout còn có <b>chuyển trạng thái môi trường</b> ngoài token của mô hình. Nếu các chuyển trạng thái này không tái lập được, dữ liệu OPD bị hỏng. DeepSeek dùng <b>DeepSeek Elastic Compute (DSec)</b>: giữ một nhật ký quỹ đạo có thứ tự toàn cục cho mỗi sandbox, ghi lại mọi lệnh gọi và kết quả; khi phục hồi thì <i>tua nhanh bằng cách phát lại kết quả đã cache</i> thay vì chạy lại lệnh — tránh lỗi do thao tác không idempotent. Đây là bản-sandbox của token WAL.",
+    "new": "§5.2.5 mô tả DSec giữ sandbox resources khi training task preempted, rồi client fast-forward bằng cached command results để tránh re-execute effects. Đây khác rebuilding một sandbox đã mất. External effect đã commit nhưng reply chưa durable còn có ambiguous window; cần idempotency/reconciliation contract, không chỉ transcript log."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "OPD cần cả <b>lập kế hoạch toàn cục</b> (xáo trộn ví dụ thế nào? đóng gói chuỗi biến độ dài ra sao? mẫu nào dùng teacher nào?) lẫn <b>dữ liệu huấn luyện theo token</b>. Việc lập kế hoạch không cần payload nặng (token ids, attention mask, hidden states của teacher…) — vốn cực lớn trong OPD full-vocab trên ngữ cảnh triệu token.",
+    "new": "Global shuffle/packing/routing có thể dựa trên lightweight metadata như IDs, lengths, teacher mapping và offsets. Heavy token fields dùng cho scoring/training được tải theo nhu cầu. Metadata cần version và integrity để không ghép payload sai sample sau reorder; layout packing còn phải giữ masks/positions và objective denominators."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Nên DeepSeek <b>tách hai loại</b>: nạp metadata (nhẹ, cho lập kế hoạch) riêng khỏi payload theo token (nặng, cho huấn luyện thật). Metadata được nạp cho <i>toàn bộ</i> dataset để xáo trộn/đóng gói toàn cục; payload nặng nạp qua data loader dùng shared-memory (tránh sao chép trùng trong node) và được <b>giải phóng ngay sau khi mini-batch dùng xong</b>.",
+    "new": "§5.2.4 mô tả load metadata của rollout dataset để global planning, shared-memory loader cho heavy fields và release theo mini-batch consumption. Shared memory giảm intra-node duplication, không làm payload miễn phí; release phải sau consumer hoàn tất. Queue depth/on-device batches là throughput–IO–memory trade-off, không cứ prefetch nhiều là tốt."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Vì sao phải giữ toàn bộ logit",
+    "new": "Full-vocabulary khác persistent full-logit materialization"
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      19,
+      "x"
+    ],
+    "old": "Nhiều cài đặt OPD chỉ ước lượng KL tại token được lấy mẫu — rẻ, nhưng theo DeepSeek-V4 đó là gradient phương sai cao và có thể gây mất ổn định. Họ giữ <b>toàn bộ phân phối logit</b> của teacher khi tính reverse KL (Chương 4.6). Kết hợp với <b>hơn 10 teacher</b> trải trên ít nhất bốn lĩnh vực (toán, code, agent, làm theo chỉ dẫn) — một số lĩnh vực còn tách theo ba chế độ suy luận (Non-think, Think High, Think Max), mỗi chế độ là một chuyên gia riêng với cấu hình RL riêng — cùng quy mô mô hình (1,6 nghìn tỉ tham số, 49 tỉ kích hoạt ở bản V4-Pro) và ngữ cảnh 1 triệu token, bài toán bộ nhớ trở nên rất nặng: logit có kích thước (số token × kích thước từ điển trên 100.000) cho mỗi teacher.",
+    "new": "Report chọn full-vocabulary loss vì stability/variance rationale trong setting đã thử. Full action sum tại sampled prefixes vẫn còn outer sampling và teacher/model errors. Cache last-layer teacher states rồi dùng đúng prediction head reconstruct logits giảm storage; không phải mọi teacher scores được giữ ởshape(tokens,vocab) cùng lúc. DS1 dẫn xuất exact tiled sum và tổng memory cần tính riêng."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "FP4 cho các lượt forward chỉ-suy-luận",
+    "new": "Đọc precision theo từng component và từng phase"
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Một chi tiết không riêng cho OPD nhưng rất quan trọng: DeepSeek-V4 dùng lượng tử hoá FP4 (MXFP4) cho <b>mọi lượt forward chỉ để suy luận</b>, gồm cả teacher và reference. Bước huấn luyện vẫn chạy FP8 nhờ giải lượng tử FP4 → FP8 không mất mát, nên đường backward không thay đổi. Khi mỗi batch có thể cần hơn 10 lượt forward của teacher, tiết kiệm này là then chốt (liên hệ Bài S3 về độ chính xác).",
+    "new": "Phân biệt master weights, quantized expert weights, arithmetic/accumulation dtypes và indexer path. Lossless conversion của giá trị đã quantize không làm approximation ban đầu biến mất; STE cũng không là derivative thật của rounding. Teacher/reference được QAT trong report, nhưng same intended quantized function chưa thay parity measurement giữa kernels/engines."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Vì sao sinh lại rollout bị ngắt là sai về mặt toán học",
+    "new": "Accepted restart law: khi nào đổi phân phối?"
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Cụm máy lớn luôn có tác vụ bị ưu tiên ngắt (preemption) và lỗi phần cứng. Với huấn luyện có giám sát, chạy lại một mini-batch là xong. Với rollout RL/OPD thì tinh tế hơn: rollout là một mẫu ngẫu nhiên. Nếu sinh lại từ đầu với độ ngẫu nhiên mới, ta đang lấy <b>một mẫu khác</b>, không phải tiếp tục mẫu cũ. Và việc bị ngắt không xảy ra đều: câu ngắn dễ hoàn thành trước khi bị ngắt, câu dài dễ bị ngắt hơn — nên câu dài bị \"thay thế\" thường xuyên hơn, và dữ liệu được chấp nhận lệch về phía câu ngắn.",
+    "new": "Nếu response dài ít sống sót hơn và failed attempts bị bỏ, accepted law bị tilt về short/easy-to-complete trajectories theoP×acceptance. Nếu failure/acceptance độc lập với trajectory, independent resampling chưa có bias kiểu này. Ví dụ dưới đây dùng hai lengths và survival probabilities hữu hạn; không lấy outputs của simulation chưa chạy làm empirical evidence."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      24
+    ],
+    "old": {
+      "t": "code",
+      "title": "Mô phỏng thiên lệch độ dài khi sinh lại từ đầu",
+      "lang": "Python",
+      "prompt": "<p>Độ dài câu trả lời \"thật\" theo phân phối lognormal; mỗi token có một xác suất nhỏ bị ngắt. So sánh phân phối độ dài khi dùng WAL (tiếp tục đúng mẫu cũ, nên giữ nguyên phân phối thật) với khi bỏ mẫu bị ngắt và sinh lại từ đầu.</p>",
+      "solution": "import numpy as np\nrng = np.random.default_rng(0)\nlam = 1 / 20_000                                     # xac suat bi ngat moi token\nlengths = rng.lognormal(mean=8.5, sigma=0.8, size=200_000).astype(int) + 1   # do dai \"that\"\n\n\ndef accepted_restart(n_samples):\n    out = []\n    while len(out) < n_samples:\n        L = int(rng.lognormal(8.5, 0.8)) + 1\n        if rng.random() < np.exp(-lam * L):          # song sot khong bi ngat\n            out.append(L)                            # bi ngat thi bo, sinh lai tu dau\n    return np.array(out)\n\n\nacc = accepted_restart(50_000)\nprint(\"do dai TB that (WAL: tiep tuc dung mau cu) = %.0f token\" % lengths.mean())\nprint(\"do dai TB khi sinh lai tu dau             = %.0f token\" % acc.mean())\nprint(\"ti le mau dai > 10.000 token: that=%.1f%% | sinh lai=%.1f%%\" % (100 * np.mean(lengths > 10_000), 100 * np.mean(acc > 10_000)))",
+      "explain": "Độ dài trung bình tụt từ khoảng 6.774 token xuống 5.416 token (≈ −20%), và tỉ lệ câu dài hơn 10.000 token giảm từ 18,7% xuống 11,8% khi sinh lại từ đầu. Với RL cho suy luận — nơi câu trả lời dài thường là câu khó và đáng học — đây là một thiên lệch có hệ thống, hoàn toàn âm thầm, xuất phát từ một quyết định hạ tầng."
+    },
+    "new": {
+      "t": "code",
+      "title": "Tính chính xác length-selection bias trong một finite fixture",
+      "lang": "Python · standard library",
+      "prompt": "<p>Lengths2/6 có mass1/2 mỗi loại. Mỗi token interval sống sót với xác suất4/5. Tính accepted law và mean khi discard/resample; sau đó thay bằng constant acceptance.</p>",
+      "solution": "\"\"\"Exact finite selection fixture. No simulation, model generation or real failures.\"\"\"\nfrom fractions import Fraction\n\noriginal = {2: Fraction(1, 2), 6: Fraction(1, 2)}\nsurvival = Fraction(4, 5)\nunnormalized = {length: mass * survival ** length for length, mass in original.items()}\nnormalizer = sum(unnormalized.values())\naccepted = {length: mass / normalizer for length, mass in unnormalized.items()}\nfor length in original:\n    print(length, \"original\", float(original[length]), \"accepted\", float(accepted[length]))\nprint(\"mean original\", float(sum(length * mass for length, mass in original.items())))\nprint(\"mean accepted\", float(sum(length * mass for length, mass in accepted.items())))\n# P(short | survives) = 1 / (1 + (4/5)^4), about .7094.\n# Mean original4, accepted about3.1623. These are analytic toy quantities.\nconstant_acceptance = {length: mass * Fraction(1, 3) for length, mass in original.items()}\nz = sum(constant_acceptance.values())\nprint(\"constant acceptance preserves law\", {k: v / z for k, v in constant_acceptance.items()})\n# Eventual resume without request dropping has a different acceptance contract.\n",
+      "explain": "Ví dụ analytic dùng Fraction: short mass≈.7094, mean≈3.1623 so original4. Chưa chạy trong đợt này; không là DeepSeek effect size hay guarantee mọi WAL implementation giữ law."
+    }
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      25,
+      "x"
+    ],
+    "old": "<b>Write-Ahead Log (WAL) theo từng token</b> sửa vấn đề này: mỗi token sinh ra được ghi ngay vào log của request. Khi bị ngắt, engine tạm dừng và lưu KV cache; khi tiếp tục, nó giải mã tiếp từ log và KV cache đã lưu. Nếu có lỗi phần cứng nghiêm trọng, nó chạy lại prefill trên các token trong log để dựng lại KV cache. Danh tính của mẫu gốc được giữ nguyên. Sinh lại tất định với cùng seed cũng đúng nếu hệ thống suy luận bất biến theo batch (Bài F8.8), nhưng phải giải mã lại từ đầu nên kém hiệu quả hơn.",
+    "new": "Tiếp tục committed prefix dưới đúng conditional law khác việc tái tạo cùng future token stream. Exact seeded replay còn cần RNG state và batch-invariant/deterministic inference theo report. WAL/prefill reconstruction có thể tiết kiệm rerun decode, nhưng vẫn cần consistent log/KV offsets, model version và decoder state; DS2 khai triển các crash windows."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      26,
+      "x"
+    ],
+    "old": "Mở rộng sang agent: môi trường cũng phải phát lại được",
+    "new": "Agent: transcript replay, sandbox state và commit ambiguity"
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      27,
+      "x"
+    ],
+    "old": "Với tác vụ agent, rollout gồm cả những bước chuyển của môi trường (kết quả chạy lệnh, gọi công cụ). Nếu các bước này không tái lập được, dữ liệu OPD bị hỏng: student có thể được huấn luyện trên một quỹ đạo lẽ ra không xảy ra. DeepSeek xử lý bằng một hệ thống riêng (DSec) giữ <b>log quỹ đạo có thứ tự toàn cục</b> cho mỗi sandbox, ghi lại mọi lệnh và kết quả. Khi tiếp tục, nó \"tua nhanh\" bằng cách phát lại kết quả đã lưu thay vì chạy lại lệnh — tránh lỗi do thực thi lại những thao tác không idempotent (ví dụ ghi file, gửi request). Đây là phiên bản sandbox của WAL.",
+    "new": "Một ordered command/result log hỗ trợ provenance và fast-forward retained sandbox. Nếu state đã mất hoặc external effect đã xảy ra mà result chưa được ghi, chỉ replay text hoặc retry command có thể không đúng. DS2 phân biệt idempotent operation IDs, atomic effect-plus-record, reconstruction và trainer-consumption recovery; những contracts này không được tự gán cho mọi implementation từ mô tả cấp report."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      28,
+      "items"
+    ],
+    "old": [
+      "DeepSeek-V4 giữ toàn bộ logit của teacher vì ước lượng tại token được lấy mẫu có phương sai cao; kết hợp hơn 10 teacher và ngữ cảnh 1M token tạo áp lực bộ nhớ rất lớn.",
+      "Native FP4 quantized expert weights và indexer QK cho các pha inference/rollout không backward (teacher/reference cũng được QAT) là then chốt khi mỗi batch cần hơn 10 lượt forward teacher.",
+      "Discard/restart có thể tạo length-selection bias khi failure/completion phụ thuộc độ dài và policy lọc đã chọn. Toy minh họa cơ chế đó; tỷ lệ20% không phải effect size phổ quát hoặc kết quả model được tái lập trong repo.",
+      "WAL giúp giữ sample identity và resume. Với agent, replay còn cần external state, tool responses, side effects và idempotency contract; một log đơn thuần chưa bảo đảm môi trường tất định.",
+      "Tách metadata nhẹ (để trộn, đóng gói, gán teacher) khỏi payload nặng theo token giúp lập kế hoạch toàn cục mà không nạp dữ liệu khổng lồ."
+    ],
+    "new": [
+      "Full-vocabulary local KL loại một tầng action sampling; không xóa prefix randomness hoặc bảo đảm faithful task transfer.",
+      "Hidden-cache/head reconstruction, on-demand weights và teacher grouping giảm materialization/residency với snapshot và update contracts rõ.",
+      "FP4/QAT scope theo components; conditional FP4→FP8 lossless không đảo ngược FP32→FP4 approximation.",
+      "Discard/resample tilts law theo acceptance khi failures/selection phụ thuộc trajectory; WAL/resume cần durability, state và behavior-version contracts.",
+      "DS1 phân tích memory/reduction; DS2 nối prefix, RNG, tool effects và training consumption. Finite fixtures không là measurements của report."
+    ]
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      29,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Xu — Multi-Teacher On-Policy Distillation (mục DeepSeek-V4: teacher scheduling, WAL, metadata)"
+      },
+      {
+        "t": "DeepSeek-AI — DeepSeek-V4 Technical Report (2026; bản nguồn liên kết bên dưới)",
+        "u": "https://arxiv.org/html/2606.19348"
+      },
+      {
+        "t": "Yumo Xu — Multi-Teacher On-Policy Distillation (phần DeepSeek-V4, 2026)"
+      },
+      {
+        "t": "Báo cáo kỹ thuật DeepSeek-V4 (2026)"
+      }
+    ],
+    "new": [
+      {
+        "t": "DeepSeek-V4 v1 · §5.1.2, §5.2.1–5.2.5 và §3.3",
+        "u": "https://arxiv.org/html/2606.19348v1"
+      },
+      {
+        "t": "PostgreSQL18 · WAL introduction, durability principle",
+        "u": "https://www.postgresql.org/docs/18/wal-intro.html"
+      },
+      {
+        "t": "AWS Builders’ Library · Making retries safe with idempotent APIs",
+        "u": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+      },
+      {
+        "t": "Yumo Xu · Multi-teacher OPD, secondary synthesis",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      }
+    ]
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      30,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Vì sao sinh lại từ đầu một rollout bị ngắt làm lệch dữ liệu?",
+        "opts": [
+          "Vì tốn GPU",
+          "Vì câu dài dễ bị ngắt hơn nên bị thay thế thường xuyên hơn; dữ liệu được chấp nhận lệch về phía câu ngắn",
+          "Vì seed thay đổi tokenizer",
+          "Vì KV cache bị mất"
+        ],
+        "a": 1,
+        "exp": "WAL giữ đúng mẫu cũ nên phân phối độ dài không bị thay đổi."
+      },
+      {
+        "q": "Với agent, vì sao phải phát lại kết quả môi trường thay vì chạy lại lệnh?",
+        "opts": [
+          "Để nhanh hơn một chút",
+          "Vì chạy lại các thao tác không idempotent có thể cho kết quả khác, làm student học trên quỹ đạo lẽ ra không xảy ra",
+          "Vì môi trường không có kết quả",
+          "Vì không cần môi trường"
+        ],
+        "a": 1,
+        "exp": "Log quỹ đạo của sandbox đóng vai trò giống WAL cho môi trường."
+      },
+      {
+        "q": "DeepSeek cache gì thay vì lưu toàn bộ logits của teacher?",
+        "opts": [
+          "Toàn bộ logits",
+          "Last-layer hidden states (tokens × hidden_dim), rồi dựng lại logits khi cần",
+          "Đáp án cuối",
+          "Không cache gì"
+        ],
+        "a": 1,
+        "exp": "Thay vì lưu tokens × vocab_size, họ lưu tokens × hidden_dim (nhỏ hơn nhiều) rồi cho qua prediction head để dựng lại full logits khi huấn luyện."
+      },
+      {
+        "q": "Vì sao sinh-lại-từ-đầu khi bị gián đoạn là sai về mặt toán học?",
+        "opts": [
+          "Vì tốn điện",
+          "Vì tạo length bias: mẫu dài dễ bị gián đoạn và bị thay thế nhiều hơn → phân phối lệch về phía ngắn",
+          "Vì teacher không cho phép",
+          "Vì mất KV cache"
+        ],
+        "a": 1,
+        "exp": "Sinh lại bằng ngẫu nhiên mới = lấy mẫu khác. Mẫu dài dễ bị cắt hơn nên bị thay nhiều hơn, làm lệch phân phối được chấp nhận. WAL giữ đúng danh tính mẫu gốc."
+      },
+      {
+        "q": "Mục đích của full-vocabulary logit distillation (so với chỉ dùng token đã lấy mẫu) là gì?",
+        "opts": [
+          "Tiết kiệm bộ nhớ",
+          "Giảm phương sai gradient và tăng ổn định, dù tốn kém hơn",
+          "Tăng tốc inference",
+          "Bỏ qua teacher yếu"
+        ],
+        "a": 1,
+        "exp": "Ước lượng KL chỉ trên token đã lấy mẫu thì rẻ nhưng gradient nhiễu, dễ mất ổn định. Giữ full logit distribution cho tín hiệu ổn định hơn."
+      }
+    ],
+    "new": [
+      {
+        "q": "Discard/resample với acceptancea(τ), independent attempts: accepted law?",
+        "opts": [
+          "LuônP(τ)",
+          "Tỷ lệP(τ)a(τ), với normalization dương",
+          "Luôn uniform",
+          "Chỉ theo seed"
+        ],
+        "a": 1,
+        "exp": "Nếu a constant, law không đổi; nếu a giảm theo duration, có selection bias theo model này."
+      },
+      {
+        "q": "FP4→FP8 lossless có tự nói FP32→FP4 lossless?",
+        "opts": [
+          "Có",
+          "Chỉ cần same seed",
+          "Không; conversion sau không khôi phục quantization loss trước",
+          "Có với mọi scales"
+        ],
+        "a": 2,
+        "exp": "Report lossless conversion còn có scaling/range conditions; approximation ban đầu vẫn tồn tại."
+      },
+      {
+        "q": "Teacher hidden-cache reconstruction cần gì?",
+        "opts": [
+          "Chỉ tensor shape",
+          "Bất kỳ head nào cùngV",
+          "Chỉ tên domain",
+          "Đúng tensor boundary, head/version và computation metadata"
+        ],
+        "a": 3,
+        "exp": "Final norm, adapter, vocabulary ordering, dtype/scales và prefix contract có thể đổi logits."
+      },
+      {
+        "q": "Tool đã commit increment nhưng reply mất. Client retry an toàn chỉ nhờ token WAL?",
+        "opts": [
+          "Chưa; cần effect/idempotency/reconciliation contract",
+          "Có luôn",
+          "Chỉ cần log prompt",
+          "Chỉ cần đổi seed"
+        ],
+        "a": 0,
+        "exp": "Client log không tự biết remote effect đã commit hay chưa; same operationID cần server-side semantics."
+      },
+      {
+        "q": "Full-vocabulary local sum loại randomness nào trực tiếp?",
+        "opts": [
+          "Mọi training randomness",
+          "Tầng action sampling tại fixed prefix, theo same objective",
+          "Mọi prompt sampling",
+          "Mọi teacher error"
+        ],
+        "a": 1,
+        "exp": "Outer prefix sampling, numerical computation và sequence occupancy còn là các questions riêng."
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
+  "reviewed_existing_lessons": 26,
+  "expanded_existing_lessons": 14,
+  "corrected_only_existing_lessons": [],
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "sy-retention-evidence",
+    "sy-selection-validity"
+  ],
+  "new_lesson_teaching_words": {
+    "sy-retention-evidence": 1048,
+    "sy-selection-validity": 1077
+  },
+  "new_quiz_questions": 12,
+  "new_studio_prompts": 6,
+  "guarded_field_edits": 8,
+  "guarded_diagram_text_edits": 0,
+  "navigation_entries": 258,
+  "content_pages": 256,
+  "quiz_lessons": 254,
+  "embedded_python_examples": 284,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 161
+}

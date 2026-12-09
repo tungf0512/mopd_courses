@@ -24,6 +24,17 @@ from attention_position_cache_v5 import attention_position_cache_html
 from sampling_decoding_v5 import sampling_decoding_html
 from information_theory_v5 import information_theory_html
 from kl_free_opd_v5 import kl_free_opd_html
+from chapter_one_v5 import chapter_one_html
+from chapter_two_v5 import chapter_two_html
+from chapter_three_v5 import chapter_three_html
+from chapter_four_v5 import chapter_four_html
+from chapter_five_v5 import chapter_five_html
+from chapter_six_v5 import chapter_six_html
+from chapter_seven_v5 import chapter_seven_html
+from chapter_eight_v5 import chapter_eight_html
+from chapter_nine_v5 import chapter_nine_html
+from chapter_ten_v5 import chapter_ten_html
+from chapter_eleven_v5 import chapter_eleven_html
 
 
 def build_html(s: str) -> str:
@@ -254,7 +265,8 @@ function scUpdateHub(){
     # title and notes
     s=s.replace('Learning Studio v4 — Feynman · First Principles · Synthetic Mastery','Learning Science v5 — Retrieval · Feedback · Spacing · Transfer')
     s=s.replace('114 trang có Learning Studio','114 trang có Learning Studio')
-    return kl_free_opd_html(information_theory_html(sampling_decoding_html(attention_position_cache_html(optimization_backprop_norm_html(math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))))))))))))))
+    previous = kl_free_opd_html(information_theory_html(sampling_decoding_html(attention_position_cache_html(optimization_backprop_norm_html(math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))))))))))))))
+    return chapter_eleven_html(chapter_ten_html(chapter_nine_html(chapter_eight_html(chapter_seven_html(chapter_six_html(chapter_five_html(chapter_four_html(chapter_three_html(chapter_two_html(chapter_one_html(previous)))))))))))
 
 
 def main() -> None:

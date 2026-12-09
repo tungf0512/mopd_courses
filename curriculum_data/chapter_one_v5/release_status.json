@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-chapter-one-foundations-2026-12-09",
+  "html_sha256": "b975b0a56d69854c79de44bb976cdc89d738feb9373675be75592dc18ad72761",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-chapter-two-grpo-2026-12-09"
+}

@@ -1,0 +1,33 @@
+{
+  "snapshot": "v5-chapter-six-mopd-2026-12-09",
+  "reviewed_existing_lessons": 31,
+  "expanded_existing_lessons": 20,
+  "corrected_only_existing_lessons": [
+    "deepseek",
+    "kimi",
+    "nemotron"
+  ],
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "mi-objectives",
+    "mi-teacher-complementarity",
+    "mi-conditioning-composition"
+  ],
+  "new_lesson_teaching_words": {
+    "mi-objectives": 950,
+    "mi-teacher-complementarity": 919,
+    "mi-conditioning-composition": 923
+  },
+  "new_quiz_questions": 18,
+  "new_studio_prompts": 9,
+  "guarded_field_edits": 35,
+  "guarded_diagram_text_edits": 1,
+  "navigation_entries": 247,
+  "content_pages": 245,
+  "quiz_lessons": 243,
+  "embedded_python_examples": 271,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 145
+}

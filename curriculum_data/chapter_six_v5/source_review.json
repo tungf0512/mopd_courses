@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-chapter-six-mopd-2026-12-09",
+  "sources": [
+    {"url": "https://arxiv.org/html/2606.30406v1", "reviewed": "Section3.1/3.2 pipeline, routed teacher, policy-gradient and generalized sparse top-k formulas.", "use": "Protocol taxonomy; immediate local surrogate distinguished from full sequence derivative. Same origin not treated as universal KL bound."},
+    {"url": "https://arxiv.org/html/2601.02780v2", "reviewed": "Post-training formulation and Table7: eight positive and four negative student-best-teacher differences.", "use": "Verify existing numerical summary without treating author prose about preserving peaks as a universal result."},
+    {"url": "https://arxiv.org/html/2608.19098v1", "reviewed": "Sections3.2/3.3 and method structure: disagreement controls, domain signal budget, allocation and stale-feedback hypotheses.", "use": "Scope failure diagnosis to the studied benchmark; no rerun or universal bottleneck claim."},
+    {"url": "https://arxiv.org/html/2609.23697v1", "reviewed": "Section3: centered displacement, offline calibration, state-dependent weights treated constant per update and idealized converged-policy utility interpretation.", "use": "Distinguish proxy strength/activation from calibrated correctness and retained transfer evaluation."},
+    {"url": "https://proceedings.neurips.cc/paper_files/paper/2018/file/432aca3a1e345e339f35a30c8f65edce-Paper.pdf", "reviewed": "Pareto dominance/optimality definitions, convex-hull stationarity and distinction from global optimality, sections2/3.", "use": "MI1 foundations. Quadratic and unsupported finite-point examples independently derived; no algorithmic reproduction."},
+    {"url": "https://web.engr.oregonstate.edu/~tgd/publications/mcs-ensembles.pdf", "reviewed": "Introduction on diversity/error dependence in classification ensembles.", "use": "MI2 background only; eight-problem correctness table and covariance/coverage/vote arithmetic independently derived."},
+    {"url": "https://arxiv.org/abs/1711.00350", "reviewed": "Abstract, SCAN task and systematic compositional generalization motivation.", "use": "MI3 evaluation context, not a claim that SCAN results apply to every LLM or that a SCAN experiment was run."},
+    {"url": "https://arxiv.org/html/1706.08840v6", "reviewed": "Task descriptor/performance-matrix setup and BWT/FWT convention in section2.", "use": "MR8 metric definitions distinct from peak-to-final forgetting."},
+    {"url": "https://arxiv.org/html/2509.04259v1", "reviewed": "Abstract/motivation and scope of reported RL/SFT KL-forgetting relationship.", "use": "Qualify U7 summary; no universal algorithm or retention certificate assigned."}
+  ],
+  "independently_derived_examples": [
+    "Shared-scalar quadratic optimum2w−1 and scale-shifted optimum99/101",
+    "Finite nondominated point(1.2,1.2) unsupported by linear scalarization",
+    "Effective coefficients rho*lambda under a fixed domain-mean sampling contract",
+    "Eight-problem teacher overlap, AC covariance−1/8 and oracle/vote distinction",
+    "Fixed-prefix forward and reverse disagreement floors .368064 and .510826 nat",
+    "Hidden-tag conditional-target conflict and visible-tag alternative",
+    "Two bit-context students with identical training KL and different off-diagonal outputs",
+    "Same-population joint-success bounds .8 to .9 for two marginals .9",
+    "Logit EMA probabilities .8 to .5 to1/3 under actor .2",
+    "Positive BWT10 and peak forgetting10 can coexist with70/90/80 scores"
+  ],
+  "verification_limits": "Static authoring/source/algebra review. No test suite, labs, browser, training, or empirical reproduction. Other case-study report numbers not revalidated in this pass beyond MiMo Table7."
+}

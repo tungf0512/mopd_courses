@@ -1,0 +1,527 @@
+{
+  "snapshot": "v5-chapter-six-mopd-2026-12-09",
+  "scope": "Chương6, KD1–KD5, MR3–MR14, OD1–OD3, TM1/TM2, RM5/PG5/A2/U7 và case studies7–10.",
+  "decisions": {
+    "corrected_in_place": "Sửa scope của summary; giữ phần thân case study và không nhận đã tái lập empirical report.",
+    "expanded_in_place": "Bổ sung dẫn xuất, finite fixture hoặc measurement contract vào ID hiện có.",
+    "retain_existing": "Giữ nền đã có, được đọc cùng các bài có ví dụ/derivation chuyên sâu; tránh lặp lại nhánh vừa rà."
+  },
+  "groups": [
+    {
+      "area": "Chương 6 và các nhánh multi-teacher integration",
+      "range": "31 bài hiện có, theo danh sách ID cố định",
+      "lessons": [
+        {
+          "id": "rm-multiobjective",
+          "chapter": "RM5",
+          "title": "Multi-Objective Reward Modeling: Rubric Heads, Scalarization, Units & Người dùng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Một scalar reward đang gộp những tiêu chí nào?",
+            "Tính điểm Pareto và ngưỡng đổi lựa chọn",
+            "Units và gauge của từng head"
+          ],
+          "words_before": 962,
+          "words_after": 1051,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Teacher objectives và deployment utility chưa là cùng một vector"
+          ]
+        },
+        {
+          "id": "pg-weighting",
+          "chapter": "PG5",
+          "title": "Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tên thuật toán chưa quyết định một sample nặng bao nhiêu",
+            "Bốn phép reduction cần gọi tên",
+            "Vì sao outcome reward đi với tổng scores của sequence?"
+          ],
+          "words_before": 1400,
+          "words_after": 1486,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Domain coefficients khác domain progress"
+          ]
+        },
+        {
+          "id": "kd-distributions",
+          "chapter": "KD1",
+          "title": "Loss Distillation từ đầu: Hard/Soft Targets, Cross-Entropy, KL & Temperature",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Distill đại lượng nào, trên điều kiện nào?",
+            "Hard targets, soft targets và mục tiêu tổng hợp",
+            "Cross-entropy và forward KL"
+          ],
+          "words_before": 1403,
+          "words_after": 1499,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Temperature của mỗi teacher còn làm đổi compromise"
+          ]
+        },
+        {
+          "id": "kd-estimators",
+          "chapter": "KD2",
+          "title": "Gradient OPD: Full-Vocab, Score Estimator, Stop-Gradient & Top-k MOPD",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Viết objective trước khi gọi tên estimator",
+            "Score estimator và stop-gradient",
+            "Hai bẫy autodiff khác nhau"
+          ],
+          "words_before": 1499,
+          "words_after": 1499,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có full/sampled/sparse gradients và support; OD1 giữ exact sequence oracle, Chương6 dẫn đúng scope."
+        },
+        {
+          "id": "kd-mixtures",
+          "chapter": "KD3",
+          "title": "Toán nền MOPD: Arithmetic/Geometric Pooling, Routing & Sequence Mixtures",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Nhiều teacher không xác định duy nhất một target",
+            "Trung bình forward-KL losses",
+            "Trung bình reverse-KL losses"
+          ],
+          "words_before": 1265,
+          "words_after": 1349,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Positive matching floor có thể đến từ teacher disagreement"
+          ]
+        },
+        {
+          "id": "kd-contracts",
+          "chapter": "KD4",
+          "title": "Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher chấm chính xác sự kiện nào?",
+            "Ví dụ shifting có đủ EOS và padding",
+            "Selected log-prob, full vocab và dấu của tín hiệu"
+          ],
+          "words_before": 1407,
+          "words_after": 1506,
+          "guarded_edits": 0,
+          "new_sections": [
+            "EMA teacher không phải probability mixture hay fixed initialization"
+          ]
+        },
+        {
+          "id": "kd-capacity",
+          "chapter": "KD5",
+          "title": "Giới hạn Distillation: Student Capacity, Projection & Bằng chứng Transfer",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Loss thấp không đồng nghĩa mọi kiến thức đã được chuyển",
+            "Ví dụ có capacity constraint nhìn thấy được",
+            "Reverse KL tìm một projection khác"
+          ],
+          "words_before": 1255,
+          "words_after": 1347,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Cần tách feasibility khỏi lựa chọn compromise"
+          ]
+        },
+        {
+          "id": "od-sequence-gradients",
+          "chapter": "OD1",
+          "title": "Gradient OPD trên Cả Chuỗi: Joint Law, Prefix Occupancy & Reward-to-Go",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Đặt rõ biến trước khi lấy đạo hàm",
+            "Chain rule trên giá trị objective",
+            "Vì sao local objective cho một vector khác?"
+          ],
+          "words_before": 900,
+          "words_after": 900,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có exact four-leaf local/full gradient oracle, được dùng để giới hạn sampled-token MOPD claim."
+        },
+        {
+          "id": "od-state-coverage",
+          "chapter": "OD2",
+          "title": "OPD qua Nhiều Vòng: Learner States, Recovery, Dataset Aggregation & Replay",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher trả lời tại những trạng thái nào?",
+            "Phép đếm đơn giản cho lỗi tích lũy",
+            "Một vòng dataset aggregation có đủ định danh"
+          ],
+          "words_before": 1002,
+          "words_after": 1089,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Prompt combinations và prefix recovery là hai axes coverage"
+          ]
+        },
+        {
+          "id": "od-query-design",
+          "chapter": "OD3",
+          "title": "Thiết kế Teacher Queries: Interface, Tail Information & Inverse-Probability Weighting",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Mức truy cập teacher định nghĩa những estimator làm được",
+            "Selected probabilities chưa xác định teacher tail",
+            "Phân bổ ít queries bằng một selector có trọng số"
+          ],
+          "words_before": 909,
+          "words_after": 1005,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Marginal teacher gain cần denominator là chi phí nào?"
+          ]
+        },
+        {
+          "id": "tm-policy-laws",
+          "chapter": "TM1",
+          "title": "Train–Inference Mismatch từ Các Laws: Behavior, Proximal, Current & Prefix Correction",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Bốn vai trò trước khi viết một ratio",
+            "Local action correction sửa đúng tầng nào?",
+            "Từ từng bước tới cả trajectory"
+          ],
+          "words_before": 953,
+          "words_after": 953,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có behavior/proximal/current law decomposition và prefix correction ở Chương5."
+        },
+        {
+          "id": "tm-selection-bias",
+          "chapter": "TM2",
+          "title": "Sau Khi Lọc Token: Selection Bias, Baseline Cancellation, Denominators & ESS",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Mask làm thay đổi expectation như thế nào?",
+            "Một bảng hai outcomes đủ phân biệt các reductions",
+            "Bias bound cho contributions bị bỏ"
+          ],
+          "words_before": 891,
+          "words_after": 891,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có selection/baseline/denominator counterexamples; MI1 giữ các assumptions khi đọc domain weights."
+        },
+        {
+          "id": "mopd",
+          "chapter": "6",
+          "title": "MOPD: Từ một thầy đến nhiều thầy · Research Edition",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hai vai trò của MOPD",
+            "Bức tranh 5 mô hình",
+            "Gốc rễ: bài toán bập bênh giữa các năng lực"
+          ],
+          "words_before": 1952,
+          "words_after": 2678,
+          "guarded_edits": 22,
+          "new_sections": [
+            "Viết integration contract trước khi chọn công thức",
+            "Pooling không phải một định nghĩa chung của MOPD",
+            "Same-origin teachers và self anchor có những điều kiện gì?",
+            "Teacher tốt hơn ở đâu, và bổ sung gì cho pool?",
+            "Integration từng domain chưa xác nhận composition"
+          ]
+        },
+        {
+          "id": "mimo",
+          "chapter": "7",
+          "title": "MiMo-V2-Flash & GLM-5: Hợp nhất và phục hồi",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "MiMo-V2-Flash: tập teacher trộn nguồn",
+            "Vượt qua teacher: cộng thêm reward kết quả",
+            "Ai là thầy tốt nhất? (một phát hiện phản trực giác)"
+          ],
+          "words_before": 1292,
+          "words_after": 1292,
+          "guarded_edits": 0,
+          "retention_reason": "Table7 được đối chiếu lại từ primary report; retained case study phân biệt teacher benchmark rank và teaching utility."
+        },
+        {
+          "id": "nemotron",
+          "chapter": "8",
+          "title": "Nemotron-Cascade 2: Ổn định giữa pipeline",
+          "decision": "corrected_in_place",
+          "example_topics_reviewed": [
+            "Multi-domain RL — nền móng trước MOPD",
+            "Ba teacher, và một lựa chọn đáng chú ý",
+            "Hiệu quả huấn luyện"
+          ],
+          "words_before": 965,
+          "words_after": 965,
+          "guarded_edits": 2,
+          "retention_reason": "Sửa summary để tránh universal phase-drift và causal-convergence claims; không tái lập case-study curves."
+        },
+        {
+          "id": "deepseek",
+          "chapter": "9",
+          "title": "DeepSeek-V4: Mở rộng quy mô bằng hạ tầng",
+          "decision": "corrected_in_place",
+          "example_topics_reviewed": [
+            "Thách thức bộ nhớ, và 4 mẹo hạ tầng",
+            "Phục hồi đúng khi bị gián đoạn: WAL",
+            "Tách metadata khỏi payload theo token"
+          ],
+          "words_before": 1247,
+          "words_after": 1247,
+          "guarded_edits": 2,
+          "retention_reason": "Sửa summary về restart selection và replay determinism; giữ infrastructure case, không biến toy20% thành universal effect size."
+        },
+        {
+          "id": "kimi",
+          "chapter": "10",
+          "title": "Kimi K3: Chưng cất qua Domain × Nỗ lực suy luận",
+          "decision": "corrected_in_place",
+          "example_topics_reviewed": [
+            "Lưới 9 teacher: 3 domain × 3 mức nỗ lực",
+            "Tín hiệu OPD: sampled-token có clip",
+            "Pipeline và ba lĩnh vực"
+          ],
+          "words_before": 982,
+          "words_after": 982,
+          "guarded_edits": 2,
+          "retention_reason": "Sửa summary về mục tiêu effort transfer và scope top-k ablation; retained case không được suy thành mọi pool."
+        },
+        {
+          "id": "u-razor",
+          "chapter": "U7",
+          "title": "RL’s Razor: Vì sao RL \"quên\" ít hơn SFT",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Con số dự đoán mức quên",
+            "Vì sao RL tự nhiên chọn lời giải \"gần nhà\"",
+            "Dùng KL để theo dõi mức quên trong thực tế"
+          ],
+          "words_before": 891,
+          "words_after": 974,
+          "guarded_edits": 3,
+          "new_sections": [
+            "KL diagnostic cần đúng preservation claim"
+          ]
+        },
+        {
+          "id": "g6-sampler",
+          "chapter": "A2",
+          "title": "Curriculum Samplers & So sánh có kiểm soát",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Các họ curriculum sampler",
+            "Mô phỏng: vì sao \"khó trước\" có thể thất bại hoàn toàn",
+            "So sánh có kiểm soát: kỹ năng nghiên cứu cốt lõi"
+          ],
+          "words_before": 974,
+          "words_after": 1055,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Adaptive domain allocation cần tách measure và controller"
+          ]
+        },
+        {
+          "id": "mr3",
+          "chapter": "MR3",
+          "title": "MR3 · MOPD Failure Modes và ngân sách tối ưu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Benchmark: con số có bối cảnh",
+            "Token budget là một quyết định thiết kế objective",
+            "Ba nguồn lệch cần kiểm chứng riêng"
+          ],
+          "words_before": 1071,
+          "words_after": 1163,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Domain allocation là một controller với target rõ ràng"
+          ]
+        },
+        {
+          "id": "mr4",
+          "chapter": "MR4",
+          "title": "MR4 · Teacher Reliability, Routing & Verification",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher giỏi trung bình vẫn có thể sai trên câu cụ thể",
+            "Reliability proxy ≠ correctness",
+            "Từ xác suất tin cậy đến quyết định cho phép teacher dạy"
+          ],
+          "words_before": 1085,
+          "words_after": 1176,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Chọn thêm teacher phải đo joint outcomes"
+          ]
+        },
+        {
+          "id": "mr5",
+          "chapter": "MR5",
+          "title": "MR5 · Gradient Conflict và Optimizer Update Conflict",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Điều kiện cập nhật cho nhiều nhiệm vụ",
+            "Bốn phép so sánh bắt buộc",
+            "Độ chính xác số học là biến kiểm soát"
+          ],
+          "words_before": 955,
+          "words_after": 1047,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Gradient cancellation khác việc mọi task đã được giải"
+          ]
+        },
+        {
+          "id": "mr6",
+          "chapter": "MR6",
+          "title": "MR6 · Endpoint vs Delta Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hai loại tín hiệu",
+            "Hai thiết lập cần test tách biệt",
+            "Tính tay target và hiểu phần delta thực sự chứa gì"
+          ],
+          "words_before": 913,
+          "words_after": 1004,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Common reference giúp giải algebra, chưa xác nhận task transfer"
+          ]
+        },
+        {
+          "id": "mr7",
+          "chapter": "MR7",
+          "title": "MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Không gian sự kiện phải khớp",
+            "Ba họ lời giải",
+            "Worked example: từ chuỗi ký tự đến xác suất sự kiện chung"
+          ],
+          "words_before": 1194,
+          "words_after": 1194,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có common event-space và tokenizer alignment; MI3 thêm conditioning/composition khác trục."
+        },
+        {
+          "id": "mr8",
+          "chapter": "MR8",
+          "title": "MR8 · Continual Learning và Capability Retention",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Stability–plasticity là vấn đề đo được",
+            "Thiết kế ablation",
+            "Retention là một ma trận, không phải một điểm trung bình"
+          ],
+          "words_before": 1157,
+          "words_after": 1416,
+          "guarded_edits": 3,
+          "new_sections": [
+            "Preservation threshold cần population và anchor cụ thể",
+            "Backward transfer khác peak-to-final forgetting"
+          ]
+        },
+        {
+          "id": "mr9",
+          "chapter": "MR9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng"
+          ],
+          "words_before": 1216,
+          "words_after": 1336,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Oracle gap cần denominator và quyền truy cập đúng"
+          ]
+        },
+        {
+          "id": "mr10",
+          "chapter": "MR10",
+          "title": "MR10 · Từ một failure mode đến research paper",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi có thể chọn — không tự nhận novelty",
+            "Research plan — khóa quyết định trước khi nhìn kết quả",
+            "Ma trận bằng chứng và cách chấm"
+          ],
+          "words_before": 1331,
+          "words_after": 1422,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Pool quality và integration recipe cần hai contrasts"
+          ]
+        },
+        {
+          "id": "mr11",
+          "chapter": "MR11",
+          "title": "MR11 · Black-Box / API-Only Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn mức teacher access",
+            "Finite teacher-query budget và giới hạn thống kê",
+            "Research assignment: cost–quality frontier"
+          ],
+          "words_before": 1039,
+          "words_after": 1131,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Black-box complementarity cũng phải đo trước khi chọn pool"
+          ]
+        },
+        {
+          "id": "mr12",
+          "chapter": "MR12",
+          "title": "MR12 · One Student, Many Teachers: PromptSD",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba cách trao lợi thế thông tin cho teacher",
+            "On-policy student distillation: hai giai đoạn tách bạch",
+            "Báo cáo thực nghiệm và giới hạn"
+          ],
+          "words_before": 940,
+          "words_after": 1037,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Router input và student input là hai contracts"
+          ]
+        },
+        {
+          "id": "mr13",
+          "chapter": "MR13",
+          "title": "MR13 · When Top-K Misses the Decision",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Trường hợp sai: teacher top-K che mất token student đánh giá quá cao",
+            "Điểm chính trong paper: một audit có tính nhân quả nhưng giới hạn",
+            "Ba tầng can thiệp không nên đánh đồng"
+          ],
+          "words_before": 1120,
+          "words_after": 1120,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có top-k support counterexample và action-critical audit; không lặp nhánh tail mới ở KL1."
+        },
+        {
+          "id": "mr14",
+          "chapter": "MR14",
+          "title": "MR14 · Concrete Score Distillation (ICLR 2026)",
+          "decision": "retain_existing",
+          "example_topics_reviewed": [
+            "Softmax không định danh absolute logit offset",
+            "CSD: bình phương sai lệch pairwise logit gaps",
+            "Nên so sánh ba objective nào?"
+          ],
+          "words_before": 943,
+          "words_after": 943,
+          "guarded_edits": 0,
+          "retention_reason": "Đã có logit gauge, pairwise objective và weighted-variance proof; MR6/MI2 nối target geometry."
+        }
+      ]
+    }
+  ]
+}

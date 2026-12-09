@@ -1,0 +1,14 @@
+[
+  {
+    "old": "  const notes={\n    both:'So sánh trực tiếp: <b style=\"color:var(--mimo)\">Forward KL</b> trải mỏng và thấp — cố phủ cả hai đỉnh nên gán cả xác suất cho vùng trống ở giữa. <b style=\"color:var(--glm)\">Reverse KL</b> dồn hẳn vào đỉnh lớn bên phải — sắc nét, dứt khoát, đúng tinh thần OPD.',\n    fwd:'<b style=\"color:var(--mimo)\">Forward KL (mean-seeking):</b> đường cong bè ra để \"chạm\" cả hai đỉnh của teacher. Hệ quả là nó đặt khối lượng vào vùng vô nghĩa giữa hai đỉnh — với văn bản thật, điều này sinh ra mẫu khó tin.',\n    rev:'<b style=\"color:var(--glm)\">Reverse KL (mode-seeking):</b> đường cong bám chặt đỉnh trội và bỏ qua đỉnh phụ. Đây là lý do OPD chọn reverse KL: sắc nét và tập trung, phù hợp phân phối đa đỉnh của ngôn ngữ.',\n    none:'Bật một hoặc cả hai đường \"fit\" để xem mỗi chiều KL chọn cách khớp phân phối mục tiêu ra sao.'\n  };",
+    "new": "  const notes={\n    both:'Hai đường <b>vẽ sẵn, chưa chuẩn hóa</b> minh họa hai hình dạng ứng viên. Widget không tính KL, không fit tham số và không xác nhận optimum; xem dẫn xuất Gaussian và ví dụ rời rạc trong bài.',\n    fwd:'Ứng viên phủ rộng, gợi trực giác forward projection trong một family bị hạn chế. Đường vẽ không là nghiệm được tính; không suy chất lượng văn bản hoặc factual correctness từ hình này.',\n    rev:'Ứng viên bám một đỉnh, gợi trực giác reverse projection trong một số constrained families. Không có bảo đảm mọi reverse-KL optimizer chọn mode này hoặc loại hallucination.',\n    none:'Bật các hình dạng minh họa. Các đường chưa chuẩn hóa và không có optimizer chạy trong widget; dùng các phép tính ở bài để kiểm kết luận định lượng.'\n  };"
+  },
+  {
+    "old": ">Reverse KL (dùng trong OPD)</button>",
+    "new": ">Bám một đỉnh · minh họa</button>"
+  },
+  {
+    "old": "<button class=\"kl-btn\" data-k=\"fwd\"><span class=\"sw\" style=\"background:var(--mimo)\"></span>Forward KL</button>",
+    "new": "<button class=\"kl-btn\" data-k=\"fwd\"><span class=\"sw\" style=\"background:var(--mimo)\"></span>Phủ rộng · minh họa</button>"
+  }
+]

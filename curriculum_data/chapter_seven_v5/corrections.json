@@ -1,0 +1,530 @@
+[
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "lede"
+    ],
+    "old": "Hai cách khác nhau để dùng MOPD làm bước cuối — và một phát hiện phản trực giác về \"thầy giỏi nhất\".",
+    "new": "Đọc hai integration recipes theo primary reports: phân biệt công thức, ablation, benchmark comparator và những mechanism còn cần kiểm chứng."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Hai báo cáo này cùng đặt MOPD ở <b>cuối pipeline</b> nhưng vì hai lý do khác nhau: MiMo-V2-Flash để <i>gộp</i> các năng lực chuyên biệt, GLM-5 để <i>phục hồi</i> những gì đã quên qua các giai đoạn RL nối tiếp. Đọc song song hai thiết kế giúp bạn thấy mỗi lựa chọn (student khởi đầu từ đâu, teacher gồm những ai, có thêm outcome reward hay không) trả lời cho một vấn đề cụ thể nào — và rèn kỹ năng đọc báo cáo kỹ thuật một cách phản biện.",
+      "learn": [
+        "Phân biệt hai vai trò của MOPD ở cuối pipeline: hợp nhất năng lực và phục hồi năng lực.",
+        "So sánh có hệ thống năm trục thiết kế của MiMo-V2-Flash và GLM-5.",
+        "Biết những điểm báo cáo không công bố và vì sao chúng quan trọng khi muốn tái lập.",
+        "Rút ra nguyên tắc: khi nào nên thêm outcome reward, khi nào OPD thuần là đủ."
+      ],
+      "pre": "Chương 3 (OPD), Chương 6 (MOPD, nghiệm $\\pi_T e^{\\alpha R}$).",
+      "next": "Chương 8–10 (các case study còn lại), A1–A2 (chọn prompt), U7 (vì sao on-policy ít quên)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "MiMo-V2-Flash và GLM-5 mô tả hai cách bố trí teacher feedback sau post-training. So sánh case studies giúp đặt hypotheses, nhưng component effects, teaching utility và retention cần các measurements riêng. Bài phân biệt source facts với analytic examples và recipe details chưa xác định.",
+      "learn": [
+        "Đọc MiMo §4.4/Figure6/Table7 và GLM §3.5 theo cùng stage/score contract.",
+        "Tách reported Self label khỏi snapshot schedule, benchmark rank khỏi teaching utility.",
+        "Tính local trade-off giữa teacher gap và outcome advantage với assumptions rõ.",
+        "Phân biệt G=1 teacher-gap distillation với centered group-reward estimator.",
+        "Thiết kế factorial ablation và evidence card, không suy causal mechanism chỉ từ hai final recipes."
+      ],
+      "pre": "Chương3–6, KD2/KD4, TM1/TM2 và MI1–MI3.",
+      "next": "CS1/CS2, MR4/MR8/MR9/MR10 và case studies8–10."
+    }
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Cả hai mô hình đều đặt MOPD ở cuối, nhưng khác nhau ở <b>tập teacher</b> và <b>cái gì bổ sung cho OPD</b>. Đây cũng là hai case study giàu bài học nhất.",
+    "new": "MiMo mô tả teacher integration với blended advantages; GLM mô tả on-policy cross-stage distillation sau chuỗi RL. Ta đọc đúng từng stage và source version, rồi hỏi evidence nào hỗ trợ từng design choice. Hai hệ thống không phải hai controlled experimental arms chỉ khác ORM."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "MiMo khởi đầu từ checkpoint SFT tổng quát, rồi lắp ráp teacher từ khắp pipeline: các mô hình <b>SFT theo domain</b>, các <b>chuyên gia RL</b>, và chính <b>bản thân student</b> (gọi là \"Self\").",
+    "new": "MiMo mô tả SFT, domain-specialized training và một integration stage. Table7 gắn best-teacher labels RL, SFT và Self theo từng benchmark; các labels đó không tự cung cấp manifest cuối cùng của mọi teacher được route, hoặc lịch cập nhật Self. Phân biệt teacher candidates, student initialization và comparator trong evaluation."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "Mỗi prompt mang một nhãn domain, và nhãn đó <b>chọn duy nhất một teacher</b> một cách xác định. Vậy \"multi-teacher\" ở đây là <i>ngầm</i>: nó đến từ việc trộn mẫu theo domain, chứ không phải trộn nhiều teacher theo từng token. \"Nhiều thầy\" nói về <i>tập</i> thầy student luyện cùng, không phải một tổ hợp có trọng số theo token.",
+    "new": "Trong §4.4, teacher được ký hiệu theo domain của prompt, và cùng teacher score actions trên student prefixes của prompt ấy. Đây là hard domain routing trong công thức, khác averaging probabilities/log-probs của mọi teacher tại mỗi token. Exact domain-to-checkpoint manifest vẫn cần ghi để tái lập."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Vượt qua teacher: cộng thêm reward kết quả",
+    "new": "Outcome advantage bổ sung một objective khác teacher matching"
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Nhược điểm của OPD thuần: student chỉ học khớp <i>phân phối</i> của teacher, chứ không trực tiếp tối ưu <i>thành công của tác vụ</i>. Khi teacher mạnh thì tốt, nhưng bắt chước thuần cũng sao chép luôn lỗi, thiên kiến phong cách và các lối suy luận dở của teacher.",
+    "new": "Teacher matching trực tiếp tối ưu distribution discrepancy đã chọn, chưa phải mọi task-success metric. Nó có thể truyền cả teacher errors hoặc styles; nhưng cũng không có universal teacher-performance ceiling cho mọi student task metric. Muốn thêm task signal, cần biết reward/scorer thật sự chấm gì và có lỗi nào."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "MiMo vá điều này bằng cách <b>trộn thêm advantage từ một Outcome Reward Model (ORM)</b> — tín hiệu \"đáp án cuối có thật sự đúng không\". Advantage cuối cùng:",
+    "new": "MiMo §4.4 Eq.9 cộng teacher-gap coefficient với outcome advantage. ORM là một source of supervision có contract và sai số riêng, không mặc định là ground truth của final answer hoặc intermediate reasoning. Công thức additive được report là:"
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      10,
+      "cap"
+    ],
+    "old": "$\\alpha$ cân bằng giữa bắt chước dày đặc (OPD) và giám sát theo kết quả (ORM). Tài liệu không công bố giá trị $\\alpha$, nên đánh đổi cụ thể vẫn để ngỏ.",
+    "new": "α scale outcome-advantage component so với teacher-gap component trong expression này. Giá trị số và toàn bộ normalization/rollout-sharing details không được xác định chỉ từ §4.4 đã đọc; không tự điền một coefficient hoặc group configuration."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "OPD là \"làm giống từng bước của thầy\". ORM là thêm câu hỏi \"nhưng đáp án cuối có chạy được không?\". Nhờ tín hiệu chỉnh-sửa bên ngoài này, student <b>thoát khỏi trần năng lực của bất kỳ thầy đơn lẻ nào</b> — và thực nghiệm cho thấy nó vượt độ chính xác của teacher trên nhiều benchmark.",
+    "new": "Teacher feedback so probabilities ở states learner ghé; outcome feedback chấm một tiêu chí kết quả đã định. Hai sources có thể đồng thuận hoặc kéo ngược hướng. Thêm source độc lập mở một trade-off mới, nhưng outcome-model errors, masks và optimization có thể làm kết quả kém đi; benchmark gains chưa tự quy về riêng ORM."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Ý tưởng \"vượt qua teacher\" này cũng xuất hiện độc lập trong <b>ExOPD</b>: thay vì ORM, ExOPD thêm một mô hình tham chiếu (thường là checkpoint pre-RL) và <i>ngoại suy</i> theo hướng teacher khác biệt so với tham chiếu. Công thức khác nhau, nhưng cấu trúc giống hệt: <b>giữ OPD làm lõi bắt chước dày đặc, rồi cộng một số hạng chỉnh-sửa có tỉ lệ</b>.",
+    "new": "Reward blending khác teacher-target construction tương đối một reference. Một phương pháp có thể thay target law, phương pháp khác thêm một reward term; cùng cách viết log-ratios chưa làm chúng thành cùng thuật toán. MR6 phân tích common-reference delta algebra, còn HF3 suy idealized reward-minus-KL optimum; implementations clipped/masked cần graph riêng."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Ai là thầy tốt nhất? (một phát hiện phản trực giác)",
+    "new": "Best benchmark teacher và teacher dạy student tốt nhất"
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "MiMo đánh giá xem loại teacher nào (RL / Self / SFT) là \"tốt nhất\" trên từng benchmark, và cho student sau MOPD so với thầy tốt nhất đó:",
+    "new": "Table7 so student trước MOPD, best-teacher comparator của từng row và student sau MOPD. Bảng không phải một transfer experiment thay từng teacher trong cùng student recipe. Đọc cả hai gaps before→after và after−best-teacher:"
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      16,
+      "items"
+    ],
+    "old": [
+      "Trên 12 tác vụ: teacher <b>RL thắng ở 6</b>, <b>Self thắng ở 5</b>, <b>SFT thắng ở 1</b>.",
+      "RL thống trị các benchmark <i>kiểm chứng được</i> (toán, code, reasoning); Self thắng ở các tác vụ <i>mở/rộng</i> nơi teacher SFT/RL dễ làm lệch hiệu chuẩn.",
+      "Student sau MOPD <b>vượt thầy tốt nhất ở 8/12</b> tác vụ (tăng mạnh nhất +4.1 ở Arena-Hard Hard Prompt) và thua ở 4 (giảm nhiều nhất −6.3 ở BrowseComp)."
+    ],
+    "new": [
+      "Trong12 rows, report gắn best-teacher labels RL ở6, Self ở5 và SFT ở1. Đây là row-level benchmark labels, không là causal analysis về calibration.",
+      "Student after cao hơn best-teacher ở8/12 rows và thấp hơn ở4; displayed gaps lớn nhất là+4,1 ở Arena-Hard Hard Prompt và−6,3 ở BrowseComp.",
+      "Các số là tác giả báo cáo dưới protocol của report. Win count không cung cấp paired uncertainty, training-run variance hoặc deployment utility weights. HLE trong Table7 là w/o Tool."
+    ]
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Điểm benchmark cao không đồng nghĩa là teacher tốt để distillation. Một teacher điểm cao vẫn có thể <b>hiệu chuẩn kém, hỗ trợ log-prob kém trên mẫu student, hướng dẫn theo token kém, hoặc lệch phong cách</b>. OPD quan tâm phân phối có điều kiện của teacher <i>trên chính các mẫu on-policy của student</i>, chứ không phải độ chính xác cuối cùng của teacher. (Tài liệu cũng lưu: chưa chắc họ dùng đúng teacher-tốt-nhất-mỗi-benchmark cho MOPD cuối.)",
+    "new": "Task rank và teaching utility cần hai comparisons khác nhau. Muốn kiểm teacher tốt để transfer, giữ student initialization, collection protocol, estimator và budget rồi thay teacher trong controlled arms. Calibration/style/recovery differences là hypotheses cần measurements riêng; Table7 một mình chưa xác nhận nguyên nhân đó hoặc teacher mapping cuối dùng để train."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      19,
+      "x"
+    ],
+    "old": "GLM-5 khởi đầu từ checkpoint <b>sau chuỗi RL tuần tự</b> Reasoning → Agentic → General. Nó dùng <b>checkpoint cuối của mỗi giai đoạn trước</b> làm teacher, và prompt được lấy từ chính tập RL của giai đoạn đó (định tuyến ngầm theo giai đoạn).",
+    "new": "Figure5 và §3.5 của GLM-5 mô tả final cross-stage refinement sau Reasoning→Agentic→General RL. Report nói final checkpoints từ các preceding stages làm teachers; prompts lấy từ corresponding teacher RL training sets rồi trộn. Không suy thêm exact checkpoint hashes, đầy đủ teacher manifest hoặc numerical mixture proportions khi chưa có source cụ thể."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Khác MiMo (trộn <i>loại</i> teacher), teacher của GLM-5 <b>chung dòng dõi, chỉ khác ở thời điểm được lấy ra</b>. Vì thế vai trò MOPD hơi khác: chủ yếu để <b>phục hồi năng lực</b> đã bị các giai đoạn sau làm quên, hơn là hợp nhất giữa các domain khác nhau. Advantage giữ thuần reverse-KL OPD (không thêm ORM).",
+    "new": "§3.5 dùng detached log-ratio teacher-inference/student-training làm coefficient cho actor update. Report nêu group size1 và batch size1024 ở distillation step; teacher logits lấy từ inference engine. Đây là stage-specific implementation, không phải bằng chứng mọi GLM stage dùng G=1 hoặc toàn pipeline không dùng ORM."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "<b>Tóm gọn khác biệt MiMo vs GLM-5:</b> (1) <i>Thành phần teacher</i> — MiMo định tuyến theo domain tới nhiều <i>loại</i> teacher (SFT/RL/Self); GLM-5 dùng checkpoint cuối của mỗi <i>giai đoạn</i>. (2) <i>Bổ sung cho OPD</i> — MiMo cộng reward ORM; GLM-5 dùng reverse-KL thuần.",
+    "new": "Điểm so sánh hữu ích: MiMo Eq.9 có thêm outcome-advantage term, còn GLM §3.5 viết teacher-gap coefficient cho recovery. General RL trước đó của GLM vẫn có hybrid rewards. Các formulas mô tả thiết kế được báo cáo; cùng lineage không chứng minh thêm outcome signal vô ích, và teacher diversity không chứng minh ORM bắt buộc."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      24,
+      "x"
+    ],
+    "old": "Theo paper MOPD, khi đặt ở bước cuối, MOPD của MiMo-V2-Flash đồng thời (1) <b>hợp nhất năng lực</b> từ nhiều loại teacher khác nhau — SFT chuyên biệt, RL chuyên biệt, và Self — và (2) <b>ổn định</b> mô hình trước hiện tượng quá chuyên biệt hoá mà các giai đoạn SFT/RL theo lĩnh vực gây ra. Teacher Self là công cụ cho việc thứ hai; outcome reward giúp student không bị giới hạn bởi điểm yếu của bất kỳ teacher đơn lẻ nào.",
+    "new": "Capability integration và giảm regression là motivations của consolidation stage. Để xác nhận Self giữ một behavior cần snapshot/query schedule cùng retention evaluation; để quy kết ORM cần within-recipe contrast. Các explanations này không tự suy được chỉ từ tên teacher, lineage hoặc việc student cao hơn comparator ở một số rows."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      26,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "MiMo: checkpoint SFT tổng quát (trước mọi RL). GLM-5: checkpoint cuối cùng sau chuỗi RL Reasoning → Agentic → General.",
+    "new": "MiMo được mô tả theo SFT→specialists→integration. GLM Figure5/§3.5 đặt cross-stage step sau sequential RL. Different initialization histories là một confound của cross-report comparison."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      26,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "MiMo: trộn nhiều loại (SFT, RL chuyên biệt, Self). GLM-5: checkpoint cuối của từng giai đoạn RL — cùng dòng họ, chỉ khác thời điểm.",
+    "new": "MiMo Table7 gắn comparator labels RL/SFT/Self; GLM nêu historical final checkpoints. Candidate/comparator labels chưa là complete training teacher manifest."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      26,
+      "cards",
+      2,
+      "p"
+    ],
+    "old": "MiMo: nhãn lĩnh vực chọn tất định một teacher. GLM-5: prompt lấy từ tập RL của chính teacher đó, nên định tuyến là ngầm.",
+    "new": "MiMo Eq.5–9 dùng domain-specific teacher. GLM nêu prompts từ corresponding teacher training sets và mixing; numerical proportions cần source/config riêng."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      26,
+      "cards",
+      3,
+      "p"
+    ],
+    "old": "MiMo: OPD + α × ORM. GLM-5: reverse-KL OPD thuần. Cả hai đều dùng cơ chế kiểu IcePop cho độ lệch train–inference.",
+    "new": "MiMo Eq.9 blend teacher gap và outcome advantage. GLM §3.5 dùng teacher gap với G=1. Cả hai có train/infer correction trong stated formulations; masks, ratios và losses đọc theo stage."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      27,
+      "x"
+    ],
+    "old": "Trục thứ năm — <b>vai trò</b> — là hệ quả của bốn trục kia. Vì teacher của GLM-5 đều là những checkpoint mà chính mô hình đã từng đạt được, mục tiêu của tác giả là <i>lấy lại</i> năng lực đã có và họ chọn OPD thuần trong báo cáo; same lineage không chứng minh outcome reward sẽ vô ích. Vì teacher của MiMo đến từ những nguồn khác nhau, có thể mang lỗi và phong cách riêng, cần thêm một tín hiệu độc lập (outcome reward) để student không sao chép cả điểm yếu.",
+    "new": "Pipeline role gợi hypothesis về integration hoặc recovery, chưa là hệ quả nhân quả đủ của teacher lineage. MiMo có available curves ORM-only/OPD-only/combined trong Figure6; GLM recovery formula trả lời một design question khác. CS1 chỉ ra contrast nào tính được và details nào còn cần để kiểm component effects."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      29,
+      "items"
+    ],
+    "old": [
+      "<b>Giá trị của α:</b> báo cáo không cho biết hệ số trộn giữa OPD và ORM, cũng không cho biết độ nhạy — nên mức cân bằng giữa bắt chước và tối ưu kết quả vẫn là ẩn số.",
+      "<b>ORM được cài đặt thế nào:</b> báo cáo chỉ nói \"advantage tính bởi ORM, bao gồm GRPO\". Nếu là GRPO thì cần G &gt; 1 câu trả lời mỗi prompt để có baseline nhóm — vậy chính các câu đó có được dùng cho log-ratio OPD không, hay OPD chạy trên một rollout G = 1 riêng? Paper MOPD nêu đây là câu hỏi mở.",
+      "<b>Có dùng \"teacher tốt nhất cho từng benchmark\" không:</b> bảng so sánh gắn nhãn teacher tốt nhất theo từng benchmark, nhưng báo cáo không khẳng định MOPD cuối cùng dùng đúng những teacher đó."
+    ],
+    "new": [
+      "<b>MiMo blend:</b> ghi giá trịα, outcome advantage normalization/baseline, group size và OPD/ORM rollout sharing là những fields cần xác định; không tự suy chúng từ Eq.9.",
+      "<b>Self/routing:</b> Table7 labels chưa chốt freeze time/EMA schedule hoặc exact domain-to-checkpoint manifest. Nếu chọn một variant để thực nghiệm, gắn nhãn design assumption.",
+      "<b>GLM distillation:</b> §3.5 nêu G=1,batch1024 và teacher-inference logits. Source cũng nêu future backend migration; không ghi plan thành implementation đã xảy ra trong snapshot.",
+      "<b>Evidence:</b> phân biệt available ablation curves với full factorial design, paired benchmark rows và independent training replications. Một thiếu sót không cho phép tự điền result."
+    ]
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      32,
+      "items"
+    ],
+    "old": [
+      "<b>Teacher cùng dòng họ, mục tiêu là phục hồi</b> → thử OPD thuần như một baseline (kiểu GLM-5), rồi đo liệu reward bổ sung có giúp không.",
+      "<b>Teacher đa dạng, có thể có lỗi, và có phần thưởng kiểm chứng được</b> → thêm outcome reward với hệ số vừa phải (kiểu MiMo) — theo nghiệm ở Chương 6.6, student có thể vượt teacher.",
+      "<b>Lo ngại trôi khỏi vùng quen thuộc</b> → thêm teacher Self làm dây neo.",
+      "<b>Luôn chọn teacher theo chất lượng tín hiệu trên chính rollout của student</b>, không chỉ theo điểm benchmark của teacher (Chương 6.7)."
+    ],
+    "new": [
+      "Xem OPD-only như một baseline có objective/coverage rõ; kiểm task vector và retention trước khi thêm component.",
+      "Nếu có outcome signal hợp lệ, so additive variants cùng scale/budget và independent evaluator; không chọnα“vừa phải” chỉ từ tên recipe.",
+      "Định nghĩa Self snapshot/EMA/query contract trước khi đo preservation; live identical teacher chưa là fixed initialization anchor.",
+      "Đo teaching utility bằng transfer experiment; benchmark rank, confidence hoặc raw logit support chỉ là những signals/hypotheses cần audit."
+    ]
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      33,
+      "items"
+    ],
+    "old": [
+      "MiMo-V2-Flash dùng MOPD cuối pipeline để vừa hợp nhất năng lực từ nhiều loại teacher, vừa ổn định trước hiện tượng quá chuyên biệt hoá.",
+      "GLM-5 dùng checkpoint cuối của từng giai đoạn RL làm teacher và reverse-KL OPD thuần — mục tiêu chính là phục hồi năng lực đã quên.",
+      "MiMo báo cáo thêm outcome reward, GLM-5 báo cáo OPD phục hồi; khác biệt thiết kế chưa chứng minh ORM bắt buộc ở MiMo hoặc vô ích ở GLM-5.",
+      "Báo cáo không công bố α, cách cài ORM, và việc chọn teacher cuối cùng — những điểm cần lưu ý khi tái lập."
+    ],
+    "new": [
+      "MiMo §4.4 mô tả blended advantages; Figure6 có three-arm curves và Table7 có per-task before/teacher/after comparators.",
+      "GLM §3.5 mô tả final cross-stage teacher gap với G=1,batch1024; đó không là configuration của mọi RL stage.",
+      "Self label chưa xác định snapshot schedule. Best teacher của một row chưa xác định teacher tốt để train hoặc calibration mechanism.",
+      "CS1 đặt factorial/interaction/replication contract; CS2 đọc units, rounding, pairing và selected benchmark winners. Causal conclusions cần đúng experimental evidence."
+    ]
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      34,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Xu — Multi-Teacher On-Policy Distillation (mục MiMo-V2-Flash & GLM-5)"
+      },
+      {
+        "t": "Xiaomi — MiMo-V2-Flash Technical Report (01/2026); Zhipu AI — GLM-5 Technical Report (02/2026)",
+        "u": "https://arxiv.org/html/2601.02780"
+      },
+      {
+        "t": "Yumo Xu — Multi-Teacher On-Policy Distillation (phần MiMo-V2-Flash & GLM-5, 2026)"
+      },
+      {
+        "t": "Báo cáo kỹ thuật MiMo-V2-Flash (2026) và GLM-5 (2026)"
+      }
+    ],
+    "new": [
+      {
+        "t": "Xiaomi · MiMo-V2-Flash v2, §4.4 Eq.5–9, Figure6 và Table7",
+        "u": "https://arxiv.org/html/2601.02780v2"
+      },
+      {
+        "t": "Z.ai · GLM-5 v1, §3.2–3.5, cross-stage coefficient và G/batch config",
+        "u": "https://arxiv.org/html/2602.15763v1"
+      },
+      {
+        "t": "Yumo Xu · Case-study synthesis, secondary source",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      },
+      {
+        "t": "NIST · Factorial design và interaction definitions",
+        "u": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm"
+      },
+      {
+        "t": "Dietterich · Comparing classifiers and paired-test context",
+        "u": "https://pubmed.ncbi.nlm.nih.gov/9744903/"
+      }
+    ]
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      0
+    ],
+    "old": {
+      "q": "Vai trò OPD thuần được báo cáo cho GLM-5 là gì?",
+      "opts": [
+        "Vì GLM-5 không có verifier",
+        "Vì teacher là các checkpoint mà chính dòng mô hình đã đạt được; mục tiêu chủ yếu là phục hồi năng lực đã có",
+        "Vì OPD luôn tốt hơn ORM",
+        "Vì GLM-5 không dùng RL"
+      ],
+      "a": 1,
+      "exp": "Báo cáo GLM-5 dùng OPD để phục hồi checkpoint năng lực; chưa có ablation ở đây chứng minh same lineage là điều kiện đủ để bỏ outcome reward."
+    },
+    "new": {
+      "q": "Mục tiêu của cross-stage distillation trong GLM §3.5 là gì?",
+      "opts": [
+        "Thay mọi RL stages bằng supervised labels",
+        "Phục hồi những skills đã có bằng preceding-stage teacher checkpoints",
+        "Chứng minh outcome reward luôn vô ích",
+        "Bảo đảm mọi domain tăng không cần evaluation"
+      ],
+      "a": 1,
+      "exp": "Đây là mục tiêu và recipe được report mô tả; không suy same lineage đủ để bỏ outcome signal trong mọi thiết kế."
+    }
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      1
+    ],
+    "old": {
+      "q": "Chi tiết nào của MiMo-V2-Flash KHÔNG được báo cáo công bố?",
+      "opts": [
+        "Việc dùng reverse KL",
+        "Giá trị hệ số α trộn giữa OPD và ORM",
+        "Việc có teacher Self",
+        "Việc MOPD đặt ở cuối pipeline"
+      ],
+      "a": 1,
+      "exp": "Paper MOPD lưu ý mức cân bằng giữa bắt chước và outcome reward vì thế vẫn là ẩn số."
+    },
+    "new": {
+      "q": "Eq.9 nêu α symbolic. Để tái lập effective blend cần làm gì?",
+      "opts": [
+        "Chọnα=1 rồi coi đó là paper config",
+        "MangG=32 của GLM reasoning sang MiMo",
+        "Xác địnhα, advantage scaling và group/rollout contract hoặc ghi unknown/design variant",
+        "Bỏ mask vì chỉ cộng advantages"
+      ],
+      "a": 2,
+      "exp": "Một additive formula chưa xác định toàn estimator, numerical scale hoặc collection schedule. Không tự gán config chưa được source chốt."
+    }
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      2
+    ],
+    "old": {
+      "q": "\"Self\" trong MiMo-V2-Flash là gì và để làm gì?",
+      "opts": [
+        "Một teacher bên ngoài mạnh nhất",
+        "Ảnh chụp cố định của student đầu MOPD, làm mốc ổn định chống trôi quá đà",
+        "Đáp án đúng",
+        "Một loại reward"
+      ],
+      "a": 1,
+      "exp": "Self = snapshot student tại đầu MOPD. Ở token mà teacher đẩy vào vùng xa lạ, chưng cất về Self giúp chống catastrophic drift."
+    },
+    "new": {
+      "q": "Từ nhãn Self trong Table7 có thể chốt điều gì?",
+      "opts": [
+        "Chắc chắn EMA",
+        "Công thức nào cũng giữ initialization",
+        "Một loại teacher ngoài pool",
+        "Chưa chốt freeze time/update schedule chỉ từ label"
+      ],
+      "a": 3,
+      "exp": "Snapshot/previous/EMA/live contracts khác nhau. Không gán một schedule chưa được source xác định thành fact."
+    }
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      3,
+      "exp"
+    ],
+    "old": "MiMo giữ OPD làm lõi và cộng một số hạng chỉnh-sửa từ ORM (giám sát theo kết quả), giúp student vượt trần của teacher đơn lẻ.",
+    "new": "MiMo Eq.9 có additive outcome advantage. Nó thay trade-off; không là universal teacher-ceiling escape hoặc evidence mọi gains do riêng ORM."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      4,
+      "exp"
+    ],
+    "old": "Điểm cao có thể đi kèm hiệu chuẩn kém, hỗ trợ log-prob kém, hướng dẫn token kém hay lệch phong cách. Distillation cần chất lượng phân phối trên mẫu student, không phải accuracy cuối.",
+    "new": "Benchmark performance và teaching utility khác estimands. Muốn xác nhận calibration/style explanation cần measurements; một rank table chưa identify nguyên nhân."
+  },
+  {
+    "lesson_id": "mimo",
+    "path": [
+      "blocks",
+      35,
+      "qs",
+      5
+    ],
+    "old": {
+      "q": "Vai trò chính của MOPD trong GLM-5 là gì?",
+      "opts": [
+        "Hợp nhất các domain hoàn toàn khác nhau",
+        "Phục hồi năng lực bị các giai đoạn RL sau làm quên (teacher chung dòng dõi, khác thời điểm)",
+        "Tăng tốc inference",
+        "Thay thế SFT"
+      ],
+      "a": 1,
+      "exp": "GLM-5 dùng checkpoint cuối của từng giai đoạn làm teacher; các teacher chung dòng dõi nên MOPD thiên về phục hồi (recovery) hơn là hợp nhất domain."
+    },
+    "new": {
+      "q": "Vì sao GLM §3.5 có thể dùng G=1 ở distillation?",
+      "opts": [
+        "Teacher-gap coefficient không cần group reward contrast để tạo signal",
+        "Vì mọi singleton GRPO std đều1",
+        "Vì toàn GLM pipeline không dùng rewards",
+        "Vì G luôn không ảnh hưởng estimator"
+      ],
+      "a": 0,
+      "exp": "Report dùng teacher/student log-ratio cho coefficient. Điều này khác centered group-normalized outcome estimator và không cho cấu hình các stages khác."
+    }
+  }
+]

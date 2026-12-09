@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **228 mục điều hướng**, gồm **226 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **258 mục điều hướng**, gồm **256 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 224 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8 và IT1–IT9.
+- Bộ đếm hiện dùng 254 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3 và SY1–SY2.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -117,6 +117,50 @@ Thêm **IT1–IT9** về coding/units, joint/conditional entropy/MI, proper log-
 
 ## Paper study BinaryOPD/C-MOPD · 2026-12-04
 
-Thêm **KD6** sau MOPD: fixed-prefix gradients, sign rewards, high-disagreement ablations, C-MOPD veto, reported results và limitations; 14 quiz, 3 studio prompts, một lab. Snapshot hiện có **226 trang nội dung/224 bài có quiz, 252 code examples và 126 labs**. Đã build và kiểm cú pháp; chưa chạy test/lab/browser hoặc reproduction. [Báo cáo bài học](KL_FREE_OPD_PAPER_LESSON.md).
+Thêm **KD6** sau MOPD: fixed-prefix gradients, sign rewards, high-disagreement ablations, C-MOPD veto, reported results và limitations; 14 quiz, 3 studio prompts, một lab. Snapshot KD6 có **226 trang nội dung/224 bài có quiz, 252 code examples và 126 labs**. Đã build và kiểm cú pháp; chưa chạy test/lab/browser hoặc reproduction. [Báo cáo bài học](KL_FREE_OPD_PAPER_LESSON.md).
 
 KD6 đã được làm sâu với năm worked examples, occupancy counterexample, pseudocode, ablation/baseline analysis và các bài bắt lỗi có lời giải; xem báo cáo KD6 để biết phạm vi.
+
+## Rà soát Chương 1 · 2026-12-09
+
+Mở rộng 26 trong 81 bài được rà, bổ sung MC1, ST1 và LM1–LM2. Bản này có 230 trang nội dung, 228 bài có quiz, 256 ví dụ Python nhúng và 130 lab Python độc lập. [Báo cáo theo vùng kiến thức](CHAPTER_ONE_FOUNDATIONS_AUDIT.md).
+
+## Rà soát Chương 2 · GRPO
+
+Mở rộng 29 trong 37 bài được rà và bổ sung GR1–GR3. Snapshot này có 233 trang nội dung, 231 bài có quiz, 259 ví dụ Python nhúng và 133 lab độc lập. [Báo cáo theo vùng kiến thức](CHAPTER_TWO_GRPO_AUDIT.md).
+
+## Rà soát Chương 3 · On-Policy Distillation
+
+Mở rộng 26 trong 32 bài được rà và thêm OD1–OD3. Bản này có 236 trang nội dung, 234 bài có quiz, 262 ví dụ Python nhúng và 136 lab độc lập. [Báo cáo và phạm vi kiểm tra](CHAPTER_THREE_OPD_AUDIT.md).
+
+## Rà soát Chương 4 · Forward/Reverse KL
+
+Mở rộng 18 trong 35 bài được rà, thêm KL1–KL3 cùng 18 quiz, 9 studio prompts và 3 lab. Sửa scope của hình tương tác và các giải thích về constrained projection. Snapshot có 239 trang nội dung, 237 bài có quiz, 265 ví dụ Python nhúng và 139 lab độc lập. [Báo cáo và phạm vi kiểm tra](CHAPTER_FOUR_KL_AUDIT.md).
+
+## Rà soát Chương 5 · Train–Inference Mismatch
+
+Mở rộng 16 trong 26 bài được rà, thêm TM1–TM3 cùng 18 quiz, 9 studio prompts và 3 lab. Sửa IcePop indicator/full weight, normalized-ratio examples, selection/baseline/reduction scope và numerical/router diagnostics. Snapshot có 242 trang nội dung, 240 bài có quiz, 268 ví dụ Python nhúng và 142 lab độc lập. [Báo cáo và nguồn đối chiếu](CHAPTER_FIVE_MISMATCH_AUDIT.md).
+
+## Rà soát Chương 6 · Multi-Teacher On-Policy Distillation
+
+Mở rộng 20 trong 31 bài được rà, thêm MI1–MI3 cùng 18 quiz, 9 studio prompts và 3 lab. Sửa scope Self anchors, local objectives, pooling widget và retention/composition metrics. Snapshot có 245 trang nội dung, 243 bài có quiz, 271 ví dụ Python nhúng và 145 lab độc lập. [Báo cáo và nguồn đối chiếu](CHAPTER_SIX_MOPD_AUDIT.md).
+
+## Rà soát Chương 7 · MiMo-V2-Flash và GLM-5
+
+Mở rộng 15 trong 26 bài được rà, thêm CS1–CS2 cùng 12 quiz, 6 studio prompts và 3 lab. Sửa stage/source/evidence contracts, Self snapshot inference, HLE label và causal explanations. Snapshot có 247 trang nội dung, 245 bài có quiz, 274 ví dụ Python nhúng và 148 lab độc lập. [Báo cáo và nguồn đối chiếu](CHAPTER_SEVEN_CASE_STUDIES_AUDIT.md).
+
+## Rà soát Chương 8 · Nemotron-Cascade 2
+
+Làm sâu 15 trong 26 bài thuộc phạm vi chính/liên quan, thêm NE1–NE2 cùng 12 quiz, 6 studio prompts và 3 lab. Sửa Table3 comparator/step labels, teacher provenance, sampled-token surrogate và scope của efficiency/retention claims. Snapshot có 249 trang nội dung, 247 bài có quiz, 277 ví dụ Python nhúng và 151 lab độc lập. Chỉ build HTML và kiểm tĩnh; không chạy suite/labs/browser. [Báo cáo và nguồn đối chiếu](CHAPTER_EIGHT_NEMOTRON_AUDIT.md).
+
+## Rà soát Chương 9 · DeepSeek-V4
+
+Làm sâu 15 trong 28 bài chính/liên quan, thêm DS1–DS2 cùng 12 quiz, 6 studio prompts và 3 lab. Sửa full-vocabulary/precision scope, teacher feature/head contracts và failure-conditioned selection; thay main simulation bằng finite calculation. Snapshot có 251 trang nội dung, 249 bài có quiz, 279 ví dụ Python nhúng và 154 lab độc lập. Chỉ build HTML và kiểm tĩnh; không chạy suite/labs/browser. [Báo cáo và nguồn đối chiếu](CHAPTER_NINE_DEEPSEEK_AUDIT.md).
+
+## Rà soát Chương 10 · Kimi K3
+
+Làm sâu 17 trong 30 bài chính/liên quan, thêm KC1–KC3 cùng 18 quiz, 9 studio prompts và 4 lab. Sửa effort/controller, clipping/gradient và partial-rollout eligibility contracts; main simulation thay bằng normalized finite-gradient calculation. Snapshot có 254 trang nội dung, 252 bài có quiz, 282 ví dụ Python nhúng và 158 lab độc lập. Chỉ build HTML và kiểm tĩnh; không chạy suite/labs/browser. [Báo cáo và nguồn đối chiếu](CHAPTER_TEN_KIMI_AUDIT.md).
+
+## Rà soát Chương 11 · Tổng hợp và kiểm chứng post-training
+
+Làm sâu 14 trong 26 bài chính/liên quan, thêm SY1–SY2 cùng 12 quiz, 6 studio prompts và 3 lab. Bổ sung feedback-first decision map, reward–KL gap identity, practical retention/equivalence và selection/confirmation contracts. Snapshot có 256 trang nội dung, 254 bài có quiz, 284 ví dụ Python nhúng và 161 lab độc lập. Chỉ build HTML và kiểm tĩnh; không chạy suite/labs/browser. [Báo cáo và nguồn đối chiếu](CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).

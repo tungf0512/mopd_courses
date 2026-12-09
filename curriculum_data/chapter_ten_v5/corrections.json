@@ -1,0 +1,446 @@
+[
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "lede"
+    ],
+    "old": "Teacher không chỉ khác nhau về lĩnh vực — chúng còn khác nhau về \"mức độ chịu khó suy nghĩ\". Một góc nhìn mới cho MOPD.",
+    "new": "Đọc domain×effort distillation theo nguồn: budget-conditioned policies, clipped teacher signals và partial-rollout eligibility có các contracts riêng."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Kimi K3 mở rộng ý nghĩa của \"teacher\": mỗi teacher không chỉ giỏi một <b>lĩnh vực</b> mà còn mang một <b>chính sách dùng compute lúc suy luận</b> (nghĩ ít, nghĩ nhiều, nghĩ tối đa). MOPD vì thế hợp nhất cả năng lực lẫn \"ngân sách suy nghĩ\" vào một mô hình. Case study này còn dạy một bài học thực dụng: thử cách phức tạp hơn (top-k) nhưng không thấy lợi, nên giữ cách đơn giản.",
+      "learn": [
+        "Mô tả pipeline ba giai đoạn và lưới 9 teacher của Kimi K3.",
+        "Phân biệt clip tín hiệu teacher–student với mask độ lệch train–inference kiểu IcePop.",
+        "Tự đo tác dụng của việc clip lên các giá trị cực đoan và cái giá về thiên lệch.",
+        "Rút ra bài học về việc chọn tín hiệu đơn giản khi nó đã đủ tốt."
+      ],
+      "pre": "Chương 3 (OPD), Chương 4.6 (các cách tính KL), Chương 5 (IcePop), N6 (test-time compute).",
+      "next": "A5–A6 (agent và đánh giá), U6 (scaling RL compute), N6 (reasoning LLM)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Kimi K3 mô tả chín domain×effort experts và clipped sampled-token OPD, hỗ trợ long-horizon RL qua partial rollouts. Bài tách requested effort với automatic compute allocation, scalar saturation với gradient/optimizer behavior, collection pause với completed-record learning.",
+      "learn": [
+        "Đọc effort budget curriculum và student-visible conditioning, không suy learned controller chỉ từ teacher grid.",
+        "Suy clipped teacher-gap value/gradient dưới normalized finite laws và phân biệt các loại clipping.",
+        "Giải thích partial-rollout completion/group eligibility và per-chunk behavior provenance.",
+        "Thiết kế quality–cost evaluation và top-k comparison có đúng source/uncertainty scope."
+      ],
+      "pre": "Chương3–6, KD2/KD4, MI1/MI3, TM1/TM2, NE1/NE2 và DS2.",
+      "next": "KC1 effort/budgets, KC2 clipped signals, KC3 partial rollouts; MR9/MR10."
+    }
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Mỗi domain được huấn luyện ở <b>ba mức nỗ lực suy luận: low, high, max</b> → tổng cộng <b>9 teacher</b>. Trong MOPD, quy trình <i>lấy mẫu một domain và một mức nỗ lực cho mỗi truy vấn</i>, rồi định tuyến ví dụ tới teacher tương ứng.",
+    "new": "§4.1.2 mô tả3broad domains×3effort levels{low,high,max}, tổng9experts. Với query thuộc domaind và effort e được sample, §4.1.3 route tới teacher(d,e). Exact domain/effort sampling proportions chưa được xác định chỉ bởi hình3×3; không tự giả định independent hoặc uniform cells."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Hình dung không chỉ có thầy toán, thầy code, thầy viết — mà mỗi môn còn có <b>ba phiên bản: một thầy trả lời nhanh, một thầy nghĩ kỹ, và một thầy dốc toàn lực</b>. Student học được không chỉ <i>biết gì</i> mà còn <i>nên dốc bao nhiêu công sức suy nghĩ</i> cho mỗi loại bài. MOPD ở đây hợp nhất cả <b>năng lực</b> lẫn <b>ngân sách suy luận</b>.",
+    "new": "Một môn có nhiều kiểu hướng dẫn theo effort: student có thể học hành vi có điều kiện nếu nhìn thấy mode tương ứng. Nhưng teacher grid chưa xác nhận student tự biết khi nào nên chọn low/high/max, dùng bao nhiêu tokens thực tế hoặc luôn đạt teacher quality. Compute controller và evaluation cần hợp đồng riêng của KC1."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Kimi dùng tín hiệu OPD quen thuộc trên <b>token đã lấy mẫu</b>: tỉ lệ log-xác suất (stop-gradient) giữa teacher được chọn và student. Điểm khác: nó <b>clip reward này vào một dải cố định</b>, ngăn các bất đồng teacher–student quá lớn tạo ra cập nhật cực đoan.",
+    "new": "Eq.15 nêu per-token OPD reward là detached log-probability gap giữa selected teacher vàstudent, clamp vào[−R_max,R_max]. Nó giới hạn scalar coefficient, không tự giới hạn total gradient norm hoặc optimizer displacement; source excerpt cũng chưa cung cấp numericalR_max để dùng như một default."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      10
+    ],
+    "old": {
+      "t": "mathdeep",
+      "name": "Clipped sampled-token OPD reward (Kimi K3)",
+      "tex": "\\hat{A}_{i,t}=\\mathrm{clip}\\!\\left(\\operatorname{sg}\\!\\left[\\log\\dfrac{\\pi_{\\text{teacher}_{\\,\\tau(x,e)}}(y_{i,t}\\mid x,y_{i,<t})}{\\pi_{\\text{student}}(y_{i,t}\\mid e,x,y_{i,<t})}\\right],\\,-c,\\,+c\\right)",
+      "read": [
+        {
+          "s": "\\log(\\pi_{\\text{teacher}}/\\pi_{\\text{student}})",
+          "d": "Đúng tín hiệu OPD (Chương 3): log-ratio theo token đã lấy mẫu, có stop-gradient."
+        },
+        {
+          "s": "\\tau(x,e)",
+          "d": "Định tuyến prompt tới một trong 9 teacher (domain × mức nỗ lực)."
+        },
+        {
+          "s": "\\mathrm{clip}(\\cdot,-c,+c)",
+          "d": "Kẹp reward về dải cố định $[-c,+c]$ để không token nào tạo cập nhật quá lớn."
+        }
+      ],
+      "whole": "Reward vẫn là log-ratio OPD, nhưng bị KẸP biên độ: bất đồng teacher–student cực lớn không còn kéo gradient đi quá xa.",
+      "intuition": "Khác IcePop (bỏ hẳn token lệch train/infer), Kimi GIỮ mọi token nhưng chặn ĐỘ LỚN đóng góp của chúng — một dạng ổn định theo biên độ reward.",
+      "origin": "Đội Kimi thấy tín hiệu sampled-token (rẻ) là đủ; thêm một phép clip đơn giản để tránh outlier, thay vì cơ chế mask phức tạp hơn."
+    },
+    "new": {
+      "t": "mathdeep",
+      "name": "Detached clipped teacher-gap coefficient · Kimi Eq.15",
+      "tex": "\\hat{a}_{t}=\\operatorname{clip}\\!\\left(\\operatorname{sg}\\!\\left[\\log\\frac{\\pi_{\\mathrm{teacher}}^{(d,e)}(y_t\\mid x,y_{<t})}{\\pi_\\theta(y_t\\mid e,x,y_{<t})}\\right],-c,c\\right)",
+      "read": [
+        {
+          "s": "\\log(\\pi_{\\text{teacher}}/\\pi_{\\text{student}})",
+          "d": "Teacher/student selected-token gap tại same scored action và prefix; conditioning/versions cần ghi."
+        },
+        {
+          "s": "\\pi_{\\mathrm{teacher}}^{(d,e)}",
+          "d": "Teacher route theo domain/effort; routing không tự là một deployed controller chọn effort."
+        },
+        {
+          "s": "\\mathrm{clip}(\\cdot,-c,+c)",
+          "d": "Clamp detached scalar vào[−c,c]; c ký hiệu R_max của report, không là numerical threshold được xác nhận ở đây."
+        }
+      ],
+      "whole": "Eq.15 định nghĩa clipped coefficient. Full actor surrogate còn cần behavior ratios, masks, reductions và update contract; không suy các chi tiết ấy từ một dòng reward.",
+      "intuition": "Teacher-gap saturation, train/infer importance weighting hoặc dropping, PPO surrogate clipping và global-norm clipping tác động những quantities khác nhau. Một recipe có thể phối hợp chúng.",
+      "origin": "Kimi §4.1.3 dùng clipped sampled-token reward và report không thấy clear advantage từ top-k trong setting đã thử; không nói clip này thay mọi mismatch correction."
+    }
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "IcePop (MiMo/GLM-5/Nemotron) mask theo tỉ lệ <i>train/infer</i>. Clip của Kimi chặn theo <i>độ lớn bất đồng teacher–student</i>. Cùng mục tiêu \"ổn định\" nhưng là hai cơ chế cho hai nguồn nhiễu khác nhau.",
+    "new": "Kimi Eq.15 clamp teacher/student gap; IcePop-style weights/drop dùng train/inference ratio theo từng recipe, có versions/support/denominator riêng. Không dùng một clipping threshold để tráo hai mechanisms, và không suy Kimi giữ mọi token chỉ vì reward clamp không tự drop token."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      13,
+      "items"
+    ],
+    "old": [
+      "Đội ngũ thử một mục tiêu <b>top-k distillation</b> tinh vi hơn nhưng <b>không thấy cải thiện rõ</b> về tốc độ hội tụ hay chất lượng cuối. Trong bối cảnh của họ, tín hiệu sampled-token rẻ hơn là đủ.",
+      "Reward OPD dày đặc <b>tích hợp thẳng vào framework RL sẵn có</b> của Kimi, bao gồm cả huấn luyện partial-rollout cho tác vụ agentic dài hơi."
+    ],
+    "new": [
+      "Top-k objective không cho clear convergence/final-performance advantage trong reported setting. Paragraph này chưa xác định mọi k/tail treatment/matched-budget details; không suy sampled feedback đủ cho mọi system.",
+      "Dense teacher reward được report tích hợp vào RL framework có partial rollouts. Collection/eligibility/group rules vẫn phải đọc riêng; không mặc định mọi unfinished segment được train ngay."
+    ]
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Về mặt khái niệm, Kimi K3 mở rộng cách hiểu \"hợp nhất năng lực\" của MOPD: teacher của nó không chỉ chuyên biệt theo domain mà còn <b>mã hoá các chính sách tính toán tại thời điểm chạy (test-time compute) khác nhau</b>. MOPD do đó hợp nhất cả <i>năng lực</i> lẫn <i>ngân sách suy luận</i>.",
+    "new": "MOPD ở đây nhắm transfer các domain-specialized và effort-conditioned behaviors. Student-visible effort, actual costs và per-domain quality cần đo để xác nhận mức transfer. Teacher grid chưa tự là cost-optimal deployment frontier hoặc một mechanism tự chọn effort."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "Pipeline và ba lĩnh vực",
+    "new": "Effort curriculum: relative budget khác fixed cap"
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Kimi K3 theo một pipeline gọn ba giai đoạn: SFT tạo policy agent nền → RL tạo các chuyên gia → MOPD hợp nhất các chuyên gia thành một mô hình. Ba lĩnh vực: <b>tác vụ chung</b> (trải nghiệm chung, thị giác, suy luận, tính trung thực, tìm kiếm, công việc tri thức); <b>agent chung</b> (trợ lý tác vụ dài hạn, nghiên cứu sâu, viết theo đoạn); và <b>agent lập trình</b> (kỹ thuật phần mềm, lập trình, viết kernel, phát triển web). Mỗi lĩnh vực được huấn luyện ở ba mức nỗ lực suy luận — low, high, max — thành 9 teacher. Khi MOPD, mỗi ví dụ được lấy mẫu một lĩnh vực và một mức nỗ lực, rồi định tuyến tới đúng teacher.",
+    "new": "§4.1.2 dùng per-problemb0(x), thresholdτb0(x) và override reward−1 khi vượt threshold. General tasks đếm thinkingtokens; agent tasks đếm cumulativeoutput gồm reasoning và tool-callarguments. Max variant được train trước với budget lớn có cap, rồi annealτ để cóhigh/low. Threshold penalty chưa là hard feasibility guarantee và không tự công bố fixed numerical budgets cho mọi prompt."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Clip tín hiệu OPD: chống một loại cực đoan khác",
+    "new": "Coefficient clipping khác gradient và optimizer clipping"
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Kimi K3 dùng tín hiệu OPD quen thuộc tại token được lấy mẫu — log-ratio (stop-gradient) giữa teacher được chọn và student — và <b>clip nó vào một khoảng cố định</b>. Mục đích: ngăn những bất đồng quá lớn giữa teacher và student (teacher cho một token xác suất gần 0 mà student lại sinh ra) tạo ra các bước cập nhật cực đoan. Cần phân biệt với IcePop: IcePop xử lý độ lệch giữa <b>hai engine</b> cho cùng một mô hình; clip của Kimi xử lý độ lệch giữa <b>teacher và student</b>. Hai nguồn giá trị cực đoan khác nhau, hai cơ chế khác nhau.",
+    "new": "A large log-gap có thể làm score-surrogate contribution lớn, nhưng clamp chỉ chặn coefficient. Model Jacobian, importance multipliers, reduction và optimizer state còn ảnh hưởng update. Giữ signs từng coefficient vẫn có thể đổi total direction qua relative weighting; normalized-law code dưới đây tính một counterexample thay vì suy từ một histogram chưa chuẩn hóa."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      19
+    ],
+    "old": {
+      "t": "code",
+      "title": "Clip log-ratio: giảm cực đoan, đổi lại một chút thiên lệch",
+      "lang": "Python",
+      "prompt": "<p>Mô phỏng 100.000 token: 97% teacher đồng ý tương đối với student, 3% teacher cho xác suất cực nhỏ. Tính advantage OPD, rồi so sánh khi không clip và khi clip ở ±5, ±2 (các ngưỡng chỉ để minh hoạ): giá trị lớn nhất, phần độ lớn mà 1% token cực đoan nhất chiếm, và trung bình.</p>",
+      "solution": "import numpy as np\nrng = np.random.default_rng(0)\nn = 100_000\np_s = rng.beta(2, 2, n)                               # xac suat student gan cho token da lay mau\nagree = rng.random(n) < 0.97                          # 97% teacher dong y tuong doi\np_t = np.where(agree, np.clip(p_s * np.exp(rng.normal(0, 0.3, n)), 1e-9, 1), 10 ** rng.uniform(-9, -4, n))\nadv = np.log(p_t) - np.log(p_s)                       # tin hieu OPD tai token duoc lay mau\nfor c in [None, 5.0, 2.0]:\n    a = adv if c is None else np.clip(adv, -c, c)\n    top = np.sort(np.abs(a))[-n // 100:].sum() / np.abs(a).sum()\n    print(\"clip=%-4s: |A| lon nhat=%5.1f | 1%% token lon nhat chiem %4.1f%% tong do lon | TB=%.3f\"\n          % (c, np.abs(a).max(), 100 * top, a.mean()))",
+      "explain": "Không clip, advantage lớn nhất khoảng 20,7 và chỉ 1% token chiếm gần 28% tổng độ lớn — vài token có thể chi phối cả bước cập nhật. Clip ở ±2 đưa tỉ lệ đó xuống khoảng 7%. Cái giá: trung bình advantage đổi từ −0,44 sang −0,07, tức tín hiệu không còn là ước lượng không thiên lệch của reverse KL. Trong ví dụ này, các cặp xác suất được dựng tổng hợp, không phải một phân phối vocab chuẩn hóa được student sampling; do đó trung bình trước clip không phải kiểm chứng unbiased KL. Clip làm đổi tín hiệu và thường tạo thiên lệch so với estimator gốc. Đây là đánh đổi giữa ổn định và thiên lệch — cùng tinh thần với clip của PPO (Bài R4)."
+    },
+    "new": {
+      "t": "code",
+      "title": "Clipped OPD có thể đổi hướng shared-parameter gradient",
+      "lang": "Python · standard library",
+      "prompt": "<p>Hai fixed prefixes dùng cùng student logit vớip(A)=.5; mixtureweights.6/.4 và teachersq(A)=.9/.01. Tính exact local expected ascent trước/sau clampc=1, giữ teacher và score coefficients frozen.</p>",
+      "solution": "\"\"\"Normalized binary laws, exact expected local gradients, no stochastic simulation.\n\nTwo prefixes share one student Bernoulli logit at p(A)=.5. Teacher and mixture\nweights are frozen. Advantages are detached coefficients in the score surrogate.\n\"\"\"\nfrom math import log\n\nprefixes = [(.6, .9), (.4, .01)]  # (prefix mass, teacher P(A))\nfor c in [None, 1.0]:\n    expected_ascent = 0.0\n    mean_gap = 0.0\n    for mass, teacher_a in prefixes:\n        for p, q, score in [(.5, teacher_a, .5), (.5, 1 - teacher_a, -.5)]:\n            a = log(q / p)\n            coefficient = a if c is None else min(c, max(-c, a))\n            mean_gap += mass * p * coefficient\n            expected_ascent += mass * p * coefficient * score\n    print(\"threshold\", c, \"mean coefficient\", mean_gap, \"local ascent\", expected_ascent)\n# Unclipped ascent about -.12993; c=1 ascent about +.06986.\n# Per-event signs survive clipping, but relative pressures and total direction change.\n# This is a constrained shared-parameter toy, not measured Kimi training or full\n# trajectory gradient. It gives no threshold recommendation or task-quality claim.\n",
+      "explain": "Unclipped ascent≈−.12993, clipped≈+.06986. Đây là analytic normalized-law fixture, chưa chạy trong đợt này; không là Kimi hyperparameter hoặc task measurement. Mean clipped gap chưa là original reverse-KL identity."
+    }
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Thử top-k, không thấy lợi — và giữ cách đơn giản",
+    "new": "Top-k result là evidence theo setting, không là theorem"
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      21,
+      "x"
+    ],
+    "old": "Nhóm Kimi thử một mục tiêu distillation chi tiết hơn dựa trên top-k token của teacher, nhưng <b>không thấy cải thiện rõ ràng</b> về tốc độ hội tụ hay hiệu năng cuối; trong bối cảnh của họ, tín hiệu tại token được lấy mẫu rẻ hơn đã đủ tốt. Đặt cạnh DeepSeek-V4 (chọn KL trên toàn bộ từ điển vì lo phương sai cao), đây là một ví dụ rõ ràng rằng \"cách chính xác hơn\" không phải lúc nào cũng đáng giá — câu trả lời phụ thuộc quy mô, độ ổn định và hạ tầng của từng hệ thống. Bài học phương pháp: đo, đừng giả định.",
+    "new": "§4.1.3 chỉ report no clear advantage của top-k về convergence/final performance trong setting ấy. Top-k không tự “chính xác hơn” full vocabulary: objective/tail normalization còn quyết định meaning. So với DeepSeek là cross-report contrast có nhiều variables khác; muốn isolate estimator/clipping effect cần controlled same-start arms, declared budget và uncertainty."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Tích hợp với RL agent dài hạn",
+    "new": "Partial-rollout scheduling và training eligibility"
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Vì OPD chỉ thay công thức advantage, tín hiệu dày của Kimi K3 cắm thẳng vào framework RL sẵn có của họ, bao gồm cả <b>partial rollout</b> — kỹ thuật chia những rollout agent rất dài thành nhiều đoạn qua nhiều vòng huấn luyện, để không phải chờ một quỹ đạo hoàn tất mới học. Đây là minh chứng thực tế cho nhận xét ở Chương 3: OPD \"cắm vừa khít\" vào hạ tầng RL.",
+    "new": "§4.1.2 mô tả collection phase pause khi fractionλ củaN×K trajectories hoàn tất; pending jobs được ưu tiên resume. Một prompt dispatch khi đủKresponses complete. Long trajectories qua nhiều iterations có staleness; report dùng per-token regularization theo optimization algorithm được dẫn nguồn. Không suy chỉ cần thay advantage là mọi unfinished chunk có final reward hoặc mọi stale-data bias đã được sửa."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      24,
+      "items"
+    ],
+    "old": [
+      "Kimi K3: SFT → RL chuyên gia → MOPD, với 9 teacher trên lưới 3 lĩnh vực × 3 mức nỗ lực suy luận.",
+      "Recipe có mục tiêu tích hợp domain và effort behaviors; cần student-visible effort contract cùng quality–budget evaluation để xác nhận mức chuyển giao.",
+      "Clip log-ratio teacher–student chặn các cập nhật cực đoan; khác với IcePop vốn xử lý độ lệch giữa hai engine.",
+      "Clip giảm mạnh sự chi phối của vài token cực đoan nhưng làm tín hiệu thiên lệch — một đánh đổi có chủ đích.",
+      "Kết quả top-k và sampled-token supervision được báo theo setup của case study; không suy sampled feedback đủ cho mọi teacher pool, tail event hoặc deployment requirement."
+    ],
+    "new": [
+      "Kimi §4.1 có9domain×effort experts; conditional behavior và controller chọn effort là hai questions.",
+      "Relative per-problem budget/override, runtime cap và expected-cost constraint không tương đương; units thay theo domain.",
+      "Eq.15 clip detached teacher gap; coefficient bound chưa là gradient/optimizer-step bound và clipping có thể đổi total direction.",
+      "Partial collection pause khác actor learning trên unfinished chunks; completed-group eligibility, behavior versions, denominator và terminal flags cần contracts.",
+      "KC1 đo quality–cost allocation; KC2 suy clipped-signal bias/tail diagnostics; KC3 nối scheduling, groups, chunk weighting và return boundaries."
+    ]
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Xu — Multi-Teacher On-Policy Distillation (mục Kimi K3, cập nhật 07/2026)"
+      },
+      {
+        "t": "Moonshot AI — Kimi K3 Technical Report (07/2026)",
+        "u": "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf"
+      },
+      {
+        "t": "Yumo Xu — Multi-Teacher On-Policy Distillation (phần Kimi K3, cập nhật 7/2026)"
+      },
+      {
+        "t": "Báo cáo kỹ thuật Kimi K3 (2026)"
+      }
+    ],
+    "new": [
+      {
+        "t": "Kimi K3 v2 · §4.1.1–4.1.4, Eq15 và §5.3",
+        "u": "https://arxiv.org/pdf/2607.24653v2"
+      },
+      {
+        "t": "Snell et al. · Test-time compute allocation, background",
+        "u": "https://arxiv.org/abs/2408.03314"
+      },
+      {
+        "t": "Pardo et al. · Time limits and partial-episode bootstrapping",
+        "u": "https://proceedings.mlr.press/v80/pardo18a.html"
+      },
+      {
+        "t": "Yumo Xu · Multi-teacher OPD, secondary synthesis",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      }
+    ]
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      26,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Clip tín hiệu OPD của Kimi K3 khác IcePop ở chỗ nào?",
+        "opts": [
+          "Không khác gì",
+          "Kimi clip bất đồng giữa teacher và student; IcePop mask độ lệch giữa engine sinh và engine train cho cùng một mô hình",
+          "IcePop dùng cho teacher",
+          "Kimi không dùng log-ratio"
+        ],
+        "a": 1,
+        "exp": "Hai nguồn giá trị cực đoan khác nhau, nên cần hai cơ chế khác nhau."
+      },
+      {
+        "q": "Kimi K3 rút ra điều gì từ thí nghiệm với mục tiêu top-k?",
+        "opts": [
+          "Top-k luôn tốt hơn",
+          "Không thấy cải thiện rõ ràng; tín hiệu tại token được lấy mẫu, rẻ hơn, đã đủ tốt trong bối cảnh của họ",
+          "Top-k làm hỏng mô hình",
+          "Phải dùng toàn bộ từ điển"
+        ],
+        "a": 1,
+        "exp": "So với DeepSeek-V4: lựa chọn đúng phụ thuộc quy mô và hạ tầng — cần đo thay vì giả định."
+      },
+      {
+        "q": "Kimi K3 có bao nhiêu teacher, và được tổ chức thế nào?",
+        "opts": [
+          "3 teacher theo domain",
+          "9 teacher = 3 domain × 3 mức nỗ lực suy luận (low/high/max)",
+          "10+ teacher như DeepSeek",
+          "1 teacher duy nhất"
+        ],
+        "a": 1,
+        "exp": "Lưới 3×3: ba domain (General tasks, General agents, Coding agents) × ba mức nỗ lực (low, high, max) = 9 teacher."
+      },
+      {
+        "q": "Cơ chế ổn định của Kimi K3 là gì?",
+        "opts": [
+          "IcePop mask theo train/infer",
+          "Clip trực tiếp reward OPD (sampled-token) vào dải cố định",
+          "Không có cơ chế nào",
+          "Full-vocabulary logits"
+        ],
+        "a": 1,
+        "exp": "Kimi clip reward sampled-token OPD để chặn cập nhật cực đoan khi teacher–student bất đồng lớn — khác với IcePop."
+      },
+      {
+        "q": "Kết quả của việc thử mục tiêu top-k distillation ở Kimi ra sao?",
+        "opts": [
+          "Cải thiện lớn",
+          "Không thấy cải thiện rõ về hội tụ hay chất lượng; sampled-token rẻ hơn là đủ",
+          "Làm mô hình tệ hẳn",
+          "Chưa thử"
+        ],
+        "a": 1,
+        "exp": "Top-k không mang lại cải thiện rõ rệt trong bối cảnh của họ, nên tín hiệu sampled-token đơn giản, rẻ hơn được giữ lại."
+      }
+    ],
+    "new": [
+      {
+        "q": "Eq.15 clampc giới hạn trực tiếp đại lượng nào?",
+        "opts": [
+          "Norm mọi parametergradient",
+          "Scalar detached teacher/student log-gap",
+          "Mọi optimizer displacement",
+          "Mọi ratio train/inference"
+        ],
+        "a": 1,
+        "exp": "Score Jacobian, other multipliers, reductions và optimizer states vẫn quyết định gradient/update."
+      },
+      {
+        "q": "Lưới9teachers có tự chứng minh student biết chọn effort tối ưu?",
+        "opts": [
+          "Có",
+          "Chỉ cần sampleuniform",
+          "Chưa; effort conditioning và deployment controller cần evaluation riêng",
+          "Có nếu trainMOPD"
+        ],
+        "a": 2,
+        "exp": "p(y|x,e) khác selector e(x), actual resource use và constrained utility."
+      },
+      {
+        "q": "Kimi general-task/agent budget đếm gì theo §4.1.2?",
+        "opts": [
+          "Mọi bytes mạng",
+          "Chỉ toolobservations",
+          "Cùng một fixedcap cho mọi prompt",
+          "Thinkingtokens/general; cumulative output gồm reasoning+toolarguments/agents"
+        ],
+        "a": 3,
+        "exp": "Budget baseline và multiplier còn per-problem/per-domain; units phải ghi rõ."
+      },
+      {
+        "q": "Theo partial rollout description, prompt group dispatch khi nào?",
+        "opts": [
+          "ĐủKresponsescomplete; không tự train mọi unfinished fragment",
+          "Ngay token đầu",
+          "Khi có1response bất kểK",
+          "Chỉ khi mọi prompts trêncluster xong"
+        ],
+        "a": 0,
+        "exp": "Fraction-completed collection barrier và all-K group eligibility là contracts riêng."
+      },
+      {
+        "q": "Top-k no-clear-advantage trong report cho kết luận nào?",
+        "opts": [
+          "Top-k luôn tệ",
+          "Observation trong setting đã thử; chưa là universal superiority claim",
+          "Fullvocab luôn vôích",
+          "Sampledfeedback không cần support"
+        ],
+        "a": 1,
+        "exp": "Objective/tail, costs và uncertainty phải được biết khi thiết kế controlled comparison."
+      }
+    ]
+  }
+]

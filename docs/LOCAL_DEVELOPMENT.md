@@ -64,14 +64,14 @@ Suite bao gồm:
 
 - Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
   bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
-- Render toàn bộ 226 trang nội dung ở desktop 1366px và mobile 390px;
+- Render toàn bộ 256 trang nội dung ở desktop 1366px và mobile 390px;
   đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
 - Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 224 bài có đủ phần giải thích và nguồn; ledger phủ 226 trang; chạy 252 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
-- Với `--live-assets`, kiểm tra mọi công thức trong 226 trang không sinh lỗi KaTeX.
+- Kiểm tra 254 bài có đủ phần giải thích và nguồn; ledger phủ 256 trang; chạy 284 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 256 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -96,21 +96,20 @@ Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` �
 
 ## Bộ đếm tiến độ đã được sửa
 
-Bộ đếm hiện có 224 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8 và IT1–IT9. Cả tử số và mẫu số dùng
+Bộ đếm hiện có 254 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3 và SY1–SY2. Cả tử số và mẫu số dùng
 cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
 glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
 reload và giới hạn 100% trên desktop/mobile.
 
 Xem [bản đồ bổ sung RL và nguồn gốc](RL_FUNDAMENTALS_AUDIT.md). Nội dung R5–R14 ở
 `source_and_tests/rl_fundamentals_content.py`; các ví dụ NumPy ở
-`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy cả 125 lab
-Python độc lập hiện có.
+`labs/rl_fundamentals/` được nhúng vào HTML lúc build. Suite được cấu hình chạy các lab Python độc lập hiện có.
 
 Xem [báo cáo rà soát toàn khóa](COURSE_CONTENT_REVIEW.md) và bảng kiểm kê trước/sau trong `curriculum_data/MOPD_v5_Content_Review.csv`.
 
 ## Snapshot nền tảng Information Theory/Entropy/CE/KL
 
-Inventory hiện có 226 trang nội dung, 224 bài có quiz, 252 ví dụ Python nhúng, 28 GPU scripts và 126 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Bản test PASS cũ không áp dụng tự động cho source mới.
+Snapshot trước đợt rà soát Chương 1 có 226 trang nội dung, 224 bài có quiz, 252 ví dụ Python nhúng, 28 GPU scripts và 126 standalone labs. Expectations đã được đồng bộ; theo yêu cầu người dùng, **chưa chạy lại bộ test/lab cho snapshot này**. Xem [báo cáo triển khai](INFORMATION_THEORY_FUNDAMENTALS_AUDIT.md). Bản test PASS cũ không áp dụng tự động cho source mới.
 
 Nguồn VR1–VR6 ở `curriculum_data/rlvr_v5/{lessons,advanced_lessons}.md`, mapping video ở `nathan_lambert_videos.json`, lab ở `labs/rlvr_v5/`. Stage `source_and_tests/rlvr_curriculum_v5.py` chạy sau practical curriculum và trước khi tính `LEARNING_IDS`; build chỉ nhúng code, không thực thi lab. Hướng dẫn video và giới hạn xác minh ở [video guide](NATHAN_LAMBERT_VIDEO_GUIDE.md).
 
@@ -143,3 +142,47 @@ Nguồn IT1–IT9 ở `curriculum_data/information_theory_v5/{foundations,diverg
 ## Paper study KD6
 
 Stage `kl_free_opd_v5.py` chạy sau Information Theory và trước progress registration; prose ở `curriculum_data/kl_free_opd_v5/lesson.md`, lab ở `labs/kl_free_opd_v5/`. [Phạm vi nguồn và kiểm tra](KL_FREE_OPD_PAPER_LESSON.md). Chưa chạy bộ test cho snapshot mới.
+
+## Rà soát Chương 1
+
+Stage `chapter_one_v5.py` đăng ký MC1, ST1 và LM1–LM2 trước bộ đếm tiến độ. Nội dung ở `curriculum_data/chapter_one_v5/` và lab ở `labs/chapter_one_v5/`. [Báo cáo và phạm vi kiểm tra](CHAPTER_ONE_FOUNDATIONS_AUDIT.md).
+
+## Rà soát Chương 2 · GRPO
+
+Stage `chapter_two_v5.py` đăng ký GR1–GR3 ngay sau bài GRPO và trước bộ đếm tiến độ. Tìm prose trong `curriculum_data/chapter_two_v5/` và lab trong `labs/chapter_two_v5/`. [Báo cáo và phạm vi kiểm tra](CHAPTER_TWO_GRPO_AUDIT.md).
+
+## Rà soát Chương 3 · OPD
+
+Stage `chapter_three_v5.py` thêm OD1–OD3 sau bài OPD, trước progress registration. Prose, guarded corrections và metadata ở `curriculum_data/chapter_three_v5/`, lab ở `labs/chapter_three_v5/`. [Báo cáo](CHAPTER_THREE_OPD_AUDIT.md).
+
+## Rà soát Chương 4 · KL
+
+Stage `chapter_four_v5.py` thêm KL1–KL3 sau bài Forward/Reverse KL, trước progress registration. Prose, guarded field/widget corrections và metadata ở `curriculum_data/chapter_four_v5/`, lab ở `labs/chapter_four_v5/`. [Báo cáo và giới hạn kiểm tra](CHAPTER_FOUR_KL_AUDIT.md).
+
+## Rà soát Chương 5 · Train–Inference Mismatch
+
+Stage `chapter_five_v5.py` thêm TM1–TM3 sau bài IcePop, trước progress registration. Nội dung và guarded field/widget corrections ở `curriculum_data/chapter_five_v5/`, lab ở `labs/chapter_five_v5/`. [Báo cáo và giới hạn kiểm tra](CHAPTER_FIVE_MISMATCH_AUDIT.md).
+
+## Rà soát Chương 6 · MOPD
+
+Stage `chapter_six_v5.py` thêm MI1–MI3 sau bài MOPD, trước progress registration. Nội dung và guarded field/widget corrections ở `curriculum_data/chapter_six_v5/`, lab ở `labs/chapter_six_v5/`. [Báo cáo và giới hạn kiểm tra](CHAPTER_SIX_MOPD_AUDIT.md).
+
+## Rà soát Chương 7 · MiMo/GLM Case Studies
+
+Stage `chapter_seven_v5.py` thêm CS1–CS2 sau bài MiMo/GLM, trước progress registration. Nội dung, guarded field/figure corrections và metadata ở `curriculum_data/chapter_seven_v5/`, lab ở `labs/chapter_seven_v5/`. [Báo cáo và giới hạn kiểm tra](CHAPTER_SEVEN_CASE_STUDIES_AUDIT.md).
+
+## Rà soát Chương 8 · Nemotron-Cascade 2
+
+Stage `chapter_eight_v5.py` chạy sau Chương7, thêm NE1–NE2 sau bài Nemotron và trước progress registration. Nội dung, guarded field/figure corrections và metadata ở `curriculum_data/chapter_eight_v5/`, lab ở `labs/chapter_eight_v5/`. Build chỉ nhúng lab source; không chạy training hoặc benchmarks. [Báo cáo và giới hạn kiểm tra](CHAPTER_EIGHT_NEMOTRON_AUDIT.md).
+
+## Rà soát Chương 9 · DeepSeek-V4
+
+Stage `chapter_nine_v5.py` chạy sau Chương8, thêm DS1–DS2 sau bài DeepSeek và trước progress registration. Prose, guarded field/figure corrections và metadata ở `curriculum_data/chapter_nine_v5/`; ba lab ở `labs/chapter_nine_v5/`. Main code thay tại chỗ bằng finite selection calculation; build chỉ nhúng source, không chạy examples hoặc distributed recovery. [Báo cáo và giới hạn kiểm tra](CHAPTER_NINE_DEEPSEEK_AUDIT.md).
+
+## Rà soát Chương 10 · Kimi K3
+
+Stage `chapter_ten_v5.py` chạy sau Chương9, thêm KC1–KC3 sau bài Kimi và trước progress registration. Prose, guarded field/figure corrections và metadata ở `curriculum_data/chapter_ten_v5/`; bốn lab ở `labs/chapter_ten_v5/`. Main code thay tại chỗ bằng normalized-law analytic fixture; build chỉ nhúng source, không thực thi simulation/training. [Báo cáo và giới hạn kiểm tra](CHAPTER_TEN_KIMI_AUDIT.md).
+
+## Rà soát Chương 11 · Synthesis và evidence
+
+Stage `chapter_eleven_v5.py` chạy sau Chương10, thêm SY1–SY2 sau bài tổng kết và trước progress registration. Prose, guarded field corrections và metadata ở `curriculum_data/chapter_eleven_v5/`; ba lab ở `labs/chapter_eleven_v5/`. Main code thay tại chỗ bằng stable finite reward–KL gap calculation; build chỉ nhúng source, không chạy statistical/model experiments. [Báo cáo và giới hạn kiểm tra](CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).

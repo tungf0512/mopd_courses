@@ -1,0 +1,29 @@
+{
+  "snapshot": "v5-chapter-one-foundations-2026-12-09",
+  "reviewed_existing_lessons": 81,
+  "expanded_existing_lessons": 26,
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_lesson_ids": [
+    "mc-design",
+    "st-likelihood",
+    "lm-corpus",
+    "lm-likelihood-eval"
+  ],
+  "new_lesson_teaching_words": {
+    "mc-design": 850,
+    "st-likelihood": 879,
+    "lm-corpus": 826,
+    "lm-likelihood-eval": 812
+  },
+  "new_quiz_questions": 16,
+  "new_studio_prompts": 12,
+  "guarded_field_edits": 34,
+  "navigation_entries": 232,
+  "content_pages": 230,
+  "quiz_lessons": 228,
+  "embedded_python_examples": 256,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 130
+}

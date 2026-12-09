@@ -1,0 +1,44 @@
+{
+  "snapshot": "v5-chapter-ten-kimi-2026-12-09",
+  "sources": [
+    {
+      "url": "https://arxiv.org/pdf/2607.24653v2",
+      "retrieved_via": "https://arxiv.org/pdf/2607.24653 (rendered PDF identifies itself as v2, 7 Aug2026)",
+      "reviewed": "Section4.1.1–4.1.4: SFT/RL/MOPD stage descriptions, three domains/nine experts, fraction-completed partial rollout and all-K dispatch, b0/tau budget control with domain-specific token units, Eq15 stop-gradient/clipped reward and scoped top-k observation, deployment-aware quantization. Section5.3.1–5.3.2 external KDA/MLA state pool, auto-throttling and resumable sandbox design.",
+      "use": "Correct effort/controller guarantees, scalar-clip/gradient conflation, assumed every-token retention, automatic-learning-on-unfinished-fragments and unscoped top-k superiority. Keep numerical thresholds/sampling proportions and full optimizer details unspecified when not given in reviewed description."
+    },
+    {
+      "url": "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf",
+      "reviewed": "GitHub PDF file wrapper only; raw PDF endpoint was inaccessible through the web tool.",
+      "use": "Original course reference resolved through secondary synthesis to primary arXiv PDF. No claim that GitHub raw contents were parsed or that current main is byte-identical to arXivv2."
+    },
+    {
+      "url": "https://arxiv.org/abs/2408.03314",
+      "reviewed": "Abstract and bibliographic metadata on prompt-difficulty-dependent inference compute allocation; not the full experimental protocol.",
+      "use": "Background for treating allocation as a separate decision problem. KC1 known-table optimum, costs and quality rates are independently authored, not reproduced results or source effect sizes."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v80/pardo18a.html",
+      "reviewed": "Primary proceedings abstract/metadata: finite-horizon time limits and remaining-time state versus artificial collection limits and partial-episode bootstrapping.",
+      "use": "Context for terminal/truncation semantics. KC3 group table, chunk denominator and two-transition return fixture are independent and do not claim Kimi OPD uses a critic."
+    },
+    {
+      "url": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation",
+      "reviewed": "Overview and Kimi primary-source cross-link; secondary framing only.",
+      "use": "Resolve primary PDF; do not treat broad introductory claims as causal or universal conclusions."
+    }
+  ],
+  "independently_derived_examples": [
+    "Binary-reward budget override E[Y*1(T<=B)]-P(T>B), with candidateA expected.8 despite.1 violations versus feasibleB expected.7",
+    "Known easy/hard mass.75/.25, low/high/max costs1/3/6 and quality table; nine deterministic mappings, expected-budget1.5 optimum easy-low/hard-high with quality.8",
+    "Expected budget1.5 still permits individual hard requests costing3; not a hard per-request guarantee",
+    "Shared Bernoulli logit atp=.5, prefix weights.6/.4 and teacherqA=.9/.01: raw ascent about-.12993, c1 ascent about+.06986",
+    "Normalized three-action p(.5,.3,.2),q(.05,.45,.5),c1 gives clipping bias vector about(.32565,-.19539,-.13026)",
+    "Triangle bound ||g_c-g|| <= E[(|a|-c)_+||score||], with explicit local-law/graph assumptions",
+    "pA=.5,qA=.8,c=.6: baseline0/.4 inside clip gives ascent about.26750/.16750 while raw baseline cancellation preserves log4/4",
+    "K2 completion tableP1/3,Q2/2 implies group eligibilityP3/Q2",
+    "Chunks[2] and[0,0,0] give pooled token mean.5 versus equal chunk mean1",
+    "Artificial-pause two-transition toy withr0=0,gamma.9,Vnext1 gives target.9 versus erroneous-terminal0"
+  ],
+  "verification_limits": "HTML build and static authoring/source/algebra checks only. No test suite, labs, stochastic simulation, browser rendering, model/teacher execution, controller fitting or partial-rollout benchmark. Experiments in prose are proposed designs. Report observations remain setting-specific; no upstream kernel, numerical parity or arbitrary-staleness guarantee is verified."
+}

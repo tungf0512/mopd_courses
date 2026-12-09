@@ -1,0 +1,512 @@
+[
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "lede"
+    ],
+    "old": "Mở rộng tự nhiên của OPD, và bản đồ giúp bạn định vị cả năm case study sắp tới.",
+    "new": "Từ teacher pool tới một student: định nghĩa objectives, routing/conditioning, complementarity, ngân sách và bằng chứng integration/composition."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "MOPD học từ nhiều domain/task teachers trên student rollouts để thử tích hợp các năng lực chuyên biệt. Paper phương pháp của Ma và cộng sự mô tả pipeline/thí nghiệm; bài viết tổng hợp của Yumo Xu so sánh các case study frontier, là nguồn có vai trò khác. Thiết kế cần rõ routing unit, target construction, teacher access, budget và evaluation; nhiều teacher không tự bảo đảm student giữ mọi capability.",
+      "learn": [
+        "Giải thích motivation tích hợp capability và các điều kiện khiến MOPD vẫn có thể gặp trade-offs.",
+        "Hiểu cách định tuyến teacher theo prompt và vai trò của teacher \"Self\".",
+        "Suy optimum của objective distribution lý tưởng khi cộng reward và nêu vì sao chưa bảo đảm cho clipped immediate-token neural implementations.",
+        "Phân tích vì sao teacher mạnh nhất chưa chắc là teacher distill tốt nhất, và các vị trí của MOPD trong pipeline."
+      ],
+      "pre": "Chương 3 (OPD), Chương 4 (reverse KL), Chương 5 (IcePop), U7 (RL’s Razor).",
+      "next": "Các case study 7–10 (MiMo & GLM-5, Nemotron, DeepSeek, Kimi), các bài A1–A6, bài capstone."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Nhiều teachers tạo nguồn supervision bổ sung, nhưng capability integration còn cần objective, observable conditioning, capacity, coverage và budget. Chương này nối hard routing với pooling, self anchors và protocol đánh giá per-domain/joint-task; không định nghĩa mọi MOPD bằng một local loss duy nhất.",
+      "learn": [
+        "Viết integration contract có domain populations, effective loss weights và regression constraints.",
+        "Phân biệt hard prompt routing, probability pooling, mean losses và whole-response source selection.",
+        "Giải thích teacher complementarity, oracle coverage và actual student transfer.",
+        "Tách frozen/previous/EMA/live Self teacher cùng phạm vi preservation.",
+        "Phân biệt integration từng domain với composition trên một joint task, và giữ đúng input/evaluation protocol."
+      ],
+      "pre": "Chương3–5; KD1–KD5, OD1–OD3 và TM1/TM2 đọc theo nhánh cần dùng.",
+      "next": "MI1–MI3, các case studies7–10 và MR3–MR14."
+    }
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "Dù công thức giống nhau, MOPD được triển khai với hai <i>mục đích</i> khác nhau — và đây là trục phân loại quan trọng nhất:",
+    "new": "Một trục phân loại hữu ích là vị trí và mục đích của integration stage trong pipeline. Final consolidation và intermediate restoration là hai cách bố trí; bản thân vị trí chưa chứng minh đạt retention hay mọi domain cùng tăng."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      5,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "Đặt MOPD làm <b>bước cuối cùng</b> của post-training để gộp năng lực từ nhiều teacher chuyên biệt vào một mô hình. Dùng bởi <b>MiMo-V2-Flash, GLM-5, DeepSeek-V4, Kimi K3</b>.",
+    "new": "Một integration stage cuối post-training có mục tiêu hợp nhất supervision từ specialists. Các case studies MiMo/GLM/DeepSeek/Kimi được khóa học đối chiếu theo reports tương ứng; mức thành công phải đọc bằng per-domain metrics."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      5,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Chèn MOPD <b>xen giữa</b> các giai đoạn RL, như một điểm \"tái neo\" chống quên trước khi chuyên biệt hoá tiếp. Dùng bởi <b>Nemotron-Cascade 2</b>.",
+    "new": "Một restoration stage giữa các phases có thể tái tiếp xúc với teacher targets trước khi chuyên biệt hóa tiếp. Nemotron là case study trong khóa; lịch preservation và task evaluation vẫn cần được ghi rõ."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "name"
+    ],
+    "old": "MOPD — OPD với teacher chọn theo prompt",
+    "new": "Một nhánh sampled-token MOPD với hard prompt routing"
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "tex"
+    ],
+    "old": "\\hat{A}_{i,t}=\\operatorname{sg}\\!\\left[\\log\\dfrac{\\pi_{\\text{teacher}_{\\,\\tau(x)}}(y_{i,t}\\mid x,y_{i,<t})}{\\pi_{\\text{student}}(y_{i,t}\\mid x,y_{i,<t})}\\right],\\qquad \\tau:\\;x\\mapsto\\{1,\\dots,K\\}",
+    "new": "\\widehat A_{i,t}=\\operatorname{sg}\\!\\left[\\log q_{\\tau(x_i)}(y_{i,t}|h_{i,t})-\\log p_{\\bar\\theta}(y_{i,t}|h_{i,t})\\right],\\qquad \\tau:x\\mapsto\\{1,\\ldots,K\\}."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "read"
+    ],
+    "old": [
+      {
+        "s": "\\tau(x)",
+        "d": "Hàm định tuyến: gửi prompt $x$ tới teacher chuyên biệt phù hợp (theo domain/năng lực)."
+      },
+      {
+        "s": "\\pi_{\\text{teacher}_{\\,\\tau(x)}}",
+        "d": "Teacher được router chọn cho prompt; tính phù hợp cần kiểm trên supervision/transfer, không được bảo đảm chỉ từ benchmark rank."
+      },
+      {
+        "s": "K",
+        "d": "Số teacher (vd Kimi K3 dùng 9 = 3 domain × 3 mức nỗ lực; DeepSeek-V4 dùng 10+)."
+      }
+    ],
+    "new": [
+      {
+        "s": "\\tau(x)",
+        "d": "Một hard routing rule chọn teacher theo prompt/domain trong variant đang minh họa; teacher identity chưa tự thành input của student."
+      },
+      {
+        "s": "q_{\\tau(x)}",
+        "d": "Teacher score cho đúng sampled action và prefix; confidence hoặc benchmark rank chưa bảo đảm target đáng tin tại state này."
+      },
+      {
+        "s": "p_{\\bar\\theta}",
+        "d": "Student snapshot dùng tạo frozen coefficient của update; version/refresh rule phải khớp recipe."
+      },
+      {
+        "s": "K",
+        "d": "Số teachers trong pool, chưa đo complementary coverage hoặc guarantee transfer."
+      }
+    ]
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "whole"
+    ],
+    "old": "Công thức minh họa sampled-token OPD với hard prompt routing. Pool nhiều domain có thể cung cấp các tín hiệu bổ sung; các thiết kế soft pooling, sparse/full losses hoặc router theo token cần công thức riêng. Nó không bảo đảm mọi capability được hấp thụ cùng lúc.",
+    "new": "Đây là coefficient của một sampled-token local surrogate trên logged prefixes. Full sequence-KL derivative có thể cần occupancy/reward-to-go terms; clipping, correction và reductions cần đặc tả riêng. Soft pooling hoặc learned routing cần objective/graph khác."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      12,
+      "origin"
+    ],
+    "old": "Mở rộng hiển nhiên của OPD (Chương 3). Các báo cáo khác nhau cả teacher pool, pipeline và estimator. Công thức này mô tả họ sampled-token; DeepSeek-V4 tối ưu full-vocabulary KL, còn Kimi K3 clip tín hiệu và điều kiện student theo effort.",
+    "new": "Ma et al. trình bày hard-routed MOPD với policy-gradient và sparse top-k implementations; MiMo report mô tả OPD kết hợp outcome reward. Đọc formulas theo local/sequence assumptions ở KD2/OD1, không suy chỉ thay advantage là đủ giữ đúng mọi RL trainer."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      13,
+      "prompt"
+    ],
+    "old": "<p>Mỗi prompt có một <code>domain</code>; teacher tương ứng cho log-prob theo token. Hãy tính advantage OPD cho từng domain — cùng một student nhưng \"gia sư\" khác nhau tuỳ prompt.</p>",
+    "new": "<p>Mỗi domain chọn một teacher và có các selected-token log-prob records tại prefixes tương ứng. Tính teacher-minus-student coefficients; nêu rõ vì sao NumPy arithmetic chưa thực hiện stop-gradient hoặc training.</p>"
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      13,
+      "explain"
+    ],
+    "old": "Ví dụ này minh họa hard prompt routing: prompt toán nhận scores từ teacher toán, prompt code từ teacher code. NumPy chỉ tính hệ số số học, không có autograd graph. Trong trainer, cần đặc tả snapshot/detach, mask và surrogate; soft pooling hoặc routing ở cấp khác cần công thức riêng. Đây không phải toàn bộ khác biệt của mọi MOPD implementation so với một teacher.",
+    "new": "Hard routing chọn teacher tương ứng cho records của domain. Mỗi teacher/student pair phải cùng action/prefix, event space và snapshots. Các arrays là selected log-probs qua positions, không phải một PMF chung. NumPy không có autograd; trainer cần graph, detach, behavior correction, masks và denominator riêng. Pooling hoặc router học được chưa được cài trong ví dụ này."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Lời giải của MOPD: biến <b>checkpoint mạnh nhất của từng năng lực thành một teacher</b>, rồi cho student hấp thụ tất cả cùng lúc bằng OPD. On-policy sampling giúp supervision bám các prefix student gặp, nhưng không ràng buộc update luôn gần initialization hay bảo đảm ít quên. Cần đo retention và độ dịch chuyển phân phối theo từng domain (Bài U7, MR8).",
+    "new": "Một thiết kế MOPD giữ specialists thành teacher snapshots rồi thử tích hợp supervision trên prompt mixture. On-policy prefixes giúp teacher feedback theo states learner ghé, nhưng không ràng buộc mọi update gần initialization hoặc bảo đảm giữ mọi skill. Cần đo domain coverage, retention và novel joint-task behavior; common lineage cũng chưa bảo đảm teacher distributions còn gần nhau sau chuyên biệt hóa."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      20,
+      "x"
+    ],
+    "old": "Một Self teacher có thể được thiết kế là frozen student snapshot để regularize trên những prefixes được chấm. Nếu source chưa nói rõ lịch cập nhật, không tự coi snapshot, EMA và live student là một cơ chế. Với cùng weights/input/mode, live student matching chính distribution hiện tại có local KL và gradient bằng0; nó không tạo lực kéo về initialization. KD4 giải thích điều kiện này; retention vẫn phải được đo.",
+    "new": "Teacher Self cần chỉ rõ checkpoint và update rule. Frozen initialization, previous-policy snapshot, parameter EMA và live current student là những references khác nhau. Với cùng weights/input/mode, live student matching chính distribution hiện tại cho local KL và matching gradient0 tại point ấy. EMA có thể dần bám actor mới nên không là fixed anchor tới initialization; preservation còn phụ thuộc queried domains/states."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      28,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "MiMo-V2-Flash, GLM-5, DeepSeek-V4, Kimi K3: MOPD là bước cuối cùng, gộp mọi năng lực chuyên biệt hoặc phục hồi những gì đã quên qua các giai đoạn RL nối tiếp.",
+    "new": "Các case studies final consolidation đặt mục tiêu hợp nhất specialists. Success và regressions cần đọc theo từng benchmark; vị trí cuối pipeline chưa có nghĩa giữ mọi peak capability."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      28,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Nemotron-Cascade 2: chèn MOPD giữa các giai đoạn chuyên môn hoá như một lần \"neo lại\", với ba teacher: toán (chính checkpoint SFT), RLHF, và multi-domain RL.",
+    "new": "Intermediate restoration là một stage được bố trí trước specialization tiếp. Teacher snapshots, domain mix và preservation suite quyết định nó neo hành vi nào; không mặc định là bảo hiểm chống quên."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      31,
+      "items",
+      0
+    ],
+    "old": "<b>Tăng số lượng và kích cỡ teacher:</b> DeepSeek-V4 cho thấy hơn 10 teacher nghìn tỉ tham số là khả thi với hạ tầng phù hợp; lợi ích của mỗi teacher thêm vào còn tăng hay bão hoà thì chưa rõ.",
+    "new": "<b>Scaling pool:</b> teacher count lớn tăng lựa chọn supervision và hạ tầng cần phục vụ. Lợi ích của mỗi teacher thêm vào phải đo bằng complementary coverage, transfer và cost; không suy tăngK tự tạo tốt hơn."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      33,
+      "x"
+    ],
+    "old": "Các case study frontier trình bày tiềm năng capability integration, nhưng Open-MOPD (08/2026) quan sát khoảng cách lớn so với oracle ngay cả khi đã có oracle routing; nguyên nhân chủ yếu trong benchmark đó là lệch ngân sách token, tốc độ hội tụ và stale reward. Những nghiên cứu tiếp theo xem teacher reliability, optimizer update và teacher-target construction như các trục thiết kế độc lập.",
+    "new": "Open-MOPD khảo sát capability imbalance trong một benchmark có oracle routing, phân tích token share, tiến bộ khác nhau và stale feedback. Những kết quả này giúp đặt diagnostic/ablation, chưa xác nhận một bottleneck phổ quát. Các nghiên cứu về reliability, optimizer update và target construction là các trục cần đánh giá tách biệt."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      37,
+      "items"
+    ],
+    "old": [
+      "MOPD thử tích hợp supervision từ nhiều teachers; coverage, capacity, routing, budget và shared optimization quyết định khả năng giữ các capabilities.",
+      "Định tuyến teacher thường theo prompt: mỗi prompt đi với một teacher, việc tổng hợp nhiều teacher diễn ra ngầm qua việc trộn dữ liệu.",
+      "Self teacher cần ghi weights/context/mode và lịch frozen, EMA hay live; không suy lịch chưa công bố hoặc bảo đảm retention.",
+      "Mục tiêu phân phối lý tưởng $\\alpha\\mathbb E[R]-D_{KL}(\\pi\\Vert\\pi_T)$ có nghiệm chuẩn hóa $\\pi_T e^{\\alpha R}$ khi reward/teacher cố định và support phù hợp; đây không phải bảo đảm cho mọi clipped immediate-token implementation.",
+      "Teacher mạnh nhất chưa chắc distill tốt nhất; MOPD có thể đặt ở cuối pipeline (hợp nhất) hoặc giữa pipeline (ổn định)."
+    ],
+    "new": [
+      "MOPD là tổ chức supervision từ nhiều teachers; objective, routing, conditioning và budgets cần được viết rõ.",
+      "Hard routing, arithmetic/geometric targets và whole-response mixtures có laws/gradients khác nhau. Widget chỉ so fixed-prefix targets.",
+      "Frozen/previous/EMA/live Self references có contracts khác; retention phải đo trên đúng domains/states.",
+      "Teacher rank, error complementarity, oracle-output coverage và actual student transfer là các quantities riêng; MI2 cung cấp finite fixture.",
+      "MI1 giải multi-task trade-off; MI3 tách per-domain integration với composition và hidden-route information. Báo task vector và constraints cùng mixed loss."
+    ]
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      38,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      },
+      {
+        "t": "MiMo-V2-Flash Technical Report · Table 7 và §4.4 Eq.5–9",
+        "u": "https://arxiv.org/html/2601.02780v2"
+      },
+      {
+        "t": "Yumo Xu — tổng hợp case studies MOPD (bài viết, 2026)",
+        "u": "https://yumoxu.notion.site/multi-teacher-on-policy-distillation"
+      },
+      {
+        "t": "Năm báo cáo frontier 2026: MiMo-V2-Flash, GLM-5, Nemotron-Cascade 2, DeepSeek-V4, Kimi K3"
+      },
+      {
+        "t": "Agarwal et al. — GKD (nền on-policy distillation)",
+        "u": "https://arxiv.org/abs/2306.13649"
+      }
+    ],
+    "new": [
+      {
+        "t": "Ma et al. · MOPD pipeline và algorithm §3",
+        "u": "https://arxiv.org/html/2606.30406v1"
+      },
+      {
+        "t": "MiMo-V2-Flash §4.4 và Table7, empirical per-task results",
+        "u": "https://arxiv.org/html/2601.02780v2"
+      },
+      {
+        "t": "Sener & Koltun · Multi-task/Pareto foundations",
+        "u": "https://proceedings.neurips.cc/paper/2018/hash/432aca3a1e345e339f35a30c8f65edce-Abstract.html"
+      },
+      {
+        "t": "Dietterich · Ensemble error diversity background",
+        "u": "https://web.engr.oregonstate.edu/~tgd/publications/mcs-ensembles.pdf"
+      },
+      {
+        "t": "Lake & Baroni · Compositional-generalization evaluation background",
+        "u": "https://arxiv.org/abs/1711.00350"
+      }
+    ]
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      47,
+      "qs",
+      0,
+      "exp"
+    ],
+    "old": "Paper MOPD nhấn mạnh đây không phải ensemble theo từng token.",
+    "new": "Đây là hard prompt-routing protocol của case study MiMo. Nó khác arithmetic/geometric pooling; tên MOPD không buộc mọi implementation chọn cùng rule."
+  },
+  {
+    "lesson_id": "mopd",
+    "path": [
+      "blocks",
+      47,
+      "qs",
+      3
+    ],
+    "old": {
+      "q": "Mô hình nào đặt MOPD ở GIỮA pipeline thay vì cuối?",
+      "opts": [
+        "MiMo-V2-Flash",
+        "GLM-5",
+        "Nemotron-Cascade 2",
+        "DeepSeek-V4"
+      ],
+      "a": 2,
+      "exp": "Nemotron-Cascade 2 dùng MOPD như bước ổn định xen giữa các giai đoạn RL. Bốn mô hình còn lại đặt MOPD ở cuối để hợp nhất năng lực."
+    },
+    "new": {
+      "q": "Self teacher nào tự giữ nguyên initialization distribution qua mọi updates?",
+      "opts": [
+        "Parameter EMA bất kỳ",
+        "Live current student",
+        "Một initialization snapshot frozen với same scoring contract",
+        "Mọi previous-policy snapshot"
+      ],
+      "a": 2,
+      "exp": "Frozen snapshot giữ reference weights; preservation ngoài queried states vẫn phải đo. EMA/previous/live references di động hoặc có signal khác."
+    }
+  },
+  {
+    "lesson_id": "mr8",
+    "path": [
+      "blocks",
+      3,
+      "tex"
+    ],
+    "old": "F=\\frac{1}{D-1}\\sum_{d=1}^{D-1}\\left(\\max_{t\\ge d}R_{t,d}-R_{D,d}\\right)",
+    "new": "F=\\frac1{D-1}\\sum_{d=1}^{D-1}\\left(\\max_{d\\le t\\le D}R_{t,d}-R_{D,d}\\right),\\qquad D>1."
+  },
+  {
+    "lesson_id": "mr8",
+    "path": [
+      "blocks",
+      3,
+      "read",
+      1,
+      "d"
+    ],
+    "old": "Mốc tốt nhất từng đạt trước khi kết thúc training.",
+    "new": "Cực đại trên phases từ lúc học domain d tới final D, theo convention của metric này."
+  },
+  {
+    "lesson_id": "mr8",
+    "path": [
+      "blocks",
+      3,
+      "whole"
+    ],
+    "old": "Đo khoảng cách từ đỉnh hiệu năng từng domain tới cuối huấn luyện.",
+    "new": "Peak-to-final forgetting dùng một mốc khác score ngay sau học. Nó không đồng nhất negative backward transfer; cần D>1, higher-is-better metrics và task-order/evaluation protocol rõ."
+  },
+  {
+    "lesson_id": "mr9",
+    "path": [
+      "blocks",
+      2,
+      "items",
+      3
+    ],
+    "old": "Dùng paired resampling theo cùng prompt IDs; bootstrap theo task, không chỉ theo từng response độc lập.",
+    "new": "Dùng paired resampling theo cùng problem IDs trong mỗi task; ghi task weights. Nếu còn suy ra population của tasks, đó là một tầng sampling/uncertainty khác cần protocol riêng."
+  },
+  {
+    "lesson_id": "u-razor",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Bài này trả lời một câu hỏi rất thực tế: làm sao dạy mô hình điều mới mà không làm nó quên điều cũ? Câu trả lời — \"đi càng gần mô hình gốc càng ít quên, đo bằng KL trên dữ liệu mới\" — là nền lý thuyết cho việc vì sao on-policy distillation, RL và LoRA đều hấp dẫn khi hợp nhất nhiều năng lực.",
+    "new": "RL’s Razor nghiên cứu liên hệ giữa forgetting, data distribution và KL trong các settings được phân tích. KL trên dữ liệu mới có thể là diagnostic hữu ích, nhưng giữ skill cũ hoặc joint capability cần đúng evaluation population; không suy mọi on-policy/LoRA recipe đều ít quên."
+  },
+  {
+    "lesson_id": "u-razor",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Hiểu định luật quên theo KL trên dữ liệu nhiệm vụ mới.",
+      "Giải thích vì sao RL on-policy tự nhiên chọn lời giải KL thấp.",
+      "Dùng KL làm công cụ theo dõi mức quên khi fine-tune."
+    ],
+    "new": [
+      "Đọc định nghĩa KL và forgetting cùng assumptions/population của study.",
+      "Phân biệt explanation về optimization/data với universal algorithm guarantee.",
+      "Thiết kế retention evaluation bên cạnh KL diagnostic."
+    ]
+  },
+  {
+    "lesson_id": "u-razor",
+    "path": [
+      "blocks",
+      14,
+      "items"
+    ],
+    "old": [
+      "Ở cùng độ chính xác nhiệm vụ mới, RL quên ít hơn SFT; mức quên được dự đoán bởi KL tới mô hình gốc trên dữ liệu nhiệm vụ mới.",
+      "RL on-policy tự nhiên chọn lời giải gần mô hình gốc; SFT trên phân phối KL tối thiểu còn quên ít hơn cả RL — yếu tố quyết định là KL.",
+      "Thực tế: theo dõi KL trên prompt nhiệm vụ mới, chọn checkpoint KL thấp, ưu tiên dữ liệu on-policy hoặc LoRA khi mục tiêu là không quên."
+    ],
+    "new": [
+      "Study báo các comparisons RL/SFT và liên hệ KL–forgetting trong settings của tác giả; đó chưa là định luật cho mọi model/task.",
+      "Data distribution, initialization, objective và optimization ảnh hưởng vị trí nghiệm; on-policy không tự là hard trust region tới initialization.",
+      "Dùng KL diagnostic cùng old-task retention, per-domain regressions và matched-budget evaluation. LoRA hoặc snapshot/EMA schedule cần được kiểm theo recipe cụ thể."
+    ]
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      0
+    ],
+    "old": "Càng nhiều giai đoạn và môi trường RL, năng lực càng dễ trôi: RLVR làm ngắn chuỗi suy luận, RLHF đánh đổi khả năng làm theo chỉ dẫn.",
+    "new": "Capability drift cần đọc theo tasks, phases và protocol cụ thể; không có quy luật mọi RLVR rút ngắn reasoning hoặc mọi RLHF làm hại instruction following."
+  },
+  {
+    "lesson_id": "nemotron",
+    "path": [
+      "blocks",
+      25,
+      "items",
+      3
+    ],
+    "old": "MOPD đạt mức teacher trên AIME25 trong khoảng 30 bước, nhờ tín hiệu dày và vì đây là phục hồi chứ không phải khám phá.",
+    "new": "Bài mô tả learning curve và restoration trong report; step count của case study chưa chứng minh causal explanation về signal density hay guarantee hội tụ cho hệ khác."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      2
+    ],
+    "old": "Sinh lại rollout bị ngắt từ đầu làm dữ liệu lệch về câu ngắn — mô phỏng cho thấy độ dài trung bình giảm khoảng 20%.",
+    "new": "Discard/restart có thể tạo length-selection bias khi failure/completion phụ thuộc độ dài và policy lọc đã chọn. Toy minh họa cơ chế đó; tỷ lệ20% không phải effect size phổ quát hoặc kết quả model được tái lập trong repo."
+  },
+  {
+    "lesson_id": "deepseek",
+    "path": [
+      "blocks",
+      28,
+      "items",
+      3
+    ],
+    "old": "WAL theo token giữ nguyên danh tính của mẫu; với agent, log quỹ đạo sandbox cho phép phát lại môi trường một cách tất định.",
+    "new": "WAL giúp giữ sample identity và resume. Với agent, replay còn cần external state, tool responses, side effects và idempotency contract; một log đơn thuần chưa bảo đảm môi trường tất định."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      24,
+      "items",
+      1
+    ],
+    "old": "MOPD của Kimi hợp nhất cả năng lực lẫn chính sách dùng compute lúc suy luận.",
+    "new": "Recipe có mục tiêu tích hợp domain và effort behaviors; cần student-visible effort contract cùng quality–budget evaluation để xác nhận mức chuyển giao."
+  },
+  {
+    "lesson_id": "kimi",
+    "path": [
+      "blocks",
+      24,
+      "items",
+      4
+    ],
+    "old": "Top-k không giúp rõ ràng; tín hiệu tại token được lấy mẫu đã đủ — đo trước khi chọn cách phức tạp hơn.",
+    "new": "Kết quả top-k và sampled-token supervision được báo theo setup của case study; không suy sampled feedback đủ cho mọi teacher pool, tail event hoặc deployment requirement."
+  }
+]
