@@ -1,0 +1,210 @@
+{
+  "rf-moving-objectives": {
+    "num": "RF1",
+    "short": "Moving Objectives & Gradient Contracts",
+    "title": "Gradient của Moving Objectives: Teacher, Router, Occupancy & Stop-gradient",
+    "lede": "Xác định hàm đang tối ưu và đường đạo hàm trước khi so teacher mixtures, privileged modules hoặc CSD.",
+    "pre": "B7/F3, MR2, MR4 và KD2/KD5; MR12/MR14 là các ứng dụng tiếp theo.",
+    "next": "MR2, MR4, MR12 và MR14.",
+    "learn": [
+      "Khai triển student, router-weight, teacher-construction và outer occupancy derivatives.",
+      "Phân biệt frozen snapshots, live targets, full gradients và intentional semi-gradients.",
+      "Suy fixed-factorized pair-loss gradient và đọc detached surrogate/normalization đúng scope."
+    ],
+    "lab": "moving_objectives.py",
+    "refs": [
+      [
+        "GKD v3 · self-generated states and divergence objectives",
+        "https://arxiv.org/abs/2306.13649v3"
+      ],
+      [
+        "PromptSD v1 · privileged context and soft prompts",
+        "https://arxiv.org/abs/2607.18293v1"
+      ],
+      [
+        "CSD · Algorithm1 and Appendix Code1",
+        "https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf"
+      ]
+    ],
+    "summary": [
+      "Same forward scalar không quyết định backward; graph, snapshots và normalization là một phần recipe.",
+      "Local weight/teacher paths khác outer state-occupancy derivative.",
+      "Frozen weights có thể xử lý changed contexts; finite derivative identity chưa là task-quality evidence."
+    ],
+    "studio": [
+      "Giải thích same loss2 nhưng full/detached gradients−.5/0 bằng router-only toy.",
+      "Suy chain rule và factorized-pair derivative, nêu convention làm variance gradient có factor2.",
+      "Viết graph/snapshot audit card cho method có privileged teacher và student-dependent routing."
+    ],
+    "quiz": [
+      {
+        "q": "Hai implementations cùng forward loss ở một point có buộc cùng gradient?",
+        "opts": [
+          "Không; computational dependencies/detach có thể khác",
+          "Có",
+          "Có nếu same optimizer",
+          "Có nếu cùng dataset"
+        ],
+        "a": 0,
+        "exp": "Derivative cần biết hàm/graph quanh point, không chỉ scalar value tại point."
+      },
+      {
+        "q": "Trong L=Σw_kℓ_k với w_k phụ thuộcθ, full derivative thêm gì ngoài Σw_k∇ℓ_k?",
+        "opts": [
+          "Không gì",
+          "Σℓ_k∇w_k",
+          "Chỉ occupancy",
+          "Chỉ weight decay"
+        ],
+        "a": 1,
+        "exp": "Đây là local router-weight product rule; outer data-law term còn riêng."
+      },
+      {
+        "q": "Teacher module fit từ θ₀ rồi freeze có mặc định live hypergradient theo current θ?",
+        "opts": [
+          "Có",
+          "Chỉ cần soft prompt",
+          "Không; cần explicitly linked bilevel objective",
+          "Có nếu data on-policy"
+        ],
+        "a": 2,
+        "exp": "Snapshot history không là current computational dependency."
+      },
+      {
+        "q": "a=b fixed, L=.5Σa_i a_j(e_i−e_j)². Gradient theo e_i?",
+        "opts": [
+          "a_i(e_i−μ)",
+          "e_i²",
+          "0 luôn",
+          "2a_i(e_i−μ)"
+        ],
+        "a": 3,
+        "exp": "L=Var_a(e) theo convention này. Paper surrogate có thể chọn scale khác nên phải record normalization."
+      },
+      {
+        "q": "Finite differences cho intentionally detached weights phải giữ gì?",
+        "opts": [
+          "Giữ snapshots được detach trong surrogate cần kiểm",
+          "Recompute mọi weights bằng mọi giá",
+          "Bỏ student logits",
+          "Chỉ giữ optimizer seed"
+        ],
+        "a": 0,
+        "exp": "Recomputing detached quantities đạo hàm một hàm khác."
+      },
+      {
+        "q": "Frozen backbone + privileged input khác có giữ hidden states nguyên?",
+        "opts": [
+          "Có",
+          "Không; input/context vẫn đổi computation",
+          "Chỉ cần same layers",
+          "Có nếu learning rate0"
+        ],
+        "a": 1,
+        "exp": "No parameter update không đồng nghĩa no feature change."
+      }
+    ]
+  },
+  "rf-collective-credit": {
+    "num": "RF2",
+    "short": "Collective Credit & Joint Policies",
+    "title": "Nền tảng Collective RL: Joint Likelihood, Counterfactual Credit & Baseline Leakage",
+    "lede": "Từ shared policy và global reward tới một gradient có causal information set, action masks và off-policy law rõ ràng.",
+    "pre": "R3/R4, PG3/PG5 và MR15; conditional probability/B2.",
+    "next": "MR15, MR9 và SY1/SY2.",
+    "learn": [
+      "Dẫn xuất score sum cho causal joint trajectories dùng shared parameters.",
+      "Tính exact raw/counterfactual gradient moments và phản ví dụ sequential baseline leakage.",
+      "Phân biệt action masks với frozen computations và joint-return importance ratios với local surrogates."
+    ],
+    "lab": "collective_credit.py",
+    "refs": [
+      [
+        "Foerster et al. · COMA v3",
+        "https://arxiv.org/abs/1705.08926v3"
+      ],
+      [
+        "Avalon-M1 · RLCR technical report, selected methodology/results sections",
+        "https://www.gr.inc/avalonm1.pdf"
+      ]
+    ],
+    "summary": [
+      "Shared parameters vẫn cần scores của mọi trainable policy action theo causal factorization.",
+      "Counterfactual baseline cancellation cần conditional action independence; other-agent outputs có thể là descendants.",
+      "Global reward, local clipping, joint return evaluation và practical credit variance là các questions khác nhau."
+    ],
+    "studio": [
+      "Giải thích team return nhân sum scores và vì sao message viết/đọc có action roles khác.",
+      "Tính Bernoulli gradient.25, raw variance3/16, perfect-Q baseline variance1/32 và joint-IS.25.",
+      "Lập causal baseline/action/behavior card cho sequential agents, nêu descendant leakage và limits của finite toy."
+    ],
+    "quiz": [
+      {
+        "q": "Sharedθ cho causal team policy: raw return gradient dùng scores nào?",
+        "opts": [
+          "Chỉ CEO",
+          "Chỉ agent cuối",
+          "Sum scores của mọi trainable policy action theo factorization",
+          "Không cần scores"
+        ],
+        "a": 2,
+        "exp": "Environment factors không chứa explicitθ trong assumptions; log joint policy likelihood cộng các action log probabilities."
+      },
+      {
+        "q": "A,B iid Bernoulli(p),sharedlogit,R=AB. dJ/dz tạip=.5?",
+        "opts": [
+          ".5",
+          "0",
+          "1",
+          ".25"
+        ],
+        "a": 3,
+        "exp": "J=p² nên dJ/dz=2p²(1−p)=.25."
+      },
+      {
+        "q": "Perfect-Q counterfactual toy có variance1/32 thay raw3/16. Có chứng minh mọi COMA application giảmvariance?",
+        "opts": [
+          "Không; critic/design/causal assumptions và regime có thể đổi",
+          "Có",
+          "Có nếu shared model",
+          "Có nếu team lớn"
+        ],
+        "a": 0,
+        "exp": "Finite fixture có exact Q và simultaneous independent actions; practical result cần evidence riêng."
+      },
+      {
+        "q": "A~Bernoulli(p),B=A,R=A; baselineB trong scoreA cho gì?",
+        "opts": [
+          "Unbiased luôn",
+          "Estimator0, khác truep(1−p)",
+          "Truegradient tăng",
+          "Không ảnh hưởng"
+        ],
+        "a": 1,
+        "exp": "B là descendant nên baseline phụ thuộc A; detach không xóa statistical leakage."
+      },
+      {
+        "q": "Tool output là observation, zero direct policy loss: có freeze context representations?",
+        "opts": [
+          "Có",
+          "Chỉ freeze mọi embeddings",
+          "Không; later action loss vẫn có thể backprop qua processing context",
+          "Luôn no gradients toàn model"
+        ],
+        "a": 2,
+        "exp": "Direct action-score mask khác differentiable computation/parameter sharing."
+      },
+      {
+        "q": "Behaviorp=.25,targetp=.5,R=AB: dùng jointIS so chỉ agentA ratio cho return?",
+        "opts": [
+          ".125/.25",
+          ".5/.5",
+          "0/0",
+          ".25/.125"
+        ],
+        "a": 3,
+        "exp": "Pbehavior(11)=1/16; joint ratio4 cho.25, single ratio2 cho.125. Đây là complete-support return evaluation toy."
+      }
+    ]
+  }
+}

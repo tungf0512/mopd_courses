@@ -1,0 +1,8 @@
+{
+  "snapshot": "v5-mr-research-foundations-2026-12-09",
+  "html_sha256": "b63b322540977629060f05937226eaa42c17b6641046e58b0c691c2a2c0beb73",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED"
+}

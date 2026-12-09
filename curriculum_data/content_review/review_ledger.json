@@ -7191,7 +7191,7 @@
     "prose_words_before": 651,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 651,
-    "instructional_words_after": 1165,
+    "instructional_words_after": 1508,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7211,6 +7211,10 @@
     "chapter_three_update": {
       "snapshot": "v5-chapter-three-opd-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 0
     }
   },
   {
@@ -7226,7 +7230,7 @@
     "prose_words_before": 310,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 310,
-    "instructional_words_after": 1068,
+    "instructional_words_after": 1339,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7246,6 +7250,10 @@
     "chapter_three_update": {
       "snapshot": "v5-chapter-three-opd-2026-12-09",
       "guarded_edits": 1
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 2
     }
   },
   {
@@ -7265,7 +7273,7 @@
     "prose_words_before": 326,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 326,
-    "instructional_words_after": 1340,
+    "instructional_words_after": 1626,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7292,6 +7300,10 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 0
     }
   },
   {
@@ -7311,7 +7323,7 @@
     "prose_words_before": 238,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 238,
-    "instructional_words_after": 1254,
+    "instructional_words_after": 1618,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7339,6 +7351,10 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 3
     }
   },
   {
@@ -7354,7 +7370,7 @@
     "prose_words_before": 200,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 200,
-    "instructional_words_after": 1047,
+    "instructional_words_after": 1291,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7364,6 +7380,10 @@
     },
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
+      "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
     }
   },
@@ -7380,7 +7400,7 @@
     "prose_words_before": 226,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 226,
-    "instructional_words_after": 1004,
+    "instructional_words_after": 1258,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7391,6 +7411,10 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 1
     }
   },
   {
@@ -7406,7 +7430,7 @@
     "prose_words_before": 224,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 224,
-    "instructional_words_after": 1194,
+    "instructional_words_after": 1445,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7432,6 +7456,10 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 2
     }
   },
   {
@@ -7447,7 +7475,7 @@
     "prose_words_before": 158,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 158,
-    "instructional_words_after": 1696,
+    "instructional_words_after": 1966,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7484,6 +7512,10 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 0
     }
   },
   {
@@ -7499,7 +7531,7 @@
     "prose_words_before": 279,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 279,
-    "instructional_words_after": 1770,
+    "instructional_words_after": 2038,
     "expanded": true,
     "correction_count": 1,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7545,6 +7577,10 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 2
     }
   },
   {
@@ -7560,7 +7596,7 @@
     "prose_words_before": 369,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 369,
-    "instructional_words_after": 1768,
+    "instructional_words_after": 2031,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7595,6 +7631,10 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 0
     }
   },
   {
@@ -7610,7 +7650,7 @@
     "prose_words_before": 278,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 278,
-    "instructional_words_after": 1224,
+    "instructional_words_after": 1476,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7624,6 +7664,10 @@
     },
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
+      "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
     }
   },
@@ -7640,7 +7684,7 @@
     "prose_words_before": 467,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 467,
-    "instructional_words_after": 1037,
+    "instructional_words_after": 1286,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7651,6 +7695,10 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 1
     }
   },
   {
@@ -7670,7 +7718,7 @@
     "prose_words_before": 539,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 539,
-    "instructional_words_after": 1120,
+    "instructional_words_after": 1357,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7688,6 +7736,10 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 4
     }
   },
   {
@@ -7703,12 +7755,16 @@
     "prose_words_before": 488,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 488,
-    "instructional_words_after": 943,
+    "instructional_words_after": 1186,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_three_update": {
       "snapshot": "v5-chapter-three-opd-2026-12-09",
+      "guarded_edits": 1
+    },
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 1
     }
   },
@@ -7725,9 +7781,41 @@
     "prose_words_before": 2649,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 2649,
-    "instructional_words_after": 2649,
-    "expanded": false,
+    "instructional_words_after": 3060,
+    "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 10
+    }
+  },
+  {
+    "id": "rf-moving-objectives",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1073,
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "rf-collective-credit",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1121,
+    "mr_research_update": {
+      "snapshot": "v5-mr-research-foundations-2026-12-09",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
   }
 ]

@@ -1,0 +1,106 @@
+{
+  "snapshot": "v5-mr-research-foundations-2026-12-09",
+  "sources": [
+    {
+      "url": "https://proceedings.mlr.press/v15/ross11a.html",
+      "reviewed": "PMLR abstract and publication metadata; not a new full-proof audit.",
+      "use": "MR1 no-regret imitation background. Conditional-hazard example derived independently; no general LLM convergence claim."
+    },
+    {
+      "url": "https://arxiv.org/abs/2306.13649v3",
+      "reviewed": "Abstract/metadata on self-generated student states and divergence objectives.",
+      "use": "MR1/MR2 and RF1 background; duplicated ambiguous DeepMind reference replaced with primary versioned paper."
+    },
+    {
+      "url": "https://arxiv.org/abs/2608.19098v1",
+      "reviewed": "Abstract/metadata; oracle-routing setup and budget/convergence/reward-staleness findings.",
+      "use": "MR3 scope of source-reported headroom; denominator/controller examples are independent fixtures."
+    },
+    {
+      "url": "https://arxiv.org/abs/2609.02548v1",
+      "reviewed": "Abstract: self-anchors, answer-verified teacher feedback and privileged combined context for EMA self-teacher.",
+      "use": "MR4 distinguishes method plumbing from generic convex teacher mixture. No full algorithm/code audit claim."
+    },
+    {
+      "url": "https://arxiv.org/html/2609.23697v4",
+      "reviewed": "Selected full-text sections3.1/3.2, AppendixA.4 aggregation, B.4/B.5 and Algorithm2; abstract/version metadata.",
+      "use": "MR4 frozen calibration/candidate support/detach and geometric log-target; fixed-state graph dependence must not be invented."
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.08398v1",
+      "reviewed": "Abstract/metadata on optimizer-aware candidate and Euclidean nearest feasible update.",
+      "use": "MR5 first-order projection scope. Smoothness finite-step bound and quadratic counterexample independently derived."
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.02179v1",
+      "reviewed": "Abstract/metadata on reduction/Adam/numerics/top-k factors in tested teacher/student settings.",
+      "use": "Existing MR5 source scope retained; no replication or universal conflict claim."
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.10460v2",
+      "reviewed": "Abstract/metadata on teacher-minus-base changes, composition and routed/phased protocols.",
+      "use": "MR6 delta versus endpoint terminology; duplicate logit-delta calculation independent of paper experiments."
+    },
+    {
+      "url": "https://aclanthology.org/2025.findings-acl.419/",
+      "reviewed": "Primary ACL page/title/metadata; not full contextual mapping implementation.",
+      "use": "Existing MR7 citation retained; no claim to verify complete algorithm."
+    },
+    {
+      "url": "https://arxiv.org/abs/2504.11426",
+      "reviewed": "Primary abstract/metadata on dual-space projection and alignment.",
+      "use": "MR7 bridge taxonomy background, not exact universal cross-tokenizer likelihood map."
+    },
+    {
+      "url": "https://arxiv.org/abs/2605.21699v2",
+      "reviewed": "Abstract/metadata, v2 dated07Nov2026; vocabulary projection and optional refinement.",
+      "use": "MR7 version pin; text-event/preimage example independently constructed."
+    },
+    {
+      "url": "https://arxiv.org/html/2607.18293v1",
+      "reviewed": "Selected full-text4.1 teacher construction and appendix passages labelled Hyperparameters / Two-phase instantiation (frozen teacher); abstract/metadata.",
+      "use": "MR12 frozen base/soft-prompt snapshots distinguished from live jointly trained modules; no full code audit."
+    },
+    {
+      "url": "https://arxiv.org/html/2607.07050v6",
+      "reviewed": "Abstract, selected intervention taxonomy/support-union/loss-shaping sections and matched-report context.",
+      "use": "MR13 causal-contributor/recall scope. Full/restricted forward and generalized sparse-reverse derivatives in new lab are independent toys, not paper restricted-JSD implementation."
+    },
+    {
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/1bfc9f74afa91b9b8add5a97a97001a1-Paper-Conference.pdf",
+      "reviewed": "Selected Eq7–8, Algorithm1 and Appendix Code1; not entire supplementary experiments or upstream repository.",
+      "use": "MR14/RF1 relative-logit factorization and detached surrogate interpretation. Record scale convention; do not call a surrogate scalar a variance value or infer a source bug from factor2."
+    },
+    {
+      "url": "https://arxiv.org/abs/1705.08926v3",
+      "reviewed": "Abstract/metadata; AAAI page returned challenge, so use primary arXiv alternative.",
+      "use": "RF2 COMA context. Bernoulli raw/counterfactual moments and sequential descendant counterexample independently derived, not empirical COMA evaluation."
+    },
+    {
+      "url": "https://www.gr.inc/avalonm1.pdf",
+      "reviewed": "Selected methodology2.2.1/2.2.2, matched-token and derived-latency results, safety/oversight5.1/5.3.1; PDF explicitly under revision.",
+      "use": "MR15 report scope, action mask and finite-group GKPO formula. Independent algebra is not empirical replication; release availability and whole upstream code not audited."
+    },
+    {
+      "url": "https://arxiv.org/abs/2604.00626v5",
+      "reviewed": "Abstract/metadata of distillation survey.",
+      "use": "Context for existing method map; not a substitute for source equations or evidence of full survey review."
+    }
+  ],
+  "independently_derived_examples": [
+    "Conditional-hazard product and recovery distinction; no terminal-failure claim from average expert error",
+    "Router L=σθ*1+(1−σθ)*3 at0 has value2, full derivative−.5, detached derivative0",
+    "Headroom denominator sensitivity .08/.1=.8 versus .08/.05=1.6",
+    "Smoothness finite-step bound and tangent quadratic loss increase.5α²",
+    "Duplicated logit delta changes binary probability2/3 to.8 under sum",
+    "Decoded text event mass.5 versus canonical path mass.3",
+    "Zero-success binomial upper bound1−.05^(1/100)≈.0295 under iid fixed-event calls",
+    "Frozen equal-logit attention output1 changes to4 after adding context value10",
+    "Outside-support gradients depend on three normalization graphs; sparse reverse fixture is not restricted JSD",
+    "Factorized pair value.74 and fixed-weight gradient(.76,−.72,−.04); weak-bridge graph counterexample",
+    "Bernoulli collective mean.25/raw variance3/16/counterfactual variance1/32; descendant baseline0 versus true.25",
+    "Complete-support return evaluation jointIS.25 versus one-agent ratio.125",
+    "Finite-group GKPO zero mean, shift invariance, bounds and centered log-return limit"
+  ],
+  "verification_limits": "HTML build, static source/algebra/authoring review only. No tests, lab execution, stochastic simulation, browser rendering, model training/inference or empirical replication. Abstract-only sources are not claimed as full-paper/code verification."
+}

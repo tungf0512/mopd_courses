@@ -4,9 +4,11 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **256 trang nội dung**, bộ đếm **254 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
+Bản v5 hiện có **258 trang nội dung**, bộ đếm **256 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 
 Đợt rà soát Chương 11 nối 26 bài chính/liên quan, mở rộng 14 bài và thêm **SY1–SY2** về retention evidence và selection validity. Làm sâu decision map, reward–KL gap identity, margins/uncertainty, holdout/search/stopping contracts và capstone artifacts. [Bản đồ cập nhật](docs/CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
+
+Đợt rà **MR1–MR15** làm sâu cả 15 bài, thêm **RF1–RF2** về moving-objective gradients và collective credit, 42 câu quiz mới cùng 5 lab Python. Làm rõ teacher/router detach, finite-step constraints, support normalization, CSD và joint-policy/GKPO. [Bản đồ cập nhật](docs/MR_RESEARCH_FOUNDATIONS_AUDIT.md).
 
 Đợt rà soát Chương 10 nối 30 bài chính/liên quan, mở rộng 17 bài và thêm **KC1–KC3** về effort/budgets, clipped-gradient contracts và partial rollouts. Sửa effort/controller guarantees, scalar clip so gradient/update, all-K eligibility và scope top-k evidence. [Bản đồ cập nhật](docs/CHAPTER_TEN_KIMI_AUDIT.md).
 

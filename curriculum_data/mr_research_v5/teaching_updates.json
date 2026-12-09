@@ -1,0 +1,441 @@
+{
+  "quiz_additions": {
+    "mr1": [
+      {
+        "q": "Công thức P(không lỗi)=(1−ε)^T cần ε được hiểu thế nào trong constant-hazard model?",
+        "opts": [
+          "Xác suất lỗi tại mỗi bước conditional on chưa lỗi trước đó",
+          "Chỉ là expert-state error trung bình",
+          "Terminal failure rate luôn",
+          "Bất kỳ training loss nào"
+        ],
+        "a": 0,
+        "exp": "Chain rule dùng conditional hazards. Average expert-state disagreement chưa xác định learner trajectory law."
+      },
+      {
+        "q": "Expert gán action recovery đúng tại learner prefix có bảo đảm cứu mọi episode?",
+        "opts": [
+          "Có, vì on-policy",
+          "Không; có thể irreversible state, expert error hoặc action/privilege mismatch",
+          "Có nếu teacher lớn",
+          "Chỉ cần thêm temperature"
+        ],
+        "a": 1,
+        "exp": "Coverage đúng state giúp hỏi đúng vấn đề nhưng không tạo khả năng recovery hoặc expert access vốn không tồn tại."
+      }
+    ],
+    "mr2": [
+      {
+        "q": "w=σ(θ), L=w·1+(1−w)·3, θ=0. Full/detached-weight derivatives?",
+        "opts": [
+          "0/0",
+          "2/2",
+          "−.5/0",
+          ".5/−.5"
+        ],
+        "a": 2,
+        "exp": "Forward bằng2; derivative qua router là w(1−w)(1−3)=−.5. Cả component losses hằng nên detached derivative0."
+      },
+      {
+        "q": "Teacher chỉ dùng frozen weights/reference tại fixed prefix. Có tự xuất hiện student-parameter gradient qua teacher weights?",
+        "opts": [
+          "Có, vì prefix từng do student sinh",
+          "Có, vì gọi là MOPD",
+          "Luôn có hypergradient",
+          "Không; cần actual computational dependency, outer occupancy là term khác"
+        ],
+        "a": 3,
+        "exp": "Source của fixed data không tạo pathwise derivative qua discrete stored tokens. Snapshot fitting và current live dependency phải tách."
+      }
+    ],
+    "mr3": [
+      {
+        "q": "B=50,O=50.05,S=50.08 cho normalized headroom bao nhiêu?",
+        "opts": [
+          "1.6",
+          ".8",
+          "Không thể lớn hơn1",
+          ".03"
+        ],
+        "a": 0,
+        "exp": "(.08)/(.05)=1.6. Ratio không là probability hoặc universal bounded recovery fraction."
+      },
+      {
+        "q": "Re-score old rollouts bằng reward version mới có làm chúng on-policy với current student?",
+        "opts": [
+          "Có",
+          "Không; behavior law không được refresh bởi reward scoring",
+          "Chỉ cần same prompt",
+          "Có nếu cache còn"
+        ],
+        "a": 1,
+        "exp": "Rollout distribution, teacher labels và reward versions là clocks khác nhau."
+      }
+    ],
+    "mr4": [
+      {
+        "q": "Teacher giải đúng từ prompt gốc. Có suy mọi target tại student-corrupted prefix đúng?",
+        "opts": [
+          "Có",
+          "Có nếu dùng convex mixture",
+          "Không; answer eligibility khác prefix teaching quality",
+          "Có nếu entropy thấp"
+        ],
+        "a": 2,
+        "exp": "Verifier final answer không kiểm mọi counterfactual continuation tại learner states."
+      },
+      {
+        "q": "TrustMOPD displacement nên đọc thế nào?",
+        "opts": [
+          "Xác suất next token đúng đã calibrated luôn",
+          "Đảm bảo best transfer teacher",
+          "Student uncertainty chính xác",
+          "Reference-relative proxy với calibration/assumptions của method"
+        ],
+        "a": 3,
+        "exp": "Magnitude/calibration là operational reliability signal, không tự là correctness probability."
+      }
+    ],
+    "mr5": [
+      {
+        "q": "L=x+.5(x²+y²), tại gốc bướcΔ=(0,α). g·Δ=0 thì loss đổi thế nào?",
+        "opts": [
+          "Tăng .5α² khi α≠0",
+          "Bằng0 luôn",
+          "Giảm α",
+          "Không tính được"
+        ],
+        "a": 0,
+        "exp": "Linear constraint thỏa nhưng second-order term dương. First-order feasibility chưa bảo đảm finite-step descent."
+      },
+      {
+        "q": "L-smooth với L>0, g·u<0, Δ=αu. Điều kiện đủ từ descent lemma?",
+        "opts": [
+          "Mọi α>0",
+          "0≤α≤−2g·u/(L||u||²), trong valid smooth region",
+          "Chỉ g·u≤0",
+          "α=L"
+        ],
+        "a": 1,
+        "exp": "Bound gồm curvature và step size, áp cho loss/region được giả định, không tự cho accuracy/held-out reward."
+      }
+    ],
+    "mr6": [
+      {
+        "q": "Base binary uniform, delta=(log2,0). Duplicate identical delta rồi sum cho token1 probability?",
+        "opts": [
+          "2/3",
+          ".5",
+          ".8",
+          "1"
+        ],
+        "a": 2,
+        "exp": "Sum làm odds2²=4, probability4/5. Không có independent teacher information mới."
+      },
+      {
+        "q": "Có thể đồng nhất sum logit deltas với sum parameter deltas của neural networks?",
+        "opts": [
+          "Có do chain rule",
+          "Có nếu shapes bằng",
+          "Luôn đúng ở mọi inputs",
+          "Không nói chung; network nonlinear và cần coordinate/base alignment"
+        ],
+        "a": 3,
+        "exp": "Parameter correspondence và common lineage là thêm assumptions; logit-space toy chưa chứng minh parameter-space composition."
+      }
+    ],
+    "mr7": [
+      {
+        "q": "Hai teacher token paths cùng decode “ab”, masses.3/.2. Canonical-path mass và text-event mass?",
+        "opts": [
+          ".3/.5 nếu canonical là path đầu",
+          ".5/.3",
+          ".3/.3 luôn",
+          ".2/1"
+        ],
+        "a": 0,
+        "exp": "Text event cộng xác suất các preimage paths; canonical encoding chỉ chọn một path trong toy."
+      },
+      {
+        "q": "Decode rồi re-encode có tự tạo exact tokenwise KL giữa vocabularies?",
+        "opts": [
+          "Có",
+          "Không; phải định nghĩa events, alignment/projection và normalization",
+          "Chỉ cần cùng text",
+          "Có nếu vocabulary sizes bằng"
+        ],
+        "a": 1,
+        "exp": "Different segmentations, termination và tokenizer normalization đổi conditional events."
+      }
+    ],
+    "mr8": [
+      {
+        "q": "Weights giữ nguyên, evaluator parser đổi và score giảm. Kết luận nào hợp lệ?",
+        "opts": [
+          "Chắc chắn catastrophic forgetting",
+          "Chắc model gain",
+          "Cần tách evaluator drift khỏi model change bằng frozen/no-update controls",
+          "Không cần version parser"
+        ],
+        "a": 2,
+        "exp": "Measurement pipeline đổi có thể làm score đổi dù model không update; deployment contract vẫn quyết định regression có ý nghĩa gì."
+      },
+      {
+        "q": "Replay cùng prompts nhưng labels từ teacher version mới có bảo toàn original supervision?",
+        "opts": [
+          "Có",
+          "Chỉ cần domain giống",
+          "Có nếu cùng seed",
+          "Không; label source/version và replay law đã có thể đổi"
+        ],
+        "a": 3,
+        "exp": "Prompt identity chưa bảo toàn learner prefixes, targets hoặc effective objective."
+      }
+    ],
+    "mr9": [
+      {
+        "q": "Paired difference variance có term nào quyết định lợi ích covariance?",
+        "opts": [
+          "−2Cov(X,Y)",
+          "+2Cov(X,Y)",
+          "Không có covariance",
+          "Luôn bằng0"
+        ],
+        "a": 0,
+        "exp": "Var(X−Y)=VarX+VarY−2Cov. Pairing giữ design/dependence; variance reduction không vô điều kiện."
+      },
+      {
+        "q": "Methods khác architecture/lengths nên không match mọi cost axis. Cách so rõ nhất?",
+        "opts": [
+          "Bỏ cost khó match",
+          "Chọn primary budget constraint theo estimand và report các axes còn lại",
+          "Gọi equal responses là equal compute",
+          "Chỉ report best score"
+        ],
+        "a": 1,
+        "exp": "Fixed tokens và fixed wall-clock là questions khác nhau; teacher/input/scored tokens cũng cần minh bạch."
+      }
+    ],
+    "mr10": [
+      {
+        "q": "Một finite-gradient oracle pass có đủ chứng minh held-out quality gain?",
+        "opts": [
+          "Có",
+          "Có nếu công thức mới",
+          "Không; nó chỉ kiểm một tầng correctness dưới assumptions",
+          "Có nếu dùng full vocabulary"
+        ],
+        "a": 2,
+        "exp": "Implementation fidelity, training effect và independent outcomes nằm ở các tầng evidence khác nhau."
+      },
+      {
+        "q": "Recipe ghép ba components nên có gì trước experiment?",
+        "opts": [
+          "Chỉ tên mới",
+          "Chỉ best checkpoint",
+          "Bỏ negative cases",
+          "Mechanism prediction, falsifier, baseline, budget và regression margins"
+        ],
+        "a": 3,
+        "exp": "Một claim có thể bị bác bỏ giúp phân biệt đúng idea/implementation với selection sau kết quả."
+      }
+    ],
+    "mr11": [
+      {
+        "q": "0successes/100 independent identical calls, one-sided95% binomial upper bound q xấp xỉ?",
+        "opts": [
+          ".0295",
+          "0",
+          ".95",
+          "1/100 chính xác"
+        ],
+        "a": 0,
+        "exp": "1−.05^(1/100)≈.0295. Bound cần fixed event/sampler và iid assumptions, không là posterior statement."
+      },
+      {
+        "q": "Unbiased q̂ có làm logq̂ unbiased?",
+        "opts": [
+          "Có do log đơn điệu",
+          "Không; nonlinearity và zero-count vấn đề cần estimator assumptions",
+          "Có nếu q nhỏ",
+          "Có sau mọi smoothing"
+        ],
+        "a": 1,
+        "exp": "Smoothing tránh log0 nhưng đổi estimator; Jensen/nonlinearity không cho unbiased log likelihood tự động."
+      }
+    ],
+    "mr12": [
+      {
+        "q": "Frozen attention weights, equal-logit values0/2 cho1. Thêm privileged value10 với equal logits cho?",
+        "opts": [
+          "1 vẫn nguyên",
+          "10",
+          "4",
+          "6"
+        ],
+        "a": 2,
+        "exp": "Frozen weights vẫn xử lý context khác: mean(0,2,10)=4. Features không cố định chỉ vì parameters frozen."
+      },
+      {
+        "q": "Module fit từ θ₀ một lần rồi freeze. Current student update có mặc định hypergradient qua lịch sử fitting?",
+        "opts": [
+          "Có",
+          "Chỉ cần cùng architecture",
+          "Có nếu prompt mềm",
+          "Không; bilevel dependency là objective/graph khác phải chỉ định"
+        ],
+        "a": 3,
+        "exp": "Two-stage snapshot contract khác jointly optimized live module."
+      }
+    ],
+    "mr13": [
+      {
+        "q": "Teacher top1 singleton, cả student/teacher normalize chỉ trên support đó. Outside logit derivative?",
+        "opts": [
+          "0 trong restricted graph này",
+          "Luôn p_j",
+          "p_j−q_j full",
+          "Luôn negative"
+        ],
+        "a": 0,
+        "exp": "Singleton PMFs đều1 và objective0; full-softmax graph khác có thể cho outside derivative khác0."
+      },
+      {
+        "q": "High retained teacher mass có đủ chứng nhận same decision gradient?",
+        "opts": [
+          "Có",
+          "Không; cần objective, normalization và student-relative decision coordinates",
+          "Có nếu top32",
+          "Có nếu loss thấp"
+        ],
+        "a": 1,
+        "exp": "Retained mass không xác định local derivative graph hoặc coverage của token quyết định."
+      }
+    ],
+    "mr14": [
+      {
+        "q": "Positive full softmax ở T: relative logits có thể khôi phục từ PMF thế nào?",
+        "opts": [
+          "Không thể",
+          "z_i=p_i luôn",
+          "z_i−z_j=T(logp_i−logp_j)",
+          "Chỉ cần common offset"
+        ],
+        "a": 2,
+        "exp": "Full probabilities giữ relative logits; common additive offset là gauge freedom."
+      },
+      {
+        "q": "Connected pair graph nhưng bridge weightγ→0: small loss có tự control mọi relative error đều tốt?",
+        "opts": [
+          "Có do connected",
+          "Có nếu zero-loss nullspace chỉ constants",
+          "Loss luôn lớn",
+          "Không; quantitative control còn phụ thuộc weights/connectivity strength"
+        ],
+        "a": 3,
+        "exp": "Toy e=(0,0,1) cho lossγ trên chain nhưng PMF discrepancy không đổi. Zero-loss identity khác robust small-loss bound."
+      }
+    ],
+    "mr15": [
+      {
+        "q": "Finite K,β>0, A=(Ksoftmax(βR)−1)/β. Group mean và β→0 limit?",
+        "opts": [
+          "Mean0,limit R−mean(R)",
+          "Mean1,limit0",
+          "MeanR,limit∞",
+          "Mean0,limit raw wealth"
+        ],
+        "a": 0,
+        "exp": "Softmax sums1 nên meanA0; Taylor quanhβ0 cho centered log-returns."
+      },
+      {
+        "q": "Baseline là output agent khác nhưng output đó echo action hiện tại. Có tự action-independent?",
+        "opts": [
+          "Có vì different agent",
+          "Không; descendant có thể phụ thuộc action và làm score-baseline cancellation sai",
+          "Có vì shared reward",
+          "Có nếu detach"
+        ],
+        "a": 1,
+        "exp": "Detach không sửa statistical dependence. RF2 toy A~Bernoulli,B=A,R=A cho estimated0 khác truep(1−p)."
+      }
+    ]
+  },
+  "studio_updates": {
+    "mr1": [
+      "Giải thích conditional hazard khác average expert-state disagreement và terminal failure như thế nào.",
+      "Tự suy P(no error) từ chain rule, rồi thay constant hazards bằng ε₁,…,ε_T; thêm một recovery case.",
+      "Thiết kế comparison BC/interactive KD có state coverage, expert privileges, teacher errors và irreversible failures rõ ràng."
+    ],
+    "mr2": [
+      "Vẽ ba local derivative paths và outer occupancy term; giải thích frozen snapshot khác live module.",
+      "Tính router-only loss2 và derivatives−.5/0; nêu reference finite differences cho mỗi contract.",
+      "Viết computational-graph card cho một MOPD recipe có router, target refresh và stored rollouts; chốt claims nào cần training evidence."
+    ],
+    "mr3": [
+      "Giải thích tại sao normalized headroom không phải probability và token-share không phải update-share.",
+      "Tính H=.8 rồi1.6 khi oracle estimate đổi; giải thích denominator0 và uncertainty dependence.",
+      "Lập budget/controller ledger có primary constraint, generated/scored/input tokens, reward/rollout/label clocks và raw capability vector."
+    ],
+    "mr4": [
+      "Giải thích routing, answer verification và prefix-level teaching utility bằng một corrupted-prefix example.",
+      "Tính accepted-set precision với teacher base rate thay đổi; đối chiếu với displacement proxy không có correctness calibration.",
+      "Thiết kế reliability audit có empty-eligible fallback, source versions, privileged inputs và held-out student outcomes."
+    ],
+    "mr5": [
+      "Giải thích first-order constraint chưa bảo đảm finite-step descent bằng tangent direction.",
+      "Suy step-size bound từ smoothness và tính loss.5α² của quadratic counterexample.",
+      "Lập update audit từ gradient qua optimizer/projection/decay/precision tới final displacement và independent retention evidence."
+    ],
+    "mr6": [
+      "Giải thích endpoint knowledge khác teacher-minus-base displacement và hai không gian logit/parameter.",
+      "Tính2/3 so.8 khi duplicate delta được mean/sum; thử opposite/zero deltas.",
+      "Thiết kế endpoint/delta comparison có lineage/coordinate checks, multiplicity/scale controls, domain routing và same-budget outcomes."
+    ],
+    "mr7": [
+      "Giải thích canonical token path khác decoded-string event bằng hai segmentation của “ab”.",
+      "Cộng preimage masses.3+.2 và nêu assumptions để path likelihood bằng text likelihood.",
+      "Viết cross-tokenizer contract cho Unicode, whitespace, EOS, projection fitting data và both-model token costs."
+    ],
+    "mr8": [
+      "Giải thích model forgetting, evaluator drift và deployment parser regression bằng frozen-checkpoint case.",
+      "Xây timeline prompt/state/teacher-label versions để chỉ ra replay giống prompts vẫn đổi objective.",
+      "Thiết kế continual-learning evaluation có acquisition/retention margins, no-update control, rare-state coverage và replay cost."
+    ],
+    "mr9": [
+      "Giải thích pairing giữ dependence nhưng không luôn giảm variance, và prompt counts khác training seeds.",
+      "Suy Var(X−Y) rồi so covariance dương/âm; chọn primary budget cho một unequal-length comparison.",
+      "Viết evidence ledger có units/clusters, selection history, teacher eligibility, raw/headroom scores và campaign cost."
+    ],
+    "mr10": [
+      "Giải thích một recipe combination cần mechanism/falsifier để trở thành research hypothesis.",
+      "Xây evidence ladder từ equation/graph tới finite oracle, fixed batch, ablation và independent outcomes.",
+      "Viết proposal card cho support restoration có primary budget, baseline, falsifier, unacceptable recall loss và negative-result interpretation."
+    ],
+    "mr11": [
+      "Giải thích 0 observed samples khác q=0 và raw PMF khác API sampling law.",
+      "Suy zero-success bound1−α^(1/n), tính.0295 và nêu vì sao cached repeats phá iid model.",
+      "Chọn objective khả thi cho sample-only teacher, ghi event, likelihood access, smoothing, query cost và what remains unidentified."
+    ],
+    "mr12": [
+      "Giải thích frozen parameters không giữ hidden features cố định khi privileged context đổi.",
+      "Tính attention means1/4 rồi vẽ graph cho fit-once module so với jointly trained module.",
+      "Viết field visibility/refresh card và ablation privileged-feedback quality mà giữ student deployment input hợp lệ."
+    ],
+    "mr13": [
+      "Giải thích retained mass và decision-gradient fidelity bằng ba normalization graphs khác nhau.",
+      "Tính outside derivatives.2995/.3/0 ở toy rồi chỉ ra generalized sparse reverse case khác restricted-JSD paper.",
+      "Thiết kế matched support intervention có recall/false-call costs, restored-token provenance, same-budget và causal-scope limits."
+    ],
+    "mr14": [
+      "Giải thích softmax common-offset invariance và tại sao full PMF vẫn biết relative logits.",
+      "Suy factorized pair value/gradient; so variance convention, detached surrogate và weak-bridge counterexample.",
+      "Viết CSD reproduction contract có source algorithm/code version, weights/detach/scale, support graph và held-out decision metrics."
+    ],
+    "mr15": [
+      "Giải thích joint shared-policy scores, observation masks và sequential baseline leakage.",
+      "Suy GKPO group mean/bounds/β→0 limit và two-agent joint importance-ratio counterexample.",
+      "Thiết kế collective-reward evidence card có role/behavior provenance, cost/latency axes, reward scope và separate oversight outcomes."
+    ]
+  }
+}

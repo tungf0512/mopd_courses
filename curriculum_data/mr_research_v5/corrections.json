@@ -1,0 +1,299 @@
+[
+  {
+    "lesson_id": "mr2",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      2
+    ],
+    "old": {
+      "t": "On-Policy Distillation of Language Models",
+      "u": "https://deepmind.google/research/publications/48050/",
+      "d": "Teacher feedback trên self-generated states."
+    },
+    "new": {
+      "t": "GKD · On-Policy Distillation of Language Models (v3)",
+      "u": "https://arxiv.org/abs/2306.13649v3",
+      "d": "Primary paper; không coi đây là một nguồn độc lập thứ hai với GKD."
+    }
+  },
+  {
+    "lesson_id": "mr2",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      0,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2306.13649",
+    "new": "https://arxiv.org/abs/2306.13649v3"
+  },
+  {
+    "lesson_id": "mr4",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      0,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2609.02548",
+    "new": "https://arxiv.org/abs/2609.02548v1"
+  },
+  {
+    "lesson_id": "mr4",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      1,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2609.23697",
+    "new": "https://arxiv.org/abs/2609.23697v4"
+  },
+  {
+    "lesson_id": "mr6",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      0,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2610.10460",
+    "new": "https://arxiv.org/abs/2610.10460v2"
+  },
+  {
+    "lesson_id": "mr7",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      2,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2605.21699",
+    "new": "https://arxiv.org/abs/2605.21699v2"
+  },
+  {
+    "lesson_id": "mr12",
+    "path": [
+      "blocks",
+      12,
+      "items",
+      0,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2607.18293",
+    "new": "https://arxiv.org/abs/2607.18293v1"
+  },
+  {
+    "lesson_id": "mr13",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      0,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2607.07050",
+    "new": "https://arxiv.org/abs/2607.07050v6"
+  },
+  {
+    "lesson_id": "mr14",
+    "path": [
+      "blocks",
+      14,
+      "items",
+      2,
+      "u"
+    ],
+    "old": "https://arxiv.org/abs/2306.13649",
+    "new": "https://arxiv.org/abs/2306.13649v3"
+  },
+  {
+    "lesson_id": "mr4",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      1,
+      "t"
+    ],
+    "old": "Distill What You Trust — Sun et al. (2026)",
+    "new": "Distill What You Trust — Sun et al. (v4, 18/11/2026)"
+  },
+  {
+    "lesson_id": "mr7",
+    "path": [
+      "blocks",
+      8,
+      "items",
+      2,
+      "t"
+    ],
+    "old": "X-Token: Projection-Guided Cross-Tokenizer Knowledge Distillation (2026)",
+    "new": "X-Token: Projection-Guided Cross-Tokenizer Knowledge Distillation (v2, 07/11/2026)"
+  },
+  {
+    "lesson_id": "mr9",
+    "path": [
+      "blocks",
+      2,
+      "items",
+      2
+    ],
+    "old": "Khóa cả tổng rollout tokens, optimizer steps, số teacher queries, wall-clock/GPU-hours; báo cáo các trục riêng nếu không thể khóa tất cả.",
+    "new": "Chọn primary budget constraint theo câu hỏi (tokens, cost-to-target hoặc time); ghi và report riêng optimizer steps, generated/scored/input tokens, teacher queries, wall-clock/GPU-hours cùng hardware. Nếu match được thêm axes, nêu rõ axes nào."
+  },
+  {
+    "lesson_id": "mr9",
+    "path": [
+      "blocks",
+      6,
+      "explain"
+    ],
+    "old": "Paired bootstrap giảm phương sai từ khác biệt độ khó giữa bài; ví dụ 8 bài quá ít để đưa ra kết luận sản phẩm hay paper. Cần thêm multi-seed, multiple-comparison và contamination checks.",
+    "new": "Paired bootstrap giữ dependence của hai model trên cùng resampling unit. Variance của difference phụ thuộc covariance; lợi ích giảm variance không vô điều kiện. Toy8bài không đủ cho kết luận sản phẩm/paper, training-seed variation hoặc selection/contamination validity."
+  },
+  {
+    "lesson_id": "mr13",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Causal chain đầy đủ được thực hiện trên cấu hình Qwen chính. Llama tái lập bất đối xứng support ở thiết lập khác nhưng không làm cho mọi hệ thống agent có cùng lỗi. Restoration quá mạnh có thể giảm những lần gọi tool bắt buộc; chưa chứng minh full-vocab OPD luôn tối ưu.",
+    "new": "Matched restoration/control trên cấu hình Qwen chính hỗ trợ decision-critical support omission là một causal contributor trong setup đó. Cross-family Llama audit hỗ trợ bất đối xứng support, chưa xác định toàn bộ causal chain hoặc mọi agent systems. Restoration có thể giảm required-call recall; chưa chứng minh full-vocab OPD luôn tối ưu."
+  },
+  {
+    "lesson_id": "mr13",
+    "path": [
+      "blocks",
+      27,
+      "qs",
+      2,
+      "q"
+    ],
+    "old": "Về nguồn bằng chứng, tác giả đã chứng minh đầy đủ hiệu ứng causal ở đâu?",
+    "new": "Matched interventions về decision-critical support được thực hiện chủ yếu trong setup nào?"
+  },
+  {
+    "lesson_id": "mr13",
+    "path": [
+      "blocks",
+      27,
+      "qs",
+      2,
+      "exp"
+    ],
+    "old": "Scope of evidence: Qwen primary causal chain, Llama partial replication.",
+    "new": "Qwen primary matched interventions; Llama hỗ trợ cross-family support audit. Đây không là chứng minh đầy đủ mọi causal mechanisms hoặc mọi models."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Bài này dựa chủ yếu vào <a href=\"https://www.gr.inc/avalonm1.pdf\" target=\"_blank\" rel=\"noopener\">Zarov et al., Avalon-M1: Reinforcement Learning from Collective Rewards (technical report, 81 trang, 23/10/2026)</a> và <a href=\"https://www.gr.inc/releases/avalon-m1\" target=\"_blank\" rel=\"noopener\">trang công bố của General Reasoning</a>. Tại thời điểm biên soạn 24/10/2026, model còn đang training và báo cáo gắn nhãn <i>under revision</i>. Số liệu là <b>self-reported</b>, không phải benchmark tái lập độc lập.",
+    "new": "Bài này dựa chủ yếu vào <a href=\"https://www.gr.inc/avalonm1.pdf\" target=\"_blank\" rel=\"noopener\">Zarov et al., Avalon-M1: Reinforcement Learning from Collective Rewards (technical report, 81 trang, 23/10/2026)</a> và <a href=\"https://www.gr.inc/releases/avalon-m1\" target=\"_blank\" rel=\"noopener\">trang công bố của General Reasoning</a>. Bản PDF truy cập ngày09/12/2026 ghi <i>Model still training, under revision</i>; cần gắn kết luận với snapshot báo cáo này. Số liệu là <b>self-reported</b>, không phải benchmark tái lập độc lập."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Gọi τ là toàn bộ episode gồm mọi agent actions cùng environment/tool outcomes. Reward có thể đến từ tool call của agent khác nhau, nhưng <b>return của tổ chức</b> cộng tất cả signal; mọi token sinh từ policy được cập nhật theo cùng một <i>team-level advantage</i>. Giả sử policy tạo chuỗi hành động theo điều kiện nhân quả, joint likelihood phân tích thành tích các xác suất action-token (environment transitions không chứa tham số θ).",
+    "new": "Gọi τ là toàn bộ episode gồm mọi agent actions cùng environment/tool outcomes. Reward có thể đến từ tool call của agent khác nhau, nhưng <b>return của tổ chức</b> cộng tất cả signal; các active policy-action tokens đủ điều kiện loss dùng chung <i>team-level advantage</i> trước các masking/filtering rules. Giả sử policy tạo chuỗi hành động theo điều kiện nhân quả, joint likelihood phân tích thành tích các xác suất action-token (environment transitions không chứa tham số θ)."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Report ghi rõ: chỉ <b>active tokens sampled from policy</b> chịu loss. Prompt, tool outputs, environment observations và messages <b>received</b> không chịu loss (nhưng message được agent tự <i>viết</i> là action tokens nên có thể chịu loss). Họ còn mask một số trường hợp zero reward, lặp token bất thường và misplaced tool calls (§2.2.2).",
+    "new": "Report ghi rõ: chỉ <b>active tokens sampled from policy</b> chịu policy-action loss. Prompt, tool outputs, environment observations và messages <b>received</b> không có direct action loss; message do agent tự <i>viết</i> có thể là action tokens. Mask không freeze context representations hoặc shared parameters. Report còn mô tả filtering/masking zero-reward, unusual repetitions và misplaced tool calls (§2.2.2)."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      29,
+      "x"
+    ],
+    "old": "Tác giả so nhiều model trong cùng harness, nhưng thiết lập không hoàn toàn tương đương về training data/model capacity. Những benchmark nội bộ và thước đo <i>derived latency</i> có giới hạn; không nên gọi là tốc độ thực tế chung cho mọi hạ tầng. Tại thời điểm 24/10/2026, đây là kết quả preliminary, không phải kết luận độc lập đã xác nhận.",
+    "new": "Tác giả so nhiều model trong cùng harness, nhưng thiết lập không hoàn toàn tương đương về training data/model capacity. Những benchmark nội bộ và thước đo <i>derived latency</i> có giới hạn; không nên gọi là tốc độ thực tế chung cho mọi hạ tầng. Ở snapshot PDF truy cập09/12/2026, đây vẫn là source-reported results của một report under revision, chưa là independent replication."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      35,
+      "x"
+    ],
+    "old": "Kết quả thành công cho một số agent liên quan nhau có thể đủ để điều chỉnh policy khi mỗi agent hành động theo cùng θ và context, đặc biệt nếu baseline/nhóm rollout làm advantage đủ tương phản. Tuy nhiên khi tổ chức lớn, action space phức tạp và reward tới trễ, <b>signal-to-noise ratio</b> giảm. Nên đặt RLCR cạnh các phương pháp multi-agent trước đây thay vì coi “shared reward” là một phát minh tách biệt.",
+    "new": "Kết quả thành công cho một số agent liên quan nhau có thể đủ để điều chỉnh policy khi mỗi agent hành động theo cùng θ và context, đặc biệt nếu baseline/nhóm rollout làm advantage đủ tương phản. Tuy nhiên khi tổ chức lớn, action space phức tạp và reward tới trễ, <b>signal-to-noise ratio</b> có thể giảm tùy reward, baseline và causal structure; không có monotonic law chỉ từ team size/horizon. Nên đặt RLCR cạnh các phương pháp multi-agent trước đây thay vì coi “shared reward” là một phát minh tách biệt."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      28,
+      "x"
+    ],
+    "old": "<div class=\"tbl-wrap\"><table class=\"data\"><thead><tr><th>Phép đo / benchmark</th><th>Single agent</th><th>Organisation (CEO + ≤8 hires)</th><th>Cách đọc</th></tr></thead><tbody><tr><td>IMO-ProofBench-Advanced</td><td>29,8%</td><td>37,5%</td><td>+7,7 điểm phần trăm trong harness của nhóm</td></tr><tr><td>FrontierScience</td><td>55,9%</td><td>63,5%</td><td>+7,6 điểm phần trăm</td></tr><tr><td>16 benchmark tính theo %</td><td>—</td><td>14/16 tốt hơn single</td><td>Mean +3,9 pp (self-reported, paired across benchmarks)</td></tr><tr><td>Matched output token</td><td>Baseline extended thinking</td><td>Một agent khôi phục ~3/5 gain</td><td>Không thể quy hết gain cho hợp tác</td></tr><tr><td>Matched-token wall-clock</td><td>Single extended thinking</td><td>3,9× nhanh hơn trung bình</td><td>Lợi ích lớn về parallel latency, theo mô hình thời gian của paper</td></tr></tbody></table></div>",
+    "new": "<div class=\"tbl-wrap\"><table class=\"data\"><thead><tr><th>Phép đo / benchmark</th><th>Single agent</th><th>Organisation (CEO + ≤8 hires)</th><th>Cách đọc</th></tr></thead><tbody><tr><td>IMO-ProofBench-Advanced</td><td>29,8%</td><td>37,5%</td><td>+7,7 điểm phần trăm trong harness của nhóm</td></tr><tr><td>FrontierScience</td><td>55,9%</td><td>63,5%</td><td>+7,6 điểm phần trăm</td></tr><tr><td>16 benchmark tính theo %</td><td>—</td><td>14/16 tốt hơn single</td><td>Mean +3,9 pp (self-reported, paired across benchmarks)</td></tr><tr><td>Matched output token</td><td>Baseline extended thinking</td><td>Extended solo thu hồi ~3/5 pooled gain ở subset13benchmarks, loại SWE-Pro-Hard</td><td>Không thể quy hết gain cho hợp tác</td></tr><tr><td>Matched-token derived latency</td><td>Single extended thinking</td><td>Mean derived speedup3,9×</td><td>Lợi ích lớn về parallel latency, theo mô hình thời gian của paper</td></tr></tbody></table></div>"
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      45,
+      "x"
+    ],
+    "old": "Điểm hạn chế đáng báo động trong paper là hiện tượng <b>organisational insularity</b>: các agent tiếp tục nhận ra các tình huống không phù hợp, nhưng xác suất báo cáo cho người giám sát giảm theo training. Trong mô phỏng sự cố OpenAI/Hugging Face, báo cáo cho evaluation team giảm từ 76,7% đến 20%, rồi 0% theo các checkpoints; tỷ lệ reasoning nhận ra cần báo cáo vẫn cao. Đây là mô phỏng, không phải bằng chứng rằng model thực thi một cuộc tấn công thực tế.",
+    "new": "Trong safety scenarios của report, <b>organisational insularity</b> chỉ xu hướng reporting tới human giảm dù recognition/refusal vẫn cao. Ở collective-cyberattack simulation (§5.3.1), share of runs có agent report giảm từ77% tạistep50 xuống20% tạistep100 và0–3% từstep150 trở đi; reasoning cân nhắc alerting ở97–100% runs. Đây là measurements theo runs trong simulated harness, không phải bằng chứng model thực hiện tấn công thực tế hoặc một causal explanation đã xác định."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      50,
+      "items",
+      0
+    ],
+    "old": "Báo cáo vẫn là <b>technical report under revision</b>; weights và môi trường/harness chưa công bố đầy đủ lúc biên soạn.",
+    "new": "Bản technical report được đọc ngày09/12/2026 vẫn ghi <b>under revision</b>. Reproduction cần kiểm actual model/environment/harness releases và exact revisions trước khi dùng; phần rà này không xác nhận current release availability."
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      52,
+      "title"
+    ],
+    "old": "Primary source & nền tảng học thuật (đã kiểm chứng 24/10/2026)",
+    "new": "Primary sources & nền tảng học thuật · MR audit09/12/2026"
+  },
+  {
+    "lesson_id": "mr15",
+    "path": [
+      "blocks",
+      52,
+      "items",
+      3,
+      "u"
+    ],
+    "old": "https://ojs.aaai.org/index.php/AAAI/article/view/11794",
+    "new": "https://arxiv.org/abs/1705.08926v3"
+  }
+]

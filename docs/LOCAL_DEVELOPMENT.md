@@ -64,14 +64,14 @@ Suite bao gồm:
 
 - Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
   bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
-- Render toàn bộ 256 trang nội dung ở desktop 1366px và mobile 390px;
+- Render toàn bộ 258 trang nội dung ở desktop 1366px và mobile 390px;
   đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
 - Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 254 bài có đủ phần giải thích và nguồn; ledger phủ 256 trang; chạy 284 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
-- Với `--live-assets`, kiểm tra mọi công thức trong 256 trang không sinh lỗi KaTeX.
+- Kiểm tra 256 bài có đủ phần giải thích và nguồn; ledger phủ 258 trang; chạy 289 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 258 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -96,7 +96,7 @@ Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` �
 
 ## Bộ đếm tiến độ đã được sửa
 
-Bộ đếm hiện có 254 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3 và SY1–SY2. Cả tử số và mẫu số dùng
+Bộ đếm hiện có 256 bài có quiz, gồm HS/LS, R5–R14, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3, SY1–SY2 và RF1–RF2. Cả tử số và mẫu số dùng
 cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
 glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
 reload và giới hạn 100% trên desktop/mobile.
@@ -186,3 +186,7 @@ Stage `chapter_ten_v5.py` chạy sau Chương9, thêm KC1–KC3 sau bài Kimi v�
 ## Rà soát Chương 11 · Synthesis và evidence
 
 Stage `chapter_eleven_v5.py` chạy sau Chương10, thêm SY1–SY2 sau bài tổng kết và trước progress registration. Prose, guarded field corrections và metadata ở `curriculum_data/chapter_eleven_v5/`; ba lab ở `labs/chapter_eleven_v5/`. Main code thay tại chỗ bằng stable finite reward–KL gap calculation; build chỉ nhúng source, không chạy statistical/model experiments. [Báo cáo và giới hạn kiểm tra](CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
+
+## Rà soát MR1–MR15 · Research foundations
+
+Stage `mr_research_v5.py` chạy sau Chương 11, làm sâu MR1–MR15 và thêm RF1–RF2 ngay sau MR15, trước progress registration. Prose, quiz, studio metadata và guarded corrections ở `curriculum_data/mr_research_v5/`; 5 lab ở `labs/mr_research_v5/`. Build chỉ nhúng source. Snapshot MR có 258 trang nội dung, 256 bài có quiz, 289 ví dụ Python nhúng và 166 lab độc lập. Đợt rà này chỉ build/kiểm tĩnh, không chạy các suite/labs/browser nêu trong hướng dẫn chung phía trên. [Báo cáo](MR_RESEARCH_FOUNDATIONS_AUDIT.md).

@@ -240,18 +240,20 @@ g7-capstone,D5,Capstone: Nghiên cứu độc lập & Nguyên lý xuyên suốt,
 summary,11,Tổng kết: từ nền tảng đến thiết kế và kiểm chứng post-training,1059,1861,True,0,REWRITTEN,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
 sy-retention-evidence,SY1,"Bằng chứng Cải thiện và Giữ Năng lực: Estimands, Noninferiority, Equivalence, Margins & Uncertainty",0,1048,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 sy-selection-validity,SY2,"Đánh giá Sau Lựa chọn: Winner’s Curse, Holdout Reuse, Multiple Comparisons, Stopping & Search Budgets",0,1077,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
-mr1,MR1,MR1 · Từ imitation learning đến policy distillation,651,1165,True,0,EXPANDED_AND_REVIEWED,,v5-rlvr-2026-12-02,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr2,MR2,MR2 · Phân phối trạng thái và hình học KL,310,1068,True,0,EXPANDED_AND_REVIEWED,,v5-rlvr-2026-12-02,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr3,MR3,MR3 · MOPD Failure Modes và ngân sách tối ưu,326,1340,True,2,CORRECTIONS_PROPOSED,v5-practice-2026-12-01,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr4,MR4,"MR4 · Teacher Reliability, Routing & Verification",238,1254,True,0,EXPANDED_AND_REVIEWED,,v5-rlvr-2026-12-02,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr5,MR5,MR5 · Gradient Conflict và Optimizer Update Conflict,200,1047,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr6,MR6,MR6 · Endpoint vs Delta Distillation,226,1004,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr7,MR7,MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation,224,1194,True,0,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr8,MR8,MR8 · Continual Learning và Capability Retention,158,1696,True,0,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,v5-rlvr-2026-12-02,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr9,MR9,"MR9 · Scientific Evaluation, Uncertainty & Reproducibility",279,1770,True,1,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,v5-rlvr-2026-12-02,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr10,MR10,MR10 · Từ một failure mode đến research paper,369,1768,True,0,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr11,MR11,MR11 · Black-Box / API-Only Distillation,278,1224,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr12,MR12,"MR12 · One Student, Many Teachers: PromptSD",467,1037,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr13,MR13,MR13 · When Top-K Misses the Decision,539,1120,True,0,EXPANDED_AND_REVIEWED,,,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr14,MR14,MR14 · Concrete Score Distillation (ICLR 2026),488,943,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-mr15,MR15,MR15 · Reinforcement Learning from Collective Rewards (Avalon-M1),2649,2649,False,0,REVIEWED_WITH_LIMITS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr1,MR1,MR1 · Từ imitation learning đến policy distillation,651,1508,True,0,EXPANDED_AND_REVIEWED,,v5-rlvr-2026-12-02,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr2,MR2,MR2 · Phân phối trạng thái và hình học KL,310,1339,True,0,EXPANDED_AND_REVIEWED,,v5-rlvr-2026-12-02,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr3,MR3,MR3 · MOPD Failure Modes và ngân sách tối ưu,326,1626,True,2,CORRECTIONS_PROPOSED,v5-practice-2026-12-01,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr4,MR4,"MR4 · Teacher Reliability, Routing & Verification",238,1618,True,0,EXPANDED_AND_REVIEWED,,v5-rlvr-2026-12-02,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr5,MR5,MR5 · Gradient Conflict và Optimizer Update Conflict,200,1291,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr6,MR6,MR6 · Endpoint vs Delta Distillation,226,1258,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr7,MR7,MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation,224,1445,True,0,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr8,MR8,MR8 · Continual Learning và Capability Retention,158,1966,True,0,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,v5-rlvr-2026-12-02,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr9,MR9,"MR9 · Scientific Evaluation, Uncertainty & Reproducibility",279,2038,True,1,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,v5-rlvr-2026-12-02,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr10,MR10,MR10 · Từ một failure mode đến research paper,369,2031,True,0,EXPANDED_AND_REVIEWED,v5-practice-2026-12-01,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr11,MR11,MR11 · Black-Box / API-Only Distillation,278,1476,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr12,MR12,"MR12 · One Student, Many Teachers: PromptSD",467,1286,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr13,MR13,MR13 · When Top-K Misses the Decision,539,1357,True,0,EXPANDED_AND_REVIEWED,,,,0,v5-distillation-foundations-2026-12-02,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr14,MR14,MR14 · Concrete Score Distillation (ICLR 2026),488,1186,True,0,EXPANDED_AND_REVIEWED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+mr15,MR15,MR15 · Reinforcement Learning from Collective Rewards (Avalon-M1),2649,3060,True,0,REVIEWED_WITH_LIMITS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+rf-moving-objectives,RF1,"Gradient của Moving Objectives: Teacher, Router, Occupancy & Stop-gradient",0,1073,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
+rf-collective-credit,RF2,"Nền tảng Collective RL: Joint Likelihood, Counterfactual Credit & Baseline Leakage",0,1121,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN

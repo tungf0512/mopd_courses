@@ -1,0 +1,26 @@
+[
+  {
+    "old": "Soft routing · trọng số Teacher A (%)",
+    "new": "Random whole-response teacher · P(A) (%)"
+  },
+  {
+    "old": "label:'Soft expected'",
+    "new": "label:'Random teacher choice · expected'"
+  },
+  {
+    "old": "Expected teacher-quality surrogate: soft = w·A + (1−w)·B;",
+    "new": "Expected quality khi random chọn một teacher cho whole response: soft = w·A + (1−w)·B; tokenwise probability mixture không tự có cùng task quality;"
+  },
+  {
+    "old": "Trọng số mỗi domain còn phụ thuộc loss-reduction, mask, batch sampling và độ khó.",
+    "new": "Các bars là coefficient shares, không là actual parameter-displacement shares. Domain weighting còn phụ thuộc loss-reduction, mask và batch sampling; gradients/optimizer quyết định update."
+  },
+  {
+    "old": "Tất cả agent tokens <b>trong cùng organisation</b>",
+    "new": "Các active policy-action tokens <b>trong cùng organisation</b>"
+  },
+  {
+    "old": "Minh họa K=3, dùng z-score; paper sử dụng K=16.",
+    "new": "Minh họa K=3 dùng z-score, std0 trả0 trong toy; không tái lập actual filtering. Report dùng K=16 và có GKPO recipe riêng."
+  }
+]

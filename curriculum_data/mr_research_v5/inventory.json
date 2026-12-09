@@ -1,0 +1,27 @@
+{
+  "snapshot": "v5-mr-research-foundations-2026-12-09",
+  "reviewed_existing_lessons": 15,
+  "expanded_existing_lessons": 15,
+  "corrected_only_existing_lessons": [],
+  "updated_navigation_pages": [],
+  "additional_existing_quiz_questions": 30,
+  "updated_existing_studio_prompts": 45,
+  "new_lesson_ids": [
+    "rf-moving-objectives",
+    "rf-collective-credit"
+  ],
+  "new_lesson_teaching_words": {
+    "rf-moving-objectives": 1073,
+    "rf-collective-credit": 1121
+  },
+  "new_quiz_questions": 12,
+  "new_studio_prompts": 6,
+  "guarded_field_edits": 26,
+  "guarded_diagram_text_edits": 6,
+  "navigation_entries": 260,
+  "content_pages": 258,
+  "quiz_lessons": 256,
+  "embedded_python_examples": 289,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 166
+}

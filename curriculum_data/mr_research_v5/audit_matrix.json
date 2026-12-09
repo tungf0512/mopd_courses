@@ -1,0 +1,288 @@
+{
+  "snapshot": "v5-mr-research-foundations-2026-12-09",
+  "scope": "All MR1–MR15. New RF1/RF2 foundations. Dependencies linked; not a fresh whole-course audit.",
+  "decisions": {
+    "expanded_in_place": "Thêm derivations, assumptions, finite examples, quiz và handcrafted studio prompts vào tất cả15bài.",
+    "corrections": "Guard old values; pin source versions and qualify source-reported causal/latency evidence."
+  },
+  "groups": [
+    {
+      "area": "MR1–MR15 · Research track",
+      "range": "15 bài hiện có, IDs mr1–mr15",
+      "lessons": [
+        {
+          "id": "mr1",
+          "chapter": "MR1",
+          "title": "MR1 · Từ imitation learning đến policy distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Những bài toán khác nhau dễ bị gọi chung là distillation",
+            "Vì sao behavior cloning có thể bị lỗi tích lũy?",
+            "Bản đồ liên hệ và giới hạn của từng phương pháp"
+          ],
+          "words_before": 1165,
+          "words_after": 1508,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Đọc mô hình tích lũy lỗi theo conditional hazard",
+            "DAgger sửa nơi hỏi expert; không tạo expert toàn năng"
+          ]
+        },
+        {
+          "id": "mr2",
+          "chapter": "MR2",
+          "title": "MR2 · Phân phối trạng thái và hình học KL",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ma trận 2×2: data distribution và divergence",
+            "Hai phát biểu phải kèm điều kiện",
+            "Worked example: giá trị KL tách được nhưng gradient chưa tách xong"
+          ],
+          "words_before": 1068,
+          "words_after": 1339,
+          "guarded_edits": 2,
+          "new_sections": [
+            "Ba đường phụ thuộc tham số cần vẽ riêng",
+            "Same forward, different update: một kiểm tra tối thiểu"
+          ]
+        },
+        {
+          "id": "mr3",
+          "chapter": "MR3",
+          "title": "MR3 · MOPD Failure Modes và ngân sách tối ưu",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Benchmark: con số có bối cảnh",
+            "Token budget là một quyết định thiết kế objective",
+            "Ba nguồn lệch cần kiểm chứng riêng"
+          ],
+          "words_before": 1340,
+          "words_after": 1626,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Normalized headroom là ratio nhạy với denominator",
+            "Controller học cái gì khi đổi ngân sách?"
+          ]
+        },
+        {
+          "id": "mr4",
+          "chapter": "MR4",
+          "title": "MR4 · Teacher Reliability, Routing & Verification",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Teacher giỏi trung bình vẫn có thể sai trên câu cụ thể",
+            "Reliability proxy ≠ correctness",
+            "Từ xác suất tin cậy đến quyết định cho phép teacher dạy"
+          ],
+          "words_before": 1254,
+          "words_after": 1618,
+          "guarded_edits": 3,
+          "new_sections": [
+            "Đọc đúng teacher plumbing trước khi so reliability",
+            "Hai kiểu quyết định dễ bị trộn"
+          ]
+        },
+        {
+          "id": "mr5",
+          "chapter": "MR5",
+          "title": "MR5 · Gradient Conflict và Optimizer Update Conflict",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Điều kiện cập nhật cho nhiều nhiệm vụ",
+            "Bốn phép so sánh bắt buộc",
+            "Độ chính xác số học là biến kiểm soát"
+          ],
+          "words_before": 1047,
+          "words_after": 1291,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Từ first-order feasibility tới một bước hữu hạn",
+            "Projection giữ candidate gần theo metric nào?"
+          ]
+        },
+        {
+          "id": "mr6",
+          "chapter": "MR6",
+          "title": "MR6 · Endpoint vs Delta Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hai loại tín hiệu",
+            "Hai thiết lập cần test tách biệt",
+            "Tính tay target và hiểu phần delta thực sự chứa gì"
+          ],
+          "words_before": 1004,
+          "words_after": 1258,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Nhân bản teacher là một phép thử aggregation",
+            "Đích cuối và displacement trả lời hai câu hỏi"
+          ]
+        },
+        {
+          "id": "mr7",
+          "chapter": "MR7",
+          "title": "MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Không gian sự kiện phải khớp",
+            "Ba họ lời giải",
+            "Worked example: từ chuỗi ký tự đến xác suất sự kiện chung"
+          ],
+          "words_before": 1194,
+          "words_after": 1445,
+          "guarded_edits": 2,
+          "new_sections": [
+            "Text event khác một canonical token path",
+            "Bridge chọn không gian so sánh và giới hạn"
+          ]
+        },
+        {
+          "id": "mr8",
+          "chapter": "MR8",
+          "title": "MR8 · Continual Learning và Capability Retention",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Stability–plasticity là vấn đề đo được",
+            "Thiết kế ablation",
+            "Retention là một ma trận, không phải một điểm trung bình"
+          ],
+          "words_before": 1696,
+          "words_after": 1966,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Phân biệt model quên với thước đo đổi",
+            "Replay bảo toàn coverage nào và evidence nào?"
+          ]
+        },
+        {
+          "id": "mr9",
+          "chapter": "MR9",
+          "title": "MR9 · Scientific Evaluation, Uncertainty & Reproducibility",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Protocol đánh giá một phương pháp MOPD",
+            "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực",
+            "Thực hành phản chứng"
+          ],
+          "words_before": 1770,
+          "words_after": 2038,
+          "guarded_edits": 2,
+          "new_sections": [
+            "Matched budget bắt đầu từ một estimand cụ thể",
+            "Pairing giữ dependence; không tự tạo thêm independent runs"
+          ]
+        },
+        {
+          "id": "mr10",
+          "chapter": "MR10",
+          "title": "MR10 · Từ một failure mode đến research paper",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba câu hỏi có thể chọn — không tự nhận novelty",
+            "Research plan — khóa quyết định trước khi nhìn kết quả",
+            "Ma trận bằng chứng và cách chấm"
+          ],
+          "words_before": 1768,
+          "words_after": 2031,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Một idea cần claim có thể sai, không chỉ tên kết hợp",
+            "Evidence ladder cho một hướng nghiên cứu"
+          ]
+        },
+        {
+          "id": "mr11",
+          "chapter": "MR11",
+          "title": "MR11 · Black-Box / API-Only Distillation",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bốn mức teacher access",
+            "Finite teacher-query budget và giới hạn thống kê",
+            "Research assignment: cost–quality frontier"
+          ],
+          "words_before": 1224,
+          "words_after": 1476,
+          "guarded_edits": 0,
+          "new_sections": [
+            "Không thấy token chưa có nghĩa teacher cho xác suất0",
+            "Estimating log-probability có thêm bias"
+          ]
+        },
+        {
+          "id": "mr12",
+          "chapter": "MR12",
+          "title": "MR12 · One Student, Many Teachers: PromptSD",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba cách trao lợi thế thông tin cho teacher",
+            "On-policy student distillation: hai giai đoạn tách bạch",
+            "Báo cáo thực nghiệm và giới hạn"
+          ],
+          "words_before": 1037,
+          "words_after": 1286,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Frozen module và frozen features là hai phát biểu khác",
+            "Audit leakage theo deployment contract"
+          ]
+        },
+        {
+          "id": "mr13",
+          "chapter": "MR13",
+          "title": "MR13 · When Top-K Misses the Decision",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Trường hợp sai: teacher top-K che mất token student đánh giá quá cao",
+            "Điểm chính trong paper: một audit có tính nhân quả nhưng giới hạn",
+            "Ba tầng can thiệp không nên đánh đồng"
+          ],
+          "words_before": 1120,
+          "words_after": 1357,
+          "guarded_edits": 4,
+          "new_sections": [
+            "Retained mass không quyết định derivative khi normalization khác",
+            "Causal evidence và trade-off cần cùng xuất hiện"
+          ]
+        },
+        {
+          "id": "mr14",
+          "chapter": "MR14",
+          "title": "MR14 · Concrete Score Distillation (ICLR 2026)",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Softmax không định danh absolute logit offset",
+            "CSD: bình phương sai lệch pairwise logit gaps",
+            "Nên so sánh ba objective nào?"
+          ],
+          "words_before": 943,
+          "words_after": 1186,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Full probabilities đã chứa relative logits",
+            "Factorization và detach quyết định phép triển khai",
+            "Zero-loss identifiability khác small-loss control"
+          ]
+        },
+        {
+          "id": "mr15",
+          "chapter": "MR15",
+          "title": "MR15 · Reinforcement Learning from Collective Rewards (Avalon-M1)",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bài toán: đào tạo một tổ chức biết làm việc cùng nhau, không chỉ một agent giỏi",
+            "Agent organisation trong Avalon-M1: shared weights, khác nhau theo context",
+            "Collective reward & trajectory joint-policy: vì sao REINFORCE dùng được?"
+          ],
+          "words_before": 2649,
+          "words_after": 3060,
+          "guarded_edits": 10,
+          "new_sections": [
+            "Joint policy gradient cần đúng causal action set",
+            "GKPO: algebra hữu hạn trước khi đọc risk claim",
+            "Gắn empirical claims với đúng comparator"
+          ]
+        }
+      ]
+    }
+  ]
+}
