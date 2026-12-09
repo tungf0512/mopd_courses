@@ -4,5 +4,6 @@
   "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
   "test_execution": "NOT_RUN",
   "lab_execution": "NOT_RUN",
-  "browser_rendering": "NOT_VERIFIED"
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-hs-ls-study-foundations-2026-12-10"
 }

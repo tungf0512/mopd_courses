@@ -1,0 +1,63 @@
+{
+  "snapshot": "v5-hs-ls-study-foundations-2026-12-10",
+  "scope": "HS/LS in-place deepening. Related mathematical/research lessons are linked, not re-audited in this snapshot.",
+  "decisions": {
+    "expanded_in_place": "Thêm mục tiêu/evidence, worked cases, source/AI provenance, memory/transfer/guidance/assessment và 14quiz; giữ IDs.",
+    "corrections": "Guard old fields; align KL worksheet with zero-probability conventions, qualify learning claims, storage and assessment design."
+  },
+  "groups": [
+    {
+      "area": "HS và LS · Học cách học",
+      "range": "2 bài hiện có, giữ IDs",
+      "lessons": [
+        {
+          "id": "learning-science",
+          "chapter": "HS",
+          "title": "Học để nghiên cứu: Feynman Technique → First Principles → Synthetic Mastery",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Ba kỹ thuật không có cùng mức độ bằng chứng",
+            "Workflow thực hành: Recall → Reconstruct → Transfer → Verify",
+            "Worked example: From GRPO to OPD to collective rewards"
+          ],
+          "words_before": 1326,
+          "words_after": 2612,
+          "guarded_edits": 5,
+          "new_sections": [
+            "Chọn đích học: biết gì, làm được gì, dùng khi nào?",
+            "Một lời giải thích tốt phải tạo được dự đoán",
+            "First principles: lập sổ claim thay vì bắt đầu từ con số0",
+            "Worked example: phân tích một claim về PPO",
+            "Synthesis cần quan hệ có nghĩa và phép kiểm có thể làm nó sai",
+            "AI trợ giúp: ghi rõ điều kiện làm được",
+            "Plan → monitor → adapt: điều chỉnh từ lỗi cụ thể"
+          ]
+        },
+        {
+          "id": "learning-science-lab",
+          "chapter": "LS",
+          "title": "Learning Science for AI Researchers — Từ đọc hiểu đến năng lực truy hồi, chuyển giao và phản chứng",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Đọc trôi chảy không phải là nhớ được hay áp dụng được",
+            "Retrieval practice: Nhớ trước khi nhìn lại",
+            "Spacing: Đặt lịch ôn có cơ sở, không giả vờ tính độ nhớ chính xác"
+          ],
+          "words_before": 1387,
+          "words_after": 2999,
+          "guarded_edits": 6,
+          "new_sections": [
+            "Encoding, tổ chức hiểu biết và retrieval là những việc liên quan nhưng khác nhau",
+            "Cognitive load phụ thuộc cả task và prior knowledge",
+            "Desirable difficulty không đồng nghĩa làm khó càng nhiều càng tốt",
+            "Spacing và interleaving phải phục vụ kỹ năng cần luyện",
+            "Feedback có một việc phải hoàn tất: đóng vòng sửa lỗi",
+            "Calibration: đo tự tin cho đúng loại dự đoán",
+            "Assessment triangle: mục tiêu, observations và interpretation phải khớp",
+            "Đọc kết quả của một learning intervention đúng phạm vi"
+          ]
+        }
+      ]
+    }
+  ]
+}

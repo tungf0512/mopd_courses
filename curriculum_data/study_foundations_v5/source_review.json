@@ -1,0 +1,65 @@
+{
+  "snapshot": "v5-hs-ls-study-foundations-2026-12-10",
+  "sources": [
+    {
+      "url": "https://doi.org/10.1007/s10648-018-9434-x",
+      "reviewed": "Publisher abstract/metadata;69effect sizes from64reports. Not a new full-paper methods audit.",
+      "use": "HS self-explanation scope; no RCT claim for named Feynman protocol or this website."
+    },
+    {
+      "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/11/soderstorm_ra_learningvsperformance.pdf",
+      "reviewed": "Selected introduction on acquisition performance versus long-term retention/transfer; not all experiments. PubMed access later encountered challenge.",
+      "use": "LS learning/performance distinction and conditional interpretation of difficulty."
+    },
+    {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16719566/",
+      "reviewed": "Abstract:839assessments/317experiments/184articles; joint spacing and retention interval dependence.",
+      "use": "Retain317experiment count and qualify heuristic schedule. No personalized optimal interval inference."
+    },
+    {
+      "url": "https://uwnxt.nationalacademies.org/read/24783/chapter/6",
+      "reviewed": "Selected chapter4 opening, metacognition/orchestration and retrieval-cue passages. Canonical host initially inaccessible; same report accessible on National Academies alternate host.",
+      "use": "Functional memory/cue background; no individual cognitive diagnosis or neural three-box claim."
+    },
+    {
+      "url": "https://doi.org/10.1207/S15326985EP3801_4",
+      "reviewed": "Primary metadata/abstract via search; publisher open failed. Introduction/abstract read at https://www.davidlewisphd.com/courses/EDD8121/readings/2003-Kalyuga_et_al.pdf .",
+      "use": "Guidance depends on domain-specific expertise; course fading rules are design choices, not validated mastery thresholds."
+    },
+    {
+      "url": "https://rickardlab.ucsd.edu/pdf/PR_2018.pdf",
+      "reviewed": "Abstract and selected transfer-framework passages, including relation of training/test cues, retrieval elaboration and initial performance. Not a reanalysis of meta-analytic data.",
+      "use": "Qualify retrieval-to-transfer claims; no blanket guarantee of far transfer from flashcards."
+    },
+    {
+      "url": "https://www.nationalacademies.org/read/10019/chapter/4",
+      "reviewed": "Selected assessment purposes/triangle passages; later find request intermittently inaccessible.",
+      "use": "Align competence, tasks and interpretation. Course rubric/examples are authored design artifacts, not validated instruments."
+    },
+    {
+      "url": "https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/metacognition",
+      "reviewed": "Second-edition2025 overview; planning, monitoring, evaluating embedded in subject tasks, school context.",
+      "use": "HS learning record is adaptation for course learners, not an empirically established optimal workflow for researchers."
+    },
+    {
+      "url": "https://doi.org/10.1073/pnas.2422633122",
+      "reviewed": "Selected significance/abstract and publisher change-history note. Correction concerns author affiliation. Did not audit field-experiment data/code or all supplementary analyses.",
+      "use": "Differentiate assisted practice and unassisted performance under GPT-4 tutor designs in high-school math. No numerical course gain or universal AI-harm conclusion added."
+    },
+    {
+      "url": "https://www.jma.go.jp/jma/jma-eng/jma-center/nwp/outline-latest-nwp/pdf/outline2026_Appendix_A.pdf",
+      "reviewed": "AppendixA.3.1 binary Brier definition and selectedA.3.3/A.3.4 calibration context. Brier1950 mirror attempted but inaccessible.",
+      "use": "Binary forecast arithmetic on hypothetical task outcomes; not a validated learning/psychometric score. No comparison across unmatched tasks/populations inferred."
+    }
+  ],
+  "independently_authored_examples": [
+    "Conceptual/procedural/conditional task decomposition and definition/assumption/derivation/approximation/empirical claim ledger",
+    "PPO clipped terms1.2 forA+1/r1.3 and−.8 forA−1/r.7; no hard ratio constraint claim",
+    "Categorical KL worksheet with0log conventions; positive source mass outside target support→infinity, no epsilon repair",
+    "Four binary forecasts(.8,.8,.6,.6) on outcomes(1,0,1,0):meanconfidence.7,success.5,Brier.30",
+    "Constant.5 forecast Brier.25 and(.9,.9,.1,.1) Brier.41 despite same average confidence/accuracy.5",
+    "Assistance/source learning record, causal-mask feedback/retry, unexposed assessment variants and proposed study contracts"
+  ],
+  "retained_sources": "Existing HS/LS references retained. This snapshot does not claim a new full-text or code audit of every retained reference.",
+  "verification_limits": "HTML build and static authoring/source/algebra review only. No test suite, lab execution, stochastic simulation, browser rendering, learner-data analysis, model training/inference or randomized education study."
+}

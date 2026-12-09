@@ -10,6 +10,8 @@ Bản v5 hiện có **258 trang nội dung**, bộ đếm **256 bài có quiz**,
 
 Đợt rà **MR1–MR15** làm sâu cả 15 bài, thêm **RF1–RF2** về moving-objective gradients và collective credit, 42 câu quiz mới cùng 5 lab Python. Làm rõ teacher/router detach, finite-step constraints, support normalization, CSD và joint-policy/GKPO. [Bản đồ cập nhật](docs/MR_RESEARCH_FOUNDATIONS_AUDIT.md).
 
+Hai bài **HS/LS** được làm sâu về mục tiêu học, claim/source verification, AI assistance, memory/transfer, feedback, calibration và assessment. Thêm 14 câu quiz cùng 2 lab; giữ nguyên IDs và bộ đếm bài. [Bản đồ cập nhật](docs/HS_LS_STUDY_FOUNDATIONS_AUDIT.md).
+
 Đợt rà soát Chương 10 nối 30 bài chính/liên quan, mở rộng 17 bài và thêm **KC1–KC3** về effort/budgets, clipped-gradient contracts và partial rollouts. Sửa effort/controller guarantees, scalar clip so gradient/update, all-K eligibility và scope top-k evidence. [Bản đồ cập nhật](docs/CHAPTER_TEN_KIMI_AUDIT.md).
 
 Đợt rà soát Chương 9 nối 28 bài chính/liên quan, mở rộng 15 bài và thêm **DS1–DS2** về full-vocabulary memory/reduction và recovery correctness. Sửa FP4 scope, hidden/head reconstruction, length-selection assumptions và WAL/tool/trainer commit boundaries. [Bản đồ cập nhật](docs/CHAPTER_NINE_DEEPSEEK_AUDIT.md).

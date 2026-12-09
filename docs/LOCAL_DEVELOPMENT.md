@@ -70,7 +70,7 @@ Suite bao gồm:
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 256 bài có đủ phần giải thích và nguồn; ledger phủ 258 trang; chạy 289 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Kiểm tra 256 bài có đủ phần giải thích và nguồn; ledger phủ 258 trang; chạy 290 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
 - Với `--live-assets`, kiểm tra mọi công thức trong 258 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
@@ -190,3 +190,7 @@ Stage `chapter_eleven_v5.py` chạy sau Chương10, thêm SY1–SY2 sau bài t�
 ## Rà soát MR1–MR15 · Research foundations
 
 Stage `mr_research_v5.py` chạy sau Chương 11, làm sâu MR1–MR15 và thêm RF1–RF2 ngay sau MR15, trước progress registration. Prose, quiz, studio metadata và guarded corrections ở `curriculum_data/mr_research_v5/`; 5 lab ở `labs/mr_research_v5/`. Build chỉ nhúng source. Snapshot MR có 258 trang nội dung, 256 bài có quiz, 289 ví dụ Python nhúng và 166 lab độc lập. Đợt rà này chỉ build/kiểm tĩnh, không chạy các suite/labs/browser nêu trong hướng dẫn chung phía trên. [Báo cáo](MR_RESEARCH_FOUNDATIONS_AUDIT.md).
+
+## Rà soát HS/LS · Study foundations
+
+Stage `study_foundations_v5.py` chạy sau MR research, trước progress registration; mở rộng HS/LS tại IDs hiện có. Prose/quiz/studio và guarded edits ở `curriculum_data/study_foundations_v5/`; hai lab standard library ở `labs/study_foundations_v5/`. Thay một embedded KL worksheet, thêm một calibration worksheet và đưa summary về cuối phần học. Counts giữ 260/258/256 cho navigation/content/quiz; có 290 ví dụ Python nhúng và 168 lab độc lập. Build không thực thi lab. Đợt rà này không chạy test/lab/browser. [Báo cáo](HS_LS_STUDY_FOUNDATIONS_AUDIT.md).

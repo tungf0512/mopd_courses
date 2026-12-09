@@ -168,3 +168,7 @@ Làm sâu 14 trong 26 bài chính/liên quan, thêm SY1–SY2 cùng 12 quiz, 6 s
 ## Rà soát MR1–MR15 · Nền tảng nghiên cứu
 
 Làm sâu cả 15 bài, thêm RF1–RF2 về moving-objective gradients và collective credit. Bổ sung 42 câu quiz, cập nhật 45 MR studio prompts, thêm 6 RF prompts và 5 lab. Làm rõ headroom/budgets, finite-step descent, token events, verification/forgetting, support gradients, CSD detach và joint-policy/GKPO; sửa 26 fields và 6 visualization labels có guard. Snapshot có 258 trang nội dung, 256 bài có quiz, 289 ví dụ Python nhúng và 166 lab độc lập. Chỉ build HTML/kiểm tĩnh; không chạy tests/labs/browser. [Báo cáo và nguồn đối chiếu](MR_RESEARCH_FOUNDATIONS_AUDIT.md).
+
+## Rà soát HS/LS · Học cách học và đánh giá bằng chứng
+
+Làm sâu hai bài hiện có: mục tiêu/evidence, self-explanation/claim/source checks, AI assistance, memory/cues, guidance/fading, spacing/interleaving/feedback, calibration và assessment/study design. Thêm 14 câu quiz, cập nhật 6 studio prompts, thay KL worksheet và thêm calibration worksheet; hai lab mới dùng standard library. Giữ 260 mục điều hướng, 258 trang và 256 bài có quiz; có 290 ví dụ Python nhúng và 168 lab độc lập. Chỉ build HTML/kiểm tĩnh; không chạy tests/labs/browser. [Báo cáo](HS_LS_STUDY_FOUNDATIONS_AUDIT.md).

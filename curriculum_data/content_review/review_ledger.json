@@ -172,7 +172,7 @@
       "Bài cũ thiên về protocol, thiếu worked numerical example đủ bước."
     ],
     "instructional_words_before": 669,
-    "instructional_words_after": 1326,
+    "instructional_words_after": 2612,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -188,6 +188,10 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "study_foundations_update": {
+      "snapshot": "v5-hs-ls-study-foundations-2026-12-10",
+      "guarded_edits": 5
     }
   },
   {
@@ -196,7 +200,7 @@
     "needs_depth": false,
     "issues": [],
     "instructional_words_before": 1018,
-    "instructional_words_after": 1387,
+    "instructional_words_after": 2999,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -213,6 +217,10 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "study_foundations_update": {
+      "snapshot": "v5-hs-ls-study-foundations-2026-12-10",
+      "guarded_edits": 6
     }
   },
   {

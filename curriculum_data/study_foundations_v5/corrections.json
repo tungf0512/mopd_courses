@@ -1,0 +1,162 @@
+[
+  {
+    "lesson_id": "learning-science",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Thực hiện vòng Feynman: giải thích bằng trí nhớ → nhận diện lỗ hổng → sửa và kiểm chứng nguồn.",
+      "Phân rã một công thức ra định nghĩa, giả định, các bước suy ra và điểm thất bại.",
+      "Tạo một synthesis có nối tối thiểu hai kiến thức và đưa ra phép kiểm chứng hay phản ví dụ."
+    ],
+    "new": [
+      "Tách khái niệm, thao tác và điều kiện áp dụng; chọn sản phẩm học quan sát được.",
+      "Giải thích, tái dựng và phản biện claim qua assumption/counterexample, không đồng nhất ví dụ đúng với universal proof.",
+      "Lập learning record có source/assistance provenance và một task transfer chưa lộ đáp án."
+    ]
+  },
+  {
+    "lesson_id": "learning-science",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "<b>First principles:</b> từ $\\nabla_\\theta\\mathbb E_{y\\sim\\pi_\\theta}[R(y)]=\\mathbb E[R(y)\\nabla_\\theta\\log\\pi_\\theta(y)]$, xét việc dùng reward cuối, reward trên token, hoặc team reward. Baseline không phụ thuộc action có thể làm giảm variance mà không đổi kỳ vọng gradient ở các điều kiện tương ứng. Khi policy và dữ liệu không khớp, cần xét lại estimator.",
+    "new": "Với fixed reward function R(y), policy law có support/regularity cho phép đổi đạo hàm với kỳ vọng, score identity là <code>∇θ E[R(y)]=E[R(y)∇θ logπθ(y)]</code>, với kỳ vọng theo policy hiện tại. Baseline cần không phụ thuộc sampled action <b>conditional on đúng information set</b> để score-baseline term triệt tiêu; điều này khác việc chỉ gọi nó là output của agent khác. Variance reduction còn phụ thuộc baseline. Khi data/policy không khớp, clipping hoặc group statistics được thêm vào, phải đọc đúng surrogate/estimator; xem R3/R4 và RF2."
+  },
+  {
+    "lesson_id": "learning-science",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Trong từng bài, mở <b>Learning Studio</b> ở trước quiz. Ba ô viết có gợi ý riêng theo objectives, formula và các bài liên quan. Tự kiểm bằng checklist, không xem lại trước khi thử diễn giải. Ghi chú được lưu trong <b>localStorage của trình duyệt này</b> (khác với tiến độ/quiz backend); có thể xuất file JSON bằng nút “Xuất ghi chú”. Nếu dùng trình duyệt riêng tư, xóa dữ liệu trình duyệt hoặc chuyển thiết bị, ghi chú có thể không còn.",
+    "new": "Trong mỗi bài, mở <b>Learning Studio</b> ở trước quiz. Ba ô có prompts riêng; tự thử rồi dùng checklist/nguồn để sửa, không lấy độ dài làm điểm đúng. Studio notes và Learning Science review records lưu trong <b>localStorage của trình duyệt hiện tại</b>; dùng nút xuất JSON tương ứng để giữ bản sao. Progress/quiz có cơ chế local và sync khi backend/tài khoản khả dụng; điều đó không tự sync các notes/review records. Đổi thiết bị, origin hoặc xóa dữ liệu trình duyệt có thể làm bạn không thấy bản lưu cũ."
+  },
+  {
+    "lesson_id": "learning-science",
+    "path": [
+      "blocks",
+      28,
+      "qs",
+      3,
+      "opts",
+      2
+    ],
+    "old": "Giải bài mới không xem tài liệu, đưa dự đoán và kiểm chứng bằng test/ablation",
+    "new": "Giải một task transfer mới theo rubric, ghi trợ giúp và đối chiếu nguồn/lập luận độc lập sau khoảng giãn"
+  },
+  {
+    "lesson_id": "learning-science",
+    "path": [
+      "blocks",
+      28,
+      "qs",
+      3,
+      "exp"
+    ],
+    "old": "Transfer và kiểm chứng trên tình huống mới phù hợp hơn tự báo cáo.",
+    "new": "Bằng chứng phải khớp mục tiêu và điều kiện thực hiện. Task mới, rubric và provenance mạnh hơn số chữ/ticks, nhưng một task chưa chứng nhận mọi capability."
+  },
+  {
+    "lesson_id": "learning-science-lab",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt việc đọc thấy quen với retrieval không xem nguồn, và hiểu vì sao đo ngay sau khi đọc dễ lạc quan.",
+      "Chọn phương pháp hướng dẫn phù hợp giữa novice/expert, tránh quá tải cognitive load.",
+      "Thiết kế một bài interleaving có feedback và một delayed transfer test để đánh giá học sâu.",
+      "Tự tổ chức một thử nghiệm A/B đánh giá lợi ích của Learning Studio bằng đo lường có kiểm soát."
+    ],
+    "new": [
+      "Phân biệt encoding/retrieval, immediate performance, delayed retention và transfer theo task cụ thể.",
+      "Điều chỉnh guidance từ prior knowledge/lỗi quan sát; phân biệt productive challenge với overload.",
+      "Thiết kế spaced/interleaved practice và feedback có bước retry; tính calibration trên một finite binary fixture.",
+      "Nối learning outcome–task–rubric và viết study proposal có assignment, attrition và component-claim limits."
+    ]
+  },
+  {
+    "lesson_id": "learning-science-lab",
+    "path": [
+      "blocks",
+      3,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "Giải được khi đáp án hoặc công thức vẫn ở gần. Thích hợp chẩn đoán bước học, không đủ để khẳng định nhớ lâu.",
+    "new": "Kết quả đo trong hoặc ngay sau lúc học, có thể có hoặc không có trợ giúp. Hữu ích chẩn đoán performance tại thời điểm ấy; chưa đủ suy delayed retention/transfer."
+  },
+  {
+    "lesson_id": "learning-science-lab",
+    "path": [
+      "blocks",
+      13,
+      "x"
+    ],
+    "old": "Interleaving không phải xáo ngẫu nhiên mọi môn. Nó hữu ích nhất khi learner phải học cách <b>nhận diện đúng loại bài toán/thuật toán</b> trong số những phương pháp dễ nhầm: reverse KL vs forward KL, GRPO vs OPD vs RLCR, sampled-token vs full-vocab estimators, routing vs optimizer conflict. Bài luyện hỗn hợp nên theo sau một mức kiến thức cơ bản ở từng mục, và đi kèm phản hồi vì sao lựa chọn khác sai.",
+    "new": "Interleaving là xen kẽ các loại bài có liên quan, có thể giúp luyện nhận diện và chọn chiến lược giữa những phương pháp dễ nhầm. Ví dụ forward/reverse KL hoặc full-vocab/sampled estimators cần cues phân biệt, feedback và prerequisite phù hợp. Không có nguyên tắc mọi mixed practice đều vượt blocked practice; đọc kết quả theo task, training/test relationship và prior knowledge."
+  },
+  {
+    "lesson_id": "learning-science-lab",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "ICAP (Chi & Wylie) phân biệt Passive, Active, Constructive và Interactive dựa trên hoạt động nhận thức quan sát được. Một textarea dài không tự động là “constructive”: người học có thể chép lại nguyên văn. Với AI research, sản phẩm constructive là một derivation, counterexample, một dự đoán có thể bác bỏ hoặc một thí nghiệm có kiểm soát.",
+    "new": "ICAP (Chi & Wylie) phân biệt Passive, Active, Constructive và Interactive bằng các dạng engagement được operationalize qua hoạt động. Một textarea dài không tự là constructive vì có thể chỉ copy. Derivation/counterexample/prediction có thể tạo hiểu biết mới cho learner; interactive còn cần substantive contributions đáp lại nhau. Framework không tự chứng nhận lời giải đúng hoặc mọi learner đạt cùng gain."
+  },
+  {
+    "lesson_id": "learning-science-lab",
+    "path": [
+      "blocks",
+      27,
+      "items"
+    ],
+    "old": [
+      "Chọn 8–12 cặp chủ đề gần nhau (GRPO/OPD; forward/reverse KL; MOPD/RLCR) và xây delayed transfer test không xuất hiện nguyên văn trong bài.",
+      "Randomize learner hoặc block theo prior knowledge vào v4-control và v5-intervention; giữ thời gian học và quiz exposure tương tự.",
+      "Pre-register chỉ số chính: điểm delayed transfer sau 7–14 ngày, kèm retention, tỷ lệ bỏ cuộc và thời gian làm bài.",
+      "Chấm blind bởi rubric chuyên gia; đánh giá độ nhất trí giữa người chấm, không lấy số chữ hay self-check làm kết quả học tập.",
+      "Báo cáo khoảng tin cậy, missing data, subgroup novice/expert và adverse effects như quá tải hoặc tăng thời gian."
+    ],
+    "new": [
+      "Định nghĩa learner population, prior knowledge, target competence và delayed task chưa lộ đáp án; chọn primary outcome/retention interval theo question.",
+      "Chọn unit of assignment, randomization/blocking và unit of analysis phù hợp; record contamination và actual use. Nếu randomize lớp/nhóm, không coi mọi learner là independent assignment unit.",
+      "Chốt comparison contract: fixed study time hoặc matched content/practice exposure theo estimand; lập sample-size/precision plan thay vì coi một số cặp chủ đề là đủ power.",
+      "Chuẩn bị rubric/exemplars, blind raters khi feasible, ghi assistance/time và kiểm scoring consistency; không dùng số chữ hoặc self-check làm outcome thay target competence.",
+      "Giữ assigned groups trong estimand đã chọn, report dropout/missing outcomes và missing-data assumptions; báo uncertainty, cost/workload và overload outcomes. Bundle gain không tự là effect riêng của một component."
+    ]
+  },
+  {
+    "lesson_id": "learning-science-lab",
+    "path": [
+      "blocks",
+      11
+    ],
+    "old": {
+      "t": "code",
+      "title": "Worked example → faded step → independent check",
+      "lang": "Python / NumPy",
+      "prompt": "<p><b>Worked:</b> Với teacher [0.7,0.3] và student [0.5,0.5], tính full-vocab reverse KL bằng <code>sum(s * (log(s)-log(t)))</code>. <b>Faded:</b> sửa cách tính để giữ ổn định log(0). <b>Independent:</b> thay student bằng [0.9,0.1], dự đoán KL tăng hay giảm, chạy kiểm tra.</p>",
+      "solution": "import numpy as np\nt=np.array([.7,.3])\ndef rkl(student,teacher):\n    s=np.asarray(student,dtype=float);t=np.asarray(teacher,dtype=float)\n    assert np.all(s>0) and np.all(t>0)\n    return float(np.sum(s*(np.log(s)-np.log(t))))\nfor s in [[.5,.5],[.9,.1]]: print(s,round(rkl(s,t),6))\n# Câu trả lời: kết quả không thể suy ra chính xác chỉ từ độ 'sắc nét' riêng lẻ.",
+      "explain": "So sánh các giá trị số và phân tích độ lệch với teacher trước khi kết luận. Với các zero probabilities cần xác định support và dùng cách xử lý log-domain hợp lệ; epsilon tùy tiện làm thay đổi phân phối mục tiêu."
+    },
+    "new": {
+      "t": "code",
+      "title": "Worked → faded → practice variant: KL có zero probabilities",
+      "lang": "Python · standard library",
+      "prompt": "<p><b>Worked:</b> KL(S‖T) với T=[.7,.3],S=[.5,.5]. <b>Faded:</b> tự suy hai branches S_i=0 và T_i=0 trước khi mở lời giải. <b>Practice variant:</b> S=[.9,.1], rồi đổi T=[1,0]; dự đoán finite/infinite và giải thích. Các đáp án dưới đây đã lộ nên không gọi đây là unseen assessment.</p>",
+      "solution": "\"\"\"Finite categorical-KL worksheet; not a study of human learning efficacy.\"\"\"\nfrom math import inf, isclose, isfinite, log\n\n\ndef kl(p, q):\n    \"\"\"KL(p||q), nats; zero source mass contributes0, uncovered positive mass→inf.\"\"\"\n    if len(p) != len(q) or not p:\n        raise ValueError(\"Two nonempty PMFs on the same indexed events required\")\n    for pmf in (p, q):\n        if not all(isfinite(x) and 0 <= x <= 1 for x in pmf):\n            raise ValueError(\"Finite nonnegative probabilities required\")\n        if not isclose(sum(pmf), 1, rel_tol=0, abs_tol=1e-12):\n            raise ValueError(\"PMF must sum to1; no silent normalization\")\n    total = 0.0\n    for pi, qi in zip(p, q):\n        if pi == 0:\n            continue\n        if qi == 0:\n            return inf\n        total += pi * (log(pi) - log(qi))\n    return total\n\n\nteacher = [.7, .3]\nfor student in ([.5, .5], [.9, .1]):\n    print(\"KL(student||teacher)\", student, kl(student, teacher))\n# About.087177 and.116322. Entropy/sharpness alone does not determine KL order.\nprint(\"same PMF\", kl([1, 0], [1, 0]))  #0\nprint(\"uncovered source event\", kl([.9, .1], [1, 0]))  #inf\nprint(\"reversed arguments\", kl([1, 0], [.9, .1]))  #−log(.9)≈.105361\n# Worked step: identify which PMF weights the expectation.\n# Faded step: before reading above, derive the pi==0 and qi==0 branches.\n# A later assessment needs fresh, unexposed numbers/events and stated help rules.\n",
+      "explain": "Khoảng.087177 và.116322 nats cho hai positive-support cases. KL([.9,.1]‖[1,0])=∞; đổi chiều được−log(.9). Không thêm epsilon để che support mismatch. Để assessment sau khoảng giãn, cần fresh unexposed variants và rules về assistance; lab này chưa được chạy trong đợt rà."
+    }
+  }
+]

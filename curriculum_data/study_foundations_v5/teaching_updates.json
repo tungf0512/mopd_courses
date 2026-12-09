@@ -1,0 +1,233 @@
+{
+  "quiz_additions": {
+    "learning-science": [
+      {
+        "q": "Đích “debug reduction trong trainer” cần observation nào phù hợp nhất?",
+        "opts": [
+          "Chỉ nhớ tên loss",
+          "Chỉ đọc đến cuối bài",
+          "Tự chẩn đoán/sửa một reduction variant và giải thích denominator",
+          "Đếm từ trong notes"
+        ],
+        "a": 2,
+        "exp": "Task phải quan sát target competence; recognition của tên loss chưa đủ."
+      },
+      {
+        "q": "Một example chạy đúng có chứng minh universal claim?",
+        "opts": [
+          "Có nếu code ngắn",
+          "Có nếu cùng paper",
+          "Có nếu số đẹp",
+          "Không; chỉ một case, còn assumptions và general argument"
+        ],
+        "a": 3,
+        "exp": "Counterexample hợp điều kiện có thể bác universal claim; positive example không chứng minh mọi inputs."
+      },
+      {
+        "q": "PPO A=−1,r=.7,ε=.2: min surrogate contribution bằng?",
+        "opts": [
+          "−.8",
+          "−.7",
+          "+.8",
+          "0"
+        ],
+        "a": 0,
+        "exp": "min(rA,clip(r)A)=min(−.7,−.8)=−.8. Clipping surrogate không ép actual ratios trong interval."
+      },
+      {
+        "q": "AI sinh cả lời giải và oracle theo cùng logic, outputs khớp. Nên kết luận?",
+        "opts": [
+          "Chắc đúng mọi cases",
+          "Chưa có independent check; shared logical error vẫn có thể tồn tại",
+          "Đã reproduce paper",
+          "Đã chứng minh learning gain"
+        ],
+        "a": 1,
+        "exp": "So khớp có ích nhưng provenance/independent reasoning còn cần, nhất là cùng source of error."
+      },
+      {
+        "q": "Task có đáp án ngay trong HS/LS nên dùng làm gì?",
+        "opts": [
+          "Unseen final assessment nguyên xi",
+          "Psychometric mastery certificate",
+          "Practice; assessment sau cần fresh unexposed variants",
+          "Causal study của website"
+        ],
+        "a": 2,
+        "exp": "Exposure đổi interpretation; giải lại đúng ngay có thể phản ánh memory của đáp án."
+      },
+      {
+        "q": "Planning/monitoring cho thấy thiếu prerequisite support. Bước tiếp theo hợp lý?",
+        "opts": [
+          "Đánh nhãn bản thân yếu RL",
+          "Tăng độ dài notes bất kể lỗi",
+          "Bỏ mọi guidance",
+          "Học lại đúng support condition, rồi retry case tương ứng"
+        ],
+        "a": 3,
+        "exp": "Regulation dùng lỗi cụ thể để chọn action, không suy fixed ability từ một lần fail."
+      }
+    ],
+    "learning-science-lab": [
+      {
+        "q": "Biết công thức khi được nhắc “KL”, nhưng không nhận ra KL trong tình huống mới. Cần luyện thêm gì?",
+        "opts": [
+          "Nhận diện cue/điều kiện áp dụng và structural variants",
+          "Chỉ chép ký hiệu",
+          "Chỉ tăng confidence",
+          "Chỉ đổi font"
+        ],
+        "a": 0,
+        "exp": "Retrieval theo tên và chọn concept từ situation là observations khác nhau."
+      },
+      {
+        "q": "Expertise reversal khuyên đọc novice/expert thế nào?",
+        "opts": [
+          "Theo chức danh luôn",
+          "Theo prior knowledge trong task/domain; guidance có thể cần đổi",
+          "Theo ngày sinh",
+          "Mọi người bỏ worked examples"
+        ],
+        "a": 1,
+        "exp": "Support giúp novice có thể redundant với người đã có schemas cho task ấy."
+      },
+      {
+        "q": "Difficulty khiến practice score giảm có tự chứng minh learning sâu hơn?",
+        "opts": [
+          "Có",
+          "Có nếu thời gian dài",
+          "Không; cần xem feedback, prerequisite và delayed outcomes",
+          "Có nếu task random"
+        ],
+        "a": 2,
+        "exp": "Desirable difficulty là conditional learning effect, không đồng nhất với struggle hoặc acquisition errors."
+      },
+      {
+        "q": "Spacing và interleaving khác nhau ở đâu?",
+        "opts": [
+          "Là cùng một thuật toán",
+          "Interleaving luôn bỏ guidance",
+          "Spacing chỉ cho experts",
+          "Thời điểm quay lại so với thứ tự xen kẽ task types"
+        ],
+        "a": 3,
+        "exp": "Có thể space mà chưa mix types, hoặc mix trong một phiên; cần design riêng."
+      },
+      {
+        "q": "p=(.8,.8,.6,.6), y=(1,0,1,0). Binary Brier score?",
+        "opts": [
+          ".30",
+          ".20",
+          ".70",
+          ".50"
+        ],
+        "a": 0,
+        "exp": "(.04+.64+.16+.36)/4=.30. Đây là score của forecasts trên fixture, không là mastery."
+      },
+      {
+        "q": "Mean confidence bằng observed success có đủ kết luận calibrated?",
+        "opts": [
+          "Có",
+          "Không; positive/negative bin errors có thể cancel",
+          "Có nếu đúng4cases",
+          "Có nếu UI slider"
+        ],
+        "a": 1,
+        "exp": "p=.9/.9/.1/.1 và y=1/0/1/0 cho same average.5 nhưng bin outcomes đều.5, Brier.41."
+      },
+      {
+        "q": "Hai raters đồng ý cao về số từ. Điều đó chứng minh reasoning measure valid?",
+        "opts": [
+          "Có",
+          "Chỉ cần nhiều raters",
+          "Không; scoring consistency khác validity của inference/use",
+          "Có nếu blind"
+        ],
+        "a": 2,
+        "exp": "Cần task/criteria bám target competence; đo nhất quán một proxy sai chưa đủ."
+      },
+      {
+        "q": "Randomized learning study chỉ report completers. Nguy cơ chính?",
+        "opts": [
+          "Không thể có bias",
+          "Automatic causal effect of spacing",
+          "Chắc mọi dropouts giống nhau",
+          "Selection/attrition có thể phá comparability và đổi estimand"
+        ],
+        "a": 3,
+        "exp": "Assigned access và completed-use effects khác nhau. Missingness assumptions không được randomization tự giải quyết."
+      }
+    ]
+  },
+  "studio_updates": {
+    "learning-science": [
+      "Giải thích KL bằng event/PMFs/support rồi để người nghe đặt một case biên; ghi phần cần kiểm nguồn.",
+      "Lập claim ledger cho PPO clipping: definition, assumptions, min cases(+A/−A), counterexample và scope của conclusion.",
+      "Viết learning record có task/assistance/source provenance, lỗi sửa và một transfer variant chưa mở đáp án cho lần sau."
+    ],
+    "learning-science-lab": [
+      "Giải thích vì sao immediate score, delayed retrieval và novel transfer là observations khác nhau; chọn target skill cụ thể.",
+      "Tính Brier.30/.25/.41 ở finite fixtures và giải thích average gap0 chưa đủ calibration; nêu limits của4cases.",
+      "Thiết kế outcome–task–rubric/feedback/retry plan cho causal mask, rồi viết study proposal có assignment/attrition và bundle-effect limits."
+    ]
+  },
+  "summary_updates": {
+    "learning-science": [
+      "Chọn task/product trước: khái niệm, thao tác và điều kiện áp dụng cần evidence tương ứng.",
+      "Giải thích cần assumptions, prediction và case biên; first principles không thay empirical evidence.",
+      "Ghi nguồn/trợ giúp/lỗi sửa; câu đã xem đáp án là practice, không là unseen mastery assessment."
+    ],
+    "learning-science-lab": [
+      "Learning khác acquisition performance; cues, prior knowledge và target task định hình practice/assessment.",
+      "Guidance, spacing, interleaving và feedback cần đóng vòng retry, không có difficulty/schedule tối ưu phổ quát.",
+      "Confidence forecasts và rubric scores là measurements theo definitions; mean gap0, word count hoặc UI ticks không chứng minh competence.",
+      "Muốn claim educational efficacy cần controlled design, valid outcomes, missing-data/selection scope và uncertainty; website chưa có evidence ấy."
+    ]
+  },
+  "references": {
+    "learning-science": [
+      {
+        "t": "Bastani et al. · GPT-4 tutoring in high-school mathematics (PNAS2025)",
+        "u": "https://doi.org/10.1073/pnas.2422633122",
+        "d": "Selected significance/abstract and update note; assisted/unassisted distinction, not a trial of this course."
+      },
+      {
+        "t": "EEF · Metacognition and Self-Regulated Learning, second edition2025",
+        "u": "https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/metacognition",
+        "d": "Overview: planning, monitoring, evaluating within subject instruction; school context."
+      }
+    ],
+    "learning-science-lab": [
+      {
+        "t": "Soderstrom & Bjork2015 · Learning versus performance",
+        "u": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/11/soderstorm_ra_learningvsperformance.pdf",
+        "d": "Selected introduction; acquisition performance versus retention/transfer."
+      },
+      {
+        "t": "National Academies2018 · How People Learn II, Chapter4",
+        "u": "https://uwnxt.nationalacademies.org/read/24783/chapter/6",
+        "d": "Selected orchestration/memory/retrieval-cue passages; not a personalized memory estimator."
+      },
+      {
+        "t": "Kalyuga et al.2003 · Expertise reversal",
+        "u": "https://doi.org/10.1207/S15326985EP3801_4",
+        "d": "Introduction/abstract via PDF mirror; knowledge-specific guidance, not UI ability classification."
+      },
+      {
+        "t": "Pan & Rickard2018 · Transfer of test-enhanced learning",
+        "u": "https://rickardlab.ucsd.edu/pdf/PR_2018.pdf",
+        "d": "Abstract/selected transfer framework; moderators and scope, not guaranteed far transfer."
+      },
+      {
+        "t": "National Research Council2001 · Nature of assessment and reasoning from evidence",
+        "u": "https://www.nationalacademies.org/read/10019/chapter/4",
+        "d": "Selected assessment purposes/triangle passages; course rubrics are design examples."
+      },
+      {
+        "t": "Japan Meteorological Agency2026 · AppendixA.3, probability forecast verification",
+        "u": "https://www.jma.go.jp/jma/jma-eng/jma-center/nwp/outline-latest-nwp/pdf/outline2026_Appendix_A.pdf",
+        "d": "Binary Brier definition and calibration context; applying arithmetic to hypothetical learning forecasts does not validate a psychometric instrument."
+      }
+    ]
+  }
+}

@@ -36,6 +36,7 @@ from chapter_nine_v5 import chapter_nine_html
 from chapter_ten_v5 import chapter_ten_html
 from chapter_eleven_v5 import chapter_eleven_html
 from mr_research_v5 import mr_research_html
+from study_foundations_v5 import study_foundations_html
 
 
 def build_html(s: str) -> str:
@@ -267,7 +268,7 @@ function scUpdateHub(){
     s=s.replace('Learning Studio v4 — Feynman · First Principles · Synthetic Mastery','Learning Science v5 — Retrieval · Feedback · Spacing · Transfer')
     s=s.replace('114 trang có Learning Studio','114 trang có Learning Studio')
     previous = kl_free_opd_html(information_theory_html(sampling_decoding_html(attention_position_cache_html(optimization_backprop_norm_html(math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))))))))))))))
-    return mr_research_html(chapter_eleven_html(chapter_ten_html(chapter_nine_html(chapter_eight_html(chapter_seven_html(chapter_six_html(chapter_five_html(chapter_four_html(chapter_three_html(chapter_two_html(chapter_one_html(previous))))))))))))
+    return study_foundations_html(mr_research_html(chapter_eleven_html(chapter_ten_html(chapter_nine_html(chapter_eight_html(chapter_seven_html(chapter_six_html(chapter_five_html(chapter_four_html(chapter_three_html(chapter_two_html(chapter_one_html(previous)))))))))))))
 
 
 def main() -> None:
