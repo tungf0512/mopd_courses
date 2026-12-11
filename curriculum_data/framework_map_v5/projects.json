@@ -1,0 +1,1064 @@
+{
+  "numpy": {
+    "name": "NumPy",
+    "url": "https://github.com/numpy/numpy",
+    "repo": "numpy/numpy",
+    "kind": "Mảng & đại số",
+    "role": "Vector hóa, broadcasting, linear algebra và các ví dụ tính tay có thể kiểm độc lập.",
+    "note": "",
+    "tier": "core"
+  },
+  "scipy": {
+    "name": "SciPy",
+    "url": "https://github.com/scipy/scipy",
+    "repo": "scipy/scipy",
+    "kind": "Toán khoa học",
+    "role": "Phân phối xác suất, tối ưu số, tích phân và các bộ giải để đối chiếu toy examples.",
+    "note": "",
+    "tier": "core"
+  },
+  "sympy": {
+    "name": "SymPy",
+    "url": "https://github.com/sympy/sympy",
+    "repo": "sympy/sympy",
+    "kind": "Toán ký hiệu",
+    "role": "Biến đổi biểu thức, đạo hàm và kiểm các dẫn xuất nhỏ bằng symbolic algebra.",
+    "note": "",
+    "tier": "core"
+  },
+  "torch": {
+    "name": "PyTorch",
+    "url": "https://github.com/pytorch/pytorch",
+    "repo": "pytorch/pytorch",
+    "kind": "Deep learning",
+    "role": "Tensor, autograd, modules, optimizers và distributed primitives; nền tảng chính để đọc code khóa học.",
+    "note": "",
+    "tier": "core"
+  },
+  "jax": {
+    "name": "JAX",
+    "url": "https://github.com/jax-ml/jax",
+    "repo": "jax-ml/jax",
+    "kind": "Autodiff & biên dịch",
+    "role": "Functional numerical computing, grad/vmap/jit; đối chiếu derivatives và training loops.",
+    "note": "",
+    "tier": "core"
+  },
+  "optax": {
+    "name": "Optax",
+    "url": "https://github.com/google-deepmind/optax",
+    "repo": "google-deepmind/optax",
+    "kind": "Optimizer library",
+    "role": "Các optimizer và gradient transformations trong hệ JAX; đọc state, schedules và clipping.",
+    "note": "",
+    "tier": "core"
+  },
+  "matplotlib": {
+    "name": "Matplotlib",
+    "url": "https://github.com/matplotlib/matplotlib",
+    "repo": "matplotlib/matplotlib",
+    "kind": "Trực quan hóa",
+    "role": "Vẽ loss curves, distributions, gradients và compute/quality frontiers.",
+    "note": "",
+    "tier": "core"
+  },
+  "statsmodels": {
+    "name": "statsmodels",
+    "url": "https://github.com/statsmodels/statsmodels",
+    "repo": "statsmodels/statsmodels",
+    "kind": "Thống kê",
+    "role": "Statistical models, estimation và diagnostics; hữu ích khi đọc likelihood và uncertainty.",
+    "note": "",
+    "tier": "core"
+  },
+  "pymc": {
+    "name": "PyMC",
+    "url": "https://github.com/pymc-devs/pymc",
+    "repo": "pymc-devs/pymc",
+    "kind": "Bayesian inference",
+    "role": "Khai báo probabilistic models và posterior inference cho các ví dụ thống kê.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "arviz": {
+    "name": "ArviZ",
+    "url": "https://github.com/arviz-devs/arviz",
+    "repo": "arviz-devs/arviz",
+    "kind": "Bayesian diagnostics",
+    "role": "Summaries và diagnostics cho posterior samples; bổ trợ PyMC, không phải LLM trainer.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "sklearn": {
+    "name": "scikit-learn",
+    "url": "https://github.com/scikit-learn/scikit-learn",
+    "repo": "scikit-learn/scikit-learn",
+    "kind": "ML cổ điển",
+    "role": "Pipelines, clustering, classification và evaluation; baseline trước khi cần một neural stack.",
+    "note": "",
+    "tier": "core"
+  },
+  "xgboost": {
+    "name": "XGBoost",
+    "url": "https://github.com/dmlc/xgboost",
+    "repo": "dmlc/xgboost",
+    "kind": "Gradient boosting",
+    "role": "Tree ensembles cho tabular baselines; so sánh data/metric với neural models.",
+    "note": "",
+    "tier": "core"
+  },
+  "lightgbm": {
+    "name": "LightGBM",
+    "url": "https://github.com/lightgbm-org/LightGBM",
+    "repo": "lightgbm-org/LightGBM",
+    "kind": "Gradient boosting",
+    "role": "Một lựa chọn tree-boosting khác cho dữ liệu bảng và các baseline thực nghiệm.",
+    "note": "",
+    "tier": "core"
+  },
+  "catboost": {
+    "name": "CatBoost",
+    "url": "https://github.com/catboost/catboost",
+    "repo": "catboost/catboost",
+    "kind": "Gradient boosting",
+    "role": "Gradient boosting với công cụ xử lý categorical features; đối chiếu tabular baselines.",
+    "note": "",
+    "tier": "core"
+  },
+  "hmmlearn": {
+    "name": "hmmlearn",
+    "url": "https://github.com/hmmlearn/hmmlearn",
+    "repo": "hmmlearn/hmmlearn",
+    "kind": "ML cổ điển",
+    "role": "HMM fitting/inference để nối EM, forward–backward và Viterbi với code.",
+    "note": "README ghi limited-maintenance mode; phù hợp đọc/đối chiếu HMM implementation.",
+    "tier": "reference"
+  },
+  "jupyter": {
+    "name": "JupyterLab",
+    "url": "https://github.com/jupyterlab/jupyterlab",
+    "repo": "jupyterlab/jupyterlab",
+    "kind": "Notebook",
+    "role": "Ghi predictions, chạy toy examples và lưu giải thích cùng kết quả quan sát.",
+    "note": "",
+    "tier": "core"
+  },
+  "quarto": {
+    "name": "Quarto",
+    "url": "https://github.com/quarto-dev/quarto-cli",
+    "repo": "quarto-dev/quarto-cli",
+    "kind": "Tài liệu tái lập",
+    "role": "Biên soạn notebook/report có prose, code và figures trong một workflow.",
+    "note": "",
+    "tier": "core"
+  },
+  "zotero": {
+    "name": "Zotero",
+    "url": "https://github.com/zotero/zotero",
+    "repo": "zotero/zotero",
+    "kind": "Quản lý nguồn",
+    "role": "Lưu paper, annotations và bibliography để truy claim về nguồn gốc.",
+    "note": "",
+    "tier": "core"
+  },
+  "anki": {
+    "name": "Anki",
+    "url": "https://github.com/ankitects/anki",
+    "repo": "ankitects/anki",
+    "kind": "Ôn tập",
+    "role": "Flashcards và spaced review; tự viết câu hỏi về assumptions, equations và failure modes.",
+    "note": "",
+    "tier": "core"
+  },
+  "transformers": {
+    "name": "Transformers",
+    "url": "https://github.com/huggingface/transformers",
+    "repo": "huggingface/transformers",
+    "kind": "Model library",
+    "role": "Model/tokenizer APIs, causal LM forward và generation; điểm vào hệ Hugging Face.",
+    "note": "",
+    "tier": "core"
+  },
+  "datasets": {
+    "name": "Datasets",
+    "url": "https://github.com/huggingface/datasets",
+    "repo": "huggingface/datasets",
+    "kind": "Data library",
+    "role": "Dataset loading, transformations và streaming; xây data manifests/splits trước training.",
+    "note": "",
+    "tier": "core"
+  },
+  "tokenizers": {
+    "name": "Tokenizers",
+    "url": "https://github.com/huggingface/tokenizers",
+    "repo": "huggingface/tokenizers",
+    "kind": "Tokenization",
+    "role": "Huấn luyện và thực thi tokenizer pipelines; xem normalization, pre-tokenization và special tokens.",
+    "note": "",
+    "tier": "core"
+  },
+  "sentencepiece": {
+    "name": "SentencePiece",
+    "url": "https://github.com/google/sentencepiece",
+    "repo": "google/sentencepiece",
+    "kind": "Tokenization",
+    "role": "Subword tokenization và tokenizer training; đối chiếu Unigram/BPE và text preprocessing.",
+    "note": "",
+    "tier": "core"
+  },
+  "tiktoken": {
+    "name": "tiktoken",
+    "url": "https://github.com/openai/tiktoken",
+    "repo": "openai/tiktoken",
+    "kind": "Tokenization",
+    "role": "BPE tokenizer library để khảo sát bytes, token boundaries và token accounting.",
+    "note": "",
+    "tier": "core"
+  },
+  "sentence": {
+    "name": "Sentence Transformers",
+    "url": "https://github.com/huggingface/sentence-transformers",
+    "repo": "huggingface/sentence-transformers",
+    "kind": "Embedding",
+    "role": "Train/use sentence embeddings, rerankers và similarity/retrieval pipelines.",
+    "note": "",
+    "tier": "core"
+  },
+  "faiss": {
+    "name": "Faiss",
+    "url": "https://github.com/facebookresearch/faiss",
+    "repo": "facebookresearch/faiss",
+    "kind": "Vector search",
+    "role": "Similarity search và clustering trên dense vectors; nối embedding geometry tới retrieval.",
+    "note": "",
+    "tier": "core"
+  },
+  "datatrove": {
+    "name": "DataTrove",
+    "url": "https://github.com/huggingface/datatrove",
+    "repo": "huggingface/datatrove",
+    "kind": "Data processing",
+    "role": "Pipeline xử lý, lọc và deduplicate dữ liệu văn bản cho language-model training.",
+    "note": "",
+    "tier": "core"
+  },
+  "curator": {
+    "name": "NeMo Curator",
+    "url": "https://github.com/NVIDIA-NeMo/Curator",
+    "repo": "NVIDIA-NeMo/Curator",
+    "kind": "Data processing",
+    "role": "Data curation ở quy mô lớn; lọc, dedup và chuẩn bị training corpora.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "peft": {
+    "name": "PEFT",
+    "url": "https://github.com/huggingface/peft",
+    "repo": "huggingface/peft",
+    "kind": "Parameter-efficient tuning",
+    "role": "Adapters/LoRA và quản lý trainable parameters; đi cùng model/data/trainer phù hợp.",
+    "note": "",
+    "tier": "core"
+  },
+  "accelerate": {
+    "name": "Accelerate",
+    "url": "https://github.com/huggingface/accelerate",
+    "repo": "huggingface/accelerate",
+    "kind": "Distributed launcher",
+    "role": "Đưa training loops lên các distributed configurations trong hệ Hugging Face.",
+    "note": "",
+    "tier": "core"
+  },
+  "deepspeed": {
+    "name": "DeepSpeed",
+    "url": "https://github.com/deepspeedai/DeepSpeed",
+    "repo": "deepspeedai/DeepSpeed",
+    "kind": "Distributed training",
+    "role": "ZeRO và hạ tầng tối ưu bộ nhớ/training; không thay loss, masks hay evaluation contract.",
+    "note": "",
+    "tier": "core"
+  },
+  "megatron": {
+    "name": "Megatron-LM",
+    "url": "https://github.com/NVIDIA/Megatron-LM",
+    "repo": "NVIDIA/Megatron-LM",
+    "kind": "Distributed training",
+    "role": "Đọc tensor/pipeline/expert parallelism và training models lớn trong hệ Megatron.",
+    "note": "",
+    "tier": "core"
+  },
+  "bridge": {
+    "name": "Megatron Bridge",
+    "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge",
+    "repo": "NVIDIA-NeMo/Megatron-Bridge",
+    "kind": "Training & conversion",
+    "role": "Recipes/training interfaces quanh Megatron và chuyển đổi checkpoints với Hugging Face.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "titan": {
+    "name": "TorchTitan",
+    "url": "https://github.com/pytorch/torchtitan",
+    "repo": "pytorch/torchtitan",
+    "kind": "Distributed training",
+    "role": "PyTorch-native reference stack cho large-scale model training và parallelism.",
+    "note": "",
+    "tier": "core"
+  },
+  "nanotron": {
+    "name": "Nanotron",
+    "url": "https://github.com/huggingface/nanotron",
+    "repo": "huggingface/nanotron",
+    "kind": "Pretraining research",
+    "role": "Đọc một distributed pretraining stack và các data/compute recipes trong hệ Hugging Face.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "llamafactory": {
+    "name": "LLaMA-Factory",
+    "url": "https://github.com/hiyouga/LlamaFactory",
+    "repo": "hiyouga/LlamaFactory",
+    "kind": "Fine-tuning toolkit",
+    "role": "Config/UI cho nhiều fine-tuning workflows; đọc rõ template, masks và method của recipe.",
+    "note": "",
+    "tier": "core"
+  },
+  "axolotl": {
+    "name": "Axolotl",
+    "url": "https://github.com/axolotl-ai-cloud/axolotl",
+    "repo": "axolotl-ai-cloud/axolotl",
+    "kind": "Fine-tuning toolkit",
+    "role": "Config-driven training/fine-tuning; hữu ích để lần từ YAML tới data collator và trainer.",
+    "note": "",
+    "tier": "core"
+  },
+  "unsloth": {
+    "name": "Unsloth",
+    "url": "https://github.com/unslothai/unsloth",
+    "repo": "unslothai/unsloth",
+    "kind": "Fine-tuning toolkit",
+    "role": "Hệ công cụ tối ưu fine-tuning và RL workflows; chọn đúng model/hardware-supported path.",
+    "note": "",
+    "tier": "core"
+  },
+  "bnb": {
+    "name": "bitsandbytes",
+    "url": "https://github.com/bitsandbytes-foundation/bitsandbytes",
+    "repo": "bitsandbytes-foundation/bitsandbytes",
+    "kind": "Quantization & optimizer",
+    "role": "Quantized layers và memory-oriented optimizer tooling; đọc tradeoffs khi dùng QLoRA.",
+    "note": "",
+    "tier": "core"
+  },
+  "trl": {
+    "name": "TRL",
+    "url": "https://github.com/huggingface/trl",
+    "repo": "huggingface/trl",
+    "kind": "LLM post-training",
+    "role": "Các trainer/recipes cho SFT, preference optimization, RL và distillation trong hệ Hugging Face.",
+    "note": "",
+    "tier": "core"
+  },
+  "verl": {
+    "name": "verl",
+    "url": "https://github.com/verl-project/verl",
+    "repo": "verl-project/verl",
+    "kind": "LLM RL trainer",
+    "role": "Distributed RL post-training; đọc PPO/GRPO dataflow, rollout, reward và actor updates.",
+    "note": "",
+    "tier": "core"
+  },
+  "slime": {
+    "name": "slime",
+    "url": "https://github.com/THUDM/slime",
+    "repo": "THUDM/slime",
+    "kind": "LLM RL trainer",
+    "role": "RL training stack gắn training backend với rollout generation; xem dataflow và weight synchronization.",
+    "note": "",
+    "tier": "core"
+  },
+  "miles": {
+    "name": "Miles",
+    "url": "https://github.com/radixark/miles",
+    "repo": "radixark/miles",
+    "kind": "LLM RL trainer",
+    "role": "Framework RL cho LLM phát triển từ slime; đối chiếu cách tổ chức rollout/training.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "openrlhf": {
+    "name": "OpenRLHF",
+    "url": "https://github.com/OpenRLHF/OpenRLHF",
+    "repo": "OpenRLHF/OpenRLHF",
+    "kind": "LLM post-training",
+    "role": "Distributed RLHF/post-training stack; điểm tham khảo cho actor, critic, reward và rollout.",
+    "note": "",
+    "tier": "core"
+  },
+  "skyrl": {
+    "name": "SkyRL",
+    "url": "https://github.com/skyrl-project/SkyRL",
+    "repo": "skyrl-project/SkyRL",
+    "kind": "LLM RL trainer",
+    "role": "RL training và environment integration cho language-model/agent workflows.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "areal": {
+    "name": "AReaL",
+    "url": "https://github.com/areal-project/AReaL",
+    "repo": "areal-project/AReaL",
+    "kind": "LLM RL trainer",
+    "role": "Asynchronous RL training; đọc staleness, rollout scheduling và trainer interfaces.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "nemorl": {
+    "name": "NeMo RL",
+    "url": "https://github.com/NVIDIA-NeMo/RL",
+    "repo": "NVIDIA-NeMo/RL",
+    "kind": "LLM RL trainer",
+    "role": "Modular distributed RL post-training trong hệ NVIDIA NeMo.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "roll": {
+    "name": "ROLL",
+    "url": "https://github.com/alibaba/ROLL",
+    "repo": "alibaba/ROLL",
+    "kind": "LLM RL trainer",
+    "role": "Distributed RL post-training stack; thêm một cách tổ chức workers và rollout/training.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "prime": {
+    "name": "prime-rl",
+    "url": "https://github.com/PrimeIntellect-ai/prime-rl",
+    "repo": "PrimeIntellect-ai/prime-rl",
+    "kind": "LLM RL trainer",
+    "role": "RL training stack trong hệ Prime Intellect; đi cùng environment/verifier contracts.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "rlinf": {
+    "name": "RLinf",
+    "url": "https://github.com/RLinf/RLinf",
+    "repo": "RLinf/RLinf",
+    "kind": "RL systems",
+    "role": "Hạ tầng RL cho reasoning và embodied/agent workloads; so sánh scheduling và environment boundaries.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "art": {
+    "name": "ART",
+    "url": "https://github.com/OpenPipe/ART",
+    "repo": "OpenPipe/ART",
+    "kind": "Agent RL toolkit",
+    "role": "Tooling huấn luyện agents từ task rewards và trajectories; khác với một agent application framework.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "sb3": {
+    "name": "Stable-Baselines3",
+    "url": "https://github.com/DLR-RM/stable-baselines3",
+    "repo": "DLR-RM/stable-baselines3",
+    "kind": "RL thuật toán",
+    "role": "PyTorch implementations cho các thuật toán RL phổ biến; bắt đầu từ env nhỏ trước LLM RL.",
+    "note": "",
+    "tier": "core"
+  },
+  "cleanrl": {
+    "name": "CleanRL",
+    "url": "https://github.com/vwxyzjn/cleanrl",
+    "repo": "vwxyzjn/cleanrl",
+    "kind": "RL tham chiếu",
+    "role": "Single-file implementations để lần từng bước rollout, advantages, loss và optimizer update.",
+    "note": "",
+    "tier": "core"
+  },
+  "torchrl": {
+    "name": "TorchRL",
+    "url": "https://github.com/pytorch/rl",
+    "repo": "pytorch/rl",
+    "kind": "RL library",
+    "role": "TensorDict-based RL components, collectors và objectives trong hệ PyTorch.",
+    "note": "",
+    "tier": "core"
+  },
+  "rllib": {
+    "name": "Ray RLlib",
+    "url": "https://github.com/ray-project/ray",
+    "repo": "ray-project/ray",
+    "kind": "Distributed RL",
+    "role": "RL algorithms/training và distributed execution; Ray còn có Tune cho experiment search.",
+    "note": "",
+    "tier": "core"
+  },
+  "tianshou": {
+    "name": "Tianshou",
+    "url": "https://github.com/thu-ml/tianshou",
+    "repo": "thu-ml/tianshou",
+    "kind": "RL library",
+    "role": "Modular RL training với policy, collector và replay buffer abstractions.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "puffer": {
+    "name": "PufferLib",
+    "url": "https://github.com/PufferAI/PufferLib",
+    "repo": "PufferAI/PufferLib",
+    "kind": "RL environments & training",
+    "role": "Environment/vectorization và RL tooling cho throughput-oriented experiments.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "gym": {
+    "name": "Gymnasium",
+    "url": "https://github.com/Farama-Foundation/Gymnasium",
+    "repo": "Farama-Foundation/Gymnasium",
+    "kind": "Environment API",
+    "role": "Chuẩn env/step/reset để học state, action, reward, termination và truncation.",
+    "note": "",
+    "tier": "core"
+  },
+  "pettingzoo": {
+    "name": "PettingZoo",
+    "url": "https://github.com/Farama-Foundation/PettingZoo",
+    "repo": "Farama-Foundation/PettingZoo",
+    "kind": "Multi-agent environments",
+    "role": "APIs và environments cho multi-agent RL; phân biệt joint-policy với single-agent loops.",
+    "note": "",
+    "tier": "core"
+  },
+  "minigrid": {
+    "name": "MiniGrid",
+    "url": "https://github.com/Farama-Foundation/Minigrid",
+    "repo": "Farama-Foundation/Minigrid",
+    "kind": "Environment suite",
+    "role": "Gridworld tasks nhỏ để học exploration, partial observability và memory.",
+    "note": "",
+    "tier": "core"
+  },
+  "minari": {
+    "name": "Minari",
+    "url": "https://github.com/Farama-Foundation/Minari",
+    "repo": "Farama-Foundation/Minari",
+    "kind": "Offline RL data",
+    "role": "Dataset collection/storage cho offline RL; giữ environment và data provenance.",
+    "note": "",
+    "tier": "core"
+  },
+  "d3rlpy": {
+    "name": "d3rlpy",
+    "url": "https://github.com/takuseno/d3rlpy",
+    "repo": "takuseno/d3rlpy",
+    "kind": "Offline RL library",
+    "role": "Offline/online deep-RL algorithms để khảo sát dataset coverage và policy evaluation.",
+    "note": "",
+    "tier": "core"
+  },
+  "mujoco": {
+    "name": "MuJoCo",
+    "url": "https://github.com/google-deepmind/mujoco",
+    "repo": "google-deepmind/mujoco",
+    "kind": "Physics simulator",
+    "role": "Continuous-control simulator; nối actions/rewards tới dynamics và time-step assumptions.",
+    "note": "",
+    "tier": "core"
+  },
+  "isaac": {
+    "name": "Isaac Lab",
+    "url": "https://github.com/isaac-sim/IsaacLab",
+    "repo": "isaac-sim/IsaacLab",
+    "kind": "Robot learning",
+    "role": "Robot-learning framework với nhiều physics/rendering backends, gồm Isaac Sim; khác toy RL environments.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "mani": {
+    "name": "ManiSkill",
+    "url": "https://github.com/mani-skill/ManiSkill",
+    "repo": "mani-skill/ManiSkill",
+    "kind": "Robot simulation",
+    "role": "Manipulation tasks và simulation tooling để học embodied policy evaluation.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "dreamer": {
+    "name": "DreamerV3",
+    "url": "https://github.com/danijar/dreamerv3",
+    "repo": "danijar/dreamerv3",
+    "kind": "World-model reference",
+    "role": "Mã nghiên cứu world-model RL; đọc learned dynamics, imagination và actor/value learning.",
+    "note": "",
+    "tier": "reference"
+  },
+  "tdmpc": {
+    "name": "TD-MPC2",
+    "url": "https://github.com/nicklashansen/tdmpc2",
+    "repo": "nicklashansen/tdmpc2",
+    "kind": "Model-based RL reference",
+    "role": "Mã tham chiếu latent model-based control và planning; không mặc định là LLM trainer.",
+    "note": "",
+    "tier": "reference"
+  },
+  "vllm": {
+    "name": "vLLM",
+    "url": "https://github.com/vllm-project/vllm",
+    "repo": "vllm-project/vllm",
+    "kind": "Inference & rollout",
+    "role": "Batched generation, serving và KV-cache management; backend rollout khác RL trainer.",
+    "note": "",
+    "tier": "core"
+  },
+  "sglang": {
+    "name": "SGLang",
+    "url": "https://github.com/sgl-project/sglang",
+    "repo": "sgl-project/sglang",
+    "kind": "Inference & rollout",
+    "role": "Serving/generation runtime; đọc cache, scheduling và rollout–training integration.",
+    "note": "",
+    "tier": "core"
+  },
+  "llamacpp": {
+    "name": "llama.cpp",
+    "url": "https://github.com/ggml-org/llama.cpp",
+    "repo": "ggml-org/llama.cpp",
+    "kind": "Local inference",
+    "role": "Inference models GGUF trên nhiều backends; khảo sát quantization và local deployment.",
+    "note": "",
+    "tier": "core"
+  },
+  "lmdeploy": {
+    "name": "LMDeploy",
+    "url": "https://github.com/InternLM/lmdeploy",
+    "repo": "InternLM/lmdeploy",
+    "kind": "Inference & serving",
+    "role": "LLM serving/deployment toolkit; thêm một implementation để đối chiếu throughput và memory.",
+    "note": "",
+    "tier": "core"
+  },
+  "trt": {
+    "name": "TensorRT-LLM",
+    "url": "https://github.com/NVIDIA/TensorRT-LLM",
+    "repo": "NVIDIA/TensorRT-LLM",
+    "kind": "Inference runtime",
+    "role": "Hệ tối ưu inference trên NVIDIA GPUs; model/hardware support cần xem theo release.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "flashattn": {
+    "name": "FlashAttention",
+    "url": "https://github.com/Dao-AILab/flash-attention",
+    "repo": "Dao-AILab/flash-attention",
+    "kind": "Attention kernels",
+    "role": "Exact attention kernels với memory-traffic optimizations; khác việc đổi attention objective.",
+    "note": "",
+    "tier": "core"
+  },
+  "flashinfer": {
+    "name": "FlashInfer",
+    "url": "https://github.com/flashinfer-ai/flashinfer",
+    "repo": "flashinfer-ai/flashinfer",
+    "kind": "Inference kernels",
+    "role": "Attention/sampling kernels cho LLM inference; đọc execution geometry và KV layouts.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "xformers": {
+    "name": "xFormers",
+    "url": "https://github.com/facebookresearch/xformers",
+    "repo": "facebookresearch/xformers",
+    "kind": "Transformer kernels",
+    "role": "Building blocks/optimized operators để đối chiếu attention implementations.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "outlines": {
+    "name": "Outlines",
+    "url": "https://github.com/dottxt-ai/outlines",
+    "repo": "dottxt-ai/outlines",
+    "kind": "Structured generation",
+    "role": "Constrained/structured output workflows; kiểm support và decoding behavior theo backend.",
+    "note": "",
+    "tier": "core"
+  },
+  "guidance": {
+    "name": "Guidance",
+    "url": "https://github.com/guidance-ai/guidance",
+    "repo": "guidance-ai/guidance",
+    "kind": "Structured generation",
+    "role": "Control và constrained generation interfaces; nối output format với decoding constraints.",
+    "note": "",
+    "tier": "core"
+  },
+  "xgrammar": {
+    "name": "XGrammar",
+    "url": "https://github.com/mlc-ai/xgrammar",
+    "repo": "mlc-ai/xgrammar",
+    "kind": "Grammar engine",
+    "role": "Grammar-guided constrained decoding; không thay cho semantic correctness verifier.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "harbor": {
+    "name": "Harbor",
+    "url": "https://github.com/harbor-framework/harbor",
+    "repo": "harbor-framework/harbor",
+    "kind": "Agent environments & eval",
+    "role": "Chạy agents trên benchmark/environment tasks, xây tasks và tạo rollouts cho RL.",
+    "note": "Harbor ở đây là framework agent từ nhóm Terminal-Bench, không phải Harbor container registry.",
+    "tier": "core"
+  },
+  "inspect": {
+    "name": "Inspect AI",
+    "url": "https://github.com/UKGovernmentBEIS/inspect_ai",
+    "repo": "UKGovernmentBEIS/inspect_ai",
+    "kind": "Agent/model evaluation",
+    "role": "Eval tasks, solvers, tools và scorers; đo agent/model behavior theo protocol.",
+    "note": "",
+    "tier": "core"
+  },
+  "verifiers": {
+    "name": "Verifiers",
+    "url": "https://github.com/PrimeIntellect-ai/verifiers",
+    "repo": "PrimeIntellect-ai/verifiers",
+    "kind": "RL environments & reward",
+    "role": "Xây environment, rollout và reward interfaces cho language-model RL.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "lm_eval": {
+    "name": "LM Evaluation Harness",
+    "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+    "repo": "EleutherAI/lm-evaluation-harness",
+    "kind": "LLM evaluation",
+    "role": "Task-based evaluation harness cho language models; chốt model/template/scoring configuration.",
+    "note": "",
+    "tier": "core"
+  },
+  "lighteval": {
+    "name": "LightEval",
+    "url": "https://github.com/huggingface/lighteval",
+    "repo": "huggingface/lighteval",
+    "kind": "LLM evaluation",
+    "role": "Evaluation pipelines trong hệ Hugging Face; giữ task, metric và generation settings.",
+    "note": "",
+    "tier": "core"
+  },
+  "opencompass": {
+    "name": "OpenCompass",
+    "url": "https://github.com/open-compass/opencompass",
+    "repo": "open-compass/opencompass",
+    "kind": "LLM evaluation",
+    "role": "Framework đánh giá models trên nhiều tasks; không so scores khác prompt/protocol tùy ý.",
+    "note": "",
+    "tier": "core"
+  },
+  "evalplus": {
+    "name": "EvalPlus",
+    "url": "https://github.com/evalplus/evalplus",
+    "repo": "evalplus/evalplus",
+    "kind": "Code evaluation",
+    "role": "Code-generation evaluation với test suites; passing tests không chứng minh mọi input đều đúng.",
+    "note": "",
+    "tier": "core"
+  },
+  "ruler": {
+    "name": "RULER",
+    "url": "https://github.com/NVIDIA/RULER",
+    "repo": "NVIDIA/RULER",
+    "kind": "Long-context benchmark",
+    "role": "Mã benchmark long-context tasks; phân biệt accepted window với usable context.",
+    "note": "",
+    "tier": "reference"
+  },
+  "helmet": {
+    "name": "HELMET",
+    "url": "https://github.com/princeton-nlp/HELMET",
+    "repo": "princeton-nlp/HELMET",
+    "kind": "Long-context evaluation",
+    "role": "Evaluation code/tasks cho long-context models theo nhiều use cases.",
+    "note": "",
+    "tier": "reference"
+  },
+  "swebench": {
+    "name": "SWE-bench",
+    "url": "https://github.com/SWE-bench/SWE-bench",
+    "repo": "SWE-bench/SWE-bench",
+    "kind": "Agent benchmark & harness",
+    "role": "Đánh giá giải software issues; ghi environment, patch/test và task-split contracts.",
+    "note": "",
+    "tier": "core"
+  },
+  "browsergym": {
+    "name": "BrowserGym",
+    "url": "https://github.com/ServiceNow/BrowserGym",
+    "repo": "ServiceNow/BrowserGym",
+    "kind": "Browser environments",
+    "role": "Environments/interfaces cho web agents; đo tasks có browser state và tool actions.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "labelstudio": {
+    "name": "Label Studio",
+    "url": "https://github.com/HumanSignal/label-studio",
+    "repo": "HumanSignal/label-studio",
+    "kind": "Annotation",
+    "role": "Thu thập và review labels theo rubric; tool không tự tạo ground truth.",
+    "note": "",
+    "tier": "core"
+  },
+  "argilla": {
+    "name": "Argilla",
+    "url": "https://github.com/argilla-io/argilla",
+    "repo": "argilla-io/argilla",
+    "kind": "Data annotation",
+    "role": "Curate/review datasets và feedback; useful cho preference/reward-data workflows.",
+    "note": "",
+    "tier": "core"
+  },
+  "distilabel": {
+    "name": "Distilabel",
+    "url": "https://github.com/argilla-io/distilabel",
+    "repo": "argilla-io/distilabel",
+    "kind": "Synthetic data pipelines",
+    "role": "Tổ chức generation/curation pipelines cho synthetic data; không phải tự thân OPD trainer.",
+    "note": "",
+    "tier": "core"
+  },
+  "simpo": {
+    "name": "SimPO reference",
+    "url": "https://github.com/princeton-nlp/SimPO",
+    "repo": "princeton-nlp/SimPO",
+    "kind": "Preference reference",
+    "role": "Implementation nghiên cứu SimPO để đối chiếu mean log-probability, margin và configuration.",
+    "note": "",
+    "tier": "reference"
+  },
+  "halos": {
+    "name": "HALOs / KTO reference",
+    "url": "https://github.com/ContextualAI/HALOs",
+    "repo": "ContextualAI/HALOs",
+    "kind": "Preference reference",
+    "role": "Mã tham chiếu KTO/HALOs; dùng để đọc objective và dữ liệu desirable/undesirable.",
+    "note": "",
+    "tier": "reference"
+  },
+  "langgraph": {
+    "name": "LangGraph",
+    "url": "https://github.com/langchain-ai/langgraph",
+    "repo": "langchain-ai/langgraph",
+    "kind": "Agent orchestration",
+    "role": "Stateful agent/tool workflows; agent orchestration khác policy-gradient trainer.",
+    "note": "",
+    "tier": "core"
+  },
+  "openhands": {
+    "name": "OpenHands",
+    "url": "https://github.com/OpenHands/OpenHands",
+    "repo": "OpenHands/OpenHands",
+    "kind": "Agent runtime",
+    "role": "Software agents và runtime để làm task/evaluation; có thể làm agent dưới một harness.",
+    "note": "",
+    "tier": "core"
+  },
+  "sweagent": {
+    "name": "SWE-agent",
+    "url": "https://github.com/SWE-agent/SWE-agent",
+    "repo": "SWE-agent/SWE-agent",
+    "kind": "Software agent",
+    "role": "Agent system cho software tasks; đối chiếu tool interface và trajectory structure.",
+    "note": "",
+    "tier": "core"
+  },
+  "miniagent": {
+    "name": "mini-swe-agent",
+    "url": "https://github.com/SWE-agent/mini-swe-agent",
+    "repo": "SWE-agent/mini-swe-agent",
+    "kind": "Agent reference",
+    "role": "Agent implementation gọn để đọc loop, tool calls và stopping behavior.",
+    "note": "",
+    "tier": "core"
+  },
+  "smolagents": {
+    "name": "smolagents",
+    "url": "https://github.com/huggingface/smolagents",
+    "repo": "huggingface/smolagents",
+    "kind": "Agent toolkit",
+    "role": "Công cụ xây agents với models và tools trong hệ Hugging Face.",
+    "note": "",
+    "tier": "core"
+  },
+  "dspy": {
+    "name": "DSPy",
+    "url": "https://github.com/stanfordnlp/dspy",
+    "repo": "stanfordnlp/dspy",
+    "kind": "LM program optimization",
+    "role": "Khai báo/tối ưu LM programs; phân biệt program/prompt optimization với weight training.",
+    "note": "",
+    "tier": "core"
+  },
+  "mlflow": {
+    "name": "MLflow",
+    "url": "https://github.com/mlflow/mlflow",
+    "repo": "mlflow/mlflow",
+    "kind": "Experiment tracking",
+    "role": "Lưu runs, params, metrics và artifacts; giữ checkpoint/data/eval lineage.",
+    "note": "",
+    "tier": "core"
+  },
+  "wandb": {
+    "name": "Weights & Biases",
+    "url": "https://github.com/wandb/wandb",
+    "repo": "wandb/wandb",
+    "kind": "Tracking platform & SDK",
+    "role": "Theo dõi experiments và artifacts qua SDK/platform; có dịch vụ và lựa chọn triển khai.",
+    "note": "",
+    "tier": "core"
+  },
+  "tensorboard": {
+    "name": "TensorBoard",
+    "url": "https://github.com/tensorflow/tensorboard",
+    "repo": "tensorflow/tensorboard",
+    "kind": "Training diagnostics",
+    "role": "Xem scalars, histograms và training diagnostics; một curve không tự là causal evidence.",
+    "note": "",
+    "tier": "core"
+  },
+  "hydra": {
+    "name": "Hydra",
+    "url": "https://github.com/hydra-ecosystem/hydra",
+    "repo": "hydra-ecosystem/hydra",
+    "kind": "Configuration",
+    "role": "Quản lý configs và experiment variants; ghi resolved config của run.",
+    "note": "",
+    "tier": "core"
+  },
+  "optuna": {
+    "name": "Optuna",
+    "url": "https://github.com/optuna/optuna",
+    "repo": "optuna/optuna",
+    "kind": "Hyperparameter search",
+    "role": "Tổ chức tuning/search; tính cả search budget khi so procedures.",
+    "note": "",
+    "tier": "core"
+  },
+  "diffusers": {
+    "name": "Diffusers",
+    "url": "https://github.com/huggingface/diffusers",
+    "repo": "huggingface/diffusers",
+    "kind": "Diffusion models",
+    "role": "Thư viện diffusion rộng; các image pipelines không tự là masked-diffusion LLM trainers.",
+    "note": "",
+    "tier": "core"
+  },
+  "mdlm": {
+    "name": "MDLM reference",
+    "url": "https://github.com/kuleshov-group/mdlm",
+    "repo": "kuleshov-group/mdlm",
+    "kind": "Diffusion LM reference",
+    "role": "Mã nghiên cứu masked diffusion language modeling; đọc corruption/loss/sampling contracts.",
+    "note": "",
+    "tier": "reference"
+  },
+  "llada": {
+    "name": "LLaDA reference",
+    "url": "https://github.com/ML-GSAI/LLaDA",
+    "repo": "ML-GSAI/LLaDA",
+    "kind": "Diffusion LM reference",
+    "role": "Code/model usage cho LLaDA; đối chiếu masked-token generation và evaluation.",
+    "note": "",
+    "tier": "reference"
+  },
+  "dream": {
+    "name": "Dream reference",
+    "url": "https://github.com/DreamLM/Dream",
+    "repo": "DreamLM/Dream",
+    "kind": "Diffusion LM reference",
+    "role": "Code/model usage cho Dream diffusion language models; đối chiếu decoding schedules.",
+    "note": "",
+    "tier": "reference"
+  },
+  "langchain": {
+    "name": "LangChain",
+    "url": "https://github.com/langchain-ai/langchain",
+    "repo": "langchain-ai/langchain",
+    "kind": "Agent framework",
+    "role": "Model/tool integrations và agent-building components; đi cùng LangGraph khi cần orchestration rõ.",
+    "note": "",
+    "tier": "core"
+  },
+  "llamaindex": {
+    "name": "LlamaIndex",
+    "url": "https://github.com/run-llama/llama_index",
+    "repo": "run-llama/llama_index",
+    "kind": "Agent & data framework",
+    "role": "Xây ứng dụng/agents quanh documents và retrieval; khác với mid-training thay model weights.",
+    "note": "",
+    "tier": "core"
+  },
+  "agentsdk": {
+    "name": "OpenAI Agents SDK",
+    "url": "https://github.com/openai/openai-agents-python",
+    "repo": "openai/openai-agents-python",
+    "kind": "Agent SDK",
+    "role": "Agents, tools và multi-agent workflows; SDK application layer, không phải RL weight trainer.",
+    "note": "",
+    "tier": "core"
+  },
+  "crewai": {
+    "name": "CrewAI",
+    "url": "https://github.com/crewAIInc/crewAI",
+    "repo": "crewAIInc/crewAI",
+    "kind": "Agent orchestration",
+    "role": "Tổ chức agents theo roles/workflows; cần evaluation riêng cho task outcomes.",
+    "note": "",
+    "tier": "core"
+  },
+  "openenv": {
+    "name": "OpenEnv",
+    "url": "https://github.com/openenv/OpenEnv",
+    "repo": "openenv/OpenEnv",
+    "kind": "RL environment interface",
+    "role": "Environment interfaces cho RL post-training; nối agent actions, observations và rewards.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "swift": {
+    "name": "MS-SWIFT",
+    "url": "https://github.com/modelscope/ms-swift",
+    "repo": "modelscope/ms-swift",
+    "kind": "Fine-tuning toolkit",
+    "role": "Toolkit cho continued pretraining, SFT và post-training; đọc model/template/method configuration.",
+    "note": "",
+    "tier": "core"
+  },
+  "mergekit": {
+    "name": "MergeKit",
+    "url": "https://github.com/arcee-ai/mergekit",
+    "repo": "arcee-ai/mergekit",
+    "kind": "Model merging",
+    "role": "Tools trộn pretrained model weights; weight merging khác multi-teacher distillation.",
+    "note": "",
+    "tier": "specialist"
+  },
+  "tinker": {
+    "name": "Tinker Cookbook",
+    "url": "https://github.com/thinking-machines-lab/tinker-cookbook",
+    "repo": "thinking-machines-lab/tinker-cookbook",
+    "kind": "Recipes + training service",
+    "role": "Recipes SFT/RL/preference cho Tinker; cookbook mở nhưng training sử dụng dịch vụ Tinker.",
+    "note": "Đối chiếu service-backed training với stack tự vận hành; không coi cookbook là local trainer.",
+    "tier": "specialist"
+  },
+  "torchforge": {
+    "name": "TorchForge",
+    "url": "https://github.com/meta-pytorch/torchforge",
+    "repo": "meta-pytorch/torchforge",
+    "kind": "LLM RL systems",
+    "role": "PyTorch-native post-training abstractions và scalable implementations để đối chiếu trainer/runtime separation.",
+    "note": "README thông báo development paused và hợp nhất LLM training về TorchTitan; dùng để đọc kiến trúc tham chiếu.",
+    "tier": "reference"
+  }
+}

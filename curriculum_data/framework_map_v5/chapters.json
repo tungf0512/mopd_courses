@@ -1,0 +1,2530 @@
+{
+  "roadmap": {
+    "focus": "Chọn một stack theo giai đoạn học, rồi mở rộng khi có bài toán cụ thể.",
+    "primary": [
+      "torch",
+      "transformers",
+      "verl",
+      "harbor"
+    ],
+    "sections": [
+      {
+        "title": "Nền tảng",
+        "projects": [
+          "numpy",
+          "scipy",
+          "sklearn",
+          "jupyter"
+        ]
+      },
+      {
+        "title": "Training",
+        "projects": [
+          "trl",
+          "llamafactory",
+          "axolotl",
+          "unsloth",
+          "peft",
+          "megatron",
+          "titan",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Rollout và agent",
+        "projects": [
+          "vllm",
+          "sglang",
+          "inspect",
+          "verifiers"
+        ]
+      },
+      {
+        "title": "Đánh giá và theo dõi",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 24,
+    "chapter_code": "LT",
+    "title": "Lộ trình 24 tháng"
+  },
+  "learning-science": {
+    "focus": "Công cụ hỗ trợ ghi chú, truy nguồn và ôn tập; đây là learning/research tools.",
+    "primary": [
+      "anki",
+      "jupyter",
+      "zotero"
+    ],
+    "sections": [
+      {
+        "title": "Tài liệu và minh họa",
+        "projects": [
+          "quarto",
+          "matplotlib",
+          "sympy"
+        ]
+      }
+    ],
+    "project_count": 6,
+    "chapter_code": "HS",
+    "title": "Học cách học · Research Skills"
+  },
+  "resources": {
+    "focus": "Quản lý paper và chuyển tài nguyên tham khảo thành ghi chú/ví dụ có thể kiểm.",
+    "primary": [
+      "zotero",
+      "jupyter",
+      "quarto"
+    ],
+    "sections": [
+      {
+        "title": "Khám phá dữ liệu và baseline",
+        "projects": [
+          "datasets",
+          "transformers",
+          "sklearn",
+          "matplotlib"
+        ]
+      }
+    ],
+    "project_count": 7,
+    "chapter_code": "TN",
+    "title": "Tài nguyên bổ sung"
+  },
+  "sys-accounting": {
+    "focus": "Đọc training/serving code bằng tham số, tensors, memory và compute.",
+    "primary": [
+      "torch",
+      "megatron",
+      "deepspeed"
+    ],
+    "sections": [
+      {
+        "title": "Training scale",
+        "projects": [
+          "titan",
+          "bridge",
+          "accelerate"
+        ]
+      },
+      {
+        "title": "Inference và kernels",
+        "projects": [
+          "vllm",
+          "sglang",
+          "trt",
+          "flashattn",
+          "flashinfer",
+          "xformers"
+        ]
+      },
+      {
+        "title": "Đo đạc",
+        "projects": [
+          "tensorboard",
+          "wandb",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 15,
+    "chapter_code": "S1",
+    "title": "Tài nguyên bổ sung · LLM Systems"
+  },
+  "kv-lifecycle": {
+    "focus": "Đối chiếu KV-cache lifecycle và serving memory trên các runtime.",
+    "primary": [
+      "vllm",
+      "sglang",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Serving khác",
+        "projects": [
+          "llamacpp",
+          "lmdeploy",
+          "trt"
+        ]
+      },
+      {
+        "title": "Kernels và tensor",
+        "projects": [
+          "flashinfer",
+          "flashattn",
+          "torch"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "KV1",
+    "title": "KV Cache · State và Memory"
+  },
+  "dpo-objective": {
+    "focus": "Preference training: bắt đầu từ trainer/data contract, rồi đọc reference objective.",
+    "primary": [
+      "trl",
+      "llamafactory",
+      "axolotl"
+    ],
+    "sections": [
+      {
+        "title": "Fine tuning stack",
+        "projects": [
+          "transformers",
+          "peft",
+          "unsloth",
+          "accelerate",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Dữ liệu và eval",
+        "projects": [
+          "datasets",
+          "argilla",
+          "labelstudio",
+          "lm_eval"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "DP1",
+    "title": "Preference Optimization · Nền tảng DPO"
+  },
+  "ipo-objective": {
+    "focus": "IPO: kiểm loss implementation theo đúng version; framework umbrella không xác định objective.",
+    "primary": [
+      "trl",
+      "torch",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Stack đối chiếu",
+        "projects": [
+          "llamafactory",
+          "axolotl",
+          "peft"
+        ]
+      },
+      {
+        "title": "Dữ liệu và eval",
+        "projects": [
+          "datasets",
+          "argilla",
+          "lighteval"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "IP1",
+    "title": "Preference Optimization · IPO"
+  },
+  "simpo-objective": {
+    "focus": "SimPO có mã tham chiếu riêng; các toolkit còn lại hỗ trợ dựng/đối chiếu preference pipeline.",
+    "primary": [
+      "simpo",
+      "torch",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Stack bổ trợ",
+        "projects": [
+          "trl",
+          "peft",
+          "accelerate",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Dữ liệu và eval",
+        "projects": [
+          "datasets",
+          "argilla",
+          "lm_eval"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "SP1",
+    "title": "Preference Optimization · SimPO"
+  },
+  "kto-objective": {
+    "focus": "Đối chiếu KTO reference với trainer/version được chọn; nhãn desirable/undesirable là data contract riêng.",
+    "primary": [
+      "halos",
+      "trl",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Training components",
+        "projects": [
+          "torch",
+          "peft",
+          "accelerate",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Dữ liệu và eval",
+        "projects": [
+          "datasets",
+          "labelstudio",
+          "argilla",
+          "lighteval"
+        ]
+      }
+    ],
+    "project_count": 11,
+    "chapter_code": "KT1",
+    "title": "Preference Optimization · KTO"
+  },
+  "math-dist": {
+    "focus": "Dùng numerical và symbolic tools để kiểm toy distributions, likelihood và estimators.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "sympy"
+    ],
+    "sections": [
+      {
+        "title": "Thống kê và hình vẽ",
+        "projects": [
+          "statsmodels",
+          "pymc",
+          "arviz",
+          "matplotlib"
+        ]
+      },
+      {
+        "title": "Autodiff",
+        "projects": [
+          "torch",
+          "jax"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "M1",
+    "title": "Tài nguyên bổ sung · Toán ôn phỏng vấn"
+  },
+  "lab-b300": {
+    "focus": "Bắt đầu bằng PyTorch và một training loop nhỏ; distributed/optimized stacks là bước mở rộng.",
+    "primary": [
+      "torch",
+      "jupyter",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Training scale",
+        "projects": [
+          "accelerate",
+          "deepspeed",
+          "megatron",
+          "titan"
+        ]
+      },
+      {
+        "title": "Hiệu năng và theo dõi",
+        "projects": [
+          "flashattn",
+          "bnb",
+          "tensorboard",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 11,
+    "chapter_code": "G0",
+    "title": "Thực hành · GPU B300 & PyTorch"
+  },
+  "n-ml": {
+    "focus": "So classical baselines, neural models và Transformer workflows trên cùng data/metric.",
+    "primary": [
+      "sklearn",
+      "torch",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Baseline bảng",
+        "projects": [
+          "xgboost",
+          "lightgbm",
+          "catboost"
+        ]
+      },
+      {
+        "title": "Neural và dữ liệu",
+        "projects": [
+          "jax",
+          "datasets",
+          "tokenizers"
+        ]
+      },
+      {
+        "title": "Thử nghiệm",
+        "projects": [
+          "jupyter",
+          "optuna",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "N1",
+    "title": "Nền tảng cốt lõi · kèm GPU Lab"
+  },
+  "fw-mldl": {
+    "focus": "Bản đồ các lớp của stack: model library, trainer, runtime và evaluation.",
+    "primary": [
+      "torch",
+      "transformers",
+      "trl",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "llamafactory",
+          "axolotl",
+          "swift",
+          "unsloth",
+          "peft",
+          "accelerate",
+          "deepspeed",
+          "megatron",
+          "titan"
+        ]
+      },
+      {
+        "title": "Runtime và eval",
+        "projects": [
+          "vllm",
+          "sglang",
+          "harbor",
+          "inspect",
+          "lm_eval"
+        ]
+      },
+      {
+        "title": "ML cổ điển",
+        "projects": [
+          "sklearn",
+          "xgboost",
+          "lightgbm"
+        ]
+      }
+    ],
+    "project_count": 21,
+    "chapter_code": "FW1",
+    "title": "Thực hành · Frameworks"
+  },
+  "foundations": {
+    "focus": "Nền tảng post-training: tensor/model/data trước, trainer/rollout/eval sau.",
+    "primary": [
+      "torch",
+      "transformers",
+      "trl"
+    ],
+    "sections": [
+      {
+        "title": "LLM RL",
+        "projects": [
+          "verl",
+          "openrlhf",
+          "slime"
+        ]
+      },
+      {
+        "title": "Dữ liệu và rollout",
+        "projects": [
+          "datasets",
+          "tokenizers",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Đánh giá",
+        "projects": [
+          "lm_eval",
+          "inspect",
+          "harbor"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "1",
+    "title": "Chương 1 · Nền tảng"
+  },
+  "grpo": {
+    "focus": "RL cho LLM: chọn trainer, rollout backend và reward/environment interface thành các lớp riêng.",
+    "primary": [
+      "verl",
+      "trl",
+      "openrlhf",
+      "slime"
+    ],
+    "sections": [
+      {
+        "title": "Trainer mở rộng",
+        "projects": [
+          "miles",
+          "skyrl",
+          "areal",
+          "nemorl",
+          "roll",
+          "prime",
+          "rlinf",
+          "tinker",
+          "torchforge"
+        ]
+      },
+      {
+        "title": "Rollout",
+        "projects": [
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Reward và eval",
+        "projects": [
+          "verifiers",
+          "harbor",
+          "inspect",
+          "evalplus",
+          "lm_eval"
+        ]
+      }
+    ],
+    "project_count": 20,
+    "chapter_code": "2",
+    "title": "Chương 2 · GRPO"
+  },
+  "g1-prob": {
+    "focus": "Nền tảng toán/DL: giải toy bằng NumPy/SciPy trước khi đối chiếu autograd/model code.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "torch"
+    ],
+    "sections": [
+      {
+        "title": "Symbolic và autodiff",
+        "projects": [
+          "sympy",
+          "jax",
+          "optax"
+        ]
+      },
+      {
+        "title": "Model và minh họa",
+        "projects": [
+          "transformers",
+          "matplotlib",
+          "jupyter"
+        ]
+      },
+      {
+        "title": "Thống kê",
+        "projects": [
+          "statsmodels",
+          "pymc",
+          "arviz"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "F1",
+    "title": "Giai đoạn 1 · Toán · DL · Transformer"
+  },
+  "pb-events": {
+    "focus": "Xác suất: biểu diễn events, distributions và estimators bằng code nhỏ.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "matplotlib"
+    ],
+    "sections": [
+      {
+        "title": "Bayesian và estimation",
+        "projects": [
+          "statsmodels",
+          "pymc",
+          "arviz"
+        ]
+      },
+      {
+        "title": "Autodiff bổ trợ",
+        "projects": [
+          "torch",
+          "jax"
+        ]
+      }
+    ],
+    "project_count": 8,
+    "chapter_code": "PB1",
+    "title": "Xác suất · Biến ngẫu nhiên và Ước lượng"
+  },
+  "mc-design": {
+    "focus": "Thiết kế Monte Carlo và uncertainty: kiểm sampling law trước khi chọn thư viện.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "matplotlib"
+    ],
+    "sections": [
+      {
+        "title": "Inference và diagnostics",
+        "projects": [
+          "statsmodels",
+          "pymc",
+          "arviz"
+        ]
+      },
+      {
+        "title": "Autodiff và notebook",
+        "projects": [
+          "jax",
+          "torch",
+          "jupyter"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "MC1",
+    "title": "Giai đoạn 1 · Thiết kế ước lượng"
+  },
+  "it-coding": {
+    "focus": "Information theory: tự viết finite distributions rồi đối chiếu numerical log-probs.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "torch"
+    ],
+    "sections": [
+      {
+        "title": "Symbolic và autodiff",
+        "projects": [
+          "sympy",
+          "jax"
+        ]
+      },
+      {
+        "title": "Tokenization và LM",
+        "projects": [
+          "tokenizers",
+          "sentencepiece",
+          "tiktoken",
+          "transformers"
+        ]
+      },
+      {
+        "title": "Minh họa",
+        "projects": [
+          "matplotlib",
+          "jupyter"
+        ]
+      }
+    ],
+    "project_count": 11,
+    "chapter_code": "IT1",
+    "title": "Information Theory · Entropy,Cross-Entropy và KL"
+  },
+  "st-likelihood": {
+    "focus": "Likelihood/Bayesian examples: phân biệt objective, inference và diagnostics.",
+    "primary": [
+      "scipy",
+      "statsmodels",
+      "pymc"
+    ],
+    "sections": [
+      {
+        "title": "Posterior và baseline",
+        "projects": [
+          "arviz",
+          "sklearn"
+        ]
+      },
+      {
+        "title": "Tính toán",
+        "projects": [
+          "numpy",
+          "sympy",
+          "torch",
+          "jax"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "ST1",
+    "title": "Giai đoạn 1 · Suy luận thống kê"
+  },
+  "opt-dynamics": {
+    "focus": "Đọc optimizer state, schedule và reduction bằng reference steps nhỏ.",
+    "primary": [
+      "torch",
+      "optax",
+      "jax"
+    ],
+    "sections": [
+      {
+        "title": "Toán số",
+        "projects": [
+          "numpy",
+          "scipy",
+          "sympy"
+        ]
+      },
+      {
+        "title": "Training scale",
+        "projects": [
+          "deepspeed",
+          "accelerate"
+        ]
+      },
+      {
+        "title": "Search và logging",
+        "projects": [
+          "optuna",
+          "hydra",
+          "tensorboard",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "OP1",
+    "title": "Optimization · Dynamics và Training Step"
+  },
+  "bp-graph": {
+    "focus": "Autograd/VJP/JVP: so graph rules với finite/symbolic derivatives.",
+    "primary": [
+      "torch",
+      "jax",
+      "sympy"
+    ],
+    "sections": [
+      {
+        "title": "Kiểm số và minh họa",
+        "projects": [
+          "numpy",
+          "scipy",
+          "matplotlib",
+          "jupyter"
+        ]
+      },
+      {
+        "title": "Model code",
+        "projects": [
+          "transformers"
+        ]
+      }
+    ],
+    "project_count": 8,
+    "chapter_code": "BP1",
+    "title": "Backpropagation · Graph và Tensor Rules"
+  },
+  "nm-statistics": {
+    "focus": "Normalization: xem axes, statistics và gradients trong model code.",
+    "primary": [
+      "torch",
+      "transformers",
+      "jax"
+    ],
+    "sections": [
+      {
+        "title": "Kiểm toy",
+        "projects": [
+          "numpy",
+          "scipy",
+          "sympy"
+        ]
+      },
+      {
+        "title": "Training implementations",
+        "projects": [
+          "megatron",
+          "titan",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Diagnostics",
+        "projects": [
+          "tensorboard",
+          "matplotlib"
+        ]
+      }
+    ],
+    "project_count": 11,
+    "chapter_code": "NM1",
+    "title": "Normalization · Statistics và Gradient"
+  },
+  "at-operator": {
+    "focus": "Attention operator khác optimized kernel; kiểm masks/geometry trước throughput.",
+    "primary": [
+      "torch",
+      "transformers",
+      "flashattn"
+    ],
+    "sections": [
+      {
+        "title": "Kernels",
+        "projects": [
+          "xformers",
+          "flashinfer"
+        ]
+      },
+      {
+        "title": "Training và inference",
+        "projects": [
+          "megatron",
+          "titan",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Autodiff đối chiếu",
+        "projects": [
+          "jax"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "AT1",
+    "title": "Attention · Operator và Tensor Contracts"
+  },
+  "pe-families": {
+    "focus": "Positional methods: so implementation với trained/evaluated context ranges.",
+    "primary": [
+      "transformers",
+      "torch",
+      "sglang"
+    ],
+    "sections": [
+      {
+        "title": "Serving và training",
+        "projects": [
+          "vllm",
+          "megatron",
+          "titan"
+        ]
+      },
+      {
+        "title": "Long context eval",
+        "projects": [
+          "ruler",
+          "helmet"
+        ]
+      },
+      {
+        "title": "Kernels",
+        "projects": [
+          "flashattn",
+          "flashinfer"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "PE1",
+    "title": "Positional Encoding · Geometry và Context"
+  },
+  "tf-architectures": {
+    "focus": "Transformer: lần từ tensors/modules tới model/training và inference implementations.",
+    "primary": [
+      "torch",
+      "transformers",
+      "megatron"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "titan",
+          "bridge",
+          "nanotron",
+          "accelerate",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Kernels và runtime",
+        "projects": [
+          "flashattn",
+          "xformers",
+          "vllm",
+          "sglang"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "TF1",
+    "title": "Transformer · Kiến trúc và Gradient"
+  },
+  "mt-stage-objectives": {
+    "focus": "Mid-training: chọn data/continuation stack và đo capability/retention sau từng stage.",
+    "primary": [
+      "transformers",
+      "megatron",
+      "titan"
+    ],
+    "sections": [
+      {
+        "title": "Training options",
+        "projects": [
+          "bridge",
+          "nanotron",
+          "axolotl",
+          "llamafactory",
+          "swift",
+          "accelerate",
+          "deepspeed",
+          "peft"
+        ]
+      },
+      {
+        "title": "Dữ liệu",
+        "projects": [
+          "datasets",
+          "datatrove",
+          "curator",
+          "tokenizers"
+        ]
+      },
+      {
+        "title": "Evaluation",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "ruler",
+          "helmet",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 20,
+    "chapter_code": "MT1",
+    "title": "Mid-training · Từ base model tới capability adaptation"
+  },
+  "sd-sequences": {
+    "focus": "Sampling/decoding: đối chiếu probability law, stopping và constraints giữa các backends.",
+    "primary": [
+      "transformers",
+      "vllm",
+      "sglang"
+    ],
+    "sections": [
+      {
+        "title": "Runtime",
+        "projects": [
+          "llamacpp",
+          "lmdeploy",
+          "trt"
+        ]
+      },
+      {
+        "title": "Structured output",
+        "projects": [
+          "outlines",
+          "guidance",
+          "xgrammar"
+        ]
+      },
+      {
+        "title": "Tính toán và kernels",
+        "projects": [
+          "torch",
+          "flashinfer"
+        ]
+      }
+    ],
+    "project_count": 11,
+    "chapter_code": "SD1",
+    "title": "Sampling và Decoding · Probability,Search và Decision"
+  },
+  "lm-corpus": {
+    "focus": "Pretraining data/evaluation: corpus processing, training loop và scoring cần được nối rõ.",
+    "primary": [
+      "datasets",
+      "datatrove",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Corpus tooling",
+        "projects": [
+          "curator",
+          "tokenizers",
+          "sentencepiece"
+        ]
+      },
+      {
+        "title": "Training",
+        "projects": [
+          "torch",
+          "megatron",
+          "titan",
+          "nanotron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Evaluation",
+        "projects": [
+          "lm_eval",
+          "lighteval"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "LM1",
+    "title": "Giai đoạn 1 · Tiền huấn luyện LLM"
+  },
+  "b-linalg": {
+    "focus": "Nhánh nền tảng bổ sung: toán, tokenizer, classical ML và fine-tuning có tools riêng.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "torch"
+    ],
+    "sections": [
+      {
+        "title": "Toán và ML",
+        "projects": [
+          "sympy",
+          "sklearn",
+          "matplotlib"
+        ]
+      },
+      {
+        "title": "Tokens và models",
+        "projects": [
+          "tokenizers",
+          "sentencepiece",
+          "transformers"
+        ]
+      },
+      {
+        "title": "Fine tuning",
+        "projects": [
+          "trl",
+          "peft",
+          "llamafactory"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "B1",
+    "title": "Nền tảng bổ sung"
+  },
+  "la-spaces": {
+    "focus": "Linear algebra: tính số, symbolic reasoning và tensor implementations.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "sympy"
+    ],
+    "sections": [
+      {
+        "title": "Tensor và autodiff",
+        "projects": [
+          "torch",
+          "jax"
+        ]
+      },
+      {
+        "title": "Minh họa và clustering",
+        "projects": [
+          "matplotlib",
+          "jupyter",
+          "sklearn",
+          "faiss"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "LA1",
+    "title": "Đại số Tuyến tính · Không gian và Hình học"
+  },
+  "tk-text": {
+    "focus": "Tokenization: inspect normalization, bytes, subwords và special-token behavior.",
+    "primary": [
+      "tokenizers",
+      "sentencepiece",
+      "tiktoken"
+    ],
+    "sections": [
+      {
+        "title": "Model và dữ liệu",
+        "projects": [
+          "transformers",
+          "datasets",
+          "datatrove"
+        ]
+      },
+      {
+        "title": "Thử nghiệm",
+        "projects": [
+          "numpy",
+          "torch",
+          "jupyter"
+        ]
+      }
+    ],
+    "project_count": 9,
+    "chapter_code": "TK1",
+    "title": "Tokenization · Pipeline và Xác suất"
+  },
+  "em-lookup": {
+    "focus": "Embedding: lookup gradients, representation learning, similarity và retrieval.",
+    "primary": [
+      "torch",
+      "sentence",
+      "faiss"
+    ],
+    "sections": [
+      {
+        "title": "Model và tokenizer",
+        "projects": [
+          "transformers",
+          "tokenizers"
+        ]
+      },
+      {
+        "title": "Baseline và tính toán",
+        "projects": [
+          "sklearn",
+          "numpy",
+          "scipy"
+        ]
+      },
+      {
+        "title": "Thực nghiệm",
+        "projects": [
+          "datasets",
+          "jupyter"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "EM1",
+    "title": "Embedding · Gradient, Hình học và Retrieval"
+  },
+  "sft-objective": {
+    "focus": "SFT: kiểm template, target masks, reductions và trainable parameters trong recipe.",
+    "primary": [
+      "trl",
+      "llamafactory",
+      "axolotl",
+      "unsloth"
+    ],
+    "sections": [
+      {
+        "title": "Model và adapters",
+        "projects": [
+          "transformers",
+          "peft",
+          "bnb",
+          "swift"
+        ]
+      },
+      {
+        "title": "Data và scale",
+        "projects": [
+          "datasets",
+          "accelerate",
+          "deepspeed",
+          "bridge"
+        ]
+      },
+      {
+        "title": "Eval và tracking",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 15,
+    "chapter_code": "SF1",
+    "title": "SFT · Objective, Dữ liệu và Update"
+  },
+  "ca-limits": {
+    "focus": "Calculus: suy bằng tay, kiểm symbolic và numerical, rồi nối tới autodiff.",
+    "primary": [
+      "sympy",
+      "numpy",
+      "scipy"
+    ],
+    "sections": [
+      {
+        "title": "Autodiff",
+        "projects": [
+          "torch",
+          "jax",
+          "optax"
+        ]
+      },
+      {
+        "title": "Minh họa",
+        "projects": [
+          "matplotlib",
+          "jupyter"
+        ]
+      }
+    ],
+    "project_count": 8,
+    "chapter_code": "CA1",
+    "title": "Giải tích · Giới hạn và Tối ưu"
+  },
+  "cl-kmeans": {
+    "focus": "ML cổ điển: baseline clustering/latent models trước khi đọc neural routing.",
+    "primary": [
+      "sklearn",
+      "scipy",
+      "hmmlearn"
+    ],
+    "sections": [
+      {
+        "title": "Tree baselines",
+        "projects": [
+          "xgboost",
+          "lightgbm",
+          "catboost"
+        ]
+      },
+      {
+        "title": "Tính toán và thống kê",
+        "projects": [
+          "numpy",
+          "statsmodels",
+          "matplotlib",
+          "faiss"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "CL1",
+    "title": "Nền tảng · ML cổ điển"
+  },
+  "rl-basics": {
+    "focus": "RL cơ bản: environments và thuật toán nhỏ trước distributed LLM RL.",
+    "primary": [
+      "sb3",
+      "cleanrl",
+      "gym",
+      "torchrl"
+    ],
+    "sections": [
+      {
+        "title": "Thư viện và scale",
+        "projects": [
+          "rllib",
+          "tianshou",
+          "puffer"
+        ]
+      },
+      {
+        "title": "Environments",
+        "projects": [
+          "minigrid",
+          "pettingzoo",
+          "mujoco"
+        ]
+      },
+      {
+        "title": "Cầu nối LLM RL",
+        "projects": [
+          "trl",
+          "verl",
+          "openrlhf"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "R1",
+    "title": "Nền tảng · Học tăng cường (RL)"
+  },
+  "orl-intro": {
+    "focus": "Offline RL: dataset coverage, behavior policy và held-out environment evaluation.",
+    "primary": [
+      "d3rlpy",
+      "minari",
+      "gym"
+    ],
+    "sections": [
+      {
+        "title": "RL implementations",
+        "projects": [
+          "torchrl",
+          "tianshou",
+          "cleanrl",
+          "sb3"
+        ]
+      },
+      {
+        "title": "Simulation và tracking",
+        "projects": [
+          "mujoco",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "O1",
+    "title": "Giai đoạn 3 · Offline RL"
+  },
+  "wm-intro": {
+    "focus": "World models/embodied AI: simulator, learned dynamics và planner là các lớp khác nhau.",
+    "primary": [
+      "dreamer",
+      "tdmpc",
+      "mujoco"
+    ],
+    "sections": [
+      {
+        "title": "Robot learning",
+        "projects": [
+          "isaac",
+          "mani"
+        ]
+      },
+      {
+        "title": "RL và environments",
+        "projects": [
+          "torchrl",
+          "sb3",
+          "gym",
+          "minigrid",
+          "rlinf"
+        ]
+      },
+      {
+        "title": "Tính toán",
+        "projects": [
+          "torch",
+          "jax"
+        ]
+      }
+    ],
+    "project_count": 12,
+    "chapter_code": "W1",
+    "title": "Giai đoạn 4 · World Models & Embodied AI"
+  },
+  "hf-data": {
+    "focus": "RLHF: nối annotation/reward model với trainer, rollout và independent evaluation.",
+    "primary": [
+      "trl",
+      "openrlhf",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "RL training",
+        "projects": [
+          "slime",
+          "skyrl",
+          "areal",
+          "nemorl"
+        ]
+      },
+      {
+        "title": "Preference data",
+        "projects": [
+          "labelstudio",
+          "argilla",
+          "datasets",
+          "distilabel"
+        ]
+      },
+      {
+        "title": "Rollout và eval",
+        "projects": [
+          "vllm",
+          "sglang",
+          "lm_eval",
+          "inspect"
+        ]
+      }
+    ],
+    "project_count": 15,
+    "chapter_code": "HF1",
+    "title": "RLHF · Từ dữ liệu đến policy"
+  },
+  "rm-scorer": {
+    "focus": "Reward modeling: rubric/labels, scorer training và validity audit là các phần riêng.",
+    "primary": [
+      "trl",
+      "transformers",
+      "labelstudio"
+    ],
+    "sections": [
+      {
+        "title": "Data review",
+        "projects": [
+          "argilla",
+          "datasets",
+          "distilabel"
+        ]
+      },
+      {
+        "title": "Training",
+        "projects": [
+          "torch",
+          "peft",
+          "accelerate",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Eval và tracking",
+        "projects": [
+          "inspect",
+          "lighteval",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 14,
+    "chapter_code": "RM1",
+    "title": "Reward Modeling · Từ nhãn tới scorer"
+  },
+  "pg-surrogate": {
+    "focus": "PPO/GRPO: đọc estimator/loss bằng implementation nhỏ rồi đối chiếu distributed trainers.",
+    "primary": [
+      "verl",
+      "trl",
+      "openrlhf",
+      "cleanrl"
+    ],
+    "sections": [
+      {
+        "title": "Trainer scale",
+        "projects": [
+          "slime",
+          "miles",
+          "skyrl",
+          "areal",
+          "nemorl",
+          "roll",
+          "prime"
+        ]
+      },
+      {
+        "title": "Rollout và env",
+        "projects": [
+          "vllm",
+          "sglang",
+          "verifiers",
+          "harbor"
+        ]
+      },
+      {
+        "title": "RL cơ bản",
+        "projects": [
+          "sb3",
+          "torchrl"
+        ]
+      }
+    ],
+    "project_count": 17,
+    "chapter_code": "PG1",
+    "title": "Policy Optimization · Nền tảng PPO & GRPO"
+  },
+  "gr-group-design": {
+    "focus": "GRPO group design: kiểm group IDs, sampling budget và valid-token weighting trong trainer.",
+    "primary": [
+      "verl",
+      "trl",
+      "slime",
+      "openrlhf"
+    ],
+    "sections": [
+      {
+        "title": "Mở rộng",
+        "projects": [
+          "miles",
+          "skyrl",
+          "areal",
+          "nemorl",
+          "roll",
+          "prime"
+        ]
+      },
+      {
+        "title": "Generation",
+        "projects": [
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Reward và eval",
+        "projects": [
+          "verifiers",
+          "harbor",
+          "evalplus",
+          "inspect"
+        ]
+      }
+    ],
+    "project_count": 16,
+    "chapter_code": "GR1",
+    "title": "Chương 2 · GRPO từ lý thuyết tới thực hành"
+  },
+  "kd-distributions": {
+    "focus": "Distillation: teacher scoring/data pipelines và student updates; không phải stack nào cũng có OPD/MOPD nguyên bản.",
+    "primary": [
+      "torch",
+      "transformers",
+      "trl"
+    ],
+    "sections": [
+      {
+        "title": "Training scale",
+        "projects": [
+          "verl",
+          "slime",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Teacher inference",
+        "projects": [
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Data và eval",
+        "projects": [
+          "distilabel",
+          "datasets",
+          "lm_eval",
+          "lighteval"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "KD1",
+    "title": "Distillation · Nền tảng OPD & MOPD"
+  },
+  "opd": {
+    "focus": "OPD: cần khớp teacher/student tokens, rollout law và loss implementation của method.",
+    "primary": [
+      "trl",
+      "verl",
+      "slime"
+    ],
+    "sections": [
+      {
+        "title": "Components",
+        "projects": [
+          "torch",
+          "transformers",
+          "peft",
+          "accelerate"
+        ]
+      },
+      {
+        "title": "Rollout và scale",
+        "projects": [
+          "vllm",
+          "sglang",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Data và eval",
+        "projects": [
+          "datasets",
+          "lm_eval",
+          "inspect"
+        ]
+      }
+    ],
+    "project_count": 14,
+    "chapter_code": "3",
+    "title": "Chương 3 · GRPO → OPD"
+  },
+  "kl": {
+    "focus": "Forward/reverse KL: dùng tensor code để kiểm support, reductions và detached terms.",
+    "primary": [
+      "torch",
+      "jax",
+      "transformers"
+    ],
+    "sections": [
+      {
+        "title": "Trainer đối chiếu",
+        "projects": [
+          "trl",
+          "verl",
+          "openrlhf"
+        ]
+      },
+      {
+        "title": "Teacher scoring",
+        "projects": [
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Toy và số học",
+        "projects": [
+          "numpy",
+          "scipy",
+          "sympy"
+        ]
+      }
+    ],
+    "project_count": 11,
+    "chapter_code": "4",
+    "title": "Chương 4 · Reverse vs Forward KL"
+  },
+  "icepop": {
+    "focus": "Train–inference mismatch: so trainer policy law với sampling/backend thực sự.",
+    "primary": [
+      "verl",
+      "vllm",
+      "sglang"
+    ],
+    "sections": [
+      {
+        "title": "Training stacks",
+        "projects": [
+          "slime",
+          "miles",
+          "areal",
+          "skyrl",
+          "openrlhf",
+          "trl"
+        ]
+      },
+      {
+        "title": "Đo và đối chiếu",
+        "projects": [
+          "torch",
+          "transformers",
+          "inspect",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "5",
+    "title": "Chương 5 · Train–Inference gap & IcePop"
+  },
+  "mopd": {
+    "focus": "MOPD: các stack sau giúp dựng experiment; teacher pooling/router/loss phải được kiểm hoặc triển khai theo method.",
+    "primary": [
+      "torch",
+      "transformers",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "Training và scoring",
+        "projects": [
+          "slime",
+          "trl",
+          "megatron",
+          "deepspeed",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Data và domain",
+        "projects": [
+          "datasets",
+          "distilabel",
+          "sentence",
+          "faiss",
+          "mergekit"
+        ]
+      },
+      {
+        "title": "Evidence",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 18,
+    "chapter_code": "6",
+    "title": "Chương 6 · MOPD & bức tranh 5 mô hình"
+  },
+  "od-sequence-gradients": {
+    "focus": "OPD gradients: finite toy/reference autograd trước distributed rollout training.",
+    "primary": [
+      "torch",
+      "trl",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "slime",
+          "miles",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Rollout",
+        "projects": [
+          "vllm",
+          "sglang",
+          "transformers"
+        ]
+      },
+      {
+        "title": "Data và eval",
+        "projects": [
+          "datasets",
+          "inspect",
+          "lm_eval"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "OD1",
+    "title": "Chương 3 · On-Policy Distillation từ nền tảng"
+  },
+  "kl-partitions": {
+    "focus": "KL/partitions: kiểm finite algebra rồi khảo sát full-vocabulary scoring trong model code.",
+    "primary": [
+      "numpy",
+      "torch",
+      "jax"
+    ],
+    "sections": [
+      {
+        "title": "Symbolic và probability",
+        "projects": [
+          "scipy",
+          "sympy"
+        ]
+      },
+      {
+        "title": "Model và runtime",
+        "projects": [
+          "transformers",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Trainer đối chiếu",
+        "projects": [
+          "trl",
+          "verl"
+        ]
+      }
+    ],
+    "project_count": 10,
+    "chapter_code": "KL1",
+    "title": "Chương 4 · Forward/Reverse KL từ nền tảng"
+  },
+  "tm-policy-laws": {
+    "focus": "Behavior/proximal/current policies: đọc rollout, staleness và weight-sync boundaries.",
+    "primary": [
+      "verl",
+      "slime",
+      "vllm",
+      "sglang"
+    ],
+    "sections": [
+      {
+        "title": "Async và training",
+        "projects": [
+          "areal",
+          "skyrl",
+          "miles",
+          "openrlhf",
+          "nemorl",
+          "prime"
+        ]
+      },
+      {
+        "title": "Diagnostics",
+        "projects": [
+          "torch",
+          "inspect",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 14,
+    "chapter_code": "TM1",
+    "title": "Chương 5 · Train–Inference Mismatch từ nền tảng"
+  },
+  "mi-objectives": {
+    "focus": "Capability integration: dùng framework để thử objective/domain accounting; không coi toolkit như chứng nhận MOPD.",
+    "primary": [
+      "torch",
+      "transformers",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "Teacher và training",
+        "projects": [
+          "vllm",
+          "sglang",
+          "slime",
+          "trl",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Data và routing",
+        "projects": [
+          "datasets",
+          "sentence",
+          "faiss",
+          "distilabel",
+          "mergekit"
+        ]
+      },
+      {
+        "title": "Evidence",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "mlflow",
+          "optuna"
+        ]
+      }
+    ],
+    "project_count": 18,
+    "chapter_code": "MI1",
+    "title": "Chương 6 · MOPD từ nền tảng"
+  },
+  "paper-kl-free-opd": {
+    "focus": "BinaryOPD/C-MOPD paper study: đây là components để thử method, không khẳng định có implementation upstream tương đương.",
+    "primary": [
+      "torch",
+      "transformers",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "Training và teachers",
+        "projects": [
+          "trl",
+          "slime",
+          "megatron",
+          "deepspeed",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Evidence và data",
+        "projects": [
+          "datasets",
+          "lm_eval",
+          "lighteval",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "KD6",
+    "title": "Distillation · Paper Studies"
+  },
+  "mimo": {
+    "focus": "Các tools để tái hiện cơ chế và đo integration/recovery; không khẳng định là stack nội bộ của paper.",
+    "primary": [
+      "transformers",
+      "verl",
+      "vllm",
+      "sglang"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "slime",
+          "megatron",
+          "deepspeed",
+          "bridge"
+        ]
+      },
+      {
+        "title": "Data và merging experiments",
+        "projects": [
+          "datasets",
+          "peft",
+          "torch",
+          "mergekit"
+        ]
+      },
+      {
+        "title": "Evidence",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 16,
+    "chapter_code": "7",
+    "title": "Chương 7 · MiMo & GLM-5"
+  },
+  "cs-ablation-design": {
+    "focus": "Case-study evidence: tách training implementation, controlled ablation và measurement.",
+    "primary": [
+      "mlflow",
+      "wandb",
+      "hydra"
+    ],
+    "sections": [
+      {
+        "title": "Search và thống kê",
+        "projects": [
+          "optuna",
+          "numpy",
+          "scipy",
+          "statsmodels"
+        ]
+      },
+      {
+        "title": "Model eval",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "inspect",
+          "evalplus"
+        ]
+      },
+      {
+        "title": "Training để đối chiếu",
+        "projects": [
+          "trl",
+          "verl",
+          "transformers"
+        ]
+      }
+    ],
+    "project_count": 14,
+    "chapter_code": "CS1",
+    "title": "Chương 7 · MiMo/GLM và phương pháp đọc evidence"
+  },
+  "nemotron": {
+    "focus": "Các stacks để khảo sát pipeline ổn định/hiệu quả; không gán chúng thành stack nội bộ của case study.",
+    "primary": [
+      "nemorl",
+      "verl",
+      "megatron"
+    ],
+    "sections": [
+      {
+        "title": "Scale và training",
+        "projects": [
+          "bridge",
+          "deepspeed",
+          "slime",
+          "areal"
+        ]
+      },
+      {
+        "title": "Generation",
+        "projects": [
+          "vllm",
+          "sglang",
+          "trt"
+        ]
+      },
+      {
+        "title": "Đo đạc",
+        "projects": [
+          "mlflow",
+          "wandb",
+          "tensorboard",
+          "lm_eval"
+        ]
+      }
+    ],
+    "project_count": 14,
+    "chapter_code": "8",
+    "title": "Chương 8 · Nemotron-Cascade 2"
+  },
+  "ne-efficiency": {
+    "focus": "Efficiency/scheduling: đo cả data, wall time và resource allocation.",
+    "primary": [
+      "verl",
+      "areal",
+      "nemorl"
+    ],
+    "sections": [
+      {
+        "title": "Training systems",
+        "projects": [
+          "slime",
+          "miles",
+          "skyrl",
+          "roll",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Serving",
+        "projects": [
+          "vllm",
+          "sglang",
+          "trt"
+        ]
+      },
+      {
+        "title": "Tracking",
+        "projects": [
+          "mlflow",
+          "wandb",
+          "tensorboard",
+          "hydra"
+        ]
+      }
+    ],
+    "project_count": 16,
+    "chapter_code": "NE1",
+    "title": "Chương 8 · Nemotron, hiệu quả và scheduling"
+  },
+  "deepseek": {
+    "focus": "Components để khảo sát memory, teacher scoring và recovery; không khẳng định là hạ tầng nội bộ DeepSeek.",
+    "primary": [
+      "megatron",
+      "deepspeed",
+      "verl"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "slime",
+          "miles",
+          "bridge",
+          "titan"
+        ]
+      },
+      {
+        "title": "Inference và kernels",
+        "projects": [
+          "vllm",
+          "sglang",
+          "flashattn",
+          "flashinfer",
+          "trt"
+        ]
+      },
+      {
+        "title": "Eval và tracking",
+        "projects": [
+          "lm_eval",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 15,
+    "chapter_code": "9",
+    "title": "Chương 9 · DeepSeek-V4"
+  },
+  "ds-full-vocab": {
+    "focus": "Full-vocabulary OPD/memory: đối chiếu tensors, tiling và teacher locality bằng implementation cụ thể.",
+    "primary": [
+      "torch",
+      "megatron",
+      "deepspeed"
+    ],
+    "sections": [
+      {
+        "title": "Trainer",
+        "projects": [
+          "verl",
+          "slime",
+          "miles",
+          "nemorl"
+        ]
+      },
+      {
+        "title": "Kernels và inference",
+        "projects": [
+          "flashattn",
+          "flashinfer",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Diagnostics",
+        "projects": [
+          "tensorboard",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 14,
+    "chapter_code": "DS1",
+    "title": "Chương 9 · DeepSeek, memory và recovery"
+  },
+  "kimi": {
+    "focus": "Components để thử domain/effort distillation và partial rollouts; không khẳng định là stack nội bộ của case study.",
+    "primary": [
+      "verl",
+      "slime",
+      "sglang",
+      "vllm"
+    ],
+    "sections": [
+      {
+        "title": "Training và scheduling",
+        "projects": [
+          "miles",
+          "areal",
+          "skyrl",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Data và scoring",
+        "projects": [
+          "datasets",
+          "transformers",
+          "trl"
+        ]
+      },
+      {
+        "title": "Evaluation",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "inspect",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 16,
+    "chapter_code": "10",
+    "title": "Chương 10 · Kimi K3"
+  },
+  "kc-effort-budgets": {
+    "focus": "Effort budgets: so cost/quality và partial-rollout laws trong trainer/runtime.",
+    "primary": [
+      "verl",
+      "sglang",
+      "vllm"
+    ],
+    "sections": [
+      {
+        "title": "Training variants",
+        "projects": [
+          "slime",
+          "miles",
+          "areal",
+          "skyrl",
+          "prime"
+        ]
+      },
+      {
+        "title": "Data và experiments",
+        "projects": [
+          "datasets",
+          "transformers",
+          "optuna",
+          "hydra",
+          "mlflow"
+        ]
+      },
+      {
+        "title": "Evaluation",
+        "projects": [
+          "inspect",
+          "lm_eval",
+          "lighteval"
+        ]
+      }
+    ],
+    "project_count": 16,
+    "chapter_code": "KC1",
+    "title": "Chương 10 · Kimi, effort và partial rollouts"
+  },
+  "vr-foundations": {
+    "focus": "RLVR: environment/verifier và sandboxed task evaluation khác trainer tối ưu policy.",
+    "primary": [
+      "verl",
+      "trl",
+      "harbor",
+      "verifiers"
+    ],
+    "sections": [
+      {
+        "title": "RL trainers",
+        "projects": [
+          "slime",
+          "openrlhf",
+          "skyrl",
+          "prime",
+          "art",
+          "tinker"
+        ]
+      },
+      {
+        "title": "Code và agent eval",
+        "projects": [
+          "evalplus",
+          "inspect",
+          "swebench",
+          "browsergym",
+          "openenv"
+        ]
+      },
+      {
+        "title": "Generation",
+        "projects": [
+          "vllm",
+          "sglang"
+        ]
+      }
+    ],
+    "project_count": 17,
+    "chapter_code": "VR1",
+    "title": "RLVR · Từ nền tảng đến thực hành"
+  },
+  "rlvr": {
+    "focus": "Đo reasoning capability: evaluator, decoding budget và task families cần được giữ rõ.",
+    "primary": [
+      "lm_eval",
+      "lighteval",
+      "evalplus"
+    ],
+    "sections": [
+      {
+        "title": "Agent và verifier",
+        "projects": [
+          "inspect",
+          "harbor",
+          "verifiers"
+        ]
+      },
+      {
+        "title": "Training và rollout",
+        "projects": [
+          "verl",
+          "trl",
+          "vllm",
+          "sglang"
+        ]
+      },
+      {
+        "title": "Phân tích",
+        "projects": [
+          "numpy",
+          "scipy",
+          "mlflow"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "C1",
+    "title": "Chuyên sâu · Giới hạn của RLVR"
+  },
+  "u-drgrpo": {
+    "focus": "Các biến thể RL post-training: đọc code/version của từng loss, không suy support từ tên framework.",
+    "primary": [
+      "verl",
+      "trl",
+      "slime",
+      "openrlhf"
+    ],
+    "sections": [
+      {
+        "title": "Trainer mở rộng",
+        "projects": [
+          "miles",
+          "areal",
+          "skyrl",
+          "nemorl",
+          "roll",
+          "prime",
+          "rlinf",
+          "art"
+        ]
+      },
+      {
+        "title": "Rollout và env",
+        "projects": [
+          "vllm",
+          "sglang",
+          "verifiers",
+          "harbor"
+        ]
+      },
+      {
+        "title": "Evidence",
+        "projects": [
+          "inspect",
+          "lm_eval",
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 20,
+    "chapter_code": "U1",
+    "title": "Cập nhật 2025–2026 · RL Post-training"
+  },
+  "g6-difficulty": {
+    "focus": "Curriculum và agents: chọn environment/reward, agent runtime và RL trainer độc lập.",
+    "primary": [
+      "harbor",
+      "verifiers",
+      "verl",
+      "langgraph"
+    ],
+    "sections": [
+      {
+        "title": "Agent systems",
+        "projects": [
+          "openhands",
+          "sweagent",
+          "miniagent",
+          "smolagents",
+          "dspy",
+          "langchain",
+          "llamaindex",
+          "agentsdk",
+          "crewai"
+        ]
+      },
+      {
+        "title": "Eval environments",
+        "projects": [
+          "inspect",
+          "swebench",
+          "browsergym",
+          "openenv",
+          "gym",
+          "pettingzoo"
+        ]
+      },
+      {
+        "title": "Training",
+        "projects": [
+          "prime",
+          "art",
+          "skyrl",
+          "slime",
+          "trl"
+        ]
+      }
+    ],
+    "project_count": 24,
+    "chapter_code": "A1",
+    "title": "Giai đoạn 6 · Curriculum RL & Agent"
+  },
+  "g7-diffusion": {
+    "focus": "Diffusion LM: phân biệt general diffusion library với reference code cho masked language models.",
+    "primary": [
+      "mdlm",
+      "llada",
+      "dream"
+    ],
+    "sections": [
+      {
+        "title": "General diffusion và tensor",
+        "projects": [
+          "diffusers",
+          "torch",
+          "jax",
+          "transformers"
+        ]
+      },
+      {
+        "title": "Dữ liệu và eval",
+        "projects": [
+          "datasets",
+          "tokenizers",
+          "lm_eval",
+          "lighteval"
+        ]
+      },
+      {
+        "title": "Theo dõi",
+        "projects": [
+          "mlflow",
+          "wandb"
+        ]
+      }
+    ],
+    "project_count": 13,
+    "chapter_code": "D1",
+    "title": "Giai đoạn 7 · Diffusion LLM"
+  },
+  "summary": {
+    "focus": "Một end-to-end research stack: baseline/model, trainer, runtime, evaluator và experiment record.",
+    "primary": [
+      "transformers",
+      "verl",
+      "harbor",
+      "lm_eval"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "torch",
+          "trl",
+          "llamafactory",
+          "axolotl",
+          "megatron",
+          "deepspeed"
+        ]
+      },
+      {
+        "title": "Runtime và agent",
+        "projects": [
+          "vllm",
+          "sglang",
+          "inspect",
+          "verifiers"
+        ]
+      },
+      {
+        "title": "Evidence",
+        "projects": [
+          "mlflow",
+          "wandb",
+          "hydra",
+          "optuna",
+          "numpy",
+          "scipy"
+        ]
+      }
+    ],
+    "project_count": 20,
+    "chapter_code": "11",
+    "title": "Chương 11 · Tổng kết & Tương lai"
+  },
+  "sy-retention-evidence": {
+    "focus": "Synthesis/evidence: metric tables, margins, sampling units và experiment lineage.",
+    "primary": [
+      "numpy",
+      "scipy",
+      "mlflow"
+    ],
+    "sections": [
+      {
+        "title": "Thống kê và plots",
+        "projects": [
+          "statsmodels",
+          "pymc",
+          "arviz",
+          "matplotlib"
+        ]
+      },
+      {
+        "title": "Evaluators",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "opencompass",
+          "inspect",
+          "evalplus"
+        ]
+      },
+      {
+        "title": "Experiment control",
+        "projects": [
+          "wandb",
+          "hydra",
+          "optuna",
+          "quarto"
+        ]
+      }
+    ],
+    "project_count": 16,
+    "chapter_code": "SY1",
+    "title": "Chương 11 · Tổng hợp và kiểm chứng evidence"
+  },
+  "mr1": {
+    "focus": "MOPD research stack: general tools giúp dựng experiment; MOPD/RLCR objectives và router/teacher contracts cần implementation riêng.",
+    "primary": [
+      "torch",
+      "verl",
+      "transformers",
+      "slime"
+    ],
+    "sections": [
+      {
+        "title": "Training",
+        "projects": [
+          "trl",
+          "miles",
+          "megatron",
+          "deepspeed",
+          "peft"
+        ]
+      },
+      {
+        "title": "Teacher và env",
+        "projects": [
+          "vllm",
+          "sglang",
+          "verifiers",
+          "harbor",
+          "pettingzoo",
+          "openenv"
+        ]
+      },
+      {
+        "title": "Evidence và search",
+        "projects": [
+          "lm_eval",
+          "lighteval",
+          "inspect",
+          "mlflow",
+          "wandb",
+          "hydra",
+          "optuna"
+        ]
+      }
+    ],
+    "project_count": 22,
+    "chapter_code": "MR1",
+    "title": "MOPD Research Track · 2026"
+  }
+}

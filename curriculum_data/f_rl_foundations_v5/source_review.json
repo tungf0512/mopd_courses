@@ -1,0 +1,74 @@
+{
+  "snapshot": "v5-f-rl-foundations-2026-12-11",
+  "sources": [
+    {
+      "url": "https://papers.nips.cc/paper_files/paper/1990/file/d9fc5b73a8d78fad3d6dffe419384e70-Paper.pdf",
+      "reviewed": "Abstract,introduction and selected Dyna/Dyna-Q/limitations passages. Not all maze figures or code.",
+      "use": "R15 model/planning integration context. Two-state Dyna backup and uniform model-error algebra independently authored."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper/2019/hash/5faf461eff3099671ad63c6f3f094f7f-Abstract.html",
+      "reviewed": "Abstract/metadata on model-use bias and short branched rollouts; not full MBPO theorem/implementation audit.",
+      "use": "Method taxonomy only. No empirical replication or universal sample-efficiency claim."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v139/wan21a/wan21a.pdf",
+      "reviewed": "Selected fixed-policy differential-value/Bellman equation10 and convergence-condition passages, abstract/control/planning context. Not all proofs or empirical results.",
+      "use": "R16 gain/bias/normalization and algorithm-condition distinction. Two-state Poisson/discount systems, cycle ratios and reward streams are independent fixtures."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v48/jiang16.pdf",
+      "reviewed": "Section3.3 contextual-bandit DR formula8 and introduction to sequential extension in§4; abstract and assumptions context.",
+      "use": "R14 one-step derivation, fixed/correct nuisance branches. Finite expectations1/.67/1 independently constructed; no sequential DR implementation."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v70/achiam17a/achiam17a.pdf",
+      "reviewed": "Abstract/selected CMDP feasible-policy formulation in§2, expected-cost constraints; not full CPO solver or all guarantee proofs.",
+      "use": "R17 distinctions and method context. No claim that arbitrary neural Lagrangian updates satisfy CPO guarantees."
+    },
+    {
+      "url": "https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf",
+      "reviewed": "Selected variational formulation equations4–9 and threshold/tail convention context. Original presentation has density assumptions; not entire financial applications/proofs.",
+      "use": "R17 uses explicitly defined reward lower-tail finite-law formula and independently derives atom fractional-mass example. Not a reproduction of original examples or a blanket extension of every source theorem."
+    },
+    {
+      "url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro2.html",
+      "reviewed": "Model-free/model-based taxonomy, planning/model exploitation context and deadly-triad pointer. Historical2018 overview, not current algorithm popularity evidence.",
+      "use": "Background vocabulary only; no unqualified hierarchy of algorithm stability, efficacy or current popularity."
+    },
+    {
+      "url": "https://mitpress.mit.edu/9780262039246/reinforcement-learning/",
+      "reviewed": "Official final second-edition publication metadata/description, including average-reward/planning coverage.",
+      "use": "Book reference retained. Do not claim full final textbook read from metadata."
+    },
+    {
+      "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf",
+      "reviewed": "PDF front matter identifies an in-progress2014/2015draft, not the final2018edition; not used as final-edition theorem verification.",
+      "use": "Version provenance recorded; published primary papers above ground new method statements."
+    },
+    {
+      "url": "https://incompleteideas.net/book/RLbook2020.pdf",
+      "reviewed": "Access failed; alternate DTU mirror also failed.",
+      "use": "Do not claim full2020text review or rely on inaccessible content."
+    }
+  ],
+  "independently_derived_examples": [
+    "Law of total variance .25=.16+.09 for iid prompt-type/Bernoulli fixture",
+    "Family-constrained Bernoulli population NLL optimum.6 for true.7",
+    "Straight-through derivative2p vs true1 for binary-square reward; logit derivatives.256vs.16atp.8",
+    "Clip-then-mean0 vs mean-then-clip.5 for scalar microgradients2/−1",
+    "Frozenw2,inputx3,half-square loss input gradient12",
+    "Pre-dropout attention convex hull and empty-support countercase; capped-prefix.5 vs complete[x,EOS].25",
+    "Discounted two-step PG true(.25,.25) versus missing-outer-discount(.25,.5)",
+    "Finite discounted greedy-policy bound2gamma*epsilon/(1-gamma), plus residual substitution under true-operator assumptions",
+    "Scalar TD semi-gradient versus residual-gradient steps; rare two-exploration branch sum epsilon_t² finite",
+    "Two-state linear off-policy TD coefficient+.68 versus target-stationary coefficient−.4; not Baird/DQN experiment",
+    "One-step DR expected values1/.67/1 with fixed nuisance functions and full support",
+    "Two-transition Dyna propagation.9, wrong-model value1.8 and uniform supplied bound1.9",
+    "Stationary(2/3,1/3),gain1,anchored bias(0,5),mean-zero bias(−5/3,10/3)",
+    "Renewal-cycle rate2/5 versus mean cycle ratios2/3 under specified iid finite-cycle assumptions",
+    "Whole-policy mixturex.2,reward1.4,penalty threshold4;lower-quarter reward CVaR.6with fractional atom mass"
+  ],
+  "retained_reference_scope": "Pre-existing bibliography retained. This scope audits F1–F8/R1–R14 content; it does not claim a new full-paper or upstream-code review of every retained reference.",
+  "verification_limits": "HTML build and static source/algebra/authoring consistency only. No tests, lab execution, stochastic simulation, browser rendering, model training/inference or empirical replication. Proposed projects and educational prompts are not completed experiments."
+}

@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-framework-map-2026-12-11",
+  "html_sha256": "41ba7cec04c8f8c56030be93e3a74d172f6a8521e222e0b8013314ddcf3be4ef",
+  "validation": "HTML built. Source/inline-JS syntax, chapter/group coverage, payload/order, links, generated panel HTML nesting, preserved teaching/quiz blocks, ledger and unchanged lesson counts checked statically.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "model_execution": "NOT_RUN"
+}

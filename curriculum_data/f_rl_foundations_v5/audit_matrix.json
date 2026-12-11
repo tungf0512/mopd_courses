@@ -1,0 +1,418 @@
+{
+  "snapshot": "v5-f-rl-foundations-2026-12-11",
+  "scope": "All F1–F8 and R1–R14, plus R15–R17. Related lessons linked, not re-audited here.",
+  "decisions": {
+    "expanded_in_place": "Thêm foundations, derivations, finite cases, quiz và studio prompts vào22bài; move summary/quiz after all teaching.",
+    "corrections": "Guard old values; qualify state/gradient/architecture/estimator claims and distinguish derived toy from empirical evidence."
+  },
+  "groups": [
+    {
+      "area": "F1–F8 · Toán/DL/Transformer",
+      "range": "8bài hiện có",
+      "lessons": [
+        {
+          "id": "g1-prob",
+          "chapter": "F1",
+          "title": "Xác suất & Monte Carlo",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Vì sao Monte Carlo hội tụ chậm nhưng vững",
+            "Gốc rễ: biến ngẫu nhiên, kỳ vọng và phương sai",
+            "Xác suất có điều kiện, quy tắc chuỗi và Bayes"
+          ],
+          "words_before": 1609,
+          "words_after": 1805,
+          "guarded_edits": 3,
+          "new_sections": [
+            "Tích phân bớt một nguồn randomness: law of total variance",
+            "Chọn đại lượng trước khi chọn số mẫu"
+          ]
+        },
+        {
+          "id": "g1-info",
+          "chapter": "F2",
+          "title": "MLE & Lý thuyết thông tin",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Entropy, cross-entropy, KL",
+            "Forward KL vs Reverse KL",
+            "Gốc rễ: vì sao \"thông tin\" lại là $-\\log p$?"
+          ],
+          "words_before": 1326,
+          "words_after": 1430,
+          "guarded_edits": 1,
+          "new_sections": [
+            "MLE còn bị giới hạn bởi model family và estimand",
+            "Classification đúng chưa đủ probability đúng"
+          ]
+        },
+        {
+          "id": "g1-grad",
+          "chapter": "F3",
+          "title": "Ước lượng Gradient: score-function vs reparam",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gốc rễ: vì sao không lan truyền ngược thẳng được?",
+            "Chứng minh log-derivative trick từng bước",
+            "Baseline: vì sao không gây lệch, và baseline nào là tốt nhất?"
+          ],
+          "words_before": 1587,
+          "words_after": 1736,
+          "guarded_edits": 3,
+          "new_sections": [
+            "Với action space nhỏ, có thể cộng trực tiếp thay vì sample",
+            "Variance reduction cần chỉ rõ lớp estimator"
+          ]
+        },
+        {
+          "id": "g1-optim",
+          "chapter": "F4",
+          "title": "Optimization: SGD, Momentum, Adam, AdamW",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gốc rễ: vì sao gradient descent đôi khi rất chậm",
+            "SGD và nhiễu mini-batch",
+            "Momentum: quả bóng lăn xuống dốc"
+          ],
+          "words_before": 1391,
+          "words_after": 1576,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Accumulate trước hay clip trước là hai updates khác",
+            "Units của loss và geometry của parameters đều có vai trò"
+          ]
+        },
+        {
+          "id": "g1-backprop",
+          "chapter": "F5",
+          "title": "Backprop, Initialization & Normalization",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Khởi tạo: vì sao độ sâu làm vỡ tín hiệu",
+            "Normalization",
+            "Backprop từng bước trên một ví dụ có số"
+          ],
+          "words_before": 1324,
+          "words_after": 1513,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Frozen parameter không có nghĩa chặn mọi gradient qua operation",
+            "Initialization và normalization không thay hợp đồng dữ liệu"
+          ]
+        },
+        {
+          "id": "g1-attn",
+          "chapter": "F6",
+          "title": "Scaled Dot-Product Attention",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Gốc rễ: nút cổ chai của mô hình seq2seq",
+            "Attention là một phép tra cứu mềm",
+            "Ví dụ tính tay với ba token"
+          ],
+          "words_before": 1513,
+          "words_after": 1707,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Convex combination chỉ đúng ở một ranh giới của operator",
+            "Empty visibility là một case cần định nghĩa"
+          ]
+        },
+        {
+          "id": "g1-block",
+          "chapter": "F7",
+          "title": "Transformer Block: MHA, Norm, SwiGLU, RoPE",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Multi-head attention & vị trí norm",
+            "Mã hoá vị trí: RoPE",
+            "Residual stream: một dòng chảy chung mà mọi khối cùng đọc và ghi"
+          ],
+          "words_before": 1707,
+          "words_after": 1898,
+          "guarded_edits": 5,
+          "new_sections": [
+            "Causality là tính chất của toàn graph, không riêng attention mask",
+            "Parameter count, cache payload và latency trả lời ba câu hỏi"
+          ]
+        },
+        {
+          "id": "g1-sampling",
+          "chapter": "F8",
+          "title": "Huấn luyện LM & Sampling",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Huấn luyện: next-token prediction",
+            "Sampling: điều khiển cách sinh",
+            "Teacher forcing và exposure bias — gốc rễ của on-policy"
+          ],
+          "words_before": 1558,
+          "words_after": 1758,
+          "guarded_edits": 6,
+          "new_sections": [
+            "Stopping cũng tạo ra một distribution của outputs",
+            "Train target không nhất thiết bằng token được nhìn thấy"
+          ]
+        }
+      ]
+    },
+    {
+      "area": "R1–R14 · Fundamental RL",
+      "range": "14bài hiện có",
+      "lessons": [
+        {
+          "id": "rl-basics",
+          "chapter": "R1",
+          "title": "Học tăng cường là gì?",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Năm mảnh ghép của RL",
+            "Ánh xạ sang mô hình ngôn ngữ",
+            "Phần thưởng tích luỹ (return) và chiết khấu"
+          ],
+          "words_before": 1844,
+          "words_after": 1903,
+          "guarded_edits": 15,
+          "new_sections": [
+            "Task specification phải nói cả horizon và information",
+            "Reward signal và learning data không loại trừ nhau"
+          ]
+        },
+        {
+          "id": "rl-value",
+          "chapter": "R2",
+          "title": "Value, Q và Advantage",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hàm giá trị trạng thái $V$",
+            "Hàm giá trị hành động $Q$",
+            "Advantage: hành động này hơn mức trung bình bao nhiêu"
+          ],
+          "words_before": 1346,
+          "words_after": 1383,
+          "guarded_edits": 14,
+          "new_sections": [
+            "Value phụ thuộc policy, horizon và reward convention",
+            "Khi value estimate nhỏ sai vẫn làm decision đổi"
+          ]
+        },
+        {
+          "id": "rl-pg",
+          "chapter": "R3",
+          "title": "Policy Gradient & REINFORCE",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Thủ thuật log-derivative (score function)",
+            "Thuật toán REINFORCE, bốn bước",
+            "Vấn đề: phương sai quá cao"
+          ],
+          "words_before": 1351,
+          "words_after": 1430,
+          "guarded_edits": 6,
+          "new_sections": [
+            "Discount ngoài score là một phần của objective",
+            "Score identity không làm mất mọi parameter dependence"
+          ]
+        },
+        {
+          "id": "rl-ppo",
+          "chapter": "R4",
+          "title": "Baseline, Importance Sampling & PPO",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Trừ baseline để giảm phương sai",
+            "Importance sampling: tái dùng mẫu cũ",
+            "PPO: hàm mục tiêu bị cắt (clipped surrogate)"
+          ],
+          "words_before": 1962,
+          "words_after": 2148,
+          "guarded_edits": 4,
+          "new_sections": [
+            "Cận của từng term khác bảo đảm của policy mới",
+            "Một diagnostic có thể đi kèm bất kỳ reward change nào"
+          ]
+        },
+        {
+          "id": "rl-bandits",
+          "chapter": "R5",
+          "title": "Bandits & Exploration: từ ε-greedy tới UCB và Thompson Sampling",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Bandit là điểm xuất phát, không phải MDP bị đổi tên",
+            "UCB: cộng thưởng cho điều chưa chắc",
+            "Thompson sampling: lấy mẫu giả thuyết về thế giới"
+          ],
+          "words_before": 931,
+          "words_after": 1114,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Cumulative regret khác best-arm recommendation",
+            "Tracking và convergence cần clocks khác nhau"
+          ]
+        },
+        {
+          "id": "rl-dp",
+          "chapter": "R6",
+          "title": "Dynamic Programming: Policy Evaluation, Policy Iteration & Value Iteration",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Biết model nghĩa là biết điều gì?",
+            "Policy improvement rồi policy iteration",
+            "Ví dụ hai bước và cái bẫy reward trước mắt"
+          ],
+          "words_before": 899,
+          "words_after": 1055,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Từ value error tới greedy-policy error cần thêm một bước",
+            "Sampling backup không cùng phép đo residual exact"
+          ]
+        },
+        {
+          "id": "rl-td",
+          "chapter": "R7",
+          "title": "Model-Free Prediction: Monte Carlo, TD(0), n-step & Eligibility Traces",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Prediction: học giá trị của policy đang xét",
+            "λ-return: trộn nhiều độ dài backup",
+            "Termination và truncation là hai loại mask"
+          ],
+          "words_before": 969,
+          "words_after": 1121,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Bootstrapping là semi-gradient update, không mặc định Bellman-error descent",
+            "Boundary conditions vẫn cần giữ khi đổi backup length"
+          ]
+        },
+        {
+          "id": "rl-control",
+          "chapter": "R8",
+          "title": "Tabular Control: SARSA, Expected SARSA & Q-learning",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Behavior μ khác target π như thế nào?",
+            "Cliff walking: học hành vi có khám phá hay policy greedy?",
+            "Hội tụ cần coverage và lịch cập nhật"
+          ],
+          "words_before": 879,
+          "words_after": 1051,
+          "guarded_edits": 1,
+          "new_sections": [
+            "ε giảm về0 chưa chứng minh mọi state được thăm vô hạn",
+            "Off-policy tabular control có cấu trúc riêng"
+          ]
+        },
+        {
+          "id": "rl-dqn",
+          "chapter": "R9",
+          "title": "Deep Value Learning: Function Approximation, DQN & Double DQN",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Từ bảng Q sang tham số dùng chung",
+            "Replay và target network giải quyết hai việc khác nhau",
+            "Unit tests trước Atari"
+          ],
+          "words_before": 1007,
+          "words_after": 1153,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Một ví dụ divergence có thể tính bằng expected update",
+            "Target network là stabilization design, không phải convergence theorem chung"
+          ]
+        },
+        {
+          "id": "rl-actor-critic",
+          "chapter": "R10",
+          "title": "Actor–Critic & GAE: từ TD Error tới Advantage đúng ranh giới episode",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Hai mô hình, hai vai trò",
+            "Suy ra GAE từ chuỗi TD errors",
+            "A2C, A3C và PPO không đồng nghĩa"
+          ],
+          "words_before": 1181,
+          "words_after": 1365,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Tách baseline variance khỏi bias do bootstrap bằng conditional expectation",
+            "Time scale và shared parameters là assumptions của thuật toán"
+          ]
+        },
+        {
+          "id": "rl-continuous",
+          "chapter": "R11",
+          "title": "Continuous Control & Maximum Entropy RL: DDPG, TD3 và SAC",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Tối đa Q khi action không đếm được",
+            "TD3: ba sửa đổi có thể kiểm tra riêng",
+            "Soft improvement và chi tiết triển khai"
+          ],
+          "words_before": 853,
+          "words_after": 1014,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Squashing và action scaling đổi density theo Jacobian",
+            "Critic pessimism và exploration là choices riêng"
+          ]
+        },
+        {
+          "id": "rl-pomdp",
+          "chapter": "R12",
+          "title": "Partial Observability: POMDP, Belief States và Memory của Agent",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "State không đồng nghĩa observation",
+            "Ví dụ cảm biến bên trái",
+            "Liên hệ agent LLM và critic đặc quyền"
+          ],
+          "words_before": 1004,
+          "words_after": 1181,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Memory state cần một điều kiện đủ, không chỉ đủ nhiều tokens",
+            "Privileged critic phải theo information-set contract"
+          ]
+        },
+        {
+          "id": "rl-shaping",
+          "chapter": "R13",
+          "title": "Reward Design & Potential-Based Shaping: khi thêm thưởng làm đổi bài toán",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "Reward là một phần của objective",
+            "Bonus sống lâu có thể đổi policy",
+            "Process rewards của LLM cần kiểm định riêng"
+          ],
+          "words_before": 1012,
+          "words_after": 1160,
+          "guarded_edits": 2,
+          "new_sections": [
+            "Potential normalization và constraints là hai vấn đề khác",
+            "Tách reward rate khỏi tổng reward"
+          ]
+        },
+        {
+          "id": "rl-evaluation",
+          "chapter": "R14",
+          "title": "RL Evaluation: On-policy Return, Off-policy IS, Coverage & Uncertainty",
+          "decision": "expanded_in_place",
+          "example_topics_reviewed": [
+            "On-policy evaluation và đơn vị bất định",
+            "Coverage là điều kiện nhận dạng, không phải tham số clip",
+            "PPO ratio không phải một OPE estimator hoàn chỉnh"
+          ],
+          "words_before": 1155,
+          "words_after": 1334,
+          "guarded_edits": 1,
+          "new_sections": [
+            "Direct method và doubly robust cần assumptions khác nhau",
+            "Một phép tính exact để thấy “double” không có nghĩa không thể sai"
+          ]
+        }
+      ]
+    }
+  ]
+}

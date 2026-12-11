@@ -1,0 +1,10 @@
+{
+  "snapshot": "v5-mid-training-foundations-2026-12-11",
+  "html_sha256": "c0d5a33539e2853a1c990d50d621f679e5a25103e2576c463972c893008b914a",
+  "validation": "HTML built. New source and embedded Python parsed; inline JS syntax, old-value guards, payload, IDs, quiz indices and insertion order checked statically.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "model_execution": "NOT_RUN",
+  "superseded_by": "v5-framework-map-2026-12-11"
+}

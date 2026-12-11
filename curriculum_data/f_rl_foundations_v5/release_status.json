@@ -1,0 +1,9 @@
+{
+  "snapshot": "v5-f-rl-foundations-2026-12-11",
+  "html_sha256": "fc2247ebc873a4827bf47e502640c248f4ad8534d59723ab0ff7c8dd8d5e34a3",
+  "validation": "HTML built. Source parsed, inline script syntax checked, lesson IDs, headings and quiz answer indices checked in the authoring catalogue.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "superseded_by": "v5-mid-training-foundations-2026-12-11"
+}

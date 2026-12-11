@@ -1,0 +1,720 @@
+{
+  "quiz_additions": {
+    "g1-prob": [
+      {
+        "q": "X=A/B đều, success probabilities.2/.8. Var(Y) tách thành?",
+        "opts": [
+          ".16 within+.09 between=.25",
+          ".25+.25",
+          ".09+.09",
+          "Không có decomposition"
+        ],
+        "a": 0,
+        "exp": "E conditional variance=.16; variance của conditional mean=.09. Finite conditional-expectation identity."
+      },
+      {
+        "q": "Dùng exact m(X)=E[Y|X] thay Y để estimate cùng mean có điều gì?",
+        "opts": [
+          "Luôn miễn phí compute",
+          "Variance không tăng theo conditional-expectation theorem; exact m có thể đắt",
+          "Critic sai luôn unbiased",
+          "Không cần same target"
+        ],
+        "a": 1,
+        "exp": "Rao–Blackwell idea cần đúng conditional expectation, finite moments và cùng sampling design."
+      }
+    ],
+    "g1-info": [
+      {
+        "q": "True Bernoulli.7, family q∈[0,.6]. Population NLL optimum?",
+        "opts": [
+          ".7",
+          ".5",
+          ".6",
+          "Không tồn tại"
+        ],
+        "a": 2,
+        "exp": "Derivative(q−.7)/(q(1−q)) âm tới boundary. Family constraint giữ optimum tại.6."
+      },
+      {
+        "q": "Cùng argmax accuracy có bảo đảm cùng log-loss?",
+        "opts": [
+          "Có",
+          "Chỉ cần same labels",
+          "Có nếu softmax",
+          "Không; assigned probabilities còn quyết định log-loss"
+        ],
+        "a": 3,
+        "exp": "Prediction correctness và probability scoring là các observations khác nhau."
+      }
+    ],
+    "g1-grad": [
+      {
+        "q": "A~Bernoulli(p),f(A)=A², ST rule dA/dp=1. Expected sample gradient?",
+        "opts": [
+          "2p, khác true derivative1 nói chung",
+          "1luôn",
+          "0",
+          "p(1−p)luôn"
+        ],
+        "a": 0,
+        "exp": "Backward2A có mean2p. Surrogate extension giữa discrete points quyết định derivative."
+      },
+      {
+        "q": "Finite actions và biết mọi fixed f(a), có thể tính gradient thế nào?",
+        "opts": [
+          "Bắt buộc sample",
+          "Cộng Σf(a)∇p(a) exact nếu regularity hợp lệ",
+          "Chỉ dùng straight-through",
+          "Không thể vì reward không khả vi"
+        ],
+        "a": 1,
+        "exp": "Action reward không cần khả vi để differentiate finite weighted probability sum."
+      }
+    ],
+    "g1-optim": [
+      {
+        "q": "Microgradients2,−1; clip threshold1. Clip-then-mean so mean-then-clip?",
+        "opts": [
+          ".5/.5",
+          "1/0",
+          "0/.5",
+          "0/0"
+        ],
+        "a": 2,
+        "exp": "Nonlinear clipping không commute với averaging. Điều kiện equal-size microbatches được cho."
+      },
+      {
+        "q": "Multiply loss bởi c>0 có tự giữ AdamW trajectory nếu chia LR cho c?",
+        "opts": [
+          "Có",
+          "Có với mọi clipping",
+          "Chỉ cần same seed",
+          "Không chung; buffers/epsilon/decay/clipping và loss composition có thể đổi"
+        ],
+        "a": 3,
+        "exp": "SGD scale equivalence có điều kiện không tự mở rộng sang mọi optimizer/state."
+      }
+    ],
+    "g1-backprop": [
+      {
+        "q": "w=2 frozen,x=3trainable,y=wx,L=y²/2. dL/dx?",
+        "opts": [
+          "12",
+          "0",
+          "6",
+          "2"
+        ],
+        "a": 0,
+        "exp": "Frozen w không chặn derivative qua input x: w*y=12."
+      },
+      {
+        "q": "Local derivative check khớp có chứng minh labels/masks đúng task?",
+        "opts": [
+          "Có",
+          "Không; nó kiểm hàm đã viết, còn specification có thể sai",
+          "Có nếu float64",
+          "Có nếu nhiều parameters"
+        ],
+        "a": 1,
+        "exp": "Graph fidelity và task/objective fidelity cần evidence riêng."
+      }
+    ],
+    "g1-attn": [
+      {
+        "q": "Head pre-dropout/pre-projection weighted scalar values2/10 nằm ở đâu?",
+        "opts": [
+          "Mọi số thực",
+          "[0,1]",
+          "[2,10] với nonempty normalized row",
+          "Luôn6"
+        ],
+        "a": 2,
+        "exp": "Convex combination property chỉ ở boundary được nêu; output projection/dropout có thể đổi."
+      },
+      {
+        "q": "Mọi keys bị−∞ mask: mathematical softmax là?",
+        "opts": [
+          "PMFđều",
+          "PMFzero đã normalize",
+          "Luônonehot",
+          "Undefined0/0; cần implementation policy rõ"
+        ],
+        "a": 3,
+        "exp": "Không có probability distribution normalized trên empty set. Backend behavior không là universal definition."
+      }
+    ],
+    "g1-block": [
+      {
+        "q": "Causal attention đúng nhưng LayerNorm(T,D) mix future positions có nguy cơ gì?",
+        "opts": [
+          "Future leakage và invalid old cache equivalence",
+          "Không vì attention mask đủ",
+          "Chỉ đổi parameter count",
+          "Không cần xét mode"
+        ],
+        "a": 0,
+        "exp": "Causality thuộc toàn computational graph, không chỉ attention score mask."
+      },
+      {
+        "q": "KV payload giảm4× có tự cho end-to-end latency giảm4×?",
+        "opts": [
+          "Có",
+          "Không; query work/projections/kernel/bandwidth và workload còn khác",
+          "Có nếu GQA",
+          "Có nếu same layers"
+        ],
+        "a": 1,
+        "exp": "Storage accounting và measured runtime là questions riêng."
+      }
+    ],
+    "g1-sampling": [
+      {
+        "q": "P(next x)=.5,P(EOS|x)=.5. Cap1 trả prefix x có mass.5, complete[x,EOS] có mass?",
+        "opts": [
+          ".5",
+          "1",
+          ".25",
+          "0"
+        ],
+        "a": 2,
+        "exp": "Returned capped-prefix event khác complete model path; product.5×.5=.25."
+      },
+      {
+        "q": "Teacher-forcing prefix “đúng” nên hiểu chính xác thế nào?",
+        "opts": [
+          "Luôn verifier-correct answer",
+          "Luôn human-approved reasoning",
+          "Luôn optimal action",
+          "Observed data prefix; có thể chứa noisy/incorrect content"
+        ],
+        "a": 3,
+        "exp": "Conditioning source không tự bảo đảm task correctness."
+      }
+    ],
+    "rl-basics": [
+      {
+        "q": "Agent có hidden tool state: prompt+observed tokens luôn là Markov state?",
+        "opts": [
+          "Không; cần information sufficiency/history/belief contract",
+          "Có vì textdài",
+          "Có nếu tokenizer lớn",
+          "Có nếu entropy thấp"
+        ],
+        "a": 0,
+        "exp": "Full history thông tin agent nhận khác full hidden environment state; current finite context còn có thể mất history."
+      },
+      {
+        "q": "Immediate1 so reward2 sau một discount step: gamma.4 ưu tiên gì?",
+        "opts": [
+          "Delayed2",
+          "Immediate1 vì.8<1",
+          "Luôn delayed",
+          "Hai choices bằng nhau"
+        ],
+        "a": 1,
+        "exp": "Discount là objective choice: delayed return2γ=.8."
+      }
+    ],
+    "rl-value": [
+      {
+        "q": "Aπ=Qπ−Vπ có mean0 dưới law nào ở same state?",
+        "opts": [
+          "Mọi behavior law",
+          "Mọi teacher",
+          "Chính action lawπ",
+          "Uniformluôn"
+        ],
+        "a": 2,
+        "exp": "Vπ=ΣπQπ nên conditional expectation của Aπ bằng0 theoπ."
+      },
+      {
+        "q": "Finite horizon còn1step so10steps, same physical state có nhất thiết cùng value?",
+        "opts": [
+          "Có",
+          "Có nếu rewardsfixed",
+          "Có nếuγ1",
+          "Không; remaining time có thể cần trong state hoặc indexV_t"
+        ],
+        "a": 3,
+        "exp": "Horizon đổi feasible future và policy continuation."
+      }
+    ],
+    "rl-pg": [
+      {
+        "q": "Hai actions p=.5,r0=a0,r1=2a1,gamma.5,separate logits: true gradient?",
+        "opts": [
+          "(.25,.25)",
+          "(.25,.5)",
+          "(.5,.5)",
+          "(0,0)"
+        ],
+        "a": 0,
+        "exp": "Outer discount ở score thứ hai choγ×2×p(1−p)=.25."
+      },
+      {
+        "q": "Bỏ gamma^t nhưng vẫn dùng G_t discount từ t cho general discountedJ có giữ exact gradient?",
+        "opts": [
+          "Có",
+          "Không nói chung; cần matching occupancy/weighting convention",
+          "Chỉ cần same returns",
+          "Có nếu scoremean0"
+        ],
+        "a": 1,
+        "exp": "Có thể tối ưu weighting khác. Gamma1 là special case."
+      }
+    ],
+    "rl-ppo": [
+      {
+        "q": "Clipped term≤unclipped same-batch term có suy clipped loss là lower bound true return?",
+        "opts": [
+          "Có",
+          "Chỉ cầnε.2",
+          "Không; đó là inequality của surrogate objects",
+          "Có nếu model lớn"
+        ],
+        "a": 2,
+        "exp": "Occupancy/estimation/optimization gaps không được xóa bởi pointwise min."
+      },
+      {
+        "q": "Average KL nhỏ trên visited states có bảo đảm mọi rare state đổi ít?",
+        "opts": [
+          "Có",
+          "Có nếu entropy cao",
+          "Có nếu batchlớn",
+          "Không; average weighting có thể bỏ rare-state shift"
+        ],
+        "a": 3,
+        "exp": "KL diagnostic phải nêu state law/direction/denominator và scope của constraint."
+      }
+    ],
+    "rl-bandits": [
+      {
+        "q": "Exploitation đã luôn đúng,2arms gapΔ,uniform explorationε: regret mỗi bước?",
+        "opts": [
+          "εΔ/2",
+          "εΔ",
+          "0",
+          "Δ/ε"
+        ],
+        "a": 0,
+        "exp": "Exploration chọn wrong arm probabilityε/2 trong toy stationary ấy."
+      },
+      {
+        "q": "Best-arm recommendation cuối budget và cumulative regret có cùng objective?",
+        "opts": [
+          "Có",
+          "Không; learning identification và collected reward có trade-off khác",
+          "Có nếu cùng arms",
+          "Có nếu UCB"
+        ],
+        "a": 1,
+        "exp": "Metric/horizon cần chốt trước khi xếp hạng strategies."
+      }
+    ],
+    "rl-dp": [
+      {
+        "q": "Value error≤ε,greedyπtheoV,discounted finiteMDP: standard loose policy-loss bound?",
+        "opts": [
+          "ε",
+          "2ε",
+          "2γε/(1−γ)",
+          "0"
+        ],
+        "a": 2,
+        "exp": "One-step action-selection gap≤2γε, rồi propagate qua fixed-policy resolvent."
+      },
+      {
+        "q": "Learned-model Bellman residual0 chứng minh true model values đúng?",
+        "opts": [
+          "Có",
+          "Có nếu exact solve",
+          "Có nếu many sweeps",
+          "Không; model error còn riêng"
+        ],
+        "a": 3,
+        "exp": "Planning accuracy cho model không tự là environment fidelity."
+      }
+    ],
+    "rl-td": [
+      {
+        "q": "V=w,self-loopr1,γ.9. TD semi-gradient increment?",
+        "opts": [
+          "α(1−.1w)",
+          ".1α(1−.1w)",
+          "αw",
+          "0"
+        ],
+        "a": 0,
+        "exp": "Target frozen tại update choδ∇V=1−.1w; full squared residual gradient là object khác."
+      },
+      {
+        "q": "Episode finite a.s. có tự bảo đảm MC return finite moments?",
+        "opts": [
+          "Có",
+          "Không; expected duration/reward moments cần assumptions thêm",
+          "Có nếuγ1",
+          "Có nếu doneflag"
+        ],
+        "a": 1,
+        "exp": "Almost-sure termination chưa đủ integrability/finite variance cho estimator theorem."
+      }
+    ],
+    "rl-control": [
+      {
+        "q": "Rare branch cần2explorations,ε_t=1/t: sum probabilityε_t²/4?",
+        "opts": [
+          "Vôhạn",
+          "Bằng1mọiT",
+          "Hữu hạn; không bảo đảm infinite branch visits",
+          "Không tính được"
+        ],
+        "a": 2,
+        "exp": "Σεdiverges nhưng Σε²converges; GLIE visitation không chỉ làε→0."
+      },
+      {
+        "q": "Tabular Q-learning max backup có cần action ratio chỉ để mô tả greedy continuation?",
+        "opts": [
+          "Luôn",
+          "Chỉ nếuε>0",
+          "Luônratioπ/μtrongmọiTD",
+          "Không trong classic conditional target; nhưng coverage và theorem assumptions vẫn cần"
+        ],
+        "a": 3,
+        "exp": "Không chuyển câu trả lời này sang multi-step stochastic-policy OPE/function approximation mà thiếu derivation."
+      }
+    ],
+    "rl-dqn": [
+      {
+        "q": "Two-state fixture expected TD increment=.68αw,α>0: zero true values có giữ mean-update stable từw≠0?",
+        "opts": [
+          "Không; factor1+.68α>1",
+          "Có do ISđúng",
+          "Có do reward0",
+          "Có do linearfeatures"
+        ],
+        "a": 0,
+        "exp": "Action ratios sửa một expectation, không bảo đảm off-policy semi-gradient geometry stable."
+      },
+      {
+        "q": "Đây có phải reproduction của DQN/Atari hoặc Baird7states?",
+        "opts": [
+          "Có",
+          "Không; independent2state full expected-update fixture",
+          "Có nếu printcoefficient",
+          "Có nếuγ.9"
+        ],
+        "a": 1,
+        "exp": "Phân biệt finite mechanism calculation với algorithm/model experiment."
+      }
+    ],
+    "rl-actor-critic": [
+      {
+        "q": "Hai actions cùng true continuation1,critic next2/0. One-step bootstrap có thể làm gì?",
+        "opts": [
+          "Chỉ giảmvariance",
+          "Không đổi action preference",
+          "Tạo preference giả qua critic error phụ thuộc next-state/action",
+          "Luônunbiasedvìbaseline"
+        ],
+        "a": 2,
+        "exp": "Next-state error không phải chỉ state-only baseline tại currentstate."
+      },
+      {
+        "q": "Shared trunk và detached advantage có bảo đảm critic step không đổi actor policy?",
+        "opts": [
+          "Có",
+          "Có nếu twoheads",
+          "Có nếu actorloss0",
+          "Không; critic regression có thể đổi shared features"
+        ],
+        "a": 3,
+        "exp": "Detach một coefficient không freeze mọi paths từ auxiliary losses."
+      }
+    ],
+    "rl-continuous": [
+      {
+        "q": "Clipped Gaussian vào bounds có cùng density-only tanh Jacobian formula?",
+        "opts": [
+          "Không; clipping có thể tạo boundary point masses",
+          "Có",
+          "Có nếusamebounds",
+          "Có nếunoise nhỏ"
+        ],
+        "a": 0,
+        "exp": "Change of variables cho bijection không xử lý atoms do noninvertible clipping."
+      },
+      {
+        "q": "Affine action scale d fixed làm logdensity đổi−logd. Có thể bỏ trong automatic-temperature interpretation?",
+        "opts": [
+          "Có mọicases",
+          "Không tùy ý; entropy value/target convention đổi",
+          "Có nếu d>1",
+          "Luôn là tokenprobability"
+        ],
+        "a": 1,
+        "exp": "Fixed-αactor gradient và entropy/temperature objectives là các questions khác nhau."
+      }
+    ],
+    "rl-pomdp": [
+      {
+        "q": "Hai histories cùng summary nhưng cần opposite optimal actions. Summary có đủ information?",
+        "opts": [
+          "Chắcđủ",
+          "Chỉ cần textdài",
+          "Chưa sufficient cho task distinction ấy",
+          "Đủ nếuRNN"
+        ],
+        "a": 2,
+        "exp": "Memory representation cần giữ reward-relevant information, không chỉ plausible narrative."
+      },
+      {
+        "q": "Giảm entropy của hidden variable có tự đáng cost quan sát?",
+        "opts": [
+          "Có",
+          "Có nếuconfidence tăng",
+          "Có nếutoolsmiễnphí",
+          "Không; value of information phụ thuộc decisions/rewards/cost"
+        ],
+        "a": 3,
+        "exp": "Uncertainty reduction khác task utility."
+      }
+    ],
+    "rl-shaping": [
+      {
+        "q": "Potential shaping giữ optimal ordering có tự giữ optimizer path/variance?",
+        "opts": [
+          "Không; returns ordering khác learning dynamics",
+          "Có",
+          "Có nếuΦsmooth",
+          "Có nếuterminal0"
+        ],
+        "a": 0,
+        "exp": "Telescoping theorem không chứng minh sample efficiency hoặc same update noise."
+      },
+      {
+        "q": "Safe(1,0),risky(3,.5),budget.1: best episode-start mixture risky probability?",
+        "opts": [
+          "1",
+          ".2",
+          "0",
+          ".5"
+        ],
+        "a": 1,
+        "exp": "Cost=.5x≤.1;reward1+2x tối đa tạix=.2."
+      }
+    ],
+    "rl-evaluation": [
+      {
+        "q": "One-step toy μ(.8,.2),π(.5,.5),r(0,2),m(.3,1.2): DR trueμ expectation?",
+        "opts": [
+          ".75",
+          ".67",
+          "1",
+          "2"
+        ],
+        "a": 2,
+        "exp": "mπ=.75, expected residual correction=.25. Fixed nuisances và complete support."
+      },
+      {
+        "q": "Both propensity và reward models sai thì “doubly robust” bảo đảm gì?",
+        "opts": [
+          "Alwaysunbiased",
+          "Không cầncoverage",
+          "Tự cóconfidencebound",
+          "Không có correctness guarantee chung"
+        ],
+        "a": 3,
+        "exp": "Hai robustness branches có assumptions riêng; fitting dependence/sequential law còn cần accounting."
+      }
+    ]
+  },
+  "studio_updates": {
+    "g1-prob": [
+      "Giải thích conditional variance và sampling units bằng một task cụ thể.",
+      "Tự suy .16+.09=.25 cùng cost của exact conditional mean; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để thiết kế decoder/prompt replication để tách uncertainty; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-info": [
+      "Giải thích population,empirical và family-limited log-loss bằng một task cụ thể.",
+      "Tự suy derivative Bernoulli tại family boundary.6; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để so accuracy/log-loss trên same outcomes và masks; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-grad": [
+      "Giải thích exact marginalization,score và surrogate backward bằng một task cụ thể.",
+      "Tự suy ST2p so true1 trong binary-square toy; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để chọn gradient oracle khớp graph/support/budget; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-optim": [
+      "Giải thích loss units,clipping và actual displacement bằng một task cụ thể.",
+      "Tự suy clip-then-mean0 so mean-then-clip.5; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để lập microbatch/update/clock ledger có denominators; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-backprop": [
+      "Giải thích frozen parameter,detached tensor và graph recording bằng một task cụ thể.",
+      "Tự suy dL/dx=12 khiw2frozen; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để vẽ parameter ownership/shared paths của một adapter; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-attn": [
+      "Giải thích convex mixing boundary và empty visibility bằng một task cụ thể.",
+      "Tự suy output hull[2,10] trước projection và invalid all-masked row; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để viết attention contract có masks/dropout/causal perturbation; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-block": [
+      "Giải thích whole-graph causality và architecture measurement bằng một task cụ thể.",
+      "Tự suy LN(T,D) có thể làm old features đổi khi append; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để lập parameter/cache/runtime card cho same checkpoint config; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "g1-sampling": [
+      "Giải thích capped prefix event khác complete path bằng một task cụ thể.",
+      "Tự suy mass.5 so.25 khi thiếu EOS; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để log raw tokens/stopping/behavior law và target count; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-basics": [
+      "Giải thích state,observation,horizon và task objective bằng một task cụ thể.",
+      "Tự suy immediate1 so delayed2γ ởgamma.9/.4; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để viết task card cho tool agent có hidden state/cost; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-value": [
+      "Giải thích Vπ,Qπ,Aπ và horizon index bằng một task cụ thể.",
+      "Tự suy action gap.01 bị estimate errors.02 đảo; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để chọn diagnostics value error/action gap/return riêng; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-pg": [
+      "Giải thích discount weighting và causal policy scores bằng một task cụ thể.",
+      "Tự suy gradient(.25,.25) so(.25,.5) trong2step toy; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để viết estimator card cóγ,occupancy,detach và direct dependencies; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-ppo": [
+      "Giải thích surrogate bound khác true-return guarantee bằng một task cụ thể.",
+      "Tự suy bảngclip4cases và rare-state average-KL counterquestion; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để thiết kế drift diagnosis có logs/coverage/held-out return; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-bandits": [
+      "Giải thích cumulative regret,best-arm identification và tracking bằng một task cụ thể.",
+      "Tự suy εΔ/2 và geometric weights của constant-step; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để so strategies theo metric/horizon/law đã chốt; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-dp": [
+      "Giải thích planning residual,model error và greedy performance bằng một task cụ thể.",
+      "Tự suy 2γε/(1−γ) và residual substitution; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để đặt certified stopping criterion và model-error diagnostics; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-td": [
+      "Giải thích semi-gradient khác residual-gradient objective bằng một task cụ thể.",
+      "Tự suy αδ so.1αδ ở scalar selfloop; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để lập n-step/λ/boundary card có moment assumptions; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-control": [
+      "Giải thích visitation,GLIE và per-entry step clocks bằng một task cụ thể.",
+      "Tự suy Σε²hữu hạn trong rare2action branch; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để chọn behavior/target/coverage protocol trước convergence claim; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-dqn": [
+      "Giải thích off-policy state weighting và bootstrapped shared features bằng một task cụ thể.",
+      "Tự suy .68 mean-update coefficient vàtruevalues0; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để lập replay/target/gradient/evaluation card không nhận toy là Atari; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-actor-critic": [
+      "Giải thích baseline cancellation khác bootstrap bias bằng một task cụ thể.",
+      "Tự suy equaltruevalues1so critic2/0 tạo preference; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để đọc shared-trunk gradients,critic policy snapshots và held-out errors; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-continuous": [
+      "Giải thích density transformations,boundary atoms và entropy units bằng một task cụ thể.",
+      "Tự suy logJacobian affine+tanh và actor gradient paths; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để đối chiếu action transforms/reward scale/temperature targets; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-pomdp": [
+      "Giải thích belief sufficiency,summary aliasing và active sensing bằng một task cụ thể.",
+      "Tự suy hai histories cần opposite actions nhưng same summary; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để thiết kế paired-history memory audit với deployment information; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-shaping": [
+      "Giải thích policy invariance,learning dynamics và constraints bằng một task cụ thể.",
+      "Tự suy feasible risky mixture.2vàreward1.4; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để lưu original/shaping/cost vectors cùng potential versions; giữ phần chưa được kiểm chứng rõ ràng."
+    ],
+    "rl-evaluation": [
+      "Giải thích DM,IS và one-step DR assumptions bằng một task cụ thể.",
+      "Tự suy DRexpectations1/.67/1cho3nuisance cases; nêu điều kiện để phép tính đúng.",
+      "Thiết kế một bài vận dụng để thiết kế held-out/cross-fit OPE card cósupport vàuncertainty units; giữ phần chưa được kiểm chứng rõ ràng."
+    ]
+  },
+  "summary_additions": {
+    "g1-prob": [
+      "Conditional expectation có variance identity rõ; learned critic chưa tự là exact conditional mean."
+    ],
+    "g1-info": [
+      "Population optimum còn phụ thuộc model family; cùng accuracy chưa có cùng probability/log-loss quality."
+    ],
+    "g1-grad": [
+      "Enumeration,score,pathwise và straight-through có derivative/variance contracts khác nhau."
+    ],
+    "g1-optim": [
+      "Aggregation và clipping không commute; loss scaling chưa tự giữ adaptive optimizer trajectory."
+    ],
+    "g1-backprop": [
+      "Frozen parameters vẫn có thể truyền input gradients; graph checks chưa xác minh target/mask specification."
+    ],
+    "g1-attn": [
+      "Convex-hull property chỉ ở normalized pre-dropout head; empty valid-key set cần policy rõ."
+    ],
+    "g1-block": [
+      "Causality thuộc toàn block; payload algebra chưa là end-to-end performance measurement."
+    ],
+    "g1-sampling": [
+      "Capped-prefix,complete-path và displayed-text events có laws khác; stopping/target count cần explicit contract."
+    ],
+    "rl-basics": [
+      "State/observation,horizon vàreward/risk objective phải khai báo trước algorithm;puretokenMDPkhác toolPOMDP."
+    ],
+    "rl-value": [
+      "Value/advantage phụ thuộc continuation policy và horizon; small value errors có thể đảo small action gap."
+    ],
+    "rl-pg": [
+      "Discounted objective cần matching gamma^t/occupancy convention; environment/direct parameter paths không tự mất."
+    ],
+    "rl-ppo": [
+      "Pointwise surrogate bound chưa là true-return guarantee; sampled averageKL không chặn mọi rare-state shift."
+    ],
+    "rl-bandits": [
+      "Cumulative regret và recommendation quality là different objectives; fixed exploration có ongoing cost."
+    ],
+    "rl-dp": [
+      "Greedy policy-loss bound cần thêm assumptions/propagation; learned-model residual chưa certify true environment."
+    ],
+    "rl-td": [
+      "Semi-gradient TD không mặc định residual-gradient descent; moment/boundary conditions vẫn cần cho estimator claims."
+    ],
+    "rl-control": [
+      "GLIE đòi visitation và per-entry step conditions, không chỉ epsilon giảm về0."
+    ],
+    "rl-dqn": [
+      "Correct action ratios không tự ổn định bootstrapped shared-feature updates dưới off-policy state weighting."
+    ],
+    "rl-actor-critic": [
+      "State-only baseline cancellation không xóa action-dependent next-state critic error hoặc shared-trunk updates."
+    ],
+    "rl-continuous": [
+      "Tanh bijection và clipping có law khác; density units/action scaling ảnh hưởng entropy interpretation."
+    ],
+    "rl-pomdp": [
+      "Sufficient memory cần giữ decision-relevant distinctions; uncertainty reduction chưa tự đáng sensing cost."
+    ],
+    "rl-shaping": [
+      "Policy-invariant return transformation chưa giữ learning dynamics; costs/rates cần objectives riêng."
+    ],
+    "rl-evaluation": [
+      "One-step DR có two correctness branches với assumptions; both nuisances wrong hoặc support thiếu thì chưa được bảo đảm."
+    ]
+  },
+  "extra_refs": {
+    "rl-evaluation": [
+      {
+        "t": "Jiang & Li · Doubly Robust OPE (ICML2016),§3.3/§4",
+        "u": "https://proceedings.mlr.press/v48/jiang16.pdf"
+      }
+    ]
+  }
+}

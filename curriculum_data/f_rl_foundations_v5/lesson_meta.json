@@ -1,0 +1,308 @@
+{
+  "rl-model-based": {
+    "num": "R15",
+    "short": "Model-based RL & Planning",
+    "title": "Model-based RL và Dyna: Planning, Learned Models, Model Error & Computation Budgets",
+    "lede": "Tách environment learning, value learning và planning trước khi dùng simulated experience để cải thiện policy.",
+    "pre": "R1,R2,R6–R9; F1/F3 cho expectations/gradients. R12 hữu ích khi state chỉ được quan sát một phần.",
+    "next": "World-model track, MR9/MR10 và KD5.",
+    "learn": [
+      "Phân biệt replay, learned model, planner và critic; tính một Dyna backup hữu hạn.",
+      "Suy uniform fixed-policy model-error bound và giải thích assumptions/coverage rất mạnh.",
+      "So MPC, short rollouts/search theo real interactions, compute và model exploitation."
+    ],
+    "lab": "dyna_model_error.py",
+    "refs": [
+      [
+        "Sutton · Integrated Modeling and Control: Dyna",
+        "https://papers.nips.cc/paper_files/paper/1990/file/d9fc5b73a8d78fad3d6dffe419384e70-Paper.pdf"
+      ],
+      [
+        "Janner et al. · When to Trust Your Model (MBPO)",
+        "https://proceedings.neurips.cc/paper/2019/hash/5faf461eff3099671ad63c6f3f094f7f-Abstract.html"
+      ]
+    ],
+    "summary": [
+      "Planning chính xác cho learned model chưa có nghĩa policy tốt trong real environment.",
+      "Dyna/replay/model queries có provenance và budgets khác; simulated samples chưa là independent measurements.",
+      "Model-error bounds cần uniform error/coverage assumptions; prediction loss và uncertainty proxy không tự chứng nhận chúng."
+    ],
+    "studio": [
+      "Giải thích model khác critic và replay khác simulated transition bằng một2state task.",
+      "Tính Dyna propagation0→.9,wrong-model value1.8 và uniform error bound1.9 dưới assumptions đã cho.",
+      "Thiết kế model/planning/evaluation card có coverage, stochastic interface, rollout horizon, real/compute budgets và failure case."
+    ],
+    "quiz": [
+      {
+        "q": "CriticQ có tự cung cấp transition modelP?",
+        "opts": [
+          "Không; nó dự đoán return, không mặc định next-state law",
+          "Có",
+          "Có nếu neural",
+          "Có nếu replay"
+        ],
+        "a": 0,
+        "exp": "Value prediction và environment model là các objects khác nhau."
+      },
+      {
+        "q": "Hai real updates choQ1=1,Q0=0,gamma.9. Planning revisit0→1choQ0?",
+        "opts": [
+          "0",
+          ".9",
+          "1",
+          "1.8"
+        ],
+        "a": 1,
+        "exp": "Alpha1 vàmodelreward0cho backupγQ1=.9,không cần thêm real interaction."
+      },
+      {
+        "q": "Wrong model terminalreward2choQ0=1.8vàmodelresidual0. True reward1thì?",
+        "opts": [
+          "Truevalue1.8",
+          "Model đã validated",
+          "TrueQ0=.9;planning error0 chưa loại model error",
+          "Không còn reward"
+        ],
+        "a": 2,
+        "exp": "Exact solver giải model được cung cấp, có thể là MDP sai."
+      },
+      {
+        "q": "S′=±1đều,V(s)=s². E[V(S′)] soV(E[S′])?",
+        "opts": [
+          "0/0",
+          "1/1",
+          "0/1",
+          "1/0"
+        ],
+        "a": 3,
+        "exp": "Mean-state prediction không commute với nonlinear value."
+      },
+      {
+        "q": "Uniform boundgamma.9,Rmax1,εr.01,TV.01 bằng?",
+        "opts": [
+          "1.9",
+          ".01",
+          ".9",
+          "0"
+        ],
+        "a": 0,
+        "exp": ".01/.1+2*.9*.01/.1²=.1+1.8. Đây là supplied uniform assumptions, không là observed model error."
+      },
+      {
+        "q": "MPC thường làm gì sau planning tại current observation?",
+        "opts": [
+          "Execute mọi plan mãi",
+          "Execute first action rồi observe/replan",
+          "Không dùng model",
+          "Không cần terminal value"
+        ],
+        "a": 1,
+        "exp": "Replanning đổi exposure nhưng không tự sửa mọi model bias."
+      }
+    ]
+  },
+  "rl-average-reward": {
+    "num": "R16",
+    "short": "Continuing RL & Average Reward",
+    "title": "Continuing RL: Average Reward, Gain, Differential Value & Poisson Equation",
+    "lede": "Định nghĩa reward rate và relative transient values thay vì thếγ=1vào mọi infinite discounted return.",
+    "pre": "R1,R2,R6,R7; F1 về expectations và LA/B1 cho linear systems.",
+    "next": "R13,R17 và continuing-task evaluation ở R14.",
+    "learn": [
+      "Phân biệt discounted,episodic và average-rate objectives cùng recurrence/time assumptions.",
+      "Giải stationary gain và anchored differential values của finite2state chain.",
+      "Đọc singularity,gamma-limit,differentialTD và per-decision/per-time denominators đúng scope."
+    ],
+    "lab": "average_reward_poisson.py",
+    "refs": [
+      [
+        "Wan,Naik,Sutton · Learning and Planning in Average-Reward MDPs",
+        "https://proceedings.mlr.press/v139/wan21a/wan21a.pdf"
+      ],
+      [
+        "Sutton & Barto · Reinforcement Learning, official second-edition metadata",
+        "https://mitpress.mit.edu/9780262039246/reinforcement-learning/"
+      ]
+    ],
+    "summary": [
+      "Average reward là objective theo long-run rate, khác raw infiniteγ1sum và finite discounted preference.",
+      "Poisson equation tách gain và bias;differential values cần normalization và conditions về recurrent structure.",
+      "Reward/decision, reward/time và finite-run evaluation windows là contracts khác."
+    ],
+    "studio": [
+      "Giải thích gain và bias bằng hai reward streams có initial payoff khác nhau.",
+      "Tính stationary(2/3,1/3),gain1,anchored bias(0,5)vàmean-zero alternative.",
+      "Viết continuing-task card có reset law,holding times,recurrence/mixing assumptions,normalization và evaluation windows."
+    ],
+    "quiz": [
+      {
+        "q": "Policy cho1mỗi bước continuing có rawγ1return và average rate?",
+        "opts": [
+          "1/1",
+          "0/1",
+          "Infinite/1",
+          "Finite/0"
+        ],
+        "a": 2,
+        "exp": "Raw total và normalized long-run rate là different quantities."
+      },
+      {
+        "q": "ChainP[[.8,.2],[.4,.6]],r[0,3]có stationary/gain?",
+        "opts": [
+          "(.5,.5)/1.5",
+          "(1,0)/0",
+          "(.2,.8)/2.4",
+          "(2/3,1/3)/1"
+        ],
+        "a": 3,
+        "exp": "Flow balance.2d0=.4d1;gain=3/3=1."
+      },
+      {
+        "q": "Chọnh0=0,g1:Poisson equation choh1?",
+        "opts": [
+          "5",
+          "1",
+          "3",
+          "0"
+        ],
+        "a": 0,
+        "exp": "State0cho1=.2h1;state1consistent6=3+3."
+      },
+      {
+        "q": "CộngconstantCcho mọi h trong fixed-policyPoisson equation có đổi gain?",
+        "opts": [
+          "Có",
+          "Không; chọn anchor để cố định gauge",
+          "Luôn đổi policy",
+          "Làm P không stochastic"
+        ],
+        "a": 1,
+        "exp": "PC1=C1nên offset triệt tiêu. Recurrence assumptions vẫn cần."
+      },
+      {
+        "q": "Action reward3trong5timeunits so reward1trong1unit:best reward/time?",
+        "opts": [
+          "Batch3",
+          "Bằngnhau",
+          "Fast1 vì1>.6",
+          "Không cần durations"
+        ],
+        "a": 2,
+        "exp": "Per-decision reward ranking khác per-time rate."
+      },
+      {
+        "q": "Gamma gần1fixed-policy value limit có tự validate arbitrary average-reward neural algorithm?",
+        "opts": [
+          "Có",
+          "Có nếu batchlớn",
+          "Có nếu critic",
+          "Không; optimization/estimation/recurrence conditions còn riêng"
+        ],
+        "a": 3,
+        "exp": "Fixed-policy algebra limit không cấp convergence cho mọi algorithm."
+      }
+    ]
+  },
+  "rl-constraints-risk": {
+    "num": "R17",
+    "short": "Constraints, Costs & Tail Risk",
+    "title": "Reward, Cost và Risk trong RL: CMDP, Lagrangian, Chance Constraints & CVaR",
+    "lede": "Đặt feasible set và risk event trước khi dùng một aggregate reward để diễn giải toàn bộ policy behavior.",
+    "pre": "R1,R2,R13,R14; F1/F4 cho expectations và optimization. R16 khi dùng continuing rates.",
+    "next": "Reward Modeling/RLHF evaluation, SY1 và agent research.",
+    "learn": [
+      "Tách penalty utility,expected/chance/pathwise constraints và feasibility.",
+      "Giải exact episode-start mixture cùng Lagrangian multiplier sign; hiểu limits của neural dual updates.",
+      "Tính lower-tail rewardCVaR với fractional atom mass và giữ evidence/definition scope."
+    ],
+    "lab": "constraints_tail_risk.py",
+    "refs": [
+      [
+        "Achiam et al. · Constrained Policy Optimization (ICML2017)",
+        "https://proceedings.mlr.press/v70/achiam17a/achiam17a.pdf"
+      ],
+      [
+        "Rockafellar & Uryasev · CVaR variational formulation (selected sections)",
+        "https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf"
+      ]
+    ],
+    "summary": [
+      "A penalty coefficient không tự đảm bảo một expected budget, chance criterion hoặc pathwise rule.",
+      "Lagrangian formulations có sign/feasibility/duality/estimation assumptions; cập nhật multiplier không là deployment certificate.",
+      "Mean return có thể che tail;CVaR convention và atom handling phải rõ, không thay per-step risk cho total-return risk tùy ý."
+    ],
+    "studio": [
+      "Giải thích expected,chance,pathwise constraints qua một rare-cost event.",
+      "Tính mixturex.2,reward1.4,penalty threshold4vàlower-quarterCVaR.6của atom law.",
+      "Viết reward/cost/risk evidence card có units,policy mixing law,feasibility,holdout protocol và unverified claims."
+    ],
+    "quiz": [
+      {
+        "q": "SafeR1/C0,riskyR3/C.5,budget.1,best episodestart mixturex?",
+        "opts": [
+          ".2vàreward1.4",
+          "1vàreward3",
+          "0luôn",
+          ".5"
+        ],
+        "a": 0,
+        "exp": "Cost.5x≤.1, reward1+2x."
+      },
+      {
+        "q": "Fixed penalty utilities1so3−.5ηtied tại?",
+        "opts": [
+          "η1",
+          "η4",
+          "η.1",
+          "η0"
+        ],
+        "a": 1,
+        "exp": "Tạiη4mọi mixtures tied, chưa tự chọn đúng feasiblex.2."
+      },
+      {
+        "q": "Projected dual multiplier step khi measuredJc>d?",
+        "opts": [
+          "Giảmηluôn",
+          "Giữη0",
+          "Tăngηtheoη+α(Jc−d)trong formulation đã nêu",
+          "Đổi rewardthành0"
+        ],
+        "a": 2,
+        "exp": "Dual descent của maxπL vớiL=Jr−η(Jc−d) có sign này; noisy alternating updates chưa guaranteed converge."
+      },
+      {
+        "q": "E[C]≤dtrở thành chance constraint khi C là gì?",
+        "opts": [
+          "Bất kỳreturn",
+          "Bất kỳlatency",
+          "Squaredgradient",
+          "Indicator của violation event"
+        ],
+        "a": 3,
+        "exp": "Expectation của binary event indicator là event probability."
+      },
+      {
+        "q": "R0mass.1/R1mass.9,lower-tailmass.25:CVaR?",
+        "opts": [
+          ".6",
+          ".9",
+          "0",
+          "1"
+        ],
+        "a": 0,
+        "exp": "Lấy.1mass0và.15mass1rồi chia.25. Không lấy toàn quantile atom."
+      },
+      {
+        "q": "CVaR mỗi step rồi cộng có mặc định bằng CVaR total return?",
+        "opts": [
+          "Có",
+          "Không; sequential dependence/time-consistency cần formulation riêng",
+          "Có nếu mean1",
+          "Có nếu gamma1"
+        ],
+        "a": 1,
+        "exp": "Static return risk và stepwise risk transformation không nói cùng objective."
+      }
+    ]
+  }
+}

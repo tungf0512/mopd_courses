@@ -1,0 +1,38 @@
+{
+  "snapshot": "v5-mid-training-foundations-2026-12-11",
+  "previous_finding": "N5 overview card only; no dedicated mid-training lessons.",
+  "new_lesson_ids": [
+    "mt-stage-objectives",
+    "mt-data-mixtures",
+    "mt-continuation-retention",
+    "mt-long-context",
+    "mt-reasoning-data",
+    "mt-evaluation"
+  ],
+  "bridge_lesson_ids": [
+    "b-sft",
+    "g1-sampling",
+    "n-llm"
+  ],
+  "guarded_field_edits": 8,
+  "updated_navigation_pages": [
+    "roadmap"
+  ],
+  "new_quiz_questions": 36,
+  "new_studio_prompts": 18,
+  "new_standalone_labs": 6,
+  "new_lesson_teaching_words": {
+    "mt-stage-objectives": 1062,
+    "mt-data-mixtures": 1082,
+    "mt-continuation-retention": 1038,
+    "mt-long-context": 1048,
+    "mt-reasoning-data": 1049,
+    "mt-evaluation": 1008
+  },
+  "navigation_entries": 269,
+  "content_pages": 267,
+  "quiz_lessons": 265,
+  "embedded_python_examples": 302,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 180
+}

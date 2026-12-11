@@ -4,13 +4,17 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **258 trang nội dung**, bộ đếm **256 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
+Bản v5 hiện có **267 trang nội dung**, bộ đếm **265 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 
 Đợt rà soát Chương 11 nối 26 bài chính/liên quan, mở rộng 14 bài và thêm **SY1–SY2** về retention evidence và selection validity. Làm sâu decision map, reward–KL gap identity, margins/uncertainty, holdout/search/stopping contracts và capstone artifacts. [Bản đồ cập nhật](docs/CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
 
 Đợt rà **MR1–MR15** làm sâu cả 15 bài, thêm **RF1–RF2** về moving-objective gradients và collective credit, 42 câu quiz mới cùng 5 lab Python. Làm rõ teacher/router detach, finite-step constraints, support normalization, CSD và joint-policy/GKPO. [Bản đồ cập nhật](docs/MR_RESEARCH_FOUNDATIONS_AUDIT.md).
 
 Hai bài **HS/LS** được làm sâu về mục tiêu học, claim/source verification, AI assistance, memory/transfer, feedback, calibration và assessment. Thêm 14 câu quiz cùng 2 lab; giữ nguyên IDs và bộ đếm bài. [Bản đồ cập nhật](docs/HS_LS_STUDY_FOUNDATIONS_AUDIT.md).
+
+Đợt rà **F1–F8 và R1–R14** làm sâu cả 22 bài, thêm **R15–R17** về model-based planning, average reward và constraints/risk. Bổ sung 62 câu quiz cùng 6 lab; summary/quiz được đưa sau phần học. [Bản đồ cập nhật](docs/F_RL_FOUNDATIONS_AUDIT.md).
+
+Nhánh mới **MT1–MT6 về Mid-training** bổ sung CPT/DAPT/TAPT, data mixtures, continuation/replay, long context, synthetic reasoning và evaluation; có 36 quiz, 18 studio prompts và 6 worksheet. [Nội dung và nguồn nghiên cứu](docs/MID_TRAINING_FOUNDATIONS.md).
 
 Đợt rà soát Chương 10 nối 30 bài chính/liên quan, mở rộng 17 bài và thêm **KC1–KC3** về effort/budgets, clipped-gradient contracts và partial rollouts. Sửa effort/controller guarantees, scalar clip so gradient/update, all-K eligibility và scope top-k evidence. [Bản đồ cập nhật](docs/CHAPTER_TEN_KIMI_AUDIT.md).
 
@@ -64,3 +68,5 @@ Thư mục:
 **Lưu ý:** Một số tài nguyên của HTML (ví dụ Google Fonts / KaTeX CDN) cần Internet; đăng nhập/đồng bộ chỉ hoạt động khi có backend phù hợp. Các kết quả lab minh họa không thay thế việc tái lập kết quả các papers.
 
 Bản gốc và từng phiên bản được giữ tách biệt, không ghi đè. Các zip lịch sử không được lồng vào vì nội dung đã được giải nén thành các thư mục tương ứng.
+
+Bản đồ **118 framework/công cụ** đã được thêm ở đầu Chương 1–11 và các nhóm chuyên đề: mỗi nơi có lựa chọn bắt đầu, danh sách mở rộng theo vai trò và link chính thức. [Danh mục và phạm vi kiểm tra](docs/FRAMEWORK_MAP_V5.md).

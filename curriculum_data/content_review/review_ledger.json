@@ -162,6 +162,19 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 2
+    },
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 2
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 24,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -192,6 +205,11 @@
     "study_foundations_update": {
       "snapshot": "v5-hs-ls-study-foundations-2026-12-10",
       "guarded_edits": 5
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 6,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -346,6 +364,11 @@
     "kl_free_opd_update": {
       "snapshot": "v5-kl-free-opd-2026-12-04",
       "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 7,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -451,6 +474,11 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 15,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -562,7 +590,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "kv-layout",
@@ -1010,6 +1043,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -1190,7 +1228,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "ipo-estimation",
@@ -1224,7 +1267,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "simpo-contracts",
@@ -1265,6 +1313,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 11,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -1322,6 +1375,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -1503,7 +1561,12 @@
     "instructional_words_after": 931,
     "expanded": false,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 11,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "pt-tensor",
@@ -1677,6 +1740,11 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -1835,7 +1903,7 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 548,
-    "instructional_words_after": 1451,
+    "instructional_words_after": 1577,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -1873,6 +1941,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 4
     }
   },
   {
@@ -1951,6 +2023,11 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 21,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -2205,6 +2282,11 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 14
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -2233,7 +2315,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1302,
-    "instructional_words_after": 1609,
+    "instructional_words_after": 1805,
     "expanded": true,
     "correction_count": 3,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -2257,6 +2339,15 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 3
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -2274,7 +2365,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 8,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "pb-moments",
@@ -2337,7 +2433,12 @@
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "g1-info",
@@ -2356,7 +2457,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1115,
-    "instructional_words_after": 1326,
+    "instructional_words_after": 1430,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -2401,6 +2502,10 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 1
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -2418,7 +2523,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 11,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "it-dependence",
@@ -2588,7 +2698,12 @@
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "g1-grad",
@@ -2634,7 +2749,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1229,
-    "instructional_words_after": 1587,
+    "instructional_words_after": 1736,
     "expanded": true,
     "correction_count": 4,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -2662,6 +2777,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 3
     }
   },
   {
@@ -2692,7 +2811,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1357,
-    "instructional_words_after": 1391,
+    "instructional_words_after": 1576,
     "expanded": true,
     "correction_count": 3,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -2721,6 +2840,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -2738,7 +2861,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "opt-adaptive",
@@ -2828,7 +2956,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1141,
-    "instructional_words_after": 1324,
+    "instructional_words_after": 1513,
     "expanded": true,
     "correction_count": 4,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -2858,6 +2986,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -2875,7 +3007,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 8,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "bp-tensor",
@@ -2926,7 +3063,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 11,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "nm-backward",
@@ -2990,7 +3132,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1107,
-    "instructional_words_after": 1513,
+    "instructional_words_after": 1707,
     "expanded": true,
     "correction_count": 3,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -3019,6 +3161,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -3036,7 +3182,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "at-heads",
@@ -3089,7 +3240,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1219,
-    "instructional_words_after": 1707,
+    "instructional_words_after": 1898,
     "expanded": true,
     "correction_count": 1,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -3118,6 +3269,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 5
     }
   },
   {
@@ -3135,7 +3290,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "pe-rotary",
@@ -3187,6 +3347,11 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -3315,7 +3480,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 1266,
-    "instructional_words_after": 1558,
+    "instructional_words_after": 1875,
     "expanded": true,
     "correction_count": 7,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -3360,7 +3525,104 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 6
+    },
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 1
     }
+  },
+  {
+    "id": "mt-stage-objectives",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1062,
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 20,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
+  },
+  {
+    "id": "mt-data-mixtures",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1082,
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "mt-continuation-retention",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1038,
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "mt-long-context",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1048,
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "mt-reasoning-data",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1049,
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "mt-evaluation",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1008,
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
   },
   {
     "id": "sd-sequences",
@@ -3384,6 +3646,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 11,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -3536,7 +3803,12 @@
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "lm-likelihood-eval",
@@ -3595,6 +3867,11 @@
       "guarded_corrections": 13,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -3612,7 +3889,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "la-projection",
@@ -3698,7 +3980,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 9,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "tk-bpe",
@@ -3770,6 +4057,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -3885,7 +4177,7 @@
     "needs_depth": true,
     "read_scope": "Đã đọc toàn bộ giảng, công thức, code, quiz và GPU lab. Verified_claims chỉ xác minh các claim được liệt kê; không chứng nhận mọi câu trong reflist. GPU lab được review tĩnh, không giả báo benchmark B300.",
     "instructional_words_before": 830,
-    "instructional_words_after": 1177,
+    "instructional_words_after": 1282,
     "expanded": true,
     "correction_count": 3,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -3912,6 +4204,10 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "mid_training_update": {
+      "snapshot": "v5-mid-training-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -3947,6 +4243,11 @@
     "chapter_three_update": {
       "snapshot": "v5-chapter-three-opd-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 15,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -4210,7 +4511,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 8,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "ca-curvature",
@@ -4276,6 +4582,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -4330,13 +4641,22 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1680,
-    "instructional_words_after": 1844,
+    "instructional_words_after": 1903,
     "expanded": true,
     "correction_count": 2,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 15
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -4348,13 +4668,17 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1199,
-    "instructional_words_after": 1346,
+    "instructional_words_after": 1383,
     "expanded": true,
     "correction_count": 5,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 14
     }
   },
   {
@@ -4366,7 +4690,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 955,
-    "instructional_words_after": 1351,
+    "instructional_words_after": 1430,
     "expanded": true,
     "correction_count": 4,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -4394,6 +4718,10 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 6
     }
   },
   {
@@ -4405,7 +4733,7 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1273,
-    "instructional_words_after": 1962,
+    "instructional_words_after": 2148,
     "expanded": true,
     "correction_count": 11,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -4441,6 +4769,10 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 4
     }
   },
   {
@@ -4450,10 +4782,14 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 509,
-    "instructional_words_after": 931,
+    "instructional_words_after": 1114,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
+    }
   },
   {
     "id": "rl-dp",
@@ -4462,10 +4798,14 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 417,
-    "instructional_words_after": 899,
+    "instructional_words_after": 1055,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
+    }
   },
   {
     "id": "rl-td",
@@ -4474,13 +4814,17 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 430,
-    "instructional_words_after": 969,
+    "instructional_words_after": 1121,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -4490,10 +4834,14 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 423,
-    "instructional_words_after": 879,
+    "instructional_words_after": 1051,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
+    }
   },
   {
     "id": "rl-dqn",
@@ -4502,13 +4850,17 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 422,
-    "instructional_words_after": 1007,
+    "instructional_words_after": 1153,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -4518,7 +4870,7 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 486,
-    "instructional_words_after": 1181,
+    "instructional_words_after": 1365,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -4533,6 +4885,10 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -4542,10 +4898,14 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 430,
-    "instructional_words_after": 853,
+    "instructional_words_after": 1014,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
+    }
   },
   {
     "id": "rl-pomdp",
@@ -4554,13 +4914,17 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 410,
-    "instructional_words_after": 1004,
+    "instructional_words_after": 1181,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
   },
   {
@@ -4570,13 +4934,17 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 514,
-    "instructional_words_after": 1012,
+    "instructional_words_after": 1160,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 2
     }
   },
   {
@@ -4586,7 +4954,7 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 539,
-    "instructional_words_after": 1155,
+    "instructional_words_after": 1334,
     "expanded": true,
     "correction_count": 0,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -4601,7 +4969,53 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 1
     }
+  },
+  {
+    "id": "rl-model-based",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1091,
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "rl-average-reward",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1092,
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+  },
+  {
+    "id": "rl-constraints-risk",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1099,
+    "f_rl_foundations_update": {
+      "snapshot": "v5-f-rl-foundations-2026-12-11",
+      "guarded_edits": 0
+    },
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
   },
   {
     "id": "orl-intro",
@@ -4615,7 +5029,12 @@
     "instructional_words_after": 880,
     "expanded": false,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "orl-bc",
@@ -4699,7 +5118,12 @@
     "instructional_words_after": 971,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 12,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "wm-dreamer",
@@ -4807,6 +5231,11 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 15,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -4855,7 +5284,12 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 14,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "rm-observations",
@@ -5172,6 +5606,11 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 17,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5346,6 +5785,11 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 8
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 20,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5368,6 +5812,11 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 16,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5440,6 +5889,11 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5633,6 +6087,11 @@
     "chapter_three_update": {
       "snapshot": "v5-chapter-three-opd-2026-12-09",
       "guarded_edits": 11
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 14,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5647,7 +6106,12 @@
       "snapshot": "v5-chapter-three-opd-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "od-state-coverage",
@@ -5740,6 +6204,11 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 22
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 11,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5754,7 +6223,12 @@
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 10,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "kl-trust-geometry",
@@ -5834,6 +6308,11 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5852,6 +6331,11 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 14,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5925,6 +6409,11 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 18,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5947,6 +6436,11 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 18,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -5997,7 +6491,12 @@
       "snapshot": "v5-kl-free-opd-2026-12-04",
       "scope": "Enriched paper lesson:worked gradients,probability tangent,occupancy toy,algorithm pseudocode,ablation masks,constant-reward baseline,teacher-probability cases andguided exercises;no experimental reproduction."
     },
-    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering."
+    "verification_limit": "Build and static source inspection only;no tests,model training,lab runtime or browser rendering.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "mimo",
@@ -6019,6 +6518,11 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 34
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 16,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6037,6 +6541,11 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 14,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6081,6 +6590,11 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 25
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 14,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6103,6 +6617,11 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 16,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6151,6 +6670,11 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 28
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 15,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6165,7 +6689,12 @@
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 14,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "ds-recovery",
@@ -6205,6 +6734,11 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 21
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 16,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6223,6 +6757,11 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 16,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6267,7 +6806,12 @@
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
     },
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 17,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "vr-verifiers",
@@ -6431,6 +6975,11 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 8
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6468,6 +7017,11 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 20,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -6923,6 +7477,11 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 10
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 24,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -7069,7 +7628,12 @@
     "instructional_words_after": 914,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 13,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "g7-masked",
@@ -7156,6 +7720,11 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 8
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 20,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {
@@ -7170,7 +7739,12 @@
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 16,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    }
   },
   {
     "id": "sy-selection-validity",
@@ -7223,6 +7797,11 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "framework_map_update": {
+      "snapshot": "v5-framework-map-2026-12-11",
+      "project_count": 22,
+      "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
     }
   },
   {

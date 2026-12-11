@@ -1,0 +1,91 @@
+[
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      7,
+      "cards",
+      1,
+      "h"
+    ],
+    "old": "2 · Mid-training",
+    "new": "2 · Mid-training (tùy recipe)"
+  },
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      7,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Dữ liệu chất lượng cao hơn, ngữ cảnh dài hơn, nhiều toán và code.",
+    "new": "Adapt checkpoint bằng domain/capability data, focused annealing hoặc long-context training; không có một loss hay stage order bắt buộc. Đọc MT1–MT6."
+  },
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      11,
+      "items",
+      2
+    ],
+    "old": "Vòng đời: pretraining → mid-training → SFT → preference/RL → triển khai.",
+    "new": "Một pipeline thường gặp: pretraining → các bước adaptation/mid-training tùy recipe → SFT → preference/RL → triển khai; không phải mọi model đều cần đủ các bước hoặc cùng thứ tự."
+  },
+  {
+    "lesson_id": "n-llm",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "S5 (scaling law), D2 (so sánh với masked diffusion), Chương 2–6 (post-training).",
+    "new": "S5 (scaling law), D2 (so sánh với masked diffusion), Chương 2–6 (post-training). MT1–MT6 bổ sung continued pretraining, data mixtures, retention, long context, synthetic reasoning và stage evaluation."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "Chương 3 (OPD), Chương 6 (MOPD), C1 (pass@k và temperature), U3 (độ lệch train–inference), N5 (GPT từ đầu), N6 (self-consistency).",
+    "new": "Chương 3 (OPD), Chương 6 (MOPD), C1 (pass@k và temperature), U3 (độ lệch train–inference), N5 (GPT từ đầu), N6 (self-consistency). MT1–MT6 bổ sung continued pretraining, data mixtures, retention, long context, synthetic reasoning và stage evaluation."
+  },
+  {
+    "lesson_id": "b-sft",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "SF1–SF4 về conditional MLE, chat data, packing và adapter/evaluation; FW3 có source-pinned SFT example; S6/DP3 nối preference optimization.",
+    "new": "SF1–SF4 về conditional MLE, chat data, packing và adapter/evaluation; FW3 có source-pinned SFT example; S6/DP3 nối preference optimization. MT1–MT6 bổ sung continued pretraining, data mixtures, retention, long context, synthetic reasoning và stage evaluation."
+  },
+  {
+    "lesson_id": "roadmap",
+    "path": [
+      "blocks",
+      3,
+      "items",
+      0,
+      "topics"
+    ],
+    "old": "Xác suất, information theory (entropy, cross-entropy, KL, mutual information), optimization; backprop từ đầu, initialization/normalization, representation, generalization; Transformer, attention, causal mask, sampling & pass@k.",
+    "new": "Xác suất, information theory (entropy, cross-entropy, KL, mutual information), optimization; backprop từ đầu, initialization/normalization, representation, generalization; Transformer, attention, causal mask, sampling & pass@k. MT1–MT6: continued pretraining/mid-training, data mixtures, continuation/retention, long context, synthetic reasoning và evaluation."
+  },
+  {
+    "lesson_id": "roadmap",
+    "path": [
+      "blocks",
+      3,
+      "items",
+      0,
+      "status"
+    ],
+    "old": "Đã có: F1–F8 (Xác suất/MC · MLE & Info theory · Gradient est. · Optim · Backprop/Init/Norm · Attention · Transformer block · LM & Sampling) + B1–B6 (Đại số tuyến tính · Tokenization · Generalization · SFT & LoRA · MoE · Reward hacking) + thực hành trên B300: G0 setup, P1–P4 PyTorch Zero→Hero, N1–N6 nền tảng cốt lõi kèm GPU Lab, FW1–FW3 frameworks",
+    "new": "Đã có: F1–F8 (Xác suất/MC · MLE & Info theory · Gradient est. · Optim · Backprop/Init/Norm · Attention · Transformer block · LM & Sampling) + B1–B6 (Đại số tuyến tính · Tokenization · Generalization · SFT & LoRA · MoE · Reward hacking) + thực hành trên B300: G0 setup, P1–P4 PyTorch Zero→Hero, N1–N6 nền tảng cốt lõi kèm GPU Lab, FW1–FW3 frameworks; MT1–MT6: nền tảng Mid-training, từ objective/data tới stage và pipeline evaluation."
+  }
+]

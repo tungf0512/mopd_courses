@@ -1,0 +1,1027 @@
+[
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Nắm chắc biến ngẫu nhiên, kỳ vọng, phương sai và tính tuyến tính của kỳ vọng.",
+      "Dùng được xác suất có điều kiện, quy tắc chuỗi và công thức Bayes — nền móng của mô hình ngôn ngữ.",
+      "Giải thích vì sao sai số Monte Carlo giảm theo $1/\\sqrt{n}$ và tự tính khoảng tin cậy cho một benchmark.",
+      "Hiểu importance sampling — gốc rễ của tỉ lệ $\\pi_{\\text{mới}}/\\pi_{\\text{cũ}}$ trong PPO, GRPO, TIS."
+    ],
+    "new": [
+      "Nắm chắc biến ngẫu nhiên, kỳ vọng, phương sai và tính tuyến tính của kỳ vọng.",
+      "Dùng được xác suất có điều kiện, quy tắc chuỗi và công thức Bayes — nền móng của mô hình ngôn ngữ.",
+      "Giải thích vì sao sai số Monte Carlo giảm theo $1/\\sqrt{n}$ và tự tính khoảng tin cậy cho một benchmark.",
+      "Hiểu importance sampling — gốc rễ của tỉ lệ $\\pi_{\\text{mới}}/\\pi_{\\text{cũ}}$ trong PPO, GRPO, TIS.",
+      "Phân tích conditional variance và sampling units và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-info",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Hiểu vì sao \"lượng thông tin\" được định nghĩa bằng $-\\log p$ và đơn vị bit/nat.",
+      "Tự tính entropy, cross-entropy, KL bằng tay và kiểm chứng đẳng thức $H(p,q)=H(p)+D_{KL}$.",
+      "Suy ra MLE cho những ví dụ đơn giản và thấy MSE, cross-entropy đều là MLE.",
+      "Chứng minh KL không âm và biết cách ước lượng KL từ mẫu như trong code RL."
+    ],
+    "new": [
+      "Hiểu vì sao \"lượng thông tin\" được định nghĩa bằng $-\\log p$ và đơn vị bit/nat.",
+      "Tự tính entropy, cross-entropy, KL bằng tay và kiểm chứng đẳng thức $H(p,q)=H(p)+D_{KL}$.",
+      "Suy ra MLE cho những ví dụ đơn giản và thấy MSE, cross-entropy đều là MLE.",
+      "Chứng minh KL không âm và biết cách ước lượng KL từ mẫu như trong code RL.",
+      "Phân tích population,empirical và family-limited log-loss và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Chứng minh được log-derivative trick từng dòng và biết điều kiện để nó đúng.",
+      "Chứng minh baseline không gây thiên lệch, và hiểu vì sao baseline \"trung bình phần thưởng\" không phải lúc nào cũng tối ưu.",
+      "Tính tay phương sai của gradient estimator trên một ví dụ Bernoulli.",
+      "Nối được REINFORCE với reward-to-go, advantage, RLOO và GRPO."
+    ],
+    "new": [
+      "Chứng minh được log-derivative trick từng dòng và biết điều kiện để nó đúng.",
+      "Chứng minh baseline không gây thiên lệch, và hiểu vì sao baseline \"trung bình phần thưởng\" không phải lúc nào cũng tối ưu.",
+      "Tính tay phương sai của gradient estimator trên một ví dụ Bernoulli.",
+      "Nối được REINFORCE với reward-to-go, advantage, RLOO và GRPO.",
+      "Phân tích exact marginalization,score và surrogate backward và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-optim",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Đọc learning-rate/condition-number claims với fixed SPD quadratic assumptions.",
+      "Phân biệt gradient,momentum,raw second moment,bias corrections và displacement.",
+      "Suy vanilla SGD L2 equivalence và coupled/decoupled state khác nhau.",
+      "Giữ reductions,clipping/AMP order,schedule clock và memory assumptions rõ."
+    ],
+    "new": [
+      "Đọc learning-rate/condition-number claims với fixed SPD quadratic assumptions.",
+      "Phân biệt gradient,momentum,raw second moment,bias corrections và displacement.",
+      "Suy vanilla SGD L2 equivalence và coupled/decoupled state khác nhau.",
+      "Giữ reductions,clipping/AMP order,schedule clock và memory assumptions rõ.",
+      "Phân tích loss units,clipping và actual displacement và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-backprop",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Cộng contributions trên graph và suy tensor VJPs theo shapes/axes.",
+      "Phân biệt reverse/forward mode,gradient storage và compute/memory heuristics.",
+      "Suy He/Xavier bằng second moments với symmetry/independence/fan assumptions.",
+      "Tách norm axes/estimators/epsilon/affine/running state và actual backward."
+    ],
+    "new": [
+      "Cộng contributions trên graph và suy tensor VJPs theo shapes/axes.",
+      "Phân biệt reverse/forward mode,gradient storage và compute/memory heuristics.",
+      "Suy He/Xavier bằng second moments với symmetry/independence/fan assumptions.",
+      "Tách norm axes/estimators/epsilon/affine/running state và actual backward.",
+      "Phân tích frozen parameter,detached tensor và graph recording và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-attn",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Giải thích bài toán mà attention sinh ra để giải: nút cổ chai của mô hình seq2seq.",
+      "Tính tay một phép attention hoàn chỉnh với ba token.",
+      "Chứng minh vì sao phải chia cho $\\sqrt{d_k}$ và thấy hậu quả khi không chia.",
+      "Phân biệt self/cross-attention, hiểu KV cache và vì sao attention cần thông tin vị trí."
+    ],
+    "new": [
+      "Giải thích bài toán mà attention sinh ra để giải: nút cổ chai của mô hình seq2seq.",
+      "Tính tay một phép attention hoàn chỉnh với ba token.",
+      "Chứng minh vì sao phải chia cho $\\sqrt{d_k}$ và thấy hậu quả khi không chia.",
+      "Phân biệt self/cross-attention, hiểu KV cache và vì sao attention cần thông tin vị trí.",
+      "Phân tích convex mixing boundary và empty visibility và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Nhìn Transformer theo góc \"residual stream\": mỗi khối đọc và ghi vào một dòng chảy chung.",
+      "Tự đếm tham số của một GPT và kiểm chứng với GPT-2 (124M).",
+      "Tính kích thước KV cache và hiểu vì sao GQA, MQA, MLA ra đời.",
+      "Biết \"công thức khối hiện đại\" và các kỹ thuật kéo dài ngữ cảnh dựa trên RoPE."
+    ],
+    "new": [
+      "Nhìn Transformer theo góc \"residual stream\": mỗi khối đọc và ghi vào một dòng chảy chung.",
+      "Tự đếm tham số của một GPT và kiểm chứng với GPT-2 (124M).",
+      "Tính kích thước KV cache và hiểu vì sao GQA, MQA, MLA ra đời.",
+      "Biết \"công thức khối hiện đại\" và các kỹ thuật kéo dài ngữ cảnh dựa trên RoPE.",
+      "Phân tích whole-graph causality và architecture measurement và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Hiểu teacher forcing, exposure bias, và vì sao đây là động lực của on-policy distillation.",
+      "Biết cách dữ liệu được đóng gói (packing) khi huấn luyện LM.",
+      "Chuyển đổi cross-entropy, perplexity, bit/token, bit/byte, và biết khi nào so sánh perplexity là vô nghĩa.",
+      "Nắm các chiến lược giải mã và hệ quả của sampling đối với RL: log-prob, temperature, tính tất định."
+    ],
+    "new": [
+      "Hiểu teacher forcing, exposure bias, và vì sao đây là động lực của on-policy distillation.",
+      "Biết cách dữ liệu được đóng gói (packing) khi huấn luyện LM.",
+      "Chuyển đổi cross-entropy, perplexity, bit/token, bit/byte, và biết khi nào so sánh perplexity là vô nghĩa.",
+      "Nắm các chiến lược giải mã và hệ quả của sampling đối với RL: log-prob, temperature, tính tất định.",
+      "Phân tích capped prefix event khác complete path và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Định nghĩa chính xác một MDP và ánh xạ nó sang việc sinh văn bản của LLM.",
+      "Hiểu đánh đổi khám phá – khai thác qua bài toán bandit, tự đo regret bằng code.",
+      "Nhận ra bài toán credit assignment — khó khăn trung tâm khi phần thưởng chỉ đến ở cuối.",
+      "Có bản đồ các họ thuật toán RL và hiểu vì sao LLM dùng policy gradient."
+    ],
+    "new": [
+      "Định nghĩa chính xác một MDP và ánh xạ nó sang việc sinh văn bản của LLM.",
+      "Hiểu đánh đổi khám phá – khai thác qua bài toán bandit, tự đo regret bằng code.",
+      "Nhận ra bài toán credit assignment — khó khăn trung tâm khi phần thưởng chỉ đến ở cuối.",
+      "Có bản đồ các họ thuật toán RL và hiểu vì sao LLM dùng policy gradient.",
+      "Phân tích state,observation,horizon và task objective và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Suy ra phương trình Bellman từ đệ quy của return và tự tính giá trị của một MDP nhỏ.",
+      "Phân biệt Bellman kỳ vọng (đánh giá một policy) với Bellman tối ưu (tìm policy tốt nhất).",
+      "Hiểu đánh đổi thiên lệch – phương sai giữa Monte Carlo, TD và GAE.",
+      "Giải thích vì sao critic cho LLM đắt và khó, và GRPO thay thế nó thế nào."
+    ],
+    "new": [
+      "Suy ra phương trình Bellman từ đệ quy của return và tự tính giá trị của một MDP nhỏ.",
+      "Phân biệt Bellman kỳ vọng (đánh giá một policy) với Bellman tối ưu (tìm policy tốt nhất).",
+      "Hiểu đánh đổi thiên lệch – phương sai giữa Monte Carlo, TD và GAE.",
+      "Giải thích vì sao critic cho LLM đắt và khó, và GRPO thay thế nó thế nào.",
+      "Phân tích Vπ,Qπ,Aπ và horizon index và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Chứng minh vì sao động lực học của môi trường biến mất khỏi gradient (tính model-free).",
+      "Hiểu và kiểm chứng bằng code rằng reward-to-go giảm phương sai mà không gây thiên lệch.",
+      "Nhìn policy gradient như \"SFT có trọng số trên mẫu tự sinh\" — khung hợp nhất của DeepSeekMath.",
+      "Hiểu vì sao policy gradient cần một \"vùng tin cậy\", dẫn tới TRPO và PPO."
+    ],
+    "new": [
+      "Chứng minh vì sao động lực học của môi trường biến mất khỏi gradient (tính model-free).",
+      "Hiểu và kiểm chứng bằng code rằng reward-to-go giảm phương sai mà không gây thiên lệch.",
+      "Nhìn policy gradient như \"SFT có trọng số trên mẫu tự sinh\" — khung hợp nhất của DeepSeekMath.",
+      "Hiểu vì sao policy gradient cần một \"vùng tin cậy\", dẫn tới TRPO và PPO.",
+      "Phân tích discount weighting và causal policy scores và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Hiểu trust region và con đường từ TRPO tới PPO.",
+      "Tự lập bảng bốn trường hợp của hàm clip và chỉ ra khi nào gradient bị chặn.",
+      "Mô tả bốn vai trò logic actor/reference/reward/critic và một vòng PPO cho LLM; số bản model vật lý phụ thuộc implementation.",
+      "Biết những chi tiết cài đặt quyết định PPO chạy ổn định hay không."
+    ],
+    "new": [
+      "Hiểu trust region và con đường từ TRPO tới PPO.",
+      "Tự lập bảng bốn trường hợp của hàm clip và chỉ ra khi nào gradient bị chặn.",
+      "Mô tả bốn vai trò logic actor/reference/reward/critic và một vòng PPO cho LLM; số bản model vật lý phụ thuộc implementation.",
+      "Biết những chi tiết cài đặt quyết định PPO chạy ổn định hay không.",
+      "Phân tích surrogate bound khác true-return guarantee và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-bandits",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Tính pseudo-regret và giải thích khác biệt giữa uncertainty và reward noise.",
+      "Cài UCB và cập nhật posterior Beta–Bernoulli cho Thompson sampling.",
+      "Chỉ ra khi giả định stationary bandit không còn phù hợp với agent hoặc LLM."
+    ],
+    "new": [
+      "Tính pseudo-regret và giải thích khác biệt giữa uncertainty và reward noise.",
+      "Cài UCB và cập nhật posterior Beta–Bernoulli cho Thompson sampling.",
+      "Chỉ ra khi giả định stationary bandit không còn phù hợp với agent hoặc LLM.",
+      "Phân tích cumulative regret,best-arm identification và tracking và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-dp",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt Bellman expectation và Bellman optimality operator.",
+      "Tự cài policy iteration và value iteration trên một MDP hữu hạn.",
+      "Dùng Bellman residual để kiểm tra sai số value thay vì chỉ nhìn policy có vẻ hợp lý."
+    ],
+    "new": [
+      "Phân biệt Bellman expectation và Bellman optimality operator.",
+      "Tự cài policy iteration và value iteration trên một MDP hữu hạn.",
+      "Dùng Bellman residual để kiểm tra sai số value thay vì chỉ nhìn policy có vẻ hợp lý.",
+      "Phân tích planning residual,model error và greedy performance và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-td",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Viết target MC, TD(0), n-step và λ-return với đúng terminal mask.",
+      "Giải thích eligibility trace và kiểm tra forward/backward view với value cố định.",
+      "Phân biệt true termination, external truncation và bias do bootstrap chưa chính xác."
+    ],
+    "new": [
+      "Viết target MC, TD(0), n-step và λ-return với đúng terminal mask.",
+      "Giải thích eligibility trace và kiểm tra forward/backward view với value cố định.",
+      "Phân biệt true termination, external truncation và bias do bootstrap chưa chính xác.",
+      "Phân tích semi-gradient khác residual-gradient objective và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-control",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Tính ba target khác nhau từ cùng một transition.",
+      "Giải thích on-policy/off-policy theo policy tạo dữ liệu và policy được đánh giá.",
+      "Nêu điều kiện coverage, GLIE và learning rate thay vì khẳng định Q-learning luôn hội tụ."
+    ],
+    "new": [
+      "Tính ba target khác nhau từ cùng một transition.",
+      "Giải thích on-policy/off-policy theo policy tạo dữ liệu và policy được đánh giá.",
+      "Nêu điều kiện coverage, GLIE và learning rate thay vì khẳng định Q-learning luôn hội tụ.",
+      "Phân tích visitation,GLIE và per-entry step clocks và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-dqn",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Viết DQN/Double DQN target với target network và stop-gradient đúng.",
+      "Giải thích replay, target network và deadly triad bằng các cơ chế riêng.",
+      "Phân biệt giảm overestimation với bảo đảm hội tụ của neural Q-learning."
+    ],
+    "new": [
+      "Viết DQN/Double DQN target với target network và stop-gradient đúng.",
+      "Giải thích replay, target network và deadly triad bằng các cơ chế riêng.",
+      "Phân biệt giảm overestimation với bảo đảm hội tụ của neural Q-learning.",
+      "Phân tích off-policy state weighting và bootstrapped shared features và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-actor-critic",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt actor objective, critic target và các nhánh stop-gradient.",
+      "Tính GAE bằng reverse scan và kiểm tra λ=0, λ=1.",
+      "Tách bootstrap mask khỏi trace-continuation mask khi buffer chứa nhiều episode."
+    ],
+    "new": [
+      "Phân biệt actor objective, critic target và các nhánh stop-gradient.",
+      "Tính GAE bằng reverse scan và kiểm tra λ=0, λ=1.",
+      "Tách bootstrap mask khỏi trace-continuation mask khi buffer chứa nhiều episode.",
+      "Phân tích baseline cancellation khác bootstrap bias và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-continuous",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Giải thích deterministic policy gradient và vai trò của replay/target networks.",
+      "Phân biệt ba thành phần TD3 với entropy-regularized stochastic actor của SAC.",
+      "Tự suy ra soft policy improvement trên action rời rạc và nêu giới hạn của minh họa."
+    ],
+    "new": [
+      "Giải thích deterministic policy gradient và vai trò của replay/target networks.",
+      "Phân biệt ba thành phần TD3 với entropy-regularized stochastic actor của SAC.",
+      "Tự suy ra soft policy improvement trên action rời rạc và nêu giới hạn của minh họa.",
+      "Phân tích density transformations,boundary atoms và entropy units và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-pomdp",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt hidden state, observation và history.",
+      "Thực hiện một bước Bayesian belief update có chuẩn hóa.",
+      "Chỉ ra khi memory summary hoặc privileged critic không giải quyết đủ state aliasing."
+    ],
+    "new": [
+      "Phân biệt hidden state, observation và history.",
+      "Thực hiện một bước Bayesian belief update có chuẩn hóa.",
+      "Chỉ ra khi memory summary hoặc privileged critic không giải quyết đủ state aliasing.",
+      "Phân tích belief sufficiency,summary aliasing và active sensing và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-shaping",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Tách task reward, training surrogate và metric đánh giá.",
+      "Chứng minh telescoping của potential-based shaping với điều kiện đầu cuối.",
+      "Tạo counterexample cho per-step bonus khi episode có độ dài khác nhau."
+    ],
+    "new": [
+      "Tách task reward, training surrogate và metric đánh giá.",
+      "Chứng minh telescoping của potential-based shaping với điều kiện đầu cuối.",
+      "Tạo counterexample cho per-step bonus khi episode có độ dài khác nhau.",
+      "Phân tích policy invariance,learning dynamics và constraints và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "rl-evaluation",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Viết trajectory IS và per-decision IS cho return chiết khấu.",
+      "Phát hiện support mismatch và giải thích variance của tích importance ratios.",
+      "Thiết kế evaluation tách training seeds, evaluation episodes và test-task selection."
+    ],
+    "new": [
+      "Viết trajectory IS và per-decision IS cho return chiết khấu.",
+      "Phát hiện support mismatch và giải thích variance của tích importance ratios.",
+      "Thiết kế evaluation tách training seeds, evaluation episodes và test-task selection.",
+      "Phân tích DM,IS và one-step DR assumptions và tự kiểm bằng finite case tương ứng."
+    ]
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      10,
+      "items",
+      3
+    ],
+    "old": "<b>Độc lập:</b> nếu $X,Y$ độc lập thì $\\operatorname{Var}(X+Y)=\\operatorname{Var}X+\\operatorname{Var}Y$. Không độc lập thì phải cộng thêm hiệp phương sai $2\\operatorname{Cov}(X,Y)$ — điều sẽ quay lại ở Bài U4 (entropy giảm vì hiệp phương sai dương).",
+    "new": "Với finite second moments, Var(X+Y)=VarX+VarY+2Cov(X,Y). Independence là điều kiện đủ để covariance0, nhưng covariance0 chưa chứng minh independence. Không suy entropy change của policy từ một covariance identity chung."
+  },
+  {
+    "lesson_id": "g1-prob",
+    "path": [
+      "blocks",
+      15,
+      "cards",
+      3,
+      "p"
+    ],
+    "old": "Mọi giá trị đều như nhau. Có entropy lớn nhất trong các phân phối trên cùng một tập — mốc so sánh cho độ \"phân vân\" của policy (Bài F2, U4).",
+    "new": "Trên cùng finite alphabet có sizeV, uniform distribution có maximum discrete entropy logV. Với continuous support phải nói density/units/constraints; không có uniform probability density trên toàn real line."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Baseline \"trung bình phần thưởng\" là một xấp xỉ rất tốt trong đa số tình huống thực tế — đặc biệt với LLM có không gian hành động khổng lồ — nhưng nó <b>không phải lúc nào cũng tối ưu</b>, và có thể làm tệ đi ở những tình huống lệch. Đây là lý do cộng đồng tiếp tục đề xuất các baseline và cách chuẩn hoá advantage khác nhau (leave-one-out của RLOO, trung bình nhóm của GRPO, bỏ chuẩn hoá độ lệch chuẩn của Dr. GRPO ở Bài U1). Không có cách nào \"đúng tuyệt đối\" — chỉ có đánh đổi giữa thiên lệch, phương sai và độ đơn giản.",
+    "new": "Baseline bằng expected reward là một lựa chọn thường dùng, nhưng variance-optimal baseline còn phụ thuộc score geometry. Bernoulli toy cho thấy lựa chọn mean reward có thể tăng variance. Group means, leave-one-out và standardization còn có own-sample reuse/dependence effects riêng; không xếp chúng bằng một universal variance ranking. PG3 phân tích conditional independence, normalization và bias trước khi áp vào RLOO/GRPO."
+  },
+  {
+    "lesson_id": "g1-grad",
+    "path": [
+      "blocks",
+      21,
+      "items",
+      4
+    ],
+    "old": "<b>Clipping và importance ratio:</b> tái sử dụng dữ liệu cho nhiều bước cập nhật mà không để phương sai bùng nổ (F1.6, U2, U3).",
+    "new": "<b>Clipping và importance ratios:</b> tạo các update/surrogate choices để tái dùng dữ liệu. Không bảo đảm variance bounded hoặc return tăng; phải kiểm behavior probabilities, support, state weighting và clipping bias (F1,R4,R14)."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      23,
+      "cards",
+      0,
+      "p"
+    ],
+    "old": "Ổn định khi rất sâu, không cần warmup quá dài; RMSNorm rẻ hơn LayerNorm (Bài F5).",
+    "new": "Pre-norm cung cấp residual identity contribution; total gradient còn phụ thuộc sublayer Jacobians/init. RMSNorm bỏ centering nhưng runtime, quality và warmup cần recipe-specific evaluation."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      23,
+      "cards",
+      1,
+      "p"
+    ],
+    "old": "Vị trí tương đối qua phép xoay; kéo dài ngữ cảnh được bằng nội suy.",
+    "new": "RoPE tạo relative-phase dot-product identity khi coordinate/frequency conventions khớp. Tính ngoài training positions hoặc dùng interpolation chưa chứng minh long-context quality."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      23,
+      "cards",
+      2,
+      "p"
+    ],
+    "old": "Thu nhỏ KV cache nhiều lần với mất mát chất lượng rất nhỏ.",
+    "new": "GQA giảm stored KV heads theo layout; latent/compressed caches như MLA cần accounting riêng. Quality/latency trade-offs phải đo, không bảo đảm negligible loss từ tên architecture."
+  },
+  {
+    "lesson_id": "g1-block",
+    "path": [
+      "blocks",
+      23,
+      "cards",
+      3,
+      "p"
+    ],
+    "old": "MLP có cổng tốt hơn ở cùng số tham số; bỏ bias ở các lớp tuyến tính cho gọn và ổn định. Ở mô hình lớn, MLP còn được thay bằng MoE (Bài B5, N3).",
+    "new": "SwiGLU dùng gated FFN; hidden width/bias/MoE là config choices. Same parameter budget chưa chứng minh universal quality hoặc stability advantage."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "LM học <b>dự đoán token kế tiếp</b> bằng cross-entropy (Bài F2). Khi train dùng <b>teacher forcing</b>: luôn cấp token ĐÚNG ở bước trước làm đầu vào (song song, nhanh) — khác lúc sinh (dùng token model tự tạo). Các mảnh ghép: <b>tokenization</b> (cắt văn bản thành đơn vị), <b>sequence packing</b> (gộp nhiều đoạn cho đầy context, tăng hiệu suất), và cảnh giác <b>validation leakage</b> (dữ liệu test lọt vào train làm điểm ảo cao).",
+    "new": "LM next-token training tối ưu conditional log-loss trên observed data prefixes theo masks/weights đã định. Teacher forcing cấp prefix từ dữ liệu thay vì model rollout trong bước dự đoán; dữ liệu có thể chứa noisy hoặc task-incorrect content. Parallel causal scoring và target shifting tạo batch nhiều predictions, không tự bảo đảm mọi visible token đều là valid supervised target."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      15,
+      "items",
+      1
+    ],
+    "old": "<b>Đóng gói (packing):</b> nối các tài liệu thành một dòng liên tục rồi cắt thành các đoạn đúng bằng độ dài ngữ cảnh — không lãng phí chỗ cho padding.",
+    "new": "<b>Packing:</b> có thể nối tài liệu thành blocks hoặc pack independent documents với explicit boundary/attention/loss policies. Fixed-length blocking có thể dùng tốt context nhưng tail handling, EOS và masking vẫn quyết định valid targets; không mặc định mọi method không lãng phí padding hoặc cùng data law."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      15,
+      "items",
+      3
+    ],
+    "old": "Mỗi đoạn dài $T$ cho $T$ bài toán dự đoán cùng lúc (nhờ causal mask, Bài N5). Batch được đo bằng <b>số token</b>, ví dụ hàng triệu token mỗi bước ở pretraining.",
+    "new": "Số predictions bằng số valid targets theo shift/mask contract. Nếu tự lấy inputs=ids[:-1],targets=ids[1:] trong blockTtokens thì cóT−1pairs; external next-token target hoặc internal model shift có conventions khác. Report batch theo prompts/tokens/valid targets rõ ràng."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      26,
+      "items",
+      1
+    ],
+    "old": "Dữ liệu pretraining được token hoá, đóng gói thành các đoạn dài bằng ngữ cảnh; mỗi đoạn cho T bài toán dự đoán cùng lúc.",
+    "new": "Tokenization, packing, document visibility, EOS, shift và target masks quyết định số supervised predictions; input lengthT không tự đồng nghĩa Tvalid targets."
+  },
+  {
+    "lesson_id": "g1-sampling",
+    "path": [
+      "blocks",
+      42,
+      "qs",
+      0,
+      "opts",
+      1
+    ],
+    "old": "Khi huấn luyện mô hình luôn thấy prefix đúng, nhưng khi sinh phải đi tiếp trên prefix có lỗi của chính nó",
+    "new": "Lệch giữa observed data prefixes lúc teacher-forced training và prefixes policy thực sự tạo khi deployment, kể cả sau lỗi"
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Có hai kiểu học rất khác nhau. <b>Học có giám sát (SFT)</b>: đưa cho mô hình câu hỏi kèm <i>đáp án mẫu</i> và bảo nó bắt chước. <b>Học tăng cường (RL)</b>: không có đáp án mẫu — mô hình <i>tự thử</i>, nhận về một <i>điểm số</i> tuỳ chất lượng, rồi tự điều chỉnh để lần sau được điểm cao hơn.",
+    "new": "SFT học từ targets/demonstrations trong dữ liệu. RL tối ưu expected task return qua decisions và feedback dưới data/environment law đã định. RL có thể dùng demonstrations, offline logs hoặc supervised auxiliaries; không được định nghĩa bằng việc tuyệt đối không có đáp án mẫu."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Vì sao post-training LLM cần RL? Vì rất nhiều tác vụ (viết hay, suy luận đúng, dùng công cụ khéo) <b>không có một đáp án mẫu duy nhất</b> — nhưng ta lại có thể <i>chấm điểm</i> một câu trả lời (đúng/sai, người dùng thích/không thích). RL học được từ tín hiệu chấm điểm đó.",
+    "new": "Post-training LLM có thể dùng RL khi có reward/feedback cho outputs hoặc interactions, kể cả khi có nhiều đáp án hợp lệ. Có score chưa tự đủ để learning thành công: scorer quality, coverage, exploration, optimization và evaluation đều có vai trò. Preference methods hoặc distillation cũng có feedback contracts riêng; không phải mọi task thiếu một đáp án duy nhất đều bắt buộc dùng RL."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      5,
+      "items",
+      2
+    ],
+    "old": "<b>State</b> $s_t$ (trạng thái): tình huống hiện tại agent quan sát được ở bước $t$.",
+    "new": "State s_t: thông tin đủ theo Markov model cho future transition/reward law; observation o_t là phần agent nhận được, có thể không đủ như trong POMDP."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      5,
+      "items",
+      4
+    ],
+    "old": "<b>Reward</b> $r_t$ (phần thưởng): điểm số môi trường trả về, cho biết hành động vừa rồi tốt hay xấu.",
+    "new": "Reward r_t: signal/utility của task trên transition; high immediate reward chưa bảo đảm action tốt cho long-run objective hoặc đúng intended behavior."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Mỗi <b>token</b> sinh ra là một <b>action</b>; cả <b>câu trả lời</b> là một <b>quỹ đạo</b>. Đây là lý do các công thức RL bên dưới (tính theo từng bước $t$) áp thẳng được vào việc huấn luyện LLM theo từng token.",
+    "new": "Trong token-level formulation của pure LM generation, sampled token là một action và response có thể được xem như action sequence. Với tool/environment interactions, trace còn có observations không phải policy actions; causal factorization, masks, reward và stopping convention cần map rõ trước khi áp gradient theo tokens."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      22,
+      "items"
+    ],
+    "old": [
+      "<b>Trạng thái của LLM:</b> prompt cộng tất cả token đã sinh — trạng thái này luôn Markov vì nó chứa toàn bộ lịch sử.",
+      "<b>Hành động:</b> token tiếp theo, chọn trong một từ điển khoảng 150.000 phần tử.",
+      "<b>Chuyển trạng thái:</b> <i>tất định</i> — nối token vừa chọn vào cuối chuỗi. Không có \"may rủi của môi trường\", mọi ngẫu nhiên đến từ chính policy.",
+      "<b>Phần thưởng:</b> thường chỉ có ở cuối (đáp án đúng/sai, điểm của reward model); các bước giữa bằng 0, trừ khi thêm KL penalty theo từng token."
+    ],
+    "new": [
+      "State có thể là full prompt/prefix trong pure text generation với fixed context/reward law và information sufficiency; không luôn đúng cho tool agent hoặc truncated history.",
+      "Action là next eligible token theo tokenizer/constraints đã nêu, không có vocabulary size cố định cho mọi LLM.",
+      "Append-token transition deterministic trong pure generation model; stochastic tools/hidden server state thêm environment dynamics.",
+      "Rewards có thể terminal hoặc intermediate theo task/KL/PRM convention; observation tokens không tự là policy actions."
+    ]
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      23,
+      "x"
+    ],
+    "old": "Vì vậy có hai cách nhìn cùng một bài toán. <b>Token-level MDP:</b> mỗi token là một hành động — cách nhìn của PPO trong RLHF (KL penalty theo từng token, critic cho từng vị trí). <b>Sequence-level bandit:</b> cả câu trả lời là MỘT hành động nhận MỘT phần thưởng — cách nhìn tự nhiên của GRPO với outcome reward. Hai cách nhìn cho cùng gradient khi phần thưởng chỉ ở cuối, nhưng dẫn tới những lựa chọn thiết kế khác nhau (Bài U2 về tỉ lệ importance theo token hay theo chuỗi là một ví dụ).",
+    "new": "Một complete response có thể được xem như action của contextual bandit; token-level chain factorizes probability của cùng response. Vớiγ=1, terminal-only fixed reward và same sequence law, raw score-gradient identity có thể khớp giữa hai representations. Token/sequence clipping, length reductions, intermediate rewards hoặc behavior transforms có thể tạo different update objectives; GRPO không tự được định nghĩa chỉ bằng nhãn bandit."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      26,
+      "x"
+    ],
+    "old": "Với LLM, khám phá đến từ việc <b>lấy mẫu có nhiệt độ</b>: policy phải còn đủ \"phân vân\" (entropy) để thỉnh thoảng thử những lời giải khác. Nếu mô hình không bao giờ sinh ra lời giải đúng cho một bài, RL không có gì để củng cố — đây là gốc rễ của giới hạn pass@k ở Chương C1 và của hiện tượng sụp đổ entropy ở Bài U4.",
+    "new": "Stochastic sampling có thể mở cơ hội thấy các trajectories khác, nhưng entropy/temperature không tự là epistemic uncertainty hoặc guarantee tìm được reward. Nếu rewarding outputs thiếu support dưới policy/behavior, direct Monte Carlo không quan sát được chúng; generalization, parameter sharing hoặc curriculum có thể đổi support/behavior qua training. Không dùng finite pass@k failure như proof không thể học thêm bất kỳ capability nào."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      29,
+      "x"
+    ],
+    "old": "Một lời giải toán dài 2.000 token nhận phần thưởng 1 ở cuối. Token nào xứng đáng được khen? Có thể chỉ vài token ở những bước then chốt mới thực sự quyết định kết quả, còn phần lớn chỉ là câu chữ bình thường. Đây là <b>credit assignment</b> — một trong những khó khăn trung tâm của RL. Các cách tiếp cận trong khoá học: outcome reward gán cùng một advantage cho mọi token (GRPO, Chương 2); process reward chấm từng bước (Bài A4); tập trung vào các \"forking token\" có entropy cao (Bài A3); và OPD cho <b>tín hiệu riêng cho từng token</b> từ teacher (Chương 3) — một lời giải rất trực tiếp cho vấn đề này.",
+    "new": "Credit assignment hỏi action nào ảnh hưởng expected outcomes. Terminal/group rewards, process supervision, branch evaluation và teacher feedback cung cấp tín hiệu khác nhau. OPD có local teacher targets trên learner states, nhưng teacher score chưa tự là causal contribution của token đối với task return. Cần tách conditional value, verifier information và surrogate coefficients như R2/GR2/RF2."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      40,
+      "qs",
+      0,
+      "q"
+    ],
+    "old": "Trong cách nhìn LLM như một MDP, việc chuyển trạng thái có đặc điểm gì?",
+    "new": "Trong pure text-generation MDP với fixed prompt/full prefix, append-token dynamics có đặc điểm gì?"
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      40,
+      "qs",
+      3,
+      "q"
+    ],
+    "old": "Hệ số chiết khấu $\\gamma$ dùng để làm gì?",
+    "new": "Trong discounted infinite-horizon setting, gamma<1 đóng vai trò gì với bounded rewards?"
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      40,
+      "qs",
+      3,
+      "opts",
+      1
+    ],
+    "old": "Hạ giá phần thưởng ở xa tương lai và đảm bảo tổng return hội tụ",
+    "new": "Định nghĩa ưu tiên thời gian của objective; cùng bounded rewards làm discounted return hữu hạn"
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      7,
+      "whole"
+    ],
+    "old": "Advantage đo <b>một hành động tốt hơn (dương) hay tệ hơn (âm) so với hành động trung bình</b> mà policy sẽ làm tại trạng thái đó.",
+    "new": "Aπ(s,a)=Qπ(s,a)−Vπ(s) so action với mean theo chínhπ tại state. Eπ[Aπ|s]=0. Baseline cancellation giữ score-gradient expectation theo điều kiện; không bảo đảm mọi baseline giảm variance hoặc mọi group/teacher coefficient chính là Aπ."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Nhớ kỹ chữ <b>advantage</b>: <b>GRPO</b> (Chương 2) ước lượng nó bằng cách chuẩn hoá điểm trong một <i>nhóm</i> câu trả lời (không cần học $V$). Còn <b>OPD</b> (Chương 3) thay hẳn advantage bằng $\\log(\\pi_{\\text{teacher}}/\\pi_{\\text{student}})$. Cùng một chỗ trong công thức, ba cách điền khác nhau.",
+    "new": "Vanilla GRPO dựng group-relative reward scores và có thể chuẩn hóa bởi sample std; đó là estimator/weighting design, không tự là exact task advantage Aπ ở mọi prefixes. Một số reverse-KL distillation gradients có teacher/student log-ratio coefficient dưới stated sampling/centering/detach conventions. OPD bao gồm nhiều objectives; không thay hẳn task advantage bằng một log-ratio mà bỏ derivation."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      19,
+      "x"
+    ],
+    "old": "Thay vì đánh giá một policy cố định, ta có thể hỏi: giá trị <b>tốt nhất có thể</b> là bao nhiêu? Phương trình Bellman tối ưu thay kỳ vọng theo policy bằng <b>max</b>: $V^*(s)=\\max_a\\big[r(s,a)+\\gamma\\,\\mathbb{E}_{s'}V^*(s')\\big]$, và tương tự $Q^*(s,a)=r(s,a)+\\gamma\\,\\mathbb{E}_{s'}\\max_{a'}Q^*(s',a')$. Biết $Q^*$ thì policy tối ưu chỉ là chọn $\\arg\\max_a Q^*(s,a)$. Với MDP hữu hạn, reward bị chặn và γ&lt;1, value iteration hội tụ về V* nhờ phép co γ trong chuẩn max. Trường hợp γ=1 cần điều kiện riêng (xem R6). Q-learning và DQN học $Q^*$ từ mẫu — và toán tử max chính là thủ phạm gây ra \"đánh giá quá cao\" trong offline RL (Bài O3–O5).",
+    "new": "Bellman optimality dùng max thay expectation theo fixed policy. Với finite discounted MDP, bounded reward vàγ<1, T* làγ-contraction trong sup norm nên có uniqueV*. Maximization của noisy value estimates có thể tạo overestimation; offline extrapolation/coverage còn là lỗi khác, không được quy mọi offline failure cho riêng max. R6/R9 giải scopes này."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      21,
+      "items"
+    ],
+    "old": [
+      "<b>Monte Carlo:</b> chạy hết episode, dùng return thật làm mục tiêu. Không thiên lệch, nhưng phương sai cao và phải chờ tới cuối.",
+      "<b>TD(0):</b> dùng $r_t+\\gamma V(s_{t+1})$ làm mục tiêu — \"tự dựa vào ước lượng của chính mình\" (bootstrapping). Phương sai thấp, học được từng bước, nhưng thiên lệch nếu $V$ còn sai. Sai số $\\delta_t=r_t+\\gamma V(s_{t+1})-V(s_t)$ gọi là <b>TD error</b>."
+    ],
+    "new": [
+      "Complete on-policy MC return có expectationVπ khi termination/integrability đúng; finite variance còn cần moments riêng.",
+      "TD bootstraps current critic nên target có thể biased khi future estimates sai; tabular TD vẫn có convergence under conditions.",
+      "Không có universal MC/TD variance ordering; dependency, reward/dynamics, critic error và backup length đều có vai trò."
+    ]
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      24,
+      "x"
+    ],
+    "old": "Trong PPO cho LLM, critic thường là một mô hình <b>cỡ bằng policy</b> với một đầu ra vô hướng — gấp đôi bộ nhớ và compute. Tệ hơn, nó phải học giá trị cho <b>từng vị trí token</b> chỉ từ một phần thưởng ở cuối câu, một bài toán rất khó; critic sai thì advantage sai. GRPO (Chương 2) thay $V(\\text{prompt})$ bằng <b>trung bình phần thưởng của G câu trả lời</b> cho cùng prompt — một ước lượng Monte Carlo của giá trị (Bài F1), không cần mô hình nào cả. Đổi lại: mỗi prompt phải sinh nhiều câu trả lời, và mọi token trong một câu nhận cùng advantage.",
+    "new": "PPO-style actor–critic có thể dùng separate value model hoặc shared backbone/value head; memory/compute overhead không cố định gấp đôi. Critic dự đoán policy-continuation return, không ground truth của từng token. Vanilla GRPO bỏ learned critic bằng group-relative response scores; generation cost, normalization bias và per-token weighting còn phải ghi rõ như PG3/PG5."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      26,
+      "items"
+    ],
+    "old": [
+      "Bellman: $V^\\pi(s)=\\mathbb{E}[r+\\gamma V^\\pi(s')]$ — giá trị hiện tại bằng phần thưởng ngay cộng giá trị chiết khấu của bước sau.",
+      "Tính ngược từ cuối (lập trình động) cho giá trị chính xác của MDP nhỏ; Bellman tối ưu thay kỳ vọng bằng max để tìm $V^*$, $Q^*$.",
+      "Monte Carlo không thiên lệch nhưng nhiễu; TD ít nhiễu nhưng thiên lệch; GAE với tham số $\\lambda$ cân bằng hai bên.",
+      "Critic cho LLM đắt (cỡ bằng policy) và khó học; GRPO thay nó bằng trung bình phần thưởng của nhóm câu trả lời."
+    ],
+    "new": [
+      "Vπ,Qπ,Aπ cần cùng policy/reward/horizon;Aπ lấy mean0 dưới action lawπ.",
+      "Bellman evaluation giữpolicy;optimality dùngmax. Discounted contraction cần assumptions rõ.",
+      "MC,TD,n-step/GAE có conditions và bias/variance riêng, không có universal variance ranking.",
+      "Critic architecture/cost và group-relative scores là recipe choices, không tự là exact task advantages."
+    ]
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      1,
+      "opts",
+      1
+    ],
+    "old": "λ = 0 là TD một bước (ít nhiễu, có thể lệch); λ = 1 là Monte Carlo trừ baseline khi tới terminal thật với terminal value=0; rollout cắt còn bootstrap",
+    "new": "λ=0cho one-step TD error;λ=1cho MC trừ snapshot baseline khi tới true terminal value0; truncated segment còn bootstrap"
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      31,
+      "qs",
+      4,
+      "q"
+    ],
+    "old": "GRPO ước lượng advantage bằng cách nào (không cần học $V$)?",
+    "new": "Trong vanilla GRPO, group-relative response score thường được dựng thế nào?"
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Viết loss của REINFORCE: $\\mathcal{L}=-\\frac1N\\sum_i A_i\\log\\pi_\\theta(y_i)$. So với loss SFT: $\\mathcal{L}=-\\frac1N\\sum_i\\log\\pi_\\theta(y_i)$ trên dữ liệu có sẵn. Hai công thức <b>giống hệt nhau</b>, chỉ khác hai điểm: dữ liệu lấy từ đâu, và mỗi mẫu được nhân với trọng số nào. Paper DeepSeekMath (nơi GRPO ra đời) hệ thống hoá điều này thành một <b>khung hợp nhất</b>: gradient của mọi phương pháp post-training có dạng $\\mathbb{E}\\big[\\tfrac{1}{|o|}\\sum_t GC(q,o,t)\\,\\nabla\\log\\pi_\\theta(o_t\\mid q,o_{\\lt t})\\big]$, với ba thành phần: <b>nguồn dữ liệu</b>, <b>hàm thưởng</b>, và <b>hệ số gradient</b> $GC$.",
+    "new": "Weighted log-prob surrogates là một cách triển khai score updates: fixed sampled data và detached coefficients nhân current action log-prob. SFT, reward filtering, PPO/GRPO và một số distillation gradients có thể so theo data source/weighting trong một framework hữu ích. Cùng hình thức một term chưa chứng minh same global objective, expectation hoặc gradient: ratios, support, occupancy, length reduction và direct derivative paths phải được suy riêng."
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      19,
+      "cards",
+      3,
+      "p"
+    ],
+    "old": "Mẫu từ student; $GC=\\log\\pi_T-\\log\\pi_S$ cho từng token — hệ số đến từ teacher (Chương 3).",
+    "new": "Một số fixed-prefix reverse-KL score formulations có coefficient logπT−logπS với centering/detach assumptions. Đây không là định nghĩa duy nhất của OPD hoặc full gradient của mọi sequence objective."
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      22,
+      "x"
+    ],
+    "old": "Trong học có giám sát, một bước cập nhật hơi lớn chỉ làm loss nhích lên một chút rồi được sửa ở bước sau. Trong RL, <b>policy mới sinh ra dữ liệu mới</b>: một bước quá lớn có thể làm policy sụp (ví dụ luôn trả lời một câu rập khuôn), và dữ liệu tệ đó khiến các bước sau cũng tệ — không có đường quay lại. Vấn đề là khoảng cách trong <i>không gian tham số</i> không phản ánh khoảng cách giữa <i>các phân phối</i>: một thay đổi tham số nhỏ có thể đổi hẳn xác suất của nhiều token. Natural policy gradient (Kakade, 2001) đo độ lớn bước bằng <b>KL giữa policy cũ và mới</b> thay vì khoảng cách tham số. TRPO và PPO (Bài R4) là những hiện thực thực tế của ý tưởng này.",
+    "new": "Large updates có thể làm supervised hoặc RL training mất ổn định. Trong RL, policy change còn đổi future data/coverage nên recovery có thể khó; không có định luật mọi supervised step đều dễ sửa hoặc RL không thể recovery. Natural-gradient/trust-region ideas xét distribution geometry; practical TRPO/PPO còn có approximation và sampling assumptions."
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      13,
+      "whole"
+    ],
+    "old": "Gradient của log-xác suất cả quỹ đạo chỉ còn tổng gradient log-xác suất của các hành động. Ta không cần biết, cũng không cần đạo hàm được, môi trường hoạt động thế nào.",
+    "new": "Gradient của log-xác suất cả quỹ đạo chỉ còn tổng gradient log-xác suất của các hành động. Khi initial/environment/reward laws không chứa actor parameters trực tiếp, policy score identity không cần differentiate qua transition mechanism."
+  },
+  {
+    "lesson_id": "rl-pg",
+    "path": [
+      "blocks",
+      23,
+      "items",
+      0
+    ],
+    "old": "Gradient của log-xác suất quỹ đạo chỉ còn tổng $\\nabla\\log\\pi(a_t\\mid s_t)$ — động lực học môi trường triệt tiêu, nên policy gradient là model-free.",
+    "new": "Với initial/environment factors không phụ thuộc actorθ, trajectory log-gradient giữ policy action-score terms; environment vẫn quyết định sampling law và có thể stochastic."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      15,
+      "whole"
+    ],
+    "old": "Cải thiện policy càng nhiều càng tốt, nhưng chỉ trong một \"vùng tin cậy\" quanh policy cũ, nơi ước lượng importance sampling còn đáng tin.",
+    "new": "TRPO tối ưu một practical local surrogate với KL restriction/approximations. Pointwise clipped≤unclipped surrogate không là theorem lower-bound true return. Distinguish max-state theoretical bounds, average sampled-KL practical constraint, model assumptions và approximate optimization; PPO-Clip không giải chính xác hard KL-constrained problem."
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      44,
+      "qs",
+      3,
+      "opts",
+      1
+    ],
+    "old": "Hiệu chỉnh để tái sử dụng mẫu do policy cũ sinh khi cập nhật policy mới",
+    "new": "Đổi trọng số action tại rollout states cho local surrogate khi support/behavior probabilities đúng; không tự sửa full state occupancy"
+  },
+  {
+    "lesson_id": "rl-ppo",
+    "path": [
+      "blocks",
+      44,
+      "qs",
+      3,
+      "exp"
+    ],
+    "old": "Action ratio đổi trọng số action có điều kiện trên states từ rollout cũ để tạo surrogate. Nó không tự sửa occupancy của states và không phải full-return OPE; xem R14.",
+    "new": "PPO giữ old-state distribution để tạo local surrogate; full-return OPE cần trajectory/history reasoning như R14. Clipping còn đổi objective term."
+  },
+  {
+    "lesson_id": "rl-shaping",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "Với continuing task không có điểm kết thúc, một lựa chọn khác là average reward dài hạn, đi cùng differential value và điều kiện thích hợp về dynamics. Đây là objective khác; không đặt γ=1 vào tổng reward vô hạn rồi mặc định tổng vẫn hữu hạn. Các ví dụ tính số của track này tập trung vào discounted hoặc finite episodic RL.",
+    "new": "Continuing tasks có thể dùng average reward rate với differential values và recurrence conditions. R16 bổ sung worked Poisson/gain examples; không đặtγ=1vào mọi infinite raw-return sum. R17 tách expected constraints và risk-sensitive objectives khỏi arbitrary reward shaping."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      7,
+      "intuition"
+    ],
+    "old": "Điểm tuyệt đối gây nhiễu: ở tình huống dễ thì hành động nào cũng cho return cao. Trừ đi mốc $V(s)$ giúp ta chỉ giữ lại <i>phần đóng góp riêng</i> của lựa chọn — chính xác là \"chấm theo đường cong\".",
+    "new": "So sánh actions tại cùng state với cùng continuation policy. Aπ là relative expected return, không tự là causal attribution của từng token từ observational logs."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      7,
+      "origin"
+    ],
+    "old": "Nảy sinh từ nhu cầu giảm nhiễu khi học: ta không quan tâm hành động cho bao nhiêu điểm, chỉ quan tâm nó <b>hơn hay kém kỳ vọng</b>. Trừ baseline không làm sai hướng học (xem R4) nhưng làm tín hiệu ổn định hơn hẳn.",
+    "new": "State-dependent baselines dùng expected-zero score property under conditional-law assumptions. Variance benefit còn phụ thuộc baseline/score; không phải mọi valid baseline đều giảm variance."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      22,
+      "whole"
+    ],
+    "old": "GAE là trung bình có trọng số của các ước lượng advantage nhiều bước, cho phép chọn điểm cân bằng giữa thiên lệch và phương sai.",
+    "new": "GAE là weighted sum của TD residuals theo value snapshot vàγ,λ. Bias/variance phụ thuộc critic,trajectory law và boundary conditions; không có universal variance ordering hoặcλoptimum."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      22,
+      "intuition"
+    ],
+    "old": "Như đánh giá một nước cờ: chỉ nhìn một nước sau thì nhanh nhưng dễ sai (TD); nhìn tới cuối ván thì chính xác về trung bình nhưng rất nhiễu (MC); GAE nhìn nhiều nước với trọng số giảm dần. PPO thường dùng $\\lambda\\approx0{,}95$.",
+    "new": "Backup ngắn dựa nhiều hơn vào critic sớm; backup dài dùng thêm observed rewards. Với complete terminal trajectory,value terminal0,λ1telescopes thành MC−Vold; truncated segment còn continuation bootstrap."
+  },
+  {
+    "lesson_id": "rl-value",
+    "path": [
+      "blocks",
+      22,
+      "read",
+      2,
+      "d"
+    ],
+    "old": "Núm vặn thiên lệch – phương sai: $\\lambda=0$ là TD thuần (một bước), $\\lambda=1$ là Monte Carlo trừ baseline.",
+    "new": "λ điều chỉnh trace weights:λ0cho one-stepδ;λ1cho MC−baseline khi complete true-terminal trajectory, không vô điều kiện trên mọi buffer."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      13,
+      "whole"
+    ],
+    "old": "Return là thứ RL thực sự muốn tối đa hoá — không phải phần thưởng tức thời, mà toàn bộ chuỗi phần thưởng phía trước, có tính đến việc thưởng tương lai đáng giá ít hơn thưởng hiện tại.",
+    "new": "Trong standard discounted task,expected return đặt objective ưu tiên rewards theoγ và thời gian. Finite-horizon undiscounted hoặc average-reward/risk-constrained formulations cần definitions riêng."
+  },
+  {
+    "lesson_id": "rl-basics",
+    "path": [
+      "blocks",
+      13,
+      "intuition"
+    ],
+    "old": "Giống giá trị tiền theo thời gian: 1 điểm chắc ăn ngay bây giờ hơn 1 điểm hứa hẹn mười bước nữa, nên ta nhân thưởng tương lai với một hệ số nhỏ hơn 1, luỹ thừa theo khoảng cách thời gian.",
+    "new": "Discount là modeling preference theo thời gian, không tự đo xác suất reward có xảy ra hay không. Stochastic outcomes đã được phản ánh trong expectation của task law."
+  },
+  {
+    "lesson_id": "roadmap",
+    "path": [
+      "blocks",
+      3,
+      "items",
+      1,
+      "status"
+    ],
+    "old": "Đã có: R1–R14; học thêm DP, prediction/control, DQN, actor–critic, continuous control, POMDP, shaping và evaluation trước các track chuyên sâu.",
+    "new": "Đã có R1–R17: MDP/value/PG/PPO; bandits, DP/TD/control/DQN/actor–critic; continuous control, POMDP, shaping/evaluation; model-based planning, average reward và constraints/risk."
+  },
+  {
+    "lesson_id": "roadmap",
+    "path": [
+      "blocks",
+      3,
+      "items",
+      1,
+      "topics"
+    ],
+    "old": "MDP, dynamic programming, Monte Carlo & TD, Q-learning/SARSA; DQN; REINFORCE & policy gradient; actor–critic; GAE, trust region, PPO; SAC/TD3.",
+    "new": "MDP, dynamic programming, Monte Carlo & TD, Q-learning/SARSA; DQN; REINFORCE & policy gradient; actor–critic; GAE, trust region, PPO; SAC/TD3. Model-based/Dyna; continuing average reward; CMDP/constraints/tail risk."
+  }
+]

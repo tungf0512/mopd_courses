@@ -1,0 +1,734 @@
+{
+  "snapshot": "v5-framework-map-2026-12-11",
+  "review_date": "2026-12-11",
+  "sources": [
+    {
+      "project_id": "numpy",
+      "url": "https://github.com/numpy/numpy",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "scipy",
+      "url": "https://github.com/scipy/scipy",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sympy",
+      "url": "https://github.com/sympy/sympy",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "torch",
+      "url": "https://github.com/pytorch/pytorch",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "jax",
+      "url": "https://github.com/jax-ml/jax",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "optax",
+      "url": "https://github.com/google-deepmind/optax",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "matplotlib",
+      "url": "https://github.com/matplotlib/matplotlib",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "statsmodels",
+      "url": "https://github.com/statsmodels/statsmodels",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "pymc",
+      "url": "https://github.com/pymc-devs/pymc",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "arviz",
+      "url": "https://github.com/arviz-devs/arviz",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sklearn",
+      "url": "https://github.com/scikit-learn/scikit-learn",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "xgboost",
+      "url": "https://github.com/dmlc/xgboost",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "lightgbm",
+      "url": "https://github.com/lightgbm-org/LightGBM",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "catboost",
+      "url": "https://github.com/catboost/catboost",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "hmmlearn",
+      "url": "https://github.com/hmmlearn/hmmlearn",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": "README ghi limited-maintenance mode; phù hợp đọc/đối chiếu HMM implementation."
+    },
+    {
+      "project_id": "jupyter",
+      "url": "https://github.com/jupyterlab/jupyterlab",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "quarto",
+      "url": "https://github.com/quarto-dev/quarto-cli",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "zotero",
+      "url": "https://github.com/zotero/zotero",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "anki",
+      "url": "https://github.com/ankitects/anki",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "transformers",
+      "url": "https://github.com/huggingface/transformers",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "datasets",
+      "url": "https://github.com/huggingface/datasets",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "tokenizers",
+      "url": "https://github.com/huggingface/tokenizers",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sentencepiece",
+      "url": "https://github.com/google/sentencepiece",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "tiktoken",
+      "url": "https://github.com/openai/tiktoken",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sentence",
+      "url": "https://github.com/huggingface/sentence-transformers",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "faiss",
+      "url": "https://github.com/facebookresearch/faiss",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "datatrove",
+      "url": "https://github.com/huggingface/datatrove",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "curator",
+      "url": "https://github.com/NVIDIA-NeMo/Curator",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "peft",
+      "url": "https://github.com/huggingface/peft",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "accelerate",
+      "url": "https://github.com/huggingface/accelerate",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "deepspeed",
+      "url": "https://github.com/deepspeedai/DeepSpeed",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "megatron",
+      "url": "https://github.com/NVIDIA/Megatron-LM",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "bridge",
+      "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "titan",
+      "url": "https://github.com/pytorch/torchtitan",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "nanotron",
+      "url": "https://github.com/huggingface/nanotron",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "llamafactory",
+      "url": "https://github.com/hiyouga/LlamaFactory",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "axolotl",
+      "url": "https://github.com/axolotl-ai-cloud/axolotl",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "unsloth",
+      "url": "https://github.com/unslothai/unsloth",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "bnb",
+      "url": "https://github.com/bitsandbytes-foundation/bitsandbytes",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "trl",
+      "url": "https://github.com/huggingface/trl",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "verl",
+      "url": "https://github.com/verl-project/verl",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "slime",
+      "url": "https://github.com/THUDM/slime",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "miles",
+      "url": "https://github.com/radixark/miles",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "openrlhf",
+      "url": "https://github.com/OpenRLHF/OpenRLHF",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "skyrl",
+      "url": "https://github.com/skyrl-project/SkyRL",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "areal",
+      "url": "https://github.com/areal-project/AReaL",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "nemorl",
+      "url": "https://github.com/NVIDIA-NeMo/RL",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "roll",
+      "url": "https://github.com/alibaba/ROLL",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "prime",
+      "url": "https://github.com/PrimeIntellect-ai/prime-rl",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "rlinf",
+      "url": "https://github.com/RLinf/RLinf",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "art",
+      "url": "https://github.com/OpenPipe/ART",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sb3",
+      "url": "https://github.com/DLR-RM/stable-baselines3",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "cleanrl",
+      "url": "https://github.com/vwxyzjn/cleanrl",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "torchrl",
+      "url": "https://github.com/pytorch/rl",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "rllib",
+      "url": "https://github.com/ray-project/ray",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "tianshou",
+      "url": "https://github.com/thu-ml/tianshou",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "puffer",
+      "url": "https://github.com/PufferAI/PufferLib",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "gym",
+      "url": "https://github.com/Farama-Foundation/Gymnasium",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "pettingzoo",
+      "url": "https://github.com/Farama-Foundation/PettingZoo",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "minigrid",
+      "url": "https://github.com/Farama-Foundation/Minigrid",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "minari",
+      "url": "https://github.com/Farama-Foundation/Minari",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "d3rlpy",
+      "url": "https://github.com/takuseno/d3rlpy",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "mujoco",
+      "url": "https://github.com/google-deepmind/mujoco",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "isaac",
+      "url": "https://github.com/isaac-sim/IsaacLab",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "mani",
+      "url": "https://github.com/mani-skill/ManiSkill",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "dreamer",
+      "url": "https://github.com/danijar/dreamerv3",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "tdmpc",
+      "url": "https://github.com/nicklashansen/tdmpc2",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "vllm",
+      "url": "https://github.com/vllm-project/vllm",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sglang",
+      "url": "https://github.com/sgl-project/sglang",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "llamacpp",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "lmdeploy",
+      "url": "https://github.com/InternLM/lmdeploy",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "trt",
+      "url": "https://github.com/NVIDIA/TensorRT-LLM",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "flashattn",
+      "url": "https://github.com/Dao-AILab/flash-attention",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "flashinfer",
+      "url": "https://github.com/flashinfer-ai/flashinfer",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "xformers",
+      "url": "https://github.com/facebookresearch/xformers",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "outlines",
+      "url": "https://github.com/dottxt-ai/outlines",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "guidance",
+      "url": "https://github.com/guidance-ai/guidance",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "xgrammar",
+      "url": "https://github.com/mlc-ai/xgrammar",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "harbor",
+      "url": "https://github.com/harbor-framework/harbor",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "inspect",
+      "url": "https://github.com/UKGovernmentBEIS/inspect_ai",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "verifiers",
+      "url": "https://github.com/PrimeIntellect-ai/verifiers",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "lm_eval",
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "lighteval",
+      "url": "https://github.com/huggingface/lighteval",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "opencompass",
+      "url": "https://github.com/open-compass/opencompass",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "evalplus",
+      "url": "https://github.com/evalplus/evalplus",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "ruler",
+      "url": "https://github.com/NVIDIA/RULER",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "helmet",
+      "url": "https://github.com/princeton-nlp/HELMET",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "swebench",
+      "url": "https://github.com/SWE-bench/SWE-bench",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "browsergym",
+      "url": "https://github.com/ServiceNow/BrowserGym",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "labelstudio",
+      "url": "https://github.com/HumanSignal/label-studio",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "argilla",
+      "url": "https://github.com/argilla-io/argilla",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "distilabel",
+      "url": "https://github.com/argilla-io/distilabel",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "simpo",
+      "url": "https://github.com/princeton-nlp/SimPO",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "halos",
+      "url": "https://github.com/ContextualAI/HALOs",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "langgraph",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "openhands",
+      "url": "https://github.com/OpenHands/OpenHands",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "sweagent",
+      "url": "https://github.com/SWE-agent/SWE-agent",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "miniagent",
+      "url": "https://github.com/SWE-agent/mini-swe-agent",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "smolagents",
+      "url": "https://github.com/huggingface/smolagents",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "dspy",
+      "url": "https://github.com/stanfordnlp/dspy",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "mlflow",
+      "url": "https://github.com/mlflow/mlflow",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "wandb",
+      "url": "https://github.com/wandb/wandb",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "tensorboard",
+      "url": "https://github.com/tensorflow/tensorboard",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "hydra",
+      "url": "https://github.com/hydra-ecosystem/hydra",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "optuna",
+      "url": "https://github.com/optuna/optuna",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "diffusers",
+      "url": "https://github.com/huggingface/diffusers",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "mdlm",
+      "url": "https://github.com/kuleshov-group/mdlm",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "llada",
+      "url": "https://github.com/ML-GSAI/LLaDA",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "dream",
+      "url": "https://github.com/DreamLM/Dream",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "langchain",
+      "url": "https://github.com/langchain-ai/langchain",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "llamaindex",
+      "url": "https://github.com/run-llama/llama_index",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "agentsdk",
+      "url": "https://github.com/openai/openai-agents-python",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "crewai",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "openenv",
+      "url": "https://github.com/openenv/OpenEnv",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "swift",
+      "url": "https://github.com/modelscope/ms-swift",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "mergekit",
+      "url": "https://github.com/arcee-ai/mergekit",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "tinker",
+      "url": "https://github.com/thinking-machines-lab/tinker-cookbook",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": ""
+    },
+    {
+      "project_id": "torchforge",
+      "url": "https://github.com/meta-pytorch/torchforge",
+      "reviewed": "Official repository identity/About and selected README/overview passages through web access; not a full implementation audit.",
+      "maintenance_notice": "README thông báo development paused và hợp nhất LLM training về TorchTitan; dùng để đọc kiến trúc tham chiếu."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "url": "https://huggingface.co/docs/trl/main/en/gkd_trainer",
+      "scope": "GKD is an experimental trainer on main at review; no fixed API imports prescribed here."
+    },
+    {
+      "url": "https://meta-pytorch.org/torchforge/main/index.html",
+      "scope": "Role overview; live repository pause notice takes precedence for maintenance status."
+    }
+  ],
+  "selection_policy": "Prioritize established ecosystems and chapter relevance, with specialist/research alternatives explicitly tagged. No numerical ranking of users, downloads, stars or production adoption is claimed.",
+  "canonical_url_updates": [
+    "LightGBM -> lightgbm-org/LightGBM",
+    "LLaMA-Factory -> hiyouga/LlamaFactory",
+    "ManiSkill -> mani-skill/ManiSkill",
+    "Hydra -> hydra-ecosystem/hydra",
+    "OpenEnv -> openenv/OpenEnv"
+  ],
+  "transport_limit": "Local direct HTTP clients could not reach/verify GitHub raw content; used web tool access to official pages instead. No fetched code executed.",
+  "limits": "No installations, compatibility matrix, benchmark/model reproduction, test-suite, lab, browser rendering or GitHub Pages checks. Repository availability is not a maintenance guarantee."
+}

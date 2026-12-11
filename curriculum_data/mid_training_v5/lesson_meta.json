@@ -1,0 +1,642 @@
+{
+  "mt-stage-objectives": {
+    "num": "MT1",
+    "short": "Mid-training · Stage & Objective",
+    "title": "Mid-training từ đầu: CPT, DAPT, TAPT và Ranh giới với SFT/RL",
+    "lede": "Đọc một giai đoạn bằng checkpoint, dữ liệu, loss, update, evaluation và interface thay vì suy thuật toán từ tên gọi.",
+    "learn": [
+      "Phân biệt mid-training, continued pretraining, DAPT/TAPT và phạm vi bằng chứng của từng nguồn.",
+      "Tính masked token loss và giải thích vì sao data/masks/reduction đổi objective dù vẫn dùng CE.",
+      "Viết stage card có adaptation gap, comparator và điều kiện đánh giá sau post-training."
+    ],
+    "pre": "F2, F8; đọc N5 để thấy vòng đời và SF1 để ôn conditional likelihood.",
+    "next": "MT2–MT6; SF1–SF4, KD1–KD5, RLHF/RLVR.",
+    "lab": "objective_masks.py",
+    "refs": [
+      [
+        "Gururangan et al. · Don’t Stop Pretraining (ACL 2020), DAPT/TAPT",
+        "https://aclanthology.org/2020.acl-main.740/"
+      ],
+      [
+        "OLMo 2 Furious · v3, stage 2 và focused data",
+        "https://arxiv.org/html/2501.00656v3"
+      ],
+      [
+        "SmolLM3 · báo cáo tác giả, Mid-training và Post-training",
+        "https://huggingface.co/blog/smollm3"
+      ]
+    ],
+    "summary": [
+      "Mid-training là tên theo recipe; không có một loss hay thứ tự stages bắt buộc cho mọi model.",
+      "CPT/DAPT/TAPT cần nói objective và data access; self-supervised data vẫn tạo targets.",
+      "Checkpoint, distribution, masks, update, evaluation và interface cùng xác định intervention."
+    ],
+    "studio": [
+      "Giải thích CPT, DAPT, TAPT và SFT bằng cùng một domain corpus nhưng khác targets và evaluation.",
+      "Tính .525 và 1.9/3 từ bốn token losses; chỉ rõ target shift, denominator và normalized weights.",
+      "Thiết kế stage card cho một adaptation gap; đặt baseline và kết quả nào khiến bạn bỏ hypothesis."
+    ],
+    "quiz": [
+      {
+        "q": "Một stage được gọi mid-training có nhất thiết dùng một loss cố định?",
+        "opts": [
+          "Có, luôn là full-token CE",
+          "Không; cần đọc data, objective/masks và update recipe",
+          "Có, luôn là PPO",
+          "Có, luôn là LoRA"
+        ],
+        "a": 1,
+        "exp": "Tên stage không xác định thuật toán, parameterization hoặc loss mask."
+      },
+      {
+        "q": "TAPT trong nguồn Gururangan et al. sử dụng loại inputs nào?",
+        "opts": [
+          "Luôn toàn bộ held-out test",
+          "Chỉ reward labels",
+          "Unlabeled training inputs của task",
+          "Chỉ random tokens"
+        ],
+        "a": 2,
+        "exp": "Original study dùng training inputs; test access cần một transductive protocol được khai báo riêng."
+      },
+      {
+        "q": "NLLs (.2,.6,1,.3), mask (0,1,1,1): masked mean là gì?",
+        "opts": [
+          ".525",
+          "1.9",
+          "2.1/3",
+          "1.9/3 ≈ .6333"
+        ],
+        "a": 3,
+        "exp": "Loại .2 và chia ba supervised targets, không chia bốn positions."
+      },
+      {
+        "q": "Raw assistant mask có năm positions (0,0,1,1,1). Mask cho bốn next-token targets là?",
+        "opts": [
+          "(0,1,1,1)",
+          "(0,0,1,1)",
+          "(1,1,1,1)",
+          "(0,0,0,0)"
+        ],
+        "a": 0,
+        "exp": "Trong fixture shift logits[:-1] với labels[1:], supervision đi theo target positions 1..4."
+      },
+      {
+        "q": "Teacher reasoning traces được học bằng token CE có tự là RLVR?",
+        "opts": [
+          "Có nếu dài",
+          "Không; reward-driven rollout/objective là contract khác",
+          "Có nếu ChatML",
+          "Có nếu teacher mạnh"
+        ],
+        "a": 1,
+        "exp": "Nguồn sinh targets và policy optimization theo rewards là các trục khác nhau."
+      },
+      {
+        "q": "Hai raw losses từ hai masks khác nhau cho biết ngay điều gì?",
+        "opts": [
+          "Model có loss thấp hơn luôn tốt hơn",
+          "Same objective",
+          "Cần targets/denominator/task evaluation trước khi xếp quality",
+          "Retention đã được chứng minh"
+        ],
+        "a": 2,
+        "exp": "Các means có thể đánh giá những events khác nhau; không tự xếp năng lực model."
+      }
+    ]
+  },
+  "mt-data-mixtures": {
+    "num": "MT2",
+    "short": "Mid-training · Data Mixtures",
+    "title": "Dữ liệu Mid-training: Mixtures, Sampling, Exposure, Dedup & Contamination",
+    "lede": "Từ tỷ lệ trên giấy tới phân phối supervised tokens thực sự và evidence về coverage.",
+    "learn": [
+      "Quy đổi document sampling sang token shares trong fixed-length toy và tách sampler khỏi objective.",
+      "Tính importance weights, consumed/unique exposure và tradeoffs khi lặp dữ liệu.",
+      "Thiết kế provenance, family-level split, dedup và mixture ablation có scope rõ."
+    ],
+    "pre": "MT1, F1/F2; PG5 cho loss reduction theo tokens/sequences.",
+    "next": "MT3, MT5, MT6 và data contracts trong SF2.",
+    "lab": "mixture_exposure.py",
+    "refs": [
+      [
+        "Gururangan et al. · Don’t Stop Pretraining (ACL 2020), DAPT/TAPT",
+        "https://aclanthology.org/2020.acl-main.740/"
+      ],
+      [
+        "Xie et al. · DoReMi, NeurIPS 2023, abstract về proxy domain weighting",
+        "https://proceedings.neurips.cc/paper_files/paper/2023/hash/dcba6be91359358c2355cd920da3fcbd-Abstract-Conference.html"
+      ],
+      [
+        "Lee et al. · Deduplicating Training Data Makes Language Models Better, ACL 2022",
+        "https://aclanthology.org/2022.acl-long.577/"
+      ],
+      [
+        "OLMo 2 Furious · v3, stage 2 và focused data",
+        "https://arxiv.org/html/2501.00656v3"
+      ]
+    ],
+    "summary": [
+      "Document shares, supervised-token shares và objective weights có thể khác nhau.",
+      "Consumed exposure không phải unique information; filtering có thể đổi diversity và coverage.",
+      "Exact dedup không loại mọi family/semantic contamination; proxy mixture weights cần downstream validation."
+    ],
+    "studio": [
+      "Giải thích vì sao lấy nửa documents mỗi nguồn chưa cho nửa token exposure.",
+      "Suy token shares 10/11 và 1/11; importance weights .625 và 2.5; exposure ratios .6 và 3.",
+      "Lập data card có lineage, split, units, target weights, effective counts và một leakage failure case."
+    ],
+    "quiz": [
+      {
+        "q": "Hai nguồn dài 1000 và 100 tokens; document sampling .5/.5 cho token shares nào?",
+        "opts": [
+          ".5/.5",
+          "1/11 và 10/11",
+          "10/11 và 1/11",
+          "1 và 0"
+        ],
+        "a": 2,
+        "exp": "Expected token contributions 500 và 50, chuẩn hóa tổng 550 trong toy fixed lengths."
+      },
+      {
+        "q": "Trong toy ấy, muốn equal token shares thì document probabilities nào?",
+        "opts": [
+          ".5/.5",
+          ".9/.1",
+          "10/11 và 1/11",
+          "1/11 và 10/11"
+        ],
+        "a": 3,
+        "exp": "Probabilities proportional target token share chia source length."
+      },
+      {
+        "q": "Target weights .5/.5, sampler .8/.2, domain losses 2/6. Uncorrected expectation?",
+        "opts": [
+          "2.8",
+          "4",
+          "6",
+          "2"
+        ],
+        "a": 0,
+        "exp": ".8×2+.2×6=2.8; target weighted loss là 4."
+      },
+      {
+        "q": "Importance weights λ/q trong ví dụ là?",
+        "opts": [
+          "(.5,.5)",
+          "(.625,2.5)",
+          "(.8,.2)",
+          "(2,6)"
+        ],
+        "a": 1,
+        "exp": ".5/.8=.625 và .5/.2=2.5; finite expectation khôi phục 4 nếu không đổi estimator."
+      },
+      {
+        "q": "Budget 600, half domain, unique domain pool 100: exposure ratio là?",
+        "opts": [
+          ".5",
+          "6",
+          "3",
+          "300 independent new examples"
+        ],
+        "a": 2,
+        "exp": "300 consumed tokens / 100 unique pool tokens = 3; không là independent information gain."
+      },
+      {
+        "q": "Không có exact hash overlap đã đủ chứng nhận không contamination?",
+        "opts": [
+          "Luôn đủ",
+          "Đủ nếu có nhiều data",
+          "Đủ nếu loss giảm",
+          "Chưa; variants của cùng parent có thể qua split"
+        ],
+        "a": 3,
+        "exp": "Hash dedup không phát hiện mọi paraphrase, derivation hoặc family overlap."
+      }
+    ]
+  },
+  "mt-continuation-retention": {
+    "num": "MT3",
+    "short": "Mid-training · Continue & Retain",
+    "title": "Tiếp tục Huấn luyện: Optimizer State, Rewarming, Replay & Forgetting",
+    "lede": "Đặt state và budget rõ để hiểu adaptation gain cùng chi phí giữ các năng lực đã có.",
+    "learn": [
+      "Phân biệt exact resume với fresh adaptation và nêu các clocks/state liên quan.",
+      "Giải quadratic adaptation–retention tradeoff và nhận diện giới hạn của gradient-conflict diagnostics.",
+      "So replay dưới fixed-total và fixed-new-token budgets; đọc regularization/adapters có điều kiện."
+    ],
+    "pre": "MT1–MT2, F4/F5; OP1–OP2 và MR8 có thể đọc song song.",
+    "next": "MT4–MT6; SF4 và SY1.",
+    "lab": "replay_and_state.py",
+    "refs": [
+      [
+        "Ibrahim et al. · Simple and Scalable Strategies to Continually Pre-train LLMs, v4",
+        "https://arxiv.org/html/2403.08763v4"
+      ],
+      [
+        "OLMo 2 Furious · v3, stage 2 và focused data",
+        "https://arxiv.org/html/2501.00656v3"
+      ],
+      [
+        "SmolLM3 · báo cáo tác giả, Mid-training và Post-training",
+        "https://huggingface.co/blog/smollm3"
+      ]
+    ],
+    "summary": [
+      "Weights-only adaptation khác exact resume; optimizer/scheduler/data clocks ảnh hưởng updates.",
+      "Rewarming, decay và replay là choices phải kiểm trong setting; không có LR/reset rule universal.",
+      "Replay đổi allocation khi total compute cố định; penalties/adapters không tự chứng minh retention."
+    ],
+    "studio": [
+      "Giải thích vì sao load cùng weights nhưng khác momentum/schedule có thể cho bước tiếp khác nhau.",
+      "Giải θ*=2α cho hai quadratic losses; tính old/new loss khi α=.5 và .75; tính EMA .8.",
+      "Thiết kế continuation/retention experiment có state policy, fixed budget, old-data proxy và held-out gates."
+    ],
+    "quiz": [
+      {
+        "q": "Load weights nhưng reset optimizer, scheduler và data order có phải exact resume?",
+        "opts": [
+          "Không; đó có thể là fresh adaptation có chủ đích",
+          "Có, vì weights giống",
+          "Có nếu cùng tokenizer",
+          "Có nếu LR nhỏ"
+        ],
+        "a": 0,
+        "exp": "Exact continuation cần các states và execution conditions liên quan, không chỉ weights."
+      },
+      {
+        "q": "EMA β=.9, old m=1, new gradient=−1. Next m bằng?",
+        "opts": [
+          "−1",
+          ".8",
+          "0",
+          "−.1"
+        ],
+        "a": 1,
+        "exp": ".9×1+.1×(−1)=.8; giữ history có thể đổi hướng bước trong toy."
+      },
+      {
+        "q": "L_old=θ²/2, L_new=(θ−2)²/2; new share α=.75. Mixed optimum?",
+        "opts": [
+          "0",
+          "1",
+          "1.5",
+          "2"
+        ],
+        "a": 2,
+        "exp": "Mixed derivative θ−2α bằng 0, nên θ*=1.5."
+      },
+      {
+        "q": "Tại θ=0 old gradient bằng 0. Điều này chứng minh update mới không gây forgetting?",
+        "opts": [
+          "Có",
+          "Có nếu loss quadratic",
+          "Có nếu dùng replay",
+          "Không; old loss tăng theo θ²/2 với mọi nonzero move"
+        ],
+        "a": 3,
+        "exp": "First-order conflict diagnostic không loại curvature effects."
+      },
+      {
+        "q": "Fixed total 1000 tokens, replay share .2: new-data tokens còn?",
+        "opts": [
+          "800",
+          "1000",
+          "1200",
+          "200"
+        ],
+        "a": 0,
+        "exp": "Đổi 200 tokens sang old exposure; giữ 1000 new tokens sẽ cần tổng 1250 trong accounting này."
+      },
+      {
+        "q": "LoRA hoặc KL trên một small reference set có tự đảm bảo giữ mọi năng lực cũ?",
+        "opts": [
+          "Có nếu params ít",
+          "Không; functional behavior và coverage cần evidence riêng",
+          "Có nếu reference frozen",
+          "Có nếu training loss giảm"
+        ],
+        "a": 1,
+        "exp": "Parameter restriction hoặc sampled regularization không tạo universal retention certificate."
+      }
+    ]
+  },
+  "mt-long-context": {
+    "num": "MT4",
+    "short": "Mid-training · Long Context",
+    "title": "Long-context Mid-training: Positions, Packing, Dependencies & Compute",
+    "lede": "Tách giới hạn nhận input khỏi việc model học sử dụng thông tin xa, rồi đánh giá theo dependency và length.",
+    "learn": [
+      "Phân biệt context config, position intervention và learned long-context capability.",
+      "Tính dense attention geometry dưới fixed tokens/fixed batch và đọc document masks.",
+      "Thiết kế length/dependency evaluation cùng short-context retention và post-stage checks."
+    ],
+    "pre": "MT1–MT3; F6/F7, PE1–PE2, SF2 và KV1–KV3.",
+    "next": "MT5–MT6; long-context evaluation trong technical reports.",
+    "lab": "long_context_budget.py",
+    "refs": [
+      [
+        "The Llama 3 Herd of Models · v3, §3.4 và §4.3.4",
+        "https://arxiv.org/html/2407.21783v3"
+      ],
+      [
+        "SmolLM3 · báo cáo tác giả, Mid-training và Post-training",
+        "https://huggingface.co/blog/smollm3"
+      ]
+    ],
+    "summary": [
+      "Tăng context limit hoặc đổi RoPE config chưa chứng minh model dùng được mọi dependency dài.",
+      "Packing visibility, position IDs và loss masks là các quyết định riêng.",
+      "Fixed-token dense attention proxy tăng theo length; geometry không là latency hay total memory."
+    ],
+    "studio": [
+      "Giải thích long input khác long dependency bằng một document pack và một cross-section reasoning task.",
+      "Tính attention score ratio 4/16 và keys nhìn thấy ở query 2 dưới hai packing masks.",
+      "Viết context card có trained/evaluated lengths, dependency bins, masks, budgets và short-context regression checks."
+    ],
+    "quiz": [
+      {
+        "q": "Đổi config để forward 128K tokens chứng minh điều gì về chất lượng?",
+        "opts": [
+          "Mọi long task đều đúng",
+          "Không cần training nữa",
+          "Chưa chứng minh model dùng đúng long dependencies",
+          "Đã bảo đảm retention"
+        ],
+        "a": 2,
+        "exp": "Executable input limit khác learned capability; cần task-specific evidence."
+      },
+      {
+        "q": "B=16,L=1024 sang B=4,L=4096, dense B·L² tăng mấy lần?",
+        "opts": [
+          "1",
+          "2",
+          "16",
+          "4"
+        ],
+        "a": 3,
+        "exp": "Token budget giữ nguyên; sequence length gấp 4 làm dense score proxy gấp 4."
+      },
+      {
+        "q": "Giữ B=16 và tăng L từ 1024 lên 4096: tokens và score proxy tăng?",
+        "opts": [
+          "4 và 16 lần",
+          "1 và 4 lần",
+          "16 và 4 lần",
+          "4 và 4 lần"
+        ],
+        "a": 0,
+        "exp": "B·L tăng 4; B·L² tăng 16. Đây không phải latency measurement."
+      },
+      {
+        "q": "IDs (A,A,B,B), query 2 với document-isolated causal mask nhìn keys nào?",
+        "opts": [
+          "0,1,2",
+          "Chỉ 2",
+          "2,3",
+          "Không key nào"
+        ],
+        "a": 1,
+        "exp": "Key phải không ở tương lai và cùng document; self attention tại 2 vẫn được phép."
+      },
+      {
+        "q": "Reset position IDs có tự chặn cross-document attention?",
+        "opts": [
+          "Có",
+          "Có nếu có EOS",
+          "Không; attention visibility phải được định nghĩa riêng",
+          "Có nếu causal"
+        ],
+        "a": 2,
+        "exp": "Position encoding, attention mask và loss mask là những contracts khác nhau."
+      },
+      {
+        "q": "Một long-context evaluation mạnh hơn nên làm gì?",
+        "opts": [
+          "Chỉ một needle tại vị trí cố định",
+          "Chỉ báo max accepted length",
+          "Chỉ đo train loss",
+          "Vary position/distance/task và kiểm short-context retention"
+        ],
+        "a": 3,
+        "exp": "Cần tách retrieval, synthesis, reasoning và các ranges đã thực sự đo."
+      }
+    ]
+  },
+  "mt-reasoning-data": {
+    "num": "MT5",
+    "short": "Mid-training · Synthetic Data",
+    "title": "Capability Data & Synthetic Reasoning: Teacher, Verifier, Selection Bias & Leakage",
+    "lede": "Hiểu tín hiệu mà traces được lọc thực sự cung cấp và giới hạn của việc dùng chúng để dạy reasoning.",
+    "learn": [
+      "Tách generator/verifier/student và truy provenance tới parent families.",
+      "Tính accepted-set precision từ prevalence, sensitivity và false-positive rate.",
+      "Phân biệt answer correctness, trace correctness, token objectives và reward-driven RL."
+    ],
+    "pre": "MT1–MT2; SF1–SF2, KD1 và VR1.",
+    "next": "MT6, RLVR verifier lessons và distillation evidence.",
+    "lab": "curation_and_leakage.py",
+    "refs": [
+      [
+        "SmolLM3 · báo cáo tác giả, Mid-training và Post-training",
+        "https://huggingface.co/blog/smollm3"
+      ],
+      [
+        "The Llama 3 Herd of Models · v3, §3.4 và §4.3.4",
+        "https://arxiv.org/html/2407.21783v3"
+      ],
+      [
+        "Lee et al. · Deduplicating Training Data Makes Language Models Better, ACL 2022",
+        "https://aclanthology.org/2022.acl-long.577/"
+      ]
+    ],
+    "summary": [
+      "Teacher-generated và verifier-accepted không tự đồng nghĩa correct reasoning.",
+      "Filter thay training distribution; precision phụ thuộc base rate và conditional error rates.",
+      "Family-level splits, masks, reductions và interface phải đi cùng capability claims."
+    ],
+    "studio": [
+      "Giải thích một answer checker có thể bỏ sót bước reasoning sai như thế nào.",
+      "Tính 54 accepted đúng, 8 sai và precision 54/62; chỉ ra family overlap dù texts khác nhau.",
+      "Thiết kế synthetic data card có source lineage, masks, coverage loss, audit rubric và held-out families."
+    ],
+    "quiz": [
+      {
+        "q": "100 candidates: 60 đúng, TPR .9, FPR .2. Expected accepted đúng/sai?",
+        "opts": [
+          "54 và 8",
+          "60 và 20",
+          "90 và 20",
+          "54 và 2"
+        ],
+        "a": 0,
+        "exp": ".9×60=54; .2×40=8. Đây là supplied population toy."
+      },
+      {
+        "q": "Precision của accepted set trong toy ấy?",
+        "opts": [
+          "90%",
+          "54/62 ≈ 87.1%",
+          "80%",
+          "54%"
+        ],
+        "a": 1,
+        "exp": "Chia accepted correct cho toàn bộ accepted, không cho initial pool."
+      },
+      {
+        "q": "Final answer qua exact checker chứng minh mọi bước trace đúng?",
+        "opts": [
+          "Có",
+          "Có nếu trace dài",
+          "Không; checker chỉ xác nhận criterion của nó",
+          "Có nếu teacher mạnh"
+        ],
+        "a": 2,
+        "exp": "Bước sai hoặc shortcut có thể vẫn cho final answer đúng."
+      },
+      {
+        "q": "Hai paraphrases khác hashes nhưng cùng parent problem nằm ở train/test thì?",
+        "opts": [
+          "Chắc chắn independent",
+          "Không cần kiểm",
+          "Không có leakage theo mọi định nghĩa",
+          "Có family overlap cần xử lý theo split protocol"
+        ],
+        "a": 3,
+        "exp": "Split theo exact text có thể bỏ sót biến thể chung nguồn gốc."
+      },
+      {
+        "q": "Filtering accepted samples theo một verifier có thể thay điều gì?",
+        "opts": [
+          "Topic/difficulty/format distribution và coverage",
+          "Chỉ file size",
+          "Không đổi sampling law",
+          "Biến mọi labels thành ground truth"
+        ],
+        "a": 0,
+        "exp": "Accepted law phụ thuộc generator law và acceptance probability."
+      },
+      {
+        "q": "ChatML reasoning records cho biết chắc full-token loss hay assistant-only loss?",
+        "opts": [
+          "Full-token luôn",
+          "Chưa; phải xem mask/reduction implementation",
+          "Assistant-only luôn",
+          "Không có targets"
+        ],
+        "a": 1,
+        "exp": "Surface format không xác định targets nào có loss."
+      }
+    ]
+  },
+  "mt-evaluation": {
+    "num": "MT6",
+    "short": "Mid-training · Evaluation",
+    "title": "Đánh giá Mid-training: Stage Effects, Common SFT, Budgets, Retention & Selection",
+    "lede": "Đặt đúng comparator và measurement layer để phân biệt stage gain, final pipeline gain và hiệu quả compute.",
+    "learn": [
+      "Tính four-cell stage/post-training contrasts và giữ scope của interaction.",
+      "Phân biệt common-protocol, compute-matched và independently tuned comparisons.",
+      "Viết evaluation/selection contract có held-out families, retention margins và checkpoint lineage."
+    ],
+    "pre": "MT1–MT5; MR8/MR9 và SY1 cho retention/uncertainty.",
+    "next": "Capstone adaptation proposal; mở rộng sang SFT/RL comparisons.",
+    "lab": "evaluation_matrix.py",
+    "refs": [
+      [
+        "Gururangan et al. · Don’t Stop Pretraining (ACL 2020), DAPT/TAPT",
+        "https://aclanthology.org/2020.acl-main.740/"
+      ],
+      [
+        "Ibrahim et al. · Simple and Scalable Strategies to Continually Pre-train LLMs, v4",
+        "https://arxiv.org/html/2403.08763v4"
+      ],
+      [
+        "The Llama 3 Herd of Models · v3, §3.4 và §4.3.4",
+        "https://arxiv.org/html/2407.21783v3"
+      ],
+      [
+        "SmolLM3 · báo cáo tác giả, Mid-training và Post-training",
+        "https://huggingface.co/blog/smollm3"
+      ]
+    ],
+    "summary": [
+      "Base-stage improvement và final-assistant improvement là hai questions cần đo riêng.",
+      "Cùng SFT config không tự equal total compute; comparator thêm budget phải có measured score.",
+      "Retention, selection history, uncertainty units và contamination protocol quyết định claim hợp lệ."
+    ],
+    "studio": [
+      "Giải thích vì sao lower domain NLL chưa chứng minh assistant cuối tốt hơn.",
+      "Từ bảng 40/50/60/68, tính mid gains 10/8 và interaction −2; so budgets 60 với 10.",
+      "Viết preregistered stage/evaluation card có primary metric, retention gates, comparator, selection và artifact lineage."
+    ],
+    "quiz": [
+      {
+        "q": "Scores base/mid/SFT/mid+SFT=40/50/60/68. Mid gain sau common SFT?",
+        "opts": [
+          "10",
+          "28",
+          "8",
+          "18"
+        ],
+        "a": 2,
+        "exp": "So final pipelines 68−60=8; trước SFT là 50−40=10."
+      },
+      {
+        "q": "Interaction contrast của bảng ấy?",
+        "opts": [
+          "8",
+          "2",
+          "0",
+          "−2"
+        ],
+        "a": 3,
+        "exp": "68−50−60+40=−2 tại protocols đã chỉ định, không là universal mechanism claim."
+      },
+      {
+        "q": "Mid tốn 50, SFT tốn 10 units. 68 so 60 có chứng minh compute efficiency?",
+        "opts": [
+          "Chưa; total budgets 60 so 10 và cần compute-matched alternative",
+          "Có vì common SFT",
+          "Có vì task gain 8",
+          "Có nếu tokens đều text"
+        ],
+        "a": 0,
+        "exp": "Cùng downstream config không tự match total resources; tokens cũng chưa là FLOPs."
+      },
+      {
+        "q": "General contrast −2 và retention margin 3 có đủ chứng minh noninferiority?",
+        "opts": [
+          "Có chắc chắn",
+          "Chưa; point estimate cần uncertainty phù hợp và protocol trước selection",
+          "Có vì không significant",
+          "Không cần comparator"
+        ],
+        "a": 1,
+        "exp": "Margin là decision criterion; một point score không tự là evidence bound."
+      },
+      {
+        "q": "Dùng test scores để chọn mixture/checkpoint rồi chỉ báo best làm gì với claim?",
+        "opts": [
+          "Không ảnh hưởng",
+          "Tăng sample size tự động",
+          "Đưa selection theo test vào procedure; cần evaluation scope/layer phù hợp",
+          "Biến test thành training labels luôn"
+        ],
+        "a": 2,
+        "exp": "Test feedback đã tham gia selection dù không được backprop qua nó."
+      },
+      {
+        "q": "Report nào phân biệt evidence rõ nhất?",
+        "opts": [
+          "Chỉ best score",
+          "Chỉ data tokens",
+          "Chỉ tên mid-training",
+          "Checkpoint/interface, data/loss, budgets, selection, stage/final metrics và limits"
+        ],
+        "a": 3,
+        "exp": "Artifact và measurement contracts giúp người khác đánh giá claim và tái lập intervention."
+      }
+    ]
+  }
+}

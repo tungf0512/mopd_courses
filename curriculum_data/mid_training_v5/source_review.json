@@ -1,0 +1,50 @@
+{
+  "snapshot": "v5-mid-training-foundations-2026-12-11",
+  "review_date": "2026-12-11",
+  "sources": [
+    {
+      "url": "https://aclanthology.org/2020.acl-main.740/",
+      "reviewed": "ACL abstract/metadata and selected PDF introduction, DAPT/TAPT definitions and §4 TAPT training-input passages; original RoBERTa/MLM setting. Not all experiments or code.",
+      "use": "MT1 CPT/DAPT/TAPT terminology, unlabeled training-input scope and transfer-of-evidence limits; MT2/MT6 adaptation context."
+    },
+    {
+      "url": "https://arxiv.org/html/2501.00656v3",
+      "reviewed": "Selected §2.3 stage 2/annealing/souping and §2.4.2 data passages; §4.3 and §4.5 mixture context. Not all ablations, table entries or implementation.",
+      "use": "MT1 focused annealing as one mid-training recipe; MT2 mixture context; MT3 annealing/averaging as interventions, without universal hyperparameters."
+    },
+    {
+      "url": "https://huggingface.co/blog/smollm3",
+      "reviewed": "Author report Mid-training, Reasoning Mid-training, Post-training and long-context degradation/merge passages; author template clarification. Training configs/code and exact loss masks not audited.",
+      "use": "MT1, MT4–MT6 stage boundaries, context/reasoning adaptation and post-stage retention. No inferred full-token loss mask or universal causal claim."
+    },
+    {
+      "url": "https://arxiv.org/html/2403.08763v4",
+      "reviewed": "Selected §4.2 compute-equivalent replay, §6 rewarming/redecay/replay, §7.1 same-data rewarming and §7.2 schedule passages. OpenReview PDF access blocked; used arXiv v4 instead. Not a full proof/code/results audit.",
+      "use": "MT3 replay under fixed total compute and conditional schedule evidence; MT6 comparator accounting. No prescribed replay rate or learning rate."
+    },
+    {
+      "url": "https://arxiv.org/html/2407.21783v3",
+      "reviewed": "Selected §3.4.2 long-context stages, §3.4.3 annealing, and §4.3.4 long-context SFT/synthetic-data/retention passages. Not all architecture/results or data processing.",
+      "use": "MT4 staged context adaptation and short/long capability distinction; MT5 synthetic-data context; MT6 common post-training evaluation question."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/dcba6be91359358c2355cd920da3fcbd-Abstract-Conference.html",
+      "reviewed": "Proceedings abstract and metadata only; not full method, Group DRO proof or released code.",
+      "use": "MT2 proxy domain-weight learning then larger-model resampling as method context, without asserting universal transfer."
+    },
+    {
+      "url": "https://aclanthology.org/2022.acl-long.577/",
+      "reviewed": "ACL abstract and metadata only; not complete dedup algorithms or code.",
+      "use": "MT2/MT5 deduplication/memorization/overlap context. Parent-family toy is independently authored; exact hashes do not prove semantic separation."
+    }
+  ],
+  "independent_examples": [
+    "Masked NLL means .525 and 1.9/3; target-shift fixture.",
+    "Fixed-length document/token shares, finite importance-weight expectation and exposure arithmetic.",
+    "Two quadratic losses with optimum 2α, momentum EMA and replay token accounting.",
+    "Dense attention geometry and four-position document visibility.",
+    "Supplied verifier rates/counts, prevalence shift and parent-family overlap.",
+    "Hypothetical four-cell scores, interaction and token-budget contrasts."
+  ],
+  "evidence_limit": "No empirical paper replication, live dataset filtering, model training/evaluation, test-suite, worksheet or browser execution. Worksheets use supplied hypothetical constants; authors’ empirical observations stay scoped to their recipes."
+}

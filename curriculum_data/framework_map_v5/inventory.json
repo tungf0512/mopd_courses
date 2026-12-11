@@ -1,0 +1,32 @@
+{
+  "snapshot": "v5-framework-map-2026-12-11",
+  "unique_projects": 118,
+  "chapter_entry_panels": 69,
+  "navigation_groups": 62,
+  "project_mentions": 918,
+  "min_projects_per_panel": 6,
+  "max_projects_per_panel": 24,
+  "primary_choices_per_panel": "3–4",
+  "covered_main_chapters": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
+  ],
+  "navigation_entries": 269,
+  "content_pages": 267,
+  "quiz_lessons": 265,
+  "embedded_python_examples": 302,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 180,
+  "original_lesson_blocks_preserved": true,
+  "new_lessons": 0,
+  "new_quiz_questions": 0
+}

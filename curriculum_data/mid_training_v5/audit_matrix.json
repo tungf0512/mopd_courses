@@ -1,0 +1,143 @@
+{
+  "snapshot": "v5-mid-training-foundations-2026-12-11",
+  "baseline_finding": "N5 overview card only; no dedicated mid-training lessons.",
+  "insertion": "MT1–MT6 after F8; authoring stage after F/RL and before progress registration.",
+  "existing": [
+    {
+      "id": "b-sft",
+      "decision": "bridge_and_qualify_stage_boundaries",
+      "words_before": 1177,
+      "words_after": 1282,
+      "guarded_edits": 1
+    },
+    {
+      "id": "g1-sampling",
+      "decision": "bridge_and_qualify_stage_boundaries",
+      "words_before": 1758,
+      "words_after": 1875,
+      "guarded_edits": 1
+    },
+    {
+      "id": "n-llm",
+      "decision": "bridge_and_qualify_stage_boundaries",
+      "words_before": 1451,
+      "words_after": 1577,
+      "guarded_edits": 4
+    }
+  ],
+  "new": [
+    {
+      "id": "mt-stage-objectives",
+      "chapter": "MT1",
+      "title": "Mid-training từ đầu: CPT, DAPT, TAPT và Ranh giới với SFT/RL",
+      "sections": [
+        "Từ một thẻ trong N5 tới một giai đoạn có hợp đồng rõ",
+        "DAPT, TAPT và continued pretraining liên quan thế nào?",
+        "Đọc một recipe bằng sáu trục",
+        "Vì sao cùng next-token CE vẫn học điều khác?",
+        "Ranh giới với SFT và RL là ranh giới thực nghiệm",
+        "Hai ví dụ nguồn cho thấy tên gọi phụ thuộc recipe",
+        "Khi nào chọn adaptation thay vì một giải pháp khác?",
+        "Tự kiểm: cùng một corpus có thể phục vụ hai câu hỏi"
+      ],
+      "teaching_words": 1062,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "mt-data-mixtures",
+      "chapter": "MT2",
+      "title": "Dữ liệu Mid-training: Mixtures, Sampling, Exposure, Dedup & Contamination",
+      "sections": [
+        "Data recipe bắt đầu bằng population và provenance",
+        "Document sampling khác token mixture",
+        "Sampling distribution và target objective có thể tách",
+        "Quality, diversity và repetition là ba trục khác nhau",
+        "Deduplication và contamination không cùng một việc",
+        "Data curriculum là một controller thay đổi theo thời gian",
+        "Một data audit trước khi train lớn",
+        "Mini-audit: phân biệt tỷ lệ mục tiêu với tỷ lệ quan sát"
+      ],
+      "teaching_words": 1082,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "mt-continuation-retention",
+      "chapter": "MT3",
+      "title": "Tiếp tục Huấn luyện: Optimizer State, Rewarming, Replay & Forgetting",
+      "sections": [
+        "Continue từ một checkpoint khác resume đúng một run",
+        "Learning-rate rewarming, continuation và annealing",
+        "Optimizer history có thể chống hướng current gradient",
+        "Adaptation–retention trade-off bằng một quadratic toy",
+        "Replay budget có một comparator cụ thể",
+        "Regularization và parameter efficiency không tự bảo toàn năng lực",
+        "Đóng run bằng một artifact có thể tiếp tục và đánh giá",
+        "Annealing và averaging cần một comparator đúng"
+      ],
+      "teaching_words": 1038,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "mt-long-context",
+      "chapter": "MT4",
+      "title": "Long-context Mid-training: Positions, Packing, Dependencies & Compute",
+      "sections": [
+        "Context limit, vị trí và khả năng dùng thông tin là ba điều khác nhau",
+        "Xác định dependency cần học trước khi chọn sequence length",
+        "Packing là một quyết định về attention và targets",
+        "So sánh compute phải giữ rõ đại lượng cố định",
+        "Context curriculum và retention cần được thiết kế cùng nhau",
+        "Evaluation dài phải thay đổi vị trí, khoảng cách và nhiệm vụ",
+        "Training memory và inference KV cache liên quan nhưng không đồng nhất",
+        "Tự kiểm token objective ở lengths khác nhau"
+      ],
+      "teaching_words": 1048,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "mt-reasoning-data",
+      "chapter": "MT5",
+      "title": "Capability Data & Synthetic Reasoning: Teacher, Verifier, Selection Bias & Leakage",
+      "sections": [
+        "Capability-focused data thay phân phối targets, không cấp một năng lực có bảo hành",
+        "Teacher, generator, verifier và student có vai trò khác nhau",
+        "Filter precision phụ thuộc base rate và lỗi của verifier",
+        "Đúng final answer và đúng reasoning trace là hai labels khác nhau",
+        "Target masks và loss reductions quyết định student được khuyến khích điều gì",
+        "Acceptance filtering tạo selection bias và có thể làm hẹp coverage",
+        "Nối mid-training sang SFT, distillation và RL bằng interface rõ",
+        "Tự kiểm một pool khó hơn với cùng verifier rates"
+      ],
+      "teaching_words": 1049,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "mt-evaluation",
+      "chapter": "MT6",
+      "title": "Đánh giá Mid-training: Stage Effects, Common SFT, Budgets, Retention & Selection",
+      "sections": [
+        "Hỏi mid-stage tốt hơn ở đâu và sau bước nào",
+        "Bốn ô tách stage effect khỏi downstream effect",
+        "Comparator phải phản ánh cả hiệu quả lẫn chi phí",
+        "Retention cần margins và uncertainty cùng với task gain",
+        "NLL, capability và instruction behavior là các measurement layers",
+        "Checkpoint selection là một phần của algorithm được đánh giá",
+        "Capstone: một stage card có thể được người khác phản biện",
+        "Tự kiểm đơn vị bất định trước khi gắn error bar"
+      ],
+      "teaching_words": 1008,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    }
+  ],
+  "navigation_edit": {
+    "id": "roadmap",
+    "guarded_edits": 2
+  },
+  "verification_scope": "HTML build and static authoring checks only; no test suites, labs, browser or model execution."
+}
