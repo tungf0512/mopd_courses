@@ -43,6 +43,7 @@ from framework_map_v5 import framework_map_html
 from offline_rl_v5 import offline_rl_html
 from interactive_labs_v5 import interactive_labs_html
 from world_models_v5 import world_models_html
+from rlhf_depth_v5 import rlhf_depth_html
 
 
 def build_html(s: str) -> str:
@@ -274,7 +275,7 @@ function scUpdateHub(){
     s=s.replace('Learning Studio v4 — Feynman · First Principles · Synthetic Mastery','Learning Science v5 — Retrieval · Feedback · Spacing · Transfer')
     s=s.replace('114 trang có Learning Studio','114 trang có Learning Studio')
     previous = kl_free_opd_html(information_theory_html(sampling_decoding_html(attention_position_cache_html(optimization_backprop_norm_html(math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))))))))))))))
-    return world_models_html(interactive_labs_html(framework_map_html(offline_rl_html(mid_training_html(f_rl_foundations_html(study_foundations_html(mr_research_html(chapter_eleven_html(chapter_ten_html(chapter_nine_html(chapter_eight_html(chapter_seven_html(chapter_six_html(chapter_five_html(chapter_four_html(chapter_three_html(chapter_two_html(chapter_one_html(previous)))))))))))))))))))
+    return rlhf_depth_html(world_models_html(interactive_labs_html(framework_map_html(offline_rl_html(mid_training_html(f_rl_foundations_html(study_foundations_html(mr_research_html(chapter_eleven_html(chapter_ten_html(chapter_nine_html(chapter_eight_html(chapter_seven_html(chapter_six_html(chapter_five_html(chapter_four_html(chapter_three_html(chapter_two_html(chapter_one_html(previous))))))))))))))))))))
 
 
 def main() -> None:

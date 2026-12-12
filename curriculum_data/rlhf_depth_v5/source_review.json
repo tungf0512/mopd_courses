@@ -1,0 +1,82 @@
+{
+  "snapshot": "v5-rlhf-depth-2026-12-12",
+  "review_date": "2026-12-12",
+  "method": "Read the effective HF1–HF7 course text/code and browsed selected primary-paper and reference-book passages. This is not a full proof, implementation or newest-literature audit of every existing source link.",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2203.02155v1",
+      "work": "InstructGPT",
+      "scope": "Methods overview and appendix passages on pretraining-gradient mixing/retention; separated KL anchoring from replay objectives. No hyperparameter recipe or reproduced result added."
+    },
+    {
+      "url": "https://arxiv.org/html/2009.01325v3",
+      "work": "Learning to summarize from human feedback",
+      "scope": "Method overview and length-controlled evaluation in Appendix F; raw and regression-adjusted comparisons treated as distinct estimands."
+    },
+    {
+      "url": "https://arxiv.org/html/2307.15217v2",
+      "work": "Open Problems and Fundamental Limitations of RLHF",
+      "scope": "Introduction/taxonomy of feedback, reward-model, policy and joint-training limitations. New finite examples are authored teaching material, not reported experiments."
+    },
+    {
+      "url": "https://rlhfbook.com/",
+      "work": "Reinforcement Learning from Human Feedback — Nathan Lambert",
+      "scope": "Book home/navigation and current canonical chapter locations; existing lecture/video panels retained rather than playback-verified."
+    },
+    {
+      "url": "https://rlhfbook.com/c/15-regularization",
+      "work": "RLHF Book — Regularization",
+      "scope": "Selected KL/sample-log-ratio and pretraining-gradient passages. The older /c/08-regularization URL redirects here. No claim to have audited every code path."
+    },
+    {
+      "url": "https://rlhfbook.com/c/06-policy-gradients",
+      "work": "RLHF Book — Policy Gradients",
+      "scope": "Baseline/RLOO, same-prompt sampling and PPO/GAE overview passages; independent arithmetic distinguishes own-sample centering from leave-one-out. The older /c/11-policy-gradients URL redirects here."
+    },
+    {
+      "url": "https://arxiv.org/html/2305.18290v3",
+      "work": "Direct Preference Optimization",
+      "scope": "Reward-policy correspondence and its assumptions as context for HF5. Existing DPO lessons/implementations are outside this seven-lesson audit."
+    },
+    {
+      "url": "https://arxiv.org/html/2212.08073v1",
+      "work": "Constitutional AI",
+      "scope": "Stage identities and original human-helpfulness/AI-harmlessness feedback mixture; not generalized to all later CAI recipes."
+    },
+    {
+      "url": "https://arxiv.org/html/2309.00267v3",
+      "work": "RLAIF: Scaling Reinforcement Learning from Human Feedback with AI Feedback",
+      "scope": "Selected label-token probability normalization, direct-RLAIF and soft-label versus argmax-evaluation passages. No judge API executed."
+    },
+    {
+      "url": "https://arxiv.org/html/2306.05685v4",
+      "work": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "scope": "Selected position/naming/verbosity bias and judge-error methodology passages. No current judge-error rate or leaderboard claim added."
+    },
+    {
+      "url": "https://arxiv.org/html/2210.10760v1",
+      "work": "Scaling Laws for Reward Model Overoptimization",
+      "scope": "Synthetic proxy/gold reward setup, optimization-pressure and KL-measurement scope. Gold reward model is not presented as true human utility or the measured law as universal."
+    },
+    {
+      "url": "https://arxiv.org/html/2403.13787v2",
+      "work": "RewardBench",
+      "scope": "Original benchmark overview and limitations; no claim about the latest benchmark version or December 2026 rankings."
+    }
+  ],
+  "access_limits": [
+    "Review covers selected accessible passages, not every theorem, appendix, linked implementation or original source in HF1–HF7.",
+    "A final batched request for Transformer/PPO/GAE source pages exceeded tool output context; those pages are not counted as newly reviewed full texts here.",
+    "Eight existing Nathan Lambert video/slides panels were preserved exactly; playback and all video content were not independently re-verified."
+  ],
+  "authored_examples": [
+    "Group preference mixtures: .9/.2 with weights .5/.5 gives .55; weights .2/.8 gives .34.",
+    "Symmetric independent label flips: true preference .8 and flip probability .1 gives observed .74.",
+    "KL log-base conversion beta_bits=beta_nats*ln(2), finite exact score-gradient calculation and per-token fees .8 versus .5 for lengths 2 versus 5.",
+    "Bootstrap target 4.6 with a separate trace reset; IID B=2 bandit gradient .25 versus own-mean .125 versus leave-one-out .25; token reductions .9 versus .75.",
+    "Prompt filtering changes a 50/50 mixture to 90/10; capped retry failure .729; exact exponential rejection retains candidate B with probability .75; rare exploit exposure 1-.99^100.",
+    "Valid label probability .50 and conditional A probability .60; identity-mapped swapped-position average .55; three independent .9-accurate judges have majority accuracy .972 versus .9 with perfectly shared errors.",
+    "Missing-outcome identification interval [70/120,90/120]; symmetric judge errors attenuate .75 to .65; IID zero-failure n=100 one-sided 95% endpoint about .0295."
+  ],
+  "limits": "Original arithmetic examples have explicit finite/toy assumptions; they are not measured paper results or human-learning evidence. No tests, worksheets, GPU snippets, model training, judge API, human evaluation or browser rendering executed."
+}

@@ -198,3 +198,7 @@ Có 282 khối tương tác dùng 65 mô hình hữu hạn: prediction feedback,
 ## World Models W1–W6
 
 Làm sâu sáu bài hiện có: observation/belief và model uncertainty, RSSM losses/estimators/λ-return, MuZero targets/search, DT conditioning/causality, VLA action/control contracts và unit-aware physical evaluation. Có 135 guarded field edits, 16 diagram edits, 33 quiz cũ viết lại, 24 quiz mới, 18 studio prompts và 6 worksheets. Counts: 272 navigation/270 content/268 quiz, 317 Python nhúng, 28 GPU scripts, 195 standalone labs, 282 tương tác. Chỉ build/kiểm tĩnh; không chạy test/lab/browser/model. [Báo cáo](WORLD_MODELS_FOUNDATIONS_AUDIT.md).
+
+## Rà sâu RLHF HF1–HF7 — 12/12/2026
+
+Làm sâu bảy bài hiện có về feedback distributions, reward identifiability/calibration/noise, KL units/gradient/retention, PPO bootstrap/trace masks và baseline, filtering/rejection/best-of-N, AI-judge protocol và evaluation khi thiếu nhãn. Có 57 guarded field edits, 35 quiz mới, 21 studio prompts cập nhật và 7 worksheets mới; giữ nguyên 8 panel video/slides Nathan Lambert. Counts: 272 navigation/270 content/268 quiz, 324 Python nhúng, 28 GPU scripts, 202 standalone labs, 282 tương tác/65 models. Chỉ build/kiểm tĩnh; không chạy test/lab/browser/model/judge API. [Báo cáo, nguồn và giới hạn](RLHF_HF1_HF7_DEPTH_AUDIT.md).

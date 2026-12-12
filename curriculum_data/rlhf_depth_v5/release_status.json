@@ -1,0 +1,12 @@
+{
+  "snapshot": "v5-rlhf-depth-2026-12-12",
+  "html_sha256": "5e96c187ed8a04cdefc370baaea34755925d514b24df6df3604fd7d2141530dc",
+  "validation": "HTML built. Static Python/embedded-source parsing and inline-JS syntax; guarded payload/stage order, seven-lesson scope, IDs/headings, quiz data, internal links, original source/worksheet/video preservation and inventories checked.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "model_execution": "NOT_RUN",
+  "judge_api_execution": "NOT_RUN",
+  "human_evaluation": "NOT_RUN",
+  "github_pages": "NOT_CHECKED"
+}

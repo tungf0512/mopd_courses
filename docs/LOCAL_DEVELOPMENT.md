@@ -70,7 +70,7 @@ Suite bao gồm:
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 268 bài có đủ phần giải thích và nguồn; ledger phủ 270 trang; chạy 317 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Kiểm tra 268 bài có đủ phần giải thích và nguồn; ledger phủ 270 trang; chạy 324 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
 - Với `--live-assets`, kiểm tra mọi công thức trong 270 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
@@ -221,4 +221,8 @@ Stage `interactive_labs_v5.py` đọc `curriculum_data/interactive_labs_v5/`, nh
 
 ## Rà soát World Models W1–W6
 
-Stage cuối `world_models_v5.py` áp sau `interactive_labs_v5.py`, trước progress registration. Dữ liệu ở `curriculum_data/world_models_v5/`; 6 worksheets ở `labs/world_models_v5/`. Chỉ sửa sáu lessons hiện có, với field/visualization guards; không đổi lesson IDs hoặc model count của các tương tác. Summary/refs/quiz được chuyển sau phần bổ sung. Snapshot: 272/270/268 navigation/content/quiz, 317 embedded Python, 28 GPU scripts, 195 standalone labs, 282 concept labs. Đã build và kiểm cú pháp/metadata tĩnh; không chạy tests/labs/browser/model/simulator. [Nội dung, nguồn và giới hạn](WORLD_MODELS_FOUNDATIONS_AUDIT.md).
+Stage `world_models_v5.py` áp sau `interactive_labs_v5.py`, trước progress registration. Dữ liệu ở `curriculum_data/world_models_v5/`; 6 worksheets ở `labs/world_models_v5/`. Chỉ sửa sáu lessons hiện có, với field/visualization guards; không đổi lesson IDs hoặc model count của các tương tác. Summary/refs/quiz được chuyển sau phần bổ sung. Snapshot: 272/270/268 navigation/content/quiz, 317 embedded Python, 28 GPU scripts, 195 standalone labs, 282 concept labs. Đã build và kiểm cú pháp/metadata tĩnh; không chạy tests/labs/browser/model/simulator. [Nội dung, nguồn và giới hạn](WORLD_MODELS_FOUNDATIONS_AUDIT.md).
+
+## Rà sâu RLHF HF1–HF7
+
+Stage cuối `rlhf_depth_v5.py` áp sau `world_models_v5.py`, trước progress registration. Dữ liệu ở `curriculum_data/rlhf_depth_v5/`; 7 worksheets mới ở `labs/rlhf_depth_v5/`. Chỉ sửa bảy lessons hiện có bằng old-value guards; giữ 8 video/slides panels và các worksheets cũ. Main refs/summary/quiz được chuyển sau phần bổ sung; video panels ở nguyên vị trí. Snapshot: 272/270/268 navigation/content/quiz, 324 embedded Python, 28 GPU scripts, 202 standalone labs, 282 concept labs/65 models. Đã build và kiểm cú pháp/metadata tĩnh; không chạy tests/labs/browser/model/judge API. [Nội dung, nguồn và giới hạn](RLHF_HF1_HF7_DEPTH_AUDIT.md).

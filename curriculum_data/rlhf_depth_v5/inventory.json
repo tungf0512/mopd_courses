@@ -1,0 +1,31 @@
+{
+  "snapshot": "v5-rlhf-depth-2026-12-12",
+  "reviewed_existing_lessons": 7,
+  "expanded_existing_lessons": 7,
+  "new_lessons": 0,
+  "unchanged_existing_quiz_questions": 27,
+  "clarified_existing_quiz_questions": 1,
+  "additional_quiz_questions": 35,
+  "total_hf_quiz_questions": 63,
+  "updated_studio_prompts": 21,
+  "new_standalone_worksheets": 7,
+  "guarded_field_edits": 57,
+  "preserved_nathan_lambert_video_slide_panels": 8,
+  "teaching_words": {
+    "HF1": 2151,
+    "HF2": 1838,
+    "HF3": 1977,
+    "HF4": 1754,
+    "HF5": 1940,
+    "HF6": 2013,
+    "HF7": 2133
+  },
+  "navigation_entries": 272,
+  "content_pages": 270,
+  "quiz_lessons": 268,
+  "embedded_python_examples": 324,
+  "embedded_gpu_scripts": 28,
+  "standalone_python_labs": 202,
+  "interactive_blocks": 282,
+  "preserved_lesson_ids": true
+}

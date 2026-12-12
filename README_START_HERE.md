@@ -10,6 +10,8 @@ Bản v5 hiện có **270 trang nội dung**, bộ đếm **268 bài có quiz**,
 
 Đã rà sâu **World Models W1–W6**: belief/uncertainty/MPC, RSSM và Dreamer estimators, MuZero search/targets, DT causal/return contracts, VLA action grounding và physical-law evaluation. Viết lại 33 quiz, thêm 24 quiz và 6 worksheets; sửa scope các toy visualizations. [Báo cáo và nguồn](docs/WORLD_MODELS_FOUNDATIONS_AUDIT.md).
 
+Đã rà sâu **RLHF HF1–HF7**: feedback populations, reward identifiability/noise, KL objective/gradient, PPO masks/baselines, selection distributions, AI-judge protocol và evaluation khi thiếu nhãn. Thêm 35 câu quiz, 7 worksheets và cập nhật 21 studio prompts; giữ nguyên video/slides Nathan Lambert. [Báo cáo, nguồn và giới hạn kiểm tra](docs/RLHF_HF1_HF7_DEPTH_AUDIT.md).
+
 Đợt rà soát Chương 11 nối 26 bài chính/liên quan, mở rộng 14 bài và thêm **SY1–SY2** về retention evidence và selection validity. Làm sâu decision map, reward–KL gap identity, margins/uncertainty, holdout/search/stopping contracts và capstone artifacts. [Bản đồ cập nhật](docs/CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
 
 Đợt rà **MR1–MR15** làm sâu cả 15 bài, thêm **RF1–RF2** về moving-objective gradients và collective credit, 42 câu quiz mới cùng 5 lab Python. Làm rõ teacher/router detach, finite-step constraints, support normalization, CSD và joint-policy/GKPO. [Bản đồ cập nhật](docs/MR_RESEARCH_FOUNDATIONS_AUDIT.md).

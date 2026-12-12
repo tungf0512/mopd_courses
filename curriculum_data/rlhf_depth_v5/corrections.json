@@ -1,0 +1,833 @@
+[
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "lede"
+    ],
+    "old": "Thiết kế feedback trước khi tối ưu nó: ai chấm, theo tiêu chí nào, và một nhãn thật sự nói được điều gì?",
+    "new": "Theo feedback từ mục tiêu/người chấm tới record và candidate distribution; phân biệt quality floor, population weighting và bằng chứng mà một label thật sự cung cấp."
+  },
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "blocks",
+      1,
+      "why"
+    ],
+    "old": "Thiết kế feedback trước khi tối ưu nó: ai chấm, theo tiêu chí nào, và một nhãn thật sự nói được điều gì?",
+    "new": "RLHF nối mục tiêu sử dụng, protocol của người chấm, statistical labels và optimization. Bài này giúp đọc từng lớp thông tin trước khi fit reward model: label tương đối chưa là utility tuyệt đối, và acquired pair distribution chưa là population cần phục vụ."
+  },
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "blocks",
+      1,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt demonstrations, comparisons, ties và abstentions; chosen không đồng nghĩa đúng tuyệt đối.",
+      "Tính số pair từ ranking và chỉ ra dependence/weighting theo prompt.",
+      "Giải thích majority cycle và khác biệt giữa agreement với validity.",
+      "Thiết kế provenance, split và audit cho dữ liệu được active selection."
+    ],
+    "new": [
+      "Tách feedback types, quality floor và điều người chấm có thể quan sát.",
+      "Tính ranking/prompt weights và group-mixture preferences; phân biệt repeated judgments với independent prompts.",
+      "Phân tích acquisition, missingness và support trước khi dùng weighting.",
+      "Thiết kế schema/rubric và family/parent-aware splits nối được từ candidates tới audit."
+    ]
+  },
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "blocks",
+      1,
+      "pre"
+    ],
+    "old": "B4 về SFT; B6 nhập môn reward; F1 giúp đọc sampling và uncertainty.",
+    "new": "B4/SF2: supervised data; F1/PB1: conditional probabilities; B6: reward proxies."
+  },
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "blocks",
+      1,
+      "next"
+    ],
+    "old": "HF2: likelihood reward model; HF6: AI labeling; HF7: evaluation.",
+    "new": "HF2/RM2/RM3: likelihood, disagreement và acquisition; HF6: AI label protocols; HF7: estimand/coverage."
+  },
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "blocks",
+      5,
+      "lens"
+    ],
+    "old": "Cộng một offset cho cả hai reward scores. Giải thích vì sao preference probability giữ nguyên dù absolute scores đổi.",
+    "new": "BT toy cho một pair giúp thấy score origin không được labels tương đối xác định. Đổi offset giữ pair probability, rồi quay lại câu hỏi population/rater protocol; widget không tổng hợp preference của một quần thể thật."
+  },
+  {
+    "lesson_id": "hf-data",
+    "path": [
+      "blocks",
+      24,
+      "items"
+    ],
+    "old": [
+      "Preference là quan sát dưới một protocol, không phải nhãn chất lượng tuyệt đối.",
+      "Các pair từ cùng ranking phụ thuộc; weighting và split phải phản ánh đơn vị dữ liệu.",
+      "Bất đồng có thể đến từ giá trị hợp lệ, thiếu thông tin hoặc lỗi chấm; cần phân tích."
+    ],
+    "new": [
+      "Preference labels là observations theo context, population và protocol, không phải quality certificates.",
+      "Prompt, candidate và rater sampling cùng quyết định data law; acquisition weighting không tạo evidence cho vùng zero support.",
+      "Repeated-rater variation và stable group disagreement khác nhau dù có cùng aggregate label proportion.",
+      "Split/provenance cần theo parents/families và report cả missing/tie/abstain/invalid counts."
+    ]
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "lede"
+    ],
+    "old": "Từ một nhãn preference tới loss có gradient đúng, rồi đọc được điều accuracy và reward score chưa nói.",
+    "new": "Từ pair likelihood tới reward dùng cho optimization: hiểu identifiability, label-noise assumptions, calibration event và downstream selection stress."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Từ một nhãn preference tới loss có gradient đúng, rồi đọc được điều accuracy và reward score chưa nói.",
+    "new": "HF2 suy reward-model likelihood và kiểm điều nó xác định được từ data. Một scalar được fit tốt trên fixed pairs chưa là calibrated truth probability hoặc reliable decision score ở mọi optimization budget. Các ví dụ nối loss với population/coverage và chỉ ra nơi cần RM1–RM6."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Suy pairwise BCE và gradient theo hai scores, dùng cách tính ổn định.",
+      "Tính MLE cho 8/10 preference wins và so accuracy/NLL/Brier.",
+      "Phân biệt offset invariance, reward scale và calibration của pair probabilities.",
+      "Thiết kế indexing/split/slices cơ bản; RM1–RM6 mở rộng thành score, likelihood, uncertainty và decision contracts."
+    ],
+    "new": [
+      "Suy stable BCE, score gradients và finite-proportion MLE với assumptions rõ.",
+      "Phân biệt connected-comparison information, offset/scale và regularized finite estimator.",
+      "Tính symmetric-label-noise law; tách intrinsic disagreement khỏi assumed label flips.",
+      "Đánh giá calibration theo event/population và nối pair metrics tới generated/selected outputs."
+    ]
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "HF1; B6; B7/F3 về đạo hàm logistic.",
+    "new": "HF1; F2/B7: likelihood và derivatives; RM1/RM2 đọc song song cho score/observation contracts."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "RM1–RM6 đào sâu neural scorer, ranking/ties, uncertainty, optimization pressure, multi-objective và process/value targets; HF3/HF4 nối reward tới policy objective/batch; HF7 đánh giá end-to-end.",
+    "new": "HF3/HF4: reward tới objective/update; RM3/RM4: calibration/optimization pressure; HF7: evaluation."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      5,
+      "lens"
+    ],
+    "old": "Cộng một offset cho cả hai reward scores. Giải thích vì sao preference probability giữ nguyên dù absolute scores đổi.",
+    "new": "Cộng offset cho cả hai scores để kiểm identifiability, rồi đổi score gap để xem pair probability đổi dù ranking có thể giữ. Đây là exact BT arithmetic, không là calibration hoặc absolute-quality measurement của một trained RM."
+  },
+  {
+    "lesson_id": "hf-reward",
+    "path": [
+      "blocks",
+      23,
+      "items"
+    ],
+    "old": [
+      "Loss fit xác suất preference theo giả định của model, không bảo đảm mọi pair đều xếp đúng.",
+      "Accuracy giống nhau vẫn có thể đi cùng calibration/NLL khác nhau.",
+      "Prompt-wise offset không được xác định từ chênh lệch; scale vẫn ảnh hưởng xác suất và KL trade-off."
+    ],
+    "new": [
+      "Pair loss ước lượng label law theo assumptions; score không tự là correctness probability hoặc common cross-prompt utility.",
+      "Offset/gauge, disconnected comparison graph và separation ảnh hưởng điều data nhận dạng được.",
+      "Label noise, group disagreement và missing evidence là mechanisms khác, không được gộp vào một epsilon tùy ý.",
+      "Pair calibration và downstream selection/policy quality phải được audit trên distributions phù hợp."
+    ]
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "lede"
+    ],
+    "old": "Suy chính xác một objective hữu hạn để hiểu reference, β và giới hạn của công thức closed-form.",
+    "new": "Suy objective reward–KL cho finite response laws, rồi theo đúng support, units, gradient và giới hạn khi nối sang token training hoặc multi-turn control."
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Suy chính xác một objective hữu hạn để hiểu reference, β và giới hạn của công thức closed-form.",
+    "new": "Một finite-response objective giúp tách reference, reward scale và ideal optimum khỏi practical surrogate. Bài này còn theo KL units/direction, score-function gradient và reward transforms để tránh suy một closed form thành guarantee cho neural training hoặc interactive conversations."
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Suy π* tỷ lệ q exp(r/β) và nêu điều kiện hữu hạn/support.",
+      "Giải ví dụ hai completion, tách reward/KL/objective.",
+      "Phân biệt actor, behavior/old policy và reference.",
+      "Giải thích sampled log-ratio, sequence KL và ảnh hưởng của reward scaling."
+    ],
+    "new": [
+      "Suy π* và variational identity với finite/support assumptions; phân biệt response law với multi-turn process.",
+      "Giải ví dụ hai completion và chuyển KL nats/bits cùng coefficient tương ứng.",
+      "Phân biệt actor/behavior/reference và stored-reward surrogate với direct KL graph.",
+      "Tách prompt offset, token fee, KL anchor và replay/retention objectives."
+    ]
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "F1/F2, B7; HF2; R3/R4 giúp nối sang surrogate.",
+    "new": "HF2; F1/F2/B7; IT4/IT6: support và log-partition; R3/R4: score function và surrogate."
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "HF4: token reward/GAE; S6: DPO từ optimum; Chương4: các chiều KL.",
+    "new": "HF4: masks/targets; PG4/PG5: KL gradient và reduction; DP1: reward-policy map; R12/A5: multi-turn task."
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      5,
+      "lens"
+    ],
+    "old": "Giữ student/teacher rồi đổi KL direction trong phép tính. So giá trị objective và gradient theo student logit.",
+    "new": "Trong widget, gọi student S là policy và teacher T là reference. Objective HF3 phạt KL(S||T); forward KL(T||S) chỉ là đối chiếu direction. Các gradients theo một Bernoulli logit ở đây chưa bao gồm sequence-prefix occupancy hoặc PPO reuse."
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      35,
+      "x"
+    ],
+    "old": "Nếu hai full response laws trên cùng prompts có KL≤δ, Pinsker khống chế absolute difference của probability cho một fixed event; reward trong [m,M] có difference bound (M−m)sqrt(δ/2). Điều kiện gồm cùng event hoặc reward function, cùng prompt law và một bound thực sự trên quantity ấy. Một KL mean từ số ít sampled tokens chưa tự cấp bound cho full response law hoặc prompt distribution khác.",
+    "new": "Với một fixed prompt x và full response laws có KL(π(.|x)||q(.|x))≤δ, Pinsker khống chế probability difference của cùng fixed event; reward trong [m,M] có expectation-difference bound (M−m)√(δ/2). Nếu chỉ có E_D[KL]≤δ với cùng prompt law D, áp bound cho joint/aggregate law tương ứng, không suy mọi prompt riêng đều thỏa cùng δ. Sampled token mean, distribution khác hoặc một estimator chưa có bound không tự cấp guarantee ấy."
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      24,
+      "items"
+    ],
+    "old": [
+      "Closed-form optimum thuộc bài toán distribution lý tưởng với assumptions đã nêu.",
+      "Reference xác định neo; old policy xác định dữ liệu/ratio của surrogate.",
+      "β có ý nghĩa cùng reward scale và protocol KL; clipping không là hard KL bound."
+    ],
+    "new": [
+      "Ideal finite optimum cần proper normalization/support; không thay neural convergence hoặc multi-turn control analysis.",
+      "KL direction, prefix law, units và coefficient phải nhất quán; reference khác behavior trong PPO.",
+      "Score-function identity giải thích local gradient của frozen rewards, không biến mọi reused surrogate thành exact current objective.",
+      "Prompt offsets, token fees, KL anchor và supervised replay tác động các objectives/distributions khác nhau."
+    ]
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "lede"
+    ],
+    "old": "Theo một batch hai action từ generation metadata tới targets và losses, với masks và thời điểm đóng băng rõ ràng.",
+    "new": "Đọc một batch RLHF từ token/action/reward tới critic và losses; làm rõ bootstrap/trace masks, baselines, frozen targets và global denominators."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Theo một batch hai action từ generation metadata tới targets và losses, với masks và thời điểm đóng băng rõ ràng.",
+    "new": "HF4 giữ ví dụ batch hai actions để nối các tensors, rồi mở rộng các contract dễ sai: prefix critic khác completed-response scorer, bootstrap khác trace continuation, baseline phụ thuộc sample và reduction qua devices. Đây là estimator arithmetic, chưa là framework training run."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Theo dõi bốn vai trò logic và old log-probs qua một vòng cập nhật.",
+      "Tính sampled KL reward, TD residual, GAE và λ-return target.",
+      "Tính actor/critic loss và giải thích detach trong surrogate đã định.",
+      "Phân biệt EOS, padding, truncation và các KL metrics."
+    ],
+    "new": [
+      "Theo behavior/reference/current actor, RM score và prefix values với token/time indexing rõ.",
+      "Tính KL-shaped rewards, GAE/targets và actor/value loss của fixture.",
+      "Phân biệt bootstrap/trace/loss masks, true terminal, timeout, padding và policy-chosen EOS.",
+      "Phân tích own-sample baseline và token/sequence/global reduction trước khi log hoặc update."
+    ]
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "R4/R10; HF2/HF3; F3 và B7.",
+    "new": "HF2/HF3; R7/R10; PG2–PG5: surrogate, estimator, KL graph và weighting."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "FW3: trace framework; VR4/VR5: đổi estimator và protocol rollout.",
+    "new": "FW3: framework trace; VR4/VR5: estimator/rollout variations; HF7: independent evaluation."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      4,
+      "lens"
+    ],
+    "old": "Đổi dấu advantage rồi kéo probability ratio qua hai clip boundaries. Dự đoán term nào được min chọn.",
+    "new": "Đổi advantage sign và ratio để đọc đúng một clipped-surrogate term. Rewards/advantages trong toy đang cố định; đây không chạy GAE, critic hoặc một full RLHF update. Các masks và denominators bổ sung trong bài quyết định cách ghép terms thành batch loss."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      14,
+      "tex"
+    ],
+    "old": "\\delta_t=r_t+\\gamma m_tV_{t+1}-V_t,\\qquad \\hat A_t=\\delta_t+\\gamma\\lambda m_t\\hat A_{t+1}",
+    "new": "\\delta_t=r_t+\\gamma b_tV_{t+1}-V_t,\\qquad \\hat A_t=\\delta_t+\\gamma\\lambda c_t\\hat A_{t+1}"
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      14,
+      "cap"
+    ],
+    "old": "Đọc cùng định nghĩa và giả định trong phần này.",
+    "new": "b_t là bootstrap flag, c_t là trace-continuation flag. Trong terminal fixture của bài chúng cùng giá trị; ở collection boundary có thể khác nhau theo task/data contract."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Nếu generation bị cắt bởi budget, đừng mặc nhiên gán cùng semantics với EOS thật. Có thể đặc tả budget là terminal của task, hoặc coi đó là truncation cần bootstrap, tùy bài toán. Tín hiệu termination, bootstrap và reset recursion cần nhất quán; nhiều episode ghép chung batch còn cần chặn recursion ở ranh giới. Đọc R10 trước khi mở rộng lab hai action này sang batch có padding/truncation; một công thức mask duy nhất không thay thế đặc tả môi trường.",
+    "new": "Budget exhaustion có thể được đặc tả là task terminal hoặc collection truncation cần bootstrap. Tại một truncation segment, bootstrap từ final observation hợp lệ có thể còn được dùng nhưng GAE trace không được đi sang reset episode tiếp theo. Vì vậy bootstrap, trace và loss masks cần semantics riêng; xem phần bổ sung và R10 trước khi dùng một done flag cho mọi phép toán."
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      31,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "k=[0,2;−0,1], β=0,5, S=1 tại EOS cuối: rewards?",
+        "opts": [
+          "[0,1;0,95]",
+          "[−0,1;1,05]",
+          "[0,2;0,9]",
+          "[0;1]"
+        ],
+        "a": 1,
+        "exp": "−βk cho[−0,1;+0,05], cộng S ở action cuối."
+      },
+      {
+        "q": "Ví dụ V=[0,4;0,6], γ=λ=1, terminal=0: GAE advantages?",
+        "opts": [
+          "[0,1;0,45]",
+          "[0,95;1,05]",
+          "[0,46;0,45]",
+          "[0,55;0,45]"
+        ],
+        "a": 3,
+        "exp": "Deltas[0,1;0,45]; cộng ngược vớiγλ=1 được[0,55;0,45]."
+      },
+      {
+        "q": "Khi actor thay weights trong nhiều minibatches, đại lượng nào giữ cố định cho surrogate ở bài?",
+        "opts": [
+          "Old selected-action log-probs và advantage targets",
+          "Current actor log-probs",
+          "Mọi logits của actor đều bất biến",
+          "Reference phải đổi theo actor mỗi bước"
+        ],
+        "a": 0,
+        "exp": "Current actor log-probs được tính lại; old probabilities/targets gắn với batch đã chốt."
+      },
+      {
+        "q": "EOS thật do policy sinh có bị mask như padding không?",
+        "opts": [
+          "Có, vì không phải từ tự nhiên",
+          "Luôn bỏ khỏi reward",
+          "Không; đó là action hợp lệ ở protocol của ví dụ",
+          "Chỉ reward model mới quyết định action mask"
+        ],
+        "a": 2,
+        "exp": "Padding không là action; EOS do actor chọn có probability và có thể nhận terminal reward."
+      }
+    ],
+    "new": [
+      {
+        "q": "k=[0,2;−0,1], β=0,5, S=1 tại EOS cuối: rewards?",
+        "opts": [
+          "[0,1;0,95]",
+          "[−0,1;1,05]",
+          "[0,2;0,9]",
+          "[0;1]"
+        ],
+        "a": 1,
+        "exp": "−βk cho[−0,1;+0,05], cộng S ở action cuối."
+      },
+      {
+        "q": "Ví dụ V=[0,4;0,6], γ=λ=1, V tại true terminal bằng 0: GAE advantages?",
+        "opts": [
+          "[0,1;0,45]",
+          "[0,95;1,05]",
+          "[0,46;0,45]",
+          "[0,55;0,45]"
+        ],
+        "a": 3,
+        "exp": "Deltas[0,1;0,45]; cộng ngược vớiγλ=1 được[0,55;0,45]."
+      },
+      {
+        "q": "Khi actor thay weights trong nhiều minibatches, đại lượng nào giữ cố định cho surrogate ở bài?",
+        "opts": [
+          "Old selected-action log-probs và advantage targets",
+          "Current actor log-probs",
+          "Mọi logits của actor đều bất biến",
+          "Reference phải đổi theo actor mỗi bước"
+        ],
+        "a": 0,
+        "exp": "Current actor log-probs được tính lại; old probabilities/targets gắn với batch đã chốt."
+      },
+      {
+        "q": "EOS thật do policy sinh có bị mask như padding không?",
+        "opts": [
+          "Có, vì không phải từ tự nhiên",
+          "Luôn bỏ khỏi reward",
+          "Không; đó là action hợp lệ ở protocol của ví dụ",
+          "Chỉ reward model mới quyết định action mask"
+        ],
+        "a": 2,
+        "exp": "Padding không là action; EOS do actor chọn có probability và có thể nhận terminal reward."
+      }
+    ]
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      24,
+      "items"
+    ],
+    "old": [
+      "Reward với KL, old ratio, GAE targets và critic loss phải gắn đúng timestep.",
+      "EOS do policy sinh là action; prompt/padding cần mask theo protocol.",
+      "Một batch số minh họa estimator, chưa là kết quả training LLM."
+    ],
+    "new": [
+      "RM chấm response và critic dự đoán prefix return là targets khác; token/mask/time indexing phải rõ.",
+      "Bootstrap, trace continuation và loss validity không luôn dùng cùng flag tại collection/reset boundaries.",
+      "Old log-probs, rewards và targets cố định trong surrogate; current actor log-probs được tính lại.",
+      "Own-sample baselines, whitening, clipping và global denominators thay estimator/objective; cần phân tích theo protocol."
+    ]
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "lede"
+    ],
+    "old": "Phân biệt chọn output, chọn dữ liệu và cập nhật weights trước khi so sánh các phương pháp preference optimization.",
+    "new": "Tách chọn output, lọc data và cập nhật weights; theo selection law, prompt coverage, acceptance cost và evaluator errors qua từng stage."
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Phân biệt chọn output, chọn dữ liệu và cập nhật weights trước khi so sánh các phương pháp preference optimization.",
+    "new": "Dùng cùng scorer không làm best-of-N, filtering, SFT và preference/RL updates thành cùng thuật toán. Bài này theo distributions trước/sau selection, phân biệt exact rejection construction với tên gọi recipe, và đọc budget/risk của controller thực đem ra evaluation."
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Tách best-of-N, rejection-SFT, PPO và standard/iterative DPO theo protocol.",
+      "Phân biệt oracle existence với selected quality của scorer thực.",
+      "Đọc distribution sau filtering và dữ liệu cần giữ cho provenance/accounting.",
+      "Giải thích vì sao DPO margin tăng dù chosen likelihood giảm."
+    ],
+    "new": [
+      "Tách selection, data acquisition và parameter update theo checkpoint/protocol.",
+      "Phân biệt oracle existence, selected quality và exposure với scorer errors khi tăng N.",
+      "Tính retained prompt law, retry cost và exact exponential rejection trong finite example.",
+      "Thiết kế same-budget ablation có data/label/weight lineage và controller definition."
+    ]
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "HF1/HF2; B4; S6 có thể đọc song song với ví dụ log-ratio.",
+    "new": "HF1–HF3; SF1/SF2: supervised objectives; DP1/DP4: pair loss và coverage."
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "VR3: recipe/checkpoint graph; HF6: AI labels; HF7: so sánh độc lập.",
+    "new": "RM4: stress theo optimization pressure; HF6: judge protocol; HF7: selected/deployed system evaluation."
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "Nếu mỗi lần thử độc lập có xác suất đúng p=0,2, xác suất có ít nhất một đáp án đúng trong N=4 lần là 1−0,8⁴=0,5904. Chỉ một bộ chọn nhận biết đúng trong tập ở mọi trường hợp mới biến sự tồn tại đó thành selected accuracy tương ứng. Reward model không có quyền đọc gold labels của bài triển khai; nó có thể ưu tiên câu sai nhưng dài hoặc thuyết phục hơn. Vì thế cần báo cả score của ứng viên được chọn và quality theo đánh giá độc lập.",
+    "new": "Với một fixed prompt có IID attempts và success probability p=0,2, probability có ít nhất một đáp án đúng trong N=4 là 1−0,8⁴=0,5904. Đây là oracle-existence quantity, không tự là selected accuracy của một learned scorer. Population có heterogeneous prompt difficulty hoặc correlated attempts cần law/averaging riêng; không áp cùng pooled-p formula mà bỏ assumptions."
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      4,
+      "lens"
+    ],
+    "old": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+    "new": "Toy đặt một fraction prompts có conditional-IID success probability và phần còn lại không thành công. Thay N để đọc oracle-existence probability trong mixture giả định ấy; nó chưa mô phỏng scorer selection hoặc chứng minh một coverage ceiling phổ quát của RLHF/RLVR."
+  },
+  {
+    "lesson_id": "hf-selection",
+    "path": [
+      "blocks",
+      23,
+      "items"
+    ],
+    "old": [
+      "Dùng cùng reward model không khiến selection, SFT và RL trở thành cùng thuật toán.",
+      "Offline/online mô tả protocol lấy dữ liệu, không chỉ tên loss.",
+      "Training margin và max proxy score chưa chứng minh generated outputs tốt hơn."
+    ],
+    "new": [
+      "Selection, filtering, SFT và RL/preference optimization thay các parts khác nhau của protocol.",
+      "Single-draw filtering có thể đổi prompt population; retry policies đổi costs/failure coverage.",
+      "Exact rejection với exponential acceptance khác threshold và best-of-N; assumptions quyết định law.",
+      "Pair margins, max proxy score và oracle existence chưa thay independent quality của controller thực được deploy."
+    ]
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "lede"
+    ],
+    "old": "Hiểu AI tham gia feedback ở đâu và giữ rõ nguồn nguyên tắc, giới hạn judge cùng nhu cầu audit độc lập.",
+    "new": "Theo AI feedback từ verdict representation tới labels và training: hiểu conditional probabilities, position mapping, correlated judges, principles và independent audit."
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Hiểu AI tham gia feedback ở đâu và giữ rõ nguồn nguyên tắc, giới hạn judge cùng nhu cầu audit độc lập.",
+    "new": "RLAIF thay một số nguồn feedback theo protocol, không xóa normative choices hoặc measurement errors. Bài này tách hard/soft verdicts, probability conditioning và candidate identity, rồi nối judge correlation và constitution rules với feedback lineage/evaluation."
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt AI labeler, learned RM và direct AI reward trong các protocol.",
+      "Mô tả hai giai đoạn supervised revision và RLAIF của Constitutional AI gốc.",
+      "Tính một rubric trade-off và nhận ra quyết định giá trị nằm trong weights.",
+      "Thiết kế probes cho position/style bias, untrusted candidate text và circular evaluation."
+    ],
+    "new": [
+      "Phân biệt AI labeler, learned scorer, direct AI reward và supervised revision stages.",
+      "Tính valid-output conditioning và AB/BA canonical probabilities; xử lý invalid/tie/abstain theo rule rõ.",
+      "Phân tích majority của independent/correlated judges và giới hạn confidence/rationales.",
+      "Thiết kế principle aggregation, feedback provenance và independent audit không chỉ dùng lại training proxy."
+    ]
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "HF1/HF2/HF5; B4; A6 về judge bias là phần đọc bổ sung.",
+    "new": "HF1/HF2/HF5; PB1: conditioning; RM5: criteria/constraints; A6: judge evaluation."
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "HF7: human/judge evaluation; MR1: distillation; VR3: pipeline nhiều giai đoạn.",
+    "new": "HF7: validity/coverage; RM3/RM4: uncertainty/selection; KD1/MR1: targets và distillation."
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "blocks",
+      4,
+      "lens"
+    ],
+    "old": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+    "new": "Proxy(θ)=θ và utility(θ)=θ−θ² là hai hàm do toy định nghĩa. Dùng chúng để suy vì sao tối ưu một score có thể lệch mục tiêu; curve này không đo CAI, AI-judge accuracy hoặc performance của một deployed model."
+  },
+  {
+    "lesson_id": "hf-ai-feedback",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      "RLAIF đổi nguồn feedback ở những bước cụ thể, không xóa quyết định giám sát của con người.",
+      "Constitutional AI gốc gồm revision/SFT và preference/RL; không chỉ một prompt nguyên tắc.",
+      "Agreement, ensemble và lý do dài không tự chứng nhận đúng/safety."
+    ],
+    "new": [
+      "AI feedback cần rõ nguồn, verdict/score representation, principle và population; không đồng nhất confidence text với calibrated probability.",
+      "AB/BA phải map về stable candidate IDs; symmetrization chưa chữa factual/shared errors.",
+      "Independent-majority improvements cần independence assumptions; agreement của correlated judges chưa là independent evidence.",
+      "CAI stages và criterion aggregation cần tách; evaluation phải theo feedback lineage, invalid coverage và task evidence."
+    ]
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "lede"
+    ],
+    "old": "Đo đúng đại lượng mục tiêu ở ba tầng dữ liệu–reward–policy, với denominators, uncertainty và trade-offs rõ ràng.",
+    "new": "Định nghĩa policy/controller, opponent và population trước khi báo win rate; theo missingness, judge error, uncertainty, selection và failure evidence."
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "blocks",
+      0,
+      "why"
+    ],
+    "old": "Đo đúng đại lượng mục tiêu ở ba tầng dữ liệu–reward–policy, với denominators, uncertainty và trade-offs rõ ràng.",
+    "new": "Evaluation RLHF cần nối data validity, reward-model generalization và independent policy/task quality. Bài này làm rõ denominators, dependence và những gì observed scores chưa xác định khi labels thiếu, judge sai hoặc selection tái dùng evaluation evidence."
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "blocks",
+      0,
+      "learn"
+    ],
+    "old": [
+      "Phân biệt label validity, RM generalization và end-to-end policy quality.",
+      "Tính win fraction, decisive win rate, tie-half score và macro/micro.",
+      "Audit judge theo candidate identity, tách consistency khỏi validity.",
+      "Lập capstone có holdout, uncertainty, cost, retention và kết luận giới hạn theo evidence."
+    ],
+    "new": [
+      "Viết estimand gồm prompts/raters, opponent và deployed controller; tách policy sampling với selection/tools.",
+      "Tính win/tie/macro metrics cùng missing-label identification bounds và coverage.",
+      "Phân tích noisy-judge attenuation và zero-failure binomial endpoint với assumptions rõ.",
+      "Tách prompt/rater/training-seed uncertainty, validation selection và final confirmation; báo trade-offs/cost/failures."
+    ]
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "blocks",
+      0,
+      "pre"
+    ],
+    "old": "HF1–HF6; F1 về uncertainty; A6/MR9 là nền đánh giá bổ sung.",
+    "new": "HF1–HF6; PB2/MC1: sampling và uncertainty; MR9/SY1/SY2: evaluation/selection contracts."
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "blocks",
+      0,
+      "next"
+    ],
+    "old": "MR10: research project; VR6: verifiable-task evaluation và pass@k.",
+    "new": "MR10: project report; VR6: verifiable evaluation; RM3/RM4: calibrated scoring và decision stress."
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "blocks",
+      4,
+      "lens"
+    ],
+    "old": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+    "new": "Known-Normal toy minh họa point estimate so với non-inferiority lower bound với SE được cho. Nó không tự tạo confidence interval cho binary preference judgments hoặc account prompt/rater clustering; dùng phần evaluation để chọn statistical assumptions phù hợp."
+  },
+  {
+    "lesson_id": "hf-evaluation",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      "Nêu population, prompt distribution và protocol trước khi báo một mean.",
+      "Ties, weighting và dependence có thể đổi cách diễn giải cùng dữ liệu.",
+      "Preference wins không chứng minh alignment toàn diện; cần independent quality, retention và failure analysis."
+    ],
+    "new": [
+      "Win metric cần population, opponent, controller và denominators; ranking không suy từ wins trước những baselines khác nhau.",
+      "Missing/tie/abstain/invalid handling ảnh hưởng estimand; coverage và identification bounds khác sampling confidence.",
+      "Judge error, dependence và training-seed variation là những tầng khác, không được thay bằng một SE tùy ý.",
+      "Zero observed failure hoặc preference wins chưa chứng minh no-risk/alignment; cần independent task/retention evidence và selection protocol."
+    ]
+  },
+  {
+    "lesson_id": "hf-objective",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "DPO · §3–4 và Appendix A, assumptions của optimum",
+        "u": "https://arxiv.org/html/2305.18290v3"
+      },
+      {
+        "t": "InstructGPT · Methods, human feedback và evaluation",
+        "u": "https://arxiv.org/html/2203.02155v1"
+      }
+    ],
+    "new": [
+      {
+        "t": "DPO · §3–4 và Appendix A, assumptions của optimum",
+        "u": "https://arxiv.org/html/2305.18290v3"
+      },
+      {
+        "t": "InstructGPT · Methods, human feedback và evaluation",
+        "u": "https://arxiv.org/html/2203.02155v1"
+      },
+      {
+        "t": "Nathan Lambert — Regularization, KL and replay objectives",
+        "u": "https://rlhfbook.com/c/15-regularization"
+      }
+    ]
+  },
+  {
+    "lesson_id": "hf-ppo",
+    "path": [
+      "blocks",
+      25,
+      "items"
+    ],
+    "old": [
+      {
+        "t": "InstructGPT · Methods, human feedback và evaluation",
+        "u": "https://arxiv.org/html/2203.02155v1"
+      },
+      {
+        "t": "PPO · clipped surrogate và protocol cập nhật",
+        "u": "https://arxiv.org/abs/1707.06347"
+      },
+      {
+        "t": "Generalized Advantage Estimation · TD residual và λ-return",
+        "u": "https://arxiv.org/abs/1506.02438"
+      }
+    ],
+    "new": [
+      {
+        "t": "InstructGPT · Methods, human feedback và evaluation",
+        "u": "https://arxiv.org/html/2203.02155v1"
+      },
+      {
+        "t": "PPO · clipped surrogate và protocol cập nhật",
+        "u": "https://arxiv.org/abs/1707.06347"
+      },
+      {
+        "t": "Generalized Advantage Estimation · TD residual và λ-return",
+        "u": "https://arxiv.org/abs/1506.02438"
+      },
+      {
+        "t": "Nathan Lambert — Policy Gradients, implementation and estimator contracts",
+        "u": "https://rlhfbook.com/c/06-policy-gradients"
+      }
+    ]
+  }
+]

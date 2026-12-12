@@ -1,5 +1,5 @@
 {
-  "snapshot": "v5-world-models-foundations-2026-12-12",
+  "snapshot": "v5-rlhf-depth-2026-12-12",
   "navigation_entries": 272,
   "content_pages": 270,
   "quiz_lessons": 268,
@@ -86,10 +86,10 @@
   "new_lessons": 0,
   "new_quiz_questions": 0,
   "new_python_labs": 0,
-  "embedded_python_examples": 317,
+  "embedded_python_examples": 324,
   "embedded_gpu_scripts": 28,
-  "standalone_python_labs": 195,
+  "standalone_python_labs": 202,
   "preserved_original_blocks": true,
   "preserved_instructional_word_counts": true,
-  "scope_update": "World Models W1–W6 authoring stage follows interactive registration; existing framework panels and all interaction model/ID counts preserved."
+  "scope_update": "RLHF HF1–HF7 depth stage follows World Models; framework panels and interactive model/ID counts unchanged, HF contextual lab lenses clarified."
 }

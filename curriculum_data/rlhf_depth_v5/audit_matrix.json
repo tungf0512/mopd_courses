@@ -1,0 +1,128 @@
+{
+  "snapshot": "v5-rlhf-depth-2026-12-12",
+  "scope": "HF1–HF7 existing lessons. RM/PG/DPO/other lessons linked rather than re-audited; no new lesson IDs.",
+  "lessons": [
+    {
+      "id": "hf-data",
+      "chapter": "HF1",
+      "title": "Dữ liệu RLHF: Rubric, Ranking, Bất đồng & Preference Aggregation",
+      "words_before": 1357,
+      "words_after": 2151,
+      "guarded_fields": 7,
+      "added_sections": [
+        "Bốn đối tượng cần tách: mục tiêu, người chấm, labels và policy",
+        "Pair distribution khác prompt distribution của người dùng",
+        "Phân biệt bất đồng giữa người với sự dao động trong cùng người",
+        "Cặp tương đối cần quality floor độc lập khi task đòi hỏi",
+        "Provenance phải theo được descendants của cùng một nguồn"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "feedback_population.py"
+    },
+    {
+      "id": "hf-reward",
+      "chapter": "HF2",
+      "title": "Huấn luyện Reward Model: Bradley–Terry, Loss, Identifiability & Calibration",
+      "words_before": 1134,
+      "words_after": 1838,
+      "guarded_fields": 7,
+      "added_sections": [
+        "Reward estimation khác việc dùng reward để ra quyết định",
+        "Một scalar hữu hạn chưa chắc được xác định từ comparisons",
+        "Label noise có mô hình cụ thể, không là một núm “noise” chung",
+        "Calibration gắn với event, population và operating regime",
+        "Một audit nối dữ liệu, likelihood và downstream policy"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "reward_noise_identification.py"
+    },
+    {
+      "id": "hf-objective",
+      "chapter": "HF3",
+      "title": "Objective RLHF: KL tới Reference, Nghiệm tối ưu, Support & Reward Scale",
+      "words_before": 1324,
+      "words_after": 1977,
+      "guarded_fields": 9,
+      "added_sections": [
+        "Objective theo completion chưa là toàn objective hội thoại nhiều lượt",
+        "KL direction, prefix law và đơn vị không được bỏ qua",
+        "Đạo hàm KL reward và vì sao một surrogate giữ reward cố định",
+        "Prompt offset khác phí theo từng token",
+        "KL neo, SFT replay và retention là những cơ chế khác nhau"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "objective_units_gradient.py"
+    },
+    {
+      "id": "hf-ppo",
+      "chapter": "HF4",
+      "title": "Vòng RLHF cho LLM: Rollout → KL Reward → GAE → Actor/Critic Loss",
+      "words_before": 1101,
+      "words_after": 1754,
+      "guarded_fields": 12,
+      "added_sections": [
+        "Value tại prefix nào và reward được chấm trên response nào?",
+        "Bootstrap mask khác mask nối advantage recursion",
+        "Baseline độc lập action và việc dùng chính sample trong batch mean",
+        "Reduction phải giữ đúng denominator qua accumulation/distributed steps",
+        "Một update cần diagnostic theo đúng cặp distributions"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "ppo_masks_baselines.py"
+    },
+    {
+      "id": "hf-selection",
+      "chapter": "HF5",
+      "title": "Từ Reward tới Policy: Best-of-N, Rejection SFT, DPO & Vòng Feedback",
+      "words_before": 1338,
+      "words_after": 1940,
+      "guarded_fields": 8,
+      "added_sections": [
+        "Lọc một lần có thể đổi cả prompt population",
+        "Threshold filtering, best-of-N và exact rejection sampling khác nhau",
+        "Best-of-N tăng exposure với lỗi hiếm của scorer",
+        "Data checkpoint, optimization checkpoint và deployed controller",
+        "Replay của good responses không giống reward-weighted gradient"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "selection_laws.py"
+    },
+    {
+      "id": "hf-ai-feedback",
+      "chapter": "HF6",
+      "title": "AI Feedback: RLAIF, Constitutional AI, Rubric & Kiểm định Judge",
+      "words_before": 1395,
+      "words_after": 2013,
+      "guarded_fields": 7,
+      "added_sections": [
+        "Hard verdict, soft label và probability của câu trả lời judge",
+        "Position symmetrization phải map về candidate identity",
+        "Nhiều judges không tự tạo nhiều nguồn bằng chứng độc lập",
+        "Constitution định hướng labels, không thay một formal task specification",
+        "Feedback lineage và evaluation chống vòng tròn"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "judge_protocol.py"
+    },
+    {
+      "id": "hf-evaluation",
+      "chapter": "HF7",
+      "title": "Đánh giá RLHF: Human Preference, RM Metrics, Judge Audit & Giới hạn",
+      "words_before": 1402,
+      "words_after": 2133,
+      "guarded_fields": 7,
+      "added_sections": [
+        "Win rate luôn có opponent, population và controller đi kèm",
+        "Missing judgments không được biến mất khỏi denominator",
+        "Judge error có thể làm một improvement khó nhìn thấy",
+        "Không thấy failure chưa có nghĩa failure probability bằng 0",
+        "Paired prompts, training seeds và selection là các tầng khác nhau",
+        "Từ một aggregate score tới quyết định có thể review"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "evaluation_missingness.py"
+    }
+  ],
+  "preservation": "Original worksheets and main source entries retained; 8 Nathan Lambert video/slides panels preserved exactly. Summaries/main sources/quizzes moved after full teaching; video reference lists remain in place.",
+  "validation_limit": "HTML build, source/embedded Python AST, inline-JS syntax, IDs/payload/quiz/link/inventory checks only; no tests, worksheet execution, browser, model or judge API run."
+}
