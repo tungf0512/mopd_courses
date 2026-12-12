@@ -1,0 +1,39 @@
+{
+  "snapshot": "v5-interactive-labs-2026-12-12",
+  "review_date": "2026-12-12",
+  "basis": "Author-constructed finite examples using definitions taught in the mapped lessons. Formula traces expose the complete assumptions; no empirical paper results inferred from toy outputs.",
+  "primary_sources_reopened": [
+    {
+      "url": "https://spinningup.openai.com/en/latest/algorithms/ppo.html",
+      "scope": "PPO-Clip min/clip objective and sign of advantage."
+    },
+    {
+      "url": "https://arxiv.org/html/2110.06169v1",
+      "scope": "Section 4.1 asymmetric squared loss underlying the two-point expectile derivation."
+    },
+    {
+      "url": "https://arxiv.org/html/2006.04779v3",
+      "scope": "CQL entropy-regularized log-sum-exp term; local gradient derived directly for three finite actions, with TD term omitted."
+    },
+    {
+      "url": "https://arxiv.org/html/2305.18290v3",
+      "scope": "Section 4 Eq. 7 DPO logistic pair objective; Bradley–Terry score-difference parameterization."
+    }
+  ],
+  "inherited_references": "Other definitions use the direct references already supplied in the corresponding course lessons. This task does not claim a new full literature or implementation audit of every lesson.",
+  "derivation_checks": [
+    "CE = entropy + KL on Bernoulli laws",
+    "Bernoulli forward/reverse KL logit derivatives",
+    "Two-point expectile first-order condition",
+    "Upper-triangular matrix powers and nonnormal transient growth",
+    "One-token rejection residual reconstructs target law",
+    "Potential-shaping telescoping identity",
+    "Action-independent baseline cancellation before outcome filtering",
+    "Common shift invariance of softmax and RoPE relative phase"
+  ],
+  "pedagogical_limits": [
+    "No demonstrated learning-effect size from adding controls.",
+    "One shared model can support several lessons; it is not a bespoke implementation or reproduction of every named paper.",
+    "Fully supplied finite probabilities, values and costs do not model learned-estimator uncertainty unless stated."
+  ]
+}

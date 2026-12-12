@@ -1,0 +1,271 @@
+﻿Lesson ID,Chapter,Title,Interactive blocks,Models
+roadmap,LT,Lộ trình 24 tháng — Bản đồ toàn cảnh,1,calibration
+learning-science,HS,Học để nghiên cứu: Feynman Technique → First Principles → Synthetic Mastery,1,calibration
+learning-science-lab,LS,"Learning Science for AI Researchers — Từ đọc hiểu đến năng lực truy hồi, chuyển giao và phản chứng",1,calibration
+resources,TN,Tài nguyên bổ sung: Ghi chú ôn phỏng vấn AI/ML của Alisa Liu,1,calibration
+sys-accounting,S1,"Transformer Accounting: Tham số, FLOPs & Bộ nhớ",1,kv
+sys-inference,S2,"Suy luận hiệu quả: KV Cache, Batching & Speculative Decoding",1,kv
+kv-lifecycle,KV1,"KV Cache từ Causal Invariance: Prefill, Decode, Chunks & Logit Shift",1,kv
+kv-layout,KV2,"Bộ Nhớ KV Cache: GQA, Paging, Prefix Sharing & Beam Reorder",1,kv
+kv-validity,KV3,"Tính Hợp Lệ của KV Cache: Invalidation, Windows, Quantization & Rollback",1,kv
+sys-precision,S3,Precision & Ổn định số học,1,numerics
+sys-parallel,S4,Song song hoá khi huấn luyện LLM,1,cost
+sys-scaling,S5,Scaling Laws: Kaplan & Chinchilla,1,evidence
+dpo-objective,DP1,"Dẫn xuất DPO từ đầu: KL Objective, Reward Equivalence, Reference & Bradley–Terry",1,dpo
+dpo-gradients,DP2,"Gradient DPO và Vai trò của β: Logistic Weighting, Initialization & Shared Parameters",1,dpo
+dpo-contracts,DP3,"DPO từ Pair tới Tensor: Sequence Scores, Shifting, Length, Adapters & Cache",1,reduction
+dpo-coverage,DP4,"Giới hạn DPO Offline: Comparison Graph, Unseen Mass, Support & Separable Labels",1,coverage
+dpo-noise-evaluation,DP5,"DPO với Nhãn Bất đồng: Soft Targets, Noise Correction, Cycles & Evaluation",1,evidence
+sys-dpo,S6,DPO: Direct Preference Optimization,1,dpo
+ipo-objective,IP1,"IPO từ Expected Wins tới Policy: Identity Mapping, Opponent Distribution & KL",1,ipo
+ipo-estimation,IP2,"IPO trên Dữ liệu Cặp: Target 1/(2τ), Symmetry, Noisy Labels & Score Convention",1,ipo
+simpo-objective,SP1,"SimPO từ Mean Log-Probability tới Margin: β, γ, Gradient & Reference-Free",1,simpo
+simpo-contracts,SP2,"SimPO và Độ dài: Rank Reversal, Shared Prefix, Masks & Đánh giá Công bằng",1,reduction
+kto-objective,KT1,"KTO từ Nhãn Đơn tới Utility: Reference Point, Prospect Inspiration & Saturation",1,kto
+kto-reference,KT2,"KTO Reference Point trong Thực hành: Biased Proxy, Clamp, Batch & Class Weights",1,kto
+math-dist,M1,Phân phối xác suất kinh điển: Catalog & Trực giác,1,mc
+math-ineq,M2,Bất đẳng thức xác suất & Định lý giới hạn,1,mc
+math-markov,M3,Markov Chains: Stationary Distribution & Hitting Time,1,average_reward
+math-puzzle,M4,Puzzle Xác suất Kinh điển cho Phỏng vấn,1,bayes
+lab-b300,G0,Setup server GPU B300: từ driver tới bài kiểm tra đầu tiên,1,cost
+pt-tensor,P1,"PyTorch 1 — Tensor, dtype, device và tư duy hiệu năng GPU",1,reduction
+pt-train,P2,"PyTorch 2 — Autograd, nn.Module và vòng lặp huấn luyện",1,backprop
+pt-perf,P3,"PyTorch 3 — Tăng tốc: bf16, torch.compile, FlashAttention và đo bộ nhớ",1,attention_cost
+pt-dist,P4,PyTorch 4 — Huấn luyện trên 8 GPU: DDP và FSDP2,1,cost
+n-ml,N1,"Machine Learning cơ bản: dữ liệu, mô hình, loss và tối ưu",1,kmeans
+n-dl,N2,"Deep Learning cơ bản: nơ-ron, MLP, CNN, RNN và vì sao Transformer thắng",1,gradient
+n-moe,N3,"Mixture of Experts thực hành: fine-grained, shared expert và cài đặt từ đầu",1,routing
+n-diff,N4,"Diffusion thực hành: DDPM, flow matching và classifier-free guidance",1,diffusion
+n-llm,N5,"LLM từ đầu: một GPT nhỏ, huấn luyện trọn vẹn trên GPU",1,attention
+n-reason,N6,"Reasoning LLM: từ chain-of-thought tới mô hình ""suy nghĩ"" bằng RL",1,bestofn
+fw-mldl,FW1,"Bản đồ framework ML & DL: scikit-learn, XGBoost, Hugging Face",1,cost
+fw-rl,FW2,"Framework RL: Gymnasium, Stable-Baselines3 và tự viết REINFORCE",1,cost
+fw-post,FW3,"Framework post-training: TRL, vLLM, verl — SFT với LoRA và GRPO trên 8 GPU",1,cost
+foundations,1,Nền tảng: Ngôn ngữ của Post-training,1,information
+g1-prob,F1,Xác suất & Monte Carlo,1,mc
+pb-events,PB1,"Xác suất từ Gốc: Events, Joint/Marginal, Bayes, Independence & Selection",1,bayes
+pb-moments,PB2,"Kỳ vọng và Ước lượng: Covariance, Tower Law, Total Variance, LLN/CLT & IS",1,mc
+pb-density,PB3,"Biến Liên tục: PDF/CDF, Jacobian, Gaussian Transforms & Đơn vị Entropy",1,density
+mc-design,MC1,"Thiết kế Monte Carlo: Phân tầng, Paired Samples & Control Variates",1,mc
+g1-info,F2,MLE & Lý thuyết thông tin,1,information
+it-coding,IT1,"Information và Entropy: Surprisal, Units, Prefix Codes & Compression",1,information
+it-dependence,IT2,"Nhiều Biến Ngẫu Nhiên: Joint Entropy, Conditional Entropy, MI & Data Processing",1,mutual_information
+it-logloss,IT3,"Cross-Entropy Đúng Nghĩa: Proper Log-loss, Target Mass, BCE & Reduction",1,information
+it-relative-entropy,IT4,"KL Divergence từ Định Nghĩa: Support, Nonnegativity, Asymmetry & Bounds",1,information
+it-divergences,IT5,"So Sánh Distributions: Jensen–Shannon, f-Divergences & Local Fisher Geometry",1,information
+it-variational,IT6,"Góc Nhìn Biến Phân: KL, Exponential Tilt, Maximum Entropy & ELBO",1,information
+it-continuous,IT7,"Information Liên Tục: Differential Entropy, Quantization & Coordinate Invariance",1,density
+it-sequences,IT8,"Entropy và KL Trên Chuỗi: Chain Rule, Prefix Occupancy, EOS & Reductions",1,prefix
+it-measurement,IT9,"Đo Entropy, Cross-Entropy và KL: Estimators, Log-space, Reductions & Dynamics",1,importance
+st-likelihood,ST1,"Từ Likelihood đến Dự đoán: MLE, MAP & Posterior Predictive",1,information
+g1-grad,F3,Ước lượng Gradient: score-function vs reparam,1,policy_gradient
+g1-optim,F4,"Optimization: SGD, Momentum, Adam, AdamW",1,gradient
+opt-dynamics,OP1,"Động lực học Tối ưu: Momentum, Nesterov, Preconditioning & Newton",1,momentum
+opt-adaptive,OP2,"Adaptive Optimizers từ State: Adam, Bias Correction, Epsilon, L2 & AdamW",1,adam
+opt-training-step,OP3,"Một Training Step có Nghĩa: Denominators, Clipping, AMP, DDP & Schedule",1,reduction
+g1-backprop,F5,"Backprop, Initialization & Normalization",1,backprop
+bp-graph,BP1,"Backprop từ Computational Graph: Adjoint, Fan-Out, VJP Seeds & Chi phí",1,backprop
+bp-tensor,BP2,"Tensor Backward từ Shape: Matmul, Broadcasting, Reductions & Shared Parameters",1,reduction
+bp-autograd,BP3,"Autograd theo Đúng State: Leaf, Grad Storage, Freeze/Detach & Higher Order",1,backprop
+nm-statistics,NM1,"Normalization từ Axes và State: BatchNorm, LayerNorm, Groups & Masks",1,normalization
+nm-backward,NM2,"Backward của Normalization: LayerNorm, RMSNorm, BatchNorm & Affine Paths",1,normalization
+nm-initialization,NM3,"Khởi tạo quanh Normalization: He/Xavier, Residuals, Signal Moments & Effective LR",1,normalization
+g1-attn,F6,Scaled Dot-Product Attention,1,attention
+at-operator,AT1,"Attention từ Một Hàng: Scores, Softmax, Geometry & Visibility",1,attention
+at-heads,AT2,"Attention qua Tensor Axes: MHA, MQA, GQA & Rectangular Masks",1,kv
+at-streaming,AT3,Online Softmax & FlashAttention: Gộp Blocks với Đúng Mẫu Số,1,attention
+g1-block,F7,"Transformer Block: MHA, Norm, SwiGLU, RoPE",1,normalization
+pe-families,PE1,"Các Họ Positional Encoding: Absolute, Sinusoidal, Relative Bias & ALiBi",1,rope
+pe-rotary,PE2,"RoPE từ Tọa Độ: Relative Identity, Pairing & Context Extension",1,rope
+tf-architectures,TF1,"Transformer từ Tokens tới Outputs: Encoder, Decoder, Cross-Attention & Weight Tying",1,attention
+tf-attention-backward,TF2,"Backward của Attention: Softmax VJP, Q/K/V Gradients, Masks & Numerics",1,backprop
+tf-block-geometry,TF3,"Hình học Transformer Block: Residual Jacobian, Norm Invariance, SwiGLU & RoPE",1,normalization
+g1-sampling,F8,Huấn luyện LM & Sampling,1,reduction
+mt-stage-objectives,MT1,"Mid-training từ đầu: CPT, DAPT, TAPT và Ranh giới với SFT/RL",1,retention
+mt-data-mixtures,MT2,"Dữ liệu Mid-training: Mixtures, Sampling, Exposure, Dedup & Contamination",1,mixture
+mt-continuation-retention,MT3,"Tiếp tục Huấn luyện: Optimizer State, Rewarming, Replay & Forgetting",1,retention
+mt-long-context,MT4,"Long-context Mid-training: Positions, Packing, Dependencies & Compute",1,attention_cost
+mt-reasoning-data,MT5,"Capability Data & Synthetic Reasoning: Teacher, Verifier, Selection Bias & Leakage",1,return_conditioning
+mt-evaluation,MT6,"Đánh giá Mid-training: Stage Effects, Common SFT, Budgets, Retention & Selection",1,evidence
+sd-sequences,SD1,"Sampling trên Cả Chuỗi: Chain Rule, EOS, Stopping & Output Events",1,prefix
+sd-categorical,SD2,"Một Bước Lấy Mẫu: Categorical, Inverse CDF, Gumbel-max & Random State",1,softmax
+sd-transforms,SD3,"Tạo Phân Phối Giải Mã: Temperature, Top-k, Top-p, Min-p & Typical",1,softmax
+sd-search,SD4,"Tìm Kiếm Chuỗi: Greedy, Beam Search, Length Scores & Stopping Bounds",1,search
+sd-constraints,SD5,"Giải Mã Có Ràng Buộc: Repetition, N-grams, Grammar & Dead Ends",1,softmax
+sd-decisions,SD6,"Chọn Giữa Nhiều Câu Trả Lời: Answer Mass, Self-consistency, Best-of-N & MBR",1,bestofn
+sd-speculation,SD7,"Speculative Sampling từ Probability Mass: Acceptance, Residual, Chunk & Cost",1,speculation
+sd-protocol,SD8,"Hợp Đồng Sampling/Decoding: Behavior Log-probs, Reproducibility & Evaluation",1,speculation
+lm-corpus,LM1,"Dữ liệu Pretraining: Corpus, Deduplication, Mixtures & Document Boundaries",1,mixture
+lm-likelihood-eval,LM2,"Đánh giá Base LM: Perplexity, Sliding Windows & Target Accounting",1,reduction
+b-linalg,B1,"Đại số tuyến tính cho ML: Vector, Ma trận & Hạng thấp",1,projection
+la-spaces,LA1,"Không gian Tuyến tính: Basis, Rank–Nullity, Ánh xạ & Nghiệm Hệ phương trình",1,projection
+la-projection,LA2,"Projection và Least Squares: Trực giao, QR, Pseudoinverse & Ridge",1,projection
+la-spectrum,LA3,"Spectrum và Hình học Số: PSD, SVD, PCA, Low Rank & Condition Number",1,lowrank
+b-token,B2,"Tokenization & Embedding: Model ""nhìn"" văn bản như thế nào",1,bpe
+tk-text,TK1,"Tokenizer từ Văn bản tới IDs: Unicode, Bytes, Normalization, Boundaries & Special Tokens",1,unicode
+tk-bpe,TK2,"BPE và WordPiece từ Đầu: Weighted Counts, Merge Ranks, Longest Match & Coverage",1,bpe
+tk-unigram,TK3,"Unigram Tokenization: Viterbi, Evidence, Sampling & Token/Text Likelihood",1,bpe
+em-lookup,EM1,"Embedding từ Lookup tới Gradient: Scatter-Add, Tying, Padding & Vocabulary Changes",1,projection
+em-objectives,EM2,"Embedding Học Điều gì? Skip-Gram, Negative Sampling, Similarity & Không nhận dạng",1,softmax
+em-sentence,EM3,"Từ Hidden States tới Sentence Embeddings: Pooling, Contrastive Loss & Retrieval Metrics",1,projection
+b-general,B3,Generalization: Học thật hay học thuộc?,1,evidence
+b-sft,B4,"SFT, Instruction Tuning & LoRA",1,lora
+sft-objective,SF1,"SFT từ Likelihood tới Gradient: Teacher Forcing, Masked CE & Prompt Context",1,reduction
+sft-data,SF2,"Dữ liệu SFT: Chat Template, Roles/Tools, EOS, Spans, Quality & Splits",1,reduction
+sft-packing,SF3,"SFT Packing và Chuẩn hóa Loss: Boundaries, Token Weights & Optimizer Steps",1,reduction
+sft-adapters,SF4,"SFT với LoRA/QLoRA: Gradient Paths, Rank, Memory, Merge & Đánh giá",1,lora
+b-moe,B5,Mixture of Experts (MoE): Model khổng lồ nhưng chạy nhẹ,1,routing
+b-reward,B6,Reward Model & Reward Hacking: Khi thước đo thành mục tiêu,1,goodhart
+b-calculus,B7,"Giải tích đa biến cho ML: Gradient, Chain Rule, Jacobian & Hessian",1,backprop
+ca-limits,CA1,"Giải tích Một biến: Giới hạn, Liên tục, Đạo hàm, Tích phân & FTC",1,backprop
+ca-curvature,CA2,"Độ cong và Tối ưu: Taylor, Hessian, Convexity, Bước GD & Constraints",1,gradient
+ca-expectations,CA3,"Đạo hàm Kỳ vọng: Product Rule, Leibniz Boundaries, Score & Pathwise",1,policy_gradient
+cl-kmeans,CL1,"K-means: Objective, Hình học, Lloyd Steps & Giới hạn",1,kmeans
+cl-em,CL2,"Biến ẩn, Gaussian Mixtures & EM: từ Bayes đến Lower Bound",1,em
+cl-hmm,CL3,"Hidden Markov Models: Likelihood, Smoothing, Viterbi & Baum–Welch",1,hmm
+rl-basics,R1,Học tăng cường là gì?,1,return
+rl-value,R2,"Value, Q và Advantage",1,return
+rl-pg,R3,Policy Gradient & REINFORCE,1,policy_gradient
+rl-ppo,R4,"Baseline, Importance Sampling & PPO",1,ppo
+rl-bandits,R5,Bandits & Exploration: từ ε-greedy tới UCB và Thompson Sampling,1,bayes
+rl-dp,R6,"Dynamic Programming: Policy Evaluation, Policy Iteration & Value Iteration",1,return
+rl-td,R7,"Model-Free Prediction: Monte Carlo, TD(0), n-step & Eligibility Traces",1,td
+rl-control,R8,"Tabular Control: SARSA, Expected SARSA & Q-learning",1,return
+rl-dqn,R9,"Deep Value Learning: Function Approximation, DQN & Double DQN",1,doubleq
+rl-actor-critic,R10,Actor–Critic & GAE: từ TD Error tới Advantage đúng ranh giới episode,1,gae
+rl-continuous,R11,"Continuous Control & Maximum Entropy RL: DDPG, TD3 và SAC",1,doubleq
+rl-pomdp,R12,"Partial Observability: POMDP, Belief States và Memory của Agent",1,bayes
+rl-shaping,R13,Reward Design & Potential-Based Shaping: khi thêm thưởng làm đổi bài toán,1,shaping
+rl-evaluation,R14,"RL Evaluation: On-policy Return, Off-policy IS, Coverage & Uncertainty",1,importance
+rl-model-based,R15,"Model-based RL và Dyna: Planning, Learned Models, Model Error & Computation Budgets",1,model_bias
+rl-average-reward,R16,"Continuing RL: Average Reward, Gain, Differential Value & Poisson Equation",1,average_reward
+rl-constraints-risk,R17,"Reward, Cost và Risk trong RL: CMDP, Lagrangian, Chance Constraints & CVaR",1,risk
+orl-intro,O1,Offline RL & Extrapolation Error,2,coverage | td
+orl-bc,O2,Behavior Cloning & TD3+BC,3,reduction | normalization | return_conditioning
+orl-cql,O3,CQL: Conservative Q-Learning,2,softmax | cql
+orl-iql,O4,IQL: Implicit Q-Learning,2,expectile | return_conditioning
+orl-seem,O5,Q-value Divergence & SEEM (Yang Yue),3,gradient | stability | normalization
+orl-data,O6,Tái cân bằng dữ liệu: ReD & ODPR (Yang Yue),2,importance | resampling
+orl-policy-constraints,O7,"Policy Constraints trong Offline RL: Support, Density, KL Direction, BCQ & BEAR",2,coverage | information
+orl-model-based,O8,"Model-based Offline RL: Model Exploitation, MOPO/MOReL & Uncertainty Contracts",2,model_bias | coverage
+orl-sequence-modeling,O9,"Offline RL qua Sequence Modeling: Decision Transformer, RvS & Hindsight Conditioning",3,masking | return_conditioning | rtg
+wm-intro,W1,Model-based RL & World Models,1,model_bias
+wm-dreamer,W2,PlaNet & Dreamer: học hành vi bằng tưởng tượng,1,td
+wm-muzero,W3,MuZero: lập kế hoạch với mô hình value-equivalent,1,model_bias
+wm-dt,W4,Decision Transformer: RL như bài toán chuỗi,1,return_conditioning
+wm-vla,W5,Embodied AI & Vision-Language-Action (VLA),1,model_bias
+wm-physlaw,W6,Video generation có phải World Model? — Góc nhìn quy luật vật lý,1,model_bias
+hf-data,HF1,"Dữ liệu RLHF: Rubric, Ranking, Bất đồng & Preference Aggregation",1,bradley
+hf-reward,HF2,"Huấn luyện Reward Model: Bradley–Terry, Loss, Identifiability & Calibration",1,bradley
+rm-scorer,RM1,"Reward Model từ Input tới Scalar: Head, Pooling, Gradient & Centering",1,bradley
+rm-observations,RM2,"Likelihood cho Reward Modeling: Pair, Plackett–Luce Ranking, Tie & Ratings",1,bradley
+rm-uncertainty,RM3,"Reward Model Uncertainty: Calibration, Gauges, Ensembles & Active Queries",1,calibration
+rm-overoptimization,RM4,"Từ RM Accuracy tới Quyết định: Best-of-N, Lỗi Hiếm, Regret & Stress Evaluation",1,goodhart
+rm-multiobjective,RM5,"Multi-Objective Reward Modeling: Rubric Heads, Scalarization, Units & Người dùng",1,risk
+rm-process,RM6,"Outcome và Process Reward Models: Target, Step Boundaries, Aggregation & Critic",1,goodhart
+hf-objective,HF3,"Objective RLHF: KL tới Reference, Nghiệm tối ưu, Support & Reward Scale",1,kl_gradient
+hf-ppo,HF4,Vòng RLHF cho LLM: Rollout → KL Reward → GAE → Actor/Critic Loss,1,ppo
+hf-selection,HF5,"Từ Reward tới Policy: Best-of-N, Rejection SFT, DPO & Vòng Feedback",1,bestofn
+hf-ai-feedback,HF6,"AI Feedback: RLAIF, Constitutional AI, Rubric & Kiểm định Judge",1,goodhart
+hf-evaluation,HF7,"Đánh giá RLHF: Human Preference, RM Metrics, Judge Audit & Giới hạn",1,evidence
+pg-surrogate,PG1,"Từ Expected Return tới PPO Surrogate: Performance Difference, Occupancy & Local Gradient",1,ppo
+pg-clipping,PG2,"PPO Clipping từ Gradient tới Vòng cập nhật: Plateau, Baselines & Diagnostics",1,ppo
+pg-group-statistics,PG3,"Nền toán Group-Relative Advantages: Optimal Baseline, RLOO, Random Std & Zero Groups",1,group
+pg-kl-gradients,PG4,"KL trong PPO/GRPO: k1/k2/k3, Sampling Distribution & Computational Graph",1,kl_gradient
+pg-weighting,PG5,"Loss PPO/GRPO từ Sequence tới Minibatch: Length Weighting, Groups & Distributed Reduction",1,reduction
+grpo,2,GRPO: Điểm khởi đầu của mọi thứ,1,group
+gr-group-design,GR1,"Nhóm GRPO từ đầu: Kích thước Nhóm, Tín hiệu Kỳ vọng & Chi phí Lấy mẫu",1,bestofn
+gr-credit-design,GR2,Credit Assignment trong GRPO: Từ Terminal Reward đến Giá trị tại Prefix,1,gae
+gr-update-audit,GR3,"Kiểm tra Một Update GRPO: Policy Versions, Clip Fraction, ESS & Giảm Loss",1,reduction
+kd-distributions,KD1,"Loss Distillation từ đầu: Hard/Soft Targets, Cross-Entropy, KL & Temperature",1,information
+kd-estimators,KD2,"Gradient OPD: Full-Vocab, Score Estimator, Stop-Gradient & Top-k MOPD",1,kl_gradient
+kd-mixtures,KD3,"Toán nền MOPD: Arithmetic/Geometric Pooling, Routing & Sequence Mixtures",1,teacher_mix
+kd-contracts,KD4,"Từ Student Rollout tới Teacher Scores: Shifting, Masks, Snapshots & Cache",1,masking
+kd-capacity,KD5,"Giới hạn Distillation: Student Capacity, Projection & Bằng chứng Transfer",1,lowrank
+opd,3,Từ GRPO đến On-Policy Distillation,1,kl_gradient
+od-sequence-gradients,OD1,"Gradient OPD trên Cả Chuỗi: Joint Law, Prefix Occupancy & Reward-to-Go",1,prefix
+od-state-coverage,OD2,"OPD qua Nhiều Vòng: Learner States, Recovery, Dataset Aggregation & Replay",1,coverage
+od-query-design,OD3,"Thiết kế Teacher Queries: Interface, Tail Information & Inverse-Probability Weighting",1,cost
+kl,4,Reverse KL và Forward KL,1,information
+kl-partitions,KL1,"KL qua Phép Gộp: Partition Chain Rule, Top-k/Tail & Event Bounds",1,information
+kl-trust-geometry,KL2,"KL và Hình học Tối ưu: Fisher, Natural Gradient, Trust Region & Moving Anchors",1,information
+kl-estimation-audit,KL3,"Kiểm toán Phép Đo KL: Rare Events, Support, k1/k3 & Finite-Sample Uncertainty",1,mc
+icepop,5,Khoảng cách Train–Inference & IcePop,1,importance
+tm-policy-laws,TM1,"Train–Inference Mismatch từ Các Laws: Behavior, Proximal, Current & Prefix Correction",1,prefix
+tm-selection-bias,TM2,"Sau Khi Lọc Token: Selection Bias, Baseline Cancellation, Denominators & ESS",1,policy_gradient
+tm-system-audit,TM3,"Chẩn đoán Engine Mismatch: Numerical Parity, Router Replay & Binary-KL Filtering",1,importance
+mopd,6,MOPD: Từ một thầy đến nhiều thầy · Research Edition,1,teacher_mix
+mi-objectives,MI1,"Định nghĩa Capability Integration: Multi-Task Objectives, Pareto & Effective Domain Weights",1,teacher_mix
+mi-teacher-complementarity,MI2,"Chọn Teacher Pool: Error Overlap, Oracle Coverage, Disagreement Floors & Marginal Cost",1,routing
+mi-conditioning-composition,MI3,"Từ Integration tới Composition: Observable Routing, Hidden Context & Coverage của Kỹ năng Kết hợp",1,teacher_mix
+paper-kl-free-opd,KD6,"KL có cần thiết cho OPD? BinaryOPD, High-Disagreement Tokens & C-MOPD",1,teacher_mix
+mimo,7,MiMo-V2-Flash & GLM-5: Hợp nhất và phục hồi,1,interaction
+cs-ablation-design,CS1,"Từ Case Study tới Component Effect: Factorial Ablations, Interaction, Budgets & Replication",1,interaction
+cs-benchmark-evidence,CS2,"Đọc Bảng Benchmark Chính Xác: Comparators, Units, Pairing, Rounding & Winner Selection",1,evidence
+nemotron,8,Nemotron-Cascade 2: Ổn định giữa pipeline,1,cost
+ne-efficiency,NE1,"Đo Hiệu quả Huấn luyện: Steps, Samples, Compute, Time-to-Target & Teacher Costs",1,cost
+ne-scheduling,NE2,"Lập lịch RL Rollouts: Critical Path, Stragglers, Barriers, Async & Completion Bias",1,cost
+deepseek,9,DeepSeek-V4: Mở rộng quy mô bằng hạ tầng,1,kv
+ds-full-vocab,DS1,"Full-Vocabulary OPD trong Bộ nhớ Hữu hạn: Hidden Cache, Tiled KL, Recomputation & Teacher Locality",1,kv
+ds-recovery,DS2,"Phục hồi RL/OPD Đúng Trạng thái: Failure-Conditioned Sampling, Token WAL, RNG, Tool Effects & Commit Boundaries",1,information
+kimi,10,Kimi K3: Chưng cất qua Domain × Nỗ lực suy luận,1,ppo
+kc-effort-budgets,KC1,"Effort-Conditioned Policies và Phân bổ Compute: Relative Budgets, Constraints, Frontiers & Controllers",1,cost
+kc-clipped-signals,KC2,"Clipped OPD từ Giá trị tới Gradient: Bias, Tail Bounds, Shared Parameters & Stability Evidence",1,goodhart
+kc-partial-rollouts,KC3,"Partial Rollout Đúng Ngữ nghĩa: Completion Groups, Policy Versions, Chunk Weights & Return Boundaries",1,reduction
+vr-foundations,VR1,"RLVR từ đầu: Nhiệm vụ, Verifier, Reward & Policy Objective",1,goodhart
+vr-verifiers,VR2,"Thiết kế Verifier: Contract, Lỗi chấm, Math/Code/Proof & Audit",1,bayes
+vr-recipe,VR3,"Recipe RLVR: Cold Start, Rollout, Rejection Sampling & Chống Leakage",1,bestofn
+vr-estimators,VR4,"Estimator cho RLVR: RLOO, ReMax, GRPO & Vai trò của Critic",1,group
+vr-systems,VR5,"Vận hành RLVR: Dynamic Sampling, DAPO, Length Bias & Accounting",1,cost
+vr-evaluation,VR6,"Đánh giá RLVR: Verifier Audit, pass@k, Budget & Bằng chứng",1,evidence
+rlvr,C1,RLVR có mở rộng năng lực suy luận? — pass@k & giới hạn năng lực,1,bestofn
+u-drgrpo,U1,Dr. GRPO: Hai thiên lệch ẩn trong GRPO,1,reduction
+u-gspo,U2,GSPO & CISPO: Hiệu chỉnh theo token hay theo cả câu?,1,reduction
+u-mismatch,U3,"Độ lệch Train–Inference: Khi ""on-policy"" không còn là on-policy",1,prefix
+u-entropy,U4,Sụp đổ Entropy: Khi model tự tin quá sớm,1,information
+u-spurious,U5,Phần thưởng thực sự dạy model điều gì? — Spurious Rewards,1,goodhart
+u-scalerl,U6,Scaling RL Compute: Đường cong chữ S của ScaleRL,1,cost
+u-razor,U7,"RL’s Razor: Vì sao RL ""quên"" ít hơn SFT",1,bestofn
+u-value,U8,"Value function trở lại: vì sao critic bị bỏ, và khi nào đáng dùng lại",1,return
+u-pvf,U9,Privileged Value Functions: cho critic xem điều mà policy không được thấy,1,return
+u-tether,U10,"TETHER: trộn baseline nhóm và critic, tin critic bao nhiêu thì tuỳ nó giỏi tới đâu",1,information
+u-mira,U11,"MIRA: tách ""nên điều tra gì tiếp"" khỏi ""điều tra như thế nào"" cho agent nghiên cứu dài hạn",1,return
+u-miraac,U12,MIRA-AC: critic sinh ở ranh giới quyết định và actor–critic dùng chung tham số,1,return
+u-sao,U13,SAO: RL bất đồng bộ với một rollout cho mỗi prompt,1,cost
+u-bpco,U14,"BPCO: công thức huấn luyện critic cho LLM RL, từng bước một",1,return
+u-easyppo,U15,EasyPPO: ổn định critic bằng lọc chỉ-actor và chuẩn hoá nhiễu,1,td
+u-ac2,U16,AC2: tin critic đủ để bỏ phần thưởng cuối — action chunk và local readiness,1,reduction
+u-tempo,U17,TEMPO (dots.ai): macro-step và critic sinh có test-time scaling cho agent chạy hàng chục giờ,1,reduction
+u-searchrl,U18,"Huấn luyện search agent bằng (Dr.) GRPO: bộ khung, reward, reward hacking và reward shaping",1,search
+u-critic-map,U19,"Bản đồ critic cho LLM RL: từ PPO tới TEMPO, và công cụ kiểm tra công thức",1,return
+g6-difficulty,A1,Đo độ khó & Vùng gradient học được,1,bestofn
+g6-sampler,A2,Curriculum Samplers & So sánh có kiểm soát,1,bestofn
+g6-tokent,A3,Token Entropy & High-Entropy Minority Tokens,1,softmax
+g6-credit,A4,Credit Assignment: Sequence · Token · Process,1,return
+g6-agent,A5,"Kiến trúc Agent: ReAct, Toolformer, Reflexion",1,gae
+g6-eval,A6,Đánh giá Agent & Phân loại lỗi,1,evidence
+g7-diffusion,D1,Nền tảng Diffusion: khử nhiễu để sinh dữ liệu,1,diffusion
+g7-masked,D2,Discrete & Masked Diffusion cho văn bản,1,diffusion
+g7-dllm,D3,Diffusion LLM ở quy mô lớn: AR vs Diffusion,1,diffusion
+g7-flextrap,D4,The Flexibility Trap (ICML 2026 Outstanding Paper),1,diffusion
+g7-capstone,D5,Capstone: Nghiên cứu độc lập & Nguyên lý xuyên suốt,1,evidence
+summary,11,Tổng kết: từ nền tảng đến thiết kế và kiểm chứng post-training,1,evidence
+sy-retention-evidence,SY1,"Bằng chứng Cải thiện và Giữ Năng lực: Estimands, Noninferiority, Equivalence, Margins & Uncertainty",1,evidence
+sy-selection-validity,SY2,"Đánh giá Sau Lựa chọn: Winner’s Curse, Holdout Reuse, Multiple Comparisons, Stopping & Search Budgets",1,evidence
+mr1,MR1,MR1 · Từ imitation learning đến policy distillation,1,information
+mr2,MR2,MR2 · Phân phối trạng thái và hình học KL,1,kl_gradient
+mr3,MR3,MR3 · MOPD Failure Modes và ngân sách tối ưu,1,cost
+mr4,MR4,"MR4 · Teacher Reliability, Routing & Verification",1,routing
+mr5,MR5,MR5 · Gradient Conflict và Optimizer Update Conflict,1,adam
+mr6,MR6,MR6 · Endpoint vs Delta Distillation,1,teacher_mix
+mr7,MR7,MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation,1,routing
+mr8,MR8,MR8 · Continual Learning và Capability Retention,1,retention
+mr9,MR9,"MR9 · Scientific Evaluation, Uncertainty & Reproducibility",1,evidence
+mr10,MR10,MR10 · Từ một failure mode đến research paper,1,evidence
+mr11,MR11,MR11 · Black-Box / API-Only Distillation,1,cost
+mr12,MR12,"MR12 · One Student, Many Teachers: PromptSD",1,lowrank
+mr13,MR13,MR13 · When Top-K Misses the Decision,1,information
+mr14,MR14,MR14 · Concrete Score Distillation (ICLR 2026),1,diffusion
+mr15,MR15,MR15 · Reinforcement Learning from Collective Rewards (Avalon-M1),1,interaction
+rf-moving-objectives,RF1,"Gradient của Moving Objectives: Teacher, Router, Occupancy & Stop-gradient",1,backprop
+rf-collective-credit,RF2,"Nền tảng Collective RL: Joint Likelihood, Counterfactual Credit & Baseline Leakage",1,interaction

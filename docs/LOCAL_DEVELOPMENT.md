@@ -64,14 +64,14 @@ Suite bao gồm:
 
 - Build từ ngoài thư mục repo, so sánh byte với bản latest, patch lặp lại,
   bảo vệ file nguồn và kiểm tra cú pháp JavaScript của HTML lưu sẵn/vừa build.
-- Render toàn bộ 267 trang nội dung ở desktop 1366px và mobile 390px;
+- Render toàn bộ 270 trang nội dung ở desktop 1366px và mobile 390px;
   đối chiếu CSV, kiểm tra ID duy nhất, các khối học tập, visualization và tràn ngang.
 - Điều hướng các bài LS, GRPO, MOPD, MR14, MR15; RLCR có ID `mr15`.
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 265 bài có đủ phần giải thích và nguồn; ledger phủ 267 trang; chạy 302 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
-- Với `--live-assets`, kiểm tra mọi công thức trong 267 trang không sinh lỗi KaTeX.
+- Kiểm tra 268 bài có đủ phần giải thích và nguồn; ledger phủ 270 trang; chạy 311 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Với `--live-assets`, kiểm tra mọi công thức trong 270 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -96,7 +96,7 @@ Môi trường `.venv/`, thư mục `build/`, cache pytest và `test-results/` �
 
 ## Bộ đếm tiến độ đã được sửa
 
-Bộ đếm hiện có 265 bài có quiz, gồm HS/LS, MT1–MT6, R5–R17, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3, SY1–SY2 và RF1–RF2. Cả tử số và mẫu số dùng
+Bộ đếm hiện có 268 bài có quiz, gồm HS/LS, O1–O9, MT1–MT6, R5–R17, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3, SY1–SY2 và RF1–RF2. Cả tử số và mẫu số dùng
 cùng inventory được tính sau khi chèn chương. Welcome, roadmap, resources và
 glossary không tăng tỷ lệ hoàn thành. Test hồi quy kiểm tra dữ liệu cũ, quiz HS/LS,
 reload và giới hạn 100% trên desktop/mobile.
@@ -206,3 +206,14 @@ Stage `mid_training_v5.py` chạy sau F/RL và trước progress registration. C
 ## Framework maps
 
 Stage `framework_map_v5.py` chạy cuối chuỗi authoring, sau Mid-training và trước progress registration. `curriculum_data/framework_map_v5/projects.json` quản lý 118 tools, `chapters.json` ánh xạ 69 entry points. Python sinh escaped HTML; một renderer case cho `frameworkmap` và CSS có prefix `fw-` hiển thị panels. Banners nằm trước learning-science widgets; reading slices loại chúng ra để giữ nội dung và Pause/Studio ordering. Chỉ build/kiểm tĩnh; không chạy tests/labs/browser/model hoặc cài các frameworks. [Báo cáo](FRAMEWORK_MAP_V5.md).
+
+## Offline RL audit
+
+Stage `offline_rl_v5.py` được áp dụng sau Mid-training và trước `framework_map_v5.py`. Source/guarded edits/quiz/studio data ở `curriculum_data/offline_rl_v5/`, worksheets ở `labs/offline_rl_v5/`. Stage sửa O1–O6, đưa summary/refs/quiz xuống cuối phần học và thêm O7–O9 sau O6, cùng navigation group. HTML diagram edits có exact old-text guards. Counts mới: 272/270/268 navigation/content/quiz; 311 Python, 28 GPU scripts, 189 standalone labs. Build nhúng code; không thực thi worksheets/tests/browser/simulator/model trong đợt này. [Báo cáo](OFFLINE_RL_FOUNDATIONS_AUDIT.md).
+
+
+## Concept laboratories trong từng bài
+
+Stage cuối `interactive_labs_v5.py` đọc `curriculum_data/interactive_labs_v5/`, nhúng runtime JS/CSS và đăng ký 282 blocks `conceptlab` sau framework maps, trước khi tính progress IDs. 65 pure models phủ 270 trang; không thêm quiz, Python lab hoặc dependency. Dữ liệu placement có guards theo block gốc; không sửa trực tiếp HTML đã build.
+
+Đã build và kiểm cú pháp/catalogue, rà các phép tính finite và preview 6 trang desktop/mobile. Không chạy lại pytest hoặc Python/GPU labs cho snapshot này. [Cách học, mapping và giới hạn kiểm tra](INTERACTIVE_LABS_V5.md).

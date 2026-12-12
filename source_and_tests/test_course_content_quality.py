@@ -45,7 +45,7 @@ def test_review_ledger_covers_every_content_page(page):
     actual = set(page.evaluate('LESSONS.filter(l=>!l.hero&&!l.glossary).map(l=>l.id)'))
     ledger = json.loads((REPO_ROOT / 'curriculum_data/content_review/review_ledger.json').read_text())
     assert {row['id'] for row in ledger} == actual
-    assert len(ledger) == len(actual) == 267
+    assert len(ledger) == len(actual) == 270
 
 
 def test_all_lesson_formulas_render_with_real_katex(page, pytestconfig, artifacts_dir):

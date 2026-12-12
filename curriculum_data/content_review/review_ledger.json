@@ -12,7 +12,7 @@
     "instructional_words_after": 1897,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
     "implementation_update": {
       "snapshot": "v5-practice-2026-12-01",
       "scope": "Authored content, hand derivations and selected primary-source excerpts; no automated suite, browser rendering or lab execution in this update.",
@@ -175,6 +175,18 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 24,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 2
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "calibration"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -210,6 +222,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 6,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "calibration"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -239,6 +259,14 @@
     "study_foundations_update": {
       "snapshot": "v5-hs-ls-study-foundations-2026-12-10",
       "guarded_edits": 6
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "calibration"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -369,6 +397,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 7,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "calibration"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -479,6 +515,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 15,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -573,6 +617,14 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -595,6 +647,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -619,6 +679,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -651,6 +719,14 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -820,6 +896,14 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "numerics"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -927,6 +1011,14 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1019,6 +1111,14 @@
         "P11",
         "P13"
       ]
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1048,6 +1148,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "dpo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1072,6 +1180,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "dpo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1103,6 +1219,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1127,6 +1251,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "coverage"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1144,7 +1276,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sys-dpo",
@@ -1211,6 +1351,14 @@
       "guarded_corrections": 6,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "dpo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1233,6 +1381,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ipo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1250,7 +1406,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ipo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "simpo-objective",
@@ -1272,6 +1436,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "simpo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1289,7 +1461,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "kto-objective",
@@ -1318,6 +1498,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 11,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kto"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1335,7 +1523,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kto"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "math-dist",
@@ -1380,6 +1576,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mc"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1450,6 +1654,14 @@
       "guarded_corrections": 6,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mc"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1500,7 +1712,15 @@
     "instructional_words_after": 1005,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "average_reward"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "math-puzzle",
@@ -1539,6 +1759,14 @@
       "task_ids": [
         "P13"
       ]
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bayes"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1566,6 +1794,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 11,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1596,6 +1832,14 @@
       "task_ids": [
         "P04"
       ]
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1623,6 +1867,14 @@
       "guarded_corrections": 5,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1682,6 +1934,14 @@
       "guarded_corrections": 3,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention_cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1694,7 +1954,15 @@
     "instructional_words_after": 924,
     "expanded": true,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "n-ml",
@@ -1745,6 +2013,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kmeans"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1788,6 +2064,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1808,6 +2092,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "routing"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1875,6 +2167,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 6
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "diffusion"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1945,6 +2245,14 @@
     "mid_training_update": {
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 4
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -1999,6 +2307,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2028,6 +2344,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 21,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2108,6 +2432,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2200,6 +2532,14 @@
     "chapter_nine_update": {
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2287,6 +2627,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2348,6 +2696,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mc"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2370,6 +2726,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 8,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bayes"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2391,6 +2755,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mc"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2419,6 +2791,14 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "density"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2438,6 +2818,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mc"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2506,6 +2894,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2528,6 +2924,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 11,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2545,7 +2949,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mutual_information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "it-logloss",
@@ -2562,7 +2974,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "it-relative-entropy",
@@ -2583,6 +3003,14 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2604,6 +3032,14 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2625,6 +3061,14 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2642,7 +3086,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "density"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "it-sequences",
@@ -2663,6 +3115,14 @@
     "chapter_three_update": {
       "snapshot": "v5-chapter-three-opd-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "prefix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2684,6 +3144,14 @@
     "chapter_four_update": {
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "importance"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2703,6 +3171,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2781,6 +3257,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 3
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "policy_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2844,6 +3328,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2866,6 +3358,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "momentum"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2883,7 +3383,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "adam"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "opt-training-step",
@@ -2908,6 +3416,14 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -2990,6 +3506,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3012,6 +3536,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 8,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3029,7 +3561,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "bp-autograd",
@@ -3046,7 +3586,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "nm-statistics",
@@ -3068,6 +3616,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 11,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "normalization"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3085,7 +3641,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "normalization"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "nm-initialization",
@@ -3102,7 +3666,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "normalization"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "g1-attn",
@@ -3165,6 +3737,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3187,6 +3767,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3204,7 +3792,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "at-streaming",
@@ -3221,7 +3817,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "g1-block",
@@ -3273,6 +3877,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 5
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "normalization"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3295,6 +3907,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "rope"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3312,7 +3932,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/cache/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "rope"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "tf-architectures",
@@ -3352,6 +3980,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3383,6 +4019,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3414,6 +4058,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "normalization"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3533,6 +4185,14 @@
     "mid_training_update": {
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3552,6 +4212,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 20,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "retention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3566,7 +4234,15 @@
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mixture"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mt-continuation-retention",
@@ -3580,7 +4256,15 @@
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "retention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mt-long-context",
@@ -3594,7 +4278,15 @@
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "attention_cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mt-reasoning-data",
@@ -3608,7 +4300,15 @@
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return_conditioning"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mt-evaluation",
@@ -3622,7 +4322,15 @@
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-sequences",
@@ -3651,6 +4359,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 11,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "prefix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3668,7 +4384,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "softmax"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-transforms",
@@ -3685,7 +4409,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "softmax"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-search",
@@ -3702,7 +4434,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "search"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-constraints",
@@ -3719,7 +4459,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "softmax"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-decisions",
@@ -3736,7 +4484,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-speculation",
@@ -3753,7 +4509,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, model/sampler/backend execution or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "speculation"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "sd-protocol",
@@ -3789,6 +4553,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "speculation"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3808,6 +4580,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mixture"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3822,7 +4602,15 @@
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "b-linalg",
@@ -3872,6 +4660,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "projection"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3894,6 +4690,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "projection"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3911,7 +4715,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "projection"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "la-spectrum",
@@ -3928,7 +4740,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "lowrank"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "b-token",
@@ -3963,6 +4783,14 @@
       "guarded_corrections": 12,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bpe"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -3985,6 +4813,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 9,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "unicode"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4009,6 +4845,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bpe"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4033,6 +4877,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bpe"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4062,6 +4914,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "projection"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4086,6 +4946,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "softmax"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4103,7 +4971,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "projection"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "b-general",
@@ -4137,6 +5013,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 6
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4208,6 +5092,14 @@
     "mid_training_update": {
       "snapshot": "v5-mid-training-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "lora"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4248,6 +5140,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 15,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4276,6 +5176,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4307,6 +5215,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4345,6 +5261,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "lora"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4405,6 +5329,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "routing"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4469,6 +5401,14 @@
     "chapter_one_update": {
       "snapshot": "v5-chapter-one-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4494,6 +5434,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4516,6 +5464,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 8,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4540,6 +5496,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4557,7 +5521,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "policy_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "cl-kmeans",
@@ -4587,6 +5559,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kmeans"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4612,6 +5592,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "em"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4630,7 +5618,15 @@
         "P10"
       ]
     },
-    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade."
+    "verification_limit": "Current content received static author/source review only. Earlier review/run records refer to their own snapshot; current code and UI have not been executed after this upgrade.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "hmm"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "rl-basics",
@@ -4657,6 +5653,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4679,6 +5683,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 14
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4722,6 +5734,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 6
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "policy_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4773,6 +5793,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 4
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ppo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4789,6 +5817,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bayes"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4805,6 +5841,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4825,6 +5869,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "td"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4841,6 +5893,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4861,6 +5921,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "doubleq"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4889,6 +5957,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "gae"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4905,6 +5981,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "doubleq"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4925,6 +6009,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bayes"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4945,6 +6037,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 2
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "shaping"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4973,6 +6073,14 @@
     "f_rl_foundations_update": {
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "importance"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -4987,7 +6095,15 @@
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "model_bias"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "rl-average-reward",
@@ -5001,7 +6117,15 @@
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "average_reward"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "rl-constraints-risk",
@@ -5015,7 +6139,15 @@
       "snapshot": "v5-f-rl-foundations-2026-12-11",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "risk"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "orl-intro",
@@ -5026,14 +6158,27 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 844,
-    "instructional_words_after": 880,
-    "expanded": false,
+    "instructional_words_after": 1709,
+    "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
     "framework_map_update": {
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 14
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 2,
+      "models": [
+        "coverage",
+        "td"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5045,10 +6190,24 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 659,
-    "instructional_words_after": 987,
+    "instructional_words_after": 1643,
     "expanded": true,
     "correction_count": 8,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 16
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 3,
+      "models": [
+        "reduction",
+        "normalization",
+        "return_conditioning"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "orl-cql",
@@ -5059,10 +6218,23 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 650,
-    "instructional_words_after": 1146,
+    "instructional_words_after": 1714,
     "expanded": true,
     "correction_count": 10,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 12
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 2,
+      "models": [
+        "softmax",
+        "cql"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "orl-iql",
@@ -5073,10 +6245,23 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 643,
-    "instructional_words_after": 942,
+    "instructional_words_after": 1631,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 13
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 2,
+      "models": [
+        "expectile",
+        "return_conditioning"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "orl-seem",
@@ -5087,10 +6272,24 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 922,
-    "instructional_words_after": 957,
-    "expanded": false,
+    "instructional_words_after": 1301,
+    "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 16
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 3,
+      "models": [
+        "gradient",
+        "stability",
+        "normalization"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "orl-data",
@@ -5101,10 +6300,93 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 646,
-    "instructional_words_after": 979,
+    "instructional_words_after": 1715,
     "expanded": true,
     "correction_count": 5,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 11
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 2,
+      "models": [
+        "importance",
+        "resampling"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
+  },
+  {
+    "id": "orl-policy-constraints",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1038,
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 0
+    },
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 2,
+      "models": [
+        "coverage",
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
+  },
+  {
+    "id": "orl-model-based",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1012,
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 0
+    },
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 2,
+      "models": [
+        "model_bias",
+        "coverage"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
+  },
+  {
+    "id": "orl-sequence-modeling",
+    "status": "AUTHORED_STATIC_SOURCE_REVIEW",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1037,
+    "offline_rl_update": {
+      "snapshot": "v5-offline-rl-foundations-2026-12-12",
+      "guarded_fields": 0
+    },
+    "verification_limit": "HTML built and static authoring checks. No suites, worksheets, model, simulator or browser execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 3,
+      "models": [
+        "masking",
+        "return_conditioning",
+        "rtg"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "wm-intro",
@@ -5123,6 +6405,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "model_bias"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5137,7 +6427,15 @@
     "instructional_words_after": 1282,
     "expanded": false,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "td"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "wm-muzero",
@@ -5151,7 +6449,15 @@
     "instructional_words_after": 1078,
     "expanded": false,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "model_bias"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "wm-dt",
@@ -5165,7 +6471,15 @@
     "instructional_words_after": 996,
     "expanded": false,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return_conditioning"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "wm-vla",
@@ -5179,7 +6493,15 @@
     "instructional_words_after": 1055,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "model_bias"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "wm-physlaw",
@@ -5193,7 +6515,15 @@
     "instructional_words_after": 907,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "model_bias"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "hf-data",
@@ -5236,6 +6566,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 15,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bradley"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5267,6 +6605,14 @@
       "guarded_corrections": 2,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bradley"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5289,6 +6635,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 14,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bradley"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5306,7 +6660,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bradley"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "rm-uncertainty",
@@ -5334,6 +6696,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "calibration"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5362,6 +6732,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5383,6 +6761,14 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "risk"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5400,7 +6786,15 @@
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope."
+    "verification_limit": "Static author/source review for current additions/corrections only. No test suite, browser rendering, lab execution, DDP training or full-video playback verification. Historical run reports keep their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "hf-objective",
@@ -5453,6 +6847,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kl_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5477,6 +6879,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ppo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5522,6 +6932,14 @@
       "guarded_corrections": 0,
       "video_mapping": false,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5539,7 +6957,15 @@
       "video_mapping": true,
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST"
     },
-    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope."
+    "verification_limit": "Static author/source review for current additions and corrections; no automated suite, browser rendering, lab execution or full-video review. Prior run reports retain their original scope.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "hf-evaluation",
@@ -5581,6 +7007,14 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5611,6 +7045,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 17,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ppo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5640,6 +7082,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ppo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5665,6 +7115,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "group"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5708,6 +7166,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kl_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5741,6 +7207,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5790,6 +7264,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 20,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "group"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5817,6 +7299,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 16,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5831,7 +7321,15 @@
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "gae"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "gr-update-audit",
@@ -5853,6 +7351,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5894,6 +7400,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5938,6 +7452,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kl_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -5971,6 +7493,14 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "teacher_mix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6019,6 +7549,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "masking"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6048,6 +7586,14 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "lowrank"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6092,6 +7638,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 14,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kl_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6111,6 +7665,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "prefix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6129,6 +7691,14 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "coverage"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6147,6 +7717,14 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6209,6 +7787,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 11,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6228,6 +7814,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 10,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6242,7 +7836,15 @@
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "kl-estimation-audit",
@@ -6256,7 +7858,15 @@
       "snapshot": "v5-chapter-four-kl-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "mc"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "icepop",
@@ -6313,6 +7923,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "importance"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6336,6 +7954,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 14,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "prefix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6350,7 +7976,15 @@
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "policy_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "tm-system-audit",
@@ -6364,7 +7998,15 @@
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "importance"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mopd",
@@ -6414,6 +8056,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 18,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "teacher_mix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6441,6 +8091,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 18,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "teacher_mix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6455,7 +8113,15 @@
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "routing"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mi-conditioning-composition",
@@ -6477,6 +8143,14 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "teacher_mix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6496,6 +8170,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "teacher_mix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6523,6 +8205,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 16,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "interaction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6546,6 +8236,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 14,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "interaction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6564,6 +8262,14 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6595,6 +8301,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 14,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6622,6 +8336,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 16,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6644,6 +8366,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6675,6 +8405,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 15,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6694,6 +8432,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 14,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kv"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6708,7 +8454,15 @@
       "snapshot": "v5-chapter-nine-deepseek-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "kimi",
@@ -6739,6 +8493,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 16,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "ppo"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6762,6 +8524,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 16,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6776,7 +8546,15 @@
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "kc-partial-rollouts",
@@ -6790,7 +8568,15 @@
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "vr-foundations",
@@ -6811,6 +8597,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 17,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6838,6 +8632,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bayes"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6854,7 +8656,15 @@
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
     },
-    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification."
+    "verification_limit": "Static author/source review for this snapshot only; no automated suite, browser render, lab execution or full-video playback verification.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "vr-estimators",
@@ -6881,6 +8691,14 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "group"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6916,6 +8734,14 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6951,6 +8777,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -6980,6 +8814,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7022,6 +8864,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 20,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7048,6 +8898,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7082,6 +8940,14 @@
     "chapter_five_update": {
       "snapshot": "v5-chapter-five-mismatch-2026-12-09",
       "guarded_edits": 10
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "prefix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7119,6 +8985,14 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7151,6 +9025,14 @@
     "chapter_two_update": {
       "snapshot": "v5-chapter-two-grpo-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "goodhart"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7181,6 +9063,14 @@
     "chapter_eight_update": {
       "snapshot": "v5-chapter-eight-nemotron-2026-12-09",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7207,6 +9097,14 @@
     "chapter_six_update": {
       "snapshot": "v5-chapter-six-mopd-2026-12-09",
       "guarded_edits": 3
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7239,6 +9137,14 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": false
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7257,7 +9163,15 @@
     "instructional_words_after": 1858,
     "expanded": false,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-tether",
@@ -7275,7 +9189,15 @@
     "instructional_words_after": 1422,
     "expanded": false,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-mira",
@@ -7293,7 +9215,15 @@
     "instructional_words_after": 1840,
     "expanded": false,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-miraac",
@@ -7306,7 +9236,15 @@
     "instructional_words_after": 2153,
     "expanded": false,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-sao",
@@ -7324,7 +9262,15 @@
     "instructional_words_after": 1682,
     "expanded": false,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-bpco",
@@ -7342,7 +9288,15 @@
     "instructional_words_after": 1310,
     "expanded": false,
     "correction_count": 1,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-easyppo",
@@ -7360,7 +9314,15 @@
     "instructional_words_after": 1378,
     "expanded": false,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "td"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-ac2",
@@ -7378,7 +9340,15 @@
     "instructional_words_after": 1623,
     "expanded": false,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-tempo",
@@ -7403,7 +9373,15 @@
       "new_verdict": "CONFIRMED",
       "scope": "The primary blog was read in Chrome; method and numeric claims confirmed within the scopes above. Existing mathematical narrowing remains necessary."
     },
-    "source_access_status": "Primary sources KPop/TEMPO directly read; prior BLOCKED notes are historical. See source_access_resolutions.json."
+    "source_access_status": "Primary sources KPop/TEMPO directly read; prior BLOCKED notes are historical. See source_access_resolutions.json.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "reduction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "u-searchrl",
@@ -7427,6 +9405,14 @@
       "scope": "RLVR teaching, worked arithmetic, primary-source excerpts and official video/slide metadata mapping. Playback, browser, test suite, labs and training not executed.",
       "runtime_validation": "NOT_RUN_AT_USER_REQUEST",
       "video_mapping": true
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "search"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7459,6 +9445,14 @@
       "task_ids": [
         "P07"
       ]
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7482,6 +9476,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 24,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7508,6 +9510,14 @@
     "chapter_seven_update": {
       "snapshot": "v5-chapter-seven-cases-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "bestofn"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7522,7 +9532,15 @@
     "instructional_words_after": 1021,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "softmax"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "g6-credit",
@@ -7551,6 +9569,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "return"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7579,6 +9605,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "gae"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7614,6 +9648,14 @@
     "chapter_ten_update": {
       "snapshot": "v5-chapter-ten-kimi-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7633,6 +9675,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 13,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "diffusion"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7647,7 +9697,15 @@
     "instructional_words_after": 1090,
     "expanded": true,
     "correction_count": 4,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "diffusion"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "g7-dllm",
@@ -7661,7 +9719,15 @@
     "instructional_words_after": 991,
     "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "diffusion"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "g7-flextrap",
@@ -7675,7 +9741,15 @@
     "instructional_words_after": 939,
     "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine."
+    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "diffusion"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "g7-capstone",
@@ -7701,6 +9775,14 @@
     "chapter_eleven_update": {
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7725,6 +9807,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 20,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7744,6 +9834,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 16,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7758,7 +9856,15 @@
       "snapshot": "v5-chapter-eleven-synthesis-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "mr1",
@@ -7802,6 +9908,14 @@
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 22,
       "scope": "Chapter-entry tools only; original teaching, quizzes and studio prompts preserved."
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7841,6 +9955,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 2
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "kl_gradient"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7891,6 +10013,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7942,6 +10072,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 3
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "routing"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -7972,6 +10110,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "adam"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8002,6 +10148,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "teacher_mix"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8047,6 +10201,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 2
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "routing"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8103,6 +10265,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "retention"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8168,6 +10338,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 2
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8222,6 +10400,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "evidence"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8256,6 +10442,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "cost"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8286,6 +10480,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "lowrank"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8327,6 +10529,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 4
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "information"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8353,6 +10563,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 1
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "diffusion"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8375,6 +10593,14 @@
     "mr_research_update": {
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 10
+    },
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "interaction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
     }
   },
   {
@@ -8389,7 +10615,15 @@
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "backprop"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   },
   {
     "id": "rf-collective-credit",
@@ -8403,6 +10637,14 @@
       "snapshot": "v5-mr-research-foundations-2026-12-09",
       "guarded_edits": 0
     },
-    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution."
+    "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
+    "interactive_labs_update": {
+      "snapshot": "v5-interactive-labs-2026-12-12",
+      "blocks": 1,
+      "models": [
+        "interaction"
+      ],
+      "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    }
   }
 ]

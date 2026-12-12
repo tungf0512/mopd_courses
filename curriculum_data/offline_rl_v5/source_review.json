@@ -1,0 +1,136 @@
+{
+  "snapshot": "v5-offline-rl-foundations-2026-12-12",
+  "review_date": "2026-12-12",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2005.01643",
+      "reviewed": "Tutorial overview, §2 problem statement, coverage/distribution-shift and selected dynamic-programming/model-based context. Not all proofs/algorithms.",
+      "use": "O1 identification/protocol and method map; new examples independently derived."
+    },
+    {
+      "url": "https://arxiv.org/abs/2106.06860",
+      "reviewed": "Paper metadata/abstract and TD3+BC context, paired with official actor/critic implementation below.",
+      "use": "O2 scope of minimalist baseline; no claim about current universal benchmark defaults."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/sfujim/TD3_BC/main/TD3_BC.py",
+      "reviewed": "Selected actor coefficient/actor loss lines128–137 and target/critic/soft-update code. Mutable main at review, not an immutable source pin.",
+      "use": "O2 actor-action Q1 denominator, coefficient detach, MSE and target-network distinctions; no code executed."
+    },
+    {
+      "url": "https://arxiv.org/html/1910.00177",
+      "reviewed": "Selected surrogate/state-distribution approximation, KL constraint and exponential-tilt derivation passages.",
+      "use": "O2 conditional optimization versus global MDP optimum; own 2-action arithmetic."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v15/ross11a.html",
+      "reviewed": "PMLR abstract/metadata on learner-induced observation distributions and no-regret reduction assumptions. Not all bounds/proofs.",
+      "use": "O2 DAgger information access and conditional guarantee scope; no rate transferred to OPD."
+    },
+    {
+      "url": "https://arxiv.org/html/2006.04779",
+      "reviewed": "Selected §3 CQL evaluation objectives, theorem3.2 expected-value bound, CQL-H/theorem3.3 scope and continuous-action context. Not all appendix/generalization proofs.",
+      "use": "O3 distinguishes fixed-policy expected bounds, pointwise claims and neural approximations; own penalty/integral examples."
+    },
+    {
+      "url": "https://arxiv.org/html/2303.05479",
+      "reviewed": "Selected calibration/initialization overview and §4–5 method passages. Not complete proof, code or benchmark audit.",
+      "use": "O3 calibration as method context; no universal nondecreasing online-return claim."
+    },
+    {
+      "url": "https://arxiv.org/html/2110.06169",
+      "reviewed": "Selected §4 SARSA/in-sample TD, expectile/transition-noise separation, policy extraction, and appendix clipping/finetuning passages.",
+      "use": "O4 statistic/expectation order, actor weighting and version/implementation contracts; own finite examples."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ikostrikov/implicit_q_learning/master/learner.py",
+      "reviewed": "Update order/value/actor/Q and target update passages. Mutable branch, not immutable pin.",
+      "use": "O4 concrete update roles, not a claim that every IQL implementation has identical state/architecture."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ikostrikov/implicit_q_learning/master/critic.py",
+      "reviewed": "Official update_v and update_q implementation, including min twin Q and batch.masks.",
+      "use": "O4 fitted targets and distinct parameter-gradient closures."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ikostrikov/implicit_q_learning/master/actor.py",
+      "reviewed": "Official advantage exponential/clamp100 and actor-only gradient closure.",
+      "use": "O4 clipping/temperature and detached-target semantics; no execution."
+    },
+    {
+      "url": "https://arxiv.org/html/2310.04411v2",
+      "reviewed": "Selected §2–4 assumptions, no-policy-constraint/no-EMA analysis setting, theorem/eigenvalue real-part statements, normalized-kernel and LayerNorm discussion. Not every growth-rate proof/figure.",
+      "use": "O5 local generator versus finite-step update, non-symmetric spectra and source assumptions. Frozen-system/transient/LayerNorm algebra independently derived."
+    },
+    {
+      "url": "https://arxiv.org/abs/2210.09241v1",
+      "reviewed": "ReD abstract/metadata only; no empirical replication or complete code audit.",
+      "use": "O6 historical method identity; performance/runtime statements kept attributed and conditional."
+    },
+    {
+      "url": "https://arxiv.org/html/2306.05412v3",
+      "reviewed": "Selected §III priority/behavior argument, practical A/R and decoupled sampling, Eq8, pbase experiment convention and appendix proof context. Not all ablations.",
+      "use": "O6 source-version scope, ideal versus proxy priorities and normalized return-priority formula; own conditional-outcome/covariance examples."
+    },
+    {
+      "url": "https://arxiv.org/abs/2306.05412v4",
+      "reviewed": "Metadata/abstract uses OPER and links sail-sg/OPER; HTML overview/body still includes ODPR headings.",
+      "use": "O6 records naming/version difference without asserting all releases are interchangeable."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v97/fujimoto19a/fujimoto19a.pdf",
+      "reviewed": "Paper overview and selected batch-constrained/candidate-generator/perturbation method passages; not all proofs/code.",
+      "use": "O7 BCQ context; no generator output treated as exact support oracle."
+    },
+    {
+      "url": "https://arxiv.org/html/1906.00949",
+      "reviewed": "Selected distribution-constrained operator/concentrability and §5 MMD objective; appendix discussion/finite-sample motivation and modeled-behavior samples.",
+      "use": "O7 hard support versus discrepancy distinction; own finite KL/MMD examples do not claim to reproduce BEAR benchmark behavior."
+    },
+    {
+      "url": "https://arxiv.org/html/2005.13239",
+      "reviewed": "Selected §4 dynamics/value discrepancy, IPM assumptions and uncertainty-penalized MDP/practical method context.",
+      "use": "O8 separates certified discrepancy bounds from ensemble proxies. Own TV=half-L1 span bound; constants need not match different source conventions."
+    },
+    {
+      "url": "https://arxiv.org/html/2005.05951",
+      "reviewed": "Selected pessimistic-MDP known/unknown and absorbing construction/method overview, not full guarantees.",
+      "use": "O8 MOReL as method family context; no learned detector treated as ground-truth coverage."
+    },
+    {
+      "url": "https://arxiv.org/html/2106.01345",
+      "reviewed": "Selected §3 trajectory representation, desired-return conditioning, causal mask/method and discussion. Not all benchmark tables.",
+      "use": "O9 DT concept; RTG/mask examples and stochastic conditioning counterexample independently authored."
+    },
+    {
+      "url": "https://arxiv.org/html/2112.10751v2",
+      "reviewed": "Selected outcome-conditioned objective/algorithm and architecture/conditioning empirical overview.",
+      "use": "O9 conditional MLP comparator, not universal ranking of architectures."
+    },
+    {
+      "url": "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/",
+      "reviewed": "Termination/truncation and finite-horizon time-observation/bootstrapping passages.",
+      "use": "O1 task semantics; not a guarantee every logged dataset follows modern Gymnasium API."
+    },
+    {
+      "url": "https://minari.farama.org/",
+      "reviewed": "Landing page and episode/dataset API index only; not every storage field/version.",
+      "use": "O1 reference for dataset tooling; no dataset download or runtime inspection."
+    },
+    {
+      "url": "https://github.com/Farama-Foundation/D4RL",
+      "reviewed": "Legacy benchmark README identity/usage and normalized-score context; no installation or dataset loading.",
+      "use": "O1 historical benchmark/version/relative-score accounting, not a current performance ranking."
+    }
+  ],
+  "independent_fixtures": [
+    "Two indistinguishable bandit worlds, terminal/timeout targets and dataset weighting examples.",
+    "Conditional AWR tilt, detached coefficient/offset gradients and safe-versus-lottery filtering.",
+    "Discrete penalty entropy/KL identity, shift invariance, no-finite-minimum coordinate and constant-Q integral.",
+    "Finite expectiles, transition-noise order and clipping counterexamples.",
+    "Frozen linear TD systems, finite-step instability, nonnormal transient and normalized-vector norm bound.",
+    "Conditional-outcome resampling, true versus reversed advantage priorities and sampling-unit laws.",
+    "Finite support/KL/MMD, model/proxy/TV expectations, RTG/desired-budget recurrence and hindsight conditioning."
+  ],
+  "limits": "No claim of exhaustive proof/code audit or empirical replication. No tests, worksheet execution, simulator/model training/evaluation, browser rendering, dataset installation or GitHub Pages checks."
+}

@@ -1,0 +1,68 @@
+{
+  "snapshot": "v5-interactive-labs-2026-12-12",
+  "finite_algebra": {
+    "models": 65,
+    "finite_configurations": 1509,
+    "landmarks": 24,
+    "status": "FINITE_ALGEBRA_REVIEW",
+    "scope": "Local pure calculations only; no course test suites, Python worksheets, model training or paper reproduction."
+  },
+  "targeted_ui_preview": {
+    "counts": {
+      "navigation": 272,
+      "quiz": 268,
+      "panels": 282
+    },
+    "sampled_pages": [
+      "O1",
+      "O4",
+      "O9",
+      "S3",
+      "F6",
+      "2"
+    ],
+    "actions": [
+      "decimal-comma prediction",
+      "reveal",
+      "pin A",
+      "slider",
+      "select",
+      "preset",
+      "step all",
+      "navigate away/back",
+      "jump link",
+      "next step",
+      "hide",
+      "invalid input feedback",
+      "keyboard reset"
+    ],
+    "viewports": [
+      "1366×1000 night",
+      "390×844 day"
+    ],
+    "page_errors": [],
+    "horizontal_overflow": {
+      "page": false,
+      "labs": false
+    },
+    "scope": "Targeted UI preview only, not full course tests; external fonts/KaTeX blocked."
+  },
+  "catalogue_comparison": "All 272 runtime entries match Python authoring output; filtering conceptlab blocks recovers every original lesson exactly.",
+  "preset_review": "All defaults/presets valid for declared ranges, steps and select options.",
+  "other_checks": [
+    "Inline JavaScript syntax",
+    "Python authoring syntax",
+    "All content pages mapped",
+    "Unique interaction IDs",
+    "Placement before summary/quiz",
+    "No changes to instructional word counts"
+  ],
+  "not_run": [
+    "pytest suites",
+    "standalone/embedded Python worksheets",
+    "GPU/model training",
+    "empirical paper reproduction",
+    "GitHub Pages check"
+  ],
+  "limits": "Only six sample pages previewed; not full-course rendering or assistive-technology verification. CDN fonts/KaTeX blocked during preview; pure new widgets do not require those assets."
+}

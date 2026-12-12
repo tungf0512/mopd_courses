@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ood-caption",
+    "old": "Trong dải dữ liệu, Q ước lượng khớp Q thật. NGOÀI dải, mạng ngoại suy và ĐÁNH GIÁ CAO một cách sai lầm. Kéo thanh: điểm cam (action policy chọn = argmax) ${inside?'còn nằm trong dữ liệu':'nhảy RA NGOÀI dữ liệu, bám lấy giá trị ảo cao'} — đó chính là extrapolation error, và nó tự khuếch đại qua bootstrap.",
+    "new": "Toy minh họa một fitted Q sai ngoài vùng có dữ liệu; đường Q thật là hàm do tác giả toy đặt. Argmax có thể khai thác score quá cao. Hình không thực hiện Bellman updates và không chứng minh mọi extrapolation error đều dẫn tới divergence."
+  },
+  {
+    "id": "td3bc-caption",
+    "old": "Policy tối đa hoá λ·Q − (a − a_data)². α nhỏ → nghiêng BẮT CHƯỚC (bám a dữ liệu; an toàn nhưng khó vượt data). α lớn → nghiêng RL (tiến về Q-max; mạnh hơn nhưng rời dữ liệu → rủi ro ngoại suy). TD3+BC chuẩn hoá λ theo trung bình |Q| nên cùng một α chạy tốt trên mọi task.",
+    "new": "Toy quadratic: Q(a)=−(a−.7)², data action=−.5, λ giữ cố định. Optimum là a=(.7λ−.5)/(λ+1). Slider minh họa tradeoff, không tính detached normalization coefficient của TD3+BC và không chứng nhận action an toàn."
+  },
+  {
+    "id": "cql-caption",
+    "old": "CQL hạ Q ở action OOD (xanh dương) và giữ/nâng Q ở action trong dữ liệu (xanh lá). Kéo α: action \"ảo cao\" a2 bị dìm mạnh nhất → policy thôi bị dụ chọn nó. Với α đủ lớn, Q thành CHẶN DƯỚI giá trị thật (gap-expanding).",
+    "new": "Đây là schematic bars với nhãn data/OOD được đặt sẵn, không chạy CQL optimizer. Real CQL-H gradient là softmax(Q)−behavior frequencies; observed scores cũng có thể giảm. Lower-bound theorem có assumptions và không đồng nghĩa gap-expanding hay pointwise safety."
+  },
+  {
+    "id": "expectile-caption",
+    "old": "Các chấm = giá trị Q của những action CÓ trong dữ liệu tại một state. Đường cam là τ-expectile. τ=0.5 → trùng trung bình (MSE). Kéo τ→1 → đường cam trườn lên sát MAX, tức xấp xỉ \"action tốt nhất trong dữ liệu\" mà KHÔNG cần truy vấn action OOD — đúng mẹo của IQL.",
+    "new": "Các chấm là fixed finite Q values giả định. Scalar expectile có τ=.5 bằng mean và tiến tới finite max khi τ→1. Hình minh họa statistic, không chặn neural V ở unseen states hay actor deployment trong support."
+  },
+  {
+    "id": "seem-caption",
+    "old": "Mô hình vô hướng của self-excitation: mỗi bước Q tiến tới target r + s·Q, với s gộp cả γ và độ generalization. Khi s &lt; 1 (SEEM &lt; 0) Q hội tụ về r/(1−s); khi s ≥ 1 (SEEM &gt; 0) target chạy nhanh hơn dự đoán → Q nổ. LayerNorm làm giảm generalization → kéo s (và SEEM) xuống dưới ngưỡng.",
+    "new": "Toy q_next=q+η(r+(s−1)q), η=.5,r=1: s&lt;1 hội tụ; s=1 tăng tuyến tính do forcing; s&gt;1 tăng hình học. Generator vô hướng là s−1, không phải s. Hình không đo NTK/SEEM và không mô phỏng tác động của LayerNorm."
+  },
+  {
+    "id": "rebalance-caption",
+    "old": "Support KHÔNG đổi (mọi bucket vẫn có mặt → không tạo action OOD), nhưng MẬT ĐỘ dồn về quỹ đạo return cao. β=0 → giữ nguyên; β lớn → như ràng buộc vào một behavior policy TỐT HƠN → nâng trần hiệu năng. Đó là ý tưởng ReD/ODPR.",
+    "new": "Toy positive-floor weights giữ theoretical support của các buckets và đổi density; finite batches có thể bỏ sót buckets. β là knob của toy, không phải một guarantee better behavior. Không suy actor hết OOD, conditional dynamics không đổi hoặc learned return tăng chỉ từ bars."
+  },
+  {
+    "id": "td3bc-slider",
+    "old": "α (RL ⇄ bắt chước)",
+    "new": "λ · toy quadratic (RL ⇄ bắt chước)"
+  },
+  {
+    "id": "seem-slider",
+    "old": "Hệ số tự kích thích (∝ SEEM)",
+    "new": "Hệ số s · scalar toy"
+  },
+  {
+    "id": "seem-boundary",
+    "old": "${diverge?'SEEM > 0 · Q PHÂN KỲ':'SEEM < 0 · hội tụ'}",
+    "new": "${s>1?'s > 1 · tăng hình học':s===1?'s = 1 · tăng tuyến tính':'s < 1 · hội tụ (toy)'}"
+  },
+  {
+    "id": "rebalance-toy-formula-label",
+    "old": "Sau tái cân bằng (∝ return^β) — cùng support",
+    "new": "Sau tái cân bằng · toy (G−Gmin+pbase)^β"
+  }
+]

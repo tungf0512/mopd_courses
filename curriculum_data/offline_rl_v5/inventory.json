@@ -1,0 +1,36 @@
+{
+  "snapshot": "v5-offline-rl-foundations-2026-12-12",
+  "reviewed_existing_lessons": 6,
+  "expanded_existing_lessons": 6,
+  "new_lesson_ids": [
+    "orl-policy-constraints",
+    "orl-model-based",
+    "orl-sequence-modeling"
+  ],
+  "rewritten_existing_quiz_questions": 30,
+  "additional_existing_quiz_questions": 18,
+  "new_lesson_quiz_questions": 18,
+  "net_added_quiz_questions": 36,
+  "updated_existing_studio_prompts": 18,
+  "new_studio_prompts": 9,
+  "new_standalone_labs": 9,
+  "guarded_field_edits": 84,
+  "guarded_diagram_edits": 10,
+  "teaching_words": {
+    "orl-intro": 1709,
+    "orl-bc": 1643,
+    "orl-cql": 1714,
+    "orl-iql": 1631,
+    "orl-seem": 1301,
+    "orl-data": 1715,
+    "orl-policy-constraints": 1038,
+    "orl-model-based": 1012,
+    "orl-sequence-modeling": 1037
+  },
+  "navigation_entries": 272,
+  "content_pages": 270,
+  "quiz_lessons": 268,
+  "embedded_python_examples": 311,
+  "embedded_gpu_scripts": 28,
+  "standalone_lab_scripts": 189
+}

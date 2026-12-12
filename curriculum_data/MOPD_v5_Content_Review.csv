@@ -140,12 +140,15 @@ rl-evaluation,R14,"RL Evaluation: On-policy Return, Off-policy IS, Coverage & Un
 rl-model-based,R15,"Model-based RL và Dyna: Planning, Learned Models, Model Error & Computation Budgets",0,1091,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 rl-average-reward,R16,"Continuing RL: Average Reward, Gain, Differential Value & Poisson Equation",0,1092,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 rl-constraints-risk,R17,"Reward, Cost và Risk trong RL: CMDP, Lagrangian, Chance Constraints & CVaR",0,1099,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
-orl-intro,O1,Offline RL & Extrapolation Error,844,880,False,3,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-orl-bc,O2,Behavior Cloning & TD3+BC,659,987,True,8,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-orl-cql,O3,CQL: Conservative Q-Learning,650,1146,True,10,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-orl-iql,O4,IQL: Implicit Q-Learning,643,942,True,4,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-orl-seem,O5,Q-value Divergence & SEEM (Yang Yue),922,957,False,5,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-orl-data,O6,Tái cân bằng dữ liệu: ReD & ODPR (Yang Yue),646,979,True,5,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-intro,O1,Offline RL & Extrapolation Error,844,1709,True,3,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-bc,O2,Behavior Cloning & TD3+BC,659,1643,True,8,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-cql,O3,CQL: Conservative Q-Learning,650,1714,True,10,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-iql,O4,IQL: Implicit Q-Learning,643,1631,True,4,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-seem,O5,Q-value Divergence & SEEM (Yang Yue),922,1301,True,5,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-data,O6,Tái cân bằng dữ liệu: ReD & ODPR (Yang Yue),646,1715,True,5,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+orl-policy-constraints,O7,"Policy Constraints trong Offline RL: Support, Density, KL Direction, BCQ & BEAR",0,1038,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
+orl-model-based,O8,"Model-based Offline RL: Model Exploitation, MOPO/MOReL & Uncertainty Contracts",0,1012,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
+orl-sequence-modeling,O9,"Offline RL qua Sequence Modeling: Decision Transformer, RvS & Hindsight Conditioning",0,1037,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 wm-intro,W1,Model-based RL & World Models,707,971,True,2,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
 wm-dreamer,W2,PlaNet & Dreamer: học hành vi bằng tưởng tượng,1285,1282,False,3,PARTIAL_WITH_BLOCKED_ITEMS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
 wm-muzero,W3,MuZero: lập kế hoạch với mô hình value-equivalent,1045,1078,False,2,PARTIAL_WITH_BLOCKED_ITEMS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST

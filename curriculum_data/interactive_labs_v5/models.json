@@ -1,0 +1,3278 @@
+{
+  "information": {
+    "title": "Entropy, cross-entropy và KL",
+    "question": "Dự đoán KL(p||q), đơn vị nats.",
+    "formula": "CE(p,q)=H(p)+KL(p||q)",
+    "assumptions": "Hai phân phối Bernoulli trên A/B: p là phân phối đích, q là phân phối model. Dùng log tự nhiên nên đơn vị là nats.",
+    "limit": "Đây là population calculation, không phải KL estimate từ samples.",
+    "controls": [
+      {
+        "key": "p",
+        "label": "Target p(A)",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.8
+      },
+      {
+        "key": "q",
+        "label": "Model q(A)",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.3
+      }
+    ],
+    "presets": [
+      {
+        "label": "Khớp target",
+        "values": {
+          "p": 0.8,
+          "q": 0.8
+        }
+      },
+      {
+        "label": "Lệch target",
+        "values": {
+          "p": 0.8,
+          "q": 0.1
+        }
+      }
+    ]
+  },
+  "mutual_information": {
+    "title": "Cùng marginals, khác phụ thuộc",
+    "question": "Dự đoán mutual information I(X;Y), nats.",
+    "formula": "I(X;Y)=log 2−H_Bernoulli(match)",
+    "assumptions": "X và Y đều nhận 0/1 với xác suất mỗi giá trị bằng 1/2. Joint law đối xứng và P(X=Y) do bạn chọn.",
+    "limit": "Marginal KL bằng 0 chưa nói X,Y độc lập.",
+    "controls": [
+      {
+        "key": "match",
+        "label": "P(X=Y)",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.9
+      }
+    ],
+    "presets": [
+      {
+        "label": "Độc lập",
+        "values": {
+          "match": 0.5
+        }
+      },
+      {
+        "label": "Phụ thuộc hoàn toàn",
+        "values": {
+          "match": 1
+        }
+      }
+    ]
+  },
+  "softmax": {
+    "title": "Logits và temperature",
+    "question": "Dự đoán probability của token B.",
+    "formula": "p=softmax([0,d,−1]/T)",
+    "assumptions": "Logits là [0,d,−1], được chia cho temperature T>0 trước softmax. Chưa áp dụng top-k hoặc top-p.",
+    "limit": "Entropy/độ nhọn không tự là task accuracy.",
+    "controls": [
+      {
+        "key": "d",
+        "label": "Logit B",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "temp",
+        "label": "Temperature T",
+        "type": "range",
+        "min": 0.25,
+        "max": 3,
+        "step": 0.05,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "d": 1,
+          "temp": 1
+        }
+      },
+      {
+        "label": "Logit B = 3",
+        "values": {
+          "d": 3,
+          "temp": 1
+        }
+      }
+    ]
+  },
+  "bayes": {
+    "title": "Base rate và độ chính xác của tín hiệu",
+    "question": "Dự đoán P(đúng | được chấp nhận).",
+    "formula": "PPV=π·TPR / (π·TPR+(1−π)·FPR)",
+    "assumptions": "Bạn cung cấp tỷ lệ trường hợp đúng trong quần thể, TPR và FPR. Bảng số đếm là kỳ vọng trên 1.000 trường hợp.",
+    "limit": "Không suy verifier thật có các rates này; cần audit data riêng.",
+    "controls": [
+      {
+        "key": "prior",
+        "label": "Tỷ lệ đúng ban đầu",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.2
+      },
+      {
+        "key": "tpr",
+        "label": "True-positive rate",
+        "type": "range",
+        "min": 0.5,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.9
+      },
+      {
+        "key": "fpr",
+        "label": "False-positive rate",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "prior": 0.2,
+          "tpr": 0.9,
+          "fpr": 0.2
+        }
+      },
+      {
+        "label": "Tỷ lệ đúng ban đầu = 0.99",
+        "values": {
+          "prior": 0.99,
+          "tpr": 0.9,
+          "fpr": 0.2
+        }
+      }
+    ]
+  },
+  "mc": {
+    "title": "Số mẫu và standard error",
+    "question": "Dự đoán standard error của sample mean.",
+    "formula": "SE=σ/√n",
+    "assumptions": "Các quan sát độc lập, cùng phân phối Normal với độ lệch chuẩn σ biết trước. Chỉ xét sai số của trung bình mẫu.",
+    "limit": "Không tự áp cùng interval cho dependent samples hoặc post-selection.",
+    "controls": [
+      {
+        "key": "n",
+        "label": "Số mẫu n",
+        "type": "range",
+        "min": 10,
+        "max": 1000,
+        "step": 10,
+        "value": 100
+      },
+      {
+        "key": "sigma",
+        "label": "Standard deviation σ",
+        "type": "range",
+        "min": 0.1,
+        "max": 5,
+        "step": 0.1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "n": 100,
+          "sigma": 1
+        }
+      },
+      {
+        "label": "Số mẫu n = 1000",
+        "values": {
+          "n": 1000,
+          "sigma": 1
+        }
+      }
+    ]
+  },
+  "importance": {
+    "title": "Reweighting có sửa expectation nào?",
+    "question": "Dự đoán importance-corrected mean của f=1[A].",
+    "formula": "E_q[(p/q)f]=E_p[f]",
+    "assumptions": "Behavior q và target p đều có xác suất dương ở cả hai actions. Importance ratios được biết chính xác.",
+    "limit": "N/E_q[w²] chỉ là population concentration proxy, không phải observed ESS.",
+    "controls": [
+      {
+        "key": "p",
+        "label": "Target P(A)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.8
+      },
+      {
+        "key": "q",
+        "label": "Behavior Q(A)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Behavior khớp target",
+        "values": {
+          "p": 0.8,
+          "q": 0.8
+        }
+      },
+      {
+        "label": "Behavior lệch target",
+        "values": {
+          "p": 0.8,
+          "q": 0.1
+        }
+      }
+    ]
+  },
+  "prefix": {
+    "title": "Local ratio chưa sửa state occupancy",
+    "question": "Dự đoán action-only corrected expectation.",
+    "formula": "Action-only=b(L)·p(A|L); full=p(L)·p(A|L)",
+    "assumptions": "Cây hai bước: chọn L/R rồi chọn action ở nhánh đó. f chỉ bằng 1 cho path (L,A). Dynamics được giữ nguyên.",
+    "limit": "Một local token ratio không tự thay history distribution.",
+    "controls": [
+      {
+        "key": "rootB",
+        "label": "Behavior b(L)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.5
+      },
+      {
+        "key": "rootP",
+        "label": "Target p(L)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.8
+      },
+      {
+        "key": "leafP",
+        "label": "Target p(A|L)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.6
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "rootB": 0.5,
+          "rootP": 0.8,
+          "leafP": 0.6
+        }
+      },
+      {
+        "label": "Behavior b(L) = 0.95",
+        "values": {
+          "rootB": 0.95,
+          "rootP": 0.8,
+          "leafP": 0.6
+        }
+      }
+    ]
+  },
+  "projection": {
+    "title": "Projection và residual",
+    "question": "Dự đoán residual norm sau projection lên trục x.",
+    "formula": "v=(cos θ,sin θ); residual=|sin θ|",
+    "assumptions": "Vector có norm bằng 1 trong mặt phẳng R². Dùng khoảng cách Euclidean và chiếu trực giao lên trục x.",
+    "limit": "Đổi metric hoặc basis không còn cùng geometry.",
+    "controls": [
+      {
+        "key": "angle",
+        "label": "Góc θ (độ)",
+        "type": "range",
+        "min": 0,
+        "max": 180,
+        "step": 5,
+        "value": 45
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "angle": 45
+        }
+      },
+      {
+        "label": "Góc θ (độ) = 180",
+        "values": {
+          "angle": 180
+        }
+      }
+    ]
+  },
+  "lowrank": {
+    "title": "Rank và approximation error",
+    "question": "Dự đoán squared Frobenius error bỏ lại.",
+    "formula": "Error²=Σ singular_values_discarded²",
+    "assumptions": "Ma trận có ba singular values [4,s,1], với 1≤s≤4. Giữ r singular directions lớn nhất bằng truncated SVD chính xác.",
+    "limit": "Parameter rank/error không tự quyết định downstream quality.",
+    "controls": [
+      {
+        "key": "middle",
+        "label": "Singular value s",
+        "type": "range",
+        "min": 1,
+        "max": 4,
+        "step": 0.1,
+        "value": 2
+      },
+      {
+        "key": "rank",
+        "label": "Giữ rank",
+        "type": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "value": "1"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "middle": 2,
+          "rank": "1"
+        }
+      },
+      {
+        "label": "Singular value s = 4",
+        "values": {
+          "middle": 4,
+          "rank": "1"
+        }
+      }
+    ]
+  },
+  "backprop": {
+    "title": "Freeze khác detach",
+    "question": "Dự đoán gradient theo x.",
+    "formula": "z=w·x; L=(z−y)²/2",
+    "assumptions": "Graph vô hướng z=w×x, L=(z−y)²/2. Freeze w giữ phép tính trong graph; detach z ngắt đường đạo hàm tại z.",
+    "limit": "Một gradient đúng graph chưa chứng minh objective phù hợp task.",
+    "controls": [
+      {
+        "key": "x",
+        "label": "Input x",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "w",
+        "label": "Weight w",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 2
+      },
+      {
+        "key": "y",
+        "label": "Target y",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 0
+      },
+      {
+        "key": "mode",
+        "label": "Graph",
+        "type": "select",
+        "options": [
+          {
+            "value": "normal",
+            "label": "Bình thường"
+          },
+          {
+            "value": "freeze",
+            "label": "Freeze w"
+          },
+          {
+            "value": "detach",
+            "label": "Detach z"
+          }
+        ],
+        "value": "normal"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Freeze w",
+        "values": {
+          "x": 1,
+          "w": 2,
+          "y": 0,
+          "mode": "freeze"
+        }
+      },
+      {
+        "label": "Detach z",
+        "values": {
+          "x": 1,
+          "w": 2,
+          "y": 0,
+          "mode": "detach"
+        }
+      }
+    ]
+  },
+  "gradient": {
+    "title": "Learning rate và curvature",
+    "question": "Dự đoán loss sau đúng một bước.",
+    "formula": "L=c·θ²/2; θ_next=(1−ηc)θ",
+    "assumptions": "Loss là quadratic một chiều L=cθ²/2, với c>0 cố định. Mỗi thao tác tính đúng một bước gradient descent.",
+    "limit": "Ổn định của toy không tự chứng nhận optimizer trên arbitrary loss.",
+    "controls": [
+      {
+        "key": "theta",
+        "label": "θ hiện tại",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 2
+      },
+      {
+        "key": "eta",
+        "label": "Learning rate η",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "value": 0.2
+      },
+      {
+        "key": "curvature",
+        "label": "Curvature c",
+        "type": "range",
+        "min": 0.5,
+        "max": 3,
+        "step": 0.1,
+        "value": 2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Step ổn định",
+        "values": {
+          "theta": 2,
+          "eta": 0.2,
+          "curvature": 2
+        }
+      },
+      {
+        "label": "Step quá lớn",
+        "values": {
+          "theta": 2,
+          "eta": 1.2,
+          "curvature": 2
+        }
+      }
+    ]
+  },
+  "momentum": {
+    "title": "Optimizer history có thể đổi hướng",
+    "question": "Dự đoán EMA mới m_next.",
+    "formula": "m_next=βm+(1−β)g",
+    "assumptions": "Chỉ một bước EMA m_new=βm_old+(1−β)g. Hướng gradient descent là −m_new; chưa nhân learning rate.",
+    "limit": "Không phải quy tắc luôn reset/giữ buffers khi đổi domain.",
+    "controls": [
+      {
+        "key": "g",
+        "label": "Gradient mới g",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": -1
+      },
+      {
+        "key": "old",
+        "label": "Momentum cũ m",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "beta",
+        "label": "EMA β",
+        "type": "range",
+        "min": 0,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.9
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "g": -1,
+          "old": 1,
+          "beta": 0.9
+        }
+      },
+      {
+        "label": "Gradient mới g = 3",
+        "values": {
+          "g": 3,
+          "old": 1,
+          "beta": 0.9
+        }
+      }
+    ]
+  },
+  "adam": {
+    "title": "Bias correction trong Adam",
+    "question": "Dự đoán normalized update m_hat/(√v_hat+ε).",
+    "formula": "m_t=(1−β1^t)g; v_t=(1−β2^t)g²",
+    "assumptions": "Gradient g không đổi qua t bước; m₀=v₀=0, β₁=0,9 và β₂=0,99. Chưa có weight decay.",
+    "limit": "General gradient histories không có các closed forms đơn giản này.",
+    "controls": [
+      {
+        "key": "g",
+        "label": "Gradient hằng",
+        "type": "range",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "t",
+        "label": "Số bước t",
+        "type": "range",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "value": 1
+      },
+      {
+        "key": "eps",
+        "label": "ε",
+        "type": "range",
+        "min": 0.001,
+        "max": 0.5,
+        "step": 0.001,
+        "value": 0.01
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "g": 0.5,
+          "t": 1,
+          "eps": 0.01
+        }
+      },
+      {
+        "label": "Gradient hằng = 2",
+        "values": {
+          "g": 2,
+          "t": 1,
+          "eps": 0.01
+        }
+      }
+    ]
+  },
+  "normalization": {
+    "title": "LayerNorm: norm của vector nào?",
+    "question": "Dự đoán squared norm sau affine scale.",
+    "formula": "||γz||²=γ²·d·var/(var+ε)",
+    "assumptions": "Chuẩn hóa vector ba chiều [a,0,b] bằng population variance. Cả ba features dùng chung scale γ; affine bias bằng 0.",
+    "limit": "Bound normalized vector không chặn arbitrary learned head/affine parameters.",
+    "controls": [
+      {
+        "key": "a",
+        "label": "Coordinate a",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "b",
+        "label": "Coordinate b",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 2
+      },
+      {
+        "key": "eps",
+        "label": "ε",
+        "type": "range",
+        "min": 0.01,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.1
+      },
+      {
+        "key": "scale",
+        "label": "Affine scale γ",
+        "type": "range",
+        "min": 0.5,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Scale = 1",
+        "values": {
+          "a": 1,
+          "b": 2,
+          "eps": 0.1,
+          "scale": 1
+        }
+      },
+      {
+        "label": "Tăng scale lên 3",
+        "values": {
+          "a": 1,
+          "b": 2,
+          "eps": 0.1,
+          "scale": 3
+        }
+      }
+    ]
+  },
+  "attention": {
+    "title": "Visibility trước weighted average",
+    "question": "Dự đoán số keys được nhìn thấy.",
+    "formula": "context=Σ softmax(qk_i)·v_i",
+    "assumptions": "Keys là [−1,0,1], values là [−1,0,2], head dimension bằng 1. Causal query ở position 1 chỉ được đọc keys 0 và 1.",
+    "limit": "Empty visibility cho undefined attention row; output head projection chưa được mô phỏng.",
+    "controls": [
+      {
+        "key": "q",
+        "label": "Query scalar q",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "mask",
+        "label": "Mask",
+        "type": "select",
+        "options": [
+          {
+            "value": "all",
+            "label": "Nhìn cả 3 keys"
+          },
+          {
+            "value": "causal",
+            "label": "Query ở vị trí1: keys0,1"
+          },
+          {
+            "value": "empty",
+            "label": "Không có key hợp lệ"
+          }
+        ],
+        "value": "causal"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Causal: nhìn keys 0,1",
+        "values": {
+          "q": 1,
+          "mask": "causal"
+        }
+      },
+      {
+        "label": "Không có key hợp lệ",
+        "values": {
+          "q": 1,
+          "mask": "empty"
+        }
+      }
+    ]
+  },
+  "rope": {
+    "title": "RoPE và common position shift",
+    "question": "Dự đoán dot product sau rotations.",
+    "formula": "R(ωp)x · R(ω(p+δ))x=cos(ωδ)",
+    "assumptions": "Một mặt phẳng RoPE hai chiều; vector ban đầu x=(1,0). Hai positions dùng cùng frequency ω.",
+    "limit": "Invariant ở toy không chứng minh learned long-context capability.",
+    "controls": [
+      {
+        "key": "omega",
+        "label": "Frequency ω",
+        "type": "range",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.5
+      },
+      {
+        "key": "delta",
+        "label": "Relative offset δ",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "value": 3
+      },
+      {
+        "key": "shift",
+        "label": "Common position shift p",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "value": 0
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "omega": 0.5,
+          "delta": 3,
+          "shift": 0
+        }
+      },
+      {
+        "label": "Frequency ω = 1",
+        "values": {
+          "omega": 1,
+          "delta": 3,
+          "shift": 0
+        }
+      }
+    ]
+  },
+  "kv": {
+    "title": "KV payload theo context và GQA",
+    "question": "Dự đoán KV payload, MiB.",
+    "formula": "Bytes=2·layers·length·kv_heads·head_dim·bytes",
+    "assumptions": "Batch size bằng 1, có 32 layers, head dimension 128. Chỉ đếm payload của tensors K/V, chưa gồm bộ nhớ phụ.",
+    "limit": "Không phải peak memory, latency hoặc chất lượng quantization.",
+    "controls": [
+      {
+        "key": "length",
+        "label": "Context length",
+        "type": "select",
+        "options": [
+          {
+            "value": "1024",
+            "label": "1024"
+          },
+          {
+            "value": "4096",
+            "label": "4096"
+          },
+          {
+            "value": "16384",
+            "label": "16384"
+          },
+          {
+            "value": "32768",
+            "label": "32768"
+          }
+        ],
+        "value": "4096"
+      },
+      {
+        "key": "heads",
+        "label": "KV heads",
+        "type": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "8",
+            "label": "8"
+          },
+          {
+            "value": "32",
+            "label": "32"
+          }
+        ],
+        "value": "8"
+      },
+      {
+        "key": "bytes",
+        "label": "Bytes / element",
+        "type": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          }
+        ],
+        "value": "2"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "length": "4096",
+          "heads": "8",
+          "bytes": "2"
+        }
+      },
+      {
+        "label": "Context length = 32768",
+        "values": {
+          "length": "32768",
+          "heads": "8",
+          "bytes": "2"
+        }
+      }
+    ]
+  },
+  "attention_cost": {
+    "title": "Giữ tokens hay giữ batch?",
+    "question": "Dự đoán dense-score-element ratio so baseline.",
+    "formula": "Tokens=B·L; score_elements=B·L²",
+    "assumptions": "Baseline có B=16 sequences, L=1.024 tokens. Chế độ giữ token budget dùng B×L=16.384; chế độ giữ batch dùng B=16.",
+    "limit": "Kernel có thể tránh materialize scores; đây không phải benchmark time/memory.",
+    "controls": [
+      {
+        "key": "length",
+        "label": "Sequence length",
+        "type": "select",
+        "options": [
+          {
+            "value": "1024",
+            "label": "1024"
+          },
+          {
+            "value": "2048",
+            "label": "2048"
+          },
+          {
+            "value": "4096",
+            "label": "4096"
+          },
+          {
+            "value": "8192",
+            "label": "8192"
+          }
+        ],
+        "value": "4096"
+      },
+      {
+        "key": "mode",
+        "label": "Giữ cố định",
+        "type": "select",
+        "options": [
+          {
+            "value": "tokens",
+            "label": "Total tokens"
+          },
+          {
+            "value": "batch",
+            "label": "Batch size16"
+          }
+        ],
+        "value": "tokens"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "length": "4096",
+          "mode": "tokens"
+        }
+      },
+      {
+        "label": "Sequence length = 8192",
+        "values": {
+          "length": "8192",
+          "mode": "tokens"
+        }
+      }
+    ]
+  },
+  "lora": {
+    "title": "LoRA: đếm trainable parameters",
+    "question": "Dự đoán số adapter parameters.",
+    "formula": "Full=d_in·d_out; adapter=r(d_in+d_out)",
+    "assumptions": "Một ma trận W có shape dout×din và adapter ΔW=BA với rank r. Chưa tính bias, optimizer states hoặc bản sao merged weights.",
+    "limit": "Tỷ lệ parameters không tự là tỷ lệ peak memory/speedup hoặc retention.",
+    "controls": [
+      {
+        "key": "din",
+        "label": "Input width",
+        "type": "select",
+        "options": [
+          {
+            "value": "128",
+            "label": "128"
+          },
+          {
+            "value": "512",
+            "label": "512"
+          },
+          {
+            "value": "1024",
+            "label": "1024"
+          }
+        ],
+        "value": "1024"
+      },
+      {
+        "key": "dout",
+        "label": "Output width",
+        "type": "select",
+        "options": [
+          {
+            "value": "128",
+            "label": "128"
+          },
+          {
+            "value": "512",
+            "label": "512"
+          },
+          {
+            "value": "1024",
+            "label": "1024"
+          }
+        ],
+        "value": "1024"
+      },
+      {
+        "key": "rank",
+        "label": "Rank r",
+        "type": "range",
+        "min": 1,
+        "max": 64,
+        "step": 1,
+        "value": 8
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "din": "1024",
+          "dout": "1024",
+          "rank": 8
+        }
+      },
+      {
+        "label": "Input width = 1024",
+        "values": {
+          "din": "1024",
+          "dout": "1024",
+          "rank": 8
+        }
+      }
+    ]
+  },
+  "teacher_mix": {
+    "title": "Arithmetic và geometric teacher pooling",
+    "question": "Dự đoán probability A của geometric pool.",
+    "formula": "Forward-target pool=ΣwT; reverse-KL pool∝ΠT^w",
+    "assumptions": "Hai teachers Bernoulli đều có xác suất dương ở A/B. Mixture weights được giữ cố định và có tổng bằng 1.",
+    "limit": "Không suy pooled teacher quality hoặc student transfer từ phép trộn đơn thuần.",
+    "controls": [
+      {
+        "key": "a",
+        "label": "Teacher1 P(A)",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.9
+      },
+      {
+        "key": "b",
+        "label": "Teacher2 P(A)",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.2
+      },
+      {
+        "key": "weight",
+        "label": "Weight teacher1",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Hai teacher đồng ý",
+        "values": {
+          "a": 0.8,
+          "b": 0.8,
+          "weight": 0.5
+        }
+      },
+      {
+        "label": "Hai teacher bất đồng",
+        "values": {
+          "a": 0.99,
+          "b": 0.2,
+          "weight": 0.5
+        }
+      }
+    ]
+  },
+  "routing": {
+    "title": "Router score khác student performance",
+    "question": "Dự đoán expected teacher-quality proxy của soft routing.",
+    "formula": "Soft=wq1+(1−w)q2",
+    "assumptions": "Hai domains A/B có tỷ lệ u/(1−u). Bảng quality giả định: teacher 1 đạt (0,9;0,4), teacher 2 đạt (0,3;0,8). Router dùng một weight chung.",
+    "limit": "Quality numbers giả định; không đo hidden-state MoE hay student sau distillation.",
+    "controls": [
+      {
+        "key": "domain",
+        "label": "Domain A share u",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.5
+      },
+      {
+        "key": "weight",
+        "label": "Global weight teacher1 w",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.7
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "domain": 0.5,
+          "weight": 0.7
+        }
+      },
+      {
+        "label": "Domain A share u = 1",
+        "values": {
+          "domain": 1,
+          "weight": 0.7
+        }
+      }
+    ]
+  },
+  "return": {
+    "title": "Discount đổi credit theo thời gian",
+    "question": "Dự đoán finite discounted return G0.",
+    "formula": "G0=1+2γ+10γ²",
+    "assumptions": "Một trajectory hữu hạn có ba rewards [1,2,10]. Discount γ được dùng nhất quán ở các bước.",
+    "limit": "γ=1 hợp lệ ở finite toy, không tự hợp lệ cho infinite unnormalized sum.",
+    "controls": [
+      {
+        "key": "gamma",
+        "label": "Discount γ",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.9
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "gamma": 0.9
+        }
+      },
+      {
+        "label": "Discount γ = 1",
+        "values": {
+          "gamma": 1
+        }
+      }
+    ]
+  },
+  "td": {
+    "title": "Terminal khác collection timeout",
+    "question": "Dự đoán one-step TD target.",
+    "formula": "y=r+γ·bootstrap·V_next",
+    "assumptions": "Reward r=1, discount γ=0,9. True terminal tắt bootstrap; timeout bên ngoài task vẫn dùng final observation hợp lệ.",
+    "limit": "Task-defined finite horizon khác external timeout; next observation phải hợp lệ.",
+    "controls": [
+      {
+        "key": "next",
+        "label": "Next value",
+        "type": "range",
+        "min": -5,
+        "max": 10,
+        "step": 0.5,
+        "value": 10
+      },
+      {
+        "key": "boundary",
+        "label": "Boundary",
+        "type": "select",
+        "options": [
+          {
+            "value": "terminal",
+            "label": "True terminal: b=0"
+          },
+          {
+            "value": "timeout",
+            "label": "Continuing timeout: b=1"
+          }
+        ],
+        "value": "timeout"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Timeout: còn bootstrap",
+        "values": {
+          "next": 10,
+          "boundary": "timeout"
+        }
+      },
+      {
+        "label": "True terminal: tắt bootstrap",
+        "values": {
+          "next": 10,
+          "boundary": "terminal"
+        }
+      }
+    ]
+  },
+  "gae": {
+    "title": "GAE: trace parameter và bootstrap boundary",
+    "question": "Dự đoán A0 của hai-step trace.",
+    "formula": "A0=δ0+γλδ1",
+    "assumptions": "Hai bước trong cùng episode, rewards [1,2], values [1;0,5;1], discount γ=0,9. Bạn chọn bootstrap ở cuối đoạn.",
+    "limit": "Đây là supplied-value estimator arithmetic, không true-advantage guarantee.",
+    "controls": [
+      {
+        "key": "lambda",
+        "label": "Trace λ",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.9
+      },
+      {
+        "key": "bootstrap",
+        "label": "Last bootstrap",
+        "type": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": "Continuing: b=1"
+          },
+          {
+            "value": "0",
+            "label": "Terminal: b=0"
+          }
+        ],
+        "value": "1"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "lambda": 0.9,
+          "bootstrap": "1"
+        }
+      },
+      {
+        "label": "Trace λ = 1",
+        "values": {
+          "lambda": 1,
+          "bootstrap": "1"
+        }
+      }
+    ]
+  },
+  "ppo": {
+    "title": "Clipped surrogate và dấu advantage",
+    "question": "Dự đoán clipped surrogate contribution.",
+    "formula": "L=min(rA,clip(r,1−ε,1+ε)A)",
+    "assumptions": "Một sample có advantage cố định và likelihood ratio r. Chỉ tính clipped surrogate, chưa tổng hợp batch hoặc cập nhật weights.",
+    "limit": "Pointwise bound của surrogate không phải bound của true return/KL movement.",
+    "controls": [
+      {
+        "key": "ratio",
+        "label": "Ratio r",
+        "type": "range",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "value": 1.5
+      },
+      {
+        "key": "adv",
+        "label": "Advantage A",
+        "type": "range",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "eps",
+        "label": "Clip ε",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.4,
+        "step": 0.05,
+        "value": 0.2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Positive A, upper clip",
+        "values": {
+          "ratio": 1.5,
+          "adv": 1,
+          "eps": 0.2
+        }
+      },
+      {
+        "label": "Negative A, upper ratio",
+        "values": {
+          "ratio": 1.5,
+          "adv": -1,
+          "eps": 0.2
+        }
+      }
+    ]
+  },
+  "group": {
+    "title": "Group baseline và zero-spread group",
+    "question": "Dự đoán hệ số chuẩn hóa của rollout thứ tư.",
+    "formula": "R=[1,1,1,x]; A=(R−baseline)/(std+1e−8)",
+    "assumptions": "Bốn rollout rewards [1,1,1,x]. Bạn chọn population/sample std và group-mean/leave-one-out baseline; epsilon bằng 10⁻⁸.",
+    "limit": "Group coefficient không tự là task Q−V; group identical cho zero signal.",
+    "controls": [
+      {
+        "key": "last",
+        "label": "Reward response4",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "value": 2
+      },
+      {
+        "key": "std",
+        "label": "Std convention",
+        "type": "select",
+        "options": [
+          {
+            "value": "population",
+            "label": "Population (ddof0)"
+          },
+          {
+            "value": "sample",
+            "label": "Sample (ddof1)"
+          }
+        ],
+        "value": "population"
+      },
+      {
+        "key": "base",
+        "label": "Baseline",
+        "type": "select",
+        "options": [
+          {
+            "value": "mean",
+            "label": "Group mean"
+          },
+          {
+            "value": "loo",
+            "label": "Leave-one-out"
+          }
+        ],
+        "value": "mean"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Identical group",
+        "values": {
+          "last": 1
+        }
+      },
+      {
+        "label": "Có spread",
+        "values": {
+          "last": 2
+        }
+      }
+    ]
+  },
+  "goodhart": {
+    "title": "Proxy tăng, true objective có thể giảm",
+    "question": "Dự đoán true score tại θ hiện tại.",
+    "formula": "Proxy=θ; true=θ−θ²",
+    "assumptions": "Hai hàm được định nghĩa riêng cho ví dụ: proxy(θ)=θ và utility(θ)=θ−θ². Chúng không được fit từ dữ liệu thực nghiệm.",
+    "limit": "Không phải một empirical reward-hacking curve hoặc universal law.",
+    "controls": [
+      {
+        "key": "theta",
+        "label": "Optimization pressure θ",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.05,
+        "value": 0.7
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "theta": 0.7
+        }
+      },
+      {
+        "label": "Optimization pressure θ = 2",
+        "values": {
+          "theta": 2
+        }
+      }
+    ]
+  },
+  "dpo": {
+    "title": "DPO: margin so với reference",
+    "question": "Dự đoán preference loss.",
+    "formula": "m=Δlogπ−Δlogref; loss=softplus(−βm)",
+    "assumptions": "Một preference pair cố định. Policy gap và reference gap là differences của sequence log-probabilities với masks hợp lệ.",
+    "limit": "Loss thấp chưa chứng minh preference labels hoặc deployment ranking đúng.",
+    "controls": [
+      {
+        "key": "policy",
+        "label": "Policy pair log-ratio",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "reference",
+        "label": "Reference pair log-ratio",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 0
+      },
+      {
+        "key": "beta",
+        "label": "β",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "policy": 0.5,
+          "reference": 0,
+          "beta": 0.5
+        }
+      },
+      {
+        "label": "Policy pair log-ratio = 3",
+        "values": {
+          "policy": 3,
+          "reference": 0,
+          "beta": 0.5
+        }
+      }
+    ]
+  },
+  "ipo": {
+    "title": "IPO: finite target gap",
+    "question": "Dự đoán squared IPO residual.",
+    "formula": "loss=(gap−1/(2β))²",
+    "assumptions": "Gap là reference-relative pair log-ratio theo convention của bài. Target hữu hạn được đặt là 1/(2β) cho pair đang xét.",
+    "limit": "Population objective, finite estimator và data weighting vẫn là các layers riêng.",
+    "controls": [
+      {
+        "key": "gap",
+        "label": "Pair gap",
+        "type": "range",
+        "min": -4,
+        "max": 6,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "beta",
+        "label": "β",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "gap": 1,
+          "beta": 0.5
+        }
+      },
+      {
+        "label": "Pair gap = 6",
+        "values": {
+          "gap": 6,
+          "beta": 0.5
+        }
+      }
+    ]
+  },
+  "simpo": {
+    "title": "SimPO: mean log-prob gap và margin",
+    "question": "Dự đoán pair loss.",
+    "formula": "loss=softplus(−(β·mean_gap−γ))",
+    "assumptions": "Gap dùng trung bình log-probability trên response tokens. γ là margin được trừ riêng trong biểu thức β×gap−γ.",
+    "limit": "Không suy fixed-sum DPO và mean-score SimPO có cùng weighting/units.",
+    "controls": [
+      {
+        "key": "gap",
+        "label": "Mean log-prob gap",
+        "type": "range",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "beta",
+        "label": "β",
+        "type": "range",
+        "min": 0.1,
+        "max": 4,
+        "step": 0.1,
+        "value": 2
+      },
+      {
+        "key": "margin",
+        "label": "Margin γ",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "gap": 0.5,
+          "beta": 2,
+          "margin": 1
+        }
+      },
+      {
+        "label": "Mean log-prob gap = 2",
+        "values": {
+          "gap": 2,
+          "beta": 2,
+          "margin": 1
+        }
+      }
+    ]
+  },
+  "kto": {
+    "title": "KTO-style utility và saturation",
+    "question": "Dự đoán per-example loss 1−utility.",
+    "formula": "u=sigmoid(sign·β(logratio−z))",
+    "assumptions": "Reference point z được giữ cố định và class weight bằng 1. Label desirable dùng dấu +1, undesirable dùng dấu −1.",
+    "limit": "Không ước lượng actual KL proxy/weights hoặc optimize full KTO pipeline.",
+    "controls": [
+      {
+        "key": "ratio",
+        "label": "Policy/reference log-ratio",
+        "type": "range",
+        "min": -4,
+        "max": 4,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "z",
+        "label": "Fixed reference point z",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "beta",
+        "label": "β",
+        "type": "range",
+        "min": 0.1,
+        "max": 4,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "label",
+        "label": "Label",
+        "type": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": "Desirable"
+          },
+          {
+            "value": "-1",
+            "label": "Undesirable"
+          }
+        ],
+        "value": "1"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "ratio": 1,
+          "z": 0.5,
+          "beta": 1,
+          "label": "1"
+        }
+      },
+      {
+        "label": "Policy/reference log-ratio = 4",
+        "values": {
+          "ratio": 4,
+          "z": 0.5,
+          "beta": 1,
+          "label": "1"
+        }
+      }
+    ]
+  },
+  "bradley": {
+    "title": "Pair preferences không xác định score offset",
+    "question": "Dự đoán P(A được chọn thay B).",
+    "formula": "P(A>B)=sigmoid(rA−rB)",
+    "assumptions": "Bradley–Terry dùng sigmoid của score difference. Một offset chung được cộng vào cả hai scores.",
+    "limit": "Pair probability không tự là absolute utility hoặc confidence interval.",
+    "controls": [
+      {
+        "key": "a",
+        "label": "Raw score A",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "b",
+        "label": "Raw score B",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 0
+      },
+      {
+        "key": "offset",
+        "label": "Common score offset",
+        "type": "range",
+        "min": -5,
+        "max": 5,
+        "step": 0.5,
+        "value": 0
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "a": 1,
+          "b": 0,
+          "offset": 0
+        }
+      },
+      {
+        "label": "Raw score A = 3",
+        "values": {
+          "a": 3,
+          "b": 0,
+          "offset": 0
+        }
+      }
+    ]
+  },
+  "kl_gradient": {
+    "title": "Đổi KL direction, đổi gradient",
+    "question": "Dự đoán forward-KL logit gradient.",
+    "formula": "g_f=p−t; g_r=p(1−p)(logit p−logit t)",
+    "assumptions": "Student Bernoulli có p=σ(z), teacher có probability t cố định. Tính đạo hàm exact của hai KL directions theo student logit z.",
+    "limit": "Sampled OPD estimators còn có law/detach/prefix contracts ngoài toy.",
+    "controls": [
+      {
+        "key": "p",
+        "label": "Student p(A)",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.2
+      },
+      {
+        "key": "teacher",
+        "label": "Teacher t(A)",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.8
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "p": 0.2,
+          "teacher": 0.8
+        }
+      },
+      {
+        "label": "Student p(A) = 0.99",
+        "values": {
+          "p": 0.99,
+          "teacher": 0.8
+        }
+      }
+    ]
+  },
+  "masking": {
+    "title": "Packing: visibility khác loss mask",
+    "question": "Dự đoán số valid next-token targets trong pack.",
+    "formula": "IDs=[A,A,B,B]; shift tạo 3 targets",
+    "assumptions": "Pack có bốn positions [A,A,B,B]. Attention chỉ nhìn hiện tại/quá khứ; document isolation và boundary-loss flag được điều chỉnh độc lập.",
+    "limit": "Reset position IDs hoặc EOS không tự sửa attention/loss masks.",
+    "controls": [
+      {
+        "key": "query",
+        "label": "Query index",
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "value": 2
+      },
+      {
+        "key": "attention",
+        "label": "Attention",
+        "type": "select",
+        "options": [
+          {
+            "value": "global",
+            "label": "Global causal"
+          },
+          {
+            "value": "isolated",
+            "label": "Document-isolated causal"
+          }
+        ],
+        "value": "isolated"
+      },
+      {
+        "key": "boundary",
+        "label": "Supervise A1→B0?",
+        "type": "select",
+        "options": [
+          {
+            "value": "no",
+            "label": "Không"
+          },
+          {
+            "value": "yes",
+            "label": "Có"
+          }
+        ],
+        "value": "no"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Isolated attention, bỏ boundary label",
+        "values": {
+          "query": 2,
+          "attention": "isolated",
+          "boundary": "no"
+        }
+      },
+      {
+        "label": "Global attention, bỏ boundary label",
+        "values": {
+          "query": 2,
+          "attention": "global",
+          "boundary": "no"
+        }
+      }
+    ]
+  },
+  "reduction": {
+    "title": "Mean-of-means khác token mean",
+    "question": "Dự đoán global-token mean loss.",
+    "formula": "L_token=(nA·LA+nB·LB)/(nA+nB)",
+    "assumptions": "Hai sequences có nA/nB supervised tokens, mean losses LA/LB. LB=1 và mỗi target token có weight bằng 1.",
+    "limit": "Đây là reduction accounting; không so model quality từ losses khác targets.",
+    "controls": [
+      {
+        "key": "na",
+        "label": "Valid tokens A",
+        "type": "range",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "value": 2
+      },
+      {
+        "key": "nb",
+        "label": "Valid tokens B",
+        "type": "range",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "value": 8
+      },
+      {
+        "key": "loss",
+        "label": "Mean loss A",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "na": 2,
+          "nb": 8,
+          "loss": 0.5
+        }
+      },
+      {
+        "label": "Valid tokens A = 10",
+        "values": {
+          "na": 10,
+          "nb": 8,
+          "loss": 0.5
+        }
+      }
+    ]
+  },
+  "mixture": {
+    "title": "Document shares khác token shares",
+    "question": "Dự đoán token share của nguồn A.",
+    "formula": "share_A=qA·1000/(qA·1000+(1−qA)·100)",
+    "assumptions": "Mỗi document nguồn A dài 1.000 tokens, nguồn B dài 100 tokens. Mọi token đều được supervise; source share tính theo draws của documents.",
+    "limit": "Real chunking/filtering/packing phải đo realized shares, không chỉ mean lengths.",
+    "controls": [
+      {
+        "key": "share",
+        "label": "Document sampling P(A)",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.5
+      },
+      {
+        "key": "budget",
+        "label": "Consumed token budget",
+        "type": "range",
+        "min": 100,
+        "max": 3000,
+        "step": 100,
+        "value": 600
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "share": 0.5,
+          "budget": 600
+        }
+      },
+      {
+        "label": "Document sampling P(A) = 1",
+        "values": {
+          "share": 1,
+          "budget": 600
+        }
+      }
+    ]
+  },
+  "retention": {
+    "title": "Adaptation–retention tradeoff",
+    "question": "Dự đoán old loss tại mixed optimum.",
+    "formula": "L_old=θ²/2; L_new=(θ−2)²/2; θ*=2α",
+    "assumptions": "Một parameter θ dùng chung cho hai quadratic losses. Tính nghiệm tối ưu chính xác của weighted sum, với α là weight của task mới.",
+    "limit": "Không phải forgetting curve của LLM hoặc retention certificate.",
+    "controls": [
+      {
+        "key": "alpha",
+        "label": "Weight new objective α",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.75
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "alpha": 0.75
+        }
+      },
+      {
+        "label": "Weight new objective α = 1",
+        "values": {
+          "alpha": 1
+        }
+      }
+    ]
+  },
+  "coverage": {
+    "title": "Hai worlds phù hợp cùng logged data",
+    "question": "Dự đoán worst-world expected reward.",
+    "formula": "Logged action A always0; B=+1 hoặc−1",
+    "assumptions": "Logged data chỉ chứa action A với reward 0. Candidate policy chọn unseen action B với xác suất x; reward B có thể là +1 hoặc −1.",
+    "limit": "Không thể biết world thật chỉ từ A-only rows; đây là identification example.",
+    "controls": [
+      {
+        "key": "policy",
+        "label": "Policy P(B)",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Chỉ chọn action đã thấy",
+        "values": {
+          "policy": 0
+        }
+      },
+      {
+        "label": "Một nửa mass chưa có evidence",
+        "values": {
+          "policy": 0.5
+        }
+      }
+    ]
+  },
+  "cql": {
+    "title": "Conservative penalty không có oracle OOD flag",
+    "question": "Dự đoán penalty-gradient theo Q1.",
+    "formula": "g=α(softmax(Q)−β_data)",
+    "assumptions": "Ba Q-scores [1,q₁,0], data frequencies [b,1−b,0]. Chỉ tính conservative penalty với temperature 1; chưa có TD loss.",
+    "limit": "Sign có thể kéo cả observed actions xuống; không suy true value lower bound.",
+    "controls": [
+      {
+        "key": "q",
+        "label": "Score Q1",
+        "type": "range",
+        "min": -2,
+        "max": 5,
+        "step": 0.1,
+        "value": 4
+      },
+      {
+        "key": "alpha",
+        "label": "Penalty α",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "frequency",
+        "label": "Data frequency action0",
+        "type": "range",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Q₁ cao, action 1 chưa có data",
+        "values": {
+          "q": 4,
+          "alpha": 1,
+          "frequency": 1
+        }
+      },
+      {
+        "label": "Q₁ thấp, action 1 có data",
+        "values": {
+          "q": -2,
+          "alpha": 1,
+          "frequency": 0.1
+        }
+      }
+    ]
+  },
+  "expectile": {
+    "title": "Expectile không phải quantile",
+    "question": "Dự đoán expectile của phân phối hai điểm 0/M.",
+    "formula": "m=τpM/(τp+(1−τ)(1−p))",
+    "assumptions": "Biến X nhận 0 hoặc M: P(X=M)=p, P(X=0)=1−p. Fit một scalar expectile tại τ≥0,5.",
+    "limit": "Range property của finite scalar law không chặn neural V ở unseen states.",
+    "controls": [
+      {
+        "key": "m",
+        "label": "High value M",
+        "type": "range",
+        "min": 1,
+        "max": 10,
+        "step": 0.5,
+        "value": 2
+      },
+      {
+        "key": "p",
+        "label": "P(high)",
+        "type": "range",
+        "min": 0.1,
+        "max": 0.9,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "tau",
+        "label": "Expectile τ",
+        "type": "range",
+        "min": 0.5,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.8
+      }
+    ],
+    "presets": [
+      {
+        "label": "τ=0,5: trùng mean",
+        "values": {
+          "m": 2,
+          "p": 0.5,
+          "tau": 0.5
+        }
+      },
+      {
+        "label": "τ=0,9: upper expectile",
+        "values": {
+          "m": 2,
+          "p": 0.5,
+          "tau": 0.9
+        }
+      }
+    ]
+  },
+  "stability": {
+    "title": "Stable eigenvalues vẫn có thể tăng tạm thời",
+    "question": "Dự đoán norm error sau n bước.",
+    "formula": "M=[[1−η,ηh],[0,1−η]]; δ0=(0,1)",
+    "assumptions": "Hệ tuyến tính hai chiều có matrix M cố định và sai số ban đầu δ₀=(0,1). Tính Mⁿδ₀ bằng công thức đóng.",
+    "limit": "ρ=1 là boundary cần xét Jordan/forcing; local theory không certify whole training.",
+    "controls": [
+      {
+        "key": "eta",
+        "label": "Step η",
+        "type": "range",
+        "min": 0.05,
+        "max": 2.5,
+        "step": 0.05,
+        "value": 0.1
+      },
+      {
+        "key": "coupling",
+        "label": "Off-diagonal coupling h",
+        "type": "range",
+        "min": 0,
+        "max": 10,
+        "step": 0.5,
+        "value": 10
+      },
+      {
+        "key": "n",
+        "label": "Step n",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Transient growth",
+        "values": {
+          "eta": 0.1,
+          "coupling": 10,
+          "n": 1
+        }
+      },
+      {
+        "label": "Step bất ổn",
+        "values": {
+          "eta": 2.2,
+          "coupling": 10,
+          "n": 10
+        }
+      }
+    ]
+  },
+  "resampling": {
+    "title": "Giữ rows, đổi conditional outcomes",
+    "question": "Dự đoán mean reward sau resampling.",
+    "formula": "q(+1)=w/(w+1); E_q[R]=(w−1)/(w+1)",
+    "assumptions": "Reward ban đầu bằng +1 hoặc −1, mỗi giá trị có xác suất 1/2. Positive outcomes có priority w, negative outcomes có priority 1.",
+    "limit": "Positive row support không giữ conditional reward law hay deployment safety.",
+    "controls": [
+      {
+        "key": "weight",
+        "label": "Weight outcome +1",
+        "type": "range",
+        "min": 1,
+        "max": 10,
+        "step": 0.5,
+        "value": 9
+      }
+    ],
+    "presets": [
+      {
+        "label": "Uniform",
+        "values": {
+          "weight": 1
+        }
+      },
+      {
+        "label": "Outcome selection",
+        "values": {
+          "weight": 9
+        }
+      }
+    ]
+  },
+  "model_bias": {
+    "title": "Model return và uncertainty proxy",
+    "question": "Dự đoán true value của action planner chọn.",
+    "formula": "Value=10·P(good); penalized=model_value−10·error",
+    "assumptions": "Action A có true/model value đều bằng 6. Action B có reward 10 khi thành công, 0 khi thất bại; true và model success probabilities được cho riêng.",
+    "limit": "Oracle error là thông tin được cho trong toy; ensemble proxy không tự là bound.",
+    "controls": [
+      {
+        "key": "truth",
+        "label": "True B probability",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.1
+      },
+      {
+        "key": "model",
+        "label": "Model B probability",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.9
+      },
+      {
+        "key": "proxy",
+        "label": "Error proxy",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.05
+      },
+      {
+        "key": "mode",
+        "label": "Penalty error",
+        "type": "select",
+        "options": [
+          {
+            "value": "proxy",
+            "label": "Dùng proxy"
+          },
+          {
+            "value": "oracle",
+            "label": "Dùng actual error của toy"
+          }
+        ],
+        "value": "proxy"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Proxy đánh giá thấp lỗi",
+        "values": {
+          "truth": 0.1,
+          "model": 0.9,
+          "proxy": 0.05,
+          "mode": "proxy"
+        }
+      },
+      {
+        "label": "Biết actual error của toy",
+        "values": {
+          "truth": 0.1,
+          "model": 0.9,
+          "proxy": 0.05,
+          "mode": "oracle"
+        }
+      }
+    ]
+  },
+  "return_conditioning": {
+    "title": "Condition vào success có thể chọn luck",
+    "question": "Dự đoán expected reward sau condition G=1.",
+    "formula": "Safe=.5; lottery=1 với p, else0",
+    "assumptions": "Behavior chọn safe/lottery mỗi action với xác suất 1/2. Safe luôn trả 0,5; lottery trả 1 với probability p, ngược lại trả 0.",
+    "limit": "Không suy mọi return-conditioned learner thất bại; phản ví dụ loại universal guarantee.",
+    "controls": [
+      {
+        "key": "success",
+        "label": "Lottery P(success)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Lottery kém safe",
+        "values": {
+          "success": 0.1
+        }
+      },
+      {
+        "label": "Lottery tốt hơn safe",
+        "values": {
+          "success": 0.9
+        }
+      }
+    ]
+  },
+  "rtg": {
+    "title": "Achieved RTG khác desired budget",
+    "question": "Dự đoán normalized return budget còn lại sau reward 1.",
+    "formula": "g_next=g−r/scale (undiscounted sum target)",
+    "assumptions": "Desired raw return budget là G. Dùng undiscounted sum và normalized target g=G/scale; sau đó nhận raw reward r=1.",
+    "limit": "Average-remaining-reward hoặc discounted target cần recurrence khác.",
+    "controls": [
+      {
+        "key": "budget",
+        "label": "Desired raw G",
+        "type": "range",
+        "min": 1,
+        "max": 10,
+        "step": 0.5,
+        "value": 8
+      },
+      {
+        "key": "scale",
+        "label": "Conditioning scale",
+        "type": "range",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "value": 10
+      }
+    ],
+    "presets": [
+      {
+        "label": "Scale = 1",
+        "values": {
+          "budget": 8,
+          "scale": 1
+        }
+      },
+      {
+        "label": "Scale = 10",
+        "values": {
+          "budget": 8,
+          "scale": 10
+        }
+      }
+    ]
+  },
+  "evidence": {
+    "title": "Point estimate chưa là retention evidence",
+    "question": "Dự đoán one-sided lower bound.",
+    "formula": "LB=Δ−1.645·SE; criterion LB>−margin",
+    "assumptions": "Giả sử estimator của difference Δ có Normal sampling law và standard error đã biết. Dùng one-sided lower bound 95% với procedure cố định.",
+    "limit": "Không thay selection/seed/dependence assumptions bằng một số SE tùy ý.",
+    "controls": [
+      {
+        "key": "delta",
+        "label": "Observed difference Δ",
+        "type": "range",
+        "min": -4,
+        "max": 5,
+        "step": 0.1,
+        "value": -0.5
+      },
+      {
+        "key": "se",
+        "label": "Known standard error",
+        "type": "range",
+        "min": 0.1,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "margin",
+        "label": "Noninferiority margin",
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "delta": -0.5,
+          "se": 1,
+          "margin": 1
+        }
+      },
+      {
+        "label": "Observed difference Δ = 5",
+        "values": {
+          "delta": 5,
+          "se": 1,
+          "margin": 1
+        }
+      }
+    ]
+  },
+  "cost": {
+    "title": "Nhiều workers có luôn nhanh hơn?",
+    "question": "Dự đoán total time trong cost model.",
+    "formula": "Time=20/c+h(c−1)+2",
+    "assumptions": "20 đơn vị work có thể chia đều cho c workers. Phần cố định tốn 2 đơn vị; mỗi worker thêm tạo overhead h.",
+    "limit": "Không phải benchmark hạ tầng hoặc scaling law của model được nêu trong bài.",
+    "controls": [
+      {
+        "key": "workers",
+        "label": "Workers c",
+        "type": "range",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "value": 4
+      },
+      {
+        "key": "overhead",
+        "label": "Overhead h",
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "workers": 4,
+          "overhead": 1
+        }
+      },
+      {
+        "label": "Workers c = 8",
+        "values": {
+          "workers": 8,
+          "overhead": 1
+        }
+      }
+    ]
+  },
+  "risk": {
+    "title": "Penalty coefficient chưa enforce cost budget",
+    "question": "Dự đoán expected cost.",
+    "formula": "Reward=1+2x; cost=.5x; utility=reward−η·cost",
+    "assumptions": "Ở đầu episode chọn safe/risky policy. Safe có (reward,cost)=(1,0), risky có (3;0,5). Constraint áp cho expected cost.",
+    "limit": "Không tương đương chance/pathwise guarantee hay neural dual convergence.",
+    "controls": [
+      {
+        "key": "mix",
+        "label": "Risky-policy probability x",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.3
+      },
+      {
+        "key": "budget",
+        "label": "Cost budget d",
+        "type": "range",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.01,
+        "value": 0.1
+      },
+      {
+        "key": "penalty",
+        "label": "Penalty η",
+        "type": "range",
+        "min": 0,
+        "max": 6,
+        "step": 0.2,
+        "value": 4
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "mix": 0.3,
+          "budget": 0.1,
+          "penalty": 4
+        }
+      },
+      {
+        "label": "Risky-policy probability x = 1",
+        "values": {
+          "mix": 1,
+          "budget": 0.1,
+          "penalty": 4
+        }
+      }
+    ]
+  },
+  "average_reward": {
+    "title": "Long-run gain và relative value",
+    "question": "Dự đoán stationary average reward.",
+    "formula": "d1=p01/(p01+p10); gain=3d1",
+    "assumptions": "Chain hai states có rewards 0 và 3, prior không ảnh hưởng stationary law. Hai transition probabilities đều dương; mỗi bước kéo dài như nhau.",
+    "limit": "Per-time rates đổi khi holding times khác; finite runs còn mixing uncertainty.",
+    "controls": [
+      {
+        "key": "forward",
+        "label": "P(0→1)",
+        "type": "range",
+        "min": 0.1,
+        "max": 0.9,
+        "step": 0.05,
+        "value": 0.2
+      },
+      {
+        "key": "back",
+        "label": "P(1→0)",
+        "type": "range",
+        "min": 0.1,
+        "max": 0.9,
+        "step": 0.05,
+        "value": 0.4
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "forward": 0.2,
+          "back": 0.4
+        }
+      },
+      {
+        "label": "P(0→1) = 0.9",
+        "values": {
+          "forward": 0.9,
+          "back": 0.4
+        }
+      }
+    ]
+  },
+  "diffusion": {
+    "title": "Thứ tự lộ tokens: AR và masked refinement",
+    "question": "Dự đoán số tokens đã lộ.",
+    "formula": "Visible prefix / selected reveal positions",
+    "assumptions": "Tám tokens đã được cho sẵn. Chỉ thay đổi thứ tự positions được lộ: từ trái sang phải hoặc theo một lịch masked cố định.",
+    "limit": "Tokens được cho trước, không gọi model; không đo generation quality hoặc speedup.",
+    "controls": [
+      {
+        "key": "step",
+        "label": "Số tokens mở",
+        "type": "range",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "value": 3
+      },
+      {
+        "key": "mode",
+        "label": "Order",
+        "type": "select",
+        "options": [
+          {
+            "value": "ar",
+            "label": "Trái→phải"
+          },
+          {
+            "value": "masked",
+            "label": "Thứ tự masked toy"
+          }
+        ],
+        "value": "masked"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "step": 3,
+          "mode": "masked"
+        }
+      },
+      {
+        "label": "Số tokens mở = 8",
+        "values": {
+          "step": 8,
+          "mode": "masked"
+        }
+      }
+    ]
+  },
+  "calibration": {
+    "title": "Confidence có khớp actual frequency?",
+    "question": "Dự đoán expected Brier score.",
+    "formula": "E[(p−Y)²]=q(1−p)²+(1−q)p²",
+    "assumptions": "Một binary forecaster luôn báo probability p. Population correctness frequency q do bạn đặt, không được ước lượng từ kết quả học của bạn.",
+    "limit": "Không đo actual mastery từ slider hoặc confidence tự báo.",
+    "controls": [
+      {
+        "key": "confidence",
+        "label": "Reported confidence p",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.9
+      },
+      {
+        "key": "accuracy",
+        "label": "Supplied actual frequency q",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.6
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "confidence": 0.9,
+          "accuracy": 0.6
+        }
+      },
+      {
+        "label": "Reported confidence p = 0.95",
+        "values": {
+          "confidence": 0.95,
+          "accuracy": 0.6
+        }
+      }
+    ]
+  },
+  "bestofn": {
+    "title": "Pass@k: density và coverage khác nhau",
+    "question": "Dự đoán average pass@k trong mixture toy.",
+    "formula": "pass@k=c(1−(1−p)^k)",
+    "assumptions": "Tỷ lệ c prompts thuộc nhóm có thể giải; mỗi attempt của nhóm này thành công độc lập với probability p. Nhóm còn lại có probability thành công 0. Pass@k chỉ đếm có ít nhất một attempt đúng, chưa mô phỏng cách selector nhận ra đáp án đó.",
+    "limit": "Không suy empirical ceiling cố định của mọi RLVR/model.",
+    "controls": [
+      {
+        "key": "coverage",
+        "label": "Solvable fraction c",
+        "type": "range",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.05,
+        "value": 0.7
+      },
+      {
+        "key": "success",
+        "label": "Conditional per-attempt p",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.2
+      },
+      {
+        "key": "k",
+        "label": "Attempts k",
+        "type": "range",
+        "min": 1,
+        "max": 64,
+        "step": 1,
+        "value": 8
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "coverage": 0.7,
+          "success": 0.2,
+          "k": 8
+        }
+      },
+      {
+        "label": "Solvable fraction c = 1",
+        "values": {
+          "coverage": 1,
+          "success": 0.2,
+          "k": 8
+        }
+      }
+    ]
+  },
+  "speculation": {
+    "title": "Exact speculative correction ở một step",
+    "question": "Dự đoán acceptance probability.",
+    "formula": "accept=Σ min(p_i,q_i)=1−TV(p,q)",
+    "assumptions": "Target p và proposal q là Bernoulli có cùng positive support. Tính acceptance và rejection correction chính xác cho một token.",
+    "limit": "Chưa mô phỏng multi-token scheduling, backend mismatch hoặc latency.",
+    "controls": [
+      {
+        "key": "p",
+        "label": "Target P(A)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.8
+      },
+      {
+        "key": "q",
+        "label": "Draft Q(A)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "p": 0.8,
+          "q": 0.2
+        }
+      },
+      {
+        "label": "Target P(A) = 0.95",
+        "values": {
+          "p": 0.95,
+          "q": 0.2
+        }
+      }
+    ]
+  },
+  "search": {
+    "title": "Greedy prefix không luôn là best sequence",
+    "question": "Dự đoán best complete-sequence probability.",
+    "formula": "P(AA)=pA·p(A|A); P(BB)=(1−pA)·p(B|B)",
+    "assumptions": "Cây có depth 2, mọi sequence dài hai tokens, không có EOS. Continuation probabilities được chọn đều ≥0,5 nên AA/BB là best paths sau mỗi prefix.",
+    "limit": "Không là best-task-reward guarantee hoặc universal beam-search ranking.",
+    "controls": [
+      {
+        "key": "root",
+        "label": "Root P(A)",
+        "type": "range",
+        "min": 0.1,
+        "max": 0.9,
+        "step": 0.05,
+        "value": 0.6
+      },
+      {
+        "key": "a",
+        "label": "Best continuation after A",
+        "type": "range",
+        "min": 0.5,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.51
+      },
+      {
+        "key": "b",
+        "label": "Best continuation after B",
+        "type": "range",
+        "min": 0.5,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.99
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "root": 0.6,
+          "a": 0.51,
+          "b": 0.99
+        }
+      },
+      {
+        "label": "Root P(A) = 0.9",
+        "values": {
+          "root": 0.9,
+          "a": 0.51,
+          "b": 0.99
+        }
+      }
+    ]
+  },
+  "kmeans": {
+    "title": "Một Lloyd update làm gì?",
+    "question": "Dự đoán sum of squared distances sau một update.",
+    "formula": "Assign nearest center → update conditional means",
+    "assumptions": "Bốn points [0,2,8,10]. Tie khi gán cluster chọn center 0; cluster rỗng giữ center cũ. Sau assignment, cập nhật centroid bằng mean.",
+    "limit": "Một bước không chứng minh global optimum hoặc semantic clusters đúng.",
+    "controls": [
+      {
+        "key": "a",
+        "label": "Center0",
+        "type": "range",
+        "min": -2,
+        "max": 6,
+        "step": 0.5,
+        "value": 0
+      },
+      {
+        "key": "b",
+        "label": "Center1",
+        "type": "range",
+        "min": 4,
+        "max": 12,
+        "step": 0.5,
+        "value": 8
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "a": 0,
+          "b": 8
+        }
+      },
+      {
+        "label": "Center0 = 6",
+        "values": {
+          "a": 6,
+          "b": 8
+        }
+      }
+    ]
+  },
+  "em": {
+    "title": "Responsibilities trong Gaussian mixture",
+    "question": "Dự đoán responsibility component1.",
+    "formula": "r1=w1·N(x;−1,1)/Σw_j·N(x;μ_j,1)",
+    "assumptions": "Hai Gaussian components có means −1/+1 và variances đều bằng 1. Một observation x; chỉ làm E-step với parameters cố định.",
+    "limit": "Chưa cập nhật parameters, chưa certify global likelihood optimum.",
+    "controls": [
+      {
+        "key": "x",
+        "label": "Observation x",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 0
+      },
+      {
+        "key": "weight",
+        "label": "Mixture weight component1",
+        "type": "range",
+        "min": 0.1,
+        "max": 0.9,
+        "step": 0.05,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "x": 0,
+          "weight": 0.5
+        }
+      },
+      {
+        "label": "Observation x = 3",
+        "values": {
+          "x": 3,
+          "weight": 0.5
+        }
+      }
+    ]
+  },
+  "hmm": {
+    "title": "Filtering, marginal mode và Viterbi path",
+    "question": "Dự đoán P(state cuối=1 | observations A,B).",
+    "formula": "Sum over4 hidden paths; argmax path là bài toán khác",
+    "assumptions": "Hai hidden states có prior (0,5;0,5), symmetric transition persistence và emissions do bạn chọn. Quan sát sequence A rồi B.",
+    "limit": "Forward posterior khác independent per-time labels và joint MAP path.",
+    "controls": [
+      {
+        "key": "stay",
+        "label": "P(stay same state)",
+        "type": "range",
+        "min": 0.5,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.9
+      },
+      {
+        "key": "emit0",
+        "label": "P(A|state0)",
+        "type": "range",
+        "min": 0.5,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.8
+      },
+      {
+        "key": "emit1",
+        "label": "P(A|state1)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.5,
+        "step": 0.05,
+        "value": 0.2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "stay": 0.9,
+          "emit0": 0.8,
+          "emit1": 0.2
+        }
+      },
+      {
+        "label": "P(stay same state) = 0.99",
+        "values": {
+          "stay": 0.99,
+          "emit0": 0.8,
+          "emit1": 0.2
+        }
+      }
+    ]
+  },
+  "bpe": {
+    "title": "Đọc từng merge của một BPE toy",
+    "question": "Dự đoán tổng số tokens trong corpus, có tính word frequencies.",
+    "formula": "Đếm adjacent pairs → merge highest-frequency pair",
+    "assumptions": "Corpus có abab×2, aba×1 và bab×1. Đếm weighted adjacent pairs; tie chọn theo lexicographic order; mỗi merge từ trái sang phải, không chồng lấp.",
+    "limit": "Đây không phải tokenizer/vocabulary của một model thực.",
+    "controls": [
+      {
+        "key": "merges",
+        "label": "Số merge steps",
+        "type": "range",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "merges": 1
+        }
+      },
+      {
+        "label": "Số merge steps = 4",
+        "values": {
+          "merges": 4
+        }
+      }
+    ]
+  },
+  "unicode": {
+    "title": "Text, code points và UTF-8 bytes",
+    "question": "Dự đoán số UTF-8 bytes sau normalization.",
+    "formula": "Text → normalization → code units/points/bytes",
+    "assumptions": "Ba chuỗi mẫu: é, e cộng combining acute accent, và emoji người dùng máy tính. Đếm representation trước/sau normalization đã chọn.",
+    "limit": "Không suy tokenizer IDs/counts chỉ từ bytes hoặc grapheme counts.",
+    "controls": [
+      {
+        "key": "text",
+        "label": "Sample",
+        "type": "select",
+        "options": [
+          {
+            "value": "composed",
+            "label": "é · precomposed"
+          },
+          {
+            "value": "decomposed",
+            "label": "e + combining acute"
+          },
+          {
+            "value": "emoji",
+            "label": "👩‍💻 · ZWJ sequence"
+          }
+        ],
+        "value": "decomposed"
+      },
+      {
+        "key": "norm",
+        "label": "Normalization",
+        "type": "select",
+        "options": [
+          {
+            "value": "none",
+            "label": "Giữ nguyên"
+          },
+          {
+            "value": "NFC",
+            "label": "NFC"
+          },
+          {
+            "value": "NFD",
+            "label": "NFD"
+          }
+        ],
+        "value": "NFC"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "text": "decomposed",
+          "norm": "NFC"
+        }
+      },
+      {
+        "label": "Sample = 👩‍💻 · ZWJ sequence",
+        "values": {
+          "text": "emoji",
+          "norm": "NFC"
+        }
+      }
+    ]
+  },
+  "density": {
+    "title": "Differential entropy phụ thuộc units",
+    "question": "Dự đoán h(cX), nats.",
+    "formula": "h(cX)=h(X)+log|c|",
+    "assumptions": "X có phân phối Normal(0,σ²), scale c>0. Khi so KL, reference Normal(0,1) cũng được biến đổi bởi cùng scale c.",
+    "limit": "Density value/entropy không là probability của một exact point.",
+    "controls": [
+      {
+        "key": "sigma",
+        "label": "σ",
+        "type": "range",
+        "min": 0.05,
+        "max": 3,
+        "step": 0.05,
+        "value": 1
+      },
+      {
+        "key": "scale",
+        "label": "Unit scale c",
+        "type": "range",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "value": 2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "sigma": 1,
+          "scale": 2
+        }
+      },
+      {
+        "label": "σ = 3",
+        "values": {
+          "sigma": 3,
+          "scale": 2
+        }
+      }
+    ]
+  },
+  "policy_gradient": {
+    "title": "Baseline cancellation và selection",
+    "question": "Dự đoán score-function expectation.",
+    "formula": "E[(R−b)(A−p)]; R=1[A]",
+    "assumptions": "Action A là Bernoulli với p=σ(z), reward R=A. Baseline b cố định và không phụ thuộc action. Outcome mask không renormalize expectation.",
+    "limit": "Action-dependent filtering có thể phá cancellation; chưa là full trajectory objective.",
+    "controls": [
+      {
+        "key": "p",
+        "label": "Policy P(A=1)",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "value": 0.5
+      },
+      {
+        "key": "baseline",
+        "label": "Baseline b",
+        "type": "range",
+        "min": -1,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "mask",
+        "label": "Giữ samples",
+        "type": "select",
+        "options": [
+          {
+            "value": "all",
+            "label": "Mọi actions"
+          },
+          {
+            "value": "positive",
+            "label": "Chỉ A=1"
+          }
+        ],
+        "value": "all"
+      }
+    ],
+    "presets": [
+      {
+        "label": "Không filter",
+        "values": {
+          "p": 0.5,
+          "baseline": 1,
+          "mask": "all"
+        }
+      },
+      {
+        "label": "Chỉ giữ action1",
+        "values": {
+          "p": 0.5,
+          "baseline": 1,
+          "mask": "positive"
+        }
+      }
+    ]
+  },
+  "shaping": {
+    "title": "Potential shaping và boundary term",
+    "question": "Dự đoán shaped discounted return.",
+    "formula": "G_shaped=G−Φ0+γ²ΦT",
+    "assumptions": "Một path có hai rewards [1,2], γ=0,9. State potentials ở đầu, giữa và cuối path do bạn đặt.",
+    "limit": "Policy invariance còn cần terminal/horizon/bounded-potential conditions.",
+    "controls": [
+      {
+        "key": "start",
+        "label": "Φ0",
+        "type": "range",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "middle",
+        "label": "Φ1",
+        "type": "range",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "value": 0.5
+      },
+      {
+        "key": "terminal",
+        "label": "ΦT",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "value": 0
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "start": 1,
+          "middle": 0.5,
+          "terminal": 0
+        }
+      },
+      {
+        "label": "Φ0 = 2",
+        "values": {
+          "start": 2,
+          "middle": 0.5,
+          "terminal": 0
+        }
+      }
+    ]
+  },
+  "doubleq": {
+    "title": "Action selection khác target evaluation",
+    "question": "Dự đoán Double-DQN-style target, reward0.",
+    "formula": "argmax Q_online → evaluate Q_target at that action",
+    "assumptions": "Q_online=[gap,0], Q_target=[a,b], reward r=0, γ=0,9. Tie khi argmax online chọn action 0.",
+    "limit": "Toy không chứng minh bias giảm cho mọi correlated estimators.",
+    "controls": [
+      {
+        "key": "gap",
+        "label": "Online Q gap",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "a",
+        "label": "Target Q action0",
+        "type": "range",
+        "min": -1,
+        "max": 5,
+        "step": 0.1,
+        "value": 1
+      },
+      {
+        "key": "b",
+        "label": "Target Q action1",
+        "type": "range",
+        "min": -1,
+        "max": 5,
+        "step": 0.1,
+        "value": 4
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "gap": 1,
+          "a": 1,
+          "b": 4
+        }
+      },
+      {
+        "label": "Online Q gap = 3",
+        "values": {
+          "gap": 3,
+          "a": 1,
+          "b": 4
+        }
+      }
+    ]
+  },
+  "interaction": {
+    "title": "Component gains có cộng đơn giản?",
+    "question": "Dự đoán interaction contrast.",
+    "formula": "interaction=AB−A−B+base",
+    "assumptions": "Bốn scores giả định cùng evaluation protocol: baseline=40, A=50, B=60, A+B=70+δ.",
+    "limit": "Không là causal mechanism hoặc compute-efficiency evidence khi budgets/search khác.",
+    "controls": [
+      {
+        "key": "interaction",
+        "label": "Interaction δ",
+        "type": "range",
+        "min": -10,
+        "max": 10,
+        "step": 1,
+        "value": -2
+      }
+    ],
+    "presets": [
+      {
+        "label": "Cấu hình ban đầu",
+        "values": {
+          "interaction": -2
+        }
+      },
+      {
+        "label": "Interaction δ = 10",
+        "values": {
+          "interaction": 10
+        }
+      }
+    ]
+  },
+  "numerics": {
+    "title": "Softmax ổn định khi logits lớn",
+    "question": "Dự đoán stable probability của token B.",
+    "formula": "softmax(z)=softmax(z−max(z))",
+    "assumptions": "Ba logits [shift,shift+d,shift−1], T=1; JavaScript Number (IEEE-754 binary64).",
+    "limit": "Đây là overflow của phép exp trong binary64, không mô phỏng đầy đủ FP16/BF16/FP8 training.",
+    "controls": [
+      {
+        "key": "shift",
+        "label": "Common logit shift",
+        "type": "range",
+        "min": 0,
+        "max": 1000,
+        "step": 10,
+        "value": 0
+      },
+      {
+        "key": "d",
+        "label": "Relative logit B",
+        "type": "range",
+        "min": -3,
+        "max": 3,
+        "step": 0.1,
+        "value": 1
+      }
+    ],
+    "presets": [
+      {
+        "label": "Logits vừa phải",
+        "values": {
+          "shift": 0,
+          "d": 1
+        }
+      },
+      {
+        "label": "Overflow exp trực tiếp",
+        "values": {
+          "shift": 1000,
+          "d": 1
+        }
+      }
+    ]
+  }
+}

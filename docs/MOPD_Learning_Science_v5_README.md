@@ -4,7 +4,7 @@
 
 - Giữ các bài học AI/RL, Learning Studio v4, quiz, visualizations và GPU Labs.
 - Thêm chương **LS — Learning Science for AI Researchers**, gồm 12 phần lớn, case study phương pháp giảng dạy, 5 quiz và 12 nguồn trực tiếp trong website.
-- Website hiện có **269 mục điều hướng**, gồm **267 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
+- Website hiện có **272 mục điều hướng**, gồm **270 trang nội dung** và hai mục chào mừng/glossary; các trang nội dung được cấu hình dùng Preflight, Scaffolding, Pause & Predict, Learning Studio v4 và Delayed Review.
 - **Guided / Mixed / Independent:** mỗi mức làm hiện phần hướng dẫn phù hợp, trích từ learning objectives và đoạn giải thích của chính bài học.
 - **Spaced Review Hub:** nhắc các bài đã được đặt lịch 1–3–7–14–30 ngày (heuristic), ghi lại các vòng thực hành và xuất JSON.
 - **Metacognitive calibration:** lưu dự đoán ban đầu và độ tự tin tự báo cáo để so sánh về sau.
@@ -17,7 +17,7 @@
   tabular control, DQN/Double DQN, actor–critic/GAE, continuous control/TD3/SAC,
   POMDP, reward shaping và RL evaluation/IS.
 - Mỗi bài có ví dụ NumPy có numerical assertions, 3 quiz và Learning Studio theo chủ đề.
-- Bộ đếm hiện dùng 265 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, MT1–MT6, R1–R17, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3, SY1–SY2 và RF1–RF2.
+- Bộ đếm hiện dùng 268 bài có quiz sau khi đăng ký đầy đủ chương; đã bao gồm HS/LS, MT1–MT6, O1–O9, R1–R17, VR1–VR6, HF1–HF7, KD1–KD6, PG1–PG5, DP1–DP5, IP1–IP2, SP1–SP2, KT1–KT2, RM1–RM6, TF1–TF3, SF1–SF4, TK1–TK3, EM1–EM3, LA1–LA3, PB1–PB3, CA1–CA3, OP1–OP3, BP1–BP3, NM1–NM3, AT1–AT3, PE1–PE2, KV1–KV3, SD1–SD8, IT1–IT9, MC1, ST1, LM1–LM2, GR1–GR3, OD1–OD3, KL1–KL3, TM1–TM3, MI1–MI3, CS1–CS2, NE1–NE2, DS1–DS2, KC1–KC3, SY1–SY2 và RF1–RF2.
 - Xem [bản rà soát và danh mục nguồn gốc](RL_FUNDAMENTALS_AUDIT.md),
   [cách build/test local](LOCAL_DEVELOPMENT.md).
 
@@ -184,3 +184,12 @@ Thêm sáu bài sau F8 về stage/objective, data mixtures, continuation/retenti
 ## Frameworks ở đầu chương
 
 Danh mục 118 projects được phân vào 69 điểm mở đầu, phủ Chương 1–11 và 62 nhóm điều hướng. Mỗi nơi có 3–4 starting points và danh sách mở rộng theo vai trò, gồm LLM RL trainers, serving/rollout, agent environments/evaluators, SFT/pretraining, toán/ML và research references. Counts bài/quiz giữ nguyên. [Danh mục đầy đủ](FRAMEWORK_MAP_V5.md).
+
+## Offline RL · O1–O9
+
+Làm sâu O1–O6 và thêm O7–O9: constraints, model uncertainty và return-conditioned learning. Có 84 field edits, 10 diagram edits, 30 quiz cũ được sửa, 36 quiz mới, 27 studio prompts và 9 worksheets. Snapshot có 272 navigation/270 content/268 quiz-bearing lessons, 311 embedded Python, 28 GPU scripts và 189 standalone labs. Chỉ build/kiểm tĩnh; không chạy tests/labs/browser/simulator/model. [Báo cáo](OFFLINE_RL_FOUNDATIONS_AUDIT.md).
+
+
+## Thử để hiểu trong 270 trang nội dung
+
+Có 282 khối tương tác dùng 65 mô hình hữu hạn: prediction feedback, sliders/selects, presets, phép tính từng bước, biểu đồ và bảng so sánh với cấu hình A đã ghim. O1–O9 có 21 khối. Phần thực hành không đánh dấu quiz hoặc mastery; giữ nguyên 268 progress IDs. [Hướng dẫn và phạm vi xác minh](INTERACTIVE_LABS_V5.md).

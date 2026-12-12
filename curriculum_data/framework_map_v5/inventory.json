@@ -1,9 +1,9 @@
 {
-  "snapshot": "v5-framework-map-2026-12-11",
+  "snapshot": "v5-offline-rl-foundations-2026-12-12",
   "unique_projects": 118,
   "chapter_entry_panels": 69,
   "navigation_groups": 62,
-  "project_mentions": 918,
+  "project_mentions": 920,
   "min_projects_per_panel": 6,
   "max_projects_per_panel": 24,
   "primary_choices_per_panel": "3–4",
@@ -20,13 +20,14 @@
     "10",
     "11"
   ],
-  "navigation_entries": 269,
-  "content_pages": 267,
-  "quiz_lessons": 265,
-  "embedded_python_examples": 302,
+  "navigation_entries": 272,
+  "content_pages": 270,
+  "quiz_lessons": 268,
+  "embedded_python_examples": 311,
   "embedded_gpu_scripts": 28,
-  "standalone_lab_scripts": 180,
+  "standalone_lab_scripts": 189,
   "original_lesson_blocks_preserved": true,
   "new_lessons": 0,
-  "new_quiz_questions": 0
+  "new_quiz_questions": 0,
+  "scope_update": "Offline RL panel expanded to O1–O9; framework stage still only adds entry panels."
 }

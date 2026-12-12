@@ -1261,7 +1261,7 @@
     "title": "Nền tảng · Học tăng cường (RL)"
   },
   "orl-intro": {
-    "focus": "Offline RL: dataset coverage, behavior policy và held-out environment evaluation.",
+    "focus": "Offline RL O1–O9: dataset/coverage, BC/CQL/IQL, policy constraints, model uncertainty và outcome-conditioned learning; giữ evaluation protocol rõ.",
     "primary": [
       "d3rlpy",
       "minari",
@@ -1284,9 +1284,16 @@
           "mlflow",
           "wandb"
         ]
+      },
+      {
+        "title": "Models và sequence policies",
+        "projects": [
+          "transformers",
+          "datasets"
+        ]
       }
     ],
-    "project_count": 10,
+    "project_count": 12,
     "chapter_code": "O1",
     "title": "Giai đoạn 3 · Offline RL"
   },

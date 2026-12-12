@@ -1,0 +1,55 @@
+/* Scope all teaching-lab styles to avoid altering existing lesson widgets. */
+.clab{margin:28px 0;padding:22px;border:1px solid var(--halo);border-radius:14px;background:var(--surface);color:var(--text);overflow-wrap:anywhere}
+.clab .clab-kicker{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--halo);margin:0 0 10px}
+.clab h3{margin:0 0 12px;font-size:21px;color:var(--text)}
+.clab h4{font-size:15px;margin:22px 0 10px;color:var(--text)}
+.clab .clab-lens{color:var(--text);font-size:14px;line-height:1.8}
+.clab .clab-formula{padding:12px;border-radius:8px;background:var(--surface-2);font:13px/1.7 var(--f-mono);white-space:normal}
+.clab button,.clab select,.clab input[type=text]{font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:9px 11px;min-height:40px;max-width:100%}
+.clab button{cursor:pointer;font-size:12px;line-height:1.4;white-space:normal}
+.clab button:hover{border-color:var(--halo);background:var(--surface-3)}
+.clab button:disabled{opacity:.55;cursor:default}
+.clab button:focus-visible,.clab input:focus-visible,.clab select:focus-visible,.clab summary:focus-visible{outline:3px solid var(--halo);outline-offset:3px}
+.clab .clab-presets,.clab .clab-actions,.clab .clab-step-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.clab .clab-presets>span{font-size:12px;color:var(--text-dim)}
+.clab .clab-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin:18px 0}
+.clab .clab-control{min-width:0;display:flex;flex-direction:column;gap:8px}
+.clab label{display:block;font-size:13px;font-weight:600;color:var(--text)}
+.clab output{font-family:var(--f-mono);color:var(--halo);margin-left:6px}
+.clab input[type=range]{width:100%;min-height:32px;accent-color:var(--halo);margin:0}
+.clab select{width:100%;font-size:13px}
+.clab .clab-predict{padding-top:14px;border-top:1px solid var(--line)}
+.clab .clab-predict>div{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:10px 0}
+.clab .clab-predict input{width:170px;flex:1 1 150px;min-width:0}
+.clab small,.clab .clab-pin-note{color:var(--text-dim);font-size:12px;line-height:1.6}
+.clab .clab-feedback{color:var(--text);font-size:13px;line-height:1.7;min-height:1.5em}
+.clab .clab-table-wrap{overflow-x:auto;width:100%;margin:16px 0}
+.clab table{width:100%;border-collapse:collapse;font-size:12px;table-layout:auto}
+.clab caption{text-align:left;font-weight:700;color:var(--text);padding:8px 0}
+.clab th,.clab td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:normal}
+.clab th{font-weight:600;color:var(--text)}
+.clab td{font-family:var(--f-mono);font-size:12px}
+.clab .clab-chart{padding:14px 0;margin:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.clab .clab-bar-row{display:grid;grid-template-columns:minmax(85px,1fr) minmax(70px,2fr) minmax(55px,.7fr);gap:10px;align-items:center;margin:12px 0;font-size:12px}
+.clab .clab-bar-row b{font:12px var(--f-mono);text-align:right}
+.clab .clab-bar-track{position:relative;height:17px;background:var(--surface-2);border-radius:3px}
+.clab .clab-bar{position:absolute;top:3px;height:11px;background:var(--halo);border-radius:2px}
+.clab .clab-negative{background:var(--dsk)}
+.clab .clab-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--text-dim)}
+.clab .clab-steps{margin:10px 0;padding-left:24px;font-size:13px}
+.clab .clab-steps li{padding:6px 0 6px 5px}
+.clab .clab-steps p{font:12px/1.8 var(--f-mono);margin:7px 0;color:var(--text-dim)}
+.clab .clab-explanation{font-size:14px;line-height:1.8;border-left:3px solid var(--halo);padding:6px 0 6px 14px}
+.clab .clab-reflect{font-size:13px;color:var(--text-dim);line-height:1.8}
+.clab .clab-scope{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;font-size:12px;color:var(--text-dim)}
+.clab .clab-scope summary{cursor:pointer;min-height:32px;color:var(--text);font-weight:600}
+.clab .clab-scope p{font-size:12px;line-height:1.8;margin:10px 0}
+.clab [hidden]{display:none!important}
+@media(max-width:480px){.clab{padding:16px 12px}.clab h3{font-size:19px}.clab .clab-bar-row{gap:6px;grid-template-columns:minmax(75px,1fr) minmax(55px,1fr) minmax(52px,.7fr)}.clab .clab-actions button{flex:1 1 135px}.clab th,.clab td{padding:8px 5px}}
+.clab .clab-assumptions{font-size:12px;line-height:1.8;color:var(--text-dim)}
+.clab-jump{margin:18px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.clab-jump strong{font-size:12px;margin-right:4px;color:var(--text)}
+.clab-jump button{font:12px/1.5 var(--f-body);border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.clab-jump button:hover{border-color:var(--halo)}
+.clab-jump button:focus-visible{outline:3px solid var(--halo);outline-offset:3px}
+.clab h3[id]{scroll-margin-top:85px}

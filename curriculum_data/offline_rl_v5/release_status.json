@@ -1,0 +1,11 @@
+{
+  "snapshot": "v5-offline-rl-foundations-2026-12-12",
+  "html_sha256": "ffbbca06e353e477b3b731fdcc63b08277ef9aab87cc410d836330a918cecf44",
+  "validation": "HTML built. Source/embedded Python parsed and inline-JS syntax checked; lesson/heading IDs, answer indices, source links, payload/stage ordering and authoring inventories checked statically.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "model_execution": "NOT_RUN",
+  "simulator_execution": "NOT_RUN",
+  "superseded_by": "v5-interactive-labs-2026-12-12"
+}

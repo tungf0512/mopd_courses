@@ -1,0 +1,368 @@
+{
+  "refs": {
+    "orl-intro": [
+      [
+        "Levine et al. · Offline RL Tutorial, §2–5 (selected sections)",
+        "https://arxiv.org/html/2005.01643"
+      ],
+      [
+        "Fu et al. · D4RL benchmark context (2020)",
+        "https://arxiv.org/abs/2004.07219"
+      ],
+      [
+        "Minari · dataset episode/storage semantics",
+        "https://minari.farama.org/"
+      ],
+      [
+        "Gymnasium · Handling Time Limits",
+        "https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/"
+      ]
+    ],
+    "orl-bc": [
+      [
+        "Fujimoto & Gu · TD3+BC (2021)",
+        "https://arxiv.org/abs/2106.06860"
+      ],
+      [
+        "TD3_BC.py · actor coefficient/critic targets, official code",
+        "https://github.com/sfujim/TD3_BC/blob/main/TD3_BC.py"
+      ],
+      [
+        "Peng et al. · Advantage-Weighted Regression",
+        "https://arxiv.org/abs/1910.00177"
+      ],
+      [
+        "Ross et al. · DAgger, assumptions and expert-query protocol",
+        "https://proceedings.mlr.press/v15/ross11a.html"
+      ]
+    ],
+    "orl-cql": [
+      [
+        "Kumar et al. · CQL, fixed-policy bounds and CQL-H",
+        "https://arxiv.org/html/2006.04779"
+      ],
+      [
+        "Nakamoto et al. · Cal-QL, offline-to-online initialization",
+        "https://arxiv.org/html/2303.05479"
+      ],
+      [
+        "Levine et al. · Offline RL Tutorial, §2–5 (selected sections)",
+        "https://arxiv.org/html/2005.01643"
+      ]
+    ],
+    "orl-iql": [
+      [
+        "Kostrikov et al. · IQL, §4 value learning/policy extraction",
+        "https://arxiv.org/html/2110.06169"
+      ],
+      [
+        "Official IQL implementation",
+        "https://github.com/ikostrikov/implicit_q_learning"
+      ],
+      [
+        "Peng et al. · Advantage-Weighted Regression",
+        "https://arxiv.org/abs/1910.00177"
+      ]
+    ],
+    "orl-seem": [
+      [
+        "Yue et al. · SEEM v2, assumptions and spectral analysis",
+        "https://arxiv.org/html/2310.04411v2"
+      ],
+      [
+        "Levine et al. · Offline RL Tutorial, §2–5 (selected sections)",
+        "https://arxiv.org/html/2005.01643"
+      ]
+    ],
+    "orl-data": [
+      [
+        "Yue et al. · ReD (2022)",
+        "https://arxiv.org/abs/2210.09241v1"
+      ],
+      [
+        "Yue et al. · ODPR v3, prioritized behavior and decoupled samplers",
+        "https://arxiv.org/html/2306.05412v3"
+      ],
+      [
+        "Revision v4 · abstract/metadata uses OPER; body retains ODPR headings",
+        "https://arxiv.org/abs/2306.05412v4"
+      ],
+      [
+        "sail-sg/OPER · official repository linked by v4 metadata",
+        "https://github.com/sail-sg/OPER"
+      ]
+    ]
+  },
+  "labs": {
+    "orl-intro": "dataset_contract.py",
+    "orl-bc": "bc_actor_contract.py",
+    "orl-cql": "cql_measure.py",
+    "orl-iql": "iql_statistics.py",
+    "orl-seem": "td_stability.py",
+    "orl-data": "resampling_laws.py"
+  },
+  "summary_additions": {
+    "orl-intro": [
+      "Logged fields, episode splits, time-limit semantics và evaluation access phải đi cùng offline result."
+    ],
+    "orl-bc": [
+      "Outcome filtering có thể chọn luck; detached Q normalization không bất biến với arbitrary additive offsets."
+    ],
+    "orl-cql": [
+      "Discrete penalty không xác định absolute Q scale; unseen independent coordinates có thể không có finite minimizer."
+    ],
+    "orl-iql": [
+      "Averaging transition noise trước high action-value statistic khác upper expectile trực tiếp của realized rewards."
+    ],
+    "orl-seem": [
+      "Non-normal transient growth và forcing boundary cases cần được tách khỏi unstable asymptotic modes."
+    ],
+    "orl-data": [
+      "Dataset resampling occupancy và deployment occupancy khác nhau; true-advantage theory không certify proxy priorities."
+    ]
+  },
+  "studio_updates": {
+    "orl-intro": [
+      "Giải thích offline/off-policy và hai worlds phù hợp cùng dataset bằng ví dụ action chưa quan sát.",
+      "Tính terminal/continuing-timeout targets 1/10 rồi phân loại wrong fixed point so divergence.",
+      "Viết dataset/evaluation card có episodes, hidden information assumptions, target occupancy và checkpoint-selection access."
+    ],
+    "orl-bc": [
+      "Giải thích BC mean, multimodal law và return filtering bằng safe/lottery example.",
+      "Suy conditional AWR probability≈.649 và detached TD3+BC actor gradients 2.5/.25.",
+      "Thiết kế BC/AWR/TD3+BC/DAgger comparisons với action units, masks/reductions, expert-query và evaluation budgets."
+    ],
+    "orl-cql": [
+      "Giải thích penalty như H(behavior)+KL tới Boltzmann scores và vì sao không có binary OOD oracle.",
+      "Tính gradient, shift invariance, log2 limit và continuous constant-Q integral 2.",
+      "Viết CQL card có variant, proposals/base measure, target policy/network, multiplier rules và claim limitations."
+    ],
+    "orl-iql": [
+      "Giải thích value training in-sample khác policy deployment support và khác bỏ bootstrapping.",
+      "Tính expectile1.6, lottery .5 và 11/12, actor weight ratios e²/e^1.6/1 và nêu assumptions.",
+      "Thiết kế ablation τ versus actor temperature/clamp, giữ data/target masks/evaluation fixed."
+    ],
+    "orl-seem": [
+      "Giải thích cross-kernel self-excitation và khác biệt local generator/update matrix.",
+      "Tính scalar multiplier−2 và non-normal first error(1,.9); suy normalized-vector norm bound.",
+      "Viết diagnostic card tách wrong values, transient amplification, asymptotic instability và empirical LayerNorm effects."
+    ],
+    "orl-data": [
+      "Giải thích row support, prioritized behavior và deployment occupancy bằng ba laws riêng.",
+      "Tính outcome-selected mean .8, importance-corrected0 và true-advantage changes ±.5.",
+      "Viết per-loss sampler/data-ablation card có units, priorities, source version, dependence/ESS và held-out return."
+    ]
+  },
+  "quiz_additions": {
+    "orl-intro": [
+      {
+        "q": "r=1,γ=.9,Vnext=10: true terminal và continuing-timeout targets?",
+        "opts": [
+          "10/10",
+          "1/10",
+          "1/1",
+          "10/1"
+        ],
+        "a": 1,
+        "exp": "Bootstrap indicator là task contract, không suy mọi timeout đều terminal."
+      },
+      {
+        "q": "Random split neighboring transitions của cùng episode có luôn independent validation?",
+        "opts": [
+          "Có",
+          "Có nếu nhiều rows",
+          "Không; episodes/collection units có dependence",
+          "Có nếu shuffled"
+        ],
+        "a": 2,
+        "exp": "Split cần đúng sampling units và intended population."
+      },
+      {
+        "q": "Validation simulator rollouts dùng để chọn α thuộc đâu?",
+        "opts": [
+          "Không cần report",
+          "Chỉ compute",
+          "Không có information",
+          "Selection information/budget của procedure"
+        ],
+        "a": 3,
+        "exp": "Offline training restriction và evaluation/tuning access cần được tách."
+      }
+    ],
+    "orl-bc": [
+      {
+        "q": "Q(a)=a,a=1,α=2.5. Detached coefficient cho Q+9 làm RL derivative thành?",
+        "opts": [
+          ".25",
+          "2.5",
+          "0",
+          "25"
+        ],
+        "a": 0,
+        "exp": "Denominator mean|Q| đổi từ1 lên10, action derivative vẫn1."
+      },
+      {
+        "q": "Q(a)=a>0, differentiate toàn αQ/Q thay vì detach denominator cho derivative?",
+        "opts": [
+          "α/a",
+          "0",
+          "α",
+          "1"
+        ],
+        "a": 1,
+        "exp": "Cùng forward value không cùng actor-gradient contract."
+      },
+      {
+        "q": "Filter chỉ reward1 ở safe .5 / lottery mean.1 có thể chọn?",
+        "opts": [
+          "Luôn safe",
+          "Uniform",
+          "Lottery dù expected return thấp hơn",
+          "Không còn data"
+        ],
+        "a": 2,
+        "exp": "Successful outcome conditioning có thể chọn luck."
+      }
+    ],
+    "orl-cql": [
+      {
+        "q": "Q=0 trên interval dài2,q=.5. Correct importance integral và log integral?",
+        "opts": [
+          "1/0",
+          "2/0",
+          "1/log2",
+          "2/log2"
+        ],
+        "a": 3,
+        "exp": "Base measure và density correction quyết định normalizing constant."
+      },
+      {
+        "q": "b=(.5,.5,0),Q=(0,0,−K). Penalty limit K→∞?",
+        "opts": [
+          "log2",
+          "0",
+          "∞",
+          "−∞"
+        ],
+        "a": 0,
+        "exp": "Unseen coordinate có gradient giảm ở mọi finite K trong independent-score toy."
+      },
+      {
+        "q": "Unbiased estimator Zhat có tự làm log Zhat unbiased?",
+        "opts": [
+          "Có",
+          "Không; log concavity tạo Jensen bias theo conditions",
+          "Có nếu có density correction",
+          "Có nếu K finite"
+        ],
+        "a": 1,
+        "exp": "Nonlinear transform và finite-sample uncertainty vẫn cần xét."
+      }
+    ],
+    "orl-iql": [
+      {
+        "q": "Lottery reward1 p.1/else0: τ=.99 reward expectile?",
+        "opts": [
+          ".1",
+          ".5",
+          "11/12≈.9167",
+          "1.6"
+        ],
+        "a": 2,
+        "exp": "Upper reward statistic khác risk-neutral Q=.1."
+      },
+      {
+        "q": "Q=(0,2),V=0,κ=1,cap weight1 cho ratio tốt/xấu?",
+        "opts": [
+          "e²",
+          "e",
+          "0",
+          "1"
+        ],
+        "a": 3,
+        "exp": "Cả weights sau cap bằng1; clamp đổi objective."
+      },
+      {
+        "q": "Expectile τ=.8 của equal masses0/M bằng?",
+        "opts": [
+          ".8M",
+          "Median luôn",
+          "Luôn2",
+          "Không phụ thuộc M"
+        ],
+        "a": 0,
+        "exp": "Asymmetric squared loss vẫn nhạy với outlier magnitude."
+      }
+    ],
+    "orl-seem": [
+      {
+        "q": "M[[.9,1],[0,.9]],δ0=(0,1): δ1?",
+        "opts": [
+          "(.9,0)",
+          "(1,.9)",
+          "(0,.9)",
+          "(1,1)"
+        ],
+        "a": 1,
+        "exp": "Norm tăng tạm thời dù mọi eigenvalues=.9 và δn cuối cùng giảm0."
+      },
+      {
+        "q": "qnext=q+η(r+(s−1)q),s=1,r=0 thì?",
+        "opts": [
+          "Explode luôn",
+          "Giảm luôn",
+          "Giữ q; zero generator không tự divergent",
+          "Không xác định"
+        ],
+        "a": 2,
+        "exp": "Constant forcing quyết định khác biệt ở boundary case."
+      },
+      {
+        "q": "Cross-kernel K(X*,X) có bắt buộc symmetric PSD?",
+        "opts": [
+          "Có vì mọi kernel",
+          "Có vì Gram self-matrix",
+          "Có nếu batch lớn",
+          "Không; self-Gram và cross-Gram có properties khác"
+        ],
+        "a": 3,
+        "exp": "A có thể non-symmetric và complex spectrum."
+      }
+    ],
+    "orl-data": [
+      {
+        "q": "Reward ±1 đều, weights9/1: resampled mean reward?",
+        "opts": [
+          ".8",
+          "0",
+          "1",
+          "−.8"
+        ],
+        "a": 0,
+        "exp": "Conditional outcome law bị tilt; original mean0."
+      },
+      {
+        "q": "True advantages−1/+1 đều, weights1/3 cho mean advantage?",
+        "opts": [
+          "−.5",
+          ".5",
+          "0",
+          "1"
+        ],
+        "a": 1,
+        "exp": "New action probabilities .25/.75; fitted ordering sai có thể đảo improvement."
+      },
+      {
+        "q": "Trajectories lengths1/9: uniform transitions cho masses?",
+        "opts": [
+          ".5/.5",
+          "1/9",
+          ".1/.9",
+          "1/1"
+        ],
+        "a": 2,
+        "exp": "Sampling unit đổi trajectory weights trước cả priority."
+      }
+    ]
+  }
+}

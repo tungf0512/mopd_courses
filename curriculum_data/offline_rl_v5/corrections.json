@@ -1,0 +1,1962 @@
+[
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Offline RL học từ một <b>bộ dữ liệu cố định</b>, không được tương tác thêm với môi trường. Nghe có vẻ xa LLM, nhưng thực ra phần lớn post-training là offline: SFT, rejection sampling, DPO trên bộ dữ liệu sở thích có sẵn. Cái bẫy trung tâm của offline RL — <b>extrapolation error</b> — cũng chính là hiện tượng đứng sau việc policy khai thác lỗi của reward model (Bài B6), và nguyên tắc \"bảo thủ\" để chống nó chính là tinh thần của KL penalty trong RLHF.",
+      "learn": [
+        "Phát biểu chính xác bài toán offline RL và vì sao nó khó hơn RL thường.",
+        "Giải thích cơ chế của extrapolation error và tự tái hiện bằng mô phỏng.",
+        "Hiểu \"bộ ba chết người\": xấp xỉ hàm, bootstrapping và off-policy.",
+        "Nối offline RL với các phương pháp post-training LLM."
+      ],
+      "pre": "R2 (Bellman, Q*), F1.6 (importance sampling), R1.8 (on-policy vs off-policy).",
+      "next": "O2–O6, S6 (DPO), B6 (reward hacking), U7 (vì sao on-policy ít quên)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Offline RL học decision policies từ dataset đã chốt. Bài phân biệt fixed-data protocol, off-policy learning, missing coverage và bootstrapping instability; các liên hệ với SFT/DPO/RLHF được dùng đúng phạm vi.",
+      "learn": [
+        "Định nghĩa allowed information/data access và phân biệt offline với off-policy.",
+        "Chỉ ra coverage/identifiability gap bằng hai MDP phù hợp cùng logged data.",
+        "Đọc dataset boundaries, terminal/truncation masks và evaluation/selection protocol.",
+        "Phân biệt action-value extrapolation, wrong fixed point và unstable updates."
+      ],
+      "pre": "R1/R2, R7/R9/R12/R14; F1 về expectations và support.",
+      "next": "O2–O9; MT2/PG5 về data weighting, RLHF/RLVR theo objective cụ thể."
+    },
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Ở R1–R4, agent liên tục <b>tương tác</b> với môi trường để thu dữ liệu mới. <b>Offline RL</b> (còn gọi <i>batch RL</i>) thì khác hẳn: ta chỉ có một dataset cố định $\\mathcal{D}=\\{(s,a,r,s^{\\prime})\\}$ do một <b>behavior policy</b> $\\pi_\\beta$ nào đó thu sẵn, và <b>không được tương tác thêm</b>. Mục tiêu: rút ra policy tốt nhất có thể chỉ từ $\\mathcal{D}$. Rất hợp với y tế, robot, xe tự lái, và cả LLM — nơi thu dữ liệu online tốn kém hoặc nguy hiểm.",
+    "new": "Offline RL dùng một dataset đã thu trước, có thể chứa transitions từ một hoặc nhiều behavior policies. Mục tiêu là học policy có return cao theo task/initial-state law đã khai báo, không dùng thêm training interactions. Offline control có thể hữu ích khi data access bị giới hạn; lợi ích và rủi ro phụ thuộc chất lượng logged information, coverage và evaluation.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "<b>Lời hứa:</b> <i>stitching</i> — ghép các đoạn quỹ đạo tốt rời rạc trong dữ liệu để tạo ra policy VƯỢT cả behavior policy. <b>Cái bẫy:</b> <i>distributional shift</i> giữa policy đang học và dữ liệu.",
+    "new": "Dynamic programming có thể <b>stitch</b> các fragments qua shared Markov states để cải thiện so behavior trong những settings đủ coverage. Đây là khả năng có điều kiện, không là lời hứa mọi dataset tĩnh cho policy tốt hơn. Distribution shift, missing information và approximation error vẫn cần được phân biệt.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Sai số này Fujimoto gọi là <b>extrapolation error</b> (Kumar gọi là <b>bootstrapping error</b>): nó KHÔNG tự sửa được vì ta chẳng bao giờ quan sát $(s^{\\prime},a^{\\prime})$ thật; tệ hơn, nó <b>tích luỹ</b> và lan qua toán tử Bellman backup — policy học cách khai thác chính những giá trị ảo cao đó → $Q$ phình lên, policy sụp đổ.",
+    "new": "Extrapolation error mô tả sai số value khi learner dùng regions chưa đủ data. Policy maximization có thể chọn các errors lạc quan rồi Bellman backups lan chúng sang observed pairs. Sai số ngoài support không có direct new observations để sửa trong strictly offline protocol; nó có thể giảm nhờ assumptions/generalization, giữ thành wrong fixed point hoặc dẫn tới instability tùy algorithm.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      6,
+      "title"
+    ],
+    "old": "Vì sao DQN/DDPG/SAC thất bại khi chạy offline",
+    "new": "Vì sao trực tiếp dùng off-policy algorithms trên fixed data có thể khó",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "Khi <b>online</b>, các thuật toán này tự sửa: chúng thử action lạc quan trong môi trường thật, thấy phần thưởng thấp rồi hạ $Q$ xuống. <b>Offline không có vòng sửa đó</b> → ảo giác cứ lớn dần. (Ngoại lệ: nếu dataset đủ đa dạng và bao phủ tốt, đôi khi offline TD3 vẫn chạy được — Agarwal và cộng sự 2019 — nhưng nói chung là không.)",
+    "new": "Online collection có thể bổ sung evidence cho visited actions nhưng không tự bảo đảm exploration, correction hoặc convergence. Strictly offline training thiếu cơ chế chủ động lấy real transitions mới. Dataset coverage, approximation và update rule quyết định một method như DQN/TD3/SAC chạy tốt hay thất bại; không có định luật mọi offline run đều nổ.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      9,
+      "cards"
+    ],
+    "old": [
+      {
+        "c": "var(--moon)",
+        "h": "1 · Ràng buộc policy",
+        "p": "Ép policy học ở GẦN behavior policy (chỉ chọn action giống dữ liệu). Vd: BCQ, BC, TD3+BC. → Bài O2."
+      },
+      {
+        "c": "var(--nemo)",
+        "h": "2 · Value bảo thủ",
+        "p": "Sửa hàm $Q$: hạ $Q$ ở action OOD, giữ $Q$ ở action trong dữ liệu → ước lượng giá trị bảo thủ theo phạm vi định lý. Vd: CQL. → Bài O3."
+      },
+      {
+        "c": "var(--glm)",
+        "h": "3 · Học trong-mẫu",
+        "p": "Không bao giờ truy vấn action OOD: ước lượng $V$ bằng expectile rồi mới backup. Vd: IQL. → Bài O4."
+      }
+    ],
+    "new": [
+      {
+        "c": "var(--moon)",
+        "h": "Policy constraints",
+        "p": "BC/TD3+BC và BCQ/BEAR dùng các dạng fitting/regularization/restriction khác nhau. O2 và O7 tách soft density penalties khỏi support sets."
+      },
+      {
+        "c": "var(--nemo)",
+        "h": "Conservative values",
+        "p": "CQL sửa critic objective; expected-value bounds có assumptions và variant scope. Xem O3."
+      },
+      {
+        "c": "var(--glm)",
+        "h": "In-sample value fitting",
+        "p": "IQL tránh query sampled actor actions trong TD value training; actor inference vẫn có thể OOD. Xem O4."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Ngoài ba họ trên, ta sẽ học hai góc nhìn sâu hơn của chính Yang Yue: <b>vì sao</b> $Q$ phân kỳ (SEEM — Bài O5) và tái cân bằng <b>DỮ LIỆU</b> thay vì sửa thuật toán (ReD/ODPR — Bài O6). Benchmark chuẩn xuyên suốt là <b>D4RL</b> (Fu và cộng sự, 2020).",
+    "new": "O5/O6 đào sâu update instability và data reweighting. O8 bổ sung model-based offline control, O9 bổ sung outcome-conditioned supervised policies. D4RL là benchmark lịch sử quan trọng; dataset/environment versions và evaluation protocol cần được ghi cụ thể.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Q-learning dùng mục tiêu $r+\\gamma\\max_{a'}Q(s',a')$ (Bài R2.6). Phép max chạy trên <b>mọi</b> hành động, kể cả những hành động chưa từng xuất hiện trong dữ liệu. Giá trị $Q$ ở những chỗ đó chỉ là thứ mạng nơ-ron ngoại suy ra — có thể cao tuỳ tiện. Trong RL thường, policy sẽ thử hành động đó, thấy kết quả tệ, và sửa lại. Trong offline RL, <b>không bao giờ có dữ liệu để sửa</b>. Tệ hơn, phép max <i>chủ động tìm</i> những giá trị bị ngoại suy quá cao, và bootstrapping lan chúng ngược về các trạng thái trước.",
+    "new": "Max hoặc actor improvement có thể ưu tiên actions nơi fitted Q đang quá lạc quan; backup r+γQ lan sai số đó. Online data có thể giúp khi thật sự phủ được vùng liên quan, nhưng không bảo đảm tự sửa. Trong offline protocol, không thể nhận dạng missing outcomes chỉ bằng thêm optimizer steps trên cùng rows.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      15,
+      "explain"
+    ],
+    "old": "Chỉ bootstrap trên hành động có dữ liệu cho giá trị đúng (≈ 9,05 và 8,55). Dùng max trên mọi hành động, giá trị 15 ngoại suy sai ở trạng thái $s_1$ lọt vào mục tiêu, đẩy Q của các hành động <i>có dữ liệu</i> ở $s_0$ lên 14,5 = 1 + 0,9 × 15. Không có bước nào sửa được lỗi này, vì dữ liệu không bao giờ chứa hành động đó.",
+    "new": "Trong toy tabular đã định nghĩa, restricted backups cho Q(s0,a0)≈9.0526; full-max backup bị OOD entry 15 cố định kéo lên 14.5. Đây là một wrong fixed-point example, không phải chứng minh mọi offline Q iteration phân kỳ. Các numbers thuộc supplied toy, không là performance benchmark.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Sutton & Barto gọi tổ hợp <b>xấp xỉ hàm + bootstrapping + học off-policy</b> là \"deadly triad\": mỗi thứ riêng lẻ đều ổn, nhưng cả ba cùng lúc có thể làm giá trị phân kỳ. Offline RL có cả ba ở mức cực đoan — mạng nơ-ron lớn, mục tiêu TD, và dữ liệu hoàn toàn của policy khác. Bài O5 (SEEM) phân tích cơ chế chính xác vì sao sự kết hợp này làm Q-value bùng nổ.",
+    "new": "Deadly triad là tổ hợp function approximation, bootstrapping và off-policy updates có thể gây instability, không phải ba nhãn tự đủ cho mọi run phân kỳ. Offline methods có thể tránh bootstrapping hoặc dùng khác representation. O5 phân tích một cơ chế NTK cụ thể; R9 cung cấp một finite linear off-policy TD counterexample.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      19,
+      "cards"
+    ],
+    "old": [
+      {
+        "c": "var(--moon)",
+        "h": "SFT và rejection sampling",
+        "p": "Học từ dữ liệu cố định — offline theo đúng nghĩa. Lọc câu trả lời tốt rồi SFT chính là \"filtered behavior cloning\" (Bài O2)."
+      },
+      {
+        "c": "var(--glm)",
+        "h": "DPO",
+        "p": "Tối ưu trên một bộ dữ liệu sở thích có sẵn, không sinh mẫu mới trong lúc học (Bài S6)."
+      },
+      {
+        "c": "var(--nemo)",
+        "h": "Reward model over-optimization",
+        "p": "Policy tìm ra vùng mà reward model — được học từ dữ liệu hữu hạn — ngoại suy quá cao; đúng cơ chế extrapolation error (Bài B6)."
+      },
+      {
+        "c": "var(--dsk)",
+        "h": "Bảo thủ = KL tới reference",
+        "p": "Giữ policy gần phân phối của dữ liệu/mô hình gốc là phiên bản LLM của nguyên tắc bảo thủ trong offline RL."
+      }
+    ],
+    "new": [
+      {
+        "c": "var(--moon)",
+        "h": "Fixed-data SFT/filtering",
+        "p": "Có thể dùng offline data và liên hệ với imitation/selection, nhưng không tự là Bellman offline RL."
+      },
+      {
+        "c": "var(--glm)",
+        "h": "Fixed-pair DPO",
+        "p": "Preference objective trên dataset cố định khác Q-learning; cần phân biệt objective và data-access protocol."
+      },
+      {
+        "c": "var(--nemo)",
+        "h": "Reward-model exploitation",
+        "p": "Cùng ý tưởng optimizer khai thác evaluator error; reward scorer không đồng nhất bootstrapped Q và không thừa hưởng mọi theorem offline RL."
+      },
+      {
+        "c": "var(--dsk)",
+        "h": "Reference KL",
+        "p": "Regularization đổi feasible updates/objective; không tự bảo đảm coverage, reward correctness hoặc policy safety."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      21,
+      "items"
+    ],
+    "old": [
+      "Offline RL học từ dữ liệu cố định của một behavior policy, không được tương tác thêm.",
+      "Extrapolation error: phép max trong mục tiêu Bellman truy vấn các hành động ngoài dữ liệu, nơi Q bị ngoại suy sai và không bao giờ được sửa; bootstrapping lan lỗi đi khắp nơi.",
+      "Xấp xỉ hàm + bootstrapping + off-policy tạo thành \"bộ ba chết người\" có thể làm giá trị phân kỳ.",
+      "SFT, rejection sampling và DPO là offline; reward hacking cùng cơ chế với extrapolation error; KL tới reference là nguyên tắc bảo thủ."
+    ],
+    "new": [
+      "Offline là information/data-access protocol; off-policy không tự nghĩa offline.",
+      "Missing coverage có thể làm task không nhận dạng được; optimizer và more epochs không tạo missing observations.",
+      "Extrapolation bias, wrong fixed points và update divergence là các hiện tượng khác nhau.",
+      "SFT/DPO/RLHF analogies phải giữ đúng objective và assumptions; evaluation/selection access cần được khai báo."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Behavior cloning là phương pháp offline đơn giản nhất — và là \"baseline khó đánh bại\" đáng ngạc nhiên. Nó cũng chính là SFT. Hiểu vì sao BC tốt hay tệ tuỳ chất lượng dữ liệu, cách lọc và đánh trọng số dữ liệu (filtered BC, AWR), và vì sao lỗi của BC tích luỹ theo thời gian sẽ giúp bạn hiểu rejection sampling, exposure bias và lý do cần học on-policy.",
+      "learn": [
+        "Thấy BC là MLE — và bắt chước trung bình của dữ liệu, kể cả phần tệ.",
+        "Dùng filtered BC và advantage-weighted regression để chỉ học từ phần tốt.",
+        "Hiểu vì sao TD3+BC cần chuẩn hoá thang đo giữa hai số hạng.",
+        "Giải thích lỗi tích luỹ (covariate shift) của BC và cách DAgger sửa nó."
+      ],
+      "pre": "O1, F2.5 (MLE), B4 (SFT).",
+      "next": "O3–O4 (CQL, IQL), O6 (tái cân bằng dữ liệu), Chương 3 (OPD sửa exposure bias), F8.3."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "BC là một imitation baseline theo data law và model/loss được chọn. Bài so BC, filtering/AWR và TD3+BC, chú ý action multimodality, target/gradient contracts, scale và learner occupancy.",
+      "learn": [
+        "Suy conditional-mean BC và conditional exponential-tilt solution với assumptions.",
+        "Đọc TD3+BC actor/critic paths, đúng denominator và detach của λ.",
+        "Phân tích scale/offset/reduction effects thay vì coi normalization là universal invariance.",
+        "Tách outcome filtering, DAgger information access và OPD analogies."
+      ],
+      "pre": "O1, F2, R7/R10; B4/SF1 về supervised objectives.",
+      "next": "O3/O4/O6/O7; OP1/OP2 và BP1 cho update/gradient contracts."
+    },
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "Fujimoto &amp; Gu (2021) đề xuất chỉ <b>hai</b> thay đổi so với TD3: (1) thêm một số hạng <b>BC</b> vào bước cập nhật policy; (2) <b>chuẩn hoá state</b>. Không đổi kiến trúc, không đổi siêu tham số — vậy mà đủ mạnh để trở thành <b>baseline mặc định</b> của cả ngành.",
+    "new": "Fujimoto &amp; Gu (2021) nghiên cứu một TD3-based offline baseline với actor BC regularization và state normalization. Recipe cho empirical evidence trên các tasks/datasets được báo cáo; không suy cùng hyperparameters, architecture hoặc α là best default cho mọi setting.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      6,
+      "tex"
+    ],
+    "old": "\\pi=\\arg\\max_{\\pi}\\;\\mathbb{E}_{(s,a)\\sim\\mathcal{D}}\\Big[\\,\\lambda\\,Q(s,\\pi(s))-\\big(\\pi(s)-a\\big)^2\\,\\Big],\\qquad \\lambda=\\dfrac{\\alpha}{\\tfrac{1}{N}\\sum_i|Q(s_i,a_i)|}",
+    "new": "\\max_{\\pi}\\;\\mathbb{E}_{(s,a)\\sim\\mathcal D}[\\lambda Q_1(s,\\pi(s))-\\operatorname{MSE}(\\pi(s),a)],\\quad\\lambda=\\frac{\\alpha}{\\operatorname{stopgrad}(N^{-1}\\sum_i|Q_1(s_i,\\pi(s_i))|)}",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      6,
+      "read"
+    ],
+    "old": [
+      {
+        "s": "\\lambda\\,Q(s,\\pi(s))",
+        "d": "Số hạng RL: đẩy policy về phía action có $Q$ cao (đúng như TD3)."
+      },
+      {
+        "s": "(\\pi(s)-a)^2",
+        "d": "Số hạng BC: kéo policy về gần action trong dữ liệu → tránh OOD."
+      },
+      {
+        "s": "\\lambda=\\alpha/\\overline{|Q|}",
+        "d": "Chuẩn hoá theo trung bình $|Q|$ để cân bằng hai lực bất kể thang reward của task."
+      }
+    ],
+    "new": [
+      {
+        "s": "Q_1(s,\\pi(s))",
+        "d": "Actor objective và λ denominator lấy critic Q1 ở actor actions trong implementation chính chủ được đối chiếu."
+      },
+      {
+        "s": "\\operatorname{MSE}(\\pi(s),a)",
+        "d": "Soft regression penalty vào dataset action; không phải hard support-membership constraint. Reduction qua action coordinates phải được ghi rõ."
+      },
+      {
+        "s": "\\operatorname{stopgrad}(\\operatorname{mean}|Q_1(s,\\pi(s))|)",
+        "d": "Giữ normalization coefficient cố định cho actor derivative. Không detach đường Q→action→actor."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      6,
+      "whole"
+    ],
+    "old": "Lấy TD3 rồi cộng một số hạng bắt chước; nhờ $\\lambda$ được chuẩn hoá nên CÙNG một $\\alpha$ được kiểm tra trên các task trong paper.",
+    "new": "Đây là actor subproblem của TD3+BC; critic/target updates có contracts riêng. Denominator khác Q(s,a_data), và normalization chỉ có các invariances có điều kiện.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      6,
+      "intuition"
+    ],
+    "old": "$\\alpha$ nhỏ → policy bám sát dữ liệu (an toàn, khó vượt data). $\\alpha$ lớn → nghiêng về $Q$-max (mạnh hơn nhưng rời dữ liệu → rủi ro ngoại suy). Mặc định $\\alpha=2.5$.",
+    "new": "α thay relative RL/BC weighting trong recipe. Smaller BC distance không là safety certificate; large α cũng không tự tạo performance gain. α=2.5 là một setting nguồn dùng, không là universal default.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      6,
+      "origin"
+    ],
+    "old": "Nếu chỉ vì thang $Q$ khác nhau giữa các task mà phải dò lại $\\lambda$ thì bất tiện; chia cho trung bình $|Q|$ đưa số hạng RL về cỡ $O(1)$, ngang với số hạng BC $O(1)$.",
+    "new": "Mean |Q_actor| hỗ trợ điều chỉnh scale. Additive offsets, epsilon, action units và loss reductions có thể đổi relative gradient; xem dẫn xuất bên dưới.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      11,
+      "x"
+    ],
+    "old": "BC tối đa $\\sum_{(s,a)\\in\\mathcal{D}}\\log\\pi_\\theta(a\\mid s)$ — đúng là MLE, cũng đúng là SFT (Bài B4). Nó không biết hành động nào tốt hay tệ; nó chỉ học <b>phân phối hành động của dữ liệu</b>. Dữ liệu tốt → policy tốt; dữ liệu lẫn lộn → policy \"trung bình\" của tất cả.",
+    "new": "BC tối đa likelihood của dataset actions theo conditional model family. Với deterministic MSE/fixed-covariance Gaussian, conditional mean là optimum lý tưởng; một categorical/mixture policy có thể học multimodal law. Không có automatic return ranking hoặc behavior-return ceiling từ riêng likelihood.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "BC học trên trạng thái của chuyên gia. Khi chạy thật, một sai sót nhỏ đưa agent tới trạng thái chuyên gia chưa từng gặp, nơi policy càng dễ sai hơn — lỗi <b>tích luỹ</b>. Ross và cộng sự (2011) chứng minh sai số tổng của BC có thể tăng theo <b>bình phương</b> độ dài horizon, và đề xuất <b>DAgger</b>: cho policy tự chạy, hỏi chuyên gia \"đáng lẽ phải làm gì\" tại chính những trạng thái policy gặp, rồi thêm vào dữ liệu — sai số chỉ còn tăng tuyến tính. Đây chính là exposure bias của LLM (Bài F8.3), và OPD là phiên bản LLM của DAgger: student tự sinh, teacher chấm từng token trên chính những gì student sinh ra (Chương 3).",
+    "new": "DAgger khai thác expert feedback ở learner-visited states, với bounds theo assumptions về horizon/loss/regret và procedure. Nó cần information access ngoài một fixed imitation dataset. OPD có động lực gần là học trên student prefixes, nhưng không tự là cùng objective hay thừa hưởng DAgger guarantees.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      12,
+      "explain"
+    ],
+    "old": "BC thường cho hành động ≈ −0,39 — gần phía policy kém vì nó chiếm 70% dữ liệu. Chỉ giữ 30% mẫu tốt nhất cho ≈ 1,00 — gần như tối ưu. AWR là phiên bản \"mềm\": β = 1 cho 0,84, β = 3 cho 0,99. β càng lớn càng giống lọc cứng, đổi lại dùng ít mẫu hiệu dụng hơn.",
+    "new": "Đây là stochastic toy có một reward proxy do code định nghĩa; realized outputs phụ thuộc generated sample. Mean regression, return filtering và exponential weighting fit các data laws khác nhau. Kết quả không là phép đo AWR hoặc một chứng minh filtering luôn cải thiện expected task return.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      19,
+      "items"
+    ],
+    "old": [
+      "BC là MLE/SFT: học phân phối hành động của dữ liệu, nên dữ liệu lẫn lộn cho policy trung bình.",
+      "Filtered BC (rejection sampling/RFT) và AWR chỉ học từ phần tốt; AWR là nghiệm của bài toán tối đa advantage trừ KL.",
+      "TD3+BC chuẩn hoá λ theo độ lớn của Q để một siêu tham số được tác giả dùng trên các môi trường benchmark đã đánh giá; không bảo đảm mọi môi trường.",
+      "Lỗi của BC tích luỹ theo horizon; DAgger — và OPD cho LLM — sửa bằng cách học trên trạng thái chính policy gặp."
+    ],
+    "new": [
+      "BC outcome phụ thuộc data, model family, loss và deployment occupancy.",
+      "AWR có conditional exponential-tilt derivation; fitted/clipped neural regression không tự tối ưu global return.",
+      "TD3+BC dùng actor Q1 ở normalization denominator và detach coefficient; scale/reduction contracts quan trọng.",
+      "DAgger cần expert queries trên learner states; OPD chỉ chia sẻ motivation, không tự chung guarantee."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "CQL biến nguyên tắc \"bảo thủ khi không chắc\" thành một số hạng loss cụ thể: <b>ép giá trị Q của những hành động không có trong dữ liệu xuống</b>, và nâng giá trị của hành động có trong dữ liệu lên. Kết quả là một ước lượng giá trị thận trọng — gần như một cận dưới — nên policy không còn bị hấp dẫn bởi những giá trị ngoại suy sai. Tinh thần \"bi quan trước sự bất định\" này lặp lại trong rất nhiều phương pháp post-training.",
+      "learn": [
+        "Viết và giải thích từng thành phần của mục tiêu CQL.",
+        "Hiểu vì sao CQL cho một ước lượng giá trị thận trọng (cận dưới).",
+        "Tự mô phỏng tác dụng của hệ số α và thấy cái giá của sự bảo thủ.",
+        "Biết các biến thể (Lagrangian, Cal-QL) và liên hệ với LLM."
+      ],
+      "pre": "O1 (extrapolation error), R2.6 (Q-learning), F2 (log-sum-exp, softmax).",
+      "next": "O4 (IQL), O5 (SEEM), B6 (bảo thủ trước reward model), W1.5 (khai thác lỗi mô hình)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "CQL thêm conservative critic regularization để giảm việc policy khai thác optimistic value errors. Cần tách penalty gradient, fixed-policy lower-bound theory, practical CQL-H approximation và policy performance.",
+      "learn": [
+        "Suy gradient/cross-entropy interpretation và shift invariance của discrete penalty.",
+        "Phân biệt expected-value lower bounds với pointwise hoặc deployment-safety claims.",
+        "Đọc continuous-action proposal correction, log-integral approximation và α/temperature units.",
+        "Đặt evaluation/selection và offline-to-online comparisons đúng scope."
+      ],
+      "pre": "O1/O2, R2/R7, F2/IT5 về log-probs và support.",
+      "next": "O4/O5/O7/O8; O1 cho selection và online fine-tuning protocol."
+    },
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Khác họ policy-constraint (BCQ/BC/TD3+BC) vốn thu hẹp không gian action của policy, <b>CQL</b> (Kumar và cộng sự, NeurIPS 2020) giữ nguyên policy nhưng sửa mục tiêu học của $Q$.",
+    "new": "CQL sửa critic objective và thường dùng actor improvement đi kèm. Nó không đóng băng policy; khác BCQ-style candidate restrictions và TD3+BC actor regularization. Các components có thể kết hợp nhưng không đồng nhất.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      3,
+      "intuition"
+    ],
+    "old": "Một biến thể phổ biến (CQL-H) thay số hạng dìm bằng $\\log\\sum_a e^{Q(s,a)}$ — \"kéo mọi action lên rồi trừ đi\" — tự động phạt nặng nhất các action có $Q$ cao (phần lớn là OOD ảo).",
+    "new": "CQL-H logsumexp cho gradient softmax(Q)−empirical behavior. Nó so hai distributions; observed action cũng có thể bị kéo xuống, và không có binary OOD labels do penalty tự biết.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Số hạng phạt của CQL là $\\mathbb{E}_{s}\\big[\\log\\sum_a e^{Q(s,a)}\\big]-\\mathbb{E}_{(s,a)\\sim\\mathcal{D}}[Q(s,a)]$, cộng với loss Bellman thông thường. <b>Log-sum-exp</b> là một \"max mềm\": gradient của nó đẩy xuống mạnh nhất những hành động đang có Q lớn nhất — thường chính là những hành động ngoài dữ liệu bị ngoại suy quá cao. <b>Số hạng thứ hai</b> kéo Q của hành động có trong dữ liệu lên. Gradient của cả số hạng phạt theo $Q(s,a)$ là $\\operatorname{softmax}(Q)_a-\\hat{\\beta}(a\\mid s)$: hành động nào được \"yêu thích\" hơn mức nó xuất hiện trong dữ liệu thì bị ép xuống.",
+    "new": "Ở finite actions, CQL-H dùng C(Q)=logΣexp(Q)−EdataQ. Gradient là softmax(Q)−β̂; các scores có Boltzmann mass cao hơn empirical frequency chịu lực giảm. Đây là gradient của penalty, cần cộng Bellman gradient và xét actor update riêng trước khi suy behavior.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      10,
+      "x"
+    ],
+    "old": "Kumar và cộng sự (2020) chứng minh: với hệ số $\\alpha$ đủ lớn, giá trị kỳ vọng mà CQL học được là một <b>cận dưới</b> của giá trị thật của policy. Ý nghĩa thực tế: thay vì tin vào những con số mà mạng tự bịa ra ở vùng không có dữ liệu, CQL giả định điều tệ hơn. Khi phải quyết định trong bất định mà sai lầm lạc quan tốn kém hơn sai lầm bi quan, đó là chiến lược hợp lý — nguyên tắc <b>\"pessimism in the face of uncertainty\"</b>, đối lập với chiến lược lạc quan để khám phá trong RL online.",
+    "new": "Các lower-bound results xét objective/operator và assumptions cụ thể, gồm fixed policy, distribution/support, representation và error control. Phát biểu “α đủ lớn” không được tách khỏi các premises ấy. Một practical neural CQL-H run không mặc định cho calibrated Q hoặc safe policy.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      6,
+      "explain"
+    ],
+    "old": "Tối thiểu hoá penalty ⇔ hạ $\\log\\sum_a e^{Q}$ (dìm các $Q$ cao — phần lớn là OOD) trong khi giữ $Q$ ở action dữ liệu. Ví dụ cho thấy hướng gradient bảo thủ; nó không chứng minh neural Q là cận dưới tại mọi action.",
+    "new": "Toy cho hướng giảm conservative penalty khi đổi một supplied Q coordinate; không xác định Q thật hoặc prove pointwise lower bound. Action có Q cao không tự được biết là OOD chỉ từ penalty.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      12,
+      "solution"
+    ],
+    "old": "import numpy as np\n# Bandit 5 hanh dong; du lieu chi co hanh dong 0 (muc tieu 1.0) va 1 (muc tieu 0.5)\ndata_a = np.array([0] * 50 + [1] * 50)\ntarget = np.where(data_a == 0, 1.0, 0.5)\n\n\ndef fit(alpha, steps=3000, lr=0.05):\n    Q = np.array([0.0, 0.0, 3.0, 3.0, 3.0])   # hanh dong 2-4: uoc luong sai, qua cao\n    for _ in range(steps):\n        g = np.zeros(5)\n        np.add.at(g, data_a, (Q[data_a] - target) / len(data_a))       # loss Bellman tren du lieu\n        p = np.exp(Q - Q.max()); p /= p.sum()\n        g += alpha * (p - np.bincount(data_a, minlength=5) / len(data_a))  # d/dQ [logsumexp Q - E_data Q]\n        Q -= lr * g * 5\n    return Q\n\n\nfor alpha in [0.0, 0.5, 2.0]:\n    Q = fit(alpha)\n    print(\"alpha=%.1f: Q =\" % alpha, Q.round(2), \"-> greedy chon hanh dong\", int(Q.argmax()))",
+    "new": "import numpy as np\n# Bandit 5 hanh dong; du lieu chi co hanh dong 0 (muc tieu 1.0) va 1 (muc tieu 0.5)\ndata_a = np.array([0] * 50 + [1] * 50)\ntarget = np.where(data_a == 0, 1.0, 0.5)\n\n\ndef fit(alpha, steps=3000, lr=0.05):\n    Q = np.array([0.0, 0.0, 3.0, 3.0, 3.0])   # hanh dong 2-4: uoc luong sai, qua cao\n    for _ in range(steps):\n        g = np.zeros(5)\n        np.add.at(g, data_a, (Q[data_a] - target) / len(data_a))       # loss Bellman tren du lieu\n        p = np.exp(Q - Q.max()); p /= p.sum()\n        g += alpha * (p - np.bincount(data_a, minlength=5) / len(data_a))  # d/dQ [logsumexp Q - E_data Q]\n        Q -= lr * g\n    return Q\n\n\nfor alpha in [0.0, 0.5, 2.0]:\n    Q = fit(alpha)\n    print(\"alpha=%.1f: Q =\" % alpha, Q.round(2), \"-> greedy chon hanh dong\", int(Q.argmax()))",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      12,
+      "explain"
+    ],
+    "old": "Với α = 0, ba hành động ngoài dữ liệu giữ nguyên giá trị sai 3,0 và policy chọn hành động 2 — một lựa chọn không có bằng chứng nào. Với α = 0,5, chúng bị ép xuống khoảng −4,4 và policy chọn đúng hành động 0. Để ý cái giá: Q của hành động có dữ liệu cũng bị kéo lệch (0,92 và 0,59 thay vì 1,0 và 0,5), và α càng lớn càng lệch. Bảo thủ quá tay thì policy chỉ còn gần như bắt chước dữ liệu.",
+    "new": "Finite-step toy tối ưu squared data fit cộng discrete CQL-H penalty. α=0 không cập nhật unseen coordinates; α>0 tạo gradient giảm chúng. Values sau hữu hạn steps không phải exact minimizer hay theorem calibration; observed action scores cũng có thể lệch theo cả hai hướng.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      14,
+      "items"
+    ],
+    "old": [
+      "<b>CQL-Lagrangian:</b> thay α cố định bằng một nhân tử Lagrange tự điều chỉnh để khoảng cách giữa Q ngoài dữ liệu và Q trong dữ liệu không vượt một ngưỡng.",
+      "<b>Cal-QL</b> (Nakamoto và cộng sự, 2023): CQL có thể thận trọng tới mức giá trị thấp hơn cả một policy tham chiếu có sẵn, làm việc fine-tune online sau đó bị tụt lúc đầu. Cal-QL \"hiệu chỉnh\" để Q không thấp hơn giá trị của policy tham chiếu.",
+      "<b>Quy tắc thực hành:</b> dữ liệu càng hẹp (ít đa dạng) càng cần bảo thủ hơn; dữ liệu càng phủ rộng thì α có thể nhỏ."
+    ],
+    "new": [
+      "CQL-Lagrangian dùng adaptive multiplier với target gap và update rule cụ thể; units/sampling constants có thể ảnh hưởng dual problem.",
+      "Cal-QL nghiên cứu calibrated conservative initialization cho online fine-tuning trong các settings của paper; không hứa online return không bao giờ giảm.",
+      "α là một hyperparameter phụ thuộc reward/temperature/reductions/proposals và data/evaluation; dataset “hẹp” chưa xác định duy nhất giá trị tốt."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "Cùng một tinh thần xuất hiện dưới nhiều dạng: <b>KL tới reference</b> giữ policy trong vùng mà reward model còn đáng tin (Bài B6, 4.8); <b>ensemble reward model</b> và trừ độ bất định khỏi phần thưởng là phạt những chỗ các reward model bất đồng; <b>clip của PPO</b> là bi quan theo nghĩa lấy cận dưới của surrogate (Bài R4.5). Khi dữ liệu hay mô hình đánh giá không đáng tin ở một vùng, hãy giả định điều tệ hơn ở đó.",
+    "new": "KL tới reference, uncertainty-related reward penalties và PPO clipping đều có các objectives/assumptions riêng. KL không certify reward model đúng, ensemble agreement không là true error bound, và clipped surrogate không tự là lower bound của true return. Dùng analogy về regularization có giới hạn thay vì chuyển theorem giữa methods.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      17,
+      "items"
+    ],
+    "old": [
+      "CQL cộng số hạng log-sum-exp (ép Q lớn nhất xuống) trừ Q trung bình trên dữ liệu (kéo Q có bằng chứng lên).",
+      "Với α đủ lớn, giá trị học được là cận dưới của giá trị thật — nguyên tắc bi quan trước sự bất định.",
+      "Mô phỏng: α = 0 để policy chọn hành động không có bằng chứng; α vừa phải sửa được; α lớn làm lệch cả giá trị có dữ liệu.",
+      "CQL-Lagrangian tự chỉnh α; Cal-QL hiệu chỉnh để fine-tune online không bị tụt.",
+      "KL tới reference, ensemble reward model và clip của PPO là cùng tinh thần bảo thủ trong LLM."
+    ],
+    "new": [
+      "CQL-H discrete penalty so Boltzmann scores với empirical behavior frequencies; nó không có oracle OOD labels.",
+      "Expected-value lower-bound theory có variant/policy/coverage/error assumptions, không tự là pointwise hoặc safety certificate.",
+      "Continuous proposals, base measure, log-estimator bias và α/temperature units cần được khai báo.",
+      "Conservative training metrics và task/online fine-tuning performance là các measurements riêng."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Một nguồn rắc rối lớn của offline value learning đến từ việc hỏi giá trị Q ở những hành động <i>không có</i> trong dữ liệu. IQL giải quyết triệt để bằng cách <b>không bao giờ hỏi</b>: nó chỉ dùng các hành động có trong dữ liệu, học một \"max mềm\" của chúng bằng expectile regression, rồi rút policy ra bằng hồi quy có trọng số. Kết quả là một thuật toán đơn giản, ổn định và rất phổ biến — với những ý tưởng có họ hàng gần với cách lọc dữ liệu trong post-training LLM.",
+      "learn": [
+        "Giải thích vì sao IQL tránh được hoàn toàn việc truy vấn hành động ngoài dữ liệu.",
+        "Hiểu expectile như một \"max mềm trong phạm vi dữ liệu\" và tự tính nó.",
+        "Mô tả cách IQL trích policy bằng advantage-weighted regression.",
+        "Biết vai trò của τ và liên hệ với best-of-N, rejection sampling."
+      ],
+      "pre": "O1 (extrapolation error), O2.4 (AWR), R2 (Bellman).",
+      "next": "O5 (SEEM), O6 (dữ liệu), N6 (best-of-N), B4 (SFT có lọc)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "IQL tránh sampled actor-action queries trong TD value training bằng expectile V và fitted Q, rồi trích policy bằng weighted regression. In-sample value fitting không đồng nghĩa actor deployment có hard support hoặc không còn approximation error.",
+      "learn": [
+        "Đọc V/Q/actor losses và target/detach/update contracts.",
+        "Phân biệt expectile theo action values với upper statistics của transition-noisy rewards.",
+        "Tách τ, actor inverse temperature, weight clipping và neural generalization.",
+        "Hiểu conditional support/stitching và evaluation limits."
+      ],
+      "pre": "O1/O2, R2/R7/R10 và F1 về conditional expectations.",
+      "next": "O5–O9; SF1/PG5 cho regression masks/reductions."
+    },
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "IQL dùng hai mạng, $Q(s,a)$ và $V(s)$:",
+    "new": "IQL có các roles Q(s,a), V(s) và actor π(a|s); implementation có thể thêm twin/target critics. Số physical networks không được suy từ hai mathematical value functions Q/V.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      3,
+      "items"
+    ],
+    "old": [
+      "<b>$V$ học bằng expectile regression</b> của $Q(s,a)$ trên các action trong dữ liệu, với bậc $\\tau$ gần 1 → $V(s)$ xấp xỉ <b>MAX của $Q$</b> trên những action đã thấy (một \"max mềm trong-mẫu\").",
+      "<b>$Q$ học kiểu SARSA</b>: mục tiêu là $r+\\gamma V(s^{\\prime})$. Vì target dùng $V(s^{\\prime})$ chứ KHÔNG phải $\\max_{a}Q(s^{\\prime},a)$, nên không hề đụng action OOD."
+    ],
+    "new": [
+      "V học expectile của fitted Q trên dataset pairs; high τ nghiêng statistic lên các Q lớn trong ideal conditional law.",
+      "Q fit target r+γ b V(s′) với terminal/timeout mask theo task và target giữ cố định trong critic step.",
+      "Actor fit dataset actions với detached advantage weights; value fitting không query sampled actor actions nhưng actor inference vẫn có thể OOD."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      4,
+      "origin"
+    ],
+    "old": "Ta muốn giá trị của action TỐT NHẤT mà dữ liệu từng thấy ở mỗi state, nhưng không được liệt kê/tối ưu trên toàn không gian action (sẽ chạm OOD). Expectile bậc cao của phân phối $Q$ có điều kiện theo state cho đúng điều đó.",
+    "new": "Upper expectile giúp approximate action maximization trong một supported conditional-distribution analysis. Mean transition targets và expectile qua action-values cần được tách; finite-sample/neural approximations không tạo universal exact max.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      6,
+      "title"
+    ],
+    "old": "Vì sao IQL mạnh ở AntMaze",
+    "new": "Stitching là một khả năng cần state/coverage assumptions",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "AntMaze cần <b>stitching</b> nhiều quỹ đạo dưới-tối-ưu (không quỹ đạo đơn lẻ nào tới đích). Học trong-mẫu ổn định cộng max mềm giúp IQL ghép các đoạn tốt lại — điều BC không làm được.",
+    "new": "IQL paper báo cáo tốt trên các AntMaze settings được đánh giá. Dynamic programming có thể tận dụng fragments qua shared Markov states; BC không có Bellman propagation. Điều này không chứng minh mọi IQL dataset/run đều stitch thành công hoặc mọi BC policy đều không thể recombine nhờ generalization.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      12,
+      "x"
+    ],
+    "old": "Expectile $\\tau$ là nghiệm của loss bình phương bất đối xứng: sai số dương được nhân trọng số $\\tau$, sai số âm nhân $1-\\tau$. Với $\\tau=0{,}5$ ta có trung bình. Khi $\\tau\\to1$, sai số dương (giá trị thật lớn hơn ước lượng) bị phạt nặng hơn hẳn, nên ước lượng bị đẩy lên gần <b>giá trị lớn nhất trong những gì dữ liệu có</b> — nhưng không bao giờ vượt ra ngoài.",
+    "new": "Scalar expectile của một fixed finite distribution có positive masses nằm trong value range; τ=.5 cho mean, τ→1 tiến tới maximum của finite support. Không suy neural V ở unseen states bị range-bound hoặc population law unbounded có một finite max. Expectile không phải quantile và vẫn nhạy với squared-error outliers.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      13,
+      "explain"
+    ],
+    "old": "τ = 0,5 cho trung bình (≈ 0). τ = 0,9 cho khoảng 0,86; τ = 0,99 cho khoảng 1,70 — tăng dần nhưng vẫn thấp hơn khá xa giá trị lớn nhất (3,26). Đây chính là điều ta muốn: một ước lượng lạc quan về \"hành động tốt trong dữ liệu\" mà không bị một mẫu đơn lẻ may mắn chi phối, và không bao giờ vượt khỏi phạm vi dữ liệu.",
+    "new": "Các Q values ở đây là samples giả định, không phải learned critic evidence. Scalar expectiles thuộc range của fixed finite sample; numerical outputs không chứng nhận neural V calibration, robust-to-noise behavior hoặc actor support khi deployment.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      14,
+      "x"
+    ],
+    "old": "Vì sao IQL ổn định và phổ biến",
+    "new": "Ba losses đơn giản hóa value queries nhưng chưa giải mọi lỗi",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      15,
+      "items"
+    ],
+    "old": [
+      "<b>Không truy vấn hành động ngoài dữ liệu</b> — nguồn gốc chính của extrapolation error bị loại bỏ từ gốc.",
+      "<b>Ba loss đơn giản</b> (expectile, TD, hồi quy có trọng số), không cần lấy mẫu từ policy khi học giá trị.",
+      "<b>Một núm vặn τ:</b> τ nhỏ → gần giá trị của behavior policy (giống BC); τ gần 1 → gần Q-learning nhưng chỉ trong phạm vi dữ liệu.",
+      "<b>Chuyển tiếp offline → online tốt:</b> IQL thường fine-tune online mượt, vì không học ra những giá trị cực đoan."
+    ],
+    "new": [
+      "Value training không dùng sampled actor actions trong Q queries của TD loss; state coverage và fitted predictions vẫn cần evidence.",
+      "Expectile, TD và weighted regression có target/detach/reduction contracts riêng.",
+      "τ và actor inverse temperature là hai knobs khác nhau; τ=.5 không tự biến toàn algorithm thành BC.",
+      "Offline-to-online gains trong paper là empirical evidence theo recipe/budget, không là universal smooth-fine-tuning guarantee."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Cấu trúc \"ước lượng hành động tốt trong phạm vi mẫu → bắt chước có trọng số\" rất gần với <b>best-of-N rồi SFT</b> (rejection sampling) và <b>advantage-weighted SFT</b>: không ai \"tưởng tượng\" ra một câu trả lời hoàn hảo nằm ngoài những gì mô hình đã sinh, mà chỉ chọn và đánh trọng số trong những câu đã có. Giới hạn cũng tương tự: nếu dữ liệu không chứa hành động tốt, IQL không thể tạo ra nó — giống như RLVR khó vượt ranh giới năng lực của base model (Chương C1).",
+    "new": "Value-guided regression có liên hệ với data filtering/weighted SFT, nhưng IQL còn có dynamic-programming structure. Missing data hạn chế identification; learned policies vẫn có thể sinh novel actions hoặc improve qua stitching/generalization. Không có theorem từ đây cho một fixed capability ceiling của mọi LLM RLVR procedure.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      18,
+      "items"
+    ],
+    "old": [
+      "IQL không bao giờ truy vấn Q ở hành động ngoài dữ liệu: học V bằng expectile, học Q với mục tiêu r + γV(s′), trích policy bằng AWR.",
+      "Expectile τ là \"max mềm trong phạm vi dữ liệu\": τ = 0,5 là trung bình, τ → 1 tiến về hành động tốt nhất có trong dữ liệu.",
+      "Ba loss đơn giản, một núm vặn τ, và chuyển tiếp offline → online tốt khiến IQL rất phổ biến.",
+      "Giống best-of-N và rejection sampling: chỉ chọn trong những gì đã có, vẫn phụ thuộc coverage, độ đúng critic và khả năng tổng quát hóa; có thể vượt return của behavior bằng stitching."
+    ],
+    "new": [
+      "IQL tránh sampled actor-action queries trong TD value fitting, vẫn bootstrap và có approximation/coverage limits.",
+      "Expectile là asymmetric squared-loss statistic; scalar finite-support limit không chặn neural actor/value ở mọi input.",
+      "τ, actor temperature, detach và clipping có các effects khác nhau.",
+      "Stitching và online fine-tuning cần assumptions và empirical protocol, không tự là guarantee."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Q-value phân kỳ thường bị đổ lỗi cho \"siêu tham số chưa tốt\". Bài này cho thấy nó có một <b>cơ chế cấu trúc</b>: khả năng tổng quát hoá của mạng nơ-ron khiến việc cập nhật một điểm dữ liệu kéo theo giá trị ở những điểm khác — kể cả những điểm được dùng làm mục tiêu. Hiểu cơ chế này giúp dự đoán sớm sự phân kỳ, và giải thích vì sao một thay đổi kiến trúc nhỏ như LayerNorm lại có tác dụng lớn — với cả critic của PPO khi RL cho LLM.",
+      "learn": [
+        "Giải thích \"cập nhật một điểm làm dịch chuyển những điểm khác\" qua góc nhìn NTK.",
+        "Hiểu vòng lặp tự kích thích dẫn tới phân kỳ và vì sao nó dự đoán được từ sớm.",
+        "Hiểu vì sao LayerNorm hạn chế được sự khuếch đại ra ngoài dữ liệu.",
+        "Rút ra bài học chung về tương tác giữa tổng quát hoá và bootstrapping."
+      ],
+      "pre": "O1.5 (deadly triad), F5.7 (LayerNorm), B1 (trị riêng).",
+      "next": "O6 (dữ liệu), R4 (critic của PPO), F5.8 (chẩn đoán huấn luyện)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Bài phân tích self-excitation qua NTK như một cơ chế gây unstable value learning. Tách local linearized dynamics, assumptions của SEEM paper, practical diagnostics và tác động có điều kiện của LayerNorm.",
+      "learn": [
+        "Suy cross-kernel TD-error update với convention rõ.",
+        "Phân biệt spectral abscissa, discrete-time spectral radius, forcing và transient amplification.",
+        "Đọc SEEM assumptions/growth-rate scope thay vì áp vào arbitrary critic.",
+        "Chứng minh normalized-vector norm bound và nêu vì sao nó chưa chặn whole Q network."
+      ],
+      "pre": "O1, R7/R9; LA3/OP1 và NM1–NM3.",
+      "next": "O6/O8; critic diagnostics ở R10/PG1 theo đúng architecture/target contracts."
+    },
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Niềm tin truyền thống: $Q$ phân kỳ vì truy vấn action OOD khi bootstrapping. Policy-constraint và CQL làm dịu triệu chứng, nhưng CƠ CHẾ gốc thì chưa ai giải thích lý thuyết. Bài <b>\"Understanding, Predicting and Better Resolving Q-Value Divergence in Offline-RL\"</b> (Yue, Lu, Kang, Song, Huang) làm rõ điều đó.",
+    "new": "Deadly-triad/off-policy divergence đã có lịch sử lý thuyết. SEEM paper (Yue et al., NeurIPS 2023) bổ sung một NTK/self-excitation analysis và empirical architecture intervention trong những settings cụ thể; không là cơ chế duy nhất của mọi Q instability.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      5,
+      "tex"
+    ],
+    "old": "\\text{SEEM}=\\lambda_{\\max}(A_t),\\qquad \\text{SEEM}>0\\;\\Rightarrow\\;\\text{Q phân kỳ}",
+    "new": "a(A)=\\max_i\\operatorname{Re}\\lambda_i(A),\\quad M=I+\\eta A,\\quad\\rho(M)<1\\ \\text{(frozen linear system stability)}",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      5,
+      "read"
+    ],
+    "old": [
+      {
+        "s": "\\lambda_{\\max}(A_t)",
+        "d": "Trị riêng LỚN NHẤT của ma trận $A_t$ — đây chính là SEEM."
+      },
+      {
+        "s": "A_t",
+        "d": "Ma trận phụ thuộc discount $\\gamma$ và NTK giữa dữ liệu $X=(s,a)$ và target $X^{*}_t=(s^{\\prime},\\pi(s^{\\prime}))$."
+      },
+      {
+        "s": "G_\\theta(X,X^{\\prime})=\\phi_\\theta(X)^{\\top}\\phi_\\theta(X^{\\prime})",
+        "d": "NTK đo độ \"dính\" do tổng quát hoá, với đặc trưng gradient $\\phi_\\theta=\\nabla_\\theta Q_\\theta$."
+      }
+    ],
+    "new": [
+      {
+        "s": "A\\approx\\gamma K(X^*,X)-K(X,X)",
+        "d": "Local TD-error generator theo convention/reduction đã nêu; cross-kernel nhìn chung không đối xứng."
+      },
+      {
+        "s": "a(A)=\\max_i\\operatorname{Re}\\lambda_i(A)",
+        "d": "Largest real part dùng cho local small-step/continuous-time reasoning; complex eigenvalues không có một real ordering thông thường."
+      },
+      {
+        "s": "\\rho(I+\\eta A)<1",
+        "d": "Frozen discrete update cần spectral-radius condition cho asymptotic stability của mọi initial errors; boundary/forcing/nonlinear changes cần xét riêng."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      5,
+      "whole"
+    ],
+    "old": "Nếu trị riêng lớn nhất của $A_t$ dương, dưới giả định policy/kernel ổn định và động lực học xét trong paper, mối \"dính\" generalization giữa $Q(X)$ và $Q(X^{*})$ đủ mạnh để khởi động vòng tự kích thích, và $Q$ phân kỳ.",
+    "new": "SEEM paper nối kernel/policy dynamics với divergence dưới các assumptions của analysis. Phần học bên dưới dùng independently derived frozen-system examples để phân biệt generator signs, step size và transient growth; không tính một measured neural SEEM.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      5,
+      "intuition"
+    ],
+    "old": "SEEM dương nghĩa là kéo $Q$ ở một điểm lên thì vô tình kéo target lên còn mạnh hơn — TD error phình ra. Dấu SEEM chỉ được diễn giải trong động lực học và các giả định của paper; learning rate quá lớn, kernel/policy chưa ổn định hoặc cơ chế khác vẫn có thể gây bất ổn.",
+    "new": "Một update có thể đổi cả prediction và bootstrap input qua shared parameters. Local error có thể bị amplify; sign diagnostic phải đi cùng state variable, step-size và assumptions.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      5,
+      "origin"
+    ],
+    "old": "Neural Tangent Kernel cho biết một bước gradient tại $X$ làm đổi $Q$ ở mọi điểm tỉ lệ với NTK $G_\\theta(X,\\cdot)$. Ghép động lực Bellman vào NTK ra ma trận $A_t$ mà DẤU của trị riêng lớn nhất quyết định hội tụ hay phân kỳ.",
+    "new": "Taylor/NTK approximation tạo một local linear system. Source theory cần additional stabilized-action/kernel and network-dynamics assumptions, không áp tự động cho target-EMA, actor-critic hay mọi initialization.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      6,
+      "x"
+    ],
+    "old": "SEEM còn <b>tiên đoán</b> được: $Q$ ổn định cho tới khi SEEM (chuẩn hoá) vọt lên dương → ngay sau đó phân kỳ. Thậm chí dự đoán được BẬC tăng: với Adam, chuẩn tham số tăng tuyến tính và $Q$ tăng theo đa thức bậc $L$ (số lớp mạng); với SGD, nghịch đảo của $Q$ giảm tuyến tính (tức $Q$ nổ trong thời gian hữu hạn). Thực nghiệm khớp hoàn hảo với lý thuyết.",
+    "new": "Paper báo cáo early diagnostics và conditional growth-rate predictions cho các settings được phân tích/đo. Không chuyển các Adam/SGD rates thành universal laws của mọi optimizer, network hoặc PPO critic; cần đọc assumptions và numerical regime trước khi dự đoán crashing step.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      8,
+      "x"
+    ],
+    "old": "Cách chữa: điều tiết generalization bằng LayerNorm",
+    "new": "LayerNorm là một architectural intervention có điều kiện",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      9,
+      "x"
+    ],
+    "old": "Vì SEEM lớn đến từ mối \"dính\" bất thường giữa điểm dữ liệu và điểm biên OOD, giải pháp là điều tiết cách mạng tổng quát hoá ở vùng OOD. Cách đơn giản đến bất ngờ: chèn <b>LayerNorm</b> trước mỗi phi tuyến → hạ SEEM → tránh phân kỳ mà KHÔNG gây bias xấu. Nó chạy được cả khi chỉ dùng <b>1% transitions</b> của dataset (nơi mọi phương pháp trước đó thất bại), cắm vào các offline RL hiện đại → SOTA. Thú vị hơn, trong online, LayerNorm còn thay được EMA để ổn định SAC.",
+    "new": "LayerNorm được source nghiên cứu như một cách thay extrapolation/update geometry và báo cáo cải thiện trong các experiments, gồm một số limited-data và online-SAC settings. Điều đó không bảo đảm zero bias, convergence mọi task hoặc có thể bỏ EMA target networks trong mọi algorithm.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      17,
+      "x"
+    ],
+    "old": "Vòng lặp tự kích thích mạnh khi gradient của Q ở các hành động ngoài dữ liệu có thể rất lớn và \"cùng hướng\" với gradient ở dữ liệu — tức kernel giữa chúng lớn. LayerNorm chuẩn hoá đặc trưng ở lớp ẩn (Bài F5.7), <b>giới hạn độ lớn của biểu diễn</b> dù đầu vào ở đâu, nên hạn chế mức mà một cập nhật tại dữ liệu có thể khuếch đại giá trị ở những vùng xa dữ liệu. Một thay đổi kiến trúc nhỏ — không đổi thuật toán — nhưng tác động trực tiếp vào đúng cơ chế gây phân kỳ.",
+    "new": "LayerNorm chuẩn hóa statistics qua hidden axes và có thể thay kernel/generalization geometry. Bound của normalized vector còn phụ thuộc affine/downstream parameters để suy Q; không có universal whole-network Q/gradient bound chỉ từ việc thêm LayerNorm. Phần dẫn xuất bên dưới chỉ rõ miền đúng của bound.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      18,
+      "x"
+    ],
+    "old": "Phân kỳ không chỉ là \"chọn sai siêu tham số\": nó là tương tác có cấu trúc giữa <b>cách mạng tổng quát hoá</b> và <b>bootstrapping</b>. Cùng góc nhìn này giải thích vì sao critic của PPO cho LLM (Bài R4.6) — cũng là mạng nơ-ron học bằng bootstrapping — cần normalization và learning rate cẩn thận, và vì sao nhiều hệ thống chọn bỏ hẳn critic (GRPO, Chương 2).",
+    "new": "Critic instability liên quan target/update/representation và data distribution. Liên hệ sang LLM PPO chỉ là motivation cần kiểm architecture, masks và loss contracts; không suy normalization là bắt buộc hay bỏ critic là consequence của SEEM theorem.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      19,
+      "items"
+    ],
+    "old": [
+      "Với mạng nơ-ron, cập nhật Q tại một điểm dịch chuyển giá trị ở các điểm khác theo neural tangent kernel.",
+      "Nếu mục tiêu bootstrap \"giống\" điểm vừa cập nhật, nó cũng bị đẩy lên — vòng lặp tự kích thích có thể làm Q phân kỳ theo cấp số nhân.",
+      "SEEM đo hệ số khuếch đại của vòng lặp từ sớm và dự đoán được sự phân kỳ về sau.",
+      "LayerNorm giới hạn độ lớn biểu diễn nên hạn chế khuếch đại ra ngoài dữ liệu — một sửa đổi kiến trúc nhắm đúng cơ chế."
+    ],
+    "new": [
+      "NTK linearization mô tả updates coupling prediction với bootstrap targets.",
+      "Frozen continuous/small-step generator signs khác discrete-time stability cho arbitrary learning rate.",
+      "Transient growth hoặc boundary forcing khác asymptotic unstable eigenmodes.",
+      "LayerNorm có empirical benefits trong source settings; normalized features không tự chặn whole Q network hoặc certify coverage."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      0
+    ],
+    "old": {
+      "t": "meaning",
+      "why": "Trong offline RL, <b>dữ liệu quan trọng không kém thuật toán</b>. Các phương pháp như TD3+BC, CQL, IQL đều ngầm kéo policy về gần phân phối của dữ liệu — nên nếu dữ liệu bị áp đảo bởi hành vi kém, chính sự bảo thủ đó kéo policy về phía kém. Tái cân bằng dữ liệu thay đổi <i>tần suất</i> lấy mẫu mà không thay đổi <i>phạm vi</i> dữ liệu, nên vẫn giữ được sự an toàn của bảo thủ. Ý tưởng này có mặt khắp nơi trong post-training LLM: trộn dữ liệu, lọc theo phần thưởng, curriculum.",
+      "learn": [
+        "Giải thích vì sao các phương pháp bảo thủ bị dữ liệu mất cân bằng kéo về phía kém.",
+        "Tự mô phỏng tác dụng của tái cân bằng theo return.",
+        "Hiểu đánh đổi giữa tái cân bằng mạnh và số mẫu hiệu dụng.",
+        "Nối với trộn dữ liệu, lọc prompt và curriculum trong LLM."
+      ],
+      "pre": "O2 (BC, AWR), O3–O4 (CQL, IQL), F1.6 (ESS).",
+      "next": "A2 (curriculum sampler), U6 (ScaleRL lọc prompt), B4 (chất lượng dữ liệu SFT)."
+    },
+    "new": {
+      "t": "meaning",
+      "why": "Resampling thay training distributions và effective constraints. Bài tách support của observed rows, prioritized behavior conditional law, learned-policy occupancy và outcome-selection bias trước khi đọc ReD/ODPR results.",
+      "learn": [
+        "Suy conditional action/state/outcome laws sau reweighting.",
+        "Đọc true-advantage monotonic priority argument và practical proxy limits.",
+        "Tách uniform/priority samplers theo từng loss, sampling unit và ESS assumptions.",
+        "Gắn ReD/ODPR/OPER names với source versions và evaluation protocol."
+      ],
+      "pre": "O1–O4; F1/MT2/PG5 về expectations, importance correction và reductions.",
+      "next": "O7–O9; TM2/A2 về selection/curriculum, MR9 về independent evaluation."
+    },
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      1,
+      "x"
+    ],
+    "old": "Các phương pháp policy-constraint ép policy khớp <b>MẬT ĐỘ</b> (density) của behavior policy. Nhưng ràng buộc này áp lên CẢ action tốt LẪN action tồi, nên <b>giới hạn trần</b> của policy học được.",
+    "new": "Policy constraints/regularizers khác nhau về distance, reference và strength. Constraining một learner gần behavior kém có thể hạn chế improvement; không có universal return ceiling chung cho mọi conservative algorithm. Data reweighting là một intervention cần phân tích theo từng loss.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Thay vì khớp mật độ, chỉ cần khớp <b>SUPPORT</b> (tập các action từng xuất hiện). Resampling dataset <b>giữ nguyên support</b> (nên vẫn tránh action OOD) nhưng <b>đổi mật độ</b> — dồn trọng số về transition tốt → tương đương ràng buộc vào một behavior policy TỐT HƠN → nâng trần hiệu năng.",
+    "new": "Positive row weights giữ support của resampling law trên original rows và đổi density. Chúng không tự giữ deployed actor trong support, giữ conditional reward/dynamics khi weights phụ thuộc outcomes, hoặc bảo đảm better behavior/learned policy.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      4,
+      "x"
+    ],
+    "old": "<b>ReD</b> (Return-based Data Rebalance, 2022): resample mỗi transition theo <b>return</b> của quỹ đạo chứa nó; sửa &lt;10 dòng code, gần như không tốn thêm thời gian, mà đạt SOTA mới trên D4RL.",
+    "new": "ReD (Return-based Data Rebalance, 2022) nghiên cứu episodic-return-based transition resampling. Tác giả báo cáo chi phí tích hợp nhỏ và benchmark gains trong setting của paper; không coi số dòng code, runtime overhead hoặc SOTA là universal claim hiện tại.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      5,
+      "x"
+    ],
+    "old": "<b>ODPR</b> (Decoupled Prioritized Resampling, bản mở rộng): gán trọng số ưu tiên tĩnh cho từng transition rồi resample/reweight. Hai bản: <b>ODPR-A</b> (ưu tiên theo <b>advantage</b>, ước lượng bằng value network cộng TD một bước, tinh chỉnh lặp) và <b>ODPR-R</b> (ưu tiên theo <b>return</b> quỹ đạo, tính nhanh). Lý thuyết: các hàm ưu tiên tạo ra một behavior policy tốt hơn <i>có thể chứng minh</i>; ràng buộc vào nó → nghiệm tốt hơn. Là thành phần <b>plug-and-play</b> cho BC, TD3+BC, Onestep RL, CQL, IQL.",
+    "new": "ODPR (arXiv:2306.05412v3) phân tích prioritized behavior và practical A/R variants. Ideal theory dùng true-advantage-related priorities; fitted TD/episodic return là proxies. Abstract/metadata v4 dùng tên OPER và repo sail-sg/OPER; phần dưới ghi version scope thay vì tự đồng nhất mọi revision.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      6,
+      "intuition"
+    ],
+    "old": "Giữ nguyên tập action xuất hiện (support), chỉ đổi mật độ → nghiêng về hành vi tốt.",
+    "new": "Trong supplied toy với strictly positive weights, theoretical row support giữ nguyên nhưng density đổi; đây chưa là improvement hoặc safety evidence.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      7,
+      "x"
+    ],
+    "old": "Điểm tinh tế: chỉ áp dữ liệu ưu tiên cho số hạng <b>policy-constraint</b> và <b>policy-improvement</b>; còn <b>policy evaluation</b> phải giữ lấy mẫu ĐỀU (uniform) để tránh mất ổn định do độ off-policy quá cao. Tách hai chỗ này ra chính là \"decoupled\".",
+    "new": "Trong ODPR recipe được đối chiếu, prioritized sampling áp vào policy-constraint/improvement, còn evaluation update dùng uniform data. Đó là design có lý do về distribution/estimation trong method; không phải theorem mọi critic loss bắt buộc uniform. Cần kiểm sampler, priorities và importance correction riêng theo từng term.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      9,
+      "explain"
+    ],
+    "old": "Mọi xác suất $\\gt 0$ → support giữ nguyên (không tạo action OOD), nhưng khối lượng dồn về quỹ đạo return cao → như ràng buộc vào một behavior policy tốt hơn. Đổi $\\beta$ để chỉnh độ \"hung hăng\" của việc dồn.",
+    "new": "Positive floor trong toy giữ row-support của theoretical sampling law. Returned probabilities mô tả resampling, không chứng nhận deployed policy support, safety hoặc improved return. Episodic-return priorities là proxy và sampling unit cần được ghi rõ.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      12,
+      "explain"
+    ],
+    "old": "Lấy mẫu đều: batch chỉ có 10% mẫu tốt, BC học hành động ≈ −0,36 với giá trị ≈ −1,84. Tái cân bằng theo return: 94% mẫu trong batch là mẫu tốt, hành động học được ≈ 0,92 với giá trị gần tối ưu (≈ −0,01). Không có hành động mới nào được thêm vào — chỉ có tần suất thay đổi.",
+    "new": "Đây là generated-data toy với exponential return weights, không phải implementation đầy đủ của ReD/ODPR/OPER. Realized counts/means phụ thuộc sample; weighted-data quality không tự là return của policy trong environment thật. Không có independent online evidence được tạo ở ví dụ này.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      17,
+      "items"
+    ],
+    "old": [
+      "Các phương pháp bảo thủ kéo policy về phân phối lấy mẫu của dữ liệu; dữ liệu mất cân bằng kéo về phía hành vi kém.",
+      "Tái cân bằng đổi tần suất mà không đổi phạm vi dữ liệu, nên giữ được an toàn của bảo thủ — mô phỏng cho hành động gần tối ưu thay vì kém.",
+      "Trọng số quá lệch làm giảm số mẫu hiệu dụng và mất thông tin hữu ích; nên dùng trọng số mềm, có giới hạn.",
+      "Trộn dữ liệu, lọc theo phần thưởng và chọn prompt trong LLM là cùng một ý tưởng."
+    ],
+    "new": [
+      "Resampling đổi data law; positive weights chỉ giữ theoretical row support, không tự bảo đảm actor support hay safety.",
+      "Outcome-dependent weights còn có thể đổi conditional rewards/transitions của critic targets.",
+      "Ideal true-advantage priorities có improvement argument; estimated advantages/returns và learned policies cần kiểm riêng.",
+      "Per-loss samplers, sampling units, ESS/dependence và independent evaluation phải được report cùng version của method."
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      3,
+      "cards"
+    ],
+    "old": [
+      {
+        "c": "var(--glm)",
+        "h": "Ưu điểm",
+        "p": "Đơn giản, ổn định, không có ảo giác $Q$. Là mốc \"sàn\" hợp lý khi dữ liệu gần tối ưu."
+      },
+      {
+        "c": "var(--dsk)",
+        "h": "Nhược điểm",
+        "p": "Không trực tiếp tối ưu return hay thực hiện Bellman stitching; có thể sao chép cả action tồi, và không có bảo đảm vượt behavior policy; lỗi <b>tích luỹ</b> (compounding error) khi policy lệch dần khỏi phân phối dữ liệu."
+      }
+    ],
+    "new": [
+      {
+        "c": "var(--glm)",
+        "h": "Baseline supervised",
+        "p": "Không dùng critic bootstrap và có thể đơn giản hơn để debug; optimization, deployment shift và data quality vẫn cần kiểm."
+      },
+      {
+        "c": "var(--dsk)",
+        "h": "Giới hạn",
+        "p": "Không trực tiếp dùng task rewards để Bellman improvement. Multimodality, noise và state-occupancy shift có thể làm policy xấu; không có universal behavior-return ceiling."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      9,
+      "prompt"
+    ],
+    "old": "<p>Cho một batch: $Q(s,\\pi(s))$, action policy chọn $\\pi(s)$, và action trong dữ liệu $a$. Hãy tính hệ số chuẩn hoá $\\lambda$ và giá trị loss của policy (nhớ: ta TỐI ĐA hoá $\\lambda Q-(\\pi(s)-a)^2$, nên loss là số ĐỐI của nó).</p>",
+    "new": "<p>Q dưới đây là Q1(s,pi(s)) trên actor actions. Tính detached normalization coefficient và actor loss. Numerical epsilon trong toy là implementation policy riêng, không được diễn giải thành một denominator khác trong paper.</p>",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      3,
+      "x"
+    ],
+    "old": "Cơ chế: khi kéo $Q(X)$ tiến tới target $r+\\gamma Q(X^{*})$ (với $X=(s,a)$ trong dữ liệu, $X^{*}=(s^{\\prime},\\pi(s^{\\prime}))$), do mạng nơ-ron <b>tổng quát hoá</b> mạnh, việc nâng $Q(X)$ vô tình nâng $Q(X^{*})$ còn NHIỀU HƠN mức tăng của $Q(X)$. Hệ quả: TD error $r+\\gamma Q(X^{*})-Q(X)$ KHÔNG co lại mà <b>phình ra</b> (target chạy ra xa nhanh hơn dự đoán) → lặp lại → <b>vòng phản hồi dương</b> → $Q$ và trọng số phân kỳ.",
+    "new": "Với shared network, một semi-gradient update tại dataset input X có thể đổi cả Q(X) và Q(X*). TD error tăng theo first-order effect khi gamma-scaled target change vượt prediction change trong mode liên quan. Điều này tạo một self-excitation mechanism dưới conditions của local/source analysis; không phải mọi update đều tăng error.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      15,
+      "x"
+    ],
+    "old": "Nâng Q tại dữ liệu → mục tiêu tăng theo (qua kernel) → TD error vẫn dương → lại nâng tiếp. Khi hệ số khuếch đại của vòng lặp này lớn hơn 1, Q tăng theo cấp số nhân — đó là phân kỳ. Công trình SEEM (Yue và cộng sự) biến trực giác này thành một đại lượng định lượng dựa trên trị riêng lớn nhất của một ma trận xây từ kernel, và cho thấy đại lượng này — đo được <b>từ rất sớm</b> trong huấn luyện — dự đoán được việc Q-value sẽ phân kỳ về sau hay không. Đây là một công cụ chẩn đoán thay vì chỉ thử siêu tham số mù quáng.",
+    "new": "Feedback qua shared parameters có thể amplify TD errors. SEEM paper đề xuất spectral diagnostic với stabilized-action/kernel và step-size assumptions trong analysis, rồi khảo sát empirical predictions. Một finite estimated score, một tăng tạm thời và một asymptotic divergence claim cần evidence/interpretations khác nhau.",
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-intro",
+    "path": [
+      "blocks",
+      23,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Vì sao lỗi ngoại suy của Q ở hành động ngoài dữ liệu không bao giờ được sửa trong offline RL?",
+        "opts": [
+          "Vì learning rate quá nhỏ",
+          "Vì không được tương tác thêm, nên không bao giờ có dữ liệu về hành động đó để phát hiện và sửa lỗi",
+          "Vì Q luôn đúng",
+          "Vì dùng quá ít GPU"
+        ],
+        "a": 1,
+        "exp": "Trong RL thường, policy sẽ thử hành động đó và phát hiện ra giá trị thật thấp hơn."
+      },
+      {
+        "q": "Hiện tượng nào trong post-training LLM có cùng cơ chế với extrapolation error?",
+        "opts": [
+          "Tokenization",
+          "Policy khai thác vùng mà reward model ngoại suy quá cao (reward model over-optimization)",
+          "Learning rate warmup",
+          "KV cache"
+        ],
+        "a": 1,
+        "exp": "Reward model được học từ dữ liệu hữu hạn, nên sai nhiều nhất ở những vùng dữ liệu không phủ tới."
+      },
+      {
+        "q": "Offline RL khác online RL ở điểm cốt lõi nào?",
+        "opts": [
+          "Không dùng mạng nơ-ron",
+          "Chỉ học từ dataset CỐ ĐỊNH, KHÔNG tương tác thêm với môi trường",
+          "Không có phần thưởng",
+          "Luôn dùng on-policy"
+        ],
+        "a": 1,
+        "exp": "Offline RL học từ một tập dữ liệu tĩnh do behavior policy thu sẵn, không được thu thêm dữ liệu mới."
+      },
+      {
+        "q": "Extrapolation error sinh ra từ đâu?",
+        "opts": [
+          "Từ learning rate quá nhỏ",
+          "Từ việc bootstrap qua $Q$ ở cặp (state, action) OOD — không có trong dữ liệu — nơi giá trị bị ngoại suy sai (thường quá cao)",
+          "Từ reward âm",
+          "Từ batch size lớn"
+        ],
+        "a": 1,
+        "exp": "Target Bellman dùng $Q(s^{\\prime},a^{\\prime})$ với $a^{\\prime}$ do policy mới chọn; nếu OOD thì giá trị là ảo và tích luỹ qua backup."
+      },
+      {
+        "q": "Vì sao thuật toán online như SAC dễ hỏng khi chạy offline?",
+        "opts": [
+          "Vì offline không có vòng \"thử trong môi trường rồi tự sửa\" nên giá trị ảo cao cứ lớn dần",
+          "Vì offline không có GPU",
+          "Vì SAC không có critic",
+          "Vì dataset luôn quá nhỏ"
+        ],
+        "a": 0,
+        "exp": "Online, agent thử action lạc quan và bị môi trường đính chính; offline mất vòng phản hồi đó nên ảo giác không được sửa."
+      }
+    ],
+    "new": [
+      {
+        "q": "Offline và off-policy khác nhau thế nào?",
+        "opts": [
+          "Đồng nghĩa hoàn toàn",
+          "Offline giới hạn data access; off-policy mô tả khác biệt giữa data/target policy",
+          "Off-policy luôn không có replay",
+          "Offline không có reward"
+        ],
+        "a": 1,
+        "exp": "Một online learner dùng replay vẫn có thể off-policy."
+      },
+      {
+        "q": "Dataset chỉ chứa action A. Hai worlds cho reward B trái dấu có phân biệt từ data ấy không?",
+        "opts": [
+          "Có bằng nhiều epochs",
+          "Có bằng learning rate nhỏ",
+          "Không nếu không thêm assumptions/evidence",
+          "Có bằng đổi batch size"
+        ],
+        "a": 2,
+        "exp": "Missing outcomes tạo identification gap."
+      },
+      {
+        "q": "Toy Q backups hội tụ tới một số sai vì OOD entry cố định thì gọi chính xác là?",
+        "opts": [
+          "Luôn numerical divergence",
+          "Đã optimal",
+          "Đã calibrated",
+          "Wrong fixed point; khác exploding iterates"
+        ],
+        "a": 3,
+        "exp": "Bias/extrapolation và instability là các hiện tượng khác nhau."
+      },
+      {
+        "q": "SFT/fixed-pair DPO dùng fixed data có tự là offline Bellman control?",
+        "opts": [
+          "Không; data-access protocol khác algorithmic objective",
+          "Có nếu nhiều data",
+          "Có nếu model nhỏ",
+          "Có nếu có KL"
+        ],
+        "a": 0,
+        "exp": "Analogy về fixed data không chuyển Q-learning theorem sang mọi post-training objective."
+      },
+      {
+        "q": "Online collection có bảo đảm tự sửa mọi optimistic Q error?",
+        "opts": [
+          "Luôn có",
+          "Không; còn exploration, signal và update assumptions",
+          "Có nếu SAC",
+          "Có nếu deterministic"
+        ],
+        "a": 1,
+        "exp": "New interactions có thể bổ sung evidence nhưng không guarantee convergence."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      25,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Vì sao BC trên dữ liệu 70% kém, 30% tốt cho policy tệ?",
+        "opts": [
+          "Vì BC không có gradient",
+          "Vì BC là MLE nên học phân phối hành động của cả dữ liệu, bị kéo về phía phần chiếm đa số",
+          "Vì learning rate",
+          "Vì dữ liệu quá ít"
+        ],
+        "a": 1,
+        "exp": "Lọc hoặc đánh trọng số theo return giúp chỉ học từ phần tốt."
+      },
+      {
+        "q": "DAgger liên hệ thế nào với on-policy distillation của LLM?",
+        "opts": [
+          "Không liên quan",
+          "Cả hai cho policy tự chạy rồi hỏi chuyên gia/teacher tại chính những trạng thái policy gặp, sửa lỗi tích luỹ của việc bắt chước offline",
+          "Cả hai đều offline",
+          "Cả hai bỏ teacher"
+        ],
+        "a": 1,
+        "exp": "OPD là DAgger ở cấp độ token cho mô hình ngôn ngữ."
+      },
+      {
+        "q": "Hạn chế lớn nhất của Behavior Cloning trong offline RL là gì?",
+        "opts": [
+          "Quá tốn compute",
+          "Không trực tiếp phân biệt action tốt/xấu bằng reward và dễ chịu covariate shift",
+          "Gây phân kỳ $Q$",
+          "Cần tương tác môi trường"
+        ],
+        "a": 1,
+        "exp": "BC tối ưu likelihood trên dữ liệu, không Bellman return. Không có bảo đảm vượt behavior policy; cũng không có trần phổ quát bằng return của behavior, vì tổng quát hóa, denoising và hỗn hợp dữ liệu có thể đổi kết quả."
+      },
+      {
+        "q": "TD3+BC thêm gì vào TD3?",
+        "opts": [
+          "Một số hạng BC vào cập nhật policy + chuẩn hoá state",
+          "Một critic thứ ba",
+          "Một mô hình sinh VAE",
+          "Replay buffer ưu tiên"
+        ],
+        "a": 0,
+        "exp": "Đúng hai thay đổi tối giản: BC regularizer (có trọng số $\\lambda$ chuẩn hoá) và state normalization."
+      },
+      {
+        "q": "Vai trò của việc chuẩn hoá $\\lambda=\\alpha/\\overline{|Q|}$?",
+        "opts": [
+          "Tăng tốc GPU",
+          "Cân bằng số hạng RL và BC bất kể thang reward, nên cùng $\\alpha$ giúp giảm nhạy với thang reward trong các task đã kiểm tra",
+          "Làm $Q$ luôn dương",
+          "Thay thế double-Q"
+        ],
+        "a": 1,
+        "exp": "Chia cho trung bình $|Q|$ đưa số hạng RL về cỡ $O(1)$, ngang số hạng BC."
+      }
+    ],
+    "new": [
+      {
+        "q": "Deterministic MSE BC lý tưởng tại state có actions −1,+1 equally likely học gì?",
+        "opts": [
+          "−1 luôn",
+          "+1 luôn",
+          "Mean 0, có thể là action không phù hợp task",
+          "Chắc chắn một mixture"
+        ],
+        "a": 2,
+        "exp": "Conditional mean phụ thuộc loss/family; midpoint có thể ngoài empirical support."
+      },
+      {
+        "q": "TD3_BC code được đối chiếu normalize actor coefficient bằng gì?",
+        "opts": [
+          "Reward mean",
+          "Q ở data actions trong mọi implementation",
+          "State norm",
+          "Mean |Q1(s,π(s))| được detach"
+        ],
+        "a": 3,
+        "exp": "Denominator dùng actor actions; coefficient fixed trong bước actor."
+      },
+      {
+        "q": "Detach λ có nghĩa detach toàn Q(s,π(s)) khỏi actor?",
+        "opts": [
+          "Không; cần giữ derivative Q→action→actor",
+          "Có",
+          "Có nếu twin critics",
+          "Không có gradient actor"
+        ],
+        "a": 0,
+        "exp": "Chỉ coefficient được fixed; otherwise RL actor signal biến mất."
+      },
+      {
+        "q": "DAgger dùng thêm information nào?",
+        "opts": [
+          "Không có gì ngoài fixed rows",
+          "Expert labels trên states learner gặp",
+          "Chỉ random labels",
+          "Chỉ model likelihood"
+        ],
+        "a": 1,
+        "exp": "DAgger là data-aggregation/query procedure, không strictly offline imitation."
+      },
+      {
+        "q": "BC có universal ceiling bằng mean return của behavior?",
+        "opts": [
+          "Có luôn",
+          "Có nếu Gaussian",
+          "Không; không guarantee vượt nhưng generalization/denoising có thể đổi return",
+          "Có nếu MLE"
+        ],
+        "a": 2,
+        "exp": "Likelihood không tự đặt một return ceiling hoặc prove improvement."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-cql",
+    "path": [
+      "blocks",
+      24,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Gradient của số hạng phạt CQL theo Q(s,a) có dạng gì?",
+        "opts": [
+          "Luôn bằng 0",
+          "softmax(Q)ₐ trừ tần suất của a trong dữ liệu — hành động được \"yêu thích\" hơn mức xuất hiện trong dữ liệu bị ép xuống",
+          "Bằng phần thưởng",
+          "Bằng γ"
+        ],
+        "a": 1,
+        "exp": "Log-sum-exp cho softmax; số hạng dữ liệu trừ đi phân phối thực nghiệm của hành động."
+      },
+      {
+        "q": "Trong mô phỏng, cái giá của α lớn là gì?",
+        "opts": [
+          "Không có cái giá nào",
+          "Q của cả những hành động có dữ liệu cũng bị kéo lệch; bảo thủ quá tay khiến policy gần như chỉ bắt chước dữ liệu",
+          "Q ngoài dữ liệu tăng lên",
+          "Mô phỏng chạy chậm"
+        ],
+        "a": 1,
+        "exp": "Bảo thủ là một đánh đổi, không phải miễn phí."
+      },
+      {
+        "q": "CQL can thiệp vào đâu (khác với TD3+BC)?",
+        "opts": [
+          "Vào không gian action của policy",
+          "Vào mục tiêu học của hàm $Q$ (thêm regularizer bảo thủ)",
+          "Vào learning rate",
+          "Vào replay buffer"
+        ],
+        "a": 1,
+        "exp": "TD3+BC ràng buộc policy; CQL sửa objective của $Q$: dìm $Q$ OOD, nâng $Q$ dữ liệu."
+      },
+      {
+        "q": "\"Gap-expanding\" nghĩa là gì?",
+        "opts": [
+          "Q hội tụ nhanh hơn",
+          "Nới rộng chênh lệch Q kỳ vọng giữa behavior và phân phối μ dưới điều kiện định lý",
+          "Tăng số action",
+          "Giảm gamma"
+        ],
+        "a": 1,
+        "exp": "Định lý so chênh lệch kỳ vọng theo behavior và μ với chênh lệch của Bellman iterates gốc khi α đủ lớn; không bảo đảm an toàn từng action."
+      },
+      {
+        "q": "Dưới giả định theorem 3.2, α đủ lớn bảo đảm gì về expected policy value của objective CQL có nâng Q dữ liệu?",
+        "opts": [
+          "$Q$ là chặn TRÊN",
+          "E[a~π]Q̂(s,a) là cận dưới Vπ(s) trên các state xét; không phải pointwise Q",
+          "$Q$ luôn bằng 0 ở OOD",
+          "$Q$ không đổi"
+        ],
+        "a": 1,
+        "exp": "Theorem 3.2 xét policy π cố định và μ=π, với coverage phù hợp, iterates biểu diễn chính xác và α đủ lớn theo cận sai số. Kết quả nói về kỳ vọng theo π; neural CQL-H khi cập nhật actor cần kiểm tra điều kiện riêng."
+      }
+    ],
+    "new": [
+      {
+        "q": "Gradient discrete CQL-H penalty là gì?",
+        "opts": [
+          "Luôn zero",
+          "Reward",
+          "Binary OOD flag",
+          "Softmax(Q)−empirical behavior weights"
+        ],
+        "a": 3,
+        "exp": "Penalty so hai distributions; không có oracle OOD labels."
+      },
+      {
+        "q": "Thêm constant c vào mọi Q coordinate làm penalty thay thế nào?",
+        "opts": [
+          "Không đổi",
+          "Tăng c",
+          "Giảm c",
+          "Nhân c²"
+        ],
+        "a": 0,
+        "exp": "C(Q+c)=C(Q) vì cả LSE và EdataQ cùng tăng c."
+      },
+      {
+        "q": "Expected-value lower-bound theorem có tự chứng nhận mọi neural Q(s,a) là pointwise lower bound?",
+        "opts": [
+          "Có",
+          "Không; variant/policy/coverage/error assumptions cần giữ",
+          "Có nếu α lớn",
+          "Có nếu nhiều GPU"
+        ],
+        "a": 1,
+        "exp": "Fixed-policy expected-value bounds khác arbitrary practical runs và safety."
+      },
+      {
+        "q": "Minimizing penalty có luôn nâng mọi data-action Q?",
+        "opts": [
+          "Luôn có",
+          "Chỉ khi OOD",
+          "Không; sign theo softmax mass trừ data frequency",
+          "Không có gradient"
+        ],
+        "a": 2,
+        "exp": "Observed actions cũng có thể bị giảm nếu predicted mass cao hơn empirical frequency."
+      },
+      {
+        "q": "Cal-QL có bảo đảm online return không tụt ở mọi setting?",
+        "opts": [
+          "Có",
+          "Có nếu reference có sẵn",
+          "Có nếu α lớn",
+          "Không; calibrated initialization cần đúng assumptions/evidence"
+        ],
+        "a": 3,
+        "exp": "Online collector, data, targets và budgets còn ảnh hưởng adaptation."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-iql",
+    "path": [
+      "blocks",
+      24,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "IQL tránh extrapolation error bằng cách nào?",
+        "opts": [
+          "Tăng α",
+          "Không dùng phép max trên hành động: V được học bằng expectile trên hành động có trong dữ liệu, Q dùng mục tiêu r + γV(s′)",
+          "Dùng mô hình thế giới",
+          "Tăng số hành động"
+        ],
+        "a": 1,
+        "exp": "Không có truy vấn nào tới hành động ngoài dữ liệu."
+      },
+      {
+        "q": "Khi τ tiến tới 1, expectile tiến tới đâu?",
+        "opts": [
+          "Trung bình",
+          "Giá trị lớn nhất trong phạm vi dữ liệu (nhưng không vượt ra ngoài)",
+          "Vô cùng",
+          "0"
+        ],
+        "a": 1,
+        "exp": "Trong mô phỏng, τ = 0,99 cho 1,70, vẫn dưới giá trị lớn nhất 3,26."
+      },
+      {
+        "q": "IQL tránh action OOD bằng cách nào?",
+        "opts": [
+          "Dìm $Q$ ở OOD như CQL",
+          "Không dùng $\\max_a Q(s^{\\prime},a)$ trong target; thay bằng $V(s^{\\prime})$ học từ expectile trên action trong dữ liệu",
+          "Ràng buộc policy bằng VAE",
+          "Bỏ bootstrapping"
+        ],
+        "a": 1,
+        "exp": "IQL hoàn toàn in-sample: target là $r+\\gamma V(s^{\\prime})$, $V$ ước lượng bằng expectile nên không cần truy vấn action ngoài dữ liệu."
+      },
+      {
+        "q": "Vai trò của bậc expectile $\\tau$?",
+        "opts": [
+          "$\\tau=0.5$ là MSE (trung bình); $\\tau\\to1$ khiến $V$ tiến tới MAX của $Q$ trên action trong dữ liệu",
+          "$\\tau$ là learning rate",
+          "$\\tau$ là discount",
+          "$\\tau$ điều khiển batch size"
+        ],
+        "a": 0,
+        "exp": "Expectile bất đối xứng: $\\tau$ lớn phạt nặng việc $V$ thấp hơn $Q$ → kéo $V$ lên gần max."
+      },
+      {
+        "q": "IQL trích policy bằng gì?",
+        "opts": [
+          "Argmax cứng",
+          "AWR — bắt chước có trọng số $\\exp(\\beta\\cdot A)$ theo advantage",
+          "Gradient của $V$",
+          "Sampling ngẫu nhiên"
+        ],
+        "a": 1,
+        "exp": "Advantage-weighted regression: action advantage cao được bắt chước mạnh hơn."
+      }
+    ],
+    "new": [
+      {
+        "q": "IQL tránh loại queries nào trong TD value fitting?",
+        "opts": [
+          "Sampled actor-action Q queries ngoài data; vẫn có learned bootstrap targets",
+          "Mọi unseen states ở deployment",
+          "Mọi function approximation",
+          "Mọi value functions"
+        ],
+        "a": 0,
+        "exp": "In-sample labels không tạo universal coverage hoặc actor support constraint."
+      },
+      {
+        "q": "Expectile và quantile khác nhau ở loss nào?",
+        "opts": [
+          "Cùng absolute loss",
+          "Asymmetric squared so asymmetric absolute loss",
+          "Cùng log loss",
+          "Không có loss"
+        ],
+        "a": 1,
+        "exp": "Expectile không có quantile-mass interpretation nói chung."
+      },
+      {
+        "q": "Scalar finite-set expectile ở τ→1 tiến tới đâu?",
+        "opts": [
+          "Luôn vô cùng",
+          "Luôn mean",
+          "Maximum của finite positive-mass support",
+          "Luôn 0"
+        ],
+        "a": 2,
+        "exp": "Không suy neural V ở unseen states hoặc unbounded population có cùng range bound."
+      },
+      {
+        "q": "IQL actor extraction lý tưởng dùng gì?",
+        "opts": [
+          "Hard exact dataset lookup",
+          "Derivative của V",
+          "Uniform random action",
+          "Weighted log-likelihood với detached advantages"
+        ],
+        "a": 3,
+        "exp": "Parametric actor có thể vẫn output novel/OOD actions."
+      },
+      {
+        "q": "τ=.5 có tự biến toàn IQL thành BC?",
+        "opts": [
+          "Không; actor temperature/weighting và value bootstrapping còn riêng",
+          "Có luôn",
+          "Có nếu nonlinear",
+          "Có nếu twins"
+        ],
+        "a": 0,
+        "exp": "τ và actor weighting là các knobs khác nhau."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-seem",
+    "path": [
+      "blocks",
+      21,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Theo góc nhìn NTK, vì sao cập nhật Q tại một điểm dữ liệu lại có thể làm tăng mục tiêu bootstrap?",
+        "opts": [
+          "Vì learning rate quá lớn",
+          "Vì mạng tổng quát hoá: giá trị ở điểm mục tiêu thay đổi theo kernel giữa nó và điểm vừa cập nhật",
+          "Vì dữ liệu bị nhiễu",
+          "Vì γ bằng 1"
+        ],
+        "a": 1,
+        "exp": "Với bảng Q thì không có hiệu ứng này; nó đến từ tổng quát hoá của mạng."
+      },
+      {
+        "q": "LayerNorm giúp chống phân kỳ chủ yếu nhờ đâu?",
+        "opts": [
+          "Tăng số tham số",
+          "Giới hạn độ lớn của biểu diễn, nên hạn chế mức khuếch đại giá trị ra những vùng xa dữ liệu",
+          "Bỏ bootstrapping",
+          "Tăng γ"
+        ],
+        "a": 1,
+        "exp": "Nó nhắm đúng vào cơ chế tự kích thích mà SEEM đo được."
+      },
+      {
+        "q": "Theo paper, nguyên nhân GỐC của Q-value divergence là gì?",
+        "opts": [
+          "Learning rate quá lớn",
+          "Self-excitation: cập nhật $Q$ vô tình kéo target lên còn mạnh hơn (qua generalization), khiến TD error phình ra",
+          "Thiếu dữ liệu",
+          "Dùng double-Q"
+        ],
+        "a": 1,
+        "exp": "Vòng phản hồi dương do mạng tổng quát hoá: target chạy nhanh hơn dự đoán → phân kỳ."
+      },
+      {
+        "q": "SEEM báo hiệu phân kỳ như thế nào?",
+        "opts": [
+          "Khi loss bằng 0",
+          "Khi trị riêng lớn nhất của ma trận NTK $A_t$ vượt 0",
+          "Khi reward âm",
+          "Khi batch quá nhỏ"
+        ],
+        "a": 1,
+        "exp": "SEEM = $\\lambda_{\\max}(A_t)$; SEEM$\\gt 0$ ⇒ phân kỳ, và còn dự đoán được bậc tăng của $Q$."
+      },
+      {
+        "q": "Giải pháp \"trực giao\" mà paper đề xuất là gì?",
+        "opts": [
+          "Tăng $\\alpha$ của CQL",
+          "Chèn LayerNorm để điều tiết generalization của mạng, hạ SEEM",
+          "Thêm nhiều teacher",
+          "Bỏ target network"
+        ],
+        "a": 1,
+        "exp": "LayerNorm giảm mối dính NTK giữa dữ liệu và điểm OOD → trong các thí nghiệm của paper, giảm phân kỳ và giữ hiệu năng ngay cả một số setting 1% dữ liệu; không bảo đảm bias bằng 0 hoặc áp dụng mọi task."
+      }
+    ],
+    "new": [
+      {
+        "q": "Vì sao update tại X có thể đổi Q ở X*?",
+        "opts": [
+          "Vì reward âm",
+          "Shared parameter gradients/NTK coupling",
+          "Vì tabular lookup",
+          "Vì environment bắt buộc reset"
+        ],
+        "a": 1,
+        "exp": "First-order effect phụ thuộc cross-gradient inner product."
+      },
+      {
+        "q": "Với non-symmetric local generator A, đại lượng sign nào có nghĩa cho continuous-time growth?",
+        "opts": [
+          "Một ordering thực của mọi complex eigenvalues",
+          "Trace luôn đủ",
+          "Max real part của eigenvalues",
+          "Chỉ Frobenius norm"
+        ],
+        "a": 2,
+        "exp": "Discrete update còn cần step-size/spectral-radius analysis."
+      },
+      {
+        "q": "A=−3, η=1 cho multiplier I+ηA bằng?",
+        "opts": [
+          ".7",
+          "−.3",
+          "1",
+          "−2, không stable"
+        ],
+        "a": 3,
+        "exp": "Negative generator không đủ cho arbitrary finite step."
+      },
+      {
+        "q": "LayerNorm có tự chặn whole learned Q network không?",
+        "opts": [
+          "Không; affine/downstream weights và Jacobians còn cần assumptions",
+          "Có luôn",
+          "Có nếu batch lớn",
+          "Có nếu actor Gaussian"
+        ],
+        "a": 0,
+        "exp": "Normalized-vector norm bound khác whole-network Q/gradient bound."
+      },
+      {
+        "q": "SEEM paper growth-rate predictions áp tự động cho arbitrary PPO critics?",
+        "opts": [
+          "Có",
+          "Không; settings, targets, kernels và dynamics assumptions khác",
+          "Có nếu cũng neural",
+          "Có nếu có LayerNorm"
+        ],
+        "a": 1,
+        "exp": "Source analysis không là universal critic theorem."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "orl-data",
+    "path": [
+      "blocks",
+      23,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Vì sao tái cân bằng dữ liệu vẫn giữ được sự an toàn của các phương pháp bảo thủ?",
+        "opts": [
+          "Vì nó thêm hành động mới",
+          "Vì nó chỉ đổi tần suất lấy mẫu, không đổi phạm vi (support) của dữ liệu, nên không tạo thêm truy vấn ra ngoài dữ liệu",
+          "Vì nó bỏ bảo thủ",
+          "Vì nó tăng α"
+        ],
+        "a": 1,
+        "exp": "Trọng tâm của ràng buộc dịch về hành vi tốt, còn phạm vi giữ nguyên."
+      },
+      {
+        "q": "Rủi ro của việc tái cân bằng quá mạnh là gì?",
+        "opts": [
+          "Không có rủi ro",
+          "Số mẫu hiệu dụng giảm mạnh, dễ overfit vài quỹ đạo và bỏ phí thông tin hữu ích trong phần dữ liệu còn lại",
+          "Q phân kỳ ngay lập tức",
+          "Không còn dùng được BC"
+        ],
+        "a": 1,
+        "exp": "Đây chính là vấn đề effective sample size của importance sampling."
+      },
+      {
+        "q": "Khác biệt then chốt giữa \"khớp support\" và \"khớp density\"?",
+        "opts": [
+          "Không khác gì",
+          "Khớp density bắt chước cả action tồi (giới hạn trần); khớp support chỉ cần dùng đúng tập action, nên có thể dồn mật độ về action tốt",
+          "Support cần nhiều dữ liệu hơn",
+          "Density nhanh hơn"
+        ],
+        "a": 1,
+        "exp": "Resampling giữ support (không OOD) nhưng đổi density → ràng buộc vào behavior policy tốt hơn, nâng trần."
+      },
+      {
+        "q": "Vì sao resampling KHÔNG tạo thêm rủi ro OOD?",
+        "opts": [
+          "Vì nó thêm action mới",
+          "Vì nó chỉ đổi TẦN SUẤT của các transition đã có — tập action (support) không đổi",
+          "Vì nó xoá action tồi",
+          "Vì nó dùng VAE"
+        ],
+        "a": 1,
+        "exp": "Resampling một dataset giữ nguyên support; không sinh ra cặp (s,a) mới nào ngoài dữ liệu."
+      },
+      {
+        "q": "\"Decoupled\" trong ODPR chỉ điều gì?",
+        "opts": [
+          "Tách actor và critic",
+          "Dùng dữ liệu ưu tiên cho policy-constraint/improvement, nhưng giữ lấy mẫu ĐỀU cho policy-evaluation để ổn định",
+          "Tách GPU",
+          "Tách reward"
+        ],
+        "a": 1,
+        "exp": "Chỉ ưu tiên ở hai số hạng liên quan behavior policy; policy evaluation dùng uniform để tránh bất ổn do off-policy cao."
+      }
+    ],
+    "new": [
+      {
+        "q": "Strictly positive row weights giữ điều gì?",
+        "opts": [
+          "Mọi policy return",
+          "Actor support mọi input",
+          "Theoretical support trên original rows",
+          "Original state occupancy"
+        ],
+        "a": 2,
+        "exp": "Finite batches và deployed policy có laws khác resampling support."
+      },
+      {
+        "q": "Weights phụ thuộc realized rewards có thể làm gì?",
+        "opts": [
+          "Không bao giờ đổi labels law",
+          "Chỉ đổi runtime",
+          "Tạo new real data",
+          "Đổi conditional reward/next-state distribution"
+        ],
+        "a": 3,
+        "exp": "Outcome selection có thể bias critic targets nếu không correction phù hợp."
+      },
+      {
+        "q": "Ideal prioritized behavior improvement argument cần gì?",
+        "opts": [
+          "Monotonic true-advantage-related weights và normalization/MDP assumptions",
+          "Bất kỳ return weights",
+          "Nhiều duplicates",
+          "Một low training loss"
+        ],
+        "a": 0,
+        "exp": "Estimated scores có thể đảo ranking và cần independent evaluation."
+      },
+      {
+        "q": "Decoupled sampling ở ODPR recipe được đối chiếu nghĩa là?",
+        "opts": [
+          "Tách hai GPUs",
+          "Priority cho constraint/improvement; uniform cho evaluation update",
+          "Xóa critic",
+          "Luôn dùng importance correction mọi term"
+        ],
+        "a": 1,
+        "exp": "Đó là method-specific sampler design, không universal law mọi critic phải uniform."
+      },
+      {
+        "q": "ESS từ weights có là số independent trajectories?",
+        "opts": [
+          "Có luôn",
+          "Có nếu weights dương",
+          "Không; units/dependence và coverage cần xét riêng",
+          "Có nếu sum weights=1"
+        ],
+        "a": 2,
+        "exp": "Concentration metric không tạo independent evidence hoặc certify coverage."
+      }
+    ],
+    "reason": "Qualify scope, match source/implementation and remove misleading equivalence."
+  },
+  {
+    "lesson_id": "roadmap",
+    "path": [
+      "blocks",
+      3,
+      "items",
+      2,
+      "topics"
+    ],
+    "old": "Extrapolation error; Behavior Cloning, TD3+BC, IQL, CQL; offline policy evaluation; dataset diagnostics; Q-value divergence và data rebalancing (chuỗi công trình của Yang Yue).",
+    "new": "Offline protocol, identification/coverage, dataset/terminal semantics; BC/AWR/TD3+BC, CQL, IQL; NTK/SEEM và data rebalancing; BCQ/BEAR constraints; MOPO/MOReL uncertainty; Decision Transformer/RvS; independent OPE/selection và offline-to-online budgets.",
+    "reason": "Update roadmap for O1–O9 scope."
+  },
+  {
+    "lesson_id": "roadmap",
+    "path": [
+      "blocks",
+      3,
+      "items",
+      2,
+      "status"
+    ],
+    "old": "Đã có: O1–O6 (BC · TD3+BC · CQL · IQL · SEEM · ODPR)",
+    "new": "Đã có: O1–O9 (dataset/coverage · BC/TD3+BC/AWR · CQL · IQL · SEEM · ReD/ODPR theo version · policy constraints · model-based Offline RL · DT/RvS).",
+    "reason": "Update roadmap for new lessons."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      2,
+      "x"
+    ],
+    "old": "Cách đơn giản nhất để \"an toàn\" trong offline: chỉ bắt chước dữ liệu. BC cực tiểu hoá $\\mathbb{E}_{(s,a)\\sim\\mathcal{D}}[-\\log\\pi(a\\mid s)]$ (với action liên tục thường là $(\\pi(s)-a)^2$). Không có Bellman bootstrap nên tránh nguồn extrapolation error của Q-learning. Policy vẫn có thể tổng quát hóa sai trên states chưa gặp và sinh action ngoài support khi triển khai.",
+    "new": "BC là một supervised imitation baseline, không phải một safety guarantee. BC cực tiểu hoá $\\mathbb{E}_{(s,a)\\sim\\mathcal{D}}[-\\log\\pi(a\\mid s)]$ (với action liên tục thường là $(\\pi(s)-a)^2$). Không có Bellman bootstrap nên tránh nguồn extrapolation error của Q-learning. Policy vẫn có thể tổng quát hóa sai trên states chưa gặp và sinh action ngoài support khi triển khai.",
+    "reason": "Remove universal safety/normalization implication."
+  },
+  {
+    "lesson_id": "orl-bc",
+    "path": [
+      "blocks",
+      16,
+      "x"
+    ],
+    "old": "TD3+BC tối đa $\\lambda Q(s,\\pi(s))-(\\pi(s)-a)^2$. Vấn đề: độ lớn của $Q$ phụ thuộc thang đo phần thưởng của từng môi trường — có nơi Q cỡ 10, có nơi cỡ 1.000 — nên một hệ số cố định sẽ lúc thì để BC áp đảo, lúc thì để Q áp đảo. Fujimoto & Gu (2021) đặt $\\lambda=\\alpha/\\operatorname{mean}|Q|$, chuẩn hoá theo độ lớn trung bình của Q trong batch, nên cùng một $\\alpha$ (thường là 2,5) được tác giả dùng trên các môi trường benchmark đã đánh giá; không bảo đảm mọi môi trường. Bài học chung: khi cộng hai số hạng loss có đơn vị khác nhau, phải chuẩn hoá thang đo trước.",
+    "new": "TD3+BC điều chỉnh relative RL/BC scale bằng mean absolute actor Q trong implementation được đối chiếu, với coefficient detach. Recipe paper dùng một α cho các tasks được báo cáo, không chứng minh mọi reward transform, critic offset hay loss reduction đều tương đương. Khi cộng các loss terms, cần khai báo units, reductions và coefficient policy; automatic normalization là một lựa chọn, không là yêu cầu toán học cho mọi objective.",
+    "reason": "Remove universal safety/normalization implication."
+  }
+]

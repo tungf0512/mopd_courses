@@ -1,0 +1,137 @@
+{
+  "snapshot": "v5-offline-rl-foundations-2026-12-12",
+  "scope": "All O1–O6; O7–O9 fill missing method families. Related lessons linked, not re-audited.",
+  "existing": [
+    {
+      "id": "orl-intro",
+      "chapter": "O1",
+      "title": "Offline RL & Extrapolation Error",
+      "decision": "correct_and_expand_in_place",
+      "words_before": 880,
+      "words_after": 1709,
+      "guarded_fields": 14,
+      "sections": [
+        "Dữ liệu cố định là một protocol, không phải tên của mọi thuật toán",
+        "Bài toán không nhận dạng được khi thiếu coverage",
+        "Dataset audit phải hiểu episodes và thông tin của behavior",
+        "Termination và truncation tạo các Bellman targets khác nhau",
+        "Coverage thiếu, prediction error và instability không đồng nhất",
+        "Evaluation và offline-to-online phải ghi thành các comparisons riêng",
+        "Bản đồ đọc tiếp và bài vận dụng"
+      ]
+    },
+    {
+      "id": "orl-bc",
+      "chapter": "O2",
+      "title": "Behavior Cloning & TD3+BC",
+      "decision": "correct_and_expand_in_place",
+      "words_before": 987,
+      "words_after": 1643,
+      "guarded_fields": 16,
+      "sections": [
+        "BC học conditional action law nào?",
+        "AWR từ một optimization problem có điều kiện",
+        "Đọc TD3+BC theo đúng code chính chủ",
+        "Scale normalization có một miền bất biến cụ thể",
+        "Return filtering có thể chọn may mắn thay vì action tốt",
+        "DAgger cần thêm information access"
+      ]
+    },
+    {
+      "id": "orl-cql",
+      "chapter": "O3",
+      "title": "CQL: Conservative Q-Learning",
+      "decision": "correct_and_expand_in_place",
+      "words_before": 1146,
+      "words_after": 1714,
+      "guarded_fields": 12,
+      "sections": [
+        "Conservative penalty là cross-entropy trên Boltzmann scores",
+        "Một objective có thể không có finite minimizer cho unseen scores",
+        "Semi-gradient target và actor movement phải được tách",
+        "Action liên tục cần một base measure và proposal law",
+        "α, temperature và reward scale có các units riêng",
+        "Cal-QL và chuyển tiếp online: nêu đúng claim"
+      ]
+    },
+    {
+      "id": "orl-iql",
+      "chapter": "O4",
+      "title": "IQL: Implicit Q-Learning",
+      "decision": "correct_and_expand_in_place",
+      "words_before": 942,
+      "words_after": 1631,
+      "guarded_fields": 13,
+      "sections": [
+        "Ba losses, ba paths đạo hàm và một thứ tự tính",
+        "Vì sao thứ tự mean và expectile quan trọng trong stochastic dynamics",
+        "High expectile không là immune-to-outliers estimator",
+        "τ và actor temperature điều khiển hai việc khác nhau",
+        "Support bị thiếu không được chữa bằng in-sample labels",
+        "Stitching và offline-to-online cần protocol thật"
+      ]
+    },
+    {
+      "id": "orl-seem",
+      "chapter": "O5",
+      "title": "Q-value Divergence & SEEM (Yang Yue)",
+      "decision": "correct_and_expand_in_place",
+      "words_before": 957,
+      "words_after": 1301,
+      "guarded_fields": 16,
+      "sections": [
+        "Từ một TD update tới một linearized error system",
+        "Kiểm discrete-time stability trước khi diễn giải dấu",
+        "Nonnormal systems có thể tăng tạm thời mà vẫn ổn định",
+        "Đọc SEEM theorem theo đúng setting của nguồn",
+        "LayerNorm chuẩn hóa một vector, không chặn toàn model mãi mãi",
+        "Một diagnosis card thay cho một universal cure"
+      ]
+    },
+    {
+      "id": "orl-data",
+      "chapter": "O6",
+      "title": "Tái cân bằng dữ liệu: ReD & ODPR (Yang Yue)",
+      "decision": "correct_and_expand_in_place",
+      "words_before": 979,
+      "words_after": 1715,
+      "guarded_fields": 11,
+      "sections": [
+        "Từ joint resampling law tới prioritized behavior",
+        "Một conditional-outcome counterexample",
+        "Vì sao monotonic true-advantage priorities có thể cải thiện behavior",
+        "ReD, ODPR và tên OPER phải được gắn với phiên bản",
+        "Uniform trajectories, uniform transitions và priority floors",
+        "Một data-ablation card nối sang LLM đúng phạm vi"
+      ]
+    }
+  ],
+  "new": [
+    {
+      "id": "orl-policy-constraints",
+      "chapter": "O7",
+      "title": "Policy Constraints trong Offline RL: Support, Density, KL Direction, BCQ & BEAR",
+      "words": 1038,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "orl-model-based",
+      "chapter": "O8",
+      "title": "Model-based Offline RL: Model Exploitation, MOPO/MOReL & Uncertainty Contracts",
+      "words": 1012,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    },
+    {
+      "id": "orl-sequence-modeling",
+      "chapter": "O9",
+      "title": "Offline RL qua Sequence Modeling: Decision Transformer, RvS & Hindsight Conditioning",
+      "words": 1037,
+      "quiz_questions": 6,
+      "studio_prompts": 3
+    }
+  ],
+  "navigation_update": "Roadmap O1–O9 and existing Offline RL framework panel; no new navigation group.",
+  "validation_limit": "HTML build and static authoring checks; no tests, worksheets, browser, simulator or model execution."
+}

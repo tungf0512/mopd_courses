@@ -4,7 +4,7 @@ from html import unescape
 import re
 
 MIN_TEACHING_WORDS = 800
-EXCLUDED_BLOCKS = {'code', 'quiz', 'reflist', 'fig', 'viz', 'kldemo', 'h3', 'meaning', 'summary'}
+EXCLUDED_BLOCKS = {'code', 'quiz', 'reflist', 'fig', 'viz', 'kldemo', 'h3', 'meaning', 'summary', 'conceptlab'}
 
 
 def plain_text(value):

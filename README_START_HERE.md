@@ -4,7 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Bản v5 hiện có **267 trang nội dung**, bộ đếm **265 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
+Mỗi trang nội dung nay có phần **Thử để hiểu**: **282 khối tương tác / 65 mô hình** trên **270 trang**, gồm 21 khối ở O1–O9. Kéo tham số, dự đoán số, mở phép tính từng bước và ghim A/B để so sánh. [Hướng dẫn và phạm vi kiểm tra](docs/INTERACTIVE_LABS_V5.md).
+
+Bản v5 hiện có **270 trang nội dung**, bộ đếm **268 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 
 Đợt rà soát Chương 11 nối 26 bài chính/liên quan, mở rộng 14 bài và thêm **SY1–SY2** về retention evidence và selection validity. Làm sâu decision map, reward–KL gap identity, margins/uncertainty, holdout/search/stopping contracts và capstone artifacts. [Bản đồ cập nhật](docs/CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
 
@@ -70,3 +72,5 @@ Thư mục:
 Bản gốc và từng phiên bản được giữ tách biệt, không ghi đè. Các zip lịch sử không được lồng vào vì nội dung đã được giải nén thành các thư mục tương ứng.
 
 Bản đồ **118 framework/công cụ** đã được thêm ở đầu Chương 1–11 và các nhóm chuyên đề: mỗi nơi có lựa chọn bắt đầu, danh sách mở rộng theo vai trò và link chính thức. [Danh mục và phạm vi kiểm tra](docs/FRAMEWORK_MAP_V5.md).
+
+Đã rà sâu **O1–O6 Offline RL**, thêm **O7–O9** về BCQ/BEAR constraints, MOPO/MOReL và Decision Transformer/RvS. Có 36 câu quiz mới, 27 studio prompts và 9 worksheets; sửa các scope/gradient/data-sampling claims. [Báo cáo và nguồn](docs/OFFLINE_RL_FOUNDATIONS_AUDIT.md).

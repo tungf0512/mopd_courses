@@ -1,0 +1,4468 @@
+{
+  "roadmap": {
+    "chapter_code": "LT",
+    "labs": [
+      {
+        "model": "calibration",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "",
+          "x": "Danh mục tài liệu (theo lĩnh vực)"
+        },
+        "lens": "So confidence với population correctness rate trong một toy binary forecast. Dùng Brier decomposition để giải thích vì sao cảm giác tự tin chưa đo được hiểu bài.",
+        "id": "roadmap-lab-1"
+      }
+    ]
+  },
+  "learning-science": {
+    "chapter_code": "HS",
+    "labs": [
+      {
+        "model": "calibration",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "HS.2",
+          "x": "Workflow thực hành: Recall → Reconstruct → Transfer → Verify"
+        },
+        "lens": "So confidence với population correctness rate trong một toy binary forecast. Dùng Brier decomposition để giải thích vì sao cảm giác tự tin chưa đo được hiểu bài.",
+        "id": "learning-science-lab-1"
+      }
+    ]
+  },
+  "learning-science-lab": {
+    "chapter_code": "LS",
+    "labs": [
+      {
+        "model": "calibration",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "LS.2",
+          "x": "Retrieval practice: Nhớ trước khi nhìn lại"
+        },
+        "lens": "So confidence với population correctness rate trong một toy binary forecast. Dùng Brier decomposition để giải thích vì sao cảm giác tự tin chưa đo được hiểu bài.",
+        "id": "learning-science-lab-lab-1"
+      }
+    ]
+  },
+  "resources": {
+    "chapter_code": "TN",
+    "labs": [
+      {
+        "model": "calibration",
+        "insert_before": 4,
+        "boundary": {
+          "t": "reflist",
+          "title": "Ghi chú & blog của Alisa Liu",
+          "items": [
+            {
+              "t": "Alisa’s Book of LLMs — ghi chú LLM cá nhân (Notion)",
+              "d": "Được tác giả nhắc trong bài blog. Liên kết Notion trả 404 trong lần kiểm tra 01/12/2026; tra liên kết cập nhật từ trang tác giả, hoặc dùng giáo trình chính thức bên dưới."
+            },
+            {
+              "t": "Alisa’s Math Notes — ghi chú toán (Notion)",
+              "d": "Được tác giả nhắc trong bài blog. Liên kết Notion trả 404 trong lần kiểm tra 01/12/2026; tra liên kết cập nhật từ trang tác giả, hoặc dùng giáo trình chính thức bên dưới."
+            },
+            {
+              "t": "Notes on the Industry Job Search (blog, 20/6/2026)",
+              "u": "https://alisawuffles.github.io/blog/job-search",
+              "d": "Bài viết dài kể lại toàn bộ hành trình tìm việc: dòng thời gian 57 buổi phỏng vấn tại 11 công ty, các kiểu phỏng vấn (ML coding, coding tổng quát, thảo luận kỹ thuật, thảo luận nghiên cứu, behavioral, toán, job talk), cách chuẩn bị, và trải nghiệm đàm phán offer."
+            }
+          ]
+        },
+        "lens": "So confidence với population correctness rate trong một toy binary forecast. Dùng Brier decomposition để giải thích vì sao cảm giác tự tin chưa đo được hiểu bài.",
+        "id": "resources-lab-1"
+      }
+    ]
+  },
+  "rm-uncertainty": {
+    "chapter_code": "RM3",
+    "labs": [
+      {
+        "model": "calibration",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Calibration tổng thể có thể che lệch theo nhóm",
+          "idx": "RM3.2"
+        },
+        "lens": "So confidence với population correctness rate trong một toy binary forecast. Dùng Brier decomposition để giải thích vì sao cảm giác tự tin chưa đo được hiểu bài.",
+        "id": "rm-uncertainty-lab-1"
+      }
+    ]
+  },
+  "sys-parallel": {
+    "chapter_code": "S4",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "S4.2",
+          "x": "Collective operations — \"ngôn ngữ\" của giao tiếp phân tán"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "sys-parallel-lab-1"
+      }
+    ]
+  },
+  "lab-b300": {
+    "chapter_code": "G0",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "G0.2",
+          "x": "Chồng phần mềm: từ driver tới thư viện"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "lab-b300-lab-1"
+      }
+    ]
+  },
+  "pt-dist": {
+    "chapter_code": "P4",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "P4.2",
+          "x": "FSDP2: chia nhỏ mọi thứ"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "pt-dist-lab-1"
+      }
+    ]
+  },
+  "fw-mldl": {
+    "chapter_code": "FW1",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "FW1.2",
+          "x": "Framework deep learning"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "fw-mldl-lab-1"
+      }
+    ]
+  },
+  "fw-rl": {
+    "chapter_code": "FW2",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "FW2.2",
+          "x": "Stable-Baselines3 và CleanRL"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "fw-rl-lab-1"
+      }
+    ]
+  },
+  "fw-post": {
+    "chapter_code": "FW3",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "FW3.2",
+          "x": "SFT với LoRA bằng TRL"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "fw-post-lab-1"
+      }
+    ]
+  },
+  "od-query-design": {
+    "chapter_code": "OD3",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Selected probabilities chưa xác định teacher tail",
+          "idx": "OD3.2"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "od-query-design-lab-1"
+      }
+    ]
+  },
+  "nemotron": {
+    "chapter_code": "8",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 11,
+        "boundary": {
+          "t": "h3",
+          "idx": "8.2",
+          "x": "Ba teacher, và một lựa chọn đáng chú ý"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "nemotron-lab-1"
+      }
+    ]
+  },
+  "ne-efficiency": {
+    "chapter_code": "NE1",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Lập sổ công việc trước khi quy đổi thành tiền",
+          "idx": "NE1.2"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "ne-efficiency-lab-1"
+      }
+    ]
+  },
+  "ne-scheduling": {
+    "chapter_code": "NE2",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Hai lịch có cùng jobs nhưng critical path khác",
+          "idx": "NE2.2"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "ne-scheduling-lab-1"
+      }
+    ]
+  },
+  "kc-effort-budgets": {
+    "chapter_code": "KC1",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Budget có đơn vị và scope",
+          "idx": "KC1.2"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "kc-effort-budgets-lab-1"
+      }
+    ]
+  },
+  "vr-systems": {
+    "chapter_code": "VR5",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Dynamic sampling tạo phân phối mới",
+          "idx": "VR5.2"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "vr-systems-lab-1"
+      }
+    ]
+  },
+  "u-scalerl": {
+    "chapter_code": "U6",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "U6.2",
+          "x": "Ba phát hiện chính"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "u-scalerl-lab-1"
+      }
+    ]
+  },
+  "u-sao": {
+    "chapter_code": "U13",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "U13.2",
+          "x": "Importance sampling trực tiếp hai phía (DIS)"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "u-sao-lab-1"
+      }
+    ]
+  },
+  "mr3": {
+    "chapter_code": "MR3",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR3.2",
+          "x": "Token budget là một quyết định thiết kế objective"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "mr3-lab-1"
+      }
+    ]
+  },
+  "mr11": {
+    "chapter_code": "MR11",
+    "labs": [
+      {
+        "model": "cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR11.2",
+          "x": "Finite teacher-query budget và giới hạn thống kê"
+        },
+        "lens": "Đổi workers và communication overhead. So wall time với total allocated worker-time trong một cost model giả định.",
+        "id": "mr11-lab-1"
+      }
+    ]
+  },
+  "sys-accounting": {
+    "chapter_code": "S1",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "S1.2",
+          "x": "Bộ nhớ: quy tắc \"16 byte mỗi tham số\""
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "sys-accounting-lab-1"
+      }
+    ]
+  },
+  "sys-inference": {
+    "chapter_code": "S2",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "S2.2",
+          "x": "Batching & packing"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "sys-inference-lab-1"
+      }
+    ]
+  },
+  "kv-lifecycle": {
+    "chapter_code": "KV1",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "x": "Prefill tạo state và logits nào?",
+          "idx": "KV1.2"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "kv-lifecycle-lab-1"
+      }
+    ]
+  },
+  "kv-layout": {
+    "chapter_code": "KV2",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một ví dụ nhỏ và một ví dụ dung lượng lớn",
+          "idx": "KV2.2"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "kv-layout-lab-1"
+      }
+    ]
+  },
+  "kv-validity": {
+    "chapter_code": "KV3",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Prefix reuse dùng token boundary thật",
+          "idx": "KV3.2"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "kv-validity-lab-1"
+      }
+    ]
+  },
+  "at-heads": {
+    "chapter_code": "AT2",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Self-attention, cross-attention và phép chiếu",
+          "idx": "AT2.2"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "at-heads-lab-1"
+      }
+    ]
+  },
+  "ds-full-vocab": {
+    "chapter_code": "DS1",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Full sum không bắt buộc giữ tensor T×V lâu dài",
+          "idx": "DS1.2"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "ds-full-vocab-lab-1"
+      }
+    ]
+  },
+  "deepseek": {
+    "chapter_code": "9",
+    "labs": [
+      {
+        "model": "kv",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "9.2",
+          "x": "Phục hồi đúng khi bị gián đoạn: WAL"
+        },
+        "lens": "Đổi sequence length, KV heads và bytes/element. Đếm payload trước khi suy luận về bộ nhớ của cả hệ thống.",
+        "id": "deepseek-lab-1"
+      }
+    ]
+  },
+  "sys-precision": {
+    "chapter_code": "S3",
+    "labs": [
+      {
+        "model": "numerics",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "S3.2",
+          "x": "FP8 và biên giới hiện tại"
+        },
+        "lens": "Cộng cùng một offset lớn vào logits. So softmax trực tiếp với cách trừ max để thấy overflow khác với thay đổi probability law.",
+        "id": "sys-precision-lab-1"
+      }
+    ]
+  },
+  "sys-scaling": {
+    "chapter_code": "S5",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "S5.2",
+          "x": "Tự làm một thí nghiệm scaling"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "sys-scaling-lab-1"
+      }
+    ]
+  },
+  "dpo-noise-evaluation": {
+    "chapter_code": "DP5",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Repeated comparisons và optimum hữu hạn",
+          "idx": "DP5.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "dpo-noise-evaluation-lab-1"
+      }
+    ]
+  },
+  "b-general": {
+    "chapter_code": "B3",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "B3.2",
+          "x": "Underfit và overfit"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "b-general-lab-1"
+      }
+    ]
+  },
+  "mt-evaluation": {
+    "chapter_code": "MT6",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Bốn ô tách stage effect khỏi downstream effect",
+          "idx": "MT6.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "mt-evaluation-lab-1"
+      }
+    ]
+  },
+  "hf-evaluation": {
+    "chapter_code": "HF7",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Viết estimand trước khi lấy mean",
+          "idx": "HF7.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "hf-evaluation-lab-1"
+      }
+    ]
+  },
+  "cs-benchmark-evidence": {
+    "chapter_code": "CS2",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Điểm phần trăm, relative gain và error reduction",
+          "idx": "CS2.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "cs-benchmark-evidence-lab-1"
+      }
+    ]
+  },
+  "vr-evaluation": {
+    "chapter_code": "VR6",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Confusion matrix của verifier",
+          "idx": "VR6.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "vr-evaluation-lab-1"
+      }
+    ]
+  },
+  "g6-eval": {
+    "chapter_code": "A6",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "A6.2",
+          "x": "Phân loại lỗi (failure taxonomy)"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "g6-eval-lab-1"
+      }
+    ]
+  },
+  "g7-capstone": {
+    "chapter_code": "D5",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "D5.2",
+          "x": "Bắt tay nghiên cứu độc lập"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "g7-capstone-lab-1"
+      }
+    ]
+  },
+  "summary": {
+    "chapter_code": "11",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "11.2",
+          "x": "Teacher và collective reward trả lời những câu hỏi khác nhau"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "summary-lab-1"
+      }
+    ]
+  },
+  "sy-retention-evidence": {
+    "chapter_code": "SY1",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Superiority, practical improvement và retention",
+          "idx": "SY1.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "sy-retention-evidence-lab-1"
+      }
+    ]
+  },
+  "sy-selection-validity": {
+    "chapter_code": "SY2",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Winner’s curse bằng một phép liệt kê",
+          "idx": "SY2.2"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "sy-selection-validity-lab-1"
+      }
+    ]
+  },
+  "mr9": {
+    "chapter_code": "MR9",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR9.2",
+          "x": "Pass@k là phép đo hữu hạn ngân sách, không phải siêu hình học về năng lực"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "mr9-lab-1"
+      }
+    ]
+  },
+  "mr10": {
+    "chapter_code": "MR10",
+    "labs": [
+      {
+        "model": "evidence",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR10.2",
+          "x": "Research plan — khóa quyết định trước khi nhìn kết quả"
+        },
+        "lens": "Đổi estimated improvement, standard error và margin. Phân biệt một non-inferiority criterion với việc chưa thấy khác biệt.",
+        "id": "mr10-lab-1"
+      }
+    ]
+  },
+  "dpo-objective": {
+    "chapter_code": "DP1",
+    "labs": [
+      {
+        "model": "dpo",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Từ reward đã biết tới policy tối ưu",
+          "idx": "DP1.2"
+        },
+        "lens": "Đổi policy gap, reference gap và β. Giải thích loss và gradient theo reference-relative preference margin.",
+        "id": "dpo-objective-lab-1"
+      }
+    ]
+  },
+  "dpo-gradients": {
+    "chapter_code": "DP2",
+    "labs": [
+      {
+        "model": "dpo",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Margin khó và độ bão hòa",
+          "idx": "DP2.2"
+        },
+        "lens": "Đổi policy gap, reference gap và β. Giải thích loss và gradient theo reference-relative preference margin.",
+        "id": "dpo-gradients-lab-1"
+      }
+    ]
+  },
+  "sys-dpo": {
+    "chapter_code": "S6",
+    "labs": [
+      {
+        "model": "dpo",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "S6.2",
+          "x": "Từ reward tới loss phân loại nhị phân"
+        },
+        "lens": "Đổi policy gap, reference gap và β. Giải thích loss và gradient theo reference-relative preference margin.",
+        "id": "sys-dpo-lab-1"
+      }
+    ]
+  },
+  "dpo-contracts": {
+    "chapter_code": "DP3",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Chấm completion bằng next-token probabilities",
+          "idx": "DP3.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "dpo-contracts-lab-1"
+      }
+    ]
+  },
+  "simpo-contracts": {
+    "chapter_code": "SP2",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ranking probability của chuỗi khác ranking average log-prob",
+          "idx": "SP2.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "simpo-contracts-lab-1"
+      }
+    ]
+  },
+  "pt-tensor": {
+    "chapter_code": "P1",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "P1.2",
+          "x": "device: dữ liệu nằm ở đâu"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "pt-tensor-lab-1"
+      }
+    ]
+  },
+  "opt-training-step": {
+    "chapter_code": "OP3",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Accumulation giữ weights, không giữ mọi state của model",
+          "idx": "OP3.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "opt-training-step-lab-1"
+      }
+    ]
+  },
+  "bp-tensor": {
+    "chapter_code": "BP2",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Suy backward của affine layer",
+          "idx": "BP2.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "bp-tensor-lab-1"
+      }
+    ]
+  },
+  "g1-sampling": {
+    "chapter_code": "F8",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "F8.2",
+          "x": "Sampling: điều khiển cách sinh"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "g1-sampling-lab-1"
+      }
+    ]
+  },
+  "lm-likelihood-eval": {
+    "chapter_code": "LM2",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Context window là một phần của protocol",
+          "idx": "LM2.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "lm-likelihood-eval-lab-1"
+      }
+    ]
+  },
+  "sft-objective": {
+    "chapter_code": "SF1",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "x": "Teacher forcing không cần sampling target tokens",
+          "idx": "SF1.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "sft-objective-lab-1"
+      }
+    ]
+  },
+  "sft-data": {
+    "chapter_code": "SF2",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Chọn phần nào được giám sát là quyết định objective",
+          "idx": "SF2.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "sft-data-lab-1"
+      }
+    ]
+  },
+  "sft-packing": {
+    "chapter_code": "SF3",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ba thành phần để cách ly examples",
+          "idx": "SF3.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "sft-packing-lab-1"
+      }
+    ]
+  },
+  "pg-weighting": {
+    "chapter_code": "PG5",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Bốn phép reduction cần gọi tên",
+          "idx": "PG5.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "pg-weighting-lab-1"
+      }
+    ]
+  },
+  "gr-update-audit": {
+    "chapter_code": "GR3",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ba tỉ số cùng có thể xuất hiện trên một token",
+          "idx": "GR3.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "gr-update-audit-lab-1"
+      }
+    ]
+  },
+  "kc-partial-rollouts": {
+    "chapter_code": "KC3",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Finite completion table làm rõ eligible groups",
+          "idx": "KC3.2"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "kc-partial-rollouts-lab-1"
+      }
+    ]
+  },
+  "u-drgrpo": {
+    "chapter_code": "U1",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "U1.2",
+          "x": "Thiên lệch thứ nhất: độ dài câu trả lời"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "u-drgrpo-lab-1"
+      }
+    ]
+  },
+  "u-gspo": {
+    "chapter_code": "U2",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "U2.2",
+          "x": "GSPO: một tỉ lệ duy nhất cho cả câu"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "u-gspo-lab-1"
+      }
+    ]
+  },
+  "u-ac2": {
+    "chapter_code": "U16",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "U16.2",
+          "x": "Advantage ở cấp action chunk"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "u-ac2-lab-1"
+      }
+    ]
+  },
+  "u-tempo": {
+    "chapter_code": "U17",
+    "labs": [
+      {
+        "model": "reduction",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "U17.2",
+          "x": "Macro-step và return của một đoạn"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "u-tempo-lab-1"
+      }
+    ]
+  },
+  "dpo-coverage": {
+    "chapter_code": "DP4",
+    "labs": [
+      {
+        "model": "coverage",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Offset theo prompt khác offset theo component",
+          "idx": "DP4.2"
+        },
+        "lens": "Để data chỉ thấy một action. So hai worlds cùng khớp data nhưng cho value khác nhau ở unseen action.",
+        "id": "dpo-coverage-lab-1"
+      }
+    ]
+  },
+  "od-state-coverage": {
+    "chapter_code": "OD2",
+    "labs": [
+      {
+        "model": "coverage",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Phép đếm đơn giản cho lỗi tích lũy",
+          "idx": "OD2.2"
+        },
+        "lens": "Để data chỉ thấy một action. So hai worlds cùng khớp data nhưng cho value khác nhau ở unseen action.",
+        "id": "od-state-coverage-lab-1"
+      }
+    ]
+  },
+  "ipo-objective": {
+    "chapter_code": "IP1",
+    "labs": [
+      {
+        "model": "ipo",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Tối đa xác suất thắng đối thủ nào?",
+          "idx": "IP1.2"
+        },
+        "lens": "Đưa margin qua target 1/(2β). So hướng gradient trước và sau target hữu hạn.",
+        "id": "ipo-objective-lab-1"
+      }
+    ]
+  },
+  "ipo-estimation": {
+    "chapter_code": "IP2",
+    "labs": [
+      {
+        "model": "ipo",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Hoàn chỉnh đối xứng rồi rút gọn",
+          "idx": "IP2.2"
+        },
+        "lens": "Đưa margin qua target 1/(2β). So hướng gradient trước và sau target hữu hạn.",
+        "id": "ipo-estimation-lab-1"
+      }
+    ]
+  },
+  "simpo-objective": {
+    "chapter_code": "SP1",
+    "labs": [
+      {
+        "model": "simpo",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Công thức cơ bản và hai đơn vị margin",
+          "idx": "SP1.2"
+        },
+        "lens": "Đổi mean-logprob gap và target margin. Tách length-normalized score khỏi offset trong logistic loss.",
+        "id": "simpo-objective-lab-1"
+      }
+    ]
+  },
+  "kto-objective": {
+    "chapter_code": "KT1",
+    "labs": [
+      {
+        "model": "kto",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "x": "Log-ratio, reference point và đơn vị",
+          "idx": "KT1.2"
+        },
+        "lens": "Đổi desired/undesired label trên cùng log-ratio. Chú ý KL anchor đang cố định, chưa phải full KTO estimator.",
+        "id": "kto-objective-lab-1"
+      }
+    ]
+  },
+  "kto-reference": {
+    "chapter_code": "KT2",
+    "labs": [
+      {
+        "model": "kto",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "x": "Phản ví dụ hai actions",
+          "idx": "KT2.2"
+        },
+        "lens": "Đổi desired/undesired label trên cùng log-ratio. Chú ý KL anchor đang cố định, chưa phải full KTO estimator.",
+        "id": "kto-reference-lab-1"
+      }
+    ]
+  },
+  "math-puzzle": {
+    "chapter_code": "M4",
+    "labs": [
+      {
+        "model": "bayes",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "M4.2",
+          "x": "Coupon collector — pha cuối luôn chậm nhất"
+        },
+        "lens": "Giữ độ nhạy và false-positive rate rồi đổi base rate. Giải thích vì sao một positive observation chưa là bằng chứng chắc chắn.",
+        "id": "math-puzzle-lab-1"
+      }
+    ]
+  },
+  "pb-events": {
+    "chapter_code": "PB1",
+    "labs": [
+      {
+        "model": "bayes",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Random variable là ánh xạ, realization là giá trị",
+          "idx": "PB1.2"
+        },
+        "lens": "Giữ độ nhạy và false-positive rate rồi đổi base rate. Giải thích vì sao một positive observation chưa là bằng chứng chắc chắn.",
+        "id": "pb-events-lab-1"
+      }
+    ]
+  },
+  "rl-bandits": {
+    "chapter_code": "R5",
+    "labs": [
+      {
+        "model": "bayes",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R5.2",
+          "x": "UCB: cộng thưởng cho điều chưa chắc"
+        },
+        "lens": "Giữ độ nhạy và false-positive rate rồi đổi base rate. Giải thích vì sao một positive observation chưa là bằng chứng chắc chắn.",
+        "id": "rl-bandits-lab-1"
+      }
+    ]
+  },
+  "rl-pomdp": {
+    "chapter_code": "R12",
+    "labs": [
+      {
+        "model": "bayes",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R12.2",
+          "x": "Ví dụ cảm biến bên trái"
+        },
+        "lens": "Giữ độ nhạy và false-positive rate rồi đổi base rate. Giải thích vì sao một positive observation chưa là bằng chứng chắc chắn.",
+        "id": "rl-pomdp-lab-1"
+      }
+    ]
+  },
+  "vr-verifiers": {
+    "chapter_code": "VR2",
+    "labs": [
+      {
+        "model": "bayes",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ví dụ tính được: đáp án hữu tỉ",
+          "idx": "VR2.2"
+        },
+        "lens": "Giữ độ nhạy và false-positive rate rồi đổi base rate. Giải thích vì sao một positive observation chưa là bằng chứng chắc chắn.",
+        "id": "vr-verifiers-lab-1"
+      }
+    ]
+  },
+  "math-dist": {
+    "chapter_code": "M1",
+    "labs": [
+      {
+        "model": "mc",
+        "insert_before": 8,
+        "boundary": {
+          "t": "h3",
+          "idx": "M1.2",
+          "x": "Poisson — giới hạn của Binomial"
+        },
+        "lens": "Tăng số mẫu gấp bốn và đối chiếu standard error. Nhớ các assumptions IID, Normal và σ biết trước khi dùng mốc 95%.",
+        "id": "math-dist-lab-1"
+      }
+    ]
+  },
+  "math-ineq": {
+    "chapter_code": "M2",
+    "labs": [
+      {
+        "model": "mc",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "M2.2",
+          "x": "Jensen — kỳ vọng và hàm lồi/lõm"
+        },
+        "lens": "Tăng số mẫu gấp bốn và đối chiếu standard error. Nhớ các assumptions IID, Normal và σ biết trước khi dùng mốc 95%.",
+        "id": "math-ineq-lab-1"
+      }
+    ]
+  },
+  "g1-prob": {
+    "chapter_code": "F1",
+    "labs": [
+      {
+        "model": "mc",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "F1.2",
+          "x": "Gốc rễ: biến ngẫu nhiên, kỳ vọng và phương sai"
+        },
+        "lens": "Tăng số mẫu gấp bốn và đối chiếu standard error. Nhớ các assumptions IID, Normal và σ biết trước khi dùng mốc 95%.",
+        "id": "g1-prob-lab-1"
+      }
+    ]
+  },
+  "pb-moments": {
+    "chapter_code": "PB2",
+    "labs": [
+      {
+        "model": "mc",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Vector moments nối về PSD",
+          "idx": "PB2.2"
+        },
+        "lens": "Tăng số mẫu gấp bốn và đối chiếu standard error. Nhớ các assumptions IID, Normal và σ biết trước khi dùng mốc 95%.",
+        "id": "pb-moments-lab-1"
+      }
+    ]
+  },
+  "mc-design": {
+    "chapter_code": "MC1",
+    "labs": [
+      {
+        "model": "mc",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Phân tầng: dùng trọng số population sau khi tự chọn số mẫu",
+          "idx": "MC1.2"
+        },
+        "lens": "Tăng số mẫu gấp bốn và đối chiếu standard error. Nhớ các assumptions IID, Normal và σ biết trước khi dùng mốc 95%.",
+        "id": "mc-design-lab-1"
+      }
+    ]
+  },
+  "kl-estimation-audit": {
+    "chapter_code": "KL3",
+    "labs": [
+      {
+        "model": "mc",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Nonnegative estimator cũng cần support",
+          "idx": "KL3.2"
+        },
+        "lens": "Tăng số mẫu gấp bốn và đối chiếu standard error. Nhớ các assumptions IID, Normal và σ biết trước khi dùng mốc 95%.",
+        "id": "kl-estimation-audit-lab-1"
+      }
+    ]
+  },
+  "math-markov": {
+    "chapter_code": "M3",
+    "labs": [
+      {
+        "model": "average_reward",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "M3.2",
+          "x": "First-step analysis — công cụ vạn năng"
+        },
+        "lens": "Đổi transition probabilities của continuing chain. Tính stationary frequencies trước khi tính reward trên mỗi bước.",
+        "id": "math-markov-lab-1"
+      }
+    ]
+  },
+  "rl-average-reward": {
+    "chapter_code": "R16",
+    "labs": [
+      {
+        "model": "average_reward",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Stationary distribution và những điều kiện cần hỏi",
+          "idx": "R16.2"
+        },
+        "lens": "Đổi transition probabilities của continuing chain. Tính stationary frequencies trước khi tính reward trên mỗi bước.",
+        "id": "rl-average-reward-lab-1"
+      }
+    ]
+  },
+  "pt-train": {
+    "chapter_code": "P2",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "P2.2",
+          "x": "nn.Module: cách đóng gói một mô hình"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "pt-train-lab-1"
+      }
+    ]
+  },
+  "g1-backprop": {
+    "chapter_code": "F5",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "F5.2",
+          "x": "Normalization"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "g1-backprop-lab-1"
+      }
+    ]
+  },
+  "bp-graph": {
+    "chapter_code": "BP1",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Adjoint là gradient nhận từ phía sau",
+          "idx": "BP1.2"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "bp-graph-lab-1"
+      }
+    ]
+  },
+  "bp-autograd": {
+    "chapter_code": "BP3",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Backward accumulation và functional gradient",
+          "idx": "BP3.2"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "bp-autograd-lab-1"
+      }
+    ]
+  },
+  "tf-attention-backward": {
+    "chapter_code": "TF2",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Bắt đầu từ phép trộn values",
+          "idx": "TF2.2"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "tf-attention-backward-lab-1"
+      }
+    ]
+  },
+  "b-calculus": {
+    "chapter_code": "B7",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Đạo hàm riêng và đạo hàm toàn phần",
+          "idx": "B7.2"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "b-calculus-lab-1"
+      }
+    ]
+  },
+  "ca-limits": {
+    "chapter_code": "CA1",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Tiếp cận từ trái và phải",
+          "idx": "CA1.2"
+        },
+        "lens": "Giữ forward calculation rồi đổi normal/freeze/detach. Vẽ lại đường nào còn truyền gradient tới input.",
+        "id": "ca-limits-lab-1"
+      }
+    ]
+  },
+  "pt-perf": {
+    "chapter_code": "P3",
+    "labs": [
+      {
+        "model": "attention_cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "P3.2",
+          "x": "SDPA: FlashAttention có sẵn trong PyTorch"
+        },
+        "lens": "So giữ token budget với giữ batch size. Nêu rõ đại lượng nào được giữ cố định khi nói attention tăng theo L².",
+        "id": "pt-perf-lab-1"
+      }
+    ]
+  },
+  "mt-long-context": {
+    "chapter_code": "MT4",
+    "labs": [
+      {
+        "model": "attention_cost",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Xác định dependency cần học trước khi chọn sequence length",
+          "idx": "MT4.2"
+        },
+        "lens": "So giữ token budget với giữ batch size. Nêu rõ đại lượng nào được giữ cố định khi nói attention tăng theo L².",
+        "id": "mt-long-context-lab-1"
+      }
+    ]
+  },
+  "n-ml": {
+    "chapter_code": "N1",
+    "labs": [
+      {
+        "model": "kmeans",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "N1.2",
+          "x": "Hồi quy tuyến tính: đường thẳng khớp nhất"
+        },
+        "lens": "Đổi initialization rồi thực hiện assignment và centroid update. So SSE trước/sau trên cùng bốn points.",
+        "id": "n-ml-lab-1"
+      }
+    ]
+  },
+  "cl-kmeans": {
+    "chapter_code": "CL1",
+    "labs": [
+      {
+        "model": "kmeans",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Viết objective với đủ chỉ số",
+          "idx": "CL1.2"
+        },
+        "lens": "Đổi initialization rồi thực hiện assignment và centroid update. So SSE trước/sau trên cùng bốn points.",
+        "id": "cl-kmeans-lab-1"
+      }
+    ]
+  },
+  "n-dl": {
+    "chapter_code": "N2",
+    "labs": [
+      {
+        "model": "gradient",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "N2.2",
+          "x": "Hàm kích hoạt"
+        },
+        "lens": "Đổi learning rate hoặc curvature. Tìm một bước làm loss giảm, một bước dao động và một bước làm loss tăng.",
+        "id": "n-dl-lab-1"
+      }
+    ]
+  },
+  "g1-optim": {
+    "chapter_code": "F4",
+    "labs": [
+      {
+        "model": "gradient",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "F4.2",
+          "x": "SGD và nhiễu mini-batch"
+        },
+        "lens": "Đổi learning rate hoặc curvature. Tìm một bước làm loss giảm, một bước dao động và một bước làm loss tăng.",
+        "id": "g1-optim-lab-1"
+      }
+    ]
+  },
+  "ca-curvature": {
+    "chapter_code": "CA2",
+    "labs": [
+      {
+        "model": "gradient",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Stationary point và điều kiện bậc hai",
+          "idx": "CA2.2"
+        },
+        "lens": "Đổi learning rate hoặc curvature. Tìm một bước làm loss giảm, một bước dao động và một bước làm loss tăng.",
+        "id": "ca-curvature-lab-1"
+      }
+    ]
+  },
+  "n-moe": {
+    "chapter_code": "N3",
+    "labs": [
+      {
+        "model": "routing",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "N3.2",
+          "x": "Những chi tiết giúp router ổn định"
+        },
+        "lens": "Đổi domain mixture và routing weight. So soft, hard và oracle routing khi teacher strengths được cho trước.",
+        "id": "n-moe-lab-1"
+      }
+    ]
+  },
+  "b-moe": {
+    "chapter_code": "B5",
+    "labs": [
+      {
+        "model": "routing",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "B5.2",
+          "x": "Cân bằng tải: đừng để một expert làm hết việc"
+        },
+        "lens": "Đổi domain mixture và routing weight. So soft, hard và oracle routing khi teacher strengths được cho trước.",
+        "id": "b-moe-lab-1"
+      }
+    ]
+  },
+  "mi-teacher-complementarity": {
+    "chapter_code": "MI2",
+    "labs": [
+      {
+        "model": "routing",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một bảng tám problems cho thấy complementarity",
+          "idx": "MI2.2"
+        },
+        "lens": "Đổi domain mixture và routing weight. So soft, hard và oracle routing khi teacher strengths được cho trước.",
+        "id": "mi-teacher-complementarity-lab-1"
+      }
+    ]
+  },
+  "mr4": {
+    "chapter_code": "MR4",
+    "labs": [
+      {
+        "model": "routing",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR4.2",
+          "x": "Reliability proxy ≠ correctness"
+        },
+        "lens": "Đổi domain mixture và routing weight. So soft, hard và oracle routing khi teacher strengths được cho trước.",
+        "id": "mr4-lab-1"
+      }
+    ]
+  },
+  "mr7": {
+    "chapter_code": "MR7",
+    "labs": [
+      {
+        "model": "routing",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR7.2",
+          "x": "Ba họ lời giải"
+        },
+        "lens": "Đổi domain mixture và routing weight. So soft, hard và oracle routing khi teacher strengths được cho trước.",
+        "id": "mr7-lab-1"
+      }
+    ]
+  },
+  "n-diff": {
+    "chapter_code": "N4",
+    "labs": [
+      {
+        "model": "diffusion",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "N4.2",
+          "x": "Lấy mẫu nhanh hơn và góc nhìn \"score\""
+        },
+        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "id": "n-diff-lab-1"
+      }
+    ]
+  },
+  "g7-diffusion": {
+    "chapter_code": "D1",
+    "labs": [
+      {
+        "model": "diffusion",
+        "insert_before": 10,
+        "boundary": {
+          "t": "h3",
+          "idx": "D1.2",
+          "x": "Vì sao diffusion vượt GAN"
+        },
+        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "id": "g7-diffusion-lab-1"
+      }
+    ]
+  },
+  "g7-masked": {
+    "chapter_code": "D2",
+    "labs": [
+      {
+        "model": "diffusion",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "D2.2",
+          "x": "Sinh = mở mặt nạ lặp lại"
+        },
+        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "id": "g7-masked-lab-1"
+      }
+    ]
+  },
+  "g7-dllm": {
+    "chapter_code": "D3",
+    "labs": [
+      {
+        "model": "diffusion",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "D3.2",
+          "x": "Cái giá phải trả"
+        },
+        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "id": "g7-dllm-lab-1"
+      }
+    ]
+  },
+  "g7-flextrap": {
+    "chapter_code": "D4",
+    "labs": [
+      {
+        "model": "diffusion",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "D4.2",
+          "x": "JustGRPO — ràng buộc lúc train, tự do lúc inference"
+        },
+        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "id": "g7-flextrap-lab-1"
+      }
+    ]
+  },
+  "mr14": {
+    "chapter_code": "MR14",
+    "labs": [
+      {
+        "model": "diffusion",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR14.2",
+          "x": "CSD: bình phương sai lệch pairwise logit gaps"
+        },
+        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "id": "mr14-lab-1"
+      }
+    ]
+  },
+  "n-llm": {
+    "chapter_code": "N5",
+    "labs": [
+      {
+        "model": "attention",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "N5.2",
+          "x": "Kiến trúc decoder-only, từ đầu tới cuối"
+        },
+        "lens": "Đổi mask và query. Dự đoán keys nào được đọc trước khi tính softmax; kiểm tra cả hàng không còn key hợp lệ.",
+        "id": "n-llm-lab-1"
+      }
+    ]
+  },
+  "g1-attn": {
+    "chapter_code": "F6",
+    "labs": [
+      {
+        "model": "attention",
+        "insert_before": 8,
+        "boundary": {
+          "t": "h3",
+          "idx": "F6.2",
+          "x": "Attention là một phép tra cứu mềm"
+        },
+        "lens": "Đổi mask và query. Dự đoán keys nào được đọc trước khi tính softmax; kiểm tra cả hàng không còn key hợp lệ.",
+        "id": "g1-attn-lab-1"
+      }
+    ]
+  },
+  "at-operator": {
+    "chapter_code": "AT1",
+    "labs": [
+      {
+        "model": "attention",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Một hàng attention có thể tính bằng tay",
+          "idx": "AT1.2"
+        },
+        "lens": "Đổi mask và query. Dự đoán keys nào được đọc trước khi tính softmax; kiểm tra cả hàng không còn key hợp lệ.",
+        "id": "at-operator-lab-1"
+      }
+    ]
+  },
+  "at-streaming": {
+    "chapter_code": "AT3",
+    "labs": [
+      {
+        "model": "attention",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "State đủ để gộp chính xác một hàng",
+          "idx": "AT3.2"
+        },
+        "lens": "Đổi mask và query. Dự đoán keys nào được đọc trước khi tính softmax; kiểm tra cả hàng không còn key hợp lệ.",
+        "id": "at-streaming-lab-1"
+      }
+    ]
+  },
+  "tf-architectures": {
+    "chapter_code": "TF1",
+    "labs": [
+      {
+        "model": "attention",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Decoder-only và next-token event",
+          "idx": "TF1.2"
+        },
+        "lens": "Đổi mask và query. Dự đoán keys nào được đọc trước khi tính softmax; kiểm tra cả hàng không còn key hợp lệ.",
+        "id": "tf-architectures-lab-1"
+      }
+    ]
+  },
+  "n-reason": {
+    "chapter_code": "N6",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "N6.2",
+          "x": "Self-consistency và test-time compute"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "n-reason-lab-1"
+      }
+    ]
+  },
+  "sd-decisions": {
+    "chapter_code": "SD6",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Tổng mass của đáp án khác mass của một đường suy luận",
+          "idx": "SD6.2"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "sd-decisions-lab-1"
+      }
+    ]
+  },
+  "hf-selection": {
+    "chapter_code": "HF5",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Best-of-N với bộ chọn có sai số",
+          "idx": "HF5.2"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "hf-selection-lab-1"
+      }
+    ]
+  },
+  "gr-group-design": {
+    "chapter_code": "GR1",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Tính hết gradient trong một toy có thể liệt kê",
+          "idx": "GR1.2"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "gr-group-design-lab-1"
+      }
+    ]
+  },
+  "vr-recipe": {
+    "chapter_code": "VR3",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Hai ví dụ gốc và điều có thể chuyển giao",
+          "idx": "VR3.2"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "vr-recipe-lab-1"
+      }
+    ]
+  },
+  "rlvr": {
+    "chapter_code": "C1",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "C1.2",
+          "x": "Phát hiện chính: hiệu quả lấy mẫu ≠ mở rộng ranh giới"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "rlvr-lab-1"
+      }
+    ]
+  },
+  "u-razor": {
+    "chapter_code": "U7",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "U7.2",
+          "x": "Vì sao RL tự nhiên chọn lời giải \"gần nhà\""
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "u-razor-lab-1"
+      }
+    ]
+  },
+  "g6-difficulty": {
+    "chapter_code": "A1",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "A1.2",
+          "x": "Ba vùng gradient"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "g6-difficulty-lab-1"
+      }
+    ]
+  },
+  "g6-sampler": {
+    "chapter_code": "A2",
+    "labs": [
+      {
+        "model": "bestofn",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "A2.2",
+          "x": "Mô phỏng: vì sao \"khó trước\" có thể thất bại hoàn toàn"
+        },
+        "lens": "Đổi số attempts và conditional success probability. Kiểm tra giả định independence và nhóm prompts không thể giải trong mô hình này.",
+        "id": "g6-sampler-lab-1"
+      }
+    ]
+  },
+  "foundations": {
+    "chapter_code": "1",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "1.2",
+          "x": "Các giai đoạn post-training"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "foundations-lab-1"
+      }
+    ]
+  },
+  "g1-info": {
+    "chapter_code": "F2",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "F2.2",
+          "x": "Forward KL vs Reverse KL"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "g1-info-lab-1"
+      }
+    ]
+  },
+  "it-coding": {
+    "chapter_code": "IT1",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Entropy là kỳ vọng, không phải score của một sample",
+          "idx": "IT1.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "it-coding-lab-1"
+      }
+    ]
+  },
+  "it-logloss": {
+    "chapter_code": "IT3",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Tính cả entropy floor và excess loss",
+          "idx": "IT3.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "it-logloss-lab-1"
+      }
+    ]
+  },
+  "it-relative-entropy": {
+    "chapter_code": "IT4",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Chứng minh Gibbs mà không làm mất phần support",
+          "idx": "IT4.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "it-relative-entropy-lab-1"
+      }
+    ]
+  },
+  "it-divergences": {
+    "chapter_code": "IT5",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Jensen–Shannon dùng một mixture trung gian",
+          "idx": "IT5.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "it-divergences-lab-1"
+      }
+    ]
+  },
+  "it-variational": {
+    "chapter_code": "IT6",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một fixture có thể tính partition bằng tay",
+          "idx": "IT6.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "it-variational-lab-1"
+      }
+    ]
+  },
+  "st-likelihood": {
+    "chapter_code": "ST1",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Suy prior, posterior và predictive bằng một toy có số",
+          "idx": "ST1.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "st-likelihood-lab-1"
+      }
+    ]
+  },
+  "kd-distributions": {
+    "chapter_code": "KD1",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Hard targets, soft targets và mục tiêu tổng hợp",
+          "idx": "KD1.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "kd-distributions-lab-1"
+      }
+    ]
+  },
+  "kl": {
+    "chapter_code": "4",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "4.2",
+          "x": "Mean-seeking vs mode-seeking"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "kl-lab-1"
+      }
+    ]
+  },
+  "kl-partitions": {
+    "chapter_code": "KL1",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "x": "Hai fixture để hiểu equality và khoảng trống",
+          "idx": "KL1.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "kl-partitions-lab-1"
+      }
+    ]
+  },
+  "kl-trust-geometry": {
+    "chapter_code": "KL2",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Fisher qua score và qua logits",
+          "idx": "KL2.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "kl-trust-geometry-lab-1"
+      }
+    ]
+  },
+  "ds-recovery": {
+    "chapter_code": "DS2",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Bỏ unfinished samples tạo distribution nào?",
+          "idx": "DS2.2"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "ds-recovery-lab-1"
+      }
+    ]
+  },
+  "u-entropy": {
+    "chapter_code": "U4",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "U4.2",
+          "x": "Khi nào entropy giảm: câu chuyện về hiệp phương sai"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "u-entropy-lab-1"
+      }
+    ]
+  },
+  "u-tether": {
+    "chapter_code": "U10",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "U10.2",
+          "x": "Chọn ρ: một bài bình phương tối thiểu có nghiệm đóng"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "u-tether-lab-1"
+      }
+    ]
+  },
+  "mr1": {
+    "chapter_code": "MR1",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR1.2",
+          "x": "Vì sao behavior cloning có thể bị lỗi tích lũy?"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "mr1-lab-1"
+      }
+    ]
+  },
+  "mr13": {
+    "chapter_code": "MR13",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR13.2",
+          "x": "Điểm chính trong paper: một audit có tính nhân quả nhưng giới hạn"
+        },
+        "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
+        "id": "mr13-lab-1"
+      }
+    ]
+  },
+  "it-dependence": {
+    "chapter_code": "IT2",
+    "labs": [
+      {
+        "model": "mutual_information",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Copy bit, independent bits và XOR",
+          "idx": "IT2.2"
+        },
+        "lens": "Giữ nguyên marginals rồi đổi dependence. Tìm trường hợp marginal KL bằng 0 nhưng mutual information lớn.",
+        "id": "it-dependence-lab-1"
+      }
+    ]
+  },
+  "pb-density": {
+    "chapter_code": "PB3",
+    "labs": [
+      {
+        "model": "density",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Conditional densities không chia cho point probability 0",
+          "idx": "PB3.2"
+        },
+        "lens": "Đổi scale/đơn vị của biến liên tục. So differential entropy với KL khi áp cùng bijection lên hai laws.",
+        "id": "pb-density-lab-1"
+      }
+    ]
+  },
+  "it-continuous": {
+    "chapter_code": "IT7",
+    "labs": [
+      {
+        "model": "density",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Đổi đơn vị làm entropy đổi",
+          "idx": "IT7.2"
+        },
+        "lens": "Đổi scale/đơn vị của biến liên tục. So differential entropy với KL khi áp cùng bijection lên hai laws.",
+        "id": "it-continuous-lab-1"
+      }
+    ]
+  },
+  "it-sequences": {
+    "chapter_code": "IT8",
+    "labs": [
+      {
+        "model": "prefix",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Một cây hai bước để kiểm mọi trọng số",
+          "idx": "IT8.2"
+        },
+        "lens": "So action-only correction với correction cho cả path. Chỉ ra phần prefix law nào còn mang dấu vết của behavior policy.",
+        "id": "it-sequences-lab-1"
+      }
+    ]
+  },
+  "sd-sequences": {
+    "chapter_code": "SD1",
+    "labs": [
+      {
+        "model": "prefix",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Chain rule trên một chuỗi đã kết thúc",
+          "idx": "SD1.2"
+        },
+        "lens": "So action-only correction với correction cho cả path. Chỉ ra phần prefix law nào còn mang dấu vết của behavior policy.",
+        "id": "sd-sequences-lab-1"
+      }
+    ]
+  },
+  "tm-policy-laws": {
+    "chapter_code": "TM1",
+    "labs": [
+      {
+        "model": "prefix",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "x": "Local action correction sửa đúng tầng nào?",
+          "idx": "TM1.2"
+        },
+        "lens": "So action-only correction với correction cho cả path. Chỉ ra phần prefix law nào còn mang dấu vết của behavior policy.",
+        "id": "tm-policy-laws-lab-1"
+      }
+    ]
+  },
+  "od-sequence-gradients": {
+    "chapter_code": "OD1",
+    "labs": [
+      {
+        "model": "prefix",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Chain rule trên giá trị objective",
+          "idx": "OD1.2"
+        },
+        "lens": "So action-only correction với correction cho cả path. Chỉ ra phần prefix law nào còn mang dấu vết của behavior policy.",
+        "id": "od-sequence-gradients-lab-1"
+      }
+    ]
+  },
+  "u-mismatch": {
+    "chapter_code": "U3",
+    "labs": [
+      {
+        "model": "prefix",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "U3.2",
+          "x": "Ba cách sửa"
+        },
+        "lens": "So action-only correction với correction cho cả path. Chỉ ra phần prefix law nào còn mang dấu vết của behavior policy.",
+        "id": "u-mismatch-lab-1"
+      }
+    ]
+  },
+  "it-measurement": {
+    "chapter_code": "IT9",
+    "labs": [
+      {
+        "model": "importance",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Plug-in entropy có bias ngay trong một toy nhỏ",
+          "idx": "IT9.2"
+        },
+        "lens": "Cho behavior và target lệch nhau. So việc sửa expectation với mức tập trung của importance weights.",
+        "id": "it-measurement-lab-1"
+      }
+    ]
+  },
+  "rl-evaluation": {
+    "chapter_code": "R14",
+    "labs": [
+      {
+        "model": "importance",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R14.2",
+          "x": "Coverage là điều kiện nhận dạng, không phải tham số clip"
+        },
+        "lens": "Cho behavior và target lệch nhau. So việc sửa expectation với mức tập trung của importance weights.",
+        "id": "rl-evaluation-lab-1"
+      }
+    ]
+  },
+  "icepop": {
+    "chapter_code": "5",
+    "labs": [
+      {
+        "model": "importance",
+        "insert_before": 12,
+        "boundary": {
+          "t": "h3",
+          "idx": "5.2",
+          "x": "Gốc rễ: độ lệch đến từ đâu"
+        },
+        "lens": "Cho behavior và target lệch nhau. So việc sửa expectation với mức tập trung của importance weights.",
+        "id": "icepop-lab-1"
+      }
+    ]
+  },
+  "tm-system-audit": {
+    "chapter_code": "TM3",
+    "labs": [
+      {
+        "model": "importance",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một perturbation logit bị chặn có bound cụ thể",
+          "idx": "TM3.2"
+        },
+        "lens": "Cho behavior và target lệch nhau. So việc sửa expectation với mức tập trung của importance weights.",
+        "id": "tm-system-audit-lab-1"
+      }
+    ]
+  },
+  "g1-grad": {
+    "chapter_code": "F3",
+    "labs": [
+      {
+        "model": "policy_gradient",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "F3.2",
+          "x": "Chứng minh log-derivative trick từng bước"
+        },
+        "lens": "Đổi baseline rồi bật outcome mask. Kiểm tra khi nào baseline cancellation còn đúng trong expected score gradient.",
+        "id": "g1-grad-lab-1"
+      }
+    ]
+  },
+  "ca-expectations": {
+    "chapter_code": "CA3",
+    "labs": [
+      {
+        "model": "policy_gradient",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Tính một ví dụ có cả hai terms",
+          "idx": "CA3.2"
+        },
+        "lens": "Đổi baseline rồi bật outcome mask. Kiểm tra khi nào baseline cancellation còn đúng trong expected score gradient.",
+        "id": "ca-expectations-lab-1"
+      }
+    ]
+  },
+  "rl-pg": {
+    "chapter_code": "R3",
+    "labs": [
+      {
+        "model": "policy_gradient",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "R3.2",
+          "x": "Thuật toán REINFORCE, bốn bước"
+        },
+        "lens": "Đổi baseline rồi bật outcome mask. Kiểm tra khi nào baseline cancellation còn đúng trong expected score gradient.",
+        "id": "rl-pg-lab-1"
+      }
+    ]
+  },
+  "tm-selection-bias": {
+    "chapter_code": "TM2",
+    "labs": [
+      {
+        "model": "policy_gradient",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một bảng hai outcomes đủ phân biệt các reductions",
+          "idx": "TM2.2"
+        },
+        "lens": "Đổi baseline rồi bật outcome mask. Kiểm tra khi nào baseline cancellation còn đúng trong expected score gradient.",
+        "id": "tm-selection-bias-lab-1"
+      }
+    ]
+  },
+  "opt-dynamics": {
+    "chapter_code": "OP1",
+    "labs": [
+      {
+        "model": "momentum",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Momentum dạng tổng và dạng EMA",
+          "idx": "OP1.2"
+        },
+        "lens": "Cho gradient mới ngược lịch sử. Giải thích lúc nào EMA chưa đổi dấu theo gradient hiện tại.",
+        "id": "opt-dynamics-lab-1"
+      }
+    ]
+  },
+  "opt-adaptive": {
+    "chapter_code": "OP2",
+    "labs": [
+      {
+        "model": "adam",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Bias correction sửa điều gì?",
+          "idx": "OP2.2"
+        },
+        "lens": "Đổi số bước với gradient hằng. So EMA chưa sửa bias và hướng update sau bias correction.",
+        "id": "opt-adaptive-lab-1"
+      }
+    ]
+  },
+  "mr5": {
+    "chapter_code": "MR5",
+    "labs": [
+      {
+        "model": "adam",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR5.2",
+          "x": "Bốn phép so sánh bắt buộc"
+        },
+        "lens": "Đổi số bước với gradient hằng. So EMA chưa sửa bias và hướng update sau bias correction.",
+        "id": "mr5-lab-1"
+      }
+    ]
+  },
+  "nm-statistics": {
+    "chapter_code": "NM1",
+    "labs": [
+      {
+        "model": "normalization",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "BatchNorm chuẩn hóa một channel qua nhiều observations",
+          "idx": "NM1.2"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "nm-statistics-lab-1"
+      }
+    ]
+  },
+  "nm-backward": {
+    "chapter_code": "NM2",
+    "labs": [
+      {
+        "model": "normalization",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Centering và denominator tạo hai correction terms",
+          "idx": "NM2.2"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "nm-backward-lab-1"
+      }
+    ]
+  },
+  "nm-initialization": {
+    "chapter_code": "NM3",
+    "labs": [
+      {
+        "model": "normalization",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "ReLU giữ nửa second moment, không nửa variance nói chung",
+          "idx": "NM3.2"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "nm-initialization-lab-1"
+      }
+    ]
+  },
+  "g1-block": {
+    "chapter_code": "F7",
+    "labs": [
+      {
+        "model": "normalization",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "F7.2",
+          "x": "Mã hoá vị trí: RoPE"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "g1-block-lab-1"
+      }
+    ]
+  },
+  "tf-block-geometry": {
+    "chapter_code": "TF3",
+    "labs": [
+      {
+        "model": "normalization",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một identity path chưa là gradient guarantee",
+          "idx": "TF3.2"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "tf-block-geometry-lab-1"
+      }
+    ]
+  },
+  "pe-families": {
+    "chapter_code": "PE1",
+    "labs": [
+      {
+        "model": "rope",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Learned absolute embeddings và bốn hạng của score",
+          "idx": "PE1.2"
+        },
+        "lens": "Giữ relative offset rồi đổi common shift. Kiểm chứng identity relative phase trên một cặp tọa độ.",
+        "id": "pe-families-lab-1"
+      }
+    ]
+  },
+  "pe-rotary": {
+    "chapter_code": "PE2",
+    "labs": [
+      {
+        "model": "rope",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ví dụ có cả hai tọa độ khác zero",
+          "idx": "PE2.2"
+        },
+        "lens": "Giữ relative offset rồi đổi common shift. Kiểm chứng identity relative phase trên một cặp tọa độ.",
+        "id": "pe-rotary-lab-1"
+      }
+    ]
+  },
+  "mt-data-mixtures": {
+    "chapter_code": "MT2",
+    "labs": [
+      {
+        "model": "mixture",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Document sampling khác token mixture",
+          "idx": "MT2.2"
+        },
+        "lens": "Cho hai nguồn có lengths khác nhau. Dự đoán token share khi example share vẫn bằng nhau.",
+        "id": "mt-data-mixtures-lab-1"
+      }
+    ]
+  },
+  "lm-corpus": {
+    "chapter_code": "LM1",
+    "labs": [
+      {
+        "model": "mixture",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Dedup và leakage là hai câu hỏi liên quan",
+          "idx": "LM1.2"
+        },
+        "lens": "Cho hai nguồn có lengths khác nhau. Dự đoán token share khi example share vẫn bằng nhau.",
+        "id": "lm-corpus-lab-1"
+      }
+    ]
+  },
+  "mt-stage-objectives": {
+    "chapter_code": "MT1",
+    "labs": [
+      {
+        "model": "retention",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "DAPT, TAPT và continued pretraining liên quan thế nào?",
+          "idx": "MT1.2"
+        },
+        "lens": "Đổi trọng số dữ liệu mới trong hai quadratic objectives. So new-task improvement với old-task loss.",
+        "id": "mt-stage-objectives-lab-1"
+      }
+    ]
+  },
+  "mt-continuation-retention": {
+    "chapter_code": "MT3",
+    "labs": [
+      {
+        "model": "retention",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Learning-rate rewarming, continuation và annealing",
+          "idx": "MT3.2"
+        },
+        "lens": "Đổi trọng số dữ liệu mới trong hai quadratic objectives. So new-task improvement với old-task loss.",
+        "id": "mt-continuation-retention-lab-1"
+      }
+    ]
+  },
+  "mr8": {
+    "chapter_code": "MR8",
+    "labs": [
+      {
+        "model": "retention",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR8.2",
+          "x": "Thiết kế ablation"
+        },
+        "lens": "Đổi trọng số dữ liệu mới trong hai quadratic objectives. So new-task improvement với old-task loss.",
+        "id": "mr8-lab-1"
+      }
+    ]
+  },
+  "mt-reasoning-data": {
+    "chapter_code": "MT5",
+    "labs": [
+      {
+        "model": "return_conditioning",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Teacher, generator, verifier và student có vai trò khác nhau",
+          "idx": "MT5.2"
+        },
+        "lens": "Chọn những samples có return cao nhất rồi triển khai lại action. Tách hindsight conditioning khỏi expected reward khi outcome được draw lại.",
+        "id": "mt-reasoning-data-lab-1"
+      }
+    ]
+  },
+  "wm-dt": {
+    "chapter_code": "W4",
+    "labs": [
+      {
+        "model": "return_conditioning",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "W4.2",
+          "x": "Huấn luyện và suy luận"
+        },
+        "lens": "Chọn những samples có return cao nhất rồi triển khai lại action. Tách hindsight conditioning khỏi expected reward khi outcome được draw lại.",
+        "id": "wm-dt-lab-1"
+      }
+    ]
+  },
+  "sd-categorical": {
+    "chapter_code": "SD2",
+    "labs": [
+      {
+        "model": "softmax",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Inverse CDF bằng các khoảng trên đoạn đơn vị",
+          "idx": "SD2.2"
+        },
+        "lens": "Giữ logits còn lại cố định rồi đổi temperature. Giải thích vì sao probability thay đổi dù ranking không đổi.",
+        "id": "sd-categorical-lab-1"
+      }
+    ]
+  },
+  "sd-transforms": {
+    "chapter_code": "SD3",
+    "labs": [
+      {
+        "model": "softmax",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Temperature điều khiển entropy, không chấm điểm sáng tạo",
+          "idx": "SD3.2"
+        },
+        "lens": "Giữ logits còn lại cố định rồi đổi temperature. Giải thích vì sao probability thay đổi dù ranking không đổi.",
+        "id": "sd-transforms-lab-1"
+      }
+    ]
+  },
+  "sd-constraints": {
+    "chapter_code": "SD5",
+    "labs": [
+      {
+        "model": "softmax",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Repetition penalties có nhiều công thức",
+          "idx": "SD5.2"
+        },
+        "lens": "Giữ logits còn lại cố định rồi đổi temperature. Giải thích vì sao probability thay đổi dù ranking không đổi.",
+        "id": "sd-constraints-lab-1"
+      }
+    ]
+  },
+  "em-objectives": {
+    "chapter_code": "EM2",
+    "labs": [
+      {
+        "model": "softmax",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Skip-gram softmax và hai tables",
+          "idx": "EM2.2"
+        },
+        "lens": "Giữ logits còn lại cố định rồi đổi temperature. Giải thích vì sao probability thay đổi dù ranking không đổi.",
+        "id": "em-objectives-lab-1"
+      }
+    ]
+  },
+  "g6-tokent": {
+    "chapter_code": "A3",
+    "labs": [
+      {
+        "model": "softmax",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "A3.2",
+          "x": "Entropy theo từng token: một phân phối rất lệch"
+        },
+        "lens": "Giữ logits còn lại cố định rồi đổi temperature. Giải thích vì sao probability thay đổi dù ranking không đổi.",
+        "id": "g6-tokent-lab-1"
+      }
+    ]
+  },
+  "sd-search": {
+    "chapter_code": "SD4",
+    "labs": [
+      {
+        "model": "search",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Greedy có thể bỏ lỡ chuỗi xác suất cao nhất",
+          "idx": "SD4.2"
+        },
+        "lens": "So greedy token decision với joint sequence probability trên cây hai bước. Tìm lúc chọn token đầu tốt nhất lại bỏ lỡ path tốt nhất.",
+        "id": "sd-search-lab-1"
+      }
+    ]
+  },
+  "u-searchrl": {
+    "chapter_code": "U18",
+    "labs": [
+      {
+        "model": "search",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "U18.2",
+          "x": "Bộ khung (harness) và system prompt"
+        },
+        "lens": "So greedy token decision với joint sequence probability trên cây hai bước. Tìm lúc chọn token đầu tốt nhất lại bỏ lỡ path tốt nhất.",
+        "id": "u-searchrl-lab-1"
+      }
+    ]
+  },
+  "sd-speculation": {
+    "chapter_code": "SD7",
+    "labs": [
+      {
+        "model": "speculation",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Chứng minh accept/reject cho một token",
+          "idx": "SD7.2"
+        },
+        "lens": "Cho draft khác target. Tính accepted mass và residual correction để kiểm tra output vẫn theo target law.",
+        "id": "sd-speculation-lab-1"
+      }
+    ]
+  },
+  "sd-protocol": {
+    "chapter_code": "SD8",
+    "labs": [
+      {
+        "model": "speculation",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Đối chiếu theo cùng history và version",
+          "idx": "SD8.2"
+        },
+        "lens": "Cho draft khác target. Tính accepted mass và residual correction để kiểm tra output vẫn theo target law.",
+        "id": "sd-protocol-lab-1"
+      }
+    ]
+  },
+  "b-linalg": {
+    "chapter_code": "B1",
+    "labs": [
+      {
+        "model": "projection",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "B1.2",
+          "x": "Tích vô hướng: đo độ giống nhau"
+        },
+        "lens": "Quay một vector so với subspace cố định. Giải thích projection giữ được phần nào và residual mất phần nào.",
+        "id": "b-linalg-lab-1"
+      }
+    ]
+  },
+  "la-spaces": {
+    "chapter_code": "LA1",
+    "labs": [
+      {
+        "model": "projection",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Span, độc lập, basis và tọa độ",
+          "idx": "LA1.2"
+        },
+        "lens": "Quay một vector so với subspace cố định. Giải thích projection giữ được phần nào và residual mất phần nào.",
+        "id": "la-spaces-lab-1"
+      }
+    ]
+  },
+  "la-projection": {
+    "chapter_code": "LA2",
+    "labs": [
+      {
+        "model": "projection",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Điều kiện residual vuông góc",
+          "idx": "LA2.2"
+        },
+        "lens": "Quay một vector so với subspace cố định. Giải thích projection giữ được phần nào và residual mất phần nào.",
+        "id": "la-projection-lab-1"
+      }
+    ]
+  },
+  "em-lookup": {
+    "chapter_code": "EM1",
+    "labs": [
+      {
+        "model": "projection",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Backward là scatter-add khi IDs lặp",
+          "idx": "EM1.2"
+        },
+        "lens": "Quay một vector so với subspace cố định. Giải thích projection giữ được phần nào và residual mất phần nào.",
+        "id": "em-lookup-lab-1"
+      }
+    ]
+  },
+  "em-sentence": {
+    "chapter_code": "EM3",
+    "labs": [
+      {
+        "model": "projection",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Pooling theo validity, không theo padded length",
+          "idx": "EM3.2"
+        },
+        "lens": "Quay một vector so với subspace cố định. Giải thích projection giữ được phần nào và residual mất phần nào.",
+        "id": "em-sentence-lab-1"
+      }
+    ]
+  },
+  "la-spectrum": {
+    "chapter_code": "LA3",
+    "labs": [
+      {
+        "model": "lowrank",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "PSD là điều kiện trên mọi hướng",
+          "idx": "LA3.2"
+        },
+        "lens": "Đổi rank giữ lại và spectrum. Dự đoán sai số approximation trước khi xem năng lượng bị bỏ đi.",
+        "id": "la-spectrum-lab-1"
+      }
+    ]
+  },
+  "kd-capacity": {
+    "chapter_code": "KD5",
+    "labs": [
+      {
+        "model": "lowrank",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ví dụ có capacity constraint nhìn thấy được",
+          "idx": "KD5.2"
+        },
+        "lens": "Đổi rank giữ lại và spectrum. Dự đoán sai số approximation trước khi xem năng lượng bị bỏ đi.",
+        "id": "kd-capacity-lab-1"
+      }
+    ]
+  },
+  "mr12": {
+    "chapter_code": "MR12",
+    "labs": [
+      {
+        "model": "lowrank",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR12.2",
+          "x": "On-policy student distillation: hai giai đoạn tách bạch"
+        },
+        "lens": "Đổi rank giữ lại và spectrum. Dự đoán sai số approximation trước khi xem năng lượng bị bỏ đi.",
+        "id": "mr12-lab-1"
+      }
+    ]
+  },
+  "b-token": {
+    "chapter_code": "B2",
+    "labs": [
+      {
+        "model": "bpe",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "B2.2",
+          "x": "Byte-Pair Encoding (BPE): gộp dần các cặp phổ biến"
+        },
+        "lens": "Tăng số merges từng bước. Tự đếm weighted pair frequencies và token count trước khi mở merge trace.",
+        "id": "b-token-lab-1"
+      }
+    ]
+  },
+  "tk-bpe": {
+    "chapter_code": "TK2",
+    "labs": [
+      {
+        "model": "bpe",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Tính hai training steps trên weighted corpus",
+          "idx": "TK2.2"
+        },
+        "lens": "Tăng số merges từng bước. Tự đếm weighted pair frequencies và token count trước khi mở merge trace.",
+        "id": "tk-bpe-lab-1"
+      }
+    ]
+  },
+  "tk-unigram": {
+    "chapter_code": "TK3",
+    "labs": [
+      {
+        "model": "bpe",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Viterbi dùng max, evidence dùng sum",
+          "idx": "TK3.2"
+        },
+        "lens": "Tăng số merges từng bước. Tự đếm weighted pair frequencies và token count trước khi mở merge trace.",
+        "id": "tk-unigram-lab-1"
+      }
+    ]
+  },
+  "tk-text": {
+    "chapter_code": "TK1",
+    "labs": [
+      {
+        "model": "unicode",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Ví dụ tiếng Việt có cùng biểu diễn nhìn thấy",
+          "idx": "TK1.2"
+        },
+        "lens": "So chuỗi nhìn giống nhau trước/sau normalization. Tách UTF-8 bytes, code points và UTF-16 units khỏi tokenizer tokens.",
+        "id": "tk-text-lab-1"
+      }
+    ]
+  },
+  "b-sft": {
+    "chapter_code": "B4",
+    "labs": [
+      {
+        "model": "lora",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "B4.2",
+          "x": "Loss masking: chỉ học phần trả lời"
+        },
+        "lens": "Đếm parameters của một projection trước. Đổi rank để tìm lúc factorization không còn tiết kiệm nhiều.",
+        "id": "b-sft-lab-1"
+      }
+    ]
+  },
+  "sft-adapters": {
+    "chapter_code": "SF4",
+    "labs": [
+      {
+        "model": "lora",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Suy gradients và đọc initialization",
+          "idx": "SF4.2"
+        },
+        "lens": "Đếm parameters của một projection trước. Đổi rank để tìm lúc factorization không còn tiết kiệm nhiều.",
+        "id": "sft-adapters-lab-1"
+      }
+    ]
+  },
+  "b-reward": {
+    "chapter_code": "B6",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "B6.2",
+          "x": "Huấn luyện reward model từ sở thích"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "b-reward-lab-1"
+      }
+    ]
+  },
+  "rm-overoptimization": {
+    "chapter_code": "RM4",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Một lỗi hiếm thành lựa chọn thường gặp",
+          "idx": "RM4.2"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "rm-overoptimization-lab-1"
+      }
+    ]
+  },
+  "rm-process": {
+    "chapter_code": "RM6",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Step label ở prefix nào, biết thông tin gì?",
+          "idx": "RM6.2"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "rm-process-lab-1"
+      }
+    ]
+  },
+  "hf-ai-feedback": {
+    "chapter_code": "HF6",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Constitutional AI có hai phần cần phân biệt",
+          "idx": "HF6.2"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "hf-ai-feedback-lab-1"
+      }
+    ]
+  },
+  "kc-clipped-signals": {
+    "chapter_code": "KC2",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Expected log gap khác expected gradient",
+          "idx": "KC2.2"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "kc-clipped-signals-lab-1"
+      }
+    ]
+  },
+  "vr-foundations": {
+    "chapter_code": "VR1",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Đặc tả một bài toán nhỏ",
+          "idx": "VR1.2"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "vr-foundations-lab-1"
+      }
+    ]
+  },
+  "u-spurious": {
+    "chapter_code": "U5",
+    "labs": [
+      {
+        "model": "goodhart",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "idx": "U5.2",
+          "x": "Nhưng chỉ đúng với một họ model"
+        },
+        "lens": "Tăng proxy trong khi quan sát utility được định nghĩa riêng. Chỉ ra vì sao một score cao hơn chưa đủ chứng minh mục tiêu thật tốt hơn.",
+        "id": "u-spurious-lab-1"
+      }
+    ]
+  },
+  "rl-shaping": {
+    "chapter_code": "R13",
+    "labs": [
+      {
+        "model": "shaping",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "R13.2",
+          "x": "Bonus sống lâu có thể đổi policy"
+        },
+        "lens": "Đổi potential ở state giữa và terminal. Dùng telescoping sum để kiểm tra boundary term còn lại.",
+        "id": "rl-shaping-lab-1"
+      }
+    ]
+  },
+  "cl-em": {
+    "chapter_code": "CL2",
+    "labs": [
+      {
+        "model": "em",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Likelihood và nút khó của log tổng",
+          "idx": "CL2.2"
+        },
+        "lens": "Đổi mixture prior và observation. Tính posterior responsibility thay vì chọn cluster chỉ bằng khoảng cách.",
+        "id": "cl-em-lab-1"
+      }
+    ]
+  },
+  "cl-hmm": {
+    "chapter_code": "CL3",
+    "labs": [
+      {
+        "model": "hmm",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Định nghĩa và những giả định phải giữ",
+          "idx": "CL3.2"
+        },
+        "lens": "Đổi emissions và transition persistence. So cộng probability của paths với chọn một joint MAP path.",
+        "id": "cl-hmm-lab-1"
+      }
+    ]
+  },
+  "rl-basics": {
+    "chapter_code": "R1",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 8,
+        "boundary": {
+          "t": "h3",
+          "idx": "R1.2",
+          "x": "Ánh xạ sang mô hình ngôn ngữ"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "rl-basics-lab-1"
+      }
+    ]
+  },
+  "rl-value": {
+    "chapter_code": "R2",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "R2.2",
+          "x": "Hàm giá trị hành động $Q$"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "rl-value-lab-1"
+      }
+    ]
+  },
+  "rl-dp": {
+    "chapter_code": "R6",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R6.2",
+          "x": "Policy improvement rồi policy iteration"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "rl-dp-lab-1"
+      }
+    ]
+  },
+  "rl-control": {
+    "chapter_code": "R8",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R8.2",
+          "x": "Cliff walking: học hành vi có khám phá hay policy greedy?"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "rl-control-lab-1"
+      }
+    ]
+  },
+  "u-value": {
+    "chapter_code": "U8",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "U8.2",
+          "x": "Công thức chung: chỉ một chỗ khác nhau"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "u-value-lab-1"
+      }
+    ]
+  },
+  "u-pvf": {
+    "chapter_code": "U9",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "U9.2",
+          "x": "Điều kiện hợp lệ: vì sao baseline đặc quyền không làm lệch gradient"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "u-pvf-lab-1"
+      }
+    ]
+  },
+  "u-mira": {
+    "chapter_code": "U11",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "U11.2",
+          "x": "Đặt bài toán: đơn vị điều khiển là một quyết định nghiên cứu"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "u-mira-lab-1"
+      }
+    ]
+  },
+  "u-miraac": {
+    "chapter_code": "U12",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "U12.2",
+          "x": "Critic sinh: dùng chính phân phối token của mô hình"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "u-miraac-lab-1"
+      }
+    ]
+  },
+  "u-bpco": {
+    "chapter_code": "U14",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "U14.2",
+          "x": "Bước 1 — DPPO: clip theo xác suất tuyệt đối thay vì theo tỉ lệ"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "u-bpco-lab-1"
+      }
+    ]
+  },
+  "u-critic-map": {
+    "chapter_code": "U19",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "U19.2",
+          "x": "Bản đồ tám phương pháp"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "u-critic-map-lab-1"
+      }
+    ]
+  },
+  "g6-credit": {
+    "chapter_code": "A4",
+    "labs": [
+      {
+        "model": "return",
+        "insert_before": 8,
+        "boundary": {
+          "t": "h3",
+          "idx": "A4.2",
+          "x": "Ba mức gán công"
+        },
+        "lens": "Đổi discount trên cùng một trajectory. Tách reward tức thời, discounted future rewards và expected value.",
+        "id": "g6-credit-lab-1"
+      }
+    ]
+  },
+  "rl-td": {
+    "chapter_code": "R7",
+    "labs": [
+      {
+        "model": "td",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R7.2",
+          "x": "λ-return: trộn nhiều độ dài backup"
+        },
+        "lens": "Đổi true terminal và collection timeout trên cùng next-state value. Giải thích khi nào phải tắt bootstrap và khi nào còn dùng final observation.",
+        "id": "rl-td-lab-1"
+      }
+    ]
+  },
+  "wm-dreamer": {
+    "chapter_code": "W2",
+    "labs": [
+      {
+        "model": "td",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "W2.2",
+          "x": "Dreamer: học trong tưởng tượng"
+        },
+        "lens": "Đổi true terminal và collection timeout trên cùng next-state value. Giải thích khi nào phải tắt bootstrap và khi nào còn dùng final observation.",
+        "id": "wm-dreamer-lab-1"
+      }
+    ]
+  },
+  "u-easyppo": {
+    "chapter_code": "U15",
+    "labs": [
+      {
+        "model": "td",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "U15.2",
+          "x": "Vì sao lọc cả actor lẫn critic đổi mục tiêu của chính sách"
+        },
+        "lens": "Đổi true terminal và collection timeout trên cùng next-state value. Giải thích khi nào phải tắt bootstrap và khi nào còn dùng final observation.",
+        "id": "u-easyppo-lab-1"
+      }
+    ]
+  },
+  "rl-ppo": {
+    "chapter_code": "R4",
+    "labs": [
+      {
+        "model": "ppo",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "R4.2",
+          "x": "Importance sampling: tái dùng mẫu cũ"
+        },
+        "lens": "Đổi dấu advantage rồi kéo probability ratio qua hai clip boundaries. Dự đoán term nào được min chọn.",
+        "id": "rl-ppo-lab-1"
+      }
+    ]
+  },
+  "hf-ppo": {
+    "chapter_code": "HF4",
+    "labs": [
+      {
+        "model": "ppo",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Bước 1: sinh bằng behavior policy đã chốt",
+          "idx": "HF4.2"
+        },
+        "lens": "Đổi dấu advantage rồi kéo probability ratio qua hai clip boundaries. Dự đoán term nào được min chọn.",
+        "id": "hf-ppo-lab-1"
+      }
+    ]
+  },
+  "pg-surrogate": {
+    "chapter_code": "PG1",
+    "labs": [
+      {
+        "model": "ppo",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Đẳng thức performance difference",
+          "idx": "PG1.2"
+        },
+        "lens": "Đổi dấu advantage rồi kéo probability ratio qua hai clip boundaries. Dự đoán term nào được min chọn.",
+        "id": "pg-surrogate-lab-1"
+      }
+    ]
+  },
+  "pg-clipping": {
+    "chapter_code": "PG2",
+    "labs": [
+      {
+        "model": "ppo",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Hai tọa độ đạo hàm khác nhau",
+          "idx": "PG2.2"
+        },
+        "lens": "Đổi dấu advantage rồi kéo probability ratio qua hai clip boundaries. Dự đoán term nào được min chọn.",
+        "id": "pg-clipping-lab-1"
+      }
+    ]
+  },
+  "kimi": {
+    "chapter_code": "10",
+    "labs": [
+      {
+        "model": "ppo",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "10.2",
+          "x": "Tín hiệu OPD: sampled-token có clip"
+        },
+        "lens": "Đổi dấu advantage rồi kéo probability ratio qua hai clip boundaries. Dự đoán term nào được min chọn.",
+        "id": "kimi-lab-1"
+      }
+    ]
+  },
+  "rl-dqn": {
+    "chapter_code": "R9",
+    "labs": [
+      {
+        "model": "doubleq",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R9.2",
+          "x": "Replay và target network giải quyết hai việc khác nhau"
+        },
+        "lens": "Cho online argmax khác target-network argmax. Tách action selection khỏi action evaluation trong bootstrap target.",
+        "id": "rl-dqn-lab-1"
+      }
+    ]
+  },
+  "rl-continuous": {
+    "chapter_code": "R11",
+    "labs": [
+      {
+        "model": "doubleq",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R11.2",
+          "x": "TD3: ba sửa đổi có thể kiểm tra riêng"
+        },
+        "lens": "Cho online argmax khác target-network argmax. Tách action selection khỏi action evaluation trong bootstrap target.",
+        "id": "rl-continuous-lab-1"
+      }
+    ]
+  },
+  "rl-actor-critic": {
+    "chapter_code": "R10",
+    "labs": [
+      {
+        "model": "gae",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "R10.2",
+          "x": "Suy ra GAE từ chuỗi TD errors"
+        },
+        "lens": "Đổi λ và bootstrap mask trên cùng rewards/values. Theo ngược các TD residuals để giải thích advantage đầu trajectory.",
+        "id": "rl-actor-critic-lab-1"
+      }
+    ]
+  },
+  "gr-credit-design": {
+    "chapter_code": "GR2",
+    "labs": [
+      {
+        "model": "gae",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Worked example: trace đúng chưa chắc chỉ ra action tốt hơn",
+          "idx": "GR2.2"
+        },
+        "lens": "Đổi λ và bootstrap mask trên cùng rewards/values. Theo ngược các TD residuals để giải thích advantage đầu trajectory.",
+        "id": "gr-credit-design-lab-1"
+      }
+    ]
+  },
+  "g6-agent": {
+    "chapter_code": "A5",
+    "labs": [
+      {
+        "model": "gae",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "A5.2",
+          "x": "Toolformer — tự học dùng tool"
+        },
+        "lens": "Đổi λ và bootstrap mask trên cùng rewards/values. Theo ngược các TD residuals để giải thích advantage đầu trajectory.",
+        "id": "g6-agent-lab-1"
+      }
+    ]
+  },
+  "rl-model-based": {
+    "chapter_code": "R15",
+    "labs": [
+      {
+        "model": "model_bias",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Dyna tích hợp real updates và simulated updates",
+          "idx": "R15.2"
+        },
+        "lens": "Cho model lạc quan về action B. So penalty dựa trên proxy với true-error oracle để thấy uncertainty cần được kiểm chứng.",
+        "id": "rl-model-based-lab-1"
+      }
+    ]
+  },
+  "wm-intro": {
+    "chapter_code": "W1",
+    "labs": [
+      {
+        "model": "model_bias",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "W1.2",
+          "x": "World Models (Ha & Schmidhuber, 2018)"
+        },
+        "lens": "Cho model lạc quan về action B. So penalty dựa trên proxy với true-error oracle để thấy uncertainty cần được kiểm chứng.",
+        "id": "wm-intro-lab-1"
+      }
+    ]
+  },
+  "wm-muzero": {
+    "chapter_code": "W3",
+    "labs": [
+      {
+        "model": "model_bias",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "W3.2",
+          "x": "Tìm kiếm bằng MCTS (pUCT)"
+        },
+        "lens": "Cho model lạc quan về action B. So penalty dựa trên proxy với true-error oracle để thấy uncertainty cần được kiểm chứng.",
+        "id": "wm-muzero-lab-1"
+      }
+    ]
+  },
+  "wm-vla": {
+    "chapter_code": "W5",
+    "labs": [
+      {
+        "model": "model_bias",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "idx": "W5.2",
+          "x": "Vision-Language-Action models"
+        },
+        "lens": "Cho model lạc quan về action B. So penalty dựa trên proxy với true-error oracle để thấy uncertainty cần được kiểm chứng.",
+        "id": "wm-vla-lab-1"
+      }
+    ]
+  },
+  "wm-physlaw": {
+    "chapter_code": "W6",
+    "labs": [
+      {
+        "model": "model_bias",
+        "insert_before": 8,
+        "boundary": {
+          "t": "h3",
+          "idx": "W6.2",
+          "x": "Thí nghiệm có kiểm soát"
+        },
+        "lens": "Cho model lạc quan về action B. So penalty dựa trên proxy với true-error oracle để thấy uncertainty cần được kiểm chứng.",
+        "id": "wm-physlaw-lab-1"
+      }
+    ]
+  },
+  "rl-constraints-risk": {
+    "chapter_code": "R17",
+    "labs": [
+      {
+        "model": "risk",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "CMDP và feasible set",
+          "idx": "R17.2"
+        },
+        "lens": "Đổi tỷ lệ chọn risky policy. Tách expected reward, expected cost, budget constraint và penalty objective.",
+        "id": "rl-constraints-risk-lab-1"
+      }
+    ]
+  },
+  "rm-multiobjective": {
+    "chapter_code": "RM5",
+    "labs": [
+      {
+        "model": "risk",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "x": "Tính điểm Pareto và ngưỡng đổi lựa chọn",
+          "idx": "RM5.2"
+        },
+        "lens": "Đổi tỷ lệ chọn risky policy. Tách expected reward, expected cost, budget constraint và penalty objective.",
+        "id": "rm-multiobjective-lab-1"
+      }
+    ]
+  },
+  "hf-data": {
+    "chapter_code": "HF1",
+    "labs": [
+      {
+        "model": "bradley",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Định nghĩa một đơn vị nhãn",
+          "idx": "HF1.2"
+        },
+        "lens": "Cộng một offset cho cả hai reward scores. Giải thích vì sao preference probability giữ nguyên dù absolute scores đổi.",
+        "id": "hf-data-lab-1"
+      }
+    ]
+  },
+  "hf-reward": {
+    "chapter_code": "HF2",
+    "labs": [
+      {
+        "model": "bradley",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Suy loss và gradient",
+          "idx": "HF2.2"
+        },
+        "lens": "Cộng một offset cho cả hai reward scores. Giải thích vì sao preference probability giữ nguyên dù absolute scores đổi.",
+        "id": "hf-reward-lab-1"
+      }
+    ]
+  },
+  "rm-scorer": {
+    "chapter_code": "RM1",
+    "labs": [
+      {
+        "model": "bradley",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "x": "Pooling, padding và EOS là một phần của model",
+          "idx": "RM1.2"
+        },
+        "lens": "Cộng một offset cho cả hai reward scores. Giải thích vì sao preference probability giữ nguyên dù absolute scores đổi.",
+        "id": "rm-scorer-lab-1"
+      }
+    ]
+  },
+  "rm-observations": {
+    "chapter_code": "RM2",
+    "labs": [
+      {
+        "model": "bradley",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Full ranking và composite pair loss",
+          "idx": "RM2.2"
+        },
+        "lens": "Cộng một offset cho cả hai reward scores. Giải thích vì sao preference probability giữ nguyên dù absolute scores đổi.",
+        "id": "rm-observations-lab-1"
+      }
+    ]
+  },
+  "hf-objective": {
+    "chapter_code": "HF3",
+    "labs": [
+      {
+        "model": "kl_gradient",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Suy nghiệm bằng ràng buộc chuẩn hóa",
+          "idx": "HF3.2"
+        },
+        "lens": "Giữ student/teacher rồi đổi KL direction trong phép tính. So giá trị objective và gradient theo student logit.",
+        "id": "hf-objective-lab-1"
+      }
+    ]
+  },
+  "pg-kl-gradients": {
+    "chapter_code": "PG4",
+    "labs": [
+      {
+        "model": "kl_gradient",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ba estimator cho giá trị",
+          "idx": "PG4.2"
+        },
+        "lens": "Giữ student/teacher rồi đổi KL direction trong phép tính. So giá trị objective và gradient theo student logit.",
+        "id": "pg-kl-gradients-lab-1"
+      }
+    ]
+  },
+  "kd-estimators": {
+    "chapter_code": "KD2",
+    "labs": [
+      {
+        "model": "kl_gradient",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Score estimator và stop-gradient",
+          "idx": "KD2.2"
+        },
+        "lens": "Giữ student/teacher rồi đổi KL direction trong phép tính. So giá trị objective và gradient theo student logit.",
+        "id": "kd-estimators-lab-1"
+      }
+    ]
+  },
+  "opd": {
+    "chapter_code": "3",
+    "labs": [
+      {
+        "model": "kl_gradient",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "3.2",
+          "x": "Vì sao \"on-policy\"? Và vì sao group size = 1?"
+        },
+        "lens": "Giữ student/teacher rồi đổi KL direction trong phép tính. So giá trị objective và gradient theo student logit.",
+        "id": "opd-lab-1"
+      }
+    ]
+  },
+  "mr2": {
+    "chapter_code": "MR2",
+    "labs": [
+      {
+        "model": "kl_gradient",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR2.2",
+          "x": "Hai phát biểu phải kèm điều kiện"
+        },
+        "lens": "Giữ student/teacher rồi đổi KL direction trong phép tính. So giá trị objective và gradient theo student logit.",
+        "id": "mr2-lab-1"
+      }
+    ]
+  },
+  "pg-group-statistics": {
+    "chapter_code": "PG3",
+    "labs": [
+      {
+        "model": "group",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Tự suy baseline giảm tổng variance của gradient",
+          "idx": "PG3.2"
+        },
+        "lens": "Cho reward thứ tư tiến về ba rewards còn lại. So group mean, leave-one-out và hai std conventions.",
+        "id": "pg-group-statistics-lab-1"
+      }
+    ]
+  },
+  "grpo": {
+    "chapter_code": "2",
+    "labs": [
+      {
+        "model": "group",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "2.2",
+          "x": "Group-relative advantage: chấm điểm theo đường cong"
+        },
+        "lens": "Cho reward thứ tư tiến về ba rewards còn lại. So group mean, leave-one-out và hai std conventions.",
+        "id": "grpo-lab-1"
+      }
+    ]
+  },
+  "vr-estimators": {
+    "chapter_code": "VR4",
+    "labs": [
+      {
+        "model": "group",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "RLOO: lấy những phản hồi khác làm baseline",
+          "idx": "VR4.2"
+        },
+        "lens": "Cho reward thứ tư tiến về ba rewards còn lại. So group mean, leave-one-out và hai std conventions.",
+        "id": "vr-estimators-lab-1"
+      }
+    ]
+  },
+  "kd-contracts": {
+    "chapter_code": "KD4",
+    "labs": [
+      {
+        "model": "masking",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Ví dụ shifting có đủ EOS và padding",
+          "idx": "KD4.2"
+        },
+        "lens": "Đổi attention mask và loss mask độc lập trên hai documents packed. Tìm cấu hình bỏ boundary label nhưng vẫn lộ cross-document context.",
+        "id": "kd-contracts-lab-1"
+      }
+    ]
+  },
+  "kd-mixtures": {
+    "chapter_code": "KD3",
+    "labs": [
+      {
+        "model": "teacher_mix",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Trung bình forward-KL losses",
+          "idx": "KD3.2"
+        },
+        "lens": "Giữ hai teachers rồi đổi mixture weight. So arithmetic và normalized geometric targets; chúng giải hai objectives khác nhau.",
+        "id": "kd-mixtures-lab-1"
+      }
+    ]
+  },
+  "mopd": {
+    "chapter_code": "6",
+    "labs": [
+      {
+        "model": "teacher_mix",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "idx": "6.2",
+          "x": "Bức tranh 5 mô hình"
+        },
+        "lens": "Giữ hai teachers rồi đổi mixture weight. So arithmetic và normalized geometric targets; chúng giải hai objectives khác nhau.",
+        "id": "mopd-lab-1"
+      }
+    ]
+  },
+  "mi-objectives": {
+    "chapter_code": "MI1",
+    "labs": [
+      {
+        "model": "teacher_mix",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Pareto qua một scalar student có thể giải bằng tay",
+          "idx": "MI1.2"
+        },
+        "lens": "Giữ hai teachers rồi đổi mixture weight. So arithmetic và normalized geometric targets; chúng giải hai objectives khác nhau.",
+        "id": "mi-objectives-lab-1"
+      }
+    ]
+  },
+  "mi-conditioning-composition": {
+    "chapter_code": "MI3",
+    "labs": [
+      {
+        "model": "teacher_mix",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "x": "Phân biệt thiếu thông tin và chưa học dùng thông tin",
+          "idx": "MI3.2"
+        },
+        "lens": "Giữ hai teachers rồi đổi mixture weight. So arithmetic và normalized geometric targets; chúng giải hai objectives khác nhau.",
+        "id": "mi-conditioning-composition-lab-1"
+      }
+    ]
+  },
+  "mr6": {
+    "chapter_code": "MR6",
+    "labs": [
+      {
+        "model": "teacher_mix",
+        "insert_before": 4,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR6.2",
+          "x": "Hai thiết lập cần test tách biệt"
+        },
+        "lens": "Giữ hai teachers rồi đổi mixture weight. So arithmetic và normalized geometric targets; chúng giải hai objectives khác nhau.",
+        "id": "mr6-lab-1"
+      }
+    ]
+  },
+  "mimo": {
+    "chapter_code": "7",
+    "labs": [
+      {
+        "model": "interaction",
+        "insert_before": 8,
+        "boundary": {
+          "t": "h3",
+          "idx": "7.2",
+          "x": "Outcome advantage bổ sung một objective khác teacher matching"
+        },
+        "lens": "So đủ bốn ô baseline/A/B/A+B. Tính difference of differences trước khi gán công cho từng thành phần.",
+        "id": "mimo-lab-1"
+      }
+    ]
+  },
+  "cs-ablation-design": {
+    "chapter_code": "CS1",
+    "labs": [
+      {
+        "model": "interaction",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "x": "Factorial 2×2 làm lộ interaction",
+          "idx": "CS1.2"
+        },
+        "lens": "So đủ bốn ô baseline/A/B/A+B. Tính difference of differences trước khi gán công cho từng thành phần.",
+        "id": "cs-ablation-design-lab-1"
+      }
+    ]
+  },
+  "mr15": {
+    "chapter_code": "MR15",
+    "labs": [
+      {
+        "model": "interaction",
+        "insert_before": 5,
+        "boundary": {
+          "t": "h3",
+          "idx": "MR15.2",
+          "x": "Agent organisation trong Avalon-M1: shared weights, khác nhau theo context"
+        },
+        "lens": "So đủ bốn ô baseline/A/B/A+B. Tính difference of differences trước khi gán công cho từng thành phần.",
+        "id": "mr15-lab-1"
+      }
+    ]
+  },
+  "orl-intro": {
+    "chapter_code": "O1",
+    "labs": [
+      {
+        "model": "coverage",
+        "insert_before": 29,
+        "boundary": {
+          "t": "h3",
+          "x": "Dataset audit phải hiểu episodes và thông tin của behavior",
+          "idx": "O1.9"
+        },
+        "lens": "Để data chỉ thấy một action. So hai worlds cùng khớp data nhưng cho value khác nhau ở unseen action.",
+        "id": "orl-intro-lab-1"
+      },
+      {
+        "model": "td",
+        "insert_before": 35,
+        "boundary": {
+          "t": "h3",
+          "x": "Coverage thiếu, prediction error và instability không đồng nhất",
+          "idx": "O1.11"
+        },
+        "lens": "Đổi true terminal và collection timeout trên cùng next-state value. Giải thích khi nào phải tắt bootstrap và khi nào còn dùng final observation.",
+        "id": "orl-intro-lab-2"
+      }
+    ]
+  },
+  "orl-bc": {
+    "chapter_code": "O2",
+    "labs": [
+      {
+        "model": "return_conditioning",
+        "insert_before": 40,
+        "boundary": {
+          "t": "h3",
+          "x": "DAgger cần thêm information access",
+          "idx": "O2.13"
+        },
+        "lens": "Chọn những samples có return cao nhất rồi triển khai lại action. Tách hindsight conditioning khỏi expected reward khi outcome được draw lại.",
+        "id": "orl-bc-lab-1"
+      },
+      {
+        "model": "reduction",
+        "insert_before": 26,
+        "boundary": {
+          "t": "h3",
+          "x": "AWR từ một optimization problem có điều kiện",
+          "idx": "O2.9"
+        },
+        "lens": "Giữ sequence mean losses rồi đổi số supervised tokens. So token mean và mean của sequence means.",
+        "id": "orl-bc-lab-2"
+      },
+      {
+        "model": "normalization",
+        "insert_before": 37,
+        "boundary": {
+          "t": "h3",
+          "x": "Return filtering có thể chọn may mắn thay vì action tốt",
+          "idx": "O2.12"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "orl-bc-lab-3"
+      }
+    ]
+  },
+  "orl-cql": {
+    "chapter_code": "O3",
+    "labs": [
+      {
+        "model": "cql",
+        "insert_before": 25,
+        "boundary": {
+          "t": "h3",
+          "x": "Một objective có thể không có finite minimizer cho unseen scores",
+          "idx": "O3.8"
+        },
+        "lens": "Đổi một Q-score, data frequency và α. Tính gradient conservative penalty trước khi kết luận action nào bị kéo xuống.",
+        "id": "orl-cql-lab-1"
+      },
+      {
+        "model": "softmax",
+        "insert_before": 9,
+        "boundary": {
+          "t": "h3",
+          "idx": "O3.2",
+          "x": "Vì sao ra một ước lượng thận trọng"
+        },
+        "lens": "Trước khi tính CQL gradient, đổi một Q-score để thấy Boltzmann probability dịch chuyển. Probability này là từ scores, không phải behavior frequency trong dataset.",
+        "id": "orl-cql-lab-2"
+      }
+    ]
+  },
+  "orl-iql": {
+    "chapter_code": "O4",
+    "labs": [
+      {
+        "model": "expectile",
+        "insert_before": 22,
+        "boundary": {
+          "t": "h3",
+          "x": "Ba losses, ba paths đạo hàm và một thứ tự tính",
+          "idx": "O4.6"
+        },
+        "lens": "Đổi τ và rare high value. Phân biệt expectile, mean và quantile trên đúng cùng một distribution.",
+        "id": "orl-iql-lab-1"
+      },
+      {
+        "model": "return_conditioning",
+        "insert_before": 28,
+        "boundary": {
+          "t": "h3",
+          "x": "High expectile không là immune-to-outliers estimator",
+          "idx": "O4.8"
+        },
+        "lens": "Dùng một lottery để tách realized return cao khỏi expected action quality. Ví dụ là counterexample về conditioning; nó không tính thay objective IQL.",
+        "id": "orl-iql-lab-2"
+      }
+    ]
+  },
+  "orl-seem": {
+    "chapter_code": "O5",
+    "labs": [
+      {
+        "model": "stability",
+        "insert_before": 28,
+        "boundary": {
+          "t": "h3",
+          "x": "Đọc SEEM theorem theo đúng setting của nguồn",
+          "idx": "O5.9"
+        },
+        "lens": "Giữ spectral radius dưới 1 nhưng tăng coupling. Kiểm tra transient amplification trước khi kết luận từ asymptotic stability.",
+        "id": "orl-seem-lab-1"
+      },
+      {
+        "model": "normalization",
+        "insert_before": 34,
+        "boundary": {
+          "t": "h3",
+          "x": "Một diagnosis card thay cho một universal cure",
+          "idx": "O5.11"
+        },
+        "lens": "Đổi variance, epsilon và scale. Tách norm của vector chuẩn hóa khỏi một claim chặn output của toàn model.",
+        "id": "orl-seem-lab-2"
+      },
+      {
+        "model": "gradient",
+        "insert_before": 25,
+        "boundary": {
+          "t": "h3",
+          "x": "Nonnormal systems có thể tăng tạm thời mà vẫn ổn định",
+          "idx": "O5.8"
+        },
+        "lens": "Đổi learning rate hoặc curvature. Tìm một bước làm loss giảm, một bước dao động và một bước làm loss tăng.",
+        "id": "orl-seem-lab-3"
+      }
+    ]
+  },
+  "orl-data": {
+    "chapter_code": "O6",
+    "labs": [
+      {
+        "model": "resampling",
+        "insert_before": 27,
+        "boundary": {
+          "t": "h3",
+          "x": "Vì sao monotonic true-advantage priorities có thể cải thiện behavior",
+          "idx": "O6.8"
+        },
+        "lens": "Tăng priority cho realized positive outcomes. So reward mean của selected data với mean gốc và exact importance correction.",
+        "id": "orl-data-lab-1"
+      },
+      {
+        "model": "importance",
+        "insert_before": 15,
+        "boundary": {
+          "t": "h3",
+          "idx": "O6.4",
+          "x": "Cùng ý tưởng trong post-training LLM"
+        },
+        "lens": "Cho behavior và target lệch nhau. So việc sửa expectation với mức tập trung của importance weights.",
+        "id": "orl-data-lab-2"
+      }
+    ]
+  },
+  "orl-policy-constraints": {
+    "chapter_code": "O7",
+    "labs": [
+      {
+        "model": "information",
+        "insert_before": 13,
+        "boundary": {
+          "t": "h3",
+          "x": "BCQ: sinh candidates gần data rồi cải thiện có giới hạn",
+          "idx": "O7.5"
+        },
+        "lens": "Cho hai positive-support Bernoulli laws tiến gần boundary. Phần tương tác này tính KL(p||q) khi q>0; dùng bài viết để suy luận riêng trường hợp q=0, không thay boundary bằng một số epsilon rồi gọi là cùng support constraint.",
+        "id": "orl-policy-constraints-lab-1"
+      },
+      {
+        "model": "coverage",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "x": "Restricted Bellman operator giải một control problem hẹp hơn",
+          "idx": "O7.3"
+        },
+        "lens": "Để data chỉ thấy một action. So hai worlds cùng khớp data nhưng cho value khác nhau ở unseen action.",
+        "id": "orl-policy-constraints-lab-2"
+      }
+    ]
+  },
+  "orl-model-based": {
+    "chapter_code": "O8",
+    "labs": [
+      {
+        "model": "model_bias",
+        "insert_before": 7,
+        "boundary": {
+          "t": "h3",
+          "x": "Một error bound phải liên quan tới value của policy",
+          "idx": "O8.3"
+        },
+        "lens": "Cho model lạc quan về action B. So penalty dựa trên proxy với true-error oracle để thấy uncertainty cần được kiểm chứng.",
+        "id": "orl-model-based-lab-1"
+      },
+      {
+        "model": "coverage",
+        "insert_before": 16,
+        "boundary": {
+          "t": "h3",
+          "x": "Rollout horizon điều khiển error accumulation và compute",
+          "idx": "O8.6"
+        },
+        "lens": "Hai worlds có thể cùng khớp logged data. Một ensemble cùng đồng ý về unseen action vẫn không phân biệt được chúng nếu không có thêm assumptions hoặc evidence.",
+        "id": "orl-model-based-lab-2"
+      }
+    ]
+  },
+  "orl-sequence-modeling": {
+    "chapter_code": "O9",
+    "labs": [
+      {
+        "model": "return_conditioning",
+        "insert_before": 13,
+        "boundary": {
+          "t": "h3",
+          "x": "Conditioning, model capacity và objective weighting cần ablations riêng",
+          "idx": "O9.5"
+        },
+        "lens": "Chọn những samples có return cao nhất rồi triển khai lại action. Tách hindsight conditioning khỏi expected reward khi outcome được draw lại.",
+        "id": "orl-sequence-modeling-lab-1"
+      },
+      {
+        "model": "rtg",
+        "insert_before": 25,
+        "boundary": {
+          "t": "h3",
+          "x": "Bài vận dụng và worksheet",
+          "idx": "O9.9"
+        },
+        "lens": "Đổi reward normalization scale. Cập nhật desired return budget theo cùng units sau khi nhận reward.",
+        "id": "orl-sequence-modeling-lab-2"
+      },
+      {
+        "model": "masking",
+        "insert_before": 10,
+        "boundary": {
+          "t": "h3",
+          "x": "Desired high return không phải một causal intervention bảo đảm thành công",
+          "idx": "O9.4"
+        },
+        "lens": "Dùng packed-document toy để luyện tách attention mask và loss mask. Decision Transformer cần thêm modality/position-specific masks; không dùng mask này như implementation DT hoàn chỉnh.",
+        "id": "orl-sequence-modeling-lab-3"
+      }
+    ]
+  },
+  "paper-kl-free-opd": {
+    "chapter_code": "KD6",
+    "labs": [
+      {
+        "model": "teacher_mix",
+        "insert_before": 6,
+        "boundary": {
+          "t": "h3",
+          "x": "Bản đồ học: từ một token tới cả thuật toán",
+          "idx": "KD6.2"
+        },
+        "lens": "So arithmetic và geometric teacher mixtures để nhắc lại việc đổi objective đổi target. Ví dụ này không tái hiện BinaryOPD/C-MOPD; quay lại bài để đối chiếu binary signal và assumptions riêng của paper.",
+        "id": "paper-kl-free-opd-lab-1"
+      }
+    ]
+  },
+  "rf-moving-objectives": {
+    "chapter_code": "RF1",
+    "labs": [
+      {
+        "model": "backprop",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Tách ba đường tại một fixed prefix",
+          "idx": "RF1.2"
+        },
+        "lens": "Đổi freeze và detach để kiểm tra graph contract. Đây là một graph cố định nhỏ; moving targets còn cần tách đạo hàm qua target và đạo hàm qua sampling law trong bài.",
+        "id": "rf-moving-objectives-lab-1"
+      }
+    ]
+  },
+  "rf-collective-credit": {
+    "chapter_code": "RF2",
+    "labs": [
+      {
+        "model": "interaction",
+        "insert_before": 3,
+        "boundary": {
+          "t": "h3",
+          "x": "Global return không tự phân bổ causal credit",
+          "idx": "RF2.2"
+        },
+        "lens": "Dùng factorial contrast để thấy combined outcome chưa tách được đóng góp từng thành phần. Đây là phép tính interaction, chưa phải counterfactual credit estimator cho một joint policy.",
+        "id": "rf-collective-credit-lab-1"
+      }
+    ]
+  }
+}

@@ -5,5 +5,6 @@
   "test_execution": "NOT_RUN",
   "lab_execution": "NOT_RUN",
   "browser_rendering": "NOT_VERIFIED",
-  "model_execution": "NOT_RUN"
+  "model_execution": "NOT_RUN",
+  "superseded_by": "v5-offline-rl-foundations-2026-12-12"
 }

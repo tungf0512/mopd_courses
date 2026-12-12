@@ -1,0 +1,11 @@
+{
+  "snapshot": "v5-interactive-labs-2026-12-12",
+  "html_sha256": "5a0351a7a5dde83e5e868e03e00440c704f6b93ba717de8d06db91cd7be296ed",
+  "validation": "HTML built, source and inline-JS syntax checked, pure finite calculations reviewed, full catalogue/preservation checked, targeted browser preview at two viewport/theme combinations. See validation_notes.json for exact limits.",
+  "test_suite_execution": "NOT_RUN",
+  "python_lab_execution": "NOT_RUN",
+  "browser_rendering": "TARGETED_PREVIEW_6_PAGES",
+  "model_execution": "NOT_RUN",
+  "simulator_execution": "NOT_RUN",
+  "github_pages": "NOT_CHECKED"
+}
