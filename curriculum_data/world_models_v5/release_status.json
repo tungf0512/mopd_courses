@@ -1,0 +1,11 @@
+{
+  "snapshot": "v5-world-models-foundations-2026-12-12",
+  "html_sha256": "a42d729f83ad1ea91ed0d360998293f57f3efda6d19c91fe19640cbad3ebd3be",
+  "validation": "HTML built. Python/embedded-GPU source parsed, inline-JS syntax checked; guarded payload/stage ordering, six-lesson scope, IDs/headings, quizzes, references and authoring inventories checked statically.",
+  "test_execution": "NOT_RUN",
+  "lab_execution": "NOT_RUN",
+  "browser_rendering": "NOT_VERIFIED",
+  "model_execution": "NOT_RUN",
+  "simulator_execution": "NOT_RUN",
+  "github_pages": "NOT_CHECKED"
+}

@@ -149,12 +149,12 @@ orl-data,O6,Tái cân bằng dữ liệu: ReD & ODPR (Yang Yue),646,1715,True,5,
 orl-policy-constraints,O7,"Policy Constraints trong Offline RL: Support, Density, KL Direction, BCQ & BEAR",0,1038,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 orl-model-based,O8,"Model-based Offline RL: Model Exploitation, MOPO/MOReL & Uncertainty Contracts",0,1012,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 orl-sequence-modeling,O9,"Offline RL qua Sequence Modeling: Decision Transformer, RvS & Hindsight Conditioning",0,1037,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
-wm-intro,W1,Model-based RL & World Models,707,971,True,2,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-wm-dreamer,W2,PlaNet & Dreamer: học hành vi bằng tưởng tượng,1285,1282,False,3,PARTIAL_WITH_BLOCKED_ITEMS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-wm-muzero,W3,MuZero: lập kế hoạch với mô hình value-equivalent,1045,1078,False,2,PARTIAL_WITH_BLOCKED_ITEMS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-wm-dt,W4,Decision Transformer: RL như bài toán chuỗi,1022,996,False,6,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-wm-vla,W5,Embodied AI & Vision-Language-Action (VLA),776,1055,True,0,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
-wm-physlaw,W6,Video generation có phải World Model? — Góc nhìn quy luật vật lý,602,907,True,0,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+wm-intro,W1,Model-based RL & World Models,707,2100,True,2,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+wm-dreamer,W2,PlaNet & Dreamer: học hành vi bằng tưởng tượng,1285,2006,True,3,PARTIAL_WITH_BLOCKED_ITEMS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+wm-muzero,W3,MuZero: lập kế hoạch với mô hình value-equivalent,1045,1762,True,2,PARTIAL_WITH_BLOCKED_ITEMS,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+wm-dt,W4,Decision Transformer: RL như bài toán chuỗi,1022,1660,True,6,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+wm-vla,W5,Embodied AI & Vision-Language-Action (VLA),776,1929,True,0,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
+wm-physlaw,W6,Video generation có phải World Model? — Góc nhìn quy luật vật lý,602,1665,True,0,CORRECTIONS_PROPOSED,,,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
 hf-data,HF1,"Dữ liệu RLHF: Rubric, Ranking, Bất đồng & Preference Aggregation",0,1357,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,v5-rlhf-foundations-2026-12-02,0,,0,,0,v5-dpo-foundations-2026-12-03,0,v5-preference-methods-2026-12-03,0,v5-reward-modeling-2026-12-03,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
 hf-reward,HF2,"Huấn luyện Reward Model: Bradley–Terry, Loss, Identifiability & Calibration",0,1134,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,v5-rlhf-foundations-2026-12-02,0,,0,,0,v5-dpo-foundations-2026-12-03,0,,0,v5-reward-modeling-2026-12-03,2,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST
 rm-scorer,RM1,"Reward Model từ Input tới Scalar: Head, Pooling, Gradient & Centering",0,876,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,0,,0,,0,,0,,0,v5-reward-modeling-2026-12-03,0,,0,,0,,0,,0,,0,,0,,0,NOT_RUN_AT_USER_REQUEST

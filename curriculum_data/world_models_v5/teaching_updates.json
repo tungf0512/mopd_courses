@@ -1,0 +1,450 @@
+{
+  "labs": {
+    "wm-intro": "belief_uncertainty_mpc.py",
+    "wm-dreamer": "rssm_losses_returns.py",
+    "wm-muzero": "search_backup_targets.py",
+    "wm-dt": "conditional_policy_contract.py",
+    "wm-vla": "action_control_contract.py",
+    "wm-physlaw": "physics_probe_contract.py"
+  },
+  "quiz_additions": {
+    "wm-intro": [
+      {
+        "q": "Hai ensemble means 0/2, mỗi predictive variance 1, weights bằng nhau. Mixture variance là bao nhiêu?",
+        "opts": [
+          "1 vì chỉ lấy average component variance.",
+          "4 vì chỉ bình phương mean thứ hai.",
+          "0 vì chỉ có hai members.",
+          "2 = within-model variance 1 + variance của means 1."
+        ],
+        "a": 3,
+        "exp": "2 = within-model variance 1 + variance của means 1."
+      },
+      {
+        "q": "γ=.9; A có reward 1 và next value 10; B có reward 2 và next value 0. One-step score có tail chọn gì?",
+        "opts": [
+          "Hai actions có score bằng 2.",
+          "A có score 11 vì γ phải bỏ đi.",
+          "A: 1+.9×10=10 lớn hơn 2; reward-only score lại chọn B.",
+          "B vì terminal value không bao giờ được dùng."
+        ],
+        "a": 2,
+        "exp": "A: 1+.9×10=10 lớn hơn 2; reward-only score lại chọn B."
+      },
+      {
+        "q": "Validation mỗi bước đều nhận state thật nhưng imagination không nhận future states thật. Cần so gì?",
+        "opts": [
+          "Có latent thì không cần trajectory split.",
+          "Teacher-forced prediction và open-loop rollout là hai protocols khác; cần đo riêng.",
+          "Hai protocols giống hệt nhau nếu dùng cùng network.",
+          "Chỉ reconstruction loss là đủ chấm planner."
+        ],
+        "a": 1,
+        "exp": "Teacher-forced prediction và open-loop rollout là hai protocols khác; cần đo riêng."
+      },
+      {
+        "q": "Ensemble đồng ý về action chưa có data. Kết luận nào được phép?",
+        "opts": [
+          "Disagreement thấp chưa chứng minh model đúng; common bias và coverage thiếu vẫn có thể tồn tại.",
+          "Action ấy chắc chắn an toàn ở deployment.",
+          "Disagreement bằng confidence bound đã calibrated.",
+          "Thêm members luôn loại mọi epistemic error."
+        ],
+        "a": 0,
+        "exp": "Disagreement thấp chưa chứng minh model đúng; common bias và coverage thiếu vẫn có thể tồn tại."
+      }
+    ],
+    "wm-dreamer": [
+      {
+        "q": "K=[.2,2.0], free-nats floor 1. Mean của floored samples và floor của mean là gì?",
+        "opts": [
+          "Cả hai bằng 2.",
+          "1,5 và 1,1; vị trí clamp/reduction đổi objective và gradients.",
+          "1,1 và 1,5 nhưng gradients luôn giống.",
+          "Cả hai bằng 0."
+        ],
+        "a": 1,
+        "exp": "1,5 và 1,1; vị trí clamp/reduction đổi objective và gradients."
+      },
+      {
+        "q": "Trong bản DreamerV3 arXiv v2 được đối chiếu, actor estimator nào được dùng cho discrete/continuous actions?",
+        "opts": [
+          "REINFORCE surrogate; không mặc định full pathwise return derivative như continuous-control V1.",
+          "Chỉ Gaussian reparameterization cho mọi actions.",
+          "Không có actor, chỉ CEM.",
+          "Exact analytic policy improvement không cần samples."
+        ],
+        "a": 0,
+        "exp": "REINFORCE surrogate; không mặc định full pathwise return derivative như continuous-control V1."
+      },
+      {
+        "q": "Rewards [1,2], next values [.5,1], discounts [.9,.9], λ=.5. G0 lambda-return là bao nhiêu?",
+        "opts": [
+          "3,0 vì phải bỏ bootstrap.",
+          "1,45 vì chỉ cộng next values.",
+          "0 vì λ khác 1.",
+          "2,53; G1=2,9 rồi G0=1+.9(.5×.5+.5×2.9)."
+        ],
+        "a": 3,
+        "exp": "2,53; G1=2,9 rồi G0=1+.9(.5×.5+.5×2.9)."
+      },
+      {
+        "q": "Target 1,25 trên illustrative support [0,1,2] có two-hot weights nào?",
+        "opts": [
+          "[0,5;0;0,5] bất kể target.",
+          "[1;0;0] vì target dương.",
+          "[0;0,75;0,25], không round thành one-hot.",
+          "[0;1;0] theo nearest bin."
+        ],
+        "a": 2,
+        "exp": "[0;0,75;0,25], không round thành one-hot."
+      }
+    ],
+    "wm-muzero": [
+      {
+        "q": "Single-agent backup rewards [1,2], leaf V=3, γ=.9. Root return là gì?",
+        "opts": [
+          "6 vì bỏ discount.",
+          "3 vì chỉ dùng leaf.",
+          "4,7 vì bỏ root reward.",
+          "5,23 = 1+.9(2+.9×3)."
+        ],
+        "a": 3,
+        "exp": "5,23 = 1+.9(2+.9×3)."
+      },
+      {
+        "q": "Root edge có N=2,W=8, nhận simulation return 5,23. N/W/Q mới là gì?",
+        "opts": [
+          "2 / 13,23 / 6,615.",
+          "5,23 / 8 / 1.",
+          "3 / 13,23 / 4,41.",
+          "3 / 5,23 / 1,743."
+        ],
+        "a": 2,
+        "exp": "3 / 13,23 / 4,41."
+      },
+      {
+        "q": "Visit counts [1,3], temperature .5 cho probabilities nào?",
+        "opts": [
+          "[1;0] vì count nhỏ cần exploration.",
+          "[0,1;0,9] vì weights là [1²,3²].",
+          "[0,25;0,75] cho mọi temperature.",
+          "[0,5;0,5] vì có hai actions."
+        ],
+        "a": 1,
+        "exp": "[0,1;0,9] vì weights là [1²,3²]."
+      },
+      {
+        "q": "Learned model cho action thật kém một value quá cao. Tăng search budget bảo đảm gì?",
+        "opts": [
+          "Không bảo đảm true improvement; search có thể tăng confidence ở branch model sai.",
+          "Luôn sửa model error dù không thêm real observations.",
+          "Tự làm tree thành exact environment.",
+          "Bảo đảm mọi action đều được thử cùng số lần."
+        ],
+        "a": 0,
+        "exp": "Không bảo đảm true improvement; search có thể tăng confidence ở branch model sai."
+      }
+    ],
+    "wm-dt": [
+      {
+        "q": "Tokens [G0,s0,a0,G1,s1,a1]: predict a1 từ hidden tại s1 với causal mask tránh gì?",
+        "opts": [
+          "Bảo đảm optimal action bất kể data.",
+          "Không nhìn embedding a1; predict tại chính token a1 rồi copy label có thể leak.",
+          "Không nhìn bất kỳ history nào.",
+          "Không được nhìn G1 dù nằm trước s1."
+        ],
+        "a": 1,
+        "exp": "Không nhìn embedding a1; predict tại chính token a1 rồi copy label có thể leak."
+      },
+      {
+        "q": "Desired G=8, normalization scale=10, reward r=1. Normalized budget tiếp là gì?",
+        "opts": [
+          "0,7=(8−1)/10; trừ raw 1 khỏi normalized .8 là sai units.",
+          "−0,2 vì luôn lấy .8−1.",
+          "7 vì bỏ normalization.",
+          "0,8 vì reward không ảnh hưởng budget."
+        ],
+        "a": 0,
+        "exp": "0,7=(8−1)/10; trừ raw 1 khỏi normalized .8 là sai units."
+      },
+      {
+        "q": "Sample episodes đều rồi transitions bên trong có giống sample transitions đều không?",
+        "opts": [
+          "Luôn giống vì tổng data không đổi.",
+          "Chỉ khác nếu có Bellman backup.",
+          "Không phương pháp nào được sample episodes.",
+          "Không nói chung; episode lengths làm effective transition weights khác."
+        ],
+        "a": 3,
+        "exp": "Không nói chung; episode lengths làm effective transition weights khác."
+      },
+      {
+        "q": "So DT với Trajectory Transformer nên nêu gì?",
+        "opts": [
+          "Maximum sequence likelihood luôn là maximum environment reward.",
+          "Cả hai bắt buộc dùng cùng return head và MPC.",
+          "Predicted laws, objectives và search/scoring procedure; cùng backbone không đồng nghĩa cùng role hoặc task objective.",
+          "Chỉ model parameter count là đủ."
+        ],
+        "a": 2,
+        "exp": "Predicted laws, objectives và search/scoring procedure; cùng backbone không đồng nghĩa cùng role hoặc task objective."
+      }
+    ],
+    "wm-vla": [
+      {
+        "q": "Velocity .1 m/s được giữ .05 s cho displacement lý tưởng bao nhiêu?",
+        "opts": [
+          "0,005 m; hiểu nhầm thành delta .1 m tạo sai units 20 lần.",
+          "0,1 m vì velocity và displacement giống nhau.",
+          "2 m vì phải chia cho dt.",
+          "0,05 m vì bỏ velocity."
+        ],
+        "a": 0,
+        "exp": "0,005 m; hiểu nhầm thành delta .1 m tạo sai units 20 lần."
+      },
+      {
+        "q": "20 Hz, predict 10 actions, execute 2 rồi replan. Hai horizons là gì?",
+        "opts": [
+          "Cả hai là 0,5 s.",
+          "Cả hai là 10 s.",
+          "Prediction 0,1 s, execution 0,5 s.",
+          "0,5 s prediction và 0,1 s open-loop execution, chưa gồm inference/communication delay."
+        ],
+        "a": 3,
+        "exp": "0,5 s prediction và 0,1 s open-loop execution, chưa gồm inference/communication delay."
+      },
+      {
+        "q": "Chunking và diffusion có loại trừ nhau không?",
+        "opts": [
+          "Có; chunk luôn phải là deterministic MSE.",
+          "Không nhưng mọi combination đều an toàn.",
+          "Không; chunk length là trục thời gian, diffusion là distribution/generation choice.",
+          "Có; diffusion chỉ sinh được đúng một action."
+        ],
+        "a": 2,
+        "exp": "Không; chunk length là trục thời gian, diffusion là distribution/generation choice."
+      },
+      {
+        "q": "DAgger bổ sung gì ngoài fixed-demo BC?",
+        "opts": [
+          "Bảo đảm learner không bao giờ vào state mới.",
+          "Expert labels ở learner-visited states, nên có thêm interaction/information access.",
+          "Chỉ đổi một scalar loss trên đúng fixed rows.",
+          "Tự tạo expert thật mà không query."
+        ],
+        "a": 1,
+        "exp": "Expert labels ở learner-visited states, nên có thêm interaction/information access."
+      }
+    ],
+    "wm-physlaw": [
+      {
+        "q": "Masses [1,1], velocities trước [2,0], sau [1,1]. Momentum/kinetic energy đổi thế nào?",
+        "opts": [
+          "Cả momentum và kinetic energy đều giữ.",
+          "Momentum giảm một nửa nhưng kinetic energy giữ.",
+          "Chắc chắn vi phạm mọi physical collision law.",
+          "Momentum giữ 2 nhưng kinetic energy giảm từ 2 xuống 1; không đúng perfectly elastic assumption."
+        ],
+        "a": 3,
+        "exp": "Momentum giữ 2 nhưng kinetic energy giảm từ 2 xuống 1; không đúng perfectly elastic assumption."
+      },
+      {
+        "q": "Hai vật đứng yên có hidden masses 1/2 kg. Cùng force 2 N cho accelerations nào?",
+        "opts": [
+          "Cả hai bằng 0 vì prefix đứng yên.",
+          "Không thể có uncertainty do hidden state trong deterministic physics.",
+          "2 và 1 m/s²; static visual prefix có thể chưa nhận dạng mass.",
+          "Cả hai bằng 2 vì hình giống nhau."
+        ],
+        "a": 2,
+        "exp": "2 và 1 m/s²; static visual prefix có thể chưa nhận dạng mass."
+      },
+      {
+        "q": "Independent position-error σ=.01 m, frame interval .1 s: finite-difference velocity-error variance là gì?",
+        "opts": [
+          "0 vì simulator trajectory deterministic.",
+          "0,02 (m/s)² = 2σ²/Δt².",
+          "0,0001 (m/s)² vì không cần Δt.",
+          "2 m² vì bỏ units."
+        ],
+        "a": 1,
+        "exp": "0,02 (m/s)² = 2σ²/Δt²."
+      },
+      {
+        "q": "Probe đổi màu nhưng yêu cầu dynamics không đổi chỉ hợp lệ khi nào?",
+        "opts": [
+          "Khi generative contract đặt color là nuisance không ảnh hưởng physical dynamics.",
+          "Luôn đúng, ngay cả color quyết định friction.",
+          "Chỉ cần model lớn là không cần assumptions.",
+          "Đổi màu cũng đồng thời đổi mọi physical parameter."
+        ],
+        "a": 0,
+        "exp": "Khi generative contract đặt color là nuisance không ảnh hưởng physical dynamics."
+      }
+    ]
+  },
+  "studio_updates": {
+    "wm-intro": [
+      "Giải thích state, observation và belief qua hai quả bóng cùng vị trí nhưng khác vận tốc; chỉ ra information encoder phải giữ.",
+      "Tính mixture variance 2 và MPC scores 10/2 từ số đã cho; nêu vì sao disagreement không là oracle.",
+      "Thiết kế evaluation card tách teacher-forced/open-loop/real control, khóa episode splits, horizon và compute budget."
+    ],
+    "wm-dreamer": [
+      "Giải thích posterior filtering/prior imagination và khác biệt actor estimator V1 so với bản V3 được trích.",
+      "Tính free-nats 1,5/1,1 và λ-return 2,53/2,125; vẽ các nhánh stop-gradient cần giữ.",
+      "Review GPU snippet như một pedagogical variant: liệt kê continuation/burn-in/entropy/target assumptions và protocol đo real return."
+    ],
+    "wm-muzero": [
+      "Giải thích h/g/f, real replay time/tree depth và vì sao root legal-action information không trái learned dynamics trong cây.",
+      "Backup rewards 1/2, leaf 3 với γ=.9; tính Q=4,41 và visit probabilities tại hai temperatures.",
+      "Thiết kế policy/search/exact-model ablation có budget/provenance; đưa ví dụ đổi value function làm hai models hết tương đương."
+    ],
+    "wm-dt": [
+      "Giải thích DT là conditional policy khác next-state simulator; tách achieved RTG label với desired budget.",
+      "Viết token visibility cho a1, update normalized budget về .7 và tính lottery expected return .1.",
+      "Thiết kế stitching/extrapolation comparison không dùng task cap hoặc evaluation set để chọn target miễn phí; kiểm sampler weighting."
+    ],
+    "wm-vla": [
+      "Giải thích một action vector theo units/frame/controller/rate và phân biệt action chunk với distribution family.",
+      "Tính displacement .005 m, horizons .5/.1 s và MSE-optimal mean 0 của hai modes.",
+      "Thiết kế cross-robot data/evaluation manifest và cost-quality report gồm normalization key, feedback latency, failures và robot source weights."
+    ],
+    "wm-physlaw": [
+      "Giải thích vì sao static visual prefix có thể không xác định mass và vì sao evidence PhyWorld không là universal theorem.",
+      "Tính momentum/energy hai collision candidates và measurement-error variance .02 với đúng units.",
+      "Thiết kế paired intervention/split card: physics assumptions, hidden variables, nuisance factors, metric noise floor và sample-selection budget."
+    ]
+  },
+  "refs": {
+    "wm-intro": [
+      [
+        "Ha & Schmidhuber — World Models (2018), full project article",
+        "https://worldmodels.github.io/"
+      ],
+      [
+        "Hafner et al. — PlaNet: latent planning and POMDP setup",
+        "https://planetrl.github.io/"
+      ],
+      [
+        "Chua et al. — PETS, probabilistic ensembles and trajectory sampling",
+        "https://arxiv.org/abs/1805.12114"
+      ],
+      [
+        "Janner et al. — MBPO, short model rollouts (2019)",
+        "https://arxiv.org/abs/1906.08253"
+      ],
+      [
+        "Hansen et al. — TD-MPC2, versioned architecture/objective",
+        "https://arxiv.org/html/2310.16828v1"
+      ]
+    ],
+    "wm-dreamer": [
+      [
+        "Hafner et al. — PlaNet (2019)",
+        "https://planetrl.github.io/"
+      ],
+      [
+        "Hafner et al. — DreamerV1, learning/gradient objectives",
+        "https://arxiv.org/html/1912.01603v3"
+      ],
+      [
+        "Hafner et al. — DreamerV2, categorical latents and KL balancing",
+        "https://arxiv.org/html/2010.02193v3"
+      ],
+      [
+        "Hafner et al. — DreamerV3 arXiv v2, exact version used for estimator/loss comparison",
+        "https://arxiv.org/html/2301.04104v2"
+      ],
+      [
+        "Author project page — Nature publication and benchmarks",
+        "https://danijar.com/dreamer3"
+      ]
+    ],
+    "wm-muzero": [
+      [
+        "Schrittwieser et al. — MuZero, learned model/search and root masking",
+        "https://arxiv.org/html/1911.08265v2"
+      ],
+      [
+        "Grimm et al. — Value Equivalence Principle",
+        "https://arxiv.org/html/2011.03506v1"
+      ],
+      [
+        "Schrittwieser et al. — MuZero Reanalyse",
+        "https://arxiv.org/abs/2104.06294"
+      ],
+      [
+        "Ye et al. — EfficientZero",
+        "https://arxiv.org/abs/2111.00210"
+      ],
+      [
+        "Danihelka et al. — Policy Improvement by Planning with Gumbel",
+        "https://openreview.net/forum?id=bERaNdoegnO"
+      ]
+    ],
+    "wm-dt": [
+      [
+        "Chen et al. — Decision Transformer, method and evaluation",
+        "https://arxiv.org/html/2106.01345v2"
+      ],
+      [
+        "Janner et al. — Trajectory Transformer",
+        "https://arxiv.org/abs/2106.02039"
+      ],
+      [
+        "Brandfonbrener et al. — RCSL conditions and trajectory stitching",
+        "https://arxiv.org/html/2206.01079v3"
+      ],
+      [
+        "Paster et al. — You Can’t Count on Luck",
+        "https://papers.nips.cc/paper/2022/hash/fe90657b12193c7b52a3418bdc351807-Abstract-Conference.html"
+      ]
+    ],
+    "wm-vla": [
+      [
+        "Brohan et al. — RT-2, action interface and limitations",
+        "https://arxiv.org/html/2307.15818v1"
+      ],
+      [
+        "Open X-Embodiment — official project",
+        "https://robotics-transformer-x.github.io/"
+      ],
+      [
+        "Kim et al. — OpenVLA (2024)",
+        "https://arxiv.org/abs/2406.09246"
+      ],
+      [
+        "OpenVLA — inference normalization and recipe-specific instructions",
+        "https://github.com/openvla/openvla"
+      ],
+      [
+        "Zhao et al. — ACT, official project",
+        "https://tonyzhaozh.github.io/aloha/"
+      ],
+      [
+        "Chi et al. — Diffusion Policy, official project",
+        "https://diffusion-policy.cs.columbia.edu/"
+      ],
+      [
+        "Yue et al. — DeeR-VLA, CALVIN component cost results",
+        "https://arxiv.org/html/2411.02359v1"
+      ]
+    ],
+    "wm-physlaw": [
+      [
+        "Kang et al. — PhyWorld, ICML 2025 proceedings record",
+        "https://proceedings.mlr.press/v267/kang25g.html"
+      ],
+      [
+        "Kang et al. — Physical Law Perspective, versioned full text",
+        "https://arxiv.org/html/2411.02385v2"
+      ],
+      [
+        "PhyWorld — official project and illustrative videos",
+        "https://phyworld.github.io/"
+      ]
+    ]
+  }
+}

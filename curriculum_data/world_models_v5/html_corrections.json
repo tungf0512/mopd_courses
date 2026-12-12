@@ -1,0 +1,82 @@
+[
+  {
+    "id": "wmimg-parameter",
+    "old": "Sai số mô hình mỗi bước δ",
+    "new": "Độ lệch hệ số dynamics δ"
+  },
+  {
+    "id": "wmimg-note",
+    "old": "Chỉ cần sai số nhỏ mỗi bước, quỹ đạo \"mơ\" cũng trôi xa dần thực tế: sai số tích luỹ (compounding) theo horizon — khoảng cách cuối ≈ ${Math.abs(T[N]-H[N]).toFixed(2)}. Đây là lý do planning nên ngắn hạn và phải kiểm soát model bias.",
+    "new": "Toy: true coefficient 0,9, model coefficient 0,9+δ, cùng forcing. Khoảng cách cuối ≈ ${Math.abs(T[N]-H[N]).toFixed(2)}. δ là coefficient perturbation, không là uniform one-step state-error bound. Stability và forcing quyết định error curve; không có luật observed error luôn tăng."
+  },
+  {
+    "id": "horizon-axis",
+    "old": "H →  (vạch xanh lá = tối ưu, cam = đang chọn)",
+    "new": "H → (xanh lá = max của toy score, cam = đang chọn)"
+  },
+  {
+    "id": "horizon-note",
+    "old": "Ích lợi ròng = tín hiệu thưởng thấy trước (tăng, bão hoà) − sai số mô hình tích luỹ (tăng nhanh). Đường cong có ĐỈNH: H quá ngắn thì thiển cận, H quá dài thì model bias nuốt hết. H tối ưu ở đây ≈ ${best}; bạn đang chọn H=${H}.",
+    "new": "Hàm minh họa do bài đặt: score(H)=1−exp(−H/4)−(H/20)^1,8; chỉ plot phần không âm. Max trên H=1..20 ở đây là ${best}, đang chọn H=${H}. Không phải curve đo từ Dreamer/MBPO hoặc bằng chứng mọi task có cùng optimal horizon; model error và tail-value error cần đo riêng."
+  },
+  {
+    "id": "muzero-note",
+    "old": "pUCT = Q(a) + c·P(a)·√(ΣN)/(1+N(a)). Q = giá trị đã ước lượng (khai thác); số hạng sau = thưởng khám phá cho nhánh ít được thăm (N nhỏ) và có prior P cao. c nhỏ → bám Q (chọn a1); c lớn → ưu tiên nhánh ít thăm / prior cao (a2). MuZero chạy vòng lặp này trên MÔ HÌNH đã học, không cần môi trường thật.",
+    "new": "Snapshot minh họa pUCT với Q/P/N cố định: đổi c chỉ đổi selection score của root edges, chưa chạy tree search hoặc model learning. MuZero dùng learned dynamics bên trong search nhưng vẫn cần real observations/rewards và root legal-action information theo task. N_total=0 cần initialization/tie-break rule riêng."
+  },
+  {
+    "id": "dt-plateau-label",
+    "old": "text-anchor=\"end\">trần dữ liệu</text><circle cx=\"${X(R).toFixed(1)}\"",
+    "new": "text-anchor=\"end\">plateau giả định của toy</text><circle cx=\"${X(R).toFixed(1)}\""
+  },
+  {
+    "id": "dt-note",
+    "old": "DT nạp chuỗi token [R, s, a, R, s, a, …] rồi sinh action tự hồi quy. Đặt target return CAO → model sinh action tốt hơn (điểm cam đi lên theo đường chéo) — nhưng chỉ tới TRẦN mà dữ liệu offline hỗ trợ (đường đỏ); đặt vượt trần cũng không vượt được. Đây là \"return conditioning\": điều khiển hành vi bằng phần thưởng mong muốn, không cần TD hay critic.",
+    "new": "Curve được tác giả định nghĩa ach(R)=min(0,95R,80), không có Transformer được train ở đây. Plateau 80 không phải theorem DT bị chặn bởi maximum data return; achieved return thật còn phụ thuộc support, dynamics, approximation và target selection. DT chuẩn là conditional action policy, không tự là next-state model."
+  },
+  {
+    "id": "deer-note",
+    "old": "Quan sát cốt lõi của DeeR-VLA: đa số tình huống điều khiển robot là DỄ và chỉ cần model nhỏ. Kiến trúc multi-exit cho phép THOÁT SỚM ở tình huống dễ (exit 1–2, rẻ) và chỉ dùng nhiều lớp hơn khi khó. Trên CALVIN, cách này giảm compute của LLM 5.2–6.5× mà không mất hiệu năng.",
+    "new": "Toy tự đặt difficulty thresholds và cumulative exit costs [1,2,4,8]; không mô phỏng learned exit confidence hoặc CALVIN quality. Early exit đổi component compute; whole-robot latency/energy còn phụ thuộc vision, communication, controller và số lần replan. Đọc actual DeeR claims theo benchmark/component trong paper."
+  },
+  {
+    "id": "physlaw-parameter",
+    "old": "Quy mô (data × model)",
+    "new": "Tham số quy mô minh họa u"
+  },
+  {
+    "id": "physlaw-note",
+    "old": "Kết quả then chốt của paper: tăng quy mô làm sai số IN-DISTRIBUTION về gần 0 và cải thiện COMBINATORIAL, nhưng sai số OUT-OF-DISTRIBUTION gần như KHÔNG giảm. Video \"đẹp như thật\" không đồng nghĩa đã học được quy luật vật lý — scaling một mình là chưa đủ.",
+    "new": "Ba hàm error được tác giả đặt để minh họa patterns; không phải số đo/fits từ PhyWorld và u không là FLOPs hay dataset size thật. Findings của paper gắn với tested model families, scales và splits; không phải universal scaling impossibility theorem. Realism, physical consistency và planning utility cần đo riêng."
+  },
+  {
+    "id": "wmimg-meta",
+    "old": "wmimg:['Imagination rollout & error compounding','tương tác'],",
+    "new": "wmimg:['Coefficient perturbation và rollout error · toy','minh họa giả định'],"
+  },
+  {
+    "id": "horizon-meta",
+    "old": "horizon:['Đánh đổi horizon tưởng tượng','tương tác'],",
+    "new": "horizon:['Horizon trade-off bằng hàm score giả định','minh họa giả định'],"
+  },
+  {
+    "id": "muzero-meta",
+    "old": "muzero:['MCTS chọn nhánh (pUCT)','tương tác'],",
+    "new": "muzero:['pUCT selection score · fixed snapshot','minh họa giả định'],"
+  },
+  {
+    "id": "dt-meta",
+    "old": "dt:['Return-to-go conditioning (DT)','tương tác'],",
+    "new": "dt:['Return-conditioning curve giả định · không train DT','minh họa giả định'],"
+  },
+  {
+    "id": "deer-meta",
+    "old": "deer:['DeeR-VLA: early-exit theo độ khó','tương tác'],",
+    "new": "deer:['Early-exit component cost · toy thresholds','minh họa giả định'],"
+  },
+  {
+    "id": "physlaw-meta",
+    "old": "physlaw:['Scaling: ID vs Combinatorial vs OOD','tương tác'],",
+    "new": "physlaw:['ID/combination/OOD patterns · schematic curves','minh họa giả định'],"
+  }
+]

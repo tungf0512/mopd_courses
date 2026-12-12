@@ -1,0 +1,28 @@
+{
+  "snapshot": "v5-world-models-foundations-2026-12-12",
+  "reviewed_existing_lessons": 6,
+  "expanded_existing_lessons": 6,
+  "new_lessons": 0,
+  "rewritten_quiz_questions": 33,
+  "additional_quiz_questions": 24,
+  "updated_studio_prompts": 18,
+  "new_standalone_worksheets": 6,
+  "guarded_field_edits": 135,
+  "guarded_visualization_edits": 16,
+  "teaching_words": {
+    "W1": 2100,
+    "W2": 2006,
+    "W3": 1762,
+    "W4": 1660,
+    "W5": 1929,
+    "W6": 1665
+  },
+  "navigation_entries": 272,
+  "content_pages": 270,
+  "quiz_lessons": 268,
+  "embedded_python_examples": 317,
+  "embedded_gpu_scripts": 28,
+  "standalone_python_labs": 195,
+  "interactive_blocks": 282,
+  "preserved_lesson_ids": true
+}

@@ -1,0 +1,122 @@
+{
+  "snapshot": "v5-world-models-foundations-2026-12-12",
+  "scope": "W1–W6 existing lessons; adjacent O/R/Transformer lessons linked, not re-audited. No new navigation entries.",
+  "lessons": [
+    {
+      "id": "wm-intro",
+      "chapter": "W1",
+      "title": "Model-based RL & World Models",
+      "words_before": 971,
+      "words_after": 2100,
+      "guarded_fields": 22,
+      "added_sections": [
+        "State thật, observation và belief không phải một thứ",
+        "Một transition record có hợp đồng thời gian",
+        "Dự đoán conditional law khác chứng minh causal dynamics",
+        "One-step validation và rollout validation trả lời khác nhau",
+        "Aleatoric và epistemic uncertainty qua một phép tính",
+        "MPC cần cả terminal value lẫn thông tin mới",
+        "Bản đồ phương pháp không chỉ có pixel reconstruction"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "belief_uncertainty_mpc.py"
+    },
+    {
+      "id": "wm-dreamer",
+      "chapter": "W2",
+      "title": "PlaNet & Dreamer: học hành vi bằng tưởng tượng",
+      "words_before": 1282,
+      "words_after": 2006,
+      "guarded_fields": 30,
+      "added_sections": [
+        "Filtering dùng observation; imagination không được nhìn tương lai",
+        "Từ ELBO đến các losses có thể đọc được",
+        "KL balancing là hợp đồng đạo hàm, không chỉ một scalar",
+        "Actor của các đời Dreamer không dùng cùng gradient estimator",
+        "Continuation, λ-return và critic tail",
+        "Symlog, two-hot và return scaling làm những việc khác nhau",
+        "Đọc lab theo phạm vi thật, không theo tên paper"
+      ],
+      "quiz_questions": 10,
+      "worksheet": "rssm_losses_returns.py"
+    },
+    {
+      "id": "wm-muzero",
+      "chapter": "W3",
+      "title": "MuZero: lập kế hoạch với mô hình value-equivalent",
+      "words_before": 1078,
+      "words_after": 1762,
+      "guarded_fields": 23,
+      "added_sections": [
+        "Learned dynamics trong cây, không phải bỏ mọi thông tin từ environment",
+        "Unroll loss: observed rewards, search policy và value target",
+        "Một backup tính tay trước khi nhìn cả cây",
+        "Prior, visit counts và policy đem ra hành động",
+        "Value equivalence phải nói tương đương đối với tập nào",
+        "Search có thể sửa prior, cũng có thể khuếch đại model bias",
+        "Reanalyse và ít simulations vẫn cần target provenance"
+      ],
+      "quiz_questions": 10,
+      "worksheet": "search_backup_targets.py"
+    },
+    {
+      "id": "wm-dt",
+      "chapter": "W4",
+      "title": "Decision Transformer: RL như bài toán chuỗi",
+      "words_before": 996,
+      "words_after": 1660,
+      "guarded_fields": 21,
+      "added_sections": [
+        "Một Transformer có thể là policy mà chưa là world model",
+        "Achieved RTG trong data khác desired budget khi deployment",
+        "Causal mask phải được đọc cùng vị trí prediction head",
+        "Supervised objective vẫn có distribution weighting",
+        "Một counterexample tách skill khỏi luck",
+        "Stitching cần điều kiện, không phải đặc quyền vô điều kiện của Q-learning",
+        "Một thí nghiệm extrapolation phải có khoảng trống thật"
+      ],
+      "quiz_questions": 10,
+      "worksheet": "conditional_policy_contract.py"
+    },
+    {
+      "id": "wm-vla",
+      "chapter": "W5",
+      "title": "Embodied AI & Vision-Language-Action (VLA)",
+      "words_before": 1055,
+      "words_after": 1929,
+      "guarded_fields": 20,
+      "added_sections": [
+        "VLA là policy có grounding, không tự là simulator",
+        "Action contract: frame, units, representation và controller",
+        "Lượng tử hóa và action distribution là hai trục khác nhau",
+        "Vì sao conditional mean có thể sai mà MSE vẫn tối ưu",
+        "Prediction horizon, execution horizon và observation horizon",
+        "Cross-embodiment data cần chuẩn hóa ý nghĩa và cách lấy mẫu",
+        "Data aggregation và RL là thay đổi nguồn thông tin",
+        "Đọc compute claims cùng quality và feedback latency"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "action_control_contract.py"
+    },
+    {
+      "id": "wm-physlaw",
+      "chapter": "W6",
+      "title": "Video generation có phải World Model? — Góc nhìn quy luật vật lý",
+      "words_before": 907,
+      "words_after": 1665,
+      "guarded_fields": 19,
+      "added_sections": [
+        "Phân biệt finding trong paper với một universal statement",
+        "Observation không luôn nhận dạng được hidden physics",
+        "Một metric vật lý cần system boundary và assumptions",
+        "Tách physics error, measurement error và numerical error",
+        "Thiết kế split theo yếu tố và giữ nguyên luật khi probe",
+        "Stochastic prediction không được chấm bằng chọn sample đẹp nhất",
+        "Planning utility là phép kiểm bổ sung, không được suy từ video"
+      ],
+      "quiz_questions": 9,
+      "worksheet": "physics_probe_contract.py"
+    }
+  ],
+  "limits": "Source/authoring review, HTML build and static syntax/inventory checks. No suites, worksheet execution, browser, model or simulator run."
+}

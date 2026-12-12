@@ -193,3 +193,8 @@ Làm sâu O1–O6 và thêm O7–O9: constraints, model uncertainty và return-c
 ## Thử để hiểu trong 270 trang nội dung
 
 Có 282 khối tương tác dùng 65 mô hình hữu hạn: prediction feedback, sliders/selects, presets, phép tính từng bước, biểu đồ và bảng so sánh với cấu hình A đã ghim. O1–O9 có 21 khối. Phần thực hành không đánh dấu quiz hoặc mastery; giữ nguyên 268 progress IDs. [Hướng dẫn và phạm vi xác minh](INTERACTIVE_LABS_V5.md).
+
+
+## World Models W1–W6
+
+Làm sâu sáu bài hiện có: observation/belief và model uncertainty, RSSM losses/estimators/λ-return, MuZero targets/search, DT conditioning/causality, VLA action/control contracts và unit-aware physical evaluation. Có 135 guarded field edits, 16 diagram edits, 33 quiz cũ viết lại, 24 quiz mới, 18 studio prompts và 6 worksheets. Counts: 272 navigation/270 content/268 quiz, 317 Python nhúng, 28 GPU scripts, 195 standalone labs, 282 tương tác. Chỉ build/kiểm tĩnh; không chạy test/lab/browser/model. [Báo cáo](WORLD_MODELS_FOUNDATIONS_AUDIT.md).

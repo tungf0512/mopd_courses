@@ -1,0 +1,161 @@
+{
+  "snapshot": "v5-world-models-foundations-2026-12-12",
+  "review_date": "2026-12-12",
+  "method": "Primary paper/project/repository browsing and selected passages; not a full implementation, theorem-proof or newest-literature audit of every linked work. Existing course text and code read in full for W1–W6.",
+  "sources": [
+    {
+      "url": "https://worldmodels.github.io/",
+      "work": "World Models",
+      "scope": "V/M/C architecture, latent dream transfer and temperature scope; selected article passages."
+    },
+    {
+      "url": "https://planetrl.github.io/",
+      "work": "PlaNet",
+      "scope": "POMDP setup, posterior filtering, RSSM, MPC/CEM and latent overshooting overview/method passages."
+    },
+    {
+      "url": "https://arxiv.org/abs/1805.12114",
+      "work": "PETS",
+      "scope": "Primary paper identity/abstract and indexed primary-PDF uncertainty description; no new numerical performance claim."
+    },
+    {
+      "url": "https://arxiv.org/abs/1906.08253",
+      "work": "MBPO",
+      "scope": "Short model-generated rollouts branched from real data; no universal horizon guarantee asserted."
+    },
+    {
+      "url": "https://arxiv.org/html/2310.16828v1",
+      "work": "TD-MPC2",
+      "scope": "Selected section 3 architecture, latent consistency/reward/value losses, policy prior and MPC tail; version 1 pin."
+    },
+    {
+      "url": "https://arxiv.org/html/1912.01603v3",
+      "work": "DreamerV1",
+      "scope": "Analytic value gradients through latent dynamics; model/behavior-learning separation."
+    },
+    {
+      "url": "https://arxiv.org/html/2010.02193v3",
+      "work": "DreamerV2",
+      "scope": "KL balancing, categorical latents and actor-estimator differences; sections 2.1–2.2."
+    },
+    {
+      "url": "https://arxiv.org/html/2301.04104v2",
+      "work": "DreamerV3",
+      "scope": "Selected loss, stop-gradient/free-bits, REINFORCE actor, return-range normalization and symexp twohot passages. Version explicitly named in lesson."
+    },
+    {
+      "url": "https://danijar.com/dreamer3",
+      "work": "DreamerV3 project",
+      "scope": "Nature title/link, reported task range and Minecraft result; no universal robustness claim."
+    },
+    {
+      "url": "https://arxiv.org/html/1911.08265v2",
+      "work": "MuZero",
+      "scope": "h/g/f and observed/search targets; Appendix A root legal-action masking and learned search internals."
+    },
+    {
+      "url": "https://arxiv.org/html/2011.03506v1",
+      "work": "Value equivalence",
+      "scope": "Definition relative to policy/function sets via Bellman updates; independent finite counterexample in lesson."
+    },
+    {
+      "url": "https://arxiv.org/abs/2104.06294",
+      "work": "MuZero Reanalyse",
+      "scope": "Regenerating training targets on existing data; not new observed transitions."
+    },
+    {
+      "url": "https://arxiv.org/abs/2111.00210",
+      "work": "EfficientZero",
+      "scope": "Identity and data-budget scope; retained high-level contextual mention only."
+    },
+    {
+      "url": "https://openreview.net/forum?id=bERaNdoegnO",
+      "work": "Gumbel MuZero",
+      "scope": "Direct full-text access challenged. Primary PDF indexed search excerpts establish identity, sampling without replacement and improvement relative to supplied q. No new detailed theorem/implementation claim."
+    },
+    {
+      "url": "https://arxiv.org/html/2106.01345v2",
+      "work": "Decision Transformer",
+      "scope": "Method/architecture, achieved RTG input and action prediction rather than automatic learned simulator."
+    },
+    {
+      "url": "https://arxiv.org/abs/2106.02039",
+      "work": "Trajectory Transformer",
+      "scope": "Primary abstract re-opened: trajectory distribution modelling and beam-search planning; no implementation audit or exact reward-scoring reproduction."
+    },
+    {
+      "url": "https://arxiv.org/html/2206.01079v3",
+      "work": "RCSL",
+      "scope": "Setup, conditions and stitching distinctions; no unconditional impossibility or exact coverage guarantee added."
+    },
+    {
+      "url": "https://papers.nips.cc/paper/2022/hash/fe90657b12193c7b52a3418bdc351807-Abstract-Conference.html",
+      "work": "You Can’t Count on Luck",
+      "scope": "Primary proceedings abstract: conditioning realized return can select lucky outcomes; independent one-step lottery is authored here."
+    },
+    {
+      "url": "https://arxiv.org/html/2307.15818v1",
+      "work": "RT-2",
+      "scope": "Action-token interface and scope of semantic-transfer claims."
+    },
+    {
+      "url": "https://robotics-transformer-x.github.io/",
+      "work": "Open X-Embodiment",
+      "scope": "Data scale/embodiment overview and normalized format versus semantic conventions; avoided inconsistent institution counts across page sections."
+    },
+    {
+      "url": "https://arxiv.org/abs/2406.09246",
+      "work": "OpenVLA",
+      "scope": "Original model identity/backbone and 970k demonstrations; kept separate from follow-up recipes."
+    },
+    {
+      "url": "https://github.com/openvla/openvla",
+      "work": "OpenVLA official repository",
+      "scope": "Selected README inference unnorm_key and recipe/version distinctions. No dependency install, code execution or current-API compatibility certification."
+    },
+    {
+      "url": "https://tonyzhaozh.github.io/aloha/",
+      "work": "ACT",
+      "scope": "Official project description: chunk prediction/effective horizon; not an unconditional smoothness guarantee."
+    },
+    {
+      "url": "https://diffusion-policy.cs.columbia.edu/",
+      "work": "Diffusion Policy",
+      "scope": "Action diffusion and receding-horizon control can be combined; no new benchmark values copied."
+    },
+    {
+      "url": "https://arxiv.org/html/2411.02359v1",
+      "work": "DeeR-VLA",
+      "scope": "Component LLM compute/memory scope and CALVIN setting; separated measured proxy costs from whole-system latency/energy."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v267/kang25g.html",
+      "work": "PhyWorld proceedings",
+      "scope": "Publication identity and tested generalization findings, scoped to paper experiments."
+    },
+    {
+      "url": "https://arxiv.org/html/2411.02385v2",
+      "work": "PhyWorld full text",
+      "scope": "Selected setup, ID/OOD/combinatorial, case-based evidence and section 5.5 visual ambiguity; no universal architectural impossibility inferred."
+    },
+    {
+      "url": "https://phyworld.github.io/",
+      "work": "PhyWorld official project",
+      "scope": "Study setup and illustrative project claims, interpreted with experiment scope rather than universal headline."
+    }
+  ],
+  "access_limits": [
+    "Nature article URL s41586-025-08744-2 unavailable via web tool; used author project metadata and versioned arXiv text.",
+    "TD-MPC2 arXiv HTML v3 unavailable; used accessible v1 with explicit version pin.",
+    "Gumbel OpenReview forum/PDF challenged; only indexed primary PDF excerpts reviewed, not a full-text theorem audit."
+  ],
+  "authored_examples": [
+    "Ensemble total variance 2 and supplied MPC scores 10 versus 2.",
+    "Per-sample versus after-mean KL floor: 1.5 versus 1.1; lambda return 2.53 versus 2.125.",
+    "Single-agent MCTS backup 5.23, updated edge Q=4.41, counts-temperature probabilities.",
+    "Normalized desired RTG .7, causal query visibility and lottery expected reward .1.",
+    "Robot units .005m, 90-degree translation-frame rotation, .5/.1s horizons and bimodal MSE.",
+    "Collision momentum/kinetic-energy distinctions, hidden mass ambiguity and velocity measurement-error variance .02."
+  ],
+  "limits": "Finite calculations are original instructional examples, not measured paper results. This task does not execute worksheets, GPU snippets, tests, model training, simulators or a browser."
+}

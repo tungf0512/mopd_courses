@@ -6397,10 +6397,10 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 707,
-    "instructional_words_after": 971,
+    "instructional_words_after": 2100,
     "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring/source review. No tests, Python/GPU worksheets, model/simulator execution or browser rendering for this snapshot.",
     "framework_map_update": {
       "snapshot": "v5-framework-map-2026-12-11",
       "project_count": 12,
@@ -6413,6 +6413,12 @@
         "model_bias"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    },
+    "world_models_update": {
+      "snapshot": "v5-world-models-foundations-2026-12-12",
+      "guarded_fields": 22,
+      "words_before_this_update": 971,
+      "scope": "Six existing lessons, prior claims corrected, foundations added, quiz/studio/worksheet aligned."
     }
   },
   {
@@ -6424,10 +6430,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1285,
-    "instructional_words_after": 1282,
-    "expanded": false,
+    "instructional_words_after": 2006,
+    "expanded": true,
     "correction_count": 3,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring/source review. No tests, Python/GPU worksheets, model/simulator execution or browser rendering for this snapshot.",
     "interactive_labs_update": {
       "snapshot": "v5-interactive-labs-2026-12-12",
       "blocks": 1,
@@ -6435,6 +6441,12 @@
         "td"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    },
+    "world_models_update": {
+      "snapshot": "v5-world-models-foundations-2026-12-12",
+      "guarded_fields": 30,
+      "words_before_this_update": 1282,
+      "scope": "Six existing lessons, prior claims corrected, foundations added, quiz/studio/worksheet aligned."
     }
   },
   {
@@ -6446,10 +6458,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1045,
-    "instructional_words_after": 1078,
-    "expanded": false,
+    "instructional_words_after": 1762,
+    "expanded": true,
     "correction_count": 2,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring/source review. No tests, Python/GPU worksheets, model/simulator execution or browser rendering for this snapshot.",
     "interactive_labs_update": {
       "snapshot": "v5-interactive-labs-2026-12-12",
       "blocks": 1,
@@ -6457,6 +6469,12 @@
         "model_bias"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    },
+    "world_models_update": {
+      "snapshot": "v5-world-models-foundations-2026-12-12",
+      "guarded_fields": 23,
+      "words_before_this_update": 1078,
+      "scope": "Six existing lessons, prior claims corrected, foundations added, quiz/studio/worksheet aligned."
     }
   },
   {
@@ -6468,10 +6486,10 @@
     "needs_depth": false,
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 1022,
-    "instructional_words_after": 996,
-    "expanded": false,
+    "instructional_words_after": 1660,
+    "expanded": true,
     "correction_count": 6,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring/source review. No tests, Python/GPU worksheets, model/simulator execution or browser rendering for this snapshot.",
     "interactive_labs_update": {
       "snapshot": "v5-interactive-labs-2026-12-12",
       "blocks": 1,
@@ -6479,6 +6497,12 @@
         "return_conditioning"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    },
+    "world_models_update": {
+      "snapshot": "v5-world-models-foundations-2026-12-12",
+      "guarded_fields": 21,
+      "words_before_this_update": 996,
+      "scope": "Six existing lessons, prior claims corrected, foundations added, quiz/studio/worksheet aligned."
     }
   },
   {
@@ -6490,10 +6514,10 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 776,
-    "instructional_words_after": 1055,
+    "instructional_words_after": 1929,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring/source review. No tests, Python/GPU worksheets, model/simulator execution or browser rendering for this snapshot.",
     "interactive_labs_update": {
       "snapshot": "v5-interactive-labs-2026-12-12",
       "blocks": 1,
@@ -6501,6 +6525,12 @@
         "model_bias"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    },
+    "world_models_update": {
+      "snapshot": "v5-world-models-foundations-2026-12-12",
+      "guarded_fields": 20,
+      "words_before_this_update": 1055,
+      "scope": "Six existing lessons, prior claims corrected, foundations added, quiz/studio/worksheet aligned."
     }
   },
   {
@@ -6512,10 +6542,10 @@
     "needs_depth": "Bổ sung phần giảng giải riêng theo chủ đề trong expansions.json.",
     "read_scope": "Đã đọc toàn bộ blocks, code solutions/explanations, quiz options/answers/explanations, summary và nguồn được nêu trong verified_claims. Không suy ra không còn lỗi.",
     "instructional_words_before": 602,
-    "instructional_words_after": 907,
+    "instructional_words_after": 1665,
     "expanded": true,
     "correction_count": 0,
-    "verification_limit": "Full lesson read; selected scientific claims checked against primary sources or arithmetic. GPU training not executed on this machine.",
+    "verification_limit": "HTML built and static authoring/source review. No tests, Python/GPU worksheets, model/simulator execution or browser rendering for this snapshot.",
     "interactive_labs_update": {
       "snapshot": "v5-interactive-labs-2026-12-12",
       "blocks": 1,
@@ -6523,6 +6553,12 @@
         "model_bias"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
+    },
+    "world_models_update": {
+      "snapshot": "v5-world-models-foundations-2026-12-12",
+      "guarded_fields": 19,
+      "words_before_this_update": 907,
+      "scope": "Six existing lessons, prior claims corrected, foundations added, quiz/studio/worksheet aligned."
     }
   },
   {

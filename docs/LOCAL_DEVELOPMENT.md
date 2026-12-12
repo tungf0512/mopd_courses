@@ -70,7 +70,7 @@ Suite bao gồm:
 - Guided/Mixed/Independent, baseline/confidence, Pause & Predict, ghi chú,
   tự xác nhận, xuất JSON, quiz và lịch ôn 1–3–7–14–30 ngày.
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
-- Kiểm tra 268 bài có đủ phần giải thích và nguồn; ledger phủ 270 trang; chạy 311 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
+- Kiểm tra 268 bài có đủ phần giải thích và nguồn; ledger phủ 270 trang; chạy 317 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
 - Với `--live-assets`, kiểm tra mọi công thức trong 270 trang không sinh lỗi KaTeX.
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
@@ -214,6 +214,11 @@ Stage `offline_rl_v5.py` được áp dụng sau Mid-training và trước `fram
 
 ## Concept laboratories trong từng bài
 
-Stage cuối `interactive_labs_v5.py` đọc `curriculum_data/interactive_labs_v5/`, nhúng runtime JS/CSS và đăng ký 282 blocks `conceptlab` sau framework maps, trước khi tính progress IDs. 65 pure models phủ 270 trang; không thêm quiz, Python lab hoặc dependency. Dữ liệu placement có guards theo block gốc; không sửa trực tiếp HTML đã build.
+Stage `interactive_labs_v5.py` đọc `curriculum_data/interactive_labs_v5/`, nhúng runtime JS/CSS và đăng ký 282 blocks `conceptlab` sau framework maps, trước khi tính progress IDs. 65 pure models phủ 270 trang; không thêm quiz, Python lab hoặc dependency. Dữ liệu placement có guards theo block gốc; không sửa trực tiếp HTML đã build.
 
 Đã build và kiểm cú pháp/catalogue, rà các phép tính finite và preview 6 trang desktop/mobile. Không chạy lại pytest hoặc Python/GPU labs cho snapshot này. [Cách học, mapping và giới hạn kiểm tra](INTERACTIVE_LABS_V5.md).
+
+
+## Rà soát World Models W1–W6
+
+Stage cuối `world_models_v5.py` áp sau `interactive_labs_v5.py`, trước progress registration. Dữ liệu ở `curriculum_data/world_models_v5/`; 6 worksheets ở `labs/world_models_v5/`. Chỉ sửa sáu lessons hiện có, với field/visualization guards; không đổi lesson IDs hoặc model count của các tương tác. Summary/refs/quiz được chuyển sau phần bổ sung. Snapshot: 272/270/268 navigation/content/quiz, 317 embedded Python, 28 GPU scripts, 195 standalone labs, 282 concept labs. Đã build và kiểm cú pháp/metadata tĩnh; không chạy tests/labs/browser/model/simulator. [Nội dung, nguồn và giới hạn](WORLD_MODELS_FOUNDATIONS_AUDIT.md).

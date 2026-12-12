@@ -8,6 +8,8 @@ Mỗi trang nội dung nay có phần **Thử để hiểu**: **282 khối tươ
 
 Bản v5 hiện có **270 trang nội dung**, bộ đếm **268 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 
+Đã rà sâu **World Models W1–W6**: belief/uncertainty/MPC, RSSM và Dreamer estimators, MuZero search/targets, DT causal/return contracts, VLA action grounding và physical-law evaluation. Viết lại 33 quiz, thêm 24 quiz và 6 worksheets; sửa scope các toy visualizations. [Báo cáo và nguồn](docs/WORLD_MODELS_FOUNDATIONS_AUDIT.md).
+
 Đợt rà soát Chương 11 nối 26 bài chính/liên quan, mở rộng 14 bài và thêm **SY1–SY2** về retention evidence và selection validity. Làm sâu decision map, reward–KL gap identity, margins/uncertainty, holdout/search/stopping contracts và capstone artifacts. [Bản đồ cập nhật](docs/CHAPTER_ELEVEN_SYNTHESIS_AUDIT.md).
 
 Đợt rà **MR1–MR15** làm sâu cả 15 bài, thêm **RF1–RF2** về moving-objective gradients và collective credit, 42 câu quiz mới cùng 5 lab Python. Làm rõ teacher/router detach, finite-step constraints, support normalization, CSD và joint-policy/GKPO. [Bản đồ cập nhật](docs/MR_RESEARCH_FOUNDATIONS_AUDIT.md).

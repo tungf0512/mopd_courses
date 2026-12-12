@@ -7,5 +7,6 @@
   "browser_rendering": "TARGETED_PREVIEW_6_PAGES",
   "model_execution": "NOT_RUN",
   "simulator_execution": "NOT_RUN",
-  "github_pages": "NOT_CHECKED"
+  "github_pages": "NOT_CHECKED",
+  "superseded_by": "v5-world-models-foundations-2026-12-12"
 }
