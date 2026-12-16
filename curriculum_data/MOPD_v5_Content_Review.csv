@@ -186,7 +186,7 @@ opd,3,Từ GRPO đến On-Policy Distillation,1267,1963,True,14,CORRECTIONS_PROP
 od-sequence-gradients,OD1,"Gradient OPD trên Cả Chuỗi: Joint Law, Prefix Occupancy & Reward-to-Go",0,900,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 od-state-coverage,OD2,"OPD qua Nhiều Vòng: Learner States, Recovery, Dataset Aggregation & Replay",0,1089,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 od-query-design,OD3,"Thiết kế Teacher Queries: Interface, Tail Information & Inverse-Probability Weighting",0,1005,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
-kl,4,Reverse KL và Forward KL,1354,2123,True,6,CORRECTIONS_PROPOSED,,v5-rlvr-2026-12-02,v5-rlhf-foundations-2026-12-02,0,v5-distillation-foundations-2026-12-02,1,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,v5-information-theory-2026-12-03,13,NOT_RUN_AT_USER_REQUEST
+kl,4,Reverse KL và Forward KL,1354,3093,True,6,CORRECTIONS_PROPOSED,,v5-rlvr-2026-12-02,v5-rlhf-foundations-2026-12-02,0,v5-distillation-foundations-2026-12-02,1,,0,,0,,0,,0,,0,,0,,0,,0,,0,,0,v5-information-theory-2026-12-03,13,NOT_RUN_AT_USER_REQUEST
 kl-partitions,KL1,"KL qua Phép Gộp: Partition Chain Rule, Top-k/Tail & Event Bounds",0,1028,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 kl-trust-geometry,KL2,"KL và Hình học Tối ưu: Fisher, Natural Gradient, Trust Region & Moving Anchors",0,1000,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN
 kl-estimation-audit,KL3,"Kiểm toán Phép Đo KL: Rare Events, Support, k1/k3 & Finite-Sample Uncertainty",0,897,True,0,AUTHORED_STATIC_SOURCE_REVIEW,,,,,,,,,,,,,,,,,,,,,,,,,,,,,NOT_RUN

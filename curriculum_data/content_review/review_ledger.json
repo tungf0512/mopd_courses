@@ -7818,7 +7818,7 @@
     "prose_words_before": 1354,
     "verification_scope": "Core method attribution, equations/assumptions and selected numerical claims recorded below. CPU examples checked separately; full LLM/GPU training not executed. This is not a claim that every benchmark number was independently reproduced.",
     "instructional_words_before": 1354,
-    "instructional_words_after": 2123,
+    "instructional_words_after": 3093,
     "expanded": true,
     "correction_count": 6,
     "verification_limit": "HTML build and static authoring checks. No suite, lab, browser or model execution.",
@@ -7873,7 +7873,8 @@
         "information"
       ],
       "scope": "New finite concept interactions; teaching prose, quizzes, studio prompts, progress IDs and instructional word counts preserved."
-    }
+    },
+    "kl_directions_update": "2026-12-16 · Added checkpoint ranking, logit saturation, two-step chain rule, four quiz questions and a second interaction. Checked in local Chromium at three slider values."
   },
   {
     "id": "kl-partitions",

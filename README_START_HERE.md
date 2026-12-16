@@ -4,7 +4,7 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mỗi trang nội dung nay có phần **Thử để hiểu**: **282 khối tương tác / 65 mô hình** trên **270 trang**, gồm 21 khối ở O1–O9. Kéo tham số, dự đoán số, mở phép tính từng bước và ghim A/B để so sánh. [Hướng dẫn và phạm vi kiểm tra](docs/INTERACTIVE_LABS_V5.md).
+Mỗi trang nội dung nay có phần **Thử để hiểu**: **283 khối tương tác / 65 mô hình** trên **270 trang**, gồm 21 khối ở O1–O9. Kéo tham số, dự đoán số, mở phép tính từng bước và ghim A/B để so sánh. [Hướng dẫn và phạm vi kiểm tra](docs/INTERACTIVE_LABS_V5.md).
 
 Bản v5 hiện có **270 trang nội dung**, bộ đếm **268 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 

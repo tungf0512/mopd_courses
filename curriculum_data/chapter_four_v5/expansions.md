@@ -27,6 +27,39 @@ Khi student softmax có logits hữu hạn, probabilities thường dương trê
 
 Trước khi chọn direction, hãy ghi bốn dòng: distributions nào được so, feasible family và support gì, states/actions được lấy từ đâu, và đang tối ưu scalar nào với gradient graph nào. Sau đó chọn evaluation độc lập cho task quality. Một KL value hữu ích khi các dòng này rõ; một nhãn forward/reverse không thay thế chúng.
 
+## Cùng một teacher, hai cách xếp hạng student
+
+Hãy tưởng tượng bạn phải nén một mô hình và chỉ có thể chọn một trong hai checkpoint. Ở cùng một tiền tố, teacher T chia xác suất cho hai cách viết A và B theo tỉ lệ 80% và 20%. Student X cho A 60%, student Y cho A 95%. X đánh giá thấp A tới 20 điểm phần trăm, còn Y chỉ lệch 15 điểm. Liệu Y có gần teacher hơn theo cả hai chiều KL? Hãy dự đoán trước khi tính.
+
+**Cách đọc D(P‖Q)** là lấy mẫu theo P, rồi đo xem dùng Q thay P làm tăng bao nhiêu chi phí dự đoán trung bình. Với log tự nhiên, chi phí của một kết quả là −ln xác suất của nó, tính bằng nat. Lấy hiệu hai chi phí cho ta ln(P/Q). Một kết quả riêng lẻ có thể được Q dự đoán tốt hơn và cho hiệu âm. Chỉ sau khi lấy trung bình theo P ta mới có KL luôn không âm.
+
+- **Forward D(T‖X)** bằng 0,8 ln(0,8/0,6) + 0,2 ln(0,2/0,4) ≈ 0,2301 − 0,1386 = 0,0915 nat. Hãy hình dung 100 lượt điển hình của teacher với 80 lần A và 20 lần B.
+- **Forward D(T‖Y)** cũng dùng trọng số 80/20. Riêng B đóng góp 0,2 ln 4 ≈ 0,2773 vì Y chỉ dành 5% cho B. Cộng với phần A cho 0,1398 nat. **X thắng theo forward**.
+- **Reverse D(X‖T)** dùng trọng số 60/40 của X. Giá trị là 0,6 ln(0,6/0,8) + 0,4 ln(0,4/0,2) ≈ 0,1046 nat.
+- **Reverse D(Y‖T)** dùng trọng số 95/5 của Y. Giá trị là 0,95 ln(0,95/0,8) + 0,05 ln(0,05/0,2) ≈ 0,0939 nat. **Y thắng theo reverse**.
+
+Khi đảo chiều, ta vừa đảo tỉ số vừa đổi trọng số. Với Y, B chỉ còn xuất hiện trong 5% lượt lấy mẫu nên ảnh hưởng của nó lên trung bình thay đổi mạnh. Cả hai student đều cho mọi kết quả xác suất dương. Việc đảo thứ hạng vì thế xảy ra ngay cả khi không có số 0. Nếu thêm student Z khớp đúng 80/20 thì cả hai chiều đều chọn Z với loss bằng 0.
+
+## Khi loss còn lớn mà gradient đã nhỏ
+
+Quay lại thanh trượt **Đổi KL direction, đổi gradient**. Giữ teacher ở 0,80 và lần lượt đặt student ở 0,60 rồi 0,95 để kiểm tra hai kết luận trên. Sau đó thử 0,80. Hai loss và hai đạo hàm đều bằng 0. Cuối cùng, kéo student về 0,01. Hãy đoán xem đạo hàm nào gần 0 hơn trước khi nhìn kết quả.
+
+Tại 0,01, forward loss khoảng 3,186 nat và reverse loss khoảng 1,540 nat. Đạo hàm theo logit z của A lần lượt là −0,79 và −0,0592. Cả hai dấu âm đều khiến bước giảm gradient tăng z. Nếu chỉ nhìn độ lớn của đạo hàm reverse, ta dễ tưởng student đã gần khớp teacher dù nó chỉ cấp 1% cho kết quả mà teacher cấp 80%.
+
+Để thấy nguyên nhân, viết S(A)=u và T(A)=t. Lấy đạo hàm reverse theo u cho ln(u/t) − ln((1−u)/(1−t)). Hai hạng hằng số triệt tiêu vì tăng u cũng làm giảm xác suất B. Đổi sang z phải nhân thêm u(1−u). Khi u tiến về 0 với t cố định trong (0,1), tích u ln u tiến về 0, nên đạo hàm reverse theo z tiến về 0 dù loss tiến về −ln(1−t). Với forward, đạo hàm theo u bằng (u−t)/(u(1−u)). Nhân cùng hệ số cho u−t, tiến về −t. Kết luận này phụ thuộc biến ta lấy đạo hàm. Tốc độ học của mạng nhiều tham số còn phụ thuộc cách các logit dùng chung trọng số và cách optimizer cập nhật.
+
+## Từ một token sang cả câu trong hai bước
+
+Giả sử token đầu là A hoặc B. Teacher đi vào nhánh A với xác suất 0,9, student chỉ với 0,5. Sau A, xác suất chọn token tiếp theo C hoặc D lần lượt là (0,9 và 0,1) ở teacher, (0,1 và 0,9) ở student. Sau B, hai mô hình giống hệt nhau. Mọi câu kết thúc sau đúng hai token. Hãy thử tính riêng xác suất câu AC trước khi đọc tiếp.
+
+Theo quy tắc nhân, T(AC)=0,9×0,9=0,81 còn S(AC)=0,5×0,1=0,05. Log của tỉ số hai tích tách thành tổng hai log. Khi lấy trung bình, phần thứ hai chỉ đóng góp ở những câu đi qua A. Đó là lý do quy tắc dây chuyền của KL cần xác suất đến từng tiền tố.
+
+- Ở A, hai phân phối con hoán đổi vị trí 0,9 và 0,1 nên cả hai chiều KL tại đây cùng bằng 0,8 ln 9 ≈ 1,7578 nat. Sự trùng nhau ở cặp đặc biệt này giúp tách riêng ảnh hưởng của trọng số nhánh.
+- Forward trên cả câu bằng 0,3681 + 0,9 × 1,7578 ≈ **1,9501 nat**. Số đầu là D(T₁‖S₁) cho token thứ nhất.
+- Reverse trên cả câu bằng 0,5108 + 0,5 × 1,7578 ≈ **1,3897 nat**. Số đầu đổi thành D(S₁‖T₁) và trọng số của A đổi theo student.
+
+Nếu sinh tiền tố bằng student rồi tính forward trên toàn bộ từ vựng ở mỗi bước, tổng kỳ vọng là 0,3681 + 0,5 × 1,7578 ≈ **1,2470 nat**. Đây là một mục tiêu thứ ba. Khi đọc code OPD, hãy tìm dòng sinh tiền tố và dòng lấy trung bình trên token. Dòng đầu xác định tần suất tới A, dòng sau xác định chiều KL tại A. Nếu còn chia cho độ dài câu, hãy ghi rõ kết quả theo token hay theo câu. [KD2](lesson:kd-estimators) giải thích thêm cách ước lượng gradient khi chỉ quan sát token đã lấy mẫu.
+
 # g1-info
 ## Không nhầm constant theo tham số với constant trong mọi phép đo
 

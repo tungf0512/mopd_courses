@@ -7,7 +7,7 @@
       "x"
     ],
     "old": "Ta đã biết KL không đối xứng. Giờ là lúc thấy tận mắt hai chiều tạo ra hai \"tính cách học\" thế nào. Chỉ cần một hình động là đủ hiểu.",
-    "new": "Hai chiều KL dùng hai laws khác nhau để lấy expectation. Ta sẽ tách support, family xấp xỉ, giá trị loss và gradient; sau đó dùng các ví dụ hữu hạn để kiểm từng kết luận."
+    "new": "Ở cùng một tiền tố, gọi phân phối của teacher là T và của student là S. <b>Forward KL = D(T‖S)</b> lấy trung bình ln(T/S) theo T. <b>Reverse KL = D(S‖T)</b> lấy trung bình ln(S/T) theo S. Khi gặp ký hiệu p, q, hãy xác định ai là teacher trước. Phân phối đứng bên trái dấu ‖ luôn quyết định trọng số. Cuối bài, bạn sẽ dùng hai cách tính này để chọn giữa hai checkpoint."
   },
   {
     "lesson_id": "kl",
@@ -274,5 +274,193 @@
     ],
     "old": "Weighted JS dùng mixture m=lambda*p+(1−lambda)*q và lambda*KL(p||m)+(1−lambda)*KL(q||m).Unscaled endpoints tiến0;scaled limits mới có thể cho hai KL directions dưới common-positive/regular conditions.Local Fisher equivalence chỉ cho suitable smooth divergences với normalization và interior assumptions,không mọi divergence như TV.IT5 định nghĩa JS,f-divergences,Hellinger và local geometry rõ.",
     "new": "Weighted JS dùng mixture m=λp+(1−λ)q và λKL(p||m)+(1−λ)KL(q||m). Các unscaled endpoints tiến0; muốn thu các KL directions cần normalization và giới hạn có điều kiện. Các smooth divergences phù hợp có thể chung local Fisher geometry sau khi chuẩn hóa scale ở interior; điều này không áp dụng nguyên xi cho TV. IT5 định nghĩa từng divergence, KL2 làm sâu ý nghĩa cục bộ."
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      29,
+      "items"
+    ],
+    "old": [
+      "Direction viết explicitKL(p||q),roles,support và log base;mode-seeking/covering cần constrained-family scope.",
+      "Fixed-teacher forwardCE/KL có cùng prediction gradient;learned targets/sequence occupancy cần derivation riêng.",
+      "Sampled token values,full conditional action sums và full sequence expectations khác nhau;IT8 giữ prefix weights.",
+      "JS/f-divergence/geometry claims cần definition,scale và regularity,IT5;teacher probabilities không là truth guarantees.",
+      "KL roles reference/teacher/old policy/diagnostic phải gắn distributions và objective;PPO clipping chưa hard trust-region guarantee."
+    ],
+    "new": [
+      "Forward D(T‖S) coi trọng các kết quả teacher thường sinh. Reverse D(S‖T) coi trọng các kết quả student thường sinh.",
+      "Nếu mẫu số bằng 0 ở nơi phân phối bên trái có xác suất dương thì KL vô hạn. Khi student khớp được teacher, cả hai chiều đều đạt 0.",
+      "Với teacher cố định ở một tiền tố cho trước, forward KL và cross-entropy có cùng gradient theo student.",
+      "Khi đọc code, hãy xác định ai sinh tiền tố, ai cho trọng số token và gradient đi qua những phép tính nào.",
+      "KL đo chênh lệch giữa hai phân phối. Muốn biết câu trả lời đúng đến đâu, cần đánh giá riêng trên nhiệm vụ."
+    ]
+  },
+  {
+    "lesson_id": "kl",
+    "path": [
+      "blocks",
+      42,
+      "qs"
+    ],
+    "old": [
+      {
+        "q": "Với fixed teacher law,minimize forward sequenceKL theo student tương đương gì?",
+        "opts": [
+          "Vì cả hai dùng GPU",
+          "Vì cực tiểu nó theo student tương đương tối đa log-likelihood của student trên các câu do teacher sinh ra",
+          "Vì forward KL luôn bằng 0",
+          "Vì SFT dùng reverse KL"
+        ],
+        "a": 1,
+        "exp": "Entropy teacher constant theo student;conditional/prefix expectations phải theo objective đã chọn,không mọi sampled-data loss đều là same sequenceKL."
+      },
+      {
+        "q": "Student đặt 10% xác suất vào một token mà teacher cho là gần như không thể. Chiều KL nào phạt nặng điều này?",
+        "opts": [
+          "Forward KL",
+          "Reverse KL (zero-forcing)",
+          "Cả hai đều không phạt",
+          "Chỉ JSD"
+        ],
+        "a": 1,
+        "exp": "Với fixed positive student mass và teacher probability tiến0,reverseKL term tăng không bị chặn;teacher low probability chưa là factual impossibility."
+      },
+      {
+        "q": "Trong family student chỉ gồm hai point masses, teacher q=(0,6;0,4), reverse KL chọn gì?",
+        "opts": [
+          "δ_B vì bỏ mode lớn",
+          "δ_A vì −ln0,6 nhỏ hơn −ln0,4",
+          "Luôn uniform",
+          "Không phụ thuộc q"
+        ],
+        "a": 1,
+        "exp": "Đây là constrained family cụ thể. Nếu family chứa q thì cả forward/reverse có optimum0 tại q; không suy mọi neural student chọn một mode."
+      },
+      {
+        "q": "Forward KL thường phù hợp khi nào?",
+        "opts": [
+          "Khi KL không đối xứng",
+          "Khi cần phủ teacher probabilities ở prefix đã chọn (có thể là teacher hoặc student prefix)",
+          "Khi không có teacher",
+          "Chỉ khi tokenizer khác nhau"
+        ],
+        "a": 1,
+        "exp": "Forward conditional KL có thể tính tại student prefixes. Mean-seeking là trực giác trong bài toán xấp xỉ bị giới hạn, không phải quy luật cho mọi LLM."
+      },
+      {
+        "q": "Vì sao reverse sequence KL có một sampling law tự nhiên theo student?",
+        "opts": [
+          "Expectation theo student cho một natural sampling law,nhưng value/gradient/prefix contracts vẫn cần đúng",
+          "Vì nó không cần teacher",
+          "Vì nó luôn nhanh hơn",
+          "Vì nó dùng ít bộ nhớ hơn"
+        ],
+        "a": 0,
+        "exp": "Direction không tự chọn prefix population hoặc đóng đủ derivative paths;KD2/PG4/IT8 phân biệt các levels."
+      }
+    ],
+    "new": [
+      {
+        "q": "Với teacher T cố định, tối thiểu hóa D(T‖S) trên cả câu tương đương với mục tiêu nào?",
+        "opts": [
+          "Giảm entropy của S",
+          "Tối đa hóa kỳ vọng log S(y) khi y lấy từ T",
+          "Tối đa hóa kỳ vọng log T(y) khi y lấy từ S",
+          "Tối thiểu hóa D(S‖T) với mọi họ student"
+        ],
+        "a": 1,
+        "exp": "D(T‖S) = −H(T) − E_T[ln S(y)]. Chỉ hạng thứ hai thay đổi theo student."
+      },
+      {
+        "q": "Student đặt 10% xác suất vào một token mà teacher cho là gần như không thể. Chiều KL nào phạt nặng điều này?",
+        "opts": [
+          "Forward KL",
+          "Reverse KL (zero-forcing)",
+          "Cả hai đều không phạt",
+          "Chỉ JSD"
+        ],
+        "a": 1,
+        "exp": "Với fixed positive student mass và teacher probability tiến0,reverseKL term tăng không bị chặn;teacher low probability chưa là factual impossibility."
+      },
+      {
+        "q": "Trong family student chỉ gồm hai point masses, teacher q=(0,6;0,4), reverse KL chọn gì?",
+        "opts": [
+          "δ_B vì bỏ mode lớn",
+          "δ_A vì −ln0,6 nhỏ hơn −ln0,4",
+          "Luôn uniform",
+          "Không phụ thuộc q"
+        ],
+        "a": 1,
+        "exp": "Đây là constrained family cụ thể. Nếu family chứa q thì cả forward/reverse có optimum0 tại q; không suy mọi neural student chọn một mode."
+      },
+      {
+        "q": "Forward KL thường phù hợp khi nào?",
+        "opts": [
+          "Khi KL không đối xứng",
+          "Khi cần phủ teacher probabilities ở prefix đã chọn (có thể là teacher hoặc student prefix)",
+          "Khi không có teacher",
+          "Chỉ khi tokenizer khác nhau"
+        ],
+        "a": 1,
+        "exp": "Forward conditional KL có thể tính tại student prefixes. Mean-seeking là trực giác trong bài toán xấp xỉ bị giới hạn, không phải quy luật cho mọi LLM."
+      },
+      {
+        "q": "Vì sao có thể lấy mẫu câu từ S để ước lượng D(S‖T) hữu hạn?",
+        "opts": [
+          "S cho trọng số của từng câu trong tổng KL",
+          "Chỉ cần biết log S",
+          "Mọi câu đều có cùng trọng số",
+          "Mỗi log-ratio đều dương"
+        ],
+        "a": 0,
+        "exp": "Trung bình ln S(y) − ln T(y) trên các câu lấy đúng theo S ước lượng reverse KL. Đạo hàm còn phải tính đến việc S phụ thuộc tham số."
+      },
+      {
+        "q": "T(A)=0,8. X(A)=0,6 và Y(A)=0,95 trên hai kết quả A và B. Chỉ chọn giữa X và Y thì chiều nào chọn ai?",
+        "opts": [
+          "Cả hai chọn Y",
+          "Cả hai chọn X",
+          "Forward chọn X, reverse chọn Y",
+          "Forward chọn Y, reverse chọn X"
+        ],
+        "a": 2,
+        "exp": "Forward so 0,0915 với 0,1398. Reverse so 0,1046 với 0,0939. Mỗi chiều chọn giá trị nhỏ hơn."
+      },
+      {
+        "q": "T=(0,8 và 0,2), S=(1 và 0). Hai chiều KL bằng bao nhiêu?",
+        "opts": [
+          "Đều vô hạn",
+          "Forward bằng 0, reverse vô hạn",
+          "Đều bằng ln 1,25",
+          "Forward vô hạn, reverse bằng ln 1,25"
+        ],
+        "a": 3,
+        "exp": "Forward gặp 0,2 ln(0,2/0). Reverse chỉ có A đóng góp, với ln(1/0,8)."
+      },
+      {
+        "q": "Với t=0,8 cố định và u=σ(z) tiến về 0, đạo hàm reverse theo z ra sao?",
+        "opts": [
+          "Tiến về −0,8",
+          "Tiến về 0 dù loss vẫn dương",
+          "Tiến về âm vô hạn",
+          "Luôn bằng 1"
+        ],
+        "a": 1,
+        "exp": "Hệ số u(1−u) làm tích với hiệu logit tiến về 0. Loss tiến về ln 5."
+      },
+      {
+        "q": "Token đầu có forward KL 0,3681 nat. Nhánh A có forward KL 1,7578, nhánh B bằng 0. Lấy tiền tố từ S với S(A)=0,5. Tổng kỳ vọng hai bước là bao nhiêu nat?",
+        "opts": [
+          "1,9501",
+          "1,3897",
+          "1,2470",
+          "0,8789"
+        ],
+        "a": 2,
+        "exp": "Cộng 0,3681 với 0,5 × 1,7578. Trọng số nhánh lấy từ S, còn tổng bên trong mỗi tiền tố dùng T."
+      }
+    ]
   }
 ]

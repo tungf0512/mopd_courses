@@ -1,9 +1,9 @@
 {
-  "snapshot": "v5-rlhf-depth-2026-12-12",
+  "snapshot": "v5-kl-directions-2026-12-16",
   "navigation_entries": 272,
   "content_pages": 270,
   "quiz_lessons": 268,
-  "interactive_blocks": 282,
+  "interactive_blocks": 283,
   "unique_models": 65,
   "offline_rl_blocks": {
     "O1": 2,
@@ -78,7 +78,7 @@
     "masking": 2,
     "rtg": 1,
     "bradley": 4,
-    "kl_gradient": 5,
+    "kl_gradient": 6,
     "group": 3,
     "teacher_mix": 6,
     "interaction": 4
@@ -91,5 +91,5 @@
   "standalone_python_labs": 202,
   "preserved_original_blocks": true,
   "preserved_instructional_word_counts": true,
-  "scope_update": "RLHF HF1–HF7 depth stage follows World Models; framework panels and interactive model/ID counts unchanged, HF contextual lab lenses clarified."
+  "scope_update": "Chapter 4 adds a second lab comparing both KL values and logit gradients."
 }

@@ -2138,6 +2138,17 @@
         },
         "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
         "id": "kl-lab-1"
+      },
+      {
+        "model": "kl_gradient",
+        "insert_before": 43,
+        "boundary": {
+          "t": "h3",
+          "x": "Hai directions trên cùng một Bernoulli và cùng một biến học",
+          "idx": "4.12"
+        },
+        "lens": "Giữ teacher ở 0,80. Đặt student ở 0,60 rồi ghim kết quả. Đổi sang 0,95 và tìm checkpoint có loss nhỏ hơn ở từng chiều. Cuối cùng thử 0,01 để xem gradient nào gần 0 dù student còn rất xa teacher.",
+        "id": "kl-lab-2"
       }
     ]
   },
