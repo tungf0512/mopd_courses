@@ -21,7 +21,7 @@ Nếu mỗi prompt có tám rollouts, hãy tính score decoder trong mỗi promp
 
 Giả sử Y tốn chi phí để tính và C rẻ, cùng phụ thuộc seed X, với E[C]=μ_C đã biết. Thay Y bằng Y−b(C−μ_C). Với b cố định, kỳ vọng giữ nguyên. Khai triển bình phương cho variance dưới đây.
 
-$$operatorname{Var}(Y-bC)=operatorname{Var}(Y)+b^2operatorname{Var}(C)-2boperatorname{Cov}(Y,C),qquad b^*=rac{operatorname{Cov}(Y,C)}{operatorname{Var}(C)}.$$
+$$\operatorname{Var}(Y-bC)=\operatorname{Var}(Y)+b^2\operatorname{Var}(C)-2b\operatorname{Cov}(Y,C),\qquad b^*=\frac{\operatorname{Cov}(Y,C)}{\operatorname{Var}(C)}.$$
 
 Fixture: C Bernoulli fair, E noise=0, noise độc lập với C và Y=2+3C+noise. Dùng b=3 cho biến đã hiệu chỉnh là 3,5+noise. Nó bỏ variance 9×0,25=2,25 tạo bởi C, nhưng giữ variance của noise. Hệ số sai lớn có thể tăng variance. Nếu vừa fit b vừa dùng đúng một sample để đánh giá, lập luận kỳ vọng với b cố định không còn áp dụng trực tiếp. Dùng pilot độc lập để đóng băng b là cách dễ kiểm. [F3](lesson:g1-grad) khai thác ý tưởng tương tự khi trừ một baseline khỏi score estimator.
 
@@ -44,7 +44,7 @@ Prior Beta(α,β) có density tỉ lệ θ^(α−1)(1−θ)^(β−1). Nhân vớ
 
 Một mô hình plug-in với θ=1 dự đoán head tiếp theo chắc chắn. Bayesian predictive lấy trung bình xác suất theo posterior, cho P(H tiếp theo|D)=4/5. Hai heads tiếp theo có xác suất E[θ²]=4/6=2/3, lớn hơn (4/5)²=16/25. Tại θ cố định hai flips độc lập. Sau khi tích phân qua một θ chung chưa biết, chúng phụ thuộc. Nếu mỗi lần lại rút một θ độc lập từ posterior thì ta đang mô hình hóa một cơ chế khác.
 
-$$p(y_{mathrm{new}}mid D)=int p(y_{mathrm{new}}mid	heta),p(	hetamid D),d	heta.$$
+$$p(y_{\mathrm{new}}\mid D)=\int p(y_{\mathrm{new}}\mid\theta)\,p(\theta\mid D)\,d\theta.$$
 
 Đổi prior sang Beta(2,2) thì posterior Beta(5,2), MAP=(5−1)/(5+2−2)=4/5 và mean 5/7. Hai ước lượng điểm không giống nhau. MAP tối đa density theo một tọa độ, còn mean tối ưu squared error đối với θ trong mô hình này. Nếu đổi sang logit, density nhận thêm Jacobian nên mode có thể dời. Posterior predictive vẫn giữ nguyên khi đổi biến nhất quán trong integral. Độ nhạy prior lớn ở đây vì chỉ có ba observations.
 

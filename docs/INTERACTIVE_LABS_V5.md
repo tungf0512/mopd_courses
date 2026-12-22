@@ -73,3 +73,7 @@ Preview có mục tiêu trên **6 trang O1/O4/O9/S3/F6/GRPO**, ở desktop 1366�
 - `source_review.json`, `validation_notes.json`, `release_status.json`: nguồn, phạm vi kiểm tra và checksum snapshot.
 
 Khi sửa lời giảng ở insertion boundary, cập nhật guard sau khi kiểm lại placement. Khi thêm model mới, phải bổ sung pure calculation, metadata và mapping tương ứng; unknown model hoặc stale guard sẽ báo lỗi. Build không thực thi các phép tính tương tác hoặc Python labs.
+
+## Cập nhật 22/12/2026
+
+14 bài mới có thêm 14 khối, tổng cộng 298 khối trên 284 trang. Mọi khối có thanh kéo nay có thêm phần **Quét một tham số**. Chi tiết ở [ENRICHMENT_V5.md](ENRICHMENT_V5.md).

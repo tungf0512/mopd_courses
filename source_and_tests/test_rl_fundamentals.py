@@ -15,7 +15,11 @@ def test_new_fundamentals_content_and_math(page, viewport, pytestconfig, artifac
     for lesson in expected:
         go_to_lesson(page, lesson['id'])
         expect(page.locator('h2.lesson-title')).to_have_text(lesson['title'])
-        expect(page.locator('.quiz .q')).to_have_count(3)
+        # Later depth passes add questions, so compare with the registered lesson.
+        questions = page.evaluate("""id => LESSONS.find(l=>l.id===id).blocks
+            .filter(b=>b.t==='quiz').reduce((n,b)=>n+b.qs.length,0)""", lesson['id'])
+        assert questions >= 3
+        expect(page.locator('.quiz .q')).to_have_count(questions)
         # The code shown to learners must be the same code exercised by test_labs.py.
         code = page.evaluate("""id => LESSONS.find(l=>l.id===id).blocks
             .find(b=>b.t==='code').solution""", lesson['id'])
@@ -27,4 +31,4 @@ def test_new_fundamentals_content_and_math(page, viewport, pytestconfig, artifac
         if lesson['id'] == 'rl-actor-critic':
             name = 'desktop' if viewport['width'] > 640 else 'mobile'
             page.screenshot(path=str(artifacts_dir / f'v5-rl-foundations-{name}.png'))
-    assert page.evaluate('LEARNING_IDS.length') == 268
+    assert page.evaluate('LEARNING_IDS.length') == 282

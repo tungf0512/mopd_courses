@@ -2074,6 +2074,17 @@
         },
         "lens": "Giữ target p cố định rồi đổi model q. Phân biệt độ bất định của data với phần log-loss do model lệch target.",
         "id": "it-divergences-lab-1"
+      },
+      {
+        "model": "js_mixture",
+        "insert_before": 10,
+        "boundary": {
+          "t": "h3",
+          "x": "Vì sao JS hữu hạn ngay cả khi hai nguồn tách biệt?",
+          "idx": "IT5.3"
+        },
+        "lens": "Ghim kết quả khi hai nguồn tách biệt. Chọn “Nguồn P hiếm” và so JS với cận trên. Vì sao bạn vẫn đoán đúng nguồn dù JS giảm?",
+        "id": "it-divergences-lab-2"
       }
     ]
   },

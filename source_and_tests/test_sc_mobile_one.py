@@ -12,7 +12,10 @@ def test_rlcr_mobile(page, artifacts_dir):
     assert "nav-open" not in (page.locator("body").get_attribute("class") or "").split()
     expect(page.locator("h2.lesson-title")).to_contain_text("Collective Rewards")
     assert page.locator(".mathdeep").count() == 7
-    assert page.locator(".quiz .q").count() == 7
+    questions = page.evaluate("""() => LESSONS.find(l=>l.id==='mr15').blocks
+        .filter(b=>b.t==='quiz').reduce((n,b)=>n+b.qs.length,0)""")
+    assert questions >= 7
+    assert page.locator(".quiz .q").count() == questions
     slider = page.locator('.viz[data-viz="rlcr-advantage"] input[type="range"]').first
     old_value = slider.input_value()
     slider.focus()

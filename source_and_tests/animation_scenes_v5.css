@@ -1,0 +1,31 @@
+/* Animated scenes and parameter sweeps. Scoped to avoid altering existing widgets. */
+.anim{margin:28px 0;padding:22px;border:1px solid var(--line);border-left:4px solid var(--mimo);border-radius:14px;background:var(--surface);color:var(--text)}
+.anim .anim-kicker{font-size:12px;font-weight:700;color:var(--mimo);margin:0 0 8px}
+.anim h3{margin:0 0 10px;font-size:20px;color:var(--text);scroll-margin-top:85px}
+.anim .anim-lens{font-size:14px;line-height:1.75;margin:0 0 12px;color:var(--text)}
+.anim .anim-stage{display:block;width:100%;max-width:620px;height:auto;margin:12px auto;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-family:var(--f-body)}
+.anim .anim-cap{min-height:3.4em;max-width:620px;margin:8px auto;font-size:15px;line-height:1.7;color:var(--text);text-align:center}
+.anim .anim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:620px;margin:0 auto}
+.anim button,.anim select{font:13px/1.4 var(--f-body);color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px 12px;min-height:40px;max-width:100%}
+.anim button{cursor:pointer}.anim button:hover{border-color:var(--mimo)}.anim button:disabled{opacity:.45;cursor:default}
+.anim .anim-play{font-weight:700;min-width:104px;border-color:var(--mimo)}
+.anim input[type=range]{flex:1 1 110px;min-width:80px;min-height:32px;accent-color:var(--mimo)}
+.anim .anim-count{font:13px var(--f-mono);color:var(--text-dim);min-width:40px;text-align:center}
+.anim .anim-speed,.anim .anim-ctl label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-dim)}
+.anim .anim-ctl{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.anim .anim-guess{margin:10px 0;padding:10px 14px;background:var(--surface-2);border-radius:8px;font-size:14px;line-height:1.7}
+.anim .anim-guess summary{cursor:pointer;min-height:28px;color:var(--text)}
+.anim .anim-guess p{margin:8px 0 2px;color:var(--text)}
+.anim :focus-visible,.clab-sweep :focus-visible,.anim-jump button:focus-visible{outline:3px solid var(--halo);outline-offset:3px}
+.anim-jump{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.anim-jump strong{font-size:13px;margin-right:4px;color:var(--text)}
+.anim-jump button{font:13px/1.5 var(--f-body);border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.anim-jump button:hover{border-color:var(--mimo)}
+.clab .clab-sweep{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.clab .clab-sweep summary{cursor:pointer;min-height:32px;font-size:14px;font-weight:600;color:var(--text)}
+.clab .clab-sweep p{font-size:13px;line-height:1.7;margin:8px 0;color:var(--text)}
+.clab .clab-sweep svg{display:block;width:100%;max-width:560px;height:auto;margin:10px 0;background:var(--surface-2);border-radius:8px;cursor:crosshair}
+.clab .clab-sweep-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.clab .clab-sweep-bar label{flex:1 1 180px;min-width:0}
+.clab .clab-sweep-bar select{margin-top:6px}
+@media(max-width:480px){.anim{padding:16px 12px}.anim .anim-cap{font-size:14px;min-height:5.1em}.anim input[type=range]{order:5;flex-basis:100%}}

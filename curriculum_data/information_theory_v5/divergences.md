@@ -37,42 +37,70 @@ Khi so models sau tokenization/rendering, channel phải thật sự cùng một
 Lab dùng finite vectors để tính contributions, asymmetry, zero-support cases và TV/Pinsker quantities; không sample model hoặc chạy numerical experiment. Reference chưa chạy trong đợt cập nhật này. Hãy nêu distribution đứng trước, support, log base và outcome space trước khi diễn giải một con số KL, rồi kiểm bound đang nói absolute probability, relative probability hay expected reward.
 
 # it-divergences
-## Một divergence không chỉ có một tên gọi
-KL có nhiều tính chất hữu ích nhưng không phải lựa chọn duy nhất để so distributions. Total variation, Jensen–Shannon, Hellinger và các f-divergences nhấn mạnh khác biệt theo các cách khác nhau. Chọn metric/divergence phải đi cùng outcome space, support, normalization và mục tiêu optimization. Có symmetry hay boundedness không tự bảo đảm gradient tốt hơn hoặc model chất lượng cao hơn.
+## Nhìn một token có đoán được mô hình nào đã sinh nó?
+Cùng đọc một tiền tố, teacher P chọn từ “có” với xác suất 0,8, student Q chọn “có” với xác suất 0,2. Cả hai chỉ còn một lựa chọn khác là “không”. Tung đồng xu cân bằng để chọn mô hình, giấu tên mô hình rồi cho bạn xem từ nó sinh ra. Nếu thấy “có”, bạn nghiêng về mô hình nào? Bạn chắc đến đâu?
 
-Một họ f-divergence trên common positive support có dạng D_f(p||q)=Σ_i q_i f(p_i/q_i), với f convex,f(1)=0. Chọn f(u)=u logu cho KL(p||q); f(u)=−logu cho KL(q||p). Thêm một affine term c(u−1) vào f không đổi divergence giữa normalized distributions. Với zeros hoặc singular mass cần extension theo giới hạn, không lấy công thức positive-support rồi chia0 trực tiếp.
+**Jensen–Shannon divergence (JSD hay JS)** đo lượng thông tin trung bình mà kết quả tiết lộ về nguồn sinh. Hai nguồn có cùng phân phối thì xem token không giúp phân biệt chúng. Nếu mỗi nguồn chỉ sinh các token mà nguồn kia không bao giờ sinh, chỉ cần nhìn một token là biết nguồn. Cả hai trường hợp đều có thể xảy ra dù ta chưa biết đáp án nào đúng. Khi so sánh mô hình, hãy dùng cùng tiền tố và cùng tập kết quả có ý nghĩa tương ứng.
 
 ## Jensen–Shannon dùng một mixture trung gian
-Đặt m=λp+(1−λ)q,0<λ<1. Weighted JS là JS_λ=λD(p||m)+(1−λ)D(q||m). Nó cũng bằng H(m)−λH(p)−(1−λ)H(q) khi entropies hữu hạn. λ=1/2 cho symmetric JS; với λ khác1/2, hoán đổi p,q cần đổi cả λ↔1−λ mới giữ cùng expression.
+Gọi λ là xác suất chọn P, với 0 < λ < 1. Trước khi biết nguồn, xác suất thấy kết quả i là Mᵢ = λPᵢ + (1−λ)Qᵢ. Tính hai KL **cùng hướng về M**, rồi lấy trung bình theo xác suất chọn nguồn. Khi không ghi trọng số, bài này dùng λ = 1/2. Mọi phép tính dùng log tự nhiên trừ khi ghi rõ đơn vị bit.
 
-Chọn một latent index B có probabilitiesλ,1−λ rồi sample X từ p hoặc q theo B. Khi đó JS_λ=I(B;X): mức quan sát X giúp nhận biết component nào đã sinh nó. Từ đây thấy0≤JS_λ≤H(B). Với natural logs vàλ=1/2, upper bound là ln2; với base2, là1 bit. Joint distribution và prior mixture weights là một phần của interpretation.
+$$M=\lambda P+(1-\lambda)Q,\qquad \mathrm{JS}_\lambda(P,Q)=\lambda D_{\rm KL}(P\Vert M)+(1-\lambda)D_{\rm KL}(Q\Vert M)$$
 
-## Disjoint support vẫn có JS hữu hạn
-Lấy p=(1,0),q=(0,1). Hai chiều KL trực tiếp đều∞, nhưng m=(1/2,1/2), nên symmetric JS=ln2. Quan sát outcome xác định component B hoàn toàn, vì vậy mutual information đạt entropy của một fair bit. Đây là ví dụ bounded divergence có hành vi khác KL trên support không giao nhau.
+**Tính tay trước khi kéo thanh trượt.** Với đồng xu cân bằng, M(“có”) = 0,5 × 0,8 + 0,5 × 0,2 = 0,5. Tương tự, M(“không”) = 0,5. Đây là trung bình của các xác suất. Lấy trung bình logits rồi softmax thường cho một phân phối khác.
 
-JS symmetric không tự là một metric vì square-distance-like quantity chưa chắc thỏa triangle inequality. Square root của symmetric JS là metric trên probability distributions trong setting chuẩn được nguồn dẫn chứng minh. Cần phân biệt JS,√JS và normalization factor theo paper; dùng tên Jensen–Shannon distance mà không ghi công thức có thể giấu một căn hoặc hệ số.
+- Với P, ta có 0,8 ln(0,8/0,5) + 0,2 ln(0,2/0,5) ≈ 0,3760 − 0,1833 = 0,1927 nat. Một số hạng có thể âm dù tổng KL không âm.
+- Với Q, hai số hạng đổi chỗ nên tổng cũng bằng 0,1927 nat. Nhân mỗi tổng với 1/2 rồi cộng lại được **JS ≈ 0,1927 nat**, tương đương 0,2781 bit sau khi chia cho ln 2.
+- Nếu tính trực tiếp D(P‖Q) và D(Q‖P), cả hai cùng bằng 0,6 ln 4 ≈ 0,8318 nat. Trung bình hai KL trực tiếp vẫn là 0,8318. Sai khác nằm ngay ở mẫu số trong log.
 
-## Hellinger và chi-square cần conventions riêng
-Một convention squared Hellinger là H²(p,q)=1/2Σ(√p_i−√q_i)²=1−Σ√(p_iq_i),nằm trong[0,1] cho normalized distributions. Hellinger H=√H² là metric;còn squared form cần được gọi đúng. Hai point masses disjoint support cho H²=1,trong khi symmetric JS cho ln2 nếu dùng nats. Boundedness và units không cho phép thay hai số vào cùng coefficient mà coi objectives tương đương.
+**Kiểm tra bằng Bayes.** Trong 100 lượt, ta kỳ vọng 40 lượt P sinh “có” và 10 lượt Q sinh “có”. Vì vậy nếu thấy “có”, xác suất nguồn là P bằng 40/50 = 0,8. Nếu thấy “không”, xác suất ấy còn 0,2. Đoán theo nguồn có xác suất cao hơn cho độ chính xác kỳ vọng 80%. JS trả lời câu hỏi khác về mức giảm bất định trung bình, đo bằng bit hoặc nat.
 
-Pearson chi-square theo hướng p||q dùng χ²=Σ(p_i−q_i)²/q_i với extension cho zeros. Nó phạt relative differences theo denominator q và có thể lớn hoặc vô hạn,khác bound hữu hạn của JS/Hellinger. Local KL xấp xỉ một nửa chi-square trong regular interior regime phù hợp,không nói hai objectives bằng nhau ở mọi distance. Khi đọc một paper,ghi cả công thức,factor một nửa và argument order trước khi suy từ tên divergence sang gradient hay metric properties.
+## Vì sao JS hữu hạn ngay cả khi hai nguồn tách biệt?
+Vì Mᵢ ≥ λPᵢ, tại mọi vị trí Pᵢ > 0 ta có Pᵢ/Mᵢ ≤ 1/λ. Lấy log rồi lấy trung bình theo P cho D(P‖M) ≤ −ln λ. Làm tương tự với Q cho D(Q‖M) ≤ −ln(1−λ). Khi cả hai xác suất bằng 0, bỏ qua vị trí đó trong tổng. Ta không cần cộng một lượng nhỏ vào mọi token để tránh chia cho 0.
 
-## Weighted JS không có endpoint KL nếu thiếu scale
-Với positive common support, khi λ→0,mixture m→q và JS_λ→0. Nhưng JS_λ/λ→D(p||q) trong finite regular setting ấy. Tương tự khi λ→1, JS_λ/(1−λ)→D(q||p). Vì vậy câu JS nội suy giữa hai chiều KL cần nêu parameter convention và scale/limit; unscaled JS tại endpoints không tự bằng một KL khác0.
+$$0\leq \mathrm{JS}_\lambda(P,Q)\leq h(\lambda)=-\lambda\ln\lambda-(1-\lambda)\ln(1-\lambda)$$
 
-Trong distillation, sources có thể chọn generalized JS hoặc parameterization khác. Hãy theo mixture definition, coefficient và argument order cụ thể. Một optimizer với fixed learning rate còn bị ảnh hưởng bởi overall loss scale, dù global minimizer không đổi khi nhân một positive constant. [KD3](lesson:kd-mixtures) giải arithmetic/geometric teacher pooling, một quyết định khác với divergence dùng để match target.
+Với trọng số bên trong khoảng (0,1), cận dưới đạt được khi và chỉ khi P = Q. Cận trên đạt được khi hai tập kết quả có xác suất dương không giao nhau. Chẳng hạn P = (1, 0) và Q = (0, 1) khiến cả hai KL trực tiếp vô hạn. Khi trộn đều, mỗi nguồn chỉ đóng góp tại một vị trí có Mᵢ = 1/2, nên JS = ln 2 nat = 1 bit.
 
-## Local KL và Fisher geometry
-Với một distribution p có mọi p_i>0,perturb δ sao choΣδ_i=0 vàδ đủ nhỏ để p+δ còn dương. Taylor expansion cho D(p||p+δ)=1/2Σδ_i²/p_i+terms bậc cao hơn; chiều ngược có cùng leading quadratic. Những thay đổi ở coordinate có p_i nhỏ được cân mạnh hơn, nên Euclidean distance của probabilities chưa phản ánh cùng geometry.
+Thử giữ nguyên hai nguồn tách biệt và giảm λ xuống 0,1. Ta vẫn nhận ra nguồn chính xác sau khi xem token, nhưng JS chỉ còn h(0,1) ≈ 0,3251 nat. Ngay từ trước khi xem, ta đã biết Q được chọn tới 90% số lượt. Để so mức bất đồng qua nhiều lần đo, cần báo cả trọng số. Hoán đổi P và Q giữ nguyên kết quả nếu cũng đổi λ thành 1−λ. Khi λ = 1/2, JS đối xứng ngay cả khi giữ nguyên λ.
 
-Với regular parametric family p_θ, common support và differentiability/integrability phù hợp, local KL có leading form1/2 ΔθᵀF(θ)Δθ, trong đó F=E[score scoreᵀ] là Fisher information. Với Bernoulli parameterθ∈(0,1),F=1/[θ(1−θ)]. Tạiθ=1/2, đổi nhỏδ cho KL xấp xỉ2δ². Đây là local approximation, không dùng ở support boundary hoặc thay đổi lớn như một identity exact.
+## Từ entropy đến khoảng cách và họ f-divergence
+**Vì sao gọi là Jensen–Shannon?** Khai triển hai KL thành các tổng log. Hệ số của −ln Mᵢ là λPᵢ + (1−λ)Qᵢ, đúng bằng Mᵢ. Gom các hạng còn lại cho công thức sau trên từ vựng hữu hạn.
 
-Fisher matrix có thể singular nếu parameterization dư thừa. Với softmax logits,cộng cùng một constant vào mọi logits không đổi distribution,nên hướng ấy có local information bằng0. Muốn dùng inverse Fisher cần xử lý redundancy hoặc một regularization được khai báo;không giả định mọi model cho positive definite matrix chỉ từ tên Fisher.
+$$\mathrm{JS}_\lambda(P,Q)=H(M)-\lambda H(P)-(1-\lambda)H(Q)=H(X)-H(X\mid B)=I(B;X)$$
 
-## Không phải mọi divergence có cùng quadratic
-Với f twice differentiable tại1,f-divergence regular có local term f''(1)/2·Σδ_i²/p_i theo convention tương ứng. Hệ số phụ thuộc normalization. Total variation dùng absolute values nên không có cùng smooth quadratic expansion tại equality. Một claim mọi divergence giống nhau khi gần nhau là quá rộng; cần smoothness, common support và scale assumptions.
+Ở đây B là biến chọn nguồn, X là token. H(M) là độ bất định khi giấu tên nguồn. Khi biết nguồn, độ bất định còn lại trung bình là λH(P)+(1−λ)H(Q). Hiệu chính là thông tin tương hỗ trong [IT2](lesson:it-dependence). Đây cũng là độ chênh trong bất đẳng thức Jensen cho hàm entropy Shannon lõm. Ở ví dụ đầu, 1 − 0,7219 = 0,2781 bit. Nếu hai nguồn đều tung đồng xu cân bằng, entropy hỗn hợp vẫn là 1 bit nhưng JS bằng 0.
 
-Fisher geometry cũng chưa biến một KL penalty thành hard trust-region guarantee khi dùng finite optimizer steps hoặc sampled estimates. [PG1](lesson:pg-surrogate)/[PG2](lesson:pg-clipping) nêu local surrogate và clipping limits. Lab tính JS,mixture information và finite Bernoulli KL/quadratic values, không chạy optimizer hoặc chứng minh metric theorem bằng test. Reference chưa được thực thi trong cập nhật này; mục tiêu là biết điều kiện nào làm phép so sánh có nghĩa.
+**Divergence và distance.** Xét ba phân phối A = (1, 0), B = (0,5 và 0,5), C = (0, 1). Dùng trọng số đều và log cơ số 2, JS(A,C) = 1 trong khi JS(A,B) = JS(B,C) ≈ 0,3113. Vì 1 > 0,6226, JS vi phạm bất đẳng thức tam giác. Căn bậc hai của JS đối xứng là một metric. Trong ví dụ này hai đoạn ngắn có tổng độ dài khoảng 1,116. Đây là minh họa cho kết quả tổng quát của Endres và Schindelin.
+
+Hàm [SciPy jensenshannon](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html) trả về căn bậc hai ấy. Với base=2, cặp A và B cho khoảng 0,558. Bình phương kết quả để lấy JS theo bit. Khi kiểm tra code, tránh chỉ thử hai phân phối giống hệt hoặc hai nguồn tách biệt ở cơ số 2 vì cả 0 và 1 đều bằng căn của chính nó.
+
+Một họ rộng hơn là f-divergence. Trên tập hữu hạn với mọi xác suất dương, đặt D_f(P‖Q) = Σᵢ Qᵢ f(Pᵢ/Qᵢ), với f lồi và f(1)=0. Chọn f(u)=u ln u cho KL thuận theo thứ tự P‖Q, còn f(u)=−ln u cho chiều ngược. Thêm c(u−1) vào f không đổi tổng vì hai phân phối đều chuẩn hóa. Với JS đều, thay Mᵢ=(Pᵢ+Qᵢ)/2 vào định nghĩa rồi đặt u=Pᵢ/Qᵢ cho hàm sau.
+
+$$f(u)=\tfrac12 u\ln\frac{2u}{1+u}+\tfrac12\ln\frac{2}{1+u}$$
+
+Tại xác suất bằng 0, dùng giới hạn phù hợp hoặc tính JS qua M. Các lựa chọn khác có quy ước riêng. Bình phương Hellinger thường được định nghĩa là ½Σᵢ(√Pᵢ−√Qᵢ)² = 1−Σᵢ√(PᵢQᵢ), nằm trong [0,1]. Pearson χ²(P‖Q)=Σᵢ(Pᵢ−Qᵢ)²/Qᵢ đặt trọng số lớn lên sai lệch ở nơi Qᵢ nhỏ và có thể vô hạn khi Qᵢ bằng 0 còn Pᵢ dương.
+
+## Nối Jensen–Shannon với forward KL và reverse KL
+Đặt P là teacher cố định và Q là student. Khi λ rất nhỏ, M gần Q. Trên từ vựng hữu hạn với mọi xác suất dương, D(P‖M) tiến về D(P‖Q), còn D(Q‖M) giảm theo bậc hai của λ vì M dịch khỏi Q một lượng tỉ lệ với λ. Do đó **JS_λ/λ tiến về forward KL**. Đổi vai hai nguồn cho **JS_λ/(1−λ) tiến về reverse KL** khi λ tiến về 1. Bản thân JS chưa chia tiến về 0 ở cả hai đầu do cận h(λ).
+
+Nếu đọc công thức JS_λ/[λ(1−λ)], bạn sẽ thấy hai giới hạn KL trên trong cùng một biểu thức. Ở λ=1/2 biểu thức này bằng bốn lần JS thông thường. Khi so loss hoặc gradient giữa các công trình, hãy kiểm tra tác giả đặt hệ số vào nguồn nào và có chia cho tích trọng số hay không. Với hai nguồn tách biệt, JS_λ=h(λ) nên h(λ)/λ tăng không bị chặn khi λ tiến về 0. Điều kiện về xác suất dương quan trọng ở đây.
+
+**Gradient khi chưng cất.** Xét một tiền tố cố định, Q=softmax(z) và dùng log tự nhiên. Khi Qᵢ thay đổi, Mᵢ cũng thay đổi. Lấy đạo hàm biểu thức entropy theo Qᵢ cho (1−λ)[−ln Mᵢ−1+ln Qᵢ+1]. Qua đạo hàm softmax, ta được
+
+$$\frac{\partial\,\mathrm{JS}_\lambda}{\partial z_j}=(1-\lambda)Q_j\left[\ln\frac{Q_j}{M_j}-D_{\rm KL}(Q\Vert M)\right].$$
+
+Với P(“có”)=0,8, Q(“có”)=0,2 và λ=1/2, đạo hàm theo logit “có” là 0,1 × [ln(0,4) − 0,1927] ≈ −0,1109. Một bước giảm gradient sẽ tăng logit đó nếu giữ các logit khác cố định. Khi Qⱼ tiến về 0 còn Pⱼ dương, tích Qⱼ ln Qⱼ tiến về 0. Vì vậy JS bị chặn vẫn có thể cho tín hiệu rất nhỏ ở một token student gần như bỏ quên. So sánh với đạo hàm forward KL là Qⱼ−Pⱼ trong [Chương 4](lesson:kl).
+
+**Khi sinh cả câu**, trộn hai mô hình một lần ở đầu câu khác với tung lại đồng xu ở từng token. Nếu ban đầu chọn đều và đã thấy “có”, xác suất nguồn là P tăng lên 0,8 trong ví dụ mở bài. Phân phối token thứ hai của hỗn hợp câu tại tiền tố ấy phải trộn theo 80/20. Điều này theo ngay từ Bayes. Quy tắc dây chuyền cho I(B với cả câu) cộng thông tin từng token có điều kiện trên tiền tố, với tiền tố lấy theo hỗn hợp câu và trọng số nguồn cập nhật theo tiền tố. Cộng JS 50/50 ở các tiền tố do student sinh thường cho một mục tiêu khác. Xem [IT8](lesson:it-sequences) để đối chiếu cách lấy trung bình.
+
+## Xấp xỉ cục bộ bằng thông tin Fisher
+Giả sử P cố định, mọi Pᵢ dương, Q=P+δ với tổng δᵢ bằng 0 và từng thay đổi đủ nhỏ so với Pᵢ. Khi khai triển log quanh 1, các hạng tuyến tính triệt tiêu do chuẩn hóa. Cả hai chiều KL có hạng đầu khác 0 là ½Σᵢδᵢ²/Pᵢ. Với JS đều, M nằm giữa P và Q nên mỗi độ lệch chỉ bằng một nửa. Bình phương độ lệch cho **JS ≈ ⅛Σᵢδᵢ²/Pᵢ**, gần bằng một phần tư KL. Với trọng số bất kỳ cố định, hệ số là λ(1−λ)/2.
+
+Với phân phối Bernoulli có xác suất θ, thông tin Fisher là 1/[θ(1−θ)]. Tại θ=0,5, thay đổi xác suất thêm 0,01 cho KL xấp xỉ 0,0002 nat và JS đều xấp xỉ 0,00005 nat. Ở biên hoặc khi thay đổi lớn, hãy tính trực tiếp. Với họ tham số trơn có tập hỗ trợ chung và đủ điều kiện đổi đạo hàm với kỳ vọng, dạng bậc hai của KL là ½ΔθᵀFΔθ, trong đó F là kỳ vọng tích ngoài của gradient log xác suất. F có thể suy biến, chẳng hạn khi cộng cùng một hằng số vào mọi logit softmax.
+
+## Khi nào hai phép đo gần nhau?
+Nếu f khả vi hai lần quanh 1, hệ số bậc hai của f-divergence là f″(1)/2 theo quy ước trên. Total variation bằng ½Σᵢ|δᵢ| nên thay đổi tuyến tính theo độ lớn của bước. Khi đọc kết quả, hãy kiểm tra cơ số log, phép lấy căn, trọng số trộn và kích thước bước trước khi so các con số. [PG1](lesson:pg-surrogate) và [PG2](lesson:pg-clipping) giải thích giới hạn của xấp xỉ cục bộ khi cập nhật policy.
 
 # it-variational
 ## Từ log-partition đến một bài toán trên distributions

@@ -1,0 +1,30 @@
+{
+  "snapshot": "v5-enrichment-2026-12-22",
+  "new_lessons": [
+    "mc-hard-targets",
+    "st-testing-bootstrap",
+    "lm-training-dynamics",
+    "lm-objective-variants",
+    "pe-context-extension",
+    "po-loss-map",
+    "po-online-iterative",
+    "paper-skew-kl",
+    "cs-report-reconstruction",
+    "ne-stage-selection",
+    "ds-weight-sync",
+    "sy-decision-analysis",
+    "d-masked-sampling",
+    "rlvr-escape-dynamics"
+  ],
+  "deepened_existing_lessons": 47,
+  "additional_quiz_questions": 131,
+  "animation_scenes": 91,
+  "animation_blocks": 373,
+  "navigation_entries": 286,
+  "content_pages": 284,
+  "quiz_lessons": 282,
+  "embedded_python_examples": 338,
+  "embedded_gpu_scripts": 28,
+  "interactive_blocks": 298,
+  "standalone_python_labs": 217
+}

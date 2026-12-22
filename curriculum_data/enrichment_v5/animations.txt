@@ -1,0 +1,285 @@
+# lesson-id | cảnh[,cảnh thứ hai] | câu gắn cảnh với bài
+roadmap | spacing | Lộ trình 24 tháng chỉ có ích nếu kiến thức tháng đầu còn lại ở tháng cuối. Xem lịch ôn làm đổi đường quên thế nào.
+learning-science | recall,spacing | Bước Feynman bắt đầu bằng gấp trang lại. Quan sát lỗ hổng hiện ra ở đâu.
+learning-science-lab | spacing,recall | So ba lịch ôn trên cùng một mô hình quên đơn giản.
+resources | recall | Dùng bộ câu hỏi phỏng vấn như một lần tự nhớ lại, không phải thêm một tài liệu để đọc.
+sys-accounting | memstack | Đếm từng phần bộ nhớ của mô hình 7 tỉ tham số, rồi đổi sang LoRA hoặc chỉ suy luận.
+sys-inference | kvcache,spec | Hai cách tăng tốc trong bài: không tính lại vị trí cũ, và viết nháp trước nhiều token.
+kv-lifecycle | kvcache | Mỗi hàng là một bước decode. Tắt cache để thấy phần việc bị lặp.
+kv-layout | kvcache | Các ô xanh là phần phải giữ trong bộ nhớ. Bài này hỏi nên xếp chúng ở đâu.
+kv-validity | versions | Khi trọng số đổi giữa câu, cache của phiên bản cũ không còn khớp với phiên bản mới.
+sys-precision | numerics | Theo dõi một cập nhật nhỏ biến mất vì nằm giữa hai nấc số.
+sys-parallel | allreduce | Bốn GPU cộng gradient mà không cần gửi hết về một máy.
+sys-scaling | scaling | Trên thang log, mỗi lần gấp 10 compute lấy đi cùng một tỉ lệ loss.
+dpo-objective | prefloss,btpair | Bradley–Terry đổi chênh lệch điểm thành xác suất thắng. DPO đẩy chính độ chênh ấy.
+dpo-gradients | prefloss | Lực đẩy yếu dần khi câu thắng đã hơn xa. Chú ý mũi tên ngắn lại.
+dpo-contracts | shift | DPO cộng log-probability của đúng các token trả lời. Lệch một ô là sai cả điểm số.
+dpo-coverage | ood | Dữ liệu cặp chỉ phủ một phần. Ngoài vùng đó, mô hình có thể đi đâu cũng không bị sửa.
+dpo-noise-evaluation | btpair | Nhãn trái ngược làm điểm số dao động. Xem trận bất ngờ chỉnh điểm mạnh thế nào.
+sys-dpo | prefloss | Tổng quan DPO bằng một quả bóng lăn trên đường loss.
+ipo-objective | prefloss | Chọn IPO: quả bóng dừng ở đích hữu hạn thay vì lăn mãi.
+ipo-estimation | prefloss | Bắt đầu từ h = 3, IPO kéo ngược về đích. Đích đó chính là 1/(2τ) trong bài.
+simpo-objective | prefloss | Chọn SimPO: biên γ dời đường loss sang phải, nên cặp đã đúng vẫn còn bị đẩy.
+simpo-contracts | shift | Trước khi lấy trung bình theo độ dài, phải biết chính xác những token nào được tính.
+kto-objective | kto | KTO nhận từng nhãn rời. So lực kéo của câu thích và câu không thích.
+kto-reference | kto | Mốc quyết định chỗ đường cong dốc nhất. Quan sát lực giảm khi đi xa mốc.
+math-dist | cdfsample | Mọi phân phối rời rạc đều có thể lấy mẫu bằng một thanh dài 1.
+math-ineq | runmean,jensen | Dải ±2 sai số chuẩn thu hẹp dần. Các bất đẳng thức cho cận khi không biết chính xác dải này.
+math-markov | mcmc | Đi bộ giữa ba trạng thái và đếm. Tỉ lệ lượt ghé tiến về phân phối dừng.
+math-puzzle | bayesgrid | Nhiều câu đố phỏng vấn sai ở chỗ quên tỉ lệ nền. Đếm ô thay vì nhớ công thức.
+lab-b300 | memstack | Trước khi chạy bài kiểm tra đầu tiên, ước lượng phần nào sẽ chiếm bộ nhớ GPU.
+pt-tensor | broadcast | Lỗi shape nguy hiểm nhất là lỗi không báo. Đổi shape của nhãn để thấy.
+pt-train | backprop,descent | Forward, backward rồi cập nhật: ba pha của một vòng huấn luyện.
+pt-perf | numerics,memstack | bf16 nhanh và gọn nhưng nấc số thưa hơn FP32.
+pt-dist | allreduce,gantt | DDP cộng gradient giữa các GPU sau mỗi backward.
+n-ml | descent | Mọi mô hình trong bài đều học bằng cách đi xuống dốc của loss.
+n-dl | backprop,residual | Một nơ-ron cũng dùng đúng quy tắc này. Mạng sâu chỉ lặp lại nhiều lần.
+n-moe | route | Router tốt phải vừa đúng chuyên gia vừa không dồn hết vào một chỗ.
+n-diff | denoise | Theo dõi 46 điểm đi từ nhiễu về hai cụm dữ liệu.
+n-llm | shift,attn | Hai ý cốt lõi của một GPT nhỏ: nhãn là token kế tiếp, và chỉ được nhìn phía trước.
+n-reason | escape,groupadv | Đoạn đầu của RL cho suy luận thường nằm ngang. Xem điều gì phá vỡ nó.
+fw-mldl | kmeans | Vài dòng scikit-learn chạy đúng vòng lặp này ở bên trong.
+fw-rl | rlloop | Hàm step của Gymnasium chính là một vòng trong hình.
+fw-post | groupadv,opdloop | GRPO trong TRL và verl đều dựa trên phép so với trung bình nhóm.
+foundations | rlloop,klfit | Hai hình cần nhớ trước khi học post-training: vòng thưởng và khoảng cách giữa hai phân phối.
+g1-prob | runmean | Monte Carlo là lấy trung bình. Chú ý dải sai số co lại chậm dần.
+pb-events | bayesgrid | Bayes bằng cách đếm ô: đổi tỉ lệ nền và xem kết luận đổi theo.
+pb-moments | runmean,importance | Luật số lớn trong hình thứ nhất, importance sampling trong hình thứ hai.
+pb-density | cdfsample | CDF đổi số ngẫu nhiên đều thành mẫu của một phân phối bất kỳ.
+mc-design | ci | Cùng số mẫu nhưng thiết kế tốt hơn cho khoảng ngắn hơn. Đổi số câu để thấy độ rộng đổi.
+mc-hard-targets | mcmc,importance | Hai trong bốn cách của bài: đi bộ giữa trạng thái, và cân lại mẫu lệch.
+g1-info | codelen | Entropy là độ dài mã trung bình tốt nhất. Dựng cây mã cho bốn từ.
+it-coding | codelen | Mỗi nhánh tốn một bit. Từ hay gặp được đặt gần gốc.
+it-dependence | mutual | Đổi mức phụ thuộc giữa X và Y rồi xem phần chưa biết còn lại.
+it-logloss | codelen | Cross-entropy là độ dài mã khi dùng cây được dựng cho phân phối sai.
+it-relative-entropy | klfit | Đổi chiều KL và xem quả đồi chọn phủ hết hay chọn một đỉnh.
+it-divergences | jsmix | Hỗn hợp màu tím nằm giữa hai phân phối nên không bao giờ chia cho 0.
+it-variational | klfit,jensen | Suy luận biến phân dùng reverse KL. Cận ELBO đến từ khoảng hở của hàm log.
+it-continuous | numerics | Entropy của số thực chỉ có nghĩa khi nói độ mịn của nấc.
+it-sequences | tokentree | Xác suất cả câu là tích theo đường đi, nên log-probability cộng lại.
+it-measurement | runmean | Entropy đo từ mẫu cũng là một trung bình có nhiễu.
+st-likelihood | belief | Mỗi quan sát nhân likelihood vào niềm tin rồi chia lại.
+st-testing-bootstrap | permute,ci | Liệt kê đủ 16 cách gán dấu từ ví dụ trong bài.
+g1-grad | pgstep | Score function chỉ dùng hành động đã thử và kết quả của nó.
+g1-optim | descent,ravine | Learning rate quyết định đi đều, nhảy qua lại hay phân kỳ.
+opt-dynamics | ravine | So gradient descent với momentum trên cùng một thung lũng.
+opt-adaptive | ravine | Chọn “chia theo độ cong từng trục” để thấy ý tưởng của phép chia theo √v.
+opt-training-step | lrsched,allreduce | Lịch learning rate và phép cộng giữa máy đều nằm trong một bước huấn luyện.
+g1-backprop | backprop | Số đi tới, gradient đi về trên mạng nhỏ nhất.
+bp-graph | backprop | Mỗi mũi tên hồng là một phép nhân với đạo hàm cục bộ.
+bp-tensor | broadcast | Muốn viết backward đúng, trước hết phải biết phép nào đã mở rộng shape.
+bp-autograd | backprop | Đổi nhãn để sai số bằng 0 rồi xem mọi gradient biến mất.
+nm-statistics | norm | Nhân hoặc cộng chung vào đầu vào rồi xem đầu ra có đổi không.
+nm-backward | norm | Hai phép xóa trong hình là lý do gradient có tổng bằng 0 và vuông góc với x.
+nm-initialization | residual | So ba cách khởi tạo nhánh khi mạng sâu dần.
+g1-attn | attn | Một query đi qua bốn việc: chấm điểm, che, chia lại, trộn.
+at-operator | attn | Đổi mặt nạ và kiểm tra trọng số còn lại vẫn cộng thành 1.
+at-heads | heads | Đúng ví dụ q, k, k′ trong bài: cùng tổng điểm, khác cách chọn.
+at-streaming | attn | FlashAttention tính đúng các trọng số này nhưng chia thành khối nhỏ.
+g1-block | block,rope | Theo dòng chính từ trái sang phải và đếm số lần cộng.
+pe-families | rope | Quan sát điều RoPE giữ nguyên khi cả hai token cùng dời đi.
+pe-rotary | rope,clocks | Hai kim nhanh và chậm mang thông tin khoảng cách khác nhau.
+pe-context-extension | clocks | So bốn lựa chọn và xem kim thứ tư có vượt vùng xanh không.
+tf-architectures | block,attn | Encoder và decoder dùng cùng khối này, khác nhau ở mặt nạ và cross-attention.
+tf-attention-backward | attn | Trọng số quá gần 0 hoặc 1 thì gần như không còn gradient để sửa.
+tf-block-geometry | block,residual | Vì mỗi khối chỉ cộng thêm, Jacobian luôn chứa ma trận đơn vị.
+g1-sampling | cdfsample,truncate | Từ xác suất tới một token cụ thể, rồi cắt bớt phần đuôi.
+mt-stage-objectives | forget | Mỗi giai đoạn nâng một kỹ năng và có thể bào mòn kỹ năng khác.
+mt-data-mixtures | mixture | So tỉ lệ theo câu và theo token khi độ dài hai nguồn khác nhau.
+mt-continuation-retention | forget,lrsched | Theo dõi đỉnh của kỹ năng cũ trong khi học kỹ năng mới.
+mt-long-context | sepctx,packing | Đổi vị trí của câu cần tìm. Đừng chỉ báo trung bình.
+mt-reasoning-data | verify,textpipe | Dữ liệu suy luận phải qua bộ kiểm tra. Xem cách so chuỗi thô loại nhầm câu đúng.
+mt-evaluation | factorial | Muốn nói mid-training có tác dụng, cần đủ bốn ô chứ không chỉ hai.
+sd-sequences | tokentree | Mỗi đường từ gốc tới lá là một câu hoàn chỉnh với xác suất riêng.
+sd-categorical | cdfsample | Sáu số ngẫu nhiên, sáu lần chọn. Đổi temperature nhưng giữ nguyên các số ngẫu nhiên.
+sd-transforms | truncate | Ba quy tắc cắt trên cùng một phân phối giữ số token khác nhau.
+sd-search | beam | Greedy bỏ nhánh 0,4 quá sớm. Đổi sang beam 2 để so.
+sd-constraints | truncate | Mặt nạ cú pháp cũng là một phép cắt rồi chia lại, chỉ khác tiêu chí giữ.
+sd-decisions | bestofn | Chọn câu điểm cao nhất trong N câu. Để ý lợi ích giảm dần.
+sd-speculation | spec | Đổi vị trí bị từ chối và đếm số token thu được trong một lượt lớn.
+sd-protocol | cdfsample | Muốn tái lập kết quả, phải ghi cả phân phối lẫn các số ngẫu nhiên.
+lm-corpus | textpipe,mixture | Theo dõi 100 phần dữ liệu qua từng tầng lọc.
+lm-likelihood-eval | tokentree | Perplexity lấy log của các con số trên đường đi rồi tính trung bình.
+lm-training-dynamics | lrsched | So ba lịch trên cùng một parabol có nhiễu.
+lm-objective-variants | fim | Ba mảnh code đổi chỗ, còn mô hình vẫn viết từ trái sang phải.
+b-linalg | projection,svd | Hai phép quan trọng nhất trong bài: chiếu vuông góc và giữ vài lớp mạnh nhất.
+la-spaces | projection | Đường xám là không gian con. Phần dư là phần nó không với tới.
+la-projection | projection | Bình phương tối thiểu chính là hạ vuông góc. Kiểm tra bằng Pythagoras.
+la-spectrum | svd | Cộng dần từng lớp và đọc năng lượng đã giữ.
+b-token | bpe,contrast | Văn bản thành token, rồi token thành điểm trong không gian.
+tk-text | bpe | Trước khi ghép, văn bản phải được tách thành những đơn vị nhỏ nhất nào?
+tk-bpe | bpe | Mỗi lần ghép làm chuỗi ngắn đi. Kiểm tra số token ở lề phải.
+tk-unigram | tokentree | Nhiều cách tách cùng một từ tạo thành nhiều đường. Unigram chọn đường xác suất cao nhất.
+em-lookup | contrast | Mỗi token là một mũi tên. Gradient chỉ xoay những mũi tên có mặt trong batch.
+em-objectives | contrast | Cặp hay đi cùng được kéo gần, mẫu âm bị đẩy xa.
+em-sentence | contrast | Hạ temperature để thấy lực dồn vào câu sai ở gần nhất.
+b-general | ci | Điểm trên một tập nhỏ có thể lệch xa. Xem 20 lần làm lại.
+b-sft | shift,memstack | SFT chỉ tính loss trên câu trả lời. LoRA giảm phần bộ nhớ phải huấn luyện.
+sft-objective | shift | Theo dõi nhãn lùi một ô và phần prompt bị che đi.
+sft-data | shift | Quên tính loss ở token kết thúc thì mô hình không học cách dừng.
+sft-packing | packing | So số ô trống khi độn riêng và khi ghép.
+sft-adapters | memstack,svd | Chọn LoRA để so bộ nhớ. Hình thứ hai cho thấy hạng thấp giữ được gì.
+b-moe | route | Cùng 12 token, hai router, hai mức tải khác hẳn.
+b-reward | goodhart | Đường cam vẫn tăng khi đường xanh đã quay đầu.
+b-calculus | backprop,ravine | Quy tắc dây chuyền trong hình một, độ cong khác nhau theo hướng trong hình hai.
+ca-limits | secant | Thu nhỏ h và đọc độ dốc tiến về giới hạn.
+ca-curvature | ravine | Hai độ cong 1 và 0,1 trên cùng một mặt loss.
+ca-expectations | pgstep | Score function là cách lấy đạo hàm khi không thể đi xuyên qua mẫu.
+cl-kmeans | kmeans | Hai việc luân phiên: chọn tâm gần nhất, dời tâm về trung bình.
+cl-em | kmeans | EM giống k-means nhưng mỗi điểm thuộc nhiều cụm với các tỉ lệ khác nhau.
+cl-hmm | hmm | Giữ một đường tốt nhất tới mỗi trạng thái rồi lần ngược lại.
+rl-basics | rlloop | Đếm số lần nhận thưởng 0 trước khi có điểm.
+rl-value | valuegrid | Màu xanh lan từ ô đích. Ô càng xa càng nhạt.
+rl-pg | pgstep | Hành động được thưởng tăng, các hành động khác phải giảm.
+rl-ppo | ppoclip,importance | Tỉ số mới/cũ vừa sửa mẫu lệch vừa là thứ bị PPO giới hạn.
+rl-bandits | bandit | Chiến lược tham lam mắc kẹt với máy 1. Đổi sang chiến lược có thưởng thăm dò.
+rl-dp | valuegrid | Mỗi lượt value iteration đẩy thông tin đi thêm một ô.
+rl-td | gae | TD dùng bất ngờ một bước, Monte Carlo dùng tất cả. λ nằm ở giữa.
+rl-control | valuegrid | Q-learning học bản đồ này từ trải nghiệm thay vì từ mô hình có sẵn.
+rl-dqn | ood | Lấy max trên các ước lượng có nhiễu dễ chọn đúng chỗ bị đoán quá cao.
+rl-actor-critic | gae | Đổi λ và xem các bất ngờ ở xa được tính bao nhiêu.
+rl-continuous | entropyc | SAC thưởng thêm cho sự đa dạng để policy không co lại quá sớm.
+rl-pomdp | belief | Agent không thấy trạng thái, chỉ có niềm tin được cập nhật.
+rl-shaping | credit | Thưởng ở cuối phạt mọi bước. Thưởng theo bước cần thiết kế để không đổi bài toán.
+rl-evaluation | importance,ci | Đánh giá policy mới bằng dữ liệu của policy cũ cần trọng số.
+rl-model-based | rollouterr | Mô hình học được sai một chút, và sai số lớn dần khi tưởng tượng xa.
+rl-average-reward | valuegrid | Bài toán không có điểm kết thúc: đổi discount và xem giá trị lan xa hay gần.
+rl-constraints-risk | pareto | Hệ số phạt chọn một điểm trên đường biên giữa hữu ích và vi phạm.
+orl-intro | ood | Critic đoán cao ở nơi không có dữ liệu và policy leo tới đó.
+orl-bc | ood | Bắt chước giữ policy ở vùng có chấm xám.
+orl-cql | ood | Chọn “phạt vùng lạ” để thấy critic thận trọng giữ policy lại.
+orl-iql | ood | IQL chỉ học từ các hành động có trong dữ liệu nên không cần hỏi critic ở vùng hồng.
+orl-seem | ood | Khi critic tự bootstrap từ vùng lạ, giá trị có thể tăng mãi.
+orl-data | mixture | Cân lại dữ liệu là đổi tỉ lệ các quỹ đạo được nhìn thấy.
+orl-policy-constraints | trust,ood | Giới hạn khoảng cách tới policy tạo dữ liệu bằng KL.
+orl-model-based | rollouterr | Rollout ngắn giữ mô hình gần vùng dữ liệu.
+orl-sequence-modeling | rtg | Mục tiêu còn lại giảm đúng bằng thưởng đã nhận.
+wm-intro | rollouterr | So tưởng tượng dài với việc quay lại trạng thái thật.
+wm-dreamer | rollouterr | Dreamer học hành vi trong tưởng tượng nên chất lượng mô hình giới hạn độ dài.
+wm-muzero | mcts | Lượt thử dồn vào nước đi hứa hẹn. MuZero làm vậy trên trạng thái ẩn.
+wm-dt | rtg | Đặt tổng thưởng mong muốn làm câu lệnh cho mô hình chuỗi.
+wm-vla | vla | Đổi số bước mỗi lần nhìn và xem robot phản ứng chậm bao lâu khi vật bị dời.
+wm-physlaw | rollouterr | Khung hình trông đúng ở đầu chưa chứng minh quy luật đúng khi chạy lâu.
+hf-data | btpair | Mỗi phán đoán của người chấm là một trận đấu giữa hai câu trả lời.
+hf-reward | btpair | Bradley–Terry học điểm từ các trận. Để ý trận bất ngờ.
+rm-scorer | btpair | Chỉ hiệu điểm có ý nghĩa. Cộng cùng một số vào cả ba câu không đổi gì.
+rm-observations | btpair | Dữ liệu so sánh cặp chỉ cho biết ai thắng, không cho biết thắng bao xa.
+rm-uncertainty | ci | Điểm reward cũng có khoảng bất định. Dữ liệu ít thì khoảng rộng.
+rm-overoptimization | goodhart,bestofn | Tối ưu càng mạnh, khoảng hở giữa điểm và chất lượng càng lớn.
+rm-multiobjective | pareto | Không có một điểm tốt nhất, chỉ có đường biên và trọng số bạn chọn.
+rm-process | credit | So chấm cuối và chấm từng bước trên cùng một lời giải sai.
+hf-objective | trust,goodhart | Phạt KL giữ mô hình gần điểm xuất phát. Đo thay đổi bằng phân phối, không bằng tham số.
+hf-ppo | ppoclip,gae | Hai mảnh ghép của vòng RLHF: advantage và giới hạn cập nhật.
+hf-selection | bestofn | Đếm chi phí sinh bên cạnh điểm tốt nhất.
+hf-ai-feedback | judgeloop | Judge lệch sẽ được vòng lặp khuếch đại.
+hf-evaluation | ci,quantline | Hai con số hơn nhau vài điểm có thể chỉ do bộ câu nhỏ.
+pg-surrogate | trust | Surrogate chỉ đáng tin gần policy cũ. KL cho biết đã đi bao xa.
+pg-clipping | ppoclip | Đổi dấu advantage và tìm phía nào của đường bị phẳng.
+pg-group-statistics | groupadv | Nhóm toàn đúng hoặc toàn sai cho độ lệch chuẩn bằng 0.
+pg-kl-gradients | trust | Cùng độ dịch logit, KL khác nhau tùy điểm xuất phát.
+pg-weighting | mixture | Trọng số theo câu và theo token cho hai tỉ lệ rất khác nhau.
+grpo | groupadv | Trung bình nhóm đóng vai trò mốc so sánh, thay cho critic.
+gr-group-design | groupadv,curriculum | Đổi số câu đúng trong nhóm và xem khi nào tín hiệu biến mất.
+gr-credit-design | credit | GRPO gốc phạt cả bước đúng trong một lời giải sai.
+gr-update-audit | ratioband,ppoclip | Kiểm tra bao nhiêu token bị giới hạn trước khi tin vào một cập nhật.
+kd-distributions | klfit,cdfsample | Nhãn mềm chứa cả hình dạng của phân phối, không chỉ token mạnh nhất.
+kd-estimators | pgstep,opdloop | Ước lượng bằng mẫu chỉ nhìn token đã rút, còn full-vocab nhìn tất cả.
+kd-mixtures | pool | Đổi cách trộn và xem token C được lợi hay bị thiệt.
+kd-contracts | shift,opdloop | Teacher và student phải chấm cùng một token ở cùng một vị trí.
+kd-capacity | klfit | Một quả đồi không thể khớp hai đỉnh. Chiều KL quyết định nó hy sinh gì.
+opd | opdloop | Đổi nguồn câu và xem khoảng cách lớn nằm ở đâu.
+od-sequence-gradients | tokentree | Tiền tố nào hay được đi tới thì đóng góp nhiều hơn vào loss cả chuỗi.
+od-state-coverage | opdloop,rollouterr | Student học trên đường của teacher sẽ không được dạy cách quay lại.
+od-query-design | opdloop,budget | Mỗi cột cam là một lần hỏi teacher. Nên hỏi ở đâu nếu chỉ được hỏi vài chỗ?
+kl | klfit | Hai chiều KL, hai cách hy sinh. Đây là hình cốt lõi của chương.
+kl-partitions | truncate | Khi chỉ giữ top-k, phần đuôi bị gộp hoặc bỏ. KL đổi theo cách gộp.
+kl-trust-geometry | trust | Vùng xanh là ngân sách KL. Đổi điểm xuất phát rồi so độ dịch cho phép.
+kl-estimation-audit | importance | Vài mẫu trọng số lớn có thể quyết định cả ước lượng.
+icepop | ratioband | IcePop bỏ những token mà hai lần chấm lệch nhau quá xa.
+tm-policy-laws | versions,importance | Token do phiên bản nào sinh ra thì phải dùng log-probability của phiên bản đó.
+tm-selection-bias | ratioband | Xem trung bình dịch đi sau khi lọc.
+tm-system-audit | numerics,ratioband | Sai khác nhỏ giữa hai engine bắt đầu từ cách làm tròn.
+mopd | opdloop,route | Student viết, còn router chọn thầy phù hợp để chấm.
+mi-objectives | pareto | Trọng số nhiệm vụ chọn một điểm trên đường biên năng lực.
+mi-teacher-complementarity | pool | Hai teacher bất đồng: cộng giữ cả hai ý, nhân chỉ giữ phần chung.
+mi-conditioning-composition | route | Router chỉ đúng khi thông tin cần để chọn thật sự có trong prompt.
+paper-kl-free-opd | opdloop | Tín hiệu nhị phân chỉ hỏi: ở tiền tố này teacher có đồng ý không?
+paper-skew-kl | skew,jsmix | Kéo xác suất student về gần 0 và so lực của hai loss.
+mimo | forget,depgraph | Bước phục hồi kéo kỹ năng cũ trở lại. Chọn “có” để xem.
+cs-ablation-design | factorial | Đổi kiểu tương tác và xem vì sao hai ô là chưa đủ.
+cs-benchmark-evidence | quantline,ci | Đổi trọng số giữa hai benchmark là đủ để đảo người thắng.
+cs-report-reconstruction | depgraph | Đi ngược từ mô hình cuối và tìm cạnh thiếu thông tin.
+nemotron | forget | Các checkpoint ở đỉnh từng kỹ năng là ứng viên làm teacher.
+ne-efficiency | budget | Tổng compute cố định. Mỗi lựa chọn lấy bớt từ phần khác.
+ne-scheduling | gantt | So lịch đồng bộ và gối đầu cho ba vòng.
+ne-stage-selection | forget | Đường nét đứt là đỉnh toán. Khoảng từ đó xuống điểm cuối là độ quên.
+deepseek | wal,gantt | Hạ tầng tốt giúp chạy tiếp đúng chỗ sau sự cố.
+ds-full-vocab | memstack | Giữ xác suất toàn từ vựng cho mọi vị trí cũng là một khối phải xếp vào ngăn bộ nhớ này.
+ds-recovery | wal | So phục hồi có nhật ký và không có nhật ký.
+ds-weight-sync | versions,numerics | Câu 1 và 3 chứa token của hai phiên bản nếu đổi giữa chừng.
+kimi | budget,curriculum | Mỗi mức nỗ lực suy luận dùng một phần ngân sách khác nhau.
+kc-effort-budgets | budget | Đổi kế hoạch và xem phần nào phải giảm khi teacher đắt gấp đôi.
+kc-clipped-signals | ratioband | Cắt giá trị ở đuôi giúp ổn định nhưng làm trung bình lệch đi.
+kc-partial-rollouts | versions | Câu dài đi qua nhiều phiên bản trọng số.
+vr-foundations | verify,rlloop | Thưởng đến từ bộ kiểm tra. Đổi cách so và xem điểm đổi.
+vr-verifiers | verify | Hai câu đúng bị chấm sai chỉ vì viết khác dạng.
+vr-recipe | escape,textpipe | Khởi động lạnh khó vì chưa có câu đúng nào để học.
+vr-estimators | groupadv | RLOO và GRPO đều lấy mốc từ chính các câu cùng nhóm.
+vr-systems | curriculum,packing | Bỏ nhóm toàn đúng hoặc toàn sai để không phí lượt cập nhật.
+vr-evaluation | bestofn,ci | pass@k tăng khi k tăng dù mô hình không đổi.
+rlvr | entropyc,bestofn | Dồn vào một cách giải làm lần thử đầu tốt lên, nhưng nhiều lần thử ít giúp hơn.
+rlvr-escape-dynamics | escape | So đường tự thử với đường có lời giải mẫu.
+u-drgrpo | groupadv | Để ý advantage của câu đúng lớn lên khi nó hiếm: đó là một trong hai thiên lệch được bàn.
+u-gspo | ratioband,ppoclip | Tỉ số theo token dao động mạnh. GSPO gom chúng lại theo cả câu.
+u-mismatch | numerics,versions | Hai nguồn lệch: cách làm tròn và phiên bản trọng số.
+u-entropy | entropyc | Bật khuyến khích đa dạng và so entropy sau sáu vòng.
+u-spurious | goodhart | Điểm tăng chưa cho biết mô hình học đúng điều bạn muốn.
+u-scalerl | scaling,escape | Đường RL có dạng chữ S, khác đường thẳng trên thang log của pretraining.
+u-razor | forget,trust | Policy đi ít xa hơn thì thường quên ít hơn.
+u-value | gae,groupadv | Critic cho mốc riêng ở từng bước, còn nhóm cho một mốc chung.
+u-pvf | belief | Critic được xem thêm thông tin nên niềm tin của nó rõ hơn policy.
+u-tether | gae,runmean | Trộn hai mốc có nhiễu khác nhau, tin mốc ít nhiễu nhiều hơn.
+u-mira | mcts,credit | Chọn hướng điều tra và thực hiện điều tra là hai việc cần được ghi công riêng.
+u-miraac | credit | Critic chấm tại ranh giới giữa các quyết định lớn thay vì ở từng token.
+u-sao | gantt,versions | Không chờ đủ nhóm thì cụm sinh không phải rảnh.
+u-bpco | gae | Critic tốt làm các cột bất ngờ nhỏ lại. Quan sát tổng khi đổi λ.
+u-easyppo | norm,gae | Chuẩn hóa tín hiệu bằng độ lệch chuẩn giữ thang đo ổn định cho critic.
+u-ac2 | credit,vla | Một action chunk là vài bước được quyết định cùng lúc.
+u-tempo | credit | Macro-step gom nhiều token thành một quyết định để chia công dễ hơn.
+u-searchrl | rlloop,verify | Mỗi lần tìm kiếm là một hành động, kết quả trả về là quan sát.
+u-critic-map | gae,groupadv | Hai họ lớn trên bản đồ: mốc từ critic và mốc từ nhóm.
+g6-difficulty | curriculum | Bài dịch từ trái sang phải khi kỹ năng tăng. Vùng xanh cho nhiều tín hiệu nhất.
+g6-sampler | curriculum,mixture | Bộ chọn bài nên bám theo vùng vừa sức đang di chuyển.
+g6-tokent | entropyc | Chỉ một phần token có nhiều lựa chọn thật sự. Xem entropy đo điều đó ra sao.
+g6-credit | credit | Ba mức ghi công: cả câu, từng token, từng bước.
+g6-agent | rlloop | ReAct là vòng này với hành động bằng chữ và công cụ thật.
+g6-eval | ci,credit | Tỉ lệ thành công của agent dao động nhiều. Phân loại lỗi cho biết hỏng ở bước nào.
+g7-diffusion | denoise | So sáu bước nhỏ với một bước lớn.
+g7-masked | reveal | Đổi lịch lộ và tìm hai ô không khớp nhau.
+g7-dllm | reveal,kvcache | Một bên lộ dần nhiều ô, một bên viết từng token nhờ cache.
+g7-flextrap | reveal | Tự do chọn thứ tự lộ không tự bảo đảm thứ tự tốt.
+d-masked-sampling | reveal | Ít lượt chạy hơn, nhưng các ô lộ cùng lúc không nhìn thấy nhau.
+g7-capstone | question | Biến một ý tò mò thành câu có thể sai trước khi viết dòng code đầu.
+summary | opdloop,depgraph | Nhìn lại vòng OPD, rồi vẽ đồ thị phụ thuộc cho dự án của bạn.
+sy-retention-evidence | ci | Khoảng phải nằm hẳn trên biên chấp nhận thì mới kết luận không kém hơn.
+sy-selection-validity | bestofn | Lấy cao nhất trong 16 lần đo sẽ cho con số đẹp dù mọi lần cùng chất lượng.
+sy-decision-analysis | evtree | Dựng từng nhánh của cây quyết định trong bài.
+mr1 | rollouterr,opdloop | Imitation learning gặp đúng vấn đề này: lệch một chút rồi đi vào vùng lạ.
+mr2 | klfit,rollouterr | Hình học KL quyết định student hy sinh gì ở mỗi trạng thái.
+mr3 | budget | Mỗi kiểu hỏng cần một phần ngân sách khác để phát hiện.
+mr4 | route,verify | Router chọn thầy, verifier kiểm tra thầy có đúng không.
+mr5 | pareto,ravine | Hai mục tiêu kéo tham số về hai hướng khác nhau.
+mr6 | pool | Endpoint sao chép phân phối của teacher. Delta chỉ chuyển phần thay đổi của nó.
+mr7 | bpe | Hai tokenizer cắt cùng một chuỗi ở chỗ khác nhau nên không so được từng token.
+mr8 | forget | Quên được đo từ đỉnh, không từ điểm xuất phát.
+mr9 | ci,permute | Làm lại 20 lần để thấy một kết quả đơn lẻ mong manh thế nào.
+mr10 | question | Mỗi dòng thêm vào làm câu hỏi dễ bị bác hơn, và vì vậy có giá trị hơn.
+mr11 | opdloop | Teacher chỉ trả chữ thì các cột khoảng cách trong hình biến mất. Phải thay bằng gì?
+mr12 | route,pool | Một student nhận chỉ dẫn từ nhiều thầy theo prompt.
+mr13 | truncate | Token bị cắt có thể đúng là token quyết định.
+mr14 | norm,trust | So trên logits đã trừ trung bình, phần dịch chung không còn ảnh hưởng.
+mr15 | credit,groupadv | Cả đội thắng hoặc thua chung. Ai đã đóng góp?
+rf-moving-objectives | judgeloop,goodhart | Khi mục tiêu đổi theo mô hình, mỗi vòng tối ưu một hàm khác.
+rf-collective-credit | credit,groupadv | Bỏ thử đóng góp của từng người chơi để biết ai làm đổi kết quả.
+po-loss-map | prefloss,kto | Chạy lần lượt DPO, IPO, SimPO rồi KTO và so chỗ quả bóng dừng.
+po-online-iterative | judgeloop,bestofn | Đổi độ chính xác của judge để thấy khi nào vòng lặp giúp và khi nào làm hại.

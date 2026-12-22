@@ -11,6 +11,23 @@ function courseLabCompute(key, v) {
   const out = (target, rows, steps, explanation, chart=[]) => ({target, rows, steps, explanation, chart});
   const bars = (labels,values) => labels.map((label,i)=>({label,value:values[i]}));
   switch(key) {
+    case 'js_mixture': {
+      const {p,q,w}=v, other=1-w;
+      const a=w*p+other*q, b=w*(1-p)+other*(1-q);
+      const term=(x,y)=>x===0 ? 0 : x*log(x/y);
+      const toMix=x=>Math.max(0,term(x,a)+term(1-x,b));
+      const left=toMix(p), right=toMix(q), bound=entropy(w);
+      const js=p===q ? 0 : clamp(w*left+other*right,0,bound);
+      const within=w*entropy(p)+other*entropy(q);
+      return out(js,[['M(“có”)',a,''],['KL(P‖M)',left,'nat'],['KL(Q‖M)',right,'nat'],['JS',js,'nat'],['JS theo bit',js/log(2),'bit'],['Cận h(λ)',bound,'nat']],
+        [['Trộn xác suất',`M(“có”) = ${f(w)} × ${f(p)} + ${f(other)} × ${f(q)} = ${f(a)}`],
+         ['Cộng hai phần có trọng số',`${f(w*left)} + ${f(other*right)} ≈ ${f(js)} nat`],
+         ['Đối chiếu bằng entropy',`H(M) − H(X|B) ≈ ${f(entropy(a))} − ${f(within)} ≈ ${f(js)} nat`]],
+        p===q ? 'Quan sát token không giúp đoán nguồn vì cả hai nguồn có cùng phân phối.' :
+        Math.abs(p-q)===1 ? 'Token xác định hoàn toàn nguồn sinh. JS bằng độ bất định ban đầu h(λ).' :
+        'Hai nguồn có kết quả chung nên sau khi xem token vẫn có thể còn phân vân về nguồn sinh.',
+        bars(['JS','Cận h(λ)'],[js,bound]));
+    }
     case 'information': {
       const h=entropy(v.p), ce=-v.p*log(v.q)-(1-v.p)*log(1-v.q), kl=ce-h;
       return out(kl,[['H(p)',h,'nats'],['CE(p,q)',ce,'nats'],['KL(p||q)',kl,'nats'],['exp(CE)',exp(ce),'']],

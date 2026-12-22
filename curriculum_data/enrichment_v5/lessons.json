@@ -1,0 +1,1554 @@
+{
+ "mc-hard-targets": {
+  "num": "MC2",
+  "group": "Giai đoạn 1 · Thiết kế ước lượng",
+  "after": "mc-design",
+  "short": "Rejection · SNIS · Resampling · MCMC",
+  "title": "Lấy Mẫu Khi Không Rút Trực Tiếp Được: Rejection, Trọng Số, Resampling & MCMC",
+  "lede": "Bạn biết chấm điểm từng câu nhưng không biết rút câu theo điểm. Bốn cách xử lý, mỗi cách trả giá ở một chỗ khác nhau.",
+  "learn": [
+   "Tính tỉ lệ giữ của rejection sampling và biết khi nào nó sụp.",
+   "Giải thích vì sao SNIS lệch khi N nhỏ và ESS không thấy điều gì.",
+   "Kiểm tra cân bằng chi tiết của một chuỗi Metropolis ba trạng thái."
+  ],
+  "pre": "MC1 về phương sai và PB2 về kỳ vọng.",
+  "next": "HF5 về Best-of-N, SD7 về speculative sampling.",
+  "lab": "hard_targets.py",
+  "summary": [
+   "Rejection cho mẫu độc lập và đúng phân phối, đổi lại tỉ lệ giữ giảm rất nhanh khi chuỗi dài.",
+   "SNIS dùng mọi mẫu nhưng lệch với N hữu hạn. ESS không thấy vùng chưa từng được lấy mẫu.",
+   "Resampling làm giảm số tổ tiên. MCMC cho mẫu phụ thuộc nhau và có thể kẹt ở một vùng."
+  ],
+  "studio": [
+   "Giải thích bốn cách lấy mẫu cho người chưa học xác suất, dùng ví dụ chọn trái cây có trọng lượng khác nhau.",
+   "Tự suy vì sao SNIS với N=1 trả về trung bình theo q, rồi tính kỳ vọng với N=2.",
+   "Thiết kế cách lấy 500 câu theo q·exp(r/β) với ngân sách 5000 lần sinh. Nêu phép đo cho biết cách của bạn đã thất bại."
+  ],
+  "refs": [
+   [
+    "Owen · Monte Carlo theory, methods and examples",
+    "https://artowen.su.domains/mc/"
+   ],
+   [
+    "Doucet & Johansen · A Tutorial on Particle Filtering and Smoothing",
+    "https://www.stats.ox.ac.uk/~doucet/doucet_johansen_tutorialPF2011.pdf"
+   ]
+  ],
+  "quiz": [
+   [
+    "Trọng số đích (1, 4, 5), rút đều trên ba kết quả, M = 5. Tỉ lệ giữ là bao nhiêu?",
+    [
+     "1/3",
+     "2/3",
+     "1/2",
+     "9/10"
+    ],
+    1,
+    "Trung bình của 1/5, 4/5 và 1 là 2/3."
+   ],
+   [
+    "Chọn M quá nhỏ rồi cắt xác suất giữ về 1. Điều gì xảy ra?",
+    [
+     "Mẫu thu được sai phân phối mà không báo lỗi",
+     "Chỉ chậm hơn",
+     "Mẫu trở nên phụ thuộc",
+     "Kết quả vẫn đúng vì trọng số tự chuẩn hóa"
+    ],
+    0,
+    "Kết quả có trọng số vượt M bị lấy ít hơn mức cần thiết."
+   ],
+   [
+    "SNIS với đúng một mẫu trả về gì?",
+    [
+     "Trung bình đúng theo p",
+     "Luôn bằng 0",
+     "f của mẫu đó, nên kỳ vọng theo q",
+     "Hằng số chuẩn hóa"
+    ],
+    2,
+    "Trọng số ở tử và mẫu triệt tiêu."
+   ],
+   [
+    "Trọng số 1, 4, 5 cho ESS gần bao nhiêu?",
+    [
+     "3",
+     "1,5",
+     "0,42",
+     "2,38"
+    ],
+    3,
+    "(10)²/(1+16+25) = 100/42."
+   ],
+   [
+    "Một bước Metropolis bị từ chối. Ghi nhận thế nào?",
+    [
+     "Bỏ qua, không đếm",
+     "Đếm trạng thái hiện tại thêm một lần",
+     "Khởi động lại chuỗi",
+     "Chọn trạng thái có trọng số cao nhất"
+    ],
+    1,
+    "Bỏ lượt đứng yên làm sai phân phối thống kê."
+   ],
+   [
+    "Best-of-N khi N tăng mãi tiến về phân phối nào?",
+    [
+     "q·exp(r/β) với β cố định",
+     "q",
+     "Dồn vào câu có điểm cao nhất mà q sinh được",
+     "Phân phối đều"
+    ],
+    2,
+    "Cực đại của N mẫu tiến về điểm cao nhất trong vùng q phủ."
+   ]
+  ],
+  "conceptlab": {
+   "model": "importance",
+   "lens": "Bài này cân lại mẫu rút từ phân phối khác. Đặt P và Q xa nhau rồi xem trọng số phải gánh bao nhiêu."
+  }
+ },
+ "st-testing-bootstrap": {
+  "num": "ST2",
+  "group": "Giai đoạn 1 · Suy luận thống kê",
+  "after": "st-likelihood",
+  "short": "p-value · Permutation · Bootstrap",
+  "title": "Hơn 7 Điểm Có Đáng Tin? Kiểm Định Theo Cặp, p-value, Permutation & Bootstrap",
+  "lede": "Từ 11 câu hỏi có kết quả khác nhau, học cách nói đúng mức về chênh lệch giữa hai mô hình.",
+  "learn": [
+   "Tính sign test chính xác từ các câu có kết quả khác nhau.",
+   "Nói đúng p-value nghĩa là gì và không nghĩa là gì.",
+   "Chọn đúng đơn vị khi rút lại mẫu và nhận ra trường hợp bootstrap báo sai."
+  ],
+  "pre": "PB1 về Bayes, PB2 về sai số chuẩn và ST1 về likelihood.",
+  "next": "MR9, SY1 và SY2 về bằng chứng trong nghiên cứu.",
+  "lab": "testing_bootstrap.py",
+  "summary": [
+   "Với dữ liệu đúng/sai theo cặp, bằng chứng nằm ở những câu hai mô hình khác nhau.",
+   "p-value là xác suất dữ liệu lệch như vậy khi không có khác biệt. Nó không phải xác suất giả thuyết đúng.",
+   "Rút lại cả câu hỏi cùng mọi lần sinh của nó. Không thấy lỗi trong 20 câu chưa loại được tỉ lệ lỗi 13%."
+  ],
+  "studio": [
+   "Giải thích p-value cho một quản lý sản phẩm mà không dùng từ \"xác suất giả thuyết\".",
+   "Từ bốn hiệu điểm 3, 1, −1, 4, liệt kê cả 16 cách gán dấu và tính p một phía.",
+   "Lập kế hoạch đánh giá hai mô hình với 100 câu, mỗi câu 8 lần sinh. Nêu đơn vị, phép thử, khoảng tin cậy và cách xử lý khi kết quả sát ngưỡng."
+  ],
+  "refs": [
+   [
+    "Wasserstein & Lazar · The ASA Statement on p-Values",
+    "https://doi.org/10.1080/00031305.2016.1154108"
+   ],
+   [
+    "Dror et al. · Testing Statistical Significance in NLP",
+    "https://aclanthology.org/P18-1128/"
+   ],
+   [
+    "Efron & Hastie · Computer Age Statistical Inference",
+    "https://hastie.su.domains/CASI/"
+   ]
+  ],
+  "quiz": [
+   [
+    "B đúng một mình 9 câu, A đúng một mình 2 câu, 89 câu giống nhau. Phép thử một phía dùng phân phối nào?",
+    [
+     "Bin(100; 0,5)",
+     "Bin(11; 0,5)",
+     "Bin(100; 0,07)",
+     "Chuẩn với trung bình 7"
+    ],
+    1,
+    "Các câu giống nhau không cho biết ai hơn."
+   ],
+   [
+    "p = 0,03 cho phép nói câu nào?",
+    [
+     "Có 97% khả năng B hơn A",
+     "B hơn A ít nhất 3%",
+     "Nếu không có khác biệt, dữ liệu lệch như vậy xuất hiện khoảng 3% số lần",
+     "Lặp lại sẽ thành công 97%"
+    ],
+    2,
+    "p-value tính từ giả thuyết ra dữ liệu."
+   ],
+   [
+    "1000 ý tưởng, 100 có tác dụng, power 0,8, ngưỡng 0,05. Tỉ lệ phát hiện giả?",
+    [
+     "36%",
+     "5%",
+     "20%",
+     "64%"
+    ],
+    0,
+    "45/(45+80) = 0,36."
+   ],
+   [
+    "Với 4 cặp và phép gán dấu ngẫu nhiên, p một phía nhỏ nhất là?",
+    [
+     "0,05",
+     "0,25",
+     "0",
+     "1/16"
+    ],
+    3,
+    "Chỉ có 2⁴ = 16 cách gán dấu."
+   ],
+   [
+    "100 câu, mỗi câu 8 lần sinh, tương quan trong câu 0,5. Số mẫu hiệu dụng xấp xỉ?",
+    [
+     "800",
+     "178",
+     "100",
+     "400"
+    ],
+    1,
+    "800/(1+7×0,5) ≈ 178."
+   ],
+   [
+    "20 câu an toàn không có lỗi. Kết luận hợp lý?",
+    [
+     "Tỉ lệ lỗi bằng 0",
+     "Bootstrap chứng minh khoảng [0; 0]",
+     "Tỉ lệ lỗi dưới 5%",
+     "Cận trên 95% khoảng 14%"
+    ],
+    3,
+    "1−0,05^(1/20) ≈ 0,139."
+   ]
+  ],
+  "conceptlab": {
+   "model": "evidence",
+   "lens": "Đi từ hiệu quan sát được tới một cận dưới. Đổi sai số chuẩn để thấy kết luận đổi dù hiệu giữ nguyên."
+  }
+ },
+ "lm-training-dynamics": {
+  "num": "LM3",
+  "group": "Giai đoạn 1 · Tiền huấn luyện LLM",
+  "after": "lm-likelihood-eval",
+  "short": "LR Schedule · Batch · Loss Spike",
+  "title": "Động Lực Pretraining: Learning-Rate Schedule, Gradient Noise, Batch Size & Loss Spike",
+  "lede": "Một mô hình một chiều giải thích vì sao giảm learning rate làm loss tụt thêm, và batch lớn đến đâu thì hết lợi.",
+  "learn": [
+   "Suy mức nhiễu nền của SGD trên một parabol.",
+   "Tính số bước và số mẫu quanh gradient noise scale.",
+   "Lập trình tự điều tra khi loss nhảy vọt."
+  ],
+  "pre": "OP1–OP3 và F4 về optimizer.",
+  "next": "MT3 về huấn luyện tiếp, S5 về scaling laws.",
+  "lab": "training_dynamics.py",
+  "summary": [
+   "Learning rate lớn đi nhanh nhưng để lại mức nhiễu nền cao. Lịch giảm dần lấy cả hai lợi ích.",
+   "Batch bằng noise scale tốn gấp đôi số bước tối thiểu và gấp đôi số mẫu tối thiểu trong mô hình đơn giản.",
+   "Khi loss nhảy vọt, lưu batch và checkpoint trước, rồi kiểm tra dữ liệu, gradient, số học và lịch."
+  ],
+  "studio": [
+   "Giải thích vì sao giảm learning rate làm loss tụt thêm, dùng hình ảnh quả bóng rung trong bát.",
+   "Suy phương sai dừng ηs²/[c(2−ηc)] từ công thức cập nhật và kiểm tra khi ηc tiến gần 2.",
+   "Viết sổ tay một trang xử lý loss spike cho người trực đêm, có thứ tự kiểm tra và điều kiện quay lại checkpoint."
+  ],
+  "refs": [
+   [
+    "McCandlish et al. · An Empirical Model of Large-Batch Training",
+    "https://arxiv.org/abs/1812.06162"
+   ],
+   [
+    "Loshchilov & Hutter · SGDR, cosine annealing",
+    "https://arxiv.org/abs/1608.03983"
+   ],
+   [
+    "Zhang et al. · OPT, phần nhật ký huấn luyện",
+    "https://arxiv.org/abs/2205.01068"
+   ]
+  ],
+  "quiz": [
+   [
+    "c = 1, s² = 1, η = 0,1. Phương sai dừng gần bao nhiêu?",
+    [
+     "0,1",
+     "0,0526",
+     "0,005",
+     "1"
+    ],
+    1,
+    "0,1/(2−0,1) ≈ 0,0526."
+   ],
+   [
+    "Vì sao run dừng ở 60% lịch cosine khó so với run chạy hết?",
+    [
+     "Nó chưa qua giai đoạn learning rate nhỏ",
+     "Nó có ít tham số hơn",
+     "Cosine chỉ dùng cho đánh giá",
+     "Loss không đo được giữa chừng"
+    ],
+    0,
+    "Mức nhiễu nền còn cao do learning rate còn lớn."
+   ],
+   [
+    "tr(Σ) = 400, ‖G‖² = 0,04. Noise scale?",
+    [
+     "16",
+     "100",
+     "10 000",
+     "1600"
+    ],
+    2,
+    "400/0,04 = 10 000."
+   ],
+   [
+    "Batch lớn hơn noise scale rất nhiều thì sao?",
+    [
+     "Số bước giảm tỉ lệ thuận mãi mãi",
+     "Gradient bị lệch",
+     "Learning rate phải bằng 0",
+     "Tốn thêm mẫu mà số bước giảm rất ít"
+    ],
+    3,
+    "Số bước tỉ lệ 1+B_noise/B nên tiến tới một sàn."
+   ],
+   [
+    "Norm 10, ngưỡng clip 1. Clipping làm gì?",
+    [
+     "Đổi hướng từng tọa độ",
+     "Nhân cả gradient với 0,1",
+     "Bỏ qua bước",
+     "Đặt gradient về 0"
+    ],
+    1,
+    "Clip theo norm toàn cục giữ hướng."
+   ],
+   [
+    "Loss vừa nhảy vọt. Việc đầu tiên?",
+    [
+     "Giảm learning rate cho cả run",
+     "Đổi optimizer",
+     "Lưu batch, checkpoint và thống kê quanh thời điểm đó",
+     "Tăng ngưỡng clip"
+    ],
+    2,
+    "Mất hiện trường thì không tìm được nguyên nhân."
+   ]
+  ],
+  "conceptlab": {
+   "model": "gradient",
+   "lens": "Learning rate vừa sức phụ thuộc độ cong. Tìm chỗ một bước làm loss tăng thay vì giảm."
+  }
+ },
+ "lm-objective-variants": {
+  "num": "LM4",
+  "group": "Giai đoạn 1 · Tiền huấn luyện LLM",
+  "after": "lm-training-dynamics",
+  "short": "Fill-in-the-Middle · Multi-Token",
+  "title": "Biến Thể Mục Tiêu Pretraining: Fill-in-the-Middle & Multi-Token Prediction",
+  "lede": "Xếp lại thứ tự văn bản hoặc đoán xa hơn một bước: mỗi thay đổi dạy thêm kỹ năng gì và tốn gì?",
+  "learn": [
+   "Dùng quy tắc dây chuyền giải thích vì sao FIM vẫn hợp lệ.",
+   "Chỉ ra điều các đầu dự đoán độc lập không biểu diễn được.",
+   "Tách lợi ích về biểu diễn khỏi lợi ích về tốc độ sinh."
+  ],
+  "pre": "LM1/LM2, IT2 về entropy có điều kiện và SD7.",
+  "next": "S2 về suy luận nhanh, SD7 về quy tắc chấp nhận.",
+  "lab": "objective_variants.py",
+  "summary": [
+   "FIM đổi thứ tự dự đoán, giữ nguyên tổng thông tin và luyện kỹ năng dùng cả hai phía.",
+   "Các đầu MTP độc lập có thể ghép ra cặp token không tồn tại. Nối module tuần tự khắc phục điều này.",
+   "Bỏ đầu phụ mà chất lượng vẫn tăng là lợi ích biểu diễn. Giữ đầu phụ để sinh nhanh là lợi ích giải mã."
+  ],
+  "studio": [
+   "Giải thích FIM bằng việc điền một câu còn thiếu giữa hai đoạn văn.",
+   "Dùng ví dụ XOR ba bit để tính entropy từng bước ở cả hai thứ tự.",
+   "Thiết kế thí nghiệm bốn nhóm: có/không FIM, có/không MTP. Nêu chỉ số riêng cho sinh tiếp, điền giữa và tốc độ."
+  ],
+  "refs": [
+   [
+    "Bavarian et al. · Efficient Training of Language Models to Fill in the Middle",
+    "https://arxiv.org/abs/2207.14255"
+   ],
+   [
+    "Gloeckle et al. · Better & Faster LLMs via Multi-token Prediction",
+    "https://arxiv.org/abs/2404.19737"
+   ],
+   [
+    "DeepSeek-V3 Technical Report · Multi-Token Prediction",
+    "https://arxiv.org/abs/2412.19437"
+   ]
+  ],
+  "quiz": [
+   [
+    "FIM thay đổi điều gì của xác suất tài liệu?",
+    [
+     "Tổng thông tin tăng",
+     "Thứ tự khai triển, không đổi xác suất chung thật",
+     "Mô hình phải thành encoder hai chiều",
+     "Bỏ quy tắc dây chuyền"
+    ],
+    1,
+    "Mọi thứ tự khai triển cho cùng xác suất chung."
+   ],
+   [
+    "X₃ = X₁ XOR X₂. Biết X₁ và X₃ thì X₂ còn bao nhiêu bit bất định?",
+    [
+     "0",
+     "0,5",
+     "1",
+     "2"
+    ],
+    0,
+    "X₂ được xác định bởi hai bit kia."
+   ],
+   [
+    "Cắt FIM chỉ ở ranh giới token gây vấn đề gì?",
+    [
+     "Tăng số tham số",
+     "Không thể train causal",
+     "Mô hình không quen con trỏ nằm giữa từ",
+     "Mất token kết thúc"
+    ],
+    2,
+    "Người dùng đặt con trỏ ở bất kỳ ký tự nào."
+   ],
+   [
+    "\"AB\" hoặc \"CD\" mỗi cặp 1/2. Hai đầu độc lập sinh cặp sai với xác suất?",
+    [
+     "0",
+     "1/4",
+     "1",
+     "1/2"
+    ],
+    3,
+    "AD và CB mỗi cặp 1/4."
+   ],
+   [
+    "Module MTP tuần tự khác các đầu song song ở đâu?",
+    [
+     "Không cần loss",
+     "Nhận thêm token vừa đứng trước vị trí cần đoán",
+     "Luôn nhanh gấp đôi",
+     "Bỏ đầu chính"
+    ],
+    1,
+    "Nhờ vậy nó mô hình hóa được phụ thuộc giữa hai token."
+   ],
+   [
+    "Nháp một token, chấp nhận 0,8. Số token trung bình mỗi lượt?",
+    [
+     "0,8",
+     "1,25",
+     "1,8",
+     "2"
+    ],
+    2,
+    "1 + α."
+   ]
+  ],
+  "conceptlab": {
+   "model": "masking",
+   "lens": "Đổi mục tiêu huấn luyện thường chỉ là đổi token nào được tính loss và token nào được nhìn thấy."
+  }
+ },
+ "pe-context-extension": {
+  "num": "PE3",
+  "group": "Positional Encoding · Geometry và Context",
+  "after": "pe-rotary",
+  "short": "Position Interpolation · NTK · YaRN",
+  "title": "Mở Rộng Context cho RoPE: Position Interpolation, Đổi Base & YaRN",
+  "lede": "Coi mỗi cặp tọa độ là một kim đồng hồ, rồi quyết định kim nào nên chạy chậm lại.",
+  "learn": [
+   "Tính bước sóng và tìm những kim chưa quay hết vòng khi huấn luyện.",
+   "So hệ số co của ba phương pháp trên cùng một ví dụ D = 8.",
+   "Nêu vì sao đổi tần số giữa chừng làm KV cache mất hiệu lực."
+  ],
+  "pre": "PE1 và PE2 về RoPE, KV3 về cache.",
+  "next": "MT4 về dữ liệu và đánh giá context dài.",
+  "lab": "context_extension.py",
+  "summary": [
+   "Tần số chậm chưa quay hết vòng gặp góc lạ khi context dài ra.",
+   "Position Interpolation nén mọi kim. Đổi base giữ kim nhanh. YaRN quyết định theo số vòng đã quay.",
+   "Đổi tần số là đổi mô hình: K đã cache phải tính lại và metadata phải đi cùng checkpoint."
+  ],
+  "studio": [
+   "Giải thích RoPE dài context bằng ba kim đồng hồ giờ, phút, giây.",
+   "Tự tính bốn hệ số của NTK và YaRN với D=8, L=1000, s=4.",
+   "Viết kế hoạch đánh giá mở rộng context 4 lần, gồm phép thử có thể chứng minh rằng mô hình chỉ tìm được chứ chưa dùng được thông tin xa."
+  ],
+  "refs": [
+   [
+    "Chen et al. · Extending Context Window via Positional Interpolation",
+    "https://arxiv.org/abs/2306.15595"
+   ],
+   [
+    "Peng et al. · YaRN: Efficient Context Window Extension",
+    "https://arxiv.org/abs/2309.00071"
+   ],
+   [
+    "Su et al. · RoFormer",
+    "https://arxiv.org/abs/2104.09864"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tần số 0,001 rad/token. Bước sóng khoảng bao nhiêu token?",
+    [
+     "1000",
+     "628",
+     "6283",
+     "159"
+    ],
+    2,
+    "2π/0,001 ≈ 6283."
+   ],
+   [
+    "Position Interpolation với s = 4 làm gì với kim nhanh nhất?",
+    [
+     "Góc giữa hai token cạnh nhau còn 1/4",
+     "Giữ nguyên",
+     "Quay nhanh gấp 4",
+     "Tắt kim đó"
+    ],
+    0,
+    "Mọi vị trí chia cho s."
+   ],
+   [
+    "Đổi base theo quy tắc NTK-aware giữ nguyên kim nào?",
+    [
+     "Kim chậm nhất",
+     "Mọi kim",
+     "Kim ở giữa",
+     "Kim nhanh nhất"
+    ],
+    3,
+    "j = 0 có hệ số 1."
+   ],
+   [
+    "YaRN dựa vào đại lượng nào để quyết định mức nén?",
+    [
+     "Loss của từng head",
+     "Số vòng kim quay được trong độ dài huấn luyện",
+     "Số tham số",
+     "Kích thước vocabulary"
+    ],
+    1,
+    "r = L/bước sóng."
+   ],
+   [
+    "Đổi hệ số tần số giữa lúc đang sinh. KV cache cũ thì sao?",
+    [
+     "Vẫn dùng được vì K không đổi",
+     "Chỉ cần quay thêm V",
+     "Phải tính lại K theo tần số mới",
+     "Chỉ cần đổi softmax"
+    ],
+    2,
+    "K cũ mang góc của tần số cũ."
+   ],
+   [
+    "Tìm được câu giấu trong văn bản dài chứng minh điều gì?",
+    [
+     "Mô hình truy cập được vị trí xa trong phép thử đó",
+     "Mô hình suy luận tốt trên mọi văn bản dài",
+     "Độ dài cũ không bị ảnh hưởng",
+     "Không cần dữ liệu dài"
+    ],
+    0,
+    "Dùng nhiều chi tiết xa nhau là phép thử khác."
+   ]
+  ],
+  "conceptlab": {
+   "model": "rope",
+   "lens": "Mở rộng context là đổi tần số ω. Kiểm tra vì sao dời cả hai token không đổi tích vô hướng."
+  }
+ },
+ "po-loss-map": {
+  "num": "PO1",
+  "group": "Preference Optimization · So sánh và vòng lặp",
+  "after": "kto-reference",
+  "short": "DPO · IPO · SimPO · KTO · ORPO",
+  "title": "Chọn Preference Loss: DPO, IPO, SimPO, KTO & ORPO trên Cùng Một Trục",
+  "lede": "Nhìn mọi loss qua một núm vặn: độ chênh điểm giữa câu thắng và câu thua. Loss nào đẩy mạnh đến đâu và dừng ở đâu?",
+  "learn": [
+   "So lực đẩy của DPO và IPO tại cùng một độ chênh.",
+   "Tính điểm cân bằng khi 20% nhãn ngược nhau.",
+   "Phát hiện trường hợp cả câu thắng lẫn câu thua đều giảm xác suất."
+  ],
+  "pre": "DP1–DP5, IP1–IP2, SP1–SP2 và KT1–KT2.",
+  "next": "PO2 về vòng lặp trực tuyến, HF5 về nguồn lựa chọn.",
+  "lab": "preference_map.py",
+  "summary": [
+   "DPO luôn đẩy tiếp với lực giảm dần. IPO kéo về một độ chênh hữu hạn.",
+   "Nhãn mâu thuẫn tạo điểm dừng tự nhiên cho DPO. Một nhãn cho mỗi cặp thì không.",
+   "Theo dõi riêng xác suất câu thắng và câu thua. Độ chênh tăng không bảo đảm câu thắng dễ sinh hơn."
+  ],
+  "studio": [
+   "Giải thích khác biệt DPO và IPO bằng hai huấn luyện viên.",
+   "Suy điểm cân bằng của DPO và IPO khi A được chọn với tỉ lệ 0,8.",
+   "Từ dữ liệu bạn đang có, chọn một loss và nêu quan sát nào sẽ khiến bạn đổi lựa chọn."
+  ],
+  "refs": [
+   [
+    "Rafailov et al. · Direct Preference Optimization",
+    "https://arxiv.org/abs/2305.18290"
+   ],
+   [
+    "Azar et al. · A General Theoretical Paradigm (IPO)",
+    "https://arxiv.org/abs/2310.12036"
+   ],
+   [
+    "Hong et al. · ORPO",
+    "https://arxiv.org/abs/2403.07691"
+   ],
+   [
+    "Razin et al. · Unintentional Unalignment: Likelihood Displacement",
+    "https://arxiv.org/abs/2410.08847"
+   ]
+  ],
+  "quiz": [
+   [
+    "h = 3, τ = 1. IPO tác động thế nào?",
+    [
+     "Đẩy h tăng nhẹ",
+     "Kéo h giảm về 0,5",
+     "Không tác động",
+     "Đẩy h ra vô hạn"
+    ],
+    1,
+    "Đạo hàm 2(3−0,5) = 5 dương, nên bước giảm gradient làm h giảm."
+   ],
+   [
+    "Cùng một cặp, 80% chọn A, β = 1. Điểm cân bằng DPO?",
+    [
+     "0,3",
+     "0,8",
+     "Vô hạn",
+     "ln 4 ≈ 1,386"
+    ],
+    3,
+    "σ(h) = 0,8."
+   ],
+   [
+    "Log-prob câu thắng −10→−12, câu thua −11→−18. Điều gì đúng?",
+    [
+     "Độ chênh tăng nhưng câu thắng khó sinh hơn",
+     "Cả loss và xác suất câu thắng đều tốt lên",
+     "Loss tăng",
+     "Hai câu có tổng xác suất không đổi"
+    ],
+    0,
+    "Khối lượng xác suất chuyển sang câu ngoài dữ liệu."
+   ],
+   [
+    "Chỉ có phản hồi thích/không thích rời rạc. Lựa chọn khởi đầu?",
+    [
+     "Ghép ngẫu nhiên các prompt rồi dùng DPO",
+     "IPO với τ lớn",
+     "KTO",
+     "ORPO"
+    ],
+    2,
+    "KTO nhận nhãn đơn, không cần cặp."
+   ],
+   [
+    "ORPO giữ câu thắng có xác suất cao nhờ đâu?",
+    [
+     "Mô hình tham chiếu",
+     "Hạng tử SFT",
+     "Biên γ",
+     "Clipping"
+    ],
+    1,
+    "Loss SFT trên câu thắng làm neo."
+   ],
+   [
+    "So bốn loss bằng siêu tham số mặc định cho biết gì?",
+    [
+     "Loss nào tốt nhất",
+     "β và τ tương đương nhau",
+     "Không cần tập phát triển",
+     "Chủ yếu so các giá trị mặc định với nhau"
+    ],
+    3,
+    "Các siêu tham số không cùng thang đo."
+   ]
+  ],
+  "conceptlab": {
+   "model": "ipo",
+   "lens": "IPO có đích hữu hạn cho độ chênh. Kéo pair gap qua hai phía của đích và xem residual."
+  }
+ },
+ "po-online-iterative": {
+  "num": "PO2",
+  "group": "Preference Optimization · So sánh và vòng lặp",
+  "after": "po-loss-map",
+  "short": "Online DPO · Judge · Vòng lặp",
+  "title": "Preference Optimization Trực Tuyến: Cặp Có Ích, Judge Lệch & Vòng Lặp Khuếch Đại",
+  "lede": "Để mô hình hiện tại tự sinh cặp mới giúp sửa lỗi mới. Cùng vòng lặp ấy cũng nhân lên sai lệch của judge.",
+  "learn": [
+   "Tính xác suất một cặp mang thông tin.",
+   "Theo dõi tỉ lệ câu đạt qua các vòng khi judge đúng 100%, 50% hoặc 40%.",
+   "Giải thích vì sao tham chiếu di động làm hệ số phạt KL giảm theo số vòng."
+  ],
+  "pre": "PO1, HF5 về lựa chọn và HF6 về AI judge.",
+  "next": "HF7 về đánh giá, OD2 về dữ liệu theo vòng.",
+  "lab": "online_preference.py",
+  "summary": [
+   "Cặp chỉ có ích khi hai câu khác chất lượng, nên prompt quá dễ hoặc quá khó dạy rất ít.",
+   "Judge dưới 50% trên các cặp khác nhau làm mô hình tệ đi sau mỗi vòng.",
+   "Cập nhật tham chiếu mỗi vòng làm T vòng tương đương hệ số phạt β/T. Hãy đo KL tới mô hình gốc."
+  ],
+  "studio": [
+   "Giải thích vì sao dữ liệu cũ không sửa được lỗi mới, dùng ví dụ một học sinh làm lại đề năm ngoái.",
+   "Suy p′ = p² + 2p(1−p)a rồi tìm các điểm đứng yên theo a.",
+   "Thiết kế ba vòng online DPO có điều kiện dừng, tập kiểm định judge và ngân sách KL tới mô hình gốc."
+  ],
+  "refs": [
+   [
+    "Guo et al. · Direct Language Model Alignment from Online AI Feedback",
+    "https://arxiv.org/abs/2402.04792"
+   ],
+   [
+    "Xiong et al. · Iterative Preference Learning from Human Feedback",
+    "https://arxiv.org/abs/2312.11456"
+   ],
+   [
+    "Yuan et al. · Self-Rewarding Language Models",
+    "https://arxiv.org/abs/2401.10020"
+   ]
+  ],
+  "quiz": [
+   [
+    "p = 0,95. Rút hai câu, xác suất cặp có ích?",
+    [
+     "95%",
+     "50%",
+     "9,5%",
+     "90,25%"
+    ],
+    2,
+    "2×0,95×0,05 = 0,095."
+   ],
+   [
+    "Judge đúng 50% trên các cặp khác nhau. Sau nhiều vòng?",
+    [
+     "Tỉ lệ câu đạt giữ nguyên",
+     "Tăng chậm",
+     "Tiến về 1",
+     "Tiến về 0"
+    ],
+    0,
+    "p² + 2p(1−p)×0,5 = p."
+   ],
+   [
+    "p = 0,2, judge đúng 40%. p sau một vòng?",
+    [
+     "0,36",
+     "0,2",
+     "0,24",
+     "0,168"
+    ],
+    3,
+    "0,04 + 0,32×0,4."
+   ],
+   [
+    "Tham chiếu cập nhật sau mỗi vòng, 10 vòng, β = 1. Tương đương β nào của bài toán gốc?",
+    [
+     "10",
+     "0,1",
+     "1",
+     "0,5"
+    ],
+    1,
+    "Hệ số nhân dồn exp(10r)."
+   ],
+   [
+    "Dấu hiệu nào nên dừng vòng lặp?",
+    [
+     "Điểm judge vẫn tăng",
+     "Loss còn giảm",
+     "Độ chính xác của judge trên câu mới xuống dưới ngưỡng",
+     "Độ dài câu ổn định"
+    ],
+    2,
+    "Judge là thứ đang được tối ưu nên điểm của nó không đủ."
+   ],
+   [
+    "Vì sao cần lưu phiên bản judge cho từng cặp?",
+    [
+     "Để phân biệt mô hình tốt lên với judge thay đổi",
+     "Để giảm bộ nhớ",
+     "Để bỏ được mô hình gốc",
+     "Để tăng N"
+    ],
+    0,
+    "Hai nguyên nhân cho cùng một dấu hiệu trên biểu đồ."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bradley",
+   "lens": "Mỗi vòng lặp hỏi judge câu nào hơn. Bradley–Terry đổi chênh lệch điểm thành xác suất judge chọn."
+  }
+ },
+ "paper-skew-kl": {
+  "num": "KD7",
+  "group": "Distillation · Paper Studies",
+  "after": "paper-kl-free-opd",
+  "short": "DistiLLM · Skew KL",
+  "title": "DistiLLM & Skew KL: Chặn Tỉ Số Cực Lớn và Cái Giá ở Token Bị Bỏ Quên",
+  "lede": "Trộn một chút teacher vào mẫu số giúp loss hữu hạn. Tính tay để thấy tín hiệu nào mạnh lên và tín hiệu nào biến mất.",
+  "learn": [
+   "Suy cận −ln α và tính skew KL cho hai token.",
+   "Suy gradient theo logit và so với forward KL.",
+   "Tách đóng góp của loss mới khỏi việc dùng lại dữ liệu cũ."
+  ],
+  "pre": "IT4, IT5 về Jensen–Shannon và KD2 về gradient OPD.",
+  "next": "KD6 về tín hiệu nhị phân, OD2 về tuổi dữ liệu.",
+  "lab": "skew_kl.py",
+  "summary": [
+   "Skew KL so teacher với hỗn hợp chứa chính teacher nên không vượt −ln α.",
+   "Gradient bị chặn, nhưng tiến về 0 ở token student gần như bỏ quên.",
+   "DistiLLM gồm loss mới và cách dùng lại câu cũ của student. Cần ablation đủ bốn tổ hợp để tách."
+  ],
+  "studio": [
+   "Giải thích vì sao trộn 10% teacher vào mẫu số loại bỏ được vô hạn.",
+   "Suy đạo hàm theo logit rồi xét giới hạn khi q_j tiến về 0.",
+   "Thiết kế ablation 2×2 cho loss mới và replay, có trục giờ máy và một baseline forward KL được chỉnh cẩn thận."
+  ],
+  "refs": [
+   [
+    "Ko et al. · DistiLLM: Towards Streamlined Distillation for LLMs",
+    "https://arxiv.org/abs/2402.03898"
+   ],
+   [
+    "Gu et al. · MiniLLM",
+    "https://arxiv.org/abs/2306.08543"
+   ],
+   [
+    "Agarwal et al. · On-Policy Distillation (GKD)",
+    "https://arxiv.org/abs/2306.13649"
+   ]
+  ],
+  "quiz": [
+   [
+    "α = 0,1. Skew KL lớn nhất có thể là?",
+    [
+     "0,1 nat",
+     "ln 2",
+     "ln 10 ≈ 2,303 nat",
+     "Vô hạn"
+    ],
+    2,
+    "p/m ≤ 1/α nên KL ≤ −ln α."
+   ],
+   [
+    "p = (0,8; 0,2), q = (0,2; 0,8), α = 0,1. Mẫu số tại token đầu?",
+    [
+     "0,26",
+     "0,5",
+     "0,74",
+     "0,2"
+    ],
+    0,
+    "0,1×0,8 + 0,9×0,2."
+   ],
+   [
+    "q_j tiến về 0 còn p_j dương. Gradient skew KL theo z_j?",
+    [
+     "Tiến về −p_j",
+     "Bùng nổ",
+     "Bằng −ln α",
+     "Tiến về 0"
+    ],
+    3,
+    "Thừa số q_j nhân với một đại lượng bị chặn."
+   ],
+   [
+    "Dùng lại câu student cũ làm sai lệch điều gì nhất?",
+    [
+     "Teacher score tại mỗi tiền tố",
+     "Trọng số giữa các tiền tố",
+     "Kích thước vocabulary",
+     "Công thức softmax"
+    ],
+    1,
+    "Tiền tố đến từ một student khác."
+   ],
+   [
+    "Muốn biết riêng skew KL giúp bao nhiêu, cần gì?",
+    [
+     "Chỉ mô hình cuối",
+     "Biểu đồ loss skew",
+     "Bốn tổ hợp của loss và replay",
+     "α lớn hơn"
+    ],
+    2,
+    "Ablation 2×2 tách hai thay đổi."
+   ],
+   [
+    "So SKL ở α = 0,1 với SKL ở α = 0,3?",
+    [
+     "Số nhỏ hơn luôn là student tốt hơn",
+     "Tương đương sau khi chia 3",
+     "Không cần quan tâm α",
+     "Thang đo khác nhau nên không so trực tiếp"
+    ],
+    3,
+    "Mỗi α định nghĩa một loss khác."
+   ]
+  ],
+  "conceptlab": {
+   "model": "js_mixture",
+   "lens": "JS cũng so với một hỗn hợp nên bị chặn. Đổi λ để thấy ý tưởng chung với skew KL."
+  }
+ },
+ "cs-report-reconstruction": {
+  "num": "CS3",
+  "group": "Chương 7 · MiMo/GLM và phương pháp đọc evidence",
+  "after": "cs-benchmark-evidence",
+  "short": "Đọc báo cáo · Dựng lại pipeline",
+  "title": "Dựng Lại Pipeline từ Technical Report: Ba Cột, Đồ Thị Phụ Thuộc & Kiểm Tra Số Học",
+  "lede": "Từ những gì báo cáo viết, dựng lại những gì đã xảy ra và chỉ đúng chỗ còn trống.",
+  "learn": [
+   "Tách điều viết rõ, điều suy ra và điều chưa biết.",
+   "Dùng ba phép tính nhanh để kiểm tra số liệu.",
+   "Viết hai cách giải thích và quan sát phân biệt chúng."
+  ],
+  "pre": "CS1, CS2 và Chương 7.",
+  "next": "MR10 về viết nghiên cứu, SY2 về chọn lọc.",
+  "lab": "report_checks.py",
+  "summary": [
+   "Giữ nhãn viết rõ, suy ra, chưa biết để suy đoán không biến thành sự kiện.",
+   "Đếm token, thông lượng và bội số điểm phát hiện được mâu thuẫn trong vài phút.",
+   "Mỗi cách giải thích cần một quan sát sẽ khác đi nếu nó đúng."
+  ],
+  "studio": [
+   "Giải thích cho đồng nghiệp vì sao điểm 71,4% trên 30 bài gợi ý nhiều lần chạy.",
+   "Chọn một báo cáo bạn đã đọc, vẽ đồ thị phụ thuộc và khoanh cặp mô hình chỉ khác một cạnh.",
+   "Viết bản tái dựng một trang cho một báo cáo, có hai cách giải thích cạnh tranh và thí nghiệm nhỏ nhất để phân biệt."
+  ],
+  "refs": [
+   [
+    "Pineau et al. · Improving Reproducibility in ML Research",
+    "https://arxiv.org/abs/2003.12206"
+   ],
+   [
+    "MiMo-V2-Flash v2 · báo cáo dùng trong Chương 7",
+    "https://arxiv.org/html/2601.02780v2"
+   ],
+   [
+    "GLM-5 v1 · báo cáo dùng trong Chương 7",
+    "https://arxiv.org/html/2602.15763v1"
+   ]
+  ],
+  "quiz": [
+   [
+    "4096 token/GPU/bước, 8 GPU, 1000 bước. Báo cáo ghi 40 triệu token. Nhận xét?",
+    [
+     "Hợp lý",
+     "Vượt tối đa 32,8 triệu, cần hỏi cách đếm",
+     "Chắc chắn gian lận",
+     "Thiếu 8 triệu bước"
+    ],
+    1,
+    "Có thể còn gradient accumulation chưa nêu."
+   ],
+   [
+    "10 tỉ token, 5 ngày, 256 GPU. Token/giây/GPU?",
+    [
+     "9",
+     "904",
+     "0,9",
+     "90"
+    ],
+    3,
+    "10¹⁰/(5×86400×256) ≈ 90,4."
+   ],
+   [
+    "30 bài, một lần chạy. Điểm nào không thể có?",
+    [
+     "71,4%",
+     "70%",
+     "73,3%",
+     "66,7%"
+    ],
+    0,
+    "Điểm phải là bội của 1/30."
+   ],
+   [
+    "Hai mô hình trong bảng khác nhau ba cạnh. Chênh lệch điểm cho biết gì?",
+    [
+     "Tác động của cạnh cuối",
+     "Không cho biết gì",
+     "Tác động gộp của ba thay đổi",
+     "Tác động trung bình của mỗi cạnh"
+    ],
+    2,
+    "Cần cặp chỉ khác một cạnh để tách."
+   ],
+   [
+    "\"Dùng teacher chuyên biệt\" được nhớ thành \"teacher train bằng RL\". Đó là lỗi gì?",
+    [
+     "Lỗi làm tròn",
+     "Để suy đoán trôi sang cột viết rõ",
+     "Thiếu mẫu",
+     "Sai đơn vị"
+    ],
+    1,
+    "Câu sau là suy luận và cần dẫn chứng."
+   ],
+   [
+    "Chỗ trống nào cần hỏi tác giả trước?",
+    [
+     "Chỗ có thể làm đổi kết luận khi thay giá trị hợp lý",
+     "Mọi chỗ trống như nhau",
+     "Chỗ dễ trả lời nhất",
+     "Màu của biểu đồ"
+    ],
+    0,
+    "Phân tích độ nhạy giúp xếp ưu tiên."
+   ]
+  ],
+  "conceptlab": {
+   "model": "interaction",
+   "lens": "Nếu báo cáo chỉ có mô hình gốc và mô hình cuối, bạn không tách được phần tương tác này."
+  }
+ },
+ "ne-stage-selection": {
+  "num": "NE3",
+  "group": "Chương 8 · Nemotron, hiệu quả và scheduling",
+  "after": "ne-scheduling",
+  "short": "Chuỗi giai đoạn · Quên · Phục hồi",
+  "title": "Dây Chuyền Nhiều Giai Đoạn: Đo Quên, Chọn Checkpoint Teacher & Điểm Dừng",
+  "lede": "Biết trước sẽ có bước phục hồi làm thay đổi cả cách bạn huấn luyện những bước trước đó.",
+  "learn": [
+   "Tính độ quên từ đỉnh của từng kỹ năng.",
+   "Tìm điểm dừng một giai đoạn khi có và không có phục hồi.",
+   "So chưng cất phục hồi với các phương án cùng ngân sách."
+  ],
+  "pre": "Chương 8, NE1 và MR8 về continual learning.",
+  "next": "MI2 về chọn teacher, SY1 về giữ năng lực.",
+  "lab": "stage_selection.py",
+  "summary": [
+   "Đo quên so với đỉnh từng đạt, và chấm lại đỉnh trên dữ liệu mới.",
+   "Chọn teacher theo từng kỹ năng, không theo điểm trung bình.",
+   "Phục hồi được 80% phần quên khiến giai đoạn chuyên môn nên chạy dài gần gấp đôi trong ví dụ."
+  ],
+  "studio": [
+   "Giải thích độ quên bằng ví dụ một vận động viên tập ba môn lần lượt.",
+   "Suy điểm dừng khi tỉ lệ phục hồi là ρ thay vì 80%.",
+   "Lập bảng so bốn phương án chống quên với cùng tổng ngân sách và báo riêng từng kỹ năng."
+  ],
+  "refs": [
+   [
+    "Nemotron-Cascade 2 v1 · báo cáo dùng trong Chương 8",
+    "https://arxiv.org/html/2603.19220v1"
+   ],
+   [
+    "Lopez-Paz & Ranzato · Gradient Episodic Memory, chỉ số backward transfer",
+    "https://arxiv.org/abs/1706.08840"
+   ]
+  ],
+  "quiz": [
+   [
+    "Toán đi qua 60, 75, 70, 66. Độ quên?",
+    [
+     "−6",
+     "9",
+     "6",
+     "15"
+    ],
+    1,
+    "Đỉnh 75 trừ hiện tại 66."
+   ],
+   [
+    "Teacher toán nên là checkpoint nào?",
+    [
+     "Sau giai đoạn toán",
+     "Checkpoint cuối vì trung bình cao nhất",
+     "Ban đầu",
+     "Ngẫu nhiên"
+    ],
+    0,
+    "Chọn theo cột kỹ năng."
+   ],
+   [
+    "Lợi biên 0,4e^(−n/50), hại biên 0,06. Dừng ở n gần?",
+    [
+     "50",
+     "20",
+     "175",
+     "95"
+    ],
+    3,
+    "50 ln(0,4/0,06) ≈ 94,9."
+   ],
+   [
+    "Phục hồi lấy lại 80% phần quên. Điểm dừng thay đổi ra sao?",
+    [
+     "Sớm hơn",
+     "Không đổi",
+     "Muộn hơn, khoảng 175",
+     "Bằng 0"
+    ],
+    2,
+    "Hại biên còn 0,012."
+   ],
+   [
+    "Vì sao đỉnh trong 20 checkpoint thường quá cao?",
+    [
+     "Vì mô hình lớn hơn",
+     "Vì chọn giá trị lớn nhất trong các phép đo có nhiễu",
+     "Vì quên âm",
+     "Vì teacher sai"
+    ],
+    1,
+    "Cần chấm lại trên tập mới."
+   ],
+   [
+    "So phục hồi với \"không làm gì\" cho biết?",
+    [
+     "Phục hồi là phương án tốt nhất",
+     "Thứ tự giai đoạn tối ưu",
+     "Chi phí teacher bằng 0",
+     "Chỉ rằng nó tốt hơn không làm gì"
+    ],
+    3,
+    "Cần các phương án khác cùng ngân sách."
+   ]
+  ],
+  "conceptlab": {
+   "model": "retention",
+   "lens": "Chọn checkpoint là chọn đánh đổi giữa kỹ năng mới và kỹ năng cũ."
+  }
+ },
+ "ds-weight-sync": {
+  "num": "DS3",
+  "group": "Chương 9 · DeepSeek, memory và recovery",
+  "after": "ds-recovery",
+  "short": "Đồng bộ trọng số · Staleness",
+  "title": "Đồng Bộ Trọng Số Trainer → Inference: Băng Thông, Phiên Bản Token & Chuyển Đổi An Toàn",
+  "lede": "Trainer vừa cập nhật, máy sinh vẫn dùng bản cũ. Tính thời gian chuyển, tuổi của token và lỗi trộn hai phiên bản.",
+  "learn": [
+   "Tính thời gian gửi tuần tự, theo cây và theo dây chuyền.",
+   "Chọn cách xử lý câu đang viết dở khi trọng số đổi.",
+   "Giải thích vì sao bản bfloat16 có thể không đổi sau một cập nhật nhỏ."
+  ],
+  "pre": "DS2, NE2 và TM1 về behavior policy.",
+  "next": "KC3 về partial rollout, TM3 về kiểm tra hệ thống.",
+  "lab": "weight_sync.py",
+  "summary": [
+   "Chia mảnh và chuyển dây chuyền giúp gửi cho 16 máy gần bằng gửi cho một máy khi mỗi máy nhận và gửi song song.",
+   "Đổi trọng số giữa câu cần phiên bản và log-prob theo từng token, cùng KV cache tính lại.",
+   "Bản lượng tử hóa thay đổi theo bậc thang, nên policy sinh và policy học có thể lệch nhau."
+  ],
+  "studio": [
+   "Giải thích lỗi trộn phiên bản bằng hình ảnh hai người cùng chép một cuốn sách từ hai lần in.",
+   "Suy công thức dây chuyền (M+n−1)/M và tìm giới hạn khi M lớn.",
+   "Viết quy trình chuyển đổi trọng số có vùng nhớ riêng, điểm chuyển chung, bộ câu kiểm tra và cách quay lui."
+  ],
+  "refs": [
+   [
+    "Sheng et al. · HybridFlow: A Flexible and Efficient RLHF Framework",
+    "https://arxiv.org/abs/2409.19256"
+   ],
+   [
+    "PyTorch · Distributed communication package",
+    "https://docs.pytorch.org/docs/stable/distributed.html"
+   ]
+  ],
+  "quiz": [
+   [
+    "70 tỉ tham số × 2 byte qua 50 GB/s mất?",
+    [
+     "1,4 giây",
+     "2,8 giây",
+     "28 giây",
+     "112 giây"
+    ],
+    1,
+    "140/50 = 2,8."
+   ],
+   [
+    "100 mảnh, 16 máy, dây chuyền. Thời gian so với gửi một máy?",
+    [
+     "Gấp 16",
+     "Gấp 4",
+     "Gấp khoảng 1,15",
+     "Bằng 1/16"
+    ],
+    2,
+    "(100+15)/100."
+   ],
+   [
+    "Trọng số đổi giữa câu. KV cache của bản cũ?",
+    [
+     "Không hợp lệ với bản mới, cần chạy lại tiền tố",
+     "Dùng tiếp bình thường",
+     "Chỉ cần đổi V",
+     "Chỉ cần đổi token ID"
+    ],
+    0,
+    "K và V được tính bằng trọng số cũ."
+   ],
+   [
+    "Bỏ mọi câu đang viết dở gây lệch gì?",
+    [
+     "Tăng độ dài trung bình",
+     "Không lệch",
+     "Lệch teacher",
+     "Dữ liệu nghiêng về câu ngắn"
+    ],
+    3,
+    "Câu dài dễ còn dở lúc chuyển hơn."
+   ],
+   [
+    "Trọng số bằng 1, cập nhật 0,0001, gửi bằng bfloat16. Máy sinh nhận?",
+    [
+     "1,0001",
+     "1, như cũ",
+     "1,0078",
+     "0,9999"
+    ],
+    1,
+    "Khoảng cách tới giá trị kế là 0,0078."
+   ],
+   [
+    "GPU 0 dùng bản mới, GPU 1 dùng bản cũ. Vì sao khó phát hiện?",
+    [
+     "Hệ thống luôn báo lỗi",
+     "Tốc độ giảm một nửa",
+     "Đầu ra vẫn giống văn bản bình thường",
+     "Loss thành NaN"
+    ],
+    2,
+    "Cần so log-prob trên bộ câu cố định."
+   ]
+  ],
+  "conceptlab": {
+   "model": "numerics",
+   "lens": "Hai cụm máy có thể tính softmax khác nhau một chút. Bắt đầu từ cách tính ổn định."
+  }
+ },
+ "sy-decision-analysis": {
+  "num": "SY3",
+  "group": "Chương 11 · Tổng hợp và kiểm chứng evidence",
+  "after": "sy-selection-validity",
+  "short": "Quyết định · Giá trị thông tin",
+  "title": "Từ Bằng Chứng tới Quyết Định: Ngưỡng Hành Động, Giá Trị Thông Tin & Triển Khai Một Phần",
+  "lede": "Khoảng tin cậy không cho biết nên làm gì. Một cây quyết định nhỏ cho biết khi nào nên chạy thêm thí nghiệm.",
+  "learn": [
+   "Tính ngưỡng hành động từ lợi khi đúng và thiệt khi sai.",
+   "Tính giá trị của một thí nghiệm không hoàn hảo.",
+   "Nhận ra thí nghiệm không thể làm đổi quyết định."
+  ],
+  "pre": "SY1, SY2 và PB1 về Bayes.",
+  "next": "MR10 và D5 để viết kế hoạch nghiên cứu.",
+  "lab": "decision_value.py",
+  "summary": [
+   "Mức chứng cứ cần có phụ thuộc hậu quả: ngưỡng là c/(b+c).",
+   "Thí nghiệm có giá trị khi kết quả có thể làm đổi hành động. Giá trị của nó không vượt giá trị thông tin hoàn hảo.",
+   "Lặp lại cùng phép đo có lợi ích giảm dần, và bằng 0 khi lỗi hoàn toàn trùng nhau."
+  ],
+  "studio": [
+   "Giải thích giá trị thông tin bằng chuyện mang ô khi xem dự báo thời tiết.",
+   "Tính lại giá trị thí nghiệm khi thiệt hại tăng từ 12 lên 30. Quyết định nào đổi?",
+   "Viết bản ghi quyết định một trang cho một lần nâng cấp mô hình, gồm phương án triển khai 5% và ngưỡng quay lui."
+  ],
+  "refs": [
+   [
+    "Howard · Information Value Theory",
+    "https://doi.org/10.1109/TSSC.1966.300074"
+   ],
+   [
+    "Lakens · Sample Size Justification",
+    "https://doi.org/10.1525/collabra.33267"
+   ]
+  ],
+  "quiz": [
+   [
+    "Lợi 10 khi đúng, thiệt 12 khi sai. Ngưỡng xác suất để triển khai?",
+    [
+     "0,5",
+     "0,95",
+     "0,833",
+     "0,545"
+    ],
+    3,
+    "12/22."
+   ],
+   [
+    "Niềm tin 0,6. Giá trị thông tin hoàn hảo?",
+    [
+     "1,2",
+     "4,8",
+     "6",
+     "10"
+    ],
+    1,
+    "6 − 1,2."
+   ],
+   [
+    "Dù kết quả nào bạn vẫn triển khai. Thí nghiệm đáng giá bao nhiêu cho quyết định này?",
+    [
+     "0",
+     "Bằng chi phí của nó",
+     "4,8",
+     "Tùy p-value"
+    ],
+    0,
+    "Không làm đổi hành động nên không thêm giá trị quyết định."
+   ],
+   [
+    "Lần thử thứ hai độc lập trong ví dụ thêm khoảng?",
+    [
+     "3,12",
+     "4,8",
+     "0,53",
+     "0"
+    ],
+    2,
+    "4,848 − 4,32."
+   ],
+   [
+    "Hai lần thử dùng cùng bộ câu bị rò rỉ và sai giống hệt nhau. Lần hai thêm?",
+    [
+     "0,53",
+     "3,12",
+     "Gấp đôi lần đầu",
+     "0"
+    ],
+    3,
+    "Không có thông tin mới."
+   ],
+   [
+    "Vì sao triển khai 5% thường tốt?",
+    [
+     "Loại bỏ mọi rủi ro",
+     "Giảm thiệt hại khi sai và thu thêm bằng chứng",
+     "Không cần chỉ số",
+     "Cho kết quả ngay"
+    ],
+    1,
+    "Vẫn cần định trước ngưỡng quay lui."
+   ]
+  ],
+  "conceptlab": {
+   "model": "risk",
+   "lens": "Quyết định theo kỳ vọng phải cân lợi ích với chi phí. Đổi ngân sách và hệ số phạt."
+  }
+ },
+ "d-masked-sampling": {
+  "num": "D6",
+  "group": "Giai đoạn 7 · Diffusion LLM",
+  "after": "g7-flextrap",
+  "short": "Lộ song song · Lịch · Che lại",
+  "title": "Lấy Mẫu Masked Diffusion: Lỗi Ghép Song Song, Lịch Lộ Token & Che Lại để Sửa",
+  "lede": "Một mô hình hoàn hảo vẫn sinh ra câu hỏng nếu lộ hai chữ phụ thuộc nhau cùng lúc. Đo cái giá đó và chọn lịch.",
+  "learn": [
+   "Tính lỗi ghép bằng thông tin tương hỗ.",
+   "Dựng lịch cosine cho 16 token và 4 lượt.",
+   "Tách lỗi của mô hình khỏi lỗi của sampler."
+  ],
+  "pre": "D2, D3 và IT2 về thông tin tương hỗ.",
+  "next": "D5 capstone, S2 về tốc độ suy luận.",
+  "lab": "masked_sampling.py",
+  "summary": [
+   "Lộ song song thay phân phối chung bằng tích các phân phối riêng. Khoảng cách KL là thông tin tương hỗ.",
+   "Tự tin cao ở từng vị trí không bảo đảm ghép đúng.",
+   "Ít lượt nối tiếp hơn vẫn có thể tốn nhiều phép tính hơn. Báo độ trễ, thông lượng và chất lượng cùng số lượt."
+  ],
+  "studio": [
+   "Giải thích lỗi ghép bằng hai người cùng điền một ô chữ mà không nói chuyện với nhau.",
+   "Tính xác suất câu hỏng khi AB có xác suất a và CD có 1−a, rồi tìm a tệ nhất.",
+   "Thiết kế thí nghiệm vẽ chất lượng theo số lượt để tách lỗi mô hình và lỗi sampler."
+  ],
+  "refs": [
+   [
+    "Sahoo et al. · Simple and Effective Masked Diffusion Language Models",
+    "https://arxiv.org/abs/2406.07524"
+   ],
+   [
+    "Chang et al. · MaskGIT, lịch cosine",
+    "https://arxiv.org/abs/2202.04200"
+   ],
+   [
+    "Nie et al. · Large Language Diffusion Models (LLaDA)",
+    "https://arxiv.org/abs/2502.09992"
+   ]
+  ],
+  "quiz": [
+   [
+    "\"AB\" hoặc \"CD\" mỗi câu 1/2. Lộ cả hai vị trí cùng lúc, tỉ lệ câu hỏng?",
+    [
+     "0",
+     "1/4",
+     "1/2",
+     "1"
+    ],
+    2,
+    "AD và CB mỗi câu 1/4."
+   ],
+   [
+    "Lỗi trên do đâu?",
+    [
+     "Lịch lộ song song",
+     "Mô hình dự đoán sai từng vị trí",
+     "Vocabulary nhỏ",
+     "Attention causal"
+    ],
+    0,
+    "Từng dự đoán riêng đều đúng."
+   ],
+   [
+    "AB 0,9 và CD 0,1. Lấy mẫu độc lập, tỉ lệ hỏng?",
+    [
+     "0,1",
+     "0,01",
+     "0,09",
+     "0,18"
+    ],
+    3,
+    "2×0,9×0,1."
+   ],
+   [
+    "Lịch cosine 16 token, 4 lượt lộ lần lượt?",
+    [
+     "4, 4, 4, 4",
+     "2, 3, 5, 6",
+     "6, 5, 3, 2",
+     "1, 1, 7, 7"
+    ],
+    1,
+    "Còn che 14, 11, 6, 0."
+   ],
+   [
+    "Sampler có che lại 16 lượt và lộ 48 lượt nên so với?",
+    [
+     "48 lượt lộ",
+     "16 lượt",
+     "64 lượt lộ",
+     "256 lượt"
+    ],
+    2,
+    "Lượt sửa cũng là chi phí."
+   ],
+   [
+    "256 token, 64 lượt chạy toàn chuỗi. So với AR có cache, tổng lượt-token?",
+    [
+     "Gấp 64 lần",
+     "Bằng 1/4",
+     "Như nhau",
+     "Gấp 4 lần"
+    ],
+    0,
+    "64×256 so với 256."
+   ]
+  ],
+  "conceptlab": {
+   "model": "diffusion",
+   "lens": "Đếm số token đã lộ sau mỗi lượt để so với cách viết từng token."
+  }
+ },
+ "rlvr-escape-dynamics": {
+  "num": "C2",
+  "group": "Chuyên sâu · Giới hạn của RLVR",
+  "after": "rlvr",
+  "short": "Động lực thoát khỏi p ≈ 0",
+  "title": "Vì Sao RL Kẹt Khi Xác Suất Thành Công Gần 0: Động Lực 1/p, Lấy Mẫu & Teacher",
+  "lede": "Khó gấp mười thì chờ lâu gấp mười. Một phương trình một biến giải thích đoạn nằm ngang trên đường học.",
+  "learn": [
+   "Suy tốc độ học [p(1−p)]² và thời gian thoát xấp xỉ 1/p₀.",
+   "Giải thích vì sao tối ưu log p nhanh hơn nhưng cần lời giải đúng có sẵn.",
+   "Chọn can thiệp theo xác suất thành công ban đầu."
+  ],
+  "pre": "R3 về policy gradient, C1 và GR1.",
+  "next": "A1/A2 về curriculum, OD2 và chương 3 về chưng cất.",
+  "lab": "escape_dynamics.py",
+  "summary": [
+   "Gradient của J = p nhỏ theo bình phương khi p gần 0, nên thời gian thoát tăng theo 1/p₀.",
+   "Gradient của log p là trung bình trên lời giải đúng. Teacher cung cấp chính phần này.",
+   "Chia bài khó thành bước trung gian dùng chung kỹ năng giúp rút ngắn thời gian, nếu thưởng không tạo đường tắt."
+  ],
+  "studio": [
+   "Giải thích đoạn nằm ngang trên đường học bằng việc tìm công tắc trong phòng tối.",
+   "Suy lại công thức thời gian thoát bằng cách tách biến.",
+   "Cho 50 bài có p từ 0,0005 tới 0,5, lập kế hoạch huấn luyện theo nhóm và tiêu chí chuyển nhóm."
+  ],
+  "refs": [
+   [
+    "Yue et al. · Does RL Really Incentivize Reasoning Capacity?",
+    "https://arxiv.org/abs/2504.13837"
+   ],
+   [
+    "Shao et al. · DeepSeekMath, GRPO",
+    "https://arxiv.org/abs/2402.03300"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao dp/dt chứa bình phương của p(1−p)?",
+    [
+     "Do bình phương loss",
+     "Một lần từ gradient của J theo θ, một lần từ đổi θ sang p",
+     "Do hai rollout",
+     "Do Adam"
+    ],
+    1,
+    "dθ/dt = p(1−p) và dp/dθ = p(1−p)."
+   ],
+   [
+    "p₀ giảm từ 0,01 xuống 0,001. Thời gian thoát?",
+    [
+     "Gấp khoảng 9 đến 10 lần",
+     "Gấp đôi",
+     "Gần như không đổi",
+     "Gấp 100 lần"
+    ],
+    0,
+    "Khoảng 108 so với 1013."
+   ],
+   [
+    "G = 8, p = 0,01. Xác suất nhóm có ít nhất một thành công?",
+    [
+     "8%, chính xác",
+     "1%",
+     "0,8%",
+     "Khoảng 7,7%"
+    ],
+    3,
+    "1−0,99⁸ ≈ 0,0773."
+   ],
+   [
+    "∇log p bằng kỳ vọng nào?",
+    [
+     "Của mọi rollout, trọng số đều",
+     "Của các lời giải sai",
+     "Của ∇log π trên các lời giải đúng",
+     "Của reward trừ baseline"
+    ],
+    2,
+    "Điều kiện hóa trên thành công."
+   ],
+   [
+    "Không thấy thành công trong 256 mẫu nghĩa là?",
+    [
+     "p = 0",
+     "p có thể vẫn tới khoảng 1,2%",
+     "p dưới 0,01%",
+     "Mô hình không học được"
+    ],
+    1,
+    "1−0,05^(1/256) ≈ 0,0116."
+   ],
+   [
+    "Bài có p khoảng 0,0005. Hướng hợp lý trước tiên?",
+    [
+     "Tìm lời giải từ teacher hoặc dữ liệu khác",
+     "Tăng số bước RL gấp đôi",
+     "Giảm G",
+     "Bỏ verifier"
+    ],
+    0,
+    "Thời gian chờ quá dài so với việc lấy tín hiệu từ nguồn khác."
+   ]
+  ],
+  "conceptlab": {
+   "model": "policy_gradient",
+   "lens": "Tín hiệu học bằng xác suất thử đúng nhân với phần thưởng hơn mốc. P rất nhỏ thì hầu như không có mẫu để học."
+  }
+ }
+}

@@ -3274,5 +3274,75 @@
         }
       }
     ]
+  },
+  "js_mixture": {
+    "title": "Jensen–Shannon · Đoán nguồn sinh token",
+    "question": "Dự đoán JS theo nat. Thử nhập 0 nếu hai nguồn giống nhau.",
+    "formula": "JS = λ KL(P‖M) + (1−λ) KL(Q‖M)",
+    "assumptions": "Hai nguồn chỉ sinh “có” hoặc “không”. Chọn P với xác suất λ rồi quan sát một token.",
+    "limit": "Biểu đồ dùng nat. Giá trị càng cao thì token càng tiết lộ nhiều thông tin về nguồn sinh. Độ đúng của token cần được đánh giá riêng.",
+    "controls": [
+      {
+        "key": "p",
+        "label": "P(“có”)",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.8
+      },
+      {
+        "key": "q",
+        "label": "Q(“có”)",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "value": 0.2
+      },
+      {
+        "key": "w",
+        "label": "Trọng số λ của P",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.99,
+        "step": 0.01,
+        "value": 0.5
+      }
+    ],
+    "presets": [
+      {
+        "label": "Ví dụ 80/20",
+        "values": {
+          "p": 0.8,
+          "q": 0.2,
+          "w": 0.5
+        }
+      },
+      {
+        "label": "Giống nhau",
+        "values": {
+          "p": 0.5,
+          "q": 0.5,
+          "w": 0.5
+        }
+      },
+      {
+        "label": "Tách biệt",
+        "values": {
+          "p": 1,
+          "q": 0,
+          "w": 0.5
+        }
+      },
+      {
+        "label": "Nguồn P hiếm",
+        "values": {
+          "p": 1,
+          "q": 0,
+          "w": 0.1
+        }
+      }
+    ]
   }
 }
