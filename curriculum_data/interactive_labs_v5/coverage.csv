@@ -258,14 +258,14 @@ mr3,MR3,MR3 · MOPD Failure Modes và ngân sách tối ưu,1,cost
 mr4,MR4,"MR4 · Teacher Reliability, Routing & Verification",1,routing
 mr5,MR5,MR5 · Gradient Conflict và Optimizer Update Conflict,1,adam
 mr6,MR6,MR6 · Endpoint vs Delta Distillation,1,teacher_mix
-mr7,MR7,MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation,1,routing
+mr7,MR7,MR7 · Cross-Tokenizer và Heterogeneous-Teacher Distillation,1,unicode
 mr8,MR8,MR8 · Continual Learning và Capability Retention,1,retention
 mr9,MR9,"MR9 · Scientific Evaluation, Uncertainty & Reproducibility",1,evidence
 mr10,MR10,MR10 · Từ một failure mode đến research paper,1,evidence
 mr11,MR11,MR11 · Black-Box / API-Only Distillation,1,cost
 mr12,MR12,"MR12 · One Student, Many Teachers: PromptSD",1,lowrank
 mr13,MR13,MR13 · When Top-K Misses the Decision,1,information
-mr14,MR14,MR14 · Concrete Score Distillation (ICLR 2026),1,diffusion
+mr14,MR14,MR14 · Concrete Score Distillation (ICLR 2026),1,bradley
 mr15,MR15,MR15 · Reinforcement Learning from Collective Rewards (Avalon-M1),1,interaction
 rf-moving-objectives,RF1,"Gradient của Moving Objectives: Teacher, Router, Occupancy & Stop-gradient",1,backprop
 rf-collective-credit,RF2,"Nền tảng Collective RL: Joint Likelihood, Counterfactual Credit & Baseline Leakage",1,interaction

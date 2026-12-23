@@ -4,7 +4,7 @@
 .clab h3{margin:0 0 12px;font-size:21px;color:var(--text)}
 .clab h4{font-size:15px;margin:22px 0 10px;color:var(--text)}
 .clab .clab-lens{color:var(--text);font-size:14px;line-height:1.8}
-.clab .clab-formula{padding:12px;border-radius:8px;background:var(--surface-2);font:13px/1.7 var(--f-mono);white-space:normal}
+.clab .clab-formula{padding:12px;border-radius:8px;background:var(--surface-2);font:15px/1.9 var(--f-body);white-space:normal;overflow-x:auto;overflow-y:hidden}
 .clab button,.clab select,.clab input[type=text]{font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:9px 11px;min-height:40px;max-width:100%}
 .clab button{cursor:pointer;font-size:12px;line-height:1.4;white-space:normal}
 .clab button:hover{border-color:var(--halo);background:var(--surface-3)}
@@ -28,7 +28,7 @@
 .clab caption{text-align:left;font-weight:700;color:var(--text);padding:8px 0}
 .clab th,.clab td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:normal}
 .clab th{font-weight:600;color:var(--text)}
-.clab td{font-family:var(--f-mono);font-size:12px}
+.clab td{font-family:var(--f-mono);font-size:12px;overflow-wrap:break-word}
 .clab .clab-chart{padding:14px 0;margin:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .clab .clab-bar-row{display:grid;grid-template-columns:minmax(85px,1fr) minmax(70px,2fr) minmax(55px,.7fr);gap:10px;align-items:center;margin:12px 0;font-size:12px}
 .clab .clab-bar-row b{font:12px var(--f-mono);text-align:right}
@@ -38,7 +38,7 @@
 .clab .clab-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--text-dim)}
 .clab .clab-steps{margin:10px 0;padding-left:24px;font-size:13px}
 .clab .clab-steps li{padding:6px 0 6px 5px}
-.clab .clab-steps p{font:12px/1.8 var(--f-mono);margin:7px 0;color:var(--text-dim)}
+.clab .clab-steps p{font:14px/1.9 var(--f-body);margin:7px 0;padding-bottom:2px;color:var(--text);overflow-x:auto;overflow-y:hidden}
 .clab .clab-explanation{font-size:14px;line-height:1.8;border-left:3px solid var(--halo);padding:6px 0 6px 14px}
 .clab .clab-reflect{font-size:13px;color:var(--text-dim);line-height:1.8}
 .clab .clab-scope{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;font-size:12px;color:var(--text-dim)}
@@ -53,3 +53,8 @@
 .clab-jump button:hover{border-color:var(--halo)}
 .clab-jump button:focus-visible{outline:3px solid var(--halo);outline-offset:3px}
 .clab h3[id]{scroll-margin-top:85px}
+.viz-head .vz-tag{white-space:nowrap}
+/* Long formulas scroll inside their own box; styled pseudocode wraps on a phone. */
+.katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+p>code[style*="pre-wrap"]{overflow-wrap:anywhere}
+.roadmap .rm-status{border-radius:12px;line-height:1.6;font-family:inherit;font-size:12.5px}

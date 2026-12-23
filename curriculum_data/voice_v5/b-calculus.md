@@ -1,0 +1,150 @@
+@lesson b-calculus | B7 | Giải tích đa biến cho ML: Gradient, Chain Rule, Jacobian & Hessian
+@sig meaning.h3.p.p.anim.conceptlab.h3.p.p.h3.p.formula.p.h3.p.p.h3.p.formula.p.anim.h3.p.p.h3.p.p.h3.p.p.code.summary.reflist.p.quiz
+@title
+Giải tích nhiều biến cho ML: gradient, quy tắc chuỗi, Jacobian và Hessian
+@short
+Giải tích nhiều biến cho ML
+@lede
+Một mô hình có hàng tỉ con số. Nếu nhích một số trong đó lên một chút, loss sẽ đổi bao nhiêu? Câu hỏi nhỏ ấy, được trả lời cho mọi số cùng lúc, chính là việc máy làm trong mỗi bước huấn luyện.
+@studio
+- Dùng ví dụ $y=x^2$ trong bài, giải thích cho một người bạn vì sao cùng một hàm $f$ tại cùng một điểm mà có lúc đạo hàm theo $x$ bằng 8, có lúc bằng 16.
+- Tự suy gradient của softmax với cross-entropy, rồi JVP và VJP của hàm $g$ trong bài. Sau đó đổi các con số và tính lại bằng tay.
+- Thiết kế một phép kiểm tra gradient cho hàm có một đại lượng bị `detach`, và một phép kiểm tra cho hàm có điểm gãy như ReLU. Vì sao phải đọc hai kết quả theo hai cách khác nhau?
+@body
+
+[[0 meaning]]
+.why Bạn có thể gọi `loss.backward()` cả năm mà không cần biết bên trong làm gì, cho tới ngày gradient sai và không có thông báo lỗi nào. Bài này giúp bạn tự tính lại được những gì hàm ấy làm: đang lấy đạo hàm theo biến nào, giữ cố định biến nào, kết quả có hình dạng gì, và đúng trong phạm vi bao xa quanh điểm đang đứng.
+.learn
+- Phân biệt đạo hàm riêng với đạo hàm toàn phần, rồi suy gradient của hồi quy, logistic và softmax với cross-entropy.
+- Tính JVP và VJP với hình dạng rõ ràng, và dùng chúng để giải thích backprop.
+- Đọc Hessian và điểm dừng, biết khi nào được đổi chỗ đạo hàm với kỳ vọng.
+- Thiết kế một phép kiểm tra gradient cho hàm trơn mà giữ đúng những thứ phải cố định.
+.pre B1 về vector và ma trận. N1 và F1 có thể đọc song song để có thêm ví dụ.
+.next F3, F4, F5; R3 và R4; MR2 về gradient của mục tiêu mà phân phối lấy mẫu phụ thuộc policy.
+[[/]]
+
+## B7.1 | Nhích một chút thì loss đổi bao nhiêu?
+
+Huấn luyện một mô hình là sửa các tham số để loss giảm. Muốn sửa cho đúng hướng, ta phải biết độ nhạy: nhích một tham số lên một lượng rất nhỏ thì loss đổi theo chiều nào và nhanh cỡ nào. Đạo hàm trả lời đúng câu đó, tại đúng điểm ta đang đứng. Nó không cho biết loss đang lớn hay nhỏ, cũng không cho biết mô hình tự tin tới đâu. Trong bài này ta viết vector theo cột. Gradient của một số là một vector cột. Khi đầu ra cũng là vector, các đạo hàm xếp thành ma trận **Jacobian**: mỗi hàng ứng với một thành phần đầu ra, mỗi cột ứng với một biến đầu vào.
+
+Nếu xem loss như bản đồ độ cao thì gradient chỉ hướng dốc lên nhanh nhất từ chỗ bạn đứng, và hướng ngược lại là hướng xuống nhanh nhất. Câu này có hai điều kiện đi kèm. "Nhanh nhất" được tính khi mọi bước có cùng độ dài Euclid, nên nếu bạn đo độ dài kiểu khác hay đổi cách tham số hóa thì hướng cũng đổi theo. Và nó chỉ đúng ở ngay gần chỗ đứng: bước quá dài thì vẫn có thể leo lên sườn bên kia dù đã xuất phát đúng hướng. Learning rate, preconditioning và trust region ở các bài sau đều sinh ra từ hai điều kiện này.
+
+[[4 anim]]
+% scene=backprop id=anim-b-calculus-1
+.lens Mỗi mắt xích trong hình có một độ nhạy riêng. Theo dõi cách chúng nhân với nhau khi đi ngược từ loss về đầu vào.
+[[/]]
+
+[[5 conceptlab]]
+% model=backprop id=b-calculus-lab-1
+.lens Phép tính xuôi giữ nguyên, chỉ đổi chế độ: bình thường, đóng băng $w$, hoặc tách $z$. Trường hợp nào gradient vẫn về được tới $x$?
+[[/]]
+
+## B7.2 | Cùng một điểm, hai đạo hàm: 8 và 16
+
+Lấy $f(x,y)=x^2+xy$. **Đạo hàm riêng** theo $x$ là độ nhạy khi ta giữ $y$ đứng yên: $\partial f/\partial x=2x+y$. Tương tự, $\partial f/\partial y=x$. Tại điểm $(2,3)$, gradient là $(7,2)$. Nếu đi theo hướng $v=(1,-1)$ một bước $\varepsilon$, xấp xỉ bậc nhất nói $f$ tăng $\varepsilon(7-2)=5\varepsilon$. Bạn thử thế $(2+\varepsilon,\,3-\varepsilon)$ vào $f$ mà xem: ra đúng $10+5\varepsilon$, vì theo hướng này các số hạng $\varepsilon^2$ tình cờ triệt tiêu. Còn nếu chỉ tăng $x$, ta được $10+7\varepsilon+\varepsilon^2$. Phần $\varepsilon^2$ dư ra là thứ mà gradient không nhìn thấy, và nó lớn dần khi bước dài ra. Xấp xỉ bậc nhất chỉ đáng tin ở gần là vì vậy.
+
+Bây giờ giả sử $y$ không còn tự do mà luôn bằng $x^2$. Tăng $x$ thì $y$ cũng tăng theo, nên không thể giữ $y$ đứng yên được nữa. Thế vào ta có $f=x^2+x^3$, và **đạo hàm toàn phần** là $2x+3x^2$. Tại $x=2$, điểm đang xét là $(2,4)$. Đạo hàm riêng theo $x$ ở đó bằng $2\cdot2+4=8$, còn đạo hàm toàn phần bằng 16. Phần chênh 8 đi đâu? Nó đi qua $y$: $\partial f/\partial y\cdot dy/dx=2\cdot4=8$. Quy tắc chuỗi đơn giản là cộng đủ mọi con đường. Rất nhiều lỗi trong ML, như `detach` nhầm chỗ, dùng lại đặc trưng đã lưu hay quên rằng bộ lấy mẫu cũng thay đổi, đều là quên mất một con đường như thế.
+
+## B7.3 | Gradient của hồi quy, suy từ một nhiễu nhỏ
+
+Ta áp dụng cách nghĩ "nhích một chút" cho bài toán quen thuộc nhất: hồi quy tuyến tính. Cho $\theta$ có $D$ thành phần, $A$ là ma trận $N\times D$, $b$ có $N$ thành phần. Phần dư là $r=A\theta-b$ và loss là $L=\tfrac12 r^\top r$. Nhích $\theta$ một lượng $d\theta$ thì phần dư đổi $dr=A\,d\theta$, và loss đổi $dL=r^\top dr=r^\top A\,d\theta=(A^\top r)^\top d\theta$. Thứ đứng trước $d\theta$ chính là gradient: $A^\top r$, có đúng $D$ thành phần như $\theta$. Hệ số $\tfrac12$ có mặt chỉ để triệt tiêu số 2 sinh ra khi lấy đạo hàm bình phương.
+
+[[11 formula]]
+% công thức (giữ nguyên): \nabla_\theta\tfrac12\|A\theta-b\|_2^2=A^\top(A\theta-b),\qquad H=A^\top A
+.cap Gradient là phần dư được đưa ngược về không gian tham số qua $A^\top$. $H$ là Hessian, cho biết gradient thay đổi ra sao khi $\theta$ di chuyển.
+[[/]]
+
+Thay số cho chắc tay. Cho $A=\begin{pmatrix}1&2\\0&1\end{pmatrix}$, $\theta=(1,-1)$, $b=(0,1)$. Dự đoán là $(-1,-1)$, phần dư là $(-1,-2)$, loss bằng $\tfrac12(1+4)=2{,}5$, và gradient $g=A^\top r=(-1,-4)$. Hessian là $\begin{pmatrix}1&2\\2&5\end{pmatrix}$. Nếu đi một bước $\theta-\eta g$, bậc nhất nói loss giảm $17\eta$, vì $\|g\|^2=1+16$. Nhưng còn một số hạng $\eta^2$ dương đang chờ, nên $\eta$ lớn quá thì loss tăng. Tính đúng gradient và chọn đúng learning rate là hai việc riêng.
+
+Có một chi tiết hay gây lỗi khi viết mã: nếu loss của bạn lấy *trung bình* trên $N$ mẫu thì gradient cũng phải chia $N$. Đổi cách gộp trong mã mà vẫn so với phép tính tay cũ thì hai bên sẽ lệch nhau đúng $N$ lần.
+
+## B7.4 | Đi xuôi bằng JVP, đi ngược bằng VJP
+
+Giờ cho đầu ra cũng là vector: $g(x_1,x_2)=(x_1x_2,\;x_1^2+x_2)$. Tại $x=(2,3)$, Jacobian là $J=\begin{pmatrix}3&2\\4&1\end{pmatrix}$. Bạn có thể nghĩ về $J$ như một cái máy: đưa vào một thay đổi nhỏ của đầu vào, nó trả ra thay đổi tương ứng của đầu ra. Chẳng hạn nhích theo hướng $v=(1,-1)$ thì đầu ra đổi theo $Jv=(1,3)$. Phép tính này gọi là **JVP**, tích Jacobian với vector. Nó trả lời câu hỏi "đi hướng này thì sao?" và thường tính được mà không cần dựng cả ma trận $J$.
+
+Backprop hỏi theo chiều ngược lại. Phía sau $g$ còn một loss, và ta đã biết độ nhạy của loss theo đầu ra là $u=(2,-1)$. Vậy độ nhạy theo đầu vào là bao nhiêu? Quy tắc chuỗi cho $J^\top u=(2,3)$, gọi là **VJP**. Backprop chỉ là ghép các phép VJP từ lớp cuối về lớp đầu, nên không lớp nào phải viết ra một Jacobian khổng lồ. Muốn bắt lỗi chuyển vị, hãy thử một đẳng thức: $u^\top(Jv)$ và $v^\top(J^\top u)$ phải bằng nhau. Ở đây cả hai đều bằng $-1$.
+
+## B7.5 | Softmax với cross-entropy: vì sao chỉ còn $p-y$?
+
+Đây là gradient bạn gặp ở mọi mô hình ngôn ngữ, và nó gọn đến bất ngờ. Cho các logit $z$, xác suất là $p_i=e^{z_i}/\sum_j e^{z_j}$, nhãn one-hot là $y$. Thay $p$ vào cross-entropy rồi rút gọn, loss thành $\log\sum_j e^{z_j}-\sum_i y_iz_i$. Đạo hàm của số hạng đầu theo $z_i$ chính là $p_i$. Đạo hàm của số hạng sau là $y_i$. Vậy:
+
+[[18 formula]]
+% công thức (giữ nguyên): \frac{\partial L}{\partial z_i}=p_i-y_i,\qquad p=\operatorname{softmax}(z)
+.cap Mỗi logit bị đẩy theo đúng phần chênh giữa xác suất mô hình đưa ra và nhãn.
+[[/]]
+
+Thử với $z=(0,\log2,0)$ và đáp án đúng là lớp ở giữa. Khi đó $p=(\tfrac14,\tfrac12,\tfrac14)$, loss bằng $\log2$, gradient là $(\tfrac14,-\tfrac12,\tfrac14)$. Các thành phần cộng lại bằng 0, và có lý do: cộng cùng một số vào mọi logit không làm softmax thay đổi, nên theo hướng ấy loss phẳng lì. Hồi quy logistic là trường hợp hai lớp chỉ có một logit $z=w^\top x$, và nó cho đúng dạng này: gradient theo $w$ là $(p-y)x$.
+
+Gradient theo logit mới là chặng đầu, còn phải đi tiếp vào trong mạng. Nếu $z=Wh$ với $W$ là ma trận $C\times D$ thì gradient theo $W$ cho một mẫu là $(p-y)h^\top$. Nhãn mềm cũng cho cùng công thức, miễn $y$ là một phân phối cố định có tổng bằng 1. Trường hợp nhãn lại phụ thuộc tham số mà bạn không `detach`, sẽ có thêm một con đường nữa phải cộng vào, đúng như chuyện 8 và 16 ở B7.2. Trước khi sang phần Hessian, hãy xem hoạt cảnh dưới đây: một mặt loss dốc đứng theo hướng này mà thoai thoải theo hướng kia.
+
+[[20 anim]]
+% scene=ravine id=anim-b-calculus-2
+[[/]]
+
+## B7.6 | Gradient bằng 0 chưa phải là tới đáy
+
+Khi gradient bằng 0, bậc nhất không còn gì để nói và ta phải nhìn tới bậc hai. **Hessian** $H$ mô tả gradient thay đổi ra sao, và với hàm hai lần khả vi nó đóng góp số hạng $\tfrac12 d^\top Hd$ khi ta bước một đoạn $d$. Lấy $L=x^2-y^2$. Tại gốc, gradient bằng 0, Hessian là $\operatorname{diag}(2,-2)$. Bước theo trục $x$ thì loss tăng, bước theo trục $y$ thì loss giảm. Chỗ đó là một yên ngựa. Gradient bằng 0 chỉ cho biết bạn đang ở một **điểm dừng**. Với bài toán lồi khả vi, điểm dừng cũng là nghiệm tốt nhất toàn cục. Mạng nơ-ron không lồi nên không được hưởng kết luận ấy.
+
+Quay lại hồi quy, $H=A^\top A$ không bao giờ có hướng cong xuống, vì $v^\top A^\top Av=\|Av\|^2\ge0$. Nhưng nó có thể có hướng *phẳng*: nếu các cột của $A$ phụ thuộc tuyến tính thì có $v\neq0$ mà $Av=0$, và mọi $\theta$ dọc theo hướng đó cho cùng một dự đoán. Người ta hay "chữa" bằng vài cách nghe giống nhau nhưng khác hẳn: thêm regularizer hay weight decay thì đổi bài toán hoặc cách cập nhật, dùng giả nghịch đảo thì chọn một nghiệm trong số các nghiệm, còn chỉnh learning rate chỉ đổi cách đi. Trước khi dùng, hãy tự hỏi mình đang giải quyết chuyện nào.
+
+## B7.7 | Khi chính phân phối lấy mẫu cũng thay đổi
+
+Trong RL ta tối ưu một kỳ vọng $\mathbb E_{X\sim p_\theta}[f_\theta(X)]$, trong đó $\theta$ xuất hiện ở hai chỗ: trong hàm $f_\theta$ và trong phân phối $p_\theta$. Lại là chuyện nhiều con đường. Với trường hợp rời rạc hữu hạn, tập giá trị cố định, $p_\theta$ dương và khả vi, ta viết kỳ vọng thành tổng rồi dùng quy tắc đạo hàm của tích. Đường đi qua hàm cho $\nabla f_\theta(x)$, đường đi qua phân phối cho $f_\theta(x)\nabla\log p_\theta(x)$. Với biến liên tục, muốn đưa đạo hàm vào trong dấu tích phân thì phải có thêm điều kiện, không thể cứ viết ký hiệu là xong.
+
+Một ví dụ kiểm được bằng tay: $X\sim\text{Bernoulli}(p)$ với $p=\sigma(\theta)$ và phần thưởng bằng chính $X$. Kỳ vọng bằng $p$ nên đạo hàm là $p(1-p)$, và đường qua phân phối, $\mathbb E[X(X-p)]$, cho đúng số đó. Ngược lại, với $X$ phân phối đều trên $(0,\theta)$, tập giá trị nở ra khi $\theta$ tăng. Nếu chỉ lấy đạo hàm log mật độ ở bên trong khoảng, ta bỏ sót phần đóng góp của biên đang chạy. Khi đọc OPD ở MR2, hãy nhớ phân biệt hai thứ: gradient đã `detach` bộ lấy mẫu, và gradient đầy đủ của mục tiêu lấy kỳ vọng.
+
+## B7.8 | Tự giải, rồi dùng máy để tự sửa
+
+Gấp bài lại và viết ra bốn thứ: gradient của hồi quy, JVP và VJP trong ví dụ trên, gradient của softmax, và lý do yên ngựa không phải cực tiểu. Sau đó đổi $\theta$ của bài hồi quy thành $(0,0)$ và tính lại loss cùng gradient. Đáp án: phần dư $(0,-1)$, loss $\tfrac12$, gradient $(0,-1)$. Nếu gradient theo $\theta$ của bạn có $N$ thành phần thay vì $D$, hãy quay lại phép chuyển vị. Đừng `reshape` cho hết báo lỗi.
+
+Để kiểm tra bằng máy, lab dùng sai phân hai phía với số 64 bit: nhích biến lên và xuống một bước nhỏ, lấy hiệu chia cho hai lần bước. Bước quá nhỏ thì hai số gần như bằng nhau và phép trừ mất chữ số, bước quá lớn thì xấp xỉ thô. Có hai cái bẫy cần tránh. Đúng tại điểm gãy của ReLU, sai phân và autograd có thể cho hai số khác nhau mà không bên nào sai. Và khi kiểm tra một loss có những đại lượng được coi là hằng số, bạn phải giữ chúng cố định trong cả hai lần nhích, nếu không bạn đang đo đạo hàm của một hàm khác. Hãy ghi lại hàm nào, biến nào cố định, sai số cho phép là bao nhiêu. Loss khớp nhau chưa đủ để nói backward cũng khớp.
+
+[[30 code]]
+.title B7 · Kiểm tra gradient bằng ba cách
+.prompt Trước khi mở mã, hãy tự tính gradient của cross-entropy tại $z=(0,\log2,0)$, rồi $Jv$ và $J^\top u$ cho hàm $g$. Sau đó đổi `step` thành $10^{-2}$ rồi $10^{-12}$ và đoán xem sai phân lệch vì lý do nào ở mỗi đầu. Chương trình sẽ dừng ở phép so sánh, và đó là điều ta muốn thấy.
+.explain Gradient tính tay, sai phân hai phía và autograd của PyTorch cùng cho $(0{,}25;\,-0{,}5;\,0{,}25)$. Mã còn in ra JVP $(1,3)$, VJP $(2,3)$ và hai trị riêng $-2$ và $2$ của Hessian tại điểm yên ngựa.
+[[/]]
+
+[[31 summary]]
+.items
+- Nói tới gradient là phải nói rõ: của số nào, theo biến nào, và những gì đang được giữ cố định.
+- Quy tắc chuỗi là cộng đủ mọi con đường. Backprop làm việc đó bằng các phép VJP mà không cần viết ra Jacobian.
+- Gradient bằng 0 mới chỉ là điểm dừng. Muốn biết đó có phải đáy hay không thì phải xem độ cong.
+- Kiểm tra gradient bằng số cần đúng hàm, đúng thứ được cố định, và tránh điểm gãy.
+[[/]]
+
+[[32 reflist]]
+[[/]]
+
+Nếu bạn muốn chắc hơn ở phần nền, [CA1](lesson:ca-limits) xây lại giới hạn, đạo hàm và tích phân từ một biến. [CA2](lesson:ca-curvature) đi sâu vào khai triển Taylor, tính lồi và ràng buộc. [CA3](lesson:ca-expectations) tính đủ mọi con đường khi lấy đạo hàm của kỳ vọng, kể cả phần biên đang chạy.
+
+[[34 quiz]]
+.qs
+Q: Logit là $(0,\log2,0)$, đáp án đúng là lớp ở giữa. Gradient của cross-entropy theo logit là gì?
+*A) $(0{,}25;\,-0{,}5;\,0{,}25)$
+B) $(0{,}5;\,-0{,}5;\,0)$
+C) $(1;\,-1;\,1)$
+D) $(0;\,0;\,0)$
+E: Softmax cho $(\tfrac14,\tfrac12,\tfrac14)$. Trừ đi nhãn one-hot $(0,1,0)$ là ra. Các thành phần phải cộng lại bằng 0, nên C bị loại ngay.
+
+Q: Hàm $g$ nhận 2 số và trả ra 3 số. Theo quy ước của bài, Jacobian của nó có hình dạng nào?
+A) $2\times3$
+*B) $3\times2$
+C) $3\times3$
+D) Một số duy nhất
+E: Hàng ứng với đầu ra, cột ứng với đầu vào. Nhờ vậy $Jv$ nhận vector 2 thành phần và trả ra vector 3 thành phần.
+
+Q: $L=x^2-y^2$ có gradient bằng 0 tại gốc. Kết luận nào đúng?
+A) Gốc chắc chắn là cực tiểu toàn cục
+B) Không cần xét thêm hướng nào nữa
+*C) Gốc là điểm dừng, nhưng Hessian có cả trị riêng dương lẫn âm
+D) Autograd đã tính sai
+E: Hessian là $\operatorname{diag}(2,-2)$: theo $x$ thì loss tăng, theo $y$ thì loss giảm. Đó là yên ngựa.
+
+Q: Bạn kiểm tra một loss có advantage đã `detach` bằng sai phân. Nên xử lý advantage thế nào?
+A) Tính lại advantage ở mỗi lần nhích tham số
+*B) Giữ nguyên giá trị advantage trong cả hai lần nhích
+C) Bỏ advantage ra khỏi loss
+D) Thay loss bằng ReLU rồi đo tại điểm 0
+E: `detach` nghĩa là coi nó như hằng số. Nếu tính lại khi nhích tham số, bạn đang đo đạo hàm của một hàm khác và hai bên sẽ lệch nhau.
+[[/]]

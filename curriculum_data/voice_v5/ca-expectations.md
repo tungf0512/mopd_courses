@@ -1,0 +1,153 @@
+@lesson ca-expectations | CA3 | Đạo hàm Kỳ vọng: Product Rule, Leibniz Boundaries, Score & Pathwise
+@sig meaning.h3.p.p.formula.anim.conceptlab.h3.p.p.h3.p.p.h3.p.p.formula.h3.p.p.h3.p.p.p.h3.p.code.h3.p.ul.p.p.summary.reflist.quiz
+@title
+Đạo hàm của kỳ vọng: đủ mọi con đường, kể cả cái biên đang chạy
+@short
+Đạo hàm của kỳ vọng
+@lede
+Bạn chỉnh tham số của một policy. Câu trả lời nó sinh ra thay đổi, điểm thưởng cũng có thể thay đổi. Điểm trung bình tăng hay giảm bao nhiêu? Muốn trả lời đúng, bạn phải đếm đủ mọi con đường mà tham số tác động tới kết quả.
+@studio
+- Dùng một tổng hữu hạn và một tích phân, giải thích cho bạn bè bốn loại đóng góp vào đạo hàm của kỳ vọng: qua hàm bên trong, qua phân phối, qua biên, và đi xuyên qua mẫu.
+- Tự suy ba đạo hàm trong bài: kỳ vọng của $\theta X$ với $X$ là Bernoulli, kỳ vọng của phân phối đều trên $(0,\theta)$, và kỳ vọng của $X^2$ với $X$ là Gaussian.
+- Lấy một loss có lấy mẫu mà bạn đang dùng. Viết ra: mục tiêu thật là kỳ vọng nào, mẫu nằm trong miền nào, phần nào đang bị `detach`, và gradient mà mã của bạn tính là đạo hàm của hàm nào?
+@body
+
+[[0 meaning]]
+.why Policy gradient, VAE và diffusion đều phải lấy đạo hàm của một trung bình trên các mẫu, trong khi cách lấy mẫu cũng phụ thuộc tham số. Bỏ sót một phần đóng góp thì mã vẫn chạy, loss vẫn nhúc nhích, chỉ là bạn đang tối ưu một thứ khác. Vì vậy ta tìm cho đủ các phần trước, rồi mới bàn chuyện ước lượng nào ít nhiễu hơn.
+.learn
+- Suy phần đóng góp của hàm và của phân phối khi tập giá trị hữu hạn và cố định.
+- Nêu một điều kiện đủ để được đưa đạo hàm vào trong tích phân.
+- Tính một ví dụ có biên di động, rồi giải lại nó bằng cách đổi biến.
+- Hiểu vì sao ngưỡng rời rạc chặn đường đi qua mẫu, và baseline thay đổi phương sai như thế nào.
+.pre CA1 và B7, PB1 tới PB3, F3; LA1 về hình dạng ma trận.
+.next F3 và MR2 về ước lượng gradient và loss thay thế, PG3 về baseline, KD2 về gradient trong OPD.
+[[/]]
+
+## CA3.1 | Tham số tác động qua hai con đường
+
+Đặt mục tiêu là $J(\theta)=\mathbb E_{X\sim p_\theta}[f_\theta(X)]$. Nhìn kỹ sẽ thấy $\theta$ xuất hiện hai lần: trong hàm $f_\theta$ và trong phân phối $p_\theta$. Hãy nghĩ tới điểm trung bình của một lớp học. Nó có thể đổi vì thầy đổi cách chấm, hoặc vì học sinh trong lớp thay đổi. Ở F3 bạn đã gặp score function và reparameterization, còn B7 đã cảnh báo về tập giá trị di động. Bài này nối các mẩu ấy lại thành một bức tranh.
+
+Bắt đầu từ trường hợp dễ nhất: $X$ nhận hữu hạn giá trị, tập giá trị không đổi, và $p_\theta(x)$ dương, khả vi. Kỳ vọng khi ấy chỉ là một tổng, nên ta lấy đạo hàm từng số hạng theo quy tắc tích: $J'=\sum_x[p'_\theta(x)f_\theta(x)+p_\theta(x)\,\partial_\theta f_\theta(x)]$. Tổng này chưa phải một kỳ vọng vì có $p'_\theta$. Mẹo là viết $p'=p\cdot\partial_\theta\log p$, và thế là lại lấy được trung bình trên mẫu. Hai điều kiện "tập giá trị cố định" và "xác suất dương" đang làm việc thật ở bước này. Lát nữa ta sẽ bỏ một điều kiện để xem chuyện gì xảy ra.
+
+[[4 formula]]
+% công thức (giữ nguyên): \nabla_\theta J=\mathbb E_{p_\theta}[\nabla_\theta f_\theta(X)+f_\theta(X)\nabla_\theta\log p_\theta(X)]
+.cap Số hạng đầu: cách chấm thay đổi. Số hạng sau: những mẫu được rút ra thay đổi. Nếu $f$ không phụ thuộc trực tiếp $\theta$ thì chỉ còn số hạng sau.
+[[/]]
+
+[[5 anim]]
+% scene=pgstep id=anim-ca-expectations-1
+.lens Score function cho ta đạo hàm mà không cần đi xuyên qua mẫu: chỉ cần biết mẫu được bao nhiêu điểm và xác suất của nó đổi ra sao.
+[[/]]
+
+[[6 conceptlab]]
+% model=policy_gradient id=ca-expectations-lab-1
+.lens Đổi baseline và xem kỳ vọng của gradient có nhúc nhích không. Rồi bật chế độ lọc mẫu theo kết quả và thử lại. Vì sao lần này baseline không còn vô hại?
+[[/]]
+
+## CA3.2 | Hàm bằng 0 mà đạo hàm vẫn khác 0
+
+Ta thử công thức trên một ví dụ có đủ cả hai đường. Cho $X\sim\text{Bernoulli}(p)$ với $p=\sigma(\theta)$, và $f_\theta(X)=\theta X$. Kỳ vọng là $J=\theta p$, nên đạo hàm đúng là $p+\theta p(1-p)$. Đường qua hàm cho $\mathbb E[X]=p$. Đường qua phân phối cho $\mathbb E[\theta X(X-p)]=\theta p(1-p)$. Cộng lại vừa khớp. Giữ một trong hai thì bạn đang trả lời một câu hỏi khác.
+
+Tại $\theta=0$ có chuyện đáng để ý: $f_\theta(X)=0$ với mọi mẫu bạn rút được, vậy mà $J'=\tfrac12$. Giá trị bằng 0 không kéo theo đạo hàm bằng 0. Cùng một lý do, hai chương trình in ra cùng một loss vẫn có thể có gradient khác nhau, chỉ vì một bên có `stop_gradient`. Cho nên khi kiểm tra bằng sai phân, bạn phải biết mình đang kiểm tra cái gì. Muốn kiểm tra loss thay thế thì giữ cố định đúng những thứ nó coi là hằng số. Muốn đạo hàm của mục tiêu thật thì phải tính cả đường qua phân phối.
+
+## CA3.3 | Đưa đạo hàm vào trong tích phân, có phải lúc nào cũng được?
+
+Với tổng hữu hạn, đạo hàm của tổng bằng tổng các đạo hàm, khỏi bàn. Với biến liên tục, kỳ vọng là tích phân, tức một giới hạn, và CA1 đã nhắc rằng đổi thứ tự hai giới hạn có thể đổi kết quả. Có một điều kiện *đủ* hay dùng: quanh giá trị $\theta$ đang xét, hàm dưới dấu tích phân khả vi theo $\theta$, và độ lớn của đạo hàm ấy luôn nằm dưới một hàm không phụ thuộc $\theta$ có tích phân hữu hạn (cộng thêm vài điều kiện khả tích thông thường). Cái "trần" chung này bảo đảm không có phần nào lén phình to khi ta lấy giới hạn. Đây chưa phải điều kiện cần, có những trường hợp không thỏa mà phép đổi chỗ vẫn đúng. Nhưng bạn luôn phải có *một* lý do nào đó.
+
+Nếu chỉ biết từng điểm khả vi thì hỏng ở đâu? Hàm có thể dồn khối lượng vào một vùng ngày càng hẹp. Nhìn từng điểm thì đâu cũng yên, còn tổng thì đổi hẳn. Vì vậy, khi gặp một bộ lấy mẫu hay một phần thưởng có chỗ đứt đoạn, hãy hỏi ba câu: biên có di chuyển theo $\theta$ không, có ngưỡng nào không, tập giá trị có đổi không? Đồ thị autograd chạy trơn tru không trả lời được những câu này.
+
+## CA3.4 | Cái biên đang chạy cũng mang theo xác suất
+
+Giờ ta bỏ điều kiện "tập giá trị cố định". Cho $X$ phân phối đều trên $(0,\theta)$, $\theta>0$. Kỳ vọng là $J=\int_0^\theta\frac x\theta\,dx=\frac\theta2$, nên đạo hàm phải là $\tfrac12$. Thử tính bằng cách quen tay là đưa đạo hàm vào trong: $\int_0^\theta-\frac{x}{\theta^2}\,dx=-\tfrac12$. Sai cả dấu! Dùng score $-1/\theta$ cũng ra $\mathbb E[X\cdot(-1/\theta)]=-\tfrac12$. Ta thiếu gì? Khi $\theta$ tăng, đoạn thẳng dài thêm ở đầu bên phải, và mỗi mẩu mới mang theo giá trị của hàm tại biên, $h(\theta,\theta)=1$. Cộng vào: $-\tfrac12+1=\tfrac12$. Đúng rồi.
+
+**Quy tắc Leibniz** dưới đây ghi đủ cả ba phần cho một đoạn $[a(\theta),b(\theta)]$ hữu hạn và các hàm đủ trơn: phần bên trong, phần biên trên mang vào, và phần biên dưới mang đi. Nếu hai biên đứng yên thì $a'=b'=0$ và hai phần sau biến mất. Đó là lý do bạn hiếm khi thấy chúng trong công thức policy gradient, chứ không phải vì chúng luôn bằng 0.
+
+[[16 formula]]
+% công thức (giữ nguyên): \frac{d}{d\theta}\int_{a(\theta)}^{b(\theta)}h(x,\theta)dx=\int_{a(\theta)}^{b(\theta)}\partial_\theta h(x,\theta)dx+h(b(\theta),\theta)b'(\theta)-h(a(\theta),\theta)a'(\theta)
+.cap Tích phân là phần bên trong đổi. Hai số hạng sau là giá trị hàm tại mỗi biên nhân với tốc độ biên ấy di chuyển.
+[[/]]
+
+## CA3.5 | Dời sự ngẫu nhiên ra ngoài
+
+Có cách nào khỏi phải lo về biên và phân phối không? Có, nếu ta viết được mẫu thành $X=g_\theta(\varepsilon)$, trong đó $\varepsilon$ rút từ một phân phối cố định không dính tới $\theta$. Khi ấy mọi tác động của $\theta$ đều nằm trong hàm, và nếu phép đổi chỗ hợp lệ thì $J'=\mathbb E[\partial_\theta f_\theta(X)+\partial_xf_\theta(X)\,\partial_\theta g_\theta(\varepsilon)]$. Đó là **reparameterization**, còn gọi là gradient pathwise vì đạo hàm đi xuyên qua mẫu. Làm lại ví dụ vừa rồi: viết $X=\theta\varepsilon$ với $\varepsilon$ đều trên $(0,1)$. Đạo hàm của $X$ theo $\theta$ là $\varepsilon$, trung bình bằng $\tfrac12$. Ra đúng đáp án mà không phải nghĩ tới biên nào.
+
+Với Gaussian cũng vậy. Cho $X=\mu+\sigma\varepsilon$, $\varepsilon\sim\mathcal N(0,1)$, $\sigma>0$ và $f(x)=x^2$. Kỳ vọng là $J=\mu^2+\sigma^2$. Đạo hàm đi qua mẫu là $2X$ theo $\mu$ và $2X\varepsilon$ theo $\sigma$, trung bình lần lượt bằng $2\mu$ và $2\sigma$, khớp với $J$. Trong mã, người ta hay học $\rho=\log\sigma$ để $\sigma$ luôn dương. Khi ấy đạo hàm theo $\rho$ là $2\sigma^2$, do quy tắc chuỗi nhân thêm một $\sigma$. Vẫn phân phối ấy mà gradient mang giá trị khác, nên đừng so hai con số này với nhau.
+
+## CA3.6 | Ngưỡng rời rạc, và chuyện ai nhiễu hơn ai
+
+Vậy cứ đổi biến là xong mọi việc? Thử với Bernoulli. Ta viết được $X=1$ nếu $U<p$ và $X=0$ nếu không, với $U$ đều trên $(0,1)$. Giữ $U$ cố định rồi nhích $p$ một chút: gần như chắc chắn $X$ không đổi, nên đạo hàm qua mẫu bằng 0. Nhưng $\mathbb E[X]=p$ nên đạo hàm đúng là 1. Toàn bộ thay đổi nằm ở những $U$ mà ngưỡng vừa quét qua, và đó là một cái biên di động nữa. Những cách như nới lỏng thành hàm trơn hay straight-through thay phép toán này bằng một phép toán khác để có gradient mà dùng. Chúng hữu ích, nhưng không phải đạo hàm chính xác của mục tiêu gốc.
+
+Khi cả score function lẫn pathwise đều dùng được, ta mới so xem bên nào ít nhiễu hơn, và câu trả lời tùy vào hàm, phân phối, cách tham số hóa. Với score function, người ta thường trừ một baseline $b$ thỏa $\mathbb E[b\cdot\text{score}]=0$ để trung bình không đổi. Cách an toàn quen thuộc là để $b$ không phụ thuộc hành động. Cũng có những baseline phụ thuộc hành động mà vẫn đúng, nếu ta cộng thêm phần bù thích hợp. Nhưng đúng về trung bình chưa có nghĩa là ít nhiễu hơn: ví dụ Bernoulli ở F3 cho thấy một baseline hợp lệ vẫn có thể làm phương sai tăng.
+
+Một ví dụ nhỏ cho thấy phương sai đến từ đâu. Cho $X\sim\mathcal N(\mu,1)$ và $f(X)=1$, một hằng số. Mục tiêu bằng 1 nên đạo hàm bằng 0. Score function trả về $X-\mu$: trung bình đúng bằng 0, nhưng phương sai bằng 1, tức là nó nhiễu vô cớ. Pathwise trả về đúng 0 ở mọi mẫu, vì hằng số không có độ dốc. Trừ baseline $b=1$ thì score function cũng thành 0 ở mọi mẫu. Trong ví dụ này pathwise thắng rồi hòa, còn với hàm khác thì phải tính lại.
+
+## CA3.7 | Tìm đủ phần rồi mới giảm nhiễu
+
+Khi ngồi trước một mục tiêu có lấy mẫu, bạn có thể đi theo thứ tự này. Viết $J$ ra. Ghi phân phối và miền giá trị của mẫu. Đánh dấu những chỗ $\theta$ xuất hiện, kể cả ở biên. Nói rõ thứ gì đang được giữ cố định, và lý do được phép đưa đạo hàm vào trong. Sau đó mới nghĩ tới phương sai. Thứ tự này quan trọng, vì một ước lượng rất ít nhiễu của một đạo hàm sai vẫn đều đặn đưa bạn tới sai chỗ. Lab dưới đây tính từng phần cho các ví dụ trong bài bằng tổng hữu hạn và công thức chính xác, không lấy mẫu, nên bạn đối chiếu được từng con số.
+
+[[26 code]]
+.title CA3 · Cộng từng phần của đạo hàm
+.prompt Trước khi mở mã, hãy tự tính hai phần đóng góp cho $\theta X$ tại $\theta=0$ và $\theta=1$, rồi phần bên trong và phần biên cho phân phối đều. Sau đó đổi $\mu$ hoặc $\sigma$ và đoán ba đạo hàm của $\mathbb E[X^2]$.
+.explain Tại $\theta=1$, đường qua hàm cho $0{,}731$, đường qua phân phối cho $0{,}197$, cộng lại $0{,}928$, đúng bằng đạo hàm chính xác. Với phân phối đều, $-\tfrac12$ và $1$ cộng lại thành $\tfrac12$. Với $\mu=2$, $\sigma=3$, đạo hàm theo $\sigma$ là 6 còn theo $\log\sigma$ là 18.
+[[/]]
+
+## CA3.8 | Cùng một đạo hàm, nhiễu khác nhau hơn bảy lần
+
+Giờ ta đo hẳn độ nhiễu bằng số. Cho $x=\mu+z$ với $z$ chuẩn tắc, và ta muốn đạo hàm của $\mathbb E[x^2]$ theo $\mu$. Vì $\mathbb E[x^2]=\mu^2+1$, đáp án là $2\mu$, tức bằng 2 tại $\mu=1$. Có ba cách ước lượng từ một mẫu:
+
+- **Đi qua mẫu** (pathwise): $2x$. Trung bình 2, phương sai 4.
+- **Score function**: $x^2(x-\mu)$. Trung bình cũng là 2, phương sai 30.
+- **Score function trừ baseline 2**: $(x^2-2)(x-\mu)$. Trung bình vẫn là 2, phương sai 18.
+
+Cả ba đều đúng về trung bình. Nhưng để có cùng độ chính xác, cách thứ hai cần số mẫu gấp $30/4=7{,}5$ lần cách đầu. Vì sao cách đầu lợi thế như vậy? Vì nó dùng thêm thông tin: nó biết hàm dốc thế nào quanh $x$. Score function chỉ biết *giá trị* của hàm, nên phải dò độ dốc bằng cách so các mẫu với nhau.
+
+Vậy sao RL cho mô hình ngôn ngữ vẫn dùng score function? Vì token là rời rạc, và bộ chấm thường không cho đạo hàm. Đường đi xuyên qua mẫu bị chặn, đúng như ví dụ Bernoulli ở trên. Baseline và thật nhiều rollout là cái giá phải trả cho phần thông tin bị thiếu ấy.
+
+[[32 summary]]
+.items
+- Đạo hàm của kỳ vọng có phần đi qua hàm và phần đi qua phân phối. Hàm bằng 0 tại điểm đang xét chưa có nghĩa là đạo hàm bằng 0.
+- Khi tập giá trị di chuyển theo tham số, phải cộng thêm phần đóng góp ở biên. Bỏ quên nó có thể sai cả dấu.
+- Đi xuyên qua mẫu được hay không là một câu hỏi, cách nào ít nhiễu hơn là câu hỏi khác. Với token rời rạc, câu trả lời cho câu đầu là không.
+- Baseline hợp lệ giữ nguyên trung bình của gradient, còn phương sai thì có thể giảm hoặc tăng.
+[[/]]
+
+[[33 reflist]]
+[[/]]
+
+[[34 quiz]]
+.qs
+Q: $X\sim\text{Bernoulli}(p)$ với $p=\sigma(\theta)$ và $f=\theta X$. Đạo hàm của $\mathbb E[f]$ theo $\theta$ là gì?
+A) Chỉ $p$
+B) Chỉ $\theta p(1-p)$
+*C) $p+\theta p(1-p)$
+D) 0
+E: $\theta$ có mặt cả trong hàm lẫn trong phân phối. A chỉ đếm đường qua hàm, B chỉ đếm đường qua phân phối.
+
+Q: $X$ phân phối đều trên $(0,\theta)$. Trong đạo hàm của $\mathbb E[X]$, phần bên trong và phần biên lần lượt bằng bao nhiêu?
+A) $1/2$ và $0$
+B) $0$ và $1/2$
+C) $-1/2$ và $0$
+*D) $-1/2$ và $+1$
+E: Cộng lại được $+1/2$, đúng bằng đạo hàm của $\theta/2$. Chỉ dùng score ở bên trong thì ra $-1/2$, sai cả dấu.
+
+Q: $X=1$ nếu $U<p$, ngược lại $X=0$. Giữ $U$ cố định thì đạo hàm theo $p$ hầu như luôn bằng 0. Vậy đạo hàm của $\mathbb E[X]$ có bằng 0 không?
+*A) Không, vì ngưỡng di chuyển nên không được đổi chỗ đạo hàm với kỳ vọng
+B) Có, vì autograd cũng trả về 0
+C) Có, nếu cố định seed
+D) Đạo hàm ấy không tồn tại
+E: $\mathbb E[X]=p$ nên đạo hàm bằng 1. Toàn bộ thay đổi nằm ở những $U$ mà ngưỡng $p$ vừa quét qua.
+
+Q: Gradient đi qua mẫu có luôn ít nhiễu hơn score function không?
+A) Có, trong mọi trường hợp
+*B) Không, còn tùy hàm, phân phối, cách tham số hóa và baseline
+C) Chỉ tùy vào số mẫu
+D) Hai cách luôn có phương sai bằng nhau
+E: Trong các ví dụ của bài, pathwise có lợi thế, nhưng không có định lý nào bảo đảm điều đó cho mọi hàm.
+
+Q: Pathwise có phương sai 4, score function có phương sai 30. Để có cùng sai số chuẩn, score function cần số mẫu gấp mấy lần?
+A) $2{,}7$
+B) $4{,}5$
+*C) $7{,}5$
+D) $30$
+E: Phương sai của trung bình bằng phương sai một mẫu chia cho số mẫu, nên tỉ lệ là $30/4=7{,}5$. Số $2{,}7$ là căn bậc hai của nó, tức tỉ lệ sai số khi hai bên dùng cùng số mẫu.
+[[/]]

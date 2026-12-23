@@ -1,14 +1,15 @@
 {
   "information": {
-    "title": "Entropy, cross-entropy và KL",
-    "question": "Dự đoán KL(p||q), đơn vị nats.",
-    "formula": "CE(p,q)=H(p)+KL(p||q)",
-    "assumptions": "Hai phân phối Bernoulli trên A/B: p là phân phối đích, q là phân phối model. Dùng log tự nhiên nên đơn vị là nats.",
-    "limit": "Đây là population calculation, không phải KL estimate từ samples.",
+    "title": "Entropy, cross-entropy và KL: phần nào là do đoán sai?",
+    "question": "Theo bạn, $\\mathrm{KL}(p\\,\\|\\,q)$ bằng bao nhiêu nat?",
+    "formula": "$\\mathrm{CE}(p,q)=H(p)+\\mathrm{KL}(p\\,\\|\\,q)$",
+    "assumptions": "Có hai kết quả A và B. $p$ là phân phối thật của dữ liệu, $q$ là điều mô hình tin. Ta dùng log tự nhiên nên đơn vị là nat.",
+    "limit": "Ở đây ta biết trọn $p$ và $q$ nên tính được KL chính xác. Khi chỉ có mẫu trong tay, con số bạn tính ra là một ước lượng và có sai số.",
     "controls": [
       {
         "key": "p",
-        "label": "Target p(A)",
+        "label": "Xác suất A trong dữ liệu",
+        "symbol": "$p(A)$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -17,7 +18,8 @@
       },
       {
         "key": "q",
-        "label": "Model q(A)",
+        "label": "Xác suất A theo mô hình",
+        "symbol": "$q(A)$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -27,14 +29,14 @@
     ],
     "presets": [
       {
-        "label": "Khớp target",
+        "label": "Mô hình khớp dữ liệu",
         "values": {
           "p": 0.8,
           "q": 0.8
         }
       },
       {
-        "label": "Lệch target",
+        "label": "Mô hình lệch xa",
         "values": {
           "p": 0.8,
           "q": 0.1
@@ -43,15 +45,16 @@
     ]
   },
   "mutual_information": {
-    "title": "Cùng marginals, khác phụ thuộc",
-    "question": "Dự đoán mutual information I(X;Y), nats.",
-    "formula": "I(X;Y)=log 2−H_Bernoulli(match)",
-    "assumptions": "X và Y đều nhận 0/1 với xác suất mỗi giá trị bằng 1/2. Joint law đối xứng và P(X=Y) do bạn chọn.",
-    "limit": "Marginal KL bằng 0 chưa nói X,Y độc lập.",
+    "title": "Nhìn riêng thì giống nhau, ghép lại thì khác",
+    "question": "Biết $X$ thì bớt được bao nhiêu nat bất định về $Y$, tức $I(X;Y)$ bằng bao nhiêu?",
+    "formula": "$I(X;Y)=\\ln 2-H(m)$, với $m=P(X=Y)$",
+    "assumptions": "$X$ và $Y$ đều nhận 0 hoặc 1 với xác suất $1/2$. Bạn chỉ chọn một điều: chúng trùng nhau thường xuyên tới mức nào.",
+    "limit": "Hai phân phối riêng của $X$ và $Y$ giống hệt nhau ở mọi vị trí thanh kéo. Nếu chỉ so chúng với nhau, bạn sẽ không thấy sự phụ thuộc.",
     "controls": [
       {
         "key": "match",
-        "label": "P(X=Y)",
+        "label": "Xác suất hai biến trùng nhau",
+        "symbol": "$m$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -67,7 +70,7 @@
         }
       },
       {
-        "label": "Phụ thuộc hoàn toàn",
+        "label": "Biết cái này là biết cái kia",
         "values": {
           "match": 1
         }
@@ -75,15 +78,16 @@
     ]
   },
   "softmax": {
-    "title": "Logits và temperature",
-    "question": "Dự đoán probability của token B.",
-    "formula": "p=softmax([0,d,−1]/T)",
-    "assumptions": "Logits là [0,d,−1], được chia cho temperature T>0 trước softmax. Chưa áp dụng top-k hoặc top-p.",
-    "limit": "Entropy/độ nhọn không tự là task accuracy.",
+    "title": "Temperature làm phân phối nhọn hay bẹt",
+    "question": "Token B được chọn với xác suất bao nhiêu?",
+    "formula": "$p=\\operatorname{softmax}\\!\\left(\\dfrac{[0;\\,d;\\,-1]}{T}\\right)$",
+    "assumptions": "Ba token A, B, C có logit $0$, $d$ và $-1$. Ta chia cả ba cho temperature $T$ rồi mới lấy softmax. Chưa lọc top-k hay top-p.",
+    "limit": "Phân phối nhọn cho biết mô hình dồn xác suất vào một token. Token đó có đúng hay không là câu hỏi khác.",
     "controls": [
       {
         "key": "d",
-        "label": "Logit B",
+        "label": "Logit của token B",
+        "symbol": "$d$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -92,7 +96,8 @@
       },
       {
         "key": "temp",
-        "label": "Temperature T",
+        "label": "Temperature",
+        "symbol": "$T$",
         "type": "range",
         "min": 0.25,
         "max": 3,
@@ -102,14 +107,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Mức ban đầu",
         "values": {
           "d": 1,
           "temp": 1
         }
       },
       {
-        "label": "Logit B = 3",
+        "label": "B vượt trội, $d=3$",
         "values": {
           "d": 3,
           "temp": 1
@@ -118,15 +123,16 @@
     ]
   },
   "bayes": {
-    "title": "Base rate và độ chính xác của tín hiệu",
-    "question": "Dự đoán P(đúng | được chấp nhận).",
-    "formula": "PPV=π·TPR / (π·TPR+(1−π)·FPR)",
-    "assumptions": "Bạn cung cấp tỷ lệ trường hợp đúng trong quần thể, TPR và FPR. Bảng số đếm là kỳ vọng trên 1.000 trường hợp.",
-    "limit": "Không suy verifier thật có các rates này; cần audit data riêng.",
+    "title": "Tín hiệu báo đúng thì tin được bao nhiêu?",
+    "question": "Trong số đáp án được chấm đạt, bao nhiêu phần là đúng thật? Trả lời bằng số từ 0 đến 1.",
+    "formula": "Phần đúng thật trong nhóm đạt: $\\dfrac{\\pi\\cdot\\mathrm{TPR}}{\\pi\\cdot\\mathrm{TPR}+(1-\\pi)\\cdot\\mathrm{FPR}}$",
+    "assumptions": "Một bộ kiểm tra chấm đáp án là đạt hoặc không đạt. Bạn chọn tỷ lệ đáp án đúng từ đầu ($\\pi$) và hai đặc tính của bộ kiểm tra. Bảng đếm số trường hợp kỳ vọng trên 1.000 đáp án.",
+    "limit": "TPR và FPR ở đây do bạn đặt. Với một bộ kiểm tra thật, bạn phải đo hai con số này trên dữ liệu đã được soát lại.",
     "controls": [
       {
         "key": "prior",
-        "label": "Tỷ lệ đúng ban đầu",
+        "label": "Tỷ lệ đáp án đúng từ đầu",
+        "symbol": "$\\pi$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -135,7 +141,8 @@
       },
       {
         "key": "tpr",
-        "label": "True-positive rate",
+        "label": "Tỷ lệ nhận ra đáp án đúng",
+        "symbol": "$\\mathrm{TPR}$",
         "type": "range",
         "min": 0.5,
         "max": 1,
@@ -144,7 +151,8 @@
       },
       {
         "key": "fpr",
-        "label": "False-positive rate",
+        "label": "Tỷ lệ chấm nhầm đáp án sai",
+        "symbol": "$\\mathrm{FPR}$",
         "type": "range",
         "min": 0.01,
         "max": 0.5,
@@ -154,7 +162,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Đáp án đúng còn hiếm",
         "values": {
           "prior": 0.2,
           "tpr": 0.9,
@@ -162,7 +170,7 @@
         }
       },
       {
-        "label": "Tỷ lệ đúng ban đầu = 0.99",
+        "label": "Hầu hết đã đúng, $\\pi=0{,}99$",
         "values": {
           "prior": 0.99,
           "tpr": 0.9,
@@ -172,15 +180,16 @@
     ]
   },
   "mc": {
-    "title": "Số mẫu và standard error",
-    "question": "Dự đoán standard error của sample mean.",
-    "formula": "SE=σ/√n",
-    "assumptions": "Các quan sát độc lập, cùng phân phối Normal với độ lệch chuẩn σ biết trước. Chỉ xét sai số của trung bình mẫu.",
-    "limit": "Không tự áp cùng interval cho dependent samples hoặc post-selection.",
+    "title": "Lấy thêm mẫu thì chắc chắn hơn bao nhiêu?",
+    "question": "Sai số chuẩn của trung bình mẫu bằng bao nhiêu?",
+    "formula": "$\\mathrm{SE}=\\dfrac{\\sigma}{\\sqrt n}$",
+    "assumptions": "Các quan sát độc lập, cùng phân phối chuẩn, và ta biết trước độ lệch chuẩn $\\sigma$. Ta chỉ hỏi: trung bình của $n$ mẫu dao động cỡ nào quanh giá trị thật?",
+    "limit": "Công thức này cần các mẫu độc lập. Nếu mẫu dính nhau, hoặc bạn chọn kết quả đẹp nhất rồi mới tính khoảng, con số ở đây thường quá lạc quan.",
     "controls": [
       {
         "key": "n",
-        "label": "Số mẫu n",
+        "label": "Số mẫu",
+        "symbol": "$n$",
         "type": "range",
         "min": 10,
         "max": 1000,
@@ -189,7 +198,8 @@
       },
       {
         "key": "sigma",
-        "label": "Standard deviation σ",
+        "label": "Độ lệch chuẩn của một mẫu",
+        "symbol": "$\\sigma$",
         "type": "range",
         "min": 0.1,
         "max": 5,
@@ -199,14 +209,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "100 mẫu",
         "values": {
           "n": 100,
           "sigma": 1
         }
       },
       {
-        "label": "Số mẫu n = 1000",
+        "label": "1000 mẫu",
         "values": {
           "n": 1000,
           "sigma": 1
@@ -215,15 +225,16 @@
     ]
   },
   "importance": {
-    "title": "Reweighting có sửa expectation nào?",
-    "question": "Dự đoán importance-corrected mean của f=1[A].",
-    "formula": "E_q[(p/q)f]=E_p[f]",
-    "assumptions": "Behavior q và target p đều có xác suất dương ở cả hai actions. Importance ratios được biết chính xác.",
-    "limit": "N/E_q[w²] chỉ là population concentration proxy, không phải observed ESS.",
+    "title": "Mượn dữ liệu của phân phối khác bằng trọng số",
+    "question": "Sau khi nhân trọng số $p/q$, trung bình của $f$ bằng bao nhiêu?",
+    "formula": "$\\mathbb E_q\\!\\left[\\dfrac{p}{q}\\,f\\right]=\\mathbb E_p[f]$",
+    "assumptions": "Dữ liệu sinh ra từ $q$ nhưng ta muốn biết trung bình theo $p$. Hàm $f$ bằng 1 khi gặp A và bằng 0 khi gặp B. Cả hai phân phối đều cho A và B xác suất dương.",
+    "limit": "Cỡ mẫu hiệu dụng ở đây tính trên toàn phân phối. Với một batch cụ thể, con số tính từ các trọng số thực nhận được sẽ dao động quanh nó.",
     "controls": [
       {
         "key": "p",
-        "label": "Target P(A)",
+        "label": "Xác suất A ta muốn hỏi",
+        "symbol": "$p(A)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -232,7 +243,8 @@
       },
       {
         "key": "q",
-        "label": "Behavior Q(A)",
+        "label": "Xác suất A lúc thu dữ liệu",
+        "symbol": "$q(A)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -242,14 +254,14 @@
     ],
     "presets": [
       {
-        "label": "Behavior khớp target",
+        "label": "Hai phân phối trùng nhau",
         "values": {
           "p": 0.8,
           "q": 0.8
         }
       },
       {
-        "label": "Behavior lệch target",
+        "label": "Dữ liệu hiếm gặp A",
         "values": {
           "p": 0.8,
           "q": 0.1
@@ -258,15 +270,16 @@
     ]
   },
   "prefix": {
-    "title": "Local ratio chưa sửa state occupancy",
-    "question": "Dự đoán action-only corrected expectation.",
-    "formula": "Action-only=b(L)·p(A|L); full=p(L)·p(A|L)",
-    "assumptions": "Cây hai bước: chọn L/R rồi chọn action ở nhánh đó. f chỉ bằng 1 cho path (L,A). Dynamics được giữ nguyên.",
-    "limit": "Một local token ratio không tự thay history distribution.",
+    "title": "Sửa bước cuối mà quên đoạn đường đã đi",
+    "question": "Nếu chỉ sửa trọng số ở bước cuối, ta ước lượng xác suất của đường $(L,A)$ là bao nhiêu?",
+    "formula": "Chỉ sửa bước cuối: $b(L)\\,\\pi(A\\mid L)$. Sửa cả đường đi: $\\pi(L)\\,\\pi(A\\mid L)$",
+    "assumptions": "Cây có hai bước: chọn nhánh L hoặc R, rồi chọn hành động trong nhánh đó. Ta quan tâm đúng một đường đi là $(L,A)$. Dữ liệu do policy $b$ sinh ra, còn ta muốn hỏi về policy $\\pi$.",
+    "limit": "Với một câu dài, mỗi token trước đó đều là một “nhánh” kiểu này. Tỷ số ở token cuối không đổi được phần tiền tố mà policy cũ đã chọn.",
     "controls": [
       {
         "key": "rootB",
-        "label": "Behavior b(L)",
+        "label": "Policy cũ chọn nhánh L",
+        "symbol": "$b(L)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -275,7 +288,8 @@
       },
       {
         "key": "rootP",
-        "label": "Target p(L)",
+        "label": "Policy mới chọn nhánh L",
+        "symbol": "$\\pi(L)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -284,7 +298,8 @@
       },
       {
         "key": "leafP",
-        "label": "Target p(A|L)",
+        "label": "Policy mới chọn A trong nhánh L",
+        "symbol": "$\\pi(A\\mid L)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -294,7 +309,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Hai policy lệch vừa",
         "values": {
           "rootB": 0.5,
           "rootP": 0.8,
@@ -302,7 +317,7 @@
         }
       },
       {
-        "label": "Behavior b(L) = 0.95",
+        "label": "Policy cũ gần như luôn vào L",
         "values": {
           "rootB": 0.95,
           "rootP": 0.8,
@@ -312,15 +327,16 @@
     ]
   },
   "projection": {
-    "title": "Projection và residual",
-    "question": "Dự đoán residual norm sau projection lên trục x.",
-    "formula": "v=(cos θ,sin θ); residual=|sin θ|",
-    "assumptions": "Vector có norm bằng 1 trong mặt phẳng R². Dùng khoảng cách Euclidean và chiếu trực giao lên trục x.",
-    "limit": "Đổi metric hoặc basis không còn cùng geometry.",
+    "title": "Chiếu một vector: giữ gì, mất gì?",
+    "question": "Phần dư, tức phần bị mất sau khi chiếu, dài bao nhiêu?",
+    "formula": "$v=(\\cos\\theta,\\ \\sin\\theta)$, phần dư có độ dài $|\\sin\\theta|$",
+    "assumptions": "Vector $v$ dài đúng 1, nằm trong mặt phẳng và nghiêng góc $\\theta$ so với trục ngang. Ta chiếu vuông góc nó xuống trục đó.",
+    "limit": "“Vuông góc” ở đây hiểu theo khoảng cách Euclid thông thường. Đổi cách đo khoảng cách thì hình chiếu cũng đổi.",
     "controls": [
       {
         "key": "angle",
-        "label": "Góc θ (độ)",
+        "label": "Góc nghiêng, tính bằng độ",
+        "symbol": "$\\theta$",
         "type": "range",
         "min": 0,
         "max": 180,
@@ -330,13 +346,13 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Nghiêng 45 độ",
         "values": {
           "angle": 45
         }
       },
       {
-        "label": "Góc θ (độ) = 180",
+        "label": "Quay ngược hẳn lại, 180 độ",
         "values": {
           "angle": 180
         }
@@ -344,15 +360,16 @@
     ]
   },
   "lowrank": {
-    "title": "Rank và approximation error",
-    "question": "Dự đoán squared Frobenius error bỏ lại.",
-    "formula": "Error²=Σ singular_values_discarded²",
-    "assumptions": "Ma trận có ba singular values [4,s,1], với 1≤s≤4. Giữ r singular directions lớn nhất bằng truncated SVD chính xác.",
-    "limit": "Parameter rank/error không tự quyết định downstream quality.",
+    "title": "Bỏ bớt rank thì mất bao nhiêu?",
+    "question": "Bình phương sai số Frobenius sau khi cắt bằng bao nhiêu?",
+    "formula": "$\\|W-W_r\\|_F^2=\\displaystyle\\sum_{i>r}\\sigma_i^2$",
+    "assumptions": "Ma trận $W$ có ba giá trị suy biến $4$, $s$ và $1$. Ta giữ lại $r$ hướng lớn nhất bằng SVD cắt cụt và bỏ phần còn lại.",
+    "limit": "Sai số nhỏ nghĩa là hai ma trận gần nhau. Mô hình dùng ma trận đó làm bài tốt hay kém thì vẫn phải chạy thử mới biết.",
     "controls": [
       {
         "key": "middle",
-        "label": "Singular value s",
+        "label": "Giá trị suy biến thứ hai",
+        "symbol": "$s$",
         "type": "range",
         "min": 1,
         "max": 4,
@@ -361,7 +378,8 @@
       },
       {
         "key": "rank",
-        "label": "Giữ rank",
+        "label": "Số hướng giữ lại",
+        "symbol": "$r$",
         "type": "select",
         "options": [
           {
@@ -382,14 +400,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Ba mức giảm dần",
         "values": {
           "middle": 2,
           "rank": "1"
         }
       },
       {
-        "label": "Singular value s = 4",
+        "label": "Hai hướng quan trọng ngang nhau",
         "values": {
           "middle": 4,
           "rank": "1"
@@ -398,15 +416,16 @@
     ]
   },
   "backprop": {
-    "title": "Freeze khác detach",
-    "question": "Dự đoán gradient theo x.",
-    "formula": "z=w·x; L=(z−y)²/2",
-    "assumptions": "Graph vô hướng z=w×x, L=(z−y)²/2. Freeze w giữ phép tính trong graph; detach z ngắt đường đạo hàm tại z.",
-    "limit": "Một gradient đúng graph chưa chứng minh objective phù hợp task.",
+    "title": "Đóng băng tham số khác cắt đường gradient",
+    "question": "Gradient chảy về $x$ bằng bao nhiêu?",
+    "formula": "$z=wx,\\quad L=\\tfrac12(z-y)^2$",
+    "assumptions": "Một mạng tí hon: nhân $z=wx$, rồi đo loss so với đích $y$. Đóng băng $w$ thì phép nhân vẫn nằm trong đồ thị tính toán. Tách $z$ thì đường đạo hàm đứt ngay tại $z$.",
+    "limit": "Lab này cho bạn kiểm tra gradient có đi đúng đường không. Mục tiêu $L$ có đáng tối ưu hay không là chuyện khác.",
     "controls": [
       {
         "key": "x",
-        "label": "Input x",
+        "label": "Đầu vào",
+        "symbol": "$x$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -415,7 +434,8 @@
       },
       {
         "key": "w",
-        "label": "Weight w",
+        "label": "Trọng số",
+        "symbol": "$w$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -424,7 +444,8 @@
       },
       {
         "key": "y",
-        "label": "Target y",
+        "label": "Giá trị đích",
+        "symbol": "$y$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -433,20 +454,20 @@
       },
       {
         "key": "mode",
-        "label": "Graph",
+        "label": "Can thiệp vào đồ thị",
         "type": "select",
         "options": [
           {
             "value": "normal",
-            "label": "Bình thường"
+            "label": "Không can thiệp"
           },
           {
             "value": "freeze",
-            "label": "Freeze w"
+            "label": "Đóng băng w (freeze)"
           },
           {
             "value": "detach",
-            "label": "Detach z"
+            "label": "Tách z (detach)"
           }
         ],
         "value": "normal"
@@ -454,7 +475,7 @@
     ],
     "presets": [
       {
-        "label": "Freeze w",
+        "label": "Đóng băng $w$",
         "values": {
           "x": 1,
           "w": 2,
@@ -463,7 +484,7 @@
         }
       },
       {
-        "label": "Detach z",
+        "label": "Tách $z$",
         "values": {
           "x": 1,
           "w": 2,
@@ -474,15 +495,16 @@
     ]
   },
   "gradient": {
-    "title": "Learning rate và curvature",
-    "question": "Dự đoán loss sau đúng một bước.",
-    "formula": "L=c·θ²/2; θ_next=(1−ηc)θ",
-    "assumptions": "Loss là quadratic một chiều L=cθ²/2, với c>0 cố định. Mỗi thao tác tính đúng một bước gradient descent.",
-    "limit": "Ổn định của toy không tự chứng nhận optimizer trên arbitrary loss.",
+    "title": "Bước bao nhiêu là quá dài?",
+    "question": "Sau đúng một bước, loss bằng bao nhiêu?",
+    "formula": "$L=\\tfrac12 c\\,\\theta^2,\\quad \\theta_{\\text{next}}=(1-\\eta c)\\,\\theta$",
+    "assumptions": "Loss là một cái chén parabol với đáy ở $\\theta=0$ và độ cong $c>0$. Mỗi lần ta đi đúng một bước gradient descent.",
+    "limit": "Loss của mạng thật có độ cong thay đổi theo từng chỗ và từng hướng. Ngưỡng ổn định ở đây chỉ đúng nguyên vẹn cho parabol một chiều.",
     "controls": [
       {
         "key": "theta",
-        "label": "θ hiện tại",
+        "label": "Vị trí hiện tại",
+        "symbol": "$\\theta$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -491,7 +513,8 @@
       },
       {
         "key": "eta",
-        "label": "Learning rate η",
+        "label": "Learning rate",
+        "symbol": "$\\eta$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -500,7 +523,8 @@
       },
       {
         "key": "curvature",
-        "label": "Curvature c",
+        "label": "Độ cong",
+        "symbol": "$c$",
         "type": "range",
         "min": 0.5,
         "max": 3,
@@ -510,7 +534,7 @@
     ],
     "presets": [
       {
-        "label": "Step ổn định",
+        "label": "Bước vừa phải",
         "values": {
           "theta": 2,
           "eta": 0.2,
@@ -518,7 +542,7 @@
         }
       },
       {
-        "label": "Step quá lớn",
+        "label": "Bước quá dài",
         "values": {
           "theta": 2,
           "eta": 1.2,
@@ -528,15 +552,16 @@
     ]
   },
   "momentum": {
-    "title": "Optimizer history có thể đổi hướng",
-    "question": "Dự đoán EMA mới m_next.",
-    "formula": "m_next=βm+(1−β)g",
-    "assumptions": "Chỉ một bước EMA m_new=βm_old+(1−β)g. Hướng gradient descent là −m_new; chưa nhân learning rate.",
-    "limit": "Không phải quy tắc luôn reset/giữ buffers khi đổi domain.",
+    "title": "Gradient đổi hướng, momentum chưa chịu đổi theo",
+    "question": "Giá trị $m_{\\text{next}}$ mới bằng bao nhiêu?",
+    "formula": "$m_{\\text{next}}=\\beta m+(1-\\beta)g$",
+    "assumptions": "Ta làm đúng một lần cập nhật trung bình động. Bước đi sẽ ngược dấu với $m_{\\text{next}}$, và ta chưa nhân learning rate.",
+    "limit": "Khi chuyển sang dữ liệu mới, nên xóa hay giữ momentum cũ còn tùy bài toán. Một bước tính ở đây chưa trả lời được câu đó.",
     "controls": [
       {
         "key": "g",
-        "label": "Gradient mới g",
+        "label": "Gradient mới",
+        "symbol": "$g$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -545,7 +570,8 @@
       },
       {
         "key": "old",
-        "label": "Momentum cũ m",
+        "label": "Momentum tích lũy từ trước",
+        "symbol": "$m$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -554,7 +580,8 @@
       },
       {
         "key": "beta",
-        "label": "EMA β",
+        "label": "Mức nhớ quá khứ",
+        "symbol": "$\\beta$",
         "type": "range",
         "min": 0,
         "max": 0.99,
@@ -564,7 +591,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Gradient mới ngược quá khứ",
         "values": {
           "g": -1,
           "old": 1,
@@ -572,7 +599,7 @@
         }
       },
       {
-        "label": "Gradient mới g = 3",
+        "label": "Gradient mới cùng chiều và mạnh",
         "values": {
           "g": 3,
           "old": 1,
@@ -582,15 +609,16 @@
     ]
   },
   "adam": {
-    "title": "Bias correction trong Adam",
-    "question": "Dự đoán normalized update m_hat/(√v_hat+ε).",
-    "formula": "m_t=(1−β1^t)g; v_t=(1−β2^t)g²",
-    "assumptions": "Gradient g không đổi qua t bước; m₀=v₀=0, β₁=0,9 và β₂=0,99. Chưa có weight decay.",
-    "limit": "General gradient histories không có các closed forms đơn giản này.",
+    "title": "Vì sao Adam phải sửa lệch ở những bước đầu?",
+    "question": "Hướng cập nhật đã chuẩn hóa $\\hat m_t/(\\sqrt{\\hat v_t}+\\varepsilon)$ bằng bao nhiêu?",
+    "formula": "$m_t=(1-\\beta_1^t)\\,g,\\quad v_t=(1-\\beta_2^t)\\,g^2,\\quad \\text{step}=\\dfrac{\\hat m_t}{\\sqrt{\\hat v_t}+\\varepsilon}$",
+    "assumptions": "Gradient $g$ giữ nguyên suốt $t$ bước. Cả hai trung bình động bắt đầu từ 0, với $\\beta_1=0{,}9$ và $\\beta_2=0{,}99$. Chưa có weight decay.",
+    "limit": "Hai công thức gọn cho $m_t$ và $v_t$ có được nhờ gradient không đổi. Khi gradient thay đổi, bạn phải cộng dồn từng bước.",
     "controls": [
       {
         "key": "g",
-        "label": "Gradient hằng",
+        "label": "Gradient, giữ nguyên mọi bước",
+        "symbol": "$g$",
         "type": "range",
         "min": -2,
         "max": 2,
@@ -599,7 +627,8 @@
       },
       {
         "key": "t",
-        "label": "Số bước t",
+        "label": "Số bước đã đi",
+        "symbol": "$t$",
         "type": "range",
         "min": 1,
         "max": 30,
@@ -608,7 +637,8 @@
       },
       {
         "key": "eps",
-        "label": "ε",
+        "label": "Số nhỏ chống chia cho 0",
+        "symbol": "$\\varepsilon$",
         "type": "range",
         "min": 0.001,
         "max": 0.5,
@@ -618,7 +648,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Bước đầu tiên",
         "values": {
           "g": 0.5,
           "t": 1,
@@ -626,7 +656,7 @@
         }
       },
       {
-        "label": "Gradient hằng = 2",
+        "label": "Gradient lớn gấp bốn",
         "values": {
           "g": 2,
           "t": 1,
@@ -636,15 +666,16 @@
     ]
   },
   "normalization": {
-    "title": "LayerNorm: norm của vector nào?",
-    "question": "Dự đoán squared norm sau affine scale.",
-    "formula": "||γz||²=γ²·d·var/(var+ε)",
-    "assumptions": "Chuẩn hóa vector ba chiều [a,0,b] bằng population variance. Cả ba features dùng chung scale γ; affine bias bằng 0.",
-    "limit": "Bound normalized vector không chặn arbitrary learned head/affine parameters.",
+    "title": "LayerNorm giữ độ dài vector ở mức nào?",
+    "question": "Sau khi chuẩn hóa và nhân $\\gamma$, bình phương độ dài $\\|y\\|^2$ bằng bao nhiêu?",
+    "formula": "$\\|y\\|^2=\\gamma^2\\cdot\\dfrac{3\\sigma^2}{\\sigma^2+\\varepsilon}$",
+    "assumptions": "Ta chuẩn hóa vector ba chiều $[a;\\,0;\\,b]$, phương sai chia cho 3. Cả ba tọa độ dùng chung hệ số nhân $\\gamma$, không cộng bias.",
+    "limit": "Mức trần $3\\gamma^2$ chỉ đúng khi $\\gamma$ đứng yên. Khi $\\gamma$ và các lớp sau vẫn đang học, đầu ra của cả mạng vẫn có thể lớn tùy ý.",
     "controls": [
       {
         "key": "a",
-        "label": "Coordinate a",
+        "label": "Tọa độ thứ nhất",
+        "symbol": "$a$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -653,7 +684,8 @@
       },
       {
         "key": "b",
-        "label": "Coordinate b",
+        "label": "Tọa độ thứ ba",
+        "symbol": "$b$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -662,7 +694,8 @@
       },
       {
         "key": "eps",
-        "label": "ε",
+        "label": "Số nhỏ cộng vào phương sai",
+        "symbol": "$\\varepsilon$",
         "type": "range",
         "min": 0.01,
         "max": 1,
@@ -671,7 +704,8 @@
       },
       {
         "key": "scale",
-        "label": "Affine scale γ",
+        "label": "Hệ số nhân sau chuẩn hóa",
+        "symbol": "$\\gamma$",
         "type": "range",
         "min": 0.5,
         "max": 3,
@@ -681,7 +715,7 @@
     ],
     "presets": [
       {
-        "label": "Scale = 1",
+        "label": "Hệ số nhân $\\gamma=1$",
         "values": {
           "a": 1,
           "b": 2,
@@ -690,7 +724,7 @@
         }
       },
       {
-        "label": "Tăng scale lên 3",
+        "label": "Hệ số nhân $\\gamma=3$",
         "values": {
           "a": 1,
           "b": 2,
@@ -701,15 +735,16 @@
     ]
   },
   "attention": {
-    "title": "Visibility trước weighted average",
-    "question": "Dự đoán số keys được nhìn thấy.",
-    "formula": "context=Σ softmax(qk_i)·v_i",
-    "assumptions": "Keys là [−1,0,1], values là [−1,0,2], head dimension bằng 1. Causal query ở position 1 chỉ được đọc keys 0 và 1.",
-    "limit": "Empty visibility cho undefined attention row; output head projection chưa được mô phỏng.",
+    "title": "Mask quyết định ai được nhìn thấy trước khi tính trung bình",
+    "question": "Query đọc được bao nhiêu key?",
+    "formula": "$\\text{context}=\\displaystyle\\sum_i \\operatorname{softmax}(q\\,k)_i\\; v_i$",
+    "assumptions": "Có ba vị trí 0, 1, 2 với key $[-1;\\,0;\\,1]$ và value $[-1;\\,0;\\,2]$. Query đứng ở vị trí 1. Nếu dùng mask nhân quả, nó chỉ được đọc vị trí 0 và 1.",
+    "limit": "Đây là một đầu attention với key một chiều. Lớp chiếu ở đầu ra chưa có trong ví dụ.",
     "controls": [
       {
         "key": "q",
-        "label": "Query scalar q",
+        "label": "Query",
+        "symbol": "$q$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -723,15 +758,15 @@
         "options": [
           {
             "value": "all",
-            "label": "Nhìn cả 3 keys"
+            "label": "Đọc được cả 3 vị trí"
           },
           {
             "value": "causal",
-            "label": "Query ở vị trí1: keys0,1"
+            "label": "Nhân quả: chỉ đọc vị trí 0 và 1"
           },
           {
             "value": "empty",
-            "label": "Không có key hợp lệ"
+            "label": "Không còn key nào hợp lệ"
           }
         ],
         "value": "causal"
@@ -739,14 +774,14 @@
     ],
     "presets": [
       {
-        "label": "Causal: nhìn keys 0,1",
+        "label": "Mask nhân quả",
         "values": {
           "q": 1,
           "mask": "causal"
         }
       },
       {
-        "label": "Không có key hợp lệ",
+        "label": "Che hết mọi key",
         "values": {
           "q": 1,
           "mask": "empty"
@@ -755,15 +790,16 @@
     ]
   },
   "rope": {
-    "title": "RoPE và common position shift",
-    "question": "Dự đoán dot product sau rotations.",
-    "formula": "R(ωp)x · R(ω(p+δ))x=cos(ωδ)",
-    "assumptions": "Một mặt phẳng RoPE hai chiều; vector ban đầu x=(1,0). Hai positions dùng cùng frequency ω.",
-    "limit": "Invariant ở toy không chứng minh learned long-context capability.",
+    "title": "RoPE: dời cả hai vị trí, điểm số vẫn thế",
+    "question": "Tích vô hướng của hai vector sau khi quay bằng bao nhiêu?",
+    "formula": "$R(\\omega p)x\\cdot R(\\omega(p+\\delta))x=\\cos(\\omega\\delta)$",
+    "assumptions": "Hai vị trí $p$ và $p+\\delta$ cùng dùng vector gốc $x=(1,0)$. RoPE quay mỗi vector một góc tỷ lệ với vị trí, chung một tần số $\\omega$.",
+    "limit": "Ví dụ cho thấy điểm số chỉ phụ thuộc khoảng cách $\\delta$. Mô hình có đọc tốt ngữ cảnh dài hơn lúc huấn luyện hay không thì phải đo riêng.",
     "controls": [
       {
         "key": "omega",
-        "label": "Frequency ω",
+        "label": "Tần số quay",
+        "symbol": "$\\omega$",
         "type": "range",
         "min": 0.1,
         "max": 1,
@@ -772,7 +808,8 @@
       },
       {
         "key": "delta",
-        "label": "Relative offset δ",
+        "label": "Khoảng cách giữa hai vị trí",
+        "symbol": "$\\delta$",
         "type": "range",
         "min": 0,
         "max": 20,
@@ -781,7 +818,8 @@
       },
       {
         "key": "shift",
-        "label": "Common position shift p",
+        "label": "Dời chung cả hai vị trí",
+        "symbol": "$p$",
         "type": "range",
         "min": 0,
         "max": 100,
@@ -791,7 +829,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Quay chậm",
         "values": {
           "omega": 0.5,
           "delta": 3,
@@ -799,7 +837,7 @@
         }
       },
       {
-        "label": "Frequency ω = 1",
+        "label": "Quay nhanh gấp đôi, $\\omega=1$",
         "values": {
           "omega": 1,
           "delta": 3,
@@ -809,39 +847,41 @@
     ]
   },
   "kv": {
-    "title": "KV payload theo context và GQA",
-    "question": "Dự đoán KV payload, MiB.",
-    "formula": "Bytes=2·layers·length·kv_heads·head_dim·bytes",
-    "assumptions": "Batch size bằng 1, có 32 layers, head dimension 128. Chỉ đếm payload của tensors K/V, chưa gồm bộ nhớ phụ.",
-    "limit": "Không phải peak memory, latency hoặc chất lượng quantization.",
+    "title": "KV cache chiếm bao nhiêu bộ nhớ?",
+    "question": "Riêng K và V chiếm bao nhiêu MiB?",
+    "formula": "$\\text{bytes}=2\\times\\text{layers}\\times L\\times h_{KV}\\times d_{\\text{head}}\\times\\text{bytes/element}$",
+    "assumptions": "Một câu trong batch, 32 lớp, mỗi đầu attention có 128 chiều. Ta chỉ đếm số byte của hai khối K và V.",
+    "limit": "Bộ nhớ thật trên GPU còn trọng số mô hình, phần cấp phát dư và vùng đệm. Con số ở đây là phần tối thiểu của cache.",
     "controls": [
       {
         "key": "length",
-        "label": "Context length",
+        "label": "Độ dài ngữ cảnh",
+        "symbol": "$L$",
         "type": "select",
         "options": [
           {
             "value": "1024",
-            "label": "1024"
+            "label": "1024 token"
           },
           {
             "value": "4096",
-            "label": "4096"
+            "label": "4096 token"
           },
           {
             "value": "16384",
-            "label": "16384"
+            "label": "16384 token"
           },
           {
             "value": "32768",
-            "label": "32768"
+            "label": "32768 token"
           }
         ],
         "value": "4096"
       },
       {
         "key": "heads",
-        "label": "KV heads",
+        "label": "Số đầu KV",
+        "symbol": "$h_{KV}$",
         "type": "select",
         "options": [
           {
@@ -865,7 +905,7 @@
       },
       {
         "key": "bytes",
-        "label": "Bytes / element",
+        "label": "Số byte mỗi phần tử",
         "type": "select",
         "options": [
           {
@@ -886,7 +926,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Ngữ cảnh 4096 token",
         "values": {
           "length": "4096",
           "heads": "8",
@@ -894,7 +934,7 @@
         }
       },
       {
-        "label": "Context length = 32768",
+        "label": "Ngữ cảnh 32768 token",
         "values": {
           "length": "32768",
           "heads": "8",
@@ -904,32 +944,33 @@
     ]
   },
   "attention_cost": {
-    "title": "Giữ tokens hay giữ batch?",
-    "question": "Dự đoán dense-score-element ratio so baseline.",
-    "formula": "Tokens=B·L; score_elements=B·L²",
-    "assumptions": "Baseline có B=16 sequences, L=1.024 tokens. Chế độ giữ token budget dùng B×L=16.384; chế độ giữ batch dùng B=16.",
-    "limit": "Kernel có thể tránh materialize scores; đây không phải benchmark time/memory.",
+    "title": "Câu dài gấp đôi, attention tốn gấp mấy?",
+    "question": "Số cặp vị trí gấp bao nhiêu lần so với mốc?",
+    "formula": "Số token $=B\\,L$, số cặp vị trí cần chấm điểm $=B\\,L^2$",
+    "assumptions": "Mốc so sánh là batch $B=16$ câu, mỗi câu $L=1\\,024$ token. Bạn chọn giữ tổng số token $B\\times L=16\\,384$, hoặc giữ nguyên 16 câu.",
+    "limit": "Ta đếm cặp vị trí, chưa đo giây hay GB. Các nhân tính toán tốt có thể không lưu cả bảng điểm, dù vẫn phải tính đủ từng cặp.",
     "controls": [
       {
         "key": "length",
-        "label": "Sequence length",
+        "label": "Độ dài mỗi câu",
+        "symbol": "$L$",
         "type": "select",
         "options": [
           {
             "value": "1024",
-            "label": "1024"
+            "label": "1024 token"
           },
           {
             "value": "2048",
-            "label": "2048"
+            "label": "2048 token"
           },
           {
             "value": "4096",
-            "label": "4096"
+            "label": "4096 token"
           },
           {
             "value": "8192",
-            "label": "8192"
+            "label": "8192 token"
           }
         ],
         "value": "4096"
@@ -941,11 +982,11 @@
         "options": [
           {
             "value": "tokens",
-            "label": "Total tokens"
+            "label": "Tổng số token"
           },
           {
             "value": "batch",
-            "label": "Batch size16"
+            "label": "Số câu (16)"
           }
         ],
         "value": "tokens"
@@ -953,14 +994,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Câu dài gấp 4",
         "values": {
           "length": "4096",
           "mode": "tokens"
         }
       },
       {
-        "label": "Sequence length = 8192",
+        "label": "Câu dài gấp 8",
         "values": {
           "length": "8192",
           "mode": "tokens"
@@ -969,15 +1010,16 @@
     ]
   },
   "lora": {
-    "title": "LoRA: đếm trainable parameters",
-    "question": "Dự đoán số adapter parameters.",
-    "formula": "Full=d_in·d_out; adapter=r(d_in+d_out)",
-    "assumptions": "Một ma trận W có shape dout×din và adapter ΔW=BA với rank r. Chưa tính bias, optimizer states hoặc bản sao merged weights.",
-    "limit": "Tỷ lệ parameters không tự là tỷ lệ peak memory/speedup hoặc retention.",
+    "title": "LoRA: đếm số tham số phải học",
+    "question": "LoRA có bao nhiêu tham số cần học?",
+    "formula": "Ma trận đầy đủ: $d_{\\text{in}}\\,d_{\\text{out}}$. LoRA: $r\\,(d_{\\text{in}}+d_{\\text{out}})$",
+    "assumptions": "Ma trận gốc $W$ có kích thước $d_{\\text{out}}\\times d_{\\text{in}}$ và được giữ nguyên. LoRA học phần thêm $\\Delta W=BA$ có rank $r$. Ta chưa tính bias và trạng thái của optimizer.",
+    "limit": "Ít tham số hơn nhiều lần không có nghĩa là train nhanh hơn chừng ấy lần: mô hình gốc vẫn phải chạy xuôi và truyền ngược đầy đủ.",
     "controls": [
       {
         "key": "din",
-        "label": "Input width",
+        "label": "Số chiều đầu vào",
+        "symbol": "$d_{\\text{in}}$",
         "type": "select",
         "options": [
           {
@@ -997,7 +1039,8 @@
       },
       {
         "key": "dout",
-        "label": "Output width",
+        "label": "Số chiều đầu ra",
+        "symbol": "$d_{\\text{out}}$",
         "type": "select",
         "options": [
           {
@@ -1017,7 +1060,8 @@
       },
       {
         "key": "rank",
-        "label": "Rank r",
+        "label": "Rank",
+        "symbol": "$r$",
         "type": "range",
         "min": 1,
         "max": 64,
@@ -1027,7 +1071,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Mức ban đầu",
         "values": {
           "din": "1024",
           "dout": "1024",
@@ -1035,25 +1079,26 @@
         }
       },
       {
-        "label": "Input width = 1024",
+        "label": "Ma trận dẹt: 1024 vào, 128 ra",
         "values": {
           "din": "1024",
-          "dout": "1024",
+          "dout": "128",
           "rank": 8
         }
       }
     ]
   },
   "teacher_mix": {
-    "title": "Arithmetic và geometric teacher pooling",
-    "question": "Dự đoán probability A của geometric pool.",
-    "formula": "Forward-target pool=ΣwT; reverse-KL pool∝ΠT^w",
-    "assumptions": "Hai teachers Bernoulli đều có xác suất dương ở A/B. Mixture weights được giữ cố định và có tổng bằng 1.",
-    "limit": "Không suy pooled teacher quality hoặc student transfer từ phép trộn đơn thuần.",
+    "title": "Hai teacher bất đồng: trung bình kiểu nào?",
+    "question": "Theo trung bình nhân (đã chuẩn hóa), A có xác suất bao nhiêu?",
+    "formula": "Trung bình cộng: $\\sum_i w_i T_i$. Trung bình nhân: $\\propto\\prod_i T_i^{w_i}$",
+    "assumptions": "Hai teacher cùng cho xác suất chọn A hoặc B, đều dương. Trọng số của họ cố định và cộng lại bằng 1.",
+    "limit": "Lab chỉ so hai cách gộp phân phối. Student học từ bản gộp nào giỏi hơn thì phải huấn luyện và đo.",
     "controls": [
       {
         "key": "a",
-        "label": "Teacher1 P(A)",
+        "label": "Teacher 1 cho A",
+        "symbol": "$a$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -1062,7 +1107,8 @@
       },
       {
         "key": "b",
-        "label": "Teacher2 P(A)",
+        "label": "Teacher 2 cho A",
+        "symbol": "$b$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -1071,7 +1117,8 @@
       },
       {
         "key": "weight",
-        "label": "Weight teacher1",
+        "label": "Trọng số của teacher 1",
+        "symbol": "$w$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1099,15 +1146,16 @@
     ]
   },
   "routing": {
-    "title": "Router score khác student performance",
-    "question": "Dự đoán expected teacher-quality proxy của soft routing.",
-    "formula": "Soft=wq1+(1−w)q2",
-    "assumptions": "Hai domains A/B có tỷ lệ u/(1−u). Bảng quality giả định: teacher 1 đạt (0,9;0,4), teacher 2 đạt (0,3;0,8). Router dùng một weight chung.",
-    "limit": "Quality numbers giả định; không đo hidden-state MoE hay student sau distillation.",
+    "title": "Chọn một teacher, trộn hai, hay hỏi đúng người?",
+    "question": "Nếu trộn mềm hai teacher theo $w$, điểm kỳ vọng là bao nhiêu?",
+    "formula": "$\\text{soft}=w\\,q_1+(1-w)\\,q_2$",
+    "assumptions": "Dữ liệu có hai loại bài, loại A chiếm tỷ lệ $u$. Điểm giả định: teacher 1 đạt 0,9 ở loại A và 0,4 ở loại B; teacher 2 đạt 0,3 và 0,8. Bộ định tuyến dùng một trọng số $w$ chung cho mọi bài.",
+    "limit": "Đây là điểm của teacher do ta đặt ra. Student học lại từ họ có thể đạt mức khác.",
     "controls": [
       {
         "key": "domain",
-        "label": "Domain A share u",
+        "label": "Tỷ lệ bài loại A",
+        "symbol": "$u$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1116,7 +1164,8 @@
       },
       {
         "key": "weight",
-        "label": "Global weight teacher1 w",
+        "label": "Trọng số cho teacher 1",
+        "symbol": "$w$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1126,14 +1175,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Hai loại bài ngang nhau",
         "values": {
           "domain": 0.5,
           "weight": 0.7
         }
       },
       {
-        "label": "Domain A share u = 1",
+        "label": "Toàn bài loại A",
         "values": {
           "domain": 1,
           "weight": 0.7
@@ -1142,15 +1191,16 @@
     ]
   },
   "return": {
-    "title": "Discount đổi credit theo thời gian",
-    "question": "Dự đoán finite discounted return G0.",
-    "formula": "G0=1+2γ+10γ²",
-    "assumptions": "Một trajectory hữu hạn có ba rewards [1,2,10]. Discount γ được dùng nhất quán ở các bước.",
-    "limit": "γ=1 hợp lệ ở finite toy, không tự hợp lệ cho infinite unnormalized sum.",
+    "title": "Phần thưởng đến muộn đáng giá bao nhiêu?",
+    "question": "Return $G_0$ tính từ bước đầu bằng bao nhiêu?",
+    "formula": "$G_0=1+2\\gamma+10\\gamma^2$",
+    "assumptions": "Một lượt chơi ba bước nhận reward lần lượt là 1, 2 và 10. Mỗi bước chậm hơn thì giá trị nhân thêm $\\gamma$.",
+    "limit": "Đặt $\\gamma=1$ ở đây được vì lượt chơi chỉ có ba bước. Nếu nó kéo dài vô hạn, tổng có thể không hội tụ.",
     "controls": [
       {
         "key": "gamma",
-        "label": "Discount γ",
+        "label": "Hệ số chiết khấu",
+        "symbol": "$\\gamma$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1160,13 +1210,13 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Hơi nóng vội, $\\gamma=0{,}9$",
         "values": {
           "gamma": 0.9
         }
       },
       {
-        "label": "Discount γ = 1",
+        "label": "Không chiết khấu, $\\gamma=1$",
         "values": {
           "gamma": 1
         }
@@ -1174,15 +1224,16 @@
     ]
   },
   "td": {
-    "title": "Terminal khác collection timeout",
-    "question": "Dự đoán one-step TD target.",
-    "formula": "y=r+γ·bootstrap·V_next",
-    "assumptions": "Reward r=1, discount γ=0,9. True terminal tắt bootstrap; timeout bên ngoài task vẫn dùng final observation hợp lệ.",
-    "limit": "Task-defined finite horizon khác external timeout; next observation phải hợp lệ.",
+    "title": "Hết ván hay chỉ hết giờ?",
+    "question": "Mục tiêu TD một bước $y$ bằng bao nhiêu?",
+    "formula": "$y=r+\\gamma\\,b\\,V_{\\text{next}}$",
+    "assumptions": "Reward bước này là $r=1$, chiết khấu $\\gamma=0{,}9$. Khi ván kết thúc thật, sau đó không còn gì để cộng ($b=0$). Khi ta chỉ ngừng thu dữ liệu vì hết giờ, ván vẫn còn tiếp diễn ($b=1$).",
+    "limit": "Nếu giới hạn thời gian là luật của bài toán thì hết giờ cũng là kết thúc thật. Chỉ dùng $b=1$ khi giới hạn đó do người thu dữ liệu đặt thêm.",
     "controls": [
       {
         "key": "next",
-        "label": "Next value",
+        "label": "Giá trị ước lượng của trạng thái kế tiếp",
+        "symbol": "$V_{\\text{next}}$",
         "type": "range",
         "min": -5,
         "max": 10,
@@ -1191,16 +1242,16 @@
       },
       {
         "key": "boundary",
-        "label": "Boundary",
+        "label": "Vì sao dừng lại",
         "type": "select",
         "options": [
           {
             "value": "terminal",
-            "label": "True terminal: b=0"
+            "label": "Ván kết thúc thật (b = 0)"
           },
           {
             "value": "timeout",
-            "label": "Continuing timeout: b=1"
+            "label": "Hết giờ thu dữ liệu (b = 1)"
           }
         ],
         "value": "timeout"
@@ -1208,14 +1259,14 @@
     ],
     "presets": [
       {
-        "label": "Timeout: còn bootstrap",
+        "label": "Hết giờ, ván còn dở",
         "values": {
           "next": 10,
           "boundary": "timeout"
         }
       },
       {
-        "label": "True terminal: tắt bootstrap",
+        "label": "Ván kết thúc thật",
         "values": {
           "next": 10,
           "boundary": "terminal"
@@ -1224,15 +1275,16 @@
     ]
   },
   "gae": {
-    "title": "GAE: trace parameter và bootstrap boundary",
-    "question": "Dự đoán A0 của hai-step trace.",
-    "formula": "A0=δ0+γλδ1",
-    "assumptions": "Hai bước trong cùng episode, rewards [1,2], values [1;0,5;1], discount γ=0,9. Bạn chọn bootstrap ở cuối đoạn.",
-    "limit": "Đây là supplied-value estimator arithmetic, không true-advantage guarantee.",
+    "title": "GAE: nhìn xa bao nhiêu bước?",
+    "question": "Advantage ở bước đầu, $A_0$, bằng bao nhiêu?",
+    "formula": "$A_0=\\delta_0+\\gamma\\lambda\\,\\delta_1$",
+    "assumptions": "Hai bước trong cùng một ván, reward là 1 và 2. Critic đang ước lượng giá trị ba trạng thái là 1; 0,5 và 1. Chiết khấu $\\gamma=0{,}9$. Bạn chọn ván có còn tiếp sau đoạn này không.",
+    "limit": "Các giá trị của critic được cho sẵn. Nếu critic sai thì $A_0$ cũng lệch theo, dù bạn chọn $\\lambda$ nào.",
     "controls": [
       {
         "key": "lambda",
-        "label": "Trace λ",
+        "label": "Mức nhìn xa",
+        "symbol": "$\\lambda$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1241,16 +1293,17 @@
       },
       {
         "key": "bootstrap",
-        "label": "Last bootstrap",
+        "label": "Sau bước cuối",
+        "symbol": "$b$",
         "type": "select",
         "options": [
           {
             "value": "1",
-            "label": "Continuing: b=1"
+            "label": "Ván còn tiếp (b = 1)"
           },
           {
             "value": "0",
-            "label": "Terminal: b=0"
+            "label": "Ván đã kết thúc (b = 0)"
           }
         ],
         "value": "1"
@@ -1258,14 +1311,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Nhìn khá xa",
         "values": {
           "lambda": 0.9,
           "bootstrap": "1"
         }
       },
       {
-        "label": "Trace λ = 1",
+        "label": "Nhìn hết đoạn, $\\lambda=1$",
         "values": {
           "lambda": 1,
           "bootstrap": "1"
@@ -1274,15 +1327,16 @@
     ]
   },
   "ppo": {
-    "title": "Clipped surrogate và dấu advantage",
-    "question": "Dự đoán clipped surrogate contribution.",
-    "formula": "L=min(rA,clip(r,1−ε,1+ε)A)",
-    "assumptions": "Một sample có advantage cố định và likelihood ratio r. Chỉ tính clipped surrogate, chưa tổng hợp batch hoặc cập nhật weights.",
-    "limit": "Pointwise bound của surrogate không phải bound của true return/KL movement.",
+    "title": "PPO chặn bước nhảy ở phía nào?",
+    "question": "Mẫu này đóng góp bao nhiêu vào mục tiêu đã cắt?",
+    "formula": "$L=\\min\\!\\big(rA,\\ \\operatorname{clip}(r,\\,1-\\varepsilon,\\,1+\\varepsilon)\\,A\\big)$",
+    "assumptions": "Ta xét một mẫu duy nhất với advantage $A$ cố định. $r$ là tỷ số giữa xác suất mới và xác suất cũ của hành động đó.",
+    "limit": "Cắt ở từng mẫu chưa giới hạn được policy mới đi xa tới đâu. Sau nhiều epoch trên cùng dữ liệu, KL vẫn có thể lớn, nên người ta thường theo dõi nó riêng.",
     "controls": [
       {
         "key": "ratio",
-        "label": "Ratio r",
+        "label": "Tỷ số xác suất mới trên cũ",
+        "symbol": "$r$",
         "type": "range",
         "min": 0.2,
         "max": 2,
@@ -1291,7 +1345,8 @@
       },
       {
         "key": "adv",
-        "label": "Advantage A",
+        "label": "Advantage",
+        "symbol": "$A$",
         "type": "range",
         "min": -2,
         "max": 2,
@@ -1300,7 +1355,8 @@
       },
       {
         "key": "eps",
-        "label": "Clip ε",
+        "label": "Biên cắt",
+        "symbol": "$\\varepsilon$",
         "type": "range",
         "min": 0.05,
         "max": 0.4,
@@ -1310,7 +1366,7 @@
     ],
     "presets": [
       {
-        "label": "Positive A, upper clip",
+        "label": "Hành động tốt, đã tăng nhiều",
         "values": {
           "ratio": 1.5,
           "adv": 1,
@@ -1318,7 +1374,7 @@
         }
       },
       {
-        "label": "Negative A, upper ratio",
+        "label": "Hành động dở, lại đang tăng",
         "values": {
           "ratio": 1.5,
           "adv": -1,
@@ -1328,15 +1384,16 @@
     ]
   },
   "group": {
-    "title": "Group baseline và zero-spread group",
-    "question": "Dự đoán hệ số chuẩn hóa của rollout thứ tư.",
-    "formula": "R=[1,1,1,x]; A=(R−baseline)/(std+1e−8)",
-    "assumptions": "Bốn rollout rewards [1,1,1,x]. Bạn chọn population/sample std và group-mean/leave-one-out baseline; epsilon bằng 10⁻⁸.",
-    "limit": "Group coefficient không tự là task Q−V; group identical cho zero signal.",
+    "title": "GRPO: so với cả nhóm",
+    "question": "Hệ số của câu trả lời thứ tư bằng bao nhiêu?",
+    "formula": "$R=[1;\\,1;\\,1;\\,x],\\quad A_i=\\dfrac{R_i-\\text{baseline}}{\\text{std}+10^{-8}}$",
+    "assumptions": "Một prompt có bốn câu trả lời, ba câu đầu được reward 1, câu thứ tư được $x$. Bạn chọn cách tính độ lệch chuẩn và mức so sánh. Mẫu số được cộng thêm $10^{-8}$.",
+    "limit": "Hệ số này nói câu trả lời hơn hay kém các câu cùng nhóm. Nó không cho biết cả nhóm đang giỏi hay dở.",
     "controls": [
       {
         "key": "last",
-        "label": "Reward response4",
+        "label": "Reward của câu thứ tư",
+        "symbol": "$x$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1345,32 +1402,32 @@
       },
       {
         "key": "std",
-        "label": "Std convention",
+        "label": "Cách tính độ lệch chuẩn",
         "type": "select",
         "options": [
           {
             "value": "population",
-            "label": "Population (ddof0)"
+            "label": "Chia cho n"
           },
           {
             "value": "sample",
-            "label": "Sample (ddof1)"
+            "label": "Chia cho n − 1"
           }
         ],
         "value": "population"
       },
       {
         "key": "base",
-        "label": "Baseline",
+        "label": "So với mức nào",
         "type": "select",
         "options": [
           {
             "value": "mean",
-            "label": "Group mean"
+            "label": "Trung bình cả nhóm"
           },
           {
             "value": "loo",
-            "label": "Leave-one-out"
+            "label": "Trung bình ba câu còn lại"
           }
         ],
         "value": "mean"
@@ -1378,13 +1435,13 @@
     ],
     "presets": [
       {
-        "label": "Identical group",
+        "label": "Cả nhóm bằng nhau",
         "values": {
           "last": 1
         }
       },
       {
-        "label": "Có spread",
+        "label": "Có một câu nổi trội",
         "values": {
           "last": 2
         }
@@ -1392,15 +1449,16 @@
     ]
   },
   "goodhart": {
-    "title": "Proxy tăng, true objective có thể giảm",
-    "question": "Dự đoán true score tại θ hiện tại.",
-    "formula": "Proxy=θ; true=θ−θ²",
-    "assumptions": "Hai hàm được định nghĩa riêng cho ví dụ: proxy(θ)=θ và utility(θ)=θ−θ². Chúng không được fit từ dữ liệu thực nghiệm.",
-    "limit": "Không phải một empirical reward-hacking curve hoặc universal law.",
+    "title": "Điểm đo cứ tăng, mục tiêu thật quay đầu",
+    "question": "Tại vị trí đang chọn, lợi ích thật bằng bao nhiêu?",
+    "formula": "$\\text{proxy}(\\theta)=\\theta,\\quad \\text{utility}(\\theta)=\\theta-\\theta^2$",
+    "assumptions": "Ta tự đặt ra hai hàm: điểm đo được là $\\theta$, còn lợi ích thật là $\\theta-\\theta^2$. Kéo $\\theta$ tức là tối ưu điểm đo mạnh tay hơn.",
+    "limit": "Hai đường cong này do ta bịa ra để thấy hiện tượng. Với một reward model thật, điểm quay đầu nằm ở đâu thì phải đo.",
     "controls": [
       {
         "key": "theta",
-        "label": "Optimization pressure θ",
+        "label": "Mức tối ưu điểm đo",
+        "symbol": "$\\theta$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1410,13 +1468,13 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Đã quá đỉnh một chút",
         "values": {
           "theta": 0.7
         }
       },
       {
-        "label": "Optimization pressure θ = 2",
+        "label": "Tối ưu quá đà",
         "values": {
           "theta": 2
         }
@@ -1424,15 +1482,16 @@
     ]
   },
   "dpo": {
-    "title": "DPO: margin so với reference",
-    "question": "Dự đoán preference loss.",
-    "formula": "m=Δlogπ−Δlogref; loss=softplus(−βm)",
-    "assumptions": "Một preference pair cố định. Policy gap và reference gap là differences của sequence log-probabilities với masks hợp lệ.",
-    "limit": "Loss thấp chưa chứng minh preference labels hoặc deployment ranking đúng.",
+    "title": "DPO chấm điểm so với mô hình tham chiếu",
+    "question": "Loss của cặp này bằng bao nhiêu?",
+    "formula": "$m=\\Delta\\log\\pi-\\Delta\\log\\pi_{\\text{ref}},\\quad L=\\operatorname{softplus}(-\\beta m)$",
+    "assumptions": "Một cặp gồm câu được chọn và câu bị loại. Với mỗi mô hình, ta lấy log-xác suất câu được chọn trừ log-xác suất câu bị loại.",
+    "limit": "Loss thấp nghĩa là mô hình đã học theo nhãn. Nếu nhãn chọn sai câu hay hơn, loss thấp cũng chỉ là học đúng cái sai ấy.",
     "controls": [
       {
         "key": "policy",
-        "label": "Policy pair log-ratio",
+        "label": "Khoảng cách theo mô hình đang học",
+        "symbol": "$\\Delta\\log\\pi$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -1441,7 +1500,8 @@
       },
       {
         "key": "reference",
-        "label": "Reference pair log-ratio",
+        "label": "Khoảng cách theo mô hình tham chiếu",
+        "symbol": "$\\Delta\\log\\pi_{\\text{ref}}$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -1450,7 +1510,8 @@
       },
       {
         "key": "beta",
-        "label": "β",
+        "label": "Độ dốc của loss",
+        "symbol": "$\\beta$",
         "type": "range",
         "min": 0.1,
         "max": 2,
@@ -1460,7 +1521,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Mới nghiêng nhẹ về câu đúng",
         "values": {
           "policy": 0.5,
           "reference": 0,
@@ -1468,7 +1529,7 @@
         }
       },
       {
-        "label": "Policy pair log-ratio = 3",
+        "label": "Đã nghiêng hẳn về câu đúng",
         "values": {
           "policy": 3,
           "reference": 0,
@@ -1478,15 +1539,16 @@
     ]
   },
   "ipo": {
-    "title": "IPO: finite target gap",
-    "question": "Dự đoán squared IPO residual.",
-    "formula": "loss=(gap−1/(2β))²",
-    "assumptions": "Gap là reference-relative pair log-ratio theo convention của bài. Target hữu hạn được đặt là 1/(2β) cho pair đang xét.",
-    "limit": "Population objective, finite estimator và data weighting vẫn là các layers riêng.",
+    "title": "IPO có đích: vượt quá thì bị kéo lại",
+    "question": "Loss bình phương của cặp này bằng bao nhiêu?",
+    "formula": "$L=\\left(m-\\dfrac{1}{2\\beta}\\right)^2$",
+    "assumptions": "$m$ là khoảng cách giữa câu được chọn và câu bị loại, đã trừ phần của mô hình tham chiếu. IPO đặt sẵn một mức đích hữu hạn cho nó.",
+    "limit": "Ta đang nhìn một cặp duy nhất. Trên cả tập dữ liệu, mức đích của từng prompt còn phụ thuộc tỷ lệ người chọn mỗi câu.",
     "controls": [
       {
         "key": "gap",
-        "label": "Pair gap",
+        "label": "Khoảng cách hiện tại",
+        "symbol": "$m$",
         "type": "range",
         "min": -4,
         "max": 6,
@@ -1495,7 +1557,8 @@
       },
       {
         "key": "beta",
-        "label": "β",
+        "label": "Tham số đặt mức đích",
+        "symbol": "$\\beta$",
         "type": "range",
         "min": 0.1,
         "max": 2,
@@ -1505,14 +1568,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Vừa đúng đích",
         "values": {
           "gap": 1,
           "beta": 0.5
         }
       },
       {
-        "label": "Pair gap = 6",
+        "label": "Vượt đích rất xa",
         "values": {
           "gap": 6,
           "beta": 0.5
@@ -1521,15 +1584,16 @@
     ]
   },
   "simpo": {
-    "title": "SimPO: mean log-prob gap và margin",
-    "question": "Dự đoán pair loss.",
-    "formula": "loss=softplus(−(β·mean_gap−γ))",
-    "assumptions": "Gap dùng trung bình log-probability trên response tokens. γ là margin được trừ riêng trong biểu thức β×gap−γ.",
-    "limit": "Không suy fixed-sum DPO và mean-score SimPO có cùng weighting/units.",
+    "title": "SimPO: trung bình mỗi token và biên phải vượt",
+    "question": "Loss của cặp này bằng bao nhiêu?",
+    "formula": "$L=\\operatorname{softplus}\\!\\big(-(\\beta d-\\gamma)\\big)$",
+    "assumptions": "$d$ là điểm trung bình mỗi token của câu được chọn trừ đi điểm của câu bị loại. Câu được chọn phải thắng thêm một biên $\\gamma$.",
+    "limit": "DPO cộng log-xác suất cả câu, SimPO lấy trung bình. Vì vậy cùng một số $\\beta$ ở hai phương pháp mang ý nghĩa khác nhau.",
     "controls": [
       {
         "key": "gap",
-        "label": "Mean log-prob gap",
+        "label": "Khoảng cách điểm trung bình",
+        "symbol": "$d$",
         "type": "range",
         "min": -2,
         "max": 2,
@@ -1538,7 +1602,8 @@
       },
       {
         "key": "beta",
-        "label": "β",
+        "label": "Độ dốc của loss",
+        "symbol": "$\\beta$",
         "type": "range",
         "min": 0.1,
         "max": 4,
@@ -1547,7 +1612,8 @@
       },
       {
         "key": "margin",
-        "label": "Margin γ",
+        "label": "Biên phải vượt",
+        "symbol": "$\\gamma$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1557,7 +1623,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Vừa chạm biên",
         "values": {
           "gap": 0.5,
           "beta": 2,
@@ -1565,7 +1631,7 @@
         }
       },
       {
-        "label": "Mean log-prob gap = 2",
+        "label": "Vượt biên thoải mái",
         "values": {
           "gap": 2,
           "beta": 2,
@@ -1575,15 +1641,16 @@
     ]
   },
   "kto": {
-    "title": "KTO-style utility và saturation",
-    "question": "Dự đoán per-example loss 1−utility.",
-    "formula": "u=sigmoid(sign·β(logratio−z))",
-    "assumptions": "Reference point z được giữ cố định và class weight bằng 1. Label desirable dùng dấu +1, undesirable dùng dấu −1.",
-    "limit": "Không ước lượng actual KL proxy/weights hoặc optimize full KTO pipeline.",
+    "title": "KTO: chỉ cần nhãn thích hoặc không thích",
+    "question": "Loss $1-u$ của câu này bằng bao nhiêu?",
+    "formula": "$u=\\sigma\\big(s\\,\\beta\\,(\\ell-z)\\big),\\quad L=1-u$",
+    "assumptions": "Mỗi câu trả lời chỉ có một nhãn, không cần cặp. $s=+1$ nếu câu được thích, $s=-1$ nếu không. Điểm mốc $z$ giữ cố định và hai loại nhãn nặng như nhau.",
+    "limit": "KTO đầy đủ phải tự ước lượng điểm mốc $z$ từ dữ liệu và chọn trọng số cho hai loại nhãn. Ở đây bạn đặt chúng bằng tay.",
     "controls": [
       {
         "key": "ratio",
-        "label": "Policy/reference log-ratio",
+        "label": "Log-tỷ số giữa mô hình và tham chiếu",
+        "symbol": "$\\ell$",
         "type": "range",
         "min": -4,
         "max": 4,
@@ -1592,7 +1659,8 @@
       },
       {
         "key": "z",
-        "label": "Fixed reference point z",
+        "label": "Điểm mốc",
+        "symbol": "$z$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1601,7 +1669,8 @@
       },
       {
         "key": "beta",
-        "label": "β",
+        "label": "Độ dốc",
+        "symbol": "$\\beta$",
         "type": "range",
         "min": 0.1,
         "max": 4,
@@ -1610,16 +1679,17 @@
       },
       {
         "key": "label",
-        "label": "Label",
+        "label": "Nhãn",
+        "symbol": "$s$",
         "type": "select",
         "options": [
           {
             "value": "1",
-            "label": "Desirable"
+            "label": "Được thích (+1)"
           },
           {
             "value": "-1",
-            "label": "Undesirable"
+            "label": "Không được thích (−1)"
           }
         ],
         "value": "1"
@@ -1627,7 +1697,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Câu được thích, hơn mốc một chút",
         "values": {
           "ratio": 1,
           "z": 0.5,
@@ -1636,7 +1706,7 @@
         }
       },
       {
-        "label": "Policy/reference log-ratio = 4",
+        "label": "Câu được thích, đã vượt mốc xa",
         "values": {
           "ratio": 4,
           "z": 0.5,
@@ -1647,15 +1717,16 @@
     ]
   },
   "bradley": {
-    "title": "Pair preferences không xác định score offset",
-    "question": "Dự đoán P(A được chọn thay B).",
-    "formula": "P(A>B)=sigmoid(rA−rB)",
-    "assumptions": "Bradley–Terry dùng sigmoid của score difference. Một offset chung được cộng vào cả hai scores.",
-    "limit": "Pair probability không tự là absolute utility hoặc confidence interval.",
+    "title": "Cộng thêm cho cả hai, sở thích vẫn thế",
+    "question": "A được thích hơn B với xác suất bao nhiêu?",
+    "formula": "$P(A\\succ B)=\\sigma(r_A-r_B)$",
+    "assumptions": "Mô hình Bradley–Terry đổi hiệu hai điểm số thành xác suất được thích hơn. Bạn có thể cộng cùng một lượng vào cả hai điểm.",
+    "limit": "Dữ liệu so cặp chỉ cho biết hiệu số. Một reward bằng 3 đứng riêng không nói câu đó “tốt cỡ nào”.",
     "controls": [
       {
         "key": "a",
-        "label": "Raw score A",
+        "label": "Điểm của A",
+        "symbol": "$r_A$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -1664,7 +1735,8 @@
       },
       {
         "key": "b",
-        "label": "Raw score B",
+        "label": "Điểm của B",
+        "symbol": "$r_B$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -1673,7 +1745,7 @@
       },
       {
         "key": "offset",
-        "label": "Common score offset",
+        "label": "Cộng thêm vào cả hai",
         "type": "range",
         "min": -5,
         "max": 5,
@@ -1683,7 +1755,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "A nhỉnh hơn",
         "values": {
           "a": 1,
           "b": 0,
@@ -1691,7 +1763,7 @@
         }
       },
       {
-        "label": "Raw score A = 3",
+        "label": "A hơn hẳn",
         "values": {
           "a": 3,
           "b": 0,
@@ -1701,15 +1773,16 @@
     ]
   },
   "kl_gradient": {
-    "title": "Đổi KL direction, đổi gradient",
-    "question": "Dự đoán forward-KL logit gradient.",
-    "formula": "g_f=p−t; g_r=p(1−p)(logit p−logit t)",
-    "assumptions": "Student Bernoulli có p=σ(z), teacher có probability t cố định. Tính đạo hàm exact của hai KL directions theo student logit z.",
-    "limit": "Sampled OPD estimators còn có law/detach/prefix contracts ngoài toy.",
+    "title": "Đổi chiều KL, gradient đổi theo",
+    "question": "Gradient của forward KL theo logit student bằng bao nhiêu?",
+    "formula": "$g_{\\text{fwd}}=p-t,\\quad g_{\\text{rev}}=p(1-p)\\,\\big(\\operatorname{logit}p-\\operatorname{logit}t\\big)$",
+    "assumptions": "Student chọn A với xác suất $p=\\sigma(z)$, teacher chọn A với xác suất $t$ cố định. Ta lấy đạo hàm chính xác theo logit $z$ của student.",
+    "limit": "Ta cộng đủ cả hai token nên gradient là chính xác. Khi học từ mẫu student tự sinh, gradient còn có nhiễu và phụ thuộc cách lấy mẫu.",
     "controls": [
       {
         "key": "p",
-        "label": "Student p(A)",
+        "label": "Student chọn A",
+        "symbol": "$p$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -1718,7 +1791,8 @@
       },
       {
         "key": "teacher",
-        "label": "Teacher t(A)",
+        "label": "Teacher chọn A",
+        "symbol": "$t$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,
@@ -1728,14 +1802,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Student thiếu tự tin ở A",
         "values": {
           "p": 0.2,
           "teacher": 0.8
         }
       },
       {
-        "label": "Student p(A) = 0.99",
+        "label": "Student quá tự tin ở A",
         "values": {
           "p": 0.99,
           "teacher": 0.8
@@ -1744,15 +1818,15 @@
     ]
   },
   "masking": {
-    "title": "Packing: visibility khác loss mask",
-    "question": "Dự đoán số valid next-token targets trong pack.",
-    "formula": "IDs=[A,A,B,B]; shift tạo 3 targets",
-    "assumptions": "Pack có bốn positions [A,A,B,B]. Attention chỉ nhìn hiện tại/quá khứ; document isolation và boundary-loss flag được điều chỉnh độc lập.",
-    "limit": "Reset position IDs hoặc EOS không tự sửa attention/loss masks.",
+    "title": "Ghép hai tài liệu: hai loại mask, hai việc khác nhau",
+    "question": "Có bao nhiêu token đích được tính loss?",
+    "formula": "Bốn token, dịch một bước còn ba đích cần đoán: vị trí $1$, $2$, $3$",
+    "assumptions": "Bốn vị trí chứa hai tài liệu ghép liền: $[A, A, B, B]$. Mỗi vị trí chỉ nhìn được chính nó và phía trước. Bạn chỉnh riêng hai thứ: ai nhìn thấy ai, và token nào bị tính loss.",
+    "limit": "Đánh lại số vị trí hay chèn token kết thúc câu không thay được hai mask này. Bạn vẫn phải đặt từng cái cho đúng.",
     "controls": [
       {
         "key": "query",
-        "label": "Query index",
+        "label": "Vị trí đang đọc",
         "type": "range",
         "min": 0,
         "max": 3,
@@ -1761,23 +1835,23 @@
       },
       {
         "key": "attention",
-        "label": "Attention",
+        "label": "Attention được nhìn",
         "type": "select",
         "options": [
           {
             "value": "global",
-            "label": "Global causal"
+            "label": "Mọi vị trí phía trước"
           },
           {
             "value": "isolated",
-            "label": "Document-isolated causal"
+            "label": "Chỉ trong cùng tài liệu"
           }
         ],
         "value": "isolated"
       },
       {
         "key": "boundary",
-        "label": "Supervise A1→B0?",
+        "label": "Bắt cuối A đoán đầu B?",
         "type": "select",
         "options": [
           {
@@ -1794,7 +1868,7 @@
     ],
     "presets": [
       {
-        "label": "Isolated attention, bỏ boundary label",
+        "label": "Tách tài liệu, bỏ đích ở chỗ nối",
         "values": {
           "query": 2,
           "attention": "isolated",
@@ -1802,7 +1876,7 @@
         }
       },
       {
-        "label": "Global attention, bỏ boundary label",
+        "label": "Nhìn xuyên tài liệu, bỏ đích ở chỗ nối",
         "values": {
           "query": 2,
           "attention": "global",
@@ -1812,15 +1886,16 @@
     ]
   },
   "reduction": {
-    "title": "Mean-of-means khác token mean",
-    "question": "Dự đoán global-token mean loss.",
-    "formula": "L_token=(nA·LA+nB·LB)/(nA+nB)",
-    "assumptions": "Hai sequences có nA/nB supervised tokens, mean losses LA/LB. LB=1 và mỗi target token có weight bằng 1.",
-    "limit": "Đây là reduction accounting; không so model quality từ losses khác targets.",
+    "title": "Trung bình theo token hay theo câu?",
+    "question": "Loss trung bình trên toàn bộ token bằng bao nhiêu?",
+    "formula": "$L_{\\text{token}}=\\dfrac{n_A L_A+n_B L_B}{n_A+n_B}$",
+    "assumptions": "Hai câu A và B có $n_A$ và $n_B$ token được tính loss. Loss trung bình của câu A là $L_A$, của câu B luôn bằng 1.",
+    "limit": "Hai lần chạy dùng hai cách lấy trung bình thì hai con số loss không so trực tiếp được với nhau.",
     "controls": [
       {
         "key": "na",
-        "label": "Valid tokens A",
+        "label": "Số token của câu A",
+        "symbol": "$n_A$",
         "type": "range",
         "min": 1,
         "max": 10,
@@ -1829,7 +1904,8 @@
       },
       {
         "key": "nb",
-        "label": "Valid tokens B",
+        "label": "Số token của câu B",
+        "symbol": "$n_B$",
         "type": "range",
         "min": 1,
         "max": 20,
@@ -1838,7 +1914,8 @@
       },
       {
         "key": "loss",
-        "label": "Mean loss A",
+        "label": "Loss trung bình của câu A",
+        "symbol": "$L_A$",
         "type": "range",
         "min": 0.1,
         "max": 2,
@@ -1848,7 +1925,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "A ngắn, B dài",
         "values": {
           "na": 2,
           "nb": 8,
@@ -1856,7 +1933,7 @@
         }
       },
       {
-        "label": "Valid tokens A = 10",
+        "label": "Hai câu gần bằng nhau",
         "values": {
           "na": 10,
           "nb": 8,
@@ -1866,15 +1943,16 @@
     ]
   },
   "mixture": {
-    "title": "Document shares khác token shares",
-    "question": "Dự đoán token share của nguồn A.",
-    "formula": "share_A=qA·1000/(qA·1000+(1−qA)·100)",
-    "assumptions": "Mỗi document nguồn A dài 1.000 tokens, nguồn B dài 100 tokens. Mọi token đều được supervise; source share tính theo draws của documents.",
-    "limit": "Real chunking/filtering/packing phải đo realized shares, không chỉ mean lengths.",
+    "title": "Chia đều số tài liệu, lệch hẳn số token",
+    "question": "Bao nhiêu phần trong tổng số token đến từ nguồn A? Trả lời bằng số từ 0 đến 1.",
+    "formula": "$\\text{share}_A=\\dfrac{1000\\,q_A}{1000\\,q_A+100\\,(1-q_A)}$",
+    "assumptions": "Mỗi tài liệu nguồn A dài 1.000 token, nguồn B dài 100 token. Mỗi lần rút, ta chọn nguồn A với xác suất $q_A$. Mọi token đều được tính loss.",
+    "limit": "Trong thực tế độ dài thay đổi, tài liệu còn bị cắt và ghép. Nên đếm thẳng số token của từng nguồn sau bước đó.",
     "controls": [
       {
         "key": "share",
-        "label": "Document sampling P(A)",
+        "label": "Xác suất rút tài liệu nguồn A",
+        "symbol": "$q_A$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1883,7 +1961,7 @@
       },
       {
         "key": "budget",
-        "label": "Consumed token budget",
+        "label": "Tổng số token định dùng",
         "type": "range",
         "min": 100,
         "max": 3000,
@@ -1893,14 +1971,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Rút hai nguồn ngang nhau",
         "values": {
           "share": 0.5,
           "budget": 600
         }
       },
       {
-        "label": "Document sampling P(A) = 1",
+        "label": "Chỉ rút nguồn A",
         "values": {
           "share": 1,
           "budget": 600
@@ -1909,15 +1987,16 @@
     ]
   },
   "retention": {
-    "title": "Adaptation–retention tradeoff",
-    "question": "Dự đoán old loss tại mixed optimum.",
-    "formula": "L_old=θ²/2; L_new=(θ−2)²/2; θ*=2α",
-    "assumptions": "Một parameter θ dùng chung cho hai quadratic losses. Tính nghiệm tối ưu chính xác của weighted sum, với α là weight của task mới.",
-    "limit": "Không phải forgetting curve của LLM hoặc retention certificate.",
+    "title": "Học việc mới, quên việc cũ",
+    "question": "Tại điểm tốt nhất của tổng, loss của việc cũ bằng bao nhiêu?",
+    "formula": "$L_{\\text{old}}=\\tfrac12\\theta^2,\\quad L_{\\text{new}}=\\tfrac12(\\theta-2)^2,\\quad \\theta^*=2\\alpha$",
+    "assumptions": "Một tham số $\\theta$ dùng chung cho hai việc. Việc cũ muốn $\\theta=0$, việc mới muốn $\\theta=2$. Ta cộng hai loss với trọng số $\\alpha$ dành cho việc mới rồi tìm điểm tốt nhất.",
+    "limit": "Mô hình ngôn ngữ có hàng tỷ tham số, nên hai việc không phải lúc nào cũng giành nhau gay gắt như một tham số ở đây.",
     "controls": [
       {
         "key": "alpha",
-        "label": "Weight new objective α",
+        "label": "Trọng số của việc mới",
+        "symbol": "$\\alpha$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1927,13 +2006,13 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Nghiêng về việc mới",
         "values": {
           "alpha": 0.75
         }
       },
       {
-        "label": "Weight new objective α = 1",
+        "label": "Chỉ học việc mới",
         "values": {
           "alpha": 1
         }
@@ -1941,15 +2020,16 @@
     ]
   },
   "coverage": {
-    "title": "Hai worlds phù hợp cùng logged data",
-    "question": "Dự đoán worst-world expected reward.",
-    "formula": "Logged action A always0; B=+1 hoặc−1",
-    "assumptions": "Logged data chỉ chứa action A với reward 0. Candidate policy chọn unseen action B với xác suất x; reward B có thể là +1 hoặc −1.",
-    "limit": "Không thể biết world thật chỉ từ A-only rows; đây là identification example.",
+    "title": "Dữ liệu im lặng về B thì kết luận được gì?",
+    "question": "Trong tình huống xấu nhất, reward kỳ vọng của policy mới bằng bao nhiêu?",
+    "formula": "$V_{+}=x$ nếu $r(B)=+1$, và $V_{-}=-x$ nếu $r(B)=-1$",
+    "assumptions": "Dữ liệu ghi lại toàn hành động A, reward luôn bằng 0. Policy mới định chọn B, hành động chưa ai thử, với xác suất $x$. Reward của B có thể là $+1$ hoặc $-1$.",
+    "limit": "Muốn phân biệt hai khả năng, bạn cần thử B, hoặc có thêm một giả định cho phép suy từ A sang B.",
     "controls": [
       {
         "key": "policy",
-        "label": "Policy P(B)",
+        "label": "Policy mới chọn B",
+        "symbol": "$x$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1959,13 +2039,13 @@
     ],
     "presets": [
       {
-        "label": "Chỉ chọn action đã thấy",
+        "label": "Chỉ làm điều đã thấy",
         "values": {
           "policy": 0
         }
       },
       {
-        "label": "Một nửa mass chưa có evidence",
+        "label": "Một nửa là đánh cược",
         "values": {
           "policy": 0.5
         }
@@ -1973,15 +2053,16 @@
     ]
   },
   "cql": {
-    "title": "Conservative penalty không có oracle OOD flag",
-    "question": "Dự đoán penalty-gradient theo Q1.",
-    "formula": "g=α(softmax(Q)−β_data)",
-    "assumptions": "Ba Q-scores [1,q₁,0], data frequencies [b,1−b,0]. Chỉ tính conservative penalty với temperature 1; chưa có TD loss.",
-    "limit": "Sign có thể kéo cả observed actions xuống; không suy true value lower bound.",
+    "title": "CQL kéo điểm nào xuống?",
+    "question": "Gradient của phần phạt theo $Q_1$ bằng bao nhiêu?",
+    "formula": "$g=\\alpha\\,\\big(\\operatorname{softmax}(Q)-\\beta_{\\text{data}}\\big)$",
+    "assumptions": "Ba hành động có điểm $Q=[1;\\,q_1;\\,0]$. Trong dữ liệu, chúng xuất hiện với tần suất $[b;\\,1-b;\\,0]$. Ta chỉ xét phần phạt bảo thủ, chưa cộng loss TD.",
+    "limit": "Phần phạt nhìn vào điểm số chứ không biết hành động nào “lạ”. Một hành động có trong dữ liệu vẫn có thể bị kéo xuống nếu điểm của nó quá cao.",
     "controls": [
       {
         "key": "q",
-        "label": "Score Q1",
+        "label": "Điểm của hành động 1",
+        "symbol": "$q_1$",
         "type": "range",
         "min": -2,
         "max": 5,
@@ -1990,7 +2071,8 @@
       },
       {
         "key": "alpha",
-        "label": "Penalty α",
+        "label": "Độ mạnh của phần phạt",
+        "symbol": "$\\alpha$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1999,7 +2081,8 @@
       },
       {
         "key": "frequency",
-        "label": "Data frequency action0",
+        "label": "Tần suất hành động 0 trong dữ liệu",
+        "symbol": "$b$",
         "type": "range",
         "min": 0.1,
         "max": 1,
@@ -2009,7 +2092,7 @@
     ],
     "presets": [
       {
-        "label": "Q₁ cao, action 1 chưa có data",
+        "label": "Điểm cao mà chưa có dữ liệu",
         "values": {
           "q": 4,
           "alpha": 1,
@@ -2017,7 +2100,7 @@
         }
       },
       {
-        "label": "Q₁ thấp, action 1 có data",
+        "label": "Điểm thấp dù có nhiều dữ liệu",
         "values": {
           "q": -2,
           "alpha": 1,
@@ -2027,15 +2110,16 @@
     ]
   },
   "expectile": {
-    "title": "Expectile không phải quantile",
-    "question": "Dự đoán expectile của phân phối hai điểm 0/M.",
-    "formula": "m=τpM/(τp+(1−τ)(1−p))",
-    "assumptions": "Biến X nhận 0 hoặc M: P(X=M)=p, P(X=0)=1−p. Fit một scalar expectile tại τ≥0,5.",
-    "limit": "Range property của finite scalar law không chặn neural V ở unseen states.",
+    "title": "Expectile lạc quan khác gì quantile?",
+    "question": "Expectile của $X$ bằng bao nhiêu?",
+    "formula": "$e=\\dfrac{\\tau pM}{\\tau p+(1-\\tau)(1-p)}$",
+    "assumptions": "$X$ chỉ nhận hai giá trị: $M$ với xác suất $p$, còn lại là 0. Ta tìm một con số duy nhất đại diện cho $X$, nhưng phạt việc đoán thấp nặng hơn đoán cao khi $\\tau>0{,}5$.",
+    "limit": "Với một biến như ở đây, expectile không bao giờ vượt $M$. Mạng nơ-ron ước lượng giá trị ở trạng thái chưa gặp thì không có bảo đảm đó.",
     "controls": [
       {
         "key": "m",
-        "label": "High value M",
+        "label": "Giá trị cao",
+        "symbol": "$M$",
         "type": "range",
         "min": 1,
         "max": 10,
@@ -2044,7 +2128,8 @@
       },
       {
         "key": "p",
-        "label": "P(high)",
+        "label": "Xác suất gặp giá trị cao",
+        "symbol": "$p$",
         "type": "range",
         "min": 0.1,
         "max": 0.9,
@@ -2053,7 +2138,8 @@
       },
       {
         "key": "tau",
-        "label": "Expectile τ",
+        "label": "Mức lạc quan",
+        "symbol": "$\\tau$",
         "type": "range",
         "min": 0.5,
         "max": 0.99,
@@ -2063,7 +2149,7 @@
     ],
     "presets": [
       {
-        "label": "τ=0,5: trùng mean",
+        "label": "$\\tau=0{,}5$: chính là trung bình",
         "values": {
           "m": 2,
           "p": 0.5,
@@ -2071,7 +2157,7 @@
         }
       },
       {
-        "label": "τ=0,9: upper expectile",
+        "label": "$\\tau=0{,}9$: nghiêng về giá trị cao",
         "values": {
           "m": 2,
           "p": 0.5,
@@ -2081,15 +2167,16 @@
     ]
   },
   "stability": {
-    "title": "Stable eigenvalues vẫn có thể tăng tạm thời",
-    "question": "Dự đoán norm error sau n bước.",
-    "formula": "M=[[1−η,ηh],[0,1−η]]; δ0=(0,1)",
-    "assumptions": "Hệ tuyến tính hai chiều có matrix M cố định và sai số ban đầu δ₀=(0,1). Tính Mⁿδ₀ bằng công thức đóng.",
-    "limit": "ρ=1 là boundary cần xét Jordan/forcing; local theory không certify whole training.",
+    "title": "Ổn định về lâu dài, vẫn có thể phình lên lúc đầu",
+    "question": "Sau $n$ bước, vector sai số dài bao nhiêu?",
+    "formula": "$M=\\begin{pmatrix}1-\\eta & \\eta h\\\\ 0 & 1-\\eta\\end{pmatrix},\\quad \\delta_n=M^n\\delta_0$",
+    "assumptions": "Sai số là một vector hai chiều, mỗi bước nhân với cùng ma trận $M$. Ban đầu $\\delta_0=(0,1)$.",
+    "limit": "Đây là hệ tuyến tính với ma trận không đổi. Huấn luyện mạng thật thì ma trận tương ứng thay đổi theo từng bước.",
     "controls": [
       {
         "key": "eta",
-        "label": "Step η",
+        "label": "Cỡ bước",
+        "symbol": "$\\eta$",
         "type": "range",
         "min": 0.05,
         "max": 2.5,
@@ -2098,7 +2185,8 @@
       },
       {
         "key": "coupling",
-        "label": "Off-diagonal coupling h",
+        "label": "Mức thành phần 2 ảnh hưởng thành phần 1",
+        "symbol": "$h$",
         "type": "range",
         "min": 0,
         "max": 10,
@@ -2107,7 +2195,8 @@
       },
       {
         "key": "n",
-        "label": "Step n",
+        "label": "Số bước",
+        "symbol": "$n$",
         "type": "range",
         "min": 0,
         "max": 20,
@@ -2117,7 +2206,7 @@
     ],
     "presets": [
       {
-        "label": "Transient growth",
+        "label": "Phình lên ngay bước đầu",
         "values": {
           "eta": 0.1,
           "coupling": 10,
@@ -2125,7 +2214,7 @@
         }
       },
       {
-        "label": "Step bất ổn",
+        "label": "Bước quá lớn, nổ tung",
         "values": {
           "eta": 2.2,
           "coupling": 10,
@@ -2135,15 +2224,16 @@
     ]
   },
   "resampling": {
-    "title": "Giữ rows, đổi conditional outcomes",
-    "question": "Dự đoán mean reward sau resampling.",
-    "formula": "q(+1)=w/(w+1); E_q[R]=(w−1)/(w+1)",
-    "assumptions": "Reward ban đầu bằng +1 hoặc −1, mỗi giá trị có xác suất 1/2. Positive outcomes có priority w, negative outcomes có priority 1.",
-    "limit": "Positive row support không giữ conditional reward law hay deployment safety.",
+    "title": "Chọn mẫu theo may rủi làm méo sự thật",
+    "question": "Sau khi lấy lại mẫu, reward trung bình bằng bao nhiêu?",
+    "formula": "$q(+1)=\\dfrac{w}{w+1},\\quad \\mathbb E_q[R]=\\dfrac{w-1}{w+1}$",
+    "assumptions": "Cùng một hành động cho reward $+1$ hoặc $-1$, mỗi khả năng $1/2$. Khi lấy lại mẫu, ta ưu tiên lần may với trọng số $w$, lần rủi với trọng số 1.",
+    "limit": "Mọi dòng dữ liệu vẫn còn khả năng được rút, nhưng tỷ lệ may rủi của hành động đã bị bóp méo. Mô hình học từ đó sẽ tin hành động tốt hơn sự thật.",
     "controls": [
       {
         "key": "weight",
-        "label": "Weight outcome +1",
+        "label": "Độ ưu tiên cho lần may",
+        "symbol": "$w$",
         "type": "range",
         "min": 1,
         "max": 10,
@@ -2153,13 +2243,13 @@
     ],
     "presets": [
       {
-        "label": "Uniform",
+        "label": "Không ưu tiên",
         "values": {
           "weight": 1
         }
       },
       {
-        "label": "Outcome selection",
+        "label": "Ưu tiên lần may gấp 9",
         "values": {
           "weight": 9
         }
@@ -2167,15 +2257,16 @@
     ]
   },
   "model_bias": {
-    "title": "Model return và uncertainty proxy",
-    "question": "Dự đoán true value của action planner chọn.",
-    "formula": "Value=10·P(good); penalized=model_value−10·error",
-    "assumptions": "Action A có true/model value đều bằng 6. Action B có reward 10 khi thành công, 0 khi thất bại; true và model success probabilities được cho riêng.",
-    "limit": "Oracle error là thông tin được cho trong toy; ensemble proxy không tự là bound.",
+    "title": "Mô hình lạc quan dẫn planner đi lạc",
+    "question": "Hành động planner chọn đem về bao nhiêu điểm trong thế giới thật?",
+    "formula": "Điểm sau phạt của B: $10\\,\\hat p_B-10\\cdot\\text{error}$",
+    "assumptions": "Hành động A chắc chắn được 6 điểm. Hành động B được 10 điểm nếu thành công, 0 nếu thất bại. Planner chỉ biết xác suất thành công theo mô hình, có thể khác xác suất thật.",
+    "limit": "Ở chế độ “sai số thật”, ta lén cho planner biết đáp án. Trong thực tế bạn chỉ có ước lượng, ví dụ độ bất đồng giữa nhiều mô hình, và nó có thể quá nhỏ.",
     "controls": [
       {
         "key": "truth",
-        "label": "True B probability",
+        "label": "Xác suất thành công thật của B",
+        "symbol": "$p_B$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2184,7 +2275,8 @@
       },
       {
         "key": "model",
-        "label": "Model B probability",
+        "label": "Xác suất thành công theo mô hình",
+        "symbol": "$\\hat p_B$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2193,7 +2285,7 @@
       },
       {
         "key": "proxy",
-        "label": "Error proxy",
+        "label": "Sai số mà ta ước lượng",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -2202,16 +2294,16 @@
       },
       {
         "key": "mode",
-        "label": "Penalty error",
+        "label": "Phạt theo",
         "type": "select",
         "options": [
           {
             "value": "proxy",
-            "label": "Dùng proxy"
+            "label": "Sai số ước lượng"
           },
           {
             "value": "oracle",
-            "label": "Dùng actual error của toy"
+            "label": "Sai số thật"
           }
         ],
         "value": "proxy"
@@ -2219,7 +2311,7 @@
     ],
     "presets": [
       {
-        "label": "Proxy đánh giá thấp lỗi",
+        "label": "Ước lượng sai số quá nhỏ",
         "values": {
           "truth": 0.1,
           "model": 0.9,
@@ -2228,7 +2320,7 @@
         }
       },
       {
-        "label": "Biết actual error của toy",
+        "label": "Biết đúng sai số thật",
         "values": {
           "truth": 0.1,
           "model": 0.9,
@@ -2239,15 +2331,16 @@
     ]
   },
   "return_conditioning": {
-    "title": "Condition vào success có thể chọn luck",
-    "question": "Dự đoán expected reward sau condition G=1.",
-    "formula": "Safe=.5; lottery=1 với p, else0",
-    "assumptions": "Behavior chọn safe/lottery mỗi action với xác suất 1/2. Safe luôn trả 0,5; lottery trả 1 với probability p, ngược lại trả 0.",
-    "limit": "Không suy mọi return-conditioned learner thất bại; phản ví dụ loại universal guarantee.",
+    "title": "Bắt chước người trúng số",
+    "question": "Bắt chước xong rồi đem ra chơi thật, reward kỳ vọng là bao nhiêu?",
+    "formula": "An toàn: $r=0{,}5$. Xổ số: $r=1$ với xác suất $p$, ngược lại $r=0$",
+    "assumptions": "Có hai hành động: “an toàn” luôn được 0,5; “xổ số” được 1 với xác suất $p$, còn lại được 0. Dữ liệu chọn mỗi hành động một nửa số lần. Ta chỉ giữ các lượt được đúng 1 điểm để bắt chước.",
+    "limit": "Đây là một phản ví dụ: nó cho thấy cách làm này có thể hỏng khi kết quả phụ thuộc may rủi. Trong môi trường gần như tất định, nó vẫn có thể chạy tốt.",
     "controls": [
       {
         "key": "success",
-        "label": "Lottery P(success)",
+        "label": "Xác suất trúng xổ số",
+        "symbol": "$p$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2257,13 +2350,13 @@
     ],
     "presets": [
       {
-        "label": "Lottery kém safe",
+        "label": "Xổ số thường trượt",
         "values": {
           "success": 0.1
         }
       },
       {
-        "label": "Lottery tốt hơn safe",
+        "label": "Xổ số gần như luôn trúng",
         "values": {
           "success": 0.9
         }
@@ -2271,15 +2364,16 @@
     ]
   },
   "rtg": {
-    "title": "Achieved RTG khác desired budget",
-    "question": "Dự đoán normalized return budget còn lại sau reward 1.",
-    "formula": "g_next=g−r/scale (undiscounted sum target)",
-    "assumptions": "Desired raw return budget là G. Dùng undiscounted sum và normalized target g=G/scale; sau đó nhận raw reward r=1.",
-    "limit": "Average-remaining-reward hoặc discounted target cần recurrence khác.",
+    "title": "Trừ reward xong nhớ đổi cùng đơn vị",
+    "question": "Mục tiêu còn lại, sau khi chia tỷ lệ, bằng bao nhiêu?",
+    "formula": "$g_{\\text{next}}=g-\\dfrac{r}{\\text{scale}}$",
+    "assumptions": "Bạn yêu cầu mô hình đạt tổng $G$ điểm và đưa vào mô hình con số đã chia tỷ lệ $g=G/\\text{scale}$. Vừa rồi nó nhận được reward 1 theo thang điểm gốc.",
+    "limit": "Công thức này dành cho tổng reward không chiết khấu. Dùng mục tiêu có chiết khấu thì cách cập nhật sẽ khác.",
     "controls": [
       {
         "key": "budget",
-        "label": "Desired raw G",
+        "label": "Tổng điểm mong muốn",
+        "symbol": "$G$",
         "type": "range",
         "min": 1,
         "max": 10,
@@ -2288,7 +2382,8 @@
       },
       {
         "key": "scale",
-        "label": "Conditioning scale",
+        "label": "Hệ số chia tỷ lệ",
+        "symbol": "$\\text{scale}$",
         "type": "range",
         "min": 1,
         "max": 10,
@@ -2298,14 +2393,14 @@
     ],
     "presets": [
       {
-        "label": "Scale = 1",
+        "label": "Không chia tỷ lệ",
         "values": {
           "budget": 8,
           "scale": 1
         }
       },
       {
-        "label": "Scale = 10",
+        "label": "Chia cho 10",
         "values": {
           "budget": 8,
           "scale": 10
@@ -2314,15 +2409,16 @@
     ]
   },
   "evidence": {
-    "title": "Point estimate chưa là retention evidence",
-    "question": "Dự đoán one-sided lower bound.",
-    "formula": "LB=Δ−1.645·SE; criterion LB>−margin",
-    "assumptions": "Giả sử estimator của difference Δ có Normal sampling law và standard error đã biết. Dùng one-sided lower bound 95% với procedure cố định.",
-    "limit": "Không thay selection/seed/dependence assumptions bằng một số SE tùy ý.",
+    "title": "Trông không kém hơn đã đủ để kết luận chưa?",
+    "question": "Cận dưới $\\mathrm{LB}$ bằng bao nhiêu?",
+    "formula": "$\\mathrm{LB}=\\hat\\Delta-1{,}645\\cdot\\mathrm{SE}$, đạt nếu $\\mathrm{LB}>-\\text{margin}$",
+    "assumptions": "$\\hat\\Delta$ là điểm mô hình mới trừ mô hình cũ. Ta giả sử sai số của nó theo phân phối chuẩn, sai số chuẩn đã biết, và lấy cận dưới một phía 95%.",
+    "limit": "SE phải tính đúng nguồn dao động: số câu hỏi, seed, cách chọn checkpoint. Chọn bản đẹp nhất rồi mới tính thì cận dưới này quá lạc quan.",
     "controls": [
       {
         "key": "delta",
-        "label": "Observed difference Δ",
+        "label": "Chênh lệch đo được",
+        "symbol": "$\\hat\\Delta$",
         "type": "range",
         "min": -4,
         "max": 5,
@@ -2331,7 +2427,8 @@
       },
       {
         "key": "se",
-        "label": "Known standard error",
+        "label": "Sai số chuẩn",
+        "symbol": "$\\mathrm{SE}$",
         "type": "range",
         "min": 0.1,
         "max": 3,
@@ -2340,7 +2437,8 @@
       },
       {
         "key": "margin",
-        "label": "Noninferiority margin",
+        "label": "Mức kém hơn còn chấp nhận được",
+        "symbol": "$\\text{margin}$",
         "type": "range",
         "min": 0,
         "max": 3,
@@ -2350,7 +2448,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Kém một chút, còn mơ hồ",
         "values": {
           "delta": -0.5,
           "se": 1,
@@ -2358,7 +2456,7 @@
         }
       },
       {
-        "label": "Observed difference Δ = 5",
+        "label": "Hơn hẳn 5 điểm",
         "values": {
           "delta": 5,
           "se": 1,
@@ -2368,15 +2466,16 @@
     ]
   },
   "cost": {
-    "title": "Nhiều workers có luôn nhanh hơn?",
-    "question": "Dự đoán total time trong cost model.",
-    "formula": "Time=20/c+h(c−1)+2",
-    "assumptions": "20 đơn vị work có thể chia đều cho c workers. Phần cố định tốn 2 đơn vị; mỗi worker thêm tạo overhead h.",
-    "limit": "Không phải benchmark hạ tầng hoặc scaling law của model được nêu trong bài.",
+    "title": "Thêm máy có luôn nhanh hơn?",
+    "question": "Tổng thời gian $T$ bằng bao nhiêu?",
+    "formula": "$T=\\dfrac{20}{c}+h\\,(c-1)+2$",
+    "assumptions": "Có 20 đơn vị việc chia đều được cho $c$ máy. Phần cố định tốn 2 đơn vị thời gian, và mỗi máy thêm vào phải tốn $h$ để phối hợp.",
+    "limit": "Hàm chi phí này do ta đặt ra. Muốn biết hệ thống thật nhanh thêm bao nhiêu, bạn phải đo trên chính nó.",
     "controls": [
       {
         "key": "workers",
-        "label": "Workers c",
+        "label": "Số máy",
+        "symbol": "$c$",
         "type": "range",
         "min": 1,
         "max": 8,
@@ -2385,7 +2484,8 @@
       },
       {
         "key": "overhead",
-        "label": "Overhead h",
+        "label": "Chi phí phối hợp mỗi máy thêm",
+        "symbol": "$h$",
         "type": "range",
         "min": 0,
         "max": 5,
@@ -2395,14 +2495,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "4 máy",
         "values": {
           "workers": 4,
           "overhead": 1
         }
       },
       {
-        "label": "Workers c = 8",
+        "label": "8 máy",
         "values": {
           "workers": 8,
           "overhead": 1
@@ -2411,15 +2511,16 @@
     ]
   },
   "risk": {
-    "title": "Penalty coefficient chưa enforce cost budget",
-    "question": "Dự đoán expected cost.",
-    "formula": "Reward=1+2x; cost=.5x; utility=reward−η·cost",
-    "assumptions": "Ở đầu episode chọn safe/risky policy. Safe có (reward,cost)=(1,0), risky có (3;0,5). Constraint áp cho expected cost.",
-    "limit": "Không tương đương chance/pathwise guarantee hay neural dual convergence.",
+    "title": "Phạt chi phí chưa chắc giữ được ngân sách",
+    "question": "Chi phí kỳ vọng bằng bao nhiêu?",
+    "formula": "$\\mathbb E[r]=1+2x,\\quad \\mathbb E[c]=0{,}5x,\\quad U=\\mathbb E[r]-\\eta\\,\\mathbb E[c]$",
+    "assumptions": "Đầu mỗi ván, ta chọn policy mạo hiểm với xác suất $x$, còn lại chọn policy an toàn. An toàn cho reward 1, chi phí 0. Mạo hiểm cho reward 3, chi phí 0,5. Ngân sách $d$ áp cho chi phí kỳ vọng.",
+    "limit": "Chi phí trung bình nằm trong ngân sách vẫn có thể có những ván tốn rất nhiều. Muốn chặn từng ván thì cần loại ràng buộc khác.",
     "controls": [
       {
         "key": "mix",
-        "label": "Risky-policy probability x",
+        "label": "Xác suất chọn policy mạo hiểm",
+        "symbol": "$x$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -2428,7 +2529,8 @@
       },
       {
         "key": "budget",
-        "label": "Cost budget d",
+        "label": "Ngân sách chi phí",
+        "symbol": "$d$",
         "type": "range",
         "min": 0,
         "max": 0.5,
@@ -2437,7 +2539,8 @@
       },
       {
         "key": "penalty",
-        "label": "Penalty η",
+        "label": "Hệ số phạt",
+        "symbol": "$\\eta$",
         "type": "range",
         "min": 0,
         "max": 6,
@@ -2447,7 +2550,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Thỉnh thoảng mạo hiểm",
         "values": {
           "mix": 0.3,
           "budget": 0.1,
@@ -2455,7 +2558,7 @@
         }
       },
       {
-        "label": "Risky-policy probability x = 1",
+        "label": "Luôn mạo hiểm",
         "values": {
           "mix": 1,
           "budget": 0.1,
@@ -2465,15 +2568,16 @@
     ]
   },
   "average_reward": {
-    "title": "Long-run gain và relative value",
-    "question": "Dự đoán stationary average reward.",
-    "formula": "d1=p01/(p01+p10); gain=3d1",
-    "assumptions": "Chain hai states có rewards 0 và 3, prior không ảnh hưởng stationary law. Hai transition probabilities đều dương; mỗi bước kéo dài như nhau.",
-    "limit": "Per-time rates đổi khi holding times khác; finite runs còn mixing uncertainty.",
+    "title": "Chạy mãi thì trung bình mỗi bước được bao nhiêu?",
+    "question": "Về lâu dài, mỗi bước trung bình được bao nhiêu điểm?",
+    "formula": "$d_1=\\dfrac{p_{01}}{p_{01}+p_{10}},\\quad \\text{gain}=3\\,d_1$",
+    "assumptions": "Hệ có hai trạng thái, ở trạng thái 0 được 0 điểm, ở trạng thái 1 được 3 điểm. Mỗi bước nó có thể nhảy qua lại với xác suất bạn chọn. Mọi bước dài như nhau.",
+    "limit": "Kết quả đúng khi hệ chạy đủ lâu để quên trạng thái ban đầu. Một lần chạy ngắn có thể lệch khá xa.",
     "controls": [
       {
         "key": "forward",
-        "label": "P(0→1)",
+        "label": "Nhảy từ 0 sang 1",
+        "symbol": "$p_{01}$",
         "type": "range",
         "min": 0.1,
         "max": 0.9,
@@ -2482,7 +2586,8 @@
       },
       {
         "key": "back",
-        "label": "P(1→0)",
+        "label": "Nhảy từ 1 về 0",
+        "symbol": "$p_{10}$",
         "type": "range",
         "min": 0.1,
         "max": 0.9,
@@ -2492,14 +2597,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Hay rời trạng thái có thưởng",
         "values": {
           "forward": 0.2,
           "back": 0.4
         }
       },
       {
-        "label": "P(0→1) = 0.9",
+        "label": "Rất dễ vào trạng thái có thưởng",
         "values": {
           "forward": 0.9,
           "back": 0.4
@@ -2508,15 +2613,16 @@
     ]
   },
   "diffusion": {
-    "title": "Thứ tự lộ tokens: AR và masked refinement",
-    "question": "Dự đoán số tokens đã lộ.",
-    "formula": "Visible prefix / selected reveal positions",
-    "assumptions": "Tám tokens đã được cho sẵn. Chỉ thay đổi thứ tự positions được lộ: từ trái sang phải hoặc theo một lịch masked cố định.",
-    "limit": "Tokens được cho trước, không gọi model; không đo generation quality hoặc speedup.",
+    "title": "Lộ dần câu chữ: từ trái sang phải hay chỗ nào cũng được",
+    "question": "Có bao nhiêu token đã lộ?",
+    "formula": "Sau $t$ bước: $t$ vị trí đã lộ, $8-t$ vị trí còn là [MASK]",
+    "assumptions": "Tám token đã có sẵn đáp án, ta chỉ thay đổi thứ tự lật chúng lên: lần lượt từ trái sang phải, hoặc theo một lịch rải rác định trước.",
+    "limit": "Không có mô hình nào chạy ở đây. Lab cho bạn hình dung thứ tự sinh, còn chất lượng và tốc độ thì phải đo trên mô hình thật.",
     "controls": [
       {
         "key": "step",
-        "label": "Số tokens mở",
+        "label": "Số bước đã lật",
+        "symbol": "$t$",
         "type": "range",
         "min": 0,
         "max": 8,
@@ -2525,16 +2631,16 @@
       },
       {
         "key": "mode",
-        "label": "Order",
+        "label": "Thứ tự lật",
         "type": "select",
         "options": [
           {
             "value": "ar",
-            "label": "Trái→phải"
+            "label": "Từ trái sang phải"
           },
           {
             "value": "masked",
-            "label": "Thứ tự masked toy"
+            "label": "Rải rác theo lịch có sẵn"
           }
         ],
         "value": "masked"
@@ -2542,14 +2648,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Mới lật 3 token",
         "values": {
           "step": 3,
           "mode": "masked"
         }
       },
       {
-        "label": "Số tokens mở = 8",
+        "label": "Lật hết 8 token",
         "values": {
           "step": 8,
           "mode": "masked"
@@ -2558,15 +2664,16 @@
     ]
   },
   "calibration": {
-    "title": "Confidence có khớp actual frequency?",
-    "question": "Dự đoán expected Brier score.",
-    "formula": "E[(p−Y)²]=q(1−p)²+(1−q)p²",
-    "assumptions": "Một binary forecaster luôn báo probability p. Population correctness frequency q do bạn đặt, không được ước lượng từ kết quả học của bạn.",
-    "limit": "Không đo actual mastery từ slider hoặc confidence tự báo.",
+    "title": "Tự tin 90% thì có đúng 90% không?",
+    "question": "Điểm Brier kỳ vọng bằng bao nhiêu?",
+    "formula": "$\\mathbb E[(p-Y)^2]=q(1-p)^2+(1-q)p^2$",
+    "assumptions": "Một người luôn nói “tôi chắc $p$ phần” cho mọi câu. Thực ra người đó đúng với tần suất $q$. Cả hai con số do bạn đặt, không lấy từ kết quả học của bạn.",
+    "limit": "Muốn biết mình có tự tin đúng mức không, bạn cần ghi lại độ chắc chắn trước khi xem đáp án, trên nhiều câu, rồi so với tỷ lệ đúng.",
     "controls": [
       {
         "key": "confidence",
-        "label": "Reported confidence p",
+        "label": "Mức tự tin nói ra",
+        "symbol": "$p$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2575,7 +2682,8 @@
       },
       {
         "key": "accuracy",
-        "label": "Supplied actual frequency q",
+        "label": "Tỷ lệ đúng thật",
+        "symbol": "$q$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2585,14 +2693,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Tự tin quá mức",
         "values": {
           "confidence": 0.9,
           "accuracy": 0.6
         }
       },
       {
-        "label": "Reported confidence p = 0.95",
+        "label": "Còn tự tin hơn nữa",
         "values": {
           "confidence": 0.95,
           "accuracy": 0.6
@@ -2601,15 +2709,16 @@
     ]
   },
   "bestofn": {
-    "title": "Pass@k: density và coverage khác nhau",
-    "question": "Dự đoán average pass@k trong mixture toy.",
-    "formula": "pass@k=c(1−(1−p)^k)",
-    "assumptions": "Tỷ lệ c prompts thuộc nhóm có thể giải; mỗi attempt của nhóm này thành công độc lập với probability p. Nhóm còn lại có probability thành công 0. Pass@k chỉ đếm có ít nhất một attempt đúng, chưa mô phỏng cách selector nhận ra đáp án đó.",
-    "limit": "Không suy empirical ceiling cố định của mọi RLVR/model.",
+    "title": "Thử nhiều lần: khi nào hết tác dụng?",
+    "question": "Tính trung bình trên mọi prompt, pass@k bằng bao nhiêu?",
+    "formula": "$\\text{pass@}k=c\\,\\big(1-(1-p)^k\\big)$",
+    "assumptions": "Chỉ một phần $c$ số prompt nằm trong khả năng của mô hình. Với những prompt đó, mỗi lần thử đúng với xác suất $p$, các lần độc lập. Phần còn lại thử bao nhiêu cũng sai. Pass@k tính là đạt nếu có ít nhất một lần đúng.",
+    "limit": "Pass@k chưa nói cách nhận ra lần đúng trong $k$ lần thử. Và mức trần $c$ là do ta đặt; huấn luyện thêm có thể thay đổi nó.",
     "controls": [
       {
         "key": "coverage",
-        "label": "Solvable fraction c",
+        "label": "Phần prompt giải được",
+        "symbol": "$c$",
         "type": "range",
         "min": 0.1,
         "max": 1,
@@ -2618,7 +2727,8 @@
       },
       {
         "key": "success",
-        "label": "Conditional per-attempt p",
+        "label": "Xác suất đúng mỗi lần thử",
+        "symbol": "$p$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2627,7 +2737,8 @@
       },
       {
         "key": "k",
-        "label": "Attempts k",
+        "label": "Số lần thử",
+        "symbol": "$k$",
         "type": "range",
         "min": 1,
         "max": 64,
@@ -2637,7 +2748,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Có prompt ngoài tầm với",
         "values": {
           "coverage": 0.7,
           "success": 0.2,
@@ -2645,7 +2756,7 @@
         }
       },
       {
-        "label": "Solvable fraction c = 1",
+        "label": "Prompt nào cũng giải được",
         "values": {
           "coverage": 1,
           "success": 0.2,
@@ -2655,15 +2766,16 @@
     ]
   },
   "speculation": {
-    "title": "Exact speculative correction ở một step",
-    "question": "Dự đoán acceptance probability.",
-    "formula": "accept=Σ min(p_i,q_i)=1−TV(p,q)",
-    "assumptions": "Target p và proposal q là Bernoulli có cùng positive support. Tính acceptance và rejection correction chính xác cho một token.",
-    "limit": "Chưa mô phỏng multi-token scheduling, backend mismatch hoặc latency.",
+    "title": "Đoán nháp rồi sửa: vì sao kết quả vẫn đúng phân phối?",
+    "question": "Token nháp được chấp nhận với xác suất bao nhiêu?",
+    "formula": "$P(\\text{accept})=\\displaystyle\\sum_i\\min(p_i,q_i)=1-\\mathrm{TV}(p,q)$",
+    "assumptions": "Mô hình nháp đề xuất token theo $q$, mô hình đích muốn phân phối $p$. Chỉ có hai token A, B và cả hai đều có xác suất dương. Ta xét đúng một token.",
+    "limit": "Tỷ lệ chấp nhận cao mới là một nửa câu chuyện tốc độ. Phần kia là mô hình nháp nhanh hơn mô hình đích bao nhiêu.",
     "controls": [
       {
         "key": "p",
-        "label": "Target P(A)",
+        "label": "Mô hình đích cho A",
+        "symbol": "$p(A)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2672,7 +2784,8 @@
       },
       {
         "key": "q",
-        "label": "Draft Q(A)",
+        "label": "Mô hình nháp cho A",
+        "symbol": "$q(A)$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -2682,14 +2795,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Nháp nghiêng về B, đích nghiêng về A",
         "values": {
           "p": 0.8,
           "q": 0.2
         }
       },
       {
-        "label": "Target P(A) = 0.95",
+        "label": "Hai mô hình lệch nhau rất xa",
         "values": {
           "p": 0.95,
           "q": 0.2
@@ -2698,15 +2811,16 @@
     ]
   },
   "search": {
-    "title": "Greedy prefix không luôn là best sequence",
-    "question": "Dự đoán best complete-sequence probability.",
-    "formula": "P(AA)=pA·p(A|A); P(BB)=(1−pA)·p(B|B)",
-    "assumptions": "Cây có depth 2, mọi sequence dài hai tokens, không có EOS. Continuation probabilities được chọn đều ≥0,5 nên AA/BB là best paths sau mỗi prefix.",
-    "limit": "Không là best-task-reward guarantee hoặc universal beam-search ranking.",
+    "title": "Chọn token tốt nhất từng bước có ra câu tốt nhất?",
+    "question": "Câu hai token có xác suất cao nhất đạt xác suất bao nhiêu?",
+    "formula": "$P(AA)=p_A\\,P(A\\mid A),\\quad P(BB)=(1-p_A)\\,P(B\\mid B)$",
+    "assumptions": "Mọi câu dài đúng hai token. Sau A thì khả năng cao nhất là lại A, sau B thì khả năng cao nhất là lại B. Vì thế chỉ cần so hai câu AA và BB.",
+    "limit": "Câu có xác suất cao nhất chưa chắc là câu hay nhất. Với văn bản dài, nó nhiều khi lại cụt hoặc lặp.",
     "controls": [
       {
         "key": "root",
-        "label": "Root P(A)",
+        "label": "Token đầu là A",
+        "symbol": "$p_A$",
         "type": "range",
         "min": 0.1,
         "max": 0.9,
@@ -2715,7 +2829,8 @@
       },
       {
         "key": "a",
-        "label": "Best continuation after A",
+        "label": "Sau A lại chọn A",
+        "symbol": "$P(A\\mid A)$",
         "type": "range",
         "min": 0.5,
         "max": 0.99,
@@ -2724,7 +2839,8 @@
       },
       {
         "key": "b",
-        "label": "Best continuation after B",
+        "label": "Sau B lại chọn B",
+        "symbol": "$P(B\\mid B)$",
         "type": "range",
         "min": 0.5,
         "max": 0.99,
@@ -2734,7 +2850,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Token đầu tốt nhưng ngõ cụt",
         "values": {
           "root": 0.6,
           "a": 0.51,
@@ -2742,7 +2858,7 @@
         }
       },
       {
-        "label": "Root P(A) = 0.9",
+        "label": "Token đầu áp đảo",
         "values": {
           "root": 0.9,
           "a": 0.51,
@@ -2752,15 +2868,16 @@
     ]
   },
   "kmeans": {
-    "title": "Một Lloyd update làm gì?",
-    "question": "Dự đoán sum of squared distances sau một update.",
-    "formula": "Assign nearest center → update conditional means",
-    "assumptions": "Bốn points [0,2,8,10]. Tie khi gán cluster chọn center 0; cluster rỗng giữ center cũ. Sau assignment, cập nhật centroid bằng mean.",
-    "limit": "Một bước không chứng minh global optimum hoặc semantic clusters đúng.",
+    "title": "Một vòng K-means làm gì?",
+    "question": "Sau một vòng, tổng bình phương khoảng cách bằng bao nhiêu?",
+    "formula": "$\\mathrm{SSE}=\\displaystyle\\sum_i\\big(x_i-\\mu_{z_i}\\big)^2$",
+    "assumptions": "Bốn điểm nằm ở 0, 2, 8 và 10. Mỗi điểm theo tâm gần nhất (hòa thì theo tâm 0), rồi mỗi tâm dời về trung bình các điểm của nó. Tâm không có điểm nào thì đứng yên.",
+    "limit": "K-means có thể dừng ở một cách chia chưa phải tốt nhất. Người ta thường chạy lại với nhiều vị trí khởi đầu.",
     "controls": [
       {
         "key": "a",
-        "label": "Center0",
+        "label": "Vị trí đầu của tâm 0",
+        "symbol": "$\\mu_0$",
         "type": "range",
         "min": -2,
         "max": 6,
@@ -2769,7 +2886,8 @@
       },
       {
         "key": "b",
-        "label": "Center1",
+        "label": "Vị trí đầu của tâm 1",
+        "symbol": "$\\mu_1$",
         "type": "range",
         "min": 4,
         "max": 12,
@@ -2779,14 +2897,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Hai tâm nằm hai phía",
         "values": {
           "a": 0,
           "b": 8
         }
       },
       {
-        "label": "Center0 = 6",
+        "label": "Hai tâm nằm sát nhau",
         "values": {
           "a": 6,
           "b": 8
@@ -2795,15 +2913,16 @@
     ]
   },
   "em": {
-    "title": "Responsibilities trong Gaussian mixture",
-    "question": "Dự đoán responsibility component1.",
-    "formula": "r1=w1·N(x;−1,1)/Σw_j·N(x;μ_j,1)",
-    "assumptions": "Hai Gaussian components có means −1/+1 và variances đều bằng 1. Một observation x; chỉ làm E-step với parameters cố định.",
-    "limit": "Chưa cập nhật parameters, chưa certify global likelihood optimum.",
+    "title": "Điểm này thuộc cụm nào, bao nhiêu phần?",
+    "question": "Cụm 1 (tâm $-1$) nhận bao nhiêu phần trách nhiệm cho điểm này?",
+    "formula": "$r_1=\\dfrac{w_1\\,\\mathcal N(x;-1,1)}{\\sum_j w_j\\,\\mathcal N(x;\\mu_j,1)}$",
+    "assumptions": "Hai cụm Gauss có tâm $-1$ và $+1$, phương sai đều bằng 1. Ta thấy một điểm $x$ và hỏi nó đến từ cụm nào. Đây là bước E, các tham số giữ nguyên.",
+    "limit": "Thuật toán EM đầy đủ còn bước M để cập nhật tâm và trọng số, rồi lặp lại nhiều vòng.",
     "controls": [
       {
         "key": "x",
-        "label": "Observation x",
+        "label": "Vị trí điểm quan sát",
+        "symbol": "$x$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -2812,7 +2931,8 @@
       },
       {
         "key": "weight",
-        "label": "Mixture weight component1",
+        "label": "Tỷ trọng của cụm 1",
+        "symbol": "$w_1$",
         "type": "range",
         "min": 0.1,
         "max": 0.9,
@@ -2822,14 +2942,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Điểm nằm chính giữa",
         "values": {
           "x": 0,
           "weight": 0.5
         }
       },
       {
-        "label": "Observation x = 3",
+        "label": "Điểm nằm hẳn về phía cụm 2",
         "values": {
           "x": 3,
           "weight": 0.5
@@ -2838,15 +2958,15 @@
     ]
   },
   "hmm": {
-    "title": "Filtering, marginal mode và Viterbi path",
-    "question": "Dự đoán P(state cuối=1 | observations A,B).",
-    "formula": "Sum over4 hidden paths; argmax path là bài toán khác",
-    "assumptions": "Hai hidden states có prior (0,5;0,5), symmetric transition persistence và emissions do bạn chọn. Quan sát sequence A rồi B.",
-    "limit": "Forward posterior khác independent per-time labels và joint MAP path.",
+    "title": "Trạng thái ẩn: cộng mọi đường hay chọn một đường?",
+    "question": "Sau khi thấy A rồi B, trạng thái cuối là 1 với xác suất bao nhiêu?",
+    "formula": "$P(s_2=1\\mid A,B)=\\dfrac{\\sum_{s_1}P(s_1,\\,s_2=1,\\,A,\\,B)}{\\sum_{s_1,s_2}P(s_1,s_2,A,B)}$",
+    "assumptions": "Có hai trạng thái ẩn 0 và 1, ban đầu mỗi cái $1/2$. Bạn chọn xác suất ở lại trạng thái cũ và xác suất mỗi trạng thái phát ra A. Ta quan sát được A rồi B.",
+    "limit": "Chỉ có hai bước nên ta liệt kê được cả bốn đường. Chuỗi dài thì phải dùng quy hoạch động, vì số đường tăng theo hàm mũ.",
     "controls": [
       {
         "key": "stay",
-        "label": "P(stay same state)",
+        "label": "Ở lại trạng thái cũ",
         "type": "range",
         "min": 0.5,
         "max": 0.99,
@@ -2855,7 +2975,8 @@
       },
       {
         "key": "emit0",
-        "label": "P(A|state0)",
+        "label": "Trạng thái 0 phát ra A",
+        "symbol": "$P(A\\mid 0)$",
         "type": "range",
         "min": 0.5,
         "max": 0.95,
@@ -2864,7 +2985,8 @@
       },
       {
         "key": "emit1",
-        "label": "P(A|state1)",
+        "label": "Trạng thái 1 phát ra A",
+        "symbol": "$P(A\\mid 1)$",
         "type": "range",
         "min": 0.05,
         "max": 0.5,
@@ -2874,7 +2996,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Trạng thái khá dính",
         "values": {
           "stay": 0.9,
           "emit0": 0.8,
@@ -2882,7 +3004,7 @@
         }
       },
       {
-        "label": "P(stay same state) = 0.99",
+        "label": "Trạng thái gần như không đổi",
         "values": {
           "stay": 0.99,
           "emit0": 0.8,
@@ -2892,15 +3014,15 @@
     ]
   },
   "bpe": {
-    "title": "Đọc từng merge của một BPE toy",
-    "question": "Dự đoán tổng số tokens trong corpus, có tính word frequencies.",
-    "formula": "Đếm adjacent pairs → merge highest-frequency pair",
-    "assumptions": "Corpus có abab×2, aba×1 và bab×1. Đếm weighted adjacent pairs; tie chọn theo lexicographic order; mỗi merge từ trái sang phải, không chồng lấp.",
-    "limit": "Đây không phải tokenizer/vocabulary của một model thực.",
+    "title": "BPE gộp cặp nào trước?",
+    "question": "Cả kho chữ còn bao nhiêu token? Nhớ nhân với số lần xuất hiện của từng từ.",
+    "formula": "Mỗi bước: đếm các cặp đứng cạnh nhau $\\rightarrow$ gộp cặp có số lần cao nhất",
+    "assumptions": "Kho chữ có “abab” 2 lần, “aba” 1 lần, “bab” 1 lần. Mỗi bước, ta gộp cặp đứng cạnh nhau hay gặp nhất, đi từ trái sang phải và không chồng lấp. Hòa thì lấy cặp đứng trước theo thứ tự chữ cái.",
+    "limit": "Tokenizer thật học trên hàng tỷ ký tự và còn cắt từ, xử lý byte trước khi gộp. Ý tưởng đếm rồi gộp thì giống ở đây.",
     "controls": [
       {
         "key": "merges",
-        "label": "Số merge steps",
+        "label": "Số lần gộp",
         "type": "range",
         "min": 0,
         "max": 4,
@@ -2910,13 +3032,13 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Gộp một lần",
         "values": {
           "merges": 1
         }
       },
       {
-        "label": "Số merge steps = 4",
+        "label": "Gộp bốn lần",
         "values": {
           "merges": 4
         }
@@ -2924,35 +3046,35 @@
     ]
   },
   "unicode": {
-    "title": "Text, code points và UTF-8 bytes",
-    "question": "Dự đoán số UTF-8 bytes sau normalization.",
-    "formula": "Text → normalization → code units/points/bytes",
-    "assumptions": "Ba chuỗi mẫu: é, e cộng combining acute accent, và emoji người dùng máy tính. Đếm representation trước/sau normalization đã chọn.",
-    "limit": "Không suy tokenizer IDs/counts chỉ từ bytes hoặc grapheme counts.",
+    "title": "Trông giống nhau, byte lại khác",
+    "question": "Sau bước chuẩn hóa, chuỗi dài bao nhiêu byte UTF-8?",
+    "formula": "Chuỗi chữ $\\rightarrow$ chuẩn hóa $\\rightarrow$ mã ký tự $\\rightarrow$ byte UTF-8",
+    "assumptions": "Ba mẫu: chữ “é” viết liền, chữ “e” cộng dấu sắc rời, và emoji người ngồi máy tính. Bạn chọn có chuẩn hóa Unicode trước khi đếm hay không.",
+    "limit": "Số byte chưa cho biết số token. Muốn biết số token, bạn phải chạy đúng tokenizer của mô hình đó.",
     "controls": [
       {
         "key": "text",
-        "label": "Sample",
+        "label": "Chuỗi mẫu",
         "type": "select",
         "options": [
           {
             "value": "composed",
-            "label": "é · precomposed"
+            "label": "é viết liền"
           },
           {
             "value": "decomposed",
-            "label": "e + combining acute"
+            "label": "e + dấu sắc rời"
           },
           {
             "value": "emoji",
-            "label": "👩‍💻 · ZWJ sequence"
+            "label": "👩‍💻 emoji ghép"
           }
         ],
         "value": "decomposed"
       },
       {
         "key": "norm",
-        "label": "Normalization",
+        "label": "Chuẩn hóa",
         "type": "select",
         "options": [
           {
@@ -2961,11 +3083,11 @@
           },
           {
             "value": "NFC",
-            "label": "NFC"
+            "label": "NFC: gộp chữ và dấu"
           },
           {
             "value": "NFD",
-            "label": "NFD"
+            "label": "NFD: tách chữ và dấu"
           }
         ],
         "value": "NFC"
@@ -2973,14 +3095,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "e + dấu rời, gộp bằng NFC",
         "values": {
           "text": "decomposed",
           "norm": "NFC"
         }
       },
       {
-        "label": "Sample = 👩‍💻 · ZWJ sequence",
+        "label": "Emoji ghép nhiều phần",
         "values": {
           "text": "emoji",
           "norm": "NFC"
@@ -2989,15 +3111,16 @@
     ]
   },
   "density": {
-    "title": "Differential entropy phụ thuộc units",
-    "question": "Dự đoán h(cX), nats.",
-    "formula": "h(cX)=h(X)+log|c|",
-    "assumptions": "X có phân phối Normal(0,σ²), scale c>0. Khi so KL, reference Normal(0,1) cũng được biến đổi bởi cùng scale c.",
-    "limit": "Density value/entropy không là probability của một exact point.",
+    "title": "Đổi mét sang xăng-ti-mét, entropy cũng đổi",
+    "question": "Entropy vi phân $h(cX)$ bằng bao nhiêu nat?",
+    "formula": "$h(cX)=h(X)+\\ln|c|$",
+    "assumptions": "$X$ theo phân phối chuẩn $\\mathcal N(0,\\sigma^2)$. Đổi đơn vị nghĩa là nhân $X$ với $c>0$. Khi so KL, ta nhân cả phân phối chuẩn tắc dùng để so với cùng $c$.",
+    "limit": "Mật độ tại một điểm có thể lớn hơn 1 vì nó chưa phải xác suất. Muốn có xác suất, bạn phải lấy diện tích trên một khoảng.",
     "controls": [
       {
         "key": "sigma",
-        "label": "σ",
+        "label": "Độ lệch chuẩn",
+        "symbol": "$\\sigma$",
         "type": "range",
         "min": 0.05,
         "max": 3,
@@ -3006,7 +3129,8 @@
       },
       {
         "key": "scale",
-        "label": "Unit scale c",
+        "label": "Hệ số đổi đơn vị",
+        "symbol": "$c$",
         "type": "range",
         "min": 0.1,
         "max": 10,
@@ -3016,14 +3140,14 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Phân phối chuẩn tắc",
         "values": {
           "sigma": 1,
           "scale": 2
         }
       },
       {
-        "label": "σ = 3",
+        "label": "Phân phối trải rộng hơn",
         "values": {
           "sigma": 3,
           "scale": 2
@@ -3032,15 +3156,16 @@
     ]
   },
   "policy_gradient": {
-    "title": "Baseline cancellation và selection",
-    "question": "Dự đoán score-function expectation.",
-    "formula": "E[(R−b)(A−p)]; R=1[A]",
-    "assumptions": "Action A là Bernoulli với p=σ(z), reward R=A. Baseline b cố định và không phụ thuộc action. Outcome mask không renormalize expectation.",
-    "limit": "Action-dependent filtering có thể phá cancellation; chưa là full trajectory objective.",
+    "title": "Trừ baseline: khi nào vô hại, khi nào hỏng?",
+    "question": "Kỳ vọng của gradient, tính trên các mẫu được giữ lại, bằng bao nhiêu?",
+    "formula": "$\\mathbb E\\big[(R-b)(A-p)\\big]$, với $R=A\\in\\{0,1\\}$",
+    "assumptions": "Policy chọn hành động 1 với xác suất $p=\\sigma(z)$. Reward bằng 1 nếu chọn hành động 1, bằng 0 nếu không. Baseline $b$ là hằng số. Khi lọc mẫu, ta bỏ hẳn phần bị lọc và không chia lại.",
+    "limit": "Ở đây chỉ có một quyết định. Với cả chuỗi hành động, baseline được phép phụ thuộc trạng thái, nhưng vẫn không được phụ thuộc hành động vừa chọn.",
     "controls": [
       {
         "key": "p",
-        "label": "Policy P(A=1)",
+        "label": "Xác suất chọn hành động 1",
+        "symbol": "$p$",
         "type": "range",
         "min": 0.05,
         "max": 0.95,
@@ -3049,7 +3174,8 @@
       },
       {
         "key": "baseline",
-        "label": "Baseline b",
+        "label": "Baseline",
+        "symbol": "$b$",
         "type": "range",
         "min": -1,
         "max": 2,
@@ -3058,16 +3184,16 @@
       },
       {
         "key": "mask",
-        "label": "Giữ samples",
+        "label": "Giữ lại mẫu nào",
         "type": "select",
         "options": [
           {
             "value": "all",
-            "label": "Mọi actions"
+            "label": "Mọi hành động"
           },
           {
             "value": "positive",
-            "label": "Chỉ A=1"
+            "label": "Chỉ hành động 1"
           }
         ],
         "value": "all"
@@ -3075,7 +3201,7 @@
     ],
     "presets": [
       {
-        "label": "Không filter",
+        "label": "Giữ mọi mẫu",
         "values": {
           "p": 0.5,
           "baseline": 1,
@@ -3083,7 +3209,7 @@
         }
       },
       {
-        "label": "Chỉ giữ action1",
+        "label": "Chỉ giữ hành động 1",
         "values": {
           "p": 0.5,
           "baseline": 1,
@@ -3093,15 +3219,16 @@
     ]
   },
   "shaping": {
-    "title": "Potential shaping và boundary term",
-    "question": "Dự đoán shaped discounted return.",
-    "formula": "G_shaped=G−Φ0+γ²ΦT",
-    "assumptions": "Một path có hai rewards [1,2], γ=0,9. State potentials ở đầu, giữa và cuối path do bạn đặt.",
-    "limit": "Policy invariance còn cần terminal/horizon/bounded-potential conditions.",
+    "title": "Thưởng thêm dọc đường, cuối đường còn lại gì?",
+    "question": "Sau khi cộng thưởng thêm, return có chiết khấu $G'$ bằng bao nhiêu?",
+    "formula": "$G'=G-\\Phi_0+\\gamma^2\\Phi_T$",
+    "assumptions": "Một đường đi hai bước có reward 1 và 2, chiết khấu $\\gamma=0{,}9$. Bạn đặt mức thế năng $\\Phi$ cho trạng thái đầu, giữa và cuối. Thưởng thêm mỗi bước là $\\gamma\\Phi(s')-\\Phi(s)$.",
+    "limit": "Để policy tốt nhất không đổi, thế năng ở trạng thái kết thúc nên bằng 0. Nếu để khác 0, các đường đi có điểm cuối khác nhau sẽ được cộng khác nhau.",
     "controls": [
       {
         "key": "start",
-        "label": "Φ0",
+        "label": "Thế năng ở đầu đường",
+        "symbol": "$\\Phi_0$",
         "type": "range",
         "min": -2,
         "max": 2,
@@ -3110,7 +3237,8 @@
       },
       {
         "key": "middle",
-        "label": "Φ1",
+        "label": "Thế năng ở giữa đường",
+        "symbol": "$\\Phi_1$",
         "type": "range",
         "min": -2,
         "max": 2,
@@ -3119,7 +3247,8 @@
       },
       {
         "key": "terminal",
-        "label": "ΦT",
+        "label": "Thế năng ở cuối đường",
+        "symbol": "$\\Phi_T$",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -3129,7 +3258,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Thế năng cuối bằng 0",
         "values": {
           "start": 1,
           "middle": 0.5,
@@ -3137,7 +3266,7 @@
         }
       },
       {
-        "label": "Φ0 = 2",
+        "label": "Tăng thế năng ở đầu",
         "values": {
           "start": 2,
           "middle": 0.5,
@@ -3147,15 +3276,16 @@
     ]
   },
   "doubleq": {
-    "title": "Action selection khác target evaluation",
-    "question": "Dự đoán Double-DQN-style target, reward0.",
-    "formula": "argmax Q_online → evaluate Q_target at that action",
-    "assumptions": "Q_online=[gap,0], Q_target=[a,b], reward r=0, γ=0,9. Tie khi argmax online chọn action 0.",
-    "limit": "Toy không chứng minh bias giảm cho mọi correlated estimators.",
+    "title": "Người chọn và người chấm nên là hai mạng",
+    "question": "Mục tiêu theo Double DQN bằng bao nhiêu?",
+    "formula": "$y=\\gamma\\,Q_{\\text{target}}\\big(\\arg\\max_a Q_{\\text{online}}(a)\\big)$",
+    "assumptions": "Mạng online cho điểm $[g;\\,0]$, mạng target cho điểm $[a;\\,b]$. Reward bước này bằng 0, chiết khấu $\\gamma=0{,}9$. Hòa thì chọn hành động 0.",
+    "limit": "Hai mạng ở đây có điểm tùy ý bạn đặt. Trong DQN thật chúng là hai bản của cùng một mạng, nên sai số vẫn còn dính nhau phần nào.",
     "controls": [
       {
         "key": "gap",
-        "label": "Online Q gap",
+        "label": "Mạng online chấm hành động 0 hơn hành động 1",
+        "symbol": "$g$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -3164,7 +3294,8 @@
       },
       {
         "key": "a",
-        "label": "Target Q action0",
+        "label": "Mạng target chấm hành động 0",
+        "symbol": "$a$",
         "type": "range",
         "min": -1,
         "max": 5,
@@ -3173,7 +3304,8 @@
       },
       {
         "key": "b",
-        "label": "Target Q action1",
+        "label": "Mạng target chấm hành động 1",
+        "symbol": "$b$",
         "type": "range",
         "min": -1,
         "max": 5,
@@ -3183,7 +3315,7 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Hai mạng thích hai hành động khác nhau",
         "values": {
           "gap": 1,
           "a": 1,
@@ -3191,7 +3323,7 @@
         }
       },
       {
-        "label": "Online Q gap = 3",
+        "label": "Mạng online càng chắc hành động 0",
         "values": {
           "gap": 3,
           "a": 1,
@@ -3201,15 +3333,16 @@
     ]
   },
   "interaction": {
-    "title": "Component gains có cộng đơn giản?",
-    "question": "Dự đoán interaction contrast.",
-    "formula": "interaction=AB−A−B+base",
-    "assumptions": "Bốn scores giả định cùng evaluation protocol: baseline=40, A=50, B=60, A+B=70+δ.",
-    "limit": "Không là causal mechanism hoặc compute-efficiency evidence khi budgets/search khác.",
+    "title": "Hai cải tiến gộp lại có cộng dồn không?",
+    "question": "Phần tương tác giữa A và B bằng bao nhiêu điểm?",
+    "formula": "$\\text{interaction}=S_{AB}-S_A-S_B+S_0$",
+    "assumptions": "Điểm giả định, đo cùng một cách: bản gốc 40, chỉ thêm A được 50, chỉ thêm B được 60, thêm cả hai được $70+\\delta$.",
+    "limit": "Con số này cho biết hai cải tiến có cộng dồn hay không, chưa cho biết vì sao. Điểm thật còn dao động theo seed, nên cần nhiều lần chạy.",
     "controls": [
       {
         "key": "interaction",
-        "label": "Interaction δ",
+        "label": "Lệch so với cộng dồn",
+        "symbol": "$\\delta$",
         "type": "range",
         "min": -10,
         "max": 10,
@@ -3219,13 +3352,13 @@
     ],
     "presets": [
       {
-        "label": "Cấu hình ban đầu",
+        "label": "Giẫm chân nhau một chút",
         "values": {
           "interaction": -2
         }
       },
       {
-        "label": "Interaction δ = 10",
+        "label": "Hỗ trợ nhau mạnh",
         "values": {
           "interaction": 10
         }
@@ -3233,15 +3366,16 @@
     ]
   },
   "numerics": {
-    "title": "Softmax ổn định khi logits lớn",
-    "question": "Dự đoán stable probability của token B.",
-    "formula": "softmax(z)=softmax(z−max(z))",
-    "assumptions": "Ba logits [shift,shift+d,shift−1], T=1; JavaScript Number (IEEE-754 binary64).",
-    "limit": "Đây là overflow của phép exp trong binary64, không mô phỏng đầy đủ FP16/BF16/FP8 training.",
+    "title": "Softmax tràn số và mẹo trừ max",
+    "question": "Tính theo cách ổn định, token B có xác suất bao nhiêu?",
+    "formula": "$\\operatorname{softmax}(z)=\\operatorname{softmax}(z-\\max z)$",
+    "assumptions": "Ba logit là $s$, $s+d$ và $s-1$, temperature bằng 1. Máy tính bằng số thực 64 bit của JavaScript.",
+    "limit": "Số 64 bit tràn khi số mũ vượt khoảng 709. Với số 16 bit lúc huấn luyện, tràn xảy ra sớm hơn nhiều.",
     "controls": [
       {
         "key": "shift",
-        "label": "Common logit shift",
+        "label": "Lượng cộng chung vào mọi logit",
+        "symbol": "$s$",
         "type": "range",
         "min": 0,
         "max": 1000,
@@ -3250,7 +3384,8 @@
       },
       {
         "key": "d",
-        "label": "Relative logit B",
+        "label": "Logit của B so với A",
+        "symbol": "$d$",
         "type": "range",
         "min": -3,
         "max": 3,
@@ -3260,14 +3395,14 @@
     ],
     "presets": [
       {
-        "label": "Logits vừa phải",
+        "label": "Logit vừa phải",
         "values": {
           "shift": 0,
           "d": 1
         }
       },
       {
-        "label": "Overflow exp trực tiếp",
+        "label": "Logit quanh 1000",
         "values": {
           "shift": 1000,
           "d": 1
@@ -3276,15 +3411,16 @@
     ]
   },
   "js_mixture": {
-    "title": "Jensen–Shannon · Đoán nguồn sinh token",
-    "question": "Dự đoán JS theo nat. Thử nhập 0 nếu hai nguồn giống nhau.",
-    "formula": "JS = λ KL(P‖M) + (1−λ) KL(Q‖M)",
-    "assumptions": "Hai nguồn chỉ sinh “có” hoặc “không”. Chọn P với xác suất λ rồi quan sát một token.",
-    "limit": "Biểu đồ dùng nat. Giá trị càng cao thì token càng tiết lộ nhiều thông tin về nguồn sinh. Độ đúng của token cần được đánh giá riêng.",
+    "title": "Jensen–Shannon: đoán xem token đến từ nguồn nào",
+    "question": "JS bằng bao nhiêu nat? Mẹo: thử cho hai nguồn giống hệt nhau trước.",
+    "formula": "$\\mathrm{JS}=\\lambda\\,\\mathrm{KL}(P\\,\\|\\,M)+(1-\\lambda)\\,\\mathrm{KL}(Q\\,\\|\\,M)$, với $M=\\lambda P+(1-\\lambda)Q$",
+    "assumptions": "Hai nguồn $P$ và $Q$ chỉ nói “có” hoặc “không”. Ta chọn nguồn $P$ với xác suất $\\lambda$, nguồn $Q$ với phần còn lại, rồi nghe được đúng một token.",
+    "limit": "JS cao nghĩa là token tiết lộ nhiều về nguồn đã sinh ra nó. Token đó đúng hay sai là chuyện khác, phải chấm riêng.",
     "controls": [
       {
         "key": "p",
-        "label": "P(“có”)",
+        "label": "Nguồn P nói “có”",
+        "symbol": "$P(\\text{có})$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -3293,7 +3429,8 @@
       },
       {
         "key": "q",
-        "label": "Q(“có”)",
+        "label": "Nguồn Q nói “có”",
+        "symbol": "$Q(\\text{có})$",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -3302,7 +3439,8 @@
       },
       {
         "key": "w",
-        "label": "Trọng số λ của P",
+        "label": "Xác suất chọn nguồn P",
+        "symbol": "$\\lambda$",
         "type": "range",
         "min": 0.01,
         "max": 0.99,

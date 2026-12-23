@@ -5,6 +5,8 @@
 .anim .anim-lens{font-size:14px;line-height:1.75;margin:0 0 12px;color:var(--text)}
 .anim .anim-stage{display:block;width:100%;max-width:620px;height:auto;margin:12px auto;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-family:var(--f-body)}
 .anim .anim-cap{min-height:3.4em;max-width:620px;margin:8px auto;font-size:15px;line-height:1.7;color:var(--text);text-align:center}
+/* Raw LaTeX must wrap too, for the moment before KaTeX loads or when it is offline. */
+.anim h3,.anim .anim-lens,.anim .anim-cap,.anim .anim-guess{overflow-wrap:anywhere}
 .anim .anim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:620px;margin:0 auto}
 .anim button,.anim select{font:13px/1.4 var(--f-body);color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:8px 12px;min-height:40px;max-width:100%}
 .anim button{cursor:pointer}.anim button:hover{border-color:var(--mimo)}.anim button:disabled{opacity:.45;cursor:default}

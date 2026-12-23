@@ -7,11 +7,11 @@ from browser_helpers import go_to_lesson
 
 
 @pytest.mark.parametrize("lesson_id,title", [
-    ("learning-science-lab", "Learning Science for AI Researchers"),
+    ("learning-science-lab", "Khoa học về việc học"),
     ("grpo", "GRPO:"),
     ("mopd", "MOPD:"),
-    ("mr15", "Reinforcement Learning from Collective Rewards"),
-    ("mr14", "Concrete Score Distillation"),
+    ("mr15", "RLCR:"),
+    ("mr14", "CSD:"),
 ])
 def test_representative_lessons(page, lesson_id, title, artifacts_dir):
     go_to_lesson(page, lesson_id)
@@ -30,4 +30,4 @@ def test_math_rendering_with_cdn(page, pytestconfig):
         pytest.skip("Use --live-assets to check real KaTeX/CDN resources")
     go_to_lesson(page, "grpo")
     page.wait_for_function("window.__katexReady === true", timeout=30000)
-    expect(page.locator("#content .katex").first).to_be_visible()
+    expect(page.locator("#content .mathdeep .katex").first).to_be_visible()

@@ -5,16 +5,18 @@ from playwright.sync_api import expect
 
 from browser_helpers import go_to_lesson
 from rl_fundamentals_content import lessons
+from voice_v5 import curriculum_data
 
 
 @pytest.mark.parametrize('viewport', [(1366, 900), (390, 844)], indirect=True)
 def test_new_fundamentals_content_and_math(page, viewport, pytestconfig, artifacts_dir):
     expected = lessons()
+    titles = {key: voice['title'] for key, voice in curriculum_data().items()}
     if pytestconfig.getoption('--live-assets'):
         page.wait_for_function('window.__katexReady === true', timeout=30000)
     for lesson in expected:
         go_to_lesson(page, lesson['id'])
-        expect(page.locator('h2.lesson-title')).to_have_text(lesson['title'])
+        expect(page.locator('h2.lesson-title')).to_have_text(titles[lesson['id']])
         # Later depth passes add questions, so compare with the registered lesson.
         questions = page.evaluate("""id => LESSONS.find(l=>l.id===id).blocks
             .filter(b=>b.t==='quiz').reduce((n,b)=>n+b.qs.length,0)""", lesson['id'])

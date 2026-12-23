@@ -1649,14 +1649,14 @@
     "chapter_code": "MR7",
     "labs": [
       {
-        "model": "routing",
+        "model": "unicode",
         "insert_before": 4,
         "boundary": {
           "t": "h3",
           "idx": "MR7.2",
           "x": "Ba họ lời giải"
         },
-        "lens": "Đổi domain mixture và routing weight. So soft, hard và oracle routing khi teacher strengths được cho trước.",
+        "lens": "Hai chuỗi trông giống nhau có thể khác byte. Chuẩn hóa trước khi ghép hai tokenizer theo vị trí byte.",
         "id": "mr7-lab-1"
       }
     ]
@@ -1745,14 +1745,14 @@
     "chapter_code": "MR14",
     "labs": [
       {
-        "model": "diffusion",
+        "model": "bradley",
         "insert_before": 4,
         "boundary": {
           "t": "h3",
           "idx": "MR14.2",
           "x": "CSD: bình phương sai lệch pairwise logit gaps"
         },
-        "lens": "Tua từng bước reveal positions trên cùng canvas. Phân biệt reveal schedule với một denoising model đã được train.",
+        "lens": "Cộng cùng một số vào hai điểm: chênh lệch và xác suất không đổi. CSD dựa trên đúng tính chất này.",
         "id": "mr14-lab-1"
       }
     ]

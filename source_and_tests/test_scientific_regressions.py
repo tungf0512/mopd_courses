@@ -35,7 +35,7 @@ def test_pipeline_idle_fraction_is_not_overhead_ratio(page):
 
 
 def test_ppo_clips_a_surrogate_not_the_policy_ratio(page):
-    ns = example_namespace(page, 'rl-ppo', 'Clipped surrogate')
+    ns = example_namespace(page, 'rl-ppo', 'loss có cắt')
     logp = torch.tensor([math.log(0.4)], requires_grad=True)
     old_logp = torch.tensor([math.log(0.2)])
     loss = ns['ppo_loss'](logp, old_logp, torch.tensor([1.0]))
@@ -56,7 +56,7 @@ def test_pass_at_k_matches_finite_combinatorics_and_rejects_invalid_inputs(page)
 
 
 def test_fp16_smallest_normal_is_not_the_underflow_to_zero_threshold(page):
-    ns = example_namespace(page, 'sys-precision', 'dynamic range')
+    ns = example_namespace(page, 'sys-precision', 'Khoảng giá trị')
     np_from_example = ns['np']
     info = np_from_example.finfo(np_from_example.float16)
     assert 0 < np_from_example.float16(1e-6) < info.smallest_normal

@@ -10,7 +10,7 @@ from browser_helpers import go_to_lesson, open_details
 def test_rlcr_mobile(page, artifacts_dir):
     go_to_lesson(page, "mr15")
     assert "nav-open" not in (page.locator("body").get_attribute("class") or "").split()
-    expect(page.locator("h2.lesson-title")).to_contain_text("Collective Rewards")
+    expect(page.locator("h2.lesson-title")).to_contain_text("RLCR")
     assert page.locator(".mathdeep").count() == 7
     questions = page.evaluate("""() => LESSONS.find(l=>l.id==='mr15').blocks
         .filter(b=>b.t==='quiz').reduce((n,b)=>n+b.qs.length,0)""")

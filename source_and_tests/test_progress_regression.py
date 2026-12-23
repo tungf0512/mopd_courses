@@ -24,9 +24,9 @@ def test_completing_guide_quizzes_updates_and_persists_count(page):
         assert questions.count() > 0
         for i in range(questions.count()):
             questions.nth(i).locator('.opt[data-correct="1"]').click()
-        expect(page.locator('#progLabel')).to_contain_text(f'{count}/{total} chương')
+        expect(page.locator('#progLabel')).to_contain_text(f'{count}/{total} bài')
     page.reload(wait_until='load')
-    expect(page.locator('#progLabel')).to_contain_text(f'2/{total} chương')
+    expect(page.locator('#progLabel')).to_contain_text(f'2/{total} bài')
     assert page.evaluate('moonFrac()') == pytest.approx(2 / total)
 
 
@@ -44,7 +44,7 @@ def test_legacy_storage_filters_nonlessons_without_losing_notes_or_position(page
     assert snapshot['current'] == 'resources'
     assert page.evaluate("LS_NOTES.grpo.text[0]") == 'Ghi chú cũ phải được giữ'
     total = page.evaluate('LEARNING_IDS.length')
-    expect(page.locator('#progLabel')).to_contain_text(f'3/{total} chương')
+    expect(page.locator('#progLabel')).to_contain_text(f'3/{total} bài')
 
 
 def test_all_eligible_lessons_reach_exactly_one_hundred_percent(page):
@@ -52,7 +52,7 @@ def test_all_eligible_lessons_reach_exactly_one_hundred_percent(page):
       completed: [...LESSONS.map(l=>l.id), 'deleted-id'], current: 'learning-science-lab'}))""")
     page.reload(wait_until='load')
     total = page.evaluate('LEARNING_IDS.length')
-    expect(page.locator('#progLabel')).to_contain_text(f'{total}/{total} chương')
+    expect(page.locator('#progLabel')).to_contain_text(f'{total}/{total} bài')
     assert page.evaluate('moonFrac()') == 1
     assert page.evaluate("document.getElementById('progFill').style.width") == '100%'
     assert set(page.evaluate('Store.snapshot().completed')) == set(page.evaluate('LEARNING_IDS'))

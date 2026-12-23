@@ -1,0 +1,506 @@
+{
+ "groups": {
+  "Lộ trình 24 tháng": "Lộ trình 24 tháng",
+  "Học cách học · Research Skills": "Học cách học và cách nghiên cứu",
+  "Tài nguyên bổ sung": "Tài liệu đọc thêm",
+  "Tài nguyên bổ sung · LLM Systems": "Hệ thống LLM · Tính toán, bộ nhớ, song song",
+  "KV Cache · State và Memory": "KV cache từ gốc",
+  "Preference Optimization · Nền tảng DPO": "Học từ sở thích · DPO",
+  "Preference Optimization · IPO": "Học từ sở thích · IPO",
+  "Preference Optimization · SimPO": "Học từ sở thích · SimPO",
+  "Preference Optimization · KTO": "Học từ sở thích · KTO",
+  "Preference Optimization · So sánh và vòng lặp": "Học từ sở thích · So sánh các phương pháp",
+  "Tài nguyên bổ sung · Toán ôn phỏng vấn": "Toán ôn phỏng vấn",
+  "Thực hành · GPU B300 & PyTorch": "Thực hành · GPU B300 và PyTorch",
+  "Nền tảng cốt lõi · kèm GPU Lab": "Nền tảng cốt lõi, kèm GPU Lab",
+  "Thực hành · Frameworks": "Thực hành · Đọc mã các framework",
+  "Giai đoạn 1 · Toán · DL · Transformer": "Giai đoạn 1 · Toán, học sâu và Transformer",
+  "Xác suất · Biến ngẫu nhiên và Ước lượng": "Xác suất · Biến ngẫu nhiên và ước lượng",
+  "Information Theory · Entropy,Cross-Entropy và KL": "Lý thuyết thông tin · Entropy, cross-entropy và KL",
+  "Optimization · Dynamics và Training Step": "Tối ưu · Từ gradient tới một bước huấn luyện",
+  "Backpropagation · Graph và Tensor Rules": "Lan truyền ngược · Đồ thị và tensor",
+  "Normalization · Statistics và Gradient": "Chuẩn hóa · Thống kê và gradient",
+  "Attention · Operator và Tensor Contracts": "Attention · Từ một hàng tới nhiều đầu",
+  "Positional Encoding · Geometry và Context": "Mã hóa vị trí",
+  "Transformer · Kiến trúc và Gradient": "Transformer · Kiến trúc và gradient",
+  "Mid-training · Từ base model tới capability adaptation": "Mid-training · Từ mô hình nền tới năng lực mới",
+  "Sampling và Decoding · Probability,Search và Decision": "Sinh văn bản · Lấy mẫu, tìm kiếm, quyết định",
+  "Đại số Tuyến tính · Không gian và Hình học": "Đại số tuyến tính · Không gian và hình học",
+  "Tokenization · Pipeline và Xác suất": "Tokenizer từ gốc",
+  "Embedding · Gradient, Hình học và Retrieval": "Embedding · Gradient, hình học và tìm kiếm",
+  "SFT · Objective, Dữ liệu và Update": "SFT · Mục tiêu, dữ liệu và cập nhật",
+  "Mixture of Experts · Từ gốc": "Mixture of Experts từ gốc",
+  "Giải tích · Giới hạn và Tối ưu": "Giải tích · Giới hạn và tối ưu",
+  "Giai đoạn 4 · World Models & Embodied AI": "Giai đoạn 4 · World model và robot",
+  "RLHF · Từ dữ liệu đến policy": "RLHF · Từ dữ liệu tới policy",
+  "Reward Modeling · Từ nhãn tới scorer": "Reward model · Từ nhãn tới điểm số",
+  "Policy Optimization · Nền tảng PPO & GRPO": "Nền tảng của PPO và GRPO",
+  "Distillation · Nền tảng OPD & MOPD": "Chưng cất · Nền tảng của OPD và MOPD",
+  "Chương 5 · Train–Inference Mismatch từ nền tảng": "Chương 5 · Lệch giữa huấn luyện và suy luận",
+  "Distillation · Paper Studies": "Chưng cất · Đọc các bài báo",
+  "Case study": "Mô hình thật",
+  "Chương 7 · MiMo/GLM và phương pháp đọc evidence": "Chương 7 · MiMo, GLM và cách đọc bằng chứng",
+  "Chương 8 · Nemotron, hiệu quả và scheduling": "Chương 8 · Nemotron: hiệu quả và lịch huấn luyện",
+  "Chương 9 · DeepSeek, memory và recovery": "Chương 9 · DeepSeek: bộ nhớ và phục hồi",
+  "Chương 10 · Kimi, effort và partial rollouts": "Chương 10 · Kimi: mức suy nghĩ và rollout dở dang",
+  "Cập nhật 2025–2026 · RL Post-training": "Cập nhật 2025–2026 · RL sau tiền huấn luyện",
+  "Giai đoạn 6 · Curriculum RL & Agent": "Giai đoạn 6 · Độ khó bài tập và agent",
+  "RSI · Hệ thống tự cải tiến": "RSI · Hệ thống tự cải tiến",
+  "Diffusion & Flow Matching · Từ gốc": "Diffusion và flow matching từ gốc",
+  "Giai đoạn 7 · Diffusion LLM": "Giai đoạn 7 · LLM kiểu diffusion",
+  "Chương 11 · Tổng hợp và kiểm chứng evidence": "Chương 11 · Tổng hợp và kiểm chứng",
+  "MOPD Research Track · 2026": "Nghiên cứu MOPD · 2026"
+ },
+ "glossary": [
+  [
+   "Reinforcement Learning from Collective Rewards",
+   "Reinforcement Learning from Collective Rewards",
+   "RLCR",
+   "Cho nhiều bản sao của cùng một mô hình làm việc như một tổ chức, rồi dùng một điểm chung của cả nhóm để cập nhật mọi token hành động. Tên gần giống nhưng đây không phải chưng cất nhiều thầy."
+  ],
+  [
+   "Collective advantage",
+   "Collective advantage",
+   "$\\hat A_{\\mathrm{org}}$",
+   "Một con số chung cho mọi token hành động trong cùng một lượt chạy của tổ chức, viết là $\\hat A_{\\mathrm{org}}$. Nó nói cả nhóm làm tốt hay kém, không nói ai có công."
+  ],
+  [
+   "Organisation harness",
+   "Organisation harness",
+   "—",
+   "Khung làm việc của tổ chức: ai là CEO, ai được thuê, họ nhắn cho nhau qua kênh nào, dùng chung không gian làm việc nào và được gọi những công cụ gì."
+  ],
+  [
+   "Generalised Kelly Policy Optimisation",
+   "Generalised Kelly Policy Optimisation",
+   "GKPO",
+   "Cách tính advantage từ log của return trong nhóm sau khi lấy mũ, có chặn dưới $-1/\\beta$. Trong Avalon, nó được dùng cho một số môi trường dài hơi."
+  ],
+  [
+   "On-Policy Distillation",
+   "On-Policy Distillation",
+   "OPD",
+   "Student tự viết câu trả lời, teacher chấm từng token bằng reverse KL. Nhờ vậy student được sửa ở đúng những chỗ nó hay đi qua. Vòng lặp gần giống GRPO."
+  ],
+  [
+   "Multi-Teacher OPD",
+   "Multi-Teacher OPD",
+   "MOPD",
+   "OPD với nhiều teacher: mỗi năng lực lấy checkpoint giỏi nhất làm thầy, và student học từ tất cả."
+  ],
+  [
+   "GRPO",
+   "GRPO",
+   "Group Relative Policy Optimization",
+   "Sinh một nhóm câu trả lời cho cùng một đề, rồi so từng câu với trung bình của nhóm: $\\hat A_i=(R_i-\\bar R)/\\sigma_R$. Câu tốt hơn bạn cùng nhóm được tăng xác suất."
+  ],
+  [
+   "Reverse KL",
+   "Reverse KL",
+   "$\\mathrm{KL}(\\text{student}\\,\\|\\,\\text{teacher})$",
+   "$\\mathrm{KL}(p_S\\,\\|\\,p_T)$: lấy trung bình theo student. Student bị phạt khi viết ra thứ teacher cho là khó xảy ra, nên khi khả năng của nó có hạn, nó thường tập trung vào vài lựa chọn chính. Mục tiêu on-policy không nhất thiết phải là reverse KL."
+  ],
+  [
+   "Forward KL",
+   "Forward KL",
+   "$\\mathrm{KL}(\\text{teacher}\\,\\|\\,\\text{student})$",
+   "$\\mathrm{KL}(p_T\\,\\|\\,p_S)$: lấy trung bình theo teacher. Student bị phạt khi bỏ sót điều teacher hay nói, nên có xu hướng trải rộng. Vẫn tính được trên đoạn do student viết."
+  ],
+  [
+   "Policy",
+   "Policy",
+   "$\\pi$",
+   "Quy tắc chọn hành động: đưa vào ngữ cảnh, nhận lại phân phối xác suất trên token kế tiếp. Khi có tham số, ta viết $\\pi_\\theta$."
+  ],
+  [
+   "Logit",
+   "Logit",
+   "—",
+   "Điểm thô của mỗi token trước khi qua softmax. Softmax biến các điểm này thành xác suất."
+  ],
+  [
+   "Advantage",
+   "Advantage",
+   "$\\hat A$",
+   "Đo xem một lựa chọn tốt hơn hay kém hơn mốc bao nhiêu. Trong OPD, tín hiệu từng token là $\\log\\frac{p_T}{p_S}$."
+  ],
+  [
+   "IcePop",
+   "IcePop",
+   "—",
+   "Bỏ khỏi cập nhật những token có tỉ lệ xác suất giữa lúc huấn luyện và lúc suy luận nằm ngoài khoảng $[\\alpha,\\beta]$, vì ở đó hai engine đang bất đồng."
+  ],
+  [
+   "Train–inference gap",
+   "Train–inference gap",
+   "—",
+   "Cùng trọng số, cùng câu, nhưng engine huấn luyện và engine suy luận cho ra logit hơi khác. Lý do có thể là kernel, cách gộp batch hoặc cách định tuyến MoE."
+  ],
+  [
+   "Self-distillation",
+   "Self-distillation",
+   "Self",
+   "Student học từ một bản chụp đứng yên của chính nó lúc bắt đầu MOPD, để không trôi quá xa điểm xuất phát."
+  ],
+  [
+   "ORM",
+   "ORM",
+   "Outcome Reward Model",
+   "Mô hình chấm điểm theo kết quả cuối. MiMo cộng advantage từ ORM vào OPD để student có cơ hội vượt teacher."
+  ],
+  [
+   "ExOPD",
+   "ExOPD",
+   "—",
+   "Thêm một mô hình tham chiếu, xem teacher khác tham chiếu theo hướng nào, rồi đi xa hơn theo hướng đó."
+  ],
+  [
+   "Capability drift",
+   "Capability drift",
+   "—",
+   "Kỹ năng cũ yếu dần khi mô hình học thêm môi trường hay giai đoạn mới. Đây là lý do Nemotron đặt MOPD vào giữa quy trình."
+  ],
+  [
+   "Reasoning-effort levels",
+   "Reasoning-effort levels",
+   "—",
+   "Mức suy nghĩ khi chạy, ví dụ Non-think, Think High, Think Max, hoặc low, high, max. Kimi có teacher riêng cho từng cặp lĩnh vực và mức suy nghĩ."
+  ],
+  [
+   "Full-vocabulary logits",
+   "Full-vocabulary logits",
+   "—",
+   "Tính reverse KL trên toàn bộ từ điển thay vì chỉ trên token đã rút, để gradient ít nhiễu hơn. DeepSeek dùng cách này."
+  ],
+  [
+   "WAL",
+   "WAL",
+   "Write-Ahead Log",
+   "Ghi từng token ra nhật ký ngay khi sinh. Bị ngắt giữa chừng thì đọc nhật ký rồi viết tiếp đúng câu cũ, tránh được thiên lệch về câu ngắn."
+  ],
+  [
+   "Length bias",
+   "Length bias",
+   "—",
+   "Nếu cứ bị ngắt là sinh lại từ đầu, câu dài bị thay nhiều hơn câu ngắn, và dữ liệu nghiêng dần về câu ngắn."
+  ],
+  [
+   "DSec",
+   "DSec",
+   "DeepSeek Elastic Compute",
+   "Hệ thống chạy sandbox cho agent: mỗi sandbox có một nhật ký theo thứ tự chung, khi hỏng thì phát lại các kết quả đã lưu."
+  ],
+  [
+   "SFT",
+   "SFT",
+   "Supervised Fine-Tuning",
+   "Dạy bằng ví dụ mẫu: cho mô hình xem câu hỏi kèm câu trả lời tốt. Thường là bước đi trước RL."
+  ],
+  [
+   "RLHF",
+   "RLHF",
+   "RL from Human Feedback",
+   "RL với phần thưởng học được từ sở thích của con người, dùng để mô hình hữu ích và an toàn hơn."
+  ],
+  [
+   "RLVR",
+   "RLVR",
+   "RL with Verifiable Rewards",
+   "RL trên những bài mà máy tự chấm được đúng sai, như toán hay lập trình."
+  ],
+  [
+   "Policy lag",
+   "Policy lag",
+   "—",
+   "Dữ liệu do phiên bản cũ sinh ra, trong khi phiên bản mới đang học. RL càng bất đồng bộ thì khoảng cách này càng dễ lớn."
+  ],
+  [
+   "Straggler",
+   "Straggler",
+   "—",
+   "Rollout chậm nhất, bắt cả nhóm phải chờ. Đây là lý do chính khiến người ta chuyển sang RL bất đồng bộ."
+  ],
+  [
+   "DIS",
+   "DIS",
+   "Direct Double-sided Importance Sampling",
+   "Dùng thẳng tỉ lệ $\\pi_\\theta/\\pi_{\\mathrm{rollout}}$ làm trọng số và bỏ các token có tỉ lệ quá lớn hoặc quá nhỏ (SAO)."
+  ],
+  [
+   "Single-rollout RL",
+   "Single-rollout RL",
+   "SAO",
+   "Mỗi đề chỉ sinh một câu trả lời thay vì cả nhóm. Không còn bạn cùng nhóm để so, nên cần một critic tốt làm mốc."
+  ],
+  [
+   "Skip-observation GAE",
+   "Skip-observation GAE",
+   "—",
+   "Khi tính GAE, bỏ qua các token do môi trường trả về: nhảy từ token cuối của hành động này sang token đầu của hành động kế."
+  ],
+  [
+   "Length-adaptive GAE",
+   "Length-adaptive GAE",
+   "LA-GAE",
+   "Chọn $\\lambda=1-\\frac{1}{\\alpha L}$ theo độ dài $L$. Khi đó phần tín hiệu cuối còn tới được token đầu xấp xỉ $e^{-1/\\alpha}$, câu dài hay ngắn cũng vậy."
+  ],
+  [
+   "DPPO",
+   "DPPO",
+   "Divergence PPO",
+   "PPO chặn theo mức xác suất của token được chọn thay đổi bao nhiêu (một dạng total variation), thay vì chặn theo tỉ lệ."
+  ],
+  [
+   "Bounded value head",
+   "Bounded value head",
+   "—",
+   "Đầu ra của critic bị ép nằm trong khoảng phần thưởng có thể có, ví dụ bằng arctan hoặc sigmoid."
+  ],
+  [
+   "Self-referential target",
+   "Self-referential target",
+   "—",
+   "Mục tiêu dạy critic có chứa chính critic cũ (khi $\\lambda_V\\lt1$). Vì vậy điểm explained variance đo theo mục tiêu này có thể đẹp hơn thực tế."
+  ],
+  [
+   "Decoupled GAE",
+   "Decoupled GAE",
+   "—",
+   "Dùng hai giá trị $\\lambda$: một để tính advantage cho policy, một để tính mục tiêu cho critic."
+  ],
+  [
+   "Advantage normalization",
+   "Advantage normalization",
+   "—",
+   "Trừ trung bình rồi chia độ lệch chuẩn của advantage trong batch. Khi policy đã gần tối ưu, các advantage còn rất nhỏ nên phép chia này phóng to cả nhiễu."
+  ],
+  [
+   "Overlong filtering",
+   "Overlong filtering",
+   "—",
+   "Không cập nhật từ những câu bị cắt vì hết độ dài cho phép."
+  ],
+  [
+   "Actor-only filtering",
+   "Actor-only filtering",
+   "—",
+   "Chỉ actor bỏ các câu bị cắt, critic vẫn học từ mọi câu. Nhờ vậy vẫn còn động lực để viết cho xong."
+  ],
+  [
+   "Noise-normalized critic regression",
+   "Noise-normalized critic regression",
+   "—",
+   "Nhân loss critic của mỗi đề với $1/\\max(\\sigma,\\varepsilon)$, để đề có return quá nhiễu không lấn át các đề khác."
+  ],
+  [
+   "Action chunk",
+   "Action chunk",
+   "—",
+   "Gộp một đoạn ngắn các token liền nhau thành một hành động lớn hơn (AC2)."
+  ],
+  [
+   "Local readiness",
+   "Local readiness",
+   "—",
+   "Công tắc cho từng đề: critic ở đề này đã đủ chính xác để thay phần thưởng cuối chưa? Quyết định dựa trên sai số đo được (AC2)."
+  ],
+  [
+   "Macro-step",
+   "Macro-step",
+   "—",
+   "$H$ lượt liên tiếp giữa mô hình và môi trường, được gom thành một đơn vị để thu dữ liệu và tối ưu (TEMPO của dots lab)."
+  ],
+  [
+   "TEMPO (dots lab)",
+   "TEMPO (dots lab)",
+   "Test-time-scaled Value Estimation with Macro-step Policy Optimization",
+   "RL cho agent làm việc dài hơi: một critic biết sinh chữ, được cấp thêm tính toán lúc chạy, ước lượng phần thưởng còn lại ở cuối mỗi macro-step. Có phương pháp khác trùng tên, đừng lẫn."
+  ],
+  [
+   "Search subagent",
+   "Search subagent",
+   "—",
+   "Agent chỉ lo tìm tài liệu cho agent khác, không tự trả lời câu hỏi."
+  ],
+  [
+   "F-beta",
+   "F-beta",
+   "$F_\\beta$",
+   "Trung bình điều hòa của precision và recall, có trọng số. Với $\\beta=4$, recall được coi nặng gấp $\\beta^2=16$ lần precision."
+  ],
+  [
+   "Privileged critic",
+   "Privileged critic",
+   "PVF",
+   "Critic được xem thông tin chấm điểm mà policy không thấy. Cách này vẫn đúng khi thông tin ấy độc lập có điều kiện với token hiện tại."
+  ],
+  [
+   "Value warm-up",
+   "Value warm-up",
+   "—",
+   "Lúc đầu cho critic học từ return Monte Carlo của các quỹ đạo đã hoàn thành, sau đó mới dùng mục tiêu TD. Critic chưa biết gì mà tự học từ mình thì sai số sẽ lan ngược (TEMPO)."
+  ],
+  [
+   "Return range ρ",
+   "Return range $\\rho$",
+   "—",
+   "Khoảng return còn có thể đạt từ trạng thái hiện tại. Chia sai số của critic cho $\\rho$ để các trạng thái được so trên cùng một thang (TEMPO)."
+  ],
+  [
+   "Actor as its own critic",
+   "Actor as its own critic",
+   "—",
+   "Một mô hình đóng cả hai vai: lúc làm bài, lúc chấm bài. Hai vai khác nhau ở prompt, ngữ cảnh và phần thưởng (TEMPO)."
+  ],
+  [
+   "Prefix distribution shift",
+   "Prefix distribution shift",
+   "—",
+   "Các đoạn đầu đã lưu được viết bởi policy cũ, nên phân phối của chúng lệch so với policy mới. Có thể sửa bằng trọng số $\\frac{p_\\theta(\\tau_{\\lt i})}{p_{\\theta_{\\mathrm{old}}}(\\tau_{\\lt i})}$."
+  ],
+  [
+   "Format penalty",
+   "Format penalty",
+   "—",
+   "Trừ một điểm cố định nếu trong episode có lời gọi công cụ sai dạng. Trong bài blog về search agent, nó đưa điểm kiểm định từ 0,316 lên 0,418–0,424."
+  ],
+  [
+   "Candidate recall",
+   "Candidate recall",
+   "—",
+   "Tỉ lệ nhóm sự kiện mà agent từng thấy ở bất kỳ kết quả công cụ nào. Curated recall thì chỉ tính những gì nằm trong tập agent chọn giữ lại."
+  ],
+  [
+   "Dr. GRPO",
+   "Dr. GRPO",
+   "—",
+   "GRPO bỏ bước chia cho độ lệch chuẩn của nhóm. Mã nguồn của bài blog về search agent dùng đúng bản này."
+  ],
+  [
+   "Best-of-N / headroom",
+   "Best-of-N / headroom",
+   "—",
+   "Điểm cao nhất trong $N$ lần thử. Khoảng cách giữa best-of-$N$ và một lần thử cho biết RL còn bao nhiêu chỗ để cải thiện chỉ bằng cách chọn đều tay hơn những gì mô hình đã làm được."
+  ],
+  [
+   "Anneal β",
+   "Anneal $\\beta$",
+   "—",
+   "Giảm dần $\\beta$ của F-beta khi huấn luyện, để agent bớt thiên về recall và không giữ lại mọi thứ nó nhìn thấy."
+  ],
+  [
+   "SFT warmup",
+   "SFT warmup",
+   "—",
+   "Một giai đoạn SFT ngắn trên bài dễ, để mô hình biết cách dùng khung công cụ trước khi vào RL. Bài blog ước tính khoảng một phần ba ngân sách dữ liệu đang tốn cho việc này."
+  ],
+  [
+   "Trajectory recall / curated recall",
+   "Trajectory recall / curated recall",
+   "—",
+   "Vế đầu: nhóm sự kiện agent từng gặp. Vế sau: nhóm sự kiện nằm trong tập agent giữ lại. Không gặp thì không giữ được, nên vế sau không vượt quá vế đầu."
+  ],
+  [
+   "No-signal group",
+   "No-signal group",
+   "—",
+   "Cả nhóm cùng một điểm, nên advantage đã trừ trung bình bằng 0. Các phần khác của loss như KL hay entropy vẫn có thể tạo gradient."
+  ],
+  [
+   "Entropy collapse",
+   "Entropy collapse",
+   "—",
+   "Policy sớm chỉ còn viết đi viết lại vài kiểu câu. Các câu trong nhóm giống nhau thì điểm cũng giống nhau, và tín hiệu của GRPO yếu dần."
+  ],
+  [
+   "Reward hacking",
+   "Reward hacking",
+   "—",
+   "Kiếm điểm cao mà không làm đúng việc ta muốn. Trong bài blog về search agent, mô hình giữ lại mọi tài liệu nhìn thấy, vì điểm sàn là $-0{,}2$ và F4 ưu ái recall."
+  ],
+  [
+   "Format drift",
+   "Format drift",
+   "—",
+   "Tỉ lệ lời gọi công cụ sai dạng tăng dần khi huấn luyện. Muốn đo cho đúng, hãy giữ cố định bộ đọc và quy ước định dạng."
+  ],
+  [
+   "Search-call bonus",
+   "Search-call bonus",
+   "—",
+   "Thưởng cho mỗi lần tìm kiếm. Đây là thưởng cho hoạt động chứ không phải cho kết quả, nên agent dễ tìm thật nhiều để lấy điểm."
+  ],
+  [
+   "PromptSD",
+   "PromptSD",
+   "Soft-Prompt On-Policy Distillation",
+   "Teacher là mô hình nền đóng băng cộng thêm một soft prompt đã học. Student học theo bằng reverse KL on-policy và lúc chạy không cần prompt đó."
+  ],
+  [
+   "Decision-critical support omission",
+   "Decision-critical support omission",
+   "Top-K tail bias",
+   "Chỉ giữ top-$K$ của teacher thì có thể bỏ mất đúng token mà student đang đánh giá quá cao và đủ sức đổi quyết định gọi công cụ. Phủ được nhiều xác suất chưa chắc đã an toàn."
+  ],
+  [
+   "Concrete Score Distillation",
+   "Concrete Score Distillation",
+   "CSD",
+   "Thay vì khớp xác suất, ta khớp chênh lệch logit giữa từng cặp token. Cộng cùng một hằng số vào mọi logit không làm mục tiêu đổi."
+  ],
+  [
+   "Logit shift invariance",
+   "Logit shift invariance",
+   "—",
+   "$\\mathrm{softmax}(z+c\\mathbf 1)=\\mathrm{softmax}(z)$: chỉ chênh lệch giữa các logit mới quyết định phân phối."
+  ],
+  [
+   "Teacher reliability",
+   "Teacher reliability",
+   "—",
+   "Teacher đáng tin tới đâu ở từng mẫu, từng đoạn. Độ tự tin hay độ lệch chỉ là dấu hiệu gián tiếp, tự tin vẫn có thể sai."
+  ],
+  [
+   "Oracle routing",
+   "Oracle routing",
+   "—",
+   "Chọn teacher tốt nhất bằng thông tin chỉ có lúc đánh giá. Dùng làm mốc so sánh để biết mô hình kém vì chọn sai thầy hay vì tối ưu chưa tốt."
+  ],
+  [
+   "Token-share imbalance",
+   "Token-share imbalance",
+   "—",
+   "Khi lấy trung bình loss theo token, lĩnh vực có câu dài chiếm phần lớn, còn lĩnh vực câu ngắn học được ít."
+  ],
+  [
+   "Delta distillation",
+   "Delta distillation",
+   "$\\Delta$-MOPD",
+   "Truyền phần thay đổi mà RL đã tạo ra ở teacher so với mô hình gốc, rồi cộng nó vào điểm xuất phát của student, thay vì sao chép teacher."
+  ],
+  [
+   "Optimizer update conflict",
+   "Optimizer update conflict",
+   "—",
+   "Bước cập nhật thật $\\Delta\\theta$ làm loss của một lĩnh vực tăng (xấp xỉ bậc một) khi $g_d^\\top\\Delta\\theta\\gt0$. Điều này vẫn xảy ra được dù gradient thô đã được sửa."
+  ],
+  [
+   "Cross-tokenizer distillation",
+   "Cross-tokenizer distillation",
+   "—",
+   "Chưng cất khi teacher và student cắt chữ khác nhau. Phải khớp ở mức cả chuỗi, hoặc tìm một không gian chung để so."
+  ],
+  [
+   "CoT-Pass@K",
+   "CoT-Pass@K",
+   "—",
+   "Chấm cả chuỗi suy luận chứ không chỉ đáp án cuối như pass@$k$. Đọc kết quả nhớ xem quy trình chấm."
+  ],
+  [
+   "Capability retention",
+   "Capability retention",
+   "—",
+   "Sau khi học thêm, từng kỹ năng cũ còn lại bao nhiêu. Nên xem cả bảng theo lĩnh vực và để ý lĩnh vực tệ nhất."
+  ]
+ ]
+}

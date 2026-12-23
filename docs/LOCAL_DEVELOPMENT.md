@@ -230,3 +230,7 @@ Stage cuối `rlhf_depth_v5.py` áp sau `world_models_v5.py`, trước progress 
 ## Bài mới, đào sâu và hoạt hình
 
 Stage cuối `enrichment_v5.py` áp sau `rlhf_depth_v5.py`, trước progress registration. Dữ liệu ở `curriculum_data/enrichment_v5/`, worksheets ở `labs/enrichment_v5/`, runtime ở `animation_scenes_v5.js/.css`. Bài mới nằm trong bảy cặp file `.md`/`.json` khai báo ở `LESSON_PACKS`. Counts mới: 343/341/339 navigation/content/quiz. Test riêng: `test_enrichment_v5.py`. [Cách sửa và giới hạn](ENRICHMENT_V5.md).
+
+## Giọng văn và công thức
+
+Stage cuối cùng `voice_v5.py` áp sau mọi stage khác. Nó thay phần chữ của 341 bài bằng nội dung ở `curriculum_data/voice_v5/<lesson-id>.md`, thay chữ dùng chung bằng `curriculum_data/voice_{shell,misc,viz}_v5.json` và `source_and_tests/voice_ui_v5.js`, rồi bật KaTeX cho các khung hiện ra sau. Muốn sửa câu chữ của một bài, sửa file `.md` của bài đó; sửa ở stage trước sẽ không thấy đổi. Kiểm tra: `voice_tool.py check` và `test_voice_v5.py` (thêm `--live-assets` để biên dịch công thức bằng KaTeX thật). [Cẩm nang](VOICE_V5.md).

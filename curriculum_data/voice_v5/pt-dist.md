@@ -1,0 +1,132 @@
+@lesson pt-dist | P4 | PyTorch 4 — Huấn luyện trên 8 GPU: DDP và FSDP2
+@sig meaning.p.h3.p.anim.conceptlab.h3.p.mathdeep.p.key.gpulab.anim.summary.reflist.h3.p.p.p.p.p.quiz
+@title
+PyTorch 4: huấn luyện trên 8 GPU với DDP và FSDP2
+@short
+Nhiều GPU: DDP và FSDP2
+@lede
+Bạn có 8 GPU mà mã của bạn mới dùng một. Có hai cách để cả 8 cùng làm: cho mỗi GPU giữ một bản sao của mô hình, hoặc xẻ mô hình ra chia nhau giữ. Khi nào nên chọn cách nào?
+@studio
+- Dùng hình ảnh tám người cùng làm một bộ bài tập để giải thích DDP cho bạn mới học. Trong câu chuyện đó, all-reduce là việc gì, và FSDP khác ở chỗ nào?
+- Từ quy tắc 16 byte mỗi tham số, tự tính bộ nhớ trạng thái trên mỗi GPU cho mô hình 7 tỉ tham số khi dùng DDP và khi dùng FSDP trên 8 GPU. Phần bộ nhớ nào chưa được tính trong hai con số đó?
+- Hai rank có số token hợp lệ khác nhau. Hãy tự đặt một ví dụ mà trung bình của các trung bình cho kết quả sai, rồi viết cách sửa và một phép thử với hai GPU để kiểm tra.
+@body
+
+[[0 meaning]]
+.why Biết dùng cả 8 GPU nghĩa là chạy thí nghiệm nhanh hơn, hoặc huấn luyện được mô hình lớn hơn. DDP và FSDP2 là nền của hầu hết các framework phân tán, từ `accelerate launch` mà TRL dùng cho tới verl. Hiểu hai công cụ này, bạn đọc được cấu hình của những framework đó thay vì chép theo.
+.learn
+- Hiểu rank, local rank, world size và lệnh `torchrun`.
+- Dùng DDP khi mô hình vừa một GPU.
+- Dùng FSDP2 để chia trạng thái mô hình và ước lượng bộ nhớ mỗi GPU.
+.pre P2–P3, S1 (16 byte mỗi tham số), G0 (NCCL).
+.next S4 (bản đồ song song hóa), FW3 (`accelerate launch`), D5.4.
+[[/]]
+
+Nghe tới huấn luyện phân tán, nhiều người nghĩ tới một chương trình trung tâm ra lệnh cho 8 GPU. PyTorch làm đơn giản hơn: chạy **8 bản của cùng một chương trình**, mỗi bản là một tiến trình giữ một GPU, và thỉnh thoảng chúng dừng lại trao đổi dữ liệu qua NCCL (bạn đã thử ở Lab 2 của bài G0).
+
+Vì chương trình giống hệt nhau, mỗi tiến trình phải biết mình là ai. Lệnh `torchrun` khởi động chúng và phát cho mỗi tiến trình ba con số: **rank** là số thứ tự trong toàn bộ nhóm, **local rank** là số thứ tự GPU trong máy của nó, **world size** là tổng số tiến trình. Với một máy 8 GPU, rank và local rank trùng nhau, chạy từ 0 tới 7. Chỉ khi có nhiều máy chúng mới khác nhau.
+
+## P4.1 | DDP: tám bản sao, mỗi bản học một phần dữ liệu
+
+Tám bạn cùng giữ một cuốn vở giống hệt nhau. Mỗi bạn làm một phần bài tập khác nhau, ghi ra những chỗ cần sửa, rồi cả nhóm lấy trung bình các ghi chú ấy và cùng sửa vở như nhau. **DistributedDataParallel** (DDP) hoạt động đúng như thế. Mỗi GPU giữ một bản đầy đủ của mô hình, nhận một phần dữ liệu riêng nhờ `DistributedSampler`, và tính gradient trên phần đó. Sau đó phép **all-reduce** lấy trung bình gradient của mọi GPU. Ai cũng cập nhật bằng cùng một gradient nên sau mỗi bước các bản sao lại giống hệt nhau.
+
+Trao đổi gradient tốn thời gian, nên DDP không đợi backward xong mới bắt đầu. Nó gom gradient vào từng "xô", xô nào đầy thì gửi đi ngay trong lúc backward vẫn chạy tiếp. Phần lớn thời gian giao tiếp nhờ vậy được giấu sau thời gian tính.
+
+Có một dòng rất dễ quên: gọi `sampler.set_epoch(epoch)` ở đầu mỗi epoch. Thiếu nó, chương trình vẫn chạy bình thường, chỉ là epoch nào cũng dùng cùng một thứ tự dữ liệu.
+
+[[4 anim]]
+% scene=allreduce id=anim-pt-dist-1
+.lens Bốn GPU cộng gradient theo vòng tròn. Vì sao không gửi hết về một GPU cho gọn? Hãy đếm xem mỗi đường truyền phải chở bao nhiêu.
+[[/]]
+
+[[5 conceptlab]]
+% model=cost id=pt-dist-lab-1
+.lens Tăng số GPU và chi phí giao tiếp trong mô hình giả định này. Tìm lúc việc xong sớm hơn chẳng bao nhiêu mà tổng giờ GPU đã tăng rõ.
+[[/]]
+
+## P4.2 | FSDP2: xẻ mô hình ra, cần tới đâu ghép tới đó
+
+Tám cuốn vở giống hệt nhau thì bảy cuốn là thừa. DDP chấp nhận sự lãng phí đó: tham số, gradient và trạng thái optimizer đều được lưu 8 lần. Khi mô hình lớn, chính phần thừa này làm bạn hết bộ nhớ.
+
+**FSDP** (Fully Sharded Data Parallel) chia cả ba thứ đó thành 8 phần, mỗi GPU chỉ giữ một phần. Ý tưởng này đến từ ZeRO (bài S4). Nhưng muốn tính một lớp thì phải có đủ tham số của lớp ấy. Vì vậy, ngay trước khi tính, các GPU góp phần của mình để ghép tạm lớp đó, gọi là **all-gather**, dùng xong thì bỏ. Sau backward, gradient được cộng lại rồi chia ra ngay, gọi là **reduce-scatter**, để mỗi GPU chỉ nhận phần gradient ứng với phần tham số nó giữ.
+
+Trong PyTorch hiện đại, bạn dùng hàm `fully_shard`, thường được gọi là FSDP2. Áp nó lên từng lớp trước, rồi áp lên cả mô hình.
+
+[[8 mathdeep]]
+% công thức (giữ nguyên): \text{DDP: }\approx 16N\;\text{byte/GPU}\qquad\qquad\text{FSDP: }\approx \dfrac{16N}{G}\;\text{byte/GPU}\;+\;\text{tham số tạm của lớp đang tính}
+.name Mỗi GPU phải giữ bao nhiêu?
+.read
+- N :: Số tham số của mô hình.
+- 16N :: Theo quy tắc 16 byte mỗi tham số ở bài S1: gồm tham số, gradient, trạng thái Adam và bản gốc fp32.
+- G :: Số GPU cùng chia nhau mô hình.
+.whole FSDP chia bộ nhớ trạng thái của mô hình cho số GPU. Đổi lại, lớp nào cũng phải tốn thêm giao tiếp để ghép tham số và chia gradient.
+.intuition Với 8 GPU B300, mỗi GPU 288 GB, tổng trạng thái mô hình có thể lên tới cỡ $8\times288$ GB. Như vậy đủ để fine-tune toàn bộ những mô hình mà một GPU không chứa nổi. Riêng activation, tức kết quả trung gian của phép tính xuôi, không được chia theo cách này và cần kỹ thuật khác.
+.origin Ý tưởng chia trạng thái đến từ ZeRO của Rajbhandari và cộng sự (2020). FSDP là bản hiện thực ý tưởng đó trong PyTorch.
+[[/]]
+
+Dù chọn cách nào, có một con số thay đổi mà bạn phải để ý: **batch hiệu dụng**, bằng batch mỗi GPU nhân số GPU nhân số bước cộng dồn gradient. Chuyển từ 1 lên 8 GPU mà giữ nguyên batch mỗi GPU thì mỗi lần cập nhật dựa trên lượng dữ liệu gấp 8. Learning rate cũ có thể không còn hợp nữa.
+
+:::key Chọn cách nào?
+Mô hình vừa một GPU và còn dư bộ nhớ thì dùng **DDP**, vừa đơn giản vừa nhanh. Mô hình lớn, hoặc bạn cần chỗ cho batch lớn hơn, thì dùng **FSDP2**. Mô hình cực lớn chạy trên nhiều máy thì phải kết hợp thêm tensor, pipeline hay expert parallelism (bài S4), thường qua framework như Megatron hoặc các thư viện ở bài FW3.
+:::
+
+[[11 gpulab]]
+.goal Huấn luyện một mạng khoảng $1{,}1$ tỉ tham số trên 8 GPU, một lần với DDP, một lần với FSDP2, rồi so đỉnh bộ nhớ mỗi GPU.
+.expect Cả hai lần loss đều giảm và gần bằng nhau, còn đỉnh bộ nhớ mỗi GPU của FSDP thấp hơn DDP rõ rệt. Muốn thử với ít GPU hơn, đổi `--nproc_per_node=2`.
+.map
+- P4 · torchrun :: `init_process_group`, `get_rank` và `LOCAL_RANK` cho mỗi tiến trình biết mình là ai để chọn đúng GPU. Mọi rank dùng cùng `manual_seed` nên khởi tạo ra mô hình giống nhau.
+- P4.1 · DDP :: Mô hình được bọc bằng `DDP`. `DistributedSampler` chia 4096 mẫu thành 8 phần không trùng nhau, `set_epoch` đổi cách xáo mỗi epoch. Phần tính toán chạy ở bf16 nhờ autocast.
+- P4.2 · FSDP2 :: `fully_shard` được áp lên từng lớp rồi lên cả mô hình. `MixedPrecisionPolicy` cho tính bằng bf16 nhưng cộng gradient bằng fp32 để giữ độ chính xác.
+- Mathdeep · Bộ nhớ :: Dòng cuối in đỉnh bộ nhớ lớn nhất trong 8 GPU. Với DDP, mỗi GPU giữ trọn trạng thái của khoảng $1{,}07$ tỉ tham số, cỡ 16–17 GB cộng activation. Với FSDP, phần trạng thái chỉ còn khoảng $1/8$.
+[[/]]
+
+[[12 anim]]
+% scene=gantt id=anim-pt-dist-2
+.lens Hai lịch làm việc: chờ nhau xong từng vòng, hoặc chạy gối đầu. So tổng thời gian, rồi nghĩ xem chạy gối đầu phải đánh đổi điều gì.
+[[/]]
+
+[[13 summary]]
+.items
+- `torchrun` khởi động mỗi GPU một tiến trình, NCCL nối chúng lại với nhau.
+- DDP giữ bản sao đầy đủ trên mỗi GPU và lấy trung bình gradient bằng all-reduce. Nhớ dùng `DistributedSampler` và gọi `set_epoch`.
+- FSDP2 (`fully_shard`) chia tham số, gradient và trạng thái optimizer cho các GPU, còn khoảng $16N/G$ byte mỗi GPU. Đổi lại là thêm all-gather và reduce-scatter ở mỗi lớp.
+[[/]]
+
+[[14 reflist]]
+[[/]]
+
+## P4.3 | Tám GPU có thật sự bằng một batch lớn gấp tám?
+
+Ta thường coi 8 GPU, mỗi GPU $b$ mẫu, là một batch $8b$ mẫu. Điều này đúng khi loss ở mỗi rank là trung bình trên cùng $b$ mẫu, và phép tính xuôi của mỗi mẫu không phụ thuộc mẫu khác. Lúc đó trung bình gradient của $G$ rank chính là gradient trung bình trên $Gb$ mẫu. Nhưng nếu rank 0 có một mẫu còn rank 1 có chín mẫu thì sao? DDP vẫn cho hai rank trọng số bằng nhau, nên mẫu lẻ loi ở rank 0 nặng gấp chín lần mỗi mẫu ở rank 1. Với LLM, chuyện này xảy ra khi số token được tính loss ở các rank khác nhau.
+
+Lỗi này trốn rất khéo. Giả sử tổng loss ở hai rank là 2 và 18, với số token hợp lệ là 1 và 9. Trung bình tại mỗi rank đều bằng 2, trung bình chung cũng bằng 2, mọi thứ trông ổn. Đổi tổng loss của rank 0 thành 4. Trung bình của hai trung bình là $(4+2)/2=3$, trong khi giá trị đúng trên toàn bộ token là $22/10=2{,}2$. Khi tự viết loss phân tán, hãy bắt đầu từ tổng loss và tổng số token thật, rồi xem DDP đã chia gradient cho bao nhiêu để bù lại. Đừng nhân bừa với một world size viết cứng khi chưa lần theo hết các phép lấy trung bình.
+
+Với FSDP, mục tiêu học không đổi, chỉ có cách cất và chuyển tham số là khác. Có vài điều cần nhớ khi dùng. Hãy tạo optimizer *sau* khi gọi `fully_shard`, để nó giữ đúng các tham số đã chia. Với mô hình rất lớn, dựng cả mô hình trên từng GPU rồi mới chia có thể hết bộ nhớ ngay từ đầu, nên cần cách khởi tạo và nạp checkpoint riêng. Và $16N/G$ chỉ là phần thường trú: đỉnh thật còn gồm các lớp đang ghép tạm, phần tải trước và activation. Thêm GPU không làm activation nhỏ đi, nên có khi bạn phải dùng thêm activation checkpointing.
+
+Bạn hãy tự kiểm bằng một bước duy nhất: chạy hai rank trên một tập nhỏ cố định, rồi so với một GPU dùng batch gộp, tắt Dropout cho dễ đối chiếu. So cả loss lẫn tham số sau khi cập nhật. Cũng để ý rằng sampler có thể lặp lại vài mẫu cho đủ chia đều. Khi huấn luyện thì hãy ghi lại những mẫu lặp đó, còn khi đánh giá thì phải tránh đếm một câu hỏi hai lần. Cuối cùng, lưu checkpoint theo đúng cách dành cho mô hình phân tán và thử nạp lại *trước* khi bắt đầu một lần chạy dài.
+
+Phần giải thích chính thức về cơ chế này có trong [bài hướng dẫn DDP của PyTorch](https://docs.pytorch.org/tutorials/beginner/ddp_series_theory.html).
+
+[[21 quiz]]
+.qs
+Q: Nhờ đâu các bản sao mô hình trong DDP luôn giống hệt nhau?
+A) Sau mỗi bước, rank 0 chép toàn bộ mô hình sang các GPU khác
+*B) Mọi GPU cập nhật bằng cùng một gradient trung bình, có được nhờ all-reduce
+C) Chỉ rank 0 cập nhật, các rank khác chỉ tính gradient
+D) Mọi GPU xử lý cùng một dữ liệu
+E: Các bản sao bắt đầu giống nhau và nhận cùng gradient, nên sau cập nhật vẫn giống nhau. Việc trao đổi chạy chồng lên backward nên đỡ tốn thời gian chờ.
+
+Q: FSDP tiết kiệm bộ nhớ bằng cách nào?
+A) Lưu mọi tham số ở fp8
+*B) Mỗi GPU chỉ giữ một phần tham số, gradient và trạng thái optimizer, rồi ghép tạm từng lớp khi cần
+C) Bỏ backward ở một số lớp
+D) Giảm batch của mỗi GPU về 1
+E: Đây là ý tưởng của ZeRO: không GPU nào phải giữ bản đầy đủ suốt buổi. Cái giá là thêm giao tiếp ở mỗi lớp.
+
+Q: Nếu quên gọi `sampler.set_epoch(epoch)` thì chuyện gì xảy ra?
+A) Chương trình báo lỗi ở epoch thứ hai
+*B) Epoch nào cũng dùng cùng một thứ tự dữ liệu
+C) Learning rate không giảm theo lịch
+D) Các GPU ngừng đồng bộ gradient
+E: `DistributedSampler` dựa vào số epoch để đổi cách xáo. Thiếu lời gọi này, chương trình không báo lỗi gì nên rất dễ bỏ sót.
+[[/]]

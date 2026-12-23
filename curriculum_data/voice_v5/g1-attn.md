@@ -1,0 +1,219 @@
+@lesson g1-attn | F6 | Scaled Dot-Product Attention
+@sig meaning.p.mathdeep.viz.key.code.h3.p.anim.conceptlab.h3.p.h3.p.ol.p.h3.mathdeep.code.h3.ul.h3.p.h3.p.warn.reflist.h3.p.p.h3.p.p.p.p.p.h3.p.p.h3.p.h3.p.summary.quiz
+@title
+Attention: mỗi token hỏi, cả câu trả lời
+@short
+Attention từ gốc
+@lede
+Đọc tới chữ "nó" trong một câu, bạn tự nhiên liếc lại phía trước xem "nó" là ai. Attention là cách cho mô hình làm việc ấy bằng vài phép nhân ma trận. Bài này tính tay trọn một lượt, rồi trả lời hai câu hỏi hay gặp: vì sao phải chia cho căn của số chiều, và mask thật ra thay đổi điều gì.
+@studio
+- Lấy hai value là $2$ và $10$. Vì sao đầu ra của một head luôn nằm giữa chúng, và khi nào điều đó không còn đúng? Nếu mọi key đều bị che thì đầu ra là gì?
+- Tự tính lại ví dụ ba token trên giấy. Sau đó giải thích bằng công thức vì sao một hàng bị che hết cho ra $0/0$, và phải thêm quy ước nào thì phép tính mới có nghĩa.
+- Viết một trang mô tả attention đủ để người khác cài lại được: shape, trục softmax, mask, dropout, và một phép thử đổi token tương lai để chắc rằng quá khứ không bị ảnh hưởng. Đánh dấu những chỗ bạn chưa kiểm tra.
+@body
+
+[[0 meaning]]
+.why Attention là phép tính nằm giữa mọi LLM, và cũng là chỗ sinh ra phần lớn chi phí: tăng theo bình phương độ dài ngữ cảnh, cần KV cache khi sinh chữ, cần FlashAttention khi huấn luyện. Hiểu nó làm gì và vì sao công thức có đúng hình dạng ấy, kể cả hệ số $1/\sqrt{d_k}$ trông rất nhỏ nhặt, bạn sẽ đọc được mọi biến thể về sau.
+.learn
+- Kể được attention ra đời để gỡ khó khăn nào của mô hình dịch máy đời trước.
+- Tính tay trọn một lượt attention với ba token.
+- Chứng minh vì sao chia cho $\sqrt{d_k}$, và thấy chuyện gì xảy ra nếu không chia.
+- Phân biệt self-attention với cross-attention, hiểu KV cache và vai trò của thông tin vị trí.
+- Nói được khi nào đầu ra nằm giữa các value, và phải làm gì khi không còn key nào để nhìn.
+.pre B1 (tích vô hướng, ma trận), F2 (softmax, entropy), F5 (gradient).
+.next F7 (multi-head, RoPE, GQA), P3 (FlashAttention, SDPA), S2 (KV cache, PagedAttention), N5 (tự viết GPT), D2 và D3 (attention hai chiều trong diffusion LLM).
+[[/]]
+
+Mỗi token tạo ra ba vector. **Query** $q$ nói nó đang tìm gì, **key** $k$ nói nó có gì để người khác tìm thấy, còn **value** $v$ là nội dung nó sẽ đưa ra khi được chọn. Muốn biết token $i$ nên nghe token $j$ tới đâu, ta tính tích vô hướng $q_i\cdot k_j$: hai vector càng cùng hướng, điểm càng cao. Softmax đổi các điểm thành trọng số cộng lại bằng $1$, rồi ta trộn các $v$ theo trọng số ấy.
+
+[[2 mathdeep]]
+% công thức (giữ nguyên): \operatorname{Attn}(Q,K,V)=\operatorname{softmax}\!\Big(\dfrac{QK^{\top}}{\sqrt{d_k}}\Big)V
+.name Công thức attention
+.read
+- QK^{\top} :: Bảng điểm: hàng là query, cột là key, mỗi ô cho biết hai bên hợp nhau tới đâu.
+- 1/\sqrt{d_k} :: Kéo điểm số về cỡ vừa phải khi vector có nhiều chiều. Lý do nằm ở F6.4.
+- \operatorname{softmax}(\cdot) :: Biến mỗi hàng thành các trọng số không âm có tổng bằng $1$, chỉ tính trên những key được phép nhìn.
+- (\cdots)V :: Trộn các value theo trọng số, ra đầu ra của từng token.
+.whole Với mỗi query: chấm điểm mọi key, che những key không được nhìn, đổi điểm thành trọng số, rồi lấy trung bình có trọng số của các value.
+.intuition Nếu các thành phần của $q$ và $k$ độc lập, trung bình $0$, phương sai $1$, thì tích vô hướng có phương sai $d_k$, và chia cho $\sqrt{d_k}$ đưa phương sai về $1$. Sau khi huấn luyện, $q$ và $k$ không còn giữ đúng giả định này nữa. Hệ số ấy cho một điểm xuất phát tốt, và nó không ngăn được mọi trường hợp softmax quá nhọn.
+.origin Vaswani và cộng sự (2017) thêm $1/\sqrt{d_k}$ để softmax không bị bão hòa khi $d_k$ lớn.
+[[/]]
+
+[[3 viz]]
+% id=attn
+[[/]]
+
+:::key Mask nhân quả và chi phí bình phương
+Khi sinh văn bản, token ở vị trí $i$ chỉ được nhìn các vị trí $j\le i$, vì nó đang phải đoán token $i+1$. Điểm của các vị trí tương lai bị che **trước** softmax. Về chi phí, mỗi query phải so với mọi key, nên câu dài gấp đôi thì số cặp gấp bốn. Các bản cài đặt nhanh tránh được việc lưu cả bảng điểm, nhưng vẫn phải tính từng cặp. TF1 và TF2 bàn tiếp về cách ghép nhãn và về lượt backward.
+:::
+
+[[5 code]]
+.title Tự viết attention có mask nhân quả
+.prompt Viết hàm attention có mask nhân quả rồi kiểm tra hai điều: mỗi hàng trọng số cộng lại bằng $1$, và mọi ô phía trên đường chéo, tức là phần tương lai, đều bằng $0$. Thử chuyển mask ra *sau* softmax xem điều nào hỏng trước.
+.explain Mỗi hàng là một phân phối nên có tổng bằng $1$. Mask đặt điểm tương lai thành $-10^9$, softmax biến chúng thành $0$ và chia lại toàn bộ trọng số cho những token còn được nhìn. Mọi lớp Transformer đều lặp lại khối tính toán này.
+[[/]]
+
+## F6.1 | Trước attention: nhét cả câu vào một vector
+
+Trước 2014, máy dịch bằng mạng nơ-ron gồm hai nửa: một RNN đọc hết câu nguồn rồi nén nó vào **một vector duy nhất**, một RNN khác nhìn vector ấy mà viết ra câu dịch. Hãy hình dung bạn phải đọc một đoạn văn dài, gấp sách lại, rồi dịch từ trí nhớ. Câu ngắn thì được, câu dài thì rơi rụng. Bahdanau, Cho và Bengio (2014) cho mô hình *mở sách ra*: ở mỗi bước dịch, nó được nhìn lại mọi vị trí của câu nguồn và tự quyết định nên chú ý chỗ nào. Đó là attention. Tới 2017, Vaswani và cộng sự đi thêm một bước trong bài "Attention Is All You Need": bỏ hẳn RNN, dựng cả mô hình bằng attention và MLP. Kiến trúc ấy tên là Transformer.
+
+[[8 anim]]
+% scene=attn id=anim-g1-attn-1
+.lens Một query đi qua bốn việc: chấm điểm, che, chia lại, trộn.
+[[/]]
+
+[[9 conceptlab]]
+% model=attention id=g1-attn-lab-1
+.lens Đổi mask và query. Đoán xem query đọc được những key nào trước khi nhìn trọng số, rồi thử che hết mọi key.
+[[/]]
+
+## F6.2 | Tra từ điển, nhưng tra mềm
+
+Trong Python, `d[key]` tìm đúng một key khớp rồi trả về đúng một value. Không khớp thì báo lỗi. Attention làm điều tương tự một cách rộng lượng hơn: so $q$ với *mọi* key, key nào càng giống thì value của nó càng được tính nhiều, và kết quả là **trung bình có trọng số của tất cả các value**. Tra mềm như vậy có một cái lợi lớn: mọi bước đều có đạo hàm. Nhờ thế mô hình tự học được cách đặt câu hỏi và cách tự giới thiệu, thông qua ba ma trận $W_Q$, $W_K$, $W_V$ biến mỗi token thành query, key và value.
+
+## F6.3 | Tính tay với ba token
+
+Để con số nhỏ gọn, ta lấy $d_k=2$. Query là $q=(1,0)$. Ba key là $k_1=(1,0)$, $k_2=(0,1)$, $k_3=(1,1)$, ba value là $v_1=(1,0)$, $v_2=(0,2)$, $v_3=(3,1)$. Trước khi tính, thử đoán: query này giống key nào nhất?
+
+1. **Chấm điểm.** Tích vô hướng là $1$, $0$, $1$. Chia cho $\sqrt2\approx1{,}414$ được $(0{,}707;\,0;\,0{,}707)$.
+2. **Softmax.** $e^{0{,}707}\approx2{,}028$ và $e^0=1$, tổng là $5{,}056$. Chia ra, trọng số là $(0{,}401;\,0{,}198;\,0{,}401)$.
+3. **Trộn.** $0{,}401\cdot(1,0)+0{,}198\cdot(0,2)+0{,}401\cdot(3,1)=(1{,}604;\,0{,}797)$.
+
+Key thứ nhất và thứ ba thắng, còn key thứ hai dù điểm bằng $0$ vẫn góp gần một phần năm. Với softmax, điểm hữu hạn nào cũng cho trọng số dương. Muốn trọng số đúng bằng $0$ thì cần mask, dropout hay một biến thể attention thưa. Trên máy, điểm quá thấp cũng có thể bị làm tròn về $0$.
+
+## F6.4 | Vì sao phải chia cho $\sqrt{d_k}$?
+
+[[17 mathdeep]]
+% công thức (giữ nguyên): q\cdot k=\sum_{i=1}^{d_k}q_ik_i,\quad q_i,k_i\stackrel{\text{iid}}{\sim}(0,1)\;\Rightarrow\;\operatorname{Var}(q\cdot k)=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)=d_k\;\Rightarrow\;\operatorname{Var}\!\Big(\dfrac{q\cdot k}{\sqrt{d_k}}\Big)=1
+.name Tích vô hướng dao động mạnh cỡ nào?
+.read
+- \operatorname{Var}(q_ik_i)=1 :: Tích của hai số độc lập có trung bình $0$, phương sai $1$ cũng có phương sai $1$.
+- \operatorname{Var}(q\cdot k)=d_k :: Cộng $d_k$ số hạng độc lập thì phương sai cộng lại (Bài F1).
+- /\sqrt{d_k} :: Chia cho độ lệch chuẩn đưa phương sai về $1$, trong đúng mô hình đang giả định.
+.whole Vector càng nhiều chiều, tích vô hướng càng dao động mạnh, dù từng thành phần vẫn nhỏ. Với $d_k=128$, độ lệch chuẩn là $\sqrt{128}\approx11{,}31$. Hai key chênh nhau cỡ ấy thì softmax gần như dồn hết trọng số cho một key. Chia cho $\sqrt{d_k}$ giữ độ chênh ở cỡ $1$, bất kể số chiều.
+.intuition Khi một trọng số gần bằng $1$ và các trọng số khác gần $0$, softmax nằm ở vùng phẳng: nhích điểm một chút không đổi được gì, nên gradient rất nhỏ và mô hình khó sửa sai. Giữ điểm ở cỡ vừa phải lúc mới bắt đầu giúp nó tránh vùng ấy. Trong quá trình học, điểm vẫn có thể lớn lên. AT1 và TF2 bàn kỹ hơn.
+.origin Lập luận này có trong chính bài báo Transformer (Vaswani và cộng sự, 2017). Một số mô hình sau này còn chuẩn hóa cả $q$ lẫn $k$, gọi là QK-norm, để giữ điểm số ổn định khi huấn luyện ở quy mô rất lớn.
+[[/]]
+
+[[18 code]]
+.title Kiểm tra ví dụ tay, rồi bỏ phép chia để xem softmax bão hòa
+.prompt (1) Tính lại ví dụ ở F6.3 bằng code. (2) Với $d$ bằng $16$, $128$ và $1024$, sinh ngẫu nhiên các query, mỗi query có $64$ key. Đo độ lệch chuẩn của tích vô hướng, và trọng số lớn nhất tính trung bình, khi có và không chia cho $\sqrt d$.
+.explain Phần (1) cho đúng trọng số $(0{,}401;\,0{,}198;\,0{,}401)$ và đầu ra $(1{,}604;\,0{,}797)$. Phần (2): độ lệch chuẩn tăng theo $\sqrt d$, từ $4$ lên $11$ rồi $32$. Không chia thì trọng số lớn nhất tiến dần tới $1$, tức mỗi query chỉ còn nghe một key. Có chia thì nó đứng quanh $0{,}1$ với mọi $d$.
+[[/]]
+
+## F6.5 | Self, cross, chi phí và KV cache
+
+- **Self-attention:** query, key và value cùng lấy từ một chuỗi, mỗi token nhìn các token khác trong chính câu ấy. LLM kiểu decoder-only dùng loại này.
+- **Cross-attention:** query từ một chuỗi, key và value từ chuỗi khác. Bộ giải mã dịch máy nhìn câu nguồn theo cách này, mô hình sinh ảnh nhìn câu mô tả cũng vậy (Bài N4).
+- **Chi phí:** với độ dài $L$, bảng điểm có $L^2$ ô, tốn $O(L^2d)$ phép tính, và $O(L^2)$ bộ nhớ nếu lưu cả bảng. FlashAttention (Bài P3) không lưu bảng này.
+- **KV cache:** khi sinh từng chữ, key và value của các token cũ không đổi, miễn là phần đầu câu, vị trí và mask giữ nguyên. Ta cất chúng lại, mỗi bước chỉ tính một query mới so với $t$ key: $O(td_{\text{head}})$ cho mỗi head, thay cho $O(t^2d_{\text{head}})$ nếu tính lại mọi query từ đầu. Các phép chiếu và MLP là chi phí riêng. Cái giá là bộ nhớ cache dài thêm theo từng token. KV1 tới KV3 kể tiếp, kể cả lúc nào phải bỏ cache đi.
+
+## F6.6 | Bản thân attention không biết thứ tự
+
+Đảo các từ trong câu thì sao? Nếu không có mask và không có thông tin vị trí, đầu ra của self-attention chỉ bị đảo theo đúng cách ấy, vì tích vô hướng và phép trộn không hề nhắc tới vị trí. "Chó cắn người" và "người cắn chó" cho mỗi từ cùng một biểu diễn. Mask nhân quả thay đổi điều đó một phần: token thứ năm nhìn được năm token, token thứ hai chỉ hai, nên thứ tự đã để lại dấu vết. Nhiều kiến trúc vẫn thêm mã hóa vị trí hoặc RoPE để mô hình thấy rõ *khoảng cách* giữa các token. Bạn có thể nói mô hình cần thông tin vị trí, nhưng đừng suy từ lập luận này rằng mọi mô hình nhân quả phải dùng cùng một loại.
+
+## F6.7 | Bản đồ attention có giải thích được mô hình không?
+
+Những hình vẽ trọng số attention rất cuốn hút: đường đậm nối từ "nó" tới "con mèo", và ta muốn nói ngay rằng mô hình quyết định nhờ từ đó. Jain và Wallace (2019), trong bài "Attention is not Explanation", cho thấy có thể thay đổi mạnh trọng số attention mà dự đoán gần như không đổi. Lý do là đầu ra còn phụ thuộc độ lớn của value, phụ thuộc nhiều head, nhiều lớp chồng lên nhau, và cả đường residual đi vòng. Hãy coi bản đồ attention như một manh mối để đặt câu hỏi. Muốn trả lời, bạn cần can thiệp vào mô hình rồi xem dự đoán thay đổi ra sao.
+
+:::warn Những chỗ hay hiểu lầm
+**"Trọng số attention luôn dương."** Đúng với softmax trên các điểm hữu hạn không bị che. Mask, dropout, attention thưa và làm tròn số đều có thể cho ra $0$. **"Attention luôn là phần tốn nhất."** Với câu ngắn, MLP có thể tốn hơn; điều này tùy kích thước mô hình và độ dài. **"Không chia $\sqrt{d_k}$ thì mô hình không học được."** Hệ số ấy có lý do rõ ràng về phương sai, nhưng lập luận dựa trên giả định, và nó không khẳng định chắc chắn mô hình học được hay không.
+:::
+
+[[26 reflist]]
+% khối giữ nguyên, không sửa
+[[/]]
+
+## F6.8 | Từ công thức tới code có thể kiểm tra
+
+Công thức trên giấy chỉ có hai trục, code thì có bốn: batch, head, vị trí query, vị trí key. Với self-attention trên cả câu, $Q$, $K$, $V$ có shape $[B,H,T,D_h]$ và bảng điểm có shape $[B,H,T,T]$. Softmax chạy theo trục key, tức trục cuối. Hệ số chia là $\sqrt{D_h}$, số chiều của *một head*, chứ không phải số chiều $D$ của cả token. Nhầm trục softmax hay nhầm hệ số đều vẫn cho ra tensor đúng shape, nên shape khớp chưa nói lên gì.
+
+Có hai phép thử đáng tin hơn. Một là viết bản ngây thơ bằng vòng lặp, tính từng tích vô hướng trên đầu vào nhỏ, rồi so với bản vector hóa với cùng mask và cùng kiểu số. Hai là thử tính nhân quả: đặt mô hình ở chế độ eval, đổi một token ở tương lai, và kiểm tra logit ở *mọi vị trí trước đó* có y nguyên không. Nếu bạn chỉ nhìn đầu ra cuối cùng thì không phát hiện được rò rỉ, vì vị trí cuối vốn được phép nhìn cả câu.
+
+## F6.9 | Mask khi đã có cache
+
+Lúc huấn luyện, mask là một tam giác vuông vắn $T\times T$. Lúc sinh chữ với cache thì số hàng và số cột khác nhau. Giả sử cache đã có $L$ token và ta đưa vào thêm $T$ token. Query nằm ở các vị trí $L,\dots,L+T-1$, còn key trải từ $0$ tới $L+T-1$. Quy tắc vẫn như cũ: cấm key có vị trí lớn hơn vị trí của query. Dùng lại tam giác $T\times T$ của lúc huấn luyện, bạn sẽ bỏ quên cả phần cache hoặc cấm nhầm chỗ. Lab Transformer cho bạn thử cả hai kiểu, thêm từng token và thêm cả cụm, rồi so với cách tính lại từ đầu.
+
+Đây là một bài tập tốt để làm một mình. Viết attention theo mô tả, không nhìn mã mẫu, rồi giải thích ba lỗi sau gây ra hậu quả gì: softmax theo trục query, chia cho $\sqrt D$ thay vì $\sqrt{D_h}$, và mask ngược chiều. Hãy bắt đầu với dropout bằng $0$, float64 trên CPU và câu ngắn để dễ dò lỗi. Khi chuyển sang bản tính nhanh hoặc độ chính xác thấp, nới sai số cho phép một cách hợp lý, đừng đòi các bản khớp nhau từng bit.
+
+Khung bài tập có sẵn trong [lab mini-GPT ở N5](lesson:n-llm), kèm mã mẫu và phép so với bản attention của thư viện.
+
+Còn muốn đọc tiếp phần lý thuyết, [TF1](lesson:tf-architectures) nối self-attention, cross-attention với các kiến trúc encoder và decoder, [TF2](lesson:tf-attention-backward) suy lượt backward và các ca số học khó.
+
+Nhóm bài AT đi sâu hơn nữa: [AT1](lesson:at-operator) về hệ số chia, softmax và quyền nhìn, [AT2](lesson:at-heads) về GQA và mask khi thêm cả cụm token, [AT3](lesson:at-streaming) về cách tính softmax dần từng phần mà vẫn ra đúng kết quả.
+
+## F6.10 | Che trước hay che sau softmax?
+
+Hai cách trông giống nhau, nhưng thử số là thấy khác. Lấy hai điểm $0$ và $\ln3$, hai value là $2$ và $10$. Không che, softmax cho $1/4$ và $3/4$, đầu ra là $2\cdot\tfrac14+10\cdot\tfrac34=8$. Che key thứ hai **trước** softmax: key thứ nhất nhận trọn trọng số $1$, đầu ra là $2$. Còn nếu tính softmax xong mới nhân trọng số thứ hai với $0$, trọng số còn lại vẫn là $1/4$ và đầu ra tụt xuống $0{,}5$, nhỏ hơn mọi value được phép nhìn. Lỗi nằm ở mẫu số: nó vẫn còn đếm một key đã bị cấm. Vì vậy trước khi so hai bản cài đặt có padding hay cache, hãy liệt kê ra từng query được nhìn những key nào.
+
+Một key ảnh hưởng tới đầu ra bằng hai lối: qua điểm số và qua value. Giữ các value cố định, đạo hàm của đầu ra $o$ theo điểm $z_j$ là $w_j(v_j-o)$. Đọc công thức này kỹ một chút: nếu mọi value đều bằng $2$ thì $v_j-o=0$, bạn đổi điểm số thế nào đầu ra cũng y nguyên, dù bản đồ attention thay đổi hẳn. Đây lại là một lý do để thận trọng với những hình vẽ ở F6.7. [TF2](lesson:tf-attention-backward) suy đạo hàm đầy đủ, còn [KV1](lesson:kv-lifecycle) đưa phép thử tính nhân quả sang lúc sinh chữ.
+
+## F6.11 | Đầu ra bị kẹp giữa các value, nhưng chỉ tới một chỗ
+
+Lấy trung bình có trọng số không âm, tổng bằng $1$, thì kết quả không thể vượt ra ngoài các số đem trộn. Với hai value $2$ và $10$, đầu ra của head phải nằm trong $[2,10]$. Đây là một phép kiểm nhanh rất tiện, nhưng nó chỉ đúng *trước* dropout và phép chiếu đầu ra. Phép chiếu nhân với $-2$ sẽ đưa kết quả vào $[-20,-4]$. Dropout xóa vài trọng số rồi phóng to phần còn lại, nên tổng của hàng có thể khác $1$. Với vector, "nằm giữa" nghĩa là nằm trong bao lồi của các value. Từ góc nhìn này bạn cũng thấy lại hai điều: hai value giống hệt nhau thì chia trọng số cho chúng kiểu gì cũng ra một kết quả, còn một key có trọng số nhỏ mà value rất dài vẫn có thể kéo đầu ra đi xa. Muốn đo ảnh hưởng thật của một token, hãy nói rõ bạn thay đổi cái gì (điểm, value hay đầu vào) và giữ nguyên những gì.
+
+## F6.12 | Khi không còn key nào để nhìn
+
+Chuyện gì xảy ra nếu mask che hết mọi key của một query? Mọi điểm đều là $-\infty$, mọi $e^{-\infty}$ đều bằng $0$, và softmax trở thành $0/0$. Không có phân phối nào trên một tập rỗng cả. Tình huống này không hiếm: các hàng padding rất dễ rơi vào đó. Mỗi thư viện xử lý một kiểu, nên bạn phải tự chọn quy ước, thường là loại hẳn các query ấy khỏi đầu ra và loss. Đừng để NaN xuất hiện rồi mới nhân với $0$: $0$ nhân NaN vẫn là NaN, và phép tính hỏng còn có thể lan vào lượt backward. [TF2](lesson:tf-attention-backward) và [AT3](lesson:at-streaming) có cách làm cụ thể.
+
+[[43 summary]]
+.items
+- Attention ra đời để mô hình dịch máy khỏi phải nhét cả câu vào một vector.
+- Nó là phép tra cứu mềm: so query với mọi key được phép nhìn, đổi điểm thành trọng số, rồi trộn các value.
+- Chia cho $\sqrt{d_k}$ giữ điểm số ở cỡ vừa phải khi vector nhiều chiều. Lập luận dựa trên giả định độc lập, đúng nhất lúc mới khởi tạo.
+- Số cặp cần so tăng theo bình phương độ dài. KV cache tránh tính lại phần cũ, đổi lấy bộ nhớ.
+- Khi không có mask, attention không biết thứ tự. Mask nhân quả và mã hóa vị trí bổ sung điều đó. Bản đồ attention là manh mối, chưa phải lời giải thích.
+- Mask phải đặt trước softmax. Đầu ra của head nằm giữa các value cho tới khi gặp dropout hoặc phép chiếu, và hàng bị che hết cần một quy ước riêng.
+[[/]]
+
+[[44 quiz]]
+.qs
+Q: Các thành phần của $q$ và $k$ độc lập, trung bình $0$, phương sai $1$. Với $d_k=64$, tích vô hướng $q\cdot k$ có độ lệch chuẩn khoảng bao nhiêu?
+A) $1$
+*B) $8$
+C) $64$
+D) $0$
+E: Phương sai bằng $d_k=64$, nên độ lệch chuẩn là $\sqrt{64}=8$. Chia cho $\sqrt{d_k}$ đưa nó về $1$.
+
+Q: Khi sinh từng chữ, KV cache giúp phần attention như thế nào?
+A) Giảm số tham số của mô hình
+*B) Dùng lại key và value cũ, mỗi bước chỉ tính query mới
+C) Làm câu trả lời chính xác hơn
+D) Thay softmax bằng một phép tính rẻ hơn
+E: Mỗi head chỉ tốn $O(td_{\text{head}})$ cho query mới, thay cho $O(t^2d_{\text{head}})$ khi tính lại từ đầu. Kết quả không đổi, còn bộ nhớ cache là phần phải trả thêm.
+
+Q: Vì sao chia điểm số cho $\sqrt{d_k}$?
+A) Để bảng điểm tốn ít bộ nhớ hơn
+*B) Để điểm số không chênh nhau quá lớn khi vector có nhiều chiều
+C) Để mọi điểm số thành số dương
+D) Để không cần mask nữa
+E: Dưới giả định độc lập, phương sai của tích vô hướng bằng $d_k$ và phép chia đưa nó về $1$. Nhờ vậy softmax không bắt đầu ở vùng phẳng, nơi gradient rất nhỏ.
+
+Q: Mask nhân quả làm gì?
+A) Xóa value của các token tương lai khỏi bộ nhớ
+*B) Che các key ở tương lai, để vị trí $i$ chỉ nhìn được $j\le i$
+C) Chuẩn hóa điểm số qua cả batch
+D) Tăng số head để nhìn được xa hơn
+E: Vị trí $i$ được nhìn cả chính nó, vì token thứ $i$ là đầu vào đã biết. Thứ nó phải đoán là token $i+1$, nên từ đó trở đi bị che.
+
+Q: Một bản attention lưu cả bảng điểm. Giữ nguyên số head và $d$, bộ nhớ cho bảng ấy tăng theo $L$ ra sao?
+A) $O(L)$
+*B) $O(L^2)$
+C) $O(\log L)$
+D) Không đổi
+E: Mỗi query có một hàng, mỗi key một cột, nên bảng có $L\times L$ ô. Với ngữ cảnh dài, đây là chỗ nghẽn mà FlashAttention tránh bằng cách không lưu cả bảng.
+
+Q: Một head trộn hai value vô hướng $2$ và $10$, chưa qua dropout và phép chiếu. Đầu ra nằm ở đâu?
+A) Có thể là số thực bất kỳ
+B) Trong $[0,1]$
+*C) Trong $[2,10]$, miễn là còn ít nhất một key được nhìn
+D) Luôn bằng $6$
+E: Trung bình có trọng số không thể vượt ra ngoài các số đem trộn. Nó chỉ bằng $6$ khi hai trọng số bằng nhau. Sau phép chiếu đầu ra thì không còn giới hạn này.
+
+Q: Mọi key của một query đều bị mask bằng $-\infty$. Theo toán, softmax cho ra gì?
+A) Phân phối đều trên các key
+B) Một hàng toàn số $0$ có tổng bằng $1$
+C) Toàn bộ trọng số dồn vào key đầu tiên
+*D) $0/0$, không xác định, nên phải tự đặt quy ước
+E: Không có phân phối nào trên một tập rỗng. Thư viện có thể trả về NaN hoặc $0$, nhưng đó là lựa chọn của người viết thư viện.
+[[/]]

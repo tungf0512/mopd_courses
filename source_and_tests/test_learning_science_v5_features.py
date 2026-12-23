@@ -36,7 +36,7 @@ def test_baseline_notes_and_export(page, tmp_path):
     page.locator(".sc-pre-input").fill(ANSWER)
     page.locator(".sc-conf").fill("70")
     page.locator(".sc-pre-save").click()
-    expect(page.locator(".sc-pre-status")).to_contain_text("Đã lưu baseline")
+    expect(page.locator(".sc-pre-status")).to_contain_text("Đã lưu dự đoán")
     open_details(page, ".sc-pause[data-sc-pause]")
     page.locator(".sc-pause-input").fill("Dự đoán: reward đồng hạng làm mất tín hiệu phân biệt trong nhóm.")
     page.locator(".sc-pause-input").blur()
@@ -70,7 +70,7 @@ def test_review_validation_spacing_and_due_badge(page):
     open_details(page, ".sc-review")
     page.locator(".sc-review-input").fill("Ngắn")
     page.locator(".sc-review-submit").click()
-    expect(page.locator(".sc-review-status")).to_contain_text("Hãy thử truy hồi")
+    expect(page.locator(".sc-review-status")).to_contain_text("viết thử vài câu")
     page.locator(".sc-review-input").fill(ANSWER)
     page.locator("#sc-review-grade").select_option("2")
     for expected_gap in [1, 3, 7, 14, 30]:
@@ -97,9 +97,9 @@ def test_quiz_progress_survives_reload(page):
     assert questions.count() > 0
     for i in range(questions.count()):
         questions.nth(i).locator('.opt[data-correct="1"]').click()
-    expect(page.locator("#doneT")).to_have_text("Đã đánh dấu tiến độ chương này")
+    expect(page.locator("#doneT")).to_have_text("Bạn đã hoàn thành bài này")
     page.reload(wait_until="load")
-    expect(page.locator("#doneT")).to_have_text("Đã đánh dấu tiến độ chương này")
+    expect(page.locator("#doneT")).to_have_text("Bạn đã hoàn thành bài này")
 
 
 def test_storage_survives_browser_restart(playwright_runtime, course_url, viewport, tmp_path, pytestconfig):

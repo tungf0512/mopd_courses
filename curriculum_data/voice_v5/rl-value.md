@@ -1,0 +1,260 @@
+@lesson rl-value | R2 | Value, Q và Advantage
+@sig meaning.p.h3.mathdeep.anim.conceptlab.h3.mathdeep.h3.mathdeep.key.viz.analogy.code.h3.mathdeep.h3.p.ol.p.h3.p.h3.ul.mathdeep.h3.p.code.reflist.h3.p.p.h3.p.h3.p.summary.quiz
+@title
+Value, Q và advantage: tốt đến mức nào?
+@short
+Value, Q và advantage
+@lede
+Được 8 điểm là giỏi hay kém? Còn tùy cả lớp được mấy điểm. Ba đại lượng trong bài này trả lời câu "tốt đến mức nào" theo ba cách, và cách thứ ba, so với mức trung bình, là thứ mà GRPO dựng lên từ một nhóm câu trả lời.
+@studio
+- Lấy một ván cờ hoặc một bài toán nhiều bước. Hãy giải thích $V^\pi$, $Q^\pi$ và $A^\pi$ trên đó, rồi nói vì sao số bước còn lại cũng có thể làm giá trị thay đổi.
+- Hai hành động có giá trị thật $1$ và $1{,}01$, còn ước lượng sai $0{,}02$ ở một bên. Tự chỉ ra lúc nào lựa chọn bị đảo, và sai số nhỏ tới đâu thì chắc chắn không đảo.
+- Critic của bạn có sai số trung bình rất thấp mà policy vẫn chọn dở. Bạn sẽ đo riêng những con số nào để tìm nguyên nhân?
+@body
+
+[[0 meaning]]
+.why Mọi thuật toán policy gradient đều phải trả lời một câu: *hành động này tốt hơn bình thường bao nhiêu?* Value, Q và advantage là thước đo cho câu trả lời đó. Hiểu chúng và cách ước lượng chúng, bạn sẽ thấy vì sao PPO cần một critic, vì sao GRPO bỏ được critic, và vì sao học từ dữ liệu có sẵn lại khó.
+.learn
+- Tự suy phương trình Bellman từ return và tính tay giá trị của một MDP nhỏ.
+- Phân biệt hai câu hỏi: policy này tốt tới đâu, và policy tốt nhất có thể đạt tới đâu.
+- So sánh ba cách ước lượng từ mẫu: Monte Carlo, TD và GAE, mỗi cách tin vào điều gì.
+- Giải thích vì sao critic cho LLM vừa tốn vừa khó, và GRPO thay nó bằng gì.
+- Thấy giá trị của một hành động thay đổi khi policy phía sau hoặc thời hạn thay đổi.
+.pre R1 (MDP, return); F1 (kỳ vọng, phương sai).
+.next R4 (PPO dùng GAE); chương 2 (GRPO bỏ critic); O1–O5 (Q-learning từ dữ liệu có sẵn, CQL, IQL, SEEM); W3 (MuZero).
+[[/]]
+
+Ở bài R1, return $G_t$ cho điểm *một* lần chơi cụ thể. Nhưng một lần chơi có may có rủi. Khi phải quyết định, bạn cần câu trả lời cho "trung bình thì sao": từ chỗ này, nếu cứ chơi theo cách của mình, thường tôi được bao nhiêu? Những hàm trả lời câu đó gọi là hàm giá trị.
+
+## R2.1 | $V$: đứng ở đây thì tốt tới đâu?
+
+Nhìn một thế cờ, người chơi giỏi nói ngay "bên trắng đang lợi". Họ không đoán chính xác ván cờ sẽ đi thế nào, họ đang nói về mức trung bình của mọi cách ván cờ có thể tiếp diễn. Hàm $V$ là con số cho nhận định ấy.
+
+[[3 mathdeep]]
+% công thức (giữ nguyên): V^{\pi}(s) \;=\; \mathbb{E}_{\pi}\big[\, G_t \;\big|\; s_t = s\,\big]
+.name Hàm giá trị trạng thái
+.read
+- V^{\pi}(s) :: Giá trị của trạng thái $s$ *nếu từ đây cứ hành xử theo* $\pi$.
+- G_t :: Return, tổng phần thưởng đã chiết khấu tính từ bước $t$.
+- \mid s_t=s :: Chỉ xét những lần đang đứng đúng ở $s$.
+.whole $V^{\pi}(s)$ là **return trung bình khi xuất phát từ $s$ và đi theo policy $\pi$** tới hết.
+.intuition Chữ $\pi$ nhỏ phía trên rất quan trọng. Cùng một thế cờ, kiện tướng và người mới chơi có giá trị khác nhau, vì những nước đi sau đó khác nhau.
+.origin Một trạng thái tốt vẫn có thể rơi vào một ván xui. Lấy kỳ vọng giúp tách may rủi của một lần chơi khỏi chất lượng của vị trí, nhờ vậy ta mới so sánh được hai trạng thái với nhau.
+[[/]]
+
+[[4 anim]]
+% scene=valuegrid id=anim-rl-value-1
+.lens Màu xanh lan ra từ ô đích. Ô càng xa đích thì càng nhạt, vì phần thưởng tới muộn bị chiết khấu nhiều hơn.
+[[/]]
+
+[[5 conceptlab]]
+% model=return id=rl-value-lab-1
+.lens Kéo hệ số chiết khấu và nhìn return của cùng một chuỗi phần thưởng. Với hệ số nào thì phần thưởng ở xa gần như không còn đáng kể?
+[[/]]
+
+## R2.2 | $Q$: đứng ở đây mà đi nước này thì sao?
+
+$V$ cho biết vị trí tốt hay xấu, nhưng chưa bảo bạn nên đi nước nào. Muốn chọn, ta phải chấm điểm riêng từng nước đi tại cùng một vị trí.
+
+[[7 mathdeep]]
+% công thức (giữ nguyên): Q^{\pi}(s,a) \;=\; \mathbb{E}_{\pi}\big[\, G_t \;\big|\; s_t=s,\; a_t=a\,\big]
+.name Hàm giá trị hành động
+.read
+- Q^{\pi}(s,a) :: Giá trị của việc *đứng ở $s$, chọn đúng hành động $a$*, rồi từ bước sau mới đi theo $\pi$.
+- a_t=a :: Điều kiện thêm vào: bước này ta ấn định luôn hành động $a$.
+.whole $Q$ giống $V$, chỉ khác là **bước đầu tiên đã bị cố định**. Nhờ vậy ta đặt được nhiều hành động cạnh nhau để so.
+.intuition $V(s)$ hỏi "vị trí này tốt không?". $Q(s,a)$ hỏi "ở vị trí này mà đi nước $a$ thì tốt không?". Lấy trung bình các $Q$ theo xác suất $\pi$ chọn từng nước, bạn quay lại đúng $V$.
+.origin Muốn *cải thiện* một policy, ta phải biết hành động nào hơn hành động nào ngay tại một trạng thái. $V$ không chứa thông tin đó, nên cần một hàm có thêm $a$.
+[[/]]
+
+## R2.3 | Advantage: hơn mức trung bình bao nhiêu?
+
+Giả sử ở một trạng thái, ba hành động có $Q$ là 101, 100 và 99. Con số nào cũng to, nhưng điều đáng biết chỉ là hành động đầu hơn mức chung một chút, hành động cuối kém một chút. Ta lấy $Q$ trừ đi $V$ để thấy đúng phần chênh lệch đó.
+
+[[9 mathdeep]]
+% công thức (giữ nguyên): A^{\pi}(s,a) \;=\; Q^{\pi}(s,a) \;-\; V^{\pi}(s)
+.name Hàm advantage
+.read
+- A^{\pi}(s,a) :: Hành động $a$ hơn hay kém mặt bằng chung tại $s$ bao nhiêu.
+- Q^{\pi}(s,a) :: Giá trị khi chọn đúng $a$.
+- V^{\pi}(s) :: Giá trị trung bình tại $s$, dùng làm mốc so sánh (baseline).
+.whole Dương là tốt hơn trung bình, âm là kém hơn. Nếu lấy trung bình $A^\pi$ theo chính xác suất mà $\pi$ chọn hành động, kết quả luôn bằng 0. Tính theo một policy khác thì không còn đảm bảo đó.
+.intuition Vì $V$ không phụ thuộc hành động, trừ nó đi không làm lệch gradient về trung bình (bài F3 đã chứng minh). Nó thường giúp gradient đỡ nhiễu, dù một mốc chọn dở cũng có thể làm nhiễu hơn.
+.origin Advantage so các hành động với nhau khi mọi thứ về sau giữ nguyên theo $\pi$. Nếu bạn chỉ có nhật ký cũ, nơi hành động nào cũng đi kèm hoàn cảnh riêng, đừng đọc chênh lệch điểm trong nhật ký thành "công lao" của từng token.
+[[/]]
+
+:::key Sợi chỉ xuyên suốt khóa học
+Nhiều phương pháp phía sau khác nhau ở chỗ lấy cái gì đặt vào vị trí của advantage. GRPO so điểm của một câu trả lời với điểm trung bình của nhóm, có khi chia thêm độ lệch chuẩn. Một số công thức chưng cất dùng log của tỉ số xác suất giữa teacher và student. Cả hai đều có vai "hệ số đẩy lên hay kéo xuống", nhưng không cái nào tự động bằng $A^\pi$ ở từng token. Khi tới các chương đó, ta sẽ suy riêng từng cái.
+:::
+
+[[11 viz]]
+% id=advantage
+[[/]]
+
+:::analogy Điểm thi và điểm trung bình lớp
+Trong một kỳ thi dễ, ai cũng 9–10 điểm, nên con số 9 chẳng nói lên nhiều. "Cao hơn trung bình lớp 1,5 điểm" thì nói rất nhiều. Advantage là khoảng chênh ấy.
+:::
+
+[[13 code]]
+.title Từ return sang advantage trong một nhóm
+.prompt Bạn có điểm của vài câu trả lời cho cùng một prompt. Hãy tính advantage kiểu GRPO: **trừ trung bình, chia độ lệch chuẩn**. In ra độ lệch chuẩn trước và sau. Trước khi chạy, đoán xem câu được 2,0 điểm sẽ nhận con số âm cỡ nào.
+.explain Câu 2,0 điểm nhận advantage âm mạnh nên bị đẩy xuống, ba câu còn lại nhận số dương nên được đẩy lên. Độ lệch chuẩn của advantage bằng 1 là do ta vừa chia cho nó; con số ấy không chứng minh gradient bớt nhiễu.
+
+Có một chi tiết tinh tế. Trung bình nhóm chứa cả điểm của chính câu đang xét, nên nó không hẳn là một mốc độc lập như $V(s)$. Nếu chỉ trừ trung bình của $G$ mẫu độc lập, gradient trung bình bị co lại theo hệ số $(G-1)/G$. Chia thêm cho độ lệch chuẩn thì trọng số giữa các prompt cũng đổi. Và mốc này là của cả prompt, chưa phải giá trị riêng ở từng token.
+[[/]]
+
+## R2.4 | Phương trình Bellman: hôm nay nối với ngày mai
+
+Theo định nghĩa, muốn biết $V(s)$ ta phải tưởng tượng mọi tương lai có thể. Nghe bất khả thi. Nhưng return có một tính chất rất tiện: tổng từ hôm nay bằng phần thưởng hôm nay cộng với tổng từ ngày mai. Lấy trung bình hai vế, ta được một phương trình chỉ nhìn trước một bước.
+
+[[15 mathdeep]]
+% công thức (giữ nguyên): G_t=r_t+\gamma G_{t+1}\;\Rightarrow\;V^{\pi}(s)=\mathbb{E}_{a\sim\pi(\cdot\mid s),\,s'\sim P(\cdot\mid s,a)}\big[r(s,a)+\gamma V^{\pi}(s')\big]
+.name Phương trình Bellman cho một policy
+.read
+- G_t=r_t+\gamma G_{t+1} :: Return từ bước $t$ gồm phần thưởng ngay bây giờ và return từ bước sau, đã chiết khấu.
+- V^{\pi}(s) :: Lấy trung bình hai vế khi xuất phát từ $s$ và đi theo $\pi$.
+- r(s,a)+\gamma V^{\pi}(s') :: Phần thưởng ngay, cộng giá trị chiết khấu của trạng thái kế tiếp.
+.whole Giá trị của mỗi trạng thái được viết theo giá trị của các trạng thái ngay sau nó. Gom hết lại, ta có một hệ phương trình tuyến tính.
+.intuition Giống định giá một căn nhà cho thuê: giá hôm nay bằng tiền thuê năm nay cộng giá căn nhà năm sau, đã chiết khấu. Không ai phải mô phỏng cả trăm năm.
+.origin Richard Bellman đưa ra ý này cùng với lập trình động (1957). Gần như mọi thuật toán RL dựa trên giá trị đều đứng trên phương trình này.
+[[/]]
+
+## R2.5 | Tính tay một ví dụ, đi ngược từ cuối
+
+Ta thử trên một chuỗi ba trạng thái với $\gamma=0{,}9$. Từ $s_0$ có 80% sang $s_1$, 20% sang $s_2$. Từ $s_1$ có 90% sang $s_2$, 10% kết thúc. Từ $s_2$ luôn kết thúc. Khi rời ba trạng thái ấy, bạn nhận lần lượt 0, 1 và 5. Bắt đầu từ $s_0$ thì rối, vì nó cần giá trị của hai chỗ kia. Vậy ta làm ngược:
+
+1. $V(s_2)=5$, vì nhận 5 rồi hết.
+2. $V(s_1)=1+0{,}9\times(0{,}9\times5)=1+4{,}05=5{,}05$. Phần 10% kết thúc góp thêm 0.
+3. $V(s_0)=0+0{,}9\times(0{,}8\times5{,}05+0{,}2\times5)=0{,}9\times5{,}04=4{,}536$.
+
+Cách làm này gọi là **lập trình động**: chia bài toán lớn thành các bài toán con và giải mỗi bài con đúng một lần. Lab cuối phần lý thuyết sẽ kiểm tra lại ba con số trên bằng ba cách khác nhau.
+
+## R2.6 | Từ "policy này được bao nhiêu" sang "tốt nhất được bao nhiêu"
+
+Phương trình ở trên chấm điểm một policy có sẵn. Nếu muốn biết policy *tốt nhất* thì sao? Ta thay việc lấy trung bình theo $\pi$ bằng việc chọn hành động có giá trị cao nhất:
+
+$$V^*(s)=\max_a\Big[r(s,a)+\gamma\,\mathbb{E}_{s'}V^*(s')\Big]$$
+
+Với MDP hữu hạn, phần thưởng bị chặn và $\gamma<1$, phương trình này có đúng một nghiệm. Lý do là mỗi lần áp vế phải, khoảng cách lớn nhất giữa hai lời đoán bất kỳ co lại ít nhất theo hệ số $\gamma$, nên đoán từ đâu cũng về cùng một chỗ. R6 sẽ làm kỹ.
+
+Phép $\max$ có một mặt trái khi các giá trị chỉ là ước lượng. Hãy lấy nhiều con số có nhiễu rồi chọn số lớn nhất: bạn hay chọn phải số đang được nhiễu đẩy lên. Vì thế giá trị dễ bị thổi phồng. R9 xử lý chuyện này. Khi học từ dữ liệu có sẵn còn thêm một rắc rối khác là những hành động dữ liệu chưa từng thử, nên đừng đổ hết lỗi cho phép $\max$.
+
+## R2.7 | Không biết luật chơi thì ước lượng từ mẫu
+
+Ví dụ ở R2.5 cho sẵn mọi xác suất chuyển. Ngoài đời ta chỉ có các lần chơi thử, nên phải ước lượng $V$ từ chúng. Có hai thái cực.
+
+- **Monte Carlo**: chơi tới hết rồi lấy return thật. Nếu dữ liệu do chính $\pi$ sinh ra và mọi ván đều kết thúc đàng hoàng, trung bình của các return này đúng bằng $V^\pi$.
+- **TD**: chỉ đi một bước, rồi dùng lời đoán của critic cho phần còn lại. Critic đoán sai thì mục tiêu cũng lệch theo, dù với bảng giá trị nhỏ và điều kiện phù hợp TD vẫn hội tụ.
+- Người ta hay nói "Monte Carlo nhiễu hơn, TD lệch hơn". Đó là xu hướng thường gặp, còn mức nhiễu cụ thể tùy vào môi trường, critic và số bước nhìn trước.
+
+Nếu mỗi cách có cái dở riêng, sao không pha hai cách với nhau? GAE làm đúng việc đó, với một núm vặn tên là $\lambda$.
+
+[[24 mathdeep]]
+% công thức (giữ nguyên): \hat{A}_t^{\text{GAE}(\gamma,\lambda)}=\sum_{l=0}^{\infty}(\gamma\lambda)^l\,\delta_{t+l},\qquad \delta_t=r_t+\gamma V(s_{t+1})-V(s_t)
+.name Generalized Advantage Estimation (GAE)
+.read
+- \delta_t :: Sai số TD: chuyện vừa xảy ra tốt hơn hay tệ hơn critic dự đoán bao nhiêu.
+- (\gamma\lambda)^l :: Bất ngờ ở càng xa thì trọng số càng nhỏ.
+- \lambda :: Núm vặn giữa hai thái cực. $\lambda=0$ chỉ dùng một bước. $\lambda=1$ cho return thật trừ lời đoán của critic, với điều kiện quỹ đạo đi tới điểm kết thúc thật.
+.whole Advantage ước lượng là tổng có trọng số của các bất ngờ từ bước $t$ trở đi, tất cả tính bằng cùng một phiên bản critic.
+.intuition $\lambda$ nhỏ là tin critic nhiều hơn, $\lambda$ lớn là tin phần thưởng quan sát được nhiều hơn. Nếu chuỗi bị cắt giữa chừng, bạn vẫn phải cộng lời đoán của critic cho phần chưa thấy, kể cả khi $\lambda=1$. Không có một giá trị $\lambda$ tốt cho mọi bài toán.
+.origin Schulman và cộng sự (2016). PPO trong RLHF thường dùng cách này để tính advantage cho từng token.
+[[/]]
+
+## R2.8 | Critic cho LLM: tốn kém, khó học, và cách GRPO tránh nó
+
+Critic nghe thì hay, nhưng nó phải là một mạng nơ-ron nữa. Với LLM, đó có thể là cả một mô hình riêng, hoặc chỉ một đầu ra gắn thêm vào thân chung. Chi phí vì vậy khác nhau nhiều, đừng mặc định là gấp đôi. Việc nó phải học cũng khó: nhìn một bài giải viết dở, đoán xem nếu mô hình viết tiếp thì trung bình được mấy điểm.
+
+GRPO chọn đường khác. Nó cho mô hình viết nhiều câu trả lời cho cùng một prompt, rồi lấy điểm trung bình của nhóm làm mốc. Bạn không cần critic nữa, đổi lại phải trả tiền sinh thêm mẫu, và mọi token trong một câu nhận chung một điểm so sánh. PG3 và PG5 sẽ bàn tiếp cái giá của phép chuẩn hóa này.
+
+[[27 code]]
+.title Ba cách tính giá trị cho cùng một MDP
+.prompt Lấy MDP ở R2.5 và tính $V$ theo ba cách: (1) giải thẳng hệ tuyến tính $V=R+\gamma PV$; (2) lặp Bellman 50 lần; (3) Monte Carlo với 20.000 episode cho mỗi trạng thái. So cả ba với kết quả tính tay: 4,536; 5,05; 5.
+.explain Hai cách đầu cho đúng 4,536; 5,05; 5,0. Monte Carlo cho khoảng 4,54; 5,05; 5,0: trung bình thì đúng, còn lệch chút ít do số mẫu có hạn. MDP nhỏ thì giải chính xác được. Với LLM, số trạng thái quá lớn, nên chỉ còn cách ước lượng từ mẫu như GRPO, hoặc học một critic như PPO.
+[[/]]
+
+[[28 reflist]]
+[[/]]
+
+## R2.9 | Cùng một hành động, đổi người đi tiếp thì $Q$ đổi
+
+Ta hay nói "bước này đúng, bước kia sai" như thể mỗi bước có sẵn một nhãn. Thử nhìn hai bước giải A và B dẫn tới hai đoạn đầu khác nhau của một bài toán. Nếu người viết tiếp giỏi, xác suất giải xong sau A là $0{,}8$, sau B là $0{,}2$. Chọn A hay B với khả năng như nhau thì $V=0{,}5$, và advantage của A là $0{,}3$.
+
+Bây giờ giao cho một người viết tiếp yếu hơn. Sau A chỉ còn $0{,}4$, sau B là $0{,}3$, nên $V=0{,}35$ và advantage của A tụt xuống $0{,}05$. Bản thân bước A không thay đổi chữ nào. Giá trị của nó đổi vì những gì xảy ra sau nó đã đổi.
+
+Bài học khi đo đạc: muốn so hai nhánh, hãy để cùng một checkpoint viết tiếp cả hai. Nếu A được viết tiếp bằng mô hình mạnh còn B bằng mô hình thường, chênh lệch bạn thấy là của mô hình chứ không của bước giải. Critic học từ dữ liệu trộn nhiều phiên bản policy cũng gặp rắc rối tương tự: nó đang đoán giá trị theo policy nào? [GR2](lesson:gr-credit-design) sẽ dựng phép đo nhánh này từng bước.
+
+## R2.10 | Còn bao nhiêu thời gian cũng là một phần của câu hỏi
+
+Có một con đường dẫn tới phần thưởng 2 sau hai bước. Lúc còn nhiều thời gian, nó đáng đi. Lúc chỉ còn một bước nữa là hết giờ, nó vô dụng. Đứng cùng một chỗ mà giá trị khác nhau, nên với bài toán có thời hạn ta viết $V_t^\pi(s)$, có thêm chỉ số $t$. Nếu dùng một $V(s)$ chung cho mọi thời điểm, critic sẽ trộn hai hoàn cảnh khác nhau làm một. Nhìn vào thì giống critic "hơi nhiễu", nhưng thêm dữ liệu không chữa được.
+
+Khi đọc bài báo, bạn cũng nên để ý ngôi sao và chữ $\pi$ ở phía trên. $V^\pi$ và $Q^\pi$ nói về một policy cố định, tìm được bằng cách giải hệ tuyến tính. $V^*$ và $Q^*$ giả định từ đây về sau luôn chơi tối ưu, và phương trình của chúng có phép $\max$ nên không còn tuyến tính. Đang chấm điểm một policy mà lặng lẽ đổi policy giữa chừng thì con số nhận được không thuộc về ai cả.
+
+## R2.11 | Sai một ly, chọn nhầm nước đi
+
+Critic sai $0{,}02$ thì có đáng lo không? Giả sử hai hành động có giá trị thật là $1$ và $1{,}01$, còn critic đoán $1{,}02$ và $1{,}00$. Sai số chỉ là $0{,}02$ và $0{,}01$, vậy mà nó chọn hành động kém hơn, vì khoảng cách giữa hai hành động còn nhỏ hơn cả sai số.
+
+Chuyện ngược lại cũng xảy ra. Nếu critic đoán cao hơn thật đúng 10 điểm ở mọi hành động, thứ tự vẫn nguyên và lựa chọn vẫn đúng. Nhưng độ lệch ấy có thể làm sai mục tiêu TD hay advantage, nếu nó không triệt tiêu trong phép trừ.
+
+Vì vậy hãy theo dõi riêng ba thứ: sai số của critic, khoảng cách giữa hành động tốt nhất và hành động kế tiếp, và return thật trên những tình huống chưa dùng để huấn luyện. R6 sẽ biến trực giác này thành một chặn trên cụ thể: critic sai tối đa bấy nhiêu thì policy tham lam thiệt tối đa bao nhiêu.
+
+[[36 summary]]
+.items
+- $V^\pi$ chấm trạng thái, $Q^\pi$ chấm từng hành động, $A^\pi=Q^\pi-V^\pi$ cho biết hơn mức trung bình bao nhiêu. Trung bình của $A^\pi$ theo chính $\pi$ luôn bằng 0.
+- Phương trình Bellman nối giá trị hôm nay với ngày mai. Chấm một policy thì lấy trung bình, tìm policy tốt nhất thì lấy $\max$.
+- Monte Carlo tin vào return thật, TD tin vào critic, GAE pha hai cách bằng $\lambda$. Không có mức pha nào tốt cho mọi bài toán.
+- GRPO thay critic bằng điểm trung bình của nhóm. Đó là một mốc so sánh tiện lợi, chưa phải advantage chính xác ở từng token.
+- Giá trị thay đổi theo policy đi tiếp và theo thời gian còn lại. Khi hai hành động gần ngang nhau, một sai số nhỏ cũng đủ làm chọn nhầm.
+[[/]]
+
+[[37 quiz]]
+.qs
+Q: Trong MDP ở R2.5, vì sao $V(s_1)=1+0{,}9\times0{,}9\times5$?
+A) Vì $s_1$ luôn kết thúc
+*B) Nhận 1, rồi với xác suất $0{,}9$ sang $s_2$ có giá trị 5 đã chiết khấu
+C) Vì $\gamma=1$ ở trạng thái này
+D) Vì $V(s_2)=0$ nên chỉ còn phần thưởng
+E: Một số $0{,}9$ là xác suất chuyển, số $0{,}9$ kia là hệ số chiết khấu. Khả năng 10% còn lại kết thúc ngay nên góp thêm 0.
+
+Q: Trong GAE, $\lambda=0$ và $\lambda=1$ ứng với gì khi quỹ đạo đi tới điểm kết thúc thật?
+A) Cả hai đều chỉ nhìn một bước
+*B) $\lambda=0$ là sai số TD một bước; $\lambda=1$ là return thật trừ lời đoán của critic
+C) $\lambda=0$ là return thật; $\lambda=1$ là sai số TD một bước
+D) $\lambda=1$ bỏ qua mọi phần thưởng
+E: Với $\lambda=1$, các lời đoán ở giữa triệt tiêu nhau, chỉ còn return và $V(s_t)$. Nếu chuỗi bị cắt giữa chừng thì còn thêm lời đoán cho phần chưa thấy.
+
+Q: $V^{\pi}(s)$ đo cái gì?
+A) Return của một quỹ đạo cụ thể
+*B) Return trung bình khi bắt đầu từ $s$ và theo policy $\pi$
+C) Return cao nhất từng quan sát được từ $s$
+D) Xác suất của hành động tốt nhất tại $s$
+E: Đó là kỳ vọng trên mọi cách câu chuyện có thể diễn ra. Vì tính theo $\pi$, đổi policy thì giá trị cũng đổi.
+
+Q: Advantage $A(s,a)=Q(s,a)-V(s)$ cho biết điều gì?
+*A) Hành động $a$ tốt hơn hay tệ hơn mức trung bình tại $s$ bao nhiêu
+B) Tổng phần thưởng của cả quỹ đạo sau khi đã chiết khấu
+C) Số bước còn lại
+D) Độ lớn của gradient
+E: Trừ mốc $V(s)$ là bỏ đi phần mà mọi hành động tại $s$ cùng được hưởng, chỉ giữ lại chênh lệch.
+
+Q: GRPO bản gốc dựng điểm so sánh cho mỗi câu trả lời bằng cách nào?
+A) Học một mạng critic riêng cho từng prompt
+*B) Lấy điểm của câu đó trừ trung bình nhóm rồi chia độ lệch chuẩn
+C) Lấy log-xác suất của teacher
+D) Nhân điểm với hệ số chiết khấu $\gamma$
+E: Công thức là $\hat A_i=(R_i-\text{mean})/\text{std}$, tính trong nhóm câu trả lời cho cùng một prompt. Trung bình nhóm đứng vào chỗ của $V$.
+
+Q: Tại một trạng thái, trung bình của $A^\pi$ bằng 0 khi hành động được lấy theo phân phối nào?
+A) Theo bất kỳ policy nào đã sinh ra dữ liệu
+B) Theo teacher
+*C) Theo chính $\pi$
+D) Theo phân phối đều
+E: $V^\pi$ là trung bình của $Q^\pi$ tính theo $\pi$, nên chỉ với đúng trọng số đó phần chênh lệch mới bù nhau hết.
+
+Q: Cùng một vị trí, một lần còn 1 bước, một lần còn 10 bước. Giá trị có nhất thiết bằng nhau không?
+A) Có, vì vị trí giống nhau
+B) Có, nếu hàm phần thưởng không đổi
+C) Có, nếu $\gamma=1$
+*D) Không, vì thời gian còn lại quyết định những gì kịp làm
+E: Phần thưởng cách hai bước là vô ích khi chỉ còn một bước. Hãy đưa thời gian còn lại vào trạng thái, hoặc viết $V_t$.
+[[/]]

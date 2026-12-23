@@ -1,0 +1,154 @@
+@lesson df-guidance | DF7 | Classifier-Free Guidance: Đẩy Quá Tay Thì Lấy Mẫu Từ Đâu?
+@sig meaning.h3.p.p.anim.h3.formula.p.p.h3.p.ul.p.h3.p.p.p.h3.ul.anim.h3.p.p.h3.p.code.conceptlab.summary.reflist.quiz
+@title
+Classifier-free guidance: đẩy quá tay thì lấy mẫu từ đâu?
+@short
+Guidance
+@lede
+Vặn guidance lên 8, ảnh nào cũng đúng chủ đề và ảnh nào cũng na ná nhau. Trong một chiều, ta có thể đo chính xác xem các mẫu đã chạy đi đâu.
+@studio
+- Viết vài câu giải thích núm guidance cho người dùng một ứng dụng tạo ảnh, trong đó nói rõ cái giá của việc vặn cao.
+- Tại $x=0{,}5$, $\sigma=1$, tự tính score có điều kiện, score không điều kiện, rồi score với $w=3$ cho hai lớp trong bài.
+- Bạn phải chọn $w$ cho một sản phẩm. Viết quy trình chọn, có thước đo đa dạng và có nhóm người chấm.
+@body
+
+[[0 meaning]]
+.why Gần như mọi công cụ tạo ảnh đều có một núm guidance. Ai cũng biết vặn cao thì ảnh rõ hơn, nhưng ít người nói được mình đang lấy mẫu từ phân phối nào. Bài này tính ra câu trả lời trên một ví dụ đủ nhỏ để kiểm tra từng con số.
+.learn
+- Viết score có guidance và đổi qua lại giữa hai cách ký hiệu.
+- Đoán được mẫu trôi về hướng nào khi $w$ tăng.
+- Giải thích vì sao guidance không lấy mẫu từ phân phối nghiêng mà công thức gợi ra.
+.pre DF3 về việc cộng các score, DF4 về ODE.
+.next DF8 về chưng cất, DF9 về huấn luyện bằng phần thưởng.
+[[/]]
+
+## DF7.1 | Vặn núm tới 8, ảnh rõ hơn và giống nhau hơn
+
+Bạn gõ prompt "một con mèo". Ở mức guidance thấp, ảnh rất đa dạng nhưng đôi khi chẳng thấy mèo đâu. Vặn lên 8, ảnh nào cũng là mèo, rất rõ, và con nào cũng na ná con nào. Người dùng thích. Người làm thống kê thì cau mày: rốt cuộc ta đang lấy mẫu từ phân phối nào?
+
+Không gian ảnh quá lớn để trả lời thẳng, nên ta thu nhỏ bài toán về một chiều. Dữ liệu gồm hai lớp, $\mathcal{N}(-1;\,0{,}5^2)$ và $\mathcal{N}(+1;\,0{,}5^2)$, mỗi lớp một nửa. "Prompt" của ta là: hãy cho tôi lớp dương.
+
+[[4 anim]]
+% scene=guide id=anim-df-guidance-1
+.lens Khi $w$ tăng, đường cam rời khỏi tâm lớp, còn vùng xám gần như đứng yên.
+[[/]]
+
+## DF7.2 | Guidance chỉ là một phép kéo dài
+
+Ta có hai mũi tên. $s(x\mid c)$ chỉ về nơi dữ liệu của lớp $c$ dày hơn, còn $s(x)$ chỉ về nơi dữ liệu nói chung dày hơn. Hiệu của chúng cho biết riêng điều kiện $c$ đóng góp hướng nào. Guidance lấy hiệu đó và nhân lên $w$ lần:
+
+[[6 formula]]
+% công thức (giữ nguyên): \tilde s_w(x)=s(x)+w\,\big(s(x\mid c)-s(x)\big)=\nabla\log p(x)+w\,\nabla\log p(c\mid x)
+.cap Xuất phát từ score không điều kiện, rồi đi thêm $w$ lần phần mà điều kiện $c$ mang lại.
+[[/]]
+
+Với $w=0$, ta bỏ qua điều kiện. Với $w=1$, ta được đúng score có điều kiện. Với $w>1$, ta cố tình đi quá tay theo hướng "giống lớp $c$ hơn mức trung bình". Trong [Classifier-Free Guidance](https://arxiv.org/abs/2207.12598), Ho và Salimans học cả hai score bằng một mạng duy nhất, chỉ cần thỉnh thoảng bỏ trống điều kiện lúc huấn luyện. Cẩn thận khi đọc bài gốc: họ viết $(1+w)\,s(x\mid c)-w\,s(x)$, nên $w$ của họ nhỏ hơn $w$ ở đây đúng 1.
+
+Thử tính tại $x=0$ với mức nhiễu 1. Sau khi cộng nhiễu, phương sai mỗi lớp là $0{,}5^2+1^2=1{,}25$. Score có điều kiện là $(1-0)/1{,}25=0{,}80$. Score không điều kiện bằng $0$, vì $x=0$ nằm chính giữa hai lớp. Với $w=4$, lực đẩy thành $4\times0{,}80=3{,}20$, gấp bốn lần mức đúng. Vậy những lực đẩy quá tay ấy đưa mẫu đi đâu?
+
+## DF7.3 | Đo xem mẫu thật chạy đi đâu
+
+Lab thả 400 điểm xuất phát, chạy ODE cho từng mức $w$ rồi đo trung bình và độ lệch chuẩn của kết quả:
+
+- $w=0$: trung bình $0{,}000$, độ lệch chuẩn $1{,}124$. Một nửa rơi sai lớp, đúng như dữ liệu gốc.
+- $w=1$: trung bình $0{,}957$, độ lệch chuẩn $0{,}510$. Rất gần lớp dương thật, vốn có trung bình 1 và độ lệch chuẩn $0{,}5$.
+- $w=2$: $1{,}270$ và $0{,}357$. Từ đây không còn mẫu nào sai lớp.
+- $w=4$: $1{,}599$ và $0{,}278$.
+- $w=8$: $1{,}996$ và $0{,}224$.
+
+Ở $w=8$, trung bình đã bị đẩy từ 1 ra tận 2, tức là hai độ lệch chuẩn kể từ tâm lớp, về phía **xa lớp kia**. Độ rộng co lại hơn một nửa. Đây chính là bản một chiều của những bức ảnh quá bão hòa và na ná nhau. Ta hay tưởng guidance đưa mẫu về ảnh điển hình của lớp. Thật ra nó đưa mẫu về những ảnh dễ phân biệt nhất với phần còn lại: con mèo "mèo nhất", chứ chưa chắc là con mèo thường gặp.
+
+## DF7.4 | Phân phối ta tưởng, và phân phối ta nhận được
+
+Nhìn công thức của score, ai cũng muốn kết luận ngay: guidance lấy mẫu từ $p(x\mid c)^w\,p(x)^{1-w}$, một phân phối nghiêng về lớp $c$. Suy luận nghe rất trơn tru, và ví dụ của ta đủ nhỏ để kiểm tra nó. Lab tính chính xác phân phối nghiêng ấy bằng cộng lưới. Với $w=8$, nó có trung bình $1{,}087$ và độ lệch chuẩn $0{,}434$. Mẫu thật thì ở $1{,}996$ và $0{,}224$. Khác xa nhau.
+
+Sai ở đâu? Ở thứ tự của hai phép toán. Tại mỗi mức nhiễu, guidance nghiêng các phân phối **đã cộng nhiễu**. Còn muốn đi về được phân phối nghiêng, ta cần một dãy khác: nghiêng dữ liệu gốc trước, **rồi mới** cộng nhiễu. Hai thứ tự ấy cho hai kết quả khác nhau, trừ khi $w$ bằng $0$ hoặc $1$. Bài [Classifier-Free Guidance is a Predictor-Corrector](https://arxiv.org/abs/2408.09000) phân tích kỹ điều này, và còn cho thấy DDPM và DDIM khi có guidance sẽ cho ra hai phân phối khác nhau.
+
+Vì vậy hãy xem guidance như một thủ thuật hữu ích, chưa phải một phép suy luận Bayes. Nó vẫn làm ảnh đẹp hơn. Chỉ là những câu kiểu "$w=3$ nghĩa là lớp quan trọng gấp ba" không có nội dung chính xác nào phía sau.
+
+## DF7.5 | Vậy nên dùng núm này ra sao?
+
+- **Quét $w$ và vẽ hai trục**, một trục là độ khớp prompt, một trục là độ đa dạng. Nếu chỉ nhìn độ khớp prompt, bạn sẽ luôn bị kéo về phía $w$ cao.
+- **Tắt guidance ở hai đầu.** Khi nhiễu còn rất cao, đẩy mạnh làm mất đa dạng của bố cục. Khi nhiễu đã rất thấp, đẩy gần như không đổi gì mà vẫn tốn thêm một lần gọi mạng. Nhiều hệ thống chỉ bật ở khoảng giữa.
+- **Kẹp biên độ.** Với $w$ lớn, $x_0$ dự đoán có thể vượt ra ngoài khoảng giá trị của ảnh. Kẹp cứng gây cháy sáng, nên người ta co giá trị lại theo phân vị.
+- **Ghi rõ $w$ khi so sánh.** Hai mô hình ở hai mức $w$ khác nhau thì chưa so được, và mức tốt nhất của mỗi mô hình cũng khác nhau.
+
+[[19 anim]]
+% scene=goodhart id=anim-df-guidance-2
+[[/]]
+
+## DF7.6 | Người anh em trong LLM
+
+Nếu bạn quen với mô hình ngôn ngữ, ý tưởng "lấy hiệu của hai mô hình rồi khuếch đại" có thể nghe quen. Contrastive decoding trừ đi log-xác suất của một mô hình yếu hơn. Có người áp thẳng công thức guidance lên logit, dùng một lần chạy với prompt đầy đủ và một lần với prompt trống. Ở đó câu chuyện dễ chịu hơn một chút: tại **một** token, nghiêng rồi chuẩn hóa là phép tính chính xác. Nhưng với cả câu thì vấn đề cũ quay lại, vì tích của các phân phối đã chuẩn hóa từng bước khác với phân phối nghiêng của cả câu. [KD3](lesson:kd-mixtures) gặp đúng hiện tượng này khi trộn nhiều teacher.
+
+RL cũng có họ hàng với công thức này. Phân phối tỉ lệ với $p(x)\,p(c\mid x)^w$ chính là nghiệm của bài toán "tối đa phần thưởng $w\log p(c\mid x)$, trừ đi KL tới mô hình gốc". Muốn thật sự lấy mẫu từ nó, ta phải huấn luyện, hoặc lấy lại mẫu có trọng số; cộng score thôi thì không đủ. [DF9](lesson:df-rl) đi theo hướng huấn luyện.
+
+## DF7.7 | Một phép thử nên tự làm
+
+Đến đây bạn có thể tự kiểm tra xem mình đã hiểu cơ chế chưa. Cho hai lớp hai độ rộng khác nhau, $0{,}2$ và $1{,}0$, rồi đẩy về lớp rộng. Trước khi chạy, hãy viết ra dự đoán: khi $w$ lớn, mẫu chạy về đâu? Gợi ý là hãy hỏi ở đâu $\log p(c\mid x)$ tăng nhanh nhất. Đáp án không nằm ở tâm của lớp rộng.
+
+[[25 code]]
+.title DF7 · Đo phân phối sau guidance
+.prompt Với $x=0$, $\sigma=1$, $w=4$, tính tay ba score rồi so với dòng cuối chương trình in ra. Sau đó làm bài ở DF7.7: đổi độ rộng của hai lớp và đoán hướng trôi trước khi chạy.
+.explain Bảng in ra đặt mẫu có guidance cạnh phân phối nghiêng tính bằng cộng lưới, để bạn thấy hai cột rời nhau khi $w$ tăng. Score ở đây được tính bằng công thức chính xác, nên khoảng cách ấy không thể đổ cho mạng học chưa tốt.
+[[/]]
+
+[[26 conceptlab]]
+% model=goodhart id=clab-df-guidance
+.lens Đẩy mạnh một thước đo thay thế thì điểm của nó cứ tăng, còn mục tiêu thật đi lên rồi đi xuống. $w$ cũng là một lực đẩy kiểu ấy.
+[[/]]
+
+[[27 summary]]
+.items
+- Guidance đẩy mẫu ra xa lớp khác, vượt qua cả tâm của lớp mình.
+- Nghiêng rồi cộng nhiễu khác với cộng nhiễu rồi nghiêng. Vì vậy mẫu không tới được phân phối nghiêng mà công thức gợi ra.
+- Khi báo cáo, ghi $w$ cùng với độ đa dạng. Chỉ nhìn độ khớp prompt thì lúc nào $w$ cao cũng thắng.
+[[/]]
+
+[[28 reflist]]
+[[/]]
+
+[[29 quiz]]
+.qs
+Q: Với ký hiệu trong bài, $w=1$ cho ta gì?
+A) Không sinh được mẫu nào
+B) Score không điều kiện
+C) Guidance gấp đôi
+*D) Đúng score có điều kiện
+E: Thay vào: $s+1\times(s_c-s)=s_c$.
+
+Q: Bài gốc viết $(1+w)s_c-w\,s$. Mức $w=3$ của họ ứng với $w$ nào ở đây?
+*A) $4$
+B) $3$
+C) $1/3$
+D) $2$
+E: Hệ số trước $s_c$ là $1+3=4$. Hai quy ước lệch nhau đúng 1.
+
+Q: Khi $w$ lớn, mẫu của lớp dương trong lab dồn về đâu?
+A) Về phía lớp kia
+*B) Về phía xa lớp kia, vượt qua tâm lớp
+C) Về giữa hai lớp
+D) Về đúng tâm lớp dương
+E: Trung bình đi từ $0{,}957$ lên $1{,}996$, trong khi tâm lớp ở 1. Mẫu tìm tới nơi dễ phân biệt với lớp kia nhất.
+
+Q: Vì sao mẫu có guidance không khớp với phân phối $p(x\mid c)^w\,p(x)^{1-w}$?
+A) Vì hai lớp có cùng độ rộng
+B) Vì mạng score chưa hội tụ
+*C) Vì phép nghiêng và phép cộng nhiễu không đổi chỗ được cho nhau
+D) Vì ODE lúc nào cũng sai
+E: Lab dùng score chính xác mà vẫn lệch xa, nên lỗi không nằm ở mạng.
+
+Q: Mỗi bước có guidance tốn mấy lần gọi mạng?
+A) 1
+B) Không tốn thêm lần nào
+*C) 2
+D) $w$
+E: Cần cả score có điều kiện lẫn score không điều kiện. Con số $w$ chỉ dùng để nhân, không tốn thêm lần gọi.
+
+Q: Bạn cần so hai mô hình ảnh, một bên dùng $w=2$, bên kia $w=7$. Nên làm gì?
+A) Chỉ so FID của bên $w=7$
+*B) Quét $w$ cho cả hai, rồi so hai đường khớp prompt và đa dạng
+C) Đặt cả hai ở trung bình của hai mức $w$
+D) So điểm khớp prompt ngay
+E: Mức $w$ tốt nhất của mỗi mô hình khác nhau, nên so ở một mức duy nhất rất dễ thiệt cho một bên.
+[[/]]
