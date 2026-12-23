@@ -1,23 +1,73 @@
-# Bài mới, phần đào sâu và hoạt hình · 22/12/2026
+# Bài mới, phần đào sâu và hoạt hình · 22–23/12/2026
 
-## Có gì mới
+## MoE, diffusion, flow matching và ghi chép thực chiến
+
+30 bài thêm ngày 23/12/2026, cùng khuôn với các bài khác: ví dụ tính tay, worksheet Python, một hoạt cảnh riêng, khối thử tham số, 6 câu quiz, 3 câu Learning Studio và nguồn.
+
+- **Mixture of Experts · MX1–MX5** (sau B5): nguồn gốc 1991 và EM, gradient của router, cân bằng tải, chi phí phép tính/bộ nhớ/đường truyền, router replay trong RL.
+- **Diffusion & Flow Matching · DF1–DF9** (trước D1): vận chuyển xác suất, DDPM, score và Tweedie, ODE và SDE, flow matching, solver và reflow, guidance, chưng cất, RL cho mô hình ảnh.
+- **RL thực chiến · FN1–FN5** (sau U19): phần thưởng nhị phân trong nhóm, đọc đường cong reward, off-policy policy gradient, score centering, đọc con số “trọng số đã đổi”.
+- **Agentic RL · AG9–AG13**: đọc trajectory, chỉnh độ khó, sản xuất môi trường, hệ thống bất đồng bộ, Lean.
+- **Distillation · KD8–KD10**: Pedagogical RL, dạy tiếng Lào mà giữ tiếng Thái, MOPD trên một GPU.
+- **IT10–IT11** và **SD9**: nén và thông minh, hình học thông tin, tự sửa so với bỏ phiếu. Cuối SD9 có bản đồ nối khóa này với CS285, CS8803 và hai cuốn sách của Raschka.
+
+### Nguồn được đề nghị và cách dùng
+
+| Nguồn | Dùng ở | Ghi chú |
+|---|---|---|
+| [Pedagogical RL](https://oasys-lab.org/papers/pedagogical-rl.pdf) | KD8 | Đọc bản PDF |
+| [Shani Singh · LLM post training and RL](https://x.com/iykshani/status/2132494929977065958) | FN1, FN2, FN5, MX5 | Thí nghiệm cá nhân trên model nhỏ |
+| [Yug · OPD, OPSD, SDPO, MOPD](https://x.com/syuggupta/status/2131629657304748336) và [notebook Liquid AI](https://colab.research.google.com/github/Liquid4All/cookbook/blob/main/finetuning/notebooks/lfm3_mopd_with_trl.ipynb) | KD10 | Đọc mã, chưa chạy notebook |
+| [Together AI](https://x.com/togethercompute/status/2126025460416921661) | KD9 | Bài của nhà cung cấp |
+| [CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) và [CS8803](https://cocoxu.github.io/CS8803-LLM-spring2026/) | SD9 | Dùng đề cương để lập bản đồ |
+| [SemiAnalysis](https://newsletter.semianalysis.com/p/rl-environments-and-rl-for-science) | AG11 | Bài trả phí, chỉ đọc phần mở |
+| [RL trajectory audit](https://kokolerk.github.io/blog/rl-trajectory-audit/en/) | AG9 | |
+| [Score centering trên một GPU](https://huggingface.co/buckets/burtenshaw/score-centering-one-gpu) | FN4 | Một seed |
+| [reasoning-from-scratch](https://github.com/rasbt/reasoning-from-scratch/tree/main) | SD9 | |
+| [RL và Lean](https://akifumi-wachi-4.github.io/website/rl4fm_lean.html?v=2) | AG13 | |
+| [ScaleRL](https://arxiv.org/abs/2510.13786) | FN2 | U6 đã dạy phần thuật toán |
+| [Laminar](https://github.com/verl-project/laminar), [EuroSys 2026](https://dl.acm.org/doi/10.1145/3767295.3803580) | AG12 | README và thông tin thư mục, chưa đọc toàn văn |
+| [Compression and Intelligence](https://www.greene.sh/compression-and-intelligence/) | IT10 | |
+| [Yash Gupta · độ khó của đề RL](https://x.com/ygupta1618/status/2123997761251270784) | AG10 | |
+| [Frank Nielsen · video](https://www.youtube.com/watch?v=w6r_jsEBlgU) | IT11 | Chưa xem video; bài dựa trên [bài tổng quan cùng tác giả](https://arxiv.org/abs/1808.08271) |
+| [Nan Jiang · off-policy PG](https://nanjiang.cs.illinois.edu/2026/11/17/off-pg.html) | FN3 | |
+
+Hai liên kết không thành bài học. Bản PDF *Build a Large Language Model* trên dl.tehrandata.org có vẻ là bản đăng lại không phép nên không được tải; khóa dẫn tới [kho mã chính thức](https://github.com/rasbt/LLMs-from-scratch). Bài đăng của 0x0SojalSec chỉ là một lời bình ngắn, không đủ nội dung để dạy.
+
+MoE, diffusion và flow matching dựa trên paper gốc, [giáo trình MIT 6.S184](https://diffusion.csail.mit.edu/2026/) và [The Principles of Diffusion Models](https://arxiv.org/abs/2510.21890). Tên và mã arXiv đã được đối chiếu với trang gốc. Phần lớn paper chỉ được đọc phần tóm tắt và các bảng, công thức được dùng trong bài.
+
+## Ba chương mới · 23/12/2026
+
+27 bài, mỗi bài có ví dụ tính tay, một worksheet Python chạy được, ít nhất một hoạt cảnh riêng, một khối thử tham số, 6 câu quiz, 3 câu Learning Studio và nguồn.
+
+- **Agentic RL · AG1–AG8** (sau A6): POMDP và sáu thành phần, dựng môi trường SQL thật, mặt nạ loss nhiều lượt, khởi động nguội, GiGPO/ArCHer/critic theo lượt, nén ngữ cảnh, rollout bất đồng bộ, gian lận phần thưởng.
+- **RSI · SI1–SI7** (sau AG8): định nghĩa và lịch sử, tự huấn luyện có bộ lọc, model collapse, tự ra đề, agent sửa mã của mình, động lực dài hạn, cách kiểm tra một tuyên bố RSI.
+- **RL mở rộng · R18–R29** (sau R17): khám phá sâu, HER, họ DQN, RL phân phối, V-trace/Retrace, option, nhiều tác tử, inverse RL, lạc quan và regret, bản đồ thuật toán LLM, MaxRL, thực hành trên laptop kèm lộ trình đọc sách.
+
+### Nguồn
+
+Bốn nguồn được đề nghị: [NeatRL](https://www.neatrl.com/agentic-rl), [Weers · RL for LLMs](https://aweers.de/blog/2026/rl-for-llms/), [RL on Apple Silicon](https://bsbarkur.github.io/explainers/rl-on-apple-silicon/) và kệ [Reinforcement Learning for Dummies](https://papercase.dev/c/rl-for-dummies) trên papercase. Sáu tài liệu trên kệ đó (Hugging Face Deep RL, David Silver, Spinning Up, CleanRL, NeatRL, CS285) đều được dẫn trong chương RL mở rộng. Phần còn lại là paper gốc và sách mở: Sutton & Barto, Szepesvári, RL Theory (Agarwal và cộng sự), Bandit Algorithms, Distributional RL, MARL, Murphy, RLHF Book, Algorithms for Decision Making. Mỗi bài liệt kê nguồn riêng ở cuối trang.
+
+Con số lấy từ paper về agentic RL và RSI đã được so với trang gốc khi viết. Các kết quả RL kinh điển chưa được đọc lại toàn văn. Một số paper mới (2026) chưa qua bình duyệt.
+
+## Đợt 22/12/2026
 
 - **14 bài mới** cho những chương còn mỏng: MC2, ST2, LM3, LM4, PE3, PO1, PO2, KD7, CS3, NE3, DS3, SY3, D6 và C2. Mỗi bài có ví dụ tính tay, một worksheet Python chạy được, 6 câu quiz, 3 câu Learning Studio và nguồn.
 - **47 bài cũ được đào sâu** bằng một mục mới với số liệu cụ thể và một câu quiz.
-- **91 hoạt cảnh** đặt vào 373 chỗ, phủ đủ 284 trang nội dung. Mỗi hoạt cảnh có câu hỏi đoán trước, chạy/dừng, lùi/tiến, kéo tới từng bước và ba mức tốc độ. Phần lớn có lựa chọn để so các trường hợp.
+- **Hoạt cảnh** trên mọi trang nội dung, hiện là 148 cảnh đặt vào 456 chỗ. Mỗi hoạt cảnh có câu hỏi đoán trước, chạy/dừng, lùi/tiến, kéo tới từng bước và ba mức tốc độ. Phần lớn có lựa chọn để so các trường hợp.
 - **Quét tham số** trong mọi khối “Thử để hiểu” có thanh kéo: chọn một tham số, xem cả đường cong, rồi đưa giá trị vừa chọn về phần thí nghiệm.
 
 Hoạt cảnh không tự chạy. Nếu hệ điều hành đặt giảm chuyển động, các bước hiện ngay mà không có chuyển động.
 
 ## Số đếm
 
-286 mục điều hướng, 284 trang nội dung, 282 bài có quiz, 338 ví dụ Python nhúng, 28 GPU scripts, 217 lab độc lập, 298 khối tương tác. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
+343 mục điều hướng, 341 trang nội dung, 339 bài có quiz, 395 ví dụ Python nhúng, 28 GPU scripts, 274 lab độc lập, 355 khối tương tác. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
 
 ## Sửa ở đâu
 
 | Muốn sửa | File |
 |---|---|
-| Nội dung và metadata bài mới | `curriculum_data/enrichment_v5/lessons.md`, `lessons.json` |
+| Nội dung và metadata bài mới | `curriculum_data/enrichment_v5/`: `lessons`, `agentic_rl`, `self_improvement`, `rl_extended`, `moe`, `diffusion_flow`, `field_notes`, mỗi tên một cặp `.md` và `.json` |
 | Mục đào sâu và câu quiz đi kèm | `expansions.md`, `expansion_quiz.json` trong cùng thư mục |
 | Bài nào dùng hoạt cảnh nào | `curriculum_data/enrichment_v5/animations.txt` |
 | Hoạt cảnh, bộ phát, quét tham số | `source_and_tests/animation_scenes_v5.js`, `.css` |
@@ -27,15 +77,15 @@ Thêm hoạt cảnh: viết `S.ten_canh = {t, q, a, ctl, make}` rồi gán ít n
 
 ## Đã kiểm tra
 
-- Toàn bộ pytest, gồm KaTeX thật qua `--live-assets`; render 284 trang ở desktop 1366px và mobile 390px.
+- Toàn bộ pytest, gồm KaTeX thật qua `--live-assets`; render 341 trang ở desktop 1366px và mobile 390px.
 - Vẽ mọi hoạt cảnh với mọi lựa chọn ở mọi bước; quét mọi tham số số học của 66 mô hình.
-- 14 worksheet và `labs/enrichment_v5/expansion_checks.py` khẳng định các số trong bài.
+- 71 worksheet và `labs/enrichment_v5/expansion_checks.py` khẳng định các số trong bài.
 
 ## Giới hạn
 
 - Số liệu trong hoạt cảnh và ví dụ là dữ liệu nhỏ tự đặt để giải thích cơ chế, không phải kết quả đo trên mô hình thật.
 - Chưa huấn luyện mô hình, chưa chạy GPU scripts, chưa thử với người học.
-- Các paper được dẫn chưa được đọc lại toàn văn trong đợt này. Hãy đối chiếu nguồn trước khi trích dẫn trong nghiên cứu.
+- Các paper được dẫn trong đợt 22/12 chưa được đọc lại toàn văn. Hãy đối chiếu nguồn trước khi trích dẫn trong nghiên cứu.
 
 ## Hai lỗi có sẵn đã sửa
 

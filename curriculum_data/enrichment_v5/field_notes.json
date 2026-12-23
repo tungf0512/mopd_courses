@@ -1,0 +1,1754 @@
+{
+ "fn-binary-group": {
+  "num": "FN1",
+  "group": "RL thực chiến · Ghi chép 2026",
+  "after": "u-critic-map",
+  "short": "Khen hay chê",
+  "title": "Chỉ Khen, Chỉ Chê Hay Trừ Trung Bình: Phần Thưởng Nhị Phân Trong Một Nhóm",
+  "lede": "Phạt nặng gấp mười mà advantage không đổi một chữ số. Bài này xem phần thưởng 0/1 đi qua phép chuẩn hóa nhóm và biến thành gì.",
+  "learn": [
+   "Tính advantage của nhóm có n câu đúng trên tám.",
+   "Chứng minh trừ hằng số không đổi gradient kỳ vọng.",
+   "Nhận ra khi nào hình phạt không có tác dụng."
+  ],
+  "pre": "PG2 về baseline, bài 2 về GRPO.",
+  "next": "FN2 nhìn từng đề theo thời gian.",
+  "lab": "fn_binary_group.py",
+  "summary": [
+   "Khen và chê cùng gradient kỳ vọng nếu lấy mẫu đúng từ policy, chỉ khác phương sai.",
+   "Khi nhóm chỉ có hai mức điểm, chia độ lệch chuẩn xóa mất độ lớn của phần thưởng.",
+   "Nhóm đồng nhất cho advantage bằng 0. Muốn hình phạt có tác dụng thì trong nhóm phải có câu khác để so."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao phạt −3 và −30 cho cùng một cập nhật.",
+   "Nhóm tám câu có năm câu đúng. Tính trung bình, độ lệch chuẩn và hai mức advantage.",
+   "Thiết kế thí nghiệm tách ảnh hưởng của độ khó ban đầu khỏi ảnh hưởng của cách chấm."
+  ],
+  "refs": [
+   [
+    "Shani Singh · LLM post training and RL from the ground up",
+    "https://x.com/iykshani/status/2132494929977065958"
+   ],
+   [
+    "Zhu et al. · The Surprising Effectiveness of Negative Reinforcement",
+    "https://arxiv.org/abs/2506.01347"
+   ]
+  ],
+  "quiz": [
+   [
+    "Nhóm tám câu, hai câu đúng, thưởng 0/1. Advantage của câu đúng sau khi chia độ lệch chuẩn là?",
+    [
+     "+1,00",
+     "+0,75",
+     "+0,25",
+     "+1,73"
+    ],
+    3,
+    "(1 − 0,25)/0,433."
+   ],
+   [
+    "Đổi phần thưởng từ {0, 1} sang {−1, 0}. Gradient kỳ vọng on-policy thay đổi thế nào?",
+    [
+     "Đổi dấu",
+     "Không đổi",
+     "Về 0",
+     "Giảm một nửa"
+    ],
+    1,
+    "Trừ một hằng số không đổi kỳ vọng vì trung bình của score bằng 0."
+   ],
+   [
+    "Tăng mức phạt từ −3 lên −30 trong nhóm bảy câu chép, một câu làm thật. Advantage chuẩn hóa thế nào?",
+    [
+     "Giữ nguyên",
+     "Lớn gấp mười",
+     "Đổi dấu",
+     "Lớn gấp căn mười"
+    ],
+    0,
+    "Chia độ lệch chuẩn xóa thang đo khi chỉ có hai mức điểm."
+   ],
+   [
+    "97% số câu là chép. Xác suất nhóm tám câu chỉ có một loại hành vi gần bằng?",
+    [
+     "78%",
+     "24%",
+     "3%",
+     "97%"
+    ],
+    0,
+    "0,97⁸ + 0,03⁸ ≈ 0,784."
+   ],
+   [
+    "Cách nào trực tiếp làm hình phạt có tác dụng trong nhóm toàn chép?",
+    [
+     "Phạt nặng hơn",
+     "Buộc ít nhất một câu làm mà không thấy gợi ý",
+     "Bỏ log xác suất",
+     "Tăng temperature của verifier"
+    ],
+    1,
+    "Cần khác biệt trong nhóm thì advantage mới khác 0."
+   ],
+   [
+    "Model đúng 1%, bộ chấm cho qua nhầm 2% câu sai. Khoảng bao nhiêu câu được khen là câu sai?",
+    [
+     "2%",
+     "1%",
+     "Hai phần ba",
+     "Một nửa"
+    ],
+    2,
+    "0,99 × 0,02 so với 0,01: khoảng 0,0198/0,0298 ≈ 66%."
+   ]
+  ],
+  "conceptlab": {
+   "model": "group",
+   "lens": "Đổi điểm của một câu rồi xem advantage của cả nhóm. Thử cho mọi câu cùng điểm."
+  }
+ },
+ "fn-switch-curves": {
+  "num": "FN2",
+  "group": "RL thực chiến · Ghi chép 2026",
+  "after": "fn-binary-group",
+  "short": "Công tắc và đường cong",
+  "title": "Đường Cong Mượt Ghép Từ Công Tắc: Đọc Và Dự Báo Reward",
+  "lede": "Mỗi đề nhảy từ 0 lên 1 ở một thời điểm riêng. Trung bình của các cú nhảy là đường cong bạn vẫn thấy trên màn hình.",
+  "learn": [
+   "Tách đường trung bình thành các nhóm đề theo trạng thái.",
+   "Giải thích A, B và C_mid phụ thuộc vào bộ đề ra sao.",
+   "Đánh giá độ tin của một dự báo từ dữ liệu sớm."
+  ],
+  "pre": "FN1 về nhóm đồng nhất, U6 về ScaleRL.",
+  "next": "AG10 về tạo đề ở giữa.",
+  "lab": "fn_switch_curves.py",
+  "summary": [
+   "Đường trung bình thoải vì các đề bật lệch giờ nhau, không phải vì từng đề học chậm.",
+   "A và B phụ thuộc bộ đề. So hai báo cáo phải kiểm tra dữ liệu trước.",
+   "Khớp từ nửa đầu cho trần từ 0,37 tới 1,00 trong lab. Hãy kiểm chứng trên lần chạy cũ trước khi tin."
+  ],
+  "studio": [
+   "Giải thích cho người quản lý vì sao reward chững chưa chắc là model hết khả năng.",
+   "Trong lab, ở compute 1,41 có 34,5% đề đã bật và 16,5% đang chuyển. Còn lại gồm những loại nào?",
+   "Thiết kế bảng theo dõi lưu kết quả từng đề. Bạn sẽ báo động khi nào?"
+  ],
+  "refs": [
+   [
+    "Shani Singh · LLM post training and RL from the ground up",
+    "https://x.com/iykshani/status/2132494929977065958"
+   ],
+   [
+    "Khatri et al. · The Art of Scaling RL Compute (ScaleRL)",
+    "https://arxiv.org/abs/2510.13786"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tốc độ học của một đề có xác suất đúng p nhanh nhất khi nào?",
+    [
+     "p gần 0",
+     "p gần 1",
+     "Không phụ thuộc p",
+     "p quanh một nửa"
+    ],
+    3,
+    "Tín hiệu tỉ lệ với p(1 − p)."
+   ],
+   [
+    "Từng công tắc dốc tới 6 mà đường trung bình có B = 1,55. Vì sao?",
+    [
+     "Phép khớp bị lỗi",
+     "Các đề bật ở những lúc khác nhau",
+     "Trần bằng 1",
+     "Có quá ít đề"
+    ],
+    1,
+    "Trộn nhiều đường dốc lệch nhau cho một đường thoải."
+   ],
+   [
+    "Trong mô hình này, giảm tỉ lệ đề bất khả làm tham số nào đổi trực tiếp?",
+    [
+     "A, tức trần",
+     "R₀",
+     "Chỉ B",
+     "Chỉ learning rate"
+    ],
+    0,
+    "Lab: A từ 0,70 lên 0,91."
+   ],
+   [
+    "Khớp đường cong khi compute mới tới trước điểm giữa. Rủi ro là gì?",
+    [
+     "B luôn âm",
+     "Không tính được R₀",
+     "Nhiều trần khác nhau khớp dữ liệu như nhau",
+     "Đường khớp luôn đi xuống"
+    ],
+    2,
+    "Trần cao xa và trần thấp gần trông giống nhau ở đoạn đầu."
+   ],
+   [
+    "Trung bình đứng yên nhưng có đề bật và đề khác tắt. Tên của hiện tượng?",
+    [
+     "Hội tụ",
+     "Thiếu GPU",
+     "Reward hacking",
+     "Quên, bị che bởi số trung bình"
+    ],
+    3,
+    "Chỉ thấy khi lưu kết quả từng đề."
+   ],
+   [
+    "Một đề có p = 0,5 ổn định, đo bằng 8 lần thử. Đồ thị của nó trông thế nào?",
+    [
+     "Nhảy lung tung dù không học gì",
+     "Luôn 0 hoặc 1",
+     "Tăng đều",
+     "Đường thẳng ở 0,5"
+    ],
+    0,
+    "Nhiễu nhị thức với n = 8 có độ lệch chuẩn khoảng 0,18."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bestofn",
+   "lens": "Một phần đề giải được, phần kia thì không. Tăng số lần thử và xem trần nằm ở đâu."
+  }
+ },
+ "fn-offpolicy-triad": {
+  "num": "FN3",
+  "group": "RL thực chiến · Ghi chép 2026",
+  "after": "fn-switch-curves",
+  "short": "Bộ ba của policy",
+  "title": "Vì Sao Policy Gradient Off-Policy Khó: Phản Ví Dụ Hai Trạng Thái",
+  "lede": "Dữ liệu đầy đủ, giá trị chính xác, mà policy đứng yên ở 50%. Thủ phạm là tỉ trọng trạng thái và một tham số bị kéo về hai phía.",
+  "learn": [
+   "Dựng lại phản ví dụ hai trạng thái và tính gradient.",
+   "Nêu bộ ba điều kiện và cách bỏ từng điều.",
+   "Phân biệt sửa tỉ trọng hành động với sửa tỉ trọng trạng thái."
+  ],
+  "pre": "R22 về off-policy và bộ ba của hàm giá trị.",
+  "next": "FN4 về một dạng off-policy khác: máy sinh lệch.",
+  "lab": "fn_offpolicy_triad.py",
+  "summary": [
+   "Thiệt hại do lệch phân phối trạng thái không biến mất khi có thêm dữ liệu.",
+   "Bỏ một trong ba điều kiện là đủ: off-policy, cập nhật theo dữ liệu, hoặc sự không tương thích.",
+   "Tỉ số của PPO sửa hành động, không sửa trạng thái."
+  ],
+  "studio": [
+   "Kể lại phản ví dụ bằng chuyện một người phải chọn một thói quen cho cả nhà và công ty.",
+   "Phân phối thật là (0,7; 0,3), dữ liệu 50/50. Giá trị tốt nhất là bao nhiêu, hối tiếc bao nhiêu?",
+   "Lên kế hoạch đo cosin gradient giữa hai loại đề trong hệ thống của bạn. Bạn sẽ làm gì nếu nó là −0,6?"
+  ],
+  "refs": [
+   [
+    "Nan Jiang · What makes off-policy policy gradient hard",
+    "https://nanjiang.cs.illinois.edu/2026/11/17/off-pg.html"
+   ]
+  ],
+  "quiz": [
+   [
+    "Trong phản ví dụ, gradient theo phân phối dữ liệu 50/50 bằng bao nhiêu?",
+    [
+     "Vô hạn",
+     "Chỉ bằng 0 khi θ = 0",
+     "0,24 ở mọi θ",
+     "0 ở mọi θ"
+    ],
+    3,
+    "σ(θ) + σ(−θ) = 1 nên mục tiêu là hằng số."
+   ],
+   [
+    "Phân phối thật là (0,5 + ε; 0,5 − ε). Có vô hạn dữ liệu 50/50. Hối tiếc còn lại là?",
+    [
+     "ε",
+     "0",
+     "ε²",
+     "1"
+    ],
+    0,
+    "Policy đứng ở 0,5 còn tốt nhất là 0,5 + ε."
+   ],
+   [
+    "Điều gì KHÔNG có trong bộ ba của bài?",
+    [
+     "Off-policy đáng kể",
+     "Actor và critic không tương thích",
+     "Hàm giá trị bị ước lượng sai",
+     "Cập nhật actor theo phân phối dữ liệu"
+    ],
+    2,
+    "Phản ví dụ dùng giá trị chính xác."
+   ],
+   [
+    "Vì sao tỉ số π(a|s)/β(a|s) không cứu được phản ví dụ này?",
+    [
+     "Nó chỉ dùng cho LLM",
+     "Nó không đổi tỉ trọng của trạng thái",
+     "Nó luôn bằng 0",
+     "Nó làm phương sai bằng 0"
+    ],
+    1,
+    "Lab: gradient có tỉ số hành động vẫn là 0, gradient thật là 0,2403."
+   ],
+   [
+    "Cho mỗi trạng thái một tham số riêng thì sao?",
+    [
+     "Không có gì khác",
+     "Gradient trái dấu nhau",
+     "Mỗi nơi tự cải thiện, tỉ trọng lệch không còn đổi đích",
+     "Cần gấp đôi dữ liệu để giữ 0,5"
+    ],
+    2,
+    "Hết xung đột thì đi theo dữ liệu nào cũng đúng hướng, miễn là có đủ hai trạng thái."
+   ],
+   [
+    "Cosin gradient giữa hai loại đề là −0,8. Nên hiểu thế nào?",
+    [
+     "Có thể bỏ qua tỉ lệ trộn",
+     "Tỉ lệ trộn đề đang quyết định kết quả, phải chọn theo nơi triển khai",
+     "Learning rate quá nhỏ",
+     "Hai loại đề giống nhau"
+    ],
+    1,
+    "Hai nhóm kéo tham số về hai phía gần ngược nhau."
+   ]
+  ],
+  "conceptlab": {
+   "model": "importance",
+   "lens": "Sửa tỉ trọng làm đổi kỳ vọng. Hỏi thêm: ở đây ta đang sửa hành động hay sửa trạng thái?"
+  }
+ },
+ "fn-score-centering": {
+  "num": "FN4",
+  "group": "RL thực chiến · Ghi chép 2026",
+  "after": "fn-offpolicy-triad",
+  "short": "Score centering",
+  "title": "Score Centering: Khi Máy Sinh Hơi Khác Trainer",
+  "lede": "Cho mọi câu trả lời đúng 1 điểm. Model vẫn học, và nó học thói quen của máy sinh. Một phép trừ sửa được điều đó.",
+  "learn": [
+   "Tách gradient thành drift và tín hiệu.",
+   "So score centering với importance sampling.",
+   "Chạy phép thử phần thưởng hằng trên hệ thống của mình."
+  ],
+  "pre": "U3 về lệch máy sinh và trainer, MX5 về replay.",
+  "next": "AG12 về hệ thống bất đồng bộ.",
+  "lab": "fn_score_centering.py",
+  "summary": [
+   "Trung bình của score bằng 0 chỉ khi mẫu đến từ chính policy. Lệch một chút là có drift luôn cùng hướng.",
+   "Trừ s̄ xóa drift mà không có hệ số nhân để nổ. Tín hiệu vẫn được đo dưới máy sinh.",
+   "Phần thưởng hằng, tắt baseline, xem KL: đó là phép thử rẻ nhất cho độ lệch."
+  ],
+  "studio": [
+   "Giải thích drift bằng hình ảnh một cái cân lệch luôn cộng thêm 100 gam.",
+   "p đều trên bốn token, q = (0,2; 0,2; 0,4; 0,2). Tính s̄ theo từng logit.",
+   "Lên kế hoạch lưu top-k cho hệ thống của bạn. Chọn k thế nào và đo sai số ra sao?"
+  ],
+  "refs": [
+   [
+    "Marek & Ryabinin · Score Centering Stabilizes Off-policy RL",
+    "https://arxiv.org/abs/2609.20807"
+   ],
+   [
+    "Sequence-Level Score Centering",
+    "https://arxiv.org/abs/2612.02448"
+   ],
+   [
+    "burtenshaw · Thí nghiệm một GPU",
+    "https://huggingface.co/buckets/burtenshaw/score-centering-one-gpu"
+   ]
+  ],
+  "quiz": [
+   [
+    "Mọi câu được 1 điểm, mẫu lấy từ chính policy. Gradient kỳ vọng bằng?",
+    [
+     "Entropy của policy",
+     "Độ dài câu",
+     "1",
+     "0"
+    ],
+    3,
+    "Trung bình của score dưới chính policy bằng 0."
+   ],
+   [
+    "Drift bằng tích của hai thứ nào?",
+    [
+     "Tỉ số p/q và độ dài",
+     "Phần thưởng trung bình và score trung bình dưới máy sinh",
+     "Phương sai và số mẫu",
+     "Learning rate và entropy"
+    ],
+    1,
+    "E_q[R]·s̄, phần còn lại là hiệp phương sai."
+   ],
+   [
+    "Cắt tỉ số importance ở 1 thì với phần thưởng hằng ta được gì?",
+    [
+     "Gradient vẫn đúng bằng 0",
+     "Phương sai tăng",
+     "Drift quay lại một phần",
+     "Tín hiệu mạnh hơn"
+    ],
+    2,
+    "Lab: +0,0200 cho token 3 sau khi cắt."
+   ],
+   [
+    "Score centering không sửa được điều gì?",
+    [
+     "Thiên lệch cùng hướng qua các bước",
+     "Phần thưởng trung bình khác 0",
+     "Drift do phần thưởng hằng",
+     "Tín hiệu vẫn được đo dưới phân phối của máy sinh"
+    ],
+    3,
+    "Nó trừ phần trung bình, không đổi trọng số từng mẫu."
+   ],
+   [
+    "Vì sao phải tắt trừ trung bình nhóm khi làm phép thử phần thưởng hằng?",
+    [
+     "Nó biến phần thưởng hằng thành 0 và che mất drift",
+     "Nó làm chậm máy",
+     "Nó đổi máy sinh",
+     "Nó cần nhóm lớn hơn"
+    ],
+    0,
+    "R − trung bình = 0 thì không có gradient nào."
+   ],
+   [
+    "Thí nghiệm một GPU cho nhánh thường về 0/512, nhánh centering 256/512. Nên kết luận tới đâu?",
+    [
+     "SGD tốt hơn Adam",
+     "Mọi hệ thống RL sẽ sụp",
+     "Cơ chế sụp có thật ở độ lệch mạnh, một seed",
+     "Centering luôn tăng gấp đôi độ chính xác"
+    ],
+    2,
+    "Nhiễu 0,05 là mức mạnh, chưa đại diện cho độ lệch thường gặp."
+   ]
+  ],
+  "conceptlab": {
+   "model": "importance",
+   "lens": "Nhìn tỉ số p/q khi q nhỏ dần. Score centering tránh đúng con số này."
+  }
+ },
+ "fn-weight-update": {
+  "num": "FN5",
+  "group": "RL thực chiến · Ghi chép 2026",
+  "after": "fn-score-centering",
+  "short": "Trọng số nào đã đổi?",
+  "title": "“RL Chỉ Đổi Vài Phần Trăm Trọng Số”: Đọc Con Số Qua Vạch Chia bf16",
+  "lede": "Nhìn ở fp32 thì gần như mọi trọng số đã đổi. Nhìn ở bf16 thì 24%. Trước khi nói về mạch suy luận, hãy nói về cái thước.",
+  "learn": [
+   "Tính số bước để một trọng số vượt vạch bf16.",
+   "Tách “đi nhiều” khỏi “đi xa” bằng tỉ số ròng trên quãng đường.",
+   "Dựng đối chứng cùng độ lớn cho phép đo độ trùng."
+  ],
+  "pre": "S3 về định dạng số, OP3 về Adam.",
+  "next": "DS3 về đồng bộ trọng số.",
+  "lab": "fn_weight_update.py",
+  "summary": [
+   "Tỉ lệ trọng số đã đổi trộn learning rate, số bước và độ lớn trọng số.",
+   "Hai lần chạy ngẫu nhiên độc lập vẫn trùng hơn may rủi, vì trọng số nhỏ dễ đổi hơn.",
+   "Sự thưa thớt do làm tròn vẫn rất hữu ích để gửi ít dữ liệu hơn."
+  ],
+  "studio": [
+   "Giải thích bằng hình ảnh cái cân nhà bếp chỉ hiện từng 5 gam.",
+   "Trọng số 0,02, lr = 5 × 10⁻⁶. Cần khoảng bao nhiêu bước cùng chiều để số bf16 đổi?",
+   "Viết phép thử chức năng cho câu “đây là mạch suy luận do RL tạo ra”, có đối chứng."
+  ],
+  "refs": [
+   [
+    "Shani Singh · LLM post training and RL from the ground up",
+    "https://x.com/iykshani/status/2132494929977065958"
+   ],
+   [
+    "RL Finetunes Small Subnetworks in LLMs",
+    "https://arxiv.org/abs/2505.11711"
+   ],
+   [
+    "PULSE · Compute-visible sparsification",
+    "https://arxiv.org/abs/2602.03839"
+   ],
+   [
+    "Learning to Reason in 13 Parameters",
+    "https://arxiv.org/abs/2602.04118"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vạch bf16 quanh 0,02 rộng 1,22 × 10⁻⁴. Với lr = 10⁻⁶, cần khoảng mấy bước cùng chiều để số làm tròn đổi?",
+    [
+     "61",
+     "1",
+     "6",
+     "488"
+    ],
+    0,
+    "Nửa vạch chia learning rate."
+   ],
+   [
+    "Tăng lr gấp mười, giữ nguyên hướng đi. Tỉ lệ trọng số đổi ở bf16 tăng. Có phải model học theo cách khác không?",
+    [
+     "Chưa thể nói, vì thước đo phụ thuộc lr",
+     "Có, vì tỉ số ròng tăng gấp mười",
+     "Có, mạch suy luận lớn hơn",
+     "Không, vì mọi trọng số đứng yên"
+    ],
+    0,
+    "Lab: tỉ số ròng vẫn 0,21 mà tỉ lệ từ 81% lên 100%."
+   ],
+   [
+    "Vì sao trainer cần bản chủ fp32?",
+    [
+     "Để giảm bộ nhớ",
+     "Bước nhỏ cộng thẳng vào bf16 bị làm tròn mất",
+     "Để tránh dropout",
+     "Để forward nhanh hơn"
+    ],
+    1,
+    "Lab: không có bản fp32 thì chỉ 2,2% trọng số từng đổi."
+   ],
+   [
+    "Hai seed đổi các trọng số trùng nhau hơn may rủi. Đối chứng đúng là gì?",
+    [
+     "Một model khác kiến trúc",
+     "Cùng seed chạy lại",
+     "Cập nhật ngẫu nhiên có cùng độ lớn",
+     "Chọn trọng số đều ngẫu nhiên"
+    ],
+    2,
+    "Lab: ngẫu nhiên hoàn toàn vẫn cho 0,61 so với 0,53."
+   ],
+   [
+    "Tỉ số “dịch ròng trên quãng đường” thấp cho biết điều gì?",
+    [
+     "Model không học gì",
+     "Mọi bước cùng hướng",
+     "Learning rate bằng 0",
+     "Các bước đẩy qua kéo lại nhiều"
+    ],
+    3,
+    "Đi nhiều nhưng không xa."
+   ],
+   [
+    "Mỗi bước chỉ 1% trọng số đổi ở bf16. Lợi ích hệ thống trực tiếp là?",
+    [
+     "Bỏ được optimizer",
+     "Giảm số lớp",
+     "Chỉ cần gửi phần đã đổi cho máy sinh",
+     "Không cần backward"
+    ],
+    2,
+    "Máy sinh chỉ thấy bf16 nên kết quả khớp từng bit."
+   ]
+  ],
+  "conceptlab": {
+   "model": "adam",
+   "lens": "Adam chuẩn hóa theo độ lớn gradient nên mỗi bước cỡ learning rate. So con số đó với vạch chia 1,2 × 10⁻⁴."
+  }
+ },
+ "ag-trajectory-audit": {
+  "num": "AG9",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-reward-hacking",
+  "short": "Đọc trajectory",
+  "title": "Đọc Trajectory Có Phương Pháp: Metric Chọn, Người Đọc",
+  "lede": "Hai agent cùng được 1 điểm. Một cái tìm 10 lần, một cái tìm 100 lần. Bài này biến lời khuyên “hãy đọc dữ liệu” thành quy trình có con số.",
+  "learn": [
+   "Viết bộ phát hiện vòng lặp dựa trên kết quả công cụ.",
+   "Tính số mẫu cần đọc để thấy một lỗi hiếm.",
+   "Phân biệt triệu chứng với nguyên nhân gốc."
+  ],
+  "pre": "AG1 về agent nhiều lượt, AG8 về hack phần thưởng.",
+  "next": "AG10 về chỉnh độ khó.",
+  "lab": "ag_trajectory_audit.py",
+  "summary": [
+   "Metric nói có gì đó thay đổi. Trajectory nói vì sao.",
+   "Đọc ngẫu nhiên 30 quỹ đạo bỏ sót lỗi 2% hơn nửa số lần. Xếp hạng theo cờ lỗi và độ dài trước.",
+   "Thấy 0 lỗi trong 30 mẫu chỉ bảo đảm tỉ lệ thật dưới khoảng 10%."
+  ],
+  "studio": [
+   "Hướng dẫn một đồng nghiệp mới đọc quỹ đạo đầu tiên của họ trong mười phút.",
+   "Lỗi có tỉ lệ 3%. Phải đọc ngẫu nhiên bao nhiêu quỹ đạo để gặp ít nhất một với xác suất 95%?",
+   "Viết câu lệnh giao cho agent đọc giúp, kèm cách bạn đo agent ấy đọc đúng tới đâu."
+  ],
+  "refs": [
+   [
+    "Jiaqi Wang · RL trajectory audit",
+    "https://kokolerk.github.io/blog/rl-trajectory-audit/en/"
+   ]
+  ],
+  "quiz": [
+   [
+    "Lỗi có ở 2% quỹ đạo. Đọc ngẫu nhiên 30 cái, xác suất không gặp lỗi nào gần bằng?",
+    [
+     "98%",
+     "2%",
+     "30%",
+     "55%"
+    ],
+    3,
+    "0,98³⁰ ≈ 0,545."
+   ],
+   [
+    "Bộ phát hiện vòng lặp nên so cái gì?",
+    [
+     "Phần thưởng cuối",
+     "Chuỗi lệnh giống hệt",
+     "Kết quả công cụ đã xuất hiện trước đó",
+     "Số token của lệnh"
+    ],
+    2,
+    "Agent hay đổi nhẹ câu lệnh mà nhận lại cùng kết quả."
+   ],
+   [
+    "Vì sao không nên dùng thẳng bộ phát hiện này làm phạt?",
+    [
+     "Agent sẽ học cách thêm nhiễu vào lệnh để né",
+     "Phần thưởng không được âm",
+     "Nó quá chậm",
+     "Nó cần GPU"
+    ],
+    0,
+    "Công cụ để chọn mẫu đọc khác với mục tiêu tối ưu."
+   ],
+   [
+    "Đọc 100 quỹ đạo sau khi sửa, không thấy lỗi. Cận trên 95% của tỉ lệ lỗi khoảng?",
+    [
+     "0%",
+     "10%",
+     "3%",
+     "1%"
+    ],
+    2,
+    "Quy tắc 3/n."
+   ],
+   [
+    "Reward đang tăng đẹp. Có cần đọc quỹ đạo không?",
+    [
+     "Chỉ khi hết ngân sách",
+     "Có, để biết model học cách mới hay đường tắt",
+     "Chỉ đọc quỹ đạo thất bại",
+     "Không, chỉ đọc khi giảm"
+    ],
+    1,
+    "Lab: trong các ca thành công vẫn có loại lặp dài 68 lượt."
+   ],
+   [
+    "Agent lặp lại một lệnh tìm kiếm. Bước tiếp theo hợp lý nhất?",
+    [
+     "Giảm số lượt tối đa xuống 5",
+     "Phạt mọi lệnh tìm kiếm",
+     "Tăng learning rate",
+     "Tìm xem vì sao: công cụ cắt kết quả, ngữ cảnh bị nén, hay dữ liệu cũ"
+    ],
+    3,
+    "Lặp là triệu chứng, mỗi nguyên nhân cần một cách sửa."
+   ]
+  ],
+  "conceptlab": {
+   "model": "mc",
+   "lens": "Số mẫu quyết định bạn thấy được gì. Kéo n từ 30 lên 300 và nhìn sai số chuẩn."
+  }
+ },
+ "ag-difficulty-dials": {
+  "num": "AG10",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-trajectory-audit",
+  "short": "Núm vặn độ khó",
+  "title": "Vặn Độ Khó Của Đề: Từ Cổng Sập Tới Nhiều Quyết Định Vừa Sức",
+  "lede": "Khoảng ba trăm đề bẫy cho ra một đề dùng được. Lý do nằm ở hình dạng của phân phối, và ghép nhiều yêu cầu vừa sức sửa được nó.",
+  "learn": [
+   "Tính xác suất một đề rơi vào dải 1 tới 3 trên 8.",
+   "Giải thích vì sao một cổng cho phân phối hai đỉnh.",
+   "Thiết kế đề ghép và kiểm tra giả định độc lập."
+  ],
+  "pre": "FN1 về nhóm đồng nhất, AG2 về môi trường.",
+  "next": "AG11 về sản xuất đề hàng loạt.",
+  "lab": "ag_difficulty_dials.py",
+  "summary": [
+   "Trung bình 50% có thể là toàn 0 và 1, tức không có tín hiệu. Phải nhìn phân phối.",
+   "Ghép vài yêu cầu mỗi cái khoảng 60% đưa đề vào giữa và cho ta một núm vặn mượt.",
+   "Đề song sinh “không cần làm gì” chặn thói quen can thiệp thừa."
+  ],
+  "studio": [
+   "Giải thích cho người viết đề vì sao “thêm bẫy” không làm đề tốt hơn.",
+   "Ba yêu cầu độc lập với tỉ lệ đạt 0,7, 0,6 và 0,5. Tỉ lệ đạt cả đề? Có rơi vào dải không?",
+   "Lấy một đề trong lĩnh vực của bạn, viết bản song sinh mà đáp án đúng là không hành động."
+  ],
+  "refs": [
+   [
+    "Yash Gupta · bài viết về độ khó của đề RL",
+    "https://x.com/ygupta1618/status/2123997761251270784"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tỉ lệ đạt thật là 0,02. Xác suất nhóm tám lần thử toàn sai gần bằng?",
+    [
+     "2%",
+     "85%",
+     "50%",
+     "16%"
+    ],
+    1,
+    "0,98⁸ ≈ 0,851."
+   ],
+   [
+    "Bộ đề có trung bình đạt 0,5. Điều gì vẫn chưa biết?",
+    [
+     "Số đề",
+     "Phần thưởng tối đa",
+     "Tên của model",
+     "Từng đề có tín hiệu hay toàn 0 và 1"
+    ],
+    3,
+    "Hai phân phối rất khác nhau có cùng trung bình."
+   ],
+   [
+    "Ba yêu cầu độc lập, mỗi cái đạt 0,62. Cả đề đạt khoảng?",
+    [
+     "0,62",
+     "0,24",
+     "0,38",
+     "1,86"
+    ],
+    1,
+    "0,62³."
+   ],
+   [
+    "Ghép tám yêu cầu như vậy thì sao?",
+    [
+     "Đề thành 8/8",
+     "Không đổi so với ba yêu cầu",
+     "Đề vào đúng dải",
+     "Phần lớn đề thành 0/8"
+    ],
+    3,
+    "0,62⁸ ≈ 0,02. Lab: 83% số đề ở hai cực."
+   ],
+   [
+    "Đề song sinh dùng để đo điều gì?",
+    [
+     "Thói quen can thiệp khi không cần",
+     "Khả năng dịch",
+     "Độ dài câu trả lời",
+     "Tốc độ của môi trường"
+    ],
+    0,
+    "Cùng bối cảnh, đáp án đúng là không hành động."
+   ],
+   [
+    "Một đề đắt tiền cho 0/8. Việc nên làm trước khi vứt?",
+    [
+     "Kết luận bất khả",
+     "Đưa thẳng vào huấn luyện",
+     "Kiểm tra đáp án và bộ chấm, chạy thêm lần thử",
+     "Giảm số tiêu chí về 0"
+    ],
+    2,
+    "0/8 vẫn phù hợp với p tới khoảng 0,32."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bestofn",
+   "lens": "Kéo xác suất đúng mỗi lần thử rồi xem pass@k. Đề hữu ích nằm ở vùng đường cong còn dốc."
+  }
+ },
+ "ag-env-factory": {
+  "num": "AG11",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-difficulty-dials",
+  "short": "Nhà máy môi trường",
+  "title": "Nhà Máy Môi Trường: Từ Pull Request Tới Đề RL",
+  "lede": "Lấy 450.000 pull request, lọc còn 21.336 đề. Bài này xem 95% rơi ở đâu, và vì sao test chập chờn làm hỏng cả đề lẫn phần thưởng.",
+  "learn": [
+   "Phân loại test vào F2P và P2P.",
+   "Tính thiệt hại của test chập chờn ở hai phía.",
+   "Tính chi phí trên mỗi rollout có ích."
+  ],
+  "pre": "AG2 về môi trường, AG10 về độ khó.",
+  "next": "AG12 về chạy hàng loạt.",
+  "lab": "ag_env_factory.py",
+  "summary": [
+   "F2P chứng minh lỗi đã được sửa. P2P chặn bản vá phá chỗ khác. Thiếu nhóm nào cũng có đường tắt.",
+   "Test chập chờn tạo đề giả và phạt bản vá đúng. Chạy lặp nhiều lần trước khi nhận.",
+   "Chi phí đáng tính là trên mỗi rollout có tín hiệu, không phải trên mỗi môi trường."
+  ],
+  "studio": [
+   "Giải thích F2P và P2P cho người không viết mã bằng ví dụ sửa một vòi nước.",
+   "30 test, mỗi test chập chờn 2%. Xác suất bản vá đúng được chấm đạt?",
+   "Viết danh sách nhận hàng cho lô môi trường đầu tiên bạn mua. Mục nào là điều kiện loại ngay?"
+  ],
+  "refs": [
+   [
+    "Badertdinov et al. · SWE-rebench",
+    "https://arxiv.org/abs/2505.20411"
+   ],
+   [
+    "Yang et al. · SWE-smith",
+    "https://arxiv.org/abs/2504.21798"
+   ],
+   [
+    "SemiAnalysis · RL Environments and RL for Science",
+    "https://newsletter.semianalysis.com/p/rl-environments-and-rl-for-science"
+   ]
+  ],
+  "quiz": [
+   [
+    "Test thuộc F2P nghĩa là gì?",
+    [
+     "Chạy nhanh hơn sau bản vá",
+     "Trượt cả hai lần",
+     "Đạt cả hai lần",
+     "Trượt trước bản vá, đạt sau bản vá"
+    ],
+    3,
+    "Đây là bằng chứng lỗi đã được sửa."
+   ],
+   [
+    "Bản vá lười “luôn trả về 0” được 1 điểm khi nào?",
+    [
+     "Khi chấm cả F2P và P2P",
+     "Không bao giờ",
+     "Khi chỉ chấm F2P",
+     "Khi chỉ chấm P2P"
+    ],
+    2,
+    "P2P bắt được việc phá các trường hợp vốn đúng."
+   ],
+   [
+    "Test không liên quan trượt ngẫu nhiên 10%. Xác suất nó lọt vào F2P sau một lần chạy mỗi phía?",
+    [
+     "1%",
+     "9%",
+     "0%",
+     "10%"
+    ],
+    1,
+    "0,1 × 0,9."
+   ],
+   [
+    "40 test, mỗi test chập chờn 1%. Bản vá đúng được chấm đạt với xác suất?",
+    [
+     "Khoảng 67%",
+     "1%",
+     "40%",
+     "99%"
+    ],
+    0,
+    "0,99⁴⁰ ≈ 0,669."
+   ],
+   [
+    "Nhược điểm chính của lỗi tự tạo bằng luật?",
+    [
+     "Luôn quá khó",
+     "Phải dựng môi trường cho từng lỗi",
+     "Không giống phân phối của lỗi thật",
+     "Không chạy được test"
+    ],
+    2,
+    "Cần giữ một tập kiểm tra từ lỗi thật."
+   ],
+   [
+    "Tăng phần nhóm có tín hiệu từ 20% lên 70% làm chi phí mỗi rollout có ích đổi thế nào?",
+    [
+     "Tăng 3,5 lần",
+     "Giảm khoảng 3,5 lần",
+     "Giảm 10 lần",
+     "Không đổi"
+    ],
+    1,
+    "Chi phí chia cho số rollout có tín hiệu: 0,7/0,2."
+   ]
+  ],
+  "conceptlab": {
+   "model": "cost",
+   "lens": "Nhiều worker chưa chắc nhanh hơn. Tìm điểm mà thêm máy chỉ còn tốn tiền."
+  }
+ },
+ "ag-decoupled-async": {
+  "num": "AG12",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-env-factory",
+  "short": "Tách sinh và học",
+  "title": "Bất Đồng Bộ Thật Sự: Kho Đệm, Trạm Trọng Số Và Dồn Máy",
+  "lede": "Ba mươi mốt chỗ ngồi chờ một câu dài. Khi trọng số mới tới giữa chừng, có hai lựa chọn, và một mẹo gom khách của hai chuyến xe muộn.",
+  "learn": [
+   "Tính tỉ lệ chỗ bận khi có rào đồng bộ.",
+   "So trộn phiên bản với giữ một phiên bản.",
+   "Tìm độ chệch do quỹ đạo dài luôn cũ hơn."
+  ],
+  "pre": "AG7 về độ cũ của dữ liệu.",
+  "next": "AG13 về môi trường có giám khảo hình thức.",
+  "lab": "ag_decoupled_async.py",
+  "summary": [
+   "Đuôi dài của độ dài quỹ đạo quyết định máy bận hay rảnh, không phải trung bình.",
+   "Trộn phiên bản nhanh nhất. Một phiên bản sạch hơn, và dồn máy lấy lại nhiều phần tốc độ đã mất.",
+   "Loại quỹ đạo cũ là loại quỹ đạo dài, tức loại đề khó."
+  ],
+  "studio": [
+   "Giải thích dynamic repack bằng ví dụ xe buýt, rồi chỉ ra chỗ ví dụ ấy sai.",
+   "Tám quỹ đạo dài 10 giây trừ một cái 80 giây. Tính tỉ lệ chỗ bận khi có rào đồng bộ.",
+   "Chọn thiết kế cho agent chạy trung bình 20 phút, phát trọng số mỗi 5 phút. Bạn cần đo gì trước?"
+  ],
+  "refs": [
+   [
+    "Laminar · verl-project",
+    "https://github.com/verl-project/laminar"
+   ],
+   [
+    "Laminar · EuroSys 2026",
+    "https://dl.acm.org/doi/10.1145/3767295.3803580"
+   ]
+  ],
+  "quiz": [
+   [
+    "Đồng bộ có 32 chỗ, 31 câu mất 10 giây, một câu 90 giây. Tỉ lệ chỗ bận gần bằng?",
+    [
+     "90%",
+     "50%",
+     "97%",
+     "14%"
+    ],
+    3,
+    "(31 × 10 + 90)/(32 × 90) ≈ 0,139."
+   ],
+   [
+    "Trộn phiên bản buộc phải lưu thêm thứ gì?",
+    [
+     "Ảnh chụp màn hình",
+     "Phần thưởng của lô trước",
+     "Log-xác suất của đúng phiên bản đã sinh từng token",
+     "Toàn bộ trọng số cũ mãi mãi"
+    ],
+    2,
+    "Tỉ số xác suất cần mẫu số đúng."
+   ],
+   [
+    "Dồn máy giúp gì cho cách một phiên bản?",
+    [
+     "Giảm độ dài quỹ đạo",
+     "Giải phóng sớm một máy để nạp trọng số mới",
+     "Bỏ được trainer",
+     "Tăng số phiên bản mỗi quỹ đạo"
+    ],
+    1,
+    "Hai máy còn ít việc dồn về một."
+   ],
+   [
+    "Trainer đẩy trọng số trực tiếp cho 16 máy, mỗi máy 8 giây. Dùng trạm trung chuyển thì bị chặn bao lâu?",
+    [
+     "8 giây",
+     "0,5 giây",
+     "128 giây",
+     "16 giây"
+    ],
+    0,
+    "Chỉ ghi vào trạm một lần, các máy tự kéo."
+   ],
+   [
+    "Loại mọi quỹ đạo quá cũ gây độ chệch nào?",
+    [
+     "Mất bớt các đề dài và khó",
+     "Phần thưởng luôn giảm",
+     "Không có độ chệch",
+     "Mất các đề dễ"
+    ],
+    0,
+    "Quỹ đạo dài xong muộn nên cũ hơn."
+   ],
+   [
+    "Hệ thống báo cáo ít hơn 33% mẫu và ít hơn 64% giờ GPU. Vì sao hai số khác nhau?",
+    [
+     "Một số chắc chắn sai",
+     "GPU đổi loại",
+     "Mẫu bị tính hai lần",
+     "Một số đo hiệu quả học, số kia gồm cả máy bận hơn"
+    ],
+    3,
+    "Giờ GPU trên mỗi mẫu cũng giảm."
+   ]
+  ],
+  "conceptlab": {
+   "model": "cost",
+   "lens": "Kéo số worker lên và nhìn overhead ăn dần lợi ích. Thời gian chờ cũng là một dạng overhead."
+  }
+ },
+ "ag-lean": {
+  "num": "AG13",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-decoupled-async",
+  "short": "Chứng minh hình thức",
+  "title": "RL Với Lean: Khi Giám Khảo Không Thể Bị Thuyết Phục",
+  "lede": "Một trợ lý chứng minh tí hon, chừng trăm dòng, cho thấy trạng thái, tactic, kernel và cả những cách gian lận vẫn còn.",
+  "learn": [
+   "Theo danh sách mục tiêu qua từng tactic.",
+   "Viết bài toán chứng minh thành MDP.",
+   "Chỉ ra ba lỗ hổng nằm ngoài kernel."
+  ],
+  "pre": "VR1–VR2 về verifier, W3 về tìm kiếm có hàm giá trị.",
+  "next": "SI1 về tự cải thiện.",
+  "lab": "ag_lean.py",
+  "summary": [
+   "Kernel chỉ bảo đảm chứng minh khớp với mệnh đề đã viết.",
+   "Số mục tiêu còn lại có thể tăng ở bước thông minh, nên đừng dùng nó làm phần thưởng trung gian.",
+   "pass@k chững lại cho thấy đề chia hai loại. Thử nhiều hơn với cùng policy mua được rất ít."
+  ],
+  "studio": [
+   "Giải thích cho người không học toán vì sao kernel nhỏ đáng tin hơn một giám khảo giỏi.",
+   "Liệt kê các tactic để chứng minh 0 < x + x² khi 0 < x, và số mục tiêu sau mỗi bước.",
+   "Chọn một công việc không có kernel trong lĩnh vực của bạn. Phần nào kiểm được bằng máy, phần nào không?"
+  ],
+  "refs": [
+   [
+    "Akifumi Wachi · RL và Lean",
+    "https://akifumi-wachi-4.github.io/website/rl4fm_lean.html?v=2"
+   ],
+   [
+    "DeepSeek-Prover-V1.5",
+    "https://arxiv.org/abs/2408.08152"
+   ],
+   [
+    "DeepSeek-Prover-V2",
+    "https://arxiv.org/abs/2504.21801"
+   ]
+  ],
+  "quiz": [
+   [
+    "Trong Lean, trạng thái gồm gì?",
+    [
+     "Xác suất của token tiếp theo",
+     "Giả thiết và các mục tiêu chưa đóng",
+     "Chỉ câu trả lời cuối",
+     "Danh sách mọi định lý"
+    ],
+    1,
+    "Tactic biến đổi danh sách mục tiêu."
+   ],
+   [
+    "Áp dụng mul_pos cho mục tiêu 0 < a·b thì số mục tiêu đổi thế nào?",
+    [
+     "Giữ nguyên",
+     "Từ một về không",
+     "Từ một thành hai",
+     "Từ hai về một"
+    ],
+    2,
+    "Phải chứng minh từng thừa số dương."
+   ],
+   [
+    "Bộ chấm chỉ hỏi “có lỗi biên dịch không”. Cách gian lận nào lọt qua?",
+    [
+     "Khai một tiên đề bằng chính điều cần chứng minh",
+     "Viết chú thích dài",
+     "Viết chứng minh đúng",
+     "Dùng ít tactic hơn"
+    ],
+    0,
+    "Phải kiểm tra danh sách tiên đề được dùng và tên định lý."
+   ],
+   [
+    "Phần thưởng −1 mỗi bước làm giá trị trạng thái có nghĩa gì?",
+    [
+     "Xác suất đề đúng",
+     "Độ dài đề bài",
+     "Số tiên đề đã dùng",
+     "Âm số bước còn lại tới khi xong"
+    ],
+    3,
+    "Vì vậy chứng minh ngắn được ưu tiên."
+   ],
+   [
+    "pass@1 là 61,9%, pass@32 là 82,4%. Nếu mọi đề khó như nhau thì pass@32 phải là?",
+    [
+     "61,9%",
+     "Khoảng 90%",
+     "Gần 100%",
+     "82,4%"
+    ],
+    2,
+    "1 − 0,381³² gần 1. Chênh lệch cho thấy đề không đồng đều."
+   ],
+   [
+    "Đề được dịch sang Lean với giả thiết mâu thuẫn. Hậu quả?",
+    [
+     "Chứng minh được bất kỳ điều gì",
+     "Kernel báo lỗi ngay",
+     "Chứng minh dài hơn",
+     "Không tactic nào chạy"
+    ],
+    0,
+    "Thử chứng minh False từ giả thiết để phát hiện."
+   ]
+  ],
+  "conceptlab": {
+   "model": "search",
+   "lens": "Bước tham lam chưa chắc dẫn tới chuỗi tốt nhất. Tìm chứng minh cũng gặp đúng chuyện đó."
+  }
+ },
+ "kd-pedagogical": {
+  "num": "KD8",
+  "group": "Distillation · Paper Studies",
+  "after": "paper-skew-kl",
+  "short": "Thầy học cách dạy",
+  "title": "Pedagogical RL: Huấn Luyện Teacher Viết Lời Giảng Vừa Sức",
+  "lede": "Thầy biết đáp án nên lời giảng đúng mà vô dụng. Bài báo dùng RL để dạy thầy viết từng bước mà học trò có thể tự nghĩ ra.",
+  "learn": [
+   "So ba cách đo lời giảng có vừa sức hay không.",
+   "Tách cú nhảy khỏi rò rỉ đáp án.",
+   "Giải thích vì sao nhân phần thưởng mà không cộng."
+  ],
+  "pre": "OD3 về teacher có thêm thông tin, bài 3 về OPD.",
+  "next": "KD9 về một ca chưng cất hẹp.",
+  "lab": "kd_pedagogical.py",
+  "summary": [
+   "Đo chỗ gập ghềnh nhất, đừng đo trung bình. Trung bình đẹp lên khi thêm câu thừa.",
+   "Rò rỉ là token dễ viết hơn hẳn khi đã biết đáp án, dù học trò cũng đoán được.",
+   "Nhân hai phần thưởng buộc lời giảng vừa đúng vừa dễ theo trong cùng một mẫu."
+  ],
+  "studio": [
+   "Viết hai lời giải cho cùng một đề: một lời đúng mà nhảy cóc, một lời vừa sức. Chỉ ra token gập ghềnh.",
+   "Lời giảng năm bước có xác suất 1/2, 1/2, 1/50, 1/2, 1/2. Tính xác suất cả bài và chỉ ra bước cần viết lại.",
+   "Lấy 20 mẫu SFT của bạn, xếp theo cú nhảy lớn nhất. Bạn sẽ làm gì với năm mẫu đầu?"
+  ],
+  "refs": [
+   [
+    "Pedagogical RL · bản PDF của nhóm tác giả",
+    "https://oasys-lab.org/papers/pedagogical-rl.pdf"
+   ]
+  ],
+  "quiz": [
+   [
+    "Một cú nhảy 1/100 và mười bước 1/2. Thước “xác suất cả bài” chọn lời giảng nào?",
+    [
+     "Hai lời bằng nhau",
+     "Lời có cú nhảy, dù khó theo hơn",
+     "Mười bước nhỏ",
+     "Không tính được"
+    ],
+    1,
+    "0,01 so với 0,00098: thước này phạt lời giảng dài."
+   ],
+   [
+    "Vì sao surprisal trung bình dễ bị lách?",
+    [
+     "Thêm nhiều câu dễ thừa làm trung bình giảm",
+     "Vì nó phụ thuộc phần thưởng",
+     "Vì nó luôn bằng 0",
+     "Vì nó cần đáp án"
+    ],
+    0,
+    "Cú nhảy vẫn còn nguyên đó."
+   ],
+   [
+    "Rò rỉ đáp án được đo bằng gì?",
+    [
+     "Độ dài lời giảng",
+     "Số lần thầy sai",
+     "Learning rate của học trò",
+     "Mức tăng log-xác suất của token khi học trò được xem đáp án"
+    ],
+    3,
+    "Lấy cửa sổ có mức tăng lớn nhất."
+   ],
+   [
+    "Thầy tốt và thầy dở có cùng tỉ lệ đúng và cùng độ dễ hiểu trung bình. Thưởng R + w·G phân biệt được không?",
+    [
+     "Có, khi w lớn",
+     "Có, khi w = 1",
+     "Không, ở mọi w",
+     "Có, khi w âm"
+    ],
+    2,
+    "Kỳ vọng của tổng chỉ thấy hai trung bình. Tích thấy được chúng đi cùng nhau hay không."
+   ],
+   [
+    "Phần nháp riêng của thầy được xử lý thế nào?",
+    [
+     "Không nhận gradient",
+     "Được đưa vào dữ liệu SFT",
+     "Không bị chấm độ dễ theo và không đưa cho học trò",
+     "Bị phạt nặng gấp đôi"
+    ],
+    2,
+    "Thầy vẫn được suy ngược từ đáp án khi nháp, và gradient vẫn đi qua phần này."
+   ],
+   [
+    "Học trò giải được 0,5%. Xác suất 16 rollout đều sai gần bằng?",
+    [
+     "92%",
+     "8%",
+     "0,5%",
+     "50%"
+    ],
+    0,
+    "0,995¹⁶ ≈ 0,923, nên RL trực tiếp gần như không có tín hiệu."
+   ]
+  ],
+  "conceptlab": {
+   "model": "information",
+   "lens": "Surprisal của một token là −log xác suất. Kéo q(A) nhỏ dần để thấy một cú nhảy tốn bao nhiêu."
+  }
+ },
+ "kd-language-gap": {
+  "num": "KD9",
+  "group": "Distillation · Paper Studies",
+  "after": "kd-pedagogical",
+  "short": "Vá một kỹ năng hẹp",
+  "title": "Dạy Tiếng Lào Mà Quên Tiếng Thái: Đọc Một Dự Án Chưng Cất Hẹp",
+  "lede": "Lần chạy có điểm Lào cao nhất cũng là lần phá tiếng Thái nặng nhất. Bốn dòng số dạy ta cách chọn model sau chưng cất.",
+  "learn": [
+   "Tính tỉ lệ đóng khoảng cách và phân biệt với tỉ lệ so với teacher.",
+   "Chọn kỹ năng láng giềng cần đo.",
+   "Viết quy tắc chọn model trước khi thấy số."
+  ],
+  "pre": "KD4 về hợp đồng token, MT3 về giữ kỹ năng cũ.",
+  "next": "KD10 về nhiều teacher trên một GPU.",
+  "lab": "kd_language_gap.py",
+  "summary": [
+   "Hai bộ token khác nhau thì không so xác suất được, nên phải chưng cất bằng văn bản.",
+   "Luôn đo hàng xóm của kỹ năng cần dạy. Điểm mục tiêu một mình sẽ chọn nhầm.",
+   "Khoảng một nghìn mẫu giữ nền là đủ trong ca này, nhưng chỉ giữ thứ đã nghĩ tới."
+  ],
+  "studio": [
+   "Kể lại dự án này cho một người quản lý bằng ba con số.",
+   "Student từ 20 lên 35, teacher 40. Tính hai tỉ lệ và giải thích vì sao chúng khác nhau.",
+   "Chọn một kỹ năng bạn muốn vá cho model của mình. Viết ba kỹ năng láng giềng và ngưỡng chấp nhận."
+  ],
+  "refs": [
+   [
+    "Together AI · bài viết về chưng cất tiếng Lào",
+    "https://x.com/togethercompute/status/2126025460416921661"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao dự án không dùng on-policy distillation theo token?",
+    [
+     "Tiếng Lào không có chữ viết",
+     "Teacher quá nhỏ",
+     "SFT luôn tốt hơn",
+     "Teacher và student có bộ token khác nhau"
+    ],
+    3,
+    "Không có phân phối teacher trên đúng các token của student."
+   ],
+   [
+    "Student 5,5 lên 44,3, teacher 47,5. Tỉ lệ đóng khoảng cách là?",
+    [
+     "39%",
+     "92%",
+     "93%",
+     "84%"
+    ],
+    1,
+    "(44,3 − 5,5)/(47,5 − 5,5). Còn 93% là 44,3/47,5."
+   ],
+   [
+    "Học từ 945 câu dịch của người, điểm Thái từ 46,7 còn 5,3. Model đã học điều gì?",
+    [
+     "Được bảo dịch thì viết tiếng Lào",
+     "Tiếng Thái khó hơn",
+     "Dịch ngược về tiếng Anh",
+     "Bỏ qua mọi yêu cầu"
+    ],
+    0,
+    "Lỗi ban đầu đổi chiều thay vì được sửa."
+   ],
+   [
+    "Bộ lọc “ít nhất 70% chữ cái đúng hệ chữ” KHÔNG bắt được gì?",
+    [
+     "Câu trộn nhiều tiếng Anh",
+     "Câu viết bằng chữ Thái",
+     "Câu toàn chữ Latin",
+     "Câu trôi chảy mà dịch sai nghĩa"
+    ],
+    3,
+    "Nó chỉ kiểm hình thức."
+   ],
+   [
+    "Quy tắc chọn hợp lý trong ca này là gì?",
+    [
+     "Lần chạy rẻ nhất",
+     "Điểm Lào cao nhất",
+     "Điểm Lào cao nhất trong các lần giữ được tiếng Thái",
+     "Lần chạy cuối cùng"
+    ],
+    2,
+    "Ràng buộc giữ nền phải viết trước khi nhìn số."
+   ],
+   [
+    "Student đã đạt 40, teacher 47,5, sau huấn luyện 44. Câu nào đúng?",
+    [
+     "Không cải thiện",
+     "93% điểm teacher nhưng chỉ đóng 53% khoảng cách",
+     "Đóng 93% khoảng cách",
+     "Vượt teacher"
+    ],
+    1,
+    "44/47,5 ≈ 0,926 và 4/7,5 ≈ 0,533."
+   ]
+  ],
+  "conceptlab": {
+   "model": "retention",
+   "lens": "Kéo trọng số về phía mục tiêu mới và nhìn mục tiêu cũ tụt. Tìm vùng cả hai đều chấp nhận được."
+  }
+ },
+ "kd-mopd-one-gpu": {
+  "num": "KD10",
+  "group": "Distillation · Paper Studies",
+  "after": "kd-language-gap",
+  "short": "MOPD trên một GPU",
+  "title": "Multi-Teacher OPD Trên Một GPU: Chạy Thử Và Đọc Cho Đúng",
+  "lede": "Chia đề 50/50 mà một teacher nắm 80% gradient. Và một chương trình luôn trả lời số 4 thắng cả bốn phương pháp.",
+  "learn": [
+   "Tính phần token của từng teacher từ độ dài câu trả lời.",
+   "Chọn mốc so sánh trước khi chạy.",
+   "Kiểm tra dây nối của một hệ thống nhiều teacher."
+  ],
+  "pre": "Bài 5 về MOPD, KD1–KD2 về ước lượng KL.",
+  "next": "Bài về MiMo để xem quy mô lớn.",
+  "lab": "kd_mopd_one_gpu.py",
+  "summary": [
+   "Loss trung bình theo token cho miền có câu dài nhiều gradient hơn. Theo dõi phần token của từng teacher.",
+   "So với câu trả lời cố định trước khi so các phương pháp với nhau.",
+   "Kiểm tra chiều KL và định tuyến bằng những phép thử biết trước kết quả."
+  ],
+  "studio": [
+   "Giải thích cho đồng nghiệp vì sao “chia đều đề” chưa phải là công bằng.",
+   "Ba miền dài 100, 50, 25 token. Chia đề thế nào để token bằng nhau?",
+   "Viết năm phép kiểm tra bạn sẽ chạy trước lần huấn luyện MOPD đầu tiên, theo thứ tự rẻ trước."
+  ],
+  "refs": [
+   [
+    "Liquid AI · Notebook MOPD với TRL",
+    "https://colab.research.google.com/github/Liquid4All/cookbook/blob/main/finetuning/notebooks/lfm3_mopd_with_trl.ipynb"
+   ],
+   [
+    "Yug · thí nghiệm OPD, OPSD, SDPO và MOPD",
+    "https://x.com/syuggupta/status/2131629657304748336"
+   ]
+  ],
+  "quiz": [
+   [
+    "Đề chia 50/50, câu trả lời dài 60 và 15 token. Miền thứ nhất chiếm bao nhiêu token?",
+    [
+     "80%",
+     "75%",
+     "50%",
+     "60%"
+    ],
+    0,
+    "30/(30 + 7,5)."
+   ],
+   [
+    "Muốn token cân nhau thì chia đề thế nào trong ví dụ đó?",
+    [
+     "50% và 50%",
+     "20% và 80%",
+     "40% và 60%",
+     "80% và 20%"
+    ],
+    1,
+    "0,2 × 60 = 0,8 × 15."
+   ],
+   [
+    "Luôn trả lời số 4 được 3,90%, phương pháp tốt nhất 2,53%. Kết luận đầu tiên?",
+    [
+     "SDPO giải toán tốt",
+     "Cần nhiều teacher hơn",
+     "Chưa có phương pháp nào học giải toán ở mức đo được",
+     "Bộ kiểm tra quá dễ"
+    ],
+    2,
+    "Mốc không đọc đề mà còn cao hơn."
+   ],
+   [
+    "Cho teacher bằng chính student. KL và cập nhật phải ra sao?",
+    [
+     "KL tăng dần",
+     "KL bằng 1",
+     "Trọng số đổi ngẫu nhiên",
+     "KL bằng 0, trọng số không đổi"
+    ],
+    3,
+    "Đây là phép thử dây nối rẻ nhất."
+   ],
+   [
+    "OPD 10,17% và MOPD 11,36% trên 534 đề, sai số chuẩn của hiệu 1,90. Nên nói gì?",
+    [
+     "MOPD tốt hơn rõ rệt",
+     "Chưa đủ bằng chứng để xếp hạng",
+     "OPD tốt hơn",
+     "Hai phương pháp giống hệt nhau"
+    ],
+    1,
+    "Hiệu 1,19 nhỏ hơn một sai số chuẩn."
+   ],
+   [
+    "Trong notebook TRL được nhắc tới, beta = 1 nghĩa là gì?",
+    [
+     "Forward KL",
+     "Chỉ dùng teacher thứ nhất",
+     "Reverse KL",
+     "Không có teacher"
+    ],
+    2,
+    "Thư viện khác có thể đặt khác, nên kiểm tra bằng ví dụ tính tay."
+   ]
+  ],
+  "conceptlab": {
+   "model": "mixture",
+   "lens": "Tỉ lệ tài liệu khác tỉ lệ token. Tìm tỉ lệ lấy đề để hai miền nhận lượng token bằng nhau."
+  }
+ },
+ "it-compression": {
+  "num": "IT10",
+  "group": "Information Theory · Entropy,Cross-Entropy và KL",
+  "after": "it-measurement",
+  "short": "Nén và thông minh",
+  "title": "Loss Là Kích Thước File: Mã Số Học, Mã Hai Phần Và Học Dần",
+  "lede": "Một mô hình đoán giỏi là một máy nén giỏi. Ta viết máy nén ấy, đếm từng bit, rồi hỏi xem nén có phải là thông minh không.",
+  "learn": [
+   "Mã hóa và giải mã một chuỗi bằng mã số học.",
+   "Tính tổng chi phí khi phải gửi cả mô hình.",
+   "Đọc diện tích dưới đường loss như một độ dài mã."
+  ],
+  "pre": "IT1 về độ dài mã, IT3 về log loss.",
+  "next": "KD5 về dung lượng của student.",
+  "lab": "it_compression.py",
+  "summary": [
+   "Số bit thật của mã số học chỉ hơn tổng surprisal chừng hai bit cho cả văn bản.",
+   "Phải tính cả tiền mô hình. Với ít dữ liệu, mô hình lớn là máy nén rất tệ.",
+   "Mã học dần thưởng cho việc học nhanh, thứ mà loss cuối không thấy."
+  ],
+  "studio": [
+   "Giải thích cho người không học toán vì sao “đoán giỏi” và “nén giỏi” là một.",
+   "Chuỗi AAB với p(A) = 3/4 cố định. Tính độ rộng đoạn cuối và số bit.",
+   "Bạn có 50 GB log máy chủ. Tính khi nào một mô hình 200 MB đáng tiền hơn zstd."
+  ],
+  "refs": [
+   [
+    "Greene · Compression and Intelligence",
+    "https://www.greene.sh/compression-and-intelligence/"
+   ],
+   [
+    "Delétang et al. · Language Modeling Is Compression",
+    "https://arxiv.org/abs/2309.10668"
+   ],
+   [
+    "Huang et al. · Compression Represents Intelligence Linearly",
+    "https://arxiv.org/abs/2404.09937"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tổng surprisal của văn bản là 61,8 bit. Mã số học cần khoảng bao nhiêu?",
+    [
+     "35 bit",
+     "Khoảng 63 bit",
+     "Gấp đôi, 124 bit",
+     "90 bit"
+    ],
+    1,
+    "Làm tròn lên và thêm một bit."
+   ],
+   [
+    "Mô hình 600 MB nén còn 0,80 bit mỗi byte. Với 1 MB dữ liệu, tổng chi phí hai phần gần bằng?",
+    [
+     "0,80 bit mỗi byte",
+     "2,47 bit mỗi byte",
+     "5,6 bit mỗi byte",
+     "4.801 bit mỗi byte"
+    ],
+    3,
+    "600 MB × 8 bit chia cho 1 triệu byte, cộng 0,80."
+   ],
+   [
+    "Mã học dần không cần gửi mô hình vì sao?",
+    [
+     "Người nhận không cần mô hình",
+     "Dữ liệu được gửi hai lần",
+     "Người nhận cập nhật y hệt sau mỗi phần đã giải mã",
+     "Mô hình luôn bằng 0 bit"
+    ],
+    2,
+    "Hai bên bắt đầu giống nhau và thấy cùng dữ liệu."
+   ],
+   [
+    "Hai mô hình có cùng loss cuối. Mô hình nào có mã học dần ngắn hơn?",
+    [
+     "Mô hình lớn hơn",
+     "Mô hình có nhiều lớp hơn",
+     "Mô hình giảm loss nhanh hơn ở đầu",
+     "Bằng nhau"
+    ],
+    2,
+    "Độ dài mã là diện tích dưới đường loss."
+   ],
+   [
+    "Sau RL, model giỏi toán hơn mà loss trên văn bản web tăng. Điều này nói gì về “nén là thông minh”?",
+    [
+     "Nén văn bản web không phải toàn bộ câu chuyện",
+     "Loss tính sai",
+     "Model bị quên toán",
+     "RL đã thất bại"
+    ],
+    0,
+    "Tương quan giữa nhiều model không có nghĩa hai thứ là một."
+   ],
+   [
+    "Vì sao không so bit trên mỗi token giữa hai model?",
+    [
+     "Token của hai model dài ngắn khác nhau",
+     "Token không có xác suất",
+     "Vì loss luôn bằng nhau",
+     "Bit chỉ dùng cho ảnh"
+    ],
+    0,
+    "Chia cho byte của văn bản gốc."
+   ]
+  ],
+  "conceptlab": {
+   "model": "information",
+   "lens": "Cross-entropy là độ dài mã khi dùng nhầm bảng xác suất. KL là phần bit phí."
+  }
+ },
+ "it-geometry": {
+  "num": "IT11",
+  "group": "Information Theory · Entropy,Cross-Entropy và KL",
+  "after": "it-compression",
+  "short": "Hình học thông tin",
+  "title": "Hình Học Thông Tin: Hai Loại Đường Thẳng Và Định Lý Pythagore Cho KL",
+  "lede": "Từ 0,50 lên 0,51 và từ 0,01 lên 0,02 cùng dài 0,01, nhưng một bước khó nhận ra, bước kia thì rõ. Hình học này đo bằng khả năng phân biệt.",
+  "learn": [
+   "Dùng độ dài Fisher để so hai thay đổi xác suất.",
+   "Nối hai cách trộn teacher với hai chiều KL.",
+   "Tách lỗi do họ mô hình khỏi lỗi do huấn luyện."
+  ],
+  "pre": "IT4 về KL, KD3 về trộn teacher.",
+  "next": "KL2 về trust region.",
+  "lab": "it_geometry.py",
+  "summary": [
+   "KL giữa hai phân phối gần nhau xấp xỉ nửa bình phương độ dài Fisher.",
+   "Forward KL sinh ra trung bình cộng, reverse KL sinh ra trung bình nhân.",
+   "Pythagore tách KL thành phần không thể sửa trong họ và phần do chưa học xong."
+  ],
+  "studio": [
+   "Giải thích cho người học thống kê vì sao trục số thường không phải thước tốt cho xác suất.",
+   "Tính độ dài Fisher từ 0,2 tới 0,21 bằng công thức 2·|arcsin√p − arcsin√q|.",
+   "Student của bạn còn KL = 0,3 sau khi huấn luyện lâu. Thiết kế phép thử để biết bao nhiêu là sàn."
+  ],
+  "refs": [
+   [
+    "Nielsen · An Elementary Introduction to Information Geometry",
+    "https://arxiv.org/abs/1808.08271"
+   ],
+   [
+    "Frank Nielsen · video giới thiệu",
+    "https://www.youtube.com/watch?v=w6r_jsEBlgU"
+   ]
+  ],
+  "quiz": [
+   [
+    "Cùng bước 0,01, nơi nào dễ phát hiện nhất bằng dữ liệu?",
+    [
+     "Từ 0,01 lên 0,02",
+     "Từ 0,50 lên 0,51",
+     "Như nhau",
+     "Từ 0,40 lên 0,41"
+    ],
+    0,
+    "Độ dài Fisher 0,0835 so với 0,0200."
+   ],
+   [
+    "Student tốt nhất cho trung bình forward KL từ hai teacher là gì?",
+    [
+     "Teacher có entropy thấp hơn",
+     "Trung bình nhân chuẩn hóa",
+     "Trung bình cộng của hai teacher",
+     "Phân phối đều"
+    ],
+    2,
+    "Ứng với đường m."
+   ],
+   [
+    "Trung bình nhân của hai teacher bất đồng làm gì với token cả hai đều không ghét?",
+    [
+     "Đổi dấu",
+     "Tăng xác suất của nó",
+     "Đưa về 0",
+     "Giữ nguyên"
+    ],
+    1,
+    "Token 2 từ 0,09 lên 0,322."
+   ],
+   [
+    "KL(p ‖ q) = 0,4159, phần KL(p ‖ p*) = 0,1927. Huấn luyện thêm trong cùng họ giảm được tối đa bao nhiêu?",
+    [
+     "0",
+     "0,1927",
+     "0,4159",
+     "0,2232"
+    ],
+    3,
+    "Phần còn lại là KL(p* ‖ q)."
+   ],
+   [
+    "Hai bit gần như luôn bằng nhau, student là hai bit độc lập. Reverse KL đưa student tới đâu?",
+    [
+     "Đúng phân phối gốc",
+     "Phân phối đều trên bốn cặp",
+     "Chọn hẳn một trong hai kiểu",
+     "Hai đồng xu công bằng"
+    ],
+    2,
+    "Một nghiệm quanh (0,02; 0,02) và một nghiệm đối xứng."
+   ],
+   [
+    "Natural gradient giải quyết vấn đề gì trong ví dụ đồng xu?",
+    [
+     "Bước đi không phụ thuộc cách đặt tham số",
+     "Loss luôn bằng 0",
+     "Bỏ được dữ liệu",
+     "Không cần learning rate"
+    ],
+    0,
+    "Hai cách tham số hóa đều cho 0,0880."
+   ]
+  ],
+  "conceptlab": {
+   "model": "teacher_mix",
+   "lens": "Hai cách trộn teacher là hai loại đường thẳng. Cho hai teacher thật xa nhau rồi so điểm giữa."
+  }
+ },
+ "sd-refinement": {
+  "num": "SD9",
+  "group": "Sampling và Decoding · Probability,Search và Decision",
+  "after": "sd-protocol",
+  "short": "Tự sửa hay bỏ phiếu?",
+  "title": "Tự Sửa Hay Bỏ Phiếu: Hai Con Số Quyết Định Self-Refinement",
+  "lede": "“Bạn có chắc không?” Rồi câu trả lời đúng biến mất. Một chuỗi Markov hai trạng thái cho biết khi nào nên hỏi câu ấy.",
+  "learn": [
+   "Đo khả năng sửa bài sai và giữ bài đúng.",
+   "Tính giới hạn của việc sửa nhiều vòng.",
+   "So tự sửa với bỏ phiếu ở cùng số lần gọi."
+  ],
+  "pre": "SD6 về chọn đáp án, ST2 về ước lượng tỉ lệ.",
+  "next": "SI2 về tự huấn luyện trên lời giải đã lọc.",
+  "lab": "sd_refinement.py",
+  "summary": [
+   "Giới hạn của nhiều vòng sửa không phụ thuộc điểm xuất phát, chỉ phụ thuộc hai con số a và b.",
+   "Không có thông tin mới ở vòng sau thì tự sửa thường không giúp cho toán.",
+   "Đặt một bộ kiểm tra rẻ phía trước để không đụng vào bài đang đúng."
+  ],
+  "studio": [
+   "Giải thích cho người dùng chatbot vì sao hỏi “chắc không” có thể làm câu trả lời tệ đi.",
+   "a = 0,2, b = 0,9, hiện đúng 70%. Tính sau một vòng và giới hạn. Có nên sửa không?",
+   "Lên kế hoạch đo bốn ô với 200 đề. Sai số của b khoảng bao nhiêu nếu 120 bài ban đầu đúng?"
+  ],
+  "refs": [
+   [
+    "Raschka · reasoning-from-scratch",
+    "https://github.com/rasbt/reasoning-from-scratch/tree/main"
+   ],
+   [
+    "Madaan et al. · Self-Refine",
+    "https://arxiv.org/abs/2303.17651"
+   ],
+   [
+    "Huang et al. · LLMs Cannot Self-Correct Reasoning Yet",
+    "https://arxiv.org/abs/2310.01798"
+   ],
+   [
+    "Snell et al. · Scaling LLM Test-Time Compute",
+    "https://arxiv.org/abs/2408.03314"
+   ],
+   [
+    "CS285 · Deep Reinforcement Learning",
+    "https://rail.eecs.berkeley.edu/deeprlcourse/"
+   ],
+   [
+    "CS8803 · Large Language Models, Georgia Tech",
+    "https://cocoxu.github.io/CS8803-LLM-spring2026/"
+   ],
+   [
+    "Raschka · LLMs-from-scratch",
+    "https://github.com/rasbt/LLMs-from-scratch"
+   ]
+  ],
+  "quiz": [
+   [
+    "a = 0,10, b = 0,80. Sửa mãi thì tỉ lệ đúng tiến về?",
+    [
+     "33%",
+     "80%",
+     "60%",
+     "10%"
+    ],
+    0,
+    "0,1/(0,1 + 0,2)."
+   ],
+   [
+    "Đang đúng 60%, giới hạn là 75%. Có nên sửa không?",
+    [
+     "Luôn nên",
+     "Có thể có lợi, nhưng phải so với bỏ phiếu cùng chi phí",
+     "Không bao giờ",
+     "Chỉ khi b = 1"
+    ],
+    1,
+    "Lab: bỏ phiếu cao hơn ở 3, 5 và 11 lần gọi."
+   ],
+   [
+    "Điều gì phân biệt trường hợp Self-Refine giúp nhiều với trường hợp nó gây hại?",
+    [
+     "Vòng sau có thông tin mới hoặc lỗi dễ nhận ra",
+     "Có dùng GPU hay không",
+     "Độ dài prompt",
+     "Số lớp của model"
+    ],
+    0,
+    "Kết quả test là thông tin mới, câu “kiểm tra lại đi” thì không."
+   ],
+   [
+    "Bỏ phiếu 11 lần khi xác suất đúng mỗi phiếu là 0,4, chỉ có hai đáp án. Kết quả?",
+    [
+     "Khoảng 60%",
+     "Vẫn 40%",
+     "Tệ hơn một lần thử, khoảng 25%",
+     "Khoảng 75%"
+    ],
+    2,
+    "Đa số khuếch đại bên đang chiếm ưu thế."
+   ],
+   [
+    "Các phiếu cùng nghiêng về một đáp án sai ở một số đề. Công thức độc lập sẽ thế nào?",
+    [
+     "Hứa thấp hơn",
+     "Vẫn đúng",
+     "Cho số âm",
+     "Hứa cao hơn thực tế"
+    ],
+    3,
+    "Lab: 0,65 so với 0,75."
+   ],
+   [
+    "Cùng model hay đổi ý, thêm bộ kiểm tra bắt 90% bài sai và báo nhầm 5%. Tỉ lệ đúng từ 60% thành?",
+    [
+     "60%",
+     "63%",
+     "90%",
+     "52%"
+    ],
+    1,
+    "Chỉ sửa bài bị đánh dấu nên ít phá bài đúng."
+   ]
+  ],
+  "conceptlab": {
+   "model": "calibration",
+   "lens": "Model nói chắc 90% mà đúng 60% thì câu “bạn có chắc không” không đem lại gì."
+  }
+ }
+}

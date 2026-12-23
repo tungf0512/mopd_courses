@@ -1,0 +1,1434 @@
+{
+ "rl-exploration": {
+  "num": "R18",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-constraints-risk",
+  "short": "Khám phá sâu · RND",
+  "title": "Khám Phá Sâu: Đếm, Tò Mò & Random Network Distillation",
+  "lede": "Phải đúng mười bước liên tiếp mới thấy phần thưởng. Thử bừa cần cả nghìn lần, thưởng cho điều mới lạ chỉ cần vài lần.",
+  "learn": [
+   "Tính cơ hội tới đích của thử ngẫu nhiên và so với thưởng theo số đếm.",
+   "Giải thích RND như một bộ đếm mềm.",
+   "Phân biệt chưa biết với vốn ngẫu nhiên qua bẫy tivi nhiễu."
+  ],
+  "pre": "R5 về bandit, R8 về Q-learning.",
+  "next": "R19 về học từ thất bại, R26 về lạc quan có chứng minh.",
+  "lab": "rl_exploration.py",
+  "summary": [
+   "Phần thưởng khám phá chỉ có ích khi được lan ngược qua Bellman như phần thưởng thật.",
+   "RND đo độ quen bằng sai số đoán một mạng ngẫu nhiên cố định.",
+   "Sai số đoán tương lai không giảm ở nơi vốn ngẫu nhiên, nên agent dễ bị kẹt ở đó."
+  ],
+  "studio": [
+   "Giải thích bẫy tivi nhiễu cho một người bạn không học kỹ thuật.",
+   "Tính hai cách: xác suất bấm bừa tới ô 15, và số lần ghé để β/√n xuống dưới 0,1 khi β = 0,5.",
+   "Thiết kế thước đo độ mới cho lời giải toán của LLM mà không đếm token."
+  ],
+  "refs": [
+   [
+    "Burda et al. · Random Network Distillation",
+    "https://arxiv.org/abs/1810.12894"
+   ],
+   [
+    "Bellemare et al. · Count-based exploration",
+    "https://arxiv.org/abs/1606.01868"
+   ],
+   [
+    "Pathak et al. · Curiosity-driven exploration",
+    "https://arxiv.org/abs/1705.05363"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ],
+   [
+    "Murphy · Reinforcement Learning: An Overview",
+    "https://arxiv.org/abs/2412.05265"
+   ]
+  ],
+  "quiz": [
+   [
+    "Mười bước, mỗi bước hai nút, phải đúng hết. Bấm bừa tới đích với xác suất?",
+    [
+     "1/512",
+     "1/20",
+     "1/1024",
+     "1/100"
+    ],
+    2,
+    "(1/2)¹⁰."
+   ],
+   [
+    "Vì sao bonus dùng 1/√n?",
+    [
+     "Để bonus không bao giờ giảm",
+     "Nó theo sai số của trung bình sau n lần đo",
+     "Để phần thưởng thật bằng 0",
+     "Vì n luôn là số chính phương"
+    ],
+    1,
+    "Phần cộng thêm bằng mức \"có thể tốt hơn ta tưởng\"."
+   ],
+   [
+    "RND thưởng dựa trên sai số đoán cái gì?",
+    [
+     "Khung hình tiếp theo",
+     "Đầu ra của một mạng ngẫu nhiên cố định",
+     "Hành động của người",
+     "Phần thưởng thật"
+    ],
+    1,
+    "Mục tiêu cố định nên học đủ là đoán đúng."
+   ],
+   [
+    "Agent thưởng theo sai số đoán khung hình kế tiếp gặp tivi phát nhiễu. Nó sẽ?",
+    [
+     "Bỏ đi ngay",
+     "Không nhận thưởng nào",
+     "Học đoán đúng rồi đi",
+     "Đứng xem mãi vì sai số không giảm"
+    ],
+    3,
+    "Nhiễu của thế giới không học hết được."
+   ],
+   [
+    "Mỗi lần ghé nhân sai số đoán với 0,8. Sau 10 lần, bình phương sai số còn?",
+    [
+     "Khoảng 1%",
+     "Khoảng 11%",
+     "Đúng 0",
+     "Khoảng 80%"
+    ],
+    0,
+    "0,8²⁰ ≈ 0,0115."
+   ],
+   [
+    "Khi báo cáo kết quả cuối, phần thưởng khám phá nên?",
+    [
+     "Tắt đi, chỉ tính phần thưởng thật",
+     "Cộng vào điểm",
+     "Thay cho phần thưởng thật",
+     "Nhân đôi"
+    ],
+    0,
+    "Ta quan tâm nhiệm vụ, không phải độ mới."
+   ]
+  ],
+  "conceptlab": {
+   "model": "retention",
+   "lens": "Độ mới lạ giảm sau mỗi lần ghé, giống đường quên chạy ngược. Xem sai số còn lại sau vài lần gặp."
+  }
+ },
+ "rl-goals-hindsight": {
+  "num": "R19",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-exploration",
+  "short": "Mục tiêu · HER",
+  "title": "Hindsight Experience Replay: Biến Thất Bại Thành Ví Dụ Đúng",
+  "lede": "Sút trượt góc trái nhưng trúng góc phải. HER đổi mục tiêu trong bộ nhớ để mỗi lần chạy đều dạy được điều gì đó.",
+  "learn": [
+   "Viết value và phần thưởng có mục tiêu làm đầu vào.",
+   "Giải thích khi nào đổi mục tiêu vẫn hợp lệ.",
+   "Tính độ lệch của HER khi môi trường ngẫu nhiên."
+  ],
+  "pre": "R8 về off-policy, R9 về replay.",
+  "next": "R20 về họ DQN, AG4 về khởi động nguội.",
+  "lab": "rl_goals_hindsight.py",
+  "summary": [
+   "HER dùng lại cùng bộ (s, a, s′) với mục tiêu khác, chỉ tính lại phần thưởng.",
+   "Cần thuật toán off-policy và phần thưởng tính được cho mọi mục tiêu.",
+   "Khi kết quả phụ thuộc may rủi, chọn mục tiêu sau khi nhìn kết quả làm ước lượng lạc quan quá mức."
+  ],
+  "studio": [
+   "Giải thích HER bằng ví dụ học ném phi tiêu.",
+   "Đếm số mục tiêu của bài lật bit với n = 10, 20, 30 rồi nói vì sao agent thường bó tay.",
+   "Tìm một việc của LLM có thể viết lại đề cho khớp kết quả, và một việc không thể."
+  ],
+  "refs": [
+   [
+    "Andrychowicz et al. · Hindsight Experience Replay",
+    "https://arxiv.org/abs/1707.01495"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ],
+   [
+    "Murphy · Reinforcement Learning: An Overview",
+    "https://arxiv.org/abs/2412.05265"
+   ],
+   [
+    "Hugging Face · Deep RL Course",
+    "https://huggingface.co/learn/deep-rl-course/unit0/introduction"
+   ]
+  ],
+  "quiz": [
+   [
+    "HER thay đổi phần nào của một chuyển trạng thái đã lưu?",
+    [
+     "Hành động",
+     "Mục tiêu và phần thưởng",
+     "Mọi thứ",
+     "Trạng thái kế tiếp"
+    ],
+    1,
+    "Động lực của môi trường không đổi."
+   ],
+   [
+    "Vì sao PPO không dùng thẳng được HER?",
+    [
+     "PPO không dùng mạng nơ-ron",
+     "Hành động không do policy với mục tiêu mới chọn",
+     "PPO cần mục tiêu ngẫu nhiên",
+     "PPO không có phần thưởng"
+    ],
+    1,
+    "HER cần học off-policy."
+   ],
+   [
+    "Bài lật bit với n = 40 có bao nhiêu mục tiêu?",
+    [
+     "Hơn một nghìn tỉ",
+     "Khoảng một triệu",
+     "40",
+     "1.600"
+    ],
+    0,
+    "2⁴⁰ ≈ 1,1 × 10¹²."
+   ],
+   [
+    "Cửa mở 10% số lần. Chỉ nhìn mẫu gắn lại mục tiêu \"phòng bên kia\" thì ước lượng thành công là?",
+    [
+     "1,00",
+     "0,90",
+     "0,10",
+     "0,50"
+    ],
+    0,
+    "Mục tiêu đó chỉ được gắn khi cửa đã mở."
+   ],
+   [
+    "Điều kiện nào về phần thưởng là bắt buộc?",
+    [
+     "Do người chấm",
+     "Luôn dương",
+     "Tính lại được cho mục tiêu bất kỳ mà không chạy lại",
+     "Chỉ có ở bước đầu"
+    ],
+    2,
+    "Nếu không tính lại được thì không gắn mục tiêu mới được."
+   ],
+   [
+    "Có thể đổi đề toán thành đề khác theo đáp số sai rồi học không?",
+    [
+     "Có, luôn hợp lệ",
+     "Có, nếu bỏ phần thưởng",
+     "Có, nếu đáp số là số nguyên",
+     "Không, vì các bước suy luận ở giữa vẫn sai"
+    ],
+    3,
+    "HER chỉ cứu hành động đúng với một mục tiêu khác."
+   ]
+  ],
+  "conceptlab": {
+   "model": "td",
+   "lens": "Mục tiêu gắn lại cho một phần thưởng khác 0, và backup TD bắt đầu có thứ để lan."
+  }
+ },
+ "rl-dqn-family": {
+  "num": "R20",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-goals-hindsight",
+  "short": "Dueling · PER · Rainbow",
+  "title": "Họ DQN: Dueling, Prioritized Replay, n-step & Rainbow",
+  "lede": "Rainbow ghép sáu cải tiến của DQN. Tính tay ba mảnh để thấy mỗi mảnh chữa đúng một chỗ yếu.",
+  "learn": [
+   "Tách Q thành V và A sao cho duy nhất.",
+   "Tính xác suất chọn và trọng số của prioritized replay.",
+   "Nêu cái lợi và cái giá của n-step."
+  ],
+  "pre": "R9 về DQN và Double DQN, R7 về n-step.",
+  "next": "R21 về RL phân phối, R22 về hiệu chỉnh off-policy.",
+  "lab": "rl_dqn_family.py",
+  "summary": [
+   "Dueling chia thông tin về trạng thái cho mọi hành động, kể cả hành động chưa thử.",
+   "Prioritized replay cần trọng số để trung bình không bị lệch.",
+   "n-step đưa tin nhanh hơn, đổi lại phương sai lớn hơn và có độ lệch off-policy."
+  ],
+  "studio": [
+   "Giải thích dueling bằng ví dụ chọn món trong một quán ngon.",
+   "Tính lại xác suất PER với α = 1 và α = 0 cho bốn TD error 4, 1, 1, 0.",
+   "Lập kế hoạch gỡ từng mảnh của Rainbow trên một game nhỏ với năm seed."
+  ],
+  "refs": [
+   [
+    "Hessel et al. · Rainbow",
+    "https://arxiv.org/abs/1710.02298"
+   ],
+   [
+    "Wang et al. · Dueling Network",
+    "https://arxiv.org/abs/1511.06581"
+   ],
+   [
+    "Schaul et al. · Prioritized Experience Replay",
+    "https://arxiv.org/abs/1511.05952"
+   ],
+   [
+    "CleanRL · cài đặt một file",
+    "https://github.com/vwxyzjn/cleanrl"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao phải trừ trung bình của A trong dueling?",
+    [
+     "Để Q luôn dương",
+     "Để cách tách V và A là duy nhất",
+     "Để giảm số tham số",
+     "Để bỏ target network"
+    ],
+    1,
+    "Không trừ thì V và A có thể trôi ngược chiều nhau."
+   ],
+   [
+    "Ba hành động có Q = 10, một mẫu nâng hành động đầu. Hai hành động chưa thử thay đổi thế nào trong dueling?",
+    [
+     "Về 0",
+     "Giữ nguyên",
+     "Tăng nhẹ vì V tăng",
+     "Giảm mạnh"
+    ],
+    2,
+    "10 → 10,267 trong code."
+   ],
+   [
+    "PER chọn mẫu theo TD error. Bỏ trọng số hiệu chỉnh thì?",
+    [
+     "Bộ nhớ đầy nhanh hơn",
+     "Trung bình cập nhật bị lệch",
+     "Không có gì đổi",
+     "Mọi mẫu được chọn đều nhau"
+    ],
+    1,
+    "Kỳ vọng không còn theo tần suất của môi trường."
+   ],
+   [
+    "Hành lang 12 ô, dùng 3-step. Cần mấy lượt quét để tin về tới ô đầu?",
+    [
+     "4",
+     "36",
+     "12",
+     "3"
+    ],
+    0,
+    "12/3."
+   ],
+   [
+    "Độ lệch off-policy của n-step đến từ đâu?",
+    [
+     "γ quá nhỏ",
+     "Bộ nhớ quá lớn",
+     "Phần thưởng bị cắt",
+     "n hành động ở giữa do policy cũ chọn"
+    ],
+    3,
+    "Return đó là của policy cũ."
+   ],
+   [
+    "Rainbow gỡ Dueling mà điểm trung vị ít đổi. Kết luận nào đúng?",
+    [
+     "Dueling làm hỏng DQN",
+     "Dueling luôn vô dụng",
+     "Rainbow không cần replay",
+     "Dueling ít thêm lợi ích khi đã có các mảnh còn lại"
+    ],
+    3,
+    "Kết quả gỡ bỏ luôn có điều kiện."
+   ]
+  ],
+  "conceptlab": {
+   "model": "doubleq",
+   "lens": "Double Q là một trong sáu mảnh. Xem phép max đẩy ước lượng lên bao nhiêu."
+  }
+ },
+ "rl-distributional": {
+  "num": "R21",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-dqn-family",
+  "short": "RL phân phối · C51",
+  "title": "Distributional RL: Học Cả Hình Dạng Của Return",
+  "lede": "Chắc chắn 5 điểm và may rủi 0 hoặc 10 có cùng trung bình. Học phân phối thì thấy được sự khác nhau.",
+  "learn": [
+   "Viết Bellman cho biến ngẫu nhiên Z.",
+   "Chiếu tay một phân phối lên lưới của C51.",
+   "Tính CVaR và nói giới hạn của nó."
+  ],
+  "pre": "R20 về họ DQN, R17 về rủi ro.",
+  "next": "R22 về hiệu chỉnh off-policy, U8 về critic cho LLM.",
+  "lab": "rl_distributional.py",
+  "summary": [
+   "Backup phân phối gồm co theo γ, dời theo r, và trộn theo xác suất chuyển.",
+   "C51 cố định vị trí rồi học xác suất. Hồi quy phân vị cố định xác suất rồi học vị trí.",
+   "Phân phối này là may rủi của môi trường, không phải mức thiếu hiểu biết của model."
+  ],
+  "studio": [
+   "Giải thích vì sao trung bình 5 chưa đủ để chọn đường đi học.",
+   "Chiếu tay khối lượng ở 1,3 lên lưới 0–4 rồi kiểm tra trung bình.",
+   "Viết báo cáo điểm của một agent LLM bằng phân phối trên các đề thay cho một trung bình."
+  ],
+  "refs": [
+   [
+    "Bellemare et al. · C51",
+    "https://arxiv.org/abs/1707.06887"
+   ],
+   [
+    "Dabney et al. · QR-DQN",
+    "https://arxiv.org/abs/1710.10044"
+   ],
+   [
+    "Bellemare, Dabney & Rowland · sách Distributional RL",
+    "https://www.distributional-rl.org/"
+   ],
+   [
+    "Murphy · Reinforcement Learning: An Overview",
+    "https://arxiv.org/abs/2412.05265"
+   ]
+  ],
+  "quiz": [
+   [
+    "Phân phối cũ 0 và 4, mỗi bên 0,5. r = 0,5, γ = 0,5. Hai điểm mới nằm ở đâu?",
+    [
+     "0,5 và 2,5",
+     "1 và 3",
+     "0 và 4",
+     "0,5 và 4,5"
+    ],
+    0,
+    "0,5 + 0,5 × 0 và 0,5 + 0,5 × 4."
+   ],
+   [
+    "Phép chiếu C51 giữ nguyên đại lượng nào khi mọi điểm nằm trong lưới?",
+    [
+     "Số điểm có xác suất khác 0",
+     "Phương sai",
+     "Giá trị lớn nhất",
+     "Trung bình"
+    ],
+    3,
+    "Chia tuyến tính cho hai mắt lưới kề nhau."
+   ],
+   [
+    "QR-DQN học gì?",
+    [
+     "Xác suất tại các điểm cố định",
+     "Vị trí của các phân vị",
+     "Độ lệch chuẩn",
+     "Chỉ trung bình"
+    ],
+    1,
+    "Xác suất được cố định, vị trí được học."
+   ],
+   [
+    "Phương án may rủi 0 hoặc 10. CVaR 20% là?",
+    [
+     "10",
+     "2",
+     "0",
+     "5"
+    ],
+    2,
+    "20% kết cục tệ nhất đều là 0."
+   ],
+   [
+    "Một trạng thái chưa từng gặp có phân phối dự đoán rất hẹp. Điều đó nói lên?",
+    [
+     "Model chắc chắn đúng",
+     "Phần thưởng bằng 0",
+     "Môi trường tất định",
+     "Không nói gì về độ tin cậy của dự đoán"
+    ],
+    3,
+    "Phân phối return không đo thiếu hiểu biết."
+   ],
+   [
+    "Lưới C51 dừng ở 10 mà return thật tới 100. Hậu quả?",
+    [
+     "Trung bình vẫn đúng",
+     "Khối lượng dồn vào mép lưới",
+     "Model tự mở rộng lưới",
+     "Loss bằng 0"
+    ],
+    1,
+    "Khoảng lưới là siêu tham số quan trọng."
+   ]
+  ],
+  "conceptlab": {
+   "model": "risk",
+   "lens": "Hai phương án cùng trung bình nhưng khác đuôi. Đổi mức rủi ro và xem lựa chọn."
+  }
+ },
+ "rl-offpolicy": {
+  "num": "R22",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-distributional",
+  "short": "V-trace · Retrace",
+  "title": "Học Từ Dữ Liệu Của Policy Khác: Importance Sampling, V-trace & Retrace",
+  "lede": "Công thức đúng tuyệt đối cho sai số khổng lồ. Bài này đi từ nhân dồn tỉ số tới cắt tỉ số có chủ ý.",
+  "learn": [
+   "Tính mức nổ của tích các tỉ số theo độ dài.",
+   "Tách vai trò của ρ̄ và c̄ trong V-trace.",
+   "Nói đúng policy nào đang được đánh giá khi cắt."
+  ],
+  "pre": "MC2 về importance sampling, R7 về λ-return.",
+  "next": "R23 về option, AG7 về dữ liệu cũ.",
+  "lab": "rl_offpolicy_correction.py",
+  "summary": [
+   "Tích tỉ số không lệch nhưng phương sai tăng theo hàm mũ của độ dài.",
+   "c̄ đổi tốc độ lan tin, ρ̄ đổi policy được đánh giá.",
+   "Xấp xỉ hàm, bootstrap và off-policy cùng lúc có thể làm value phân kỳ."
+  ],
+  "studio": [
+   "Giải thích vì sao vài mẫu gánh cả trung bình, bằng ví dụ khảo sát dân số.",
+   "Tính policy hiệu dụng khi ρ̄ = 1,2 với π = (0,9; 0,1), μ = (0,5; 0,5).",
+   "Thiết kế bảng theo dõi cho hệ RL bất đồng bộ của LLM: đo gì theo độ cũ của dữ liệu."
+  ],
+  "refs": [
+   [
+    "Espeholt et al. · IMPALA và V-trace",
+    "https://arxiv.org/abs/1802.01561"
+   ],
+   [
+    "Munos et al. · Retrace(λ)",
+    "https://arxiv.org/abs/1606.02647"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ],
+   [
+    "Szepesvári · Algorithms for Reinforcement Learning",
+    "https://sites.ualberta.ca/~szepesva/RLBook.html"
+   ]
+  ],
+  "quiz": [
+   [
+    "E[ρ²] mỗi bước bằng 1,64. Qua 10 bước độc lập thành?",
+    [
+     "Khoảng 19.800",
+     "1,64",
+     "Khoảng 141",
+     "16,4"
+    ],
+    2,
+    "1,64¹⁰."
+   ],
+   [
+    "Phần thưởng ở bước 3 cần những tỉ số nào?",
+    [
+     "Chỉ bước 3",
+     "Mọi bước trong quỹ đạo",
+     "Các bước sau bước 3",
+     "Từ đầu tới bước 3"
+    ],
+    3,
+    "Hành động về sau không ảnh hưởng phần thưởng đã nhận."
+   ],
+   [
+    "Trong V-trace, mức cắt nào đổi điểm hội tụ?",
+    [
+     "c̄",
+     "Cả hai như nhau",
+     "γ",
+     "ρ̄"
+    ],
+    3,
+    "c̄ chỉ đổi tin tức đi ngược xa bao nhiêu."
+   ],
+   [
+    "π = (0,9; 0,1), μ = (0,5; 0,5), ρ̄ = 1. Ta đang đánh giá policy nào?",
+    [
+     "(0,833; 0,167)",
+     "(0,714; 0,286)",
+     "(0,9; 0,1)",
+     "(0,5; 0,5)"
+    ],
+    0,
+    "min(0,5; 0,9) và min(0,5; 0,1), rồi chuẩn hóa."
+   ],
+   [
+    "Ba thành phần của deadly triad là?",
+    [
+     "Xấp xỉ hàm, bootstrap, off-policy",
+     "Replay, target network, ε-greedy",
+     "Actor, critic, reward",
+     "Clip, entropy, KL"
+    ],
+    0,
+    "Đủ cả ba thì value có thể phân kỳ."
+   ],
+   [
+    "ESS thấp vì dữ liệu cũ. Việc nên thử đầu tiên?",
+    [
+     "Tăng learning rate",
+     "Giảm độ trễ của dữ liệu",
+     "Tăng tỉ số cắt lên vô hạn",
+     "Bỏ log-prob đã lưu"
+    ],
+    1,
+    "Sửa nguồn lệch tốt hơn chữa bằng công thức."
+   ]
+  ],
+  "conceptlab": {
+   "model": "importance",
+   "lens": "Kéo hai policy ra xa nhau và xem ESS giảm nhanh thế nào."
+  }
+ },
+ "rl-options": {
+  "num": "R23",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-offpolicy",
+  "short": "RL phân cấp · Option",
+  "title": "Option & Semi-MDP: Lập Kế Hoạch Bằng Hành Vi Dài",
+  "lede": "Không ai lên kế hoạch đi sân bay bằng từng thớ cơ. Option cho agent những bước đi dài, và Bellman phải biết chúng dài bao nhiêu.",
+  "learn": [
+   "Viết Bellman cho option có độ dài k.",
+   "Tính lỗi khi quên thời gian đã trôi.",
+   "Nhận ra hai kiểu sụp của option tự học."
+  ],
+  "pre": "R6 về value iteration, R7 về n-step.",
+  "next": "R24 về nhiều tác tử, U16 và U17 về gom hành động.",
+  "lab": "rl_options.py",
+  "summary": [
+   "Option gồm chỗ bắt đầu, policy bên trong và điều kiện dừng. Hành động thường là option một bước.",
+   "Chiết khấu phải là γᵏ. Dùng γ một lần làm option dài trông quá hấp dẫn.",
+   "Option tự học dễ sụp về dài một bước, hoặc một option làm hết mọi việc."
+  ],
+  "studio": [
+   "Giải thích option bằng việc nấu một bữa ăn.",
+   "Tính lại hai option trong bài với γ = 0,95. Lựa chọn có đổi không?",
+   "Vẽ phân cấp token, lượt, mục tiêu con cho agent của bạn. Ghi ai quyết định lúc dừng ở mỗi tầng."
+  ],
+  "refs": [
+   [
+    "Sutton, Precup & Singh · Between MDPs and semi-MDPs",
+    "https://people.cs.umass.edu/~barto/courses/cs687/Sutton-Precup-Singh-AIJ99.pdf"
+   ],
+   [
+    "Bacon et al. · Option-Critic",
+    "https://arxiv.org/abs/1609.05140"
+   ],
+   [
+    "Zhou et al. · ArCHer",
+    "https://arxiv.org/abs/2402.19446"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ]
+  ],
+  "quiz": [
+   [
+    "Option chạy 5 bước, tới chỗ đáng giá 10, γ = 0,9. Giá trị là?",
+    [
+     "5,905",
+     "10",
+     "4,5",
+     "9,0"
+    ],
+    0,
+    "0,9⁵ × 10."
+   ],
+   [
+    "Quên thời gian, chỉ chiết khấu một lần. Agent nghiêng về?",
+    [
+     "Option ngắn",
+     "Option ngẫu nhiên",
+     "Option dài",
+     "Không option nào"
+    ],
+    2,
+    "Option dài thoát được phần chiết khấu đáng phải chịu."
+   ],
+   [
+    "Xác suất dừng mỗi bước 0,2. Độ dài trung bình của option là?",
+    [
+     "0,2 bước",
+     "20 bước",
+     "5 bước",
+     "2 bước"
+    ],
+    2,
+    "1/0,2."
+   ],
+   [
+    "Vì sao option tự học hay co về một bước?",
+    [
+     "Vì γ bằng 0",
+     "Chọn lại ở mỗi bước không bao giờ tệ hơn về lý thuyết",
+     "Vì mạng quá lớn",
+     "Vì phần thưởng âm"
+    ],
+    1,
+    "Không có gì trong phần thưởng yêu cầu option dài."
+   ],
+   [
+    "Hành lang 60 ô, có thêm option 10 ô. Cần bao nhiêu lượt quét?",
+    [
+     "10",
+     "600",
+     "60",
+     "6"
+    ],
+    3,
+    "Tin đi mỗi lượt 10 ô."
+   ],
+   [
+    "Giao việc cho agent con tương ứng với gì trong khung này?",
+    [
+     "Tính lại γ",
+     "Chọn một option",
+     "Đổi hàm phần thưởng",
+     "Bỏ trạng thái ẩn"
+    ],
+    1,
+    "Agent con có policy riêng và điều kiện dừng."
+   ]
+  ],
+  "conceptlab": {
+   "model": "rtg",
+   "lens": "Phần thưởng còn lại theo thời gian. Bỏ qua k bước tức là bỏ qua k lần chiết khấu."
+  }
+ },
+ "rl-multi-agent": {
+  "num": "R24",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-options",
+  "short": "Nhiều tác tử · Tự chơi",
+  "title": "Nhiều Tác Tử: Cân Bằng, Tự Chơi Và Vòng Lặp Oẳn Tù Tì",
+  "lede": "Mỗi bản thắng bản trước 100%, nhưng đấu với cả nhóm thì luôn 50%. Tiến bộ phải hỏi: tốt hơn ai?",
+  "learn": [
+   "Nhận ra vòng lặp khi tự chơi.",
+   "Tính mức bị khai thác của một chiến lược.",
+   "Giải thích huấn luyện chung và chạy riêng."
+  ],
+  "pre": "R8 về control, W3 về tìm kiếm cây.",
+  "next": "R25 về suy ngược phần thưởng, SI4 về tự ra đề.",
+  "lab": "rl_multi_agent.py",
+  "summary": [
+   "Khi mọi agent cùng học, môi trường của mỗi agent không còn đứng yên.",
+   "Tỉ lệ thắng bản trước có thể luôn 100% mà không có tiến bộ nào.",
+   "Đáp lại trung bình lịch sử giúp hội tụ trong trò chơi hai người tổng bằng 0, không bảo đảm ở trò chơi khác."
+  ],
+  "studio": [
+   "Giải thích cân bằng Nash bằng chuyện hai quán cà phê đặt giá.",
+   "Tính mức bị khai thác của chiến lược (0,5; 0,3; 0,2) trong oẳn tù tì.",
+   "Thiết kế một nhóm đối thủ đóng băng để đo một cặp model tấn công và phòng thủ."
+  ],
+  "refs": [
+   [
+    "Albrecht, Christianos & Schäfer · sách MARL",
+    "https://www.marl-book.com/"
+   ],
+   [
+    "Silver et al. · AlphaZero",
+    "https://arxiv.org/abs/1712.01815"
+   ],
+   [
+    "David Silver · Bài giảng RL",
+    "https://davidstarsilver.wordpress.com/teaching/"
+   ],
+   [
+    "Murphy · Reinforcement Learning: An Overview",
+    "https://arxiv.org/abs/2412.05265"
+   ]
+  ],
+  "quiz": [
+   [
+    "Đáp trả tốt nhất cho chiến lược luôn ra búa là?",
+    [
+     "Luôn ra kéo",
+     "Ra đều 1/3",
+     "Luôn ra búa",
+     "Luôn ra bao"
+    ],
+    3,
+    "Bao thắng búa."
+   ],
+   [
+    "Mỗi bản thắng bản trước 100% nhưng thắng cả nhóm 50%. Nên hiểu là?",
+    [
+     "Lỗi tính điểm",
+     "Nhóm đối thủ quá yếu",
+     "Đang chạy vòng, chưa tiến bộ",
+     "Tiến bộ rất nhanh"
+    ],
+    2,
+    "Quan hệ thắng thua là vòng tròn."
+   ],
+   [
+    "Cân bằng của oẳn tù tì là gì?",
+    [
+     "Búa và bao, mỗi thứ 1/2",
+     "Bắt chước đối thủ",
+     "Luôn ra búa",
+     "Mỗi lựa chọn 1/3"
+    ],
+    3,
+    "Khi đó không ai khai thác được."
+   ],
+   [
+    "Trong fictitious play, thứ gì hội tụ ở trò chơi hai người tổng bằng 0?",
+    [
+     "Tỉ lệ thắng bản trước",
+     "Trung bình lịch sử chiến lược",
+     "Learning rate",
+     "Chiến lược mới nhất"
+    ],
+    1,
+    "Bản mới nhất vẫn nhảy qua lại."
+   ],
+   [
+    "Cân bằng của bài toán tù nhân cho thấy điều gì?",
+    [
+     "Cân bằng có thể tệ cho cả hai bên",
+     "Không có cân bằng",
+     "Hợp tác luôn tự xuất hiện",
+     "Cân bằng luôn tối ưu cho cả nhóm"
+    ],
+    0,
+    "Tổng 2 thay vì 6."
+   ],
+   [
+    "Critic chung khi huấn luyện, actor riêng khi chạy giúp gì?",
+    [
+     "Mỗi agent không cần quan sát",
+     "Critic thấy đủ nên môi trường không còn đổi khó hiểu",
+     "Bỏ được phần thưởng",
+     "Actor thấy mọi thứ khi chạy"
+    ],
+    1,
+    "Actor vẫn chỉ dùng phần quan sát của mình."
+   ]
+  ],
+  "conceptlab": {
+   "model": "interaction",
+   "lens": "Lợi ích của một lựa chọn phụ thuộc lựa chọn của bên kia. Thử đổi cả hai."
+  }
+ },
+ "rl-inverse": {
+  "num": "R25",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-multi-agent",
+  "short": "Suy ngược phần thưởng",
+  "title": "Inverse RL, MaxEnt & GAIL: Đoán Mục Đích Từ Hành Vi",
+  "lede": "Một người hay đi vòng qua công viên. Từ các lần đi, ta tính được công viên đáng giá khoảng năm phút với họ.",
+  "learn": [
+   "Giải thích vì sao phần thưởng không suy ra được duy nhất.",
+   "Khớp MaxEnt IRL trên bốn con đường.",
+   "So BC, DAgger, GAIL và reward model."
+  ],
+  "pre": "O2 về behavior cloning, HF2 về reward model.",
+  "next": "R26 về lý thuyết, W5 về embodied AI.",
+  "lab": "rl_inverse.py",
+  "summary": [
+   "IRL đi từ hành vi tới phần thưởng, và luôn cần nguyên tắc để chọn trong vô số đáp án.",
+   "MaxEnt khớp trung bình đặc trưng, không khớp từng hành vi.",
+   "Phần thưởng học được chỉ đáng tin quanh vùng có mẫu."
+  ],
+  "studio": [
+   "Giải thích IRL qua việc đoán sở thích của một người bạn khi xem họ gọi món.",
+   "Tự suy gradient của log-likelihood trong MaxEnt IRL.",
+   "Đề xuất một đặc trưng mới để model không còn gán 3% cho đường kẹt xe, rồi nêu cách kiểm tra."
+  ],
+  "refs": [
+   [
+    "Ziebart et al. · Maximum Entropy IRL",
+    "https://cdn.aaai.org/AAAI/2008/AAAI08-227.pdf"
+   ],
+   [
+    "Ho & Ermon · GAIL",
+    "https://arxiv.org/abs/1606.03476"
+   ],
+   [
+    "Wulfmeier et al. · Deep MaxEnt IRL",
+    "https://arxiv.org/abs/1507.04888"
+   ],
+   [
+    "Ross et al. · DAgger",
+    "https://arxiv.org/abs/1011.0686"
+   ],
+   [
+    "Murphy · Reinforcement Learning: An Overview",
+    "https://arxiv.org/abs/2412.05265"
+   ]
+  ],
+  "quiz": [
+   [
+    "Cộng cùng một hằng số vào phần thưởng của mọi con đường thì lựa chọn?",
+    [
+     "Không đổi",
+     "Nghiêng về đường ngắn",
+     "Nghiêng về đường dài",
+     "Trở thành đều nhau"
+    ],
+    0,
+    "Vì vậy phần thưởng không xác định duy nhất."
+   ],
+   [
+    "Gradient của MaxEnt IRL là hiệu của hai đại lượng nào?",
+    [
+     "Phần thưởng thật và phần thưởng đoán",
+     "Loss của actor và critic",
+     "Hai learning rate",
+     "Đặc trưng trung bình của người và của model"
+    ],
+    3,
+    "Bằng nhau thì dừng."
+   ],
+   [
+    "θ mỗi phút −0,275, θ công viên +1,397. Công viên đáng giá khoảng?",
+    [
+     "12,2 phút",
+     "0,2 phút",
+     "5,1 phút",
+     "1,4 phút"
+    ],
+    2,
+    "1,397/0,275."
+   ],
+   [
+    "Người không bao giờ đi đường kẹt xe nhưng model cho 3%. Vì sao?",
+    [
+     "Vì dữ liệu bị sai",
+     "MaxEnt chỉ khớp trung bình đặc trưng",
+     "Vì đường đó ngắn nhất",
+     "Vì softmax phải bằng 0"
+    ],
+    1,
+    "Muốn sửa thì thêm đặc trưng."
+   ],
+   [
+    "Trong GAIL, khi agent khớp hoàn toàn với người thì D* bằng?",
+    [
+     "0",
+     "0,95",
+     "0,5",
+     "1"
+    ],
+    2,
+    "Không còn phân biệt được."
+   ],
+   [
+    "Khác biệt chính của GAIL so với BC?",
+    [
+     "Không cần mẫu của người",
+     "Dùng các trạng thái agent tự đi tới",
+     "Không cần mạng nơ-ron",
+     "Không cần môi trường"
+    ],
+    1,
+    "Nhờ vậy nó học được cách quay lại khi lệch."
+   ]
+  ],
+  "conceptlab": {
+   "model": "softmax",
+   "lens": "MaxEnt IRL là một softmax trên điểm của các con đường. Đổi điểm và xem xác suất."
+  }
+ },
+ "rl-optimism": {
+  "num": "R26",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-inverse",
+  "short": "Lạc quan · Regret",
+  "title": "Lý Thuyết RL Cho Người Thực Hành: Lạc Quan, Regret & Bổ Đề Mô Phỏng",
+  "lede": "Ổ khóa tám vòng: bấm bừa cần 256 lần, lạc quan có trí nhớ cần nhiều nhất 9. Ba công cụ lý thuyết giải thích khoảng cách đó.",
+  "learn": [
+   "Định nghĩa regret cho bài toán nhiều bước.",
+   "Giải thích vì sao lạc quan tự sửa sai còn bi quan thì không.",
+   "Ước lượng sai lệch của kế hoạch theo sai số mô hình và độ dài."
+  ],
+  "pre": "R5 về UCB, R18 về khám phá sâu.",
+  "next": "R27 về bản đồ thuật toán LLM, O3 về bi quan.",
+  "lab": "rl_optimism_regret.py",
+  "summary": [
+   "Lạc quan dẫn agent tới đúng chỗ có dữ liệu để sửa ước lượng.",
+   "Khi không được thử thêm, phải đổi sang bi quan như trong offline RL.",
+   "Sai số mô hình nhỏ ở mỗi bước gây sai lệch theo bình phương độ dài."
+  ],
+  "studio": [
+   "Giải thích lạc quan có kiểm chứng bằng việc thử quán ăn mới.",
+   "Tính sai lệch cho ε = 0,002, H = 50 theo bổ đề mô phỏng.",
+   "Đưa một thuật toán khám phá vào ổ khóa số với H = 4, 6, 8, 10 và vẽ số lần thử."
+  ],
+  "refs": [
+   [
+    "Agarwal, Jiang, Kakade & Sun · RL: Theory and Algorithms",
+    "https://rltheorybook.github.io/"
+   ],
+   [
+    "Azar et al. · Minimax Regret Bounds (UCBVI)",
+    "https://arxiv.org/abs/1703.05449"
+   ],
+   [
+    "Lattimore & Szepesvári · Bandit Algorithms",
+    "https://tor-lattimore.com/downloads/book/book.pdf"
+   ],
+   [
+    "Szepesvári · Algorithms for Reinforcement Learning",
+    "https://sites.ualberta.ca/~szepesva/RLBook.html"
+   ]
+  ],
+  "quiz": [
+   [
+    "Ổ khóa 8 bước, mỗi bước 2 nút. Bấm bừa mở được với xác suất?",
+    [
+     "1/64",
+     "1/256",
+     "1/16",
+     "1/9"
+    ],
+    1,
+    "(1/2)⁸."
+   ],
+   [
+    "Regret chia số episode tiến về 0. Điều đó nghĩa là?",
+    [
+     "Agent dần đạt mức của policy tối ưu",
+     "Agent chọn ngẫu nhiên",
+     "Phần thưởng bằng 0",
+     "Agent ngừng học"
+    ],
+    0,
+    "Mức mất trung bình mỗi episode biến mất."
+   ],
+   [
+    "Vì sao lạc quan sai tự sửa được?",
+    [
+     "Nó bỏ qua dữ liệu mới",
+     "Nó giảm γ",
+     "Nó làm agent đứng yên",
+     "Nó dẫn agent tới chỗ có dữ liệu để sửa"
+    ],
+    3,
+    "Bi quan sai thì agent tránh chỗ đó mãi."
+   ],
+   [
+    "Vì sao offline RL lại dùng bi quan?",
+    [
+     "Vì không có value",
+     "Vì phần thưởng âm",
+     "Không được thử thêm nên lạc quan sai không bao giờ được sửa",
+     "Vì dữ liệu luôn tốt"
+    ],
+    2,
+    "Cùng sự thiếu hiểu biết, khác quyền thử."
+   ],
+   [
+    "ε giữ nguyên, H tăng 10 lần. Sai lệch kế hoạch tăng khoảng?",
+    [
+     "10 lần",
+     "√10 lần",
+     "Không đổi",
+     "100 lần"
+    ],
+    3,
+    "Cận theo H²."
+   ],
+   [
+    "Cận dạng bảng nói gì về LLM?",
+    [
+     "Chứng minh LLM hội tụ",
+     "Cho nguyên tắc, không cho số mẫu cần dùng",
+     "Cho biết đúng số mẫu cần",
+     "Không liên quan chút nào"
+    ],
+    1,
+    "Số trạng thái văn bản quá lớn để cận có nghĩa."
+   ]
+  ],
+  "conceptlab": {
+   "model": "model_bias",
+   "lens": "Kéo dài horizon và xem sai số nhỏ của mô hình lớn lên thế nào."
+  }
+ },
+ "rl-llm-algorithms": {
+  "num": "R27",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-optimism",
+  "short": "Bản đồ thuật toán LLM",
+  "title": "Từ REINFORCE Tới DPPO: Một Công Thức, Bốn Núm Vặn",
+  "lede": "Mười thuật toán trông như mười ý tưởng. Đặt lên cùng tám câu trả lời, chúng khác nhau ở bốn chỗ.",
+  "learn": [
+   "Điền bốn ô: mốc, điều kiện qua, trọng số, mẫu số.",
+   "Tính trọng số của năm thuật toán trên cùng một nhóm.",
+   "Dự đoán token nào bị PPO, DAPO, CISPO, DPPO chặn."
+  ],
+  "pre": "3 về GRPO, U1 và U2, PG3.",
+  "next": "R28 về MaxRL, R29 về thực hành trên máy cá nhân.",
+  "lab": "rl_llm_algorithms.py",
+  "summary": [
+   "Chọn mốc so sánh tức là chọn đề nào được học nhiều nhất.",
+   "PPO nhìn tỉ số, DPPO nhìn mức đổi của xác suất. Hai cách trái nhau ở token hiếm.",
+   "Nhiều khác biệt giữa các bản cài đặt nằm ở mẫu số, không nằm ở tên thuật toán."
+  ],
+  "studio": [
+   "Giải thích bốn núm vặn cho người chỉ biết REINFORCE.",
+   "Tính trọng số GRPO và RLOO khi 2 trong 8 câu đúng.",
+   "Chọn một paper RL cho LLM mới. Điền bốn ô và nói phần nào thật sự mới."
+  ],
+  "refs": [
+   [
+    "Weers · State of RL for reasoning LLMs",
+    "https://aweers.de/blog/2026/rl-for-llms/"
+   ],
+   [
+    "Shao et al. · DeepSeekMath và GRPO",
+    "https://arxiv.org/abs/2402.03300"
+   ],
+   [
+    "Qi et al. · DPPO",
+    "https://arxiv.org/abs/2602.04879"
+   ],
+   [
+    "Schulman et al. · TRPO",
+    "https://proceedings.mlr.press/v37/schulman15.html"
+   ],
+   [
+    "Huang et al. · Chi tiết cài đặt PPO",
+    "https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/"
+   ],
+   [
+    "Lambert · RLHF Book",
+    "https://rlhfbook.com/"
+   ]
+  ],
+  "quiz": [
+   [
+    "1 trong 8 câu đúng. GRPO cho câu đúng trọng số khoảng?",
+    [
+     "+7,00",
+     "+2,65",
+     "+0,88",
+     "+1,00"
+    ],
+    1,
+    "(1 − 0,125)/0,331."
+   ],
+   [
+    "7 trong 8 câu đúng. Thuật toán nào phạt câu sai mạnh nhất?",
+    [
+     "Dr. GRPO",
+     "REINFORCE không mốc",
+     "RLOO",
+     "GRPO"
+    ],
+    3,
+    "−2,65 so với −0,88, −1 và 0."
+   ],
+   [
+    "Token hiếm đi từ 0,01 lên 0,03. PPO và DPPO xử lý ra sao?",
+    [
+     "PPO chặn, DPPO cho qua",
+     "PPO cho qua, DPPO chặn",
+     "Cả hai chặn",
+     "Cả hai cho qua"
+    ],
+    0,
+    "Tỉ số 3 rất lớn nhưng xác suất chỉ đổi 0,02."
+   ],
+   [
+    "CISPO xử lý token có ratio lớn thế nào?",
+    [
+     "Đảo dấu gradient",
+     "Bỏ hẳn gradient",
+     "Vẫn cho học với trọng số bị cắt",
+     "Nhân thêm entropy"
+    ],
+    2,
+    "Trọng số được cắt và tách khỏi đồ thị tính gradient."
+   ],
+   [
+    "Chia theo từng câu trước rồi trung bình các câu làm gì?",
+    [
+     "Token của câu dài nhẹ hơn",
+     "Mọi token nặng như nhau",
+     "Bỏ các câu ngắn",
+     "Câu dài chiếm nhiều phần hơn"
+    ],
+    0,
+    "Mỗi câu có một phiếu."
+   ],
+   [
+    "Một paper cùng bốn ô với GRPO nhưng điểm cao hơn. Nghi vấn hợp lý?",
+    [
+     "GRPO luôn sai",
+     "Khác biệt nằm ở dữ liệu, hệ thống hoặc learning rate",
+     "Mục tiêu hoàn toàn mới",
+     "Cần thêm critic"
+    ],
+    1,
+    "Mục tiêu giống nhau thì nguồn lợi phải ở chỗ khác."
+   ]
+  ],
+  "conceptlab": {
+   "model": "ppo",
+   "lens": "So tỉ số trước và sau khi cắt. Đây là núm \"cho qua\" của PPO."
+  }
+ },
+ "rl-maxrl": {
+  "num": "R28",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-llm-algorithms",
+  "short": "MaxRL · pass@k",
+  "title": "Maximum Likelihood RL: Khi Giải Được Một Lần Là Đủ",
+  "lede": "46% so với 45% ở lần thử đầu, nhưng 64% so với 96% sau 16 lần. MaxRL đổi mục tiêu để giữ độ rộng.",
+  "learn": [
+   "Khai triển log p thành tổng các pass@k.",
+   "Tính đề khó được ưu tiên bao nhiêu lần theo T.",
+   "Giải thích vì sao tăng số mẫu N lại đổi cả mục tiêu."
+  ],
+  "pre": "C1 về pass@k, C2 về động lực gần 0.",
+  "next": "R29 về thực hành, AG4 về tiền tố lời giải.",
+  "lab": "rl_maxrl.py",
+  "summary": [
+   "RL tối đa hóa p, maximum likelihood tối đa hóa log p. Giữa hai đầu là họ mục tiêu cắt ở T.",
+   "Lấy trung bình trên các câu đúng cho đúng gradient của mục tiêu cắt ở T = N.",
+   "MaxRL không tạo câu đúng từ số 0, và khuếch đại lỗi của bộ chấm ở đề khó."
+  ],
+  "studio": [
+   "Giải thích vì sao đội tuyển thi giải toán cần học sinh có nhiều cách nghĩ khác nhau.",
+   "Tự suy đạo hàm của J^(T) từ tổng (1 − p)^k/k.",
+   "Chọn mục tiêu cho ba sản phẩm: chat, chứng minh định lý, sửa lỗi có test. Nêu lý do."
+  ],
+  "refs": [
+   [
+    "Tajwar et al. · Maximum Likelihood RL",
+    "https://arxiv.org/abs/2602.02710"
+   ],
+   [
+    "Yue et al. · RL và giới hạn năng lực suy luận",
+    "https://arxiv.org/abs/2504.13837"
+   ],
+   [
+    "Qu et al. · POPE",
+    "https://arxiv.org/abs/2601.18779"
+   ],
+   [
+    "Weers · State of RL for reasoning LLMs",
+    "https://aweers.de/blog/2026/rl-for-llms/"
+   ]
+  ],
+  "quiz": [
+   [
+    "Số hạng đầu trong khai triển log p tương ứng với mục tiêu nào?",
+    [
+     "Behavior cloning",
+     "RL thông thường, tối đa hóa p",
+     "Entropy",
+     "Maximum likelihood"
+    ],
+    1,
+    "−(1 − p) = p − 1."
+   ],
+   [
+    "p = 0,05, T = 8. Độ dốc của mục tiêu theo p khoảng?",
+    [
+     "6,7",
+     "0,34",
+     "1,0",
+     "20"
+    ],
+    0,
+    "(1 − 0,95⁸)/0,05."
+   ],
+   [
+    "Ước lượng của MaxRL chia tổng gradient cho gì?",
+    [
+     "Độ lệch chuẩn của nhóm",
+     "Tổng số câu N",
+     "Số token",
+     "Số câu đúng K"
+    ],
+    3,
+    "Trung bình chỉ lấy trên các câu đúng."
+   ],
+   [
+    "Tăng N trong MaxRL có tác dụng gì ngoài giảm nhiễu?",
+    [
+     "Làm K luôn bằng 1",
+     "Đưa mục tiêu về RL thường",
+     "Đưa mục tiêu tới gần maximum likelihood hơn",
+     "Không tác dụng nào khác"
+    ],
+    2,
+    "Mục tiêu được cắt đúng ở T = N."
+   ],
+   [
+    "Cả nhóm không có câu đúng nào. MaxRL cho gradient?",
+    [
+     "Bằng 1/p",
+     "Rất lớn",
+     "0",
+     "Âm"
+    ],
+    2,
+    "Nó không tạo được tín hiệu từ số 0."
+   ],
+   [
+    "Vì sao bộ chấm nhầm nguy hiểm hơn ở đề khó?",
+    [
+     "Đề khó có trọng số bằng 0",
+     "Câu \"đúng\" duy nhất có thể là nhầm và nhận trọng số lớn nhất",
+     "Đề khó có ít token",
+     "Đề khó không được chấm"
+    ],
+    1,
+    "K = 1 trong 8 cho trọng số 7."
+   ]
+  ],
+  "conceptlab": {
+   "model": "policy_gradient",
+   "lens": "So gradient theo p với gradient theo log p khi p gần 0."
+  }
+ },
+ "rl-local-practice": {
+  "num": "R29",
+  "group": "Nền tảng · RL mở rộng",
+  "after": "rl-maxrl",
+  "short": "RL trên máy cá nhân",
+  "title": "Thực Hành RL Trên Laptop: Bộ Nhớ, Thời Gian & Lộ Trình Đọc Sách",
+  "lede": "Một chiếc máy 64 GB chạy được vòng RL thật với model 3 tỉ tham số, nếu bạn tính trước bốn khoản chi bộ nhớ.",
+  "learn": [
+   "Tính KV cache từ file cấu hình của model.",
+   "Ước lượng thời gian một bước và một đêm chạy.",
+   "Chạy năm phép thử ngắn trước khi huấn luyện dài."
+  ],
+  "pre": "AG2 về môi trường, KV1 về KV cache, KD5 về LoRA.",
+  "next": "Chương Offline RL, hoặc AG1 nếu bạn muốn đi thẳng tới agent.",
+  "lab": "rl_local_budget.py",
+  "summary": [
+   "KV cache tăng theo số rollout nhân độ dài, có lúc lớn hơn cả trọng số.",
+   "Trên máy cá nhân, thời gian sinh token mới là giới hạn. Rút ngắn câu trả lời là đòn bẩy lớn.",
+   "Đo tỉ lệ đúng của model gốc trước để biết bao nhiêu nhóm có tín hiệu."
+  ],
+  "studio": [
+   "Giải thích bốn khoản chi bộ nhớ như một ngân sách gia đình.",
+   "Tính lại KV cache cho 16 rollout dài 2.048 token với cấu hình trong bài.",
+   "Lập kế hoạch bảy đêm chạy: mỗi đêm một câu hỏi, một thay đổi và một tiêu chí dừng."
+  ],
+  "refs": [
+   [
+    "RL on Apple Silicon · khóa thực hành",
+    "https://bsbarkur.github.io/explainers/rl-on-apple-silicon/"
+   ],
+   [
+    "MLX · tài liệu",
+    "https://ml-explore.github.io/mlx/build/html/index.html"
+   ],
+   [
+    "Qwen2.5-3B · file cấu hình",
+    "https://huggingface.co/Qwen/Qwen2.5-3B/blob/main/config.json"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ],
+   [
+    "OpenAI · Spinning Up",
+    "https://spinningup.openai.com/en/latest/"
+   ],
+   [
+    "UC Berkeley CS285",
+    "https://rail.eecs.berkeley.edu/deeprlcourse/"
+   ],
+   [
+    "NeatRL",
+    "https://www.neatrl.com/"
+   ],
+   [
+    "Lambert · RLHF Book",
+    "https://rlhfbook.com/"
+   ],
+   [
+    "Agarwal, Jiang, Kakade & Sun · RL: Theory and Algorithms",
+    "https://rltheorybook.github.io/"
+   ]
+  ],
+  "quiz": [
+   [
+    "36 lớp, 2 đầu KV, mỗi đầu 128 chiều, 16 bit. Mỗi token cần bao nhiêu byte KV?",
+    [
+     "36.864",
+     "73.728",
+     "9.216",
+     "18.432"
+    ],
+    0,
+    "2 × 36 × 2 × 128 × 2."
+   ],
+   [
+    "Tăng gấp bốn số rollout và gấp đôi độ dài. KV cache tăng?",
+    [
+     "6 lần",
+     "8 lần",
+     "4 lần",
+     "2 lần"
+    ],
+    1,
+    "1,2 GB thành 9,7 GB."
+   ],
+   [
+    "Model gốc giải đúng 20% số đề, G = 8. Tỉ lệ nhóm có tín hiệu?",
+    [
+     "Khoảng 20%",
+     "Khoảng 83%",
+     "Khoảng 50%",
+     "Khoảng 15%"
+    ],
+    1,
+    "1 − 0,8⁸ − 0,2⁸."
+   ],
+   [
+    "Vì sao thử học thuộc đúng một đề trước?",
+    [
+     "Để đo điểm cuối",
+     "Để tiết kiệm đề",
+     "Nếu phần thưởng không tăng thì vòng lặp có lỗi",
+     "Để model khái quát tốt"
+    ],
+    2,
+    "Đây là phép thử cơ chế, không phải đo năng lực."
+   ],
+   [
+    "Trên máy có bộ nhớ chung 64 GB, nên lập ngân sách khoảng?",
+    [
+     "128 GB",
+     "6 GB",
+     "48 GB",
+     "64 GB"
+    ],
+    2,
+    "Hệ điều hành và tiến trình test cũng dùng chung."
+   ],
+   [
+    "Phần thưởng tăng nhưng điểm test ẩn đứng yên. Việc cần làm ngay?",
+    [
+     "Đổi sang 4 bit",
+     "Tăng số bước",
+     "Tăng batch",
+     "Đọc các câu có điểm cao"
+    ],
+    3,
+    "Rất có thể model đã tìm ra lối tắt."
+   ]
+  ],
+  "conceptlab": {
+   "model": "kv",
+   "lens": "Đổi số lớp, số đầu KV và độ dài để thấy bộ nhớ của rollout tăng thế nào."
+  }
+ }
+}

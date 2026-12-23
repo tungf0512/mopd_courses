@@ -3631,6 +3631,42 @@
     }
   },
   {
+    "id": "it-compression",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 946,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "arith",
+        "codelen"
+      ]
+    }
+  },
+  {
+    "id": "it-geometry",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 890,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "twolines",
+        "projection"
+      ]
+    }
+  },
+  {
     "id": "st-likelihood",
     "status": "AUTHORED_STATIC_SOURCE_REVIEW",
     "instructional_words_before": 0,
@@ -5351,6 +5387,24 @@
     }
   },
   {
+    "id": "sd-refinement",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 968,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "flipchain",
+        "bestofn"
+      ]
+    }
+  },
+  {
     "id": "lm-corpus",
     "status": "AUTHORED_STATIC_SOURCE_REVIEW",
     "instructional_words_before": 0,
@@ -6302,6 +6356,92 @@
       "kind": "animation",
       "scenes": [
         "route"
+      ]
+    }
+  },
+  {
+    "id": "moe-origins",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1053,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "experts"
+      ]
+    }
+  },
+  {
+    "id": "moe-router-gradient",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 945,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "routergrad",
+        "route"
+      ]
+    }
+  },
+  {
+    "id": "moe-load-balance",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 968,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "capacity"
+      ]
+    }
+  },
+  {
+    "id": "moe-cost",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 907,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "wakeup"
+      ]
+    }
+  },
+  {
+    "id": "moe-rl-replay",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 962,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "replay"
       ]
     }
   },
@@ -7290,6 +7430,215 @@
       "kind": "animation",
       "scenes": [
         "pareto"
+      ]
+    }
+  },
+  {
+    "id": "rl-exploration",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 809,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "chainbonus",
+        "bandit"
+      ]
+    }
+  },
+  {
+    "id": "rl-goals-hindsight",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 880,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "bitflip"
+      ]
+    }
+  },
+  {
+    "id": "rl-dqn-family",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 857,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "dueling"
+      ]
+    }
+  },
+  {
+    "id": "rl-distributional",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 869,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "distproj"
+      ]
+    }
+  },
+  {
+    "id": "rl-offpolicy",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 849,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "vtrace",
+        "importance"
+      ]
+    }
+  },
+  {
+    "id": "rl-options",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 832,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "options",
+        "valuegrid"
+      ]
+    }
+  },
+  {
+    "id": "rl-multi-agent",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 829,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "rpscycle"
+      ]
+    }
+  },
+  {
+    "id": "rl-inverse",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 862,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "irl"
+      ]
+    }
+  },
+  {
+    "id": "rl-optimism",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 814,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "lock"
+      ]
+    }
+  },
+  {
+    "id": "rl-llm-algorithms",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 837,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "advmap",
+        "ppoclip"
+      ]
+    }
+  },
+  {
+    "id": "rl-maxrl",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 836,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "passk"
+      ]
+    }
+  },
+  {
+    "id": "rl-local-practice",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 839,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "macmem",
+        "kvcache"
       ]
     }
   },
@@ -9850,6 +10199,59 @@
     }
   },
   {
+    "id": "kd-pedagogical",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 954,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "teachsteps"
+      ]
+    }
+  },
+  {
+    "id": "kd-language-gap",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 871,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "langgap",
+        "forget"
+      ]
+    }
+  },
+  {
+    "id": "kd-mopd-one-gpu",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 832,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "tokshare",
+        "mixture"
+      ]
+    }
+  },
+  {
     "id": "mimo",
     "status": "PARTIAL_NEEDS_NARROWING",
     "issues": [
@@ -11488,6 +11890,93 @@
     }
   },
   {
+    "id": "fn-binary-group",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 963,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "grouprew"
+      ]
+    }
+  },
+  {
+    "id": "fn-switch-curves",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 861,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "switches"
+      ]
+    }
+  },
+  {
+    "id": "fn-offpolicy-triad",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 831,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "twostate"
+      ]
+    }
+  },
+  {
+    "id": "fn-score-centering",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 831,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "drift",
+        "importance"
+      ]
+    }
+  },
+  {
+    "id": "fn-weight-update",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 851,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "bf16grid",
+        "numerics"
+      ]
+    }
+  },
+  {
     "id": "g6-difficulty",
     "status": "CORRECTIONS_PROPOSED",
     "issues": [
@@ -11731,6 +12220,512 @@
       "scenes": [
         "ci",
         "credit"
+      ]
+    }
+  },
+  {
+    "id": "ag-pomdp",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1006,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "agentloop"
+      ]
+    }
+  },
+  {
+    "id": "ag-environment",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 914,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "sqlenv"
+      ]
+    }
+  },
+  {
+    "id": "ag-loss-mask",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 844,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "maskrow"
+      ]
+    }
+  },
+  {
+    "id": "ag-cold-start",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 891,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "horizon",
+        "propose"
+      ]
+    }
+  },
+  {
+    "id": "ag-turn-credit",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 863,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "steptree"
+      ]
+    }
+  },
+  {
+    "id": "ag-compaction",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 961,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "compact",
+        "kvcache"
+      ]
+    }
+  },
+  {
+    "id": "ag-async",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 801,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "tail"
+      ]
+    }
+  },
+  {
+    "id": "ag-reward-hacking",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 864,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "hackrace",
+        "goodhart"
+      ]
+    }
+  },
+  {
+    "id": "ag-trajectory-audit",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 869,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "loopfind"
+      ]
+    }
+  },
+  {
+    "id": "ag-difficulty-dials",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1010,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "dials"
+      ]
+    }
+  },
+  {
+    "id": "ag-env-factory",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 849,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "patchgate",
+        "evtree"
+      ]
+    }
+  },
+  {
+    "id": "ag-decoupled-async",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 900,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "repack",
+        "tail"
+      ]
+    }
+  },
+  {
+    "id": "ag-lean",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 844,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "leangoals"
+      ]
+    }
+  },
+  {
+    "id": "rsi-foundations",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 910,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "rsiladder"
+      ]
+    }
+  },
+  {
+    "id": "rsi-self-training",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 835,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "selffilter",
+        "judgeloop"
+      ]
+    }
+  },
+  {
+    "id": "rsi-model-collapse",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 813,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "collapse"
+      ]
+    }
+  },
+  {
+    "id": "rsi-self-proposing",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 815,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "propose",
+        "curriculum"
+      ]
+    }
+  },
+  {
+    "id": "rsi-code-evolution",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 854,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "archive",
+        "bestofn"
+      ]
+    }
+  },
+  {
+    "id": "rsi-dynamics",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 881,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "takeoff"
+      ]
+    }
+  },
+  {
+    "id": "rsi-audit",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 894,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "samestart",
+        "ci"
+      ]
+    }
+  },
+  {
+    "id": "df-transport",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 945,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "flowmap"
+      ]
+    }
+  },
+  {
+    "id": "df-ddpm",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 863,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "ddpmpost",
+        "spacing"
+      ]
+    }
+  },
+  {
+    "id": "df-score",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 812,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "tweedie"
+      ]
+    }
+  },
+  {
+    "id": "df-sde-ode",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 833,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "odesde"
+      ]
+    }
+  },
+  {
+    "id": "df-flow-matching",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 838,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "avgvel"
+      ]
+    }
+  },
+  {
+    "id": "df-solver-straight",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 844,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "fewstep"
+      ]
+    }
+  },
+  {
+    "id": "df-guidance",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 869,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "guide",
+        "goodhart"
+      ]
+    }
+  },
+  {
+    "id": "df-distill",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 903,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "dmd",
+        "klfit"
+      ]
+    }
+  },
+  {
+    "id": "df-rl",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 892,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Claims about recent papers were compared with fetched pages; classical RL references were not re-read in full. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-frontier-2026-12-23",
+      "kind": "new_lesson",
+      "scenes": [
+        "flowrl",
+        "groupadv"
       ]
     }
   },

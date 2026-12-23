@@ -4,11 +4,15 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới ngày 22/12/2026: **14 bài mới**, **47 bài được đào sâu** và **91 hoạt cảnh** chạy từng bước, có mặt trên mọi trang nội dung. [Chi tiết, cách sửa và giới hạn](docs/ENRICHMENT_V5.md).
+Mới nhất: **30 bài** viết từ paper, bài viết và mã nguồn 2026, gồm hai chuỗi học từ gốc **Mixture of Experts** (MX1–MX5) và **Diffusion & Flow Matching** (DF1–DF9), cùng 16 bài ghi chép thực chiến (FN1–FN5, AG9–AG13, KD8–KD10, IT10–IT11, SD9). [Danh sách, nguồn và giới hạn](docs/ENRICHMENT_V5.md#moe-diffusion-flow-matching-và-ghi-chép-thực-chiến).
 
-Mỗi trang nội dung nay có phần **Thử để hiểu**: **298 khối tương tác / 66 mô hình** trên **284 trang**, gồm 21 khối ở O1–O9. Kéo tham số, dự đoán số, mở phép tính từng bước và ghim A/B để so sánh. [Hướng dẫn và phạm vi kiểm tra](docs/INTERACTIVE_LABS_V5.md).
+Cùng ngày 23/12/2026: ba chương với **27 bài**: **Agentic RL** (AG1–AG8), **RSI · hệ thống tự cải tiến** (SI1–SI7) và **RL mở rộng** (R18–R29). [Danh sách, nguồn và giới hạn](docs/ENRICHMENT_V5.md#ba-chương-mới--23122026).
 
-Bản v5 hiện có **284 trang nội dung**, bộ đếm **282 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
+Ngày 22/12/2026: **14 bài mới**, **47 bài được đào sâu** và hoạt cảnh chạy từng bước trên mọi trang nội dung, hiện có **148 hoạt cảnh**. [Chi tiết, cách sửa và giới hạn](docs/ENRICHMENT_V5.md).
+
+Mỗi trang nội dung nay có phần **Thử để hiểu**: **355 khối tương tác / 66 mô hình** trên **341 trang**, gồm 21 khối ở O1–O9. Kéo tham số, dự đoán số, mở phép tính từng bước và ghim A/B để so sánh. [Hướng dẫn và phạm vi kiểm tra](docs/INTERACTIVE_LABS_V5.md).
+
+Bản v5 hiện có **341 trang nội dung**, bộ đếm **339 bài có quiz**, gồm RL/RLHF/distillation, các nền tảng toán/ML/Transformer và **IT1–IT9 về Information Theory/Entropy/Cross-Entropy/KL**. Bổ sung **KD6 về BinaryOPD/C-MOPD** từ paper người học cung cấp. Xem [bài học mới và phạm vi kiểm tra](docs/KL_FREE_OPD_PAPER_LESSON.md).
 
 Đã rà sâu **World Models W1–W6**: belief/uncertainty/MPC, RSSM và Dreamer estimators, MuZero search/targets, DT causal/return contracts, VLA action grounding và physical-law evaluation. Viết lại 33 quiz, thêm 24 quiz và 6 worksheets; sửa scope các toy visualizations. [Báo cáo và nguồn](docs/WORLD_MODELS_FOUNDATIONS_AUDIT.md).
 

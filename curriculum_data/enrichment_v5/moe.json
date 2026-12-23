@@ -1,0 +1,570 @@
+{
+ "moe-origins": {
+  "num": "MX1",
+  "group": "Mixture of Experts · Từ gốc",
+  "after": "b-moe",
+  "short": "Nguồn gốc của MoE",
+  "title": "Mixture of Experts: Từ Chia Việc Tới Một Lớp Trong Transformer",
+  "lede": "Cộng dự đoán của hai chuyên gia rồi cùng sửa lỗi làm họ ràng buộc nhau. Đổi câu hỏi thành “ai sinh ra điểm này” thì chuyên môn hóa tự xuất hiện.",
+  "learn": [
+   "Tính lực đẩy lên từng chuyên gia theo hai cách: hợp tác và chia trách nhiệm.",
+   "Chạy bằng tay một nhịp E và một nhịp M của hỗn hợp chuyên gia.",
+   "Chỉ ra bốn điểm khác nhau giữa MoE năm 1991 và MoE trong LLM."
+  ],
+  "pre": "CL2 về EM, B5 về cấu trúc lớp MoE.",
+  "next": "MX2 theo dấu gradient đi về router top-k.",
+  "lab": "moe_origins.py",
+  "summary": [
+   "Với phần dư chung, mọi chuyên gia bị kéo theo lỗi của người khác. Với trách nhiệm, mỗi người chỉ sửa phần của mình.",
+   "Trách nhiệm dùng đáp án nên chỉ có lúc huấn luyện. Lúc dự đoán chỉ được dùng trọng số của gate.",
+   "Expert trong LLM được chọn cho từng token ở từng lớp, và không nhất thiết ứng với một môn học."
+  ],
+  "studio": [
+   "Kể lại ví dụ hai chuyên gia cho người chưa học máy học, bằng hình ảnh hai thợ sửa cùng một cái bàn.",
+   "Đổi σ từ 0,5 thành 2 rồi tính lại trách nhiệm. Vì sao hai chuyên gia lại gần nhau hơn?",
+   "Thiết kế một phép thử để kiểm tra câu “expert 17 chuyên về toán”, có đối chứng ngẫu nhiên."
+  ],
+  "refs": [
+   [
+    "Jacobs, Jordan, Nowlan & Hinton · Adaptive Mixtures of Local Experts",
+    "https://doi.org/10.1162/neco.1991.3.1.79"
+   ],
+   [
+    "Jordan & Jacobs · Hierarchical Mixtures of Experts and the EM Algorithm",
+    "https://doi.org/10.1162/neco.1994.6.2.181"
+   ],
+   [
+    "Shazeer et al. · Sparsely-Gated Mixture-of-Experts Layer",
+    "https://arxiv.org/abs/1701.06538"
+   ]
+  ],
+  "quiz": [
+   [
+    "Hai chuyên gia có trọng số 0,5 và phần dư chung là 0,6. Mỗi người nhận lực đẩy bao nhiêu khi học kiểu hợp tác?",
+    [
+     "0,6 cho cả hai",
+     "0 cho người đang gần đúng",
+     "0,3 cho cả hai",
+     "0,1 và 0,5"
+    ],
+    2,
+    "Gradient là phần dư chung nhân trọng số, nên người gần đúng cũng bị kéo như người sai xa."
+   ],
+   [
+    "Trách nhiệm của một chuyên gia với một điểm dữ liệu là gì?",
+    [
+     "Tỉ lệ điểm người đó đoán đúng",
+     "Xác suất người đó đã sinh ra điểm, sau khi nhìn đáp án",
+     "Số tham số người đó giữ",
+     "Trọng số gate trước khi nhìn đáp án"
+    ],
+    1,
+    "Nó là hậu nghiệm Bayes: gate nhân likelihood rồi chuẩn hóa."
+   ],
+   [
+    "Vì sao không được dùng trách nhiệm để chọn chuyên gia khi báo cáo kết quả?",
+    [
+     "Vì trách nhiệm không cộng thành 1",
+     "Vì trách nhiệm tính từ đáp án",
+     "Vì trách nhiệm luôn bằng gate",
+     "Vì gate không có gradient"
+    ],
+    1,
+    "Chọn người trả lời sau khi nhìn đáp án làm điểm số đẹp giả tạo."
+   ],
+   [
+    "Một vòng EM bảo đảm điều gì?",
+    [
+     "Log-likelihood không giảm",
+     "Tìm được nghiệm tốt nhất toàn cục",
+     "Mỗi chuyên gia nhận lượng dữ liệu bằng nhau",
+     "Gate trở thành 0 hoặc 1"
+    ],
+    0,
+    "EM có thể dừng ở nghiệm địa phương, ví dụ một chuyên gia ôm hết dữ liệu."
+   ],
+   [
+    "Điều gì trong lớp MoE của LLM vẫn giống kiểu hợp tác mà bài 1991 phê bình?",
+    [
+     "Mọi expert đều chạy cho mọi token",
+     "Gate được học bằng EM",
+     "Mỗi expert có đáp án riêng",
+     "Đầu ra của các expert được cộng lại theo trọng số"
+    ],
+    3,
+    "Không có trách nhiệm cho từng expert, vì lớp ở giữa mạng không có nhãn riêng."
+   ],
+   [
+    "Hai quy luật khác nhau cùng áp lên một đầu vào x, không có dấu hiệu phân biệt. Gate làm được gì tốt nhất?",
+    [
+     "Ép hai chuyên gia thành một",
+     "Giảm σ về 0",
+     "Cho xác suất trộn và để đầu ra có hai đỉnh",
+     "Chọn đúng quy luật cho từng điểm"
+    ],
+    2,
+    "Gate chỉ nhìn x. Nếu x không phân biệt được thì gate cũng không."
+   ]
+  ],
+  "conceptlab": {
+   "model": "em",
+   "lens": "Hai thành phần tranh nhau một quan sát. Kéo x để thấy trách nhiệm đổi chủ, rồi đổi trọng số của gate."
+  }
+ },
+ "moe-router-gradient": {
+  "num": "MX2",
+  "group": "Mixture of Experts · Từ gốc",
+  "after": "moe-origins",
+  "short": "Gradient của router",
+  "title": "Router Học Từ Đâu: Top-k, Nhiễu Và Hiện Tượng Sụp",
+  "lede": "Thay một expert chưa được chọn bằng một expert giỏi hơn nhiều thì loss không đổi chút nào. Bài này xem tín hiệu học dừng ở đâu trước khi tới router.",
+  "learn": [
+   "Tính gradient theo logit của router cho hai cách chuẩn hóa.",
+   "Giải thích vì sao top-1 cần thêm hệ số softmax.",
+   "Nhận ra sụp router trên biểu đồ tải."
+  ],
+  "pre": "MX1 về gate, R5 về thăm dò trong bandit.",
+  "next": "MX3 cân bằng tải, MX5 về lựa chọn mong manh.",
+  "lab": "moe_router_gradient.py",
+  "summary": [
+   "Gradient chỉ so sánh các expert đã chạy với nhau. Nó không biết gì về expert chưa chạy.",
+   "Nhiễu trên điểm số tạo cơ hội thử người mới và làm xác suất được chọn trơn hơn.",
+   "Không có thăm dò, người dẫn đầu nhận gần hết token trong khi loss vẫn giảm."
+  ],
+  "studio": [
+   "Giải thích cho người đã học bandit vì sao router top-k là một bandit có nhiều cánh tay kéo cùng lúc.",
+   "Tự suy công thức w_i(f_i − y) cho k = 2 rồi kiểm tra với hai số 0,235 và −0,235.",
+   "Chọn ba biểu đồ bạn sẽ vẽ mỗi 100 bước để phát hiện sụp router sớm."
+  ],
+  "refs": [
+   [
+    "Shazeer et al. · Sparsely-Gated Mixture-of-Experts Layer",
+    "https://arxiv.org/abs/1701.06538"
+   ],
+   [
+    "Fedus, Zoph & Shazeer · Switch Transformers",
+    "https://arxiv.org/abs/2101.03961"
+   ],
+   [
+    "Zoph et al. · ST-MoE",
+    "https://arxiv.org/abs/2202.08906"
+   ]
+  ],
+  "quiz": [
+   [
+    "Đổi hẳn đầu ra của một expert không nằm trong top-k thì loss thay đổi thế nào?",
+    [
+     "Tăng theo xác suất của expert đó",
+     "Không đổi",
+     "Giảm nếu expert tốt hơn",
+     "Đổi dấu gradient của mọi expert"
+    ],
+    1,
+    "Expert chưa chạy thì đầu ra của nó không đi vào phép tính."
+   ],
+   [
+    "Với k = 1 và trọng số chuẩn hóa trong nhóm, gradient về router bằng bao nhiêu?",
+    [
+     "w(1 − w)",
+     "Bằng gradient của expert",
+     "0",
+     "1"
+    ],
+    2,
+    "Trọng số luôn là 1 nên f − y = 0. Switch nhân với softmax trên mọi expert để tránh điều này."
+   ],
+   [
+    "Dùng softmax trên mọi expert làm expert ngoài nhóm có gradient khác 0. Tín hiệu ấy cho biết gì?",
+    [
+     "Batch có đủ lớn không",
+     "Người đang được chọn làm tốt hay chưa",
+     "Expert ngoài nhóm giỏi hay dở",
+     "Expert ngoài nhóm cần bao nhiêu token"
+    ],
+    1,
+    "Nó đi qua mẫu số chung, vì expert ngoài nhóm vẫn chưa chạy."
+   ],
+   [
+    "Vì sao Shazeer và cộng sự cộng nhiễu vào điểm số trước top-k?",
+    [
+     "Để expert sát ngưỡng có cơ hội được thử",
+     "Để bỏ được softmax",
+     "Để giảm số phép tính",
+     "Để trọng số cộng thành 1"
+    ],
+    0,
+    "Nhiễu là thăm dò, và còn làm xác suất được chọn trơn theo điểm số."
+   ],
+   [
+    "Dấu hiệu nào cho thấy router đã sụp dù loss vẫn giảm?",
+    [
+     "Vài expert nhận gần hết token ở một lớp",
+     "Learning rate giảm dần",
+     "Loss dao động theo batch",
+     "Số token mỗi câu tăng"
+    ],
+    0,
+    "Loss không cho thấy tham số đang bị bỏ phí. Phải vẽ tải theo từng lớp."
+   ],
+   [
+    "Hai điểm số ở ranh giới hơn nhau 0,006, sai số cỡ 0,01. Rủi ro là gì?",
+    [
+     "Gradient đổi dấu ở mọi expert",
+     "k tự tăng lên",
+     "Softmax tràn số",
+     "Tập expert được chọn có thể đảo"
+    ],
+    3,
+    "Lab đo xác suất đảo khoảng 0,27. Đảo nghĩa là chạy một hàm khác."
+   ]
+  ],
+  "conceptlab": {
+   "model": "softmax",
+   "lens": "Đổi khoảng cách giữa hai điểm số rồi xem xác suất. Khi hai điểm sát nhau, chút nhiễu nào cũng đủ đảo thứ tự."
+  }
+ },
+ "moe-load-balance": {
+  "num": "MX3",
+  "group": "Mixture of Experts · Từ gốc",
+  "after": "moe-router-gradient",
+  "short": "Cân bằng tải",
+  "title": "Cân Bằng Tải: Sức Chứa, Loss Phụ, Bias Và Expert Choice",
+  "lede": "Năm token muốn vào một cửa, không ai vào cửa thứ tư. Bài này so bốn cách xử lý và cái giá của từng cách.",
+  "learn": [
+   "Tính số token rơi và số chỗ trống theo hệ số sức chứa.",
+   "Tìm một phản ví dụ mà loss phụ báo đẹp trong khi tải dồn hết vào một expert.",
+   "So sánh cân bằng bằng bias với cân bằng bằng loss."
+  ],
+  "pre": "MX2 về router top-k.",
+  "next": "MX4 về chi phí của các expert nằm im.",
+  "lab": "moe_load_balance.py",
+  "summary": [
+   "Sức chứa lớn thì phí chỗ trống, sức chứa nhỏ thì rơi token. Sửa độ lệch tốt hơn là chọn giữa hai cái.",
+   "Loss phụ có thể bằng 1 khi mọi token dồn vào một expert. Luôn vẽ phần token thật sự gửi đi.",
+   "Bias chỉ dùng để chọn, nên cân bằng tải mà không trộn thêm gradient. Bước chỉnh quá lớn gây dao động."
+  ],
+  "studio": [
+   "Kể lại bài này bằng hình ảnh bốn quầy thu ngân ở siêu thị.",
+   "Cho tải 6, 1, 1, 0 với CF = 1,5. Tính sức chứa, số rơi, số trống và loss phụ khi P đều.",
+   "Bạn phục vụ một MoE chỉ cho người viết mã. Tải lệch hẳn so với lúc huấn luyện. Liệt kê ba lựa chọn và cái giá của chúng."
+  ],
+  "refs": [
+   [
+    "Lepikhin et al. · GShard",
+    "https://arxiv.org/abs/2006.16668"
+   ],
+   [
+    "Fedus, Zoph & Shazeer · Switch Transformers",
+    "https://arxiv.org/abs/2101.03961"
+   ],
+   [
+    "Wang et al. · Auxiliary-Loss-Free Load Balancing",
+    "https://arxiv.org/abs/2408.15664"
+   ],
+   [
+    "Zhou et al. · Mixture-of-Experts with Expert Choice Routing",
+    "https://arxiv.org/abs/2202.09368"
+   ],
+   [
+    "DeepSeek-V3 Technical Report",
+    "https://arxiv.org/abs/2412.19437"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tải 5, 2, 1, 0 và sức chứa 2 mỗi expert. Có mấy token bị rơi?",
+    [
+     "5",
+     "2",
+     "3",
+     "0"
+    ],
+    2,
+    "Expert đầu nhận 5 mà chỉ giữ được 2."
+   ],
+   [
+    "Token bị rơi ở một lớp MoE thì sao?",
+    [
+     "Làm cả batch bị tính lại",
+     "Bị xóa khỏi câu",
+     "Được gửi lại ở bước huấn luyện sau",
+     "Đi qua đường nối tắt, không được lớp đó xử lý"
+    ],
+    3,
+    "Lớp trả về 0 cho token đó, phần dư giữ nguyên giá trị."
+   ],
+   [
+    "Loss phụ bằng đúng 1,000. Kết luận nào chắc chắn?",
+    [
+     "Không token nào bị rơi",
+     "Router đã học xong",
+     "Mọi expert nhận số token bằng nhau",
+     "Chưa kết luận được tải đã đều"
+    ],
+    3,
+    "f = (1, 0, 0, 0) với P đều cũng cho 1. Phải nhìn f."
+   ],
+   [
+    "Trong cách cân bằng không dùng loss phụ, bias được dùng ở đâu?",
+    [
+     "Trong loss của expert",
+     "Chỉ khi chọn top-k",
+     "Khi chọn và khi tính trọng số",
+     "Chỉ khi tính trọng số"
+    ],
+    1,
+    "Nhờ vậy trọng số trộn và gradient không bị bias làm méo."
+   ],
+   [
+    "Expert Choice bảo đảm điều gì?",
+    [
+     "Không token nào bị bỏ sót",
+     "Mỗi token được đúng k expert",
+     "Mỗi expert nhận đúng số token bằng nhau",
+     "Kết quả không phụ thuộc batch"
+    ],
+    2,
+    "Đổi lại, có token được nhiều expert và có token không được ai."
+   ],
+   [
+    "Vì sao Expert Choice khó dùng nguyên dạng khi sinh văn bản từng token?",
+    [
+     "Muốn chọn phải so với các token chưa sinh ra",
+     "Mọi token phải cùng độ dài",
+     "Softmax không có đạo hàm",
+     "Expert không chạy được trên GPU"
+    ],
+    0,
+    "Việc một token được chọn phụ thuộc cả batch, gồm những token đứng sau nó."
+   ]
+  ],
+  "conceptlab": {
+   "model": "routing",
+   "lens": "Router chia đề cho hai bên. Đổi tỉ lệ thật của miền A và xem trọng số cố định lệch khỏi nhu cầu ra sao."
+  }
+ },
+ "moe-cost": {
+  "num": "MX4",
+  "group": "Mixture of Experts · Từ gốc",
+  "after": "moe-load-balance",
+  "short": "Chi phí thật của MoE",
+  "title": "Chi Phí Của MoE: Phép Tính, Bộ Nhớ Và Đường Truyền",
+  "lede": "671 tỉ tham số mà mỗi token chỉ dùng 37 tỉ. Rẻ ở phép tính, đắt ở bộ nhớ, và chỉ thật sự rẻ khi đông người dùng.",
+  "learn": [
+   "Đếm số cách phối hợp của expert thô và expert mịn.",
+   "Tính số expert bị đánh thức theo kích thước batch.",
+   "Chọn cách so sánh công bằng giữa MoE và mô hình dày."
+  ],
+  "pre": "MX3 về tải, S5 về mở rộng nhiều máy.",
+  "next": "MX5 về MoE trong RL, KD2 nếu dùng MoE làm teacher.",
+  "lab": "moe_cost.py",
+  "summary": [
+   "Phép tính đi theo tham số hoạt động, bộ nhớ đi theo tổng số tham số.",
+   "Batch lớn chia tiền đọc trọng số cho nhiều token. Chạy một mình thì không chia được cho ai.",
+   "“MoE tốt hơn mô hình dày” chỉ có nghĩa khi nói rõ đang giữ cố định đại lượng nào."
+  ],
+  "studio": [
+   "Giải thích cho người quản lý vì sao MoE rẻ trên cloud mà không rẻ trên laptop.",
+   "Tính số expert thức cho E = 64, k = 4, B = 16 rồi kiểm tra bằng cách sửa lab.",
+   "Bạn cần chọn giữa MoE 100 tỉ tổng, 10 tỉ hoạt động và mô hình dày 30 tỉ. Viết ba con số cần đo trước khi quyết định."
+  ],
+  "refs": [
+   [
+    "Dai et al. · DeepSeekMoE",
+    "https://arxiv.org/abs/2401.06066"
+   ],
+   [
+    "Krajewski et al. · Scaling Laws for Fine-Grained Mixture of Experts",
+    "https://arxiv.org/abs/2402.07871"
+   ],
+   [
+    "DeepSeek-V3 Technical Report",
+    "https://arxiv.org/abs/2412.19437"
+   ]
+  ],
+  "quiz": [
+   [
+    "DeepSeek-V3 có 671 tỉ tham số, 37 tỉ hoạt động. Bộ nhớ trọng số tỉ lệ với số nào?",
+    [
+     "671 × 37 tỉ",
+     "37 tỉ",
+     "671 tỉ",
+     "Số token trong batch"
+    ],
+    2,
+    "Không biết trước token cần expert nào nên phải giữ sẵn tất cả."
+   ],
+   [
+    "Chẻ 16 expert chọn 2 thành 64 expert nhỏ chọn 8. Thứ gì tăng vọt?",
+    [
+     "Tham số hoạt động mỗi token",
+     "Tổng số tham số",
+     "Số lớp của mạng",
+     "Số cách phối hợp expert"
+    ],
+    3,
+    "Từ 120 lên hơn 4,4 tỉ cách, trong khi tổng và phần hoạt động giữ nguyên."
+   ],
+   [
+    "Lớp có 256 expert, k = 8. Batch 128 token đánh thức khoảng bao nhiêu expert?",
+    [
+     "Đúng 128",
+     "Khoảng 57",
+     "Đúng 8",
+     "Gần như tất cả, khoảng 252"
+    ],
+    3,
+    "256 × (1 − (1 − 8/256)¹²⁸) ≈ 251,6."
+   ],
+   [
+    "Vì sao batch lớn làm chi phí mỗi token của MoE giảm mạnh?",
+    [
+     "Số lớp giảm",
+     "Tiền đọc trọng số được chia cho nhiều token",
+     "Router bỏ qua token trùng",
+     "Mỗi token dùng ít expert hơn"
+    ],
+    1,
+    "Khi mọi expert đã thức, thêm token gần như không thêm lần đọc nào."
+   ],
+   [
+    "So sánh “cùng phép tính mỗi token” thường có lợi cho bên nào?",
+    [
+     "MoE, vì có thêm tham số mà không thêm phép nhân",
+     "Mô hình dày, vì ít router hơn",
+     "Bên có context dài hơn",
+     "Hai bên luôn bằng nhau"
+    ],
+    0,
+    "Nếu giữ cố định tổng tham số thì kết luận thường đảo ngược."
+   ],
+   [
+    "Đọc công thức số expert thức cần nhớ giả định nào?",
+    [
+     "Không có đường nối tắt",
+     "Mọi expert được chọn đều nhau và độc lập",
+     "Batch luôn là lũy thừa của 2",
+     "Mọi token giống hệt nhau"
+    ],
+    1,
+    "Tải thật lệch, nên thường ít expert thức hơn và vài expert bận hơn."
+   ]
+  ],
+  "conceptlab": {
+   "model": "cost",
+   "lens": "Thêm máy thì thêm truyền thông. Kéo số worker và overhead để tìm chỗ mở rộng hết có lợi."
+  }
+ },
+ "moe-rl-replay": {
+  "num": "MX5",
+  "group": "Mixture of Experts · Từ gốc",
+  "after": "moe-cost",
+  "short": "MoE trong RL",
+  "title": "Router Replay: Khi Máy Sinh Và Trainer Đi Qua Hai Bộ Expert",
+  "lede": "Cùng trọng số, chỉ đổi batch từ 1 sang 8, và 38% token đi qua một expert khác. Bài này xem vì sao điều đó quan trọng với RL và cách chép lại đường đi.",
+  "learn": [
+   "Tính xác suất có ít nhất một lần đổi expert qua nhiều lớp.",
+   "Giải thích router replay sửa được gì và không sửa được gì.",
+   "Lập ba phép đo độ lệch trước khi chạy RL trên MoE."
+  ],
+  "pre": "MX2 về lựa chọn mong manh, U3 về lệch giữa máy sinh và trainer.",
+  "next": "FN4 về drift và score centering.",
+  "lab": "moe_rl_replay.py",
+  "summary": [
+   "Sai số làm tròn nhỏ có thể đổi hẳn tập expert, vì top-k là một bậc thang.",
+   "Replay dùng lại danh sách expert đã ghi, còn trọng số trộn vẫn tính lại nên router vẫn học.",
+   "Khi công thức độc lập hứa 99,4% mà phép đo cho 94%, các lần đổi đang dồn vào một số token."
+  ],
+  "studio": [
+   "Giải thích router replay cho một kỹ sư hệ thống trong năm câu, kèm chi phí lưu trữ.",
+   "Tính xác suất mỗi lớp ứng với 60% token đổi sau 48 lớp, giả sử độc lập.",
+   "Lập kế hoạch một buổi đo: so fp16 với bf16, có và không có replay. Bạn sẽ báo cáo đại lượng nào?"
+  ],
+  "refs": [
+   [
+    "Ma et al. · Rollout Routing Replay",
+    "https://arxiv.org/abs/2510.11370"
+   ],
+   [
+    "Qi et al. · Defeating the Training-Inference Mismatch via FP16",
+    "https://arxiv.org/abs/2510.26788"
+   ],
+   [
+    "Shani Singh · LLM post training and RL from the ground up",
+    "https://x.com/iykshani/status/2132494929977065958"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao sai số rất nhỏ ở logit của router có thể đổi mạnh đầu ra?",
+    [
+     "Softmax luôn khuếch đại sai số",
+     "Expert không có hàm kích hoạt",
+     "Trọng số được lưu ở fp32",
+     "Top-k có bậc thang nên tập expert có thể đổi"
+    ],
+    3,
+    "Hai điểm số sát nhau chỉ cần lệch chút là đảo thứ tự."
+   ],
+   [
+    "Router replay ghi lại thứ gì khi sinh?",
+    [
+     "Gradient của router",
+     "Danh sách expert đã dùng ở mỗi lớp cho mỗi token",
+     "Toàn bộ đầu ra của expert",
+     "Phần thưởng của câu trả lời"
+    ],
+    1,
+    "Trainer dùng lại danh sách ấy và tính lại trọng số trộn."
+   ],
+   [
+    "Khi bật replay, router còn nhận gradient không?",
+    [
+     "Có, qua bước chọn top-k",
+     "Có, qua trọng số trộn trên tập đã ghi",
+     "Không, router bị đóng băng",
+     "Chỉ khi dùng fp16"
+    ],
+    1,
+    "Chỉ bước chọn bị cố định. Điểm số hiện tại vẫn vào softmax."
+   ],
+   [
+    "Mỗi router đổi với xác suất 10%, 48 lớp. Công thức độc lập cho 99,4% còn đo được 94%. Điều này gợi ý gì?",
+    [
+     "Router không có nhiễu",
+     "Phép đo chắc chắn sai",
+     "Các lần đổi dồn vào một số token",
+     "Mỗi token chỉ qua 24 lớp"
+    ],
+    2,
+    "Nếu độc lập thì phải cao hơn. Lệch cho thấy có tương quan giữa các lớp."
+   ],
+   [
+    "Trong lab, replay không cải thiện gì ở fp16. Vì sao?",
+    [
+     "Ở fp16 lab không có lần chọn nào bị đổi",
+     "fp16 không chạy được replay",
+     "Replay cần batch bằng 1",
+     "KL ở fp16 lớn hơn"
+    ],
+    0,
+    "Mô hình thật còn nguồn sai khác, nên số đo trên Granite có hình dạng khác."
+   ],
+   [
+    "Trainer cập nhật rất nhiều bước trên cùng một lô rollout có replay. Rủi ro nào tăng?",
+    [
+     "Danh sách expert tự dài thêm",
+     "Phần thưởng bị đổi dấu",
+     "Trainer hết expert để chọn",
+     "Đường đi đã ghi xa dần đường mà mô hình mới sẽ chọn"
+    ],
+    3,
+    "Replay giữ nhất quán với lúc sinh, không với lúc phục vụ."
+   ]
+  ],
+  "conceptlab": {
+   "model": "numerics",
+   "lens": "Dịch chung mọi logit về mặt toán không đổi softmax. Xem máy tính có đồng ý không khi con số lớn dần."
+  }
+ }
+}

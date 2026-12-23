@@ -1,0 +1,1022 @@
+{
+ "df-transport": {
+  "num": "DF1",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "rsi-audit",
+  "short": "Vận chuyển xác suất",
+  "title": "Biến Nhiễu Thành Dữ Liệu: Vận Tốc, Mật Độ Và Phương Trình Liên Tục",
+  "lede": "Một bản chỉ dẫn vận tốc đưa đám cát từ hình này sang hình khác. Mọi mô hình diffusion và flow matching đều đang học bản chỉ dẫn ấy.",
+  "learn": [
+   "Theo một hạt đi theo dòng và tính vị trí cuối.",
+   "Dùng phương trình liên tục để biết mật độ thay đổi ra sao.",
+   "Chỉ ra hai trường vận tốc khác nhau cho cùng một dãy phân phối."
+  ],
+  "pre": "PB3 về mật độ, CA3 về kỳ vọng.",
+  "next": "DF2 học đi ngược bằng khử nhiễu, DF5 học thẳng vận tốc.",
+  "lab": "df_transport.py",
+  "summary": [
+   "Vận tốc nói từng hạt đi đâu. Phương trình liên tục nói cả đám thay đổi ra sao.",
+   "Dọc theo một hạt, log mật độ đổi theo âm của độ phân kỳ. Nhờ đó tính được likelihood.",
+   "Dãy phân phối không xác định duy nhất vận tốc, nên ta được chọn trường dễ học hoặc dễ đi."
+  ],
+  "studio": [
+   "Giải thích phương trình liên tục bằng ví dụ người ra vào một nhà ga.",
+   "Đích là N(2, 2²). Viết vận tốc, tính vị trí cuối của x₀ = −1 và log mật độ thay đổi của hạt đó.",
+   "Vẽ một trường vận tốc trong mặt phẳng giữ nguyên N(0, I) nhưng khác phép xoay trong bài."
+  ],
+  "refs": [
+   [
+    "Sohl-Dickstein et al. · Nonequilibrium Thermodynamics",
+    "https://arxiv.org/abs/1503.03585"
+   ],
+   [
+    "Holderrieth & Erives · Introduction to Flow Matching and Diffusion Models",
+    "https://arxiv.org/abs/2506.02070"
+   ],
+   [
+    "MIT 6.S184 · trang khóa học",
+    "https://diffusion.csail.mit.edu/2026/"
+   ]
+  ],
+  "quiz": [
+   [
+    "Nguồn N(0, 1), đích N(2, 0,5²), đi theo dòng trong bài. Hạt x₀ = 1,5 tới đâu?",
+    [
+     "3,5",
+     "1,75",
+     "2,75",
+     "2,00"
+    ],
+    2,
+    "x₁ = 2 + 0,5 × 1,5."
+   ],
+   [
+    "Vận tốc có phân kỳ âm tại chỗ hạt đang đi. Mật độ quanh hạt thay đổi thế nào?",
+    [
+     "Tăng",
+     "Giảm",
+     "Không đổi",
+     "Đổi dấu"
+    ],
+    0,
+    "Các hạt bị ép lại gần nhau: d log p/dt bằng âm phân kỳ."
+   ],
+   [
+    "Trong một chiều, vì sao hai hạt đi theo cùng trường vận tốc không vượt qua nhau?",
+    [
+     "Vì vận tốc luôn dương",
+     "Vì chúng có cùng điểm xuất phát",
+     "Vì mật độ luôn bằng nhau",
+     "Muốn vượt phải có lúc cùng chỗ, khi đó chúng có cùng vận tốc"
+    ],
+    3,
+    "Nghiệm của ODE là duy nhất nên hai quỹ đạo không cắt nhau."
+   ],
+   [
+    "Trường xoay (−y, x) tác động lên đám mây N(0, I). Điều gì đúng?",
+    [
+     "Đám mây nở ra",
+     "Từng hạt di chuyển, cả đám vẫn y nguyên",
+     "Không hạt nào di chuyển",
+     "Đám mây dời về một phía"
+    ],
+    1,
+    "Mật độ chỉ phụ thuộc khoảng cách tới tâm, mà phép xoay giữ khoảng cách ấy."
+   ],
+   [
+    "Hai mô hình cho cùng phân phối ảnh. Cùng một nhiễu đầu vào có cho cùng ảnh không?",
+    [
+     "Không nhất thiết",
+     "Luôn cho cùng ảnh",
+     "Chỉ khi ảnh đen trắng",
+     "Chỉ khi có guidance"
+    ],
+    0,
+    "Nhiều trường vận tốc khác nhau cho cùng phân phối cuối."
+   ],
+   [
+    "Vì sao tính likelihood của mô hình dòng trong nhiều chiều lại đắt?",
+    [
+     "Cần chạy thêm một GAN",
+     "Cần độ phân kỳ, tức đường chéo của ma trận Jacobian",
+     "Cần lưu mọi ảnh huấn luyện",
+     "Cần đảo ma trận trọng số"
+    ],
+    1,
+    "Người ta thường ước lượng bằng vector ngẫu nhiên, nên con số có nhiễu."
+   ]
+  ],
+  "conceptlab": {
+   "model": "density",
+   "lens": "Đổi đơn vị đo làm mật độ và entropy đổi theo. Đây là trường hợp đơn giản nhất của “co lại thì mật độ tăng”."
+  }
+ },
+ "df-ddpm": {
+  "num": "DF2",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-transport",
+  "short": "DDPM từ hai Gaussian",
+  "title": "DDPM: Nhảy Tới Bước t, Đi Ngược Một Bước Và Ba Cách Đặt Đích",
+  "lede": "Phá một bức ảnh thì không cần học. Đi ngược một bước chỉ là nhân hai Gaussian, và ta sẽ làm bằng tay.",
+  "learn": [
+   "Suy ra công thức nhảy thẳng tới bước t.",
+   "Tính hậu nghiệm một bước bằng trung bình theo độ chính xác.",
+   "Chọn giữa đoán ε, x₀ và v theo mức nhiễu."
+  ],
+  "pre": "N4 về diffusion nhập môn, PB2 về phương sai.",
+  "next": "DF3 nối khử nhiễu với score.",
+  "lab": "df_ddpm.py",
+  "summary": [
+   "Nhờ cộng Gaussian, huấn luyện chỉ cần một lần trộn ảnh với nhiễu ở bước t bất kỳ.",
+   "Bước đi ngược là trung bình có trọng số giữa điều x₀ gợi ý và điều xₜ gợi ý.",
+   "Đoán ε thì sai số của x₀ bùng nổ ở vùng nhiều nhiễu, đoán v thì không."
+  ],
+  "studio": [
+   "Giải thích cho người chưa học xác suất vì sao đi từng bước nhỏ thì dễ hơn đi một bước lớn.",
+   "Cho ᾱ trước 0,8, β = 0,1, x₀ = 0, xₜ = 1. Tính trung bình và phương sai của bước trước.",
+   "Bạn có dữ liệu với độ lệch chuẩn bằng 5. Viết hai cách xử lý trước khi dùng lịch nhiễu có sẵn."
+  ],
+  "refs": [
+   [
+    "Ho, Jain & Abbeel · Denoising Diffusion Probabilistic Models",
+    "https://arxiv.org/abs/2006.11239"
+   ],
+   [
+    "Salimans & Ho · Progressive Distillation (v-prediction)",
+    "https://arxiv.org/abs/2202.00512"
+   ],
+   [
+    "Lai et al. · The Principles of Diffusion Models",
+    "https://arxiv.org/abs/2510.21890"
+   ]
+  ],
+  "quiz": [
+   [
+    "ᾱ ở bước trước là 0,90 và β = 0,20. ᾱ ở bước này là?",
+    [
+     "0,18",
+     "0,72",
+     "1,10",
+     "0,70"
+    ],
+    1,
+    "Nhân với 1 − β: 0,90 × 0,80."
+   ],
+   [
+    "Hai nguồn tin có độ chính xác 10 và 4. Phương sai sau khi gộp là?",
+    [
+     "1/10 + 1/4 = 0,35",
+     "14",
+     "1/14 ≈ 0,071",
+     "1/40 = 0,025"
+    ],
+    2,
+    "Độ chính xác của hai Gaussian độc lập cộng lại."
+   ],
+   [
+    "Ở ᾱ = 0,01, mạng đoán ε sai 0,1. Ảnh gốc suy ra sai khoảng bao nhiêu?",
+    [
+     "Khoảng 10",
+     "Khoảng 0,1",
+     "Khoảng 0,01",
+     "Khoảng 1,0"
+    ],
+    3,
+    "0,1 × √(0,99/0,01) ≈ 0,995. Đoán v chỉ sai khoảng 0,1."
+   ],
+   [
+    "DDPM bỏ hệ số đứng trước loss của từng bước. Việc này dồn thêm trọng số cho đâu, so với cận dưới likelihood?",
+    [
+     "Chỉ bước cuối cùng",
+     "Các bước nhiều nhiễu hơn",
+     "Mọi bước như nhau",
+     "Các bước gần như không có nhiễu"
+    ],
+    1,
+    "Hệ số gốc lớn nhất ở bước ít nhiễu, nên đặt bằng 1 là giảm phần của chúng."
+   ],
+   [
+    "Vì sao huấn luyện DDPM không cần chạy lần lượt từ bước 1 tới bước t?",
+    [
+     "Có công thức đóng cho xₜ theo x₀ và một lần nhiễu",
+     "Vì ε giống nhau ở mọi ảnh",
+     "Vì mạng nhớ các bước trước",
+     "Vì β luôn bằng 0 ở giữa"
+    ],
+    0,
+    "Cộng nhiều Gaussian độc lập vẫn là một Gaussian."
+   ],
+   [
+    "Lúc lấy mẫu, ta không biết x₀. DDPM lấy nó từ đâu?",
+    [
+     "Suy ra từ ε mà mạng đoán",
+     "Đặt bằng 0",
+     "Lấy từ bước trước",
+     "Rút ngẫu nhiên từ tập huấn luyện"
+    ],
+    0,
+    "x₀ và ε đổi qua lại được khi biết xₜ và ᾱ."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bayes",
+   "lens": "Hậu nghiệm là trung hòa giữa tiên nghiệm và bằng chứng. Ở DDPM cũng vậy, chỉ thay xác suất bằng hai Gaussian."
+  }
+ },
+ "df-score": {
+  "num": "DF3",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-ddpm",
+  "short": "Score và công thức Tweedie",
+  "title": "Score: Khử Nhiễu Là Leo Dốc Log Mật Độ",
+  "lede": "Ba con số từ bài toán đoán điểm gốc trùng khít với ba con số từ độ dốc của log mật độ. Đó không phải tình cờ.",
+  "learn": [
+   "Dùng công thức Tweedie để đổi giữa khử nhiễu và score.",
+   "Giải thích vì sao hồi quy theo mục tiêu nhiễu vẫn ra score đúng.",
+   "Chỉ ra vì sao Langevin một mức nhiễu sai tỉ lệ giữa các cụm."
+  ],
+  "pre": "DF2 về đoán ε, CA1 về đạo hàm.",
+  "next": "DF4 biến score thành bộ lấy mẫu.",
+  "lab": "df_score.py",
+  "summary": [
+   "Khử nhiễu tốt nhất bằng vị trí hiện tại cộng σ² nhân score.",
+   "Mục tiêu từng mẫu rất nhiễu nhưng trung bình có điều kiện đúng bằng score, nên loss tối thiểu lớn hơn 0.",
+   "Score là thông tin cục bộ. Mức nhiễu lớn quyết định tỉ lệ các cụm, mức nhỏ quyết định chi tiết."
+  ],
+  "studio": [
+   "Giải thích score cho người chưa học giải tích bằng hình ảnh người mù leo đồi.",
+   "Tự chứng minh công thức Tweedie trong ba dòng cho dữ liệu là hai điểm.",
+   "Bạn nghi score ở mức nhiễu giữa bị học kém. Thiết kế một biểu đồ và một phép thử để xác nhận."
+  ],
+  "refs": [
+   [
+    "Song & Ermon · Generative Modeling by Estimating Gradients",
+    "https://arxiv.org/abs/1907.05600"
+   ],
+   [
+    "Song et al. · Score-Based Generative Modeling through SDEs",
+    "https://arxiv.org/abs/2011.13456"
+   ],
+   [
+    "Lai et al. · The Principles of Diffusion Models",
+    "https://arxiv.org/abs/2510.21890"
+   ]
+  ],
+  "quiz": [
+   [
+    "Dữ liệu là −1 và +1, σ = 1, x = 0,5. Trung bình hậu nghiệm của điểm gốc là?",
+    [
+     "tanh(0,5) ≈ 0,462",
+     "0",
+     "1,0",
+     "0,5"
+    ],
+    0,
+    "tanh(x/σ²). Tweedie cho cùng con số."
+   ],
+   [
+    "Mạng đoán ε liên hệ với score thế nào?",
+    [
+     "Không có liên hệ",
+     "score = ε dự đoán cộng x",
+     "score ≈ ε dự đoán nhân σ",
+     "score ≈ −ε dự đoán chia σ"
+    ],
+    3,
+    "E[x₀|x] = x − σ·E[ε|x] và cũng bằng x + σ²·score."
+   ],
+   [
+    "Loss denoising score matching dừng ở 0,8. Có thể nói gì?",
+    [
+     "Chưa đủ để nói mô hình kém",
+     "Mô hình đã hỏng",
+     "Learning rate quá nhỏ",
+     "Score bằng 0,8"
+    ],
+    0,
+    "Mục tiêu có phương sai riêng nên loss tối thiểu không bằng 0."
+   ],
+   [
+    "Hai cụm xa nhau tỉ lệ 80/20. Đổi thành 20/80 thì score sát cụm phải thay đổi ra sao?",
+    [
+     "Về 0",
+     "Đổi dấu",
+     "Tăng gấp bốn",
+     "Gần như không đổi"
+    ],
+    3,
+    "Hằng số tỉ lệ biến mất khi lấy đạo hàm của log."
+   ],
+   [
+    "Vì sao Langevin với nhiễu giảm dần cho tỉ lệ cụm đúng hơn?",
+    [
+     "Vì nó dùng nhiều điểm xuất phát hơn",
+     "Vì nó bỏ bước cộng nhiễu",
+     "Ở mức nhiễu lớn các cụm nhập lại nên điểm qua lại được",
+     "Vì score lớn hơn ở mức nhiễu lớn"
+    ],
+    2,
+    "Lab cho 47% với một mức và 24% với nhiều mức, đúng là 20%."
+   ],
+   [
+    "Vì sao score có thể sai nặng ở vùng thung lũng giữa hai cụm?",
+    [
+     "Vì mạng bỏ qua x âm",
+     "Ít mẫu huấn luyện rơi vào đó nên loss không phạt",
+     "Vì σ bằng 0 ở đó",
+     "Vì gradient luôn bằng 0"
+    ],
+    1,
+    "Mạng chỉ được sửa ở nơi có dữ liệu."
+   ]
+  ],
+  "conceptlab": {
+   "model": "density",
+   "lens": "Kéo độ rộng của phân phối. Mật độ hẹp thì log mật độ dốc, tức score lớn."
+  }
+ },
+ "df-sde-ode": {
+  "num": "DF4",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-score",
+  "short": "ODE và SDE",
+  "title": "Hai Cách Đi Về: Probability Flow ODE Và SDE Đảo Ngược",
+  "lede": "Cùng một mạng score, một người luôn ra cùng một ảnh, một người ra bốn ảnh khác nhau. Cả hai lấy mẫu từ cùng phân phối.",
+  "learn": [
+   "Viết một bước lấy mẫu với núm vặn λ giữa ODE và SDE.",
+   "Đọc sai số theo số bước mà không gán nhầm nguyên nhân.",
+   "Chọn ODE hay SDE theo việc cần làm."
+  ],
+  "pre": "DF3 về score.",
+  "next": "DF5 học thẳng vận tốc, DF9 dùng SDE cho RL.",
+  "lab": "df_sde_ode.py",
+  "summary": [
+   "Phần nhiễu thêm vào và phần score thêm vào bù nhau, nên phân phối ở mỗi mức nhiễu giữ nguyên.",
+   "ODE chở lỗi giữa đường tới đích. SDE quên lỗi dần nhưng dùng score nhiều hơn.",
+   "Bước tất định không có mật độ, nên muốn làm RL phải có nhiễu."
+  ],
+  "studio": [
+   "Giải thích cho đồng nghiệp vì sao “tất định” không có nghĩa là “kém đa dạng”.",
+   "Viết một bước với λ = 0,5, Δ = 0,2, score = −1, x = 2 và z = 0,3.",
+   "Lập bảng thí nghiệm so ODE với SDE ở 8, 16 và 64 lần gọi mạng. Ghi những thứ phải giữ cố định."
+  ],
+  "refs": [
+   [
+    "Song et al. · Score-Based Generative Modeling through SDEs",
+    "https://arxiv.org/abs/2011.13456"
+   ],
+   [
+    "Song, Meng & Ermon · DDIM",
+    "https://arxiv.org/abs/2010.02502"
+   ],
+   [
+    "Karras et al. · Elucidating the Design Space (EDM)",
+    "https://arxiv.org/abs/2206.00364"
+   ],
+   [
+    "Holderrieth & Erives · Introduction to Flow Matching and Diffusion Models",
+    "https://arxiv.org/abs/2506.02070"
+   ]
+  ],
+  "quiz": [
+   [
+    "Trong công thức chung, λ = 0 cho ta gì?",
+    [
+     "Langevin một mức nhiễu",
+     "Probability flow ODE",
+     "SDE đảo ngược",
+     "DDPM gốc"
+    ],
+    1,
+    "Không còn số hạng ngẫu nhiên, hệ số score là 1/2."
+   ],
+   [
+    "Đi ODE nhưng lỡ dùng hệ số score của SDE. Chuyện gì xảy ra?",
+    [
+     "Không có gì thay đổi",
+     "Các điểm bị ép quá mức về đỉnh",
+     "Điểm đi ngược về nhiễu",
+     "Mẫu nở rộng ra"
+    ],
+    1,
+    "Phần kéo lại lớn gấp đôi mà không có nhiễu để bù."
+   ],
+   [
+    "Giữa đường, cả đám bị lệch +1,0. Ở cuối lab đo ODE còn 0,76, SDE còn 0,55. Vì sao?",
+    [
+     "SDE có score chính xác hơn",
+     "ODE không dùng score",
+     "ODE dùng nhiều bước hơn",
+     "SDE trộn nhiễu mới và kéo về nhiều hơn nên quên dần"
+    ],
+    3,
+    "ODE là ánh xạ một-một nên sai khác giữa đường còn lại ở đích."
+   ],
+   [
+    "Cần mã hóa một ảnh thật ngược về nhiễu rồi sinh lại. Chọn cách nào?",
+    [
+     "ODE",
+     "SDE với λ = 1",
+     "Cách nào cũng như nhau",
+     "Langevin một mức"
+    ],
+    0,
+    "Đường tất định đảo chiều được."
+   ],
+   [
+    "Báo cáo ghi “20 bước Heun”. Để so công bằng cần hỏi thêm gì?",
+    [
+     "Ảnh có màu không",
+     "Batch size lúc huấn luyện",
+     "Mạng được gọi bao nhiêu lần",
+     "Tên của bộ tối ưu"
+    ],
+    2,
+    "Heun gọi mạng hai lần mỗi bước, guidance lại nhân thêm."
+   ],
+   [
+    "Bốn lần chạy ODE từ cùng một nhiễu ban đầu cho mấy ảnh khác nhau?",
+    [
+     "1",
+     "Tùy λ",
+     "2",
+     "4"
+    ],
+    0,
+    "Mọi ngẫu nhiên của ODE nằm ở điểm xuất phát."
+   ]
+  ],
+  "conceptlab": {
+   "model": "mc",
+   "lens": "Tỉ lệ cụm phải được đếm từ mẫu hữu hạn. Xem cần bao nhiêu mẫu để phân biệt 30% với 32%."
+  }
+ },
+ "df-flow-matching": {
+  "num": "DF5",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-sde-ode",
+  "short": "Flow matching",
+  "title": "Flow Matching: Học Từ Từng Cặp Mà Ra Dòng Chung",
+  "lede": "Tại một điểm, 69% đường đi lên và 31% đi xuống. Mạng chỉ được trả lời một vận tốc, và vận tốc trung bình lại đưa mọi thứ tới đúng đích.",
+  "learn": [
+   "Viết trọn thuật toán huấn luyện flow matching.",
+   "Tính vận tốc chung tại một điểm từ các cặp đi qua.",
+   "Giải thích vì sao loss tối thiểu khác 0 và đường sinh ra vẫn cong."
+  ],
+  "pre": "DF1 về vận chuyển, DF3 về hồi quy theo mục tiêu nhiễu.",
+  "next": "DF6 làm đường thẳng để đi ít bước.",
+  "lab": "df_flow_matching.py",
+  "summary": [
+   "Hồi quy theo hiệu x₁ − x₀ của từng cặp cho cùng gradient như hồi quy theo vận tốc chung.",
+   "Từng cặp đi thẳng, còn dòng học được thì cong, vì mạng trả lời bằng trung bình ở các giao điểm.",
+   "Với nguồn Gaussian, flow matching và diffusion đổi qua lại được. Khác biệt nằm ở lịch, trọng số và đích dự đoán."
+  ],
+  "studio": [
+   "Kể lại ví dụ dòng người ở ngã tư để giải thích vận tốc trung bình.",
+   "Tính E[x₁|x] và vận tốc tại x = 0,5, t = 0,5 cho hai đích −1 và +1.",
+   "Bạn muốn nối ảnh mờ với ảnh nét. Nguồn là gì, cặp lấy từ đâu, và điều gì khác với nguồn Gaussian?"
+  ],
+  "refs": [
+   [
+    "Lipman et al. · Flow Matching for Generative Modeling",
+    "https://arxiv.org/abs/2210.02747"
+   ],
+   [
+    "Lipman et al. · Flow Matching Guide and Code",
+    "https://arxiv.org/abs/2412.06264"
+   ],
+   [
+    "Tong et al. · Minibatch Optimal Transport",
+    "https://arxiv.org/abs/2302.00482"
+   ],
+   [
+    "Holderrieth & Erives · Introduction to Flow Matching and Diffusion Models",
+    "https://arxiv.org/abs/2506.02070"
+   ]
+  ],
+  "quiz": [
+   [
+    "Mục tiêu hồi quy của flow matching với đường nối thẳng là gì?",
+    [
+     "x₁ − xₜ",
+     "ε",
+     "x₁ − x₀",
+     "x₀ + x₁"
+    ],
+    2,
+    "Vận tốc trên đoạn thẳng nối hai đầu là hằng số."
+   ],
+   [
+    "69% số cặp có vận tốc +1,60, 31% có −2,40. Mạng tối ưu trả lời gần số nào?",
+    [
+     "−2,40",
+     "−0,40",
+     "0,36",
+     "1,60"
+    ],
+    2,
+    "Bình phương sai số chọn trung bình có điều kiện."
+   ],
+   [
+    "Loss của flow matching không xuống dưới 1,0. Giải thích đầu tiên nên nghĩ tới?",
+    [
+     "Thiếu lịch nhiễu",
+     "Phần dư do nhiều cặp đi qua cùng một điểm",
+     "Sai dấu vận tốc",
+     "Mạng quá nhỏ"
+    ],
+    1,
+    "Ngay cả mạng hoàn hảo cũng còn phương sai của mục tiêu."
+   ],
+   [
+    "Ta huấn luyện trên các đoạn thẳng. Đường sinh ra có thẳng không?",
+    [
+     "Không nhất thiết, thường là cong",
+     "Luôn thẳng",
+     "Thẳng ở mọi chiều chẵn",
+     "Thẳng nếu dùng batch lớn"
+    ],
+    0,
+    "Trung bình của nhiều đường cắt nhau tạo ra dòng cong."
+   ],
+   [
+    "Vì sao gradient từ loss theo cặp bằng gradient từ loss theo vận tốc chung?",
+    [
+     "Vì hai loss bằng nhau",
+     "Vì dùng cùng seed",
+     "Vì các cặp không cắt nhau",
+     "Hai loss lệch nhau một hằng số không phụ thuộc tham số"
+    ],
+    3,
+    "Lab đo +0,702 và +0,703 cho cùng một tham số."
+   ],
+   [
+    "Ghép cặp theo vận chuyển tối ưu trong minibatch nhằm làm gì?",
+    [
+     "Giảm giao cắt để dòng thẳng hơn",
+     "Tăng số lần gọi mạng",
+     "Đổi phân phối đích",
+     "Bỏ hẳn bước huấn luyện"
+    ],
+    0,
+    "Hai đầu vẫn đúng phân phối, chỉ cách nối thay đổi."
+   ]
+  ],
+  "conceptlab": {
+   "model": "mc",
+   "lens": "Vận tốc chung là một kỳ vọng ước lượng từ nhiều cặp. Đổi số mẫu để thấy trung bình ổn định dần."
+  }
+ },
+ "df-solver-straight": {
+  "num": "DF6",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-flow-matching",
+  "short": "Ít bước hơn",
+  "title": "Đi Ít Bước: Solver, Độ Cong Và Reflow",
+  "lede": "Một bước Euler đưa mọi điểm về đúng 0, nơi không có dữ liệu nào. Bài này sửa bằng solver tốt hơn, rồi sửa tận gốc bằng đường thẳng.",
+  "learn": [
+   "Giải thích vì sao một bước cho ra trung bình.",
+   "So solver theo số lần gọi mạng.",
+   "Mô tả một vòng reflow và giới hạn của nó."
+  ],
+  "pre": "DF5 về dòng học được.",
+  "next": "DF8 chưng cất để còn một bước.",
+  "lab": "df_solver_straight.py",
+  "summary": [
+   "Lúc t = 0, vận tốc tốt nhất chỉ về trung bình của dữ liệu, nên một bước dài cho ảnh nhòe.",
+   "Solver bậc cao chỉ lợi khi bước đủ nhỏ và vận tốc trơn. Phải đo trên mô hình của mình.",
+   "Đường thẳng thì một bước Euler là chính xác. Reflow ghép lại cặp bằng chính dòng đã học để bớt cong."
+  ],
+  "studio": [
+   "Giải thích ảnh nhòe khi đi một bước cho một nhà thiết kế dùng công cụ tạo ảnh.",
+   "Đích là −1 (25%) và +1 (75%). Một bước Euler đưa mọi điểm tới đâu?",
+   "Thiết kế một báo cáo so ba bộ lấy mẫu, có tách lỗi solver khỏi lỗi mô hình."
+  ],
+  "refs": [
+   [
+    "Liu, Gong & Liu · Rectified Flow",
+    "https://arxiv.org/abs/2209.03003"
+   ],
+   [
+    "Karras et al. · Elucidating the Design Space (EDM)",
+    "https://arxiv.org/abs/2206.00364"
+   ],
+   [
+    "Tong et al. · Minibatch Optimal Transport",
+    "https://arxiv.org/abs/2302.00482"
+   ]
+  ],
+  "quiz": [
+   [
+    "Dữ liệu là −1 và +1, mỗi bên một nửa. Một bước Euler từ nhiễu tới đâu?",
+    [
+     "Giữ nguyên chỗ cũ",
+     "0 cho mọi điểm",
+     "−1 hoặc +1 đúng tỉ lệ",
+     "±0,5"
+    ],
+    1,
+    "Ở t = 0 vận tốc là E[x₁] − x₀."
+   ],
+   [
+    "So solver công bằng thì trục hoành nên là gì?",
+    [
+     "Số ảnh sinh ra",
+     "Bậc của solver",
+     "Số lần gọi mạng",
+     "Số bước"
+    ],
+    2,
+    "Heun gọi hai lần mỗi bước, guidance lại nhân đôi."
+   ],
+   [
+    "Vì sao Heun thua Euler trong lab dù là bậc hai?",
+    [
+     "Euler luôn tốt hơn",
+     "Heun không dùng vận tốc",
+     "Bước còn dài và vận tốc đổi rất gắt gần đích",
+     "Lab tính sai W1"
+    ],
+    2,
+    "Bậc hội tụ chỉ nói về lúc bước đủ nhỏ. EDM thấy điều ngược lại trên ảnh thật."
+   ],
+   [
+    "Reflow tạo cặp huấn luyện mới thế nào?",
+    [
+     "Ghép mỗi nhiễu với điểm mà dòng hiện tại đưa nó tới",
+     "Ghép nhiễu với ảnh gần nhất về màu",
+     "Bỏ hết nhiễu ban đầu",
+     "Ghép ngẫu nhiên lần nữa"
+    ],
+    0,
+    "Các đường của một dòng không cắt nhau nên cặp mới gọn hơn."
+   ],
+   [
+    "Mỗi vòng reflow có rủi ro gì?",
+    [
+     "Đường luôn cong hơn",
+     "Mất nguồn Gaussian",
+     "Phải dùng SDE",
+     "Học từ mẫu do mô hình sinh ra nên chép cả lỗi"
+    ],
+    3,
+    "Sai số của vòng trước đi vào dữ liệu vòng sau."
+   ],
+   [
+    "Một dòng hoàn toàn thẳng có chắc là vận chuyển tối ưu không?",
+    [
+     "Có, nếu dùng Euler",
+     "Không, trong nhiều chiều vẫn có thể ghép vòng vèo",
+     "Không, vì nó phải cong",
+     "Có, luôn luôn"
+    ],
+    1,
+    "Thẳng đủ để đi một bước, còn tối ưu là yêu cầu mạnh hơn."
+   ]
+  ],
+  "conceptlab": {
+   "model": "gradient",
+   "lens": "Bước dài trên mặt cong thì vọt quá. Tích phân ODE bằng Euler gặp cùng vấn đề."
+  }
+ },
+ "df-guidance": {
+  "num": "DF7",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-solver-straight",
+  "short": "Guidance",
+  "title": "Classifier-Free Guidance: Đẩy Quá Tay Thì Lấy Mẫu Từ Đâu?",
+  "lede": "Vặn guidance lên 8 thì ảnh nào cũng đúng chủ đề và na ná nhau. Ta đo chính xác mẫu chạy đi đâu trong một chiều.",
+  "learn": [
+   "Viết score có guidance và đổi giữa hai cách ký hiệu.",
+   "Dự đoán hướng trôi của mẫu khi w tăng.",
+   "Giải thích vì sao guidance không lấy mẫu từ phân phối nghiêng."
+  ],
+  "pre": "DF3 về score cộng được, DF4 về ODE.",
+  "next": "DF8 về chưng cất, DF9 về huấn luyện bằng phần thưởng.",
+  "lab": "df_guidance.py",
+  "summary": [
+   "Guidance đẩy mẫu ra xa lớp khác, không phải về tâm của lớp mình.",
+   "Nghiêng rồi cộng nhiễu khác với cộng nhiễu rồi nghiêng. Vì vậy đích “tưởng tượng” không đạt được.",
+   "Báo cáo w cùng với độ đa dạng. Một điểm số duy nhất luôn chọn w cao."
+  ],
+  "studio": [
+   "Giải thích núm guidance cho người dùng ứng dụng tạo ảnh, kèm cái giá của việc vặn cao.",
+   "Tại x = 0,5, σ = 1, tính score có điều kiện, không điều kiện, rồi score với w = 3 cho hai lớp trong bài.",
+   "Viết giao thức chọn w cho sản phẩm, có thước đo đa dạng và nhóm người chấm."
+  ],
+  "refs": [
+   [
+    "Ho & Salimans · Classifier-Free Diffusion Guidance",
+    "https://arxiv.org/abs/2207.12598"
+   ],
+   [
+    "Bradley & Nakkiran · Classifier-Free Guidance is a Predictor-Corrector",
+    "https://arxiv.org/abs/2408.09000"
+   ],
+   [
+    "Chidambaram et al. · What Does Guidance Do? A Fine-Grained Analysis",
+    "https://arxiv.org/abs/2409.13074"
+   ],
+   [
+    "Lai et al. · The Principles of Diffusion Models",
+    "https://arxiv.org/abs/2510.21890"
+   ]
+  ],
+  "quiz": [
+   [
+    "Với ký hiệu trong bài, w = 1 cho ta gì?",
+    [
+     "Không có mẫu nào",
+     "Score không điều kiện",
+     "Guidance gấp đôi",
+     "Đúng score có điều kiện"
+    ],
+    3,
+    "s + 1 × (s_c − s) = s_c."
+   ],
+   [
+    "Bài gốc viết (1 + w)s_c − w·s. w = 3 của họ ứng với w nào ở đây?",
+    [
+     "4",
+     "3",
+     "1/3",
+     "2"
+    ],
+    0,
+    "Hai quy ước lệch nhau đúng 1."
+   ],
+   [
+    "Khi w lớn, mẫu của lớp dương trong lab dồn về đâu?",
+    [
+     "Về lớp kia",
+     "Về phía xa lớp kia, vượt qua tâm lớp",
+     "Về giữa hai lớp",
+     "Về đúng tâm lớp"
+    ],
+    1,
+    "Trung bình đi từ 0,957 lên 1,996 trong khi tâm lớp là 1."
+   ],
+   [
+    "Vì sao mẫu guided không khớp phân phối p(x|c)^w · p(x)^(1−w)?",
+    [
+     "Vì hai lớp có cùng độ rộng",
+     "Vì mạng score chưa hội tụ",
+     "Phép nghiêng và phép cộng nhiễu không đổi chỗ được",
+     "Vì ODE luôn sai"
+    ],
+    2,
+    "Lab dùng score chính xác mà vẫn lệch xa."
+   ],
+   [
+    "Mỗi bước có guidance tốn mấy lần gọi mạng?",
+    [
+     "1",
+     "Không tốn thêm",
+     "2",
+     "w"
+    ],
+    2,
+    "Cần cả score có điều kiện và không điều kiện."
+   ],
+   [
+    "So hai mô hình ảnh, một bên dùng w = 2, bên kia w = 7. Nên làm gì?",
+    [
+     "Chỉ so FID của bên w = 7",
+     "Quét w cho cả hai rồi so đường khớp prompt và đa dạng",
+     "Lấy trung bình hai mức w",
+     "So điểm khớp prompt ngay"
+    ],
+    1,
+    "Mức w tốt nhất của mỗi mô hình khác nhau."
+   ]
+  ],
+  "conceptlab": {
+   "model": "goodhart",
+   "lens": "Đẩy mạnh một proxy thì điểm proxy tăng trong khi mục tiêu thật đi lên rồi đi xuống. w cũng là một lực đẩy như vậy."
+  }
+ },
+ "df-distill": {
+  "num": "DF8",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-guidance",
+  "short": "Chưng cất diffusion",
+  "title": "Chưng Cất Diffusion: Gộp Bước, Consistency Và Hiệu Hai Score",
+  "lede": "Student đi một bước, chấm bằng hiệu của hai score. Nhìn kỹ thì đó là on-policy distillation với reverse KL, kèm đủ nhược điểm quen thuộc.",
+  "learn": [
+   "So ba họ phương pháp chưng cất diffusion.",
+   "Suy ra gradient reverse KL từ hiệu hai score.",
+   "Dự đoán student bỏ mode nào theo điểm xuất phát."
+  ],
+  "pre": "Bài 3 về OPD, bài 4 về forward và reverse KL, DF6 về đi ít bước.",
+  "next": "DF9 về RL cho flow model.",
+  "lab": "df_distill.py",
+  "summary": [
+   "Gộp bước và consistency bắt chước quỹ đạo. Distribution matching chỉ cần giống về phân phối.",
+   "Hiệu score của student và teacher là gradient reverse KL, nên student dễ bỏ mode nhỏ.",
+   "Phải cộng nhiễu trước khi so, vì hai phân phối chưa chạm nhau thì score không chỉ được hướng."
+  ],
+  "studio": [
+   "Đặt OPD cho LLM và DMD cho ảnh cạnh nhau, chỉ ra bốn điểm giống và một điểm khác.",
+   "Teacher là 50/50 ở ±2. Đoán ba điểm dừng của student Gaussian rồi kiểm tra bằng lab.",
+   "Student một bước của bạn đạt FID tốt nhưng người dùng than ảnh giống nhau. Viết hai phép đo."
+  ],
+  "refs": [
+   [
+    "Salimans & Ho · Progressive Distillation",
+    "https://arxiv.org/abs/2202.00512"
+   ],
+   [
+    "Song et al. · Consistency Models",
+    "https://arxiv.org/abs/2303.01469"
+   ],
+   [
+    "Yin et al. · Distribution Matching Distillation",
+    "https://arxiv.org/abs/2311.18828"
+   ]
+  ],
+  "quiz": [
+   [
+    "Progressive distillation từ 64 bước xuống 4 bước cần mấy vòng?",
+    [
+     "60",
+     "2",
+     "16",
+     "4"
+    ],
+    3,
+    "Mỗi vòng giảm một nửa: 32, 16, 8, 4."
+   ],
+   [
+    "Điều kiện tự nhất quán của consistency model nói gì?",
+    [
+     "Loss bằng nhau ở mọi t",
+     "Mọi nhiễu cho cùng một ảnh",
+     "Mọi điểm trên cùng một quỹ đạo cho cùng điểm cuối",
+     "Student có cùng trọng số với teacher"
+    ],
+    2,
+    "Kèm điều kiện biên: ở nhiễu 0 thì trả lại chính nó."
+   ],
+   [
+    "Trong DMD, vì sao phải nuôi thêm một mạng phụ?",
+    [
+     "Để biết score của phân phối do student sinh ra",
+     "Để thay teacher",
+     "Để chấm thẩm mỹ",
+     "Để giảm số tham số"
+    ],
+    0,
+    "Mẫu của student thì có, mật độ hay score của nó thì không."
+   ],
+   [
+    "Teacher 70% ở −2, 30% ở +2. Student Gaussian xuất phát ở +3 học theo reverse KL. Nó dừng gần đâu?",
+    [
+     "Gần −2",
+     "Ở −0,8 với độ rộng lớn",
+     "Gần +2, kẹt ở cụm nhỏ",
+     "Ở 0"
+    ],
+    2,
+    "Reverse KL có nhiều điểm dừng, điểm nào tùy chỗ xuất phát."
+   ],
+   [
+    "Vì sao cộng nhiễu vào mẫu trước khi so hai score?",
+    [
+     "Để tăng độ nét",
+     "Để hai phân phối chồng lên nhau và score có nghĩa",
+     "Để bỏ được teacher",
+     "Để student sinh nhanh hơn"
+    ],
+    1,
+    "Ở nơi teacher chưa từng thấy dữ liệu, score của nó không đáng tin."
+   ],
+   [
+    "Đối thủ công bằng nhất cho student một bước là gì?",
+    [
+     "Teacher chạy 4 tới 8 bước với solver tốt",
+     "Một GAN từ năm 2016",
+     "Student chưa huấn luyện",
+     "Teacher chạy 1.000 bước"
+    ],
+    0,
+    "Đó là lựa chọn mà người dùng thật sự có nếu không chưng cất."
+   ]
+  ],
+  "conceptlab": {
+   "model": "kl_gradient",
+   "lens": "Đổi chiều KL và nhìn lực kéo đổi theo. Hiệu hai score là bản liên tục của lực reverse KL ở đây."
+  }
+ },
+ "df-rl": {
+  "num": "DF9",
+  "group": "Diffusion & Flow Matching · Từ gốc",
+  "after": "df-distill",
+  "short": "RL cho diffusion và flow",
+  "title": "RL Cho Mô Hình Ảnh: DDPO Và Flow-GRPO",
+  "lede": "Bộ đếm vật thể biết ảnh có đủ bốn quả táo không, nhưng loss khử nhiễu thì không. Muốn dùng điểm ấy, trước hết phải có log-xác suất.",
+  "learn": [
+   "Viết chuỗi khử nhiễu thành một MDP.",
+   "Thêm nhiễu vào flow model mà giữ nguyên phân phối.",
+   "Nêu ba khó khăn riêng khi dùng RL cho ảnh."
+  ],
+  "pre": "DF4 về ODE và SDE, R3 về policy gradient, bài 2 về GRPO.",
+  "next": "AG5 về chia công, AG8 về hack phần thưởng.",
+  "lab": "df_rl.py",
+  "summary": [
+   "Bước ODE không có mật độ. Số hạng bù của SDE cho phép thêm nhiễu mà mô hình gốc không đổi.",
+   "Log-xác suất của ảnh là tổng log-xác suất Gaussian của từng bước, nên dùng được GRPO.",
+   "Luôn so với cách chọn ảnh tốt nhất trong vài mẫu, và đo đa dạng cùng một thước đo ngoài phần thưởng."
+  ],
+  "studio": [
+   "Giải thích cho người đã học GRPO trên LLM: token, prompt và rollout tương ứng với gì ở mô hình ảnh?",
+   "Hai Gaussian cùng phương sai 0,04, trung bình cách nhau 0,1. Tính KL của bước đó.",
+   "Phần thưởng của bạn là điểm thẩm mỹ. Viết ba dấu hiệu nhìn thấy được khi mô hình đang hack nó."
+  ],
+  "refs": [
+   [
+    "Black et al. · DDPO",
+    "https://arxiv.org/abs/2305.13301"
+   ],
+   [
+    "Liu et al. · Flow-GRPO",
+    "https://arxiv.org/abs/2505.05470"
+   ],
+   [
+    "Song et al. · Score-Based Generative Modeling through SDEs",
+    "https://arxiv.org/abs/2011.13456"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao không làm policy gradient trực tiếp trên bước ODE?",
+    [
+     "ODE không có tham số",
+     "ODE cần quá nhiều bộ nhớ",
+     "Phần thưởng luôn bằng 0",
+     "Bước tất định không có log-xác suất để lấy đạo hàm"
+    ],
+    3,
+    "Độ lệch chuẩn của bước bằng 0."
+   ],
+   [
+    "Trong DDPO, hành động ở bước t là gì?",
+    [
+     "Phần thưởng cuối",
+     "Learning rate",
+     "Mẫu ít nhiễu hơn của bước tiếp theo",
+     "Prompt"
+    ],
+    2,
+    "Policy là Gaussian có trung bình do mạng tính."
+   ],
+   [
+    "Thêm nhiễu mà quên số hạng bù trong Flow-GRPO thì sao?",
+    [
+     "Mô hình thành ODE",
+     "Ảnh nét hơn",
+     "Mẫu bị nhòe vì phân phối đã đổi",
+     "Không có gì khác"
+    ],
+    2,
+    "RL khi đó tốn sức sửa lỗi của bộ lấy mẫu."
+   ],
+   [
+    "Phần thưởng trong lab dừng quanh 0,6 dù trung bình mẫu đã tới 1,8. Nguyên nhân chính?",
+    [
+     "Learning rate bằng 0",
+     "Policy chỉ dịch được vị trí, không thu hẹp được độ rộng",
+     "Nhóm chỉ có một mẫu",
+     "Phần thưởng bị chặn ở 0,6"
+    ],
+    1,
+    "Lớp policy đặt trần, không phải thuật toán."
+   ],
+   [
+    "Tham số a rất nhỏ gây khó gì cho RL?",
+    [
+     "Mẫu trở nên quá ngẫu nhiên",
+     "Thay đổi nhỏ của vận tốc tạo KL và tỉ số xác suất rất lớn",
+     "Không tính được phần thưởng",
+     "Nhóm có quá nhiều ảnh"
+    ],
+    1,
+    "Phương sai nằm ở mẫu số của KL giữa hai Gaussian."
+   ],
+   [
+    "Đối chứng đơn giản nào nên có trong mọi báo cáo RL cho ảnh?",
+    [
+     "Sinh vài ảnh và chọn ảnh có điểm cao nhất",
+     "Dùng ảnh thật thay ảnh sinh",
+     "Tăng độ phân giải",
+     "Bỏ prompt đi"
+    ],
+    0,
+    "Nếu RL không hơn chọn lọc ở cùng chi phí thì chưa cần RL."
+   ]
+  ],
+  "conceptlab": {
+   "model": "policy_gradient",
+   "lens": "Baseline không đổi gradient kỳ vọng nhưng đổi phương sai. Trung bình nhóm trong Flow-GRPO đóng đúng vai trò này."
+  }
+ }
+}

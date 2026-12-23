@@ -77,3 +77,5 @@ Khi sửa lời giảng ở insertion boundary, cập nhật guard sau khi kiể
 ## Cập nhật 22/12/2026
 
 14 bài mới có thêm 14 khối, tổng cộng 298 khối trên 284 trang. Mọi khối có thanh kéo nay có thêm phần **Quét một tham số**. Chi tiết ở [ENRICHMENT_V5.md](ENRICHMENT_V5.md).
+
+57 bài thêm ngày 23/12/2026 có thêm 57 khối, tổng cộng 355 khối trên 341 trang, vẫn dùng 66 mô hình.

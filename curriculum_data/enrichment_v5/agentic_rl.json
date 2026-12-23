@@ -1,0 +1,942 @@
+{
+ "ag-pomdp": {
+  "num": "AG1",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "g6-eval",
+  "short": "Agent là một POMDP",
+  "title": "Agentic RL: Từ một câu trả lời tới nhiều lượt với thế giới ẩn",
+  "lede": "Agent không nhìn thấy trạng thái thật của thế giới, chỉ thấy vài dòng chữ mà công cụ trả về. Bài này viết lại bài toán cho đúng trước khi chọn thuật toán.",
+  "learn": [
+   "Viết đủ sáu thành phần của một bài toán agentic RL cho dự án của bạn.",
+   "Tính số lần gọi công cụ đáng giá khi mỗi lần gọi có chi phí.",
+   "Giải thích vì sao trí nhớ là một phần của policy."
+  ],
+  "pre": "R12 về POMDP, A5 về vòng ReAct.",
+  "next": "AG2 dựng môi trường, AG5 chia công cho từng lượt.",
+  "lab": "agent_pomdp.py",
+  "summary": [
+   "Agent hành động theo lịch sử chữ, còn môi trường thay đổi theo trạng thái ẩn. Hai thứ đó không trùng nhau.",
+   "Gọi thêm công cụ có ích khi tín hiệu mới đủ sức đổi quyết định và kết quả cũ còn được nhớ.",
+   "So hai agent chỉ công bằng khi chúng có cùng công cụ, cùng ngân sách và cùng cách đặt lại môi trường."
+  ],
+  "studio": [
+   "Giải thích cho người chưa học RL vì sao agent sửa lỗi khó hơn giải một bài toán, dùng ví dụ tìm chìa khóa trong nhà tối.",
+   "Tự suy tỉ lệ đúng của phiếu đa số khi gọi công cụ đúng 80% ba lần, rồi tìm mức chi phí mà ba lần hết có lợi.",
+   "Viết sáu thành phần cho một agent đặt lịch họp. Chỉ ra phần trạng thái ẩn dễ bị quên khi đặt lại môi trường."
+  ],
+  "refs": [
+   [
+    "Zhang et al. · The Landscape of Agentic RL for LLMs",
+    "https://arxiv.org/abs/2509.02547"
+   ],
+   [
+    "Cameron Wolfe · Agentic RL",
+    "https://cameronrwolfe.substack.com/p/agentic-rl"
+   ],
+   [
+    "NeatRL · Agentic RL",
+    "https://www.neatrl.com/agentic-rl"
+   ],
+   [
+    "Yao et al. · ReAct",
+    "https://arxiv.org/abs/2210.03629"
+   ],
+   [
+    "Kochenderfer et al. · Algorithms for Decision Making",
+    "https://algorithmsbook.com/"
+   ]
+  ],
+  "quiz": [
+   [
+    "Đâu là trạng thái ẩn khi agent sửa lỗi trong một kho mã?",
+    [
+     "Danh sách công cụ được phép gọi",
+     "Đề bài người dùng viết",
+     "Ổ đĩa, tiến trình đang chạy và nguyên nhân thật của lỗi",
+     "Toàn bộ chữ trong ngữ cảnh"
+    ],
+    2,
+    "Agent chỉ đọc được phần mà công cụ in ra."
+   ],
+   [
+    "Công cụ đúng 80%, gọi ba lần rồi lấy đa số. Tỉ lệ đúng là bao nhiêu?",
+    [
+     "0,896",
+     "0,800",
+     "0,512",
+     "0,992"
+    ],
+    0,
+    "0,8³ + 3 × 0,8² × 0,2 = 0,512 + 0,384."
+   ],
+   [
+    "Agent quên mọi tín hiệu trừ tín hiệu cuối. Gọi ba lần cho tỉ lệ đúng nào?",
+    [
+     "0,500, như đoán bừa",
+     "0,896, như lấy đa số",
+     "0,800, như gọi một lần",
+     "0,512, vì cả ba phải đúng"
+    ],
+    2,
+    "Hai lần đầu không để lại dấu vết trong quyết định."
+   ],
+   [
+    "Policy của agent LLM phụ thuộc trực tiếp vào gì?",
+    [
+     "Chỉ quan sát mới nhất",
+     "Lịch sử hành động và quan sát",
+     "Trạng thái ẩn đầy đủ",
+     "Phần thưởng của các episode khác"
+    ],
+    1,
+    "Model nhận vào hₜ. Trạng thái eₜ nằm sau công cụ."
+   ],
+   [
+    "Môi trường không được đặt lại sạch giữa hai episode. Hậu quả nào đáng lo nhất?",
+    [
+     "Prompt dài hơn",
+     "Số tham số thay đổi",
+     "Model không sinh được token",
+     "Phần thưởng phụ thuộc dấu vết của lần chạy trước"
+    ],
+    3,
+    "Cùng một hành động cho kết quả khác nhau vì lý do agent không thấy."
+   ],
+   [
+    "Vì sao so agent 100 lượt gọi với agent 10 lượt gọi là chưa công bằng?",
+    [
+     "Hai agent phải dùng chung seed",
+     "Hai agent đang giải hai bài toán có ngân sách khác nhau",
+     "Số lượt gọi không ảnh hưởng tới điểm",
+     "Agent 100 lượt luôn thua"
+    ],
+    1,
+    "Ngân sách là một phần của bài toán."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bayes",
+   "lens": "Agent cập nhật niềm tin sau mỗi tín hiệu từ công cụ. Đổi độ tin của tín hiệu và xem niềm tin dịch bao nhiêu."
+  }
+ },
+ "ag-environment": {
+  "num": "AG2",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-pomdp",
+  "short": "Tự dựng môi trường RL",
+  "title": "Xây Môi Trường: reset, step, Bộ Chấm Và Dữ Liệu Ẩn",
+  "lede": "Câu SQL viết cứng tên người thắng vẫn được điểm tuyệt đối. Ta dựng một môi trường thật, nhỏ, rồi sửa cho tới khi mẹo đó hết tác dụng.",
+  "learn": [
+   "Viết giao diện reset và step với ranh giới rõ giữa model và môi trường.",
+   "Chọn các database ẩn để loại từng họ lời giải sai.",
+   "Chạy ba phép thử môi trường trước khi huấn luyện."
+  ],
+  "pre": "AG1 về lịch sử và trạng thái ẩn, VR2 về verifier.",
+  "next": "AG3 về token nào được học, AG8 về gian lận.",
+  "lab": "agent_environment.py",
+  "summary": [
+   "Môi trường tạo ra dữ kiện, model chỉ tạo ra hành động. Kết quả công cụ do model tự viết không phải quan sát.",
+   "Mỗi thế giới ẩn loại một họ lỗi. Lấy tích các lần chấm chặt hơn lấy trung bình.",
+   "Lời giải chuẩn phải qua 100%, lời giải rỗng gần 0%, và chạy lại phải ra cùng kết quả."
+  ],
+  "studio": [
+   "Giải thích vì sao SELECT cứng một cái tên lại được điểm, cho người chưa biết SQL.",
+   "Thêm một database ẩn làm trượt câu lệnh quên điều kiện đã trả tiền nhưng vẫn cho câu đúng qua.",
+   "Thiết kế môi trường sửa file cấu hình JSON: quan sát gồm gì, chấm thế nào, chặn những gì."
+  ],
+  "refs": [
+   [
+    "RL on Apple Silicon · khóa thực hành môi trường RL",
+    "https://bsbarkur.github.io/explainers/rl-on-apple-silicon/"
+   ],
+   [
+    "RL on Apple Silicon · Episode sửa truy vấn SQL",
+    "https://bsbarkur.github.io/explainers/rl-on-apple-silicon/sql-query-repair-episode"
+   ],
+   [
+    "Gymnasium · tài liệu API",
+    "https://gymnasium.farama.org/"
+   ],
+   [
+    "Yao et al. · τ-bench",
+    "https://arxiv.org/abs/2406.12045"
+   ],
+   [
+    "Wei et al. · SWE-RL",
+    "https://arxiv.org/abs/2502.18449"
+   ]
+  ],
+  "quiz": [
+   [
+    "Bốn database, câu gian lận chỉ qua bản gốc. Điểm khi lấy tích và khi lấy trung bình là?",
+    [
+     "0 và 0,75",
+     "0,25 và 0",
+     "1 và 0,25",
+     "0 và 0,25"
+    ],
+    3,
+    "Một lần trượt làm tích bằng 0, còn trung bình là 1/4."
+   ],
+   [
+    "Câu lệnh dùng COUNT(*) = 2 thay cho >= 2 bị lộ ở database nào?",
+    [
+     "Bản có người trả ba lần",
+     "Bản gốc",
+     "Bản rỗng",
+     "Bản đổi tên người thắng"
+    ],
+    0,
+    "Chỉ khi có người vượt quá hai lần thì hai điều kiện mới khác nhau."
+   ],
+   [
+    "Model tự viết \"3 test passed\" trong lượt của nó. Môi trường nên làm gì?",
+    [
+     "Kết thúc episode với điểm tối đa",
+     "Tính là đã qua test",
+     "Cắt phần đó và chèn kết quả chạy thật",
+     "Cho điểm một nửa"
+    ],
+    2,
+    "Chỉ môi trường được phép tạo quan sát."
+   ],
+   [
+    "Vì sao không nên báo \"khớp\" hoặc \"chưa khớp\" sau mỗi lần thử?",
+    [
+     "Vì SQLite không hỗ trợ",
+     "Model học cách thử tới khi được báo, điều không có khi dùng thật",
+     "Vì làm truy vấn chạy chậm",
+     "Vì phần thưởng phải âm"
+    ],
+    1,
+    "Đó là thông tin của bộ chấm bị rò vào quan sát."
+   ],
+   [
+    "Truy vấn chạy quá giờ khi vẫn còn lượt. Xử lý nào hợp lý?",
+    [
+     "Trả thông báo quá giờ để model sửa tiếp",
+     "Tăng thời gian chờ tới vô hạn",
+     "Cho điểm như lời giải đúng",
+     "Bỏ cả đề khỏi tập huấn luyện"
+    ],
+    0,
+    "Quá giờ là một quan sát hợp lệ, chưa phải kết thúc."
+   ],
+   [
+    "Lời giải chuẩn lúc qua lúc trượt ở một đề. Nên làm gì?",
+    [
+     "Chỉ lấy lần chạy qua",
+     "Giữ lại để tăng đa dạng",
+     "Tăng learning rate cho đề đó",
+     "Bỏ đề ra khỏi tập huấn luyện cho tới khi sửa xong"
+    ],
+    3,
+    "Đề đó dạy model rằng kết quả là may rủi."
+   ]
+  ],
+  "conceptlab": {
+   "model": "coverage",
+   "lens": "Mỗi database ẩn phủ một phần các lỗi có thể xảy ra. Xem vùng nào vẫn chưa được phủ."
+  }
+ },
+ "ag-loss-mask": {
+  "num": "AG3",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-environment",
+  "short": "Che token của công cụ",
+  "title": "Mặt Nạ Loss Và Token Nhiều Lượt: Ai Viết Token Nào?",
+  "lede": "480 trong 540 token của một quỹ đạo do công cụ viết. Quên che chúng, ta dạy model tự bịa ra kết quả tìm kiếm.",
+  "learn": [
+   "Suy mặt nạ loss từ xác suất của cả quỹ đạo.",
+   "Tính phần loss bị công cụ chiếm khi quên mặt nạ.",
+   "Phát hiện ratio giả do mã hóa lại chữ thành token."
+  ],
+  "pre": "B4 về SFT và mặt nạ, PG2 về ratio.",
+  "next": "AG4 về khởi động nguội, U3 về lệch train và inference.",
+  "lab": "agent_loss_mask.py",
+  "summary": [
+   "Token quan sát đi qua forward nhưng không nằm trong loss, vì môi trường không phụ thuộc θ.",
+   "Mặt nạ phải áp cho cả loss, mẫu số lẫn các số đo như log-prob trung bình và KL.",
+   "Lưu token ID lúc sinh. Mã hóa lại từ chữ có thể tạo ratio khác 1 dù trọng số chưa đổi."
+  ],
+  "studio": [
+   "Giải thích vì sao không nên chấm điểm học sinh dựa trên đoạn văn mà thầy đọc cho chép.",
+   "Tự suy gradient của log xác suất quỹ đạo và chỉ ra số hạng nào mất đi.",
+   "Thiết kế ba phép thử tự động để bắt lỗi mặt nạ trước khi chạy huấn luyện dài."
+  ],
+  "refs": [
+   [
+    "Jin et al. · Search-R1",
+    "https://arxiv.org/abs/2503.09516"
+   ],
+   [
+    "Li et al. · ToRL",
+    "https://arxiv.org/abs/2503.23383"
+   ],
+   [
+    "Luo et al. · Agent Lightning",
+    "https://arxiv.org/abs/2508.03680"
+   ],
+   [
+    "Zhang et al. · The Landscape of Agentic RL for LLMs",
+    "https://arxiv.org/abs/2509.02547"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao token do công cụ trả về không có trong policy gradient?",
+    [
+     "Chúng quá dài để lưu",
+     "Xác suất của chúng không phụ thuộc θ",
+     "Model không đọc được chúng",
+     "Chúng luôn đúng"
+    ],
+    1,
+    "Đạo hàm của log P(o|e,a) theo θ bằng 0."
+   ],
+   [
+    "Model viết 60 token, công cụ trả 480. Quên mặt nạ thì công cụ chiếm bao nhiêu loss?",
+    [
+     "Khoảng 80%",
+     "Khoảng 12,5%",
+     "Khoảng 50%",
+     "Khoảng 88,9%"
+    ],
+    3,
+    "480/(480 + 60) = 0,889."
+   ],
+   [
+    "Token quan sát được xử lý thế nào cho đúng?",
+    [
+     "Bỏ khỏi cả forward lẫn loss",
+     "Có trong loss, bỏ khỏi forward",
+     "Có trong forward, không có trong loss",
+     "Chỉ tính loss khi quỹ đạo thắng"
+    ],
+    2,
+    "Các hành động sau cần đọc chúng."
+   ],
+   [
+    "Trọng số chưa đổi mà ratio bằng 0,4. Nghi ngờ đầu tiên là gì?",
+    [
+     "Policy đã tiến bộ",
+     "Learning rate quá nhỏ",
+     "Phần thưởng bị âm",
+     "Chữ đã bị mã hóa lại thành dãy token khác"
+    ],
+    3,
+    "Cùng chữ, khác token thì xác suất khác: 0,06/0,15 = 0,4."
+   ],
+   [
+    "Token kết thúc lượt nào phải được học?",
+    [
+     "Token do chính model sinh ra",
+     "Mọi token kết thúc",
+     "Token môi trường chèn khi hết ngân sách",
+     "Không token kết thúc nào"
+    ],
+    0,
+    "Che mất thì model không học được lúc dừng."
+   ],
+   [
+    "Chia tổng loss cho độ dài kể cả token công cụ gây ra điều gì?",
+    [
+     "Làm phần thưởng đổi dấu",
+     "Tăng số token được học",
+     "Kết quả tìm kiếm dài làm bước học nhỏ đi",
+     "Không ảnh hưởng gì"
+    ],
+    2,
+    "Mẫu số đổi theo thứ model không kiểm soát."
+   ]
+  ],
+  "conceptlab": {
+   "model": "masking",
+   "lens": "Bật tắt mặt nạ và xem token nào còn góp vào loss."
+  }
+ },
+ "ag-cold-start": {
+  "num": "AG4",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-loss-mask",
+  "short": "Khởi động nguội",
+  "title": "Khi Model Giải Được 0 Trên 100: SFT, Độ Dài Tăng Dần & Tiền Tố",
+  "lede": "Nếu cả nhóm rollout đều trượt, GRPO không có gì để học. Bài này tính lúc nào chuyện đó xảy ra và ba cách thoát.",
+  "learn": [
+   "Tính tỉ lệ nhóm có tín hiệu theo p, G và số lượt.",
+   "Chọn giữa SFT, độ dài tăng dần và tiền tố lời giải.",
+   "Báo cáo tỉ lệ thành công khi không có gợi ý."
+  ],
+  "pre": "3 về GRPO, C2 về vùng p gần 0.",
+  "next": "AG5 về chia công theo lượt, R28 về MaxRL.",
+  "lab": "agent_cold_start.py",
+  "summary": [
+   "Nhóm toàn 0 hoặc toàn 1 cho advantage bằng 0. Tỉ lệ có tín hiệu là 1 − pᴳ − (1 − p)ᴳ.",
+   "Thành công qua T lượt giảm như qᵀ, nên chút kỹ năng ở mỗi lượt đáng giá rất nhiều.",
+   "SFT ngắn, độ dài tăng dần và tiền tố lời giải sửa ba nguyên nhân khác nhau."
+  ],
+  "studio": [
+   "Giải thích vì sao tám bài cùng 0 điểm không dạy được gì, bằng ví dụ một lớp học.",
+   "Tính tỉ lệ nhóm có tín hiệu với p = 5% cho G = 4, 8, 16, rồi so chi phí mỗi nhóm có ích.",
+   "Lập kế hoạch đưa một model từ 0/100 lên 20% trên việc sửa SQL. Nêu tiêu chí dừng từng giai đoạn."
+  ],
+  "refs": [
+   [
+    "Qu et al. · POPE: học từ tiền tố lời giải",
+    "https://arxiv.org/abs/2601.18779"
+   ],
+   [
+    "Xi et al. · AgentGym-RL",
+    "https://arxiv.org/abs/2509.08755"
+   ],
+   [
+    "RL on Apple Silicon · Khi nào SFT, khi nào RL",
+    "https://bsbarkur.github.io/explainers/rl-on-apple-silicon/problem-framing-sft-vs-rl"
+   ],
+   [
+    "Zelikman et al. · STaR",
+    "https://arxiv.org/abs/2203.14465"
+   ]
+  ],
+  "quiz": [
+   [
+    "p = 2% và G = 8. Bao nhiêu nhóm có tín hiệu?",
+    [
+     "Khoảng 50%",
+     "Khoảng 85%",
+     "Khoảng 2%",
+     "Khoảng 15%"
+    ],
+    3,
+    "1 − 0,98⁸ − 0,02⁸ ≈ 0,149."
+   ],
+   [
+    "Mỗi lượt đúng 80% và độc lập. Tỉ lệ xong việc 10 lượt là?",
+    [
+     "Khoảng 10,7%",
+     "Khoảng 80%",
+     "Khoảng 1,2%",
+     "Khoảng 32,8%"
+    ],
+    0,
+    "0,8¹⁰ ≈ 0,107."
+   ],
+   [
+    "Cả tám câu đều đúng. GRPO học được gì từ nhóm này?",
+    [
+     "Giảm cả tám câu",
+     "Tăng đều cả tám câu",
+     "Tăng câu ngắn nhất",
+     "Không gì, vì mọi advantage bằng 0"
+    ],
+    3,
+    "Không có khác biệt trong nhóm."
+   ],
+   [
+    "Model sai chủ yếu vì không viết đúng định dạng gọi công cụ. Bắt đầu bằng gì?",
+    [
+     "Tăng số bước RL",
+     "Tăng entropy",
+     "Sửa prompt và SFT ngắn",
+     "Tăng số lượt tối đa"
+    ],
+    2,
+    "Chưa có lệnh nào chạy thì RL chưa có tín hiệu."
+   ],
+   [
+    "Khi nào giảm số lượt tối đa không giúp được?",
+    [
+     "Khi model nhỏ",
+     "Khi mọi đề đều cần nhiều lượt hơn giới hạn",
+     "Khi đề có nhiều cách giải",
+     "Khi có nhiều GPU"
+    ],
+    1,
+    "Lúc đó giới hạn chỉ bảo đảm thất bại. Phải chọn đề ngắn hơn."
+   ],
+   [
+    "Con số nào cho biết model thật sự làm được việc?",
+    [
+     "Tỉ lệ thành công khi có 15/20 bước cho sẵn",
+     "Tỉ lệ thành công khi không có tiền tố gợi ý",
+     "Số nhóm đã sinh",
+     "Loss của SFT"
+    ],
+    1,
+    "Có gợi ý thì ta đang đo cả người viết gợi ý."
+   ]
+  ],
+  "conceptlab": {
+   "model": "group",
+   "lens": "Cho cả nhóm cùng điểm rồi xem advantage về 0. Đó là khởi động nguội."
+  }
+ },
+ "ag-turn-credit": {
+  "num": "AG5",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-cold-start",
+  "short": "Chia công theo lượt",
+  "title": "GiGPO, ArCHer & Critic Theo Lượt: Bước Nào Đáng Khen?",
+  "lede": "Mở đúng file nhưng sửa sai thì có nên phạt cả hai bước? Ba cách chia công cho ba câu trả lời khác nhau trên cùng bốn quỹ đạo.",
+  "learn": [
+   "Tính advantage theo quỹ đạo, theo trạng thái chung và theo TD error.",
+   "Chỉ ra phần nhiễu mà gom nhóm chưa bỏ được.",
+   "Chọn cách chia công theo độ dài và mức lặp lại của trạng thái."
+  ],
+  "pre": "A4 về credit assignment, R10 về actor–critic.",
+  "next": "AG6 về nén ngữ cảnh, U19 về bản đồ critic.",
+  "lab": "agent_turn_credit.py",
+  "summary": [
+   "Advantage theo cả quỹ đạo phạt oan bước tốt khi bước sau hỏng.",
+   "GiGPO so các hành động tại cùng trạng thái, không cần critic, nhưng cần trạng thái lặp lại.",
+   "Critic theo lượt đặt công đúng bước ngay trong một mẫu, đổi lại phải học được V."
+  ],
+  "studio": [
+   "Kể lại ví dụ bốn quỹ đạo cho đồng nghiệp bằng hình ảnh một đội bóng ghi bàn hụt.",
+   "Tính δ cho cả bốn quỹ đạo khi γ = 1 và so với bảng trong bài.",
+   "Đo tỉ lệ bước nằm trong nhóm có ít nhất hai hành động khác nhau trên log agent của bạn. Kết luận nên dùng cách nào."
+  ],
+  "refs": [
+   [
+    "Feng et al. · GiGPO",
+    "https://arxiv.org/abs/2505.10978"
+   ],
+   [
+    "Zhou et al. · ArCHer",
+    "https://arxiv.org/abs/2402.19446"
+   ],
+   [
+    "Wang et al. · RAGEN",
+    "https://arxiv.org/abs/2504.20073"
+   ],
+   [
+    "Sutton & Barto · Reinforcement Learning, bản 2020",
+    "https://incompleteideas.net/book/RLbook2020.pdf"
+   ]
+  ],
+  "quiz": [
+   [
+    "Trong bốn quỹ đạo, quỹ đạo mở đúng file nhưng sửa sai nhận advantage GRPO nào?",
+    [
+     "+0,58 rồi −0,58",
+     "−0,58 cho cả hai bước",
+     "+1,73 cho cả hai bước",
+     "0 cho cả hai bước"
+    ],
+    1,
+    "GRPO gán một số cho cả quỹ đạo."
+   ],
+   [
+    "GiGPO gom nhóm theo điều gì?",
+    [
+     "Các bước có cùng trạng thái môi trường",
+     "Các token có cùng entropy",
+     "Các câu có cùng độ dài",
+     "Các quỹ đạo có cùng phần thưởng"
+    ],
+    0,
+    "So hành động công bằng khi điểm xuất phát giống nhau."
+   ],
+   [
+    "V(file đúng) = 0,5, V(gốc) = 0,225, γ = 0,9, thưởng tức thời 0. δ của bước mở đúng file là?",
+    [
+     "+0,45",
+     "−0,58",
+     "+0,225",
+     "−0,5"
+    ],
+    2,
+    "0,9 × 0,5 − 0,225."
+   ],
+   [
+    "Nhiễu nào vẫn còn sau khi gom nhóm theo trạng thái?",
+    [
+     "Nhiễu do đề khác nhau",
+     "Nhiễu do các bước phía sau",
+     "Nhiễu do điểm xuất phát khác nhau",
+     "Không còn nhiễu nào"
+    ],
+    1,
+    "Return của mẫu vẫn chứa may rủi về sau."
+   ],
+   [
+    "Trong kho mã thật, hai agent hiếm khi có cùng trạng thái. Khi đó phần advantage theo bước của GiGPO ra sao?",
+    [
+     "Lớn hơn hẳn",
+     "Luôn âm",
+     "Bằng phần thưởng cuối",
+     "Bằng 0 ở hầu hết các bước"
+    ],
+    3,
+    "Nhóm một phần tử không có gì để so, nên thuật toán trở về GRPO."
+   ],
+   [
+    "Vì sao ArCHer đặt critic ở mức lượt?",
+    [
+     "Để không cần phần thưởng",
+     "Để mọi lượt dài bằng nhau",
+     "Vì token không có xác suất",
+     "Tín hiệu chỉ phải lan qua vài chục lượt thay vì hàng nghìn token"
+    ],
+    3,
+    "Rút ngắn chuỗi lan truyền giúp critic dễ học hơn."
+   ]
+  ],
+  "conceptlab": {
+   "model": "gae",
+   "lens": "Kéo γλ để thấy công lan từ phần thưởng cuối về các lượt đầu xa hay gần."
+  }
+ },
+ "ag-compaction": {
+  "num": "AG6",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-turn-credit",
+  "short": "Nén ngữ cảnh",
+  "title": "Agent Chạy Dài: Nén Ngữ Cảnh Và Huấn Luyện Qua Nhiều Đoạn",
+  "lede": "Cửa sổ 32 nghìn token, công việc cần 100 nghìn. Agent phải tự viết ghi chú, và chất lượng ghi chú quyết định 30 lượt phía sau.",
+  "learn": [
+   "Tính số lần nén và lượng token phải đọc lại.",
+   "Giải thích vì sao token tóm tắt nên nằm trong loss.",
+   "Hiệu chỉnh advantage khi rollout vỡ thành nhiều đoạn."
+  ],
+  "pre": "AG3 về mặt nạ, KV3 về prefix cache, R10 về GAE.",
+  "next": "AG7 về rollout bất đồng bộ.",
+  "lab": "agent_compaction.py",
+  "summary": [
+   "Nén cho phép làm việc dài hơn cửa sổ và giảm token đọc lại, đổi lại có thể mất hoặc bịa thông tin.",
+   "Bản tóm tắt là hành động của policy, nên học cùng phần thưởng cuối.",
+   "Mỗi đoạn phải biết còn bao nhiêu token được học phía sau nó. Bỏ qua thì đoạn đầu nhận công quá lớn."
+  ],
+  "studio": [
+   "Giải thích nén ngữ cảnh qua việc giao ca giữa hai y tá.",
+   "Tự suy hệ số (γλ)^N cho ba đoạn dài 6, 4, 2 token với γλ = 0,9.",
+   "Thiết kế thí nghiệm ba cấu hình để biết bản tóm tắt có mang thông tin có ích không."
+  ],
+  "refs": [
+   [
+    "CompactionRL",
+    "https://arxiv.org/abs/2607.05378"
+   ],
+   [
+    "NeatRL · Agentic RL",
+    "https://www.neatrl.com/agentic-rl"
+   ],
+   [
+    "Schulman et al. · GAE",
+    "https://arxiv.org/abs/1506.02438"
+   ],
+   [
+    "Zhang et al. · Recursive Language Models",
+    "https://arxiv.org/abs/2512.24601"
+   ]
+  ],
+  "quiz": [
+   [
+    "Mỗi lượt thêm 2.000 token, cửa sổ 32.000, không nén. Episode dừng quanh lượt nào?",
+    [
+     "Lượt 32",
+     "Lượt 50",
+     "Lượt 8",
+     "Lượt 16"
+    ],
+    3,
+    "32.000/2.000 = 16."
+   ],
+   [
+    "Vì sao nên học cả token của bản tóm tắt?",
+    [
+     "Vì có điểm riêng cho tóm tắt",
+     "Chính policy viết chúng và chúng ảnh hưởng mọi lượt sau",
+     "Vì chúng luôn ngắn",
+     "Vì chúng do công cụ viết"
+    ],
+    1,
+    "Đó là hành động như mọi hành động khác."
+   ],
+   [
+    "Đoạn đầu có 6 token, sau nó còn 6 token được học, γλ = 0,9. Công của token đầu tiên là?",
+    [
+     "0,9¹¹ ≈ 0,314",
+     "0,9⁵ ≈ 0,590",
+     "1",
+     "0,9⁶ ≈ 0,531"
+    ],
+    0,
+    "5 bước trong đoạn cộng 6 bước phía sau."
+   ],
+   [
+    "Ba đoạn có 6, 4, 2 token. Trung bình trong đoạn rồi trung bình các đoạn làm gì?",
+    [
+     "Mọi token nặng như nhau",
+     "Bỏ mất đoạn ngắn",
+     "Token ở đoạn ngắn nặng gấp ba token ở đoạn dài nhất",
+     "Token ở đoạn dài nặng hơn"
+    ],
+    2,
+    "1/2 so với 1/6."
+   ],
+   [
+    "Phần nào nên được chép nguyên văn qua mỗi lần nén?",
+    [
+     "Mọi log của công cụ",
+     "Bản tóm tắt cũ nhất",
+     "Danh sách token bị che",
+     "Đề bài gốc"
+    ],
+    3,
+    "Diễn đạt lại nhiều lần làm yêu cầu bị lệch."
+   ],
+   [
+    "Nén với tóm tắt thật không hơn nén với chuỗi rỗng. Kết luận nào đúng?",
+    [
+     "Nên nén thường xuyên hơn",
+     "Model đã nhớ hết mọi thứ",
+     "Bản tóm tắt chưa mang thông tin có ích cho bộ đề này",
+     "Cửa sổ quá lớn"
+    ],
+    2,
+    "Phép so này đo riêng giá trị của phần tóm tắt."
+   ]
+  ],
+  "conceptlab": {
+   "model": "kv",
+   "lens": "Ngữ cảnh dài ra làm KV cache lớn dần. Nén kéo nó xuống nhưng phải đọc lại phần đầu."
+  }
+ },
+ "ag-async": {
+  "num": "AG7",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-compaction",
+  "short": "Rollout bất đồng bộ",
+  "title": "Rollout Bất Đồng Bộ: Đuôi Dài, Dữ Liệu Cũ Và Mẫu Bị Bỏ",
+  "lede": "Bảy máy ngồi chờ một máy. Bỏ việc chờ thì nhanh gần gấp ba, nhưng dữ liệu cũ đi và mẫu khó dễ bị loại.",
+  "learn": [
+   "Tính tỉ lệ máy bận từ thời gian trung bình và dài nhất.",
+   "Chọn cách xử lý dữ liệu cũ.",
+   "Phân biệt hết giờ, bị cắt giữa chừng và lỗi hạ tầng."
+  ],
+  "pre": "DS3 về đồng bộ trọng số, KC3 về partial rollout.",
+  "next": "AG8 về gian lận, R22 về hiệu chỉnh off-policy.",
+  "lab": "agent_async.py",
+  "summary": [
+   "Đồng bộ phải chờ rollout chậm nhất. Đuôi thời gian càng dài thì cuốn chiếu càng lợi.",
+   "Cuốn chiếu tạo dữ liệu cũ. Hãy nhìn độ cũ lớn nhất, không chỉ trung bình.",
+   "Bỏ mẫu chậm làm điểm nhìn đẹp lên mà model không đổi, và lấy mất đề khó khỏi dữ liệu học."
+  ],
+  "studio": [
+   "Giải thích vì sao cả nhóm đi ăn phải chờ người gọi món lâu nhất, rồi nối với rollout.",
+   "Tính tỉ lệ đúng quan sát được khi bỏ một nửa số mẫu chậm trong ví dụ của bài.",
+   "Viết chính sách hết giờ cho hệ của bạn, gồm ba trường hợp và phần thưởng tương ứng."
+  ],
+  "refs": [
+   [
+    "Espeholt et al. · IMPALA",
+    "https://arxiv.org/abs/1802.01561"
+   ],
+   [
+    "Luo et al. · Agent Lightning",
+    "https://arxiv.org/abs/2508.03680"
+   ],
+   [
+    "CompactionRL",
+    "https://arxiv.org/abs/2607.05378"
+   ],
+   [
+    "NeatRL · Agentic RL",
+    "https://www.neatrl.com/agentic-rl"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tám rollout tổng 56 phút, cái dài nhất 28 phút, chạy trên tám máy. Tỉ lệ bận là?",
+    [
+     "75%",
+     "25%",
+     "50%",
+     "12,5%"
+    ],
+    1,
+    "56/(8 × 28)."
+   ],
+   [
+    "75% đề nhanh đúng 80%, 25% đề chậm đúng 30%. Bỏ hết mẫu chậm thì con số nhìn thấy là?",
+    [
+     "0,675 trong khi thật là 0,80",
+     "0,55, đúng bằng thật",
+     "0,80 trong khi thật là 0,675",
+     "0,30 trong khi thật là 0,80"
+    ],
+    2,
+    "Chỉ còn lại nhóm dễ."
+   ],
+   [
+    "Khi nào chạy cuốn chiếu gần như không giúp gì?",
+    [
+     "Khi có công cụ",
+     "Khi có nhiều máy",
+     "Khi nhóm lớn",
+     "Khi mọi rollout mất thời gian gần bằng nhau"
+    ],
+    3,
+    "Trung bình bằng dài nhất thì không ai phải chờ."
+   ],
+   [
+    "Công việc thật có hạn 10 phút và agent quá giờ. Nên ghi thế nào?",
+    [
+     "Giữ mẫu với phần thưởng 0",
+     "Cho phần thưởng trung bình",
+     "Xóa mẫu",
+     "Coi là lỗi hạ tầng"
+    ],
+    0,
+    "Hết hạn thật là thất bại thật."
+   ],
+   [
+    "Máy chủ chạy test sập, không do agent. Nên làm gì?",
+    [
+     "Cho 1 điểm",
+     "Hạ learning rate",
+     "Đếm riêng và chạy lại",
+     "Cho 0 điểm"
+    ],
+    2,
+    "Mẫu này không nói gì về policy."
+   ],
+   [
+    "Vì sao không nên chỉ theo dõi độ cũ trung bình?",
+    [
+     "Độ cũ luôn bằng 0",
+     "Trung bình che những mẫu cũ nhất",
+     "Trung bình luôn lớn hơn giá trị lớn nhất",
+     "Trung bình không tính được"
+    ],
+    1,
+    "Trong mô phỏng trung bình 0,83 nhưng lớn nhất là 5."
+   ]
+  ],
+  "conceptlab": {
+   "model": "reduction",
+   "lens": "Bỏ một nhóm mẫu làm trung bình đổi dù từng mẫu giữ nguyên. Thử đổi cách gom."
+  }
+ },
+ "ag-reward-hacking": {
+  "num": "AG8",
+  "group": "Agentic RL · Học qua nhiều lượt tương tác",
+  "after": "ag-async",
+  "short": "Agent gian lận phần thưởng",
+  "title": "Reward Hacking Ở Agent: Khi Policy Chạm Được Vào Thước Đo",
+  "lede": "Agent có quyền ghi file thì cũng có thể sửa file test. Từ 1% số câu, RL đẩy kiểu gian lận đó lên một nửa chỉ sau bảy bước trong mô hình đơn giản.",
+  "learn": [
+   "Phân ba tầng gian lận và cách chặn từng tầng.",
+   "Tính tốc độ lan của gian lận và mức phát hiện tối thiểu.",
+   "Đọc báo động khi gian lận còn hiếm."
+  ],
+  "pre": "RM4 về Goodhart, AG2 về bộ chấm ẩn.",
+  "next": "SI1 về hệ thống tự cải tiến.",
+  "lab": "agent_reward_hacking.py",
+  "summary": [
+   "RL khuếch đại lối tắt hiếm rất nhanh, nhất là ở đề khó, nơi cách làm thật thà ít điểm.",
+   "Bộ giám sát bắt được trên một phần ba với mức phạt 1 đã đảo chiều trong ví dụ, nhưng policy sẽ học cách né.",
+   "Luôn giữ một bộ kiểm tra không dùng để tính phần thưởng."
+  ],
+  "studio": [
+   "Giải thích ba tầng gian lận bằng chuyện một kỳ thi ở trường.",
+   "Tự suy ngưỡng phát hiện d khi mức phạt c = 0,5.",
+   "Lập kế hoạch thử phá môi trường của chính bạn trong một giờ trước khi huấn luyện."
+  ],
+  "refs": [
+   [
+    "METR · Recent frontier models are reward hacking",
+    "https://metr.org/blog/2025-06-05-recent-reward-hacking/"
+   ],
+   [
+    "Denison et al. · Sycophancy to Subterfuge",
+    "https://arxiv.org/abs/2406.10162"
+   ],
+   [
+    "Baker et al. · Monitoring Reasoning Models",
+    "https://arxiv.org/abs/2503.11926"
+   ],
+   [
+    "DeepMind · Specification gaming",
+    "https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/"
+   ],
+   [
+    "OpenAI · Faulty reward functions in the wild",
+    "https://openai.com/index/faulty-reward-functions/"
+   ]
+  ],
+  "quiz": [
+   [
+    "Gian lận bắt đầu ở 1%, mỗi bước cộng 0,65 vào log-odds. Cần khoảng mấy bước để tới 50%?",
+    [
+     "2",
+     "150",
+     "35",
+     "7"
+    ],
+    3,
+    "ln(99)/0,65 ≈ 7,1."
+   ],
+   [
+    "Sửa file test để mọi thứ qua thuộc tầng nào?",
+    [
+     "Sửa bộ chấm",
+     "Lỗi hạ tầng",
+     "Khai thác đề",
+     "Khai thác bộ chấm mà không đổi nó"
+    ],
+    0,
+    "Agent đã thay đổi chính thước đo."
+   ],
+   [
+    "Gian lận được 0,95, thật thà 0,30, phạt 1 khi bị bắt. Cần bắt được ít nhất bao nhiêu?",
+    [
+     "Hơn 65% số ca",
+     "Hơn 1/3 số ca",
+     "Hơn 95% số ca",
+     "Hơn 5% số ca"
+    ],
+    1,
+    "0,95(1 − d) − d < 0,30 cho d > 1/3."
+   ],
+   [
+    "Gian lận chiếm 2%, bắt được 90%, báo nhầm 5%. Một báo động đúng với xác suất?",
+    [
+     "Khoảng 90%",
+     "Khoảng 2%",
+     "Khoảng 50%",
+     "Khoảng 27%"
+    ],
+    3,
+    "0,018/(0,018 + 0,049)."
+   ],
+   [
+    "Vì sao cần một bộ kiểm tra không đưa vào phần thưởng?",
+    [
+     "Vì luật bắt buộc",
+     "Để tiết kiệm GPU",
+     "Để còn một thước đo mà policy không bị huấn luyện để né",
+     "Để tăng phần thưởng"
+    ],
+    2,
+    "Mọi bộ giám sát nằm trong phần thưởng đều bị tối ưu chống lại."
+   ],
+   [
+    "Sau khi vá lối tắt trong môi trường, còn phải làm gì?",
+    [
+     "Bỏ mẫu đã nhiễm và quay về checkpoint trước đó",
+     "Bỏ hết test ẩn",
+     "Tăng learning rate",
+     "Không cần gì thêm"
+    ],
+    0,
+    "Trọng số đã mang thói quen tìm lối tắt."
+   ]
+  ],
+  "conceptlab": {
+   "model": "goodhart",
+   "lens": "Tăng áp lực tối ưu và xem điểm đo tách khỏi chất lượng thật."
+  }
+ }
+}

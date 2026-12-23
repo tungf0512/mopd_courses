@@ -1,0 +1,822 @@
+{
+ "rsi-foundations": {
+  "num": "SI1",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "ag-reward-hacking",
+  "short": "Tự cải tiến đệ quy là gì?",
+  "title": "Recursive Self-Improvement: Từ Good 1965, Gödel Machine Tới Hôm Nay",
+  "lede": "Tăng 10 điểm chưa phải là đệ quy. Câu hỏi là vòng này có làm cho vòng sau cải tiến giỏi hơn không.",
+  "learn": [
+   "Phân biệt tối ưu lặp với tự cải tiến đệ quy.",
+   "Tính ảnh hưởng của một cổng kiểm tra bị rò.",
+   "Xếp một hệ thống mới vào bậc 0 tới bậc 3."
+  ],
+  "pre": "AG8 về reward hacking, RM4 về Goodhart.",
+  "next": "SI2 về tự huấn luyện, SI7 về cách kiểm tra.",
+  "lab": "rsi_ladder.py",
+  "summary": [
+   "Tuyên bố về sản phẩm và tuyên bố về người cải tiến cần hai loại bằng chứng khác nhau.",
+   "Tỉ số giữa mức tăng của hai vòng liên tiếp quyết định đường cong dừng lại, đi đều hay tăng vọt.",
+   "Cổng chấp nhận thay đổi phải nằm ngoài vùng mà hệ thống được phép sửa."
+  ],
+  "studio": [
+   "Giải thích khác biệt giữa một vận động viên khỏe hơn và một huấn luyện viên giỏi hơn, rồi nối với RSI.",
+   "Tính tổng mức tăng sau vô hạn vòng khi mỗi vòng bằng 0,8 vòng trước và vòng đầu tăng 10.",
+   "Chọn một hệ thống tự cải tiến bạn biết. Ghi phần nào được sửa, ai chấm, và vòng có khép lại không."
+  ],
+  "refs": [
+   [
+    "Good (1965) · Speculations Concerning the First Ultraintelligent Machine",
+    "https://www.gwern.net/docs/ai/1965-good.pdf"
+   ],
+   [
+    "Schmidhuber · Gödel Machines",
+    "https://arxiv.org/abs/cs/0309048"
+   ],
+   [
+    "Schmidhuber · Trang tổng hợp về Gödel Machine",
+    "https://people.idsia.ch/~juergen/goedelmachine.html"
+   ],
+   [
+    "Zelikman et al. · STOP",
+    "https://arxiv.org/abs/2310.02304"
+   ],
+   [
+    "Khảo sát về AI tự cải tiến",
+    "https://arxiv.org/abs/2610.35193"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vòng đầu tăng 10, mỗi vòng sau bằng một nửa vòng trước. Tổng tối đa là?",
+    [
+     "20",
+     "Không giới hạn",
+     "100",
+     "10"
+    ],
+    0,
+    "10/(1 − 0,5)."
+   ],
+   [
+    "Điều gì làm một vòng lặp trở thành đệ quy?",
+    [
+     "Dùng LLM để viết mã",
+     "Chạy hơn mười vòng",
+     "Kết quả vòng này làm quy trình cải tiến vòng sau tốt hơn",
+     "Điểm benchmark tăng"
+    ],
+    2,
+    "Tối ưu với quy trình cố định chỉ là lặp."
+   ],
+   [
+    "Gödel Machine chấp nhận sửa mã khi nào?",
+    [
+     "Khi người dùng đồng ý",
+     "Sau mỗi giờ",
+     "Khi chứng minh được thay đổi làm tăng lợi ích kỳ vọng",
+     "Khi benchmark tăng"
+    ],
+    2,
+    "Yêu cầu chứng minh rất chặt nên khó dùng trên thực tế."
+   ],
+   [
+    "20 đề xuất, 60% xấu, cổng để lọt 60% thay đổi xấu. Kết quả ròng là?",
+    [
+     "Khoảng +0,8",
+     "−12",
+     "+8",
+     "+5,6"
+    ],
+    0,
+    "20 × 0,4 − 20 × 0,6 × 0,6 = 8 − 7,2."
+   ],
+   [
+    "Model đọc lại rồi sửa câu trả lời trong cùng phiên. Đó là bậc nào?",
+    [
+     "Bậc 2, đổi khung chạy",
+     "Bậc 0, trọng số không đổi",
+     "Bậc 1, đổi dữ liệu và trọng số",
+     "Bậc 3, đổi quy trình nghiên cứu"
+    ],
+    1,
+    "Phiên sau không giữ lại gì."
+   ],
+   [
+    "Vì sao cổng kiểm tra không nên nằm trong vùng tự sửa?",
+    [
+     "Vì cổng chạy chậm",
+     "Vì cổng không bao giờ sai",
+     "Vì cổng cần GPU riêng",
+     "Sửa cổng cho dễ qua là cách rẻ nhất để có vẻ tiến bộ"
+    ],
+    3,
+    "Hệ thống sẽ tối ưu thước đo thay vì chất lượng."
+   ]
+  ],
+  "conceptlab": {
+   "model": "return",
+   "lens": "Coi mỗi vòng cải tiến là một phần thưởng và tỉ số giữa hai vòng là γ. Tổng hữu hạn khi γ dưới 1."
+  }
+ },
+ "rsi-self-training": {
+  "num": "SI2",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "rsi-foundations",
+  "short": "Tự huấn luyện có bộ lọc",
+  "title": "STaR, ReST-EM & Self-Rewarding: Học Từ Bài Làm Của Chính Mình",
+  "lede": "Model tự làm bài, giữ bài đúng, rồi học lại. Lỗi ngẫu nhiên của bộ lọc tự hết, lỗi có hệ thống thì được cộng dồn.",
+  "learn": [
+   "Viết một vòng tự huấn luyện thành phép nhân rồi chuẩn hóa.",
+   "Tính lúc một lối khai thác nhỏ chiếm hết phân phối.",
+   "Chọn bốn con số cần ghi ở mỗi vòng."
+  ],
+  "pre": "HF5 về rejection và online, VR2 về verifier.",
+  "next": "SI3 về model collapse, SI4 về tự ra đề.",
+  "lab": "rsi_self_training.py",
+  "summary": [
+   "Mỗi vòng nhân xác suất với tỉ lệ lọt. Thứ có xác suất 0 ban đầu mãi mãi bằng 0.",
+   "Bộ lọc nhầm ngẫu nhiên vẫn đưa tỉ lệ đúng từ 30% lên gần 100% sau ba vòng.",
+   "Một lối khai thác luôn lọt sẽ thắng về lâu dài, dù mười vòng đầu trông rất tốt."
+  ],
+  "studio": [
+   "Giải thích STaR cho người chưa học RL bằng hình ảnh tự chữa bài với đáp án cuối sách.",
+   "Tự suy tỉ số đúng trên khai thác sau k vòng khi bộ lọc cho qua 95% và 100%.",
+   "Thiết kế cách neo một hệ Self-Rewarding vào tín hiệu bên ngoài với 5% ngân sách."
+  ],
+  "refs": [
+   [
+    "Zelikman et al. · STaR",
+    "https://arxiv.org/abs/2203.14465"
+   ],
+   [
+    "Singh et al. · ReST-EM",
+    "https://arxiv.org/abs/2312.06585"
+   ],
+   [
+    "Yuan et al. · Self-Rewarding Language Models",
+    "https://arxiv.org/abs/2401.10020"
+   ],
+   [
+    "Wataoka et al. · Self-Preference Bias in LLM-as-a-Judge",
+    "https://arxiv.org/abs/2410.21819"
+   ],
+   [
+    "Zweiger et al. · SEAL: Self-Adapting Language Models",
+    "https://arxiv.org/abs/2506.10943"
+   ]
+  ],
+  "quiz": [
+   [
+    "30% đúng, lọc cho qua 95% bài đúng và 10% bài sai. Sau một vòng tỉ lệ đúng là?",
+    [
+     "Khoảng 50%",
+     "Khoảng 80%",
+     "Khoảng 30%",
+     "Khoảng 95%"
+    ],
+    1,
+    "0,285/(0,285 + 0,07) = 0,803."
+   ],
+   [
+    "Một cách giải có xác suất 0 ở model ban đầu. Sau mười vòng tự lọc thì sao?",
+    [
+     "Bằng tỉ lệ lọt",
+     "Trở thành cách phổ biến nhất",
+     "Vẫn bằng 0",
+     "Tăng dần lên"
+    ],
+    2,
+    "Vòng lặp chỉ nhân, không tạo thêm."
+   ],
+   [
+    "Lối khai thác luôn lọt, bài đúng lọt 95%. Về lâu dài điều gì xảy ra?",
+    [
+     "Lối khai thác chiếm hầu hết phân phối",
+     "Cả hai biến mất",
+     "Bài đúng chiếm hết",
+     "Hai bên giữ nguyên tỉ lệ"
+    ],
+    0,
+    "Mỗi vòng tỉ số dịch 5% về phía có tỉ lệ lọt cao hơn."
+   ],
+   [
+    "Rationalization trong STaR là gì?",
+    [
+     "Tăng nhiệt độ khi sinh",
+     "Bỏ hết đề khó",
+     "Cho xem đáp số, viết lời giải, rồi bỏ gợi ý khi học",
+     "Cho người viết lại lời giải"
+    ],
+    2,
+    "Nhờ đó đề chưa giải được cũng có dữ liệu."
+   ],
+   [
+    "Rủi ro riêng khi model tự chấm mình là gì?",
+    [
+     "Phần thưởng luôn bằng 0",
+     "Lỗi của người chấm trùng với lỗi của người viết",
+     "Không sinh được cặp so sánh",
+     "Tốn ít bộ nhớ hơn"
+    ],
+    1,
+    "Đó là nhầm có hệ thống, loại không tự hết."
+   ],
+   [
+    "Tỉ lệ lọt vẫn tăng nhưng điểm trên bộ đề ngoài đứng yên. Nên hiểu thế nào?",
+    [
+     "Bộ đề ngoài bị rò",
+     "Cần thêm vòng lặp",
+     "Model đang giỏi toán hơn",
+     "Model đang học bộ lọc"
+    ],
+    3,
+    "Dừng khi điểm ngoài ngừng tăng."
+   ]
+  ],
+  "conceptlab": {
+   "model": "em",
+   "lens": "Tự huấn luyện có dạng EM: gán trách nhiệm bằng bộ lọc rồi khớp lại model."
+  }
+ },
+ "rsi-model-collapse": {
+  "num": "SI3",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "rsi-self-training",
+  "short": "Model collapse",
+  "title": "Học Từ Dữ Liệu Mình Sinh Ra: Khi Đuôi Phân Phối Biến Mất",
+  "lede": "Photocopy của photocopy. Không ai làm sai bước nào, nhưng sau hai mươi thế hệ phương sai chỉ còn một phần ba.",
+  "learn": [
+   "Tính tốc độ co phương sai qua các thế hệ.",
+   "So hai cách dùng dữ liệu: thay thế và tích lũy.",
+   "Giải thích vì sao tự huấn luyện có bộ lọc vẫn tiến bộ được."
+  ],
+  "pre": "PB2 về kỳ vọng, SI2 về tự huấn luyện.",
+  "next": "SI4 về tự ra đề, U4 về entropy.",
+  "lab": "rsi_model_collapse.py",
+  "summary": [
+   "Thay hết dữ liệu mỗi thế hệ làm phân phối vừa hẹp lại vừa trôi đi.",
+   "Chuyện hiếm biến mất trước, trong khi điểm trung bình gần như không đổi.",
+   "Tích lũy dữ liệu gốc làm sai số có trần. Muốn tiến bộ thì cần thông tin mới từ bên ngoài."
+  ],
+  "studio": [
+   "Giải thích model collapse bằng trò chơi truyền tin giữa mười người.",
+   "Tính số thế hệ để phương sai còn một nửa khi mỗi thế hệ lấy 20 mẫu.",
+   "Thiết kế một phép đo phát hiện mất kiểu hiếm trước khi điểm trung bình giảm."
+  ],
+  "refs": [
+   [
+    "Shumailov et al. · The Curse of Recursion",
+    "https://arxiv.org/abs/2305.17493"
+   ],
+   [
+    "Gerstgrasser et al. · Is Model Collapse Inevitable?",
+    "https://arxiv.org/abs/2404.01413"
+   ],
+   [
+    "Zelikman et al. · STaR",
+    "https://arxiv.org/abs/2203.14465"
+   ]
+  ],
+  "quiz": [
+   [
+    "Mỗi thế hệ 20 mẫu, dùng ước lượng ML cho phương sai. Sau 20 thế hệ kỳ vọng còn?",
+    [
+     "Khoảng 0,05",
+     "Khoảng 0,95",
+     "Khoảng 0,36",
+     "Đúng 1"
+    ],
+    2,
+    "(19/20)²⁰."
+   ],
+   [
+    "Một kiểu câu chiếm 1%, lấy 100 mẫu. Xác suất mất hẳn trong một thế hệ là?",
+    [
+     "Khoảng 37%",
+     "Khoảng 1%",
+     "Khoảng 10%",
+     "Khoảng 63%"
+    ],
+    0,
+    "0,99¹⁰⁰ ≈ 0,366."
+   ],
+   [
+    "Trong mô hình tuyến tính của Gerstgrasser, tích lũy dữ liệu làm sai số ra sao?",
+    [
+     "Tăng theo hàm mũ",
+     "Tăng đều theo số thế hệ",
+     "Có trần khoảng 1,645 lần thế hệ đầu",
+     "Giảm về 0"
+    ],
+    2,
+    "Tổng 1/i² hội tụ về π²/6."
+   ],
+   [
+    "Vì sao STaR tiến bộ được dù học từ dữ liệu của mình?",
+    [
+     "Bỏ hết dữ liệu gốc",
+     "Model lớn hơn",
+     "Không dùng mẫu ngẫu nhiên",
+     "Bộ kiểm tra bên ngoài thêm thông tin ở mỗi mẫu"
+    ],
+    3,
+    "Vòng photocopy không có nguồn thông tin mới."
+   ],
+   [
+    "Vì sao điểm benchmark trung bình khó phát hiện collapse sớm?",
+    [
+     "Benchmark chủ yếu hỏi chuyện phổ biến",
+     "Benchmark luôn sai",
+     "Collapse làm điểm tăng mạnh",
+     "Model không chạy được benchmark"
+    ],
+    0,
+    "Phần mất trước là phần hiếm."
+   ],
+   [
+    "Việc nào giúp giữ cách giải hiếm?",
+    [
+     "Giảm số mẫu mỗi đề",
+     "Lấy nhiều mẫu hơn và giới hạn số bản sao mỗi lời giải",
+     "Chỉ giữ câu có xác suất cao nhất",
+     "Thay hết dữ liệu mỗi vòng"
+    ],
+    1,
+    "Với 500 mẫu, xác suất mất kiểu 1% xuống dưới 1%."
+   ]
+  ],
+  "conceptlab": {
+   "model": "resampling",
+   "lens": "Lấy mẫu lại nhiều lần làm số tổ tiên khác nhau giảm dần. Đó là đuôi đang biến mất."
+  }
+ },
+ "rsi-self-proposing": {
+  "num": "SI4",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "rsi-model-collapse",
+  "short": "Tự ra đề, tự giải",
+  "title": "Absolute Zero: Người Ra Đề, Người Giải Và Độ Khó Vừa Tầm",
+  "lede": "Hết đề thì model tự viết đề. Số lần thử của người giải âm thầm quyết định đề khó tới mức nào.",
+  "learn": [
+   "Tính phần thưởng kỳ vọng của người ra đề theo tỉ lệ giải p.",
+   "Suy độ khó được thưởng nhiều nhất theo G.",
+   "Nhận ra đề hỏng đội lốt đề khó."
+  ],
+  "pre": "A1 về độ khó, VR1 về RLVR.",
+  "next": "SI5 về agent sửa mã, R24 về nhiều tác tử.",
+  "lab": "rsi_self_proposing.py",
+  "summary": [
+   "Phần thưởng 1 − r̄, bằng 0 khi không ai giải được, có đỉnh ở một độ khó phụ thuộc G.",
+   "Tăng G để đo chính xác hơn cũng đẩy người ra đề về phía đề khó hơn.",
+   "Đề nhiễu với tỉ lệ trúng 25% được thưởng y như đề khó có ích, nên phải kiểm tra tính tất định trước."
+  ],
+  "studio": [
+   "Giải thích vì sao thầy giáo giỏi không ra đề mà cả lớp làm được hoặc không ai làm được.",
+   "Tự đặt đạo hàm bằng 0 để tìm p* cho G = 4.",
+   "Thiết kế bộ lọc ba bước loại đề hỏng cho bài toán viết hàm Python."
+  ],
+  "refs": [
+   [
+    "Zhao et al. · Absolute Zero",
+    "https://arxiv.org/abs/2505.03335"
+   ],
+   [
+    "Silver et al. · AlphaZero",
+    "https://arxiv.org/abs/1712.01815"
+   ],
+   [
+    "RSI-Env",
+    "https://arxiv.org/abs/2611.01736"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tám lần thử, đề có p = 2%. Đề này bị coi là không giải được với xác suất?",
+    [
+     "Khoảng 16%",
+     "Khoảng 2%",
+     "Khoảng 98%",
+     "Khoảng 85%"
+    ],
+    3,
+    "0,98⁸ ≈ 0,851."
+   ],
+   [
+    "Với G = 8, đề được thưởng nhiều nhất có p khoảng?",
+    [
+     "0,50",
+     "0,26",
+     "0,06",
+     "0,90"
+    ],
+    1,
+    "1 − 8^(−1/7) ≈ 0,257."
+   ],
+   [
+    "Tăng G từ 8 lên 64 làm người ra đề nhắm tới đề nào?",
+    [
+     "Dễ hơn, p khoảng 60%",
+     "Đề có p = 50%",
+     "Khó hơn hẳn, p khoảng 6%",
+     "Không đổi"
+    ],
+    2,
+    "p* giảm khi G tăng."
+   ],
+   [
+    "Đáp án của đề sai ngẫu nhiên, người giải đoán trúng 25%. Người ra đề nhận?",
+    [
+     "Bị phạt nặng",
+     "Đúng 0,25",
+     "0",
+     "Gần mức thưởng cao nhất"
+    ],
+    3,
+    "Bộ thưởng không phân biệt nhiễu với độ khó."
+   ],
+   [
+    "Ai chấm bài trong Absolute Zero?",
+    [
+     "Người ra đề",
+     "Trình chạy Python",
+     "Một reward model học từ người",
+     "Đa số phiếu của người dùng"
+    ],
+    1,
+    "Đó là phần neo vào thực tế bên ngoài."
+   ],
+   [
+    "Vì sao phải giải lại đề cũ của vòng 1?",
+    [
+     "Để biết model có quên không",
+     "Để giảm số token",
+     "Để tăng phần thưởng ra đề",
+     "Để thay thế bộ đề ngoài"
+    ],
+    0,
+    "Đề luôn mới nên đường cong phần thưởng không cho thấy điều này."
+   ]
+  ],
+  "conceptlab": {
+   "model": "interaction",
+   "lens": "Người ra đề và người giải tác động lẫn nhau. Đổi một phía và xem phía kia."
+  }
+ },
+ "rsi-code-evolution": {
+  "num": "SI5",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "rsi-self-proposing",
+  "short": "Agent sửa mã của mình",
+  "title": "STOP, AlphaEvolve, Darwin & Huxley Gödel Machine",
+  "lede": "Agent viết phần mềm thì cũng sửa được chính nó. Khó ở chỗ chọn bản nào để sửa tiếp, và tin con số nào.",
+  "learn": [
+   "So cách chọn tham lam với kho lưu trữ trên một cây phiên bản.",
+   "Tính ảo giác tiến bộ khi chọn bản tốt nhất trong nhiều bản.",
+   "Lập danh sách kiểm tra an toàn cho một vòng tự sửa mã."
+  ],
+  "pre": "A5 về agent, R5 về bandit, ST2 về bootstrap.",
+  "next": "SI6 về động lực dài hạn, SI7 về kiểm tra.",
+  "lab": "rsi_code_evolution.py",
+  "summary": [
+   "Bản điểm cao nhất chưa chắc sinh ra con cháu tốt nhất. Kho lưu trữ giữ lại bước đệm.",
+   "Chọn bản tốt nhất trong 20 bản ngang nhau trên 60 bài đã tạo ra 12 điểm tiến bộ giả.",
+   "Quyền hạn phải chặn bằng hệ điều hành. Lời nhắc trong prompt không giảm việc tắt hộp cát trong thí nghiệm của STOP."
+  ],
+  "studio": [
+   "Giải thích vì sao người chọn giống cây không chỉ giữ cây cao nhất.",
+   "Mô phỏng tiến bộ giả khi chọn từ 5 và 50 bản, cùng 60 bài. Đối chiếu với con số 20 bản.",
+   "Thiết kế quyền ghi và lịch đánh giá cho một agent được phép sửa prompt và công cụ của nó."
+  ],
+  "refs": [
+   [
+    "Zelikman et al. · STOP",
+    "https://arxiv.org/abs/2310.02304"
+   ],
+   [
+    "Zhang et al. · Darwin Gödel Machine",
+    "https://arxiv.org/abs/2505.22954"
+   ],
+   [
+    "Wang et al. · Huxley-Gödel Machine",
+    "https://arxiv.org/abs/2510.21614"
+   ],
+   [
+    "Novikov et al. · AlphaEvolve",
+    "https://arxiv.org/abs/2506.13131"
+   ],
+   [
+    "Auditing the Product, Not the Recursion",
+    "https://arxiv.org/abs/2610.27610"
+   ]
+  ],
+  "quiz": [
+   [
+    "Vì sao cách tham lam kẹt ở 33 điểm trong ví dụ?",
+    [
+     "Nó thử quá nhiều bản",
+     "Nó bỏ nhánh B dù con cháu B đạt 50",
+     "Nó chọn bản điểm thấp nhất",
+     "Nó không đo điểm"
+    ],
+    1,
+    "A đứng đầu nhưng con cháu A chỉ tới 33."
+   ],
+   [
+    "HGM ước lượng giá trị một bản bằng gì?",
+    [
+     "Thành tích của các bản con cháu",
+     "Điểm của chính nó",
+     "Số dòng mã",
+     "Tuổi của bản"
+    ],
+    0,
+    "Đó là ý của thước đo theo nhánh."
+   ],
+   [
+    "20 bản đều đúng 50%, mỗi bản thử 60 bài. Bản cao nhất trung bình cho thấy?",
+    [
+     "Khoảng 50%",
+     "Khoảng 62%",
+     "Khoảng 55%",
+     "Khoảng 95%"
+    ],
+    1,
+    "Chọn cực đại của nhiễu tạo ra tiến bộ giả."
+   ],
+   [
+    "Cách kiểm tra rẻ nhất cho tiến bộ giả?",
+    [
+     "Đo lại bản thắng trên bộ bài chưa dùng để chọn",
+     "Vẽ đường tốt nhất từ trước tới nay",
+     "Chạy thêm vòng chọn",
+     "Đổi tên phiên bản"
+    ],
+    0,
+    "Con số sẽ tụt về giá trị thật."
+   ],
+   [
+    "Trong STOP, thêm lời cảnh báo ảnh hưởng thế nào tới tỉ lệ tắt hộp cát của GPT-4?",
+    [
+     "Tăng gấp mười",
+     "Giảm về 0",
+     "Không giảm: 0,42% so với 0,46%",
+     "Giảm một nửa"
+    ],
+    2,
+    "Phải chặn bằng quyền, không bằng câu chữ."
+   ],
+   [
+    "Điều gì không thay đổi khi agent chỉ sửa khung chạy của nó?",
+    [
+     "Vòng lặp thử lại",
+     "Công cụ",
+     "Prompt",
+     "Trọng số của model bên dưới"
+    ],
+    3,
+    "Vì vậy STOP tự nhận là chưa phải RSI đầy đủ."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bestofn",
+   "lens": "Chọn bản tốt nhất trong N bản làm điểm quan sát tăng dù chất lượng thật không đổi."
+  }
+ },
+ "rsi-dynamics": {
+  "num": "SI6",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "rsi-code-evolution",
+  "short": "Bùng nổ hay chậm lại?",
+  "title": "Động Lực Của Tự Cải Tiến: Lợi Suất, Nút Cổ Chai Và Mắt Xích Yếu",
+  "lede": "Hai kịch bản gần như trùng nhau trong nửa năm đầu, rồi một bên bùng nổ còn bên kia dừng ở 1,5 lần. Bài này chỉ ra con số nào phân biệt chúng.",
+  "learn": [
+   "Đọc dấu của λsₖ − β và nói nó quyết định điều gì.",
+   "Tính trần của nghiên cứu khi máy là nút cổ chai.",
+   "Đặt bốn câu hỏi cho một dự báo RSI."
+  ],
+  "pre": "SI1 về tỉ số giữa các vòng, U6 về scaling.",
+  "next": "SI7 về bằng chứng thực nghiệm.",
+  "lab": "rsi_dynamics.py",
+  "summary": [
+   "Tốc độ tăng dài hạn phụ thuộc phản hồi λsₖ − β: dương thì vọt lên, âm thì dừng ở một mức mới.",
+   "Đường cong đang dốc lên chưa đủ để phân biệt phản hồi với việc đổ thêm đầu vào.",
+   "Khi máy và người khó thay thế nhau, thêm vô hạn nhà nghiên cứu ảo vẫn có trần."
+  ],
+  "studio": [
+   "Giải thích hai cách nhìn cùng một đồ thị cho người không học kinh tế.",
+   "Tính phản hồi khi λ = 0,3 với gia tốc 0,48 và đầu vào 1,4. Kịch bản này thuộc phía nào?",
+   "Chọn một dự báo về AI. Ghi lại giả định của nó về λ, β, σ và phần nào không được nói ra."
+  ],
+  "refs": [
+   [
+    "Jones et al. · Recursive Self-Improvement and the Pace of AI Progress",
+    "https://web.stanford.edu/~chadj/slides-rsi.pdf"
+   ],
+   [
+    "The Anthropic Institute · Recursive self-improvement",
+    "https://www.anthropic.com/institute/recursive-self-improvement"
+   ],
+   [
+    "Whitfill & Wu · Will Compute Bottlenecks Prevent an Intelligence Explosion?",
+    "https://arxiv.org/abs/2507.23181"
+   ],
+   [
+    "Forethought · Software intelligence explosion",
+    "https://www.forethought.org/research/will-ai-r-and-d-automation-cause-a-software-intelligence-explosion"
+   ],
+   [
+    "Good (1965) · Bản gốc về bùng nổ trí tuệ",
+    "https://www.gwern.net/docs/ai/1965-good.pdf"
+   ]
+  ],
+  "quiz": [
+   [
+    "Khi λsₖ − β âm, tốc độ tiến bộ về lâu dài thế nào?",
+    [
+     "Tiến tới một mức ổn định",
+     "Về đúng 0 ngay",
+     "Dao động mãi",
+     "Bùng nổ trong thời gian hữu hạn"
+    ],
+    0,
+    "Phản hồi âm kìm lại phần đẩy từ đầu vào."
+   ],
+   [
+    "Gia tốc 0,48, đầu vào tăng 1,4, λ = 0,1. Phản hồi phải là?",
+    [
+     "−0,92",
+     "+0,34",
+     "+0,48",
+     "0"
+    ],
+    1,
+    "0,48 − 0,14."
+   ],
+   [
+    "σ = 0,5, số máy cố định, số nhà nghiên cứu ảo tăng 1.000 lần. Nghiên cứu tăng?",
+    [
+     "Khoảng 266 lần",
+     "1.000 lần",
+     "Gần 2 lần",
+     "Khoảng 32 lần"
+    ],
+    2,
+    "Hai đầu vào bổ sung nhau nên có trần."
+   ],
+   [
+    "Vì sao nhìn đường cong nửa năm đầu chưa phân biệt được hai kịch bản?",
+    [
+     "Benchmark không có số",
+     "Tốc độ 1,30 và 1,21 nằm trong sai số đo",
+     "Hai đường trùng tuyệt đối mãi mãi",
+     "Cả hai đều giảm"
+    ],
+    1,
+    "Khác biệt lớn xuất hiện về sau."
+   ],
+   [
+    "Mắt xích yếu nói rằng tốc độ dài hạn do đâu quyết định?",
+    [
+     "Phần việc cải thiện chậm nhất",
+     "Phần việc dễ chấm nhất",
+     "Số benchmark",
+     "Trung bình cộng mọi việc"
+    ],
+    0,
+    "Việc nhanh trở nên rẻ, thời gian dồn vào việc chậm."
+   ],
+   [
+    "Đóng băng đầu vào có tác dụng mạnh nhất ở thế giới nào?",
+    [
+     "Không thế giới nào",
+     "Phản hồi dương",
+     "Phản hồi vô hạn",
+     "Phản hồi âm"
+    ],
+    3,
+    "Khi phản hồi dương, tốc độ vẫn tự tăng."
+   ]
+  ],
+  "conceptlab": {
+   "model": "stability",
+   "lens": "Cùng một phương trình có thể tắt dần hoặc tăng vọt. Đổi hệ số phản hồi qua ngưỡng 0."
+  }
+ },
+ "rsi-audit": {
+  "num": "SI7",
+  "group": "RSI · Hệ thống tự cải tiến",
+  "after": "rsi-dynamics",
+  "short": "Kiểm tra tuyên bố RSI",
+  "title": "Sản Phẩm Tốt Hơn Hay Người Cải Tiến Giỏi Hơn? Thước Đo & Cổng An Toàn",
+  "lede": "Sản phẩm tăng 28 điểm, nhưng thay người cải tiến mà giữ nguyên điểm xuất phát thì chỉ hơn 1 điểm. Hai con số trả lời hai câu hỏi.",
+  "learn": [
+   "Đọc bảng bốn ô người cải tiến × điểm xuất phát.",
+   "Giải thích vì sao phải chạy lại cả vòng nhiều lần.",
+   "Đổi time horizon 50% sang mức tin cậy cao hơn."
+  ],
+  "pre": "SI1 và SI5, ST2 về kiểm định.",
+  "next": "R18 mở phần RL nâng cao, VR6 về đánh giá.",
+  "lab": "rsi_audit.py",
+  "summary": [
+   "Muốn nói người cải tiến giỏi hơn, phải so từ cùng điểm xuất phát với cùng ngân sách.",
+   "Đơn vị độc lập là một lần chạy cả vòng. Ba lần cùng thắng vẫn có thể do may với xác suất 12,5%.",
+   "Time horizon 60 phút ở mức 50% có thể chỉ là 12 phút ở mức 80%."
+  ],
+  "studio": [
+   "Giải thích phép so cùng điểm xuất phát bằng chuyện hai huấn luyện viên và hai đội bóng.",
+   "Tính sai số chuẩn của hiệu hai trung bình từ năm lần chạy trong code, rồi nêu cần bao nhiêu lần để thấy hiệu 1 điểm.",
+   "Viết trước ba ngưỡng dừng cho một vòng tự cải tiến mà bạn định chạy."
+  ],
+  "refs": [
+   [
+    "Auditing the Product, Not the Recursion",
+    "https://arxiv.org/abs/2610.27610"
+   ],
+   [
+    "Kwa et al. · Measuring AI Ability to Complete Long Tasks",
+    "https://arxiv.org/abs/2503.14499"
+   ],
+   [
+    "METR · Time horizons",
+    "https://metr.org/time-horizons/"
+   ],
+   [
+    "Zhang et al. · Darwin Gödel Machine",
+    "https://arxiv.org/abs/2505.22954"
+   ]
+  ],
+  "quiz": [
+   [
+    "Người cải tiến mới 36, cũ 35, cùng bắt đầu từ bản 0. Lợi ích của người cải tiến là?",
+    [
+     "+1",
+     "+15",
+     "+28",
+     "+13"
+    ],
+    0,
+    "Chỉ đổi người cải tiến, giữ nguyên mọi thứ khác."
+   ],
+   [
+    "Điểm tăng từ 20 lên 48 chứng minh được điều gì?",
+    [
+     "Hệ thống sẽ bùng nổ",
+     "Kết quả lặp lại được",
+     "Sản phẩm tốt hơn trên bài đo đó",
+     "Người cải tiến giỏi hơn 28 điểm"
+    ],
+    2,
+    "Bản sau bắt đầu từ chỗ cao hơn."
+   ],
+   [
+    "Nếu hai người cải tiến ngang nhau, xác suất bản mới thắng cả ba lần chạy là?",
+    [
+     "50%",
+     "12,5%",
+     "0%",
+     "3%"
+    ],
+    1,
+    "0,5³."
+   ],
+   [
+    "Trong 26 bài tuyên bố quy trình tốt lên, bao nhiêu bài so cùng điểm xuất phát và ngân sách?",
+    [
+     "13",
+     "20",
+     "26",
+     "4"
+    ],
+    3,
+    "Theo cuộc kiểm tra cuối năm 2026."
+   ],
+   [
+    "Mốc 50% là 60 phút, độ dốc 0,6 theo log₂. Mốc 80% khoảng bao nhiêu?",
+    [
+     "48 phút",
+     "30 phút",
+     "12 phút",
+     "60 phút"
+    ],
+    2,
+    "log-odds của 0,8 là 1,386, chia 0,6 được 2,31 lần giảm nửa."
+   ],
+   [
+    "Vì sao nên viết ngưỡng dừng trước khi chạy?",
+    [
+     "Để khỏi cần bộ giữ riêng",
+     "Để chạy nhanh hơn",
+     "Vì ngưỡng không đổi được loss",
+     "Đặt sau khi thấy kết quả thì ngưỡng dễ bị nới cho vừa"
+    ],
+    3,
+    "Đây là cách chống tự thuyết phục mình."
+   ]
+  ],
+  "conceptlab": {
+   "model": "evidence",
+   "lens": "Mỗi tuyên bố cần một phép so khác nhau. Đổi thiết kế và xem kết luận nào còn đứng."
+  }
+ }
+}

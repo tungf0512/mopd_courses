@@ -283,3 +283,60 @@ rf-moving-objectives | judgeloop,goodhart | Khi mục tiêu đổi theo mô hìn
 rf-collective-credit | credit,groupadv | Bỏ thử đóng góp của từng người chơi để biết ai làm đổi kết quả.
 po-loss-map | prefloss,kto | Chạy lần lượt DPO, IPO, SimPO rồi KTO và so chỗ quả bóng dừng.
 po-online-iterative | judgeloop,bestofn | Đổi độ chính xác của judge để thấy khi nào vòng lặp giúp và khi nào làm hại.
+ag-pomdp | agentloop | Đổi trí nhớ của agent rồi xem niềm tin lật qua lật lại ở lượt 2.
+ag-environment | sqlenv | Từng database lật mở một họ lỗi. Đổi cách tính điểm để thấy câu gian lận còn được bao nhiêu.
+ag-loss-mask | maskrow | Mọi token đi qua forward, chỉ token của model được vào loss.
+ag-cold-start | horizon,propose | Hai đường tụt xuống ở hai chỗ khác nhau. Kéo kỹ năng mỗi lượt lên để dời chúng sang phải.
+ag-turn-credit | steptree | Nhìn quỹ đạo 2: bước đầu tốt, bước sau hỏng. Mỗi cách chia công đối xử khác nhau.
+ag-compaction | compact,kvcache | Răng cưa là mỗi lần nén. Tắt nén để thấy agent dừng ở đâu.
+ag-async | tail | Khoảng trống bên phải mỗi thanh là tiền thuê máy trả cho việc chờ.
+ag-reward-hacking | hackrace,goodhart | Đường xanh dương đẹp lên trong khi đường xanh lá đi xuống. Thử tăng mức phát hiện.
+rsi-foundations | rsiladder | Hai vòng đầu ba đường gần như trùng nhau. Đừng kết luận sớm.
+rsi-self-training | selffilter,judgeloop | Bật và tắt lỗ hổng 2% của bộ lọc rồi so vòng 10 với vòng 80.
+rsi-model-collapse | collapse | Đường xanh vừa hẹp lại vừa trôi. Đổi sang cộng dồn dữ liệu để giữ nó lại.
+rsi-self-proposing | propose,curriculum | Đỉnh của đường cong dịch sang trái khi tăng số lần thử.
+rsi-code-evolution | archive,bestofn | Bản 26 điểm bị bỏ qua lại là tổ tiên của bản 50 điểm.
+rsi-dynamics | takeoff | Dừng ở nửa năm và thử đoán. Sau đó chạy tiếp.
+rsi-audit | samestart,ci | Cùng một bảng số trả lời hai câu hỏi khác nhau.
+rl-exploration | chainbonus,bandit | Ô chưa thử được cộng điểm nên agent bị kéo ra xa.
+rl-goals-hindsight | bitflip | Hành động không đổi, chỉ mục tiêu đổi, và phần thưởng xuất hiện.
+rl-dqn-family | dueling | Hai cột bên phải tăng dù chưa hành động nào trong số đó được thử.
+rl-distributional | distproj | Theo dõi vạch trung bình: nó đi cùng phân phối qua cả ba thao tác.
+rl-offpolicy | vtrace,importance | Mũi tên mảnh ở bước giữa làm hai đích phía trước nhỏ lại.
+rl-options | options,valuegrid | Cùng một hành lang, đếm số lượt quét với hai loại hành động.
+rl-multi-agent | rpscycle | Luyện với bản mới nhất thì chạy vòng, luyện với cả lịch sử thì tiến vào giữa.
+rl-inverse | irl | Bỏ đặc trưng công viên và xem model khớp kém ở đường nào.
+rl-optimism | lock | Mỗi lần sai loại được đúng một nút. Đếm số lần tới khi mở.
+rl-llm-algorithms | advmap,ppoclip | Đổi số câu đúng và so chiều cao của các cột.
+rl-maxrl | passk | Hai đường cắt nhau rất sớm. Lần thử đầu không cho biết ai giỏi hơn về sau.
+rl-local-practice | macmem,kvcache | Bốn khoản chi xếp vào 48 GB. Khoản nào lớn nhất đổi theo cấu hình.
+moe-origins | experts | Chuyển giữa hai cách chia lỗi. Để ý khoảng cách giữa A và B, đừng chỉ nhìn trung bình.
+moe-router-gradient | routergrad,route | Hai cột bên phải là các expert chưa chạy. Chúng nhận được gì?
+moe-load-balance | capacity | Kéo hệ số sức chứa lên. Token rơi ít đi thì chỗ trống nhiều lên.
+moe-cost | wakeup | Hai con số bên phải đi ngược chiều nhau khi batch lớn dần.
+moe-rl-replay | replay | So đường của trainer khi tự chọn và khi đọc danh sách.
+df-transport | flowmap | Theo hạt cam và nhìn chiều cao đường xanh đổi khi các hạt bị ép lại.
+df-ddpm | ddpmpost,spacing | Hai gợi ý kéo về hai chỗ. Đường gộp hẹp hơn cả hai.
+df-score | tweedie | Mũi tên khử nhiễu dài ngắn theo độ dốc. Thử σ = 2 để thấy nó co về giữa.
+df-sde-ode | odesde | Cùng điểm đầu. Đổi bộ lấy mẫu rồi đếm số kết quả khác nhau.
+df-flow-matching | avgvel | Dừng ở bước 3: mũi tên cam không trùng với đường nào trong dữ liệu.
+df-solver-straight | fewstep | Bắt đầu với một bước để thấy lỗi, rồi tăng dần số bước.
+df-guidance | guide,goodhart | Đường cam rời khỏi tâm lớp khi w tăng, còn vùng xám gần như đứng yên.
+df-distill | dmd,klfit | Đổi chỗ xuất phát của student và xem nó dừng ở cụm nào.
+df-rl | flowrl,groupadv | Tắt nhiễu và xem bốn đường chập làm một.
+fn-binary-group | grouprew | Tới bước cuối, nhân điểm với 10 và nhìn các cột đứng yên.
+fn-switch-curves | switches | Nhìn các đường mảnh trước, rồi mới nhìn đường đậm.
+fn-offpolicy-triad | twostate | Hai mũi tên bằng nhau thì θ đi đâu được?
+fn-score-centering | drift,importance | Không ai thưởng riêng cho token 3, vậy mà cột của nó cứ cao lên.
+fn-weight-update | bf16grid,numerics | Chấm xanh đi từng chút. Chấm cam chỉ nhảy khi qua nửa vạch.
+ag-trajectory-audit | loopfind | Che cột lệnh lại và chỉ đọc cột kết quả.
+ag-difficulty-dials | dials | Mỗi bước thêm yêu cầu, cả phân phối dịch sang trái qua dải hữu ích.
+ag-env-factory | patchgate,evtree | Chọn bản vá lười và xem hàng nào chuyển sang đỏ.
+ag-decoupled-async | repack,tail | Dồn sáu việc về một máy thì máy kia làm được gì?
+ag-lean | leangoals | Đếm số mục tiêu sau mỗi tactic. Có lúc nó tăng.
+kd-pedagogical | teachsteps | So ba thước đo trên cùng một lời giảng. Thước nào bị câu thừa đánh lừa?
+kd-language-gap | langgap,forget | Chọn lần chạy tốt nhất trước khi bấm tới bước cuối.
+kd-mopd-one-gpu | tokshare,mixture | Đếm số chấm, rồi đếm chiều dài thanh. Hai câu trả lời khác nhau.
+it-compression | arith,codelen | Đoạn cuối càng hẹp thì cần càng nhiều bit để chỉ ra nó.
+it-geometry | twolines,projection | Cùng hai đầu mút, hai đường thẳng khác nhau. Nhìn cột token 2.
+sd-refinement | flipchain,bestofn | Đường đậm đi lên hay đi xuống tùy vào vạch giới hạn nằm trên hay dưới 60%.

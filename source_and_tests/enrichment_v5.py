@@ -12,6 +12,8 @@ from practical_curriculum_v5 import ANCHOR, inline, read_sections
 DATA_DIR = REPO_ROOT / 'curriculum_data/enrichment_v5'
 LAB_DIR = REPO_ROOT / 'labs/enrichment_v5'
 SOURCE_DIR = REPO_ROOT / 'source_and_tests'
+# Each pack is a pair of files: prose (`.md`) and metadata (`.json`), keyed by lesson id.
+LESSON_PACKS = ('lessons', 'agentic_rl', 'self_improvement', 'rl_extended', 'moe', 'diffusion_flow', 'field_notes')
 MARKER = '/* Course enrichment · lessons, depth, animation */'
 
 
@@ -37,10 +39,15 @@ def scene_names():
 
 
 def curriculum_data():
-    metadata = json.loads((DATA_DIR / 'lessons.json').read_text(encoding='utf-8'))
-    prose = read_sections('lessons.md', directory=DATA_DIR)
-    if prose.keys() != metadata.keys():
-        raise ValueError('Enrichment lesson metadata differs from the prose IDs')
+    metadata, prose, packs = {}, {}, {}
+    for pack in LESSON_PACKS:
+        meta = json.loads((DATA_DIR / f'{pack}.json').read_text(encoding='utf-8'))
+        sections = read_sections(f'{pack}.md', directory=DATA_DIR)
+        if sections.keys() != meta.keys() or metadata.keys() & meta.keys():
+            raise ValueError('Enrichment lesson metadata differs from the prose IDs: ' + pack)
+        metadata.update(meta)
+        prose.update(sections)
+        packs[pack] = ', '.join(f"[{item['num']}](lesson:{key})" for key, item in meta.items())
     lessons = []
     for lesson_id, meta in metadata.items():
         lesson = {key: meta[key] for key in ('num', 'short', 'title', 'lede', 'group')}
@@ -61,9 +68,15 @@ def curriculum_data():
     questions = json.loads((DATA_DIR / 'expansion_quiz.json').read_text(encoding='utf-8'))
     if expansions.keys() != questions.keys():
         raise ValueError('Every deepened lesson needs one new question')
-    links = ', '.join(f"[{item['lesson']['num']}](lesson:{item['lesson']['id']})" for item in lessons)
-    expansions['roadmap'] = [{'t': 'p', 'x': inline(
-        'Các bài mới bổ sung cho những chương còn mỏng: ' + links + '. Mỗi bài nằm ngay sau bài nền của nó trong menu.')}]
+    expansions['roadmap'] = [{'t': 'p', 'x': inline(text)} for text in (
+        'Các bài bổ sung cho những chương còn mỏng: ' + packs['lessons'] + '. Mỗi bài nằm ngay sau bài nền của nó trong menu.',
+        'Ba chương mới: **RL mở rộng** (' + packs['rl_extended'] + ') nối tiếp phần RL nền tảng, **Agentic RL** ('
+        + packs['agentic_rl'] + ') và **RSI, hệ thống tự cải tiến** (' + packs['self_improvement']
+        + ') nằm sau Giai đoạn 6. Nếu vội, hãy đọc AG1, AG2, AG8 rồi SI1 và SI7 trước.',
+        'Hai chuỗi học từ gốc: **Mixture of Experts** (' + packs['moe'] + ') đi tiếp từ B5, và **Diffusion & Flow Matching** ('
+        + packs['diffusion_flow'] + ') đứng ngay trước phần Diffusion LLM. Học theo thứ tự, vì bài sau dùng công thức của bài trước.',
+        '**Ghi chép từ các bài viết và mã nguồn 2026**: ' + packs['field_notes']
+        + '. Các bài này nằm rải ở chương liên quan. Bản đồ nối khóa này với CS285, CS8803 và hai cuốn sách của Raschka ở cuối [SD9](lesson:sd-refinement).')]
     animations = animation_assignments()
     unknown = {block['scene'] for blocks in animations.values() for block in blocks} - scene_names()
     if unknown:

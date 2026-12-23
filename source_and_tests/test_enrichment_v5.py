@@ -11,7 +11,7 @@ from enrichment_v5 import curriculum_data, scene_names
 
 def test_authoring_contract():
     data = curriculum_data()
-    assert len(data['lessons']) == 14
+    assert len(data['lessons']) == 71
     assert len(data['expansions']) == 48  # 47 deepened lessons and the roadmap note
     used = {block['scene'] for blocks in data['animations'].values() for block in blocks}
     assert used == scene_names()
@@ -54,7 +54,7 @@ def test_every_scene_frame_is_finite_and_inside_the_canvas(page):
       }
       svg.remove(); return {frames, failures: [...failures]};
     }""")
-    assert result['frames'] > 3000
+    assert result['frames'] > 4000
     assert result['failures'] == []
 
 
