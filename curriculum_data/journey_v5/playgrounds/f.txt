@@ -1,0 +1,51 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+paper-kl-free-opd | clipduel | KD6.4 | BinaryOPD chỉ giữ dấu cộng hoặc trừ. Bấm nút để bỏ độ lớn của cả hai teacher, rồi xem có lúc nào phe thắng đổi bên không.
+paper-skew-kl | skewcap | KD7.3 | Trần của loss thì dễ thấy, phần bị mất thì khó thấy hơn. Hạ trần xuống, rồi nhìn hình dưới xem token student bỏ quên còn được kéo lên bao nhiêu.
+kd-pedagogical | ladder | KD8.3 | Bạn vừa đọc vì sao trung bình đánh lừa ta. Giờ tự viết một lời giảng tệ mà trung bình vẫn đẹp, rồi xem chỗ gập ghềnh nhất có bị lừa theo không.
+kd-language-gap | nearhome | KD9.5 | Coi cách A là lối viết cũ của mô hình, B là câu do teacher viết còn gần lối ấy, C là câu người viết với lối xa lạ. Đi tới vùng xanh bằng hai đường và so mức lệch.
+kd-mopd-one-gpu | seesaw | KD10.3 | Con số 80% ở đầu bài sinh ra từ đây. Mười đề, hai teacher, câu dài câu ngắn. Hãy tự làm cho cân thăng bằng theo hai cách khác nhau.
+mimo | pins | 7.4 | GLM-5 gọi các bản cũ của chính mình về làm teacher. Nếu bạn được chọn, bạn sẽ mời bản nào cho từng kỹ năng? Điểm số trong hình là số tự đặt để tập chọn.
+cs-ablation-design | fourcells | CS1.2 | Bốn ô bạn vừa cộng trừ trên giấy nằm ngay hàng đầu. Lần này bạn không được cho sẵn số, phải tiêu lượt chạy để lấy từng ô.
+cs-benchmark-evidence | flips | CS2.3 | Kịch bản A và B trong bài cùng hơn 4 điểm. Ở đây có 40 câu, student cũng hơn đúng 4 câu. Hãy tự dựng cả hai kịch bản và xem con số nào tố cáo chúng.
+cs-report-reconstruction | fourcells | CS3.5 | Mỗi câu chuyện bạn nghĩ ra phải kéo theo một ô sẽ có điểm khác đi. Thử với hệ thống 2: đoán trước điểm của ô kế tiếp rồi mới bấm.
+nemotron | groupclip | 8.8 | Nhìn hàng cuối cùng, luật bỏ token ngoài khoảng 0,5 tới 2 mà bạn vừa thấy trong loss. Kéo thử một token xuống rất thấp và một token lên rất cao.
+ne-efficiency | scout | NE1.8 | Đây là cái bẫy của mục này trong dạng chơi được: hai công thức, và chỗ bạn dừng lại quyết định ai thắng. Để ý ô tiền đã tiêu.
+ne-scheduling | carry | NE2.10 | Mỗi đề cần đủ hai câu mới được đem đi học. Bạn là người bấm giờ. Xem câu xong sớm phải nằm chờ bao lâu, và bỏ câu dở thì ai biến mất khỏi dữ liệu.
+ne-stage-selection | pins | NE3.3 | Trung bình cao nhất chưa chắc dạy tốt nhất. Ghim ba checkpoint khác nhau cho ba môn, rồi thử ép cả ba dùng chung một checkpoint để thấy cái giá.
+deepseek | carry | 9.6 | Bạn vừa tính độ lệch bằng công thức. Giờ tự gây ra nó: mở lứa đề mới, chọn bỏ câu dở, dừng máy vài lần rồi so hai con số độ dài trung bình.
+ds-full-vocab | headsort | DS1.7 | Mỗi lần đổi teacher là một lần đọc head từ bộ nhớ lên. Đổi chỗ các mẫu để đỡ phải đọc, nhưng đừng bước qua vạch của lần cập nhật.
+ds-recovery | crash | DS2.6 | Ba lớp bảo vệ trong bài nằm ở ba ô phía dưới. Tự chọn lúc máy sập và tìm xem lớp nào cứu được lỗi nào.
+ds-weight-sync | syncclock | DS3.4 | Bạn cầm nút đổi trọng số. Chờ lâu thì máy sinh viết bằng bản cũ, đổi liên tục thì cả cụm đứng. Tìm nhịp vừa cho hai mươi giây.
+kimi | tighten | 10.7 | Kimi hạ dần ngân sách qua từng đợt thay vì ép ngay từ đầu. Bạn hãy thử cả hai cách, và để ý lúc mọi câu cùng bị phạt thì mô hình học được gì.
+kc-effort-budgets | effort | KC1.4 | Các con số trong ví dụ tính tay nằm sau mười hai câu hỏi này. Chia sức sao cho đáng, rồi thử giao việc chia cho một bộ đoán hay nhầm.
+kc-clipped-signals | clipduel | KC2.4 | Hạ ngưỡng chặn xuống từ từ và rình đúng lúc phe thắng đổi bên. Không điểm nào đổi dấu, vậy cái gì đã đổi?
+kc-partial-rollouts | carry | KC3.2 | Tạm dừng và đủ điều kiện học là hai mốc khác nhau. Giữ lại câu dở, dừng vài lần, và xem đề nào phải chờ câu anh em của nó lâu nhất.
+vr-foundations | mosaic | VR1.4 | Được chấm đúng và đúng thật là hai chuyện. Đứng yên với một bộ chấm, chỉ đổi tỉ lệ câu đúng, rồi xem bao nhiêu lời khen bị trao nhầm.
+vr-verifiers | regextrap | VR2.2 | Tới lượt bạn viết bộ chấm cho đáp án 1/2. Chọn cách lấy đáp án và cách so sánh, rồi xem trong tám câu trả lời có câu nào lọt lưới hay bị oan.
+vr-recipe | leak | VR3.3 | Thử tự làm đẹp một báo cáo bằng cách chia tập cẩu thả. Sau đó chia lại cho sạch, và nhìn điểm rơi về đúng năng lực thật.
+vr-estimators | fourbase | VR4.4 | Bạn đã có đủ RLOO, GRPO và ReMax. Đổi điểm của bốn câu trả lời và xem ai còn khen chê được, ai im lặng khi cả nhóm giống nhau.
+vr-systems | coach | VR5.2 | Thanh tím dưới mỗi bài là khả năng nhóm tám câu có cả đúng lẫn sai, tức là nhóm được giữ lại. Xem bài nào gần như luôn bị bỏ, dù vẫn tốn tiền sinh.
+vr-systems | seesaw | VR5.4 | Mỗi câu một phiếu hay mỗi token một phiếu? Cùng một batch, đổi cách đếm là đổi người cầm lái. Hãy cân thử bằng cả hai cách.
+vr-evaluation | mosaic | VR6.2 | Ba con số trong bảng bốn ô của bạn đang là ba chấm kéo được. Bắt đầu từ mức nhận nhầm 5%, tìm xem phải siết tới đâu thì câu được khen mới đáng tin.
+rlvr | nets | C1.2 | Tự vẽ một mô hình sau RL sao cho hai đường cong cắt nhau đúng như bài báo thấy. Bạn sẽ phải quyết định đánh rơi những bài nào.
+rlvr-escape-dynamics | coach | C2.4 | Một lượt tự luyện có thêm thừa số p, một lượt có thầy thì không. Tiêu ba lượt vào bài khó nhất trước, rồi hãy gọi thầy và so.
+u-drgrpo | fourcells | U1.6 | Hai phép chia bị nghi, một thí nghiệm bốn nhánh. Xem A là bỏ chia cho độ dài, B là bỏ chia cho độ lệch chuẩn. Điểm số là số tự đặt để tập tách công.
+u-gspo | groupclip | U2.5 | Ví dụ trong mục có hai token, ở đây có sáu. Tìm lúc GRPO và GSPO ra hai quyết định trái ngược trên cùng một câu.
+u-mismatch | syncclock | U3.5 | Độ lệch có hai nguồn: engine tính khác và phiên bản cũ. Đổi trọng số liên tục xem độ lệch xuống được tới đâu, rồi mới bấm nút vá engine.
+u-entropy | praise | U4.2 | Hiệp phương sai trong công thức chính là chuyện bạn đang khen cột cao hay cột thấp. Đoán chiều của entropy trước mỗi lần bấm.
+u-spurious | shuffle | U5.7 | Hãy giữ nguyên số lần thưởng, chỉ đổi người được thưởng. Bạn sẽ dựng được cả bản xáo trộn vô hại lẫn bản âm thầm dạy thói quen viết code.
+u-scalerl | scout | U6.6 | Hai cột bên phải là mọi mức trần còn khớp với dữ liệu bạn đã mua. Tìm lượng compute ít nhất đủ để hai cột rời nhau.
+u-razor | nearhome | U7.2 | Đi tới cùng một điểm số bằng nhiều đường. RL lọc từ những câu mô hình vốn hay viết, nên thường dừng ở đâu trong vùng xanh này?
+u-value | fourbase | U8.3 | So hàng RLOO với hàng GRPO khi bạn đổi từng câu đúng sai. Rồi kéo critic tới đúng trung bình nhóm để thấy nó thay được cho ai.
+u-pvf | oracle | U9.3 | Làm critic hai lần: một lần phải tự cộng, một lần được cầm đáp án. Mô hình viết bài thì cả hai lần đều không thấy gì thêm.
+u-tether | tether | U10.2 | Trục ngang là khoảng từ mốc nhóm sang critic, trục dọc là khoảng từ mốc nhóm sang kết quả thật. Độ dốc tốt nhất của đường cam chính là số bạn vừa suy ra.
+u-mira | flags | U11.5 | Một bước lùi lộ ra khi ta nhìn giữa chừng. Bạn có chín lần hỏi cho 48 vòng, hãy tìm cú tụt và cú gỡ lại mà hai đầu mút không kể.
+u-miraac | oracle | U12.2 | Critic của MIRA-AC là một mô hình phải nói ra một con số. Ngồi vào ghế ấy: đọc sáu bài viết dở, đặt lời đoán, rồi để kết quả thật chấm bạn.
+u-sao | carry | U13.1 | Trước khi bỏ hẳn cái nhóm, hãy tự chịu cảnh chờ nó. Nhìn ô máy ngồi chờ tăng lên khi một đề còn thiếu đúng một câu dài.
+u-sao | groupclip | U13.2 | Hàng cuối cùng loại token lệch quá xa ở cả hai phía, cùng tinh thần với DIS. Tìm một token mà cách cắt của GRPO vẫn giữ còn hàng này thì bỏ.
+u-bpco | oracle | U14.4 | EV ở đây đo bằng kết quả thật, không đo bằng lời đoán của chính bạn. Thử làm một critic rất tự tin mà EV vẫn âm.
+u-easyppo | cutoff | U15.2 | Chạy đúng thí nghiệm mà phép suy vừa mô tả: lọc cả hai phía thì đồi trôi đi đâu, và chỉ trả câu bị cắt lại cho critic thì nó có quay về không.
+u-ac2 | gate | U16.4 | Bạn giữ cái cổng của AC2. Mở rộng thì bớt được nhiều token, nhưng một lần đo may mắn cũng đủ để bài critic đoán tệ lọt qua. Nhớ kiểm toán.
+u-tempo | flags | U17.4 | Hỏi critic sau từng hành động thì quá tốn, chỉ hỏi lúc cuối thì quá muộn. Với chín lần hỏi, bạn sẽ đặt ranh giới các chặng ở đâu?
+u-searchrl | searcher | U18.3 | Ngồi vào chỗ của agent. Lần lượt làm kẻ nộp bừa, kẻ bê cả kho, rồi người làm việc tử tế, và xem F4 trả công cho từng người ra sao.
+u-critic-map | fourbase | U19.1 | Câu hỏi đầu tiên trên bản đồ là mốc so sánh lấy từ đâu. Đặt bốn câu trả lời ấy cạnh nhau và tìm lúc chỉ còn một vài hàng lên tiếng được.

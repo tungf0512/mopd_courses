@@ -1,6 +1,6 @@
 # Giọng văn và công thức trong bài học
 
-Mọi chữ người học đọc nằm trong `curriculum_data/voice_v5/<lesson-id>.md`, mỗi bài một file. Đây là tầng cuối của builder: nó thay phần văn xuôi do các tầng trước tạo ra, còn code, hoạt cảnh, công thức lớn, nguồn và đáp án đúng vẫn lấy từ tầng trước. Muốn sửa câu chữ, sửa ở đây.
+Mọi chữ người học đọc nằm trong `curriculum_data/voice_v5/<lesson-id>.md`, mỗi bài một file. Tầng này chạy gần cuối builder, ngay trước tầng sân chơi và mạch nối ([JOURNEY_V5.md](JOURNEY_V5.md)): nó thay phần văn xuôi do các tầng trước tạo ra, còn code, hoạt cảnh, công thức lớn, nguồn và đáp án đúng vẫn lấy từ tầng trước. Muốn sửa câu chữ, sửa ở đây.
 
 ## Viết cho ai
 
@@ -114,7 +114,7 @@ Bài mẫu: `curriculum_data/voice_v5/simpo-objective.md`.
 
 ## Chữ nằm ngoài các bài
 
-Những phần dùng chung không thuộc riêng bài nào có file riêng. Cả bốn đều được `voice_v5.py` ghép ở tầng cuối.
+Những phần dùng chung không thuộc riêng bài nào có file riêng. Cả bốn đều được `voice_v5.py` ghép.
 
 | File | Chữ ở đâu |
 |---|---|

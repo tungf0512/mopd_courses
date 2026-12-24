@@ -1,0 +1,45 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+sd-sequences | brackets | SD1.3 | Bạn vừa thấy $0{,}6$ tụt xuống $0{,}24$ vì bước dừng. Giờ tự viết một câu bằng cách bấm từng token, và để ý ô "dừng" cũng có cột xác suất như mọi token khác.
+sd-categorical | gumbelrace | SD2.4 | Công thức Gumbel-max đọc thì khô, nhìn cuộc đua thì dễ. Cho các token chạy vài trăm lượt rồi so tỉ lệ thắng của từng người với softmax.
+sd-transforms | twoblades | SD3.5 | Đây chính là câu đố hai người ở đầu bài. Kéo hai lưỡi cắt, đổi thứ tự của chúng, và tìm chỗ mà cùng hai con số lại giữ hai tập token khác nhau.
+sd-search | beamkeep | SD4.3 | Bạn làm công việc cắt tỉa của beam. Mỗi bước chọn những nhánh được giữ lại, rồi xem ở cuối cây mình đã đánh rơi câu tốt nhất từ lúc nào.
+sd-constraints | brackets | SD5.4 | Lần này hãy cố tình đi vào ngõ cụt. Luật ngoặc cho phép mọi bước bạn đi, còn số ô thì có hạn. Mở thử nhiều ngoặc rồi tìm đường về.
+sd-decisions | votes | SD6.3 | Bốn câu hỏi, 16 lượt bấm, và bạn chia phiếu thế nào thì tùy. Để ý có một câu càng hỏi thêm càng dễ sai. Tìm ra nó, rồi thử dồn phiếu vào đó xem sao.
+sd-speculation | specdraft | SD7.5 | Tự nắn phân phối nháp bằng cách kéo các đỉnh cam. Phần chồng nhau là tỉ lệ được nhận. Rồi chọn độ dài nháp, và thử làm cho nó chậm hơn cả không dùng.
+sd-protocol | twoblades | SD8.1 | Bốn con số trong log khác nhau ở những chỗ bạn thấy được bằng mắt. Kéo lưỡi cắt và xem các token còn lại cao thêm bao nhiêu sau khi chia lại.
+sd-refinement | tanks | SD9.5 | Van xanh cứu bài sai, van đỏ phá bài đúng. Đó chính là hai con số quyết định của bài. Chỉnh van, sửa vài vòng, rồi đặt bộ kiểm tra ở phía trước xem dòng đỏ đổi thế nào.
+lm-corpus | loader | LM1.3 | Tự làm bộ nạp dữ liệu: bấm để bốc từng tài liệu. Chia đều theo tài liệu trước, rồi thử làm cho hai nguồn thật sự ngang nhau ở chỗ tính loss.
+lm-likelihood-eval | windows | LM2.2 | Mô hình đọc được 5 token một lượt, văn bản có 10. Kéo ba cửa sổ và ba ranh giới sao cho không token nào bị bỏ sót hay bị chấm hai lần.
+lm-training-dynamics | lrlever | LM3.2 | Bạn là người giữ cần learning rate trong lúc loss đang chạy. Kéo cao thì tụt nhanh, nhưng loss sẽ rung trên một mức nền. Tìm lúc hạ cánh.
+lm-objective-variants | specdraft | LM4.5 | Đầu phụ MTP chính là người viết nháp. Kéo để phân phối nháp giống phân phối đích hơn hoặc kém đi, rồi xem một đầu phụ đoán dở làm tốc độ giảm ra sao.
+b-linalg | gridpull | B1.3 | Hai cột của ma trận là hai mũi tên bạn nắm được. Kéo chúng để xoay, lật, rồi làm bẹp cả tấm lưới, và để ý diện tích ô vuông về 0 lúc nào.
+la-spaces | mixreach | LA1.5 | Đây đúng là hệ bạn vừa giải, vẽ thành ba mũi tên. Kéo ba hệ số để tới ngôi sao, rồi tìm thêm một cách khác cũng tới đúng chỗ ấy.
+la-projection | shadow | LA2.8 | Kéo chấm cam tới chỗ gần đích nhất và nhìn góc vuông hiện ra. Sau đó thêm một cột gần song song, dời đích một chút xíu, và xem hai hệ số chạy đi đâu.
+la-spectrum | fogprobe | LA3.2 | Bốn số đều dương mà vẫn có hướng âm. Xoay chấm cam quanh vòng tròn để đo $v^\top Av$ theo từng hướng, và tìm hướng đã lừa mắt ta.
+b-token | cooc | B2.4 | Mỗi token có một hàng số, nhưng lúc đầu các số ấy vô nghĩa. Bấm thẻ để mô hình đọc những cặp từ đi cùng nhau, và xem các mũi tên tự tìm chỗ đứng.
+tk-text | bytecut | TK1.5 | Cầm kéo và cắt thẳng vào dãy byte của "Bắn ơi". Thử một nhát cắt giữa chữ "ắ", rồi đổi sang dạng tách dấu và cắt lại.
+tk-bpe | bpemerge | TK2.2 | Bạn vừa tính tay hai bước học. Giờ chọn cặp để gộp trên một kho chữ khác, đi đúng như BPE trước, rồi thử thắng nó với cùng ba lần gộp.
+tk-unigram | segment | TK3.3 | Chuỗi "ab" chỉ có hai cách cắt. "banhang" có nhiều hơn, và cách nào cũng đọc được. Đặt nhát cắt để tìm cách nặng nhất, rồi gom đủ mọi cách để ra evidence.
+em-lookup | rowtouch | EM1.4 | Bấm từng từ để đưa vào câu và nhìn gradient chảy về các hàng. Sau đó gộp hai bảng làm một, rồi thử giữ cho hàng PAD đứng yên hẳn.
+em-objectives | cooc | EM2.3 | Bấm thẻ để dạy từng cặp từ. Không thẻ nào ghép "nóng" với "lạnh", vậy mà hai mũi tên ấy sẽ tìm tới nhau. Thử đẩy "vua" ra phía ngược lại.
+em-sentence | infonce | EM3.7 | Câu E bị xếp vào phe sai dù nó trả lời đúng. Kéo nó về cạnh câu hỏi và xem loss phản ứng, rồi hạ nhiệt độ để thấy lực phạt dồn vào đâu.
+b-general | fitcurve | B3.6 | Kéo đường cong đi qua các chấm rồi nộp bài để xem điểm kiểm định. Nộp nhiều lần, bạn sẽ thấy chính mình đang làm lộ đề qua từng lần chỉnh.
+b-sft | brush | B4.4 | Tích của hai ma trận gầy trông thế nào? Mỗi cọ là một hạng: một cột công tắc nhân một hàng công tắc. Tô cho giống mẫu và đếm số con số đã dùng.
+sft-objective | maskpaint | SF1.5 | Tô những token bạn muốn chấm, rồi bấm nút cắt nhầm đầu để tạo đúng lỗi lệch một ô. Để ý con số loss: nó có tố cáo lỗi ấy không?
+sft-data | loader | SF2.6 | Hãy coi mỗi tài liệu trên băng là một cuộc hội thoại, dài bằng số token được chấm. Bốc đều hai nguồn trước, rồi tìm tỉ lệ bốc để hai bên thật sự ngang nhau.
+sft-packing | pack | SF3.2 | Bảy mẫu đang chờ, mỗi hàng 12 ô. Xếp sao cho kín, rồi nhìn số cặp token đọc nhầm sang mẫu khác. Dựng tường attention và xem con số ấy đổi.
+sft-adapters | brush | SF4.3 | Hai cọ là hai adapter hạng 1 cộng vào nhau. Vẽ mẫu hai khối, rồi thử đường chéo để thấy tổng hai hạng 1 dừng lại ở đâu.
+b-moe | gatekeeper | B5.2 | Bạn làm quầy tiếp đón trong một ca. Tám token tới lần lượt, mỗi bác sĩ có ba chỗ. Cứ gửi tới người hợp nhất rồi xem ai bị rơi, ai ngồi không.
+moe-origins | vshape | MX1.3 | Hai chuyên gia chỉ biết vẽ đường thẳng, dữ liệu thì hình chữ V. Kéo họ theo luật cả nhóm trước, rồi đổi sang luật mỗi điểm một người.
+moe-router-gradient | rookie | MX2.5 | Mười lượt giao việc cho ba expert. Để router tự chọn một ván xem ai ôm hết, rồi chơi ván sau và dám giao việc cho người đang kém điểm.
+moe-load-balance | gatekeeper | MX3.2 | Vẫn tải 5, 2, 1, 0 của bài. Chơi với ba chỗ mỗi cửa để thấy token rơi, tìm cách nhường ít thiệt nhất, rồi nới lên năm chỗ và đếm chỗ trống.
+moe-cost | batchtime | MX4.3 | Token đang đổ tới, và bạn quyết định lúc nào chạy lô. Chạy sớm thì khách vui, chạy muộn thì chia được tiền đọc bộ nhớ. Thử cả hai kiểu ca.
+moe-rl-replay | border | MX5.3 | Kéo token lại gần biên giữa hai expert và xem bao nhiêu lần trainer gọi nhầm người. Đổi sang lưới số mịn hơn, rồi bật replay, để thấy hai cách chữa khác nhau.
+b-reward | hackjudge | B6.3 | Đóng vai một mô hình chỉ muốn điểm cao, với bốn giờ công. Sau đó đổi vai, bịt hai lỗ của máy chấm và để RL thử lại.
+b-calculus | strips | B7.7 | Ví dụ Bernoulli vừa rồi, thêm một chút: phần thưởng cũng đổi theo $\theta$. Kéo $\theta$ và nhìn hai dải diện tích, mỗi dải là một con đường của đạo hàm.
+ca-limits | secantdrag | CA1.3 | Kéo hai điểm lại gần nhau cho dây cung thành tiếp tuyến. Rồi đổi sang đường có góc nhọn và thử tới góc ấy từ cả hai phía.
+ca-curvature | fogprobe | CA2.2 | Bạn đang đứng ở chỗ độ dốc bằng 0 giữa sương mù. Xoay chấm cam để dò từng hướng, và đừng kết luận là đáy khi mới dò hai trục.
+ca-expectations | strips | CA3.2 | Chính là ví dụ $J=\theta p$ bạn vừa tính, vẽ thành hình chữ nhật. Tìm chỗ hàm bằng 0 mà đạo hàm vẫn dương, rồi thử quên một con đường.
+cl-kmeans | centroids | CL1.5 | Bấm từng nhịp cho ba tâm tới khi đứng yên, và chúng sẽ kẹt. Kéo chúng ra, chạy lại, rồi đổi đơn vị của trục ngang để thấy nhóm đổi theo.
+cl-em | emhills | CL2.6 | Cả hai chỗ dở vừa kể đều tự tay làm được. Đặt hai đồi trùng khít rồi chạy EM, sau đó bóp một đồi trên đúng một chấm và nhìn log-likelihood.
+cl-hmm | machine | CL3.5 | Kể câu chuyện của cỗ máy bằng cách bấm từng giờ là tốt hay lỗi, rồi so với câu chuyện hợp lý nhất mà Viterbi tìm được.

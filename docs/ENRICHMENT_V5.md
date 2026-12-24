@@ -57,7 +57,7 @@ Con số lấy từ paper về agentic RL và RSI đã được so với trang g
 - **Hoạt cảnh** trên mọi trang nội dung, hiện là 148 cảnh đặt vào 456 chỗ. Mỗi hoạt cảnh có câu hỏi đoán trước, chạy/dừng, lùi/tiến, kéo tới từng bước và ba mức tốc độ. Phần lớn có lựa chọn để so các trường hợp.
 - **Quét tham số** trong mọi khối “Thử để hiểu” có thanh kéo: chọn một tham số, xem cả đường cong, rồi đưa giá trị vừa chọn về phần thí nghiệm.
 
-Hoạt cảnh không tự chạy. Nếu hệ điều hành đặt giảm chuyển động, các bước hiện ngay mà không có chuyển động.
+Hoạt cảnh không tự chạy. Từ bản mới, người học chọn một dự đoán rồi hình mới chạy, và có thể tua hay đổi tham số ngay trên hình; phần này viết ở [JOURNEY_V5.md](JOURNEY_V5.md). Nếu hệ điều hành đặt giảm chuyển động, các bước hiện ngay mà không có chuyển động.
 
 ## Số đếm
 
@@ -70,8 +70,9 @@ Hoạt cảnh không tự chạy. Nếu hệ điều hành đặt giảm chuyể
 | Nội dung và metadata bài mới | `curriculum_data/enrichment_v5/`: `lessons`, `agentic_rl`, `self_improvement`, `rl_extended`, `moe`, `diffusion_flow`, `field_notes`, mỗi tên một cặp `.md` và `.json` |
 | Mục đào sâu và câu quiz đi kèm | `expansions.md`, `expansion_quiz.json` trong cùng thư mục |
 | Bài nào dùng hoạt cảnh nào | `curriculum_data/enrichment_v5/animations.txt` |
-| Hoạt cảnh, bộ phát, quét tham số | `source_and_tests/animation_scenes_v5.js`, `.css` |
-| Cách ghép vào trang | `source_and_tests/enrichment_v5.py` (stage cuối của builder) |
+| Hình của hoạt cảnh, quét tham số | `source_and_tests/animation_scenes_v5.js`, `.css` |
+| Bộ phát, dự đoán, thử thách | `source_and_tests/stage_v5.js`, `anim_play_v5/` |
+| Cách ghép vào trang | `source_and_tests/enrichment_v5.py` (chạy trước `voice_v5.py` và `journey_v5.py`) |
 
 Thêm hoạt cảnh: viết `S.ten_canh = {t, q, a, ctl, make}` rồi gán ít nhất một bài trong `animations.txt`. `make(v)` trả `caps` (một chú thích cho mỗi bước) và `draw(s, k)`, trong đó `s(i)` là tiến độ 0–1 của bước `i`. Test sẽ báo nếu có giá trị không hữu hạn, chữ tràn khung hoặc bài thiếu hoạt cảnh.
 

@@ -1,5 +1,5 @@
 /* Animated scenes and parameter sweeps. Scoped to avoid altering existing widgets. */
-.anim{margin:28px 0;padding:22px;border:1px solid var(--line);border-left:4px solid var(--mimo);border-radius:14px;background:var(--surface);color:var(--text)}
+.anim{margin:28px 0;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text)}
 .anim .anim-kicker{font-size:12px;font-weight:700;color:var(--mimo);margin:0 0 8px}
 .anim h3{margin:0 0 10px;font-size:20px;color:var(--text);scroll-margin-top:85px}
 .anim .anim-lens{font-size:14px;line-height:1.75;margin:0 0 12px;color:var(--text)}

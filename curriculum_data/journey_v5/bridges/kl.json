@@ -1,0 +1,16 @@
+{
+ "lessons": {
+  "kl": {
+   "from": ["od-query-design", "opd"],
+   "to": "kl-partitions",
+   "role": "So hai chiều KL và biết khi nào chọn chiều nào",
+   "start": "Từ bài 3 tới giờ, student tự viết và teacher chấm từng token bằng reverse KL. OD3 còn cho thấy hai teacher giống nhau ở token đầu bảng vẫn có thể cho hai con số KL rất khác. Vậy KL đang phạt điều gì, và đổi chiều thì nó phạt điều gì khác? Hôm nay ta đặt hai chiều cạnh nhau, xem mỗi chiều dạy student mắc lỗi kiểu nào.",
+   "recall": {
+    "q": "Trong OPD, ai viết các token đi trước vị trí đang được chấm?",
+    "a": "Student. Vì vậy phản hồi của teacher rơi đúng vào những chỗ student thật sự đi tới. Bạn sẽ cần phân biệt điều này với chiều của KL ở mục 4.9."
+   },
+   "end": "Bạn đã chọn được chiều KL khi thấy trọn hai phân phối. Trong thực tế, teacher thường chỉ cho xem vài token đầu bảng, phần còn lại gộp thành một cục. KL1 cho bạn biết cục ấy che mất bao nhiêu."
+  }
+ },
+ "chapters": {}
+}

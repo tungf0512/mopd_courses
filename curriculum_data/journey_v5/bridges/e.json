@@ -1,0 +1,478 @@
+{
+ "lessons": {
+  "hf-data": {
+   "from": ["b-reward", "sft-data"],
+   "to": "hf-reward",
+   "role": "Thu và đọc nhãn sở thích của con người",
+   "start": "Ở B6, reward model học từ những câu “A hơn B”, rồi bị mô hình lách luật khi ta tối ưu quá tay. Lúc ấy ta coi các nhãn như có sẵn. Thật ra sau mỗi nhãn là một con người ngồi trước màn hình, đọc hai đoạn văn và bấm một nút. Bài này quay lại đúng khoảnh khắc ấy, vì mọi thứ phía sau đều xây trên nó.",
+   "recall": {
+    "q": "Trong mô phỏng best-of-$n$ ở B6, điểm của reward model và chất lượng thật đi thế nào khi $n$ lớn dần?",
+    "a": "Điểm chấm tăng đều. Chất lượng thật chỉ tăng một đoạn ngắn rồi rơi xuống. Chỗ hai đường tách nhau là chỗ reward model bị khai thác."
+   },
+   "end": "Giờ bạn có một bảng đầy những dòng “câu này hơn câu kia”, kèm ai đã chấm và trong hoàn cảnh nào. Nhưng policy cần một điểm số cho từng câu thì mới có cái để tối ưu. HF2 biến các trận thắng thua ấy thành điểm."
+  },
+  "hf-reward": {
+   "from": ["hf-data", "g1-info"],
+   "to": "rm-scorer",
+   "role": "Biến trận thắng thua thành điểm số",
+   "start": "Nhãn ở HF1 rất nghèo: với một cặp, người chấm chỉ cho biết câu nào hơn, không nói hơn bao nhiêu. Bạn cũng đã thấy tỉ lệ $0{,}5$ có thể đến từ những người phân vân, hoặc từ hai phe thích ngược nhau. Từ những mẩu tin ấy, ta sẽ dựng một điểm số cho từng câu trả lời, và ghi rõ phần nào của điểm là do dữ liệu nói.",
+   "recall": {
+    "q": "Ba người chấm, ai cũng nhất quán, mà cả nhóm chọn $A$ hơn $B$, $B$ hơn $C$, $C$ hơn $A$. Một điểm số cho mỗi câu có diễn tả được vòng tròn ấy không?",
+    "a": "Không. Điểm số nào cũng xếp ba câu thành một hàng. Muốn giữ được sự thật này, phải lưu cả thông tin ai đã chấm."
+   },
+   "end": "Công thức Bradley–Terry chỉ cần hai con số $r_A$ và $r_B$. Trong máy thật, hai con số ấy phải được đọc ra từ một transformer đang nhìn cả một đoạn văn dài. RM1 mở nắp cái máy chấm và chỉ cho bạn chỗ đọc điểm."
+  },
+  "rm-scorer": {
+   "from": ["hf-reward"],
+   "to": "rm-observations",
+   "role": "Mở máy chấm, xem điểm được đọc ở đâu",
+   "start": "HF2 kết luận rằng dữ liệu chỉ biết khoảng cách giữa hai điểm, còn điểm gốc thì trôi tự do. Khi ấy điểm số mới là một ký hiệu trên giấy. Giờ ta gắn nó vào một mạng thật: transformer đọc câu trả lời, một lớp nhỏ ở cuối nhả ra đúng một con số. Chọn sai chỗ để đọc con số ấy là bạn đang dùng một người chấm khác.",
+   "recall": {
+    "q": "Mười lượt chấm cùng một cặp, $A$ thắng tám. Bradley–Terry muốn $A$ hơn $B$ bao nhiêu điểm?",
+    "a": "Khoảng $1{,}39$, vì $\\log(0{,}8/0{,}2)=\\log4$. Cộng cùng một số vào cả hai câu thì khoảng cách này vẫn thế."
+   },
+   "end": "Cái máy này học từ nhãn thắng thua. Người chấm thật thì còn xếp hạng, còn bảo “hòa”, còn cho 4 trên 5. Nhét tất cả vào cùng một loss thì tiện, và thường sai. RM2 chọn công thức theo đúng điều người chấm đã nói."
+  },
+  "rm-observations": {
+   "from": ["rm-scorer", "hf-data"],
+   "to": "rm-uncertainty",
+   "role": "Chọn mô hình xác suất cho từng loại nhãn",
+   "start": "Reward model của RM1 có một thói xấu: khi câu tốt nào cũng dài, nó có thể ghi công cho độ dài mà vẫn đúng 100% trên tập kiểm tra. Đổi kiến trúc không cứu được chuyện ấy, vì lỗi nằm ở thứ ta đưa cho nó học. Vậy trước khi viết loss, hãy hỏi lại cho kỹ: người chấm đã thật sự nói điều gì?",
+   "recall": {
+    "q": "Huấn luyện xong, bạn trừ mọi điểm cho cùng một số. Xác suất “A hơn B” đổi ra sao? Còn nếu chia mọi điểm cho 2?",
+    "a": "Trừ thì không đổi, vì xác suất chỉ phụ thuộc hiệu hai điểm. Chia cho 2 thì hiệu nhỏ đi một nửa, nên xác suất lùi về gần $0{,}5$."
+   },
+   "end": "Mỗi loại nhãn giờ đã có công thức hợp với nó, và mô hình bắt đầu nói những câu như “80% là A hơn”. Nghe chắc chắn lắm. RM3 hỏi tiếp: trong những lần nó nói 80%, có đúng tám trên mười lần không?"
+  },
+  "rm-uncertainty": {
+   "from": ["rm-observations", "hf-reward"],
+   "to": "rm-overoptimization",
+   "role": "Kiểm tra xem sự tự tin có đáng tin",
+   "start": "Một nhóm ai cũng bảo hòa, một nhóm chia đôi, nửa mê $A$ nửa mê $B$: RM2 cho thấy cả hai đều bị ghi thành nhãn $0{,}5$. Con số giống nhau, sự thật khác nhau. Chuyện này lặp lại ở phía mô hình. Khi reward model nói $0{,}5$ hay $0{,}8$, nó đang nói về thế giới, hay về chỗ chính nó chưa biết?",
+   "recall": {
+    "q": "Ba câu có độ mạnh $3$, $2$, $1$. Thứ hạng $A\\succ B\\succ C$ có xác suất bao nhiêu theo Plackett–Luce?",
+    "a": "$\\tfrac36\\cdot\\tfrac23=\\tfrac13$. Nhân ba xác suất cặp chỉ ra $\\tfrac3{10}$, vì phép nhân coi ba cặp là độc lập, trong khi chúng đến từ cùng một lần xếp hạng."
+   },
+   "end": "Tới đây bạn biết cách hỏi xem reward model có trung thực trên các cặp bình thường không. Khi dùng thật thì khác: ta bắt nó chấm cả trăm câu rồi giữ câu điểm cao nhất. RM4 cho thấy việc tìm kiếm ấy dẫn thẳng tới chỗ nó sai."
+  },
+  "rm-overoptimization": {
+   "from": ["rm-uncertainty", "b-reward"],
+   "to": "rm-multiobjective",
+   "role": "Đo cái giá của việc chọn quá kỹ",
+   "start": "RM3 để lại một chỗ hở. Phép tách entropy thấy được lúc các mô hình cãi nhau, nhưng mù hẳn khi tất cả cùng sai một kiểu. Những chỗ cùng sai như thế thường hiếm, nên trên tập kiểm tra bạn gần như không gặp. Hôm nay ta dựng một bộ máy chuyên đi lùng đúng những chỗ hiếm ấy. Nó có cái tên rất hiền: chọn câu điểm cao nhất.",
+   "recall": {
+    "q": "Hai reward model nói $0{,}9$ và $0{,}1$, trung bình là $0{,}5$. Đây là cặp khó phân định, hay là hai mô hình cãi nhau?",
+    "a": "Cãi nhau. Entropy của dự đoán gộp là $\\ln2\\approx0{,}693$, còn trung bình entropy của từng mô hình chỉ khoảng $0{,}325$. Phần chênh $0{,}368$ là mức bất đồng."
+   },
+   "end": "Một thước đo thì bị khai thác ở chỗ nó sai. Nhiều người nghĩ ngay tới việc thêm thước: chính xác, dễ hiểu, an toàn, rồi cộng lại. RM5 cho thấy phép cộng ấy đã lén quyết định giúp bạn bao nhiêu chuyện."
+  },
+  "rm-multiobjective": {
+   "from": ["rm-overoptimization", "hf-data"],
+   "to": "rm-process",
+   "role": "Gộp nhiều tiêu chí mà không giấu lựa chọn",
+   "start": "Bộ chấm chỉ sai 1%, vậy mà chọn câu hay nhất trong 100 câu thì trúng câu sai tới 63% số lần. Câu lách luật ở RM4 được chấm quá cao, còn nó dở ở mặt nào thì một con số không kể được. Hãy tách con số ấy ra: phần nào vì đúng, phần nào vì dễ đọc, phần nào vì an toàn, và ai đã định mỗi phần nặng bao nhiêu.",
+   "recall": {
+    "q": "Vì sao thêm phạt KL chưa bảo đảm loại được câu lách luật điểm cao?",
+    "a": "Phí KL khiến việc dồn về câu ấy tốn kém hơn, nhưng không đặt trần cho lỗi của bộ chấm. Điểm sai mà đủ lớn thì vẫn đáng trả phí."
+   },
+   "end": "Bạn vừa tách một điểm thành nhiều tiêu chí. Còn một cách tách nữa, theo thời gian: lời giải mười bước có thể sai ở bước ba mà đáp số vẫn đúng. RM6 hỏi nên chấm cả bài hay chấm từng bước, và điểm các bước ghép lại thế nào."
+  },
+  "rm-process": {
+   "from": ["rm-multiobjective", "rm-overoptimization"],
+   "to": "hf-objective",
+   "role": "Chấm dọc theo từng bước của lời giải",
+   "start": "Ô trống không phải là số 0, RM5 dặn vậy khi mổ một điểm số ra thành nhiều tiêu chí. Lời dặn ấy sắp được dùng lại. Lần này ta mổ theo chiều khác, đi dọc lời giải từ bước đầu tới đáp số. Mỗi bước có thể có điểm riêng, có thể thiếu nhãn, và cách bạn gộp chúng sẽ quyết định lời giải nào thắng.",
+   "recall": {
+    "q": "Câu $A$ được $[0{,}9;\\,0{,}4]$, câu $B$ được $[0{,}6;\\,0{,}9]$. Trọng số của tiêu chí đầu phải lớn hơn bao nhiêu thì $A$ thắng?",
+    "a": "Lớn hơn $0{,}625$. Hiệu điểm là $0{,}3w-0{,}5(1-w)$, và nó đổi dấu đúng tại đó."
+   },
+   "end": "Bạn đã có một bộ chấm và biết khá rõ nó sai ở đâu. Đã tới lúc cho policy học từ nó. Thả policy chạy theo điểm thì nó sẽ mò tới chỗ sai, như RM4 đã thấy. HF3 buộc nó bằng một sợi dây và tính xem dây dài bao nhiêu là vừa."
+  },
+  "hf-objective": {
+   "from": ["rm-overoptimization", "hf-reward"],
+   "to": "hf-ppo",
+   "role": "Viết ra mục tiêu có dây buộc KL",
+   "start": "Suốt sáu bài RM, ta soi bộ chấm từ trong ra ngoài. RM4 để lại hình ảnh khó quên nhất: điểm chấm cứ lên, chất lượng thật thì quay đầu đi xuống. Lời khuyên hiển nhiên là đừng để policy chạy quá xa nơi nó bắt đầu. Bài này viết lời khuyên ấy thành toán, rồi giải ra tới con số cuối cùng.",
+   "recall": {
+    "q": "Nhân mọi điểm của reward model với 2. Thứ tự các câu có đổi không? Xác suất Bradley–Terry thì sao?",
+    "a": "Thứ tự giữ nguyên. Xác suất thì đổi: chênh 1 điểm cho khoảng $0{,}73$, chênh 2 điểm cho khoảng $0{,}88$. Nhớ điều này, vì lát nữa thang điểm sẽ đụng tới $\\beta$."
+   },
+   "end": "Nghiệm $q(y)e^{r(y)/\\beta}$ rất đẹp khi số câu trả lời đếm được trên đầu ngón tay. Với mô hình thật, ta phải đi tới đó bằng từng bước cập nhật trên mẫu. HF4 lấy một câu trả lời hai token và đi trọn một vòng PPO bằng tay."
+  },
+  "hf-ppo": {
+   "from": ["hf-objective", "rl-ppo"],
+   "to": "hf-selection",
+   "role": "Đi trọn một vòng PPO trên hai token",
+   "start": "HF3 giải được policy tối ưu khi chỉ có hai câu trả lời, và cho thấy phí KL của cả câu là tổng của từng token. R4 thì đưa cho bạn phép cắt và ý tưởng dùng lại mẫu cũ. Hôm nay hai dòng ấy gặp nhau. Ta theo một batch bé xíu từ lúc sinh ra tới lúc thành loss, và đánh dấu con số nào phải đứng yên.",
+   "recall": {
+    "q": "Hai câu cùng có xác suất tham chiếu $1/2$, $r(A)=0$, $r(B)=\\ln3$, $\\beta=1$. Policy tối ưu chia thế nào?",
+    "a": "$A$ được $1/4$, $B$ được $3/4$. Trọng số chưa chuẩn hóa là $\\tfrac12$ và $\\tfrac32$, tổng bằng 2."
+   },
+   "end": "PPO dùng reward model để sửa trọng số. Đó chưa phải đường duy nhất: bạn cũng có thể sinh nhiều câu rồi chọn, hoặc lọc dữ liệu rồi dạy lại như SFT. HF5 đặt các đường ấy cạnh nhau và hỏi mỗi đường thật sự thay đổi thứ gì."
+  },
+  "hf-selection": {
+   "from": ["hf-ppo", "rm-overoptimization"],
+   "to": "hf-ai-feedback",
+   "role": "So ba cách dùng một bộ chấm",
+   "start": "Vòng PPO ở HF4 có rất nhiều bộ phận phải khớp nhau: critic, log-xác suất cũ, ba lá cờ riêng ở chỗ dừng, rồi cách chia trung bình. Một câu hỏi tự nhiên hiện ra. Đã có bộ chấm, sao không sinh vài câu rồi lấy câu điểm cao nhất cho xong? Làm được, và nhiều khi rất hợp lý. Chỉ có điều, khi ấy mô hình chưa hề học thêm gì.",
+   "recall": {
+    "q": "Dùng lại một batch qua nhiều epoch PPO, với actor thì con số nào được tính lại, con số nào đứng yên?",
+    "a": "Log-xác suất của actor hiện tại được tính lại. Log-xác suất cũ, reward và mức đích đều đứng yên."
+   },
+   "end": "Chọn, lọc hay huấn luyện thì cũng phải có người chấm, và người chấm giỏi vừa đắt vừa chậm. Nhờ một mô hình khác chấm giúp được không? HF6 xem khi ấy điều gì trở nên rẻ hơn, và lỗi mới nào xuất hiện."
+  },
+  "hf-ai-feedback": {
+   "from": ["hf-selection", "hf-data"],
+   "to": "hf-evaluation",
+   "role": "Để AI chấm, rồi kiểm tra người chấm ấy",
+   "start": "Người chấm ở HF1 là con người, và ta đã phải lo đủ thứ: giao diện lén trả lời thay họ, hai người hiểu một rubric theo hai cách. HF5 cho thấy chọn, lọc hay huấn luyện đều dựa cả vào bộ chấm ấy. Đổi con người lấy một mô hình ngôn ngữ thì nhanh hơn nhiều. Những nỗi lo cũ vẫn ở lại, và có thêm vài nỗi lo rất lạ.",
+   "recall": {
+    "q": "Margin của DPO tăng đều. Vì sao câu được chọn vẫn có thể khó sinh ra hơn trước?",
+    "a": "Margin chỉ đo câu này hơn câu kia bao nhiêu. Cả hai cùng tụt xác suất mà câu bị loại tụt mạnh hơn thì margin vẫn tăng."
+   },
+   "end": "Có nhãn AI, vòng RLHF có thể tự quay mà gần như vắng bóng con người. Cũng vì thế câu hỏi cuối trở nên gay gắt: mô hình mới tốt hơn thật, hay chỉ hợp ý judge hơn? HF7 dạy cách viết một con số đánh giá đứng vững khi người khác kiểm tra."
+  },
+  "hf-evaluation": {
+   "from": ["hf-ai-feedback", "hf-selection"],
+   "to": "pg-surrogate",
+   "role": "Viết một con số đánh giá có thể tin",
+   "start": "Muốn biết judge nghĩ gì về câu $A$, HF6 bắt ta hỏi hai lần, đổi chỗ, quy cả hai về cùng một câu rồi mới lấy trung bình. Một phép tính tưởng đơn giản mà đã có bẫy như thế. Bài cuối của chặng RLHF gom nốt những cái bẫy còn lại, để câu “thắng 60%” trở thành một câu có nghĩa.",
+   "recall": {
+    "q": "Judge chọn câu đứng trước với xác suất $0{,}8$ khi $A$ đứng trước, và $0{,}7$ khi $B$ đứng trước. Judge thích $A$ tới mức nào?",
+    "a": "$(0{,}8+0{,}3)/2=0{,}55$, gần như lưỡng lự. Lần sau $A$ đứng thứ hai nên xác suất chọn $A$ là $1-0{,}7=0{,}3$."
+   },
+   "end": "Chặng RLHF khép lại ở đây: từ một cú bấm của người chấm tới một con số đánh giá. Trên đường đi, ta đã dùng PPO như món đồ có sẵn. PG1 tháo nó ra, bắt đầu từ điều ít người để ý: PPO không tối ưu thẳng phần thưởng."
+  },
+  "pg-surrogate": {
+   "from": ["rl-ppo", "hf-ppo"],
+   "to": "pg-clipping",
+   "role": "Xem PPO đang tối ưu thay cho điều gì",
+   "start": "R4 kể vì sao ta nhân tỉ số để dùng lại mẫu cũ, còn HF4 cho bạn tính tay một loss PPO tới con số cuối. Cả hai lần, ta đều tin rằng loss ấy đi cùng hướng với phần thưởng. Hôm nay ta kiểm tra niềm tin đó. Một cái cây chỉ có hai lần chọn là đủ để thấy hai thứ tách nhau.",
+   "recall": {
+    "q": "Trong vòng PPO ở HF4, reward model và critic khác nhau ở chỗ nào?",
+    "a": "Reward model chấm câu đã viết xong. Critic đứng ở phần đang viết dở và đoán phần thưởng còn lại."
+   },
+   "end": "Surrogate rất đúng ở sát policy cũ và có thể sai khi ta đi xa. Vậy phải ghìm bước lại. PPO ghìm bằng một phép cắt đơn giản, và nhiều người tin nó mạnh hơn thực tế. PG2 cho bạn xem một policy nằm yên trong vùng cắt mà vẫn đi xa tùy ý."
+  },
+  "pg-clipping": {
+   "from": ["pg-surrogate", "rl-ppo"],
+   "to": "pg-group-statistics",
+   "role": "Biết phép cắt chặn được gì",
+   "start": "Cái cây Go và Success ở PG1 cho một công thức gọn: surrogate lệch khỏi return đúng $(x-\\tfrac12)(u-\\tfrac12)$. Chỉ đổi một chỗ thì không lệch. Đổi cả hai chỗ thì lệch, và càng xa càng nặng. Nghe vậy ta chỉ cần giữ policy mới ở gần policy cũ. Phép cắt của PPO sinh ra với ý định ấy. Nó làm được tới đâu?",
+   "recall": {
+    "q": "Trong cái cây ấy, vì sao surrogate không thấy được phần lệch?",
+    "a": "Vì nó giữ nguyên khả năng tới bước hai theo policy cũ. Khi policy mới chọn Go nhiều hơn, bước hai được ghé nhiều hơn, còn surrogate vẫn tính như cũ."
+   },
+   "end": "Bạn vừa thấy chỉ cần đổi baseline là lực đẩy trong PPO đổi theo. GRPO bỏ hẳn critic và lấy trung bình của nhóm làm mốc, rồi còn chia cho độ lệch chuẩn. Hai phép tính ấy làm gì với gradient? PG3 tính từng bước."
+  },
+  "pg-group-statistics": {
+   "from": ["pg-clipping", "g1-grad"],
+   "to": "pg-kl-gradients",
+   "role": "Xem trung bình nhóm làm gì với gradient",
+   "start": "F3 hứa rằng trừ một baseline thì gradient trung bình không đổi. PG2 lại có hẳn một mục tên là “Đổi baseline, gradient đổi theo”. Cả hai đều đúng, vì lời hứa của F3 có điều kiện và phép cắt đã phá nó. GRPO dùng một baseline đặc biệt, tính từ chính nhóm câu trả lời, nên ta phải kiểm tra lại điều kiện ấy từ đầu.",
+   "recall": {
+    "q": "Tỉ số của một token đã lên $1{,}4$, vượt dải $[0{,}8;\\,1{,}2]$. Loss của PPO còn đẩy token ấy không?",
+    "a": "Tùy dấu của advantage. Với $A=+1$ thì hết lực, vì nó đã tăng đủ. Với $A=-1$ thì nó vẫn bị kéo xuống."
+   },
+   "end": "Phần reward của GRPO giờ đã rõ. Trong loss còn một số hạng mà ta cứ để yên: KL. Con số KL in trên màn hình có thể đúng, trong khi gradient của nó đi hướng khác. PG4 đi tìm phần đạo hàm bị bỏ quên."
+  },
+  "pg-kl-gradients": {
+   "from": ["pg-group-statistics", "g1-grad"],
+   "to": "pg-weighting",
+   "role": "Tách giá trị của KL khỏi gradient của nó",
+   "start": "PG3 để lại một lời nhắc: nhóm đồng điểm không cho tín hiệu reward, nhưng KL vẫn đẩy mô hình đi. Vậy KL đẩy về đâu? F3 đã dạy bạn rằng khi ở giữa có một lần tung xúc xắc, gradient phải đi vòng qua xác suất của chính lần tung ấy. Đoạn mã nào quên đường vòng này vẫn in ra một số KL rất đẹp.",
+   "recall": {
+    "q": "Trừ trung bình nhóm và chia độ lệch chuẩn: phép nào giữ nguyên hướng của gradient kỳ vọng?",
+    "a": "Trừ trung bình giữ hướng, chỉ làm gradient ngắn lại còn $(G-1)/G$ khi các câu độc lập. Chia độ lệch chuẩn thì đổi cả hướng."
+   },
+   "end": "Bạn đã biết mỗi token mang gradient nào. Giờ phải cộng chúng lại: chia cho số token, số câu, hay số prompt? Trên nhiều GPU, chia nhầm vẫn cho ra một loss trông bình thường. PG5 đi kiểm từng mẫu số."
+  },
+  "pg-weighting": {
+   "from": ["pg-kl-gradients", "hf-ppo"],
+   "to": "grpo",
+   "role": "Kiểm từng mẫu số trong loss",
+   "start": "Cùng con số $0{,}307$ trên màn hình, PG4 cho thấy có thể có ba gradient, tùy chỗ ta chặn. Bài này kể một kiểu sai im lặng khác: từng token đều tính đúng, chỉ phép chia cuối cùng là lệch. HF4 đã hé ra chuyện đó, khi một batch hai câu cho loss $0{,}9$ hoặc $0{,}75$ tùy bạn chia theo token hay theo câu.",
+   "recall": {
+    "q": "Token lấy mẫu từ $p$, bạn lan truyền ngược thẳng qua $k_3$. Gradient kỳ vọng theo logit là gì?",
+    "a": "$p-q$. Nó vẫn kéo $p$ về phía $q$, nhưng nói chung khác gradient của reverse KL."
+   },
+   "end": "Vậy là đủ năm mảnh: surrogate, phép cắt, thống kê nhóm, KL và cách chia trung bình. Bài 2 ghép cả năm vào một công thức duy nhất. Lần này đọc loss của GRPO, bạn sẽ nhận ra từng mảnh như gặp người quen."
+  },
+  "grpo": {
+   "from": ["pg-group-statistics", "rl-ppo"],
+   "to": "gr-group-design",
+   "role": "Đọc trọn loss của GRPO, tính tay một nhóm",
+   "start": "Loạt bài PG đã mổ từng mảnh riêng: PG2 với phép cắt, PG3 với trung bình nhóm, PG4 với KL. Đứng một mình, mảnh nào cũng có vẻ nhỏ. Giờ ta xem chúng làm việc cùng nhau trong một thuật toán thật, xuất phát từ một ý rất đời thường: muốn biết một câu trả lời hay hay dở, cứ so nó với vài câu khác cho cùng câu hỏi.",
+   "recall": {
+    "q": "Mỗi câu đúng với xác suất $1/2$, nhóm có bốn câu. Khả năng nhóm có cả câu đúng lẫn câu sai là bao nhiêu?",
+    "a": "$1-\\tfrac1{16}-\\tfrac1{16}=\\tfrac78$. Với đề gần như luôn đúng hoặc luôn sai, con số này rất nhỏ."
+   },
+   "end": "Công thức đã rõ, nhưng nó để ngỏ nhiều lựa chọn. Lựa chọn đầu tiên đụng ngay tới tiền: cùng số câu được sinh, mỗi nhóm nên có mấy câu? GR1 trả lời bằng một phép đếm nhỏ. Còn nếu bạn nóng lòng gặp người thầy chấm từng chữ, đó là bài 3."
+  },
+  "gr-group-design": {
+   "from": ["grpo", "pg-group-statistics"],
+   "to": "gr-credit-design",
+   "role": "Chọn cỡ nhóm với ngân sách cố định",
+   "start": "DeepSeekMath dùng nhóm $64$ câu, còn ví dụ tính tay ở bài 2 chỉ có hai câu mà vẫn ra gradient. Vậy con số ấy nên lấy từ đâu, và ai trả tiền cho nó? Bạn đã biết nhóm đồng điểm không dạy được gì qua phần thưởng. Mỗi lần chọn cỡ nhóm là một lần đặt cược: dồn câu cho ít đề, hay rải ra nhiều đề.",
+   "recall": {
+    "q": "Nhóm hai câu, một đúng một sai. Theo GRPO, advantage của mỗi câu là bao nhiêu?",
+    "a": "$+1$ và $-1$. Trung bình là $0{,}5$, độ lệch chuẩn tổng thể cũng là $0{,}5$."
+   },
+   "end": "Nhóm có cả câu đúng lẫn câu sai thì có tín hiệu. Nhưng tín hiệu ấy phát đều cho mọi token trong câu, kể cả những bước vụng về gặp may. GR2 đi vào giữa lời giải để hỏi bước nào thật sự đáng khen."
+  },
+  "gr-credit-design": {
+   "from": ["gr-group-design", "rl-value"],
+   "to": "gr-update-audit",
+   "role": "Đo công của từng bước bằng rẽ nhánh",
+   "start": "GR1 đếm xem bao nhiêu nhóm có tín hiệu. Giờ ta nghi ngờ chính tín hiệu đó. Một nhóm hai câu hoàn toàn có thể chê bước hay và khen bước dở, chỉ vì phần viết sau gặp may. R2 từng cho bạn hai đại lượng $V$ và $Q$ để nói một trạng thái, một hành động đáng giá bao nhiêu. Đã tới lúc đem chúng ra đo thật, ngay giữa một lời giải.",
+   "recall": {
+    "q": "Cùng $400$ lượt sinh, đề có tỉ lệ đúng $0{,}5$. Nhóm hai câu hay nhóm bốn câu cho nhiều nhóm hỗn hợp hơn?",
+    "a": "Nhóm hai câu: $200\\times0{,}5=100$, so với $100\\times0{,}875=87{,}5$. Từng nhóm bốn câu dễ có tín hiệu hơn, nhưng số nhóm chỉ còn một nửa."
+   },
+   "end": "Bạn đã có cách đo công của một bước. Thế còn khi điểm lúc huấn luyện tăng mà điểm trên bài mới lại giảm? Lỗi có thể nằm ở bộ chấm, ở tỉ số, ở mặt nạ hay ở mẫu số. GR3 đông cứng một batch rồi khám lần lượt."
+  },
+  "gr-update-audit": {
+   "from": ["gr-credit-design", "pg-weighting"],
+   "to": "kd-distributions",
+   "role": "Khám từng khâu của một lần cập nhật",
+   "start": "Muốn đo một bước, GR2 khôi phục đúng đoạn mở đầu, đổi một thứ và giữ nguyên mọi thứ còn lại. Cách làm ấy dùng được cho cả một lần cập nhật. Loạt bài PG đã cho ta danh sách nghi phạm: tỉ số, phép cắt, KL, mẫu số. Bài này mời tất cả vào một phòng, khóa cửa lại và hỏi từng người.",
+   "recall": {
+    "q": "Muốn biết bước A có hơn bước B không, vì sao không lục log cũ rồi so tỉ lệ đúng?",
+    "a": "Trong log, A và B xuất hiện ở những đề khác nhau. Có khi A hay được dùng ở bài dễ, và bạn đang đo độ dễ của bài."
+   },
+   "end": "Chặng GRPO dừng ở đây. Thiết kế nhóm khéo tới đâu, mỗi câu vẫn chỉ nhận một điểm ở cuối. Giờ hãy tưởng tượng có một người thầy cho ý kiến ở từng token. KD1 bắt đầu từ câu hỏi nhỏ nhất: thầy truyền lại cái gì, và viết nó thành loss ra sao?"
+  },
+  "kd-distributions": {
+   "from": ["g1-info", "gr-update-audit"],
+   "to": "kd-estimators",
+   "role": "Biến ý kiến của một teacher thành loss",
+   "start": "Trong chặng GRPO, cả câu trả lời chung nhau một điểm. Ở F2, tín hiệu dày hơn: mỗi vị trí có một token đúng lấy từ dữ liệu, và cross-entropy làm phần còn lại. Hôm nay tín hiệu dày thêm một bậc nữa. Đích là ý kiến của một teacher về mọi token, kể cả những token thầy chỉ hơi thích.",
+   "recall": {
+    "q": "Cross-entropy và KL từ đích $q$ tới mô hình $p$ hơn kém nhau cái gì?",
+    "a": "Đúng bằng entropy $H(q)$ của đích. Khi đích cố định, phần ấy không đổi theo mô hình, nên hai loss có cùng gradient."
+   },
+   "end": "Trên hai token, ta cộng được trọn phân phối của cả teacher lẫn student. Từ điển thật thì lớn, nên nhiều đoạn mã chỉ nhìn token đã lấy mẫu. Loss in ra khi đó vẫn đúng, còn gradient thì chưa chắc. KD2 đi bắt lỗi ấy."
+  },
+  "kd-estimators": {
+   "from": ["kd-distributions", "pg-kl-gradients"],
+   "to": "kd-mixtures",
+   "role": "Lấy gradient đúng từ token lấy mẫu",
+   "start": "KD1 có một quan sát đáng giá: cho teacher rút thật nhiều nhãn cứng theo phân phối của mình, trung bình gradient của chúng bằng đúng nhãn mềm. Lấy mẫu mà vẫn đúng hướng, nên ta dễ tin rằng lúc nào thay tổng bằng mẫu cũng ổn. Với reverse KL, người rút token lại là student. PG4 đã cho bạn nếm một cái bẫy ở đúng chỗ ấy.",
+   "recall": {
+    "q": "API của teacher luôn trả về token mạnh nhất. Student học được điều gì sai?",
+    "a": "Nó học rằng teacher chắc chắn $100\\%$. Muốn trung bình khớp nhãn mềm, API phải rút token ngẫu nhiên đúng theo phân phối của teacher."
+   },
+   "end": "Với một teacher, bạn đã lấy được gradient đúng từ mẫu. Thêm teacher thứ hai thì phải quyết định nghe ai bao nhiêu. Hóa ra chiều KL đã lén quyết định giúp bạn. KD3 cho thấy mỗi chiều dẫn tới một kiểu trung bình."
+  },
+  "kd-mixtures": {
+   "from": ["kd-estimators", "kd-distributions"],
+   "to": "kd-contracts",
+   "role": "Trộn nhiều teacher cho đúng ý mình",
+   "start": "Hai bài vừa rồi chỉ có một teacher nên đích luôn rõ: khớp với phân phối của thầy. Mời thêm một thầy nữa thì đích không còn tự hiện ra. KD2 tập cho bạn thói quen hỏi một dòng mã thật sự đang tối ưu cái gì, và hôm nay thói quen ấy đáng tiền. Cùng hai thầy, cùng trọng số, hai loss trông gần giống nhau sẽ kéo student về hai nơi.",
+   "recall": {
+    "q": "Rút token từ student, lấy $\\log p-\\log q$ rồi lan truyền ngược thẳng. Vì sao mô hình chỉ nhận về nhiễu?",
+    "a": "Phần còn gradient chỉ là $\\nabla\\log p$ của token đã rút, và trung bình của nó theo chính $p$ bằng 0. Hãy chặn gradient ở log-tỉ số rồi nhân với $\\nabla\\log p$."
+   },
+   "end": "Trên giấy, mọi teacher đều nói về cùng một token ở cùng một vị trí. Trong mã, điều đó phải được giữ bằng tay: tokenizer, lệch ô, EOS, PAD, cache. KD4 đi theo từng token để chắc rằng thầy đang chấm đúng chữ mà trò đã viết."
+  },
+  "kd-contracts": {
+   "from": ["kd-mixtures", "hf-ppo"],
+   "to": "kd-capacity",
+   "role": "Giữ cho teacher chấm đúng token",
+   "start": "Ba bài KD trước giả định một điều mà ta chưa lần nào nói to: teacher và student đang nói về cùng một token, sau cùng một đoạn chữ. HF4 từng cảnh báo rằng lệch một token là sai mức đích mà không có báo lỗi. Ở distillation, token nào cũng mang tín hiệu, nên một ô lệch làm hỏng cả câu. Hôm nay ta đi kiểm tra từng mối nối.",
+   "recall": {
+    "q": "Hai teacher cho token A xác suất $0{,}9$ và $0{,}2$, trọng số bằng nhau, chỉ có hai token. Trộn forward KL và trộn reverse KL kéo student tới đâu?",
+    "a": "Forward kéo tới trung bình cộng, $0{,}55$. Reverse kéo tới trung bình nhân đã chuẩn hóa, $0{,}6$."
+   },
+   "end": "Mối nối đã đúng, gradient đã đúng, vậy mà loss vẫn có thể đứng ở một mức dương và không chịu xuống. Lần này có lẽ chẳng có lỗi nào để sửa. KD5 dựng một student bị trói tay và tính xem nó xuống thấp nhất được tới đâu."
+  },
+  "kd-capacity": {
+   "from": ["kd-contracts", "kd-mixtures"],
+   "to": "opd",
+   "role": "Nhận ra lúc student đã hết sức",
+   "start": "Sau KD4, bạn loại trừ được những lỗi lệch ô. KD3 cũng cho một lý do khác khiến loss không về 0: các teacher bất đồng với nhau. Giờ gạt cả hai sang bên. Một teacher duy nhất, chấm đúng, dữ liệu thừa thãi, optimizer lý tưởng. Nếu loss vẫn kẹt thì chỉ còn một nghi phạm, và đó là chính student.",
+   "recall": {
+    "q": "Trong chuỗi BOS, Q, A, EOS, logit ở vị trí nào dùng để chấm token A?",
+    "a": "Logit tại Q, tức vị trí ngay trước. Tại A thì mô hình đã đọc A rồi, nên con số ở đó không còn là xác suất chọn A."
+   },
+   "end": "Đồ nghề đã đủ: loss của teacher, gradient từ mẫu, cách trộn, cách chấm đúng token, và lúc nào student đã hết sức. Bài 3 đặt tất cả vào một vòng học, trong đó student tự viết bài và teacher cầm bút chấm ngay trên đó."
+  },
+  "opd": {
+   "from": ["grpo", "kd-estimators"],
+   "to": "od-sequence-gradients",
+   "role": "Đổi người chấm: từ một điểm sang từng token",
+   "start": "Bài 2 dạy student bằng cách so vài câu với nhau, nhưng mỗi câu chỉ nhận một điểm ở cuối. Chuỗi KD thì có teacher nói cặn kẽ ở từng token, và KD2 đã lấy được gradient đúng từ token do chính student rút. Đặt hai thứ cạnh nhau, câu hỏi tự bật ra: sao không thay cái điểm kia bằng ý kiến của teacher?",
+   "recall": {
+    "q": "GRPO cần nhiều câu trả lời cho mỗi đề để làm gì?",
+    "a": "Để có mốc so sánh. Nhóm chỉ có một câu thì điểm trừ trung bình luôn bằng 0, chẳng biết nên khen hay chê. Lát nữa, hãy xem teacher thay được cái mốc ấy thế nào."
+   },
+   "end": "Vòng học đã chạy: student viết, teacher chấm từng token, và phép trừ hai log-xác suất hóa ra là gradient của reverse KL. Nhưng token đầu còn quyết định student sẽ đứng ở đâu khi viết token sau. OD1 dựng một cái cây bốn lá để xem gradient tại từng chỗ bỏ sót điều gì khi nhìn cả câu."
+  },
+  "od-sequence-gradients": {
+   "from": ["opd", "kd-estimators"],
+   "to": "od-state-coverage",
+   "role": "Tính gradient cho cả câu, không bỏ sót đường đi",
+   "start": "Bài 3 chấm từng token như thể mỗi token đứng riêng một mình. Thật ra token đầu quyết định student sẽ đứng ở đâu khi viết token sau, và KD2 từng nhắc tới phần ảnh hưởng lên tương lai ấy. Giờ ta không lướt qua nữa. Lấy một cái cây bốn lá, tính cho bằng hết, rồi xem gradient tại từng token đã bỏ sót điều gì.",
+   "recall": {
+    "q": "Trong bài 3, student được dạy bằng reverse KL. Trung bình ấy lấy theo token của ai?",
+    "a": "Student. Vì vậy reverse KL coi trọng những gì student hay sinh, và phạt nặng khi student đặt xác suất vào chỗ teacher gần như cấm."
+   },
+   "end": "Toán bảo rằng đường đi của student cũng góp vào gradient. Lúc chạy thật, bạn còn vướng một chuyện khác: dữ liệu trong tay là những câu của vòng trước. OD2 đi theo student để xem nó thật sự tới đâu, ai dạy nó ở đó, và nên giữ lại bao nhiêu dữ liệu cũ."
+  },
+  "od-state-coverage": {
+   "from": ["od-sequence-gradients", "opd"],
+   "to": "od-query-design",
+   "role": "Dạy ở những chỗ student thật sự đi tới",
+   "start": "Mỗi token chỉ có 1% khả năng lạc, vậy mà sau 200 token đã có khoảng 87% số câu từng lạc ít nhất một lần. Con số ấy nằm ở cuối OD1. Lạc vào chỗ lạ chưa chắc là sai. Điều đáng lo là ở chỗ lạ ấy, chưa ai từng dạy student phải làm gì. Hôm nay ta đi theo nó vào đúng những chỗ đó.",
+   "recall": {
+    "q": "Ở token đầu, student đã giống hệt teacher. Vì sao gradient của cả câu vẫn muốn đổi nó?",
+    "a": "Vì đổi token đầu là đổi đường đi. Student có thể giảm KL bằng cách ghé ít hơn vào nhánh mà ở bước sau nó còn kém."
+   },
+   "end": "Đưa teacher tới mọi chỗ student lạc tới thì tốt, và rất tốn. Nếu tiền chỉ đủ hỏi một phần nhỏ số token, nên hỏi ở đâu? OD3 dùng những đồng xu có ghi lại xác suất, để phần được hỏi vẫn nói đúng cho cả phần không được hỏi."
+  },
+  "od-query-design": {
+   "from": ["od-state-coverage", "pb-moments"],
+   "to": "kl",
+   "role": "Hỏi teacher ít mà vẫn học đúng",
+   "start": "Teacher phải chấm ngay tại trạng thái student đang gặp, đó là điều OD2 dặn. Làm đúng như vậy thì hóa đơn tăng rất nhanh. May là PB2 đã cho bạn một cách tính trên mẫu lấy từ phân phối khác: nhân trọng số để bù cho việc chọn không đều. Hôm nay phân phối “khác” ấy do chính bạn đặt ra, khi quyết định hỏi teacher ở đâu.",
+   "recall": {
+    "q": "Student luôn viết 00, teacher luôn viết 11. Tung xu chọn người viết cho cả câu, và tung lại ở mỗi token, dữ liệu khác nhau thế nào?",
+    "a": "Tung một lần cho cả câu chỉ ra 00 và 11. Tung lại ở mỗi token thì có thêm 01 và 10, hai câu mà không ai trong hai người từng viết."
+   },
+   "end": "Có một chỗ trong bài đáng để bạn nghĩ tiếp: hai teacher giống nhau ở token đầu bảng mà KL khác nhau gần ba lần, vì phần đuôi khác nhau. Phần đuôi nặng hay nhẹ còn tùy ta đo KL theo chiều nào. Suốt ba bài vừa rồi ta dùng reverse KL mà chưa hỏi vì sao. Bài 4 đặt hai chiều cạnh nhau."
+  },
+  "kl-partitions": {
+   "from": ["kl", "od-query-design"],
+   "to": "kl-trust-geometry",
+   "role": "Tìm phần KL bị che khi gộp token",
+   "start": "Bài 4 phần lớn coi như ta thấy trọn hai phân phối. OD3 thì nhắc rằng nhiều khi bạn chỉ thấy token đầu bảng và một cục gọi là “phần còn lại”. Cục ấy che được bao nhiêu? Ta sẽ chẻ KL thành hai phần, giữa các nhóm và bên trong từng nhóm, để bạn biết bảng theo dõi của mình đang mù ở đâu.",
+   "recall": {
+    "q": "Hai teacher $(0{,}8;\\,0{,}1;\\,0{,}1)$ và $(0{,}8;\\,0{,}19;\\,0{,}01)$. Với student $(0{,}5;\\,0{,}25;\\,0{,}25)$, reverse KL tới ai lớn hơn?",
+    "a": "Tới teacher thứ hai, khoảng $0{,}64$ so với $0{,}22$ nat. Student cho token ba $0{,}25$, còn thầy ấy chỉ cho $0{,}01$."
+   },
+   "end": "Hai phân phối trong bài cách nhau khá xa. Khi huấn luyện, mỗi bước chỉ dịch mô hình đi một chút, và ở khoảng cách rất gần ấy KL trông đơn giản hẳn: nó gần như một hàm bậc hai. KL2 biến nó thành cây thước để đo một bước cập nhật."
+  },
+  "kl-trust-geometry": {
+   "from": ["kl-partitions", "pg-clipping"],
+   "to": "kl-estimation-audit",
+   "role": "Đo độ dài một bước cập nhật bằng KL",
+   "start": "KL nhỏ chặn được độ lệch xác suất, nhưng gần như không nói gì về tỉ lệ tăng của một sự kiện hiếm. KL1 khép lại bằng lời cảnh báo ấy. Còn ở PG2, một policy nằm yên trong vùng cắt mà KL lớn tùy ý. Hai bài gợi ra cùng một câu hỏi: đo một lần cập nhật bằng thước nào? Ta thử dùng chính KL, rồi xem vạch chia của nó.",
+   "recall": {
+    "q": "$p=(0{,}4;\\,0{,}4;\\,0{,}1;\\,0{,}1)$, $q=(0{,}1;\\,0{,}1;\\,0{,}4;\\,0{,}4)$. Gộp hai token đầu thành một nhóm, hai token sau thành một nhóm. Có mất phần KL nào không?",
+    "a": "Không. Bên trong mỗi nhóm, cả hai đều chia đôi nên phần khuất bằng 0. KL giữa các nhóm bằng KL đầy đủ, khoảng $0{,}83$ nat."
+   },
+   "end": "Ngân sách KL nghe rất gọn: mỗi vòng không quá chừng này nat. Nhưng con số ấy đo ra từ đâu? Thường là từ một nắm mẫu và một phép trung bình. KL3 cho thấy phép đo ấy đúng về trung bình mà có thể sai gần như mọi lần."
+  },
+  "kl-estimation-audit": {
+   "from": ["kl-trust-geometry", "pb-moments"],
+   "to": "icepop",
+   "role": "Kiểm tra con số KL đo bằng mẫu",
+   "start": "KL2 cho biết giá của một bước đi: cùng một độ dịch, token càng hiếm thì càng đắt. Vậy một phần lớn của KL có thể nằm ở nơi rất ít khi được ghé. Giờ hãy đo nó bằng cách lấy mẫu. Bạn đoán được chuyện gì sắp xảy ra không? Những mẫu thường gặp mang rất ít tin, còn mẫu quyết định thì chưa tới lượt.",
+   "recall": {
+    "q": "Mốc cố định và mốc lấy từ vòng trước: loại nào giữ được mô hình ở gần điểm xuất phát?",
+    "a": "Mốc cố định. Mốc lấy từ vòng trước chỉ giới hạn tốc độ của từng vòng, nên đi nhiều vòng vẫn có thể tới rất xa."
+   },
+   "end": "Trong bài này, xác suất đọc ra là đúng, chỉ có số mẫu là ít. Nhưng nếu hai máy chấm cùng một token mà cho hai xác suất khác nhau, mọi tỉ số ở trên đều lung lay. Bài 5 bắt đầu từ đó: tin máy nào, và làm gì với token bị lệch."
+  },
+  "icepop": {
+   "from": ["kl-estimation-audit", "grpo"],
+   "to": "tm-policy-laws",
+   "role": "Xử lý token khi hai máy chấm lệch nhau",
+   "start": "Từ bài 2 tới giờ, ta viết tỉ số giữa hai policy như thể mọi xác suất đều đọc từ cùng một chỗ. KL3 đã làm bạn bớt tin con số KL khi mẫu quá ít. Bài này đụng tới thứ nằm sâu hơn: xác suất của một token cũng có hai phiên bản, một của máy sinh câu, một của máy huấn luyện.",
+   "recall": {
+    "q": "Student cho một token xác suất $0{,}001$, teacher chỉ cho $10^{-9}$. Lấy $1000$ mẫu, khả năng không gặp token ấy lần nào là bao nhiêu?",
+    "a": "$0{,}999^{1000}\\approx37\\%$. Hơn một phần ba số lần đo sẽ bỏ sót nó và báo một KL quá nhỏ."
+   },
+   "end": "IcePop cho một công thức gọn: trong dải thì nhân $k$, ngoài dải thì bỏ. Muốn dùng đúng, phải biết chắc từng xác suất trong $k$ là của ai. TM1 gọi tên bốn policy đứng quanh một token, vì trong mã hai trong số đó hay bị gọi chung bằng một chữ “old”."
+  },
+  "tm-policy-laws": {
+   "from": ["icepop", "pg-surrogate"],
+   "to": "tm-selection-bias",
+   "role": "Gọi đúng tên bốn policy quanh một token",
+   "start": "Bài 5 có một lỗi rất dễ mắc: lấy $p_\\theta/b$ làm $k$. Khi đó mô hình học càng nhiều thì càng nhiều token bị coi là lệch máy và bị bỏ đi. Chỉ đặt nhầm một cái tên mà đổi cả dữ liệu học. Bài này đi chậm lại, trao cho mỗi xác suất một cái tên và một công việc, rồi thử xem tỉ số nào sửa được gì.",
+   "recall": {
+    "q": "Trong Ring-1T, một token nằm trong dải được nhân với bao nhiêu? Còn ngoài dải?",
+    "a": "Trong dải nhân với $k=o/b$, ngoài dải nhân với 0. Chỉ nhân mặt nạ mà quên $k$ là một biến thể khác."
+   },
+   "end": "Tên đã đúng, tỉ số đã đúng. Còn một bước ta chưa nhìn kỹ: bỏ hẳn các token ngoài dải. Những token ấy đâu có rơi ngẫu nhiên. TM2 tính xem trung bình lệch đi bao nhiêu, và vì sao một nhiệm vụ có thể lặng lẽ tụt lại."
+  },
+  "tm-selection-bias": {
+   "from": ["tm-policy-laws", "icepop"],
+   "to": "tm-system-audit",
+   "role": "Tính cái giá của việc bỏ bớt token",
+   "start": "TM1 cho một tin vui rồi lấy lại một nửa. Nhân $k$ thì sửa đúng trung bình tại một token, còn tiền tố nào hay xuất hiện vẫn do máy sinh quyết định. Đó là khi ta giữ lại mọi token. IcePop còn bỏ bớt một số. Huấn luyện có thể êm hơn, nhưng câu hỏi mà phép trung bình đang trả lời cũng bị đổi theo.",
+   "recall": {
+    "q": "Hai máy chọn giống hệt nhau ở bước hai, nên $k_2=1$. Vì sao trung bình ở bước hai vẫn có thể sai?",
+    "a": "Vì bước một của chúng khác nhau. Hai nhánh được ghé theo tỉ lệ của máy sinh, và $k_2$ không biết gì về chuyện đó. Phải nhân thêm tỉ số của bước một."
+   },
+   "end": "Hiệu chỉnh và lọc đều chữa ở phần ngọn. Nếu tìm được vì sao hai máy lệch nhau, có khi bạn chẳng cần lọc nhiều tới vậy. TM3 đi tìm nguyên nhân trong hệ thống, mỗi lần chỉ đổi đúng một thứ."
+  },
+  "tm-system-audit": {
+   "from": ["tm-selection-bias", "icepop"],
+   "to": "mopd",
+   "role": "Lần ra chỗ hai máy bắt đầu lệch",
+   "start": "Trung bình thật ở ví dụ của TM2 là $1{,}4$. Sau khi lọc, bốn cách tính cho $0{,}5$, $0{,}8$, $1$ và $1{,}6$, không cách nào trả lại được phần đã bỏ. Vậy thay vì vá ở đầu ra, ta đi ngược lên nguồn. Hai máy bắt đầu khác nhau từ chỗ nào, và chỗ khác nhau nào mới đáng lo?",
+   "recall": {
+    "q": "Đóng góp của mỗi token không vượt quá $B$, bộ lọc giữ lại phần $c$ của phân phối đích. Trung bình lệch nhiều nhất bao nhiêu?",
+    "a": "$B(1-c)$. Nhớ rằng $c$ là phần đích được giữ, khác với tỉ lệ token được giữ."
+   },
+   "end": "Với một teacher, bạn đã đi gần hết đường: chọn chiều KL, nhìn cả câu, và giữ cho hai máy khớp nhau. Giờ mời thêm thầy vào lớp. Bài 6 mở ra với ba thầy, một trò, và câu hỏi nên học cùng lúc hay học lần lượt."
+  },
+  "mopd": {
+   "from": ["opd", "kd-mixtures"],
+   "to": "mi-objectives",
+   "role": "Tổ chức cho một trò học nhiều thầy",
+   "start": "Bài 3 có một teacher ngồi chấm từng token của student. KD3 mời tới hai thầy, và cho thấy trộn forward KL ra trung bình cộng, trộn reverse KL ra trung bình nhân. Nghe như chỉ cần ghép hai bài là xong. Ở các hệ thống thật, còn phải tính: thầy nào chấm bài nào, học theo thứ tự nào, và trò có quên thầy trước không.",
+   "recall": {
+    "q": "Vì sao OPD học được với chỉ một câu cho mỗi đề, còn GRPO thì cần cả nhóm?",
+    "a": "Teacher cho tín hiệu ở từng token, bằng hiệu hai log-xác suất, nên không cần câu khác để so. GRPO phải lấy trung bình của nhóm làm mốc."
+   },
+   "end": "Bạn vừa đi qua nhiều hệ thống thật, và mang về nhiều câu hỏi. Câu đầu tiên nghe hiền nhất: loss chung giảm thì mọi kỹ năng có cùng tốt lên không? MI1 thu cả mô hình lại còn một tham số để bạn nhìn tận mắt."
+  },
+  "mi-objectives": {
+   "from": ["mopd", "rm-multiobjective"],
+   "to": "mi-teacher-complementarity",
+   "role": "Hiểu đánh đổi khi gộp nhiều năng lực",
+   "start": "Đừng chỉ báo loss gộp, bài 6 dặn như vậy. RM5 cũng từng khuyên báo điểm từng tiêu chí bên cạnh điểm chung. Hai lời khuyên có cùng một gốc, và gốc ấy nhỏ tới mức viết được bằng một con số $\\theta$ bị hai nhiệm vụ kéo về hai phía. Hiểu xong con số này, bạn sẽ đọc bảng điểm của một mô hình nhiều năng lực bằng con mắt khác.",
+   "recall": {
+    "q": "Cộng các reverse KL có trọng số tại một tiền tố thì student bị kéo về đâu, và cần điều kiện gì?",
+    "a": "Về trung bình nhân đã chuẩn hóa của các teacher. Điều kiện là các teacher cùng cho xác suất dương ở những token cần xét."
+   },
+   "end": "Trong bài này các nhiệm vụ đã cho sẵn, chỉ còn chia trọng số. Nhưng mời ai dạy cũng là một lựa chọn, và người điểm cao nhất chưa chắc đáng mời nhất. MI2 cho bạn tám bài toán và ba teacher để đếm tay."
+  },
+  "mi-teacher-complementarity": {
+   "from": ["mi-objectives", "kd-mixtures"],
+   "to": "mi-conditioning-composition",
+   "role": "Chọn teacher bù được chỗ thiếu",
+   "start": "MI1 để lại một ý hơi khó chịu: quét hết mọi trọng số vẫn có những phương án tốt không bao giờ hiện ra. Vặn trọng số chỉ giúp được tới một mức. Có khi nên đổi hẳn đội hình người dạy. Bài này đặt câu hỏi khác đi: teacher nào mang tới điều mà cả nhóm hiện tại chưa ai có?",
+   "recall": {
+    "q": "$L_A=(\\theta-1)^2$, $L_B=(\\theta+1)^2$, trọng số bằng nhau. $\\theta$ tối ưu ở đâu, và hai loss bằng bao nhiêu?",
+    "a": "$\\theta=0$, hai loss đều bằng 1. Không bên nào đạt được mức tốt nhất của riêng mình."
+   },
+   "end": "Nhóm teacher giờ đã phủ đủ các bài: bài nào cũng có ít nhất một người làm được. Nhưng nếu một bài cần hai kỹ năng cùng lúc, mỗi thầy chỉ có một nửa thì sao? MI3 cho thấy hai con số 90% để ngỏ nhiều hơn bạn nghĩ."
+  },
+  "mi-conditioning-composition": {
+   "from": ["mi-teacher-complementarity", "od-state-coverage"],
+   "to": "paper-kl-free-opd",
+   "role": "Kiểm tra xem các kỹ năng có ghép được",
+   "start": "Hai teacher ở MI2 đúng ở những bài khác nhau, nên gộp lại phủ được nhiều hơn. Phép đếm ấy chỉ đòi mỗi bài có một người biết làm. Người dùng thì hay hỏi một câu cần cả hai kỹ năng, và chẳng ai ghi cho student biết hôm nay nên nghe thầy nào. Hai chuyện ấy, thiếu thông tin và chưa từng ghép kỹ năng, là nội dung hôm nay.",
+   "recall": {
+    "q": "Hai teacher $(0{,}9;\\,0{,}1)$ và $(0{,}1;\\,0{,}9)$, trộn forward KL ngang nhau. Student đứng yên ở loss khoảng $0{,}368$. Có phải nó kém?",
+    "a": "Chưa chắc. Đó đúng là mức thấp nhất có thể, do hai teacher bất đồng. Student đạt đích trung bình $(0{,}5;\\,0{,}5)$ thì loss vẫn bằng chừng ấy."
+   },
+   "end": "Từ bài 3 tới đây, KL luôn có mặt ở giữa thầy và trò. Nó có thật sự cần không? KD6 đọc một bài báo bỏ hẳn độ lớn của tín hiệu, chỉ giữ lại một dấu cộng hoặc trừ ở từng token, rồi xem student còn học được không."
+  }
+ },
+ "chapters": {
+  "hf-data": "Mọi thứ bắt đầu từ một cú bấm: người chấm thấy câu A hơn câu B. HF1 và HF2 biến cú bấm ấy thành điểm số, loạt bài RM soi kỹ bộ chấm, rồi HF3 và HF4 cho policy học theo điểm mà không chạy quá xa. HF5, HF6 và HF7 hỏi ba câu rất thực tế: dùng bộ chấm theo cách nào, ai chấm, và làm sao biết mô hình mới thật sự tốt hơn.",
+  "rm-scorer": "Reward model trông như một chiếc hộp nuốt vào đoạn văn và nhả ra con số. RM1 mở hộp ra, RM2 kiểm tra xem nó hiểu đúng lời người chấm chưa, RM3 hỏi sự tự tin của nó có đáng tin không. RM4 cho nó làm việc dưới áp lực và nhìn nó hỏng. RM5 và RM6 tách con số duy nhất ấy ra theo tiêu chí và theo từng bước, để bạn thấy bên trong đã gộp những gì.",
+  "pg-surrogate": "Công thức PPO và GRPO chỉ dài vài dòng, và mỗi ký hiệu trong đó có một chỗ dễ hiểu lầm. Năm bài này lấy từng mảnh ra thử trên những ví dụ tính tay: bản thay thế của phần thưởng, phép cắt, trung bình nhóm, gradient của KL, và cách chia trung bình. Đi hết chương, bạn đọc được một đoạn mã huấn luyện và nói đúng nó đang tối ưu điều gì.",
+  "gr-group-design": "Bài 2 đã cho công thức GRPO, chương này trả lời những câu hỏi nảy ra khi bạn chạy nó thật. GR1 hỏi nên chia tiền sinh mẫu thành nhóm lớn hay nhóm nhỏ. GR2 hỏi bước nào trong lời giải mới đáng được khen. GR3 dành cho ngày xấu trời, khi điểm huấn luyện tăng mà điểm thật lại giảm, và bạn phải lần ra khâu bị hỏng.",
+  "kd-distributions": "Một mô hình học từ một mô hình khác thì thật ra nhận được cái gì? KD1 trả lời với một teacher và hai token. KD2 lấy gradient khi chỉ có token lấy mẫu, KD3 thêm teacher thứ hai, KD4 giữ cho thầy chấm đúng chữ trò viết, và KD5 cho biết khi nào student đã hết sức. Đây là toàn bộ đồ nghề bạn sẽ cầm theo vào OPD ở bài 3 và MOPD ở bài 6.",
+  "opd": "Bốn bài này là trục chính của khóa học. Bài 3 thay điểm thưởng của GRPO bằng ý kiến của teacher ở từng token, bài 4 hỏi nên đo khoảng cách với teacher theo chiều nào. Bài 5 xử lý chuyện máy sinh câu và máy huấn luyện chấm lệch nhau, còn bài 6 mời nhiều teacher vào cùng một lớp. Sau mỗi bài có một chương nhỏ đi sâu vào những chỗ bài chính chỉ kịp lướt qua.",
+  "od-sequence-gradients": "Bài 3 chấm từng token, nhưng student viết cả câu, và token hôm nay quyết định nó sẽ đứng ở đâu ngày mai. OD1 tính xem gradient tại từng chỗ đã bỏ sót điều gì. OD2 theo student tới những nơi nó thật sự đi lạc và xếp người dạy ở đó. OD3 lo chuyện tiền: hỏi teacher ít đi mà phần được hỏi vẫn nói đúng cho cả bài.",
+  "kl-partitions": "Trên bảng theo dõi, KL chỉ là một con số, và người ta hay tin nó quá nhanh. KL1 hỏi con số ấy bỏ sót gì khi các token bị gộp thành nhóm. KL2 dùng chính nó làm thước đo một bước cập nhật. KL3 hỏi con số đo từ vài trăm mẫu đáng tin tới đâu.",
+  "tm-policy-laws": "Cùng một token mà máy sinh câu và máy huấn luyện cho hai xác suất khác nhau. Bài 5 đã đưa ra một cách xử lý, còn chương này tách nó thành ba việc. TM1 gọi đúng tên từng xác suất, TM2 tính cái giá của việc bỏ bớt token, TM3 đi ngược vào hệ thống để tìm nguyên nhân thay vì chỉ vá phần ngọn.",
+  "mi-objectives": "Gộp nhiều thầy vào một trò nghe rất hấp dẫn, và ba bài này kiểm tra lời hứa ấy bằng những ví dụ đếm được trên đầu ngón tay. MI1 cho thấy một điểm gộp che đi sự đánh đổi nào. MI2 chọn đội hình teacher theo chỗ họ bù cho nhau. MI3 hỏi câu khó nhất: giỏi từng kỹ năng rồi thì đã ghép chúng lại được chưa?"
+ }
+}

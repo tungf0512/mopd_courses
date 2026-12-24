@@ -1,0 +1,5 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+kl | klhill | 4.2 | Hai công thức KL nhìn gần giống nhau. Tự tay đặt student lên teacher, bạn sẽ thấy chúng muốn hai thứ khác hẳn nhau.
+g1-optim | driver | F4.1 | Trước khi đọc tiếp về momentum và Adam, hãy tự lái thử một thung lũng đơn giản nhất.
+rl-bandits | slots | R5.1 | Đây là bài toán của cả bài, thu nhỏ còn hai mươi đồng xu. Chơi một ván trước, rồi UCB và Thompson ở dưới sẽ dễ hiểu hơn nhiều.
+mc-design | darts | MC1.1 | Trước khi nói chuyện chia ngân sách, hãy cảm nhận một điều: mẫu nhiều gấp đôi không làm sai số giảm một nửa.

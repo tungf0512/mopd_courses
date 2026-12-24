@@ -4,7 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **toàn bộ 341 bài được viết lại** theo giọng người thầy ngồi cạnh: mỗi bài mở bằng một câu hỏi hoặc tình huống, mỗi mục có lời dẫn, công thức đi sau trực giác và có số thay vào ngay. Mọi ký hiệu toán trong bài, câu hỏi, mô hình và hoạt cảnh đều hiện bằng KaTeX. [Cách viết, cách sửa và kiểm tra](docs/VOICE_V5.md).
+Mới nhất: **mỗi bài đều có chỗ để bạn tự tay thử**. Cả khóa có thêm 241 sân chơi: kéo, bấm, chơi từng lượt, với hai hoặc ba nhiệm vụ nhỏ mỗi cái. 148 hoạt cảnh nay hỏi bạn đoán trước rồi mới trả lời, và bạn tua, đổi tham số, so hai phương án ngay trên hình. Đầu và cuối mỗi bài có lời nối kể rõ bài này tiếp ý nào và mở sang đâu. [Cách viết, cách sửa và kiểm tra](docs/JOURNEY_V5.md).
+
+Trước đó: **toàn bộ 341 bài được viết lại** theo giọng người thầy ngồi cạnh: mỗi bài mở bằng một câu hỏi hoặc tình huống, mỗi mục có lời dẫn, công thức đi sau trực giác và có số thay vào ngay. Mọi ký hiệu toán trong bài, câu hỏi, mô hình và hoạt cảnh đều hiện bằng KaTeX. [Cách viết, cách sửa và kiểm tra](docs/VOICE_V5.md).
 
 Trước đó: **30 bài** viết từ paper, bài viết và mã nguồn 2026, gồm hai chuỗi học từ gốc **Mixture of Experts** (MX1–MX5) và **Diffusion & Flow Matching** (DF1–DF9), cùng 16 bài ghi chép thực chiến (FN1–FN5, AG9–AG13, KD8–KD10, IT10–IT11, SD9). [Danh sách, nguồn và giới hạn](docs/ENRICHMENT_V5.md#moe-diffusion-flow-matching-và-ghi-chép-thực-chiến).
 

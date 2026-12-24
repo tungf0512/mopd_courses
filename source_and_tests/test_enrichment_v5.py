@@ -64,15 +64,15 @@ def test_every_lesson_has_a_working_animation(page, viewport):
       const failures = [];
       for (const lesson of LESSONS.filter(l => !l.hero && !l.glossary)) {
         goTo(LESSONS.indexOf(lesson));
-        const hosts = [...document.querySelectorAll('#content .anim')], expected = lesson.blocks.filter(b => b.t === 'anim').length;
+        const hosts = [...document.querySelectorAll('#content .anim')], expected = lesson.blocks.filter(b => b.t === 'anim').length, plays = lesson.blocks.filter(b => b.t === 'play').length;
         if (!expected || hosts.length !== expected) failures.push(lesson.id + ': scene count');
-        if (document.querySelectorAll('.anim-jump button').length !== expected) failures.push(lesson.id + ': jump links');
+        if (document.querySelectorAll('.anim-jump button').length !== expected + plays) failures.push(lesson.id + ': jump links');
         for (const host of hosts) {
-          const range = host.querySelector('input[type=range]'), cap = host.querySelector('.anim-cap'), first = cap.textContent;
+          const range = host.querySelector('.ap-range'), cap = host.querySelector('.anim-cap'), first = cap.textContent;
           range.value = range.max; range.dispatchEvent(new Event('input', {bubbles: true}));
           if (cap.textContent === first) failures.push(lesson.id + ': scrub');
           if (!host.querySelector('svg').children.length) failures.push(lesson.id + ': empty canvas');
-          for (const s of host.querySelectorAll('[data-k]')) for (const o of s.options) { s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); }
+          for (const s of host.querySelectorAll('[data-k]')) { s.checked = true; s.dispatchEvent(new Event('change', {bubbles: true})); }
           if (host.scrollWidth > host.clientWidth + 1) failures.push(lesson.id + ': overflow');
         }
         const ids = [...document.querySelectorAll('#content [id]')].map(e => e.id);
@@ -87,15 +87,15 @@ def test_every_lesson_has_a_working_animation(page, viewport):
 def test_playback_reaches_the_end_and_can_be_paused(page):
     page.evaluate("goTo(LESSONS.findIndex(l => l.id === 'kl'))")
     host = page.locator('.anim').first
-    host.locator('[data-speed]').select_option('2')
+    host.locator('[data-a=speed]').click()
     host.locator('.anim-play').click()
-    page.wait_for_function("document.querySelector('.anim input[type=range]').value === '1'")
+    page.wait_for_function("Number(document.querySelector('.anim .ap-range').value) === 1")
     host.locator('.anim-play').click()
     page.wait_for_timeout(900)
-    assert host.locator('input[type=range]').input_value() == '1'
+    assert host.locator('.ap-range').input_value() == '1'
     host.locator('.anim-play').click()
-    page.wait_for_function("document.querySelector('.anim-play').textContent.includes('Xem lại')", timeout=10000)
-    assert host.locator('input[type=range]').input_value() == host.locator('input[type=range]').get_attribute('max')
+    page.wait_for_function("document.querySelector('.anim-play').textContent.includes('Xem lại')", timeout=20000)
+    assert host.locator('.ap-range').input_value() == host.locator('.ap-range').get_attribute('max')
 
 
 def test_parameter_sweep_covers_every_numeric_laboratory(page):

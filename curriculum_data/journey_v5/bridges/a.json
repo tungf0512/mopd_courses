@@ -1,0 +1,504 @@
+{
+ "lessons": {
+  "roadmap": {
+   "from": [],
+   "to": "learning-science",
+   "role": "Tấm bản đồ cả khóa và điểm xuất phát của bạn",
+   "start": "Đây là trang đầu tiên, nên bạn chưa cần nhớ gì cả. Hãy mang theo một câu hỏi của riêng mình: bạn muốn làm được việc gì sau khóa này? Đọc được bài báo về distillation, tự chạy một vòng GRPO, hay chuẩn bị phỏng vấn? Câu trả lời ấy sẽ chọn đường giúp bạn ở bảy giai đoạn dưới đây.",
+   "recall": {
+    "q": "Trước khi xem bản đồ: chủ đề nào bạn nghĩ mình giảng lại được ngay cho người khác?",
+    "a": "Không có đáp án chung. Ghi tên chủ đề ấy ra giấy, rồi so với sáu câu chẩn đoán ở LT.8. Chỗ bạn tưởng chắc mà lại vướng chính là chỗ nên bắt đầu."
+   },
+   "end": "Giờ bạn có một đích và vài bài cần học trước. Đường khá dài, nên cách học quyết định bạn giữ lại được bao nhiêu. Bài tới tập ba thói quen dùng được cho mọi bài còn lại."
+  },
+  "learning-science": {
+   "from": ["roadmap"],
+   "to": "learning-science-lab",
+   "role": "Ba thói quen học dùng cho mọi bài trong khóa",
+   "start": "Bản đồ LT khép lại bằng tấm thẻ năng lực: bạn có giải thích được cơ chế bằng lời của mình không, có làm lại được không? Trả lời “có” thì dễ, chứng minh mới khó. Ta cần những việc cụ thể để làm sau mỗi lần đọc, sao cho chỗ chưa hiểu tự lộ ra thay vì chờ người khác hỏi trúng.",
+   "recall": {
+    "q": "Bản đồ LT khuyên bạn dựa vào đâu để chọn bài học tiếp: chức danh, bằng cấp hay thứ khác?",
+    "a": "Dựa vào một bài làm cụ thể mà người khác kiểm tra được. Bài này dùng đúng nguyên tắc đó cho từng buổi học: viết ra rồi mới tự chấm."
+   },
+   "end": "Bạn đã đi trọn một vòng học trên hai con số xác suất và biết mổ một câu nghe hợp lý mà sai. Nhưng vì sao những thói quen này lại có tác dụng, và khi nào thì không? Bài tới mở các nghiên cứu đứng sau ra xem."
+  },
+  "learning-science-lab": {
+   "from": ["learning-science"],
+   "to": "resources",
+   "role": "Bằng chứng đứng sau cách học, và giới hạn của nó",
+   "start": "Ở HS, bước đầu tiên của mỗi vòng học là đóng phần lý thuyết lại rồi tự nhớ. Bạn làm theo vì nó nghe có lý. Một người làm nghiên cứu thì sẽ hỏi thêm: ai đã đo điều đó, đo trên ai, và nên chờ bao lâu mới ôn lại? Ta cần số liệu, kể cả những số liệu nói rằng lời khuyên ấy có chỗ không đúng.",
+   "recall": {
+    "q": "Trong năm bước của HS, bước nào đứng trước: xem nguồn hay tự nhớ lại?",
+    "a": "Tự nhớ lại trước, xem nguồn sau. Bài này cho thấy vì sao thứ tự ấy quan trọng, và cảnh báo rằng cố nhớ mà không có phản hồi thì chưa đủ."
+   },
+   "end": "Bạn đã có cách xếp lịch ôn, cách chấm sự tự tin, và biết trang web này chưa chứng minh được điều gì. Giờ cần đề thật để thử. Trang tới có tám đề phỏng vấn ngắn, đề nào làm bạn khựng lại sẽ chỉ bài nên học."
+  },
+  "resources": {
+   "from": ["learning-science-lab", "roadmap"],
+   "to": "sys-accounting",
+   "role": "Tám đề thử sức chỉ ra chỗ cần học",
+   "start": "LS.15 để lại cho bạn một đề nhỏ: cache giữ 5 token, thêm 2 token mới, bảng điểm có shape gì? Nếu hôm nay bạn làm lại được mà không nhìn, việc ôn giãn cách đang có tác dụng. Đề ấy nằm trong một bộ tám đề, và cả bộ giúp bạn dò nhanh từ tokenizer tới PPO xem mình hổng ở đâu.",
+   "recall": {
+    "q": "Trước khi làm một đề, LS khuyên bạn ghi lại con số nào?",
+    "a": "Xác suất bạn tin mình sẽ làm đúng. Ghi nó bên cạnh từng đề, chấm xong thì so. Đề nào bạn rất tự tin mà lại sai là đề đáng học nhất."
+   },
+   "end": "Tám đề đã chỉ cho bạn vài bài cần học. Đề về scaling law còn để lại một câu lớn: tăng cỡ mô hình thì chi phí đổi ra sao? Bài tới biến câu ấy thành ba phép đếm làm được trên một tờ giấy."
+  },
+  "sys-accounting": {
+   "from": ["g1-block", "resources"],
+   "to": "sys-inference",
+   "role": "Đếm tham số, phép tính và byte trên giấy",
+   "start": "Một khối Transformer có khoảng $12d^2$ tham số, với $d$ là bề rộng của mô hình. F7 sẽ đếm từng ma trận để ra con số ấy; ở đây ta chỉ cần nó làm điểm xuất phát. Có số tham số rồi, ta đổi sang những thứ phải trả tiền: số phép tính, số byte, số giờ GPU. Phép đổi có vài hệ số cần hiểu rõ, và quên một hệ số thì dự toán lệch cả chục lần.",
+   "recall": {
+    "q": "Trong $12d^2$, phần attention chiếm bao nhiêu và phần MLP chiếm bao nhiêu?",
+    "a": "Attention $4d^2$ cho bốn ma trận Q, K, V, O, còn MLP $8d^2$. Bài này nhân tổng ấy với số lớp rồi đổi thẳng ra FLOP và byte."
+   },
+   "end": "Bạn đã nhẩm được chi phí huấn luyện một mô hình cỡ 8 tỉ tham số, và biết mỗi token để lại 128 KiB trong KV cache. Huấn luyện chỉ trả một lần, còn sinh chữ thì trả mỗi ngày. Làm sao cho phần sinh ấy rẻ đi?"
+  },
+  "sys-inference": {
+   "from": ["sys-accounting", "g1-attn"],
+   "to": "kv-lifecycle",
+   "role": "Ba cách sinh chữ nhanh hơn mà vẫn đúng",
+   "start": "S1 cho ta con số 128 KiB: đó là phần KV cache mà mỗi token để lại trong một mô hình cỡ LLaMA-3-8B. Lúc ấy ta chỉ coi nó là một khoản bộ nhớ phải trả. Giờ hãy hỏi ta mua được gì bằng khoản đó, và khi nhiều người cùng gửi câu hỏi thì chia nó thế nào cho khỏi phí.",
+   "recall": {
+    "q": "Trong attention nhân quả, token thứ 3 có nhìn thấy token thứ 5 không?",
+    "a": "Không. Token chỉ nhìn những token đứng trước và chính nó. Nhờ vậy thêm chữ ở cuối câu không làm đổi kết quả của phần đầu, và đó là lý do ta được phép nhớ lại."
+   },
+   "end": "Bạn đã thấy vì sao nhớ lại giúp 15 vị trí phải xử lý rút còn 6, và khi nào viết nháp là lỗ vốn. Tất cả đều dựa vào một lời hứa: key và value cũ vẫn đúng. Bài tới kiểm tra lời hứa ấy từng token một."
+  },
+  "kv-lifecycle": {
+   "from": ["sys-inference", "at-heads"],
+   "to": "kv-layout",
+   "role": "Cache chứa gì sau mỗi bước, và vì sao đúng",
+   "start": "S2 đếm rằng prompt 4 token, sinh thêm 3 token thì có cache chỉ cần xử lý 6 vị trí. Hãy để ý một chi tiết: 4 cộng 3 là 7, không phải 6. Một token đã được chọn mà chưa hề đi qua mô hình. Chi tiết nhỏ ấy là gốc của rất nhiều lỗi lệch một đơn vị, nên ta mổ nó ra ở đây.",
+   "recall": {
+    "q": "S2 nói speculative decoding dừng nhận token nháp ở đâu?",
+    "a": "Ở token đầu tiên bị từ chối, tính từ trái sang. Muốn cắt đúng chỗ đó trong cache, bạn phải biết chắc cache đang giữ những vị trí nào."
+   },
+   "end": "Giờ bạn nói được chính xác cache giữ bao nhiêu vị trí sau mỗi bước, kể cả khi prompt bị chia khúc. Số vị trí đã rõ, còn số byte thì chưa. Một câu dài chiếm bao nhiêu GPU, và xếp thế nào cho đỡ phí?"
+  },
+  "kv-layout": {
+   "from": ["kv-lifecycle", "sys-accounting"],
+   "to": "kv-validity",
+   "role": "Đổi token ra byte, chia trang và dùng chung",
+   "start": "Theo sổ của KV1, prefill xong thì cache có đúng $P$ vị trí, rồi mỗi token đi qua mô hình thêm một vị trí nữa. Vậy là cache cứ lớn dần, mà ta không biết trước nó dừng ở đâu. Người viết engine phải chọn chỗ cất cho một thứ cứ dài ra, giữa hàng trăm request cùng làm như thế.",
+   "recall": {
+    "q": "Vừa chọn xong một token thì cache đã có key và value của nó chưa?",
+    "a": "Chưa, phải đợi token ấy đi qua mô hình. Khi đếm byte ở bài này, hãy đếm theo số token đã xử lý chứ đừng đếm số token đã hiện ra."
+   },
+   "end": "Bạn đã tính được 62,5 GiB cho một câu 128.000 token và biết cho hai nhánh dùng chung khối mà không giẫm lên nhau. Nhưng dùng chung hay giữ lại đều có hạn dùng. Khi nào một cache phải vứt đi?"
+  },
+  "kv-validity": {
+   "from": ["kv-layout", "sys-inference"],
+   "to": "sys-precision",
+   "role": "Biết lúc nào phải cắt hoặc bỏ cache",
+   "start": "KV2 cho hai request trỏ chung vào một bộ khối, với một luật: khối dùng chung thì chỉ đọc. Luật ấy bảo vệ dữ liệu khỏi bị ghi đè, nhưng chưa trả lời câu trước đó: hai phần đầu câu có thật sự giống nhau không? Chữ giống, tokenizer khác, trọng số vừa đổi, bộ nhớ vừa dời chỗ, mỗi chuyện dẫn tới một quyết định khác.",
+   "recall": {
+    "q": "Hai nhánh dùng chung khối cuối còn ô trống. Nhánh A muốn ghi thêm thì làm gì?",
+    "a": "Chép khối ấy ra bản riêng rồi mới ghi, tức copy-on-write. Ghi thẳng thì nhánh B đọc phải ký ức của A, đúng kiểu lỗi im lặng mà bài này săn tìm."
+   },
+   "end": "Bạn đã biết cắt cache ở token nào, và biết rằng nén khác hẳn với dời chỗ. Nén làm con số chỉ còn gần đúng. Mà máy vốn đã làm tròn mọi con số từ đầu. Vậy làm tròn tới mức nào thì mô hình bắt đầu hỏng?"
+  },
+  "sys-precision": {
+   "from": ["sys-accounting", "kv-validity"],
+   "to": "sys-parallel",
+   "role": "Chọn kiểu số mà không làm hỏng việc học",
+   "start": "Trong 16 byte mà S1 tính cho mỗi tham số, bản tính toán 16 bit chỉ chiếm 2 byte. Phần lớn còn lại để giữ những con số fp32: bản gốc của trọng số và hai bộ nhớ của Adam. Nghe thật lãng phí, sao không để tất cả ở 16 bit cho nhẹ? Bài này làm hỏng vài phép tính để bạn thấy câu trả lời.",
+   "recall": {
+    "q": "Huấn luyện mixed precision với Adam tốn khoảng bao nhiêu byte mỗi tham số, và suy luận fp16 thì sao?",
+    "a": "Khoảng 16 byte so với 2 byte. Bài này giải thích vì sao bản gốc fp32 nằm trong 16 byte ấy lại không bỏ đi được."
+   },
+   "end": "Bạn đã thấy số 1 nuốt mất những bước cập nhật nhỏ, và biết bản gốc fp32 cứu chúng ra sao. Vậy là 16 byte mỗi tham số phải trả thật. Mô hình 70 tỉ tham số cần hơn một nghìn GB, không GPU nào chứa nổi. Phải xẻ nó thế nào?"
+  },
+  "sys-parallel": {
+   "from": ["sys-accounting", "pt-dist"],
+   "to": "sys-scaling",
+   "role": "Chọn cách xẻ mô hình cho nhiều GPU",
+   "start": "Lấy $16N$ byte ở S1 mà tính: 70 tỉ tham số là 1.120 GB. PyTorch có sẵn hai công cụ, bạn sẽ tự chạy ở P4: DDP chép mô hình ra nhiều bản, còn FSDP2 xẻ nó ra. Nhưng dữ liệu, ma trận, lớp, expert đều có thể đem ra chia. Ta cần một cách nhìn chung để biết lúc nào nên chia thứ gì.",
+   "recall": {
+    "q": "Mô hình 13 tỉ tham số học đầy đủ cần khoảng bao nhiêu GB trạng thái?",
+    "a": "Khoảng 208 GB, theo $16N$. Con số này nằm dưới 288 GB của một B300, và bài này dùng đúng phép so ấy để quyết định có cần xẻ mô hình hay không."
+   },
+   "end": "Bạn đã chia được mười hai lớp cho bốn GPU và biết vì sao chia đều vẫn có thể hết bộ nhớ. Máy móc sẵn sàng rồi. Còn câu hỏi tốn tiền nhất: nên train mô hình to cỡ nào, trên bao nhiêu dữ liệu?"
+  },
+  "sys-scaling": {
+   "from": ["sys-accounting", "sys-parallel"],
+   "to": "dpo-objective",
+   "role": "Chia ngân sách giữa cỡ mô hình và dữ liệu",
+   "start": "Công thức $C\\approx6ND$ ở S1 giúp bạn tính chi phí khi đã biết $N$ và $D$. Lật nó lại thì thành một bài toán khó hơn: chỉ biết $C$, phải tự chọn $N$ và $D$. Có vô số cặp cho cùng một tích, và phép đếm FLOP không nói cặp nào học tốt nhất. Muốn biết, phải đo loss.",
+   "recall": {
+    "q": "Giữ nguyên ngân sách $C$, tăng số tham số gấp đôi thì số token đọc được đổi ra sao?",
+    "a": "Còn một nửa, vì tích $ND$ không đổi. Cả bài là cuộc thương lượng giữa hai con số ấy."
+   },
+   "end": "Bạn đã khớp được một đường cong từ mô hình nhỏ và biết vì sao ngày nay người ta cố ý đọc nhiều hơn mức tối ưu. Pretraining cho ta một mô hình biết nhiều, nhưng chưa biết người dùng thích câu nào. Phần học từ sở thích bắt đầu từ đó."
+  },
+  "dpo-objective": {
+   "from": ["hf-objective", "hf-reward"],
+   "to": "dpo-gradients",
+   "role": "Suy ra DPO từ reward, policy và cặp so sánh",
+   "start": "RLHF muốn reward cao mà không rời mô hình tham chiếu quá xa. HF3 giải bài toán ấy và ra một nghiệm đẹp: lấy $q(y)$ nhân với $e^{r(y)/\\beta}$ rồi chuẩn hóa. Còn HF2 học reward từ các cặp so sánh. Ở đây ta nối thẳng hai ý với nhau. Nếu policy tốt nhất viết được theo reward, thì đọc ngược lại, một policy bất kỳ đang chấm điểm ra sao?",
+   "recall": {
+    "q": "Cộng thêm 5 điểm vào reward của mọi câu trả lời thì nghiệm $q(y)\\,e^{r(y)/\\beta}$ sau khi chuẩn hóa có đổi không?",
+    "a": "Không, hằng số ấy bị phần chuẩn hóa hấp thụ. Nhờ vậy khi lấy hiệu hai câu cùng prompt, $\\log Z$ sẽ biến mất."
+   },
+   "end": "Bạn đã đi hết vòng: reward sinh ra policy, policy giấu sẵn reward, và hiệu hai câu làm mất phần không tính nổi. Loss đã có. Nhưng khi bấm chạy, nó đẩy câu nào, mạnh bao nhiêu? DP2 lấy đạo hàm để xem."
+  },
+  "dpo-gradients": {
+   "from": ["dpo-objective"],
+   "to": "dpo-contracts",
+   "role": "Xem DPO đẩy cặp nào và đẩy mạnh tới đâu",
+   "start": "DP1 cho ta một ví dụ lạ: câu B được thích hơn tới 80% nhưng ở nghiệm tối ưu chỉ được sinh ra một nửa số lần. Đó là đích đến. Còn mô hình xuất phát ở đúng tham chiếu và phải bò dần tới đích bằng gradient. Muốn hiểu quãng đường ấy, ta phải biết lực kéo ở từng thời điểm.",
+   "recall": {
+    "q": "Reward ngầm mà DPO đọc ra từ một policy có công thức gì?",
+    "a": "$\\beta\\log(\\pi/q)$, cộng một hằng số theo prompt. Lúc bắt đầu $\\pi=q$ nên mọi reward ngầm bằng 0, và bài này hỏi khi đó còn gì để học không."
+   },
+   "end": "Giờ nhìn loss 0,693 bạn biết mô hình vẫn đang được đẩy với hệ số $\\beta/2$. Mọi suy luận ấy dựa vào bốn log-xác suất. Trong mã thật, bốn con số đó được dựng ra sao, và lệch một ô thì chuyện gì xảy ra?"
+  },
+  "dpo-contracts": {
+   "from": ["dpo-gradients", "kd-contracts"],
+   "to": "dpo-coverage",
+   "role": "Dựng đúng bốn log-xác suất trong mã thật",
+   "start": "Gradient ở DP2 chỉ cần khoảng cách $m$, và $m$ ghép từ bốn log-xác suất của hai câu trả lời dưới hai mô hình. Trên giấy ta viết chúng ra trong một dòng. Trong mã, mỗi con số là kết quả của việc chọn đúng ô, đúng token, đúng mặt nạ và đúng trọng số. DP2 không bảo vệ bạn khỏi việc chọn sai.",
+   "recall": {
+    "q": "Khi $m$ rất âm, tức mô hình xếp ngược hẳn với nhãn, DPO đẩy mạnh hay nhẹ?",
+    "a": "Gần như hết cỡ, hệ số tiến tới $\\beta$. Vì vậy một cặp bị dựng sai thành $m$ rất âm sẽ kéo mô hình rất mạnh về hướng vô nghĩa."
+   },
+   "end": "Bạn đã tính trọn một cặp bằng tay và biết vì sao điểm đẹp hơn có khi là điểm sai. Giả sử mọi con số đều đúng rồi. Loss thấp lúc ấy có bảo đảm mô hình trả lời tốt không? DP4 dựng một phản ví dụ."
+  },
+  "dpo-coverage": {
+   "from": ["dpo-contracts", "dpo-objective"],
+   "to": "dpo-noise-evaluation",
+   "role": "Chỉ ra những điều loss DPO không nhìn thấy",
+   "start": "Với bốn con số dựng đúng ở DP3, loss của một cặp chỉ phụ thuộc vào hiệu giữa câu được chọn và câu bị loại. Hãy nghĩ tới tất cả những câu trả lời khác mà mô hình có thể viết. Chúng không có mặt trong phép tính nào. Xác suất dành cho chúng tăng hay giảm, loss không biết và cũng không nói cho bạn.",
+   "recall": {
+    "q": "Nhân cả xác suất của câu thắng lẫn câu thua với một phần mười thì hiệu log-xác suất đổi thế nào?",
+    "a": "Không đổi. Phần xác suất vừa mất đi chạy sang câu khác mà loss không hay biết, và bài này xây ví dụ từ đúng chỗ ấy."
+   },
+   "end": "Bạn đã kéo được câu C lên gần chín mươi phần trăm mà loss vẫn đứng yên, và thấy nhãn một chiều đẩy margin ra vô hạn. Nhãn thật thì ít khi đồng lòng như vậy. Khi người chấm cãi nhau, DPO dừng ở đâu?"
+  },
+  "dpo-noise-evaluation": {
+   "from": ["dpo-coverage", "hf-data"],
+   "to": "sys-dpo",
+   "role": "Xử lý phiếu trái chiều và đánh giá cho đúng",
+   "start": "Cuối DP4 có một kết quả khó chịu: chỉ cần mọi nhãn của một cặp đều cùng chiều thì margin tối ưu là vô hạn, dù $\\beta$ có lớn. Nhãn ngoài đời lại hay trái chiều, và như HF1 chỉ ra, cùng một tỉ lệ phiếu có thể sinh ra từ những câu chuyện rất khác nhau. Vậy phiếu trái chiều đang giúp DPO hay phá nó?",
+   "recall": {
+    "q": "Vì sao $\\beta>0$ không tự giữ margin hữu hạn trong ví dụ cuối của DP4?",
+    "a": "Vì loss trên cặp ấy luôn giảm khi margin tăng, không số hạng nào kéo lại. Bài này cho thấy phiếu ngược chiều chính là thứ kéo lại."
+   },
+   "end": "Ba phiếu trên bốn cho DPO một điểm dừng rõ ràng, và bạn biết làm mềm nhãn khác sửa nhiễu ở chỗ nào. Bạn đã đi rất sâu vào từng mảnh. S6 lùi lại một bước, ghép cả đường ống DPO rồi cho nó chạy trên GPU."
+  },
+  "sys-dpo": {
+   "from": ["dpo-objective", "dpo-noise-evaluation"],
+   "to": "ipo-objective",
+   "role": "Nhìn toàn cảnh DPO và chạy nó trên GPU",
+   "start": "Năm bài DP đã tháo DPO ra thành từng mảnh: nguồn gốc, gradient, bốn con số, điểm mù, phiếu trái chiều. Bài DP5 còn dặn phải đo ba tầng riêng biệt trước khi nói mô hình tốt lên. Giờ ta lắp các mảnh lại thành một lần chạy từ đầu tới cuối, để thấy mảnh nào xuất hiện ở dòng mã nào.",
+   "recall": {
+    "q": "Với cặp có 75% phiếu cho A, DPO kéo $\\sigma(m)$ tới giá trị nào?",
+    "a": "Tới $0{,}75$, tức $m=\\ln3$. Nhớ điều này để khi thấy loss trong lab không về 0, bạn không vội coi đó là lỗi."
+   },
+   "end": "Bạn đã tính một loss DPO bằng tay và đọc được bản chạy thật. Trong bốn người họ hàng ở cuối bài, IPO đặt câu hỏi cơ bản nhất: có cần tin rằng mỗi câu trả lời có một điểm số ẩn không? Bài tới bỏ hẳn giả định đó."
+  },
+  "ipo-objective": {
+   "from": ["sys-dpo", "dpo-objective"],
+   "to": "ipo-estimation",
+   "role": "Đặt mục tiêu là tỉ lệ thắng trước một nhóm đối thủ",
+   "start": "Ở DP1, chữ “hy vọng” nằm tại giả định Bradley–Terry: mọi sở thích đều do một thang điểm ẩn sinh ra. DP5 còn cho bạn thấy A thắng B, B thắng C, C lại thắng A, và không thang điểm nào giải thích nổi. Thay vì sửa thang điểm, ta thử hỏi thẳng điều đo được: câu này thắng bao nhiêu phần trăm số trận?",
+   "recall": {
+    "q": "DPO cần giả định gì để đổi hiệu điểm thành xác suất thắng?",
+    "a": "Mô hình Bradley–Terry: $P(A\\succ B)=\\sigma(r_A-r_B)$. Bài này bỏ giả định ấy, nên cả đích đến lẫn loss đều sẽ khác."
+   },
+   "end": "Bạn vừa đổi khán đài và thấy nhà vô địch đổi theo, dù không câu trả lời nào thay một chữ. Nghiệm tối ưu thì đẹp, chỉ có điều nó đòi biết tỉ lệ thắng thật. Dữ liệu chỉ cho từng phiếu 0 và 1. IP2 bắc cầu qua chỗ này."
+  },
+  "ipo-estimation": {
+   "from": ["ipo-objective", "dpo-noise-evaluation"],
+   "to": "simpo-objective",
+   "role": "Biến từng phiếu lẻ thành loss có mức đích",
+   "start": "Trong IP1, 80% người thích A mà A chỉ được sinh ra khoảng 57%, vì khoảng cách log-ratio tối ưu bằng hiệu tỉ lệ thắng chia cho $\\tau$. Muốn khớp khoảng cách ấy, ta cần tỉ lệ thắng của từng câu, thứ không bộ dữ liệu nào ghi sẵn. Trong tay chỉ có các cặp, mỗi cặp một phiếu.",
+   "recall": {
+    "q": "Theo IP1, khi mọi người đồng lòng chọn một câu thì khoảng cách tối ưu có chạy ra vô hạn không?",
+    "a": "Không, tỉ lệ thắng bị chặn ở 1 nên khoảng cách hữu hạn. Lát nữa bạn sẽ thấy giới hạn ấy hiện ra thành mức đích $1/(2\\tau)$ trong loss."
+   },
+   "end": "Giờ bạn giải thích được số 2 dưới mẫu, và biết khi nào ba cặp không thể cùng hài lòng. IPO và DPO vẫn phải chấm mỗi câu thêm một lần bằng mô hình tham chiếu. SimPO hỏi: bỏ lượt chấm ấy đi được không?"
+  },
+  "simpo-objective": {
+   "from": ["dpo-contracts", "ipo-estimation"],
+   "to": "simpo-contracts",
+   "role": "Bỏ tham chiếu, chấm trung bình, thêm biên cách biệt",
+   "start": "DP3 cho thấy điểm của cả câu là tổng log-xác suất, nên câu càng dài thì tổng càng âm. IP2 thì cho thấy một mức đích có thể ngăn khoảng cách phình ra mãi. Hãy giữ hai điều ấy trong đầu. Ta sắp gặp một loss chia điểm theo độ dài và đòi một khoảng cách tối thiểu, nhưng không có tham chiếu nào để neo lại.",
+   "recall": {
+    "q": "Trong DPO, phần log-xác suất của mô hình tham chiếu đóng vai trò gì?",
+    "a": "Nó là điểm neo: DPO chỉ nhìn mô hình đang học lệch khỏi tham chiếu bao nhiêu. Bài này bỏ điểm neo ấy, nên bạn cần để ý thứ gì mất theo."
+   },
+   "end": "Bạn vừa lừa được điểm trung bình bằng vài câu “như đã nói”. Vậy phép chia cho độ dài không vô hại như vẻ ngoài. Nó đổi thứ hạng những câu nào, và phần mở đầu giống nhau bị ảnh hưởng ra sao? SP2 tính từng con số."
+  },
+  "simpo-contracts": {
+   "from": ["simpo-objective", "dpo-contracts"],
+   "to": "kto-objective",
+   "role": "Tính kỹ hậu quả của việc chia cho độ dài",
+   "start": "Điểm của SP1 là một phân số: tử là tổng log-xác suất của câu trả lời, mẫu là số token. Ở DP3, nếu mặt nạ thừa một ô thì chỉ có tổng bị sai. Giờ cùng một lỗi làm sai cả hai tầng của phân số. Và ngay cả khi đếm đúng, phân số vẫn xếp hạng khác với tổng.",
+   "recall": {
+    "q": "Hai câu cùng mở đầu bằng một token. Với DPO, phần của token ấy có ảnh hưởng tới hiệu điểm không?",
+    "a": "Không, nó có mặt ở cả hai câu nên triệt tiêu. Lát nữa hãy kiểm lại điều đó khi mỗi câu được chia cho một độ dài khác nhau."
+   },
+   "end": "Bạn đã thấy câu thắng theo trung bình có thể là câu ít được sinh ra hơn. Cho tới giờ mọi phương pháp đều đòi hai câu đặt cạnh nhau. Ngoài đời, người dùng chỉ bấm thích hoặc không thích một câu. KT1 học từ những cú bấm ấy."
+  },
+  "kto-objective": {
+   "from": ["dpo-contracts", "hf-data"],
+   "to": "kto-reference",
+   "role": "Học từ từng câu có nhãn nên hoặc không nên",
+   "start": "Cả DPO, IPO lẫn SimPO đều sống nhờ phép trừ: điểm câu này trừ điểm câu kia, và những thứ khó tính tự triệt tiêu. Khi chỉ có một câu với một nhãn, phép trừ ấy không còn. Ta vẫn chấm được log-ratio của câu theo cách ở DP3, nhưng con số đó lớn hay nhỏ thì phải so với cái gì?",
+   "recall": {
+    "q": "Log-ratio của một câu trả lời, $\\log\\pi(y\\mid x)-\\log q(y\\mid x)$, dương nghĩa là gì?",
+    "a": "Mô hình đang học thích câu ấy hơn mô hình tham chiếu. KTO dùng đúng con số này, rồi thêm một điểm mốc để biết thế nào là cao."
+   },
+   "end": "Bạn đã thấy lực của KTO mạnh nhất quanh điểm mốc và gần như bỏ rơi câu sai nặng. Vậy điểm mốc đứng ở đâu là chuyện rất hệ trọng. Mã thật tính nó thế nào khi mốc lý tưởng không ai có?"
+  },
+  "kto-reference": {
+   "from": ["kto-objective"],
+   "to": "po-loss-map",
+   "role": "Xem mốc của KTO bị ước lượng lệch ra sao",
+   "start": "KT1 vẽ một đường lực hình chuông: đứng đúng mốc thì bị đẩy mạnh nhất, $\\beta\\lambda/4$, ra xa thì lực tắt. Cả đường chuông ấy trượt theo vị trí của mốc. Mà mốc lý tưởng là log-ratio trung bình trên những câu do chính mô hình đang học viết ra, thứ đắt đỏ tới mức bản cài đặt phải tìm cách khác.",
+   "recall": {
+    "q": "Một câu tốt nằm rất xa dưới mốc thì KTO kéo nó lên mạnh hay nhẹ?",
+    "a": "Rất nhẹ, vì sigmoid đã phẳng ở đó. Cho nên khi mốc bị đặt lệch, nhiều câu bỗng rơi vào vùng phẳng và gần như không được học."
+   },
+   "end": "Bạn đã biết vì sao con số KL bằng 0 trên bảng theo dõi chưa nói lên điều gì, và đếm được sức nặng thật của mỗi loại nhãn. Vậy là đã gặp đủ bốn họ loss. Đứng trước dữ liệu của mình, bạn chọn cái nào?"
+  },
+  "po-loss-map": {
+   "from": ["kto-reference", "ipo-estimation"],
+   "to": "po-online-iterative",
+   "role": "Đặt năm loss lên một trục để chọn",
+   "start": "Qua các bài DP, IP, SP và KT, bạn đã gặp ba kiểu lực: DPO đẩy mãi với lực nhỏ dần, IPO kéo về mức đích $1/(2\\tau)$, KTO mạnh nhất ở mốc rồi tắt ở hai phía. Mỗi bài dùng ký hiệu và ví dụ riêng nên khó so. Ta đưa tất cả về cùng một núm vặn $h$ rồi mới so.",
+   "recall": {
+    "q": "Một cặp có $h=4$, mức đích của IPO là 2. IPO sẽ làm gì với $h$?",
+    "a": "Kéo nó xuống về 2, vì đạo hàm $2(h-c)$ dương. DPO ở cùng chỗ ấy vẫn đẩy lên tiếp, và đó là khác biệt đầu tiên bài này vẽ ra."
+   },
+   "end": "Bạn đã có một cách chọn loss dựa trên dữ liệu đang có, và biết phải vẽ riêng câu thắng với câu thua. Nhưng loss nào cũng cũ đi cùng bộ dữ liệu. Nếu để mô hình tự viết cặp mới rồi lặp lại thì sao?"
+  },
+  "po-online-iterative": {
+   "from": ["po-loss-map", "hf-ai-feedback"],
+   "to": "math-dist",
+   "role": "Lặp nhiều vòng và biết khi nào nên dừng",
+   "start": "Bảng chọn của PO1 ngầm coi các cặp là có sẵn và đứng yên. Trong khi đó mô hình thay đổi sau mỗi bước, nên những câu nó viết hôm nay có thể chẳng giống câu nào trong dữ liệu. Ta có thể nhờ một mô hình khác chấm những câu mới ấy, cách làm mà HF6 bàn kỹ. Ghép hai thứ lại sẽ thành một vòng lặp, và vòng lặp thì phóng to mọi sai lệch.",
+   "recall": {
+    "q": "PO1 dặn vẽ riêng xác suất câu thắng và câu thua. Vì sao?",
+    "a": "Vì độ chênh có thể tăng trong lúc cả hai cùng giảm. Trong vòng lặp, câu mới lại do chính mô hình ấy sinh ra, nên lỗi này sẽ quay lại ở vòng sau."
+   },
+   "end": "Bạn đã thấy người chấm đúng dưới một nửa thì càng lặp càng hỏng. Phép tính ấy chỉ dùng xác suất cơ bản, và rất nhiều chuyện khác trong khóa cũng vậy. Bốn bài tới ôn lại phần toán này, bắt đầu từ vài phân phối quen mặt."
+  },
+  "math-dist": {
+   "from": ["g1-prob", "po-online-iterative"],
+   "to": "math-ineq",
+   "role": "Nhận mặt phân phối qua câu chuyện của nó",
+   "start": "Kỳ vọng, phương sai, sai số của một tỉ lệ đúng: F1 dạy cách tính từng thứ. Nhưng trước khi tính, bạn cần biết một điều: con số ta đang đo sinh ra theo kiểu nào? Trong PO2 ta vừa giả sử mỗi câu “đạt” với xác suất $p$ rồi nhân thẳng. Đó đã là một phân phối, chỉ là ta chưa gọi tên nó.",
+   "recall": {
+    "q": "Một câu trả lời đúng với xác suất $p$. Viết 1 nếu đúng, 0 nếu sai, thì kỳ vọng là bao nhiêu?",
+    "a": "Bằng $p$. Cộng nhiều biến 0 và 1 như thế lại sẽ ra Binomial, phân phối đầu tiên bạn gặp trong bài."
+   },
+   "end": "Bạn đã dựng được pass@k của một bài rất khó bằng Poisson và biết tám lần sai chưa nghĩa là vô vọng. Nhưng thường ta không biết dữ liệu theo phân phối nào. Khi ấy còn cam đoan được điều gì không? M2 trả lời là có."
+  },
+  "math-ineq": {
+   "from": ["math-dist", "g1-prob"],
+   "to": "math-markov",
+   "role": "Cam đoan về sai số khi biết rất ít",
+   "start": "Trong M1, biết đúng câu chuyện là có ngay cả phân phối, rồi muốn tính gì cũng được. Điểm benchmark thật thì ít khi tử tế như thế: điểm từng câu có thể lẻ, độ khó mỗi câu một khác. Ta đành bỏ bớt giả định và xem còn giữ lại được lời bảo đảm nào, đắt thêm bao nhiêu mẫu.",
+   "recall": {
+    "q": "Tung đồng xu cân bằng 100 lần. Phương sai của tỉ lệ ngửa là bao nhiêu?",
+    "a": "$0{,}25/100=0{,}0025$. Chebyshev chỉ cần đúng con số này để đưa ra một lời cam đoan, và lát nữa ta đặt nó cạnh Hoeffding."
+   },
+   "end": "Giờ bạn biết cần 738 câu hỏi để sai lệch không quá 5 điểm, và vì sao so hai mươi lần thì rất dễ thắng nhờ may. Mọi thứ ở đây giả định các mẫu độc lập. Nếu bước sau phụ thuộc bước trước thì phải nhìn khác đi."
+  },
+  "math-markov": {
+   "from": ["math-ineq", "b-linalg"],
+   "to": "math-puzzle",
+   "role": "Chuỗi đi về đâu và mất bao lâu",
+   "start": "LLN và Hoeffding ở M2 đều dựa vào các mẫu độc lập. Token trong một câu thì không độc lập, trạng thái trong một ván chơi cũng không. May là có một kiểu phụ thuộc đủ đơn giản để tính trọn: bước sau chỉ nhìn vào hiện tại. Trị riêng, khái niệm mà B1 dựng từ đầu, sẽ cho biết chuỗi quên nơi xuất phát nhanh tới đâu.",
+   "recall": {
+    "q": "Vector $v$ là vector riêng của ma trận $A$ với trị riêng 1 nghĩa là gì?",
+    "a": "Nhân $A$ vào thì $v$ giữ nguyên. Phân phối dừng cũng vậy: đi thêm một bước mà tỉ lệ ở mỗi nơi không đổi."
+   },
+   "end": "Bạn đã xây được một nơi ai vào cũng kẹt, và một vòng tròn không bao giờ yên. Mẹo mạnh nhất của bài là chỉ nhìn một bước rồi viết phương trình. M4 dùng mẹo ấy cho sáu câu đố nổi tiếng, trong đó có một con bạc xui xẻo."
+  },
+  "math-puzzle": {
+   "from": ["math-markov", "math-dist"],
+   "to": "lab-b300",
+   "role": "Bốn cách nghĩ rút ra từ sáu câu đố",
+   "start": "M3 tính thời gian chạm đích mà không cần liệt kê một đường đi nào: đứng tại chỗ, nhìn một bước, viết phương trình. M1 thì biến phép đếm thành tổng của các biến 0 và 1. Có hai món ấy trong tay, bạn đủ sức giải những câu đố mà trực giác hầu như luôn đoán sai.",
+   "recall": {
+    "q": "Muốn tính xác suất “có ít nhất một lần đúng” trong $k$ lần thử độc lập thì tính gì trước?",
+    "a": "Tính xác suất sai cả $k$ lần, $(1-p)^k$, rồi lấy 1 trừ đi. Câu đố ngày sinh ngay đầu bài dùng đúng cách đếm phần bù này."
+   },
+   "end": "Bạn đã đứng vào vai người dẫn trò, và thấy kém 1% mỗi ván làm cơ hội tụt từ 50% xuống 11,9%. Phần toán tạm đủ. Giờ tới lúc chạm vào máy thật: tám GPU, một dòng lệnh, và câu hỏi nó có chạy đúng như quảng cáo không."
+  },
+  "lab-b300": {
+   "from": ["sys-accounting", "math-puzzle"],
+   "to": "pt-tensor",
+   "role": "Cài đặt, kiểm tra và đo tám GPU B300",
+   "start": "Nếu đã qua S1, bạn biết nhẩm một mô hình cần bao nhiêu byte và bao nhiêu phép tính. Phép nhẩm ấy đang thiếu nửa bên kia: máy của bạn có bao nhiêu byte, và mỗi giây làm được mấy phép tính? Bài này lấy các con số đó từ bảng thông số, rồi tự đo lại, vì con số trên giấy thường đẹp hơn con số thật.",
+   "recall": {
+    "q": "Một mô hình 7 tỉ tham số, học đầy đủ, cần khoảng bao nhiêu GB?",
+    "a": "Khoảng 112 GB, theo 16 byte mỗi tham số. Đặt con số ấy cạnh 288 GB của một B300, bạn sẽ thấy bộ nhớ lớn mua được gì."
+   },
+   "end": "Máy đã nhận đủ tám GPU và bạn có trong tay tốc độ thật do chính mình đo. Bây giờ cần học nói chuyện với nó. P1 bắt đầu bằng tensor, và giải thích vì sao có đoạn mã chỉ dùng được một phần rất nhỏ sức máy."
+  },
+  "pt-tensor": {
+   "from": ["lab-b300"],
+   "to": "pt-train",
+   "role": "Hiểu tensor và đoán trước mã nhanh hay chậm",
+   "start": "Ở G0 bạn đo được hai con số rất khác loại: số phép tính mỗi giây và số byte đọc được mỗi giây, khoảng 8 TB/s với B300. Một đoạn mã chỉ nhanh khi cả hai cùng đủ. Phép nào đụng trần bên nào trước? Muốn biết, ta phải xem một phép tính lấy bao nhiêu byte và làm gì với chúng.",
+   "recall": {
+    "q": "B300 đọc bộ nhớ khoảng 8 TB mỗi giây. Đọc hết 288 GB mất chừng bao lâu?",
+    "a": "Khoảng $0{,}036$ giây. Chia dung lượng cho băng thông như vậy là một nửa của mô hình roofline mà bạn sắp dùng."
+   },
+   "end": "Bạn đã đoán được phép nào bận tính, phép nào ngồi chờ, và tự gây ra một lỗi shape không ai báo. Tensor đã quen tay rồi. P2 ghép chúng thành thứ quan trọng nhất: năm dòng mã khiến một mô hình học được."
+  },
+  "pt-train": {
+   "from": ["pt-tensor", "g1-backprop"],
+   "to": "pt-perf",
+   "role": "Nắm vòng huấn luyện và các lỗi im lặng",
+   "start": "P1 kết lại bằng một lời dặn: shape đúng chưa chắc nghĩa đã đúng. Vòng huấn luyện cũng vậy, năm dòng chạy trơn tru chưa chắc mô hình đang học. Gradient được tính thế nào thì F5 làm bằng tay cho bạn xem. Ở đây ta hỏi chuyện khác: PyTorch cất gradient ấy ở đâu, và ai chịu trách nhiệm dọn nó đi trước batch sau?",
+   "recall": {
+    "q": "Dự đoán có shape (4, 1), nhãn có shape (4,). Trừ nhau ra shape gì?",
+    "a": "Ra (4, 4), vì broadcasting kéo giãn cả hai. Loss vẫn là một con số bình thường, nên hãy kiểm shape trước khi tin vào năm dòng của bài này."
+   },
+   "end": "Bạn đã xếp đúng năm dòng và thấy thiếu `zero_grad` thì tham số dao động mãi. Mô hình học được rồi, giờ muốn nó học nhanh. Cùng năm dòng ấy, vì sao có bản nhanh gấp nhiều lần bản khác?"
+  },
+  "pt-perf": {
+   "from": ["pt-tensor", "pt-train"],
+   "to": "pt-dist",
+   "role": "Tìm chỗ mất thời gian rồi mới tối ưu",
+   "start": "Vòng huấn luyện ở P2 đã đúng, nên từ đây mọi thay đổi phải giữ nguyên kết quả. P1 chỉ cho bạn hai trần của GPU: sức tính và băng thông. Ghép lại, ta có câu hỏi cho từng dòng trong năm dòng ấy: nó đang chạm trần nào, hay nó còn chưa kịp giao việc cho GPU?",
+   "recall": {
+    "q": "Vì sao phải gọi `synchronize` trước khi đọc đồng hồ khi đo mã GPU?",
+    "a": "Vì GPU chạy bất đồng bộ: Python đi tiếp trong khi việc chưa xong. Không chờ thì bạn đo thời gian giao việc, và mọi kết luận của bài này sẽ sai."
+   },
+   "end": "Bạn đã biết ba nơi thời gian biến mất và công cụ cho từng nơi. Một GPU giờ chạy gần hết sức. Bảy GPU còn lại vẫn ngồi chơi. P4 đưa cả tám vào cuộc, bằng cách chép mô hình ra hoặc xẻ nó ra."
+  },
+  "pt-dist": {
+   "from": ["pt-perf", "sys-accounting"],
+   "to": "n-ml",
+   "role": "Dùng cả tám GPU với DDP hoặc FSDP2",
+   "start": "P3 giúp một GPU làm việc hết sức, nhưng có giới hạn mà tối ưu mã không vượt được. S1 tính rằng học đầy đủ tốn khoảng $16N$ byte, nên mô hình 30 tỉ tham số đã cần 480 GB, vượt xa 288 GB của một chiếc B300. Thêm GPU là đường duy nhất, và cách thêm nào cũng kéo theo việc phải trao đổi dữ liệu.",
+   "recall": {
+    "q": "Autocast bf16 có làm bản gốc fp32 của tham số biến mất không?",
+    "a": "Không, bản gốc vẫn ở đó cùng trạng thái của Adam. Vì vậy phần phải chia cho tám GPU vẫn là 16 byte mỗi tham số chứ không phải 2."
+   },
+   "end": "Bạn đã chạy được tám tiến trình và biết khi nào chép, khi nào xẻ. Công cụ đã đủ. N1 quay về câu hỏi gốc: những hệ thống ta vừa tăng tốc thật ra ghép từ mấy bộ phận, và mỗi bộ phận làm gì?"
+  },
+  "n-ml": {
+   "from": ["pt-train"],
+   "to": "n-dl",
+   "role": "Bốn bộ phận chung của mọi hệ thống học máy",
+   "start": "Vòng lặp ở P2 chạy được với bất kỳ mô hình và loss nào bạn đưa vào. Tiện, nhưng cũng vì thế mà nó không nói cho bạn nên đưa gì vào. Lần này ta chọn những mô hình bé tới mức giải được bằng giấy bút, để biết trước vòng lặp phải dừng ở đâu và kiểm tra xem nó có tới đó thật không.",
+   "recall": {
+    "q": "Trong năm dòng của P2, dòng nào quyết định mô hình bị chấm điểm theo tiêu chí gì?",
+    "a": "Dòng tính loss. Trong bài này bạn sẽ thấy loss ấy từ đâu ra, và vì sao loss thấp vẫn chưa phải là một quyết định tốt."
+   },
+   "end": "Bạn đã kéo cái cổng chặn thư và thấy ngưỡng tốt nhất tùy vào giá của sai lầm. Mô hình vừa dùng chỉ kẻ được một đường thẳng. Dữ liệu cong thì sao? N2 bẻ đường thẳng ấy bằng một phép tính rất nhỏ."
+  },
+  "n-dl": {
+   "from": ["n-ml", "g1-backprop"],
+   "to": "n-moe",
+   "role": "Bẻ cong đường thẳng và đi tới Transformer",
+   "start": "Trong N1, gradient của hồi quy logistic là dữ liệu nhân với phần sai $p-y$, gọn tới mức tính tay được. Cái giá của sự gọn gàng là mô hình rất nghèo. Chồng nhiều lớp lên nhau có khá hơn không? Chưa chắc. Gradient đi qua nhiều lớp có thể tắt dần hoặc nổ tung, chuyện mà F5 mổ xẻ từng bước.",
+   "recall": {
+    "q": "Nhân một vector với ma trận $A$ rồi với ma trận $B$. Có một ma trận duy nhất làm thay cả hai không?",
+    "a": "Có, chính là $BA$. Vì vậy chồng lớp tuyến tính không thêm được sức mạnh nào, và cần thứ gì đó chen vào giữa."
+   },
+   "end": "Bạn đã dùng ba nơ-ron ReLU bẻ ra một con sóng, rồi thấy nó sập khi bỏ ReLU. Muốn khớp tốt hơn thì thêm nơ-ron, mà thêm mãi thì mỗi token đều phải trả tiền cho tất cả. MoE tìm cách có nhiều mà chỉ dùng ít."
+  },
+  "n-moe": {
+   "from": ["b-moe", "n-dl"],
+   "to": "n-diff",
+   "role": "Tự cài một lớp MoE và gỡ quá tải",
+   "start": "Mixture of Experts là một phép đổi: số phép tính đi theo số expert được chọn, còn bộ nhớ đi theo tổng số expert. B5 giải thích vì sao, và nhắc rằng router thả tự do thì dễ dồn hết việc cho vài người. Khi tự cài, chuyện dồn việc không còn là một nhận xét nữa. Nó là một mảng bị tràn, và bạn phải quyết định bỏ ai.",
+   "recall": {
+    "q": "Lớp có 32 expert cỡ bằng nhau, mỗi token chọn 4. Token ấy trả tiền tính cho mấy expert, GPU cất mấy expert?",
+    "a": "Tính 4, cất 32. Giữ hai con số tách nhau, vì phần đọc số liệu ở N3.4 sẽ thêm một expert dùng chung vào cả hai."
+   },
+   "end": "Bạn vừa làm router, và thấy gửi theo điểm cao nhất lại mất ba token. Tới đây mọi mô hình ta gặp đều đưa vào một thứ, đoán ra một thứ. N4 đổi hẳn trò chơi: bắt đầu từ nhiễu và lần dần về một bức ảnh."
+  },
+  "n-diff": {
+   "from": ["g7-diffusion", "n-dl"],
+   "to": "n-llm",
+   "role": "Dạy mạng nhỏ đi từ nhiễu về dữ liệu",
+   "start": "D1 kể rằng diffusion thay cuộc đấu của GAN bằng một bài hồi quy ổn định, và cái giá là lấy mẫu chậm. Một mạng nhỏ như ở N2 là đủ để làm bài hồi quy ấy. Vậy ta có thể tự huấn luyện trọn vẹn một mô hình, rồi đem đồng hồ ra đo xem chậm là chậm bao nhiêu và rút ngắn được tới đâu.",
+   "recall": {
+    "q": "Dự đoán bằng hồi quy với loss bình phương thì mạng học ra giá trị nào khi có nhiều đáp án khả dĩ?",
+    "a": "Trung bình của các đáp án. Hãy nhớ điều này khi tới flow matching, vì nó giải thích sao đi một bước lại rơi vào giữa."
+   },
+   "end": "Bạn đã thấy một bước Euler rơi vào khoảng trống giữa hai cụm dữ liệu, thêm bước thì về đúng chỗ. Ảnh thì gỡ nhiễu từ mọi phía cùng lúc. Văn bản lại có trước có sau, và N5 dựng mô hình viết từng token một."
+  },
+  "n-llm": {
+   "from": ["g1-block", "pt-perf"],
+   "to": "n-reason",
+   "role": "Ghép mọi mảnh thành một GPT nhỏ chạy thật",
+   "start": "Một khối Transformer gồm attention, MLP, kết nối tắt và chuẩn hóa; F7 tháo từng phần ra cho bạn xem. P3 thì chỉ cách làm nó chạy nhanh trên GPU. Bài này ghép hai nửa ấy thành một chương trình hoàn chỉnh. Khi ghép lại, lỗi hay nằm ở mối nối, chẳng hạn nhãn lệch một ô, chứ ít khi nằm trong từng mảnh.",
+   "recall": {
+    "q": "Causal mask ngăn mỗi vị trí nhìn thấy gì?",
+    "a": "Ngăn nó nhìn các token đứng sau. Nhờ vậy một lần chạy xuôi cho bạn bài tập đoán token kế tiếp ở mọi vị trí cùng lúc, mà không lộ đáp án."
+   },
+   "end": "Bạn đã có một GPT nhỏ viết được chữ, và một batch năm token để bắt bệnh nó. Nó đoán chữ giỏi, nhưng hỏi một phép nhân hai chữ số thì dễ trượt. Làm sao để mô hình biết nháp trước khi trả lời?"
+  },
+  "n-reason": {
+   "from": ["n-llm", "math-dist"],
+   "to": "fw-mldl",
+   "role": "Dùng thêm token và lượt thử để giải tốt hơn",
+   "start": "TinyGPT ở N5 dành cho mỗi token đúng một lượt chạy qua mạng, dù token ấy là dấu phẩy hay đáp số của một bài toán. Muốn nghĩ lâu hơn, cách duy nhất là viết thêm token. M1 thì gợi một ngả khác: thử nhiều lần, xác suất có ít nhất một lần đúng sẽ tăng. Bài này ghép hai ngả ấy và hỏi chúng tốn bao nhiêu.",
+   "recall": {
+    "q": "Mỗi lần thử đúng với xác suất $0{,}4$. Thử 3 lần độc lập, xác suất có ít nhất một lần đúng là bao nhiêu?",
+    "a": "$1-0{,}6^3=0{,}784$. Nhưng có câu đúng trong đống chưa phải là chọn trúng nó, nên bài này cần thêm một luật bỏ phiếu."
+   },
+   "end": "Bạn đã thấy bỏ phiếu biến 40% thành hơn 80%, và cũng thấy nó làm hỏng việc khi mô hình có một lỗi quen. Ý tưởng đã nhiều, giờ cần công cụ. FW1 vẽ bản đồ thư viện để bạn khỏi viết lại mọi thứ từ đầu."
+  },
+  "fw-mldl": {
+   "from": ["n-ml", "pt-train"],
+   "to": "fw-rl",
+   "role": "Chọn đúng thư viện và chia dữ liệu không rò rỉ",
+   "start": "Trong N1 bạn tự viết hồi quy tuyến tính và so được với nghiệm chính xác. Ngoài đời, cùng việc ấy chỉ là một dòng gọi thư viện. Đổi lại, bạn không còn thấy bên trong, kể cả lúc một bước tiền xử lý lén nhìn vào tập test. Ta cần biết thư viện nào lo việc gì, và việc nào không thư viện nào lo hộ.",
+   "recall": {
+    "q": "N1 dặn chọn ngưỡng quyết định trên tập nào, và vì sao không phải tập test?",
+    "a": "Trên validation. Dùng test để chọn thì test đã góp phần vào mô hình, và điểm test không còn là lời dự báo trung thực. Bài này gặp lại lỗi ấy ở nhiều dạng kín hơn."
+   },
+   "end": "Bạn đã tạo ra một điểm số 100% vô nghĩa rồi chia lại cho nó thành thật. Với RL thì chẳng có tập dữ liệu nào để chia, agent phải tự đi kiếm. FW2 cho bạn một cây cột trên xe đẩy để tập."
+  },
+  "fw-rl": {
+   "from": ["rl-pg", "rl-value"],
+   "to": "fw-post",
+   "role": "Chạm vào RL thật với CartPole và REINFORCE",
+   "start": "Policy gradient viết gọn trong một dòng: lấy $\\nabla\\log\\pi$ nhân với một trọng số, và R3 dẫn ra dòng ấy. Trọng số dựa vào giá trị của trạng thái, tức là tính cả phần thưởng tương lai, như ở R2. Trên giấy, mọi episode đều kết thúc gọn gàng. Trong máy, có episode bị cắt ngang giữa chừng, và phần tương lai bị mất phải xử lý thế nào?",
+   "recall": {
+    "q": "Mục tiêu một bước cho $V(s)$ gồm những gì?",
+    "a": "Phần thưởng vừa nhận cộng $\\gamma V(s')$. Lát nữa bạn sẽ phải quyết định khi nào được phép xóa số hạng thứ hai, và nhầm chỗ này thì lệch từ 10 xuống 1."
+   },
+   "end": "Bạn đã giữ cột tới bước 200 và biết vì sao hết giờ khác với thua. CartPole gọn trong một chương trình trên CPU. Với LLM, sinh câu, chấm điểm và cập nhật nằm ở ba chương trình trên tám GPU. FW3 theo dữ liệu đi qua cả ba."
+  },
+  "fw-post": {
+   "from": ["fw-rl", "pt-dist"],
+   "to": "foundations",
+   "role": "Theo dữ liệu qua một hệ thống GRPO tám GPU",
+   "start": "Vòng REINFORCE ở FW2 có đủ ba việc: chơi thử, tính advantage, cập nhật, tất cả trong vài chục dòng. Thay agent bằng một mô hình 7 tỉ tham số thì riêng việc chơi thử đã cần một máy sinh chuyên dụng. P4 cho bạn cách chia phần cập nhật ra tám GPU. Còn lại là nối hai bên mà không ghép nhầm dữ liệu.",
+   "recall": {
+    "q": "REINFORCE ở FW2 trừ đi thứ gì trước khi nhân với gradient, và để làm gì?",
+    "a": "Trừ một baseline, trung bình từ các episode trước, để bớt nhiễu. GRPO làm cùng việc ấy với điểm trung bình của nhóm câu trả lời, nên dữ liệu phải giữ đúng nhóm."
+   },
+   "end": "Bạn đã theo một token từ lúc được sinh ra tới bước cập nhật và biết bộ nhớ chia cho ai. Phần hệ thống tạm đủ. Giờ quay lại câu hỏi mà cả khóa xoay quanh: một mô hình đã đọc rất nhiều thì nên dạy tiếp bằng cách nào? Bài 1 bắt đầu từ đó."
+  }
+ },
+ "chapters": {
+  "roadmap": "Chương này chỉ có một trang, và nó trả lời câu hỏi đầu tiên của ai cũng vậy: bắt đầu ở đâu? Bạn xem bảy giai đoạn, chọn một đích, làm sáu câu chẩn đoán rồi khoanh vài bài cần học trước. Xong trang này, bạn có một đường đi vừa sức mình.",
+  "learning-science": "Hai bài trong chương xoay quanh một câu hỏi: làm sao biết mình hiểu thật? Bài HS cho bạn các việc cụ thể để làm sau khi đọc, như giảng lại, dựng lại và mổ một câu sai. Bài LS mở các nghiên cứu đứng sau những việc ấy, từ lịch ôn tới cách chấm sự tự tin, và nói rõ chỗ nào còn thiếu bằng chứng.",
+  "resources": "Chương một trang này là chỗ thử sức. Tám đề ngắn đi từ mask, attention có cache tới PPO và cách đọc kết quả thí nghiệm. Đề nào làm bạn khựng lại sẽ dẫn thẳng tới bài cần học.",
+  "sys-accounting": "Chương này trả lời một câu rất thực tế: thí nghiệm của bạn tốn bao nhiêu, và làm sao cho rẻ hơn? S1 đếm tham số, phép tính và byte. S2 làm phần sinh chữ nhanh lên, S3 chọn kiểu số, S4 chia mô hình cho nhiều GPU, S5 chia ngân sách giữa cỡ mô hình và dữ liệu. S6 khép lại bằng một lần chạy DPO trọn vẹn trên GPU.",
+  "kv-lifecycle": "Ba bài này theo chân một thứ duy nhất: phần ký ức mà mô hình giữ lại khi viết. KV1 đếm chính xác cache chứa gì sau mỗi bước. KV2 đổi nó ra byte, xếp thành trang và cho nhiều request dùng chung. KV3 hỏi câu khó nhất: khi nào phần ký ức ấy không còn đáng tin?",
+  "dpo-objective": "Chương bắt đầu từ một câu hỏi: có thể học thẳng từ các cặp so sánh, bỏ qua reward model không? DP1 suy ra công thức, DP2 xem nó đẩy mô hình đi đâu, DP3 dựng đúng bốn con số trong mã. Hai bài cuối nói về phần khó chịu: DP4 tìm những gì loss không nhìn thấy, DP5 xử lý lúc người chấm cãi nhau.",
+  "ipo-objective": "DPO tin rằng sau mỗi lựa chọn có một thang điểm ẩn. Hai bài về IPO thử bỏ niềm tin ấy. IP1 đặt mục tiêu là tỉ lệ thắng và cho thấy đối thủ là một phần của câu hỏi. IP2 biến mục tiêu đó thành một loss dùng được với từng phiếu, có mức đích rõ ràng để dừng.",
+  "simpo-objective": "Hai bài này theo một ý tưởng tiết kiệm: bỏ mô hình tham chiếu và chấm điểm theo trung bình mỗi token. SP1 dựng loss, giải thích biên cách biệt và cái giá của việc bỏ điểm neo. SP2 tính kỹ xem phép chia cho độ dài đổi thứ hạng những câu nào.",
+  "kto-objective": "Phần lớn phản hồi ngoài đời chỉ là một cú bấm thích hoặc không thích, chẳng có cặp nào để so. KT1 xây một loss học được từ những nhãn lẻ ấy, dựa vào một điểm mốc. KT2 mở bản cài đặt thật để xem điểm mốc đó được ước lượng ra sao, và lệch ở đâu.",
+  "po-loss-map": "Sau bốn họ loss, chương ngắn này giúp bạn quyết định. PO1 đặt DPO, IPO, SimPO, KTO và ORPO lên cùng một trục để so lực đẩy và điểm dừng. PO2 bỏ giả định dữ liệu đứng yên, cho mô hình tự sinh cặp mới, rồi tính xem khi nào vòng lặp ấy đi lên và khi nào nó đi xuống.",
+  "math-dist": "Bốn bài ôn phần xác suất mà cả khóa dùng tới, đi từ biết nhiều tới biết ít. M1 cho bạn những phân phối quen mặt. M2 bỏ bớt giả định mà vẫn giữ được lời bảo đảm về sai số. M3 xét những chuỗi có bước sau phụ thuộc bước trước, và M4 gom mọi kỹ thuật vào sáu câu đố.",
+  "lab-b300": "Chương thực hành này đưa bạn từ một server lạ tới lần huấn luyện trên tám GPU. G0 cài đặt và đo máy. P1 làm quen với tensor, P2 dựng vòng huấn luyện năm dòng, P3 tìm chỗ mất thời gian. P4 cho cả tám GPU cùng làm, bằng cách chép mô hình ra hoặc xẻ nó ra.",
+  "n-ml": "Sáu bài này dựng lại con đường tới LLM ngày nay, bài nào cũng có thứ để tự chạy. N1 lắp bốn bộ phận chung của học máy, N2 bẻ cong đường thẳng thành mạng nơ-ron. N3 và N4 đi vào hai thiết kế hiện đại là MoE và diffusion. N5 ghép một GPT nhỏ, và N6 dạy mô hình nháp trước khi trả lời.",
+  "fw-mldl": "Bạn đã tự viết nhiều thứ bằng tay, chương này chuyển chúng sang công cụ thật. FW1 vẽ bản đồ thư viện cho học máy và deep learning, kèm lỗi chia dữ liệu mà không thư viện nào cứu được. FW2 chạy RL trên CartPole. FW3 đi hết một vòng GRPO với máy sinh, máy chấm và máy học nằm trên tám GPU."
+ }
+}

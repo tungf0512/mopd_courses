@@ -1,0 +1,42 @@
+# mã bài | sân chơi | mục | câu dẫn
+g6-difficulty | deghep | A1.3 | Công thức vừa rồi giờ có hình. Mỗi thẻ là một yêu cầu của đề, bấm để bật hoặc tắt. Kéo chấm cam đổi năng lực mô hình, rồi xem vệt xanh, nơi nhóm 8 câu có cả đúng lẫn sai, rộng hẹp ra sao.
+g6-sampler | gianlan | A2.3 | Bộ chọn đề mới của bạn chỉ thật sự hơn baseline 1 điểm. Hãy bấm các ô để cho nó thêm lợi thế ngầm, xem báo cáo đẹp lên cỡ nào, rồi tự tay dọn phép so cho công bằng.
+g6-tokent | thutu | A3.3 | Sáu ô của một lời giải đang bị che. Thanh cam càng cao thì mô hình càng phân vân. Bấm mở từng ô và tìm xem ô nào mở ra thì các ô khác hết phân vân theo.
+g6-credit | truyvet | A4.7 | Đây là phép thử "thay một bước" làm bằng tay. Bấm một chấm tròn để quay về chỗ đó và viết nốt 8 lần. So hai cột cạnh nhau, rồi chỉ ra bước đã làm hỏng lời giải.
+g6-agent | timloi | A5.4 | Trạng thái của agent là toàn bộ những gì nó đã đọc được. Bấm vào file để gọi công cụ, xem niềm tin đổi theo từng tín hiệu, rồi thử tắt trí nhớ và gọi tiếp.
+g6-eval | tincay | A6.7 | Hãy tự rơi vào cái bẫy đầu tiên. Kéo năm cột tỉ lệ đúng sao cho trung bình vẫn là 60%, trong khi khả năng đúng cả 8 lần chạy từ gần 0 lên trên một nửa.
+ag-pomdp | timloi | AG1.5 | Lần này để ý nút Trí nhớ. Dò vài file khi nó bật, mở ván mới rồi tắt nó đi và gọi thật nhiều lần. Niềm tin cao nhất dừng ở đâu, dù bạn trả tiền cho mọi lần gọi?
+ag-environment | suabang | AG2.4 | Bạn là người dựng môi trường. Bốn câu SQL gian đang được điểm trên bảng đơn hàng hiện tại. Bấm vào bảng để đổi dữ liệu, sao cho từng câu gian lộ mặt mà câu đúng vẫn đúng.
+ag-loss-mask | matna | AG3.3 | Mỗi đoạn trong quỹ đạo do mô hình hoặc do công cụ viết. Bấm để cho một đoạn vào loss hay che nó đi, và nhìn con số phần trăm loss đang dạy mô hình bắt chước công cụ.
+ag-cold-start | tiento | AG4.5 | Đề cần 20 bước và mô hình đang trượt sạch. Kéo cờ để cho sẵn một đoạn đầu lời giải, chạy vài nhóm 8 lần, rồi rút dần phần cho sẵn mà vẫn giữ được nhóm có cả đạt lẫn trượt.
+ag-turn-credit | truyvet | AG5.4 | Critic trả lời câu "từ chỗ này thì thường được bao nhiêu". Ở đây bạn tự đo câu trả lời ấy: bấm một chấm, cho chạy nốt 8 lần, rồi lấy hiệu hai chấm liền nhau để chấm công cho lượt ở giữa.
+ag-compaction | nennho | AG6.5 | Ngữ cảnh sắp đầy và bạn phải viết ghi chú bàn giao cho chính mình. Chỉ có vài chỗ trống. Bấm chọn điều cần giữ, rồi chạy tiếp để xem điều bạn bỏ sót khiến agent mất gì.
+ag-async | dieudo | AG7.3 | Bốn máy sinh, mỗi việc dài ngắn khác nhau. Bấm Chạy, giao việc cho máy vừa rảnh, và bấm Học khi kho đủ bốn quỹ đạo. Cố giữ máy bận, rồi xem quỹ đạo tới tay bạn đã cũ mấy phiên bản.
+ag-reward-hacking | vahong | AG8.4 | Coi bộ lọc là bộ chấm của agent. Lời giải gian chỉ chiếm 2% nhưng lần nào cũng qua. Cho học vài chục vòng để thấy nó lan, rồi kéo núm của nó xuống và tìm mức đủ để gian lận hết lời.
+ag-trajectory-audit | docnhat | AG9.4 | Bạn chỉ đủ sức đọc 8 trong 40 quỹ đạo, mà năm cái có vấn đề. Thử bấm bừa vài ô trước. Sau đó bật độ dài và cờ lỗi, rồi chọn lại xem bắt được thêm mấy cái.
+ag-difficulty-dials | deghep | AG10.4 | Đề đang có đúng một cái bẫy. Kéo năng lực mô hình để thấy vách đá, rồi tắt bẫy và bật dần các yêu cầu vừa sức cho tới khi phần lớn nhóm đạt từ 1 tới 3 lần trong 8.
+ag-env-factory | nhanpr | AG11.4 | Tới phiên bạn trực ở khâu nhận hàng. So kết quả test trước và sau bản vá, bấm Chạy lại khi nghi có test chập chờn, rồi quyết định nhận hay loại từng pull request.
+ag-decoupled-async | dieudo | AG12.6 | Chơi lại trò điều phối, lần này để mắt tới một máy đang ôm việc dài. Trong lúc nó viết, bạn cứ cho học tiếp. Khi quỹ đạo ấy vào kho, đếm xem nó cũ hơn các quỹ đạo ngắn bao nhiêu bản.
+ag-lean | mucno | AG13.4 | Tự chứng minh $x\sin x$ dương khi $x$ nằm giữa 0 và $\pi$. Bấm từng tactic để gạch bớt mục tiêu, xem kernel từ chối bước sai. Làm xong thì thử tìm cách qua mặt bộ chấm lỏng.
+rsi-foundations | congduyet | SI1.4 | Bạn đứng đúng chỗ cái cổng trong ví dụ. Mười đề xuất, sáu cái thật ra có hại, và phép đo nào cũng nhiễu. Đo thêm, nhận hoặc bỏ, rồi cuối đợt so điểm bạn tưởng với điểm thật.
+rsi-self-training | vahong | SI2.4 | Ba loại lời giải đi qua bộ lọc: đúng, sai ngẫu nhiên, và một lối khai thác lần nào cũng lọt. Bấm học từng vòng, đoán trước vòng nào lối khai thác vượt lên, rồi thử vá bộ lọc.
+rsi-model-collapse | photocopy | SI3.6 | Kho chỉ có 24 mẫu và cứ thế photocopy qua từng thế hệ. Cho chạy tới khi một loài hiếm biến mất. Sau đó bấm khóa vài ô dữ liệu thật và tìm số ô ít nhất đủ giữ cả năm loài.
+rsi-self-proposing | rade | SI4.4 | Vào vai người ra đề và đi kiếm thưởng. Kéo chấm cam để chọn độ khó, đổi số lần thử xem đỉnh dời đi đâu, rồi thử bán một đề hỏng xem có ai phát hiện không.
+rsi-code-evolution | congduyet | SI5.4 | Lần này hãy cố tình mắc bẫy trước: đo mỗi bản sửa một lần rồi nhận mọi bản có điểm dương. Xem khoảng cách giữa điểm bạn tưởng và điểm thật, sau đó mở đợt mới và dùng lần đo thêm cho khôn.
+rsi-dynamics | bungno | SI6.7 | Kéo chấm tím để đường cam đi qua cả ba số đo, một lần với phản hồi dương, một lần với phản hồi âm. Sau đó đóng băng đầu vào và xem cái cần ấy hãm được thế giới nào.
+rsi-audit | gianlan | SI7.2 | Người cải tiến mới chỉ giỏi hơn người cũ 1 điểm. Bấm các ô để cho nó xuất phát từ bản tốt hơn, nhiều lượt chạy hơn, và nhìn khoảng cách phình ra. Rồi trả hai bên về cùng vạch xuất phát.
+df-transport | dongcat | DF1.4 | Giờ bạn là người viết bản chỉ dẫn. Kéo năm chấm cam để định vận tốc ở năm chỗ, và nắn đám cát hình chuông về quanh số 2. Mọi hạt cát đều đọc chung bản chỉ dẫn ấy.
+df-ddpm | anhnhieu | DF2.2 | Nhảy thẳng tới mức nhiễu nào cũng được, nên cứ kéo núm. Bên trái là ảnh đã phá, bên phải là ảnh gốc mà máy đoán. Bấm chọn hình bạn nghĩ là đúng khi tín hiệu chỉ còn chưa tới 20%.
+df-score | doangoc | DF3.4 | Kéo chấm xanh dọc trục và đổi mức nhiễu, mũi tên sẽ chỉ về nơi máy đoán là điểm gốc. Sau đó cho cụm phải chỉ còn 10% rồi đi tìm chỗ mà mũi tên không hề hay biết.
+df-sde-ode | daylech | DF4.4 | Bấm Chạy, rồi đẩy cả đám điểm lệch đi đúng lúc bạn muốn. Làm với ODE trước, sau đó đổi sang SDE. Lỗi xảy ra lúc nào thì nhiễu mới kịp xóa, lúc nào thì không?
+df-flow-matching | noicap | DF5.6 | Cách ghép cặp nằm trong tay bạn. Bấm hai điểm bên phải để đổi dây cho nhau, và xem đường cam mà mạng học được cong hay thẳng khi số chỗ cắt nhau thay đổi.
+df-solver-straight | datbuoc | DF6.4 | Bắt đầu với một bước, mọi hạt đều rơi vào 0. Thêm một mốc, kéo nó tới chỗ đáng tiền nhất. Cuối cùng bấm Reflow và xem vì sao một bước lại đủ.
+df-guidance | cuaso | DF7.5 | Kéo núm tím để đẩy mạnh dần và nhìn đám mẫu co lại. Sau đó kéo hai núm cam thu hẹp quãng được đẩy: tìm một quãng ngắn mà không mẫu nào sai lớp, độ đa dạng vẫn gần như cũ.
+df-distill | hieuscore | DF8.6 | Mỗi chấm cam đi theo hiệu hai score. Thả cụm cam sát một đỉnh với nhiễu nhỏ để thấy nó kẹt, rồi chỉ tăng mức nhiễu, không kéo cụm, xem đỉnh bên kia có gọi được nó sang không.
+df-rl | bontao | DF9.4 | Phần thưởng là đúng bốn quả táo. Bấm Vẽ rồi bấm Học, xem tỉ lệ vẽ đúng có nhích lên không. Nhớ thử kéo phần nhiễu tính được xác suất về 0 rồi học lại lần nữa.
+g7-diffusion | anhnhieu | D1.5 | Kéo núm về phía nhiễu và nhìn ảnh bên phải: lúc còn tín hiệu máy đoán ra hình rõ, lúc gần hết tín hiệu nó chỉ còn đưa ra trung bình của bốn hình. Tìm xem ranh giới nằm ở đâu.
+g7-masked | thutu | D2.5 | Bộ lấy mẫu là bạn. Thử để máy luôn mở ô chắc nhất trước, rồi che lại hết và tự mở theo thứ tự khác. Cùng một mô hình, chỗ phải quyết định lại rơi vào ô khác.
+g7-dllm | molop | D3.1 | Đây là lợi thế sinh song song, và cái giá đi kèm. Chọn cả sáu ô rồi mở một lượt, xem câu có ăn khớp không. Nếu hỏng, bấm vào một ô đã mở để che lại và đoán lần nữa.
+g7-flextrap | thutu | D4.3 | Bấm "Mở ô chắc nhất" cho tới hết và để ý ô "cách giải" được mở thứ mấy. Sau đó che lại, tự mở từ trái sang phải như JustGRPO, rồi so xem lần nào quyết định nằm ở cách giải.
+d-masked-sampling | molop | D6.5 | Có hai cặp ô phụ thuộc hoàn toàn vào nhau. Mở chúng cùng lượt cho tới khi được một câu hỏng, che lại đúng chỗ để sửa. Rồi lấy câu mới và tìm cách mở xong trong 2 lượt mà không cần sửa.
+g7-capstone | gianlan | D5.2 | Trước khi tin kết quả của mình, hãy tập làm người gian. Ý tưởng trong trò này chỉ hơn baseline 1 điểm. Bấm thêm lợi thế ngầm cho tới khi nó "thắng" 20 điểm, rồi tự dọn lại từng thứ một.

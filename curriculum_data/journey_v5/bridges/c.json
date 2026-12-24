@@ -1,0 +1,621 @@
+{
+ "lessons": {
+  "sd-sequences": {
+   "from": [
+    "g1-sampling",
+    "mt-evaluation"
+   ],
+   "to": "sd-categorical",
+   "role": "Tính xác suất của cả câu, kể cả bước dừng",
+   "start": "MT6 nhắc bạn hỏi kỹ xem một con số đang đo cái gì. Giờ ta hỏi điều đó với xác suất của một câu. F8 đã cho bạn xác suất của từng token kế tiếp. Một câu trả lời thì có hàng trăm token, và nó còn phải kết thúc ở đâu đó. Ta sẽ nhân dọc theo cả đường đi, và cẩn thận nhất ở bước cuối.",
+   "recall": {
+    "q": "Lúc huấn luyện, phần đầu câu mà mô hình đọc do ai viết? Còn lúc sinh thì sao?",
+    "a": "Lúc huấn luyện lấy từ dữ liệu. Lúc sinh thì chính mô hình viết, nên mỗi token đã chọn làm đổi mọi bước sau."
+   },
+   "end": "Bạn đã tính được xác suất cho cả cây khả năng. Còn đi trên cây ấy thì mỗi ngã rẽ phải có ai đó tung xúc xắc. SD2 mở đúng một lần tung ra xem máy làm gì bên trong."
+  },
+  "sd-categorical": {
+   "from": [
+    "sd-sequences"
+   ],
+   "to": "sd-transforms",
+   "role": "Biến một số ngẫu nhiên thành token đúng tỉ lệ",
+   "start": "Trong cây của SD1, sau chữ A mô hình đi tiếp hay dừng đều có sẵn xác suất. Ta đã nhân các xác suất ấy rất kỹ mà bỏ qua một chuyện: ai quyết định rẽ nhánh nào? Bài này đứng lại ở một ngã rẽ duy nhất và làm công việc của bộ lấy mẫu bằng tay.",
+   "recall": {
+    "q": "Vì sao câu \"chỉ có đúng chữ A\" hiếm hơn \"bắt đầu bằng A\"?",
+    "a": "Vì nó phải nhân thêm xác suất dừng ngay sau A. Trong ví dụ của SD1, $0{,}6$ tụt xuống còn $0{,}24$."
+   },
+   "end": "Giờ có một phân phối trong tay là bạn bốc được token, bằng phi tiêu hay bằng cuộc đua. Nhưng thứ ta bốc trong thực tế ít khi là phân phối gốc của mô hình. SD3 cho bạn cầm các nút vặn đứng chen ở giữa."
+  },
+  "sd-transforms": {
+   "from": [
+    "sd-categorical"
+   ],
+   "to": "sd-search",
+   "role": "Nắn phân phối bằng temperature, top-k, top-p đúng thứ tự",
+   "start": "Cả hai cách gieo ở SD2, ném phi tiêu và chạy đua, đều chỉ nhận một phân phối rồi làm theo. Chúng không hỏi phân phối ấy có hợp lý không. Mà một token có xác suất một phần nghìn vẫn hay lọt vào khi câu dài cả nghìn token. Muốn chặn nó, ta phải sửa phân phối trước lúc gieo.",
+   "recall": {
+    "q": "Hai bộ lấy mẫu đều đúng, cùng seed, vì sao vẫn ra hai token khác nhau?",
+    "a": "Chúng dùng số ngẫu nhiên theo cách khác nhau. Bộ ném phi tiêu dùng một số mỗi bước, bộ chạy đua dùng mỗi token một số."
+   },
+   "end": "Ta đã biết cắt, nắn và chia lại một phân phối. Mọi việc ấy vẫn để dành phần cuối cho may rủi. SD4 bỏ hẳn xúc xắc và hỏi: nếu chỉ muốn câu có điểm cao nhất thì đi tìm thế nào?"
+  },
+  "sd-search": {
+   "from": [
+    "sd-transforms",
+    "sd-sequences"
+   ],
+   "to": "sd-constraints",
+   "role": "Tìm chuỗi điểm cao nhất và thấy greedy bỏ sót gì",
+   "start": "Ở SD3 có một chi tiết dễ lướt qua: \"temperature 0\" là một nhánh mã riêng, luôn lấy token đứng đầu. Nghe như cách chắc ăn nhất để được câu tốt nhất. Nhưng SD1 dạy rằng xác suất của câu là một tích nhiều bước, và bước đầu đẹp có thể dẫn vào một ngõ xấu. Ta sẽ thử trên một cây đủ nhỏ để đếm hết.",
+   "recall": {
+    "q": "Áp top-k rồi top-p, hay top-p rồi top-k, có cho cùng kết quả không?",
+    "a": "Không nhất thiết. Bước đầu chia lại xác suất nên bước sau nhìn thấy những con số khác và có thể giữ một tập token khác."
+   },
+   "end": "Beam search giữ nhiều nhánh nên ít bị lừa hơn greedy, đổi lại phải mang cả hành trang cho từng nhánh. Hành trang ấy còn nặng thêm khi câu phải tuân theo luật, như ngoặc mở thì phải đóng. Đó là việc của SD5."
+  },
+  "sd-constraints": {
+   "from": [
+    "sd-search",
+    "sd-transforms"
+   ],
+   "to": "sd-decisions",
+   "role": "Ép câu trả lời theo luật và biết cái giá",
+   "start": "Beam search ở SD4 có thể đánh rơi một chuỗi tốt chỉ vì nó trông xấu ở giữa đường. Với câu phải đúng cú pháp, chuyện tương tự xảy ra theo cách khó chịu hơn: từng bước đều hợp lệ, vậy mà tới cuối không còn đường nào để viết xong. Ta sẽ xem luật nhìn được bao xa.",
+   "recall": {
+    "q": "Trong cây của SD4, vì sao greedy không tìm được câu có xác suất cao nhất?",
+    "a": "Nó chọn nhánh A vì $0{,}6$ lớn hơn $0{,}4$. Sau A xác suất chia gần đôi, còn sau B có một nhánh $0{,}99$, nên cả câu qua B cao hơn."
+   },
+   "end": "Luật giúp câu đúng hình dạng, còn nội dung đúng hay sai thì luật chịu. Muốn tăng cơ hội đúng, có một cách rất thẳng: hỏi mô hình nhiều lần. SD6 bàn chuyện khó tiếp theo, là chọn câu nào trong số đó."
+  },
+  "sd-decisions": {
+   "from": [
+    "sd-search",
+    "sd-constraints"
+   ],
+   "to": "sd-speculation",
+   "role": "Chọn một câu trả lời từ nhiều lần sinh",
+   "start": "Cuối SD4 có một câu hỏi bỏ ngỏ: đề toán có nhiều lời giải cùng ra một đáp số, vậy lời giải có xác suất cao nhất có chắc cho đáp số đáng tin nhất? Còn JSON của SD5 đúng cú pháp vẫn có thể ghi sai tuổi. Cả hai đều cần thêm một người đứng ở cuối để chọn. Ta lần lượt thử ba kiểu người chọn.",
+   "recall": {
+    "q": "Một chuỗi luôn hợp lệ ở từng bước có bảo đảm viết xong được một câu hợp lệ không?",
+    "a": "Không. Nó có thể đi vào ngõ cụt, hoặc hết ngân sách khi ngoặc còn đang mở."
+   },
+   "end": "Hỏi nhiều lần giúp chọn khéo hơn, nhưng mỗi lần hỏi là một lần trả tiền. SD7 tìm cách làm cho mỗi câu ra nhanh hơn, mà phân phối của mô hình lớn vẫn giữ nguyên từng li."
+  },
+  "sd-speculation": {
+   "from": [
+    "sd-categorical",
+    "sd-decisions"
+   ],
+   "to": "sd-protocol",
+   "role": "Dùng mô hình nháp để sinh nhanh, giữ đúng phân phối",
+   "start": "Bỏ phiếu ở SD6 cần nhiều lần sinh, và mô hình lớn thì viết từng token một rất chậm. Ta muốn nhờ một mô hình nhỏ viết hộ. Từ SD2 bạn biết hai cách gieo khác nhau vẫn có thể cho cùng một phân phối. Vậy cũng có thể có một cách gieo mượn bản nháp của người khác mà kết quả vẫn đúng luật của mô hình lớn.",
+   "recall": {
+    "q": "Mỗi lần hỏi, mô hình đúng với xác suất $0{,}4$ và chỉ có một đáp án sai phổ biến. Tăng số phiếu có giúp không?",
+    "a": "Không, còn hại. Bỏ phiếu bám vào đáp án phổ biến nhất, nên càng nhiều phiếu càng chắc chắn chọn đáp án sai."
+   },
+   "end": "Tới đây mỗi token có thể đã đi qua nhiều tay: nháp, nhận, bù, cắt, phạt. Khi mở lại log sau vài tháng, con số logprob trong đó thuộc về ai? SD8 giúp bạn ghi cho rõ."
+  },
+  "sd-protocol": {
+   "from": [
+    "sd-speculation",
+    "sd-transforms"
+   ],
+   "to": "sd-refinement",
+   "role": "Ghi đúng log-xác suất và đủ thông tin để chạy lại",
+   "start": "SD7 có hai phân phối $P$ và $Q$ cho cùng một token, và ta phải chia số này cho số kia thật đúng. SD3 thì cắt bớt token rồi chia lại xác suất. Chỉ cần ghi nhầm con số trước khi cắt thay cho con số sau khi cắt, mọi phép tính về sau đều lệch. Bài này đi qua từng con số có thể nằm trong một dòng log.",
+   "recall": {
+    "q": "Trong speculative sampling, một token nháp được nhận với xác suất bao nhiêu?",
+    "a": "$\\min(1,Q/P)$, với $P$ là phân phối nháp và $Q$ là phân phối đích. Bị từ chối thì bốc bù từ phần $Q$ còn thiếu."
+   },
+   "end": "Bạn đã có quy ước để đọc lại một mẫu và một con số đánh giá. Ta dùng ngay chúng cho một câu hỏi ai cũng từng thử: bảo mô hình kiểm tra lại bài của nó thì điểm lên hay xuống?"
+  },
+  "sd-refinement": {
+   "from": [
+    "sd-decisions",
+    "sd-protocol"
+   ],
+   "to": "lm-corpus",
+   "role": "Dùng hai con số để quyết định có nên tự sửa",
+   "start": "Từ đầu nhánh SD, mỗi câu trả lời sinh ra một lần rồi thôi, và SD6 chọn giữa các câu độc lập với nhau. Tự sửa thì khác: vòng sau đọc bài của vòng trước rồi viết đè lên. Bài đúng cũng bị đem ra sửa. Muốn biết lời hay lỗ, ta phải đếm riêng hai chiều đổi.",
+   "recall": {
+    "q": "Best-of-N có thể đạt tới mức nào, và ai quyết định nó tới gần mức ấy hay không?",
+    "a": "Mức trần là xác suất có ít nhất một câu đúng trong $N$ câu. Tới gần được bao nhiêu là do người chấm có nhận ra câu đúng hay không."
+   },
+   "end": "Khép nhánh sinh văn bản, bạn đã biết cách rút chữ ra khỏi một mô hình có sẵn. Mô hình ấy đoán token giỏi như vậy là nhờ đọc rất nhiều. Đọc cái gì, và đọc theo tỉ lệ nào? LM1 mở kho dữ liệu ra xem."
+  },
+  "lm-corpus": {
+   "from": [
+    "g1-sampling",
+    "mt-data-mixtures"
+   ],
+   "to": "lm-likelihood-eval",
+   "role": "Theo một tài liệu từ web tới token được chấm",
+   "start": "Mục F8.4 kể bốn bước đưa một đống tài liệu thành một batch và dặn rằng bước nào cũng có thể lặng lẽ đổi bài học. MT2 hỏi thêm: \"một nửa\" là một nửa của cái gì? Giờ ta đi chậm từ trang web thô, đếm lại sau mỗi khâu, để thấy con số một nửa biến dạng ở đâu.",
+   "recall": {
+    "q": "Khối dài $T$ token có luôn cho $T$ câu hỏi đoán token kế tiếp không?",
+    "a": "Không. Nếu dịch nhãn trong khối thì token cuối không còn đích, và mặt nạ hay ranh giới tài liệu có thể bỏ thêm vài vị trí."
+   },
+   "end": "Dữ liệu đã sẵn sàng và bạn biết chính xác token nào được chấm. Mô hình học xong thì ta lấy văn bản lạ ra thử. LM2 cho thấy ngay cả phép thử đơn giản nhất cũng có ba chỗ dễ đếm sai."
+  },
+  "lm-likelihood-eval": {
+   "from": [
+    "lm-corpus",
+    "it-sequences"
+   ],
+   "to": "lm-training-dynamics",
+   "role": "Tính perplexity đúng cách gộp, cửa sổ và đơn vị",
+   "start": "LM1 cho ta thói quen đếm tại nơi tính loss, vì đếm tài liệu và đếm token ra hai câu chuyện khác nhau. Phép đo cũng vướng đúng chỗ ấy. Lần này thứ dễ bị đếm sai là văn bản giữ riêng: một token có thể bị chấm hai lần, hoặc không lần nào, chỉ vì cách ta cắt cửa sổ.",
+   "recall": {
+    "q": "Bốc đều hai nguồn, tài liệu nguồn A dài 100 token, nguồn B dài 400. B chiếm bao nhiêu phần token?",
+    "a": "Bốn phần năm, tức 80%. Cứ mỗi 100 token của A lại có 400 token của B."
+   },
+   "end": "Giờ con số trên tập giữ riêng đã đáng tin, ta quay lại nhìn đường loss trong lúc huấn luyện. Nó đi ngang rồi bỗng tụt, có khi nhảy vọt lúc nửa đêm. LM3 giải thích bằng một mô hình chỉ có một chiều."
+  },
+  "lm-training-dynamics": {
+   "from": [
+    "opt-training-step",
+    "lm-likelihood-eval"
+   ],
+   "to": "lm-objective-variants",
+   "role": "Hiểu lịch learning rate và giới hạn của batch lớn",
+   "start": "OP3 theo dấu một bước cập nhật xem gradient nào thật sự tới được optimizer. Pretraining là hàng trăm nghìn bước như thế nối nhau, và một bước tốt lúc đầu chưa chắc tốt lúc cuối. Ta sẽ giữ mọi thứ khác đứng yên, chỉ nghĩ về độ dài bước và lượng nhiễu trong mỗi batch.",
+   "recall": {
+    "q": "Hai tài liệu dài bằng nhau có perplexity 2 và 32. Gộp lại được bao nhiêu?",
+    "a": "8. Perplexity là mũ của loss trung bình, nên phải lấy trung bình trên thang log: 1 bit và 5 bit cho 3 bit."
+   },
+   "end": "Bạn đã biết lái một lần chạy và biết giữ hiện trường khi loss nhảy vọt. Từ đầu tới giờ câu hỏi dành cho mô hình vẫn là đoán token kế tiếp. LM4 thử đổi chính câu hỏi ấy, mà gần như không động vào kiến trúc."
+  },
+  "lm-objective-variants": {
+   "from": [
+    "lm-training-dynamics",
+    "sd-speculation"
+   ],
+   "to": "b-linalg",
+   "role": "Dạy mô hình điền giữa và đoán xa hơn",
+   "start": "LM1 tới LM3 đều nhận một điều là hiển nhiên: đọc từ trái sang và đoán đúng một token kế tiếp. Hãy nhớ lại SD7, nơi ta cần ai đó viết nháp vài token để mô hình lớn duyệt. Nếu lúc pretraining đã tập đoán xa hơn một bước, mô hình có thể tự viết nháp cho chính nó. Bài này xét ý ấy cùng một cách xếp lại tài liệu.",
+   "recall": {
+    "q": "Vì sao lịch learning rate thường giảm dần về cuối?",
+    "a": "Bước dài đi nhanh lúc đầu nhưng để lại độ rung lớn quanh đáy vì gradient có nhiễu. Hạ bước xuống thì độ rung nhỏ lại và loss tụt thêm."
+   },
+   "end": "Khép lại phần pretraining, bạn đã gặp ma trận ở khắp nơi mà ta cứ dùng nó như một chiếc hộp đen. Vài bài tới mở hộp ra. B1 bắt đầu bằng hình vẽ, không cần chứng minh."
+  },
+  "b-linalg": {
+   "from": [
+    "g1-block",
+    "lm-objective-variants"
+   ],
+   "to": "la-spaces",
+   "role": "Nhìn ma trận như phép biến đổi, không phải bảng số",
+   "start": "LM4 gắn thêm vài đầu phụ lên trạng thái $h_t$ để đoán xa hơn. Còn ở F7, mỗi token đi qua khối Transformer là đi qua hết phép nhân ma trận này tới phép nhân khác. Ta đã viết các phép nhân ấy rất nhiều lần mà chưa hỏi một vector bị làm gì khi đi qua. Giờ ta vẽ nó ra trên mặt phẳng.",
+   "recall": {
+    "q": "FIM làm cách nào để mô hình chỉ đọc bên trái vẫn dùng được phần phía dưới con trỏ?",
+    "a": "Cắt tài liệu thành ba đoạn rồi đổi thứ tự, đặt đoạn cuối lên trước đoạn giữa. Mô hình giữ nguyên, chỉ có dữ liệu được xếp lại."
+   },
+   "end": "Bạn đã thấy một ma trận có thể xoay, kéo và làm bẹp mặt phẳng. Khi nó làm bẹp, có những đầu vào khác nhau rơi vào cùng một chỗ. LA1 hỏi cho kỹ: chính xác thì ta mất gì và còn lại gì?"
+  },
+  "la-spaces": {
+   "from": [
+    "b-linalg"
+   ],
+   "to": "la-projection",
+   "role": "Tìm xem ma trận tạo ra và làm mất những hướng nào",
+   "start": "B1 đếm số hướng thật sự của một ma trận và gọi nó là hạng. Con số ấy nói có bao nhiêu hướng sống sót, chưa nói đó là những hướng nào, và những hướng còn lại biến đi đâu. Ta đi tìm cả hai nhóm bằng một ma trận hai hàng ba cột.",
+   "recall": {
+    "q": "Ma trận $1000\\times1000$ có một triệu con số. Vì sao hạng của nó vẫn có thể rất nhỏ?",
+    "a": "Vì các cột có thể chỉ là cách pha trộn của vài hướng. Hạng đếm hướng độc lập, không đếm con số."
+   },
+   "end": "Có ba tình huống: đúng một nghiệm, vô số nghiệm, hoặc không có nghiệm nào. Hai cái đầu bạn đã xử lý được. LA2 nhận cái thứ ba, khi đích nằm ngoài tầm với và ta chỉ còn cách đứng thật gần nó."
+  },
+  "la-projection": {
+   "from": [
+    "la-spaces",
+    "b-linalg"
+   ],
+   "to": "la-spectrum",
+   "role": "Tìm điểm gần đích nhất khi hệ vô nghiệm",
+   "start": "Trong LA1, đích $b$ phải nằm trong không gian cột thì hệ mới có nghiệm. Dữ liệu đo ngoài đời hiếm khi ngoan như vậy: chỉ một chút nhiễu là đích bật ra ngoài. Cuối B1 bạn đã chiếu $(2,0)$ lên một đường thẳng. Ta làm lại đúng việc đó, với nhiều cột hơn và lý do rõ hơn.",
+   "recall": {
+    "q": "Hệ $x_1+2x_2=3$, $x_3=4$ có bao nhiêu nghiệm, và vì sao?",
+    "a": "Vô số. Hướng $(-2,1,0)$ đi vào ma trận thì ra 0, nên cộng nó bao nhiêu lần vào nghiệm cũng vẫn là nghiệm."
+   },
+   "end": "Có một chuyện khó chịu còn treo lại: hai cột gần giống nhau làm hệ số nhảy loạn, dù dự đoán vẫn tốt. Bao giờ thì một bài toán nhạy như thế? LA3 đo độ nhạy ấy bằng một con số."
+  },
+  "la-spectrum": {
+   "from": [
+    "la-projection",
+    "b-linalg"
+   ],
+   "to": "b-token",
+   "role": "Đo từng hướng mạnh yếu và độ nhạy của bài toán",
+   "start": "Ví dụ cuối LA2 có hai đặc trưng gần như giống hệt nhau. Nhích một nhãn từ $2{,}01$ lên $2{,}02$ mà hệ số nhảy từ $(1,1)$ sang $(0,2)$. Phép chiếu cho biết đáp án tốt nhất ở đâu, còn vì sao nó dễ lung lay thì chưa. Lý do nằm ở một hướng mà ma trận kéo rất yếu, nên ta đi đo lực kéo theo từng hướng.",
+   "recall": {
+    "q": "Phần dư ở lời giải least squares vuông góc với cái gì, và nếu chưa vuông góc thì sao?",
+    "a": "Với mọi cột của $A$. Nếu còn nghiêng về một cột thì nhích hệ số của cột ấy là dự đoán gần đích hơn."
+   },
+   "end": "Bạn đã có đủ hình học để đọc hầu hết ma trận trong khóa này. Ma trận tiếp theo rất đặc biệt: mỗi hàng của nó là một mảnh chữ. Trước khi nhìn vào nó, B2 cho bạn thấy chữ bị cắt thành mảnh ra sao."
+  },
+  "b-token": {
+   "from": [
+    "g1-sampling",
+    "b-linalg"
+   ],
+   "to": "tk-text",
+   "role": "Theo văn bản từ chữ thành mã rồi thành vector",
+   "start": "F8 dạy mô hình đoán token kế tiếp, và ta cứ nói \"token\" như thể ai cũng biết nó là gì. B1 thì cho ta phép tính trên vector. Giữa hai bài ấy thiếu một khúc: chữ bạn gõ vào biến thành con số bằng cách nào, và con số ấy lấy vector ở đâu ra?",
+   "recall": {
+    "q": "Tích vô hướng của hai vector lớn thì có chắc chúng cùng hướng không?",
+    "a": "Chưa chắc. Tích vô hướng trộn cả độ dài. Muốn chỉ xét hướng thì dùng cosine, và cả hai vector phải khác 0."
+   },
+   "end": "Đây là bức tranh toàn cảnh, vẽ khá nhanh. Có một câu hỏi tưởng trẻ con mà ta chưa trả lời: chữ \"ắ\" dài bao nhiêu? TK1 đếm nó từng byte và gặp một bất ngờ."
+  },
+  "tk-text": {
+   "from": [
+    "b-token"
+   ],
+   "to": "tk-bpe",
+   "role": "Soi văn bản ở tầng Unicode, byte và chuẩn hóa",
+   "start": "B2 kết luận rằng bắt đầu từ byte thì văn bản nào cũng viết được. Ta giữ câu ấy và hỏi một câu khó chịu: hai người gõ cùng một chữ tiếng Việt, liệu có ra cùng một dãy byte? Nếu không, tokenizer nhận được hai thứ khác nhau trước cả khi nó bắt đầu làm việc.",
+   "recall": {
+    "q": "Hai mô hình có từ điển cùng cỡ. Trừ logit của chúng theo từng ID được không?",
+    "a": "Chưa được. ID chỉ là số thứ tự trong một cuốn từ điển cụ thể. Cùng một số có thể trỏ tới hai mảnh chữ khác nhau."
+   },
+   "end": "Bạn đã cầm trong tay một dãy byte sạch và biết nó từ đâu ra. Để từng byte rời rạc thì câu dài quá. TK2 cho bạn tự tay ghép chúng thành những mảnh lớn hơn, và chọn cặp nào trước là cả một câu chuyện."
+  },
+  "tk-bpe": {
+   "from": [
+    "tk-text",
+    "b-token"
+   ],
+   "to": "tk-unigram",
+   "role": "Học thứ tự gộp rồi dùng lại đúng thứ tự ấy",
+   "start": "TK1 dừng ở 256 giá trị byte: viết được mọi thứ, nhưng một chữ \"ắ\" đã ngốn ba tới năm ô. B2 có nói thoáng qua cách rút gọn, là gộp cặp hay gặp. Câu ấy giấu hai công việc khác hẳn nhau, một việc làm một lần trên kho chữ, một việc làm mỗi khi có câu mới. Ta tách chúng ra và tính tay từng việc.",
+   "recall": {
+    "q": "Vì sao một token lẻ khi in ra màn hình có thể thành ký tự lạ?",
+    "a": "Vì ranh giới token có thể cắt giữa các byte của một ký tự. Phải ghép đủ byte thì mới giải mã được."
+   },
+   "end": "BPE đi theo một danh sách ưu tiên nên câu nào cũng có đúng một cách cắt. Vậy còn những cách cắt khác, cũng ghép lại thành đúng chữ ấy, thì sao? TK3 cho mỗi cách một trọng số rồi xem ta được gì."
+  },
+  "tk-unigram": {
+   "from": [
+    "tk-bpe"
+   ],
+   "to": "em-lookup",
+   "role": "Cân mọi cách cắt, chọn một hay cộng tất cả",
+   "start": "Trong TK2, có sẵn mảnh \"abc\" mà chuỗi \"abcd\" vẫn có thể bị cắt kiểu khác, vì thứ tự gộp quyết định tất cả. Không ai hỏi cách cắt nào hợp lý hơn. Bài này bỏ danh sách ưu tiên đi, đặt cho mỗi mảnh một xác suất, rồi để mọi cách cắt cùng lên bàn cân.",
+   "recall": {
+    "q": "Khi mã hóa một câu mới, BPE có đếm lại cặp nào nhiều nhất trong câu ấy không?",
+    "a": "Không. Nó dùng lại thứ tự gộp đã học từ kho chữ, cặp nào được học trước thì gộp trước."
+   },
+   "end": "Dù cắt bằng cách nào, cuối cùng ta cũng có một dãy ID. Mỗi ID trỏ tới một hàng trong một bảng rất lớn, và bảng ấy phải học. EM1 lần theo gradient để xem hàng nào nhúc nhích, hàng nào đứng yên."
+  },
+  "em-lookup": {
+   "from": [
+    "b-token",
+    "tk-unigram"
+   ],
+   "to": "em-objectives",
+   "role": "Lần xem gradient chạm vào hàng nào của bảng",
+   "start": "Ba bài TK cho ta một dãy ID, nhưng ID chỉ là số báo danh. B2 đã kể rằng mỗi số ấy lấy ra một hàng trong bảng embedding, rồi dừng ở đó. Còn một nửa câu chuyện: khi loss được tính xong, tín hiệu sửa sai quay về bảng bằng đường nào, và chạm vào những hàng nào?",
+   "recall": {
+    "q": "Chuỗi \"ab\" cắt được hai cách, trọng số $0{,}10$ và $0{,}2025$. Viterbi trả về gì, evidence bằng bao nhiêu?",
+    "a": "Viterbi trả về cách có trọng số $0{,}2025$. Evidence cộng cả hai cách, được $0{,}3025$."
+   },
+   "end": "Giờ bạn chỉ được đúng những hàng sẽ di chuyển sau một bước học. Chúng di chuyển về đâu thì chưa ai nói. EM2 đặt loss vào vị trí cầm lái và xem hai từ trái nghĩa bị kéo tới sát nhau."
+  },
+  "em-objectives": {
+   "from": [
+    "em-lookup"
+   ],
+   "to": "em-sentence",
+   "role": "Xem loss đặt các từ gần hay xa nhau",
+   "start": "EM1 cho bạn thấy bản thân số ID không chứa nghĩa, và một hàng chỉ đổi khi có gradient đi qua. Vậy nếu hai hàng cuối cùng nằm sát nhau, thứ kéo chúng lại phải là loss. Ta chọn một loss rất đơn giản, chỉ hỏi hai từ có đứng cạnh nhau không, rồi theo dõi các mũi tên.",
+   "recall": {
+    "q": "Bảng vào và lớp đầu ra dùng chung một bảng. Token vắng mặt trong câu có thể đổi không?",
+    "a": "Có. Softmax chấm mọi token ở đầu ra, nên hàng của nó vẫn nhận gradient qua đường ấy."
+   },
+   "end": "Mỗi từ giờ có một vector, và bạn biết đọc khoảng cách giữa chúng một cách dè chừng. Tìm kiếm thì cần vector cho cả câu. EM3 gộp nhiều vector làm một, và chọn một loss khác cho đúng việc so câu."
+  },
+  "em-sentence": {
+   "from": [
+    "em-objectives"
+   ],
+   "to": "b-general",
+   "role": "Gộp token thành vector câu dùng được để tìm",
+   "start": "Ở EM2, \"nóng\" và \"lạnh\" đứng cạnh nhau vì chúng có cùng hàng xóm, đúng điều loss ấy đòi hỏi. Một công cụ tìm kiếm thì đòi điều khác: câu hỏi phải đứng gần đoạn văn trả lời nó. Mục tiêu đổi thì cách dạy cũng phải đổi, nên ta sẽ cho mô hình tập chọn đúng câu giữa nhiều câu sai.",
+   "recall": {
+    "q": "Trong negative sampling, $\\sigma$ của điểm số là xác suất của điều gì?",
+    "a": "Là xác suất cặp này là cặp thật chứ không phải cặp bịa, trong hỗn hợp ta tự pha. Nó chưa phải xác suất của từ ngữ cảnh."
+   },
+   "end": "Bộ tìm kiếm chạy đẹp trên vài truy vấn bạn đã thử. Còn những truy vấn chưa ai thử? Câu hỏi ấy đúng cho mọi mô hình, nên B3 dành hẳn một bài để phân biệt học thật với học thuộc."
+  },
+  "b-general": {
+   "from": [
+    "n-ml",
+    "em-sentence"
+   ],
+   "to": "b-sft",
+   "role": "Phân biệt mô hình hiểu bài với mô hình thuộc bài",
+   "start": "N1 đã dạy bạn dựng một vòng học: dữ liệu, mô hình, loss, rồi tối ưu cho loss nhỏ đi. Vòng ấy chỉ nhìn thấy dữ liệu nó đang học. Loss về 0 có thể là tin rất vui, cũng có thể là mô hình vừa chép nguyên phần nhiễu. Ta cần một cách để phân biệt hai chuyện ấy từ bên ngoài.",
+   "recall": {
+    "q": "Trong học tương phản, vì sao batch lớn làm tăng rủi ro phạt oan?",
+    "a": "Mọi câu khác trong batch đều bị coi là sai. Càng nhiều câu thì càng dễ có một câu thật ra cũng trả lời đúng truy vấn."
+   },
+   "end": "Bạn đã có con mắt để nghi ngờ một điểm số đẹp. Giờ dùng nó cho một việc rất thực tế: dạy mô hình nền trả lời như trợ lý bằng các ví dụ mẫu. B4 bắt đầu với một nghìn ví dụ và một cách sửa mô hình rất tiết kiệm."
+  },
+  "b-sft": {
+   "from": [
+    "b-general",
+    "b-linalg"
+   ],
+   "to": "sft-objective",
+   "role": "Dạy mô hình trả lời bằng ví dụ và cập nhật nhỏ",
+   "start": "B3 cho thấy mô hình có thể thuộc bài mẫu mà không hiểu, và điểm trên tập kiểm định mới đáng nghe. Dạy một trợ lý bằng ví dụ gặp đúng rủi ro ấy, vì ví dụ thì ít mà mô hình thì rất lớn. Từ B1 bạn còn giữ khái niệm hạng của ma trận. Nó sắp có việc: giúp ta chỉ học một phần rất nhỏ.",
+   "recall": {
+    "q": "Bạn chỉnh cấu hình hai mươi lần theo điểm trên cùng một tập kiểm tra. Chuyện gì xảy ra với con số ấy?",
+    "a": "Nó mất dần tính khách quan. Bạn đã để lộ đề qua chính các lựa chọn của mình, nên cần một tập chưa dùng tới."
+   },
+   "end": "Công thức SFT nhìn qua thì gọn: cho ví dụ, chấm phần trả lời, sửa tham số. Bốn bài SF mở từng khâu ra. SF1 bắt đầu từ chỗ hỏng âm thầm nhất, mặt nạ lệch đúng một ô."
+  },
+  "sft-objective": {
+   "from": [
+    "b-sft",
+    "g1-sampling"
+   ],
+   "to": "sft-data",
+   "role": "Viết ra đúng thứ SFT chấm và nơi gradient chảy",
+   "start": "Lab của B4 có một phép thử nhỏ: quên mặt nạ thì loss đổi từ $0{,}775$ thành $1{,}3714$. Lỗi ấy còn lộ ra vì con số khác hẳn. Đáng ngại hơn là những lỗi mà con số vẫn trông bình thường. Muốn bắt chúng, ta phải tự viết được mục tiêu của SFT tới từng vị trí.",
+   "recall": {
+    "q": "Vì sao lúc mới bắt đầu, mô hình gắn LoRA cho đầu ra y hệt mô hình gốc?",
+    "a": "Vì $B$ khởi tạo bằng 0 nên phần cập nhật $BA$ cũng bằng 0."
+   },
+   "end": "Mục tiêu đã rõ tới từng ô. Nhưng ô nào là của trợ lý thì ta đang cho sẵn. Trong thực tế bạn chỉ có những cuộc hội thoại, có khi lẫn cả lời gọi công cụ. SF2 đi từ lời thoại tới dãy nhãn."
+  },
+  "sft-data": {
+   "from": [
+    "sft-objective",
+    "lm-corpus"
+   ],
+   "to": "sft-packing",
+   "role": "Biến hội thoại thành nhãn mà không làm rơi dấu dừng",
+   "start": "Trong bảng bốn token của SF1, ta biết sẵn đâu là lời người dùng, đâu là câu trả lời. Dữ liệu thật không dán nhãn như vậy. Nó là văn bản đã đi qua khuôn hội thoại, qua tokenizer, rồi bị cắt cho vừa chiều dài. Mỗi khâu đều có thể làm mặt nạ trỏ nhầm chỗ.",
+   "recall": {
+    "q": "Che loss ở câu hỏi rồi thì biểu diễn của câu hỏi có còn được học không?",
+    "a": "Có. Gradient từ các token trả lời vẫn chảy ngược về câu hỏi qua ngữ cảnh. Che chỉ bỏ phần chấm trực tiếp."
+   },
+   "end": "Bạn đã có từng mẫu với nhãn đúng. Các mẫu dài ngắn rất khác nhau, mà GPU thì thích những hình chữ nhật kín. SF3 xếp chúng vào chung hàng và dựng tường để không ai đọc trộm bài của ai."
+  },
+  "sft-packing": {
+   "from": [
+    "sft-data",
+    "sft-objective"
+   ],
+   "to": "sft-adapters",
+   "role": "Xếp nhiều mẫu chung hàng mà vẫn học riêng",
+   "start": "Cuối SF2, mỗi cuộc hội thoại đã thành một dãy token với nhãn rõ ràng, có mẫu rất ngắn, có mẫu rất dài. Độn cho bằng nhau thì phần lớn công sức của GPU đổ vào ô trống. Ta thử xếp chung hàng, và phải trả lời một câu: làm sao biết bài học của từng mẫu vẫn nguyên vẹn?",
+   "recall": {
+    "q": "EOS được dùng luôn làm PAD, rồi bạn che mọi vị trí PAD. Chuyện gì hỏng?",
+    "a": "Dấu dừng thật cũng bị che theo, vì nó cùng mã. Mô hình không bao giờ được dạy khi nào nên dừng."
+   },
+   "end": "Dữ liệu, nhãn và cách xếp batch đều đã yên. Phần còn lại là chỗ nhận những gradient ấy: sửa hết mô hình hay chỉ sửa một phần? SF4 mở LoRA ra, và bộ nhớ tiết kiệm được ít hơn bạn đoán."
+  },
+  "sft-adapters": {
+   "from": [
+    "b-sft",
+    "sft-packing"
+   ],
+   "to": "b-moe",
+   "role": "Mở LoRA ra xem gradient, bộ nhớ và cách gộp",
+   "start": "B4 giới thiệu LoRA như một canh bạc: phần cần sửa có hạng thấp. Ta đã tin và dùng nó. Qua ba bài SF, bạn đủ đồ nghề để hỏi ngược lại từng lời quảng cáo. Gradient ở bước đầu tiên đi vào đâu? Bộ nhớ còn lại nằm ở khoản nào? Hai adapter cộng với nhau có ra adapter thứ ba không?",
+   "recall": {
+    "q": "Ghép hai mẫu vào chung hàng, chèn EOS ở giữa. Mẫu sau còn đọc được mẫu trước không?",
+    "a": "Còn. EOS chỉ là một token thường. Phải tách mặt nạ attention theo từng mẫu thì mới chặn được."
+   },
+   "end": "LoRA giữ mô hình cũ và thêm một nhánh rất nhỏ. Có một hướng ngược lại: xây mô hình thật to, rồi mỗi token chỉ dùng một phần. B5 giới thiệu cách xây ấy và cái quầy tiếp đón đứng ở giữa."
+  },
+  "b-moe": {
+   "from": [
+    "g1-block",
+    "sft-adapters"
+   ],
+   "to": "moe-origins",
+   "role": "Chia một mạng lớn thành nhiều expert và một router",
+   "start": "Trong khối Transformer của F7, mọi token đều đi qua cùng một mạng feed-forward. SF4 vừa tính xem một phần nhỏ tham số được học thì tốn gì. Giờ ta đặt câu hỏi ấy cho lúc chạy: có cần bắt mọi token dùng hết mọi tham số không? Nếu không, ai sẽ quyết định token nào dùng phần nào?",
+   "recall": {
+    "q": "Đóng băng 99% tham số thì bộ nhớ khi huấn luyện có giảm 99% không?",
+    "a": "Không. Gradient và trạng thái optimizer của phần đóng băng biến mất, còn trọng số gốc và nhiều kích hoạt vẫn phải giữ."
+   },
+   "end": "Chữ \"expert\" nghe như mỗi mạng giỏi một môn. Có đúng vậy không, và ý tưởng chia việc này từ đâu ra? MX1 quay về năm 1991, khi chỉ có hai chuyên gia và một điểm dữ liệu."
+  },
+  "moe-origins": {
+   "from": [
+    "b-moe"
+   ],
+   "to": "moe-router-gradient",
+   "role": "Xem sở trường nảy ra khi chia trách nhiệm",
+   "start": "B5 tả một vòng xoáy: expert được chọn nhiều thì học nhiều, rồi lại được chọn nhiều hơn. Trong mô hình lớn đó là một căn bệnh. Bài này cho bạn gặp cũng chính vòng xoáy ấy ở kích thước hai chuyên gia, nơi nó là điều đáng mừng: nhờ nó mà mỗi người tìm được phần việc của mình.",
+   "recall": {
+    "q": "Một mô hình MoE có 671 tỉ tham số, mỗi token dùng 37 tỉ. Phép tính và bộ nhớ đi theo số nào?",
+    "a": "Phép tính đi theo phần được dùng, 37 tỉ. Bộ nhớ đi theo tổng, vì mọi expert đều phải nằm sẵn."
+   },
+   "end": "Ở mô hình năm 1991, cả nhóm cùng trả lời nên ai cũng được chấm. Lớp MoE ngày nay chỉ chạy vài expert đứng đầu. Vậy người không được gọi thì router đánh giá bằng gì? MX2 lần theo gradient để tìm câu trả lời."
+  },
+  "moe-router-gradient": {
+   "from": [
+    "moe-origins"
+   ],
+   "to": "moe-load-balance",
+   "role": "Tìm chỗ tín hiệu học của router bị đứt",
+   "start": "Trong MX1, trách nhiệm được tính cho mọi chuyên gia, kể cả người đoán sai xa. Nhờ thế gate luôn biết ai hợp với điểm nào. Top-k cắt mất phần ấy: chỉ người được gọi mới có kết quả để so. Ta sẽ thay hẳn một expert không được gọi và nhìn xem loss có nhúc nhích không.",
+   "recall": {
+    "q": "Trách nhiệm $h_i$ của MX1 có dùng được lúc dự đoán không?",
+    "a": "Không, vì nó tính từ đáp án. Lúc dự đoán chỉ có trọng số của gate, tính từ đầu vào."
+   },
+   "end": "Router mù về những expert chưa thử, nên nó dễ dồn hết việc cho người quen. Khi việc dồn thật, một GPU nghẹt thở còn GPU bên cạnh ngồi chơi. MX3 đặt bốn cách chữa cạnh nhau cùng giá của từng cách."
+  },
+  "moe-load-balance": {
+   "from": [
+    "moe-router-gradient"
+   ],
+   "to": "moe-cost",
+   "role": "So bốn cách chia đều việc cho các expert",
+   "start": "Cuộc đua ở MX2 kết thúc với một expert ôm gần hết token, dù hai bên xuất phát giống hệt nhau. Thêm nhiễu thì đỡ, nhưng nhiễu chỉ là lời khuyên nhẹ nhàng. Khi mỗi expert nằm trên một GPU với số chỗ có hạn, ta cần những biện pháp cứng tay hơn, và cách nào cũng bắt trả một thứ.",
+   "recall": {
+    "q": "Thay một expert chưa được chọn bằng một expert giỏi hơn hẳn. Router có biết không?",
+    "a": "Không. Expert ấy không chạy nên loss không đổi. Gradient chỉ so những expert đã chạy với nhau."
+   },
+   "end": "Giả sử tải đã đều. MoE lúc này có rẻ như lời quảng cáo không? MX4 tính riêng ba hóa đơn, phép tính, bộ nhớ và đường truyền, rồi cho thấy vì sao một mình một máy thì chẳng rẻ chút nào."
+  },
+  "moe-cost": {
+   "from": [
+    "moe-load-balance",
+    "b-moe"
+   ],
+   "to": "moe-rl-replay",
+   "role": "Tính riêng phép tính, bộ nhớ và đường truyền của MoE",
+   "start": "MX3 cho thấy sức chứa thừa cũng tốn thời gian chạy, dù chỗ trống chẳng làm gì. Đó mới là một góc của hóa đơn. B5 nói phép tính theo phần được dùng, còn bộ nhớ theo tổng. Ta ghép hai điều này lại và thêm một khoản ít ai nhắc: tiền đọc một expert ra khỏi bộ nhớ.",
+   "recall": {
+    "q": "Tải của bốn expert là 5, 2, 1, 0 và mỗi expert có 3 chỗ. Bao nhiêu token rơi, bao nhiêu chỗ trống?",
+    "a": "Rơi 2 token ở expert đầu, trống 6 chỗ ở ba expert còn lại."
+   },
+   "end": "MoE rẻ khi gom được lô lớn. Nhưng cỡ lô còn lặng lẽ đổi kết quả làm tròn, và một chút làm tròn đủ gửi token sang expert khác. MX5 xem chuyện ấy phá một lần chạy RL ra sao."
+  },
+  "moe-rl-replay": {
+   "from": [
+    "moe-router-gradient",
+    "moe-cost"
+   ],
+   "to": "b-reward",
+   "role": "Ghi lại đường đi của token để trainer theo đúng",
+   "start": "Trong MX2 có hai expert hơn nhau $0{,}006$ điểm, và một sai số làm tròn đủ để đổi người được chọn. MX4 thì khuyên chạy lô lớn cho rẻ, mà đổi cỡ lô là một cách rất dễ tạo ra sai số ấy. Khi làm RL, hai chuyện này gặp nhau ở chỗ nhạy nhất: máy sinh và trainer.",
+   "recall": {
+    "q": "Vì sao MoE rẻ trên cloud mà không rẻ trên máy cá nhân?",
+    "a": "Lô lớn chia tiền đọc trọng số cho nhiều token. Chạy một mình vẫn phải chứa cả mô hình mà không có ai chia tiền."
+   },
+   "end": "Replay giữ cho trainer và máy sinh nhìn cùng một mô hình. Còn thứ mà cả hai đang cố tăng, phần thưởng, thì ta vẫn tin là đúng. B6 lật lại niềm tin ấy: phần thưởng do ai chấm, và nó hở ở đâu?"
+  },
+  "b-reward": {
+   "from": [
+    "g1-info",
+    "sd-decisions"
+   ],
+   "to": "b-calculus",
+   "role": "Học cách chấm điểm và nhận ra khi điểm bị lách",
+   "start": "Best-of-N ở SD6 lấy câu có điểm cao nhất, và ta đã thấy kết quả thật tùy vào người chấm. RL đi xa hơn: nó sửa cả mô hình để điểm cao hơn, hết vòng này tới vòng khác. Một chỗ chấm sai nhỏ sẽ bị tìm ra và khai thác tới cùng. Vì vậy ta phải mở chính người chấm ra xem.",
+   "recall": {
+    "q": "Best-of-N khác bỏ phiếu ở chỗ nào?",
+    "a": "Best-of-N giao quyền chọn cho một bộ chấm. Bỏ phiếu chỉ đếm xem đáp án nào xuất hiện nhiều nhất, không cần bộ chấm."
+   },
+   "end": "Một policy đẩy điểm lên bằng cách đi theo gradient, bước này nối bước kia. Chữ gradient ta đã dùng suốt khóa mà ít khi tự tính. B7 đưa bạn giấy bút và một hàm chỉ có hai biến."
+  },
+  "b-calculus": {
+   "from": [
+    "g1-backprop",
+    "b-reward"
+   ],
+   "to": "ca-limits",
+   "role": "Tự tính gradient và biết mình giữ cố định gì",
+   "start": "F5 cho gradient chảy ngược qua một mạng sâu và giữ cho nó đừng tắt giữa đường. Máy lo phần tính. Nhưng khi một gradient sai mà không có lỗi nào hiện ra, bạn phải tự lập lại nó bằng tay. Ta lùi về những hàm hai biến, nơi mỗi con đường đều chỉ ra được bằng ngón tay.",
+   "recall": {
+    "q": "Cộng cùng một số vào điểm của mọi câu trả lời cho một prompt. Reward model Bradley–Terry có thấy khác không?",
+    "a": "Không. Xác suất \"A hơn B\" chỉ phụ thuộc chênh lệch điểm, nên phần cộng chung bị triệt tiêu."
+   },
+   "end": "Bạn vừa dùng chữ \"nhích một chút\" rất nhiều lần. Nhích bao nhỏ thì đủ, và nhích sang trái có giống nhích sang phải không? CA1 quay về một biến để trả lời cho đàng hoàng."
+  },
+  "ca-limits": {
+   "from": [
+    "b-calculus"
+   ],
+   "to": "ca-curvature",
+   "role": "Dựng lại đạo hàm và tích phân từ giới hạn",
+   "start": "Lời dặn cuối B7 là tránh điểm gãy khi kiểm tra gradient bằng số. Điểm gãy là gì, và vì sao một phép kiểm tra đang tốt lại hỏng ở đó? Muốn trả lời, ta phải hỏi lại đạo hàm nghĩa là gì, từ lúc nó còn là độ dốc của một dây cung nối hai điểm.",
+   "recall": {
+    "q": "Vì sao cùng một điểm mà B7 có hai đạo hàm, 8 và 16?",
+    "a": "Vì mỗi con số giữ cố định một thứ khác nhau. Khi $y$ cũng đi theo $x$ thì phải cộng thêm đóng góp qua $y$."
+   },
+   "end": "Đạo hàm cho bạn độ dốc ngay dưới chân. Khi độ dốc ấy bằng 0 thì nó hết chuyện để kể. CA2 hỏi câu tiếp theo: mặt đất ở đó cong lên hay cong xuống, và theo hướng nào?"
+  },
+  "ca-curvature": {
+   "from": [
+    "ca-limits",
+    "la-spectrum"
+   ],
+   "to": "ca-expectations",
+   "role": "Dùng độ cong để phân biệt đáy với yên ngựa",
+   "start": "CA1 dựng đạo hàm từ một dây cung ngắn dần. Lấy đạo hàm thêm lần nữa, ta được độ cong. Với nhiều biến, độ cong tùy hướng bạn nhìn, và ma trận $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ ở LA3 đã cảnh báo rồi: bốn số đều dương mà vẫn có hướng đi xuống. Giờ ta mang cảnh báo ấy ra mặt loss.",
+   "recall": {
+    "q": "Hàm $|x|$ liên tục tại 0. Vì sao nó không có đạo hàm ở đó?",
+    "a": "Độ dốc từ bên trái là $-1$, từ bên phải là $1$. Hai giới hạn khác nhau nên không có một con số chung."
+   },
+   "end": "Mọi mặt loss trong bài này đều đứng yên chờ bạn đi trên nó. Trong RL, dữ liệu do chính mô hình sinh ra, nên bạn bước một bước là mặt đất cũng đổi. CA3 tính đạo hàm cho trường hợp ấy."
+  },
+  "ca-expectations": {
+   "from": [
+    "b-calculus",
+    "ca-curvature"
+   ],
+   "to": "cl-kmeans",
+   "role": "Lấy đạo hàm trung bình khi cách lấy mẫu cũng đổi",
+   "start": "Mục B7.7 đã hé ra một ví dụ: phần thưởng nằm trong hàm, còn xác suất trúng nằm trong phân phối, và tham số chạm vào cả hai. Ta quay lại đó cho trọn. Quy tắc vẫn là cộng đủ mọi con đường, chỉ có điều con đường thứ hai đi qua việc bốc mẫu, và rất dễ bị bỏ quên.",
+   "recall": {
+    "q": "Tại một điểm, gradient bằng 0. Bạn đã được phép viết \"đây là đáy\" chưa?",
+    "a": "Chưa. Phải xem độ cong theo mọi hướng. Có hướng cong lên và hướng cong xuống thì đó là yên ngựa."
+   },
+   "end": "Nhánh giải tích khép lại với bài học đếm cho đủ. Nhánh cuối của phần nền trở về những thuật toán cổ điển, đủ nhỏ để tính tay trọn vẹn. CL1 mở màn với bốn điểm trên trục số và hai nhóm chưa ai đặt tên."
+  },
+  "cl-kmeans": {
+   "from": [
+    "n-ml",
+    "b-linalg"
+   ],
+   "to": "cl-em",
+   "role": "Chia nhóm bằng khoảng cách và biết giới hạn của nó",
+   "start": "Phần lớn ví dụ ở N1 có sẵn đáp án để so, như bức ảnh kèm nhãn \"mèo\". Bỏ hết nhãn đi thì còn lại gì để học? Còn khoảng cách, thứ bạn đã đo ở B1. K-means dựng cả một thuật toán chỉ từ câu hỏi \"tâm nào gần nhất\". Ta sẽ chạy nó bằng tay, rồi cố tình làm nó kẹt.",
+   "recall": {
+    "q": "Bốn bộ phận mà N1 bảo hãy tìm trong mọi hệ thống học máy là gì?",
+    "a": "Dữ liệu, mô hình, loss và thuật toán tối ưu. Bài này vẫn có đủ bốn, chỉ thiếu nhãn."
+   },
+   "end": "K-means bắt mỗi điểm chọn đúng một phe, kể cả điểm đứng ngay giữa. CL2 cho phép nói \"bảy phần bên này, ba phần bên kia\". Chỉ một thay đổi ấy mở đường tới một thuật toán bạn sẽ còn gặp lại nhiều lần."
+  },
+  "cl-em": {
+   "from": [
+    "cl-kmeans",
+    "g1-prob"
+   ],
+   "to": "cl-hmm",
+   "role": "Luân phiên đoán phần ẩn và chỉnh mô hình",
+   "start": "K-means ở CL1 có nhịp hai bước: gán điểm cho tâm, rồi dời tâm về trung bình, và tổng không bao giờ tăng. Nhịp ấy đẹp nhưng cứng, điểm nằm giữa hai nhóm vẫn phải thuộc trọn một bên. Ta giữ nguyên nhịp, thay chữ \"thuộc về\" bằng một xác suất tính theo Bayes, và xem lời hứa không thụt lùi còn đúng không.",
+   "recall": {
+    "q": "K-means đã đứng yên. Có chắc đó là cách chia tốt nhất không?",
+    "a": "Không. Mỗi bước chỉ làm tổng không tăng, nên nó có thể kẹt ở một cách chia kém tùy chỗ đặt tâm ban đầu."
+   },
+   "end": "Trong bài này mỗi điểm có một nhãn ẩn riêng, không ai liên quan tới ai. Cỗ máy ở CL3 thì khác: giờ này nó hỏng, giờ sau khả năng cao vẫn hỏng. Những biến ẩn biết nối nhau cần một phép cộng khéo hơn."
+  },
+  "cl-hmm": {
+   "from": [
+    "cl-em",
+    "math-markov"
+   ],
+   "to": "rl-basics",
+   "role": "Đoán trạng thái ẩn phía sau một chuỗi tín hiệu",
+   "start": "Bước E của CL2 hỏi từng điểm một: bạn thuộc về ai? Với tiếng máy chạy trong đêm, hỏi lẻ như vậy là phí, vì tiếng kêu lúc 10 giờ còn nói về lúc 9 giờ. M3 đã cho bạn chuỗi trạng thái nối nhau theo thời gian. Bài này ghép hai thứ lại, và giấu chuỗi trạng thái đi.",
+   "recall": {
+    "q": "Cho hai thành phần Gaussian khởi đầu giống hệt nhau thì EM đi tới đâu?",
+    "a": "Không tách ra được. Mọi điểm bị chia đôi, và hai nửa giống nhau lại sinh ra hai thành phần giống nhau."
+   },
+   "end": "Ở đây bạn chỉ ngồi nghe và đoán, cỗ máy chạy theo ý nó. Giờ cho bạn một cần điều khiển, và mỗi hành động của bạn đổi trạng thái kế tiếp. Đoán thôi không đủ nữa, phải chọn. Đó là học tăng cường, bắt đầu từ R1."
+  }
+ },
+ "chapters": {
+  "sd-sequences": "Mô hình đưa ra xác suất, còn chữ trên màn hình là do một loạt quyết định đi sau nó. Chín bài này đi theo các quyết định ấy: gieo token, nắn phân phối, tìm câu điểm cao, ép theo luật, chọn giữa nhiều câu, viết nháp cho nhanh, ghi chép, rồi tự sửa. Bài nào cũng có một chỗ mà trực giác đoán sai.",
+  "lm-corpus": "Trước khi thành trợ lý, mô hình đã đọc hàng nghìn tỉ token. Bốn bài này đứng ở xưởng pretraining: chọn thứ cho nó đọc, đo xem nó đọc tới đâu, lái learning rate qua những đêm dài, và thử đổi câu hỏi mà nó phải trả lời.",
+  "b-linalg": "Có những mảnh nền mà bài nào cũng cần tới: ma trận, token, chuyện học thuộc, SFT, expert, phần thưởng, đạo hàm. Bảy bài B mỗi bài mở một mảnh như vậy, vừa đủ để đi tiếp. Sau nhiều bài trong số đó có một nhánh nhỏ đi sâu hơn, bạn đọc luôn hay để dành đều được.",
+  "la-spaces": "B1 cho bạn hình ảnh, ba bài này cho bạn lý do. Một ma trận tạo ra được gì và làm mất gì, khi không có nghiệm thì đứng ở đâu là gần nhất, và vì sao có bài toán chỉ cần lung lay một phần triệu là đáp số chạy sang chỗ khác.",
+  "tk-text": "Tokenizer đứng trước mọi thứ mô hình từng học, nên lỗi ở đây rất khó nhận ra về sau. Ba bài đi từ dưới lên: một chữ gồm những byte nào, các byte được gộp thành mảnh ra sao, và khi có nhiều cách cắt cùng đúng thì chọn, cộng hay bốc ngẫu nhiên.",
+  "em-lookup": "Token chỉ là số báo danh, vector mới là thứ mô hình tính toán. Ba bài này theo các vector ấy từ lúc còn là một hàng trong bảng, tới lúc bị loss kéo đẩy thành hình dạng có nghĩa, rồi gộp lại thành vector của cả câu để đi tìm tài liệu.",
+  "sft-objective": "SFT trông đơn giản tới mức ít ai kiểm tra lại, và đó là lý do nó hay hỏng trong im lặng. Bốn bài soi lần lượt bốn chỗ: token nào được chấm, nhãn dựng từ hội thoại ra sao, xếp chung hàng có lẫn bài không, và LoRA thật sự tiết kiệm được gì.",
+  "moe-origins": "Năm bài về một quyết định nhỏ nằm giữa mạng: gửi token này cho ai? Bạn sẽ thấy nó ra đời với hai chuyên gia, mù trước những người chưa được gọi, dồn việc tới nghẹt, làm hóa đơn bộ nhớ phình ra, và cuối cùng làm máy sinh lệch với trainer trong RL.",
+  "ca-limits": "Khóa này lấy đạo hàm ở khắp nơi, kể cả ở những chỗ quy tắc quen thuộc không còn đúng. Ba bài trả lời ba câu: đạo hàm thật ra là gì, khi nó bằng 0 thì kết luận được gì, và khi chính dữ liệu cũng chạy theo tham số thì phải cộng thêm phần nào.",
+  "cl-kmeans": "Ba thuật toán cổ điển, cùng một nhịp: đoán phần không nhìn thấy, rồi chỉnh theo điều vừa đoán. K-means đoán cứng, EM đoán mềm, HMM đoán cả một chuỗi nối nhau. Chúng đủ nhỏ để bạn tính tay trọn một vòng, và đủ thật để kẹt cho bạn xem."
+ }
+}

@@ -1,0 +1,296 @@
+{
+ "lessons": {
+  "fn-binary-group": {
+   "from": ["grpo"],
+   "to": "fn-switch-curves",
+   "role": "Đọc được phần thưởng 0 và 1 thật sự đẩy ai",
+   "start": "Bài 2 dạy bạn lấy trung bình của nhóm làm mốc, và có nhắc rằng nhóm đồng điểm thì không có tín hiệu từ phần thưởng. Lúc ấy ta lướt qua khá nhanh. Khi tự chạy thật, đó lại là chỗ hay mắc kẹt nhất. Lần này ta mổ xẻ một nhóm chỉ có đúng và sai, cho tới khi biết từng câu nhận bao nhiêu.",
+   "recall": {
+    "q": "Trong GRPO, một câu đúng nằm giữa bảy câu cũng đúng thì nhận advantage bao nhiêu?",
+    "a": "Bằng 0, vì nó không hơn trung bình nhóm chút nào. Cả bài này xoay quanh câu hỏi: khi nào nhóm có người để so, khi nào thì không."
+   },
+   "end": "Bạn đã biết một nhóm toàn đúng hoặc toàn sai thì im lặng. Hãy nhớ điều đó khi nhìn đường reward của cả ngàn đề. FN2 tách đường ấy ra từng đề, và bạn sẽ thấy phần lớn đề chỉ lên tiếng trong một quãng rất ngắn."
+  },
+  "fn-switch-curves": {
+   "from": ["fn-binary-group"],
+   "to": "fn-offpolicy-triad",
+   "role": "Nhìn đường reward mà biết từng đề đang ra sao",
+   "start": "Ở FN1, khi mô hình chép đáp án 97% số lần thì có tới 78% số nhóm không dạy được gì. Hễ vài câu khác đi lọt vào, nhóm lại có người để so và mọi thứ đổi nhanh. Một đề đơn lẻ hành xử như thế. Còn thứ bạn nhìn mỗi sáng trên màn hình là trung bình của hàng ngàn đề, và trung bình thì giấu rất giỏi.",
+   "recall": {
+    "q": "Một đề mà mô hình làm đúng 1% số lần, nhóm có 8 câu. Phần lớn các nhóm trông thế nào?",
+    "a": "Sai cả tám câu, vì $0{,}99^8\\approx92\\%$. Đề ấy im lặng rất lâu rồi mới bật, và đó là hình dạng công tắc mà bài này dùng."
+   },
+   "end": "Đường reward nằm ngang có thể vì hết đề vừa sức, và thêm đề ở khúc giữa là một cách chữa. Nhưng có một kiểu đứng yên mà thêm dữ liệu không giúp được gì. FN3 dựng nó bằng đúng một tham số."
+  },
+  "fn-offpolicy-triad": {
+   "from": ["rl-offpolicy", "fn-switch-curves"],
+   "to": "fn-score-centering",
+   "role": "Nhận ra khi nào thêm dữ liệu cũng vô ích",
+   "start": "R22 cho bạn công cụ dùng lại dữ liệu cũ: nhân tỉ số, cắt tỉ số, và lời cảnh báo về bộ ba nguy hiểm khi học giá trị. Ở đó lỗi hiện ra ồn ào, con số nổ tung. Bài này kể một bộ ba khác, thuộc về policy, và nó hỏng trong im lặng: loss chạy, dữ liệu đủ, mà chẳng có gì tiến lên.",
+   "recall": {
+    "q": "Tỉ số trong importance sampling sửa xác suất của cái gì, hành động hay trạng thái?",
+    "a": "Bản thường dùng cho từng bước chỉ sửa hành động. Bộ dữ liệu có bao nhiêu phần mỗi trạng thái thì vẫn như cũ, và bài này đi đúng vào kẽ hở ấy."
+   },
+   "end": "Ở đây dữ liệu lệch vì được gom từ nơi khác. Bạn có thể nghĩ mình an toàn vì mô hình tự sinh dữ liệu cho nó. FN4 cho thấy chỉ cần máy sinh làm tròn số hơi khác trainer, một thứ sai lệch nhỏ đã đủ kéo policy đi."
+  },
+  "fn-score-centering": {
+   "from": ["fn-offpolicy-triad"],
+   "to": "fn-weight-update",
+   "role": "Chặn thói quen của máy sinh khỏi ngấm vào mô hình",
+   "start": "Trong FN3, hai trạng thái kéo một tham số về hai phía, và tỉ lệ dữ liệu quyết định ai thắng. Bạn thấy lỗi vì ta cố ý gom dữ liệu lệch. Giờ hãy thu nhỏ độ lệch ấy lại: vẫn cùng mô hình, cùng prompt, chỉ khác là phần mềm sinh câu trả lời và phần mềm huấn luyện tính ra xác suất hơi khác nhau.",
+   "recall": {
+    "q": "Lấy mẫu từ chính policy đang đạo hàm, trung bình của score $\\nabla\\log\\pi$ bằng bao nhiêu?",
+    "a": "Bằng 0. Nhờ vậy trừ baseline không làm lệch gradient. Khi mẫu đến từ một policy hơi khác, con số 0 ấy không còn, và cả bài này nói về phần dư ra."
+   },
+   "end": "Bạn vừa giữ cho hướng đi của mô hình không bị máy sinh bẻ lệch. Còn một câu hỏi về độ dài của bước: khi trọng số được lưu bằng 16 bit, một bước nhỏ có thật sự để lại dấu vết không? FN5 mang thước ra đo."
+  },
+  "fn-weight-update": {
+   "from": ["sys-precision", "fn-score-centering"],
+   "to": "g6-difficulty",
+   "role": "Đọc đúng con số phần trăm trọng số đã đổi",
+   "start": "S3 cho bạn xem một cảnh lạ: cộng một phần mười nghìn vào số 1, mười nghìn lần, ở bf16 vẫn ra 1. Hồi đó nó là chuyện của phép cộng. Giờ hãy đem cảnh ấy vào RL, nơi learning rate thường rất nhỏ, và đọc lại một kết luận đang được trích dẫn nhiều về chuyện RL chỉ đổi một phần nhỏ trọng số.",
+   "recall": {
+    "q": "Ở bf16, vạch chia quanh số lớn và quanh số nhỏ, bên nào thưa hơn?",
+    "a": "Quanh số lớn. Khoảng cách giữa hai vạch tỉ lệ với độ lớn của số. Vì vậy cùng một bước, trọng số nhỏ nhảy vạch còn trọng số lớn đứng yên."
+   },
+   "end": "Năm bài ghi chép dừng ở đây, và chúng cùng dặn một điều: trước khi giải thích một con số, hãy hỏi nó được đo thế nào. A1 quay lại chuyện nhóm im lặng ở FN1 và tính xem đề khó cỡ nào thì ít nhóm im lặng nhất."
+  },
+  "summary": {
+   "from": ["g7-capstone", "mopd"],
+   "to": "sy-retention-evidence",
+   "role": "Gom cả khóa thành bốn câu hỏi dùng được ngay",
+   "start": "D5 vừa đưa bạn từ một câu hỏi hẹp tới một thí nghiệm có thể thua. Trước khi bắt tay làm, hãy quay lại nhìn cả chặng đường. Ở bài 2, mô hình học bằng cách so các câu trả lời với nhau. Ở bài 3, có thầy chấm từng chữ trên bài nó tự viết. Ở bài 6, có nhiều thầy. Từng mảnh bạn đã có, bài này xếp chúng lên cùng một mặt bàn.",
+   "recall": {
+    "q": "GRPO và OPD đều để mô hình tự viết câu trả lời. Vậy chúng khác nhau ở đâu?",
+    "a": "Ở phản hồi. GRPO nhận một điểm cho cả câu và cần nhiều câu để so. OPD nhận ý kiến của teacher ở từng token, nên một câu cũng học được. Bài tổng kết bắt đầu từ chính kiểu phân biệt này."
+   },
+   "end": "Bạn đi hết phần xây dựng rồi. Giờ bạn có thể nhìn một hệ thống lạ và hỏi ai viết, ai chấm, chấm bằng gì, và so với mốc nào. Còn thiếu một thứ: chứng minh cho người khác tin. SY1 bắt đầu bằng câu khó nói nhất, đó là mô hình mới tốt hơn mà không quên gì."
+  },
+  "sy-retention-evidence": {
+   "from": ["summary"],
+   "to": "sy-selection-validity",
+   "role": "Chứng minh giữ được kỹ năng, thay vì đoán",
+   "start": "Bài tổng kết có một tình huống: kỹ năng code tăng, toán giảm, và ta khoan đổ lỗi cho teacher. Nó cũng nói rằng muốn khẳng định giữ được kỹ năng cũ thì cần quần thể, mốc so sánh, biên chấp nhận và độ bất định. Bốn chữ ấy nghe hợp lý mà chưa dùng được. Ta sẽ biến chúng thành một phép kiểm tra tính ra số.",
+   "recall": {
+    "q": "Khoảng tin cậy 95% của mức thay đổi là từ $-3$ tới $+2$ điểm. Có được nói là không giảm không?",
+    "a": "Không. Khoảng này còn chứa khả năng giảm 3 điểm. Nó chỉ nói rằng ta chưa biết. Phân biệt chưa biết với không giảm là việc chính của bài."
+   },
+   "end": "Phiếu giữ kỹ năng của bạn đúng khi có một mô hình được chọn sẵn. Thực tế bạn thử hàng chục checkpoint rồi mới lấy cái đẹp nhất đem đi đo. SY2 tính xem chính việc chọn ấy đã cộng thêm bao nhiêu điểm may mắn."
+  },
+  "sy-selection-validity": {
+   "from": ["sy-retention-evidence"],
+   "to": "sy-decision-analysis",
+   "role": "Gỡ phần may mắn khỏi điểm số cao nhất",
+   "start": "SY1 bắt bạn chốt biên $-\\delta$ trước khi nhìn số, vì nhìn rồi mới đặt thì vạch nào cũng qua được. Lý lẽ ấy còn đi xa hơn cái vạch. Chọn checkpoint, chọn seed, chọn thước đo hay chọn lúc dừng cũng là nhìn số rồi mới quyết. Ta sẽ tính bằng tay xem mỗi lần chọn như vậy đẩy điểm lên bao nhiêu.",
+   "recall": {
+    "q": "Tung 4 đồng xu công bằng, mỗi đồng 10 lần. Đồng nhiều mặt ngửa nhất thường ra 5 lần ngửa hay hơn?",
+    "a": "Thường hơn 5, dù đồng nào cũng công bằng. Cái cao nhất trong nhiều thứ có nhiễu luôn được nhiễu nâng lên, và checkpoint tốt nhất cũng thế."
+   },
+   "end": "Giờ bạn có một con số đã gạt bớt may mắn, kèm độ bất định thật thà. Nhưng con số chưa nói bạn nên làm gì sáng mai. SY3 đặt lên bàn cái giá của việc sai và hỏi: triển khai, hay thử thêm?"
+  },
+  "sy-decision-analysis": {
+   "from": ["sy-selection-validity", "sy-retention-evidence"],
+   "to": "mr1",
+   "role": "Biến bằng chứng thành một quyết định có giá",
+   "start": "SY2 khép lại bằng việc tách thăm dò với xác nhận: thử thoải mái, rồi kiểm tra một lần trên dữ liệu chưa ai đụng tới. Lần xác nhận ấy tốn tiền. Có khi nó đáng, có khi bạn đã đủ chắc để làm luôn. Muốn biết, ta cần thêm một thứ mà khoảng tin cậy không chứa: đúng thì được gì, sai thì mất gì.",
+   "recall": {
+    "q": "Cược đúng được 10 đồng, sai mất 12 đồng, bạn tin 50%. Có nên cược không?",
+    "a": "Không, vì trung bình $0{,}5\\times10-0{,}5\\times12=-1$. Bạn cần tin hơn một nửa. Bài này dùng đúng kiểu tính ấy cho việc triển khai mô hình."
+   },
+   "end": "Khép chương 11, bạn đã có đủ đồ nghề của người kiểm chứng: biên, sổ ghi, cây quyết định. Phần cuối khóa đem chúng vào một vùng còn nhiều câu hỏi mở là học từ nhiều teacher. MR1 bắt đầu từ gốc: vì sao xem thầy làm thôi lại chưa đủ."
+  },
+  "mr1": {
+   "from": ["opd", "sy-decision-analysis"],
+   "to": "mr2",
+   "role": "Phân biệt các kiểu bắt chước thầy",
+   "start": "Bài 3 cho bạn lý do dùng on-policy: student tự viết thì được dạy đúng những chỗ nó hay đi tới. Khi ấy ta tin ngay vì nó hợp lý. Giờ bạn sắp đọc các bài nghiên cứu, nên hãy đòi hỏi hơn: nếu không làm thế thì hỏng cỡ nào, và ai là người đầu tiên tính ra điều đó?",
+   "recall": {
+    "q": "Mỗi bước student sai với xác suất 1%. Sau 100 bước, xác suất chưa sai lần nào là khoảng bao nhiêu?",
+    "a": "$0{,}99^{100}\\approx37\\%$. Lỗi nhỏ mỗi bước dồn lại thành lớn. Bài này hỏi tiếp: sau lần sai đầu tiên, student có biết đường quay lại không?"
+   },
+   "end": "Bạn đã tách được hai chuyện: học trên trạng thái của thầy, và nhận góp ý trên trạng thái của chính mình. Vẫn còn một núm vặn chưa đụng tới, đó là phạt chênh lệch bằng chiều KL nào. MR2 đặt hai núm cạnh nhau để bạn khỏi lẫn."
+  },
+  "mr2": {
+   "from": ["mr1"],
+   "to": "mr3",
+   "role": "Tách nơi học khỏi cách phạt chênh lệch",
+   "start": "MR1 kể rằng DAgger đưa thầy tới đúng chỗ trò đang lạc, và đó là câu trả lời cho việc học ở đâu. Còn một câu nữa hay bị gộp vào: ở chỗ ấy, trò lệch thầy thì tính lỗi thế nào? Người ta thường đọc hai câu thành một. Ta sẽ gỡ chúng ra, rồi tính xem cách cài đặt phổ biến đã bỏ quên phần gradient nào.",
+   "recall": {
+    "q": "Reverse KL $\\mathrm{KL}(\\pi_S\\|\\pi_T)$ lấy trung bình theo xác suất của ai?",
+    "a": "Của student. Token nào student không bao giờ chọn thì gần như không bị tính. Nhớ điều này để thấy nó khác với chuyện ai viết prefix."
+   },
+   "end": "Giờ bạn đọc một loss là biết ai viết prefix, phạt theo chiều nào, và dây gradient nào đã bị ngắt. Đó mới là một thầy. Thêm thầy thứ hai vào, công thức vẫn đẹp mà student có thể vẫn quên. MR3 đi lần theo dấu ngân sách token."
+  },
+  "mr3": {
+   "from": ["mopd", "mr2"],
+   "to": "mr4",
+   "role": "Tìm xem thầy nào đang bị lấn lời",
+   "start": "Bài 6 hứa hẹn một điều dễ chịu: mỗi câu hỏi đúng một thầy, và trò giữ được tất cả. Nhưng chính bài ấy có một mục về chuyện gộp mà vẫn mất. MR2 thì cho bạn cái loss tại từng token. Ghép hai thứ lại, một câu hỏi rất đời thường hiện ra: khi cộng loss của mọi token, tiếng nói của ai to nhất?",
+   "recall": {
+    "q": "Batch có 9 câu dài 100 token và 9 câu dài 10 token. Lấy trung bình theo token thì nhóm câu ngắn góp bao nhiêu phần?",
+    "a": "$90/990\\approx9\\%$. Số câu bằng nhau mà tiếng nói chênh mười lần. Đó là thủ phạm đầu tiên bài này đem ra kiểm tra."
+   },
+   "end": "Chia lại tiếng nói cho công bằng xong, ta vẫn đang giả định rằng mỗi thầy nói đúng trong môn của mình. Điều đó không phải lúc nào cũng thật. MR4 xét từng câu một: ở đây, có nên cho thầy này dạy không?"
+  },
+  "mr4": {
+   "from": ["mr3"],
+   "to": "mr5",
+   "role": "Quyết định khi nào cho một thầy lên tiếng",
+   "start": "MR3 tìm ra ba thủ phạm khiến một miền dậm chân: ít token, gần đích sớm, và tín hiệu đã cũ. Cả ba đều nói về lượng. Còn chất thì sao? Có miền đứng yên vì lời dạy ở đó vốn sai, và rót thêm ngân sách chỉ làm student học cái sai nhanh hơn. Ta cần một người gác cổng, rồi phải kiểm tra cả người gác cổng ấy.",
+   "recall": {
+    "q": "Trong 100 bài có 10 bài đúng. Bộ kiểm tra cho qua nhầm 20% bài sai. Có bao nhiêu bài sai lọt qua?",
+    "a": "$0{,}2\\times90=18$ bài, nhiều hơn cả số bài đúng. Vì vậy phải biết teacher đúng bao nhiêu ở miền ấy trước khi tin con dấu."
+   },
+   "end": "Bạn đã chọn được ai dạy và dạy câu nào. Lời dạy tốt vẫn phải đi qua optimizer mới thành thay đổi trong mô hình, và chặng này hay bị bỏ quên. MR5 cho thấy hai lời dạy không chống nhau vẫn có thể tạo ra một bước gây hại."
+  },
+  "mr5": {
+   "from": ["mr4", "mr3"],
+   "to": "mr6",
+   "role": "Kiểm tra bước đi thật, đừng chỉ nhìn gradient",
+   "start": "Tới MR4, mỗi teacher đã qua cổng kiểm tra, và MR3 đã chia tiếng nói cho đều. Trên giấy, mọi thứ đứng về phía bạn. Vậy mà sau một bước cập nhật, điểm của một miền vẫn tụt. Ta sẽ dừng ngay ở khoảng giữa lúc tính xong gradient và lúc trọng số thật sự đổi chỗ, để xem ai chen vào đó.",
+   "recall": {
+    "q": "Gradient của một miền là $(1,0)$, bước cập nhật là $(0{,}3;-1)$. Loss miền ấy tăng hay giảm?",
+    "a": "Tăng, vì tích vô hướng là $0{,}3>0$: ta vừa đi theo hướng loss tăng. Bài này dùng đúng phép thử ấy cho từng miền, trên bước đã đi thật."
+   },
+   "end": "Giờ bạn biết soi từng bước xem nó làm thiệt ai. Nhưng một phần rắc rối có thể đã nằm sẵn trong lời dạy: teacher mang theo cả thói quen cũ, chẳng liên quan gì tới kỹ năng cần truyền. MR6 thử tách phần ấy ra."
+  },
+  "mr6": {
+   "from": ["mr4", "mr5"],
+   "to": "mr7",
+   "role": "Tách điều teacher vừa học khỏi thói quen cũ",
+   "start": "Trong MR4 có một dấu hiệu gọi là độ dịch chuyển: ở đoạn này, teacher đã đổi bao nhiêu so với mô hình tham chiếu. Ta chỉ dùng nó để cân nhắc có nên tin không. Giờ hãy thử một ý mạnh tay hơn, dùng chính phần đã đổi ấy làm thứ để dạy, và để lại những gì teacher vốn đã có từ trước.",
+   "recall": {
+    "q": "Cộng thêm 7 vào mọi logit rồi lấy softmax. Các xác suất đổi thế nào?",
+    "a": "Không đổi gì. Softmax chỉ nhìn chênh lệch giữa các logit. Vì thế một độ dịch trông rất to vẫn có thể chẳng dạy được điều gì."
+   },
+   "end": "Phép trừ logit vừa rồi ngầm giả định một điều: ô số 42 của mọi mô hình đều là cùng một token. Mượn teacher từ họ mô hình khác là giả định ấy vỡ ngay. MR7 bắt đầu từ chỗ vỡ đó."
+  },
+  "mr7": {
+   "from": ["mr6"],
+   "to": "mr8",
+   "role": "So hai mô hình không chung bộ từ vựng",
+   "start": "MR6 dặn rằng nếu các mô hình khác tokenizer thì không thể trừ logit theo chỉ số. Lời dặn ấy đúng, và nó cũng chặn luôn rất nhiều teacher hay mà bạn muốn mượn. Thay vì bỏ cuộc, ta lùi lại một bước và hỏi: hai bên còn chung với nhau thứ gì để so? Câu trả lời là chuỗi chữ, và chữ thì có nhiều cách ghép.",
+   "recall": {
+    "q": "Chữ \"ab\" có thể là một token, hoặc hai token \"a\" rồi \"b\". Xác suất mô hình viết ra chữ \"ab\" tính sao?",
+    "a": "Cộng xác suất của cả hai cách. Chỉ lấy một cách là đếm thiếu, và đó là lỗi hay gặp nhất khi so hai bộ từ vựng."
+   },
+   "end": "Bạn đã mở rộng được danh sách teacher sang cả những họ mô hình khác. Càng nhiều thầy, càng nhiều giai đoạn học, và mỗi giai đoạn lại có thể xóa bớt giai đoạn trước. MR8 dạy bạn đo sự quên ấy cho đúng."
+  },
+  "mr8": {
+   "from": ["mr3", "mr7"],
+   "to": "mr9",
+   "role": "Đo xem kỹ năng cũ còn lại bao nhiêu",
+   "start": "MR3 xét các miền học cùng lúc trong một batch và hỏi ai bị lấn lời. Nhiều dự án lại học theo từng chặng: toán trước, code sau, vì teacher tới tay bạn vào những lúc khác nhau. Khi ấy miền bị thiệt vắng mặt hẳn, chẳng còn token nào để cân. Ta cần một bảng điểm theo thời gian, và cách đọc nó.",
+   "recall": {
+    "q": "Một kỹ năng đi từ 70 lên 90 rồi về 80. Nó tiến bộ hay đang quên?",
+    "a": "Cả hai. So với lúc đầu nó hơn 10 điểm, so với đỉnh nó mất 10 điểm. Chọn mốc nào thì kể ra câu chuyện ấy, nên bài này tách hai thước đo."
+   },
+   "end": "Bảng điểm đã có, và bạn đọc được miền nào mòn đi. Nhưng một ô tăng 4 điểm có khi chỉ là nhiễu của lần đo ấy. MR9 đưa ra những câu cần hỏi trước khi bạn tin bất cứ ô nào trong bảng."
+  },
+  "mr9": {
+   "from": ["mr8", "sy-selection-validity"],
+   "to": "mr10",
+   "role": "Hỏi vặn một con số trước khi tin nó",
+   "start": "Cuối MR8 có câu hỏi: nói gần như không đổi thì cần bao nhiêu bằng chứng? Bạn đã gặp họ hàng của nó ở SY2, nơi điểm cao nhất luôn mang theo may mắn. Giờ ta gom những lời cảnh báo ấy vào đúng hoàn cảnh nhiều teacher, nơi mỗi phương pháp còn khác nhau cả ở số lần gọi thầy và số tiền bỏ ra.",
+   "recall": {
+    "q": "Cho làm một bài 8 lần rồi tính là đúng nếu có ít nhất một lần đúng. So thế với phương pháp chỉ làm 1 lần thì có công bằng không?",
+    "a": "Không. Thêm lượt thử là thêm cơ hội trúng dù mô hình không giỏi lên. Muốn so thì hai bên phải cùng số lượt và cùng ngân sách."
+   },
+   "end": "Bạn đã biết cách nghi ngờ kết quả của người khác, và của chính mình. Bước tiếp theo là dùng sự nghi ngờ ấy để đặt câu hỏi mới. MR10 lấy một miền đứng yên trên đường học và đi từng bước tới một nghiên cứu nhỏ."
+  },
+  "mr10": {
+   "from": ["mr9", "g7-capstone"],
+   "to": "mr11",
+   "role": "Biến một linh cảm thành thí nghiệm có thể thua",
+   "start": "D5 cho bạn khung sáu bước, từ câu hỏi hẹp tới đi tìm phản ví dụ. MR9 cho bạn danh sách câu hỏi vặn. Hai thứ ấy còn chung chung cho tới khi có một chỗ hỏng cụ thể để áp vào. Ta sẽ lấy một chỗ hỏng thật của MOPD: điểm làm theo chỉ dẫn dừng rất sớm, và có ít nhất ba nghi phạm.",
+   "recall": {
+    "q": "Bật A được thêm 8 điểm, bật B thêm 4, bật cả hai thêm 24. Phần tương tác là bao nhiêu?",
+    "a": "$24-8-4=12$ điểm, phần chỉ xuất hiện khi có cả hai. Thiếu một ô trong bảng $2\\times2$ là không tính được con số này."
+   },
+   "end": "Bạn có một quy trình để hỏi cho đúng. Năm bài kế tiếp đưa bạn năm vùng đất để thử quy trình ấy. Vùng đầu tiên rất thực tế: teacher giỏi nhất nằm sau một API và không cho xem xác suất nào. MR11 xem ta còn học được gì."
+  },
+  "mr11": {
+   "from": ["mr7", "mr10"],
+   "to": "mr12",
+   "role": "Học được gì khi teacher chỉ trả về chữ",
+   "start": "MR7 xử lý chuyện hai mô hình cắt chữ khác nhau, và nó vẫn cho rằng bạn hỏi được xác suất của teacher. Rất nhiều teacher mạnh không cho điều đó. Bạn gửi prompt, nhận lại chữ, trả tiền theo token. Công thức log-ratio quen tay của bài 3 bỗng thiếu mất một vế, nên trước hết phải xem mình còn quan sát được gì.",
+   "recall": {
+    "q": "Gọi teacher 100 lần, không lần nào thấy token X. Có được kết luận xác suất của X bằng 0 không?",
+    "a": "Không. Nó có thể vẫn tới gần $3\\%$ mà bạn không may gặp. Bài này tính cận trên ấy, vì lấy log của số 0 thì hỏng cả phép tính."
+   },
+   "end": "Teacher sau API thì ta chỉ được nhìn, chẳng chạm vào đâu được. MR12 đi về phía ngược lại: bạn chỉ có đúng một mô hình của mình, mở toang, và thử biến nó thành bốn teacher mà không sửa một trọng số nào."
+  },
+  "mr12": {
+   "from": ["mr6", "mr11"],
+   "to": "mr13",
+   "role": "Tạo nhiều teacher từ một mô hình duy nhất",
+   "start": "Ở MR6, teacher là một bản đã đi huấn luyện thêm, và ta phải trừ đi phần nó có từ trước. Cách ấy đòi mỗi môn một bản sao, vừa tốn bộ nhớ vừa tốn công. Còn một lối khác: để nguyên mô hình, chỉ đổi thứ nó được đọc ở đầu input. Câu hỏi khó là một dải vector ngắn như thế có đủ làm ra một người thầy không.",
+   "recall": {
+    "q": "Teacher và student có cùng trọng số, nhưng teacher được đọc thêm một đoạn ở đầu. Hai bên có cho cùng xác suất không?",
+    "a": "Thường là không, vì xác suất phụ thuộc cả trọng số lẫn ngữ cảnh. Phần ngữ cảnh thêm vào là toàn bộ lợi thế của teacher trong bài này."
+   },
+   "end": "Bốn teacher rẻ tiền thì vẫn phải lưu xác suất của họ, và cả từ điển thì quá to nên ai cũng cắt lấy top-k. MR13 cho thấy một nhát cắt giữ tới 99,99% vẫn bỏ sót đúng token cần dạy."
+  },
+  "mr13": {
+   "from": ["mr12", "mr2"],
+   "to": "mr14",
+   "role": "Thấy được bài học nằm trong phần bị cắt",
+   "start": "MR2 có nhắc lướt qua rằng cắt lấy top-k có thể đưa thêm thiên lệch. Còn MR12 vừa nhân số teacher lên, tức là càng thêm lý do để cắt cho nhẹ. Đã tới lúc hỏi cho rõ: thiên lệch ấy rơi vào đâu? Nó rơi đúng vào những token mà student hay dùng, còn teacher thì gần như chẳng bao giờ chọn.",
+   "recall": {
+    "q": "Student cho token X 45%, teacher cho gần 0%. Muốn sửa thói quen này, loss có cần nhìn thấy X không?",
+    "a": "Có. Phải có thứ gì đó báo rằng X đang quá cao. Nếu X bị bỏ khỏi cả hai phía rồi chia lại, chẳng còn lực nào chạm tới nó."
+   },
+   "end": "Bạn vừa thấy softmax trên một tập nhỏ có thể xóa mất tín hiệu. Vậy sao không bỏ hẳn softmax và so thẳng trên logit? MR14 đi theo ý ấy, và gặp ngay câu hỏi logit thì nên so cái gì của nó."
+  },
+  "mr14": {
+   "from": ["mr13", "mr6"],
+   "to": "mr15",
+   "role": "So khoảng cách giữa các logit cho đúng",
+   "start": "Bài toán của MR13 nảy sinh từ khâu cắt và chia lại xác suất. Còn MR6 đã cho bạn một gợi ý để tránh khâu ấy: thêm một hằng số vào mọi logit thì chẳng đổi gì, nên thứ mang thông tin là chênh lệch giữa các token. Ghép hai điều đó lại, ta được một loss chỉ nhìn các khoảng cách.",
+   "recall": {
+    "q": "Logit $(5,3,1)$ và $(105,103,101)$ cho hai phân phối giống hay khác nhau?",
+    "a": "Giống hệt, vì mọi chênh lệch đều bằng nhau. Một loss tốt trên logit phải cho hai bộ này điểm phạt bằng 0."
+   },
+   "end": "Tới đây mọi bài đều có teacher chấm từng token. MR15 bỏ hẳn teacher đi: một đội agent làm việc cả buổi rồi nhận đúng một con số. Bạn sẽ dùng lại cách so theo nhóm của bài 2, lần này mỗi câu trong nhóm là cả một đội."
+  },
+  "mr15": {
+   "from": ["grpo", "mr14"],
+   "to": "rf-moving-objectives",
+   "role": "Hiểu một điểm chung dạy cả đội ra sao",
+   "start": "Ở bài 2, nhóm gồm nhiều câu trả lời cho cùng một đề, và mỗi câu được khen hay chê theo trung bình nhóm. Hãy giữ nguyên ý ấy, chỉ phóng to đơn vị: một câu trả lời giờ là cả một buổi làm việc của nhiều agent, với tin nhắn qua lại và công cụ. Điểm vẫn chỉ có một, còn số người cần học thì tăng lên.",
+   "recall": {
+    "q": "Trong GRPO, mọi token của một câu trả lời nhận advantage giống nhau hay khác nhau?",
+    "a": "Giống nhau, vì điểm được chấm cho cả câu. Ở bài này cũng vậy, chỉ khác là các token ấy do nhiều agent cùng viết ra."
+   },
+   "end": "Bạn đã đi hết mười lăm bài đọc nghiên cứu MOPD và các hướng lân cận. Trong đó, vài chỗ ta viết loss rồi tin rằng gradient chạy đúng nơi mình muốn. RF1 quay lại kiểm từng đường gradient, bằng giấy bút, trước khi bạn tự viết mã."
+  },
+  "rf-moving-objectives": {
+   "from": ["mr2", "mr14"],
+   "to": "rf-collective-credit",
+   "role": "Lần theo từng đường gradient trong một loss",
+   "start": "MR2 có một cây hai bước mà gradient đúng bằng 2, còn cách cài đặt quen tay lại cho 0. MR14 thì để ngỏ chuyện tách gradient ở đâu khi trọng số lấy từ student. Hai chỗ ấy cùng một họ: thứ ta coi là hằng số thật ra đang đổi theo mô hình. Bài này gom chúng lại và kiểm từng đường một.",
+   "recall": {
+    "q": "Gọi detach lên một đại lượng thì giá trị của loss có đổi không? Còn gradient?",
+    "a": "Giá trị giữ nguyên, gradient mất phần đi qua đại lượng ấy. Vì vậy nhìn mỗi con số loss thì không phát hiện được."
+   },
+   "end": "Bạn vừa thấy một mô hình tự làm mục tiêu của mình dễ đi. Còn một kiểu rối cuối cùng: nhiều người cùng tạo ra một kết quả. RF2 lấy hai người, bốn khả năng, và tính cho ra ai nên học điều gì."
+  },
+  "rf-collective-credit": {
+   "from": ["mr15", "rf-moving-objectives"],
+   "to": null,
+   "role": "Tính đúng phần của từng người trong đội",
+   "start": "MR15 cho cả đội một điểm chung, và nhắc tới COMA như một cách chia công kỹ hơn. RF1 thì rèn cho bạn thói quen liệt kê hết các đường gradient rồi mới tin. Giờ đem thói quen ấy áp vào đội nhỏ nhất có thể: hai người, mỗi người chỉ chọn làm hay không làm, nên mọi thứ liệt kê được ra giấy.",
+   "recall": {
+    "q": "Baseline của một người được phép phụ thuộc vào điều gì mà gradient vẫn không lệch?",
+    "a": "Vào mọi thứ trừ hành động người ấy vừa chọn, kể cả gián tiếp. Chữ gián tiếp là chỗ cái bẫy cuối bài đang chờ bạn."
+   },
+   "end": "Đây là bài cuối theo thứ tự khóa học. Bạn đi từ một phép so trong nhóm tới việc chia công cho cả đội, và tự tính lại được từng con số. Hãy chọn một câu hỏi còn bỏ ngỏ khiến bạn khó chịu nhất, mở lại D5, rồi viết trang đầu tiên của nghiên cứu riêng. Bài nào thấy mờ thì quay lại, nó vẫn ở đó."
+  }
+ },
+ "chapters": {
+  "fn-binary-group": "Công thức trên giấy chạy êm, còn lần chạy thật thì đứng yên, trôi lệch, hoặc báo một con số khó hiểu. Năm bài này là ghi chép từ những lúc như thế: phần thưởng chỉ có đúng và sai, đường reward nằm ngang, policy không nhúc nhích, máy sinh hơi khác trainer, trọng số trông như không đổi. Mỗi bài dựng lại sự cố bằng một ví dụ đủ nhỏ để bạn tính tay, rồi mới nói cách chữa.",
+  "summary": "Bạn đã gặp gần như mọi mảnh ghép của khóa học: reward, teacher, nhiều teacher, và cách tự đặt một câu hỏi nghiên cứu. Bài này không thêm phương pháp mới. Nó cho bạn bốn câu hỏi để xếp mọi phương pháp vào đúng chỗ, và một công thức cho biết mình còn cách điểm tốt nhất bao xa.",
+  "sy-retention-evidence": "Xây xong một mô hình thì còn phải thuyết phục được người khác, và trước hết là chính mình. Ba bài này trả lời ba câu nối nhau: kỹ năng cũ có thật sự còn không, điểm của phương án được chọn có bị may mắn thổi lên không, và với chừng ấy bằng chứng thì nên triển khai hay thử thêm. Làm xong, bạn có đủ đồ nghề để đọc các nghiên cứu ở phần sau.",
+  "mr1": "Đây là chặng đọc sâu cuối cùng: một student, nhiều teacher, và nhiều câu hỏi chưa ai trả lời xong. Ta đi từ chuyện bắt chước thầy, qua chia ngân sách, chọn người đáng tin, giữ kỹ năng cũ, tới lúc bạn tự viết được một thí nghiệm ở MR10. Các bài còn lại mở thêm những vùng cụ thể như teacher sau API, top-k bỏ sót token và một đội agent chung điểm. Hai bài RF cuối kiểm lại mọi gradient bằng giấy bút."
+ }
+}

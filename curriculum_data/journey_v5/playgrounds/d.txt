@@ -1,0 +1,50 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+rl-basics | slots | R1.6 | Vẫn chuyện quán mới hay quán quen, giờ là ba máy và hai mươi đồng xu. Chơi thử một ván, rồi tự hỏi mình đã tốn mấy đồng cho máy kém chỉ để biết chắc nó kém.
+rl-value | gridarrows | R2.9 | Mục này nói $Q$ của một hành động tùy vào người đi tiếp. Bấm một ô để xoay mũi tên ở đó, rồi nhìn những ô bạn không hề đụng tới cũng đổi số theo.
+rl-pg | pushtri | R3.3 | Ba hành động được 6, 7 và 9 điểm nên REINFORCE đẩy cả ba tới. Kéo mốc $b$ để thấy từng lực đẩy đổi hẳn, còn hướng trung bình thì đứng yên.
+rl-ppo | clipbeads | R4.5 | Đây là bốn trường hợp của mục này, mỗi token một hàng. Kéo từng hạt ra ngoài khoảng $[0{,}8;\,1{,}2]$ và đoán trước xem mũi tên gradient còn hay mất.
+rl-dp | backupcells | R6.4 | Value iteration quét đều cả bảng, còn bạn thì được chọn ô. Bấm từng ô để nó hỏi hàng xóm, và thử đưa cả bảng về đúng với ít lần bấm nhất.
+rl-td | critstrip | R7.2 | Nút $\lambda$ vừa học đang nằm trong tay bạn. Kéo một lời đoán của critic cho sai đi, rồi tìm $\lambda$ sao cho mục tiêu vừa ít lệch vừa ít tản.
+rl-control | cliffwalk | R8.2 | Bạn vừa đọc về con đường sát vực. Giờ hãy tự chọn làn, vặn độ run của đôi chân, rồi thả mười người đi thử xem mấy người tới nơi.
+rl-dqn | maxpick | R9.5 | Double DQN tách người chọn khỏi người chấm. Hãy tự đóng vai phép $\max$ vài ván với critic A, rồi nhờ critic B chấm hộ để thấy phần thổi phồng biến đi đâu.
+rl-dqn | twovecs | R9.6 | Ví dụ $w$ và $2w$ của mục này chính là hai mũi tên cùng hướng, cái sau dài gấp đôi. Kéo chúng để tự tìm ranh giới giữa đứng yên và nổ tung.
+rl-actor-critic | critstrip | R10.2 | GAE cộng dồn các bất ngờ, và mỗi bất ngờ dựa vào lời đoán của critic. Kéo cho critic sai ở một bước rồi xem $\lambda$ cứu được bao nhiêu, đổi lại bao nhiêu nhiễu.
+rl-actor-critic | pushtri | R10.7 | Critic làm baseline thì sai cũng không sao, mục này vừa nói vậy. Kiểm tra bằng tay: đặt mốc $b$ sai bét và nhìn mũi tên trung bình có nhúc nhích không.
+rl-continuous | qtrap | R11.2 | Hành động giờ là một con số trên trục ngang, và actor leo tới chỗ critic chấm cao nhất. Kéo ba điểm dữ liệu để dụ nó leo lên một ngọn đồi không có thật.
+rl-pomdp | tigerdoor | R12.4 | Vẫn đúng được 1, nhầm mất 2, nghe thêm tốn 0,1 như phép tính vừa rồi. Chơi tám ván và tự quyết lúc nào thì niềm tin đã đủ để mở cửa.
+rl-shaping | candytrail | R13.2 | Mỗi viên kẹo là một khoản thưởng nhỏ trông vô hại. Đặt vài viên trên đường và xem robot có còn muốn tới đích không, rồi đổi sang kiểu thưởng theo độ cao.
+rl-evaluation | olddoctor | R14.2 | Chính là hai bác sĩ ở đầu bài. Kéo tỉ lệ kê thuốc của bác sĩ cũ về 0 và nhìn cả đám ước lượng cùng sai về một phía, chụm lại rất tự tin.
+rl-model-based | twosides | R15.4 | Bạn là người né cột điện. Làm mẫu vài lần sang trái, vài lần sang phải, rồi xem một mô hình học trung bình sẽ tưởng tượng chiếc xe đi đâu.
+rl-model-based | backupcells | R15.7 | Thế giới đổi thì nên nghĩ lại chỗ nào trước? Làm đúng cả bảng, bấm mở cửa tắt, rồi tìm vài ô thật sự cần sửa thay vì quét lại từ đầu.
+rl-average-reward | foreverloop | R16.7 | Chia cho số chuyến hay chia cho số phút, bạn sẽ thấy ngay trên đồng hồ. Cho robot chạy từng vòng, rồi kéo $\gamma$ để xem lúc nào cách tính chiết khấu chọn nhầm.
+rl-constraints-risk | roadbudget | R17.3 | Hệ số phạt $\eta$ không biết ngân sách của bạn là 10. Tự chọn đoạn đường chạy nhanh trước, rồi giao cho $\eta$ chọn hộ và xem nó bỏ sót lời giải nào.
+rl-constraints-risk | riskblocks | R17.6 | Policy A và B vừa rồi cùng trung bình mà khác những ngày xấu. Kéo năm khối 20% để tự nặn ra một phân phối, sao cho hai người chấm cãi nhau.
+rl-exploration | lock8 | R18.1 | Hành lang mười ô của mục này rút lại còn một ổ khóa tám vòng. Bạn thử mở với bảng ghi nhớ, sau đó cho một người bấm bừa mở cùng ổ khóa ấy.
+rl-goals-hindsight | kicks | R19.1 | Nhắm khung này mà bóng vào khung kia thì cứ ghi lại. Sút vài cú cho đầy sổ tay, rồi nhận đề mới và xem những cú hỏng ban nãy đáng giá thế nào.
+rl-dqn-family | backupcells | R20.3 | PER ưu tiên bước có TD error lớn. Ở đây bạn là người chọn: mỗi lần bấm chỉ sửa được một ô, hãy tìm ô đang sai nhiều nhất mà bấm trước.
+rl-distributional | riskblocks | R21.6 | Đối thủ của bạn chính là phương án 0 hoặc 10 ở đầu bài. Xếp năm khối xác suất sao cho trung bình cũng bằng 5 mà CVaR 20% bỏ xa nó.
+rl-offpolicy | olddoctor | R22.2 | Mỗi lần khám thêm là một tỉ số nhân vào trọng số. Bấm tăng số lần khám từ 1 lên 6 và nhìn đám ước lượng vỡ ra, rồi thử cắt trọng số.
+rl-offpolicy | twovecs | R22.6 | Bộ ba nguy hiểm vẽ thành hai mũi tên: dùng chung trọng số, lấy lời đoán làm mục tiêu, và chỉ học ở một chỗ. Kéo tới khi giá trị chạy lên trời.
+rl-options | optflags | R23.3 | Thay hành lang 60 ô bằng 22 ô để bạn tự cắm cờ. Mỗi lá cờ là một mục tiêu con. Đặt sao cho tin về kho báu nhảy tới ô đầu chỉ sau vài lượt quét.
+rl-multi-agent | rpsduel | R24.4 | Máy thứ nhất chỉ nhớ đối thủ gần nhất, máy thứ hai nhớ cả lịch sử như fictitious play. Đấu với từng máy và để ý cách nào thì bạn hết lợi dụng được nó.
+rl-inverse | mindread | R25.6 | Giờ bạn là người đi làm ấy, còn máy ngồi đoán công viên đáng giá mấy phút với bạn. Chọn thật lòng trước, sau đó thử lừa nó.
+rl-optimism | lock8 | R26.1 | Đây là ổ khóa vừa tính, bấm được thật. Thử giữ đúng lời hứa của mục này: mở xong trong chín lượt, dù mã khóa có là gì.
+rl-llm-algorithms | tamcau | R27.2 | Tám câu trả lời của mục này nằm ngay đây. Bấm để đổi câu đúng thành sai, và xem tổng lực đẩy của bốn thuật toán đổi khác nhau ra sao.
+rl-llm-algorithms | clipbeads | R27.3 | PPO chỉ hỏi "tỉ số có lớn không". Kéo từng token ra xa để xem nó chặn ai, rồi nhớ lại token hiếm mà DPPO vẫn cho qua.
+rl-maxrl | trysplit | R28.2 | Đường cong dưới đây là pass@k trung bình của hai đề, tùy bạn chia giờ luyện. Tìm đỉnh khi chỉ được thử một lần, rồi tăng $k$ và xem đỉnh chạy đi đâu.
+rl-local-practice | kvrect | R29.3 | Vẫn chiếc máy 48 GB và những con số vừa tính. Kéo góc hình chữ nhật để chọn số câu và độ dài, xem bộ nhớ hay thời gian hết trước.
+orl-intro | qtrap | O1.2 | Ba cách chữa đều nhắm vào một cái bẫy. Hãy tự gài bẫy ấy trước: kéo ba điểm dữ liệu cho critic nói lố, sau đó vặn độ thận trọng để gỡ.
+orl-bc | twosides | O2.7 | Trung bình của hai lựa chọn tốt trông ra sao khi có một cái cột ở giữa? Tự làm mẫu né trái và né phải, rồi để robot học bằng sai số bình phương.
+orl-cql | qtrap | O3.3 | Vừa xong là phép vặn $\alpha$ với năm hành động rời rạc. Ở đây hành động là số thực, và phần phạt được vẽ đơn giản thành khoảng cách tới dữ liệu. Vặn cho policy hết bị lừa.
+orl-iql | expectbeam | O4.8 | Expectile là chỗ hai bên cân nhau, nên hãy cân thử bằng tay. Tìm $V$ với $\tau=0{,}5$, tăng $\tau$, rồi kéo một giá trị ra thật xa để thấy nó lôi $V$ đi.
+orl-seem | twovecs | O5.3 | Mũi tên xanh là $X$, mũi tên cam là $X^*$, và tích của chúng chính là $K(X^*,X)$. Tạo một vụ nổ trước, sau đó bật chuẩn hóa độ dài để dập nó.
+orl-data | lotto | O6.7 | Chỉ giữ ván đạt điểm cao cũng là một kiểu cân theo kết quả. Kéo vạch lọc lên thật cao và xem policy học được gì từ những người thắng nhờ may.
+orl-policy-constraints | chipfence | O7.4 | Hai chiều KL khác nhau đúng ở một con chip. Dời chip giữa bốn hành động, rồi thử đặt một con vào chỗ chưa ai làm và xem thước đo nào chịu lên tiếng.
+orl-model-based | blinkdrive | O8.6 | Mỗi giây nhắm mắt là một bước rollout trong mô hình. Tự lái để cảm nhận độ lệch lớn nhanh cỡ nào, và bao lâu thì phải quay về trạng thái thật.
+orl-sequence-modeling | lotto | O9.4 | Đúng hai lựa chọn của mục này: an toàn 0,5 điểm và xổ số 10%. Kéo mục tiêu lên 1 điểm, đoán điểm chạy thật, rồi tìm mục tiêu tốt hơn.
+wm-intro | blinkdrive | W1.7 | Cùng một sai số mỗi bước mà có hệ phình to, có hệ tự co lại. Lái nhắm mắt trên cả hai mặt đường để thấy khác biệt ấy bằng chính tay mình.
+wm-dreamer | critstrip | W2.14 | Giấc mơ dừng ở bước 15 nên critic phải đoán phần còn lại. Đây là bản năm bước: cho critic đoán sai một chỗ, rồi chọn $\lambda$ để mục tiêu ít hỏng nhất.
+wm-muzero | thinktree | W3.15 | Vẫn ba nước đi với gợi ý sai như W3.5, chỉ giãn điểm ra một chút cho dễ thấy. Để tìm kiếm sửa gợi ý trước, rồi bẻ cong mô hình và cho nó nghĩ thật lâu.
+wm-dt | lotto | W4.12 | Bạn là người đặt hàng. Thử đòi 1 điểm từ kho dữ liệu có vé số này, rồi tìm xem vé phải trúng thường xuyên tới đâu thì đòi như vậy mới hợp lý.
+wm-vla | twosides | W5.11 | Hành động $-1$ và $+1$ của mục này giờ là hai đường vòng quanh một cái cột. Hãy làm mẫu cả hai, rồi đổi cách robot sinh hành động để nó tới được đích.
+wm-physlaw | vetstudent | W6.3 | Hai học sinh vừa rồi đang chờ câu hỏi của bạn. Kéo vận tốc ra ngoài vùng đã học, sau đó sửa vùng dữ liệu để cứu người này hoặc đánh lừa người kia.

@@ -233,4 +233,8 @@ Stage cuối `enrichment_v5.py` áp sau `rlhf_depth_v5.py`, trước progress re
 
 ## Giọng văn và công thức
 
-Stage cuối cùng `voice_v5.py` áp sau mọi stage khác. Nó thay phần chữ của 341 bài bằng nội dung ở `curriculum_data/voice_v5/<lesson-id>.md`, thay chữ dùng chung bằng `curriculum_data/voice_{shell,misc,viz}_v5.json` và `source_and_tests/voice_ui_v5.js`, rồi bật KaTeX cho các khung hiện ra sau. Muốn sửa câu chữ của một bài, sửa file `.md` của bài đó; sửa ở stage trước sẽ không thấy đổi. Kiểm tra: `voice_tool.py check` và `test_voice_v5.py` (thêm `--live-assets` để biên dịch công thức bằng KaTeX thật). [Cẩm nang](VOICE_V5.md).
+Stage `voice_v5.py` áp sau mọi stage nội dung, ngay trước `journey_v5.py`. Nó thay phần chữ của 341 bài bằng nội dung ở `curriculum_data/voice_v5/<lesson-id>.md`, thay chữ dùng chung bằng `curriculum_data/voice_{shell,misc,viz}_v5.json` và `source_and_tests/voice_ui_v5.js`, rồi bật KaTeX cho các khung hiện ra sau. Muốn sửa câu chữ của một bài, sửa file `.md` của bài đó; sửa ở stage trước sẽ không thấy đổi. Kiểm tra: `voice_tool.py check` và `test_voice_v5.py` (thêm `--live-assets` để biên dịch công thức bằng KaTeX thật). [Cẩm nang](VOICE_V5.md).
+
+## Sân chơi, hoạt cảnh đoán trước và mạch nối
+
+Stage cuối cùng `journey_v5.py` áp sau `voice_v5.py`. Nó ghép 241 sân chơi (`source_and_tests/playgrounds_v5/`), phần dự đoán, con trượt và thử thách cho 148 hoạt cảnh (`source_and_tests/anim_play_v5/`) và lời nối của 341 bài (`curriculum_data/journey_v5/`). Bộ máy chung nằm ở `stage_v5.js/.css`. Kiểm tra nhanh: `journey_tool.py check|shot|text`; test riêng: `test_journey_v5.py`. [Cẩm nang](JOURNEY_V5.md).

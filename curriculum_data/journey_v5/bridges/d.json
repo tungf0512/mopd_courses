@@ -1,0 +1,494 @@
+{
+ "lessons": {
+  "rl-basics": {
+   "from": ["cl-hmm", "g1-prob"],
+   "to": "rl-value",
+   "role": "Dựng bộ khung chung cho mọi bài RL về sau",
+   "start": "Ở CL3 bạn đứng ngoài một hệ thống và đoán trạng thái ẩn từ chuỗi tín hiệu nó phát ra. Dù đoán đúng hay sai, hệ thống vẫn chạy theo cách của nó. Từ hôm nay có thêm một nhân vật biết hành động, và mỗi hành động làm đổi những gì xảy ra tiếp theo. Bạn mang theo trung bình và lấy mẫu từ F1 là đủ.",
+   "recall": {
+    "q": "Tung xúc xắc rất nhiều lần rồi lấy trung bình thì ta đang ước lượng đại lượng nào?",
+    "a": "Kỳ vọng. Mục tiêu của RL cũng là một kỳ vọng: phần thưởng trung bình nếu cho policy chơi thật nhiều lần."
+   },
+   "end": "Bạn gọi tên được policy, return, và biết mục tiêu là làm cho return trung bình lớn lên. Nhưng một ván được 8 điểm thì chưa biết là giỏi hay chỉ gặp chỗ dễ. R2 đưa ra ba thước đo để tách hai chuyện ấy."
+  },
+  "rl-value": {
+   "from": ["rl-basics"],
+   "to": "rl-pg",
+   "role": "Đo được một nước đi hơn mức thường bao nhiêu",
+   "start": "R1 để lại câu chuyện bài giải hai mươi dòng được 6 điểm: dòng nào làm mất 4 điểm kia? Return chỉ cho một con số cho cả bài, nên câu hỏi ấy treo lơ lửng. Ta sẽ hỏi nhỏ hơn: đứng ở đây thì thường được mấy điểm, và đi nước này thì hơn hay kém mức thường ấy.",
+   "recall": {
+    "q": "Chiết khấu $\\gamma=0{,}9$, chỉ có một phần thưởng bằng 1 sau hai bước nữa. Return lúc này là bao nhiêu?",
+    "a": "$0{,}9^2=0{,}81$. Bài này sẽ lấy trung bình những con số như vậy trên mọi tương lai có thể, rồi viết nó thành phương trình Bellman."
+   },
+   "end": "Giờ bạn đo được một hành động tốt hơn trung bình bao nhiêu. Đo xong thì phải sửa: tăng xác suất cho hành động tốt. Khó ở chỗ hành động là do bốc thăm mà ra, biết đạo hàm vào đâu? R3 gỡ nút đó."
+  },
+  "rl-pg": {
+   "from": ["rl-value", "g1-grad"],
+   "to": "rl-ppo",
+   "role": "Biến điểm số thành một bước sửa policy",
+   "start": "Trong R2, advantage cho biết hành động nào đáng làm nhiều hơn. Nó mới là lời khen, chưa đụng tới tham số nào của mô hình. F3 lại có sẵn một mẹo: đưa đạo hàm đi vòng qua một lần tung xúc xắc bằng $\\nabla\\log p$. Ghép lời khen với mẹo ấy, bạn được thuật toán RL đầu tiên chạy được cho LLM.",
+   "recall": {
+    "q": "Lấy trung bình của advantage $A^\\pi(s,a)$ theo chính policy $\\pi$ thì được bao nhiêu?",
+    "a": "Bằng 0, vì có hành động hơn mức chung thì phải có hành động kém. Nhờ vậy khi dùng advantage làm trọng số, policy vừa được đẩy lên ở chỗ này vừa bị kéo xuống ở chỗ khác."
+   },
+   "end": "REINFORCE đã chạy, nhưng nó đẩy cả câu 90 điểm lẫn câu 100 điểm, và mỗi mẻ mẫu dùng xong một lần là bỏ. Bước quá dài còn làm hỏng dữ liệu của lần sau. R4 sửa lần lượt từng chuyện."
+  },
+  "rl-ppo": {
+   "from": ["rl-pg", "rl-value"],
+   "to": "rl-bandits",
+   "role": "Bước chắc hơn và dùng lại được mẫu cũ",
+   "start": "Cuối R3 bạn đã thấy điều riêng của RL: mô hình lệch một bước thì mẫu nó sinh ra ở bước sau cũng lệch theo. SFT không có nỗi lo ấy vì dữ liệu nằm yên. Vậy phải đi từng bước vừa sức, mà sinh mẫu thì đắt nên lại muốn dùng mỗi mẻ vài lần. Hai mong muốn này giằng co nhau suốt bài.",
+   "recall": {
+    "q": "Loss của REINFORCE và loss của SFT khác nhau ở đâu?",
+    "a": "Cả hai đều cộng $\\log\\pi$ của các token, REINFORCE nhân thêm một con số lấy từ phần thưởng. PPO giữ khung ấy, chỉ thay con số và đặt ra lúc nào thì thôi đẩy."
+   },
+   "end": "Bạn hiểu PPO tới từng trường hợp của phép cắt. Có một điều ta vẫn giả định ngầm: mẫu sinh ra đủ phong phú để học. Agent nên chọn thử cái gì khi chưa biết? R5 bỏ hết chuyện nhiều bước để nhìn riêng câu hỏi này."
+  },
+  "rl-bandits": {
+   "from": ["rl-basics"],
+   "to": "rl-dp",
+   "role": "Chọn nên thử cái nào khi chưa biết gì",
+   "start": "Quán mới hay quán quen, R1 đã hỏi bạn như thế rồi trả lời tạm bằng một mẹo thô: thỉnh thoảng chọn bừa. Chọn bừa thì có lúc phí lượt vào cái quán đã biết chắc là dở. Bây giờ ta quay lại câu hỏi ấy với giấy bút, và để ý thêm một thứ: mình đã ghé mỗi quán bao nhiêu lần.",
+   "recall": {
+    "q": "Đo trung bình bằng $n$ mẫu, muốn sai số giảm một nửa thì cần mấy lần mẫu?",
+    "a": "Bốn lần, vì sai số co theo $1/\\sqrt n$. UCB dùng đúng quy luật ấy để biết một máy còn đáng nghi tới đâu."
+   },
+   "end": "Bạn biết cách thử sao cho đỡ phí. Ở đây mỗi lượt là một lượt riêng, kéo máy này không làm máy kia thay đổi. Khi một nước đi hôm nay quyết định ngày mai bạn đứng ở đâu, phải tính cách khác, và R6 bắt đầu với trường hợp biết hết luật."
+  },
+  "rl-dp": {
+   "from": ["rl-value", "rl-bandits"],
+   "to": "rl-td",
+   "role": "Tính ra cách chơi tốt nhất khi biết hết luật",
+   "start": "Bạn nhớ chuỗi ba trạng thái ở R2 chứ? Ta tính ngược từ cuối lên và được giá trị của một policy cho sẵn. Policy ấy có tốt không thì ta chưa hỏi. Giả sử có người đưa cả bảng xác suất chuyển, ta sẽ đi tiếp: dùng giá trị vừa tính để sửa policy, rồi tính lại, cho tới khi không còn gì để sửa.",
+   "recall": {
+    "q": "Phương trình Bellman của một policy lấy trung bình theo policy ấy. Bản tối ưu thay phép trung bình bằng gì?",
+    "a": "Bằng $\\max$ trên các hành động. Bài này biến phép thay đó thành thuật toán, và chứng minh vì sao lặp mãi thì nó dừng."
+   },
+   "end": "Có luật chơi trong tay, bạn giải được trọn bài toán mà không cần chơi ván nào. Ngoài đời hiếm ai đưa bảng xác suất ấy. R7 cất nó đi, chỉ để lại những ván đã chơi, và hỏi giá trị còn học được không."
+  },
+  "rl-td": {
+   "from": ["rl-dp", "rl-value"],
+   "to": "rl-control",
+   "role": "Học giá trị từ ván chơi thật, không cần luật",
+   "start": "Mỗi lần cập nhật ở R6 đều hỏi: từ đây đi tới từng nơi với xác suất bao nhiêu? Câu trả lời lấy trong bảng. Mất bảng rồi, ta chỉ thấy một nơi mà lần này mình tình cờ đi tới. Hóa ra một mẫu như thế cũng dùng được, miễn là bước sửa đủ nhỏ và bạn chịu tin vào lời đoán của chính mình.",
+   "recall": {
+    "q": "Trong value iteration, vì sao đoán giá trị ban đầu bừa cũng được?",
+    "a": "Vì với $\\gamma<1$, mỗi lượt cập nhật làm sai số co lại ít nhất theo hệ số $\\gamma$. TD cũng sửa lời đoán bằng lời đoán, nên nó cần dựa vào tính chất này."
+   },
+   "end": "Bạn chấm điểm được một policy chỉ từ các ván đã chơi, và biết pha Monte Carlo với TD bằng $\\lambda$. Suốt bài, policy đứng yên cho ta chấm. R8 cho nó cựa quậy: vừa chơi vừa sửa cách chơi."
+  },
+  "rl-control": {
+   "from": ["rl-td", "rl-bandits"],
+   "to": "rl-dqn",
+   "role": "Vừa chơi vừa học để chơi tốt hơn",
+   "start": "R7 chấm điểm một policy không đổi. Khi policy bắt đầu đổi, ta cần biết từng nước đi đáng giá bao nhiêu nên phải học $Q$ thay cho $V$, và cần thỉnh thoảng đi bừa như $\\varepsilon$-greedy đã gặp khi học bandit. Hai thứ ấy gặp nhau thì nảy ra một chuyện khó xử: những bước đi bừa có nên được tính vào điểm hay không?",
+   "recall": {
+    "q": "TD error của một bước gồm những phần nào?",
+    "a": "Reward vừa nhận, cộng $\\gamma$ nhân lời đoán ở trạng thái mới, trừ lời đoán cũ. SARSA và Q-learning chỉ khác nhau ở chỗ lấy lời đoán nào cho trạng thái mới."
+   },
+   "end": "Với một bảng Q và đủ lượt thử, bạn học được cách chơi tốt. Bảng có một ô cho mỗi cặp trạng thái và hành động. Một màn hình trò chơi thì có nhiều trạng thái hơn mọi bảng ta kẻ nổi, nên R9 thay bảng bằng mạng nơ-ron."
+  },
+  "rl-dqn": {
+   "from": ["rl-control"],
+   "to": "rl-actor-critic",
+   "role": "Đưa Q-learning lên mạng nơ-ron mà không nổ",
+   "start": "Q-learning ở R8 có $\\max$ trong mục tiêu, và nó được phép học từ dữ liệu của một kiểu chơi khác. Trên bảng, hai điều ấy hiền lành: ghé đủ mọi ô và giảm bước học đúng cách thì có định lý bảo đảm hội tụ. Đem đúng công thức đó lắp vào một mạng nơ-ron thì lời bảo đảm không còn, và bạn sắp thấy $Q$ có thể lớn mãi dù reward luôn bằng 0.",
+   "recall": {
+    "q": "Q-learning học giá trị của policy nào khi agent đang đi theo $\\varepsilon$-greedy?",
+    "a": "Của policy tham lam, người không bao giờ đi bừa. Dữ liệu một đằng, policy đang học một nẻo, và đó là một trong ba thứ góp vào sự phân kỳ ở cuối bài."
+   },
+   "end": "DQN học được giá trị từ màn hình, và bạn biết hai mẹo giữ nó đứng vững cùng giới hạn của chúng. Cách chọn hành động vẫn là lấy $\\max$. R10 quay về với policy gradient của R3 và nhờ giá trị làm người chấm bên cạnh."
+  },
+  "rl-actor-critic": {
+   "from": ["rl-td", "rl-pg"],
+   "to": "rl-continuous",
+   "role": "Ghép người chơi và người chấm vào một thuật toán",
+   "start": "REINFORCE ở R3 phải đợi hết ván mới biết điểm, nên nhiễu. TD ở R7 thì sửa được ngay sau mỗi bước, đổi lại nó tin vào lời đoán của mình. Hai nửa ấy vừa khít nhau: một bên cần tín hiệu sớm, bên kia có sẵn tín hiệu sớm. Việc còn lại là hiểu khi người chấm đoán sai thì ai chịu hậu quả.",
+   "recall": {
+    "q": "Trừ một baseline chỉ phụ thuộc trạng thái có làm lệch policy gradient không?",
+    "a": "Không, trung bình của gradient giữ nguyên, chỉ bớt nhiễu. Nhớ điều này để thấy cùng một critic mà dùng làm baseline thì vô hại, dùng để bootstrap thì có thể gây lệch."
+   },
+   "end": "Actor chọn, critic chấm, và bạn biết sai số của critic đi vào gradient qua cửa nào. Actor ở đây rút hành động từ một danh sách. Còn khớp robot xoay được một góc bất kỳ, và R11 biến critic thành con dốc để actor leo lên."
+  },
+  "rl-continuous": {
+   "from": ["rl-actor-critic", "rl-dqn"],
+   "to": "rl-pomdp",
+   "role": "Chọn hành động khi có vô số lựa chọn",
+   "start": "Critic ở R10 chỉ đứng ngoài chấm điểm. Giờ nó được giao việc nặng hơn: chỉ cho actor biết nhích góc quay về phía nào thì điểm cao lên. Bạn cũng sẽ cần món nghề của R9, vì chuyện $\\max$ nhặt đúng chỗ critic đoán lố vẫn còn nguyên, chỉ khác là lần này kẻ đi nhặt là một mạng biết leo dốc.",
+   "recall": {
+    "q": "Double DQN giảm chuyện $Q$ bị thổi phồng bằng cách nào?",
+    "a": "Để mạng online chọn hành động, mạng target chấm điểm, nên cái may của người chọn không lọt vào điểm. Bản vá của DDPG trong bài này cũng có hai mạng nhưng tin điểm thấp hơn, và ta sẽ so hai cách ấy."
+   },
+   "end": "Bạn đã có DDPG, bản vá ba chỗ của nó, và SAC cho cánh tay robot. Tất cả đều được xem trọn trạng thái: mọi góc, mọi vận tốc. Camera của robot thật thì chỉ thấy một phía. R12 bàn về hành động khi có điều mình không nhìn thấy."
+  },
+  "rl-pomdp": {
+   "from": ["rl-basics", "cl-hmm"],
+   "to": "rl-shaping",
+   "role": "Quyết định đúng khi chỉ thấy một phần sự thật",
+   "start": "Giả định Markov ở R1 nói rằng nhìn trạng thái hiện tại là đủ. Còn ở CL3, bạn đã sống trong cảnh trạng thái bị giấu và phải lần ra nó từ chuỗi tín hiệu. Đặt một agent biết hành động vào đúng cảnh ấy, ta được bài toán hôm nay: vừa đoán mình đang ở đâu, vừa phải chọn bước tiếp theo.",
+   "recall": {
+    "q": "Khi LLM viết văn bản, trạng thái theo R1 gồm những gì?",
+    "a": "Prompt cộng toàn bộ token đã viết. Nếu cửa sổ ngữ cảnh cắt mất phần đầu, agent chỉ còn thấy một phần trạng thái, và bài này nói về hậu quả."
+   },
+   "end": "Bạn tính được niềm tin về điều không thấy, và biết khi nào đáng bỏ tiền để nhìn thêm. Tới đây reward luôn được cho sẵn. Ngoài đời chính ta phải viết ra nó, và R13 cho thấy thưởng thêm một chút dọc đường có thể đẩy agent đi lạc."
+  },
+  "rl-shaping": {
+   "from": ["rl-dp", "rl-basics"],
+   "to": "rl-evaluation",
+   "role": "Thưởng dọc đường mà không làm agent đi lạc",
+   "start": "Kẹo nhỏ bây giờ hay kẹo to lát nữa, ví dụ ấy ở R6 có reward cho sẵn và ta chỉ việc giải. Lần này bạn đổi vai: chính bạn là người phát kẹo. Phát thêm vài viên cho agent đỡ nản thì tin tức về đích tới nhanh hơn, nhưng thứ tự giữa các đường đi có còn như cũ không?",
+   "recall": {
+    "q": "Với $\\gamma=0{,}9$, thoát ngay được $0{,}4$ hay đi thêm một bước để nhận 1 thì hơn?",
+    "a": "Đi thêm, vì $0{,}9>0{,}4$. Bài này hỏi: cộng thêm khoản thưởng nào thì phép so sánh kiểu ấy chắc chắn không đổi chiều?"
+   },
+   "end": "Bạn có một dạng thưởng thêm giữ nguyên thứ hạng, và biết vài kiểu trông hiền mà phá hỏng nó. Khi đã huấn luyện xong với thưởng thêm, phải chấm lại bằng reward gốc. Chấm thế nào cho đáng tin, nhất là khi không được chạy thử? R14 trả lời."
+  },
+  "rl-evaluation": {
+   "from": ["rl-control", "rl-shaping"],
+   "to": "rl-model-based",
+   "role": "Biết khi nào được nói policy mới tốt hơn",
+   "start": "R8 tách hai người ra: policy tạo dữ liệu và policy đang được học. Suốt từ đó, dữ liệu của người này được dùng để dạy người kia. Hôm nay ta dùng nó vào việc khó tính hơn là chấm điểm, tức là phải đưa ra một con số và chịu trách nhiệm về nó. Học lệch một chút còn sửa được ở bước sau, chấm sai thì đem nhầm policy ra dùng.",
+   "recall": {
+    "q": "Vì sao bài trước dặn đánh giá bằng reward gốc, không dùng tổng đã cộng thưởng thêm?",
+    "a": "Vì thưởng thêm có thể đổi luôn bài toán. Điểm cao trong bài toán đã bị sửa không cho biết agent làm tốt việc bạn thật sự muốn tới đâu."
+   },
+   "end": "Bạn biết đọc nhật ký cũ để ước lượng một policy mới, và biết lúc nào phải nói là không đủ dữ liệu. Có một cách khác để trả lời câu hỏi nếu làm khác đi thì sao: học hẳn một mô hình của môi trường rồi thử trong đó, như R15."
+  },
+  "rl-model-based": {
+   "from": ["rl-control", "rl-dp"],
+   "to": "rl-average-reward",
+   "role": "Tập trong đầu để bớt lần thử thật",
+   "start": "R6 biết luật nên chỉ ngồi tính. R8 không biết luật nên phải chơi thật từng bước. Giữa hai đầu ấy có một chỗ đứng khá tự nhiên: chơi vài bước, tự đoán ra luật, rồi ngồi tính trên cái luật mình vừa đoán. Mọi công thức của R6 dùng lại được, kèm một rủi ro mới là luật đoán ra có thể sai.",
+   "recall": {
+    "q": "Dừng value iteration khi residual bằng 0 thì ta chắc chắn điều gì?",
+    "a": "Chắc rằng bài toán được viết ra đã giải xong. Nó không nói mô hình đúng với đời thật, và cả bài này xoay quanh khoảng cách ấy."
+   },
+   "end": "Bạn thấy tưởng tượng giúp tin tức lan nhanh, và mô hình sai thì càng nghĩ càng tự tin nhầm. Mọi phép tính nãy giờ đều dựa vào chiết khấu hoặc một điểm kết thúc. Có việc chạy suốt ngày đêm không có hồi kết, R16 tính điểm cho nó."
+  },
+  "rl-average-reward": {
+   "from": ["rl-dp", "rl-shaping"],
+   "to": "rl-constraints-risk",
+   "role": "Chấm điểm một công việc không bao giờ xong",
+   "start": "Mục cuối của R13 bỏ lửng chuyện hai người bán hàng: một người chốt ít đơn lớn, một người chốt đơn nhỏ liên tục, và ai giỏi hơn còn tùy ta tính tổng hay tính theo giờ. Bài này làm cho cách tính theo giờ trở nên chặt chẽ, rồi so nó với chiết khấu mà bạn đã dùng từ R1.",
+   "recall": {
+    "q": "Vì sao chiết khấu $\\gamma<1$ giữ cho tổng của vô hạn reward vẫn hữu hạn?",
+    "a": "Vì các trọng số $1,\\gamma,\\gamma^2,\\ldots$ cộng lại chỉ bằng $1/(1-\\gamma)$. Đặt $\\gamma=1$ thì tổng này nổ, và ta cần một thước đo khác."
+   },
+   "end": "Bạn so được hai cách vận hành bằng điểm mỗi phút, và biết con số ấy bỏ sót lợi thế lúc đầu. Nó còn bỏ sót một thứ nữa: một máy chủ trung bình rất tốt vẫn có thể có những phút sập nặng. R17 đưa chi phí và rủi ro vào đề bài."
+  },
+  "rl-constraints-risk": {
+   "from": ["rl-shaping", "rl-average-reward"],
+   "to": "rl-exploration",
+   "role": "Nói rõ ngân sách và mức rủi ro chịu được",
+   "start": "R13 đã nhắc trước: shaping giữ nguyên thứ hạng của policy, nhưng nó không làm ra một ràng buộc. Vậy khi bạn thật sự có một ngân sách, mười lần gọi công cụ mỗi ván chẳng hạn, thì viết điều đó vào đâu? Phản xạ đầu tiên là trừ điểm cho mỗi lần tốn kém. Ta sẽ thử phản xạ ấy và xem nó trượt ở chỗ nào.",
+   "recall": {
+    "q": "Vì sao cộng một khoản thưởng đều cho mỗi bước có thể làm agent thích nấn ná?",
+    "a": "Vì ván dài thì được nhiều khoản hơn. Một con số cộng thêm trông nhỏ vẫn đổi được thứ hạng, và hệ số phạt chi phí cũng là một con số như vậy."
+   },
+   "end": "Bạn có ba cách nói về chi phí và một cách nhìn vào những ngày tệ nhất. Phần nền tảng của RL khép lại ở đây. Các bài mở rộng bắt đầu từ một nỗi khổ rất thật ở R18: phần thưởng nằm xa tới mức agent chưa từng chạm vào."
+  },
+  "rl-exploration": {
+   "from": ["rl-bandits", "rl-control"],
+   "to": "rl-goals-hindsight",
+   "role": "Tìm ra phần thưởng nằm sau nhiều bước đúng",
+   "start": "UCB ở R5 cộng điểm cho cái máy ít được kéo, và thế là đủ, vì máy nào cũng ở ngay trước mặt bạn. Bây giờ hãy đặt cái máy ngon nhất ở cuối một hành lang mười ô. Muốn thử nó một lần, bạn phải đi đúng mười bước liền. Khoản thưởng cho điều chưa biết khi đó phải kéo được agent đi cả đoạn đường.",
+   "recall": {
+    "q": "Mỗi bước đi đúng với xác suất một nửa. Đi đúng 10 bước liền có xác suất bao nhiêu?",
+    "a": "$(1/2)^{10}$, khoảng một phần nghìn. Với $\\varepsilon$-greedy, đó là cơ hội tình cờ thấy phần thưởng lần đầu, nên nó gần như không học được gì."
+   },
+   "end": "Agent của bạn giờ biết tò mò và tự đi tới chỗ lạ. Dù vậy, dọc đường nó vẫn có vô số lần không tới đích, và những lần ấy bị bỏ đi. R19 nhặt chúng lên và tìm được bài học trong đó."
+  },
+  "rl-goals-hindsight": {
+   "from": ["rl-exploration", "rl-dqn"],
+   "to": "rl-dqn-family",
+   "role": "Học được cả từ những lần không trúng đích",
+   "start": "Với R18, bạn sửa agent để nó chịu khó đi xa. Có một cách khác, không đụng gì tới việc khám phá: sửa cách nhìn vào những ván đã chơi. Ván nào cũng kết thúc ở một nơi nào đó. Bộ nhớ replay của R9 đang giữ đủ mọi bước đi tới nơi ấy, chỉ thiếu một cái đích phù hợp để chúng trở nên có ích.",
+   "recall": {
+    "q": "Vì sao Q-learning học được từ những bước do một policy khác tạo ra?",
+    "a": "Vì mục tiêu của nó chỉ cần bước $(s,a,r,s')$ rồi lấy $\\max$ ở $s'$, không hỏi ai đã chọn $a$. HER cần đúng tính chất ấy để đổi mục tiêu sau khi ván đã xong."
+   },
+   "end": "Bạn vừa làm cho bộ nhớ replay đáng giá hơn bằng cách viết lại mục tiêu. Bộ nhớ ấy và mạng Q quanh nó còn nhiều chỗ yếu khác, mỗi nhóm nghiên cứu sửa một chỗ. R20 đặt các mảnh sửa ấy cạnh nhau và tính tay từng mảnh."
+  },
+  "rl-dqn-family": {
+   "from": ["rl-dqn", "rl-td"],
+   "to": "rl-distributional",
+   "role": "Biết mỗi mảnh của Rainbow chữa bệnh gì",
+   "start": "DQN trong R9 mới có hai mẹo: replay lấy mẫu đều và target network đứng yên. Hãy hỏi ngược từng mẹo một. Lấy mẫu đều thì có phí những bước đã học kỹ không? Mỗi lần chỉ học lùi một bước, trong khi R7 đã có backup $n$ bước, thì có chậm quá không? Mỗi câu hỏi như vậy dẫn tới một cái tên trong Rainbow.",
+   "recall": {
+    "q": "Backup $n$ bước đổi điều gì lấy điều gì so với TD một bước?",
+    "a": "Nó dựa nhiều hơn vào reward thật nên bớt lệch theo lời đoán, đổi lại nhiễu hơn. Trong DQN còn thêm một chuyện: các bước ấy có thể do policy cũ chọn."
+   },
+   "end": "Bạn tính tay được Dueling, ưu tiên mẫu và backup nhiều bước, và biết lợi ích của sáu mảnh không cộng lại đơn giản. Còn một mảnh ta mới nhắc tên: thay con số $Q$ bằng cả một phân phối. Mảnh ấy đủ lớn để có riêng R21."
+  },
+  "rl-distributional": {
+   "from": ["rl-dqn-family", "rl-constraints-risk"],
+   "to": "rl-offpolicy",
+   "role": "Giữ lại hình dạng của return, không riêng trung bình",
+   "start": "Ở R17, policy A luôn được 1 điểm, còn B lúc 0 lúc 2. Bạn phân biệt được hai bên nhờ có danh sách kết quả trước mặt. Agent kiểu DQN thì không có danh sách ấy: nó chỉ học một con số cho mỗi hành động, nên với nó A và B là một. Ta sẽ dạy nó nhớ nhiều hơn một con số.",
+   "recall": {
+    "q": "CVaR ở mức 20% nhìn vào phần nào của các kết cục?",
+    "a": "Trung bình của 20% kết cục tệ nhất. Muốn tính được nó từ $Q$ thì không thể, phải có phân phối của return, tức thứ bài này học."
+   },
+   "end": "Agent của bạn giờ thấy được cả ngày đẹp lẫn ngày xấu của một lựa chọn. Tất cả vẫn học từ bộ nhớ chứa dữ liệu của những policy cũ, và ta mới tin là không sao. R22 tính xem điều đó gây sai bao nhiêu và sửa bằng cách nào."
+  },
+  "rl-offpolicy": {
+   "from": ["rl-evaluation", "rl-td"],
+   "to": "rl-options",
+   "role": "Dùng dữ liệu cũ mà biết mình đang sai bao nhiêu",
+   "start": "Trong R14, bạn mở từng quỹ đạo, nhân tỉ lệ $\\pi/\\mu$ ở mỗi bước rồi lấy trung bình. Quỹ đạo ở đó chỉ dài hai bước nên con số còn dễ chịu. Bài này kéo dài quỹ đạo ra và xem phép nhân ấy vỡ ở đâu, sau đó ghép nó với $\\lambda$-return của R7 để được một công thức chạy nổi.",
+   "recall": {
+    "q": "Bác sĩ cũ chưa từng kê thuốc X. Trọng số importance của một ca dùng thuốc X bằng bao nhiêu?",
+    "a": "Không có, vì mẫu số bằng 0 và ca ấy cũng không có trong nhật ký. Mọi cách sửa tỉ số ở bài này đều giả định chuyện đó không xảy ra."
+   },
+   "end": "Bạn biết cắt tỉ số thì đánh đổi điều gì, và vì sao chuỗi càng dài càng khó. Có một cách làm chuỗi ngắn lại mà không bỏ bước nào: gói nhiều bước nhỏ thành một hành vi lớn. R23 dạy phương trình Bellman làm việc với những gói ấy."
+  },
+  "rl-options": {
+   "from": ["rl-dp", "rl-dqn-family"],
+   "to": "rl-multi-agent",
+   "role": "Lập kế hoạch bằng những bước lớn",
+   "start": "Nhớ hành lang 12 ô ở R20 không? Mỗi lượt quét, tin về phần thưởng lùi được đúng một ô, và backup nhiều bước giúp nó nhảy xa hơn. Backup nhiều bước chỉ đổi cách tính. Lần này ta đổi luôn cách agent chọn: thay vì chọn bước kế tiếp, nó chọn cả một đoạn đường như là đi tới cửa.",
+   "recall": {
+    "q": "Một phần thưởng bằng 1 nằm cách 5 bước, $\\gamma=0{,}9$. Nhìn từ đây nó đáng bao nhiêu nếu phải nhân $\\gamma$ cho cả 5 bước?",
+    "a": "$0{,}9^5\\approx0{,}59$. Khi gói 5 bước ấy thành một lựa chọn, con số này phải giữ nguyên, và quên điều đó là lỗi phổ biến nhất của bài."
+   },
+   "end": "Bạn gói được nhiều bước vào một option mà không làm sai chiết khấu. Từ đầu tới giờ, môi trường vẫn ngoan ngoãn đứng yên cho agent học. R24 thả vào đó những agent khác cũng đang học, và chữ tối ưu bắt đầu lung lay."
+  },
+  "rl-multi-agent": {
+   "from": ["rl-control", "rl-options"],
+   "to": "rl-inverse",
+   "role": "Hiểu tiến bộ là gì khi đối thủ cũng học",
+   "start": "Định lý hội tụ ở R8 kể ra vài điều kiện, và còn ngầm coi một điều là hiển nhiên: luật của môi trường không đổi theo thời gian. Trò chơi có đối thủ biết học thì phá đúng điều kiện ấy, vì nước đi hay hôm nay thành dở ngày mai. Oẳn tù tì nhỏ tới mức tính nhẩm được mà đã đủ cho thấy toàn bộ rắc rối.",
+   "recall": {
+    "q": "Nếu đối thủ luôn ra búa, policy tốt nhất của bạn là gì? Nó có còn tốt khi đối thủ đổi ý?",
+    "a": "Ra bao, và nó thua ngay khi đối thủ chuyển sang kéo. Vì vậy bài này phải thay câu hỏi tìm policy tốt nhất bằng câu hỏi tìm điểm cân bằng."
+   },
+   "end": "Bạn có khái niệm cân bằng, và biết vì sao thắng bản trước của mình chưa chứng tỏ gì. Muốn chơi với người khác, tốt hơn hết là biết họ muốn gì. Họ không nói ra, nên R25 thử đoán điều đó từ cách họ hành động."
+  },
+  "rl-inverse": {
+   "from": ["rl-basics", "rl-shaping"],
+   "to": "rl-optimism",
+   "role": "Suy ngược mục đích từ hành vi quan sát được",
+   "start": "Tất cả các bài trước đi theo một chiều: cho reward, tìm policy. R13 còn cho thấy viết reward bằng tay dễ sai ra sao, chỉ một khoản thưởng nhỏ cũng làm lệch cả bài. Vậy nếu có sẵn một người đang làm rất tốt, ta đi chiều ngược lại được không: nhìn policy của họ rồi tìm ra reward?",
+   "recall": {
+    "q": "Có cách nào sửa reward mà policy tối ưu vẫn y nguyên không?",
+    "a": "Có, cộng thêm dạng $\\gamma\\Phi(s')-\\Phi(s)$ như ở R13. Suy ra nhìn hành vi thôi thì không thể biết chắc reward nào là thật, và bài này phải đối mặt với chuyện đó."
+   },
+   "end": "Bạn đoán được reward từ hành vi, và biết đừng tin nó ở nơi chưa ai đi qua. Chuyện tin hay không tin vào điều chưa thấy lặp lại suốt từ R18 tới giờ. R26 cho nó một nền lý thuyết: lạc quan thì được bảo đảm gì, và phải trả bao nhiêu."
+  },
+  "rl-optimism": {
+   "from": ["rl-exploration", "rl-bandits"],
+   "to": "rl-llm-algorithms",
+   "role": "Đọc lý thuyết RL để dùng được trong công việc",
+   "start": "Trong lab của R18, $\\varepsilon$-greedy chạm trần 3.000 lượt mà chưa tới đích, còn agent thưởng theo số lần ghé chỉ cần 7. Một lần chạy đẹp như thế thuyết phục được mắt, chưa thuyết phục được lý trí: đổi bài toán thì có còn đúng không? Ta sẽ tìm câu trả lời nói trước được, không cần chạy.",
+   "recall": {
+    "q": "Khoản cộng thêm của UCB cho một máy đổi ra sao khi máy ấy được kéo nhiều lên?",
+    "a": "Nó co lại, cỡ $1/\\sqrt n$. Nguyên tắc lạc quan của bài này là cùng ý đó, đem từ một hàng máy đánh bạc sang cả một chuỗi trạng thái."
+   },
+   "end": "Bạn có ba công cụ để ước chừng trước khi chạy: regret, lạc quan, và lỗi mô hình lớn theo bình phương độ dài ván. Giờ quay về với LLM. R27 trải mười thuật toán lên cùng một tấm bản đồ để bạn khỏi phải học thuộc từng cái."
+  },
+  "rl-llm-algorithms": {
+   "from": ["rl-ppo", "rl-value"],
+   "to": "rl-maxrl",
+   "role": "Xếp mười thuật toán lên cùng một bản đồ",
+   "start": "Bạn đã gặp riêng lẻ hai cái tên lớn. R4 cho bạn PPO với critic và phép cắt tỉ số. R2 thì nhắc tới GRPO, cách bỏ critic và lấy trung bình nhóm làm mốc. Đọc riêng thì chúng như hai trường phái. Hãy đưa cho cả hai cùng tám câu trả lời, rồi hỏi một câu duy nhất: mỗi câu bị đẩy mạnh bao nhiêu?",
+   "recall": {
+    "q": "Token có $A>0$ và tỉ số $r=1{,}3$, ngưỡng cắt $0{,}2$. PPO còn đẩy nó lên không?",
+    "a": "Không, nó đã vượt $1{,}2$ nên gradient bằng 0. Trên bản đồ, đây là một trong bốn núm: token nào được cho qua."
+   },
+   "end": "Gặp thuật toán mới, bạn chỉ cần hỏi bốn câu: mốc nào, ai được qua, trọng số bao nhiêu, chia cho cái gì. MaxRL là cái tên có cột mốc lạ nhất trên bản đồ, vì nó dồn sức cho đề khó. R28 cho biết ý ấy từ đâu ra."
+  },
+  "rl-maxrl": {
+   "from": ["rl-llm-algorithms", "rl-pg"],
+   "to": "rl-local-practice",
+   "role": "Chọn mục tiêu khớp với số lần được thử",
+   "start": "Trong bảng của R27, đề chỉ có một câu đúng trên tám nhận tổng lực 14 từ MaxRL, còn Dr. GRPO chỉ cho 1,75. Lệch nhau tám lần như vậy thì khó nói là chi tiết cài đặt. Đằng sau phép chia cho tỉ lệ đúng là một mục tiêu khác hẳn, và bạn sẽ thấy nó hiện ra khi ta lấy logarit của xác suất giải đúng.",
+   "recall": {
+    "q": "Mô hình giải đúng một đề với xác suất $p$ mỗi lần. Thử $k$ lần độc lập thì xác suất có ít nhất một lần đúng là bao nhiêu?",
+    "a": "$1-(1-p)^k$. Bài này nối con số ấy, thường gọi là pass@k, với việc tối đa hóa $\\log p$."
+   },
+   "end": "Bạn chọn được mục tiêu theo cách mô hình sẽ được dùng, và biết phần sửa trong code chỉ một dòng. Tới lúc muốn tự chạy thử. Trước khi bấm, R29 dạy bạn tính xem chiếc laptop có chịu nổi không, và mất bao lâu."
+  },
+  "rl-local-practice": {
+   "from": ["rl-maxrl", "kv-lifecycle"],
+   "to": "orl-intro",
+   "role": "Lập ngân sách trước đêm chạy đầu tiên",
+   "start": "R28 gợi ý bạn thử MaxRL trên log của một lần chạy GRPO cũ. Giả sử bạn chưa có log nào và muốn tự tạo ra nó tối nay. Câu hỏi lúc này không còn là thuật toán. Một nhóm nhiều câu trả lời dài nghĩa là nhiều KV cache nằm trong máy cùng lúc, thứ bạn đã theo dõi từng token ở KV1.",
+   "recall": {
+    "q": "KV cache của một câu lớn lên thế nào khi câu dài thêm một token?",
+    "a": "Mỗi lớp giữ thêm một cặp key và value, nên nó tăng đều theo số token. Nhân với số câu chạy cùng lúc là ra khoản chiếm bộ nhớ hay gây bất ngờ nhất."
+   },
+   "end": "Bạn đã biết tính bộ nhớ, tính thời gian, và năm phép thử ngắn trước khi chạy dài. Chuỗi bài RL mở rộng dừng ở đây. Có những nơi bạn không được chạy dù chỉ một ván mới, chỉ có hồ sơ cũ. O1 mở đầu phần học từ dữ liệu đóng băng."
+  },
+  "orl-intro": {
+   "from": ["rl-evaluation", "rl-offpolicy"],
+   "to": "orl-bc",
+   "role": "Thấy điều gì hỏng khi không được thử lại",
+   "start": "Nhật ký của bác sĩ cũ ở R14 giúp ta chấm một bác sĩ mới có sẵn. Hãy đòi hỏi thêm: từ chính cuốn nhật ký đó, tự tìm ra một bác sĩ mới giỏi hơn. Khác biệt nằm ở động từ tìm. Khi chấm, policy đứng yên. Khi tìm, policy được quyền đi tới bất cứ đâu critic khen, kể cả nơi cuốn nhật ký chưa ghi dòng nào.",
+   "recall": {
+    "q": "Ba thứ nào gộp lại thì giá trị học được có thể lớn mãi?",
+    "a": "Xấp xỉ hàm, bootstrap và dữ liệu off-policy. Offline RL có đủ cả ba, lại mất luôn cơ hội chạy thật để phát hiện con số nào là ảo."
+   },
+   "end": "Bạn đã khoanh được chỗ hỏng: policy hỏi critic về việc chưa ai làm, rồi tin câu trả lời. Từ đây mỗi bài là một cách chữa. O2 bắt đầu bằng cách thô nhất, đó là đừng hỏi gì cả, cứ làm y như người cũ."
+  },
+  "orl-bc": {
+   "from": ["orl-intro"],
+   "to": "orl-cql",
+   "role": "Bắt chước dữ liệu, rồi nhích lên một chút",
+   "start": "O1 liệt kê ba chỗ để can thiệp: giữ policy ở gần, dạy critic khiêm tốn, hoặc thôi hỏi về hành động lạ. Hôm nay ta lấy chỗ thứ nhất. Bạn sẽ thấy bắt chước thuần túy vừa an toàn hơn vừa hỏng theo những kiểu khó ngờ hơn cái tên của nó gợi ra, nhất là khi trong dữ liệu có hai người giỏi làm hai cách khác nhau.",
+   "recall": {
+    "q": "Trong offline RL, vì sao critic đoán sai ở một hành động lạ lại nguy hiểm hơn khi học online?",
+    "a": "Online thì agent làm thử hành động ấy, nhận điểm thấp và critic được sửa. Offline không có lần thử đó, nên con số ảo ở lại và lan qua Bellman."
+   },
+   "end": "Bạn có BC, bản có lọc, và một thuật toán giữ policy gần dữ liệu chỉ bằng một số hạng cộng thêm. Sợi dây ấy trói policy ngay cả khi critic nói đúng. O3 thử buông policy ra và đi sửa chính cái miệng nói lố kia."
+  },
+  "orl-cql": {
+   "from": ["orl-bc", "orl-intro"],
+   "to": "orl-iql",
+   "role": "Dạy critic bớt tự tin ở nơi chưa ai tới",
+   "start": "Thuật toán một số hạng của O2 để critic muốn nói gì thì nói, rồi kéo policy lại bằng một sợi dây về phía dữ liệu. Dây ngắn thì an toàn mà chẳng giỏi hơn người cũ, dây dài thì lại bị lừa. Đổi hướng: nếu bản thân critic chấm thấp những chỗ lạ thì đâu cần dây nữa. Cái khó là critic làm sao biết chỗ nào lạ.",
+   "recall": {
+    "q": "Gradient của cross-entropy theo các logit trông thế nào?",
+    "a": "Softmax của logit trừ đi phân phối nhãn. Số hạng phạt của CQL có gradient đúng dạng đó, với $Q$ đứng ở chỗ logit và tần suất dữ liệu đứng ở chỗ nhãn."
+   },
+   "end": "Critic của bạn đã biết khiêm tốn, và bạn biết đọc câu nói về cận dưới cho đúng phạm vi. Nhưng để dìm một hành động lạ, CQL vẫn phải hỏi điểm của nó. O4 đặt mục tiêu khó hơn: không hỏi câu nào về hành động lạ suốt lúc học giá trị."
+  },
+  "orl-iql": {
+   "from": ["orl-cql", "orl-bc"],
+   "to": "orl-seem",
+   "role": "Tìm hành động tốt mà không hỏi điều lạ",
+   "start": "Cứ vặn $\\alpha$ ở O3 là lại phân vân: nhỏ thì giá trị ảo còn nguyên, lớn thì méo cả phần đúng. Sự phân vân ấy sinh ra vì phép $\\max$ ép ta nhìn vào mọi hành động, có dữ liệu hay không. Thử nghĩ xem, nếu chỉ được nhìn những hành động đã ghi trong hồ sơ, làm sao chỉ ra cái thuộc hàng tốt nhất trong số đó?",
+   "recall": {
+    "q": "Trọng số $\\exp(A/T)$ của AWR ở O2 làm gì với các hành động trong dữ liệu?",
+    "a": "Hành động hơn mức chung thì được bắt chước mạnh hơn. IQL cũng rút policy bằng cách này, nên phần mới của bài nằm ở cách học giá trị."
+   },
+   "end": "IQL học giá trị mà không cần hỏi hành động lạ, nhờ một phép cân lệch. Nó vẫn bootstrap qua mạng nơ-ron, và một mạng vẫn có thể tự đẩy số của mình lên mãi. O5 nhìn vào bên trong mạng để tìm ra vòng lặp gây chuyện."
+  },
+  "orl-seem": {
+   "from": ["orl-intro", "rl-dqn"],
+   "to": "orl-data",
+   "role": "Lần ra vòng lặp khiến Q tự lớn mãi",
+   "start": "Hai trạng thái dùng chung một tham số, giá trị là $w$ và $2w$, reward toàn số 0, vậy mà $w$ cứ lớn. Bạn đã tính tay ví dụ đó ở R9. Một critic thật có hàng triệu tham số, không ai viết sẵn cho ta con số 2 ấy. Muốn biết nó có rơi vào cảnh tương tự không, cần một cách đo xem hai đầu vào dính nhau tới mức nào.",
+   "recall": {
+    "q": "Với mạng nơ-ron, vì sao sửa $Q$ ở một cặp trạng thái–hành động lại làm $Q$ ở cặp khác đổi theo?",
+    "a": "Vì mọi đầu vào dùng chung tham số. Nếu cặp bị đổi theo chính là cặp dùng để tính mục tiêu, mục tiêu sẽ chạy trước mặt lời đoán."
+   },
+   "end": "Bạn chẩn đoán được khi nào critic tự đẩy mình lên, và biết LayerNorm chặn đúng phần nào. Policy, critic, kiến trúc đều đã thử sửa. Riêng bộ dữ liệu ta coi như trời cho. O6 đụng tới nó."
+  },
+  "orl-data": {
+   "from": ["orl-bc", "orl-seem"],
+   "to": "orl-policy-constraints",
+   "role": "Cho phần dữ liệu tốt lên tiếng nhiều hơn",
+   "start": "O2 có một kho dữ liệu gồm 30% của chuyên gia và 70% của người mới, và BC học ra một người lưng chừng nghiêng về phía dở. Lúc đó ta lọc bớt. Ở đây ta giữ lại mọi dòng, chỉ đổi số lần nhìn thấy mỗi dòng. Nghe nhẹ tay hơn lọc, nhưng nó cũng có thể làm critic tin vào một thế giới may mắn hơn đời thật.",
+   "recall": {
+    "q": "Chỉ giữ những lần đạt điểm cao nhất rồi bắt chước thì có thể học nhầm điều gì?",
+    "a": "Học nhầm may mắn, như chọn vé số chỉ vì trong nhóm được giữ ai cũng trúng. Cân lại dữ liệu theo kết quả mang theo đúng nguy cơ này."
+   },
+   "end": "Bạn đổi được trọng tâm của dữ liệu mà không thêm dòng nào, và biết để critic học trên bản gốc. Từ O2 tới giờ ta vẫn nói policy phải ở gần dữ liệu. Gần nghĩa là gì thì mỗi phương pháp hiểu một kiểu, và O7 đem các kiểu ấy ra so."
+  },
+  "orl-policy-constraints": {
+   "from": ["orl-data", "g1-info"],
+   "to": "orl-model-based",
+   "role": "Đọc ra ràng buộc thật sau tên phương pháp",
+   "start": "O6 vừa tách hai chữ hay bị gộp: support là những hành động từng xuất hiện, mật độ là chúng xuất hiện dày hay thưa. Cân lại dữ liệu đổi cái sau và giữ nguyên cái trước. Đem đúng cặp chữ ấy soi vào câu dặn hãy ở gần dữ liệu, bạn sẽ thấy nó có tới hai nghĩa, và chúng cho phép những policy rất khác nhau.",
+   "recall": {
+    "q": "$\\mathrm{KL}(\\pi\\|\\beta)$ bằng bao nhiêu khi $\\pi$ đặt xác suất vào chỗ $\\beta$ bằng 0?",
+    "a": "Vô hạn. Chiều ngược lại thì không nhìn thấy chỗ ấy. Chọn nhầm chiều là chọn nhầm điều mình đang cấm."
+   },
+   "end": "Bạn đọc được một ràng buộc cấm điều gì và bỏ lọt điều gì. Tất cả đều xoay quanh việc hạn chế policy. O8 thử rộng tay hơn: dùng chính dữ liệu ấy dựng một môi trường giả, cho policy tập thoải mái, rồi phạt ở chỗ môi trường giả không chắc."
+  },
+  "orl-model-based": {
+   "from": ["rl-model-based", "orl-cql"],
+   "to": "orl-sequence-modeling",
+   "role": "Luyện trong bản mô phỏng mà không bị nó lừa",
+   "start": "Dyna ở R15 có một chỗ dựa mà ta ít để ý: tưởng tượng sai thì bước đi thật kế tiếp sẽ sửa. Bỏ những bước đi thật đi, như luật chơi offline yêu cầu, thì lỗi của mô hình nằm yên ở đó. Policy có cả đời để tìm ra nó. Bài này lấy tinh thần bi quan bạn đã gặp ở CQL, đem đặt vào mô hình môi trường.",
+   "recall": {
+    "q": "Theo R15, muốn dùng một mô hình không hoàn hảo cho an toàn thì nên tưởng tượng dài hay ngắn?",
+    "a": "Ngắn, vì sai số cộng dồn theo số bước. Bài này thêm một lớp bảo vệ nữa: trừ điểm hoặc dựng rào ở nơi mô hình không chắc."
+   },
+   "end": "Bạn biết cách phạt một mô hình lạc quan, và biết vài mô hình cùng đồng ý vẫn có thể cùng sai. Critic và mô hình đều có lúc bịa chuyện. O9 hỏi: bỏ cả hai, chỉ đoán hành động như đoán chữ kế tiếp, có được không?"
+  },
+  "orl-sequence-modeling": {
+   "from": ["orl-bc", "orl-model-based"],
+   "to": "wm-intro",
+   "role": "Ra quyết định bằng cách đoán chuỗi",
+   "start": "BC ở O2 chỉ trả lời được câu người ta thường làm gì, nên nó chép cả phần dở. Hãy thêm vào đầu vào một mẩu thông tin nhỏ: ván này rốt cuộc được mấy điểm. Bây giờ mô hình phân biệt được lượt hay và lượt dở mà không vứt lượt nào. Lúc dùng, bạn điền vào ô ấy số điểm mình muốn.",
+   "recall": {
+    "q": "Lọc cứng và cân mềm trong O2 khác nhau ở đâu?",
+    "a": "Lọc cứng bỏ hẳn những mẫu kém, cân mềm giữ lại với trọng số nhỏ. Đặt điều kiện theo điểm là cách thứ ba: giữ tất cả, nhưng dán nhãn cho từng mẫu."
+   },
+   "end": "Bạn có một policy học bằng cách đoán chuỗi, và biết nó dễ nhầm người may với người giỏi. Phần offline RL kết thúc tại đây. Ý tưởng dựng một thế giới trong đầu ở O8 thì mới chỉ mở ra, và W1 đi tiếp từ đó."
+  },
+  "wm-intro": {
+   "from": ["orl-model-based", "rl-pomdp"],
+   "to": "wm-dreamer",
+   "role": "Dùng trí tưởng tượng mà biết nó sai tới đâu",
+   "start": "Mô hình môi trường ở O8 là một thứ phải dè chừng: ta phạt nó, rào nó, vì không được chạy thật để kiểm tra. Khi được phép bước ra ngoài thử, cũng mô hình ấy trở nên rất đáng công. Ta bắt đầu lại cho đủ mảnh: agent nhìn thấy gì, nhớ gì, và đoán tương lai được bao nhiêu bước trước khi lạc.",
+   "recall": {
+    "q": "Khi chỉ thấy một phần trạng thái, agent cần giữ thứ gì để quyết định đúng?",
+    "a": "Lịch sử, hoặc một bản tóm tắt đủ dùng như niềm tin ở R12. World model cũng phải mang theo một bộ nhớ như vậy, nếu không nó sẽ đoán nhầm hướng quả bóng lăn."
+   },
+   "end": "Bạn nắm các khái niệm và biết ước chừng một giấc mơ còn đáng tin bao lâu. Mới là khung xương thôi. W2 lắp máy vào khung ấy: một hệ thống nhìn ảnh, tự mơ, và luyện policy chủ yếu trong giấc mơ của mình."
+  },
+  "wm-dreamer": {
+   "from": ["wm-intro", "rl-actor-critic"],
+   "to": "wm-muzero",
+   "role": "Hiểu một hệ thống luyện policy trong mơ",
+   "start": "W1 nêu hai cách dùng mô hình: tính trước ngay lúc hành động, hoặc luyện sẵn một policy trong tưởng tượng. PlaNet đi đường thứ nhất, Dreamer đi đường thứ hai. Phần luyện policy trong Dreamer chính là actor và critic của R10, có khác là các bước chúng học từ đó chưa bao giờ xảy ra ngoài đời.",
+   "recall": {
+    "q": "Khi một ván bị cắt giữa chừng vì hết giờ, ta tính phần tương lai còn lại bằng gì?",
+    "a": "Bằng lời đoán của critic ở trạng thái cuối, tức là bootstrap. Giấc mơ nào của Dreamer cũng bị cắt sau vài bước, nên nó dùng cách này liên tục."
+   },
+   "end": "Bạn theo được đường đi của gradient trong một Dreamer và phân biệt được ba đời của nó. Dreamer luyện trước để lúc cần thì phản xạ. W3 giới thiệu một kẻ làm ngược lại: đến lượt mình mới ngồi nghĩ, trên một mô hình không hề vẽ lại thế giới."
+  },
+  "wm-muzero": {
+   "from": ["wm-dreamer", "rl-bandits"],
+   "to": "wm-dt",
+   "role": "Tìm kiếm trên luật chơi tự học",
+   "start": "Mô hình của Dreamer phải tái tạo được quan sát, vì nó học biểu diễn từ đó. Với bàn cờ, liệu có cần đoán đúng từng quân ở từng ô không, hay chỉ cần đoán đúng ai đang lợi? Bài này chọn vế sau. Ý so giữa nước đang tốt và nước ít thử của R5 cũng quay lại, làm người chỉ đường trong cây tìm kiếm.",
+   "recall": {
+    "q": "UCB chọn máy dựa trên hai phần nào?",
+    "a": "Trung bình đã thấy, cộng khoản thưởng cho máy ít được thử. pUCT giữ hai phần ấy và nhân thêm gợi ý của mạng policy vào phần thứ hai."
+   },
+   "end": "Bạn thấy tìm kiếm sửa được linh cảm sai, và cũng thấy nó tự tin hơn khi mô hình sai. Tính trước tốn công như vậy, có người hỏi ngược: bỏ cả giá trị lẫn tìm kiếm thì sao? W4 dựng lại một Transformer chỉ biết điền hành động."
+  },
+  "wm-dt": {
+   "from": ["orl-sequence-modeling", "wm-muzero"],
+   "to": "wm-vla",
+   "role": "Tự dựng và soi kỹ một Decision Transformer",
+   "start": "O9 đã giới thiệu ý tưởng đặt điểm mong muốn vào đầu vào. Lần này ta mở hộp máy: từng loại token nằm ở đâu, đọc dự đoán ở vị trí nào để không lộ đáp án, trừ mục tiêu ra sao khi nhận reward. Đặt nó cạnh MuZero cũng hay, vì một bên nghĩ rất lâu trước mỗi nước, bên này chỉ viết tiếp chuỗi.",
+   "recall": {
+    "q": "Return-to-go lúc huấn luyện và lúc chạy khác nhau thế nào?",
+    "a": "Lúc huấn luyện, nó là điều đã xảy ra trong ván ghi lại. Lúc chạy, nó là con số bạn tự đặt, và phải trừ dần theo reward nhận được với đúng đơn vị."
+   },
+   "end": "Bạn tự huấn luyện được một Decision Transformer nhỏ và biết hỏi xem nó đang vượt cái gì. CartPole chỉ có đẩy trái hay đẩy phải. W5 đưa ý tưởng chuỗi token vào cánh tay thật, nơi mỗi hành động có đơn vị và hệ tọa độ."
+  },
+  "wm-vla": {
+   "from": ["orl-bc", "wm-dt"],
+   "to": "wm-physlaw",
+   "role": "Nối câu lệnh với chuyển động có đơn vị",
+   "start": "Tài xế học qua băng ghi hình ở O2 lệch khỏi làn một chút là gặp cảnh băng chưa từng quay. Robot học qua làm mẫu cũng sống với đúng nỗi lo đó, có thêm khó khăn của vật chất: động cơ cần con số tính bằng mét, bằng radian, đều đặn nhiều lần mỗi giây. Ta đi từ câu nói của người dùng tới con số ấy.",
+   "recall": {
+    "q": "Dùng loss bình phương, BC học được gì khi một nửa dữ liệu né trái và một nửa né phải?",
+    "a": "Học trung bình, tức là đi thẳng vào vật cản. Vì chuyện này mà cách biểu diễn phân phối hành động là một lựa chọn lớn khi thiết kế VLA."
+   },
+   "end": "Bạn đọc được một vector hành động và biết hỏi về đơn vị trước khi hỏi về kiến trúc. VLA cử động giỏi mà chưa chắc đoán được thế giới sẽ đáp lại ra sao. Còn các mô hình sinh video thì trông như biết. W6 kiểm tra xem chúng biết thật không."
+  },
+  "wm-physlaw": {
+   "from": ["wm-intro", "b-general"],
+   "to": "hf-data",
+   "role": "Thiết kế phép thử cho câu hỏi mô hình hiểu không",
+   "start": "W1 khép lại bằng một lời dặn: đoán giỏi, đúng vật lý và điều khiển tốt là ba phép đo khác nhau. Bài này lấy phép đo ở giữa ra làm cho kỹ. Câu hỏi học thật hay học thuộc của B3 cũng trở lại, có thêm một lợi thế lớn: ta tự dựng thế giới nên biết trước đáp án của mọi câu hỏi.",
+   "recall": {
+    "q": "Mô hình đạt điểm cao trên dữ liệu kiểm tra sinh ra cùng kiểu với dữ liệu huấn luyện. Điều đó đủ kết luận nó nắm quy luật chưa?",
+    "a": "Chưa, vì người nhớ ví dụ gần nhất cũng đạt điểm cao ở đó. Phải hỏi ngoài miền đã học, như ví dụ hai học sinh trong bài."
+   },
+   "end": "Bạn thiết kế được một phép thử công bằng, đổi mỗi lần một thứ và biết cây thước của mình nhiễu tới đâu. Với vật lý thì có đáp án đúng để so. Với một câu trả lời hay hoặc dở thì phải hỏi người, và HF1 bắt đầu từ cách hỏi."
+  }
+ },
+ "chapters": {
+  "rl-basics": "Có một tín hiệu rất nghèo nàn: làm xong mới biết được mấy điểm. Mười bảy bài này dạy bạn sống được với nó. R1 tới R4 đi thẳng từ khái niệm tới PPO, đủ để đọc phần RL cho LLM. R5 tới R11 quay lại dựng từng viên gạch cho chắc, từ ba máy đánh bạc tới cánh tay robot. Các bài còn lại hỏi những câu mà thực tế hay hỏi: khi không thấy hết, khi reward viết sai, khi không được chạy thử, khi có ngân sách.",
+  "rl-exploration": "Nền đã xong, giờ là những tình huống mà công thức cơ bản bó tay. Phần thưởng nằm quá xa, ván nào cũng trượt đích, dữ liệu là của người khác, đối thủ cũng biết học, hoặc chẳng ai viết nổi reward. Mỗi bài bắt đầu từ một chỗ bí như thế và tính tay cách gỡ. Bốn bài cuối quay về với LLM: lý thuyết dùng được, bản đồ mười thuật toán, mục tiêu cho nhiều lần thử, và một đêm chạy trên máy của bạn.",
+  "orl-intro": "Không được thử thêm lần nào nữa, chỉ còn một kho hồ sơ cũ. O1 chỉ ra cái bẫy: critic khen những việc chưa ai làm, và policy tin ngay. Tám bài sau là tám cách gỡ, lần lượt đặt tay vào policy, critic, câu hỏi dành cho critic, kiến trúc mạng, chính dữ liệu, cách hiểu chữ gần, một môi trường tự dựng, rồi bỏ hẳn critic. Đọc xong, bạn chọn được cách nào hợp với bộ dữ liệu của mình.",
+  "wm-intro": "Agent giỏi có thể nghĩ trước khi làm, miễn là nó có một thế giới trong đầu. Sáu bài này xem cái thế giới ấy được học ra sao và tin được tới đâu: luyện trong mơ với Dreamer, tính trước nhiều nước với MuZero, hoặc bỏ mô hình đi như Decision Transformer. Hai bài cuối bước ra đời thật, một bài với cánh tay robot, một bài với câu hỏi liệu video đẹp có nghĩa là hiểu vật lý."
+ }
+}

@@ -1,0 +1,399 @@
+{
+ "lessons": {
+  "paper-kl-free-opd": {
+   "from": ["mi-conditioning-composition", "kd-estimators"],
+   "to": "paper-skew-kl",
+   "role": "Bỏ độ lớn của teacher, chỉ giữ dấu, rồi xem còn gì",
+   "start": "MI3 kết thúc bằng hai câu hỏi: student thấy gì trong prompt, và dữ liệu đã ghép các kỹ năng ấy chưa. Bài này lùi lại một bước, hỏi về chính tín hiệu mà teacher gửi đi. KD2 dùng nguyên độ lớn của log tỉ số. Ta sẽ xóa phần độ lớn và tính xem student đang giảm khoảng cách nào.",
+   "recall": {"q": "Bộ định tuyến biết đề này thuộc miền toán, prompt lại không nói. Student có học được theo miền không?", "a": "Không. Thứ gì không nằm trong prompt thì student không thấy, nên nó chỉ học được một đích ở giữa các teacher."},
+   "end": "BinaryOPD thoát khỏi những con số quá lớn bằng cách vứt luôn độ lớn đi. KD7 chọn cách nhẹ tay hơn: giữ độ lớn, nhưng pha thêm teacher vào mẫu số để loss có trần. Bạn sẽ thấy cả hai cách đều phải trả giá, ở hai chỗ khác nhau."
+  },
+  "paper-skew-kl": {
+   "from": ["paper-kl-free-opd", "it-divergences"],
+   "to": "kd-pedagogical",
+   "role": "Đặt trần cho loss và tìm phần tín hiệu bị mất",
+   "start": "Có một chi tiết ở KD6 đáng mang theo: giữ mỗi dấu thôi mà student vẫn học được, vì hướng đẩy quan trọng hơn ta tưởng. Vậy một loss giữ cả độ lớn, chỉ không cho nó bùng nổ, hẳn phải tốt hơn? Câu trả lời nằm ở những token mà student gần như bỏ quên, nên ta sẽ tính tay đúng ở đó.",
+   "recall": {"q": "Tại một tiền tố, BinaryOPD đang giảm khoảng cách nào thay cho reverse KL?", "a": "Total variation. Bỏ độ lớn đi là đổi luôn khoảng cách đang giảm, dù mỗi token vẫn được đẩy đúng chiều."},
+   "end": "Hai bài vừa rồi đều chỉnh cách student nghe. Người nói thì ta chưa đụng tới. KD8 quay sang dạy chính người thầy: viết lời giảng sao cho trò có thể tự nghĩ ra từng bước, thay vì đưa sẵn một đáp số không ai theo kịp."
+  },
+  "kd-pedagogical": {
+   "from": ["paper-skew-kl", "opd"],
+   "to": "kd-language-gap",
+   "role": "Dạy teacher viết những bước mà student theo được",
+   "start": "Student gần như không bao giờ nghĩ tới một token, thì theo KD7 skew KL cũng gần như không kéo nó lên nữa. Có một cách khác để đối phó với khoảng cách ấy: đừng viết ra token như vậy ngay từ đầu. Muốn thế, ta phải đo được một lời giảng khó theo ở chỗ nào, rồi thưởng cho teacher khi nó viết vừa tầm.",
+   "recall": {"q": "Với $\\alpha=0{,}1$, skew KL không bao giờ vượt quá bao nhiêu?", "a": "Trần là $-\\ln\\alpha\\approx2{,}3$. Cái giá là lực kéo tắt dần ở những token student gần như bỏ quên."},
+   "end": "Bạn đã có một thước đo cho từng câu giảng. Nhưng học trò ngoài đời còn mang theo cả đống kỹ năng cũ. KD9 kể một dự án thật: dạy mô hình tiếng Lào, điểm lên đẹp, và một ngôn ngữ hàng xóm lặng lẽ hỏng đi."
+  },
+  "kd-language-gap": {
+   "from": ["kd-pedagogical"],
+   "to": "kd-mopd-one-gpu",
+   "role": "Vá một kỹ năng hẹp mà không làm hỏng hàng xóm",
+   "start": "Lời giảng vừa tầm trò, đó là điều KD8 đi tìm, và nó đo bằng chỗ gập ghềnh nhất chứ không bằng trung bình. Bây giờ ta theo một nhóm kỹ sư dùng câu của teacher để dạy tiếng Lào. Cột điểm họ quan tâm tăng ở cả bốn lần chạy. Chỗ gập ghềnh lần này nằm ở cột ngay bên cạnh, cột tiếng Thái.",
+   "recall": {"q": "Vì sao đo lời giảng bằng độ khó trung bình lại dễ bị lừa?", "a": "Vì rắc thêm nhiều câu thừa dễ viết là trung bình đẹp lên, còn bước nhảy quá xa thì vẫn nằm nguyên đó."},
+   "end": "Một teacher, một kỹ năng, mà đã phải đo thêm hàng xóm. Khi có hai teacher cùng lúc thì chuyện gì lệch trước? KD10 dựng cả hệ thống ấy trên một GPU, đủ nhỏ để bạn đếm được từng token."
+  },
+  "kd-mopd-one-gpu": {
+   "from": ["kd-language-gap", "mopd"],
+   "to": "mimo",
+   "role": "Chạy nhiều teacher trên một GPU và đọc kết quả cho đúng",
+   "start": "Nếu chỉ nhìn điểm tiếng Lào, bạn sẽ chọn đúng lần chạy làm hỏng tiếng Thái nặng nhất. Bài học ấy của KD9 sẽ trở lại ở đây dưới hai dạng khác: một batch trông chia đều mà không đều, và một bảng xếp hạng mà cả bốn phương pháp đều thua một câu trả lời cố định.",
+   "recall": {"q": "Dự án tiếng Lào đã giữ được tiếng Thái bằng cách nào?", "a": "Trộn thêm khoảng một nghìn câu tiếng Thái vào dữ liệu. Những kỹ năng không ai nghĩ tới thì vẫn không được giữ giúp."},
+   "end": "Bạn vừa thấy MOPD ở cỡ nhỏ nhất, nơi mọi con số đều soát lại được. Bài 7 đưa cùng ý tưởng ấy lên MiMo và GLM-5. Ở đó ta chỉ có bản báo cáo trong tay, nên phải học cách phân biệt điều tác giả viết với điều mình tự đoán."
+  },
+  "mimo": {
+   "from": ["kd-mopd-one-gpu", "mopd"],
+   "to": "cs-ablation-design",
+   "role": "Đọc MOPD trong báo cáo của hai mô hình thật",
+   "start": "Trên một GPU, ở KD10, bạn tự đếm được teacher nào đang nắm bao nhiêu token. Với MiMo và GLM-5 thì không ai cho bạn đếm. Bạn có công thức, vài đường ablation và một bảng điểm, còn tỉ lệ trộn hay thời điểm chụp teacher thì có khi bỏ trống. Vừa đọc, ta vừa đánh dấu chỗ nào chắc, chỗ nào đoán.",
+   "recall": {"q": "Đề chia đều cho hai teacher, vì sao một teacher vẫn nắm 80% tín hiệu?", "a": "Vì loss lấy trung bình theo token. Teacher có câu dài gấp bốn thì góp gấp bốn số token, dù số đề bằng nhau."},
+   "end": "MiMo cộng thêm phần thưởng kết quả vào tín hiệu của teacher, và điểm tăng. Phần thưởng ấy góp được bao nhiêu? Ba đường trong Figure 6 chưa đủ để trả lời. CS1 chỉ ra ô thí nghiệm còn thiếu và cách tính khi đã có đủ ô."
+  },
+  "cs-ablation-design": {
+   "from": ["mimo"],
+   "to": "cs-benchmark-evidence",
+   "role": "Tách công của từng thành phần bằng bốn ô",
+   "start": "Figure 6 của MiMo ở bài 7 có ba đường, và ta rất muốn kể rằng đường này hơn đường kia nhờ một thành phần cụ thể. Hãy cất câu chuyện đó đi một lát. Với hai thành phần bật tắt được, có đúng bốn cấu hình, và chỉ cần thiếu một cấu hình là có câu hỏi không trả lời nổi.",
+   "recall": {"q": "Trong báo cáo MiMo, hệ số $\\alpha$ nối hai tín hiệu nào lại với nhau?", "a": "Tín hiệu chưng cất từ teacher và tín hiệu từ phần thưởng kết quả. Muốn biết mỗi bên góp bao nhiêu thì phải chạy thêm cấu hình."},
+   "end": "Bạn đã biết nên chạy những ô nào. Nhưng mỗi ô cuối cùng cũng chỉ in ra một con số trong bảng, đã làm tròn và đã được ai đó chọn. CS2 dạy bạn hỏi lại con số ấy trước khi đem nó đi trừ."
+  },
+  "cs-benchmark-evidence": {
+   "from": ["cs-ablation-design", "mimo"],
+   "to": "cs-report-reconstruction",
+   "role": "Hỏi lại từng con số trong bảng trước khi tin",
+   "start": "Phép trừ hai lần ở CS1 cho ra phần tương tác rất gọn, với điều kiện bốn con số đem trừ đều đáng tin. Hôm nay ta soi chính những con số ấy. Lấy Table 7 của MiMo ra, chọn một dòng, và hỏi: tăng so với ai, tính trên bao nhiêu câu, người thắng được chọn bằng cách nào.",
+   "recall": {"q": "A thêm 8 điểm khi đứng một mình và thêm 11 điểm khi đã có B. Phần 3 điểm chênh ấy gọi là gì?", "a": "Phần tương tác. Nó cho biết tác dụng của A thay đổi tùy B đang bật hay tắt."},
+   "end": "Một bảng điểm đọc kỹ kể được khá nhiều, còn quá trình tạo ra nó thì nằm rải rác khắp báo cáo, có chỗ không hề được viết. CS3 tập cho bạn ghép lại quá trình ấy và nói rõ mảnh nào đang thiếu."
+  },
+  "cs-report-reconstruction": {
+   "from": ["cs-benchmark-evidence", "cs-ablation-design"],
+   "to": "nemotron",
+   "role": "Dựng lại quá trình huấn luyện từ một bản báo cáo",
+   "start": "Tiến bộ so với chính mình và khoảng cách tới teacher là hai con số khác nhau, CS2 đã cho bạn thấy ngay trên một dòng của Table 7. Bây giờ ta rời khỏi bảng để đọc phần chữ. Bạn sẽ kẻ ba cột: điều viết rõ, điều suy ra được, điều chưa biết. Cột thứ ba thường dài hơn ta nghĩ.",
+   "recall": {"q": "Vì sao điểm của người đứng đầu một bảng thường cao hơn thực lực?", "a": "Vì ta chọn họ đúng lúc may mắn nghiêng về họ. Nên chọn trên một bộ rồi chấm lại trên bộ khác."},
+   "end": "Dụng cụ đọc báo cáo đã đủ: bốn ô, tấm thẻ cho mỗi con số, ba cột trên giấy. Bài 8 đưa bạn một báo cáo thật để dùng chúng. Nemotron-Cascade 2 công bố loss khá chi tiết, và một bảng điểm mời bạn kết luận vội."
+  },
+  "nemotron": {
+   "from": ["cs-report-reconstruction", "mimo"],
+   "to": "ne-efficiency",
+   "role": "Dùng MOPD ở giữa đường để lấy lại kỹ năng",
+   "start": "Cầm theo ba cột của CS3: viết rõ, suy ra, chưa biết. Báo cáo Nemotron-Cascade 2 đáng để thử chúng vì nó viết rõ hơn thường lệ. MiMo và GLM-5 gộp kỹ năng ở cuối đường. Nhóm này làm bước ấy sớm hơn, với những teacher mà bạn có thể không ngờ tới, rồi vẫn huấn luyện tiếp.",
+   "recall": {"q": "GLM-5 lấy ai làm teacher cho bước chưng cất cuối cùng?", "a": "Checkpoint cuối của chính các giai đoạn RL trước đó. Báo cáo chưa cho biết danh sách chính xác và tỉ lệ trộn."},
+   "end": "MOPD ở đây chạy 52 bước, còn RLHF chạy 160 bước. Câu \"nhanh gấp ba\" gần như tự bật ra khỏi miệng. NE1 giữ bạn lại đúng lúc ấy và hỏi: mỗi bước tốn bao nhiêu token, và ai trả tiền cho teacher?"
+  },
+  "ne-efficiency": {
+   "from": ["nemotron"],
+   "to": "ne-scheduling",
+   "role": "Hỏi hiệu quả theo đơn vị nào và tới mốc nào",
+   "start": "Bài 8 để ngỏ một chuyện: Table 3 đặt bước 52 cạnh bước 160 mà không nói mỗi bên đã sinh bao nhiêu token. Ta sẽ lập một cuốn sổ công việc cho hai phương pháp tưởng tượng, ghi từng khoản một. Khi sổ đủ cột, người ít bước hơn chưa chắc còn là người rẻ hơn.",
+   "recall": {"q": "Trong loss của Nemotron-Cascade 2, token có tỉ số $r_t=2{,}5$ được xử lý thế nào?", "a": "Bị bỏ hẳn, vì nằm ngoài khoảng từ 0,5 tới 2. Nó không được cắt về 2 rồi học tiếp."},
+   "end": "Trong sổ có một cột khó chịu: thời gian trên đồng hồ không bằng tổng thời gian của các việc. Có việc chạy song song, có việc phải chờ. NE2 vẽ lại xem ai chờ ai, và cho thấy cùng một khối việc có thể xong sau 10 hoặc 18 giây."
+  },
+  "ne-scheduling": {
+   "from": ["ne-efficiency"],
+   "to": "ne-stage-selection",
+   "role": "Tìm ai đang chờ ai trong một vòng RL",
+   "start": "Ở NE1, bạn đã tách số bước, số token, giờ máy và đồng hồ treo tường thành bốn trục riêng. Trục cuối là trục khó đoán nhất, vì nó phụ thuộc vào thứ tự. Ta sẽ lần theo chuỗi việc dài nhất trong một vòng RL, rồi xem chuyện gì xảy ra với dữ liệu khi ta cố làm cho máy bớt rảnh.",
+   "recall": {"q": "Phương pháp chỉ cần 30 bước có thể đắt hơn phương pháp cần 100 bước vì lý do gì?", "a": "Vì mỗi bước của nó sinh nhiều token hơn hẳn. Số bước chưa nói được khối lượng việc trong từng bước."},
+   "end": "Lịch chạy quyết định bên trong một vòng. Nhìn rộng ra, cả quá trình huấn luyện cũng là một dãy giai đoạn nối nhau, và giai đoạn sau thường bào mòn giai đoạn trước. NE3 giúp bạn chọn nên dừng ở đâu và giữ lại checkpoint nào."
+  },
+  "ne-stage-selection": {
+   "from": ["ne-scheduling", "nemotron"],
+   "to": "deepseek",
+   "role": "Chọn điểm dừng và chọn checkpoint về dạy lại",
+   "start": "Rút ngắn thời gian chờ có thể làm dữ liệu nghiêng về việc nhanh, NE2 đã đếm cho bạn xem. Lần này thứ bị nghiêng là kỹ năng. Nemotron-Cascade 2 gọi bản SFT ban đầu về dạy toán, nghe lạ cho tới khi bạn kẻ bảng điểm của từng môn qua từng checkpoint và hỏi đỉnh của môn ấy nằm ở đâu.",
+   "recall": {"q": "Máy bận suốt có đủ để nói vòng RL đang chạy tốt không?", "a": "Chưa. Việc nhanh có thể đang chiếm chỗ còn câu dài bị bỏ, nên phải xem cả tỉ lệ dữ liệu mà mô hình thật sự học."},
+   "end": "Vài checkpoint thì giữ trong ổ đĩa là xong. Còn hơn mười teacher, mỗi người lớn bằng cả student? Bài 9 theo DeepSeek-V4 vào chỗ mà bộ nhớ và máy hỏng bắt đầu can thiệp vào chuyện mô hình học được gì."
+  },
+  "deepseek": {
+   "from": ["ne-stage-selection", "ne-scheduling"],
+   "to": "ds-full-vocab",
+   "role": "Xem hạ tầng đổi thứ mô hình được học ra sao",
+   "start": "Chọn được teacher riêng cho từng môn rồi, theo cách của NE3, bạn vẫn phải có chỗ mà đặt họ. DeepSeek-V4 có hơn mười teacher cỡ khổng lồ, muốn cộng KL trên cả từ vựng, và chạy trên những máy có thể bị ngắt giữa câu. Ta đi qua từng cách họ xoay xở, và hỏi mỗi cách có lén đổi bài học không.",
+   "recall": {"q": "Vì sao checkpoint có điểm trung bình cao nhất chưa chắc là teacher tốt nhất cho phục hồi?", "a": "Vì mỗi môn đạt đỉnh ở một lúc khác nhau. Môn đã bị quên cần chính bản còn giỏi môn ấy."},
+   "end": "Báo cáo nói gọn trong một câu: tính đủ từ vựng mà không lưu đủ logit. DS1 mở câu đó ra thành con số. Bạn sẽ thấy 2 GiB co lại còn 64 MiB ở đâu, và phải trả thêm phép tính nào."
+  },
+  "ds-full-vocab": {
+   "from": ["deepseek", "kd-estimators"],
+   "to": "ds-recovery",
+   "role": "Cộng đủ từ vựng mà không giữ cả bảng logit",
+   "start": "Lưu hidden state thay cho logit, nạp head khi cần, gom mẫu theo teacher. Bài 9 kể ba mẹo ấy như ba quyết định đã xong. Giờ bạn là người cài đặt, nên phải biết hidden state nào đi với head nào, cộng theo mảnh thì ghép lại ra sao, và đổi thứ tự tới đâu thì gradient vẫn y nguyên.",
+   "recall": {"q": "Tính KL trên toàn bộ từ vựng thì nhiễu nào mất, nhiễu nào còn?", "a": "Mất nhiễu do rút token tại từng vị trí. Nhiễu do lấy mẫu tiền tố và sai sót của teacher vẫn còn."},
+   "end": "Cache của bạn chỉ đúng khi mọi phiên bản khớp nhau. Vậy khi máy tắt giữa chừng rồi bật lại thì sao? DS2 lần theo một câu viết dở, một batch học dở và một lệnh gửi dở, mỗi thứ hỏng theo một kiểu."
+  },
+  "ds-recovery": {
+   "from": ["ds-full-vocab", "deepseek"],
+   "to": "ds-weight-sync",
+   "role": "Gọi đúng tên ba mức phục hồi sau khi máy sập",
+   "start": "Hidden state đúng kích thước mà sai phiên bản thì logit dựng lại vẫn sai, và DS1 nhắc rằng không có thông báo lỗi nào cả. Phục hồi sau sự cố đầy những cái bẫy im lặng cùng loại. Bài 9 đã cho bạn một cái: bỏ câu dở rồi viết lại làm dữ liệu ngắn đi. Ta đi tìm nốt những cái còn lại.",
+   "recall": {"q": "Đổi thứ tự các mẫu để đỡ nạp head thì khi nào không làm đổi gradient?", "a": "Khi chỉ đổi thứ tự cộng bên trong cùng một lần cập nhật. Chuyển mẫu sang lần cập nhật khác là đổi công thức huấn luyện."},
+   "end": "Máy hỏng thì đã có nhật ký, mã hành động và bản kê lo. Nhưng ngay cả khi mọi máy chạy tốt, vẫn có một chỗ lệch thường trực: trainer đã đổi trọng số, còn máy sinh thì chưa. DS3 tính xem chờ bao lâu là vừa."
+  },
+  "ds-weight-sync": {
+   "from": ["ds-recovery", "icepop"],
+   "to": "kimi",
+   "role": "Đưa trọng số mới sang máy sinh mà không trộn phiên bản",
+   "start": "Nhật ký tới token 3, cache tới token 5: hai thứ lệch nhau hai token là DS2 đã phải dừng lại để chỉnh. Khi trọng số mới tới giữa một câu đang viết, cũng có một sự lệch như vậy, chỉ khác là không ai rút phích điện. Nửa đầu câu và nửa sau câu do hai mô hình viết ra.",
+   "recall": {"q": "Nhật ký token có ngăn được một lệnh chạy hai lần ngoài đời thật không?", "a": "Không. Phải có mã hành động ở phía máy chủ, để lần gửi lại được nhận ra và trả về kết quả cũ."},
+   "end": "Ghi phiên bản cho từng token nghe hơi kỹ tính, cho tới khi gặp những câu trả lời dài hơn cả một vòng huấn luyện. Bài 10 kể Kimi K3 sống chung với những câu như thế ra sao, cùng chín teacher chia theo mức nỗ lực."
+  },
+  "kimi": {
+   "from": ["ds-weight-sync", "deepseek"],
+   "to": "kc-effort-budgets",
+   "role": "Gộp chín chuyên gia theo lĩnh vực và mức nỗ lực",
+   "start": "Bốn mô hình thật thì đây là mô hình cuối. Bài 9 lo chỗ đặt teacher, DS3 lo chuyện câu viết bằng hai phiên bản. Kimi K3 thêm một trục mà ba mô hình trước chưa có: cùng một lĩnh vực nhưng có chuyên gia nghĩ ít, chuyên gia nghĩ vừa và chuyên gia nghĩ nhiều. Student phải học làm theo từng mức.",
+   "recall": {"q": "Đổi trọng số khi câu đang viết dở thì phải ghi thêm gì, làm lại gì?", "a": "Ghi phiên bản và log xác suất theo từng token, đồng thời tính lại KV cache. Thiếu một thứ là trộn phiên bản mà không ai báo."},
+   "end": "Student làm theo được mức nỗ lực bạn yêu cầu. Còn ai là người biết câu này đáng nghĩ lâu? Đó là một bài toán khác hẳn. KC1 tách hai chuyện ấy ra và cho bạn chia một túi compute nhỏ bằng tay."
+  },
+  "kc-effort-budgets": {
+   "from": ["kimi"],
+   "to": "kc-clipped-signals",
+   "role": "Chia compute cho đúng câu hỏi đáng nghĩ",
+   "start": "Trong bài 10, vượt ngân sách thì phần thưởng bị ghi đè, và ngân sách đặt riêng cho từng bài. Ta thu câu chuyện đó lại còn hai loại câu, dễ và khó, để tính được bằng tay. Bạn sẽ thấy cùng một chữ \"ngân sách\" có thể là bốn luật chơi khác nhau, và mỗi luật để lọt một kiểu tiêu quá tay.",
+   "recall": {"q": "Chín chuyên gia của Kimi K3 được chia theo hai trục nào?", "a": "Ba lĩnh vực nhân với ba mức nỗ lực suy luận. Student học làm theo mức được yêu cầu."},
+   "end": "Chuyện tiêu bao nhiêu đã rõ. Quay lại chuyện học từ teacher: Kimi chặn hai đầu điểm mà teacher cho từng token. KC2 đi theo điểm bị chặn ấy vào tận gradient, và gặp một ca mà hướng học quay ngược."
+  },
+  "kc-clipped-signals": {
+   "from": ["kc-effort-budgets", "kimi"],
+   "to": "kc-partial-rollouts",
+   "role": "Theo một điểm bị chặn vào tới tận gradient",
+   "start": "Phạt $-1$ khi vượt ngân sách trông rất chặt, vậy mà KC1 chỉ ra nó vẫn để lọt những lần vượt. Chặn điểm của teacher cũng thuộc loại luật nghe an toàn như thế. Eq. 15 ở bài 10 giữ mọi điểm trong một khoảng, nên không điểm nào quá lớn. Ta sẽ cộng chúng lại và xem tổng đi về đâu.",
+   "recall": {"q": "Một mô hình làm đúng theo nhãn low, high, max đã đủ để gọi là biết phân bổ nỗ lực chưa?", "a": "Chưa. Nghe theo nhãn và tự chọn nhãn là hai kỹ năng. Việc chọn phải được học và đo riêng."},
+   "end": "Bạn đã biết một token đóng góp bao nhiêu sau khi chặn. Câu hỏi còn lại của chương là token ấy được đem đi học lúc nào, khi câu chứa nó kéo dài qua mấy vòng. KC3 đi theo một câu trả lời có nhiều tác giả."
+  },
+  "kc-partial-rollouts": {
+   "from": ["kc-clipped-signals", "ds-weight-sync"],
+   "to": "vr-foundations",
+   "role": "Tạm dừng câu dài mà không làm lệch bài học",
+   "start": "Từng điểm giữ nguyên dấu mà tổng vẫn quay đầu, vì chặn đã đổi tương quan giữa chúng. Cắt một câu dài ra nhiều đoạn cũng đổi tương quan theo cách kín đáo như KC2 vừa cho thấy: mỗi đoạn mang một mẫu số riêng, và trung bình của các trung bình thì không còn là trung bình của cả câu.",
+   "recall": {"q": "Chặn điểm teacher trong $[-c,c]$ thì gradient còn là gradient của KL không?", "a": "Nói chung là không. Mỗi điểm vẫn đúng dấu, nhưng độ mạnh giữa chúng đã khác, nên tổng có thể xoay hướng."},
+   "end": "Bốn mô hình thật khép lại ở đây. Suốt phần này ta mượn điểm của teacher. Nhóm bài tới dùng một nguồn điểm khác: một chương trình tự kiểm được đáp số. VR1 bắt đầu bằng câu hỏi điểm ấy sinh ra từ đâu."
+  },
+  "vr-foundations": {
+   "from": ["kc-partial-rollouts", "opd"],
+   "to": "vr-verifiers",
+   "role": "Tách nguồn phần thưởng khỏi thuật toán dùng nó",
+   "start": "KC3 dặn rằng teacher chấm được ngay từng token, còn điểm cuối câu thì phải đợi. RLVR sống hoàn toàn bằng loại điểm thứ hai. Một chương trình xem đáp số, trả về 1 hoặc 0, và con số ấy phải dạy được cả một câu dài hàng trăm token. Ta bắt đầu với bài toán nhỏ nhất viết được ra giấy.",
+   "recall": {"q": "Trong Kimi K3, một prompt được đem đi học khi nào?", "a": "Khi đã đủ $K$ câu trả lời. Tạm dừng việc sinh câu là một mốc khác, sớm hơn."},
+   "end": "Mô hình sẽ học để được bộ chấm chấp nhận, đúng nghĩa đen. Vậy việc kế tiếp là viết bộ chấm cho tử tế. VR2 mở đầu bằng một học trò trả lời 0.5 trong khi đáp án ghi 1/2."
+  },
+  "vr-verifiers": {
+   "from": ["vr-foundations"],
+   "to": "vr-recipe",
+   "role": "Viết quy ước chấm trước khi viết mã chấm",
+   "start": "Bộ quy tắc chấm bạn tự tay viết ở VR1 chạy tốt trên bài toán tí hon, vì ở đó đáp số chỉ có một cách viết. Đem nó ra đời thật, phân số, số thập phân, câu nước đôi và cả máy chấm bị treo cùng kéo tới. Mỗi trường hợp là một quyết định, và mô hình sẽ học theo quyết định của bạn.",
+   "recall": {"q": "Phần thưởng ở cuối câu cho biết token nào có công không?", "a": "Không. Mọi token trong câu bị đẩy với cùng một hệ số, dù có token chẳng liên quan gì tới đáp số."},
+   "end": "Bộ chấm có quy ước và có số phiên bản rồi. Giờ cần một dây chuyền đưa đề, câu trả lời và checkpoint đi qua nó mà không lẫn vào nhau. VR3 vẽ dây chuyền ấy, và chỉ chỗ tập test hay bị rò nhất."
+  },
+  "vr-recipe": {
+   "from": ["vr-verifiers", "cs-report-reconstruction"],
+   "to": "vr-estimators",
+   "role": "Lần theo checkpoint và dữ liệu trong một công thức RLVR",
+   "start": "Chấm lần nào cũng ra cùng kết quả vẫn có thể cùng sai như nhau, VR2 để lại lời nhắc ấy. Với cả một công thức huấn luyện cũng vậy: chạy lại được chưa chắc đã đo đúng. Ta sẽ vẽ từng checkpoint và từng tập dữ liệu thành ô, rồi đi tìm một bài toán đang đứng ở cả hai phía train và test.",
+   "recall": {"q": "Máy chấm bị treo giữa chừng thì nên ghi câu trả lời ấy là sai không?", "a": "Không nên. Ghi riêng là ERROR và có cách xử lý riêng, nếu không mô hình bị phạt vì lỗi của hệ thống."},
+   "end": "Trong sơ đồ có một mũi tên ghi vỏn vẹn chữ \"RL\". Bên trong mũi tên ấy, điểm 1 và 0 phải biến thành lời khen chê cho từng câu. VR4 đặt bốn cách làm cạnh nhau trên cùng một nhóm bốn câu trả lời."
+  },
+  "vr-estimators": {
+   "from": ["vr-recipe", "vr-foundations"],
+   "to": "vr-systems",
+   "role": "So bốn mốc để biến điểm số thành khen chê",
+   "start": "Một câu được 1 điểm. Trong sơ đồ của VR3, dòng dữ liệu ấy đi thẳng vào ô cập nhật và ta chưa hỏi gì thêm. Nhưng nếu câu sai chỉ nhận 0 thì nó không hề bị đẩy xuống. Phải trừ đi một mốc. Chọn mốc nào là chỗ RLOO, GRPO, ReMax và critic bắt đầu tách nhau ra.",
+   "recall": {"q": "Vì sao phải chia train và test theo bài gốc trước, rồi mới tạo biến thể?", "a": "Nếu tạo biến thể trước, bản dịch hay bản thay số của cùng một bài dễ rơi vào cả hai phía, và điểm test đo trí nhớ."},
+   "end": "Có những nhóm bốn câu cùng điểm, và mốc nào lấy từ trong nhóm cũng im lặng. Bỏ chúng đi thì hợp lý, nhưng bỏ bao nhiêu và ai trả tiền? VR5 theo dõi hóa đơn, cùng với bộ đề đang lặng lẽ thay đổi."
+  },
+  "vr-systems": {
+   "from": ["vr-estimators", "ne-scheduling"],
+   "to": "vr-evaluation",
+   "role": "Vận hành RLVR và biết mỗi quyết định đổi điều gì",
+   "start": "Nhóm toàn đúng hoặc toàn sai cho advantage bằng 0. Trên giấy của VR4, đó là một dòng số 0 vô hại. Trên cụm máy, đó là bốn câu đã sinh, đã chấm, đã tính tiền rồi vứt đi. Bài này đi qua những quyết định nhỏ kiểu ấy, và hỏi từng cái: nó đổi đề nào được học, và đổi giọng của ai.",
+   "recall": {"q": "RLOO khác phép trừ trung bình cả nhóm ở hệ số nào?", "a": "Lớn hơn đúng $\\frac{G}{G-1}$ lần. Với nhóm bốn câu thì hệ số là $\\frac43$."},
+   "end": "Bảng theo dõi của bạn giờ có đủ cột để biết hệ thống chạy ra sao. Nó vẫn chưa trả lời được câu mà mọi người sẽ hỏi: mô hình có giỏi lên thật không? VR6 lần lượt kiểm tra bộ chấm, pass@k và ngân sách."
+  },
+  "vr-evaluation": {
+   "from": ["vr-systems", "vr-verifiers"],
+   "to": "rlvr",
+   "role": "Tìm bằng chứng rằng mô hình thật sự giỏi lên",
+   "start": "Tổng phần thưởng tăng có khi chỉ nhờ định dạng đẹp lên, VR5 đã bảo bạn tách từng thành phần ra. Giả sử tách rồi mà phần đúng sai vẫn tăng. Bạn còn một nghi vấn nữa: bộ chấm nhận nhầm bao nhiêu? Con số 5% nghe nhỏ, nhưng nó tính trên số câu sai, và lúc đầu câu sai thì đông lắm.",
+   "recall": {"q": "Chỉ giữ những nhóm có cả đúng lẫn sai thì có miễn phí không?", "a": "Không. Phần bỏ đi vẫn tốn tiền sinh và chấm, còn phân phối đề mà mô hình học thì đã khác ban đầu."},
+   "end": "Bạn đã có trong tay pass@k và biết nó hỏi gì. C1 dùng chính thước đo ấy để đặt một câu hỏi làm nhiều người tranh luận: cho thử đủ nhiều lần, mô hình sau RL có còn hơn mô hình gốc không?"
+  },
+  "rlvr": {
+   "from": ["vr-evaluation", "vr-foundations"],
+   "to": "rlvr-escape-dynamics",
+   "role": "Đo xem RL mở rộng năng lực hay chỉ dồn xác suất",
+   "start": "pass@k hỏi trong $k$ lần thử có lần nào đúng không, còn chuyện chọn ra lần đúng ấy thì VR6 để riêng. Yue và cộng sự lợi dụng đúng điểm này: khi $k$ rất lớn, bộ chọn không còn quan trọng, chỉ còn lại câu hỏi mô hình có biết đường tới lời giải hay không. Ta đọc kỹ cách họ đo rồi mới bàn kết luận.",
+   "recall": {"q": "Bộ chấm nhận nhầm 5% số câu sai. Vì sao một phần ba số câu được thưởng vẫn có thể là câu sai?", "a": "Vì câu đúng còn hiếm. Khi chỉ 10% câu là đúng, 5% của 90% câu sai đã gần bằng một nửa số câu đúng được nhận."},
+   "end": "C1 cho thấy những bài hiếm khi làm được thì RL ít khi kéo lên nổi. Kéo không nổi, hay chưa kịp kéo? C2 dựng một phương trình một biến và tính được cả thời gian phải chờ."
+  },
+  "rlvr-escape-dynamics": {
+   "from": ["rlvr", "opd"],
+   "to": "u-drgrpo",
+   "role": "Tính thời gian chờ khi mô hình gần như chưa từng đúng",
+   "start": "Hai đường pass@k cắt nhau ở C1 là bức ảnh chụp sau khi huấn luyện xong. Còn trong lúc huấn luyện, một bài có xác suất đúng 1% trôi qua các bước ra sao? Ta thu nhỏ mô hình tới mức chỉ còn một tham số, để thấy một thừa số $p$ nằm sai chỗ có thể bắt bạn đợi lâu tới đâu.",
+   "recall": {"q": "Trong các phép đo ở C1, mô hình sau RLVR thắng ở đâu và thua ở đâu?", "a": "Thắng khi $k$ nhỏ, ra đáp án đúng sớm hơn. Khi $k$ lớn, mô hình gốc đuổi kịp rồi thường vượt lên."},
+   "end": "Phần thưởng thưa làm RL chậm, chuyện ấy không của riêng thuật toán nào. Nhưng thuật toán cũng có những lỗi của riêng nó. U1 bắt đầu nhóm bài về các kết quả mới bằng hai phép chia nằm ngay trong GRPO."
+  },
+  "u-drgrpo": {
+   "from": ["rlvr-escape-dynamics", "vr-estimators"],
+   "to": "u-gspo",
+   "role": "Tìm hai phép chia làm lệch gradient của GRPO",
+   "start": "Theo C2, đường học nằm ngang có thể chỉ là chưa tới lúc. Đường đi lên cũng nên bị nghi ngờ như vậy: độ dài câu trả lời tăng đều, và ta vội đọc thành suy nghĩ sâu hơn. VR4 đã viết công thức GRPO với một phép chia cho độ lệch chuẩn. Giờ ta nhìn kỹ phép chia ấy, cùng một phép chia nữa.",
+   "recall": {"q": "Bài có xác suất đúng ban đầu nhỏ hơn mười lần thì thời gian thoát lâu hơn bao nhiêu?", "a": "Khoảng mười lần, vì thời gian tăng theo $1/p_0$. Có lời giải mẫu thì chỉ còn tăng theo logarit."},
+   "end": "Dr. GRPO sửa cách chia, còn tỉ số giữa policy mới và cũ thì vẫn cắt theo từng token. U2 hỏi tiếp: phần thưởng chấm cho cả câu, sao lại hiệu chỉnh lẻ từng chữ?"
+  },
+  "u-gspo": {
+   "from": ["u-drgrpo", "rl-ppo"],
+   "to": "u-mismatch",
+   "role": "Chọn hiệu chỉnh theo từng token hay theo cả câu",
+   "start": "Bỏ phép chia cho độ dài, bỏ phép chia cho độ lệch chuẩn, thế là xong hai thiên lệch của U1. Trong công thức vẫn còn tỉ số mà R4 dùng để chặn bước đi. Tỉ số ấy tính cho một token, trong khi điểm thì của cả câu. Bạn sẽ thấy trên cùng một câu, hai cách cắt có thể ra hai quyết định trái ngược.",
+   "recall": {"q": "Chia loss cho độ dài thì câu sai mà dài được lợi gì?", "a": "Mỗi token của nó bị phạt nhẹ hơn. Mô hình vì thế ít bị nhắc khi viết dài mà vẫn sai."},
+   "end": "GSPO và CISPO đều giả định tỉ số bạn tính ra là đúng. Nhưng nếu máy sinh và máy học chấm cùng một token ra hai con số khác nhau, ngay cả khi chung trọng số? U3 truy từ triệu chứng ấy về tới tận phép cộng số thực."
+  },
+  "u-mismatch": {
+   "from": ["u-gspo", "icepop"],
+   "to": "u-entropy",
+   "role": "Truy độ lệch giữa hai engine về tới gốc",
+   "start": "Trung bình nhân của GSPO bớt nhạy với một token chạy xa, và nhờ thế U2 đỡ phải lo từng con số lẻ. Nhưng token chạy xa ấy từ đâu ra? Có khi policy chưa hề đổi. Bài 5 đã gặp chuyện này với IcePop và xử lý bằng cách bỏ token. Lần này ta đi ngược lên, tầng này qua tầng khác.",
+   "recall": {"q": "CISPO làm gì với token có trọng số vượt trần?", "a": "Chặn trọng số lại và coi nó là hằng số, còn gradient của log xác suất vẫn đi qua. Token ấy không bị bỏ hẳn."},
+   "end": "Cách sửa ở hạ nguồn thường bỏ bớt token lệch nhiều, mà token entropy cao lại hay nằm trong số đó. Vậy entropy đang giữ vai trò gì trong việc học? U4 theo dõi nó tụt xuống, và tìm ra đúng loại lời khen làm nó tụt."
+  },
+  "u-entropy": {
+   "from": ["u-mismatch"],
+   "to": "u-spurious",
+   "role": "Hiểu vì sao entropy tụt và khi nào nên lo",
+   "start": "Bốn tầng xử lý ở U3 đều nhằm giữ cho dữ liệu đúng là của policy hiện tại. Giờ giả sử dữ liệu đã sạch hoàn toàn. Policy vẫn có thể tự thu hẹp mình: mỗi lần khen một token vốn đã mạnh, những lối đi khác nhỏ lại một chút. Ta sẽ đo chuyện đó bằng một hiệp phương sai rất ngắn.",
+   "recall": {"q": "Muốn đo độ lệch giữa hai engine, phải cố định những gì?", "a": "Một checkpoint và một chuỗi token. Cho cả hai nơi chấm cùng chuỗi ấy, rồi so log xác suất từng vị trí."},
+   "end": "Entropy giảm có thể vì mô hình tìm ra câu đúng, cũng có thể vì nó tự tin vào điều sai. Con số không phân biệt được. U5 đẩy nghi ngờ đi xa hơn: thưởng ngẫu nhiên mà điểm vẫn tăng, vậy mô hình đang học gì?"
+  },
+  "u-spurious": {
+   "from": ["u-entropy", "vr-verifiers"],
+   "to": "u-scalerl",
+   "role": "Kiểm tra điểm tăng có thật nhờ phần thưởng không",
+   "start": "Nâng logit của một token lên, và entropy phản ứng theo token đó mạnh hay yếu, chẳng cần biết nó đúng hay sai. U4 dừng ở đó. Một nhóm nghiên cứu đi tiếp một bước táo bạo: phát phần thưởng không liên quan gì tới đúng sai, rồi đo điểm toán. Kết quả tùy vào mô hình bạn chọn.",
+   "recall": {"q": "Nâng logit của một token đang yếu thì entropy đi lên hay đi xuống?", "a": "Đi lên. Hiệp phương sai giữa log xác suất và mức đẩy lúc ấy âm, nên phân phối dàn ra."},
+   "end": "Có đối chứng rồi, bạn tin được rằng công thức A hơn công thức B, ở mức chi phí đã thử. Tăng chi phí lên mười lần thì thứ tự ấy còn không? U6 khớp một đường cong chữ S để trả lời trước khi tiêu tiền."
+  },
+  "u-scalerl": {
+   "from": ["u-spurious", "ne-efficiency"],
+   "to": "u-razor",
+   "role": "Dự báo công thức nào còn lên khi thêm compute",
+   "start": "Danh sách kiểm tra của U5 có đối chứng ngẫu nhiên, nhiều họ mô hình, nhiều seed. Tất cả đều so ở một điểm dừng. NE1 từng cảnh báo rằng đổi điểm dừng là đổi người thắng. Ta sẽ vẽ cả đường cong theo compute, đọc ba tham số của nó, và học cách nghi ngờ phần kéo dài ra ngoài dữ liệu.",
+   "recall": {"q": "Đối chứng nào cho biết một mức tăng của RLVR có nhờ thông tin trong phần thưởng?", "a": "Chạy cùng cấu hình với phần thưởng ngẫu nhiên, trên nhiều họ mô hình, rồi chỉ tin phần vượt rõ đối chứng."},
+   "end": "Trần cao tới đâu mới là một nửa câu chuyện. Nửa kia là mô hình đánh rơi gì trên đường lên. U7 so RL với SFT khi cả hai giỏi việc mới ngang nhau, và tìm một con số đoán được mức quên."
+  },
+  "u-razor": {
+   "from": ["u-scalerl", "kd-language-gap"],
+   "to": "u-value",
+   "role": "Dùng KL để đoán mô hình quên bao nhiêu",
+   "start": "Hai đường cong ở U6 được so ở cùng chi phí, hoặc ở cùng một mức điểm. Hãy dùng cách thứ hai: cho RL và SFT dừng khi cùng giỏi việc mới như nhau, rồi quay lại hỏi bài cũ. KD9 đã có một ca như vậy, với tiếng Lào là việc mới và tiếng Thái là thứ bị quên.",
+   "recall": {"q": "Trong đường cong của ScaleRL, $A$ và $C_{\\text{mid}}$ đo gì?", "a": "$A$ là trần của hiệu năng. $C_{\\text{mid}}$ là mức compute để đi được nửa đường tới trần."},
+   "end": "RL ở gần nhà nhờ học trên câu của chính nó. Nhưng nó vẫn chấm mọi token trong câu bằng chung một điểm, một thói quen có từ khi bỏ critic. U8 mở một loạt bài đưa critic trở lại, và hỏi khi nào điều đó đáng công."
+  },
+  "u-value": {
+   "from": ["u-razor", "vr-estimators"],
+   "to": "u-pvf",
+   "role": "Hỏi lại từ gốc: critic dùng để làm gì",
+   "start": "Bốn hàng khen chê ở VR4 có một hàng tên critic, và ta đã lướt qua nó khá nhanh. U7 vừa cho thấy RL ở gần mô hình gốc, nhưng chưa nói gì về chuyện mỗi token được chia công ra sao. Hôm nay ta đặt GRPO, RLOO và PPO vào chung một công thức, rồi đo xem một critic tốt tới đâu.",
+   "recall": {"q": "Ở cùng điểm nhiệm vụ mới, con số nào đi theo mức quên kỹ năng cũ?", "a": "KL giữa mô hình gốc và mô hình mới. Nó là chuông báo sớm, còn kỹ năng cũ thì vẫn phải đo thẳng."},
+   "end": "Muốn đoán một lời giải dở có ra đáp số đúng không, critic gần như phải tự giải bài. Mà đáp án thì nằm sẵn trong dữ liệu huấn luyện. U9 đưa nó cho critic xem, và chứng minh khi nào làm vậy là hợp lệ."
+  },
+  "u-pvf": {
+   "from": ["u-value", "g1-grad"],
+   "to": "u-tether",
+   "role": "Cho critic xem đáp án mà không làm lệch gradient",
+   "start": "Luật của U8 về baseline ngắn thôi: được dùng thông tin phụ, miễn là thông tin ấy độc lập với token hiện tại khi đã biết đoạn trước. Đáp án của đề bài có qua được cửa này không? Còn phần thưởng của chính câu đang chấm? F3 cho ta phép chứng minh, và nó chỉ mất một dòng.",
+   "recall": {"q": "Explained variance bằng 0 nói gì về một critic?", "a": "Lời đoán của nó không giải thích được chút dao động nào của kết quả, chẳng hơn gì đoán một con số chung."},
+   "end": "Có đáp án trong tay, critic đoán khá hơn, nhưng lúc mới học nó vẫn non. Bạn dám giao hết cho nó từ bước đầu không? U10 giữ cả mốc nhóm lẫn critic, và để dữ liệu quyết định nên nghiêng về bên nào."
+  },
+  "u-tether": {
+   "from": ["u-pvf", "u-value"],
+   "to": "u-mira",
+   "role": "Trộn mốc nhóm với critic theo tỉ lệ dữ liệu cho phép",
+   "start": "EV của critic trong Sudoku ở U9 chỉ 0,032 khi chưa được xem đáp án. Trao cả bài toán gán công cho một người đoán như thế thì hơi liều. Mốc nhóm thì thô nhưng không đoán bậy. Ta đặt hai người chấm cạnh nhau, và đi tìm công thức cho biết nên nghe mỗi người bao nhiêu phần.",
+   "recall": {"q": "Vì sao critic không được xem phần thưởng của chính câu đang chấm?", "a": "Vì con số ấy phụ thuộc vào token hiện tại. Điều kiện độc lập bị vỡ và gradient trung bình lệch hẳn đi."},
+   "end": "Từ U8 tới giờ, đơn vị để khen chê vẫn là token. Với một agent làm nghiên cứu nhiều giờ, đơn vị ấy quá nhỏ. U11 phóng to lên: một quyết định, kèm cả thí nghiệm ba tiếng sau nó, chỉ tính là một bước."
+  },
+  "u-mira": {
+   "from": ["u-tether", "g6-credit"],
+   "to": "u-miraac",
+   "role": "Coi mỗi quyết định nghiên cứu là một hành động",
+   "start": "TETHER của U10 chỉ tin critic tới mức nó đã chứng tỏ được. Câu hỏi về lòng tin ấy sẽ còn theo ta, nhưng trước hết phải đổi cách nhìn. Một agent nghiên cứu viết hàng triệu token, và phần lớn chỉ là thực thi. Chia công cho từng bước là chuyện của A4. Ở đây việc khó nhất lại là: đâu mới là một bước?",
+   "recall": {"q": "Lúc bắt đầu huấn luyện, $\\rho$ của TETHER bằng bao nhiêu và nghĩa là gì?", "a": "Bằng 0, tức là chỉ nghe mốc leave-one-out của nhóm. Khi critic đoán tốt dần thì $\\rho$ mới tăng."},
+   "end": "Kiến trúc đã có, chưa cần huấn luyện mà điểm đã lên. Nhưng khi nộp bài xong, công thuộc về quyết định nào trong hai mươi quyết định? U12 cho chính mô hình ấy đóng thêm vai critic, và dạy nó nói ra một con số."
+  },
+  "u-miraac": {
+   "from": ["u-mira", "u-value"],
+   "to": "u-sao",
+   "role": "Dạy chính mô hình dự báo mình còn tiến được bao xa",
+   "start": "Thưởng theo cải thiện kỷ lục thì một bước lùi không bị phạt, bạn đã tự rút gọn được return ấy ở U11. Nhưng return chỉ biết được khi mọi chuyện đã xong. Muốn chia công ngay tại từng quyết định, cần một lời dự báo. Mô hình ngôn ngữ vốn viết chữ, nên ta phải bàn xem nó nói ra con số kiểu gì.",
+   "recall": {"q": "Trong MIRA, một thí nghiệm chạy ba tiếng được tính là mấy bước?", "a": "Một. Quyết định là hành động, còn cả lần điều tra sau đó được gói vào một lần chuyển trạng thái."},
+   "end": "MIRA-AC không bắt ai chờ ai, và phải xoay xở với critic đổi phiên bản. SAO ở U13 gặp cùng áp lực ấy với agent viết mã: bỏ hẳn cái nhóm của GRPO, mỗi prompt một rollout, xong câu nào học câu đó."
+  },
+  "u-sao": {
+   "from": ["u-miraac", "u-gspo"],
+   "to": "u-bpco",
+   "role": "Bỏ nhóm, học từng rollout, và nuôi critic đủ giỏi",
+   "start": "Dự báo của critic ở U12 được viết ra một lần cho mỗi quyết định. SAO cần critic vì một lý do thực dụng hơn: không còn nhóm để lấy trung bình. Dữ liệu tới lúc nào học lúc đó, nên cũng cũ mới lẫn lộn. Bạn đã gặp cách cắt tỉ số ở U2, giờ sẽ thấy một mặt nạ chặn cả hai phía.",
+   "recall": {"q": "Critic của MIRA-AC nói ra một con số bằng cách nào?", "a": "Đọc xác suất của 11 nhãn một token, chuẩn hóa lại rồi lấy trung bình có trọng số."},
+   "end": "SAO sống được nhờ critic giỏi, và bài báo đã phải chăm nó khá kỹ. Vì sao critic cho LLM lại khó nuôi đến vậy? U14 dựng một bài kiểm tra nhỏ rồi sửa từng lỗi một, để biết lỗi nào gây ra chuyện gì."
+  },
+  "u-bpco": {
+   "from": ["u-sao", "u-value"],
+   "to": "u-easyppo",
+   "role": "Sửa từng lỗi cài đặt cho tới khi critic đáng tin",
+   "start": "Ở U13, bỏ việc đóng băng attention của critic là điểm AIME2025 rơi từ 97,3 xuống 90,6. Biết vậy rồi, ta vẫn chưa biết một critic hỏng trông ra sao từ bên trong. BPCO chọn những bài mà mô hình vốn giải được, để nếu huấn luyện thất bại thì không đổ cho đề khó được nữa. Rồi họ sửa mỗi lần đúng một chỗ.",
+   "recall": {"q": "Mặt nạ DIS của SAO khác clip của PPO ở điểm nào?", "a": "Nó loại token lệch quá xa theo cả hai chiều, không cần biết advantage dương hay âm."},
+   "end": "Sáu lỗi trong bài đều nằm ở mã và siêu tham số. Có một lỗi khác núp ở chỗ ít ai ngờ: khâu dọn dữ liệu. U15 kể chuyện bỏ những câu bị cắt ngang, và vì sao sau đó câu trả lời cứ dài mãi ra."
+  },
+  "u-easyppo": {
+   "from": ["u-bpco"],
+   "to": "u-ac2",
+   "role": "Giữ critic đứng vững trước dữ liệu bị lọc và nhiễu",
+   "start": "Critic chấm chính lời đoán của mình thì EV đẹp như mơ: 0,989 theo mục tiêu tự dựng, mà âm khi đo bằng phần thưởng thật. Con số ấy ở U14 đáng để dán lên màn hình. Bài này có một cái bẫy họ hàng, trong đó điểm của những câu viết xong cứ tăng còn cả hệ thống thì đang đi xuống.",
+   "recall": {"q": "Vì sao nên đo explained variance theo phần thưởng thật?", "a": "Vì mục tiêu bootstrapped có chứa lời đoán của chính critic, nên nó khớp với bản thân mà vẫn không biết gì về kết quả."},
+   "end": "Critic đã đứng vững, và tới giờ nó vẫn chỉ làm mốc để trừ. Nếu ở vài bài nó đoán chuẩn thật, sao không cho nó thay luôn phần thưởng cuối? U16 làm vậy, với một cái cổng riêng cho từng bài."
+  },
+  "u-ac2": {
+   "from": ["u-easyppo", "u-tether"],
+   "to": "u-tempo",
+   "role": "Cho dừng sớm ở những bài critic đã chứng tỏ đoán đúng",
+   "start": "Chỉ lọc ở actor, còn critic vẫn phải thấy mọi câu: U15 giữ cho critic khỏi mù về những lần thất bại. Bài này gặp lại đúng nỗi lo đó ở quy mô khác. Khi một bài được phép dừng sớm, không còn kết quả thật để so nữa, và critic có thể trôi dần mà không ai biết. Vì vậy trong hệ thống có cả người kiểm toán.",
+   "recall": {"q": "Lọc câu bị cắt ở cả actor lẫn critic thì policy đang tối ưu điều gì?", "a": "Điểm trung bình của riêng những câu đã viết xong. Không còn gì nhắc nó phải viết cho xong."},
+   "end": "Cái cổng ở đây bớt được phần đuôi của một lời giải dài 50 nghìn token. Còn một agent chơi suốt nhiều giờ thì phần đuôi có khi chưa ai từng thấy. U17 chia cả quãng đường thành chặng, và ở cuối mỗi chặng cho critic được nghĩ thật lâu."
+  },
+  "u-tempo": {
+   "from": ["u-ac2", "u-mira"],
+   "to": "u-searchrl",
+   "role": "Học theo từng chặng khi một lần chạy quá dài",
+   "start": "Đoạn 10 nghìn token cho kết quả tốt hơn đoạn 2 nghìn, U16 báo vậy. Hỏi critic quá dày cũng không hay. TEMPO lấy đơn vị còn lớn hơn: cả một chặng nhiều vòng tương tác. Và người chấm cuối chặng không chỉ liếc qua một lượt. Nó đọc lại lịch sử, có thể gọi công cụ, rồi mới nói ra con số.",
+   "recall": {"q": "Ở U16, một bài được dừng sớm khi đủ ba điều kiện nào?", "a": "Sai số chung của critic thấp, sai số ở riêng bài ấy thấp hơn nữa, và policy đã từng giải đúng bài đó ít nhất một lần."},
+   "end": "Sau nhiều bài về critic, ta nghỉ một nhịp với một câu chuyện huấn luyện rất đời. U18 không có critic nào cả, chỉ có Dr. GRPO, một agent tìm tài liệu, và một phần thưởng mà agent tìm ra cách lách."
+  },
+  "u-searchrl": {
+   "from": ["u-tempo", "u-drgrpo"],
+   "to": "u-critic-map",
+   "role": "Theo một lần huấn luyện agent từ đầu tới cuối",
+   "start": "Critic của TEMPO được thưởng khi đoán chuẩn, nên câu hỏi về lách luật ở U17 còn khá hiền. Agent tìm tài liệu thì được thưởng theo thứ nó nộp lên. Ta theo một kỹ sư làm việc một mình: chọn phần thưởng, đo dư địa, thử learning rate, rồi giật mình khi mở rollout ra đọc. Thuật toán chính là Dr. GRPO bạn đã học ở U1.",
+   "recall": {"q": "Khi chặng chưa tới đích, TEMPO lấy đâu ra return để học?", "a": "Cộng phần thưởng thật nhận được trong chặng với lời đoán của critic về phần còn lại."},
+   "end": "Bài này không dùng critic mà vẫn đi được khá xa, và cũng vấp vài cú đau. Vậy khi nào thì hệ thống của bạn cần một critic, và là loại nào? U19 trải mọi phương pháp từ U8 tới giờ lên một tấm bản đồ."
+  },
+  "u-critic-map": {
+   "from": ["u-searchrl", "u-value"],
+   "to": "fn-binary-group",
+   "role": "Đặt mọi phương pháp có critic lên một bản đồ",
+   "start": "Phần thưởng tăng mà F1 trên tập kiểm định đứng thấp nhất: nhật ký ở U18 chỉ ra căn bệnh rất nhanh vì tác giả theo dõi đủ số. Ta gom những căn bệnh như thế lại, từ EV cao giả tới $\\lambda$ nuốt mất tín hiệu, nối mỗi bệnh với bài đã chữa nó, rồi viết một hàm soát lỗi để máy nhớ thay.",
+   "recall": {"q": "Nộp 20 tài liệu, trúng đủ cả 5 cái cần tìm. Vì sao $F_4$ vẫn cao tới $0{,}85$?", "a": "Vì $F_4$ coi recall nặng gấp 16 lần precision. Recall bằng 1 thì precision 0,25 cũng chẳng kéo điểm xuống bao nhiêu."},
+   "end": "Tấm bản đồ này để dành khi bạn đọc bài báo mới. Từ đây khóa học quay về soi thật gần những thứ tưởng đã hiểu. FN1 bắt đầu bằng một nhóm chỉ có đúng và sai, nơi tăng mức phạt gấp mười mà không có gì thay đổi."
+  }
+ },
+ "chapters": {
+  "paper-kl-free-opd": "Bạn đã đủ toán để đọc thẳng các bài báo về chưng cất. Năm bài này mỗi bài lật lại một điều tưởng đã yên: có cần tới KL không, chặn loss thì mất gì, thầy nên giảng thế nào, vá một kỹ năng thì hỏng gì bên cạnh, và nhiều teacher trên một GPU chia nhau tiếng nói ra sao.",
+  "mimo": "Bốn mô hình thật, bốn chỗ đặt MOPD khác nhau: cuối đường ở MiMo và GLM-5, giữa đường ở Nemotron, trên một cụm máy khổng lồ ở DeepSeek, và theo mức nỗ lực ở Kimi. Mỗi mô hình có vài bài phụ đi sâu vào đúng chỗ báo cáo chỉ nói lướt.",
+  "cs-ablation-design": "Đọc xong MiMo và GLM-5, bạn có nhiều con số và nhiều lời giải thích hay. Ba bài này là bộ đồ nghề để kiểm tra chúng: chạy thêm ô nào, hỏi gì trước một con số, và dựng lại phần báo cáo không viết ra.",
+  "ne-efficiency": "Nemotron phục hồi kỹ năng chỉ trong vài chục bước. Muốn nói đó là rẻ, là nhanh hay là đáng làm, bạn cần ba phép đo riêng: chi phí, thời gian chờ, và lượng kỹ năng đã mất. Mỗi bài lo một phép đo.",
+  "ds-full-vocab": "Ở quy mô của DeepSeek-V4, bộ nhớ, máy hỏng và đường truyền đều có tiếng nói trong việc mô hình học được gì. Ba bài này đi từ một mảnh logit, tới một lần sập máy, tới 140 GB trọng số đang trên đường đi.",
+  "kc-effort-budgets": "Kimi K3 để lại ba câu hỏi đáng tính tay. Ai quyết định câu nào đáng nghĩ lâu? Chặn điểm của teacher thì hướng học có đổi không? Câu trả lời dài qua nhiều vòng thì học lúc nào? Ba bài, mỗi bài một câu.",
+  "vr-foundations": "Tạm gác teacher sang bên. Nếu máy tự kiểm được đáp số, chính kết quả ấy là phần thưởng. Sáu bài này đi trọn một vòng RLVR: đặt mục tiêu, viết bộ chấm, giữ dữ liệu sạch, chọn mốc so sánh, vận hành, rồi tự hỏi mô hình có giỏi lên thật không.",
+  "rlvr": "Bạn đã tự dựng được một vòng RLVR. Hai bài này hỏi nó đi được tới đâu. Bài đầu đo từ bên ngoài bằng pass@k, bài sau tính từ bên trong xem một bài gần như chưa từng làm đúng phải chờ bao lâu, và vì sao teacher rút ngắn được đoạn chờ ấy.",
+  "u-drgrpo": "Mười chín bài về những kết quả của hai năm gần đây. Bảy bài đầu soi lại GRPO và cách ta đo nó: phép chia, tỉ số, engine, entropy, phần thưởng rỗng, đường cong compute, mức quên. Từ U8, critic trở lại và lớn dần, từ một mốc để trừ tới người chấm cho những agent chạy hàng giờ."
+ }
+}

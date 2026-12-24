@@ -1,0 +1,49 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+hf-data | annotator | HF1.7 | Trước khi thuê ai, hãy tự ngồi vào ghế người chấm. Bấm nhanh theo cảm giác vài cặp, rồi xem mô hình nhỏ bên dưới đã kết luận gì về gu của bạn.
+hf-data | crowd | HF1.11 | Bài vừa kể hai câu chuyện sau con số $0{,}5$. Hãy tự dựng cả hai bằng tám người chấm, và tìm xem số đo nào tách được chúng ra.
+hf-reward | floatscore | HF2.9 | Hai hòn đảo của bài đây: người chấm đã so A với B, C với D, và dừng ở đó. Nâng cả cặp C, D lên cao rồi nhìn loss xem nó có phản đối không.
+rm-scorer | annotator | RM1.6 | Lần này hãy cố dạy hỏng nó. Chỉ chọn những câu vừa tốt vừa dài, rồi xem mô hình ghi công cho chất lượng hay cho độ dài.
+rm-observations | podium | RM2.2 | Con số $1/3$ và $3/10$ trong bài là một trường hợp. Kéo ba cột để tìm chỗ hai cách tính lệch nhau nhiều nhất.
+rm-uncertainty | crowd | RM3.4 | Ở đây hãy coi mỗi khuôn mặt là một reward model trong ensemble. Giữ tỉ lệ chung ở $0{,}5$, rồi đổi từ "ai cũng phân vân" sang "hai phe cãi nhau".
+rm-overoptimization | overhunt | RM4.2 | Bạn vừa thấy 1% thành 63% trên giấy. Giờ kéo $N$ lên từ từ, và để ý điểm chấm vẫn tăng đẹp trong lúc chất lượng thật đã quay đầu.
+rm-multiobjective | dent | RM5.5 | Coi hai trục là hai tiêu chí của một câu trả lời, ở đây tính bằng loss nên càng thấp càng tốt. Có những phương án cân bằng mà không trọng số nào chọn tới. Đó là một lý do nữa để viết yêu cầu bắt buộc thành ràng buộc.
+rm-process | blame | RM6.7 | Mỗi lần viết tiếp chỉ cho một kết quả đúng hoặc sai, nên bốn lần thử còn rung rất mạnh. Hãy tìm bước hỏng mà tốn ít lượt sinh nhất.
+hf-objective | leash | HF3.6 | Công thức đã cho nghiệm chính xác. Đừng tính vội. Hãy tự kéo bốn cột cho tới khi bạn hết muốn kéo, rồi đổi $\beta$ và làm lại.
+hf-ppo | shiftstrip | HF4.3 | Muốn tính phí KL ở từng token, bạn phải hỏi mô hình tham chiếu đúng token ấy. Coi teacher trong hình là mô hình tham chiếu, rồi trượt thử một ô: con số vẫn in ra, và vẫn sai.
+hf-ppo | twobuckets | HF4.11 | Hai câu 2 token và 8 token của bài là hai cái nhóm này. Chuyển token qua lại, xem khi nào hai kiểu trung bình cho cùng một số.
+hf-selection | overhunt | HF5.11 | Bài này dùng best-of-$N$ để chọn câu gửi cho người dùng. Hãy tìm mức $N$ bạn dám dùng, rồi giảm tỉ lệ câu lách luật và xem mức ấy dời đi đâu.
+hf-ai-feedback | trickjudge | HF6.10 | Hãy đóng vai bài làm gian lận trước, giám khảo sau. Để ý mẹo nào bị chặn khi hỏi hai chiều, và mẹo nào vẫn còn nguyên.
+hf-evaluation | spin | HF7.11 | Bài đã cảnh báo về câu hòa và lượt mất kết quả. Giờ bạn thử làm người viết báo cáo muốn con số đẹp: chỉ đổi cách đếm, không đổi dữ liệu.
+pg-surrogate | cornerbox | PG1.4 | Đây là cái cây Go và Success trong bài, vẽ thành hình chữ nhật. Phần chênh $(x-1/2)(u-1/2)$ chính là ô tím ở góc. Kéo góc theo đường chéo để nó to lên.
+pg-clipping | clipfour | PG2.9 | Bốn mẫu của bài đang nằm trong dải. Kéo chúng ra ngoài để tự dựng lại cảnh "ngoài dải 100%, phẳng 50%".
+pg-group-statistics | groupjudge | PG3.5 | Tám câu cho cùng một đề, bạn là người chấm. Thử cho cả nhóm cùng đúng, rồi đánh sai đúng một câu và nhìn cột của nó.
+pg-kl-gradients | trapcode | PG4.4 | Tính trung bình trên nhiều mẫu, cả ba đoạn mã đều in ra đúng giá trị KL. Hãy đoán đoạn nào chỉ lang thang, đoạn nào tới đích, rồi mới bấm chạy.
+pg-weighting | twobuckets | PG5.6 | Lần này mỗi nhóm là một GPU. Để hai máy lệch số token rồi so hai con số, bạn sẽ thấy loss sai mà không dòng mã nào báo lỗi.
+grpo | groupjudge | 2.8 | Advantage của một câu phụ thuộc vào bạn cùng nhóm. Giữ nguyên một câu đúng, đổi bảy câu còn lại, và xem lời khen dành cho nó to nhỏ ra sao.
+gr-group-design | groupsplit | GR1.3 | Bài tính với 400 câu, ở đây bạn có 48. Tìm $G$ cho nhiều nhóm hữu ích nhất khi đề vừa sức, rồi khi đề rất khó, và xem lựa chọn có đổi không.
+gr-credit-design | blame | GR2.3 | Đây chính là phép rẽ nhánh của bài: đứng tại một bước, cho viết tiếp nhiều lần, đếm số lần đúng. Bước đáng trách nằm ở chỗ tỉ lệ tụt hẳn.
+gr-update-audit | ratiopick | GR3.2 | Bài có ba tỉ số từ ba xác suất, còn đây thêm cả teacher cho dễ nhầm. Ghép sao cho một phân số sửa độ lệch máy, một phân số đo việc học.
+gr-update-audit | clipfour | GR3.3 | Đọc nhật ký thì bạn chỉ thấy một con số clip fraction. Ở đây bạn thấy từng token, nên hãy tìm hai cảnh có cùng số token ngoài dải mà lực đẩy khác hẳn.
+kd-distributions | askteacher | KD1.8 | Bạn đang ở phía sau API. Xin mười token rồi đoán thử, sau đó đòi nhãn mềm, và so xem một nhãn mềm đáng giá bao nhiêu token rời.
+kd-estimators | trapcode | KD2.3 | Đoạn màu đỏ chính là cái bẫy thứ nhất của bài. Cho nó chạy trước để thấy một đêm huấn luyện vô ích, rồi so với đoạn đã chặn gradient đúng chỗ.
+kd-mixtures | simplex | KD3.3 | Trên hai token thì hai kiểu trung bình chỉ lệch chút ít. Thêm token C mà cả hai teacher đều tạm chấp nhận, bạn sẽ thấy hai cái đáy tách hẳn nhau.
+kd-contracts | shiftstrip | KD4.2 | Vẫn là chuỗi có BOS, EOS và PAD như trong bài, chỉ thêm một token trả lời. Hàng điểm đang lệch ô. Trượt cho khớp, rồi tự quyết token nào được tính loss.
+kd-capacity | klhill | KD5.3 | Student ở đây cũng bị trói tay: nó chỉ vẽ được một quả đồi. Tìm chỗ tốt nhất cho từng chiều KL, và để ý loss không bao giờ về 0.
+opd | redpen | 3.1 | GRPO cho cả bài một điểm. Giờ bạn cầm bút đỏ và cho điểm từng token. Hãy tìm cách phạt đúng chỗ sai mà không đụng tới phần đã viết tốt.
+opd | rescue | 3.2 | Vì sao phải để student tự viết? Cho sáu student chạy khi teacher chỉ dạy đường đi hoàn hảo, rồi dời teacher tới những chỗ họ thật sự lạc.
+od-sequence-gradients | colsplit | OD1.3 | Mỗi cột là một nhánh của cái cây trong bài. Có hai cách hạ KL: kéo vạch trong cột để sửa chỗ sai, hoặc thu hẹp cả cột để né nó.
+od-state-coverage | rescue | OD2.1 | Bài mẫu thiếu cảnh lỡ chân, và bạn sắp thấy hậu quả. Hãy đưa cả sáu student về đích mà dùng ít ô có teacher nhất.
+od-query-design | askfour | OD3.4 | Bạn chỉ có tiền cho khoảng bốn câu hỏi. Thử tự tay chọn trước, rồi để đồng xu chọn, và so xem ai đoán tổng ít lệch hơn.
+kl-partitions | colsplit | KL1.2 | Lần này hãy coi mỗi cột là một nhóm token. Dời vạch giữa hai cột là đổi tổng của nhóm, dời vạch trong cột là đổi phần mà bảng theo dõi không thấy.
+kl-trust-geometry | klhop | KL2.5 | Mỗi vòng bạn chỉ được đi trong một vùng nhỏ. Đi năm vòng với mốc biết đi, rồi với mốc đứng yên, và so quãng đường.
+kl-estimation-audit | rarekl | KL3.1 | Đây là cảnh KL thật gần bằng 1 mà phần lớn lần đo lại ra số âm. Rút mẫu dần dần và chờ xem một token hiếm làm gì với cả đường trung bình.
+icepop | iceband | 5.14 | Dải lọc có hai mép, và bạn được cầm cả hai. Hãy bỏ thật nhiều token mà vẫn giữ phần lớn phân phối đích, rồi thử điều ngược lại.
+tm-policy-laws | ratiopick | TM1.1 | Bốn vai của bài đứng trên bốn tấm thẻ, và con số nào trông cũng hợp lý. Ghép cho đúng $k$ và $r$ mà không để teacher lọt vào.
+tm-selection-bias | iceband | TM2.3 | Bài chặn độ lệch bằng $B(1-c)$. Hãy tìm vị trí mép dải làm trung bình lệch nhiều nhất dù bạn chỉ bỏ rất ít token.
+tm-system-audit | culprit | TM3.4 | Mỗi lần chỉ đổi một thứ, đúng như bài dặn. Cẩn thận với một món mà khi sửa xong, tổng độ lệch lại trông tệ hơn.
+mopd | threecoach | 6.3 | Hãy xếp lịch theo kiểu học xong thầy này mới tới thầy kia, rồi xếp xen kẽ. Cùng mười hai buổi, chỉ khác thứ tự.
+mopd | simplex | 6.13 | Coi T1 là thầy toán, T2 là thầy code, cùng góp ý cho một token. Student nên đứng ở đâu? Câu trả lời đổi theo cách bạn trộn.
+mi-objectives | dent | MI1.3 | Ba phương án của bài giờ trở thành cả một đường cong có chỗ lõm. Kéo trọng số từ đầu này sang đầu kia và xem đường thẳng nhảy qua chỗ nào.
+mi-teacher-complementarity | hireteam | MI2.2 | Bạn có tám bài toán và một túi tiền. Mời người giỏi nhất trước cũng được, nhưng hãy thử tìm hai người mà cộng lại không bài nào bị bỏ.
+mi-conditioning-composition | overlap90 | MI3.3 | Hai con số 90% đã đóng băng, bạn không sửa được. Thứ duy nhất bạn dời được là chỗ các lỗi rơi vào, và chừng ấy đủ để đổi câu trả lời.
+mi-conditioning-composition | twinstudents | MI3.4 | Bảng điểm huấn luyện của họ đều hoàn hảo. Hãy chọn thêm đề để biết ai mới thật sự nghĩ giống teacher, và dùng càng ít đề càng tốt.

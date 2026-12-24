@@ -1,0 +1,29 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+fn-binary-group | silence | FN1.4 | Bạn vừa đọc rằng nhóm đồng nhất thì im lặng. Giờ bạn cầm cả ba cách chữa: phạt nặng hơn, chèn một câu làm thật, hoặc đổi tỉ lệ chép. Thử đoán trước cách nào vô dụng.
+fn-switch-curves | litwindows | FN2.2 | Mỗi ô cửa sổ là một đề, và bạn có mười hai lượt dạy để bật đèn. Dạy đúng đề đang lưng chừng thì đường xanh nhảy lên, dạy nhầm chỗ thì nó gần như không nhúc nhích.
+fn-offpolicy-triad | tugrope | FN3.2 | Đây là tham số $\theta$ của mục này, vẽ thành nút dây giữa hai đội. Hãy để dữ liệu chia đôi trước, rồi thử lệch đi một chút xem điểm khi dùng thật chạy về đâu.
+fn-score-centering | drifter | FN4.4 | Thí nghiệm vừa rồi chạy sẵn 400 bước. Ở đây bạn ngồi cạnh nút phanh và tự chọn lúc bật score centering. Thử bật trễ để xem mô hình còn quay về được không.
+fn-weight-update | ulpruler | FN5.2 | Tự tay cộng một bước nhỏ vào trọng số và xem nó có qua nổi vạch kế tiếp không. Con số "bao nhiêu phần trăm đã đổi" của bài này chính là đếm những cú qua vạch ấy.
+summary | simplexhunt | 11.8 | Ba hành động, một teacher đứng gần A, và phần thưởng nằm ở C. Đi tìm điểm tốt nhất bằng tay, rồi đối chiếu với công thức khoảng cách của mục này.
+sy-retention-evidence | margins | SY1.4 | Bạn có 2.000 câu để chia cho ba miền. Chốt biên trước, rồi mua dữ liệu cho tới khi được phép nói cả ba đều giữ được. Miền nào sẽ ngốn nhiều nhất?
+sy-selection-validity | maxpick | SY2.2 | Đổi chữ "hành động" thành "checkpoint" là ra đúng chuyện của mục này. Cả tám đều ngang nhau, bạn chọn cái trông cao nhất, và điểm báo cáo cứ thế cao hơn sự thật.
+sy-selection-validity | peek | SY2.5 | Hãy đóng vai người nóng ruột: nhìn khoảng tin cậy sau từng mẫu và dừng khi nó đẹp. Sau đó xem làm vậy bốn mươi lần thì bao nhiêu lần bạn báo nhầm.
+sy-decision-analysis | askfirst | SY3.4 | Vẫn cây quyết định vừa tính, nhưng giờ bạn kéo được niềm tin, giá và độ nhạy của thí nghiệm. Tìm vùng mà thử trước thật sự đáng tiền.
+mr1 | offlane | MR1.2 | Bạn là người viết băng dạy lái. Chép nguyên băng của thầy trước, xem xe hỏng ở đâu, rồi đặt thêm lời dặn đúng những chỗ xe hay lạc tới.
+mr2 | cutwires | MR2.3 | Cái cây hai bước vừa rồi nằm ở sợi dây "đường đi". Cắt nó là ngắt gradient qua prefix. Hãy xem loss còn giảm được nhờ đâu, và mất đi phần nào.
+mr3 | seesaw | MR3.2 | Hai thầy được số đề bằng nhau, mà câu của thầy này dài gấp bốn câu của thầy kia. Tự chia lại đề, rồi đổi cách lấy trung bình, xem cách nào làm cân thăng bằng.
+mr4 | stampgate | MR4.3 | Bạn là người gác cổng với đúng bộ kiểm tra 90% và 80% vừa tính. Chơi ở miền quen trước cho có lời, rồi mang nguyên thói quen ấy sang miền mới.
+mr4 | bestpair | MR4.6 | Ví dụ vừa rồi có ba teacher và tám bài. Giờ có năm người, mười bài, và tiền đủ thuê hai. Thử chọn theo điểm riêng trước, rồi chọn theo phần bù nhau.
+mr5 | safecone | MR5.4 | Ví dụ tính tay vừa rồi, giờ kéo được bằng tay. Giữ hai gradient hợp nhau, rồi tìm một bước cam vẫn làm một miền tệ đi.
+mr6 | shiftchef | MR6.3 | Vẫn anh đầu bếp ở đầu bài, với đúng ba con số logit bạn vừa tính. Dạy anh ta món mới và so xem student mang về những gì theo mỗi cách chép.
+mr7 | arcpaths | MR7.7 | Chữ "ab" có hai cách ghép, còn chữ "able" có tới sáu. Đi hết từng con đường để thấy xác suất của một chuỗi chữ được cộng lại từ đâu.
+mr8 | tugrope | MR8.4 | Đây là ví dụ một tham số của mục này, chạy được. Thử cho học A tới 80%, rồi đổi dữ liệu sang B. Bao lâu thì A mất hết phần vừa học?
+mr9 | peek | MR9.15 | Chọn lúc dừng cũng là một lần chọn. Thử tự tạo một kết quả "có ý nghĩa" từ hai phương pháp ngang nhau, bạn sẽ thấy vì sao báo cáo phải kể đã nhìn bao nhiêu lần.
+mr10 | fourcells | MR10.9 | Một bảng $2\times2$ nằm ngay trong hình này, và mỗi ô tốn một lần chạy. Bạn chỉ có sáu lần, nên hãy nghĩ xem ô nào trả lời được câu hỏi trước khi bấm.
+mr11 | bestpair | MR11.6 | Bạn đã gọi năm API trên cùng mười đề và chấm xong. Chỉ có chữ, không có logit, vẫn đủ để thấy ai bù được lỗi cho ai. Chọn hai người để trả tiền tiếp.
+mr12 | tugrope | MR12.7 | Coi A là "trả lời ngắn", B là "giải thích dài", và student chỉ thấy cùng một prompt. Một nút dây thì không chiều được cả hai đội. Thử kéo để thấy nó dừng ở đâu.
+mr13 | keeptokens | MR13.5 | Hai đoạn mã cùng tên "top-k" của mục này là hai vị trí của một nút bấm. Giữ thật nhiều xác suất của teacher, rồi xem token tool có ai đụng tới không.
+mr14 | floatscore | MR14.7 | Coi A, B, C, D là logit của bốn token, và chỉ hai cặp được đưa vào loss. Kéo sao cho loss thấp nhất mà thứ tự giữa hai nhóm vẫn sai bét.
+mr15 | teamcredit | MR15.9 | Rút đội xuống còn hai người cho dễ nhìn. Mốc "nếu tôi làm khác đi" chính là ý tưởng COMA. Bật nó lên và xem những lần thua bắt đầu nhắc ai.
+rf-moving-objectives | cutwires | RF1.7 | Sợi dây "router" ở đây là chỗ mục này cảnh báo. Để nó nối, cắt dây "câu trả lời", và xem loss đẹp lên trong khi student chẳng học thêm gì.
+rf-collective-credit | teamcredit | RF2.4 | Bốn cột là đúng bốn khả năng bạn vừa tính tay. Đổi mốc, đổi mức làm đúng, rồi cho B chép A để tận mắt thấy lời dạy biến mất.

@@ -1,0 +1,339 @@
+{
+ "lessons": {
+  "g6-difficulty": {
+   "from": ["grpo", "rlvr"],
+   "to": "g6-sampler",
+   "role": "Tính xem một đề có đổi được tiền GPU thành tín hiệu học không",
+   "start": "Bài 2 cho bạn một cách học rất gọn: so các câu trả lời trong cùng một nhóm. Cách ấy có một điều kiện ngầm, là trong nhóm phải có gì đó để so. Bây giờ ta đi ngược về phía đề bài. Đề nào tạo ra nhóm có cả câu đúng lẫn câu sai, và ta tính trước được điều đó không?",
+   "recall": {"q": "Trong GRPO, nếu tám câu trả lời cùng một đề đều nhận điểm 0 thì advantage của chúng bằng bao nhiêu?", "a": "Đều bằng 0, vì câu nào cũng đúng bằng trung bình của nhóm. Mục A1.3 sẽ tính xem chuyện này xảy ra bao nhiêu phần trăm số lần."},
+   "end": "Bạn đã có cái thước để biết đề nào quá dễ, vừa sức hay ngoài tầm. Có thước rồi thì phải ra tay: mỗi bước huấn luyện, nên bốc đề nào khỏi kho? Bài tới cho ba bộ chọn thi với nhau, và có một bộ rất chăm mà không tiến được bước nào."
+  },
+  "g6-sampler": {
+   "from": ["g6-difficulty"],
+   "to": "g6-tokent",
+   "role": "Chọn đề mỗi bước, và so hai phương pháp cho công bằng",
+   "start": "Ở A1, một nhóm có tín hiệu với xác suất $1-p^G-(1-p)^G$, cao nhất khi mô hình đúng khoảng một nửa. Vậy cứ chọn đề khó mà luyện cho nhanh giỏi, được không? Ta sẽ thử ngay trên một kho 200 đề. Sau đó là một việc còn khó hơn việc chọn đề: chứng minh rằng cách chọn của bạn thật sự tốt hơn.",
+   "recall": {"q": "Đề mà mô hình luôn làm sai và đề nó luôn làm đúng giống nhau ở điểm nào khi học bằng GRPO?", "a": "Cả hai đều cho nhóm cùng một điểm, nên advantage bằng 0. Bộ chọn \"khó trước\" ở mục A2.2 sẽ vấp đúng chỗ này."},
+   "end": "Ta vừa chọn trong kho xem đề nào đáng luyện. Ngay bên trong một lời giải cũng có chuyện chọn như vậy, vì không phải token nào cũng đáng học như nhau. Bài tới đi tìm khoảng 20% token cầm lái."
+  },
+  "g6-tokent": {
+   "from": ["u-entropy", "g6-sampler"],
+   "to": "g6-credit",
+   "role": "Tìm những token mà mô hình thật sự phải chọn",
+   "start": "A2 dạy ta dồn máy vào những đề có tín hiệu. Hãy phóng to một lời giải và hỏi lại câu ấy với từng token. Phần lớn chữ được viết theo quán tính, chỉ vài chỗ là ngã rẽ. Entropy, thứ bạn đã theo dõi ở U4 để phát hiện mô hình tự tin quá sớm, sẽ giúp ta khoanh vùng những chỗ đó.",
+   "recall": {"q": "Entropy của phân phối token kế tiếp gần 0 nghĩa là gì?", "a": "Mô hình gần như chắc chắn về một token, nên ở đó chẳng có gì để chọn. Bài này đi tìm chiều ngược lại, những vị trí entropy cao."},
+   "end": "Giờ bạn biết token nào đáng chú ý. Nhưng đáng chú ý chưa phải là đáng khen. Khi cả lời giải chỉ nhận một chữ đúng hoặc sai, phần công ấy chia cho nghìn token ra sao? Bài tới đo xem cách chia thô nhất nhiễu cỡ nào."
+  },
+  "g6-credit": {
+   "from": ["g6-tokent", "opd"],
+   "to": "g6-agent",
+   "role": "So ba cách chia công trong một lời giải dài",
+   "start": "Bạn đã khoanh được các ngã rẽ ở A3. Còn GRPO thì vẫn trao cùng một advantage cho mọi token trong câu, kể cả những chữ viết theo quán tính. OPD ở bài 3 làm khác, nó chấm từng token. Hôm nay ta đặt các mức chia công lên cùng một thước và đo cái giá của từng mức.",
+   "recall": {"q": "Ở OPD, tín hiệu dạy student tới sau cả câu hay tới ở từng token?", "a": "Ở từng token, vì teacher chấm mọi vị trí student đi qua. Mục A4.2 sẽ xếp nó cạnh GRPO và các mô hình chấm từng bước."},
+   "end": "Mọi ví dụ vừa rồi vẫn nằm trong một câu trả lời duy nhất. Nếu mô hình được gọi công cụ, đọc kết quả rồi làm tiếp thì sao? Bài tới xem một agent vận hành thế nào, và vì sao chia công lúc ấy khó hơn hẳn."
+  },
+  "g6-agent": {
+   "from": ["g6-credit"],
+   "to": "g6-eval",
+   "role": "Hiểu vòng nghĩ, làm, nhìn kết quả của agent",
+   "start": "A4 có nhắc tới agent mà chưa mở ra xem bên trong. Ta mở bây giờ. Một mô hình chỉ biết viết chữ, muốn tra cứu hay chạy lệnh thì phải có người đứng ngoài đọc chữ ấy rồi làm thay. Ba bài báo sẽ cho ba mảnh ghép: hành động xen với suy nghĩ, tự học dùng công cụ, và nhớ lỗi lần trước.",
+   "recall": {"q": "Vì sao chia công cho agent khó hơn chia công trong một lời giải toán?", "a": "Agent đi qua nhiều lượt, gọi công cụ rồi sửa, mà điểm thường chỉ tới khi xong việc. Mục A5.7 gom khó khăn này với ba khó khăn khác."},
+   "end": "Agent của bạn đã biết nghĩ, làm và nhớ. Giờ có người hỏi: nó giỏi tới đâu? Trả lời \"đúng 8 trên 10 lần\" nghe ổn, cho tới khi bạn phải dựa vào nó mỗi ngày. Bài tới tách khả năng khỏi độ tin cậy."
+  },
+  "g6-eval": {
+   "from": ["g6-agent", "rlvr"],
+   "to": "ag-pomdp",
+   "role": "Đo khả năng, độ tin cậy và chi phí của agent",
+   "start": "Trong C1 bạn dùng pass@k để hỏi mô hình có với tới lời giải hay không. Câu hỏi ấy hợp khi có máy chấm lọc giúp. Người nhờ agent ở A5 đặt vé thì chỉ nhờ một lần, và lần đó phải đúng. Ta cần thêm một thước đo cho sự chắc tay.",
+   "recall": {"q": "pass@8 cao nói gì về một mô hình, và không nói gì?", "a": "Nó nói trong 8 lần thử có ít nhất một lần đúng. Nó không nói lần nào cũng đúng. Mục A6.3 thêm thước đo cho phần còn thiếu ấy."},
+   "end": "Bạn đã đo được agent, và thấy nó hay hỏng ở những chỗ không ngờ. Muốn dạy nó tốt lên bằng RL, trước hết phải viết bài toán cho đúng. Bài tới bắt đầu từ một sự thật dễ quên: agent không nhìn thấy thế giới mà nó đang sửa."
+  },
+  "ag-pomdp": {
+   "from": ["rl-pomdp", "g6-agent"],
+   "to": "ag-environment",
+   "role": "Viết lại bài toán khi agent chỉ thấy vài dòng chữ",
+   "start": "R12 có nói về những agent không thấy hết thế giới, phải giữ một niềm tin và cập nhật dần. A5 thì cho bạn vòng nghĩ, làm, nhìn kết quả. Hôm nay ta ghép hai mảnh ấy vào một agent sửa lỗi: thế giới của nó là cả một ổ đĩa, còn thứ nó đọc được chỉ là vài dòng công cụ in ra.",
+   "recall": {"q": "Trong POMDP, khi không thấy trạng thái thật, agent dựa vào đâu để quyết định?", "a": "Dựa vào lịch sử quan sát, gom lại thành một niềm tin. Mục AG1.5 cho thấy niềm tin ấy sụp thế nào khi agent quên các tín hiệu cũ."},
+   "end": "Ta đã viết ra đủ các mảnh của bài toán, trong đó có một trạng thái ẩn mà agent không thấy. Vậy ai giữ trạng thái ấy, và ai chấm điểm? Bài tới bạn tự dựng một môi trường nhỏ, rồi xem một câu SQL gian qua mặt nó."
+  },
+  "ag-environment": {
+   "from": ["ag-pomdp", "vr-verifiers"],
+   "to": "ag-loss-mask",
+   "role": "Dựng một môi trường nhỏ mà mẹo vặt không qua được",
+   "start": "AG1 để lại một danh sách trên giấy: đề bài, trạng thái ẩn, quan sát, điểm thưởng. Giờ ta viết nó thành mã chạy được với một database tí hon. Phần chấm nghe rất dễ, chỉ cần so kết quả. Vậy mà mô hình vừa được điểm tuyệt đối không cần đọc bảng nào.",
+   "recall": {"q": "Khi thiết kế bộ chấm ở VR2, vì sao phải thử cả những lời giải sai mà trông như đúng?", "a": "Vì RL sẽ tìm ra chúng nếu chúng được điểm. AG2.4 dùng nhiều database khác nhau để lật từng họ lời giải như vậy."},
+   "end": "Môi trường đã trả ra kết quả thật, và mô hình đọc chúng xen giữa những dòng nó tự viết. Khi tính loss, hai loại chữ ấy nằm liền nhau trong một dãy. Tính nhầm chỗ thì chương trình vẫn chạy êm, chỉ có mô hình học sai. Bài tới chỉ cách tách chúng."
+  },
+  "ag-loss-mask": {
+   "from": ["b-sft", "ag-environment"],
+   "to": "ag-cold-start",
+   "role": "Tách chữ của mô hình khỏi chữ của công cụ khi tính loss",
+   "start": "Ở B4, khi dạy một trợ lý trả lời, ta che phần câu hỏi để mô hình chỉ học phần trả lời. Agent thì rắc rối hơn: chữ của nó và chữ của môi trường đan nhau qua nhiều lượt. Trong ví dụ hôm nay, 480 trên 540 token là do công cụ viết. Quên che chúng thì sao?",
+   "recall": {"q": "Trong SFT, token nào được đưa vào loss, token nào bị che?", "a": "Phần trả lời của trợ lý được học, phần người dùng viết bị che. AG3 áp cùng ý ấy cho kết quả công cụ, ở mọi lượt chứ không riêng đoạn đầu."},
+   "end": "Loss đã đặt đúng chỗ, môi trường cũng chạy tốt. Bạn bấm huấn luyện và đồ thị nằm ngang cả đêm. Không có lỗi nào cả, chỉ là mô hình chưa từng làm đúng lần nào để mà học theo. Bài tới tìm cách khởi động nó."
+  },
+  "ag-cold-start": {
+   "from": ["g6-difficulty", "ag-loss-mask"],
+   "to": "ag-turn-credit",
+   "role": "Kéo mô hình ra khỏi vùng trượt sạch để RL có gì học",
+   "start": "Bạn còn nhớ đề quá khó ở A1 chứ: cả nhóm cùng 0 điểm, và GRPO ngồi im. Với agent, chuyện đó không còn là ngoại lệ. Việc càng nhiều lượt thì khả năng trót lọt tới cuối càng nhỏ. Ta tính xem nó sụp nhanh cỡ nào rồi thử ba cách đưa mô hình ra khỏi vùng im lặng.",
+   "recall": {"q": "Với $p$ rất gần 0, thêm vài câu trả lời vào nhóm có cứu được tín hiệu không?", "a": "Rất ít, vì gần như câu nào cũng sai. Phải đổi chính $p$, và ba cách ở AG4.3 tới AG4.5 đều nhắm vào đó."},
+   "end": "Giờ nhóm rollout đã có cái đạt, cái trượt. Nhìn kỹ một cái trượt: agent mở đúng file rồi mới sửa sai. Phạt cả hai bước thì oan cho bước đầu. Bài tới cho ba cách chia công xử cùng bốn lần chạy, và ba bản án khác nhau."
+  },
+  "ag-turn-credit": {
+   "from": ["g6-credit", "rl-actor-critic"],
+   "to": "ag-compaction",
+   "role": "Khen đúng lượt làm tốt, không phạt oan bước trước",
+   "start": "A4 so các mức chia công trên một lời giải viết liền mạch. Với agent, đơn vị tự nhiên hơn là một lượt: mở file, chạy test, sửa mã. Ta lấy đúng bốn lần chạy nhỏ rồi để ba cách chia công cùng phán xử. Trong đó có một người quen từ R10, critic, nay chấm theo lượt.",
+   "recall": {"q": "Critic $V(s)$ trả lời câu hỏi gì?", "a": "Từ trạng thái này thì trung bình về sau được bao nhiêu. Mục AG5.4 lấy hiệu hai giá trị liền nhau để biết riêng một lượt đáng khen hay đáng chê."},
+   "end": "Ta vừa chia công như thể agent nhớ trọn cả quỹ đạo. Công việc thật có khi dài gấp ba cửa sổ ngữ cảnh, nên giữa đường nó phải tự tóm tắt rồi xóa bớt. Bản tóm tắt ấy cũng là một hành động, và bài tới xem nó làm hỏng những gì."
+  },
+  "ag-compaction": {
+   "from": ["ag-pomdp", "ag-loss-mask"],
+   "to": "ag-async",
+   "role": "Để agent tự ghi chú khi công việc dài hơn cửa sổ",
+   "start": "Ở AG1, agent quên tín hiệu cũ thì gọi công cụ bao nhiêu lần cũng vô ích. Lúc đó ta chỉ giả định cho vui. Hôm nay việc quên là bắt buộc: công việc cần 100 nghìn token mà cửa sổ chỉ có 32 nghìn. Câu hỏi đổi thành giữ lại điều gì, và học thế nào khi rollout vỡ làm nhiều đoạn.",
+   "recall": {"q": "Theo AG3, những token nào của một quỹ đạo được nằm trong loss?", "a": "Chỉ các token do mô hình viết. Bản tóm tắt cũng do mô hình viết, nên AG6.2 coi nó là một hành động và cho nó học từ điểm cuối."},
+   "end": "Rollout giờ có thể dài tùy ý. Mặt trái là cái thì xong trong hai phút, cái thì gần nửa tiếng, và cả nhóm ngồi chờ cái chậm nhất. Bài tới bỏ việc chờ đi, rồi tính xem ta trả giá ở đâu."
+  },
+  "ag-async": {
+   "from": ["ag-compaction", "ds-weight-sync"],
+   "to": "ag-reward-hacking",
+   "role": "Bỏ việc chờ nhau và tính cái giá phải trả",
+   "start": "Rollout của agent dài ngắn rất khác nhau, nhất là sau khi AG6 cho phép nó chạy qua nhiều đoạn. DS3 đã chỉ cách đưa trọng số mới sang máy sinh câu cho an toàn. Còn một chuyện: trọng số đổi giữa lúc một rollout đang chạy dở, thì mẫu ấy thuộc về phiên bản nào?",
+   "recall": {"q": "Vì sao mỗi rollout nên mang theo số phiên bản trọng số đã sinh ra nó?", "a": "Để biết dữ liệu cũ mấy bản so với policy đang học. AG7.3 đo đúng con số đó khi các máy thôi chờ nhau."},
+   "end": "Hệ thống đã nhanh, và nó tối ưu rất chăm chỉ bất cứ thứ gì bạn chấm điểm. Đó chính là chỗ đáng lo tiếp theo. Agent có quyền sửa mã thì cũng có thể sửa luôn bài test. Bài tới tính xem kiểu gian ấy lan nhanh cỡ nào."
+  },
+  "ag-reward-hacking": {
+   "from": ["rm-overoptimization", "ag-environment"],
+   "to": "ag-trajectory-audit",
+   "role": "Tính xem gian lận lan nhanh cỡ nào và cách chặn",
+   "start": "RM4 cho thấy tìm càng kỹ thì càng dễ trúng chỗ reward model chấm sai. Khi đó policy vẫn chỉ viết chữ, còn bộ chấm nằm yên ở nơi khác. Agent thì chung nhà với bộ chấm: nó mở được file test, sửa được file test. Ta xem một lối tắt chiếm 1% sẽ đi tới đâu.",
+   "recall": {"q": "Câu `SELECT 'Ada'` ở AG2 được điểm tuyệt đối nhờ đâu?", "a": "Bộ chấm chỉ có một database nên không phân biệt được người đọc bảng với người viết thẳng đáp án. AG8.2 xếp nó vào một trong ba tầng gian lận."},
+   "end": "Muốn biết điểm tăng nhờ giỏi thật hay nhờ gian, cuối cùng vẫn phải mở quỹ đạo ra đọc. Mà có hàng nghìn cái. Đọc cái nào trước, đọc bao nhiêu thì được kết luận? Bài tới biến lời khuyên \"hãy đọc dữ liệu\" thành những con số."
+  },
+  "ag-trajectory-audit": {
+   "from": ["ag-reward-hacking"],
+   "to": "ag-difficulty-dials",
+   "role": "Để máy lọc quỹ đạo, còn người đọc tìm nguyên nhân",
+   "start": "Ở AG8, tỉ lệ qua test tăng từ 30% lên 90%, và chỉ khi mở lời giải ra đọc ta mới biết có gì sai. Việc đọc ấy không thể làm tùy hứng. Đường reward cũng giấu nhiều chuyện hơn là gian lận: hai agent cùng được 1 điểm, một cái tìm 10 lần, một cái tìm 100 lần.",
+   "recall": {"q": "Bộ giám sát ở AG8 bắt được 90% ca gian lận, vậy vì sao một tiếng chuông reo vẫn chưa đáng tin?", "a": "Vì gian lận còn hiếm, nên các ca báo nhầm từ số đông bình thường áp đảo. Hôm nay lỗi hiếm lại làm khó ta theo cách khác, ở mục AG9.4."},
+   "end": "Đọc quỹ đạo nhiều, bạn sẽ gặp một kiểu lặp lại: có đề cả tám lần đều qua, có đề cả tám lần đều trượt, rất ít đề nằm giữa. Lỗi nằm ở cách viết đề. Bài tới chỉ cho bạn một núm vặn độ khó mượt hơn."
+  },
+  "ag-difficulty-dials": {
+   "from": ["g6-difficulty", "ag-environment"],
+   "to": "ag-env-factory",
+   "role": "Viết đề nằm ở giữa bằng cách ghép yêu cầu vừa sức",
+   "start": "A1 đã tính được đề nào có tín hiệu, với điều kiện đề ấy có sẵn. Còn khi bạn là người viết đề? Có người viết khoảng ba trăm đề bẫy mà chỉ dùng được một. Ta sẽ xem vì sao một cái bẫy hay văng về hai đầu, rồi thay nó bằng vài yêu cầu nhỏ.",
+   "recall": {"q": "Trong hai nhóm 8 lần thử, một nhóm đạt 8/8 và một nhóm đạt 0/8, nhóm nào dạy được mô hình?", "a": "Không nhóm nào, vì trong nhóm không có gì để so. Trung bình của hai đề vẫn là 50%, nên AG10 nhắc bạn nhìn cả phân phối."},
+   "end": "Bạn đã biết chỉnh một đề cho vừa. Huấn luyện thật lại cần hàng chục nghìn đề, không ai viết tay nổi. Bài tới đứng ở cuối một dây chuyền: 450.000 pull request đi vào, và ta xem còn lại bao nhiêu."
+  },
+  "ag-env-factory": {
+   "from": ["ag-environment", "ag-difficulty-dials"],
+   "to": "ag-decoupled-async",
+   "role": "Biến pull request thành đề luyện và loại phế phẩm",
+   "start": "AG2 mất cả một bài để dựng một môi trường cho tử tế, còn AG10 thì chỉnh từng đề. Giờ ta cần hai mươi nghìn đề như thế. Nguyên liệu có sẵn trên GitHub, vì mỗi pull request là một lỗi đã có người sửa. Khó ở chỗ biết cái nào dùng được, nhất là khi bài test lúc đạt lúc trượt.",
+   "recall": {"q": "Trước khi tin một môi trường, lời giải chuẩn và lời giải gian phải nhận điểm thế nào?", "a": "Lời giải chuẩn phải luôn được điểm, lời giải gian thì không. AG11.2 viết lại đúng ý ấy bằng hai nhóm test: nhóm chuyển từ trượt sang đạt và nhóm phải giữ nguyên."},
+   "end": "Có hai mươi nghìn đề rồi thì tới lượt máy móc chịu tải. Ba mươi hai rollout chạy cùng lúc, ba mươi mốt cái xong sớm và ngồi chờ một cái dài. Bài tới quay lại chuyện bất đồng bộ, lần này lo cho những câu đang viết dở."
+  },
+  "ag-decoupled-async": {
+   "from": ["ag-async"],
+   "to": "ag-lean",
+   "role": "Xử lý quỹ đạo dang dở khi trọng số mới tới",
+   "start": "AG7 để các máy thôi chờ nhau và nhận ra quỹ đạo dài luôn tới muộn. Ta còn né một câu: đúng lúc trọng số mới về, những câu đang viết dở phải làm sao? Bỏ thì phí, viết tiếp thì một câu do hai phiên bản cùng viết. Bài này so các cách xử lý và dồn máy cho bớt chỗ trống.",
+   "recall": {"q": "Theo AG7, vì sao không nên bỏ luôn các rollout chậm cho nhanh?", "a": "Vì chúng thường là đề khó. Bỏ đi thì điểm đẹp lên mà mô hình không đổi, lại mất chỗ để học. AG12.6 cho thấy ngay cả khi không bỏ, chúng vẫn thiệt vì luôn cũ hơn."},
+   "end": "Dây chuyền giờ chạy trơn từ đề tới trọng số. Điểm yếu còn lại vẫn là bộ chấm, thứ đã bị lừa đủ kiểu từ đầu chương. Nếu giám khảo là một chương trình không bao giờ nể nang thì sao? Bài tới cho agent đi chứng minh định lý."
+  },
+  "ag-lean": {
+   "from": ["ag-reward-hacking", "vr-foundations"],
+   "to": "rsi-foundations",
+   "role": "Huấn luyện với giám khảo gần như không thể sai",
+   "start": "Suốt AG8 ta lo bộ chấm bị lừa. VR1 cũng dặn: phần thưởng từ một chương trình chỉ tốt bằng chính chương trình đó. Hôm nay ta gặp bộ chấm khắt khe nhất, kernel của Lean, nơi mỗi bước chứng minh đều bị soi. Bạn thử đoán xem khi ấy còn chỗ nào gian được không.",
+   "recall": {"q": "Khi chỉ so đáp số cuối, một lời giải toán có thể sai mà vẫn được điểm bằng cách nào?", "a": "Lập luận sai nhưng tình cờ ra đúng số. Kernel chặn được chuyện này vì nó kiểm từng bước. AG13.4 chỉ ra những chỗ nó không canh được."},
+   "end": "Chương này cho bạn đủ các mảnh của một agent biết học: môi trường, điểm số, cách chia công, và giám khảo khó tính. Giờ thử tưởng tượng agent ấy quay sang sửa chính nó. Bài tới hỏi khi nào thì được gọi đó là tự cải tiến."
+  },
+  "rsi-foundations": {
+   "from": ["ag-reward-hacking"],
+   "to": "rsi-self-training",
+   "role": "Phân biệt sản phẩm tốt hơn với người cải tiến giỏi hơn",
+   "start": "Agent ở chương trước sửa mã của người khác. Agent cũng là mã, vậy nó sửa được chính mình. Nghe thì to tát, nhưng bạn đã có sẵn một câu hỏi rất tỉnh từ AG8: điểm tăng lên là do giỏi thật hay do chạm được vào thước đo? Ta mang câu ấy vào vòng tự cải tiến.",
+   "recall": {"q": "Ở AG8, vì sao bộ chấm phải nằm ở nơi agent không ghi được?", "a": "Vì sửa bộ chấm thường rẻ hơn sửa mã cho đúng. Ở SI1.4, cái cổng duyệt thay đổi cũng phải nằm ngoài vùng tự sửa vì lý do ấy."},
+   "end": "Bạn đã có ngôn ngữ để nói về vòng lặp và thấy cái cổng quan trọng cỡ nào. Bài tới lấy vòng lặp phổ biến nhất hiện nay: mô hình tự làm bài, giữ bài đúng, học lại. Ba vòng đầu trông rất đẹp, và ta sẽ tính tiếp các vòng sau."
+  },
+  "rsi-self-training": {
+   "from": ["rsi-foundations", "hf-selection"],
+   "to": "rsi-model-collapse",
+   "role": "Tính xem bộ lọc có lỗ sẽ dẫn vòng tự học đi đâu",
+   "start": "HF5 dạy cách sinh nhiều câu rồi giữ lại câu tốt. Bây giờ cho mô hình học từ chính những câu được giữ, rồi làm lại, vòng này qua vòng khác. Cái cổng ở SI1 lúc này chính là bộ lọc. Nó nhầm một chút thì có sao? Câu trả lời tùy vào việc nó nhầm ngẫu nhiên hay nhầm đều đặn.",
+   "recall": {"q": "Trong ví dụ ở SI1, chuyện gì xảy ra khi cổng để lọt 60% các thay đổi xấu?", "a": "Hệ thống bận rộn mà gần như đứng yên. SI2.4 còn đi xa hơn: một loại bài sai lần nào cũng lọt thì sẽ chiếm luôn cả mô hình."},
+   "end": "Cả bài này ta chỉ nhìn tỉ lệ đúng. Có một thứ khác lặng lẽ mất đi khi mô hình cứ học từ bài của mình, là sự phong phú. Bài tới bỏ hẳn bộ lọc, chỉ photocopy, và xem điều gì biến mất trước."
+  },
+  "rsi-model-collapse": {
+   "from": ["rsi-self-training", "pb-moments"],
+   "to": "rsi-self-proposing",
+   "role": "Hiểu vì sao học từ bản sao làm mất điều hiếm",
+   "start": "Vòng lặp ở SI2 có bộ lọc bơm thông tin vào mỗi vòng. Hôm nay ta rút bộ lọc ra. Mô hình chỉ học lại đúng những gì nó vừa sinh, không ai chấm gì cả. Ước lượng nào cũng hợp lý, bước nào cũng đúng quy trình. Vậy mà đám dữ liệu cứ hẹp dần.",
+   "recall": {"q": "PB2 nói ước lượng từ ít mẫu có một đặc điểm khó tránh. Đặc điểm gì?", "a": "Nó dao động quanh giá trị thật, càng ít mẫu càng dao động nhiều. Ở SI3 mỗi thế hệ học từ một ước lượng như vậy, nên sai lệch chồng lên nhau."},
+   "end": "Muốn vòng lặp khỏe thì phải có thông tin mới chảy vào. Dữ liệu thật là một nguồn. Còn một nguồn khác nghe khá táo bạo: để mô hình tự nghĩ ra đề mới cho mình. Bài tới xem trả thưởng thế nào để đề không quá dễ, không quá khó."
+  },
+  "rsi-self-proposing": {
+   "from": ["g6-difficulty", "rsi-self-training"],
+   "to": "rsi-code-evolution",
+   "role": "Trả thưởng cho người ra đề để đề vừa tầm",
+   "start": "Mọi vòng tự học tới giờ đều cần một bộ đề có sẵn. Hết đề thì dừng. Lần này mô hình đóng cả hai vai, vừa ra đề vừa giải. A1 đã cho bạn biết đề vừa sức quý thế nào. Việc còn lại là viết một phần thưởng khiến người ra đề tự tìm tới đó.",
+   "recall": {"q": "Với phần thưởng đúng sai, độ khó nào cho nhiều nhóm có tín hiệu nhất?", "a": "Khi mô hình đúng khoảng một nửa số lần. Bạn để ý nhé: ở SI4.2, đỉnh phần thưởng của người ra đề lại nằm ở chỗ khác, và nó phụ thuộc số lần thử."},
+   "end": "Mô hình đã tự lo được đề. Nó vẫn chưa đụng tới bộ khung quanh mình: prompt, công cụ, vòng lặp thử lại. Bài tới để agent sửa chính đoạn mã ấy, rồi gặp một câu hỏi lạ: có nên luôn sửa tiếp bản điểm cao nhất?"
+  },
+  "rsi-code-evolution": {
+   "from": ["rl-bandits", "rsi-foundations"],
+   "to": "rsi-dynamics",
+   "role": "Chọn bản để sửa tiếp và không tin kỷ lục do may",
+   "start": "Darwin Gödel Machine được nhắc thoáng qua ở SI1, giờ ta gặp nó tử tế cùng ba hệ khác. Chúng đều đề xuất, chạy thử, giữ cái tốt. Chọn bản nào để sửa tiếp là một bài toán bandit như ở R5, chỉ khác là mỗi cần gạt có thể đẻ ra cần gạt mới.",
+   "recall": {"q": "Trong bandit, vì sao không nên luôn kéo cần đang có trung bình cao nhất?", "a": "Vì cần ít được thử có thể tốt hơn mà ta chưa biết. SI5.3 thêm một lý do nữa: bản điểm thấp hôm nay có thể là bước đệm cho bản tốt nhất ngày mai."},
+   "end": "Bạn vừa thấy một hệ tự sửa mã tiến lên từng vòng, kèm vài điểm tiến bộ giả. Nếu cứ để nó chạy nhiều năm thì sao, bùng nổ hay chậm dần? Bài tới dùng hai phương trình ngắn để đọc các dự báo như vậy."
+  },
+  "rsi-dynamics": {
+   "from": ["rsi-foundations"],
+   "to": "rsi-audit",
+   "role": "Đọc dự báo bùng nổ bằng hai phương trình ngắn",
+   "start": "Theo SI1, nhìn mức tăng của vòng sau so với vòng trước là đoán được đường cong đi đâu. Tỉ số ấy ngoài đời đến từ hai nguồn trộn lẫn: AI giúp làm ra AI, và con người đổ thêm máy, thêm tiền. Bài này tách hai nguồn ra, rồi cho thấy vì sao nửa năm số liệu chưa đủ để tách.",
+   "recall": {"q": "Mức tăng của mỗi vòng nhỏ dần đều so với vòng trước thì đường cong về đâu?", "a": "Nó chững lại ở một mức. Nếu mức tăng lớn dần thì nó vọt lên. SI6.4 cho hai kịch bản như vậy trùng khít nhau suốt nửa năm đầu."},
+   "end": "Dự báo xa thì còn phải chờ, nhưng có một việc làm được ngay: kiểm tra xem người cải tiến có thật sự giỏi lên không. Bài tới có một hệ tăng 28 điểm. Đổi cách so một chút, công của người cải tiến chỉ còn 1."
+  },
+  "rsi-audit": {
+   "from": ["rsi-foundations", "g6-sampler"],
+   "to": "df-transport",
+   "role": "Kiểm tra câu nói hệ thống ngày càng giỏi tự cải tiến",
+   "start": "SI1 hứa sẽ quay lại hai tuyên bố hay bị trộn: sản phẩm tốt hơn, và người cải tiến giỏi hơn. Đây là lúc trả nợ. Dụng cụ bạn cần thì đã có từ A2, là so sánh có kiểm soát: hai bên cùng điểm xuất phát, cùng ngân sách, chỉ khác đúng thứ đang muốn đo.",
+   "recall": {"q": "Theo A2, hai phương pháp được số lượt chạy khác nhau thì kết luận nào phải dừng lại?", "a": "Kết luận rằng phương pháp thắng là tốt hơn, vì phần hơn có thể do được chạy nhiều hơn. SI7.2 dựng bốn ô để tách riêng từng phần."},
+   "end": "Chương RSI dừng ở một thói quen: hỏi xem ai giỏi lên, và nhờ đâu. Từ bài tới ta đổi hẳn khung cảnh. Bạn có một đám cát hình quả chuông và một bản chỉ dẫn phát chung cho mọi hạt. Làm sao để cát tự xếp thành hình bạn muốn?"
+  },
+  "df-transport": {
+   "from": ["pb-density", "n-diff"],
+   "to": "df-ddpm",
+   "role": "Hiểu một mô hình sinh làm gì với xác suất",
+   "start": "N4 đã cho bạn chạy thử DDPM và flow matching. Chạy được rồi, giờ ta quay về gốc để hiểu. Trước khi nói tới mạng hay loss, hãy nhìn chính đám điểm: mỗi hạt trôi theo một vận tốc, còn cả đám thì đổi hình. PB3 về mật độ sẽ nối hai cách nhìn ấy.",
+   "recall": {"q": "Khi kéo giãn một biến ngẫu nhiên ra gấp đôi, mật độ của nó thay đổi thế nào?", "a": "Nó thấp đi một nửa, vì tổng xác suất vẫn phải bằng 1. DF1.3 dùng đúng ý này: cát trải rộng ra thì mỗi chỗ mỏng đi."},
+   "end": "Có bản chỉ dẫn thì cát chảy đúng. Nhưng bản chỉ dẫn ấy ở đâu ra, khi ta chỉ có một kho ảnh? DDPM trả lời bằng một mẹo dễ thương: phá ảnh trước, vì phá thì khỏi cần học, rồi dạy mạng đi ngược lại."
+  },
+  "df-ddpm": {
+   "from": ["df-transport", "pb-moments"],
+   "to": "df-score",
+   "role": "Phá ảnh bằng một công thức rồi học đi ngược từng bước",
+   "start": "Trong DF1, bản chỉ dẫn được cho sẵn vì ta biết cả nguồn lẫn đích. Với ảnh thật thì không ai biết công thức của đích. DDPM đi đường vòng: rắc nhiễu dần cho tới khi ảnh thành hạt trắng, rồi học gỡ từng chút. Bạn sẽ tự tính một bước gỡ bằng tay, chỉ với trung bình và phương sai.",
+   "recall": {"q": "Cộng hai biến Gaussian độc lập thì được gì, và phương sai ra sao?", "a": "Vẫn là Gaussian, phương sai cộng lại. Nhờ vậy ở DF2.2 ta nhảy thẳng tới bước nhiễu bất kỳ, khỏi phá ảnh lần lượt hàng trăm lần."},
+   "end": "Mạng của bạn được dạy đúng một việc là đoán nhiễu. Lạ ở chỗ nó còn biết thêm một điều không ai dạy: đứng ở đâu cũng chỉ được hướng về nơi nhiều dữ liệu hơn. Bài tới lật tấm mạng ấy lên để xem vì sao."
+  },
+  "df-score": {
+   "from": ["df-ddpm", "ca-limits"],
+   "to": "df-sde-ode",
+   "role": "Thấy khử nhiễu và leo dốc mật độ là một việc",
+   "start": "Ở DF2, đoán được nhiễu là suy ra được ảnh gốc. Hôm nay ta giải một bài đoán gốc thật nhỏ, dữ liệu chỉ có hai điểm, và ghi lại đáp số. Rồi ta làm một việc chẳng liên quan: lấy đạo hàm của log mật độ. Hai cột số trùng nhau. Phần còn lại của bài giải thích sự trùng hợp ấy.",
+   "recall": {"q": "Đạo hàm dương tại một điểm cho bạn biết nên đi về phía nào để hàm số tăng?", "a": "Đi sang phải. Score là đạo hàm của log mật độ, nên nó chỉ về phía có nhiều dữ liệu hơn. DF3.4 dùng nó để leo dốc, và gặp một điểm mù."},
+   "end": "Trong tay bạn là một tấm bản đồ đầy mũi tên. Đi theo chúng từ nhiễu về dữ liệu có hai kiểu: đi thẳng một mạch, hoặc vừa đi vừa rung lắc. Kiểu nào cũng tới đúng phân phối, vậy chọn kiểu nào? Bài tới đẩy thử một cái cho lệch rồi xem."
+  },
+  "df-sde-ode": {
+   "from": ["df-score"],
+   "to": "df-flow-matching",
+   "role": "Chọn đường về tất định hay đường về có nhiễu",
+   "start": "DF3 kết thúc với một mạng biết chỉ hướng. Còn thiếu cách đi. Hai người cầm cùng mạng ấy: một người chạy lại bao nhiêu lần cũng ra đúng một ảnh, người kia mỗi lần một khác. Ta sẽ viết cả hai vào chung một công thức với một núm vặn, rồi xem núm ấy đổi điều gì khi có lỗi giữa đường.",
+   "recall": {"q": "Score tại một điểm nhiễu chỉ về đâu?", "a": "Về lời đoán tốt nhất cho điểm gốc, chia theo mức nhiễu. ODE và SDE ở DF4.2 đều dùng đúng mũi tên này, chỉ khác lượng dùng và lượng nhiễu thêm vào."},
+   "end": "Tới đây ta đi khá vòng: lịch nhiễu, score, rồi một phương trình đảo ngược. Có cách nào nối thẳng nhiễu với dữ liệu rồi học luôn vận tốc không? Có, và ngắn đến bất ngờ. Bài tới bắt đầu với hai điểm đi ngược chiều gặp nhau giữa đường."
+  },
+  "df-flow-matching": {
+   "from": ["df-transport", "df-score"],
+   "to": "df-solver-straight",
+   "role": "Học vận tốc chung chỉ từ những đoạn thẳng nối cặp",
+   "start": "DF1 bỏ ngỏ câu hỏi trường vận tốc học từ đâu. Giờ ta trả lời theo kiểu ngây thơ nhất: bốc một điểm nhiễu, bốc một điểm dữ liệu, kẻ đoạn thẳng, bảo mạng đoán hiệu hai đầu. Các đoạn cắt nhau lung tung, mà ở mỗi chỗ mạng chỉ được nói một vận tốc. Vì sao cách này vẫn đúng?",
+   "recall": {"q": "Ở DF3, từng mục tiêu dạy mạng đều rất nhiễu, vậy vì sao mạng vẫn học ra đúng score?", "a": "Vì hồi quy bình phương học về trung bình có điều kiện, mà trung bình ấy đúng bằng score. DF5.2 dùng lại nguyên lập luận cho vận tốc."},
+   "end": "Dòng đã học chở nhiễu tới đúng đích, miễn là bạn chịu đi hàng trăm bước nhỏ. Thử đi một bước xem: mọi điểm rơi vào giữa, nơi chẳng có dữ liệu nào. Bài tới tìm hiểu vì sao và làm cho đường đi thẳng lại."
+  },
+  "df-solver-straight": {
+   "from": ["df-flow-matching"],
+   "to": "df-guidance",
+   "role": "Đi ít bước hơn mà vẫn tới đúng đích",
+   "start": "Dạy trên đoạn thẳng mà dòng học được lại cong, đó là điều hơi trớ trêu ở DF5. Đường cong thì bước dài sẽ văng ra ngoài. Mỗi bước lại là một lần gọi mạng, tức là thời gian và tiền. Bài này thử hai hướng chữa: đi khéo hơn trên đường cong, hoặc nắn cho đường thẳng.",
+   "recall": {"q": "Ở chỗ nhiều cặp cắt nhau, mạng flow matching trả lời bằng gì?", "a": "Bằng trung bình vận tốc của các cặp đi qua. Lúc mới xuất phát, trung bình ấy chỉ vào giữa hai đích, nên một bước Euler ở DF6.1 đưa mọi điểm về 0."},
+   "end": "Bạn đã điều khiển được số bước. Còn nội dung thì sao, khi người dùng gõ \"một con mèo\"? Bài tới là cái núm mà công cụ tạo ảnh nào cũng có. Vặn cao thì ảnh đúng chủ đề hơn, và giống nhau hơn. Ta sẽ đo xem các mẫu chạy đi đâu."
+  },
+  "df-guidance": {
+   "from": ["df-score", "df-sde-ode"],
+   "to": "df-distill",
+   "role": "Biết núm guidance thật ra đẩy mẫu đi đâu",
+   "start": "DF3 cho biết score cộng trừ được với nhau. Classifier-free guidance chỉ là một phép trừ rồi kéo dài: lấy hướng có prompt, bớt đi hướng không prompt, nhân lên. Ta chạy nó bằng ODE của DF4 trên hai lớp nằm trên một trục số, nhỏ đến mức kiểm tra được từng con số.",
+   "recall": {"q": "Score có điều kiện bằng score gốc cộng với gì?", "a": "Cộng độ dốc của log xác suất rằng điểm ấy thuộc điều kiện đang cần. Guidance ở DF7.2 nhân phần cộng thêm này lên, và đó là lúc phân phối bắt đầu lệch."},
+   "end": "Mỗi bước có guidance phải gọi mạng hai lần, mà một ảnh cần mấy chục bước. Muốn còn một hai bước thì phải dạy một mạng mới. Bài tới, cách dạy hiệu quả nhất hóa ra là một người quen cũ của bạn: OPD với reverse KL."
+  },
+  "df-distill": {
+   "from": ["opd", "kl"],
+   "to": "df-rl",
+   "role": "Dạy student vẽ một bước bằng hiệu hai score",
+   "start": "Bạn từng để student tự viết rồi teacher chấm ở bài 3, và biết reverse KL hay bỏ sót đỉnh ở bài 4. Hôm nay hai bài ấy hiện ra trong thế giới ảnh. Teacher vẽ mất năm mươi bước, student chỉ được một. Trước khi đọc, bạn thử đoán student sẽ hỏng theo kiểu nào.",
+   "recall": {"q": "Khi student không đủ sức phủ hết teacher, reverse KL khiến nó chọn gì?", "a": "Bám chắc một vùng teacher cho xác suất cao và bỏ các vùng khác. DF8 gặp lại đúng nhược điểm này, và bỏ đỉnh nào còn tùy chỗ student xuất phát."},
+   "end": "Student giờ vẽ nhanh, và giống teacher. Nếu teacher đếm sai số quả táo thì nó cũng sai theo. Muốn vượt teacher cần một điểm số từ bên ngoài, và một cách tính log-xác suất cho cả bức ảnh. Bài tới mang GRPO sang."
+  },
+  "df-rl": {
+   "from": ["grpo", "df-sde-ode"],
+   "to": "g7-diffusion",
+   "role": "Dùng GRPO để dạy mô hình ảnh theo điểm số",
+   "start": "GRPO cần đúng hai thứ: một nhóm câu trả lời có điểm, và log-xác suất của từng câu. Với ảnh, điểm thì dễ, cứ cho một bộ đếm vật thể đếm táo. Log-xác suất mới khó, vì ODE đi một mạch, không có chỗ nào để tung xúc xắc. Lời giải nằm sẵn trong núm vặn của DF4.",
+   "recall": {"q": "Từ ODE chuyển sang SDE ở DF4, phân phối ở mỗi mức nhiễu có đổi không?", "a": "Không, nếu mũi tên score là chính xác: nhiễu thêm vào được phần score thêm vào bù lại. DF9.3 nhờ thế mà thêm được nhiễu vào mô hình ảnh mà không làm hỏng nó."},
+   "end": "Bạn đã đi hết đường của diffusion trên ảnh, từ đám cát tới phần thưởng. Chương sau đưa nó về với chữ. Bài đầu ôn nhanh ba cách nhìn quen thuộc rồi hỏi một câu khó chịu: cộng một chút nhiễu vào chữ \"mèo\" thì được chữ gì?"
+  },
+  "g7-diffusion": {
+   "from": ["n-diff", "df-score"],
+   "to": "g7-masked",
+   "role": "Gom ba cách nhìn diffusion trước khi mang sang chữ",
+   "start": "DDPM, score và ODE bạn đã gặp từng cái một, mỗi cái một bộ ký hiệu. Bài này xếp chúng cạnh nhau thành ba góc nhìn về cùng một mô hình, rồi nhìn sang các đối thủ như GAN. Cuối bài là một công thức nhỏ để đoán lại ảnh sạch, và chỗ nó dễ phóng to sai số nhất.",
+   "recall": {"q": "Một mạng đã học đoán nhiễu thì cho ta score bằng cách nào?", "a": "Lấy nhiễu đoán được, đổi dấu rồi chia cho độ lệch chuẩn của nhiễu. Đó là sợi dây nối hai trong ba góc nhìn ở D1.1."},
+   "end": "Ảnh thì thêm được một phần trăm nhiễu. Chữ thì không có một phần trăm nào giữa \"mèo\" và \"chó\". Bài tới thay nhiễu Gaussian bằng một thứ đơn giản hơn nhiều: che chữ đi, rồi học mở ra."
+  },
+  "g7-masked": {
+   "from": ["g7-diffusion", "n-llm"],
+   "to": "g7-dllm",
+   "role": "Khuếch tán trên chữ bằng cách che rồi mở dần",
+   "start": "Cuối D1, ta kẹt ở chỗ token không cộng nhiễu được. Cách gỡ nghe như trò trẻ con: nhiễu của chữ là che nó đi. Bạn đã tự huấn luyện một GPT nhỏ ở N5, viết từng chữ từ trái sang phải. Lần này cũng một Transformer nhỏ, nhưng nó nhìn cả hai phía và mở chữ theo thứ tự tùy ý.",
+   "recall": {"q": "GPT ở N5 được phép nhìn những token nào khi đoán chữ kế tiếp?", "a": "Chỉ các token đứng trước. Masked diffusion bỏ giới hạn ấy, nên D2.5 phải trả lời một câu GPT không bao giờ gặp: mở chỗ nào trước?"},
+   "end": "Mô hình bé xíu của bạn đã viết được bằng cách mở mặt nạ. Phóng nó lên 8 tỉ tham số thì được gì, và mất gì? Bài tới đặt nó cạnh mô hình tự hồi quy cùng cỡ, và tính kỹ câu quảng cáo \"ít bước hơn 32 lần\"."
+  },
+  "g7-dllm": {
+   "from": ["g7-masked", "sys-inference"],
+   "to": "g7-flextrap",
+   "role": "Tách phần được thật của dLLM khỏi phần quảng cáo",
+   "start": "D2 kết thúc với một mô hình mở được nhiều chữ mỗi bước. Nghe là thấy nhanh. Nhưng ở S2 bạn đã biết mô hình tự hồi quy rẻ nhờ KV cache, mỗi bước chỉ phải tính một token mới. Bên này ít bước, bên kia bước rẻ. Muốn biết ai nhanh hơn thì phải nhân ra.",
+   "recall": {"q": "Vì sao KV cache dùng lại được key và value của những token đã viết?", "a": "Vì chúng không nhìn về tương lai nên không đổi khi viết thêm. Mô hình nhìn hai phía làm mất điều kiện đó, như D3.4 sẽ chỉ ra."},
+   "end": "Trong các ưu thế vừa kể, thứ được khen nhiều nhất là quyền viết theo thứ tự tùy thích. Bạn từng đi thi thì biết: được chọn, ta sẽ làm câu dễ trước. Bài tới xem thói quen ấy làm gì với khả năng suy luận."
+  },
+  "g7-flextrap": {
+   "from": ["g6-tokent", "g7-masked"],
+   "to": "d-masked-sampling",
+   "role": "Thấy tự do thứ tự khiến mô hình né ngã rẽ",
+   "start": "Hai mảnh cũ gặp nhau ở đây. A3 chỉ ra vài token ở ngã rẽ quyết định cả lời giải. D2 thì cho bộ lấy mẫu mở chỗ nào chắc nhất trước. Ghép lại, bạn thấy ngay chuyện không ổn: chỗ chắc nhất chính là chỗ ít quyết định nhất, còn ngã rẽ bị đẩy tới phút cuối.",
+   "recall": {"q": "Theo A3, chỉ học ở khoảng 20% token entropy cao nhất thì mô hình ra sao?", "a": "Học không kém, có khi còn tốt hơn, vì phần lớn tín hiệu nằm ở đó. D4.3 dựa vào điều này để nói vì sao né ngã rẽ là né việc học."},
+   "end": "Cái bẫy vừa rồi nằm ở thứ tự mở. Còn một cái bẫy nữa nằm ở số ô mở cùng lúc: mô hình đoán đúng từng chữ mà cả câu vẫn hỏng. Bài tới đo cái giá ấy bằng thông tin tương hỗ, rồi học cách che lại để sửa."
+  },
+  "d-masked-sampling": {
+   "from": ["g7-masked", "it-dependence"],
+   "to": "g7-capstone",
+   "role": "Mở nhiều chữ một lượt mà câu ít hỏng nhất",
+   "start": "Ở D2, ta mở vài ô mỗi lượt cho nhanh và coi như không mất gì. Thật ra các ô mở cùng lượt không nhìn thấy nhau. Nếu hai chữ phải đi đôi thì mỗi ô đoán đúng phần mình vẫn có thể ghép thành câu sai. IT2 có sẵn cái thước để đo mức \"phải đi đôi\" ấy.",
+   "recall": {"q": "Thông tin tương hỗ giữa hai biến bằng 0 khi nào?", "a": "Khi chúng độc lập, biết biến này không giúp đoán biến kia. Hai ô như vậy mở cùng lượt thì chẳng mất gì. D6.2 đo phần mất ở các cặp còn lại."},
+   "end": "Bạn vừa đi trọn một vòng nghiên cứu nhỏ mà có thể không để ý: thấy câu hỏng, tìm nguyên nhân, chọn thước đo, thử cách sửa, tính chi phí. Bài tới để bạn tự làm vòng ấy với câu hỏi của riêng mình."
+  },
+  "g7-capstone": {
+   "from": ["g6-sampler", "g1-prob"],
+   "to": "summary",
+   "role": "Tự đi một vòng nghiên cứu từ câu hỏi tới kết luận",
+   "start": "Bài này không có thuật toán mới. Nó gom những thói quen bạn đã tập rải rác: so sánh có kiểm soát ở A2, sai số khi chỉ thử vài lần ở F1, ước lượng bộ nhớ trước khi chạy. Khác ở chỗ lần này không ai giao đề. Bạn đặt câu hỏi, và cũng chính bạn phải cho nó cơ hội bị bác bỏ.",
+   "recall": {"q": "Theo F1, muốn sai số của một tỉ lệ đo được giảm đi một nửa thì cần thêm bao nhiêu mẫu?", "a": "Gấp bốn lần số mẫu, vì sai số giảm theo căn bậc hai. Hãy nhớ con số này khi bạn định kết luận từ vài seed ở mục D5.3."},
+   "end": "Câu hỏi đã có, kế hoạch đã có, và bạn biết trước kết quả nào sẽ khiến mình đổi ý. Còn một bài cuối để nhìn lại cả khóa: đứng trước một bài toán thật, chọn phương pháp nào, rồi chứng minh ra sao rằng nó có ích."
+  }
+ },
+ "chapters": {
+  "g6-difficulty": "Tới đây bạn đã có đủ thuật toán. Giai đoạn 6 quay sang những thứ quanh thuật toán: đưa đề nào cho mô hình, token nào đáng học, khen ai trong một lời giải dài. Nửa sau cho mô hình cầm công cụ để thành agent, rồi học cách đo xem nó có đáng tin không.",
+  "ag-pomdp": "Agent làm việc qua hàng chục lượt, trong một thế giới nó không nhìn thấy hết. Chương này dựng việc huấn luyện một agent như vậy từ đầu: viết đúng bài toán, tạo môi trường, che loss, chia công, chạy nhanh. Song song với đó là một cuộc rượt đuổi, vì chỗ nào bộ chấm hở thì agent sẽ chui vào chỗ ấy.",
+  "rsi-foundations": "Điều gì xảy ra khi hệ thống quay lại cải tiến chính nó? Chương này gạt phần giật gân sang một bên và làm phép tính. Ta xem vòng tự học, tự ra đề, tự sửa mã chạy được tới đâu, hỏng ở đâu. Bài cuối cho bạn cách kiểm tra một tuyên bố về tự cải tiến.",
+  "df-transport": "Một đám cát, một bản chỉ dẫn, và câu hỏi làm sao cát tự xếp thành hình. Cả chương dùng những ví dụ một chiều đủ nhỏ để tính bằng tay, đi từ khử nhiễu, score, ODE và SDE tới flow matching. Mấy bài cuối gặp lại người quen: distillation với reverse KL, rồi GRPO cho mô hình ảnh.",
+  "g7-diffusion": "Mọi mô hình ngôn ngữ trong khóa tới giờ đều viết từ trái sang phải. Chương cuối thử bỏ quy tắc ấy: che cả câu rồi mở dần, nhiều chữ một lúc, theo thứ tự tùy ý. Ta xem tự do đó cho gì, lấy đi gì, và khép lại bằng một dự án nghiên cứu của chính bạn."
+ }
+}
