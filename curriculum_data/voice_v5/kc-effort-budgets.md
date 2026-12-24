@@ -22,7 +22,7 @@ Câu dễ mà nghĩ một nghìn token thì phí, câu khó mà nghĩ mười to
 - Phân biệt bốn thứ cùng được gọi là ngân sách: ngưỡng tương đối theo bài, phạt khi vượt, phí theo từng token, và giới hạn cứng cho mỗi yêu cầu.
 - Tính chất lượng và chi phí của một cách phân bổ, và nói được ví dụ ấy đã giả định những gì.
 - Lập một phép đánh giá theo lĩnh vực và mức nỗ lực, dùng chi phí thật và tính cả lỗi của bộ chọn.
-.pre Chương 10, MI1 và MI3, N6, NE1.
+.pre Chương 10, MI1 và MI3, NE1. N6 sẽ bàn kỹ chuyện nghĩ thêm thì được gì.
 .next KC2 và KC3, SD6 và MR9.
 [[/]]
 

@@ -1,0 +1,106 @@
+# Thứ tự bài trong menu. Mỗi dòng: các mã bài | tên chương.
+# A-B là cả dãy mã liền nhau. Tên chương để trống thì giữ chương đang có.
+# Mỗi bài xuất hiện đúng một lần; trang chào đầu và bảng thuật ngữ luôn đứng hai đầu.
+
+# Mở đầu
+LT |
+HS LS |
+1 | Bắt đầu · Post-training là gì
+
+# Toán nền
+B1 LA1-LA3 | Đại số tuyến tính · Không gian và hình học
+CA1 B7 CA2 | Giải tích · Giới hạn và tối ưu
+F1 |
+PB1-PB3 |
+MC1 MC2 |
+F2 |
+IT1-IT11 |
+ST1 ST2 |
+M1-M4 |
+
+# Học sâu
+F3 CA3 F4 | Giai đoạn 1 · Toán, học sâu và Transformer
+OP1-OP3 |
+F5 |
+BP1-BP3 |
+NM1-NM3 |
+G0 P1-P4 |
+N1 N2 B3 | Nền tảng cốt lõi, kèm GPU Lab
+CL1-CL3 |
+
+# Từ chữ tới Transformer
+B2 TK1-TK3 | Tokenizer từ gốc
+EM1-EM3 |
+F6 |
+AT1-AT3 |
+F7 |
+PE1-PE3 |
+TF1-TF3 |
+F8 |
+S1 S2 | Hệ thống LLM · Đếm chi phí và sinh chữ nhanh
+KV1-KV3 |
+SD1-SD9 |
+
+# Huấn luyện và vận hành một LLM
+LM1-LM4 N5 | Giai đoạn 1 · Tiền huấn luyện LLM
+B5 MX1-MX5 N3 | Mixture of Experts từ gốc
+S3-S5 | Hệ thống LLM · Kiểu số, song song và scaling law
+B4 SF1-SF4 | SFT · Mục tiêu, dữ liệu và cập nhật
+MT1-MT6 |
+
+# Học tăng cường
+R1-R17 |
+R18-R29 |
+O1-O9 |
+W1-W6 |
+
+# Học từ phản hồi của người
+B6 HF1 HF2 | RLHF · Từ dữ liệu tới policy
+RM1-RM6 |
+HF3-HF7 |
+PG1-PG5 |
+DP1-DP5 S6 | Học từ sở thích · DPO
+IP1 IP2 |
+SP1 SP2 |
+KT1 KT2 |
+PO1 PO2 |
+
+# GRPO, chưng cất và MOPD
+2 | Cốt lõi
+GR1-GR3 |
+KD1-KD5 |
+3 |
+OD1-OD3 |
+4 |
+KL1-KL3 |
+5 |
+TM1-TM3 |
+6 |
+MI1-MI3 |
+FW1-FW3 |
+KD6-KD10 |
+7 |
+CS1-CS3 |
+8 |
+NE1-NE3 |
+9 |
+DS1-DS3 |
+10 |
+KC1-KC3 |
+
+# Suy luận, agent và các nhánh mới
+VR1-VR6 N6 | RLVR · Từ nền tảng đến thực hành
+C1 C2 |
+U1-U19 |
+FN1-FN5 |
+A1-A6 |
+AG1-AG13 |
+SI1-SI7 |
+N4 DF1-DF9 | Diffusion và flow matching từ gốc
+D1-D4 D6 D5 |
+
+# Tổng kết và nghiên cứu
+11 |
+SY1-SY3 |
+MR1-MR15 RF1 RF2 |
+TN |

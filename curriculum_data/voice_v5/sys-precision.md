@@ -20,7 +20,7 @@ Cộng một phần mười nghìn vào số 1, lặp lại mười nghìn lần
 - Nắm cách phối hợp nhiều kiểu số khi huấn luyện (mixed precision) và việc của loss scaling.
 - Biết các hệ thống hiện nay dùng FP8 và FP4 ra sao.
 .pre P1 (dtype), P3 (autocast), F4.4 (Adam).
-.next S4 (song song hóa), U3 (độ lệch số học giữa hai engine), F8.8 (tính tất định), Chương 9.5 (FP4 của DeepSeek-V4).
+.next S4 (song song hóa), U3 (độ lệch số học giữa hai engine), Chương 9.5 (FP4 của DeepSeek-V4).
 [[/]]
 
 Bạn viết số rất lớn hay rất nhỏ bằng ký hiệu khoa học, chẳng hạn $6{,}02\times10^{23}$. Máy tính cũng làm gần như vậy, chỉ khác là dùng cơ số 2. Mỗi số có ba phần: **dấu**, **phần mũ** (exponent) và **phần định trị** (mantissa). Phần mũ nhiều bit thì viết được số rất to và rất nhỏ. Phần định trị nhiều bit thì ghi được nhiều chữ số có nghĩa. Tổng số bit có hạn, cho bên này thì phải bớt bên kia.

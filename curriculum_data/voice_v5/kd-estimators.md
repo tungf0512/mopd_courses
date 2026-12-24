@@ -19,13 +19,13 @@ Có một đoạn mã OPD in ra ước lượng KL rất chuẩn, nhưng gradien
 - Nhận ra hai lỗi: lan truyền ngược thẳng qua log-tỉ số, và quên chặn gradient ở hệ số.
 - Phân biệt gradient tại một chỗ với gradient của cả câu, và biết khi nào cross-entropy khác KL.
 - Tính ba loại loss khi chỉ giữ một tập con token, và thấy chúng cho ba kết quả khác nhau.
-.pre KD1; F3 và B7; R3 và R4; MR2 về việc student đi tới những đoạn nào.
+.pre KD1; F3 và B7; R3 và R4. MR2 sẽ theo student tới những đoạn nó thật sự đi qua.
 .next MR2 về cả câu; MR13 về việc giữ lại token nào; KD4 về quy ước chấm điểm.
 [[/]]
 
 ## KD2.1 | Trước hết, gradient đúng trông thế nào?
 
-"OPD" gom nhiều cách học từ teacher trên những câu do student viết. Vì thế khi thấy một công thức có log-tỉ số, câu hỏi đầu tiên là: nó đang ước lượng *giá trị* nào, và *gradient* nào? [MR2](lesson:mr2) đã dùng một cây hai bước để nói về ảnh hưởng của việc student đi tới đâu. Ở đây ta lùi lại một chỗ duy nhất, tính tay gradient chính xác để có cái mà đối chiếu.
+"OPD" gom nhiều cách học từ teacher trên những câu do student viết. Vì thế khi thấy một công thức có log-tỉ số, câu hỏi đầu tiên là: nó đang ước lượng *giá trị* nào, và *gradient* nào? [MR2](lesson:mr2) sẽ dùng một cây hai bước để nói về ảnh hưởng của việc student đi tới đâu. Ở đây ta lùi lại một chỗ duy nhất, tính tay gradient chính xác để có cái mà đối chiếu.
 
 Cố định đoạn đang viết $h$. Teacher có phân phối $q$ đứng yên, student có $p=\operatorname{softmax}(z)$, và $q$ dương ở mọi token mà $p$ dương. Loss là $D=\sum_v p_v\log(p_v/q_v)$. Đạo hàm theo $p_j$ là $\log(p_j/q_j)+1$: phần log đến từ trọng số $p_j$ đứng ngoài, số 1 đến từ $p_j$ nằm trong log. Nhân tiếp với đạo hàm của softmax, số 1 biến mất vì tổng xác suất luôn bằng 1. Còn lại:
 

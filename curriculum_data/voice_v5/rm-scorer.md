@@ -23,7 +23,7 @@ Reward model chấm điểm ra sao
 - Tìm đúng token hợp lệ cuối dù padding ở bên trái hay bên phải, và xử lý EOS hoặc câu bị cắt.
 - Suy gradient của lớp head và giải thích vì sao bias chung biến mất.
 - Tách ba việc hay bị gọi chung một tên: dời điểm sau khi huấn luyện, phạt tổng điểm của cặp, và đổi thang điểm.
-.pre HF2; B7 về quy tắc chuỗi; DP3 về token và cách chấm điểm.
+.pre HF2; B7 về quy tắc chuỗi; SF2 về token và mặt nạ.
 .next RM2 bàn về likelihood cho từng loại nhãn; RM3 bàn về hiệu chuẩn và cách gộp nhiều reward model.
 [[/]]
 

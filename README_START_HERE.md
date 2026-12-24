@@ -4,7 +4,9 @@
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **mỗi bài đều có chỗ để bạn tự tay thử**. Cả khóa có thêm 241 sân chơi: kéo, bấm, chơi từng lượt, với hai hoặc ba nhiệm vụ nhỏ mỗi cái. 148 hoạt cảnh nay hỏi bạn đoán trước rồi mới trả lời, và bạn tua, đổi tham số, so hai phương án ngay trên hình. Đầu và cuối mỗi bài có lời nối kể rõ bài này tiếp ý nào và mở sang đâu. [Cách viết, cách sửa và kiểm tra](docs/JOURNEY_V5.md).
+Mới nhất: **menu đi từ nền tảng lên**. Toán đứng trước, rồi tới học sâu, Transformer, huấn luyện LLM, học tăng cường, học từ sở thích, và cuối cùng là GRPO, chưng cất cùng các nhánh nghiên cứu. Mỗi bài chỉ nối tiếp những bài đã đứng trước nó. Mã bài và tiến độ đã lưu giữ nguyên. [Cách đổi thứ tự](docs/JOURNEY_V5.md#thứ-tự-menu).
+
+Trước đó: **mỗi bài đều có chỗ để bạn tự tay thử**. Cả khóa có thêm 241 sân chơi: kéo, bấm, chơi từng lượt, với hai hoặc ba nhiệm vụ nhỏ mỗi cái. 148 hoạt cảnh nay hỏi bạn đoán trước rồi mới trả lời, và bạn tua, đổi tham số, so hai phương án ngay trên hình. Đầu và cuối mỗi bài có lời nối kể rõ bài này tiếp ý nào và mở sang đâu. [Cách viết, cách sửa và kiểm tra](docs/JOURNEY_V5.md).
 
 Trước đó: **toàn bộ 341 bài được viết lại** theo giọng người thầy ngồi cạnh: mỗi bài mở bằng một câu hỏi hoặc tình huống, mỗi mục có lời dẫn, công thức đi sau trực giác và có số thay vào ngay. Mọi ký hiệu toán trong bài, câu hỏi, mô hình và hoạt cảnh đều hiện bằng KaTeX. [Cách viết, cách sửa và kiểm tra](docs/VOICE_V5.md).
 

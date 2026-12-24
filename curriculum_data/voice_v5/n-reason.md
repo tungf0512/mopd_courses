@@ -18,8 +18,8 @@ Bảo mô hình "nháp ra giấy" trước khi trả lời, nó thường giải
 - Giải thích vì sao chain-of-thought giúp được mô hình.
 - Hiểu self-consistency và hai kiểu tăng tính toán lúc trả lời.
 - Kể lại con đường từ o1, DeepSeek-R1 tới distillation và s1.
-.pre N5 về cách một LLM sinh từng token; C1 và chương 2 về RL với phần thưởng kiểm chứng được.
-.next C1, U1 tới U19, A1 tới A6, và W3.6 về việc dùng tìm kiếm để cải thiện policy.
+.pre N5 về cách một LLM sinh từng token; VR1 và chương 2 về RL với phần thưởng kiểm chứng được; M1 về xác suất thử nhiều lần.
+.next C1, U1 tới U19, A1 tới A6.
 [[/]]
 
 Hỏi bạn $17\times24$ và bắt trả lời ngay trong một giây, bạn dễ sai. Cho bạn tờ giấy nháp, bạn viết $17\times20=340$, $17\times4=68$, cộng lại được $408$. Bạn không giỏi lên trong mấy giây ấy, bạn chỉ được dùng thêm bước tính và có chỗ ghi lại. Reasoning model khai thác đúng ý này, bằng cách dùng thêm token hoặc thêm lượt thử. Dài hơn chỉ cho biết đã tốn thêm bao nhiêu công, còn đúng hay sai vẫn phải chấm riêng.
@@ -64,7 +64,7 @@ Tới giờ ta mới nhắc mô hình nghĩ, bằng prompt hoặc bằng cách h
 
 - **o1 (OpenAI, 2024)** là mô hình đầu tiên được giới thiệu rộng rãi với khả năng nghĩ lâu trước khi trả lời. OpenAI cho thấy kết quả tăng theo cả lượng tính toán lúc huấn luyện RL lẫn lúc trả lời.
 - **DeepSeek-R1 (2025)** công bố cách làm: RL với phần thưởng kiểm chứng được (RLVR) bằng GRPO, trên toán và code (chương 2, C1). Bản R1-Zero chạy RL thẳng từ base model. Nhóm tác giả thấy mô hình bắt đầu tự kiểm tra và quay lui khi chuỗi suy nghĩ dài dần ra; bài U1 có phần phản biện về cách đọc hiện tượng này.
-- **Distillation suy luận** dạy mô hình nhỏ bằng những lời giải dài của mô hình lớn, như các bản R1-Distill, và hiệu quả tốt bất ngờ. Điều này khớp với kết luận ở C1: distillation có thể mở rộng năng lực, còn RLVR chủ yếu làm sắc nét những gì mô hình đã có sẵn.
+- **Distillation suy luận** dạy mô hình nhỏ bằng những lời giải dài của mô hình lớn, như các bản R1-Distill, và hiệu quả tốt bất ngờ. Điều này khớp với kết luận bạn sẽ đọc ở C1: distillation có thể mở rộng năng lực, còn RLVR chủ yếu làm sắc nét những gì mô hình đã có sẵn.
 - **s1 (Muennighoff và cộng sự, 2025)** chỉ dùng SFT trên khoảng 1.000 ví dụ chọn lọc, cộng một mẹo gọi là *budget forcing*. Muốn mô hình nghĩ tiếp thì chèn chữ "Wait", muốn dừng thì chặn lại. Với cách đó, họ thấy độ chính xác tăng khi cho thêm thời gian suy nghĩ.
 
 [[11 anim]]
@@ -121,7 +121,7 @@ Nếu bạn thích nghe giảng hơn đọc, bài giảng dưới đây của Na
 
 Khi xem, để ý chỗ tác giả nối hai chuyện lại với nhau: RLVR thay đổi trọng số lúc huấn luyện, còn test-time compute chỉ tiêu thêm sức tính lúc trả lời. Câu hỏi ở trên cũng nằm ở ranh giới ấy: thử nhiều lần hơn làm điểm tăng mà mô hình vẫn y nguyên.
 
-Hai bài sau giúp bạn chính xác hơn khi nói về chuyện này. [SD6](lesson:sd-decisions) phân biệt lời giải hay gặp nhất với đáp án hay gặp nhất, best-of-$N$ và lợi ích kỳ vọng. [SD8](lesson:sd-protocol) cho thấy accuracy và pass@k chỉ có nghĩa khi đi kèm cách sinh, cách đọc đáp án, quy tắc dừng và ngân sách.
+Có hai bài giúp bạn nói về chuyện này chính xác hơn. [SD6](lesson:sd-decisions) phân biệt lời giải hay gặp nhất với đáp án hay gặp nhất, best-of-$N$ và lợi ích kỳ vọng. [SD8](lesson:sd-protocol) cho thấy accuracy và pass@k chỉ có nghĩa khi đi kèm cách sinh, cách đọc đáp án, quy tắc dừng và ngân sách.
 
 ## N6.6 | Cùng 400 token: nghĩ dài một lần hay thử bốn lần?
 

@@ -20,7 +20,7 @@ Bảng theo dõi báo KL bằng 0. Bạn thở phào: mô hình chưa đi đâu 
 - Đọc cách gộp trong mã nguồn và biết khi nào nó bằng trung bình toàn cục.
 - Tính trọng số thật sự của mỗi loại nhãn khi vừa đổi tỉ lệ lấy mẫu vừa đổi $\lambda$.
 .pre KT1; PG4 và PG5 về KL và cách gộp; HF1, HF7 và DP3.
-.next HF7 về đánh giá câu sinh ra; FW3 về đọc mã nguồn theo phiên bản.
+.next PO1 so các loss với nhau; FW3 về đọc mã nguồn theo phiên bản.
 [[/]]
 
 ## KT2.1 | Mốc lý tưởng, và thứ ta thật sự dùng

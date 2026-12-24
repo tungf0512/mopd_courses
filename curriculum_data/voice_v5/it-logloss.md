@@ -19,7 +19,7 @@ Log-loss, nhãn và gradient
 - Giải thích vì sao log-loss khuyến khích nói đúng xác suất, còn một cách chấm khác thì không.
 - Suy gradient theo logit khi tổng các nhãn không nhất thiết bằng $1$.
 - Phân biệt "chọn một trong nhiều lớp" với "nhiều nhãn có/không", và đọc đúng quy ước của hàm loss trong thư viện.
-.pre F2, IT1, BP2; SF1 và KD1 đã nói về MLE và temperature.
+.pre F2, IT1 và IT2. BP2, SF1 và KD1 sẽ gặp lại MLE và temperature.
 .next IT4 bàn về những chỗ xác suất bằng $0$; IT9 về số học và API; SF3 về mẫu số khi gộp batch.
 [[/]]
 

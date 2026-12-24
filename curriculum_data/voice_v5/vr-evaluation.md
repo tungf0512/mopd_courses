@@ -19,7 +19,7 @@ Bộ chấm chỉ nhận nhầm 5% số câu sai. Nghe rất ổn, cho tới khi
 - Phân biệt pass@k, độ chính xác sau khi chọn, và hiệu quả theo ngân sách.
 - Chọn đúng đơn vị khi tính sai số: theo đề hoặc họ bài; tách riêng dao động do seed huấn luyện.
 - Hoàn thành một bài tổng kết có nguồn gốc rõ ràng, đo kỹ năng cũ và kể cả những chỗ thất bại.
-.pre F1; VR1–VR5; A6 và MR9 về khoa học đánh giá.
+.pre F1 và ST2; VR1–VR5. A6 và MR9 sẽ bàn sâu hơn về khoa học đánh giá.
 .next C1 về pass@k và cuộc tranh luận năng lực; MR10 về một dự án nghiên cứu trọn vẹn.
 [[/]]
 

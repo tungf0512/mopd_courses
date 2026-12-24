@@ -19,7 +19,7 @@ Bạn có một mô hình biết chấm điểm câu trả lời. Bạn có th�
 - Phân biệt "có một câu đúng trong nhóm" với "bộ chọn lấy ra được câu đúng", rồi xem lỗi hiếm của bộ chấm lớn lên ra sao khi tăng $N$.
 - Tính tỉ lệ prompt sau khi lọc, chi phí thử lại, và một ví dụ loại bỏ chính xác theo hàm mũ.
 - Thiết kế phép so sánh cùng ngân sách, ghi rõ nguồn dữ liệu, nguồn nhãn, nguồn trọng số và hệ thống được đem ra dùng.
-.pre HF1 đến HF3; SF1 và SF2 về mục tiêu của SFT; DP1 và DP4 về loss trên cặp và độ phủ dữ liệu.
+.pre HF1 đến HF3; SF1 và SF2 về mục tiêu của SFT. DP1 và DP4 sẽ nói kỹ về loss trên cặp và độ phủ dữ liệu.
 .next RM4 xem chuyện gì xảy ra khi tối ưu mạnh tay; HF6 bàn cách dùng AI làm người chấm; HF7 đánh giá cả hệ thống đã chọn.
 [[/]]
 
@@ -27,7 +27,7 @@ Bạn có một mô hình biết chấm điểm câu trả lời. Bạn có th�
 
 Giả sử reward model đã học xong từ các bài trước. Giờ bạn muốn câu trả lời tốt hơn, và có ít nhất ba con đường. Con đường thứ nhất là *best-of-$N$*: lúc người dùng hỏi, sinh $N$ câu, chấm hết rồi đưa ra câu điểm cao nhất. Trọng số của mô hình không hề thay đổi. Con đường thứ hai là lọc dữ liệu: sinh thật nhiều câu, giữ những câu đạt tiêu chí, rồi có thể đem chúng đi làm SFT. Con đường thứ ba là dùng phản hồi để cập nhật trực tiếp policy. PPO làm việc này trên rollout, còn DPO chuẩn tối ưu một loss trên các cặp sở thích mà không cần huấn luyện riêng một mạng reward. Vậy khi đọc một kết quả, hãy hỏi ba câu: bước nào đổi dữ liệu, bước nào đổi trọng số, và bước nào làm mỗi lần trả lời tốn thêm tính toán.
 
-[S6](lesson:sys-dpo) đã dẫn xuất DPO; ở đây ta đặt nó vào cả quy trình RLHF. Bạn sẽ gặp những cuộc tranh luận kiểu "DPO có phải là RL không". Nghĩa hẹp của RLHF đòi hỏi có một bước RL, còn nghĩa rộng gộp mọi cách huấn luyện từ sở thích. Cái nhãn ấy ít giúp ích. Bốn thông tin sau có ích hơn nhiều: dữ liệu sinh từ phân phối nào, loss là gì, phản hồi đến từ đâu, và tổng ngân sách là bao nhiêu.
+[S6](lesson:sys-dpo) sẽ dẫn xuất DPO; ở đây ta đặt nó vào cả quy trình RLHF. Bạn sẽ gặp những cuộc tranh luận kiểu "DPO có phải là RL không". Nghĩa hẹp của RLHF đòi hỏi có một bước RL, còn nghĩa rộng gộp mọi cách huấn luyện từ sở thích. Cái nhãn ấy ít giúp ích. Bốn thông tin sau có ích hơn nhiều: dữ liệu sinh từ phân phối nào, loss là gì, phản hồi đến từ đâu, và tổng ngân sách là bao nhiêu.
 
 [[4 anim]]
 % scene=bestofn id=anim-hf-selection-1

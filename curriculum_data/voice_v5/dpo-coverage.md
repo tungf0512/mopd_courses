@@ -20,7 +20,7 @@ Hai mô hình có loss DPO giống hệt nhau. Một mô hình trả lời ổn,
 - Phân biệt "mô hình tham chiếu cho xác suất dương" với "dữ liệu có nhãn".
 - Giải thích vì sao nhãn chỉ có một chiều có thể đẩy margin ra vô hạn.
 .pre DP1 và DP2 về DPO; HF2 về việc điểm số chỉ xác định tới một hằng số; HF5 về offline và lặp nhiều vòng.
-.next DP5 về nhãn bất đồng và đánh giá; O1 và O6 về độ phủ dữ liệu trong RL offline; HF7 về tập giữ riêng.
+.next DP5 về nhãn bất đồng và đánh giá; PO2 về việc cho mô hình tự sinh cặp mới.
 [[/]]
 
 ## DP4.1 | Loss chỉ biết những cặp nó từng thấy

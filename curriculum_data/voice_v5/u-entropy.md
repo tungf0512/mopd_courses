@@ -18,7 +18,7 @@ Trong hầu hết các lần chạy RL cho suy luận, entropy của policy tụ
 - Đọc đường khớp $R=-a\,e^{\mathcal{H}}+b$ đúng mức: nó mô tả các lần chạy đã đo, chưa phải cái trần của mọi mô hình.
 - Suy ra entropy tăng hay giảm khi logit nhích đi một chút.
 - Biết các núm vặn thực tế để giữ entropy, và cách theo dõi chúng.
-.pre F2 (entropy), F3 (policy gradient), A3 (forking tokens).
+.pre F2 (entropy), F3 (policy gradient). A3 sẽ quay lại những token rẽ nhánh.
 .next A1 (clip-higher của DAPO), U6 (ScaleRL), D4 (Flexibility Trap), W2.8.
 [[/]]
 

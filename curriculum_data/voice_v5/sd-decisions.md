@@ -19,7 +19,7 @@ Bạn hỏi mô hình một câu năm lần và nhận năm lời giải. Nộp 
 - Nêu điều kiện để bỏ phiếu có ích, và cách nó hỏng.
 - Phân biệt "trong $N$ câu có ít nhất một câu đúng" với "hệ thống chọn được câu đúng".
 - Tính lợi ích kỳ vọng và ước lượng nó từ mẫu mà không nhân trọng số thừa.
-.pre SD1 và SD4; N6 và RM4; PB2 về kỳ vọng.
+.pre SD1 và SD4; PB2 về kỳ vọng. RM4 và N6 sẽ gặp lại chuyện chọn một câu trong nhiều câu.
 .next SD8 về đánh giá và log-xác suất; VR6 là bài thực hành tổng hợp.
 [[/]]
 

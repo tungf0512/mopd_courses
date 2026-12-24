@@ -71,7 +71,7 @@ Trước khi có gradient để đi ngược, tín hiệu phải đi xuôi đư�
 [[/]]
 
 :::note Liên hệ ngược về SEEM
-Ở O5 bạn đã gặp LayerNorm trong một thiết lập offline Q-learning, nơi nó giúp giá trị $Q$ bớt phân kỳ. Đó là kết quả của thiết lập ấy, chưa cho phép kết luận rằng cứ thêm LayerNorm là $Q$ hết phân kỳ. NM1 tới NM3 sẽ tách riêng từng cơ chế để bạn thấy nó giúp được gì và tới đâu.
+Tới O5 bạn sẽ gặp LayerNorm trong một thiết lập offline Q-learning, nơi nó giúp giá trị $Q$ bớt phân kỳ. Đó là kết quả của thiết lập ấy, chưa cho phép kết luận rằng cứ thêm LayerNorm là $Q$ hết phân kỳ. NM1 tới NM3 sẽ tách riêng từng cơ chế để bạn thấy nó giúp được gì và tới đâu.
 :::
 
 ## F5.3 | Backprop từng bước trên một ví dụ có số

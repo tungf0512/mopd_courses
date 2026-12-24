@@ -16,6 +16,34 @@ MARKER = '/* Journey · playgrounds, guess-first scenes, links between lessons *
 FIELDS = {'from', 'to', 'role', 'start', 'recall', 'end'}
 
 
+def order():
+    """`codes | chapter name` per line: the menu order as [[ids], name or ''] runs."""
+    codes = {}
+    for path in (REPO_ROOT / 'curriculum_data/voice_v5').glob('*.md'):
+        lesson, code = [part.strip() for part in path.read_text(encoding='utf-8').split('\n', 1)[0].removeprefix('@lesson ').split('|')[:2]]
+        codes[code] = lesson
+    runs, seen = [], []
+    for number, line in enumerate((DATA_DIR / 'order.txt').read_text(encoding='utf-8').splitlines(), 1):
+        if not line.strip() or line.startswith('#'):
+            continue
+        if line.count('|') != 1:
+            raise ValueError(f'order.txt:{number}: need "codes | chapter name"')
+        wanted, group = [part.strip() for part in line.split('|')]
+        run = []
+        for word in wanted.split():
+            span = re.fullmatch(r'([A-Z]+)(\d+)-\1(\d+)', word)
+            run += [f'{span[1]}{k}' for k in range(int(span[2]), int(span[3]) + 1)] if span else [word]
+        unknown = [code for code in run if code not in codes]
+        if not run or unknown:
+            raise ValueError(f'order.txt:{number}: unknown lesson ' + ', '.join(unknown))
+        seen += run
+        runs.append([[codes[code] for code in run], group])
+    wrong = sorted({code for code in seen if seen.count(code) > 1} | (set(codes) - set(seen)))
+    if wrong:
+        raise ValueError('order.txt: every lesson needs exactly one place: ' + ', '.join(wrong))
+    return runs
+
+
 def _files(folder):
     return sorted((SOURCE_DIR / folder).glob('*.js'))
 
@@ -77,7 +105,8 @@ def journey_html(html):
     lessons, chapters = bridges()
     data = json.dumps({'plays': playgrounds(), 'bridges': lessons, 'chapters': chapters},
                       ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    code = [(SOURCE_DIR / 'stage_v5.js').read_text(encoding='utf-8')]
+    code = ['const MENU_ORDER_V5 = ' + json.dumps(order(), ensure_ascii=False, separators=(',', ':')) + ';', (SOURCE_DIR / 'menu_v5.js').read_text(encoding='utf-8')]
+    code += [(SOURCE_DIR / 'stage_v5.js').read_text(encoding='utf-8')]
     code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('anim_play_v5')]
     code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('playgrounds_v5')]
     code += ['const JOURNEY_V5 = ' + data + ';', (SOURCE_DIR / 'journey_v5.js').read_text(encoding='utf-8')]

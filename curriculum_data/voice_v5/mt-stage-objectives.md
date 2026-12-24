@@ -22,7 +22,7 @@ Bạn có một mô hình đã học xong phần nền, nhưng nó còn yếu �
 - Tính loss khi có mặt nạ, rồi giải thích vì sao đổi dữ liệu, mặt nạ hay mẫu số là đổi mục tiêu, dù vẫn dùng cross-entropy.
 - Viết thẻ kế hoạch cho một giai đoạn: lỗ hổng cần lấp, phương án để so, và cách đánh giá sau khi hậu huấn luyện.
 .pre F2 và F8. Đọc N5 để thấy vòng đời của một mô hình, SF1 để ôn lại xác suất có điều kiện.
-.next MT2–MT6, rồi SF1–SF4, KD1–KD5, RLHF và RLVR.
+.next MT2–MT6, rồi KD1–KD5, RLHF và RLVR.
 [[/]]
 
 ## MT1.1 | Khoảng giữa của vòng đời mô hình

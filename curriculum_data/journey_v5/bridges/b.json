@@ -1,17 +1,15 @@
 {
  "lessons": {
   "foundations": {
-   "from": [
-    "fw-post"
-   ],
-   "to": "g1-prob",
+   "from": ["learning-science-lab"],
+   "to": "b-linalg",
    "role": "Hiểu mô hình viết ra sao và ta dạy thêm bằng gì",
-   "start": "FW3 kết thúc ở một vòng thật: máy sinh câu, máy chấm, máy cập nhật trọng số. Mỗi máy làm một việc, và mọi việc đều xoay quanh một dãy xác suất. Giờ ta tạm rời GPU, quay về dãy ấy. Nó tới từ đâu, và sửa nó nghĩa là sửa cái gì?",
+   "start": "LS khuyên bạn tự dựng lại một ý thay vì đọc cho quen mắt. Ta dùng cách ấy ngay với ý đầu tiên của khóa. Mô hình ngôn ngữ chỉ đưa ra đúng một thứ: một dãy xác suất cho token kế tiếp. Dãy ấy dùng để viết câu trả lời ra sao, và \"dạy thêm\" thật ra là sửa nó ở chỗ nào?",
    "recall": {
-    "q": "Trong vòng GRPO, mô hình cần đưa ra thứ gì để máy sinh câu bốc được token kế tiếp?",
-    "a": "Một dãy xác suất trên các token. Mọi cách dạy trong bài này rốt cuộc đều đẩy dãy ấy sang hình dạng khác."
+    "q": "Đọc lại ba lần cho quen mắt, hay gấp bài rồi cố nhớ lại: cách nào giúp bạn giữ kiến thức lâu hơn?",
+    "a": "Gấp bài rồi cố nhớ lại. Vì vậy đầu mỗi bài trong khóa có một câu hỏi nhỏ như câu này. Hãy tự trả lời trước khi mở đáp án."
    },
-   "end": "Bạn đã có bộ khung: mô hình viết từng token, và mỗi cách dạy đổi xác suất theo một kiểu. Để biết cách nào hơn cách nào, ta phải đo. F1 mở đầu bằng một câu rất đời thường: 52% so với 50%, có tin được không?"
+   "end": "Bạn đã có bộ khung: mô hình viết từng token, và mỗi cách dạy đổi xác suất theo một kiểu. Khung thì cần móng. Mấy chương tới xây móng toán, bắt đầu từ thứ có mặt ở mọi lớp của mô hình: phép nhân ma trận. B1 giải thích nó bằng hình vẽ."
   },
   "g1-prob": {
    "from": [
@@ -208,13 +206,10 @@
    "end": "Entropy của số thực chỉ có nghĩa khi đi kèm đơn vị, còn KL thì không cần. Bạn nắm chắc KL ở một biến rồi. Câu trả lời của mô hình lại là hàng trăm token nối nhau. IT8 hỏi cách cộng chúng cho đúng."
   },
   "it-sequences": {
-   "from": [
-    "it-relative-entropy",
-    "opd"
-   ],
+   "from": ["it-relative-entropy"],
    "to": "it-measurement",
    "role": "Cộng KL theo token và biết ai dẫn đường",
-   "start": "IT4 dặn hỏi trung bình được lấy theo ai. Trong on-policy distillation, đề tài của bài 3, câu trả lời rất cụ thể: student tự viết, teacher chấm từng token. Mỗi token được chấm sau một đoạn đã viết, và đoạn ấy do student sinh ra. Đổi người viết, ta gặp những đoạn khác hẳn. Giờ ta vẽ mọi đoạn thành một cái cây.",
+   "start": "IT4 dặn hỏi trung bình được lấy theo ai. Với một mô hình viết từng token, câu hỏi ấy hiện ra rất rõ. Giả sử một bên viết câu trả lời, bên kia chấm từng token. Mỗi token được chấm sau một đoạn đã viết, và đoạn ấy do bên viết sinh ra. Đổi người viết, ta gặp những đoạn khác hẳn. Giờ ta vẽ mọi đoạn thành một cái cây.",
    "recall": {
     "q": "Trong $\\mathrm{KL}(p\\Vert q)$, kết quả nào được tính nặng hơn?",
     "a": "Kết quả mà $p$ hay sinh ra. Với cả câu, điều này áp cho từng chỗ rẽ: chỗ nào người dẫn đường hay đi qua thì KL ở đó nặng hơn."
@@ -282,28 +277,28 @@
     "mc-design",
     "g1-prob"
    ],
-   "to": "g1-grad",
+   "to": "math-dist",
    "role": "Biết mức chênh nào đáng tin và nói ra được",
    "start": "MC1 khuyên cho hai mô hình làm cùng bộ đề rồi so từng câu, vì độ khó chung sẽ tự triệt tiêu. Ta nghe lời, chấm 100 câu, và mô hình mới hơn 7 điểm. Ở F1, ta có vùng xám cho hai mô hình ngang nhau. Giờ ta tự dựng vùng xám ấy từ chính dữ liệu theo cặp.",
    "recall": {
     "q": "So theo cặp, những câu mà cả hai mô hình đều đúng cho biết gì về chuyện ai hơn?",
     "a": "Không gì cả, vì hiệu điểm bằng 0. Toàn bộ bằng chứng nằm ở những câu bất đồng, nên bài này chỉ xoay quanh 11 câu."
    },
-   "end": "Trước một bảng điểm, bạn tự dựng được thế giới ngang tài để so. Đo như vậy là đủ. Sang F3 ta bắt đầu sửa mô hình, và gặp ngay chỗ khó: giữa trọng số và điểm số có một lần bốc thăm."
+   "end": "Trước một bảng điểm, bạn tự dựng được thế giới ngang tài để so. Để ý rằng suốt mấy bài ta cứ đếm và bốc thăm mà chưa gọi tên quy luật đứng sau. M1 giới thiệu những quy luật hay gặp nhất, mỗi cái kèm một câu chuyện ngắn."
   },
   "g1-grad": {
    "from": [
     "pb-moments",
     "foundations"
    ],
-   "to": "g1-optim",
+   "to": "ca-expectations",
    "role": "Tính gradient xuyên qua một lần bốc ngẫu nhiên",
    "start": "Bài 1 nói học bằng phần thưởng là để mô hình viết thử, chấm, rồi chỉnh. Chữ \"chỉnh\" ấy giấu một chuyện: câu trả lời được bốc ra, mà phép bốc thì không có đạo hàm. PB2 lại dạy rằng một kỳ vọng ước lượng được từ mẫu. Liệu gradient của kỳ vọng cũng viết được thành một kỳ vọng?",
    "recall": {
     "q": "Trừ khỏi phần thưởng một hằng số $b$ thì trung bình của ước lượng gradient có đổi không?",
     "a": "Không, vì phần trừ thêm có trung bình 0. PB2 đã nhắc trước điều này; F3 chứng minh nó và xem $b$ nào giảm nhiễu nhiều nhất."
    },
-   "end": "Bạn có gradient cho cả trường hợp ở giữa là một lần bốc. Nhưng gradient mới chỉ là một hướng, lại còn nhiễu. Bước dài bao nhiêu, có nên nhớ các bước trước không? F4 giao việc đó cho optimizer."
+   "end": "Bạn có gradient cho cả trường hợp ở giữa là một lần bốc. Nhưng có khi tham số chạm vào hai chỗ cùng lúc: vừa đổi cách bốc, vừa đổi luôn cách tính điểm. Quên một chỗ là gradient sai mà không ai báo. CA3 cộng cho đủ cả hai."
   },
   "g1-optim": {
    "from": [
@@ -445,14 +440,14 @@
     "nm-backward",
     "g1-backprop"
    ],
-   "to": "g1-attn",
+   "to": "lab-b300",
    "role": "Chọn độ lớn ban đầu dù đã có chuẩn hóa",
    "start": "NM2 vừa cho thấy phóng to đầu vào lên bao nhiêu thì đầu ra của lớp chuẩn hóa vẫn gần như vậy. Người ta dễ kết luận rằng cách khởi tạo ở F5 đã thành chuyện cũ. Nhưng hãy nhớ đầu ra giống nhau chưa có nghĩa là bước học giống nhau, và chỗ đó đáng tính kỹ.",
    "recall": {
     "q": "Tín hiệu bị nhân $0{,}9$ ở mỗi tầng. Sau nhiều tầng thì sao?",
     "a": "Nó tắt dần theo lũy thừa: 100 tầng chỉ còn khoảng $0{,}00003$. NM3 đi từ con số này tới cách chọn phương sai ban đầu của He."
    },
-   "end": "Bạn khởi tạo được một mạng sâu và biết trọng số dài hơn thì hướng của nó xoay chậm hơn. Phần thân của mạng coi như đã vững. Nhưng tới giờ mỗi token vẫn sống một mình. F6 cho chúng nhìn thấy nhau."
+   "end": "Bạn khởi tạo được một mạng sâu và biết trọng số dài hơn thì hướng của nó xoay chậm hơn. Từ đầu tới giờ ta làm gần hết trên giấy. Đã tới lúc chạm vào máy thật: tám GPU, một dòng lệnh, và câu hỏi nó có chạy đúng như quảng cáo không."
   },
   "g1-attn": {
    "from": [
@@ -611,14 +606,14 @@
     "g1-info",
     "g1-block"
    ],
-   "to": "mt-stage-objectives",
+   "to": "sys-accounting",
    "role": "Nối cách mô hình học với cách nó viết",
    "start": "F2 cho loss, F7 cho mô hình. Ghép lại, ta có một máy đọc văn bản và bị phạt mỗi khi đoán sai chữ kế tiếp. Lúc học, chữ đứng trước luôn là chữ đúng của người viết. Lúc dùng thật thì không còn người viết nào cả, và chữ đứng trước là chữ mô hình vừa tự chọn.",
    "recall": {
     "q": "Mô hình cho token đúng xác suất $0{,}25$. Loss ở vị trí ấy là bao nhiêu nat?",
     "a": "Khoảng $1{,}386$, vì $-\\ln0{,}25=\\ln4$. F8 trung bình con số này trên những vị trí được chấm, và chọn vị trí nào để chấm là chuyện không nhỏ."
    },
-   "end": "Bạn phân biệt được lúc mô hình học và lúc nó tự viết, và biết token nào được chấm. Giữ nguyên cách chấm, đổi dữ liệu thì ra gì? MT1 lấy một mô hình nền còn yếu một lĩnh vực và bắt đầu dạy thêm."
+   "end": "Bạn phân biệt được lúc mô hình học và lúc nó tự viết, và biết token nào được chấm. Cỗ máy coi như đủ bộ phận. Còn một câu rất thực tế: máy của bạn có chạy nổi nó không? S1 trả lời bằng ba phép đếm trên một tờ giấy."
   },
   "mt-stage-objectives": {
    "from": [
@@ -695,19 +690,18 @@
     "st-testing-bootstrap",
     "mt-continuation-retention"
    ],
-   "to": "sd-sequences",
+   "to": "rl-basics",
    "role": "Đọc bảng điểm mid-training mà không tự lừa mình",
    "start": "ST2 dạy bạn hỏi mức chênh có dễ xảy ra khi hai mô hình ngang nhau không. Giả sử tám điểm ở đây qua được câu hỏi ấy. Vẫn còn những câu khác: hai bên có tiêu cùng ngân sách không, kỹ năng cũ mất bao nhiêu như MT3 đã lo, và ta đã thử bao nhiêu cấu hình trước khi khoe cái này?",
    "recall": {
     "q": "Thử 30 cấu hình rồi báo điểm của cấu hình tốt nhất. Khoảng tin cậy của riêng cấu hình ấy có còn đúng không?",
     "a": "Không, vì nó được chọn một phần nhờ may. ST2 đã nhắc bootstrap không sửa được chuyện này; MT6 đưa việc chọn vào thiết kế thí nghiệm."
    },
-   "end": "Bạn thiết kế được một phép so công bằng cho giai đoạn học thêm, có tính cả ngân sách và phần bị quên. Mô hình học xong thì phải viết. SD1 quay về một chi tiết nhỏ: chữ \"A\" hiện ra, nó đã nói xong hay bị cắt?"
+   "end": "Bạn thiết kế được một phép so công bằng cho giai đoạn học thêm, có tính cả ngân sách và phần bị quên. Tới giờ mô hình luôn học từ bài người khác viết sẵn. Nếu không có bài mẫu, chỉ có điểm số thì sao? Đó là học tăng cường, bắt đầu từ R1."
   }
  },
  "chapters": {
-  "foundations": "FW3 đã cho bạn xem cả cỗ máy đang chạy. Phần này tháo nó ra và bắt đầu lại từ câu nhỏ nhất: mô hình viết một token thế nào, và \"dạy thêm\" thật ra là đổi cái gì. Bạn không cần nhớ công thức nào từ trước. Những từ gặp ở đây sẽ quay lại trong mọi phần sau.",
-  "g1-prob": "Bài 1 cho bạn hình dung chung. Từ đây ta dựng phần móng, theo thứ tự mà một mô hình được sinh ra: đo bằng xác suất, chọn loss, tìm gradient, bước đi, rồi lắp attention thành một khối và cho nó viết. Tám bài F1 tới F8 là trục chính. Giữa chúng có các nhánh nhỏ đi sâu hơn, bạn có thể ghé vào ngay hoặc quay lại sau.",
+  "g1-prob": "Bài 1 cho bạn hình dung chung, hai chương vừa rồi cho bạn ma trận và đạo hàm. Từ đây ta đi theo thứ tự mà một mô hình được sinh ra: đo bằng xác suất, chọn loss, tìm gradient, bước đi, rồi lắp attention thành một khối và cho nó viết. Tám bài F1 tới F8 là trục chính. Giữa chúng có những chương nhỏ đi sâu hơn, bạn học luôn theo menu hay quay lại sau đều được.",
   "pb-events": "F1 dùng những từ như \"độc lập\" và \"phương sai\" mà chưa kịp giải thích cặn kẽ. Ba bài này lấp chỗ đó. PB1 lo chuyện biết thêm tin thì đổi xác suất ra sao, PB2 lo chuyện tóm một phân phối thành vài con số, PB3 lo chuyện kết quả là số thực. Xong ba bài, bạn đọc công thức ước lượng nào cũng có chỗ bám.",
   "mc-design": "Bạn đã biết sai số giảm chậm: gấp bốn mẫu mới bớt một nửa. Hai bài này tìm cách khác ngoài việc trả thêm tiền. MC1 giữ nguyên số lần chấm và chia chúng khéo hơn. MC2 xử lý lúc tệ hơn: phân phối bạn cần thì không bốc thẳng được, chỉ chấm điểm được.",
   "it-coding": "F2 đưa entropy, cross-entropy và KL ra trong một lượt, đủ để hiểu loss. Mười một bài ở đây quay lại từng thứ, chậm hơn và cụ thể hơn. Ta bắt đầu bằng việc đếm bit khi gửi tin, đi qua những lúc KL vô hạn, tới KL của cả một câu, rồi kết ở hình học. Nếu bạn vội, IT4 và IT8 là hai bài nên đọc trước cho phần distillation.",
@@ -718,6 +712,6 @@
   "at-operator": "Trong F6 bạn đã tính trọn một lượt attention. Ba bài sau phóng to dần rồi thu nhỏ lại: AT1 nhìn đúng một hàng, AT2 xếp nhiều head cạnh nhau và cho chúng dùng chung key/value, AT3 cắt phép tính thành từng khối cho vừa bộ nhớ. Kết quả luôn phải khớp với phép tính gốc, và đó là cách bạn tự kiểm tra.",
   "pe-families": "F7 mượn RoPE để khối Transformer biết thứ tự, rồi đi tiếp. Nhánh này trả món nợ ấy. PE1 so những cách báo vị trí khác nhau, PE2 tính tay phép xoay, PE3 hỏi làm gì khi văn bản dài hơn lúc học. Hình ảnh cần giữ trong đầu suốt ba bài là những chiếc kim đồng hồ quay nhanh chậm khác nhau.",
   "tf-architectures": "Bạn đã lắp được một khối và biết nó nhìn thấy vị trí ra sao. Ba bài này nhìn lại cả khối từ ba phía: đổi mask thì nó thành mô hình khác (TF1), gradient đi ngược qua attention bằng lối nào (TF2), và mỗi lựa chọn như pre-norm hay RMSNorm giữ lại điều gì (TF3).",
-  "mt-stage-objectives": "F8 để lại một câu ngỏ: cách chấm giữ nguyên, đổi dữ liệu thì mô hình học ra gì? Sáu bài này theo một lần dạy thêm từ đầu tới cuối. Gọi đúng tên việc mình làm, trộn dữ liệu, chạy tiếp mà không quên, dạy đọc dài, lọc lời giải do máy viết, rồi chấm xem cả công ấy có đáng không."
+  "mt-stage-objectives": "Vẫn là đoán token kế tiếp, nhưng đổi dữ liệu thì mô hình học ra gì? Sáu bài này theo một lần dạy thêm từ đầu tới cuối. Gọi đúng tên việc mình làm, trộn dữ liệu, chạy tiếp mà không quên, dạy đọc dài, lọc lời giải do máy viết, rồi chấm xem cả công ấy có đáng không."
  }
 }

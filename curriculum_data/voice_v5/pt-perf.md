@@ -18,7 +18,7 @@ Cùng một mô hình, cùng một GPU, vậy mà có bản mã chạy nhanh hơ
 - Dùng TF32 và bf16 autocast đúng cách.
 - Biết SDPA chọn cách tính attention ra sao, `torch.compile` giúp được khi nào, và đo lợi ích của chúng cho công bằng.
 - Đo đỉnh bộ nhớ và dùng profiler để tìm chỗ nghẽn.
-.pre P1–P2, F6 (attention).
+.pre P1–P2. Phần SDPA nhắc tới attention, F6 sẽ giải thích từ đầu.
 .next P4, S2, S3, N5.
 [[/]]
 

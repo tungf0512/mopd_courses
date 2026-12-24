@@ -19,7 +19,7 @@ Bạn gõ một câu hỏi, máy lục trong hàng nghìn tài liệu và đưa 
 - Suy gradient của loss tương phản, và nhận ra lúc nào nó phạt nhầm một câu đúng.
 - Chứng minh rằng với vector độ dài 1, xếp hạng theo cosine và theo khoảng cách cho cùng một thứ tự.
 - Chọn đúng chỉ số để chấm tìm kiếm, và biết chỉ số ấy chưa nói gì về việc tài liệu có đúng sự thật hay không.
-.pre EM1 và EM2 về bảng embedding, TF1 và SF2 về khối Transformer và mặt nạ, F2 và B7 về cross-entropy.
+.pre EM1 và EM2 về bảng embedding, F2 và B7 về cross-entropy. Khối Transformer chỉ cần hiểu như một chiếc hộp; F7 sẽ mở nó ra.
 .next HF7 về đánh giá độc lập, RM3 về hiệu chuẩn. Sau đó hãy đọc mã nguồn của chính mô hình embedding bạn định dùng.
 [[/]]
 

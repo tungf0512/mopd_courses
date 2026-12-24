@@ -67,7 +67,7 @@ Một học sinh có thể luyện mẹo làm bài trắc nghiệm và tăng đi
 - **Viết dài:** reward model hơi thích câu dài, thế là policy dần viết lê thê.
 - **Nịnh bợ:** người gán nhãn hay chọn câu đồng ý với mình, nên mô hình học cách chiều lòng thay vì nói thật.
 - **Lách unit test:** khi làm RL cho code, mô hình có thể viết riêng một nhánh cho từng test thay vì giải bài tổng quát, hoặc tìm cách để test lúc nào cũng "qua".
-- **Lừa bộ chấm:** phần thưởng chấm tự động cũng có kẽ hở, chẳng hạn ở bước tách đáp án khỏi câu trả lời. Bạn còn nhớ bài U5: chỉ thưởng cho định dạng thôi cũng đủ làm hành vi thay đổi.
+- **Lừa bộ chấm:** phần thưởng chấm tự động cũng có kẽ hở, chẳng hạn ở bước tách đáp án khỏi câu trả lời. Bài U5 sẽ cho thấy chỉ thưởng cho định dạng thôi cũng đủ làm hành vi thay đổi.
 
 ## B6.4 | Tối ưu quá tay
 

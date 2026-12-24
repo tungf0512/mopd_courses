@@ -23,12 +23,12 @@ RLHF cần hai chặng: học một mô hình chấm điểm, rồi dùng RL đ�
 - Suy ra loss DPO từ Bradley–Terry, và chỉ đúng chỗ $\log Z$ triệt tiêu.
 - Tách điều đúng trong trường hợp lý tưởng khỏi điều xảy ra khi huấn luyện mạng nơ-ron trên dữ liệu có hạn.
 .pre B6 và HF2 về Bradley–Terry; HF3 về mục tiêu có KL; B7, F2 và F3.
-.next DP2 về gradient và $\beta$; DP3 về cách chấm điểm đúng đoạn văn; S6 nếu bạn muốn xem lại bài DPO nhập môn.
+.next DP2 về gradient và $\beta$; DP3 về cách chấm điểm đúng đoạn văn; S6 nhìn lại toàn cảnh và chạy DPO trên GPU.
 [[/]]
 
 ## DP1.1 | Ba mảnh ghép
 
-Dữ liệu sở thích chỉ nói "người chấm chọn câu A thay vì câu B". Nó không cho biết A được mấy điểm. Vậy mà cuối cùng ta lại muốn có một policy, tức một phân phối trên các câu trả lời. Giữa hai đầu ấy có ba mảnh: dữ liệu so sánh, một mô hình xác suất cho việc so sánh, và một mục tiêu để chọn policy. Bạn đã gặp riêng từng mảnh: Bradley–Terry ở [HF2](lesson:hf-reward), mục tiêu reward trừ KL ở [HF3](lesson:hf-objective), công thức DPO ở [S6](lesson:sys-dpo). Hôm nay ta ghép chúng lại.
+Dữ liệu sở thích chỉ nói "người chấm chọn câu A thay vì câu B". Nó không cho biết A được mấy điểm. Vậy mà cuối cùng ta lại muốn có một policy, tức một phân phối trên các câu trả lời. Giữa hai đầu ấy có ba mảnh: dữ liệu so sánh, một mô hình xác suất cho việc so sánh, và một mục tiêu để chọn policy. Hai mảnh bạn đã gặp riêng: Bradley–Terry ở [HF2](lesson:hf-reward), mục tiêu reward trừ KL ở [HF3](lesson:hf-objective). Hôm nay ta ghép chúng lại thành công thức DPO, rồi tới [S6](lesson:sys-dpo) bạn sẽ chạy nó trọn vẹn.
 
 Để tập trung vào ý chính, ta làm việc trong một thế giới thu nhỏ. Giữ một prompt $x$ cố định và một tập câu trả lời hữu hạn. Gọi $q(y\mid x)$ là mô hình tham chiếu, dương trên mọi câu trong tập. Gọi $\pi$ là policy cần tìm, được chọn tự do trong mọi phân phối. Gọi $r$ là reward, hữu hạn, và $\beta>0$ là một hệ số. Mạng nơ-ron thật thì bị ràng buộc hơn: các prompt dùng chung trọng số, dữ liệu có hạn, optimizer không hoàn hảo. Ta sẽ quay lại chuyện này ở cuối bài.
 

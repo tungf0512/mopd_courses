@@ -21,7 +21,7 @@ Bạn đủ tiền sinh 400 câu trả lời. Nên chia thành 200 nhóm hai câ
 - Tính xác suất một nhóm có cả đúng lẫn sai, rồi tính cập nhật kỳ vọng sau khi chuẩn hóa.
 - Cân cỡ nhóm với số đề trong cùng một ngân sách.
 - Phân biệt rút đề mới, thử lại đề cũ, và trường hợp các câu trong nhóm phụ thuộc nhau.
-.pre Chương 2, PB2, PG3 và VR5.
+.pre Chương 2, PB2 và PG3. VR5 sẽ áp dụng vào một lần chạy đầy đủ.
 .next GR2 xét công trạng ở từng đoạn của lời giải; GR3 ghi lại thống kê nhóm khi truy vết một lần cập nhật.
 [[/]]
 

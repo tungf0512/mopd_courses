@@ -20,7 +20,7 @@ Bạn có một ngân sách tính toán cố định. Nên làm mô hình to hơ
 - Giải thích vì sao các mô hình ngày nay được huấn luyện với nhiều token hơn thế rất nhiều.
 - Nối scaling law của pretraining với scaling của RL.
 .pre S1 ($6ND$), N5 (GPT từ đầu), F1 (hồi quy trên thang log).
-.next U6 (ScaleRL: đường cong chữ S cho RL), D5 (thiết kế thí nghiệm), B3 (double descent).
+.next U6 (ScaleRL: đường cong chữ S cho RL), D5 (thiết kế thí nghiệm).
 [[/]]
 
 Nếu bạn huấn luyện mô hình ngày càng lớn trên ngày càng nhiều dữ liệu, loss kiểm định giảm dần. Điều đáng chú ý là nó giảm khá *đều đặn*, theo một **luật lũy thừa**: cứ mỗi lần tăng gấp mười, phần loss còn giảm được lại nhỏ đi cùng một tỉ lệ. Nhờ sự đều đặn ấy, vài lần chạy nhỏ có thể cho ta hình dung về lần chạy lớn. Gọi $N$ là số tham số, $D$ là số token huấn luyện, $C$ là tổng compute. Hoffmann và cộng sự mô tả loss như sau:

@@ -21,7 +21,7 @@ Một mô hình vừa pre-train xong đã đọc rất nhiều văn bản, nhưn
 - Dùng đúng bốn từ nền: token, logit, policy, KL.
 - Kể được các giai đoạn post-training và nói được "bập bênh năng lực" là gì.
 - Dùng ba câu hỏi để xếp loại bất kỳ phương pháp post-training nào bạn gặp.
-.pre Không cần gì trước. Nếu muốn nền toán vững hơn, bạn xem Giai đoạn 1 (F1–F8).
+.pre Không cần gì trước. Phần toán và học sâu được dựng ngay sau bài này.
 .next Chương 2 (GRPO), Chương 3 (OPD), Chương 6 (MOPD) và trang Lộ trình.
 [[/]]
 
@@ -131,7 +131,7 @@ Thử áp dụng ngay. **GRPO**: dữ liệu do mô hình tự viết thành t�
 
 Khóa học khá dài và bạn không phải đi thẳng một mạch. Đây là một thứ tự mà bài sau dùng được kiến thức của bài trước:
 
-1. **Nền toán và mô hình:** B1–B2, B7, F1–F8 và các bài nối MC1, ST1, LM1–LM2. Các bài thực hành N1–N6 và P1–P4 có thể làm song song.
+1. **Nền toán và mô hình:** đi theo menu từ B1 và CA1, qua F1–F8 cùng các bài nối MC1, ST1, rồi tới LM1–LM2. Các bài thực hành P1–P4, N1, N2 và N5 nằm xen giữa để bạn được chạm vào mã.
 2. **RL nền tảng:** R1–R4.
 3. **Lõi của khóa học:** Chương 2 (GRPO) → 3 (OPD) → 4 (KL) → 5 (IcePop) → 6 (MOPD) → các case study 7–10 → C1.
 4. **Nghiên cứu gần đây:** U1–U7 về cải tiến GRPO, ổn định và quên. U8–U12 về value function, PVF, TETHER và agent nghiên cứu dài hạn MIRA. U13–U19 về RL bất đồng bộ, critic, action chunk, macro-step, search agent và bản đồ tổng hợp. Sau đó là A1–A6.
@@ -183,7 +183,7 @@ Quay lại bập bênh: giả sử một báo cáo ghi điểm toán tăng 3, đ
 
 Nếu tensor và đạo hàm còn lạ, hãy mở [B1](lesson:b-linalg) và [B7](lesson:b-calculus) trước, để đọc được tích vô hướng và quy tắc chuỗi. Sau đó là [F1](lesson:g1-prob) tới [F3](lesson:g1-grad), kèm [MC1](lesson:mc-design) và [ST1](lesson:st-likelihood) để phân biệt nhiễu do lấy mẫu với việc suy luận từ dữ liệu.
 
-F4 và F5 trả lời hai câu: gradient đi từ đâu ra, và optimizer dùng nó thế nào. Đọc [B2](lesson:b-token) trước F6–F8 để biết văn bản biến thành ID token ra sao. Qua [LM1](lesson:lm-corpus) và [LM2](lesson:lm-likelihood-eval) nữa là bạn sẵn sàng sang RL, SFT, GRPO hay OPD. Khi muốn viết mã, các bài từ [N1](lesson:n-ml) tới [N6](lesson:n-reason) luôn ở đó để thực hành.
+F4 và F5 trả lời hai câu: gradient đi từ đâu ra, và optimizer dùng nó thế nào. Menu đã xếp [B2](lesson:b-token) trước F6–F8 để bạn biết văn bản biến thành ID token ra sao. Qua [LM1](lesson:lm-corpus) và [LM2](lesson:lm-likelihood-eval) nữa là bạn sẵn sàng sang RL, SFT, GRPO hay OPD. Khi muốn viết mã, các bài N, từ [N1](lesson:n-ml) tới [N6](lesson:n-reason), luôn ở đó để thực hành.
 
 [[45 quiz]]
 .qs

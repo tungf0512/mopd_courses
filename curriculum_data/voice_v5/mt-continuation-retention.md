@@ -18,8 +18,8 @@ Bạn tải một checkpoint về và bấm chạy tiếp. Trọng số giống 
 - Phân biệt khôi phục đúng một lần chạy bị ngắt với bắt đầu một đợt thích nghi mới, và kể được các trạng thái liên quan.
 - Giải bài toán đánh đổi giữa việc mới và việc cũ bằng hai hàm bậc hai, rồi thấy vì sao "gradient không xung đột" chưa có nghĩa là an toàn.
 - So replay khi cố định tổng ngân sách với khi cố định lượng dữ liệu mới, và biết regularization hay adapter giúp được tới đâu.
-.pre MT1–MT2, F4 và F5. OP1–OP2 và MR8 có thể đọc song song.
-.next MT4–MT6, rồi SF4 và SY1.
+.pre MT1–MT2, F4 và F5. Có thể xem lại OP1–OP2. MR8 sẽ bàn tiếp chuyện học mà không quên.
+.next MT4–MT6, rồi MR8 và SY1.
 [[/]]
 
 ## MT3.1 | Chạy tiếp và bắt đầu lại là hai chuyện

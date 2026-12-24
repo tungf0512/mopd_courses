@@ -19,13 +19,13 @@ Bạn in `x.grad` và thấy `None`. Mô hình hỏng rồi sao? Có thể, mà 
 - Dùng đúng năm công cụ dễ lẫn: đóng băng, `no_grad`, `eval`, `detach`, `clone`.
 - Phân biệt `retain_grad`, `retain_graph` và `create_graph`, rồi tính một đạo hàm bậc hai.
 - Nhận ra khi nào giá trị đã lưu bị ghi đè, khi nào mask đến quá muộn, và điều kiện để tính lại activation an toàn.
-.pre P2 về vòng huấn luyện; BP1 và BP2 về toán của backprop; CA2 về Hessian, CA3 về các đại lượng được giữ cố định.
+.pre BP1 và BP2 về toán của backprop; CA2 về Hessian, CA3 về các đại lượng được giữ cố định. P2 dựng trọn vòng huấn luyện ở chương sau.
 .next OP2 và OP3 về optimizer; SF4 về adapter trên mô hình đóng băng; NM1 về buffer tự thay đổi.
 [[/]]
 
 ## BP3.1 | Thấy None chưa chắc là không có gradient
 
-Ở [P2](lesson:pt-train) bạn đã viết vòng huấn luyện và dùng `no_grad` khi đánh giá. Bài này mở nắp autograd ra xem, theo tài liệu chính thức của PyTorch 2.15; phiên bản khác có thể khác vài chi tiết. Ở chế độ mặc định, một phép tính được ghi vào đồ thị khi có ít nhất một đầu vào cần gradient. Đồ thị ấy cho lượt về biết đường mà đi.
+Chương thực hành sắp tới, ở [P2](lesson:pt-train), bạn sẽ gọi autograd trong từng bước huấn luyện và tắt nó bằng `no_grad` khi đánh giá. Bài này mở nắp autograd ra xem, theo tài liệu chính thức của PyTorch 2.15; phiên bản khác có thể khác vài chi tiết. Ở chế độ mặc định, một phép tính được ghi vào đồ thị khi có ít nhất một đầu vào cần gradient. Đồ thị ấy cho lượt về biết đường mà đi.
 
 Còn *nơi lưu* thì chọn lọc hơn. Tham số bạn tạo ra với `requires_grad=True` là các nút lá, và `.backward()` cộng gradient vào `.grad` của chúng. Tensor trung gian cũng có gradient chảy qua, vì thiếu nó thì không về tới nút lá được, nhưng mặc định thư viện dùng xong là bỏ. Vì vậy `.grad` của nó là `None` dù đường đi vẫn thông. Muốn xem, bạn gọi `retain_grad()` trên tensor đó. Tên gọi này rất giống `retain_graph`, một tùy chọn khác hẳn, ta sẽ gặp ở BP3.5.
 

@@ -14,7 +14,7 @@ import re
 import sys
 
 from course_paths import REPO_ROOT, V5_HTML
-from journey_v5 import DATA_DIR, _files, names as known_names
+from journey_v5 import DATA_DIR, _files, names as known_names, order
 
 OUT = REPO_ROOT / 'build/shots'
 
@@ -140,6 +140,7 @@ def run(args):
 
 def text(names):
     base = {l['id']: l for l in json.loads((REPO_ROOT / 'build/voice_base.json').read_text(encoding='utf-8')) if 'blocks' in l}
+    base = {key: base[key] for ids, _ in order() for key in ids}
     codes = {str(l['num']) for l in base.values()}
     failures = []
     for path in sorted((DATA_DIR / 'bridges').glob('*.json')):
@@ -155,8 +156,8 @@ def text(names):
             for other in [*item['from'], *([item['to']] if item['to'] else [])]:
                 if other not in base or other == key:
                     say('bad link ' + str(other))
-            order = list(base)
-            if key in base and item['to'] and order.index(item['to']) != order.index(key) + 1:
+            menu = list(base)
+            if menu[menu.index(key) + 1:][:1] != [x for x in [item['to']] if x]:
                 say('"to" should be the next lesson in the menu')
             words = {'role': (4, 14), 'start': (30, 90), 'end': (18, 70)}
             for field, (low, high) in words.items():

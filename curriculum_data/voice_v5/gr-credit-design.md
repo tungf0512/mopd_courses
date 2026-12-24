@@ -18,13 +18,13 @@ Một lời giải dài ra đáp án đúng, và GRPO khen đều mọi token tr
 - Tính $Q$, $V$ và advantage từ hai nhánh của cùng một đoạn đang viết dở.
 - Thiết kế phép so rẽ nhánh và nói rõ phần đi tiếp do ai viết, theo luật nào.
 - Phân biệt ba thứ hay bị gộp làm một: điểm từng bước, baseline, và phần thưởng định hình.
-.pre R2, R3, R10, A4 và Chương 2.
+.pre R2, R3, R10 và Chương 2. A4 sẽ bàn tiếp chuyện chia công theo từng bước.
 .next GR3 truy vết một lần cập nhật; RM6 thiết kế tín hiệu cho từng bước.
 [[/]]
 
 ## GR2.1 | Từ điểm cuối bài tới một câu hỏi ở giữa bài
 
-Khi GRPO chỉ chấm kết quả cuối, mọi token trong câu nhận cùng một hệ số. Gradient của chúng vẫn khác nhau vì xác suất và điều kiện cắt khác nhau, nhưng lời khen chê thì chung. [R3](lesson:rl-pg) và [A4](lesson:g6-credit) đã nói về bài toán chia công này. Hôm nay ta hỏi cụ thể hơn: dừng ở một chỗ trong lời giải, đổi riêng bước kế tiếp, còn lại giữ nguyên, thì xác suất ra đáp án đúng thay đổi bao nhiêu?
+Khi GRPO chỉ chấm kết quả cuối, mọi token trong câu nhận cùng một hệ số. Gradient của chúng vẫn khác nhau vì xác suất và điều kiện cắt khác nhau, nhưng lời khen chê thì chung. [R3](lesson:rl-pg) đã nói về bài toán chia công này, và [A4](lesson:g6-credit) sẽ bàn tiếp. Hôm nay ta hỏi cụ thể hơn: dừng ở một chỗ trong lời giải, đổi riêng bước kế tiếp, còn lại giữ nguyên, thì xác suất ra đáp án đúng thay đổi bao nhiêu?
 
 Câu hỏi ấy cần ba ký hiệu bạn đã gặp. Gọi $s$ là đoạn đã viết. $Q^\pi(s,a)$ là kết quả kỳ vọng nếu ta *ép* bước kế tiếp là $a$, rồi để policy $\pi$ viết nốt. $V^\pi(s)$ là kết quả kỳ vọng khi để $\pi$ tự chọn, tức trung bình của $Q$ theo xác suất chọn:
 

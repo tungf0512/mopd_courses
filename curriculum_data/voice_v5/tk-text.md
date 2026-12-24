@@ -23,7 +23,7 @@ Chữ "ắ" dài bao nhiêu? Tùy bạn hỏi ai: một ký tự, ba mã ký t�
 - Tách NFC, NFD khỏi các phép chuẩn hóa mạnh tay hơn như NFKC hay bỏ dấu.
 - Theo một chuỗi qua cả dây chuyền, kể cả vị trí ký tự, giải mã từng phần và token điều khiển.
 - Đo hiệu quả của tokenizer trên đúng loại văn bản bạn quan tâm.
-.pre B2. SF2 về khuôn hội thoại, B1 và F1 có thể ôn song song.
+.pre B2. B1 và F1 có thể ôn song song. SF2 ở phần sau bàn về khuôn hội thoại.
 .next TK2 về BPE và WordPiece, TK3 về xác suất của các cách cắt, EM1 về bảng embedding ứng với từ điển.
 [[/]]
 
@@ -97,7 +97,7 @@ Bạn sẽ gặp chuyện này khi hiện câu trả lời lên màn hình theo 
 
 Giả sử người dùng gõ vào ô chat đúng chuỗi mà hệ thống dùng để đánh dấu lượt nói của trợ lý. Nếu tokenizer biến nó thành token điều khiển, người dùng vừa giả giọng được hệ thống. Nếu tokenizer coi đó là chữ bình thường thì không có gì xảy ra.
 
-Hai cách xử lý khác nhau chỉ vì một tham số khi gọi hàm. Có thư viện báo lỗi, có thư viện mã hóa như chữ thường, có thư viện cho qua nếu bạn bật cờ. Vì vậy hãy chọn rõ ràng: phần nào là cấu trúc do hệ thống chèn, phần nào là nội dung không đáng tin. [SF2](lesson:sft-data) đã nói về vai và mặt nạ. Ở đây bạn chỉ cần lưu thêm bảng token đặc biệt cùng quy định cho phép hay cấm chúng.
+Hai cách xử lý khác nhau chỉ vì một tham số khi gọi hàm. Có thư viện báo lỗi, có thư viện mã hóa như chữ thường, có thư viện cho qua nếu bạn bật cờ. Vì vậy hãy chọn rõ ràng: phần nào là cấu trúc do hệ thống chèn, phần nào là nội dung không đáng tin. [SF2](lesson:sft-data) sẽ nói về vai và mặt nạ. Ở đây bạn chỉ cần lưu thêm bảng token đặc biệt cùng quy định cho phép hay cấm chúng.
 
 Token mở đầu, kết thúc câu, kết thúc lượt và token đệm có khi dùng chung một ID. Cùng ID chưa có nghĩa là cùng vai trò, nên vẫn cần mặt nạ để biết vị trí nào có thật và vị trí nào tính loss.
 

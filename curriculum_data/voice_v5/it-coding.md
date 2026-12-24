@@ -22,7 +22,7 @@ Thông tin và entropy: đo độ bất ngờ bằng bit
 - Giải thích vì sao phân phối đều có entropy lớn nhất trên một tập hữu hạn.
 - Dựng một bộ mã nhỏ, kiểm tra bằng bất đẳng thức Kraft và chặn độ dài trung bình của nó.
 - Phân biệt chi phí lý tưởng, độ dài mã thật, và chuyện nội dung có đúng hay không.
-.pre F1, F2 và PB1; TK3 về đơn vị token và cách tính trên văn bản.
+.pre F1, F2 và PB1. TK3 ở phần sau tính tiếp trên văn bản thật.
 .next IT2 xét nhiều biến cùng lúc; IT3 dùng log-loss để học; IT7 bàn về độ chính xác khi biến là số thực.
 [[/]]
 

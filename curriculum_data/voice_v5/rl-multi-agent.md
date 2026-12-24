@@ -19,7 +19,7 @@ Phiên bản nào của agent cũng thắng phiên bản trước 100%, vậy m�
 - Tính mức bị khai thác của một chiến lược, và hiểu cân bằng Nash hứa điều gì.
 - Giải thích ý tưởng huấn luyện chung, chạy riêng trong bài toán hợp tác.
 - Nhận ra những "trò chơi" ẩn trong việc huấn luyện LLM.
-.pre R8 về control, W3 về tìm kiếm cây.
+.pre R8 về control. W3 sẽ quay lại chuyện tìm kiếm trên cây.
 .next R25 suy ngược phần thưởng từ hành vi; SI4 về mô hình tự ra đề cho mình.
 [[/]]
 

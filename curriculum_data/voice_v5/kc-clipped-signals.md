@@ -18,7 +18,7 @@ Một token bị teacher chê thậm tệ có thể kéo lệch cả bước h�
 - Phân biệt điểm trung bình sau khi chặn, gradient của nó, và quãng đường optimizer thật sự đi.
 - Tính tay độ lệch của gradient với ba token, rồi suy ra chặn trên cho độ lệch ấy.
 - Giải thích vì sao gradient có thể quay đầu khi nhiều tiền tố dùng chung tham số, và biết nên theo dõi những con số nào.
-.pre Chương 10, KD2, PG4, MR5; thêm OP3 để hiểu optimizer làm gì với gradient.
+.pre Chương 10, KD2, PG4; thêm OP3 để hiểu optimizer làm gì với gradient. MR5 sẽ gặp lại chuyện cắt tín hiệu.
 .next KC1 và KC3, KL1, và cách thiết kế thí nghiệm ở MR10.
 [[/]]
 

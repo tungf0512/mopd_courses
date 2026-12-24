@@ -18,7 +18,7 @@
 - Phân biệt "hơn chính mình lúc trước" với "hơn teacher tốt nhất", và điểm phần trăm với phần trăm tương đối.
 - Tính sai số chuẩn khi hai mô hình làm cùng một bộ đề, và hiểu một phép kiểm định chính xác cho ít dữ liệu.
 - Giải thích vì sao người thắng thường trông giỏi hơn thực lực, và vì sao đếm số trận thắng chưa đủ.
-.pre Chương 7, F1, MC1 và MR9.
+.pre Chương 7, F1 và MC1. MR9 sẽ dùng lại cách đọc bảng benchmark.
 .next CS1, MR4 và các quy trình chọn teacher, chọn checkpoint.
 [[/]]
 

@@ -19,7 +19,7 @@ Có những con số ta không tính thẳng được, nhưng luôn tìm đượ
 - Tính hằng số chuẩn hóa $Z$ và phân phối nghiêng theo hàm mũ trên ví dụ nhỏ.
 - Phân biệt nghiệm trong không gian mọi phân phối với thứ mà một policy thật đạt được.
 - Suy ELBO và giải thích khoảng hở giữa nó với log-evidence.
-.pre IT3, IT4, PB1 và BP3; CL2 về mô hình có biến ẩn.
+.pre IT3, IT4 và PB1. CL2 ở phần sau dùng đúng ý này cho mô hình có biến ẩn.
 .next HF3 dùng nghiệm này cho reward và KL; IT7 bàn về ràng buộc với biến liên tục; IT9 về ước lượng từ mẫu hữu hạn.
 [[/]]
 

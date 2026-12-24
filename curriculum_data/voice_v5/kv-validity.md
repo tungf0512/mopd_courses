@@ -20,7 +20,7 @@ Cache hỏng hiếm khi làm chương trình dừng lại. Mô hình vẫn viế
 - Tính ảnh hưởng của việc bỏ key qua phép chuẩn hóa, và biết chặn sai số ấy có giới hạn ở đâu.
 - Hiểu lượng tử hóa, chuyển bộ nhớ và quay lui của speculative decoding đụng tới phần nào của trạng thái.
 .pre KV1, KV2, PE2; TK2 về ranh giới token; S2 về speculative decoding.
-.next P3 và S2 khi đọc mã cài đặt; SF4 và VR6 về cách đánh giá.
+.next SD7 về viết nháp, MX5 khi trọng số đổi giữa chừng; SF4 và VR6 về cách đánh giá.
 [[/]]
 
 ## KV3.1 | Dùng lại cache là đưa ra một lời hứa

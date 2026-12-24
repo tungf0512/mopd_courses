@@ -19,7 +19,7 @@ Reward model nói: "Tôi chắc 80% câu A hay hơn." Con số 80% ấy có đá
 - So hai cách gộp nhiều mô hình: lấy trung bình xác suất và lấy trung bình hiệu điểm. Hiểu vì sao độ lệch của điểm thô dễ đánh lừa.
 - Suy phép tách entropy thành phần "nhãn vốn mơ hồ" và phần "các mô hình bất đồng".
 - Tách việc chọn mẫu để học khỏi việc chọn mẫu để báo cáo, và đọc được cặp tỉ lệ quyết định / tỉ lệ lỗi.
-.pre HF1, HF2, HF7; RM1; F2 về entropy.
+.pre HF1, HF2, RM1; F2 về entropy, ST2 về bootstrap.
 .next RM4 về áp lực tối ưu; RM5 về những bất đồng có cấu trúc giữa người với người.
 [[/]]
 

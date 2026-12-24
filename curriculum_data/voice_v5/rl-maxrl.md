@@ -19,7 +19,7 @@ Thử một lần, mô hình A hơn mô hình B: 46% so với 45%. Cho thử 16 
 - Tính xem đề khó được ưu tiên hơn đề dễ bao nhiêu lần, tùy mục tiêu.
 - Giải thích vì sao tăng số mẫu $N$ ở đây lại làm đổi cả mục tiêu.
 - Biết ba trường hợp MaxRL không giúp được, hoặc còn gây hại.
-.pre C1 về pass@k, C2 về việc học rất chậm khi xác suất đúng gần 0.
+.pre R3 về policy gradient. C1 và C2 sẽ bàn kỹ pass@k và việc học rất chậm khi xác suất đúng gần 0.
 .next R29 về thực hành; AG4 dùng tiền tố lời giải khi mô hình chưa giải được lần nào.
 [[/]]
 
@@ -64,7 +64,7 @@ Nhìn vào $(1-p)^k$: đó là xác suất **trượt cả $k$ lần**, tức l�
 - $T=64$: $19{,}25$ và $1{,}05$. Gấp 18 lần.
 - $T$ vô hạn: $1/p$, tức 20 và $1{,}05$. Gấp 19 lần.
 
-Dòng đầu tiên dễ gây hiểu lầm. Hai đề nặng như nhau *tính theo $p$*, nhưng thứ ta chỉnh là tham số của mô hình. Khi đổi sang tham số, gradient còn nhân thêm $p(1-p)$. Đề có $p$ gần 0 vì thế vẫn học rất chậm, như [C2](lesson:rlvr-escape-dynamics) đã tính. Trọng số $1/p$ của maximum likelihood triệt tiêu đúng thừa số $p$ đó. Nhờ vậy, đề khó thoát khỏi vùng phẳng nhanh hơn, miễn là đã có ít nhất một câu đúng.
+Dòng đầu tiên dễ gây hiểu lầm. Hai đề nặng như nhau *tính theo $p$*, nhưng thứ ta chỉnh là tham số của mô hình. Khi đổi sang tham số, gradient còn nhân thêm $p(1-p)$. Đề có $p$ gần 0 vì thế vẫn học rất chậm; [C2](lesson:rlvr-escape-dynamics) sẽ tính chậm tới đâu. Trọng số $1/p$ của maximum likelihood triệt tiêu đúng thừa số $p$ đó. Nhờ vậy, đề khó thoát khỏi vùng phẳng nhanh hơn, miễn là đã có ít nhất một câu đúng.
 
 ## R28.4 | Ước lượng: chỉ sửa một dòng
 

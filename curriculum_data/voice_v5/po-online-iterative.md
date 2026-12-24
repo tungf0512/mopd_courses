@@ -19,7 +19,7 @@ Cho mô hình tự viết câu trả lời, nhờ một giám khảo chọn câu
 - Theo dõi tỉ lệ câu đạt qua các vòng khi judge đúng $100\%$, $50\%$ hoặc $40\%$.
 - Giải thích vì sao tham chiếu di động khiến hệ số phạt KL yếu dần theo số vòng.
 .pre PO1; HF5 về cách lựa chọn và HF6 về AI làm giám khảo.
-.next HF7 bàn về đánh giá, OD2 bàn về dữ liệu thu theo vòng.
+.next OD2 bàn về dữ liệu thu theo vòng, SI2 về tự huấn luyện.
 [[/]]
 
 ## PO2.1 | Dữ liệu cũ chỉ dạy sửa lỗi cũ

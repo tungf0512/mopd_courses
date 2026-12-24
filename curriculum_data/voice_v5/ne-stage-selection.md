@@ -18,7 +18,7 @@ Mô hình học xong code thì toán kém đi. Nếu biết chắc cuối khóa 
 - Tính độ quên của từng kỹ năng so với đỉnh mà nó từng đạt.
 - Tìm điểm dừng của một giai đoạn, khi có và khi không có bước phục hồi.
 - So chưng cất phục hồi với các cách chống quên khác trên cùng một ngân sách.
-.pre Chương 8 về dây chuyền của Nemotron, NE1 về chi phí, và MR8 về học liên tục.
+.pre Chương 8 về dây chuyền của Nemotron, NE1 về chi phí, MT3 về học tiếp mà không quên. MR8 sẽ đi sâu hơn.
 .next MI2 bàn kỹ hơn về chọn teacher, SY1 về cách kiểm tra năng lực cũ có còn không.
 [[/]]
 

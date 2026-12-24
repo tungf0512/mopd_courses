@@ -18,7 +18,7 @@ Teacher giỏi thường đắt, và bạn chỉ có tiền hỏi một phần n
 - Chọn đúng cách ước lượng tùy teacher cho token tự viết hay chấm được token bất kỳ.
 - Dựng hai teacher có cùng lựa chọn hàng đầu mà KL khác nhau gần ba lần.
 - Suy ra trung bình và phương sai khi chỉ hỏi ngẫu nhiên một phần dữ liệu.
-.pre KD1–KD4, MR11, MR13 và PB2.
+.pre KD1–KD4 và PB2. MR11 và MR13 sẽ bàn tiếp khi chỉ gọi được teacher qua API.
 .next MR3 về chi phí, MR4 về độ tin cậy của teacher, MR9 về cách đánh giá kỹ năng được truyền.
 [[/]]
 

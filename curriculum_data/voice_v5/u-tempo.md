@@ -19,7 +19,7 @@ Một agent làm việc suốt mười tiếng rồi mới biết mình đúng h
 - Giải thích vì sao critic của TEMPO phải suy luận, và vì sao chỉ gọi nó ở cuối mỗi macro-step.
 - Mô tả cách dạy critic: mục tiêu TD, thưởng theo sai số, chia cho $\rho$, và giai đoạn khởi động bằng Monte Carlo.
 - Tự kiểm tra đẳng thức gradient của macro-step và trọng số sửa lệch cho phần tiền tố cũ.
-.pre U8 (bootstrapping), U12 (critic sinh), U16 (AC2), U13 (policy cũ và importance sampling), A5 (agent), N6 (tính toán lúc suy luận).
+.pre U8 (bootstrapping), U12 (critic sinh), U16 (AC2), U13 (policy cũ và importance sampling), N6 (tính toán lúc suy luận).
 .next U19 đặt tất cả các critic đã học lên cùng một bản đồ.
 [[/]]
 

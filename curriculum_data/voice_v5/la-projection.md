@@ -19,7 +19,7 @@ Hệ phương trình vô nghiệm thì làm gì? Ta tìm câu trả lời gần 
 - Phân biệt $Q^\top Q$ với $QQ^\top$ khi $Q$ không vuông.
 - Tính tay nghiệm có norm nhỏ nhất và nghiệm ridge cho một hệ rộng.
 - Nói được thay đổi nào làm đổi bài toán, thay đổi nào chỉ đổi cách tính.
-.pre B1, LA1 và gradient của hồi quy ở B7. Nếu quên đạo hàm, xem lại CA1.
+.pre B1 và LA1. Đoạn dùng gradient chỉ cần đạo hàm phổ thông; CA1 và B7 sẽ nói kỹ hơn.
 .next LA3 giải thích vì sao có bài toán nhạy với sai số tới vậy. CL1 dùng hình học này cho phân cụm, SF4 cho cập nhật hạng thấp.
 [[/]]
 

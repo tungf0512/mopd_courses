@@ -19,7 +19,7 @@ Bạn đã biết công thức PPO, biết reward model, biết KL. Giờ có m�
 - Tính reward đã trừ KL, GAE, mức đích và hai loss cho ví dụ trong bài.
 - Phân biệt cờ nối giá trị, cờ nối advantage và mặt nạ loss; phân biệt kết thúc thật, hết giờ, padding và EOS do mô hình chọn.
 - Thấy được hậu quả của việc lấy chính mẫu hiện tại làm baseline, và của việc chia trung bình sai mẫu số.
-.pre HF2 và HF3; R7 và R10; PG2–PG5 về phép cắt, ước lượng, gradient của KL và trọng số.
+.pre HF2 và HF3; R4, R7 và R10. PG1–PG5 ngay sau đó mổ từng mảnh của công thức này.
 .next FW3 đọc một nhật ký chạy thật; VR4 và VR5 về các biến thể ước lượng và rollout; HF7 về đánh giá độc lập.
 [[/]]
 

@@ -19,13 +19,13 @@ Bạn gọi `loss.backward()` rồi `optimizer.step()`, mọi thứ chạy êm. 
 - Giải thích vì sao gộp rồi mới cắt cho kết quả khác với cắt rồi mới gộp.
 - Theo dõi hệ số nhân loss trong AMP, bước bị bỏ khi gradient hỏng, và phép lấy trung bình giữa các máy trong DDP.
 - Chọn đồng hồ cho lịch learning rate và biết phải lưu những gì để chạy tiếp.
-.pre OP1 và OP2 về optimizer; P2, S3 và SF3 về vòng huấn luyện; PB2 về trung bình có trọng số.
+.pre OP1 và OP2 về optimizer; PB2 về trung bình có trọng số. P2, S3 và SF3 sẽ đưa các bước này vào mã thật.
 .next BP3 xem autograd ghi và giữ gradient ra sao; NM1 gặp lớp phụ thuộc vào cả batch; PG5 trở lại chuyện gộp loss trong RL.
 [[/]]
 
 ## OP3.1 | Mỗi lần cập nhật phải ứng với một loss rõ ràng
 
-Ở [SF3](lesson:sft-packing) bạn đã thấy cùng một batch có thể lấy trung bình theo token hoặc theo ví dụ, và đã biết gom gradient từ nhiều phần nhỏ. Giờ ta ghép chuyện đó với những phép còn lại của một bước huấn luyện thật.
+Cùng một batch có thể lấy trung bình theo token hoặc theo ví dụ, và gradient có thể gom từ nhiều phần nhỏ; [SF3](lesson:sft-packing) sẽ đi sâu vào hai chuyện này. Giờ ta ghép chúng với những phép còn lại của một bước huấn luyện thật.
 
 Trước hết cần chốt loss của cả bước là gì. Trong bài này, đó là tổng loss của mọi token hợp lệ chia cho số token hợp lệ $N$, tất cả tính tại cùng một bộ tham số $\theta$ trước khi cập nhật. Chỉ nói "batch size bằng 32" thì chưa đủ, vì các câu dài ngắn khác nhau, có token bị mask, có khi còn có trọng số riêng cho từng mẫu.
 

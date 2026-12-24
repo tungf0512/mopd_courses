@@ -19,7 +19,7 @@ Một cuộc hội thoại rất dễ đọc với người. Để mô hình h�
 - Đánh dấu đúng đoạn được chấm, kể cả khi có gọi công cụ và khi ranh giới token bị xô lệch.
 - Xử lý việc cắt ngắn, ví dụ không còn nhãn, và ba token hay bị lẫn là EOS, EOT, PAD.
 - Kiểm tra nguồn gốc, tỉ lệ trộn, bản trùng và cách chia tập, và biết kết quả "ít dữ liệu mà tốt" áp dụng tới đâu.
-.pre B2, B4 và SF1. HF1 giúp bạn hiểu dữ liệu phản hồi và tiêu chí chấm.
+.pre B2, B4 và SF1. HF1 sẽ nói về dữ liệu phản hồi và tiêu chí chấm.
 .next SF3 ghép nhiều ví dụ vào một hàng và đếm token. SF4 bàn cách chọn công thức và đánh giá. FW3 có ví dụ khuôn hội thoại cụ thể.
 [[/]]
 

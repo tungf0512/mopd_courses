@@ -19,7 +19,7 @@ Trong log có một cột tên `logprob`. Đó là xác suất theo mô hình g�
 - Nhận ra khi nào importance sampling không thể cứu được vì thiếu vùng phủ.
 - Phân biệt ba nghĩa của "tái lập": cùng phân phối, cùng kết quả khi chạy lại, và không phụ thuộc batch.
 - Đọc pass@$k$ kèm theo cách sinh, luật dừng và ngân sách.
-.pre SD1 đến SD7; PG4 và KD2; F8 và TK3.
+.pre SD1 đến SD7; F8 và TK3. PG4 và KD2 sẽ dùng lại các log-xác suất được lưu ở đây.
 .next VR6 và HF7 dùng các quy ước này khi đánh giá và làm dự án.
 [[/]]
 

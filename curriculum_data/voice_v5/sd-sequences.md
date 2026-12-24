@@ -22,7 +22,7 @@ Màn hình hiện chữ "A". Mô hình đã nói xong, hay bị cắt ngang gi�
 - Tính xác suất của một phần đầu và của một câu trọn vẹn có EOS.
 - Phân biệt câu tự dừng, câu bị cắt vì hết hạn mức, và nhóm câu còn lại sau khi chọn lọc.
 - Nói rõ giả định về việc dừng và về cách biến token thành chữ.
-.pre F8 và PB1, SF1; TK3 về token và đoạn chữ.
+.pre F8 và PB1; TK3 về token và đoạn chữ.
 .next SD2 về một lần chọn token, SD8 về ghi log và đánh giá.
 [[/]]
 

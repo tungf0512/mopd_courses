@@ -25,7 +25,7 @@ Bạn vừa bấm chạy DPO. Mô hình đang y hệt mô hình tham chiếu, lo
 
 ## DP2.1 | Đặt tên cho khoảng cách rồi mới đạo hàm
 
-[DP1](lesson:dpo-objective) đã cho ta loss của DPO, còn [S6](lesson:sys-dpo) đã tính nó từ bốn log-xác suất. Bây giờ ta hỏi tiếp: loss ấy đẩy mô hình đi đâu? Biểu thức sẽ gọn hơn nhiều nếu ta đặt tên trước.
+[DP1](lesson:dpo-objective) đã cho ta loss của DPO, tính từ bốn log-xác suất; [S6](lesson:sys-dpo) sẽ đưa nó vào mã. Bây giờ ta hỏi tiếp: loss ấy đẩy mô hình đi đâu? Biểu thức sẽ gọn hơn nhiều nếu ta đặt tên trước.
 
 Lấy một cặp cùng prompt, A được chọn, B bị loại. Gọi $a=\log\pi_\theta(A\mid x)$ và $b=\log\pi_\theta(B\mid x)$ là điểm của mô hình đang học, $a_q=\log q(A\mid x)$ và $b_q=\log q(B\mid x)$ là điểm của mô hình tham chiếu, vốn đứng yên. Đặt
 

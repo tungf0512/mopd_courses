@@ -19,7 +19,7 @@ GRPO phải đợi cả nhóm câu trả lời của một prompt viết xong th
 - Viết được mask hai phía của DIS và chỉ ra nó khác clip của PPO ở đâu.
 - Kể ba cách làm critic đủ giỏi để dùng một rollout mỗi prompt: cập nhật critic nhanh hơn, đóng băng attention, huấn luyện trước với nhiều dữ liệu.
 - Cài GAE bỏ qua token quan sát cho agent nhiều lượt, và biết lập luận của nó dừng ở đâu.
-.pre U8 (critic, GAE), U3 (độ lệch giữa engine sinh và engine huấn luyện), R4 (clip của PPO), A5 (agent nhiều lượt).
+.pre U8 (critic, GAE), U3 (độ lệch giữa engine sinh và engine huấn luyện), R4 (clip của PPO). A5 sẽ nói kỹ về agent nhiều lượt.
 .next U14 (BPCO, công thức huấn luyện critic), U15 (EasyPPO), U19 (bản đồ tổng hợp).
 [[/]]
 

@@ -20,7 +20,7 @@ Năm cái tên, năm công thức, và ai cũng nói phương pháp của mình 
 - Phát hiện trường hợp câu thắng lẫn câu thua đều khó sinh hơn trước mà loss vẫn đẹp.
 - Chọn loss theo loại nhãn, bộ nhớ và độ dài câu, rồi so sánh cho công bằng.
 .pre DP1–DP5, IP1–IP2, SP1–SP2 và KT1–KT2.
-.next PO2 về vòng lặp trực tuyến; HF5 về nguồn của các lựa chọn.
+.next PO2 về vòng lặp trực tuyến.
 [[/]]
 
 ## PO1.1 | Một núm vặn chung

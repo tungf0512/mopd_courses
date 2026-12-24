@@ -19,7 +19,7 @@ Hai tài liệu dài bằng nhau, một bài có perplexity 2, bài kia có perp
 - Tạo mặt nạ chấm điểm cho các cửa sổ chồng nhau, không sót và không trùng.
 - Đọc bits/byte, và tách khả năng dự đoán văn bản khỏi chất lượng khi sinh.
 .pre F2, F8, IT8 và TK3.
-.next SD8 và B3 về cách ghi chép khi sinh, độ bất định và đánh giá.
+.next VR6 và SY1 về cách ghi chép, độ bất định và đánh giá.
 [[/]]
 
 ## LM2.1 | Chấm bằng cách hỏi "bạn thấy câu này bất ngờ cỡ nào?"

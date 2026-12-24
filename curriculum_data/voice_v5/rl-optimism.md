@@ -79,7 +79,7 @@ Công cụ thứ ba dành cho những ai lập kế hoạch trên một mô hìn
 
 Chữ $H$ bình phương đến từ đâu? Ở mỗi bước, ta có thể rẽ sai với xác suất cỡ $\varepsilon$. Đã rẽ sai thì mất phần thưởng của tất cả các bước còn lại. Rẽ sai ở bước đầu mất tới $H$, ở bước cuối gần như không mất gì, trung bình khoảng $H/2$. Có $H$ cơ hội rẽ sai, mỗi lần mất khoảng $H/2$, nên tổng cộng là $\tfrac12\varepsilon H^2$.
 
-Thay số vào. Với $\varepsilon=0{,}001$ và $H=10$, sai lệch khoảng $0{,}05$ trên tổng tối đa 10. Với $H=100$, sai lệch khoảng 5 trên tổng tối đa 100, tức 5%. Ván dài gấp mười thì sai số tuyệt đối gấp một trăm. Bạn đã thấy chuyện này ở world model ([W1](lesson:wm-intro)), ở behavior cloning và ở agent nhiều lượt: lỗi mỗi bước rất nhỏ, còn hậu quả lớn theo bình phương độ dài.
+Thay số vào. Với $\varepsilon=0{,}001$ và $H=10$, sai lệch khoảng $0{,}05$ trên tổng tối đa 10. Với $H=100$, sai lệch khoảng 5 trên tổng tối đa 100, tức 5%. Ván dài gấp mười thì sai số tuyệt đối gấp một trăm. Chuyện này sẽ trở lại ở world model ([W1](lesson:wm-intro)), ở behavior cloning và ở agent nhiều lượt: lỗi mỗi bước rất nhỏ, còn hậu quả lớn theo bình phương độ dài.
 
 ## R26.6 | Mang được gì về bàn làm việc?
 

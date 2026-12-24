@@ -18,7 +18,7 @@ Pretraining đã có scaling law từ lâu. Còn RL thì sao: đổ thêm GPU c�
 - Dùng đường cong sigmoid để tách trần $A$ khỏi độ dốc $B$.
 - Biết công thức ScaleRL gồm những thành phần nào.
 - Tự khớp đường cong trên các lần chạy của mình.
-.pre S5 (scaling laws của pretraining), U2 (CISPO/GSPO), A1 (lọc prompt).
+.pre S5 (scaling laws của pretraining), U2 (CISPO/GSPO). A1 sẽ bàn về cách lọc prompt.
 .next D5 (lập kế hoạch nghiên cứu), A2.3 (so sánh có kiểm soát).
 [[/]]
 

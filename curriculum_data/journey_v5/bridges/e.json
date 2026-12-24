@@ -189,14 +189,14 @@
   },
   "pg-weighting": {
    "from": ["pg-kl-gradients", "hf-ppo"],
-   "to": "grpo",
+   "to": "dpo-objective",
    "role": "Kiểm từng mẫu số trong loss",
    "start": "Cùng con số $0{,}307$ trên màn hình, PG4 cho thấy có thể có ba gradient, tùy chỗ ta chặn. Bài này kể một kiểu sai im lặng khác: từng token đều tính đúng, chỉ phép chia cuối cùng là lệch. HF4 đã hé ra chuyện đó, khi một batch hai câu cho loss $0{,}9$ hoặc $0{,}75$ tùy bạn chia theo token hay theo câu.",
    "recall": {
     "q": "Token lấy mẫu từ $p$, bạn lan truyền ngược thẳng qua $k_3$. Gradient kỳ vọng theo logit là gì?",
     "a": "$p-q$. Nó vẫn kéo $p$ về phía $q$, nhưng nói chung khác gradient của reverse KL."
    },
-   "end": "Vậy là đủ năm mảnh: surrogate, phép cắt, thống kê nhóm, KL và cách chia trung bình. Bài 2 ghép cả năm vào một công thức duy nhất. Lần này đọc loss của GRPO, bạn sẽ nhận ra từng mảnh như gặp người quen."
+   "end": "Vậy là đủ năm mảnh: surrogate, phép cắt, thống kê nhóm, KL và cách chia trung bình. Bài 2 sẽ ghép chúng thành GRPO. Trước đó ta rẽ sang một nhánh bỏ hẳn vòng RL, học thẳng từ các cặp câu hơn kém. DP1 cho thấy vì sao làm được như vậy."
   },
   "grpo": {
    "from": ["pg-group-statistics", "rl-ppo"],
@@ -453,23 +453,22 @@
   },
   "mi-conditioning-composition": {
    "from": ["mi-teacher-complementarity", "od-state-coverage"],
-   "to": "paper-kl-free-opd",
+   "to": "fw-mldl",
    "role": "Kiểm tra xem các kỹ năng có ghép được",
    "start": "Hai teacher ở MI2 đúng ở những bài khác nhau, nên gộp lại phủ được nhiều hơn. Phép đếm ấy chỉ đòi mỗi bài có một người biết làm. Người dùng thì hay hỏi một câu cần cả hai kỹ năng, và chẳng ai ghi cho student biết hôm nay nên nghe thầy nào. Hai chuyện ấy, thiếu thông tin và chưa từng ghép kỹ năng, là nội dung hôm nay.",
    "recall": {
     "q": "Hai teacher $(0{,}9;\\,0{,}1)$ và $(0{,}1;\\,0{,}9)$, trộn forward KL ngang nhau. Student đứng yên ở loss khoảng $0{,}368$. Có phải nó kém?",
     "a": "Chưa chắc. Đó đúng là mức thấp nhất có thể, do hai teacher bất đồng. Student đạt đích trung bình $(0{,}5;\\,0{,}5)$ thì loss vẫn bằng chừng ấy."
    },
-   "end": "Từ bài 3 tới đây, KL luôn có mặt ở giữa thầy và trò. Nó có thật sự cần không? KD6 đọc một bài báo bỏ hẳn độ lớn của tín hiệu, chỉ giữ lại một dấu cộng hoặc trừ ở từng token, rồi xem student còn học được không."
+   "end": "Bạn đã biết hỏi student thấy gì trong prompt, và dữ liệu đã ghép các kỹ năng hay chưa. Phần lõi của khóa tới đây là đủ trên giấy. Muốn chạy thật thì cần công cụ. FW1 vẽ bản đồ thư viện để bạn khỏi viết lại mọi thứ từ đầu."
   }
  },
  "chapters": {
-  "hf-data": "Mọi thứ bắt đầu từ một cú bấm: người chấm thấy câu A hơn câu B. HF1 và HF2 biến cú bấm ấy thành điểm số, loạt bài RM soi kỹ bộ chấm, rồi HF3 và HF4 cho policy học theo điểm mà không chạy quá xa. HF5, HF6 và HF7 hỏi ba câu rất thực tế: dùng bộ chấm theo cách nào, ai chấm, và làm sao biết mô hình mới thật sự tốt hơn.",
+  "grpo": "Năm bài này là trục chính của khóa học. Bài 2 cho mô hình so các câu trả lời của chính nó. Bài 3 thay điểm thưởng của GRPO bằng ý kiến của teacher ở từng token, bài 4 hỏi nên đo khoảng cách với teacher theo chiều nào. Bài 5 xử lý chuyện máy sinh câu và máy huấn luyện chấm lệch nhau, còn bài 6 mời nhiều teacher vào cùng một lớp. Sau mỗi bài có một chương nhỏ đi sâu vào những chỗ bài chính chỉ kịp lướt qua.",
   "rm-scorer": "Reward model trông như một chiếc hộp nuốt vào đoạn văn và nhả ra con số. RM1 mở hộp ra, RM2 kiểm tra xem nó hiểu đúng lời người chấm chưa, RM3 hỏi sự tự tin của nó có đáng tin không. RM4 cho nó làm việc dưới áp lực và nhìn nó hỏng. RM5 và RM6 tách con số duy nhất ấy ra theo tiêu chí và theo từng bước, để bạn thấy bên trong đã gộp những gì.",
   "pg-surrogate": "Công thức PPO và GRPO chỉ dài vài dòng, và mỗi ký hiệu trong đó có một chỗ dễ hiểu lầm. Năm bài này lấy từng mảnh ra thử trên những ví dụ tính tay: bản thay thế của phần thưởng, phép cắt, trung bình nhóm, gradient của KL, và cách chia trung bình. Đi hết chương, bạn đọc được một đoạn mã huấn luyện và nói đúng nó đang tối ưu điều gì.",
   "gr-group-design": "Bài 2 đã cho công thức GRPO, chương này trả lời những câu hỏi nảy ra khi bạn chạy nó thật. GR1 hỏi nên chia tiền sinh mẫu thành nhóm lớn hay nhóm nhỏ. GR2 hỏi bước nào trong lời giải mới đáng được khen. GR3 dành cho ngày xấu trời, khi điểm huấn luyện tăng mà điểm thật lại giảm, và bạn phải lần ra khâu bị hỏng.",
   "kd-distributions": "Một mô hình học từ một mô hình khác thì thật ra nhận được cái gì? KD1 trả lời với một teacher và hai token. KD2 lấy gradient khi chỉ có token lấy mẫu, KD3 thêm teacher thứ hai, KD4 giữ cho thầy chấm đúng chữ trò viết, và KD5 cho biết khi nào student đã hết sức. Đây là toàn bộ đồ nghề bạn sẽ cầm theo vào OPD ở bài 3 và MOPD ở bài 6.",
-  "opd": "Bốn bài này là trục chính của khóa học. Bài 3 thay điểm thưởng của GRPO bằng ý kiến của teacher ở từng token, bài 4 hỏi nên đo khoảng cách với teacher theo chiều nào. Bài 5 xử lý chuyện máy sinh câu và máy huấn luyện chấm lệch nhau, còn bài 6 mời nhiều teacher vào cùng một lớp. Sau mỗi bài có một chương nhỏ đi sâu vào những chỗ bài chính chỉ kịp lướt qua.",
   "od-sequence-gradients": "Bài 3 chấm từng token, nhưng student viết cả câu, và token hôm nay quyết định nó sẽ đứng ở đâu ngày mai. OD1 tính xem gradient tại từng chỗ đã bỏ sót điều gì. OD2 theo student tới những nơi nó thật sự đi lạc và xếp người dạy ở đó. OD3 lo chuyện tiền: hỏi teacher ít đi mà phần được hỏi vẫn nói đúng cho cả bài.",
   "kl-partitions": "Trên bảng theo dõi, KL chỉ là một con số, và người ta hay tin nó quá nhanh. KL1 hỏi con số ấy bỏ sót gì khi các token bị gộp thành nhóm. KL2 dùng chính nó làm thước đo một bước cập nhật. KL3 hỏi con số đo từ vài trăm mẫu đáng tin tới đâu.",
   "tm-policy-laws": "Cùng một token mà máy sinh câu và máy huấn luyện cho hai xác suất khác nhau. Bài 5 đã đưa ra một cách xử lý, còn chương này tách nó thành ba việc. TM1 gọi đúng tên từng xác suất, TM2 tính cái giá của việc bỏ bớt token, TM3 đi ngược vào hệ thống để tìm nguyên nhân thay vì chỉ vá phần ngọn.",

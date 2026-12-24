@@ -9,7 +9,7 @@ RLHF kiểu cũ huấn luyện một mô hình phần thưởng, rồi dùng PPO
 @studio
 - Kể lại cho một người mới vào nhóm: DPO bỏ được bước nào của RLHF, nhờ mẹo gì, và các số `rewards/chosen`, `rewards/rejected`, margin, accuracy trong log nói lên điều gì? Kèm một ví dụ có số và một chỗ người nghe dễ hiểu sai.
 - Bắt đầu từ mục tiêu "phần thưởng trừ KL", tự dựng lại loss DPO từng bước. Ở mỗi bước, ghi rõ nó là định nghĩa, là suy luận cần điều kiện, hay là xấp xỉ khi dùng mạng nơ-ron.
-- Bạn phải chọn giữa DPO, IPO, SimPO và KTO cho một dự án có ít GPU (xem lại P3, P4 và FW3). Hãy nêu chi phí của từng cách, dự đoán một con số bạn sẽ đo được, và cho biết kết quả nào sẽ chứng tỏ bạn đã chọn sai.
+- Bạn phải chọn giữa DPO, IPO, SimPO và KTO cho một dự án có ít GPU (xem lại P3, P4; FW3 ở phần sau có thêm công cụ). Hãy nêu chi phí của từng cách, dự đoán một con số bạn sẽ đo được, và cho biết kết quả nào sẽ chứng tỏ bạn đã chọn sai.
 @body
 
 [[0 meaning]]
@@ -141,7 +141,7 @@ Nghe một người khác kể lại cùng câu chuyện là cách tốt để b
 
 Trong lúc xem, hãy để ý từng chỗ diễn giả dùng một giả định: phần thưởng cho trước, mọi phân phối đều được phép, hai câu chung một prompt. Chỗ nào không còn đúng khi ta huấn luyện một mạng nơ-ron trên số cặp hữu hạn?
 
-Hai bài sau giúp bạn trả lời: [HF3](lesson:hf-objective) nêu đủ điều kiện của lời giải lý tưởng, còn [HF5](lesson:hf-selection) tách loss DPO khỏi chuyện dữ liệu cố định, lặp nhiều vòng hay chọn câu tốt nhất trong $N$ câu.
+Hai bài bạn đã học giúp trả lời: [HF3](lesson:hf-objective) nêu đủ điều kiện của lời giải lý tưởng, còn [HF5](lesson:hf-selection) tách loss DPO khỏi chuyện dữ liệu cố định, lặp nhiều vòng hay chọn câu tốt nhất trong $N$ câu.
 
 [[27 reflist]]
 [[/]]

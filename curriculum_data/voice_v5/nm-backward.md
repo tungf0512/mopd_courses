@@ -19,7 +19,7 @@ Lớp chuẩn hóa chỉ trừ một số rồi chia cho một số. Nhưng hai 
 - Tính tay ví dụ hai đặc trưng với $\varepsilon=0$ và $\varepsilon=3$, thêm hai trường hợp đặc biệt: đầu vào hằng và nhóm chỉ có một phần tử.
 - Tính gradient của $\gamma$ và $\beta$, và cộng chúng qua đúng trục.
 - Phân biệt lượt về của BatchNorm khi train với khi eval.
-.pre NM1 về trục và thống kê; BP1 và BP2 về VJP; B7 và TF3 về Jacobian.
+.pre NM1 về trục và thống kê; BP1 và BP2 về VJP; B7 về Jacobian.
 .next NM3 nối độ lớn của trọng số với bước học; TF3 về vị trí đặt lớp chuẩn hóa; OP2 về weight decay.
 [[/]]
 

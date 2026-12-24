@@ -23,7 +23,7 @@ Mô hình nhận một chồng vector. Token nào đứng trước, token nào �
 - Suy ra vì sao tích của hai vector sinusoidal chỉ phụ thuộc khoảng cách.
 - Phân biệt bias theo khoảng cách, bucket và mask.
 - Tính trọng số ALiBi và giải thích vì sao một token ở xa vẫn có thể thắng.
-.pre F6, F7 và AT1 về attention, LA1 về tích vô hướng và phép quay; TF1 về kiến trúc.
+.pre F6, F7 và AT1 về attention, LA1 về tích vô hướng và phép quay.
 .next PE2 đi sâu vào RoPE; KV3 bàn khi nào cache còn dùng lại được.
 [[/]]
 

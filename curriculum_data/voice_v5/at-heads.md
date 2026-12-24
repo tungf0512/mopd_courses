@@ -19,7 +19,7 @@ Tám người cùng đọc một cuốn sách, mỗi người tìm một chuyệ
 - Đếm trọng số của MHA, MQA, GQA và nói rõ công thức cần điều kiện gì.
 - Viết đúng mask cho một khối token mới nối vào cache, dựa trên vị trí thật trong chuỗi.
 - Đọc tài liệu SDPA và `MultiheadAttention` để biết `True` nghĩa là cho nhìn hay là chặn.
-.pre AT1 và F6 về một hàng attention; TF1 về các loại kiến trúc; SF3 về cách xếp nhiều hội thoại chung một chuỗi.
+.pre AT1 và F6 về một hàng attention. TF1 và SF3 sẽ dùng lại các loại mask ở đây.
 .next AT3 tính attention theo khối; KV1 theo vòng đời của cache; KV2 tính cache nặng bao nhiêu.
 [[/]]
 

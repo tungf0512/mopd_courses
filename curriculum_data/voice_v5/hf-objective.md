@@ -53,7 +53,7 @@ Ta muốn tìm $\pi$ làm $J$ lớn nhất, với điều kiện các xác suấ
 .cap Bắt đầu từ mô hình tham chiếu, nhân xác suất mỗi câu với một hệ số tăng theo reward, rồi chuẩn hóa lại. $\beta$ nhỏ thì hệ số chênh nhau dữ dội.
 [[/]]
 
-Đạo hàm bằng 0 đã đủ để gọi là lớn nhất chưa? Thay $\pi^*$ trở lại, ta viết được $J(\pi)=\beta\log Z-\beta\,\mathrm{KL}(\pi\,\|\,\pi^*)$. Số hạng đầu không phụ thuộc $\pi$, số hạng sau không bao giờ dương và chỉ bằng 0 khi $\pi=\pi^*$. Vậy $\pi^*$ đúng là tốt nhất. DPO cũng xuất phát từ đây, như bạn đã thấy ở [S6](lesson:sys-dpo), rồi thêm mô hình sở thích và dữ liệu cặp. Nhưng công thức gọn không làm hết việc khó: ta vẫn chưa biết $r$ có đúng không, và với LLM thì không thể cộng qua mọi câu để tính $Z$.
+Đạo hàm bằng 0 đã đủ để gọi là lớn nhất chưa? Thay $\pi^*$ trở lại, ta viết được $J(\pi)=\beta\log Z-\beta\,\mathrm{KL}(\pi\,\|\,\pi^*)$. Số hạng đầu không phụ thuộc $\pi$, số hạng sau không bao giờ dương và chỉ bằng 0 khi $\pi=\pi^*$. Vậy $\pi^*$ đúng là tốt nhất. DPO cũng xuất phát từ đây, như bạn sẽ thấy ở [S6](lesson:sys-dpo), rồi thêm mô hình sở thích và dữ liệu cặp. Nhưng công thức gọn không làm hết việc khó: ta vẫn chưa biết $r$ có đúng không, và với LLM thì không thể cộng qua mọi câu để tính $Z$.
 
 ## HF3.3 | Hai câu trả lời, tính tới con số cuối
 

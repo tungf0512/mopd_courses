@@ -18,7 +18,7 @@ Nếu ta thưởng cho mô hình hoàn toàn ngẫu nhiên, hoặc tệ hơn, th
 - Hiểu kết quả Spurious Rewards, và vì sao nó chỉ thấy rõ ở một họ mô hình.
 - Biết khi nào các tín hiệu không cần đáp án, như bỏ phiếu đa số, đáng tin.
 - Dùng một danh sách kiểm tra để xác thực một cải tiến RLVR.
-.pre C1 (giới hạn RLVR), F1 (thống kê), A6 (đánh giá).
+.pre C1 (giới hạn RLVR), F1 (thống kê), VR6 (đánh giá).
 .next D5 (quy trình nghiên cứu), M2.5 (so sánh nhiều lần), B6 (reward hacking).
 [[/]]
 

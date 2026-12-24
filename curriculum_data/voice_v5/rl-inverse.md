@@ -19,7 +19,7 @@ Có người cứ đi làm vòng qua công viên dù đường ấy dài hơn. K
 - Khớp MaxEnt IRL trên bốn con đường và đọc được ý nghĩa của từng trọng số.
 - So sánh behavior cloning, DAgger, GAIL và reward model: mỗi cách cần gì, cho gì.
 - Biết khi nào không nên tin phần thưởng đã học.
-.pre O2 về behavior cloning, HF2 về reward model.
+.pre R1 tới R4. O2 về behavior cloning và HF2 về reward model là hai bài nối tiếp.
 .next R26 về lý thuyết khám phá; W5 về embodied AI.
 [[/]]
 
@@ -84,7 +84,7 @@ Tới đây bạn đã biết khá nhiều cách học từ người hoặc từ
 
 Quay lại người đi làm. Nếu họ đi qua công viên chỉ vì không biết có đường lớn thì sao? IRL vẫn kết luận họ thích công viên. Nó gán mọi thói quen, mệt mỏi và thiếu thông tin cho "sở thích", vì nó giả định người ta chọn gần đúng theo điều mình muốn.
 
-Cái bẫy thứ hai nguy hiểm hơn khi bạn đem phần thưởng ấy đi dùng. Nó chỉ đáng tin quanh vùng có mẫu. Giao cho một agent mạnh tối ưu, agent sẽ tìm tới những nơi chưa ai từng đi, và ở đó phần thưởng chỉ là phép ngoại suy. Bạn đã gặp đúng cái bẫy này với reward model ở [RM4](lesson:rm-overoptimization). Vì vậy, trước khi dùng một phần thưởng đã học để huấn luyện, hãy thử thay đổi môi trường rồi xem hành vi nó dự đoán có còn hợp lý không.
+Cái bẫy thứ hai nguy hiểm hơn khi bạn đem phần thưởng ấy đi dùng. Nó chỉ đáng tin quanh vùng có mẫu. Giao cho một agent mạnh tối ưu, agent sẽ tìm tới những nơi chưa ai từng đi, và ở đó phần thưởng chỉ là phép ngoại suy. Bạn sẽ gặp lại đúng cái bẫy này với reward model ở [RM4](lesson:rm-overoptimization). Vì vậy, trước khi dùng một phần thưởng đã học để huấn luyện, hãy thử thay đổi môi trường rồi xem hành vi nó dự đoán có còn hợp lý không.
 
 ## R25.7 | Kiểm tra bằng cách đổi thế giới
 

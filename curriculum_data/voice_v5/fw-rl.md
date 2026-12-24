@@ -19,7 +19,7 @@ Một cây cột dựng trên xe đẩy, và chương trình của bạn phải 
 - Huấn luyện PPO bằng Stable-Baselines3 để có một mốc đáng tin.
 - Tự viết REINFORCE có baseline.
 .pre R1 tới R4 về nền tảng RL, F3 về ước lượng gradient.
-.next FW3 về framework RL cho LLM, chương 2 về GRPO, W1 tới W4 về world model.
+.next FW3 về framework RL cho LLM, AG2 về dựng môi trường cho agent.
 [[/]]
 
 ## FW2.1 | Gymnasium: một cách nói chuyện chung cho mọi môi trường

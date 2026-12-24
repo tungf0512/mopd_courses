@@ -23,7 +23,7 @@ Trong bảng embedding, token nào không có mặt trong batch thì hàng của
 - Suy gradient của lớp đầu ra và thấy vì sao gần như hàng nào cũng nhận tín hiệu.
 - Phân biệt dùng chung bảng, bỏ qua token đệm, đóng băng tham số và tác động của optimizer.
 - Tính được điều gì xảy ra khi đổi chỗ ID hoặc thêm token, và biết phải lưu gì trong checkpoint.
-.pre B1, B2, B7, TF1, SF1 cùng TK1 và TK2.
+.pre B1, B2, B7, F2 cùng TK1 và TK2.
 .next EM2 hỏi embedding học được hình học gì từ mục tiêu huấn luyện. SF4 về checkpoint của adapter, KD4 về việc khớp token giữa teacher và student.
 [[/]]
 
@@ -86,7 +86,7 @@ Một ghi chú về kích thước trước khi viết mã: nếu trạng thái 
 
 ## EM1.4 | Dùng chung một bảng: hai đường gradient cộng lại
 
-Nhiều mô hình cho $U$ và $E$ là cùng một bảng (weight tying), như [TF1](lesson:tf-architectures) đã nói. Lúc này một hàng nhận gradient từ cả hai đường: đường tra bảng nếu token có trong đầu vào, và đường đầu ra với mọi token. Đó là câu trả lời cho câu hỏi mở bài. **Token vắng mặt trong batch vẫn có thể bị cập nhật**, vì softmax đã chấm nó.
+Nhiều mô hình cho $U$ và $E$ là cùng một bảng (weight tying); [TF1](lesson:tf-architectures) sẽ nhắc lại cách làm này. Lúc này một hàng nhận gradient từ cả hai đường: đường tra bảng nếu token có trong đầu vào, và đường đầu ra với mọi token. Đó là câu trả lời cho câu hỏi mở bài. **Token vắng mặt trong batch vẫn có thể bị cập nhật**, vì softmax đã chấm nó.
 
 "Dùng chung" phải hiểu theo nghĩa đen là một tham số duy nhất. Hai bảng riêng tình cờ có số giống nhau thì chưa phải. Khi lưu, nạp hay sửa kiến trúc, hãy kiểm tra liên kết này còn không.
 

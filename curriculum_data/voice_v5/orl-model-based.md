@@ -19,7 +19,7 @@ Không được chạm vào môi trường thật, ta dựng một bản mô ph�
 - Dùng khoảng cách TV để chặn sai số của giá trị kỳ vọng, và phân biệt một cận thật với một dấu hiệu bất định.
 - Hiểu MOPO và MOReL xây một bài toán bi quan ra sao, và vì sao nhiều mô hình cùng đồng ý vẫn có thể cùng sai.
 - Biết cần ghi lại những gì về rollout, dữ liệu mô phỏng và cách đánh giá.
-.pre O1, O3 và O7 về offline RL; R15 và W1 về mô hình môi trường và lập kế hoạch.
+.pre O1, O3 và O7 về offline RL; R15 về mô hình môi trường và lập kế hoạch. W1 mở tiếp chủ đề này.
 .next O9 học policy bằng mô hình chuỗi. O1 và R14 bàn tiếp cách chọn policy và chuyển từ offline sang online.
 [[/]]
 

@@ -23,7 +23,7 @@ Có một nhóm nhỏ phân phối cứ gặp đi gặp lại, từ câu hỏi p
 - Dùng $1-e^{-kp}$ để nhẩm nhanh pass@k cho bài khó.
 - Hiểu cặp liên hợp Beta–Binomial và dùng nó để ước lượng tỉ lệ đúng từ ít mẫu.
 - Nối Categorical, Multinomial và Dirichlet với việc mô hình chọn token.
-.pre F1 (phân phối, kỳ vọng), C1 (pass@k).
+.pre F1 (phân phối, kỳ vọng) và ST2. C1 sẽ dùng lại phần này cho pass@k.
 .next M2 (bất đẳng thức), A1 (ước lượng tỉ lệ đúng), C1.5 (ước lượng pass@k không thiên lệch).
 [[/]]
 

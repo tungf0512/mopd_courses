@@ -18,7 +18,7 @@ Hãy thay một expert chưa được chọn bằng một expert giỏi hơn nhi
 - Tính gradient theo điểm số của router với hai cách chuẩn hóa trọng số.
 - Giải thích vì sao khi chỉ chọn một expert, router cần thêm một hệ số softmax mới học được.
 - Nhận ra router đang sụp khi nhìn biểu đồ tải.
-.pre MX1 về gate, R5 về thăm dò trong bandit.
+.pre MX1 về gate, F3 về gradient. R5 sẽ gặp lại chuyện thăm dò trong bài toán bandit.
 .next MX3 về cân bằng tải, MX5 về những lựa chọn mong manh khi làm RL.
 [[/]]
 
@@ -52,7 +52,7 @@ Ta thử cả hai cách trên ví dụ bốn expert, với đầu ra của chún
 
 Nhìn vậy dễ tưởng vấn đề đã xong. Nhưng hãy hỏi tín hiệu ấy đến từ đâu. Nó chỉ đến từ mẫu số chung của softmax: tăng điểm của người ngoài nhóm thì phần của người trong nhóm bị co lại. Đầu ra 3 của expert số 3 không hề xuất hiện trong phép tính, và nếu nó là 30 thì con số $-0{,}0498$ cũng không đổi. Router biết được "những người đang chọn làm tốt hay chưa", nhưng không biết "người kia có làm tốt hơn không".
 
-Bạn đã gặp hoàn cảnh này ở bài [bandit](lesson:rl-bandits): ta chỉ thấy kết quả của cánh tay đã kéo. Muốn biết các cánh tay khác thì phải kéo thử.
+Học tăng cường gọi hoàn cảnh này là [bandit](lesson:rl-bandits), như người đứng trước nhiều máy đánh bạc: ta chỉ thấy kết quả của cánh tay đã kéo. Muốn biết các cánh tay khác thì phải kéo thử.
 
 ## MX2.4 | Thêm chút ngẫu nhiên để thử người mới
 

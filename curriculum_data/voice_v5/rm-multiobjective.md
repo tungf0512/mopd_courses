@@ -19,7 +19,7 @@ Một câu trả lời rất dễ hiểu nhưng có chỗ sai. Câu kia chính x
 - Suy ngưỡng trọng số khiến lựa chọn đổi chiều, và thấy đổi đơn vị cũng làm được y như vậy.
 - Xử lý nhãn bị thiếu cho đúng, và phân biệt nó với chuyện mọi người bất đồng.
 - Biết khi nào cần một ràng buộc thật sự thay vì một khoản phạt cộng vào điểm.
-.pre HF1 và HF2; RM1 và RM3; KT1 về nhãn đạt / không đạt.
+.pre HF1 và HF2; RM1 và RM3. KT1 sẽ dùng nhãn đạt / không đạt để học thẳng.
 .next RM6 về chấm cả bài hay chấm từng bước; HF7 về đánh giá theo nhóm và đánh giá trọn quy trình.
 [[/]]
 

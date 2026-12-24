@@ -202,11 +202,11 @@
   },
   "rsi-audit": {
    "from": ["rsi-foundations", "g6-sampler"],
-   "to": "df-transport",
+   "to": "n-diff",
    "role": "Kiểm tra câu nói hệ thống ngày càng giỏi tự cải tiến",
    "start": "SI1 hứa sẽ quay lại hai tuyên bố hay bị trộn: sản phẩm tốt hơn, và người cải tiến giỏi hơn. Đây là lúc trả nợ. Dụng cụ bạn cần thì đã có từ A2, là so sánh có kiểm soát: hai bên cùng điểm xuất phát, cùng ngân sách, chỉ khác đúng thứ đang muốn đo.",
    "recall": {"q": "Theo A2, hai phương pháp được số lượt chạy khác nhau thì kết luận nào phải dừng lại?", "a": "Kết luận rằng phương pháp thắng là tốt hơn, vì phần hơn có thể do được chạy nhiều hơn. SI7.2 dựng bốn ô để tách riêng từng phần."},
-   "end": "Chương RSI dừng ở một thói quen: hỏi xem ai giỏi lên, và nhờ đâu. Từ bài tới ta đổi hẳn khung cảnh. Bạn có một đám cát hình quả chuông và một bản chỉ dẫn phát chung cho mọi hạt. Làm sao để cát tự xếp thành hình bạn muốn?"
+   "end": "Chương RSI dừng ở một thói quen: hỏi xem ai giỏi lên, và nhờ đâu. Từ bài tới ta đổi hẳn khung cảnh. Làm sao từ một màn hình nhiễu trắng xóa lại hiện ra được một bức ảnh? N4 dạy một mạng nhỏ gỡ nhiễu từng chút một."
   },
   "df-transport": {
    "from": ["pb-density", "n-diff"],
@@ -330,10 +330,10 @@
   }
  },
  "chapters": {
+  "n-diff": "Làm sao đi từ nhiễu về dữ liệu? N4 cho bạn chạy thử trước: dạy một mạng nhỏ gỡ nhiễu, rồi tìm cách đi nhanh hơn. Chín bài DF quay về gốc với những ví dụ một chiều đủ nhỏ để tính bằng tay, từ khử nhiễu, score, ODE và SDE tới flow matching. Mấy bài cuối gặp lại người quen: distillation với reverse KL, rồi GRPO cho mô hình ảnh.",
   "g6-difficulty": "Tới đây bạn đã có đủ thuật toán. Giai đoạn 6 quay sang những thứ quanh thuật toán: đưa đề nào cho mô hình, token nào đáng học, khen ai trong một lời giải dài. Nửa sau cho mô hình cầm công cụ để thành agent, rồi học cách đo xem nó có đáng tin không.",
   "ag-pomdp": "Agent làm việc qua hàng chục lượt, trong một thế giới nó không nhìn thấy hết. Chương này dựng việc huấn luyện một agent như vậy từ đầu: viết đúng bài toán, tạo môi trường, che loss, chia công, chạy nhanh. Song song với đó là một cuộc rượt đuổi, vì chỗ nào bộ chấm hở thì agent sẽ chui vào chỗ ấy.",
   "rsi-foundations": "Điều gì xảy ra khi hệ thống quay lại cải tiến chính nó? Chương này gạt phần giật gân sang một bên và làm phép tính. Ta xem vòng tự học, tự ra đề, tự sửa mã chạy được tới đâu, hỏng ở đâu. Bài cuối cho bạn cách kiểm tra một tuyên bố về tự cải tiến.",
-  "df-transport": "Một đám cát, một bản chỉ dẫn, và câu hỏi làm sao cát tự xếp thành hình. Cả chương dùng những ví dụ một chiều đủ nhỏ để tính bằng tay, đi từ khử nhiễu, score, ODE và SDE tới flow matching. Mấy bài cuối gặp lại người quen: distillation với reverse KL, rồi GRPO cho mô hình ảnh.",
-  "g7-diffusion": "Mọi mô hình ngôn ngữ trong khóa tới giờ đều viết từ trái sang phải. Chương cuối thử bỏ quy tắc ấy: che cả câu rồi mở dần, nhiều chữ một lúc, theo thứ tự tùy ý. Ta xem tự do đó cho gì, lấy đi gì, và khép lại bằng một dự án nghiên cứu của chính bạn."
+  "g7-diffusion": "Mọi mô hình ngôn ngữ trong khóa tới giờ đều viết từ trái sang phải. Chương này thử bỏ quy tắc ấy: che cả câu rồi mở dần, nhiều chữ một lúc, theo thứ tự tùy ý. Ta xem tự do đó cho gì, lấy đi gì, và khép lại bằng một dự án nghiên cứu của chính bạn."
  }
 }

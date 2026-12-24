@@ -19,7 +19,7 @@ Một reward model chỉ chấm sai 1% câu trả lời. Bạn cho nó chọn c�
 - Phân biệt ba thứ: đoán đúng cặp, có câu đúng trong $N$ câu, và câu được chọn có tốt không.
 - Chứng minh câu được chọn kém câu tốt nhất không quá $2\delta$ khi mọi sai số chấm đều dưới $\delta$.
 - Nêu được giới hạn của KL, của ensemble, của điểm thận trọng, và của việc chỉnh đi chỉnh lại trên cùng một tập test.
-.pre B6, HF5, HF7 và RM3; R14 về phân phối dùng để đánh giá.
+.pre B6 và RM3; R14 về phân phối dùng để đánh giá. HF5 và HF7 sẽ bàn cách chọn câu và cách đánh giá.
 .next RM5 về nhiều tiêu chí và ràng buộc; VR6 về đánh giá trong bài tổng kết.
 [[/]]
 

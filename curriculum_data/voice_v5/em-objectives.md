@@ -19,7 +19,7 @@ Embedding học được gì?
 - Suy điểm số tối ưu của negative sampling và thấy phân phối mẫu âm nằm ngay trong đó.
 - Tạo ví dụ mà tích vô hướng và cosine xếp hạng ngược nhau, rồi giải thích vì sao.
 - Chỉ ra vì sao hai bộ embedding rất khác nhau vẫn cho cùng dự đoán.
-.pre EM1, B1, F2, B7 và cross-entropy ở SF1.
+.pre EM1, B1, B7 và cross-entropy ở F2.
 .next EM3 gộp vector thành embedding của câu và dùng cho tìm kiếm. TF1 cho thấy biểu diễn thay đổi theo ngữ cảnh.
 [[/]]
 

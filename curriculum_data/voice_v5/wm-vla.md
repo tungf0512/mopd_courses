@@ -19,7 +19,7 @@ Robot nghe lời: mô hình VLA
 - Kiểm tra đơn vị, hệ tọa độ, chuẩn hóa, và tính được khoảng thời gian robot chạy mà không nhìn lại.
 - Giải thích vì sao lấy trung bình hai cách làm đúng có thể ra một cách làm sai.
 - Thiết kế cách lấy mẫu từ nhiều robot, cách đánh giá trong vòng kín và cách so chi phí với chất lượng.
-.pre O2 và O6 về bắt chước và trọng số dữ liệu; N4 về policy sinh; W1 về mô hình môi trường; SF2 về phần nào của chuỗi được giám sát.
+.pre O2 và O6 về bắt chước và trọng số dữ liệu; W1 về mô hình môi trường; SF2 về phần nào của chuỗi được giám sát. N4 sẽ dạy diffusion từ đầu.
 .next W6 về kiểm tra quy luật vật lý; R17 về chi phí và ràng buộc; A5 về ranh giới giữa agent và môi trường.
 [[/]]
 

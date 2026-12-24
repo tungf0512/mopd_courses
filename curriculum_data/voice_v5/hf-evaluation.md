@@ -19,7 +19,7 @@
 - Tính tỉ lệ thắng theo ba cách xử lý câu hòa, trung bình micro và macro, và khoảng giá trị khi có nhãn bị thiếu.
 - Xem một judge hay nhầm làm mờ khác biệt ra sao, và tính cận trên của tỉ lệ lỗi khi chưa thấy lỗi nào.
 - Tách các nguồn dao động, tách bước chọn mô hình khỏi bước xác nhận, và báo cả đánh đổi, chi phí lẫn lỗi.
-.pre HF1 đến HF6; PB2 và MC1 về lấy mẫu và độ bất định; MR9, SY1, SY2 về đánh giá và chọn lọc.
+.pre HF1 đến HF6; PB2, MC1 và ST2 về lấy mẫu và độ bất định. MR9, SY1 và SY2 sẽ đi sâu hơn.
 .next MR10 về báo cáo dự án; VR6 về đánh giá có thể kiểm chứng; RM3 và RM4 về hiệu chỉnh bộ chấm và quyết định dưới áp lực tối ưu.
 [[/]]
 

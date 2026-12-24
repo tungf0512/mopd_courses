@@ -18,7 +18,7 @@ Một mô hình có 671 tỉ tham số nhưng mỗi token chỉ dùng 37 tỉ. N
 - Đếm số cách phối hợp khi dùng ít expert to và khi dùng nhiều expert nhỏ.
 - Tính số expert bị đánh thức theo kích thước batch.
 - Chọn cách so sánh công bằng giữa MoE và mô hình dày.
-.pre MX3 về tải, S5 về mở rộng nhiều máy.
+.pre MX3 về tải, S1 về cách đếm FLOP và byte. S5 bàn tiếp về chi phí ở cỡ lớn.
 .next MX5 về MoE trong RL, KD2 nếu dùng MoE làm teacher.
 [[/]]
 

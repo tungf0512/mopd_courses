@@ -19,7 +19,7 @@ Người chấm chỉ nói "câu này hơn câu kia". Làm sao từ đó ra đư
 - Chỉ ra phần nào của điểm số được dữ liệu xác định, phần nào thì không.
 - Tính xem nhãn bị lật ngẫu nhiên làm tỉ lệ quan sát thay đổi thế nào, và khi nào mô hình nhiễu ấy không áp dụng được.
 - Đánh giá độ tin cậy của xác suất, rồi kiểm tra lại khi điểm được dùng để chọn câu trả lời.
-.pre HF1 về dữ liệu; F2 và B7 về likelihood và đạo hàm; có thể đọc song song RM1 và RM2.
+.pre HF1 về dữ liệu; F2 và B7 về likelihood và đạo hàm. RM1 và RM2 đi sâu ngay sau bài này.
 .next HF3 và HF4 đưa reward vào mục tiêu và bước cập nhật; RM3 và RM4 đi sâu vào độ tin cậy và áp lực tối ưu; HF7 về đánh giá.
 [[/]]
 

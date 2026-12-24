@@ -22,7 +22,7 @@ Bạn đã gặp rất nhiều cái tên: PPO, GRPO, DPO, OPD, MOPD. Nếu sáng
 - Suy ra khoảng cách tới tối ưu của bài toán reward trừ KL, và biết nó ngừng đúng ở đâu.
 - Phân biệt điểm số đẹp, bằng chứng giữ được kỹ năng cũ, và bằng chứng tương đương.
 - Ghi lại quá trình lựa chọn để kết luận không vượt quá những gì đã đo.
-.pre Chương 1–10; MR2–MR5, MR8, MR9, CS1, CS2 và NE1.
+.pre Chương 1–10; CS1, CS2 và NE1. Loạt bài MR ngay sau đó mở từng câu hỏi còn bỏ ngỏ.
 .next SY1 về bằng chứng giữ kỹ năng; SY2 về đánh giá sau khi lựa chọn; MR10 và D5 cho capstone.
 [[/]]
 

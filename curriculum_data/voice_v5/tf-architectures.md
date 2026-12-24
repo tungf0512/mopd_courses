@@ -23,13 +23,13 @@ BERT, GPT và mô hình dịch máy đầu tiên đều là Transformer, vậy m
 - Nói được mask của encoder, causal decoder và encoder–decoder khác nhau thế nào.
 - Giải thích vì sao ma trận điểm của cross-attention là hình chữ nhật, và bản dịch được sinh ra với điều kiện gì.
 - Chỉ ra hai đường gradient về bảng embedding dùng chung, và phân biệt mask attention với mask loss.
-.pre F6, F7 và F8 về attention, khối Transformer và GPT; B1 và B2 về ma trận và tokenizer.
+.pre F6 và F7 về attention và khối Transformer; B1 và B2 về ma trận và tokenizer. F8 ngay sau chương này nói về cách huấn luyện.
 .next TF2 đi ngược qua attention để tính gradient; TF3 bàn về hình học của một khối; SF1 bàn về likelihood khi học có giám sát.
 [[/]]
 
 ## TF1.1 | Đi theo một token từ đầu vào tới đầu ra
 
-Bạn đã có attention ở [F6](lesson:g1-attn), một khối ở [F7](lesson:g1-block) và một GPT nhỏ ở [N5](lesson:n-llm). Nhưng GPT chỉ là một thành viên trong họ. Trước khi so các thành viên với nhau, ta đi hết con đường mà chúng có chung.
+Bạn đã có attention ở [F6](lesson:g1-attn) và một khối ở [F7](lesson:g1-block). Xếp các khối ấy chồng lên nhau là ra một GPT, thứ bạn sẽ tự xây ở [N5](lesson:n-llm). Nhưng GPT chỉ là một thành viên trong họ. Trước khi so các thành viên với nhau, ta đi hết con đường mà chúng có chung.
 
 Đầu vào là $B$ chuỗi, mỗi chuỗi $T$ token. Từ vựng có $V$ token, và mô hình có độ rộng $D$. Con đường gồm bốn chặng:
 

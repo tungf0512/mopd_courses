@@ -19,7 +19,7 @@ Người thì chọn câu hay hơn, người thì xếp hạng cả ba câu, ng�
 - Tính ra bằng số rằng xác suất cả thứ hạng khác tích xác suất các cặp.
 - Phân biệt nhãn mềm $0{,}5$ với một kết quả "hòa" thật sự.
 - Ghi rõ trọng số theo prompt và theo cặp, giả định khi dùng điểm 1–5, và cách chia nhóm dữ liệu.
-.pre HF1 và HF2; DP5 về nhãn mềm, nhiễu và sở thích vòng tròn.
+.pre HF1 và HF2. DP5 sẽ gặp lại nhãn mềm, nhiễu và sở thích vòng tròn.
 .next RM3 về đánh giá dự đoán xác suất; RM5 về nhiều tiêu chí và nhiều nhóm người dùng.
 [[/]]
 

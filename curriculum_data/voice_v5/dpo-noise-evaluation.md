@@ -20,7 +20,7 @@ Bốn người chấm cùng một cặp câu trả lời: ba người chọn A, 
 - Nhận ra khi sở thích đi thành vòng tròn, không thang điểm nào khớp được.
 - Đọc đúng chỉ số độ chính xác khi có ca hòa, và dựng đánh giá ba tầng.
 .pre HF1, HF2 và HF7 về nhãn, mô hình Bradley–Terry và đánh giá; DP1, DP2, DP4; xác suất cơ bản và loss logistic.
-.next S6 điểm qua các biến thể của DPO; HF7 có bài tổng kết về đánh giá; FW3 đọc mã nguồn để đối chiếu cấu hình.
+.next S6 điểm qua các biến thể của DPO; PO2 về judge bị lệch; FW3 đọc mã nguồn để đối chiếu cấu hình.
 [[/]]
 
 ## DP5.1 | Một nhãn là một lần quan sát

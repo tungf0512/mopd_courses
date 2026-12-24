@@ -18,7 +18,7 @@ Bạn có 8 GPU mà mã của bạn mới dùng một. Có hai cách để cả 
 - Hiểu rank, local rank, world size và lệnh `torchrun`.
 - Dùng DDP khi mô hình vừa một GPU.
 - Dùng FSDP2 để chia trạng thái mô hình và ước lượng bộ nhớ mỗi GPU.
-.pre P2–P3, S1 (16 byte mỗi tham số), G0 (NCCL).
+.pre P2–P3, F4 về bộ nhớ của Adam, G0 (NCCL). S1 sẽ đếm lại 16 byte mỗi tham số thật kỹ.
 .next S4 (bản đồ song song hóa), FW3 (`accelerate launch`), D5.4.
 [[/]]
 

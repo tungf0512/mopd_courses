@@ -19,7 +19,7 @@ Bốn bài qua ta sửa policy, sửa critic, sửa cả kiến trúc mạng. C�
 - Hiểu vì sao ưu tiên theo advantage thật thì cải thiện được hành vi, còn ưu tiên theo điểm ước lượng thì chưa chắc.
 - Biết vì sao ODPR dùng dữ liệu ưu tiên cho policy nhưng vẫn dùng dữ liệu đều cho critic.
 - Tính số mẫu hiệu dụng và để ý đơn vị lấy mẫu.
-.pre O1–O4; F1/MT2/PG5 về kỳ vọng, hiệu chỉnh importance và cách lấy trung bình.
+.pre O1–O4; F1 và MT2 về kỳ vọng, hiệu chỉnh importance và cách lấy trung bình.
 .next O7–O9; TM2/A2 về chọn dữ liệu và curriculum, MR9 về đánh giá độc lập.
 [[/]]
 

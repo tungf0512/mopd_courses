@@ -23,7 +23,7 @@ Bộ lọc thư rác và một LLM nghìn tỉ tham số có gì chung? Tháo ra
 - Tự cài hồi quy tuyến tính và hồi quy logistic bằng tensor trên GPU.
 - Đánh giá mô hình bằng accuracy, precision, recall và F1, và biết khi nào accuracy đánh lừa mình.
 .pre P1 và P2 để quen với tensor và vòng lặp huấn luyện; F2.5 về ước lượng hợp lý cực đại (MLE).
-.next N2 về deep learning, F4 về tối ưu, B3 về khả năng tổng quát hóa.
+.next N2 về deep learning, B3 về khả năng tổng quát hóa, CL1 về học khi không có nhãn.
 [[/]]
 
 Thử viết một chương trình lọc thư rác theo cách thông thường. Bạn sẽ gõ: nếu thư có chữ "trúng thưởng" thì chặn, nếu có quá nhiều dấu chấm than thì chặn, và cứ thế thêm hàng trăm điều kiện. Kẻ gửi rác đổi vài chữ là bạn phải viết lại.

@@ -475,14 +475,14 @@
   },
   "wm-physlaw": {
    "from": ["wm-intro", "b-general"],
-   "to": "hf-data",
+   "to": "b-reward",
    "role": "Thiết kế phép thử cho câu hỏi mô hình hiểu không",
    "start": "W1 khép lại bằng một lời dặn: đoán giỏi, đúng vật lý và điều khiển tốt là ba phép đo khác nhau. Bài này lấy phép đo ở giữa ra làm cho kỹ. Câu hỏi học thật hay học thuộc của B3 cũng trở lại, có thêm một lợi thế lớn: ta tự dựng thế giới nên biết trước đáp án của mọi câu hỏi.",
    "recall": {
     "q": "Mô hình đạt điểm cao trên dữ liệu kiểm tra sinh ra cùng kiểu với dữ liệu huấn luyện. Điều đó đủ kết luận nó nắm quy luật chưa?",
     "a": "Chưa, vì người nhớ ví dụ gần nhất cũng đạt điểm cao ở đó. Phải hỏi ngoài miền đã học, như ví dụ hai học sinh trong bài."
    },
-   "end": "Bạn thiết kế được một phép thử công bằng, đổi mỗi lần một thứ và biết cây thước của mình nhiễu tới đâu. Với vật lý thì có đáp án đúng để so. Với một câu trả lời hay hoặc dở thì phải hỏi người, và HF1 bắt đầu từ cách hỏi."
+   "end": "Bạn thiết kế được một phép thử công bằng, đổi mỗi lần một thứ và biết cây thước của mình nhiễu tới đâu. Với vật lý thì có đáp án đúng để so. Với một câu trả lời hay hoặc dở thì phải dựng ra người chấm, mà người chấm có thể bị qua mặt. B6 cho bạn xem chuyện ấy."
   }
  },
  "chapters": {

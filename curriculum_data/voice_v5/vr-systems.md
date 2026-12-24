@@ -19,7 +19,7 @@ Một nhóm bốn câu trả lời toàn sai chẳng dạy được gì, nên ta
 - Xếp bốn thay đổi của DAPO theo chỗ chúng tác động, thay vì học thuộc như một công thức bắt buộc.
 - Tính hai cách lấy trung bình loss, và xử lý có chủ đích các câu bị cắt cùng mặt nạ.
 - Lập bảng theo dõi và quy tắc dừng khi phải sinh lại quá nhiều hoặc bộ chấm gặp lỗi.
-.pre VR4; A1 và A2 về độ khó và cách chọn đề; U3 về độ lệch giữa lúc sinh và lúc học.
+.pre VR4, TM1 về độ lệch giữa lúc sinh và lúc học. A1 và A2 sẽ bàn về độ khó và cách chọn đề, U3 về hai engine.
 .next VR6 về đánh giá độc lập; FW3 đọc một bản cài đặt cụ thể.
 [[/]]
 

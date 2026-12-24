@@ -19,7 +19,7 @@ Bạn đang đi trong sương mù và chỉ cảm nhận được độ dốc d�
 - Phân biệt "cong lên tại một điểm" với "lồi trên cả miền" và "lồi mạnh".
 - Tính bước an toàn cho hàm bậc hai và thấy cách đổi tọa độ làm đường đi thay đổi.
 - Giải một bài tối ưu có ràng buộc bằng hướng được phép đi và nhân tử Lagrange.
-.pre B7, LA1 và LA3, CA1. Đọc F4 để biết các bài toán này nằm ở đâu trong optimizer.
+.pre B7, LA1 và LA3, CA1. F4 sẽ dùng lại các ý này khi nói về optimizer.
 .next F4 về bước đi và preconditioning, SF4 về cách tham số hóa, nhánh RM về ràng buộc khi có nhiều mục tiêu.
 [[/]]
 

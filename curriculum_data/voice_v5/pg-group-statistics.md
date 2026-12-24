@@ -19,13 +19,13 @@ GRPO không cần critic. Nó cho mô hình trả lời một câu hỏi nhiều
 - Giải thích hệ số $(G-1)/G$ khi mỗi câu có mặt trong trung bình của chính nó, và cách leave-one-out bù lại.
 - Liệt kê nhóm $G=2$ để thấy chuẩn hóa làm gradient đổi hướng.
 - Xử lý nhóm toàn điểm bằng nhau, nhóm một câu, các kiểu tính độ lệch chuẩn, và chi phí để có được một nhóm có câu đúng lẫn câu sai.
-.pre R3 và R4; bài giới thiệu GRPO; VR4 đã so RLOO với GRPO.
+.pre R3 và R4; PG1 và PG2. Bài 2 sẽ ghép phần này vào GRPO, VR4 so nó với RLOO.
 .next U1 về Dr. GRPO; PG5 về trọng số theo độ dài và theo prompt; VR5 về lọc prompt.
 [[/]]
 
 ## PG3.1 | Đúng về trung bình, còn nhiễu thì sao?
 
-Để biết một câu trả lời tốt hay dở, PPO hỏi critic, còn GRPO hỏi những câu trả lời khác cho cùng câu hỏi đó. [VR4](lesson:vr-estimators) đã cho thấy RLOO và phép trừ trung bình nhóm liên hệ với nhau ra sao, [U1](lesson:u-drgrpo) nói về ảnh hưởng của độ lệch chuẩn và độ dài. Hôm nay ta đi thêm ba bước: đo xem baseline làm giảm nhiễu tới đâu, liệt kê hết một nhóm nhỏ để thấy hướng gradient bị bẻ, và hỏi xem một nhóm cho gradient bằng 0 có phải là nhóm vô dụng không.
+Để biết một câu trả lời tốt hay dở, PPO hỏi critic, còn GRPO hỏi những câu trả lời khác cho cùng câu hỏi đó. [VR4](lesson:vr-estimators) sẽ cho thấy RLOO và phép trừ trung bình nhóm liên hệ với nhau ra sao, [U1](lesson:u-drgrpo) sẽ nói về ảnh hưởng của độ lệch chuẩn và độ dài. Hôm nay ta đi thêm ba bước: đo xem baseline làm giảm nhiễu tới đâu, liệt kê hết một nhóm nhỏ để thấy hướng gradient bị bẻ, và hỏi xem một nhóm cho gradient bằng 0 có phải là nhóm vô dụng không.
 
 Giữ cố định một prompt $x$. Mô hình sinh câu $y$ từ $\pi_\theta$ và nhận reward $R(y)$. Gọi $s(y)=\nabla_\theta\log\pi_\theta(y\mid x)$ là hướng làm câu $y$ dễ xảy ra hơn. Vì tổng xác suất luôn bằng 1, trung bình của $s$ bằng 0. Do đó trừ một hằng số $b$ khỏi reward không làm đổi gradient kỳ vọng: $\mathbb E[(R-b)s]=\mathbb E[Rs]$. Điều kiện là $b$ không phụ thuộc câu $y$ đang xét. Đẳng thức này chỉ nói về trung bình. Nó chưa hứa rằng nhiễu sẽ giảm, và một baseline được tính từ chính batch đó có thể đã "nhìn thấy" $y$.
 

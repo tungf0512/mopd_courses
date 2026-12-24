@@ -8,7 +8,7 @@ import pytest
 from course_paths import REPO_ROOT
 from enrichment_v5 import scene_names
 from journey_tool import CHECK, text
-from journey_v5 import bridges, names, playgrounds
+from journey_v5 import bridges, names, order, playgrounds
 
 BASE = [p.stem for p in (REPO_ROOT / 'curriculum_data/voice_v5').glob('*.md')]
 
@@ -59,6 +59,19 @@ def test_bridges_follow_the_course(page):
       return failures;
     }""")
     assert result == []
+
+
+def test_foundations_come_first(page):
+    """The menu follows order.txt, and no lesson continues from one that is still ahead."""
+    menu = [key for ids, _ in order() for key in ids]
+    shown = page.evaluate("LESSONS.map(l => l.hero || l.glossary ? null : l.id)")
+    assert shown == [None, *menu, None]
+    at = {key: i for i, key in enumerate(menu)}
+    lessons, _ = bridges()
+    assert [(old, new) for new, item in lessons.items() for old in item['from'] if at[old] > at[new]] == []
+    path = ['foundations', 'b-linalg', 'b-calculus', 'g1-prob', 'g1-optim', 'n-dl', 'b-token', 'g1-attn', 'g1-block', 'g1-sampling',
+            'lm-corpus', 'b-sft', 'rl-basics', 'hf-data', 'dpo-objective', 'grpo', 'opd', 'mopd', 'vr-foundations', 'ag-pomdp', 'g7-diffusion', 'summary']
+    assert path == sorted(path, key=at.get)
 
 
 def test_playgrounds_can_be_won_and_never_break(page):

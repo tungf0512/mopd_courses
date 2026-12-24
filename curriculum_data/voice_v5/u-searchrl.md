@@ -19,7 +19,7 @@ Bạn thưởng cho agent khi nó tìm được tài liệu. Vài bước sau re
 - Viết và giải thích reward $F_\beta$ với $\beta=4$, mức sàn $-0{,}2$ và thưởng trajectory recall; phân biệt thưởng cho **kết quả** với thưởng cho **hoạt động**.
 - Đọc các thí nghiệm về learning rate, batch size và quy mô; nhận ra reward hacking và entropy collapse qua con số.
 - Giải thích vì sao lỗi định dạng tự lan rộng khi bộ đọc quá dễ tính, và vì sao kết quả của việc phạt lỗi ấy khiến tác giả ngạc nhiên.
-.pre Chương 2 (GRPO), U1 (Dr. GRPO), A5 (agent), N1 (precision, recall, F1), U8.3 (lấy trung bình nhóm làm mốc), B6 (kẽ hở của reward).
+.pre Chương 2 (GRPO), U1 (Dr. GRPO), N1 (precision, recall, F1), U8.3 (lấy trung bình nhóm làm mốc), B6 (kẽ hở của reward).
 .next U19 (tổng hợp) và FW3 (tự chạy GRPO bằng TRL).
 [[/]]
 

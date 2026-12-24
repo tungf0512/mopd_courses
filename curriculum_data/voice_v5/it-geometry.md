@@ -18,7 +18,7 @@ Xác suất đi từ 0,50 lên 0,51, và một xác suất khác đi từ 0,01 l
 - Dùng độ dài Fisher để so hai thay đổi xác suất.
 - Nối hai cách trộn teacher với hai chiều của KL.
 - Tách phần lỗi do họ mô hình khỏi phần lỗi do huấn luyện chưa xong.
-.pre IT4 về KL, KD3 về trộn teacher.
+.pre IT4 về KL. KD3 sẽ dùng lại khi trộn nhiều teacher.
 .next KL2 về trust region.
 [[/]]
 
@@ -44,7 +44,7 @@ Có thước rồi, giờ ta thử đi từ điểm này tới điểm kia. Lấ
 - **Cộng xác suất** (đường m). Điểm giữa là $(0{,}455;\,0{,}090;\,0{,}455)$. Ý kiến của cả hai teacher đều còn, mỗi bên một nửa.
 - **Cộng log-xác suất rồi chuẩn hóa** (đường e). Điểm giữa là $(0{,}339;\,0{,}322;\,0{,}339)$. Token 2 vốn chẳng ai thích nhất, vậy mà tăng hơn ba lần, vì cũng chẳng ai ghét nó.
 
-Cả hai đều thẳng, mỗi đường thẳng trong một hệ tọa độ. Đây chính là hai cách trộn teacher bạn đã gặp ở [KD3](lesson:kd-mixtures). Hình học thông tin giải thích vì sao lại là hai cách này: mỗi chiều của KL sinh ra một cách.
+Cả hai đều thẳng, mỗi đường thẳng trong một hệ tọa độ. Đây chính là hai cách trộn teacher bạn sẽ gặp ở [KD3](lesson:kd-mixtures). Hình học thông tin giải thích vì sao lại là hai cách này: mỗi chiều của KL sinh ra một cách.
 
 Lab kiểm tra bằng cách quét lưới, thử mọi student có thể rồi giữ lại người tốt nhất cho cả hai teacher. Nếu cộng hai forward KL, người thắng là $(0{,}455;\,0{,}090;\,0{,}455)$, đúng điểm giữa đường m. Nếu cộng hai reverse KL, người thắng là $(0{,}34;\,0{,}32;\,0{,}34)$, đúng điểm giữa đường e trong độ mịn của lưới. Vậy khi chọn chiều KL, bạn đã chọn luôn cách lấy trung bình, dù có viết nó ra hay không.
 

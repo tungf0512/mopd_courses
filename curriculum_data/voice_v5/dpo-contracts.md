@@ -19,7 +19,7 @@ Loss DPO chỉ cần bốn con số cho mỗi cặp câu trả lời. Nghe thậ
 - Tính margin của cặp từ xác suất từng token, và thấy vì sao cộng khác với lấy trung bình.
 - Phát hiện khi nhãn không còn khớp với câu, do bị cắt ngắn hoặc do hai prompt được ghép khác nhau.
 - Mô tả mô hình tham chiếu qua adapter và cache, và nói rõ điều gì mới chỉ được đọc trong mã, điều gì đã chạy thật.
-.pre DP1 và DP2 về loss và gradient của DPO; B2 về token; KD4 về cách dịch chuỗi token, `eval` và `no_grad`.
+.pre DP1 và DP2 về loss và gradient của DPO; B2 về token; SF2 về mặt nạ và cách dịch chuỗi token.
 .next S6 có lab GPU và ghi rõ phạm vi của nó; FW3 đọc mã nguồn; DP5 bàn về các nhánh loss và chỉ số.
 [[/]]
 
@@ -27,7 +27,7 @@ Loss DPO chỉ cần bốn con số cho mỗi cặp câu trả lời. Nghe thậ
 
 Với mỗi cặp, DPO chấm câu được chọn và câu bị loại, mỗi câu hai lần: một lần bởi mô hình đang học, một lần bởi mô hình tham chiếu. Bạn có thể ném bốn tensor cùng kích thước vào hàm loss và nó chạy ngay, không một lời phàn nàn. Nhưng kích thước khớp nhau không có nghĩa là nội dung khớp nhau.
 
-Bốn con số ấy chỉ so được khi chúng dùng cùng một prompt, cùng những câu trả lời và cùng cách tính. [KD4](lesson:kd-contracts) đã giải thích cách ghép logit với token kế tiếp; ở đây ta áp dụng điều đó cho một cặp DPO.
+Bốn con số ấy chỉ so được khi chúng dùng cùng một prompt, cùng những câu trả lời và cùng cách tính. [KD4](lesson:kd-contracts) sẽ quay lại cách ghép logit với token kế tiếp khi có thêm teacher; ở đây ta áp dụng điều đó cho một cặp DPO.
 
 Thống nhất tên gọi trước đã. Prompt $x$ là chuỗi mô hình **thật sự nhận được**, sau khi đoạn chat đã đi qua template. $A$ và $B$ là hai câu trả lời được so với nhau dưới cùng $x$ đó. "Được chọn" là nhãn sở thích của người chấm. Câu được chọn vẫn có thể sai, và câu bị loại vẫn có thể là một câu trả lời dùng được.
 

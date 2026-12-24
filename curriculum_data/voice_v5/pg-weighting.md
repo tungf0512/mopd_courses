@@ -19,7 +19,7 @@ Hai câu trả lời, một câu 1 token, một câu 3 token. Loss trung bình c
 - Suy ra vì sao chia cho độ dài thật làm baseline hết vô hại.
 - Thấy prompt nào nặng hơn khi số câu trả lời $G$ mỗi prompt khác nhau, và vì sao phải tính thống kê nhóm trước khi chia.
 - Chọn đúng mẫu số chung khi gộp gradient qua nhiều GPU hoặc nhiều microbatch.
-.pre R3 và R4; PG2 và PG3. HF4 có một batch dạng tensor để đối chiếu, VR5 và U1 giới thiệu các kiểu chuẩn hóa.
+.pre R3 và R4; PG2 và PG3; HF4 có một batch dạng tensor để đối chiếu. VR5 và U1 sẽ bàn thêm các kiểu chuẩn hóa.
 .next FW3 đọc mã nguồn; KD4 về chấm điểm và mặt nạ; MR3 về kế toán token và dữ liệu cũ.
 [[/]]
 
@@ -27,7 +27,7 @@ Hai câu trả lời, một câu 1 token, một câu 3 token. Loss trung bình c
 
 ## PG5.1 | Một câu trả lời nặng bao nhiêu trong loss?
 
-Biết tên thuật toán là PPO hay GRPO, bạn vẫn chưa trả lời được câu hỏi này. Có nơi lấy trung bình theo token, có nơi theo câu trả lời, có nơi theo prompt, và mỗi cách đều có thể là chủ ý. Chúng chỉ trùng nhau khi mọi câu dài bằng nhau và mọi prompt có cùng số câu trả lời, điều hiếm gặp trong thực tế. [VR5](lesson:vr-systems), [U1](lesson:u-drgrpo) và [HF4](lesson:hf-ppo) đã chỉ ra sự khác biệt; ở đây ta tìm xem nó chạm tới mục tiêu của policy gradient ra sao.
+Biết tên thuật toán là PPO hay GRPO, bạn vẫn chưa trả lời được câu hỏi này. Có nơi lấy trung bình theo token, có nơi theo câu trả lời, có nơi theo prompt, và mỗi cách đều có thể là chủ ý. Chúng chỉ trùng nhau khi mọi câu dài bằng nhau và mọi prompt có cùng số câu trả lời, điều hiếm gặp trong thực tế. [HF4](lesson:hf-ppo) đã chỉ ra sự khác biệt, [VR5](lesson:vr-systems) và [U1](lesson:u-drgrpo) sẽ gặp lại nó; ở đây ta tìm xem nó chạm tới mục tiêu của policy gradient ra sao.
 
 Trước hết là vài ký hiệu. Batch có $B$ câu trả lời, câu thứ $i$ có $T_i$ token hợp lệ. Gọi $f_{i,t}$ là phần loss của token thứ $t$ trong câu $i$; nó có thể đã gồm tỉ số, phép cắt, KL, tùy công thức huấn luyện. Cả bài này chỉ hỏi một việc: có sẵn các $f_{i,t}$ rồi thì gộp chúng ra sao. Khi so hai bản cài đặt, nếu advantage, mặt nạ hay hệ số KL đã khác từ đầu thì đừng đổ hết cho phép lấy trung bình ở cuối.
 

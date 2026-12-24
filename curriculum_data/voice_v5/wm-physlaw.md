@@ -19,7 +19,7 @@ Một mô hình vẽ ra quả bóng rơi trông rất thật. Nó đã nắm quy
 - Tách lỗi của mô hình khỏi thông tin bị che, nhiễu đo và sai số tính toán.
 - Tính động lượng, động năng, và thiết kế những cặp thử chỉ khác nhau một yếu tố.
 - Phát biểu kết luận đúng phạm vi, và nối thước đo vật lý với việc lập kế hoạch.
-.pre B3 về tổng quát hóa; W1 và R12 về quan sát không đầy đủ; PB2 về phương sai của phép đo; N4 về sinh video.
+.pre B3 về tổng quát hóa; W1 và R12 về quan sát không đầy đủ; PB2 về phương sai của phép đo. N4 sẽ giải thích mô hình sinh ảnh và video.
 .next W5 về đánh giá robot; O8 về việc mô hình bị khai thác chỗ sai; CS1 và CS2 về thiết kế thí nghiệm và bằng chứng.
 [[/]]
 

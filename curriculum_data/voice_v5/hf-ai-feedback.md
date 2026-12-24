@@ -19,7 +19,7 @@ Thuê người chấm hàng vạn cặp câu trả lời thì chậm và đắt.
 - Tính xác suất có điều kiện khi chỉ nhận chữ A hoặc B, tính lại sau khi đổi chỗ hai câu, và đặt quy tắc cho kết quả hòa, từ chối hay không hợp lệ.
 - So sánh việc bỏ phiếu của nhiều judge độc lập với nhiều judge mắc chung lỗi.
 - Biến một nguyên tắc thành tiêu chí chấm được, và thiết kế phần kiểm tra không dùng lại chính bộ chấm đã huấn luyện mô hình.
-.pre HF1, HF2, HF5; PB1 về xác suất có điều kiện; RM5 về nhiều tiêu chí và ràng buộc; A6 về đánh giá bằng judge.
+.pre HF1, HF2, HF5; PB1 về xác suất có điều kiện; RM5 về nhiều tiêu chí và ràng buộc. A6 sẽ quay lại chuyện dùng judge để đánh giá.
 .next HF7 bàn về độ đúng và độ phủ của đánh giá; RM3 và RM4 về độ bất định và chọn lọc; KD1 và MR1 về distillation.
 [[/]]
 

@@ -21,7 +21,7 @@ Token đầu tiên của student đã giống hệt teacher. Vậy mà gradient 
 - Tính KL của cả câu theo hai cách: từ xác suất của từng câu, và bằng cách cộng KL ở từng bước.
 - So gradient tại chỗ với gradient đầy đủ, và chỉ ra phần chênh lệch đến từ đâu.
 - Suy ra reward-to-go và biết khi nào được ngắt gradient ở phần thưởng.
-.pre Chương 3, KD2, R3, IT8 và MR2.
+.pre Chương 3, KD2, R3 và IT8. MR2 nối tiếp ở phần nghiên cứu.
 .next OD2 về việc thu trạng thái qua nhiều vòng, OD3 về cách hỏi teacher.
 [[/]]
 

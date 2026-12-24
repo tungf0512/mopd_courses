@@ -238,3 +238,5 @@ Stage `voice_v5.py` áp sau mọi stage nội dung, ngay trước `journey_v5.py
 ## Sân chơi, hoạt cảnh đoán trước và mạch nối
 
 Stage cuối cùng `journey_v5.py` áp sau `voice_v5.py`. Nó ghép 241 sân chơi (`source_and_tests/playgrounds_v5/`), phần dự đoán, con trượt và thử thách cho 148 hoạt cảnh (`source_and_tests/anim_play_v5/`) và lời nối của 341 bài (`curriculum_data/journey_v5/`). Bộ máy chung nằm ở `stage_v5.js/.css`. Kiểm tra nhanh: `journey_tool.py check|shot|text`; test riêng: `test_journey_v5.py`. [Cẩm nang](JOURNEY_V5.md).
+
+Stage này cũng quyết định thứ tự menu: `curriculum_data/journey_v5/order.txt` ghi từng chương, `menu_v5.js` xếp lại `LESSONS` một lần sau khi mọi stage trước đã chèn bài. Vị trí chèn ở các stage trước không còn ảnh hưởng tới menu. [Cách đổi thứ tự](JOURNEY_V5.md#thứ-tự-menu).

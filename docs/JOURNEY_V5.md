@@ -90,6 +90,26 @@ ANIM_PLAY.<cảnh> = {
 - `slide` chỉ dùng khi `make(v)` đọc tham số đó như một số và vẽ đúng trong cả khoảng. Mọi giá trị sẵn có phải nằm trên nấc của con trượt.
 - `v` là tham số hiện tại (chuỗi), `t` là vị trí trên thanh tua (0 tới số bước trừ 1), `film` là kết quả của `make(v)`. `hunt` không được đạt sẵn lúc mở. Thử thách phải khiến học viên đổi tham số hoặc dừng ở đúng khoảnh khắc, và `say` nói ra điều rút được. Không thử thách nào hay thì bỏ trống.
 
+## Thứ tự menu
+
+`curriculum_data/journey_v5/order.txt` là nơi duy nhất quyết định thứ tự. Mỗi dòng gồm các mã bài và tên chương, ví dụ:
+
+```text
+B1 LA1-LA3 | Đại số tuyến tính · Không gian và hình học
+PB1-PB3 |
+```
+
+`LA1-LA3` là cả dãy mã. Bỏ trống tên thì giữ tên chương đang có. Mỗi bài phải có đúng một chỗ, nếu không bản dựng sẽ dừng. Nền tảng đứng trước: một bài chỉ nên dựa vào những bài ở trên nó.
+
+Khi dời một bài, hãy sửa cả những chỗ nối quanh nó:
+
+1. `to` và `end` của bài đứng ngay trước chỗ cũ, ngay trước chỗ mới và của chính bài được dời.
+2. `from`, `start` và `recall` của bài nào đang nối tiếp một bài nay đã ra phía sau.
+3. Lời kể trong `chapters`, vì nó gắn với bài đầu chương.
+4. Mục `.pre` ("Cần biết trước"), `.next` ("Được dùng lại ở") và những câu "bạn đã gặp ở…" trong `curriculum_data/voice_v5/`.
+
+Mã bài và `id` giữ nguyên, nên tiến độ đã lưu và các liên kết không đổi. `journey_tool.py text` báo ngay những chỗ `to` lệch.
+
 ## Viết lời nối cho một bài
 
 ```json
@@ -103,7 +123,7 @@ ANIM_PLAY.<cảnh> = {
 }
 ```
 
-- `from`: một hoặc hai bài mà bài này thật sự dựa vào (mã `id`), bài gần nhất đứng trước. Thường có một bài ngay trước trong chương; bài kia có thể ở chương khác. Nếu bài ấy nằm phía sau trong menu, trang tự thêm dòng nhắc ghé trước; khi viết `start` đừng nói như thể học viên đã học nó. `to`: bài kế tiếp trong menu, để mạch nối và nút chuyển bài luôn chỉ cùng một chỗ. Bài cuối cùng để `null`.
+- `from`: một hoặc hai bài mà bài này thật sự dựa vào (mã `id`), bài gần nhất đứng trước. Thường có một bài ngay trước trong chương; bài kia có thể ở chương khác. Bài trong `from` phải đứng trước trong menu; test sẽ báo nếu không. `to`: bài kế tiếp trong menu, để mạch nối và nút chuyển bài luôn chỉ cùng một chỗ. Bài cuối cùng để `null`.
 - `role`: 4–14 từ, là một nhãn trong bản đồ chương, không có dấu chấm cuối. Nói bài này góp phần gì.
 - `start`: 30–90 từ. Nhắc **một điều cụ thể** học viên đã có từ bài trong `from` (một kết quả, một con số, một chỗ còn hở), rồi chỉ ra điều còn thiếu mà bài này lấp. Đừng lặp lại lede của bài hay câu mở đầu trong thân bài; đọc cả hai trước khi viết. Nhắc bài khác bằng mã bài (R7, KD3) để nó tự thành link; bài số một chữ số thì viết "bài 3".
 - `recall`: một câu hỏi trả lời được trong 20 giây về điều cần từ bài trước, và lời đáp 1–2 câu giải thích vì sao lát nữa cần nó.

@@ -19,7 +19,7 @@ Xoay hai kim đồng hồ cùng một góc thì góc giữa chúng không đổi
 - Hiểu vì sao có mô hình chỉ xoay một phần số chiều, và vì sao cách ghép cặp gắn với checkpoint.
 - Đánh đúng vị trí cho token mới khi dùng cache, và không xoay key hai lần.
 - Phân biệt nén vị trí, đổi tần số, và việc mô hình có dùng được ngữ cảnh dài hay không.
-.pre PE1 về các cách mã hóa vị trí, F7 và TF3 về khối Transformer, LA1 về phép quay; AT2 về vị trí thật của token khi có cache.
+.pre PE1 về các cách mã hóa vị trí, F7 về khối Transformer, LA1 về phép quay; AT2 về vị trí thật của token khi có cache.
 .next KV1 về việc nối token vào cache; KV3 về lúc nào cache phải bỏ.
 [[/]]
 

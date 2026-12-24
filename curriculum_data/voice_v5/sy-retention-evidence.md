@@ -21,7 +21,7 @@ Bằng chứng giữ kỹ năng cũ
 - Phân biệt ba câu hỏi: điểm trên một benchmark cố định, chất lượng trên câu hỏi tương lai, và chất lượng của cả quy trình huấn luyện.
 - Đọc bốn loại kết luận theo biên: tốt hơn, tốt hơn đáng kể, không kém hơn, tương đương.
 - Tính cận dưới đồng thời cho nhiều miền và ước lượng cỡ mẫu trong mô hình phân phối chuẩn, biết rõ giả định đi kèm.
-.pre Chương 11, MC1, CS2, MI1, MR8 và MR9.
+.pre Chương 11, MC1, ST2, CS2 và MI1. MR8 và MR9 sẽ dùng lại các định nghĩa ở đây.
 .next SY2, MR10 và D5.
 [[/]]
 
@@ -31,7 +31,7 @@ Câu "mô hình mới tốt hơn" có thể mang ba nghĩa. Nó có thể nói v
 
 Nghĩa thứ nhất đơn giản nhất. Mô hình cố định, giải mã tất định, chấm hết bộ câu hỏi thì điểm trung bình là một phép tính, không có gì để bất định. Vừa bước sang câu hỏi tương lai, bạn cần thêm giả định về cách lấy mẫu. Và đừng để số token đánh lừa: một nghìn token trong cùng một câu trả lời không phải là một nghìn quan sát độc lập.
 
-Vì vậy, trước khi tính, hãy chốt năm thứ: so với mô hình nào, trên quần thể nào, bằng chỉ số gì, ngân sách giải mã bao nhiêu, và đơn vị độc lập là gì. Rồi đặt $\Delta=\text{mới}-\text{cũ}$. Với điểm số càng cao càng tốt, $\Delta$ dương là tiến bộ; với độ trễ hay chi phí thì phải đổi dấu. Hãy so hai mô hình trên cùng từng prompt, và nếu được thì ghép cặp cả seed huấn luyện. Nhiễu do chọn prompt, do bộ chấm và do lần huấn luyện là ba tầng khác nhau, đã gặp ở [MC1](lesson:mc-design), [CS2](lesson:cs-benchmark-evidence) và [MR9](lesson:mr9).
+Vì vậy, trước khi tính, hãy chốt năm thứ: so với mô hình nào, trên quần thể nào, bằng chỉ số gì, ngân sách giải mã bao nhiêu, và đơn vị độc lập là gì. Rồi đặt $\Delta=\text{mới}-\text{cũ}$. Với điểm số càng cao càng tốt, $\Delta$ dương là tiến bộ; với độ trễ hay chi phí thì phải đổi dấu. Hãy so hai mô hình trên cùng từng prompt, và nếu được thì ghép cặp cả seed huấn luyện. Nhiễu do chọn prompt, do bộ chấm và do lần huấn luyện là ba tầng khác nhau, đã gặp ở [MC1](lesson:mc-design), [CS2](lesson:cs-benchmark-evidence) và sẽ trở lại ở [MR9](lesson:mr9).
 
 [[4 anim]]
 % scene=ci id=anim-sy-retention-evidence-1

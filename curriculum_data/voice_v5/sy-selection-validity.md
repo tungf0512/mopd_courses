@@ -18,7 +18,7 @@ Bốn đồng xu công bằng, mỗi đồng tung vài lần, và bạn khoe đ�
 - Tính điểm cao nhất kỳ vọng và xác suất báo động nhầm trong hai ví dụ nhỏ giải được chính xác.
 - Phân biệt kiểm soát sai lầm cho một nhóm câu hỏi cố định với chuyện vừa nhìn dữ liệu vừa đổi câu hỏi; phân biệt validation với một lần xác nhận thật sự còn mới.
 - Ghi lại cách chọn lồng nhau, quy tắc dừng và chi phí tìm kiếm cho khớp với câu hỏi nghiên cứu.
-.pre Chương 11, CS1, CS2, MR9 và NE1; SY1 về biên chấp nhận và phạm vi của kết luận.
+.pre Chương 11, CS1, CS2 và NE1; SY1 về biên chấp nhận và phạm vi của kết luận.
 .next MR10 và D5, nơi bạn viết phần thăm dò và phần xác nhận cho nghiên cứu của mình.
 [[/]]
 

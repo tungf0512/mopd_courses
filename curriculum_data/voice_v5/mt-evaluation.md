@@ -18,7 +18,7 @@ Mô hình được học thêm đạt 68 điểm, mô hình không học thêm �
 - Tính các mức chênh từ bảng bốn ô, và đọc số hạng tương tác đúng phạm vi của nó.
 - Phân biệt ba kiểu so sánh: cùng quy trình, cùng lượng tính toán, và mỗi bên tự tinh chỉnh tốt nhất.
 - Viết quy tắc đánh giá và chọn mô hình, gồm đề giữ riêng theo họ, ngưỡng suy giảm và gốc gác checkpoint.
-.pre MT1–MT5; MR8, MR9 và SY1 cho phần giữ kỹ năng và độ bất định.
+.pre MT1–MT5, ST2 về độ bất định. MR8, MR9 và SY1 sẽ bàn kỹ hơn chuyện giữ kỹ năng.
 .next Bài tổng hợp: viết một đề xuất thích nghi hoàn chỉnh. Sau đó mở rộng sang so sánh SFT và RL.
 [[/]]
 

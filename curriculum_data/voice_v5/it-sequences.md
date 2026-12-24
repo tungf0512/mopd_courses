@@ -19,7 +19,7 @@ Bạn đã biết tính KL ở một token. Với cả câu thì cứ cộng cá
 - Tính KL của cả câu theo hai cách, trực tiếp và theo từng bước, rồi đối chiếu.
 - Chỉ ra ai sinh prompt, ai sinh tiền tố, ai sinh token trong một phép đo.
 - Xử lý token kết thúc, độ dài khác nhau và các cách lấy trung bình.
-.pre IT2, IT4; SD1 và SD8 về chuỗi và lấy mẫu; KD1, PG4.
+.pre IT2 và IT4. Bài tự giải thích phần chuỗi token; SD1, SD8, KD1 và PG4 sẽ đi sâu hơn.
 .next MR2 phân loại các cách ước lượng; IT9 hướng dẫn đọc số liệu trên dashboard.
 [[/]]
 

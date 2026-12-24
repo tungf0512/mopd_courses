@@ -18,7 +18,7 @@ Mô hình học với văn bản 1000 token, còn bạn cần đọc 4000. Coi m
 - Tính bước sóng của từng kim và tìm ra những kim chưa quay hết vòng khi huấn luyện.
 - So sánh hệ số co của ba phương pháp trên cùng một ví dụ $D=8$.
 - Giải thích vì sao đổi tần số giữa chừng làm KV cache hỏng.
-.pre PE1 và PE2 về RoPE, KV3 về điều kiện dùng lại cache.
+.pre PE1 và PE2 về RoPE. KV3 sẽ bàn tiếp khi nào cache còn dùng lại được.
 .next MT4 về dữ liệu và cách đánh giá ngữ cảnh dài.
 [[/]]
 

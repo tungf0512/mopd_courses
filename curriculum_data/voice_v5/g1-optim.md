@@ -21,7 +21,7 @@ Gradient chỉ cho bạn biết dốc nghiêng về phía nào. Bước dài bao
 - Để ý thứ tự gộp gradient, clip và bước optimizer, cũng như lịch learning rate đếm theo cái gì.
 - Tính tay một ví dụ nhỏ cho từng ý trên để tự kiểm tra.
 .pre F1 đến F3, hiểu gradient là gì, đại số tuyến tính cơ bản (Bài B1).
-.next OP1 đến OP3; BP1 đến BP3 và NM1 đến NM3; P2, P3, SF3, SF4 và CA2 về toán huấn luyện và trạng thái.
+.next OP1 đến OP3; BP1 đến BP3 và NM1 đến NM3; P2, P3, SF3 và SF4 về toán huấn luyện và trạng thái.
 [[/]]
 
 Cách đơn giản nhất để đi xuống dốc là **SGD**: mỗi lần nhích ngược hướng gradient một chút, $\theta\leftarrow\theta-\eta\,g$. Nhưng bề mặt loss hay có dạng thung lũng hẹp, rất dốc theo chiều này và gần như phẳng theo chiều kia. Ở đó SGD lắc qua lắc lại giữa hai vách mà tiến về đáy rất chậm. **Momentum** nhớ lại các bước trước, nên những cú lắc ngược chiều tự triệt tiêu còn hướng đi chung được cộng dồn. **Adam** làm thêm một việc: chia bước đi của mỗi tham số cho độ lớn gradient thường gặp của chính tham số đó.

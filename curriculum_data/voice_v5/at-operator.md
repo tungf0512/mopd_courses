@@ -23,7 +23,7 @@ Một token muốn biết các token khác nói gì. Nó hỏi, so câu hỏi v�
 - Giải thích vì sao chia cho $\sqrt{d_k}$, temperature làm gì, và vì sao cộng cùng một hằng số vào cả hàng không đổi kết quả.
 - Chỉ ra khi nào đầu ra nằm "giữa" các value, và khi nào phép chiếu hay dropout phá vỡ điều đó.
 - Phân biệt mask attention với mask loss, xử lý hàng rỗng, và biết attention nhạy với thứ tự tới mức nào.
-.pre F2 và F6 về softmax và attention, LA1 và PB1 về đại số và xác suất; TF2 nếu bạn muốn xem phần backward.
+.pre F2 và F6 về softmax và attention, LA1 và PB1 về đại số và xác suất. TF2 ở phần sau tính lượt backward.
 .next AT2 ghép nhiều head và nhiều trục tensor; AT3 tính softmax theo từng khối; PE1 bàn về các cách đưa vị trí vào.
 [[/]]
 

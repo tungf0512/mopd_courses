@@ -19,7 +19,7 @@ Công thức distillation có thể đúng từng ký hiệu mà mô hình vẫn
 - Phân biệt việc chỉ cần điểm của một token với việc cần cả phân phối trên từ điển, và biết chi phí thật nằm ở đâu.
 - Giải thích được `eval()` khác `no_grad()` chỗ nào, và teacher đóng băng khác teacher EMA hay bản sao đang học ra sao.
 - Thiết kế khóa cache cho điểm của teacher, tách khỏi log-xác suất ghi lúc student sinh câu.
-.pre B2, R4 và HF4 về policy và rollout; KD1, KD2 về loss và ước lượng; MR7, MR11 về từ điển và quyền truy cập teacher.
+.pre B2, R4 và HF4 về policy và rollout; KD1, KD2 về loss và ước lượng. MR7 và MR11 sẽ bàn về từ điển và quyền truy cập teacher.
 .next FW3 lần theo một bản cài đặt thật; MR12 nói về teacher được xem thêm thông tin; MR3 nói về dữ liệu cũ đi theo thời gian.
 [[/]]
 

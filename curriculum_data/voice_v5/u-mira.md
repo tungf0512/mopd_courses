@@ -19,7 +19,7 @@ Một agent làm nghiên cứu nhiều giờ liền chạy hàng triệu token, 
 - Vẽ lại kiến trúc MIRA: bản ghi bền vững, bộ phận ra quyết định, executor mới ở mỗi vòng, và curator.
 - Phân biệt phản hồi proxy với phản hồi gold, và tự kiểm tra công thức return thu gọn khi thưởng theo cải thiện kỷ lục.
 - Đọc đúng kết quả của MIRA trước khi huấn luyện, trong đó có khái niệm "quán tính chiến lược".
-.pre R1 (MDP), A4 (gán công), A5 (agent), N6 (suy luận), W3.6 (tìm kiếm để cải thiện policy).
+.pre R1 (MDP), GR2 (chia công), N6 (suy luận), W3.6 (tìm kiếm để cải thiện policy). A5 sẽ dựng agent từ đầu.
 .next U12 (MIRA-AC, nơi policy và critic được huấn luyện), D5 (quy trình nghiên cứu), C1 (ranh giới năng lực).
 [[/]]
 

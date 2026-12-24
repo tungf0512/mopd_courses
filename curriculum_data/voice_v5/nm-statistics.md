@@ -23,7 +23,7 @@ Cùng một bức ảnh, cùng một mô hình, mà kết quả đổi khi bạn
 - Tính tay BatchNorm lúc train, lúc cập nhật buffer và lúc eval, với đúng mẫu số ở mỗi chỗ.
 - Giải thích vì sao gom gradient từ các micro-batch không biến chúng thành một batch lớn khi có BatchNorm.
 - Kiểm tra xem padding và token tương lai có lọt vào thống kê không.
-.pre F5 và TF3 đã giới thiệu các lớp chuẩn hóa; PB2 về trung bình và phương sai; BP2 về shape.
+.pre F5 đã giới thiệu các lớp chuẩn hóa; PB2 về trung bình và phương sai; BP2 về shape.
 .next NM2 suy gradient của lớp chuẩn hóa; NM3 nối với khởi tạo; OP3 bàn về gom gradient.
 [[/]]
 

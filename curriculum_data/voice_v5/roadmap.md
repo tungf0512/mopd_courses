@@ -16,7 +16,7 @@ Khóa học có rất nhiều bài, và bạn không cần học hết. Trang n�
 % khối giữ nguyên, không sửa
 [[/]]
 
-Mở menu lần đầu, có lẽ bạn sẽ hỏi: ngần này bài thì bắt đầu từ đâu? Câu trả lời ngắn là hãy kéo xuống sáu câu chẩn đoán ở gần cuối trang và thử làm. Vướng câu nào, bạn biết ngay cần học bù phần nào. Nếu muốn nhìn toàn cảnh trước, cứ đọc tiếp từ đây.
+Mở menu lần đầu, có lẽ bạn sẽ hỏi: ngần này bài thì bắt đầu từ đâu? Câu trả lời ngắn là hãy kéo xuống sáu câu chẩn đoán ở gần cuối trang và thử làm. Vướng câu nào, bạn biết ngay cần học bù phần nào. Nếu bắt đầu từ đầu, bạn chỉ việc đi thẳng theo menu: toán nền đứng trước, rồi tới học sâu, Transformer, huấn luyện LLM, học tăng cường và cuối cùng là phần lõi của khóa. Nếu muốn nhìn toàn cảnh trước, cứ đọc tiếp từ đây.
 
 Tấm bản đồ này lấy cảm hứng từ **quỹ đạo nghiên cứu công khai của Yang Yue (乐洋)** tại [LeapLab, Đại học Thanh Hoa](https://www.leaplab.ai/publications). Các công trình của anh đi từ nền tảng RL và offline RL, qua world models, tới khả năng suy luận của LLM, RLVR và diffusion LLM.
 

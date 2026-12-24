@@ -19,7 +19,7 @@ Bảng theo dõi báo entropy bằng 0,69. Con số ấy được cộng chính 
 - Tính được độ lệch của entropy từ mẫu nhỏ và khoảng cách sinh ra khi trộn nhiều phân phối.
 - Tính trong không gian log an toàn, và gọi `KLDivLoss` đúng chiều, đúng cách lấy trung bình.
 - Suy ra khi nào một bước cập nhật làm entropy tăng hoặc giảm, rồi ghi lại cách đo đủ rõ để người khác tính lại được.
-.pre IT1 đến IT8, SD3 và SD8, PG4. U4 cho bối cảnh thực nghiệm về entropy trong RL.
+.pre IT1 đến IT8. SD3, SD8, PG4 và U4 sẽ dùng lại các phép đo này.
 .next RM3 về độ bất định của reward model, U4 về entropy thay đổi khi huấn luyện, và phần viết báo cáo cho dự án của bạn.
 [[/]]
 

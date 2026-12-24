@@ -18,7 +18,7 @@ Ta nhờ một mô hình mạnh viết hàng loạt lời giải, nhờ một b�
 - Tách vai của bên sinh, bên kiểm tra và student, rồi lần được mỗi mẫu về đề gốc của nó.
 - Tính tỉ lệ đúng sau khi lọc từ ba con số: tỉ lệ đúng ban đầu, tỉ lệ nhận đúng và tỉ lệ nhận nhầm.
 - Phân biệt đáp số đúng, lập luận đúng, việc học theo token và RL dựa trên reward.
-.pre MT1–MT2; SF1–SF2, KD1 và VR1.
+.pre MT1–MT2; SF1–SF2. KD1 và VR1 sẽ đi sâu vào hai nguồn tín hiệu được nhắc ở đây.
 .next MT6, các bài về bộ kiểm tra trong RLVR, và cách đánh giá distillation.
 [[/]]
 
@@ -80,7 +80,7 @@ Với văn bản mở, khi các giám khảo bất đồng thì giữ lại sự
 
 Giả sử đã có một bộ lời giải sạch. Nó đang ở dạng hội thoại, nhưng định dạng chưa cho biết student học gì. Bạn có thể chấm cả đề lẫn lời giải, hoặc chỉ chấm lời giải.
 
-Rồi tới cách lấy trung bình. Tính theo token thì một lời giải dài 2.000 token có tiếng nói gấp mười lần lời giải 200 token. Tính trung bình trong từng mẫu trước thì hai bên ngang nhau. Hãy ghi rõ đoạn được chấm, cách cắt, EOS, luật dừng và mẫu số, như [SF1](lesson:sft-objective) và [PG5](lesson:pg-weighting) đã làm.
+Rồi tới cách lấy trung bình. Tính theo token thì một lời giải dài 2.000 token có tiếng nói gấp mười lần lời giải 200 token. Tính trung bình trong từng mẫu trước thì hai bên ngang nhau. Hãy ghi rõ đoạn được chấm, cách cắt, EOS, luật dừng và mẫu số, như [SF1](lesson:sft-objective) đã làm và [PG5](lesson:pg-weighting) sẽ làm lại cho RL.
 
 Có hai tình huống loss trông ổn mà bài học đã hỏng. Thứ nhất, lời giải quá dài bị cắt trước khi tới đáp số. Từng token vẫn được chấm, nhưng student chỉ thấy người ta suy nghĩ mà không bao giờ thấy kết luận. Thứ hai, bộ lọc bỏ bớt những đoạn khó, loss đẹp lên vì đề dễ đi. Vì vậy hãy so điểm trên nhiệm vụ, kèm ngân sách và số lượt đọc. Loss tính với hai mặt nạ hoặc hai kho dữ liệu khác nhau không đo khả năng suy luận.
 

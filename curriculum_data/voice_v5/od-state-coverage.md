@@ -18,7 +18,7 @@ Teacher làm mẫu lúc nào cũng đúng, nên bài mẫu chẳng bao giờ có
 - Tính một chặn trên đơn giản cho lỗi tích lũy, và nói rõ nó dựa vào những giả định nào.
 - Đọc được một batch trộn dữ liệu mới và cũ, kèm phiên bản teacher đã chấm từng hàng.
 - Phân biệt ba kiểu trộn: trộn cả câu, trộn từng token, trộn mục tiêu.
-.pre Chương 3, MR1, KD4 và xác suất có điều kiện.
+.pre Chương 3, KD4 và xác suất có điều kiện (PB1). MR1 nối tiếp ở phần nghiên cứu.
 .next OD3 về ngân sách hỏi teacher, MR8 về giữ kỹ năng cũ, MR9 về bằng chứng rằng kỹ năng đã được truyền.
 [[/]]
 

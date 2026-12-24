@@ -19,13 +19,13 @@ Bạn ước lượng KL rất chuẩn, đưa nó vào loss rồi gọi backward
 - So gradient chính xác của reverse KL với gradient khi backward thẳng qua $k_3$ trên các mẫu đã lấy.
 - Khôi phục gradient đúng bằng trọng số importance sampling, và thấy vì sao phải giữ cả hai đường đạo hàm.
 - Phân biệt KL để theo dõi độ trôi so với policy cũ và KL phạt so với mô hình tham chiếu.
-.pre F2 và F3, B7; HF3 và KD2 để đối chiếu mục tiêu với gradient kiểu score.
+.pre F2 và F3, B7; HF3 về mục tiêu có KL. KD2 sẽ dùng lại gradient kiểu score.
 .next Công thức (3) và (4) của GRPO; HF4 về KL đặt trong reward; U3 về sai khác giữa máy sinh và máy huấn luyện.
 [[/]]
 
 ## PG4.1 | Cùng một con số, khác con đường
 
-Log-xác suất có mặt khắp nơi trong PPO và GRPO: trong tỉ số với policy sinh dữ liệu, trong chỉ số đo độ trôi so với policy cũ, trong khoản phạt so với mô hình tham chiếu. Hai dòng mã cùng tên `approx_kl` có thể lấy mẫu từ hai policy, đo hai chiều KL và cho gradient khác nhau. [F2](lesson:g1-info) đã giới thiệu các cách ước lượng, [KD2](lesson:kd-estimators) đã tách loss lấy mẫu với gradient kiểu score. Bài này đi vào đúng một câu hỏi: nếu $k_3$ ước lượng KL không lệch, gradient của $k_3$ có phải gradient của KL không?
+Log-xác suất có mặt khắp nơi trong PPO và GRPO: trong tỉ số với policy sinh dữ liệu, trong chỉ số đo độ trôi so với policy cũ, trong khoản phạt so với mô hình tham chiếu. Hai dòng mã cùng tên `approx_kl` có thể lấy mẫu từ hai policy, đo hai chiều KL và cho gradient khác nhau. [F2](lesson:g1-info) đã giới thiệu các cách ước lượng; [KD2](lesson:kd-estimators) sẽ tách loss lấy mẫu với gradient kiểu score. Bài này đi vào đúng một câu hỏi: nếu $k_3$ ước lượng KL không lệch, gradient của $k_3$ có phải gradient của KL không?
 
 Ta giữ một đoạn đầu $h$ cố định để mọi thứ gọn lại. $p=\operatorname{softmax}(z)$ là policy đang học, $q$ là mô hình tham chiếu đứng yên. Cả hai đều cho xác suất dương trên cùng một bộ từ vựng, nên mọi tỉ số đều có nghĩa. Đặt $\ell(a)=\log p(a)-\log q(a)$. KL ta quan tâm là $D(p\,\|\,q)=\mathbb E_{a\sim p}[\ell(a)]$. Hãy để ý $p$ xuất hiện ở hai chỗ: trong $\ell$, và trong phân phối lấy mẫu dưới dấu kỳ vọng. Cả bài xoay quanh chỗ thứ hai này.
 

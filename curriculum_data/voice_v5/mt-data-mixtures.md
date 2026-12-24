@@ -18,8 +18,8 @@ Bạn viết trong cấu hình: nửa dữ liệu chung, nửa dữ liệu chuy�
 - Đổi tỉ lệ tài liệu ra tỉ lệ token trong một ví dụ có độ dài cố định, và tách cách bốc mẫu khỏi mục tiêu cần tối ưu.
 - Tính trọng số bù khi bốc mẫu lệch, tính số lượt đọc, và biết lặp dữ liệu thì được gì, mất gì.
 - Ghi nguồn gốc, chia tập theo họ tài liệu, khử trùng lặp, và thiết kế một phép so sánh tỉ lệ trộn có phạm vi rõ ràng.
-.pre MT1, F1 và F2; PG5 cho chuyện lấy trung bình theo token hay theo chuỗi.
-.next MT3, MT5, MT6, và các quy ước dữ liệu trong SF2.
+.pre MT1, F1 và F2; SF3 về lấy trung bình theo token hay theo chuỗi.
+.next MT3, MT5 và MT6.
 [[/]]
 
 ## MT2.1 | Trước khi trộn, hãy biết trong túi có gì

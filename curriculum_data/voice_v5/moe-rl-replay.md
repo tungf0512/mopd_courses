@@ -18,7 +18,7 @@ Cùng trọng số, cùng câu trả lời, chỉ đổi batch từ 1 sang 8, v�
 - Tính xác suất có ít nhất một lần đổi expert khi token đi qua nhiều lớp.
 - Giải thích router replay sửa được gì và không sửa được gì.
 - Lập ba phép đo độ lệch trước khi chạy RL trên MoE.
-.pre MX2 về lựa chọn mong manh của router, U3 về độ lệch giữa máy sinh và trainer.
+.pre MX2 về lựa chọn mong manh của router, MX4 về cỡ lô. U3 sẽ bàn kỹ độ lệch giữa máy sinh và trainer.
 .next FN4 về độ trôi và score centering.
 [[/]]
 

@@ -78,7 +78,7 @@ Như vậy với những trọng số nằm trước lớp chuẩn hóa, độ l
 
 ## NM3.7 | Khởi tạo lại một phần thì sao?
 
-Trong thực tế, bạn ít khi khởi tạo cả mô hình từ đầu. Thường gặp hơn là thêm một đầu ra mới, vài hàng embedding cho token mới, hoặc một adapter. Mỗi trường hợp là một bài toán riêng. Đặt lại embedding đã học, hay đặt lại $\gamma,\beta$ và buffer của lớp chuẩn hóa, là đổi hàm của mô hình ngay lập tức. LoRA khởi tạo một trong hai ma trận bằng $0$ để lúc đầu không đổi gì, và hệ quả là ở bước đầu chỉ một ma trận nhận được gradient, như SF4 đã tính. Hãy ghi lại bạn đã đụng vào tensor nào, xuất phát từ checkpoint nào.
+Trong thực tế, bạn ít khi khởi tạo cả mô hình từ đầu. Thường gặp hơn là thêm một đầu ra mới, vài hàng embedding cho token mới, hoặc một adapter. Mỗi trường hợp là một bài toán riêng. Đặt lại embedding đã học, hay đặt lại $\gamma,\beta$ và buffer của lớp chuẩn hóa, là đổi hàm của mô hình ngay lập tức. LoRA khởi tạo một trong hai ma trận bằng $0$ để lúc đầu không đổi gì, và hệ quả là ở bước đầu chỉ một ma trận nhận được gradient; SF4 sẽ tính cụ thể. Hãy ghi lại bạn đã đụng vào tensor nào, xuất phát từ checkpoint nào.
 
 Khi nghi ngờ khởi tạo, hãy liệt kê: phân phối cùng độ lệch chuẩn, chiều fan-in, hàm kích hoạt, bias, vị trí residual và chuẩn hóa, $\varepsilon$, learning rate. Lúc ấy câu "đã có chuẩn hóa nên khởi tạo không quan trọng" sẽ biến thành một giả thuyết cụ thể mà bạn kiểm tra được, chẳng hạn "gấp đôi trọng số ở lớp này sẽ làm hướng của nó đổi chậm hơn". Lab dưới đây tính lại các con số của bài, chưa huấn luyện mạng nào.
 

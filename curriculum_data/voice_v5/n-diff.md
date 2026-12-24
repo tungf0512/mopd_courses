@@ -13,13 +13,13 @@ Làm sao từ một màn hình nhiễu trắng xóa lại hiện ra được m�
 @body
 
 [[0 meaning]]
-.why Bài D1 đã giới thiệu ý tưởng thêm nhiễu rồi học cách gỡ. Bài này đi trọn con đường: huấn luyện và lấy mẫu theo DDPM, chuyển sang flow matching như Stable Diffusion 3 và FLUX, rồi dùng guidance để mẫu bám sát điều kiện. Cuối bài bạn biết so các cách lấy mẫu bằng chất lượng, số lần gọi mạng và thời gian.
+.why Ý tưởng chỉ có một câu: thêm nhiễu vào dữ liệu, rồi học cách gỡ. Bài này đi trọn con đường: huấn luyện và lấy mẫu theo DDPM, chuyển sang flow matching như Stable Diffusion 3 và FLUX, rồi dùng guidance để mẫu bám sát điều kiện. Cuối bài bạn biết so các cách lấy mẫu bằng chất lượng, số lần gọi mạng và thời gian.
 .learn
 - Tự cài phần huấn luyện và lấy mẫu của DDPM.
 - Hiểu trường vận tốc trong flow matching, và điều gì quyết định cần bao nhiêu bước.
 - Dùng classifier-free guidance và thấy cái giá của nó: bám điều kiện hơn thì kém đa dạng hơn.
-.pre D1 về ý tưởng khử nhiễu, F1 về phân phối Gaussian, P2 về vòng lặp huấn luyện.
-.next D2 về masked diffusion cho văn bản, W5 về diffusion policy cho robot.
+.pre F1 về phân phối Gaussian, N2 về mạng nơ-ron, P2 về vòng lặp huấn luyện.
+.next DF1 tới DF9 về phần toán đứng sau, D2 về masked diffusion cho văn bản.
 [[/]]
 
 Mô hình sinh học cách tạo ra dữ liệu mới trông giống dữ liệu huấn luyện. Diffusion làm việc này một cách rất kiên nhẫn: bắt đầu từ nhiễu thuần túy và **gỡ nhiễu từng chút một** cho tới khi thành một mẫu dữ liệu. Ở mỗi bước, một mạng nơ-ron trả lời đúng một câu hỏi: đang đứng ở đây, với mức nhiễu này, nên đi hướng nào để giống dữ liệu thật hơn?

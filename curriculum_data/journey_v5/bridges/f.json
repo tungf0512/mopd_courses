@@ -210,11 +210,11 @@
   },
   "vr-evaluation": {
    "from": ["vr-systems", "vr-verifiers"],
-   "to": "rlvr",
+   "to": "n-reason",
    "role": "Tìm bằng chứng rằng mô hình thật sự giỏi lên",
    "start": "Tổng phần thưởng tăng có khi chỉ nhờ định dạng đẹp lên, VR5 đã bảo bạn tách từng thành phần ra. Giả sử tách rồi mà phần đúng sai vẫn tăng. Bạn còn một nghi vấn nữa: bộ chấm nhận nhầm bao nhiêu? Con số 5% nghe nhỏ, nhưng nó tính trên số câu sai, và lúc đầu câu sai thì đông lắm.",
    "recall": {"q": "Chỉ giữ những nhóm có cả đúng lẫn sai thì có miễn phí không?", "a": "Không. Phần bỏ đi vẫn tốn tiền sinh và chấm, còn phân phối đề mà mô hình học thì đã khác ban đầu."},
-   "end": "Bạn đã có trong tay pass@k và biết nó hỏi gì. C1 dùng chính thước đo ấy để đặt một câu hỏi làm nhiều người tranh luận: cho thử đủ nhiều lần, mô hình sau RL có còn hơn mô hình gốc không?"
+   "end": "Bạn đã có trong tay pass@k và biết nó hỏi gì. Có hai cách tiêu thêm token cho một đề: thử nhiều lần, hoặc cho mô hình nháp dài hơn trong một lần. N6 đặt hai cách ấy cạnh nhau, rồi hỏi phần giỏi thêm nhờ nháp đến từ đâu."
   },
   "rlvr": {
    "from": ["vr-evaluation", "vr-foundations"],
@@ -313,10 +313,10 @@
    "end": "Từ U8 tới giờ, đơn vị để khen chê vẫn là token. Với một agent làm nghiên cứu nhiều giờ, đơn vị ấy quá nhỏ. U11 phóng to lên: một quyết định, kèm cả thí nghiệm ba tiếng sau nó, chỉ tính là một bước."
   },
   "u-mira": {
-   "from": ["u-tether", "g6-credit"],
+   "from": ["u-tether", "gr-credit-design"],
    "to": "u-miraac",
    "role": "Coi mỗi quyết định nghiên cứu là một hành động",
-   "start": "TETHER của U10 chỉ tin critic tới mức nó đã chứng tỏ được. Câu hỏi về lòng tin ấy sẽ còn theo ta, nhưng trước hết phải đổi cách nhìn. Một agent nghiên cứu viết hàng triệu token, và phần lớn chỉ là thực thi. Chia công cho từng bước là chuyện của A4. Ở đây việc khó nhất lại là: đâu mới là một bước?",
+   "start": "TETHER của U10 chỉ tin critic tới mức nó đã chứng tỏ được. Câu hỏi về lòng tin ấy sẽ còn theo ta, nhưng trước hết phải đổi cách nhìn. Một agent nghiên cứu viết hàng triệu token, và phần lớn chỉ là thực thi. Ở GR2 bạn đã đo công của từng bước trong một lời giải. Ở đây việc khó nhất lại là: đâu mới là một bước?",
    "recall": {"q": "Lúc bắt đầu huấn luyện, $\\rho$ của TETHER bằng bao nhiêu và nghĩa là gì?", "a": "Bằng 0, tức là chỉ nghe mốc leave-one-out của nhóm. Khi critic đoán tốt dần thì $\\rho$ mới tăng."},
    "end": "Kiến trúc đã có, chưa cần huấn luyện mà điểm đã lên. Nhưng khi nộp bài xong, công thuộc về quyết định nào trong hai mươi quyết định? U12 cho chính mô hình ấy đóng thêm vai critic, và dạy nó nói ra một con số."
   },
@@ -392,7 +392,7 @@
   "ne-efficiency": "Nemotron phục hồi kỹ năng chỉ trong vài chục bước. Muốn nói đó là rẻ, là nhanh hay là đáng làm, bạn cần ba phép đo riêng: chi phí, thời gian chờ, và lượng kỹ năng đã mất. Mỗi bài lo một phép đo.",
   "ds-full-vocab": "Ở quy mô của DeepSeek-V4, bộ nhớ, máy hỏng và đường truyền đều có tiếng nói trong việc mô hình học được gì. Ba bài này đi từ một mảnh logit, tới một lần sập máy, tới 140 GB trọng số đang trên đường đi.",
   "kc-effort-budgets": "Kimi K3 để lại ba câu hỏi đáng tính tay. Ai quyết định câu nào đáng nghĩ lâu? Chặn điểm của teacher thì hướng học có đổi không? Câu trả lời dài qua nhiều vòng thì học lúc nào? Ba bài, mỗi bài một câu.",
-  "vr-foundations": "Tạm gác teacher sang bên. Nếu máy tự kiểm được đáp số, chính kết quả ấy là phần thưởng. Sáu bài này đi trọn một vòng RLVR: đặt mục tiêu, viết bộ chấm, giữ dữ liệu sạch, chọn mốc so sánh, vận hành, rồi tự hỏi mô hình có giỏi lên thật không.",
+  "vr-foundations": "Tạm gác teacher sang bên. Nếu máy tự kiểm được đáp số, chính kết quả ấy là phần thưởng. Sáu bài VR đi trọn một vòng RLVR: đặt mục tiêu, viết bộ chấm, giữ dữ liệu sạch, chọn mốc so sánh, vận hành, rồi tự hỏi mô hình có giỏi lên thật không. N6 nhìn từ phía còn lại: cho mô hình nháp và thử nhiều hơn thì được gì.",
   "rlvr": "Bạn đã tự dựng được một vòng RLVR. Hai bài này hỏi nó đi được tới đâu. Bài đầu đo từ bên ngoài bằng pass@k, bài sau tính từ bên trong xem một bài gần như chưa từng làm đúng phải chờ bao lâu, và vì sao teacher rút ngắn được đoạn chờ ấy.",
   "u-drgrpo": "Mười chín bài về những kết quả của hai năm gần đây. Bảy bài đầu soi lại GRPO và cách ta đo nó: phép chia, tỉ số, engine, entropy, phần thưởng rỗng, đường cong compute, mức quên. Từ U8, critic trở lại và lớn dần, từ một mốc để trừ tới người chấm cho những agent chạy hàng giờ."
  }

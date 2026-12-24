@@ -19,7 +19,7 @@ REINFORCE, GRPO, DAPO, DPPO... mười cái tên, cứ như mười ý tưởng 
 - Tính trọng số của năm thuật toán trên cùng một nhóm tám câu.
 - Đoán được token nào bị PPO, DAPO, CISPO hay DPPO chặn lại, và vì sao.
 - Nghi ngờ đúng chỗ khi một bài báo khoe điểm cao hơn.
-.pre Bài 3 về GRPO, U1 và U2, PG3.
+.pre R3 và R4. Bài giới thiệu nhanh các thuật toán; PG3, bài 2 và U1, U2 sẽ mổ từng cái.
 .next R28 về MaxRL; R29 về thực hành trên máy cá nhân.
 [[/]]
 

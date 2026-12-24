@@ -277,14 +277,14 @@
   },
   "rf-collective-credit": {
    "from": ["mr15", "rf-moving-objectives"],
-   "to": null,
+   "to": "resources",
    "role": "Tính đúng phần của từng người trong đội",
    "start": "MR15 cho cả đội một điểm chung, và nhắc tới COMA như một cách chia công kỹ hơn. RF1 thì rèn cho bạn thói quen liệt kê hết các đường gradient rồi mới tin. Giờ đem thói quen ấy áp vào đội nhỏ nhất có thể: hai người, mỗi người chỉ chọn làm hay không làm, nên mọi thứ liệt kê được ra giấy.",
    "recall": {
     "q": "Baseline của một người được phép phụ thuộc vào điều gì mà gradient vẫn không lệch?",
     "a": "Vào mọi thứ trừ hành động người ấy vừa chọn, kể cả gián tiếp. Chữ gián tiếp là chỗ cái bẫy cuối bài đang chờ bạn."
    },
-   "end": "Đây là bài cuối theo thứ tự khóa học. Bạn đi từ một phép so trong nhóm tới việc chia công cho cả đội, và tự tính lại được từng con số. Hãy chọn một câu hỏi còn bỏ ngỏ khiến bạn khó chịu nhất, mở lại D5, rồi viết trang đầu tiên của nghiên cứu riêng. Bài nào thấy mờ thì quay lại, nó vẫn ở đó."
+   "end": "Bạn đi từ một phép so trong nhóm tới việc chia công cho cả đội, và tự tính lại được từng con số. Hãy chọn một câu hỏi còn bỏ ngỏ khiến bạn khó chịu nhất, rồi mở lại D5 để viết trang đầu của nghiên cứu riêng. Trang cuối, TN, có tám đề ngắn để bạn thử sức."
   }
  },
  "chapters": {

@@ -19,13 +19,13 @@ Một bài toán giải mười bước, sai ở bước ba nhưng may mắn ra 
 - Đặt ranh giới các bước mà không nhìn trước tương lai, và xử lý nhãn thiếu, nhãn trung tính.
 - Suy quy tắc chuỗi, và chặn được xác suất mọi bước đều đúng khi chỉ biết từng xác suất riêng.
 - Tính thứ hạng theo tích, theo nhỏ nhất, theo trung bình, và thấy thưởng từng bước có thể đổi mục tiêu ra sao.
-.pre A4, VR2, VR4, R13; RM1 và RM4.
+.pre R13; RM1 và RM4. VR2, VR4 và A4 sẽ gặp lại chuyện chấm và chia công theo từng bước.
 .next A4 về phân bổ công trạng; VR6 về bài tổng kết trọn quy trình; KD2 về gradient của mục tiêu thay thế.
 [[/]]
 
 ## RM6.1 | Hai câu hỏi trước khi chọn loss
 
-Nói tới "reward model cho toán", người ta hay tranh luận nên chấm cuối bài hay chấm từng bước. Đó mới là một câu hỏi, về **độ mịn** của nhãn. Còn một câu nữa nằm phía sau: nhãn nói về **điều gì**. [A4](lesson:g6-credit) đã bàn cách chia công trạng cho cả chuỗi, cho từng token hay từng bước. VR2 và VR4 nói về bộ kiểm tra và cách ước lượng. Ở đây ta tập trung vào thứ mà mô hình chấm được dạy để đoán.
+Nói tới "reward model cho toán", người ta hay tranh luận nên chấm cuối bài hay chấm từng bước. Đó mới là một câu hỏi, về **độ mịn** của nhãn. Còn một câu nữa nằm phía sau: nhãn nói về **điều gì**. [A4](lesson:g6-credit) sẽ bàn cách chia công trạng cho cả chuỗi, cho từng token hay từng bước. VR2 và VR4 sẽ nói về bộ kiểm tra và cách ước lượng. Ở đây ta tập trung vào thứ mà mô hình chấm được dạy để đoán.
 
 Lấy riêng trường hợp chấm một điểm ở cuối bài. Một mô hình có thể học từ nhãn "đáp án đúng / sai" bằng entropy chéo nhị phân. Mô hình khác học Bradley–Terry từ những phép so sánh "tôi thích lời giải này hơn". Cả hai đều cho ra một số ở cuối câu trả lời, nhưng số đầu nói về đúng sai, số sau nói về sở thích. Cụm "ORM" (outcome reward model, mô hình chấm kết quả) trong từng bài báo có thể chỉ một trong hai, nên gặp nó hãy xem họ huấn luyện bằng nhãn gì.
 

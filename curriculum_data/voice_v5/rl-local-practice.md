@@ -18,7 +18,7 @@ Bạn có một chiếc laptop 64 GB và muốn tự tay chạy một vòng RL v
 - Tính KV cache từ file cấu hình của mô hình.
 - Ước lượng thời gian của một bước, rồi của cả một đêm chạy.
 - Làm năm phép thử ngắn để bắt lỗi trước khi huấn luyện dài.
-.pre AG2 về môi trường, KV1 về KV cache, KD5 về LoRA.
+.pre KV1 về KV cache, SF4 về LoRA. AG2 sẽ dựng môi trường cho agent, KD5 nói thêm về sức chứa của LoRA.
 .next Chương Offline RL, hoặc AG1 nếu bạn muốn đi thẳng tới agent.
 [[/]]
 

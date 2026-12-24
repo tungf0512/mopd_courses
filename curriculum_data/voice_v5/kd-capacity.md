@@ -19,7 +19,7 @@ Teacher chấm chuẩn, dữ liệu nhiều, optimizer chạy tốt, vậy mà l
 - Phân biệt lỗi do biểu diễn, do dữ liệu và do tối ưu, mà không ép chúng thành ba con số cộng lại.
 - Giải thích vì sao thêm nhiều teacher chưa chắc giữ được mọi kỹ năng của từng teacher.
 - Thiết kế đánh giá tách riêng bốn chuyện: khớp teacher, cách decode, chất lượng nhiệm vụ và công của từng teacher.
-.pre KD1–KD3 về phân phối, gradient và trộn teacher; B3 về khái quát hóa; MR8, MR9 giúp thiết kế đánh giá.
+.pre KD1–KD3 về phân phối, gradient và trộn teacher; B3 về khái quát hóa. MR8 và MR9 sẽ giúp thiết kế đánh giá.
 .next MR3–MR10: phân tích lỗi và dựng một dự án nghiên cứu.
 [[/]]
 

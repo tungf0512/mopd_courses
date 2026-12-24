@@ -21,7 +21,7 @@ Một mô hình có thêm hai cải tiến và điểm tăng 15. Mỗi cải ti�
 - Tính tác dụng của một thành phần trong từng hoàn cảnh, và tính phần tương tác giữa hai thành phần.
 - Nhận ra khi nào ba đường ablation vẫn còn thiếu ô thứ tư.
 - Chọn ngân sách để so cho công bằng, và phân biệt so một bước cập nhật với so cả quá trình huấn luyện.
-.pre Chương 7, MR9 và MR10. MI1 và MC1 đọc phần nào cần thì đọc.
+.pre Chương 7; MI1 và MC1 đọc phần nào cần thì đọc. MR9 và MR10 sẽ dùng lại cách thiết kế này.
 .next CS2 về đọc bảng benchmark, MR10 về thiết kế nghiên cứu.
 [[/]]
 

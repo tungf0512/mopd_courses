@@ -19,7 +19,7 @@ Một mô hình có hàng tỉ con số. Nếu nhích một số trong đó lên
 - Tính JVP và VJP với hình dạng rõ ràng, và dùng chúng để giải thích backprop.
 - Đọc Hessian và điểm dừng, biết khi nào được đổi chỗ đạo hàm với kỳ vọng.
 - Thiết kế một phép kiểm tra gradient cho hàm trơn mà giữ đúng những thứ phải cố định.
-.pre B1 về vector và ma trận. N1 và F1 có thể đọc song song để có thêm ví dụ.
+.pre B1 về vector và ma trận, CA1 về đạo hàm một biến.
 .next F3, F4, F5; R3 và R4; MR2 về gradient của mục tiêu mà phân phối lấy mẫu phụ thuộc policy.
 [[/]]
 
