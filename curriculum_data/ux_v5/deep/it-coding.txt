@@ -1,0 +1,1 @@
+# Bài ngắn, phần lõi đọc dưới 15 phút và các mục nối nhau thành một mạch từ độ bất ngờ tới cross-entropy, nên không gập mục nào.

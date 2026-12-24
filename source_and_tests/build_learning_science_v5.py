@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from course_paths import V4_HTML, V5_HTML
+from course_paths import V4_HTML, V5_HTML, V5_SINGLE
 from patch_learning_science_v5 import patch_html
 from extend_rl_fundamentals_v5 import extend_html
 from review_content_v5 import reviewed_html
@@ -46,6 +46,8 @@ from world_models_v5 import world_models_html
 from rlhf_depth_v5 import rlhf_depth_html
 from enrichment_v5 import enrichment_html
 from journey_v5 import journey_html
+from split_v5 import single_file, write_course
+from ux_v5 import ux_html
 from voice_v5 import voice_html
 
 
@@ -279,21 +281,24 @@ function scUpdateHub(){
     s=s.replace('114 trang có Learning Studio','114 trang có Learning Studio')
     previous = kl_free_opd_html(information_theory_html(sampling_decoding_html(attention_position_cache_html(optimization_backprop_norm_html(math_foundations_html(token_embedding_html(sft_transformer_html(reward_modeling_html(preference_methods_html(dpo_html(ppo_grpo_html(distillation_html(rlhf_html(rlvr_html(practical_html(reviewed_html(extend_html(patch_html(s)))))))))))))))))))
     result = enrichment_html(rlhf_depth_html(world_models_html(interactive_labs_html(framework_map_html(offline_rl_html(mid_training_html(f_rl_foundations_html(study_foundations_html(mr_research_html(chapter_eleven_html(chapter_ten_html(chapter_nine_html(chapter_eight_html(chapter_seven_html(chapter_six_html(chapter_five_html(chapter_four_html(chapter_three_html(chapter_two_html(chapter_one_html(previous)))))))))))))))))))))
-    return journey_html(voice_html(result)) if with_voice else result
+    return ux_html(journey_html(voice_html(result))) if with_voice else result
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=V4_HTML, help="Source v4 HTML")
-    parser.add_argument("--output", type=Path, default=V5_HTML, help="Destination v5 HTML")
+    parser.add_argument("--output", type=Path, default=V5_SINGLE, help="Destination of the one-file page; the published page is written only with the default")
     args = parser.parse_args()
     source, output = args.source.resolve(), args.output.resolve()
     if source == output:
         parser.error("--output must differ from --source; keep the v4 archive intact")
     result = build_html(source.read_text(encoding="utf-8"))
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(result, encoding="utf-8")
+    output.write_text(single_file(result), encoding="utf-8")
     print(f"Built {output} ({output.stat().st_size:,} bytes)")
+    if output == V5_SINGLE:
+        files = write_course(result)
+        print(f"Built {V5_HTML} and {len(files) - 1} files beside it ({sum(map(len, files.values())):,} bytes)")
 
 
 if __name__ == "__main__":

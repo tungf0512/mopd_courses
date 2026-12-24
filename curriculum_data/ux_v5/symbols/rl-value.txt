@@ -1,0 +1,11 @@
+$V^\pi(s)$ :: Return trung bình khi bắt đầu từ $s$ và cứ đi theo $\pi$ :: R2.1
+$G_t$ :: Return của một lần chơi cụ thể, tính từ bước $t$ :: R2.1
+$Q^\pi(s,a)$ :: Return trung bình khi bước này chọn đúng $a$, từ bước sau mới theo $\pi$ :: R2.2
+$A^\pi(s,a)$ :: Advantage $Q^\pi-V^\pi$: hành động $a$ hơn hay kém mức trung bình tại $s$ bao nhiêu :: R2.3
+$G$ :: Số câu trả lời trong một nhóm. Đừng lẫn với return $G_t$ :: R2.3
+$s'$ :: Trạng thái ngay sau $s$, rút theo luật của môi trường :: R2.4
+$V^*(s)$ :: Giá trị khi từ đây về sau luôn chơi tối ưu, không gắn với policy $\pi$ nào cho trước :: R2.6
+$\delta_t$ :: Sai số TD: bước vừa rồi tốt hơn (dương) hay tệ hơn (âm) lời đoán của critic :: R2.7
+$\lambda$ :: Núm vặn của GAE: gần 0 thì tin critic, gần 1 thì tin phần thưởng quan sát được :: R2.7
+$\hat A_t$ :: Advantage ước lượng từ mẫu. Dấu mũ nhắc rằng nó có thể sai so với $A^\pi$ :: R2.7
+$V_t^\pi(s)$ :: Giá trị có thêm chỉ số thời gian, dùng khi bài toán có thời hạn :: R2.10

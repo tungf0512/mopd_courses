@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+DP2.5 :: Dành cho bạn sắp chép giá trị $\beta$ từ một bài báo sang mã của mình.
+DP2.8 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc muốn so gradient DPO với IPO, SimPO và KTO.

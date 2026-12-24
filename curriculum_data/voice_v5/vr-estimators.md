@@ -145,31 +145,47 @@ Trong thực tế còn các tầng phía sau. Nhân advantage với một hằng
 
 [[34 quiz]]
 .qs
-Q: Nhóm có điểm $[1,0,0,0]$. Advantage theo RLOO của câu đúng là bao nhiêu?
-A) $0{,}75$
-*B) $1$
-C) $\sqrt3$
-D) $0$
-E: Ba câu còn lại có trung bình 0, nên $1-0=1$. Số $0{,}75$ là khi lấy trung bình cả nhóm, còn $\sqrt3$ là sau khi chia cho độ lệch chuẩn.
+Q: Nhóm bốn câu có điểm $[1,1,0,0]$. Advantage theo RLOO của một câu đúng là bao nhiêu?
+A) $1/2$
+*B) $2/3$
+C) $1$
+D) $3/4$
+>A) Bạn đã trừ trung bình cả nhóm, có tính cả câu đang chấm. RLOO bỏ câu ấy ra, nên mốc là trung bình của ba câu còn lại, tức $1/3$.
+>C) Bạn đã chia thêm cho độ lệch chuẩn của nhóm, bằng $1/2$. Đó là GRPO. RLOO chỉ trừ mốc, không chia.
+>D) Bạn cộng điểm của ba câu còn lại nhưng lại chia cho $G=4$. Đã bỏ một câu ra thì phải chia cho $G-1=3$.
+E: Ba câu còn lại có điểm $1,0,0$, trung bình $1/3$, nên $1-1/3=2/3$. Kiểm lại bằng công thức: điểm trừ trung bình nhóm là $1/2$, nhân $G/(G-1)=4/3$ ra $2/3$. Con số $1/2$ xuất hiện khi câu đang chấm góp mặt vào mốc của chính nó.
+S: VR4.2
 
-Q: Khi nào việc trừ mốc giữ nguyên gradient trung bình?
-A) Khi mốc được chọn dựa vào điểm của chính câu đang chấm
-B) Luôn luôn, kể cả khi autodiff chạy qua mốc
-*C) Khi mốc không phụ thuộc câu đang chấm và được giữ cố định trong loss
-D) Chỉ khi mốc bằng 0
-E: Khi đó $\mathbb E[b(x)\nabla\log\pi]=0$ với mỗi đề $x$. Mốc phụ thuộc câu trả lời thì phải phân tích riêng.
+Q: Bạn đang viết loss và cần một mốc $b$. Mốc nào dưới đây giữ nguyên gradient trung bình?
+A) Trung bình cả nhóm, tính cả câu đang chấm, đã ngắt gradient
+B) Một mốc tính từ $\theta$, để autodiff chạy xuyên qua nó
+*C) Điểm của câu greedy theo policy hiện tại, đã ngắt gradient
+D) Trung bình các câu khác trong một nhóm sinh bằng beam search
+>A) Câu đang chấm góp mặt vào mốc của chính nó, nên mốc phụ thuộc câu ấy. Gradient trung bình bị nhân với $(G-1)/G$: hướng còn đúng nhưng độ lớn đã đổi.
+>B) Khi autodiff chạy qua mốc, đạo hàm của mốc chui vào loss thành một số hạng lạ. Phép suy $\mathbb E[b(x)s(y)\mid x]=0$ không hề tính tới số hạng ấy.
+>D) Beam search sinh các câu phụ thuộc nhau, nên điểm của câu khác mang thông tin về câu đang chấm. Điều kiện độc lập mà RLOO cần đã mất.
+E: Mốc phải không phụ thuộc câu đang chấm và phải là hằng số trong loss. Câu greedy do policy hiện tại quyết định, không dính gì tới câu lấy mẫu, nên thỏa cả hai điều kiện. Lấy trung bình cả nhóm nghe rất giống RLOO, nhưng đã để câu đang chấm tự góp vào mốc của mình.
+S: VR4.1
 
-Q: Chia advantage cho độ lệch chuẩn của nhóm. Đây có còn là ước lượng không chệch cho phần thưởng gốc không?
-*A) Không có gì bảo đảm, vì mẫu số ngẫu nhiên đổi trọng số từng nhóm
-B) Còn, vì RLOO đã có đẳng thức chứng minh điều đó
-C) Còn, vì mọi mốc đều như nhau
-D) Còn, miễn là bỏ mặt nạ
-E: Đẳng thức của RLOO chỉ nói về điểm trừ trung bình với hệ số cố định $G/(G-1)$. Nó không bao gồm phép chia cho một con số tính từ chính mẫu vừa bốc.
+Q: GRPO chia điểm trừ trung bình cho độ lệch chuẩn của nhóm. Kết quả có còn là ước lượng không chệch cho gradient của phần thưởng gốc không?
+*A) Không chắc, vì mẫu số đổi theo chính các câu vừa bốc
+B) Còn, vì nó chỉ là RLOO nhân thêm một hằng số dương
+C) Còn, vì độ lệch chuẩn chỉ phụ thuộc đề bài $x$
+D) Còn, miễn là ta ngắt gradient qua độ lệch chuẩn
+>B) Hệ số $G/(G-1)$ của RLOO là hằng số. Hệ số của GRPO là $1/\text{std}$, đổi theo từng nhóm, nên mỗi đề bị nhân với một số ngẫu nhiên khác nhau.
+>C) Độ lệch chuẩn được tính từ chính $G$ câu vừa bốc, kể cả câu đang chấm. Nó không phải một mốc chỉ theo $x$ như $b(x)$.
+>D) Ngắt gradient chỉ bỏ đi số hạng đạo hàm qua mẫu số. Trọng số ngẫu nhiên $1/\text{std}$ nhân vào từng nhóm vẫn còn nguyên.
+E: Đẳng thức của RLOO chỉ nói về điểm trừ trung bình nhân với hệ số cố định $G/(G-1)$. Chia cho độ lệch chuẩn là nhân mỗi nhóm với một số tính từ chính mẫu vừa bốc, nên phép suy không chệch không dùng được nữa. Trong một nhóm, GRPO trông như RLOO nhân hằng số; sang nhóm khác, hằng số ấy đã đổi.
+S: VR4.3
 
-Q: Trong ReMax, câu greedy được 1 điểm còn câu lấy mẫu được 0 điểm. Advantage của câu lấy mẫu là bao nhiêu?
-A) $1$
-B) $0$
-C) Không xác định
+Q: Câu greedy được 1 điểm. Bốn câu lấy mẫu cho cùng đề được $[1,0,0,0]$. Theo ReMax, advantage của một câu lấy mẫu bị 0 điểm là bao nhiêu?
+A) $-1/4$
+B) $-1/3$
+C) $0$
 *D) $-1$
-E: $0-1=-1$. Mô hình học bằng cách giảm xác suất của câu lấy mẫu sai này.
+>A) Bạn đã trừ trung bình của bốn câu lấy mẫu. Mốc của ReMax là điểm của câu greedy, không phải trung bình nhóm.
+>B) Đó là mốc của RLOO, tức trung bình ba câu còn lại. ReMax không cần nhóm: nó so mỗi câu với câu greedy.
+>C) Greedy đã đúng không có nghĩa là hết học. Câu lấy mẫu trượt vẫn kém mốc 1 điểm nên vẫn bị đẩy xuống.
+E: ReMax lấy điểm câu greedy làm mốc, nên câu 0 điểm được $0-1=-1$. Mô hình học bằng cách bớt những lần lấy mẫu trượt, dù cách trả lời greedy đã đúng. Ba câu lấy mẫu còn lại không đổi gì ở đây.
+S: VR4.4
 [[/]]

@@ -134,42 +134,66 @@ Việc chọn cặp teacher cũng tiêu câu hỏi. Nếu bạn dùng một tậ
 Q: Tại tiền tố do student viết, teacher rút một token $a\sim q$ và ta dùng cross-entropy với đích $a$. Gradient kỳ vọng theo logit của student là gì?
 *A) $p-q$
 B) $q-p$
-C) Luôn bằng 0
-D) Gradient của KL trên cả câu
-E: Với một mẫu, gradient là $p$ trừ vector one-hot của $a$. Trung bình của one-hot khi $a$ rút từ $q$ chính là $q$. Nếu teacher trả token greedy thì kết quả này không còn đúng.
+C) $p-e_{\arg\max q}$
+D) $\nabla\,\mathrm{KL}(p\,\|\,q)$
+>B) Bạn đã lật dấu. Gradient của loss $-\log p(a)$ theo logit là $p$ trừ one-hot của $a$, nên $p$ đứng trước.
+>C) Đó là khi teacher trả token greedy. Ở đây $a$ được rút từ $q$, nên trung bình của one-hot là cả vector $q$.
+>D) Trung bình ra gradient của forward cross-entropy tới $q$, không phải reverse KL. Hai mục tiêu này khác nhau.
+E: Với một mẫu, gradient là $p$ trừ vector one-hot của $a$. Trung bình của one-hot khi $a$ rút từ $q$ chính là $q$. Nếu teacher trả token greedy thì one-hot luôn rơi vào một chỗ và ta học một nhãn cứng.
+S: OD3.1
 
-Q: Hai teacher cùng cho token đầu bảng xác suất $0{,}8$. Reverse KL của student tới chúng có thể khác nhau không?
-A) Không, vì phần đuôi cũng bằng nhau
-B) Chỉ khi hai từ điển khác nhau
-*C) Có, vì phần đuôi có thể chia khác nhau
-D) Chỉ khi $p$ chưa chuẩn hóa
-E: Với $p=(0{,}5;0{,}25;0{,}25)$, teacher $(0{,}8;0{,}1;0{,}1)$ cho khoảng $0{,}223$ nat, còn $(0{,}8;0{,}19;0{,}01)$ cho khoảng $0{,}638$ nat.
+Q: Hai teacher cùng cho token đầu bảng xác suất $0{,}8$, trên cùng một từ điển. Reverse KL của cùng một student tới chúng có thể khác nhau không?
+A) Không, vì phần đuôi đều cộng lại bằng $0{,}2$
+B) Có, nhưng chỉ khi hai teacher khác từ điển
+*C) Có, vì phần đuôi có thể chia theo cách khác
+D) Có, nhưng chỉ khi $p$ của student chưa chuẩn hóa
+>A) Tổng đuôi bằng nhau chưa đủ. KL nhìn từng token: student cho $0{,}25$ ở chỗ teacher chỉ cho $0{,}01$ thì bị phạt nặng.
+>B) Đề đã cho cùng một từ điển. Ngay trong ba token, hai teacher vẫn cho KL chênh gần ba lần.
+>D) Student đã là một phân phối hợp lệ. Khác biệt đến từ teacher, ở phần đuôi mà API không trả về.
+E: Với $p=(0{,}5;0{,}25;0{,}25)$, teacher $(0{,}8;0{,}1;0{,}1)$ cho khoảng $0{,}223$ nat, còn $(0{,}8;0{,}19;0{,}01)$ cho khoảng $0{,}638$ nat. Bất đồng lớn nhất nằm đúng ở chỗ API không nói.
+S: OD3.2
 
 Q: $c=(1,3)$ và $a=(1,1/4)$. Kỳ vọng của tổng có chia cho xác suất chọn là bao nhiêu?
 A) $1{,}75$
 *B) $4$
 C) $1{,}25$
-D) $27$
-E: Mỗi hàng, tính trung bình, trả về đúng $c_i$, nên tổng là $1+3$. Con số $1{,}75$ là khi quên chia.
+D) $13$
+>A) Bạn đã quên chia cho $a_i$: $1+3\times\frac14$. Khi có chia, hàng sau trung bình trả về đúng 3.
+>C) $1{,}25$ là số hàng được hỏi trung bình, tức tổng các $a_i$. Đề hỏi kỳ vọng của tổng đóng góp.
+>D) Bạn lấy $1+12$, tức coi như hàng sau lần nào cũng được hỏi. Nó chỉ được hỏi một phần tư số lần.
+E: Mỗi hàng, tính trung bình, trả về đúng $c_i$, nên tổng là $1+3=4$. Con số $1{,}75$ là khi quên chia cho xác suất được hỏi.
+S: OD3.3
 
 Q: Vẫn hai hàng đó, chọn độc lập. Phương sai của tổng có trọng số bằng bao nhiêu?
-A) $0$
-B) $4$
-C) $9$
+A) $36$
+B) $6{,}75$
+C) $1{,}69$
 *D) $27$
-E: Hàng đầu luôn được hỏi nên không nhiễu. Hàng sau cho $9\times(1-0{,}25)/0{,}25=27$.
+>A) $9/0{,}25=36$ là kỳ vọng của bình phương. Còn phải trừ bình phương của kỳ vọng, $3^2=9$.
+>B) Bạn nhân $9$ với $1-a_2=0{,}75$ nhưng quên chia cho $a_2$. Trọng số $1/a_2$ làm phương sai lớn lên.
+>C) Đó là phương sai khi không chia cho $a_2$: $9\times\frac14\times\frac34$. Có chia thì mỗi lần trúng nhảy lên 12, nhiễu hơn nhiều.
+E: Hàng đầu luôn được hỏi nên không nhiễu. Hàng sau cho $c_2^2(1-a_2)/a_2=9\times0{,}75/0{,}25=27$. Ai ra 36 là đã quên trừ bình phương của kỳ vọng.
+S: OD3.3
 
 Q: Cả một nhóm trạng thái có $a_i=0$. Ta nói được gì về trung bình của toàn bộ dữ liệu?
-*A) Không khôi phục được, vì nhóm đó không có dữ liệu nào
-B) Phương sai bằng 0 nên kết quả càng chắc
-C) Mọi teacher đều giống nhau ở nhóm đó
-D) Chỉ cần chuẩn hóa lại trọng số là xong
+*A) Không khôi phục được, vì nhóm ấy không có dữ liệu
+B) Ước lượng chắc hơn, vì phương sai ở đó bằng 0
+C) Vẫn khôi phục được nếu chuẩn hóa lại trọng số
+D) Khôi phục được nếu chia cho một $a_i$ nhỏ thay 0
+>B) Phương sai bằng 0 vì nhóm ấy không bao giờ góp gì, kể cả phần đúng của nó. Trung bình bị lệch.
+>C) Chuẩn hóa lại chỉ chia lại sức nặng giữa các hàng đã hỏi. Nó không sinh ra thông tin về nhóm chưa hỏi.
+>D) Phép chia chỉ đúng khi đồng xu thật sự được tung với xác suất ấy. Ở đây không có hàng nào của nhóm được hỏi.
 E: Không trọng số nào tạo ra thông tin từ chỗ chưa hỏi. Hoặc cho nhóm ấy một xác suất dương, hoặc nói rõ mục tiêu chỉ là phần còn lại.
+S: OD3.3
 
-Q: API trả ít log-xác suất hơn thì phần tính toán của teacher có giảm theo cùng tỉ lệ không?
-A) Có, trả ít thì tính ít
-*B) Chưa chắc, phải xem lượt forward, tiền tố và phần tính trên từ điển
-C) Có, chỉ cần đếm số byte trả về
-D) Có, nếu số câu mỗi đề giữ nguyên
-E: Teacher vẫn phải đọc cả câu, và thường vẫn phải tính trên cả từ điển để ra một xác suất. Lượng dữ liệu trả về và lượng tính toán là hai chuyện khác nhau.
+Q: Bạn chỉ cần teacher chấm 10% số vị trí trong mỗi câu. Phần tính toán của teacher có giảm còn khoảng 10% không?
+A) Có, trả ít con số thì teacher tính ít hơn
+*B) Chưa chắc, teacher vẫn phải đọc cả câu
+C) Có, nếu đếm theo số yêu cầu gửi tới API
+D) Có, khi các câu dùng chung phần mở đầu
+>A) Một lượt forward đã chấm mọi vị trí cùng lúc. Bỏ bớt con số trả về không bỏ được lượt forward ấy.
+>C) Số yêu cầu không phản ánh lượng tính. Mỗi yêu cầu vẫn có thể phải đọc cả câu và tính trên cả từ điển.
+>D) Cache chung phần mở đầu tiết kiệm thật, nhưng là nhờ dùng lại, không phải nhờ chấm ít vị trí đi.
+E: Teacher vẫn phải đọc cả câu, và thường vẫn phải tính trên cả từ điển để ra một xác suất. Lượng dữ liệu trả về và lượng tính toán là hai chuyện khác nhau, nên hãy ghi số lượt forward và số token thật.
+S: OD3.5
 [[/]]

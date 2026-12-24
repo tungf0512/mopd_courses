@@ -1,0 +1,11 @@
+$\hat A_{i,t}$ :: Lời khen hay chê dành cho token $t$ của lời giải $i$ :: A4.2
+$\hat A_i$ :: Advantage chung của cả lời giải $i$, chia y hệt cho mọi token khi chỉ chấm kết quả :: A4.2
+$\operatorname{index}(j)$ :: Vị trí của token kết thúc bước lập luận thứ $j$ :: A4.2
+$\tilde r$ :: Điểm của một bước, đã chuẩn hóa trên mọi bước của cả nhóm :: A4.2
+$\mathbf R$ :: Toàn bộ điểm từng bước của nhóm, dùng để tính trung bình và độ lệch chuẩn :: A4.2
+$G$ :: Số câu trả lời trong nhóm :: A4.2
+$p$ :: Xác suất đồng xu ra $1$ ở mỗi token trong mô phỏng, bằng $0{,}5$ :: A4.6
+$b$ :: Baseline trừ khỏi phần thưởng, bằng $0{,}5$. Không phải phân phối sinh câu như ở bài IcePop :: A4.6
+$R$ :: Phần thưởng của cả chuỗi, bằng đúng giá trị của token quyết định :: A4.6
+$a$ :: Kết quả tung ở token quyết định, $0$ hoặc $1$ :: A4.6
+$Q(A)$ :: Khả năng thành công khi ép bước tiếp theo là A rồi để policy viết nốt :: A4.7

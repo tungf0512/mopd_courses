@@ -1,0 +1,13 @@
+$m,\ n$ :: Số hàng và số cột của $A$; phép $x\mapsto Ax$ đi từ $\mathbb{R}^n$ sang $\mathbb{R}^m$ :: LA1.1
+$b$ :: Ở lớp $y=Wx+b$ là bias; ở hệ $Ax=b$ là vế phải cần khớp :: LA1.1
+$c$ :: Bộ tọa độ của một vector theo một cơ sở, thỏa $Bc=x$; khác với chính vector :: LA1.2
+$e_j$ :: Vector đơn vị thứ $j$; $A$ đưa nó tới cột thứ $j$ :: LA1.3
+$A_{:j}$ :: Cột thứ $j$ của $A$ :: LA1.3
+$X$ :: Ma trận dữ liệu xếp mỗi vector thành một hàng; khi đó $Ax$ viết thành $XA^\top$ :: LA1.3
+$\operatorname{Col}(A)$ :: Không gian cột: mọi đầu ra $A$ tạo được, nằm trong $\mathbb{R}^m$ :: LA1.4
+$\operatorname{Null}(A)$ :: Hạt nhân: các $x$ có $Ax=0$, nằm bên đầu vào $\mathbb{R}^n$ :: LA1.4
+$\operatorname{Col}(A^\top)$ :: Không gian hàng, bên đầu vào; vuông góc với hạt nhân :: LA1.4
+$\operatorname{Null}(A^\top)$ :: Hạt nhân trái, bên đầu ra; vuông góc với không gian cột :: LA1.4
+$r$ :: Hạng của $A$: số chiều không gian cột, cũng là số pivot sau khi khử :: LA1.4
+$t$ :: Tham số tự do trong nghiệm $x=(3-2t,\ t,\ 4)$ :: LA1.5
+$\operatorname{tr}$ :: Vết: tổng các phần tử trên đường chéo của ma trận vuông :: LA1.7

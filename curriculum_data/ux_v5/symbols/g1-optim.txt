@@ -1,0 +1,12 @@
+$\eta$ :: Learning rate, hệ số quyết định bước dài bao nhiêu :: F4.1
+$\lambda_i$ :: Độ cong của loss theo hướng thứ $i$ :: F4.1
+$\kappa$ :: Condition number: độ cong lớn nhất chia độ cong nhỏ nhất :: F4.1
+$\Sigma/B$ :: Độ nhiễu của gradient khi lấy trung bình trên $B$ mẫu độc lập :: F4.2
+$\beta$ :: Tỉ lệ vận tốc cũ được giữ lại sau mỗi bước momentum :: F4.3
+$v_t$ :: Trong momentum là vận tốc, tức gradient cộng dồn. Trong Adam, cùng chữ này có nghĩa khác :: F4.3
+$m$ :: Bộ nhớ thứ nhất của Adam: trung bình trượt của gradient :: F4.4
+$v$ :: Bộ nhớ thứ hai của Adam: trung bình trượt của gradient bình phương :: F4.4
+$\varepsilon$ :: Số nhỏ cộng vào mẫu số của Adam, có tiếng nói lớn khi gradient rất nhỏ :: F4.4
+$\hat m/\sqrt{\hat v}$ :: Bước đi của Adam trước khi nhân $\eta$. Dấu mũ là đã bù phần khởi đầu từ 0 :: F4.4
+$\lambda$ :: Trong mục này là hệ số L2 hoặc weight decay, không phải độ cong :: F4.5
+$c$ :: Hằng số nhân vào loss, làm gradient lớn gấp $c$ lần :: F4.12

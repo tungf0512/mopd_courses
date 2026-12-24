@@ -149,31 +149,47 @@ Trong thực tế, hãy lấy ngẫu nhiên một ít đầu ra của *mỗi* po
 
 [[39 quiz]]
 .qs
-Q: Vì sao người ta hay đặt trọng số nhỏ cho phần thưởng định dạng?
-A) Vì định dạng không có ích gì
-*B) Để nó khó lấn át phần thưởng cho đáp án đúng
-C) Vì bộ nhớ GPU có hạn
-D) Vì TRL bắt buộc dùng $0{,}2$
-E: Định dạng dễ học hơn đáp án đúng, nên thưởng nhiều thì mô hình dồn sức vào đó. Con số $0{,}2$ chỉ là ví dụ. Bạn vẫn phải xem từng thành phần thưởng xuất hiện thường tới đâu và được chuẩn hóa ra sao.
+Q: Lúc đầu huấn luyện, câu đúng còn hiếm, còn viết đúng định dạng thì dễ. Đặt trọng số lớn cho phần thưởng định dạng thì dễ xảy ra chuyện gì?
+A) Mô hình học định dạng trước, rồi đáp án đúng tự khắc theo sau
+*B) Mô hình dồn sức vào định dạng, tín hiệu về đáp án bị lấn át
+C) Không sao, vì chuẩn hóa theo nhóm tự cân bằng hai phần thưởng
+D) Bộ tách đáp án chấm sai nhiều hơn, vì câu nào cũng có đủ thẻ
+>A) "Tự khắc" là chỗ hụt. Khi hầu như chưa câu nào đúng, điểm chênh nhau chủ yếu do định dạng, nên không có gì kéo mô hình về phía đáp án đúng.
+>C) Chuẩn hóa không biết phần chênh đến từ đâu. Nếu cả nhóm đều sai và chỉ khác định dạng, nó phóng to đúng phần định dạng ấy.
+>D) Có đủ thẻ thì tách đáp án còn dễ hơn. Rắc rối nằm ở chỗ câu sai mà đủ thẻ vẫn kiếm được nhiều điểm.
+E: Khi hầu như không câu nào đúng, phần chênh điểm trong nhóm chủ yếu đến từ định dạng, và mô hình học theo phần chênh ấy. Chuẩn hóa theo nhóm không cứu được, vì nó phóng to bất cứ phần chênh nào đang có. Con số $0{,}2$ hay gặp chỉ là ví dụ; hãy xem từng phần thưởng xuất hiện thường tới đâu.
+S: B6.5
 
-Q: Reward model theo Bradley–Terry học điều gì?
-A) Điểm chất lượng tuyệt đối của từng câu
-*B) Xác suất câu này được chọn hơn câu kia, tính từ chênh lệch điểm
-C) Cách chứng minh rằng mọi câu được chọn đều đúng
-D) Số token của câu trả lời
-E: Dữ liệu chỉ nói câu nào được chọn trong mỗi cặp, nên mô hình chỉ học được chênh lệch. Với nhãn có nhiễu, một số cặp vẫn sẽ bị xếp ngược.
+Q: Cho cùng một prompt, reward model chấm câu thứ nhất 2 điểm, câu thứ hai 1 điểm. Theo Bradley–Terry, hai con số ấy nói điều gì?
+A) Câu thứ nhất tốt gấp đôi câu thứ hai
+*B) Câu thứ nhất được chọn với xác suất khoảng $0{,}73$
+C) Câu thứ nhất được chọn với xác suất khoảng $0{,}67$
+D) Cả hai câu đều đạt yêu cầu, vì điểm đều dương
+>A) Điểm của reward model không có số 0 thật. Cộng 10 vào cả hai ta được 12 và 11, không còn "gấp đôi" mà xác suất vẫn y nguyên.
+>C) $2/3$ là chia điểm theo tỉ lệ. Bradley–Terry nhìn hiệu hai điểm rồi đưa qua sigmoid: $\sigma(1)\approx0{,}73$.
+>D) Dương hay âm phụ thuộc vào mốc, mà mốc thì tùy ý. Hai câu cùng dở vẫn có thể được 2 và 1 điểm.
+E: Chỉ chênh lệch điểm có nghĩa: $\sigma(2-1)\approx0{,}73$. Ra $0{,}67$ là lấy $2/3$, tức chia điểm theo tỉ lệ. Cộng cùng một số vào cả hai điểm thì xác suất không đổi, nên "gấp đôi" hay "điểm dương" đều không nói lên gì. Đây là lời đoán của mô hình; nhãn có nhiễu thì vẫn có cặp bị xếp ngược.
+S: B6.2
 
-Q: Phát biểu nào về reward hacking là thận trọng nhất?
-A) Cứ thêm chỉ số thứ hai vào phần thưởng là đủ
-*B) Tối ưu một thước đo gần đúng có thể khai thác đúng chỗ sai của nó, nên cần đánh giá độc lập
-C) Phần thưởng chấm tự động thì luôn đúng
-D) Mô hình đủ lớn sẽ không lách luật
-E: Không phải lần huấn luyện nào cũng hỏng theo kiểu này. Nhưng nhìn riêng điểm của bộ chấm thì bạn không thể biết nó có hỏng hay không.
+Q: Qua các vòng huấn luyện, điểm của reward model tăng đều. Kết luận nào hợp lý nhất?
+A) Chất lượng thật cũng tăng, vì reward model học từ người chấm
+*B) Chưa rõ chất lượng thật, cần thêm một phép chấm độc lập
+C) Chất lượng thật đang giảm, vì tối ưu thước đo nào cũng gây hại
+D) Chất lượng thật tăng, nếu một reward model thứ hai cũng báo tăng
+>A) Nó học từ người chấm, nhưng chỉ trên những câu đã được chấm. Policy đang đi tìm những câu mới, đúng chỗ nó dễ chấm nhầm.
+>C) Tối ưu nhẹ tay vẫn thường có ích: chất lượng thật đi lên một đoạn rồi mới quay đầu. Chỉ nhìn điểm thì chưa biết bạn ở đoạn nào.
+>D) Hai reward model học từ dữ liệu giống nhau có thể cùng thích một lối tắt, ví dụ câu dài. Hãy hỏi một người chấm độc lập hơn.
+E: Điểm gần đúng có thể tăng mãi trong khi chất lượng thật đi lên một đoạn rồi quay đầu, và nhìn riêng điểm ấy thì không biết mình đang ở đoạn nào. Tối ưu nhẹ tay vẫn có thể có lợi, nên cũng chưa thể kết luận là đang giảm. Hai reward model thì có thể cùng mù một chỗ.
+S: B6.4
 
-Q: Hệ số $\beta$ của phạt KL trong RLHF giúp gì trước reward hacking?
-A) Làm huấn luyện chạy nhanh hơn
-*B) Kéo policy ở gần mô hình tham chiếu, nên khó đi xa để khai thác reward model
-C) Mở rộng từ điển của mô hình
-D) Giúp bỏ hẳn reward model
-E: Reward model thường sai nhiều nhất ở những câu khác xa dữ liệu nó đã học. Giữ policy ở gần thì ít gặp vùng đó hơn, nhưng vẫn cần người chấm độc lập vì KL không đo chất lượng.
+Q: Tăng hệ số $\beta$ của phạt KL trong RLHF giúp chống reward hacking bằng cách nào?
+A) Sửa lại điểm ở những câu mà reward model chấm nhầm
+*B) Giữ policy gần tham chiếu, nơi reward model ít sai hơn
+C) Đo chất lượng thật rồi trừ điểm của những câu lách luật
+D) Buộc policy đi xa hơn để các kẽ hở sớm lộ ra
+>A) KL không hề đụng vào reward model. Câu nào bị chấm nhầm thì vẫn bị chấm nhầm, chỉ là policy ít đi tới đó hơn.
+>C) KL chỉ so hai phân phối, nó không biết câu nào hay câu nào dở. Một câu lách luật nằm gần tham chiếu vẫn gần như không bị phạt.
+>D) Bạn đã đảo chiều. $\beta$ lớn thì đi xa càng tốn phí, nên policy ở lại gần tham chiếu.
+E: Reward model thường sai nhiều nhất ở những câu khác xa dữ liệu nó đã học. Giữ policy ở gần thì ít gặp vùng đó hơn, dù bản thân reward model vẫn sai như cũ. KL đo khoảng cách chứ không đo chất lượng, nên vẫn cần người chấm độc lập.
+S: B6.4
 [[/]]

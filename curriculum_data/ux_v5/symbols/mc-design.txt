@@ -1,0 +1,12 @@
+$N$ :: Số mẫu độc lập khi lấy trung bình thẳng; phương sai của trung bình là $\operatorname{Var}(Y)/N$ :: MC1.1
+$W_h$ :: Trọng số thật của nhóm $h$ trong dòng câu hỏi người dùng gửi, không phải tỉ lệ trong mẫu :: MC1.2
+$\sigma_h$ :: Độ lệch chuẩn của điểm bên trong nhóm $h$ :: MC1.2
+$n_h$ :: Số mẫu lấy từ nhóm $h$. Tốt nhất khi tỉ lệ với $W_h\sigma_h$ :: MC1.2
+$\sum_h W_h^2\sigma_h^2/n_h$ :: Phương sai của điểm ghép sau khi phân tầng :: MC1.2
+$\operatorname{Cov}(A,B)$ :: Hiệp phương sai điểm của hai mô hình trên cùng prompt; dương thì so theo cặp đỡ nhiễu :: MC1.3
+$Y$ :: Đại lượng đắt mà ta muốn đo :: MC1.4
+$C$ :: Control variate: đại lượng rẻ, đi cùng nhịp với $Y$, biết trước trung bình :: MC1.4
+$\mu_C$ :: Trung bình đã biết của $C$ :: MC1.4
+$b$ :: Hệ số trừ trong $Y-b(C-\mu_C)$. Phải cố định, không ước lượng từ chính dữ liệu đang đo :: MC1.4
+$b^*$ :: Hệ số tốt nhất, $\operatorname{Cov}(Y,C)/\operatorname{Var}(C)$ :: MC1.4
+$\mathbb{E}[Y\mid X]$ :: Trung bình có điều kiện tính chính xác, thay cho việc bốc mẫu ở phần tính được :: MC1.5

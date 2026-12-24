@@ -1,0 +1,9 @@
+$\text{terminated}$ :: Cờ báo nhiệm vụ kết thúc thật, như cột đổ: trạng thái cuối không còn tương lai :: FW2.1
+$\text{truncated}$ :: Cờ báo ván bị cắt ngang vì hết giờ: trạng thái cuối vẫn còn tương lai :: FW2.1
+$t$ :: Chỉ số bước trong một ván, đếm từ 0 :: FW2.3
+$G_t$ :: Return-to-go: tổng phần thưởng có chiết khấu từ bước $t$ tới cuối ván :: FW2.3
+$\gamma$ :: Hệ số chiết khấu, trong lab là $0{,}99$ :: FW2.3
+$b$ :: Mốc so sánh trừ khỏi $G_t$, lấy từ các episode đã xong :: FW2.3
+$\pi_\theta(a_t\mid s_t)$ :: Xác suất policy chọn hành động $a_t$ ở trạng thái $s_t$ :: FW2.3
+$r$ :: Phần thưởng nhận ngay ở một bước :: FW2.4
+$V(s')$ :: Giá trị critic ước lượng cho trạng thái kế tiếp; chỉ cộng vào mục tiêu khi chưa kết thúc thật :: FW2.4

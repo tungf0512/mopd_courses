@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+N5.4 :: Dành cho bạn có sẵn một mô hình và muốn cho nó học thêm dữ liệu mới.
+N5.6 :: Dành cho bạn muốn tự viết một mini-GPT mà không có GPU.
+N5.7 :: Dành cho bạn muốn làm lab mini-GPT trên CPU, rồi đọc mã của nanochat.

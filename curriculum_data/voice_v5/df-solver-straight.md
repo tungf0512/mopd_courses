@@ -113,45 +113,69 @@ Khi viết báo cáo, hãy ghi số lần gọi mạng, kể cả phần gọi t
 
 [[30 quiz]]
 .qs
-Q: Dữ liệu là $-1$ và $+1$, mỗi bên một nửa. Một bước Euler đưa các điểm nhiễu tới đâu?
-A) Giữ nguyên chỗ cũ
-*B) $0$, với mọi điểm
-C) $-1$ hoặc $+1$, đúng tỉ lệ
-D) $\pm0{,}5$
-E: Ở $t=0$, vận tốc là $\mathbb{E}[x_1]-x_0$. Cộng vào $x_0$ thì còn lại $\mathbb{E}[x_1]=0$, bất kể xuất phát ở đâu.
+Q: Dữ liệu là $-1$ và $+1$, mỗi bên một nửa. Dòng đã học tốt. Một bước Euler từ $t=0$ tới $t=1$ đưa các điểm nhiễu tới đâu?
+A) $-1$ hoặc $+1$, tùy dấu của $x_0$
+*B) $0$, bất kể điểm xuất phát ở đâu
+C) Đứng yên, vì vận tốc trung bình là 0
+D) $-1$ hoặc $+1$, mỗi bên một nửa
+>A) Lúc $t=0$, điểm nhiễu chưa nói gì về đích, nên mạng không thể chọn đích theo dấu của $x_0$. Nó chỉ trả lời được bằng trung bình.
+>C) Vận tốc tại $x_0$ là $\mathbb{E}[x_1]-x_0=-x_0$, không phải 0. Bạn đã lấy trung bình cả theo $x_0$, trong khi mạng nhìn thấy $x_0$.
+>D) Đó là điều ta mong, và nó cần 200 bước. Một bước giả định vận tốc không đổi suốt đường, nên mọi điểm dồn vào một chỗ.
+E: Ở $t=0$, vận tốc tốt nhất là $\mathbb{E}[x_1]-x_0$. Cộng vào $x_0$ thì còn lại $\mathbb{E}[x_1]=0$, bất kể xuất phát ở đâu. Với ảnh, đó là cái ảnh nhòe trung bình.
+S: DF6.1
 
-Q: Vẽ biểu đồ so các solver cho công bằng thì trục hoành nên là gì?
-A) Số ảnh sinh ra
-B) Bậc của solver
+Q: Bạn so Euler với Heun trên một mô hình có dùng classifier-free guidance. Trục hoành của biểu đồ nên là gì?
+A) Số bước lấy mẫu
+B) Bậc hội tụ của solver
 *C) Số lần gọi mạng
-D) Số bước
-E: Heun gọi mạng hai lần mỗi bước, guidance lại nhân đôi. Chi phí thật nằm ở số lần gọi.
+D) Số ảnh đã sinh ra
+>A) Cùng số bước, Heun tốn gấp đôi Euler, và guidance nhân đôi cả hai. Số bước giấu mất chi phí thật.
+>B) Bậc hội tụ là tính chất của solver, không phải chi phí. Ta cần biết mỗi mức chất lượng tốn bao nhiêu.
+>D) Số ảnh là cỡ mẫu để đo chất lượng, như nhau cho mọi solver. Chi phí của mỗi ảnh mới là thứ cần so.
+E: Chi phí thật nằm ở số lần gọi mạng: Heun gọi hai lần mỗi bước, và classifier-free guidance nhân đôi thêm. "20 bước" có thể là 40 hay 80 lần gọi.
+S: DF6.2
 
-Q: Heun là solver bậc hai, vì sao trong lab nó lại thua Euler?
-A) Vì Euler lúc nào cũng tốt hơn
-B) Vì Heun không dùng tới vận tốc
-*C) Vì bước còn dài và vận tốc đổi rất gắt gần đích
-D) Vì lab tính sai $W_1$
-E: Bậc hội tụ chỉ nói về lúc bước đã đủ nhỏ và vận tốc trơn. Trên ảnh thật, EDM thấy điều ngược lại.
+Q: Heun là solver bậc hai. Vì sao trong lab nó vẫn thua Euler khi cùng số lần gọi mạng?
+A) Bậc hai chỉ hơn khi dữ liệu có nhiều chiều
+B) Bảng đã tính dư cho Heun một lần gọi mạng
+*C) Bước còn dài và vận tốc đổi gắt gần đích
+D) Mạng học sai vận tốc, Heun nhân đôi lỗi ấy
+>A) Số chiều không phải điều kiện. Lợi thế bậc hai cần bước đủ nhỏ và vận tốc trơn; EDM thấy lợi trên ảnh vì ở đó điều kiện ấy gần đúng hơn.
+>B) Chi tiết ấy có thật, nhưng tính lại cho Heun phần lợi đó thì Euler vẫn nhỉnh hơn trong ví dụ này.
+>D) Mạng không sai: dòng 200 bước cho kết quả hoàn hảo. Vấn đề nằm ở cách solver đi theo một vận tốc đổi gắt.
+E: Bậc hội tụ chỉ nói về lúc bước đã đủ nhỏ và vận tốc trơn. Ví dụ của ta kết thúc ở hai điểm nhọn nên điều kiện ấy chưa đạt. Trên ảnh thật, EDM thấy điều ngược lại, nên phải đo trên đúng mô hình của mình.
+S: DF6.2
 
 Q: Reflow tạo ra các cặp huấn luyện mới bằng cách nào?
-*A) Ghép mỗi nhiễu với điểm mà dòng hiện tại đưa nó tới
-B) Ghép nhiễu với ảnh có màu gần nhất
-C) Bỏ hết nhiễu ban đầu
-D) Ghép ngẫu nhiên thêm lần nữa
-E: Các đường của một dòng không cắt nhau, nên cặp ghép theo dòng gọn hơn hẳn cặp ghép bừa.
+*A) Ghép mỗi nhiễu với điểm cuối mà dòng đưa nó tới
+B) Ghép mỗi nhiễu với điểm dữ liệu nằm gần nó nhất
+C) Ghép nhiễu với dữ liệu thật ngẫu nhiên thêm lần nữa
+D) Ghép mỗi nhiễu với điểm mà một bước Euler đưa tới
+>B) Ghép theo khoảng cách là ý của vận chuyển tối ưu. Reflow không tìm cặp gần nhất, nó dùng chính dòng đã học.
+>C) Ghép ngẫu nhiên là cách huấn luyện ban đầu, chính là thứ sinh ra giao cắt và làm dòng cong.
+>D) Một bước Euler đưa mọi điểm về trung bình. Reflow phải chạy trọn dòng, nhiều bước, để lấy điểm cuối $z_1$.
+E: Chạy dòng hiện tại từ mỗi $x_0$ tới điểm cuối $z_1$, rồi học lại trên cặp $(x_0,z_1)$. Các đường của một dòng không cắt nhau, nên cặp ghép theo dòng gọn hơn hẳn cặp ghép bừa.
+S: DF6.4
 
-Q: Làm nhiều vòng reflow có rủi ro gì?
-A) Đường càng lúc càng cong
-B) Mất nguồn Gaussian
-C) Bắt buộc phải chuyển sang SDE
-*D) Học từ mẫu do chính mô hình sinh ra nên chép cả lỗi
-E: Điểm cuối của vòng trước trở thành dữ liệu của vòng sau, nên sai số đi theo.
+Q: Làm nhiều vòng reflow trên mô hình ảnh có rủi ro gì?
+A) Đường đi cong dần lên sau mỗi vòng
+B) Chi phí vận chuyển tăng sau mỗi vòng
+C) Mô hình quên mất nguồn nhiễu Gaussian
+*D) Sai số của vòng trước bị chép sang vòng sau
+>A) Mỗi vòng làm đường thẳng hơn chứ không cong hơn. Trên ảnh nó chỉ chưa thẳng hẳn.
+>B) Reflow bảo đảm chi phí không tăng, với mọi hàm chi phí lồi. Rủi ro nằm ở chỗ khác.
+>C) Mỗi vòng vẫn bắt đầu từ $x_0$ lấy từ nguồn Gaussian. Thứ đổi là điểm cuối, vốn do mô hình sinh ra.
+E: Điểm cuối của vòng trước trở thành dữ liệu của vòng sau. Mô hình học từ chính đầu ra của mình, nên sai số đi theo, giống chuyện mô hình sụp khi tự học từ dữ liệu của mình.
+S: DF6.4
 
-Q: Một dòng hoàn toàn thẳng có chắc là vận chuyển tối ưu không?
-A) Có, nếu dùng Euler
-*B) Không, trong nhiều chiều nó vẫn có thể ghép vòng vèo
-C) Không, vì vận chuyển tối ưu phải cong
-D) Có, luôn luôn
-E: Thẳng là đủ để đi một bước. Tối ưu là yêu cầu mạnh hơn về cách ghép cặp.
+Q: Một dòng trong nhiều chiều đã hoàn toàn thẳng. Nó có chắc là vận chuyển tối ưu không?
+A) Có, vì đường thẳng là ngắn nhất giữa hai đầu
+*B) Không, nó vẫn có thể ghép cặp vòng vèo hơn
+C) Không, vì vận chuyển tối ưu luôn đi đường cong
+D) Có, vì reflow luôn kéo chi phí về cực tiểu
+>A) Mỗi đường ngắn nhất giữa hai đầu của nó, nhưng tối ưu là câu hỏi về cách chọn cặp đầu nào đi với đầu nào.
+>C) Vận chuyển tối ưu cũng đi đường thẳng. Điều nó đòi thêm là cách ghép cặp có tổng chi phí nhỏ nhất.
+>D) Reflow chỉ bảo đảm chi phí không tăng. Không tăng chưa có nghĩa là đã nhỏ nhất.
+E: Thẳng là đủ để đi một bước. Tối ưu là yêu cầu mạnh hơn về cách ghép cặp. Trong một chiều hai thứ trùng nhau vì ghép giữ thứ tự là tối ưu; trong nhiều chiều thì không.
+S: DF6.5
 [[/]]

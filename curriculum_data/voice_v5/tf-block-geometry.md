@@ -156,7 +156,7 @@ A) $J_N(I+J_F)$
 *B) $I+J_FJ_N$
 C) $J_F+J_N$
 D) Luôn bằng $I$
-E: Đạo hàm của $h$ là $I$, của $F(N(h))$ là $J_FJ_N$ theo quy tắc chuỗi. Đáp án A là của post-norm, nơi phép chuẩn hóa bọc ngoài cả tổng.
+E: Đạo hàm của $h$ là $I$, của $F(N(h))$ là $J_FJ_N$ theo quy tắc chuỗi. Đáp án ‹A› là của post-norm, nơi phép chuẩn hóa bọc ngoài cả tổng.
 
 Q: Với $\varepsilon=0$ và $h=[1;3]$, cộng $3$ vào mọi đặc trưng. Phép chuẩn hóa nào cho kết quả không đổi?
 A) Cả hai

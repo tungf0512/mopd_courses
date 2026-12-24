@@ -148,24 +148,36 @@ Flow matching có cùng câu chuyện. Trên mỗi đoạn thẳng, vận tốc 
 
 [[26 quiz]]
 .qs
-Q: Mạng được chấm bằng sai số bình phương khi đoán nhiễu. Dự đoán tốt nhất tại $x_t$ và $t$ là gì?
-A) Đúng phần nhiễu đã thêm vào từng mẫu
-*B) Kỳ vọng có điều kiện $\mathbb{E}[\epsilon\mid x_t,t]$
-C) Luôn bằng 0, vì nhiễu có trung bình bằng 0
-D) Giá trị nhiễu có xác suất cao nhất
-E: Nhiều cặp dữ liệu và nhiễu khác nhau cho ra cùng một $x_t$, nên mạng không thể biết chắc. Sai số bình phương nhỏ nhất khi đoán trung bình của các khả năng.
+Q: Tại cùng một $x_t$ và $t$, nửa số cặp huấn luyện có $\epsilon=-1$, nửa còn lại có $\epsilon=+0{,}6$. Chấm bằng sai số bình phương, mạng tốt nhất trả lời gì?
+A) $0$, vì nhiễu Gaussian có trung bình bằng $0$
+*B) $-0{,}2$, vì đó là trung bình của hai khả năng
+C) $-1$, vì đoán lệch nhiễu lớn bị phạt nặng hơn
+D) $-1$ hoặc $+0{,}6$, tùy mẫu ấy vốn từ cặp nào
+>A) Trung bình bằng $0$ là khi chưa biết gì về $x_t$. Ở đây ta đã thấy $x_t$, và những khả năng còn lại có trung bình khác $0$.
+>C) Phạt nặng lỗi lớn không có nghĩa là ngả theo số lớn. Đoán $-1$ thì nửa số cặp kia lệch tới $1{,}6$, và loss trung bình gấp đôi so với đoán $-0{,}2$.
+>D) Mạng chỉ nhận $x_t$ và $t$, giống hệt nhau ở cả hai loại cặp. Cùng đầu vào thì nó chỉ cho ra được một câu trả lời.
+E: Mạng chỉ thấy $x_t$ và $t$, nên hai loại cặp ấy với nó là một. Sai số bình phương nhỏ nhất ở kỳ vọng có điều kiện $\mathbb{E}[\epsilon\mid x_t,t]=(-1+0{,}6)/2=-0{,}2$. Trung bình bằng $0$ là khi chưa nhìn thấy $x_t$.
+S: N4.7
 
-Q: Vì sao flow matching thường lấy mẫu được với ít bước hơn?
-A) Vì mạng của nó lớn hơn và nhớ được nhiều hơn
-*B) Vì cách thiết kế đường đi có thể làm quỹ đạo ít cong, cho phép bước dài hơn
-C) Vì nó không cần bắt đầu từ nhiễu
-D) Vì đường nối thẳng bảo đảm một bước luôn là đủ
-E: Từng đường nối dữ liệu với nhiễu là thẳng, nhưng mạng học vận tốc trung bình nên quỹ đạo thật vẫn có thể cong. Lợi được bao nhiêu bước thì phải đo trên từng mô hình.
+Q: Một mô hình flow matching cho mẫu đẹp với 20 bước Euler, nhưng đi 1 bước thì hỏng. Từng cặp huấn luyện đều nối bằng đoạn thẳng, vậy vì sao?
+A) Vì Euler cần nhiều bước, kể cả khi vận tốc không đổi
+*B) Vì dòng mà mạng học được có thể cong, dù từng đoạn thẳng
+C) Vì một bước thì chưa kịp rắc thêm nhiễu mới như ở DDPM
+D) Vì vận tốc trên mỗi đoạn thẳng thay đổi theo thời gian
+>A) Vận tốc không đổi thì Euler đi một bước là tới, như ví dụ $-1-(-3)=2$ trong bài. Một bước mà hỏng thì vận tốc phải thay đổi dọc đường.
+>C) Rắc nhiễu mới là chuyện của DDPM. Bộ lấy mẫu Euler đi 20 bước cũng không rắc nhiễu lần nào mà mẫu vẫn đẹp.
+>D) Trên một đoạn thẳng, vận tốc là $\epsilon-x_0$ ở mọi $t$. Thứ thay đổi là vận tốc trung bình mà mạng trả lời tại từng vị trí.
+E: Ở chỗ các đoạn cắt nhau, mạng trả lời bằng vận tốc trung bình, nên quỹ đạo lúc sinh có thể uốn cong và một bước dài sẽ trượt ra ngoài. Nếu vận tốc thật sự không đổi thì Euler đi một bước là tới. Trên từng đoạn, vận tốc $\epsilon-x_0$ đúng là không đổi.
+S: N4.3
 
-Q: Trong classifier-free guidance, tăng $s$ lên trên 1 thì sao?
-A) Mẫu đa dạng hơn, nhưng lệch khỏi điều kiện
-*B) Mẫu bám điều kiện sát hơn, nhưng kém đa dạng hơn
-C) Lấy mẫu nhanh hơn vì bỏ được một nhánh
-D) Không khác gì, vì hai nhánh dùng chung một mạng
-E: Hệ số $s$ phóng to phần chênh lệch do điều kiện tạo ra, nên mọi mẫu bị đẩy mạnh về cùng một hướng. Hai nhánh vẫn phải tính, nên cũng không nhanh hơn.
+Q: Bạn dùng classifier-free guidance và tăng $s$ từ 1 lên 3, vẫn giữ 20 bước. Mẫu sinh ra thay đổi thế nào?
+A) Bám điều kiện hơn, nhưng số lượt tính mạng gấp ba
+*B) Bám điều kiện hơn, nhưng các mẫu giống nhau hơn
+C) Bám điều kiện hơn, và các mẫu cũng đa dạng hơn
+D) Đa dạng hơn, nhưng các mẫu xa điều kiện hơn
+>A) Vế đầu đúng. Nhưng $s$ chỉ là số đem nhân với hiệu của hai dự đoán, nên $s$ lớn tới đâu thì mỗi bước cũng chỉ cần hai dự đoán.
+>C) Vế đầu đúng. Còn độ đa dạng thì giảm, vì mọi mẫu cùng bị đẩy mạnh về một hướng nên dồn lại gần nhau.
+>D) Đây là điều xảy ra khi bạn giảm $s$. Tăng $s$ là phóng to phần do câu lệnh gây ra, nên mẫu tiến lại gần điều kiện.
+E: Hệ số $s$ phóng to phần chênh lệch do câu lệnh gây ra, nên mọi mẫu bị đẩy mạnh về cùng một hướng. Mỗi bước chỉ cần hai dự đoán, có và không có điều kiện. $s$ là số đem nhân nên không thêm lượt tính nào theo nó.
+S: N4.4
 [[/]]

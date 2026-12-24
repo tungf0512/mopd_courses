@@ -122,29 +122,45 @@ Nếu bạn muốn chắc hơn ở phần nền, [CA1](lesson:ca-limits) xây l�
 .qs
 Q: Logit là $(0,\log2,0)$, đáp án đúng là lớp ở giữa. Gradient của cross-entropy theo logit là gì?
 *A) $(0{,}25;\,-0{,}5;\,0{,}25)$
-B) $(0{,}5;\,-0{,}5;\,0)$
-C) $(1;\,-1;\,1)$
-D) $(0;\,0;\,0)$
-E: Softmax cho $(\tfrac14,\tfrac12,\tfrac14)$. Trừ đi nhãn one-hot $(0,1,0)$ là ra. Các thành phần phải cộng lại bằng 0, nên C bị loại ngay.
+B) $(0{,}25;\,0{,}5;\,0{,}25)$
+C) $(-0{,}25;\,0{,}5;\,-0{,}25)$
+D) $(0;\,-0{,}31;\,0)$
+>B) Đây mới là $p$, xác suất sau softmax. Bạn còn phải trừ nhãn $(0,1,0)$, nên số ở giữa là $0{,}5-1$.
+>C) Bạn đã lấy $y-p$. Đó là hướng nên đi để giảm loss, còn gradient chỉ hướng loss tăng nên là $p-y$.
+>D) Con số $-0{,}31$ là $\log2-1$, tức là trừ nhãn thẳng vào logit. Phải cho logit qua softmax trước rồi mới trừ.
+E: Softmax cho $p=(\tfrac14,\tfrac12,\tfrac14)$, trừ đi nhãn $(0,1,0)$ là ra. Ba kết quả còn lại đến từ việc quên trừ nhãn, lấy $y-p$ thay vì $p-y$, và trừ nhãn thẳng vào logit mà quên softmax. Dấu âm ở giữa có nghĩa là tăng logit đúng thì loss giảm.
+S: B7.5
 
-Q: Hàm $g$ nhận 2 số và trả ra 3 số. Theo quy ước của bài, Jacobian của nó có hình dạng nào?
+Q: Hàm $g$ nhận $2$ số và trả ra $3$ số. Theo quy ước của bài, Jacobian của nó có hình dạng nào?
 A) $2\times3$
 *B) $3\times2$
 C) $3\times3$
-D) Một số duy nhất
-E: Hàng ứng với đầu ra, cột ứng với đầu vào. Nhờ vậy $Jv$ nhận vector 2 thành phần và trả ra vector 3 thành phần.
+D) $2\times2$
+>A) Đây là hình dạng của $J^\top$, thứ dùng khi đi ngược. Theo quy ước của bài, mỗi hàng là một đầu ra, nên $J$ có $3$ hàng.
+>C) Có $3$ đầu ra nên đúng là $3$ hàng, nhưng mỗi cột ứng với một đầu vào mà ở đây chỉ có $2$ đầu vào.
+>D) Hai cột cho hai đầu vào thì đúng. Còn số hàng phải bằng số đầu ra, và hàm này trả ra $3$ số.
+E: Mỗi hàng ứng với một đầu ra, mỗi cột ứng với một đầu vào. Nhờ vậy $Jv$ nhận vector $2$ thành phần và trả ra vector $3$ thành phần. Hình dạng $2\times3$ là của $J^\top$, thứ dùng khi đi ngược.
+S: B7.1
 
-Q: $L=x^2-y^2$ có gradient bằng 0 tại gốc. Kết luận nào đúng?
-A) Gốc chắc chắn là cực tiểu toàn cục
-B) Không cần xét thêm hướng nào nữa
-*C) Gốc là điểm dừng, nhưng Hessian có cả trị riêng dương lẫn âm
-D) Autograd đã tính sai
-E: Hessian là $\operatorname{diag}(2,-2)$: theo $x$ thì loss tăng, theo $y$ thì loss giảm. Đó là yên ngựa.
+Q: $L=x^2-y^2$ có gradient bằng $0$ tại gốc. Kết luận nào đúng về điểm này?
+A) Là cực tiểu, vì gradient ở đó bằng $0$
+B) Là cực tiểu, vì đi theo trục $x$ thì loss tăng
+*C) Là yên ngựa, vì Hessian có cả hai dấu
+D) Là chỗ phẳng, vì bậc hai cũng triệt tiêu
+>A) Gradient bằng $0$ mới nói đây là điểm dừng. Thử bước theo trục $y$: tại $(0;\,0{,}1)$ loss là $-0{,}01$, thấp hơn ở gốc.
+>B) Bạn mới thử một hướng. Đi theo trục $y$ thì loss giảm, mà cực tiểu thì hướng nào cũng không được giảm.
+>D) Bậc hai ở đây không triệt tiêu: Hessian là $\operatorname{diag}(2,-2)$. Rời gốc một chút là loss đổi ngay, lên theo $x$ và xuống theo $y$.
+E: Hessian là $\operatorname{diag}(2,-2)$: theo $x$ loss tăng, theo $y$ loss giảm. Chỉ thử trục $x$ rồi kết luận cực tiểu là bỏ sót hướng đi xuống. Gradient bằng $0$ mới cho biết đây là điểm dừng.
+S: B7.6
 
-Q: Bạn kiểm tra một loss có advantage đã `detach` bằng sai phân. Nên xử lý advantage thế nào?
-A) Tính lại advantage ở mỗi lần nhích tham số
-*B) Giữ nguyên giá trị advantage trong cả hai lần nhích
-C) Bỏ advantage ra khỏi loss
-D) Thay loss bằng ReLU rồi đo tại điểm 0
-E: `detach` nghĩa là coi nó như hằng số. Nếu tính lại khi nhích tham số, bạn đang đo đạo hàm của một hàm khác và hai bên sẽ lệch nhau.
+Q: Loss của bạn có advantage đã `detach`. Khi kiểm tra gradient bằng sai phân hai phía, bạn xử lý advantage thế nào?
+A) Tính lại nó ở mỗi lần nhích, đúng như lúc huấn luyện
+*B) Tính nó một lần, rồi dùng lại cho cả hai lần nhích
+C) Bỏ nó ra khỏi loss, vì nó không nhận gradient
+D) Nhích cả nó một bước nhỏ, cùng lúc với tham số
+>A) Tính lại thì advantage đổi theo tham số, và sai phân đo luôn cả phần đổi ấy. Autograd lại coi nó là hằng số, nên hai số sẽ lệch nhau.
+>C) Không nhận gradient khác với không có tác dụng. Advantage vẫn nhân vào từng số hạng, bỏ nó đi là kiểm tra một loss khác.
+>D) Nhích cả advantage thì bạn đo độ nhạy theo hai thứ cùng lúc. Phép kiểm tra này chỉ nhích tham số, mọi thứ bị `detach` phải đứng yên.
+E: `detach` nghĩa là coi advantage như hằng số, nên khi nhích tham số nó phải đứng yên. Nếu tính lại, bạn đang đo đạo hàm của một hàm khác và hai bên sẽ lệch nhau. Nó cũng không thể bị bỏ đi, vì nó vẫn là hệ số nhân trong gradient.
+S: B7.8
 [[/]]

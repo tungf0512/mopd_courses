@@ -116,45 +116,69 @@ Sau đó nới quy tắc từ 1 điểm thành 3 điểm. Có thêm lần chạy
 
 [[30 quiz]]
 .qs
-Q: Vì sao dự án này không dùng on-policy distillation theo từng token?
-A) Vì tiếng Lào không có chữ viết
-B) Vì teacher nhỏ hơn student
-C) Vì SFT luôn tốt hơn
-*D) Vì teacher và student cắt chữ thành những token khác nhau
-E: Muốn chấm từng token, teacher phải cho xác suất trên đúng các token student đã viết. Hai bộ token khác nhau thì không có con số đó.
+Q: Nhóm Together AI có cả teacher lẫn student, nhưng không để teacher chấm từng token student viết. Điều gì chặn cách làm ấy?
+A) Student còn viết sai hệ chữ quá nhiều, chưa có gì để chấm
+B) Chấm từng token chỉ dùng được khi bài có đáp án đúng sai
+C) LoRA không học được từ tín hiệu cho riêng từng token
+*D) Hai mô hình cắt cùng một câu thành những token khác nhau
+>A) On-policy distillation sinh ra để chấm chính câu sai của student. Câu viết nhầm chữ Thái vẫn chấm được, nếu teacher đọc được đúng các token ấy.
+>B) Bạn đang nghĩ tới RL với bộ chấm đáp án. Ở đây teacher cho xác suất của từng token, không cần biết đáp án đúng.
+>C) LoRA chỉ quyết định phần tham số nào được cập nhật. Loss tính theo token hay theo câu thì nó đều học được.
+E: Muốn chấm từng token, teacher phải cho xác suất trên đúng các token student đã viết. Hai bộ token khác nhau thì không có con số đó, nên nhóm quay về cách teacher viết, student học theo.
+S: KD9.2
 
 Q: Student từ 5,5 lên 44,3, teacher đạt 47,5. Tỉ lệ đóng khoảng cách là bao nhiêu?
 A) 39%
 *B) 92%
 C) 93%
-D) 84%
-E: $(44{,}3-5{,}5)/(47{,}5-5{,}5)\approx0{,}92$. Còn 93% là $44{,}3/47{,}5$, tỉ lệ so với teacher mà không trừ điểm xuất phát.
+D) 82%
+>A) 38,8 là số điểm tăng thêm, chưa phải tỉ lệ. Bạn còn phải chia nó cho cả quãng đường từ 5,5 tới 47,5.
+>C) Đó là $44{,}3/47{,}5$, tỉ lệ so với teacher. Bạn chưa trừ điểm xuất phát 5,5 ở cả tử lẫn mẫu.
+>D) Bạn đã trừ 5,5 ở tử nhưng quên trừ ở mẫu: $38{,}8/47{,}5\approx0{,}82$. Mẫu phải là quãng đường $47{,}5-5{,}5=42$.
+E: $(44{,}3-5{,}5)/(47{,}5-5{,}5)=38{,}8/42\approx0{,}92$. Còn 93% là $44{,}3/47{,}5$, tỉ lệ so với teacher mà không trừ điểm xuất phát.
+S: KD9.4
 
-Q: Sau khi học 945 câu do người dịch, điểm tiếng Thái rơi từ 46,7 xuống 5,3. Mô hình thật ra đã học điều gì?
-*A) Cứ được bảo dịch thì viết tiếng Lào
-B) Tiếng Thái khó hơn tiếng Lào
-C) Phải dịch ngược về tiếng Anh
-D) Nên bỏ qua yêu cầu của người dùng
-E: Trước đây hỏi Lào nó viết Thái, giờ hỏi Thái nó viết Lào. Nó vẫn chưa phân biệt được hai yêu cầu, lỗi chỉ đổi chiều.
+Q: Sau khi học 945 câu do người dịch, điểm tiếng Thái rơi từ 46,7 xuống 5,3. Mở các câu được yêu cầu dịch sang tiếng Thái ra, nhiều khả năng bạn thấy gì?
+*A) Phần lớn câu được viết bằng chữ Lào
+B) Chữ Thái vẫn đúng nhưng sai nhiều từ
+C) Mô hình chuyển sang trả lời tiếng Anh
+D) Câu dịch thường bị bỏ dở giữa chừng
+>B) Chỉ sai từ thì nhiều ký tự vẫn trùng bản mẫu, chrF++ khó rơi gần 0 như vậy. Điểm 5,3 cho thấy gần như cả hệ chữ đã sai.
+>C) Dữ liệu huấn luyện toàn câu tiếng Lào. Không có gì trong đó đẩy mô hình sang tiếng Anh.
+>D) Không có dấu hiệu nào cho thấy câu bị cắt. Mô hình đã học một thói quen mới về việc viết bằng chữ gì.
+E: Mô hình học "cứ được bảo dịch thì viết tiếng Lào". Trước đây hỏi Lào nó viết Thái, giờ hỏi Thái nó viết Lào: lỗi chỉ đổi chiều. Sai hệ chữ thì chrF++ gần như không đếm được ký tự trùng, nên điểm rơi về gần 0.
+S: KD9.4
 
-Q: Bộ lọc "ít nhất 70% chữ cái đúng hệ chữ" để lọt loại câu nào?
-A) Câu trộn nhiều tiếng Anh
-B) Câu viết bằng chữ Thái
-C) Câu toàn chữ Latin
-*D) Câu trôi chảy, đúng chữ Lào mà dịch sai nghĩa
-E: Bộ lọc chỉ đếm mặt chữ. Muốn bắt lỗi nghĩa phải có phép đo khác, như dịch ngược hoặc nhờ người đọc.
+Q: Bộ lọc giữ câu có ít nhất 70% chữ cái thuộc hệ chữ Lào. Loại câu nào vẫn lọt qua và đi vào dữ liệu huấn luyện?
+A) Câu Lào trộn tiếng Anh, chỉ có 35% chữ Lào
+B) Câu dịch đúng nghĩa nhưng viết bằng chữ Thái
+C) Câu tiếng Lào phiên âm bằng chữ cái Latin
+*D) Câu viết toàn chữ Lào nhưng dịch sai nghĩa
+>A) 35% thấp hơn ngưỡng 70%, nên câu này bị bỏ. Lab thử đúng ví dụ ấy.
+>B) Chữ Thái không thuộc hệ chữ Lào, nên câu này chỉ đạt 0% và bị loại, dù nghĩa có đúng.
+>C) Chữ Latin không phải chữ Lào. Đọc lên nghe như tiếng Lào nhưng câu vẫn đạt 0% và bị loại.
+E: Bộ lọc chỉ đếm mặt chữ, nên một câu Lào trôi chảy mà dịch sai vẫn đạt 100%. Muốn bắt lỗi nghĩa phải có phép đo khác, như dịch ngược hoặc nhờ người đọc.
+S: KD9.3
 
-Q: Quy tắc nào hợp lý nhất để chọn mô hình trong dự án này?
-A) Lấy lần chạy rẻ nhất
-B) Lấy lần có điểm Lào cao nhất
-*C) Trong những lần giữ được tiếng Thái, lấy lần có điểm Lào cao nhất
-D) Lấy lần chạy cuối cùng
-E: Quy tắc B chọn đúng lần phá hỏng tiếng Thái. Nhớ viết mức sụt giảm chấp nhận được trước khi nhìn số.
+Q: Bạn phải viết sẵn quy tắc chọn mô hình trước khi chạy. Áp vào bảng bốn lần chạy, quy tắc nào chọn hợp lý nhất?
+A) Lấy lần có điểm Lào cao nhất trên FLORES-200
+B) Lấy lần đóng được nhiều khoảng cách tiếng Lào nhất
+*C) Lấy lần Lào cao nhất, trong số lần Thái giảm tối đa 1 điểm
+D) Lấy lần rẻ nhất, trong số lần Lào vượt 40 điểm
+>A) Quy tắc này chọn lần chạy đầu, Lào 44,7, đúng lần làm tiếng Thái rơi xuống 5,3.
+>B) Tỉ lệ đóng khoảng cách chỉ là điểm Lào đổi thang. Nó vẫn chọn lần chạy đầu và không nhìn tới tiếng Thái.
+>D) Quy tắc này không nhìn tiếng Thái. Cả bốn lần đều vượt 40, nên lần làm hỏng tiếng Thái vẫn có thể thắng.
+E: Lần một và lần hai làm tiếng Thái giảm quá 1 điểm nên bị loại. Trong hai lần còn lại, lần thứ tư có điểm Lào cao hơn. Điều quan trọng là mức sụt giảm chấp nhận được phải viết ra trước khi nhìn số.
+S: KD9.7
 
 Q: Student vốn đạt 40, teacher đạt 47,5. Huấn luyện xong student được 44. Câu nào đúng?
-A) Student không tiến bộ
-*B) Student đạt 93% điểm teacher nhưng mới đóng 53% khoảng cách
-C) Student đã đóng 93% khoảng cách
-D) Student đã vượt teacher
-E: $44/47{,}5\approx0{,}926$, còn $(44-40)/(47{,}5-40)=4/7{,}5\approx0{,}533$. Xuất phát càng cao, hai tỉ lệ càng cách xa nhau.
+A) Đạt 93% điểm teacher, và cũng đóng 93% khoảng cách
+*B) Đạt 93% điểm teacher, nhưng mới đóng 53% khoảng cách
+C) Đạt 93% điểm teacher, nhưng mới đóng 8% khoảng cách
+D) Đạt 53% điểm teacher, nhưng đã đóng 93% khoảng cách
+>A) Hai tỉ lệ chỉ gần nhau khi student xuất phát gần 0. Ở đây nó xuất phát từ 40, quãng đường tới teacher chỉ còn 7,5 điểm.
+>C) Bạn đã chia 4 điểm tăng cho 47,5. Mẫu phải là quãng đường còn thiếu lúc đầu, $47{,}5-40=7{,}5$.
+>D) Bạn đã đảo hai tỉ lệ. $44/47{,}5$ là tỉ lệ so với teacher, còn $4/7{,}5$ mới là phần khoảng cách đã đóng.
+E: $44/47{,}5\approx0{,}926$, còn $(44-40)/(47{,}5-40)=4/7{,}5\approx0{,}533$. Xuất phát càng cao, hai tỉ lệ càng cách xa nhau, nên báo cả hai kèm điểm xuất phát.
+S: KD9.6
 [[/]]

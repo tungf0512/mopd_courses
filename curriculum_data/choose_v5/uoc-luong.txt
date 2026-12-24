@@ -1,0 +1,115 @@
+# Bộ bài "Chọn cách nào?". Cách viết ở docs/LEARN_V5.md.
+@ Đo bằng gì, so với gì? | F1 F2 F3 R4 KL3 | Mười tình huống trộn từ xác suất, thông tin và policy gradient. Hãy nhận ra cần công cụ nào trước khi tính.
+
+Q: Bạn có 64 lần chạy của một policy và muốn biết reward trung bình đổi bao nhiêu nếu đổi sang policy mới, mà không được chạy lại. Cách nào hợp nhất?
+*A) Nhân mỗi reward với tỉ số xác suất giữa hai policy
+B) Lấy trung bình reward của 64 lần chạy đang có
+C) Chỉ giữ những lần chạy mà policy mới cũng sẽ chọn
+D) Tính KL giữa hai policy rồi trừ khỏi reward cũ
+>B) Trung bình ấy là reward của policy cũ. Policy mới chọn hành động với tần suất khác, nên cần cân lại từng lần chạy.
+>C) Lọc như vậy làm lệch mẫu và bỏ đi phần lớn dữ liệu. Cân theo tỉ số xác suất dùng được mọi lần chạy.
+>D) KL đo hai policy khác nhau bao nhiêu, chứ không nói reward của policy mới là bao nhiêu.
+E: Đây là importance sampling: mỗi mẫu của policy cũ được cân bằng $\pi_{\text{mới}}(a)/\pi_{\text{cũ}}(a)$. Tỉ số càng xa 1 thì ước lượng càng dao động.
+S: F1.6
+
+Q: Hai mô hình được chấm trên hai bộ 500 câu khác nhau, mỗi bộ rút ngẫu nhiên từ cùng một kho đề. Mô hình A được 72%, mô hình B được 70%. Bạn muốn biết chênh 2 điểm có thể chỉ là may rủi không. Cách nào hợp nhất?
+*A) Cộng phương sai của hai trung bình, dựng khoảng cho hiệu
+B) Lấy hiệu trên từng câu, tính sai số trên các hiệu ấy
+C) Dùng khoảng tin cậy của riêng một mô hình cho phép so
+D) Sinh 8 lần mỗi câu, coi như mỗi bên có 4000 mẫu
+>B) So theo từng câu cần hai mô hình làm chung một câu. Ở đây hai bộ đề khác nhau, nên không có cặp nào để trừ.
+>C) Khoảng ấy chỉ chứa nhiễu của một mô hình. Hiệu của hai trung bình độc lập mang nhiễu của cả hai, nên rộng hơn.
+>D) Tám câu trả lời cho cùng một đề chung nhau độ khó của đề ấy. Chúng không phải tám đề, và nhiễu do chọn đề vẫn còn nguyên.
+E: Hai bộ đề độc lập nên hiệp phương sai bằng 0 và $\operatorname{Var}(B-A)=\operatorname{Var}(A)+\operatorname{Var}(B)$. Sai số chuẩn của hiệu là $\sqrt{0{,}72\cdot0{,}28/500+0{,}70\cdot0{,}30/500}\approx0{,}029$, khoảng 95% cỡ $\pm5{,}6$ điểm. Chênh 2 điểm nằm gọn trong đó.
+S: MC1.3
+
+Q: Vẫn hai mô hình ấy, nhưng lần này cả hai cùng làm đúng một bộ 500 câu. A được 72%, B được 70%. Bạn muốn biết chênh 2 điểm có thể chỉ là may rủi không. Cách nào hợp nhất?
+A) Cộng phương sai của hai trung bình, dựng khoảng cho hiệu
+*B) Lấy hiệu trên từng câu, tính sai số trên các hiệu ấy
+C) Dùng khoảng tin cậy của riêng một mô hình cho phép so
+D) Sinh 8 lần mỗi câu, coi như mỗi bên có 4000 mẫu
+>A) Cộng hai phương sai là coi hai kết quả độc lập. Trên cùng bộ đề, câu khó thường khó với cả hai, và bạn bỏ phí đúng phần hiệp phương sai ấy.
+>C) Khoảng $\pm4$ điểm của một mô hình không nói gì về hiệu. Phần lớn câu hai bên cùng đúng hoặc cùng sai, chỉ những câu còn lại mới cho biết ai hơn.
+>D) Tám lần sinh chỉ xóa nhiễu do sinh. Cái bạn cần là ghép từng câu của hai bên, không phải thêm câu trả lời cho mỗi đề.
+E: Khi hai mô hình làm chung đề, hãy so từng câu: $\operatorname{Var}(B-A)=\operatorname{Var}(A)+\operatorname{Var}(B)-2\operatorname{Cov}(A,B)$, và hiệp phương sai dương được trừ đi. Bootstrap theo cặp hoặc kiểm định McNemar làm đúng việc này. Nếu những câu hai bên làm khác nhau đều nghiêng về một phía, 2 điểm vẫn có thể là khác biệt thật.
+S: F1.7
+P: Chỉ khác ở chỗ hai mô hình làm chung một bộ đề. Câu khó thường khó với cả hai, nên hiệp phương sai dương và phép so từng câu trừ được phần nhiễu do độ khó. Ở câu trước không có câu chung nào để ghép.
+
+Q: Bạn theo dõi KL giữa policy $p$ và mô hình tham chiếu $q$ trong lúc chạy RL. Với mỗi token đã sinh từ $p$, bạn chỉ có $\ell=\log p-\log q$ của chính token đó. Hai phân phối dương trên cùng bộ từ vựng. Bạn cần trung bình đúng bằng KL, và muốn từng token cho số không âm để biểu đồ dễ đọc. Dùng gì?
+*A) $k_3=e^{-\ell}-1+\ell$, tính riêng cho từng token
+B) $k_2=\ell^2/2$, tính riêng cho từng token
+C) $k_1=\ell$, rồi lấy trung bình cả batch
+D) Cộng KL qua cả từ điển ở từng vị trí
+>B) $k_2$ không âm thật, nhưng nói chung lệch. Nó chỉ gần đúng khi hai policy ở rất gần nhau.
+>C) Trung bình của $k_1$ đúng, nhưng từng token vẫn âm thoải mái. Đề muốn có cả hai điều.
+>D) Cộng cả từ điển là cách tốt nhất khi có đủ logit. Ở đây bạn chỉ giữ log-xác suất của token đã sinh.
+E: $k_3$ là $k_1$ cộng thêm $q/p-1$. Khi lấy mẫu từ $p$, trung bình của $q/p$ bằng 1 nên phần cộng thêm có trung bình 0, còn $e^x\ge1+x$ làm mỗi giá trị không âm. Điều kiện để trung bình đúng: $q$ không đặt xác suất vào chỗ $p$ không bao giờ sinh.
+S: PG4.2
+
+Q: Vẫn bảng theo dõi ấy, nhưng policy giờ dùng mask cứng: các token bị cấm có $p=0$, trong khi tham chiếu $q$ vẫn đặt tổng cộng $0{,}3$ xác suất lên chúng. Bạn vẫn cần trung bình đúng bằng KL, và muốn từng token không âm nếu được. Dùng gì?
+A) $k_3=e^{-\ell}-1+\ell$, tính riêng cho từng token
+B) $k_2=\ell^2/2$, tính riêng cho từng token
+*C) $k_1=\ell$, rồi lấy trung bình cả batch
+D) Cộng KL qua cả từ điển ở từng vị trí
+>A) Từng token vẫn không âm, nhưng trung bình của $q/p$ giờ chỉ còn $0{,}7$, nên $k_3$ thấp hơn KL thật đúng $0{,}3$. Thêm mẫu cũng không chữa được.
+>B) $k_2$ vẫn lệch như trước, và mask không giúp gì cho nó. Nó chỉ gần đúng khi hai phân phối ở rất gần nhau.
+>D) Có đủ logit thì cộng cả từ điển là tốt nhất, nhưng bạn vẫn chỉ có log-xác suất của token đã sinh.
+E: $k_1=\ell$ có trung bình theo $p$ đúng bằng $D(p\,\|\,q)$ theo định nghĩa, không cần điều kiện nào về phần xác suất $q$ đặt ngoài vùng của $p$. $k_3$ thì cần trung bình của $q/p$ bằng 1, mà mask đã phá điều đó. Một biểu đồ đẹp, không âm, vẫn có thể sai đều đặn.
+S: KL3.2
+P: Chỉ khác ở mask cứng. Khi $q$ đặt xác suất vào chỗ $p$ không bao giờ sinh, trung bình của $q/p$ nhỏ hơn 1 và $k_3$ bị kéo xuống đúng phần ấy. $k_1$ không cần điều kiện này nên vẫn đúng về trung bình.
+
+Q: Bạn chạy REINFORCE cho một LLM. Mọi câu trả lời đều được từ 90 tới 100 điểm, nên câu 90 điểm cũng bị đẩy lên gần mạnh bằng câu 100 điểm, và gradient chao đảo giữa các bước. Ngân sách sinh mẫu đã cố định. Nên làm gì trước?
+*A) Trừ một mốc như $V(s)$, đẩy theo phần chênh $R-b$
+B) Cân lại từng mẫu bằng tỉ số xác suất mới trên cũ
+C) Sinh gấp bốn số câu cho mỗi bước cập nhật
+D) Chia mọi phần thưởng cho 100 trước khi nhân score
+>B) Tỉ số xác suất dùng để tái sử dụng mẫu của policy cũ. Ở đây mẫu vừa sinh xong, cái thiếu là một mốc để so.
+>C) Gấp bốn số mẫu chỉ làm sai số giảm một nửa, và đề đã khóa ngân sách. Trừ mốc giảm nhiễu mà không tốn thêm câu nào.
+>D) Chia cho 100 co cả tín hiệu lẫn nhiễu theo cùng một tỉ lệ. Câu 90 điểm vẫn được đẩy lên, chỉ nhẹ tay hơn.
+E: Trung bình của $\nabla\log\pi$ bằng 0, nên trừ một mốc không phụ thuộc hành động không đổi gradient kỳ vọng. Có mốc rồi, câu 100 điểm được đẩy lên, câu 90 điểm bị kéo xuống. Mốc chọn khéo thường bớt nhiễu, còn mốc chọn dở có thể làm nhiễu thêm.
+S: R4.1
+
+Q: Trong lúc chạy RL, bạn muốn theo dõi mô hình còn phân vân bao nhiêu giữa các token kế tiếp, ngay trên những câu nó tự sinh. Không có văn bản đáp án nào. Đại lượng nào đo đúng điều đó?
+*A) Entropy của phân phối token mà mô hình đưa ra
+B) Cross-entropy của mô hình trên văn bản kiểm định
+C) KL từ mô hình hiện tại tới mô hình tham chiếu
+D) Perplexity của mô hình trên dữ liệu SFT cũ
+>B) Cross-entropy cần một phân phối đích, ở đây là văn bản thật. Nó đo mô hình đoán dữ liệu ấy tốt cỡ nào, chứ không đo mô hình tự phân vân ra sao.
+>C) KL đo mô hình đã rời mô hình tham chiếu bao xa. Mô hình có thể trôi rất xa mà vẫn phân vân như cũ.
+>D) Perplexity là mũ của cross-entropy trên một bộ văn bản. Nó vẫn hỏi về dữ liệu SFT, không phải câu mô hình đang tự sinh.
+E: Entropy $H(\pi)=-\sum_a\pi(a)\log\pi(a)$ chỉ cần phân phối của chính mô hình: biết đúng $\pi$ thì trung bình bạn bất ngờ bao nhiêu. Nó cao khi xác suất trải đều, thấp khi mô hình dồn gần hết vào một token.
+S: F2.1
+
+Q: Vẫn mô hình ấy, nhưng giờ bạn có 2.000 đoạn văn do người viết và muốn biết mô hình dự đoán các đoạn này tốt cỡ nào. Đại lượng nào đo đúng điều đó?
+A) Entropy của phân phối token mà mô hình đưa ra
+*B) Cross-entropy của mô hình trên văn bản kiểm định
+C) KL từ mô hình hiện tại tới mô hình tham chiếu
+D) Perplexity của mô hình trên dữ liệu SFT cũ
+>A) Entropy chỉ dùng phân phối của mô hình, không nhìn văn bản. Mô hình rất tự tin vào một token sai vẫn có entropy thấp.
+>C) KL tới mô hình tham chiếu so hai mô hình với nhau. Không có chỗ nào cho văn bản do người viết bước vào.
+>D) Dữ liệu SFT cũ không phải 2.000 đoạn bạn đang hỏi. Tính trên đúng bộ văn bản này thì con số ấy mới có nghĩa.
+E: Cross-entropy lấy trung bình $-\log q$ tại đúng token của văn bản thật. Nó bằng entropy của chính dữ liệu cộng KL từ dữ liệu tới mô hình, nên có một mức sàn: kể cả mô hình hoàn hảo cũng không xuống dưới entropy của nguồn văn bản.
+S: F2.8
+P: Chỉ khác ở chỗ giờ có văn bản đích. Câu hỏi đổi từ "mô hình phân vân bao nhiêu" sang "mô hình đoán dữ liệu thật tốt cỡ nào", nên phải lấy $-\log q$ tại token của dữ liệu, tức là cross-entropy.
+
+Q: Benchmark có 50 đề, mỗi đề mô hình trả lời 8 lần, tổng cộng 400 câu trả lời. Bạn muốn khoảng tin cậy cho điểm của mô hình trên những đề mới cùng loại. Tính thế nào?
+*A) Gộp 8 lần thành một điểm mỗi đề, tính với $n=50$
+B) Coi 400 câu trả lời là 400 mẫu độc lập, $n=400$
+C) Giữ nguyên 50 đề, chỉ bốc lại các lần sinh
+D) Lấy độ lệch chuẩn của 400 kết quả 0/1 làm khoảng
+>B) Tám câu trả lời cho một đề chung độ khó của đề ấy. Điền $n=400$ cho một khoảng hẹp đẹp đẽ nhưng quá tự tin.
+>C) Cách này hợp khi bạn chỉ hỏi về đúng 50 đề này. Đề hỏi về đề mới, nên nhiễu do chọn đề phải được tính.
+>D) Độ lệch chuẩn của dữ liệu cho biết từng kết quả tản ra bao nhiêu, chưa cho biết trung bình dao động bao nhiêu.
+E: Đơn vị độc lập ở đây là đề. Gộp 8 lần sinh thành một điểm cho mỗi đề rồi tính sai số trên 50 điểm ấy, hoặc bootstrap bằng cách bốc nguyên cả đề. Tám lần sinh làm điểm của từng đề bớt nhiễu, nhưng không thêm được đề nào.
+S: F1.9
+
+Q: Bạn đo reverse KL từ student tới teacher bằng 1.000 token lấy mẫu và được khoảng 0,01 nat. Bạn có đủ logit của cả hai mô hình. Bạn nghi có một token student cho xác suất 0,001 mà teacher chỉ cho $10^{-9}$. Cách nào đo đúng nhất?
+*A) Cộng KL qua cả từ điển tại mỗi tiền tố
+B) Lấy gấp đôi số mẫu, xem con số có đổi không
+C) Đổi sang $k_3$ để mỗi token không âm
+D) Cộng một số đếm giả cho token chưa thấy
+>B) Đó là phép thử rẻ khi buộc phải lấy mẫu. Bạn có đủ logit, nên không cần trông vào may mắn để gặp token hiếm.
+>C) $k_3$ đổi giá trị từng mẫu chứ không làm token hiếm xuất hiện. Chưa gặp nó thì $k_3$ cũng bỏ sót y như $k_1$.
+>D) Số đếm giả dùng cho histogram rút từ quần thể chưa biết. Bạn có sẵn xác suất chính xác của mô hình, thêm giả định là thừa.
+E: Riêng token ấy góp $0{,}001\times\ln(0{,}001/10^{-9})\approx0{,}0138$ nat, hơn cả phần còn lại. Với 1.000 mẫu, khả năng không gặp nó lần nào vẫn là $0{,}999^{1000}\approx36{,}8\%$. Có đủ logit thì cộng thẳng qua mọi token để bỏ hẳn lần rút token; chỉ còn ngẫu nhiên ở prompt và tiền tố.
+S: KL3.4

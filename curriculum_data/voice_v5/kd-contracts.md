@@ -131,9 +131,9 @@ Lab bên dưới dựng các cặp đã dịch, mask, log-tỉ số và một kh
 [[27 reflist]]
 [[/]]
 
-Phần còn lại của bài đi sâu vào những chỗ hay hỏng khi làm thật. Trước đó cần nhớ rằng một đoạn chữ có thể được tách thành token theo nhiều cách: [TK3](lesson:tk-unigram) phân biệt đường token chuẩn với đoạn chữ nó biểu diễn, còn [EM1](lesson:em-lookup) chỉ ra rằng đánh số lại từ điển không làm đổi cách tách. Khi so xác suất, hãy giữ nguyên đúng dãy token và đúng tiền tố.
-
 ## KD4.8 | Ba phép thử để bắt lỗi lệch ô
+
+Phần còn lại của bài đi sâu vào những chỗ hay hỏng khi làm thật. Trước đó cần nhớ rằng một đoạn chữ có thể được tách thành token theo nhiều cách: [TK3](lesson:tk-unigram) phân biệt đường token chuẩn với đoạn chữ nó biểu diễn, còn [EM1](lesson:em-lookup) chỉ ra rằng đánh số lại từ điển không làm đổi cách tách. Khi so xác suất, hãy giữ nguyên đúng dãy token và đúng tiền tố.
 
 Làm sao biết phần chấm điểm của mình đúng, khi nó chạy trơn tru và ra số đẹp? Hãy cài vào câu trả lời một token dễ nhận ra ở khoảng giữa, để teacher ở chế độ tất định, rồi thay đổi từng thứ một:
 
@@ -192,30 +192,46 @@ Khi một câu trả lời kéo dài qua nhiều vòng, phiên bản student đ�
 [[45 quiz]]
 .qs
 Q: Chuỗi là `[BOS, Q, A, EOS, PAD]`, prompt dài 2 token. Sau khi dịch một ô, đích và mask là gì?
-*A) `[Q, A, EOS, PAD]` và $[0,1,1,0]$
-B) `[BOS, Q, A, EOS]` và $[1,1,1,1]$
-C) `[A, EOS]` và $[0,0]$
-D) Không dịch được vì chuỗi có PAD
-E: Logit sau Q chấm A, logit sau A chấm EOS. Đích Q thuộc prompt và đích PAD không ai chọn, nên hai cột đó bị che.
+*A) Đích `[Q, A, EOS, PAD]`, mask $[0,1,1,0]$
+B) Đích `[Q, A, EOS, PAD]`, mask $[0,1,0,0]$
+C) Đích `[BOS, Q, A, EOS]`, mask $[0,0,1,1]$
+D) Đích `[Q, A, EOS, PAD]`, mask $[0,1,1,1]$
+>B) EOS là quyết định dừng do chính student chọn, nên nó cần được dạy như mọi token khác. Chỉ PAD mới không ai chọn.
+>C) Bạn chưa dịch nhãn: đích đang trùng đầu vào, nên logit tại A bị dùng để chấm chính A, khi mô hình đã đọc A rồi.
+>D) Cột cuối có đích là PAD, chỉ để lấp chỗ trống. Tính loss ở đó là dạy student viết PAD.
+E: Bỏ token đầu để lấy đích, nên logit tại Q chấm A và logit tại A chấm EOS. Đích Q thuộc prompt, đích PAD không ai chọn, nên hai cột đó bị che. EOS vẫn được tính vì dừng lại là một hành động thật.
+S: KD4.2
 
 Q: Teacher là chính student đang học, cùng trọng số, đầu vào và chế độ chạy. Phần KL khớp teacher có kéo mô hình về checkpoint ban đầu không?
-A) Có, luôn có lực kéo về checkpoint đầu
-B) Có, nếu ta đặt tên nó là Self
-*C) Không, vì $p=q$ nên cả KL lẫn gradient khớp đều bằng 0
-D) Có, nếu tăng learning rate
-E: Teacher trôi theo student từng bước nên không giữ lại gì. Muốn có mốc neo phải chụp lại và đóng băng một phiên bản, còn EMA hay teacher có thêm ngữ cảnh là những thiết kế khác.
+A) Có, vì "Self" nghĩa là bản chụp lúc bắt đầu
+B) Có, miễn là teacher chạy dưới `no_grad()`
+*C) Không, vì $p=q$ nên KL và gradient khớp đều bằng 0
+D) Có, giống EMA, chỉ là kéo về chậm hơn
+>A) "Self" có ít nhất ba cách hiểu. Đề nói rõ teacher dùng chính trọng số đang học, không phải một bản chụp.
+>B) Chặn gradient phía teacher không đổi được chuyện $p=q$. KL đạt cực tiểu ở đó, nên gradient theo student vẫn bằng 0.
+>D) EMA là trung bình trượt của trọng số cũ nên tụt lại sau student. Ở đây teacher trùng student ở mọi bước, không tụt lại chút nào.
+E: Teacher trôi theo student từng bước nên không giữ lại gì. Muốn có mốc neo phải chụp lại và đóng băng một phiên bản; EMA hay teacher được xem thêm ngữ cảnh là những thiết kế khác.
+S: KD4.5
 
-Q: `eval()` và `no_grad()` có làm cùng một việc không?
-A) Có, dùng cái nào cũng được
-*B) Không, một cái đổi cách chạy của các lớp, một cái tắt ghi gradient
-C) Chỉ `eval()` mới tắt mọi gradient
-D) `no_grad()` tự tắt luôn dropout
-E: `eval()` ảnh hưởng dropout và batch normalization nhưng autograd vẫn chạy. `no_grad()` thì ngược lại. Teacher cố định thường cần cả hai.
+Q: Bạn chạy teacher dưới `no_grad()` nhưng quên gọi `eval()`. Gửi cùng một câu hai lần, chuyện gì có thể xảy ra?
+A) Hai lần cùng điểm, vì `no_grad()` đã cố định teacher
+*B) Hai lần hai điểm khác nhau, vì dropout vẫn đang chạy
+C) Chương trình báo lỗi, vì `no_grad()` đòi chế độ `eval()`
+D) Trọng số teacher bị cập nhật, vì autograd vẫn ghi đồ thị
+>A) `no_grad()` chỉ tắt việc ghi đồ thị. Nó không đụng tới dropout, nên đầu ra vẫn ngẫu nhiên khi mô hình còn ở chế độ huấn luyện.
+>C) Hai lệnh độc lập với nhau. `no_grad()` chạy được ở chế độ nào cũng được, nên chương trình không báo lỗi gì.
+>D) `no_grad()` đã tắt ghi đồ thị. Hơn nữa, trọng số chỉ đổi khi optimizer bước trên chúng, và gọi forward thì không làm việc đó.
+E: `eval()` đổi cách chạy của dropout và batch normalization, còn `no_grad()` tắt việc ghi đồ thị. Thiếu `eval()`, dropout ngẫu nhiên làm cùng một câu nhận hai điểm khác nhau. Teacher cố định thường cần cả hai.
+S: KD4.4
 
 Q: Student vừa cập nhật trọng số, còn teacher, ngữ cảnh và tiền tố giữ nguyên. Việc nào vẫn hợp lệ?
 A) Gắn nhãn phiên bản mới cho log-xác suất cũ của student
 B) Coi rollout cũ là dữ liệu on-policy của student mới
-C) Bỏ tokenizer và mẫu hội thoại khỏi hồ sơ
+C) Bỏ tokenizer và mẫu hội thoại ra khỏi khóa cache
 *D) Dùng lại điểm của teacher trong cache, nếu khóa khớp
-E: Điểm của teacher chỉ phụ thuộc teacher và đầu vào của nó. Log-xác suất lúc rollout thì phụ thuộc phiên bản student đã viết câu.
+>A) Log-xác suất ghi lúc rollout thuộc về phiên bản đã viết câu. Đổi nhãn không biến nó thành xác suất của mô hình mới.
+>B) Câu ấy do student cũ viết. Với student mới nó đã là dữ liệu off-policy, cần hiệu chỉnh bằng log-xác suất lúc viết.
+>C) Đổi tokenizer hay mẫu hội thoại là đổi chuỗi teacher nhìn thấy. Thiếu chúng trong khóa, cache có thể trả về điểm của một chuỗi khác.
+E: Điểm của teacher chỉ phụ thuộc teacher và đầu vào của nó, nên student đổi bao nhiêu lần thì điểm ấy vẫn đúng. Log-xác suất lúc rollout thì thuộc về phiên bản student đã viết câu, và phải theo dõi bằng một trường riêng.
+S: KD4.7
 [[/]]

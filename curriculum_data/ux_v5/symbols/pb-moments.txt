@@ -1,0 +1,12 @@
+$\mathbb{E}[g(X)]$ :: Trung bình của $g(X)$ theo phân phối của $X$; thường khác $g(\mathbb{E}[X])$ :: PB2.1
+$\operatorname{Var}(X)$ :: Phương sai: $\mathbb{E}[X^2]-\mathbb{E}[X]^2$, mang đơn vị bình phương :: PB2.1
+$\rho$ :: Trong PB2.2: hiệp phương sai của hai biến có phương sai 1, quyết định trung bình bớt nhiễu hay không :: PB2.2
+$\Sigma$ :: Ma trận hiệp phương sai của một vector; luôn nửa xác định dương :: PB2.2
+$Z$ :: Biến chia nhóm, như loại câu dễ hay khó :: PB2.3
+$m(z)$ :: Trung bình của $Y$ trong nhóm $Z=z$, cũng là lời đoán tốt nhất khi chỉ biết $Z$ :: PB2.3
+$\hat\mu$ :: Estimator: công thức biến dữ liệu thành một con số, nên cũng ngẫu nhiên :: PB2.4
+$\mathrm{MSE}$ :: Sai số bình phương trung bình, bằng phương sai cộng bình phương độ lệch :: PB2.4
+$\sigma/\sqrt n$ :: Sai số chuẩn: độ lệch chuẩn của trung bình $n$ mẫu độc lập :: PB2.5
+$p,\ q$ :: Trong PB2.6: phân phối ta muốn tính trung bình, và phân phối ta có mẫu :: PB2.6
+$w=p/q$ :: Trọng số bù cho việc lấy mẫu từ $q$ thay vì $p$ :: PB2.6
+$\mathrm{ESS}$ :: Số mẫu hiệu dụng $(\sum w)^2/\sum w^2$: trọng số có dồn vào vài mẫu không :: PB2.6

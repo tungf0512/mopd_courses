@@ -1,0 +1,8 @@
+$32\,000$ :: Cỡ cửa sổ ngữ cảnh trong ví dụ, tính bằng token; giới hạn tổng tích lũy chứ không phải từng lượt :: AG6.1
+$2\,000$ :: Số token mỗi lượt thêm vào ngữ cảnh: lệnh, log và suy luận :: AG6.1
+$1\,500$ :: Độ dài bản tóm tắt trong mô phỏng; cùng $4\,000$ token cuối, nó là phần được giữ lại sau mỗi lần nén :: AG6.1
+$n_j$ :: Số token được học của đoạn $j$, không tính token của công cụ :: AG6.4
+$N_{>s}$ :: Tổng số token được học nằm ở các đoạn sau đoạn $s$ :: AG6.4
+$\gamma\lambda$ :: Hệ số chiết khấu của GAE gộp lại: mỗi bước xa phần thưởng thêm một lần nhân :: AG6.4
+$A^{\text{loc}}_{s,i}$ :: Advantage của token $i$ tính riêng trong đoạn $s$, như thể phần thưởng nằm ngay cuối đoạn :: AG6.4
+$\widehat A_{s,i}$ :: Advantage đã hiệu chỉnh: nhân $A^{\text{loc}}_{s,i}$ với $(\gamma\lambda)^{N_{>s}}$ :: AG6.4

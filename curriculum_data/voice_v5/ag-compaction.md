@@ -106,46 +106,69 @@ Khi báo cáo, hãy ghi số lần nén trung bình mỗi episode, vì điểm �
 
 [[30 quiz]]
 .qs
-Q: Mỗi lượt thêm $2\,000$ token, cửa sổ $32\,000$, không nén. Episode dừng quanh lượt nào?
-A) Lượt 32
-B) Lượt 50
-C) Lượt 8
-*D) Lượt 16
-E: $32\,000/2\,000=16$. Từ lượt 17 trở đi không còn chỗ.
+Q: Mỗi lượt thêm $2\,000$ token, cửa sổ là $32\,000$ token và agent không nén. Agent làm trọn được bao nhiêu lượt trước khi ngữ cảnh đầy?
+A) 13 lượt
+B) 50 lượt
+C) 17 lượt
+*D) 16 lượt
+>A) Bạn đã chừa chỗ cho bản tóm tắt $1\,500$ token và $4\,000$ token cuối. Đề nói không nén, nên chẳng có gì phải chừa.
+>B) Mỗi lượt chỉ thêm $2\,000$ token, nhưng các lượt cũ vẫn nằm trong ngữ cảnh. Cửa sổ giới hạn tổng tích lũy, không giới hạn từng lượt.
+>C) Lượt 17 chính là lượt không còn chỗ. Sau 16 lượt ngữ cảnh đã đúng bằng $32\,000$ token.
+E: Ngữ cảnh cộng dồn qua các lượt, nên $32\,000/2\,000=16$. Từ lượt 17 trở đi không còn chỗ. Cái bẫy là nghĩ cửa sổ chỉ giới hạn từng lượt riêng lẻ: các lượt cũ vẫn ở lại trong ngữ cảnh.
+S: AG6.1
 
-Q: Vì sao nên học cả token của bản tóm tắt?
-A) Vì có điểm riêng cho bản tóm tắt
-*B) Vì chính policy viết chúng, và chúng ảnh hưởng tới mọi lượt sau
-C) Vì chúng luôn ngắn
-D) Vì chúng do công cụ viết
-E: Viết tóm tắt là một hành động như mọi hành động khác. CompactionRL cũng không đặt điểm riêng cho nó, chỉ dùng phần thưởng cuối.
+Q: Vì sao CompactionRL cho các token của bản tóm tắt vào loss?
+A) Vì có một điểm thưởng riêng cho bản tóm tắt hay
+*B) Vì policy viết chúng, và chúng định hình mọi lượt sau
+C) Vì phần tóm tắt ngắn nên gradient của nó ít nhiễu
+D) Vì bỏ chúng ra thì log-prob của đoạn sau bị lệch
+>A) CompactionRL không đặt điểm riêng cho tóm tắt. Token tóm tắt nhận cùng phần thưởng cuối của cả công việc.
+>C) Độ dài của bản tóm tắt không phải lý do. Nó được học vì nó là một hành động có hậu quả cho các lượt sau.
+>D) Bỏ token tóm tắt ra khỏi loss không đổi ngữ cảnh của đoạn sau. Log-prob chỉ lệch khi ngữ cảnh được dựng lại khác với lúc chạy.
+E: Viết tóm tắt là một hành động của chính policy, và nó quyết định mọi lượt sau được thấy gì. Thí nghiệm đổi riêng mô hình tóm tắt làm điểm chênh 6,5 điểm. Vì khó viết quy tắc cho "tóm tắt hay", họ chỉ dùng phần thưởng cuối.
+S: AG6.2
 
-Q: Đoạn đầu có 6 token, sau nó còn 6 token được học, $\gamma\lambda=0{,}9$. Công của token đầu tiên là bao nhiêu?
+Q: Đoạn đầu có 6 token được học, sau nó còn 6 token được học nữa, $\gamma\lambda=0{,}9$. Sau hiệu chỉnh, token đầu tiên nhận công bao nhiêu?
 *A) $0{,}9^{11}\approx0{,}314$
-B) $0{,}9^5\approx0{,}590$
-C) 1
-D) $0{,}9^6\approx0{,}531$
-E: Có 5 bước tới cuối đoạn, cộng 6 bước ở các đoạn sau, thành 11 bước.
+B) $0{,}9^{5}\approx0{,}590$
+C) $0{,}9^{12}\approx0{,}282$
+D) $0{,}9^{6}\approx0{,}531$
+>B) Đó là công khi tính GAE riêng trong đoạn, như thể phần thưởng ở ngay cuối đoạn đầu. Bạn chưa nhân thêm phần chiết khấu của 6 token phía sau.
+>C) Bạn đã đếm 12 token thay vì đếm số bước. Từ token đầu tới cuối đoạn chỉ có 5 bước, không phải 6.
+>D) Bạn chỉ chiết khấu qua 6 token ở các đoạn sau, quên 5 bước từ token đầu tới cuối chính đoạn của nó.
+E: Có 5 bước tới cuối đoạn, cộng $N_{>s}=6$ bước ở các đoạn sau, thành 11 bước: $0{,}9^5\times0{,}9^6=0{,}9^{11}$. Không hiệu chỉnh thì token này nhận $0{,}590$, gần gấp đôi công đúng.
+S: AG6.4
 
-Q: Ba đoạn có 6, 4 và 2 token. Lấy trung bình trong từng đoạn rồi trung bình các đoạn thì chuyện gì xảy ra?
-A) Mọi token nặng như nhau
-B) Đoạn ngắn bị bỏ mất
-*C) Token ở đoạn ngắn nhất nặng gấp ba token ở đoạn dài nhất
-D) Token ở đoạn dài nặng hơn
-E: Trong đoạn của mình, mỗi token chiếm $1/2$ so với $1/6$. Chia thêm cho 3 đoạn thì tỉ lệ gấp ba vẫn giữ nguyên.
+Q: Ba đoạn có 6, 4 và 2 token được học. Bạn lấy trung bình loss trong từng đoạn, rồi lấy trung bình ba đoạn. Chuyện gì xảy ra với trọng số từng token?
+A) Mọi token nặng như nhau, vì đoạn nào cũng góp $1/3$
+B) Token ở đoạn dài nhất nặng gấp ba đoạn ngắn nhất
+*C) Token ở đoạn ngắn nhất nặng gấp ba đoạn dài nhất
+D) Đoạn ngắn ít token nên gần như không góp vào loss
+>A) Mỗi đoạn góp $1/3$ thật, nhưng phần đó chia cho số token khác nhau. Token ở đoạn 2 token nhận $1/6$, ở đoạn 6 token chỉ nhận $1/18$.
+>B) Bạn đã đảo chiều. Chia trong từng đoạn thì đoạn ít token chia cho số nhỏ hơn, nên mỗi token của nó nặng hơn.
+>D) Điều đó đúng khi chia cho tổng số token. Ở đây mỗi đoạn được góp ngang nhau, nên đoạn ngắn lại được đẩy lên.
+E: Trong đoạn của mình, mỗi token chiếm $1/2$ so với $1/6$. Chia thêm cho 3 đoạn thì tỉ lệ gấp ba vẫn giữ nguyên. Muốn mọi token nặng như nhau, hãy chia tổng loss cho tổng số token.
+S: AG6.3
 
-Q: Phần nào nên được chép nguyên văn qua mỗi lần nén?
-A) Mọi log của công cụ
-B) Bản tóm tắt cũ nhất
-C) Danh sách token bị che
-*D) Đề bài gốc
-E: Diễn đạt lại nhiều lần sẽ làm yêu cầu lệch dần, mà mọi việc phía sau đều dựa vào yêu cầu đó.
+Q: Qua mỗi lần nén, phần nào nên được chép nguyên văn vào ngữ cảnh mới?
+A) Log công cụ của mọi lượt đã chạy
+B) Bản tóm tắt đầu tiên, để khỏi trôi
+C) Nội dung các trang web agent đã đọc
+*D) Đề bài gốc mà người dùng đã giao
+>A) Chép mọi log thì ngữ cảnh lại đầy như không nén. Nén tồn tại chính là để bỏ bớt những thứ này.
+>B) Bản tóm tắt nào cũng đã là một lần diễn đạt lại. Giữ bản đầu tiên vẫn mang theo độ lệch của chính nó so với yêu cầu gốc.
+>C) Trang web có thể chứa lệnh lạ. Chép nguyên văn qua mỗi lần nén là cho nó lọt vào như ghi chú của chính agent.
+E: Diễn đạt lại nhiều lần sẽ làm yêu cầu lệch dần, mà mọi việc phía sau đều dựa vào yêu cầu đó. Một bản tóm tắt, kể cả bản đầu tiên, vẫn là lời kể lại chứ không phải yêu cầu gốc.
+S: AG6.5
 
-Q: Nén với tóm tắt thật không hơn gì nén với chuỗi rỗng. Kết luận nào đúng?
-A) Nên nén thường xuyên hơn
-B) Mô hình đã nhớ hết mọi thứ
-*C) Trên bộ đề này, bản tóm tắt chưa mang thông tin có ích
-D) Cửa sổ quá lớn
-E: Hai cấu hình chỉ khác nhau ở nội dung tóm tắt, nên phép so này đo đúng giá trị của phần đó.
-
+Q: Trên một bộ đề, nén với bản tóm tắt thật cho điểm không hơn gì nén với tóm tắt là chuỗi rỗng. Kết luận nào đúng?
+A) Nên nén thường xuyên hơn để ngữ cảnh gọn hơn
+B) Mô hình tự nhớ đủ, không cần ghi chú bàn giao
+*C) Trên bộ đề này, tóm tắt chưa mang thông tin có ích
+D) Cửa sổ dài không nén cũng sẽ cho điểm như vậy
+>A) Phép so này chỉ đổi nội dung bản tóm tắt, không đổi tần suất nén. Nó không nói gì về chuyện nén nhiều hay ít.
+>B) Mô hình không có trí nhớ ngoài ngữ cảnh. Có thể các đề này chỉ cần vài lượt gần nhất, hoặc bản tóm tắt đang bỏ sót.
+>D) Cấu hình cửa sổ dài không nằm trong phép so này. Cả hai cấu hình vừa so đều có thể kém xa nó.
+E: Hai cấu hình chỉ khác nhau ở nội dung tóm tắt, nên phép so này đo đúng giá trị của phần đó. Muốn biết nén mất bao nhiêu, phải so thêm với cấu hình cửa sổ dài không nén.
+S: AG6.6
 [[/]]

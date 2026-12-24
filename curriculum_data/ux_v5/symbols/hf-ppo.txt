@@ -1,0 +1,14 @@
+$\pi_{\text{old}}$ :: Bản chụp actor lúc sinh câu trả lời; mẫu số của tỉ lệ PPO, không phải mô hình tham chiếu :: HF4.2
+$a_t$ :: Token thứ $t$ do policy chọn; EOS tự sinh cũng là một hành động :: HF4.2
+$V_t$ :: Dự đoán của critic từ phần đã viết ngay trước $a_t$ :: HF4.2
+$q$ :: Mô hình tham chiếu, cái neo để tính phí KL; thường đóng băng :: HF4.3
+$S$ :: Điểm reward model cho cả câu, chỉ gắn vào token cuối :: HF4.3
+$k_t$ :: Phí KL ở token $t$: $\log\pi_{\text{old}}-\log q$; có thể âm ở từng token :: HF4.3
+$\beta$ :: Hệ số của phí KL trong reward :: HF4.3
+$r_t$ :: Reward của token $t$: $-\beta k_t$, cộng thêm $S$ nếu là token cuối :: HF4.3
+$\delta_t$ :: Sai số một bước: reward cộng dự đoán kế tiếp trừ dự đoán hiện tại :: HF4.4
+$\hat A_t$ :: Advantage: token $t$ tốt hơn dự đoán bao nhiêu; $V_t+\hat A_t$ là mức đích của critic :: HF4.4
+$b_t$ :: Cờ nối giá trị: có cộng $V_{t+1}$ vào $\delta_t$ không :: HF4.4
+$c_t$ :: Cờ nối advantage: có cộng dồn $\hat A_{t+1}$ không; tách khỏi $b_t$ khi hết giờ :: HF4.4
+$\varepsilon$ :: Nửa bề rộng khoảng cắt của tỉ lệ PPO, ví dụ $0{,}2$ :: HF4.5
+$B$ :: Số mẫu độc lập của cùng một bài toán; trừ trung bình cả batch còn $(1-1/B)$ gradient :: HF4.10

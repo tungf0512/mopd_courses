@@ -1,0 +1,11 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+4.3 :: Dành cho bạn muốn biết vì sao phải để student tự viết thì mới đo được reverse KL trên cả câu.
+4.6 :: Dành cho bạn gặp một loss tên là "KL" trong mã và không chắc nó cộng trên bao nhiêu token.
+4.7 :: Dành cho bạn muốn một lựa chọn nằm giữa hai chiều, như Jensen–Shannon.
+4.8 :: Dành cho bạn hay gặp KL trong RLHF, TRPO, distillation và muốn phân biệt vai của nó ở từng nơi.
+4.9 :: Dành cho bạn muốn viết thành công thức chuyện student viết tiền tố mà vẫn học bằng forward KL.
+4.10 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc đang tìm bài đọc tiếp về phần toán.
+4.11 :: Dành cho bạn thấy "KL" âm trong log huấn luyện và ngờ là mã có lỗi.
+4.12 :: Dành cho bạn muốn tự lấy đạo hàm của hai chiều KL theo logit.
+4.13 :: Dành cho bạn muốn xem chứng minh vì sao forward KL đặt một Gaussian vào giữa hai đỉnh.
+4.15 :: Dành cho bạn sắp chọn chiều KL cho một thí nghiệm và cần một danh sách tự kiểm.

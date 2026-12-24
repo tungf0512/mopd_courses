@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+R2.6 :: Dành cho bạn sắp đọc về Q-learning và muốn hiểu phép $\max$ trong phương trình Bellman.
+R2.11 :: Dành cho bạn đang có một critic sai số rất thấp mà policy vẫn chọn dở.

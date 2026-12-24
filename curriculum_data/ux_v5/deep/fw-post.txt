@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+FW3.5 :: Dành cho bạn sắp mở mã nguồn của verl.
+FW3.6 :: Dành cho bạn thấy nhiều loại log-xác suất trong mã và cần biết mỗi loại từ đâu ra.
+FW3.7 :: Dành cho bạn chạy cùng một công thức trên hai framework mà ra hai kết quả khác nhau.
+FW3.8 :: Dành cho bạn đang cân nhắc một framework khác như slime, Miles hay LLaMA-Factory.
+FW3.9 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc đang tìm bài đọc mã nguồn tiếp theo.
+FW3.11 :: Dành cho bạn chạy huấn luyện nhiều ngày và lo máy sập giữa chừng.

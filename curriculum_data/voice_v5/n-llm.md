@@ -161,24 +161,36 @@ Code đúng rồi mà validation vẫn đẹp đáng ngờ thì hãy xem lại d
 
 [[38 quiz]]
 .qs
-Q: Khi pretraining, một LLM tự hồi quy được chấm điểm bằng gì?
-A) Độ giống nhau giữa đoạn nó viết và một đoạn mẫu
-*B) Cross-entropy khi đoán token kế tiếp, tính trên mọi vị trí
-C) Phần thưởng cho cả câu do người chấm đưa ra
-D) Khả năng điền lại những token bị che ở giữa câu
-E: Theo quy tắc chuỗi, xác suất cả câu là tích các xác suất từng bước, nên đoán tốt từng token cũng là mô tả tốt cả câu. Điền chữ bị che là mục tiêu của họ mô hình khác.
+Q: Khi pretraining một LLM tự hồi quy, loss được tính từ đâu?
+A) Xác suất nó điền lại đúng các token bị che giữa câu
+*B) Xác suất nó dành cho token kế tiếp ở mọi vị trí
+C) Xác suất nó dành cho token cuối sau khi đọc cả câu
+D) Độ giống nhau giữa đoạn nó tự viết và đoạn mẫu
+>A) Đoán chữ bị che giữa câu là mục tiêu của họ BERT, nơi mô hình nhìn được cả hai phía. LLM tự hồi quy chỉ nhìn phía trước.
+>C) Chấm mỗi token cuối thì một câu dài chỉ cho một câu hỏi. Quy tắc chuỗi cần xác suất ở từng bước, nên vị trí nào cũng được chấm.
+>D) Lúc pretraining mô hình chưa tự viết đoạn nào để đem so. Nó đọc văn bản có sẵn và bị hỏi chữ kế tiếp ở từng chỗ.
+E: Theo quy tắc chuỗi, xác suất cả câu là tích các xác suất từng bước, nên cross-entropy lấy trung bình trên mọi vị trí. Nếu chỉ chấm token cuối, ta bỏ phí gần hết câu. Điền chữ bị che là mục tiêu của họ mô hình khác.
+S: N5.1
 
-Q: Vì sao Transformer học từ một chuỗi $T$ token nhanh hơn RNN?
-A) Vì nó bỏ qua những token ít quan trọng
-*B) Vì một lần chạy xuôi với causal mask cho ra $T$ dự đoán song song
-C) Vì nó chỉ tính loss ở token cuối cùng
-D) Vì attention rẻ hơn khi chuỗi dài ra
-E: Lúc huấn luyện, cả chuỗi đã có sẵn, và mask bảo đảm mỗi vị trí chỉ nhìn về trước. Vì vậy không vị trí nào phải chờ vị trí khác. Chi phí attention thì vẫn tăng theo độ dài chuỗi.
+Q: Trong lúc huấn luyện, vì sao Transformer xử lý một chuỗi $T$ token nhanh hơn RNN?
+A) Vì attention tốn ít phép tính hơn RNN khi chuỗi dài
+*B) Vì một lượt chạy xuôi cho ra $T$ dự đoán song song
+C) Vì mỗi vị trí được đọc cả các token đứng sau nó
+D) Vì nó đoán token bằng chính token nó vừa sinh ra
+>A) Chuỗi càng dài, attention càng tốn: số cặp token tăng theo bình phương. Nó nhanh hơn vì các phép tính ấy chạy cùng lúc.
+>C) Đọc được token phía sau là nhìn trộm đáp án. Causal mask chặn việc đó, và chính nhờ vậy mọi vị trí tính cùng lúc mà vẫn đúng.
+>D) Đó là lúc sinh chữ, và khi ấy Transformer cũng phải đi từng bước. Lúc huấn luyện, cả chuỗi đã có sẵn trong dữ liệu.
+E: Cả chuỗi đã có sẵn, và causal mask bảo đảm mỗi vị trí chỉ nhìn về trước, nên không vị trí nào phải chờ vị trí khác. RNN thì phải đi lần lượt từng bước. Lợi thế nằm ở việc chạy song song: chi phí attention vẫn tăng nhanh theo độ dài chuỗi.
+S: N5.1
 
-Q: "Tied embedding" nghĩa là gì?
-A) Embedding bị đóng băng trong lúc huấn luyện
-*B) LM head và bảng embedding đầu vào dùng chung một ma trận trọng số
-C) Embedding của token và của vị trí được cộng lại
-D) Mọi khối Transformer dùng chung trọng số
-E: Một ma trận làm hai việc: đổi ID thành vector ở đầu vào, và chấm điểm từng token ở đầu ra. Cách này tiết kiệm tham số và thường có lợi cho mô hình nhỏ.
+Q: TinyGPT có từ điển $V$ token, vector $d$ chiều, ngữ cảnh dài $T$, và dùng tied embedding. Nếu bạn bỏ việc dùng chung ấy, số tham số thay đổi thế nào?
+A) Không đổi, vì chỉ khác cách gọi tên hai lớp
+*B) Tăng $Vd$, vì LM head có ma trận riêng
+C) Tăng $Td$, vì vị trí có bảng riêng, tách khỏi token
+D) Tăng $V^2$, vì mỗi token phải chấm mọi token
+>A) Dùng chung nghĩa là cả hai lớp trỏ vào đúng một ma trận trong bộ nhớ. Tách ra thì phải có ma trận thứ hai, và nó học riêng.
+>C) $Td$ là cỡ bảng vị trí. Bảng ấy đã được đếm từ trước và không đụng gì tới việc LM head dùng chung với embedding.
+>D) LM head không so token với token. Nó nhân một vector $d$ chiều với ma trận $V\times d$ để ra $V$ điểm số.
+E: Tied embedding nghĩa là LM head và bảng embedding đầu vào dùng chung một ma trận $V\times d$: đầu vào tra bảng, đầu ra chấm điểm từng token. Tách ra thì phải có thêm một ma trận cùng cỡ. Bảng vị trí vốn đã riêng, không liên quan tới việc dùng chung này.
+S: N5.2
 [[/]]

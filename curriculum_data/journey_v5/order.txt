@@ -1,13 +1,14 @@
 # Thứ tự bài trong menu. Mỗi dòng: các mã bài | tên chương.
 # A-B là cả dãy mã liền nhau. Tên chương để trống thì giữ chương đang có.
+# Dòng bắt đầu bằng @ mở một phần lớn của menu: @ tên phần | một câu giới thiệu.
 # Mỗi bài xuất hiện đúng một lần; trang chào đầu và bảng thuật ngữ luôn đứng hai đầu.
 
-# Mở đầu
+@ Mở đầu | Khóa học này dành cho ai, học thế nào cho nhớ, và post-training là gì
 LT |
 HS LS |
 1 | Bắt đầu · Post-training là gì
 
-# Toán nền
+@ Toán nền | Vector, đạo hàm, xác suất, entropy: những công cụ mọi bài sau đều dùng
 B1 LA1-LA3 | Đại số tuyến tính · Không gian và hình học
 CA1 B7 CA2 | Giải tích · Giới hạn và tối ưu
 F1 |
@@ -18,7 +19,7 @@ IT1-IT11 |
 ST1 ST2 |
 M1-M4 |
 
-# Học sâu
+@ Học sâu | Một mạng học ra sao: gradient, tối ưu, lan truyền ngược, PyTorch
 F3 CA3 F4 | Giai đoạn 1 · Toán, học sâu và Transformer
 OP1-OP3 |
 F5 |
@@ -28,7 +29,7 @@ G0 P1-P4 |
 N1 N2 B3 | Nền tảng cốt lõi, kèm GPU Lab
 CL1-CL3 |
 
-# Từ chữ tới Transformer
+@ Từ chữ tới Transformer | Tokenizer, embedding, attention, và cách mô hình sinh ra từng chữ
 B2 TK1-TK3 | Tokenizer từ gốc
 EM1-EM3 |
 F6 |
@@ -41,20 +42,20 @@ S1 S2 | Hệ thống LLM · Đếm chi phí và sinh chữ nhanh
 KV1-KV3 |
 SD1-SD9 |
 
-# Huấn luyện và vận hành một LLM
+@ Huấn luyện một LLM | Pretraining, MoE, scaling, SFT và mid-training
 LM1-LM4 N5 | Giai đoạn 1 · Tiền huấn luyện LLM
 B5 MX1-MX5 N3 | Mixture of Experts từ gốc
 S3-S5 | Hệ thống LLM · Kiểu số, song song và scaling law
 B4 SF1-SF4 | SFT · Mục tiêu, dữ liệu và cập nhật
 MT1-MT6 |
 
-# Học tăng cường
+@ Học tăng cường | Từ phần thưởng tới PPO, offline RL và world model
 R1-R17 |
 R18-R29 |
 O1-O9 |
 W1-W6 |
 
-# Học từ phản hồi của người
+@ Học từ phản hồi của người | RLHF, reward model, DPO và các biến thể
 B6 HF1 HF2 | RLHF · Từ dữ liệu tới policy
 RM1-RM6 |
 HF3-HF7 |
@@ -65,7 +66,7 @@ SP1 SP2 |
 KT1 KT2 |
 PO1 PO2 |
 
-# GRPO, chưng cất và MOPD
+@ GRPO, chưng cất và MOPD | Phần lõi của khóa: học từ thầy, từ nhiều thầy, và năm mô hình thật
 2 | Cốt lõi
 GR1-GR3 |
 KD1-KD5 |
@@ -88,7 +89,7 @@ DS1-DS3 |
 10 |
 KC1-KC3 |
 
-# Suy luận, agent và các nhánh mới
+@ Suy luận, agent và các nhánh mới | RLVR, agent, tự cải tiến, diffusion
 VR1-VR6 N6 | RLVR · Từ nền tảng đến thực hành
 C1 C2 |
 U1-U19 |
@@ -99,7 +100,7 @@ SI1-SI7 |
 N4 DF1-DF9 | Diffusion và flow matching từ gốc
 D1-D4 D6 D5 |
 
-# Tổng kết và nghiên cứu
+@ Tổng kết và nghiên cứu | Ghép mọi thứ lại, rồi tự đặt câu hỏi của mình
 11 |
 SY1-SY3 |
 MR1-MR15 RF1 RF2 |

@@ -1,0 +1,114 @@
+# Bộ bài "Chọn cách nào?". Cách viết ở docs/LEARN_V5.md.
+@ Thuật toán nào cho bài toán này? | R3 R4 R10 VR4 PG3 | Mười tình huống RL cho mô hình ngôn ngữ. Trước khi gọi tên thuật toán, hãy hỏi bạn đang có gì: một nhóm câu trả lời, một critic, hay chỉ một lần chạy.
+
+Q: Một agent giải đề lập trình trong sandbox, bộ test chấm 0 hoặc 1, lời giải dài vài trăm token. Sandbox đặt lại được về cùng một đề, nên mỗi đề chạy 8 lần rất rẻ. GPU thì chật: thêm một mô hình cỡ policy là phải thu nhỏ batch. Mốc so sánh lấy từ đâu?
+*A) Trung bình của nhóm 8 lần chạy cho cùng đề
+B) Một critic đoán giá trị ở từng vị trí, rồi GAE
+C) Không trừ mốc nào, đẩy theo reward thô
+D) Không trừ mốc, chỉ cắt tỉ số mới/cũ như PPO
+>B) Critic đáng tiền khi lời giải rất dài hoặc cần biết đoạn nào hỏng. Ở đây câu không dài, nhóm lại rẻ, mà GPU thì chật.
+>C) Reward thô vẫn đúng về trung bình, nhưng lần chạy 0 điểm không bị chê, lần đúng nào cũng được đẩy, nên rất nhiễu.
+>D) Phép cắt chỉ ghìm bước đi. Nó không cho biết lần chạy nào tốt hơn mức thường gặp, nên nhiễu vẫn còn nguyên.
+E: GRPO lấy mốc từ chính nhóm câu trả lời cho cùng đề, nên bỏ được critic. Cái giá là sinh và chấm nhiều hơn, và mất khả năng chỉ ra lời giải bắt đầu hỏng từ đâu. Khi sinh rẻ, câu không quá dài và GPU chật, đó là đánh đổi hợp lý.
+S: 2.4
+
+Q: Vẫn agent ấy, bộ test ấy, GPU ấy, nhưng sandbox không đặt lại được về cùng một trạng thái: mỗi đề chỉ chạy đúng một lần. Mốc so sánh lấy từ đâu?
+A) Trung bình của nhóm 8 lần chạy cho cùng đề
+*B) Một critic đoán giá trị ở từng vị trí, rồi GAE
+C) Không trừ mốc nào, đẩy theo reward thô
+D) Không trừ mốc, chỉ cắt tỉ số mới/cũ như PPO
+>A) Nhóm chỉ có một lần chạy thì reward trừ trung bình nhóm luôn bằng 0. Không còn tín hiệu nào để học.
+>C) Không có mốc, mọi lần thành công đều được đẩy như nhau và lần thất bại không bị chê. Gradient nhiễu nặng.
+>D) Phép cắt không thay được mốc. Nó chỉ ghìm bước đi, còn câu hỏi "tốt hơn mức thường gặp không" vẫn bỏ ngỏ.
+E: Với một lần chạy mỗi đề, mốc phải đến từ bên ngoài nhóm. Critic đoán giá trị từ chính trạng thái, nên cho được mốc riêng cho từng đề, và cùng GAE còn trải tín hiệu theo từng bước. Critic không nhất thiết to bằng policy: nó có thể nhỏ hơn hoặc dùng chung thân.
+S: PG3.9
+P: Chỉ khác ở chỗ mỗi đề chỉ chạy được một lần. Nhóm một câu thì mốc nhóm trùng với chính câu ấy, advantage luôn bằng 0. Mốc phải đến từ bên ngoài, và critic là cách đoán mốc riêng cho từng đề.
+
+Q: Chạy GRPO được 500 bước, độ dài trung bình tăng gấp đôi. Tách thành hai đường, bạn thấy phần dài ra chủ yếu là câu SAI. Loss đang chia tổng của mỗi câu cho số token của chính câu đó. Thử sửa gì trước?
+*A) Bỏ phép chia theo độ dài từng câu, như Dr. GRPO
+B) Đổi sang một tỉ số cho cả câu, như GSPO
+C) Tăng $G$ để có thêm nhóm vừa đúng vừa sai
+D) Thêm critic để chia công cho từng token
+>B) GSPO sửa chuyện tỉ số theo token dao động. Ở đây vấn đề nằm ở trọng số $1/|o_i|$ khiến câu sai dài bị phạt nhẹ trên mỗi token.
+>C) Thêm nhóm có tín hiệu không đổi chuyện mỗi token của câu sai dài chỉ nhận một phần rất nhỏ hình phạt.
+>D) Critic đổi cách tính advantage, nhưng phép chia cho độ dài câu vẫn nằm nguyên trong loss.
+E: Với hệ số $1/|o_i|$, câu sai dài 400 token chỉ bị phạt $-0{,}0025$ mỗi token, câu sai dài 100 token bị $-0{,}01$. Dr. GRPO bỏ phép chia này (cùng phép chia cho độ lệch chuẩn), hoặc thay bằng một hằng số chung. Muốn đổ lỗi cho phép chia, hãy giữ yên mọi thứ khác khi so.
+S: U1.2
+
+Q: Sinh một batch rollout mất 20 phút, còn một bước cập nhật chỉ vài giây. Bạn muốn học 4 epoch trên cùng batch, mỗi epoch 8 minibatch, mà policy không đi quá xa khỏi policy đã sinh dữ liệu. Dùng mục tiêu nào?
+*A) Tỉ số mới trên cũ, cắt trong $[1-\varepsilon,1+\varepsilon]$
+B) Policy gradient thường, coi batch như vừa sinh xong
+C) Nhân dồn tỉ số của mọi token, không cắt
+D) Chỉ bước một lần trên cả batch rồi sinh batch mới
+>B) Sau bước đầu tiên, policy đã khác. Bỏ qua điều đó là học trên dữ liệu của một policy khác mà không cân lại.
+>C) Tích hàng trăm tỉ số rất dễ nổ tung hoặc teo về 0, và cả batch sẽ chỉ nghe theo vài mẫu.
+>D) Cách này an toàn nhưng bỏ phí 20 phút sinh mẫu cho một bước vài giây. Đề muốn dùng lại batch nhiều lần.
+E: Tỉ số $r_t=\pi_\theta/\pi_{\theta_{\text{old}}}$ cân lại từng hành động để dùng lại mẫu cũ, còn phép cắt thôi thưởng khi tỉ số đã đi quá biên theo hướng có lợi. Phép cắt không chặn cứng: tỉ số và KL vẫn có thể vượt mức, nên hãy theo dõi KL tới $\pi_{\text{old}}$ và tỉ lệ token bị cắt.
+S: R4.3
+
+Q: Batch có 64 đề, mỗi đề 8 câu, reward 0 hoặc 1. Phần lớn đề mô hình đã làm đúng khoảng 97%, nên chỉ chừng một phần năm số nhóm có cả câu đúng lẫn câu sai. Muốn reward cho nhiều tín hiệu hơn, nên làm gì?
+*A) Thay bớt đề quá dễ bằng đề vừa sức với mô hình
+B) Cộng $\epsilon$ vào độ lệch chuẩn để nhóm ấy có tín hiệu
+C) Bỏ phép chia độ lệch chuẩn, như Dr. GRPO
+D) Nới biên cắt $\varepsilon$ để mỗi bước đi xa hơn
+>B) $\epsilon$ chỉ tránh phép chia $0/0$. Tử số $R_i-\operatorname{mean}$ vẫn bằng 0, nên nhóm đồng điểm vẫn câm.
+>C) Bỏ phép chia vẫn để lại tử số bằng 0. Nhóm toàn đúng không có câu nào để nghiêng về, dù chia hay không.
+>D) Advantage bằng 0 thì cắt rộng hay hẹp cũng nhân ra 0. Biên cắt chỉ ghìm những token đã có tín hiệu.
+E: Nhóm có tín hiệu với xác suất $1-s^G-(1-s)^G$; với $s=0{,}97$ và $G=8$ chỉ khoảng $0{,}22$. Đề đúng trên 95% gần như hết việc, đổi sang đề vừa sức thì nhiều nhóm có ích hơn. Tăng $G$ cũng giúp nhưng tốn thêm lượt sinh. Đổi đề là đổi phân phối huấn luyện, nên hãy ghi lại.
+S: PG3.5
+
+Q: Bạn chạy GRPO trên một mô hình MoE 30B, reward chấm cho cả câu. Sau mỗi bước, token nào đi vào expert nào thay đổi đáng kể, tỉ số mới/cũ của từng token rải rất rộng, và huấn luyện bắt đầu sụp. Đổi gì trước?
+*A) Dùng một tỉ số cho cả câu, cắt theo câu, như GSPO
+B) Bỏ chia theo độ dài và độ lệch chuẩn, như Dr. GRPO
+C) Thêm critic để mỗi token có advantage riêng
+D) Nhân dồn tỉ số mọi token thành tỉ số chính xác
+>B) Dr. GRPO sửa trọng số theo độ dài và theo prompt. Tỉ số của từng token vẫn nhảy loạn như cũ.
+>C) Critic đổi advantage, không đổi tỉ số. Các token vẫn bị cắt hay không cắt theo một tỉ số đang dao động.
+>D) Tích các tỉ số đúng về lý thuyết, nhưng hàng nghìn số nhân lại rất dễ phình to hoặc teo về 0.
+E: Reward thuộc về cả câu mà tỉ số lại thuộc về từng token, và với MoE, đường đi qua các expert còn thêm dao động. GSPO lấy trung bình nhân các tỉ số token thành một tỉ số cho cả câu, rồi cắt ở cấp câu. Đổi lại, đó là một ước lượng khác và thường có thiên lệch.
+S: U2.2
+
+Q: Mỗi đề bạn sinh 4 câu độc lập từ policy hiện tại. Bạn muốn một mốc lấy từ chính nhóm, không thêm mô hình nào, và gradient kỳ vọng đúng bằng gradient của reward gốc, không bị co lại hay xoay hướng. Dùng mốc nào?
+*A) Trung bình của 3 câu còn lại, trừ câu đang chấm ra
+B) Trung bình cả nhóm, rồi chia cho độ lệch chuẩn nhóm
+C) Trung bình cả nhóm, có tính cả câu đang chấm
+D) Không trừ gì, dùng reward thô cho từng câu
+>B) Độ lệch chuẩn đổi theo từng đề và phụ thuộc chính những câu vừa bốc, nên hướng gradient bị xoay đi.
+>C) Mốc có chứa chính câu đang chấm, nên gradient kỳ vọng bị nhân với $3/4$. Hướng đúng nhưng co lại.
+>D) Reward thô đúng về trung bình, nhưng đề muốn một mốc lấy từ nhóm để bớt nhiễu. Không trừ gì là bỏ qua yêu cầu ấy.
+E: Đây là RLOO: $A_i=r_i-\frac{1}{G-1}\sum_{j\ne i}r_j$. Các câu sinh độc lập nên điểm của câu khác không phụ thuộc câu $i$, và mốc không làm lệch. Với nhóm $[1,0,0,0]$, câu đúng được $1$, mỗi câu sai được $-1/3$.
+S: VR4.2
+
+Q: Bạn chạy PPO có critic cho câu trả lời dài khoảng 8.192 token, reward chỉ đến ở cuối câu. Critic mới khởi tạo, gần như đoán 0 ở mọi vị trí. Cấu hình mặc định đặt $\lambda=0{,}95$. Nên làm gì với GAE?
+*A) Chọn $\lambda$ sao cho $\lambda^{8192}$ còn khoảng $0{,}4$
+B) Giữ $\lambda=0{,}95$, critic rồi sẽ học bù
+C) Đặt $\lambda=0$ để chỉ dùng sai số TD một bước
+D) Tăng hệ số loss của critic cho nó học nhanh hơn
+>B) Với critic đoán 0, token đầu câu chỉ nhận cỡ $0{,}95^{8192}\approx10^{-183}$ phần reward. Mức đích của critic cũng gần 0, nên nó chẳng có gì để học bù.
+>C) $\lambda=0$ dựa hoàn toàn vào critic, mà critic đang đoán 0. Token đầu câu không nhận được gì từ reward cuối.
+>D) Mức đích của critic cũng tính từ GAE, nên ở đầu câu nó gần 0. Học nhanh hơn một mục tiêu gần 0 không giúp gì.
+E: Khi $V\equiv0$, advantage ở token $t$ là $\lambda^{T-t}R$. Hãy chọn trước phần tín hiệu muốn giữ ở token đầu rồi suy ra $\lambda$: $\lambda=0{,}4^{1/8192}\approx0{,}999888$. Trên câu dài, $0{,}95$ và $0{,}999888$ là hai thế giới khác nhau, dù cả hai đều nhỏ hơn 1.
+S: U8.4
+
+Q: Một bộ đề toán mới, verifier chấm 0 hoặc 1. Đo trước, tỉ lệ đúng ban đầu của mô hình khoảng 0,3. Bạn có sẵn vài trăm lời giải mẫu của một teacher. Nên bắt đầu từ đâu?
+*A) Chạy GRPO trực tiếp với nhóm 8 câu
+B) Tăng nhóm lên 64 câu rồi mới chạy GRPO
+C) SFT trên lời giải mẫu của teacher trước
+D) Thêm critic để trải reward ra từng token
+>B) Ở $p=0{,}3$, nhóm 8 câu đã có tín hiệu khoảng 94% số lần. Gấp tám chi phí sinh để thêm vài phần trăm là phí.
+>C) Lời giải mẫu đáng giá nhất khi mô hình gần như chưa bao giờ đúng. Ở đây RL đã có đủ câu đúng để học.
+>D) Critic hữu ích khi câu rất dài hoặc cần biết đoạn nào hỏng. Đề không cho thấy điều đó, chỉ hỏi tín hiệu đã đủ chưa.
+E: Với $p=0{,}3$ và $G=8$, xác suất một nhóm có cả câu đúng lẫn câu sai là $1-0{,}3^8-0{,}7^8\approx0{,}94$. Khi $p$ nằm trong khoảng $0{,}1$ tới $0{,}9$, chạy RL trực tiếp là hợp lý.
+S: C2.6
+
+Q: Vẫn bộ đề ấy, vẫn vài trăm lời giải mẫu của teacher, nhưng tỉ lệ đúng ban đầu chỉ khoảng 0,0005. Nên bắt đầu từ đâu?
+A) Chạy GRPO trực tiếp với nhóm 8 câu
+B) Tăng nhóm lên 64 câu rồi mới chạy GRPO
+*C) SFT trên lời giải mẫu của teacher trước
+D) Thêm critic để trải reward ra từng token
+>A) Với $G=8$, chỉ khoảng 0,4% số nhóm có một câu đúng. Gần như mọi nhóm toàn 0 điểm và mọi advantage bằng 0.
+>B) Nhóm 64 câu vẫn chỉ có câu đúng khoảng 3% số lần, mà chi phí sinh đã gấp tám. Tăng $G$ hợp với $p$ quanh $0{,}01$.
+>D) Critic cần thấy reward khác 0 mới học được giá trị. Gần như mọi lần chạy đều 0 điểm, nó chẳng có gì để đoán.
+E: Khi $p$ gần 0, $p$ tăng với tốc độ cỡ $p^2$, nên tự mò phải chờ rất lâu. Gradient của $\log p$ là trung bình trên những lời giải đúng, và teacher đưa sẵn đúng những lời giải ấy. Với $p$ dưới $0{,}001$, hãy lấy lời giải từ nguồn khác trước rồi mới chạy RL.
+S: C2.4
+P: Chỉ khác ở tỉ lệ đúng ban đầu, từ 0,3 xuống 0,0005. Nhóm có tín hiệu rơi từ khoảng 94% xuống dưới 1%, nên RL tự mò gần như không học được gì, và lời giải mẫu thành nguồn tín hiệu chính.

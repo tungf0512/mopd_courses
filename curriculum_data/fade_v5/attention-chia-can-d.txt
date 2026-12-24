@@ -1,0 +1,16 @@
+#: F6.4 | Vì sao chia điểm attention cho $\sqrt{d_k}$
+Query $q$ và key $k$ có $d_k$ thành phần. Giả sử mọi $q_i$, $k_i$ độc lập, trung bình $0$, phương sai $1$, như lúc mới khởi tạo.
+Ta muốn biết điểm $q\cdot k$ dao động mạnh cỡ nào, và nên chia cho gì để nó về cỡ $1$.
+1. $q\cdot k=\sum_{i=1}^{d_k}q_ik_i$ :: Tích vô hướng là tổng của $d_k$ tích, mỗi tọa độ góp một số hạng.
+2. $\mathbb{E}[q_ik_i]=\mathbb{E}[q_i]\,\mathbb{E}[k_i]=0$ :: $q_i$ và $k_i$ độc lập, nên kỳ vọng của tích bằng tích các kỳ vọng, mà mỗi kỳ vọng bằng $0$.
+3. $\operatorname{Var}(q_ik_i)=\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2]=1$ :: Trung bình bằng $0$ nên phương sai là $\mathbb{E}[q_i^2k_i^2]$. Độc lập cho phép tách ra, mỗi thừa số bằng $1$.
+   - $\operatorname{Var}(q_ik_i)=\operatorname{Var}(q_i)+\operatorname{Var}(k_i)=2$ :: Cộng phương sai là luật của tổng hai biến độc lập. Ở đây là tích, và phương sai của tích là $\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2]$.
+   - $\operatorname{Var}(q_ik_i)=\mathbb{E}[q_i]^2\,\mathbb{E}[k_i]^2=0$ :: Bạn đã bình phương kỳ vọng thay vì lấy kỳ vọng của bình phương. $\mathbb{E}[q_i^2]=1$, còn $\mathbb{E}[q_i]^2=0$.
+4. $\operatorname{Var}(q\cdot k)=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)=d_k$ :: Các số hạng thuộc những tọa độ khác nhau nên độc lập. Phương sai của tổng bằng tổng các phương sai.
+   - $\operatorname{Var}(q\cdot k)=\Big(\sum_{i=1}^{d_k}\sqrt{\operatorname{Var}(q_ik_i)}\Big)^2=d_k^2$ :: Bạn đã cộng độ lệch chuẩn. Với các số hạng độc lập, phương sai cộng lại, nên chỉ ra $d_k$.
+   - $\operatorname{Var}(q\cdot k)=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)=\sqrt{d_k}$ :: $\sqrt{d_k}$ là độ lệch chuẩn của tổng. Cộng $d_k$ phương sai, mỗi cái bằng $1$, ra đúng $d_k$.
+5. $\operatorname{Var}\!\Big(\dfrac{q\cdot k}{\sqrt{d_k}}\Big)=\dfrac{d_k}{d_k}=1$ :: Chia một biến cho $c$ thì phương sai chia cho $c^2$. Chia cho độ lệch chuẩn $\sqrt{d_k}$ đưa phương sai về $1$.
+   - $\operatorname{Var}\!\Big(\dfrac{q\cdot k}{\sqrt{d_k}}\Big)=\dfrac{d_k}{\sqrt{d_k}}=\sqrt{d_k}$ :: Hằng số đi ra khỏi phương sai dưới dạng bình phương. Chia cho $\sqrt{d_k}$ là chia phương sai cho $d_k$.
+   - $\operatorname{Var}\!\Big(\dfrac{q\cdot k}{d_k}\Big)=\dfrac{d_k}{d_k}=1$ :: Chia cho $d_k$ thì phương sai chia cho $d_k^2$, còn $1/d_k$. Điểm bị ép quá nhỏ và softmax gần như chia đều.
+6. $d_k=128:\ \sqrt{\operatorname{Var}(q\cdot k)}=\sqrt{128}\approx11{,}31$ :: Không chia thì điểm của các key dao động cỡ $\pm11$, đủ để softmax dồn gần hết trọng số vào một key.
+order: 5 4 3

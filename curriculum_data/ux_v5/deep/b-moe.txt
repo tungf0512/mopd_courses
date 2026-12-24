@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+B5.5 :: Dành cho bạn đang dò vì sao log-xác suất ở bên sinh và bên huấn luyện lệch nhau trên một mô hình MoE.

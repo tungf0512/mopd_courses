@@ -1,0 +1,10 @@
+$x$ :: Câu hỏi đưa cho mô hình :: N6.2
+$N$ :: Số lời giải sinh ra để bỏ phiếu :: N6.2
+$r_j$ :: Lời giải thứ $j$. Ở bài này $r$ không phải phần thưởng :: N6.2
+$q_{\text{decode}}$ :: Phân phối sinh lời giải, đã gồm temperature, top-$p$ và quy tắc dừng :: N6.2
+$\operatorname{extract}(r_j)$ :: Đáp án cuối rút ra từ lời giải thứ $j$ :: N6.2
+$\hat a$ :: Đáp án được nhiều phiếu nhất :: N6.2
+$k$ :: Số lời giải mỗi câu hỏi trong lab, cùng vai với $N$ :: N6.4
+$e$ :: Mức nỗ lực được yêu cầu, ví dụ thấp hay cao :: N6.7
+$p(y\mid x,e)$ :: Cách mô hình trả lời khi đã được cho sẵn mức nỗ lực $e$ :: N6.7
+$e(x)$ :: Quy tắc tự chọn mức nỗ lực cho từng câu hỏi, một năng lực khác hẳn :: N6.7

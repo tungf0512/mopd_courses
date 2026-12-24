@@ -1,0 +1,14 @@
+#: F3.3 | Trừ baseline không làm lệch gradient
+Ước lượng REINFORCE dùng $f(x)\,s(x)$, với score $s(x)=\nabla_\theta\log p_\theta(x)$ và $x$ bốc từ $p_\theta$. Ta thay $f(x)$ bằng $f(x)-b$, trong đó $b$ là một hằng số không phụ thuộc $x$. Cần chứng minh kỳ vọng của ước lượng không đổi.
+1. $\mathbb{E}\big[(f(x)-b)\,s(x)\big]=\mathbb{E}\big[f(x)\,s(x)\big]-b\,\mathbb{E}\big[s(x)\big]$ :: Kỳ vọng tuyến tính, và $b$ là hằng số nên đưa ra ngoài được. Còn phải chứng minh $\mathbb{E}[s(x)]=0$.
+   - $\mathbb{E}\big[(f(x)-b)\,s(x)\big]=\mathbb{E}\big[f(x)\,s(x)\big]-b$ :: Bạn tách $b$ ra mà bỏ mất score đi kèm. $b$ nhân với $s(x)$, nên phần bị trừ là $b\,\mathbb{E}[s(x)]$.
+   - $\mathbb{E}\big[(f(x)-b)\,s(x)\big]=\big(\mathbb{E}[f(x)]-b\big)\,\mathbb{E}\big[s(x)\big]$ :: Kỳ vọng của một tích không bằng tích các kỳ vọng, vì $f(x)$ và $s(x)$ cùng phụ thuộc $x$. Chỉ hằng số $b$ mới tách ra được.
+2. $\mathbb{E}_{x\sim p_\theta}\big[s(x)\big]=\sum_x p_\theta(x)\,\dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}$ :: Viết kỳ vọng thành tổng có trọng số, rồi dùng $\nabla_\theta\log p=\nabla_\theta p/p$, đi ngược mẹo ở F3.2.
+   - $\mathbb{E}_{x\sim p_\theta}\big[s(x)\big]=\sum_x \dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}$ :: Bạn quên trọng số $p_\theta(x)$ khi đổi kỳ vọng thành tổng. Thiếu nó, không có gì để giản ước với mẫu số.
+   - $\mathbb{E}_{x\sim p_\theta}\big[s(x)\big]=\sum_x p_\theta(x)\,\nabla_\theta p_\theta(x)$ :: Đạo hàm của $\log p$ là $\nabla_\theta p/p$, không phải $\nabla_\theta p$. Thiếu phép chia, $p_\theta(x)$ không giản ước được.
+3. $\sum_x p_\theta(x)\,\dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}=\sum_x\nabla_\theta p_\theta(x)=\nabla_\theta\sum_x p_\theta(x)$ :: Giản ước $p_\theta(x)$, rồi đưa đạo hàm ra ngoài tổng.
+4. $\nabla_\theta\sum_x p_\theta(x)=\nabla_\theta 1=0$ :: Tổng mọi xác suất luôn bằng 1 dù $\theta$ là gì, nên đạo hàm của nó bằng 0. Đẩy mẫu này lên thì mẫu khác phải nhường chỗ.
+5. $\mathbb{E}\big[(f(x)-b)\,s(x)\big]=\mathbb{E}\big[f(x)\,s(x)\big]$ với mọi hằng số $b$ :: Phần bị trừ là $b\cdot 0$. Baseline không làm lệch hướng đi, nó chỉ đổi độ nhiễu của từng mẫu.
+   - $\mathbb{E}\big[(f(x)-b)\,s(x)\big]=\mathbb{E}\big[f(x)\,s(x)\big]$ chỉ khi $b=\mathbb{E}[f(x)]$ :: Chứng minh không dùng gì về giá trị của $b$. Mọi hằng số đều không gây lệch; chọn trung bình là chuyện giảm phương sai.
+   - $\mathbb{E}\big[(f(x)-b)\,s(x)\big]=\mathbb{E}\big[f(x)\,s(x)\big]$ với mọi $b(x)$ phụ thuộc $x$ :: Bước 1 cần $b$ ra được ngoài kỳ vọng. Nếu $b$ phụ thuộc $x$ thì $\mathbb{E}[b(x)\,s(x)]$ nói chung khác 0.
+order: 5 2 1

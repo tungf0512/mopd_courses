@@ -227,7 +227,7 @@ A) Đặt toàn bộ trọng số lên $0{,}2$, mức gần nhất
 *B) Đặt $0{,}7$ lên mức $0{,}2$ và $0{,}3$ lên mức $0{,}3$
 C) Đặt $0{,}3$ lên mức $0{,}2$ và $0{,}7$ lên mức $0{,}3$
 D) Trải đều trọng số lên cả 11 mức
-E: $0{,}23$ gần $0{,}2$ hơn nên mức ấy được phần lớn. Kiểm tra lại: $0{,}7\times0{,}2+0{,}3\times0{,}3=0{,}23$, kỳ vọng được giữ nguyên. Phương án C cho $0{,}27$.
+E: $0{,}23$ gần $0{,}2$ hơn nên mức ấy được phần lớn. Kiểm tra lại: $0{,}7\times0{,}2+0{,}3\times0{,}3=0{,}23$, kỳ vọng được giữ nguyên. Phương án ‹C› cho $0{,}27$.
 
 Q: Critic đổi phiên bản ba lần trong một episode. Với $\gamma=\lambda=1$ và có cầu nối, advantage của quyết định $t$ bằng gì?
 A) Luôn bằng 0, vì các phiên bản triệt tiêu nhau

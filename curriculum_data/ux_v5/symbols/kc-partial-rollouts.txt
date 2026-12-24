@@ -1,0 +1,10 @@
+$N$ :: Số prompt trong một đợt sinh :: KC3.1
+$K$ :: Số câu trả lời cần có cho mỗi prompt. Prompt chỉ được đem đi học khi đủ $K$ câu đã xong :: KC3.1
+$\lambda$ :: Tỉ lệ câu đã xong trên tổng số câu, đạt tới thì tạm dừng giai đoạn sinh. Nó không quyết định đề nào được học :: KC3.1
+$G=1$ :: Nhóm chỉ có một câu: điểm trừ trung bình nhóm luôn bằng 0, trừ khi dùng tín hiệu teacher hay critic :: KC3.2
+$f$ :: Đóng góp của từng token hợp lệ vào loss, trong ví dụ là $f=(2,0,0,0)$ :: KC3.4
+$2/4$ :: Tổng tử số chia tổng mẫu số, chia một lần ở cuối: cách gộp đúng, ra $0{,}5$ :: KC3.4
+$(2+0)/2$ :: Trung bình của hai trung bình đoạn: đoạn 1 token nặng ngang đoạn 3 token nên phồng lên thành $1$ :: KC3.4
+$\gamma$ :: Hệ số chiết khấu, trong ví dụ là $0{,}9$. Phải nói rõ là mỗi token hay mỗi lượt gọi công cụ :: KC3.5
+$0+0{,}9\times1$ :: Mục tiêu ở điểm tạm dừng: phần thưởng bước đầu cộng giá trị kế tiếp đã chiết khấu :: KC3.5
+$n$ :: Trong RL kiểu $n$-step: số bước thưởng thật được cộng trước khi bootstrap :: KC3.6

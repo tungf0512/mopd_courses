@@ -152,7 +152,7 @@ A) $0{,}071921$
 *B) $0{,}107881$
 C) $0{,}143841$
 D) $0{,}75$
-E: Nhân với xác suất $P$ đi tới $A$: $0{,}75\times0{,}143841\approx0{,}107881$. Đáp án A là kết quả khi chia đều hai nhánh.
+E: Nhân với xác suất $P$ đi tới $A$: $0{,}75\times0{,}143841\approx0{,}107881$. Đáp án ‹A› là kết quả khi chia đều hai nhánh.
 
 Q: KL của cả câu trong ví dụ ấy khoảng bao nhiêu nat?
 A) $0{,}130812$

@@ -1,0 +1,12 @@
+$x$ :: Đề bài, lấy từ phân phối $D$ :: VR1.2
+$D$ :: Phân phối của các đề dùng để huấn luyện :: VR1.2
+$\pi_\theta(y\mid x)$ :: Xác suất mô hình sinh câu trả lời $y$ khi nhận đề $x$ :: VR1.2
+$v(x,y)$ :: Kết quả mà bộ chấm trả về, trước khi đổi ra điểm :: VR1.2
+$r(x,y)$ :: Phần thưởng, tức kết quả chấm đã đổi thành một con số :: VR1.2
+$J(\theta)$ :: Phần thưởng trung bình trên mọi đề và mọi câu trả lời, thứ ta muốn tăng :: VR1.2
+$p$ :: Xác suất trả lời đúng trong bài toán hai lựa chọn, bằng đúng $J$ :: VR1.2
+$z$ :: Logit điều khiển $p$ qua $p=\sigma(z)$ :: VR1.2
+$T$ :: Số token của câu trả lời :: VR1.3
+$C$ :: Sự kiện câu trả lời thật sự đúng yêu cầu :: VR1.4
+$V$ :: Sự kiện bộ chấm chấp nhận câu trả lời, thứ duy nhất mà huấn luyện nhìn thấy :: VR1.4
+$N$ :: Số bản viết ra lúc sử dụng trong best-of-$N$ :: VR1.5

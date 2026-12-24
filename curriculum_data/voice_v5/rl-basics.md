@@ -231,52 +231,80 @@ Còn phần thưởng thì vẫn chỉ là con số do người thiết kế đ�
 
 [[47 quiz]]
 .qs
-Q: LLM chỉ viết văn bản, trạng thái là toàn bộ prompt và phần đã viết. Bước chuyển trạng thái của nó có gì đặc biệt?
-A) Rất ngẫu nhiên, vì mỗi lần chạy ra một câu khác
-*B) Không có may rủi: trạng thái mới là chuỗi cũ nối thêm token vừa chọn
-C) Phụ thuộc vào phản ứng của người dùng sau mỗi token
-D) Không tồn tại, vì chỉ có một trạng thái
-E: Mỗi lần chạy ra một câu khác là do policy lấy mẫu token, còn môi trường chỉ làm việc nối chữ.
+Q: Một LLM chỉ viết văn bản. Cùng một prompt, chạy hai lần ra hai câu khác nhau. May rủi ấy nằm ở đâu?
+A) Ở bước chuyển trạng thái, vì môi trường nối token theo xác suất
+*B) Ở policy khi lấy mẫu token, còn bước chuyển thì cố định
+C) Ở phần thưởng cuối câu, vì mỗi câu được chấm một điểm khác
+D) Ở trạng thái đầu, vì prompt được lấy từ một phân phối
+>A) Nối một token đã chọn vào đuôi chuỗi thì chỉ có một kết quả. Xác suất được dùng sớm hơn một nhịp, lúc chọn token.
+>C) Hai điểm khác nhau là hệ quả của hai câu khác nhau. Lúc chấm điểm thì hai câu ấy đã viết xong rồi.
+>D) Nhìn lại đề: cả hai lần chạy cùng một prompt, nên trạng thái đầu giống hệt nhau. Phân phối của prompt không giải thích được chỗ khác.
+E: Môi trường chỉ nối token vừa chọn vào đuôi chuỗi, việc này không có may rủi. Token nào được chọn mới là chuyện ngẫu nhiên, và đó là việc của policy. Trạng thái đầu ở đây giống hệt nhau, vì hai lần chạy dùng cùng một prompt.
+S: R1.5
 
 Q: Trong thí nghiệm bandit, vì sao $\varepsilon=0{,}3$ có regret cao hơn $\varepsilon=0{,}1$?
-A) Vì khám phá lúc nào cũng có hại
-*B) Vì nó tiếp tục phí nhiều lượt vào những máy đã biết là kém
-C) Vì $\varepsilon=0{,}3$ thực ra không khám phá
-D) Vì $200$ lần chạy là quá ít
-E: Khám phá quá ít thì kẹt ở máy tầm thường, quá nhiều thì lãng phí lượt. Ở đây $0{,}1$ nằm gần mức vừa phải.
+A) Vì nó hay kẹt ở một máy tầm thường do may mắn lúc đầu
+*B) Vì nó cứ kéo máy kém dù đã biết máy nào tốt
+C) Vì nó biết về các máy kém ít hơn, nên chọn nhầm nhiều hơn
+D) Vì trung bình $200$ lần chạy chưa đủ để thấy nó tốt hơn
+>A) Đó là chuyện của $\varepsilon=0$, khi hầu như không thử máy khác. Với $0{,}3$, máy nào cũng được kéo đủ nhiều để lộ mặt.
+>C) Ngược lại, kéo bừa nhiều hơn nên nó biết về máy kém kỹ hơn. Cái giá nằm ở những lượt kéo dùng để biết điều đã biết.
+>D) Chênh lệch ở đây là khoảng 125 so với 64, và nó có nguyên nhân rõ ràng: 30% số lượt bị kéo bừa. Chạy thêm không làm phần phí ấy mất đi.
+E: Với $\varepsilon=0{,}3$, gần một phần ba số lượt được dành để kéo bừa, kể cả khi đã rõ máy nào tốt nhất. Kẹt ở máy tầm thường là bệnh của $\varepsilon=0$, tức khám phá quá ít. Ở đây $0{,}1$ nằm gần mức vừa phải.
+S: R1.6
 
-Q: Khi nhìn LLM theo từng token, "hành động" là gì?
-A) Cả câu trả lời
-*B) Token kế tiếp được sinh ra
-C) Câu hỏi của người dùng
-D) Điểm thưởng ở cuối
-E: Mỗi token là một hành động, prompt cộng phần đã viết là trạng thái, và cả câu trả lời là một quỹ đạo.
+Q: Mô hình vừa viết xong token thứ 5 của câu trả lời. Nhìn theo từng token, trạng thái và hành động kế tiếp là gì?
+A) Trạng thái là token thứ 5, hành động là token thứ 6
+*B) Trạng thái là prompt cộng 5 token, hành động là token thứ 6
+C) Trạng thái là prompt, hành động là cả câu trả lời
+D) Trạng thái là prompt cộng 5 token, hành động là cả phần còn lại
+>A) Chỉ biết token thứ 5 thì bạn không đoán được token thứ 6, vì câu hỏi và bốn token trước đã bị bỏ quên.
+>C) Đây là cách nhìn bandit: cả câu là một hành động. Đề hỏi cách nhìn từng token, khi mô hình đang viết dở.
+>D) Trạng thái bạn chọn đúng rồi. Nhưng ở mỗi bước mô hình chỉ chọn một token, phần còn lại là chuỗi hành động của các bước sau.
+E: Trạng thái phải chứa mọi thứ cần để đoán chuyện tiếp theo, nên một mình token thứ 5 là thiếu. Mỗi token được chọn là một hành động, còn cả câu là một quỹ đạo. Coi cả câu là một hành động cũng được, nhưng đó là cách nhìn bandit, không phải cách nhìn từng token.
+S: R1.2
 
-Q: Chuỗi phần thưởng kéo dài vô hạn và mỗi phần thưởng đều bị chặn. Chọn $\gamma<1$ để làm gì?
-A) Tăng tốc GPU
-*B) Ưu tiên phần thưởng gần, và giữ cho return là một số hữu hạn
-C) Chuẩn hóa logit
-D) Ước lượng xác suất mỗi phần thưởng có tới hay không
-E: $\gamma$ hạ dần trọng số của tương lai, giống giá trị của tiền theo thời gian. Nhờ các trọng số giảm theo cấp số nhân, tổng vô hạn vẫn hội tụ.
+Q: Chuỗi phần thưởng kéo dài vô hạn và mỗi phần thưởng đều bị chặn. Chọn $\gamma<1$ thì được điều gì?
+A) Return hữu hạn, và mọi phần thưởng vẫn được tính ngang nhau
+*B) Return hữu hạn, và phần thưởng gần được tính nặng hơn
+C) Return hữu hạn, và phần thưởng xa được tính nặng hơn
+D) Return cho biết xác suất mỗi phần thưởng thật sự tới
+>A) Tính ngang nhau ứng với $\gamma=1$, và khi đó tổng vô hạn có thể lớn mãi. Chính việc giảm dần trọng số mới giữ tổng hữu hạn.
+>C) Bạn đã đảo chiều. Thử $\gamma=0{,}9$: bước ngay trước mắt có trọng số 1, còn cách mười bước chỉ còn khoảng $0{,}35$.
+>D) $\gamma$ nói ta coi trọng tương lai tới đâu. Phần thưởng có tới hay không là chuyện may rủi, đã tính trong phép lấy kỳ vọng.
+E: Phần thưởng cách $k$ bước có trọng số $\gamma^k$. Trọng số nhỏ dần theo cấp số nhân, nên tổng vô hạn vẫn hội tụ. Chuyện phần thưởng có tới hay không đã nằm trong phép lấy kỳ vọng, còn $\gamma$ nói về sở thích thời gian.
+S: R1.3
 
-Q: Vì sao không thể đạo hàm thẳng $J(\theta)=\mathbb{E}_{\tau\sim\pi_\theta}[R(\tau)]$ như một loss thông thường?
-A) Vì $R$ quá lớn
-*B) Vì $\theta$ tác động qua bước lấy mẫu $\tau\sim\pi_\theta$
-C) Vì thiếu dữ liệu huấn luyện
-D) Vì $\gamma$ bằng 1
-E: Tham số quyết định ta hay gặp quỹ đạo nào, chứ không đi vào $R$ qua một hàm trơn. Không đạo hàm qua cú tung xúc xắc được, nên cần policy gradient ở R3.
+Q: Vì sao không thể lấy vài quỹ đạo đã sinh ra rồi đạo hàm thẳng điểm $R(\tau)$ theo $\theta$ để làm $J(\theta)=\mathbb{E}_{\tau\sim\pi_\theta}[R(\tau)]$ tăng?
+A) Vì $R(\tau)$ chỉ có ở cuối, nên các bước trước không có điểm
+*B) Vì $\theta$ tác động qua việc lấy mẫu $\tau$, không nằm trong $R$
+C) Vì phép lấy kỳ vọng làm $J$ không còn phụ thuộc vào $\theta$
+D) Vì $\pi_\theta$ là mạng nơ-ron nên xác suất không có đạo hàm
+>A) Điểm tới muộn gây khó cho việc chia công. Nhưng dù bước nào cũng có điểm, bạn vẫn không đạo hàm được qua cú lấy mẫu.
+>C) $J$ phụ thuộc $\theta$ rất rõ: đổi $\theta$ thì quỹ đạo nào hay xảy ra cũng đổi theo. Nếu không phụ thuộc thì chẳng có gì để học.
+>D) Xác suất do mạng nơ-ron tính ra vẫn đạo hàm được, SFT làm việc đó hằng ngày. Chỗ vướng là bước rút mẫu từ xác suất ấy.
+E: Tham số quyết định ta hay gặp quỹ đạo nào. Một khi quỹ đạo đã rút ra, điểm của nó chỉ là một con số, giống như mặt xúc xắc sau khi tung. Xác suất $\pi_\theta$ thì đạo hàm được, và R3 dùng đúng điều đó để dựng policy gradient.
+S: R1.4
 
-Q: Một agent dùng công cụ, và công cụ có trạng thái bị giấu. Prompt cộng các token nhìn thấy có luôn là trạng thái Markov không?
-*A) Không, vì phần bị giấu vẫn có thể ảnh hưởng tới chuyện tiếp theo
-B) Có, vì đoạn chữ đủ dài
-C) Có, nếu bộ từ vựng đủ lớn
-D) Có, nếu policy có entropy thấp
-E: Thứ agent thấy khác với toàn bộ trạng thái của môi trường. Ngữ cảnh hữu hạn còn có thể làm rơi mất phần lịch sử đầu.
+Q: Một agent gọi công cụ, và máy chủ có quyền truy cập bị giấu. So với trạng thái đầy đủ của môi trường, đoạn chữ agent đọc được là gì?
+*A) Một quan sát, vì phần bị giấu vẫn chi phối bước sau
+B) Chính là trạng thái, vì agent chỉ quyết định dựa vào nó
+C) Chính là trạng thái, miễn là ngữ cảnh không bị cắt bớt
+D) Một chuỗi hành động, vì nó nằm trong chuỗi token của agent
+>B) Agent đúng là chỉ có đoạn chữ ấy để dựa vào, nhưng trạng thái được định nghĩa theo việc đoán bước sau. Quyền bị giấu vẫn đổi câu trả lời của máy chủ.
+>C) Giữ trọn ngữ cảnh chỉ giúp không mất thứ đã thấy. Quyền truy cập thì chưa từng hiện ra trong đoạn chữ nào.
+>D) Trong chuỗi có cả câu hỏi và kết quả do công cụ trả về, agent không chọn những phần đó. Nằm chung chuỗi chưa đủ để thành hành động.
+E: Trạng thái phải chứa đủ để đoán chuyện tiếp theo, mà quyền truy cập bị giấu lại quyết định công cụ trả về gì. Giữ trọn ngữ cảnh vẫn chưa đủ, vì thông tin ấy chưa từng xuất hiện trong đoạn chữ. Lúc này ta cần dùng cả lịch sử để suy đoán, hoặc mô hình POMDP ở R12.
+S: R1.11
 
-Q: Nhận 1 ngay, hay nhận 2 sau một bước, khi $\gamma=0{,}4$?
-A) Chờ để nhận 2
-*B) Nhận 1 ngay
-C) Luôn chờ, với mọi $\gamma$
-D) Hai lựa chọn bằng nhau
-E: Return của việc chờ là $2\gamma=0{,}8$, nhỏ hơn 1. Với $\gamma=0{,}9$ thì kết luận đảo lại, vì $\gamma$ là một phần của đề bài.
+Q: Bạn chọn giữa nhận 1 ngay rồi dừng, và chờ để nhận 2 ở bước sau. Với $\gamma=0{,}4$, return của việc chờ là bao nhiêu, và nên chọn gì?
+A) $2$, nên chờ
+*B) $0{,}8$, nên nhận ngay
+C) $1{,}8$, nên chờ
+D) $0{,}32$, nên nhận ngay
+>A) Bạn chưa chiết khấu. Phần thưởng 2 tới sau một bước nên phải nhân $\gamma$ một lần trước khi đem so với 1.
+>C) $1{,}8$ là $2\times0{,}9$, tức bạn đang dùng $\gamma$ của ví dụ kia. Đề này cho $\gamma=0{,}4$.
+>D) Kết luận khớp, nhưng $0{,}32=2\times0{,}4^2$ là đã chiết khấu hai lần. "Bước sau" chỉ cách hiện tại một bước.
+E: Phần thưởng 2 đến sau một bước nên được nhân $\gamma$ một lần: $2\gamma=0{,}8$, nhỏ hơn 1. Ra $2$ là quên chiết khấu, ra $0{,}32$ là chiết khấu hai lần. Con số $1{,}8$ ứng với $\gamma=0{,}9$, và khi đó kết luận đảo lại, vì $\gamma$ là một phần của đề bài.
+S: R1.11
 [[/]]

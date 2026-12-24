@@ -1,0 +1,11 @@
+$q$ :: Query của token đang hỏi, một vector :: AT1.1
+$k_j,\ v_j$ :: Key và value ở vị trí $j$: key dùng để so khớp, value là thứ được lấy ra :: AT1.1
+$A$ :: Tập các vị trí mà query được phép nhìn; mask quyết định nó :: AT1.1
+$d_k$ :: Số chiều của key, cũng là số chiều của query :: AT1.1
+$b_j$ :: Độ lệch tùy chọn cộng vào điểm của vị trí $j$, thường mang thông tin vị trí :: AT1.1
+$s_j$ :: Điểm khớp của query với key $j$, sau khi chia tỉ lệ và cộng độ lệch :: AT1.1
+$p_j$ :: Trọng số softmax của key $j$; mức khớp học được, không phải xác suất đúng :: AT1.1
+$o$ :: Đầu ra của một hàng: tổng các value có trọng số $p_j$ :: AT1.1
+$\tau$ :: Temperature: chia điểm cho $\tau$ trước softmax, nhỏ thì nhọn hơn :: AT1.3
+$W_O$ :: Phép chiếu đầu ra sau khi trộn value; có thể đưa kết quả ra ngoài bao lồi :: AT1.4
+$P$ :: Một hoán vị các vị trí, dùng để kiểm tra attention nhạy với thứ tự tới đâu :: AT1.6

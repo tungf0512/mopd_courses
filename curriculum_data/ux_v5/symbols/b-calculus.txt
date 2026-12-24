@@ -1,0 +1,13 @@
+$\partial f/\partial x$ :: Đạo hàm riêng: độ nhạy theo $x$ khi giữ các biến khác đứng yên :: B7.2
+$dy/dx$ :: Độ nhạy của $y$ khi $y$ phụ thuộc $x$, dùng để cộng thêm con đường đi qua $y$ :: B7.2
+$r$ :: Phần dư $A\theta-b$, tức dự đoán trừ nhãn. Trong RL chữ này thường là phần thưởng :: B7.3
+$H$ :: Hessian, ma trận đạo hàm bậc hai: cho biết gradient thay đổi ra sao khi ta di chuyển :: B7.3
+$\eta$ :: Learning rate, độ dài bước đi ngược gradient :: B7.3
+$J$ :: Jacobian: mỗi hàng là một đầu ra, mỗi cột là một đầu vào :: B7.4
+$v$ :: Hướng nhích ở phía đầu vào :: B7.4
+$Jv$ :: JVP: nhích đầu vào theo $v$ thì đầu ra đổi bao nhiêu :: B7.4
+$u$ :: Độ nhạy của loss theo đầu ra, thứ đã biết khi đi ngược :: B7.4
+$J^\top u$ :: VJP: đưa độ nhạy từ đầu ra về đầu vào, phép tính của backprop :: B7.4
+$y$ :: Trong mục softmax là nhãn one-hot. Ở B7.2, cùng chữ này là một biến đầu vào :: B7.5
+$p_i-y_i$ :: Gradient của cross-entropy theo logit thứ $i$: xác suất mô hình trừ nhãn :: B7.5
+$p_\theta$ :: Phân phối lấy mẫu có chứa tham số, nên đạo hàm của kỳ vọng có thêm một con đường :: B7.7

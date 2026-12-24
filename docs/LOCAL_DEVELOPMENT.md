@@ -33,7 +33,7 @@ python source_and_tests/build_learning_science_v5.py --output build/mopd-v5.html
 
 - Nguồn: `versions/v4/mopd-course-research-edition-v4-learning-studio.html`.
 - Review nội dung: `curriculum_data/content_review/`, áp bởi `review_content_v5.py` sau patch và đăng ký R5–R14.
-- Kết quả: `latest/mopd-course-research-edition-v5-learning-science.html`.
+- Kết quả: bản một tệp `latest/mopd-course-v5-mot-tep.html`, và trang công khai `latest/mopd-course-research-edition-v5-learning-science.html` cùng `latest/v5/`, `latest/sw.js`. [Cách tách](SPLIT_V5.md). Với `--output`, builder chỉ ghi bản một tệp.
 - Có thể chọn nguồn khác bằng `--source`; không cho ghi output đè lên source.
 - `patch_learning_science_v5.py` cung cấp hàm `patch_html` cho builder. Nếu cần
   chạy riêng: `python source_and_tests/patch_learning_science_v5.py --input build/mopd-v5.html`.
@@ -49,12 +49,17 @@ trên các điểm chèn trong HTML v4; khi đổi cấu trúc nguồn cần ki�
 # Toàn bộ suite; tự khởi động và dừng HTTP server trên 127.0.0.1 với cổng trống.
 python -m pytest -q --junitxml=test-results/v5/results.xml
 
+# Nhanh hơn: không ghi trace, bài sai vẫn để lại ảnh chụp.
+python -m pytest -q --no-traces
+
 # Smoke test nhanh với CDN thật, có xác nhận KaTeX render công thức.
 python -m pytest -q source_and_tests/test_learning_science_v5_quick.py --live-assets
 
 # Kiểm tra một HTML vừa build bằng cùng bộ browser tests.
 python -m pytest -q --course-html build/mopd-v5.html
 ```
+
+Mặc định các bộ kiểm thử mở bản một tệp. Truyền `--course-html latest/mopd-course-research-edition-v5-learning-science.html` để chạy trên trang công khai.
 
 Có thể gọi pytest bằng đường dẫn tuyệt đối tới `source_and_tests/` từ thư mục khác.
 Các giá trị `--course-html`, `--artifacts-dir`, `--source`, `--output` do người dùng
@@ -72,6 +77,8 @@ Suite bao gồm:
 - Lưu trữ thật qua reload và qua đóng/mở lại Chromium với cùng profile thử nghiệm.
 - Kiểm tra 339 bài có đủ phần giải thích và nguồn; ledger phủ 341 trang; chạy 395 ví dụ Python nhúng, kiểm tra cú pháp 28 GPU scripts, và kiểm tra số học hồi quy.
 - Với `--live-assets`, kiểm tra mọi công thức trong 341 trang không sinh lỗi KaTeX.
+- So từng bài giữa trang công khai và bản một tệp, tải lỗi, học khi mất mạng (`test_split_v5.py`).
+- Bài code, phần đào sâu, mục lục, lời giải thích cho đáp án sai và dự án (`test_run_v5.py`).
 - Chạy tất cả script Python độc lập trong `labs/`, gồm toy MOPD và RLCR.
 
 Mặc định browser tests chặn tài nguyên bên ngoài để không phụ thuộc CDN. Test
@@ -237,6 +244,8 @@ Stage `voice_v5.py` áp sau mọi stage nội dung, ngay trước `journey_v5.py
 
 ## Sân chơi, hoạt cảnh đoán trước và mạch nối
 
-Stage cuối cùng `journey_v5.py` áp sau `voice_v5.py`. Nó ghép 241 sân chơi (`source_and_tests/playgrounds_v5/`), phần dự đoán, con trượt và thử thách cho 148 hoạt cảnh (`source_and_tests/anim_play_v5/`) và lời nối của 341 bài (`curriculum_data/journey_v5/`). Bộ máy chung nằm ở `stage_v5.js/.css`. Kiểm tra nhanh: `journey_tool.py check|shot|text`; test riêng: `test_journey_v5.py`. [Cẩm nang](JOURNEY_V5.md).
+Stage `journey_v5.py` áp sau `voice_v5.py`. Nó ghép 241 sân chơi (`source_and_tests/playgrounds_v5/`), phần dự đoán, con trượt và thử thách cho 148 hoạt cảnh (`source_and_tests/anim_play_v5/`) và lời nối của 341 bài (`curriculum_data/journey_v5/`). Bộ máy chung nằm ở `stage_v5.js/.css`. Kiểm tra nhanh: `journey_tool.py check|shot|text`; test riêng: `test_journey_v5.py`. [Cẩm nang](JOURNEY_V5.md).
 
 Stage này cũng quyết định thứ tự menu: `curriculum_data/journey_v5/order.txt` ghi từng chương, `menu_v5.js` xếp lại `LESSONS` một lần sau khi mọi stage trước đã chèn bài. Vị trí chèn ở các stage trước không còn ảnh hưởng tới menu. [Cách đổi thứ tự](JOURNEY_V5.md#thứ-tự-menu).
+
+Stage cuối cùng là `ux_v5.py`: địa chỉ từng bài, menu gập, tìm kiếm, bàn phím, lưu câu trả lời và ba mức của mỗi bài. [Các file và quy ước](UX_V5.md). Nó cũng ghép `study_v5.js`: đường học, ôn mỗi ngày, trạm kiểm tra và thuật ngữ. [Dữ liệu và quy ước](STUDY_V5.md). Trong test, dùng `go_to_lesson` và `open_details` ở `browser_helpers.py`, vì menu và các khối cuối bài nay được gập lại.

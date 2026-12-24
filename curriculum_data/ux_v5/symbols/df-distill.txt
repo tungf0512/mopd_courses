@@ -1,0 +1,9 @@
+$f(x,\sigma)$ :: Hàm của consistency model: từ điểm $x$ ở mức nhiễu $\sigma$, đoán thẳng điểm cuối của quỹ đạo :: DF8.3
+$\sigma$ :: Mức nhiễu; tại $\sigma=0$ hàm $f$ phải trả lại chính $x$ :: DF8.3
+$G_\theta$ :: Generator của student, tham số $\theta$, biến nhiễu $z$ thành ảnh trong một bước :: DF8.4
+$\epsilon$ :: Nhiễu chuẩn cộng vào ảnh student trước khi so: $x=G_\theta(z)+\sigma\epsilon$ :: DF8.4
+$p_\theta,\ p_T$ :: Phân phối ảnh của student và của teacher, đã cộng nhiễu :: DF8.4
+$s_\theta(x)$ :: Score của phân phối student; phải học bằng một mạng phụ :: DF8.4
+$s_T(x)$ :: Score của teacher, chính là mạng teacher :: DF8.4
+$\mathrm{KL}(p_\theta\,\Vert\,p_T)$ :: Reverse KL: lấy trung bình trên mẫu của student, nên dễ bỏ mode :: DF8.4
+$\log\pi_S-\log\pi_T$ :: Hiệu log-xác suất của OPD cho LLM, bản rời rạc của hiệu hai score :: DF8.5

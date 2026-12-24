@@ -1,0 +1,9 @@
+$\|a\|$ :: Độ dài của vector $a$ :: B1.2
+$\theta$ :: Góc giữa hai vector. Ở các bài khác, chữ này thường là tham số của mô hình :: B1.2
+$A\in\mathbb{R}^{m\times n}$ :: Ma trận $m$ hàng, $n$ cột: nhận vector $n$ chiều, trả về vector $m$ chiều :: B1.3
+$\sigma_i$ :: Giá trị kỳ dị thứ $i$: lớp thứ $i$ kéo giãn mạnh cỡ nào. Ở đây không phải độ lệch chuẩn :: B1.4
+$u_i v_i^\top$ :: Ma trận hạng 1: nhận tín hiệu theo hướng $v_i$, trả ra theo hướng $u_i$ :: B1.4
+$A_k$ :: Tổng của $k$ lớp mạnh nhất, bản xấp xỉ có hạng không quá $k$ của $A$ :: B1.4
+$\lambda$ :: Trị riêng: $Av=\lambda v$ nghĩa là $v$ đi qua ma trận mà vẫn nằm trên đường thẳng của nó :: B1.5
+$\kappa_2$ :: Condition number: hướng bị kéo mạnh nhất gấp mấy lần hướng yếu nhất :: B1.5
+$w$ :: Hệ số chiếu: $wa$ là điểm gần $b$ nhất trên đường thẳng đi qua $a$ :: B1.7

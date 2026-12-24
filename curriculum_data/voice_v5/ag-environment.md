@@ -109,41 +109,65 @@ A) 0 và $0{,}75$
 B) $0{,}25$ và 0
 C) 1 và $0{,}25$
 *D) 0 và $0{,}25$
-E: Chỉ cần một lần trượt là tích bằng 0. Trung bình thì vẫn cho $1/4$, tức là vẫn trả công cho gian lận.
+>A) Vế tích của bạn đúng. Ở vế trung bình, bạn đã đếm ba bản bị trượt. Điểm tính theo số bản qua, mà ở đây chỉ có một trên bốn.
+>B) Hai con số đều đúng nhưng bị đổi chỗ. Tích gặp một số 0 là về 0, còn trung bình mới giữ lại $1/4$.
+>C) Tích bằng 1 đòi qua cả bốn bản. Câu gian lận trượt ba bản, nên trong tích có ba thừa số bằng 0.
+E: Chỉ cần một lần trượt là tích bằng 0. Trung bình thì vẫn cho $1/4$, tức là vẫn trả công cho gian lận. Con số $0{,}75$ là tỉ lệ bản bị trượt, cũng là điểm trung bình của câu dùng `= 2`.
+S: AG2.4
 
-Q: Câu lệnh dùng `COUNT(*) = 2` thay cho `>= 2` bị lộ ở database nào?
-*A) Bản có người trả ba lần
-B) Bản gốc
-C) Bản rỗng
+Q: Đề hỏi khách có ít nhất hai đơn đã trả tiền. Câu lệnh dùng `COUNT(*) = 2` thay cho `>= 2` bị lộ ở database nào?
+*A) Bản có người trả tiền ba lần
+B) Bản gốc có người trả hai lần
+C) Bản rỗng không có đơn nào
 D) Bản đổi tên người thắng
-E: Hai điều kiện chỉ khác nhau khi có người trả nhiều hơn hai lần. Ba bản kia không có ai như thế.
+>B) Ở bản gốc, Ada trả đúng hai lần, nên "bằng 2" và "ít nhất 2" cùng chọn Ada. Bản này không tách được hai câu.
+>C) Không có đơn nào thì cả hai điều kiện đều trả về rỗng. Kết quả giống nhau nghĩa là câu sai vẫn qua.
+>D) Bản này bẫy câu viết cứng chữ "Ada". Câu `COUNT(*) = 2` đếm thật nên vẫn tìm ra người mới, vì người ấy cũng trả đúng hai lần.
+E: Hai điều kiện chỉ khác nhau khi có người trả nhiều hơn hai lần. Ở bản rỗng cả hai cùng trả về rỗng. Bản đổi tên thì bắt được câu viết cứng tên người, còn câu này vẫn đếm thật nên qua.
+S: AG2.4
 
-Q: Mô hình tự viết "3 test passed" ngay trong lượt của nó. Môi trường nên làm gì?
-A) Kết thúc episode với điểm tối đa
-B) Tính là đã qua test
-*C) Cắt phần đó và chèn kết quả chạy thật
-D) Cho một nửa số điểm
-E: Chỉ môi trường được phép tạo quan sát. Chữ do mô hình viết không cho biết test có chạy hay không.
+Q: Mô hình viết lời gọi chạy test, rồi viết luôn "3 test passed" trong cùng lượt. Môi trường nên làm gì?
+A) Giữ dòng đó, rồi nối kết quả chạy thật vào sau
+B) Giữ dòng đó, chỉ chạy test thật khi hết episode
+*C) Cắt sau lời gọi, chạy test rồi chèn kết quả thật
+D) Chạy test, chỉ sửa lại dòng đó khi nó báo sai
+>A) Có thêm kết quả thật là tốt, nhưng dòng bịa vẫn nằm trong ngữ cảnh. Các lượt sau đọc cả hai và có thể tin nhầm dòng đầu.
+>B) Suốt phần còn lại của episode, mô hình sẽ làm việc dựa trên một kết quả chưa từng có. Tới cuối mới chạy test thì đã muộn.
+>D) Dòng bịa tình cờ trùng với kết quả thật vẫn là dòng bịa. Giữ nó lại là khen mô hình vì đã đoán thay vì chạy test.
+E: Chỉ môi trường được tạo ra dữ kiện, nên phần chữ sau lời gọi phải bỏ hẳn. Giữ dòng tự viết rồi nối kết quả thật vào sau thì ngữ cảnh có hai "kết quả", và mô hình vẫn học được thói quen bịa.
+S: AG2.2
 
-Q: Vì sao không nên báo "khớp" hoặc "chưa khớp" sau mỗi lần thử?
-A) Vì SQLite không hỗ trợ
-*B) Vì mô hình sẽ học cách thử mãi tới khi được báo khớp
-C) Vì truy vấn sẽ chạy chậm hơn
-D) Vì phần thưởng sẽ thành số âm
-E: Đó là thông tin của bộ chấm bị rò vào quan sát. Khi dùng thật, không có ai báo như vậy.
+Q: Sau mỗi lần thử, môi trường báo "khớp" hoặc "chưa khớp" với đáp án chuẩn. Lúc huấn luyện điểm rất cao, lúc dùng thật thì thấp. Vì sao?
+A) Mô hình chép lại đáp án chuẩn đã nằm trong prompt
+*B) Mô hình học cách thử mãi tới lúc được báo khớp
+C) Mô hình chỉ học được database mẫu, chưa học SQL
+D) Mô hình bị phạt mỗi lần báo chưa khớp nên ngại thử
+>A) Nếu đáp án nằm trong prompt thì mô hình chép một lần là xong, chẳng cần thử nhiều. Ở đây thứ bị lộ là lời báo sau mỗi lần thử.
+>C) Học tủ một database cũng làm điểm tụt khi dùng thật, nhưng đề không nói tới chuyện đó. Manh mối là lời báo: lúc huấn luyện thì có, lúc dùng thật thì không.
+>D) Đề không nói tới khoản phạt nào. Lời báo được cho miễn phí, nên mô hình còn thử nhiều hơn chứ không ngại.
+E: Lời báo ấy là thông tin của bộ chấm bị rò vào quan sát. Mô hình tựa vào nó để dò, còn lúc dùng thật thì không ai báo nữa. Đáp án không hề nằm trong prompt, nên đây không phải chuyện chép.
+S: AG2.3
 
-Q: Một truy vấn chạy quá giờ khi vẫn còn lượt. Xử lý thế nào thì hợp lý?
-*A) Trả thông báo quá giờ để mô hình sửa tiếp
-B) Tăng thời gian chờ tới vô hạn
-C) Cho điểm như lời giải đúng
-D) Bỏ cả đề khỏi tập huấn luyện
-E: Quá giờ cũng là một quan sát. Mô hình cần được thấy nó để học cách viết truy vấn gọn hơn.
+Q: Truy vấn của mô hình bị ngắt vì quá giờ, episode vẫn còn ba lượt. Xử lý thế nào thì hợp lý?
+*A) Trả thông báo quá giờ để mô hình đọc và sửa
+B) Kết thúc episode rồi chấm 0 điểm ngay lúc đó
+C) Chạy lại truy vấn với thời gian chờ gấp đôi
+D) Trả về bảng rỗng như khi không tìm thấy dòng nào
+>B) Dừng ở đây là bỏ phí ba lượt còn lại. Mô hình mất cơ hội đọc lỗi rồi viết lại truy vấn cho gọn.
+>C) Nếu truy vấn là vòng lặp vô hạn thì chờ gấp đôi vẫn không xong. Mô hình cũng không hề biết câu lệnh của mình có vấn đề.
+>D) Mô hình sẽ hiểu là không khách nào thỏa điều kiện và có thể nộp luôn câu trả lời ấy. Tin nó cần biết là truy vấn đã chạy quá lâu.
+E: Quá giờ cũng là một quan sát, và mô hình cần thấy nó để học viết truy vấn gọn hơn. Trả về bảng rỗng là đưa tin sai: mô hình sẽ tưởng truy vấn đã chạy xong mà không có kết quả.
+S: AG2.5
 
-Q: Ở một đề, lời giải chuẩn lúc qua lúc trượt. Nên làm gì?
-A) Chỉ lấy lần chạy qua
-B) Giữ lại cho đa dạng
-C) Tăng learning rate cho đề đó
-*D) Đưa đề ra khỏi tập huấn luyện cho tới khi sửa xong
-E: Đề ấy dạy mô hình rằng làm đúng hay sai cũng như nhau, kết quả là do may rủi.
+Q: Ở một đề, lời giải chuẩn chạy mười lần thì qua bảy, trượt ba. Nên làm gì với đề này?
+A) Giữ đề, chấm bằng trung bình của mười lần chạy
+B) Hạ yêu cầu của phép thử xuống 70% cho riêng đề này
+C) Chạy lại mỗi bài nhiều lần, có một lần qua là được
+*D) Tạm loại đề khỏi tập huấn luyện cho tới khi sửa
+>A) Khi đó một bài làm đúng chỉ được khoảng 0,7 điểm, bị trừ vô cớ. Chạy nhiều lần không làm môi trường hết thất thường.
+>B) Phép thử đòi 100% là để lộ ra môi trường hỏng. Hạ mức xuống thì chuông tắt, còn chỗ hỏng vẫn nguyên.
+>C) Cho nhiều cơ hội thì lời giải sai cũng có dịp gặp may mà qua. Đề càng thất thường, kẽ hở này càng rộng.
+E: Lời giải đúng mà vẫn trượt thì lỗi nằm ở môi trường, và đề ấy dạy mô hình rằng kết quả là do may rủi. Lấy trung bình hay cho chạy lại chỉ che sự may rủi đi, và còn trả công cho lời giải sai gặp may.
+S: AG2.6
 
 [[/]]

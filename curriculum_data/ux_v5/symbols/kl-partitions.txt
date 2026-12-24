@@ -1,0 +1,13 @@
+$g$ :: Một nhóm trong cách chia từ điển; mỗi token thuộc đúng một nhóm :: KL1.1
+$P_g,\ Q_g$ :: Tổng xác suất của nhóm $g$ dưới $p$ và dưới $q$ :: KL1.1
+$p(i\mid g)$ :: Xác suất chọn token $i$ khi đã biết rơi vào nhóm $g$, tức $p_i/P_g$ :: KL1.1
+$D(P\Vert Q)$ :: KL giữa các nhóm, tính chỉ từ tổng của từng nhóm; luôn là cận dưới :: KL1.1
+$G,\ H$ :: Hai nhóm $\{1,2\}$ và $\{3,4\}$ trong hai ví dụ bốn token :: KL1.2
+$K$ :: Tập token được giữ lại khi tính top-k KL :: KL1.3
+$P_{\text{tail}}$ :: Tổng xác suất $p$ dành cho phần đuôi ngoài $K$; trọng số của KL bên trong đuôi :: KL1.3
+$P_K,\ Q_K$ :: Tổng xác suất mà $p$ và $q$ dành cho $K$; bị quên khi chuẩn hóa lại :: KL1.3
+$A$ :: Một sự kiện cố định, như "trả lời sai định dạng" :: KL1.4
+$a,\ b$ :: Xác suất của $A$ dưới $p$ và dưới $q$ :: KL1.4
+$d(a\Vert b)$ :: KL hai ngả giữa "$A$ xảy ra" và "không xảy ra"; không vượt KL đầy đủ :: KL1.4
+$\delta$ :: Cận trên đã biết của KL đầy đủ :: KL1.4
+$\mathrm{TV}$ :: Khoảng cách biến phân toàn phần, độ lệch xác suất lớn nhất trên mọi sự kiện :: KL1.4

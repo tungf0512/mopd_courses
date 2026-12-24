@@ -1,0 +1,18 @@
+#: OP2.2 | Adam: vì sao chia cho $1-\beta_1^t$
+Adam cập nhật $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$ với $m_0=0$. Giả sử kỳ vọng của gradient giữ nguyên, $\mathbb{E}[g_t]=\mu$ ở mọi bước.
+Ta muốn tính xem $m_t$ hụt bao nhiêu so với $\mu$, và phải chia cho gì để bù lại.
+1. $m_t=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{\,t-i}g_i$ :: Thay công thức cập nhật vào chính nó nhiều lần cho tới $m_0=0$. Gradient càng cũ càng bị nhân thêm nhiều lần $\beta_1$.
+   - $m_t=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{\,i}g_i$ :: Số mũ bị lẫn chỉ số. Gradient mới nhất $g_t$ chỉ đi qua phép nhân $\beta_1$ đúng $0$ lần, nên mũ là $t-i$, không phải $i$.
+   - $m_t=\sum_{i=1}^{t}\beta_1^{\,t-i}g_i$ :: Bạn quên thừa số $1-\beta_1$. Mỗi gradient vào bộ nhớ với trọng số $1-\beta_1$ trước khi bị nhân dần với $\beta_1$.
+2. $\mathbb{E}[m_t]=(1-\beta_1)\,\mu\sum_{i=1}^{t}\beta_1^{\,t-i}$ :: Kỳ vọng đi qua tổng, và mọi $\mathbb{E}[g_i]$ đều bằng $\mu$ nên rút $\mu$ ra ngoài.
+3. $\sum_{i=1}^{t}\beta_1^{\,t-i}=1+\beta_1+\dots+\beta_1^{\,t-1}=\dfrac{1-\beta_1^{\,t}}{1-\beta_1}$ :: Tổng cấp số nhân có $t$ số hạng, số mũ chạy từ $0$ tới $t-1$.
+   - $\sum_{i=1}^{t}\beta_1^{\,t-i}=1+\beta_1+\dots+\beta_1^{\,t-1}=\dfrac{1}{1-\beta_1}$ :: Đó là tổng vô hạn. Ở đây chỉ có $t$ số hạng, và phần thiếu $\beta_1^{\,t}$ chính là chỗ hụt ta đang đi tìm.
+   - $\sum_{i=1}^{t}\beta_1^{\,t-i}=1+\beta_1+\dots+\beta_1^{\,t-1}=\dfrac{1-\beta_1^{\,t+1}}{1-\beta_1}$ :: Lệch một số hạng. Mũ lớn nhất là $t-1$, nên tử số là $1-\beta_1^{\,t}$. Thử $t=1$: tổng phải bằng $1$.
+4. $\mathbb{E}[m_t]=(1-\beta_1^{\,t})\,\mu$ :: Thừa số $1-\beta_1$ triệt tiêu với mẫu số. Với $\beta_1=0{,}9$ và $t=1$, $m_1$ chỉ giữ một phần mười của $\mu$.
+5. $\hat m_t=\dfrac{m_t}{1-\beta_1^{\,t}}\ \Rightarrow\ \mathbb{E}[\hat m_t]=\mu$ :: Chia cho đúng phần còn lại thì trả lại $\mu$. Khi $t$ lớn, $\beta_1^{\,t}\to0$ và phép bù gần như không làm gì.
+   - $\hat m_t=\dfrac{m_t}{1-\beta_1}\ \Rightarrow\ \mathbb{E}[\hat m_t]=\mu$ :: Hệ số $1-\beta_1$ không đổi theo $t$. Về sau $m_t$ đã gần $\mu$, chia cho $0{,}1$ sẽ thổi nó lên gấp mười.
+   - $\hat m_t=m_t\,(1-\beta_1^{\,t})\ \Rightarrow\ \mathbb{E}[\hat m_t]=\mu$ :: $m_t$ đang hụt, nhân thêm một số nhỏ hơn $1$ chỉ làm nó hụt thêm. Phải chia cho $1-\beta_1^{\,t}$.
+6. $\mathbb{E}[v_t]=(1-\beta_2^{\,t})\,\mathbb{E}[g^2]\ \Rightarrow\ \hat v_t=\dfrac{v_t}{1-\beta_2^{\,t}}$ :: Cùng lập luận cho $v$, với $g^2$ thay cho $g$, khi trung bình bình phương gradient ổn định.
+   - $\mathbb{E}[v_t]=(1-\beta_1^{\,t})\,\mathbb{E}[g^2]\ \Rightarrow\ \hat v_t=\dfrac{v_t}{1-\beta_1^{\,t}}$ :: Hai bộ nhớ có hai hệ số riêng. $v$ dùng $\beta_2$, nên chỗ hụt của nó là $\beta_2^{\,t}$.
+   - $\mathbb{E}[v_t]=(1-\beta_2^{\,t})^2\,\mathbb{E}[g^2]\ \Rightarrow\ \hat v_t=\dfrac{v_t}{(1-\beta_2^{\,t})^2}$ :: Bình phương nằm ở gradient, không nằm ở trọng số. Phép cộng dồn vẫn tuyến tính, nên hệ số hụt chỉ có một lũy thừa.
+order: 6 5 3 1

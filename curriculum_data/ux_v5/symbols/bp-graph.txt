@@ -1,0 +1,11 @@
+$\bar z$ :: Adjoint $\partial L/\partial z$: loss đổi bao nhiêu khi $z$ nhích một chút. Cùng kích thước với $z$ :: BP1.2
+$\bar L=1$ :: Điểm bắt đầu của lượt về: loss nhạy với chính nó đúng $1$ :: BP1.2
+$J_f(x)$ :: Jacobian của nút $f$ tại $x$. Lượt về gửi $J_f(x)^\top\bar z$ về cho $x$ và cộng thêm vào :: BP1.2
+$u$ :: Ở BP1.3 là nút $u=x^2$. Từ BP1.4 là vector chọn ở đầu ra để gộp các thành phần :: BP1.3
+$v,\;w$ :: Hai nhánh $v=u^2$ và $w=3u$ của ví dụ. Ở BP1.4, $v$ lại là một hướng ở đầu vào :: BP1.3
+$h_t$ :: Trạng thái của mạng hồi quy ở bước $t$, cùng bộ tham số ở mọi bước :: BP1.3
+$J^\top u$ :: VJP: kết quả của một lượt ngược với vector $u$, là gradient của $u^\top f(x)$ :: BP1.4
+$Jv$ :: JVP: kết quả của một lượt xuôi theo hướng $v$ ở đầu vào :: BP1.5
+$\operatorname{stopgrad}$ :: Giữ nguyên giá trị ở lượt đi, nhưng không cho gradient đi qua :: BP1.7
+$L$ :: Thường là loss. Ở BP1.8, $L$ là số tầng của mạng :: BP1.8
+$s$ :: Khoảng cách giữa hai mốc lưu; bộ nhớ $L/s+s$ nhỏ nhất khi $s=\sqrt L$ :: BP1.8

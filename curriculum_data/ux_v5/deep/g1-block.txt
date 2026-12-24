@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F7.5 :: Dành cho bạn thắc mắc con số 8/3 trong cấu hình SwiGLU từ đâu ra.
+F7.7 :: Dành cho bạn cần chạy mô hình ở ngữ cảnh dài hơn lúc huấn luyện.
+F7.8 :: Dành cho bạn đang đọc file cấu hình của một mô hình mới, hoặc muốn đếm tham số bằng code.
+F7.9 :: Dành cho bạn muốn tự lắp một khối có RoPE và GQA.
+F7.10 :: Dành cho bạn đang so mô hình tự viết với nanochat và thấy số tham số lệch nhau.
+F7.13 :: Dành cho bạn sắp đọc một bảng benchmark về tốc độ và bộ nhớ.

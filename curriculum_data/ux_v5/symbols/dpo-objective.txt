@@ -1,0 +1,11 @@
+$q(y\mid x)$ :: Mô hình tham chiếu, dương trên mọi câu đang xét; chưa chắc là mô hình đã sinh ra dữ liệu :: DP1.1
+$J(\pi)$ :: Mục tiêu: reward trung bình trừ $\beta$ lần KL tới $q$ :: DP1.2
+$\beta$ :: Giá phải trả cho mỗi đơn vị KL, không phải mức trần của KL :: DP1.2
+$\pi_r$ :: Policy tối ưu ứng với reward $r$ :: DP1.2
+$Z(x)$ :: Hằng số chuẩn hóa, tổng trên mọi câu trả lời của prompt $x$; triệt tiêu khi so hai câu cùng prompt :: DP1.2
+$c$ :: Hằng số cộng vào reward của mọi câu cùng prompt; policy không đổi :: DP1.3
+$\tilde r_\pi$ :: Reward ngầm đọc ra từ policy: $\beta\log(\pi/q)$. Chỉ có nghĩa khi so với tham chiếu :: DP1.3
+$P(A\succ B\mid x)$ :: Xác suất người chấm thích A hơn B, khác với xác suất mô hình sinh ra A :: DP1.4
+$\sigma$ :: Hàm sigmoid, biến hiệu điểm thành xác suất thắng :: DP1.4
+$m_\theta$ :: Margin: hiệu hai reward ngầm của một cặp :: DP1.4
+$\ell$ :: Loss của một cặp, bằng $-\log\sigma(m_\theta)$ khi A được chọn :: DP1.4

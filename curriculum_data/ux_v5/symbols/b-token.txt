@@ -1,0 +1,6 @@
+$V$ :: Số token trong từ điển, cũng là số hàng của bảng embedding :: B2.4
+$D$ :: Số chiều của vector embedding, tức số cột của bảng :: B2.4
+$\log p(\text{ab})$ :: Log-xác suất của mảnh "ab". Chỉ trừ được cho con số của mô hình kia khi cả hai nói về cùng một mảnh :: B2.6
+$[0,0,0,1,1]$ :: Mặt nạ loss theo token gốc: 1 là được chấm, 0 là không. Khi dịch nhãn phải bỏ phần tử đầu :: B2.9
+$\ln2$ :: Số chia để đổi từ nat sang bit :: B2.9
+$\frac{10}{20\ln2}$ :: Bit trên mỗi byte: tổng loss 10 nat đổi ra bit, chia cho 20 byte văn bản gốc :: B2.9

@@ -1,0 +1,11 @@
+$\hat A_{i,t}$ :: Hệ số log-tỉ số tại token $t$ của câu $i$. Nằm ở chỗ advantage của GRPO, nhưng do teacher cho :: 3.1
+$\operatorname{sg}[\cdot]$ :: Stop-gradient: coi biểu thức bên trong là một con số cố định :: 3.1
+$G$ :: Số câu trả lời cho mỗi đề; OPD chạy được với $G=1$ :: 3.2
+$\pi_T$ :: Policy của teacher, đứng yên; chữ $T$ ở đây không phải temperature :: 3.4
+$\pi_\theta$ :: Policy của student đang học, có chỗ viết là $\pi_S$ :: 3.4
+$q$ :: Xác suất của teacher trong các ví dụ tính tay :: 3.6
+$p$ :: Xác suất của student trong các ví dụ tính tay :: 3.6
+$z$ :: Logit của token A ở phía student :: 3.11
+$r$ :: Phần thưởng đã đóng băng $\operatorname{sg}(\log q-\log p_{\text{snapshot}})$; không phải tỉ số xác suất của PPO :: 3.11
+$p_{\text{snapshot}}$ :: Student ở thời điểm tính phần thưởng :: 3.11
+$p_{\text{current}}$ :: Student đang nhận gradient :: 3.11

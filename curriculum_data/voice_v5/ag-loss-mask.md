@@ -105,46 +105,70 @@ Ba phép thử này rẻ hơn nhiều so với việc chạy ba ngày rồi mớ
 
 [[30 quiz]]
 .qs
-Q: Vì sao token do công cụ trả về không có mặt trong policy gradient?
-A) Chúng quá dài để lưu
-*B) Xác suất của chúng không phụ thuộc $\theta$
-C) Mô hình không đọc được chúng
-D) Chúng luôn đúng nên không cần học
-E: Đạo hàm của $\log P(o_t\mid e_t,a_t)$ theo $\theta$ bằng 0, vì công cụ không chứa tham số của mô hình.
+Q: Vì sao token do công cụ trả về không góp gì vào policy gradient?
+A) Vì chúng không đi qua bước forward của mô hình
+*B) Vì cơ chế sinh ra chúng không phụ thuộc $\theta$
+C) Vì bộ chấm gán cho chúng advantage bằng 0
+D) Vì mô hình gán cho chúng xác suất rất nhỏ
+>A) Chúng có đi qua forward, vì hành động sau cần đọc chúng. Chỗ chúng không có mặt là loss.
+>C) Bộ chấm cho điểm cả quỹ đạo, không ai đặt riêng số 0 cho token công cụ. Chúng rời khỏi gradient ngay từ bước lấy đạo hàm theo $\theta$.
+>D) Xác suất nhỏ thì $-\log p$ lớn, nên nếu lọt vào loss chúng còn chiếm phần to hơn. Điều quyết định là ai sinh ra token, không phải xác suất của nó.
+E: Trong $\log p_\theta(\tau)$, phần của công cụ là $\log P(o_t\mid e_t,a_t)$. Nó không chứa $\theta$ nên đạo hàm bằng 0. Các token ấy vẫn đi qua forward, vì hành động sau cần đọc chúng.
+S: AG3.2
 
 Q: Mô hình viết 60 token, công cụ trả về 480. Quên mặt nạ thì bao nhiêu phần số hạng trong loss là của công cụ?
-A) Khoảng 80%
+A) Khoảng 11,1%
 B) Khoảng 12,5%
-C) Khoảng 50%
+C) Khoảng 87,5%
 *D) Khoảng 88,9%
-E: $480/(480+60)\approx0{,}889$. Phần lớn gradient khi đó dạy mô hình bắt chước công cụ.
+>A) $60/540$ là phần của mô hình. Đề hỏi phần của công cụ, tức phần còn lại.
+>B) Bạn lấy $60/480$, tức đem mô hình so với công cụ. Đề hỏi công cụ chiếm bao nhiêu trong cả quỹ đạo 540 token.
+>C) Bạn lấy 100% trừ $60/480$. Mẫu số phải là cả quỹ đạo, 540 token, không phải riêng 480 token của công cụ.
+E: Mẫu số là cả quỹ đạo: $480/(480+60)\approx0{,}889$. Con số 11,1% là phần của mô hình. Còn 12,5% và 87,5% đến từ việc chia cho 480, quên cộng 60 token của mô hình vào tổng.
+S: AG3.3
 
-Q: Xử lý token quan sát thế nào cho đúng?
+Q: Một kết quả tìm kiếm dài 300 token nằm giữa hai lượt của mô hình. Xử lý các token ấy thế nào cho đúng?
 A) Bỏ khỏi cả forward lẫn loss
-B) Đưa vào loss, bỏ khỏi forward
-*C) Đưa vào forward, bỏ khỏi loss
-D) Chỉ tính loss khi quỹ đạo thắng
-E: Các hành động sau cần đọc kết quả công cụ, nên forward phải có chúng. Chỉ loss là không.
+B) Bỏ khỏi forward, giữ trong loss
+*C) Giữ trong forward, bỏ khỏi loss
+D) Giữ trong cả forward lẫn loss
+>A) Phần loss bạn xử lý đúng. Nhưng xóa khỏi forward thì lượt sau được tính log-prob như thể mô hình chưa từng đọc kết quả tìm kiếm.
+>B) Hai bước bị đổi chỗ. Token không vào forward thì không có xác suất nào được tính cho nó, nên cũng chẳng có gì để đưa vào loss.
+>D) Giữ trong loss nghĩa là dạy mô hình tự viết ra kết quả tìm kiếm. Đoạn này nó chỉ cần đọc, không cần học cách viết.
+E: Lượt sau cần đọc kết quả tìm kiếm, nên forward phải có nó. Mô hình không viết ra nó, nên loss thì không. Bỏ khỏi cả hai là hiểu "che" thành "xóa": khi đó log-prob của lượt sau được tính trên một ngữ cảnh khác lúc sinh.
+S: AG3.2
 
-Q: Trọng số chưa đổi mà ratio bằng $0{,}4$. Bạn nghi ngờ điều gì đầu tiên?
-A) Policy đã tiến bộ
-B) Learning rate quá nhỏ
-C) Phần thưởng bị âm
-*D) Chữ đã bị mã hóa lại thành dãy token khác
-E: Cùng một dòng chữ nhưng tách token khác thì xác suất khác: $0{,}06/0{,}15=0{,}4$.
+Q: Trọng số chưa đổi mà ratio trên token hành động lại bằng $0{,}4$. Bạn nghi điều gì đầu tiên?
+A) Policy đã đi quá xa nên cần thu nhỏ bước cập nhật
+B) Advantage âm nên phép cắt của PPO hạ ratio xuống
+C) Kết quả công cụ quá dài kéo ratio trung bình xuống
+*D) Chữ được mã hóa lại thành một dãy token khác
+>A) Ratio so policy mới với policy lúc sinh. Trọng số chưa đổi thì hai policy là một, nên chưa có bước đi nào để thu nhỏ.
+>B) Phép cắt chỉ xuất hiện sau khi ratio đã được tính xong. Advantage mang dấu gì cũng không đổi được bản thân ratio.
+>C) Ratio này đo trên token hành động, token công cụ không có mặt trong phép tính. Kết quả dài hay ngắn thì cùng trọng số vẫn cho cùng log-prob.
+E: Cùng trọng số, cùng token thì ratio phải gần 1. Nếu chữ được tách khác đi, hai xác suất thuộc về hai dãy token khác nhau: $0{,}06/0{,}15=0{,}4$. Policy chưa cập nhật lần nào nên không thể đã "đi xa".
+S: AG3.5
 
-Q: Token kết thúc lượt nào phải được học?
-*A) Token do chính mô hình sinh ra
-B) Mọi token kết thúc
-C) Token môi trường chèn vào khi hết ngân sách
-D) Không token kết thúc nào
-E: Dừng lúc nào cũng là một quyết định của mô hình. Che mất nó thì mô hình không học được quyết định ấy.
+Q: Quỹ đạo có hai token kết thúc lượt: một do mô hình sinh, một do môi trường chèn khi hết ngân sách. Token nào được tính vào loss?
+*A) Chỉ token do mô hình sinh
+B) Cả hai, vì chúng có cùng ID
+C) Chỉ token do môi trường chèn
+D) Không token nào trong hai token
+>B) Cùng ID nhưng khác người viết. Học theo token do môi trường chèn là dạy mô hình dừng ngang chừng ở chỗ nó chưa muốn dừng.
+>C) Bạn chọn ngược. Token môi trường chèn vào là token phải che, còn token mô hình sinh mới là quyết định dừng mà ta muốn dạy.
+>D) Che cả hai thì mô hình không được học lúc nào nên dừng, và về sau dễ viết mãi không thôi.
+E: Dừng lúc nào là một quyết định của mô hình, nên token nó sinh phải được học. Token kia có thể trùng ID, nhưng mô hình không chọn nó. Mặt nạ hỏi ai viết, không hỏi token đó là gì.
+S: AG3.6
 
-Q: Chia tổng loss cho độ dài kể cả token công cụ thì gây ra điều gì?
-A) Phần thưởng đổi dấu
-B) Số token được học tăng lên
-*C) Kết quả tìm kiếm càng dài, bước học càng nhỏ
-D) Không ảnh hưởng gì
-E: Mẫu số khi đó thay đổi theo độ dài mà công cụ trả về, một thứ mô hình không quyết định.
+Q: Hai quỹ đạo cùng có 60 token hành động, nhưng kết quả công cụ dài 100 và $1\,000$ token. Loss đã che đúng, rồi chia cho tổng độ dài mỗi quỹ đạo. Điều gì xảy ra?
+A) Quỹ đạo có kết quả dài nhận bước học lớn hơn
+B) Hai quỹ đạo nhận bước học như nhau vì đã che
+*C) Quỹ đạo có kết quả dài nhận bước học nhỏ hơn
+D) Token công cụ lại được học vì nằm trong mẫu số
+>A) Kết quả dài làm mẫu số lớn, mà mẫu số lớn thì thương nhỏ lại. Bạn đang đọc phép chia theo chiều ngược.
+>B) Che xong thì hai tử số cùng có 60 số hạng, tới đó bạn đúng. Nhưng hai mẫu số vẫn khác nhau, vì chúng đếm cả token công cụ.
+>D) Đứng ở mẫu số chỉ làm đổi cỡ của loss. Token công cụ không có số hạng nào ở tử số, nên không được học.
+E: Tử số của hai bên cùng là tổng của 60 số hạng, nhưng một bên chia cho 160, bên kia chia cho $1\,060$. Che ở tử số chưa đủ. Mẫu số cũng phải là thứ mô hình quyết định, chẳng hạn số token hành động.
+S: AG3.4
 
 [[/]]

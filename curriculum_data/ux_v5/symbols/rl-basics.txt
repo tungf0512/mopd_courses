@@ -1,0 +1,13 @@
+$s_t$ :: Trạng thái ở bước $t$. Với LLM: prompt cộng các token đã viết :: R1.1
+$o_t$ :: Quan sát: phần agent thật sự nhìn thấy, có thể thiếu so với $s_t$ :: R1.1
+$a_t$ :: Hành động ở bước $t$. Với LLM: token kế tiếp :: R1.1
+$r_t$ :: Phần thưởng nhận sau bước $t$. Ở bài PPO, cùng chữ này lại là tỉ số xác suất :: R1.1
+$\pi(a\mid s)$ :: Policy: xác suất chọn hành động $a$ khi đang ở trạng thái $s$ :: R1.1
+$\tau$ :: Quỹ đạo: cả chuỗi trạng thái, hành động, phần thưởng từ đầu tới cuối :: R1.1
+$G_t$ :: Return: tổng phần thưởng đã chiết khấu, tính từ bước $t$ trở đi :: R1.3
+$\gamma$ :: Hệ số chiết khấu, từ 0 tới 1: phần thưởng cách $k$ bước được nhân $\gamma^k$ :: R1.3
+$\theta$ :: Tham số của policy, thứ duy nhất ta được chỉnh :: R1.4
+$R(\tau)$ :: Tổng phần thưởng của cả một quỹ đạo :: R1.4
+$J(\theta)$ :: Mục tiêu: phần thưởng trung bình trên các quỹ đạo do chính policy sinh ra :: R1.4
+$P(s_{t+1}\mid s_t,a_t)$ :: Xác suất chuyển, tức luật của môi trường. Khi LLM chỉ viết văn bản thì không có may rủi :: R1.5
+$\varepsilon$ :: Xác suất kéo một máy ngẫu nhiên trong bandit. Ở bài PPO nó là bề rộng của khoảng cắt :: R1.6

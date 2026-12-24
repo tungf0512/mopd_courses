@@ -322,65 +322,101 @@ Ba mục tiêu, ba con số, trên cùng một cặp mô hình. Vì thế khi đ
 [[74 quiz]]
 .qs
 Q: Teacher $T$ cố định. Làm nhỏ $D(T\,\|\,S)$ trên cả câu tương đương với việc gì?
-A) Làm nhỏ entropy của $S$
+A) Làm lớn trung bình $\ln S(y)$ với $y$ lấy từ $S$
 *B) Làm lớn trung bình $\ln S(y)$ với $y$ lấy từ $T$
 C) Làm lớn trung bình $\ln T(y)$ với $y$ lấy từ $S$
-D) Làm nhỏ $D(S\,\|\,T)$, dù student thuộc họ nào
-E: $D(T\,\|\,S)=-H(T)-\mathbb E_T[\ln S(y)]$. Chỉ số hạng thứ hai thay đổi theo student, và nó chính là cross-entropy trên câu của teacher.
+D) Làm nhỏ trung bình $\ln S(y)$ với $y$ lấy từ $T$
+>A) Lấy câu từ $S$ là trọng số của reverse KL. Ở đây $T$ đứng trước dấu $\|$, nên câu phải lấy từ $T$.
+>C) Teacher chấm câu của student là một mảnh của reverse KL. Trong forward KL, phần chứa $\ln T$ không phụ thuộc student nên chẳng có gì để tối ưu.
+>D) Đúng nguồn câu, ngược chiều. Làm nhỏ $\ln S(y)$ là dạy student né những câu teacher viết.
+E: $D(T\,\|\,S)=-H(T)-\mathbb E_T[\ln S(y)]$. Chỉ số hạng thứ hai thay đổi theo student, và nó chính là cross-entropy trên câu của teacher. Vì có dấu trừ phía trước, làm nhỏ KL là làm lớn trung bình $\ln S(y)$.
+S: 4.4
 
 Q: Student đặt 10% xác suất vào một token mà teacher coi là gần như không thể. Chiều nào phạt nặng lỗi này?
-A) Forward KL
-*B) Reverse KL
-C) Cả hai đều không phạt
-D) Chỉ JSD
-E: Trong reverse KL, trọng số là 10% của student còn mẫu số là xác suất rất nhỏ của teacher, nên số hạng này tăng không giới hạn khi mẫu số tiến về 0. Dù vậy, teacher cho xác suất thấp chưa có nghĩa là token đó sai sự thật.
+A) Forward KL, vì teacher là bên cho trọng số
+*B) Reverse KL, vì teacher nằm ở mẫu số
+C) Forward KL, vì student nằm ở mẫu số
+D) Cả hai ngang nhau, vì độ lệch là như nhau
+>A) Teacher đúng là bên cho trọng số, nhưng trọng số ấy ở token này gần bằng 0. Nhân vào thì lỗi gần như biến mất.
+>C) Student ở mẫu số chỉ đáng lo khi chính student cho gần 0. Ở đây nó cho hẳn 10%, nên phân số không nổ.
+>D) Độ lệch thì chung, trọng số thì không. Một chiều nhân với 10% của student, chiều kia nhân với mức gần 0 của teacher.
+E: Trong reverse KL, trọng số là 10% của student còn mẫu số là xác suất rất nhỏ của teacher, nên số hạng này tăng không giới hạn khi mẫu số tiến về 0. Trong forward KL, trọng số của teacher ở đây gần bằng 0 nên lỗi gần như vô hình. Dù vậy, teacher cho xác suất thấp chưa có nghĩa là token đó sai sự thật.
+S: 4.5
 
-Q: Student chỉ được luôn chọn A hoặc luôn chọn B. Teacher là $(0{,}6;\,0{,}4)$. Reverse KL chọn gì?
-A) B, vì nó tránh đỉnh lớn
-*B) A, vì $-\ln0{,}6$ nhỏ hơn $-\ln0{,}4$
-C) Chia đều cho hai bên
-D) Bên nào cũng như nhau
-E: Student cứng nhắc này buộc phải chọn một đỉnh. Nếu được chia xác suất tùy ý, nó sẽ khớp đúng teacher theo cả hai chiều.
+Q: Student chỉ được luôn trả lời A hoặc luôn trả lời B. Teacher là $(0{,}6;\,0{,}4)$. Reverse KL chọn gì?
+A) Luôn trả lời B, với loss $-\ln0{,}4$
+*B) Luôn trả lời A, với loss $-\ln0{,}6$
+C) Không chọn được, cả hai đều vô hạn
+D) Bên nào cũng được, loss bằng nhau
+>A) Bạn đã chọn bên có loss lớn hơn: $-\ln0{,}4\approx0{,}92$, còn $-\ln0{,}6\approx0{,}51$.
+>C) Bạn đang tính forward KL. Reverse KL chỉ nhìn kết quả mà student chọn, và teacher cho kết quả nào cũng dương.
+>D) Hai loss chỉ bằng nhau khi teacher chia đôi 50/50. Ở đây teacher nghiêng về A.
+E: Reverse KL của "luôn A" là $\ln(1/0{,}6)$, nhỏ hơn $\ln(1/0{,}4)$ của "luôn B". Không chọn được là tình cảnh của forward KL, vì bên nào cũng bỏ mất một kết quả teacher có dùng. Nếu được chia xác suất tùy ý, student sẽ khớp đúng teacher theo cả hai chiều.
+S: 4.14
 
-Q: Khi nào forward KL là lựa chọn hợp lý?
-A) Khi KL không đối xứng
-*B) Khi cần student không bỏ sót những gì teacher hay chọn, tại các tiền tố đã định
-C) Khi không có teacher
-D) Chỉ khi hai tokenizer khác nhau
-E: Forward KL lấy trọng số theo teacher nên bỏ sót bị phạt nặng. Các tiền tố có thể do teacher viết, cũng có thể do student viết.
+Q: Student nhỏ hơn teacher, và bạn cần nó giữ được cả những cách viết teacher chỉ dùng 20% số lần. Tiền tố do student viết. Tại mỗi tiền tố nên chọn loss nào?
+A) Reverse KL, vì tiền tố là của student
+*B) Forward KL, vì nó phạt nặng việc bỏ sót
+C) Reverse KL, vì nó phạt nặng việc bỏ sót
+D) Chiều nào cũng được, vì chung một nghiệm
+>A) Người viết tiền tố chỉ quyết định student học ở đâu. Đứng tại mỗi tiền tố, bạn vẫn tự chọn được chiều KL.
+>C) Bạn nêu đúng nhu cầu nhưng gán nhầm chiều. Reverse KL lấy trọng số theo student, nên thứ student đã bỏ gần như không bị tính.
+>D) Hai chiều chung nghiệm khi student vẽ được đúng teacher. Đề nói student nhỏ hơn, nên chúng có thể dừng ở hai chỗ khác nhau.
+E: Forward KL lấy trọng số theo teacher nên bỏ sót điều teacher hay chọn bị phạt nặng. Ai viết tiền tố là một lựa chọn riêng, không buộc bạn dùng reverse KL. Hai chiều chỉ chung nghiệm khi student đủ sức khớp đúng teacher.
+S: 4.2
 
 Q: Vì sao muốn ước lượng $D(S\,\|\,T)$ ta có thể cho student tự viết câu?
-*A) Vì $S$ là bên cho trọng số từng câu trong tổng KL
-B) Vì chỉ cần biết $\ln S$ là đủ
-C) Vì mọi câu đều có trọng số như nhau
-D) Vì mỗi log-tỉ số đều dương
-E: Trung bình của $\ln S(y)-\ln T(y)$ trên các câu rút từ $S$ ước lượng đúng reverse KL. Muốn lấy đạo hàm thì còn phải tính việc $S$ thay đổi theo tham số.
+*A) Vì $S$ là bên cho trọng số trong tổng KL
+B) Vì $T$ cố định nên entropy của nó là hằng số
+C) Vì câu lấy từ $S$ hay từ $T$ cho cùng trung bình
+D) Vì trên câu của $S$ mọi log-tỉ số đều dương
+>B) Entropy của $T$ là hằng số giúp biến forward KL thành cross-entropy. Nó không cho biết phải rút câu từ ai.
+>C) Đổi nguồn câu là đổi trọng số. Lấy trung bình $\ln(S/T)$ trên câu của $T$, bạn được số đối của forward KL.
+>D) Gặp câu mà teacher thích hơn student thì log-tỉ số vẫn âm. Chỉ trung bình mới chắc chắn không âm.
+E: Trung bình của $\ln S(y)-\ln T(y)$ trên các câu rút từ $S$ ước lượng đúng reverse KL, dù từng câu có thể cho số âm. Entropy của $T$ là hằng số thì giúp cho forward KL, không giúp gì ở đây. Muốn lấy đạo hàm thì còn phải tính việc $S$ thay đổi theo tham số.
+S: 4.3
 
 Q: $T(\text{A})=0{,}8$. Student $X$ cho A $0{,}6$, student $Y$ cho A $0{,}95$, chỉ có hai kết quả A và B. Mỗi chiều chọn ai?
-A) Cả hai chiều chọn $Y$
-B) Cả hai chiều chọn $X$
+A) Cả forward và reverse chọn $Y$
+B) Cả forward và reverse chọn $X$
 *C) Forward chọn $X$, reverse chọn $Y$
 D) Forward chọn $Y$, reverse chọn $X$
-E: Forward so $0{,}0915$ với $0{,}1398$. Reverse so $0{,}1046$ với $0{,}0939$. $Y$ gần như bỏ quên B, và chỉ forward mới coi đó là lỗi nặng.
+>A) Bạn nhìn vào độ lệch 15 so với 20 điểm phần trăm. Forward KL còn nhìn tỉ số ở B: teacher cho 20% mà $Y$ chỉ cho 5%.
+>B) Bạn đúng với forward. Với reverse, $Y$ tự chọn B chỉ 5% số lần, nên lỗi của nó ở B được tính rất nhẹ.
+>D) Bạn đã đảo hai chiều. Forward đặt teacher ở bên cho trọng số, nên việc $Y$ bỏ quên B bị phạt nặng ở chiều này.
+E: Forward so $0{,}0915$ với $0{,}1398$. Reverse so $0{,}1046$ với $0{,}0939$. $Y$ gần như bỏ quên B, và chỉ forward mới coi đó là lỗi nặng. Nhìn độ lệch 20 và 15 điểm phần trăm thì dễ tưởng $Y$ thắng cả hai.
+S: 4.16
 
 Q: $T=(0{,}8;\,0{,}2)$ và $S=(1;\,0)$. Hai chiều KL bằng bao nhiêu?
-A) Đều vô hạn
-B) Forward bằng 0, reverse vô hạn
-C) Đều bằng $\ln1{,}25$
-*D) Forward vô hạn, reverse bằng $\ln1{,}25$
-E: Forward có số hạng $0{,}2\ln(0{,}2/0)$ nên vô hạn. Reverse chỉ có A đóng góp, với $\ln(1/0{,}8)=\ln1{,}25$.
+A) Forward vô hạn, reverse vô hạn
+B) Forward $\ln1{,}25$, reverse vô hạn
+C) Forward $0{,}8\ln0{,}8$, reverse $\ln1{,}25$
+*D) Forward vô hạn, reverse $\ln1{,}25$
+>A) Reverse lấy trọng số theo $S$, mà $S$ chỉ dùng A. Ở A teacher cho $0{,}8$, khác 0, nên không có gì nổ.
+>B) Bạn đã đổi chỗ hai chiều. Số 0 nằm ở $S$, nên chiều nào đặt $S$ dưới mẫu số thì chiều đó vô hạn.
+>C) Bạn đã bỏ quên kết quả B, nơi teacher cho $0{,}2$ còn student cho 0. Dấu hiệu lộ ra ngay: $0{,}8\ln0{,}8$ là số âm.
+E: Forward có số hạng $0{,}2\ln(0{,}2/0)$ nên vô hạn. Bỏ quên số hạng ấy sẽ ra $0{,}8\ln0{,}8$, một số âm, mà KL thì không thể âm. Reverse chỉ có A đóng góp, với $\ln(1/0{,}8)=\ln1{,}25$.
+S: 4.14
 
 Q: Giữ $t=0{,}8$ và cho $u=\sigma(z)$ tiến về 0. Đạo hàm của reverse KL theo $z$ ra sao?
-A) Tiến về $-0{,}8$
-*B) Tiến về 0, dù loss vẫn dương
-C) Tiến ra âm vô cùng
-D) Luôn bằng 1
-E: Hệ số $u(1-u)$ tiến về 0 nhanh hơn log tiến ra vô cùng, nên lực kéo tắt dần trong khi loss tiến về $\ln5$. Đáp án A là của forward KL.
+A) Tiến về $-0{,}8$, dù loss vẫn hữu hạn
+*B) Tiến về 0, dù loss vẫn còn dương
+C) Tiến về 0, vì loss cũng tiến về 0
+D) Tiến ra âm vô cùng, vì log ra vô cùng
+>A) Đó là đạo hàm của forward KL, bằng $u-t$. Ở reverse KL còn một hệ số $u(1-u)$ kéo lực về 0.
+>C) Đạo hàm về 0 thật, nhưng loss dừng ở $\ln5\approx1{,}61$. Gradient nhỏ ở đây không có nghĩa là student sắp khớp.
+>D) Bạn đang tính đạo hàm theo xác suất $u$. Mô hình học qua logit $z$, nên còn phải nhân $u(1-u)$, và hệ số này nhỏ đi nhanh hơn log lớn lên.
+E: Hệ số $u(1-u)$ tiến về 0 nhanh hơn log tiến ra vô cùng, nên lực kéo tắt dần trong khi loss tiến về $\ln5$. Mức $-0{,}8$ là đạo hàm của forward KL. Còn âm vô cùng là đạo hàm theo $u$, khi quên nhân $u(1-u)$ để đổi sang $z$.
+S: 4.17
 
-Q: Forward KL ở token đầu là $0{,}3681$ nat, ở nhánh A là $1{,}7578$, ở nhánh B là 0. Tiền tố do student viết, với $S(\text{A})=0{,}5$. Tổng kỳ vọng hai bước là bao nhiêu nat?
+Q: Forward KL ở token đầu là $0{,}3681$ nat, ở nhánh A là $1{,}7578$, ở nhánh B là 0. Teacher vào A với xác suất $0{,}9$, student với $0{,}5$. Nếu tiền tố do student viết, tổng kỳ vọng hai bước là bao nhiêu nat?
 A) $1{,}9501$
-B) $1{,}3897$
+B) $2{,}1259$
 *C) $1{,}2470$
 D) $0{,}8789$
-E: $0{,}3681+0{,}5\times1{,}7578$. Trọng số nhánh theo người viết tiền tố là student, còn trong mỗi tiền tố thì teacher cho trọng số.
+>A) Bạn cho nhánh A trọng số $0{,}9$ của teacher. Đề nói student viết tiền tố, nên nhánh A chỉ được ghé một nửa số lần.
+>B) Bạn cộng thẳng hai số. Không phải câu nào cũng đi vào nhánh A, nên KL ở đó phải nhân với xác suất đi vào.
+>D) $0{,}5\times1{,}7578$ mới là phần của nhánh A. Bạn còn thiếu KL ở token đầu.
+E: $0{,}3681+0{,}5\times1{,}7578$. Trọng số nhánh theo người viết tiền tố là student, còn trong mỗi tiền tố thì teacher cho trọng số. Dùng $0{,}9$ của teacher sẽ ra $1{,}9501$, tức forward KL trên cả câu; cộng thẳng hai số mà quên trọng số nhánh thì ra $2{,}1259$.
+S: 4.18
 [[/]]

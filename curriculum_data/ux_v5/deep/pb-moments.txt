@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+PB2.7 :: Dành cho bạn sắp gặp baseline trong policy gradient và muốn biết vì sao trừ nó không làm lệch gradient.

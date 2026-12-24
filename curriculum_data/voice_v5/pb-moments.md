@@ -133,31 +133,47 @@ Phép chia nhóm ở PB2.3 còn giúp bớt nhiễu. Cho $X$ là một đồng x
 
 [[31 quiz]]
 .qs
-Q: Câu dễ và câu khó xuất hiện ngang nhau, xác suất đúng $0{,}8$ và $0{,}2$. Phương sai của kết quả 0/1 là bao nhiêu?
+Q: Một bộ đề có câu dễ và câu khó nhiều ngang nhau. Mô hình đúng câu dễ với xác suất $0{,}8$, câu khó với xác suất $0{,}2$. Phương sai của kết quả 0/1 trên một câu bốc ngẫu nhiên từ bộ đề là bao nhiêu?
 A) $0{,}16$
 *B) $0{,}25$
 C) $0{,}09$
 D) $0{,}5$
-E: Trong nhóm là $0{,}16$, giữa hai trung bình nhóm là $0{,}09$, cộng lại $0{,}25$. Chọn $0{,}16$ là quên mất câu dễ và câu khó khác nhau.
+>A) $0{,}16$ mới là phần nhiễu trong mỗi nhóm. Bạn quên rằng câu dễ và câu khó có trung bình khác nhau, và độ chênh ấy cũng là phương sai.
+>C) $0{,}09$ chỉ là phần giữa hai trung bình nhóm. Trong mỗi nhóm, kết quả 0/1 vẫn dao động với phương sai $0{,}16$.
+>D) $0{,}5$ là trung bình chung, tức tỉ lệ đúng. Phương sai của một biến 0/1 có trung bình $0{,}5$ là $0{,}5\times0{,}5$.
+E: Trong nhóm là $0{,}8\times0{,}2=0{,}16$, giữa hai trung bình nhóm là $0{,}3^2=0{,}09$, cộng lại $0{,}25$. Kiểm lại: kết quả chung là đồng xu có $p=0{,}5$, phương sai $0{,}25$. Chọn $0{,}16$ là quên mất câu dễ và câu khó khác nhau.
+S: PB2.3
 
-Q: $Y=-X$, trung bình 0, $\operatorname{Var}(X)=1$. Phương sai của $(X+Y)/2$ bằng bao nhiêu?
+Q: $X$ có trung bình 0 và $\operatorname{Var}(X)=1$. Bạn ghép mỗi mẫu với $Y=-X$ rồi lấy trung bình $(X+Y)/2$. Phương sai của trung bình này bằng bao nhiêu?
 A) $1$
 B) $1/2$
 *C) $0$
 D) $2$
-E: $X+Y$ luôn bằng 0 nên không còn gì dao động. Số $1/2$ chỉ đúng khi hai biến không tương quan.
+>A) Phương sai vẫn là 1 khi $Y$ là bản sao của $X$, tức $\rho=1$. Ở đây $Y=-X$ nên $\rho=-1$.
+>B) $1/2$ là kết quả khi hai biến không tương quan. Bạn đã bỏ số hạng $2\rho$ trong phương sai của tổng.
+>D) Bạn cộng hai phương sai mà quên chia cho $2^2$ và quên hiệp phương sai. Lấy trung bình thì phải nhân phương sai với $\tfrac14$.
+E: $\tfrac14(1+1+2\rho)$ với $\rho=-1$ bằng 0: $X+Y$ luôn bằng 0 nên không còn gì dao động. Số $1/2$ chỉ đúng khi hai biến không tương quan.
+S: PB2.2
 
-Q: $p(1)=0{,}9$, $q(1)=0{,}5$, $f(x)=x$. Dùng importance sampling tự chuẩn hóa với đúng một mẫu, kỳ vọng của kết quả là bao nhiêu?
+Q: $p(1)=0{,}9$, $q(1)=0{,}5$, $f(x)=x$. Dùng importance sampling tự chuẩn hóa với đúng một mẫu từ $q$, kỳ vọng của kết quả là bao nhiêu?
 A) $0{,}9$
 B) $1{,}8$
 C) $0{,}81$
 *D) $0{,}5$
-E: Với một mẫu, trọng số ở tử và mẫu triệt tiêu, còn lại chính $X$ lấy từ $q$. Vì vậy ta nhận trung bình theo $q$.
+>A) $0{,}9$ là kỳ vọng của bản thường, bản không lệch. Bản tự chuẩn hóa chia cho tổng trọng số, và với một mẫu thì phép chia ấy xóa hết trọng số.
+>B) $1{,}8$ là $w\cdot f$ khi mẫu rơi vào 1, chưa chia cho tổng trọng số. Hơn nữa đề hỏi kỳ vọng, nên còn phải tính cả trường hợp mẫu bằng 0.
+>C) $0{,}81$ là phương sai của bản thường, không phải kỳ vọng của bản tự chuẩn hóa.
+E: Với một mẫu, trọng số ở tử và mẫu triệt tiêu, còn lại chính $X$ lấy từ $q$, nên kỳ vọng là $q(1)=0{,}5$. Bản thường mới cho đúng $0{,}9$; bản tự chuẩn hóa chỉ bớt lệch khi có nhiều mẫu.
+S: PB2.6
 
-Q: Với mẫu độc lập, cùng phân phối, phương sai hữu hạn và dương, CLT cho biết điều gì?
-*A) Sai số đã chuẩn hóa của trung bình mẫu tiến về phân phối $\mathcal N(0,1)$ khi $n$ lớn
-B) Trung bình mẫu có đúng phân phối chuẩn với mọi $n$
-C) Chỉ cần $n=30$ là xấp xỉ luôn đủ tốt
-D) Dữ liệu gốc phải có phân phối chuẩn thì mới dùng được
-E: Đây là kết quả khi $n$ tăng, không phải khẳng định chính xác cho từng $n$. Dữ liệu càng lệch hay đuôi càng nặng thì càng cần nhiều mẫu.
+Q: Bạn chấm 400 câu độc lập, mỗi câu được 0 hoặc 1. Định lý giới hạn trung tâm (CLT) cho phép bạn nói điều gì?
+*A) Trung bình 400 điểm có phân phối xấp xỉ chuẩn
+B) Điểm 0/1 của từng câu có phân phối xấp xỉ chuẩn
+C) Có 95% khả năng tỉ lệ thật nằm trong khoảng vừa tính
+D) Sai số của trung bình giảm theo $1/n$ khi thêm câu
+>B) CLT nói về trung bình, không nói về từng mẫu. Mỗi điểm vẫn chỉ là 0 hoặc 1, thêm bao nhiêu câu cũng thế.
+>C) Con số 95% nói về quy trình: lặp lại nhiều lần thì 95% số khoảng chứa số thật. Khoảng bạn đang cầm hoặc chứa, hoặc không.
+>D) Sai số chuẩn là $\sigma/\sqrt n$, nên giảm theo $1/\sqrt n$. Muốn sai số giảm một nửa, bạn cần gấp bốn số câu chứ không phải gấp đôi.
+E: CLT nói sai số đã chuẩn hóa $\sqrt n(\bar X-\mu)/\sigma$ tiến về phân phối chuẩn khi $n$ lớn, với mẫu độc lập và phương sai hữu hạn, dương. Nó không biến dữ liệu thành chuẩn. Đọc khoảng tin cậy thành "95% khả năng số thật nằm trong đây" là lỗi hay gặp nhất, vì 95% nói về quy trình.
+S: PB2.5
 [[/]]

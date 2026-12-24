@@ -145,7 +145,7 @@ A) Tính được likelihood chính xác
 *B) Mở nhiều token mỗi bước, theo thứ tự bất kỳ
 C) Không cần GPU khi phục vụ
 D) Không cần dữ liệu huấn luyện
-E: Nó cần $K$ bước thay vì $L$ bước, với $K\ll L$, và điền được vào giữa văn bản nhờ nhìn cả hai phía. Phương án A lại là ưu thế của mô hình tự hồi quy.
+E: Nó cần $K$ bước thay vì $L$ bước, với $K\ll L$, và điền được vào giữa văn bản nhờ nhìn cả hai phía. Phương án ‹A› lại là ưu thế của mô hình tự hồi quy.
 
 Q: Nhược điểm nào của dLLM gây khó trực tiếp cho RL?
 A) Nó sinh quá nhanh

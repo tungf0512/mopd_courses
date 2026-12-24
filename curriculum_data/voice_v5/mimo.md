@@ -193,45 +193,69 @@ Cuối cùng, gói mọi thứ vào một tấm thẻ để người khác làm 
 
 [[59 quiz]]
 .qs
-Q: Bước chưng cất cuối của GLM-5 (§3.5) nhằm làm gì?
-A) Thay toàn bộ các giai đoạn RL bằng dữ liệu có nhãn
-*B) Lấy lại kỹ năng cũ nhờ checkpoint các giai đoạn trước
-C) Cho thấy phần thưởng kết quả không có ích
-D) Bảo đảm mọi miền đều tăng điểm, khỏi cần đánh giá
-E: Học giai đoạn sau dễ làm mòn giai đoạn trước, nên họ nhờ chính các checkpoint cũ dạy lại. Có phục hồi được thật hay không thì vẫn phải đo từng kỹ năng.
+Q: Bước chưng cất cuối của GLM-5 (§3.5) được thêm vào để làm gì?
+A) Thay các giai đoạn RL trước đó bằng dữ liệu có nhãn sẵn
+*B) Lấy lại kỹ năng đã mòn nhờ checkpoint các giai đoạn trước
+C) Gộp kỹ năng của các teacher chuyên sâu đến từ nguồn ngoài
+D) Giữ student ở gần mô hình tham chiếu như một khoản phạt KL
+>A) Bước này không thay các giai đoạn RL mà chạy sau chúng. Student vẫn tự sinh câu trả lời, và teacher chấm từng token.
+>C) Đó là mục tiêu của MiMo. Teacher của GLM-5 là chính checkpoint cuối của các giai đoạn RL trước, không phải mô hình bên ngoài.
+>D) Khoản phạt KL để giữ gần là thứ §3.2 bỏ đi. Ở §3.5, log tỉ số xác suất dùng để kéo student về phía teacher.
+E: Ba giai đoạn RL nối tiếp nhau, học cái sau dễ làm mòn cái trước, nên GLM-5 nhờ chính các checkpoint cũ dạy lại. Có phục hồi được thật hay không thì vẫn phải đo từng kỹ năng trước và sau.
+S: 7.4
 
-Q: Eq. 9 của MiMo chỉ viết chữ $\alpha$. Bạn muốn làm lại thí nghiệm thì nên làm gì?
-A) Đặt $\alpha=1$ và coi đó là cấu hình của bài báo
-B) Lấy $G=32$ của GLM điền sang cho MiMo
+Q: Eq. 9 của MiMo chỉ viết chữ $\alpha$. Bạn muốn làm lại thí nghiệm thì nên làm gì với hệ số này?
+A) Đặt $\alpha=1$ và ghi đó là cấu hình của bài báo
+B) Mượn $\alpha$ của một bài khác dùng cùng công thức
 *C) Tìm $\alpha$ và cách chuẩn hóa, thiếu thì ghi "chưa rõ"
-D) Bỏ mặt nạ, vì công thức chỉ là phép cộng
-E: Cùng một $\alpha$ có tác dụng khác nhau khi thang của phần thưởng hay cách chuẩn hóa thay đổi. Điền bừa một con số thì bạn đang làm một thí nghiệm khác.
+D) Dùng $\alpha\approx1{,}386$, ngưỡng tính tay trong bài này
+>A) Bài báo không cho giá trị này. Ghi $\alpha=1$ là cấu hình của bài báo là trộn điều bạn đoán vào điều tác giả công bố.
+>B) Cùng một $\alpha$ có tác dụng khác khi phần thưởng đổi thang hay được chuẩn hóa khác. Con số của bài khác không mang sang được.
+>D) $1{,}386$ là ngưỡng của một ví dụ với số tự đặt: student, teacher và phần thưởng đều do ta chọn. Nó không phải cấu hình của MiMo.
+E: Phần §4.4 mà ta đọc không cho $\alpha$ hay cách chuẩn hóa hai số hạng. Cùng một $\alpha$ có tác dụng khác nhau khi thang phần thưởng hay cách chuẩn hóa đổi, nên điền bừa một con số là làm một thí nghiệm khác. Hãy ghi "chưa rõ" kèm phương án bạn định thử.
+S: 7.7
 
 Q: Nhãn Self trong Table 7 cho bạn biết chắc điều gì về lịch cập nhật của teacher này?
-A) Nó là trung bình trượt (EMA) của student
-B) Nó luôn là bản student ban đầu
-C) Nó là một teacher từ bên ngoài
-*D) Chưa biết gì về lịch cập nhật cả
-E: Bản chụp ban đầu, bản chụp mới nhất, EMA hay chính student hiện tại đều có thể gọi là Self, và chúng có tác dụng rất khác nhau.
+A) Nó là trung bình trượt (EMA) của student theo thời gian
+B) Nó là bản chụp student lúc bắt đầu, đóng băng suốt
+C) Nó luôn trùng với student hiện tại ở mỗi bước học
+*D) Chưa biết gì; phải tìm trong công thức huấn luyện
+>A) EMA là một khả năng, nhưng nhãn Self không nói vậy. Phần ta đọc cũng chưa ghi có lấy trung bình trượt hay không.
+>B) Bản chụp ban đầu là một khả năng hợp lý, nhưng chữ Self không cho biết bản chụp được lấy lúc nào.
+>C) Nhãn không nói như vậy. Hơn nữa, teacher luôn trùng student hiện tại thì chẳng neo được gì.
+E: Bản chụp ban đầu, bản chụp mới nhất, EMA hay chính student hiện tại đều có thể gọi là Self, và tác dụng của chúng rất khác nhau. Nhãn chỉ nói một checkpoint của student đứng đầu ở dòng ấy.
+S: 7.1
 
-Q: MiMo thêm gì vào tín hiệu chưng cất, và thêm bằng cách nào?
-A) Không thêm gì
-*B) Cộng thêm tín hiệu từ ORM, nhân với $\alpha$
-C) Nhân đôi số teacher chấm mỗi token rồi lấy trung bình
-D) Bỏ reverse KL, chỉ giữ phần thưởng
-E: Eq. 9 là phép cộng $\hat A=\hat A^{\text{OPD}}+\alpha\hat A^{\text{ORM}}$. Nó cho student một nguồn thông tin ngoài teacher, nhưng cũng mang theo sai sót của mô hình chấm.
+Q: Trong giai đoạn gộp, MiMo kết hợp tín hiệu từ teacher với gì, và bằng phép nào?
+A) Với các teacher khác, lấy trung bình xác suất ở mỗi token
+*B) Với tín hiệu kết quả từ ORM, cộng vào sau khi nhân $\alpha$
+C) Với mô hình tham chiếu, để dựng lại một phân phối đích mới
+D) Với điểm ORM của cả câu, nhân thẳng vào tín hiệu teacher
+>A) MiMo định tuyến cứng: mỗi prompt chỉ một teacher chấm, chọn theo miền của prompt. Không có phép lấy trung bình giữa các teacher.
+>C) Dựng đích mới từ teacher và mô hình tham chiếu là một ý khác, MR6 bàn tới. Eq. 9 giữ nguyên tín hiệu teacher và cộng thêm.
+>D) Eq. 9 là phép cộng, không phải phép nhân. Nhân thì một câu được 0 điểm sẽ xóa luôn tín hiệu của teacher.
+E: Eq. 9 viết $\hat A=\hat A^{\text{OPD}}+\alpha\hat A^{\text{ORM}}$. Phép cộng cho student một nguồn thông tin ngoài teacher, nhưng cũng mang theo sai sót của mô hình chấm.
+S: 7.2
 
 Q: Vì sao teacher có điểm benchmark cao nhất chưa chắc là teacher dạy tốt nhất?
-A) Vì teacher giỏi thường trả lời quá ngắn
-*B) Vì khi dạy, nó phải chấm câu do student viết
-C) Vì chạy teacher giỏi tốn nhiều GPU hơn
-D) Vì điểm benchmark luôn sai, không dùng được
-E: Benchmark đo teacher tự làm bài. Khi chưng cất, teacher phải cho xác suất hữu ích trên những đoạn dở dang của student. Muốn biết ai dạy tốt thì phải cho dạy thử với cùng student và cùng ngân sách.
+A) Vì teacher điểm cao tốn nhiều GPU hơn khi chấm từng token
+*B) Vì khi dạy, nó phải chấm những câu do student viết ra
+C) Vì student sau chưng cất đã vượt teacher ở 8/12 dòng
+D) Vì teacher điểm cao thường cho phân phối quá nhọn
+>A) Chi phí là chuyện khác. Câu hỏi là teacher có giúp student học tốt không, và điểm tự làm bài không trả lời được điều đó.
+>C) Student vượt teacher cho biết kết quả cuối, không cho biết teacher nào đã giúp. Table 7 không thử thay từng teacher.
+>D) Phân phối nhọn hay không là một giả thuyết chưa được kiểm. Lý do chắc chắn hơn là việc dạy khác việc tự làm bài.
+E: Benchmark đo teacher tự làm bài. Khi chưng cất, teacher phải cho xác suất hữu ích trên những đoạn dở dang của student. Muốn biết ai dạy tốt thì giữ nguyên student, dữ liệu, loss và ngân sách, rồi chỉ đổi teacher.
+S: 7.3
 
-Q: Vì sao bước chưng cất của GLM-5 chạy được với $G=1$?
+Q: Vì sao bước chưng cất của GLM-5 chạy được với nhóm $G=1$, còn GRPO thì không?
 *A) Teacher đã cho sẵn một mốc để so ở từng token
-B) Vì độ lệch chuẩn của nhóm một câu luôn bằng 1
-C) Vì cả quá trình huấn luyện GLM không dùng phần thưởng
-D) Vì kích thước nhóm không ảnh hưởng tới cách ước lượng nào
-E: GRPO lấy phần thưởng trừ trung bình nhóm nên một câu thì hiệu bằng 0. Chưng cất lấy log xác suất teacher trừ log xác suất student, có ngay tín hiệu từ một câu duy nhất.
+B) Độ lệch chuẩn của nhóm một câu được quy ước là 1
+C) Một critic làm baseline thay cho trung bình nhóm
+D) Batch 1024 bù lại cho việc mỗi nhóm có một câu
+>B) Không có quy ước nào như vậy. Với một câu, hiệu so với trung bình nhóm đã bằng 0, nên chia cho gì cũng vẫn bằng 0.
+>C) Hệ số cập nhật ở bước này là log tỉ số xác suất teacher trên student. Nó không cần critic hay baseline nào.
+>D) Batch lớn chỉ gom nhiều prompt. Trong mỗi nhóm một câu, phần thưởng trừ trung bình nhóm vẫn bằng 0, nên batch không cứu được GRPO.
+E: GRPO lấy phần thưởng trừ trung bình nhóm, nên nhóm một câu cho hiệu bằng 0. Chưng cất lấy log xác suất teacher trừ log xác suất student ở từng token, nên một câu duy nhất vẫn có tín hiệu.
+S: 7.11
 [[/]]

@@ -140,44 +140,67 @@ Một số báo cáo thêm một phần phạt trên từng token để huấn l
 .qs
 Q: $b(A)=0{,}5$, $o(A)=0{,}6$, $p_\theta(A)=0{,}66$. Hai tỉ số $k$ và $r$ bằng bao nhiêu?
 A) $1{,}1$ và $1{,}2$
-B) $1{,}32$ và $1$
+B) $0{,}83$ và $0{,}91$
 *C) $1{,}2$ và $1{,}1$
 D) $1$ và $1{,}32$
-E: $k=o/b=0{,}6/0{,}5=1{,}2$ và $r=p_\theta/o=0{,}66/0{,}6=1{,}1$. Tích $1{,}32$ là tỉ số đi thẳng từ $b$ tới $p_\theta$.
+>A) Bạn đã đảo hai tỉ số. $k$ là chặng từ $b$ tới $o$, tức $0{,}6/0{,}5$; còn $r$ là chặng từ $o$ tới $p_\theta$.
+>B) Bạn đã chia ngược, lấy mẫu số làm tử. $k=o/b$ và $r=p_\theta/o$, ở đây cả hai đều lớn hơn 1.
+>D) Bạn đã coi $b=o$ như trong vòng PPO đơn giản. Ở đây $b(A)=0{,}5$ còn $o(A)=0{,}6$, nên $k$ khác 1.
+E: $k=o/b=0{,}6/0{,}5=1{,}2$ và $r=p_\theta/o=0{,}66/0{,}6=1{,}1$. Tích $1{,}32$ là tỉ số đi thẳng từ $b$ tới $p_\theta$, và mốc $o$ triệt tiêu khi nhân hai chặng.
+S: TM1.1
 
 Q: $k=1{,}2$, $r=1{,}1$, $A=1$, trần của clip là $1{,}2$. Cắt $r$ rồi nhân $k$, so với cắt thẳng tích $kr$, cho hai kết quả nào?
 *A) $1{,}32$ và $1{,}2$
 B) $1{,}2$ và $1{,}32$
-C) $1{,}1$ và $1{,}1$
-D) Hai kết quả luôn bằng nhau
-E: $r=1{,}1$ chưa chạm trần nên giữ nguyên, nhân $k$ được $1{,}32$. Tích $1{,}32$ thì đã vượt trần, nên bị cắt về $1{,}2$. Thứ tự của phép nhân và phép cắt làm kết quả khác nhau.
+C) $1{,}1$ và $1{,}2$
+D) $1{,}2$ và $1{,}2$
+>B) Bạn đã đổi chỗ hai cách. Cắt $r$ trước thì $r=1{,}1$ còn trong khoảng, nhân $k$ mới ra $1{,}32$.
+>C) Ở cách thứ nhất bạn quên nhân $k$ sau khi cắt $r$. Con số $1{,}1$ mới chỉ là $\operatorname{clip}(r)$.
+>D) Bạn đã cắt thêm một lần sau khi nhân $k$. Ở cách thứ nhất chỉ $r$ bị đem đi cắt, còn $k$ nhân vào sau.
+E: $r=1{,}1$ chưa chạm trần nên giữ nguyên, nhân $k$ được $1{,}32$. Tích $1{,}32$ thì đã vượt trần nên bị cắt về $1{,}2$. Nhánh bị cắt đúng là $k$ nhân $\operatorname{clip}(r)$, không phải $\operatorname{clip}(kr)$.
+S: TM1.1
 
 Q: Ở bước đầu $b(L)=0{,}5$, $o(L)=0{,}75$. Bước hai thì $b$ và $o$ giống nhau, và $f=1$ khi ở nhánh L. Chỉ nhân tỉ số của bước hai, trung bình có thành $0{,}75$ không?
 A) Có, vì bước hai đã được sửa đúng
-*B) Không, nó vẫn là $0{,}5$
-C) Có, nếu dùng cả logit của teacher
-D) Có, nếu tăng $\beta$ đủ lớn
-E: Tỉ số bước hai luôn bằng $1$. Độ lệch nằm ở chỗ $b$ ghé nhánh L ít hơn $o$, nên phải nhân tỉ số của bước đầu.
+*B) Không, trung bình vẫn là $0{,}5$
+C) Có, nếu cộng qua cả từ điển ở bước hai
+D) Có, nếu dùng thêm logit của teacher
+>A) Bước hai được sửa đúng, nhưng ở đó $b$ và $o$ vốn giống nhau nên $k_2=1$. Độ lệch nằm ở bước đầu: $b$ ghé nhánh L ít hơn $o$.
+>C) Cộng cả từ điển bỏ được việc rút token ở bước hai, nhưng tần suất ghé nhánh L vẫn do $b$ quyết định.
+>D) Teacher không dính tới phép đổi từ $b$ sang $o$. Tỉ số với teacher là tín hiệu dạy, không phải phép hiệu chỉnh.
+E: Ở bước hai $k_2=1$ nên $\mathbb E_b[k_2f]=1/2$, trong khi trung bình đúng theo $o$ là $3/4$. Muốn tới đó phải nhân thêm $k_1=1{,}5$ trên nhánh L: $\frac12\times1{,}5=3/4$. Phép sửa ở bước hai đúng, chỉ là nó sửa sai chỗ.
+S: TM1.2
 
 Q: Tại mỗi tiền tố $h_t$, bạn cộng qua cả từ điển để có $f(h_t)$. Muốn đổi trung bình từ $b$ sang $o$ thì nhân gì?
-A) Không cần nhân gì nữa
-B) Tỉ số của token hiện tại
-C) Tỉ số giữa teacher và student
+A) Không cần nhân gì, vì đã cộng cả từ điển
+B) Chỉ tỉ số của token hiện tại $a_t$
+C) Tích tỉ số từ đầu câu tới cả token $t$
 *D) Tích tỉ số của các token trước $t$
-E: Token hiện tại không còn được rút ngẫu nhiên nên không cần sửa. Nhưng tiền tố $h_t$ vẫn do các token trước đó tạo ra theo $b$.
+>A) Cộng cả từ điển chỉ bỏ được lần rút token ở bước $t$. Tiền tố $h_t$ vẫn do $b$ sinh ra.
+>B) Ở bước $t$ bạn đã cộng qua mọi token, không còn token nào được rút để mà sửa. Thứ cần sửa là tiền tố.
+>C) Bước $t$ không còn token nào được rút, nên không có tỉ số nào cho nó. Chỉ các bước trước $t$ mới là mẫu từ $b$.
+E: Token hiện tại không còn được rút ngẫu nhiên nên không cần sửa. Nhưng tiền tố $h_t$ vẫn do các token trước đó tạo ra theo $b$, nên phải nhân tích tỉ số của các bước $1$ tới $t-1$.
+S: TM1.3
 
 Q: Top-k đã cắt bỏ những token chiếm $0{,}1$ xác suất dưới $o$. Đánh trọng số lại các mẫu đã có, ta có khôi phục được phần ấy không?
-*A) Không, vì không mẫu nào chứa chúng
-B) Có, nếu nới khoảng clip
-C) Có, nếu cộng thêm $\epsilon$ vào mẫu số
-D) Có, nếu lưu thêm log-xác suất gốc
-E: Trọng số chỉ khuếch đại những gì đã có. Phải đổi cách lấy mẫu hoặc thu thêm dữ liệu.
+*A) Không, vì không mẫu nào chứa những token ấy
+B) Có, nếu nới rộng khoảng clip của tỉ số
+C) Có, nếu cộng $\epsilon$ vào mẫu số của tỉ số
+D) Có, nếu chia cho xác suất gốc thay vì $b$
+>B) Clip chỉ giới hạn độ lớn của tỉ số trên những mẫu đã có. Token bị top-k cắt chưa từng xuất hiện để mà có tỉ số.
+>C) $\epsilon$ chỉ tránh chia cho 0. Nó không tạo ra mẫu nào của những token chưa từng được rút.
+>D) Chia cho xác suất gốc là dùng sai mẫu số, vì bộ lấy mẫu đã dùng phân phối sau top-k. Dù vậy, các token bị cắt vẫn không có mẫu nào.
+E: Trọng số chỉ khuếch đại những gì đã có trong dữ liệu. $b$ không bao giờ rút các token bị cắt, nên trung bình tỉ số chỉ còn $0{,}9$ và phần $0{,}1$ là thiếu dữ liệu, không phải sai số làm tròn. Phải đổi cách lấy mẫu hoặc thu thêm dữ liệu.
+S: TM1.4
 
-Q: Một câu viết nửa đầu bằng $v_1$, nửa sau bằng $v_2$. Nên ghi $b$ thế nào?
-A) Dùng $v_2$ cho cả câu, vì nó viết xong câu
-B) Dùng mô hình SFT ban đầu làm mốc chung
+Q: Một câu viết nửa đầu bằng $v_1$, nửa sau bằng $v_2$, còn mô hình mới nhất là $v_3$. Nên ghi $b$ thế nào?
+A) Dùng $v_2$ cho cả câu, vì nó viết token cuối
+B) Dùng $v_3$ mới nhất, chấm lại cho cả câu
 *C) Mỗi đoạn dùng đúng phiên bản đã viết nó
-D) Dùng teacher mạnh nhất
-E: Xác suất của câu là tích các xác suất tại từng bước. Mỗi thừa số phải là của mô hình đã thật sự rút token đó.
-
+D) Dùng mốc cũ $o$ của máy huấn luyện làm $b$
+>A) Nửa đầu do $v_1$ rút. Ghi $v_2$ cho cả câu là chia cho một quá trình chưa từng xảy ra.
+>B) Chấm lại bằng $v_3$ cho một con số hữu ích, nhưng không đổi được lịch sử: token vẫn do $v_1$ và $v_2$ viết.
+>D) $o$ là mốc để đo mô hình đã đi xa bao nhiêu. Nó chỉ trùng $b$ khi chính nó đã sinh câu, mà ở đây thì không.
+E: Xác suất của câu dưới $b$ là tích các xác suất có điều kiện, và mỗi thừa số phải là của phiên bản đã thật sự rút token đó. Vì vậy cần lưu ranh giới các đoạn và log-xác suất lúc sinh. Chấm lại bằng phiên bản mới nhất không đổi được việc ai đã viết.
+S: TM1.5
 [[/]]

@@ -1,0 +1,12 @@
+$x_0$ :: Mẫu dữ liệu sạch, ở mức nhiễu 0 :: N4.1
+$t$ :: Mức nhiễu: ở DDPM chạy từ 1 tới $T$, ở flow matching trong bài thì 0 là dữ liệu và 1 là nhiễu :: N4.1
+$\bar\alpha_t$ :: Phần tín hiệu còn lại ở bước $t$: càng nhỏ thì càng nhiều nhiễu :: N4.1
+$\epsilon$ :: Nhiễu Gaussian ta tự tay thêm vào, cũng là đáp án để chấm mạng :: N4.1
+$x_t$ :: Bản đã trộn nhiễu ở mức $t$, thứ duy nhất mạng nhìn thấy cùng với $t$ :: N4.1
+$\epsilon_\theta(x_t,t)$ :: Phần nhiễu mà mạng đoán là đang có trong $x_t$ :: N4.1
+$\beta_t$ :: Lượng nhiễu thêm vào ở riêng bước $t$; $\alpha_t=1-\beta_t$ :: N4.1
+$\sigma_t z$ :: Chút nhiễu mới rắc thêm mỗi bước lấy mẫu, trừ bước cuối :: N4.1
+$\nabla_{x_t}\log p_t(x_t)$ :: Score: hướng mà mật độ của dữ liệu đã nhiễu tăng nhanh nhất, ngược hướng với nhiễu :: N4.2
+$v_\theta(x_t,t)$ :: Vận tốc mà mạng đoán; trong bài này nó hướng từ dữ liệu tới nhiễu, nên lấy mẫu thì đi ngược :: N4.3
+$s$ :: Độ mạnh của guidance: 0 bỏ qua câu lệnh, 1 dùng bình thường, lớn hơn 1 là phóng to :: N4.4
+$\mathbb{E}[\epsilon\mid x_t,t]$ :: Nhiễu trung bình của mọi khả năng cho ra cùng $x_t$, tức lời đoán tốt nhất của mạng :: N4.7

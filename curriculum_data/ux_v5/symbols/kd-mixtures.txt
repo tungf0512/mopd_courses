@@ -1,0 +1,12 @@
+$h$ :: Đoạn đang viết dở mà mọi teacher cùng đọc :: KD3.1
+$q_k$ :: Phân phối token kế tiếp của teacher thứ $k$ :: KD3.1
+$w_k$ :: Trọng số ban đầu của teacher thứ $k$, các trọng số cộng lại bằng 1 :: KD3.1
+$p$ :: Phân phối của student :: KD3.2
+$\bar q$ :: Trung bình cộng của các teacher, đích của việc trộn forward KL :: KD3.2
+$m(v)$ :: Tích có trọng số của các xác suất tại token $v$, chưa chuẩn hóa :: KD3.3
+$Z$ :: Tổng của $m(v)$; bằng 0 khi các teacher không có token chung nào :: KD3.3
+$g$ :: Trung bình nhân đã chuẩn hóa, đích của việc trộn reverse KL :: KD3.3
+$\epsilon$ :: Số nhỏ cộng vào xác suất 0; thêm nó là đã đổi đích :: KD3.4
+$Q_k(h)$ :: Xác suất teacher $k$ tự viết ra cả đoạn $h$, khác $q_k$ của một token :: KD3.5
+$w_k(h)$ :: Trọng số của teacher $k$ sau khi đã đọc $h$ :: KD3.5
+$\lambda_i$ :: Trọng số chung của phần thứ $i$ ở cả hai bên, khi student cũng là một hỗn hợp :: KD3.9

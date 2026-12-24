@@ -143,31 +143,47 @@ Chuyện này rõ nhất ở những lần chạy ngắn. Nếu warmup dài 30 b
 
 [[33 quiz]]
 .qs
-Q: Hai micro-batch có $1$ và $3$ token, gradient trung bình lần lượt là $2$ và $6$. Trung bình theo token của cả batch bằng bao nhiêu?
+Q: Hai micro-batch có $1$ và $3$ token hợp lệ, gradient trung bình lần lượt là $2$ và $6$. Gradient trung bình theo token của cả batch là bao nhiêu?
 A) $4$
-B) $6$
+B) $20$
 *C) $5$
 D) $8$
-E: $(1\cdot2+3\cdot6)/4=5$. Con số $4$ là trung bình của hai trung bình, tức là coi hai phần nặng như nhau dù một phần có gấp ba số token.
+>A) $4$ là trung bình của hai trung bình: bạn đã cho hai phần nặng như nhau, dù phần sau có gấp ba số token.
+>B) $20$ là tổng $1\cdot2+3\cdot6$, mới là tử số. Còn phải chia cho tổng số token hợp lệ $N=4$.
+>D) Bạn đã cộng hai trung bình. Trung bình của từng phần phải nhân với số token của phần đó rồi chia cho tổng số token.
+E: $(1\cdot2+3\cdot6)/4=5$. Con số $4$ là trung bình của hai trung bình, tức coi hai phần nặng như nhau. Chia loss mỗi phần cho số lần gom chỉ cho ra trung bình theo token khi các phần có cùng số token.
+S: OP3.1
 
-Q: Lấy trung bình của $(3,0)$ và $(0,4)$ rồi cắt về norm $1$ thì được gì?
+Q: Hai micro-batch cho $g_1=(3,0)$ và $g_2=(0,4)$, ngưỡng cắt $\tau=1$. Bạn muốn "cắt gradient của cả batch". Kết quả đúng là gì?
 A) $(0{,}5;\,0{,}5)$
-B) $(1,1)$
-C) $(3,4)$
+B) $(1;\,1)$
+C) $(0{,}3;\,0{,}4)$
 *D) $(0{,}6;\,0{,}8)$
-E: Trung bình là $(1{,}5;\,2)$ với norm $2{,}5$, chia cho $2{,}5$ được $(0{,}6;\,0{,}8)$. Đáp án A là khi cắt từng phần rồi mới gộp, một thuật toán khác.
+>A) Bạn đã cắt từng phần rồi mới lấy trung bình. Cắt là phép phi tuyến, nên đổi thứ tự cho ra một thuật toán khác.
+>B) Bạn đã cắt từng phần rồi cộng, chưa chia cho số phần. Cả thứ tự lẫn mẫu số đều lệch.
+>C) Bạn đã cắt tổng $(3,4)$ rồi mới chia 2. Phải chia đúng mẫu số trước, rồi mới cắt.
+E: Gộp và chia đúng mẫu số trước: trung bình là $(1{,}5;\,2)$, norm $2{,}5$, chia cho $2{,}5$ được $(0{,}6;\,0{,}8)$. Cắt từng phần rồi gộp cho $(0{,}5;\,0{,}5)$, khác cả độ dài lẫn hướng.
+S: OP3.3
 
-Q: Loss được nhân $8$. Bạn quên chia lại, cắt gradient ở ngưỡng $1$ rồi mới chia $8$. Tính theo gradient thật thì ngưỡng đang có hiệu lực là bao nhiêu?
+Q: Loss được nhân $S=8$. Bạn quên unscale, cắt gradient ở ngưỡng $1$, rồi mới chia $8$. Tính theo gradient thật, ngưỡng đang có hiệu lực là bao nhiêu?
 *A) $1/8$
 B) $1$
 C) $8$
-D) $64$
-E: Ngưỡng $1$ đang áp lên gradient đã phóng to $8$ lần. Quy về đơn vị gốc, nó chỉ cho phép norm tối đa $1/8$.
+D) $1/64$
+>B) Ngưỡng $1$ được áp lên gradient đang mang hệ số $8$, không phải gradient thật. Chia $8$ sau đó kéo luôn ngưỡng xuống.
+>C) Bạn đã đảo chiều. Gradient bị phóng to nên cắt ở $1$ là cắt chặt hơn, không phải lỏng hơn.
+>D) Bạn đã chia cho $8$ hai lần. Hệ số $S$ chỉ nằm trong gradient một lần, nên ngưỡng chỉ lệch đúng $8$ lần.
+E: Ngưỡng $1$ đang áp lên gradient đã phóng to $8$ lần. Quy về đơn vị gốc, nó chỉ cho phép norm tối đa $1/8$: với $g=(3,4)$ bạn nhận $(0{,}075;\,0{,}1)$ thay vì $(0{,}6;\,0{,}8)$.
+S: OP3.4
 
-Q: DDP lấy trung bình trên $R$ máy. Bạn muốn gradient của tổng loss chia cho tổng số token $N$. Mỗi máy nên backward trên đại lượng nào?
-A) $S_r/N$, trong mọi trường hợp
-*B) $R\cdot S_r/N$, khi phép gộp đúng là lấy trung bình
-C) Trung bình riêng của từng máy là đủ
-D) Trung bình riêng của từng máy, rồi tăng learning rate lên $R$ lần
-E: DDP chia tổng cho $R$, nên nhân trước với $R$ sẽ triệt tiêu phép chia ấy và để lại đúng $\sum_r S_r/N$. Nếu phép gộp là lấy tổng thì không cần nhân bù.
+Q: DDP lấy trung bình gradient trên $R$ rank. Bạn muốn gradient của tổng loss chia cho tổng số token $N$ trên mọi rank. Mỗi rank nên backward trên đại lượng nào?
+A) $S_r/N$, vì đó đúng là phần của rank trong đích
+*B) $R\cdot S_r/N$, để bù phép chia $R$ của DDP
+C) $S_r/N_r$, tức trung bình riêng trên từng rank
+D) $S_r/N_r$, rồi tăng learning rate lên $R$ lần
+>A) Phần đó đúng, nhưng DDP còn chia tổng cho $R$. Kết quả nhỏ hơn đích $R$ lần.
+>C) Đó là trung bình của các trung bình: với hai rank có $1$ và $3$ token, bạn nhận $4$ thay vì $5$.
+>D) Learning rate nhân đều mọi rank, nên không đổi được trọng số giữa chúng. Mẫu số sai vẫn sai.
+E: DDP chia tổng cho $R$, nên nhân trước với $R$ sẽ triệt tiêu phép chia ấy và để lại đúng $\sum_r S_r/N$. Với $R=2$, $N=4$, hai rank góp $1$ và $9$, trung bình là $5$. Cách bù này chỉ đúng khi phép gộp là lấy trung bình.
+S: OP3.5
 [[/]]

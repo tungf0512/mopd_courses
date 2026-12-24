@@ -1,0 +1,9 @@
+$D(p\Vert q)$ :: KL từ $p$ tới $q$: trung bình theo $p$ của $\log p-\log q$. Đổi chỗ $p$ và $q$ là một đại lượng khác :: KL3.1
+$R,\;C$ :: Sự kiện hiếm và sự kiện thường trong ví dụ hai kết quả :: KL3.1
+$r$ :: Tỉ số $q(X)/p(X)$ với $X$ rút từ $p$. Ở bài này không phải phần thưởng :: KL3.2
+$k_1$ :: Ước lượng $-\log r$: không chệch, nhưng từng giá trị có thể âm :: KL3.2
+$k_3$ :: Ước lượng $r-1-\log r$: không bao giờ âm, nhưng chỉ không chệch khi $q$ nằm trọn trong vùng của $p$ :: KL3.2
+$d$ :: Hiệu $\log q-\log p$, để tính $k_3$ bằng $\operatorname{expm1}(d)-d$ cho đỡ mất chữ số :: KL3.2
+$\epsilon$ :: Số nhỏ cộng vào mẫu số cho hết báo lỗi. Nó che cả ba loại số 0 :: KL3.3
+$\beta$ :: Hệ số của phần KL trong loss, hay được chỉnh theo con số KL đo được :: KL3.5
+$n$ :: Số mẫu. Muốn $95\%$ cơ hội gặp token xác suất $0{,}001$ thì cần $n\ge2995$ :: KL3.6

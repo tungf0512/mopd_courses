@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+KD4.8 :: Dành cho bạn vừa viết xong phần chấm điểm và muốn tự kiểm xem nó có lệch ô hay không.
+KD4.9 :: Dành cho bạn đang lưu dữ liệu rollout để hiệu chỉnh off-policy về sau.
+KD4.10 :: Dành cho bạn sắp dùng một teacher Self hoặc EMA và cần biết nó thật sự nói gì.
+KD4.11 :: Dành cho bạn đang ghi chép từ một báo cáo kỹ thuật và muốn tách điều tác giả nói với điều mình đoán.
+KD4.12 :: Dành cho bạn đang thiếu chỗ lưu cả hàng logit của teacher.
+KD4.13 :: Dành cho bạn có teacher chọn theo mảng câu hỏi và mức suy nghĩ.

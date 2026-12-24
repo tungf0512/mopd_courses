@@ -1,0 +1,11 @@
+$h$ :: Một tiền tố; tần suất student ghé nó cũng đổi khi student đổi :: OD1.1
+$a,\ b,\ c$ :: Ba logit của student: ở gốc, sau A, và sau B :: OD1.1
+$\alpha=\sigma(a)$ :: Xác suất student chọn A ở bước đầu :: OD1.1
+$\beta=\sigma(b)$ :: Xác suất chọn X sau A. Ở bài này là xác suất, không phải hệ số phạt :: OD1.1
+$\gamma=\sigma(c)$ :: Xác suất chọn X sau B :: OD1.1
+$D_{\text{root}}$ :: KL ở bước đầu, giữa hai lựa chọn A và B :: OD1.2
+$D_A,\ D_B$ :: KL ở bước hai, bên trong nhánh A và nhánh B :: OD1.2
+$D_{\text{seq}}$ :: KL của cả câu: $D_{\text{root}}+\alpha D_A+(1-\alpha)D_B$ :: OD1.2
+$\ell_t$ :: Log-tỉ số $\log q-\log p$ của token ở bước $t$ :: OD1.4
+$J$ :: Mục tiêu cần tăng, $J=-D_{\text{seq}}$ :: OD1.4
+$\sum_{u\ge t}\ell_u$ :: Reward-to-go: phần thưởng của token $t$, gồm nó và mọi bước sau :: OD1.4

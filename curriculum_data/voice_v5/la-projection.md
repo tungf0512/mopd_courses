@@ -156,7 +156,7 @@ A) $(0,2)$
 *B) $(1,1)$
 C) $(2,0)$
 D) Mọi nghiệm đều dài như nhau
-E: Bình phương độ dài là $2(t-1)^2+2$, nhỏ nhất tại $t=1$. Hai nghiệm ở A và C đều có bình phương độ dài bằng 4.
+E: Bình phương độ dài là $2(t-1)^2+2$, nhỏ nhất tại $t=1$. Hai nghiệm ở ‹A› và ‹C› đều có bình phương độ dài bằng 4.
 
 Q: $Q$ có các cột trực chuẩn nhưng không vuông. $QQ^\top$ là gì?
 A) Luôn là ma trận đơn vị

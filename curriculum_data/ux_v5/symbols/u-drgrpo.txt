@@ -1,0 +1,9 @@
+$o_i$ :: Câu trả lời thứ $i$ trong nhóm. Ở bài IcePop, chữ $o$ lại chỉ mốc cũ :: U1.2
+$|o_i|$ :: Số token của câu trả lời thứ $i$ :: U1.2
+$1/|o_i|$ :: Hệ số theo độ dài: câu càng dài, mỗi token nhận càng ít tín hiệu :: U1.2
+$R_i$ :: Điểm thưởng của câu thứ $i$ :: U1.3
+$\operatorname{mean}(R)$ :: Điểm trung bình của nhóm, có tính cả câu đang xét :: U1.3
+$\operatorname{std}(R)$ :: Độ lệch chuẩn điểm thưởng của nhóm. Nhỏ thì tín hiệu bị phóng to :: U1.3
+$G$ :: Số câu trả lời cho mỗi prompt :: U1.3
+$(G-1)/G$ :: Hệ số thu nhỏ do trung bình nhóm tính cả chính câu đang xét :: U1.3
+$\epsilon$ :: Số nhỏ cộng vào mẫu số để tránh chia cho $0$, cần ghi rõ khi so hai lần chạy :: U1.5

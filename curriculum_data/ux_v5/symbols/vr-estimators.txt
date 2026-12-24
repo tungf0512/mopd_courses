@@ -1,0 +1,10 @@
+$\pi_\theta$ :: Policy đang được cập nhật, với bộ tham số $\theta$ :: VR4.1
+$s(y)$ :: Gradient của log-xác suất câu trả lời $y$, tức $\nabla_\theta\log\pi_\theta(y\mid x)$. Trung bình của nó bằng 0 :: VR4.1
+$b(x)$ :: Mốc so sánh. Chỉ được phụ thuộc đề bài $x$, không phụ thuộc câu đang chấm, và phải ngắt gradient :: VR4.1
+$r_i$ :: Điểm thưởng của câu thứ $i$ trong nhóm, ở đây là 0 hoặc 1. Không phải tỉ số xác suất :: VR4.2
+$G$ :: Số câu trả lời sinh ra cho cùng một đề :: VR4.2
+$\bar r$ :: Điểm trung bình của cả nhóm, có tính cả câu đang chấm :: VR4.2
+$A_i^{\mathrm{LOO}}$ :: Advantage của RLOO: điểm câu $i$ trừ trung bình $G-1$ câu còn lại :: VR4.2
+$G/(G-1)$ :: Hệ số cố định nối RLOO với điểm trừ trung bình nhóm :: VR4.2
+$\epsilon$ :: Số nhỏ cộng vào mẫu số khi chia cho độ lệch chuẩn, để khỏi chia cho 0 :: VR4.3
+$\pi_{\text{old}}$ :: Policy cũ đã sinh ra dữ liệu, dùng ở mẫu số của tỉ số xác suất :: VR4.6

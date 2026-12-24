@@ -151,31 +151,47 @@ Trong lúc xem, hãy dừng ở mỗi mô hình được nhắc tới và hỏi:
 
 [[35 quiz]]
 .qs
-Q: Một nhóm dùng kết quả chạy kiểm thử làm phần thưởng, và cập nhật mô hình bằng PPO có critic. Đây có phải RLVR không?
-*A) Có, vì nguồn phần thưởng và thuật toán cập nhật là hai chuyện riêng
-B) Không, RLVR bắt buộc phải dùng GRPO
-C) Chỉ khi họ bỏ policy tham chiếu
-D) Chỉ khi trước đó họ không làm SFT
-E: Tên RLVR chỉ nói phần thưởng đến từ một bộ kiểm tra. Phần cập nhật dùng PPO, GRPO hay REINFORCE đều được.
+Q: Một nhóm lấy kết quả chạy kiểm thử làm phần thưởng và cập nhật mô hình bằng PPO có critic. Đây có phải RLVR không?
+*A) Có, vì phần thưởng đến từ một bộ kiểm tra chạy được
+B) Có, vì critic của PPO kiểm chứng lại từng phần thưởng
+C) Không, vì RLVR cập nhật bằng GRPO và không có critic
+D) Không, vì kiểm thử vẫn có thể để lọt lời giải sai
+>B) Kết luận đúng nhưng lý do chưa khớp. Critic chỉ đoán xem phần thưởng sẽ được bao nhiêu, nó không chạy kiểm thử và không xác nhận đáp án.
+>C) GRPO hay đi cùng RLVR nên dễ bị coi là một. Đổi GRPO thành PPO chỉ đổi cách cập nhật, còn điểm vẫn do bộ kiểm thử đưa ra.
+>D) Để lọt lời giải sai là chuyện bộ chấm tốt hay dở. Chữ "verifiable" chỉ đòi một quy tắc chấm chạy được, không đòi quy tắc ấy hoàn hảo.
+E: Tên RLVR nói về nguồn chấm điểm, còn PPO, GRPO hay REINFORCE nói về cách cập nhật. Critic chỉ ước lượng giá trị để làm mốc so sánh, nó không kiểm chứng đáp án. Kiểm thử còn sót lỗi thì vẫn là RLVR, chỉ là RLVR với một bộ chấm chưa tốt.
+S: VR1.1
 
 Q: Mô hình chỉ có hai lựa chọn, $p=\sigma(z)$ là xác suất trả lời đúng, đúng được 1 và sai được 0. Tại $p=0{,}2$, $dJ/dz$ bằng bao nhiêu?
 A) $0{,}2$
 B) $0{,}8$
 *C) $0{,}16$
 D) $1$
-E: Ở đây $J=p$, mà đạo hàm của sigmoid là $p(1-p)=0{,}2\times0{,}8=0{,}16$.
+>A) $0{,}2$ là giá trị của $J$ tại điểm này. Đề hỏi $J$ đổi nhanh tới đâu khi nhích $z$.
+>B) $1-p=0{,}8$ là đạo hàm của $\log p$ theo $z$. Với $J=p$, bạn còn phải nhân thêm $p$.
+>D) $dJ/dp=1$ thì đúng, nhưng mô hình chỉnh $z$ chứ không chỉnh thẳng $p$. Còn một đoạn đi qua sigmoid nữa.
+E: Ở đây $J=p$, mà đạo hàm của sigmoid là $p(1-p)=0{,}2\times0{,}8=0{,}16$. Ra $1$ là lấy đạo hàm theo $p$ và quên đoạn từ $z$ tới $p$. Ra $0{,}8$ là đạo hàm của $\log p$, còn thiếu thừa số $p$.
+S: VR1.2
 
-Q: Trong bốn câu trả lời có một câu đúng. Hệ thống có chắc chắn đưa ra câu đúng ấy không?
-A) Có, vì pass@4 đã tính luôn việc chọn
-*B) Chưa chắc, còn tùy cách chọn
-C) Có, nếu tăng nhiệt độ lấy mẫu
-D) Có, nếu bộ chấm luôn cho cùng kết quả
-E: Có lời giải trong tập và nhận ra được nó là hai khả năng khác nhau. Lúc sử dụng thật, bộ chọn thường không có đáp án để đối chiếu.
+Q: Mô hình viết bốn câu trả lời cho một đề, trong đó đúng một câu là đúng. Hệ thống chọn một câu để đưa cho người dùng. Ta nói được gì về câu ấy?
+A) Nó đúng, vì pass@4 của đề này đã bằng $1$
+*B) Nó đúng hay không còn tùy cách hệ thống chọn
+C) Nó đúng với xác suất $1-0{,}8^4=0{,}5904$
+D) Nó sai, vì ba câu sai chiếm đa số khi bỏ phiếu
+>A) pass@4 bằng 1 chỉ báo rằng trong bốn câu có câu đúng. Nó không cho biết hệ thống đã nhặt trúng câu ấy hay chưa.
+>C) Con số ấy là khả năng có ít nhất một câu đúng, tính trước khi viết. Ở đây ta đã biết có đúng một câu đúng, và câu hỏi là ai được chọn.
+>D) Đề không nói hệ thống bỏ phiếu. Mà có bỏ phiếu thì ba câu sai vẫn có thể ra ba đáp số khác nhau, không gộp thành đa số.
+E: Có câu đúng trong tập và nhận ra được câu đúng là hai khả năng khác nhau. pass@4 chỉ nói về khả năng thứ nhất, và $0{,}5904$ cũng vậy. Bỏ phiếu cũng chưa chắc hỏng, vì ba câu sai có thể ra ba đáp số khác nhau.
+S: VR1.5
 
-Q: Một câu trả lời nhận phần thưởng cuối bằng 1. Từ đó ta biết gì về các bước lập luận bên trong?
-A) Mọi bước đều đúng
-B) Phần giải thích phản ánh đúng cách mô hình tính bên trong
-C) Mọi token có công lao như nhau
-*D) Chưa kết luận được điều nào trong ba điều trên
-E: Bộ chấm chỉ nhìn kết quả cuối theo quy tắc của nó. Hai lỗi sai triệt tiêu nhau vẫn cho đáp số đúng, nên muốn nói về từng bước phải kiểm tra riêng từng bước.
+Q: Một lời giải được bộ chấm so đáp số cho điểm 1. Chỉ từ con số ấy, ta biết chắc điều gì?
+A) Các bước lập luận trong lời giải đều hợp lệ
+B) Lời giải viết ra khớp với cách mô hình tính
+C) Token nào cũng góp công tạo nên đáp số
+*D) Đáp số thỏa quy tắc so của bộ chấm
+>A) Bộ chấm này chưa đọc bước nào cả. Hai chỗ sai bù cho nhau vẫn ra đáp số đúng và vẫn được 1 điểm.
+>B) Lời giải viết ra và phép tính bên trong mạng là hai thứ khác nhau. So đáp số không nhìn vào cả hai.
+>C) Mọi token cùng được nhân với $r(x,y)$ là do cách chia điểm. Một câu mào đầu thừa cũng nhận đúng hệ số ấy.
+E: Bộ chấm chỉ nhìn kết quả cuối theo quy tắc của nó. Hai lỗi sai triệt tiêu nhau vẫn cho đáp số đúng, nên muốn nói về từng bước phải kiểm tra riêng từng bước. Mọi token cùng nhận hệ số $r(x,y)$ là do công thức chia đều, chưa phải vì token nào cũng có công.
+S: VR1.4
 [[/]]

@@ -1,0 +1,14 @@
+$\mu_a$ :: Xác suất thắng thật của máy $a$, cố định và không biết trước :: R5.1
+$\mu_*$ :: Xác suất thắng của máy tốt nhất :: R5.1
+$A_t$ :: Máy được chọn ở lượt $t$ :: R5.1
+$\mathcal R_T$ :: Pseudo-regret: cộng $\mu_*-\mu_{A_t}$ qua $T$ lượt, dùng xác suất thật chứ không dùng thắng thua :: R5.1
+$\hat\mu_a$ :: Trung bình quan sát của máy $a$ :: R5.2
+$N_a$ :: Số lần đã kéo máy $a$; khoản thưởng UCB tỉ lệ với $1/\sqrt{N_a}$ :: R5.2
+$c$ :: Mức lạc quan của UCB, do bạn đặt :: R5.2
+$\text{Beta}(\alpha_a,\beta_a)$ :: Niềm tin về $\mu_a$. Ở đây $\alpha_a,\beta_a$ là số đếm thắng và thua, không phải learning rate :: R5.3
+$S,\ F$ :: Số lần thắng và số lần thua quan sát được :: R5.3
+$\tilde\mu_a$ :: Giá trị rút ngẫu nhiên từ niềm tin về máy $a$ trong Thompson sampling :: R5.3
+$\Delta$ :: Khoảng chênh xác suất thắng giữa máy tốt và máy kém :: R5.6
+$\varepsilon$ :: Xác suất chọn bừa của $\varepsilon$-greedy :: R5.6
+$Q_n,\ R_n$ :: Ước lượng sau lượt $n$, và kết quả của lượt $n$ :: R5.7
+$\alpha$ :: Ở R5.7: bước cập nhật cố định. Trọng số của lượt cũ nhân $1-\alpha$ sau mỗi lượt :: R5.7

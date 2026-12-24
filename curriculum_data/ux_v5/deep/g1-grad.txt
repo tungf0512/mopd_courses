@@ -1,0 +1,5 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F3.7 :: Dành cho bạn đang kiểm tra loss của policy bằng sai phân mà hai con số không khớp.
+F3.8 :: Dành cho bạn muốn nghe lại score-function gradient qua video tiếng Anh.
+F3.9 :: Dành cho bạn tự viết baseline theo nhóm và phân vân có nên bỏ chính mẫu đang chấm ra.
+F3.11 :: Dành cho bạn hay gặp chữ "giảm phương sai" trong bài báo và muốn biết mỗi cách phải trả giá gì.

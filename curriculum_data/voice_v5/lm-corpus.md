@@ -113,39 +113,58 @@ Siết ngưỡng cũng có giá của nó. Trang viết bằng phương ngữ, h
 
 [[27 quiz]]
 .qs
-Q: Mỗi lần chọn nguồn A hoặc B với xác suất $1/2$. Tài liệu A có trung bình 100 token được chấm, B có 400. B chiếm bao nhiêu phần token?
-A) 50%
-B) 25%
-C) 20%
-*D) 80%
-E: Cứ một tài liệu A lại có một tài liệu B, nên B góp $400/(100+400)$. Con số 50% là tỉ lệ tài liệu.
+Q: Mỗi lần lấy mẫu, bạn chọn nguồn A với xác suất $0{,}6$ và B với xác suất $0{,}4$. Tài liệu A trung bình có 100 token được chấm, B có 300. B chiếm khoảng bao nhiêu phần số token được chấm?
+A) 40%
+B) 75%
+C) 33%
+*D) 67%
+>A) 40% là tỉ lệ tài liệu của B. Mỗi tài liệu B dài gấp ba tài liệu A, nên phần token của nó lớn hơn nhiều.
+>B) Bạn đã tính $300/(100+300)$ như khi hai nguồn được chọn đều nhau. Ở đây A được chọn thường hơn, nên phải nhân độ dài với xác suất chọn.
+>C) 33% là phần của A, $60/180$. Câu hỏi hỏi phần của B.
+E: Trung bình mỗi lần lấy, A góp $0{,}6\times100=60$ token, B góp $0{,}4\times300=120$ token. Phần của B là $120/180\approx67\%$, dù B chỉ chiếm 40% số tài liệu.
+S: LM1.3
 
-Q: Bạn muốn đo khả năng xử lý những tài liệu thật sự mới. Khi chia tập, cái gì phải nằm cùng một phía?
-*A) Bản gốc và các bản sao gần trùng của nó
-B) Mọi tài liệu có cùng độ dài
-C) Mọi dòng có dấu câu
-D) Các dòng đã được xáo ngẫu nhiên
-E: Nếu bản gốc ở tập huấn luyện còn bản sửa ở tập kiểm tra, mô hình đang được chấm trên thứ nó đã học.
+Q: Bạn muốn điểm trên tập kiểm tra phản ánh khả năng xử lý tài liệu thật sự mới. Trước khi chia tập, bước nào là cần?
+*A) Gom bản gốc với bản gần trùng rồi chia theo nhóm
+B) Xáo kỹ mọi dòng để hai tập có cùng phân phối
+C) Lọc trùng tuyệt đối từng byte là đủ
+D) Chia theo thời gian, lấy bài mới nhất làm tập kiểm tra
+>B) Xáo mọi dòng rồi chia chính là cách đưa bản gốc vào tập huấn luyện và bản sửa vào tập kiểm tra. Mô hình được chấm trên bài nó đã học.
+>C) Lọc trùng tuyệt đối bỏ sót các bản sửa vài chữ. Cần lọc gần trùng, rồi đưa cả nhóm về một phía.
+>D) Chia theo thời gian có giúp, nhưng bài đăng lại, trang sao chép và ngày tháng ghi sai vẫn lọt sang tập kiểm tra.
+E: Gom trước, chia sau: xếp tài liệu gần trùng hoặc cùng gốc vào một nhóm rồi đưa cả nhóm về một phía. Nếu xáo dòng rồi mới chia, bản gốc và bản sửa rơi về hai phía, và điểm kiểm tra đẹp hơn thực tế.
+S: LM1.2
 
-Q: Hai tài liệu ghép chung một chuỗi, và ta đã che loss ở ranh giới. Tài liệu sau còn nhìn thấy tài liệu trước không?
-A) Không, nếu có EOS ngăn giữa
-B) Không, nếu dùng chung tokenizer
-*C) Có, trừ khi ta chặn cả attention
-D) Không, nếu loss được lấy trung bình
-E: Che loss quyết định token nào được chấm. Attention mới quyết định token nào được nhìn thấy.
+Q: Hai tài liệu được ghép chung một chuỗi, và ta đã che loss ở bước chuyển giữa chúng. Khi đoán token của tài liệu sau, mô hình còn nhìn thấy tài liệu trước không?
+A) Không, vì đã có `EOS` ngăn giữa hai bên
+B) Không, vì loss ở ranh giới đã bị che
+*C) Có, trừ khi ta chặn luôn cả attention
+D) Không, vì vị trí đã được đánh lại từ 0
+>A) `EOS` chỉ là một token như mọi token khác. Nhiều đường ống còn cố ý để attention đi qua nó, coi nó như dấu ngăn.
+>B) Che loss chỉ quyết định token nào được chấm. Token nào được nhìn thấy là việc của attention.
+>D) Đặt lại vị trí chỉ đổi số thứ tự của token. Mặt nạ attention vẫn cho tài liệu sau nhìn thấy tài liệu trước.
+E: Che loss quyết định token nào được chấm, còn attention mới quyết định token nào được nhìn thấy. Đích giống hệt lúc đứng riêng nhưng ngữ cảnh đã khác. Muốn tách thật sự, phải chặn attention, đặt lại vị trí và chia loss cho cùng số đích.
+S: LM1.4
 
-Q: Đọc một nguồn cố định nhiều lượt hơn có làm tăng số tài liệu khác nhau không?
-A) Có, tăng theo số lượt đọc
-*B) Không, chỉ tăng mức ảnh hưởng của nguồn ấy
-C) Có, và nội dung cũng đa dạng hơn
-D) Không, và cũng không ảnh hưởng gì tới việc học
-E: Mô hình gặp lại đúng những tài liệu cũ, thường xuyên hơn. Tần suất đổi nên điều nó học cũng đổi, nhưng nội dung mới thì không có.
+Q: Bạn đọc một nguồn nhỏ cố định nhiều lượt hơn trước. Số tài liệu khác nhau mà mô hình được học có tăng không?
+A) Có, số tài liệu khác nhau tăng theo số lượt
+*B) Không, chỉ tăng ảnh hưởng của nguồn ấy
+C) Có, vì mỗi lượt xáo ra một thứ tự mới
+D) Không, và nó không đổi điều mô hình học
+>A) Đọc lại thì gặp lại đúng những tài liệu cũ. Số tài liệu khác nhau vẫn giữ nguyên.
+>C) Thứ tự mới không tạo ra nội dung mới. Mô hình vẫn chỉ thấy những tài liệu ấy, theo một trình tự khác.
+>D) Tần suất gặp đổi thì điều mô hình học cũng đổi: nguồn đọc nhiều lượt có ảnh hưởng lớn hơn. Vì thế báo cáo phải ghi số lượt đọc.
+E: Mô hình gặp lại đúng những tài liệu cũ, thường xuyên hơn. Tần suất đổi nên điều nó học cũng đổi, nhưng không có nội dung mới nào.
+S: LM1.3
 
-Q: Nguồn có 20% trang tốt. Bộ lọc giữ 90% trang tốt và giữ nhầm 20% trang kém. Cách nào tăng precision nhiều nhất?
-A) Giữ được 100% trang tốt
-B) Thu thập thêm trang từ cùng nguồn
-C) Giữ nguyên bộ lọc và xáo lại dữ liệu
-*D) Hạ tỉ lệ giữ nhầm xuống 5%
-E: Hạ giữ nhầm đưa precision lên $0{,}818$, còn vớt hết trang tốt chỉ được $0{,}556$. Trang kém đông hơn nên chặn chúng có lợi hơn.
-
+Q: Nguồn có 25% trang tốt. Bộ lọc giữ được 80% trang tốt và giữ nhầm 10% trang kém. Trong số trang được giữ lại, khoảng bao nhiêu phần là trang tốt?
+A) $0{,}80$
+B) $0{,}89$
+C) $0{,}20$
+*D) $0{,}73$
+>A) $0{,}80$ là phần trang tốt được giữ lại. Câu hỏi đi chiều ngược: trong đống được giữ, bao nhiêu là trang tốt.
+>B) Bạn đã tính $0{,}8/(0{,}8+0{,}1)$, coi trang tốt và trang kém đông như nhau. Trang kém đông gấp ba, nên 10% của chúng vẫn nhiều.
+>C) Bạn đã chia 200 trang tốt được giữ cho cả 1000 trang. Mẫu số phải là số trang được giữ, $200+75$.
+E: Trên 1000 trang: 250 trang tốt, giữ được 200; 750 trang kém, giữ nhầm 75. Precision là $200/275\approx0{,}73$. Trang kém đông gấp ba từ đầu, nên một tỉ lệ giữ nhầm nhỏ vẫn để lọt khá nhiều.
+S: LM1.6
 [[/]]

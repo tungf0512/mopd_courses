@@ -110,45 +110,69 @@ RL cũng có họ hàng với công thức này. Phân phối tỉ lệ với $p
 
 [[29 quiz]]
 .qs
-Q: Với ký hiệu trong bài, $w=1$ cho ta gì?
-A) Không sinh được mẫu nào
-B) Score không điều kiện
-C) Guidance gấp đôi
-*D) Đúng score có điều kiện
-E: Thay vào: $s+1\times(s_c-s)=s_c$.
+Q: Tại một điểm, score không điều kiện là $0{,}2$ và score có điều kiện là $0{,}8$. Theo ký hiệu trong bài, $w=1$ cho score nào?
+A) $0{,}2$
+B) $1{,}4$
+C) $1{,}0$
+*D) $0{,}8$
+>A) Bạn dừng ở score không điều kiện, đó là trường hợp $w=0$. Với $w=1$, phần chênh $0{,}6$ được cộng vào trọn vẹn.
+>B) Bạn đang dùng quy ước của bài gốc, $2\times0{,}8-0{,}2$. Theo ký hiệu ở đây, con số ấy ứng với $w=2$.
+>C) Bạn cộng hai score lại với nhau. Thứ được nhân $w$ rồi cộng vào là hiệu của chúng, $0{,}8-0{,}2$.
+E: $0{,}2+1\times(0{,}8-0{,}2)=0{,}8$, đúng bằng score có điều kiện. Ra $1{,}4$ là do dùng quy ước của bài gốc, nơi $w=1$ đã là đẩy quá tay. Ra $0{,}2$ là tưởng $w=1$ nghĩa là bỏ qua điều kiện, việc đó thuộc về $w=0$.
+S: DF7.2
 
-Q: Bài gốc viết $(1+w)s_c-w\,s$. Mức $w=3$ của họ ứng với $w$ nào ở đây?
+Q: Bài gốc viết $(1+w)\,s(x\mid c)-w\,s(x)$. Mức $w=3$ của họ ứng với $w$ nào ở đây?
 *A) $4$
 B) $3$
-C) $1/3$
-D) $2$
-E: Hệ số trước $s_c$ là $1+3=4$. Hai quy ước lệch nhau đúng 1.
+C) $2$
+D) $-3$
+>B) Nếu hai bên cùng là 3 thì hệ số trước $s(x\mid c)$ phải bằng nhau. Nhưng của họ là $1+3$, còn ở đây chỉ là 3.
+>C) Bạn trừ 1 thay vì cộng 1. Thử với score có điều kiện thuần: bài gốc ghi $w=0$, còn ở đây ghi $w=1$, lớn hơn.
+>D) $-3$ là hệ số đứng trước $s(x)$, số hạng không điều kiện. $w$ ở đây là hệ số đứng trước $s(x\mid c)$.
+E: Ở đây hệ số trước $s(x\mid c)$ chính là $w$, còn của họ là $1+3=4$. Hai quy ước lệch nhau đúng 1. Kiểm lại bằng hệ số trước $s(x)$: ở đây là $1-4=-3$, khớp với $-w$ của họ.
+S: DF7.2
 
-Q: Khi $w$ lớn, mẫu của lớp dương trong lab dồn về đâu?
-A) Về phía lớp kia
-*B) Về phía xa lớp kia, vượt qua tâm lớp
-C) Về giữa hai lớp
-D) Về đúng tâm lớp dương
-E: Trung bình đi từ $0{,}957$ lên $1{,}996$, trong khi tâm lớp ở 1. Mẫu tìm tới nơi dễ phân biệt với lớp kia nhất.
+Q: Đẩy về lớp dương với $w=8$, mẫu trong lab dồn về đâu so với tâm lớp?
+A) Về sát tâm lớp, nơi có mẫu điển hình nhất
+*B) Vượt qua tâm, về phía xa lớp còn lại
+C) Lùi lại phía lớp kia, vì hai lực kéo nhau
+D) Quanh tâm lớp, nhưng trải rộng hơn trước
+>A) Rất nhiều người nghĩ như vậy, nhưng lab đo được khác: tâm lớp ở 1 mà mẫu dồn quanh 2. Mẫu dễ nhận ra nhất không phải là mẫu thường gặp nhất.
+>C) Hiệu $s(x\mid c)-s(x)$ trong ví dụ này luôn chỉ ra xa lớp kia. Nhân nó lên thì mẫu càng rời xa, chứ không lùi lại.
+>D) Mẫu vừa rời tâm vừa co lại, độ lệch chuẩn từ $0{,}510$ còn $0{,}224$. Đó là lý do các ảnh trông na ná nhau.
+E: Trung bình đi từ $0{,}957$ lên $1{,}996$ trong khi tâm lớp ở 1, còn độ lệch chuẩn co từ $0{,}510$ xuống $0{,}224$. Guidance tìm nơi dễ phân biệt với lớp kia nhất, và nơi ấy không phải là chỗ của mẫu điển hình.
+S: DF7.3
 
-Q: Vì sao mẫu có guidance không khớp với phân phối $p(x\mid c)^w\,p(x)^{1-w}$?
-A) Vì hai lớp có cùng độ rộng
-B) Vì mạng score chưa hội tụ
-*C) Vì phép nghiêng và phép cộng nhiễu không đổi chỗ được cho nhau
-D) Vì ODE lúc nào cũng sai
-E: Lab dùng score chính xác mà vẫn lệch xa, nên lỗi không nằm ở mạng.
+Q: Với $w=8$, mẫu trong lab lệch xa phân phối $p(x\mid c)^w\,p(x)^{1-w}$, dù score được tính chính xác. Vì sao?
+A) Vì phân phối ấy không chuẩn hóa được khi $w$ lớn
+B) Vì ODE không thêm nhiễu, dùng DDPM thì sẽ khớp
+*C) Vì nghiêng rồi cộng nhiễu khác cộng nhiễu rồi nghiêng
+D) Vì mạng chỉ được huấn luyện với $w$ bằng 0 hoặc 1
+>A) Lab đã tính được phân phối ấy bằng cộng lưới: trung bình $1{,}087$, độ lệch chuẩn $0{,}434$. Vậy nó chuẩn hóa được, chỉ là mẫu không rơi vào đó.
+>B) Thêm nhiễu lúc lấy mẫu không sửa được thứ tự của hai phép toán. DDPM có guidance cũng không tới được phân phối nghiêng.
+>D) Lab này không có mạng nào, score được tính thẳng từ công thức. Không huấn luyện thì cũng không đổ cho huấn luyện được.
+E: Guidance nghiêng các phân phối đã cộng nhiễu, còn muốn về được phân phối nghiêng thì phải nghiêng dữ liệu gốc trước rồi mới cộng nhiễu. Đổi sang DDPM cũng không cứu được, nó chỉ cho ra một phân phối khác nữa. Trong lab không có mạng nào, nên cũng không thể đổ cho huấn luyện.
+S: DF7.4
 
-Q: Mỗi bước có guidance tốn mấy lần gọi mạng?
-A) 1
-B) Không tốn thêm lần nào
-*C) 2
-D) $w$
-E: Cần cả score có điều kiện lẫn score không điều kiện. Con số $w$ chỉ dùng để nhân, không tốn thêm lần gọi.
+Q: Bộ lấy mẫu đi 20 bước, bước nào cũng bật guidance với $w=8$. Mỗi ảnh cần bao nhiêu lượt tính mạng?
+A) 20 lượt
+B) 160 lượt
+*C) 40 lượt
+D) 180 lượt
+>A) Đó là số lượt khi tắt guidance. Công thức cần cả $s(x\mid c)$ lẫn $s(x)$, nên mỗi bước phải chạy mạng hai lần.
+>B) Bạn nhân 20 bước với $w=8$. $w$ chỉ là một con số trong phép nhân cuối, vặn lên bao nhiêu cũng không tốn thêm lượt nào.
+>D) Bạn lấy $20\times(1+8)$, như thể mỗi đơn vị của $w$ tốn một lượt. Thật ra chỉ cần thêm đúng một lượt không điều kiện ở mỗi bước.
+E: Mỗi bước cần hai dự đoán, có và không có điều kiện, nên là $20\times2=40$. Con số $w$ chỉ đem nhân với hiệu của hai dự đoán, không sinh thêm lượt tính nào. Ra 160 là do nhân số bước với $w$.
+S: DF7.5
 
-Q: Bạn cần so hai mô hình ảnh, một bên dùng $w=2$, bên kia $w=7$. Nên làm gì?
-A) Chỉ so FID của bên $w=7$
-*B) Quét $w$ cho cả hai, rồi so hai đường khớp prompt và đa dạng
-C) Đặt cả hai ở trung bình của hai mức $w$
-D) So điểm khớp prompt ngay
-E: Mức $w$ tốt nhất của mỗi mô hình khác nhau, nên so ở một mức duy nhất rất dễ thiệt cho một bên.
+Q: Bạn cần so hai mô hình ảnh. Một bên đang chạy ở $w=2$, bên kia ở $w=7$. Nên làm gì?
+A) So ngay, vì mỗi bên đang ở mức hợp với mình
+*B) Quét $w$ ở cả hai, rồi so hai đường đánh đổi
+C) Đưa cả hai về cùng $w=4{,}5$ rồi so một lần
+D) So riêng độ khớp prompt, vì đa dạng tùy vào $w$
+>A) Bên $w=7$ có thể khớp prompt hơn chỉ vì đẩy mạnh hơn. So ngay thì bạn không biết mình đang so hai mô hình hay so hai mức $w$.
+>C) Cùng một con số không có nghĩa là cùng một mức đẩy. $4{,}5$ có thể vừa đẹp cho bên này mà quá tay với bên kia.
+>D) Độ khớp prompt cũng tùy vào $w$, và thường tăng theo nó. Chỉ nhìn số này thì bên chạy ở $w=7$ gần như chắc thắng.
+E: Mỗi mô hình có mức tốt nhất riêng, nên phải nhìn cả đường khớp prompt và đa dạng khi $w$ thay đổi. Ép về một mức chung nghe công bằng nhưng có thể thiệt cho một bên. Độ khớp prompt cũng tùy vào $w$, và chỉ nhìn nó thì bên $w$ cao được lợi.
+S: DF7.5
 [[/]]

@@ -13,7 +13,7 @@ for weight_a in [0., .25, .5, .75, 1.]:
     print("weight A, optimum theta, losses:", weight_a, theta, losses(theta))
 
 theta_scaled = (100-1)/(100+1)
-print("equal coefficients after scaling A by100:", theta_scaled, losses(theta_scaled))
+print("equal coefficients after scaling A by 100:", theta_scaled, losses(theta_scaled))
 
 pairs = [(0., 2.), (1.2, 1.2), (2., 0.)]
 for weight_a in [.1, .25, .5, .75, .9]:

@@ -126,38 +126,58 @@ Từ đó có một cách đọc loss rất hữu ích. Thay vì chỉ nhìn tru
 
 [[29 quiz]]
 .qs
-Q: Phân phối $p=(1/2;\,1/4;\,1/4)$ có entropy bao nhiêu?
+Q: Một biến có ba kết quả với xác suất $1/2$, $1/4$ và $1/4$. Trung bình mỗi lần quan sát mang bao nhiêu bit?
 *A) $1{,}5$ bit
-B) $2$ bit
-C) $\ln2$ nat
-D) $0$
-E: Độ bất ngờ là $1$, $2$, $2$ bit. Lấy trung bình theo xác suất được $0{,}5+0{,}5+0{,}5=1{,}5$ bit.
+B) $1{,}67$ bit
+C) $1{,}585$ bit
+D) $5$ bit
+>B) Bạn đã cộng ba độ bất ngờ $1$, $2$, $2$ rồi chia đều cho 3. Entropy lấy trung bình theo xác suất, nên kết quả có xác suất $1/2$ góp nặng hơn.
+>C) $\log_2 3\approx1{,}585$ là entropy của phân phối đều trên ba kết quả. Phân phối này lệch về kết quả đầu nên entropy thấp hơn.
+>D) Bạn đã cộng ba độ bất ngờ $1+2+2$ mà chưa nhân mỗi số với xác suất của kết quả ấy.
+E: Độ bất ngờ là $1$, $2$, $2$ bit. Lấy trung bình theo xác suất được $\tfrac12\cdot1+\tfrac14\cdot2+\tfrac14\cdot2=1{,}5$ bit. Chia đều cho 3 thì kết quả hay gặp nhất bị coi nhẹ như kết quả hiếm.
+S: IT1.2
 
-Q: Bộ mã "0", "10", "11" có tổng Kraft bằng bao nhiêu?
-A) $0{,}5$
-*B) $1$
-C) $1{,}5$
-D) $2$
-E: $2^{-1}+2^{-2}+2^{-2}=1$, tức bộ mã đã dùng hết ngân sách. Số $1{,}5$ là độ dài trung bình, một đại lượng khác.
+Q: Bộ mã "0", "10", "11" có tổng Kraft đúng bằng $1$. Bạn cần thêm kết quả thứ tư mà vẫn giữ mã tiền tố. Làm thế nào?
+A) Thêm từ mã "111", vì nó dài hơn mọi từ mã cũ
+*B) Đổi "11" thành "110", rồi dùng "111" cho kết quả mới
+C) Thêm từ mã "01", vì chưa có từ mã nào trùng với nó
+D) Thêm từ mã "1", vì từ ngắn như vậy vẫn còn bỏ trống
+>A) "11" là phần đầu của "111", nên đọc tới "11" người nhận chưa biết đã hết từ mã hay chưa. Tổng Kraft lúc ấy là $1{,}125$, vượt ngân sách.
+>C) "0" là phần đầu của "01", nên mã không còn là mã tiền tố. Ba từ mã cũ đã tiêu hết ngân sách Kraft.
+>D) "1" là phần đầu của cả "10" lẫn "11". Từ mã càng ngắn càng tốn ngân sách: một mình nó đã chiếm $1/2$.
+E: Tổng Kraft đã bằng $1$, nên muốn thêm kết quả phải lấy bớt chỗ của một từ mã cũ. Tách "11" thành "110" và "111" là chia đôi phần $1/4$ của nó: tổng vẫn là $1/2+1/4+1/8+1/8=1$.
+S: IT1.3
 
-Q: Trên một tập $K$ kết quả, phân phối nào có entropy lớn nhất?
-A) Phân phối dồn hết vào một kết quả
-B) Phân phối nào cũng như nhau
-*C) Phân phối đều, với $H=\log K$
-D) Phân phối có nhiều xác suất bằng $0$ nhất
-E: Vì $D(p\Vert\text{đều})=\log K-H(p)\ge0$, entropy không vượt quá $\log K$ và chỉ chạm tới khi $p$ là phân phối đều.
+Q: Từ điển có 1.000 token, nhưng ở một vị trí, ngữ pháp chỉ cho phép 8 token. Entropy của phân phối ở vị trí ấy lớn nhất là bao nhiêu?
+A) $9{,}97$ bit
+B) $8$ bit
+*C) $3$ bit
+D) $2{,}08$ bit
+>A) $\log_2 1000\approx9{,}97$: bạn đã đếm cả từ điển. Chỉ những kết quả có thể xảy ra mới tính vào $K$.
+>B) 8 là số kết quả $K$, chưa phải entropy. Entropy lớn nhất là $\log_2 K$.
+>D) $\ln 8\approx2{,}08$ là đáp số tính bằng nat. Đổi sang bit thì chia cho $\ln2$, được $3$.
+E: Chỉ 8 token có thể xảy ra nên $H\le\log_2 8=3$ bit, và chạm mức ấy khi 8 token ngang nhau. Các token xác suất $0$ góp $0$, nên từ điển lớn cỡ nào cũng không nâng được cận này.
+S: IT1.2
 
-Q: Bạn tính được $H(p,q)$ rồi nhân với số ký hiệu. Kết quả có luôn bằng kích thước file nén thật không?
-A) Có, vì cross-entropy là độ dài mã
-B) Có, nếu $q$ là một mô hình ngôn ngữ
-C) Có, nếu $p$ đã được chuẩn hóa
-*D) Không, file thật còn chịu làm tròn, chia khối và phần phụ
-E: Cross-entropy là chi phí lý tưởng. Trong bài, cùng dữ liệu ấy, lý tưởng tốn thêm $0{,}085$ bit còn mã cố định $2$ bit tốn thêm $0{,}5$ bit.
+Q: Dữ liệu đến từ $p=(1/2;\,1/4;\,1/4)$. Bạn coi ba kết quả như nhau và ghi mỗi ký hiệu bằng mã cố định $2$ bit. Với 1.000 ký hiệu, file dài hơn mức entropy bao nhiêu bit?
+A) $85$ bit
+B) $415$ bit
+C) $2\,000$ bit
+*D) $500$ bit
+>A) 85 bit là phần tốn thêm theo lý tưởng, $1000\cdot(\log_2 3-1{,}5)$. Mã cố định $2$ bit không đạt được mức lý tưởng ấy.
+>B) Bạn đã so với cross-entropy $\log_2 3$. Đề hỏi so với entropy $1{,}5$ bit, mức sàn khi biết đúng $p$.
+>C) 2.000 bit là độ dài cả file. Đề hỏi phần dài hơn so với mức entropy $1{,}5$ bit mỗi ký hiệu.
+E: Mã cố định tốn $2$ bit mỗi ký hiệu, entropy là $1{,}5$, nên 1.000 ký hiệu tốn thêm $500$ bit. Cross-entropy chỉ báo $85$ bit tốn thêm: đó là chi phí lý tưởng, còn file thật chịu làm tròn từng từ mã.
+S: IT1.5
 
-Q: Ba token đúng được gán xác suất $0{,}9$; $0{,}6$; $0{,}01$. Token nào chiếm phần lớn số bit?
+Q: Mô hình gán cho ba token đúng các xác suất $0{,}9$; $0{,}6$; $0{,}01$. Token nào chiếm phần lớn tổng số bit, và khoảng bao nhiêu?
 *A) Token thứ ba, khoảng $88\%$
-B) Token đầu, vì xác suất cao nhất
-C) Ba token chia đều nhau
-D) Token thứ hai, khoảng $60\%$
-E: Token thứ ba tốn $6{,}64$ trong tổng $7{,}53$ bit. Xác suất càng nhỏ, chi phí càng lớn.
+B) Token thứ ba, khoảng $97\%$
+C) Token đầu tiên, khoảng $60\%$
+D) Token thứ ba, khoảng $66\%$
+>B) Bạn đã lấy $1/p$ làm chi phí. Số bit là $-\log_2 p$, nên token hiếm đắt hơn nhiều nhưng không đắt gấp trăm lần.
+>C) 60% là phần xác suất của token đầu, không phải phần số bit. Xác suất cao thì tốn ít bit.
+>D) Bạn đã lấy $1-p$ làm chi phí. Token xác suất $0{,}01$ tốn $6{,}64$ bit, không phải $0{,}99$.
+E: Ba token tốn $0{,}15$; $0{,}74$ và $6{,}64$ bit, tổng $7{,}53$. Token thứ ba chiếm $6{,}64/7{,}53\approx88\%$. Chi phí tăng khi xác suất giảm, nhưng theo log chứ không theo $1/p$.
+S: IT1.7
 [[/]]

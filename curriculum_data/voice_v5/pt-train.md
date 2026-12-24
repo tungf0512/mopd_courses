@@ -126,24 +126,36 @@ Muốn đi sâu hơn, [BP3](lesson:bp-autograd) phân biệt lá, cách cất gr
 
 [[30 quiz]]
 .qs
-Q: Vì sao trước mỗi bước cập nhật mới phải xóa gradient?
-A) Để learning rate không bị giảm dần
-*B) Vì `backward` cộng thêm vào `.grad`, không xóa thì gradient cũ lẫn vào
-C) Vì optimizer không chạy được khi `.grad` khác `None`
-D) Để giải phóng bộ nhớ của mô hình
-E: PyTorch luôn cộng dồn. Khi cố ý chia một batch thành nhiều micro-batch, bạn giữ gradient lại cho tới lúc `step`, rồi mới xóa.
+Q: Bạn quên `opt.zero_grad()` trong suốt epoch đầu tiên. Tới batch thứ 10, `opt.step()` đọc được gì trong `.grad`?
+A) Riêng gradient của batch thứ 10
+*B) Tổng gradient của cả 10 batch
+C) Trung bình gradient của 10 batch
+D) Riêng gradient của batch đầu tiên
+>A) Để có riêng batch thứ 10 thì phải xóa `.grad` ngay trước đó. `backward` không tự ghi đè số cũ.
+>C) `backward` chỉ cộng, không ai chia cho 10 cả. Muốn có trung bình, bạn phải tự chia loss của mỗi batch.
+>D) Gradient của batch đầu vẫn nằm trong đó, nhưng chín lần `backward` sau đã cộng thêm vào. Không lần nào bị bỏ qua.
+E: Mỗi lần gọi, `backward` cộng thêm vào `.grad` chứ không ghi đè, nên gradient cũ lẫn vào batch mới mà không có báo lỗi nào. PyTorch cũng không tự chia trung bình. Khi cố ý cộng dồn nhiều micro-batch, chính bạn phải chia loss cho đúng mẫu số.
+S: P2.1
 
-Q: `torch.no_grad()` làm gì?
-A) Xóa các gradient đã tính trước đó
-*B) Không ghi đồ thị tính toán, nên tiết kiệm bộ nhớ và thời gian
-C) Tắt Dropout trong lúc đánh giá
-D) Chuyển phép tính sang fp16
-E: Khi chỉ cần dự đoán thì không cần đường đi ngược, nên không cần ghi đồ thị. Tắt Dropout là việc của `eval()`, một công tắc khác.
+Q: Mô hình có Dropout đang ở chế độ `train()`. Khi đánh giá, bạn bật `torch.no_grad()` nhưng quên gọi `model.eval()`. Chuyện gì xảy ra?
+A) Dropout cũng ngừng theo, vì không còn gradient nào để tính
+*B) Dropout vẫn tắt nơ-ron, nên điểm mỗi lần đo một khác
+C) PyTorch vẫn ghi đồ thị, nên bộ nhớ tăng dần theo từng batch
+D) Tham số vẫn bị sửa một chút sau mỗi lần chạy forward
+>A) `no_grad` chỉ tắt việc ghi đồ thị. Dropout làm việc ngay trong lượt tính xuôi, nên nó không cần gradient để hoạt động.
+>C) Đây là chuyện xảy ra khi quên `no_grad`. Trong câu này `no_grad` đã bật, thứ bị quên là `eval`.
+>D) Tham số chỉ đổi khi gọi `opt.step()`. Chạy forward thì không sửa gì, dù đang ở chế độ nào.
+E: `no_grad` chỉ bảo PyTorch đừng ghi đồ thị, nhờ vậy nhẹ và nhanh hơn. Việc Dropout có chạy hay không do `train()` và `eval()` quyết định. Đây là hai công tắc riêng, bật cái này không tự bật cái kia.
+S: P2.5
 
-Q: `model.train()` và `model.eval()` khác nhau ở đâu?
-A) `eval()` tắt việc tính gradient, `train()` bật lại
-*B) Chúng đổi hành vi của các lớp như Dropout và BatchNorm
-C) `eval()` đóng băng tham số để không bị sửa
-D) `train()` tự chạy vòng huấn luyện năm dòng
-E: Hai chế độ này không đụng tới gradient hay tham số. Ở `eval()`, Dropout ngừng tắt nơ-ron, còn BatchNorm dùng các thống kê đã tích lũy.
+Q: Bạn gọi `model.eval()`, không dùng `no_grad`, rồi chạy forward và `loss.backward()`. Các tham số đều có `requires_grad=True`. Kết quả là gì?
+A) Báo lỗi, vì `eval()` đã tắt việc ghi đồ thị
+*B) Gradient vẫn được tính và cộng vào `.grad`
+C) Gradient bằng 0, vì `eval()` đóng băng tham số
+D) Gradient chỉ được tính cho lớp cuối của mạng
+>A) Bạn gán việc của `no_grad` cho `eval()`. Đồ thị vẫn được ghi như thường, nên `backward` chạy bình thường.
+>C) Đóng băng là đặt `requires_grad=False`, mà đề nói mọi tham số vẫn để `True`. `eval()` không đụng tới cờ này.
+>D) Gradient đi ngược theo đồ thị về mọi tham số trên đường. `eval()` không cắt đồ thị ở lớp nào cả.
+E: `eval()` chỉ đổi hành vi của những lớp như Dropout và BatchNorm. Nó không đụng tới đồ thị hay tham số. Muốn PyTorch thôi ghi đồ thị thì phải bật `no_grad`, còn đôi khi bạn cố ý bật `eval` mà vẫn lấy gradient để phân tích mô hình.
+S: P2.5
 [[/]]

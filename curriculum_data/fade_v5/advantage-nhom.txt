@@ -1,0 +1,16 @@
+#: 2.2 | Advantage theo nhóm của GRPO, và vì sao tổng bằng 0
+Một nhóm $G$ câu trả lời cho cùng một prompt có điểm $R_1,\dots,R_G$, không bằng nhau hết. Advantage của câu $i$ là $\hat A_i=(R_i-\mu)/\sigma$, với $\mu$ là trung bình nhóm và $\sigma$ là độ lệch chuẩn tổng thể (chia cho $G$). Ta muốn biết vì sao $\sum_i\hat A_i=0$, rồi tính cho nhóm điểm $0{,}9;\ 0{,}2;\ 0{,}5;\ 0{,}7$.
+1. $\mu=\dfrac1G\sum_{j=1}^{G}R_j,\qquad\sigma=\sqrt{\dfrac1G\sum_{j=1}^{G}(R_j-\mu)^2}$ :: Mốc so sánh là trung bình của chính nhóm. $\sigma>0$ vì các điểm không bằng nhau hết.
+2. $\sum_{i=1}^{G}\hat A_i=\dfrac1\sigma\sum_{i=1}^{G}(R_i-\mu)$ :: Mọi câu trong nhóm dùng chung một $\sigma$, nên đưa $1/\sigma$ ra ngoài tổng được.
+   - $\sum_{i=1}^{G}\hat A_i=\dfrac1\sigma\sum_{i=1}^{G}R_i-\mu$ :: $\mu$ nằm trong tử số của từng $\hat A_i$, nên nó cũng bị chia cho $\sigma$ và bị trừ ở cả $G$ câu, chứ không chỉ một lần.
+   - $\sum_{i=1}^{G}\hat A_i=\dfrac{1}{G\sigma}\sum_{i=1}^{G}(R_i-\mu)$ :: Bạn chia thêm cho $G$ như khi lấy trung bình. Ở đây ta chỉ cộng các advantage lại, không chia gì.
+3. $\sum_{i=1}^{G}(R_i-\mu)=\sum_{i=1}^{G}R_i-G\mu=0$ :: Theo định nghĩa của $\mu$, $\sum_i R_i=G\mu$. Phần trên trung bình bù đúng phần dưới trung bình. $\sigma$ không góp gì vào chuyện tổng bằng 0.
+   - $\sum_{i=1}^{G}(R_i-\mu)=\sum_{i=1}^{G}R_i-\mu=(G-1)\mu$ :: $\mu$ bị trừ ở mỗi câu, tức $G$ lần, không phải một lần. Trừ đủ $G$ lần thì tổng về đúng 0.
+   - $\sum_{i=1}^{G}(R_i-\mu)=\sqrt{\sum_{i=1}^{G}(R_i-\mu)^2}$ :: Bạn nhầm sang căn của tổng bình phương độ lệch, tức $\sqrt{G}\,\sigma$. Không bình phương thì độ lệch dương và âm triệt tiêu nhau.
+4. $\mu=0{,}575,\qquad\sigma=\sqrt{0{,}2675/4}\approx0{,}2586$ :: Độ lệch so với trung bình là $0{,}325;\ -0{,}375;\ -0{,}075;\ 0{,}125$. Bình phương, cộng lại được $0{,}2675$, chia cho $4$.
+   - $\mu=0{,}575,\qquad\sigma=\sqrt{0{,}2675/3}\approx0{,}2986$ :: Bạn chia tổng bình phương $0{,}2675$ cho $G-1=3$. Đề dùng độ lệch chuẩn tổng thể, chia cho $G=4$.
+   - $\mu=0{,}575,\qquad\sigma=0{,}2675/4\approx0{,}0669$ :: Đó là phương sai. Độ lệch chuẩn là căn bậc hai của nó, khoảng $0{,}2586$.
+5. $\hat A\approx(1{,}257;\ -1{,}450;\ -0{,}290;\ 0{,}483)$, tổng bằng 0 :: Lấy từng độ lệch chia cho $\sigma$. Hai câu trên trung bình được khen, hai câu dưới bị chê.
+   - $\hat A\approx(3{,}480;\ 0{,}773;\ 1{,}933;\ 2{,}707)$, tổng khác 0 :: Bạn chia $R_i$ cho $\sigma$ mà quên trừ $\mu$. Khi đó câu nào cũng được khen, kể cả câu chỉ được $0{,}2$ điểm.
+   - $\hat A\approx(-1{,}257;\ 1{,}450;\ 0{,}290;\ -0{,}483)$, tổng bằng 0 :: Dấu bị đảo vì bạn lấy $\mu-R_i$. Câu $0{,}9$ điểm phải được khen, nên advantage của nó phải dương.
+order: 5 4 3 2

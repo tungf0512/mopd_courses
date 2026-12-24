@@ -28,6 +28,9 @@ def open_course(page, course_url):
         "document.querySelectorAll('.nav-item').length === LESSONS.length && "
         "document.getElementById('content').childElementCount > 0"
     )
+    # The published page fetches lessons one chapter at a time. These suites test what happens after that;
+    # test_split_v5.py tests the fetching itself.
+    page.evaluate("loadLessons(LESSONS.map(l => l.id)).then(() => CHUNKS_V5 && loadFile(CHUNKS_V5.search)).then(() => 0)")
 
 
 def open_sidebar(page):
@@ -41,6 +44,10 @@ def go_to_lesson(page, lesson_id):
     open_sidebar(page)
     item = page.locator(f'.nav-item[data-id="{lesson_id}"]')
     expect(item).to_have_count(1)
+    # The menu is folded: open the part, then the chapter, the way a reader does.
+    for fold in item.locator('xpath=ancestor::details').all():
+        if fold.get_attribute('open') is None:
+            fold.locator(':scope > summary').click()
     item.click()
     expect(page.locator(".learning-studio")).to_have_attribute("data-lesson", lesson_id)
     if page.locator('.hamb').is_visible():
@@ -50,6 +57,11 @@ def go_to_lesson(page, lesson_id):
 
 def open_details(page, selector):
     details = page.locator(selector)
+    details.wait_for(state='attached')  # after a reload the page may still be starting
+    outer = details.locator('xpath=ancestor::details')
+    for fold in outer.all():
+        if fold.get_attribute('open') is None:
+            fold.locator(':scope > summary').click()
     if details.get_attribute("open") is None:
         details.locator(":scope > summary").click()
     return details

@@ -206,7 +206,7 @@ A) $z$ phải chính là phần thưởng của câu đang chấm
 *B) Khi đã biết $h$, $z$ độc lập với token đang được chọn
 C) $z$ phải là các token phía sau của câu đang chấm
 D) $z$ phải ngắn hơn phần lịch sử $h$
-E: Khi đó $z$ đứng yên lúc ta lấy trung bình theo $y$, nên $\mathbb{E}[b(h,z)\cdot\text{score}\mid h]=\mathbb{E}_z\big[b\cdot\mathbb{E}_y[\text{score}\mid h]\big]=0$. Phương án A và C là hai ví dụ điển hình của thông tin không hợp lệ.
+E: Khi đó $z$ đứng yên lúc ta lấy trung bình theo $y$, nên $\mathbb{E}[b(h,z)\cdot\text{score}\mid h]=\mathbb{E}_z\big[b\cdot\mathbb{E}_y[\text{score}\mid h]\big]=0$. Phương án ‹A› và ‹C› là hai ví dụ điển hình của thông tin không hợp lệ.
 
 Q: Trong bài tập, baseline nhìn chính token đang xét gây ra chuyện gì?
 A) Gradient trung bình vẫn đúng, chỉ nhiễu hơn

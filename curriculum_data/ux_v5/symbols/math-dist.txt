@@ -1,0 +1,10 @@
+$n$ :: Số phép thử độc lập trong Binomial, ví dụ số lần hỏi mô hình :: M1.1
+$p$ :: Xác suất thành công của một phép thử; ở M1.5 nó thành đại lượng chưa biết có phân phối riêng :: M1.1
+$X_i$ :: Biến 0/1 của phép thử thứ $i$; $X$ là tổng của chúng :: M1.1
+$\lambda$ :: Số sự kiện trung bình $np$ của Poisson; với Exponential là nhịp đến, trung bình chờ $1/\lambda$ :: M1.2
+$m$ :: Thời gian đã chờ trong công thức không nhớ :: M1.3
+$k$ :: Trong pass@k: số lần thử. Trong $\binom{n}{k}$: số lần thành công :: M1.4
+$G$ :: Số lần thử một prompt, ví dụ $G=8$ :: M1.5
+$\text{Beta}(a,b)$ :: Phân phối tiên nghiệm của tỉ lệ đúng; $a$ như số lần đúng giả định, $b$ như số lần sai giả định :: M1.5
+$c$ :: Số câu đúng quan sát được trong $n$ lần thử :: M1.5
+$\text{Dirichlet}$ :: Phân phối của cả một bộ xác suất cộng lại bằng 1, liên hợp với Categorical :: M1.6

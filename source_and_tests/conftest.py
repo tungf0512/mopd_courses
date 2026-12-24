@@ -11,11 +11,11 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from browser_helpers import configure_context, open_course
-from course_paths import REPO_ROOT, V5_HTML
+from course_paths import REPO_ROOT, V5_SINGLE
 
 
 def pytest_addoption(parser):
-    parser.addoption("--course-html", default=str(V5_HTML), help="v5 HTML to test")
+    parser.addoption("--course-html", default=str(V5_SINGLE), help="v5 HTML to test")
     parser.addoption(
         "--artifacts-dir", default=str(REPO_ROOT / "test-results/v5"),
         help="Screenshots and traces",
@@ -24,6 +24,18 @@ def pytest_addoption(parser):
         "--live-assets", action="store_true",
         help="Allow real CDN assets; otherwise only local requests are allowed",
     )
+    parser.addoption(
+        "--no-traces", action="store_true",
+        help="Faster: a failed test leaves a screenshot but no Playwright trace",
+    )
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "sure: keep the 'how sure are you?' step that tests otherwise switch off")
+
+
+# Most tests answer with one click; the step that asks how sure the reader is gets its own tests.
+QUICK_ANSWERS = "if (localStorage.getItem('mopd_sure_v5') === null) localStorage.setItem('mopd_sure_v5', '0')"
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -94,7 +106,11 @@ def page(browser, viewport, course_url, pytestconfig, request, artifacts_dir, pa
         viewport=viewport, is_mobile=viewport["width"] < 640, accept_downloads=True,
     )
     configure_context(context, course_url, pytestconfig.getoption("--live-assets"))
-    context.tracing.start(screenshots=True, snapshots=True, sources=True)
+    if not request.node.get_closest_marker("sure"):
+        context.add_init_script(QUICK_ANSWERS)
+    tracing = not pytestconfig.getoption("--no-traces")
+    if tracing:
+        context.tracing.start(screenshots=True, snapshots=True, sources=True)
     page = context.new_page()
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     try:
@@ -106,9 +122,9 @@ def page(browser, viewport, course_url, pytestconfig, request, artifacts_dir, pa
         try:
             if failed and not page.is_closed():
                 page.screenshot(path=str(artifacts_dir / f"{name}.png"), full_page=True)
-            if failed:
+            if failed and tracing:
                 context.tracing.stop(path=str(artifacts_dir / f"{name}.zip"))
-            else:
+            elif tracing:
                 context.tracing.stop()
         finally:
             context.close()

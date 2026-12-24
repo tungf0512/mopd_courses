@@ -163,7 +163,7 @@ A) Mọi phép so đều cho kết quả "không khác biệt"
 *B) Khoảng $64{,}2\%$ khả năng có ít nhất một lần báo nhầm
 C) Đúng một benchmark báo nhầm, vì $20\times5\%=1$
 D) Mọi benchmark đều cho khác biệt có ý nghĩa
-E: Xác suất ấy là $1-0{,}95^{20}\approx64{,}2\%$. Con số 1 ở lựa chọn C chỉ là số lần báo nhầm trung bình. Bonferroni, tức dùng $5\%/20$ cho mỗi phép, giữ xác suất báo nhầm của cả nhóm dưới $5\%$.
+E: Xác suất ấy là $1-0{,}95^{20}\approx64{,}2\%$. Con số 1 ở lựa chọn ‹C› chỉ là số lần báo nhầm trung bình. Bonferroni, tức dùng $5\%/20$ cho mỗi phép, giữ xác suất báo nhầm của cả nhóm dưới $5\%$.
 
 Q: Chebyshev được suy ra từ Markov bằng cách nào?
 A) Hai kết quả này không liên quan

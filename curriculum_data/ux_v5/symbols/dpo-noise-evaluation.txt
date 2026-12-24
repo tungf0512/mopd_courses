@@ -1,0 +1,13 @@
+$z$ :: Nhãn của một lần chấm: $1$ nếu chọn $A$, $0$ nếu chọn $B$, với thứ tự $A$, $B$ giữ cố định :: DP5.1
+$m$ :: Margin của DPO theo chiều $A$ trừ $B$: $\beta$ nhân hiệu log-ratio, nên đã gồm $\beta$ :: DP5.1
+$m^*$ :: Margin tối ưu khi cặp có phiếu trái chiều: log của tỉ số $t/(1-t)$ :: DP5.2
+$t$ :: Tỉ lệ phiếu chọn $A$ của một cặp, cũng là đích của nhãn mềm :: DP5.2
+$\beta$ :: Hệ số nhiệt của DPO; cùng margin, $\beta$ khác thì xác suất sinh câu khác :: DP5.2
+$q$ :: Mô hình tham chiếu, điểm xuất phát; $q_A/q_B$ là tỉ lệ ban đầu của hai câu :: DP5.2
+$\pi_A/\pi_B$ :: Tỉ số xác suất policy sinh ra $A$ và $B$, khác với tỉ lệ phiếu $t$ :: DP5.2
+$n$ :: Số phiếu độc lập của một cặp, dùng làm trọng số khi gộp thành một dòng :: DP5.3
+$\varepsilon$ :: Ở DP5.3 là mức làm mềm nhãn do bạn chọn; ở DP5.4 là xác suất bấm nhầm của người chấm :: DP5.4
+$p$ :: Tỉ lệ thích $A$ thật, trước khi bị bấm nhầm :: DP5.4
+$p_{\text{obs}}$ :: Tỉ lệ chọn $A$ quan sát được: $\varepsilon+(1-2\varepsilon)p$ :: DP5.4
+$L_+$ :: Loss khi $A$ thắng: $\operatorname{softplus}(-m)$ :: DP5.4
+$L_-$ :: Loss khi $B$ thắng: $\operatorname{softplus}(m)$; công thức sửa nhiễu trừ bớt một phần của nó :: DP5.4

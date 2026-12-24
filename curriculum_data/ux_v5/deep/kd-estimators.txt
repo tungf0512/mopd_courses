@@ -1,0 +1,6 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+KD2.7 :: Dành cho bạn thích nghe giảng bằng tiếng Anh và muốn biết tác giả đã đính chính chỗ nào về KL lấy mẫu.
+KD2.8 :: Dành cho bạn định bù gradient nhiễu bằng cách lấy thêm mẫu tại mỗi vị trí.
+KD2.9 :: Dành cho bạn đang cắt top-k và muốn biết phần đuôi bị gom lại mất bao nhiêu thông tin.
+KD2.10 :: Dành cho bạn cần tính KL trên cả bộ từ vựng mà bộ nhớ GPU không đủ.
+KD2.11 :: Dành cho bạn đang cắt log-tỉ số ở một ngưỡng và muốn biết gradient lệch đi thế nào.

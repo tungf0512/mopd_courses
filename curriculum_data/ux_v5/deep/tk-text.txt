@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+TK1.8 :: Dành cho bạn sắp soi một tokenizer thật và cần danh sách những thứ phải ghi lại.

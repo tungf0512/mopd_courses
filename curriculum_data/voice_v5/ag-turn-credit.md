@@ -106,46 +106,70 @@ Chọn xong, hãy thử trên một môi trường nhỏ mà bạn biết trư�
 
 [[30 quiz]]
 .qs
-Q: Trong bốn quỹ đạo của bài, quỹ đạo mở đúng file nhưng sửa sai nhận advantage GRPO nào?
-A) $+0{,}58$ rồi $-0{,}58$
+Q: Lần chạy 2 mở đúng file rồi sửa sai. Theo GRPO trong bài, hai bước của nó nhận advantage nào?
+A) $+1{,}73$ cho cả hai bước
 *B) $-0{,}58$ cho cả hai bước
-C) $+1{,}73$ cho cả hai bước
-D) 0 cho cả hai bước
-E: GRPO chỉ có một con số cho cả quỹ đạo, nên bước tốt và bước hỏng nhận như nhau.
+C) $+0{,}225$ rồi $-0{,}5$
+D) $-0{,}58$ rồi $-1$
+>A) $+1{,}73$ thuộc về lần 1, lần duy nhất có điểm. Lần 2 mở đúng file nhưng kết quả cuối vẫn là 0.
+>C) Đây là $\delta$ khi có critic, mỗi bước một số riêng. GRPO chỉ nhìn điểm cuối của cả lần chạy nên không tách được hai bước.
+>D) Hai số khác nhau cho hai bước là dấu hiệu của cách so theo trạng thái. GRPO gán một số chung cho mọi bước trong quỹ đạo.
+E: GRPO chỉ có một con số cho cả quỹ đạo, nên bước tốt và bước hỏng nhận như nhau; $+1{,}73$ là của lần 1, lần duy nhất được điểm. Cặp $-0{,}58$ rồi $-1$ là phần so theo trạng thái của GiGPO. Cặp $+0{,}225$ rồi $-0{,}5$ là $\delta$ khi dùng critic.
+S: AG5.1
 
-Q: GiGPO gom nhóm theo điều gì?
-*A) Các bước có cùng trạng thái môi trường
-B) Các token có cùng entropy
-C) Các câu có cùng độ dài
-D) Các quỹ đạo có cùng phần thưởng
-E: So hai hành động chỉ công bằng khi chúng xuất phát từ cùng một chỗ.
+Q: GiGPO so bước "sửa đúng" của lần 1 với bước "sửa sai" của lần 2, nhưng không so với bước thứ hai của lần 3 và 4. Vì sao?
+*A) Vì chỉ hai bước ấy bắt đầu từ cùng một trạng thái
+B) Vì chỉ hai bước ấy nằm ở cùng một thứ tự lượt
+C) Vì lần 3 và 4 được 0 điểm nên bị loại khỏi nhóm
+D) Vì hai bước ấy có cùng return sau khi nhân chiết khấu
+>B) Bước thứ hai của lần 3 và 4 cũng nằm ở lượt hai mà vẫn đứng ngoài. Thứ GiGPO đem so khớp là trạng thái ngay trước hành động.
+>C) Lần 2 cũng được 0 điểm mà vẫn ở trong nhóm. Điểm số không quyết định ai được vào nhóm.
+>D) Return của chúng khác nhau: sửa đúng được 1, sửa sai được 0. Chính vì khác nhau, phép so mới cho ra $+1$ và $-1$.
+E: Lần 1 và 2 đang đứng ở chỗ "đúng file", lần 3 và 4 đứng ở chỗ "nhầm file". So hai hành động chỉ công bằng khi xuất phát từ cùng một chỗ. Thứ tự lượt không quyết định: cả bốn bước ấy đều là bước thứ hai.
+S: AG5.2
 
 Q: Cho $V(\text{đúng file})=0{,}5$, $V(\text{gốc})=0{,}225$, $\gamma=0{,}9$ và thưởng tức thời bằng 0. $\delta$ của bước mở đúng file là bao nhiêu?
-A) $+0{,}45$
-B) $-0{,}58$
+A) $+0{,}450$
+B) $+0{,}275$
 *C) $+0{,}225$
-D) $-0{,}5$
-E: $0+0{,}9\times0{,}5-0{,}225=0{,}225$. Kết quả $0{,}45$ là do quên trừ $V(\text{gốc})$.
+D) $-0{,}225$
+>A) Bạn mới tính giá trị của chỗ vừa tới, $0{,}9\times0{,}5$. Công của bước là phần tăng thêm, nên còn phải trừ $V(\text{gốc})$.
+>B) Bạn lấy $0{,}5-0{,}225$, bỏ sót $\gamma$. Chỗ mới tới cách một bước nên giá trị của nó phải nhân với $0{,}9$.
+>D) Độ lớn đúng nhưng dấu ngược: bạn lấy chỗ cũ trừ chỗ mới. Mở đúng file làm tình hình tốt lên nên $\delta$ phải dương.
+E: $0+0{,}9\times0{,}5-0{,}225=0{,}225$. Ra $0{,}450$ là do quên trừ $V(\text{gốc})$, ra $0{,}275$ là do quên chiết khấu. Dấu âm xuất hiện khi lấy chỗ cũ trừ chỗ mới.
+S: AG5.4
 
-Q: Gom nhóm theo trạng thái rồi thì nhiễu nào vẫn còn?
-A) Nhiễu do đề khác nhau
-*B) Nhiễu do các bước phía sau
-C) Nhiễu do điểm xuất phát khác nhau
-D) Không còn nhiễu nào
-E: Return của mẫu vẫn chứa mọi may rủi xảy ra sau bước đang xét. Muốn bỏ nó phải dùng value.
+Q: Đã gom nhóm theo trạng thái mà bước mở đúng file của lần 2 vẫn nhận $-0{,}58$. Lý do là gì?
+A) Nhóm ở trạng thái gốc trộn lẫn nhiều đề khác nhau
+*B) Return của nó vẫn chứa cú sửa sai ở bước sau
+C) Nhóm của nó chỉ có một phần tử nên không so được
+D) Hệ số $\gamma$ trừ điểm các bước ở đầu quỹ đạo
+>A) Cả bốn lần chạy cùng một đề và cùng xuất phát từ trạng thái gốc. Nhóm này không lẫn gì cả.
+>C) Nhóm chỉ có một phần tử thì advantage phải bằng 0. Con số $-0{,}58$ cho thấy bước này có người để so.
+>D) $\gamma$ chỉ làm phần thưởng ở xa nhỏ lại chứ không trừ điểm ai. Return của bước này vốn đã bằng 0, nhân với gì cũng vẫn là 0.
+E: Return tính từ bước ấy tới hết quỹ đạo, nên chuyện xui ở bước sau vẫn đổ lên nó. Nhóm ở trạng thái gốc có đủ bốn bước, cùng một đề. Muốn bỏ loại nhiễu này, ta thay return bằng value của chỗ vừa tới.
+S: AG5.3
 
-Q: Trong kho mã thật, hai agent hiếm khi có cùng trạng thái. Khi đó phần advantage theo bước của GiGPO ra sao?
-A) Lớn hơn hẳn
-B) Luôn âm
-C) Bằng phần thưởng cuối
-*D) Bằng 0 ở hầu hết các bước
-E: Nhóm chỉ có một phần tử thì không có gì để so, nên thuật toán gần như trở về GRPO.
+Q: Trong một kho mã thật, gần như bước nào cũng có trạng thái riêng, không trùng với ai. GiGPO khi đó thế nào?
+A) $A^S$ rất lớn, vì bước nào cũng đứng đầu nhóm mình
+B) $A^S$ bằng $A^E$, nên công được tính thành hai lần
+C) $A^S$ thành một critic cho riêng từng trạng thái
+*D) $A^S$ gần như bằng 0, nên ta quay về GRPO
+>A) Đứng đầu một nhóm chỉ có mình thì chẳng hơn ai. Lấy return trừ trung bình nhóm, tức trừ chính nó, ta được 0.
+>B) $A^E$ so các quỹ đạo với nhau, $A^S$ so các bước cùng trạng thái. Không có ai cùng trạng thái thì $A^S$ không chép lại $A^E$ mà mất hẳn.
+>C) Critic phải học từ nhiều lần chạy mới đoán được giá trị của một trạng thái. GiGPO không học thêm mạng nào, nó chỉ trừ trung bình nhóm.
+E: Nhóm chỉ có một phần tử thì trung bình của nhóm chính là nó, hiệu bằng 0. Chỉ còn $A^E$, tức là advantage của GRPO. Vì vậy nên báo cáo tỉ lệ bước nằm trong nhóm có từ hai hành động khác nhau.
+S: AG5.5
 
-Q: Vì sao ArCHer đặt critic ở mức lượt?
-A) Để không cần phần thưởng
-B) Để mọi lượt dài bằng nhau
-C) Vì token không có xác suất
-*D) Vì tín hiệu chỉ phải lan qua vài chục bước thay vì hàng nghìn
-E: Chuỗi lan truyền ngắn hơn thì critic dễ học hơn. Tầng dưới vẫn lo phần token.
+Q: Một episode có 20 lượt, mỗi lượt 500 token. Đặt critic ở mức lượt thay cho mức token thì critic được lợi gì?
+A) Nó không phải học $V$, vì lượt nào cũng có thưởng
+B) Nó cho mỗi token một giá trị riêng, chính xác hơn
+C) Nó chấm được cả lượt mà không cần phần thưởng cuối
+*D) Nó chỉ phải lan tín hiệu qua 20 bước, thay vì $10\,000$
+>A) Phần thưởng vẫn chỉ đến ở cuối. Chính vì các lượt giữa không có thưởng mà ta mới cần học $V$.
+>B) Critic theo lượt cho mỗi lượt một giá trị, tức là thưa hơn. Muốn mỗi token một giá trị thì phải đặt critic ở mức token.
+>C) Critic học $V$ từ chính phần thưởng cuối. Bỏ phần thưởng ấy đi thì nó không còn gì để học theo.
+E: Phần thưởng cuối phải lan ngược về đầu episode. Đi qua 20 lượt dễ học hơn nhiều so với đi qua $20\times500=10\,000$ token. Phần thưởng thì vẫn chỉ có ở cuối, còn việc chia tới từng token là của tầng dưới.
+S: AG5.4
 
 [[/]]

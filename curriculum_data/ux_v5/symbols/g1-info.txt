@@ -1,0 +1,12 @@
+$p$ :: Phân phối thật hay đích, đứng trước nên trung bình lấy theo nó. Ở F2.7, $p$ là policy đang sinh mẫu :: F2.1
+$q$ :: Phân phối mà mô hình tin. Ở F2.7 nó là mô hình tham chiếu, ở F2.11 lại là teacher :: F2.1
+$H(p)$ :: Entropy: độ bất ngờ trung bình khi biết đúng $p$ :: F2.1
+$H(p,q)$ :: Cross-entropy: độ bất ngờ trung bình khi tin $q$ mà sự thật là $p$ :: F2.1
+$D_{KL}(p\Vert q)$ :: Phần bất ngờ thừa ra vì tin $q$ thay cho $p$ :: F2.1
+$-\log p$ :: Độ bất ngờ của một kết quả: càng hiếm càng lớn :: F2.3
+$\sigma^2$ :: Phương sai của nhiễu Gauss trong nhãn. Giữ cố định thì NLL cho cùng nghiệm với MSE :: F2.5
+$\ell$ :: Hiệu $\log p-\log q$ tại token đã lấy mẫu :: F2.7
+$k_1$ :: Ước lượng KL bằng chính $\ell$: đúng về trung bình, từng mẫu có thể âm :: F2.7
+$k_2$ :: Xấp xỉ $\ell^2/2$, chỉ tốt khi hai phân phối gần nhau :: F2.7
+$k_3$ :: Ước lượng $e^{-\ell}-1+\ell$: không âm ở từng mẫu :: F2.7
+$p_\theta$ :: Student đang học, còn teacher $q$ đứng yên :: F2.11

@@ -110,31 +110,47 @@ Về chuyện ai nhìn thấy ai, [AT2](lesson:at-heads) nối mặt nạ với 
 
 [[31 quiz]]
 .qs
-Q: Ta đánh lại vị trí từ 0 ở ví dụ thứ hai, nhưng attention vẫn dùng mặt nạ tam giác cho cả hàng. Hai ví dụ đã tách nhau chưa?
-A) Rồi, vì vị trí bắt đầu lại từ 0
-B) Rồi, vì đã có EOS ở giữa
-*C) Chưa, cần mặt nạ attention biết ranh giới giữa các ví dụ
-D) Chưa, nhưng chỉ cần che loss ở ranh giới là xong
-E: Mặt nạ tam giác cho phép token sau đọc mọi token trước, kể cả của ví dụ khác. Che loss không gỡ được phần đã lẫn vào biểu diễn.
+Q: Ta đánh lại vị trí từ 0 ở ví dụ thứ hai, nhưng nhân attention vẫn dùng mặt nạ tam giác cho cả hàng. Hai ví dụ đã tách nhau chưa?
+A) Rồi, vì vị trí đánh lại từ 0 đã đánh dấu ranh giới
+B) Rồi, vì token EOS ở giữa đã chặn hai ví dụ ra
+*C) Chưa, vì mặt nạ vẫn cho đọc mọi token phía trước
+D) Chưa, nhưng chỉ cần che loss ở ranh giới là đủ
+>A) Vị trí chỉ là con số đưa vào phần mã hóa vị trí. Nhân attention không đọc ranh giới từ đó thì mặt nạ tam giác vẫn cho B nhìn thấy A.
+>B) EOS là một token như mọi token khác. Mặt nạ tam giác vẫn cho các token sau EOS nhìn ngược qua nó.
+>D) Che loss chỉ bỏ điểm ở đúng chỗ nối. Biểu diễn của các token B đã trộn thông tin của A, nên loss của chúng vẫn bị ảnh hưởng.
+E: Mặt nạ tam giác cho mỗi token đọc mọi token đứng trước trong hàng, kể cả token của ví dụ khác. Phải có mặt nạ biết ranh giới. Che loss ở chỗ nối không gỡ được phần A đã lẫn vào biểu diễn của B.
+S: SF3.2
 
-Q: Hai câu có loss từng token là $[2]$ và $[0,0,0]$. Trung bình theo token và theo ví dụ là bao nhiêu?
-A) 1 và 1
-B) 1 và $0{,}5$
-C) 0 và 1
-*D) $0{,}5$ và 1
-E: Theo token: $2/4=0{,}5$. Theo ví dụ: $(2+0)/2=1$.
+Q: Hai câu nằm chung một hàng ghép, loss từng token là $[2]$ và $[0,0,0]$. Trung bình theo token và trung bình theo ví dụ lần lượt là bao nhiêu?
+A) $0{,}5$ và $0{,}5$
+B) $1$ và $0{,}5$
+C) $0{,}5$ và $2$
+*D) $0{,}5$ và $1$
+>A) Bạn đã coi cả hàng ghép là một ví dụ, nên trung bình theo ví dụ trùng với trung bình theo token. Ở đây có hai ví dụ, mỗi ví dụ một phiếu.
+>B) Bạn đã đảo hai cách. Gom 4 token rồi chia một lần mới là theo token: $2/4$.
+>C) Bạn đã cộng trung bình của hai câu, $2+0$, nhưng quên chia cho số ví dụ $M=2$.
+E: Theo token, ta gom cả 4 token: $2/4=0{,}5$. Theo ví dụ, mỗi câu tính trung bình riêng rồi mới lấy trung bình: $(2+0)/2=1$. Hai số khác nhau vì hai câu có số token được chấm khác nhau.
+S: SF3.4
 
-Q: Hàng ghép `[BOS, A, EOS, BOS, B, EOS]`, hai ví dụ độc lập, chấm nội dung và EOS. Mặt nạ trước khi dịch là gì?
+Q: Hàng ghép `[BOS, A, EOS, BOS, B, EOS]` gồm hai ví dụ độc lập, ta chấm nội dung và EOS. Mặt nạ nhãn trước khi dịch là gì?
 *A) `[0, 1, 1, 0, 1, 1]`
 B) `[1, 1, 1, 1, 1, 1]`
 C) `[0, 0, 0, 1, 1, 1]`
-D) `[0, 0, 1, 0, 0, 1]`
-E: Hai BOS không phải thứ mô hình cần đoán. Đặc biệt, BOS thứ hai mà bị chấm thì mô hình phải học bước nhảy vô nghĩa từ EOS sang ví dụ khác.
+D) `[1, 1, 0, 1, 1]`
+>B) Bạn đã chấm cả hai BOS. BOS không phải thứ mô hình cần đoán, và chấm BOS thứ hai buộc mô hình học bước nhảy từ EOS sang ví dụ khác.
+>C) Đây là số thứ tự ví dụ của từng token. Nó dùng để dựng mặt nạ attention, không cho biết token nào được chấm.
+>D) Đây là mặt nạ sau khi dịch nhãn đi một ô, nên chỉ còn năm số. Đề hỏi mặt nạ gốc, mỗi token một số.
+E: Trong mỗi ví dụ ta chấm nội dung và EOS, bỏ BOS, nên mặt nạ là `[0, 1, 1]` lặp hai lần. Dịch đi một ô mới ra `[1, 1, 0, 1, 1]`, và số 0 ở giữa chặn việc đoán BOS của ví dụ sau.
+S: SF3.3
 
-Q: Muốn cộng dồn nhiều microbatch thành đúng một cập nhật theo trung bình token, cần làm gì?
-A) Lấy trung bình của các trung bình, số token bao nhiêu cũng được
-*B) Chia tổng loss của mỗi phần cho tổng số token được chấm của cả lần cập nhật
-C) Cập nhật tham số sau mỗi phần
-D) Luôn chia thêm cho số bước cộng dồn
-E: Trung bình các trung bình chỉ đúng khi các phần có số token bằng nhau. Cũng cần xem thư viện đã chia sẵn chưa để khỏi chia hai lần.
+Q: Một lần cập nhật gồm hai microbatch: phần đầu có 1 token được chấm, phần sau có 3. Muốn gradient đúng như một batch lớn lấy trung bình theo token, mỗi phần phải chia tổng loss của nó cho gì?
+A) Số token được chấm của phần đó, rồi chia đôi kết quả
+*B) Tổng số token được chấm của cả hai phần, tức là 4
+C) Số token được chấm của phần đó, rồi cập nhật ngay
+D) Tổng số ô của cả hai phần, tính cả các ô độn
+>A) Đó là trung bình các trung bình. Token lẻ loi ở phần đầu được trọng số $1/2$ thay vì $1/4$; cách này chỉ đúng khi hai phần có số token bằng nhau.
+>C) Cập nhật giữa chừng thì phần sau được tính ở bộ trọng số khác, nên không còn là một cập nhật của batch lớn nữa.
+>D) Ô độn không được chấm. Đưa chúng vào mẫu số thì gradient nhỏ đi và trọng số phụ thuộc vào cách độn.
+E: Batch lớn chia tổng loss cho 4 token. Mỗi phần chia tổng của mình cho 4 rồi cộng gradient lại thì ra đúng con số đó. Nếu thư viện đã tự đếm token hộ bạn, đừng chia thêm cho số bước cộng dồn.
+S: SF3.5
 [[/]]

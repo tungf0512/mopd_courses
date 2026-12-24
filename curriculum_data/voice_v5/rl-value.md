@@ -209,52 +209,80 @@ Vì vậy hãy theo dõi riêng ba thứ: sai số của critic, khoảng cách 
 
 [[37 quiz]]
 .qs
-Q: Trong MDP ở R2.5, vì sao $V(s_1)=1+0{,}9\times0{,}9\times5$?
-A) Vì $s_1$ luôn kết thúc
-*B) Nhận 1, rồi với xác suất $0{,}9$ sang $s_2$ có giá trị 5 đã chiết khấu
-C) Vì $\gamma=1$ ở trạng thái này
-D) Vì $V(s_2)=0$ nên chỉ còn phần thưởng
-E: Một số $0{,}9$ là xác suất chuyển, số $0{,}9$ kia là hệ số chiết khấu. Khả năng 10% còn lại kết thúc ngay nên góp thêm 0.
+Q: Lấy MDP ở R2.5 với $\gamma=0{,}9$, nhưng giờ từ $s_1$ chỉ có 50% sang $s_2$, 50% kết thúc. Rời $s_1$ vẫn nhận 1, và $V(s_2)=5$. $V(s_1)$ bằng bao nhiêu?
+A) $3{,}5$
+*B) $3{,}25$
+C) $5{,}5$
+D) $3{,}15$
+>A) Bạn đã cộng $1+0{,}5\times5$ mà chưa nhân $\gamma$. Giá trị của $s_2$ tới sau một bước nên phải chiết khấu.
+>C) $1+0{,}9\times5$ coi như lần nào cũng sang $s_2$. Giờ chỉ một nửa số lần được vậy, nửa kia kết thúc và không nhận thêm gì.
+>D) Bạn đã nhân $0{,}9$ cho cả phần thưởng 1. Phần thưởng này nhận ngay khi rời $s_1$ nên giữ nguyên.
+E: $V(s_1)=1+0{,}9\times(0{,}5\times5)=3{,}25$; nửa còn lại kết thúc ngay nên góp thêm 0. Ra $3{,}5$ là quên chiết khấu, ra $5{,}5$ là quên xác suất chuyển. Ra $3{,}15$ là đã chiết khấu luôn cả phần thưởng nhận ngay.
+S: R2.5
 
 Q: Trong GAE, $\lambda=0$ và $\lambda=1$ ứng với gì khi quỹ đạo đi tới điểm kết thúc thật?
-A) Cả hai đều chỉ nhìn một bước
-*B) $\lambda=0$ là sai số TD một bước; $\lambda=1$ là return thật trừ lời đoán của critic
-C) $\lambda=0$ là return thật; $\lambda=1$ là sai số TD một bước
-D) $\lambda=1$ bỏ qua mọi phần thưởng
-E: Với $\lambda=1$, các lời đoán ở giữa triệt tiêu nhau, chỉ còn return và $V(s_t)$. Nếu chuỗi bị cắt giữa chừng thì còn thêm lời đoán cho phần chưa thấy.
+A) $\lambda=0$ là sai số TD một bước; $\lambda=1$ là return thật, không trừ gì cả
+*B) $\lambda=0$ là sai số TD một bước; $\lambda=1$ là return thật trừ $V(s_t)$
+C) $\lambda=0$ là return thật trừ $V(s_t)$; $\lambda=1$ là sai số TD một bước
+D) $\lambda=0$ là phần thưởng $r_t$; $\lambda=1$ là return thật trừ $V(s_t)$
+>A) Vế đầu đúng. Ở vế sau, số hạng $-V(s_t)$ trong $\delta_t$ không có ai triệt tiêu, nên nó vẫn còn lại làm mốc.
+>C) Bạn đã đảo hai đầu của núm vặn. Thay $\lambda=0$ vào tổng, mọi số hạng có $l\ge1$ biến mất và chỉ còn $\delta_t$.
+>D) Vế sau đúng. Với $\lambda=0$ ta còn cả $\delta_t$, gồm $r_t+\gamma V(s_{t+1})-V(s_t)$, chứ không riêng phần thưởng.
+E: Với $\lambda=0$ chỉ còn $\delta_t$. Với $\lambda=1$, các lời đoán ở giữa triệt tiêu nhau, còn lại return và $V(s_t)$. Critic vì thế vẫn có mặt làm mốc so sánh, kể cả khi $\lambda=1$. Nếu chuỗi bị cắt giữa chừng thì còn phải thêm lời đoán cho phần chưa thấy.
+S: R2.7
 
-Q: $V^{\pi}(s)$ đo cái gì?
-A) Return của một quỹ đạo cụ thể
-*B) Return trung bình khi bắt đầu từ $s$ và theo policy $\pi$
-C) Return cao nhất từng quan sát được từ $s$
-D) Xác suất của hành động tốt nhất tại $s$
-E: Đó là kỳ vọng trên mọi cách câu chuyện có thể diễn ra. Vì tính theo $\pi$, đổi policy thì giá trị cũng đổi.
+Q: Kiện tướng và người mới chơi cùng nhận một thế cờ $s$. Giá trị $V^\pi(s)$ tính cho từng người thì thế nào?
+A) Bằng nhau, vì giá trị là thuộc tính của thế cờ
+*B) Thường khác nhau, vì các nước đi về sau khác nhau
+C) Bằng nhau, vì lấy kỳ vọng đã khử hết khác biệt
+D) Thường khác nhau, vì mỗi người chỉ chơi đúng một ván
+>A) Thế cờ giống nhau, nhưng $V^\pi$ có chữ $\pi$ ở trên. Nó hỏi: người này chơi tiếp từ đây thì trung bình được bao nhiêu?
+>C) Kỳ vọng làm mờ may rủi giữa các ván của cùng một người. Hai người có hai cách đi, nên có hai trung bình khác nhau.
+>D) Kết luận khớp nhưng lý do thì chưa. Dù mỗi người chơi hàng nghìn ván rồi lấy trung bình, hai con số vẫn khác, vì cách đi khác.
+E: $V^\pi(s)$ là return trung bình khi đi tiếp *theo* $\pi$, nên đổi người chơi là đổi giá trị. Lấy kỳ vọng chỉ khử may rủi của từng ván, không khử khác biệt về trình độ. Còn kết quả của đúng một ván là return $G_t$, không phải $V$.
+S: R2.1
 
-Q: Advantage $A(s,a)=Q(s,a)-V(s)$ cho biết điều gì?
-*A) Hành động $a$ tốt hơn hay tệ hơn mức trung bình tại $s$ bao nhiêu
-B) Tổng phần thưởng của cả quỹ đạo sau khi đã chiết khấu
-C) Số bước còn lại
-D) Độ lớn của gradient
-E: Trừ mốc $V(s)$ là bỏ đi phần mà mọi hành động tại $s$ cùng được hưởng, chỉ giữ lại chênh lệch.
+Q: Tại $s$, ba hành động có $Q^\pi$ lần lượt là 102, 99 và 99, và $\pi$ chọn mỗi hành động với xác suất bằng nhau. Advantage của hành động đầu là bao nhiêu?
+*A) $2$
+B) $3$
+C) $102$
+D) $1{,}02$
+>B) $102-99=3$ là khoảng cách tới hành động kế tiếp. Advantage so với mức trung bình, mà ở đây trung bình là 100.
+>C) Đây mới là $Q$, chưa trừ mốc. Con số 102 chưa cho biết hành động này hơn hay kém các hành động khác.
+>D) Bạn đã lấy $102/100$. Advantage là hiệu, vì vậy một hành động ngang mức trung bình có advantage 0 chứ không phải 1.
+E: $V^\pi(s)$ là trung bình của $Q^\pi$ theo $\pi$, bằng 100, nên advantage là $102-100=2$. Ra $3$ là so với hành động kế tiếp thay vì so với mức trung bình. Ra $1{,}02$ là lấy tỉ số thay vì lấy hiệu.
+S: R2.3
 
-Q: GRPO bản gốc dựng điểm so sánh cho mỗi câu trả lời bằng cách nào?
-A) Học một mạng critic riêng cho từng prompt
-*B) Lấy điểm của câu đó trừ trung bình nhóm rồi chia độ lệch chuẩn
-C) Lấy log-xác suất của teacher
-D) Nhân điểm với hệ số chiết khấu $\gamma$
-E: Công thức là $\hat A_i=(R_i-\text{mean})/\text{std}$, tính trong nhóm câu trả lời cho cùng một prompt. Trung bình nhóm đứng vào chỗ của $V$.
+Q: GRPO bản gốc không có critic. Nó đổi điểm của một câu trả lời thành hệ số so sánh bằng cách nào?
+A) Trừ điểm của mô hình tham chiếu, rồi chia cho độ lệch chuẩn
+*B) Trừ điểm trung bình của nhóm, rồi chia cho độ lệch chuẩn
+C) Trừ điểm cao nhất của nhóm, rồi chia cho độ lệch chuẩn
+D) Trừ điểm trung bình của mọi prompt, rồi chia cho độ lệch chuẩn
+>A) Mô hình tham chiếu chỉ dùng để tính KL. Không ai chấm điểm nó để làm mốc cho các câu trả lời.
+>C) Trừ điểm cao nhất thì câu giỏi nhất được 0, các câu khác đều âm. Khi ấy không câu nào được đẩy lên.
+>D) Gộp mọi prompt thì câu trả lời cho đề dễ luôn trông giỏi. Mốc phải lấy trong nhóm các câu cùng một đề.
+E: Công thức là $\hat A_i=(R_i-\text{mean})/\text{std}$, tính trong nhóm câu trả lời cho cùng một prompt. Trung bình nhóm đứng vào chỗ của $V$. Nếu lấy trung bình trên mọi prompt, câu trả lời cho đề dễ sẽ được khen chỉ vì đề dễ.
+S: R2.3
 
-Q: Tại một trạng thái, trung bình của $A^\pi$ bằng 0 khi hành động được lấy theo phân phối nào?
-A) Theo bất kỳ policy nào đã sinh ra dữ liệu
-B) Theo teacher
-*C) Theo chính $\pi$
-D) Theo phân phối đều
-E: $V^\pi$ là trung bình của $Q^\pi$ tính theo $\pi$, nên chỉ với đúng trọng số đó phần chênh lệch mới bù nhau hết.
+Q: Tại một trạng thái, trung bình của $A^\pi$ chắc chắn bằng 0 khi hành động được lấy theo phân phối nào?
+A) Theo policy đã sinh ra dữ liệu, dù nó khác $\pi$
+B) Theo policy tối ưu, vì nó chọn hành động tốt nhất
+*C) Theo chính $\pi$, policy dùng để tính $V^\pi$
+D) Theo phân phối đều trên mọi hành động tại đó
+>A) Dữ liệu của policy khác chọn các hành động với tần suất khác. Nếu nó chọn hành động tốt nhiều hơn $\pi$, trung bình của $A^\pi$ sẽ dương.
+>B) Policy tối ưu chỉ chọn hành động tốt nhất, nên trung bình của $A^\pi$ theo nó thường dương. Đó là chỗ còn có thể cải thiện.
+>D) Phân phối đều chỉ chắc chắn cho 0 khi $\pi$ cũng chọn đều. $V^\pi$ được cân theo $\pi$, nên phải lấy trung bình theo đúng $\pi$.
+E: $V^\pi$ là trung bình của $Q^\pi$ với trọng số $\pi$, nên chỉ với đúng trọng số đó phần hơn và phần kém mới chắc chắn bù hết nhau. Dữ liệu do policy khác sinh ra có trọng số khác, và trung bình có thể lệch khỏi 0.
+S: R2.3
 
-Q: Cùng một vị trí, một lần còn 1 bước, một lần còn 10 bước. Giá trị có nhất thiết bằng nhau không?
-A) Có, vì vị trí giống nhau
-B) Có, nếu hàm phần thưởng không đổi
-C) Có, nếu $\gamma=1$
-*D) Không, vì thời gian còn lại quyết định những gì kịp làm
-E: Phần thưởng cách hai bước là vô ích khi chỉ còn một bước. Hãy đưa thời gian còn lại vào trạng thái, hoặc viết $V_t$.
+Q: Phần thưởng nằm cách chỗ bạn đứng hai bước. Có lần bạn đứng đó khi còn 1 bước, có lần khi còn 10 bước. Critic dùng chung một $V(s)$ cho cả hai thì sao?
+A) Vẫn đúng, vì cùng vị trí thì phải cùng giá trị
+B) Vẫn đúng khi $\gamma=1$, vì lúc đó không có chiết khấu
+C) Hơi nhiễu, nhưng thêm dữ liệu thì $V(s)$ sẽ chính xác
+*D) Trộn hai giá trị khác nhau, thêm dữ liệu không chữa được
+>A) Cùng vị trí nhưng khác hoàn cảnh: còn 1 bước thì không kịp lấy phần thưởng cách hai bước. Đồng hồ cũng là một phần của trạng thái.
+>B) Bỏ chiết khấu không cho bạn thêm thời gian. Còn 1 bước thì phần thưởng vẫn ngoài tầm với, dù $\gamma$ bằng bao nhiêu.
+>C) Nhìn thì giống nhiễu, nhưng đây là hai đáp số bị ép vào một ô. Thêm dữ liệu chỉ làm con số trung bình của hai thứ ấy chắc hơn.
+E: Còn 1 bước thì không kịp lấy phần thưởng, còn 10 bước thì kịp, nên hai giá trị thật khác nhau. Một con số chung không thể đúng cho cả hai, dù có bao nhiêu dữ liệu. Chọn $\gamma=1$ cũng không giúp, vì vấn đề là hết giờ. Hãy đưa thời gian còn lại vào trạng thái, hoặc viết $V_t$.
+S: R2.10
 [[/]]

@@ -68,7 +68,7 @@ Bước thứ hai, MLP, ngày nay hay dùng một biến thể có "cổng". M�
 
 "Chó cắn người" và "người cắn chó" gồm cùng ba từ. Nếu attention không có mask và không có thông tin vị trí, xáo trộn đầu vào chỉ làm đầu ra xáo theo, nên nó không phân biệt nổi hai câu ấy. Causal mask đã phá bớt sự đối xứng này, vì token sau nhìn được nhiều hơn token trước. Dù vậy, nhiều kiến trúc vẫn đưa vị trí vào rõ ràng hơn, bằng embedding học được, sóng sin hoặc RoPE.
 
-RoPE làm một việc khá đẹp: nó **xoay** query và key một góc tỉ lệ với vị trí. Hai vector được xoay lệch nhau bao nhiêu là tùy chúng đứng cách nhau bao xa. Vì tích vô hướng chỉ quan tâm góc giữa hai vector, vị trí tuyệt đối tự triệt tiêu và chỉ còn lại khoảng cách.
+RoPE làm một việc khá đẹp: nó **xoay** query và key một góc tỉ lệ với vị trí. Hai vector được xoay lệch nhau bao nhiêu là tùy chúng đứng cách nhau bao xa. Phép xoay không đổi độ dài, nên tích vô hướng của chúng chỉ còn phụ thuộc góc lệch: vị trí tuyệt đối tự triệt tiêu và chỉ còn lại khoảng cách.
 
 [[10 mathdeep]]
 % công thức (giữ nguyên): \langle \operatorname{RoPE}(q,m),\,\operatorname{RoPE}(k,n)\rangle = q^{\top} R_{\,n-m}\, k
@@ -251,52 +251,80 @@ Khi đọc một benchmark, hãy tìm riêng từng khoản: trọng số, cache
 
 [[48 quiz]]
 .qs
-Q: Một khối có bốn ma trận attention $d\times d$ và MLP rộng $4d$, bỏ bias và norm. Khối có bao nhiêu trọng số?
-A) $d^2$
-B) $4d^2$
+Q: Một khối có bốn ma trận attention $d\times d$ và MLP hai ma trận với chiều ẩn $4d$, bỏ bias và norm. Khối có bao nhiêu trọng số?
+A) $4d^2$
+B) $8d^2$
 *C) $12d^2$
-D) $d^3$
-E: Attention góp $4d^2$ cho Q, K, V, O. MLP góp $d\cdot4d+4d\cdot d=8d^2$. Đáp án $4d^2$ là quên mất MLP.
+D) $16d^2$
+>A) Bạn mới đếm Q, K, V, O của attention. MLP còn hai ma trận nữa, và chúng nặng gấp đôi phần này.
+>B) $8d^2$ là riêng của MLP: $d\cdot4d$ đi lên và $4d\cdot d$ đi về. Bốn ma trận attention vẫn chưa được cộng.
+>D) Con số này ứng với MLP có ba ma trận rộng $4d$. Đề cho hai ma trận, nên MLP góp $8d^2$ chứ không phải $12d^2$.
+E: Attention góp $4d^2$ cho Q, K, V, O. MLP góp $d\cdot4d+4d\cdot d=8d^2$. Dừng ở $4d^2$ là quên MLP, dừng ở $8d^2$ là quên attention, còn $16d^2$ là đếm MLP có ba ma trận như SwiGLU mà không thu hẹp chiều ẩn.
+S: F7.4
 
 Q: GQA làm KV cache nhỏ đi bằng cách nào?
-A) Bớt số lớp phải lưu cache
-*B) Cho nhiều head query dùng chung một head key/value
-C) Lưu K và V bằng kiểu số ít bit hơn
-D) Chỉ giữ K và V của những token gần nhất
-E: Cache tỉ lệ với số head K/V được lưu. 32 head query dùng chung 8 head K/V thì cache giảm 4 lần. Các cách còn lại có thật, nhưng không phải GQA.
+A) Nén K và V của mọi head về một vector ẩn nhỏ
+*B) Cho mỗi nhóm head query dùng chung một head K/V
+C) Lưu K và V bằng kiểu số ít bit hơn trọng số
+D) Chỉ giữ K và V của những token ở gần cuối
+>A) Nén về một vector ẩn là cách của MLA. GQA giữ nguyên dạng K và V, chỉ lưu ít head hơn.
+>C) Giảm số bit là lượng tử hóa cache. Nó dùng kèm GQA được, nhưng chữ "grouped" trong tên nói về việc gom các head query thành nhóm.
+>D) Bỏ token cũ là attention theo cửa sổ. GQA vẫn nhớ mọi token, mỗi token chỉ tốn ít chỗ hơn.
+E: Cache tỉ lệ với số head K/V được lưu. 32 head query dùng chung 8 head K/V thì cache giảm 4 lần. Các cách còn lại đều có thật nhưng mang tên khác, chẳng hạn nén về một dạng ẩn là ý tưởng của MLA.
+S: F7.6
 
-Q: Với khối pre-norm $y=x+F(\operatorname{Norm}(x))$, đường residual mang lại điều gì cho gradient?
-A) Gradient nhỏ hơn vì khối có ít tham số hơn
-*B) Một số hạng đơn vị đi thẳng, cộng với đạo hàm của nhánh phụ
-C) Gradient bỏ qua hẳn attention
-D) Gradient được chuẩn hóa theo batch
-E: Đạo hàm là $I+J_FJ_{\text{Norm}}$. Số hạng $I$ tạo lối đi thẳng. Qua nhiều tầng các ma trận này nhân với nhau, nên lối thẳng giúp ích nhưng chưa bảo đảm cả mạng ổn định.
+Q: Khối pre-norm tính $y=x+F(\operatorname{Norm}(x))$. Nếu $F$ và đạo hàm của nó gần bằng $0$, gradient đi ngược qua khối sẽ ra sao?
+A) Gần như tắt, vì gradient phải đi qua $F$
+*B) Gần như giữ nguyên, vì có lối thẳng qua $x$
+C) Bị co giãn, vì lối nào cũng đi qua phép chuẩn hóa
+D) Tăng gấp đôi, vì hai lối cùng cộng vào $x$
+>A) Đi qua $F$ chỉ là một trong hai lối. Đạo hàm của $x+F$ theo $x$ là $1$ cộng đạo hàm của $F$, và số $1$ ấy vẫn còn khi $F$ tắt.
+>C) Đó là khối post-norm, nơi phép chuẩn hóa bọc ngoài cả tổng. Ở pre-norm, $x$ được cộng thẳng, chuẩn hóa chỉ nằm trên nhánh $F$.
+>D) Hai lối có cộng vào nhau thật, nhưng lối qua $F$ đang góp gần $0$. Một cộng gần không thì vẫn là gần một.
+E: Phép cộng cho gradient một lối thẳng, bên cạnh lối qua $F$. Lối qua $F$ lúc này góp gần bằng $0$, nên chỉ còn lối thẳng. Chuyện lối nào cũng phải qua chuẩn hóa là của post-norm. Qua nhiều tầng, lối thẳng giúp ích nhưng chưa bảo đảm cả mạng ổn định.
+S: F7.1
 
-Q: So với MLP dùng ReLU, SwiGLU thay đổi điều gì?
-A) Bỏ hẳn MLP
+Q: So với MLP một nhánh dùng ReLU, SwiGLU thay đổi điều gì?
+A) Cho mỗi token đọc thêm các token đứng trước nó
 *B) Nhân một nhánh qua Swish với một nhánh tuyến tính
-C) Cho các token đọc lẫn nhau trong MLP
-D) Chuẩn hóa đặc trưng theo batch
-E: Phép nhân từng phần tử đóng vai chiếc cổng. SwiGLU vẫn xử lý riêng từng token; việc đọc token khác thuộc về attention.
+C) Cộng một nhánh qua Swish với một nhánh qua ReLU
+D) Thay ReLU bằng Swish, vẫn giữ một nhánh như cũ
+>A) Đọc token khác là việc của attention. MLP nào, kể cả SwiGLU, cũng xử lý từng token riêng.
+>C) Cộng hai nhánh thì nhánh này không tắt được nhánh kia. Cổng cần phép nhân: một bên gần $0$ là tín hiệu bên kia bị chặn. SwiGLU cũng không có ReLU.
+>D) Thay như vậy mới có hàm kích hoạt mới, chưa có cổng. SwiGLU cần thêm một phép chiếu thứ hai để nhân vào, vì thế nó có ba ma trận.
+E: Phép nhân từng phần tử giữa hai nhánh là chiếc cổng trong tên GLU. Chỉ đổi ReLU thành Swish thì chưa có cổng nào. SwiGLU vẫn xử lý riêng từng token; việc đọc token khác thuộc về attention.
+S: F7.1
 
-Q: Tính chất cốt lõi của RoPE là gì?
-A) Học thêm một vector cho mỗi vị trí
-*B) Với $q,k$ cố định, vị trí chỉ ảnh hưởng điểm số qua hiệu $n-m$
-C) Điểm số luôn giảm khi hai token xa nhau
-D) Cộng sóng sin vào value
-E: Hai góc xoay trừ nhau nên chỉ còn hiệu vị trí, và độ dài vector được giữ nguyên. Điểm số vẫn phụ thuộc nội dung, và có thể lên xuống theo khoảng cách.
+Q: Dùng RoPE, giữ nguyên $q$ và $k$ gốc. Query ở vị trí $3$, key ở vị trí $5$, viết tắt là $(3,5)$. Cặp vị trí nào chắc chắn cho cùng điểm số?
+A) $(5,3)$
+*B) $(8,10)$
+C) $(6,10)$
+D) $(3,7)$
+>A) Khoảng cách vẫn là $2$ nhưng chiều đã đảo: $n-m$ từ $2$ thành $-2$. Xoay ngược chiều thường cho điểm số khác, nên không có gì bảo đảm hai bên bằng nhau.
+>C) Gấp đôi cả hai vị trí thì hiệu cũng gấp đôi, thành $4$. Muốn giữ điểm số, bạn phải cộng cùng một số vào hai vị trí.
+>D) Query đứng yên còn key lùi thêm $2$ ô, nên hiệu thành $4$. Hai bên phải dời cùng một đoạn.
+E: Hai góc xoay trừ nhau nên vị trí chỉ còn tác động qua hiệu $n-m$, ở đây là $2$. Cặp $(8,10)$ cũng có hiệu $2$. Đổi chỗ thành $(5,3)$ thì hiệu là $-2$, tức phép xoay ngược chiều, và gấp đôi cả hai vị trí thì hiệu cũng gấp đôi.
+S: F7.2
 
-Q: Causal mask của attention đúng, nhưng LayerNorm lại tính trên cả $(T,D)$. Chuyện gì xảy ra?
-*A) Token cũ bị ảnh hưởng bởi token tương lai, và cache cũ không còn khớp
-B) Không sao, vì attention mask đã chặn hết tương lai
-C) Chỉ số tham số thay đổi
-D) Chỉ ảnh hưởng tới tốc độ
-E: Trung bình và phương sai lúc này gộp cả các vị trí sau. Thông tin tương lai đi qua phép chuẩn hóa, một đường mà attention mask không kiểm soát.
+Q: Causal mask của attention đúng, nhưng LayerNorm lại tính trên cả $(T,D)$. Nối thêm một token vào cuối thì biểu diễn của các token cũ thế nào?
+*A) Đổi, vì thống kê chuẩn hóa giờ gộp cả token mới
+B) Giữ nguyên, vì causal mask đã chặn mọi token sau
+C) Giữ nguyên, vì mỗi token được chuẩn hóa riêng
+D) Đổi, vì token mới làm lệch vị trí của token cũ
+>B) Mask chỉ canh một cửa là attention. Trung bình tính trên cả trục $T$ là cửa thứ hai, và token mới đi vào qua đó.
+>C) Bạn đang tả LayerNorm bình thường, tính trên $D$ của từng token. Đề nói nó tính trên cả $(T,D)$, tức là gộp mọi token.
+>D) Nối vào cuối thì token cũ vẫn ở đúng vị trí cũ. Thứ thay đổi là trung bình và phương sai mà chúng dùng chung với token mới.
+E: Trung bình và phương sai lúc này gộp cả các vị trí sau, nên thông tin tương lai đi qua phép chuẩn hóa, một đường mà attention mask không kiểm soát. KV cache cũ vì thế cũng không còn khớp với cách tính lại từ đầu. Chuẩn hóa riêng từng token là cách LayerNorm nên làm.
+S: F7.12
 
-Q: Dữ liệu KV giảm 4 lần. Thời gian chạy cả hệ thống có giảm 4 lần không?
-A) Có, vì mọi phép tính đều đọc cache
-*B) Chưa chắc: phần tính query, kernel và băng thông còn quyết định
-C) Có, nếu mức giảm đến từ GQA
-D) Có, nếu số lớp giữ nguyên
-E: Dung lượng là con số tính ra, thời gian là con số phải đo. Các head query vẫn tính đủ điểm số, và nhiều phần việc khác không phụ thuộc cache.
+Q: Chuyển từ MHA sang GQA làm dữ liệu KV giảm 4 lần. Thời gian sinh văn bản có giảm 4 lần theo không?
+A) Có, vì mọi phép tính của attention đều đọc cache
+*B) Chưa chắc, vì số head query phải tính vẫn như cũ
+C) Có, vì số phép tính cũng giảm theo số head K/V
+D) Không, thời gian giữ nguyên vì cache chỉ là chỗ chứa
+>A) Đọc cache nhanh hơn không làm bớt số query. Mỗi head query vẫn phải chấm điểm với mọi vị trí, rồi còn MLP chạy như cũ.
+>C) Số head K/V giảm chỉ bớt phép chiếu K và V. Bảng điểm có một bản cho mỗi head query, và số head query không đổi.
+>D) Đọc cache tốn băng thông bộ nhớ, nên cache nhẹ đi có thể giúp nhanh hơn. Chỉ là không suy ra được đúng bao nhiêu lần.
+E: Dung lượng là con số tính ra, thời gian là con số phải đo. Mỗi head query vẫn phải tính điểm số của mình, và thời gian còn tùy kernel, cách gộp batch, băng thông bộ nhớ. Cache nhẹ hơn vẫn có thể giúp chạy nhanh hơn, chỉ là không suy ra được bao nhiêu.
+S: F7.11
 [[/]]

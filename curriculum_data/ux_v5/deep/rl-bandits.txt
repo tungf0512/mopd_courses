@@ -1,0 +1,1 @@
+# Bài ngắn, phần lõi đọc dưới 15 phút và các mục nối thành một mạch từ regret tới cách cập nhật ước lượng, nên không gập mục nào.

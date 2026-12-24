@@ -90,31 +90,47 @@ Phép thử rẽ nhánh tốn kém nên hãy dùng nó như một dụng cụ ch
 
 [[22 quiz]]
 .qs
-Q: Mô hình chọn A và B với xác suất bằng nhau, $Q(A)=0{,}8$ và $Q(B)=0{,}2$. Advantage của A là bao nhiêu?
+Q: Tại một chỗ rẽ, mô hình chọn A và B với xác suất bằng nhau, $Q(A)=0{,}8$ và $Q(B)=0{,}2$. Advantage của bước A là bao nhiêu?
 A) $0{,}8$
 *B) $0{,}3$
 C) $0{,}6$
-D) $0{,}2$
-E: $V=0{,}5\times0{,}8+0{,}5\times0{,}2=0{,}5$, nên advantage là $0{,}8-0{,}5$. Số $0{,}6$ là chênh lệch giữa hai nhánh, không phải chênh lệch so với mức trung bình.
+D) $0{,}15$
+>A) Đó là $Q(A)$, kết quả kỳ vọng khi ép đi A. Advantage còn phải trừ đi mức trung bình $V$ tại chỗ rẽ.
+>C) Bạn đã lấy $Q(A)-Q(B)$, chênh lệch giữa hai nhánh. Advantage so A với mức trung bình $V=0{,}5$, không so với B.
+>D) Đó là gradient theo logit của A, $p(1-p)(0{,}8-0{,}2)$. Đề hỏi advantage, chưa nhân với xác suất.
+E: $V=0{,}5\times0{,}8+0{,}5\times0{,}2=0{,}5$, nên advantage của A là $0{,}8-0{,}5=0{,}3$. Số $0{,}6$ là chênh lệch giữa hai nhánh, gấp đôi advantage vì mức trung bình nằm đúng giữa.
+S: GR2.1
 
-Q: Trong một nhóm hai câu, câu qua A trượt còn câu qua B đúng. Dấu của điểm đã trừ trung bình có thể ngược với advantage thật không?
-*A) Có, vì đoạn viết tiếp vẫn còn may rủi
-B) Chỉ khi phần thưởng không phải là số
-C) Không, nếu nhóm có đúng hai câu
-D) Không, hai dấu luôn trùng nhau
-E: Mỗi nhánh mới được thử một lần. A đúng $80\%$ thì vẫn trượt $20\%$ số lần, và hôm nay ta gặp đúng lần đó.
+Q: Vẫn chỗ rẽ ấy. Trong một nhóm hai câu, câu qua A trượt còn câu qua B đúng. Điểm đã trừ trung bình nhóm có thể trái dấu với advantage thật không?
+*A) Có, vì phần viết tiếp sau mỗi bước vẫn còn may rủi
+B) Có, nhưng chỉ khi xác suất chọn A khác $1/2$
+C) Không, vì trừ trung bình nhóm giữ thứ tự của A và B
+D) Không, vì chia cho độ lệch chuẩn sẽ sửa lại dấu
+>B) Ví dụ trong bài có đúng $p=1/2$ mà dấu vẫn ngược. Dấu ngược đến từ kết quả của đoạn viết tiếp, không từ xác suất chọn.
+>C) Trừ trung bình nhóm giữ thứ tự của điểm quan sát được, không phải của $Q$. Hôm nay A trượt nên điểm của A thấp hơn.
+>D) Chia cho một số dương không đổi dấu. A vẫn nhận số âm, B vẫn nhận số dương.
+E: Mỗi nhánh mới được thử một lần. A đúng 80% số lần thì vẫn trượt 20%, và nhóm này gặp đúng lần đó: A nhận $-0{,}5$, B nhận $+0{,}5$. Gom đủ nhiều nhóm thì trung bình mới nghiêng về A.
+S: GR2.2
 
-Q: Giữ nguyên bước A nhưng thay policy viết phần còn lại. $Q(A)$ sẽ thế nào?
-A) Giữ nguyên, vì bước A không đổi
-B) Luôn về 0
-*C) Có thể đổi
-D) Luôn bằng $V$ tại chỗ đó
-E: $Q$ là kết quả kỳ vọng của bước A cộng với cách đi tiếp. Một mô hình giỏi hơn có thể cứu được bước A tầm thường.
+Q: Giữ nguyên đoạn đã viết và bước A, nhưng thay policy viết phần còn lại bằng một checkpoint khác. $Q(A)$ sẽ thế nào?
+A) Giữ nguyên, vì bước A và đoạn trước nó không đổi
+B) Giữ nguyên, chỉ có $V$ tại chỗ rẽ là thay đổi
+*C) Có thể đổi, vì $Q$ tính cả phần đi tiếp sau A
+D) Bằng điểm PRM chấm cho bước A, vốn không đổi
+>A) $Q$ không chỉ chấm bước A. Nó là kết quả kỳ vọng khi ép A rồi để policy viết nốt, nên người viết nốt đổi thì kết quả có thể đổi.
+>B) $V$ là trung bình các $Q$ theo xác suất chọn. Nếu $V$ đổi trong khi xác suất chọn giữ nguyên, thì chính các $Q$ đã đổi.
+>D) PRM chấm bước A có đúng không, còn $Q$ hỏi đi bước A thì có tới đích không. Hai câu hỏi ấy cho hai con số khác nhau.
+E: $Q(A)$ là kết quả kỳ vọng của bước A cộng với cách đi tiếp. Một mô hình viết tiếp giỏi hơn có thể cứu một bước A tầm thường, một mô hình yếu hơn có thể làm hỏng một bước A tốt.
+S: GR2.1
 
-Q: Kết quả do công cụ trả về nên được đặt ở đâu khi tính gradient của actor?
-A) Tính log-xác suất như mọi token khác
-B) Xóa khỏi lịch sử cho gọn
-C) Dùng thay cho phần thưởng
-*D) Giữ trong lịch sử, nhưng che khỏi phần tính log-xác suất
-E: Mô hình cần đọc kết quả ấy để quyết định bước sau, nên không được xóa. Nhưng nó không viết ra những chữ đó, nên không có xác suất nào để khen hay chê.
+Q: Agent gọi một công cụ, nhận về một đoạn kết quả, rồi viết tiếp. Khi tính gradient của actor, đoạn kết quả ấy nên được xử lý thế nào?
+A) Tính log-xác suất như mọi token khác trong câu
+B) Xóa khỏi lịch sử để mô hình không học theo nó
+C) Dùng làm phần thưởng cho bước gọi công cụ đó
+*D) Giữ trong lịch sử, nhưng che khỏi log-xác suất
+>A) Mô hình không viết ra những chữ đó. Tính log-xác suất của chúng là cập nhật xác suất của chữ mà policy không hề chọn.
+>B) Bước sau của mô hình dựa vào kết quả ấy. Xóa đi thì đoạn $s$ không còn là thứ mô hình đã thật sự đọc.
+>C) Kết quả công cụ là thứ mô hình đọc, không phải điểm. Phần thưởng vẫn do bộ chấm cho, ở cuối hoặc ở từng bước.
+E: Kết quả công cụ thuộc về điều kiện $s$: mô hình cần đọc nó để chọn bước sau, nên phải giữ. Nhưng mô hình không viết ra những chữ đó, nên không có xác suất nào để khen hay chê.
+S: GR2.3
 [[/]]

@@ -1,0 +1,9 @@
+$y_w$ :: Câu trả lời được chọn trong một cặp so sánh :: B6.2
+$y_l$ :: Câu trả lời bị loại trong cùng cặp ấy :: B6.2
+$r_\phi(x,y)$ :: Điểm reward model cho câu trả lời $y$ của prompt $x$. Chỉ hiệu hai điểm cùng prompt mới có nghĩa :: B6.2
+$\phi$ :: Tham số của reward model, tách biệt với tham số của policy :: B6.2
+$\sigma(\cdot)$ :: Hàm sigmoid, đổi chênh lệch điểm thành xác suất được chọn :: B6.2
+$n$ :: Số câu sinh ra để lấy câu điểm cao nhất. Càng lớn thì tối ưu càng mạnh tay :: B6.4
+$q$ :: Phần chất lượng của một ứng viên trong mô phỏng :: B6.4
+$e$ :: Đặc điểm đánh lừa trong mô phỏng: bộ chấm thích nó, quá nhiều thì hại chất lượng thật :: B6.4
+$c(x)$ :: Lượng cộng thêm vào điểm của mọi câu cùng prompt, không làm xác suất so sánh đổi :: B6.6

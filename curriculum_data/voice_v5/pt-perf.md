@@ -111,24 +111,36 @@ Nếu muốn hiểu bên trong FlashAttention, [AT3](lesson:at-streaming) tách 
 
 [[25 quiz]]
 .qs
-Q: Vì sao dùng bf16 autocast thì không cần `GradScaler`?
-A) Vì bf16 chính xác hơn fp32
-*B) Vì khoảng giá trị của bf16 ngang fp32, gradient nhỏ không bị về 0 như ở fp16
-C) Vì autocast không tính gradient cho các phép bf16
-D) Vì PyTorch tự bật `GradScaler` khi thấy bf16
-E: `GradScaler` nhân loss lên để gradient nhỏ lọt được vào khoảng giá trị hẹp của fp16. Khoảng của bf16 đã đủ rộng nên không cần mẹo đó, dù các nấc số của nó thưa hơn fp32.
+Q: Bạn chuyển từ fp16 sang bf16 autocast và bỏ luôn `GradScaler`. Vì sao làm vậy được?
+A) Vì bf16 có nhiều bit phần lẻ hơn fp16
+*B) Vì bf16 có khoảng giá trị rộng ngang fp32
+C) Vì autocast giữ mọi gradient ở fp32
+D) Vì PyTorch tự bật `GradScaler` cho bf16
+>A) Thật ra ngược lại: bf16 có ít bit phần lẻ hơn fp16, nên các nấc số thưa hơn. Cái nó hơn fp16 là khoảng giá trị.
+>C) Autocast giữ bản gốc của tham số ở fp32, nhưng nhiều phép trong backward vẫn chạy ở bf16. Lý do bỏ được `GradScaler` nằm ở khoảng giá trị của bf16.
+>D) Không có bước bật tự động nào. `GradScaler` là công cụ cho fp16; với bf16 nó đơn giản là không cần.
+E: `GradScaler` nhân loss lên để gradient nhỏ không bị làm tròn về 0 trong khoảng giá trị hẹp của fp16. Khoảng của bf16 ngang fp32 nên không cần mẹo đó, dù các nấc số của nó thưa hơn cả fp16.
+S: P3.1
 
-Q: So với attention tự viết, SDPA nhanh và nhẹ hơn chủ yếu nhờ đâu?
-A) Nó tính xấp xỉ, bỏ qua các điểm số nhỏ
-*B) Nó có thể chọn FlashAttention, không phải lưu cả bảng $L\times L$
-C) Nó bỏ bước softmax
-D) Nó tính bằng fp64 nên hội tụ nhanh hơn
-E: FlashAttention vẫn tính đúng công thức attention, chỉ là theo từng mảnh nên đọc ghi ít hơn. Kết quả có thể lệch chút ít do làm tròn. Nếu SDPA phải dùng bản tính thông thường thì lợi ích này không còn.
+Q: Bạn thay attention tự viết bằng SDPA cho chuỗi dài. Profiler cho thấy, với dtype và shape hiện tại, SDPA đã chọn bản tính theo công thức thông thường. Đỉnh bộ nhớ của phần attention giờ ra sao?
+A) Giảm nhiều, vì đã gọi SDPA rồi
+*B) Gần như ngang attention tự viết
+C) Giảm một nửa nhờ bỏ bớt softmax
+D) Tăng gấp đôi vì phải lưu hai bảng
+>A) SDPA là hàm chọn cách tính. Bộ nhớ chỉ giảm khi nó chọn được bản tính theo mảnh như FlashAttention, mà ở đây profiler nói là không.
+>C) Không cách tính nào bỏ softmax. FlashAttention vẫn tính đúng công thức; nó chỉ không lưu cả bảng $L\times L$.
+>D) Bản thông thường tạo ra bảng điểm $L\times L$ giống như mã tự viết, không thêm bảng thứ hai.
+E: Bản tính thông thường vẫn tạo bảng điểm $L\times L$ cho mỗi head, nên bộ nhớ tăng theo bình phương độ dài như mã tự viết. Gọi SDPA chưa chắc là được dùng FlashAttention; muốn biết thì nhìn profiler.
+S: P3.2
 
-Q: Vì sao phải chạy vài bước khởi động trước khi đo mô hình dùng `torch.compile`?
-A) Để GPU nóng lên tới nhiệt độ ổn định
-*B) Vì lần chạy đầu tốn thời gian biên dịch, không đại diện cho các bước sau
-C) Để optimizer kịp hội tụ trước khi đo
-D) Để PyTorch tải sẵn dữ liệu lên GPU
-E: Với cùng một shape, việc biên dịch thường chỉ xảy ra một lần. Gặp shape mới thì có thể phải biên dịch lại, nên hãy khởi động bằng đúng các shape bạn sẽ đo.
+Q: Bạn bấm giờ 10 bước đầu của mô hình đã bọc `torch.compile`: trung bình 2 giây mỗi bước, trong khi bản eager mất 100 ms. Kết luận nào hợp lý?
+A) `torch.compile` làm mỗi bước chậm hơn 20 lần
+*B) Chưa so được, 10 bước ấy gồm cả biên dịch
+C) Lợi ích của compile chỉ có khi batch lớn
+D) GPU chưa nóng máy nên mọi số đều sai
+>A) Lần chạy đầu tốn thời gian biên dịch, nên con số này không đại diện cho các bước sau. Phải khởi động vài bước rồi mới đo.
+>C) Phép đo này chưa nói gì về batch. Nó lẫn thời gian biên dịch vào thời gian mỗi bước, nên chưa so được.
+>D) Nhiệt độ GPU không giải thích được chênh lệch 20 lần. Thủ phạm là lần biên dịch ở những bước đầu.
+E: Lần chạy đầu phải biên dịch, nên 10 bước đầu không đại diện cho các bước sau. Hãy khởi động vài bước bằng đúng các shape sẽ đo, rồi báo riêng thời gian biên dịch và thời gian mỗi bước khi đã ổn định.
+S: P3.3
 [[/]]

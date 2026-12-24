@@ -227,38 +227,58 @@ Ba bài tiếp theo mỗi bài mở rộng một khâu: [OD1](lesson:od-sequence
 
 [[49 quiz]]
 .qs
-Q: Bạn dùng loss lấy mẫu tại một tiền tố cố định, với hệ số log-tỉ số teacher/student. Nên cho gradient đi qua đâu?
-A) Ngắt toàn bộ, kể cả log-xác suất hiện tại
+Q: Bạn dùng loss lấy mẫu tại một tiền tố cố định: hệ số log-tỉ số teacher/student nhân với log-xác suất hiện tại của token đã rút. Nên cho gradient đi qua đâu?
+A) Ngắt ở cả hai, vì teacher đã đứng yên
 *B) Ngắt ở hệ số, giữ ở log-xác suất hiện tại
-C) Cho cả trọng số của teacher cập nhật theo
-D) Lấy trung bình log-tỉ số rồi gọi `backward`
-E: Hệ số chỉ cho biết đẩy mạnh bao nhiêu, còn gradient đi qua log-xác suất nhân với nó. Lựa chọn D có đạo hàm kỳ vọng bằng 0. Nếu tính KL trên cả từ điển thì có thể lấy đạo hàm trực tiếp, đó là cách khác.
+C) Giữ ở hệ số, ngắt ở log-xác suất hiện tại
+D) Bỏ log-xác suất, `backward` thẳng qua log-tỉ số
+>A) Ngắt cả hai thì loss không còn đường nào nối tới tham số của student. Teacher đứng yên chỉ là lý do để ngắt ở phía teacher.
+>C) Bạn đã đảo vai hai phần. Hệ số chỉ nói đẩy mạnh bao nhiêu nên phải đứng yên, còn log-xác suất hiện tại mới nối tới tham số.
+>D) Cách này coi token đã rút như có sẵn. Nó quên rằng tham số đổi thì tỉ lệ rút ra token ấy cũng đổi, và đó mới là chỗ cần học.
+E: Hệ số chỉ cho biết đẩy mạnh bao nhiêu, còn gradient đi qua log-xác suất nhân với nó. Lựa chọn ‹C› và ‹D› đều chỉ lấy đạo hàm bên trong log-tỉ số. Làm như ‹D›, đạo hàm kỳ vọng bằng 0: loss vẫn in ra số mà trung bình chẳng dạy được gì.
+S: 3.11
 
 Q: Vì sao chỉ với một câu mỗi đề ($G=1$) đã tính được hệ số OPD?
-A) Vì GPU không đủ để sinh thêm câu
-*B) Vì teacher cho mốc so sánh tại từng token, không cần trung bình nhóm
-C) Vì teacher luôn đúng nên không cần kiểm tra lại
-D) Vì OPD không cần lấy mẫu
-E: GRPO cần nhóm để biết câu nào trên mức trung bình. Ở đây hiệu hai log-xác suất đã có sẵn dấu và độ lớn.
+A) Vì câu của teacher đóng vai câu thứ hai trong nhóm
+*B) Vì teacher đã cho mốc so sánh tại từng token
+C) Vì log-tỉ số không có nhiễu nên một mẫu là đủ
+D) Vì trung bình nhóm được thay bằng trung bình các token
+>A) Teacher không viết câu nào ở đây. Nó đọc chính câu của student và cho xác suất của từng token.
+>C) Câu ấy do student rút ngẫu nhiên, nên tín hiệu từ nó vẫn nhiễu. Một câu đủ để tính ra hệ số, chưa chắc đủ để ổn định.
+>D) OPD không trừ trung bình nào, dù theo nhóm hay theo token. Mỗi token được so thẳng với ý kiến của teacher tại chỗ đó.
+E: GRPO cần nhóm để biết câu nào trên mức trung bình. Ở đây hiệu hai log-xác suất đã có sẵn dấu và độ lớn. Teacher chỉ chấm câu của student chứ không viết câu riêng. Tín hiệu từ một câu vẫn có nhiễu; tính được chưa có nghĩa là chính xác.
+S: 3.2
 
-Q: Nói thế nào cho đúng về OPD và bộ máy của GRPO?
-A) Mọi OPD đều giữ nguyên toàn bộ GRPO
-*B) Phần sinh câu và cập nhật dùng lại được, phần chấm và loss phải định nghĩa riêng
-C) OPD không cần student, chỉ cần teacher
-D) OPD bắt buộc phải thêm lớp vào mạng
-E: GKD, MiniLLM và các biến thể MOPD đều dùng câu của student, nhưng tính loss và gradient theo những cách khác nhau.
+Q: Nhóm bạn có sẵn hệ thống GRPO chạy tốt và muốn đổi sang OPD. Phần nào buộc phải làm mới?
+A) Phần cho student sinh câu trả lời
+*B) Phần chấm điểm và định nghĩa loss
+C) Phần gom batch và chạy phân tán
+D) Phần cập nhật tham số của actor
+>A) Student vẫn tự viết câu y như khi chạy GRPO, nên phần này để nguyên được.
+>C) Khâu gom batch và chia việc không quan tâm điểm từ đâu tới. Bạn cần thêm chỗ cho teacher, nhưng khung chạy thì dùng lại.
+>D) Actor vẫn học bằng gradient của log-xác suất nhân với một hệ số. Thứ thay đổi là cách tính ra hệ số ấy.
+E: Sinh câu, gom batch và cập nhật actor dùng lại được. Phần chấm phải thay bằng log-xác suất của teacher, căn đúng vị trí token, rồi chọn cách ước lượng và lấy trung bình. GKD, MiniLLM và các biến thể MOPD khác nhau chính ở phần này.
+S: 3.3
 
 Q: Tại token student vừa rút, teacher cho xác suất cao hơn student. Ta biết chắc điều gì?
 *A) Hệ số log-tỉ số tại token này dương
-B) Xác suất token này sẽ tăng sau bước cập nhật
-C) Token này đúng với nhiệm vụ
-D) Teacher và student dùng chung tokenizer
-E: Dấu của hệ số chỉ so hai ý kiến. Bước cập nhật thật còn cộng gradient từ mọi token khác, qua tham số dùng chung, clipping và optimizer.
+B) Xác suất token này tăng sau bước cập nhật
+C) Token này đúng hơn các token khác
+D) Reverse KL tại tiền tố này đang âm
+>B) Dấu dương chỉ là một lực đẩy lên. Các token khác cũng kéo trên cùng bộ tham số, nên cộng lại token này vẫn có thể đi xuống.
+>C) Teacher thích token này hơn student, chỉ vậy thôi. Teacher cũng có thể nhầm, và phép trừ không hề kiểm tra đúng sai.
+>D) Bạn đã lấy một mẫu lẻ thay cho cả trung bình. $\log(\pi_S/\pi_T)$ âm ở token này, nhưng cộng đủ mọi token theo trọng số của student thì KL không âm.
+E: Dấu của hệ số chỉ so hai ý kiến tại một token. Bước cập nhật thật còn cộng gradient từ mọi token khác, qua tham số dùng chung, clipping và optimizer. Còn reverse KL là trung bình trên mọi token, nên không âm dù một mẫu lẻ có cho $\log(\pi_S/\pi_T)$ âm.
+S: 3.1
 
-Q: Điều gì trong GRPO khiến nó cần nhiều câu mỗi đề, mà OPD bỏ được?
-A) Student chỉ trả lời được một câu
-*B) Mốc trung bình nhóm để tính điểm tương đối
-C) Phần cứng của OPD yếu hơn
-D) Teacher yêu cầu phải làm vậy
-E: Điểm của GRPO có nghĩa khi so với nhóm, còn teacher cho tín hiệu trực tiếp ở từng token. Một câu là đủ để tính, còn đủ ổn định và đủ nhanh hay không thì tùy cấu hình.
+Q: Bạn chỉ sinh một câu cho mỗi đề. GRPO theo đúng công thức trừ trung bình nhóm, và OPD, còn nhận được tín hiệu gì?
+A) Cả hai đều mất tín hiệu vì không có câu để so
+*B) GRPO mất tín hiệu, OPD vẫn có ở từng token
+C) GRPO vẫn giữ điểm của câu, OPD thì mất tín hiệu
+D) Cả hai vẫn còn, chỉ là nhiễu hơn khi có nhiều câu
+>A) Bạn đã áp cách nghĩ của GRPO cho cả hai. OPD so student với teacher ngay tại từng token, không cần câu nào khác.
+>C) Bạn đã đảo hai bên. Nhóm chỉ có một câu thì điểm của câu trừ trung bình nhóm luôn ra 0.
+>D) Với GRPO, đây không phải chuyện nhiễu nhiều hay ít. Advantage bằng đúng 0, dù câu được điểm nào.
+E: Trung bình của nhóm một câu là chính nó, nên trừ đi bằng 0. OPD lấy tín hiệu từ hiệu log-xác suất với teacher nên không cần câu nào khác. Một câu là đủ để tính, còn đủ ổn định và đủ nhanh hay không thì tùy cấu hình.
+S: 3.2
 [[/]]

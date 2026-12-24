@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+HF4.7 :: Dành cho bạn muốn xem một buổi giảng tiếng Anh về cách cài đặt vòng RL này trong thực tế.
+HF4.12 :: Dành cho bạn đang gỡ lỗi một lần chạy thật và cần biết nhật ký phải ghi những gì.

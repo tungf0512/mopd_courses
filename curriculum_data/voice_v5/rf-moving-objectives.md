@@ -181,7 +181,7 @@ A) $a_i(e_i-\mu)$
 B) $e_i^2$
 C) Luôn bằng $0$
 *D) $2a_i(e_i-\mu)$
-E: Loss này chính là $\mathrm{Var}_a(e)$. Đáp án A là hệ số trong mã CSD, ứng với một thang đo bằng một nửa. Vì vậy phải ghi rõ quy ước.
+E: Loss này chính là $\mathrm{Var}_a(e)$. Đáp án ‹A› là hệ số trong mã CSD, ứng với một thang đo bằng một nửa. Vì vậy phải ghi rõ quy ước.
 
 Q: Bạn dùng sai phân hữu hạn để kiểm một bản cập nhật cố ý tách trọng số. Khi dịch tham số thì làm gì với trọng số?
 *A) Giữ nguyên giá trị đã chụp trước khi dịch

@@ -1,0 +1,11 @@
+$s$ :: Đoạn đã viết tới chỗ rẽ, kể cả kết quả công cụ mô hình đã đọc :: GR2.1
+$a$ :: Bước kế tiếp được xét tại chỗ rẽ, ví dụ A hoặc B :: GR2.1
+$Q^\pi(s,a)$ :: Kết quả kỳ vọng khi ép bước kế là $a$ rồi để $\pi$ viết nốt; đổi người viết tiếp thì $Q$ đổi :: GR2.1
+$V^\pi(s)$ :: Kết quả kỳ vọng khi để $\pi$ tự chọn: trung bình các $Q$ theo xác suất chọn :: GR2.1
+$A^\pi(s,a)$ :: Advantage $Q-V$: bước này hơn hay kém mức thường tại cùng chỗ rẽ :: GR2.1
+$\text{PRM}$ :: Mô hình chấm từng bước: chấm bước có đúng không, chưa chắc là $Q$ :: GR2.1
+$z$ :: Logit của hành động A tại chỗ rẽ :: GR2.2
+$p$ :: Xác suất chọn A, ví dụ $0{,}5$; không phải xác suất giải đúng :: GR2.2
+$R$ :: Phần thưởng quan sát được của một lần viết, đúng được 1 :: GR2.2
+$\Phi(s)$ :: Hàm thế dùng để định hình phần thưởng :: GR2.5
+$F=\gamma\Phi(s')-\Phi(s)$ :: Khoản thưởng thêm dạng thế, các số hạng giữa khử nhau khi cộng dọc đường đi :: GR2.5

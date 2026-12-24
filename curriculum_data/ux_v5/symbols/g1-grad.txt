@@ -1,0 +1,13 @@
+$p_\theta(x)$ :: Phân phối dùng để bốc mẫu, có chứa tham số $\theta$ cần học :: F3.2
+$f(x)$ :: Điểm hay phần thưởng của mẫu $x$, không cần khả vi :: F3.2
+$\nabla_\theta\log p_\theta(x)$ :: Score: chỉnh $\theta$ theo hướng này thì mẫu $x$ dễ xuất hiện hơn :: F3.2
+$b$ :: Baseline, mốc được trừ khỏi phần thưởng :: F3.3
+$b^{*}$ :: Hằng số baseline cho phương sai nhỏ nhất, thường khác trung bình phần thưởng :: F3.3
+$\sigma(\theta)$ :: Hàm sigmoid, biến $\theta$ thành xác suất. Ở đây không phải độ lệch chuẩn :: F3.4
+$p$ :: Xác suất chọn hành động 1 trong ví dụ Bernoulli :: F3.4
+$g$ :: Ước lượng gradient tính từ một mẫu, nên còn nhiễu :: F3.4
+$A=Q-V$ :: Advantage: hành động này tốt hơn mức thường của trạng thái bao nhiêu :: F3.6
+$A$ :: Trong ví dụ đồng xu là hành động 0 hoặc 1, không phải advantage :: F3.9
+$n$ :: Số mẫu trong nhóm dùng để tính mốc :: F3.9
+$J$ :: Phần thưởng kỳ vọng cần tăng. Ở đây không phải Jacobian :: F3.10
+$dA/dp=1$ :: Quy tắc backward mà straight-through giả định, không phải đạo hàm thật :: F3.10

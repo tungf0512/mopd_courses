@@ -134,34 +134,54 @@ Q: $L=\theta^2/2$, $\theta_0=1$, $v_0=0$, $\beta=0{,}9$, $\eta=0{,}1$, heavy-bal
 *A) $0{,}72$
 B) $0{,}81$
 C) $0{,}729$
-D) $0$
-E: $v_1=1$, $\theta_1=0{,}9$; rồi $v_2=1{,}8$, $\theta_2=0{,}72$. Kết quả $0{,}81$ là của gradient descent thường, còn $0{,}729$ là của bản nhìn trước.
+D) $0{,}971$
+>B) $0{,}81$ là của gradient descent thường, $0{,}9\times0{,}9$. Bạn đã bỏ phần $\beta v_1$ mà momentum còn nhớ từ bước đầu.
+>C) $0{,}729$ là của bản nhìn trước, đo dốc tại $0{,}81$. Heavy-ball đo dốc ngay chỗ đang đứng, $\theta_1=0{,}9$.
+>D) Bạn đã dùng dạng EMA, nhân gradient với $1-\beta=0{,}1$. Đề cho dạng tổng $v\leftarrow\beta v+g$, không có hệ số đó.
+E: $v_1=1$, $\theta_1=0{,}9$; rồi $v_2=0{,}9\cdot1+0{,}9=1{,}8$, $\theta_2=0{,}9-0{,}18=0{,}72$. Gradient descent thường dừng ở $0{,}81$ vì không còn cú đẩy của bước đầu.
+S: OP1.2
 
-Q: Dạng EMA $\beta m+(1-\beta)g$ và dạng tổng $\beta v+g$ dùng cùng learning rate. Chúng có đi cùng một đường không?
-A) Có, vì cùng $\beta$
-*B) Không, phải đổi thang learning rate và trạng thái cho khớp
-C) Có, vì đều gọi là momentum
-D) Không, vì chúng tối ưu hai hàm mục tiêu khác nhau
-E: Với gradient không đổi, dạng tổng lớn tới $g/(1-\beta)$ còn dạng EMA chỉ tới $g$. Khi learning rate thay đổi theo thời gian, lịch sử cũng được tính khác nhau.
+Q: Bạn chép learning rate từ một bài dùng dạng EMA $m\leftarrow\beta m+(1-\beta)g$ sang mã dùng dạng tổng $v\leftarrow\beta v+g$, cùng $\beta=0{,}9$. Khi gradient ổn định, bước đi của bạn so với bài gốc thế nào?
+A) Bằng nhau, vì hai dạng dùng chung hệ số $\beta$
+*B) Dài gấp khoảng 10 lần, vì không có hệ số $1-\beta$
+C) Ngắn bằng một phần mười, vì $1-\beta=0{,}1$
+D) Dài gấp khoảng 9 lần, như quãng trôi khi tắt gradient
+>A) Cùng $\beta$ nhưng dạng EMA nhân gradient với $1-\beta$. Khi gradient đứng yên, $m$ tới $g$ còn $v$ tới $g/(1-\beta)=10g$.
+>C) Bạn đã đảo chiều. Hệ số $1-\beta$ nằm ở dạng EMA, nên chính bài gốc mới có bước ngắn hơn.
+>D) 9 là quãng trôi thêm khi gradient đã tắt. Khi gradient giữ nguyên, vận tốc dạng tổng tiến tới $1/(1-\beta)=10$ lần gradient.
+E: Với gradient không đổi, dạng tổng lớn tới $g/(1-\beta)=10g$ còn dạng EMA chỉ tới $g$. Muốn hai dạng đi cùng một đường, phải chia learning rate cho 10 và khớp cả trạng thái ban đầu.
+S: OP1.2
 
 Q: Bước Newton trên $-x^2/2$ tại $x=1$ đưa $x$ về $0$. Chuyện gì vừa xảy ra?
-A) Loss giảm từ $-0{,}5$ xuống $-1$
-B) Gradient đã bị tính sai dấu
+A) Loss giảm từ $-0{,}5$ xuống $-1$, tới đáy
+B) Gradient bị tính sai dấu nên bước đi ngược
 *C) Loss tăng từ $-0{,}5$ lên $0$, tới đỉnh đồi
-D) Hessian không có nghịch đảo
-E: $H=-1$ vẫn nghịch đảo được, nhưng không xác định dương. Newton tìm chỗ gradient bằng 0, và đỉnh cũng là một chỗ như vậy.
+D) Hessian bằng $-1$ nên không nghịch đảo được
+>A) Tại $x=0$ loss bằng $0$, không phải $-1$. Hàm này cong xuống nên không có đáy nào cả.
+>B) $g=-1$ là đúng, vì $L'(x)=-x$. Bước đi ngược là do $H^{-1}=-1$ âm, đã lật dấu của gradient.
+>D) $-1$ khác 0 nên vẫn nghịch đảo được, $H^{-1}=-1$. Vấn đề là nó âm, tức không xác định dương.
+E: Newton đi tới chỗ gradient bằng 0, và đỉnh đồi cũng là một chỗ như vậy. $H=-1$ vẫn nghịch đảo được nhưng không xác định dương, nên người ta thêm damping hoặc dùng độ cong xấp xỉ luôn dương.
+S: OP1.5
 
 Q: $P$ đối xứng xác định dương, $g\ne0$, $\Delta\theta=-\eta Pg$ với $\eta>0$. Kết luận nào chắc chắn đúng?
-A) $\Delta\theta$ đưa thẳng tới điểm tốt nhất
-B) Loss giảm với mọi $\eta$ hữu hạn
-C) Nhiễu trong $g$ sẽ có lợi
-*D) $g^\top\Delta\theta<0$, tức là đi xuống khi bước đủ nhỏ
-E: Dấu âm chỉ nói về độ dốc tại chỗ. Bước dài còn chịu ảnh hưởng của độ cong, nên có thể vọt qua đáy.
+A) $\Delta\theta$ đưa thẳng tới đáy chỉ sau một bước
+B) Loss giảm với mọi $\eta>0$, dù bước dài bao nhiêu
+C) $\Delta\theta$ cùng hướng $-g$, chỉ khác độ dài
+*D) $g^\top\Delta\theta<0$, nên đi xuống khi bước đủ nhỏ
+>A) Chỉ khi $P=H^{-1}$ trên hàm bậc hai mới tới đáy trong một bước. $P$ bất kỳ chỉ bảo đảm hướng đi xuống.
+>B) Dấu âm chỉ nói về độ dốc tại chỗ. Bước dài còn chịu độ cong, nên có thể vọt qua đáy và làm loss tăng.
+>C) $P$ đầy đủ trộn các tọa độ nên đổi cả hướng. Chỉ khi $P$ tỉ lệ với ma trận đơn vị, $\Delta\theta$ mới cùng hướng với $-g$.
+E: $g^\top\Delta\theta=-\eta\,g^\top Pg<0$ vì $P$ xác định dương. Đó chỉ là độ dốc tại chỗ: bước dài còn chịu ảnh hưởng của độ cong, nên có thể vọt qua đáy.
+S: OP1.5
 
 Q: $v\leftarrow\beta v+g$ với $\beta=0{,}9$, đang có $v=1$, từ giờ gradient bằng 0. Tham số còn trôi thêm bao nhiêu, tính theo learning rate?
 *A) $9$
-B) $1$
-C) $0{,}9$
+B) $0{,}9$
+C) Vô hạn
 D) $10$
-E: $0{,}9+0{,}81+0{,}729+\dots=0{,}9/(1-0{,}9)=9$. Con số $10$ sẽ đúng nếu tính cả bước đã đi với $v=1$.
+>B) $0{,}9$ mới là bước kế tiếp. Các bước sau vẫn còn, mỗi bước bằng $0{,}9$ lần bước trước.
+>C) Mỗi bước vận tốc bị nhân $0{,}9$, nên các bước ngắn dần và tổng hội tụ. $\beta<1$ đóng vai ma sát.
+>D) $10=1/(1-\beta)$ là tổng khi tính cả bước đã đi với $v=1$. Đề hỏi phần trôi thêm sau đó.
+E: $0{,}9+0{,}81+0{,}729+\dots=0{,}9/(1-0{,}9)=9$. Với $\beta=0{,}99$ con số này là 99, nên đổi $\beta$ mà quên chỉnh learning rate là đổi hẳn quãng trôi.
+S: OP1.8
 [[/]]

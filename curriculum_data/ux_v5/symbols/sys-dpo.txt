@@ -1,0 +1,12 @@
+$\pi_{\text{ref}}$ :: Mô hình tham chiếu đứng yên, điểm xuất phát mà KL neo vào :: S6.1
+$\beta$ :: Cân giữa phần thưởng và KL. Trong gradient của DPO nó có mặt ở hai chỗ :: S6.1
+$\pi_r$ :: Policy tối ưu khi biết trước phần thưởng $r$ :: S6.1
+$Z(x)$ :: Hằng số chuẩn hóa trên mọi câu trả lời của prompt $x$, rất khó tính :: S6.1
+$\sigma$ :: Hàm sigmoid, biến hiệu phần thưởng thành xác suất câu được chọn thắng :: S6.2
+$y_w$ :: Câu được chọn trong cặp :: S6.2
+$y_l$ :: Câu bị loại trong cặp :: S6.2
+$\pi_\theta$ :: Mô hình đang học :: S6.2
+$\delta$ :: Khoảng cách log-ratio giữa hai câu, chưa nhân $\beta$ :: S6.3
+$\mu$ :: Phân phối đối thủ mà IPO dùng để tính tỉ lệ thắng :: S6.4
+$\tau$ :: Hệ số của IPO, đặt mức đích $1/(2\tau)$ cho khoảng cách; không phải temperature :: S6.4
+$\gamma$ :: Biên mà SimPO trừ vào hiệu điểm; không phải hệ số chiết khấu :: S6.4

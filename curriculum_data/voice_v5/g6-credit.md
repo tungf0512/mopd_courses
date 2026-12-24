@@ -145,38 +145,58 @@ Tín hiệu từ teacher thì có ngay ở từng token, không cần chờ kế
 
 [[31 quiz]]
 .qs
-Q: Trong mô phỏng 50 token, khen chê cả chuỗi khác với khen chê đúng token quyết định ở điểm nào?
-A) Nó làm sai gradient ở token quyết định
-*B) Gradient ở token quyết định như nhau, nhưng các token vô can nhận thêm nhiều nhiễu
-C) Không khác gì
-D) Nó luôn tốt hơn
-E: Ở 49 token vô can, gradient trung bình bằng 0 nhưng phương sai thì không. Cộng lại khoảng $3{,}06$, và chuỗi càng dài càng lớn.
+Q: Trong mô phỏng 50 token, chỉ một token quyết định đúng sai. So với cách chỉ khen đúng token ấy, khen chê cả chuỗi làm thay đổi điều gì?
+A) Gradient ở token quyết định nhỏ đi $50$ lần
+*B) Phương sai ở $49$ token vô can tăng lên
+C) Phương sai ở token quyết định tăng lên
+D) Gradient trung bình ở $49$ token vô can thành dương
+>A) Bạn hình dung advantage bị chia đều cho 50 token. Thật ra mỗi token nhận nguyên cả hệ số, nên token quyết định vẫn được $0{,}25$.
+>C) Ở token quyết định, tích $(R-0{,}5)(a-0{,}5)$ lần nào cũng bằng $0{,}25$, chẳng dao động gì. Nhiễu nằm ở những token còn lại.
+>D) Token vô can có lúc được khen, có lúc bị chê, ngang nhau. Trung bình vẫn bằng 0, chỉ có độ dao động là tăng.
+E: Gradient trung bình ở token quyết định vẫn là $0{,}25$, vì mọi token nhận nguyên advantage chứ không chia nhỏ ra. Ở 49 token vô can, trung bình bằng $0$ nhưng phương sai cộng lại khoảng $3{,}06$. Đó là nhiễu thuần túy, và chuỗi càng dài càng lớn.
+S: A4.3
 
-Q: Math-Shepherd tạo nhãn cho từng bước bằng cách nào?
-A) Thuê người đọc và chấm từng bước
-*B) Từ cuối mỗi bước, viết tiếp nhiều lần và đếm tỉ lệ ra đáp án đúng
-C) Dựa vào độ dài của bước
-D) Dựa vào entropy của bước
-E: Đó là ước lượng Monte Carlo cho giá trị của bước. Nó thay cho việc gán nhãn thủ công đắt đỏ như ở PRM800K.
+Q: Math-Shepherd tạo nhãn cho từng bước lập luận bằng cách nào?
+A) Thuê người đọc lời giải rồi đánh dấu từng bước
+*B) Viết tiếp nhiều lần từ cuối bước, đếm tỉ lệ ra đúng
+C) Lấy điểm của đáp án cuối rồi gán chung cho mọi bước
+D) Đo entropy trong bước, bước ít phân vân được điểm cao
+>A) Thuê người đánh dấu từng bước là cách làm của PRM800K. Math-Shepherd ra đời để khỏi trả khoản tiền ấy.
+>C) Gán chung một điểm cho mọi bước thì lại thành chấm kết quả, không phân biệt được bước nào tốt. Nhãn ở đây phải khác nhau theo bước.
+>D) Entropy cho biết mô hình phân vân ở đâu, đó là dấu hiệu dùng ở bài A3. Nó không cho biết từ bước ấy có đi tới đáp án được không.
+E: Tỉ lệ ấy là ước lượng Monte Carlo cho giá trị của bước, thay cho việc thuê người như ở PRM800K. Nó đo khả năng tới đích khi một policy cụ thể viết nốt, nên chưa chắc trùng với "bước này đúng về logic".
+S: A4.4
 
-Q: "Gán công" là bài toán gì?
-A) Chia GPU cho các tiến trình
-*B) Tìm xem bước hay token nào đáng khen, đáng phạt khi phần thưởng chỉ có ở cuối
-C) Chọn learning rate cho từng lớp
-D) Chọn optimizer
-E: Phần thưởng thưa và đến muộn, còn cập nhật thì phải rơi vào từng token. Khoảng cách giữa hai thứ ấy chính là bài toán.
+Q: Một agent sửa lỗi phần mềm qua 30 lượt, tới cuối test chạy qua và nó nhận phần thưởng 1. Câu hỏi nào là câu hỏi gán công?
+A) Bộ test ấy có đo đúng điều người dùng yêu cầu không?
+*B) Trong 30 lượt, lượt nào thật sự làm nên kết quả ấy?
+C) Cần chạy bao nhiêu quỹ đạo để có một lần test qua?
+D) Lần sau agent nên thử hướng mới hay lặp lại cách cũ?
+>A) Câu này hỏi về chất lượng của bộ chấm, cũng rất đáng hỏi. Gán công bắt đầu khi điểm đã có và cần chia về từng lượt.
+>C) Đây là câu hỏi về lấy mẫu và chi phí. Ta đã có một quỹ đạo thành công, việc còn lại là tìm xem công thuộc về lượt nào.
+>D) Chọn hướng mới hay lối cũ là khám phá và khai thác, nhìn về phía trước. Gán công nhìn ngược lại những gì đã làm.
+E: Phần thưởng chỉ tới một lần ở cuối, còn cập nhật phải rơi vào từng lượt, từng token; nối hai thứ ấy lại là gán công. Hỏi test có đo đúng yêu cầu không là chuyện của bộ chấm. Hỏi thử hướng mới hay lặp lại là chuyện khám phá và khai thác.
+S: A4.5
 
-Q: Nhược điểm chính của việc chỉ chấm kết quả rồi chia đều cho cả câu là gì?
-A) Quá đắt
-*B) Bước sai trong lời giải đúng vẫn được khen, bước đúng trong lời giải sai vẫn bị phạt
-C) Không dùng được với GRPO
-D) Bắt buộc phải có PRM
-E: Mọi token nhận chung một advantage. Phải có nhiều lời giải khác nhau thì những lần khen nhầm, phạt oan ấy mới dần triệt tiêu.
+Q: Một lời giải ra đúng đáp số và được điểm trên trung bình nhóm, dù bước 3 sai và phải nhờ bước 5 cứu lại. GRPO chỉ chấm kết quả sẽ làm gì với các token của bước 3?
+A) Phạt chúng, vì bước này sai
+*B) Khen chúng ngang với bước 5
+C) Khen chúng, nhưng ít hơn bước 5
+D) Bỏ qua chúng, vì không có điểm bước
+>A) Để phạt riêng bước 3, phải có ai đó cho biết nó sai. Ở đây chỉ có một điểm cuối, mà điểm ấy cao hơn trung bình nhóm.
+>C) Không có chỗ nào trong công thức làm bước 3 nhận ít hơn. Advantage của cả câu được chép y nguyên cho từng token.
+>D) Thiếu điểm bước không làm token bị bỏ qua. Chúng dùng luôn advantage chung của cả lời giải.
+E: Mọi token của lời giải nhận chung một advantage dương, nên bước sai cũng được khen theo. Phải có nhiều lời giải khác nhau thì những lần khen nhầm, phạt oan ấy mới dần triệt tiêu. Muốn bước 3 bị phạt riêng thì cần điểm cho từng bước.
+S: A4.2
 
-Q: Dùng mô hình chấm từng bước (PRM) thì phải coi chừng điều gì?
-A) Không có rủi ro nào
-*B) Policy có thể học viết những bước trông hợp lý mà vô nghĩa, và nhãn từng bước tốn công
-C) Nó luôn kém việc chấm kết quả
-D) Nó không chỉ ra được lỗi nằm ở đâu
-E: PRM là mô hình học được nên có chỗ để lách. Bộ chấm kết quả cũng có thể bị lách nếu đề và phép kiểm tra không chặt, nên phải đo trên nhiệm vụ của bạn rồi mới chọn.
+Q: Bạn dùng PRM để thưởng từng bước. Điểm PRM tăng đều, còn tỉ lệ đáp án đúng đứng yên. Nên nghi điều gì trước tiên?
+A) PRM cho điểm quá thưa nên policy chưa học được gì
+*B) Policy viết những bước PRM thích mà không giúp giải bài
+C) Chuỗi quá dài nên nhiễu đã xóa hết điểm của từng bước
+D) Mọi token nhận chung một advantage nên điểm bước bị mất
+>A) Điểm PRM tăng đều nghĩa là policy có nhận tín hiệu và có học. Vấn đề nằm ở chỗ nó học được điều gì.
+>C) Nếu nhiễu xóa hết tín hiệu thì điểm PRM cũng khó tăng đều. Đằng này nó tăng, chỉ có đáp án đúng là đứng yên.
+>D) Dùng chung một advantage là khi chỉ chấm kết quả. Ở đây PRM chấm từng bước, và policy đang đáp lại điểm ấy.
+E: Điểm PRM tăng nghĩa là policy có học, chỉ là học theo bộ chấm. PRM là mô hình học được nên có chỗ để lách: bước trông hợp lý vẫn có thể vô nghĩa. Hãy đọc vài lời giải điểm cao và đo riêng đáp án cuối. Bộ chấm kết quả cũng có thể bị lách nếu đề và phép kiểm tra lỏng.
+S: A4.4
 [[/]]

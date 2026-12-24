@@ -131,38 +131,58 @@ Kiểu rò thứ hai xảy ra lúc đánh giá. Nếu môi trường thử vô t
 
 [[30 quiz]]
 .qs
-Q: Hai agent vừa nhận cùng một quan sát. Niềm tin của chúng có buộc phải giống nhau không?
-A) Có, vì cùng quan sát
-*B) Không, vì lịch sử trước đó có thể khác
-C) Chỉ khi reward bằng 0
-D) Có, vì niềm tin không phụ thuộc quan sát
-E: Niềm tin mới bằng niềm tin cũ cập nhật thêm quan sát. Xuất phát từ $[0{,}5;\,0{,}5]$ hay $[0{,}1;\,0{,}9]$ thì cùng tín hiệu "trái" vẫn cho hai kết quả khác nhau.
+Q: Hai agent dùng cùng một mô hình $T$ và $O$, và vừa nhận đúng cùng một quan sát. Niềm tin của chúng có buộc phải giống nhau không?
+A) Có, vì niềm tin mới chỉ phụ thuộc vào quan sát mới
+*B) Không, vì niềm tin cũ của hai agent có thể khác nhau
+C) Có, vì cả hai cập nhật bằng cùng một mô hình $T$ và $O$
+D) Có, vì bước chuẩn hóa đưa hai niềm tin về cùng một chỗ
+>A) Niềm tin mới bằng niềm tin cũ nhân với likelihood rồi chuẩn hóa. Quan sát mới chỉ là một thừa số trong phép nhân đó.
+>C) Cùng mô hình nhưng khác lịch sử thì niềm tin cũ khác, và nhân với cùng một likelihood vẫn ra hai kết quả khác nhau.
+>D) Chuẩn hóa chỉ làm tổng bằng 1, nó giữ nguyên tỉ lệ giữa các trạng thái. Tỉ lệ ấy vẫn mang dấu vết của niềm tin cũ.
+E: Xuất phát từ $[0{,}5;\,0{,}5]$, nghe "trái" một lần cho $[0{,}8;\,0{,}2]$. Xuất phát từ $[0{,}1;\,0{,}9]$, cùng tiếng "trái" chỉ cho khoảng $[0{,}308;\,0{,}692]$. Cùng quan sát, khác lịch sử thì khác niềm tin.
+S: R12.2
 
-Q: Trước khi nhân với xác suất của quan sát mới, ta phải làm gì?
-A) Chọn ngẫu nhiên một hành động
-B) Đặt lại niềm tin về phân phối đều
-*C) Đẩy niềm tin cũ qua luật chuyển trạng thái
-D) Bỏ bước chuẩn hóa
-E: Trạng thái đổi trước, cảm biến đọc sau. Vì vậy phải dự đoán nó đã đi đâu rồi mới dùng quan sát để sửa.
+Q: Robot ở trái thì ở lại trái với xác suất $0{,}9$, ở phải thì trượt sang trái với xác suất $0{,}2$. Cảm biến báo "trái" với xác suất $0{,}8$ nếu đúng là trái, $0{,}2$ nếu là phải. Từ niềm tin $[0{,}5;\,0{,}5]$, robot đi một bước rồi nghe "trái". Niềm tin vào trái là bao nhiêu?
+A) $0{,}44$
+B) $0{,}76$
+*C) $0{,}83$
+D) $0{,}80$
+>A) Đó là $0{,}55\times0{,}8$, chưa chia cho tổng $0{,}53$. Thiếu bước chuẩn hóa thì hai niềm tin không cộng lại bằng 1.
+>B) Bạn đã nhân với quan sát trước rồi mới đẩy qua luật chuyển. Robot đi trước, cảm biến đọc sau, nên phải dự đoán trước.
+>D) Bạn đã bỏ bước dự đoán, coi như robot đứng yên. Phía phải có xác suất $0{,}2$ trượt sang trái, nên phải đẩy qua luật chuyển trước.
+E: Dự đoán: trái $0{,}5\times0{,}9+0{,}5\times0{,}2=0{,}55$. Nhân: $0{,}55\times0{,}8=0{,}44$ và $0{,}45\times0{,}2=0{,}09$. Chuẩn hóa: $0{,}44/0{,}53\approx0{,}83$. Làm ngược thứ tự, nhân trước rồi mới dự đoán, sẽ ra $0{,}76$.
+S: R12.4
 
-Q: Lúc huấn luyện, critic được xem trạng thái ẩn. Khi chạy thật, actor có thấy trạng thái ẩn không?
-*A) Không
-B) Có, vì actor và critic học cùng nhau
-C) Có, nếu learning rate đủ nhỏ
-D) Có, nếu dùng replay buffer
-E: Critic chỉ giúp tín hiệu học bớt nhiễu. Đầu vào của actor lúc chạy thật vẫn là những gì nó quan sát và nhớ được.
+Q: Lúc huấn luyện, critic được đọc trạng thái thật trong cơ sở dữ liệu, còn actor chỉ thấy trang web. Khi triển khai, actor quyết định dựa trên gì?
+*A) Những gì nó quan sát và nhớ được, như lúc huấn luyện
+B) Trạng thái thật, vì critic đã truyền nó qua gradient
+C) Quan sát của nó cộng với điểm critic chấm từng bước
+D) Trạng thái thật, nếu critic đã học đủ chính xác
+>B) Gradient từ critic chỉ chỉnh tham số của actor. Đầu vào của actor lúc chạy vẫn là quan sát và trí nhớ, nên nó không đọc được cơ sở dữ liệu.
+>C) Critic là công cụ của lúc huấn luyện, dùng để làm tín hiệu học bớt nhiễu. Actor lúc triển khai không nhận điểm nào từ nó.
+>D) Critic chính xác tới đâu thì cũng chỉ giúp gradient bớt nhiễu. Nó không đổi được thứ actor nhìn thấy.
+E: Critic chỉ giúp tín hiệu học bớt nhiễu. Lúc chạy thật, đầu vào của actor vẫn là những gì nó quan sát và nhớ được, nên critic tinh mắt tới đâu cũng không làm actor bớt mù.
+S: R12.3
 
-Q: Hai lịch sử cho ra cùng một bản tóm tắt, nhưng hành động tốt nhất lại ngược nhau. Bản tóm tắt này thế nào?
-A) Đủ, vì nó mô tả đúng cả hai
-B) Sẽ đủ, nếu viết dài hơn
-*C) Thiếu thông tin mà nhiệm vụ này cần
-D) Đủ, nếu nó do một RNN tạo ra
-E: Đọc bản tóm tắt thì hai tình huống là một, nên policy buộc phải xử lý giống nhau và sai ít nhất một bên. Viết dài hơn chỉ giúp nếu chi tiết phân biệt được giữ lại.
+Q: Agent đặt hàng tóm tắt lịch sử thành "đang ở trang xác nhận đơn". Ở lịch sử thứ nhất nó đã bấm gửi, ở lịch sử thứ hai thì chưa, và hành động đúng ở hai bên ngược nhau. Bản tóm tắt này thế nào?
+A) Đủ, vì nó mô tả đúng trang mà cả hai đang thấy
+B) Đủ, nếu ngữ cảnh đủ dài để chứa được trọn bản tóm tắt
+*C) Thiếu, vì nó gộp hai tình huống cần xử lý khác nhau
+D) Đủ, nếu nó là vector ẩn của một RNN đã huấn luyện
+>A) Mô tả đúng trang hiện tại chưa đủ. Trí nhớ đủ phải phân biệt được những lịch sử cần hành động khác nhau.
+>B) Ngữ cảnh dài chỉ giúp khi chi tiết "đã gửi" còn được giữ. Bản tóm tắt này đã bỏ mất nó, nên ngữ cảnh dài bao nhiêu cũng vậy.
+>D) Vector ẩn chỉ đủ khi nó học được cách giữ manh mối quyết định. Ở đây hai lịch sử đã cho cùng một bản tóm tắt, tức là phép thử đã thất bại.
+E: Đọc bản tóm tắt thì hai tình huống là một, nên policy buộc phải xử lý giống nhau và sai ở ít nhất một bên. Tìm được một cặp lịch sử như vậy là đủ để kết luận bản tóm tắt thiếu thông tin cho nhiệm vụ này.
+S: R12.6
 
-Q: Một lần gọi công cụ làm agent chắc chắn hơn về một biến ẩn. Có đáng gọi không?
-A) Đáng, vì biết nhiều hơn luôn tốt hơn
-B) Đáng, nếu độ tự tin tăng
-C) Đáng, nếu biến đó hiện rất khó đoán
-*D) Còn tùy thông tin đó có đổi được quyết định và cứu được nhiều điểm hơn chi phí không
-E: Nếu biết xong mà vẫn làm y như cũ thì phần chi phí bỏ ra không đem lại gì.
+Q: Niềm tin vào trái đang là $0{,}83$; đi đúng phía được $+1$, đi nhầm bị $-2$. Nghe thêm một lần tốn $0{,}1$, và kể cả khi nghe thấy "phải", niềm tin vào trái vẫn còn $0{,}55$. Có nên nghe thêm?
+A) Nên, vì nghe thêm làm niềm tin của ta chắc chắn hơn
+B) Nên, vì một lần đi nhầm phía mất tới 2 điểm
+C) Nên, vì chi phí $0{,}1$ nhỏ hơn điểm kỳ vọng $0{,}49$
+*D) Không, vì nghe được gì thì ta vẫn đi trái như cũ
+>A) Chắc chắn hơn chỉ có giá trị khi nó đổi được hành động. Ở đây hành động sau khi nghe vẫn là đi trái.
+>B) Cú $-2$ chỉ được tránh khi lần nghe làm ta đổi sang đi phải. Không kết quả nào của lần nghe làm vậy.
+>C) Điểm kỳ vọng hiện tại không phải thứ cần so. Phải so chi phí với phần điểm mà lần nghe cứu được, ở đây bằng 0.
+E: Nghe "trái" thì càng đi trái; nghe "phải" thì niềm tin vào trái còn $0{,}55$, đi trái vẫn hơn. Lần nghe không đổi được quyết định nào, nên nó cứu được 0 điểm và $0{,}1$ là tiền mất. Giá trị của thông tin nằm ở điểm nó cứu được, không ở độ chắc chắn.
+S: R12.4
 [[/]]

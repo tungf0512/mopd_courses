@@ -123,33 +123,53 @@ Q: Cho $u=x^2$, $L=u^2+3u$. Đạo hàm của $L$ theo $x$ tại $x=2$ bằng ba
 B) $32$
 C) $12$
 D) $28$
-E: $\bar u=2u+3=11$, nhân với $2x=4$ được $44$. Nếu bạn ra $32$ hoặc $12$ thì một trong hai nhánh đã bị bỏ quên. Còn $28$ là giá trị của $L$.
+>B) Bạn chỉ giữ nhánh $u^2$: $2u\cdot2x=8\cdot4$. Nhánh $3u$ cũng gửi về $u$ một phần $3$, phải cộng vào.
+>C) Phần $3$ của nhánh $3u$ đã đè lên phần $8$ của nhánh $u^2$. Ở nút dùng chung, các phần phải cộng lại chứ không gán.
+>D) $28$ là giá trị của $L$ ở lượt đi. Đề hỏi $L$ nhạy bao nhiêu theo $x$.
+E: Hai nhánh cùng gửi về $u$: $\bar u=2u+3=8+3=11$, nhân với $2x=4$ được $44$. Kiểm lại bằng $L=x^4+3x^2$, đạo hàm $4x^3+6x=44$. Ra $32$ hay $12$ nghĩa là một nhánh đã bị bỏ quên hoặc bị đè.
+S: BP1.3
 
 Q: Vẫn phép tính ấy, nhưng chặn gradient ở nhánh $3u$ và giữ nguyên lượt đi. Đạo hàm bây giờ là bao nhiêu?
 A) $44$
 *B) $32$
-C) $28$
+C) $12$
 D) $0$
-E: Chỉ còn nhánh $u^2$ gửi về $2u=8$, nhân với $4$ được $32$. Loss vẫn là $28$, nên nhìn loss bạn không thấy khác biệt.
+>A) Bạn đã tính như chưa chặn gì. Stopgrad giữ nguyên lượt đi nhưng xóa phần mà nhánh $3u$ gửi về $u$.
+>C) Bạn đã chặn nhầm nhánh: $3\cdot4=12$ là phần của chính nhánh $3u$, nhánh đang bị chặn. Phần còn lại là của $u^2$.
+>D) Stopgrad chỉ đặt trên nhánh $3u$. $u$ vẫn nhận phần $2u=8$ từ nhánh $u^2$, nên gradient không về 0.
+E: Chỉ còn nhánh $u^2$ gửi về $2u=8$, nhân với $2x=4$ được $32$. Loss vẫn là $28$, nên nhìn loss bạn không thấy khác biệt nào giữa hai chương trình.
+S: BP1.7
 
 Q: Jacobian có hai hàng $(3,2)$ và $(4,1)$, chọn $u=(2,-1)$. VJP bằng bao nhiêu?
-A) $(1,3)$
+A) $(4,7)$
 B) $(7,3)$
 *C) $(2,3)$
-D) Cả ma trận $J$
-E: $J^\top u=(3\cdot2-4,\;2\cdot2-1)=(2,3)$. Đáp án $(7,3)$ là của $u=(1,1)$, một câu hỏi khác.
+D) $(10,5)$
+>A) Bạn đã nhân $J$ với $u$, tức lấy từng hàng nhân với $u$. VJP nhân $J^\top$, nên lấy từng cột nhân với $u$.
+>B) $(7,3)$ là kết quả với $u=(1,1)$, tức gộp hai đầu ra bằng phép cộng. Ở đây $u=(2,-1)$.
+>D) Bạn đã bỏ mất dấu trừ của thành phần thứ hai trong $u$. Với $u=(2,-1)$, cột đầu cho $3\cdot2-4=2$.
+E: $J^\top u=(3\cdot2-4,\;2\cdot2-1)=(2,3)$: mỗi thành phần là một cột của $J$ nhân với $u$. Kết quả $(7,3)$ là của $u=(1,1)$, một câu hỏi khác về cùng hàm, cùng điểm.
+S: BP1.4
 
-Q: Đầu ra là một vector và bạn chạy một lượt ngược với vector $u$. Bạn nhận được gì?
-A) Toàn bộ ma trận Jacobian
+Q: Đầu ra là một vector và bạn chạy một lượt ngược với vector $u$ ở đầu ra. Bạn nhận được gì?
+A) Toàn bộ ma trận Jacobian của $f$ tại $x$
 B) Gradient riêng của từng thành phần đầu ra
-C) Tham số sau khi đã cập nhật
-*D) $J^\top u$, ứng với đúng vector $u$ đã chọn
-E: Chọn $u$ là chọn cách gộp các đầu ra thành một con số. Muốn có từng hàng của $J$ thì phải chạy nhiều lượt với nhiều $u$ khác nhau.
+C) Gradient của tổng mọi thành phần đầu ra
+*D) $J^\top u$, tức gradient của con số $u^\top f(x)$
+>A) Muốn có cả $J$ phải chạy nhiều lượt ngược, mỗi lượt với một $u$ khác nhau. Một lượt chỉ cho một tổ hợp.
+>B) Gradient của từng thành phần là các hàng của $J$. Một lượt ngược chỉ trả về một tổ hợp của chúng, có trọng số $u$.
+>C) Đó chỉ là trường hợp $u=(1,\dots,1)$. Với $u$ khác, như $(2,-1)$, kết quả khác hẳn.
+E: Chọn $u$ là chọn cách gộp các đầu ra thành một con số $u^\top f(x)$, và lượt ngược cho gradient của đúng con số ấy. Muốn có từng hàng của $J$ thì phải chạy nhiều lượt với nhiều $u$ khác nhau.
+S: BP1.4
 
-Q: Mạng $64$ tầng, cứ $8$ tầng lưu một mốc. Lúc cao điểm phải giữ bao nhiêu kết quả trung gian?
+Q: Mạng $64$ tầng, cứ $8$ tầng lưu một mốc. Lúc cao điểm của lượt về phải giữ bao nhiêu kết quả trung gian?
 A) $8$
 B) $64$
-C) $32$
+C) $9$
 *D) $16$
-E: $8$ mốc, cộng thêm $8$ tầng của đoạn đang được tính lại.
+>A) Bạn mới đếm các mốc. Khi lượt về tới một đoạn, $8$ tầng của đoạn ấy được tính lại và phải nằm trong bộ nhớ cùng lúc.
+>B) $64$ là khi lưu mọi tầng, tức không dùng checkpointing.
+>C) Bạn chỉ thêm một tầng đang xử lý. Lượt về của đoạn cần kết quả của cả $8$ tầng trong đoạn ấy.
+E: $8$ mốc, cộng thêm $8$ tầng của đoạn đang được tính lại, tổng là $16$ thay cho $64$. Đây cũng là điểm thấp nhất của $L/s+s$ khi $s=\sqrt{64}=8$.
+S: BP1.8
 [[/]]

@@ -146,7 +146,7 @@ A) Về $-p_j$
 B) Bùng nổ
 C) Về $-\ln\alpha$
 *D) Về $0$
-E: Gradient là $q_j$ nhân với một số có giới hạn, nên $q_j$ tắt thì nó tắt theo. Phương án A là của forward KL.
+E: Gradient là $q_j$ nhân với một số có giới hạn, nên $q_j$ tắt thì nó tắt theo. Phương án ‹A› là của forward KL.
 
 Q: Dùng lại câu do student cũ sinh ra làm lệch thứ gì?
 A) Điểm teacher chấm tại mỗi tiền tố

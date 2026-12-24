@@ -1,0 +1,14 @@
+$g_t$ :: Gradient tại chỗ đang đứng, $\nabla L(\theta_{t-1})$ :: OP1.1
+$\Delta\theta$ :: Quãng tham số thật sự dịch đi trong một bước; với momentum nó khác $-\eta g$ :: OP1.1
+$\eta$ :: Learning rate :: OP1.1
+$v_t$ :: Trạng thái heavy-ball dạng tổng: $v_t=\beta v_{t-1}+g_t$ :: OP1.2
+$\beta$ :: Hệ số nhớ của momentum, từ 0 tới dưới 1 :: OP1.2
+$m_t$ :: Trạng thái dạng EMA: $m_t=\beta m_{t-1}+(1-\beta)g_t$, nhỏ hơn $v_t$ một hệ số $1-\beta$ :: OP1.2
+$\lambda$ :: Độ cong của hàm bậc hai; điều kiện hội tụ là $0<\eta\lambda<2(1+\beta)$ :: OP1.3
+$r$ :: Nghiệm của phương trình đặc trưng; độ lớn dưới 1 thì $\theta$ co về đáy :: OP1.3
+$P$ :: Ma trận nhân vào gradient để đổi hướng bước đi (preconditioning) :: OP1.5
+$H$ :: Ma trận độ cong (Hessian). Newton dùng $P=H^{-1}$ :: OP1.5
+$\alpha$ :: Độ dài bước mà line search thử :: OP1.5
+$c$ :: Hệ số trong điều kiện Armijo, $0<c<1$ :: OP1.5
+$d$ :: Một hướng đi xuống trong line search :: OP1.5
+$\Sigma/B$ :: Hiệp phương sai của gradient trung bình trên $B$ mẫu độc lập :: OP1.6

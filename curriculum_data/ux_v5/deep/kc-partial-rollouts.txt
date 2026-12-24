@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+KC3.7 :: Dành cho bạn đang viết phần lưu và nạp lại trạng thái để một câu trả lời dở chạy tiếp được, kể cả cache và sandbox.

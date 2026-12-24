@@ -1,0 +1,10 @@
+$n_{\text{layer}}$ :: Số lớp. Lớp nào cũng giữ phần cache riêng :: S2.1
+$n_{\text{kv-heads}}$ :: Số head key/value được lưu. GQA làm số này nhỏ hơn số head query :: S2.1
+$d_{\text{head}}$ :: Số chiều của mỗi head :: S2.1
+$\gamma$ :: Số token mô hình nháp viết trước trong mỗi vòng. Không phải hệ số chiết khấu của RL :: S2.3
+$p$ :: Phân phối của mô hình nháp. Có bài báo dùng $p$ và $q$ ngược lại :: S2.3
+$q$ :: Phân phối của mô hình đích, cũng là phân phối ta muốn ở đầu ra. Không phải query :: S2.3
+$\min(1,q_i/p_i)$ :: Xác suất nhận token $i$ khi mô hình nháp đề xuất nó :: S2.3
+$\alpha$ :: Xác suất một token nháp được nhận, bằng tổng các $\min(p_i,q_i)$ :: S2.3
+$[q-p]_+$ :: Phần xác suất mô hình nháp đưa thiếu. Khi từ chối, ta lấy mẫu lại từ phần này :: S2.3
+$L$ :: Độ dài chuỗi. Bảng điểm attention có $L\times L$ ô :: S2.4

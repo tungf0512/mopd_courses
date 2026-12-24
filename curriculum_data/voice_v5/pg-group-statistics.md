@@ -120,31 +120,47 @@ Mục 3.5 của báo cáo GLM nói về $G=1$ cho bước distillation xuyên c�
 
 [[37 quiz]]
 .qs
-Q: Xác suất đúng $p=0{,}2$, reward 1 khi đúng và 0 khi sai, một logit. Baseline nào làm phương sai nhỏ nhất?
-A) $0{,}2$, bằng $V^\pi$
+Q: Xác suất đúng $p=0{,}2$, reward 1 khi đúng và 0 khi sai, policy chỉ có một logit. Baseline hằng số nào làm phương sai của gradient nhỏ nhất?
+A) $0{,}2$
 B) $0$
-C) $0{,}5$, ở giữa hai reward
+C) $0{,}5$
 *D) $0{,}8$
-E: $b^*=\mathbb E[Rs^2]/\mathbb E[s^2]=1-p$. Với nó, câu đúng và câu sai đều cho gradient $0{,}16$, nên không còn dao động.
+>A) $0{,}2$ là $V^\pi$, trung bình reward. Với nó, câu đúng cho $0{,}64$ còn câu sai cho $0{,}04$, phương sai $0{,}0576$, chưa nhỏ nhất.
+>B) Không trừ gì thì câu đúng cho $0{,}8$, câu sai cho 0: phương sai khoảng $0{,}10$, còn lớn hơn khi dùng $V^\pi$.
+>C) Điểm giữa hai reward nghe công bằng, nhưng baseline tốt nhất cân reward theo $\|s\|^2$, mà câu đúng có $|s|=0{,}8$, gấp bốn câu sai.
+E: $b^*=\mathbb E[Rs^2]/\mathbb E[s^2]=1-p=0{,}8$. Với nó, câu đúng cho $(1-0{,}8)\times0{,}8$ và câu sai cho $(0-0{,}8)\times(-0{,}2)$, cùng bằng $0{,}16$, nên không còn dao động. Lỗi hay gặp nhất là coi $V^\pi=0{,}2$ là baseline ít nhiễu nhất.
+S: PG3.2
 
-Q: Bốn câu sinh độc lập cho cùng một prompt, chỉ trừ trung bình nhóm, chưa chia gì. Gradient kỳ vọng so với khi dùng reward thô thì sao?
-A) Lớn gấp 4 lần
-*B) Bằng $3/4$
-C) Bằng 0
-D) Lớn gấp $4/3$
-E: Mỗi câu đóng góp $1/4$ vào trung bình của chính nó, nên mất đi đúng phần ấy. Nhân lại với $4/3$ là được leave-one-out.
+Q: Bốn câu sinh độc lập cho cùng một prompt. Bạn trừ trung bình của cả nhóm, gồm cả chính câu đó, và chưa chia gì. Gradient kỳ vọng bằng bao nhiêu lần gradient khi dùng reward thô?
+A) $1/4$ lần
+*B) $3/4$ lần
+C) Bằng nhau
+D) $4/3$ lần
+>A) Câu đó chỉ mất phần $1/4$ do chính nó góp vào trung bình. Các câu khác độc lập nên không làm đổi kỳ vọng; phần còn lại là $3/4$.
+>C) Baseline giữ nguyên kỳ vọng chỉ khi nó không phụ thuộc câu đang xét. Trung bình nhóm chứa $R_i$, nên số hạng $R_is_i/G$ không triệt tiêu.
+>D) $4/3$ là hệ số để sửa lại, biến phép trừ trung bình thành leave-one-out. Bản thân phép trừ trung bình làm gradient ngắn đi chứ không dài ra.
+E: Mỗi câu đóng góp $1/4$ vào trung bình của chính nó, nên $\mathbb E[(R_i-\bar R)s_i]=(1-1/4)\,\mathbb E[R_is_i]$. Nghĩ rằng gradient giữ nguyên là lỗi hay gặp nhất: điều đó chỉ đúng khi baseline không chứa $R_i$. Nhân lại với $4/3$ là được leave-one-out.
+S: PG3.3
 
-Q: Ba hành động chọn đều, reward $[0;1;10]$, nhóm $G=2$, độ lệch chuẩn chia cho $n$. Gradient chuẩn hóa kỳ vọng của hành động giữa là bao nhiêu?
-*A) $0$, dù gradient thô là $-8/9$
-B) $-8/9$, giống gradient thô
-C) $-4/9$, bằng một nửa gradient thô
-D) $1$, vì nó được 1 điểm
-E: Sau khi chuẩn hóa, mỗi cặp chỉ còn thắng hoặc thua. Hành động giữa thắng một nửa và thua một nửa số cặp có so sánh, nên hai bên triệt tiêu.
+Q: Ba hành động chọn đều, reward $[0;1;10]$, nhóm $G=2$, độ lệch chuẩn chia cho $n$. Gradient chuẩn hóa kỳ vọng theo logit của hành động giữa là bao nhiêu?
+*A) $0$
+B) $-8/9$
+C) $-4/9$
+D) $-2/9$
+>B) $-8/9$ là gradient thô, chưa chuẩn hóa. Sau khi chia độ lệch chuẩn, mỗi cặp chỉ còn "thắng $+1$" hoặc "thua $-1$", mức chênh 1 hay 10 điểm không còn.
+>C) $-4/9$ là kết quả khi chỉ trừ trung bình nhóm hai câu, tức một nửa gradient thô. Phép chia độ lệch chuẩn còn đổi cả trọng số từng cặp.
+>D) $-2/9$ là của hành động 0 điểm, thua trong cả hai cặp có so sánh. Hành động giữa thắng hai cặp và thua hai cặp.
+E: Sau khi chuẩn hóa, mỗi cặp chỉ còn thắng hoặc thua. Hành động giữa thắng hành động 0 điểm hai lần, thua hành động 10 điểm hai lần, nên hai bên triệt tiêu. Gradient thô là $-8/9$, và không learning rate nào biến vector này thành vector kia.
+S: PG3.4
 
 Q: Mỗi câu đúng với xác suất $1/2$, nhóm bốn câu sinh độc lập. Xác suất nhóm có cả câu đúng lẫn câu sai là bao nhiêu?
 A) $1/2$
-B) $1$
+B) $15/16$
 *C) $7/8$
 D) $1/8$
-E: Trừ đi hai trường hợp toàn đúng và toàn sai: $1-1/16-1/16=7/8$. Với prompt quá dễ hay quá khó, con số này tụt rất nhanh.
+>A) $1/2$ là kết quả với nhóm hai câu: $1-1/4-1/4$. Với bốn câu, mỗi trường hợp toàn đúng hay toàn sai chỉ còn $1/16$.
+>B) Bạn mới trừ một trường hợp. Nhóm toàn đúng và nhóm toàn sai đều không có gì để so, nên phải trừ cả hai.
+>D) $1/8$ là xác suất nhóm *đồng điểm*, tức phần bị trừ đi. Đề hỏi phần còn lại.
+E: Trừ đi hai trường hợp toàn đúng và toàn sai: $1-1/16-1/16=7/8$. Với prompt quá dễ hay quá khó, $s^G$ hoặc $(1-s)^G$ gần 1 nên con số này tụt rất nhanh.
+S: PG3.5
 [[/]]

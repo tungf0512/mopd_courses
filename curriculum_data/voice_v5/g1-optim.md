@@ -202,52 +202,80 @@ Nhân loss với $c>0$ thì điểm tốt nhất vẫn ở chỗ cũ, nhưng gra
 
 [[42 quiz]]
 .qs
-Q: Hàm bậc hai có hai độ cong $10$ và $0{,}1$. Learning rate cố định phải nhỏ hơn bao nhiêu để gradient descent hội tụ từ mọi điểm?
+Q: Hàm bậc hai có hai độ cong $10$ và $0{,}1$. Để gradient descent hội tụ từ mọi điểm, learning rate cố định phải nằm dưới giới hạn nào?
 A) $20$
-B) $2$
+B) $0{,}1$
 *C) $0{,}2$
 D) $0{,}02$
-E: Giới hạn là $2/\lambda_{\max}=2/10$. Hướng cong nhất đặt ra giới hạn, hướng phẳng chỉ quyết định tốc độ. Đừng áp con số này cho Adam hay mạng nơ-ron.
+>A) Bạn thế độ cong nhỏ nhất vào $2/\lambda$. Với $\eta$ gần $20$, hướng cong $10$ bị nhân với khoảng $-199$ mỗi bước.
+>B) Mức $1/\lambda_{\max}$ đưa hướng dốc về đáy ngay trong một bước. Đi quá đó nó nhảy sang bên kia nhưng vẫn lại gần đáy, tới $0{,}2$ mới hỏng.
+>D) Có lẽ bạn lấy $2$ chia cho $\kappa=100$. Tỉ số $\kappa$ cho biết đi lâu hay mau, còn giới hạn bước chỉ do $\lambda_{\max}$ đặt ra.
+E: Giới hạn là $2/\lambda_{\max}=2/10$, do hướng cong nhất đặt ra. Dùng nhầm độ cong nhỏ nhất thì ra $20$, và hướng dốc sẽ phân kỳ. Mức $0{,}1=1/\lambda_{\max}$ đưa hướng dốc về đáy trong một bước, nhưng đi quá mức ấy một chút vẫn còn hội tụ.
+S: F4.1
 
-Q: Vì sao trong Adam, phạt L2 không tương đương weight decay?
-A) Vì Adam không dùng gradient
-*B) Vì L2 đi vào cả $m$ và $v$, còn decay tách riêng thì không
-C) Vì L2 chỉ được định nghĩa cho SGD
-D) Vì weight decay làm tăng số tham số
-E: Khi phần phạt đã vào bộ nhớ, nó ảnh hưởng tới cả hướng lẫn mẫu số ở nhiều bước sau, không chỉ ở bước hiện tại.
+Q: Bạn thêm phạt L2 vào loss rồi chạy Adam. Phần gradient $\lambda\theta$ của nó đi vào đâu?
+A) Chỉ vào $m$, nên nó đổi hướng mà không đổi mẫu số
+*B) Vào cả $m$ lẫn $v$, nên nó còn theo sang các bước sau
+C) Thẳng vào trọng số, nên không dính tới $m$ và $v$
+D) Chỉ vào $v$, nên nó đổi mẫu số mà không đổi hướng
+>A) Adam không tách riêng nguồn của gradient. Phần nào đã cộng vào $g$ thì cũng được bình phương vào $v$.
+>C) Bạn đang tả AdamW. Khi phạt nằm trong loss, nó là một phần của gradient và phải đi qua hai bộ nhớ.
+>D) $v$ nhận gradient bình phương, nhưng cùng gradient ấy cũng vào $m$ trước. Cả hướng lẫn mẫu số đều bị ảnh hưởng.
+E: Phạt nằm trong loss thì gradient của nó hòa chung với gradient dữ liệu, rồi cùng vào hai bộ nhớ. Đi thẳng vào trọng số là cách của AdamW. Vì thế trong Adam, L2 và weight decay là hai luật khác nhau.
+S: F4.5
 
-Q: Adam chia cho $\sqrt{\hat v_t}$ để làm gì?
-A) Để tính nhanh hơn trên GPU
-*B) Để mỗi chiều có độ dài bước hợp với độ lớn gradient của nó
-C) Để loại bỏ momentum
-D) Để loss luôn dương
-E: $\hat v$ ước chừng gradient bình phương ở từng chiều. Chia cho căn của nó giúp các chiều có thang đo khác nhau tiến với nhịp gần nhau hơn.
+Q: Hai tham số có gradient giữ nguyên dấu và độ lớn, một bên $100$, một bên $0{,}001$, đều lớn hơn $\varepsilon$ rất nhiều. Với Adam, bước đi của hai tham số so với nhau thế nào?
+A) Bên $100$ đi dài hơn khoảng $100\,000$ lần
+*B) Hai bên đi dài gần như bằng nhau
+C) Bên $100$ đi dài hơn khoảng $316$ lần
+D) Bên $0{,}001$ đi dài hơn, vì mẫu số nhỏ
+>A) Đó là bước của SGD, dài theo đúng gradient. Adam chia cho $\sqrt{\hat v}$, tức chính độ lớn thường gặp của gradient ấy.
+>C) Số này đến từ việc chia cho căn của gradient. $v$ đã giữ gradient bình phương, nên $\sqrt{\hat v}$ cỡ bằng gradient chứ không bằng căn của nó.
+>D) Mẫu số bên ấy đúng là nhỏ, nhưng tử số cũng nhỏ y như vậy. Tỉ số của cả hai bên đều gần $1$.
+E: $\hat v$ là trung bình của gradient bình phương, nên $\sqrt{\hat v}$ cỡ đúng bằng gradient và tỉ số ở hai bên đều gần $1$. Chênh $100\,000$ lần là bước của SGD. Con số $316=\sqrt{100\,000}$ xuất hiện nếu bạn quên rằng $v$ giữ gradient đã bình phương.
+S: F4.4
 
-Q: AdamW khác Adam có phạt L2 ở điểm chính nào?
-A) Không có momentum
-*B) Tách weight decay khỏi phần cập nhật thích ứng
-C) Không cần learning rate
-D) Thực chất là SGD
-E: Trọng số được co lại bằng một phép nhân riêng, nên không dính tới $m$ và $v$. Đây là một luật cập nhật khác, tốt hơn hay không thì vẫn phải thử.
+Q: Một trọng số có gradient dữ liệu bằng $0$ ở mọi bước, nên $m$ và $v$ của nó đều bằng $0$. AdamW có learning rate $\eta$ và weight decay $\lambda$ làm gì với trọng số này?
+A) Để nó đứng yên, vì $m$ và $v$ đều bằng $0$
+*B) Nhân nó với $1-\eta\lambda$ sau mỗi bước
+C) Kéo nó về $0$ với những bước dài cỡ $\eta$
+D) Làm nó nhảy mạnh, vì mẫu số gần bằng $0$
+>A) Phần Adam đúng là đứng yên. Nhưng AdamW còn phép co trọng số chạy riêng ở mỗi bước, không cần có gradient.
+>C) Bước cỡ $\eta$ xuất hiện khi phạt L2 đi qua phép chia $\sqrt{\hat v}$. AdamW không chia, nên trọng số nhỏ chỉ bị co một lượng nhỏ.
+>D) Mẫu số gần $0$ nhưng tử số $\hat m$ bằng đúng $0$, và còn có $\varepsilon$ đỡ. Phần này cho bước dài $0$.
+E: AdamW co trọng số bằng một phép nhân riêng, không cần hỏi tới $m$ và $v$. Những bước dài cỡ $\eta$ là chuyện của Adam có phạt L2: khi ấy gradient phạt đi qua phép chia $\sqrt{\hat v}$ nên bị đưa về cỡ $1$.
+S: F4.5
 
-Q: Warmup trong lịch learning rate làm gì?
-A) Giảm learning rate ngay từ bước đầu
-*B) Tăng learning rate dần ở giai đoạn đầu
-C) Giữ learning rate cố định tới cuối
-D) Tắt gradient trong vài bước đầu
-E: Đi chậm lúc đầu thường giúp ổn định, khi trọng số và bộ nhớ của optimizer còn chưa đáng tin. Cần bao lâu thì tùy thiết lập.
+Q: Lịch "warmup rồi cosine" đưa learning rate đi thế nào từ đầu tới cuối?
+A) Giảm dần ngay từ bước đầu, rồi giữ ở mức thấp
+*B) Tăng dần từ mức nhỏ, rồi giảm theo đường cong
+C) Giữ cố định một thời gian dài, rồi mới giảm dần
+D) Bắt đầu ở mức cao nhất, rồi giảm theo đường cong
+>A) Thế thì thiếu hẳn đoạn warmup. Từ này nghĩa là khởi động: đi chậm lúc đầu rồi mới tăng tốc.
+>C) Giữ cố định một đoạn dài rồi giảm là kiểu WSD. Cosine giảm theo đường cong ngay sau khi warmup xong.
+>D) Bạn tả đúng cosine nhưng bỏ mất warmup. Lúc đầu trọng số còn thô, nên người ta không bắt đầu ngay ở mức cao nhất.
+E: Warmup là đoạn tăng dần lúc đầu, khi trọng số còn thô và bộ nhớ của optimizer gần như trống. Bắt đầu ngay ở mức cao nhất là cosine không có warmup. Đoạn giữ cố định kéo dài là đặc điểm của WSD.
+S: F4.6
 
 Q: Hai microbatch cùng cỡ có gradient $2$ và $-1$, ngưỡng clip $1$. Clip rồi trung bình, và trung bình rồi clip, lần lượt cho kết quả gì?
 A) $0{,}5$ và $0{,}5$
-B) $1$ và $0$
+B) $0{,}5$ và $0$
 *C) $0$ và $0{,}5$
-D) $0$ và $0$
-E: Clip trước biến $2$ thành $1$, nên trung bình là $0$. Trung bình trước được $0{,}5$, chưa chạm ngưỡng. Clip là phép phi tuyến nên không đổi chỗ với phép trung bình được.
+D) $0$ và $1$
+>A) Bạn coi hai thứ tự là như nhau. Clip trước thì số $2$ bị cắt còn $1$ trước khi gặp $-1$, nên kết quả khác.
+>B) Hai con số đúng nhưng đảo thứ tự. Clip trước cho $(1-1)/2=0$, trung bình trước mới cho $0{,}5$.
+>D) Vế đầu đúng. Ở vế sau bạn lấy tổng $2-1=1$; trung bình còn phải chia $2$, được $0{,}5$ và chưa chạm ngưỡng.
+E: Clip trước biến $2$ thành $1$, nên trung bình là $(1-1)/2=0$. Trung bình trước được $0{,}5$, chưa chạm ngưỡng nên giữ nguyên. Nếu ra $1$ ở vế sau, bạn đã cộng hai gradient mà quên chia $2$. Clip là phép phi tuyến nên không đổi chỗ với phép trung bình được.
+S: F4.11
 
-Q: Nhân loss với $c>0$ rồi chia learning rate cho $c$. AdamW có đi lại đúng đường cũ không?
-A) Có, vì hai phép bù trừ nhau
-B) Có, với mọi kiểu clipping
-C) Có, chỉ cần cùng seed
-*D) Nói chung là không
-E: Phép bù ấy đúng cho SGD thường. Adam vốn đã gần như không đổi khi nhân gradient với hằng số, nên chia learning rate lại làm bước ngắn đi. Clipping, $\varepsilon$ và weight decay cũng phản ứng theo cách riêng.
+Q: Bạn nhân loss với $c=10$ rồi chia learning rate cho $10$, mọi thứ khác giữ nguyên. Cách huấn luyện nào chắc chắn đi lại đúng đường cũ?
+A) Adam với $\varepsilon$ rất nhỏ
+B) SGD có clip gradient
+C) SGD có weight decay riêng
+*D) SGD thường, không clip
+>A) Adam chia gradient cho độ lớn của chính nó, nên nhân loss với $10$ gần như không đổi bước. Chia learning rate thì bước ngắn đi $10$ lần.
+>B) Ngưỡng clip vẫn như cũ trong khi gradient lớn gấp $10$. Nhiều bước trước đây không bị cắt thì nay bị cắt.
+>C) Phần co trọng số là $1-\eta\lambda$. Bạn chia $\eta$ cho $10$ nên trọng số bị co yếu đi, dù phần gradient đã bù đúng.
+E: Với SGD thường, bước đi là $\eta g$ nên hai phép triệt tiêu nhau. Bước của Adam gần như không đổi khi gradient lớn gấp $10$, vì vậy chia learning rate chỉ làm nó đi ngắn lại. Clip có ngưỡng cố định và weight decay co theo $\eta\lambda$ cũng phản ứng khác trước.
+S: F4.12
 [[/]]

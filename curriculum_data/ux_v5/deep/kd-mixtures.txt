@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+KD3.8 :: Dành cho bạn đang viết đặc tả, cần tách rõ học theo ai và ai viết ra câu để học.
+KD3.9 :: Dành cho bạn thấy KL của hỗn hợp rất thấp và muốn biết từng phần có thật sự khớp không.

@@ -121,44 +121,68 @@ Hãy tính tay cho hạt $x_0=0$ trước. Đáp số là $-\log2\approx-0{,}693
 [[29 quiz]]
 .qs
 Q: Nguồn là $\mathcal N(0,1)$, đích là $\mathcal N(2,\,0{,}5^2)$, hạt đi theo dòng trong bài. Hạt xuất phát ở $x_0=1{,}5$ tới đâu?
-A) 3,5
-B) 1,75
-*C) 2,75
-D) 2,00
-E: $x_1=2+0{,}5\times1{,}5=2{,}75$. Nếu quên co lại theo hệ số $0{,}5$, bạn sẽ ra 3,5.
+A) 3,500
+B) 2,375
+*C) 2,750
+D) 1,250
+>A) Bạn lấy $2+1{,}5$, tức là chỉ dời tâm. Đám cát còn hẹp lại một nửa, nên khoảng cách từ hạt tới tâm cũng phải nhân $0{,}5$.
+>B) Bạn nhân $1{,}5$ với phương sai $0{,}25$. Khoảng cách tới tâm co theo độ lệch chuẩn, tức $0{,}5$.
+>D) Bạn lấy $2-0{,}75$, đưa hạt sang bên trái tâm. Hạt xuất phát bên phải tâm phải ở lại bên phải, vì trong một chiều các hạt không vượt nhau.
+E: $x_1=2+0{,}5\times1{,}5=2{,}75$. Ra 3,5 là do quên co lại theo độ lệch chuẩn. Ra 2,375 là do nhân với phương sai $0{,}25$ thay vì độ lệch chuẩn $0{,}5$. Ra 1,25 là do đảo dấu, đưa hạt sang phía bên kia tâm.
+S: DF1.2
 
-Q: Tại chỗ hạt đang đi, vận tốc có phân kỳ âm. Mật độ quanh hạt thay đổi thế nào?
-*A) Tăng
-B) Giảm
-C) Không đổi
-D) Đổi dấu
-E: Phân kỳ âm nghĩa là các hạt đang dồn lại. Theo công thức, $\log p$ thay đổi bằng âm của phân kỳ, nên nó tăng.
+Q: Dọc đường đi của một hạt, độ phân kỳ của vận tốc bằng $-0{,}5$ suốt một đơn vị thời gian. Log mật độ quanh hạt thay đổi ra sao?
+*A) Tăng thêm $0{,}5$
+B) Giảm đi $0{,}5$
+C) Không thay đổi
+D) Còn một nửa
+>B) Bạn bỏ sót dấu trừ đứng trước độ phân kỳ. Phân kỳ âm là các hạt dồn lại, mà chỗ đông lên thì mật độ phải tăng.
+>C) Lượng cát thì không đổi, nhưng mật độ là lượng cát chia cho khoảng chứa nó. Khoảng ấy đang co lại.
+>D) Hạt đang dồn lại nên mật độ không thể giảm. Ngoài ra $0{,}5$ là lượng cộng vào log, không phải số đem nhân với log.
+E: Log mật độ thay đổi bằng âm của độ phân kỳ cộng dồn dọc đường, nên tăng $0{,}5$. Phân kỳ âm nghĩa là các hạt đang dồn lại, chung quanh đông lên. Lượng cát không đổi, nhưng mật độ thì đổi vì khoảng chứa nó co lại.
+S: DF1.3
 
-Q: Trong một chiều, vì sao hai hạt đi theo cùng một trường vận tốc không bao giờ vượt nhau?
-A) Vì vận tốc luôn dương
-B) Vì chúng có cùng điểm xuất phát
-C) Vì mật độ ở hai hạt luôn bằng nhau
-*D) Vì muốn vượt thì phải có lúc cùng chỗ, và khi đó vận tốc bằng nhau
-E: Từ một vị trí và một thời điểm chỉ có đúng một đường đi tiếp, nên hai quỹ đạo khác nhau không cắt nhau được.
+Q: Trong một chiều, hạt P xuất phát bên trái hạt Q và cả hai theo cùng một trường $v(x,t)$. Vì sao P không thể vượt Q?
+A) Vì hạt ở bên trái được giao vận tốc nhỏ hơn
+B) Vì trường vận tốc kéo cả hai về cùng một tâm
+C) Vì khoảng cách giữa hai hạt được giữ nguyên
+*D) Vì nếu gặp nhau, hai hạt sẽ nhận cùng vận tốc
+>A) Hạt bên trái có khi còn nhanh hơn, như lúc đám cát co lại quanh tâm. Vậy mà nó vẫn không vượt, nên lý do phải nằm ở chỗ khác.
+>B) Có những trường đẩy hạt ra xa tâm, và ở đó thứ tự vẫn giữ nguyên. Vì vậy chuyện kéo về tâm không phải là lý do.
+>C) Khoảng cách có thể hẹp lại hay rộng ra. Trong ví dụ của bài, hai hạt lúc đầu cách nhau 1 thì lúc cuối chỉ còn cách nhau $0{,}5$.
+E: Muốn vượt thì phải có lúc ở cùng chỗ. Từ lúc ấy hai hạt làm theo cùng một chỉ dẫn nên đi chung mãi. Hạt bên trái có thể nhanh hơn, như trong ví dụ của bài khi đám cát co lại, và khoảng cách khi đó hẹp dần, nhưng nó vẫn không vượt.
+S: DF1.2
 
-Q: Trường xoay $(-y,x)$ tác động lên đám mây $\mathcal N(0,I)$. Điều nào đúng?
-A) Đám mây nở ra
-*B) Từng hạt di chuyển, cả đám vẫn y nguyên
-C) Không hạt nào di chuyển
-D) Đám mây dời về một phía
-E: Mật độ của $\mathcal N(0,I)$ chỉ phụ thuộc khoảng cách tới tâm, mà phép xoay giữ nguyên khoảng cách ấy.
+Q: Trường xoay $(-y,x)$ tác động lên đám mây $\mathcal N(0,I)$. Chuyện gì xảy ra?
+A) Các hạt đứng yên, vì $p_t$ không đổi theo thời gian
+*B) Các hạt di chuyển, còn $p_t$ vẫn giữ nguyên
+C) Các hạt bị văng ra xa tâm, nên phương sai tăng
+D) Các hạt dồn dần vào tâm, nên mật độ ở đó tăng
+>A) $p_t$ đứng yên chỉ nói về cả đám. Trường $(-y,x)$ khác 0 ở mọi chỗ trừ tâm, nên từng hạt vẫn chạy vòng quanh.
+>C) Mũi tên $(-y,x)$ vuông góc với hướng từ tâm ra, nên hạt đi vòng và giữ nguyên khoảng cách tới tâm. Không có gì đẩy nó ra xa.
+>D) Muốn dồn vào tâm thì mũi tên phải chỉ về tâm, như $(-x,-y)$. Mũi tên ở đây chỉ sang ngang.
+E: Mật độ của $\mathcal N(0,I)$ chỉ phụ thuộc khoảng cách tới tâm, mà phép xoay giữ nguyên khoảng cách ấy. Vì vậy thấy $p_t$ đứng yên thì chưa thể nói các hạt đứng yên.
+S: DF1.4
 
-Q: Hai mô hình sinh ra cùng một phân phối ảnh. Đưa cùng một nhiễu vào thì có ra cùng một ảnh không?
-*A) Không nhất thiết
-B) Luôn ra cùng một ảnh
-C) Chỉ khi là ảnh đen trắng
-D) Chỉ khi có dùng guidance
-E: Nhiều trường vận tốc khác nhau dẫn tới cùng phân phối cuối, và mỗi trường nối nhiễu với ảnh theo cách riêng.
+Q: Hai mô hình dòng sinh ra đúng cùng một phân phối ảnh. Đưa cùng một nhiễu vào cả hai thì ta được gì?
+*A) Hai ảnh có thể khác nhau, vì hai trường có thể khác
+B) Hai ảnh giống nhau, vì phân phối đã xác định trường
+C) Hai ảnh giống nhau, vì lúc sinh không thêm nhiễu mới
+D) Hai ảnh khác nhau, và chắc có một mô hình học sai
+>B) Trường xác định phân phối, nhưng chiều ngược lại thì không. Đám mây xoay và đám mây đứng yên có cùng phân phối mà khác trường.
+>C) Không thêm nhiễu mới thì chạy lại cùng một mô hình sẽ ra cùng một ảnh. Ở đây có hai mô hình, mỗi bên có một trường riêng.
+>D) Hai ảnh khác nhau chưa đủ để kết tội ai. Đề đã nói cả hai cùng sinh đúng phân phối, chúng chỉ nối nhiễu với ảnh theo hai cách.
+E: Nhiều trường vận tốc cùng dẫn tới một phân phối cuối, và mỗi trường nối nhiễu với ảnh theo cách riêng. Không thêm nhiễu mới chỉ bảo đảm rằng cùng một mô hình thì ra cùng một ảnh. Khác nhau như vậy không có nghĩa là bên nào sai.
+S: DF1.4
 
-Q: Vì sao tính likelihood của mô hình dòng trong nhiều chiều lại đắt?
-A) Vì phải huấn luyện thêm một GAN
-*B) Vì cần độ phân kỳ, tức đường chéo của ma trận Jacobian
-C) Vì phải lưu mọi ảnh huấn luyện
-D) Vì phải đảo ma trận trọng số
-E: Người ta thường ước lượng độ phân kỳ bằng một vector ngẫu nhiên cho rẻ, nên con số nhận được có nhiễu.
+Q: Với ảnh nhiều chiều, tính likelihood chính xác bằng mô hình dòng đắt hơn hẳn việc chỉ sinh ra ảnh. Phần tốn thêm đến từ đâu?
+A) Từ việc đi lại dòng cho mọi ảnh huấn luyện
+*B) Từ độ phân kỳ phải tính dọc đường đi
+C) Từ việc ước lượng trước mật độ của dữ liệu thật
+D) Từ việc đảo ngược các ma trận trọng số
+>A) Tính likelihood cho một ảnh chỉ cần đi theo dòng của chính ảnh đó. Các ảnh huấn luyện không tham gia.
+>C) Phép tính xuất phát từ mật độ của nguồn Gaussian, vốn đã có công thức. Mật độ của ảnh là thứ ta tính ra, không phải thứ cần biết trước.
+>D) Đi ngược dòng chỉ là theo cùng vận tốc ấy với thời gian lùi lại. Không có ma trận trọng số nào phải nghịch đảo.
+E: Độ phân kỳ cần đường chéo của ma trận Jacobian, mà ảnh có hàng trăm nghìn chiều. Người ta thường ước lượng nó bằng một vector ngẫu nhiên, nên con số nhận được có nhiễu. Mật độ xuất phát là Gaussian, đã biết sẵn, nên không cần ước lượng dữ liệu thật.
+S: DF1.3
 [[/]]

@@ -167,19 +167,31 @@ A) Tokenizer, embedding, attention và softmax
 *B) Dữ liệu, mô hình, hàm mất mát và thuật toán tối ưu
 C) Tập train, tập validation, tập test và bản triển khai
 D) Đặc trưng, nhãn, ngưỡng và ma trận nhầm lẫn
-E: Từ hồi quy tuyến tính tới LLM đều cần nguồn để học, một hàm có tham số, một cách chấm điểm và một cách tự sửa. Các lựa chọn khác chỉ có trong một số hệ thống, hoặc chỉ là một phần của bốn thứ này.
+>A) Đây là bên trong một mô hình ngôn ngữ. Bộ lọc thư rác bằng hồi quy logistic không có attention mà vẫn là học máy.
+>C) Ba tập này là cách chia một thành phần, dữ liệu. Vẫn còn thiếu hàm có tham số, cách chấm điểm và cách sửa tham số.
+>D) Mô hình học không nhãn thì không có nhãn, mô hình hồi quy thì không có ma trận nhầm lẫn. Danh sách này chỉ hợp với bài phân loại.
+E: Từ hồi quy tuyến tính tới LLM đều cần nguồn để học, một hàm có tham số, một cách chấm điểm và một cách tự sửa. Cách chia ba tập chỉ là một phần của dữ liệu. Nhãn và ngưỡng thì có hệ thống dùng, có hệ thống không.
+S: N1.1
 
-Q: Vì sao accuracy 99% có thể chẳng nói lên điều gì?
-A) Vì accuracy chỉ có nghĩa khi hai lớp có số mẫu bằng nhau tuyệt đối
-*B) Vì khi một lớp chiếm 99%, mô hình luôn đoán lớp ấy cũng đạt 99%
-C) Vì accuracy không tính được cho mô hình trả về xác suất
-D) Vì accuracy luôn cao hơn precision và recall
-E: Mô hình luôn đoán lớp đa số không tìm được mẫu hiếm nào, và recall của nó bằng 0 sẽ lộ ra điều đó. Dữ liệu lệch vừa phải thì accuracy vẫn dùng được, miễn là bạn xem kèm các chỉ số khác.
+Q: Hộp thư có 1.000 thư, trong đó 10 thư rác. Một chương trình trả lời "không rác" cho mọi thư. Accuracy, và recall tính cho lớp rác, là bao nhiêu?
+A) Accuracy 99%, recall 99%
+*B) Accuracy 99%, recall 0%
+C) Accuracy 1%, recall 0%
+D) Accuracy 99%, recall 100%
+>A) Hai con số này chia cho hai mẫu số khác nhau. Recall chỉ nhìn 10 thư rác, và chương trình không bắt được lá nào trong số đó.
+>C) 1% là tỉ lệ thư rác trong hộp. Chương trình trả lời đúng ở 990 thư thường, nên phần đúng của nó là 99%.
+>D) Bạn đang tính recall cho lớp thư thường: 990 trên 990. Đề hỏi lớp rác, tức là bắt được mấy trong 10 lá.
+E: Nó đúng ở 990 thư thường nên accuracy là 99%. Nó không bắt được thư nào trong 10 thư rác nên recall là $0/10$. Con số 100% là recall của lớp thư thường, không phải lớp bạn cần bắt.
+S: N1.5
 
-Q: Gradient của loss hồi quy logistic theo $w$ có dạng nào?
+Q: Gradient của loss hồi quy logistic theo $w$ có dạng nào, với $p=\sigma(Xw)$?
 *A) $X^{\top}(p-y)/N$
-B) $X^{\top}X/N$
+B) $2X^{\top}(Xw-y)/N$
 C) $\sigma(Xw)-y$
-D) $y^{\top}p/N$
-E: Lấy phần sai $p-y$ của từng mẫu, nhân với đặc trưng của mẫu đó rồi lấy trung bình. Lựa chọn C mới chỉ là phần sai, chưa cho biết phải chỉnh trọng số nào.
+D) $X^{\top}(y-p)/N$
+>B) Công thức này của hồi quy tuyến tính với MSE. Nó so nhãn 0 hoặc 1 với điểm thô $Xw$, còn ở đây dự đoán đã qua sigmoid.
+>C) Biểu thức này cho mỗi mẫu một con số, trong khi $w$ cần mỗi đặc trưng một con số. Còn thiếu bước nhân với $X^{\top}$ rồi chia cho $N$.
+>D) Dấu bị ngược. Đây là hướng làm loss giảm, tức là bước đi của $w$. Gradient chỉ hướng làm loss tăng.
+E: Lấy phần sai $p-y$ của từng mẫu, nhân với đặc trưng của mẫu đó rồi lấy trung bình. ‹B› là gradient của MSE trong hồi quy tuyến tính, còn ‹D› bị đảo dấu nên chỉ hướng làm loss giảm. ‹C› mới chỉ là phần sai, chưa cho biết phải chỉnh trọng số nào.
+S: N1.4
 [[/]]

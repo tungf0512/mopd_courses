@@ -168,52 +168,80 @@ Chuyện gì xảy ra nếu mask che hết mọi key của một query? Mọi đ
 
 [[44 quiz]]
 .qs
-Q: Các thành phần của $q$ và $k$ độc lập, trung bình $0$, phương sai $1$. Với $d_k=64$, tích vô hướng $q\cdot k$ có độ lệch chuẩn khoảng bao nhiêu?
+Q: Các thành phần của $q$ và $k$ độc lập, trung bình $0$, phương sai $1$. Với $d_k=64$, tích vô hướng $q\cdot k$ có độ lệch chuẩn bằng bao nhiêu?
 A) $1$
 *B) $8$
 C) $64$
 D) $0$
-E: Phương sai bằng $d_k=64$, nên độ lệch chuẩn là $\sqrt{64}=8$. Chia cho $\sqrt{d_k}$ đưa nó về $1$.
+>A) Bạn lấy con số sau khi đã chia cho $\sqrt{d_k}$. Đề hỏi tích vô hướng còn nguyên, chưa chia.
+>C) $64$ là phương sai, vì phương sai của 64 số hạng cộng lại. Độ lệch chuẩn là căn bậc hai của nó.
+>D) $0$ là trung bình của tích vô hướng. Trung bình bằng $0$ vẫn có thể dao động mạnh quanh đó, và độ lệch chuẩn đo mức dao động ấy.
+E: Phương sai bằng $d_k=64$, nên độ lệch chuẩn là $\sqrt{64}=8$. Con số $64$ là phương sai, $0$ là trung bình, còn $1$ là độ lệch chuẩn sau khi đã chia cho $\sqrt{d_k}$.
+S: F6.4
 
 Q: Khi sinh từng chữ, KV cache giúp phần attention như thế nào?
-A) Giảm số tham số của mô hình
-*B) Dùng lại key và value cũ, mỗi bước chỉ tính query mới
-C) Làm câu trả lời chính xác hơn
-D) Thay softmax bằng một phép tính rẻ hơn
-E: Mỗi head chỉ tốn $O(td_{\text{head}})$ cho query mới, thay cho $O(t^2d_{\text{head}})$ khi tính lại từ đầu. Kết quả không đổi, còn bộ nhớ cache là phần phải trả thêm.
+A) Giữ trọng số attention cũ, mỗi bước chỉ chạy lại softmax
+*B) Giữ key và value cũ, mỗi bước chỉ chấm điểm query mới
+C) Giữ query cũ, mỗi bước chỉ so chúng với key vừa thêm
+D) Giữ logit cũ, mỗi bước chỉ chạy lại lớp cuối cùng
+>A) Trọng số cũ thuộc về các query cũ. Token mới có query riêng, nên phải chấm điểm lại từ đầu với mọi key.
+>C) Hai vai bị đổi chỗ. Vị trí cũ đã xong việc và không được nhìn key mới, chỉ có query mới cần nhìn lại các key cũ.
+>D) Logit cũ chỉ dùng để chọn các token cũ. Muốn đoán token tiếp theo, mô hình cần key và value của phần trước ở mọi lớp.
+E: Key và value của token cũ không đổi, nên mỗi head chỉ tốn $O(td_{\text{head}})$ cho query mới, thay cho $O(t^2d_{\text{head}})$ khi tính lại từ đầu. Query cũ thì không cần giữ, vì các vị trí ấy đã có đầu ra rồi. Cái giá là bộ nhớ cache dài thêm theo từng token.
+S: F6.5
 
-Q: Vì sao chia điểm số cho $\sqrt{d_k}$?
-A) Để bảng điểm tốn ít bộ nhớ hơn
-*B) Để điểm số không chênh nhau quá lớn khi vector có nhiều chiều
-C) Để mọi điểm số thành số dương
-D) Để không cần mask nữa
-E: Dưới giả định độc lập, phương sai của tích vô hướng bằng $d_k$ và phép chia đưa nó về $1$. Nhờ vậy softmax không bắt đầu ở vùng phẳng, nơi gradient rất nhỏ.
+Q: Một mô hình mới khởi tạo có $d_k=1024$, và bạn bỏ phép chia cho $\sqrt{d_k}$. Trọng số attention thường trông ra sao?
+A) Gần như chia đều cho mọi key, đầu ra bị nhòe đi
+*B) Dồn gần hết vào một key, và gradient rất nhỏ
+C) Mỗi hàng cộng lại lớn hơn $1$ rất nhiều lần
+D) Có nhiều số âm, vì tích vô hướng có thể âm
+>A) Chia đều xảy ra khi các điểm sát nhau. Ở đây điểm dao động cỡ $\pm32$, chênh lệch lớn như vậy làm softmax dồn về một key.
+>C) Softmax luôn chia cho tổng của hàng, nên hàng nào cũng cộng lại bằng $1$, dù điểm số lớn cỡ nào.
+>D) Điểm số thì có thể âm, nhưng softmax lấy $e$ mũ điểm số, nên trọng số không bao giờ âm.
+E: Tích vô hướng dao động với độ lệch chuẩn $\sqrt{1024}=32$, nên điểm cao nhất bỏ xa các điểm còn lại và softmax nằm ở vùng phẳng. Softmax vẫn cho trọng số không âm có tổng bằng $1$. Phép chia giữ độ chênh ở cỡ $1$ lúc mới khởi tạo.
+S: F6.4
 
-Q: Mask nhân quả làm gì?
-A) Xóa value của các token tương lai khỏi bộ nhớ
-*B) Che các key ở tương lai, để vị trí $i$ chỉ nhìn được $j\le i$
-C) Chuẩn hóa điểm số qua cả batch
-D) Tăng số head để nhìn được xa hơn
-E: Vị trí $i$ được nhìn cả chính nó, vì token thứ $i$ là đầu vào đã biết. Thứ nó phải đoán là token $i+1$, nên từ đó trở đi bị che.
+Q: Một câu có $5$ token đi qua self-attention với mask nhân quả, vị trí đếm từ $1$. Query ở vị trí $3$ được nhìn những key nào?
+A) Vị trí $1$, $2$
+*B) Vị trí $1$, $2$, $3$
+C) Vị trí $3$, $4$, $5$
+D) Vị trí $1$, $2$, $3$, $4$
+>A) Bạn đã che cả chính token $3$. Nó là đầu vào đã biết, thứ phải đoán là token $4$.
+>C) Mask bị lật chiều: $4$ và $5$ là tương lai, đúng phần phải che. Vị trí $3$ chỉ nhìn các token đứng trước và chính nó.
+>D) Token $4$ chính là đáp án mà vị trí $3$ phải đoán. Cho nhìn nó thì mô hình chỉ việc chép lại.
+E: Vị trí $i$ nhìn được mọi $j\le i$, kể cả chính nó, vì token thứ $3$ là đầu vào đã biết. Thứ nó phải đoán là token thứ $4$, nên từ đó trở đi bị che. Nhìn được $3$, $4$, $5$ là dấu hiệu mask bị lật ngược chiều.
+S: F6.6
 
-Q: Một bản attention lưu cả bảng điểm. Giữ nguyên số head và $d$, bộ nhớ cho bảng ấy tăng theo $L$ ra sao?
-A) $O(L)$
-*B) $O(L^2)$
-C) $O(\log L)$
-D) Không đổi
-E: Mỗi query có một hàng, mỗi key một cột, nên bảng có $L\times L$ ô. Với ngữ cảnh dài, đây là chỗ nghẽn mà FlashAttention tránh bằng cách không lưu cả bảng.
+Q: Một bản attention lưu cả bảng điểm. Giữ nguyên số head, tăng độ dài câu $L$ lên gấp ba thì bộ nhớ cho bảng ấy tăng mấy lần?
+A) $3$ lần
+*B) $9$ lần
+C) $6$ lần
+D) $27$ lần
+>A) Bạn mới tính số hàng tăng lên. Mỗi hàng cũng dài gấp ba, vì số key tăng theo cùng câu ấy.
+>C) Hai chiều cùng gấp ba thì nhân với nhau, không cộng. Thử câu 2 token lên 6 token: bảng từ 4 ô thành 36 ô.
+>D) $27$ là mũ ba. Bảng điểm chỉ có hai chiều theo độ dài, query và key. Số head thì đề giữ nguyên.
+E: Mỗi query có một hàng, mỗi key một cột, nên bảng có $L\times L$ ô và tăng $3^2=9$ lần. Con số $3$ là coi bảng chỉ dài thêm một chiều, còn $6$ là cộng hai chiều thay vì nhân. FlashAttention tránh chỗ nghẽn này bằng cách không lưu cả bảng.
+S: F6.5
 
-Q: Một head trộn hai value vô hướng $2$ và $10$, chưa qua dropout và phép chiếu. Đầu ra nằm ở đâu?
-A) Có thể là số thực bất kỳ
-B) Trong $[0,1]$
-*C) Trong $[2,10]$, miễn là còn ít nhất một key được nhìn
-D) Luôn bằng $6$
-E: Trung bình có trọng số không thể vượt ra ngoài các số đem trộn. Nó chỉ bằng $6$ khi hai trọng số bằng nhau. Sau phép chiếu đầu ra thì không còn giới hạn này.
+Q: Một head trộn hai value vô hướng $2$ và $10$, có ít nhất một key được nhìn, chưa qua dropout và phép chiếu. Miền hẹp nhất chắc chắn chứa đầu ra là gì?
+A) Đoạn $[0,12]$
+B) Đoạn $[0,1]$
+*C) Đoạn $[2,10]$
+D) Đúng số $6$
+>A) Muốn ra $12$ thì cả hai trọng số phải cùng bằng $1$. Softmax buộc chúng cộng lại bằng $1$, nên cùng lắm bạn được $10$.
+>B) Đoạn này là miền của trọng số. Đầu ra là trung bình của các value, mà value nhỏ nhất đã là $2$.
+>D) $6$ là khi hai trọng số bằng nhau. Trọng số còn tùy điểm số, nên đầu ra có thể nằm ở bất cứ đâu giữa hai value.
+E: Trung bình có trọng số không thể vượt ra ngoài các số đem trộn. Đoạn $[0,12]$ là quên rằng hai trọng số phải cộng lại bằng $1$, còn $[0,1]$ là miền của trọng số. Đầu ra chỉ bằng $6$ khi hai trọng số bằng nhau, và sau phép chiếu thì giới hạn này không còn.
+S: F6.11
 
-Q: Mọi key của một query đều bị mask bằng $-\infty$. Theo toán, softmax cho ra gì?
-A) Phân phối đều trên các key
-B) Một hàng toàn số $0$ có tổng bằng $1$
-C) Toàn bộ trọng số dồn vào key đầu tiên
-*D) $0/0$, không xác định, nên phải tự đặt quy ước
-E: Không có phân phối nào trên một tập rỗng. Thư viện có thể trả về NaN hoặc $0$, nhưng đó là lựa chọn của người viết thư viện.
+Q: Mọi điểm số của một query đều bị mask thành $-\infty$. Theo đúng công thức, softmax cho ra gì?
+A) Phân phối đều, vì mọi điểm số bằng nhau
+B) Một hàng toàn số $0$, nên đầu ra bằng $0$
+C) Trọng số như khi chưa che, vì mọi điểm giảm như nhau
+*D) $0/0$, không xác định nếu chưa có quy ước
+>A) Các điểm bằng nhau chia đều được khi $e$ mũ của chúng khác $0$. Ở đây mọi số hạng đều bằng $0$, không có gì để chia.
+>B) Tử số đúng là $0$, nhưng mẫu số cũng là $0$. Kết quả $0$ chỉ có khi bạn tự đặt ra quy ước đó.
+>C) Trừ cùng một số hữu hạn khỏi mọi điểm thì softmax không đổi. Còn $-\infty$ xóa hết khác biệt giữa các điểm, nên không có đường quay lại.
+E: Mọi $e^{-\infty}$ đều bằng $0$, nên cả tử lẫn mẫu bằng $0$. Các điểm bằng nhau chỉ cho phân phối đều khi chúng hữu hạn. Thư viện có thể trả về NaN hoặc $0$, nhưng đó là quy ước của người viết thư viện.
+S: F6.12
 [[/]]

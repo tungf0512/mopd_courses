@@ -109,24 +109,36 @@ Cách phát hiện rẻ nhất là chạy vài bước trước khi huấn luy�
 
 [[25 quiz]]
 .qs
-Q: `terminated` và `truncated` trong Gymnasium khác nhau thế nào?
-A) `terminated` là khi agent thua, `truncated` là khi agent thắng
-*B) `terminated` là nhiệm vụ kết thúc thật, `truncated` là bị cắt ngang vì hết giờ
-C) `terminated` do agent yêu cầu, `truncated` do môi trường báo lỗi
-D) Hai cờ luôn cùng giá trị, tách ra chỉ để tương thích bản cũ
-E: Khi chỉ bị cắt ngang, trạng thái cuối vẫn còn tương lai phía sau, nên phải cộng phần giá trị ấy vào mục tiêu. Kết thúc thật thì không.
+Q: Bạn muốn agent giữ cột càng lâu càng tốt, và agent không biết giới hạn thời gian. CartPole-v1 dừng ở bước 500 khi cột vẫn đứng vững. Bước cuối có $r=1$, $\gamma=0{,}99$, critic ước $V(s')=50$. Cờ nào bật, và mục tiêu cho bước này là bao nhiêu?
+A) `terminated`, mục tiêu là $1$
+*B) `truncated`, mục tiêu là $50{,}5$
+C) `truncated`, mục tiêu là $1$
+D) `truncated`, mục tiêu là $50{,}49$
+>A) Cột chưa đổ, chỉ là hết giờ, nên đây không phải kết thúc thật. Cờ bật là `truncated`, và phần tương lai vẫn phải tính.
+>C) Cờ đúng, nhưng bạn vẫn xử lý như kết thúc thật. Bị cắt ngang thì phải cộng thêm $\gamma V(s')=49{,}5$ vào phần thưởng.
+>D) Bạn đã nhân $\gamma$ cho cả phần thưởng. Phần thưởng nhận ngay ở bước này; chỉ giá trị của trạng thái kế tiếp mới bị chiết khấu.
+E: Hết giờ khi cột còn đứng là bị cắt ngang, nên `truncated` bật và trạng thái cuối vẫn còn tương lai: mục tiêu là $1+0{,}99\times50=50{,}5$. Coi nó là kết thúc thật thì mục tiêu chỉ còn 1, lệch gần 50 đơn vị.
+S: FW2.4
 
-Q: Vì sao SB3 khuyên chạy PPO với MlpPolicy trên CPU?
-A) Vì bản cài PPO của SB3 không hỗ trợ GPU
-*B) Vì mạng nhỏ, phần lớn thời gian nằm ở việc chạy môi trường trên CPU
-C) Vì CPU tính số thực chính xác hơn nên PPO ổn định hơn
-D) Vì PPO không cần tính gradient
-E: GPU chỉ có lợi khi có đủ việc cho nó làm: mạng lớn, hoặc môi trường cũng chạy trên GPU. Với CartPole, việc chép dữ liệu qua lại còn tốn thêm thời gian.
+Q: Bạn huấn luyện PPO với MlpPolicy trên CartPole bằng SB3. Chuyển từ CPU sang một GPU mạnh, tốc độ gần như không đổi, có khi còn chậm hơn. Vì sao?
+A) Bản PPO của SB3 không thật sự chạy trên GPU
+*B) Mạng nhỏ, thời gian nằm ở chạy môi trường trên CPU
+C) GPU chỉ giúp thuật toán off-policy như SAC hay DQN
+D) Batch của PPO quá lớn so với bộ nhớ của GPU
+>A) SB3 chạy được PPO trên GPU. Vấn đề là với mạng nhỏ, GPU gần như không có việc gì để làm nhanh hơn.
+>C) Kiểu thuật toán không quyết định chuyện này. Điều quyết định là mạng có đủ lớn không, hay môi trường có chạy trên GPU không.
+>D) Mạng MLP nhỏ và dữ liệu CartPole rất nhẹ so với bộ nhớ GPU. Thời gian bị ăn bởi môi trường và việc chép dữ liệu qua lại.
+E: Với CartPole và mạng nhỏ, phần lớn thời gian nằm ở việc chạy môi trường trên CPU, còn dữ liệu lại phải chép qua chép về. GPU chỉ có lợi khi mạng lớn, chẳng hạn mạng xử lý ảnh, hoặc khi chính môi trường cũng chạy trên GPU.
+S: FW2.2
 
-Q: Trong REINFORCE ở lab, vì sao baseline được lấy từ các episode trước?
-A) Vì các episode trước luôn có điểm thấp hơn
-*B) Để baseline không phụ thuộc hành động của chính episode đang tính gradient
-C) Vì episode hiện tại chưa có return nào để tính
-D) Để mọi advantage đều dương
-E: Baseline độc lập với hành động thì trung bình của gradient không đổi. Nó giảm được dao động nhiều hay ít còn tùy bạn chọn mốc tốt tới đâu.
+Q: Trong REINFORCE, bạn thay mốc lấy từ các episode trước bằng trung bình return của chính episode đang tính gradient. Bạn mất điều gì?
+A) Khả năng làm giảm độ dao động của gradient
+*B) Bảo đảm rằng gradient đúng về trung bình
+C) Khả năng làm điểm số tăng qua các ván
+D) Mọi tín hiệu học, vì gradient thành 0
+>A) Trừ trung bình của ván vẫn có thể làm dao động nhỏ đi, và vì thế cách này thường chạy được. Thứ bị mất nằm ở chỗ khác.
+>C) Cách này thường vẫn làm điểm tăng. Nhưng điểm tăng không cho bạn biết gradient có bị lệch hay không.
+>D) Return-to-go khác nhau giữa các bước, nên trừ một trung bình chung không làm mọi số hạng bằng 0.
+E: Mốc trừ đi chỉ giữ nguyên trung bình của gradient khi nó không phụ thuộc hành động, vì trung bình của $\nabla_\theta\log\pi_\theta(a\mid s)$ trên mọi hành động bằng 0. Trung bình return của chính ván được tạo ra từ các hành động ấy nên không thỏa điều kiện này. Dao động thì vẫn có thể giảm, và điểm vẫn có thể tăng.
+S: FW2.4
 [[/]]

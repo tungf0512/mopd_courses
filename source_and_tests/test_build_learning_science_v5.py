@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from course_paths import REPO_ROOT, V4_HTML, V5_HTML
+from course_paths import REPO_ROOT, V4_HTML, V5_SINGLE
 
 SCRIPTS = REPO_ROOT / "source_and_tests"
 
@@ -25,7 +25,7 @@ def rebuilt_html(tmp_path_factory):
 
 
 def test_build_matches_published_v5(rebuilt_html):
-    assert rebuilt_html.read_bytes() == V5_HTML.read_bytes()
+    assert rebuilt_html.read_bytes() == V5_SINGLE.read_bytes()
 
 
 def test_patch_is_idempotent(rebuilt_html, tmp_path):
@@ -36,7 +36,7 @@ def test_patch_is_idempotent(rebuilt_html, tmp_path):
             [sys.executable, str(SCRIPTS / "patch_learning_science_v5.py"), "--input", str(target)],
             cwd=tmp_path, check=True, capture_output=True, text=True, timeout=30,
         )
-    assert target.read_bytes() == V5_HTML.read_bytes()
+    assert target.read_bytes() == V5_SINGLE.read_bytes()
 
 
 def test_build_rejects_overwriting_source(tmp_path):

@@ -174,7 +174,7 @@ A) $2-\ln2$
 *B) $\ln2-0{,}25$
 C) $\ln2+0{,}25$
 D) $0$
-E: Độ lệch chuẩn là $1$ và $2$, nên $\ln2+\frac{1+1}{8}-0{,}5=\ln2-0{,}25$. Đáp án A là chiều ngược lại.
+E: Độ lệch chuẩn là $1$ và $2$, nên $\ln2+\frac{1+1}{8}-0{,}5=\ln2-0{,}25$. Đáp án ‹A› là chiều ngược lại.
 
 Q: Bạn muốn ghi mịn hơn, mỗi ô nhỏ đi $10$ lần. Cần thêm khoảng bao nhiêu bit?
 A) $10$

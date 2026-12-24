@@ -18,7 +18,7 @@ Cả tám lần thử đều trượt thì GRPO không có gì để học, dù 
 - Tính tỉ lệ nhóm có tín hiệu theo $p$, $G$ và số lượt.
 - Chọn giữa ba cách: SFT, độ dài tăng dần, và tiền tố lời giải.
 - Báo cáo tỉ lệ thành công khi không có gợi ý.
-.pre 3 về GRPO, C2 về vùng $p$ gần 0.
+.pre 2 về GRPO, C2 về vùng $p$ gần 0.
 .next AG5 về chia công theo lượt, R28 về MaxRL.
 [[/]]
 
@@ -106,46 +106,69 @@ Sau mỗi giai đoạn, hãy đo ba con số: tỉ lệ nhóm có tín hiệu, t
 
 [[30 quiz]]
 .qs
-Q: Cho $p=2\%$ và $G=8$. Khoảng bao nhiêu phần số nhóm có tín hiệu?
-A) Khoảng 50%
-B) Khoảng 85%
-C) Khoảng 2%
-*D) Khoảng 15%
-E: $1-0{,}98^8-0{,}02^8\approx0{,}149$. Con số 85% là phần nhóm toàn trượt.
+Q: Mô hình trượt cả 100 đề, nên bạn lấy $p=3\%$, cận trên 95%, cho trường hợp lạc quan. Với $G=8$, khoảng bao nhiêu phần số nhóm có tín hiệu?
+A) Khoảng 24%
+B) Khoảng 78%
+C) Khoảng 3%
+*D) Khoảng 22%
+>A) Bạn đã nhân $8\times3\%$. Cộng thẳng xác suất như vậy đếm trùng những nhóm có nhiều câu đúng; phải đi qua phần bù $0{,}97^8$.
+>B) $78\%$ là xác suất cả nhóm đều trượt, $0{,}97^8$. Đề hỏi phần còn lại, những nhóm có cả câu đúng lẫn câu sai.
+>C) $3\%$ là xác suất một câu đúng. Một nhóm tám câu có nhiều cơ hội hơn thế để chứa ít nhất một câu đúng.
+E: $1-0{,}97^8-0{,}03^8\approx1-0{,}784\approx0{,}216$. Gần 80% số nhóm toàn trượt và không dạy được gì, ngay cả với con số lạc quan. Với $p=2\%$ như ví dụ trong bài, con số này chỉ còn khoảng $0{,}149$.
+S: AG4.1
 
-Q: Mỗi lượt đúng 80% và các lượt độc lập. Xác suất xong một việc cần 10 lượt là bao nhiêu?
-*A) Khoảng 10,7%
-B) Khoảng 80%
-C) Khoảng 1,2%
-D) Khoảng 32,8%
-E: $0{,}8^{10}\approx0{,}107$. Con số 32,8% là của 5 lượt, còn 1,2% là của 20 lượt.
+Q: Mỗi lượt đúng với xác suất $0{,}9$ và các lượt độc lập. Xác suất xong một việc cần 10 lượt đều đúng là bao nhiêu?
+*A) Khoảng 35%
+B) Khoảng 90%
+C) Gần 0%
+D) Khoảng 65%
+>B) $90\%$ là xác suất đúng của một lượt. Việc cần cả 10 lượt đều đúng, nên phải nhân mười lần: $0{,}9^{10}$.
+>C) Bạn đã trừ thẳng $10\times10\%$. Mỗi lượt chỉ làm mất $10\%$ của phần còn lại, nên xác suất giảm theo lũy thừa chứ không về 0.
+>D) $65\%$ là xác suất có ít nhất một lượt sai, tức là thất bại. Đề hỏi xác suất xong việc.
+E: $0{,}9^{10}\approx0{,}349$. Mỗi lượt giữ lại $90\%$ phần thành công còn lại, nên sau 10 lượt còn khoảng $35\%$. Cũng mô hình ấy mà cần 20 lượt thì chỉ còn khoảng $12\%$.
+S: AG4.2
 
-Q: Cả tám câu trong nhóm đều đúng. GRPO học được gì?
-A) Giảm xác suất cả tám câu
-B) Tăng đều cả tám câu
-C) Tăng câu ngắn nhất
-*D) Không học được gì
-E: Điểm nào cũng bằng trung bình nhóm nên mọi advantage bằng 0. Nhóm toàn đúng cũng im lặng như nhóm toàn sai.
+Q: Cả tám câu trong một nhóm đều đúng. Phần thưởng của nhóm này dạy GRPO điều gì?
+A) Giảm nhẹ xác suất cả tám câu để tránh quá tự tin
+B) Tăng đều xác suất cả tám câu, vì câu nào cũng đúng
+C) Tăng câu ngắn nhất, vì nó đúng với ít token nhất
+*D) Không dạy được gì, vì mọi advantage đều bằng 0
+>A) Không có gì kéo xuống cả. Điểm câu nào cũng bằng trung bình nhóm, nên advantage bằng 0 chứ không âm.
+>B) Muốn tăng thì advantage phải dương. Ở đây mỗi câu bằng đúng trung bình nhóm, nên advantage của cả tám câu đều bằng 0.
+>C) Phần thưởng ở đây không nhìn độ dài. Tám câu cùng điểm thì cùng có advantage bằng 0, dài hay ngắn cũng vậy.
+E: Điểm nào cũng bằng trung bình nhóm nên mọi advantage bằng 0. Nhóm toàn đúng cũng im lặng như nhóm toàn sai; KL hay entropy, nếu có, vẫn có thể tạo gradient riêng.
+S: AG4.1
 
-Q: Mô hình trượt chủ yếu vì viết sai định dạng gọi công cụ. Bạn bắt đầu từ đâu?
-A) Tăng số bước RL
-B) Tăng entropy
-*C) Sửa prompt và SFT ngắn
-D) Tăng số lượt tối đa
-E: Chưa có lệnh nào chạy được thì RL chưa có gì để thưởng. Vài trăm ví dụ mẫu sửa đúng chỗ hỏng này.
+Q: Mô hình trượt chủ yếu vì viết sai định dạng gọi công cụ, nên chưa lệnh nào được chạy. Bạn bắt đầu từ đâu?
+A) Chạy RL lâu hơn để mô hình tự mò ra định dạng đúng
+B) Tăng entropy để mô hình thử nhiều cách viết lệnh hơn
+*C) Sửa prompt và SFT ngắn trên vài trăm ví dụ mẫu
+D) Tăng số lượt tối đa để mô hình có thêm cơ hội sửa
+>A) Chưa lệnh nào chạy được thì mọi nhóm đều 0 điểm và advantage bằng 0. Chạy lâu hơn chỉ lặp lại đúng tình trạng ấy.
+>B) Thử nhiều cách viết hơn mà xác suất trúng định dạng vẫn gần 0 thì nhóm vẫn toàn trượt, và vẫn không có tín hiệu.
+>D) Thêm lượt không giúp khi lượt đầu đã hỏng vì sai định dạng. Lượt nào cũng sẽ hỏng theo cùng một kiểu.
+E: Chưa có lệnh nào chạy được thì RL chưa có gì để thưởng. Vài trăm ví dụ mẫu dạy mô hình "ngữ pháp" của hành động. Khi tỉ lệ thành công đã khác 0 thì dừng SFT, phần còn lại để RL lo.
+S: AG4.3
 
-Q: Khi nào giảm số lượt tối đa không giúp được gì?
-A) Khi mô hình nhỏ
-*B) Khi mọi đề đều cần nhiều lượt hơn giới hạn
-C) Khi đề có nhiều cách giải
-D) Khi có nhiều GPU
-E: Lúc đó giới hạn chỉ bảo đảm mọi lần thử đều trượt. Phải chọn đề ngắn hơn thay vì cắt đề dài.
+Q: Bạn định dùng lịch $5\to10\to20$ lượt cho một bộ đề. Trường hợp nào lịch này không giúp gì?
+A) Khi mô hình còn nhỏ, chỉ khoảng 3 tỉ tham số
+*B) Khi mọi đề đều cần nhiều hơn 5 lượt mới xong
+C) Khi mỗi đề có nhiều cách giải khác nhau
+D) Khi mỗi lượt chỉ đúng với xác suất $0{,}7$
+>A) Lịch tăng dần không phụ thuộc cỡ mô hình. Nó cần có những đề giải được trong ít lượt để giai đoạn đầu có tín hiệu.
+>C) Nhiều cách giải không cản gì, miễn là có cách xong trong 5 lượt. Vấn đề chỉ đến khi không đề nào ngắn được như thế.
+>D) Mô hình đồ chơi trong bài bắt đầu đúng ở $0{,}7$ mỗi lượt và vẫn bứt lên nhờ lịch này. Kỹ năng thấp chính là lúc lịch phát huy tác dụng.
+E: Giai đoạn 5 lượt chỉ có ích nếu có đề giải được trong 5 lượt. Nếu đề nào cũng cần 15 lượt, giới hạn ấy chỉ bảo đảm mọi lần thử đều trượt. Khi đó phải chọn đề ngắn hơn, chứ đừng cắt episode của đề dài.
+S: AG4.4
 
-Q: Con số nào cho biết mô hình thật sự làm được việc?
+Q: Bạn huấn luyện có dùng tiền tố lời giải. Con số nào cho biết mô hình thật sự làm được việc?
 A) Tỉ lệ thành công khi được cho sẵn 15 trong 20 bước
-*B) Tỉ lệ thành công khi không có tiền tố gợi ý
-C) Số nhóm đã sinh
-D) Loss của SFT
-E: Khi có gợi ý, một phần công lao thuộc về người viết gợi ý. Lúc dùng thật thì không ai cho sẵn cả.
-
+*B) Tỉ lệ thành công khi không có tiền tố gợi ý nào
+C) Tỉ lệ nhóm có tín hiệu trong lần chạy cuối cùng
+D) Loss của SFT trên tập quỹ đạo mẫu giữ riêng
+>A) Khi được cho sẵn 15 bước, phần lớn công việc đã do lời giải mẫu làm. Con số ấy chấm luôn cả người viết gợi ý.
+>C) Tỉ lệ nhóm có tín hiệu cho biết RL còn học được không. Nó cao nhất khi mô hình đúng khoảng một nửa, không phải khi mô hình giỏi.
+>D) Loss SFT thấp chỉ nói mô hình bắt chước mẫu tốt. Nó chưa cho biết mô hình tự làm xong việc trong môi trường thật.
+E: Khi có gợi ý, một phần công lao thuộc về người viết gợi ý. Lúc dùng thật không ai cho sẵn đoạn đầu, nên chỉ tỉ lệ thành công khi không có gợi ý mới nói mô hình làm được gì.
+S: AG4.6
 [[/]]

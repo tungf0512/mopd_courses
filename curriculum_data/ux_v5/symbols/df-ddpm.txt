@@ -1,0 +1,8 @@
+$\beta_t$ :: Lượng nhiễu thêm vào ở riêng bước $t$ :: DF2.2
+$x_0$ :: Ảnh gốc sạch :: DF2.2
+$x_t$ :: Ảnh ở bước $t$, đã mờ đi và lẫn nhiễu :: DF2.2
+$\bar\alpha_t$ :: Tích các $1-\beta_s$ từ đầu tới bước $t$: cho biết ảnh gốc còn lại bao nhiêu :: DF2.2
+$\epsilon$ :: Nhiễu chuẩn $\mathcal N(0,I)$ đã trộn vào ảnh :: DF2.2
+$\epsilon_\theta(x_t,t)$ :: Nhiễu mà mạng đoán lại từ $x_t$ :: DF2.2
+$\mathcal L$ :: Loss đơn giản: sai số bình phương khi đoán nhiễu, bước nào cũng có trọng số bằng 1 :: DF2.2
+$v$ :: Đích thứ ba để mạng đoán, trộn $\epsilon$ và $x_0$: $v=\sqrt{\bar\alpha}\,\epsilon-\sqrt{1-\bar\alpha}\,x_0$; không phải vận tốc ở bài DF1 :: DF2.4

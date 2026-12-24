@@ -110,38 +110,58 @@ Vậy cứ lấy $h$ thật nhỏ là tốt nhất? Không, vì lúc này đến
 
 [[33 quiz]]
 .qs
-Q: Xét $\dfrac{x^2-1}{x-1}$ với $x\neq1$. Giới hạn khi $x\to1$ và giá trị của biểu thức tại $x=1$ lần lượt là gì?
-*A) Giới hạn là 2, giá trị không xác định
-B) Không có giới hạn, giá trị là 2
-C) Cả hai đều bằng 1
-D) Cả hai đều bằng 0
-E: Khi $x\neq1$, biểu thức bằng $x+1$ nên tiến về 2. Tại đúng $x=1$ thì mẫu số bằng 0. Đặt $f(1)=2$ để vá lại là một quyết định thêm của ta.
+Q: Xét $f(x)=\dfrac{x^2-1}{x-1}$, chưa vá gì. Giới hạn khi $x\to1$ và giá trị $f(1)$ lần lượt là gì?
+*A) Giới hạn là 2, giá trị tại đó không xác định
+B) Không có giới hạn, còn giá trị tại đó là 2
+C) Giới hạn là 2, và giá trị tại đó cũng bằng 2
+D) Không có giới hạn, vì thay $x=1$ vào ra $0/0$
+>B) Bạn đã đảo hai thứ. Gần $x=1$ biểu thức bằng $x+1$ nên có giới hạn 2, còn tại đúng $x=1$ thì mẫu số bằng 0.
+>C) Rút gọn thành $x+1$ chỉ đúng khi $x\neq1$. Tại $x=1$ biểu thức vẫn là $0/0$, trừ khi ta tự vá bằng cách đặt $f(1)=2$.
+>D) $0/0$ chỉ nói tại đúng điểm 1 không tính được. Giới hạn không hỏi giá trị tại điểm, và gần 1 thì $f$ tiến về 2.
+E: Khi $x\neq1$, biểu thức bằng $x+1$ nên tiến về 2. Tại đúng $x=1$ thì mẫu số bằng 0. Đặt $f(1)=2$ để vá lại là một quyết định thêm của ta, không phải điều biểu thức tự cho.
+S: CA1.1
 
 Q: Hàm $|x|$ có đạo hàm tại 0 không?
-A) Có, vì nó liên tục tại 0
-*B) Không, vì độ dốc bên trái là $-1$ còn bên phải là $1$
-C) Có, và bằng 0 vì đó là đáy
-D) Có, nếu autograd trả về 0
-E: Đạo hàm cần hai bên cùng tiến về một con số. Liên tục chưa đủ để có điều đó, còn số autograd trả về chỉ là quy ước.
+A) Có, vì hàm liên tục tại điểm 0 này
+*B) Không, vì hai bên có độ dốc $-1$, $1$
+C) Có, và bằng 0 vì 0 là đáy của hàm
+D) Có, bằng con số mà autograd trả về
+>A) Liên tục chưa đủ để có đạo hàm. Hàm $|x|$ liền một nét tại 0 nhưng hai bên có độ dốc khác nhau.
+>C) "Ở đáy thì độ dốc bằng 0" chỉ đúng với hàm trơn. Ở đây độ dốc nhảy thẳng từ $-1$ sang $1$, không đi qua 0.
+>D) Con số autograd trả về tại điểm gãy là quy ước của người viết thư viện. Nó không làm đạo hàm bỗng dưng tồn tại.
+E: Đạo hàm cần tỉ số sai phân từ hai bên cùng tiến về một con số. Bên trái là $-1$, bên phải là $1$, nên không có. Liên tục chưa đủ để có điều đó, còn số autograd trả về chỉ là quy ước.
+S: CA1.3
 
-Q: Cho $F(x)=\int_0^{x^2}t\,dt$. Tính $F'(x)$.
-A) $x^2$
-B) $x$
-*C) $2x^3$
-D) $x^3/2$
-E: Hàm bên trong tại cận trên bằng $x^2$, nhân với tốc độ chạy của cận là $2x$. Chọn A là đã quên tốc độ của cận.
+Q: Cho $F(x)=\int_0^{x^3}t\,dt$. Tính $F'(x)$.
+A) $x^3$
+B) $3x^2$
+*C) $3x^5$
+D) $x^6/2$
+>A) Bạn đã lấy hàm bên trong tại cận trên, $x^3$, nhưng quên rằng cận chạy nhanh gấp $3x^2$ so với $x$.
+>B) $3x^2$ mới là tốc độ chạy của cận. Còn phải nhân với giá trị hàm bên trong tại cận, tức $x^3$.
+>D) Đó là chính $F(x)$, chưa lấy đạo hàm. Đạo hàm của $x^6/2$ là $3x^5$.
+E: Định lý cơ bản cho giá trị hàm bên trong tại cận trên, $x^3$; quy tắc chuỗi nhân thêm tốc độ của cận, $3x^2$. Kết quả là $3x^5$, khớp với cách tính thẳng $F=x^6/2$. Quên hệ số $3x^2$ là lỗi hay gặp nhất.
+S: CA1.6
 
-Q: Dùng quy tắc điểm giữa cho $x^2$ trên $[0,1]$ với hai khoảng, ta được gì so với giá trị thật?
-A) Đúng bằng $1/3$
-B) $1/2$, trong khi giá trị thật là 1
-C) 0, trong khi giá trị thật là $1/3$
-*D) $5/16$, trong khi giá trị thật là $1/3$
-E: Hai điểm giữa là $1/4$ và $3/4$. Tổng bình phương là $10/16$, nhân bề rộng $1/2$ ra $5/16$.
+Q: Dùng quy tắc điểm giữa cho $\int_0^1x^2\,dx$ với bốn khoảng bằng nhau. Bạn được bao nhiêu?
+A) $21/16$
+B) $7/32$
+C) $15/32$
+*D) $21/64$
+>A) Bạn đã cộng bình phương của bốn điểm giữa nhưng quên nhân với bề rộng mỗi khoảng là $1/4$.
+>B) Bạn đã lấy đầu trái của mỗi khoảng: $0$, $1/4$, $1/2$, $3/4$. Quy tắc điểm giữa lấy $1/8$, $3/8$, $5/8$, $7/8$.
+>C) Bạn đã lấy đầu phải của mỗi khoảng. Với hàm tăng, cách này cho số lớn hơn giá trị thật $1/3$ khá xa.
+E: Bốn điểm giữa là $1/8$, $3/8$, $5/8$, $7/8$. Bình phương cộng lại được $84/64$, nhân bề rộng $1/4$ ra $21/64\approx0{,}328$, rất gần $1/3$. Với hai khoảng ta chỉ được $0{,}3125$.
+S: CA1.5
 
-Q: Với hàm trơn, giảm $h$ mười lần thì sai số của sai phân hai phía giảm khoảng mấy lần?
-A) 2 lần
-B) 10 lần
-C) 1000 lần
-*D) 100 lần
-E: Sai số tỉ lệ với $h^2$. Điều này đúng cho tới khi $h$ nhỏ đến mức lỗi làm tròn chiếm ưu thế.
+Q: Bạn kiểm đạo hàm của $x^3$ tại 1 bằng sai phân hai phía. Với $h=0{,}1$ sai số là $0{,}01$. Đổi sang $h=0{,}01$ thì sai số còn khoảng bao nhiêu?
+A) $0{,}001$
+B) $0{,}03$
+C) $0{,}000001$
+*D) $0{,}0001$
+>A) Giảm mười lần là nhịp của sai phân một phía, sai số cỡ $h$. Cách hai phía triệt tiêu số hạng $3h$, chỉ còn cỡ $h^2$.
+>B) $0{,}03$ là sai số của sai phân một phía tại $h=0{,}01$, tức $3h+h^2$. Đề hỏi cách hai phía.
+>C) Bạn đã cho sai số tỉ lệ với $h^3$. Với $x^3$, phần dư của cách hai phía đúng bằng $h^2$.
+E: Với $x^3$ tại 1, sai phân hai phía cho đúng $3+h^2$, nên sai số giảm từ $0{,}01$ xuống $0{,}0001$, một trăm lần. Điều này đúng cho tới khi $h$ nhỏ đến mức lỗi làm tròn, cỡ $10^{-16}/h$, chiếm ưu thế.
+S: CA1.8
 [[/]]

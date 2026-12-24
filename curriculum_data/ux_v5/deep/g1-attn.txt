@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F6.8 :: Dành cho bạn đang tự viết attention nhiều head và cần cách kiểm tra nó.
+F6.9 :: Dành cho bạn sắp thêm KV cache vào bản cài của mình.
+F6.10 :: Dành cho bạn muốn thấy bằng số vì sao che sau softmax lại hỏng.

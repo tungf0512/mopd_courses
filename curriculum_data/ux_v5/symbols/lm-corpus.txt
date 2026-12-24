@@ -1,0 +1,6 @@
+$\text{n-gram}$ :: Dãy $n$ token liền nhau; đếm n-gram chung để bắt các bản gần trùng :: LM1.2
+$\frac{400}{100+400}$ :: Phần token của nguồn B khi hai nguồn được chọn đều nhau, dài 100 và 400 token được chấm :: LM1.3
+$\text{BOS}$ :: Token mở đầu một tài liệu :: LM1.4
+$\text{EOS}$ :: Token kết thúc tài liệu; có đường ống dùng nó làm dấu ngăn và để attention đi qua :: LM1.4
+$\text{shard}$ :: Một mảnh của corpus lưu thành file riêng; thứ tự shard quyết định thứ tự đọc :: LM1.4
+$\text{precision}$ :: Trong số trang bộ lọc giữ lại, phần là trang tốt :: LM1.6

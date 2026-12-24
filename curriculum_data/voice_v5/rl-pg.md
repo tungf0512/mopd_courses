@@ -206,52 +206,80 @@ Bạn hoàn toàn có thể chủ động `detach` đường thứ hai và chỉ
 
 [[44 quiz]]
 .qs
-Q: Vì sao policy gradient không cần một mô hình của môi trường?
-A) Vì môi trường luôn cho cùng một kết quả
+Q: Môi trường là một máy chủ trả lời ngẫu nhiên, và bạn không biết quy luật của nó. Vì sao vẫn tính được policy gradient?
+A) Vì lấy trung bình nhiều mẫu thì ảnh hưởng của máy chủ mất đi
 *B) Vì $\log P(s'\mid s,a)$ không chứa $\theta$, nên đạo hàm của nó bằng 0
-C) Vì critic đã học thay môi trường
-D) Vì không có phần thưởng ở giữa
-E: Lấy log biến tích thành tổng, và chỉ phần do policy quyết định còn lại sau khi đạo hàm. Môi trường có ngẫu nhiên hay không thì lập luận vẫn đúng.
+C) Vì critic học dần quy luật của máy chủ rồi thế vào công thức
+D) Vì máy chủ không ảnh hưởng tới những quỹ đạo mà ta gặp
+>A) Lấy trung bình không xóa được máy chủ: nó vẫn quyết định bạn gặp quỹ đạo nào. Cái biến mất là đạo hàm của $\log P$ theo $\theta$.
+>C) REINFORCE không có critic mà vẫn tính được gradient. Không ai phải học quy luật của máy chủ để thế vào công thức.
+>D) Máy chủ trả lời khác thì quỹ đạo khác. Ảnh hưởng ấy có thật, chỉ là nó đi vào qua các mẫu bạn thu được.
+E: Lấy log biến tích thành tổng, và sau khi đạo hàm theo $\theta$ chỉ còn phần do policy quyết định. Máy chủ vẫn ảnh hưởng tới việc ta gặp quỹ đạo nào, chỉ là ảnh hưởng ấy đi vào qua các mẫu, không cần công thức. Lập luận đúng dù môi trường ngẫu nhiên hay không.
+S: R3.4
 
-Q: Theo khung của DeepSeekMath, SFT và GRPO khác nhau ở đâu?
-A) Không khác gì, vì cả hai đều dùng $\nabla\log\pi$
-*B) Ở nguồn dữ liệu và ở hệ số đứng trước $\nabla\log\pi$
-C) Chỉ ở learning rate
-D) Ở tokenizer
-E: SFT học trên câu có sẵn với hệ số 1. GRPO học trên câu do chính mô hình viết, với hệ số là advantage nên có thể âm.
+Q: Theo khung của DeepSeekMath, SFT và GRPO đều là $\log\pi$ nhân một hệ số. Chúng khác nhau ở đâu?
+A) SFT dùng câu tự sinh, hệ số 1; GRPO dùng câu có sẵn, hệ số là advantage
+*B) SFT dùng câu có sẵn, hệ số 1; GRPO dùng câu tự sinh, hệ số là advantage
+C) SFT dùng câu có sẵn, hệ số là advantage; GRPO dùng câu tự sinh, hệ số 1
+D) Cả hai dùng câu tự sinh; SFT có hệ số 1, GRPO có hệ số là advantage
+>A) Bạn đã đổi chỗ nguồn dữ liệu của hai phương pháp. SFT học theo câu người khác viết sẵn, GRPO học trên câu nó tự viết.
+>C) Nguồn dữ liệu đúng, còn hệ số bị tráo. SFT không so câu nào với câu nào nên không có advantage, token nào cũng nhận hệ số 1.
+>D) Tự sinh câu rồi đẩy lên với hệ số 1 là RFT. SFT lấy câu mẫu có sẵn từ người hoặc từ mô hình khác.
+E: Hãy hỏi hai câu: dữ liệu lấy ở đâu, và mỗi token nhận trọng số bao nhiêu? SFT chép theo câu có sẵn nên token nào cũng được đẩy lên với cùng hệ số. GRPO học trên câu do chính nó viết, và advantage có thể âm nên có câu bị kéo xuống. Tự sinh mẫu mà vẫn dùng hệ số 1 là RFT, không phải SFT.
+S: R3.6
 
-Q: Mẹo log-derivative gỡ được trở ngại gì?
-A) Phần thưởng quá nhỏ
-*B) Không đạo hàm trực tiếp qua bước lấy mẫu được
-C) Thiếu bộ nhớ GPU
-D) Phương sai của gradient quá cao
-E: Nó dùng $\nabla p=p\,\nabla\log p$ để đưa đạo hàm vào trong kỳ vọng, nên chỉ cần lấy mẫu là ước lượng được. Phương sai cao thì vẫn còn đó, và là việc của baseline.
+Q: Đẳng thức $\nabla p=p\,\nabla\log p$ gỡ được trở ngại gì cho policy gradient?
+A) Gradient quá nhiễu, nên phải trừ đi một mốc so sánh
+*B) Tham số chỉ tác động qua lấy mẫu, không đạo hàm thẳng được
+C) Xác suất cả câu quá nhỏ, phải lấy log để khỏi bị làm tròn về 0
+D) Phần thưởng tới muộn, nên phải chia công cho từng token
+>A) Nhiễu là chuyện của bước sau. Có đẳng thức này rồi gradient vẫn nhiễu y như thế, và phải nhờ baseline mới bớt.
+>C) Lấy log đúng là giúp máy tính khỏi làm tròn về 0. Nhưng dù số có chính xác tuyệt đối, bạn vẫn kẹt ở chỗ đạo hàm qua cú lấy mẫu.
+>D) Đây là bài toán chia công, và đẳng thức không giải nó. Mọi token vẫn nhận chung điểm $R$ của cả câu.
+E: Nó đưa trọng số $p$ trở lại, biến đạo hàm của một kỳ vọng thành một kỳ vọng khác, và kỳ vọng thì ước lượng được bằng mẫu. Lấy log đúng là cũng giúp tránh số quá nhỏ, nhưng đó là chuyện cài đặt. Gradient vẫn nhiễu như cũ, đó là việc của baseline.
+S: R3.1
 
-Q: REINFORCE thay đổi policy theo hướng nào?
-A) Tăng log-xác suất của mọi hành động như nhau
-*B) Đẩy hành động đã chọn lên nếu return dương, kéo xuống nếu âm
-C) Giảm mọi log-xác suất
-D) Chỉ tăng xác suất của hành động có return cao nhất trong batch
-E: Mỗi mẫu góp $R\,\nabla\log\pi$. Dấu của $R$ quyết định hướng, độ lớn của $R$ quyết định lực.
+Q: REINFORCE thuần, không baseline. Hai câu trả lời được lấy mẫu, nhận return $+2$ và $-1$. Chúng góp gì vào bước cập nhật?
+A) Đẩy cả hai câu lên, vì cả hai đều được lấy mẫu
+*B) Đẩy câu đầu lên, kéo câu sau xuống với hệ số nhỏ hơn
+C) Đẩy câu đầu lên, bỏ qua câu sau vì return của nó âm
+D) Đẩy câu đầu lên, kéo câu sau xuống với hệ số bằng nhau
+>A) Được lấy mẫu chưa có nghĩa là được khen. Return âm làm đổi chiều của $\nabla\log\pi$, nên câu sau bị kéo xuống.
+>C) Bỏ câu dở và chỉ học câu tốt là RFT. Ở REINFORCE, $-1$ vẫn là một hệ số khác 0 nên câu ấy vẫn góp phần.
+>D) Hướng thì đúng cả hai. Độ mạnh lấy theo độ lớn của return, và ở đây là 2 so với 1.
+E: Mỗi mẫu góp $R\,\nabla\log\pi$. Dấu của $R$ quyết định hướng, độ lớn của $R$ là hệ số, ở đây là 2 và 1. Chỉ giữ câu tốt rồi bỏ câu kia là cách của RFT; REINFORCE còn học từ câu dở bằng cách kéo nó xuống.
+S: R3.1
 
-Q: Nhược điểm chính của REINFORCE thuần là gì?
-A) Gradient trung bình bị lệch
-*B) Gradient rất nhiễu, nên học chậm và kém ổn định
-C) Không dùng được cho LLM
-D) Phải có đáp án mẫu
-E: Về trung bình nó đúng, nhưng một batch nhỏ có thể chỉ sai hướng. Baseline và advantage giúp bớt nhiễu; phép cắt ở R4 giúp mỗi bước đỡ đi quá xa.
+Q: Mọi câu trả lời đều được từ 90 tới 100 điểm, và mỗi batch chỉ có vài câu. REINFORCE thuần gặp khó ở chỗ nào?
+A) Gradient trung bình bị lệch, lấy thêm mẫu cũng không cứu
+*B) Gradient đúng về trung bình, nhưng từng batch rất nhiễu
+C) Gradient gần bằng 0, vì các câu có điểm gần như nhau
+D) Gradient chỉ đẩy câu 100 điểm, các câu khác đứng yên
+>A) Gradient ước lượng vẫn đúng về trung bình. Có rất nhiều mẫu thì các lực bù trừ và hướng đúng hiện ra, nên đây là nhiễu chứ không phải lệch.
+>C) Hệ số ở đây là chính điểm số, từ 90 tới 100, chứ không phải phần chênh. Các lực đẩy vì thế đều rất mạnh.
+>D) Câu 90 điểm cũng có hệ số dương 90, nên nó được đẩy mạnh gần bằng câu 100. Chưa trừ mốc thì không câu nào đứng yên.
+E: Câu nào được rút trúng cũng bị đẩy lên mạnh gần như nhau, nên hướng đi phụ thuộc vào chuyện ta tình cờ rút trúng câu nào. Các lực ấy chỉ bù trừ khi có rất nhiều mẫu. Điểm gần nhau không làm hệ số nhỏ đi, vì hệ số là 90 tới 100 chứ chưa phải phần chênh; trừ một mốc mới đưa nó về phần chênh.
+S: R3.3
 
-Q: Hai hành động độc lập có $p=0{,}5$, phần thưởng $r_0=a_0$, $r_1=2a_1$, $\gamma=0{,}5$, logit riêng. Gradient đúng là gì?
+Q: Hai hành động độc lập có $p=0{,}5$, phần thưởng $r_0=a_0$, $r_1=2a_1$, $\gamma=0{,}5$, logit riêng. Gradient đúng của mục tiêu có chiết khấu là gì?
 *A) $(0{,}25;\ 0{,}25)$
 B) $(0{,}25;\ 0{,}5)$
 C) $(0{,}5;\ 0{,}5)$
-D) $(0;\ 0)$
-E: Thành phần thứ hai là $\gamma\times2\times p(1-p)=0{,}5\times2\times0{,}25=0{,}25$. Đáp án B là kết quả khi quên $\gamma^t$.
+D) $(0{,}25;\ 0{,}125)$
+>B) Bước thứ hai đang thiếu $\gamma$. Đạo hàm của $2p_1$ là $0{,}5$, nhưng phần thưởng này tới sau một bước nên phải nhân thêm $0{,}5$.
+>C) Bạn đã dùng $p=0{,}5$ làm đạo hàm. Đạo hàm của $p$ theo logit là $p(1-p)=0{,}25$.
+>D) Bạn đã nhân $\gamma$ hai lần cho bước 1. Mục tiêu chỉ chiết khấu bước ấy một lần: $0{,}5\times2\times0{,}25$.
+E: Thành phần thứ hai là $\gamma\times2\times p(1-p)=0{,}5\times2\times0{,}25=0{,}25$. Đáp án ‹B› là kết quả khi quên $\gamma^t$. Đáp án ‹C› dùng $p$ thay cho $p(1-p)$, còn ‹D› chiết khấu bước 1 tới hai lần.
+S: R3.11
 
-Q: Mục tiêu có chiết khấu, bạn dùng $G_t$ (chiết khấu tính từ $t$) nhưng bỏ $\gamma^t$ ở ngoài. Gradient còn đúng với mục tiêu ban đầu không?
-A) Có, vì $G_t$ đã chiết khấu rồi
-*B) Nói chung là không, vì các bước sau bị tính nặng hơn mức mục tiêu quy định
-C) Có, miễn là return không đổi
-D) Có, vì score có trung bình bằng 0
-E: $G_t$ chiết khấu so với bước $t$, còn mục tiêu chiết khấu so với bước 0. Hai cách chỉ trùng nhau trong những trường hợp riêng như $\gamma=1$.
+Q: Mục tiêu có chiết khấu với $\gamma<1$. Bạn dùng $G_t$ (chiết khấu tính từ $t$) nhưng bỏ $\gamma^t$ ở ngoài score. Gradient nhận được nói chung thế nào?
+A) Vẫn đúng, vì $G_t$ đã chứa sẵn các hệ số chiết khấu
+*B) Lệch, vì các bước sau được tính nặng hơn mức cần có
+C) Đúng về trung bình, chỉ nhiễu hơn khi episode dài
+D) Lệch, vì các bước sau được tính nhẹ hơn mức cần có
+>A) $G_t$ chiết khấu tính từ bước $t$, không phải từ bước 0. Với bước 1, $G_1$ bắt đầu lại từ hệ số 1 nên vẫn thiếu một $\gamma$.
+>C) Phần thiếu $\gamma^t$ có mặt trong mọi mẫu và luôn cùng một phía. Lấy trung bình bao nhiêu mẫu nó cũng không mất đi.
+>D) Đúng là lệch, nhưng bạn đảo chiều. Bỏ đi một hệ số nhỏ hơn 1 thì số hạng ấy lớn lên, nên bước sau bị tính nặng hơn.
+E: $G_t$ chiết khấu so với bước $t$, còn mục tiêu chiết khấu so với bước 0. Thiếu $\gamma^t$ thì bước càng muộn càng được tính nặng quá tay. Đây không phải nhiễu, nên lấy thêm mẫu không chữa được. Với $\gamma=1$ thì $\gamma^t=1$ và khác biệt biến mất.
+S: R3.11
 [[/]]

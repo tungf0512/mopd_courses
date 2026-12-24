@@ -1,0 +1,7 @@
+$k$ :: Số lần thử được xét cho mỗi nhiệm vụ :: A6.1
+$\text{pass@}k$ :: Xác suất có ít nhất một lần thành công trong $k$ lần: đo khả năng, tăng theo $k$ :: A6.3
+$\text{pass}^k$ :: Xác suất cả $k$ lần đều thành công: đo độ tin cậy, giảm theo $k$ :: A6.3
+$n$ :: Số lần ta đã thật sự chạy một nhiệm vụ để ước lượng, thường lớn hơn $k$ :: A6.3
+$c$ :: Số lần thành công trong $n$ lần chạy ấy; chạy lại thì $c$ có thể khác :: A6.3
+$\binom{c}{k}/\binom{n}{k}$ :: Ước lượng không thiên lệch của $\text{pass}^k$: trong mọi cách bốc $k$ lần chạy, bao nhiêu phần trúng toàn lần thành công :: A6.3
+$p$ :: Xác suất thành công thật của một lần thử, ở một nhiệm vụ; ta không biết nó, chỉ ước lượng qua $c$ và $n$ :: A6.3

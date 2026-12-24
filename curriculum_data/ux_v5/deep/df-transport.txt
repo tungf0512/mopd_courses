@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+DF1.5 :: Dành cho bạn đã biết GAN và muốn hiểu vì sao người ta chuyển sang đi từng bước.
+DF1.6 :: Dành cho bạn sắp mở một bài báo gốc về diffusion hay flow matching.

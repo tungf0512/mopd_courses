@@ -1,0 +1,10 @@
+$u(y)$ :: Giá trị thật của câu $y$, thứ ta thật sự muốn :: RM4.1
+$\hat r(y)$ :: Điểm reward model chấm cho câu $y$ :: RM4.1
+$q$ :: Bộ sinh: phân phối các câu trước khi chọn :: RM4.1
+$N$ :: Số câu sinh ra rồi chọn lấy câu điểm cao nhất (best-of-N) :: RM4.1
+$\varepsilon$ :: Xác suất bộ sinh viết ra câu lách luật, trong ví dụ là $0{,}01$ :: RM4.2
+$A,\ B$ :: Câu tốt được chấm đúng, và câu lách luật được chấm quá cao :: RM4.2
+$\delta$ :: Mức chấm lệch tối đa ở *từng* câu, không phải trung bình :: RM4.3
+$y^*$ :: Câu thật sự tốt nhất trong nhóm :: RM4.3
+$\hat y$ :: Câu có điểm chấm cao nhất, tức câu được chọn :: RM4.3
+$\lambda$ :: Hệ số nhân độ lệch chuẩn khi chấm thận trọng :: RM4.5

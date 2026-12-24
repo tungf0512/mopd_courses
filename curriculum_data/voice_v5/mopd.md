@@ -265,39 +265,59 @@ Nghe "phục hồi năng lực", dễ tưởng tượng việc nạp lại check
 
 [[72 quiz]]
 .qs
-Q: MiMo-V2-Flash dùng nhiều teacher theo cách nào?
-A) Lấy trung bình log-xác suất của mọi teacher ở từng token
-*B) Mỗi prompt có nhãn lĩnh vực, và nhãn ấy chọn một teacher
-C) Mỗi token rút ngẫu nhiên một teacher
-D) Luôn dùng teacher có điểm trung bình cao nhất
-E: Các thầy chỉ gặp nhau qua việc batch có prompt của nhiều lĩnh vực. Trộn xác suất ở từng token là một cách khác, cho ra đích khác.
+Q: Trong MiMo-V2-Flash, student vừa viết xong câu trả lời cho một prompt mang nhãn toán. Ai chấm các token của câu ấy?
+A) Mọi teacher cùng chấm, rồi lấy điểm trung bình
+*B) Một teacher duy nhất, do nhãn của prompt chọn
+C) Mỗi token được rút ngẫu nhiên một teacher
+D) Teacher có điểm benchmark trung bình cao nhất
+>A) Bạn đang hình dung cả hội đồng cùng chấm. Đó là một kiểu trộn khác; ở MiMo, mỗi câu chỉ nghe một thầy.
+>C) Rút lại ở mỗi token thì một câu phải nghe nhiều thầy. MiMo chọn thầy một lần, từ trước khi chấm token đầu tiên.
+>D) Điểm trung bình cao chưa cho biết thầy ấy hợp với prompt toán. MiMo nhìn lĩnh vực của prompt, không nhìn bảng xếp hạng.
+E: Nhãn lĩnh vực chọn đúng một teacher cho cả câu. Các thầy chỉ gặp nhau gián tiếp, qua một batch có prompt của nhiều lĩnh vực. Lấy trung bình ở từng token là một kiểu trộn khác, và nó dẫn tới một đích khác.
+S: 6.4
 
 Q: Teacher $q$ và reward $R$ cố định, mọi phân phối đều chọn được. Phân phối nào làm $\alpha\,\mathbb E_\pi[R]-\mathrm{KL}(\pi\,\|\,q)$ lớn nhất?
-A) Luôn là $q$
-*B) Tỉ lệ với $q(y)\exp(\alpha R(y))$
-C) Phân phối đều
-D) Phân phối dồn hết vào câu có reward cao nhất
-E: Lấy phân phối của thầy rồi nghiêng về phía reward cao. A chỉ đúng khi $\alpha=0$. D chỉ là giới hạn khi $\alpha$ rất lớn. Trainer thật có clip và số bước hữu hạn, nên có thể dừng ở chỗ khác.
+A) Tỉ lệ với $q(y)+\alpha R(y)$
+*B) Tỉ lệ với $q(y)e^{\alpha R(y)}$
+C) Tỉ lệ với $q(y)^{\alpha}e^{R(y)}$
+D) Tỉ lệ với $q(y)e^{R(y)/\alpha}$
+>A) Thử một câu mà teacher cho 0 nhưng reward cao. Dạng cộng vẫn chọn câu ấy, còn KL thì phạt vô hạn, nên reward phải nhân vào.
+>C) Thử $\alpha=0$: mục tiêu chỉ còn KL nên nghiệm phải là chính teacher. Dạng này lại cho ra $e^{R(y)}$, không còn teacher đâu nữa.
+>D) Dạng này ứng với bài toán đặt $\alpha$ trước KL. Ở đề này, tăng $\alpha$ phải khiến student nghe reward nhiều hơn, còn $e^{R/\alpha}$ thì làm ngược lại.
+E: Lấy phân phối của thầy, nhân mỗi câu với một hệ số tăng theo reward, rồi chuẩn hóa. Dạng $e^{R/\alpha}$ là nghiệm khi $\alpha$ nhân với KL chứ không nhân với reward. Dạng cộng thì cho xác suất dương cả ở những câu mà teacher cho $0$, trong khi KL lúc ấy vô hạn.
+S: 6.6
 
-Q: So với distillation từ một teacher, MOPD thêm điều gì?
-A) Một tokenizer mới dùng chung cho mọi mô hình
-*B) Một student học từ nhiều teacher, trên những câu nó tự viết
-C) Một lời bảo đảm giữ được mọi năng lực
-D) Một kiến trúc mạng riêng
-E: Vòng học vẫn là student viết, teacher chấm. Phần mới là chọn teacher nào cho câu nào và cộng các lĩnh vực ra sao, và phần này phải tự thiết kế, tự đo.
+Q: Bạn đã có một hệ thống on-policy distillation với một teacher. Muốn nó thành MOPD, phần nào bắt buộc phải thêm?
+A) Reward theo kết quả, cộng vào điểm của teacher
+*B) Cách phối hợp nhiều teacher trên câu student viết
+C) Bước lấy trung bình trọng số của các teacher
+D) Bộ câu mẫu do từng teacher viết sẵn cho student
+>A) MiMo có thêm phần này để đi xa hơn thầy, nhưng nhiều hệ thống MOPD khác không cần nó. Nó cũng dùng được khi chỉ có một thầy.
+>C) Trộn trọng số là một kỹ thuật gộp mô hình khác. Trong MOPD, các thầy giữ nguyên và chỉ gửi tín hiệu chấm.
+>D) Học từ câu mẫu của thầy là quay về distillation off-policy. MOPD vẫn chấm trên câu do student tự viết.
+E: Vòng học vẫn là student viết, teacher chấm; phần mới là ai chấm câu nào và các lĩnh vực được cộng ra sao. Reward theo kết quả là thứ riêng của vài hệ thống như MiMo. MOPD cũng không trộn trọng số của ai với ai: các teacher chỉ gửi tín hiệu.
+S: 6.8
 
-Q: Teacher Self nào giữ nguyên lời dạy ban đầu qua mọi lần cập nhật?
-A) Trung bình trượt EMA của tham số
-B) Student đang học
+Q: Bạn cần một teacher Self vẫn nhắc đúng hành vi ban đầu, dù student đã học qua nhiều vòng. Nên dùng bản nào?
+A) Bản trung bình trượt EMA của tham số
+B) Bản student hiện tại, chụp lại mỗi bước
 *C) Bản đóng băng từ lúc bắt đầu
-D) Bản của vòng trước
-E: EMA và bản vòng trước đều đi theo student. Trong ví dụ đồng xu, EMA đi từ $0{,}8$ qua $1/2$, $1/3$ rồi về $0{,}2$. Student tự dạy mình thì tín hiệu bằng $0$.
+D) Bản lưu ở cuối vòng ngay trước đó
+>A) EMA đi chậm nhưng vẫn đi theo student. Qua nhiều vòng, nó sẽ quay sang đồng ý với hành vi mới.
+>B) Thầy và trò cùng trọng số thì đồng ý ở mọi token. Tín hiệu bằng 0, chẳng nhắc được gì.
+>D) Bản vòng trước đã mang sẵn phần trôi của những vòng trước nữa. Cứ mỗi vòng, mốc lại xa hành vi ban đầu thêm một chút.
+E: EMA và bản vòng trước đều đi theo student, chỉ chậm hơn. Trong ví dụ đồng xu, EMA đi từ $0{,}8$ qua $1/2$, $1/3$ rồi về $0{,}2$. Student tự chấm mình thì tín hiệu bằng $0$. Bản đóng băng cũng chỉ giữ được kỹ năng ở những lĩnh vực bạn thật sự đưa prompt vào.
+S: 6.5
 
-Q: Đã có nhiều teacher, vì sao vẫn phải đo xem kỹ năng cũ còn không?
-*A) Student có giới hạn, các lĩnh vực có thể cản nhau, và thầy có thể sai
-B) Vì MOPD luôn giữ được mọi kỹ năng nên cần ghi nhận
-C) Vì teacher luôn đúng nên student phải bằng teacher
-D) Chỉ để biết tốc độ sinh câu
-E: MOPD được thiết kế để giảm chuyện quên, và không có định lý nào bảo đảm điều đó. Loss gộp có thể giảm trong khi một lĩnh vực đang tệ đi.
+Q: Loss gộp của MOPD giảm đều suốt tuần. Vì sao bạn vẫn phải đo riêng từng kỹ năng cũ?
+*A) Một lĩnh vực có thể kém đi trong lúc tổng vẫn giảm
+B) Loss gộp giảm nghĩa là student đang rời xa các teacher
+C) Loss gộp chỉ đo lĩnh vực có trọng số lớn nhất
+D) Loss gộp chỉ giảm khi các teacher đã đồng ý với nhau
+>B) Loss bắt chước giảm nghĩa là student đang gần các thầy hơn, tính gộp lại. Chỗ đáng lo là chữ "gộp" ấy.
+>C) Lĩnh vực nào có trọng số dương cũng góp vào tổng. Chính vì cộng chung như thế mà một bên đang mất điểm khó bị phát hiện.
+>D) Các thầy cứ bất đồng, loss vẫn giảm được khi student tiến về điểm thỏa hiệp. Ví dụ hai đích $1$ và $-1$ trong bài là như vậy.
+E: Tổng có trọng số giảm được nhờ vài lĩnh vực tiến nhanh, dù một lĩnh vực khác đang mất điểm. MOPD được thiết kế để giảm chuyện quên, và không có định lý nào bảo đảm điều đó. Hãy ghi riêng từng lĩnh vực và mức điểm không được phép tụt xuống dưới.
+S: 6.12
 
 [[/]]

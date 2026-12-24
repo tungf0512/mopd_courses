@@ -1,0 +1,9 @@
+$x_0$ :: Điểm nhiễu xuất phát lúc $t=0$ :: DF6.1
+$x_1$ :: Điểm dữ liệu đích lúc $t=1$; một bước dài đưa mọi điểm về $\mathbb{E}[x_1]$ :: DF6.1
+$t$ :: Thời gian của dòng, từ $0$ (nhiễu) tới $1$ (dữ liệu) :: DF6.1
+$W_1$ :: Khoảng cách từ phân phối mẫu tới phân phối đích; càng nhỏ càng tốt :: DF6.2
+$v(x_t,t)$ :: Vận tốc mạng dự đoán tại vị trí $x_t$, thời điểm $t$ :: DF6.3
+$x_1-x_0$ :: Dây cung nối hai đầu một đường; dòng thẳng khi vận tốc luôn bằng nó :: DF6.3
+$S$ :: Độ cong của dòng: bình phương độ lệch giữa vận tốc và dây cung, cộng dồn theo $t$ :: DF6.3
+$z_1$ :: Điểm cuối mà dòng hiện tại đưa $x_0$ tới, dùng làm đích mới khi reflow :: DF6.4
+$\text{FID}$ :: Thước đo chất lượng ảnh, có thể che mất chi tiết và độ đa dạng bị mất khi giảm bước :: DF6.7

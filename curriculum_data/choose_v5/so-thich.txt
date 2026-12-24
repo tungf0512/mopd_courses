@@ -1,0 +1,115 @@
+# Bộ bài "Chọn cách nào?". Cách viết ở docs/LEARN_V5.md.
+@ Học từ sở thích: chọn cách nào? | B4 HF2 DP1 PO1 | Mười tình huống với dữ liệu từ người dùng. Hãy xem bạn có cặp hay nhãn đơn, nhãn một chiều hay có phiếu trái chiều, dữ liệu cũ hay mới, rồi mới chọn cách học.
+
+Q: Bạn có 5.000 câu trả lời mẫu do chuyên gia viết cho 5.000 prompt. Không có câu nào bị chê, không có cặp nào để so. Mô hình nền còn chưa biết trả lời theo khuôn hội thoại. Bước đầu tiên nên là gì?
+*A) SFT: tối đa log-xác suất của câu trả lời mẫu
+B) DPO: coi câu mẫu là câu thắng trong mỗi cặp
+C) KTO: gán nhãn "nên" cho mọi câu trả lời mẫu
+D) Huấn luyện reward model rồi tối ưu bằng PPO
+>B) DPO cần một câu thua cho cùng prompt để so. Dữ liệu này chỉ có câu thắng, nên không có margin nào để tính.
+>C) KTO đo mỗi câu so với một mô hình tham chiếu, thường là checkpoint đã SFT. Checkpoint ấy chưa có, và việc trước tiên là dạy mô hình viết đúng khuôn.
+>D) Reward model học từ những phép so sánh "A hơn B". Bạn chưa có phép so sánh nào để dạy nó.
+E: Có câu hỏi và câu trả lời mẫu thì SFT học thẳng: loss là $-\sum_t\log p_\theta(y_t\mid x,y_{<t})$, chỉ chấm phần trợ lý và nhớ chấm cả token kết thúc. Các phương pháp học sở thích thường bắt đầu từ chính checkpoint SFT này.
+S: SF1.1
+
+Q: Ứng dụng của bạn thu được 40.000 lượt bấm thích hoặc không thích, mỗi lượt cho một câu trả lời riêng lẻ, hầu như không prompt nào có hai câu. Bạn muốn dùng cả hai loại nhãn, không huấn luyện thêm mô hình nào ngoài policy, và muốn có mô hình tham chiếu giữ policy gần bản SFT. Chọn cách nào?
+*A) KTO: đẩy từng câu lên hay xuống so với một mốc
+B) DPO: tăng độ chênh giữa câu thắng và câu thua
+C) SimPO: so log-xác suất trung bình, bỏ tham chiếu
+D) Reward model rồi PPO, có phạt KL tới bản SFT
+>B) DPO cần hai câu cho cùng một prompt. Ghép câu của hai prompt khác nhau là bịa ra một phép so sánh người dùng chưa từng làm.
+>C) SimPO cũng học từ cặp cùng prompt, và nó bỏ luôn mô hình tham chiếu mà bạn muốn giữ.
+>D) Cách này phải huấn luyện thêm một reward model, điều bạn muốn tránh. Nó cũng nặng hơn nhiều so với một loss trực tiếp.
+E: KTO học từ từng câu mang nhãn nên hoặc không nên. Nó so log-ratio $d$ của câu với mốc $\kappa$, mức trung bình của chính mô hình, nên không cần câu thứ hai để so. Nó vẫn cần mô hình tham chiếu $q$ để tính log-ratio.
+S: KT1.2
+
+Q: Vẫn ứng dụng ấy và vẫn những ràng buộc ấy, nhưng lần này giao diện cho người dùng xem hai câu trả lời cho cùng một prompt rồi chọn câu hay hơn. Bạn có 40.000 cặp như vậy, nhãn khá sạch. Chọn cách nào?
+A) KTO: đẩy từng câu lên hay xuống so với một mốc
+*B) DPO: tăng độ chênh giữa câu thắng và câu thua
+C) SimPO: so log-xác suất trung bình, bỏ tham chiếu
+D) Reward model rồi PPO, có phạt KL tới bản SFT
+>A) Tách cặp thành hai nhãn rời là thêm giả định câu thua thì đáng chê. Hai lời giải đều đúng, lời kém hơn chưa chắc đã "không nên".
+>C) SimPO hợp khi thiếu bộ nhớ cho mô hình tham chiếu. Bạn lại muốn giữ cái neo ấy, mà loss gốc của SimPO thì không có.
+>D) Vẫn phải huấn luyện thêm một reward model, điều bạn muốn tránh. DPO học thẳng từ cặp mà không cần nó.
+E: Có cặp cùng prompt, nhãn khá sạch và đủ bộ nhớ cho mô hình tham chiếu thì DPO là điểm xuất phát có nhiều kết quả để đối chiếu nhất. Nó học thẳng thứ tự giữa hai câu, với log-ratio so với tham chiếu làm điểm.
+S: PO1.6
+P: Chỉ khác ở dạng dữ liệu: mỗi prompt giờ có hai câu và một nhãn so sánh. Thứ tự ấy chính là thứ DPO học, còn tách ra thành nhãn rời cho KTO là thêm giả định rằng câu thua thì đáng chê.
+
+Q: Bạn chạy RLHF với reward model và PPO. Sau 2.000 bước, điểm reward model vẫn tăng đều, nhưng người chấm độc lập thấy chất lượng đi xuống, và câu trả lời ngày càng dài. Nên làm gì?
+*A) Tăng phạt KL tới tham chiếu, dừng theo người chấm độc lập
+B) Sinh 64 câu mỗi prompt, giữ câu reward model chấm cao nhất
+C) Chuẩn hóa reward về trung bình 0 trong từng batch
+D) SFT tiếp trên những câu reward model chấm cao nhất
+>B) Best-of-$N$ cũng tối ưu theo cùng reward model. Chọn mạnh tay thì chủ yếu vớ được những câu đánh lừa giỏi nhất.
+>C) Chuẩn hóa chỉ dịch và co giãn thang điểm. Thứ tự reward model xếp vẫn nguyên, nên chỗ nó chấm sai vẫn được thưởng.
+>D) Lọc câu điểm cao rồi SFT vẫn là học theo reward model. Những câu dài mà nó thích sẽ đi thẳng vào dữ liệu.
+E: Đây là luật Goodhart: điểm gần đúng còn tăng trong khi điểm thật đã quay đầu. Phạt KL giữ policy gần mô hình tham chiếu, còn người chấm độc lập cho biết khi nào nên dừng. KL chỉ giữ khoảng cách chứ không giữ chất lượng, nên vẫn phải đọc tận mắt những câu điểm cao nhất.
+S: B6.4
+
+Q: Bạn chạy DPO trên 20.000 cặp, mỗi cặp chỉ một người chấm. Sau vài epoch, độ chênh giữa câu thắng và câu thua cứ tăng mãi, loss tiến về 0, và mô hình quá tự tin vào những cặp nó đã thuộc. Nên làm gì với loss?
+*A) Đổi sang IPO, vì DPO không có điểm dừng
+B) Giữ DPO, vì nhãn trái chiều tạo điểm dừng
+C) Tăng $\beta$ thật lớn để ghìm độ chênh lại
+D) Bỏ tham chiếu, dùng SimPO với biên $\gamma$
+>B) Mỗi cặp chỉ có một nhãn nên không có phiếu trái chiều nào. Lựa chọn nào trông cũng như chắc chắn 100%.
+>C) $\beta$ chỉ nhân vào margin. Với nhãn một chiều, loss vẫn tiến về 0 khi margin tăng, với mọi $\beta$ dương.
+>D) SimPO vẫn dùng loss sigmoid nên cũng không có điểm dừng với nhãn một chiều, lại bỏ mất cái neo tham chiếu.
+E: Đạo hàm của DPO theo độ chênh $h$ luôn âm, nên nó cứ đẩy tiếp, chỉ nhỏ giọng dần. IPO có mức đích $h=1/(2\tau)$: vượt quá thì nó kéo ngược lại. Label smoothing kèm dừng sớm cũng là một cách, và mỗi cách mang giả định riêng.
+S: PO1.2
+
+Q: Vẫn 20.000 cặp ấy, nhưng mỗi cặp được 10 người chấm, không cặp nào có cả 10 phiếu cùng một phía, và bạn đưa cả 10 phiếu vào loss. Một cặp điển hình có 8 phiếu chọn câu A, 2 phiếu chọn câu B. Nên làm gì với loss?
+A) Đổi sang IPO, vì DPO không có điểm dừng
+*B) Giữ DPO, vì nhãn trái chiều tạo điểm dừng
+C) Tăng $\beta$ thật lớn để ghìm độ chênh lại
+D) Bỏ tham chiếu, dùng SimPO với biên $\gamma$
+>A) Có phiếu trái chiều thì DPO không còn chạy mãi. Lý do để đổi sang IPO ở đây không còn nữa.
+>C) Không cần ghìm thêm: hai chiều nhãn đã cân nhau ở một độ chênh hữu hạn. Đổi $\beta$ chỉ dời điểm cân ấy.
+>D) Bỏ tham chiếu là bỏ cái neo giữ mô hình gần bản SFT, trong khi chuyện chạy mãi đã được phiếu trái chiều giải quyết.
+E: Lấy trung bình loss theo hai chiều nhãn, DPO dừng ở $h^*=\ln(0{,}8/0{,}2)/\beta\approx1{,}386$ với $\beta=1$, chỗ $\sigma(\beta h^*)$ đúng bằng $0{,}8$. Nó chỉ chạy mãi khi mỗi cặp có đúng một nhãn.
+S: PO1.3
+P: Chỉ khác ở số phiếu mỗi cặp. Khi 2 trong 10 phiếu nói ngược lại, hai lực cân nhau ở một độ chênh hữu hạn, nên DPO tự dừng và lý do đổi sang IPO biến mất.
+
+Q: Bạn có 30.000 cặp câu trả lời cùng prompt. GPU chỉ đủ chứa một bản mô hình đang học, không chứa thêm mô hình tham chiếu, và câu thắng với câu thua dài ngắn chênh nhau nhiều. Chọn loss nào?
+*A) SimPO: log-xác suất trung bình mỗi token, thêm biên $\gamma$
+B) DPO: log-ratio so với mô hình tham chiếu đứng yên
+C) KTO: tách cặp thành nhãn rời, so với một mốc
+D) IPO: kéo độ chênh log-ratio về một mức đích
+>B) DPO phải chấm mỗi câu thêm một lần bằng mô hình tham chiếu. GPU của bạn không chứa nổi bản ấy.
+>C) KTO vẫn cần mô hình tham chiếu để tính log-ratio, và tách cặp còn thêm một giả định về câu thua.
+>D) IPO đo độ chênh bằng log-ratio so với tham chiếu, nên cũng cần mô hình tham chiếu như DPO.
+E: SimPO bỏ mô hình tham chiếu, lấy log-xác suất trung bình mỗi token làm điểm và đòi câu thắng hơn một biên $\gamma$. Đổi lại, loss gốc không còn gì giữ mô hình gần điểm xuất phát, nên hãy tự đo KL hoặc kiểm tra kỹ năng cũ.
+S: PO1.4
+
+Q: Bạn chạy DPO trên các cặp do mô hình tháng trước sinh. Lỗi cũ gần như hết, nhưng mô hình bắt đầu trả lời dài dòng, và bộ dữ liệu không có cặp nào nói về chuyện đó. Judge của bạn, đo trên câu của mô hình hiện tại, chọn đúng 85% số cặp. Nên làm gì?
+*A) Sinh cặp mới từ mô hình hiện tại để chấm
+B) Chạy thêm vài epoch DPO trên bộ cặp cũ
+C) Đổi sang SimPO trên bộ cặp cũ cho bớt dài
+D) Sửa judge trên tập người chấm trước đã
+>B) Dữ liệu cũ chỉ dạy sửa lỗi cũ. Chạy thêm epoch chỉ làm mô hình chắc hơn về điều nó đã biết.
+>C) Chia theo độ dài chỉ đổi trọng số mỗi token. Bộ cặp cũ vẫn không có ví dụ nào về lỗi dài dòng hôm nay.
+>D) Judge đã được đo trên câu mới và đúng 85%. Chỗ thiếu là dữ liệu về lỗi hôm nay, không phải judge.
+E: Muốn sửa lỗi hôm nay thì phải có ví dụ của hôm nay: mô hình hiện tại sinh câu, judge chọn câu hay hơn, cập nhật rồi lặp lại. Loss vẫn là DPO, chỉ đường đi của dữ liệu đã thành online. Hãy giữ một tập đánh giá đứng ngoài vòng lặp.
+S: PO2.1
+
+Q: Vẫn tình huống ấy, nhưng khi đo trên câu của mô hình hiện tại, judge chỉ chọn đúng 40% số cặp có hai câu khác nhau về chất lượng, và nó hay chọn câu dài. Nên làm gì?
+A) Sinh cặp mới từ mô hình hiện tại để chấm
+B) Chạy thêm vài epoch DPO trên bộ cặp cũ
+C) Đổi sang SimPO trên bộ cặp cũ cho bớt dài
+*D) Sửa judge trên tập người chấm trước đã
+>A) Judge đúng dưới 50% thì mỗi vòng làm mô hình tệ thêm: chẳng hạn từ $p=0{,}2$, một vòng còn $0{,}168$. Lặp chỉ khuếch đại điều judge tin.
+>B) Dữ liệu cũ vẫn không có ví dụ nào về lỗi dài dòng. Thêm epoch không sửa được chuyện nào trong hai chuyện.
+>C) SimPO trên cặp cũ không mang lại ví dụ mới, và phép chia độ dài không xóa được thiên vị câu dài nằm sẵn trong nhãn.
+E: Trong vòng lặp, tỉ lệ câu đạt đi theo $p'=p^2+2p(1-p)\,a$, nên $p'-p=p(1-p)(2a-1)$. Với $a=0{,}4$, $p'<p$ ở mọi vòng. Hãy đo và sửa judge bằng một tập nhỏ do người chấm, đặt ngưỡng chính xác từ trước, rồi mới bật vòng online.
+S: PO2.3
+P: Chỉ khác ở độ chính xác của judge trên câu mới, từ 85% xuống 40%. Dưới 50%, vòng lặp đẩy mô hình đi xuống, nên phải sửa judge trước khi sinh thêm cặp.
+
+Q: Lúc phục vụ, bạn muốn sinh 4 câu cho mỗi prompt rồi giữ câu tốt nhất, và muốn một con số để giám sát chất lượng từng câu. Bạn có 50.000 cặp so sánh cùng prompt. Nên dựng thước đo nào?
+*A) Reward model Bradley–Terry học từ các cặp
+B) Phần thưởng ngầm $\beta\log\pi/q$ của một lần DPO
+C) Log-xác suất trung bình mỗi token của policy
+D) Tỉ lệ thắng của từng câu trong dữ liệu đã có
+>B) Phần thưởng ngầm của DPO là log-ratio so với tham chiếu. Nó có thể tăng trong khi câu được chọn ngày càng khó sinh ra, nên không phải thang điểm chất lượng.
+>C) Log-xác suất cho biết policy thích nói câu đó cỡ nào, chứ không cho biết người chấm thích nó cỡ nào.
+>D) Câu sinh ra lúc phục vụ chưa từng có trong dữ liệu, nên không có tỉ lệ thắng nào để tra.
+E: Reward model nhận prompt và câu trả lời rồi trả về một điểm $r_\phi(x,y)$, học sao cho $\sigma(r_A-r_B)$ khớp xác suất người chấm chọn $A$. Có điểm cho từng câu mới thì mới chọn best-of-$N$ được. Bộ chọn vẫn có thể nhầm: tăng $N$ cũng tăng cơ hội vớ phải câu dở mà nó thích.
+S: HF2.1

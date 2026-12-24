@@ -171,31 +171,47 @@ Còn nếu muốn hiểu kỹ hơn những gì vừa học, có hai mạch để
 
 [[39 quiz]]
 .qs
-Q: Vì sao on-policy distillation theo từng token giữa hai họ mô hình khác tokenizer lại khó?
-A) Vì chúng chạy trên GPU khác nhau
-*B) Vì cùng một ID hay cùng một bước có thể ứng với mảnh văn bản khác nhau
-C) Vì teacher quá lớn
-D) Vì không có reward
-E: Muốn lấy KL từng token, hai bên phải nói về cùng một lựa chọn tại cùng một điểm trong câu. Nếu chỉ khác thứ tự ID thì sắp xếp lại được. Nếu chỗ cắt khác nhau, ta vẫn chưng cất được ở mức văn bản, nhưng đó là một mục tiêu khác.
+Q: Teacher và student đều có từ điển 100.000 mảnh, nhưng hai từ điển được học riêng. Vì sao chưa thể trừ log-xác suất của hai bên cho nhau theo từng ID?
+A) Vì log-xác suất của hai bên nằm trên hai thang đo khác nhau
+*B) Vì một ID có thể ứng với hai mảnh văn bản khác nhau
+C) Vì hai mô hình phải có cùng số chiều của trạng thái ẩn
+D) Vì hai mô hình có thể gán xác suất cao cho hai ID khác nhau
+>A) Log-xác suất của hai bên cùng thang đo: đều là log của một số từ 0 tới 1. Cái chưa khớp là hai con số ấy đang nói về hai mảnh chữ khác nhau.
+>C) Trạng thái ẩn dài bao nhiêu cũng được, vì ta so ở đầu ra. Điều phải khớp là ID 42 bên này và bên kia chỉ cùng một mảnh văn bản.
+>D) Hai mô hình nghĩ khác nhau là chuyện bình thường, và đó chính là thứ phép trừ muốn đo. Trước hết hai bên phải nói về cùng một mảnh đã.
+E: Trừ theo ID chỉ có nghĩa khi hai bên nói về cùng một lựa chọn, tại cùng một điểm trong câu. Nếu chỉ khác thứ tự ID thì sắp xếp lại là xong; nếu chỗ cắt khác nhau, ta chuyển sang chưng cất ở mức văn bản. Còn chuyện hai bên thích hai token khác nhau lại chính là điều KL muốn đo.
+S: B2.6
 
-Q: BPE xây từ điển bằng cách nào?
-A) Chọn ngẫu nhiên các từ
-*B) Lặp lại việc gộp cặp token liền kề hay gặp nhất
-C) Lấy một từ điển tiếng Anh có sẵn
-D) Coi mỗi câu là một token
-E: Nó bắt đầu từ ký tự hoặc byte, rồi gộp dần cho tới khi từ điển đủ lớn.
+Q: Kho chữ chỉ có từ "an" xuất hiện 5 lần và từ "mama" xuất hiện 3 lần. Bắt đầu từ ký tự đơn và chỉ đếm cặp nằm trong từ, BPE gộp gì đầu tiên?
+A) `an`, vì từ "an" xuất hiện nhiều nhất
+*B) `ma`, vì cặp này xuất hiện 6 lần
+C) `am`, vì `a` và `m` là hai chữ hay gặp nhất
+D) `mama`, vì mảnh dài làm chuỗi ngắn đi nhiều nhất
+>A) Bạn đếm số lần của từ, còn BPE đếm số lần của cặp. Từ "mama" chỉ có 3 lần nhưng mỗi lần chứa hai cặp `ma`.
+>C) Chữ hay gặp chưa đủ, hai chữ phải đứng cạnh nhau đúng thứ tự. Trong "mama", `a` rồi tới `m` chỉ có một chỗ, tổng cộng 3 lần.
+>D) Mỗi lần gộp chỉ nối hai mảnh đang có. Từ ký tự đơn, bạn phải có `ma` trước rồi mới nối `ma` với `ma`.
+E: Mỗi từ "mama" chứa hai cặp `ma`, nên cặp này có $2\times3=6$ lần, nhiều hơn 5 lần của `an`. Cặp `am` chỉ có 3 lần: BPE đếm cặp đứng cạnh nhau, không đếm từng chữ riêng lẻ. Cả từ `mama` thì phải qua hai lần gộp mới có.
+S: B2.2
 
 Q: Tokenizer bắt đầu từ đủ 256 giá trị byte biểu diễn được mọi văn bản UTF-8 hợp lệ. Nhờ đâu?
-A) Nhờ từ điển lớn vô hạn
-*B) Nhờ mỗi byte luôn có sẵn một token riêng để lui về
-C) Nhờ bỏ qua các ký tự lạ
-D) Nhờ chỉ hỗ trợ tiếng Anh
-E: Dù không gộp được cặp nào, văn bản vẫn viết được thành từng byte. Điều kiện là bước tiền xử lý không làm mất thông tin. Còn mô hình có hiểu nội dung hay không thì lại là chuyện khác.
+A) Nhờ mọi ký tự Unicode đều có sẵn trong từ điển
+*B) Nhờ mỗi byte luôn có một token riêng để lui về
+C) Nhờ ký tự lạ được đổi thành một token đặc biệt
+D) Nhờ văn bản được chuẩn hóa Unicode trước khi cắt
+>A) Unicode có hơn một trăm nghìn ký tự, từ điển khởi đầu chỉ có 256 mục. Ký tự nào cũng được viết bằng vài byte trong số đó.
+>C) Cách ấy làm mất nội dung: hai ký tự lạ khác nhau thành cùng một token, và giải mã không lấy lại được. Bắt đầu từ byte là để khỏi phải làm thế.
+>D) Chuẩn hóa chỉ đổi cách viết một số ký tự, như "ế" dựng sẵn hay ghép dấu. Nó không giúp từ điển có thêm mảnh nào để viết ký tự hiếm.
+E: Dù không gộp được cặp nào, văn bản vẫn viết được thành từng byte. Đổi ký tự lạ thành một token chung thì làm mất nội dung, còn chuẩn hóa có thể làm văn bản đổi đi. Mô hình có hiểu nội dung hay không lại là chuyện của dữ liệu huấn luyện.
+S: B2.2
 
-Q: Cách cắt token khiến việc đếm chữ cái khó hơn ở điểm nào?
-A) Mô hình không được học chữ cái bao giờ
-*B) Một token gói nhiều chữ cái, nên chỗ cần đếm không trùng với chỗ cắt
-C) Các từ quá dài
-D) Thiếu GPU
-E: Mô hình nhìn thấy cả mảnh, không nhìn thấy từng chữ. Đây là một nguyên nhân góp phần, không giải thích hết mọi lỗi đếm.
+Q: Cách cắt token khiến việc đếm chữ cái trong một từ khó hơn ở điểm nào?
+A) Thứ tự các chữ cái bị xáo trộn khi từ được đổi thành ID
+*B) Một token gói nhiều chữ cái và che ranh giới giữa chúng
+C) Từ bị cắt thành nhiều token hơn số chữ cái, nên đếm thừa
+D) Mỗi chữ cái thành một token, nên chuỗi quá dài để đếm
+>A) Thứ tự chữ vẫn nguyên bên trong mảnh. Cái khó là mô hình chỉ thấy số hiệu của mảnh, không thấy các chữ nằm trong đó.
+>C) Với từ viết bằng chữ cái không dấu, mỗi token chứa ít nhất một chữ, nên số token không thể vượt số chữ. Thực tế ngược lại: nhiều chữ nằm chung một token.
+>D) Nếu mỗi chữ là một token thì mô hình nhìn thấy từng chữ và việc đếm dễ đi. Cách cắt thường gặp gói cả từ vào một, hai token.
+E: Mô hình nhận số hiệu của cả mảnh, không nhìn thấy từng chữ, nên phải nhớ cách đánh vần của mảnh ấy. Nếu mỗi chữ cái là một token thì ranh giới lại lộ ra và việc đếm dễ hơn. Cách cắt chỉ là một nguyên nhân, không giải thích hết mọi lỗi đếm.
+S: B2.3
 [[/]]

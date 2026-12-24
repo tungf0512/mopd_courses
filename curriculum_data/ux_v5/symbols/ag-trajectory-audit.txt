@@ -1,0 +1,6 @@
+$\text{lượt phí}$ :: Lượt có kết quả công cụ đã từng xuất hiện trong quỹ đạo, dù câu lệnh có khác :: AG9.3
+$\text{chuỗi phí}$ :: Số lượt phí liền nhau; chuỗi dài nhất cho biết agent kẹt lâu cỡ nào :: AG9.3
+$r$ :: Tỉ lệ quỹ đạo có lỗi, ví dụ 2% :: AG9.4
+$n$ :: Số quỹ đạo bạn đọc :: AG9.4
+$1-(1-r)^n$ :: Xác suất gặp lỗi ít nhất một lần khi đọc ngẫu nhiên $n$ quỹ đạo :: AG9.4
+$3/n$ :: Cận trên 95% xấp xỉ của tỉ lệ lỗi khi $n$ mẫu đều sạch :: AG9.7

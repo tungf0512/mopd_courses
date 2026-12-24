@@ -1,0 +1,7 @@
+$c$ :: Điều kiện: câu prompt, hoặc nhãn lớp trong ví dụ một chiều :: DF7.2
+$s(x)$ :: Score không điều kiện, chỉ về nơi dữ liệu nói chung dày hơn :: DF7.2
+$s(x\mid c)$ :: Score có điều kiện, chỉ về nơi dữ liệu của lớp $c$ dày hơn :: DF7.2
+$w$ :: Độ mạnh của guidance: 0 bỏ điều kiện, 1 đúng score có điều kiện, trên 1 là đẩy quá tay; $w$ của bài gốc nhỏ hơn $w$ ở đây đúng 1 :: DF7.2
+$\tilde s_w(x)$ :: Score sau guidance, thứ thật sự dùng để lấy mẫu :: DF7.2
+$\nabla\log p(c\mid x)$ :: Hướng làm $x$ dễ được nhận ra là lớp $c$ hơn :: DF7.2
+$p(x\mid c)^w\,p(x)^{1-w}$ :: Phân phối nghiêng mà công thức gợi ra; mẫu có guidance không thật sự đến từ đây, trừ khi $w$ bằng 0 hoặc 1 :: DF7.4

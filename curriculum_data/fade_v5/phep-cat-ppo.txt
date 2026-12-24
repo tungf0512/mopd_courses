@@ -1,0 +1,16 @@
+#: R4.5 | Phép cắt của PPO: khi nào gradient bị tắt
+Mục tiêu của một token là $L(r)=\min\big(rA,\ \operatorname{clip}(r,1-\varepsilon,1+\varepsilon)A\big)$, với tỉ số $r$, advantage $A\neq0$ và $\varepsilon=0{,}2$. Ta muốn biết, với mỗi dấu của $A$, đạo hàm $\partial L/\partial r$ bằng 0 ở những $r$ nào.
+1. Với $A>0$: $L=A\,\min\big(r,\ \operatorname{clip}(r,1-\varepsilon,1+\varepsilon)\big)$ :: Nhân với một số dương không làm đổi thứ tự, nên đưa $A$ ra ngoài phép $\min$ được.
+2. Với $A>0$: $L=A\,\min(r,\ 1+\varepsilon)$ :: Dưới sàn, $r$ nhỏ hơn bản cắt nên $\min$ giữ $r$. Trong khoảng, hai bản bằng nhau. Chỉ trên trần bản cắt mới nhỏ hơn.
+   - Với $A>0$: $L=A\,\operatorname{clip}(r,\ 1-\varepsilon,\ 1+\varepsilon)$ :: Dưới sàn, $r<1-\varepsilon$ nên $\min$ giữ chính $r$, không lấy bản cắt. Sàn không có tác dụng khi $A>0$.
+   - Với $A>0$: $L=A\,\min(r,\ 1-\varepsilon)$ :: Bạn lấy nhầm biên dưới. Khi $r$ nằm giữa $1-\varepsilon$ và $1+\varepsilon$, bản cắt bằng chính $r$, nên $\min$ vẫn là $r$.
+3. Với $A>0$: $\dfrac{\partial L}{\partial r}=A$ khi $r<1+\varepsilon$, bằng 0 khi $r>1+\varepsilon$ :: Đạo hàm của $Ar$ theo $r$ là $A$. Trên trần, mục tiêu nằm ngang: hành động tốt đã được tăng đủ trong vòng này.
+   - Với $A>0$: $\dfrac{\partial L}{\partial r}=A$ khi $1-\varepsilon<r<1+\varepsilon$, ngoài khoảng bằng 0 :: Dưới sàn, $L=Ar$ vẫn còn dốc. Một hành động tốt mà xác suất đang tụt thì càng cần được đẩy lên.
+   - Với $A>0$: $\dfrac{\partial L}{\partial r}=1$ khi $r<1+\varepsilon$, bằng 0 khi $r>1+\varepsilon$ :: Bạn quên thừa số $A$. Đạo hàm của $Ar$ theo $r$ là $A$, nên advantage lớn thì lực đẩy lớn.
+4. Với $A<0$: $L=A\,\max\big(r,\ \operatorname{clip}(r,1-\varepsilon,1+\varepsilon)\big)=A\,\max(r,\ 1-\varepsilon)$ :: Nhân với số âm làm đảo thứ tự, nên $\min$ của tích ứng với $\max$ của $r$. Phép $\max$ ấy chỉ còn chịu sàn.
+   - Với $A<0$: $L=A\,\min\big(r,\ \operatorname{clip}(r,1-\varepsilon,1+\varepsilon)\big)=A\,\min(r,\ 1+\varepsilon)$ :: Đưa số âm ra ngoài thì phải đổi $\min$ thành $\max$. Số $r$ lớn hơn cho tích $rA$ nhỏ hơn.
+   - Với $A<0$: $L=A\,\max\big(r,\ \operatorname{clip}(r,1-\varepsilon,1+\varepsilon)\big)=A\,\max(r,\ 1+\varepsilon)$ :: Trên trần, bản cắt là $1+\varepsilon<r$ nên $\max$ giữ $r$. Chỉ dưới sàn bản cắt $1-\varepsilon$ mới lớn hơn $r$.
+5. Với $A<0$: $\dfrac{\partial L}{\partial r}=A$ khi $r>1-\varepsilon$, bằng 0 khi $r<1-\varepsilon$ :: Gradient chỉ tắt khi $r$ đã giảm quá sàn. Ở $r=1{,}3$ gradient vẫn đầy đủ, để kéo hành động dở đã lỡ tăng về.
+   - Với $A<0$: $\dfrac{\partial L}{\partial r}=A$ khi $r<1+\varepsilon$, bằng 0 khi $r>1+\varepsilon$ :: Đó là luật của $A>0$. Với $A<0$, $r$ vượt trần nghĩa là hành động dở đang được tăng, nên phải còn gradient.
+   - Với $A<0$: $\dfrac{\partial L}{\partial r}=A$ khi $1-\varepsilon<r<1+\varepsilon$, ngoài khoảng bằng 0 :: Phép cắt chỉ chặn một chiều. Ở $r=1{,}3$, $\min$ chọn $1{,}3A$, nhỏ hơn $1{,}2A$, nên đạo hàm vẫn là $A$.
+order: 5 4 3 2

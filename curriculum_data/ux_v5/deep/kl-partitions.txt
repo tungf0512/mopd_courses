@@ -1,0 +1,1 @@
+# Bài ngắn, mục nào cũng cần khi đọc một con số KL đã gộp, nên cả bài là phần lõi.

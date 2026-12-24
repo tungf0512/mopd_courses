@@ -1,0 +1,12 @@
+$\text{MAP}$ :: Chọn chuỗi có xác suất cao nhất, tức đường suy luận mạnh nhất :: SD6.1
+$N$ :: Số câu sinh ra để chọn một trong best-of-N :: SD6.1
+$r_1,r_2,r_3$ :: Ba đường suy luận trong ví dụ. Ở SD6.5, chữ $r$ lại là câu tốt thật sự :: SD6.2
+$\pi$ :: Mô hình gốc. Lấy mẫu với temperature hay top-p thì tần suất đếm được không còn là của $\pi$ :: SD6.2
+$s$ :: Xác suất một lần thử đúng :: SD6.4
+$\text{pass@}N$ :: $1-(1-s)^N$: tỉ lệ đúng của người chấm hoàn hảo, mức trần cho mọi bộ chọn :: SD6.4
+$u(a,r)$ :: Lợi ích khi nộp $a$ mà câu tốt thật sự là $r$ :: SD6.5
+$q(r\mid x)$ :: Phân phối của câu tốt thật sự, cho prompt $x$ :: SD6.5
+$a^\star$ :: Câu được MBR chọn: lợi ích kỳ vọng lớn nhất :: SD6.5
+$U(A)$ :: Lợi ích kỳ vọng khi nộp A, ví dụ $U(B)=0{,}575$ :: SD6.5
+$m$ :: Số câu tham chiếu bốc từ $q$ để ước lượng lợi ích kỳ vọng :: SD6.6
+$p$ :: Ở SD6.8: xác suất một lần sinh đúng khi chỉ có hai đáp án :: SD6.8

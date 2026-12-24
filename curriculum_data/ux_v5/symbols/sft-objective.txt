@@ -1,0 +1,11 @@
+$x$ :: Câu hỏi. Mô hình đọc nó làm ngữ cảnh, loss không chấm nó :: SF1.1
+$y$ :: Câu trả lời mẫu, gồm $T$ token, token cuối là dấu hiệu kết thúc :: SF1.1
+$y_{\lt t}$ :: Phần câu trả lời đứng trước token thứ $t$; lúc học thì lấy từ câu mẫu :: SF1.1
+$z$ :: Vector logit tại một vị trí. Riêng ở ví dụ $z=wu$ của SF1.4, nó chỉ là một số :: SF1.3
+$p_j$ :: Xác suất softmax mà mô hình đang cho token $j$ :: SF1.3
+$k$ :: Chỉ số của token đáp án tại vị trí đang xét :: SF1.3
+$m_t$ :: Mặt nạ: 1 nếu vị trí $t$ được chấm, 0 nếu bị che :: SF1.3
+$C$ :: Mẫu số cố định của cả batch, dùng để chia tổng loss :: SF1.3
+$u$ :: Biểu diễn của câu hỏi trong ví dụ nhỏ. Không bị chấm mà vẫn nhận gradient :: SF1.4
+$w$ :: Trọng số nối biểu diễn câu hỏi với logit của câu trả lời :: SF1.4
+$q$ :: Phân phối token kế tiếp của teacher, khi teacher đưa nhãn trên phần đầu do student viết :: SF1.8

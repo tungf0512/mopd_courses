@@ -134,53 +134,80 @@ Mà gặp một lần cũng chưa đủ để ước lượng cho chính xác. K
 
 [[29 quiz]]
 .qs
-Q: $p(R)=0{,}001$ và $\log q(R)=-1000$. KL thật gần với số nào nhất, tính bằng nat?
-A) $0$
-B) $-0{,}001$
-C) $1{,}000$
+Q: $p(R)=0{,}001$, $\log q(R)=-1000$, còn lại là sự kiện thường $C$. KL thật $D(p\Vert q)$ gần với số nào nhất, tính bằng nat?
+A) $-0{,}00100$
+B) $0{,}99309$
+C) $0{,}99900$
 *D) $0{,}99209$
-E: Sự kiện hiếm góp khoảng $0{,}993092$, sự kiện thường góp khoảng $-0{,}0009995$. Cộng lại được khoảng $0{,}99209$.
+>A) Đó là con số bạn đo được khi mọi mẫu đều là $C$. Nó chỉ là log-tỉ số của sự kiện thường, chưa có phần góp của $R$.
+>B) Bạn mới tính phần góp của $R$. Sự kiện $C$ còn góp thêm khoảng $-0{,}0009995$, nhỏ nhưng vẫn phải cộng vào.
+>C) Bạn đã lấy log-tỉ số của $R$ bằng $1000$, quên số hạng $\ln0{,}001$ của $\log p(R)$. Log-tỉ số đúng là khoảng $993{,}09$.
+E: Sự kiện hiếm góp $0{,}001\times(\ln0{,}001+1000)\approx0{,}993092$, sự kiện thường góp $0{,}999\times\ln0{,}999\approx-0{,}0009995$. Cộng lại được khoảng $0{,}99209$. Gần như toàn bộ KL đến từ một sự kiện nghìn lần mới gặp một lần.
+S: KL3.1
 
-Q: Rút $100$ mẫu độc lập từ $p$. Xác suất không gặp $R$ lần nào là bao nhiêu?
-A) $0{,}1$
-*B) Khoảng $0{,}90479$
-C) $0{,}001$
-D) $0$
-E: $0{,}999^{100}\approx0{,}90479$. Trong những lần đo ấy, ước lượng bỏ sót gần như toàn bộ KL.
+Q: Vẫn với $p(R)=0{,}001$, bạn rút $100$ mẫu độc lập từ $p$. Xác suất không gặp $R$ lần nào là bao nhiêu?
+A) $0{,}09521$
+*B) $0{,}90479$
+C) $0{,}90000$
+D) $10^{-300}$
+>A) Đó là xác suất gặp $R$ ít nhất một lần, tức phần bù của đáp số. Đề hỏi xác suất không gặp lần nào.
+>C) Bạn đã trừ thẳng $100\times0{,}001$ khỏi 1. Các lần rút độc lập phải nhân với nhau: $0{,}999^{100}$.
+>D) Bạn đã nhân xác suất gặp $R$ trong cả $100$ lần. Không gặp lần nào nghĩa là mỗi lần đều ra $C$, xác suất $0{,}999$.
+E: Mỗi mẫu ra $C$ với xác suất $0{,}999$, và các mẫu độc lập, nên $0{,}999^{100}\approx0{,}90479$. Trong hơn chín phần mười số lần đo ấy, ước lượng bỏ sót gần như toàn bộ KL.
+S: KL3.1
 
 Q: $p=(1;\,0)$, $q=(0{,}5;\,0{,}5)$. Trung bình của $k_3$ khi lấy mẫu từ $p$ bằng bao nhiêu?
 A) $\ln2$
-B) $0$
+B) $1-\ln2$
 *C) $\ln2-0{,}5$
 D) $\infty$
-E: $q$ đặt $0{,}5$ ra ngoài vùng của $p$, nên trung bình của $r$ chỉ bằng $0{,}5$. $k_3$ thấp hơn KL thật đúng $0{,}5$, và lấy thêm mẫu không chữa được.
+>A) Đó là KL thật. Bạn đã coi $k_3$ luôn không chệch, nhưng điều kiện ấy hỏng vì $q$ đặt $0{,}5$ ra ngoài vùng của $p$.
+>B) Bạn đã đảo tỉ số thành $p/q=2$. Trong bài, $r=q(X)/p(X)$, ở đây bằng $0{,}5$.
+>D) Vô cực là KL theo chiều ngược, $D(q\Vert p)$, vì $p$ gán 0 cho nơi $q$ có xác suất. Đề hỏi $D(p\Vert q)$ và nó hữu hạn.
+E: Mọi mẫu từ $p$ đều ra kết quả đầu, nên $r=0{,}5$ và $k_3=0{,}5-1+\ln2=\ln2-0{,}5\approx0{,}193$. KL thật là $\ln2\approx0{,}693$: $k_3$ thấp hơn đúng phần $0{,}5$ mà $q$ đặt ra ngoài, và lấy thêm mẫu không chữa được.
+S: KL3.2
 
-Q: Tại mỗi tiền tố đã lấy mẫu, bạn cộng KL qua cả từ điển. Bạn đã loại bỏ được sự ngẫu nhiên nào?
+Q: Tại mỗi tiền tố đã lấy mẫu, bạn cộng KL qua cả từ điển thay vì rút một token. Bạn đã loại bỏ được nguồn ngẫu nhiên nào?
 *A) Việc rút token tại chính các tiền tố ấy
-B) Việc chọn prompt và sinh ra tiền tố
-C) Sai số của bản thân hai mô hình
-D) Sai số của điểm đánh giá nhiệm vụ
-E: Phép cộng thay cho lần rút token. Các tiền tố thì vẫn là mẫu, nên trung bình trên chúng vẫn dao động.
+B) Việc chọn prompt và sinh ra các tiền tố
+C) Độ lệch khi tiền tố do policy khác $p$ sinh
+D) Phần dao động do câu dài ngắn khác nhau
+>B) Prompt và tiền tố vẫn là mẫu ngẫu nhiên. Trung bình trên tập dữ liệu vẫn là một ước lượng.
+>C) Cộng cả từ điển cho KL đúng tại tiền tố bạn đang đứng, nhưng không sửa được việc những tiền tố ấy không đại diện cho $p$.
+>D) Độ dài câu do quá trình sinh quyết định, vẫn ngẫu nhiên như trước. Phép cộng chỉ thay cho một lần rút token.
+E: Phép cộng thay cho đúng một lần tung xúc xắc: chọn token tại tiền tố. Prompt, tiền tố và độ dài câu vẫn ngẫu nhiên, nên trung bình trên chúng vẫn dao động. Nếu tiền tố do policy khác sinh, con số vẫn lệch như cũ.
+S: KL3.4
 
-Q: Cắt ngưỡng log-tỉ số để bớt giá trị quá lớn. Ước lượng còn không chệch so với KL ban đầu không?
-A) Còn, vì chỉ vài mẫu bị ảnh hưởng
-*B) Nói chung là không, nên phải ghi ngưỡng và tỉ lệ bị cắt
-C) Còn, chỉ khác cơ số log
-D) Còn, và nó sửa luôn phần xác suất bị thiếu
-E: Những mẫu bị cắt thường chính là những mẫu góp nhiều nhất. Đổi giá trị của chúng là đổi luôn trung bình.
+Q: Bạn cắt ngưỡng log-tỉ số để bớt vài giá trị quá lớn. Con số in ra còn là ước lượng không chệch của KL ban đầu không?
+A) Còn, vì chỉ vài mẫu hiếm bị ảnh hưởng
+*B) Không, nên phải ghi ngưỡng và tỉ lệ bị cắt
+C) Còn, miễn là trung bình trên đủ nhiều mẫu
+D) Còn, nếu cắt đều cả hai phía cho cân đối
+>A) Vài mẫu hiếm ấy thường chính là những mẫu góp nhiều nhất. Đổi giá trị của chúng là đổi luôn trung bình.
+>C) Thêm mẫu làm con số bớt dao động, nhưng nó hội tụ về KL đã cắt chứ không về KL ban đầu.
+>D) Đuôi của log-tỉ số không đối xứng, nên cắt hai phía vẫn đổi trung bình. Cân đối về hình thức không làm mất độ chệch.
+E: Cắt ngưỡng đổi giá trị đúng ở những mẫu góp nhiều nhất, nên ước lượng lệch khỏi KL ban đầu, dù đỡ giật hơn. Thêm mẫu chỉ làm nó hội tụ về đại lượng đã cắt. Vẫn dùng được, miễn ghi ngưỡng, tỉ lệ mẫu bị cắt và giá trị chưa cắt nếu đo được.
+S: KL3.3
 
-Q: Cả batch đều là sự kiện thường gặp, phương sai mẫu bằng $0$. Có thể kết luận KL đã được đo chính xác không?
-A) Có, vì không còn dao động
-B) Có, nếu batch đủ $100$ mẫu
-C) Có, nếu dùng $k_1$
-*D) Không, sự kiện hiếm có thể chưa xuất hiện
-E: Phương sai mẫu chỉ mô tả những gì đã thấy. Trong ví dụ của bài, phần chưa thấy chiếm gần như toàn bộ KL.
+Q: Cả $100$ mẫu đều là sự kiện thường gặp, phương sai mẫu bằng $0$, khoảng tin cậy hẹp như một điểm. Kết luận nào đúng?
+A) KL đã đo chính xác, vì không còn dao động
+B) KL thật đang âm, vì mọi log-tỉ số đều âm
+C) Đổi sang $k_3$ là khỏi lo bỏ sót sự kiện hiếm
+*D) Sự kiện hiếm nặng ký có thể chưa xuất hiện
+>A) Phương sai mẫu chỉ mô tả những gì đã thấy. Nó bằng 0 chính vì $R$ chưa xuất hiện lần nào.
+>B) Kỳ vọng của log-tỉ số, tức KL, không bao giờ âm. Từng mẫu âm chỉ cho thấy bạn mới gặp phần thường.
+>C) $k_3$ cũng tính trên chính những mẫu ấy. Không có mẫu $R$ thì nó cũng bỏ sót phần góp của $R$.
+E: Phương sai mẫu chỉ mô tả những gì đã thấy, nên khoảng tin cậy hẹp không nói gì về phần chưa thấy. Trong ví dụ của bài, phần chưa thấy chiếm gần như toàn bộ KL. Muốn có cận thì phải thêm giả định hoặc thêm dữ liệu.
+S: KL3.5
 
-Q: Một token có xác suất $0{,}001$. Cần bao nhiêu mẫu để có $95\%$ cơ hội gặp nó ít nhất một lần?
+Q: Một token có xác suất $0{,}001$. Cần ít nhất bao nhiêu mẫu để có $95\%$ cơ hội gặp nó ít nhất một lần?
 A) $1000$
 B) $950$
-C) $20$
+C) $2994$
 *D) $2995$
-E: Cần $0{,}999^n\le0{,}05$, tức $n\ge\ln0{,}05/\ln0{,}999\approx2994{,}2$. Với $1000$ mẫu, bạn vẫn có $36{,}8\%$ khả năng không gặp.
-
+>A) Bạn đã lấy nghịch đảo của $0{,}001$. Với $1000$ mẫu, vẫn còn khoảng $36{,}8\%$ khả năng không gặp lần nào.
+>B) Bạn đã chia $0{,}95$ cho $0{,}001$ như thể xác suất cộng dồn tuyến tính. Các lần rút phải nhân với nhau.
+>C) Bạn đã làm tròn xuống $2994{,}2$. Với $2994$ mẫu, $0{,}999^{2994}$ vẫn nhỉnh hơn $0{,}05$ một chút, nên phải làm tròn lên.
+E: Cần $0{,}999^n\le0{,}05$, tức $n\ge\ln0{,}05/\ln0{,}999\approx2994{,}2$, làm tròn lên thành $2995$. Với $1000$ mẫu, bạn vẫn có $36{,}8\%$ khả năng không gặp nó lần nào.
+S: KL3.6
 [[/]]

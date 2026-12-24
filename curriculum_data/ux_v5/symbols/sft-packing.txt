@@ -1,0 +1,11 @@
+$\text{BOS},\ \text{EOS}$ :: Token mở đầu và token kết thúc một ví dụ. EOS không chặn attention giữa hai ví dụ :: SF3.2
+$j\le i$ :: Điều kiện nhân quả: token $i$ chỉ đọc token $j$ đứng trước nó, và trong hàng ghép còn phải cùng ví dụ :: SF3.2
+$[0,1,1,0,1,1]$ :: Mặt nạ nhãn trước khi dịch: 1 là token được chấm, 0 là BOS không chấm :: SF3.3
+$[0,1,2,0,1,2]$ :: Vị trí đánh lại từ 0 cho mỗi ví dụ trong hàng ghép :: SF3.3
+$S_i$ :: Tổng loss của ví dụ $i$, cộng trên các token được chấm :: SF3.4
+$N_i$ :: Số token được chấm của ví dụ $i$, không tính BOS và ô độn :: SF3.4
+$M$ :: Số ví dụ đang lấy trung bình :: SF3.4
+$L_{\rm token}$ :: Trung bình theo token: mỗi token một phiếu, câu dài nặng hơn :: SF3.4
+$L_{\rm example}$ :: Trung bình theo ví dụ: mỗi câu một phiếu, dù dài hay ngắn :: SF3.4
+$C$ :: Tổng số token được chấm của cả lần cập nhật, mẫu số chung cho mọi microbatch :: SF3.5
+$\texttt{seq\_lengths}$ :: Độ dài từng ví dụ trong hàng ghép, thứ mang ranh giới tới bộ gom batch của TRL :: SF3.6

@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+1.7 :: Dành cho bạn muốn nghe toàn cảnh post-training qua một bài giảng tiếng Anh.
+1.8 :: Dành cho bạn chọn hướng học từ phản hồi của con người và cần biết đọc bài nào trước.
+1.10 :: Dành cho bạn thấy tensor hay đạo hàm còn lạ và chưa biết nên mở bài nào tiếp.

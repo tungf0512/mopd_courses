@@ -1,0 +1,8 @@
+$x_0$ :: Điểm nhiễu ở đầu đường, ứng với $t=0$ (ngược với DDPM, nơi $x_0$ là dữ liệu) :: DF5.1
+$x_1$ :: Điểm dữ liệu ở cuối đường, ứng với $t=1$ :: DF5.1
+$x_1-x_0$ :: Vận tốc của một cặp, không đổi dọc đoạn thẳng; cũng là mục tiêu hồi quy :: DF5.1
+$x_t$ :: Điểm nằm trên đoạn thẳng nối $x_0$ với $x_1$ tại thời điểm $t$ :: DF5.2
+$v_\theta(x_t,t)$ :: Vận tốc mà mạng trả lời khi chỉ biết vị trí và thời điểm :: DF5.2
+$\mathcal L_{\text{CFM}}$ :: Loss theo từng cặp; mức nhỏ nhất của nó vẫn lớn hơn 0 :: DF5.2
+$v^*(x,t)$ :: Vận tốc chung, tức trung bình vận tốc của mọi cặp đi qua $x$ lúc $t$ :: DF5.2
+$\mathbb{E}[x_1\mid x]$ :: Đích trung bình của những cặp đang đi qua $x$ :: DF5.2

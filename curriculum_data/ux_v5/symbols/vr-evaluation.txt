@@ -1,0 +1,12 @@
+$\mathrm{TP}$ :: Câu đúng được bộ chấm nhận :: VR6.2
+$\mathrm{FP}$ :: Câu sai bị nhận nhầm: phần thưởng đang khuyến khích câu sai :: VR6.2
+$\mathrm{FN}$ :: Câu đúng bị bộ chấm bỏ sót :: VR6.2
+$\mathrm{TN}$ :: Câu sai bị loại đúng :: VR6.2
+$C$ :: Biến cố câu trả lời thật sự đúng; $\neg C$ là câu sai :: VR6.2
+$V$ :: Biến cố bộ chấm nhận câu trả lời :: VR6.2
+$P(C\mid V)$ :: Precision: trong các câu được nhận, bao nhiêu câu đúng :: VR6.2
+$P(V\mid\neg C)$ :: Tỉ lệ nhận nhầm: trong các câu sai, bao nhiêu câu bị nhận :: VR6.2
+$P(C)$ :: Tỉ lệ câu đúng ban đầu; nó càng nhỏ thì precision càng tụt :: VR6.2
+$n$ :: Số câu đã sinh cho một đề khi ước lượng pass@k :: VR6.3
+$c$ :: Số câu đúng trong $n$ câu của một đề :: VR6.3
+$k$ :: Số câu được bốc trong pass@k, với $n\ge k$ :: VR6.3

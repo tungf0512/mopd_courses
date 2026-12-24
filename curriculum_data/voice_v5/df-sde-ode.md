@@ -122,45 +122,69 @@ Chiều ngược lại cũng vậy. Nếu score chính xác, SDE không tìm ra 
 
 [[29 quiz]]
 .qs
-Q: Trong công thức chung, vặn $\lambda=0$ thì ta được gì?
-A) Langevin ở một mức nhiễu
-*B) Probability flow ODE
-C) SDE đảo ngược
-D) DDPM gốc
-E: Số hạng ngẫu nhiên biến mất và hệ số trước score còn $\tfrac{1}{2}$, nên đường đi hoàn toàn tất định.
+Q: Bạn đặt $\lambda=0$ trong công thức chung của một bước lấy mẫu. Bước đi trở thành gì?
+A) Langevin ở một mức nhiễu cố định
+*B) Probability flow ODE, hệ số score $\tfrac{1}{2}$
+C) SDE đảo ngược, hệ số score bằng 1
+D) Đi theo score với hệ số 1, không có nhiễu
+>A) Langevin đứng yên ở một mức nhiễu và luôn có nhiễu. Ở đây mỗi bước rút phương sai từ $\sigma_a$ xuống $\sigma_b$, còn $\lambda=0$ xóa hẳn số hạng nhiễu.
+>C) SDE đảo ngược ứng với $\lambda=1$. Với $\lambda=0$, hệ số $(1+\lambda^2)/2$ chỉ còn $\tfrac{1}{2}$ và số hạng nhiễu biến mất.
+>D) Bạn đã bỏ nhiễu nhưng quên rằng hệ số trước score cũng đổi theo $\lambda$. Ở $\lambda=0$ nó là $\tfrac{1}{2}$, không phải 1.
+E: Thay $\lambda=0$: số hạng $\lambda\sqrt{\Delta}\,z$ biến mất và hệ số $(1+\lambda^2)/2$ còn $\tfrac{1}{2}$, nên đường đi hoàn toàn tất định. Bỏ nhiễu mà vẫn giữ hệ số 1 là một lỗi cài đặt, không phải ODE.
+S: DF4.2
 
-Q: Bạn đi ODE nhưng lỡ dùng hệ số score của SDE. Mẫu sẽ ra sao?
-A) Không thay đổi gì, vì phân phối vẫn được giữ
+Q: Bạn viết bộ lấy mẫu ODE nhưng để hệ số trước score bằng 1, như của SDE, và không thêm nhiễu. Đám mẫu cuối cùng trông thế nào so với dữ liệu thật?
+A) Không đổi gì, vì phân phối vẫn được giữ
 *B) Các điểm bị ép quá mức về các đỉnh
-C) Các điểm đi ngược về phía nhiễu
-D) Đám điểm nở rộng hơn dữ liệu thật
-E: Lực kéo lớn gấp đôi, trong khi không có nhiễu mới để bù lại.
+C) Đám điểm nở rộng hơn dữ liệu thật
+D) Mỗi lần chạy lại ra một ảnh khác nhau
+>A) Phân phối chỉ được giữ khi cả hai chỗ chứa $\lambda$ cùng đổi. Ở đây lực kéo đã tăng mà không có nhiễu nào để bù.
+>C) Nở ra là việc của nhiễu, mà bộ lấy mẫu này không thêm nhiễu. Hệ số score lớn hơn chỉ làm lực kéo về các đỉnh mạnh hơn.
+>D) Bước đi không có $z$ nào, nên cùng điểm đầu vẫn ra cùng kết quả. Hệ số sai làm lệch phân phối chứ không thêm ngẫu nhiên.
+E: Hệ số 1 là của SDE, nơi phần kéo thêm được nhiễu mới bù lại. Bỏ nhiễu mà giữ hệ số ấy thì lực kéo mạnh gấp đôi mà không có gì làm đám điểm nở ra, nên các điểm bị dồn về các đỉnh.
+S: DF4.2
 
-Q: Giữa đường cả đám bị lệch $+1{,}0$. Tới đích, ODE còn $0{,}76$ còn SDE chỉ còn $0{,}55$. Vì sao?
-A) SDE dùng một score chính xác hơn
-B) ODE không dùng tới score
-C) ODE đi nhiều bước hơn
-*D) SDE trộn nhiễu mới và kéo về mạnh hơn, nên quên dần
-E: ODE là ánh xạ một-một, nên hai điểm khác nhau ở giữa đường vẫn khác nhau ở đích. SDE thì xóa dần dấu vết của chỗ đứng cũ.
+Q: Lab đẩy cả đám điểm lệch $+1{,}0$ ở giữa đường rồi cho đi tiếp. Tới đích, ODE còn giữ $0{,}76$ của độ lệch, SDE chỉ còn $0{,}55$. Điều gì giải thích chênh lệch này?
+A) SDE được dùng một score chính xác hơn ODE
+B) Nhiễu mới của SDE triệt tiêu đúng phần lệch
+C) Nhiễu của SDE che bớt độ lệch khi đo
+*D) SDE trộn nhiễu mới rồi kéo về nên quên dần
+>A) Hai cách dùng cùng một mạng score. SDE dùng score nhiều gấp đôi, nên nếu score sai nó còn rước thêm lỗi chứ không bớt.
+>B) Nhiễu có trung bình 0, tự nó không trừ được một độ lệch $+1{,}0$. Phải có phần score kéo về thì dấu vết cũ mới mờ dần.
+>C) Độ lệch được đo trên cả đám điểm, nên nhiễu ngẫu nhiên tự triệt tiêu khi lấy trung bình. Con số $0{,}55$ là phần lệch thật còn lại.
+E: ODE là ánh xạ một-một, nên hai điểm khác nhau ở giữa đường vẫn khác nhau ở đích và lỗi được chở nguyên theo. SDE liên tục trộn nhiễu mới rồi dùng score kéo về, nên nó quên dần chỗ đứng cũ, quên cả lỗi.
+S: DF4.4
 
-Q: Bạn cần đưa một ảnh thật ngược về nhiễu rồi sinh lại chính nó. Chọn cách nào?
-*A) ODE
-B) SDE với $\lambda=1$
-C) Cách nào cũng như nhau
-D) Langevin ở một mức nhiễu
-E: Đường tất định đi được cả hai chiều. Khi có nhiễu mới ở mỗi bước, bạn không lần lại đúng đường cũ được.
+Q: Bạn cần đưa một ảnh thật ngược về nhiễu, rồi từ nhiễu đó sinh lại đúng ảnh ấy để chỉnh sửa. Chọn cách nào?
+*A) ODE, vì đi ngược được đúng đường tất định
+B) SDE, vì nhiễu giúp quên lỗi trên đường về
+C) Cách nào cũng được, vì cùng một phân phối
+D) SDE với $\lambda$ nhỏ, giữ được phần lớn ảnh gốc
+>B) Quên lỗi cũng là quên điểm xuất phát. Bài toán này cần nhớ đúng đường đi để quay về đúng ảnh cũ.
+>C) "Cùng phân phối" là lời hứa về cả đám đông. Ở đây bạn cần một ảnh cụ thể quay về đúng chính nó.
+>D) Chỉ cần $\lambda>0$ là mỗi bước có nhiễu mới, nên đường về không còn lần lại đường đi. Ảnh sinh lại sẽ lệch khỏi ảnh gốc.
+E: Đường tất định là ánh xạ một-một, nên đi được cả hai chiều: ảnh thành nhiễu rồi nhiễu thành đúng ảnh ấy. Khi mỗi bước có nhiễu mới, dù ít, bạn không lần lại được đúng đường cũ.
+S: DF4.5
 
-Q: Một báo cáo ghi "20 bước Heun". Để so công bằng, bạn cần hỏi thêm điều gì?
-A) Ảnh có màu hay đen trắng
-B) Batch size lúc huấn luyện
-*C) Mạng được gọi bao nhiêu lần
-D) Tên của optimizer
-E: Heun gọi mạng hai lần mỗi bước, và nếu có guidance thì con số còn nhân thêm.
+Q: Báo cáo thứ nhất dùng 20 bước Heun, báo cáo thứ hai dùng 40 bước Euler, cả hai không có guidance. Chi phí tính toán của hai bên so với nhau ra sao?
+A) Bên Heun rẻ gấp đôi, vì chỉ đi 20 bước
+B) Bên Heun đắt gấp bốn, vì gọi mạng bốn lần
+*C) Gần bằng nhau, cùng khoảng 40 lần gọi mạng
+D) Chưa so được khi chưa biết lịch $\sigma$ của mỗi bên
+>A) Bạn đã đếm bước. Chi phí nằm ở số lần gọi mạng, và Heun gọi mạng hai lần trong mỗi bước.
+>B) Gọi mạng bốn lần mỗi bước là của solver bậc bốn. Heun là bậc hai, mỗi bước gọi hai lần.
+>D) Lịch $\sigma$ ảnh hưởng tới chất lượng, không ảnh hưởng tới chi phí. Chi phí chỉ tùy số lần gọi mạng.
+E: Heun gọi mạng hai lần mỗi bước, nên 20 bước Heun tốn khoảng 40 lần gọi, ngang 40 bước Euler. Vì thế báo cáo phải ghi số lần gọi mạng chứ không chỉ số bước; có guidance thì con số còn nhân thêm.
+S: DF4.6
 
-Q: Chạy ODE bốn lần từ cùng một nhiễu ban đầu thì được mấy ảnh khác nhau?
-*A) 1
-B) Tùy $\lambda$
-C) 2
-D) 4
-E: Mọi ngẫu nhiên của ODE nằm ở điểm xuất phát. Giữ nguyên điểm ấy thì kết quả cũng giữ nguyên.
+Q: Đồng nghiệp chạy mỗi cách bốn lần từ cùng một nhiễu ban đầu rồi đếm số ảnh khác nhau: ODE ra 1, SDE ra 4. Kết luận nào đứng vững?
+*A) Phép đo chỉ cho biết cách nào có thêm nhiễu
+B) ODE kém đa dạng hơn SDE ở mức phân phối
+C) SDE tìm ra được những mode mà ODE đã bỏ sót
+D) Muốn ODE đa dạng thì phải đi nhiều bước hơn
+>B) Mọi ngẫu nhiên của ODE nằm ở điểm đầu, mà điểm đầu đã bị giữ nguyên. Đổi nhiễu ban đầu thì ODE cũng ra nhiều ảnh khác nhau.
+>C) Nếu score chính xác, hai cách cho cùng một phân phối, nên SDE không có mode nào mà ODE thiếu.
+>D) Số bước ảnh hưởng tới sai số, không thêm ngẫu nhiên. Cùng một điểm đầu thì ODE đi bao nhiêu bước cũng ra một ảnh.
+E: Giữ nguyên điểm đầu thì ODE luôn ra một ảnh còn SDE ra nhiều ảnh, dù phân phối của hai cách như nhau. Muốn đo độ đa dạng, hãy đổi nhiễu ban đầu ở cả hai cách.
+S: DF4.7
 [[/]]

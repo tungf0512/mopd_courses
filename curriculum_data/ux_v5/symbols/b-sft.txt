@@ -1,0 +1,10 @@
+$W_0$ :: Trọng số gốc, bị đóng băng trong lúc học :: B4.4
+$\Delta W$ :: Phần chênh lệch cộng thêm vào $W_0$, là thứ duy nhất LoRA học :: B4.4
+$d\times k$ :: Kích thước của ma trận gốc: $d$ đầu ra, $k$ đầu vào :: B4.4
+$r$ :: Hạng của phần cập nhật, tức độ hẹp của cổ chai. Không phải reward :: B4.4
+$A$ :: Ma trận nén $k$ số xuống $r$ số, khởi tạo ngẫu nhiên. Không phải advantage :: B4.4
+$B$ :: Ma trận bung $r$ số trở lại $d$ số, khởi tạo bằng 0 :: B4.4
+$\alpha/r$ :: Hệ số phóng to hay thu nhỏ ảnh hưởng của nhánh LoRA :: B4.4
+$r(d+k)$ :: Số con số LoRA phải học cho ma trận này, thay cho $d\times k$ :: B4.4
+$c\,uv^\top$ :: Một cập nhật hạng 1: hạng giữ nguyên dù $|c|$ lớn tới đâu :: B4.6
+$\beta$ :: Hệ số của DPO, cần ghi rõ khi so với SFT. Bài DP3 giải thích :: B4.9

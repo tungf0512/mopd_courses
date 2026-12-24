@@ -112,45 +112,69 @@ Nếu bạn đã quen với [reverse KL](lesson:kl) trong distillation cho LLM, 
 
 [[25 quiz]]
 .qs
-Q: Dữ liệu là $-1$ và $+1$, $\sigma=1$, quan sát $x=0{,}5$. Trung bình hậu nghiệm của điểm gốc là bao nhiêu?
-*A) $\tanh(0{,}5)\approx0{,}462$
-B) 0
-C) 1,0
-D) 0,5
-E: Công thức là $\tanh(x/\sigma^2)$ với $\sigma=1$. Tính bằng Tweedie, tức $x$ cộng $\sigma^2$ nhân score, cũng ra đúng số này.
+Q: Dữ liệu là $-1$ và $+1$, khả năng ngang nhau, $\sigma=1$, quan sát $x=0{,}5$. Trung bình hậu nghiệm của điểm gốc khoảng bao nhiêu?
+*A) $0{,}462$
+B) $-0{,}038$
+C) $1{,}000$
+D) $0{,}500$
+>B) Đây là score tại $x=0{,}5$. Tweedie còn một bước nữa: lấy $x$ cộng với $\sigma^2$ nhân score.
+>C) Bạn chọn điểm gần nhất. Với $\sigma=1$, điểm $-1$ vẫn còn khoảng 27% khả năng, nên trung bình phải thấp hơn 1.
+>D) Bạn giữ nguyên giá trị quan sát, như thể nó không có nhiễu. Điểm gốc chỉ có thể là $-1$ hoặc $+1$, nên phải cân hai khả năng ấy.
+E: $\tanh(x/\sigma^2)=\tanh(0{,}5)\approx0{,}462$. Con số $-0{,}038$ mới là score, còn phải cộng $x$ vào. Ra $1$ là chọn điểm gần nhất, tức đáp án có khả năng cao nhất, chưa phải trung bình.
+S: DF3.1
 
-Q: Mạng đoán $\epsilon$ liên hệ với score thế nào?
-A) Không có liên hệ gì
-B) Score bằng $\epsilon$ dự đoán cộng $x$
-C) Score xấp xỉ $\epsilon$ dự đoán nhân $\sigma$
-*D) Score xấp xỉ âm $\epsilon$ dự đoán chia $\sigma$
-E: Trung bình của $x_0$ vừa bằng $x-\sigma\,\mathbb E[\epsilon\mid x]$, vừa bằng $x+\sigma^2$ nhân score. So hai vế là ra.
+Q: Tại một điểm $x$ với $\sigma=2$, mạng đoán nhiễu trung bình là $+0{,}6$. Score ở đó xấp xỉ bao nhiêu?
+A) $+0{,}30$
+B) $-1{,}20$
+C) $-0{,}15$
+*D) $-0{,}30$
+>A) Độ lớn đúng, còn thiếu dấu trừ. Nhiễu đã đẩy điểm về phía dương, nên đường về nơi đông dữ liệu là phía âm.
+>B) Bạn nhân với $\sigma$ thay vì chia. Nhiễu càng lớn thì mật độ càng thoải, nên score phải nhỏ lại.
+>C) Bạn chia cho $\sigma^2$. Phép chia ấy dành cho khoảng dời $x_0-x$, còn $\epsilon$ vốn đã là khoảng dời chia cho một lần $\sigma$ rồi.
+E: Score xấp xỉ âm của nhiễu dự đoán chia cho $\sigma$: $-0{,}6/2=-0{,}3$. Dấu âm là chỗ dễ quên: đi ngược hướng nhiễu mới về nơi có nhiều dữ liệu. Ra $-1{,}2$ là do nhân với $\sigma$, ra $-0{,}15$ là do chia cho $\sigma^2$.
+S: DF3.2
 
-Q: Loss của denoising score matching dừng ở 0,8. Ta nói được gì?
-*A) Chưa đủ để kết luận mô hình kém
-B) Mô hình đã hỏng
-C) Learning rate quá nhỏ
-D) Score bằng 0,8
-E: Mục tiêu $-\epsilon/\sigma$ có phương sai riêng, nên ngay cả mạng hoàn hảo cũng còn loss. Phải so với mức tối thiểu ấy, không so với 0.
+Q: Loss của denoising score matching dừng ở 0,8 và không giảm nữa. Ta nói được gì?
+*A) Chưa kết luận được, vì mức sàn vốn lớn hơn 0
+B) Mạng còn quá nhỏ, vì loss tốt phải về gần 0
+C) Score học được lệch 0,8 so với score thật
+D) Mục tiêu bị rút sai, vì nó phải là một số cố định
+>B) Mốc 0 không áp dụng cho loss này, vì từng mục tiêu đã có nhiễu sẵn. Hãy ước lượng mức sàn trước khi nghĩ tới chuyện tăng cỡ mạng.
+>C) 0,8 là sai số bình phương so với từng mục tiêu nhiễu. Khoảng cách tới score thật chỉ là phần vượt lên trên mức sàn.
+>D) Rút $\epsilon$ ngẫu nhiên là đúng cách làm. Tại cùng một $x$, các mục tiêu vốn phải nhảy lung tung, trung bình của chúng mới là score.
+E: Mục tiêu $-\epsilon/\sigma$ tự nó đã nhiễu, nên cả mạng hoàn hảo cũng còn loss. Phải so 0,8 với mức sàn ấy chứ không so với 0. Con số 0,8 đo khoảng cách tới từng mục tiêu nhiễu, không đo khoảng cách tới score thật.
+S: DF3.3
 
-Q: Hai cụm ở xa nhau có tỉ lệ 80/20. Đổi thành 20/80 thì score ở sát cụm bên phải thay đổi ra sao?
-A) Về 0
-B) Đổi dấu
-C) Tăng gấp bốn
-*D) Gần như không đổi
-E: Ở sát một cụm, tỉ lệ chỉ là hằng số nhân vào mật độ. Lấy log thành phép cộng, lấy đạo hàm thì nó biến mất.
+Q: Hai cụm ở xa nhau, bên trái chiếm 80%, bên phải 20%. Đổi thành 20/80 thì score ở sát cụm bên phải ra sao?
+A) Tăng gấp bốn, vì cụm bên phải nặng gấp bốn lần
+B) Đổi dấu, vì bên nặng hơn đã chuyển sang phải
+C) Giảm bốn lần, vì cụm nặng hơn thì đỉnh thoải hơn
+*D) Gần như giữ nguyên, vì tỉ lệ chỉ là hằng số nhân
+>A) Mật độ ở đó đúng là cao gấp bốn. Nhưng trên thang log, nhân bốn chỉ nâng cả đường cong lên mà không đổi độ dốc.
+>B) Ở sát cụm bên phải, score chỉ về tâm của cụm đó, dù cụm nặng hay nhẹ. Nó gần như không biết gì về cụm bên trái.
+>C) Cụm nặng hơn thì đường log mật độ quanh nó cao hơn, còn hình dáng vẫn y nguyên. Trong bài, score tại 3,5 là 2,0 ở cả hai tỉ lệ.
+E: Ở sát một cụm, mật độ gần như là tỉ lệ của cụm nhân với một Gaussian. Lấy log thì hằng số nhân thành hằng số cộng, lấy đạo hàm thì nó biến mất. Mật độ đúng là tăng gấp bốn, nhưng độ dốc của log mật độ thì không.
+S: DF3.4
 
-Q: Vì sao Langevin với nhiễu giảm dần cho tỉ lệ các cụm đúng hơn?
-A) Vì nó dùng nhiều điểm xuất phát hơn
-B) Vì nó bỏ bước cộng nhiễu
-*C) Vì ở mức nhiễu lớn, các cụm nhòe vào nhau nên điểm qua lại được
-D) Vì score lớn hơn ở mức nhiễu lớn
-E: Tỉ lệ được sắp xếp xong từ lúc các điểm còn đi lại tự do. Trong lab, một mức nhiễu cho 47%, giảm dần cho 24%, còn đáp số đúng là 20%.
+Q: Langevin với nhiễu giảm dần cho tỉ lệ giữa các cụm đúng hơn nhiều so với Langevin ở một mức nhiễu nhỏ. Vì sao?
+A) Vì score có độ lớn cao hơn ở các mức nhiễu lớn
+B) Vì score ở mức nhiễu nhỏ cho biết cụm nào nặng hơn
+*C) Vì khi nhiễu lớn, điểm qua lại được giữa các cụm
+D) Vì khi nhiễu nhỏ, điểm rời cụm nhẹ sang cụm nặng
+>A) Score có cỡ $1/\sigma$, nên ở mức nhiễu lớn nó lại nhỏ đi. Cái lợi của nhiễu lớn nằm ở hình dạng của mật độ lúc ấy.
+>B) Đổi 80/20 thành 20/80 mà score ở mức nhiễu nhỏ gần như không nhúc nhích. Nó không biết cụm nào nặng hơn.
+>D) Khi nhiễu nhỏ, giữa hai cụm là một thung lũng rất sâu, gần như không điểm nào băng qua nổi. Tỉ lệ phải được xếp xong từ trước đó.
+E: Ở mức nhiễu lớn hai cụm nhòe vào nhau, và tỉ lệ được sắp xếp xong từ lúc ấy. Khi nhiễu đã nhỏ, điểm bị giữ trong cụm của mình và score không nói gì về cụm kia. Trong lab, một mức nhiễu cho 47%, giảm dần cho 24%, còn đáp số đúng là 20%.
+S: DF3.4
 
-Q: Vì sao score học được có thể sai nặng trong thung lũng giữa hai cụm?
-A) Vì mạng bỏ qua các $x$ âm
-*B) Vì ít mẫu huấn luyện rơi vào đó nên loss hầu như không phạt
-C) Vì $\sigma$ bằng 0 ở đó
-D) Vì gradient luôn bằng 0
-E: Mạng chỉ được sửa ở nơi có dữ liệu. Chỗ vắng mẫu, nó đoán gì loss cũng gần như không đổi.
+Q: Loss trung bình của mạng rất gần mức sàn, vậy mà score của nó sai nặng ở thung lũng giữa hai cụm. Vì sao loss không báo?
+A) Vì score thật ở đó gần 0 nên loss tự về 0
+*B) Vì rất ít mẫu huấn luyện rơi vào vùng đó
+C) Vì công thức Tweedie chỉ đúng khi ở gần cụm
+D) Vì loss chỉ được tính ở mức nhiễu nhỏ nhất
+>A) Score thật gần 0 không có nghĩa là mạng đoán gần 0. Thiếu mẫu để sửa thì nó có thể đưa ra một số rất lớn ở đó.
+>C) Tweedie đúng tại mọi $x$, kể cả giữa thung lũng. Thứ hỏng là lời đoán của mạng ở nơi nó ít được sửa.
+>D) Loss được lấy trung bình trên nhiều mức nhiễu. Mà ngay ở một mức cố định, chỗ vắng mẫu vẫn góp rất ít vào trung bình.
+E: Loss là trung bình trên các mẫu, nên chỗ vắng mẫu đóng góp rất ít, mạng đoán gì cũng khó bị sửa. Công thức Tweedie vẫn đúng ở mọi nơi. Thứ thiếu là dữ liệu để học ở vùng ấy.
+S: DF3.5
 [[/]]

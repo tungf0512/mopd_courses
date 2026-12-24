@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+GR3.6 :: Dành cho bạn dùng bộ hiệu chỉnh bỏ những token có tỉ số quá lệch và phải báo đã mất bao nhiêu.
+GR3.7 :: Dành cho bạn cộng tín hiệu teacher với phần thưởng và thấy tổng gần 0 mà không rõ vì sao.

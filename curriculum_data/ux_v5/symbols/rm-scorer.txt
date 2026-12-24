@@ -1,0 +1,12 @@
+$h_1,\ldots,h_T$ :: Vector ẩn transformer tạo ra cho từng token của chuỗi prompt cộng câu trả lời :: RM1.1
+$\kappa$ :: Vị trí đã thống nhất để đọc điểm, thường là token hợp lệ cuối hoặc EOS :: RM1.1
+$w,\ b$ :: Trọng số và bias của head, lớp nhỏ biến $h_\kappa$ thành một số :: RM1.1
+$r_\phi(x,y)$ :: Điểm của câu trả lời $y$ cho prompt $x$: một số thực tự do, chưa phải xác suất :: RM1.1
+$W,\ L$ :: Câu được chọn và câu bị loại trong một cặp. Không phải ma trận trọng số :: RM1.1
+$\sigma$ :: Hàm sigmoid, chỉ đặt lên hiệu hai điểm để ra xác suất :: RM1.1
+$d$ :: Hiệu điểm $r_W-r_L$ của một cặp; bias chung tự khử trong số này :: RM1.3
+$\ell$ :: Loss của một cặp, $\operatorname{softplus}(-d)$ :: RM1.3
+$c$ :: Hằng số trừ vào mọi điểm sau khi huấn luyện; không đổi hiệu điểm nào :: RM1.4
+$m$ :: Điểm giữa của một cặp, nên $r_W+r_L=2m$ :: RM1.4
+$\alpha$ :: Hệ số của phần phạt $\alpha(r_W+r_L)^2$ :: RM1.4
+$w_1,\ w_2$ :: Trọng số cho chất lượng và cho độ dài trong ví dụ đường tắt :: RM1.6

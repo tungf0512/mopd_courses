@@ -129,31 +129,47 @@ Nếu teacher không dừng ở một token mà viết tiếp cả câu, thì t�
 
 [[35 quiz]]
 .qs
-Q: Mặt nạ gốc là `[0, 0, 1, 1]`, đầu vào là `ids[:-1]`, nhãn là `ids[1:]`. Mặt nạ của nhãn là gì?
+Q: Chuỗi là `[BOS, U, A, EOT]`, mặt nạ gốc là `[0, 0, 1, 1]`. Đầu vào là `ids[:-1]`, nhãn là `ids[1:]`. Mặt nạ của nhãn là gì?
 *A) `[0, 1, 1]`
 B) `[0, 0, 1]`
 C) `[1, 1, 0]`
-D) `[0, 0, 0]`
-E: Mặt nạ phải đi theo nhãn, nên cắt cùng một kiểu với nhãn: `raw_mask[1:]`. Phương án `[0, 0, 1]` có kích thước đúng nhưng làm mất token trả lời đầu tiên.
+D) `[0, 1, 0]`
+>B) Bạn cắt phần tử cuối của mặt nạ, trong khi nhãn bỏ phần tử đầu. Vì thế nhãn `A` rơi vào ô 0 và không được chấm.
+>C) Đặt mặt nạ này cạnh nhãn `[U, A, EOT]`: nó chấm lời người dùng và bỏ EOT. Ta cần ngược lại ở hai đầu ấy.
+>D) `A` được chấm rồi, còn EOT thì bị bỏ. Mặt nạ gốc đánh dấu cả hai, và thiếu EOT thì mô hình không học được lúc dừng.
+E: Mặt nạ đi theo nhãn nên cắt cùng một kiểu với nhãn: `raw_mask[1:]`. Phương án `[0, 0, 1]` là do cắt nhầm đầu kia: kích thước vẫn khớp, nhưng token trả lời đầu tiên mất khỏi loss. Còn `[0, 1, 0]` bỏ quên EOT, nên mô hình không được dạy lúc nào nên dừng.
+S: SF1.5
 
-Q: Che loss ở phần câu hỏi thì biểu diễn của câu hỏi có còn nhận gradient không?
-A) Không, mọi đường đều bằng 0
-*B) Có, từ loss của câu trả lời qua attention
-C) Không, vì mô hình nhân quả không nhìn ngược
-D) Có, nhưng chỉ ở lớp đầu ra
-E: Mặt nạ chỉ bỏ phần chấm trực tiếp tại câu hỏi. Câu trả lời vẫn đọc câu hỏi, nên gradient vẫn quay về đó.
+Q: Bạn che hết loss ở phần câu hỏi. Khi lan truyền ngược, biểu diễn của câu hỏi nhận được gì?
+A) Không nhận gradient, vì mặt nạ ở đó bằng 0
+*B) Vẫn nhận gradient, do loss của câu trả lời truyền về
+C) Không nhận gradient, vì mô hình nhân quả không nhìn ngược
+D) Chỉ nhận gradient ở những token lặp lại trong câu trả lời
+>A) Mặt nạ bằng 0 chỉ xóa loss tại các vị trí ấy. Loss của câu trả lời vẫn phụ thuộc biểu diễn câu hỏi, như $z=wu$ phụ thuộc $u$.
+>C) Mặt nạ nhân quả cấm token trước đọc token sau. Câu trả lời đứng sau nên được đọc câu hỏi, và gradient đi ngược theo đúng đường đọc đó.
+>D) Đường gradient đi qua attention, không cần chữ trùng nhau. Token nào của câu hỏi được câu trả lời đọc tới thì có thể nhận gradient.
+E: Mặt nạ chỉ bỏ phần chấm trực tiếp tại câu hỏi. Câu trả lời đọc câu hỏi qua attention, nên gradient đi ngược đúng đường ấy về câu hỏi. Tính nhân quả chỉ cấm một vị trí nhìn các token đứng sau nó, không cấm gradient chảy từ sau về trước.
+S: SF1.4
 
-Q: Logit $[0;\ln2;0]$, đáp án là token ở giữa (chỉ số 1). Gradient theo logit là gì?
-A) $[1;-1;1]$
-B) $[0;0;0]$
+Q: Logit là $[0;\ln2;0]$, đáp án là token ở giữa. Gradient của cross-entropy theo logit là gì?
+A) $[-1/4;1/2;-1/4]$
+B) $[1/4;1/2;1/4]$
 *C) $[1/4;-1/2;1/4]$
-D) $[1/2;-1/2;0]$
-E: Softmax cho $[1/4;1/2;1/4]$. Trừ 1 ở vị trí đáp án là xong.
+D) $[0;-1/2;0]$
+>A) Đây là đáp án trừ xác suất, dấu bị đảo hết. Đó là hướng để đi khi cập nhật, còn gradient là $p$ trừ đáp án.
+>B) Bạn dừng ở xác suất sau softmax. Còn phải trừ $1$ ở vị trí đáp án, và khi trừ xong ba số cộng lại bằng 0.
+>D) Hai token kia cũng nhận gradient, vì mỗi token góp vào mẫu số của softmax. Thử cộng ba số: gradient đúng phải có tổng bằng 0.
+E: Softmax cho $[1/4;1/2;1/4]$, rồi trừ 1 ở vị trí đáp án. Đảo hết dấu là lấy đáp án trừ xác suất, tức hướng cập nhật chứ chưa phải gradient. Hai token còn lại cũng có gradient khác 0, vì muốn nâng đáp án thì phải hạ chúng.
+S: SF1.3
 
-Q: Khi học trên câu mẫu có sẵn, ta có cần REINFORCE để lấy gradient của likelihood không?
-A) Luôn cần, vì token là rời rạc
-B) Cần, sau khi lấy mẫu câu trả lời từ mô hình
-C) Không có gradient, nên phải dùng cách khác
-*D) Không, lấy đạo hàm thẳng qua log-softmax là được
-E: Các token đã cho sẵn, không có bước lấy mẫu nào nằm giữa tham số và loss. Việc ngữ cảnh lúc dùng khác lúc học là một vấn đề khác, không làm gradient này sai.
+Q: Token là rời rạc, vậy mà khi học trên câu mẫu ta không cần REINFORCE để lấy gradient của likelihood. Vì sao?
+A) Vì embedding biến token thành vector để đạo hàm đi qua
+B) Vì mặt nạ nhân quả chặn gradient đi qua bước lấy mẫu
+C) Vì lấy đủ nhiều câu mẫu thì nhiễu của gradient tự mất
+*D) Vì token đã cho sẵn, không có bước lấy mẫu nào ở giữa
+>A) Embedding đúng là vector, nhưng việc chọn token nào vẫn là một bước nhảy rời rạc. Ở đây ta khỏi đạo hàm qua bước ấy vì không phải chọn gì.
+>B) Mặt nạ nhân quả chỉ quy định ai đọc được ai. Trong teacher forcing không có bước lấy mẫu nào để nó phải chặn.
+>C) Thêm câu mẫu chỉ làm trung bình ổn định hơn. Ngay với một câu duy nhất, gradient của likelihood đã tính được chính xác.
+E: Câu mẫu cố định, nên loss là một hàm trơn của logit và ta đạo hàm thẳng qua log-softmax. REINFORCE chỉ cần khi tham số quyết định token nào được rút ra. Embedding đúng là vector, nhưng ta không hề đạo hàm qua việc chọn token.
+S: SF1.2
 [[/]]

@@ -1,0 +1,10 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+U18.1 :: Dành cho bạn muốn biết rõ nhiệm vụ, kho dữ liệu và cách dùng Dr. GRPO trước khi đọc số liệu.
+U18.2 :: Dành cho bạn đang thiết kế công cụ, giới hạn lượt và cách chấm cho agent của mình.
+U18.5 :: Dành cho bạn sắp phải chọn learning rate và muốn nhận ra một lần chạy đang sụp.
+U18.9 :: Dành cho bạn muốn thưởng để agent tìm kỹ hơn mà không mở thêm kẽ hở.
+U18.11 :: Dành cho bạn định đọc kho mã nguồn, cần biết chi phí và cách README đo bằng $F_4$.
+U18.12 :: Dành cho bạn đang tìm ý tưởng để cải thiện tiếp lần huấn luyện này.
+U18.13 :: Dành cho bạn cần tra nhanh một từ tiếng Anh gặp trong blog.
+U18.14 :: Dành cho bạn muốn tự chạy các reward trên một kho văn bản giả, không cần GPU.
+U18.15 :: Dành cho bạn thích nghe giảng bằng tiếng Anh.

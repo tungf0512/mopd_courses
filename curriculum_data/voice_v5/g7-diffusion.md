@@ -155,7 +155,7 @@ A) Cực đại likelihood của từng token
 *B) Đoán nhiễu $\epsilon$ đã thêm vào $x_t$
 C) Phân loại ảnh thật và ảnh giả
 D) Giảm KL tới phân phối đều
-E: Mạng $\epsilon_\theta(x_t,t)$ đoán phần nhiễu và bị phạt theo sai số bình phương. Phương án C là việc của discriminator trong GAN.
+E: Mạng $\epsilon_\theta(x_t,t)$ đoán phần nhiễu và bị phạt theo sai số bình phương. Phương án ‹C› là việc của discriminator trong GAN.
 
 Q: Vì sao không áp thẳng DDPM cho văn bản được?
 A) Vì văn bản thường quá dài

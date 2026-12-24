@@ -1,0 +1,10 @@
+# Vòng bài thứ hai: các bài mà sáu đường học dựa vào nhiều nhất.
+# Mỗi bài ở đây được làm như bài trên đường học: câu hỏi viết lại, phản hồi cho từng đáp án sai,
+# bảng ký hiệu, phần đào sâu và bài code. Kiểm bằng `ux_tool.py --more`.
+pb-events pb-moments kd-estimators b-general pg-group-statistics rm-overoptimization rlvr-escape-dynamics pt-perf
+dpo-gradients df-sde-ode mi-objectives ca-limits fw-rl dpo-coverage df-distill lm-corpus sft-packing gr-credit-design
+rl-pomdp math-dist mimo ca-expectations vr-evaluation rl-actor-critic ag-compaction pt-dist dpo-noise-evaluation ipo-objective
+opt-training-step hf-ppo vr-estimators u-gspo b-moe tk-text rm-scorer mc-design g6-tokent ag-cold-start
+kd-language-gap it-coding ag-trajectory-audit kd-contracts opt-dynamics od-sequence-gradients rl-bandits pe-families
+la-spaces gr-update-audit df-solver-straight od-query-design kl-partitions at-operator mi-conditioning-composition vr-recipe
+kc-partial-rollouts kl-estimation-audit tm-policy-laws sd-decisions bp-graph kv-lifecycle

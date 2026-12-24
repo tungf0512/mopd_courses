@@ -137,27 +137,43 @@ Q: Hai điểm số là $0$ và $\ln3$, hai value là $0$ và $2$, không dropou
 *A) $1{,}5$
 B) $1$
 C) $2$
-D) $3$
-E: Lấy mũ được $1$ và $3$, nên trọng số là $1/4$ và $3/4$. Đầu ra là $\tfrac34\cdot2=1{,}5$. Đáp án $1$ là trung bình cộng, tức quên mất trọng số.
+D) $0{,}5$
+>B) $1$ là trung bình cộng của hai value. Bạn đã quên trọng số: key thứ hai khớp hơn nên nặng gấp ba.
+>C) Bạn lấy thẳng value của key có điểm cao nhất. Softmax chia trọng số, không chọn hẳn một key.
+>D) Bạn đặt nhầm trọng số $3/4$ cho value $0$. Điểm $\ln3$ thuộc về key thứ hai, có value $2$.
+E: Lấy mũ được $1$ và $3$, nên trọng số là $1/4$ và $3/4$. Đầu ra là $\tfrac34\cdot2=1{,}5$. Ai ra $1$ là đã lấy trung bình cộng, tức quên mất trọng số.
+S: AT1.2
 
-Q: Cộng cùng số $7$ vào mọi điểm số hữu hạn trong một hàng. Chuyện gì xảy ra?
+Q: Cộng cùng số $7$ vào mọi điểm số hữu hạn trong một hàng. Chuyện gì xảy ra với các trọng số?
 A) Key có điểm cao nhất chiếm thêm trọng số
-*B) Trọng số giữ nguyên
-C) Đầu ra cũng tăng thêm $7$
-D) Các key bị che được nhìn trở lại
-E: Tử và mẫu cùng nhân với $e^7$ nên triệt tiêu. Softmax chỉ nhìn thấy chênh lệch giữa các điểm.
+*B) Mọi trọng số đều giữ nguyên như cũ
+C) Đầu ra của hàng cũng tăng thêm đúng $7$
+D) Trọng số đều hơn, vì chênh lệch tương đối nhỏ đi
+>A) Bạn đang nghĩ tới temperature, vốn nhân điểm số. Cộng một hằng số không làm phân phối nhọn hơn.
+>C) Hằng số được cộng vào điểm số, không vào value. Trọng số không đổi nên đầu ra cũng không đổi.
+>D) Softmax nhìn hiệu giữa các điểm, không nhìn tỉ lệ. Hiệu vẫn là $\ln3$ dù cả hàng đã lên cao.
+E: Tử và mẫu cùng nhân với $e^7$ nên triệt tiêu. Softmax chỉ nhìn thấy chênh lệch giữa các điểm, nên nâng cả hàng không làm nó chắc chắn hơn.
+S: AT1.2
 
-Q: Khi nào chắc chắn đầu ra nằm trong bao lồi của các value được nhìn thấy?
-A) Với đầu ra của cả block Transformer, miễn là mask đúng
-B) Ngay sau khi cộng residual, nếu không có attention dropout
-*C) Ngay sau phép trộn, trước $W_O$, khi còn key hợp lệ và không dropout
-D) Với mọi hàng, kể cả hàng không còn key nào hợp lệ
-E: Tính chất này cần trọng số không âm và tổng bằng 1. Dropout làm tổng lệch khỏi 1, còn phép chiếu và residual có thể đẩy vector ra ngoài.
+Q: Ở chỗ nào thì chắc chắn kết quả nằm trong bao lồi của các value được nhìn thấy?
+A) Ở đầu ra của cả block, miễn là mask đúng
+B) Sau khi cộng residual, nếu không có dropout
+*C) Trước $W_O$, khi còn key hợp lệ và không dropout
+D) Ở mọi hàng, kể cả hàng đã bị che toàn bộ
+>A) Trong block còn phép chiếu $W_O$, residual và các lớp sau. Chúng có thể đổi hướng và phóng to vector.
+>B) Residual cộng thêm hidden state cũ, không phải một value có trọng số. Tổng có thể ra ngoài bao lồi.
+>D) Hàng bị che toàn bộ không có trọng số nào cả. Kết quả ở đó là quy ước của người viết mã.
+E: Tính chất này cần trọng số không âm và cộng lại bằng 1. Dropout làm tổng lệch khỏi 1, còn phép chiếu và residual có thể đẩy vector ra ngoài.
+S: AT1.4
 
-Q: Một hàng bị che toàn bộ thì phân phối softmax của nó là gì?
-A) Phân phối đều trên mọi key
-B) Dồn hết vào key đầu tiên
-C) Toàn số 0 nhưng tổng vẫn bằng 1
-*D) Không tồn tại; người viết mã phải tự chọn cách xử lý
-E: Không còn key nào để chia, và phép trừ giá trị lớn nhất cho ra $-\infty-(-\infty)$, một biểu thức vô nghĩa.
+Q: Mask chặn hết mọi key của một hàng. Phân phối softmax của hàng ấy là gì?
+A) Phân phối đều trên mọi key của hàng
+B) Dồn hết trọng số vào key đầu tiên
+C) Toàn số 0, nên đầu ra là vector 0
+*D) Không tồn tại, mã tự chọn quy ước
+>A) Phân phối đều chỉ xuất hiện khi bạn thay $-\infty$ bằng một số âm hữu hạn. Lúc đó thông tin bị cấm lọt qua.
+>B) Không có lý do gì để ưu tiên key đầu. Đó có thể là kết quả của một bản cài đặt, không phải của softmax.
+>C) Trả về 0 là một quy ước mà vài thư viện chọn. Toàn số 0 thì tổng không bằng 1, nên không phải phân phối.
+E: Không còn key nào để chia, và phép trừ giá trị lớn nhất cho ra $-\infty-(-\infty)$, một biểu thức vô nghĩa. Mỗi thư viện tự chọn cách xử lý, ví dụ trả về 0.
+S: AT1.5
 [[/]]

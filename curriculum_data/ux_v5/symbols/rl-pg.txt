@@ -1,0 +1,11 @@
+$p_\theta(\tau)$ :: Xác suất gặp cả quỹ đạo $\tau$, gồm phần của policy lẫn phần của môi trường :: R3.1
+$R(\tau)$ :: Return của cả quỹ đạo, làm hệ số đẩy lên hoặc kéo xuống :: R3.1
+$\nabla_\theta\log\pi_\theta$ :: Score: hướng chỉnh tham số để điều vừa xảy ra dễ xảy ra hơn :: R3.1
+$\rho(s_0)$ :: Phân phối của trạng thái đầu. Với LLM là phân phối của prompt :: R3.4
+$P(s_{t+1}\mid s_t,a_t)$ :: Luật của môi trường. Không chứa $\theta$ nên biến mất khi đạo hàm :: R3.4
+$G_t$ :: Reward-to-go: phần thưởng từ bước $t$ trở đi, chiết khấu tính từ $t$ :: R3.5
+$GC$ :: Hệ số gradient trong khung DeepSeekMath: con số đứng trước $\nabla\log\pi$ của một token :: R3.6
+$H_t$ :: Toàn bộ lịch sử có trước khi chọn $a_t$ :: R3.10
+$C(H_t)$ :: Tổng phần thưởng thật sự đã biết trước khi chọn $a_t$, bỏ đi được mà gradient không lệch :: R3.10
+$\gamma^t$ :: Chiết khấu so với bước 0, đứng ngoài score. Quên nó là đổi mục tiêu :: R3.11
+$z_0,z_1$ :: Logit riêng của hai đồng xu trong ví dụ hai bước :: R3.11

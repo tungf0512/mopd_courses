@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+P3.5 :: Dành cho bạn sắp báo cáo một con số tăng tốc hay so đỉnh bộ nhớ giữa hai cấu hình.

@@ -1,0 +1,7 @@
+$D_j$ :: Database thứ $j$ dùng để chấm, gồm bản gốc và các bản ẩn :: AG2.4
+$m$ :: Số database dùng để chấm; trong bài là 4 :: AG2.4
+$\text{sql}$ :: Câu lệnh mô hình viết ra :: AG2.4
+$\text{gold}$ :: Câu lệnh chuẩn, chỉ bộ chấm được xem :: AG2.4
+$\text{run}(D_j,\text{sql})$ :: Kết quả khi chạy câu lệnh trên $D_j$; ta so kết quả này, không so chữ của câu lệnh :: AG2.4
+$\mathbf 1[\cdot]$ :: Bằng 1 nếu điều trong ngoặc đúng, bằng 0 nếu sai :: AG2.4
+$r$ :: Phần thưởng của cả episode: tích của các lần chấm, nên trượt một database là về 0 :: AG2.4

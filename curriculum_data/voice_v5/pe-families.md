@@ -131,29 +131,45 @@ Lab dưới đây kiểm tra ba phép tính của bài bằng Python thuần. L�
 .qs
 Q: Trong một chiều, $x_i=2$, $p_i=1$, $x_j=3$, $p_j=4$ và $W_Q=W_K=1$. Điểm số chưa chia tỉ lệ bằng bao nhiêu?
 A) $10$
-B) $14$
-C) $20$
+B) $17$
+C) $18$
 *D) $21$
-E: $(2+1)(3+4)=21$. Ai ra $10$ là chỉ cộng $6$ với $4$ và bỏ quên hai hạng chéo $8$ và $3$.
+>A) Bạn chỉ giữ nội dung gặp nội dung ($6$) và vị trí gặp vị trí ($4$). Còn hai hạng chéo $8$ và $3$ nữa.
+>B) Bạn có $6+8+3$ nhưng quên hạng vị trí gặp vị trí, $p_i\,p_j=4$. Nhân hẳn $(x_i+p_i)(x_j+p_j)$ ra sẽ thấy đủ bốn hạng.
+>C) Bạn có $6+8+4$ nhưng sót hạng vị trí gặp nội dung, $p_i\,x_j=3$. Mỗi bên có hai phần nên tích có bốn hạng.
+E: $(2+1)(3+4)=21$, và bốn hạng $6$, $8$, $3$, $4$ cộng lại đúng bằng thế. Ai ra $10$ là đã bỏ quên hai hạng chéo giữa nội dung và vị trí.
+S: PE1.2
 
-Q: ALiBi với ba key cách $0$, $1$, $2$ token, điểm nội dung bằng nhau, độ dốc $\ln2$. Ba trọng số là gì?
+Q: ALiBi với ba key cách query $0$, $1$, $2$ token, điểm nội dung bằng nhau, độ dốc $\ln2$. Ba trọng số theo thứ tự đó là gì?
 *A) $4/7$, $2/7$, $1/7$
 B) $1/3$, $1/3$, $1/3$
-C) $1$, $0$, $0$
+C) $1$, $1/2$, $1/4$
 D) $1/7$, $2/7$, $4/7$
-E: Mỗi token xa thêm làm trọng số thô còn một nửa: $1$, $1/2$, $1/4$. Chia cho tổng $7/4$ ra kết quả trên. Token xa bị giảm điểm chứ không bị cấm.
+>B) Điểm nội dung bằng nhau, nhưng ALiBi còn trừ $\ln2$ cho mỗi bước xa thêm. Bạn đã bỏ quên phần độ lệch ấy.
+>C) Đó là trọng số thô trước softmax chuẩn hóa. Ba số này cộng lại bằng $7/4$, còn phải chia cho tổng.
+>D) Bạn đã đảo chiều: ALiBi trừ điểm của token ở xa, nên key cách $0$ token phải nặng nhất.
+E: Mỗi token xa thêm làm trọng số thô còn một nửa: $1$, $1/2$, $1/4$. Chia cho tổng $7/4$ ra $4/7$, $2/7$, $1/7$. Token xa bị giảm điểm chứ không bị cấm.
+S: PE1.5
 
-Q: Hai khoảng cách rơi vào cùng một bucket. Attention có coi hai token đó như nhau không?
-A) Có, vì chúng nhận cùng độ lệch
-*B) Không, chỉ phần độ lệch giống nhau; nội dung và mask vẫn có thể khác
-C) Có, trừ khi mô hình dùng thêm RoPE
-D) Không, vì token xa hơn bị mask che
-E: Bucket làm thước đo khoảng cách thô đi. Điểm nội dung $q^\top k$ vẫn được tính riêng cho từng token.
+Q: Hai key ở khoảng cách $40$ và $55$ rơi vào cùng một bucket. Attention đối xử với hai key này thế nào?
+A) Như nhau, vì cả hai nhận cùng một độ lệch vị trí
+*B) Khác nhau, vì điểm nội dung của mỗi key tính riêng
+C) Như nhau, vì bucket gộp hai key thành một key chung
+D) Khác nhau, vì key xa hơn trong bucket bị mask che
+>A) Độ lệch giống nhau thật, nhưng đó chỉ là một hạng cộng thêm. Phần $q_i^\top k_j$ vẫn khác nhau tùy nội dung của từng key.
+>C) Bucket gom các khoảng cách để dùng chung một độ lệch, không gộp các key. Mỗi key vẫn có điểm và trọng số riêng.
+>D) Mask chỉ cấm theo quy tắc như causal, không theo vị trí trong bucket. Ở đây cả hai key vẫn được nhìn.
+E: Bucket chỉ làm thước đo khoảng cách thô đi: hai key nhận cùng $b_h$. Điểm nội dung $q^\top k$ vẫn tính riêng, nên trọng số của chúng có thể rất khác nhau.
+S: PE1.4
 
-Q: Công thức sinusoidal tính được ở một vị trí rất xa. Từ đó ta biết chắc điều gì?
-A) Mô hình tìm đúng thông tin ở vị trí đó
-B) Mô hình không cần huấn luyện với chuỗi dài
-*C) Vector vị trí tồn tại ở đó, còn chất lượng phải đánh giá riêng
-D) Mọi cách mã hóa vị trí cho kết quả như nhau
-E: Công thức có giá trị ở mọi $t$, nhưng mô hình chỉ quen với những khoảng cách nó đã gặp khi học.
+Q: Bạn huấn luyện một mô hình dùng sóng sin trên chuỗi 2.048 token, rồi đưa vào chuỗi 100.000 token. Code chạy không lỗi. Điều gì chắc chắn đúng?
+A) Mô hình dùng tốt thông tin ở vị trí rất xa
+B) Hai token cách nhau $d$ có điểm như ở đầu chuỗi
+*C) Mỗi vị trí đều có vector, chất lượng thì phải đo
+D) Bảng vị trí đã tự nới ra và học thêm hàng mới
+>A) Công thức cho ra vector ở mọi $t$, nhưng mô hình chỉ quen những khoảng cách đã gặp khi học. Dùng tốt hay không phải đo.
+>B) Tích hai vector sóng sin chỉ phụ thuộc khoảng cách, nhưng chúng được cộng vào embedding nên hai hạng chéo vẫn còn.
+>D) Sóng sin không có bảng nào cả, vector được tính ra từ công thức. Nới bảng là chuyện của embedding vị trí được học.
+E: Công thức có giá trị ở mọi $t$, nên chạy không lỗi là đương nhiên. Mô hình có tìm được thông tin ở vị trí rất xa hay không lại tùy những khoảng cách nó đã gặp, nên phải đánh giá riêng.
+S: PE1.3
 [[/]]

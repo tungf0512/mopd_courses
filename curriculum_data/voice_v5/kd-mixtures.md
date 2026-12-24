@@ -134,30 +134,46 @@ Hệ quả thực tế là đừng so loss thô giữa hai bộ teacher: bộ n�
 [[38 quiz]]
 .qs
 Q: Hai teacher $[0{,}9;\,0{,}1]$ và $[0{,}2;\,0{,}8]$, trọng số bằng nhau. Trung bình cộng và trung bình nhân (đã chuẩn hóa) lần lượt là gì?
-A) Cả hai là $[0{,}55;\,0{,}45]$
-B) Cả hai là $[0{,}6;\,0{,}4]$
-*C) $[0{,}55;\,0{,}45]$ và $[0{,}6;\,0{,}4]$
-D) Trung bình nhân không chuẩn hóa được
-E: Trung bình cộng: $(0{,}9+0{,}2)/2=0{,}55$. Trung bình nhân: $\sqrt{0{,}18}$ và $\sqrt{0{,}08}$ có tỉ số $1{,}5$, chuẩn hóa thành $0{,}6$ và $0{,}4$.
+A) $[0{,}60;\,0{,}40]$ và $[0{,}55;\,0{,}45]$
+B) $[0{,}55;\,0{,}45]$ và $[0{,}42;\,0{,}28]$
+*C) $[0{,}55;\,0{,}45]$ và $[0{,}60;\,0{,}40]$
+D) $[0{,}55;\,0{,}45]$ và $[0{,}69;\,0{,}31]$
+>A) Bạn đã đổi chỗ hai kết quả. Cộng $0{,}9$ với $0{,}2$ rồi chia đôi được $0{,}55$, đó mới là trung bình cộng.
+>B) Hai số cuối là căn của các tích, cộng lại chỉ khoảng $0{,}7$. Còn phải chia cho tổng thì mới thành một phân phối.
+>D) Bạn nhân thẳng hai xác suất rồi chuẩn hóa. Mỗi teacher có trọng số $1/2$, nên phải lấy căn trước khi chia.
+E: Trung bình cộng: $(0{,}9+0{,}2)/2=0{,}55$. Trung bình nhân: $\sqrt{0{,}18}$ và $\sqrt{0{,}08}$ có tỉ số $1{,}5$, chuẩn hóa thành $0{,}6$ và $0{,}4$. Cặp $[0{,}42;\,0{,}28]$ là hai căn chưa chuẩn hóa, còn $[0{,}69;\,0{,}31]$ là nhân hai xác suất mà quên lấy căn.
+S: KD3.3
 
-Q: Hai teacher là $[1;0]$ và $[0;1]$, trọng số đều dương. Trung bình nhân cho đích nào?
-A) $[1/2;\,1/2]$
-*B) Không có đích nào, vì không token nào được cả hai chấp nhận
-C) $[1;0]$
-D) Chưa biết, cần huấn luyện thêm vài epoch
-E: Tích xác suất bằng 0 ở mọi token nên không chuẩn hóa được. Cộng một $\epsilon$ sẽ cho ra số, nhưng đó đã là một đích khác.
+Q: Hai teacher là $[1;0]$ và $[0;1]$, trọng số mỗi bên $1/2$. Bạn trộn reverse KL, tức nhắm vào trung bình nhân. Student có đích nào?
+A) Đích $[1/2;\,1/2]$, vì hai trọng số bằng nhau
+*B) Không có đích, vì tích ở mọi token bằng 0
+C) Một trong hai teacher, tùy điểm khởi tạo
+D) Đích $[0;\,0]$, vì token nào cũng bị một bên cấm
+>A) Đó là đích khi trộn forward KL. Với reverse KL, student đứng ở $[1/2;\,1/2]$ vẫn đặt xác suất vào chỗ mỗi teacher cấm, nên loss vô hạn.
+>C) Đứng hẳn về phía một teacher thì KL tới người kia vô hạn. Bắt đầu từ đâu cũng không tránh được chuyện ấy.
+>D) Đúng là token nào cũng bị một bên cấm. Nhưng $[0;\,0]$ có tổng bằng 0 nên không phải là phân phối, student không thể đứng ở đó.
+E: Tích xác suất bằng 0 ở mọi token nên $Z=0$, không chuẩn hóa được, và mọi student đều cho loss vô hạn. Đích $[1/2;\,1/2]$ là của trung bình cộng. Cộng một $\epsilon$ sẽ cho ra số, nhưng đó đã là một đích khác.
+S: KD3.4
 
-Q: Một teacher chỉ viết AA, một teacher chỉ viết BB. Chọn một người cho cả câu có giống trộn $1/2$ ở mỗi token không?
-*A) Không, cách trộn từng token còn sinh ra AB và BA
-B) Có, vì trọng số giống nhau thì phân phối giống nhau
-C) Có, cả hai chỉ sinh ra AA
-D) Có, chỉ khác tên gọi
-E: Ở từng vị trí, hai cách cho A và B với tỉ lệ như nhau. Nhưng chọn một lần buộc hai token phải cùng một người viết, còn trộn từng token thì quên mất điều đó.
+Q: Một teacher chỉ viết AA, một teacher chỉ viết BB, trọng số bằng nhau. Chọn một người cho cả câu khác gì với trộn $1/2$ ở mỗi token?
+*A) Chỉ cách trộn từng token mới sinh ra AB và BA
+B) Chỉ cách chọn cho cả câu mới sinh ra được BB
+C) Hai cách cho token thứ hai tỉ lệ A và B khác nhau
+D) Không khác gì, vì mọi trọng số đều bằng $1/2$
+>B) Cả hai cách đều ra được BB: chọn cho cả câu thì một nửa số lần, trộn từng token thì một phần tư.
+>C) Nhìn riêng token thứ hai, cách nào cũng cho A và B ngang nhau. Muốn thấy khác biệt, bạn phải nhìn cả hai token cùng lúc.
+>D) Trọng số giống nhau, nhưng số lần tung đồng xu khác nhau: một lần cho cả câu, hay một lần ở mỗi token. Thử liệt kê bốn câu hai token xem.
+E: Ở từng vị trí, hai cách cho A và B với tỉ lệ như nhau, nên thống kê từng token không thấy khác biệt. Nhưng chọn một lần buộc hai token phải cùng một người viết, còn trộn từng token thì quên mất ai đang viết.
+S: KD3.5
 
-Q: Muốn trộn từng token mà vẫn ra đúng phân phối "chọn một teacher cho cả câu", trọng số sau đoạn $h$ phải thế nào?
-A) Chỉ phụ thuộc mã của token kế tiếp
-B) Giữ nguyên trọng số ban đầu
-C) Tỉ lệ với độ lớn gradient của student
-*D) Tỉ lệ với trọng số ban đầu nhân xác suất teacher đó viết ra $h$
-E: Đây là quy tắc Bayes: đọc $h$ rồi đoán ai đang viết. Teacher nào khó viết ra $h$ thì tiếng nói ở token sau nhỏ đi.
+Q: Teacher $k$ có trọng số ban đầu $w_k$. Muốn trộn từng token mà vẫn ra đúng phân phối "chọn một teacher cho cả câu", trọng số sau đoạn $h$ phải thế nào?
+A) Giữ nguyên $w_k$, vì các teacher không hề đổi
+B) Tỉ lệ với xác suất teacher $k$ viết ra $h$, bỏ $w_k$
+C) Tỉ lệ với $w_k$ nhân xác suất của token kế tiếp
+*D) Tỉ lệ với $w_k$ nhân xác suất teacher $k$ viết ra $h$
+>A) Teacher không đổi, nhưng điều bạn biết thì đổi: đoạn $h$ hé lộ ai đang viết. Giữ nguyên $w_k$ là trộn từng token kiểu "quên mất người viết".
+>B) Bạn đã dùng manh mối từ $h$ nhưng bỏ mất điểm xuất phát. Teacher vốn được chọn 90% số lần thì sau đoạn $h$ vẫn phải được tính lợi thế ấy.
+>C) Token kế tiếp chưa được viết ra nên chưa thể làm manh mối. Trọng số dựa vào đoạn đã có, rồi mới dùng để đoán token sau.
+E: Đây là quy tắc Bayes: đọc $h$ rồi đoán ai đang viết. Teacher nào khó viết ra $h$ thì tiếng nói ở token sau nhỏ đi. Giữ nguyên $w_k$ là vứt bỏ manh mối ấy, còn bỏ $w_k$ là quên rằng ban đầu các teacher không được chọn đều nhau.
+S: KD3.5
 [[/]]

@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+R12.5 :: Dành cho bạn định cho critic xem nhãn hay trạng thái mà actor không thấy.
+R12.7 :: Dành cho bạn sắp tin vào một con số đánh giá agent và muốn chắc đề thi không bị rò.

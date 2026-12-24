@@ -119,7 +119,7 @@ Khi đã quen mắt, bạn sẽ thấy cùng một việc ở khắp nơi: có m
 - **SGD.** Gradient trên toàn bộ dữ liệu được thay bằng trung bình trên một mini-batch. Nếu bốc đều và chia trung bình đúng cách, nó đúng về trung bình. Bốc lệch thì phải chỉnh trọng số.
 - **Policy gradient.** Ta lấy trung bình trên những câu trả lời do chính policy sinh ra. Khi thêm clipping như PPO, thứ được tối ưu là một mục tiêu thay thế, không còn đúng bằng gradient ban đầu.
 - **Trung bình nhóm trong GRPO.** Nếu các câu trả lời cho cùng một prompt được sinh độc lập, nhóm $G=8$ có sai số chuẩn gấp $\sqrt{64/8}=\sqrt8\approx2{,}8$ lần nhóm $G=64$.
-- **Đánh giá.** Điểm benchmark là trung bình trên các câu hỏi. Cho mô hình trả lời lại cùng một câu nhiều lần không thay được việc có nhiều câu hỏi khác nhau. Mục F1.7 và [PB2](lesson:pb-moments) sẽ tách hai loại nhiễu này.
+- **Đánh giá.** Điểm benchmark là trung bình trên các câu hỏi. Cho mô hình trả lời lại cùng một câu nhiều lần không thay được việc có nhiều câu hỏi khác nhau. Mục F1.9, F1.10 và [PB2](lesson:pb-moments) sẽ tách hai loại nhiễu này.
 
 ## F1.6 | Lấy mẫu ở chỗ này, tính trung bình cho chỗ khác
 
@@ -227,52 +227,80 @@ Cũng đừng dùng một con số cho mọi mục đích. Phần thưởng trun
 
 [[42 quiz]]
 .qs
-Q: Bệnh có ở 1% dân số. Xét nghiệm đúng 99% với người bệnh và báo nhầm 5% với người khỏe. Bạn dương tính, xác suất bị bệnh khoảng bao nhiêu?
+Q: Bệnh có ở 1% dân số. Xét nghiệm phát hiện đúng 99% người bệnh và báo nhầm 5% người khỏe. Bạn dương tính, xác suất bị bệnh khoảng bao nhiêu?
 A) 99%
 B) 95%
 *C) 17%
 D) 1%
-E: Theo Bayes, $0{,}0099/(0{,}0099+0{,}0495)\approx16{,}7\%$. Người khỏe đông hơn rất nhiều nên số ca báo nhầm lớn hơn số ca bệnh thật.
+>A) Con số 99% là $P(+\mid\text{bệnh})$: đã có bệnh thì dễ dương tính. Câu hỏi đi chiều ngược lại, từ dương tính về bệnh.
+>B) Có lẽ bạn lấy 100% trừ 5% báo nhầm. Nhưng 5% ấy tính trên người khỏe, mà người khỏe đông gấp 99 lần người bệnh.
+>D) Đó là xác suất trước khi xét nghiệm. Kết quả dương tính là một bằng chứng, nó phải kéo con số lên, ở đây là gấp khoảng 17 lần.
+E: Theo Bayes, $0{,}0099/(0{,}0099+0{,}0495)\approx16{,}7\%$. Người khỏe đông hơn rất nhiều nên số ca báo nhầm lớn hơn số ca bệnh thật. Con số 99% là $P(+\mid\text{bệnh})$, tức chiều ngược lại, còn 1% là khi bạn chưa biết kết quả xét nghiệm.
+S: F1.3
 
-Q: Mô hình đúng khoảng 50% trên một benchmark 500 câu. Khoảng tin cậy 95% của tỉ lệ đúng rộng cỡ nào?
-A) $\pm0{,}5$ điểm
-*B) $\pm4{,}4$ điểm
-C) $\pm20$ điểm
-D) Không có sai số, vì đề đã cố định
-E: Sai số chuẩn là $\sqrt{0{,}25/500}\approx0{,}022$. Nhân $1{,}96$ được khoảng $4{,}4$ điểm phần trăm.
+Q: Mô hình đúng khoảng 50% trên một benchmark 500 câu độc lập. Khoảng tin cậy 95% của tỉ lệ đúng là cộng trừ khoảng bao nhiêu điểm phần trăm?
+A) $\pm2{,}2$
+*B) $\pm4{,}4$
+C) $\pm6{,}2$
+D) $\pm0{,}1$
+>A) Bạn dừng ở sai số chuẩn $\sqrt{0{,}25/500}$. Khoảng 95% còn phải nhân thêm $1{,}96$.
+>C) Con số này đến từ $\sqrt{0{,}5/500}$, tức là thiếu thừa số $1-p$. Phương sai của một câu đúng sai là $p(1-p)=0{,}25$.
+>D) Bạn quên lấy căn: $0{,}25/500$ là phương sai của trung bình. Thử nghĩ xem, 500 câu mà chính xác tới $0{,}1$ điểm thì quá đẹp.
+E: Sai số chuẩn là $\sqrt{0{,}5\times0{,}5/500}\approx0{,}022$, nhân $1{,}96$ được khoảng $4{,}4$ điểm. Dừng ở $2{,}2$ là mới có sai số chuẩn, chưa có khoảng 95%. Ra $6{,}2$ là quên thừa số $1-p$, còn ra $0{,}1$ là quên lấy căn.
+S: F1.7
 
-Q: Các mẫu độc lập, cùng phân phối, phương sai hữu hạn. Sai số chuẩn của trung bình mẫu thay đổi thế nào theo $n$?
-A) Tỉ lệ với $1/n$
-*B) Tỉ lệ với $1/\sqrt{n}$
-C) Tỉ lệ với $1/n^2$
-D) Không đổi
-E: Phương sai của trung bình giảm theo $1/n$. Sai số chuẩn là căn bậc hai của nó, nên giảm theo $1/\sqrt n$.
+Q: Một đại lượng có độ lệch chuẩn $\sigma=2$. Bạn đo $100$ lần độc lập rồi lấy trung bình. Sai số chuẩn của trung bình ấy bằng bao nhiêu?
+A) $0{,}02$
+*B) $0{,}2$
+C) $0{,}04$
+D) $2$
+>A) Bạn chia $\sigma$ cho $n=100$. Các lần đo chỉ bù trừ nhau một phần, nên độ lệch chuẩn giảm theo $\sqrt{100}=10$.
+>C) Đây là $\sigma^2/n=4/100$, phương sai của trung bình. Lấy căn một lần nữa là ra sai số chuẩn.
+>D) Số $2$ là độ dao động của một lần đo. Trung bình của $100$ lần ổn định hơn nhiều vì các sai lệch bù trừ nhau.
+E: Sai số chuẩn là $\sigma/\sqrt n=2/10=0{,}2$. Con số $0{,}04$ là phương sai $\sigma^2/n$, còn phải lấy căn. Con số $0{,}02$ đến từ việc chia cho $n$ thay vì $\sqrt n$, còn $2$ là độ lệch chuẩn của một lần đo.
+S: F1.1
 
-Q: Muốn giảm sai số Monte Carlo đi một nửa mà không đổi cách lấy mẫu, bạn cần làm gì?
-A) Lấy gấp đôi số mẫu
-*B) Lấy gấp bốn số mẫu
-C) Lấy một nửa số mẫu
-D) Đổi seed ngẫu nhiên
-E: Sai số tỉ lệ với $1/\sqrt n$, nên cần $\sqrt n$ gấp đôi, tức $n$ gấp bốn. Đổi seed chỉ cho bạn một lần may rủi khác.
+Q: Với $1\,000$ mẫu, sai số chuẩn của ước lượng Monte Carlo là $0{,}06$. Muốn nó còn $0{,}02$ mà không đổi cách lấy mẫu, bạn cần tổng cộng bao nhiêu mẫu?
+A) $3\,000$
+*B) $9\,000$
+C) $1\,732$
+D) $81\,000$
+>A) Gấp $3$ số mẫu chỉ làm sai số giảm $\sqrt3$ lần, còn khoảng $0{,}035$. Bạn đang coi sai số giảm theo $1/n$.
+>C) Bạn lấy căn của $3$ trong khi phải bình phương nó. Nhiều hơn có $1{,}7$ lần số mẫu thì sai số mới còn khoảng $0{,}046$.
+>D) Bạn đã bình phương hai lần. Gấp $81$ lần số mẫu thì sai số giảm tới $9$ lần, trong khi đề chỉ cần $3$ lần.
+E: Sai số tỉ lệ với $1/\sqrt n$. Muốn nó nhỏ đi $3$ lần thì $\sqrt n$ phải gấp $3$, tức $n$ gấp $9$. Lấy gấp ba số mẫu là coi sai số giảm theo $1/n$, thật ra nó chỉ giảm $\sqrt3\approx1{,}73$ lần.
+S: F1.1
 
-Q: LLN và CLT khác nhau ở đâu?
-A) Không khác, CLT chỉ là tên khác của LLN
-*B) LLN nói trung bình mẫu tiến về đâu, CLT nói sai số quanh đó có dạng phân phối nào khi $n$ lớn
-C) LLN là xấp xỉ khi $n$ lớn, còn CLT đúng chính xác với mọi $n$
-D) Cả hai chỉ dùng được khi dữ liệu có phân phối chuẩn
-E: CLT cũng là kết quả khi $n$ lớn, và cần phương sai hữu hạn. Dữ liệu gốc không cần có phân phối chuẩn ở cả hai định lý.
+Q: Bạn lấy trung bình của $n$ mẫu độc lập, cùng phân phối, phương sai hữu hạn. Định lý giới hạn trung tâm cho biết thêm điều gì mà luật số lớn chưa nói?
+A) Trung bình mẫu tiến về kỳ vọng khi $n$ tăng dần
+*B) Sai số quanh kỳ vọng có hình chuông khi $n$ lớn
+C) Từng mẫu riêng lẻ có hình chuông khi $n$ lớn
+D) Sai số có đúng hình chuông với mọi $n$ hữu hạn
+>A) Đây đúng là điều luật số lớn đã nói rồi. Câu hỏi cần phần thêm vào: trên đường đi, trung bình dao động theo hình gì.
+>C) Hình chuông là của trung bình mẫu. Từng lần tung xúc xắc vẫn chỉ ra $1$ tới $6$, dù bạn tung bao nhiêu lần.
+>D) Với $n$ hữu hạn, hình chuông chỉ là xấp xỉ. Trung bình của $3$ lần tung đồng xu chỉ nhận $4$ giá trị, chưa thể là đường cong trơn.
+E: Luật số lớn nói trung bình đi về đâu. Định lý giới hạn trung tâm nói trên đường đi nó dao động ra sao: gần với hình chuông, độ rộng khoảng $\sigma/\sqrt n$. Với $n$ hữu hạn đó là xấp xỉ, và dữ liệu gốc thì giữ nguyên hình dạng của nó.
+S: F1.1
 
 Q: Hai loại đề xuất hiện ngang nhau, xác suất đúng là $0{,}2$ và $0{,}8$. Phương sai của kết quả 0/1 tách ra thế nào?
-*A) $0{,}16$ trong mỗi loại cộng $0{,}09$ giữa hai loại
-B) $0{,}25$ trong mỗi loại cộng $0{,}25$ giữa hai loại
-C) $0{,}09$ trong mỗi loại cộng $0{,}09$ giữa hai loại
-D) Không tách được vì hai loại đề khác nhau
-E: Trong mỗi loại, $0{,}2\times0{,}8=0{,}16$. Giữa hai loại, mỗi trung bình cách $0{,}5$ một khoảng $0{,}3$ nên phương sai là $0{,}09$. Tổng đúng bằng $0{,}25$.
+*A) $0{,}16$ trong mỗi loại, cộng $0{,}09$ giữa hai loại
+B) $0{,}25$ trong mỗi loại, cộng $0{,}09$ giữa hai loại
+C) $0{,}16$ trong mỗi loại, cộng $0{,}30$ giữa hai loại
+D) $0{,}32$ trong mỗi loại, cộng $0{,}18$ giữa hai loại
+>B) Số $0{,}25$ là phương sai chung của cả hai loại gộp lại. Cộng thêm $0{,}09$ thì bạn đã đếm phần giữa hai loại hai lần.
+>C) Số $0{,}30$ mới là khoảng cách từ mỗi trung bình tới $0{,}5$. Phương sai cần bình phương khoảng cách ấy, thành $0{,}09$.
+>D) Bạn cộng hai loại mà quên mỗi loại chỉ chiếm một nửa. Tổng $0{,}50$ vượt cả $0{,}25$, mức cao nhất của một kết quả 0/1.
+E: Trong mỗi loại, $0{,}2\times0{,}8=0{,}16$. Giữa hai loại, mỗi trung bình cách $0{,}5$ một khoảng $0{,}3$ nên phương sai là $0{,}3^2=0{,}09$. Hãy tự kiểm bằng tổng: nó phải bằng phương sai chung $0{,}5\times0{,}5=0{,}25$. Hay sai nhất là quên bình phương $0{,}3$.
+S: F1.10
 
-Q: Thay kết quả $Y$ bằng trung bình có điều kiện chính xác $m(X)=\mathbb{E}[Y\mid X]$ thì được gì?
-A) Luôn tiết kiệm được chi phí tính toán
-*B) Kỳ vọng giữ nguyên, phương sai không tăng, nhưng tính $m$ chính xác có thể đắt
-C) Kết quả vẫn không thiên lệch dù critic ước lượng $m$ bị sai
-D) Phương sai giảm, đổi lại kỳ vọng bị lệch đi một ít
-E: Ta bỏ được phần nhiễu bên trong mỗi nhóm mà không động tới trung bình chung. Điều đó cần đúng $m(X)$; một critic còn sai có thể làm lệch kết quả.
+Q: Vẫn hai loại đề ngang nhau, xác suất đúng $0{,}2$ và $0{,}8$, và bạn có $N$ đề độc lập. Thay kết quả 0/1 của mỗi đề bằng đúng xác suất $m(X)$ của loại đề ấy thì điểm trung bình thay đổi ra sao?
+A) Kỳ vọng giữ nguyên, phương sai về $0$
+*B) Kỳ vọng giữ nguyên, phương sai còn $0{,}09/N$
+C) Kỳ vọng giữ nguyên, phương sai còn $0{,}16/N$
+D) Kỳ vọng lệch đi, phương sai còn $0{,}09/N$
+>A) Phương sai về $0$ khi không còn gì ngẫu nhiên. Ở đây bạn vẫn bốc đề, và loại đề bốc trúng vẫn làm điểm thay đổi.
+>C) Bạn giữ nhầm phần. Biết $m(X)$ thì hết nhiễu do sinh câu trả lời, tức phần $0{,}16$. Phần do bốc đề mới ở lại.
+>D) Phương sai bạn tính đúng. Còn trung bình của $m(X)$ là $(0{,}2+0{,}8)/2=0{,}5$, bằng hệt trung bình của kết quả 0/1.
+E: Ta bỏ được phần nhiễu $0{,}16$ do sinh câu trả lời, còn phần $0{,}09$ do bốc đề thì ở lại. Kỳ vọng không lệch vì trung bình của $m(X)$ đúng bằng $\mathbb{E}[Y]$. Điều này cần $m(X)$ chính xác, thứ có thể rất đắt; một critic còn sai có thể làm lệch kết quả.
+S: F1.10
 [[/]]

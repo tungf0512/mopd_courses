@@ -200,37 +200,57 @@ Ba bài tiếp theo gỡ ba thắc mắc hay gặp khi chạy GRPO thật. Vì s
 [[52 quiz]]
 .qs
 Q: Policy đang học còn giống hệt policy cũ, $\varepsilon>0$, và bạn sắp thực hiện đúng một bước optimizer trên cả batch. Ở lần backward này phép cắt làm gì?
-A) Làm mọi gradient bằng 0
-*B) Chưa làm gì, vì mọi tỉ số bằng 1; sau bước đó tỉ số mới có thể vượt biên
-C) Ép KL sau khi bước bằng 0
-D) Đảm bảo mỗi epoch chỉ có một bước optimizer
-E: Số 1 nằm giữa khoảng cắt nên không token nào rơi vào phần phẳng. Kết luận này chỉ đúng cho thời điểm trước khi bước. Chia nhiều minibatch là từ minibatch thứ hai tỉ số đã khác 1.
+A) Tắt gradient của các token có advantage dương
+*B) Chưa làm gì, vì mọi tỉ số đều đang bằng 1
+C) Tắt mọi gradient, vì hai policy đang trùng nhau
+D) Giữ cho tỉ số sau bước này không vượt biên
+>A) Gradient chỉ tắt khi tỉ số đã vượt $1+\varepsilon$. Ở đây mọi tỉ số còn bằng 1, nên token được khen vẫn được đẩy.
+>C) Hai policy trùng nhau thì tỉ số bằng 1, không phải gradient bằng 0. Tăng xác suất của token được khen vẫn làm loss giảm.
+>D) Phép cắt chỉ nhìn tỉ số lúc tính loss. Nó không giữ được tỉ số sau khi optimizer đã bước.
+E: Số 1 nằm giữa khoảng cắt nên không token nào rơi vào phần phẳng, và gradient vẫn chảy bình thường. Kết luận này chỉ đúng trước khi bước: sau đó tỉ số vẫn có thể vượt biên. Chia nhiều minibatch thì từ minibatch thứ hai tỉ số đã khác 1.
+S: 2.5
 
-Q: Trong thí nghiệm của DeepSeekMath, Maj@K tăng còn Pass@K ít đổi. Nên hiểu kết quả này thế nào?
-A) RL không bao giờ giúp mô hình giải được bài mới
-*B) Trong thí nghiệm đó, đáp án đúng xuất hiện đều hơn; chưa kết luận được về mọi RL
-C) Cứ tăng $K$ thì Pass@K sẽ tăng trên mọi benchmark
-D) Loss đã giảm nên năng lực chắc chắn tăng
-E: Phép đo dùng một mô hình, vài tập bài và $K$ hữu hạn. Nó gợi ý xác suất được dồn về đáp án đúng, nhưng chưa vạch ra một giới hạn chung của RL.
+Q: Trong thí nghiệm của DeepSeekMath, Maj@K tăng còn Pass@K ít đổi. Cách đọc nào khớp với cả hai con số?
+A) Mô hình giải được thêm nhiều bài trước đây bó tay
+*B) Đáp án đúng ra đều hơn ở bài vốn đã có lúc đúng
+C) Lời giải đa dạng hơn nên $K$ lần thử phủ được nhiều bài
+D) Mô hình nhất quán hơn, nhưng số bài bỏ phiếu đúng như cũ
+>A) Giải thêm được bài mới thì Pass@K phải tăng. Ở đây nó gần như đứng yên.
+>C) Đa dạng hơn để phủ thêm bài cũng sẽ làm Pass@K tăng, trái với số đo.
+>D) Bạn đúng ở vế đầu, nhưng số bài bỏ phiếu đúng chính là Maj@K, và Maj@K đã tăng.
+E: Pass@K ít đổi nghĩa là số bài có ít nhất một lần đúng gần như cũ, nên khó nói mô hình mở thêm bài mới. Maj@K tăng nghĩa là ở nhiều bài, đáp án đúng đã thành đáp án phổ biến nhất. Đây là kết quả của một thí nghiệm, chưa phải giới hạn chung của RL.
+S: 2.7
 
-Q: GRPO tính advantage của một câu trả lời từ phần thưởng bằng cách nào?
-A) Lấy thẳng điểm tuyệt đối
-*B) Trừ trung bình nhóm rồi chia độ lệch chuẩn của nhóm
-C) Nhân điểm với độ dài câu
-D) Lấy hiệu với điểm cao nhất trong nhóm
-E: $\hat{A}=(R_i-\text{mean})/\text{std}$. Nhờ vậy 6 điểm ở đề khó có thể được khen, còn 6 điểm ở đề dễ thì bị chê.
+Q: Cùng được 6 điểm, một câu ở đề khó được khen, một câu ở đề dễ bị chê. Phép tính nào của GRPO tạo ra điều đó?
+A) Trừ trung bình cả batch, rồi chia độ lệch chuẩn batch
+*B) Trừ trung bình nhóm, rồi chia độ lệch chuẩn nhóm
+C) Trừ mức điểm mà critic dự đoán cho từng đề bài
+D) Trừ điểm cao nhất của nhóm, rồi chia cho cỡ nhóm $G$
+>A) Bạn đã lấy trung bình trên cả batch. Khi đó hai câu cùng 6 điểm nhận cùng một hệ số, dù đề khó hay dễ.
+>C) Đó là mốc của PPO. GRPO bỏ critic và lấy mốc từ chính nhóm câu trả lời.
+>D) Trừ điểm cao nhất thì không câu nào được khen: câu giỏi nhất bằng 0, các câu khác đều âm.
+E: $\hat{A}=(R_i-\text{mean})/\text{std}$, tính trong nhóm các câu cùng đề. Trừ trung bình cả batch thì hai câu 6 điểm nhận cùng một hệ số. Mốc do critic đoán cũng phân biệt được đề khó và đề dễ, nhưng đó là cách của PPO.
+S: 2.2
 
-Q: Phép $\min$ kết hợp với cắt trong loss của GRPO có tác dụng gì?
-A) Giữ mọi tỉ số nằm trong khoảng cắt
-*B) Thôi thưởng thêm cho một mẫu khi tỉ số của nó đã đi đủ xa theo hướng được khuyến khích
-C) Tự loại bỏ những nhận xét sai của teacher
-D) Bù cho những token mà policy cũ không bao giờ sinh ra
-E: Mẫu ấy ngừng đẩy, nhưng các mẫu khác vẫn đẩy trên cùng bộ tham số. Vì thế tỉ số và KL vẫn có thể đi xa, bạn phải theo dõi riêng.
+Q: Một token có advantage dương và tỉ số của nó đã vượt $1+\varepsilon$. Phép $\min$ kết hợp với cắt làm gì với token này?
+A) Kéo tỉ số của nó trở về đúng $1+\varepsilon$
+*B) Thôi khuyến khích nó thêm qua số hạng này
+C) Đổi dấu advantage để xác suất của nó giảm
+D) Chặn các mẫu khác làm tỉ số của nó tăng tiếp
+>A) Loss phẳng nghĩa là không còn lực đẩy, chứ không có lực kéo ngược về biên.
+>C) Phép cắt không đụng tới advantage. Nó chỉ làm phẳng phần loss của token này.
+>D) Các mẫu khác vẫn đẩy trên cùng bộ tham số, nên tỉ số của token này vẫn có thể tăng tiếp.
+E: Loss ở đó phẳng, nên token này không còn lực đẩy nào từ số hạng bị cắt. Nó chỉ mất lực đẩy chứ không bị kéo về biên. Các mẫu khác vẫn đẩy trên cùng bộ tham số, vì thế tỉ số và KL vẫn có thể đi xa.
+S: 2.3
 
-Q: Khi GRPO chỉ chấm kết quả cuối, nó thua gì so với cách có phản hồi ở từng token?
-A) GRPO không có cách nào dùng điểm của từng bước
-*B) Mọi token trong câu chung một hệ số, nên không phân biệt được bước hay với bước dở
-C) Nó không học được gì vì phần thưởng đến quá muộn
-D) Nó bắt buộc phải có người chấm tay
-E: Lời khen chê là chung cho cả câu. DeepSeekMath có cả phiên bản chấm từng bước. Phản hồi của teacher thì dày hơn, nhưng teacher cũng có thể sai.
+Q: Một lời giải đúng đáp án, điểm trên trung bình nhóm, nhưng có vài bước thừa. GRPO chỉ chấm kết quả cuối sẽ đối xử với các bước thừa ra sao?
+A) Chê riêng chúng, vì chúng không giúp ra đáp án
+*B) Khen chúng cùng hệ số với mọi token khác trong câu
+C) Bỏ qua chúng, vì phần thưởng chỉ gán cho token cuối
+D) Khen chúng ít hơn, vì chúng nằm xa đáp án hơn
+>A) Muốn chê riêng bước thừa thì phải có điểm cho từng bước. Ở đây chỉ có một điểm cho cả câu.
+>C) Điểm chỉ đến ở cuối, nhưng hệ số tính từ điểm ấy được gán cho mọi token của câu.
+>D) Không có phép giảm dần theo khoảng cách nào ở đây. Mọi token trong câu dùng chung một hệ số.
+E: Khi chỉ chấm kết quả cuối, mọi token trong câu dùng chung một advantage, nên không phân biệt được bước hay với bước dở. Muốn khen chê từng đoạn thì cần chấm theo bước, như một phiên bản khác trong chính DeepSeekMath, hoặc phản hồi từng token của teacher.
+S: 2.2
 [[/]]

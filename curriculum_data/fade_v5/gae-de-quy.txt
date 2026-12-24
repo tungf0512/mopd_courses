@@ -1,0 +1,18 @@
+#: R10.2 | GAE: từ TD error tới công thức đệ quy
+Critic $V_{\text{old}}$ được chụp lại lúc thu dữ liệu. Ở mỗi bước ta có reward $r_t$, hệ số chiết khấu $\gamma$ và hệ số $\lambda$ của GAE.
+Ta muốn tính advantage $\hat A_t$ cho mọi bước bằng một vòng lặp, rồi thêm hai mask cho chỗ ván kết thúc hoặc bị cắt.
+1. $\delta_t=r_t+\gamma V_{\text{old}}(s_{t+1})-V_{\text{old}}(s_t)$ :: Bất ngờ ở một bước: reward thật cộng lời đoán mới, trừ lời đoán cũ. Tạm xét đoạn giữa ván, chưa có ranh giới nào.
+   - $\delta_t=r_t+V_{\text{old}}(s_{t+1})-\gamma V_{\text{old}}(s_t)$ :: $\gamma$ đặt nhầm chỗ. Chiết khấu áp lên giá trị của tương lai, tức $V_{\text{old}}(s_{t+1})$, không áp lên trạng thái hiện tại.
+   - $\delta_t=r_t+\gamma V_{\text{old}}(s_t)-V_{\text{old}}(s_{t+1})$ :: Hai lời đoán bị đổi chỗ. Lời đoán mới, ở $s_{t+1}$, được cộng vào; lời đoán cũ, ở $s_t$, bị trừ đi.
+2. $\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\,\delta_{t+l}$ :: GAE cộng dồn các bất ngờ về sau, càng xa càng nhẹ, mỗi bước nhân thêm $\gamma\lambda$.
+3. $\hat A_t=\delta_t+\sum_{l\ge1}(\gamma\lambda)^l\,\delta_{t+l}$ :: Tách riêng số hạng đầu, ứng với $l=0$ và hệ số $(\gamma\lambda)^0=1$.
+4. $\sum_{l\ge1}(\gamma\lambda)^l\,\delta_{t+l}=\gamma\lambda\sum_{j\ge0}(\gamma\lambda)^j\,\delta_{t+1+j}=\gamma\lambda\,\hat A_{t+1}$ :: Rút một thừa số $\gamma\lambda$ ra ngoài và đặt $j=l-1$. Tổng còn lại đúng là định nghĩa của $\hat A_{t+1}$.
+   - $\sum_{l\ge1}(\gamma\lambda)^l\,\delta_{t+l}=\gamma\lambda\sum_{j\ge0}(\gamma\lambda)^j\,\delta_{t+j}=\gamma\lambda\,\hat A_t$ :: Đổi biến mà quên dời chỉ số. Với $j=l-1$, số hạng $\delta_{t+l}$ thành $\delta_{t+1+j}$, nên tổng bắt đầu từ $\delta_{t+1}$.
+   - $\sum_{l\ge1}(\gamma\lambda)^l\,\delta_{t+l}=\sum_{j\ge0}(\gamma\lambda)^j\,\delta_{t+1+j}=\hat A_{t+1}$ :: Bạn bỏ mất thừa số chung. Mọi số hạng có $l\ge1$ đều chứa ít nhất một $\gamma\lambda$, nên phải rút nó ra ngoài.
+5. $\hat A_t=\delta_t+\gamma\lambda\,\hat A_{t+1}$ :: Ghép bước 3 và 4. Đi ngược từ cuối lên, mang theo một biến: mỗi bước một phép nhân, một phép cộng.
+   - $\hat A_t=\delta_t+\gamma\lambda\,\hat A_{t-1}$ :: Advantage cộng các bất ngờ ở *sau* bước $t$, nên nó dựa vào $\hat A_{t+1}$ và vòng lặp phải chạy ngược.
+   - $\hat A_t=\gamma\lambda\,\delta_t+\hat A_{t+1}$ :: Thừa số đặt nhầm chỗ. Bất ngờ của chính bước $t$ có hệ số $1$; phần tương lai mới bị nhân $\gamma\lambda$.
+6. $\delta_t=r_t+\gamma b_tV_{\text{old}}(s_{t+1})-V_{\text{old}}(s_t),\quad\hat A_t=\delta_t+\gamma\lambda c_t\hat A_{t+1}$ :: $b_t=0$ khi ván kết thúc thật; $c_t=0$ khi hàng sau không cùng đoạn chơi. Hết giờ thì $b_t=1$ mà $c_t=0$.
+   - $\delta_t=r_t+\gamma c_tV_{\text{old}}(s_{t+1})-V_{\text{old}}(s_t),\quad\hat A_t=\delta_t+\gamma\lambda b_t\hat A_{t+1}$ :: Hai mask bị đổi chỗ. Khi hết giờ, bản này bỏ lời đoán tương lai mà vẫn kéo advantage của ván kế tiếp vào.
+   - $\delta_t=r_t+\gamma b_tV_{\text{old}}(s_{t+1})-V_{\text{old}}(s_t),\quad\hat A_t=\delta_t+\gamma\lambda b_t\hat A_{t+1}$ :: Một mask cho cả hai chỗ. Khi hết giờ $b_t=1$, nên advantage của ván kế tiếp trong buffer vẫn bị cộng vào.
+order: 6 5 4 1

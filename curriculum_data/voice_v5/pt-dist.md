@@ -109,24 +109,36 @@ Phần giải thích chính thức về cơ chế này có trong [bài hướng 
 
 [[21 quiz]]
 .qs
-Q: Nhờ đâu các bản sao mô hình trong DDP luôn giống hệt nhau?
-A) Sau mỗi bước, rank 0 chép toàn bộ mô hình sang các GPU khác
-*B) Mọi GPU cập nhật bằng cùng một gradient trung bình, có được nhờ all-reduce
-C) Chỉ rank 0 cập nhật, các rank khác chỉ tính gradient
-D) Mọi GPU xử lý cùng một dữ liệu
-E: Các bản sao bắt đầu giống nhau và nhận cùng gradient, nên sau cập nhật vẫn giống nhau. Việc trao đổi chạy chồng lên backward nên đỡ tốn thời gian chờ.
+Q: Tám GPU chạy DDP, mỗi GPU nhận một phần dữ liệu khác nhau. Nhờ đâu sau mỗi bước, tám bản sao mô hình vẫn giống hệt nhau?
+A) Rank 0 chép mô hình của nó sang mọi rank còn lại sau mỗi bước
+*B) Mọi rank cập nhật bằng cùng gradient trung bình đã all-reduce
+C) Chỉ rank 0 cập nhật, các rank khác chỉ gửi gradient lên
+D) Mọi rank dùng chung một seed nên gradient của chúng trùng nhau
+>A) Chép cả mô hình mỗi bước thì quá tốn. DDP chỉ trao đổi gradient, rồi mỗi rank tự cập nhật bản của mình.
+>C) Không có rank nào làm trung tâm. Mỗi rank tự chạy optimizer trên bản sao của nó, với cùng một gradient.
+>D) Seed chung chỉ làm khởi tạo giống nhau. Mỗi rank nhận dữ liệu khác nên gradient riêng của chúng khác nhau.
+E: Các bản sao bắt đầu giống nhau nhờ cùng seed, rồi all-reduce cho mọi rank cùng một gradient trung bình, nên sau cập nhật chúng vẫn giống nhau. Seed chung không đủ: dữ liệu khác nhau thì gradient riêng khác nhau.
+S: P4.1
 
-Q: FSDP tiết kiệm bộ nhớ bằng cách nào?
-A) Lưu mọi tham số ở fp8
-*B) Mỗi GPU chỉ giữ một phần tham số, gradient và trạng thái optimizer, rồi ghép tạm từng lớp khi cần
-C) Bỏ backward ở một số lớp
-D) Giảm batch của mỗi GPU về 1
-E: Đây là ý tưởng của ZeRO: không GPU nào phải giữ bản đầy đủ suốt buổi. Cái giá là thêm giao tiếp ở mỗi lớp.
+Q: Mô hình 7 tỉ tham số, quy tắc 16 byte mỗi tham số, chạy FSDP trên 8 GPU. Phần trạng thái thường trú trên mỗi GPU khoảng bao nhiêu?
+A) 112 GB
+*B) 14 GB
+C) $1{,}75$ GB
+D) 7 GB
+>A) Đó là con số của DDP: mỗi GPU giữ trọn $16N$ byte. FSDP chia phần này cho 8 GPU.
+>C) Bạn chỉ tính 2 byte của tham số rồi chia 8. Quy tắc 16 byte còn gồm gradient, bản gốc fp32 và trạng thái Adam.
+>D) Bạn đã dùng 8 byte mỗi tham số, quên 8 byte trạng thái Adam ($m$ và $v$ ở fp32).
+E: $16N=16\times7\cdot10^9=112$ GB cho cả mô hình, chia cho $G=8$ được 14 GB mỗi GPU. Đây chỉ là phần thường trú: đỉnh thật còn thêm lớp đang ghép tạm và activation.
+S: P4.2
 
-Q: Nếu quên gọi `sampler.set_epoch(epoch)` thì chuyện gì xảy ra?
-A) Chương trình báo lỗi ở epoch thứ hai
-*B) Epoch nào cũng dùng cùng một thứ tự dữ liệu
-C) Learning rate không giảm theo lịch
-D) Các GPU ngừng đồng bộ gradient
-E: `DistributedSampler` dựa vào số epoch để đổi cách xáo. Thiếu lời gọi này, chương trình không báo lỗi gì nên rất dễ bỏ sót.
+Q: Bạn quên gọi `sampler.set_epoch(epoch)` trong vòng lặp DDP. Chuyện gì xảy ra?
+A) Chương trình báo lỗi ngay ở đầu epoch thứ hai
+*B) Epoch nào cũng duyệt dữ liệu theo cùng một thứ tự
+C) Các rank nhận trùng mẫu của nhau trong một epoch
+D) Dữ liệu không được xáo gì cả, kể cả ở epoch đầu
+>A) Không có lỗi nào được báo. Chính vì thế mà dòng này rất dễ bị bỏ sót.
+>C) Việc chia mẫu không trùng nhau giữa các rank vẫn chạy đúng. `set_epoch` chỉ đổi cách xáo giữa các epoch.
+>D) Epoch đầu vẫn được xáo theo seed. Cái thiếu là epoch sau không đổi cách xáo, nên lặp lại đúng thứ tự cũ.
+E: `DistributedSampler` dựa vào số epoch để đổi cách xáo. Thiếu lời gọi này, mỗi epoch lặp lại thứ tự của epoch trước, và chương trình không báo lỗi gì nên rất dễ bỏ sót.
+S: P4.1
 [[/]]

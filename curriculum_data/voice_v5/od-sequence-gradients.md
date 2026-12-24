@@ -154,48 +154,76 @@ Q: Ở cây có $\alpha=\beta=\gamma=1/2$, $D_{\text{root}}=0$, $D_A=0$ và $D_B
 A) $\ln1{,}25$
 B) $0$
 *C) $\ln1{,}25/2$
-D) $\ln4$
-E: Student vào nhánh B với xác suất $1-\alpha=1/2$, nên sai lệch ở nhánh đó chỉ được tính một nửa.
+D) $\ln1{,}25/4$
+>A) $\ln1{,}25$ là KL bên trong nhánh B. Student chỉ vào nhánh ấy một nửa số lần, nên phải nhân với $1-\alpha=1/2$.
+>B) Gốc và nhánh A khớp thật, nhưng nhánh B thì chưa. Student vẫn vào nhánh B với xác suất $1/2$.
+>D) $\alpha(1-\alpha)=1/4$ là hệ số trong gradient theo $a$, không phải trọng số của KL. KL nhân $D_B$ với $1-\alpha$.
+E: $D_{\text{seq}}=D_{\text{root}}+\alpha D_A+(1-\alpha)D_B=0+0+\tfrac12\ln1{,}25\approx0{,}1116$ nat. Sai lệch ở mỗi nhánh được tính theo tần suất student đi vào nhánh đó.
+S: OD1.2
 
 Q: Cũng tại điểm đó, đạo hàm của KL cả câu theo logit gốc $a$ là gì?
-A) $0$, vì gốc đã khớp
+A) $0$
 *B) $-\ln1{,}25/4$
-C) $\ln1{,}25$
-D) $-\ln4/8$
-E: Phần tại gốc bằng 0, nhưng còn $\alpha(1-\alpha)(D_A-D_B)=\frac14(0-\ln1{,}25)$. Đi vào nhánh A nhiều hơn làm KL nhỏ đi.
+C) $-\ln1{,}25$
+D) $+\ln1{,}25/4$
+>A) Phần tại gốc bằng 0 thật, nhưng $\alpha$ còn đứng làm trọng số cho hai nhánh. Đổi $a$ thì tần suất vào nhánh B đổi theo.
+>C) $D_A-D_B=-\ln1{,}25$ là đạo hàm theo $\alpha$. Đề hỏi theo logit $a$, nên còn phải nhân $d\alpha/da=\alpha(1-\alpha)=1/4$.
+>D) Đó là hướng tăng $J=-D_{\text{seq}}$. Đạo hàm của chính KL mang dấu âm: tăng $a$ thì KL giảm.
+E: Phần tại gốc bằng 0, nhưng còn $\alpha(1-\alpha)(D_A-D_B)=\tfrac14(0-\ln1{,}25)$. Đi vào nhánh A nhiều hơn làm KL nhỏ đi, vì nhánh A đã khớp còn nhánh B thì chưa.
+S: OD1.2
 
-Q: Nếu coi các tiền tố đã sinh là cố định, đạo hàm theo logit gốc $a$ là bao nhiêu?
+Q: Bạn dùng cách thường gặp: giữ các tiền tố student đã sinh cố định, chỉ sửa cách chọn token tại mỗi tiền tố. Cũng ở điểm ấy, đạo hàm theo logit gốc $a$ bằng bao nhiêu?
 *A) $0$
 B) $-\ln1{,}25/4$
 C) $-\ln4/8$
-D) $1$
-E: Loss ở hai nhánh không chứa $a$, còn loss ở gốc thì đã khớp. Phần đường đi bị bỏ qua khi ta giữ tiền tố cố định.
+D) $+\ln1{,}25/4$
+>B) Đó là gradient của KL cả câu. Khi giữ tiền tố cố định, phần do $a$ quyết định đường đi bị bỏ qua.
+>C) $-\ln4/8$ là thành phần theo $c$, logit ở nhánh B. Logit $a$ chỉ có mặt trong loss ở gốc.
+>D) Đó là phần đường đi, theo hướng tăng $J$, mà reward-to-go thêm lại. Khi giữ tiền tố cố định, phần ấy không có mặt.
+E: Loss ở hai nhánh không chứa $a$, còn loss ở gốc thì đã khớp, nên đạo hàm bằng 0. Cách này chỉ sửa chỗ sai, không tính tới việc $a$ quyết định student gặp nhánh nào.
+S: OD1.3
 
 Q: Để tối đa hóa $J=-D_{\text{seq}}$, token đầu tiên phải nhận phần thưởng nào?
-A) Chỉ $\ell_1$, vì đó là token của nó
-B) Chỉ phần thưởng ở EOS
-C) Chỉ baseline
-*D) $\ell_1+\ell_2$
-E: Chọn A hay B quyết định bước hai diễn ra ở đâu, nên token đầu chịu trách nhiệm cả $\ell_2$. Với token thứ hai thì $\ell_1$ được bỏ đi vì đã xảy ra rồi.
+A) Chỉ $\ell_1$, log-tỉ số tại chính token ấy
+B) Chỉ phần thưởng ở EOS, như điểm cả câu
+C) $\ell_1$ trừ một baseline đã thấy token đầu
+*D) $\ell_1+\ell_2$, của nó và mọi bước sau
+>A) Token đầu là A hay B quyết định bước hai diễn ra ở đâu. Chỉ dùng $\ell_1$ thì mất đúng phần đường đi, và gradient ở gốc ra 0.
+>B) Ở đây phần thưởng nằm ở mọi bước, là các $\ell_t$, không gom về một điểm cuối. Token đầu cần tổng các $\ell$ từ nó trở đi.
+>C) Baseline nhìn thấy token vừa chọn có thể làm lệch trung bình. Hơn nữa, nó vẫn thiếu $\ell_2$.
+E: Token đầu là A hay B quyết định bước hai diễn ra ở đâu, nên token đầu chịu trách nhiệm cả $\ell_2$. Với token thứ hai thì $\ell_1$ được bỏ đi, vì nó đã xảy ra trước khi chọn.
+S: OD1.4
 
 Q: Tính KL trên cả từ điển tại mỗi tiền tố có tự gồm luôn phần đường đi không?
-A) Có, vì đã cộng trên mọi token
-*B) Không, muốn tối ưu KL cả câu thì phải cộng thêm phần ấy
-C) Có, nếu teacher đủ lớn
-D) Không, nhưng tăng temperature là đủ
-E: Cộng trên mọi token chỉ bỏ được nhiễu ở bước đang xét. Nó không cho biết student sẽ ghé tiền tố nào nhiều hơn khi tham số đổi.
+A) Có, vì đã cộng trên mọi token của từ điển
+*B) Không, phần đường đi phải được cộng thêm
+C) Có, miễn là teacher cho xác suất dương
+D) Không, nó chỉ còn thiếu phần nhiễu do rút mẫu
+>A) Cộng trên mọi token chỉ bỏ được nhiễu ở bước đang xét. Nó không biết student sẽ ghé tiền tố nào nhiều hơn khi tham số đổi.
+>C) Xác suất dương là điều kiện để log-tỉ số hữu hạn. Nó không đưa tần suất ghé các tiền tố vào gradient.
+>D) Ngược lại: KL trên cả từ điển bớt được nhiễu do rút token. Thứ nó thiếu là phần do đường đi thay đổi.
+E: Cộng trên mọi token cho chính xác phần gradient tại chỗ. Nó không cho biết student sẽ ghé tiền tố nào nhiều hơn khi tham số đổi, nên muốn tối ưu KL cả câu phải cộng thêm phần đó.
+S: OD1.5
 
 Q: Thay vì cộng loss trên các token, bạn chia cho độ dài thật của câu. Chuyện gì xảy ra?
 *A) Mục tiêu đổi, phải suy lại cách ước lượng gradient
-B) Chỉ là đổi đơn vị đo
-C) Gradient giữ nguyên hướng và độ lớn
-D) Nhiễu biến mất hoàn toàn
-E: Độ dài do student quyết định, nên khi chia cho nó, các câu dài ngắn được tính nặng nhẹ khác đi. Đó là một mục tiêu mới.
+B) Chỉ đổi đơn vị đo, gradient vẫn cùng một hướng
+C) Câu dài và câu ngắn vẫn được tính nặng như cũ
+D) Reward-to-go vẫn đúng, chỉ cần chia cho độ dài
+>B) Độ dài khác nhau giữa các câu và do chính student quyết định. Chia cho nó không phải nhân một hằng số chung, nên hướng có thể đổi.
+>C) Chia cho độ dài làm mỗi token của câu dài nhẹ đi so với token của câu ngắn. Trọng số giữa các câu đã khác.
+>D) Reward-to-go được suy cho phép cộng. Độ dài phụ thuộc mọi token, nên mỗi token còn tác động lên mẫu số; phải suy lại.
+E: Độ dài do student quyết định, nên khi chia cho nó, các câu dài ngắn được tính nặng nhẹ khác đi. Đó là một mục tiêu mới, và phép suy reward-to-go, vốn dựa trên phép cộng, phải làm lại.
+S: OD1.6
 
 Q: Mỗi token có 1% khả năng đưa student tới một đoạn lạ. Sau 200 token, khả năng đã lạc ít nhất một lần là bao nhiêu?
-A) 1%
-B) 2%
+A) Khoảng 13%
+B) Khoảng 1%
 *C) Khoảng 87%
-D) 200%
-E: Khả năng chưa lạc lần nào là $0{,}99^{200}\approx0{,}134$, nên phần còn lại là khoảng $0{,}866$.
+D) Khoảng 100%
+>A) 13% là xác suất chưa lạc lần nào, $0{,}99^{200}$. Đề hỏi phần còn lại.
+>B) 1% là khả năng lạc ở một bước. Qua 200 bước, các khả năng ấy tích lũy lại.
+>D) Bạn đã cộng 1% hai trăm lần. Cộng thẳng đếm trùng những câu lạc nhiều lần; phải tính qua $1-0{,}99^{200}$.
+E: Khả năng chưa lạc lần nào là $0{,}99^{200}\approx0{,}134$, nên phần còn lại là khoảng $0{,}866$. Phần lớn câu dài sẽ đi qua những chỗ student chưa từng được dạy.
+S: OD1.7
 [[/]]

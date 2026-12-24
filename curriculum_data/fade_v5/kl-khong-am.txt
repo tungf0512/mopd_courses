@@ -1,0 +1,16 @@
+#: IT4.2 | KL không âm, qua bất đẳng thức Jensen
+Cho hai phân phối $p$, $q$ trên hữu hạn kết quả. Gọi $S$ là tập các $i$ có $p_i>0$, và giả sử $q_i>0$ trên $S$. Ta muốn chứng minh $D(p\Vert q)=\sum_{i\in S}p_i\log\dfrac{p_i}{q_i}\ge0$, và tìm khi nào dấu bằng xảy ra.
+1. $-D(p\Vert q)=\sum_{i\in S}p_i\log\dfrac{q_i}{p_i}$ :: Đổi dấu bằng cách lật phân số trong log: $-\log\frac{p_i}{q_i}=\log\frac{q_i}{p_i}$. Trọng số vẫn là $p_i$.
+   - $-D(p\Vert q)=\sum_{i\in S}q_i\log\dfrac{q_i}{p_i}$ :: Bạn đổi luôn trọng số sang $q_i$, tức là đổi chiều KL. Lật phân số trong log chỉ đổi dấu, kỳ vọng vẫn lấy theo $p$.
+   - $-D(p\Vert q)=-\sum_{i\in S}p_i\log\dfrac{q_i}{p_i}$ :: Bạn vừa lật phân số vừa giữ dấu trừ, tức đổi dấu hai lần. Lật phân số trong log đã là một lần đổi dấu.
+2. $\sum_{i\in S}p_i\log\dfrac{q_i}{p_i}\le\log\sum_{i\in S}p_i\,\dfrac{q_i}{p_i}$ :: Bất đẳng thức Jensen: log cong xuống, nên trung bình của log không vượt quá log của trung bình. Trung bình ở đây lấy theo $p$.
+   - $\sum_{i\in S}p_i\log\dfrac{q_i}{p_i}\ge\log\sum_{i\in S}p_i\,\dfrac{q_i}{p_i}$ :: Chiều $\ge$ dành cho hàm lồi. Log là hàm lõm, cong xuống, nên trung bình của log nằm dưới log của trung bình.
+   - $\sum_{i\in S}p_i\log\dfrac{q_i}{p_i}\le\log\sum_{i\in S}\dfrac{q_i}{p_i}$ :: Bạn bỏ mất trọng số $p_i$ bên trong log. Jensen so với log của chính trung bình có trọng số $p_i$ ấy.
+3. $\log\sum_{i\in S}p_i\,\dfrac{q_i}{p_i}=\log\sum_{i\in S}q_i$ :: $p_i$ ở tử và mẫu giản ước cho nhau.
+4. $\log\sum_{i\in S}q_i\le\log1=0$ :: $q$ có thể đặt một phần xác suất ra ngoài $S$, nên tổng trên $S$ không vượt quá 1. Log tăng nên giữ chiều.
+   - $\log\sum_{i\in S}q_i=\log1=0$ :: Tổng của $q$ trên $S$ chỉ bằng 1 khi $q$ không đặt gì ngoài $S$. Với $p=(1;\,0)$, $q=(1/2;\,1/2)$, tổng ấy là $1/2$.
+   - $\log\sum_{i\in S}q_i\ge\log1=0$ :: Cộng $q$ trên một phần các kết quả thì không thể vượt quá tổng trên tất cả, là 1. Dấu phải là $\le$.
+5. $D(p\Vert q)\ge0$, bằng 0 khi và chỉ khi $p=q$ :: Đổi dấu chuỗi trên. Dấu bằng cần cả hai chỗ $\le$ thành dấu bằng: $q_i/p_i$ như nhau trên $S$, và $q$ nằm trọn trong $S$.
+   - $D(p\Vert q)\ge0$, bằng 0 khi và chỉ khi $\sum_{i\in S}q_i=1$ :: Đó chỉ là điều kiện cho dấu $\le$ thứ hai. Dấu $\le$ của Jensen còn đòi $q_i/p_i$ như nhau trên $S$.
+   - $D(p\Vert q)\ge0$, bằng 0 khi và chỉ khi $q_i/p_i$ không đổi trên $S$ :: Thiếu nửa điều kiện. Với $p=(1;\,0)$, $q=(1/2;\,1/2)$, tỉ số không đổi trên $S$ mà KL vẫn là $\ln2$.
+order: 5 4 2 1

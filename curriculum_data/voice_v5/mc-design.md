@@ -130,38 +130,58 @@ Lợi được bao nhiêu? Khoảng 16% phương sai, ngang với được tặn
 
 [[28 quiz]]
 .qs
-Q: Bạn lấy số câu dễ và câu khó bằng nhau, tỉ lệ đúng là $0{,}9$ và $0{,}4$. Thực tế người dùng gửi 80% câu dễ, 20% câu khó. Nên báo điểm chung là bao nhiêu?
-A) $0{,}65$
-*B) $0{,}80$
-C) $0{,}90$
-D) $0{,}50$
-E: Ghép theo trọng số thật: $0{,}8\times0{,}9+0{,}2\times0{,}4=0{,}80$. Số $0{,}65$ là điểm trên bộ đề nửa dễ nửa khó mà bạn tự tạo ra.
+Q: Bạn chấm 50 câu dễ và 50 câu khó, tỉ lệ đúng là $0{,}9$ và $0{,}5$. Người dùng thật gửi $70\%$ câu dễ, $30\%$ câu khó. Nên báo điểm chung là bao nhiêu?
+A) $0{,}70$
+*B) $0{,}78$
+C) $0{,}62$
+D) $0{,}63$
+>A) $0{,}70$ là trung bình trên bộ đề nửa dễ nửa khó mà bạn tự tạo. Người dùng thật gửi nhiều câu dễ hơn, nên phải ghép theo trọng số $0{,}7$ và $0{,}3$.
+>C) Bạn đã đảo hai trọng số: nhân $0{,}3$ cho nhóm dễ và $0{,}7$ cho nhóm khó. Nhóm dễ mới là nhóm chiếm $70\%$.
+>D) Bạn mới tính phần của nhóm dễ, $0{,}7\times0{,}9=0{,}63$, mà quên cộng phần của nhóm khó, $0{,}3\times0{,}5=0{,}15$.
+E: Ghép theo trọng số thật: $0{,}7\times0{,}9+0{,}3\times0{,}5=0{,}63+0{,}15=0{,}78$. Con số $0{,}70$ là điểm trên bộ đề lấy lệch, không phải trên dòng câu hỏi thật. Lấy lệch để soi nhóm khó là được, miễn là ghép lại đúng trọng số.
+S: MC1.2
 
-Q: Hai mô hình làm cùng một bộ prompt. Để tận dụng điều đó, bạn tính sai số trên đại lượng nào?
-*A) Hiệu điểm của hai mô hình trên từng prompt
-B) Điểm của từng mô hình, sau khi xáo trộn riêng thứ tự prompt
-C) Điểm của từng token, để có thật nhiều mẫu
-D) Hiệu của hai điểm trung bình, coi hai mô hình là độc lập
-E: Lấy hiệu trên cùng prompt thì phần khó dễ chung bị trừ đi. Xáo trộn hoặc coi hai bên độc lập là vứt bỏ đúng thông tin đó.
+Q: Hai mô hình làm cùng một bộ 200 prompt, mỗi prompt sinh 8 lần. Bạn tính sai số của phần chênh lệch trên đại lượng nào?
+*A) Hiệu điểm trung bình của hai mô hình, tính riêng trên từng prompt
+B) Điểm của từng mô hình, sau khi xáo riêng thứ tự prompt mỗi bên
+C) Điểm của từng lần sinh, coi 1.600 lần sinh là mẫu độc lập
+D) Hiệu hai điểm trung bình chung, coi hai mô hình là độc lập
+>B) Xáo riêng thứ tự prompt là cắt đứt cặp. Bạn mất đúng phần nhiễu chung mà phép so theo cặp định trừ đi.
+>C) Tám lần sinh trên cùng một prompt không độc lập với nhau. Coi chúng là 1.600 mẫu riêng sẽ cho sai số nhỏ một cách giả tạo.
+>D) Hai mô hình làm cùng prompt nên điểm của chúng thường đi cùng nhau. Coi là độc lập là bỏ qua hiệp phương sai, và sai số bị thổi phồng.
+E: Gộp tám lần sinh thành một điểm cho mỗi mô hình trên mỗi prompt, rồi lấy hiệu trên từng prompt. Khi hai mô hình cùng thấy khó hoặc cùng thấy dễ, hiệp phương sai dương và phần nhiễu chung bị trừ đi. Đơn vị lấy mẫu là prompt, nên bootstrap cũng bốc nguyên prompt.
+S: MC1.3
 
-Q: $Y=2+3C+\text{nhiễu}$ và bạn biết $\mathbb{E}[C]$. Chọn hệ số nào để xóa hết dao động do $C$ gây ra?
-A) $0$
-B) $2$
-*C) $3$
-D) $\mathbb{E}[C]$
-E: Trừ $3(C-\mathbb{E}[C])$ thì số hạng $3C$ bị khử, còn trung bình vẫn giữ nguyên vì phần trừ có trung bình 0.
+Q: $C$ là đồng xu cân đối 0/1, $Y=3+2C+\text{nhiễu}$ với nhiễu độc lập với $C$. Hệ số $b$ nào trong $Y-b(C-\mu_C)$ xóa hết dao động do $C$?
+A) $0{,}5$
+B) $1$
+*C) $2$
+D) $3$
+>A) Bạn đã lấy $\operatorname{Cov}(Y,C)=2\times0{,}25=0{,}5$ mà quên chia cho $\operatorname{Var}(C)=0{,}25$. Chia xong mới ra $b^*$.
+>B) Số 1 là phần phương sai do $C$ gây ra, $2^2\times0{,}25$. Hệ số cần trừ là độ dốc của $Y$ theo $C$, không phải phần phương sai ấy.
+>D) Số 3 là phần cố định của $Y$, không đi theo $C$. Dùng nó làm $b$ thì còn lại $(2-3)C$, vẫn dao động theo $C$.
+E: $b^*=\operatorname{Cov}(Y,C)/\operatorname{Var}(C)=(2\times0{,}25)/0{,}25=2$. Trừ $2(C-0{,}5)$ thì số hạng $2C$ bị khử, còn lại $4+\text{nhiễu}$, và trung bình giữ nguyên vì phần trừ có trung bình 0. Phần nhiễu riêng vẫn còn, vì $C$ không biết gì về nó.
+S: MC1.4
 
-Q: Thay $Y$ bằng $\mathbb{E}[Y\mid X]$ tính chính xác. Điều gì xảy ra với trung bình và phương sai?
-A) Trung bình lệch đi, phương sai giảm
-B) Trung bình giữ nguyên, phương sai tăng
-C) Cả hai đều không đổi
-*D) Trung bình giữ nguyên, phương sai không tăng
-E: Trung bình của các trung bình nhóm bằng trung bình chung. Phương sai mất đi phần dao động bên trong mỗi nhóm.
+Q: Ở một vị trí chỉ có bốn hành động hợp lệ. Thay vì bốc một hành động rồi chấm, bạn cộng điểm cả bốn theo xác suất của chúng. So với cách bốc, ước lượng mới thế nào?
+A) Lệch đi một chút, vì nó không còn là một mẫu ngẫu nhiên
+B) Cùng trung bình, nhưng nhiễu hơn vì gộp nhiều điểm lại
+C) Cùng trung bình, cùng phương sai, chỉ tốn thêm phép tính
+*D) Cùng trung bình, phương sai không lớn hơn cách bốc
+>A) Cộng theo đúng xác suất là tính chính xác $\mathbb{E}[Y\mid X]$. Trung bình của nó bằng trung bình của cách bốc, nên không có độ lệch nào.
+>B) Gộp theo xác suất không thêm nhiễu mà bỏ bớt nhiễu: phần $\mathbb{E}[\operatorname{Var}(Y\mid X)]$ do bốc hành động đã biến mất.
+>C) Phương sai chỉ giữ nguyên khi bốn hành động cho cùng một điểm. Còn không thì phần dao động do bốc đã được bỏ đi.
+E: Thay $Y$ bằng $\mathbb{E}[Y\mid X]$ giữ nguyên kỳ vọng, và phương sai mất đúng phần $\mathbb{E}[\operatorname{Var}(Y\mid X)]$ do bốc hành động. Phần ấy không âm, nên phương sai không tăng. Nếu tính trung bình ấy phải chạy thêm một mô hình lớn, hãy so theo tổng chi phí.
+S: MC1.5
 
-Q: Hai nhóm cùng trọng số, $\sigma=0{,}5$ và $0{,}2$, chi phí mỗi mẫu như nhau. Nên chia số mẫu theo tỉ lệ nào?
-A) 1:1
-*B) 5:2
-C) 25:4
-D) 2:5
-E: Số mẫu tỉ lệ với $W_h\sigma_h$. Trọng số bằng nhau nên chỉ còn tỉ lệ độ lệch chuẩn. Đáp án 25:4 là nhầm sang phương sai.
+Q: Nhóm A chiếm $75\%$ người dùng, điểm có $\sigma=0{,}2$. Nhóm B chiếm $25\%$, có $\sigma=0{,}6$. Mỗi lần chấm tốn như nhau. Nên chia số lần chấm cho A và B theo tỉ lệ nào?
+A) 3:1
+*B) 1:1
+C) 1:9
+D) 1:3
+>A) Bạn mới chia theo trọng số, quên độ lệch chuẩn. Nhóm B ít câu nhưng điểm dao động gấp ba, nên cần nhiều mẫu hơn mức $25\%$.
+>C) Bạn đã chia theo phương sai $\sigma_h^2$ và bỏ quên trọng số. Quy tắc là $W_h\sigma_h$, cả hai thừa số đều ở bậc một.
+>D) Bạn mới chia theo độ lệch chuẩn, quên trọng số. Nhóm A chiếm $75\%$ điểm chung nên vẫn cần được đo kỹ.
+E: Số mẫu tỉ lệ với $W_h\sigma_h$: $0{,}75\times0{,}2=0{,}15$ và $0{,}25\times0{,}6=0{,}15$, nên chia đều. Nhóm đông mà ít dao động và nhóm thưa mà dao động mạnh vừa khéo cân nhau. Chia theo phương sai thay vì độ lệch chuẩn sẽ dồn quá tay vào nhóm khó.
+S: MC1.2
 [[/]]

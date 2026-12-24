@@ -124,23 +124,35 @@ Attention là nơi mẹo này phát huy tác dụng. Tensor `[B,T,H,Dh]` phải 
 [[25 quiz]]
 .qs
 Q: Cộng một tensor shape `(3,1)` với một tensor shape `(4,)`. Kết quả có shape nào?
-A) Báo lỗi, vì 3 khác 4
+A) Không có, báo lỗi
 *B) `(3,4)`
 C) `(4,3)`
 D) `(3,1)`
-E: So từ phải sang trái: 1 gặp 4 nên được lặp thành 4, còn chiều 3 không có gì để so nên giữ nguyên. Đây cũng là cách một phép trừ dự đoán với nhãn lặng lẽ sinh ra cả một bảng số.
+>A) Hai shape khác nhau chưa chắc là lỗi. Từ phải sang, 1 gặp 4 thì chiều 1 được lặp lại, và chiều 3 còn lại không vướng gì.
+>C) Bạn có đủ hai con số nhưng xếp ngược. Shape `(4,)` canh theo bên phải, nên 4 là chiều cuối.
+>D) Shape này chỉ giữ nguyên khi tensor kia có một phần tử. Ở đây nó có 4, nên chiều 1 phải giãn ra thành 4.
+E: So từ phải sang trái: 1 gặp 4 nên được lặp thành 4, còn chiều 3 không có gì để so nên giữ nguyên. Chỉ báo lỗi khi hai chiều khác nhau mà không chiều nào bằng 1. Đây cũng là cách một phép trừ dự đoán với nhãn lặng lẽ sinh ra cả một bảng số.
+S: P1.3
 
-Q: Vì sao cộng hai mảng trên GPU thường bị chặn bởi bộ nhớ?
-A) Vì GPU chỉ có mạch nhân, không có mạch cộng
-*B) Vì mỗi số chỉ dùng đúng một lần, GPU phần lớn chờ đọc và ghi
-C) Vì PyTorch tự đổi phép cộng sang fp64
-D) Vì phép cộng phải chép dữ liệu về CPU
-E: Đọc và ghi 12 byte chỉ để làm 1 phép cộng FP32 thì intensity rất thấp. Trên roofline, điểm đó nằm ở phần mái dốc, nơi băng thông quyết định tốc độ.
+Q: Bạn đổi sang một GPU có sức tính gấp đôi nhưng băng thông bộ nhớ y như cũ. Với dữ liệu FP32 rất lớn nằm sẵn trên GPU, phép nào nhanh lên rõ nhất?
+A) Cộng hai mảng cùng cỡ
+*B) Nhân hai ma trận vuông
+C) Chép một mảng sang chỗ khác
+D) Cả ba nhanh lên như nhau
+>A) Mỗi phép cộng cần chuyển 12 byte, nên GPU phần lớn ngồi chờ bộ nhớ. Tính nhanh gấp đôi cũng chỉ là chờ lâu hơn.
+>C) Chép mảng hầu như không có phép tính nào để tăng tốc. Nó chạy nhanh hay chậm là do băng thông, thứ không đổi trong đề.
+>D) Sức tính chỉ giúp phép nào đang bị nó chặn. Phép cộng và phép chép bị chặn bởi băng thông, mà băng thông vẫn như cũ.
+E: Nhân ma trận dùng lại mỗi số rất nhiều lần nên bị chặn bởi sức tính, và nó hưởng trọn phần mạnh lên. Phép cộng đọc và ghi 12 byte chỉ để làm 1 phép tính, nên phần lớn thời gian là chờ bộ nhớ. Chép mảng thì gần như chỉ có đọc và ghi.
+S: P1.4
 
-Q: Bạn tạo `v = x.view(4, 3)` rồi sửa `v[0,0]`. Chuyện gì xảy ra với `x`?
-A) `x` không đổi, vì `v` là một biến khác
-*B) `x` cũng đổi theo, vì hai tensor dùng chung vùng nhớ
-C) PyTorch báo lỗi vì view chỉ được đọc
-D) PyTorch tự tạo bản sao ngay lúc bạn sửa
-E: View chỉ là một cách đọc khác của cùng vùng nhớ. Muốn sửa mà không ảnh hưởng tới `x`, hãy dùng `clone`.
+Q: Bạn tạo `v = x.view(4, 3)` rồi gán `v[0,0] = -1`. Chuyện gì xảy ra với `x`?
+A) `x` giữ nguyên, vì `v` là một tensor khác
+*B) `x` đổi theo, vì hai bên chung vùng nhớ
+C) `x` giữ nguyên, vì `v` tự tách ra khi bị sửa
+D) Chương trình báo lỗi, vì view chỉ cho đọc
+>A) `v` là một đối tượng khác trong Python, nhưng các con số bên dưới chỉ có một bản. `x` và `v` là hai cách đọc cùng bản đó.
+>C) PyTorch không tự chép khi bạn ghi vào view. Muốn tách ra, bạn phải gọi `clone` trước khi sửa.
+>D) View ghi được như tensor thường, nên chương trình chạy êm. Không có báo lỗi nào mới là điều khiến lỗi này khó tìm.
+E: `v` là một đối tượng mới trong Python, nhưng nó chỉ là cách đọc khác của cùng vùng nhớ. PyTorch không tự tách ra khi bạn sửa. Muốn sửa mà không ảnh hưởng tới `x`, hãy dùng `clone` trước.
+S: P1.3
 [[/]]

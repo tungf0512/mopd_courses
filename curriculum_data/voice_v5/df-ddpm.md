@@ -81,7 +81,7 @@ Trên giấy thì ba cách ngang nhau. Nhưng mạng nào cũng sai một chút,
 
 ## DF2.5 | Loss đơn giản đã bỏ đi thứ gì?
 
-Nhìn lại loss ở DF2.2: bước nào cũng được tính như nhau. Nếu làm đúng theo cận dưới của likelihood thì không phải vậy. Mỗi bước sẽ có một hệ số riêng đứng trước $\lVert\epsilon-\hat\epsilon\rVert^2$. Với lịch tuyến tính, hệ số ấy là 0,2727 ở bước 2, 0,0737 ở bước 10, 0,0101 ở bước 100 và 0,0055 ở bước 500.
+Nhìn lại loss ở DF2.2: bước nào cũng được tính như nhau. Nếu làm đúng theo cận dưới của likelihood thì không phải vậy. Mỗi bước sẽ có một hệ số riêng đứng trước $\lVert\epsilon-\hat\epsilon\rVert^2$. Với lịch tuyến tính và phương sai chiều ngược chọn bằng $\beta_t$, hệ số ấy là 0,2727 ở bước 2, 0,0737 ở bước 10, 0,0101 ở bước 100 và 0,0055 ở bước 500.
 
 DDPM thay tất cả bằng 1. So với cận dưới, các bước ít nhiễu bị giảm trọng số rất mạnh. Ở đó chỉ còn những chi tiết mà mắt khó thấy, nên mạng được dồn sức cho các bước quyết định bố cục.
 
@@ -125,42 +125,66 @@ Muốn ôn lại nền tảng của DDPM, bạn quay về [N4](lesson:n-diff). C
 Q: $\bar\alpha$ ở bước trước là $0{,}90$ và $\beta=0{,}20$. $\bar\alpha$ ở bước này là bao nhiêu?
 A) 0,18
 *B) 0,72
-C) 1,10
+C) 0,80
 D) 0,70
-E: Mỗi bước nhân thêm $1-\beta$: $0{,}90\times0{,}80=0{,}72$. Trừ thẳng $\beta$ sẽ ra 0,70, gần đúng nhưng sai.
+>A) Bạn nhân $0{,}90$ với $\beta$. $\beta$ là phần nhiễu thêm vào, còn phần tín hiệu được giữ lại ở bước này là $1-\beta$.
+>C) $0{,}80$ là phần giữ lại của riêng bước này. $\bar\alpha$ tính gộp từ đầu, nên phải nhân thêm $0{,}90$ của các bước trước.
+>D) Bạn lấy $0{,}90-0{,}20$. Mỗi bước giữ lại một tỉ lệ của phần đang còn, nên phải nhân chứ không trừ.
+E: Mỗi bước nhân thêm $1-\beta$: $0{,}90\times0{,}80=0{,}72$. Trừ thẳng $\beta$ sẽ ra 0,70, trông gần đúng nhưng sai. Ra 0,80 là quên phần còn lại từ bước trước, còn 0,18 là do nhân với $\beta$.
+S: DF2.3
 
-Q: Hai nguồn tin có độ chính xác 10 và 4. Sau khi gộp lại, phương sai là bao nhiêu?
-A) $1/10+1/4=0{,}35$
-B) 14
-*C) $1/14\approx0{,}071$
-D) $1/40=0{,}025$
-E: Độ chính xác của hai nguồn độc lập thì cộng lại, được 14. Phương sai là nghịch đảo của nó. Cộng hai phương sai là làm mất thông tin thay vì thêm vào.
+Q: Hai nguồn tin về cùng một giá trị có phương sai $0{,}1$ và $0{,}25$. Gộp chúng theo độ chính xác thì phương sai mới là bao nhiêu?
+A) $0{,}350$
+B) $0{,}175$
+*C) $0{,}071$
+D) $0{,}025$
+>A) Bạn cộng hai phương sai. Phép cộng ấy dành cho tổng của hai đại lượng, còn ở đây là hai lời khuyên về cùng một giá trị.
+>B) Bạn lấy trung bình hai phương sai. Kết quả lớn hơn $0{,}1$, như thể nghe thêm một người lại khiến ta mù mờ hơn.
+>D) Bạn nhân hai phương sai với nhau. Thứ cần cộng lại là độ chính xác, 10 và 4, rồi mới lấy nghịch đảo.
+E: Độ chính xác là $1/0{,}1=10$ và $1/0{,}25=4$, cộng lại được 14, nên phương sai là $1/14\approx0{,}071$. Cộng hai phương sai ra $0{,}350$, lấy trung bình ra $0{,}175$: cả hai đều nói rằng nghe thêm một nguồn làm ta kém chắc hơn nguồn tốt nhất.
+S: DF2.3
 
 Q: Ở $\bar\alpha=0{,}01$, mạng đoán $\epsilon$ sai $0{,}1$. Ảnh gốc suy ra sai khoảng bao nhiêu?
 A) Khoảng 10
 B) Khoảng 0,1
 C) Khoảng 0,01
 *D) Khoảng 1,0
-E: Sai số bị nhân với $\sqrt{0{,}99/0{,}01}\approx9{,}95$, thành $0{,}995$. Nếu mạng đoán $v$, sai số chỉ khoảng 0,1.
+>A) Khoảng 10 là hệ số khuếch đại $\sqrt{0{,}99/0{,}01}$. Bạn còn phải nhân nó với sai số $0{,}1$ của mạng.
+>B) Sai số không truyền nguyên vẹn. Muốn có $x_0$ ta phải chia cho $\sqrt{\bar\alpha}=0{,}1$, nên cái sai bị phóng lên khoảng mười lần.
+>C) Bạn chia cho hệ số 10 thay vì nhân. Ở mức này ảnh gốc chỉ còn rất mờ, nên suy ngược lại phải kém chính xác hơn chứ không phải hơn.
+E: Sai số bị nhân với $\sqrt{0{,}99/0{,}01}\approx9{,}95$, thành $0{,}995$. Ra 10 là do dừng ở hệ số nhân, ra 0,01 là do chia thay vì nhân. Nếu mạng đoán $v$, sai số mới chỉ khoảng 0,1.
+S: DF2.4
 
-Q: DDPM bỏ hệ số đứng trước loss của từng bước. So với cận dưới của likelihood, việc này dồn thêm trọng số cho đâu?
-A) Chỉ bước cuối cùng
-*B) Các bước nhiều nhiễu hơn
-C) Mọi bước như nhau
-D) Các bước gần như không có nhiễu
-E: Hệ số gốc lớn nhất ở các bước ít nhiễu. Đặt tất cả bằng 1 tức là giảm phần của chúng và nâng phần còn lại lên.
+Q: DDPM thay hệ số trước loss của từng bước bằng 1. So với cận dưới của likelihood, việc này dồn thêm trọng số cho đâu?
+A) Các bước ít nhiễu, nơi có những chi tiết nhỏ
+*B) Các bước nhiều nhiễu, nơi định hình bố cục
+C) Không đâu cả, vì bước nào cũng có hệ số bằng 1
+D) Riêng bước 1, nơi lúc sinh không cộng thêm nhiễu
+>A) Trong cận dưới, các bước ít nhiễu đang có hệ số lớn nhất, như 0,2727 ở bước 2. San tất cả về 1 là lấy mất ưu thế ấy.
+>C) Sau khi san thì đúng là bằng nhau, nhưng đề hỏi so với cận dưới. Ở đó các hệ số vốn chênh nhau tới khoảng 50 lần.
+>D) Bước 1 cũng là một bước ít nhiễu, nên phần của nó giảm đi. Chuyện không cộng nhiễu thuộc về lúc lấy mẫu, không thuộc về loss.
+E: Trong cận dưới, hệ số lớn nằm ở các bước ít nhiễu: 0,2727 ở bước 2, chỉ 0,0055 ở bước 500. Đưa tất cả về 1 là kéo phần ít nhiễu xuống so với phần còn lại. Hệ số bằng nhau nghe trung lập, nhưng so với cận dưới thì vẫn là một thay đổi.
+S: DF2.5
 
-Q: Vì sao huấn luyện DDPM không cần chạy lần lượt từ bước 1 tới bước $t$?
-*A) Vì tính thẳng được $x_t$ từ $x_0$ và một lần nhiễu
-B) Vì $\epsilon$ giống nhau ở mọi ảnh
-C) Vì mạng nhớ được các bước trước
-D) Vì $\beta$ luôn bằng 0 ở các bước giữa
-E: Cộng nhiều Gaussian độc lập vẫn là một Gaussian, nên $t$ lần thêm nhiễu gộp được thành một lần.
+Q: Vòng huấn luyện này rút trúng $t=700$. Cách rẻ nhất để có đầu vào cho mạng là gì?
+*A) Trộn $x_0$ với một lần nhiễu theo $\bar\alpha_{700}$
+B) Thêm nhiễu lần lượt 700 lần, bắt đầu từ $x_0$
+C) Chạy mạng đi ngược từ bước $1\,000$ về bước 700
+D) Trộn $x_0$ với một lần nhiễu theo $\beta_{700}$
+>B) Làm vậy vẫn ra đúng phân phối, nhưng tốn 700 lần cộng nhiễu. Đề hỏi cách rẻ nhất, mà 700 lần ấy gộp được thành một.
+>C) Đi ngược là việc của lúc sinh ảnh, và ở đây sẽ phải gọi mạng 300 lần. Lúc huấn luyện ta có sẵn $x_0$, chỉ cần phá nó.
+>D) $\beta_{700}$ chỉ là lượng nhiễu của riêng bước 700. Đầu vào phải gánh nhiễu của cả 700 bước, và con số đó nằm trong $\bar\alpha_{700}$.
+E: Cộng nhiều Gaussian độc lập vẫn ra Gaussian, nên 700 lần thêm nhiễu gộp được thành một. Làm lần lượt cũng ra đúng phân phối ấy nhưng tốn gấp 700. Còn $\beta_{700}$ chỉ là lượng nhiễu của riêng bước 700, dùng nó thì ảnh gần như còn nguyên.
+S: DF2.2
 
-Q: Lúc lấy mẫu ta không biết $x_0$. DDPM lấy nó từ đâu?
-*A) Suy ra từ $\epsilon$ mà mạng đoán
-B) Đặt bằng 0
-C) Chép từ bước trước
-D) Rút ngẫu nhiên từ tập huấn luyện
-E: Khi biết $x_t$ và $\bar\alpha_t$, có $\epsilon$ là tính ra $x_0$ và ngược lại. Đó cũng là lý do sai số ở $\epsilon$ truyền sang $x_0$.
+Q: Phép tính đi ngược một bước cần $x_0$, mà lúc lấy mẫu ta không có nó. DDPM dùng gì thay vào?
+*A) Giá trị suy ra từ $x_t$ và $\epsilon$ mà mạng đoán
+B) Chính $x_t$, vì hai bước liền nhau gần bằng nhau
+C) Trung bình của dữ liệu, vì đó là lời đoán an toàn
+D) Một ảnh thật rút ngẫu nhiên từ tập huấn luyện
+>B) $x_t$ gần với $x_{t-1}$, còn $x_0$ thì có thể ở cách đó hàng trăm bước. Khi nhiễu cao, $x_t$ và $x_0$ gần như không giống nhau.
+>C) Lời đoán ấy bỏ qua hẳn $x_t$ đang có, nên mẫu nào cũng bị kéo về cùng một chỗ. Mạng cho ta lời đoán riêng cho từng $x_t$.
+>D) Ảnh ấy chẳng liên quan gì tới $x_t$ đang khử nhiễu. Mỗi bước rút một ảnh khác thì đường đi bị kéo mỗi lần một hướng.
+E: Biết $x_t$ và $\bar\alpha_t$ thì có $\epsilon$ là tính ra $x_0$, và ngược lại. Hai bước liền nhau đúng là gần nhau, nhưng $x_0$ ở cách đó cả trăm bước. Vì $x_0$ suy ra từ $\epsilon$, sai số ở $\epsilon$ cũng truyền sang nó.
+S: DF2.3
 [[/]]

@@ -136,31 +136,47 @@ Khi làm với tokenizer thật, bạn hãy ghi lại: văn bản gốc hay đã
 
 [[30 quiz]]
 .qs
-Q: Chữ "ắ" viết bằng U+1EAF, và viết bằng "a" cộng U+0306 cộng U+0301. Số mã ký tự và số byte UTF-8 của hai cách là bao nhiêu?
-*A) 1 mã, 3 byte và 3 mã, 5 byte
-B) Cả hai đều 1 mã, 1 byte
-C) Cả hai đều 3 mã, 3 byte
-D) 1 mã, 5 byte và 3 mã, 3 byte
-E: Chữ "a" tốn 1 byte, mỗi dấu rời tốn 2 byte, cộng lại là 5. Hai cách viết tương đương và nhìn giống nhau, nhưng máy lưu khác nhau.
+Q: Một chuỗi gồm chữ "ắ" dựng sẵn (U+1EAF) và emoji 😀. Lần lượt `len` trong Python, `length` trong JavaScript và số byte UTF-8 của nó là bao nhiêu?
+*A) 2, 3 và 7
+B) 3, 2 và 7
+C) 2, 2 và 7
+D) 2, 3 và 9
+>B) Bạn đã đảo hai hàm. `len` của Python đếm mã ký tự, ra 2; `length` của JavaScript đếm đơn vị UTF-16, và emoji cần hai đơn vị.
+>C) Emoji 😀 không vừa trong một đơn vị UTF-16, nên JavaScript lưu nó bằng hai đơn vị. `length` vì thế là 3 chứ không phải 2.
+>D) Bạn đã tính "ắ" theo cách viết rời, 5 byte. Bản dựng sẵn U+1EAF chỉ tốn 3 byte, cộng 4 byte của emoji là 7.
+E: Python đếm mã ký tự: 2. JavaScript đếm đơn vị UTF-16: "ắ" một đơn vị, emoji hai, cộng là 3. Byte UTF-8: 3 cho "ắ" và 4 cho emoji, cộng là 7. Ba con số này đo ba đơn vị khác nhau, và không con số nào là số token.
+S: TK1.1
 
-Q: Một dây chuyền bỏ dấu trước khi cắt token. Giải mã xong có lấy lại được đúng byte gốc không?
-A) Có, vì BPE không làm mất gì
-*B) Không, dấu đã mất từ trước khi tới khâu chia mảnh
-C) Có, vì token ID là cố định
-D) Có, miễn là từ điển đủ lớn
-E: Khâu sau không thể khôi phục thứ mà khâu trước đã vứt. Dây chuyền này chỉ có thể hứa trả lại văn bản đã bỏ dấu.
+Q: Dây chuyền của bạn bỏ dấu tiếng Việt rồi mới cắt token. Đầu vào là "mạ", giải mã ra "ma". Thông tin về dấu đã mất ở bước nào?
+A) Ở bước giải mã, vì bộ giải mã không ghép dấu trở lại
+*B) Ở bước bỏ dấu, trước cả khi tới khâu chia mảnh
+C) Ở bước chia mảnh, vì từ điển thiếu mảnh cho "mạ"
+D) Ở bước NFKC, vì nó gộp chữ có dấu về chữ không dấu
+>A) Bộ giải mã chỉ ghép lại những gì nó nhận được. Dấu đã bị xóa từ trước, nên không còn gì để ghép.
+>C) Thiếu mảnh thì tokenizer vẫn lùi về được từng byte. Ở đây chuỗi tới khâu chia mảnh đã là "ma" rồi.
+>D) NFKC gộp những ký tự gần giống về công dụng, như ① thành 1. Nó không bỏ dấu tiếng Việt: "ạ" sau NFKC vẫn là "ạ".
+E: Khâu sau không khôi phục được thứ khâu trước đã vứt. Bước bỏ dấu biến "mạ" thành "ma" trước khi tokenizer kịp nhìn thấy, nên dây chuyền này chỉ hứa trả lại được văn bản đã bỏ dấu. Giải mã ra "ma" đúng với lời hứa ấy, không phải lỗi của bộ giải mã.
+S: TK1.3
 
-Q: Vì sao giải mã từng token riêng lẻ có thể ra ký tự lỗi, trong khi giải mã cả chuỗi thì đúng?
-A) Vì softmax cho kết quả khác
-B) Vì mỗi ID luôn là một ký tự Unicode
-*C) Vì một token có thể chỉ chứa một phần các byte của ký tự
-D) Vì mọi tokenizer đều làm mất thông tin
-E: Phải gom đủ byte rồi mới giải mã. Khi hiện chữ theo từng token, bộ giải mã cần giữ lại các byte còn dang dở.
+Q: Bạn hiện câu trả lời theo từng token, giải mã riêng mỗi token ngay khi nó tới. Thỉnh thoảng màn hình hiện ký tự lỗi, dù giải mã cả chuỗi ở cuối thì đúng. Vì sao?
+A) Mô hình sinh ra token hỏng rồi tự sửa lại ở token sau
+B) Bảng tra từ ID sang ký tự bị lệch ở vài token hiếm
+*C) Một token có thể chỉ chứa một phần byte của một ký tự
+D) Bước chuẩn hóa NFC chưa chạy lại trên từng token riêng
+>A) Dãy ID không hề đổi, giải mã cả chuỗi vẫn đúng. Lỗi nằm ở chỗ ta giải mã quá sớm, không phải ở mô hình.
+>B) Nếu bảng tra lệch thì giải mã cả chuỗi cũng sai. Ở đây cùng một dãy ID mà ghép lại thì đúng, nên bảng tra không có lỗi.
+>D) Chuẩn hóa chạy trên văn bản đầu vào, trước khi cắt. Nó không ghép được những byte của một ký tự đã bị chia ra hai token.
+E: Token của tokenizer theo byte là một nhóm byte, và nhóm ấy có thể dừng giữa một ký tự nhiều byte như "ắ". Giải mã riêng phần dở dang ấy cho ký tự lỗi. Vì vậy khi hiện chữ theo từng token, bộ giải mã phải giữ lại các byte còn dang dở và chờ token sau.
+S: TK1.5
 
-Q: Hai tokenizer có cùng cỡ từ điển. Như vậy đã đủ để nói chúng giống nhau chưa?
-A) Đủ, vì $V$ bằng nhau
-B) Đủ, nếu cả hai cùng tên BPE
-C) Đủ, nếu ID đều là số nguyên
-*D) Chưa, các khâu khác vẫn có thể khác nhau
-E: Chuẩn hóa, ranh giới cắt, quy tắc gộp, ánh xạ ID và bộ giải mã đều ảnh hưởng tới kết quả. Một con số $V$ không nói gì về những thứ đó.
+Q: Hai tokenizer đều là BPE theo byte và đều có $V=50\,000$. Trên cùng một văn bản tiếng Việt, chúng cho số token khác nhau. Giải thích nào hợp lý nhất?
+A) Một trong hai cài BPE sai, vì cùng $V$ phải cắt giống nhau
+B) Số token còn tùy cỡ batch và cửa sổ ngữ cảnh lúc chạy
+C) Hai bên đánh số hiệu cho các mảnh theo thứ tự khác nhau
+*D) Chuẩn hóa, cắt sơ bộ hay quy tắc gộp của hai bên khác nhau
+>A) Cùng tên BPE và cùng $V$ chưa nói gì về chuẩn hóa, ranh giới cắt hay dữ liệu đã dùng để học quy tắc gộp. Khác kết quả là bình thường.
+>B) Tokenizer cắt văn bản như nhau dù batch to hay nhỏ. Cửa sổ ngữ cảnh chỉ giới hạn số token đưa vào mô hình.
+>C) Đổi thứ tự số hiệu chỉ đổi con số gắn cho mỗi mảnh. Văn bản vẫn bị cắt thành chừng ấy mảnh, nên số token không đổi.
+E: Một tokenizer được xác định bởi cả dây chuyền: chuẩn hóa, cắt sơ bộ, quy tắc gộp học từ dữ liệu nào, token thêm vào và bộ giải mã. Hai tokenizer cùng $V$ có thể giữ những mảnh rất khác nhau, nên cắt cùng một câu ra số token khác nhau.
+S: TK1.4
 [[/]]

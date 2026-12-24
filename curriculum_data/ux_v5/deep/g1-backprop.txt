@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F5.5 :: Dành cho bạn muốn tự suy ra hệ số của He và Xavier thay vì chỉ nhớ công thức.
+F5.9 :: Dành cho bạn sắp dùng `detach`, chia sẻ trọng số hay gắn adapter vào mô hình của mình.

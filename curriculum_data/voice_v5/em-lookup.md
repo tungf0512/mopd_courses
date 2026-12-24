@@ -146,7 +146,7 @@ Q: ID 2 xuất hiện ở hai vị trí, gradient gửi về là $[1;\,0]$ và $
 B) $[0;\,2]$
 C) $[0;\,0]$
 D) $[0{,}5;\,1]$
-E: Các vị trí cùng ID được cộng lại. Đáp án B là lỗi ghi đè. Đáp án D chỉ đúng khi bạn chủ động chia cho số lần xuất hiện.
+E: Các vị trí cùng ID được cộng lại. Đáp án ‹B› là lỗi ghi đè. Đáp án ‹D› chỉ đúng khi bạn chủ động chia cho số lần xuất hiện.
 
 Q: Bảng embedding dùng chung với lớp đầu ra. Token không có trong đầu vào thì hàng của nó có thể nhận gradient không?
 A) Không bao giờ

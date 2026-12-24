@@ -1,0 +1,5 @@
+$a$ :: Đáp án chuẩn. Ở nhiều bài khác, chữ này chỉ một token hay một hành động :: VR2.3
+$\hat a$ :: Câu trả lời của mô hình, đã đọc thành số :: VR2.3
+$\mathrm{atol}$ :: Sai số tuyệt đối cho phép, một ngưỡng cố định :: VR2.3
+$\mathrm{rtol}$ :: Sai số tương đối cho phép, được nhân với độ lớn của đáp án :: VR2.3
+$|\hat a-a|$ :: Khoảng cách giữa câu trả lời và đáp án, đem so với tổng hai ngưỡng :: VR2.3

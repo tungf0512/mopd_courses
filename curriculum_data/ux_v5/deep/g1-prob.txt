@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F1.5 :: Dành cho bạn muốn thấy SGD, policy gradient và GRPO dùng trung bình mẫu ở chỗ nào.
+F1.8 :: Dành cho bạn muốn biết prior làm đổi đáp số ra sao, và vì sao bốc thêm mẫu không tạo ra dữ liệu mới.
+F1.11 :: Dành cho bạn đang viết báo cáo và phải chọn đo đại lượng nào.

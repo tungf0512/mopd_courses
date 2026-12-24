@@ -1,0 +1,5 @@
+$j$ :: Số thứ tự của một nguồn dữ liệu trong hỗn hợp :: SF2.6
+$p_j$ :: Xác suất bốc một mẫu từ nguồn $j$. Ở đây nó không phải xác suất của token :: SF2.6
+$T_j$ :: Số token được chấm trung bình của một mẫu trong nguồn $j$ :: SF2.6
+$p_jT_j$ :: Phần đóng góp của nguồn $j$ vào loss (theo tỉ lệ), khi lấy trung bình trên mọi token :: SF2.6
+$-100$ :: Giá trị nhãn báo "đừng chấm vị trí này" trong bản TRL mà bài đọc :: SF2.7

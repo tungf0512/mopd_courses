@@ -1,0 +1,12 @@
+$k$ :: Xác suất theo mốc cũ của máy huấn luyện chia cho xác suất lúc sinh, tại cùng một token. Hai máy đồng ý thì $k=1$ :: 5.1
+$[\alpha,\beta]$ :: Dải chấp nhận quanh $1$. Ở bài này $\beta$ là cận trên của dải, không phải hệ số KL :: 5.1
+$M$ :: Công tắc: bằng $1$ nếu $k$ nằm trong dải, bằng $0$ nếu ra ngoài :: 5.1
+$w$ :: Trọng số đầy đủ của token, $w=kM$ :: 5.1
+$b$ :: Phân phối đã thật sự sinh ra câu trả lời, ở máy sinh câu :: 5.11
+$o$ :: Mốc cũ: phân phối của máy huấn luyện trước lần cập nhật :: 5.11
+$p_\theta$ :: Mô hình đang học, thứ duy nhất đổi trong lần cập nhật :: 5.11
+$r$ :: Tỉ số $p_\theta/o$, đo mô hình đã đi bao xa trong khi học. PPO cắt tỉ số này, không cắt $k$ :: 5.11
+$\delta$ :: Mức lệch tối đa của mỗi logit giữa hai máy. Khi đó mỗi log-xác suất lệch không quá $2\delta$ :: 5.3
+$C$ :: Mức trần của TIS: trọng số là $\min(k,C)$ :: 5.6
+$\phi$ :: Ngưỡng của KPop cho KL hai ngả giữa hai máy, thay cho dải tỉ số :: 5.8
+$M(k)$ :: Cách viết của Ring-1T cho trọng số đầy đủ: bằng $k$ trong dải, $0$ ngoài dải. Khác với công tắc $M$ của bài này :: 5.11

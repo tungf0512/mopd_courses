@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+N2.7 :: Dành cho bạn muốn tự viết chiều lan truyền ngược của phép tích chập.
+N2.8 :: Dành cho bạn muốn cài CNN từ đầu và tập bắt lỗi trong bản cài đó.

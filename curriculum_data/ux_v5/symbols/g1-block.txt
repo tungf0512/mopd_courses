@@ -1,0 +1,13 @@
+$h+F(N(h))$ :: Khối pre-norm: $h$ đi thẳng, phép chuẩn hóa $N$ chỉ nằm trên nhánh phụ $F$ :: F7.1
+$\odot$ :: Nhân từng phần tử, chính là chiếc cổng trong SwiGLU :: F7.1
+$\theta_i$ :: Tốc độ xoay của cặp tọa độ thứ $i$ trong RoPE. Ở đây không phải tham số của mô hình :: F7.2
+$R_{\,n-m}$ :: Phép xoay còn lại giữa query ở vị trí $m$ và key ở vị trí $n$ :: F7.2
+$x$ :: Vector của một token trên residual stream, đi suốt từ tầng đầu tới tầng cuối :: F7.3
+$L$ :: Số tầng của mô hình. Ở bài F6, chữ này là độ dài chuỗi :: F7.4
+$12d^2$ :: Số trọng số của một khối kiểu GPT-2: $4d^2$ cho attention và $8d^2$ cho MLP :: F7.4
+$Vd$ :: Số tham số của bảng embedding, với $V$ là số token trong từ điển :: F7.4
+$d_{ff}$ :: Chiều ẩn của MLP. Với SwiGLU, $8d/3$ giữ ngang ngân sách $8d^2$ :: F7.5
+$n_{kv}$ :: Số head K/V được lưu. GQA và MQA làm số này nhỏ hơn số head query. Từ F7.9 viết là $H_{kv}$ :: F7.6
+$b$ :: Số byte cho mỗi phần tử trong cache, chẳng hạn 2 với bf16 :: F7.6
+$t/s$ :: Position Interpolation: vị trí $t$ được nén $s$ lần để về vùng góc xoay đã quen :: F7.7
+$(T,D)$ :: Trục thời gian và trục đặc trưng. LayerNorm chỉ nên tính trên $D$ của từng token :: F7.12

@@ -127,32 +127,47 @@ Lab bên dưới đi lại các phép tính của bài. Bài tập đáng làm n
 
 [[32 quiz]]
 .qs
-Q: Một cặp được chấm bốn lần: $A$ thắng ba, thua một. Margin DPO tối ưu là bao nhiêu nếu không có ràng buộc nào khác?
+Q: Một cặp được chấm bốn lần: $A$ thắng ba, thua một. Không có ràng buộc nào khác, margin DPO tối ưu theo chiều $A$ trừ $B$ là bao nhiêu?
 A) $0{,}75$
-B) $1$
+B) $(\ln3)/\beta$
 *C) $\ln3$
 D) Vô hạn
-E: Đạo hàm bằng 0 khi $\sigma(m)=3/4$, tức $m=\ln3$. Muốn ra xác suất sinh $A$ thì còn cần $\beta$ và mô hình tham chiếu.
+>A) $0{,}75$ là xác suất dự đoán $\sigma(m^*)$, không phải margin. Margin là log của tỉ số $0{,}75/0{,}25$.
+>B) Margin đã có $\beta$ bên trong, nên nó không phụ thuộc $\beta$. Chia cho $\beta$ là bước đổi sang log-ratio của policy.
+>D) Margin chỉ chạy ra vô hạn khi mọi phiếu cùng chiều. Một phiếu trái chiều đã đủ tạo điểm dừng.
+E: Đạo hàm của loss trung bình là $\sigma(m)-0{,}75$, bằng 0 khi $\sigma(m)=3/4$, tức $m=\ln3$. Đây là margin, đã gồm $\beta$; muốn ra xác suất sinh $A$ mới phải chia ngược cho $\beta$ và tính cả mô hình tham chiếu.
+S: DP5.2
 
-Q: Tỉ lệ thích $A$ thật là $p=0{,}8$, người chấm bấm nhầm hai chiều với $\varepsilon=0{,}1$. Ta quan sát được tỉ lệ nào?
+Q: Tỉ lệ thích $A$ thật là $p=0{,}8$. Người chấm bấm nhầm ở cả hai chiều với xác suất $\varepsilon=0{,}1$. Tỉ lệ chọn $A$ ta quan sát được là bao nhiêu?
 *A) $0{,}74$
 B) $0{,}8$
-C) $0{,}9$
-D) $0{,}5$
-E: $\varepsilon+(1-2\varepsilon)p=0{,}1+0{,}8\times0{,}8=0{,}74$. Đi ngược lại từ $0{,}74$ về $0{,}8$ thì phải biết $\varepsilon$.
+C) $0{,}72$
+D) $0{,}70$
+>B) Đó là tỉ lệ thật. Một phần phiếu đã bị bấm nhầm, nên thứ ta thấy kéo về phía $1/2$.
+>C) Bạn mới tính phần chọn $A$ và bấm đúng, $0{,}9\times0{,}8$. Còn $0{,}1\times0{,}2=0{,}02$ là người thích $B$ nhưng bấm nhầm sang $A$.
+>D) Bạn đã trừ thẳng $\varepsilon$ khỏi $p$. Bấm nhầm chỉ xảy ra trên một phần phiếu, và có cả chiều từ $B$ sang $A$.
+E: $\varepsilon+(1-2\varepsilon)p=0{,}1+0{,}8\times0{,}8=0{,}74$, gồm $0{,}72$ bấm đúng và $0{,}02$ bấm nhầm từ phía $B$. Đi ngược lại từ $0{,}74$ về $0{,}8$ thì phải biết $\varepsilon$.
+S: DP5.4
 
-Q: Sửa loss theo mức nhiễu $\varepsilon$ đã biết khác làm mềm nhãn ở điểm nào?
-A) Không khác, chỉ là hai tên gọi
-B) Sửa loss không cần giả định gì về nhiễu
-C) Làm mềm nhãn mới có thể cho loss âm
-*D) Sửa loss có một số hạng mang dấu trừ và chia cho $1-2\varepsilon$, còn làm mềm nhãn chỉ cộng với trọng số dương
-E: Dấu trừ giúp kỳ vọng trở về loss sạch khi $\varepsilon$ và giả định bấm nhầm đều đúng. Làm mềm nhãn chỉ đặt một mức đích, không khử nhiễu.
+Q: Log huấn luyện cho thấy vài mẫu có loss âm. Điều này khớp với cách nào trong hai cách xử lý nhãn trái chiều?
+A) Làm mềm nhãn, vì nhãn mềm hạ đích xuống dưới 1
+B) Cả hai, vì đây là hai tên của cùng một phép tính
+C) Không cách nào, loss âm nghĩa là mã đang có lỗi
+*D) Sửa nhiễu, vì nó trừ một số hạng rồi chia $1-2\varepsilon$
+>A) Làm mềm nhãn cộng hai loss dương với trọng số dương, nên từng mẫu không bao giờ âm.
+>B) Chúng có thể nấp sau cùng tên tham số `label_smoothing`, nhưng là hai công thức khác nhau. Chỉ công thức sửa nhiễu có dấu trừ.
+>C) Loss đã sửa nhiễu có thể âm ở từng mẫu mà vẫn đúng. Điều nó hứa là trung bình, không phải từng mẫu.
+E: Loss sửa nhiễu trừ đi $\varepsilon\operatorname{softplus}(m)$ rồi phóng to, nên ở $m=2$, $\varepsilon=0{,}1$ nó ra khoảng $-0{,}1231$. Làm mềm nhãn chỉ cộng hai số hạng dương. Thấy loss âm thì đừng vội coi là thành tích, cũng đừng vội coi là lỗi.
+S: DP5.4
 
-Q: $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$, đều với tỉ lệ $0{,}8$. Có bộ điểm Bradley–Terry nào khớp cả ba không?
-A) Có, nếu tăng learning rate
-*B) Không, vì tổng các hiệu quanh vòng phải bằng 0 trong khi dữ liệu đòi $3\ln4$
-C) Có, nếu bỏ mô hình tham chiếu
-D) Có, nếu huấn luyện thêm một epoch
-E: Đây là giới hạn của việc dùng một thang điểm duy nhất. Nên xem lại tiêu chí chấm và cách gộp ý kiến trước khi đổ lỗi cho optimizer.
-
+Q: Người ta thích $A$ hơn $B$, $B$ hơn $C$, $C$ hơn $A$, mỗi lần đều với tỉ lệ $0{,}8$. Có bộ điểm Bradley–Terry nào khớp cả ba không?
+A) Có, nếu huấn luyện đủ lâu với learning rate nhỏ
+*B) Không, vì quanh một vòng tổng các hiệu điểm bằng 0
+C) Có, nếu bỏ mô hình tham chiếu ra khỏi loss DPO
+D) Có, nếu gán cho cả ba câu cùng một điểm số
+>A) Đây không phải chuyện tối ưu. Không bộ điểm nào thỏa cả ba tỉ lệ, nên chạy lâu bao nhiêu cũng không tới.
+>C) Mô hình tham chiếu không đổi được cấu trúc của thang điểm. Mỗi câu vẫn chỉ có một điểm, và vòng tròn vẫn mâu thuẫn.
+>D) Ba điểm bằng nhau cho mỗi cặp tỉ lệ $0{,}5$, không phải $0{,}8$. Đó là một thỏa hiệp, không phải khớp.
+E: Tỉ lệ $0{,}8$ đòi mỗi hiệu điểm bằng $\ln4$, nên quanh vòng ba hiệu cộng lại $3\ln4$. Nhưng đi một vòng về chỗ cũ thì tổng các hiệu luôn bằng 0. Nên xem lại tiêu chí chấm và cách gộp ý kiến trước khi đổ lỗi cho optimizer.
+S: DP5.6
 [[/]]

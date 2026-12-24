@@ -1,0 +1,55 @@
+# Mỗi dòng là một nhóm cách gọi cùng một thứ, ngăn bằng dấu =. Gõ cách nào cũng tìm ra cả nhóm.
+# Không cần thêm bản không dấu: ô tìm kiếm tự bỏ dấu.
+chưng cất = distillation = distill
+chưng cất trên policy = on-policy distillation = opd
+nhiều thầy = nhiều teacher = multi-teacher = mopd
+thầy = teacher
+trò = student
+học tăng cường = reinforcement learning = rl
+phần thưởng = reward
+mô hình thưởng = reward model
+hack phần thưởng = reward hacking = lừa bộ chấm
+chính sách = policy
+lợi thế = advantage
+hàm giá trị = value function = critic
+lấy mẫu theo trọng số = importance sampling
+lấy mẫu loại bỏ = rejection sampling
+lấy mẫu = sampling
+giải mã suy đoán = speculative decoding = speculative sampling = đoán trước token
+nhiệt độ = temperature
+phương sai = variance
+kỳ vọng = expectation
+entropy chéo = cross-entropy = cross entropy
+thông tin tương hỗ = mutual information
+phân kỳ kl = kl divergence = kullback leibler = kl
+hạ gradient = gradient descent
+lan truyền ngược = backpropagation = backprop
+chuẩn hóa = normalization = layernorm
+tốc độ học = learning rate
+đạo hàm = derivative
+đại số tuyến tính = linear algebra
+trị riêng = eigenvalue
+chú ý = attention
+mặt nạ = mask
+vị trí xoay = rotary = rope
+bộ nhớ đệm = kv cache
+tách từ = tokenization = tokenizer = tokenize
+vector từ = embedding
+tiền huấn luyện = pretraining = pre-training
+sau huấn luyện = post-training
+tinh chỉnh = fine-tuning = finetune = sft
+hỗn hợp chuyên gia = mixture of experts = moe
+định luật tỉ lệ = scaling law
+số thực 16 bit = bf16 = fp16 = mixed precision
+quên kỹ năng = catastrophic forgetting = forgetting
+học từ sở thích = preference learning = preference optimization
+phản hồi của người = human feedback = rlhf
+ngoại tuyến = offline
+mô hình thế giới = world model
+khuếch tán = diffusion
+khớp dòng = flow matching
+tự cải tiến = self-improvement = rsi
+suy luận từng bước = chain of thought = cot
+đánh giá = evaluation = benchmark
+khoảng tin cậy = confidence interval
+khám phá = exploration

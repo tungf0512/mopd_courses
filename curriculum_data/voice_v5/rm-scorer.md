@@ -130,38 +130,58 @@ Muốn phát hiện, hãy tự tạo những cặp phá vỡ mối liên hệ: c
 
 [[31 quiz]]
 .qs
-Q: Một bạn cho mỗi điểm qua sigmoid để nó nằm trong $[0,1]$, rồi vẫn dùng $\sigma(r_A-r_B)$ làm xác suất. Mô hình này có biểu diễn được mọi xác suất trong khoảng $(0,1)$ không?
-A) Có, vì sigmoid luôn phủ hết $(0,1)$
-*B) Không, vì hiệu điểm bị nhốt trong $[-1,1]$
-C) Có, miễn là batch đủ lớn
-D) Có, vì xác suất không phụ thuộc vào likelihood
-E: Hiệu nằm trong $[-1,1]$ nên xác suất chỉ chạy trong khoảng $0{,}269$ tới $0{,}731$. Muốn rộng hơn phải đổi kiến trúc hoặc thang điểm một cách có chủ đích.
+Q: Một bạn cho mỗi điểm qua sigmoid để nó nằm trong $[0,1]$, rồi vẫn dùng $\sigma(r_A-r_B)$ làm xác suất. Người chấm chọn câu $A$ trong $90\%$ số lần. Mô hình này có khớp được con số $0{,}9$ không?
+A) Có, vì sigmoid của hiệu điểm phủ hết khoảng $(0,1)$
+*B) Không, vì hiệu điểm bị nhốt trong $[-1,1]$, trần là $0{,}731$
+C) Có, nếu huấn luyện đủ lâu để hai điểm chạm hẳn 1 và 0
+D) Có, chỉ cần cho sigmoid ở mỗi điểm dốc hơn nữa
+>A) Sigmoid phủ $(0,1)$ khi đầu vào chạy trên cả trục số. Ở đây đầu vào là hiệu của hai số trong $[0,1]$, chỉ chạy từ $-1$ tới $1$.
+>C) Dù hai điểm chạm hẳn 1 và 0, hiệu cũng chỉ bằng 1, và $\sigma(1)\approx0{,}731$. Huấn luyện lâu bao nhiêu cũng không vượt được trần này.
+>D) Sigmoid dốc hơn vẫn chỉ cho điểm trong $[0,1]$. Hiệu vẫn nằm trong $[-1,1]$, nên xác suất vẫn không vượt $0{,}731$.
+E: Mỗi điểm thuộc $[0,1]$ nên hiệu thuộc $[-1,1]$, và $\sigma(r_A-r_B)$ chỉ chạy từ $0{,}269$ tới $0{,}731$. Con số $0{,}9$ nằm ngoài tầm với dù huấn luyện bao lâu. Vì thế head để điểm tự do, còn sigmoid chỉ đặt lên hiệu.
+S: RM1.1
 
-Q: Padding nằm bên trái, mặt nạ là $[0,0,1,1]$. Đếm từ 0, token hợp lệ cuối ở vị trí nào?
-A) $1$
-B) $2$
-*C) $3$
-D) $0$
-E: Lấy chỉ số lớn nhất có mặt nạ bằng 1. Cách "đếm số token rồi trừ 1" cho ra $1$, và chỉ đúng khi các token thật nằm liền nhau từ vị trí 0.
+Q: Padding nằm bên trái, mặt nạ là $[0,0,0,1,1,1]$. Đếm từ 0, điểm phải được đọc ở vị trí nào?
+A) $2$
+B) $3$
+*C) $5$
+D) $6$
+>A) Bạn đã lấy số token thật trừ 1. Cách đó chỉ đúng khi padding nằm bên phải; ở đây vị trí 2 là một ô độn.
+>B) Vị trí 3 là token thật đầu tiên. Điểm được đọc ở token thật cuối cùng, khi mô hình đã thấy hết câu.
+>D) Chuỗi có 6 ô, đếm từ 0 thì ô cuối là vị trí 5. Số 6 là độ dài, không phải một chỉ số.
+E: Lấy chỉ số lớn nhất có mặt nạ bằng 1, ở đây là 5. Cách "đếm số token rồi trừ 1" cho ra 2, rơi đúng vào một ô độn, vì nó ngầm cho rằng token thật nằm liền nhau từ vị trí 0.
+S: RM1.2
 
 Q: Cho $h_W=2$, $h_L=1$, $w=0$, $b=7$, câu $W$ được chọn. Gradient của loss theo $w$ và theo $b$ là bao nhiêu?
 *A) $-0{,}5$ và $0$
-B) $+0{,}5$ và $1$
-C) $0$ và $-0{,}5$
-D) Cả hai bằng $0$
-E: Hai điểm bằng nhau nên $d=0$ và $\partial\ell/\partial d=-0{,}5$. Nhân với $h_W-h_L=1$ được $-0{,}5$. Bias có mặt trong cả hai điểm nên bị khử khi lấy hiệu.
+B) $+0{,}5$ và $0$
+C) $-0{,}5$ và $-0{,}5$
+D) $0$ và $0$
+>B) Bạn đã mất dấu trừ. Loss là $\operatorname{softplus}(-d)$, nên $\partial\ell/\partial d=-\sigma(-d)=-0{,}5$. Gradient âm thì bước cập nhật tăng $w$.
+>C) Bạn chỉ cộng $b$ vào một điểm. Hai câu dùng chung head nên $b$ có mặt trong cả $r_W$ lẫn $r_L$ và tự khử trong $d$.
+>D) Hai điểm bằng nhau thì loss là $\ln2$, chưa phải nhỏ nhất. Đạo hàm theo $d$ là $-\sigma(0)=-0{,}5$, khác 0.
+E: Hai điểm bằng nhau nên $d=0$ và $\partial\ell/\partial d=-\sigma(0)=-0{,}5$. Nhân với $h_W-h_L=1$ được $-0{,}5$ cho $w$. Bias có mặt trong cả hai điểm nên bị khử khi lấy hiệu, gradient của nó bằng 0 dù $b$ lớn cỡ nào.
+S: RM1.3
 
-Q: Hai cặp có điểm giữa $+1$ và $-1$. So bình phương trung bình của cả batch với trung bình của $\alpha(r_W+r_L)^2$ trên từng cặp:
-A) Cả hai luôn bằng $0$
-B) Cả hai bằng $\alpha$
-C) Không tính được khi thiếu nhãn
-*D) Cái đầu bằng $0$, cái sau bằng $4\alpha$
-E: Lấy trung bình cả batch thì $+1$ và $-1$ triệt tiêu nhau. Phạt từng cặp thì bình phương trước khi cộng, nên mỗi cặp đóng góp $4\alpha$.
+Q: Hai cặp có điểm giữa $m=+2$ và $m=-2$, với $\alpha=0{,}1$. Tính $\alpha$ nhân bình phương của trung bình $r_W+r_L$ trên cả batch, rồi tính trung bình của $\alpha(r_W+r_L)^2$ trên từng cặp.
+A) $0$ và $0{,}4$
+B) $1{,}6$ và $1{,}6$
+C) $0$ và $0$
+*D) $0$ và $1{,}6$
+>A) Bạn đã bình phương điểm giữa $m$. Phạt đặt lên tổng $r_W+r_L=2m$, nên mỗi cặp đóng góp $\alpha(2m)^2=4\alpha m^2=1{,}6$.
+>B) Với cách đầu, ta lấy trung bình trước rồi mới bình phương. Tổng của hai cặp là $+4$ và $-4$, triệt tiêu nhau, nên con số này bằng 0.
+>C) Phạt từng cặp bình phương trước khi lấy trung bình, nên $+4$ và $-4$ không triệt tiêu. Mỗi cặp vẫn bị phạt vì đang lệch khỏi 0.
+E: Trung bình $r_W+r_L$ của batch là 0, nên cách đầu cho 0. Phạt từng cặp: mỗi cặp có $r_W+r_L=2m=\pm4$, bình phương được 16, nhân $\alpha$ được $1{,}6$, trung bình hai cặp vẫn là $1{,}6$. Phạt trên batch chỉ thấy độ lệch chung, phạt từng cặp thấy độ lệch của từng cặp.
+S: RM1.4
 
-Q: Trong mọi cặp huấn luyện, câu tốt hơn cũng là câu dài hơn. Tập giữ riêng lấy cùng cách đạt 100%. Bạn kết luận được gì?
-A) Mô hình đã đo đúng chất lượng
-B) Độ dài không ảnh hưởng tới điểm
-C) Không cần tạo thêm cặp phản ví dụ
-*D) Chưa biết mô hình chấm theo chất lượng hay theo độ dài
-E: Tập giữ riêng có cùng mối liên hệ nên mọi bộ trọng số có tổng $w_1+w_2$ dương đều đạt 100%. Chỉ các cặp phá mối liên hệ ấy mới phân biệt được.
+Q: Trong mọi cặp huấn luyện, câu tốt hơn cũng là câu dài hơn. Tập giữ riêng lấy cùng cách đạt $100\%$. Bạn kết luận được gì?
+A) Mô hình đã học đúng chất lượng, vì tập giữ riêng đạt $100\%$
+B) Độ dài không quan trọng, vì nó luôn đi cùng chất lượng
+C) Mô hình chấm theo độ dài, vì độ dài dễ học hơn chất lượng
+*D) Chưa biết mô hình dựa vào chất lượng hay vào độ dài
+>A) Tập giữ riêng mang cùng mối liên hệ giữa độ dài và chất lượng, nên mô hình dựa vào độ dài cũng đạt $100\%$. Con số ấy không tách được hai khả năng.
+>B) Độ dài chỉ đi cùng chất lượng trong dữ liệu này. Gặp câu dài mà kém, mô hình dựa vào độ dài sẽ chấm sai ngay.
+>C) Đó là một khả năng, nhưng chưa có gì để khẳng định. Nghiệm $(1,0)$ chỉ dựa vào chất lượng cũng khớp dữ liệu y như vậy.
+E: Trong dữ liệu này hiệu điểm luôn là $w_1+w_2$, nên mọi bộ trọng số có tổng dương đều đạt $100\%$, kể cả bộ dựa hẳn vào độ dài. Tập giữ riêng lấy cùng cách cũng mang mối liên hệ ấy. Chỉ những cặp phá mối liên hệ, như câu ngắn mà tốt đấu câu dài mà kém, mới phân biệt được.
+S: RM1.6
 [[/]]

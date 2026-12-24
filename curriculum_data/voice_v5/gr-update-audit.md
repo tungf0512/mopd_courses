@@ -54,7 +54,7 @@ Người ta hay nói "tỉ số" như thể chỉ có một. Lấy một token c
 .cap Độ lệch tổng cộng tách thành hai phần: mô hình đã học được bao nhiêu, và engine sinh mẫu lệch với engine huấn luyện bao nhiêu.
 [[/]]
 
-Thường thì phép cắt đặt lên tỉ số thứ nhất, còn phần lệch engine được hiệu chỉnh riêng. Có đẳng thức trên trong tay, bạn dễ nghĩ cắt ở đâu cũng được. Thử xem: cắt $1{,}25$ về $1{,}10$ rồi nhân với $1{,}20$ được $1{,}32$. Còn nhân trước thành $1{,}50$ rồi mới cắt thì được $1{,}10$. Hai kết quả khác nhau, vậy thứ tự cắt và nhân, cũng như chỗ nào chặn gradient, đều phải ghi rõ. Bản tham chiếu dùng cho KL là policy thứ tư, cũng cần cột riêng.
+Thường thì phép cắt đặt lên tỉ số thứ nhất, còn phần lệch engine được hiệu chỉnh riêng. Có đẳng thức trên trong tay, bạn dễ nghĩ cắt ở đâu cũng được. Thử xem, lần này với ngưỡng hẹp $\varepsilon=0{,}1$, tức là cắt vào $[0{,}9;\,1{,}1]$: cắt $1{,}25$ về $1{,}10$ rồi nhân với $1{,}20$ được $1{,}32$. Còn nhân trước thành $1{,}50$ rồi mới cắt thì được $1{,}10$. Hai kết quả khác nhau, vậy thứ tự cắt và nhân, cũng như chỗ nào chặn gradient, đều phải ghi rõ. Bản tham chiếu dùng cho KL là policy thứ tư, cũng cần cột riêng.
 
 Các tỉ số này chỉ sửa được cho hành động tại một chỗ, chưa sửa việc hai policy ghé những chỗ khác nhau. Chúng cũng không cứu được những token đã bị loại từ đầu. Khi lấy mẫu với top-k hay top-p, có token mô hình gốc vẫn cho xác suất mà bộ lấy mẫu không bao giờ chọn. Mọi token trong log đều có log-xác suất đầy đủ, nhưng những token vắng mặt thì log không hề báo cho bạn biết.
 
@@ -117,31 +117,47 @@ Với AdamW, bước đi thật còn phụ thuộc lịch sử gradient của op
 
 [[29 quiz]]
 .qs
-Q: Một token có xác suất $0{,}20$ ở bản sinh mẫu, $0{,}25$ ở bản cũ, $0{,}30$ ở bản hiện tại. Tỉ số hiện tại trên bản sinh mẫu là bao nhiêu?
-A) $1{,}25$
-B) $1{,}20$
+Q: Log của một token chỉ ghi hai tỉ số: hiện tại chia cũ là $1{,}20$, cũ chia bản sinh mẫu là $1{,}25$. Tỉ số hiện tại chia bản sinh mẫu là bao nhiêu?
+A) $2{,}45$
+B) $0{,}96$
 *C) $1{,}50$
-D) $0{,}80$
-E: $0{,}30/0{,}20=1{,}50$, cũng bằng $1{,}20\times1{,}25$. Hai đáp án A và B là từng phần của tích này.
+D) $1{,}20$
+>A) Bạn đã cộng hai tỉ số. Tỉ số ghép lại bằng tích, vì $p_{\rm old}$ ở tử của số này triệt tiêu với mẫu của số kia.
+>B) Bạn đã lấy $1{,}20/1{,}25$. Hai tỉ số nối tiếp nhau qua bản cũ, nên phải nhân chứ không chia.
+>D) Đó chỉ là phần mô hình đã học được. Còn phần lệch giữa engine sinh và engine huấn luyện, $1{,}25$, chưa được tính vào.
+E: Theo đẳng thức tách tỉ số, $1{,}20\times1{,}25=1{,}50$, đúng bằng $0{,}30/0{,}20$ nếu ta có ba xác suất. Ai cộng hai tỉ số là đã quên rằng bản cũ nằm ở tử số này và mẫu số kia.
+S: GR3.2
 
-Q: Tỉ số $1{,}4$, advantage $-1$, khoảng cắt $[0{,}8;\,1{,}2]$. Token này có rơi vào phần phẳng của PPO không?
-A) Có, vì tỉ số nằm ngoài khoảng
+Q: Tỉ số hiện tại chia cũ là $1{,}4$, advantage bằng $-1$, khoảng cắt $[0{,}8;\,1{,}2]$. Token này có rơi vào phần phẳng không?
+A) Có, vì tỉ số đã nằm ngoài khoảng cắt
 *B) Không, phép lấy nhỏ hơn giữ lại $-1{,}4$
-C) Có, vì tỉ số dương
-D) Không đủ dữ kiện để biết
-E: So $-1{,}4$ với $-1{,}2$ thì $-1{,}4$ nhỏ hơn, nên gradient vẫn còn. Khi advantage âm, phần phẳng nằm ở phía dưới $0{,}8$.
+C) Có, vì loss đã bị cắt về đúng $-1{,}2$
+D) Chưa biết, còn phải xem tỉ số với bản sinh mẫu
+>A) Ra ngoài khoảng chưa có nghĩa là mất gradient. Với advantage âm, phần phẳng nằm ở phía dưới $0{,}8$, không phải phía trên $1{,}2$.
+>C) Phép lấy nhỏ hơn so $-1{,}4$ với $-1{,}2$ và chọn $-1{,}4$. Bản bị cắt không được chọn, nên gradient vẫn còn.
+>D) Phép cắt PPO đặt lên tỉ số hiện tại chia cũ, đã cho sẵn ở đây. Phần lệch với bản sinh mẫu được hiệu chỉnh riêng.
+E: So $-1{,}4$ với $-1{,}2$ thì $-1{,}4$ nhỏ hơn, nên số hạng chưa cắt được giữ và gradient vẫn kéo xác suất xuống. Ra ngoài khoảng và rơi vào phần phẳng là hai chuyện khác nhau.
+S: GR3.3
 
 Q: Trọng số đổi từ $[1,1,1,1]$ thành $[1,1,1,9]$ và ESS giảm từ 4 xuống khoảng $1{,}71$. Điều đó cho biết gì?
-*A) Trọng số đang dồn nhiều hơn vào một mẫu
-B) Ta có đúng $1{,}71$ prompt độc lập
-C) Mọi hành động của phân phối đích đều đã được lấy mẫu
-D) Bộ chấm đang chính xác hơn
-E: ESS chỉ nhìn vào các trọng số. Nó không biết các mẫu có độc lập không, cũng không biết những hành động nào chưa từng xuất hiện.
+*A) Sức nặng đang dồn phần lớn vào một mẫu
+B) Batch chỉ còn khoảng $1{,}71$ prompt độc lập
+C) Nhân mọi trọng số với 4 sẽ đưa ESS về lại 4
+D) Bốn mẫu này đã phủ hết phân phối đích
+>B) ESS chỉ nhìn các trọng số. Nó không biết các mẫu có độc lập không, hay có cùng một đề không.
+>C) Nhân mọi trọng số với cùng một số dương thì ESS không đổi, vì tử và mẫu cùng nhân với bình phương số đó.
+>D) ESS không biết gì về những hành động chưa từng được lấy mẫu. Log chỉ có những token đã xuất hiện.
+E: $\mathrm{ESS}=(\sum w)^2/\sum w^2=144/84\approx1{,}71$: bốn mẫu mà sức nặng chỉ như chưa tới hai, vì mẫu có trọng số 9 lấn át. ESS không đo số mẫu độc lập và không biết những hành động nào chưa từng xuất hiện.
+S: GR3.3
 
-Q: Cùng một checkpoint, chưa bước optimizer nào, mà log-xác suất lúc học đã lệch với lúc sinh. Kiểm tra gì trước?
-A) Tăng cỡ nhóm $G$
-B) Bỏ bộ chấm
-C) Đổi benchmark
-*D) Vị trí token, phần viết trước, cách chấm và luật lấy mẫu
-E: Mô hình chưa học gì nên độ lệch chỉ có thể đến từ cách hai bên tính xác suất. Sửa xong chỗ này rồi mới bàn tới optimizer.
+Q: Cùng một checkpoint, chưa bước optimizer nào, mà log-xác suất lúc học đã lệch với lúc sinh trên cùng các token. Nên kiểm tra gì trước?
+A) Tăng cỡ nhóm $G$ để thống kê ổn định hơn
+B) Chấm lại batch bằng bộ chấm đã khóa phiên bản
+C) Giảm learning rate cho policy trôi chậm lại
+*D) Vị trí token, mặt nạ, cache và độ chính xác số
+>A) Cỡ nhóm ảnh hưởng tới advantage, không ảnh hưởng tới log-xác suất mà hai engine tính cho cùng một token.
+>B) Chấm lại là bước sau, để tách lỗi phần thưởng. Bộ chấm không đụng tới log-xác suất của token.
+>C) Chưa có bước optimizer nào nên policy chưa trôi chút nào. Learning rate không giải thích được độ lệch này.
+E: Mô hình chưa học gì, nên độ lệch chỉ có thể đến từ cách hai bên tính xác suất: vị trí token, phần viết trước, mặt nạ, cache, độ chính xác số học, định tuyến MoE hay luật lấy mẫu. Sửa xong chỗ này rồi mới bàn tới phần thưởng và optimizer.
+S: GR3.5
 [[/]]

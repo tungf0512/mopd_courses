@@ -1,0 +1,8 @@
+$\text{rank}$ :: Số thứ tự của một tiến trình trong cả nhóm; một máy 8 GPU thì chạy từ 0 tới 7 :: P4.1
+$\text{local rank}$ :: Số thứ tự GPU trong máy của tiến trình; chỉ khác rank khi có nhiều máy :: P4.1
+$\text{world size}$ :: Tổng số tiến trình, thường bằng tổng số GPU :: P4.1
+$N$ :: Số tham số của mô hình :: P4.2
+$16N$ :: Byte trạng thái của cả mô hình: tham số, gradient, bản gốc fp32 và trạng thái Adam :: P4.2
+$G$ :: Số GPU cùng chia nhau mô hình; đừng lẫn với cỡ nhóm của GRPO :: P4.2
+$16N/G$ :: Phần trạng thái thường trú trên mỗi GPU khi dùng FSDP, chưa tính lớp ghép tạm và activation :: P4.2
+$b$ :: Batch trên mỗi GPU; batch hiệu dụng là $b$ nhân số GPU nhân số bước cộng dồn :: P4.3

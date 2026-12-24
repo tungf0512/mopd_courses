@@ -1,0 +1,8 @@
+$\tau$ :: Cả quỹ đạo: hành động của mô hình và quan sát của công cụ xen kẽ nhau :: AG3.2
+$a_t$ :: Phần mô hình viết ở lượt $t$; chỉ các token này vào loss :: AG3.2
+$h_t$ :: Lịch sử mô hình đã thấy trước khi viết $a_t$ :: AG3.2
+$o_t$ :: Phần công cụ trả về ở lượt $t$; đi qua forward nhưng bị che khỏi loss :: AG3.2
+$e_t$ :: Trạng thái thật của môi trường, quyết định $o_t$; mô hình không thấy :: AG3.2
+$\theta$ :: Tham số của mô hình; công cụ không chứa $\theta$ nên đạo hàm phần của nó bằng 0 :: AG3.2
+$\log p_\theta(\tau)$ :: Log xác suất của cả quỹ đạo, tách thành phần của mô hình và phần của môi trường :: AG3.2
+$P(o_t\mid e_t,a_t)$ :: Xác suất môi trường trả về $o_t$; khác với xác suất mô hình gán cho các token ấy :: AG3.2

@@ -1,0 +1,12 @@
+$G$ :: Cỡ nhóm: số câu trả lời cho mỗi đề :: GR1.1
+$p$ :: Xác suất mô hình trả lời đúng một đề :: GR1.1
+$z$ :: Tham số duy nhất của bài toán thu nhỏ, với $p=\operatorname{sigmoid}(z)$ :: GR1.1
+$R$ :: Phần thưởng của một câu: đúng là 1, sai là 0 :: GR1.1
+$K$ :: Số câu đúng trong một nhóm :: GR1.2
+$q$ :: Tỉ lệ đúng trong nhóm vừa lấy, $K/G$; ở đây không phải mô hình tham chiếu hay teacher :: GR1.2
+$A_i$ :: Advantage của câu $i$ sau khi trừ trung bình và chia độ lệch chuẩn nhóm :: GR1.2
+$g_{\mathrm{std}}$ :: Cập nhật kỳ vọng khi dùng điểm đã chuẩn hóa trong nhóm :: GR1.2
+$D(x)$ :: Phân phối của các đề được rút ra; ở đây không phải KL :: GR1.3
+$a(x)$ :: Xác suất một nhóm của đề $x$ được giữ lại :: GR1.3
+$M$ :: Số lần thử tối đa cho một đề :: GR1.3
+$\alpha$ :: Hệ số nhân với tín hiệu phần thưởng khi cộng nó vào tín hiệu của teacher :: GR1.6

@@ -156,63 +156,99 @@ Một nhật ký đủ để tìm lỗi gồm có: phiên bản mô hình đã s
 Q: Cho $k=[0{,}2;\,-0{,}1]$, $\beta=0{,}5$, và điểm $S=1$ gắn ở EOS cuối. Reward của hai token là gì?
 A) $[0{,}1;\,0{,}95]$
 *B) $[-0{,}1;\,1{,}05]$
-C) $[0{,}2;\,0{,}9]$
-D) $[0;\,1]$
-E: $-\beta k_t$ cho $[-0{,}1;\,+0{,}05]$, rồi cộng $S=1$ vào token cuối. Đáp án A bị ngược dấu của phí KL.
+C) $[-0{,}2;\,1{,}1]$
+D) $[0{,}9;\,1{,}05]$
+>A) Bạn đã cộng $\beta k_t$ thay vì trừ. Phí KL làm reward giảm khi $\pi_{\text{old}}$ cho xác suất cao hơn mô hình tham chiếu.
+>C) Bạn đã trừ $k_t$ mà quên nhân $\beta=0{,}5$.
+>D) Bạn đã cộng $S$ cho cả hai token. Điểm của reward model chỉ gắn vào token cuối, nhờ ký hiệu $\mathbf 1\{t=T-1\}$.
+E: $-\beta k_t$ cho $[-0{,}1;\,+0{,}05]$, rồi cộng $S=1$ vào token cuối, được $1{,}05$. Reward cuối lớn hơn 1 không có gì sai: ở token ấy $k_t$ âm nên phí thành khoản thưởng nhỏ. Lỗi hay gặp là ngược dấu, ra $[0{,}1;\,0{,}95]$.
+S: HF4.3
 
 Q: Vẫn ví dụ ấy, $V=[0{,}4;\,0{,}6]$, $\gamma=\lambda=1$, câu kết thúc thật sau token cuối. GAE cho hai token là:
 A) $[0{,}1;\,0{,}45]$
 B) $[0{,}95;\,1{,}05]$
-C) $[0{,}46;\,0{,}45]$
+C) $[-0{,}05;\,0{,}45]$
 *D) $[0{,}55;\,0{,}45]$
-E: Sai số từng bước là $[0{,}1;\,0{,}45]$. Cộng dồn từ cuối về được $0{,}1+0{,}45=0{,}55$ cho token đầu. Đáp án B là mức đích của critic, đáp án C ứng với $\lambda=0{,}8$.
+>A) Đó là hai sai số $\delta_t$, ứng với $\lambda=0$. Với $\lambda=1$, advantage của token đầu còn cộng thêm $\hat A_1$.
+>B) Đó là mức đích của critic, $V+\hat A$. Advantage là phần hơn dự đoán, chưa cộng lại $V$.
+>C) Bạn quên cộng $V_1=0{,}6$ khi tính $\delta_0$. Token đầu còn bước sau nên cờ $b_0=1$.
+E: Sai số từng bước là $\delta_1=1{,}05-0{,}6=0{,}45$ và $\delta_0=-0{,}1+0{,}6-0{,}4=0{,}1$. Cộng dồn từ cuối về được $0{,}55$ cho token đầu. Đừng lẫn với mức đích $[0{,}95;\,1{,}05]$, vốn đã cộng lại $V$.
+S: HF4.4
 
-Q: Actor được cập nhật qua nhiều minibatch trên cùng một batch. Thứ gì phải giữ nguyên?
-*A) Log-xác suất cũ của token đã chọn và các advantage
-B) Log-xác suất dưới actor hiện tại
-C) Toàn bộ logit của actor
-D) Không gì cả, tính lại hết cho chính xác
-E: Chúng gắn với mô hình đã sinh dữ liệu. Tính lại log-xác suất cũ bằng actor mới thì tỉ lệ luôn bằng 1 và phép cắt mất tác dụng.
+Q: Actor được cập nhật qua nhiều minibatch trên cùng một batch. Thứ gì phải giữ nguyên suốt quá trình đó?
+*A) Log-xác suất cũ của token đã chọn, và advantage
+B) Log-xác suất của token đã chọn dưới actor hiện tại
+C) Tỉ lệ PPO, vì nó đã được tính ở minibatch đầu
+D) Không gì cả, tính lại hết theo actor mới cho chắc
+>B) Đây chính là thứ phải tính lại mỗi lần. Nó là tử số của tỉ lệ, và là chỗ duy nhất có gradient.
+>C) Tỉ lệ đổi theo actor sau mỗi bước. Giữ nó cố định thì phép cắt không còn nhìn thấy actor đã đi bao xa.
+>D) Tính lại log-xác suất cũ bằng actor mới thì tỉ lệ luôn bằng 1, và phép cắt mất tác dụng.
+E: Log-xác suất cũ và advantage gắn với mô hình đã sinh dữ liệu, nên phải đứng yên. Chỉ log-xác suất dưới actor hiện tại được tính lại. Nếu tính lại cả phần cũ, tỉ lệ luôn bằng 1 và phép cắt vô dụng.
+S: HF4.5
 
-Q: Mô hình tự sinh EOS để kết thúc câu. Token này có bị che như padding không?
-A) Có, vì nó không phải là chữ
-B) Có, nhưng chỉ khi tính reward
-*C) Không, vì dừng lại cũng là một hành động của policy
-D) Tùy reward model quyết định
-E: EOS được chọn với một xác suất, nên nó có tỉ lệ, có advantage, và trong ví dụ này còn nhận điểm $S$. Padding thì không ai chọn cả.
+Q: Mô hình tự sinh EOS để kết thúc câu. Token này có bị che khỏi loss của actor như padding không?
+A) Có, vì EOS không mang theo nội dung chữ nào
+B) Có, nhưng nó vẫn nhận điểm $S$ của reward model
+*C) Không, vì dừng lại là một quyết định của policy
+D) Tùy vào việc reward model có chấm câu đó không
+>A) Hành động không cần mang chữ. Mô hình đã chọn EOS với một xác suất, và lựa chọn ấy có thể tốt hoặc dở.
+>B) Nó nhận điểm $S$ thật, nhưng chính vì thế nó phải nằm trong loss. Che nó đi thì quyết định dừng không bao giờ được học.
+>D) Che hay không phụ thuộc ai chọn token, không phụ thuộc reward model. Policy đã chọn EOS, nên nó là hành động.
+E: EOS được policy chọn với một xác suất, nên nó có tỉ lệ, có advantage, và trong ví dụ này còn nhận điểm $S$. Padding, prompt và kết quả công cụ thì không ai chọn, nên mới bị che.
+S: HF4.2
 
 Q: Bạn ngừng thu thập khi bài còn dở. Trạng thái kế tiếp vẫn hợp lệ, còn dòng sau trong bộ đệm là một bài mới. Đặt hai cờ thế nào?
 A) Nối giá trị $=0$, nối advantage $=1$
 *B) Nối giá trị $=1$, nối advantage $=0$
-C) Cả hai bằng $0$, vì dữ liệu đã dừng
-D) Cả hai bằng $1$, vì bài chưa xong
-E: Bài còn dở nên tương lai của nó vẫn đáng tính. Nhưng advantage của dòng sau thuộc về bài khác, nối vào là lẫn công trạng.
+C) Cả hai bằng $0$, vì việc thu thập đã dừng
+D) Cả hai bằng $1$, vì bài vẫn còn chưa xong
+>A) Bạn đã đảo hai cờ. Phần tương lai của bài cũ có thật nên phải nối giá trị; bài sau là bài khác nên phải cắt advantage.
+>C) Dừng thu thập không có nghĩa bài đã hết. Đặt nối giá trị bằng 0 thì mức đích chỉ là $1$ thay vì $4{,}6$.
+>D) Bài chưa xong thì đúng, nhưng dòng sau là bài khác. Nối advantage qua đó là cho công trạng của bài mới chảy ngược về.
+E: Bài còn dở nên tương lai của nó vẫn đáng tính: $b_t=1$. Nhưng advantage của dòng sau thuộc về bài khác, nối vào là lẫn công trạng: $c_t=0$. Một cờ "xong" duy nhất không làm được cả hai.
+S: HF4.9
 
 Q: Hai mẫu độc lập của một bài toán hai lựa chọn, $p=0{,}5$, reward bằng chính hành động ($0$ hoặc $1$). Gradient trung bình khi không trừ gì, khi trừ trung bình cả batch, và khi trừ mẫu còn lại là:
-*A) $0{,}25$, $0{,}125$, $0{,}25$
-B) $0{,}25$ cho cả ba
-C) $0$ cho cả ba, vì đã trừ baseline
-D) $0{,}125$, $0{,}25$, $0$
-E: Trung bình cả batch chứa chính mẫu hiện tại nên gradient bị nhân $1-1/B=1/2$. So với mẫu còn lại thì baseline độc lập với hành động, gradient giữ đủ.
+*A) $0{,}25$; $0{,}125$; $0{,}25$
+B) $0{,}25$; $0{,}25$; $0{,}25$
+C) $0{,}25$; $0$; $0{,}25$
+D) $0{,}25$; $0{,}125$; $0{,}125$
+>B) Baseline không làm lệch gradient chỉ khi nó không phụ thuộc hành động đang xét. Trung bình cả batch chứa chính mẫu ấy.
+>C) Gradient bằng 0 là trường hợp $B=1$, mẫu tự so với chính nó. Với $B=2$, gradient còn $1-1/2$, tức một nửa.
+>D) Mẫu còn lại độc lập với hành động đang xét, nên trừ nó không làm lệch gradient. Chỉ trung bình cả batch mới làm mất một nửa.
+E: Trung bình cả batch chứa chính mẫu hiện tại nên gradient bị nhân $1-1/B=1/2$, còn $0{,}125$. So với mẫu còn lại thì baseline độc lập với hành động, gradient giữ đủ $0{,}25$.
+S: HF4.10
 
 Q: Hai câu dài 2 và 8 token, loss trung bình mỗi câu là $0{,}5$ và $1$. Trung bình theo token và trung bình của hai trung bình lần lượt là:
 A) $0{,}75$ và $0{,}9$
-B) Cả hai $0{,}75$
-C) Cả hai $0{,}9$
+B) $0{,}75$ và $0{,}75$
+C) $0{,}9$ và $1{,}5$
 *D) $0{,}9$ và $0{,}75$
-E: Theo token: $(2\times0{,}5+8\times1)/10=0{,}9$. Theo câu: $(0{,}5+1)/2=0{,}75$. Câu dài có trọng số lớn hơn ở cách đầu.
+>A) Bạn đã đảo hai cách. Theo token thì câu dài 8 token nặng hơn, kéo kết quả về gần $1$.
+>B) Đó là kết quả khi mỗi máy tự lấy trung bình rồi trung bình hai máy. Theo token phải nhân mỗi loss với số token của câu.
+>C) $1{,}5$ là tổng hai trung bình. Còn phải chia cho 2 câu.
+E: Theo token: $(2\times0{,}5+8\times1)/10=0{,}9$. Theo câu: $(0{,}5+1)/2=0{,}75$. Cả hai đều chính đáng, nhưng nếu bạn muốn cách đầu mà mỗi máy tự lấy trung bình, bạn sẽ nhận $0{,}75$ mà không hay biết.
+S: HF4.11
 
 Q: Chép nguyên reward model sang làm critic. Đầu ra của nó đã là giá trị đúng cho từng phần đang viết dở chưa?
-A) Rồi, vì cả hai cùng cho ra một số
-B) Rồi, vì cùng thân mô hình
-*C) Chưa, vì critic phải đoán reward còn lại dưới policy hiện tại
-D) Chưa, vì critic không được đọc phần đang viết dở
-E: Chép trọng số chỉ cho một điểm khởi đầu. Critic vẫn phải học từ mức đích của mình, và mức đích ấy đổi khi policy đổi.
+A) Rồi, vì cả hai đều đọc chữ và cho ra một số
+B) Rồi, nếu nó dùng chung thân mô hình với actor
+*C) Chưa, vì critic đoán reward còn lại theo policy
+D) Chưa, vì critic chỉ được đọc câu trả lời đã xong
+>A) Cùng kiến trúc không có nghĩa cùng câu hỏi. Reward model chấm câu đã xong, critic đoán phần còn lại từ chỗ đang viết dở.
+>B) Dùng chung thân chỉ chia sẻ đặc trưng. Đáp án đúng của critic vẫn phụ thuộc policy, và phải học từ mức đích riêng.
+>D) Bạn đã đảo hai vai. Reward model đọc câu đã xong; critic đọc phần đang viết dở, trước khi token $a_t$ xuất hiện.
+E: Critic đoán tổng reward còn nhận được, kể cả phí KL, nếu policy hiện tại viết tiếp. Policy đổi thì đáp án ấy đổi, còn điểm của reward model thì không. Chép trọng số chỉ cho một điểm khởi đầu.
+S: HF4.8
 
 Q: Reward lưu trong batch đã trừ trọn phí KL. Có người thêm nguyên phí ấy vào loss nữa. Bạn cần nhắc điều gì?
-A) Không sao, giá trị KL giống nhau thì gradient cũng giống nhau
-*B) Phí KL có thể đang bị tính hai lần, phải xem lại đồ thị tính toán và hệ số
-C) Kết quả chắc chắn giống mục tiêu ban đầu
-D) Chỉ cần biết giá trị KL, không cần biết mẫu lấy từ đâu
-E: KL trong reward đi vào gradient qua hàm score, KL trong loss đi vào trực tiếp. Thêm cả hai với đủ hệ số sẽ siết mạnh hơn dự định.
+A) Không sao, giá trị KL như nhau thì gradient như nhau
+*B) Phí KL có thể bị tính hai lần, cần xem lại hệ số
+C) Không sao, vì KL nằm trong reward không có gradient
+D) Nên bỏ KL khỏi reward, vì nó đẩy reward cuối quá 1
+>A) Cùng giá trị nhưng đi vào gradient theo hai đường khác nhau: qua hàm score ở reward, trực tiếp ở loss. Cộng cả hai là siết mạnh hơn dự định.
+>C) Reward không được đạo hàm trực tiếp, nhưng nó vẫn đẩy policy qua advantage. KL trong reward vẫn có tác dụng.
+>D) Reward cuối vượt 1 chỉ vì $k_t$ âm ở một token, không có gì sai. Vấn đề ở đây là tính KL hai lần.
+E: KL trong reward đi vào gradient qua hàm score, KL trong loss đi vào trực tiếp. Thêm cả hai với đủ hệ số sẽ siết mạnh hơn dự định. Hãy chọn một chỗ đặt KL, và ghi riêng con số chỉ để xem với con số có gradient.
+S: HF4.3
 [[/]]

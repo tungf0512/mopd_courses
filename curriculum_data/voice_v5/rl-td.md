@@ -175,7 +175,7 @@ Q: Một trạng thái tự quay về chính nó, reward $1$, $\gamma=0{,}9$, $V
 B) $0{,}1\,\alpha(1-0{,}1w)$
 C) $\alpha w$
 D) $0$
-E: TD coi mục tiêu là hằng số nên chỉ nhân $\delta$ với $\nabla V=1$. Lựa chọn B là bước hạ gradient của nửa bình phương Bellman error, trong đó đạo hàm còn đi qua cả mục tiêu.
+E: TD coi mục tiêu là hằng số nên chỉ nhân $\delta$ với $\nabla V=1$. Lựa chọn ‹B› là bước hạ gradient của nửa bình phương Bellman error, trong đó đạo hàm còn đi qua cả mục tiêu.
 
 Q: Biết rằng ván nào cũng chắc chắn kết thúc. Đã đủ để nói return Monte Carlo có trung bình và phương sai hữu hạn chưa?
 A) Đủ rồi

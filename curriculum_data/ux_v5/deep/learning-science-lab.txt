@@ -1,0 +1,16 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+LS.4 :: Dành cho bạn muốn biết khi nào nên xem lời giải mẫu, khi nào nên tự làm từ đầu.
+LS.5 :: Dành cho bạn hay nhầm hai dạng bài gần nhau, như forward và reverse KL.
+LS.6 :: Dành cho bạn ghi chép rất nhiều mà không chắc mình có đang nghĩ hay không.
+LS.7 :: Dành cho bạn muốn biết làm sai kiểu nào thì có ích, kiểu nào chỉ mất thời gian.
+LS.8 :: Dành cho bạn phải tự chấm bài mình hoặc góp ý cho bài người khác.
+LS.9 :: Dành cho bạn muốn tập thói quen ghi mức tự tin trước khi xem đáp án.
+LS.10 :: Dành cho bạn cần gợi ý cách luyện hợp với trình độ của mình.
+LS.11 :: Dành cho bạn muốn biết chính trang web này đã được kiểm chứng tới đâu.
+LS.12 :: Dành cho bạn định làm một thử nghiệm so hai cách học, với năm bước cụ thể.
+LS.13 :: Dành cho bạn sắp báo cáo kết quả và lo mình đang chọn số đẹp.
+LS.14 :: Dành cho bạn muốn một buổi luyện mẫu để làm theo ngay tối nay.
+LS.15 :: Dành cho bạn muốn thử sức với một đề về KV cache sau vài hôm nghỉ.
+LS.16 :: Dành cho bạn biết chắc mình đã học mà lúc cần lại không nhớ ra.
+LS.20 :: Dành cho bạn hay nhận góp ý rồi bỏ đó, chưa làm lại bài.
+LS.23 :: Dành cho bạn sắp đọc một nghiên cứu về việc học có người bỏ cuộc giữa chừng.

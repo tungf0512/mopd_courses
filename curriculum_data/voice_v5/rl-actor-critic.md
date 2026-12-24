@@ -111,7 +111,7 @@ Hàng ấy bị cắt vì hết giờ: reward $1$, value cũ $0$, value của qu
 
 Hai con số sai khác nhau chỉ vì $\gamma\lambda$ quyết định bao nhiêu phần của ván sau bị rò sang. $\lambda$ nhỏ làm lỗi khó thấy hơn chứ không làm nó biến mất. Lúc bootstrap cũng vậy, phải dùng quan sát cuối của ván cũ, không dùng quan sát đầu của ván mới.
 
-Và nếu thời hạn là luật của chính bài toán, hết giờ là kết thúc thật, mask bootstrap phải bằng 0. Đừng áp quy tắc "hết giờ thì bootstrap" một cách máy móc. Bạn có thể tự đối chiếu cả hai giá trị $\lambda$ trong [phiếu tính tay ở chương 2](lesson:grpo).
+Và nếu thời hạn là luật của chính bài toán, hết giờ là kết thúc thật, mask bootstrap phải bằng 0. Đừng áp quy tắc "hết giờ thì bootstrap" một cách máy móc. Ví dụ mẫu rút dần ở cuối R10.2 đi lại công thức đệ quy cùng hai mask này. Hãy làm lại nó trên giấy, một lần với $\lambda=0$ và một lần với $\lambda=1$, rồi so hai kết quả. Còn [GRPO ở chương 2](lesson:grpo) bỏ hẳn critic, lấy trung bình của nhóm làm mốc, nên không có $\lambda$ hay mask bootstrap nào phải chỉnh.
 
 ## R10.6 | Một lỗi ở cuối chạy ngược lên tới đâu?
 
@@ -145,38 +145,58 @@ Dùng chung thân mạng thì hai người còn níu áo nhau. Ngay cả ở m�
 
 [[33 quiz]]
 .qs
-Q: Ván bị cắt vì hết giờ rồi môi trường reset. Mask bootstrap và mask truyền tiếp lần lượt bằng bao nhiêu?
-A) $0$ và $0$
-B) $1$ và $1$
-*C) $1$ và $0$
-D) $0$ và $1$
-E: Tương lai vẫn còn giá trị nên bootstrap bằng quan sát cuối trước reset. Hàng sau thuộc ván khác nên TD error của nó không được truyền về.
+Q: Hàng $t$ là bước cuối của một ván bị cắt vì hết 200 bước, rồi môi trường reset và hàng $t+1$ thuộc ván mới. Bạn đặt mask bootstrap $b_t$ và mask truyền tiếp $c_t$ thế nào?
+A) $b_t=0$ và $c_t=0$
+B) $b_t=1$ và $c_t=1$
+*C) $b_t=1$ và $c_t=0$
+D) $b_t=0$ và $c_t=1$
+>A) Bạn đã coi hết giờ là kết thúc thật. Ván chỉ bị cắt, tương lai vẫn còn giá trị, nên vẫn bootstrap bằng quan sát cuối.
+>B) Bootstrap thì đúng, nhưng hàng sau thuộc ván khác. Để $c_t=1$ là cho reward của ván mới rò ngược về hàng này.
+>D) Bạn đã đảo hai mask. Hàng sau không thuộc cùng ván nên phải cắt đường truyền, còn tương lai của ván cũ vẫn cần một lời đoán.
+E: Ván chưa kết thúc thật nên vẫn bootstrap bằng $V_{\text{old}}$ của quan sát cuối trước reset. Hàng sau thuộc ván khác nên TD error của nó không được truyền về. Đặt cả hai bằng 1 là lỗi hay gặp nhất, và nó sinh ra con số lạ như $94{,}6$ ở R10.5.
+S: R10.2
 
-Q: Vì sao phải chặn gradient qua $\hat A$ trong loss của actor?
-A) Để actor ngừng cập nhật
-*B) Để actor không giảm loss bằng cách sửa chính bộ phận chấm điểm
-C) Để không cần policy nữa
-D) Để critic luôn chấm đúng
-E: Critic học bằng loss riêng của nó. Việc chặn gradient giữ cho hai vai tách bạch, còn critic đúng hay sai lại là chuyện khác.
+Q: Trong loss của actor, advantage được bọc trong $\operatorname{sg}$. Lý do chính là gì?
+A) Để gradient của actor bớt nhiễu, như baseline vẫn làm
+*B) Để actor không giảm loss bằng cách sửa thước chấm điểm
+C) Để actor bước chậm lại, giống phép cắt trong PPO
+D) Để loss của critic không chảy ngược sang policy
+>A) Giảm nhiễu là việc của phép trừ baseline. Chặn gradient không đổi giá trị nào trong loss, nó chỉ đóng một đường đạo hàm.
+>C) Phép cắt của PPO giới hạn tỉ số xác suất. $\operatorname{sg}$ không làm bước đi ngắn lại chút nào.
+>D) $\operatorname{sg}$ nằm trong loss của actor, nên nó không chặn được loss của critic. Với thân mạng chung, loss của critic vẫn chạm tới policy.
+E: Nếu gradient chảy qua $\hat A_t$, actor có thể làm loss giảm bằng cách đẩy critic chấm hành động của nó cao hơn, thay vì chơi hay hơn. Chặn gradient giữ hai vai tách bạch. Nó không có tác dụng giảm nhiễu: việc đó là của baseline.
+S: R10.1
 
-Q: Rollout bị cắt giữa chừng, dùng $\lambda=1$. Đây có phải Monte Carlo trọn vẹn không?
-*A) Không, vì ở cuối đoạn vẫn còn một lời đoán của critic
-B) Có, với mọi rollout
-C) Chỉ khi actor là Transformer
-D) Không, vì $\lambda=1$ bỏ qua reward
-E: Muốn thành Monte Carlo thì ván phải chạy tới lúc kết thúc thật, khi đó giá trị phía sau bằng 0 và không cần đoán gì.
+Q: Rollout bị cắt giữa chừng và bạn dùng GAE với $\lambda=1$. Advantage nhận được có phải return Monte Carlo trừ $V_{\text{old}}(s_t)$ không?
+*A) Không, vì cuối đoạn còn một lời đoán của critic
+B) Có, vì với $\lambda=1$ các giá trị $V$ ở giữa triệt tiêu
+C) Không, vì $\gamma<1$ đã làm mờ đi các reward ở rất xa
+D) Có, miễn là mask truyền tiếp được đặt cho đúng
+>B) Các $V$ ở giữa triệt tiêu thật, nhưng còn sót $\gamma^k V_{\text{old}}$ của trạng thái cuối đoạn. Chỉ khi ván kết thúc thật số hạng ấy mới bằng 0.
+>C) Return Monte Carlo cũng có chiết khấu $\gamma$. Chiết khấu không làm nó thôi là Monte Carlo.
+>D) Mask truyền tiếp chỉ ngăn ván sau rò sang. Lời đoán ở cuối đoạn bị cắt vẫn nằm đó.
+E: Với $\lambda=1$, phần giữa triệt tiêu từng cặp, nhưng ở cuối đoạn bị cắt vẫn còn một số hạng bootstrap. Muốn thành Monte Carlo thì ván phải chạy tới lúc kết thúc thật, khi giá trị phía sau bằng 0.
+S: R10.2
 
-Q: Hai hành động dẫn tới hai trạng thái có giá trị thật cùng bằng $1$, nhưng critic chấm $2$ và $0$. Bootstrap một bước có thể gây ra điều gì?
-A) Chỉ làm giảm phương sai
-B) Không ảnh hưởng tới lựa chọn hành động
-*C) Làm một hành động trông tốt hơn hẳn, dù thật ra hai bên ngang nhau
-D) Không gây lệch, vì critic là baseline
-E: Lỗi nằm ở $\hat V(s')$, mà $s'$ phụ thuộc hành động. Tính chất vô hại của baseline chỉ áp dụng cho $\hat V(s)$ ở trạng thái hiện tại.
+Q: Từ $s$, hai hành động dẫn chắc tới $u$ và $v$. Reward tức thì bằng 0, giá trị thật của $u$ và $v$ đều là 1, nhưng critic chấm $\hat V(u)=2$, $\hat V(v)=0$. Dùng advantage một bước, actor sẽ ra sao?
+A) Không thiên bên nào, vì lỗi critic chỉ thêm phương sai
+B) Không thiên bên nào, vì $\hat V(s)$ trừ đi như nhau
+*C) Thiên về hành động tới $u$, chênh lệch giả là $2\gamma$
+D) Thiên về hành động tới $v$, vì nó bị chấm thấp hơn
+>A) "Chỉ thêm phương sai" đúng khi critic làm baseline. Ở đây $\hat V(s')$ thay đổi theo hành động, nên nó làm lệch hẳn.
+>B) Phần $\hat V(s)$ đúng là triệt tiêu. Nhưng $\gamma\hat V(s')$ bằng $2\gamma$ cho một bên và 0 cho bên kia, phần đó không triệt tiêu.
+>D) Bạn đã đảo dấu. Lời đoán $\hat V(s')$ được cộng vào advantage, nên trạng thái bị chấm cao mới được ưu ái.
+E: Advantage một bước là $r+\gamma\hat V(s')-\hat V(s)$. Phần $\hat V(s)$ chung cho hai hành động nên vô hại, nhưng $\gamma\hat V(s')$ là $2\gamma$ với $u$ và $0$ với $v$. Sự ưu ái ấy do critic bịa ra, và không baseline chung nào xóa được.
+S: R10.7
 
-Q: Actor và critic dùng chung thân mạng, advantage đã được chặn gradient. Bước cập nhật critic có làm policy thay đổi không?
-A) Không bao giờ
-B) Không, nếu mỗi bên có một đầu ra riêng
-C) Không, nếu loss của actor bằng 0
-*D) Có thể, vì loss của critic sửa phần đặc trưng dùng chung
-E: Chặn gradient ở một chỗ chỉ đóng một con đường. Phần thân chung là con đường khác, và actor đọc đặc trưng từ đó.
+Q: Actor và critic dùng chung thân mạng, advantage đã được chặn gradient. Một bước cập nhật chỉ dùng loss của critic có làm policy đổi không?
+A) Không, vì advantage đã được chặn gradient rồi
+B) Không, nếu mỗi bên có một đầu ra riêng của nó
+C) Không, nếu ở các token ấy loss của actor bằng 0
+*D) Có thể, vì loss critic sửa phần thân dùng chung
+>A) Chặn gradient qua $\hat A_t$ chỉ đóng đường từ loss của actor sang critic. Đường từ loss của critic vào thân chung vẫn mở.
+>B) Đầu ra riêng không đủ. Hai đầu cùng đọc đặc trưng từ phần thân, và loss của critic đang sửa chính phần thân ấy.
+>C) Loss của actor bằng 0 thì actor không tự đẩy mình, nhưng phần thân chung vẫn bị loss của critic sửa, và phân phối hành động đổi theo.
+E: Chặn gradient ở một chỗ chỉ đóng một con đường. Phần thân chung là con đường khác: loss của critic sửa đặc trưng, actor đọc đặc trưng ấy, nên phân phối hành động có thể đổi. Vì vậy nên xem riêng gradient và hệ số của từng loss.
+S: R10.4
 [[/]]

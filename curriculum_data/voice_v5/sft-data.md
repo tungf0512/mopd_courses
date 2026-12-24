@@ -109,31 +109,47 @@ Bạn gặp hai dòng có cùng câu hỏi nhưng khác câu trả lời, do cù
 
 [[31 quiz]]
 .qs
-Q: Phần hoàn thành của một mẫu chứa lời trợ lý, kết quả công cụ và một lượt người dùng. Chấm "phần hoàn thành" có giống "chỉ chấm trợ lý" không?
-A) Có, vì cùng một chuỗi
-*B) Không, vì phần hoàn thành gồm cả token không do trợ lý viết
-C) Giống, chỉ khác tên trường dữ liệu
-D) Có, vì kết quả công cụ luôn phải được chấm
-E: Một bên cắt theo ranh giới prompt và phần còn lại, bên kia cắt theo người nói. Hai cách chỉ trùng nhau khi phần hoàn thành là đúng một câu trả lời của trợ lý.
+Q: Sau câu hỏi về thời tiết là ba đoạn: lời gọi công cụ, kết quả công cụ và câu trả lời. Bạn đổi từ chấm "phần hoàn thành" sang chấm mọi đoạn do trợ lý viết. Điều gì thay đổi?
+A) Không gì cả, vì cả ba đoạn đều nằm sau prompt
+*B) Kết quả công cụ thôi được chấm, hai đoạn kia vẫn chấm
+C) Chỉ còn câu trả lời được chấm, hai đoạn kia thì không
+D) Kết quả công cụ bị xóa khỏi ngữ cảnh mà trợ lý đọc
+>A) Đúng là cả ba đoạn nằm sau prompt, nhưng cách chấm mới hỏi ai viết chứ không hỏi đoạn nằm ở đâu. Kết quả công cụ không do trợ lý viết.
+>C) Bạn đã bỏ sót lời gọi công cụ. Nó trông không giống văn xuôi, nhưng chính trợ lý viết ra tên công cụ và các tham số.
+>D) Bạn đang gộp "không chấm" với "không cho đọc". Nhãn bị che chỉ mất phần loss, còn trợ lý vẫn đọc nhiệt độ để trả lời.
+E: Một bên cắt theo ranh giới giữa prompt và phần còn lại, bên kia cắt theo người viết. Kết quả công cụ không do trợ lý viết nên được che, còn lời gọi công cụ đúng là việc của trợ lý nên vẫn được chấm. Che loss cũng không xóa gì khỏi ngữ cảnh.
+S: SF2.2
 
-Q: Vì sao dãy token của prompt đứng riêng có thể không phải là phần đầu của dãy token khi có thêm câu trả lời?
-A) Vì mặt nạ nhân quả làm đổi bộ tách token
-B) Chuyện này không bao giờ xảy ra
-*C) Vì ký tự ở ranh giới có thể bị gộp token khác đi, hoặc khuôn dựng khác đi
-D) Vì PAD luôn nằm bên trái
-E: Bộ tách token nhìn cả chuỗi khi gộp. Hãy so hai dãy số thật, đừng đoán ranh giới bằng độ dài.
+Q: Bạn tách token riêng phần prompt, đếm được $n$ token, rồi che $n$ token đầu của chuỗi đầy đủ. Vì sao cách này có thể che sai chỗ?
+A) Vì mặt nạ nhân quả làm bộ tách token đọc ranh giới khác đi
+B) Vì phép dịch nhãn làm prompt dài thêm một token
+*C) Vì chữ ở ranh giới có thể bị gộp thành token khác
+D) Vì BPE học lại các phép gộp mỗi khi gặp chuỗi mới
+>A) Mặt nạ nhân quả nằm trong attention của mô hình. Lúc chữ được tách thành token, mô hình còn chưa chạy.
+>B) Dịch nhãn chỉ đổi việc ô nào đoán token nào, nó không thêm token vào prompt. Chỗ hỏng có từ trước đó, ngay lúc tách chữ.
+>D) Bảng gộp của BPE đã cố định từ khi huấn luyện bộ tách token. Cùng một bảng ấy vẫn cho kết quả khác khi chữ đứng cạnh nhau thay đổi.
+E: Bộ tách token nhìn cả chuỗi khi gộp, nên ký tự cuối của prompt có thể dính với ký tự đầu của câu trả lời. Khuôn hội thoại cũng có khi dựng prompt đứng riêng hơi khác. Các luật gộp của BPE thì đã cố định từ trước; thứ thay đổi là chữ đứng cạnh nhau. Hãy so hai dãy số thật thay vì đếm độ dài.
+S: SF2.3
 
-Q: PAD và EOS dùng chung một mã. Nếu che mọi vị trí có mã ấy thì hậu quả là gì?
-*A) EOS thật cuối câu trả lời cũng bị che, mô hình không học được cách dừng
-B) Không sao, kết quả luôn đúng
-C) Mô hình dừng đúng lúc hơn
-D) Kích thước từ điển giảm đi
-E: Mã token cho biết đó là ký hiệu gì, không cho biết nó là dấu dừng thật hay miếng độn. Cần độ dài thật của từng hàng.
+Q: PAD và EOS dùng chung một mã, và bạn che mọi vị trí có mã ấy. Mô hình học xong dễ gặp chuyện gì?
+*A) Viết mãi không dừng, vì EOS thật cũng bị che
+B) Dừng quá sớm, vì PAD được học như dấu kết thúc
+C) Chèn PAD vào giữa câu, vì miếng độn vẫn được chấm
+D) Không sao cả, vì EOS thật vẫn còn trong ngữ cảnh
+>B) Điều này xảy ra khi bạn quên che PAD. Ở đây PAD bị che hết, nên không ô đệm nào dạy mô hình dừng.
+>C) Miếng độn đã bị che cùng với EOS nên không góp gì vào loss. Mô hình không được dạy viết PAD ở đâu cả.
+>D) Có mặt trong ngữ cảnh mới là để đọc. Muốn biết lúc nào phải dừng, mô hình cần được chấm khi đoán đúng token EOS ấy.
+E: Mã token không cho biết đó là dấu dừng thật hay miếng độn, nên cả hai cùng mất khỏi loss và không ai dạy mô hình dừng. EOS còn nằm trong chuỗi cũng không giúp gì, vì mô hình chỉ học đoán những token được chấm. Hãy che theo độ dài thật của từng hàng.
+S: SF2.4
 
-Q: Từ bài báo LIMA, ta rút ra được điều gì hợp lý nhất?
-A) SFT không bao giờ dạy được kiến thức mới
-B) Cứ có 1.000 mẫu là đủ
-C) Số lượng dữ liệu không bao giờ có ích
-*D) Ít mẫu chọn kỹ có thể rất hiệu quả trong thiết lập của họ, còn việc của bạn thì phải thử
-E: Kết quả phụ thuộc vào mô hình gốc, dữ liệu và cách đánh giá. Hãy kiểm tra bằng thí nghiệm đổi số lượng và độ đa dạng.
+Q: Đọc xong bài báo LIMA, một bạn đề nghị chỉ giữ 1.000 mẫu chọn kỹ cho dự án của nhóm. Bạn nên trả lời thế nào?
+A) Đồng ý, vì bài báo cho thấy 1.000 mẫu là đủ cho SFT
+B) Từ chối, vì càng nhiều dòng dữ liệu thì mô hình càng tốt
+C) Từ chối, vì kết quả ấy nói về pretraining, không phải SFT
+*D) Thử đổi số mẫu và độ đa dạng, rồi xem điểm kiểm định
+>A) Bạn đang mang con số 1.000 ra khỏi thiết lập của nó. Mô hình gốc và cách đánh giá trong bài báo có thể khác hẳn dự án của nhóm.
+>B) Chép mỗi dòng thành hai thì số dòng gấp đôi mà mô hình không gặp thêm điều gì mới. Số dòng một mình chưa nói lên chất lượng.
+>C) LIMA đúng là một thí nghiệm về SFT, nên lý do này không đứng được. Điều cần ngại là mô hình và nhiệm vụ của bạn khác với của họ.
+E: LIMA cho thấy ít mẫu chọn kỹ có thể làm được nhiều việc, với mô hình gốc và cách đánh giá của họ. Mô hình hay nhiệm vụ của nhóm khác đi thì kết quả có thể khác, nên phải thử. Thêm dòng cũng chưa chắc tốt hơn: nhân đôi một mẫu chỉ làm trọng số của nó gấp đôi.
+S: SF2.5
 [[/]]

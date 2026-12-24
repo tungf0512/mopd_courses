@@ -1,0 +1,10 @@
+$\text{R1-Zero}$ :: Nhánh chạy RL thẳng từ mô hình nền, không có SFT khởi động :: VR3.1
+$\text{cold start}$ :: SFT khởi động bằng ít lời giải mẫu, chạy trước RL ở nhánh R1 :: VR3.1
+$\text{DeepSeek-V3-Base}$ :: Mô hình nền. Bước SFT trên dữ liệu đã lọc lấy trọng số lại từ đây, không từ checkpoint RL :: VR3.1
+$\text{problem\_family\_id}$ :: Mã bài gốc, dùng chung cho mọi biến thể và lời giải của bài ấy :: VR3.3
+$8/2/2$ :: Số bài gốc chia cho train, validation và test, thành $40/10/10$ dòng :: VR3.3
+$\text{validation}$ :: Tập để chọn cấu hình. Test thì chỉ mở một lần ở cuối :: VR3.3
+$G$ :: Số câu trả lời policy sinh cho mỗi đề trong một vòng RL :: VR3.4
+$\text{KL}$ :: Độ lệch so với policy tham chiếu, mốc thường đứng yên; khác policy sinh dữ liệu :: VR3.4
+$30/100$ :: Rejection sampling: giữ 30 câu bộ chấm nhận, nhưng chi phí tính trên cả 100 :: VR3.5
+$\text{filtered\_sft}$ :: Ô trong manifest: trọng số từ $\text{base}$, dữ liệu từ $\text{reason\_rl}$ :: VR3.7

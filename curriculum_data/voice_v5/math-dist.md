@@ -154,38 +154,58 @@ Muốn chắc hơn phần nền, [PB1](lesson:pb-events) và [PB3](lesson:pb-den
 
 [[35 quiz]]
 .qs
-Q: Một bài khó có xác suất giải đúng mỗi lần là $0{,}002$. pass@256 vào khoảng bao nhiêu?
-A) $0{,}002$, vì mỗi lần thử vẫn khó như nhau
-*B) Khoảng $0{,}40$
-C) $0{,}99$
-D) Đúng $0{,}5$
-E: Ta có $kp=256\times0{,}002=0{,}512$, nên pass@256 $\approx1-e^{-0{,}512}\approx0{,}40$. Từng lần thử vẫn khó, nhưng cơ hội cộng dồn qua 256 lần.
+Q: Một bài khó có xác suất giải đúng mỗi lần là $0{,}002$, và các lần thử độc lập. pass@256 vào khoảng bao nhiêu?
+A) $0{,}002$
+*B) $0{,}40$
+C) $0{,}51$
+D) $0{,}60$
+>A) Đó là cơ hội của một lần thử. Pass@256 hỏi có ít nhất một lần đúng trong 256 lần, nên cơ hội cộng dồn lên.
+>C) Bạn đã lấy $kp=0{,}512$ làm xác suất. Cộng thẳng xác suất từng lần chỉ ổn khi $kp$ rất nhỏ; ở đây cần $1-e^{-kp}$.
+>D) Đó là $e^{-0{,}512}$, xác suất không lần nào đúng. Pass@k là phần bù của con số này.
+E: Ta có $kp=256\times0{,}002=0{,}512$, nên pass@256 $\approx1-e^{-0{,}512}\approx0{,}40$; công thức chính xác $1-0{,}998^{256}$ cũng cho khoảng $0{,}40$. Từng lần thử vẫn khó, nhưng cơ hội cộng dồn qua 256 lần.
+S: M1.4
 
-Q: Tiên nghiệm $\text{Beta}(1,1)$, thử 8 câu và sai cả 8. Trung bình hậu nghiệm của tỉ lệ đúng là bao nhiêu?
+Q: Tiên nghiệm $\text{Beta}(1,1)$, thử 8 lần và sai cả 8. Trung bình hậu nghiệm của tỉ lệ đúng là bao nhiêu?
 A) $0$
 *B) $1/10$
-C) $1/8$
+C) $1/9$
 D) $1/2$
-E: Trung bình hậu nghiệm là $\frac{1+0}{1+1+8}=\frac{1}{10}$. Tiên nghiệm giữ cho ước lượng không rơi thẳng về 0 chỉ sau tám lần thử.
+>A) Đó là tỉ lệ thô $0/8$. Tiên nghiệm $\text{Beta}(1,1)$ góp như thể đã có một lần đúng và một lần sai, nên ước lượng không rơi về 0.
+>C) Bạn đã cộng $a=1$ vào tử nhưng mẫu số chỉ cộng thêm 1. Mẫu số phải là $a+b+n=1+1+8$.
+>D) Đó là trung bình của tiên nghiệm, chưa dùng tới tám lần sai. Sau dữ liệu, hậu nghiệm là $\text{Beta}(1,9)$.
+E: Hậu nghiệm là $\text{Beta}(1+0,\,1+8)$, trung bình $\frac{1}{1+1+8}=\frac{1}{10}$. Tiên nghiệm giữ cho ước lượng không rơi thẳng về 0 chỉ sau tám lần thử.
+S: M1.5
 
 Q: Khi nào $\text{Binomial}(n,p)$ tiến về $\text{Poisson}(\lambda)$?
-A) Khi $n$ nhỏ và $p$ lớn
-*B) Khi $n\to\infty$, $p\to0$ mà $np=\lambda$ giữ nguyên
-C) Khi $n=p$
-D) Khi $p=1/2$ và $n$ tăng dần
+A) Khi $n$ nhỏ và $p$ nhỏ, để thành công thật hiếm
+*B) Khi $n\to\infty$ và $p\to0$, nhưng tích $np=\lambda$ không đổi
+C) Khi $n\to\infty$ còn $p$ giữ nguyên, ví dụ $p=1/2$
+D) Khi $n\to\infty$, $p\to0$, bất kể tích $np$ ra sao
+>A) Với $n$ nhỏ, số thành công bị chặn ở $n$ nên khác hẳn Poisson. Cần rất nhiều phép thử, mỗi phép thử hiếm khi thành công.
+>C) Giữ $p$ cố định thì trung bình $np$ tăng mãi, và hình dạng tiến về Gaussian theo CLT, không phải Poisson.
+>D) Nếu $np$ trôi về 0 hoặc lớn mãi thì không có $\lambda$ nào để tiến tới. Điều kiện cốt lõi là trung bình đứng yên.
 E: Cần rất nhiều phép thử, mỗi phép thử rất hiếm khi thành công, sao cho số thành công trung bình đứng yên ở $\lambda$. Với $p=1/2$ thì trung bình $np$ cứ lớn mãi, và hình dạng tiến về Gaussian.
+S: M1.2
 
-Q: Exponential "không nhớ" nghĩa là gì?
-A) Phân phối này không có tham số
-*B) Đã chờ $m$ rồi thì phần chờ còn lại vẫn có phân phối như lúc đầu
-C) Càng chờ lâu thì sự kiện càng sắp xảy ra
-D) Kết quả của mọi phân phối liên tục đều độc lập với quá khứ
-E: Viết ra là $P(X>m+n\mid X>m)=P(X>n)$. Trong các phân phối liên tục chỉ Exponential có tính chất này, còn bản rời rạc của nó là Geometric.
+Q: Thời gian tới email kế tiếp theo phân phối Exponential, trung bình 10 phút. Bạn đã chờ 15 phút mà chưa có email nào. Kỳ vọng phải chờ thêm bao lâu?
+A) Gần như 0, vì đã chờ quá mức trung bình rồi
+*B) Vẫn 10 phút, y như lúc bạn mới bắt đầu chờ
+C) 25 phút, vì phải cộng thêm 15 phút đã chờ
+D) Ít hơn 10 phút, vì một phần đã trôi qua
+>A) Đó là trực giác "chờ lâu rồi thì sắp tới", chỉ đúng khi có hao mòn. Exponential không nhớ mình đã chờ bao lâu.
+>C) 25 phút là tổng thời gian kỳ vọng tính từ lúc bắt đầu. Đề hỏi phần còn phải chờ thêm.
+>D) Phần đã chờ không được trừ vào phần còn lại. Với Exponential, phần chờ còn lại có phân phối y như lúc đầu.
+E: Tính không nhớ: $P(X>m+n\mid X>m)=P(X>n)$. Đã chờ 15 phút thì phần còn lại vẫn là Exponential với trung bình 10 phút. Trực giác "sắp tới rồi" chỉ đúng khi có hao mòn hay học hỏi theo thời gian.
+S: M1.3
 
-Q: Cách nào suy ra kỳ vọng và phương sai của Binomial nhanh nhất?
-A) Cộng trực tiếp $k\cdot P(X=k)$ với mọi $k$
-*B) Tách nó thành tổng các biến 0/1 rồi cộng kỳ vọng
-C) Lấy đạo hàm hàm sinh moment hai lần
-D) Mô phỏng thật nhiều lần rồi đo
-E: $\mathbb{E}[X]=\sum_i\mathbb{E}[X_i]=np$ luôn đúng nhờ tính tuyến tính. Phương sai cũng cộng được vì các $X_i$ độc lập. Các cách khác vẫn ra kết quả, chỉ là dài hơn.
+Q: Mô hình làm 10 câu độc lập, câu thứ $i$ đúng với xác suất $p_i$, các $p_i$ khác nhau. Gọi $X$ là số câu đúng. Điều nào đúng?
+A) $X$ là $\text{Binomial}(10,\bar p)$, với $\bar p$ là trung bình các $p_i$
+*B) Kỳ vọng là $\sum_i p_i$, còn phương sai là $\sum_i p_i(1-p_i)$
+C) $\mathbb{E}[X]=\sum_i p_i$, nhưng phương sai không cộng được như vậy
+D) Chưa tính được $\mathbb{E}[X]$ khi các $p_i$ còn khác nhau
+>A) Gộp về một $\bar p$ giữ đúng kỳ vọng nhưng làm sai phương sai: $10\bar p(1-\bar p)$ lớn hơn tổng các $p_i(1-p_i)$ khi các $p_i$ khác nhau.
+>C) Phương sai cộng được nhờ các câu độc lập, không cần cùng xác suất. Mỗi câu góp phương sai Bernoulli của riêng nó.
+>D) Kỳ vọng của tổng bằng tổng các kỳ vọng, kể cả khi các $p_i$ khác nhau hay các câu phụ thuộc nhau.
+E: Chẻ $X$ thành tổng các biến 0/1. Kỳ vọng cộng được nhờ tính tuyến tính, phương sai cộng được vì các câu độc lập. $X$ không phải Binomial vì các $p_i$ khác nhau, và gán một $\bar p$ chung sẽ làm phương sai lớn hơn thật.
+S: M1.1
 [[/]]

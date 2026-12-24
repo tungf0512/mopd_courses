@@ -118,30 +118,46 @@ Lấy hai cách chia: 128 prompt với $G=4$, và 512 prompt với $G=1$. Cả h
 [[30 quiz]]
 .qs
 Q: Nhóm $G$ câu có $K$ câu đúng, $q=K/G$, và là nhóm hỗn hợp. Trong bài toán một tham số của bài, nhóm này đóng góp bao nhiêu vào cập nhật?
-A) $q$
+A) $\sqrt{(1-q)/q}$
 B) $p(1-p)$
 *C) $\sqrt{q(1-q)}$
-D) $1/G$
-E: Các $A_i$ cộng lại bằng 0 nên chỉ còn trung bình của $A_iR_i$, bằng $q(1-q)/\sqrt{q(1-q)}$. Đáp án $p(1-p)$ là gradient khi không chuẩn hóa.
+D) $q(1-q)$
+>A) Đó là advantage của riêng một câu đúng. Các câu đúng chỉ chiếm tỉ lệ $q$ trong nhóm, nên bạn còn phải nhân thêm $q$.
+>B) Số này là gradient khi không chuẩn hóa, tính theo xác suất $p$ của mô hình. Đề hỏi một nhóm đã có sẵn $K$ câu đúng, nên kết quả phải viết theo $q$.
+>D) Bạn dừng ở phương sai của điểm trong nhóm. Advantage đã chia cho độ lệch chuẩn, nên còn phải chia cho $\sqrt{q(1-q)}$.
+E: Các $A_i$ cộng lại bằng 0 nên chỉ còn trung bình của $A_iR_i$, bằng $q(1-q)/\sqrt{q(1-q)}$. Biểu thức $\sqrt{(1-q)/q}$ là advantage của một câu đúng, chưa nhân với tỉ lệ $q$ các câu đúng. Còn $p(1-p)$ là gradient kỳ vọng khi không chuẩn hóa.
+S: GR1.2
 
 Q: Với $p=0{,}5$ và $G=4$, xác suất nhóm hỗn hợp là $0{,}875$. Từ 400 lượt sinh, bạn kỳ vọng bao nhiêu nhóm hỗn hợp?
-A) 350
+A) $350$
 *B) $87{,}5$
-C) 100
-D) 400
-E: 400 lượt sinh chỉ tạo ra 100 nhóm, rồi mới nhân với $0{,}875$. Ra 350 là do nhân thẳng vào số câu trả lời.
+C) $100$
+D) $12{,}5$
+>A) Bạn đã nhân $0{,}875$ với số câu trả lời. Xác suất ấy tính cho một nhóm, mà mỗi nhóm dùng hết bốn câu.
+>C) 100 là tổng số nhóm bốn câu. Trong đó vẫn có vài nhóm toàn đúng hoặc toàn sai.
+>D) Đây là số nhóm đồng điểm, tức phần còn lại sau khi bỏ các nhóm hỗn hợp.
+E: 400 lượt sinh chỉ tạo ra 100 nhóm, rồi mới nhân với $0{,}875$. Ra 350 là do nhân thẳng vào số câu trả lời. Còn $12{,}5$ là số nhóm đồng điểm.
+S: GR1.3
 
 Q: Tỉ lệ đúng chung vẫn là $0{,}5$, nhưng mỗi nhóm dùng chung một chế độ có $p=0{,}2$ hoặc $p=0{,}8$. Với $G=4$, tỉ lệ nhóm hỗn hợp là bao nhiêu?
-A) $0{,}875$
-B) $0{,}5$
-C) 1
+A) $0{,}8750$
+B) $0{,}4112$
+C) $0{,}9375$
 *D) $0{,}5888$
-E: Tính trong từng chế độ rồi lấy trung bình: cả hai đều cho $1-0{,}2^4-0{,}8^4$. Các câu trong nhóm nghiêng về cùng một phía nên nhóm dễ đồng điểm hơn trường hợp độc lập.
+>A) Bạn lấy $p$ trung bình bằng $0{,}5$ rồi mới tính. Nhưng không nhóm nào sống ở mức $0{,}5$: cả bốn câu cùng chịu $0{,}2$, hoặc cùng chịu $0{,}8$.
+>B) $0{,}2^4+0{,}8^4=0{,}4112$ là xác suất cả nhóm cùng điểm. Nhóm hỗn hợp là phần ngược lại.
+>C) Bạn tính $1-0{,}5^4$, tức mới trừ một kiểu đồng điểm. Nhóm toàn đúng và nhóm toàn sai đều phải trừ, và $p$ của nhóm cũng không phải $0{,}5$.
+E: Tính trong từng chế độ rồi lấy trung bình: cả hai đều cho $1-0{,}2^4-0{,}8^4$. Lấy $p$ trung bình bằng $0{,}5$ rồi mới tính sẽ ra $0{,}875$, tức là coi các câu độc lập. Ở đây các câu nghiêng về cùng một phía nên nhóm dễ đồng điểm hơn.
+S: GR1.5
 
 Q: Mỗi lần thử rút một đề $x$ mới từ $D$ rồi giữ lại với xác suất $a(x)$. Các đề được giữ có phân phối thế nào?
 *A) Tỉ lệ với $D(x)a(x)$
-B) Vẫn là $D(x)$
-C) Đều trên mọi đề
+B) Vẫn đúng bằng $D(x)$
+C) Tỉ lệ với riêng $a(x)$
 D) Tỉ lệ với $D(x)/a(x)$
-E: Để có mặt, một đề phải vừa được rút trúng vừa được giữ, nên hai xác suất nhân với nhau. Đề ít khi cho nhóm hỗn hợp sẽ dần vắng mặt.
+>B) Điều này đúng khi bạn bám lấy một đề và thử tới khi được. Ở đây trượt là đổi đề, nên đề khó giữ cứ mất chỗ dần.
+>C) Bạn quên bước đầu: đề phải được rút trúng đã. Một đề rất hiếm trong $D$ thì dễ giữ tới đâu cũng ít khi có mặt.
+>D) $1/a(x)$ là số lần thử trung bình khi bám lấy một đề, tức là chi phí. Còn ở đây, đề có $a(x)$ nhỏ phải xuất hiện ít đi, không phải nhiều lên.
+E: Để có mặt, một đề phải vừa được rút trúng vừa được giữ, nên hai xác suất nhân với nhau. Đề ít khi cho nhóm hỗn hợp sẽ dần vắng mặt. Phân phối $D(x)$ chỉ được giữ nguyên khi bạn chọn sẵn danh sách đề và thử lại từng đề tới khi được.
+S: GR1.3
 [[/]]

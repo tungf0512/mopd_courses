@@ -1,0 +1,11 @@
+$p(x)$ :: Xác suất của kết quả $x$ theo phân phối thật :: IT1.1
+$-\log p(x)$ :: Độ bất ngờ của một kết quả; tính bằng bit nếu log cơ số 2, bằng nat nếu log tự nhiên :: IT1.1
+$H(p)$ :: Entropy: độ bất ngờ trung bình theo phân phối $p$, không phải của một lần quan sát :: IT1.2
+$K$ :: Số kết quả có thể xảy ra; chỉ đếm những kết quả xác suất khác 0 :: IT1.2
+$D(p\Vert q)$ :: KL: phần tốn thêm khi mã theo $q$ trong khi dữ liệu đến từ $p$; luôn không âm :: IT1.2
+$l_i$ :: Độ dài từ mã của kết quả $i$, một số nguyên bit :: IT1.3
+$\sum_i 2^{-l_i}\le1$ :: Bất đẳng thức Kraft: ngân sách để một bộ độ dài thành được mã tiền tố :: IT1.3
+$L^*$ :: Độ dài trung bình nhỏ nhất của mã tiền tố, nằm từ $H$ tới dưới $H+1$ :: IT1.4
+$n$ :: Số ký hiệu gộp vào một khối; phần hao mỗi ký hiệu dưới $1/n$ bit :: IT1.4
+$q$ :: Phân phối của mô hình, dùng để thiết kế mã; có thể khác phân phối thật $p$ :: IT1.5
+$H(p,q)$ :: Cross-entropy: chi phí lý tưởng khi dữ liệu đến từ $p$ mà mã theo $q$ :: IT1.5

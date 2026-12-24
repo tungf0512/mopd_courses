@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+M1.7 :: Dành cho bạn sắp áp công thức Binomial vào rollout thật và muốn biết lúc nào nó sai.
+M1.8 :: Dành cho bạn dùng Thompson sampling hay thưởng khám phá và cần tách hai loại bất định.

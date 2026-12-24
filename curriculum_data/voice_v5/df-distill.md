@@ -110,45 +110,69 @@ Bạn đã có một student chạy một bước và ảnh trông đẹp. Trư�
 
 [[30 quiz]]
 .qs
-Q: Progressive distillation đi từ 64 bước xuống 4 bước cần mấy vòng?
-A) 60
-B) 2
+Q: Progressive distillation đi từ 128 bước xuống 8 bước cần mấy vòng huấn luyện?
+A) 120
+B) 5
 C) 16
 *D) 4
-E: Mỗi vòng giảm một nửa số bước: 32, 16, 8, 4.
+>A) Bạn đã lấy hiệu $128-8$. Mỗi vòng không bớt đi một bước mà chia đôi số bước.
+>B) Bạn đã đếm cả năm mốc 128, 64, 32, 16, 8. Số vòng là số lần chia đôi giữa các mốc, ít hơn số mốc một.
+>C) 16 là tỉ số $128/8$. Mỗi vòng chỉ chia đôi, nên số vòng là số lần chia đôi để giảm 16 lần, tức $\log_2 16$.
+E: Mỗi vòng dạy student làm trong một bước điều teacher làm trong hai, nên số bước giảm một nửa: 64, 32, 16, 8. Bốn vòng, tức $\log_2(128/8)$. Mỗi vòng là một lần huấn luyện, và sai số vòng trước dồn sang vòng sau.
+S: DF8.2
 
 Q: Tính tự nhất quán của consistency model đòi hỏi điều gì?
-A) Loss bằng nhau ở mọi $t$
-B) Mọi nhiễu đều cho cùng một ảnh
-*C) Mọi điểm trên cùng một quỹ đạo cho cùng điểm cuối
-D) Student có cùng trọng số với teacher
-E: Kèm theo đó là điều kiện biên: ở nhiễu $0$, hàm phải trả lại chính đầu vào. Thiếu nó thì một hàm hằng cũng thỏa.
+A) Cùng một $x$ cho cùng đáp án ở mọi mức $\sigma$
+B) Mọi nhiễu ban đầu đều đi về cùng một ảnh
+*C) Các điểm cùng quỹ đạo cho cùng điểm cuối
+D) Mỗi bước student khớp hai bước teacher
+>A) Cùng một $x$ ở hai mức nhiễu khác nhau nằm trên hai quỹ đạo khác nhau. Yêu cầu là cùng quỹ đạo, không phải cùng $x$.
+>B) Nếu mọi nhiễu về một ảnh thì student chỉ sinh được đúng một ảnh. Mỗi quỹ đạo có điểm cuối riêng của nó.
+>D) Đó là cách của progressive distillation. Consistency bỏ hẳn chuyện đếm bước, chỉ đòi các điểm trên một đường cho cùng đáp án.
+E: Trên một quỹ đạo ODE, đi tiếp từ đâu cũng về một chỗ, nên $f(x,\sigma)$ phải cho cùng điểm cuối tại mọi điểm của đường ấy. Kèm theo là điều kiện biên: tại $\sigma=0$ hàm trả lại chính $x$. Thiếu điều kiện biên thì một hàm hằng cũng thỏa.
+S: DF8.3
 
-Q: Trong DMD, vì sao phải nuôi thêm một mạng phụ?
-*A) Để biết score của phân phối do student sinh ra
-B) Để dần thay thế teacher
-C) Để chấm điểm thẩm mỹ
-D) Để giảm số tham số
-E: Ta lấy mẫu từ student được, nhưng mật độ và score của nó thì không có sẵn.
+Q: Trong DMD, vì sao phải nuôi thêm một mạng phụ bên cạnh teacher và student?
+*A) Để có score của phân phối student đang sinh
+B) Để ước lượng score teacher tại ảnh của student
+C) Để giữ các mode, thay cho loss hồi quy
+D) Để dần thay thế teacher khi chạy đủ lâu
+>B) Score của teacher chính là mạng teacher, gọi thẳng tại ảnh student là có. Thứ chưa ai có là score của student.
+>C) Giữ mode là việc của loss hồi quy hay loss đối kháng thêm vào. Mạng phụ cung cấp một nửa của hiệu hai score.
+>D) Teacher vẫn ở đó suốt quá trình. Mạng phụ chỉ bám theo phân phối student, được huấn luyện lại liên tục trên ảnh student vừa sinh.
+E: Gradient cần hiệu $s_\theta-s_T$ tại mẫu student. Ta lấy mẫu từ student được, nhưng mật độ và score của nó không có sẵn, nên phải nuôi một mạng phụ học score trên chính ảnh student vừa sinh. Với LLM thì không cần, vì log-xác suất đọc được trực tiếp.
+S: DF8.4
 
 Q: Teacher có 70% ở $-2$ và 30% ở $+2$. Student Gaussian xuất phát ở $+3$, học theo reverse KL. Nó dừng gần đâu?
-A) Gần $-2$, vì đó là cụm lớn
-B) Ở $-0{,}8$ với độ rộng lớn
-*C) Gần $+2$, kẹt ở cụm nhỏ
-D) Ở $0$
-E: Reverse KL có nhiều điểm dừng, và student về điểm nào tùy chỗ xuất phát. Phương án B là lời giải của forward KL.
+A) Gần $-2$, vì đó là cụm lớn hơn
+B) Ở $-0{,}8$, trải rộng phủ cả hai cụm
+*C) Gần $+2$, kẹt lại ở cụm nhỏ 30%
+D) Ở $0$, giữa hai cụm, cân bằng hai bên
+>A) Đó là chỗ dừng khi xuất phát ở $-1$. Reverse KL có nhiều điểm dừng, và từ $+3$ student rơi vào cụm gần nhất.
+>B) Trung bình $-0{,}8$ với độ rộng lớn là lời giải của forward KL, thứ không bỏ cụm nào. Reverse KL thì chịu bỏ mode.
+>D) Giữa hai cụm là nơi teacher gần như không có mẫu. Reverse KL phạt nặng việc sinh mẫu ở đó, nên student không dừng ở đây.
+E: Reverse KL có nhiều điểm dừng, và student về điểm nào tùy chỗ xuất phát. Từ $+3$, lab cho student dừng ở $+1{,}88$ với độ lệch chuẩn $0{,}56$: nó kẹt ở cụm chỉ có 30%. Trung bình $-0{,}8$, độ lệch chuẩn $1{,}9$ là lời giải của forward KL.
+S: DF8.5
 
-Q: Vì sao cộng nhiễu vào mẫu trước khi so hai score?
-A) Để ảnh nét hơn
-*B) Để hai phân phối chồng lên nhau và score có nghĩa
-C) Để không cần teacher nữa
-D) Để student sinh nhanh hơn
-E: Ở nơi teacher chưa từng thấy dữ liệu, score của nó không đáng tin.
+Q: Trong DMD, vì sao phải cộng nhiễu vào ảnh student trước khi so hai score?
+A) Để student khỏi học thuộc ảnh của teacher
+*B) Để hai phân phối chồng nhau, score có nghĩa
+C) Để mẫu student đa dạng hơn, đỡ bị bỏ mode
+D) Để gradient nhỏ lại, huấn luyện ổn định hơn
+>A) Student không hồi quy theo ảnh teacher, nên học thuộc không phải mối lo. Vấn đề là score của teacher ở nơi nó chưa từng thấy dữ liệu.
+>C) Nhiễu không chữa được chuyện bỏ mode. Có nhiễu rồi, reverse KL vẫn để student kẹt ở một cụm tùy chỗ xuất phát.
+>D) Mục đích không phải làm gradient nhỏ đi. Không có nhiễu, gradient lấy từ score rác của teacher nên sai cả hướng.
+E: Lúc đầu ảnh student và ảnh teacher có thể nằm ở hai vùng không chạm nhau. Khi đó KL vô hạn, và score của teacher tại ảnh student là rác. Cộng nhiễu làm hai phân phối loang ra và chồng lên nhau, nên hiệu score mới chỉ được hướng.
+S: DF8.6
 
-Q: Đối thủ công bằng nhất cho một student một bước là gì?
+Q: Bạn muốn cho thấy student một bước của mình đáng dùng. Nên so tốc độ và chất lượng với đối thủ nào?
 *A) Teacher chạy 4 tới 8 bước với solver tốt
-B) Một GAN từ năm 2016
-C) Student lúc chưa huấn luyện
-D) Teacher chạy 1.000 bước
-E: Đó là lựa chọn người dùng thật sự có nếu bạn không chưng cất gì cả.
+B) Teacher chạy 50 bước như lúc chưng cất
+C) Student lúc chưa huấn luyện, làm mốc dưới
+D) Teacher chạy 1.000 bước cho chất lượng tối đa
+>B) Thắng teacher 50 bước về tốc độ là dễ. Người dùng không bị buộc chạy 50 bước, họ có thể chạy teacher vài bước bằng solver tốt.
+>C) Student chưa huấn luyện chỉ cho biết bạn có học được gì không. Nó không phải lựa chọn mà người dùng sẽ cân nhắc.
+>D) 1.000 bước là mốc chất lượng, không phải lựa chọn ai dùng thật. Thắng nó về tốc độ còn dễ hơn thắng 50 bước.
+E: Nếu không chưng cất, người dùng vẫn có thể chạy teacher 4 tới 8 bước bằng một solver tốt, nên đó là đối thủ thật. Nhớ đo cả thời gian thật, vì bộ mã hóa văn bản và bộ giải mã ảnh vẫn chạy mỗi bên một lần.
+S: DF8.7
 [[/]]

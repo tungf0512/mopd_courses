@@ -1,0 +1,13 @@
+$h$ :: Đoạn đang viết dở, nơi ta so hai phân phối token kế tiếp :: KD1.1
+$q$ :: Phân phối của teacher tại $h$ :: KD1.1
+$p$ :: Phân phối của student tại $h$ :: KD1.1
+$a^*$ :: Nhãn thật, không phải token mạnh nhất của teacher :: KD1.2
+$\alpha$ :: Phần trọng lượng dành cho nhãn thật khi trộn hai loss, từ 0 tới 1 :: KD1.2
+$H(q,p)$ :: Cross-entropy: chi phí khi dùng student để đoán theo teacher :: KD1.3
+$H(q)$ :: Entropy của teacher: phần phân vân vốn có, student không sửa được :: KD1.3
+$T$ :: Temperature trong loss, chia logit của cả hai mô hình; khác temperature lúc sinh câu :: KD1.4
+$q_T$ :: Phân phối của teacher sau khi chia logit cho $T$ :: KD1.4
+$p_T$ :: Phân phối của student sau khi chia logit cho $T$ :: KD1.4
+$V$ :: Kích thước bộ từ vựng :: KD1.6
+$\tau$ :: Cũng là temperature trong loss, cách viết khác của $T$ :: KD1.9
+$z$ :: Logit của student; logit của teacher là $a$ :: KD1.9

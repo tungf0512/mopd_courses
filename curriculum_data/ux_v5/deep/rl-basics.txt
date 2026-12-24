@@ -1,0 +1,5 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+R1.8 :: Dành cho bạn đọc bài báo hay gặp Q-learning, actor–critic, off-policy và muốn biết chúng đứng ở đâu.
+R1.9 :: Dành cho bạn đã quen huấn luyện mô hình phân loại và muốn biết RL sẽ khó chịu hơn ở chỗ nào.
+R1.10 :: Dành cho bạn huấn luyện agent gọi công cụ và phải tách token của mô hình khỏi token của công cụ.
+R1.12 :: Dành cho bạn từng nghe "RL là học khi không có đáp án mẫu" và muốn biết câu ấy đúng tới đâu.

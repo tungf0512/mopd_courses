@@ -140,31 +140,47 @@ Giả sử có người nói: "Thêm điểm kết quả giúp sửa lỗi của
 
 [[33 quiz]]
 .qs
-Q: Quy ước nói: nhận mọi số hữu tỉ bằng 1/2. Câu trả lời "2/4" được chấm thế nào?
+Q: Quy ước nói: nhận mọi số hữu tỉ bằng 1/2, viết dạng số nguyên, số thập phân hoặc phân số. Câu trả lời "2/4" được chấm thế nào?
 A) FAIL, vì chưa tối giản
-*B) PASS
-C) ERROR
-D) INVALID
-E: Quy ước này chấm theo giá trị. Muốn bắt buộc tối giản thì phải viết thêm điều đó vào quy ước, trước khi chấm.
+*B) PASS, vì đúng giá trị
+C) INVALID, vì viết sai dạng
+D) ERROR, vì lệch đáp án chuẩn
+>A) Bạn vừa thêm một luật mà quy ước không có. Muốn đòi phân số tối giản thì phải công bố điều đó trước khi chấm.
+>C) Dạng phân số nằm trong danh sách được nhận, nên "2/4" đọc được bình thường. INVALID dành cho những chuỗi như "1/0".
+>D) Chuỗi "2/4" khác chuỗi "1/2", nhưng hai giá trị bằng nhau. ERROR lại là chuyện khác hẳn: nó báo hỏng ở phía máy chấm hay dữ liệu.
+E: Quy ước này chấm theo giá trị, và "2/4" là một phân số đọc được, bằng đúng 1/2. Muốn bắt buộc tối giản thì phải viết thêm điều đó vào quy ước, trước khi chấm.
+S: VR2.2
 
-Q: Đáp án chuẩn trong dữ liệu bị gõ hỏng, không đọc được. Nên ghi thế nào?
-A) Cho 0 điểm như một câu trả lời sai
-B) Cho 1 điểm để khỏi vướng
-*C) Ghi ERROR, để ngoài phép tính độ chính xác
-D) Xóa luôn dòng log
-E: Mô hình không làm gì sai. Hãy ghi lại và xử lý theo quy tắc đã công bố: thử lại, tách mẫu ra, hoặc dừng batch.
+Q: Đáp án chuẩn của một đề bị gõ hỏng, bộ chấm không đọc được. Nên xử lý lượt chấm này thế nào?
+A) Ghi FAIL và 0 điểm, vì câu trả lời không khớp đáp án
+B) Ghi INVALID và 0 điểm, vì có một chuỗi không đọc được
+*C) Ghi ERROR và để trống điểm, vì lỗi nằm ở dữ liệu
+D) Xóa lượt chấm khỏi log, vì đề này không dùng được nữa
+>A) Không có đáp án thì chưa so được gì, nên chưa thể nói câu trả lời không khớp. Cho 0 điểm là phạt mô hình vì lỗi gõ của ta.
+>B) Đúng là có một chuỗi hỏng, nhưng chuỗi ấy của ta. INVALID nói về câu trả lời của mô hình, và 0 điểm sẽ phạt nhầm người.
+>D) Xóa đi thì không ai biết đề này cần sửa, và số lượt chấm cũng hụt mà không rõ lý do. Hãy giữ lại dấu vết.
+E: Mô hình không làm gì sai, nên không được phạt nó và cũng không tính lượt này vào độ chính xác. INVALID dành cho câu trả lời của mô hình bị sai định dạng, còn ở đây chuỗi hỏng là của ta. Xóa log thì mất luôn dấu vết để sửa dữ liệu.
+S: VR2.2
 
 Q: Cho $a=100$, $\mathrm{atol}=0{,}01$, $\mathrm{rtol}=0{,}001$, và quy ước cộng hai hạng. Sai số cho phép là bao nhiêu?
 *A) $0{,}11$
-B) $0{,}01$
-C) $1{,}01$
-D) $0{,}001$
-E: $\mathrm{atol}+\mathrm{rtol}\,|a|=0{,}01+0{,}1=0{,}11$.
+B) $0{,}1$
+C) $0{,}011$
+D) $1{,}001$
+>B) Bạn đã lấy hạng lớn hơn trong hai hạng, như một số thư viện vẫn làm. Quy ước ở đây là cộng, nên còn thiếu $0{,}01$.
+>C) Bạn cộng thẳng $0{,}01+0{,}001$. Phần tương đối phải nhân với độ lớn của đáp án là $100$ rồi mới cộng.
+>D) Bạn đã nhân $100$ vào nhầm hạng. $\mathrm{atol}$ là ngưỡng cố định, chỉ $\mathrm{rtol}$ mới co giãn theo đáp án.
+E: $\mathrm{atol}+\mathrm{rtol}\,|a|=0{,}01+0{,}1=0{,}11$. Ra $0{,}1$ là lấy số lớn hơn trong hai hạng, cách một số thư viện khác dùng. Ra $0{,}011$ là quên nhân $\mathrm{rtol}$ với $|a|$, còn $1{,}001$ là nhân nhầm $|a|$ vào $\mathrm{atol}$.
+S: VR2.3
 
-Q: Chạy code của mô hình trong một tiến trình con có đặt timeout. Vậy đã gọi là sandbox an toàn chưa?
-A) Rồi, vì rủi ro chính là chạy quá lâu
-B) Rồi, nếu bắt thêm ngoại lệ
-C) Rồi, nếu lọc cú pháp bằng AST trước
-*D) Chưa, vẫn phải cô lập và giới hạn quyền
-E: Trong vài giây trước khi hết giờ, code vẫn kịp đọc file, gọi mạng hoặc xóa dữ liệu. Timeout chỉ giới hạn một trong nhiều loại tài nguyên.
+Q: Code của mô hình chạy trong một tiến trình con, bị dừng sau năm giây. Rủi ro nào cách làm này chưa chặn được?
+A) Một vòng lặp vô hạn giữ máy chấm mãi mãi
+B) Một ngoại lệ làm sập luôn chương trình chấm
+C) Một lời giải quá chậm bắt cả batch chờ mãi
+*D) Một lệnh đọc file hay gọi mạng trong năm giây ấy
+>A) Giới hạn năm giây sinh ra chính để cắt vòng lặp ấy. Tới giờ, tiến trình con bị dừng và máy chấm đi tiếp.
+>B) Ngoại lệ xảy ra trong tiến trình con thì chỉ tiến trình con chết. Chương trình chấm nhận được mã lỗi và vẫn chạy.
+>C) Lời giải chậm cũng chỉ được năm giây như mọi lời giải khác. Batch có thể trễ một chút, không chờ mãi.
+E: Tiến trình con giữ cho ngoại lệ không lan sang chương trình chấm, còn giới hạn giờ cắt vòng lặp vô hạn và lời giải quá chậm. Nhưng trước khi hết giờ, code vẫn kịp đọc file, gọi mạng hoặc xóa dữ liệu. Muốn chặn thì phải cô lập và giới hạn quyền thật sự.
+S: VR2.4
 [[/]]

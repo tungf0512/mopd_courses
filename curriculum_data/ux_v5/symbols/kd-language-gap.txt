@@ -1,0 +1,7 @@
+$\text{chrF++}$ :: Thước đo mức trùng ký tự giữa bản dịch và bản mẫu, thang 0 đến 100; viết sai hệ chữ thì gần như về 0 :: KD9.1
+$\text{FLORES-200}$ :: Bộ đánh giá dịch máy dùng để chấm cả tiếng Lào lẫn tiếng Thái :: KD9.1
+$\text{LoRA}$ :: Cách huấn luyện chỉ cập nhật một phần nhỏ tham số; ở đây student học SFT theo văn bản teacher viết :: KD9.2
+$70\%$ :: Ngưỡng của bộ lọc: tỉ lệ chữ cái đúng hệ chữ tối thiểu để giữ một câu của teacher :: KD9.3
+$\text{trước},\ \text{sau}$ :: Điểm của student trước và sau huấn luyện, trên cùng một bộ đánh giá :: KD9.4
+$\dfrac{\text{sau}-\text{trước}}{\text{teacher}-\text{trước}}$ :: Tỉ lệ đóng khoảng cách: phần quãng đường tới teacher mà student đã đi :: KD9.4
+$\dfrac{\text{sau}}{\text{teacher}}$ :: Tỉ lệ so với teacher, không trừ điểm xuất phát; con số 93% trong bài viết :: KD9.6

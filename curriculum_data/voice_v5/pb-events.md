@@ -154,38 +154,58 @@ Giờ cho cả hai làm cùng một đề, một nửa dễ và một nửa khó
 
 [[34 quiz]]
 .qs
-Q: Tung hai xu cân đối, độc lập. Biết có ít nhất một mặt 1, xác suất cả hai đều là 1 bằng bao nhiêu?
+Q: Tung hai xu cân đối, độc lập. Một người nhìn cả hai xu, được dặn trước là hễ có mặt 1 nào thì nói "Có ít nhất một mặt 1", và người ấy vừa nói câu đó. Xác suất cả hai đều là 1 bằng bao nhiêu?
 *A) $1/3$
 B) $1/2$
 C) $1/4$
-D) $1$
-E: Thông tin này chỉ gạch bỏ kết quả 00. Còn 01, 10, 11 nặng như nhau, và một trong ba là "cả hai". Số $1/2$ là đáp án khi biết *xu thứ nhất* là 1.
+D) $3/4$
+>B) Đó là đáp án khi biết *xu thứ nhất* là 1. Câu "ít nhất một mặt 1" chỉ gạch bỏ 00, nên còn ba kết quả chứ không phải hai.
+>C) Bạn chưa dùng thông tin vừa nghe. $1/4$ là xác suất của 11 trước khi biết gì; sau khi gạch bỏ 00, phải chia lại cho phần còn lại.
+>D) $3/4$ là xác suất của chính điều kiện "có ít nhất một mặt 1". Đề hỏi xác suất cả hai là 1 *khi đã biết* điều đó.
+E: Thông tin này chỉ gạch bỏ kết quả 00. Còn 01, 10, 11 nặng như nhau, và một trong ba là "cả hai", nên đáp án là $1/3$. Số $1/2$ là đáp án khi biết *xu thứ nhất* là 1: hai câu nghe giống nhau nhưng để lại hai tập khác nhau.
+S: PB1.3
 
-Q: Nhãn hiếm chiếm 1%. Máy báo dương đúng 90% khi có nhãn và báo nhầm 10% khi không có. Máy vừa báo dương, xác suất có nhãn thật là bao nhiêu?
+Q: Nhãn hiếm chiếm 1%. Máy báo dương với xác suất $0{,}9$ khi có nhãn và báo nhầm với xác suất $0{,}1$ khi không có. Máy vừa báo dương, xác suất có nhãn thật là bao nhiêu?
 A) $90\%$
-*B) $1/12\approx8{,}33\%$
-C) $50\%$
-D) $99\%$
-E: Phần báo dương thật là $0{,}01\times0{,}9=0{,}009$, phần báo nhầm là $0{,}99\times0{,}1=0{,}099$. Tỉ số là $0{,}009/0{,}108=1/12$.
+*B) $8{,}33\%$
+C) $0{,}9\%$
+D) $9{,}17\%$
+>A) $90\%$ là $P(+\mid A)$, nói về máy. Đề hỏi chiều ngược lại, $P(A\mid +)$, và muốn đổi chiều thì cần tỉ lệ nền 1%.
+>C) $0{,}9\%$ là phần báo dương thật, $0{,}01\times0{,}9$. Bạn còn phải chia cho toàn bộ phần báo dương, kể cả 99 lần báo nhầm.
+>D) Bạn coi cả 10 trường hợp có nhãn đều được báo dương, ra $10/109$. Máy chỉ bắt được 9 trong 10.
+E: Trên 1000 trường hợp: 9 lần báo dương thật, 99 lần báo nhầm. Tỉ số là $9/108=1/12\approx8{,}33\%$. Con số $90\%$ là $P(+\mid A)$; lẫn hai chiều là lỗi hay gặp nhất, và tỉ lệ nền thấp khiến hai chiều cách nhau rất xa.
+S: PB1.4
 
 Q: $X$ nhận $-1,0,1$ với xác suất bằng nhau, $Y=X^2$, và $\operatorname{Cov}(X,Y)=0$. Hai biến có độc lập không?
-A) Có, vì hiệp phương sai bằng 0
-B) Có, vì $X$ có trung bình bằng 0
-*C) Không, vì biết $X$ là biết luôn $Y$
-D) Không kết luận được nếu chưa thêm nhiễu
-E: $P(Y=0\mid X=0)=1$ trong khi $P(Y=0)=1/3$. Hiệp phương sai chỉ đo xu hướng theo đường thẳng nên bỏ sót quan hệ này.
+A) Có, vì hiệp phương sai của chúng bằng 0
+B) Có, vì đổi dấu $X$ thì $Y$ vẫn như cũ
+*C) Không, vì biết $X$ là biết luôn cả $Y$
+D) Có, nếu $X$ được lấy từ một phân phối Gaussian
+>A) Hiệp phương sai chỉ đo xu hướng theo đường thẳng. Quan hệ hình chữ U giữa $X$ và $X^2$ lọt qua nó mà không để lại dấu vết.
+>B) Tính đối xứng làm hiệp phương sai bằng 0, chứ không làm $Y$ thôi phụ thuộc $X$. Biết $X=0$ thì $Y=0$ chắc chắn, trong khi bình thường chỉ $1/3$.
+>D) Ngoại lệ ấy cần $X$ và $Y$ *cùng nhau* là Gaussian nhiều chiều. $X^2$ không phải Gaussian, nên dù $X$ là Gaussian thì $Y$ vẫn phụ thuộc $X$.
+E: $P(Y=0\mid X=0)=1$ trong khi $P(Y=0)=1/3$, nên hai biến phụ thuộc. Hiệp phương sai chỉ đo xu hướng theo đường thẳng nên bỏ sót quan hệ hình chữ U này. Ngoại lệ "hiệp phương sai 0 thì độc lập" đòi hai biến cùng nhau là Gaussian, mà $X^2$ thì không.
+S: PB1.5
 
-Q: Hai biến cố loại trừ nhau và đều có xác suất dương. Chúng có độc lập không?
-A) Có, vì chúng không dính dáng gì tới nhau
-B) Có, nếu tổng xác suất của chúng nhỏ hơn 1
-C) Còn tùy cách định nghĩa hai biến cố
-*D) Không, vì xác suất cùng xảy ra bằng 0 còn tích hai xác suất thì dương
-E: Biết một biến cố xảy ra là biết chắc biến cố kia không xảy ra, nên chúng phụ thuộc nhau rất mạnh.
+Q: Trong một batch, biến cố "câu trả lời được chấm đúng" và "câu trả lời bị cắt cụt vì quá dài" không thể cùng xảy ra, và cả hai đều có xác suất dương. Hai biến cố này có độc lập không?
+A) Có, vì chúng không thể xảy ra cùng lúc
+B) Có, nếu hai xác suất cộng lại nhỏ hơn 1
+C) Chưa biết, phải đếm tần suất trong batch
+*D) Không, vì biết cái này là loại được cái kia
+>A) Bạn đang lẫn "loại trừ nhau" với "độc lập". Không thể cùng xảy ra nghĩa là biết một cái thì biết chắc cái kia không xảy ra, tức phụ thuộc rất mạnh.
+>B) Tổng nhỏ hơn 1 chỉ cho biết còn chỗ cho các kết quả khác. Độc lập đòi xác suất giao bằng tích, mà giao ở đây bằng 0.
+>C) Không cần đếm. Xác suất giao bằng 0 còn tích hai xác suất dương thì dương, nên đẳng thức của độc lập đã hỏng ngay từ định nghĩa.
+E: Xác suất cùng xảy ra bằng 0, còn tích hai xác suất thì dương, nên $P(A\cap B)\neq P(A)P(B)$. Loại trừ nhau gần như trái ngược với độc lập: biết một cái xảy ra là biết chắc cái kia không xảy ra.
+S: PB1.5
 
-Q: Mô hình B thắng cả ở bài dễ lẫn bài khó nhưng lại thua ở tổng. Vì sao có chuyện đó?
-A) Có lỗi tính toán ở đâu đó
-B) Số câu hỏi quá lớn nên sai số cộng dồn
-*C) Hai mô hình gặp tỉ lệ bài dễ và bài khó khác nhau
-D) Công thức Bayes không dùng được ở đây
-E: Tỉ lệ tổng là trung bình có trọng số. A làm phần lớn bài dễ, B làm phần lớn bài khó, nên hai tổng không so được với nhau.
+Q: Mô hình B có tỉ lệ đúng cao hơn A ở cả bài dễ lẫn bài khó, nhưng tỉ lệ đúng trên tổng lại thấp hơn A nhiều. Điều gì giải thích được cả ba con số?
+A) Một trong hai bảng điểm đã bị cộng sai
+B) Các nhóm quá ít câu nên chênh lệch là nhiễu
+*C) A được giao nhiều bài dễ hơn hẳn so với B
+D) Tỉ lệ tổng chấm bài khó nặng hơn bài dễ
+>A) Không cần lỗi cộng nào. Với 81/90 và 2/10 cho A, 10/10 và 33/90 cho B, mọi phép tính đều đúng mà nghịch lý vẫn xảy ra.
+>B) Nhiễu có thể làm lệch một nhóm, nhưng nghịch lý này xuất hiện cả khi số liệu chính xác. Nó đến từ trọng số, không đến từ cỡ mẫu.
+>D) Tỉ lệ tổng chia số câu đúng cho số câu, nên mỗi câu nặng như nhau. Cái khác nhau là A và B có số câu dễ, câu khó khác nhau.
+E: Tỉ lệ tổng là trung bình có trọng số của các nhóm, với trọng số là tỉ lệ câu dễ và câu khó mà mỗi mô hình gặp. A làm phần lớn bài dễ, B làm phần lớn bài khó, nên hai tổng không so được với nhau. Cho cả hai cùng một đề thì B thắng.
+S: PB1.8
 [[/]]

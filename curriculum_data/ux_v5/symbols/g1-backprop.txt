@@ -1,0 +1,12 @@
+$n_{\text{in}}$ :: Số đầu vào của một lớp, còn gọi là fan-in :: F5.1
+$2/n_{\text{in}}$ :: Phương sai của trọng số theo He, dành cho ReLU. Độ lệch chuẩn là căn của nó :: F5.1
+$[B,T,D]$ :: Hình dạng của tensor: số câu trong batch, số token, số đặc trưng :: F5.2
+$L$ :: Loss trong các ví dụ tính tay. Ở F5.5, trong $c^L$, nó lại là số tầng :: F5.3
+$Jv$ :: Đi xuôi: nhích đầu vào theo $v$ thì đầu ra đổi bao nhiêu :: F5.4
+$J^\top u$ :: Đi ngược: đưa độ nhạy $u$ từ đầu ra về đầu vào :: F5.4
+$6N$ :: Số phép tính ước chừng cho mỗi token huấn luyện, với $N$ là số tham số :: F5.4
+$\mathbb E[z^2]$ :: Trung bình bình phương của tín hiệu, thứ He giữ ổn định. Chỉ bằng phương sai khi trung bình là 0 :: F5.5
+$c$ :: Hệ số mà mỗi tầng nhân vào tín hiệu :: F5.5
+$F_l(x_l)$ :: Phần hiệu chỉnh mà khối residual thứ $l$ cộng vào đầu vào :: F5.6
+$I$ :: Ma trận đơn vị trong đạo hàm của khối, tức lối đi thẳng cho gradient :: F5.6
+$g_l$ :: Gradient của loss theo $x_l$, tín hiệu về tới tầng $l$ :: F5.6

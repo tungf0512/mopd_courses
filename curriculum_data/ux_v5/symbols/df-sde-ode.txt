@@ -1,0 +1,7 @@
+$s_\theta(x,\sigma)$ :: Mạng score: tại điểm $x$ và mức nhiễu $\sigma$, chỉ hướng về nơi dữ liệu dày hơn :: DF4.2
+$\sigma_a,\ \sigma_b$ :: Mức nhiễu đầu và cuối của một bước, $\sigma_a>\sigma_b$ :: DF4.2
+$\Delta$ :: Lượng phương sai nhiễu rút đi trong một bước: $\sigma_a^2-\sigma_b^2$ :: DF4.2
+$\lambda$ :: Núm vặn lượng nhiễu mới: $0$ là ODE, $1$ là SDE đảo ngược :: DF4.2
+$z$ :: Nhiễu mới rút từ $\mathcal N(0,1)$ ở mỗi bước; vắng mặt khi $\lambda=0$ :: DF4.2
+$\tfrac{1+\lambda^2}{2}$ :: Hệ số trước score: $\tfrac12$ với ODE, 1 với SDE :: DF4.2
+$\sigma^{1/3}$ :: Thang mà lab chia đều các bước, để dành nhiều bước hơn cho phía ít nhiễu :: DF4.6

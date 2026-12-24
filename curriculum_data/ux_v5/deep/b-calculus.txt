@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+B7.7 :: Dành cho bạn sắp học policy gradient và muốn thấy trước vì sao bộ lấy mẫu cũng góp vào đạo hàm.

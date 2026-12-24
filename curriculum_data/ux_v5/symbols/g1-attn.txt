@@ -1,0 +1,12 @@
+$q$ :: Query: token này đang tìm gì :: F6.2
+$k$ :: Key: token này có gì để người khác tìm thấy :: F6.2
+$v$ :: Value: nội dung được đưa ra và đem trộn :: F6.2
+$W_Q,\,W_K,\,W_V$ :: Ba ma trận được học, biến mỗi token thành query, key và value :: F6.2
+$d_k$ :: Số chiều của query và key. Phương sai của $q\cdot k$ bằng đúng số này trong mô hình giả định :: F6.4
+$1/\sqrt{d_k}$ :: Hệ số chia để điểm số giữ ở cỡ vừa phải trước softmax :: F6.4
+$L$ :: Độ dài chuỗi ở F6.5. Sang F6.9, nó là số token đã có trong cache :: F6.5
+$t$ :: Số key mà một query mới phải so khi sinh chữ với cache :: F6.5
+$[B,H,T,T]$ :: Shape của bảng điểm: batch, head, vị trí query, vị trí key :: F6.8
+$D_h$ :: Số chiều của một head. Hệ số chia dùng $\sqrt{D_h}$, không dùng $\sqrt D$ của cả token :: F6.8
+$z_j$ :: Điểm số của key thứ $j$ trước softmax :: F6.10
+$w_j(v_j-o)$ :: Đầu ra $o$ đổi bao nhiêu khi nhích $z_j$, với $w_j$ là trọng số của key ấy :: F6.10

@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+P4.3 :: Dành cho bạn tự viết loss phân tán, hoặc sắp chạy FSDP với mô hình lớn và muốn kiểm tra trước khi chạy dài.

@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+HF2.6 :: Dành cho bạn sắp viết mã reward model và cần biết nên đọc điểm ở token nào.
+HF2.7 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc đang tìm bài đọc tiếp.
+HF2.12 :: Dành cho bạn phải quyết định một reward model đã đủ tốt để đem dùng hay chưa.

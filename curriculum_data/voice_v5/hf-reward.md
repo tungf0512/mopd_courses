@@ -173,65 +173,101 @@ Việc thứ hai là thử ở đúng mức áp lực sẽ dùng. Nếu định 
 [[49 quiz]]
 .qs
 Q: $A$ thắng 8 lần, $B$ thắng 2 lần. Dùng một xác suất chung thì $p$ và chênh lệch điểm tốt nhất là bao nhiêu?
-A) $p=1$, chênh lệch $\infty$
-B) $p=0{,}5$, chênh lệch $0$
+A) $p=0{,}8$, chênh lệch $0{,}6$
+B) $p=0{,}8$, chênh lệch $\ln0{,}8$
 C) $p=0{,}2$, chênh lệch $-\ln4$
 *D) $p=0{,}8$, chênh lệch $\ln4$
-E: Loss trung bình nhỏ nhất khi $p$ bằng tỉ lệ quan sát. Chênh lệch điểm là $\ln(0{,}8/0{,}2)=\ln4$. Vì $B$ cũng thắng vài lần nên nghiệm hữu hạn.
+>A) $0{,}6=0{,}8-0{,}2$ là hiệu của hai xác suất. Thử lại: $\sigma(0{,}6)$ chỉ khoảng $0{,}65$, chưa tới $0{,}8$.
+>B) $\ln0{,}8$ là số âm, tức $B$ đang hơn điểm $A$, trái với tám lần thắng. Bạn còn thiếu bước chia cho $0{,}2$.
+>C) Đây là đáp án nhìn từ phía $B$. Đề hỏi xác suất $A$ thắng, và $A$ thắng 8 trên 10 lần.
+E: Loss trung bình nhỏ nhất khi $p$ bằng tỉ lệ quan sát. Muốn đổi $p$ sang chênh lệch điểm thì đi ngược sigmoid: $\ln(0{,}8/0{,}2)=\ln4$. Ra $0{,}6$ là lấy hiệu hai xác suất, ra $\ln0{,}8$ là quên chia cho $0{,}2$. Vì $B$ cũng thắng vài lần nên nghiệm hữu hạn.
+S: HF2.3
 
 Q: Hai câu đang ngang điểm, $d=0$, và $A$ thắng. Đạo hàm của loss theo $r_A$ và $r_B$ là gì?
 A) $[+0{,}5;\,-0{,}5]$
 *B) $[-0{,}5;\,+0{,}5]$
-C) $[0;\,0]$
-D) $[1;\,1]$
-E: Đạo hàm theo $d$ là $\sigma(0)-1=-0{,}5$, và $d=r_A-r_B$ nên $r_B$ nhận dấu ngược lại. Gradient descent đi ngược dấu, vì thế $r_A$ tăng và $r_B$ giảm.
+C) $[-0{,}5;\,-0{,}5]$
+D) $[-1;\,+1]$
+>A) Bạn đã viết hướng mà điểm sẽ di chuyển. Đạo hàm thì ngược dấu, vì gradient descent trừ đi đạo hàm.
+>C) $d=r_A-r_B$ nên tăng $r_B$ làm $d$ giảm. Hai đạo hàm vì thế phải trái dấu nhau.
+>D) Bạn đã lấy $0-z$, như thể mô hình cho $A$ xác suất 0. Tại $d=0$ xác suất đã là $0{,}5$, nên chỉ còn lệch $0{,}5$.
+E: Đạo hàm theo $d$ là $\sigma(0)-1=-0{,}5$, và $d=r_A-r_B$ nên $r_B$ nhận dấu ngược lại. Phương án ‹A› là hướng điểm sẽ di chuyển: gradient descent đi ngược dấu đạo hàm, nên $r_A$ tăng và $r_B$ giảm. Ra $-1$ và $+1$ là quên rằng mô hình đã cho $A$ xác suất $0{,}5$.
+S: HF2.2
 
-Q: Phép biến đổi nào không làm đổi xác suất Bradley–Terry?
+Q: Hai câu cho cùng một prompt đang lệch điểm nhau. Phép biến đổi nào giữ nguyên xác suất Bradley–Terry?
 *A) Cộng cùng một số $c(x)$ vào điểm của hai câu
-B) Nhân điểm của cả hai câu với 2
-C) Thay sigmoid bằng việc chọn câu điểm cao hơn
-D) Đổi sang một prompt bất kỳ khác
-E: Số cộng thêm triệt tiêu trong phép trừ. Nhân với 2 thì chênh lệch cũng gấp đôi, nên xác suất đổi, trừ khi hai câu vốn ngang điểm.
+B) Nhân điểm của hai câu với cùng một số $a>1$
+C) Chia điểm của hai câu cho cùng nhiệt độ $T>1$
+D) Cộng một số $c(x)>0$ vào điểm của riêng câu thắng
+>B) Thứ tự vẫn giữ, nhưng khoảng cách cũng bị nhân lên. Chênh 1 điểm cho $0{,}73$, chênh 2 điểm đã thành $0{,}88$.
+>C) Chia cho nhiệt độ làm khoảng cách co lại, nên xác suất lùi về phía $0{,}5$. Thứ được giữ nguyên chỉ là thứ tự.
+>D) Chỉ cộng cho một bên thì hiệu hai điểm thay đổi đúng bằng $c(x)$. Muốn triệt tiêu, cả hai câu phải được cộng như nhau.
+E: Xác suất chỉ phụ thuộc vào hiệu hai điểm, và số cộng thêm triệt tiêu trong phép trừ. Nhân hay chia thì thứ tự vẫn như cũ, nhưng khoảng cách đổi nên xác suất cũng đổi: chênh 1 điểm cho khoảng $0{,}73$, chênh 2 điểm cho khoảng $0{,}88$.
+S: HF2.4
 
-Q: Hai mô hình dự đoán $p=0{,}8$ và $p=0{,}99$ đều đạt độ chính xác 80% trên mười nhãn. Nhận xét nào đúng?
-A) Mọi thước đo khác cũng phải bằng nhau.
-B) Mô hình $0{,}99$ tốt hơn vì nó chắc chắn hơn.
-*C) NLL và Brier khác nhau, và cho thấy mô hình $0{,}99$ quá tự tin.
-D) Cả hai đều đã hiệu chỉnh tốt trên mọi tập câu hỏi.
-E: Độ chính xác chỉ xem dự đoán nằm bên nào của $0{,}5$. NLL và Brier còn phạt việc quá tự tin ở hai lần $B$ thắng: $0{,}9291$ so với $0{,}5004$, và $0{,}1961$ so với $0{,}16$.
+Q: Trong mười nhãn, $A$ thắng 8 lần. Hai mô hình dự đoán $p=0{,}8$ và $p=0{,}99$, nên độ chính xác đều là 80%. Nhận xét nào đúng?
+A) NLL của hai mô hình bằng nhau, vì độ chính xác bằng nhau
+B) Mô hình $0{,}99$ có NLL thấp hơn, vì nó chắc chắn hơn
+*C) Mô hình $0{,}99$ có NLL cao hơn, vì nó quá tự tin
+D) Mô hình $0{,}99$ có NLL cao hơn, nhưng Brier thấp hơn
+>A) Độ chính xác chỉ hỏi dự đoán nằm bên nào của $0{,}5$. NLL còn hỏi bạn tin chắc tới đâu, nên hai mô hình không bằng nhau.
+>B) Chắc chắn hơn thì được lợi một chút ở tám lần đúng, nhưng trả giá rất đắt ở hai lần sai: mỗi lần mất $-\ln0{,}01\approx4{,}6$.
+>D) NLL thì đúng. Brier cũng phạt việc quá tự tin: $0{,}1961$ so với $0{,}16$, và thước đo này càng thấp càng tốt.
+E: Độ chính xác chỉ xem dự đoán nằm bên nào của $0{,}5$. NLL và Brier còn phạt việc quá tự tin ở hai lần $B$ thắng. Mô hình $0{,}99$ thua ở cả hai thước đo: NLL $0{,}9291$ so với $0{,}5004$, Brier $0{,}1961$ so với $0{,}16$.
+S: HF2.3
 
-Q: Sở thích thật là $0{,}8$, mỗi nhãn bị lật độc lập với xác suất $\varepsilon=0{,}1$. Tỉ lệ $A$ thắng quan sát được là bao nhiêu?
-A) $0{,}8$, vì nhiễu tự triệt tiêu
-B) $0{,}9$, vì lấy $1-\varepsilon$
-C) $0{,}5$, với mọi $\varepsilon$ dương
+Q: Sở thích thật là $A$ thắng với xác suất $0{,}8$, mỗi nhãn bị lật độc lập với xác suất $\varepsilon=0{,}1$. Tỉ lệ $A$ thắng quan sát được là bao nhiêu?
+A) $0{,}8$
+B) $0{,}72$
+C) $0{,}7$
 *D) $0{,}74$
-E: $\varepsilon+(1-2\varepsilon)p=0{,}1+0{,}8\times0{,}8=0{,}74$. Nhiễu hai chiều không triệt tiêu, nó kéo tỉ lệ về phía một nửa. Kết quả này chỉ đúng với kiểu nhiễu đã giả định.
+>A) Lật hai chiều không bù trừ nhau, vì số lần $A$ thắng thật nhiều hơn. Số nhãn $A$ mất đi ($0{,}08$) lớn hơn số nhãn được thêm ($0{,}02$).
+>B) Bạn mới đếm những lần $A$ thắng thật và không bị lật. Còn những lần $B$ thắng nhưng bị ghi thành $A$ nữa.
+>C) $0{,}8-0{,}1$ trừ thẳng tỉ lệ lật. Chỉ những lần $A$ thắng mới mất nhãn $A$, còn lật ở lần $B$ thắng lại cộng thêm cho $A$.
+E: $A$ thắng thật và không bị lật: $0{,}8\times0{,}9=0{,}72$. $B$ thắng thật nhưng bị lật thành $A$: $0{,}2\times0{,}1=0{,}02$. Tổng là $0{,}74$. Dừng ở $0{,}72$ là quên trường hợp thứ hai. Nhiễu hai chiều cũng không tự triệt tiêu về $0{,}8$, nó kéo tỉ lệ về phía một nửa.
+S: HF2.10
 
 Q: Chỉ có hai cặp được chấm: $A$ với $B$, và $C$ với $D$. Ta cộng 10 vào điểm của $C$ và $D$. Điều gì xảy ra?
-A) Dữ liệu đã đủ để xác định một điểm gốc chung.
-B) Tham số dùng chung của mạng tạo ra nhãn cho cặp $A$ và $C$.
-*C) Hai cặp đã chấm không đổi, nhưng thứ hạng giữa $A$ và $C$ có thể đổi.
-D) Xác suất của mọi cặp đều giữ nguyên.
-E: Hai nhóm câu chưa được nối bằng so sánh nào nên mỗi nhóm có điểm gốc riêng. Điều mạng đoán về cặp $A$ và $C$ đến từ cách nó tổng quát hóa.
+A) Thứ hạng giữa $A$ và $C$ giữ nguyên, vì loss không đổi
+B) Xác suất $C$ hơn $D$ tăng lên, vì điểm của $C$ cao hơn
+*C) Hai cặp đã chấm như cũ, thứ hạng $A$ và $C$ có thể đổi
+D) Loss tăng lên, vì điểm đã lệch khỏi nghiệm tốt nhất
+>A) Loss không đổi chỉ nói về hai cặp nó đã thấy. Điểm của $C$ vừa tăng 10 còn $A$ đứng yên, nên thứ tự của chúng có thể đảo.
+>B) Điểm của $D$ cũng tăng đúng 10. Xác suất chỉ nhìn hiệu $r_C-r_D$, và hiệu ấy không nhúc nhích.
+>D) Loss chỉ dùng hai hiệu $r_A-r_B$ và $r_C-r_D$, cả hai đều như cũ. Có vô số bộ điểm cùng cho loss này.
+E: $C$ và $D$ cùng được cộng 10 nên hiệu của chúng không đổi, và loss cũng không đổi. Nhưng loss đứng yên không có nghĩa là $A$ và $C$ đứng yên: chưa ai so hai câu này, nên dữ liệu không giữ chúng lại. Điều mạng đoán về cặp ấy đến từ cách nó tổng quát hóa.
+S: HF2.9
 
 Q: Một cặp chỉ có nhãn $A$ thắng, không regularization, $d$ tự do. Giá trị hữu hạn nào của $d$ cho loss nhỏ nhất?
-A) Mọi giá trị hữu hạn, vì loss luôn bằng 0
-*B) Không có, vì $d$ càng lớn loss càng nhỏ
-C) $d=0$
-D) $d=1$, dù có bao nhiêu nhãn
-E: $-\log\sigma(d)$ giảm mãi và chỉ tiến tới 0 khi $d\to+\infty$. Nếu bạn nhận được một $d$ hữu hạn, nó đến từ regularization hoặc việc dừng huấn luyện.
+A) $d=0$, vì ở đó đạo hàm của loss bằng 0
+*B) Không có, vì $d$ càng lớn thì loss càng nhỏ
+C) $d=1$, vì $A$ thắng mọi lần nên xác suất là 1
+D) $d=\ln4$, như trường hợp tám thắng hai thua
+>A) Tại $d=0$ đạo hàm là $\sigma(0)-1=-0{,}5$. Loss vẫn đang dốc xuống về phía $d$ lớn hơn.
+>C) Bạn đang lẫn điểm với xác suất. $d=1$ chỉ cho xác suất khoảng $0{,}73$, còn muốn xác suất bằng 1 thì $d$ phải chạy ra vô hạn.
+>D) $\ln4$ là nghiệm khi cả hai bên đều có phiếu, 8 và 2. Ở đây $B$ không có phiếu nào để giữ $d$ lại.
+E: $-\log\sigma(d)$ giảm mãi và chỉ tiến tới 0 khi $d\to+\infty$. Tại $d=0$ đạo hàm là $-0{,}5$, chưa phải 0. Còn $d=1$ là lẫn điểm với xác suất, vì $\sigma(1)$ chỉ khoảng $0{,}73$. Nếu bạn nhận được một $d$ hữu hạn, nó đến từ regularization hoặc việc dừng huấn luyện.
+S: HF2.9
 
 Q: Chia mọi chênh lệch điểm cho một nhiệt độ dương có sửa được những cặp bị xếp ngược không?
-*A) Không, vì dấu của chênh lệch vẫn như cũ.
-B) Có, mọi cặp xếp sai sẽ được đảo lại.
-C) Có, vì việc hiệu chỉnh tạo thêm nhãn mới.
-D) Không, và xác suất cũng không bao giờ đổi.
-E: Nhiệt độ làm mô hình tự tin hơn hoặc bớt tự tin, nhưng câu nào hơn câu nào thì giữ nguyên. Muốn sửa thứ tự phải học lại hoặc thêm dữ liệu.
+*A) Không, vì dấu của chênh lệch vẫn như cũ
+B) Có, vì xác suất sẽ khớp với tỉ lệ thắng thật
+C) Có, nếu nhiệt độ được chỉnh trên tập validation
+D) Không, vì cả thứ tự lẫn xác suất đều giữ nguyên
+>B) Xác suất có thể khớp hơn khi tính trung bình, nhưng cặp nào xếp ngược thì vẫn ngược. Chia cho số dương không đổi được dấu.
+>C) Validation giúp chọn nhiệt độ tốt, nhưng nhiệt độ nào cũng là một số dương chia chung cho mọi cặp. Không cặp nào đảo chiều.
+>D) Thứ tự thì đúng là giữ nguyên, còn xác suất thì có đổi. Người ta dùng nhiệt độ chính vì muốn chỉnh xác suất.
+E: Nhiệt độ làm mô hình tự tin hơn hoặc bớt tự tin, nên xác suất có đổi, nhưng câu nào hơn câu nào thì giữ nguyên. Chỉnh khéo trên validation giúp xác suất đáng tin hơn, không đảo lại cặp nào. Muốn sửa thứ tự phải học lại hoặc thêm dữ liệu.
+S: HF2.11
 
 Q: Reward model có độ chính xác cao trên các cặp ngẫu nhiên. Dùng nó để chọn 1 trong 100 câu có chắc tốt không?
-A) Chắc, vì việc chọn không làm đổi reward model.
-B) Chắc, miễn là điểm là một con số duy nhất.
-C) Chưa chắc, nhưng cũng không cần chấm lại câu được chọn.
-*D) Chưa chắc, vì việc chọn đi tìm đúng những câu điểm cao bất thường.
-E: Một lỗi hiếm khiến câu dở được điểm rất cao sẽ dễ được chọn khi có 100 ứng viên. Hãy thử ở đúng số lượng sẽ dùng, rồi nhờ người hoặc phép kiểm độc lập chấm câu thắng cuộc.
+A) Chắc, vì đó vẫn là mô hình đã qua kiểm tra
+B) Chắc, vì có 100 câu thì các lỗi chấm sẽ bù trừ nhau
+C) Chưa chắc, vì điểm của các câu cùng prompt không so được
+*D) Chưa chắc, vì câu bị chấm nhầm thành cao dễ được chọn nhất
+>A) Bài kiểm tra ấy dùng các cặp ngẫu nhiên. Bây giờ bạn đi tìm câu có điểm cao nhất, và lỗi chấm cao cũng nằm trong số đó.
+>B) Bù trừ chỉ có khi bạn lấy trung bình. Phép chọn lớn nhất thì ngược lại, một câu bị chấm cao nhầm là đủ thắng cả 99 câu kia.
+>C) Các câu này cùng một prompt nên điểm so được với nhau. Khác prompt mới có mốc riêng và không so được.
+E: Lấy câu điểm cao nhất không phải lấy trung bình, nên lỗi không bù trừ: chỉ cần một câu dở được điểm rất cao là nó thắng. Điểm của các câu cùng prompt thì so được; điểm giữa hai prompt khác nhau mới không. Hãy thử ở đúng số lượng sẽ dùng, rồi nhờ người hoặc một phép kiểm độc lập chấm câu thắng cuộc.
+S: HF2.8
 [[/]]

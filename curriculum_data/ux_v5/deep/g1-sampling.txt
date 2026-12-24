@@ -1,0 +1,9 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F8.4 :: Dành cho bạn sắp tự chuẩn bị dữ liệu để huấn luyện một mô hình ngôn ngữ.
+F8.6 :: Dành cho bạn gặp beam search, min-p hay phạt lặp trong tài liệu của một thư viện.
+F8.7 :: Dành cho bạn sắp đem các câu mô hình sinh ra đi huấn luyện bằng RL.
+F8.9 :: Dành cho bạn đang tự viết vòng huấn luyện trên dữ liệu hội thoại.
+F8.10 :: Dành cho bạn cần lưu log-xác suất mà chưa rõ nên lưu con số nào.
+F8.11 :: Dành cho bạn thấy hai engine cho hai câu khác nhau và phải tìm lỗi.
+F8.12 :: Dành cho bạn vận hành một hệ thống sinh chữ hay bị khởi động lại.
+F8.15 :: Dành cho bạn muốn huấn luyện tiếp một mô hình có sẵn trên dữ liệu mới.

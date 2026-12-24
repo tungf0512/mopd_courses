@@ -1,0 +1,5 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F4.2 :: Dành cho bạn đang tăng batch size và phân vân có nên tăng learning rate theo.
+F4.8 :: Dành cho bạn đang tính bộ nhớ GPU cho một lần huấn luyện.
+F4.9 :: Dành cho bạn đã kiểm tra gradient đúng mà loss vẫn tăng.
+F4.10 :: Dành cho bạn muốn tính tay để thấy vì sao chia riêng từng tọa độ lại có ích.

@@ -1,0 +1,10 @@
+$P$ :: Số token của prompt :: KV1.2
+$x_0,\dots,x_{P-1}$ :: Các token của prompt, vị trí đếm từ 0 :: KV1.2
+$y_0$ :: Token mới đầu tiên được chọn. Nó chưa có key, value cho tới khi được đưa vào ở vị trí $P$ :: KV1.2
+$L$ :: Số token đã có trong cache khi một khúc prefill bắt đầu. Ở nhiều bài khác, $L$ là loss :: KV1.4
+$T$ :: Số token của khúc mới :: KV1.4
+$r$ :: Chỉ số của query trong khúc, đếm từ 0. Vị trí thật của nó là $L+r$ :: KV1.4
+$j\le L+r$ :: Điều kiện để query thứ $r$ của khúc được nhìn key ở vị trí $j$ :: KV1.4
+$t$ :: Số key đang giữ trong cache :: KV1.5
+$D_{\text{head}}$ :: Số chiều của một head :: KV1.5
+$O(tD_{\text{head}})$ :: Công attention cho một query mới khi có cache; tính lại cả phần đầu thì $O(t^2D_{\text{head}})$ :: KV1.5

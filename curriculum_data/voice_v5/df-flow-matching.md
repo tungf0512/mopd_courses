@@ -113,45 +113,69 @@ Chênh ở chữ số cuối là do làm tròn.
 
 [[26 quiz]]
 .qs
-Q: Với đường nối thẳng, flow matching bắt mạng hồi quy theo đại lượng nào?
-A) $x_1-x_t$
-B) $\epsilon$
-*C) $x_1-x_0$
-D) $x_0+x_1$
-E: Trên đoạn thẳng nối hai đầu, vận tốc là hằng số và bằng hiệu của điểm cuối với điểm đầu.
+Q: Một cặp có nhiễu $x_0=-1$, đích $x_1=2$, và ta rút trúng $t=0{,}25$. Mạng được dạy trả lời vận tốc nào tại $x_t$?
+A) $2{,}25$
+B) $-3{,}00$
+*C) $3{,}00$
+D) $0{,}75$
+>A) Đây là quãng đường còn lại, từ $x_t=-0{,}25$ tới 2. Chia nó cho thời gian còn lại $0{,}75$, bạn sẽ được đúng vận tốc 3.
+>B) Bạn lấy $x_0-x_1$, tức đi từ dữ liệu về nhiễu. Trong bài này, $t$ chạy từ nhiễu ở 0 tới dữ liệu ở 1.
+>D) Đây là quãng đường đã đi, $0{,}25\times3$. Mạng được dạy vận tốc, và vận tốc trên đoạn thẳng không phụ thuộc $t$.
+E: Mục tiêu là $x_1-x_0=2-(-1)=3$, bằng nhau ở mọi $t$. Ra $2{,}25$ là lấy đích trừ vị trí hiện tại $x_t=-0{,}25$, tức quãng đường còn lại mà quên chia cho thời gian còn lại. Ra $0{,}75$ là quãng đường đã đi, còn dấu âm là đi từ dữ liệu về nhiễu.
+S: DF5.2
 
 Q: Tại một điểm, 69% số cặp có vận tốc $+1{,}60$ và 31% có $-2{,}40$. Mạng tối ưu trả lời gần số nào?
-A) $-2{,}40$
-B) $-0{,}40$
+A) $-0{,}40$
+B) $1{,}60$
 *C) $0{,}36$
-D) $1{,}60$
-E: Sai số bình phương nhỏ nhất ở trung bình có điều kiện: $0{,}69\times1{,}60-0{,}31\times2{,}40\approx0{,}36$. Số $-0{,}40$ là trung bình khi bạn quên trọng số.
+D) $1{,}85$
+>A) Bạn lấy trung bình hai vận tốc như thể hai bên đông bằng nhau. Bên đi lên đông hơn hẳn, chiếm 69%.
+>B) Bạn đi theo số đông. Trả lời $1{,}60$ thì 31% số cặp còn lại bị lệch tới 4 đơn vị, và bình phương lên thì rất nặng.
+>D) Bạn cộng $0{,}31\times2{,}40$ thay vì trừ. Nhóm này đi xuống, nên phải kéo trung bình xuống. Vả lại trung bình không thể vượt quá $1{,}60$.
+E: Sai số bình phương nhỏ nhất ở trung bình có trọng số: $0{,}69\times1{,}60-0{,}31\times2{,}40\approx0{,}36$. Số $-0{,}40$ là trung bình khi quên trọng số, $1{,}85$ là do quên dấu trừ. Chọn $1{,}60$ là theo số đông, trong khi sai số bình phương đòi trung bình.
+S: DF5.1
 
-Q: Loss của flow matching mãi không xuống dưới $1{,}0$. Nên nghĩ tới lời giải thích nào trước?
-A) Quên đặt lịch nhiễu
-*B) Phần dư do nhiều cặp đi qua cùng một điểm
-C) Vận tốc bị sai dấu
-D) Mạng quá nhỏ
-E: Ngay cả mạng hoàn hảo cũng còn lại phương sai của mục tiêu, vì nó chỉ nói được một vận tốc tại mỗi chỗ.
+Q: Loss của flow matching đứng quanh một mức lớn hơn 0, và tăng gấp đôi cỡ mạng cũng không giảm. Nên nghĩ tới lời giải thích nào trước?
+A) Mục tiêu bị đảo dấu nên mạng học ngược chiều
+*B) Nhiều cặp đi qua cùng một chỗ với vận tốc khác nhau
+C) Lịch nhiễu bị bỏ quên nên $x_t$ không đúng mức
+D) Mạng vẫn chưa đủ lớn để nhớ vận tốc của từng cặp
+>A) Đảo dấu mọi mục tiêu thì chúng vẫn phân tán y như cũ, nên mức sàn không đổi. Lỗi ấy lộ ra ở mẫu sinh ra, không lộ ở loss.
+>C) Ở đây mức trộn đã nằm sẵn trong $x_t=(1-t)x_0+t\,x_1$, không cần lịch nhiễu riêng. Vậy là không có gì bị bỏ quên.
+>D) Mạng không được cho biết mình đang ở cặp nào, nó chỉ thấy $x_t$ và $t$. Hai cặp qua cùng một chỗ thì to tới đâu cũng chỉ nói được một số.
+E: Tại mỗi chỗ, mạng chỉ nói được một vận tốc, nên phần chênh giữa các cặp luôn còn lại trong loss. Mạng lớn hơn không xóa được nó, vì đầu vào chỉ có $x_t$ và $t$. Đảo dấu mục tiêu thì mẫu sinh ra đi sai chỗ, chứ mức sàn của loss vẫn y như vậy.
+S: DF5.3
 
-Q: Ta huấn luyện trên các đoạn thẳng. Đường sinh ra có thẳng không?
-*A) Không nhất thiết, thường là cong
-B) Luôn thẳng
-C) Thẳng ở mọi chiều chẵn
-D) Thẳng nếu batch đủ lớn
-E: Đoạn thẳng chỉ là dữ liệu huấn luyện. Lấy trung bình ở những chỗ các đường cắt nhau tạo ra một dòng cong.
+Q: Ta huấn luyện trên các đoạn thẳng nối ngẫu nhiên nhiễu với dữ liệu. Đường đi lúc sinh trông thế nào?
+*A) Thường cong, vì mạng trả lời trung bình ở chỗ giao nhau
+B) Thẳng, vì mạng học đúng vận tốc của từng đoạn thẳng
+C) Thẳng khi loss chạm mức nhỏ nhất, cong khi học chưa tới
+D) Thường cong, vì bộ giải ODE đi từng bước hữu hạn
+>B) Ở chỗ hai đoạn giao nhau, mạng chỉ nói được một vận tốc, nên không thể đúng theo từng đoạn. Nó học trung bình của chúng.
+>C) Chạm mức nhỏ nhất nghĩa là mạng đã học đúng vận tốc trung bình. Chính trường vận tốc trung bình ấy làm đường uốn cong.
+>D) Đi từng bước hữu hạn chỉ gây sai số khi bám theo dòng. Bản thân dòng đã cong sẵn, bộ giải chính xác tới đâu cũng vậy.
+E: Đoạn thẳng chỉ là cách tạo dữ liệu huấn luyện. Vận tốc trung bình đổi theo vị trí, nên dòng uốn cong ngay cả khi mạng hoàn hảo và bộ giải chính xác. Vì vậy hạ loss tới sàn không làm đường thẳng ra.
+S: DF5.4
 
-Q: Vì sao loss theo cặp và loss theo vận tốc chung cho cùng một gradient?
-A) Vì hai loss luôn bằng nhau
-B) Vì chúng dùng cùng seed
-C) Vì các cặp không cắt nhau
-*D) Vì chúng lệch nhau một hằng số không phụ thuộc tham số
-E: Hằng số biến mất khi lấy đạo hàm. Lab đo được $+0{,}702$ và $+0{,}703$ cho cùng một tham số.
+Q: Thứ ta muốn là vận tốc chung, nhưng ta chỉ có mục tiêu của từng cặp. Vì sao học từ từng cặp vẫn cho đúng gradient?
+A) Vì hai loss có giá trị bằng nhau ở mọi tham số
+B) Vì mỗi vị trí chỉ có đúng một cặp đi qua nó
+C) Vì mạng được xem cả hai đầu mút của mỗi cặp
+*D) Vì hai loss lệch nhau một lượng không chứa tham số
+>A) Loss theo từng cặp lớn hơn, vì nó còn chứa phần chênh giữa các cặp. Thứ trùng nhau là gradient, không phải giá trị.
+>B) Lab đếm được 7.602 cặp đi sát qua cùng một điểm. Nếu mỗi chỗ chỉ có một cặp thì đã chẳng cần nói tới trung bình.
+>C) Mạng chỉ thấy $x_t$ và $t$. Nếu nó phải xem cả hai đầu mút thì lúc sinh sẽ bí, vì khi ấy chưa có $x_1$.
+E: Lượng lệch ấy là phần chênh giữa các cặp, không phụ thuộc mạng, nên biến mất khi lấy đạo hàm. Lab đo được $+0{,}702$ và $+0{,}703$ cho cùng một tham số. Giá trị của hai loss thì khác nhau: loss theo cặp có mức sàn lớn hơn 0.
+S: DF5.2
 
-Q: Ghép cặp theo vận chuyển tối ưu trong minibatch nhằm mục đích gì?
-*A) Giảm chỗ giao cắt để dòng thẳng hơn
-B) Tăng số lần gọi mạng
-C) Đổi phân phối đích
-D) Bỏ hẳn bước huấn luyện
-E: Phân phối ở hai đầu vẫn như cũ, chỉ cách nối các điểm với nhau thay đổi.
+Q: Thay vì ghép ngẫu nhiên, ta ghép nhiễu với đích gần nó theo vận chuyển tối ưu trong minibatch. Điều gì thay đổi?
+*A) Đường ít cắt nhau hơn, phân phối hai đầu giữ nguyên
+B) Đường ít cắt nhau hơn, nhưng phân phối đích co lại
+C) Phần dư của loss tăng, vì mỗi chỗ có ít cặp đi qua hơn
+D) Dòng thành thẳng hoàn toàn, nên một bước là đủ
+>B) Ghép lại chỉ đổi chuyện điểm nào đi với đích nào. Mỗi đích vẫn nhận đủ số điểm như cũ, nên phân phối đích không co.
+>C) Bạn đúng là mỗi chỗ có ít cặp giao nhau hơn. Nhưng vì vậy vận tốc tại đó thống nhất hơn, nên phần dư giảm chứ không tăng.
+>D) Thẳng hơn chưa phải là thẳng hẳn. Mỗi minibatch chỉ ghép được gần đúng, nên vẫn còn chỗ giao nhau và vẫn còn đoạn cong.
+E: Chỉ cách nối các điểm thay đổi, còn các điểm ở hai đầu vẫn vậy. Ít giao nhau thì phần dư của loss nhỏ đi và dòng thẳng hơn. Nhưng batch nhỏ chỉ cho cách ghép gần đúng, nên chưa thể trông vào một bước duy nhất.
+S: DF5.6
 [[/]]

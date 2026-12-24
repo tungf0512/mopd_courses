@@ -130,45 +130,69 @@ Hãy đánh giá riêng việc điều khiển mức suy nghĩ và việc ghép 
 
 [[29 quiz]]
 .qs
-Q: Cùng một prompt $x$, một nửa số lần đích là $q_A(Y=1)=0{,}9$, một nửa là $q_B(Y=1)=0{,}1$, student không biết đang theo ai. Với forward KL, nó nên chọn $p(Y=1\mid x)$ bằng bao nhiêu?
+Q: Cùng một prompt $x$, một nửa số lần đích là $q_A(Y=1)=0{,}9$, một nửa là $q_B(Y=1)=0{,}1$, và student không biết đang theo ai. Với forward KL, nó nên chọn $p(Y=1\mid x)$ bằng bao nhiêu?
 A) $0{,}9$
 B) $0{,}1$
 *C) $0{,}5$
-D) Đổi qua lại giữa $0{,}9$ và $0{,}1$
-E: Student chỉ có một phân phối cho $x$, và forward KL đẩy nó về trung bình cộng của hai đích.
+D) $0{,}9$ hoặc $0{,}1$, tùy lần
+>A) Bạn đang khớp riêng teacher A. Một nửa số lần đích là B, và ở đó $0{,}9$ bị phạt rất nặng.
+>B) Bạn đang khớp riêng teacher B. Một nửa số lần đích là A, nên chọn $0{,}1$ thua nặng ở nửa ấy.
+>D) Muốn đổi theo lần thì student phải biết lần này là A hay B. Nó chỉ thấy $x$, giống hệt nhau ở cả hai trường hợp.
+E: Student chỉ có một phân phối cho $x$, và forward KL đẩy nó về trung bình cộng của hai đích: $\frac12(0{,}9+0{,}1)=0{,}5$. Không giống thầy nào cả. Thêm nhãn $Z$ vào prompt thì mâu thuẫn biến mất.
+S: MI3.1
 
 Q: Hai student cùng khớp teacher tuyệt đối ở $00$ và $11$. Chúng có buộc phải giống nhau ở $10$ và $01$ không?
-*A) Không, dữ liệu ấy chưa phân biệt được quy tắc theo $u$ hay theo $v$
-B) Có, vì cùng một teacher
-C) Có, nếu KL huấn luyện đúng bằng $0$
-D) Có, nếu số teacher đủ nhiều
-E: $0{,}1+0{,}8u$ và $0{,}1+0{,}8v$ trùng nhau khi $u=v$ và ngược nhau khi $u\ne v$.
+*A) Không, dữ liệu chưa tách được $u$ với $v$
+B) Có, vì cả hai cùng học từ một teacher
+C) Có, vì KL huấn luyện của cả hai đều bằng 0
+D) Có, nếu mạng đủ lớn để tổng quát hóa
+>B) Teacher chỉ được hỏi ở $00$ và $11$. Ở $10$ và $01$ không có nhãn nào ràng buộc hai student.
+>C) KL bằng 0 chỉ trên dữ liệu đã gặp. Student theo $u$ và student theo $v$ đều đạt 0, nhưng ngược nhau ở $10$.
+>D) Kiến trúc có thể đẩy mô hình về một quy tắc, nhưng không có gì buộc quy tắc ấy là quy tắc thật. Phải hỏi thẳng ở $10$ và $01$.
+E: $0{,}1+0{,}8u$ và $0{,}1+0{,}8v$ trùng nhau khi $u=v$ và ngược nhau khi $u\ne v$. Loss huấn luyện bằng 0 không phân xử được hai cách hiểu.
+S: MI3.4
 
 Q: Trên cùng một bộ đề kết hợp, $P(A)=P(B)=0{,}9$. Tỉ lệ cả hai cùng đúng nằm trong khoảng nào?
 A) Đúng bằng $0{,}81$
-B) $[0;1]$
-C) $[0{,}9;1]$
-*D) $[0{,}8;0{,}9]$
-E: Cận dưới là $0{,}9+0{,}9-1=0{,}8$, cận trên là $\min=0{,}9$. Con số $0{,}81$ cần thêm giả định hai lỗi độc lập.
+B) $[0{,}81;\,0{,}9]$
+C) $[0{,}9;\,1]$
+*D) $[0{,}8;\,0{,}9]$
+>A) $0{,}81$ chỉ đúng khi hai lỗi độc lập. Không có gì bảo đảm điều đó: lỗi có thể đi cùng nhau, hoặc tránh nhau.
+>B) Phép nhân không phải cận dưới. Khi hai lỗi luôn rơi vào hai đề khác nhau, chỉ còn $1-0{,}1-0{,}1=0{,}8$.
+>C) Cả hai cùng đúng không thể nhiều hơn từng phần đúng. Cận trên là $\min(0{,}9;0{,}9)=0{,}9$.
+E: Cận dưới là $0{,}9+0{,}9-1=0{,}8$, khi hai lỗi không bao giờ trùng đề; cận trên là $0{,}9$, khi chúng luôn trùng. Con số $0{,}81$ cần thêm giả định hai lỗi độc lập.
+S: MI3.3
 
-Q: Toán đạt $0{,}9$ trên bộ đề toán, code đạt $0{,}9$ trên bộ đề code. Có thể nhân lại để đoán điểm đề kết hợp không?
-A) Được, luôn luôn
-*B) Chưa được, hai con số không đo trên cùng bộ đề kết hợp
-C) Được, nếu cùng một mô hình
-D) Được, nếu cùng seed
-E: Phải định nghĩa đề kết hợp trước, rồi xem trên từng đề cả hai phần có cùng đúng không.
+Q: Toán đạt $0{,}9$ trên bộ đề toán, code đạt $0{,}9$ trên bộ đề code. Có suy ra được điểm đề kết hợp không?
+A) Được, nếu hai lỗi độc lập với nhau
+*B) Chưa được, hai số đo trên hai bộ đề khác
+C) Được, nếu cả hai do cùng một mô hình làm
+D) Được, dùng khoảng $[0{,}8;\,0{,}9]$ thay phép nhân
+>A) Độc lập hay không là chuyện của hai lỗi trên cùng một đề. Ở đây hai con số đến từ hai bộ đề khác nhau.
+>C) Cùng một mô hình chưa đủ. Đề kết hợp đòi hai kỹ năng trong một bài, thứ mà cả hai bộ đề riêng không đo.
+>D) Khoảng ấy chỉ dùng được khi $A$ và $B$ đo trên cùng một bộ đề kết hợp. Ở đây điều kiện đó không có.
+E: Phải định nghĩa đề kết hợp trước, rồi xem trên từng đề cả hai phần có cùng đúng không. Hai con số đo trên hai bộ đề riêng không nói về cùng một tập sự kiện.
+S: MI3.3
 
 Q: Student chỉ được rollout trên prompt $00$ và $11$. Việc đó có phủ luôn prompt $10$ và $01$ không?
-A) Có, vì on-policy tự khám phá
-B) Có, nếu câu trả lời đủ dài
-*C) Không, phủ tiền tố và phủ prompt là hai chuyện
-D) Có, nếu lấy mẫu với top-k lớn
-E: Rollout tạo ra tiền tố mới bên dưới prompt cũ. Prompt mới phải do bộ lấy mẫu đưa vào.
+A) Có, vì on-policy tự khám phá chỗ mới
+B) Có, nếu câu trả lời sinh ra đủ dài
+*C) Không, nó chỉ mở tiền tố dưới prompt cũ
+D) Có, nếu lấy mẫu với top-k thật lớn
+>A) On-policy mở ra tiền tố mới, những đoạn viết dở bên dưới prompt có sẵn. Prompt thì vẫn do bộ lấy mẫu đưa vào.
+>B) Câu dài hơn chỉ là tiền tố dài hơn dưới cùng một prompt. Nó không đổi đề bài mà student nhận.
+>D) Top-k lớn làm câu trả lời đa dạng hơn, vẫn dưới cùng prompt. Prompt $10$ phải có trong bộ lấy mẫu.
+E: Rollout tạo ra tiền tố mới bên dưới prompt cũ. Prompt mới phải do bộ lấy mẫu đưa vào, nên hãy ghi riêng phần phủ prompt và phần phủ tiền tố.
+S: MI3.5
 
 Q: Bài test có gắn nhãn định tuyến lấy từ đáp án, còn khi triển khai thì không có nhãn. Nên hiểu điểm số ấy thế nào?
-*A) Là điểm của một hệ thống được cấp thêm thông tin, báo ở cột riêng
-B) Là điểm dự kiến khi triển khai
-C) Là bằng chứng rằng không cần nhãn
-D) Là bằng chứng rằng mô hình đủ sức cho mọi nhiệm vụ
+*A) Điểm của bản được cấp thêm thông tin, để cột riêng
+B) Điểm dự kiến của hệ thống khi triển khai thật
+C) Điểm thật, nếu nhãn chỉ ghi tên miền của đề
+D) Vô dụng, nên bỏ hẳn khỏi báo cáo đánh giá
+>B) Đầu vào lúc test khác đầu vào lúc triển khai. Hệ thống thật không có nhãn, nên phải đo lại không có nó.
+>C) Nhãn nào lấy từ đáp án thì lúc triển khai cũng không có, dù trông vô hại. Bài test phải cho đúng những gì student thấy.
+>D) Con số ấy có ích: nó cho biết thông tin kia đáng giá bao nhiêu. Chỉ đừng báo nó như điểm của hệ thống thật.
 E: Đầu vào lúc test khác đầu vào lúc triển khai. Điểm này cho biết thông tin ấy đáng giá bao nhiêu, còn hệ thống thật thì phải đo lại không có nhãn.
+S: MI3.6
 [[/]]

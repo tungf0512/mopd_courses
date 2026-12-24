@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+B2.7 :: Dành cho bạn vừa nhận một tokenizer lạ và muốn thử xem nó có làm hỏng chữ không.
+B2.8 :: Dành cho bạn sắp mở mã tokenizer của nanochat ra đọc.

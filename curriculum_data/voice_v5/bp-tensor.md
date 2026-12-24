@@ -122,7 +122,7 @@ A) $(4,6)$ và $2$
 *B) $(2,2)$ và $0$
 C) $(0,0)$ và $0$
 D) $(-2,1)$ và $1$
-E: $G^\top X=(-1,-2)+(3,4)=(2,2)$, còn tổng của $G$ bằng $0$. Đáp án A ứng với loss là tổng dự đoán.
+E: $G^\top X=(-1,-2)+(3,4)=(2,2)$, còn tổng của $G$ bằng $0$. Đáp án ‹A› ứng với loss là tổng dự đoán.
 
 Q: Cộng $a$ shape $[2,1]$ với $b$ shape $[1,3]$, loss là tổng mọi ô. Gradient của $a$ và $b$ ra sao?
 A) Mọi phần tử đều bằng $1$
@@ -136,7 +136,7 @@ A) $(1,0,0)$
 B) $(1/4,0,0)$
 C) $(1/4,-1/2,1/4)$
 *D) $(3/16,-1/8,-1/16)$
-E: Trừ trung bình có trọng số $1/4$ rồi nhân với $p$. Tổng phải bằng $0$, nên hai đáp án đầu bị loại ngay.
+E: Trừ trung bình có trọng số $1/4$ rồi nhân với $p$. Tổng phải bằng $0$, nên ‹A› và ‹B› bị loại ngay.
 
 Q: Ma trận $A$ có hàng đầu $(a,b)$, hàng sau $(b,c)$, và $L=A_{12}+A_{21}$. Đạo hàm theo $b$?
 *A) $2$

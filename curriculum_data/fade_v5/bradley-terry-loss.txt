@@ -1,0 +1,18 @@
+#: HF2.2 | Bradley–Terry: từ xác suất thắng tới loss của reward model
+Reward model cho mỗi câu trả lời một điểm $r_\phi(x,y)$. Với một cặp câu $A$, $B$ của cùng prompt $x$, nhãn là $z=1$ nếu $A$ thắng và $z=0$ nếu $B$ thắng.
+Ta muốn viết loss của một cặp theo hiệu điểm, rồi tìm gradient của nó theo từng điểm.
+1. $p=\sigma(d),\quad d=r_\phi(x,A)-r_\phi(x,B)$ :: Bradley–Terry: xác suất $A$ được thích hơn chỉ phụ thuộc vào chênh lệch điểm, qua hàm sigmoid.
+   - $p=\sigma(d),\quad d=r_\phi(x,B)-r_\phi(x,A)$ :: Bạn đã trừ ngược. Với hiệu này, $A$ điểm cao hơn lại được xác suất thắng dưới một nửa.
+   - $p=\sigma\big(r_\phi(x,A)\big)-\sigma\big(r_\phi(x,B)\big)$ :: Sigmoid đặt lên hiệu điểm, không đặt lên từng điểm. Hiệu hai sigmoid có thể âm, nên không phải một xác suất.
+2. $\ell=-z\log\sigma(d)-(1-z)\log\big(1-\sigma(d)\big)$ :: Cross-entropy nhị phân: lấy log-xác suất âm của kết quả đã thật sự xảy ra.
+   - $\ell=-z\log\big(1-\sigma(d)\big)-(1-z)\log\sigma(d)$ :: Hai nhãn bị đảo. Khi $A$ thắng ($z=1$), loss phải là $-\log$ của xác suất $A$ thắng, tức $-\log\sigma(d)$.
+   - $\ell=-z\,\sigma(d)-(1-z)\big(1-\sigma(d)\big)$ :: Bạn đã bỏ log. Likelihood của nhiều cặp là một tích, nên ta cộng log-xác suất chứ không cộng xác suất.
+3. $-\log\sigma(d)=\operatorname{softplus}(d)-d,\quad -\log\big(1-\sigma(d)\big)=\operatorname{softplus}(d)$ :: Viết $\sigma(d)=e^d/(1+e^d)$ và $1-\sigma(d)=1/(1+e^d)$, rồi lấy log, với $\operatorname{softplus}(d)=\log(1+e^d)$.
+4. $\ell(d,z)=\operatorname{softplus}(d)-zd$ :: Thay vào bước 2: hệ số của $\operatorname{softplus}(d)$ là $z+(1-z)=1$, còn lại $-zd$.
+   - $\ell(d,z)=\operatorname{softplus}(d)+zd$ :: Dấu của $-d$ ở bước 3 bị mất. Với loss này, $A$ thắng mà $d$ càng tăng thì loss càng lớn.
+   - $\ell(d,z)=z\operatorname{softplus}(d)-zd$ :: Bạn quên phần của $1-z$. Cả hai số hạng đều chứa $\operatorname{softplus}(d)$, cộng lại được hệ số 1.
+5. $\dfrac{\partial\ell}{\partial d}=\sigma(d)-z$ :: Đạo hàm của $\log(1+e^d)$ là $e^d/(1+e^d)=\sigma(d)$. Xác suất dự đoán trừ kết quả thật.
+   - $\dfrac{\partial\ell}{\partial d}=z-\sigma(d)$ :: Dấu bị đảo. Khi $B$ thắng ($z=0$), tăng $d$ phải làm loss tăng, nên đạo hàm phải dương.
+   - $\dfrac{\partial\ell}{\partial d}=\sigma(d)\big(1-\sigma(d)\big)-z$ :: Đó là đạo hàm của chính $\sigma(d)$. Ở đây ta lấy đạo hàm của $\operatorname{softplus}(d)$, ra $\sigma(d)$.
+6. $\dfrac{\partial\ell}{\partial r_A}=p-z,\quad \dfrac{\partial\ell}{\partial r_B}=z-p$ :: Vì $d=r_A-r_B$, điểm của $B$ nhận đạo hàm ngược dấu. Hai điểm bị đẩy về hai phía.
+order: 5 4 2 1

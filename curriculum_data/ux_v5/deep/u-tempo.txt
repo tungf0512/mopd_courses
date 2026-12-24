@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+U17.3 :: Dành cho bạn muốn xem một ví dụ thật, nơi critic phân biệt được hai nhánh cùng 0 điểm.
+U17.6 :: Dành cho bạn thắc mắc vì sao actor và critic lại dùng chung một mô hình.
+U17.9 :: Dành cho bạn muốn biết nhóm tác giả định làm gì tiếp theo.
+U17.10 :: Dành cho bạn đã học MIRA-AC, AC2, SAO và muốn so chúng với TEMPO.
+U17.11 :: Dành cho bạn cần tra nhanh một từ tiếng Anh gặp trong blog.
+U17.12 :: Dành cho bạn muốn tự chạy hai phép kiểm được nhắc tới ở U17.5 và U17.7.

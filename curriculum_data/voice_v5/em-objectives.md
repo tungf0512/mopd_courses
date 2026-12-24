@@ -156,7 +156,7 @@ A) $\ln2$ và $2/3$
 *B) $-\ln2$ và $1/3$
 C) $0$ và $1/2$
 D) $0{,}5$ và $0{,}5$
-E: $s^*=\log\frac{p}{kq}=\log\frac{0{,}5}{1}=-\ln2$. Đáp án C là khi ta nhầm $\sigma$ với xác suất $p$ của từ ngữ cảnh.
+E: $s^*=\log\frac{p}{kq}=\log\frac{0{,}5}{1}=-\ln2$. Đáp án ‹C› là khi ta nhầm $\sigma$ với xác suất $p$ của từ ngữ cảnh.
 
 Q: Query là $[1;\,0]$, $A=[2;\,2]$, $B=[0{,}9;\,0]$. Tích vô hướng và cosine chọn ai?
 A) Cả hai chọn $A$

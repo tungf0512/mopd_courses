@@ -140,31 +140,47 @@ Cả hai đều không âm và khác nhau. Chiều thứ hai lớn hơn vì phâ
 
 [[31 quiz]]
 .qs
-Q: $X$ đều trên $(0,\tfrac12)$. Mật độ và $P(X=\tfrac14)$ lần lượt bằng bao nhiêu?
-A) $\tfrac12$ và $\tfrac12$
+Q: $X$ phân phối đều trên $(0,\tfrac12)$. Mật độ tại $\tfrac14$ và $P(X=\tfrac14)$ lần lượt bằng bao nhiêu?
+A) $\tfrac12$ và $0$
 B) $2$ và $2$
 *C) $2$ và $0$
-D) $0$ và $0$
-E: Khoảng rộng $\tfrac12$ và diện tích bằng 1 nên đường cong cao 2. Một điểm không có bề rộng nên diện tích trên nó bằng 0.
+D) $2$ và $\tfrac12$
+>A) Bạn lấy bề rộng của khoảng làm chiều cao. Rộng $\tfrac12$ mà cao $\tfrac12$ thì diện tích mới được $\tfrac14$, chưa đủ $1$.
+>B) Xác suất không thể bằng $2$. Số $2$ là chiều cao đường cong; muốn ra xác suất phải nhân với bề rộng, mà một điểm thì rộng $0$.
+>D) Số $\tfrac12$ là $P(X\le\tfrac14)$, xác suất của cả nửa khoảng bên trái. Câu hỏi chỉ hỏi đúng một điểm.
+E: Khoảng rộng $\tfrac12$ mà diện tích phải bằng $1$ nên đường cong cao $2$. Một điểm không có bề rộng nên diện tích trên nó bằng $0$. Con số $\tfrac12$ là $P(X\le\tfrac14)$, xác suất của cả một khoảng.
+S: PB3.1
 
-Q: $X$ đều trên $(-1,1)$ và $Y=X^2$. Mật độ của $Y$ tại $y=\tfrac14$ bằng bao nhiêu?
+Q: $X$ phân phối đều trên $(-1,1)$ và $Y=X^2$. Mật độ của $Y$ tại $y=\tfrac1{16}$ bằng bao nhiêu?
 A) $\tfrac12$
-B) $2$
-C) $\tfrac14$
-*D) $1$
-E: Hai nghiệm $\pm\tfrac12$ mỗi nhánh góp $1/(4\sqrt y)=\tfrac12$, tổng bằng 1. Nếu ra $\tfrac12$, bạn đã quên một nhánh.
+B) $1$
+C) $4$
+*D) $2$
+>A) Bạn nhân với độ co giãn $|2x|=\tfrac12$ ở mỗi nhánh. Chỗ trục bị nén lại thì mật độ phải dày lên, nên ta chia.
+>B) Mỗi nhánh góp $1$, và có hai nhánh $x=\pm\tfrac14$. Bạn mới tính một nhánh, hoặc cộng hai nhánh mà quên hệ số co giãn.
+>C) Bạn lấy mật độ của $X$ bằng $1$. Khoảng $(-1,1)$ rộng $2$ nên đường cong chỉ cao $\tfrac12$, kết quả giảm đi một nửa.
+E: Hai nghiệm là $\pm\tfrac14$, mỗi nhánh góp $1/(4\sqrt y)=1$, tổng bằng $2$. Nếu ra $1$, bạn đã quên một nhánh hoặc quên hệ số co giãn. Ra $4$ là quên mật độ của $X$ chỉ bằng $\tfrac12$, còn ra $\tfrac12$ là nhân với hệ số co giãn thay vì chia.
+S: PB3.3
 
-Q: $X$ đều trên $(0,1)$ và $Y=2X+1$. Mật độ của $Y$ trên $(1,3)$ là bao nhiêu?
+Q: $X$ phân phối đều trên $(0,1)$ và $Y=2X+1$. Mật độ của $Y$ trên $(1,3)$ là bao nhiêu?
 *A) $\tfrac12$
 B) $1$
 C) $2$
-D) $3$
-E: Trục bị kéo dài gấp đôi nên mật độ còn một nửa. Diện tích vẫn là $2\times\tfrac12=1$.
+D) $\tfrac13$
+>B) Bạn giữ nguyên chiều cao trong khi khoảng rộng gấp đôi. Diện tích khi ấy là $2\times1=2$, vượt quá $1$.
+>C) Bạn nhân với $2$ thay vì chia. Kéo dây chun dài ra thì lớp cát mỏng đi, không dày lên.
+>D) Có lẽ bạn chia cho đầu mút $3$, như thể khoảng bắt đầu từ $0$. Khoảng là $(1,3)$, chỉ rộng $2$.
+E: Trục bị kéo dài gấp đôi nên mật độ còn một nửa, và diện tích vẫn là $2\times\tfrac12=1$. Giữ nguyên mật độ $1$ thì tổng xác suất thành $2$. Phần cộng $1$ chỉ dời khoảng đi chỗ khác, không làm nó rộng thêm.
+S: PB3.3
 
-Q: Nhân một biến liên tục với 3, $Y=3X$. Entropy của nó thay đổi thế nào?
-A) Không đổi, vì thông tin vẫn vậy
-*B) Tăng $\log3$
-C) Giảm $\log3$
-D) Tăng gấp 3 lần
-E: $h(aX)=h(X)+\log|a|$. Mật độ thấp đi 3 lần nên $-\log f$ tăng thêm $\log3$ ở mọi điểm.
+Q: Bạn đổi đơn vị đo khiến mọi con số gấp $3$ lần: $Y=3X$. Entropy liên tục của biến, và KL giữa hai phân phối cùng được đổi như vậy, thay đổi thế nào?
+A) Entropy giữ nguyên, KL tăng $\log3$
+*B) Entropy tăng $\log3$, KL giữ nguyên
+C) Entropy tăng gấp $3$, KL giữ nguyên
+D) Cả entropy và KL cùng tăng $\log3$
+>A) Hai vai bị đổi cho nhau. KL so tỉ số hai mật độ nên hệ số $3$ triệt tiêu, còn entropy nhìn thẳng vào mật độ nên mới thay đổi.
+>C) Vế KL thì đúng. Còn entropy chứa $\log f$, nên hệ số $3$ đi ra ngoài thành một phép cộng $\log3$, không phải phép nhân.
+>D) Entropy đúng là tăng $\log3$. Với KL, cả hai mật độ cùng thấp đi $3$ lần nên tỉ số của chúng không đổi.
+E: Mật độ thấp đi $3$ lần nên $-\log f$ tăng thêm $\log3$ ở mọi điểm, và entropy tăng đúng bấy nhiêu. KL so tỉ số hai mật độ, hệ số $3$ có ở cả hai nên triệt tiêu. Hệ số nhân đi qua log thành phép cộng, vì thế entropy không gấp $3$.
+S: PB3.6
 [[/]]

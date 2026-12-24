@@ -1,0 +1,14 @@
+#: F2.1 | Cross-entropy bằng entropy cộng KL
+Cho phân phối đích $p$ và mô hình $q$ trên cùng một tập kết quả, với $q_i>0$ ở mọi chỗ $p_i>0$. Dùng $H(p)=-\sum_i p_i\log p_i$, $H(p,q)=-\sum_i p_i\log q_i$ và $D_{KL}(p\Vert q)=\sum_i p_i\log\frac{p_i}{q_i}$. Ta muốn chứng minh $H(p,q)=H(p)+D_{KL}(p\Vert q)$, rồi kiểm tra với $p=(0{,}7;\,0{,}2;\,0{,}1)$ và $q=(0{,}5;\,0{,}3;\,0{,}2)$.
+1. $D_{KL}(p\Vert q)=\sum_i p_i\big(\log p_i-\log q_i\big)$ :: Log của một thương bằng hiệu hai log, log của tử đứng trước.
+   - $D_{KL}(p\Vert q)=\sum_i p_i\big(\log q_i-\log p_i\big)$ :: Bạn đảo thứ tự hai log. Tử số là $p_i$ nên $\log p_i$ mang dấu cộng; đảo lại là ra $-D_{KL}$.
+   - $D_{KL}(p\Vert q)=\sum_i p_i\,\dfrac{\log p_i}{\log q_i}$ :: Log của một thương bằng hiệu hai log, không bằng thương của hai log.
+2. $D_{KL}(p\Vert q)=\sum_i p_i\log p_i-\sum_i p_i\log q_i$ :: Nhân $p_i$ vào trong ngoặc rồi tách thành hai tổng.
+3. $D_{KL}(p\Vert q)=-H(p)+H(p,q)$ :: Tổng đầu là $-H(p)$. Tổng sau, tính cả dấu trừ đứng trước, đúng là $H(p,q)$.
+   - $D_{KL}(p\Vert q)=H(p)-H(p,q)$ :: Cả hai định nghĩa đều có dấu trừ phía trước. $\sum_i p_i\log p_i$ là $-H(p)$, không phải $H(p)$.
+   - $D_{KL}(p\Vert q)=-H(p)-H(p,q)$ :: Tổng thứ hai đã có dấu trừ đứng trước, và $-\sum_i p_i\log q_i$ chính là $+H(p,q)$.
+4. $H(p,q)=H(p)+D_{KL}(p\Vert q)$ :: Chuyển $-H(p)$ sang vế bên kia. Loss bằng phần bất định có sẵn của dữ liệu cộng phần sai của mô hình.
+   - $H(p,q)=D_{KL}(p\Vert q)-H(p)$ :: Chuyển $-H(p)$ sang vế bên kia thì nó đổi thành dấu cộng.
+   - $H(p,q)=H(q)+D_{KL}(p\Vert q)$ :: Entropy trong đẳng thức là của đích $p$, vì mọi kỳ vọng đều lấy theo $p$. $H(q)$ không xuất hiện.
+5. $H(p,q)\approx0{,}8869=0{,}8018+0{,}0851$ :: Thay số: $H(p)\approx0{,}8018$ nat, $D_{KL}(p\Vert q)\approx0{,}0851$ nat. Cộng lại đúng bằng cross-entropy.
+order: 4 3 1

@@ -1,0 +1,12 @@
+$\text{Self}$ :: Nhãn trong Table 7: một checkpoint của chính student đứng đầu dòng ấy; không cho biết lịch cập nhật :: 7.1
+$\text{ORM}$ :: Mô hình chấm phần thưởng theo kết quả của cả câu; cũng có lúc chấm sai :: 7.2
+$\hat A_{i,t}$ :: Hệ số học của token $t$ trong câu $i$ ở giai đoạn gộp của MiMo :: 7.2
+$\hat A^{\text{OPD}}_{i,t}$ :: Phần đến từ teacher: chênh lệch log xác suất giữa teacher và student :: 7.2
+$\hat A^{\text{ORM}}_{i,t}$ :: Phần đến từ tín hiệu kết quả mà ORM chấm :: 7.2
+$\alpha$ :: Trọng số của tín hiệu kết quả so với tín hiệu teacher; §4.4 không cho giá trị :: 7.2
+$G$ :: Số câu trả lời cho mỗi prompt; $G=1$ ở bước chưng cất của GLM-5, $G=32$ ở RL suy luận :: 7.4
+$\text{EMA}$ :: Trung bình trượt của trọng số student, một cách có thể dùng để dựng Self :: 7.7
+$p$ :: Xác suất của student tại một vị trí trong ví dụ tính tay, $(0{,}5;\,0{,}5)$ :: 7.10
+$q$ :: Xác suất của teacher trong ví dụ tính tay, $(0{,}8;\,0{,}2)$ :: 7.10
+$R$ :: Phần thưởng của hai lựa chọn A và B trong ví dụ, $(0;\,1)$ :: 7.10
+$z$ :: Logit điều khiển xác suất chọn A; tăng $z$ là nghiêng về A :: 7.10

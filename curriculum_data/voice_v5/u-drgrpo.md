@@ -132,31 +132,47 @@ Hai nguyên nhân này thật sự tách được. Ở [GR1](lesson:gr-group-des
 
 [[29 quiz]]
 .qs
-Q: Độ dài trung bình tăng theo thời gian huấn luyện. Dấu hiệu nào khiến bạn nên nghi ngờ thiên lệch độ dài thay vì kết luận mô hình suy luận tốt hơn?
-A) Loss giảm đều
-*B) Chủ yếu câu SAI dài ra, câu đúng gần như giữ nguyên
-C) Độ chính xác tăng
-D) GPU chạy nhanh hơn
-E: Nếu mô hình suy nghĩ kỹ hơn một cách có ích, ta chờ câu đúng cũng đổi theo. Câu sai dài ra là manh mối đáng nghi. Muốn chắc nguyên nhân, bạn vẫn cần thí nghiệm bỏ riêng phép chia độ dài với cùng ngân sách.
+Q: Độ dài câu trả lời trung bình tăng dần theo thời gian huấn luyện. Bạn tách riêng câu đúng và câu sai. Kiểu biểu đồ nào đáng nghi là thiên lệch độ dài nhất?
+A) Câu đúng dài ra, câu sai gần như giữ nguyên
+*B) Câu sai dài ra, câu đúng gần như giữ nguyên
+C) Câu đúng dài ra nhanh, câu sai ngắn dần lại
+D) Câu đúng và câu sai cùng dài ra như nhau
+>A) Câu đúng dài ra có thể vì bài cần nhiều bước hơn. Thiên lệch này làm nhẹ mức phạt, mà câu bị phạt là câu sai.
+>C) Câu sai ngắn lại là chiều ngược với điều ta nghi. Hệ số $1/|o_i|$ khiến câu sai càng dài càng bị phạt nhẹ trên mỗi token.
+>D) Cả hai cùng dài ra thì có nhiều cách giải thích, chẳng hạn mô hình đổi lối trình bày. Dấu vết riêng của phép chia phải nằm ở câu sai.
+E: Hệ số $1/|o_i|$ làm nhẹ mức phạt trên mỗi token của câu sai mà dài, nên phần dài ra dồn vào câu sai là manh mối rõ nhất. Muốn chắc nguyên nhân, bạn vẫn cần thí nghiệm bỏ riêng phép chia độ dài với cùng ngân sách.
+S: U1.3
 
-Q: Vì sao chia cho độ dài thật có thể tạo lợi thế cho câu trả lời SAI mà dài?
-A) Vì câu dài thường chính xác hơn
-*B) Vì cùng advantage âm, câu dài bị phạt nhẹ hơn trên mỗi token
-C) Vì GPU xử lý câu dài nhanh hơn
-D) Vì câu dài được cộng thêm phần thưởng
-E: Hệ số $1/|o_i|$ làm mức phạt trên mỗi token nhỏ đi khi câu dài ra: $-0{,}0025$ với 400 token so với $-0{,}01$ với 100 token. Nó làm lệch trọng số, còn mô hình có dài ra thật hay không thì phải đo.
+Q: Hai câu sai cùng có advantage $-1$, một câu dài 100 token, một câu dài 400 token. Với GRPO, mức phạt trên mỗi token của câu dài bằng bao nhiêu lần câu ngắn?
+A) $4$ lần
+*B) $1/4$ lần
+C) $1$ lần
+D) $1/16$ lần
+>A) Bạn lấy tỉ lệ độ dài mà quên nó nằm ở mẫu số. Câu dài hơn 4 lần thì mỗi token nhận mức phạt nhỏ hơn 4 lần.
+>C) Bằng nhau là khi cả hai cùng chia cho một hằng số, như ở Dr. GRPO. GRPO chia mỗi câu cho độ dài của chính nó.
+>D) Ra $1/16$ là đã chia cho độ dài hai lần. Trong loss của GRPO, hệ số $1/|o_i|$ chỉ xuất hiện một lần.
+E: Hệ số $1/|o_i|$ cho $-0{,}0025$ với 400 token và $-0{,}01$ với 100 token. Ra $1$ lần là trường hợp của Dr. GRPO, khi cả hai được chia cho cùng một hằng số. Trọng số lệch như vậy, còn mô hình có dài ra thật hay không thì phải đo.
+S: U1.2
 
-Q: Thiên lệch theo độ khó của câu hỏi trong GRPO đến từ đâu?
-*A) Từ việc chia advantage cho độ lệch chuẩn điểm thưởng của TỪNG câu hỏi
-B) Từ learning rate giảm dần theo thời gian
-C) Từ số hạng phạt KL
-D) Từ cách tokenizer tách chữ
-E: Mỗi prompt có một độ lệch chuẩn riêng, tính từ vài câu vừa sinh, nên trọng số giữa các prompt bị đổi. Nhóm bằng điểm hết có tử số bằng 0, và prompt có hay cho nhóm vừa đúng vừa sai hay không cũng ảnh hưởng tới tín hiệu cuối cùng.
+Q: Ở hai prompt khác nhau, hai câu trả lời cùng hơn trung bình nhóm mình $0{,}25$ điểm, nhưng GRPO gán cho chúng hai advantage khác nhau. Bước nào gây ra chuyện đó?
+*A) Chia cho độ lệch chuẩn điểm thưởng của nhóm
+B) Chia cho số token của từng câu trả lời
+C) Trừ đi điểm thưởng trung bình của nhóm
+D) Cắt tỉ số giữa policy mới và policy cũ
+>B) Độ dài có làm lệch trọng số, nhưng ở bước ghép vào loss. Lúc tính advantage, GRPO chưa đụng tới số token.
+>C) Phép trừ đã xong rồi, và nó cho hai câu cùng $0{,}25$. Chỗ khác nhau phải đến từ bước ngay sau đó.
+>D) Cắt tỉ số giới hạn loss khi policy đi xa. Nó dùng advantage đã có sẵn chứ không tính lại.
+E: Mỗi nhóm có một độ lệch chuẩn riêng, tính từ vài câu vừa sinh; nhóm nào điểm gần đồng đều thì tín hiệu bị phóng to. Phép trừ trung bình đã làm xong và cho hai câu cùng $0{,}25$. Chia độ dài và cắt tỉ số chỉ xảy ra sau đó, khi ghép advantage vào loss.
+S: U1.3
 
-Q: Dr. GRPO sửa hai thiên lệch bằng cách nào?
-A) Thêm một critic để ước lượng baseline cho từng token
-*B) Chia cho hằng số thay vì độ dài câu, và bỏ chia cho độ lệch chuẩn
-C) Tăng số câu trả lời cho mỗi prompt
-D) Dùng reward model lớn hơn
-E: Nó bỏ đúng hai phép chia gây lệch trọng số. Phần còn lại, $R_i-\operatorname{mean}(R)$, vẫn chứa hệ số $(G-1)/G$ vì trung bình có tính cả câu đang xét, và các nguồn sai lệch khác vẫn còn.
+Q: Bắt đầu từ trọng số token của GRPO, Dr. GRPO giữ lại gì và bỏ đi gì?
+A) Giữ chia độ lệch chuẩn, bỏ chia độ dài câu
+*B) Giữ trừ trung bình nhóm, bỏ cả hai phép chia
+C) Giữ chia độ dài câu, bỏ chia độ lệch chuẩn
+D) Giữ cả hai phép chia, bỏ trừ trung bình nhóm
+>A) Như vậy mới chữa được thiên lệch độ dài. Prompt có điểm gần đồng đều vẫn còn bị phóng to.
+>C) Bỏ độ lệch chuẩn thì các prompt cân hơn, nhưng câu sai mà dài vẫn được phạt nhẹ trên mỗi token.
+>D) Trừ trung bình nhóm là thứ cho biết câu nào hơn, câu nào kém. Dr. GRPO giữ đúng phần này và bỏ hai phép chia.
+E: Phần còn lại là $R_i-\operatorname{mean}(R)$; loss có thể chia cho một hằng số cố định, vì hằng số không thiên vị câu dài hay ngắn. Bỏ một trong hai phép chia thì chỉ chữa được một thiên lệch. Phần giữ lại vẫn chứa hệ số $(G-1)/G$ vì trung bình có tính cả câu đang xét, và các nguồn sai lệch khác vẫn còn.
+S: U1.3
 [[/]]

@@ -176,24 +176,36 @@ Vì thế kiến trúc nào hợp còn tùy độ dài chuỗi, bộ nhớ và c
 
 [[37 quiz]]
 .qs
-Q: Bạn xếp 10 lớp tuyến tính nhưng quên đặt hàm kích hoạt giữa chúng. Chuyện gì xảy ra?
+Q: Bạn xếp 10 lớp tuyến tính nhưng quên đặt hàm kích hoạt giữa chúng. Điều gì chắc chắn đúng?
 A) Mạng vẫn uốn cong được ranh giới, chỉ học chậm hơn
 *B) Cả 10 lớp chỉ tương đương một lớp tuyến tính
-C) Số tham số giảm còn một phần mười
-D) Gradient chắc chắn bùng nổ
-E: Tích của nhiều ma trận vẫn là một ma trận, nên mạng chỉ kẻ được đường thẳng. Phép phi tuyến ở giữa mới tạo ra ranh giới cong.
+C) Ranh giới gãy khúc, mỗi lớp góp thêm một đoạn thẳng
+D) Gradient teo về 0 vì không còn đạo hàm của ReLU
+>A) Muốn cong thì phải có chỗ bẻ. Thử hai lớp $y=3(2x+1)$: kết quả là $6x+3$, vẫn là một đường thẳng.
+>C) Mỗi đoạn gãy đến từ một nơ-ron ReLU bật hoặc tắt. Không có ReLU thì mọi lớp áp cùng một công thức cho mọi $x$, nên không có chỗ gãy.
+>D) Đạo hàm của hàm kích hoạt là một thừa số nhân thêm khi đi ngược. Bỏ nó đi giống như nhân với 1, gradient vẫn đi qua các ma trận trọng số.
+E: Tích của nhiều ma trận vẫn là một ma trận, nên mạng chỉ kẻ được đường thẳng. Ranh giới gãy khúc là thứ bạn có khi đặt ReLU vào giữa các lớp. Bỏ hàm kích hoạt cũng không làm gradient tự teo đi, vì nó bớt một lần nhân đạo hàm ở mỗi lớp.
+S: N2.1
 
 Q: "Chia sẻ trọng số" trong CNN nghĩa là gì?
 A) Các kênh đầu ra dùng chung một bộ lọc
 *B) Cùng một bộ lọc nhỏ được dùng ở mọi vị trí trên ảnh
 C) Trọng số của lớp trước được chép sang lớp sau
 D) Mỗi vị trí có bộ lọc riêng nhưng khởi tạo giống nhau
-E: Nhờ vậy số tham số không phụ thuộc kích thước ảnh, và một mẫu học được ở góc này cũng nhận ra được ở góc kia. Các kênh đầu ra khác nhau vẫn có bộ lọc riêng.
+>A) Chữ "chung" ở đây là chung giữa các vị trí trên ảnh. Mỗi kênh đầu ra có bộ lọc riêng, nhờ thế kênh này tìm cạnh dọc còn kênh kia tìm cạnh ngang.
+>C) Chép trọng số từ lớp này sang lớp khác là một kỹ thuật khác. Trong CNN, việc dùng chung diễn ra bên trong một lớp, khi bộ lọc trượt trên ảnh.
+>D) Khởi tạo giống nhau rồi học riêng thì các bộ lọc sẽ tách nhau ra, và số tham số vẫn tăng theo cỡ ảnh. CNN chỉ giữ đúng một bộ lọc cho mọi vị trí.
+E: Nhờ vậy số tham số không phụ thuộc kích thước ảnh, và một mẫu học được ở góc này cũng nhận ra được ở góc kia. Các kênh đầu ra khác nhau vẫn có bộ lọc riêng: đó là lý do lớp từ 32 lên 64 kênh có $32\times64\times9$ trọng số.
+S: N2.3
 
-Q: Hai lý do chính nào khiến Transformer thay thế RNN?
-A) Transformer luôn ít tham số hơn và không cần biết vị trí
-*B) Đường đi của gradient giữa các token ngắn hơn, và mọi vị trí được tính song song khi huấn luyện
-C) RNN không nhận được đầu vào là văn bản, còn Transformer thì có
-D) Transformer không bị ảnh hưởng bởi độ dài chuỗi
-E: RNN phải tính lần lượt và gradient phải đi ngược qua rất nhiều bước. Attention nối thẳng các token với nhau, đổi lại chi phí tăng nhanh theo độ dài chuỗi.
+Q: Khi huấn luyện trên câu dài, hai lợi thế nào giúp Transformer thay thế RNN?
+A) Ít tham số hơn, và chi phí chỉ tăng tuyến tính theo độ dài
+*B) Gradient đi đường ngắn hơn, và mọi vị trí tính được song song
+C) Có cổng để nhớ lâu hơn, và mỗi lúc chỉ cần đọc một token
+D) Có trọng số dùng chung, và mỗi token chỉ nhìn vùng lân cận
+>A) Chiều dài lại là chỗ yếu của attention: số cặp token tăng theo bình phương. Nó thắng nhờ đường gradient ngắn và nhờ chạy song song.
+>C) Bạn đang tả LSTM. Cổng giúp nhớ lâu hơn, nhưng đọc từng token một chính là chỗ khiến GPU phải ngồi chờ.
+>D) Chỉ nhìn vùng lân cận là đặc điểm của CNN. Trong attention, từ cuối câu nhìn thẳng được từ đầu câu.
+E: RNN phải tính lần lượt và gradient phải đi ngược qua rất nhiều bước. Attention nối thẳng các token với nhau, đổi lại số cặp vị trí tăng theo bình phương độ dài. Cổng nhớ là cách LSTM chữa cho RNN, còn vùng lân cận là ý tưởng của CNN.
+S: N2.4
 [[/]]

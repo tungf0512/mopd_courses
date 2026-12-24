@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+OP3.8 :: Dành cho bạn huấn luyện RL và gặp những batch mà mask loại hết token khỏi loss của actor.
+OP3.9 :: Dành cho bạn sắp báo cáo hoặc so hai lần chạy ngắn và cần biết nên ghi những bộ đếm nào.

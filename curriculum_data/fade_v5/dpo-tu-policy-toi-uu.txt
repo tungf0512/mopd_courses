@@ -1,0 +1,16 @@
+#: DP1.4 | Từ policy tối ưu tới loss DPO
+Giữ một prompt $x$ cố định. Ở DP1.2 ta đã biết policy tốt nhất của $J(\pi)=\mathbb{E}_{y\sim\pi}[r(y)]-\beta\,\mathrm{KL}(\pi\,\|\,q)$ là $\pi_r(y)=q(y)\,e^{r(y)/\beta}/Z$, với $Z=\sum_y q(y)\,e^{r(y)/\beta}$.
+Người chấm chọn câu $A$ thay vì câu $B$. Ta muốn một loss chỉ chứa những log-xác suất tính được, không cần $r$ và không cần $Z$.
+1. $\log\pi_r(y)=\log q(y)+\dfrac{r(y)}{\beta}-\log Z$ :: Lấy log hai vế: tích thành tổng, còn phép chia cho $Z$ thành phép trừ.
+2. $r(y)=\beta\log\dfrac{\pi_r(y)}{q(y)}+\beta\log Z$ :: Chuyển $r$ sang một bên rồi nhân hai vế với $\beta$. Đây là đường đi ngược: nhìn policy, đọc ra reward.
+   - $r(y)=\beta\log\dfrac{\pi_r(y)}{q(y)}-\beta\log Z$ :: Ở bước 1, $\log Z$ mang dấu trừ cùng phía với $r$. Chuyển nó sang vế kia thì phải đổi thành dấu cộng.
+   - $r(y)=\dfrac{1}{\beta}\log\dfrac{\pi_r(y)}{q(y)}+\log Z$ :: Trong policy, reward bị chia cho $\beta$. Muốn lấy lại $r$ thì phải nhân với $\beta$, không chia thêm lần nữa.
+3. $P(A\succ B\mid x)=\sigma\big(r(x,A)-r(x,B)\big)$ :: Bradley–Terry: xác suất $A$ thắng chỉ phụ thuộc vào hiệu điểm của hai câu.
+4. $r(x,A)-r(x,B)=\beta\log\dfrac{\pi_r(A\mid x)}{q(A\mid x)}-\beta\log\dfrac{\pi_r(B\mid x)}{q(B\mid x)}$ :: Thay reward bằng biểu thức ở bước 2. Hai câu cùng prompt nên cùng có $\beta\log Z(x)$, và phép trừ xóa nó đi.
+   - $r(x,A)-r(x,B)=\beta\log\dfrac{\pi_r(A\mid x)}{q(A\mid x)}+\beta\log\dfrac{\pi_r(B\mid x)}{q(B\mid x)}$ :: Bạn đã cộng hai reward thay vì trừ. Bradley–Terry dùng hiệu, và chính phép trừ mới làm $\beta\log Z(x)$ biến mất.
+   - $r(x,A)-r(x,B)=\beta\log\dfrac{\pi_r(A\mid x)\,q(A\mid x)}{\pi_r(B\mid x)\,q(B\mid x)}$ :: Mỗi reward ngầm là tỉ số với tham chiếu, nên $q(A\mid x)$ phải nằm ở mẫu, dưới $\pi_r(A\mid x)$, chứ không nằm trên tử.
+5. $m_\theta=\beta\log\dfrac{\pi_\theta(A\mid x)\,q(B\mid x)}{\pi_\theta(B\mid x)\,q(A\mid x)}$ :: Gộp hai log thành một, rồi thay policy lý tưởng $\pi_r$ bằng mô hình $\pi_\theta$ đang học. $m_\theta$ là hiệu hai reward ngầm.
+6. $\ell=-\log\sigma(m_\theta)=\operatorname{softplus}(-m_\theta)$ :: Người chấm chọn $A$, nên ta tối thiểu log-xác suất âm của nhãn ấy. Không còn $r$, không còn $Z$.
+   - $\ell=-\log\sigma(-m_\theta)=\operatorname{softplus}(m_\theta)$ :: Bạn đã lật nhãn. Loss này nhỏ khi $m_\theta$ âm, tức khi mô hình nghiêng về câu $B$ mà người chấm đã loại.
+   - $\ell=-\log\sigma(m_\theta)=\operatorname{softplus}(m_\theta)$ :: Vế đầu đúng nhưng phép đổi sai: $-\log\sigma(m)=\log(1+e^{-m})$, tức là $\operatorname{softplus}(-m)$.
+order: 6 4 2

@@ -1,0 +1,13 @@
+$\Omega$ :: Không gian mẫu: danh sách mọi kết quả gốc của thí nghiệm, như $\{00,01,10,11\}$ :: PB1.1
+$X:\Omega\to\mathbb{R}$ :: Biến ngẫu nhiên: phép gán một con số cho mỗi kết quả, như số mặt 1 :: PB1.2
+$p_X(x)$ :: Xác suất để $X$ nhận đúng giá trị $x$; cộng qua mọi $x$ được 1 :: PB1.2
+$p(x,y)$ :: Bảng xác suất đồng thời của hai biến; cộng cả hàng thì ra xác suất biên :: PB1.2
+$p(y\mid x)$ :: Xác suất của $y$ khi đã biết $x$; nhân với $p_X(x)$ được $p(x,y)$ :: PB1.2
+$P(A\mid B)$ :: Xác suất của $A$ sau khi gạch bỏ mọi kết quả ngoài $B$ rồi chia lại :: PB1.3
+$A^c$ :: Biến cố "không phải $A$" :: PB1.4
+$P(+\mid A)$ :: Máy báo dương bao nhiêu khi nhãn có thật; đừng lẫn với $P(A\mid +)$ :: PB1.4
+$P(A)$ :: Tỉ lệ nền: nhãn hiếm tới mức nào trước khi máy báo :: PB1.4
+$\operatorname{Cov}(X,Y)$ :: Hiệp phương sai: chỉ đo xu hướng cùng tăng theo đường thẳng :: PB1.5
+$Z$ :: Nguyên nhân chung bị giấu, như độ khó của prompt :: PB1.6
+$L(\theta;x)$ :: Likelihood: $p_\theta(x)$ nhìn như hàm của $\theta$, tích phân theo $\theta$ không nhất thiết bằng 1 :: PB1.7
+$\epsilon$ :: Số nhỏ cộng vào để tránh $\log 0$; thêm nó là đổi mục tiêu đang tối ưu :: PB1.7

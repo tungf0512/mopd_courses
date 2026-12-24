@@ -235,24 +235,36 @@ Cách chữa vội là "gặp rollout trùng thì bỏ". Nhưng nhiều công th
 
 [[51 quiz]]
 .qs
-Q: Bạn dùng `GRPOTrainer` để dạy giải toán. Hàm thưởng lấy đáp án đúng ở đâu ra?
-A) Bạn viết cứng đáp án trong mã của hàm thưởng
-*B) Từ một cột của dataset, được truyền vào qua tham số hoặc `kwargs`
-C) vLLM gửi kèm đáp án cùng với mỗi câu trả lời được sinh
-D) Không cần đáp án, vì advantage chỉ so các câu trong nhóm với nhau
-E: Hàm thưởng có dạng `f(completions, **kwargs)`, và TRL đưa các cột khác `prompt` của dataset vào đó. Phép so trong nhóm chỉ diễn ra sau khi mỗi câu đã có điểm, nên vẫn cần đáp án để chấm.
+Q: Hàm thưởng dạy giải toán cần đáp án chuẩn của từng đề. Khi dùng `GRPOTrainer`, đáp án ấy tới hàm thưởng bằng đường nào?
+A) vLLM gắn đáp án vào từng câu trả lời vừa sinh
+*B) TRL chuyển cột đáp án của dataset qua `kwargs`
+C) Trainer lấy câu được nhiều phiếu nhất trong nhóm
+D) Hàm thưởng đọc lại đáp án từ nội dung của prompt
+>A) vLLM chỉ nhận prompt rồi sinh chữ. Nó không hề biết đáp án chuẩn là gì.
+>C) Cả nhóm vẫn có thể cùng sai theo một kiểu. Đáp án chuẩn đã có sẵn trong dataset, không cần đoán từ phiếu bầu.
+>D) Nếu hàm thưởng đọc được đáp án trong prompt thì mô hình cũng đọc được, và nó chỉ việc chép lại.
+E: Hàm thưởng có dạng `f(completions, **kwargs)`, và TRL đưa các cột khác `prompt` của dataset vào đó. vLLM chỉ sinh chữ, nó không biết đáp án. Nếu đáp án nằm trong prompt thì mô hình cũng nhìn thấy và chỉ việc chép lại.
+S: FW3.3
 
-Q: Đặt `vllm_mode="colocate"` thì vLLM chạy ở đâu?
-A) Trên một server khác, nhận yêu cầu qua mạng
-*B) Trong tiến trình huấn luyện, dùng chung GPU với mô hình đang học
-C) Không chạy, trainer tự sinh câu trả lời
-D) Trên CPU, để GPU rảnh cho việc huấn luyện
-E: Cách này tiện và tận dụng GPU tốt, đổi lại hai bên phải chia nhau bộ nhớ. Vì thế mới có tham số `vllm_gpu_memory_utilization`.
+Q: Bạn chạy GRPO với `vllm_mode="colocate"` rồi tăng `vllm_gpu_memory_utilization` từ $0{,}3$ lên $0{,}6$. Chuyện gì xảy ra với bộ nhớ GPU?
+A) vLLM giữ thêm bộ nhớ trên server riêng, trainer không đổi
+*B) vLLM giữ thêm bộ nhớ, phần còn cho huấn luyện ít đi
+C) Trainer được thêm bộ nhớ, phần dành cho vLLM ít đi
+D) vLLM đẩy bớt KV cache sang CPU, cả hai bên cùng rộng hơn
+>A) Bạn đang tả chế độ server, nơi vLLM có GPU riêng. Ở chế độ colocate, hai bên nằm chung một GPU.
+>C) Bạn đã hiểu ngược tham số. Nó đặt phần dành cho vLLM, không phải phần dành cho trainer.
+>D) GPU không rộng thêm khi bạn đổi tham số này. Nó chỉ chia lại chỗ, và không tự chuyển KV cache sang CPU.
+E: Ở chế độ colocate, vLLM chạy ngay trong tiến trình huấn luyện và dùng chung GPU, nên bên này thêm thì bên kia bớt. Tham số ấy là phần dành cho vLLM. Hai bên chỉ tách hẳn nhau ở chế độ server, khi vLLM có GPU riêng.
+S: FW3.3
 
-Q: Full fine-tune một mô hình 7B bằng Adam cần khoảng bao nhiêu bộ nhớ cho tham số, gradient và trạng thái optimizer?
+Q: Theo quy tắc trong bài, full fine-tune một mô hình 7B bằng Adam cần khoảng bao nhiêu bộ nhớ cho tham số, gradient và trạng thái optimizer?
 A) 14 GB
 *B) 112 GB
-C) 1 TB
-D) 2 GB
-E: Mỗi tham số cần khoảng 16 byte, nên 7 tỉ tham số cần $16\times7=112$ GB, vừa một GPU B300 nhưng chưa tính activation. Con số 14 GB là của riêng trọng số ở bf16, tức trường hợp LoRA.
+C) 56 GB
+D) 28 GB
+>A) Đây mới là trọng số ở bf16, 2 byte mỗi tham số, tức trường hợp LoRA. Full fine-tune còn phải chứa gradient và trạng thái Adam.
+>C) Bạn đang tính 8 byte mỗi tham số, vừa đủ cho hai trạng thái của Adam. Trọng số và gradient chưa có chỗ.
+>D) Bạn đang tính 4 byte mỗi tham số, tức một bản trọng số fp32. Gradient và Adam vẫn chưa được tính.
+E: Mỗi tham số cần khoảng 16 byte, nên 7 tỉ tham số cần $16\times7=112$ GB, vừa một GPU B300 nhưng chưa tính activation. Con số 14 GB chỉ là trọng số ở bf16, tức trường hợp LoRA. Con số 56 GB mới đủ cho hai trạng thái fp32 của Adam, còn thiếu tham số và gradient.
+S: FW3.3
 [[/]]

@@ -126,45 +126,69 @@ Sau đó sửa C để đúng bài 5, 6, 7, 8. Độ phủ của A+C có đổi 
 
 [[25 quiz]]
 .qs
-Q: A và B cùng đúng bài 1 đến 6. C đúng bài 1, 2, 7, 8. Độ phủ oracle của A+B và của A+C là bao nhiêu?
-A) $1$ và $1$
+Q: Có tám bài. A và B cùng đúng bài 1 đến 6. C đúng bài 1, 2, 7, 8. Độ phủ oracle của A+B và của A+C lần lượt là bao nhiêu?
+A) $0{,}75$ và $0{,}875$
 *B) $0{,}75$ và $1$
-C) $0{,}75$ và $0{,}75$
-D) $0{,}5$ và $0{,}75$
-E: A và B cùng bỏ sót bài 7 và 8. C đúng cả hai bài ấy, nên A+C phủ đủ tám bài.
+C) $0{,}9375$ và $0{,}875$
+D) $0{,}75$ và $0{,}25$
+>A) Số đầu đúng. Ở số sau, bạn coi A và C sai độc lập, trong khi bảng cho thấy hai người không cùng sai bài nào.
+>C) Bạn tính cả hai cặp như thể các teacher độc lập. A và B sai đúng cùng hai bài, nên B không phủ thêm được gì.
+>D) Số đầu đúng. Còn $0{,}25$ là phần A và C cùng đúng, tức bài 1 và 2. Đề hỏi phần có ít nhất một người đúng.
+E: A và B cùng bỏ sót bài 7 và 8, còn C đúng cả hai bài ấy nên A+C phủ đủ tám bài. Con số $0{,}875$ là kết quả khi coi A và C sai độc lập: $1-\frac14\times\frac12$. Con số $0{,}25$ là phần cả hai cùng đúng, chưa phải phần có ít nhất một người đúng.
+S: MI2.2
 
-Q: A và C cùng đúng $2/8$ số bài, độ chính xác là $0{,}75$ và $0{,}5$. Hiệp phương sai giữa hai người?
-A) $0$
-B) $0{,}125$
-C) $0{,}25$
+Q: A và C cùng đúng ở $2/8$ số bài, độ chính xác lần lượt là $0{,}75$ và $0{,}5$. Hiệp phương sai giữa hai người là bao nhiêu?
+A) $0{,}125$
+B) $0{,}25$
+C) $0{,}375$
 *D) $-0{,}125$
-E: $\frac28-0{,}75\times0{,}5=0{,}25-0{,}375=-0{,}125$. Dấu âm nghĩa là hai người hay bù chỗ sai cho nhau.
+>A) Độ lớn đúng, dấu ngược. Lấy phần cùng đúng trừ đi tích hai độ chính xác, đừng làm ngược lại.
+>B) Đây mới là tỉ lệ cả hai cùng đúng. Bạn còn phải trừ mức mà hai người độc lập sẽ đạt được.
+>C) Đây là tích hai độ chính xác, tức mức cùng đúng nếu hai người độc lập. Bạn chưa so nó với mức thật.
+E: $\frac28-0{,}75\times0{,}5=0{,}25-0{,}375=-0{,}125$. Dấu âm nghĩa là người này hay đúng ở chỗ người kia sai. Ra $0{,}125$ là trừ ngược chiều, còn $0{,}25$ là quên trừ tích hai độ chính xác.
+S: MI2.2
 
-Q: Mỗi câu chỉ có hai đáp án, A và B luôn trả lời giống nhau. Bỏ phiếu đa số A+B+C đúng bao nhiêu bài?
+Q: Mỗi bài chỉ có hai đáp án. A và B cùng đúng bài 1 đến 6, C đúng bài 1, 2, 7, 8. Cho ba teacher bỏ phiếu đa số thì đúng bao nhiêu bài?
 *A) $6/8$
-B) $8/8$, vì A+C đã phủ hết
+B) $8/8$
 C) $4/8$
-D) Không tính được
-E: Hai phiếu giống nhau của A và B luôn thắng C, nên kết quả trùng với A. Bỏ phiếu không biết lúc nào nên nghe C.
+D) $2/8$
+>B) Muốn được $8/8$ phải có người biết đáp án chọn giúp ở từng bài. Khi bỏ phiếu, C chỉ có một phiếu ở bài 7 và 8.
+>C) $4/8$ là điểm của riêng C. C chỉ quyết định được khi A và B chia phiếu, mà hai người này luôn trả lời giống nhau.
+>D) Bạn đếm số bài cả ba cùng đúng. Bỏ phiếu đa số chỉ cần hai người đồng ý.
+E: A và B luôn trả lời giống nhau nên hai phiếu ấy luôn thắng C, và kết quả trùng với A. Con số $8/8$ là độ phủ oracle, cần có người biết đáp án đứng ra chọn. Còn $2/8$ là số bài cả ba cùng đúng, trong khi bỏ phiếu chỉ cần hai phiếu.
+S: MI2.2
 
-Q: Độ phủ oracle của một nhóm teacher là giới hạn trên của cái gì?
-A) Của mọi student học từ nhóm đó
-B) Của mọi loss trộn nhiều teacher
-*C) Của việc chọn một trong các câu trả lời đã có, trên đúng bộ bài ấy
-D) Của điểm số trên mọi bài toán sau này
-E: Student có thể viết ra câu trả lời mà không teacher nào đưa. Ngoài ra "người chọn" ở đây còn phải biết trước đáp án.
+Q: Một nhóm teacher có độ phủ oracle $6/8$ trên một bộ tám bài. Con số ấy là mức trần cho điều gì trên bộ bài này?
+A) Điểm của student sau khi chưng cất từ cả nhóm
+B) Điểm của student khi được thử nhiều lần mỗi bài
+*C) Điểm của cách chọn một câu trả lời có sẵn của nhóm
+D) Điểm của nhóm sau khi mời thêm một teacher khác vào
+>A) Student không bị buộc phải chép câu của teacher nào. Ở bài cả nhóm đều sai, nó vẫn có thể tự viết ra câu đúng.
+>B) Thử nhiều lần chỉ cho student thêm dịp viết ra câu mà không teacher nào có. Con số này không chặn được điều đó.
+>D) Teacher mới có thể giải đúng hai bài còn thiếu. Mức trần này chỉ nói về nhóm hiện có.
+E: Nếu mọi câu trả lời có sẵn cho một bài đều sai thì chọn khéo tới đâu cũng sai. Student thì khác: nó có thể viết ra câu trả lời mà không teacher nào đưa, nên con số này không chặn được nó. Thêm một teacher mới cũng có thể nâng độ phủ lên.
+S: MI2.2
 
-Q: $q_1=(0{,}9;0{,}1)$, $q_2=(0{,}1;0{,}9)$, student ở đúng $(0{,}5;0{,}5)$ mà KL trung bình vẫn dương. Có phải student thiếu năng lực?
-A) Đúng, cần mô hình lớn hơn
-*B) Không, đó là phần loss do hai teacher bất đồng
-C) Đúng, nhưng chỉ cần thêm chiều rộng
-D) Không, lỗi luôn nằm ở optimizer
-E: Student đã ở đúng đích chung. Không phân phối nào trùng với cả hai teacher cùng lúc nên trung bình KL không thể về $0$.
+Q: Hai teacher ngang trọng số có $q_1=(0{,}9;0{,}1)$ và $q_2=(0{,}1;0{,}9)$. Student đang ở $(0{,}5;0{,}5)$, và forward KL trung bình dừng ở khoảng $0{,}368$ nat. Giải thích nào đúng?
+A) Student quá nhỏ nên chưa biểu diễn được đích chung
+*B) Hai teacher bất đồng, còn student đã ở đúng đích
+C) Learning rate quá thấp nên student chưa tới đích
+D) Student nên nghiêng hẳn về một teacher để loss thấp hơn
+>A) Đích chung ở đây là $(0{,}5;0{,}5)$, và student biểu diễn được nó: nó đang đứng ngay đó.
+>C) Learning rate thấp thì student còn cách đích. Ở đây nó đã trùng đích, có bước thêm loss cũng không xuống.
+>D) Nghiêng hẳn về một teacher thì KL với teacher ấy về 0, nhưng với teacher kia lên khoảng $1{,}76$. Tính trung bình, loss còn cao hơn.
+E: Đích tốt nhất của forward KL là trung bình cộng, đúng chỗ student đang đứng, nên $0{,}368$ là mức sàn. Nếu student nghiêng hẳn về $q_1$, KL tới teacher này bằng $0$ nhưng KL trung bình tăng lên khoảng $0{,}879$. Thêm tham số hay đổi learning rate không hạ được mức sàn.
+S: MI2.4
 
-Q: Một teacher mới làm tăng độ phủ oracle. Vậy thêm teacher ấy có đáng chi phí không?
-A) Có, độ phủ tăng là đủ
-B) Có, càng nhiều teacher càng tốt
-C) Có, nếu logit của nó khác các teacher cũ
-*D) Chưa biết, còn phải tính chi phí và đo student sau khi học
-E: Độ phủ chỉ cho biết tiềm năng. Tiền hỏi teacher, tiền kiểm chứng và mức tiếp thu của student mới quyết định có đáng không.
+Q: Bạn đang có teacher A. Mời thêm C thì độ phủ oracle tăng từ $6/8$ lên $8/8$. Phép đo nào trả lời được câu "có đáng tiền không"?
+A) So độ phủ của A+C với độ phủ của A+B
+B) Đo KL giữa C và A, càng khác nhau càng đáng mời
+C) Cho A, B, C bỏ phiếu rồi xem điểm đa số
+*D) So student học từ A với từ A+C, kèm chi phí
+>A) Phép so này cho biết C bù chỗ thiếu tốt hơn B. Nó chưa nói student học được bao nhiêu, và bạn trả bao nhiêu cho C.
+>B) KL lớn chỉ nói hai teacher khác nhau. C có thể khác A đơn giản vì C sai nhiều hơn.
+>C) Bỏ phiếu đo cách dùng nhóm lúc trả lời, không đo student sau khi học. Trong ví dụ của bài, C bù rất tốt mà vẫn luôn thua phiếu.
+E: Độ phủ mới là tiềm năng của nhóm. Đáng tiền hay không còn tùy student tiếp thu được bao nhiêu, đặt cạnh tiền hỏi teacher và tiền kiểm chứng. KL giữa hai teacher chỉ nói họ khác nhau, không nói ai đúng.
+S: MI2.5
 [[/]]

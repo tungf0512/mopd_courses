@@ -177,37 +177,57 @@ Bộ lập lịch bất đồng bộ cũng làm việc đo thông lượng khó 
 [[32 quiz]]
 .qs
 Q: Decode với batch nhỏ đang bị giới hạn bởi băng thông đọc trọng số. Vì sao tăng batch có thể làm thông lượng tăng?
-A) Vì xung nhịp GPU tự tăng lên khi có nhiều việc
-*B) Vì một lần đọc trọng số giờ phục vụ nhiều chuỗi, cho tới khi chạm giới hạn khác
-C) Vì batch lớn thì không cần KV cache nữa
-D) Vì mỗi prompt được rút ngắn lại
-E: Chi phí đọc trọng số được chia cho nhiều chuỗi. Tới một lúc, tốc độ tính, KV cache hoặc yêu cầu về thời gian chờ sẽ thành giới hạn mới, nên thông lượng không tăng mãi.
+A) Vì mỗi chuỗi cần ít phép tính hơn khi đi theo nhóm
+*B) Vì một lần đọc trọng số phục vụ được nhiều chuỗi
+C) Vì các chuỗi trong batch dùng chung một KV cache
+D) Vì đọc nhiều chuỗi cùng lúc làm băng thông tăng lên
+>A) Mỗi chuỗi vẫn phải qua đủ mọi lớp với chừng ấy phép nhân. Thứ được chia sẻ là lượt đọc trọng số từ bộ nhớ.
+>C) Mỗi chuỗi có nội dung riêng nên có key và value riêng. Batch càng lớn thì cache càng phình, đó là cái giá phải trả.
+>D) Băng thông là con số của phần cứng, batch không đổi được nó. Batch chỉ giúp mỗi byte trọng số đọc lên phục vụ nhiều chuỗi hơn.
+E: Chi phí đọc trọng số được chia cho nhiều chuỗi, còn băng thông của GPU vẫn như cũ. Mỗi chuỗi vẫn cần chừng ấy phép tính và một cache riêng. Vì thế tới một lúc, tốc độ tính hoặc KV cache sẽ thành giới hạn mới, và thông lượng thôi tăng.
+S: S2.5
 
-Q: PagedAttention giải quyết chuyện gì?
-A) Làm câu trả lời chính xác hơn
-*B) KV cache bị phân mảnh khi các chuỗi dài ngắn khác nhau; nó cũng cho phép dùng chung phần đầu
-C) Giảm số tham số của mô hình
-D) Bỏ bước tính attention
-E: Cache được chia thành khối và cấp dần theo nhu cầu, nên ít phải dành sẵn chỗ. Vẫn còn hao phí ở khối cuối chưa đầy và ở bảng ánh xạ.
+Q: Một engine dành sẵn 4.000 chỗ trong KV cache cho mỗi request, dù phần lớn câu trả lời chỉ dài 50 token. PagedAttention xử lý chuyện này thế nào?
+A) Đoán trước độ dài câu trả lời rồi đặt đúng chừng ấy chỗ
+*B) Chia cache thành trang nhỏ, cần tới đâu thì cấp tới đó
+C) Nén key và value lại để 4.000 token chiếm ít chỗ hơn
+D) Gom các request có độ dài gần nhau vào cùng một batch
+>A) Lúc request mới tới, chưa ai biết câu trả lời sẽ dài bao nhiêu. PagedAttention tránh việc phải đoán bằng cách cấp dần.
+>C) Mỗi token vẫn chiếm đúng chừng ấy byte. Cái được bỏ đi là 3.950 chỗ để trống, không phải nội dung của key và value.
+>D) Gom theo độ dài giúp bớt đệm, nhưng vẫn phải biết trước độ dài. Và nếu vẫn đặt sẵn 4.000 chỗ thì phần trống còn nguyên.
+E: Lúc bắt đầu, engine chưa biết ai sẽ viết dài, nên nó cấp dần từng trang thay vì đoán. Key và value không bị nén; chỉ phần dành sẵn mà không dùng tới biến mất. Vẫn còn hao phí ở trang cuối chưa đầy và ở bảng ánh xạ.
+S: S2.2
 
-Q: GQA (grouped-query attention) giúp gì cho KV cache?
-A) Làm mô hình trả lời hay hơn
-*B) Giảm số head key/value phải lưu, còn chất lượng thì phải đo riêng
-C) Bỏ hẳn được KV cache
-D) Cho phép ngữ cảnh dài vô hạn
-E: Khi các kích thước khác giữ nguyên, dung lượng cache tỉ lệ với số head key/value. Công thức bộ nhớ không nói gì về chất lượng, nên phải đánh giá trên checkpoint cụ thể.
+Q: Hai mô hình giống hệt nhau, đều có 32 head query. Mô hình đầu lưu 32 head key/value, mô hình sau dùng GQA với 8 head. Với cùng độ dài và batch, cache của mô hình sau bằng mấy phần mô hình đầu?
+A) $1/16$
+*B) $1/4$
+C) $5/8$
+D) $1/2$
+>A) Bạn nhân $1/4$ của key với $1/4$ của value. Hai phần này nằm cạnh nhau trong bộ nhớ nên phải cộng, và tổng giảm đúng 4 lần.
+>C) $5/8$ là khi chỉ một phần giảm còn phần kia giữ nguyên: trung bình của $1$ và $1/4$. GQA giảm cả key lẫn value.
+>D) Con số này xuất hiện khi bạn tính thêm 32 head query vào cache. Query dùng xong là bỏ, chỉ key và value được cất lại.
+E: Khi các kích thước khác giữ nguyên, dung lượng tỉ lệ với số head key/value: $8/32=1/4$. Key và value cùng giảm 4 lần thì tổng giảm 4 lần, không phải 16; còn $5/8$ là chỉ giảm một trong hai. Query không nằm trong cache, tính thêm nó vào sẽ ra $1/2$. Chất lượng thì phải đo riêng.
+S: S2.1
 
-Q: Speculative decoding giữ đúng phân phối của mô hình đích bằng cách nào?
-A) Tin mọi token mà mô hình nháp viết ra
-*B) Nhận token với xác suất $\min(1,q/p)$; nếu từ chối thì lấy mẫu lại từ phần thiếu $[q-p]_+$ đã chuẩn hóa
-C) Bỏ mô hình nháp ở những bước quan trọng
-D) Làm tròn xác suất của hai mô hình cho bằng nhau
-E: Khối lượng được nhận là $\min(p,q)$, khối lượng sửa là $[q-p]_+$, cộng lại đúng bằng $q$. Đây là khẳng định về phân phối khi tính chính xác; cùng seed vẫn có thể ra chuỗi khác, và tốc độ phải đo riêng.
+Q: Speculative decoding với hai token A và B. Mô hình nháp có $p=(0{,}6;\,0{,}4)$, mô hình đích có $q=(0{,}3;\,0{,}7)$. Nháp vừa đề xuất A. Phải nhận A với xác suất bao nhiêu để giữ đúng phân phối đích?
+A) $0{,}3$
+*B) $0{,}5$
+C) $0{,}7$
+D) $1{,}0$
+>A) $0{,}3$ là khối lượng A cần có ở đầu ra. Nháp chỉ đề xuất A trong $0{,}6$ số lần, nên nhận với tỉ lệ ấy thì A chỉ còn $0{,}18$.
+>C) $0{,}7$ là tỉ lệ nhận chung $\alpha=0{,}3+0{,}4$, tính trên cả hai token. Đề đã cho biết nháp đề xuất A, nên chỉ xét riêng A.
+>D) Luôn nhận A thì A ra với tỉ lệ $0{,}6$, gấp đôi mức đích muốn. Tỉ số cần dùng là $q/p$, có lẽ bạn đã lật thành $p/q$.
+E: Luật nhận là $\min(1,q/p)=0{,}3/0{,}6=0{,}5$, nên A tới đầu ra với khối lượng $0{,}6\times0{,}5=0{,}3$, đúng bằng $q$. Nhận với xác suất $0{,}3$ là quên rằng nháp mới đề xuất A có $0{,}6$ số lần. Con số $0{,}7$ là tỉ lệ nhận chung $\alpha$ của cả hai token, còn $1$ là lật ngược tỉ số thành $p/q$.
+S: S2.3
 
-Q: FlashAttention nhanh hơn nhờ đâu?
-A) Biến attention đầy đủ thành phép tính tuyến tính theo độ dài
-*B) Tính softmax dần theo từng ô nên ít phải đọc và ghi bộ nhớ HBM, còn phép toán vẫn là attention chuẩn
-C) Bỏ qua những token ít quan trọng
-D) Thay softmax bằng một hàm rẻ hơn
-E: Phần tiết kiệm chính là đọc ghi bộ nhớ. Số phép tính vẫn bậc hai theo độ dài; từng bit có thể lệch nhẹ do số dấu phẩy động, và mức tăng tốc tùy workload.
+Q: FlashAttention nhanh hơn bản cài thẳng theo công thức nhờ đâu?
+A) Bớt số cặp query và key, nên chi phí thành tuyến tính
+*B) Tính theo từng ô nhỏ, nên khỏi ghi cả bảng điểm ra HBM
+C) Bỏ qua các key điểm thấp, nên softmax có ít số hạng hơn
+D) Ghi sẵn bảng điểm ra HBM, nên các bước sau khỏi tính lại
+>A) Số cặp query và key vẫn đủ $L^2$, nên phép tính vẫn bậc hai. Thứ giảm là số lần ghi và đọc bảng điểm ở bộ nhớ chậm.
+>C) Bỏ key điểm thấp là attention thưa, và kết quả sẽ khác đi. FlashAttention cho ra đúng attention đầy đủ, chỉ lệch chút ít do làm tròn.
+>D) Ghi bảng $L\times L$ ra HBM chính là việc nó tránh. Với chuỗi dài, ghi rồi đọc lại bảng ấy tốn thời gian hơn cả phép tính.
+E: Phần tiết kiệm chính là đọc và ghi bộ nhớ. Mọi cặp query và key vẫn được tính, nên số phép tính vẫn bậc hai theo độ dài và kết quả vẫn là attention đầy đủ. Từng bit có thể lệch nhẹ do làm tròn, còn mức tăng tốc tùy workload.
+S: S2.4
 [[/]]

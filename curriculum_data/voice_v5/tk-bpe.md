@@ -141,7 +141,7 @@ A) 3, 2, 1
 *B) 5, 3, 1
 C) 2, 1, 1
 D) 4, 2, 0
-E: Mỗi "abab" có hai $ab$ và một $ba$, nhân 2 lần. "abac" góp thêm một $ab$, một $ba$, một $ac$. Đáp án A là khi quên nhân tần suất.
+E: Mỗi "abab" có hai $ab$ và một $ba$, nhân 2 lần. "abac" góp thêm một $ab$, một $ba$, một $ac$. Đáp án ‹A› là khi quên nhân tần suất.
 
 Q: Thứ tự gộp đã học là $(\text{c},\text{d})$, $(\text{a},\text{b})$, rồi $(\text{ab},\text{c})$. Cắt "abcd" bằng BPE và bằng cách chọn mảnh dài nhất thì được gì?
 A) Cả hai đều ra "abc", "d"

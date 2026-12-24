@@ -1,0 +1,11 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+6.7 :: Dành cho bạn đang chọn teacher theo bảng xếp hạng benchmark.
+6.8 :: Dành cho bạn muốn so vị trí và quy mô của MOPD giữa các hệ thống.
+6.9 :: Dành cho bạn đang tìm câu hỏi nghiên cứu còn để ngỏ.
+6.10 :: Dành cho bạn đã gộp xong mà vài kỹ năng vẫn tụt, và cần biết nên nghi ngờ điều gì.
+6.11 :: Dành cho bạn cộng thêm reward vào tín hiệu của teacher và muốn xem hai bên giằng co bằng số.
+6.13 :: Dành cho bạn phải chọn giữa giao mỗi prompt cho một thầy và trộn nhiều thầy với nhau.
+6.14 :: Dành cho bạn muốn thấy bằng số vì sao teacher EMA quên dần điểm xuất phát.
+6.16 :: Dành cho bạn cần một mô hình dùng nhiều kỹ năng trong cùng một câu trả lời.
+6.17 :: Dành cho bạn hay đọc báo cáo kỹ thuật và muốn biết mỗi loại số liệu chứng minh được gì.
+6.18 :: Dành cho bạn định chèn MOPD vào giữa hai giai đoạn huấn luyện.

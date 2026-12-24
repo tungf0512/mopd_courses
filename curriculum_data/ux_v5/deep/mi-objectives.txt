@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+MI1.6 :: Dành cho bạn sắp chạy một lần huấn luyện nhiều miền thật và cần danh sách những thứ phải chốt trước.
+MI1.8 :: Dành cho bạn huấn luyện mô hình có nhiều mức suy nghĩ, nơi mỗi miền còn tách theo mức effort.

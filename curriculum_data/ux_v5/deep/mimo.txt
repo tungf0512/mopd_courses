@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+7.5 :: Dành cho bạn muốn biết mỗi mong muốn của giai đoạn gộp cần bằng chứng riêng nào.
+7.8 :: Dành cho bạn sắp tự chạy chưng cất nhiều teacher và cần thứ tự thử các thành phần.
+7.9 :: Dành cho bạn đang ghi chép một báo cáo kỹ thuật và muốn tách điều tác giả nói với điều mình đoán.
+7.12 :: Dành cho bạn từng thấy GLM-5 bỏ KL ở §3.2 rồi lại dùng log tỉ số ở §3.5 và thấy khó hiểu.
+7.13 :: Dành cho bạn sắp trích số từ Table 7 và cần nói rõ đang so với ai.
+7.14 :: Dành cho bạn phải chứng minh một bước phục hồi thật sự lấy lại kỹ năng.

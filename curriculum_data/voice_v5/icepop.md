@@ -235,39 +235,59 @@ Thử bằng số: $b=(0{,}8;\,0{,}2)$, máy huấn luyện cho $(0{,}5;\,0{,}5)
 
 [[56 quiz]]
 .qs
-Q: Mỗi bước $b=(0{,}5;\,0{,}5)$, mốc cũ $(0{,}51;\,0{,}49)$. Vì sao từng tỉ số gần $1$ mà tỉ số của cả câu có thể rất xa $1$?
-A) Vì mã tính log bị sai dấu
-*B) Vì tỉ số của câu là một tích: $100$ lần A cho $1{,}02^{100}$
-C) Vì trung bình của tỉ số luôn lớn hơn $1$
-D) Vì mọi log-tỉ số phải có trung bình bằng $0$
-E: $1{,}02^{100}\approx7{,}2$. Trung bình của $k$ vẫn bằng $1$ và trung bình của $\log k$ âm, nên C và D đều sai.
+Q: Mỗi bước, máy sinh câu dùng $b=(0{,}5;\,0{,}5)$ còn mốc cũ là $o=(0{,}51;\,0{,}49)$, các bước độc lập. Với câu dài $100$ token, nhận xét nào về tỉ số $k$ là đúng?
+A) Trung bình của $\log k$ bằng $0$, nên tỉ số của mọi câu đều gần $1$
+*B) Trung bình của $k$ bằng $1$, mà câu toàn A vẫn có tỉ số cỡ $7{,}2$
+C) Trung bình của $k$ lớn hơn $1$, nên câu càng dài tỉ số càng tăng
+D) Mỗi token chỉ lệch $2\%$, nên tỉ số của cả câu cũng lệch chừng $2\%$
+>A) Trung bình của $\log k$ bằng $-\mathrm{KL}(b\Vert o)$, hơi âm chứ không bằng 0. Mà trung bình gần 0 cũng không giữ cho từng câu ở gần 1.
+>C) Tính thử một bước: $0{,}5\times1{,}02+0{,}5\times0{,}98=1$. Nhân nhiều bước độc lập, trung bình vẫn là 1, dù câu dài tới đâu.
+>D) Bạn đã dừng ở một token. Xác suất của câu là tích, nên một trăm lần lệch cùng chiều được nhân dồn vào nhau.
+E: Tỉ số của câu là tích các tỉ số, và $1{,}02^{100}\approx7{,}2$. Theo $b$, trung bình của $k$ đúng bằng $1$, còn trung bình của $\log k$ hơi âm. Ý "cũng lệch chừng $2\%$" quên rằng sai lệch cùng chiều sẽ nhân dồn qua từng token.
+S: 5.3
 
-Q: IcePop khác TIS ở điểm nào?
-A) IcePop cần GPU, còn TIS thì không
-*B) TIS ghìm trọng số lớn xuống mức trần, IcePop bỏ hẳn token ngoài dải ở cả hai phía
-C) TIS chỉ dùng được cho mô hình MoE
-D) Hai cách giống nhau, chỉ khác tên
-E: Một bên vặn nhỏ âm lượng của token quá lớn, một bên tắt tiếng những token lệch nặng. Token có tỉ số rất nhỏ vẫn được TIS giữ, nhưng bị IcePop bỏ.
+Q: Một token có $k=0{,}1$. TIS đặt trần $C=2$, IcePop dùng dải $[0{,}5;\,2]$. Hai cách xử lý token này ra sao?
+A) TIS bỏ token, IcePop cũng bỏ token
+*B) TIS giữ trọng số $0{,}1$, IcePop bỏ token
+C) TIS nâng trọng số lên $2$, IcePop bỏ token
+D) TIS bỏ token, IcePop giữ trọng số $0{,}1$
+>A) TIS không bỏ token nào, nó chỉ ghìm tỉ số quá lớn xuống trần. Tỉ số $0{,}1$ còn cách trần rất xa.
+>C) Trần là mức cao nhất được phép, không phải mức sàn. Tỉ số nhỏ hơn trần thì TIS để nguyên.
+>D) Bạn đã đổi vai hai phương pháp. Bên có dải hai phía và loại token ngoài dải là IcePop.
+E: TIS dùng $\min(k,C)$, nên chỉ ghìm tỉ số quá lớn; $\min(0{,}1;\,2)$ vẫn là $0{,}1$. IcePop chặn cả hai phía và $0{,}1$ nằm dưới $0{,}5$. Trần $C$ là mức tối đa, nó không kéo trọng số nhỏ lên $2$.
+S: 5.6
 
-Q: IcePop nhắm vào vấn đề nào?
-A) Teacher giỏi hơn student quá nhiều nên khó học theo
-*B) Máy huấn luyện và máy sinh câu cho xác suất khác nhau ở cùng một token
-C) Câu trả lời quá dài so với giới hạn bộ nhớ
-D) Tập dữ liệu SFT quá nhỏ
-E: Nó so mốc cũ với phân phối đã sinh câu rồi hiệu chỉnh hoặc bỏ từng token. Đổi lại, trung bình bị lệch đi một chút, và nó không chữa được mọi loại lệch.
+Q: IcePop được đưa ra để xử lý loại chênh lệch nào?
+A) Teacher và student cho cùng một token hai xác suất quá xa nhau
+*B) Máy sinh câu và máy huấn luyện lệch xác suất ở cùng một token
+C) Mô hình đang học đi quá xa mốc cũ trong một lần cập nhật
+D) Điểm thưởng của các câu trong cùng một nhóm dao động quá mạnh
+>A) Chênh lệch giữa teacher và student là chuyện của phần clip trong OPD của Kimi. IcePop không đọc xác suất của teacher.
+>C) Mô hình đi xa mốc cũ được đo bằng $r=p_\theta/o$, và phần clip của PPO lo việc đó. IcePop xét một độ lệch đã có trước khi học.
+>D) Điểm thưởng dao động trong nhóm thì đã có trung bình và độ lệch chuẩn của nhóm xử lý. IcePop so hai xác suất, không so điểm.
+E: IcePop so mốc cũ của máy huấn luyện với phân phối đã sinh câu, rồi hiệu chỉnh hoặc bỏ từng token. Việc mô hình đi xa mốc cũ được đo bằng $r=p_\theta/o$ và do phần clip của PPO lo. Hai tỉ số này rất dễ lẫn.
+S: 5.1
 
-Q: Một token có $k=1{,}5$, nằm trong dải. Trọng số đầy đủ của Ring-1T cho nó là bao nhiêu?
-A) $1$, vì token được giữ
+Q: Mốc cũ của máy huấn luyện cho một token xác suất $0{,}3$, còn lúc sinh xác suất ấy là $0{,}2$. Với dải $[0{,}5;\,2]$, trọng số đầy đủ của Ring-1T cho token này là bao nhiêu?
+A) $1$
 *B) $1{,}5$
 C) $0$
-D) Tùy xác suất của teacher
-E: Công tắc $M$ bằng $1$, nhưng trọng số là $w=kM=1{,}5$. Đáp án A là biến thể chỉ dùng mặt nạ, đã quên phần hiệu chỉnh.
+D) $0{,}67$
+>A) Bạn mới bật công tắc $M=1$. Token nằm trong dải còn được nhân với chính tỉ số $k$ của nó.
+>C) Trọng số 0 dành cho token ngoài dải. Tỉ số ở đây vẫn nằm giữa $0{,}5$ và $2$.
+>D) Bạn đã chia ngược. Mốc cũ của máy huấn luyện nằm ở tử số, xác suất lúc sinh nằm ở mẫu số.
+E: $k=0{,}3/0{,}2=1{,}5$ nằm trong dải, nên $M=1$ và $w=kM=1{,}5$. Ra $1$ là chỉ nhân mặt nạ mà quên hiệu chỉnh. Ra $0{,}67$ là lấy ngược tỉ số, chia xác suất lúc sinh cho mốc cũ.
+S: 5.1
 
-Q: IcePop và phần clip của Kimi K3 khác nhau thế nào?
-A) Chúng giống hệt nhau
-*B) IcePop nhìn chênh lệch giữa hai máy, Kimi nhìn chênh lệch giữa teacher và student
-C) IcePop dùng cho ảnh, Kimi dùng cho văn bản
-D) Kimi không có cơ chế ổn định nào
-E: IcePop lo phép đo xác suất có đáng tin không. Phần clip của Kimi lo teacher và student bất đồng quá mạnh ở vài token, khiến bước cập nhật quá lớn.
+Q: Máy sinh câu và máy huấn luyện cho một token cùng xác suất, nhưng teacher và student bất đồng rất mạnh ở token ấy. Cơ chế nào sẽ can thiệp?
+A) Cả mặt nạ của IcePop lẫn phần clip của Kimi
+*B) Phần clip của Kimi, còn IcePop để yên token
+C) Mặt nạ của IcePop, còn Kimi để yên token
+D) Không cơ chế nào, vì hai máy đã khớp nhau
+>A) IcePop chỉ so hai máy với nhau. Chúng cho cùng xác suất, nên token này nằm ngay giữa dải.
+>C) Bạn đã đổi vai hai cơ chế. Mặt nạ của IcePop không hề nhìn tới teacher.
+>D) Hai máy khớp chỉ khiến IcePop đứng yên. Bất đồng giữa teacher và student vẫn còn đó, và có một cơ chế nhìn đúng vào chỗ ấy.
+E: Hai máy khớp thì $k=1$, IcePop không có lý do gì để bỏ token. Phần clip của Kimi nhìn chênh lệch giữa teacher và student, nên nó mới là bên ghìm tín hiệu lại. Hai máy khớp nhau không có nghĩa là teacher và student đồng ý.
+S: 5.1
 
 [[/]]

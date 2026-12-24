@@ -1,0 +1,9 @@
+$s_t$ :: Trạng thái thật ở bước $t$, tuân theo luật Markov nhưng agent không thấy :: R12.1
+$o_t$ :: Quan sát agent nhận được, như ảnh camera hay trang web hiện tại :: R12.1
+$a_t$ :: Hành động agent chọn ở bước $t$ :: R12.1
+$h_t$ :: Lịch sử $(o_0,a_0,\dots,o_t)$: tất cả những gì agent thật sự có trong tay :: R12.1
+$b_t(s)$ :: Niềm tin: xác suất agent gán cho việc trạng thái ẩn đang là $s$ :: R12.1
+$T(s'\mid s,a)$ :: Luật chuyển: xác suất đi từ $s$ sang $s'$ khi làm $a$; dùng ở bước dự đoán :: R12.1
+$O(o\mid s',a)$ :: Xác suất thấy quan sát $o$ nếu đang ở $s'$; dùng ở bước nhân :: R12.1
+$s'$ :: Trạng thái ở bước kế tiếp, sau khi đã đi :: R12.1
+$[0{,}8;\,0{,}2]$ :: Niềm tin viết theo thứ tự [trái; phải] trong các ví dụ của bài :: R12.2

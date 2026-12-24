@@ -1,0 +1,131 @@
+# Thuật ngữ chạm để xem nghĩa.
+# Tên | cách viết khác, cách nhau bằng ; | mục dạy nó | nghĩa | ví dụ
+# "= Tên | cách viết khác | mục" dùng lại nghĩa đang có trong bảng thuật ngữ cũ.
+
+# Toán
+Vector | | B1.1 | Một dãy số có thứ tự, xem như một mũi tên hay một điểm trong không gian. | Token "mèo" có thể được biểu diễn bằng 768 con số.
+Tích vô hướng | dot product; inner product | B1.2 | Nhân từng cặp số cùng vị trí rồi cộng lại. Càng lớn thì hai vector càng cùng hướng, nếu độ dài như nhau. | $(1,2)\cdot(3,4)=3+8=11$.
+Hạng ma trận | | B1.4 | Số hướng thật sự khác nhau mà một ma trận tạo ra được. | Ma trận khác 0 có mọi hàng tỉ lệ với nhau thì có hạng 1.
+Trị riêng | eigenvalue | B1.5 | Hệ số co giãn của ma trận theo một hướng mà nó không làm lệch. | Trị riêng 3 nghĩa là vector theo hướng đó dài ra gấp ba.
+Gradient | | B7.1 | Vector gồm mọi đạo hàm riêng. Nó chỉ hướng làm hàm số tăng nhanh nhất. | Với $f=x^2+y^2$ tại $(1,2)$, gradient là $(2,4)$.
+Quy tắc chuỗi | chain rule | B7.4 | Đạo hàm của hàm lồng nhau bằng tích các đạo hàm trên đường đi. | $y=(3x)^2$ thì $y'=2\cdot3x\cdot3=18x$.
+Kỳ vọng | expectation; expected value | F1.2 | Trung bình có trọng số theo xác suất, tức giá trị trung bình khi lặp lại rất nhiều lần. | Xúc xắc đều có kỳ vọng 3,5, dù không mặt nào ghi 3,5.
+Phương sai | variance | F1.4 | Trung bình của bình phương độ lệch so với kỳ vọng. Đo mức dao động. | Đồng xu công bằng (0 hoặc 1) có phương sai $0{,}25$.
+Monte Carlo | | F1.1 | Ước lượng một trung bình bằng cách lấy mẫu rồi chia trung bình. Sai số giảm theo $1/\sqrt n$. | Muốn sai số còn một nửa thì cần gấp bốn số mẫu.
+Importance sampling | lấy mẫu theo trọng số | F1.6 | Lấy mẫu từ phân phối này nhưng tính trung bình cho phân phối khác, bằng cách nhân mỗi mẫu với tỉ số xác suất. | Mẫu có $p=0{,}4$, $q=0{,}2$ được nhân trọng số 2.
+Rejection sampling | lấy mẫu loại bỏ | MC2.2 | Lấy mẫu từ một phân phối dễ, rồi giữ hoặc bỏ từng mẫu theo một xác suất để phần còn lại tuân đúng phân phối cần. | Với LLM, người ta cũng dùng từ này cho việc sinh nhiều câu rồi chỉ giữ câu đạt.
+Thiên lệch | | PB2.4 | Độ lệch của một ước lượng so với giá trị thật, sau khi đã lấy trung bình qua mọi lần đo. | Cân luôn báo thừa 1 kg có thiên lệch 1 kg, dù cân đi cân lại rất đều.
+Bootstrap | | ST2 | Lấy mẫu lại có hoàn lại từ chính dữ liệu để biết một con số dao động bao nhiêu. Trong RL, từ này có nghĩa khác: dùng ước lượng của critic để dạy chính critic. | Rút lại 100 câu hỏi từ 100 câu, tính điểm, lặp 1000 lần.
+Entropy | | F2.1 | Độ bất định trung bình của một phân phối. Càng trải đều thì càng lớn. | Đồng xu công bằng có entropy 1 bit, đồng xu hai mặt ngửa có 0 bit.
+Cross-entropy | | F2.1 | Trung bình của $-\log q$ khi dữ liệu đến từ $p$. Đây là loss quen thuộc khi huấn luyện LLM. | Mô hình cho token đúng xác suất $0{,}5$ thì loss tại đó là $\ln2\approx0{,}693$.
+KL divergence | | F2.1 | Đo xem phân phối $Q$ mô tả $P$ kém tới đâu. Bằng 0 khi hai bên giống hệt, và đổi chiều thì giá trị thường đổi. | Nếu $P$ có thể ra một kết quả mà $Q$ cho xác suất 0 thì $\mathrm{KL}(P\,\|\,Q)$ vô hạn.
+Hợp lý cực đại | MLE; maximum likelihood | F2.5 | Chọn tham số khiến dữ liệu đã thấy có xác suất cao nhất. | Tung 10 lần ra 7 ngửa thì MLE cho xác suất ngửa là $0{,}7$.
+Jensen–Shannon | JSD | IT5 | So hai phân phối qua điểm giữa của chúng. Đối xứng và luôn hữu hạn. | Hai phân phối không chung kết quả nào có JSD bằng $\ln2$.
+Fisher information | thông tin Fisher | KL2 | Độ cong của KL quanh điểm hiện tại: tham số nhích một chút thì phân phối đổi nhiều hay ít. | Hướng có Fisher lớn thì nên bước ngắn.
+Softmax | | F6.2 | Biến một dãy điểm bất kỳ thành xác suất: lấy mũ từng điểm rồi chia cho tổng. | Điểm $(0,\ln3)$ thành $(0{,}25;\,0{,}75)$.
+
+# Học sâu
+Backprop | backpropagation; lan truyền ngược | F5.3 | Tính gradient của mọi tham số bằng cách đi từ loss ngược về đầu vào, dùng lại kết quả trung gian. | Một lượt đi ngược cho gradient của cả tỉ tham số.
+Learning rate | tốc độ học | F4.1 | Độ dài của mỗi bước cập nhật. Quá lớn thì loss vọt lên, quá nhỏ thì học rất chậm. | $x=4$, gradient 8, learning rate $0{,}1$ thì $x$ mới là $3{,}2$.
+Momentum | | F4.3 | Cộng dồn gradient của các bước trước, để đi nhanh theo hướng ổn định và bớt lắc ngang. | Giống quả bóng lăn xuống dốc.
+Adam | AdamW | F4.4 | Optimizer giữ trung bình trượt của gradient và của bình phương gradient, nên mỗi tham số có độ dài bước riêng. | AdamW tách weight decay ra khỏi phần chia ấy.
+Weight decay | | F4.5 | Kéo mỗi tham số về gần 0 một chút sau mỗi bước, để mô hình bớt phức tạp. | AdamW với hệ số $0{,}1$, learning rate $0{,}001$: mỗi bước tham số co lại một phần vạn.
+Gradient clipping | | F4.7 | Nếu gradient dài hơn ngưỡng thì thu ngắn lại, giữ nguyên hướng. | Độ dài 5, ngưỡng 1 thì nhân mọi thành phần với $0{,}2$.
+Warmup | | F4.6 | Tăng dần learning rate ở những bước đầu, khi thống kê của optimizer còn chưa ổn định. | Tăng đều từ 0 tới mức đích trong 1000 bước đầu.
+Residual connection | kết nối tắt | F5.6 | Cộng thẳng đầu vào của một lớp vào đầu ra của nó, để tín hiệu và gradient có lối đi thẳng. | $y=x+f(x)$, nên $y'=1+f'(x)$.
+LayerNorm | RMSNorm | F5.2 | Đưa vector đặc trưng của từng token về một thang ổn định, không phụ thuộc các mẫu khác trong batch. | RMSNorm chỉ chia cho căn trung bình bình phương, không trừ trung bình.
+Overfitting | quá khớp | B3 | Mô hình thuộc dữ liệu đã thấy mà làm kém trên dữ liệu mới. | Loss tập huấn luyện vẫn giảm trong khi loss tập kiểm tra tăng.
+Autograd | | P2.1 | Phần của PyTorch ghi lại các phép tính lúc đi xuôi để tự tính gradient lúc đi ngược. | Gọi loss.backward() là đủ.
+Broadcasting | | P1.3 | PyTorch tự kéo giãn chiều có kích thước 1 để hai tensor cộng hay nhân được với nhau. | Shape [3,1] cộng [1,4] cho ra [3,4], đôi khi ngoài ý muốn.
+bf16 | bfloat16 | S3.1 | Kiểu số 16 bit có dải giá trị rộng gần như số 32 bit, nhưng ít chữ số chính xác hơn. | Khoảng 2 đến 3 chữ số thập phân đáng tin.
+
+# Từ chữ tới Transformer
+Token | | B2.1 | Mẩu chữ nhỏ nhất mà mô hình đọc và viết. Có thể là một từ, một phần của từ hoặc một dấu câu. | "distillation" có thể bị cắt thành "dist", "ill", "ation".
+Tokenizer | | B2.1 | Bộ quy tắc cắt văn bản thành token và ghép ngược lại. | Hai mô hình khác tokenizer thì cùng một câu ra hai dãy số khác nhau.
+BPE | Byte-Pair Encoding | B2.2 | Cách học từ điển token: lặp đi lặp lại việc gộp cặp ký hiệu đứng cạnh nhau hay gặp nhất. | "t" và "h" hay đi cùng nên sớm thành "th".
+Embedding | | B2.4 | Bảng tra biến số hiệu của token thành một vector học được. | Từ điển 50 000 token, vector 768 chiều: bảng có 38,4 triệu số.
+Attention | self-attention | F6.2 | Mỗi token hỏi các token khác "ai liên quan tới tôi?", rồi lấy trung bình thông tin của họ theo mức liên quan. | Từ "nó" có thể dồn trọng số vào danh từ mà nó thay thế.
+Causal mask | mask nhân quả | F6.10 | Che các token đứng sau, để mô hình không nhìn thấy đáp án khi học đoán token kế tiếp. | Token thứ 3 chỉ được nhìn token 1, 2 và 3.
+Attention head | multi-head | AT2.1 | Một bộ query, key, value riêng. Nhiều head cho phép nhìn nhiều kiểu liên hệ cùng lúc. | Chiều 768 chia 12 head, mỗi head 64 chiều.
+RoPE | | PE2.1 | Đưa vị trí vào attention bằng cách xoay query và key một góc theo vị trí. Tích của chúng khi đó phụ thuộc khoảng cách, không phụ thuộc vị trí tuyệt đối. | Token 3 và 5 lệch góc như token 103 và 105.
+KV cache | | S2.1 | Lưu lại key và value của các token đã xử lý, để mỗi token mới không phải tính lại từ đầu. | Đổi bộ nhớ lấy tốc độ; câu càng dài, cache càng lớn.
+Temperature | nhiệt độ | SD3.2 | Số chia vào mọi logit trước softmax. Dưới 1 thì phân phối nhọn hơn, trên 1 thì phẳng hơn. | Tỉ lệ 4 : 1 ở $T=1$ thành 16 : 1 ở $T=0{,}5$.
+Top-p | nucleus sampling | SD3.4 | Chỉ giữ nhóm token có xác suất cao nhất cho tới khi tổng đạt $p$, rồi lấy mẫu trong nhóm đó. | $p=0{,}9$ với phân phối nhọn có thể chỉ giữ 2 token.
+Top-k | | SD3.3 | Chỉ giữ $k$ token có xác suất cao nhất, chia lại cho tổng bằng 1, rồi lấy mẫu. | $k=1$ chính là luôn chọn token cao nhất.
+Beam search | | SD4 | Giữ song song vài câu viết dở có xác suất cao nhất, thay vì chỉ một. | Beam 4 nghĩa là luôn giữ 4 ứng viên.
+Speculative decoding | speculative sampling | SD7.1 | Mô hình nhỏ viết nháp vài token, mô hình lớn duyệt một lượt. Làm đúng cách thì đầu ra vẫn tuân phân phối của mô hình lớn. | Nháp 4 token, nhận 3, vậy là đỡ được vài lượt chạy mô hình lớn.
+Perplexity | | LM2.1 | Lấy mũ của cross-entropy trung bình. Đọc như số lựa chọn mà mô hình đang phân vân. | Perplexity 10: phân vân như giữa 10 token đều nhau.
+FlashAttention | | AT3 | Cách tính attention cho kết quả như cũ nhưng ít đọc ghi bộ nhớ hơn, nhờ chia thành từng khối. | Đây không phải một công thức attention mới.
+
+# Huấn luyện và phục vụ mô hình
+Pretraining | pre-training; tiền huấn luyện | N5.3 | Giai đoạn đầu: học đoán token kế tiếp trên lượng văn bản rất lớn. | Ra một base model biết nhiều nhưng chưa quen trả lời.
+Scaling law | scaling laws | S5.1 | Quy luật thực nghiệm nối loss với cỡ mô hình, lượng dữ liệu và lượng tính toán. | Chinchilla gợi ý khoảng 20 token cho mỗi tham số, trong thiết lập của họ.
+MoE | Mixture of Experts | B5.1 | Mỗi token chỉ đi qua vài khối chuyên gia trong số rất nhiều khối, nên mô hình lớn mà mỗi token tính ít. | 8 expert, mỗi token dùng 2.
+Router | | B5.2 | Phần của MoE quyết định token đi vào expert nào. | Nếu nó dồn hết vào một expert thì các expert kia không học được gì.
+LoRA | | B4.4 | Đóng băng mô hình gốc, chỉ học một phần chênh lệch là tích của hai ma trận nhỏ. | Ma trận $4096\times4096$ với hạng 16 chỉ cần học khoảng 131 nghìn số thay vì 16,8 triệu.
+QLoRA | | SF4 | LoRA trên một mô hình gốc đã nén xuống 4 bit, để vừa GPU nhỏ. | Phần được học vẫn giữ độ chính xác cao hơn.
+Loss mask | mặt nạ loss | SF2.2 | Dãy 0 và 1 cho biết token nào được tính vào loss. | Chỉ chấm lời trợ lý, không chấm câu hỏi của người dùng.
+Quantization | lượng tử hóa | S3.2 | Lưu trọng số bằng ít bit hơn để tiết kiệm bộ nhớ, chấp nhận sai số nhỏ. | Từ 16 bit xuống 4 bit, trọng số nhẹ đi khoảng bốn lần.
+Prefill | | S2.5 | Giai đoạn đọc cả prompt một lượt và dựng KV cache, trước khi viết token đầu tiên. | Prompt dài làm token đầu tiên ra chậm.
+Continuous batching | | S2.7 | Câu nào viết xong thì rời batch ngay, câu mới vào thế chỗ. | GPU không phải chờ câu dài nhất trong nhóm.
+Mid-training | | MT1 | Giai đoạn giữa pretraining và SFT, vẫn đoán token kế tiếp nhưng trên dữ liệu được chọn cho năng lực cần có. | Thêm nhiều toán, mã nguồn hoặc văn bản dài.
+Rollout | rollouts | R1.2 | Một lượt mô hình tự làm bài từ đầu tới cuối. Với LLM, đó thường là một câu trả lời hoàn chỉnh. | Sinh 8 rollout cho mỗi đề toán.
+On-policy | | 3.2 | Học từ dữ liệu do chính mô hình hiện tại sinh ra. | Bài làm từ tuần trước của phiên bản cũ không còn là on-policy.
+Off-policy | | R22 | Học từ dữ liệu do một policy khác sinh ra, nên thường phải hiệu chỉnh độ lệch. | Dùng lại mẫu của phiên bản cũ.
+
+# Học tăng cường và phản hồi
+Reward | phần thưởng | R1.1 | Con số cho biết một hành động hay một câu trả lời tốt tới đâu. | Đúng đáp án được 1, sai được 0.
+Return | | R1.3 | Tổng phần thưởng từ bây giờ tới cuối, phần ở xa thường được nhân hệ số giảm dần. | Thưởng 0, 0, 1 với $\gamma=0{,}9$ cho return $0{,}81$.
+MDP | Markov Decision Process | R1.5 | Khung mô tả bài toán RL: trạng thái, hành động, luật chuyển, phần thưởng và hệ số chiết khấu. | Với LLM, trạng thái là phần văn bản đã có.
+Value function | hàm giá trị | R2.1 | Return trung bình nếu bắt đầu từ trạng thái này và cứ theo policy hiện tại. | Bài đã làm đúng nửa đầu thường có giá trị cao hơn lúc mới đọc đề.
+Critic | | R2.8 | Mô hình học đoán value, dùng làm mốc để biết kết quả tốt hay kém hơn mong đợi. | PPO nuôi critic, GRPO thay nó bằng trung bình nhóm.
+Baseline | | F3.3 | Mốc được trừ khỏi phần thưởng để bớt nhiễu. Mốc không phụ thuộc hành động đang xét thì không làm lệch gradient. Trong thí nghiệm, từ này còn chỉ phương pháp dùng để so sánh. | Thưởng 8 và 10, trừ mốc 9 còn $-1$ và $+1$.
+Policy gradient | | R3.1 | Tăng xác suất của những hành động cho kết quả tốt hơn mốc, giảm những hành động kém hơn. | Giống SFT, nhưng mỗi mẫu có trọng số riêng.
+REINFORCE | | R3.2 | Thuật toán policy gradient đơn giản nhất: lấy mẫu, chấm điểm, rồi nhân điểm với gradient của log-xác suất. | Đúng về trung bình nhưng rất nhiễu.
+TD error | | R2.4 | Phần bất ngờ sau một bước: thưởng nhận được cộng giá trị kế tiếp (đã chiết khấu), trừ giá trị đã đoán. | Đoán 5, nhận 1 rồi tới chỗ trị giá 6, với $\gamma=1$: bất ngờ $+2$.
+GAE | Generalized Advantage Estimation | R10.2 | Cộng các TD error với trọng số giảm dần để ước lượng advantage. $\lambda$ đổi giữa ít nhiễu và ít lệch. | $\lambda=0$ chỉ nhìn một bước, $\lambda=1$ nhìn tới cuối.
+PPO | Proximal Policy Optimization | R4.3 | Policy gradient có phép cắt: khi xác suất đã đổi đủ xa so với lúc lấy mẫu thì thôi khuyến khích đi tiếp. | Với $\epsilon=0{,}2$, token được khen mà tỉ số đã vượt 1,2 thì không được đẩy thêm.
+TRPO | | R4.4 | Người anh của PPO: giới hạn mỗi lần cập nhật bằng một mức KL. | Chặt chẽ hơn, nhưng tính tốn hơn.
+Reward model | | HF2.1 | Mô hình học cách chấm điểm từ các cặp so sánh của con người. | Người chọn A hơn B, mô hình học cho A điểm cao hơn.
+Bradley–Terry | | HF2.1 | Mô hình xác suất: A thắng B với xác suất là sigmoid của hiệu hai điểm. | Hơn nhau $\ln3$ điểm thì thắng 75%.
+DPO | Direct Preference Optimization | DP1.1 | Học thẳng từ cặp "tốt hơn, kém hơn" mà không cần huấn luyện reward model riêng. | Loss giống một bài phân loại hai lớp.
+Best-of-N | | HF5 | Sinh $N$ câu, chấm điểm rồi giữ câu cao nhất. | Bộ chấm có lỗi thì $N$ càng lớn, càng dễ chọn trúng lỗi.
+Verifier | bộ chấm | VR2.1 | Chương trình hoặc mô hình cho biết câu trả lời đúng hay sai. | So đáp số, chạy bộ kiểm thử, hoặc kiểm tra chứng minh.
+pass@k | | C1.1 | Xác suất có ít nhất một câu đúng khi thử $k$ lần. | Mỗi lần đúng 20%, thử 5 lần độc lập được khoảng 67%.
+
+# Chưng cất
+Distillation | knowledge distillation; chưng cất | KD1.1 | Dạy mô hình trò bắt chước phân phối của mô hình thầy, thay vì chỉ học đáp án đúng. | Thầy cho "mèo" 0,7 và "hổ" 0,2: trò học được rằng hai thứ này gần nhau.
+Teacher | mô hình thầy | KD1.1 | Mô hình đưa ra phân phối để mô hình khác học theo. | Thường lớn hơn hoặc giỏi hơn ở một lĩnh vực.
+Student | mô hình trò | KD1.1 | Mô hình đang được dạy. | Trong OPD, student tự viết câu trả lời rồi mới được chấm.
+
+# Agent và diffusion
+Agent | | A5.1 | Mô hình lặp lại vòng: nghĩ, gọi công cụ, đọc kết quả, rồi nghĩ tiếp cho tới khi xong việc. | Tìm lỗi trong mã, sửa, chạy lại kiểm thử.
+Credit assignment | gán công; chia công | R1.7 | Tìm xem bước nào trong một chuỗi dài thật sự tạo ra kết quả cuối. | Thắng ván cờ sau 60 nước, nước nào quyết định?
+POMDP | | AG1 | Bài toán RL mà người chơi không thấy hết trạng thái, nên phải nhớ lịch sử. | Agent sửa mã chỉ thấy những file đã mở.
+Diffusion | mô hình khuếch tán | N4.1 | Học cách gỡ nhiễu từng chút một, nên có thể bắt đầu từ nhiễu thuần và đi tới một mẫu mới. | Ảnh rõ dần sau khoảng vài chục bước.
+Flow matching | | DF5.1 | Học một trường vận tốc nối nhiễu với dữ liệu, bằng cách hồi quy theo đường nối từng cặp. | Đường thẳng từ $x_0$ tới $x_1$ có vận tốc $x_1-x_0$.
+Classifier-free guidance | CFG | DF7.2 | Chạy mô hình có và không có câu lệnh, rồi đi xa hơn theo hướng chênh lệch. | Có nhiều quy ước hệ số; hãy xem số nào ứng với "không kéo thêm".
+Hàm score | score function | DF3 | Trong diffusion: gradient của log mật độ theo dữ liệu, chỉ hướng về nơi dữ liệu dày hơn. Trong RL: gradient của log-xác suất theo tham số. | Với Gaussian chuẩn, score theo dữ liệu tại $x$ là $-x$.
+
+# Đã có trong bảng cũ
+= On-Policy Distillation | OPD | 3.1
+= Multi-Teacher OPD | MOPD | 6.1
+= GRPO | | 2.1
+= Reverse KL | | 4.2
+= Forward KL | | 4.2
+= Policy | | 1.1
+= Logit | logits | 1.1
+= Advantage | | R2.3
+= IcePop | | 5
+= Train–inference gap | lệch train–inference | 5
+= SFT | Supervised Fine-Tuning | B4.2
+= RLHF | | B6
+= RLVR | | VR1.1
+= WAL | | 9
+= Straggler | | NE2
+= Dr. GRPO | | U1
+= Entropy collapse | sụp đổ entropy | U4
+= Reward hacking | | B6
+= Self-distillation | | 6
+= Oracle routing | | MR4
+= Capability retention | | MR8

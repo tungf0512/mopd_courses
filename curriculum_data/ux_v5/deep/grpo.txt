@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+2.4 :: Dành cho bạn đang cân nhắc có nên giữ critic hay không.
+2.6 :: Dành cho bạn muốn chấm từng bước, thay vì chỉ chấm đáp án cuối.
+2.9 :: Dành cho bạn sắp phải giải thích lựa chọn này với người khác.
+2.10 :: Dành cho bạn sắp đọc mã của verl hay một thư viện khác.
+2.11 :: Dành cho bạn thích nghe giảng bằng tiếng Anh.
+2.13 :: Dành cho bạn đang chọn thuật toán cho bài toán của mình.

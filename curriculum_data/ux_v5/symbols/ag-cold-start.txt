@@ -1,0 +1,8 @@
+$p$ :: Xác suất một câu trả lời đúng cho một đề. Giải 0 trên 100 chưa có nghĩa là $p=0$ :: AG4.1
+$G$ :: Số câu trả lời trong một nhóm của GRPO :: AG4.1
+$p^{G}$ :: Xác suất cả nhóm đều đúng: nhóm vô ích :: AG4.1
+$(1-p)^{G}$ :: Xác suất cả nhóm đều sai: nhóm vô ích :: AG4.1
+$1-p^{G}-(1-p)^{G}$ :: Tỉ lệ nhóm có tín hiệu, tức có cả câu đúng lẫn câu sai :: AG4.1
+$q$ :: Xác suất một lượt đúng, giả định các lượt độc lập. Khác $p$ của cả episode :: AG4.2
+$T$ :: Số lượt mà một episode cần :: AG4.2
+$q^T$ :: Xác suất cả $T$ lượt đều đúng, tức episode thành công :: AG4.2

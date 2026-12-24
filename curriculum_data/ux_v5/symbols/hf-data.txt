@@ -1,0 +1,11 @@
+$x$ :: Prompt mà hai câu trả lời cùng đáp lại :: HF1.2
+$C(4,2)$ :: Số cặp lấy ra được từ bốn câu, bằng 6 :: HF1.3
+$A\succ B$ :: Người chấm xếp $A$ trên $B$. Chưa có nghĩa là $A$ đúng :: HF1.4
+$r_A$ :: Điểm số mà mô hình một điểm sẽ gán cho câu $A$ :: HF1.4
+$z$ :: Nhãn người chấm đưa ra cho một cặp :: HF1.10
+$u$ :: Người chấm đang trả lời :: HF1.10
+$c$ :: Cách trình bày: thứ tự hiện, giao diện, hướng dẫn :: HF1.10
+$d(x)$ :: Phân phối của prompt được đem đi chấm. Ở bài HF2, $d$ lại là chênh lệch điểm :: HF1.10
+$g(y_A,y_B\mid x)$ :: Cách hai câu trả lời được sinh ra; đổi policy là đổi nó :: HF1.10
+$U$ :: Nhóm người chấm thích $A$ với xác suất $0{,}9$ trong ví dụ trộn nhóm :: HF1.11
+$V$ :: Nhóm người chấm thích $A$ với xác suất $0{,}2$. Ở đây $V$ không phải hàm giá trị :: HF1.11

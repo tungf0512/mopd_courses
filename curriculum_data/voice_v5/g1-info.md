@@ -231,52 +231,80 @@ Log-loss thấy được khác biệt ấy còn accuracy thì không. Nó chấm
 
 [[49 quiz]]
 .qs
-Q: Vì sao lượng thông tin được định nghĩa bằng logarit của xác suất?
-A) Vì logarit dễ tính đạo hàm nhất trong các hàm thông dụng
-*B) Vì xác suất của các sự kiện độc lập nhân với nhau, còn ta muốn độ bất ngờ cộng lại
-C) Vì logarit của một xác suất luôn là số dương
-D) Vì đó là quy ước Shannon chọn, dùng hàm khác cũng cho kết quả tương đương
-E: Ta đòi độ bất ngờ của các sự kiện độc lập phải cộng được. Hàm (đủ đều đặn) biến tích thành tổng chính là logarit.
+Q: Hai sự kiện độc lập có xác suất $\tfrac12$ và $\tfrac18$ cùng xảy ra. Tính bằng bit, độ bất ngờ tổng cộng là bao nhiêu?
+A) $3$ bit
+*B) $4$ bit
+C) $16$ bit
+D) $\tfrac58$ bit
+>A) Có lẽ bạn nhân $1$ bit với $3$ bit, hoặc chỉ tính sự kiện hiếm hơn. Xác suất mới nhân với nhau, còn độ bất ngờ thì cộng.
+>C) Số $16$ là nghịch đảo của xác suất chung $\tfrac1{16}$. Bạn còn thiếu bước lấy $\log_2$ để ra số bit.
+>D) Bạn cộng hai xác suất với nhau. Phải đổi từng cái sang bit trước, được $1$ và $3$, rồi mới cộng.
+E: Hai độ bất ngờ là $1$ và $3$ bit, cộng lại được $4$. Tính thẳng cũng ra vậy: xác suất chung là $\tfrac1{16}$ và $-\log_2\tfrac1{16}=4$. Đó là lý do chọn logarit: xác suất thì nhân, độ bất ngờ thì cộng. Ra $3$ là đã nhân hai độ bất ngờ với nhau.
+S: F2.3
 
-Q: Lấy mẫu token từ policy tại một tiền tố cố định để ước lượng KL. So với $k_1$, công thức $k_3$ có gì khác?
-A) Phương sai của nó luôn nhỏ hơn, với mọi cặp phân phối
-*B) Cả hai đúng về trung bình khi điều kiện thỏa mãn, nhưng $k_3$ không âm ở từng mẫu
-C) Nó tính được KL mà không cần lấy mẫu
-D) Nó luôn dương, còn $k_1$ luôn âm
-E: $k_3$ cộng thêm một lượng có trung bình bằng $0$ để từng mẫu không âm. Phương sai và gradient là hai tính chất khác; PG4 có ví dụ mà backward thẳng qua $k_3$ cho gradient khác gradient của reverse KL.
+Q: Hai phân phối $p$, $q$ cùng dương ở mọi token, và bạn lấy mẫu từ $p$ để ước lượng $D_{KL}(p\Vert q)$. So với $k_1$, công thức $k_3$ có gì khác?
+A) $k_3$ đúng về trung bình, còn $k_1$ thì bị lệch
+*B) $k_3$ không âm ở từng mẫu, còn $k_1$ có thể âm
+C) $k_3$ có trung bình lớn hơn, vì nó không bao giờ âm
+D) $k_3$ cho đúng gradient của KL khi gọi backward thẳng
+>A) Trung bình của $k_1$ theo $p$ chính là định nghĩa của KL, nên nó không lệch. Từng mẫu âm không có nghĩa là trung bình bị sai.
+>C) Lượng cộng thêm $q/p-1$ có lúc dương có lúc âm, và trung bình theo $p$ đúng bằng $0$. Vì vậy hai trung bình bằng nhau.
+>D) Đúng giá trị chưa kéo theo đúng gradient. Việc bốc token cũng phụ thuộc tham số, mà backward thẳng qua $k_3$ bỏ sót đường đó.
+E: $k_3$ cộng vào $k_1$ một lượng có trung bình bằng $0$, nên cả hai đều đúng về trung bình. Không âm ở từng mẫu không làm trung bình lớn lên, vì lượng cộng thêm ấy có lúc dương, có lúc âm. Gradient là chuyện khác: PG4 có ví dụ mà backward thẳng qua $k_3$ cho gradient sai.
+S: F2.7
 
-Q: Nhãn là một phân phối cố định. Giảm cross-entropy theo mô hình thì tương đương với việc gì?
-A) Tăng entropy của mô hình
-*B) Giảm KL từ nhãn tới mô hình
-C) Giảm phương sai của dự đoán
-D) Tăng reward kỳ vọng
-E: Cross-entropy bằng $H(\text{nhãn})$ cộng KL. Số hạng đầu không phụ thuộc mô hình nên chỉ còn KL. Nếu nhãn cũng được học, hoặc trọng số thay đổi, phải xét lại.
+Q: Teacher cố định $q=(\tfrac12,\tfrac12)$, student là $p_\theta$. Bạn đổi loss từ cross-entropy $H(q,p_\theta)$ sang $D_{KL}(q\Vert p_\theta)$. Điều gì thay đổi?
+A) Con số loss giữ nguyên, gradient thay đổi
+*B) Con số loss thay đổi, gradient giữ nguyên
+C) Cả con số loss lẫn gradient đều thay đổi
+D) Cả hai giữ nguyên, vì chúng là một đại lượng
+>A) Bạn đổi chỗ hai vế. Hai loss lệch nhau một hằng số $\ln2$, nên con số khác đi, còn đạo hàm của hằng số thì bằng $0$.
+>C) Con số đúng là đổi. Nhưng phần chênh $H(q)$ không chứa $\theta$ vì teacher cố định, nên nó không để lại gì trong gradient.
+>D) Chúng chỉ là một khi $H(q)=0$, tức teacher luôn chắc chắn vào một token. Teacher ở đây phân vân đều nên $H(q)=\ln2$.
+E: Hai loss hơn kém nhau đúng $H(q)=\ln2$. Số này không phụ thuộc $\theta$ nên biến mất khi lấy đạo hàm, nhưng vẫn nằm trong con số bạn đọc trên log. Nếu teacher cũng đang học, $H(q)$ thay đổi theo và phải xét lại.
+S: F2.11
 
-Q: Muốn $D_{KL}(\text{đích}\Vert\text{student})$ hữu hạn, cần điều gì ở những kết quả mà đích gán xác suất dương?
-A) Student phải gán xác suất $0$ ở đó
-*B) Student cũng phải gán xác suất dương ở đó
-C) Student phải luôn chọn kết quả có xác suất cao nhất của đích
-D) Không cần điều kiện nào
-E: Nếu mẫu số bằng $0$ ở nơi đích có xác suất dương, log-tỉ số vô hạn. Với tập kết quả hữu hạn, điều kiện này là đủ. Với tập vô hạn còn phải kiểm tra tổng có hội tụ không; IT4 có phản ví dụ.
+Q: Đích trên ba token là $p=(0{,}6;\,0{,}4;\,0)$. Student $q$ nào cho $D_{KL}(p\Vert q)$ hữu hạn?
+A) $(1;\,0;\,0)$
+*B) $(0{,}1;\,0{,}1;\,0{,}8)$
+C) $(0{,}6;\,0;\,0{,}4)$
+D) $(0;\,0{,}5;\,0{,}5)$
+>A) Student này chọn đúng token hay gặp nhất, nhưng cho token thứ hai xác suất $0$. Đích sinh ra nó $40\%$ số lần, nên KL vô hạn.
+>C) Khớp hoàn hảo ở token đầu không cứu được token thứ hai: đích cho $0{,}4$ mà student cho $0$. Một chỗ như vậy là đủ để KL vô hạn.
+>D) Token đầu là token đích hay sinh ra nhất, vậy mà student bảo nó không thể xảy ra. Số hạng $0{,}6\log(0{,}6/0)$ là vô hạn.
+E: Chỗ nào đích có xác suất dương thì student cũng phải có. ‹B› khớp rất tệ nhưng vẫn cho cả hai token đầu xác suất dương, nên KL hữu hạn, khoảng $1{,}63$ nat. Ba student kia đều cho $0$ ở một token mà đích có thể sinh ra. Đặt xác suất vào token thứ ba tuy phí nhưng không làm chiều KL này vô hạn.
+S: F2.1
 
-Q: Nói KL bất đối xứng nghĩa là gì?
-A) KL có thể nhận giá trị âm
-*B) Nói chung $D(p\Vert q)\ne D(q\Vert p)$
-C) KL chỉ đo được theo một chiều
-D) KL bằng hiệu của hai entropy
-E: Phân phối đứng trước là phân phối dùng để lấy trung bình, nên đổi chỗ thì giá trị và gradient thường đổi theo.
+Q: Đích có hai quả đồi tách xa nhau, còn student chỉ được phép là một quả đồi. Huấn luyện student bằng $D_{KL}(\text{student}\Vert\text{đích})$ thường cho kết quả nào?
+A) Nó trải rộng ra để phủ cả hai quả đồi
+*B) Nó ôm gọn một quả đồi và bỏ quả còn lại
+C) Nó thu hẹp lại ở thung lũng giữa hai quả đồi
+D) Nó giống hệt kết quả khi đổi chiều KL
+>A) Đó là hành vi khi đích đứng trước: bỏ sót quả nào là bị phạt quả đó. Ở đây student đứng trước, bỏ sót một quả không bị phạt nặng.
+>C) Thung lũng là nơi tệ nhất với chiều KL này. Đích ở đó gần bằng $0$ mà student lại dồn xác suất vào, nên tỉ số rất lớn.
+>D) Hai chiều chỉ gặp nhau khi student đủ linh hoạt để bằng đúng đích. Một quả đồi không thể thành hai, nên chiều KL quyết định nó hy sinh gì.
+E: Student đứng trước nên trung bình lấy theo student, và nó bị phạt nặng khi đặt xác suất vào nơi đích gần như bằng $0$. Thung lũng chính là nơi như thế, nên nó né đi và ôm lấy một quả. Trải rộng để phủ cả hai là hành vi của chiều ngược lại, khi đích đứng trước.
+S: F2.2
 
 Q: Đồng xu thật có xác suất ngửa $0{,}7$, mô hình chỉ được chọn $q\in[0;\,0{,}6]$. Với dữ liệu vô hạn, $q$ tốt nhất theo NLL là bao nhiêu?
 A) $0{,}7$
-B) $0{,}5$
+B) $0{,}42$
 *C) $0{,}6$
-D) Không tồn tại
-E: Đạo hàm $(q-0{,}7)/(q(1-q))$ âm trên cả đoạn, nên loss giảm đều cho tới biên $0{,}6$. Giá trị $0{,}7$ nằm ngoài khả năng của mô hình.
+D) $0{,}3$
+>A) Đây là sự thật, nhưng mô hình không được phép chọn nó: trần là $0{,}6$. Dữ liệu vô hạn cũng không nới được trần.
+>B) Bạn nhân $0{,}7$ với $0{,}6$. Hai số ấy không phải hai xác suất nối tiếp nhau: một là nguồn thật, một là giới hạn của mô hình.
+>D) Số $0{,}3$ là xác suất sấp. Đặt $q=0{,}3$ thì mặt ngửa, vốn hay ra nhất, bị coi là hiếm và loss tăng lên.
+E: Đạo hàm $(q-0{,}7)/(q(1-q))$ âm với mọi $q$ dưới $0{,}6$, nên tăng $q$ luôn làm loss giảm cho tới khi đụng trần. Giá trị $0{,}7$ là sự thật, nhưng nằm ngoài những gì mô hình diễn đạt được. Thêm dữ liệu không chữa được chuyện này.
+S: F2.12
 
-Q: Hai mô hình có cùng accuracy trên cùng tập câu hỏi. Log-loss của chúng có bằng nhau không?
-A) Có, vì chúng chọn cùng đáp án
-B) Có, chỉ cần nhãn giống nhau
-C) Có, nếu cả hai dùng softmax
-*D) Không chắc, vì còn tùy xác suất mỗi mô hình gán cho đáp án thật
-E: Accuracy chỉ hỏi lựa chọn cao nhất có đúng không. Log-loss hỏi thêm mô hình tin vào đáp án thật bao nhiêu.
+Q: Hai mô hình phân loại hai lớp cùng đúng $90\%$ trên một bộ câu hỏi. Câu nào mô hình thứ nhất cũng nói chắc $99{,}9\%$, còn mô hình thứ hai nói $90\%$. So log-loss của chúng thì sao?
+A) Bằng nhau, vì accuracy của hai bên bằng nhau
+B) Mô hình một thấp hơn, vì nó tự tin hơn khi đúng
+C) Không so được, vì thiếu entropy của nhãn thật
+*D) Mô hình một cao hơn, vì nó sai mà quá tự tin
+>A) Accuracy chỉ đếm đúng hay sai. Log-loss còn nhìn xác suất đã đặt vào nhãn thật, và ở những câu sai hai mô hình đặt rất khác nhau.
+>B) Ở câu đúng, tự tin hơn chỉ lợi khoảng $0{,}1$ nat. Ở câu sai, nó mất thêm khoảng $4{,}6$ nat, và cứ mười câu lại có một câu như vậy.
+>C) Hai mô hình được chấm trên cùng bộ câu hỏi, nên phần entropy của nhãn giống nhau ở cả hai bên. So trực tiếp hai con số là được.
+E: Mô hình một được khoảng $0{,}69$ nat, mô hình hai khoảng $0{,}33$. Ở những câu đúng, tự tin hơn chỉ lợi khoảng $0{,}1$ nat mỗi câu. Ở mỗi câu sai, nó trả $\ln1000\approx6{,}9$ nat so với $\ln10\approx2{,}3$, nên tính chung vẫn thua.
+S: F2.13
 [[/]]

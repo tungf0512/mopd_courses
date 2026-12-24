@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+A4.6 :: Dành cho bạn muốn tự tính lại con số 3,06 bằng giấy bút và biết nó nói được tới đâu.
+A4.7 :: Dành cho bạn muốn đo công của một bước bằng cách thay nó rồi viết tiếp.
+A4.8 :: Dành cho bạn huấn luyện với rollout dài, có lúc phải ngắt giữa chừng.

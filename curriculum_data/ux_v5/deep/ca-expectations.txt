@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+CA3.3 :: Dành cho bạn muốn biết khi nào được đưa đạo hàm vào trong tích phân, và nó hỏng ra sao.

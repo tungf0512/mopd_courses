@@ -1,0 +1,146 @@
+# Bài chẩn đoán đầu vào: mỗi nhóm hai câu. Đúng cả hai thì trang đề nghị bỏ qua các bài của nhóm.
+# "@ id | tên nhóm | các bài được bỏ qua". Câu hỏi viết như trong voice_v5.
+
+@ toan | toán nền | B1 B7
+
+Q: Hình chiếu của $b=(2,0)$ lên đường thẳng đi qua gốc theo hướng $a=(1,2)$ là điểm nào?
+A) $(1;\,0)$
+*B) $(0{,}4;\,0{,}8)$
+C) $(2;\,4)$
+D) $(0{,}8;\,0{,}4)$
+>A) Hình chiếu phải nằm trên đường thẳng của $a$, tức là một bội của $(1,2)$. Điểm $(1;\,0)$ lại nằm trên hướng của $b$.
+>C) Bạn đã nhân $a$ với $a\cdot b=2$ mà quên chia cho $a\cdot a=5$.
+>D) Bạn có đúng hệ số $0{,}4$ nhưng đảo hai tọa độ của $a$. Tọa độ sau phải gấp đôi tọa độ đầu.
+E: Hệ số chiếu là $\frac{a\cdot b}{a\cdot a}=\frac25$, nên hình chiếu là $0{,}4\cdot(1,2)=(0{,}4;\,0{,}8)$. Quên chia cho $a\cdot a$ thì ra $(2;\,4)$.
+S: B1.7
+
+Q: $L=(wx-y)^2$ với $w=2$, $x=3$, $y=5$. $\frac{\partial L}{\partial w}$ bằng bao nhiêu?
+A) $2$
+B) $3$
+*C) $6$
+D) $1$
+>A) Bạn mới lấy đạo hàm của phép bình phương, $2(wx-y)=2$. Còn phải nhân với đạo hàm của $wx-y$ theo $w$, tức là $x=3$.
+>B) Bạn mới có $(wx-y)x=3$. Đạo hàm của phép bình phương còn cho thêm thừa số 2.
+>D) 1 là giá trị của $wx-y$, và cũng là giá trị của $L$. Đề hỏi $L$ đổi nhanh thế nào khi $w$ đổi.
+E: $wx-y=1$. Theo quy tắc chuỗi, đạo hàm là $2(wx-y)x=2\cdot1\cdot3=6$. Quên nhân $x$ thì ra 2.
+S: B7.3
+
+@ xac-suat | xác suất | F1
+
+Q: Muốn sai số của một ước lượng Monte Carlo giảm còn một nửa thì cần bao nhiêu mẫu?
+A) Gấp hai lần
+*B) Gấp bốn lần
+C) Gấp tám lần
+D) Gấp $\sqrt2$ lần
+>A) Gấp đôi số mẫu chỉ chia sai số cho $\sqrt2\approx1{,}41$. Muốn chia cho 2 thì cần nhiều hơn thế.
+>C) Gấp tám số mẫu chia sai số cho $\sqrt8\approx2{,}83$, nhiều hơn mức đề cần.
+>D) Bạn đã lấy căn theo chiều ngược. Muốn $\sqrt n$ gấp đôi thì phải bình phương số 2, không phải lấy căn của nó.
+E: Sai số chuẩn là $\sigma/\sqrt n$. Muốn chia đôi thì $\sqrt n$ phải gấp đôi, tức $n$ gấp bốn.
+S: F1.1
+
+Q: Mẫu được lấy từ $q$, còn bạn cần trung bình theo $p$. Mỗi mẫu phải nhân với trọng số nào?
+*A) $p(x)/q(x)$
+B) $q(x)/p(x)$
+C) $p(x)\,q(x)$
+D) $p(x)-q(x)$
+>B) Bạn đã lật ngược tỉ số. Điểm mà $q$ rút quá thường xuyên phải được đếm nhẹ đi, nên $q(x)$ nằm ở mẫu.
+>C) Việc rút mẫu đã đưa $q(x)$ vào trung bình một lần rồi. Trọng số phải khử nó đi, không nhân thêm lần nữa.
+>D) Khi $p=q$, mỗi mẫu phải được đếm đúng một lần, tức trọng số bằng 1. Hiệu hai xác suất lại cho 0.
+E: Nhân $p/q$ thì $\sum_x q(x)\frac{p(x)}{q(x)}f(x)=\sum_x p(x)f(x)$. Đây là importance sampling, nền của tỉ số trong PPO.
+S: F1.6
+
+@ thong-tin | lý thuyết thông tin | F2
+
+Q: Mô hình cho token đúng xác suất $0{,}25$. Cross-entropy tại vị trí đó là bao nhiêu nat?
+A) $0{,}75$
+B) $0{,}25$
+C) $2$
+*D) $1{,}386$
+>A) Bạn đã lấy $1-p$. Cross-entropy dùng log của xác suất: $-\ln0{,}25$.
+>B) $0{,}25$ là xác suất của token đúng, chưa phải loss. Bạn còn phải lấy $-\ln$ của nó.
+>C) Bạn đã dùng log cơ số 2, nên 2 là số bit. Đề hỏi nat, tức là log tự nhiên.
+E: $-\ln0{,}25=2\ln2\approx1{,}386$ nat. Con số 2 là cùng đại lượng đo bằng bit.
+S: F2.8
+
+Q: $P=(0{,}5;\,0{,}5)$ và $Q=(1;\,0)$. Nhận xét nào đúng?
+A) Cả hai chiều KL đều hữu hạn và bằng nhau
+B) $\mathrm{KL}(P\,\|\,Q)$ hữu hạn, chiều kia vô hạn
+*C) $\mathrm{KL}(P\,\|\,Q)$ vô hạn, chiều kia hữu hạn
+D) Cả hai chiều KL đều vô hạn vì có xác suất 0
+>A) Hai chiều KL nói chung khác nhau. Ở đây $Q$ cho xác suất 0 ở nơi $P$ cho $0{,}5$, nên có một chiều không thể hữu hạn.
+>B) Bạn đã đảo hai chiều. $\mathrm{KL}(P\,\|\,Q)$ lấy trung bình theo $P$, nên nó gặp kết quả thứ hai và phải chia cho xác suất 0 của $Q$.
+>D) Xác suất 0 chỉ gây vô hạn khi phân phối lấy trung bình có thể rơi vào đó. $Q$ không bao giờ ra kết quả thứ hai, nên chiều kia hữu hạn.
+E: $P$ có thể ra kết quả thứ hai mà $Q$ cho xác suất 0, nên $\mathrm{KL}(P\|Q)$ vô hạn. Chiều ngược lại lấy trung bình theo $Q$, chỉ gặp kết quả thứ nhất, và bằng $\ln2$.
+S: F2.6
+
+@ hoc-sau | huấn luyện mạng nơ-ron | F4 F5 P1 P2 N1 N2
+
+Q: Trong PyTorch, bạn quên gọi `optimizer.zero_grad()` giữa các bước. Chuyện gì xảy ra?
+A) Tham số không được cập nhật nữa
+B) Trọng số bị đặt lại về giá trị 0
+C) Gradient chỉ tính cho lớp cuối cùng
+*D) Gradient bước mới cộng dồn vào bước cũ
+>A) `optimizer.step()` vẫn chạy và vẫn đổi tham số. Cái sai là gradient nó dùng đã lẫn các bước trước.
+>B) `zero_grad()` chỉ xóa gradient, không đụng tới trọng số. Gọi hay quên thì trọng số cũng không bị đặt lại.
+>C) `backward()` vẫn tính gradient cho mọi lớp như thường. Vấn đề là kết quả mới bị cộng vào `.grad` cũ.
+E: `backward()` cộng gradient vào `.grad` chứ không ghi đè. Đôi khi người ta cố ý làm vậy để gộp nhiều batch nhỏ, nhưng quên thì mỗi bước đi theo tổng của mọi bước trước.
+S: P2.4
+
+Q: Điều nào phân biệt AdamW với Adam có thêm phạt L2?
+A) AdamW bỏ hẳn trung bình trượt bậc một
+*B) Weight decay không bị chia theo gradient
+C) Learning rate giống nhau ở mọi tham số
+D) AdamW tính gradient trên toàn bộ dữ liệu
+>A) AdamW vẫn giữ cả hai trung bình trượt của Adam. Chỗ khác nhau nằm ở cách co trọng số.
+>C) AdamW vẫn chỉnh bước đi riêng cho từng tham số như Adam. Chỉ phần co trọng số được tách khỏi phép chia ấy.
+>D) Cả hai đều dùng gradient của từng batch nhỏ. Tính trên toàn bộ dữ liệu là gradient descent đầy đủ.
+E: Phạt L2 đưa vào gradient thì bị chia cho căn của trung bình bình phương gradient, nên tham số có gradient lớn được co lại ít hơn. AdamW trừ thẳng phần co khỏi tham số, tách khỏi phép chia ấy.
+S: F4.5
+
+@ transformer | Transformer | B2 F6 F7 F8
+
+Q: Đầu vào có shape $[B,T,D]$, attention có $H$ head. Bảng điểm giữa query và key có shape nào?
+A) $[B,T,D,D]$
+B) $[B,H,D,D]$
+*C) $[B,H,T,T]$
+D) $[B,T,T,D]$
+>A) Trục $D$ đã bị cộng hết trong tích vô hướng, nên không thể còn trong bảng điểm. Bạn cũng thiếu trục $H$ cho từng head.
+>B) Bạn có đúng trục head, nhưng attention so token với token, không so chiều với chiều. Hai trục cuối phải dài $T$.
+>D) Bạn có đúng bảng $T\times T$, nhưng tích vô hướng đã cộng hết trục $D$. Thứ còn thiếu là trục $H$ cho từng head.
+E: Mỗi head so mọi vị trí query với mọi vị trí key, nên có một bảng $T\times T$ cho từng head và từng câu. Causal mask được áp lên hai chiều $T$ này.
+S: F6.8
+
+Q: Khi sinh chữ, KV cache giúp tránh việc gì?
+*A) Tính lại key và value của các token cũ
+B) Tính softmax trên toàn bộ từ điển
+C) Lưu key và value của các token cũ
+D) Tính query cho token vừa được sinh
+>B) Token mới vẫn cần softmax trên từ điển để được chọn. Cache chỉ lo phần attention với các token cũ.
+>C) Ngược lại: cache chính là chỗ lưu key và value cũ. Nó tốn thêm bộ nhớ để khỏi phải tính lại chúng.
+>D) Token vừa sinh chưa từng được xử lý, nên vẫn phải tính query của nó để so với các key đã lưu.
+E: Token cũ không đổi nên key và value của nó cũng không đổi, ta lưu lại để dùng. Token mới vẫn cần query riêng, và vẫn cần softmax trên từ điển để chọn chữ tiếp theo.
+S: F6.5
+
+@ rl | học tăng cường | R1 R2 R3 R4
+
+Q: Advantage của một hành động bằng $-2$ nghĩa là gì?
+A) Hành động đó nhận phần thưởng bằng $-2$
+*B) Nó kém hơn mức trung bình tại đó 2 đơn vị
+C) Trạng thái hiện tại có giá trị bằng $-2$
+D) Policy chọn hành động đó ít hơn 2 lần
+>A) Phần thưởng và advantage là hai thứ khác nhau. Hành động này có thể nhận phần thưởng dương mà vẫn kém mức trung bình.
+>C) Giá trị của trạng thái là $V(s)$. Advantage là hiệu $Q(s,a)-V(s)$, nên riêng số $-2$ không cho biết $V(s)$ bằng bao nhiêu.
+>D) Advantage so kết quả kỳ vọng, không so xác suất chọn. Policy vẫn có thể đang chọn hành động kém này rất thường xuyên.
+E: $A(s,a)=Q(s,a)-V(s)$: so với cách đi thông thường của policy tại trạng thái ấy. Phần thưởng vẫn có thể dương, chỉ là các lựa chọn khác tốt hơn.
+S: R2.3
+
+Q: PPO, $\epsilon=0{,}2$. Một token có advantage âm và tỉ số $1{,}3$. Loss còn đẩy token này không?
+A) Không, vì tỉ số đã ra ngoài khoảng cho phép
+B) Không, vì advantage âm luôn bị phép cắt bỏ
+C) Có, nó tiếp tục được đẩy cho tỉ số tăng lên
+*D) Có, nó vẫn bị kéo cho tỉ số giảm xuống
+>A) Ra ngoài khoảng chưa đủ để gradient tắt. Phép $\min$ chọn nhánh $-1{,}3$ chưa bị cắt, nên lực đẩy vẫn còn.
+>B) Với advantage âm, phép cắt chỉ chặn khi tỉ số đã xuống dưới $0{,}8$. Ở đây tỉ số là $1{,}3$ nên chưa bị chặn.
+>C) Đúng là còn lực đẩy, nhưng ngược chiều. Advantage âm nghĩa là token bị chê, nên xác suất phải giảm.
+E: Lấy số nhỏ hơn giữa $-1{,}3$ và $-1{,}2$ là $-1{,}3$, nhánh chưa bị cắt, nên gradient còn nguyên và kéo xác suất xuống. Phép cắt chỉ chặn khi token đã đi đủ xa theo hướng được khuyến khích.
+S: R4.5

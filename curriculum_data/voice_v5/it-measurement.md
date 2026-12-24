@@ -164,5 +164,5 @@ A) Luôn âm, vì mô hình học thêm thì chắc chắn hơn
 B) $-\eta\operatorname{Cov}(\log p,A)$ với mọi optimizer
 *C) $-\operatorname{Cov}_p(\log p,\Delta z)$
 D) Luôn bằng $0$ ở bậc nhất
-E: Dấu tùy việc ta đẩy token đang phổ biến hay token đang hiếm. Lựa chọn B chỉ đúng khi bước cập nhật thật sự dịch logit đi $\eta A$.
+E: Dấu tùy việc ta đẩy token đang phổ biến hay token đang hiếm. Lựa chọn ‹B› chỉ đúng khi bước cập nhật thật sự dịch logit đi $\eta A$.
 [[/]]

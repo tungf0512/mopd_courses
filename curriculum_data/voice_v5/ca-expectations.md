@@ -116,38 +116,58 @@ Vậy sao RL cho mô hình ngôn ngữ vẫn dùng score function? Vì token là
 
 [[34 quiz]]
 .qs
-Q: $X\sim\text{Bernoulli}(p)$ với $p=\sigma(\theta)$ và $f=\theta X$. Đạo hàm của $\mathbb E[f]$ theo $\theta$ là gì?
-A) Chỉ $p$
-B) Chỉ $\theta p(1-p)$
-*C) $p+\theta p(1-p)$
-D) 0
-E: $\theta$ có mặt cả trong hàm lẫn trong phân phối. A chỉ đếm đường qua hàm, B chỉ đếm đường qua phân phối.
+Q: $X\sim\text{Bernoulli}(p)$ với $p=\sigma(\theta)$ và $f_\theta(X)=\theta X$. Tại $\theta=1$ thì $p\approx0{,}731$. Đạo hàm của $\mathbb E[f_\theta(X)]$ theo $\theta$ là bao nhiêu?
+A) $0{,}731$
+B) $0{,}197$
+*C) $0{,}928$
+D) $0{,}534$
+>A) Bạn chỉ đếm đường qua hàm, $\mathbb E[X]=p$. Khi $\theta$ tăng thì $p$ cũng tăng, nên phân phối của $X$ đổi theo.
+>B) Bạn chỉ đếm đường qua phân phối, $\theta p(1-p)$. Còn thiếu phần $\mathbb E[X]=p$ do hàm $\theta X$ đổi trực tiếp.
+>D) Bạn đã trừ phần qua phân phối thay vì cộng. Score của Bernoulli là $X-p$, và $\mathbb E[\theta X(X-p)]=\theta p(1-p)$ dương.
+E: $J=\theta p$, nên $J'=p+\theta p(1-p)\approx0{,}731+0{,}197=0{,}928$. $\theta$ có mặt cả trong hàm lẫn trong phân phối, và bỏ một đường là trả lời một câu hỏi khác.
+S: CA3.2
 
-Q: $X$ phân phối đều trên $(0,\theta)$. Trong đạo hàm của $\mathbb E[X]$, phần bên trong và phần biên lần lượt bằng bao nhiêu?
+Q: $X$ phân phối đều trên $(0,\theta)$. Trong đạo hàm của $\mathbb E[X]$ theo quy tắc Leibniz, phần bên trong và phần biên lần lượt bằng bao nhiêu?
 A) $1/2$ và $0$
 B) $0$ và $1/2$
 C) $-1/2$ và $0$
-*D) $-1/2$ và $+1$
-E: Cộng lại được $+1/2$, đúng bằng đạo hàm của $\theta/2$. Chỉ dùng score ở bên trong thì ra $-1/2$, sai cả dấu.
+*D) $-1/2$ và $1$
+>A) Bạn đã lấy cả đáp án $1/2$ làm phần bên trong. Đạo hàm của $x/\theta$ theo $\theta$ là $-x/\theta^2$, tích phân ra $-1/2$.
+>B) Hàm dưới dấu tích phân là $x/\theta$, có chứa $\theta$ qua mật độ $1/\theta$, nên phần bên trong không bằng 0.
+>C) Bạn quên phần biên. Biên phải $b(\theta)=\theta$ chạy với tốc độ 1 và mang theo giá trị hàm $h(\theta,\theta)=1$.
+E: Phần bên trong là $\int_0^\theta -x/\theta^2\,dx=-1/2$. Phần biên là $h(\theta,\theta)\cdot b'(\theta)=1\cdot1$. Cộng lại được $1/2$, đúng bằng đạo hàm của $\theta/2$; bỏ phần biên thì sai cả dấu.
+S: CA3.4
 
-Q: $X=1$ nếu $U<p$, ngược lại $X=0$. Giữ $U$ cố định thì đạo hàm theo $p$ hầu như luôn bằng 0. Vậy đạo hàm của $\mathbb E[X]$ có bằng 0 không?
-*A) Không, vì ngưỡng di chuyển nên không được đổi chỗ đạo hàm với kỳ vọng
-B) Có, vì autograd cũng trả về 0
-C) Có, nếu cố định seed
-D) Đạo hàm ấy không tồn tại
-E: $\mathbb E[X]=p$ nên đạo hàm bằng 1. Toàn bộ thay đổi nằm ở những $U$ mà ngưỡng $p$ vừa quét qua.
+Q: $X=1$ nếu $U<p$, ngược lại $X=0$, với $U$ đều trên $(0,1)$. Giữ $U$ cố định thì đạo hàm của $X$ theo $p$ hầu như luôn bằng 0. Vậy đạo hàm của $\mathbb E[X]$ theo $p$ có bằng 0 không?
+*A) Không, vì ngưỡng di chuyển theo $p$ và quét qua các mẫu
+B) Có, vì autograd cũng trả về 0 ở từng mẫu như vậy
+C) Có, nếu ta cố định seed cho mọi lần rút $U$
+D) Không tồn tại, vì $X$ nhảy bậc khi $U$ chạm $p$
+>B) Autograd chỉ đi theo đường qua mẫu với $U$ cố định. Nó bỏ sót những $U$ mà ngưỡng vừa quét qua, nơi $X$ đổi từ 0 sang 1.
+>C) Cố định seed chính là giữ $U$ cố định, tức đúng phép tính đang bỏ sót phần thay đổi ở ngưỡng.
+>D) Từng mẫu nhảy bậc, nhưng trung bình $\mathbb E[X]=p$ thì trơn theo $p$, nên đạo hàm tồn tại và bằng 1.
+E: $\mathbb E[X]=p$ nên đạo hàm bằng 1. Toàn bộ thay đổi nằm ở những $U$ mà ngưỡng $p$ vừa quét qua, một cái biên di động. Score function vẫn cho đạo hàm đúng, còn đường đi qua mẫu thì bị chặn.
+S: CA3.6
 
-Q: Gradient đi qua mẫu có luôn ít nhiễu hơn score function không?
-A) Có, trong mọi trường hợp
-*B) Không, còn tùy hàm, phân phối, cách tham số hóa và baseline
-C) Chỉ tùy vào số mẫu
-D) Hai cách luôn có phương sai bằng nhau
-E: Trong các ví dụ của bài, pathwise có lợi thế, nhưng không có định lý nào bảo đảm điều đó cho mọi hàm.
+Q: Đọc xong CA3.8, một bạn kết luận: "Gradient đi qua mẫu lúc nào cũng ít nhiễu hơn score function." Bạn đáp thế nào?
+A) Đúng, vì nó dùng thêm thông tin về độ dốc của hàm
+*B) Chưa chắc, còn tùy hàm, phân phối và cách tham số hóa
+C) Đúng, miễn là hai cách dùng cùng một số mẫu như nhau
+D) Sai, vì chỉ cần thêm baseline là score function thắng
+>A) Thông tin về độ dốc giúp trong ví dụ $x^2$, nhưng đó là một ví dụ. Bài không đưa ra định lý nào cho mọi hàm.
+>C) Cùng số mẫu thì so sánh mới công bằng, nhưng bên nào nhiễu hơn vẫn tùy hàm và phân phối, không tùy số mẫu.
+>D) Baseline hợp lệ giữ đúng trung bình, còn phương sai có thể giảm hoặc tăng. Ở CA3.8, có baseline rồi score function vẫn nhiễu gấp $4{,}5$ lần.
+E: Trong các ví dụ của bài, pathwise có lợi thế, nhưng không có định lý nào bảo đảm điều đó cho mọi hàm. Bên nào ít nhiễu hơn tùy vào hàm, phân phối, cách tham số hóa và baseline, nên phải tính lại cho từng bài toán.
+S: CA3.6
 
 Q: Pathwise có phương sai 4, score function có phương sai 30. Để có cùng sai số chuẩn, score function cần số mẫu gấp mấy lần?
 A) $2{,}7$
 B) $4{,}5$
 *C) $7{,}5$
 D) $30$
-E: Phương sai của trung bình bằng phương sai một mẫu chia cho số mẫu, nên tỉ lệ là $30/4=7{,}5$. Số $2{,}7$ là căn bậc hai của nó, tức tỉ lệ sai số khi hai bên dùng cùng số mẫu.
+>A) Đó là $\sqrt{7{,}5}$, tỉ lệ giữa hai sai số chuẩn khi hai bên dùng cùng số mẫu. Đề hỏi tỉ lệ số mẫu.
+>B) $4{,}5$ là $18/4$, dùng phương sai của score function đã trừ baseline. Đề so với score function không có baseline, phương sai 30.
+>D) Bạn đã lấy thẳng phương sai 30, quên rằng pathwise cũng có phương sai 4. Tỉ lệ số mẫu là tỉ lệ của hai phương sai.
+E: Phương sai của trung bình bằng phương sai một mẫu chia cho số mẫu, nên tỉ lệ cần là $30/4=7{,}5$. Số $2{,}7$ là căn bậc hai của nó, tức tỉ lệ sai số chuẩn khi hai bên dùng cùng số mẫu.
+S: CA3.8
 [[/]]

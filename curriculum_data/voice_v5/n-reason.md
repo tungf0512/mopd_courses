@@ -141,24 +141,36 @@ Con số đẹp ấy dựa trên việc biết trước câu nào khó. Ngoài �
 
 [[29 quiz]]
 .qs
-Q: Trọng số không đổi, vậy vì sao chain-of-thought vẫn giúp mô hình giải đúng hơn?
-A) Vì prompt dài hơn làm mô hình tập trung vào câu hỏi hơn
-*B) Vì mô hình được thêm bước tính, và ghi lại kết quả trung gian để đọc lại
-C) Vì mỗi lần sinh token, mô hình tự cập nhật một chút trọng số
-D) Vì lời giải từng bước tốn ít token hơn đáp án trực tiếp
-E: Mỗi token là một lần chạy qua mạng, và những gì đã viết nằm trong ngữ cảnh như giấy nháp. Cái giá là tốn nhiều token hơn.
+Q: Không một trọng số nào thay đổi, vậy vì sao chain-of-thought vẫn giúp mô hình giải đúng hơn?
+A) Câu hướng dẫn bổ sung những dữ kiện mà đề bài còn thiếu
+*B) Mô hình có thêm lượt tính và chỗ ghi kết quả trung gian
+C) Mô hình thử nhiều lời giải rồi giữ lại đáp án hay gặp nhất
+D) Viết từng bước làm giảm số lượt phải chạy qua mạng
+>A) Câu "hãy nghĩ từng bước" không chứa dữ kiện nào về bài toán. Mọi con số cần dùng vẫn chỉ nằm trong đề.
+>C) Đây là self-consistency, cần nhiều lời giải cho cùng một câu hỏi. Chain-of-thought giúp được ngay trong một lời giải duy nhất.
+>D) Ngược chiều rồi: mỗi token viết ra là một lượt chạy qua mạng. Viết dài làm số lượt tăng, và phần tính thêm ấy mới giúp mô hình.
+E: Mỗi token là một lần chạy qua mạng, và những gì đã viết nằm trong ngữ cảnh như giấy nháp. Vì vậy số lượt chạy tăng lên, đó cũng là cái giá phải trả. Thử nhiều lời giải rồi đếm đáp án là self-consistency, một cách khác.
+S: N6.1
 
-Q: Self-consistency chọn đáp án bằng cách nào?
-A) Lấy lời giải có xác suất cao nhất khi giải mã greedy
-*B) Sinh nhiều lời giải rồi lấy đáp án cuối có nhiều phiếu nhất
-C) Lấy lời giải dài nhất, vì được tính toán nhiều nhất
-D) Nhờ một mô hình lớn hơn chấm từng lời giải
-E: Chỉ đáp án cuối được đếm phiếu, trọng số không đổi. Cách này giúp được bao nhiêu tùy vào phân bố đáp án: nếu một đáp án sai hay gặp nhất, bỏ phiếu sẽ chọn đúng đáp án sai ấy.
+Q: Ở mỗi lần thử độc lập, mô hình ra đáp án đúng với xác suất 40%, ra cùng một đáp án sai quen thuộc với xác suất 45%, còn lại rải rác. Tăng từ 1 lên 200 lần thử rồi bỏ phiếu, khả năng chọn được đáp án đúng thay đổi thế nào?
+A) Tăng lên, vì càng thử nhiều càng dễ gặp đáp án đúng
+*B) Giảm đi, vì đáp án sai quen thuộc thường dẫn phiếu
+C) Tăng lên, vì các lỗi sai rải rác tự triệt tiêu nhau
+D) Giữ quanh 40%, vì trọng số của mô hình không đổi
+>A) Bạn đang nghĩ tới pass@k, chỉ cần đáp án đúng xuất hiện. Bỏ phiếu lại đòi nó phải nhiều phiếu nhất, mà 40% thua 45%.
+>C) Lỗi rải rác thì đúng là không gom được phiếu. Ở đây lại có một lỗi chiếm 45%, và nó dồn phiếu còn nhanh hơn đáp án đúng.
+>D) 40% là khả năng đúng của một lần thử. Sau khi bỏ phiếu, kết quả còn tùy đáp án nào dẫn đầu, nên nó đổi dù trọng số đứng yên.
+E: Self-consistency lấy đáp án cuối có nhiều phiếu nhất, mà ở đây đáp án hay gặp nhất lại là đáp án sai. Càng nhiều phiếu, thứ tự 45% trên 40% càng hiện rõ. Thử nhiều đúng là dễ gặp đáp án đúng hơn, nhưng gặp chưa phải là chọn được.
+S: N6.2
 
-Q: Budget forcing trong s1 làm gì?
-A) Giới hạn số ví dụ dùng để huấn luyện
-*B) Chèn "Wait" để mô hình nghĩ tiếp, hoặc chặn lại để nó dừng
-C) Phạt lời giải dài trong hàm phần thưởng
-D) Cắt bớt các bước sai trong dữ liệu SFT
-E: Nó điều khiển độ dài suy nghĩ ngay lúc trả lời, không cần huấn luyện lại. Nghĩ dài hơn cũng không phải lần nào cũng đúng hơn.
+Q: Trong s1, *budget forcing* là việc nào?
+A) Chọn lọc dữ liệu SFT cho vừa khoảng 1.000 ví dụ
+*B) Chèn "Wait" để nghĩ tiếp, hoặc chặn lại để dừng
+C) Trừ điểm lời giải dài trong phần thưởng của RL
+D) Sinh nhiều lời giải ngắn tới khi hết số token cho phép
+>A) Bộ 1.000 ví dụ đúng là của s1, nhưng nó thuộc phần huấn luyện SFT. Chữ "budget" ở đây nói về lượng suy nghĩ lúc trả lời.
+>C) s1 không dùng RL, chỉ có SFT rồi can thiệp lúc sinh chữ. Trừ điểm lời giải dài là một cách khác, làm trong lúc huấn luyện.
+>D) Nhiều lời giải ngắn là hướng song song. Budget forcing đi hướng tuần tự: kéo dài hoặc cắt ngắn một lời giải duy nhất.
+E: Nó điều khiển độ dài suy nghĩ ngay lúc trả lời, trong một lời giải duy nhất, không cần huấn luyện lại. Bộ khoảng 1.000 ví dụ cũng thuộc s1, nhưng đó là phần dữ liệu SFT. Nghĩ dài hơn cũng không phải lần nào cũng đúng hơn.
+S: N6.3
 [[/]]

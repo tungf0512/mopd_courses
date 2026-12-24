@@ -1,0 +1,10 @@
+$r_\phi(x,y)$ :: Điểm reward model cho câu $y$ của prompt $x$. Không phải phần trăm đúng :: HF2.1
+$d$ :: Chênh lệch điểm $r_A-r_B$. Mọi xác suất trong bài chỉ phụ thuộc vào nó :: HF2.1
+$\sigma(d)$ :: Xác suất mô hình đoán $A$ được chọn hơn $B$ :: HF2.1
+$z$ :: Nhãn của cặp: 1 khi $A$ thắng, 0 khi $B$ thắng, hoặc một tỉ lệ ở giữa :: HF2.1
+$p$ :: Xác suất dự đoán $\sigma(d)$. Riêng ở HF2.10, $p$ là sở thích thật trước khi nhãn bị lật :: HF2.2
+$a$ :: Số dương nhân vào mọi điểm: thứ tự giữ nguyên, xác suất thì đổi :: HF2.4
+$\beta$ :: Hệ số của số hạng KL khi tối ưu policy. Đổi thang điểm là đổi thế cân bằng với nó :: HF2.4
+$c_1,c_2$ :: Hai số cộng tùy ý vào hai nhóm câu chưa được so với nhau; loss không đổi :: HF2.9
+$\varepsilon$ :: Xác suất một nhãn bị bấm nhầm, giả định độc lập và hai chiều như nhau :: HF2.10
+$p_{\text{quan sát}}$ :: Tỉ lệ $A$ thắng nhìn thấy trong dữ liệu, sau khi đã có nhãn lật :: HF2.10

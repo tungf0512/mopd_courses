@@ -1,0 +1,10 @@
+$p(A\succ B)$ :: Xác suất người chấm thích $A$ hơn $B$; hai chiều cộng lại bằng 1, so với chính mình là $1/2$ :: IP1.1
+$\mu$ :: Phân phối rút đối thủ: quyết định câu trả lời phải thắng ai :: IP1.1
+$q$ :: Mô hình tham chiếu, điểm neo của khoản phạt KL; có thể trùng $\mu$ nhưng làm việc khác :: IP1.1
+$g_\mu(y)$ :: Điểm của câu $y$: tỉ lệ thắng trung bình trước đối thủ rút từ $\mu$, luôn nằm giữa 0 và 1 :: IP1.2
+$\tau$ :: Hệ số phạt KL của IPO; nhỏ thì mô hình mạnh dạn rời điểm neo :: IP1.2
+$J_{\rm IPO}$ :: Mục tiêu IPO: tỉ lệ thắng trung bình của policy trừ $\tau$ nhân KL tới $q$ :: IP1.2
+$\pi^*$ :: Policy tối ưu: $q(y)\exp(g_\mu(y)/\tau)$ rồi chuẩn hóa :: IP1.2
+$\beta$ :: Hệ số của DPO, chỉ để so sánh; không cùng đơn vị với $\tau$ :: IP1.3
+$h_\pi(y,z)$ :: Log-ratio $\log(\pi/q)$ của $y$ trừ log-ratio của $z$ :: IP1.5
+$L_{\rm root}$ :: Loss bình phương phần lệch giữa $h_\pi$ và $(g_\mu(y)-g_\mu(z))/\tau$ :: IP1.5

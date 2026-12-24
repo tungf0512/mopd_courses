@@ -133,31 +133,47 @@ Từ đây bạn có thể so với ba cách đẩy khác. Loss bình phương �
 
 [[33 quiz]]
 .qs
-Q: Gọi $m$ là khoảng cách reward ngầm giữa câu được chọn và câu bị loại. Trong gradient $-c(\nabla a-\nabla b)$, hệ số $c$ bằng gì?
-A) $\sigma(m)/\beta$
-B) $\beta\sigma(m)$
+Q: Bạn tự đạo hàm loss DPO theo điểm $a$ của câu được chọn và viết gradient thành $-c(\nabla a-\nabla b)$. Hệ số $c$ bằng gì?
+A) $\beta\sigma(m)$
+B) $\sigma(-m)$
 *C) $\beta\sigma(-m)$
-D) Luôn bằng 1
-E: Đạo hàm của $\operatorname{softplus}(-m)$ theo $m$ là $-\sigma(-m)$, còn $m=\beta[(a-a_q)-(b-b_q)]$ đưa ra thêm thừa số $\beta$. Nếu là $\sigma(m)$ thì cặp đã đúng lại bị đẩy mạnh nhất, ngược với điều ta muốn.
+D) $\beta\sigma(m)\sigma(-m)$
+>A) Bạn đã lật dấu của $m$. Với $\sigma(m)$, cặp mô hình đã xếp đúng rất rõ lại bị đẩy mạnh nhất, ngược với hiện tượng bão hòa.
+>B) Đó mới là đạo hàm theo $m$. Đi thêm mắt xích từ $m$ về $a$ phải nhân $\beta$, vì $a$ tăng 1 thì $m$ tăng $\beta$.
+>D) Tích $\sigma(m)\sigma(-m)$ là độ cong, tức đạo hàm bậc hai theo $m$. Hệ số đẩy chỉ cần đạo hàm bậc nhất.
+E: Đạo hàm của $\operatorname{softplus}(-m)$ theo $m$ là $-\sigma(-m)$, còn $m=\beta[(a-a_q)-(b-b_q)]$ đưa thêm thừa số $\beta$ khi đi về $a$. Lỗi dễ mắc nhất là lật dấu thành $\sigma(m)$: khi đó cặp đã đúng lại bị đẩy mạnh nhất.
+S: DP2.1
 
-Q: Mô hình đang học trùng với tham chiếu, hai câu khác nhau, $\beta>0$. Loss và hệ số $c$ là bao nhiêu?
-*A) $\ln2$ và $\beta/2$, nên gradient theo tham số thường khác 0
-B) 0 và 0
-C) $\ln2$ và 0, nên phải đợi mô hình lệch khỏi tham chiếu
-D) Không tính được khi hai mô hình trùng nhau
-E: $m=0$ nên $\sigma(-m)=1/2$. Trùng với tham chiếu chỉ làm khoảng cách bằng 0, còn nhãn của cặp câu vẫn tạo lực kéo.
+Q: Bước đầu tiên của DPO: mô hình đang học là bản sao của tham chiếu, hai câu trong cặp khác nhau, $\beta>0$. Loss và hệ số đẩy $c$ của cặp này là bao nhiêu?
+*A) Loss bằng $\ln2$, hệ số đẩy bằng $\beta/2$
+B) Loss bằng 0, hệ số đẩy bằng $\beta/2$
+C) Loss bằng $\ln2$, hệ số đẩy bằng 0
+D) Loss bằng $\ln2$, hệ số đẩy bằng $\beta$
+>B) Bạn đã coi loss như hàm bản lề $\max(0,-m)$. Softplus tại 0 bằng $\ln2\approx0{,}693$, không bằng 0.
+>C) Bạn đã suy từ "trùng tham chiếu" ra "không có lực". Thay $m=0$ vào $\beta\sigma(-m)$ thì được $\beta/2$, và nhãn của cặp vẫn kéo.
+>D) Bạn đã lấy $\sigma(0)=1$. Sigmoid tại 0 bằng một nửa, nên hệ số chỉ còn $\beta/2$.
+E: $m=0$ nên loss là $\operatorname{softplus}(0)=\ln2$ và $\sigma(-m)=1/2$. Trùng với tham chiếu chỉ làm khoảng cách bằng 0, còn nhãn của cặp câu vẫn tạo lực kéo, nên gradient theo tham số thường khác 0.
+S: DP2.3
 
-Q: Thay thẳng $\beta=0$ vào loss DPO thì chuyện gì xảy ra?
+Q: Một đồng nghiệp đề xuất đặt thẳng $\beta=0$ vào loss DPO "để bỏ KL". Chạy như vậy thì chuyện gì xảy ra?
 A) Bỏ được KL, mô hình đuổi theo reward hết mức
-B) Gradient vẫn như khi $\beta>0$
-C) Loss biến thành SimPO
+B) Mô hình vẫn học, chỉ là mỗi bước nhỏ hơn
+C) Loss thành dạng không cần tham chiếu như SimPO
 *D) Loss luôn bằng $\ln2$ với mọi $\theta$, gradient bằng 0
-E: $m=\beta\delta=0$ bất kể mô hình ra sao, nên không còn gì để học. Đừng nhầm với câu hỏi policy tối ưu đi về đâu khi $\beta$ tiến dần về 0 từ phía dương.
+>A) Đó là câu hỏi về policy tối ưu khi $\beta$ tiến dần về 0. Thay thẳng $\beta=0$ thì $m=0$ với mọi mô hình, nên loss không đổi.
+>B) Bước nhỏ đi là chuyện $\beta$ nhỏ nhưng dương. Ở $\beta=0$ hệ số đẩy $\beta\sigma(-m)$ bằng 0 hẳn, không còn gì để bước.
+>C) SimPO thay phần tham chiếu trong $m$ bằng một thiết kế khác. Đặt $\beta=0$ thì xóa luôn cả phần của policy.
+E: $m=\beta\delta=0$ bất kể mô hình ra sao, nên loss là hằng số và không còn gì để học. Đừng nhầm với câu hỏi policy tối ưu đi về đâu khi $\beta$ tiến dần về 0 từ phía dương.
+S: DP2.4
 
-Q: Tại cùng một checkpoint, $\beta$ lớn hơn có luôn làm hệ số đẩy nhỏ đi không?
-A) Có, vì $\beta$ lớn giữ mô hình gần tham chiếu
-*B) Không, vì $c=\beta\sigma(-\beta\delta)$, và tại $\delta=0$ thì $c=\beta/2$ tăng theo $\beta$
-C) Có, miễn là dùng cùng bộ dữ liệu
-D) Không, vì $\beta$ không xuất hiện trong gradient
-E: "Gần tham chiếu hơn" là chuyện của lời giải lý tưởng. Độ mạnh của gradient tại một điểm là chuyện khác, và nó có thể tăng rồi giảm khi $\beta$ lớn dần.
+Q: Tại checkpoint hiện tại, một cặp có $\delta=2$. Bạn tính hệ số đẩy $c=\beta\sigma(-\beta\delta)$ của cặp này với $\beta=1$ rồi với $\beta=2$. Kết quả là gì?
+A) Tăng từ $0{,}12$ lên $0{,}24$
+*B) Giảm từ $0{,}12$ xuống $0{,}036$
+C) Giảm từ $0{,}12$ xuống $0{,}018$
+D) Tăng từ $0{,}88$ lên $1{,}96$
+>A) Bạn chỉ nhân đôi thừa số $\beta$ đứng ngoài mà giữ nguyên $\sigma(-2)$. $\beta$ còn nằm trong sigmoid: $m$ thành 4 và cặp bão hòa sớm hơn.
+>C) Bạn đã tính $\sigma(-4)$ mà quên nhân $\beta=2$ đứng ngoài. Nhân vào thì được khoảng $0{,}036$.
+>D) Bạn đã dùng $\sigma(+m)$. Cặp đang xếp đúng thì phải đẩy nhẹ, không thể đẩy gần hết cỡ như vậy.
+E: Với $\beta=1$: $c=\sigma(-2)\approx0{,}12$. Với $\beta=2$: $c=2\sigma(-4)\approx0{,}036$. Thừa số bên ngoài nhân đôi, nhưng sigmoid tụt hơn sáu lần vì $m$ đã thành 4. Vì vậy "$\beta$ lớn thì đẩy nhẹ" không phải quy luật: ở $\delta=0$ thì ngược lại.
+S: DP2.4
 [[/]]

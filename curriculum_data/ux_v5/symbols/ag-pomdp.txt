@@ -1,0 +1,8 @@
+$x$ :: Đề bài của người dùng, giữ nguyên trong cả episode :: AG1.2
+$e_t$ :: Trạng thái ẩn của thế giới ở lượt $t$ (ổ đĩa, database, trang web); agent không đọc trực tiếp được :: AG1.2
+$a_t$ :: Hành động: cả một lượt mô hình viết ra, không phải một token :: AG1.2
+$o_t$ :: Quan sát: đoạn chữ môi trường trả về sau hành động $a_t$ :: AG1.2
+$h_t$ :: Lịch sử: đề bài cộng mọi hành động và quan sát đã qua, đúng thứ mô hình nhận vào :: AG1.2
+$\pi_\theta(\cdot\mid h_t)$ :: Policy: phân phối trên các hành động khi đã thấy lịch sử $h_t$ :: AG1.2
+$P(\cdot\mid e_t,a_t)$ :: Cách môi trường đổi trạng thái và trả quan sát; phụ thuộc $e_t$, không phụ thuộc $h_t$ :: AG1.2
+$\gamma$ :: Hệ số chiết khấu; phải hỏi nó tính theo token hay theo lượt, vì $0{,}999$ mỗi token đã làm tín hiệu gần như biến mất :: AG1.3

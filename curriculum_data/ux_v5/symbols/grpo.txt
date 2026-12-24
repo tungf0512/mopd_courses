@@ -1,0 +1,11 @@
+$G$ :: Cỡ nhóm: số câu trả lời sinh ra cho cùng một prompt :: 2.1
+$\pi_{\theta_{\text{old}}}$ :: Policy cũ đã sinh ra nhóm câu trả lời, khác với mô hình tham chiếu :: 2.1
+$|y_i|$ :: Số token của câu trả lời thứ $i$ :: 2.1
+$\hat A_{i,t}$ :: Hệ số khen hay chê cho token $t$ của câu $i$. Chấm theo kết quả cuối thì cả câu dùng chung một số :: 2.2
+$R_i$ :: Phần thưởng của cả câu thứ $i$, viết hoa; đừng lẫn với tỉ số $r_{i,t}$ :: 2.2
+$r_{i,t}$ :: Tỉ số xác suất mới trên cũ của một token, không phải phần thưởng :: 2.3
+$\varepsilon$ :: Nửa bề rộng khoảng cắt của tỉ số, ví dụ $0{,}2$ :: 2.3
+$q$ :: Trong công thức k3: xác suất theo mô hình tham chiếu :: 2.5
+$p$ :: Trong công thức k3: xác suất theo policy đang học (actor) :: 2.5
+$K$ :: Số lời giải lấy ra khi đo Maj@K và Pass@K, không phải cỡ nhóm lúc huấn luyện :: 2.7
+$\epsilon$ :: Số rất nhỏ cộng vào độ lệch chuẩn để khỏi chia cho 0; khác $\varepsilon$ của phép cắt :: 2.8

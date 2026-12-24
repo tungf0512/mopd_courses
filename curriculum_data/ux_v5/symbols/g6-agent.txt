@@ -1,0 +1,5 @@
+$A_0$ :: Trong thí nghiệm kéo thả: advantage của bước đầu, tức bước ấy tốt hơn mức critic chờ đợi bao nhiêu :: A5.1
+$\lambda$ :: Mức nhìn xa khi tính advantage, từ 0 (chỉ tin bước kế tiếp) tới 1 (nhìn hết đoạn) :: A5.1
+$b$ :: Công tắc bootstrap: 1 nếu ván còn tiếp sau đoạn đang xét, 0 nếu ván đã kết thúc :: A5.1
+$k$ :: Số lần thử trong best-of-k; các lần độc lập, lần sau không học gì từ lần trước :: A5.3
+$p$ :: Xác suất thành công của một lần thử: đứng yên với best-of-k, tăng sau mỗi lần hỏng với Reflexion :: A5.3

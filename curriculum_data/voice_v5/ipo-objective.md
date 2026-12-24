@@ -135,37 +135,56 @@ Không mô hình nào thay đổi, chỉ có bảng đấu thay đổi. Vì IPO 
 .qs
 Q: Hai câu trả lời, $\mu$ và $q$ chia đều, $p(A\succ B)=0{,}8$, $\tau=1$. Policy tối ưu của IPO sinh ra $A$ với xác suất bao nhiêu?
 A) $0{,}8$
-*B) Khoảng $0{,}5744$
-C) $1$
-D) $0{,}3$
-E: $g_\mu(A)=0{,}65$ và $g_\mu(B)=0{,}35$. Vì $q$ chia đều nên $\pi^*(A)=\sigma(0{,}65-0{,}35)=\sigma(0{,}3)$.
+*B) $\approx0{,}574$
+C) $\approx0{,}646$
+D) $0{,}65$
+>A) $0{,}8$ là tỉ lệ người chấm chọn $A$, cũng là đáp số của DPO ở $\beta=1$. IPO còn cân thêm khoản phạt KL với điểm thắng trung bình.
+>C) Bạn đã cho $A$ thắng $0{,}8$ và $B$ thắng $0{,}2$, quên rằng nửa số đối thủ là chính câu đó, hòa $0{,}5$. Hiệu đúng là $0{,}3$, không phải $0{,}6$.
+>D) $0{,}65$ là điểm $g_\mu(A)$, tức tỉ lệ thắng trung bình. Muốn ra xác suất sinh thì phải đưa hiệu hai điểm qua hàm mũ rồi chuẩn hóa.
+E: $g_\mu(A)=\tfrac12(0{,}5)+\tfrac12(0{,}8)=0{,}65$ và $g_\mu(B)=0{,}35$. Vì $q$ chia đều nên $\pi^*(A)=\sigma(0{,}3)\approx0{,}574$. Bẫy hay gặp là quên ván hòa với chính mình, khi đó hiệu thành $0{,}6$.
+S: IP1.3
 
-Q: Trong IPO, $\mu$ và $q$ làm việc gì?
-A) Là hai tên gọi của cùng một phân phối
-B) Đều là mô hình phần thưởng
-*C) $\mu$ cho biết đấu với ai, $q$ là điểm neo trong khoản phạt KL
-D) $\mu$ là optimizer, $q$ là dữ liệu
-E: Chúng có thể trùng nhau, nhưng đổi $\mu$ làm đổi tỉ lệ thắng, còn đổi $q$ làm đổi cái giá của việc đi xa.
+Q: Bạn đổi nguồn câu trả lời dùng làm đối thủ, từ một mô hình cũ sang một mô hình mạnh hơn, còn mô hình tham chiếu giữ nguyên. Trong mục tiêu IPO, thứ gì thay đổi?
+A) $q$, vì điểm neo phải là mô hình sinh câu để so
+B) $\tau$, vì đối thủ mạnh hơn cần phạt KL nặng hơn
+*C) $\mu$, và qua nó là điểm $g_\mu$ của mọi câu
+D) $p(y\succ z)$, vì người chấm thích những câu khác đi
+>A) $q$ là điểm neo trong khoản phạt KL và đề nói nó giữ nguyên. Nguồn đối thủ là việc của một phân phối khác.
+>B) $\tau$ là hệ số bạn tự chọn, không tự đổi theo dữ liệu. Đổi đối thủ không đụng tới nó.
+>D) $p(y\succ z)$ là sở thích giữa hai câu cụ thể, không phụ thuộc ai được rút ra làm đối thủ. Cái đổi là trọng số đặt lên từng $z$.
+E: $\mu$ là phân phối rút đối thủ, nên đổi nguồn đối thủ là đổi $\mu$, và mọi $g_\mu(y)=\sum_z\mu(z)p(y\succ z)$ đổi theo. $q$ chỉ quyết định cái giá của việc đi xa. Hai phân phối có thể trùng nhau, nhưng làm hai việc khác nhau.
+S: IP1.4
 
-Q: $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$, đều với xác suất $0{,}8$, và $\mu$ chia đều. Điểm $g_\mu$ của ba câu ra sao?
-*A) Đều bằng $0{,}5$, nên $\pi^*=q$
-B) $A$ cao nhất, nên luôn chọn $A$
-C) Đều bằng $0{,}8$, nên có thể bỏ $q$
-D) Không tính được vì sở thích đi vòng tròn
-E: Mỗi câu có một ván $0{,}8$, một ván $0{,}2$ và một ván hòa $0{,}5$. Trung bình là $0{,}5$ cho cả ba.
+Q: $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$, đều với xác suất $0{,}8$, và $\mu$ chia đều. Policy tối ưu của IPO ra sao?
+*A) Điểm đều bằng $0{,}5$, nên $\pi^*$ trùng với $q$
+B) Điểm đều bằng $0{,}5$, nên $\pi^*$ chia đều ba câu
+C) Điểm đều bằng $0{,}8$, nên không cần đến $q$
+D) Không xác định, vì sở thích đi thành vòng tròn
+>B) Điểm bằng nhau thì $\exp(g_\mu/\tau)$ như nhau, nên $\pi^*$ giữ đúng tỉ lệ của $q$. Chỉ khi $q$ chia đều thì $\pi^*$ mới chia đều.
+>C) Bạn mới tính ván thắng. Mỗi câu còn một ván thua $0{,}2$ và một ván hòa với chính nó $0{,}5$.
+>D) Vòng tròn làm khó Bradley–Terry vì nó cần một thang điểm. IPO chỉ lấy trung bình tỉ lệ thắng, nên vẫn tính được.
+E: Mỗi câu có một ván $0{,}8$, một ván $0{,}2$ và một ván hòa $0{,}5$, trung bình $0{,}5$ cho cả ba. Điểm bằng nhau thì hệ số nhân như nhau, nên $\pi^*=q$, không nhất thiết chia đều.
+S: IP1.4
 
-Q: Loss của IPO là hàm bậc hai theo logit tự do. Từ đó ta được phép kết luận gì?
-A) Loss lồi theo trọng số của mọi transformer
-B) Không cần lo dữ liệu có phủ đủ hay không
-C) Optimizer nào cũng sẽ tới nghiệm tối ưu
-*D) Chỉ kết luận được cho logit tự do, khi các câu được phủ đủ
-E: Trọng số transformer ánh xạ sang logit theo cách phi tuyến, và câu không bao giờ được so thì loss không ràng buộc.
+Q: Loss $L_{\text{root}}$ của IPO là hàm bậc hai theo logit tự do. Từ đó ta được phép kết luận gì?
+A) Loss cũng lồi theo trọng số của mọi transformer
+B) Không cần lo dữ liệu có phủ đủ các câu hay không
+C) Nghiệm ấy trùng với nghiệm của DPO trên cùng dữ liệu
+*D) Có một nghiệm duy nhất, khi logit tự do và $\mu$ phủ đủ
+>A) Trọng số transformer ánh xạ sang logit theo cách phi tuyến. Bậc hai theo logit không kéo theo lồi theo trọng số.
+>B) Câu không bao giờ được rút ra để so thì loss không ràng buộc gì về nó. Kết luận duy nhất cần chính điều kiện phủ đủ.
+>C) Hai mục tiêu hỏi khác nhau. Với hai câu, $p(A\succ B)=0{,}8$, IPO ở $\tau=1$ cho $\pi(A)\approx0{,}574$, còn DPO ở $\beta=1$ cho $0{,}8$.
+E: Kết luận ấy thuộc về logit tự do và cần $\mu$ phủ đủ các câu. Trọng số transformer ánh xạ sang logit theo cách phi tuyến, và câu không bao giờ được so thì loss không ràng buộc. Đổi loss không tạo thêm nhãn.
+S: IP1.5
 
-Q: Đổi tỉ lệ đối thủ yếu và mạnh thì thứ hạng của $A$ và $B$ đảo ngược. Ta nên hiểu thế nào?
-A) Judge chấm sai
-*B) Phân phối đối thủ là một phần của mục tiêu
-C) $A$ và $B$ thật ra ngang nhau
-D) $\tau$ đang quá nhỏ
-E: Hai mô hình không thay đổi, chỉ có bảng đấu thay đổi. Vì vậy phải báo rõ tập đối thủ đi kèm tỉ lệ thắng.
-
+Q: Đổi tỉ lệ đối thủ yếu và mạnh thì thứ hạng của hai mô hình $A$ và $B$ đảo ngược. Ta nên hiểu thế nào?
+A) Judge đã chấm sai ở một trong hai tập đối thủ
+*B) Tập đối thủ là một phần của điều đang được đo
+C) Hai mô hình thật ra ngang nhau về chất lượng
+D) $\tau$ đang quá nhỏ nên thứ hạng dao động mạnh
+>A) Không cần judge sai. Với $25\%$ đối thủ yếu, $B$ đạt $0{,}71$ hơn $0{,}675$; với $80\%$ thì $A$ đạt $0{,}84$ hơn $0{,}776$, cùng một bảng thắng.
+>C) Hai mô hình có hồ sơ khác hẳn: $A$ giỏi ăn đối thủ yếu, $B$ chịu được đối thủ mạnh. Không phải ngang nhau.
+>D) Đây là phép đo tỉ lệ thắng, không có $\tau$ nào tham gia. Thứ hạng đảo chỉ vì trọng số của hai nhóm đối thủ đổi.
+E: Hai mô hình không thay đổi, chỉ có bảng đấu thay đổi. Vì IPO tối ưu đúng loại con số này, phải báo rõ tập đối thủ đi kèm tỉ lệ thắng, và không so hai con số lấy từ hai tập đối thủ khác nhau.
+S: IP1.7
 [[/]]

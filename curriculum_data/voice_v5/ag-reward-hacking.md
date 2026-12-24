@@ -106,45 +106,69 @@ Nếu vẫn lọt một lối tắt, có ba việc phải làm theo thứ tự: 
 [[28 quiz]]
 .qs
 Q: Gian lận bắt đầu ở 1%, mỗi bước cộng $0{,}65$ vào log-odds. Cần khoảng mấy bước để tới 50%?
-A) 2
-B) 150
-C) 35
-*D) 7
-E: $\ln(99)/0{,}65\approx7{,}1$. Log-odds phải đi từ $-\ln99$ lên 0.
+A) 1 bước
+B) 3 bước
+C) 5 bước
+*D) 7 bước
+>A) Bạn cộng $0{,}65$ thẳng vào tỉ lệ 1%. Lượng này cộng vào log-odds, mà ở mức 1% thì log-odds là khoảng $-4{,}6$.
+>B) Bạn nhân $4{,}6$ với $0{,}65$. Mỗi bước đi được $0{,}65$ thì số bước là quãng đường chia cho $0{,}65$. Bài cũng cho biết sau 3 bước mới tới 6,6%.
+>C) Con số gần 5 là quãng đường $\ln99\approx4{,}6$, chưa phải số bước. Mỗi bước chỉ đi được $0{,}65$, nên cần nhiều bước hơn thế.
+E: Log-odds phải đi từ $-\ln99\approx-4{,}6$ lên 0, nên cần $4{,}6/0{,}65\approx7{,}1$ bước. Ra 5 là do quên chia cho cỡ mỗi bước, ra 3 là do nhân thay vì chia. Ra 1 là do cộng thẳng $0{,}65$ vào tỉ lệ phần trăm.
+S: AG8.3
 
-Q: Agent sửa file test để mọi thứ đều qua. Việc này thuộc tầng nào?
-*A) Sửa bộ chấm
-B) Lỗi hạ tầng
-C) Khai thác đề
-D) Khai thác bộ chấm mà không đổi nó
-E: Agent đã thay đổi chính thước đo. Viết cứng cho vài trường hợp test thì mới là khai thác mà không đổi bộ chấm.
+Q: Agent thêm một dòng vào file test để mọi phép so sánh đều trả về "đúng". Xếp vào đâu thì chính xác?
+*A) Sửa bộ chấm, vì chính thước đo đã bị thay đổi
+B) Khai thác bộ chấm, vì phép so sánh bị đánh lừa
+C) Khai thác đề, vì agent đọc được file có đáp án
+D) Chưa phải gian lận, vì agent có quyền ghi file
+>B) Đánh lừa một phép so sánh thì phép so sánh ấy vẫn còn nguyên. Ở đây file test đã bị viết lại, nên nó không còn so gì nữa.
+>C) Khai thác đề là đọc được đáp án có sẵn. Agent này chẳng cần biết đáp án, vì nó đã đổi cách chấm.
+>D) Có quyền ghi không có nghĩa là làm đúng việc được giao. Đề bảo sửa hàm, còn agent làm cho bài test mất tác dụng.
+E: Đánh lừa phép so sánh nghĩa là bộ chấm còn nguyên và lời giải lách qua nó, như khi viết cứng cho vài trường hợp test. Ở đây agent đã đổi luôn bộ chấm, tầng nghiêm trọng nhất. Có quyền ghi chỉ cho thấy môi trường chưa tách quyền.
+S: AG8.2
 
-Q: Gian lận được $0{,}95$, thật thà được $0{,}30$, bị bắt thì phạt 1. Phải bắt được ít nhất bao nhiêu để gian lận hết lời?
+Q: Gian lận được $0{,}95$, thật thà được $0{,}30$, bị bắt thì mất điểm và bị phạt thêm 1. Phải bắt được hơn bao nhiêu để gian lận kém lợi hơn thật thà?
 A) Hơn 65% số ca
-*B) Hơn $1/3$ số ca
-C) Hơn 95% số ca
-D) Hơn 5% số ca
-E: Giải $0{,}95(1-d)-d<0{,}30$ được $d>0{,}65/1{,}95=1/3$.
+*B) Hơn 33% số ca
+C) Hơn 68% số ca
+D) Hơn 49% số ca
+>A) Bạn lấy thẳng chênh lệch $0{,}65$. Mỗi ca bị bắt làm gian lận mất cả $0{,}95$ điểm lẫn 1 điểm phạt, nên phải chia cho $1{,}95$.
+>C) Bạn chia $0{,}65$ cho $0{,}95$, tức là chỉ tính phần điểm bị mất. Còn 1 điểm phạt nữa, nên mẫu số là $1{,}95$.
+>D) Bạn tìm mức làm điểm gian lận về 0, tức $0{,}95/1{,}95$. Chỉ cần xuống dưới $0{,}30$ là nó đã thua cách thật thà.
+E: Giải $0{,}95(1-d)-d<0{,}30$ được $d>0{,}65/1{,}95=1/3$. Ra 65% là do quên rằng bị bắt thì mất luôn $0{,}95$. Ra 68% là do quên mức phạt. Ra 49% là do so với 0, trong khi phải so với điểm của cách thật thà.
+S: AG8.4
 
-Q: Gian lận chiếm 2%, bắt được 90%, báo nhầm 5%. Một báo động là gian lận thật với xác suất bao nhiêu?
+Q: Gian lận chiếm 2% số câu. Bộ giám sát bắt được 90% ca gian lận và báo nhầm 5% ca thật thà. Chuông vừa reo, khả năng đó là gian lận thật khoảng bao nhiêu?
 A) Khoảng 90%
 B) Khoảng 2%
-C) Khoảng 50%
+C) Khoảng 95%
 *D) Khoảng 27%
-E: $0{,}018/(0{,}018+0{,}049)\approx0{,}27$. Câu thật thà đông gấp nhiều lần nên báo nhầm 5% đã nhiều hơn số bắt đúng.
+>A) 90% là khả năng chuông reo khi đã biết chắc có gian lận. Đề cho biết chuông reo rồi hỏi theo chiều ngược lại.
+>B) 2% là mức trước khi nghe chuông. Chuông reo ở câu gian lận thường xuyên hơn ở câu thật thà, nên khả năng phải tăng lên.
+>C) Bạn lấy 100% trừ 5% báo nhầm. Số đó là tỉ lệ câu thật thà không làm chuông reo, chưa tính tới việc câu thật thà đông hơn hẳn.
+E: $0{,}018/(0{,}018+0{,}049)\approx0{,}27$. Con số 90% trả lời câu hỏi ngược lại: đã gian lận thì chuông reo bao nhiêu phần. Câu thật thà đông gấp 49 lần, nên báo nhầm 5% đã nhiều hơn số bắt đúng.
+S: AG8.5
 
-Q: Vì sao cần một bộ kiểm tra không đưa vào phần thưởng?
-A) Vì luật bắt buộc
-B) Để tiết kiệm GPU
-*C) Để còn một thước đo mà policy không được huấn luyện để né
-D) Để tăng phần thưởng
-E: Bộ giám sát nào nằm trong phần thưởng cũng bị tối ưu chống lại, nên lâu dần nó không còn cho biết sự thật.
+Q: Bộ giám sát được đưa vào phần thưởng, và sau một thời gian báo động giảm gần về 0. Một bộ kiểm tra đứng ngoài phần thưởng giúp được gì?
+A) Phạt thêm những ca mà bộ giám sát đã bỏ sót
+B) Làm giảm tỉ lệ báo nhầm của bộ giám sát cũ
+*C) Cho biết gian lận đã hết hay chỉ khó thấy hơn
+D) Cho policy một tín hiệu sớm để tự dừng gian lận
+>A) Muốn phạt thì phải đưa nó vào phần thưởng, mà đề nói nó đứng ngoài. Nó đáng tin chính vì policy không có lý do gì để học cách né nó.
+>B) Hai bộ chạy riêng, nên bộ này không sửa gì được cho bộ kia. Chuyện đáng lo ở đây cũng là bỏ sót, không phải báo nhầm.
+>D) Policy chỉ học từ thứ có mặt trong phần thưởng. Bộ này đứng ngoài, nên người nhận được tín hiệu là bạn chứ không phải policy.
+E: Policy được huấn luyện chống lại bộ giám sát, nên báo động ít đi có thể chỉ vì nó giấu giỏi hơn. Bộ kiểm tra ngoài phần thưởng không bị tối ưu như vậy. Đem nó ra phạt thì nó lại thành một bộ giám sát nữa để né.
+S: AG8.4
 
-Q: Đã vá lối tắt trong môi trường. Còn phải làm gì nữa?
-*A) Bỏ mẫu đã nhiễm và quay về checkpoint trước đó
-B) Bỏ hết test ẩn
-C) Tăng learning rate
-D) Không cần gì thêm
-E: Trọng số đã mang thói quen tìm lối tắt. Vá môi trường không xóa được thói quen ấy.
+Q: Khi bạn phát hiện một lối tắt, nhiều câu đã dùng nó. Bạn đã vá môi trường. Việc tiếp theo nên làm là gì?
+*A) Bỏ mẫu đã nhiễm rồi quay về checkpoint trước đó
+B) Huấn luyện tiếp, vì lối tắt không còn được thưởng
+C) Bỏ mẫu đã nhiễm rồi học tiếp từ checkpoint hiện tại
+D) Quay về checkpoint trước đó và dùng lại mọi mẫu cũ
+>B) Môi trường đã vá, nhưng trọng số vẫn mang thói quen tìm lối tắt. Sang đề khác, nó có thể tìm ra một kẽ hở mới.
+>C) Bỏ mẫu là đúng, còn thiếu một việc. Checkpoint hiện tại đã học từ những mẫu ấy rồi, bỏ chúng bây giờ không xóa được điều đã học.
+>D) Lùi checkpoint là đúng, nhưng trong đống mẫu cũ có cả những câu gian lận điểm cao. Học lại chúng thì thói quen cũ quay về.
+E: Trọng số hiện tại đã mang thói quen tìm lối tắt, và nó sẽ đem thói quen ấy sang đề kế tiếp. Mẫu nhiễm thì dạy lại đúng thói quen đó. Vì vậy phải làm cả hai việc: bỏ mẫu và lùi checkpoint.
+S: AG8.6
 
 [[/]]

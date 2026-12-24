@@ -1,0 +1,6 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+R4.4 :: Dành cho bạn muốn biết phép cắt của PPO được rút gọn từ đâu.
+R4.7 :: Dành cho bạn sắp chạy PPO thật và cần biết nên theo dõi những con số nào.
+R4.8 :: Dành cho bạn muốn tự điền bốn ô của phép cắt bằng giấy bút.
+R4.9 :: Dành cho bạn đang viết loss PPO và cần một batch nhỏ có sẵn đáp số để kiểm code.
+R4.10 :: Dành cho bạn thích nghe giảng bằng tiếng Anh.

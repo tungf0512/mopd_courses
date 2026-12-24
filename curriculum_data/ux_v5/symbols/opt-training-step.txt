@@ -1,0 +1,9 @@
+$N$ :: Số token hợp lệ của cả bước, trên mọi micro-batch và mọi rank: mẫu số của loss :: OP3.1
+$\theta$ :: Bộ tham số trước khi cập nhật; mọi micro-batch của một lần gom phải tính tại cùng $\theta$ :: OP3.1
+$\tau$ :: Ngưỡng cắt norm toàn cục; khác $\tau$ của IPO :: OP3.3
+$\operatorname{clip}_\tau(g)$ :: Co $g$ về norm $\tau$ nếu dài hơn, giữ nguyên hướng :: OP3.3
+$\eta$ :: Learning rate :: OP3.3
+$S$ :: Hệ số nhân loss của GradScaler trong AMP; phải chia lại trước khi cắt :: OP3.4
+$R$ :: Số rank (tiến trình) trong DDP; DDP chia tổng gradient cho $R$ :: OP3.5
+$S_r$ :: Tổng loss trên rank $r$; đừng lẫn với hệ số $S$ của AMP :: OP3.5
+$t/T$ :: Bước hiện tại trên tổng số bước của lịch learning rate; phải đếm cùng một đồng hồ :: OP3.6

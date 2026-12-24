@@ -1,0 +1,15 @@
+#: KL3.2 | Ước lượng k3 của KL: không lệch và không âm
+Rút $X$ từ $p$ và đặt $r=q(X)/p(X)$. Ước lượng $k_1=-\log r$ và $k_3=r-1-\log r$. Ta muốn chứng minh hai điều: $\mathbb E_p[k_3]=D(p\Vert q)$ khi $\sum_{x:\,p(x)>0}q(x)=1$, và từng giá trị $k_3$ đều không âm.
+1. $\mathbb E_p[k_1]=\mathbb E_p\!\left[\log\dfrac{p(X)}{q(X)}\right]=D(p\Vert q)$ :: $-\log\frac{q}{p}=\log\frac{p}{q}$, và kỳ vọng theo $p$ của nó chính là định nghĩa KL.
+   - $\mathbb E_p[k_1]=\mathbb E_p\!\left[\log\dfrac{p(X)}{q(X)}\right]=D(q\Vert p)$ :: Mẫu rút từ $p$ nên kỳ vọng lấy theo $p$, đó là $D(p\Vert q)$. Muốn có chiều ngược lại thì phải rút mẫu từ $q$.
+   - $\mathbb E_p[k_1]=\mathbb E_p\!\left[\log\dfrac{q(X)}{p(X)}\right]=-D(p\Vert q)$ :: Bạn bỏ quên dấu trừ của $k_1$. Dấu trừ ấy lật $q/p$ thành $p/q$, nên kỳ vọng là $+D(p\Vert q)$.
+2. $\mathbb E_p[r]=\sum_{x:\,p(x)>0}p(x)\,\dfrac{q(x)}{p(x)}=\sum_{x:\,p(x)>0}q(x)$ :: Trọng số $p(x)$ giản ước với mẫu số. Tổng chỉ chạy qua các $x$ mà $p$ sinh ra được.
+   - $\mathbb E_p[r]=\sum_{\text{mọi }x}p(x)\,\dfrac{q(x)}{p(x)}=\sum_{\text{mọi }x}q(x)=1$ :: Bạn cộng trên mọi $x$. Mẫu rút từ $p$ nên chỉ $x$ có $p(x)>0$ góp vào; phần $q$ đặt ở chỗ khác bị bỏ sót.
+   - $\mathbb E_p[r]=\sum_{x:\,p(x)>0}q(x)\,\dfrac{q(x)}{p(x)}=\sum_{x:\,p(x)>0}\dfrac{q(x)^2}{p(x)}$ :: Bạn lấy trọng số $q(x)$, tức là tính kỳ vọng theo $q$. Mẫu rút từ $p$ nên trọng số là $p(x)$.
+3. $\mathbb E_p[r-1]=0$ khi $\sum_{x:\,p(x)>0}q(x)=1$ :: Với điều kiện ấy, phần cộng thêm có trung bình 0. Nếu $q$ đặt xác suất ra ngoài, $k_3$ bị kéo thấp đúng bằng phần đó.
+4. $\mathbb E_p[k_3]=\mathbb E_p[r-1]+\mathbb E_p[k_1]=D(p\Vert q)$ :: $k_3$ là $k_1$ cộng $r-1$, và kỳ vọng thì tuyến tính.
+5. $\log r\le r-1$ với mọi $r>0$ :: Log là hàm lõm nên nằm dưới tiếp tuyến của nó tại $r=1$, chính là đường thẳng $r-1$.
+   - $\log r\ge r-1$ với mọi $r>0$ :: Ngược chiều. Thử $r=2$: $\ln2\approx0{,}693$, nhỏ hơn $1$. Hàm lõm nằm dưới tiếp tuyến chứ không nằm trên.
+   - $\log r\le r-1$ chỉ khi $r\ge1$ :: Bất đẳng thức đúng với mọi $r>0$. Thử $r=0{,}5$: $\ln0{,}5\approx-0{,}693$ vẫn nhỏ hơn $-0{,}5$.
+6. $k_3=(r-1)-\log r\ge0$, bằng 0 chỉ khi $r=1$ :: Chuyển vế bất đẳng thức trên. Mỗi mẫu của $k_3$ không âm, còn $k_1$ thì âm mỗi khi $q(X)>p(X)$.
+order: 5 2 1

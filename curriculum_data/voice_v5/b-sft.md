@@ -160,31 +160,47 @@ Dù `u` bị che, token `a` vẫn đọc `u`, nên gradient vẫn đi qua phần
 
 [[39 quiz]]
 .qs
-Q: Theo Biderman và cộng sự, đánh đổi chính của LoRA so với huấn luyện toàn bộ là gì?
-A) Chạy nhanh hơn nhưng quên nhiều hơn
-*B) Thường học nhiệm vụ mới kém hơn, bù lại giữ năng lực cũ tốt hơn
-C) Tốn nhiều bộ nhớ hơn, bù lại học nhanh hơn
-D) Không khác nhau
-E: Đây là quan sát trên các nhiệm vụ mã và toán của họ. Hạng thấp tự nó không giới hạn độ lớn của cập nhật, nên bạn vẫn cần đo kỹ năng cũ.
+Q: Theo Biderman và cộng sự, so với huấn luyện toàn bộ, LoRA thường cho kết quả thế nào?
+A) Học việc mới tốt hơn, nhưng quên kỹ năng cũ nhiều hơn
+*B) Học việc mới kém hơn, nhưng giữ kỹ năng cũ tốt hơn
+C) Học việc mới tốt hơn, và giữ kỹ năng cũ cũng tốt hơn
+D) Học việc mới ngang nhau, nhưng quên kỹ năng cũ nhiều hơn
+>A) Cả hai vế đều ngược với kết quả đo. LoRA chỉ sửa qua hai ma trận gầy, và trong thí nghiệm của họ nó thua ở việc mới, thắng ở phần giữ kỹ năng.
+>C) Được cả hai thì ai cũng dùng LoRA. Bài báo cho thấy một sự đánh đổi: phần học việc mới của LoRA thường kém hơn.
+>D) Chiều quên bị đảo. Trong các phép đo của họ, huấn luyện toàn bộ mới là bên quên nhiều hơn.
+E: Đây là quan sát trên các nhiệm vụ mã và toán của họ: học ít hơn, quên ít hơn. Đừng giải thích nó bằng "hạng thấp thì thay đổi ít", vì một cập nhật hạng 1 vẫn có thể lớn tùy ý. Bạn vẫn cần đo kỹ năng cũ trên mô hình của mình.
+S: B4.6
 
-Q: Vì sao các công thức SFT cho chat thường che loss ở phần người dùng?
-A) Để mỗi bước chạy nhanh hơn
-*B) Để mô hình học cách trả lời, thay vì học cách viết câu hỏi
-C) Để giảm kích thước từ điển
-D) Để mô hình không đọc phần câu hỏi
-E: Loss chỉ tính ở token của trợ lý. Câu hỏi vẫn nằm trong đầu vào và vẫn ảnh hưởng tới câu trả lời.
+Q: Bạn che loss ở phần người dùng và chỉ chấm câu trả lời. Phần câu hỏi còn ảnh hưởng tới việc học không?
+A) Không, vì token bị che cũng bị bỏ khỏi đầu vào
+*B) Có, vì câu trả lời đọc câu hỏi qua attention
+C) Có, vì mô hình vẫn bị chấm khi đoán câu hỏi
+D) Không, vì gradient dừng lại ở các token bị che
+>A) Che loss không xóa token khỏi đầu vào. Nếu xóa thật, mô hình sẽ phải trả lời một câu hỏi nó chưa từng đọc.
+>C) Mặt nạ bỏ đúng phần chấm này đi. Câu hỏi có ảnh hưởng, nhưng qua lối khác: câu trả lời phải đọc nó.
+>D) Mặt nạ chỉ nhân vào loss, nó không chặn đường đi ngược. Gradient từ câu trả lời vẫn theo attention về tới câu hỏi.
+E: Che loss chỉ có nghĩa là không chấm điểm ở những vị trí ấy, để mô hình học cách trả lời thay vì học cách viết câu hỏi. Câu hỏi vẫn nằm trong đầu vào, và gradient từ câu trả lời vẫn chảy ngược về các biểu diễn của nó.
+S: B4.2
 
-Q: Vì sao $B$ trong LoRA được khởi tạo bằng 0?
-A) Để tiết kiệm bộ nhớ
-*B) Để lúc bắt đầu, mô hình cho đầu ra giống hệt mô hình gốc
-C) Vì nếu khác 0 thì không tính được gradient
-D) Để tăng hạng của cập nhật
-E: $BA=0$ nên đầu ra ban đầu đúng bằng $W_0x$. Vì $A$ khác 0, $B$ vẫn nhận được gradient để bắt đầu học.
+Q: Vì sao $B$ trong LoRA được khởi tạo bằng 0, còn $A$ thì ngẫu nhiên?
+A) Để hạng của cập nhật không vượt quá $r$ khi học
+*B) Để mô hình xuất phát đúng tại mô hình gốc
+C) Để $B$ được đóng băng và chỉ $A$ được học
+D) Để hai ma trận nhận gradient bằng nhau ở bước đầu
+>A) Hạng bị chặn vì $B$ chỉ có $r$ cột và $A$ chỉ có $r$ hàng. Khởi tạo $B$ bằng số nào thì điều đó vẫn đúng.
+>C) Cả $A$ và $B$ đều được học, thứ bị đóng băng là $W_0$. Nếu giữ $B$ bằng 0 mãi thì $BA=0$ và mô hình không đổi được gì.
+>D) Bước đầu hai bên nhận rất khác nhau: gradient theo $A$ có thừa số $B=0$ nên bằng 0, chỉ $B$ được cập nhật.
+E: $BA=0$ nên đầu ra ban đầu đúng bằng $W_0x$. Vì $A$ khác 0, $B$ vẫn nhận được gradient ngay bước đầu, còn $A$ thì phải chờ $B$ khác 0. Hạng bị chặn bởi $r$ là do hình dạng của hai ma trận, khởi tạo thế nào cũng vậy.
+S: B4.4
 
-Q: Giả thuyết nêu trong bài báo LIMA là gì?
-A) Cần hàng triệu ví dụ SFT thì mô hình mới biết trò chuyện
-*B) Kiến thức phần lớn có từ pretraining, SFT với khoảng 1.000 ví dụ tốt chủ yếu dạy cách trình bày
-C) Có thể bỏ hẳn SFT
-D) Mô hình càng nhỏ thì SFT càng hiệu quả
-E: Đó là giả thuyết từ một thiết lập cụ thể. Nó gợi ý ưu tiên chất lượng dữ liệu, không bảo đảm 1.000 ví dụ đủ cho mọi việc.
+Q: LIMA dùng khoảng 1.000 ví dụ chọn rất kỹ và thu được kết quả đáng chú ý. Các tác giả nêu giả thuyết gì từ đó?
+A) Kiến thức chủ yếu đến từ SFT, pretraining dạy ngữ pháp
+*B) Kiến thức đến từ pretraining, SFT chủ yếu dạy cách trình bày
+C) Pretraining đã dạy đủ cách trò chuyện, nên bỏ được SFT
+D) Ví dụ càng ít thì càng tốt, vì mô hình ít quên kiến thức cũ
+>A) Giả thuyết đi chiều ngược lại. Một nghìn ví dụ quá ít để dạy kiến thức, nên kiến thức phải có sẵn từ pretraining.
+>C) Nếu vậy thì họ đã chẳng cần 1.000 ví dụ ấy. Mô hình gốc biết nhiều nhưng hay viết tiếp câu hỏi thay vì trả lời.
+>D) Bài báo nhấn vào chất lượng và sự đa dạng của ví dụ. Dùng ít mà vẫn tốt khác với càng ít càng tốt.
+E: Đó là giả thuyết *superficial alignment*, rút ra từ một thiết lập cụ thể. Nó gợi ý ưu tiên chất lượng và sự đa dạng của dữ liệu. Nó không nói càng ít ví dụ càng tốt, cũng không bảo đảm 1.000 ví dụ đủ cho mọi mô hình và mọi việc.
+S: B4.3
 [[/]]

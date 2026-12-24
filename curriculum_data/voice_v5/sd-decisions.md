@@ -132,35 +132,54 @@ Q: Ba đường suy luận có xác suất $0{,}4$; $0{,}35$; $0{,}25$ và lần
 A) A, với $0{,}4$
 *B) B, với $0{,}6$
 C) B, với $0{,}35$
-D) Hai đáp án hòa nhau
-E: Hai đường cùng ra B nên phải cộng lại: $0{,}35+0{,}25=0{,}6$. Chỉ nhìn từng đường riêng lẻ mới thấy A dẫn đầu.
+D) B, với $0{,}3$
+>A) Bạn đã chọn theo đường có xác suất cao nhất. Đề hỏi đáp án, nên phải cộng mọi đường cùng tới một đáp án.
+>C) Bạn chọn đúng đáp án nhưng chỉ lấy đường mạnh nhất của nó. Hai đường cùng ra B phải cộng lại.
+>D) Bạn đã lấy trung bình hai đường của B. Hai đường là hai cách khác nhau cùng tới B, nên xác suất phải cộng.
+E: Hai đường cùng ra B nên phải cộng lại: $0{,}35+0{,}25=0{,}6$, lớn hơn $0{,}4$ của A. Chỉ nhìn từng đường riêng lẻ mới thấy A dẫn đầu, dù không đường nào của B đứng đầu.
+S: SD6.2
 
-Q: Mỗi lần thử đúng với xác suất $0{,}2$, các lần độc lập. Người chấm hoàn hảo xem 5 câu thì đạt bao nhiêu?
+Q: Mỗi lần thử đúng với xác suất $0{,}2$, các lần độc lập. Người chấm hoàn hảo xem 5 câu thì chọn được câu đúng với xác suất bao nhiêu?
 A) $0{,}2$
 B) $1$
 *C) $0{,}67232$
-D) $0{,}4$
-E: Chỉ thất bại khi cả năm câu sai: $1-0{,}8^5=0{,}67232$. Bộ chấm không hoàn hảo sẽ đạt thấp hơn mức này.
+D) $0{,}32768$
+>A) $0{,}2$ là xác suất đúng của một lần thử. Người chấm hoàn hảo được xem năm câu và chỉ cần một câu đúng.
+>B) Bạn đã cộng $5\times0{,}2$. Các lần thử có thể cùng đúng, nên cộng thẳng là đếm trùng.
+>D) $0{,}8^5$ là xác suất cả năm câu đều sai. Đề hỏi phần còn lại: $1-0{,}8^5$.
+E: Người chấm hoàn hảo chỉ thất bại khi cả năm câu sai: $1-0{,}8^5=0{,}67232$. Đây là mức trần; bộ chấm thật có thể bỏ qua câu đúng hoặc mê một câu sai, nên sẽ đạt thấp hơn.
+S: SD6.4
 
 Q: $p(A,B,C)=(0{,}4;\,0{,}35;\,0{,}25)$. Mỗi câu giống chính nó 1 điểm, B và C giống nhau $0{,}9$, các cặp khác 0. Chọn theo lợi ích kỳ vọng thì được câu nào?
 A) A, với $0{,}4$
-B) C, với $0{,}25$
-C) C, với $0{,}565$
+B) B, với $0{,}6$
+C) C, với $0{,}575$
 *D) B, với $0{,}575$
-E: $U(B)=0{,}35+0{,}9\times0{,}25=0{,}575$, nhỉnh hơn $U(C)=0{,}565$. Nếu chọn theo xác suất cao nhất thì lại ra A.
+>A) Đó là câu có xác suất cao nhất. Luật này cộng cả phần điểm kiếm được khi sự thật là câu khác, mà A không giống câu nào.
+>B) Bạn đã coi B và C giống hệt nhau. Chúng chỉ giống $0{,}9$, nên phần của C chỉ góp $0{,}9\times0{,}25$.
+>C) Bạn đã nhân $0{,}9$ vào xác suất của chính câu đang xét. So với chính nó thì được 1 điểm; $0{,}9$ chỉ dùng khi sự thật là câu kia.
+E: $U(B)=0{,}35+0{,}9\times0{,}25=0{,}575$, nhỉnh hơn $U(C)=0{,}25+0{,}9\times0{,}35=0{,}565$ và $U(A)=0{,}4$. Chọn theo xác suất cao nhất thì lại ra A; hai luật trả lời hai câu hỏi khác nhau.
+S: SD6.5
 
-Q: Bạn có các câu tham chiếu bốc độc lập từ $q$. Ước lượng $\mathbb{E}_q[u(a,r)]$ thế nào cho đúng?
-*A) Lấy trung bình $u$ trên các mẫu
-B) Bỏ các mẫu trùng rồi lấy trung bình
-C) Dùng thứ hạng trong beam làm trọng số
-D) Nhân mỗi mẫu với $q$ rồi mới cộng
-E: Câu có xác suất cao đã xuất hiện nhiều lần hơn trong mẫu. Nhân thêm $q$ là tính hai lần, còn bỏ mẫu trùng là xóa mất thông tin tần suất.
+Q: Bạn bốc độc lập 10 câu tham chiếu từ $q$, trong đó câu $r_1$ xuất hiện 4 lần. Ước lượng $\mathbb{E}_q[u(a,r)]$ thế nào cho đúng?
+*A) Trung bình $u(a,r_j)$ trên cả 10 mẫu
+B) Giữ mỗi câu một lần rồi lấy trung bình
+C) Lấy thứ hạng trong beam làm trọng số
+D) Nhân mỗi mẫu với $q(r_j)$ rồi mới cộng
+>B) Bốn lần xuất hiện của $r_1$ chính là thông tin về $q$. Xóa trùng là coi mọi câu nặng như nhau.
+>C) Danh sách beam được chọn vì điểm cao, không phải mẫu bốc từ $q$. Thứ hạng của nó không cho biết tần suất.
+>D) $r_1$ xuất hiện 4 lần vì $q(r_1)$ lớn. Nhân thêm $q(r_1)$ là tính xác suất ấy hai lần.
+E: Câu có xác suất cao đã xuất hiện nhiều lần hơn trong mẫu, nên trung bình thường đã mang sẵn trọng số $q$. Nhân thêm $q$ là tính hai lần, còn bỏ mẫu trùng là xóa mất thông tin tần suất.
+S: SD6.6
 
-Q: Câu hỏi có hai đáp án, mỗi lần đúng với xác suất $0{,}4$. Bỏ 5 phiếu độc lập thì độ chính xác là bao nhiêu?
+Q: Câu hỏi có hai đáp án, mỗi lần sinh đúng với xác suất $0{,}4$. Bỏ 5 phiếu độc lập thì độ chính xác là bao nhiêu?
 A) $0{,}683$
 B) $0{,}4$
-C) $0{,}5$
+C) $0{,}352$
 *D) $0{,}317$
-E: Đáp án phổ biến hơn là đáp án sai, nên bỏ phiếu đẩy kết quả về phía sai. Số $0{,}683$ là của trường hợp $p=0{,}6$.
-
+>A) $0{,}683$ là xác suất đáp án sai thắng, cũng là độ chính xác khi $p=0{,}6$. Ở đây đáp án đúng là phía thiểu số.
+>B) $0{,}4$ là độ chính xác của một lần sinh. Bỏ phiếu đổi con số này theo hướng của đáp án phổ biến hơn.
+>C) $0{,}352$ là kết quả với ba phiếu. Năm phiếu còn khuếch đại thêm, nên con số thấp hơn nữa.
+E: Đáp án đúng cần ít nhất 3 trong 5 phiếu, xác suất khoảng $0{,}317$. Đáp án phổ biến hơn là đáp án sai, nên càng nhiều phiếu kết quả càng bị đẩy về phía sai. Số $0{,}683$ là của trường hợp $p=0{,}6$.
+S: SD6.8
 [[/]]

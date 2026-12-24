@@ -1,0 +1,10 @@
+$b$ :: Baseline: mốc so sánh không phụ thuộc hành động, thường lấy $V(s)$ :: R4.1
+$\pi_{\theta_{\text{old}}}$ :: Policy đã sinh ra mẻ mẫu, đóng băng cho tới khi sinh mẻ mới :: R4.2
+$r_t(\theta)$ :: Tỉ số xác suất mới trên cũ của hành động đã chọn. Ở đây $r$ không phải phần thưởng :: R4.2
+$A_t$ :: Advantage của hành động: dương thì tăng xác suất, âm thì giảm :: R4.2
+$J^{\text{IS}}(\theta)$ :: Mục tiêu thay thế chưa cắt, chỉ đáng tin khi hai policy còn gần nhau :: R4.2
+$\varepsilon$ :: Bề rộng của khoảng cắt $[1-\varepsilon,1+\varepsilon]$, ví dụ $0{,}2$ :: R4.3
+$L^{\text{PPO}}(\theta)$ :: Mục tiêu có cắt, là thứ ta muốn tăng. Loss trong mã là số đối của nó :: R4.3
+$\delta$ :: Mức KL trung bình tối đa mà TRPO cho phép. Ở bài R2, $\delta_t$ là sai số TD :: R4.4
+$\pi_{\text{ref}}$ :: Bản SFT đóng băng, làm mốc để phạt KL. Khác với $\pi_{\text{old}}$ :: R4.6
+$\beta$ :: Hệ số của phần phạt KL tới mô hình tham chiếu :: R4.6

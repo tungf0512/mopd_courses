@@ -4,7 +4,7 @@ Lớp cuối cùng của bản dựng, chạy sau lớp giọng giảng (`docs/V
 
 1. **Hoạt cảnh** (`anim`): học viên chọn một dự đoán trước, rồi hình mới trả lời. Trên hình có thể kéo ngang để tua, chạm để chạy hoặc dừng, kéo con trượt để đổi tham số, đặt hai phương án cạnh nhau, và làm một thử thách nhỏ.
 2. **Sân chơi** (`play`): không có nút Chạy. Học viên kéo, bấm, chơi từng lượt, và có hai hoặc ba nhiệm vụ với điều kiện đạt rõ ràng.
-3. **Mạch nối**: đầu bài có đường đi (bài trước → bài này → bài sau), một đoạn dẫn, một câu nhớ lại và bản đồ chương. Cuối bài có đoạn dẫn sang bài kế. Mã bài trong văn bản (R7, KD3.2) tự thành link có xem trước.
+3. **Mạch nối**: đầu bài có đường đi (bài trước → bài này → bài sau), một đoạn dẫn, một câu nhớ lại. Bản đồ chương nằm trong mục gập "Trong bài này". Cuối bài có đoạn dẫn sang bài kế. Mã bài trong văn bản (R7, KD3.2) tự thành link có xem trước.
 
 ## Tệp
 
@@ -97,6 +97,12 @@ ANIM_PLAY.<cảnh> = {
 ```text
 B1 LA1-LA3 | Đại số tuyến tính · Không gian và hình học
 PB1-PB3 |
+```
+
+Dòng bắt đầu bằng `@` mở một phần mới của menu, gồm tên phần và một câu giới thiệu hiện ở trang chủ:
+
+```text
+@ Toán nền | Vector, đạo hàm, xác suất, entropy: những công cụ mọi bài sau đều dùng
 ```
 
 `LA1-LA3` là cả dãy mã. Bỏ trống tên thì giữ tên chương đang có. Mỗi bài phải có đúng một chỗ, nếu không bản dựng sẽ dừng. Nền tảng đứng trước: một bài chỉ nên dựa vào những bài ở trên nó.

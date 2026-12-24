@@ -1,0 +1,10 @@
+$p_\theta(x_t\mid x_{\lt t})$ :: Xác suất mô hình dành cho token thật ở vị trí $t$ khi đã đọc phần đứng trước :: F8.1
+$\text{PPL}$ :: Perplexity: mũ của cross-entropy trung bình trên các token được chấm :: F8.1
+$z_i$ :: Logit, điểm số thô của token $i$ trước softmax :: F8.2
+$t>0$ :: Riêng ở F8.2: temperature, số dương chia vào mọi logit. Không phải vị trí $t$ :: F8.2
+$k$ :: Số token được giữ trong top-k. Trong pass@k, $k$ là số lần thử :: F8.2
+$p$ :: Ngưỡng tổng xác suất của top-p. Đừng lẫn với $p_i$, xác suất của riêng token $i$ :: F8.2
+$T-1$ :: Số cặp đầu vào và nhãn khi bạn tự dịch nhãn trong một khối $T$ token :: F8.4
+$a\,p_{\max}$ :: Ngưỡng của min-p, tính theo token mạnh nhất :: F8.6
+$\mathrm{KL}(b\,\|\,o)$ :: Độ lệch giữa phân phối $b$ đã sinh ra mẫu và phân phối $o$ đem so :: F8.11
+$P_{\text{accept}}$ :: Phân phối của những câu còn lại sau khi chọn lọc, có thể nghiêng về câu ngắn :: F8.12

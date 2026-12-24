@@ -176,38 +176,58 @@ So riêng hai loại cache thì nhỏ đi 32 lần, vì $V/d=32$. Nhưng đỉnh
 
 [[34 quiz]]
 .qs
-Q: Vì sao huấn luyện tốn khoảng $6N$ FLOP cho mỗi token?
-A) Vì mô hình có 6 lớp
-*B) Vì forward tốn khoảng $2N$ và backward tốn khoảng $4N$
-C) Vì Adam giữ 6 trạng thái cho mỗi tham số
-D) Vì phép tính được chia cho 6 GPU
-E: Trong forward, mỗi tham số tham gia một phép nhân và một phép cộng. Backward tính gradient theo cả activation lẫn trọng số nên gấp đôi. Cách đếm này bỏ qua bảng điểm attention.
+Q: Con số $6N$ FLOP cho mỗi token huấn luyện được chia ra thế nào?
+A) $3N$ cho forward, $3N$ cho backward
+*B) $2N$ cho forward, $4N$ cho backward
+C) $4N$ cho forward, $2N$ cho backward
+D) $2N$ cho forward, $2N$ cho backward, $2N$ cho Adam
+>A) Tổng thì đúng, nhưng chia đều là bỏ qua việc backward phải tính hai loại gradient, theo activation và theo trọng số. Mỗi loại tốn cỡ một lượt forward.
+>C) Bạn đảo hai vế. Forward chỉ có một phép nhân và một phép cộng cho mỗi tham số, còn backward mới là phần làm việc gấp đôi.
+>D) Adam cập nhật một lần cho cả batch, không phải cho từng token. Phần $2N$ ấy thuộc về backward, vốn cần $4N$.
+E: Trong forward, mỗi tham số tham gia một phép nhân và một phép cộng, tức $2N$. Backward tính gradient theo cả activation lẫn trọng số nên gấp đôi. Bước của Adam không nằm trong con số này: nó chạy một lần cho mỗi bước cập nhật, không chạy cho từng token.
+S: S1.1
 
-Q: MFU cho biết điều gì?
-A) GPU còn trống bao nhiêu bộ nhớ
-*B) FLOP hữu ích mỗi giây chiếm bao nhiêu phần đỉnh lý thuyết của phần cứng
-C) Cần bao nhiêu GPU để huấn luyện
-D) Mạng nối các GPU nhanh tới đâu
-E: Nhờ MFU, bạn đổi được tổng FLOP trên giấy thành thời gian gần với thực tế. Chia thẳng cho đỉnh lý thuyết sẽ ra con số quá lạc quan.
+Q: Mô hình có $10^9$ tham số, huấn luyện được $50\,000$ token mỗi giây trên GPU có đỉnh $10^{15}$ FLOP/s. MFU là bao nhiêu?
+A) $5\%$
+*B) $30\%$
+C) $10\%$
+D) $20\%$
+>A) Bạn lấy $N$ nhân số token rồi chia cho đỉnh, thiếu hệ số $6$. Mỗi token huấn luyện tốn $6N$ FLOP.
+>C) Con số này dùng $2N$, tức là chỉ có forward. Đang huấn luyện thì mỗi token còn thêm $4N$ của backward.
+>D) Bạn dùng $4N$, mới tính backward. Cộng thêm $2N$ của forward thì đủ $6N$.
+E: FLOP hữu ích mỗi giây là $6N$ nhân số token: $6\times10^9\times5\times10^4=3\times10^{14}$. Chia cho đỉnh $10^{15}$ được $30\%$. Ra $10\%$ là chỉ đếm forward, ra $20\%$ là chỉ đếm backward, còn $5\%$ là quên hẳn hệ số $6$.
+S: S1.5
 
-Q: Muốn ước lượng nhanh FLOP huấn luyện của một Transformer dense, bạn dùng công thức nào ($N$ là số tham số, $D$ là số token)?
-A) $C\approx N^2$
-*B) $C\approx 6ND$
-C) $C\approx D^2$
-D) $C\approx N/D$
-E: Mỗi token tốn khoảng $6N$ FLOP: 2 phần cho forward, 4 phần cho backward. Nhân với $D$ token là xong.
+Q: Bạn ước lượng FLOP huấn luyện bằng $C\approx6ND$. Giữ $N$ và tổng số token $D$, nhưng cho mỗi chuỗi dài gấp bốn. Con số ước lượng và chi phí thật thay đổi ra sao?
+A) Cả $6ND$ lẫn chi phí thật đều tăng gấp bốn
+*B) $6ND$ giữ nguyên, còn chi phí thật tăng lên
+C) Cả $6ND$ lẫn chi phí thật đều giữ nguyên
+D) $6ND$ tăng gấp bốn, chi phí thật giữ nguyên
+>A) $6ND$ chỉ có hai biến là $N$ và $D$, mà cả hai đều giữ nguyên. Chi phí thật thì có tăng, nhưng chỉ phần attention tăng gấp bốn.
+>C) Công thức đứng yên không có nghĩa là máy cũng vậy. Mỗi token giờ phải chấm điểm với nhiều token hơn, và phần đó nằm ngoài $6ND$.
+>D) Hai vế bị đổi chỗ. Công thức không thấy độ dài chuỗi nên giữ nguyên, còn máy thì phải tính bảng điểm lớn hơn.
+E: $6ND$ chỉ đếm phép tính có tham số tham gia, nên không thấy độ dài chuỗi. Bảng điểm attention không dùng tham số nào, và phần của nó cho mỗi token tỉ lệ với độ dài ngữ cảnh. Chỉ phần ấy tăng gấp bốn, nên tổng chi phí tăng ít hơn bốn lần.
+S: S1.3
 
-Q: Con số 16 byte mỗi tham số khi huấn luyện mixed-precision với Adam đến từ đâu?
-A) Từ việc lưu 4 bản sao trọng số fp32 để phòng sự cố
-*B) Trọng số và gradient fp16 ($2+2$), bản sao chủ fp32 (4), hai moment fp32 ($4+4$)
-C) Từ 16 lớp của mô hình, mỗi lớp 1 byte
-D) Từ việc dùng fp64 cho cả trọng số lẫn gradient
-E: Riêng hai moment của Adam đã chiếm 8 trong 16 byte, tức một nửa trạng thái mô hình. Activation chưa nằm trong con số này, và có lúc chính nó mới là phần lớn nhất.
+Q: Con số 16 byte mỗi tham số khi huấn luyện mixed-precision với Adam gồm những gì?
+A) Trọng số, gradient fp16; ba moment fp32 của Adam
+*B) Trọng số, gradient fp16; bản chủ, hai moment fp32
+C) Trọng số, gradient fp32; hai moment fp32, không bản chủ
+D) Trọng số, gradient, bản chủ fp32; hai moment fp16
+>A) Adam chỉ có hai moment, $m$ và $v$. Khoản 4 byte còn lại là bản sao fp32 của chính trọng số.
+>C) Đó là huấn luyện fp32 thuần, cộng lại cũng 16. Đề nói mixed-precision: trọng số và gradient chỉ 2 byte, bù lại phải có bản chủ.
+>D) Moment của Adam mới là thứ cần fp32, vì chúng gom những con số rất nhỏ. Trọng số và gradient dùng cho forward, backward thì ở fp16.
+E: Đếm lại: $2+2$ cho trọng số và gradient, $4$ cho bản sao chủ, $4+4$ cho hai moment. Cả bốn cách chia đều ra 16, nhưng mixed-precision giữ trọng số và gradient ở fp16, và cần bản chủ fp32 để không đánh rơi các bước cập nhật nhỏ. Activation chưa nằm trong con số này.
+S: S1.2
 
-Q: Tăng gấp đôi $d_{\text{model}}$ thì số tham số trong các lớp (không kể embedding) thay đổi thế nào?
-A) Không đổi
-B) Tăng gấp 2
-*C) Tăng gấp 4
-D) Giảm một nửa
-E: Số tham số là $12\,n_{\text{layer}}\,d^2$, phụ thuộc vào bình phương của $d$. Gấp đôi $d$ thì $2^2=4$ lần. Riêng bảng embedding chỉ tăng gấp 2.
+Q: Tăng gấp đôi $d_{\text{model}}$, giữ số lớp, thì số tham số trong các lớp (không kể embedding) tăng mấy lần?
+A) $16$ lần
+B) $2$ lần
+*C) $4$ lần
+D) $8$ lần
+>A) Bạn đã nhân 4 của attention với 4 của MLP. Hai phần này cộng với nhau, mỗi phần gấp 4 thì tổng cũng gấp 4.
+>B) Gấp 2 là cách bảng embedding tăng, vì nó chỉ có một chiều là $d$. Ma trận trong các lớp có cả hai chiều theo $d$.
+>D) $8$ là $2^3$, hoặc cộng 4 của attention với 4 của MLP. Số tham số theo $d^2$, và tổng của hai phần cùng gấp 4 vẫn là gấp 4.
+E: Số tham số là $12\,n_{\text{layer}}\,d^2$, nên gấp đôi $d$ thì nhân $2^2=4$. Attention và MLP cùng tăng 4 lần thì tổng cũng tăng 4 lần, không cộng thành 8 hay nhân thành 16. Riêng bảng embedding chỉ tăng gấp 2.
+S: S1.1
 [[/]]

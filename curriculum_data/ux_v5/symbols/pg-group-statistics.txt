@@ -1,0 +1,12 @@
+$R(y)$ :: Reward của cả câu $y$, viết hoa; trong nhóm viết $R_i$ :: PG3.1
+$s(y)$ :: Hướng làm câu $y$ dễ xảy ra hơn, $\nabla_\theta\log\pi_\theta(y\mid x)$; trung bình bằng 0. Ở PG3.5, $s$ lại là xác suất đúng :: PG3.1
+$b$ :: Baseline: con số trừ khỏi reward, không được phụ thuộc câu đang xét :: PG3.1
+$b^*$ :: Baseline ít nhiễu nhất, trung bình reward có trọng số $\|s\|^2$ :: PG3.2
+$V^\pi$ :: Reward trung bình theo policy; thường khác $b^*$ :: PG3.2
+$p$ :: Trong ví dụ Bernoulli: xác suất trả lời đúng :: PG3.2
+$G$ :: Cỡ nhóm: số câu sinh cho cùng một prompt :: PG3.3
+$\bar R$ :: Trung bình reward của cả nhóm, gồm cả câu đang xét :: PG3.3
+$A_i^{\mathrm{LOO}}$ :: Advantage leave-one-out: so câu $i$ với trung bình $G-1$ câu còn lại :: PG3.3
+$\epsilon$ :: Số nhỏ thêm vào độ lệch chuẩn; ba cách thêm cho ba công thức khác nhau :: PG3.4
+$1-s^G-(1-s)^G$ :: Xác suất một nhóm có cả câu đúng lẫn câu sai :: PG3.5
+$\alpha$ :: Hệ số trộn hai loại advantage trên cùng batch :: PG3.9

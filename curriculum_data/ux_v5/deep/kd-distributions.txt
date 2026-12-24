@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+KD1.7 :: Dành cho bạn muốn ôn cross-entropy và KL qua một bài giảng tiếng Anh.
+KD1.9 :: Dành cho bạn đang đọc hai bản mã, một bản nhân $T^2$ còn một bản thì không.
+KD1.10 :: Dành cho bạn sắp đặt temperature riêng cho từng teacher.

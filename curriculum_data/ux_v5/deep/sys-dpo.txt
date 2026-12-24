@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+S6.3 :: Dành cho bạn có GPU và muốn tự huấn luyện một mô hình nhỏ bằng DPO.
+S6.6 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc đang tìm bài đọc tiếp về DPO, IPO, SimPO và KTO.

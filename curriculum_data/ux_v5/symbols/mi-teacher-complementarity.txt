@@ -1,0 +1,6 @@
+$C_A$ :: Bằng $1$ nếu teacher A làm đúng bài đang xét, bằng $0$ nếu sai :: MI2.1
+$E[C_A]$ :: Độ chính xác của A trên bộ bài :: MI2.1
+$E[C_AC_B]$ :: Tỉ lệ bài cả A lẫn B cùng đúng, phần mà bảng điểm cá nhân không cho biết :: MI2.1
+$P(\text{A hoặc B đúng})$ :: Độ phủ oracle: tỉ lệ bài có ít nhất một người đúng :: MI2.1
+$q_1$ :: Phân phối của teacher thứ nhất tại một tiền tố, ở đây là $(0{,}9;0{,}1)$ :: MI2.4
+$q_2$ :: Phân phối của teacher thứ hai tại cùng tiền tố, ở đây là $(0{,}1;0{,}9)$ :: MI2.4

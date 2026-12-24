@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+B4.7 :: Dành cho bạn chưa rõ SFT khác mid-training ở chỗ nào khi cả hai dùng cùng một loss.
+B4.8 :: Dành cho bạn muốn biết vì sao không khởi tạo cả hai ma trận LoRA bằng 0.
+B4.9 :: Dành cho bạn thích nghe giảng bằng tiếng Anh.

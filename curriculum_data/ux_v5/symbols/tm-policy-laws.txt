@@ -1,0 +1,12 @@
+$h$ :: Tiền tố: prompt cộng những token đã viết :: TM1.1
+$a$ :: Token tiếp theo, đứng sau tiền tố $h$ :: TM1.1
+$b$ :: Phân phối đã thật sự sinh ra token, sau temperature, top-k và mọi mặt nạ :: TM1.1
+$o$ :: Mốc cũ được giữ cố định để đo mô hình đi xa tới đâu :: TM1.1
+$p_\theta$ :: Mô hình đang học :: TM1.1
+$q$ :: Teacher hoặc mô hình tham chiếu. Tỉ số với $q$ là tín hiệu dạy, không phải phép hiệu chỉnh :: TM1.1
+$k$ :: Tỉ số $o/b$: sửa độ lệch có sẵn trong dữ liệu, giữ cố định :: TM1.1
+$r$ :: Tỉ số $p_\theta/o$: đo mô hình đã rời mốc bao xa, đây là thứ bị cắt ngưỡng :: TM1.1
+$A$ :: Trong $\min(rA,\operatorname{clip}(r)A)$ là advantage. Còn trong $b(A)$, chữ $A$ là tên một token :: TM1.1
+$f$ :: Đại lượng ta muốn lấy trung bình; trong cây hai bước, $f=1$ ở nhánh L :: TM1.2
+$W_{1:t}$ :: Tích tỉ số $o/b$ từ bước $1$ tới bước $t$: sửa cả tiền tố lẫn token hiện tại :: TM1.3
+$v,\;u,\;\theta$ :: Checkpoint đã sinh câu, mốc cũ, và mô hình hiện tại khi đi tìm nguyên nhân lệch :: TM1.5

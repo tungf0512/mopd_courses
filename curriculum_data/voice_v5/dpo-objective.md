@@ -141,29 +141,45 @@ Có những phương pháp rẽ khỏi con đường này ở các chỗ khác n
 .qs
 Q: Cho $q=[0{,}8;\,0{,}2]$, $r=[0;\,\ln4]$, $\beta=1$. Xác suất policy tối ưu sinh ra B, và xác suất B thắng A theo Bradley–Terry, lần lượt là bao nhiêu?
 *A) $0{,}5$ và $0{,}8$
-B) Cả hai đều $0{,}5$
+B) $0{,}5$ và $0{,}5$
 C) $0{,}8$ và $0{,}5$
-D) Cả hai đều $0{,}8$
-E: Hai trọng số chưa chuẩn hóa đều bằng $0{,}8$ nên mỗi câu được sinh một nửa số lần. Còn việc thắng thua chỉ nhìn hiệu reward: $\sigma(\ln4)=4/5$.
+D) $0{,}8$ và $0{,}8$
+>B) Xác suất sinh ra thì đúng. Nhưng việc thắng thua chỉ nhìn hiệu reward $\ln4$, và $\sigma(\ln4)=0{,}8$. Sinh ra ngang nhau chưa có nghĩa là hay ngang nhau.
+>C) Bạn tính được cả hai số nhưng gán ngược. $0{,}8$ là xác suất B được người chấm thích hơn, $0{,}5$ là xác suất policy viết ra B.
+>D) Bạn đã lấy xác suất thắng làm luôn xác suất sinh ra. Tham chiếu chỉ cho B $0{,}2$, nên reward phải bù phần thiệt ấy trước.
+E: Hai trọng số chưa chuẩn hóa đều bằng $0{,}8$ nên mỗi câu được sinh một nửa số lần. Còn việc thắng thua chỉ nhìn hiệu reward: $\sigma(\ln4)=4/5$. Nếu bạn ra $0{,}8$ cho cả hai thì đã quên rằng tham chiếu nghiêng về A.
+S: DP1.5
 
 Q: Đặt $\tilde r=\beta\log(\pi/q)$ với $\pi$ và $q$ dương, đã chuẩn hóa, trên tập hữu hạn. Hằng số chuẩn hóa $Z$ của reward này bằng bao nhiêu?
-A) Luôn bằng 0
-B) Không tồn tại
-*C) Bằng 1, vì $\sum q\,e^{\tilde r/\beta}=\sum\pi$
-D) Bằng $Z$ của mọi reward cùng họ
-E: Nhân $q$ với $e^{\tilde r/\beta}=\pi/q$ thì được đúng $\pi$, cộng lại là 1. Các reward khác trong họ hơn kém một hằng số, nên $Z$ của chúng có thể khác 1.
+A) Bằng 0, vì reward ngầm đã khử hết hằng số
+B) Tùy $\beta$, vì $\beta$ nằm ở mẫu của số mũ
+*C) Bằng 1, vì các trọng số cộng lại thành $\sum\pi$
+D) Bằng $Z$ của mọi reward khác trong cùng họ
+>A) Thứ bằng 0 là $\log Z$. Còn $Z$ là tổng của các số dương nên không thể bằng 0.
+>B) $\beta$ có trong reward ngầm và cũng có trong số mũ, nên chúng khử nhau. Còn lại đúng $\pi/q$, với $\beta$ nào cũng vậy.
+>D) Cộng $c$ vào mọi reward thì $Z$ nhân thêm $e^{c/\beta}$. Trong một họ, $Z$ thay đổi, thứ giữ nguyên là policy.
+E: Nhân $q$ với $e^{\tilde r/\beta}=\pi/q$ thì được đúng $\pi$, cộng lại là 1. Thứ bằng 0 là $\log Z$, không phải $Z$. Các reward khác trong họ hơn kém một hằng số, nên $Z$ của chúng có thể khác 1.
+S: DP1.3
 
-Q: Vì sao $\log Z$ biến mất khi suy ra loss DPO?
-A) Vì KL bằng 0 với mọi policy
-B) Vì hai câu trả lời dài bằng nhau
-C) Vì mô hình tham chiếu đã bị bỏ đi
-*D) Vì hai câu có cùng prompt nên cùng được cộng $\beta\log Z(x)$, và lấy hiệu thì nó triệt tiêu
-E: Nếu ghép hai câu của hai prompt khác nhau, hai hằng số nói chung khác nhau và không triệt tiêu nữa.
+Q: Bạn lỡ ghép câu A của prompt này với câu B của một prompt khác thành một cặp DPO. Vì sao công thức margin không còn đúng?
+A) Hai câu khác độ dài nên phải chia cho số token
+B) Mô hình tham chiếu chỉ chấm được một prompt
+C) Hệ số $\beta$ của hai prompt không còn bằng nhau
+*D) Hai câu mang hai số $\log Z$ khác nhau
+>A) Hai câu cùng prompt cũng thường dài ngắn khác nhau mà DPO vẫn đúng, vì nó dùng log-xác suất của cả câu.
+>B) Tham chiếu chấm được mọi prompt, và bạn vẫn tính ra đủ bốn con số. Vấn đề là hiệu của chúng không còn bằng hiệu reward.
+>C) $\beta$ là một hệ số chung cho cả bộ dữ liệu. Thứ thay đổi theo prompt là hằng số chuẩn hóa $Z(x)$.
+E: $\log Z(x)$ là hằng số theo từng prompt. Hai câu cùng prompt thì cùng được cộng $\beta\log Z(x)$, và phép trừ xóa nó đi. Khác prompt thì hai hằng số nói chung khác nhau nên còn sót lại. Độ dài không liên quan: hai câu cùng prompt vẫn được phép dài ngắn khác nhau.
+S: DP1.4
 
-Q: Công thức từ reward sang policy tối ưu có bảo đảm rằng huấn luyện DPO trên một bộ dữ liệu hữu hạn sẽ tìm ra đúng "reward thật" không?
-A) Có, vì công thức đã được chứng minh
-*B) Không, còn tùy sở thích có theo Bradley–Terry không, dữ liệu phủ tới đâu, mô hình và việc tối ưu ra sao
-C) Có, chỉ cần một cặp câu trả lời
-D) Có, miễn là không dùng PPO
-E: Công thức đúng trong thế giới lý tưởng với phân phối chọn tự do. Đổi cách viết reward không tự lấp được chỗ dữ liệu thiếu hay giả định sai.
+Q: Một nhóm chạy DPO trên một bộ dữ liệu hữu hạn rồi viết: "công thức đã được chứng minh, vậy ta có đúng policy tối ưu của reward thật". Lỗ hổng nằm ở đâu?
+A) Chứng minh ấy chỉ áp dụng khi $\beta=1$
+*B) Các giả định của chứng minh có thể không đúng ở đây
+C) DPO cần thêm một chặng PPO thì mới tới nghiệm
+D) Chứng minh ấy đòi mô hình tham chiếu phải đều
+>A) Phép suy dùng $\beta>0$ bất kỳ. Ví dụ trong bài lấy $\beta=1$ chỉ để tính tay cho gọn.
+>C) DPO được dựng lên để khỏi phải chạy RL. Khi đủ các giả định, khớp dữ liệu so sánh đã dẫn tới nghiệm.
+>D) Tham chiếu chỉ cần dương trên các câu đang xét. Ví dụ $[0{,}8;\,0{,}2]$ trong bài nghiêng hẳn một bên mà phép suy vẫn đúng.
+E: Chứng minh cần sở thích theo Bradley–Terry, dữ liệu phủ đủ, policy biểu diễn được nghiệm và tối ưu tới nơi. Một bộ dữ liệu hữu hạn cùng một mạng nơ-ron có thể hụt ở bất kỳ điều nào. Còn $\beta$ và mô hình tham chiếu thì được tự do hơn: chỉ cần $\beta>0$ và $q$ dương.
+S: DP1.6
 [[/]]

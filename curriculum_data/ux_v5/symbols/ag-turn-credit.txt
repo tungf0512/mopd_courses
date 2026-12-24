@@ -1,0 +1,8 @@
+$\gamma$ :: Hệ số chiết khấu theo lượt; trong ví dụ là $0{,}9$, nên tới đích sớm được lợi một chút :: AG5.2
+$R_t^{(i)}$ :: Return của quỹ đạo $i$ tính từ bước $t$ trở đi, có chiết khấu; vẫn chứa may rủi của các bước sau :: AG5.2
+$A^E(\tau_i)$ :: Advantage của cả quỹ đạo $i$ như trong GRPO: một số chung cho mọi bước :: AG5.2
+$A^S(a_t^{(i)})$ :: Advantage khi so với các bước xuất phát từ cùng trạng thái; bằng 0 nếu nhóm chỉ có một phần tử :: AG5.2
+$\omega$ :: Trọng số: tin phần so sánh tại chỗ $A^S$ tới mức nào :: AG5.2
+$V(s)$ :: Giá trị của một trạng thái: từ chỗ này, nói chung thì được bao nhiêu :: AG5.4
+$r_t$ :: Phần thưởng nhận ngay ở bước $t$; trong ví dụ chỉ bước cuối của lần 1 khác 0 :: AG5.4
+$\delta_t$ :: Công của riêng bước $t$: thưởng vừa nhận cộng giá trị chỗ mới tới (đã chiết khấu), trừ giá trị chỗ vừa rời :: AG5.4

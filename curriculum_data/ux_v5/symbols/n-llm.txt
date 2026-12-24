@@ -1,0 +1,8 @@
+$p_\theta(x_t\mid x_{\lt t})$ :: Xác suất của token thứ $t$ khi đã biết mọi token đứng trước :: N5.1
+$T$ :: Số token trong chuỗi, cũng là số dự đoán có được sau một lượt chạy xuôi :: N5.1
+$\mathcal{L}$ :: Cross-entropy trung bình trên các vị trí được chấm :: N5.1
+$e^{\mathcal{L}}$ :: Perplexity, tức mũ của loss trung bình :: N5.1
+$N$ :: Số khối Transformer xếp chồng. Ở bài S1, chữ này là tổng số tham số :: N5.2
+$k$ :: Trong top-$k$: số token có logit cao nhất được giữ lại khi sinh chữ :: N5.3
+$V$ :: Số token trong từ điển, ở lab là số ký tự khác nhau :: N5.3
+$\ln V$ :: Loss khi đoán đều mọi token, mốc để so loss lúc mới bắt đầu :: N5.3

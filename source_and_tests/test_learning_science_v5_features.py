@@ -27,6 +27,7 @@ def test_guidance_modes(page):
             else:
                 expect(section).to_be_hidden()
     page.reload(wait_until="load")
+    open_details(page, ".sc-scaffold")
     expect(page.locator("#sc-mode-select")).to_have_value("independent")
 
 
@@ -97,9 +98,9 @@ def test_quiz_progress_survives_reload(page):
     assert questions.count() > 0
     for i in range(questions.count()):
         questions.nth(i).locator('.opt[data-correct="1"]').click()
-    expect(page.locator("#doneT")).to_have_text("Bạn đã hoàn thành bài này")
+    expect(page.locator("#doneT")).to_have_text("Bạn đã nắm bài này")
     page.reload(wait_until="load")
-    expect(page.locator("#doneT")).to_have_text("Bạn đã hoàn thành bài này")
+    expect(page.locator("#doneT")).to_have_text("Bạn đã nắm bài này")
 
 
 def test_storage_survives_browser_restart(playwright_runtime, course_url, viewport, tmp_path, pytestconfig):

@@ -112,31 +112,47 @@ Hiện tượng này không chỉ có ở best-of-N. Bạn so hai teacher có tr
 
 [[32 quiz]]
 .qs
-Q: Câu lách luật chiếm xác suất $\varepsilon$ và luôn được reward model chấm cao nhất. Sinh $N$ câu độc lập rồi chọn câu điểm cao nhất. Xác suất chọn trúng câu lách luật là bao nhiêu?
-A) $\varepsilon/N$
-B) Luôn là $\varepsilon$
+Q: Câu lách luật chiếm xác suất $\varepsilon$ trong bộ sinh và luôn được reward model chấm cao nhất. Sinh $N$ câu độc lập rồi chọn câu điểm cao nhất. Xác suất chọn trúng câu lách luật là bao nhiêu?
+A) $\varepsilon$
+B) $N\varepsilon$
 *C) $1-(1-\varepsilon)^N$
-D) $N\varepsilon$ với mọi $N$
-E: Chỉ cần ít nhất một câu lách luật xuất hiện là nó thắng. $N\varepsilon$ chỉ gần đúng khi $N\varepsilon$ rất nhỏ, và có thể vượt quá 1.
+D) $(1-\varepsilon)^N$
+>A) Bộ sinh không đổi, nhưng câu được chọn thì có. Chỉ cần một câu lách luật lọt vào nhóm là nó thắng, nên càng nhiều câu càng dễ trúng.
+>B) $N\varepsilon$ chỉ xấp xỉ được khi $N\varepsilon$ rất nhỏ, vì nó đếm trùng những nhóm có hai câu lách luật. Với $N=200$, $\varepsilon=0{,}01$ nó còn vượt quá 1.
+>D) Đó là xác suất cả nhóm *sạch*, tức không có câu lách luật nào. Nó cũng là giá trị thật trung bình của câu được chọn, không phải xác suất chọn sai.
+E: Chỉ cần ít nhất một câu lách luật xuất hiện là nó thắng, nên lấy 1 trừ xác suất cả $N$ câu đều sạch. Với $\varepsilon=0{,}01$ và $N=100$, con số này khoảng 63%. $N\varepsilon$ chỉ gần đúng khi $N\varepsilon$ rất nhỏ.
+S: RM4.2
 
-Q: Với $\varepsilon=0{,}01$, $u(A)=1$, $u(B)=0$, điểm chấm $\hat r(A)=1$, $\hat r(B)=2$ và $N=2$. Giá trị thật trung bình và điểm chấm trung bình của câu được chọn là:
+Q: Với $\varepsilon=0{,}01$, $u(A)=1$, $u(B)=0$, điểm chấm $\hat r(A)=1$, $\hat r(B)=2$ và $N=2$. Giá trị thật trung bình và điểm chấm trung bình của câu được chọn lần lượt là:
 A) $0{,}99$ và $1{,}01$
-B) $1$ và $2$
+B) $0{,}98$ và $1{,}02$
 C) $0{,}0199$ và $0{,}9801$
 *D) $0{,}9801$ và $1{,}0199$
-E: Giá trị thật là $0{,}99^2=0{,}9801$, điểm chấm là $2-0{,}9801$. Tăng $N$, một số giảm còn số kia tăng. Đáp án A là trường hợp $N=1$.
+>A) Đó là trường hợp $N=1$, khi chưa có phép chọn nào. Với hai câu, cả hai phải cùng sạch thì mới được giá trị 1.
+>B) Bạn trừ thẳng $N\varepsilon=0{,}02$. Cách đúng là $0{,}99^2$, vì hai lần sinh độc lập: $0{,}9801$.
+>C) $0{,}0199$ là xác suất chọn trúng $B$, không phải giá trị thật. Còn $0{,}9801$ là giá trị thật; điểm chấm là $2-0{,}9801$.
+E: Giá trị thật là xác suất cả hai câu đều là $A$: $0{,}99^2=0{,}9801$. Điểm chấm là $1\times0{,}9801+2\times0{,}0199=2-0{,}9801=1{,}0199$. Tăng $N$, số đầu giảm còn số sau tăng; đáp án $0{,}99$ và $1{,}01$ là trường hợp $N=1$.
+S: RM4.2
 
 Q: Trong một nhóm câu cố định, mọi câu đều bị chấm lệch không quá $\delta$. Câu điểm cao nhất kém câu thật sự tốt nhất tối đa bao nhiêu?
 *A) $2\delta$, tính trong nhóm câu đó
 B) $0$, vì đã chọn câu điểm cao nhất
-C) $2\delta$, tính trên mọi câu có thể viết ra
-D) $2\sqrt{\text{MSE}}$ của tập validation
-E: Câu tốt nhất có thể bị chấm thấp đi $\delta$ và câu được chọn được chấm cao lên $\delta$. Chặn này chỉ nói về nhóm đang có, và MSE trung bình không thay được sai số lớn nhất.
+C) $2\delta$, so với mọi câu có thể viết
+D) $\delta$, vì chỉ câu được chọn bị lệch
+>B) Câu điểm cao nhất chưa chắc là câu tốt nhất. Câu tốt nhất có thể bị chấm thấp đi, câu khác được chấm cao lên và vượt qua nó.
+>C) Chặn này chỉ so trong nhóm đã sinh. Nếu bộ sinh chưa tạo ra lời giải tốt, chọn khéo tới đâu cũng không với tới được.
+>D) Bạn mới tính một lần chấm lệch. Câu tốt nhất cũng có thể bị chấm thấp đi tới $\delta$, nên có hai lần lệch cộng lại.
+E: Câu tốt nhất có thể bị chấm thấp đi $\delta$, câu được chọn có thể được chấm cao lên $\delta$, cộng lại là $2\delta$. Chặn này chỉ nói về nhóm đang có. Nó cũng đòi sai số nhỏ ở *từng* câu, điều mà MSE trung bình không bảo đảm.
+S: RM4.3
 
-Q: Mọi mô hình trong ensemble đều chấm $A=1$, $B=2$, mà $B$ là câu lách luật. Lấy trung bình trừ $\lambda$ lần độ lệch chuẩn có sửa được không?
-A) Có, với mọi $\lambda$
-*B) Không, độ lệch chuẩn bằng 0 nên vẫn chọn $B$
-C) Có, vì đây là cận dưới của giá trị thật
-D) Có, nếu thêm phạt KL
-E: Điểm thận trọng chỉ phạt chỗ các mô hình bất đồng. Khi chúng cùng sai theo một kiểu, không có bất đồng nào để phạt.
+Q: Mọi mô hình trong ensemble đều chấm $A=1$, $B=2$, mà $B$ là câu lách luật. Chọn theo trung bình trừ $\lambda$ lần độ lệch chuẩn thì kết quả ra sao?
+A) Sửa được, nếu chọn $\lambda$ đủ lớn
+*B) Vẫn chọn $B$, dù $\lambda$ lớn tới đâu
+C) Sửa được, vì nó là một cận dưới chắc chắn
+D) Sửa được, nếu cộng thêm phạt KL
+>A) Phần bị trừ là $\lambda$ nhân độ lệch chuẩn. Các mô hình chấm giống hệt nhau nên độ lệch chuẩn bằng 0, và $\lambda$ lớn tới đâu cũng chỉ trừ đi 0.
+>C) Điểm thận trọng chỉ là cận dưới khi độ bất định của ensemble đáng tin. Ở đây cả ensemble cùng sai, nên nó vẫn cho $B$ điểm 2.
+>D) Phạt KL làm việc đi xa mô hình tham chiếu tốn kém hơn, nhưng không sửa điểm của $B$. Trong best-of-N, $B$ vẫn là câu điểm cao nhất.
+E: Điểm thận trọng chỉ phạt chỗ các mô hình bất đồng. Khi chúng cùng sai theo một kiểu, độ lệch chuẩn bằng 0 và không có gì để phạt. Vì thế đây là một mẹo thận trọng, chưa phải cận dưới chắc chắn của giá trị thật.
+S: RM4.5
 [[/]]

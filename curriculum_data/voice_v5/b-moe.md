@@ -135,31 +135,47 @@ R3 xử lý đúng chỗ này. Lúc sinh, nó ghi lại tập expert đã chọn
 
 [[30 quiz]]
 .qs
-Q: Bên sinh và bên huấn luyện chọn khác expert cho cùng một token. Kỹ thuật nào nhắm thẳng vào chuyện này?
-A) Loss cân bằng tải
-*B) R3, dùng lại lựa chọn expert đã ghi lúc sinh
-C) LoRA
-D) Tăng dần learning rate lúc đầu
-E: R3 phát lại tập expert của lúc sinh khi huấn luyện, nên hai bên đi qua cùng những mạng con. Bài U3 nói kỹ hơn.
+Q: Bạn ghi log và thấy bên sinh với bên huấn luyện chọn khác expert cho cùng một token, ở cùng checkpoint. Cách nào làm hai bên đi qua cùng những expert?
+A) Tăng hệ số $\alpha$ của loss cân bằng tải để tải đều hơn
+*B) Ghi tập expert lúc sinh rồi dùng lại tập ấy khi huấn luyện
+C) Đổi sang tỉ số tính trên cả câu như GSPO để bớt nhiễu
+D) Bỏ khỏi loss những token mà xác suất hai bên lệch nặng
+>A) Loss cân bằng tải lo chuyện chia việc giữa các expert. Nó không làm hai hệ thống chọn giống nhau cho cùng một token.
+>C) GSPO làm tỉ số bớt nhạy với từng token, nhưng hai bên vẫn đi qua những expert khác nhau như trước.
+>D) Đó là cách của IcePop: bỏ token lệch nặng ra khỏi loss. Những token còn lại vẫn có thể đi qua expert khác nhau ở hai bên.
+E: R3 ghi tập expert lúc sinh và phát lại khi huấn luyện, còn softmax của router vẫn tính lại từ logit hiện tại trên tập ấy. Nhờ vậy hai bên đi qua cùng những mạng con mà gradient vẫn tới được router. GSPO và IcePop là cách sống chung với tỉ số dao động, không làm lựa chọn expert khớp lại.
+S: B5.6
 
-Q: Vì sao MoE có thể rất lớn mà mỗi token vẫn tốn ít phép tính?
-A) Vì MoE không có attention
-*B) Vì mỗi token chỉ đi qua vài expert, nên phép tính theo số tham số kích hoạt
-C) Vì MoE luôn dùng số thực 8-bit
-D) Vì MoE có ít lớp hơn
-E: DeepSeek-V3 có khoảng 671 tỉ tham số nhưng mỗi token chỉ kích hoạt khoảng 37 tỉ. Bộ nhớ thì vẫn phải chứa tất cả.
+Q: Một lớp có 16 expert bằng nhau, mỗi token chọn 2, batch có 1.200 token. Router lệch tới mức token nào cũng có expert số 1 trong hai lựa chọn. Expert số 1 phải xử lý bao nhiêu?
+A) 2.400 lượt, gấp 16 lần mức chia đều
+*B) 1.200 lượt, gấp 8 lần mức chia đều
+C) 1.200 lượt, gấp 16 lần mức chia đều
+D) 150 lượt, bằng đúng mức chia đều
+>A) Hai lựa chọn của một token là hai expert khác nhau. Expert số 1 chỉ nhận mỗi token đúng một lượt, không phải hai.
+>C) Bạn chia 1.200 token cho 16 expert mà quên mỗi token gửi 2 lượt. Có $1200\times2=2400$ lượt, chia đều là 150 chứ không phải 75.
+>D) Số tham số kích hoạt của mỗi token không đổi, nhưng tải của từng expert thì có. Expert số 1 phải nhận lượt của mọi token.
+E: Có $1200\times2=2400$ lượt gửi, chia đều cho 16 expert là 150. Token nào cũng chọn expert số 1 thì nó nhận 1.200 lượt, gấp 8 lần, và cả lớp phải chờ nó. Trên giấy, mỗi token vẫn chỉ dùng $2/16$ tham số expert, nên con số kích hoạt không báo cho bạn chuyện này.
+S: B5.4
 
-Q: Loss phụ cân bằng tải được thêm vào để làm gì?
-A) Trực tiếp tăng độ chính xác
-*B) Ngăn router dồn phần lớn token vào vài expert
-C) Giảm kích thước từ điển
-D) Làm bộ tách token chạy nhanh hơn
-E: Không có nó, expert được chọn nhiều sẽ càng giỏi và càng được chọn. Giá trị $E\sum_i f_iP_i=1$ là mốc khi mọi thứ chia đều, không phải mức thấp nhất, nên vẫn cần xem tải thật.
+Q: Với top-1 và hai expert, batch X cho $E\sum_i f_iP_i=0{,}94$, batch Y cho đúng $1$. Batch nào chắc chắn có tải chia đều hơn?
+A) Batch X, vì tổng này càng nhỏ thì tải càng đều
+*B) Không biết được nếu chỉ nhìn hai con số này
+C) Batch Y, vì bằng 1 nghĩa là tải chia đều hẳn
+D) Không batch nào, vì tổng này không xuống dưới 1
+>A) 1 không phải mức thấp nhất của tổng này. Một batch lệch tải vẫn có thể cho tổng dưới 1, nên nhỏ hơn chưa chắc đã đều hơn.
+>C) Tải chia đều thì tổng bằng 1, nhưng chiều ngược lại không đúng. Một batch dồn $90\%$ token vào một expert vẫn có thể cho đúng 1.
+>D) Tổng này xuống dưới 1 được, khi expert nhận nhiều token lại có xác suất router trung bình không cao. Số 1 là mốc, không phải sàn.
+E: $E\sum_i f_iP_i=1$ khi tải và xác suất đều chia đều, nhưng 1 không phải mức thấp nhất, và bằng 1 cũng chưa chắc là đều. Với hai expert, $f=(0{,}6;\,0{,}4)$ có thể cho khoảng $0{,}94$, còn $f=(0{,}9;\,0{,}1)$ có thể cho đúng 1. Muốn biết tải, hãy đếm số token của từng expert.
+S: B5.2
 
-Q: Vì sao router làm RL trên MoE khó hơn?
-A) Vì router chiếm phần lớn thời gian tính
-*B) Vì chọn top-k là quyết định cứng, sai khác nhỏ có thể đổi expert và làm xác suất token dao động
-C) Vì router không có tham số để học
-D) Vì mô hình MoE không dùng gradient
-E: RL so xác suất của cùng một câu ở hai lần tính. Token đổi expert thì hai lần tính đi qua hai hàm khác nhau. GSPO và R3 ra đời để xử lý chuyện đó.
+Q: Bên sinh và bên huấn luyện tính điểm router chỉ lệch nhau vài phần nghìn. Vì sao log-xác suất của một token vẫn có thể lệch nhiều?
+A) Sai số nhỏ của router bị softmax ở lớp đầu ra khuếch đại lên
+*B) Top-k là quyết định cứng, điểm sát nhau thì token đổi expert
+C) Loss cân bằng tải đẩy điểm router lệch thêm ở bên huấn luyện
+D) Router chiếm phần lớn phép tính nên dồn nhiều sai số làm tròn
+>A) Softmax đầu ra cho xác suất trên các token, khác với softmax của router. Sai số nhỏ đi qua một hàm trơn thì vẫn nhỏ; cái nhảy là lúc đổi expert.
+>C) Loss cân bằng tải chỉ góp vào gradient lúc học. Nó không cộng gì vào điểm router khi chạy xuôi để chấm xác suất token.
+>D) Router chỉ là một lớp tuyến tính rất nhỏ, sai số của nó cũng nhỏ. Vấn đề là sai số nhỏ ấy đủ để đổi expert được chọn.
+E: Top-k hoặc chọn, hoặc không. Khi hai expert có điểm sát nhau, lệch một phần nghìn là token đi qua một mạng khác, và đầu ra của lớp có thể nhảy xa. Vì vậy sai số router nhỏ chưa đủ để nói log-xác suất cũng lệch ít; R3 nhắm đúng vào chỗ này.
+S: B5.6
 [[/]]

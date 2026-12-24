@@ -163,7 +163,7 @@ A) Đúng bằng $q$
 B) $[1/3;\,1/3;\,1/3]$
 C) $[0{,}4249;\,0{,}4249;\,0{,}1502]$
 *D) $[0{,}45;\,0{,}45;\,0{,}1]$
-E: Cho $-0{,}9/u+0{,}1/(1-u)=0$ được $u=0{,}9$. Lựa chọn C là nghiệm của reverse KL.
+E: Cho $-0{,}9/u+0{,}1/(1-u)=0$ được $u=0{,}9$. Lựa chọn ‹C› là nghiệm của reverse KL.
 
 Q: Student không phân biệt được hai prompt có mục tiêu ngược nhau. Thêm teacher có giúp nó khớp cả hai không?
 A) Có, càng nhiều teacher càng đủ kiến thức

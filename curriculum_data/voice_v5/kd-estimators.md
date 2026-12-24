@@ -146,31 +146,47 @@ Log-tỉ số đôi khi rất lớn, nên nhiều hệ thống cắt nó ở m�
 
 [[47 quiz]]
 .qs
-Q: Tại một đoạn cố định, gradient của $D=\mathrm{KL}(p\,\|\,q)$ theo logit $z_j$ của student là gì?
-A) $\log(p_j/q_j)$
+Q: Tại một đoạn cố định, student có $p=\operatorname{softmax}(z)$, teacher $q$ đứng yên. Gradient của $D=\mathrm{KL}(p\,\|\,q)$ theo logit $z_j$ là gì?
+A) $\log(p_j/q_j)+1$
 B) $p_j-q_j$
-C) Luôn bằng 0
+C) $p_j\left(\log(p_j/q_j)+1\right)$
 *D) $p_j\left(\log(p_j/q_j)-D\right)$
-E: Lấy đạo hàm theo xác suất rồi nhân với đạo hàm của softmax. Đáp án B là gradient của chiều kia, $\mathrm{KL}(q\,\|\,p)$.
+>A) Đó là đạo hàm theo xác suất $p_j$. Bạn còn phải nhân với đạo hàm của softmax, bước làm số 1 biến mất và sinh ra $-D$.
+>B) $p_j-q_j$ là gradient của chiều kia, $\mathrm{KL}(q\,\|\,p)$, hay của cross-entropy với teacher. Ở đây phân phối đứng trước là $p$.
+>C) Bạn nhân với $p_j$ nhưng quên rằng softmax còn trừ đi trung bình theo $p$. Phép trừ ấy xóa số 1 và để lại $-D$; thiếu nó thì tổng gradient không bằng 0.
+E: Đạo hàm theo $p_j$ là $\log(p_j/q_j)+1$. Đạo hàm của softmax trừ đi trung bình theo $p$ của đại lượng này, nên số 1 triệt tiêu và còn lại $p_j(\log(p_j/q_j)-D)$. Đáp án $p_j-q_j$ là gradient của chiều kia, $\mathrm{KL}(q\,\|\,p)$.
+S: KD2.1
 
-Q: Bạn rút token từ student, tính $\log p-\log q$ rồi lan truyền ngược thẳng qua nó. Ngay tại lúc lấy mẫu, gradient trung bình là bao nhiêu?
+Q: Bạn rút token từ student, tính `logp - logq`, lấy trung bình rồi gọi `backward()` thẳng trên nó. Ngay tại lúc lấy mẫu, gradient trung bình mô hình nhận được là gì?
 A) Đúng bằng gradient của reverse KL
-*B) Bằng 0, thường khác gradient bạn cần
+*B) Bằng 0, mô hình chỉ nhận nhiễu
 C) Bằng gradient của forward KL
-D) Bằng gradient của cả câu
-E: Chỉ $\log p(a)$ còn gradient, và $\mathbb E[\nabla\log p]=0$. Đạo hàm qua việc rút token đã bị mất, vì mã token là số nguyên.
+D) Đúng hướng nhưng nhỏ hơn về độ lớn
+>A) Giá trị in ra đúng là ước lượng của KL, nên dễ yên tâm. Nhưng gradient không đi qua việc rút token; chỉ còn $\nabla\log p(a)$, mà trung bình của nó bằng 0.
+>C) Forward KL cần trọng số theo teacher. Ở đây phần của teacher không nhận gradient, còn phần của student có trung bình 0.
+>D) Hụt độ lớn là triệu chứng của bẫy thứ hai: viết $r(a)\log p(a)$ mà quên chặn gradient ở $r$. Lan truyền thẳng qua log-tỉ số thì còn tệ hơn, trung bình bằng 0.
+E: Mã token là số nguyên, nên đạo hàm qua việc rút token bị mất. Chỉ $\log p(a)$ còn gradient, và $\mathbb E_{a\sim p}[\nabla\log p(a)]=0$. Loss in ra vẫn là ước lượng đúng của KL, đó là lý do lỗi này khó thấy.
+S: KD2.3
 
 Q: Chỉ giữ token đầu, với $p=[0{,}5;\,0{,}5]$ và $q=[0{,}8;\,0{,}2]$. Loss $I_S$ và KL sau khi chuẩn hóa lại trong $S$ lần lượt là bao nhiêu?
-*A) Khoảng $0{,}0650$ và 0
-B) Cả hai $0{,}2231$
-C) Cả hai đều âm
-D) Luôn bằng nhau, vì cùng dùng một tập $S$
-E: Chuẩn hóa lại thì cả hai phân phối đều thành $[1]$ nên không còn khác nhau. $I_S$ giữ xác suất gốc và hai số hạng $-p+q$, nên vẫn thấy student cho token này ít hơn teacher.
+*A) $0{,}0650$ và $0$
+B) $0{,}2231$ và $0{,}2231$
+C) $-0{,}2350$ và $0$
+D) $0{,}0650$ và $-0{,}2350$
+>B) $0{,}2231$ là reverse KL trên cả bộ từ vựng. Khi chỉ giữ một token, cả hai loss đều bỏ phần của token thứ hai nên không còn bằng KL đầy đủ.
+>C) $-0{,}2350$ là $p_0\log(p_0/q_0)$ khi bỏ hai số hạng tuyến tính. $I_S$ còn cộng $-p_0+q_0=0{,}3$, nên ra $0{,}0650$.
+>D) $-0{,}2350$ là kết quả khi giữ xác suất gốc. Chuẩn hóa lại thì cả $p$ lẫn $q$ trên $S$ đều thành $[1]$, nên KL bằng 0.
+E: $I_S=0{,}5\ln(0{,}5/0{,}8)-0{,}5+0{,}8\approx0{,}0650$. Chuẩn hóa lại thì cả hai phân phối đều thành $[1]$ nên không còn khác nhau. Quên hai số hạng $-p+q$ là lỗi hay gặp nhất: nó cho $-0{,}2350$, một "khoảng cách" âm với gradient ngược chiều.
+S: KD2.5
 
-Q: Teacher đứng yên. Cross-entropy và forward KL có luôn cùng gradient khi tính cả việc student chọn đi tới đoạn nào không?
-A) Có, vì teacher không đổi
-B) Có, vì entropy của teacher là hằng số ở mọi nơi
-*C) Không, entropy của teacher khác nhau ở những đoạn khác nhau
-D) Có, chỉ là hai tên gọi của một loss
-E: Student có thể giảm cross-entropy bằng cách rẽ về những chỗ teacher ít phân vân. KL đã trừ phần entropy đó nên không thưởng cho việc né tránh.
+Q: Teacher đứng yên, nhưng student tự chọn đi tới đoạn nào. Tính cả đường đi ấy, cross-entropy với teacher và forward KL có cho cùng gradient không?
+A) Có, vì teacher không đổi theo tham số student
+B) Có, vì hai loss chỉ lệch nhau một hằng số
+*C) Không, vì entropy teacher mỗi đoạn một khác
+D) Có, nếu chỉ tính loss ở một bước sau cùng
+>A) Teacher đứng yên ở mỗi đoạn, nhưng student chọn đoạn nào thì đổi theo tham số. Phần entropy của teacher vì thế không còn là hằng số.
+>B) Chúng lệch nhau đúng bằng entropy của teacher. Ở một đoạn cố định thì đó là hằng số; khi đoạn do student chọn, nó thay đổi theo lựa chọn ấy.
+>D) Ví dụ rẽ trái hay phải chỉ tính loss ở bước sau mà gradient vẫn khác: cross-entropy có đạo hàm khoảng $0{,}3681$ theo $u$, còn KL bằng 0.
+E: Cross-entropy bằng forward KL cộng entropy của teacher. Student có thể giảm cross-entropy bằng cách rẽ về những chỗ teacher ít phân vân, dù đã khớp teacher ở mọi nơi. KL đã trừ phần entropy đó nên không thưởng cho việc né tránh.
+S: KD2.4
 [[/]]

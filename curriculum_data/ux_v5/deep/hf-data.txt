@@ -1,0 +1,5 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+HF1.6 :: Dành cho bạn có ngân sách chấm hữu hạn và phải chọn cặp nào đem đi chấm.
+HF1.7 :: Dành cho bạn muốn tự thiết kế một bộ dữ liệu sở thích nhỏ từ đầu tới cuối.
+HF1.8 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc có loại nhãn khác ngoài so cặp.
+HF1.9 :: Dành cho bạn đang có một policy trả lời tệ sau RLHF và cần dò xem hỏng từ khâu nào.

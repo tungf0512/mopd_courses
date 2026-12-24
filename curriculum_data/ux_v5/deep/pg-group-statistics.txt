@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+PG3.7 :: Dành cho bạn thích nghe giảng bằng tiếng Anh và muốn thấy các advantage này trong mã thật.
+PG3.9 :: Dành cho bạn đang đọc báo cáo GLM và thắc mắc vì sao ở đó $G=1$ vẫn chạy được.

@@ -158,5 +158,5 @@ A) $e^{-d}-1+d$
 B) $d^2$
 *C) $e^{d}-1-d$
 D) $d$
-E: Phần cộng thêm phải có trung bình bằng 0 dưới $\mu$. Tỉ số làm được điều đó là $p/\mu=e^d$. Lựa chọn đầu tiên dùng tỉ số ngược, đúng cho chiều KL kia với mẫu lấy từ $p$.
+E: Phần cộng thêm phải có trung bình bằng 0 dưới $\mu$. Tỉ số làm được điều đó là $p/\mu=e^d$. Lựa chọn ‹A› dùng tỉ số ngược, đúng cho chiều KL kia với mẫu lấy từ $p$.
 [[/]]

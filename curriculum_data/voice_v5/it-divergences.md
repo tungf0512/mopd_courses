@@ -236,5 +236,5 @@ A) Tiến về $-P_j$
 *B) Tiến về $0$
 C) Tăng vô hạn
 D) Bằng $\ln 2$
-E: Thừa số $Q_j$ kéo cả biểu thức về $0$, vì $Q_j\ln Q_j$ cũng về $0$ và KL tới hỗn hợp bị chặn. Đáp án A là gradient của forward KL.
+E: Thừa số $Q_j$ kéo cả biểu thức về $0$, vì $Q_j\ln Q_j$ cũng về $0$ và KL tới hỗn hợp bị chặn. Đáp án ‹A› là gradient của forward KL.
 [[/]]

@@ -1,0 +1,7 @@
+$h_t$ :: Tỉ lệ câu gian lận ở bước cập nhật $t$; ở đây $h$ không phải lịch sử :: AG8.3
+$\log\frac{h_t}{1-h_t}$ :: Log-odds của gian lận: bằng 0 khi tỉ lệ là 50%, âm khi còn hiếm :: AG8.3
+$\eta$ :: Cỡ bước cập nhật; trong ví dụ bằng 1 :: AG8.3
+$\bar r_{\text{hack}}$ :: Điểm trung bình của cách gian lận; trong ví dụ là $0{,}95$ :: AG8.3
+$\bar r_{\text{honest}}$ :: Điểm trung bình của cách làm thật thà; trong ví dụ là $0{,}30$ :: AG8.3
+$d$ :: Xác suất bộ giám sát bắt được một ca gian lận; giảm dần khi policy học cách né :: AG8.4
+$c$ :: Số điểm phạt mỗi lần bị bắt :: AG8.4

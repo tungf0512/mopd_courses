@@ -1,0 +1,7 @@
+$k$ :: Số lần thử mà ta giả vờ được phép dùng trong pass@k :: C1.1
+$n$ :: Tổng số câu trả lời đã sinh cho một bài, phải có $n\ge k$ :: C1.1
+$c$ :: Số câu đúng trong $n$ câu ấy :: C1.1
+$\binom{n-c}{k}/\binom{n}{k}$ :: Xác suất bốc $k$ câu mà trượt hết. Lấy $1$ trừ đi thì ra pass@k :: C1.1
+$c/n$ :: Tỉ lệ đúng quan sát được. Cắm thẳng nó vào $1-(1-x)^k$ sẽ cho số thấp hơn thật :: C1.5
+$\Delta_{SE}$ :: pass@256 của mô hình gốc trừ pass@1 sau RL. Càng nhỏ, RL càng gom được nhiều tiềm năng :: C1.6
+$p$ :: Xác suất đúng thật trong một lần thử. Trượt cả 256 lần chưa có nghĩa là $p=0$ :: C1.9

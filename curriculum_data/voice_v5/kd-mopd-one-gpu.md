@@ -18,7 +18,7 @@ Bạn chia đề đều cho hai teacher, vậy mà một teacher lại nắm 80%
 - Tính phần token mà mỗi teacher nắm giữ, chỉ từ số đề và độ dài câu trả lời.
 - Chọn mốc so sánh trước khi chạy, kể cả một mốc ngớ ngẩn.
 - Kiểm tra xem một hệ thống nhiều teacher đã nối dây đúng chưa.
-.pre Bài 5 về MOPD, KD1 và KD2 về cách ước lượng KL.
+.pre Bài 6 về MOPD, KD1 và KD2 về cách ước lượng KL.
 .next Bài về MiMo, để xem cùng ý tưởng này ở quy mô lớn.
 [[/]]
 
@@ -112,45 +112,69 @@ Chạy xong notebook, bạn chưa biết MOPD có tốt hay không. Cái bạn c
 
 [[31 quiz]]
 .qs
-Q: Bạn chia đề 50/50. Câu trả lời của hai miền dài 60 và 15 token. Miền thứ nhất chiếm bao nhiêu phần token?
+Q: Bạn chia đề 50/50 cho hai miền. Câu trả lời của chúng dài trung bình 60 và 15 token. Miền thứ nhất chiếm bao nhiêu phần token?
 *A) 80%
 B) 75%
 C) 50%
-D) 60%
-E: Miền thứ nhất góp $0{,}5\times60=30$, miền thứ hai góp $0{,}5\times15=7{,}5$. Vậy phần của nó là $30/37{,}5=0{,}8$.
+D) 20%
+>B) $1-15/60$ cho biết câu của miền kia ngắn hơn 75%. Muốn có phần của cả batch, bạn phải chia cho tổng token của hai miền.
+>C) Một nửa là phần đề. Mỗi đề của miền thứ nhất mang về 60 token, gấp 4 lần miền kia, nên phần token không còn là một nửa.
+>D) Đây là phần của miền thứ hai, $7{,}5/37{,}5$. Miền có câu dài phải nắm phần lớn hơn.
+E: Miền thứ nhất góp $0{,}5\times60=30$, miền thứ hai góp $0{,}5\times15=7{,}5$, nên phần của nó là $30/37{,}5=0{,}8$. Ra 50% là đếm theo đề. Ra 75% là lấy $1-15/60$, tức so với miền kia thay vì so với tổng.
+S: KD10.3
 
-Q: Vẫn hai miền ấy, chia đề thế nào để số token cân nhau?
+Q: Vẫn hai miền ấy, câu dài 60 và 15 token. Chia đề cho miền thứ nhất và miền thứ hai thế nào để số token cân nhau?
 A) 50% và 50%
 *B) 20% và 80%
-C) 40% và 60%
+C) 25% và 75%
 D) 80% và 20%
-E: Câu dài gấp 4 thì chỉ cần một phần tư số đề: $0{,}2\times60=0{,}8\times15=12$.
+>A) Chia đều đề thì token là $30$ so với $7{,}5$. Đó chính là tình trạng lệch mà ta đang muốn sửa.
+>C) Bạn đã lấy tỉ lệ đề $1:3$, nhưng câu dài hơn 4 lần chứ không phải 3. Nhân lại thử: $0{,}25\times60=15$, còn $0{,}75\times15=11{,}25$.
+>D) Tỉ lệ đúng nhưng đặt ngược chỗ. Miền câu dài mà được 80% số đề thì góp $48$ token, miền kia chỉ góp $3$.
+E: Câu dài gấp 4 thì số đề phải theo tỉ lệ $1:4$, tức 20% và 80%: $0{,}2\times60=0{,}8\times15=12$. Chia 25% và 75% là tỉ lệ $1:3$, nên miền câu dài vẫn hơn, $15$ so với $11{,}25$.
+S: KD10.3
 
-Q: Chương trình luôn trả lời số 4 được 3,90%, còn phương pháp tốt nhất được 2,53%. Điều đầu tiên bạn nên kết luận là gì?
-A) SDPO đã học được cách giải toán
-B) Chỉ cần thêm teacher là sẽ vượt mốc này
-*C) Chưa phương pháp nào cho thấy đã học giải toán
-D) Bộ kiểm tra này quá dễ
-E: Một chương trình không đọc đề còn đạt điểm cao hơn, nên các điểm số kia chưa phản ánh việc hiểu đề.
+Q: Trong bốn dòng kết quả, SDPO cao nhất với 2,53%. Một chương trình luôn trả lời số 4 được 3,90%. Kết luận nào hợp lý nhất?
+A) SDPO đã bắt đầu biết giải toán, chỉ cần học lâu hơn
+B) SDPO là phương pháp tốt nhất để dạy mô hình này
+*C) Chưa thấy phương pháp nào dạy được cách giải toán
+D) Mốc trả lời số 4 là do may, nên bỏ khỏi bảng
+>A) Con số 2,53% còn thấp hơn một chương trình không đọc đề, nên chưa có dấu hiệu nào của việc biết giải. Học lâu hơn có giúp không thì bảng này không nói.
+>B) Đứng đầu trong nhóm bốn dòng chưa đủ. Hơn kém nhau dưới một mốc ngớ ngẩn thì chưa phải bằng chứng phương pháp nào dạy tốt.
+>D) Mốc này cố định, chạy lại vẫn ra 3,90% trên bộ đề ấy. Bỏ nó đi là bỏ đúng dòng cho thấy bảng xếp hạng chưa có ý nghĩa.
+E: Một chương trình không đọc đề còn đạt điểm cao hơn, nên 2,53% chưa cho thấy mô hình hiểu đề. Khi mọi dòng đều thua một mốc ngớ ngẩn, đứng đầu bảng chưa nói lên gì. Mốc này là dòng đáng giữ nhất.
+S: KD10.4
 
-Q: Bạn cho teacher bằng chính student rồi chạy thử. Kết quả đúng phải thế nào?
-A) KL tăng dần theo số bước
-B) KL bằng 1 ở mọi bước
-C) Trọng số thay đổi ngẫu nhiên
-*D) KL bằng 0, trọng số đứng yên
-E: Hai phân phối giống hệt nhau thì không có gì để học. Nếu trọng số vẫn đổi, có chỗ nối sai, và bạn vừa phát hiện nó gần như miễn phí.
+Q: Để thử dây nối, bạn tắt weight decay rồi cho teacher là một bản sao y hệt student. Nếu hệ thống nối đúng, bạn thấy gì từ bước đầu tiên?
+A) KL dương, rồi giảm dần về $0$
+B) KL bằng $0$, trọng số vẫn đổi
+C) KL dương, trọng số đứng yên
+*D) KL bằng $0$, trọng số đứng yên
+>A) KL giảm dần là cảnh khi teacher khác student. Hai bản sao y hệt thì ngay bước đầu đã không còn khoảng cách nào để giảm.
+>B) KL bằng 0 cũng là điểm thấp nhất nên gradient bằng 0, mà weight decay đã tắt. Trọng số còn đổi nghĩa là có một nguồn cập nhật khác lọt vào.
+>C) Hai phân phối giống hệt nhau không thể cho KL dương. Thấy số dương là hai bên đang nhận đầu vào khác nhau hoặc lệch vị trí token.
+E: Hai phân phối giống hệt nhau thì KL bằng $0$ và không có gradient nào để cập nhật. Nếu KL dương ngay từ đầu hoặc trọng số vẫn đổi, có chỗ nối sai, và bạn vừa phát hiện nó gần như miễn phí.
+S: KD10.6
 
 Q: Trên 534 đề, OPD được 10,17% và MOPD được 11,36%. Sai số chuẩn của hiệu là 1,90 điểm. Bạn nên viết gì?
-A) MOPD tốt hơn rõ rệt
-*B) Chưa đủ bằng chứng để xếp hạng
-C) OPD tốt hơn vì ổn định hơn
-D) Hai phương pháp giống hệt nhau
-E: Hiệu là 1,19 điểm, chưa bằng một lần sai số chuẩn. Dữ liệu chưa cho phép nói ai hơn, và cũng chưa cho phép nói hai bên bằng nhau.
+A) MOPD hơn OPD, vì hiệu là một số dương
+*B) Chưa xếp hạng được, vì hiệu nhỏ hơn sai số chuẩn
+C) Hai phương pháp ngang nhau, vì hiệu gần như bằng 0
+D) MOPD hơn OPD, miễn là có ghi kèm sai số chuẩn
+>A) Hiệu dương 1,19 điểm nhỏ hơn cả sai số chuẩn 1,90. Chạy lại một lần, dấu của nó rất dễ đảo.
+>C) Chưa thấy khác không đồng nghĩa với ngang nhau. Với sai số 1,90 điểm, một chênh lệch thật vài điểm vẫn có thể đang nấp ở đó.
+>D) Ghi sai số chuẩn là việc tốt, nhưng rồi phải đọc nó. Chính con số ấy đang bảo rằng chưa đủ căn cứ để viết chữ "hơn".
+E: Hiệu là 1,19 điểm, chưa bằng một lần sai số chuẩn, nên chạy lại rất dễ đổi thứ tự. Nhưng "chưa thấy khác" cũng chưa phải là "ngang nhau": sai số lớn thế này còn che được một chênh lệch thật vài điểm.
+S: KD10.5
 
-Q: Trong notebook TRL của bài này, $\beta=1$ nghĩa là gì?
-A) Dùng forward KL
-B) Chỉ dùng teacher thứ nhất
-*C) Dùng reverse KL
-D) Tắt hết teacher
-E: Đó là quy ước của riêng notebook này. Thư viện khác có thể đặt ngược, nên hãy thử bằng một ví dụ tính tay.
+Q: Trong notebook TRL của bài này, đặt $\beta=1$ nghĩa là dùng loss nào?
+A) Forward KL, lấy trung bình theo xác suất của teacher
+B) Một nửa forward KL cộng với một nửa reverse KL
+*C) Reverse KL, lấy trung bình theo xác suất của student
+D) Reverse KL, lấy trung bình theo xác suất của teacher
+>A) Bạn đang nhớ quy ước ngược lại. Trong notebook này, forward KL ứng với $\beta=0$.
+>B) Nửa nọ nửa kia sẽ ứng với một giá trị nằm giữa, chẳng hạn $\beta=0{,}5$. Giá trị $1$ là một đầu mút, chỉ còn lại một chiều KL.
+>D) Tên đúng rồi, còn phần sau bị lẫn. Lấy trung bình theo teacher là forward KL; chiều reverse cân các token theo xác suất của student.
+E: Ở notebook này $\beta=1$ là reverse KL, $\beta=0$ là forward KL, và reverse KL lấy trung bình theo student. Thư viện khác có thể đặt ngược. Hãy tính tay cả hai chiều trên một cặp phân phối nhỏ, như cặp cho $0{,}706$ và $0{,}465$ trong lab, rồi so với thư viện.
+S: KD10.2
 [[/]]

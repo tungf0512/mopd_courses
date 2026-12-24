@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+CA1.7 :: Dành cho bạn sắp đọc các chứng minh có đổi chỗ đạo hàm với kỳ vọng, hoặc tin vào một bảng số đo ở vài giá trị $h$.

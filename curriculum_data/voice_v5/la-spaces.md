@@ -143,30 +143,46 @@ Lab dưới đây tính lại các ví dụ trong bài với những ma trận n
 [[29 quiz]]
 .qs
 Q: Ma trận $A$ có kích thước $2\times3$ và hạng 2. Hạt nhân có mấy chiều, và khi $Ax=b$ có nghiệm thì nghiệm có duy nhất không?
-*A) 1 chiều, không duy nhất
-B) 0 chiều, luôn duy nhất
-C) 2 chiều, không duy nhất
-D) Chưa đủ thông tin để biết
-E: Lấy số cột trừ hạng: $3-2=1$. Cộng một vector trong hạt nhân vào nghiệm thì đầu ra không đổi, nên có vô số nghiệm.
+*A) 1 chiều, và có vô số nghiệm
+B) 0 chiều, và có đúng một nghiệm
+C) 2 chiều, và có vô số nghiệm
+D) 1 chiều, và có đúng một nghiệm
+>B) Bạn đã lấy số hàng trừ hạng, $2-2=0$. Hạt nhân nằm bên đầu vào, nên phải lấy số cột trừ hạng.
+>C) Hạng là số chiều sống sót, không phải số chiều bị xóa. Số chiều bị xóa là $3-2=1$.
+>D) Đủ hạng hàng chỉ cho biết mọi $b$ có nghiệm. Hạt nhân có một hướng thì cộng hướng ấy vào vẫn ra nghiệm khác.
+E: Lấy số cột trừ hạng: $3-2=1$. Cộng một vector trong hạt nhân vào nghiệm thì đầu ra không đổi, nên có vô số nghiệm. Ai ra 0 chiều là đã trừ số hàng thay vì số cột.
+S: LA1.4
 
 Q: Lấy $(1,2)$ và $(0,1)$ làm cơ sở. Vector $(3,7)$ có tọa độ nào?
 A) $(3,7)$
 *B) $(3,1)$
 C) $(1,3)$
-D) $(7,3)$
-E: $3\,(1,2)+1\,(0,1)=(3,7)$. Số $(3,7)$ là tọa độ theo cơ sở thông thường, không phải theo cơ sở này.
+D) $(3,13)$
+>A) Đó là tọa độ theo cơ sở thông thường. Theo cơ sở mới, bạn cần $c$ sao cho $c_1(1,2)+c_2(0,1)=(3,7)$.
+>C) Bạn tìm đúng hai hệ số nhưng đặt ngược thứ tự. Hệ số của $(1,2)$ là 3, của $(0,1)$ là 1.
+>D) Bạn đã nhân $B$ với $(3,7)$. Tọa độ là nghiệm của $Bc=x$, tức phải giải hệ chứ không nhân.
+E: $3\,(1,2)+1\,(0,1)=(3,7)$, nên tọa độ là $(3,1)$. Bộ số $(3,7)$ là tọa độ theo cơ sở thông thường, cùng một vector nhưng cách ghi khác.
+S: LA1.2
 
-Q: Tập các điểm thỏa $x_1+x_2=1$ là gì?
-A) Một không gian con
-B) Hạt nhân của ma trận $(1\ \ 1)$
-*C) Một tập affine, không phải không gian con
-D) Toàn bộ mặt phẳng
+Q: Tập các điểm thỏa $x_1+x_2=1$ trong mặt phẳng là gì?
+A) Một không gian con một chiều của $\mathbb{R}^2$
+B) Hạt nhân của ma trận hàng $(1\ \ 1)$
+*C) Một tập affine không đi qua gốc
+D) Span của hai điểm $(1,0)$ và $(0,1)$
+>A) Không gian con phải chứa vector 0, mà $0+0\ne1$. Đường này là một đường thẳng, nhưng bị dời khỏi gốc.
+>B) Hạt nhân của $(1\ \ 1)$ là $x_1+x_2=0$, đường song song đi qua gốc. Vế phải bằng 1 làm nó dời đi.
+>D) Span của $(1,0)$ và $(0,1)$ là cả mặt phẳng. Đường nối hai điểm chỉ là các tổ hợp có hệ số cộng lại bằng 1.
 E: Tập này không chứa vector 0, và nhân đôi một điểm trong tập thì ra ngoài tập. Hạt nhân của $(1\ \ 1)$ là đường $x_1+x_2=0$, song song với nó và đi qua gốc.
+S: LA1.1
 
-Q: $A$ có hạng bằng số cột, còn $b$ nằm ngoài $\operatorname{Col}(A)$. Điều nào đúng?
-A) $A$ có nghịch đảo hai phía
-B) Hệ có đúng một nghiệm chính xác
-C) Bài toán least squares không có nghiệm
-*D) Không có nghiệm chính xác, nhưng hệ số least squares vẫn duy nhất
-E: Khớp chính xác được hay không tùy vào vị trí của $b$. Hệ số có duy nhất hay không tùy vào hạt nhân. Đó là hai câu hỏi tách biệt.
+Q: $A$ là ma trận cao có hạng bằng số cột, còn $b$ nằm ngoài $\operatorname{Col}(A)$. Điều nào đúng?
+A) $x=A^{-1}b$ dùng được vì $A$ đủ hạng cột
+B) Hệ có đúng một nghiệm chính xác vì $A$ đơn ánh
+C) Least squares có vô số nghiệm vì hệ vô nghiệm
+*D) Không có nghiệm đúng, least squares duy nhất
+>A) Ma trận cao không vuông nên không có nghịch đảo hai phía. Đủ hạng cột chỉ cho nghịch đảo trái.
+>B) Đơn ánh nghĩa là nếu có nghiệm thì nghiệm duy nhất. Nhưng $b$ nằm ngoài không gian cột, nên không có nghiệm nào.
+>C) Số nghiệm least squares tùy vào hạt nhân. Hạng bằng số cột thì hạt nhân chỉ có vector 0, nên nghiệm duy nhất.
+E: Khớp chính xác được hay không tùy vào vị trí của $b$. Hệ số có duy nhất hay không tùy vào hạt nhân. Đó là hai câu hỏi tách biệt, và ở đây câu đầu trả lời không, câu sau trả lời có.
+S: LA1.6
 [[/]]

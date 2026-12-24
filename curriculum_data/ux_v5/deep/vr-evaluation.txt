@@ -1,0 +1,5 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+VR6.7 :: Dành cho bạn thích nghe giảng bằng tiếng Anh về cách đánh giá các mô hình hàng đầu.
+VR6.8 :: Dành cho bạn có cả mô hình lẫn bộ chọn thay đổi và cần biết phần nào tạo ra khác biệt.
+VR6.9 :: Dành cho bạn có giới hạn thời gian trả lời và phải quyết định câu quá giờ tính ra sao.
+VR6.10 :: Dành cho bạn đang đọc bảng so sánh "effort max" của các mô hình lớn.

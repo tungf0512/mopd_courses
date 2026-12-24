@@ -1,0 +1,6 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+C1.6 :: Dành cho bạn sắp so nhiều thuật toán RL với nhau và cần một con số gọn.
+C1.8 :: Dành cho bạn sắp báo cáo một con số pass@k và muốn kiểm tra nó trước.
+C1.10 :: Dành cho bạn chưa tự chạy RLVR lần nào và cần một lộ trình thực hành.
+C1.11 :: Dành cho bạn thích nghe giảng bằng tiếng Anh.
+C1.12 :: Dành cho bạn đang chọn $k$ và số mẫu để so hai checkpoint.

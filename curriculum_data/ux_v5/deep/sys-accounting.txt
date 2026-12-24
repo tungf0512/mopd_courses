@@ -1,0 +1,4 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+S1.7 :: Dành cho bạn đang so chi phí của hai phương pháp huấn luyện.
+S1.8 :: Dành cho bạn cần lập ngân sách cho một vòng RL có teacher và bộ chấm.
+S1.9 :: Dành cho bạn định lưu sẵn đầu ra của teacher để distill dần.

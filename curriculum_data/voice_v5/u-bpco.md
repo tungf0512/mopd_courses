@@ -184,7 +184,7 @@ A) Vì nó học chậm hơn đầu arctan ở mọi điểm
 *B) Vì nó có thể đoán ra ngoài $[0,1]$, tạo advantage rất lớn và sai
 C) Vì nó có quá ít tham số để khớp phần thưởng nhị phân
 D) Vì đạo hàm của nó bằng 0 khi dự đoán gần 0 hoặc 1
-E: Trung bình của một đại lượng nằm trong $[0,1]$ không thể ra ngoài khoảng đó. Bài báo thấy đầu tuyến tính đoán tới $\pm8$. Phương án D mô tả nhược điểm của đầu bị chặn, không phải đầu tuyến tính.
+E: Trung bình của một đại lượng nằm trong $[0,1]$ không thể ra ngoài khoảng đó. Bài báo thấy đầu tuyến tính đoán tới $\pm8$. Phương án ‹D› mô tả nhược điểm của đầu bị chặn, không phải đầu tuyến tính.
 
 Q: Critic có EV bằng $0{,}99$, đo theo mục tiêu bootstrapped với $\lambda<1$. Vì sao chưa nên vội mừng?
 A) Vì EV của critic nào rồi cũng tiến tới 1
@@ -198,7 +198,7 @@ A) Gần như bằng 0 khi câu dài
 *B) Khoảng $e^{-1/\alpha}$, dù câu dài hay ngắn
 C) Đúng bằng $\alpha$
 D) Khoảng $1/L$
-E: $(1-\frac{1}{\alpha L})^L\approx e^{-1/\alpha}$, và $L$ triệt tiêu. Với $\alpha=0{,}4$ còn khoảng $8\%$, với $\alpha=1{,}5$ còn khoảng $51\%$. Phương án A là chuyện xảy ra khi $\lambda$ cố định.
+E: $(1-\frac{1}{\alpha L})^L\approx e^{-1/\alpha}$, và $L$ triệt tiêu. Với $\alpha=0{,}4$ còn khoảng $8\%$, với $\alpha=1{,}5$ còn khoảng $51\%$. Phương án ‹A› là chuyện xảy ra khi $\lambda$ cố định.
 
 Q: Vì sao BPCO bỏ chuẩn hóa advantage theo batch?
 A) Để mỗi bước huấn luyện chạy nhanh hơn

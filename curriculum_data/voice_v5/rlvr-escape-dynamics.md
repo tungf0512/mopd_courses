@@ -133,45 +133,69 @@ Bạn cũng không cần tin công thức này ngay. Hãy thử: lấy 20 bài c
 
 [[31 quiz]]
 .qs
-Q: Trong $dp/dt=[p(1-p)]^2$, vì sao $p(1-p)$ xuất hiện hai lần?
-A) Vì loss là hàm bình phương
-*B) Một lần từ gradient của $J$ theo $\theta$, một lần khi đổi từ $\theta$ sang $p$
-C) Vì mỗi bước dùng hai câu trả lời
-D) Vì optimizer Adam bình phương gradient
-E: $d\theta/dt=p(1-p)$ và $dp/d\theta=p(1-p)$. Nhân hai thứ lại theo quy tắc chuỗi thì được bình phương.
+Q: Trong mô hình một tham số, $dp/dt=[p(1-p)]^2$. Vì sao $p(1-p)$ xuất hiện hai lần?
+A) Vì loss là sai số bình phương
+*B) Một lần từ $dJ/d\theta$, một lần từ $dp/d\theta$
+C) Một lần từ tỉ lệ đúng, một lần từ nhiễu mẫu
+D) Vì Adam bình phương gradient ở mỗi bước
+>A) Mục tiêu ở đây là $J=p$, không có bình phương nào. Dấu bình phương đến từ việc nhân hai đạo hàm giống nhau.
+>C) Vế đầu đúng, nhưng mô hình này đi theo gradient chính xác, không có nhiễu lấy mẫu. Thừa số thứ hai đến từ chỗ sigmoid phẳng ở hai đầu.
+>D) Mô hình này đi theo gradient thuần, không có Adam. Hơn nữa Adam chia cho căn của bình phương gradient, không nhân thêm.
+E: Gradient của $J=p$ theo $\theta$ là $p(1-p)$, nên $d\theta/dt=p(1-p)$. Đổi sang $p$ lại nhân thêm $dp/d\theta=p(1-p)$. Một thừa số đến từ việc hiếm gặp thành công, thừa số kia đến từ chỗ sigmoid phẳng; nhiễu lấy mẫu chưa có mặt ở đây.
+S: C2.1
 
-Q: $p_0$ giảm từ $0{,}01$ xuống $0{,}001$. Thời gian thoát thay đổi ra sao?
-*A) Dài gấp khoảng 9 đến 10 lần
-B) Dài gấp đôi
-C) Gần như không đổi
-D) Dài gấp 100 lần
-E: Từ khoảng $108$ lên $1013$, vì số hạng $1/p_0$ chi phối.
+Q: Bài khó hơn, $p_0$ giảm từ $0{,}01$ xuống $0{,}001$. Thời gian để $p$ lên tới $1/2$ khi tối đa $p$ thay đổi ra sao?
+*A) Dài gấp khoảng $9{,}4$ lần
+B) Dài gấp khoảng $100$ lần
+C) Dài thêm khoảng $2{,}3$ đơn vị
+D) Gần như giữ nguyên như cũ
+>B) Tốc độ tỉ lệ với $p^2$ thật, nhưng thời gian là tích phân của $1/p^2$, nên chỉ tăng theo $1/p_0$ chứ không theo $1/p_0^2$.
+>C) $2{,}3$ đơn vị là mức tăng khi tối đa $\log p$, vì thời gian ở đó tăng theo $\ln(1/p_0)$. Tối đa $p$ thì chậm hơn nhiều.
+>D) Đường học đều nằm ngang rồi vọt lên, nhưng đoạn nằm ngang dài ra theo $1/p_0$. Bài khó gấp mười chờ lâu gần gấp mười.
+E: Từ khoảng $108$ lên $1013$, gấp khoảng $9{,}4$ lần, vì số hạng $1/p_0$ chi phối. Lỗi hay gặp là thấy tốc độ $p^2$ rồi suy ra thời gian theo $1/p_0^2$; tích phân của $1/p^2$ chỉ cho $1/p_0$.
+S: C2.2
 
-Q: Mỗi nhóm có $G=8$ câu và $p=0{,}01$. Xác suất nhóm có ít nhất một câu đúng là bao nhiêu?
-A) Đúng bằng $8\%$
+Q: Mỗi nhóm có $G=8$ câu sinh độc lập và $p=0{,}01$. Xác suất nhóm có ít nhất một câu đúng là bao nhiêu?
+A) $8\%$
 B) $1\%$
-C) $0{,}8\%$
-*D) Khoảng $7{,}7\%$
-E: $1-0{,}99^8\approx0{,}0773$. Nhân $8\times1\%$ cho kết quả hơi cao, vì nó đếm trùng những nhóm có từ hai câu đúng.
+C) $92{,}3\%$
+*D) $7{,}7\%$
+>A) Bạn nhân $8\times1\%$. Phép nhân này đếm trùng những nhóm có từ hai câu đúng, nên hơi cao.
+>B) $1\%$ là xác suất cho một câu. Nhóm có tám lần thử nên cơ hội gặp ít nhất một câu đúng lớn hơn.
+>C) $92{,}3\%$ là $0{,}99^8$, xác suất cả nhóm đều sai. Đề hỏi phần còn lại.
+E: $1-0{,}99^8\approx0{,}0773$, nên trung bình khoảng 13 nhóm mới có một nhóm mang tín hiệu. Nhân $8\times1\%$ cho kết quả hơi cao, vì nó đếm trùng những nhóm có từ hai câu đúng.
+S: C2.3
 
-Q: $\nabla\log p$ là trung bình của $\nabla\log\pi$ trên tập nào?
-A) Trên mọi câu trả lời, trọng số như nhau
+Q: Bạn muốn tối đa $\log p$ thay vì $p$. Gradient $\nabla\log p$ là trung bình của $\nabla\log\pi(y)$ trên tập nào?
+A) Trên mọi câu, trọng số như nhau
 B) Trên những câu trả lời sai
 *C) Trên những câu trả lời đúng
-D) Trên phần thưởng đã trừ mốc
-E: Chia $\nabla p$ cho $p$ chính là lấy trung bình với điều kiện câu trả lời đúng. Vì thế cách này cần có sẵn lời giải đúng.
+D) Trên mọi câu, nhân với phần thưởng
+>A) Trung bình của $\nabla\log\pi$ trên mọi câu, theo đúng policy, bằng 0. Nó không đẩy mô hình đi đâu cả.
+>B) Câu sai không xuất hiện trong gradient này. Đó là lý do nó cần lời giải đúng trong tay.
+>D) Nhân phần thưởng rồi lấy trung bình trên mọi câu cho $\nabla p$. Chia tiếp cho $p$ mới ra $\nabla\log p$, tức trung bình trên câu đúng.
+E: $\nabla\log p=\nabla p/p$, và chia cho $p$ chính là lấy trung bình với điều kiện câu trả lời đúng. Vì thế cách này cần có sẵn lời giải đúng; để mô hình tự sinh thì phải đợi khoảng $1/p$ lần mới có một câu.
+S: C2.4
 
-Q: Sinh 256 câu mà không câu nào đúng. Ta biết gì về $p$?
-A) $p=0$
+Q: Sinh 256 câu cho một bài mà không câu nào đúng. Ở mức tin cậy $95\%$, ta nói được gì về $p$?
+A) $p=0$, bài này không giải được
 *B) $p$ vẫn có thể lên tới khoảng $1{,}2\%$
-C) $p$ dưới $0{,}01\%$
-D) Mô hình không thể học được bài này
-E: Ở mức tin cậy $95\%$, cận trên là $1-0{,}05^{1/256}\approx0{,}0116$.
+C) $p$ chắc chắn dưới $1/256\approx0{,}4\%$
+D) Chưa nói được gì vì chưa có câu đúng nào
+>A) Không thấy câu đúng nào chỉ cho biết $p$ nhỏ. Với $p=0{,}5\%$, xác suất 256 câu đều sai vẫn khoảng 28%.
+>C) $1/256$ là tần suất của một câu đúng, không phải cận trên. Muốn 256 câu đều sai chỉ còn 5% khả năng, $p$ phải lên tới khoảng $1{,}2\%$.
+>D) Toàn câu sai vẫn là thông tin. Với $p$ cỡ $5\%$, gần như không thể sinh 256 câu mà không trúng câu nào, nên ta loại được vùng ấy.
+E: Cận trên 95% là $p$ sao cho xác suất 256 câu đều sai bằng 5%: $1-0{,}05^{1/256}\approx0{,}0116$. Đọc 0 trên 256 thành $p=0$ là lỗi hay gặp; bài ấy vẫn có thể có $p$ quanh 1%.
+S: C2.6
 
-Q: Một bài có $p$ khoảng $0{,}0005$. Nên thử hướng nào trước?
-*A) Tìm lời giải từ teacher hoặc nguồn dữ liệu khác
-B) Tăng gấp đôi số bước RL
-C) Giảm $G$ để chạy nhanh hơn
-D) Bỏ verifier cho mô hình dễ được thưởng
-E: Với $1/p_0$ bằng $2000$, gấp đôi số bước chưa chắc đã đủ, trong khi vài lời giải đúng cho mô hình tín hiệu ngay từ đầu.
+Q: Một bài có $p$ khoảng $0{,}0005$, bạn chạy RL với $G=8$. Nên thử hướng nào trước?
+*A) Tìm vài lời giải đúng từ teacher
+B) Chạy RL lâu gấp đôi, kiên nhẫn chờ
+C) Tăng $G$ lên 16 rồi chạy RL tiếp
+D) Thưởng cho định dạng đúng để có tín hiệu
+>B) Với $1/p_0$ khoảng 2000, thời gian thoát của mô hình tí hon đã cỡ 2000 đơn vị. Gấp đôi số bước chưa chắc tới được cú vọt.
+>C) Với $G=16$, mỗi nhóm có tín hiệu chỉ với xác suất khoảng $0{,}8\%$. Tăng $G$ giúp ở vùng $p\approx0{,}01$, còn ở đây vẫn quá đắt.
+>D) Thưởng định dạng mở ra một lối tắt: phần thưởng đi lên còn khả năng giải bài đứng yên. Bài trung gian phải dùng chung kỹ năng với bài đích.
+E: Với $p$ dưới $0{,}001$, vài lời giải đúng từ teacher hay con người cho mô hình tín hiệu ngay, bỏ qua đoạn chờ cỡ $1/p_0$. Chạy RL lâu hơn hiếm khi là cách rẻ ở vùng này.
+S: C2.6
 [[/]]

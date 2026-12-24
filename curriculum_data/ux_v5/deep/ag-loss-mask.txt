@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+AG3.7 :: Dành cho bạn đã có mã huấn luyện của riêng mình và muốn kiểm tra nó trước một đợt chạy dài.

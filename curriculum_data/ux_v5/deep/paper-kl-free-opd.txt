@@ -1,0 +1,19 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+KD6.1 :: Dành cho bạn cần biết bài học đọc theo bản nào của bài báo, hoặc muốn xem lại ký hiệu $p$, $q$, $s$, $a$.
+KD6.2 :: Dành cho bạn chưa quen với các từ tiền tố, rollout, teacher của miền và dừng gradient.
+KD6.6 :: Dành cho bạn sắp tự viết loss và muốn tránh lỗi quên dừng gradient.
+KD6.7 :: Dành cho bạn muốn tự chứng minh BinaryOPD đang giảm total variation.
+KD6.8 :: Dành cho bạn thắc mắc vì sao bước cập nhật coi tiền tố là cố định, và loss kiểu PPO khớp vào đâu.
+KD6.9 :: Dành cho bạn muốn thấy bằng số phần gradient bị bỏ qua khi cố định tiền tố.
+KD6.12 :: Dành cho bạn muốn viết ra dãy reward của từng thí nghiệm bật tắt và tìm chỗ so chưa công bằng.
+KD6.13 :: Dành cho bạn thấy lạ khi gần như mọi token đều nhận $+1$ mà student vẫn học được.
+KD6.14 :: Dành cho bạn đang lo về nhiễu của gradient ở những token hiếm gặp.
+KD6.15 :: Dành cho bạn muốn xem bảng điểm và phụ lục của tác giả trước khi tin rằng chỉ dấu là đủ.
+KD6.16 :: Dành cho bạn muốn tính tay vì sao phải hỏi lại teacher sau mỗi lần chỉnh.
+KD6.18 :: Dành cho bạn muốn so C-MOPD với ba cách gộp teacher khác trên cùng một token.
+KD6.19 :: Dành cho bạn sắp viết C-MOPD thành mã và cần luật đầy đủ, kể cả hai đầu của $\epsilon$.
+KD6.20 :: Dành cho bạn đang cân nhắc C-MOPD có đáng với chi phí chấm thêm không.
+KD6.21 :: Dành cho bạn sắp đọc bản gốc và muốn biết bảng nào trả lời câu hỏi nào.
+KD6.22 :: Dành cho bạn muốn tập bắt lỗi mẫu số, dấu và điểm nằm đúng biên.
+KD6.23 :: Dành cho bạn đã chạy thử và đang gặp kết quả lạ.
+KD6.24 :: Dành cho bạn muốn chạy lab ba token, hoặc định làm tiếp một nghiên cứu từ bài báo này.

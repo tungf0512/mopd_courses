@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+DP3.6 :: Dành cho bạn dùng LoRA và định tắt adapter để lấy lại mô hình tham chiếu.

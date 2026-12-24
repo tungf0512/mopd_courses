@@ -124,38 +124,58 @@ Về cách cài đặt: mặt nạ được chọn theo entropy, mà entropy l�
 
 [[26 quiz]]
 .qs
-Q: Trong mô phỏng 5.000 vị trí, nhóm 20% có entropy cao nhất chiếm bao nhiêu phần tổng entropy?
-A) Khoảng 20%
-*B) Gần 88%
-C) Khoảng 50%
-D) Dưới 5%
-E: Các vị trí thường chỉ có khoảng $0{,}06$ nat, nên dù đông gấp bốn, chúng cộng lại vẫn chẳng được bao nhiêu.
+Q: Có 100 vị trí. 10 vị trí là ngã rẽ, phân phối đều trên 4 lựa chọn, $H=\log4\approx1{,}386$ nat. 90 vị trí còn lại có phân phối $[0{,}99;\,0{,}01]$, $H\approx0{,}056$ nat. Nhóm 10 ngã rẽ chiếm bao nhiêu phần tổng entropy?
+A) Khoảng $10\%$
+*B) Khoảng $73\%$
+C) Khoảng $96\%$
+D) Khoảng $80\%$
+>A) $10\%$ là phần số vị trí, không phải phần entropy. Mỗi ngã rẽ mang entropy gấp khoảng 25 lần một vị trí thường.
+>C) Bạn đã so entropy của một vị trí mỗi loại mà quên nhân với số vị trí. Có tới 90 vị trí thường, cộng lại được khoảng $5{,}04$ nat.
+>D) Bạn đã tính ngã rẽ bằng bit ($\log_2 4=2$) còn vị trí thường bằng nat. Đổi hết về nat thì mỗi ngã rẽ chỉ có $1{,}386$.
+E: Ngã rẽ góp $10\times1{,}386\approx13{,}86$ nat, vị trí thường góp $90\times0{,}056\approx5{,}04$ nat. Tỉ lệ là $13{,}86/18{,}90\approx73\%$. Con số này đến từ hai phân phối ta tự chọn; dữ liệu khác, mô hình khác sẽ cho tỉ lệ khác.
+S: A3.6
 
-Q: Vì sao lọc nhiễu kiểu IcePop có thể cản việc học ở các ngã rẽ?
-A) Vì IcePop làm entropy tăng lên
-*B) Vì token ở ngã rẽ thường có xác suất thấp, nơi hai máy lệch nhau nhiều nhất theo tỉ lệ, nên dễ bị che
-C) Vì IcePop chỉ dùng được cho MoE
-D) Không có gì cản trở cả
-E: Bộ lọc chỉ nhìn độ lệch, nó không biết token nào quan trọng. Thế nên nó có thể bỏ đúng chỗ cần học.
+Q: Bạn dùng IcePop và thấy phần lớn token bị che lại là token có entropy cao. Giải thích nào khớp nhất?
+A) IcePop làm entropy ở ngã rẽ tăng lên rồi mới che chúng đi
+*B) Token ở ngã rẽ hay có xác suất thấp, nơi hai máy lệch nhiều
+C) IcePop được thiết kế để chỉ giữ lại các token entropy thấp
+D) Ngã rẽ thường có advantage bằng 0 nên bộ lọc coi là vô ích
+>A) IcePop không đổi entropy của mô hình. Nó chỉ quyết định token nào được đưa vào loss, dựa trên độ lệch giữa hai máy.
+>C) IcePop không nhìn entropy. Nó chọn theo độ lệch xác suất giữa máy sinh và máy huấn luyện; trùng với entropy cao là hệ quả, không phải thiết kế.
+>D) IcePop không nhìn advantage. Bộ lọc chỉ biết độ lệch giữa hai máy, nó không biết token nào đáng học.
+E: Ở ngã rẽ, vài lựa chọn chia nhau xác suất nên token được chọn thường có xác suất không lớn. Ở các token xác suất thấp, hai máy lệch nhau nhiều nhất tính theo tỉ lệ, nên IcePop dễ che chúng. Hướng gỡ là giảm độ lệch từ gốc, hoặc dùng giới hạn co giãn theo xác suất.
+S: A3.4
 
-Q: Entropy $H_t$ đo điều gì?
-A) Độ dài của token
-*B) Mức phân vân của mô hình tại vị trí $t$, tính trên cả phân phối
-C) Tần suất token xuất hiện trong dữ liệu
-D) Phần thưởng của token
-E: Nó thuộc về phân phối dự đoán ở vị trí đó. Cùng một token đứng ở chỗ khác sẽ đi với một phân phối khác, nên entropy cũng khác.
+Q: Log của bạn chỉ lưu $-\log p$ của token đã sinh. Ở một vị trí, con số ấy rất lớn. Bạn kết luận được gì về entropy $H_t$ ở vị trí đó?
+A) $H_t$ cũng lớn, vì token vừa sinh ra rất bất ngờ
+*B) Chưa kết luận được, vì $H_t$ tính trên cả phân phối
+C) $H_t$ nhỏ, vì token hiếm chỉ ra ở những chỗ chắc chắn
+D) $H_t$ bằng đúng con số ấy, vì cả hai đều là $-\log p$
+>A) Token hiếm vẫn có thể được bốc ở một vị trí rất chắc chắn, như $[0{,}999;\,0{,}001]$. Khi đó $-\log p$ lớn mà $H_t$ rất nhỏ.
+>C) Token hiếm cũng xuất hiện ở vị trí phân vân, như khi phân phối đều trên 100 token. Một con số $-\log p$ không cho biết bạn đang ở trường hợp nào.
+>D) $H_t$ là trung bình có trọng số của $-\log p_t(v)$ trên mọi token $v$. Con số của token vừa sinh chỉ là một số hạng trong tổng ấy.
+E: Entropy thuộc về phân phối dự đoán ở vị trí $t$, không thuộc về token vừa sinh. $-\log p$ lớn có thể đến từ một token hiếm ở chỗ rất chắc chắn, hoặc từ một vị trí phân vân thật. Muốn có $H_t$, bạn phải lưu cả phân phối hoặc tính entropy ngay lúc sinh.
+S: A3.6
 
-Q: Kết quả chính của bài báo 80/20 là gì?
-A) Mọi token quan trọng như nhau
-*B) Chỉ học ở khoảng 20% token entropy cao mà vẫn ngang hoặc hơn học trên mọi token
-C) Entropy không giúp ích gì cho RL
-D) Phải học trên 100% token mới giữ được kết quả
-E: Trên mô hình lớn hơn, lợi thế còn rõ hơn. Còn khi chỉ học trên 80% token entropy thấp thì kết quả giảm.
+Q: Lấy DAPO làm baseline, Wang và cộng sự thử giữ gradient ở những phần token khác nhau. Họ thấy gì?
+A) Học trên mọi token vẫn tốt nhất, chỉ là 20% token đã gần bằng
+*B) Học riêng ở 20% token entropy cao cho kết quả ngang hoặc hơn
+C) Chỉ học ở 80% token entropy thấp cũng cho kết quả gần như vậy
+D) Lợi ích của việc chọn token nhỏ dần khi mô hình lớn hơn
+>A) Trên Qwen3-32B, chỉ học ở 20% token entropy cao vượt hẳn học trên mọi token. Học trên mọi token không phải lúc nào cũng tốt nhất.
+>C) Làm ngược lại, chỉ học ở 80% token entropy thấp, thì kết quả giảm. Phần entropy thấp không thay được các ngã rẽ.
+>D) Ngược lại: bản 8B chỉ ngang, bản 14B và 32B mới vượt rõ. Mô hình càng lớn, lợi thế càng rõ.
+E: Bỏ gradient ở 80% token entropy thấp thì trên Qwen3-8B kết quả ngang học trên mọi token, trên Qwen3-32B còn hơn $+11{,}04$ trên AIME25. Chỉ giữ phần entropy thấp thì giảm. Các con số gắn với thiết lập của bài báo.
+S: A3.1
 
-Q: Bài báo dùng góc nhìn entropy để gợi ý điều gì về việc RL tổng quát hóa khác SFT?
-A) RL đơn giản là được xem nhiều dữ liệu hơn
-*B) Giữ được entropy ở các ngã rẽ có thể góp phần giải thích sự khác biệt, trong những thiết lập họ đã thử
-C) SFT không có loss
-D) RL không cần phần thưởng
-E: Còn phân vân ở ngã rẽ nghĩa là còn giữ nhiều đường suy luận. Đây là lời giải thích được gợi ý, chưa phải quan hệ nhân quả đã chứng minh.
+Q: Bài báo dùng góc nhìn entropy để gợi ý điều gì về chỗ khác nhau giữa RL và SFT?
+A) RL tốt hơn đơn giản vì được xem nhiều dữ liệu hơn hẳn SFT
+*B) Giữ entropy ở ngã rẽ có thể là một phần của lời giải thích
+C) SFT đẩy entropy ở mọi vị trí lên cao nên mô hình kém hẳn đi
+D) Đã chứng minh entropy ở ngã rẽ là nguyên nhân duy nhất
+>A) Bài báo không quy sự khác biệt cho lượng dữ liệu. Góc nhìn của họ là RL điều chỉnh entropy ở các ngã rẽ.
+>C) Bài báo không nói SFT đẩy entropy lên ở mọi vị trí. Điều họ gợi ý xoay quanh việc RL giữ được độ phân vân ở các ngã rẽ.
+>D) Đó mới là giả thuyết trong những thiết lập họ xét. Muốn chắc phải so hai cách trên cùng dữ liệu và cùng compute.
+E: Còn phân vân ở ngã rẽ nghĩa là còn giữ nhiều đường suy luận, và các tác giả gợi ý đó là một phần lý do RL khác SFT. Đây là lời giải thích được gợi ý trong những thiết lập họ thử, chưa phải quan hệ nhân quả đã chứng minh.
+S: A3.1
 [[/]]

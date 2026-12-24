@@ -1,0 +1,10 @@
+$\text{ERROR},\ \text{INVALID}$ :: Trạng thái ở bảng phần thưởng của câu chưa được chấm hợp lệ; phải tách khỏi câu đã chấm là sai :: GR3.1
+$a,\ s$ :: Token đang xét và phần viết trước nó; một tỉ số chỉ có nghĩa khi hai xác suất cùng $a$, cùng $s$ :: GR3.2
+$\mu_{\rm behavior}$ :: Bản sinh mẫu: policy trong engine đã thật sự sinh ra câu :: GR3.2
+$p_{\rm old}$ :: Bản cũ: policy dùng khi tính loss, mẫu số của tỉ số bị cắt :: GR3.2
+$p_{\rm current}$ :: Bản hiện tại: policy đang được cập nhật :: GR3.2
+$\varepsilon$ :: Nửa bề rộng khoảng cắt; $0{,}2$ cho khoảng $[0{,}8;\,1{,}2]$ :: GR3.3
+$\text{clip fraction}$ :: Một con số trong log; phải tra xem nó đếm ra ngoài khoảng, rơi vào phần phẳng hay bị che :: GR3.3
+$w$ :: Trọng số không âm của từng mẫu khi tính ESS :: GR3.3
+$\mathrm{ESS}$ :: $(\sum w)^2/\sum w^2$: trọng số dồn vào ít mẫu tới đâu, không phải số mẫu độc lập :: GR3.3
+$b,\ o$ :: Phân phối sinh mẫu và phân phối đích trong ví dụ lọc theo tỉ số :: GR3.6

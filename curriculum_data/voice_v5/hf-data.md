@@ -173,65 +173,101 @@ Trong báo cáo, hãy đếm ở ba tầng: bao nhiêu prompt và họ đề đ�
 [[50 quiz]]
 .qs
 Q: Một người xếp hạng 4 câu trả lời, không có hòa. Ta có được gì?
-A) 4 cặp độc lập
+A) 4 cặp, phụ thuộc lẫn nhau
 *B) 6 cặp, phụ thuộc lẫn nhau
-C) 12 cặp độc lập
-D) 1 cặp
-E: $C(4,2)=6$. Cả sáu cặp đến từ cùng một prompt, một người và một lần xếp hạng, nên không thể tính như sáu ý kiến riêng.
+C) 6 cặp, coi như sáu ý kiến riêng
+D) 12 cặp, phụ thuộc lẫn nhau
+>A) 4 là số câu trả lời. Đếm cặp thì $A$ ghép với ba câu kia, $B$ ghép thêm hai câu, $C$ thêm một câu, cộng lại là 6.
+>C) Số cặp đúng rồi. Nhưng cả sáu cặp sinh ra từ một lần xếp hạng của một người, nên đó chỉ là một ý kiến kể lại sáu lần.
+>D) $4\times3=12$ đếm cả $A$ so với $B$ lẫn $B$ so với $A$. Đó là cùng một phép so, nên phải chia đôi.
+E: $C(4,2)=6$. Cả sáu cặp đến từ cùng một prompt, một người và một lần suy nghĩ, nên không thể tính như sáu ý kiến riêng. Ra 12 là đếm mỗi cặp hai lần, theo hai chiều; ra 4 là đếm số câu chứ không đếm số cặp.
+S: HF1.3
 
-Q: Một câu được chọn trong cặp so sánh. Điều đó cho biết gì?
-A) Câu ấy đúng.
-B) Câu ấy đủ tốt để đưa ra dùng.
-*C) Câu ấy được thấy là hơn câu còn lại, và cả hai vẫn có thể sai.
-D) Câu ấy được mọi người chọn với xác suất bằng 1.
-E: Nhãn so sánh chỉ nói về vị trí tương đối. Muốn biết câu nào đạt chuẩn, phải hỏi thêm một nhãn riêng.
+Q: Một người chấm chọn $A$ trong cặp $A$, $B$. Chỉ từ cú bấm ấy, ta biết được gì?
+A) $A$ đúng, còn $B$ có ít nhất một lỗi
+B) $A$ đạt chuẩn, còn $B$ thì chưa rõ
+*C) $A$ được thấy là hơn $B$, có thể cả hai đều sai
+D) $A$ được phần lớn người chấm thích hơn $B$
+>A) Người chấm chỉ trả lời "câu nào hơn", không ai hỏi họ câu nào đúng. Hai câu cùng sai vẫn phải có một câu được bấm.
+>B) "Đạt chuẩn" cần một mốc cố định, còn cú bấm này chỉ so $A$ với $B$. Gặp một câu $B$ tệ hơn nữa thì câu nào cũng thắng.
+>D) Bạn mới có một cú bấm của một người. Muốn nói về số đông thì phải hỏi thêm nhiều người khác.
+E: Nhãn so sánh chỉ nói về vị trí tương đối, trong mắt một người, ở một lần chấm. Khi cả hai câu đều sai, người ta vẫn chọn câu ít sai hơn. Muốn biết câu nào đạt chuẩn, phải hỏi thêm một nhãn riêng.
+S: HF1.2
 
-Q: Từng người chấm đều nhất quán. Biểu quyết theo đa số có thể ra vòng tròn $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$ không?
-*A) Có, ba thứ tự trong bài tạo ra đúng vòng tròn ấy.
-B) Không bao giờ, vì ai cũng nhất quán.
-C) Chỉ khi có người bấm nhầm.
-D) Chỉ khi người chấm là AI.
-E: Mỗi người có một thứ tự rõ ràng, nhưng đa số ở mỗi cặp là một nhóm người khác nhau. Khi đó không có một bộ điểm nào khớp với cả ba kết quả.
+Q: Ba người chấm, ai cũng xếp hạng nhất quán. Biểu quyết đa số từng cặp có thể ra $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$ không?
+*A) Có, vì đa số ở mỗi cặp có thể là những người khác nhau
+B) Không, vì ai cũng nhất quán thì đa số cũng phải nhất quán
+C) Có, nhưng chỉ khi ít nhất một người đã bấm nhầm
+D) Không, vì luôn có một bộ điểm khớp với cả ba kết quả
+>B) Nghe rất hợp lý, nhưng đa số ở mỗi cặp là một nhóm khác nhau. Người 1 và 3 quyết định cặp này, người 1 và 2 quyết định cặp kia.
+>C) Thử ba thứ hạng $ABC$, $BCA$, $CAB$: ai cũng nhất quán, không ai bấm nhầm, mà đếm phiếu vẫn ra vòng tròn.
+>D) Khớp cả ba kết quả thì cần $r_A>r_B>r_C>r_A$, tức $r_A$ lớn hơn chính nó. Không bộ điểm nào làm được.
+E: Trong ví dụ của bài, người 1 và 3 cho $A$ thắng $B$, người 1 và 2 cho $B$ thắng $C$, người 2 và 3 cho $C$ thắng $A$. Không ai bấm nhầm, và từng người đều nhất quán. Khi đó không có bộ điểm nào khớp cả ba kết quả, vì sẽ cần $r_A>r_B>r_C>r_A$.
+S: HF1.4
 
-Q: Người chấm không đủ chuyên môn để đánh giá một cặp. Có nên tự động ghi là hòa không?
-A) Có, thiếu thông tin thì coi như ngang nhau.
-B) Có, vì làm vậy tăng mức đồng thuận.
-C) Không, hãy bắt họ chọn ngẫu nhiên một câu.
-*D) Không, hãy ghi riêng là không đánh giá được.
-E: Hòa là một nhận định rằng hai câu ngang nhau. Không đánh giá được nghĩa là chưa có nhận định nào. Gộp hai thứ sẽ tạo ra thông tin không có thật.
+Q: Người chấm không đủ chuyên môn để đánh giá một cặp. Nên ghi nhãn thế nào?
+A) Ghi là hòa, vì họ không thấy câu nào hơn câu nào
+B) Ghi một câu chọn ngẫu nhiên, để nhiễu tự bù trừ
+C) Bỏ cặp ấy khỏi dữ liệu, không cần ghi lại gì
+*D) Ghi riêng là không đánh giá được, tách khỏi hòa
+>A) "Không thấy câu nào hơn" có thể vì hai câu ngang nhau, cũng có thể vì họ không đọc hiểu nổi. Bấm hòa là khẳng định điều thứ nhất.
+>B) Nhãn bừa đẩy tỉ lệ thắng về một nửa, nó không tự bù trừ. Reward model sẽ học từ một ý kiến chưa ai từng có.
+>C) Bỏ cặp ấy khỏi lúc huấn luyện thì được, còn không ghi lại thì mất dấu. Những cặp khó sẽ biến mất mà không ai biết.
+E: Hòa là một nhận định rằng hai câu ngang nhau, còn ở đây chưa có nhận định nào. Gộp hai thứ, hay chọn bừa một câu, đều tạo ra thông tin không có thật. Lặng lẽ bỏ đi thì các nhãn còn lại có thể lệch mà không ai biết.
+S: HF1.2
 
-Q: Nhóm $U$ thích $A$ với xác suất $0{,}9$, nhóm $V$ với xác suất $0{,}2$. Tỉ lệ trộn chuyển từ 50/50 sang 20/80 thì tỉ lệ thích $A$ thay đổi thế nào?
-*A) Từ $0{,}55$ xuống $0{,}34$
-B) Giữ nguyên $0{,}55$, vì không ai đổi ý
-C) Từ $0{,}9$ xuống $0{,}2$
-D) Cả hai đều bằng $0{,}5$
-E: $0{,}5\times0{,}9+0{,}5\times0{,}2=0{,}55$ và $0{,}2\times0{,}9+0{,}8\times0{,}2=0{,}34$. Không ai đổi ý, nhưng nhóm nào được hỏi nhiều hơn thì tiếng nói nặng hơn.
+Q: Nhóm $U$ thích $A$ với xác suất $0{,}9$, nhóm $V$ với xác suất $0{,}2$. Tỉ lệ trộn $U$ và $V$ chuyển từ 50/50 sang 20/80. Tỉ lệ thích $A$ đang là $0{,}55$ sẽ thành bao nhiêu?
+*A) $0{,}34$
+B) $0{,}55$
+C) $0{,}76$
+D) $0{,}18$
+>B) Từng người không đổi ý, nhưng số người được hỏi ở mỗi nhóm đã đổi. Nhóm $V$ ít thích $A$ giờ chiếm 80%, nên tỉ lệ phải giảm.
+>C) $0{,}8\times0{,}9+0{,}2\times0{,}2=0{,}76$: bạn đã gán 80% cho nhóm $U$. Đề nói $U$ còn 20%.
+>D) $0{,}2\times0{,}9=0{,}18$ mới là phần của nhóm $U$. Nhóm $V$ cũng có người thích $A$, góp thêm $0{,}8\times0{,}2=0{,}16$.
+E: $0{,}2\times0{,}9+0{,}8\times0{,}2=0{,}34$. Không ai đổi ý, nhưng nhóm được hỏi nhiều hơn thì tiếng nói nặng hơn, nên con số không đứng yên ở $0{,}55$. Ra $0{,}76$ là gán nhầm 80% cho nhóm $U$, còn $0{,}18$ là quên mất phần của nhóm $V$.
+S: HF1.11
 
-Q: Ta chọn cặp để chấm chỉ dựa vào nội dung của cặp. Với một cặp cho trước, xác suất nhãn có bị đổi không?
-A) Không, và độ chính xác khi vận hành cũng giữ nguyên.
-B) Có, xác suất nhãn của mọi cặp chắc chắn đều đổi.
-C) Có trọng số thì sửa được cả những vùng chưa từng chọn.
-*D) Không nhất thiết, nhưng tỉ lệ các loại cặp trong tập thì đổi.
-E: Khi việc chọn không nhìn vào kết quả chấm, nhãn của từng cặp vẫn như cũ. Trung bình trên cả tập thì lệch về phía loại cặp được chọn nhiều, và phải cân lại.
+Q: Ta cố ý chấm nhiều cặp khó hơn lúc vận hành, và khi chọn chỉ nhìn nội dung của cặp. Điều gì thay đổi?
+A) Xác suất nhãn của từng cặp đổi, tỉ lệ các loại cặp thì không
+B) Cả xác suất nhãn của từng cặp lẫn tỉ lệ các loại cặp đều đổi
+C) Không gì đổi, nên độ chính xác đo được dùng luôn cho vận hành
+*D) Tỉ lệ các loại cặp đổi, xác suất nhãn của từng cặp thì không
+>A) Bạn đã đổi chỗ hai vế. Việc chọn cặp không nhìn vào kết quả, nên với một cặp cho trước, người chấm vẫn bấm như cũ.
+>B) Vế sau đúng. Vế đầu chỉ xảy ra khi việc giữ hay bỏ một cặp tùy vào nhãn của nó, còn ở đây ta chỉ nhìn nội dung.
+>C) Tập chấm có nhiều cặp khó hơn đời thật, nên trung bình trên đó nghiêng về phía khó. Phải cân lại trọng số rồi mới nói về vận hành.
+E: Việc chọn không nhìn vào kết quả chấm, nên với một cặp cho trước, người chấm vẫn bấm như cũ. Nhưng trung bình trên cả tập nghiêng về phía cặp khó, nên phải cân lại mới nói được về lúc vận hành. Loại cặp chưa từng được chọn thì có cân cũng không cứu được.
+S: HF1.10
 
-Q: Câu $A$ được chọn đúng $0{,}5$ số lần. Từ con số đó có biết ai đang bất đồng với ai không?
-A) Có, mọi người đều bấm ngẫu nhiên.
-B) Có, và nên xóa các ý kiến thiểu số.
-*C) Không, vì ít nhất hai tình huống rất khác nhau cho cùng con số này.
-D) Có, mọi người đều thấy hai câu ngang nhau.
-E: Có thể từng người phân vân, cũng có thể hai nhóm ổn định thích ngược nhau. Phải cho cùng người chấm lặp lại, hoặc biết họ thuộc nhóm nào, mới phân biệt được.
+Q: Câu $A$ được chọn đúng $0{,}5$ số lần. Bạn muốn biết từng người đang phân vân, hay có hai nhóm thích ngược nhau. Nên làm gì?
+A) Mời thêm nhiều người mới, mỗi người chấm một lần
+B) Không cần gì, vì $0{,}5$ nghĩa là ai cũng phân vân
+*C) Cho cùng người chấm lặp lại, ghép theo mã ẩn danh
+D) Chấm thêm nhiều cặp khác, rồi lấy tỉ lệ trung bình
+>A) Mỗi người chỉ chấm một lần thì bạn không biết lần sau họ có đổi ý không. Bạn chỉ biết chắc hơn rằng tỉ lệ chung là $0{,}5$.
+>B) Một nửa số người luôn chọn $A$, nửa kia luôn chọn $B$ cũng ra đúng $0{,}5$. Khi ấy chẳng ai phân vân cả.
+>D) Trung bình trên nhiều cặp lại trộn mọi người vào một con số. Cái bạn cần xem là từng người có lặp lại lựa chọn của mình không.
+E: Nếu từng người phân vân, các lần chấm lặp của họ sẽ lúc $A$ lúc $B$. Nếu có hai nhóm ổn định, mỗi người lặp lại đúng lựa chọn cũ. Thêm người mới chấm một lần chỉ làm con số $0{,}5$ chắc hơn, không tách được hai câu chuyện.
+S: HF1.11
 
-Q: $A$ được chọn hơn $B$, nhưng cả hai đều sai. Có dùng $A$ làm câu mẫu để dạy mô hình được không?
-A) Được, và không cần hỏi thêm về chất lượng.
-*B) Không, vì hơn $B$ chưa có nghĩa là vượt mức sàn chất lượng.
-C) Được, vì được chọn đồng nghĩa với đúng.
-D) Được, nếu $A$ viết dài hơn $B$.
-E: Cứ giữ nhãn so sánh để học thứ tự. Còn muốn dùng làm câu mẫu thì phải kiểm riêng xem câu đó có đúng không.
+Q: $A$ sai một phép tính, $B$ sai cả hướng lập luận, và người chấm chọn $A$. Nên dùng kết quả này thế nào?
+A) Lấy $A$ làm câu mẫu, vì người chấm đã chọn nó
+*B) Giữ nhãn so sánh, nhưng đừng lấy $A$ làm câu mẫu
+C) Đổi nhãn thành hòa, vì cả hai câu đều sai
+D) Lấy $A$ làm câu mẫu, nếu nhiều người cùng chọn nó
+>A) Được chọn nghĩa là hơn $B$, mà $B$ sai cả hướng lập luận. Lấy $A$ làm câu mẫu là dạy mô hình chép lại phép tính sai.
+>C) Người chấm thấy $A$ đỡ hơn và họ có lý. Đổi thành hòa là xóa mất một thông tin đúng.
+>D) Thêm người đồng ý chỉ làm chắc hơn điều "$A$ hơn $B$". Phép tính sai thì có bao nhiêu phiếu vẫn sai.
+E: Nhãn "$A$ hơn $B$" vẫn đúng và giúp mô hình học thứ tự. Còn lấy $A$ làm câu mẫu là dạy một phép tính sai, dù bao nhiêu người chọn nó đi nữa. Đổi thành hòa cũng không ổn, vì người chấm thật sự thấy $A$ đỡ hơn. Hãy lưu thêm một nhãn riêng cho mức đạt.
+S: HF1.12
 
-Q: Hai prompt là hai cách diễn đạt của cùng một bài, và có nhiều bản sửa của cùng một câu trả lời gốc. Ta chia tập theo mã prompt. Còn rủi ro gì?
-*A) Cùng một bài hoặc cùng một câu gốc vẫn có thể nằm ở cả hai tập.
-B) Không còn gì, vì các mã đều khác nhau.
-C) Chỉ còn việc chọn tốc độ học.
-D) Các bản sửa trở thành những bài kiểm tra độc lập.
-E: Mã khác nhau không làm nội dung khác nhau. Phải lưu mã họ đề và mã câu gốc, rồi chia theo đơn vị đó.
+Q: Hai prompt là hai cách diễn đạt của cùng một bài, và bạn chia tập theo mã prompt. Điểm trên tập kiểm tra khi đó thế nào?
+*A) Dễ đẹp hơn thực tế, vì một bài có thể nằm ở cả hai tập
+B) Dễ thấp hơn thực tế, vì tập kiểm tra có những bài bị lặp
+C) Vẫn đáng tin, vì mỗi mã prompt chỉ nằm ở một tập
+D) Vẫn đáng tin, miễn là hai cách diễn đạt khác nhau nhiều chữ
+>B) Bài bị lặp thì mô hình đã gặp lúc huấn luyện, nên nó làm tốt hơn chứ không kém đi. Điểm bị đẩy lên, không phải kéo xuống.
+>C) Mã prompt khác nhau nhưng bài toán bên trong là một. Rò rỉ đi theo nội dung, nó không nhìn mã.
+>D) Đổi câu chữ mà giữ nguyên bài thì cách giải vẫn thế. Mô hình học được cách giải ở tập này là dùng được ở tập kia.
+E: Mã khác nhau, hay chữ khác nhau, không làm bài toán khác nhau: mô hình đã gặp bài ấy lúc huấn luyện. Nhiều bản sửa của cùng một câu trả lời gốc cũng gây rò rỉ như vậy. Hãy lưu mã họ đề và mã câu gốc, rồi chia theo đơn vị lớn nhất cần tách.
+S: HF1.13
 [[/]]

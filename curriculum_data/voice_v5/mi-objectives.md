@@ -124,7 +124,7 @@ Thêm teacher chỉ đổi nguồn hướng dẫn. Cả ba câu hỏi vẫn còn
 .prompt Trước khi chạy, hãy tự tính $\theta^*$ và cặp loss cho $w$ bằng $0$; $0{,}25$; $0{,}5$; $0{,}75$; $1$. Sau đó đoán xem với ba phương án rời rạc, cột nào nhỏ nhất ở từng trọng số.
 
 Chạy xong, đổi $(1{,}2;1{,}2)$ thành $(0{,}9;0{,}9)$ và xem lần này phương án giữa có được chọn không.
-.explain Dòng "after scaling A by100" cho $\theta\approx0{,}980$, đúng bằng $99/101$. Ở phần ba phương án, cột giữa luôn là $1{,}2$ và không bao giờ nhỏ nhất. Hai dòng cuối là tỉ lệ $10/11$ và $1/11$ khi chia theo token, so với $1/2$ khi chia theo miền.
+.explain Dòng "after scaling A by 100" cho $\theta\approx0{,}980$, đúng bằng $99/101$. Ở phần ba phương án, cột giữa luôn là $1{,}2$ và không bao giờ nhỏ nhất. Hai dòng cuối là tỉ lệ $10/11$ và $1/11$ khi chia theo token, so với $1/2$ khi chia theo miền.
 [[/]]
 
 ## MI1.7 | "Mọi miền đều giữ được" cần bằng chứng riêng
@@ -156,45 +156,69 @@ Ngân sách token cũng có nhiều cách đưa vào, và chúng cho lời giả
 
 [[31 quiz]]
 .qs
-Q: $L_A=(\theta-1)^2$, $L_B=(\theta+1)^2$, trọng số của A là $0{,}75$. Điểm tối ưu $\theta^*$ bằng bao nhiêu?
+Q: $L_A=(\theta-1)^2$, $L_B=(\theta+1)^2$, trọng số của A là $w=0{,}8$, của B là $0{,}2$. Loss trộn nhỏ nhất tại $\theta^*$ bằng bao nhiêu?
 A) $0$
-B) $-0{,}5$
-*C) $0{,}5$
-D) $1$
-E: Đạo hàm $2\theta+2-4w=0$ cho $\theta^*=2w-1=0{,}5$. A nặng hơn nên điểm tối ưu nghiêng về phía $1$, nhưng B vẫn giữ nó lại.
+B) $-0{,}6$
+*C) $0{,}6$
+D) $0{,}8$
+>A) $0$ là điểm tối ưu khi hai trọng số bằng nhau. Ở đây A nặng hơn, nên điểm tối ưu phải lệch về phía đích $1$ của A.
+>B) Bạn đã gán $0{,}8$ cho B. Với $w$ là trọng số của A, đặt $2\theta+2-4w=0$ thì $\theta^*$ ra số dương.
+>D) Bạn đã lấy luôn $\theta^*=w$, quên rằng đích của B là $-1$: $0{,}8\cdot1+0{,}2\cdot(-1)=0{,}6$.
+E: Đạo hàm $2\theta+2-4w=0$ cho $\theta^*=2w-1=0{,}6$, cũng là trung bình có trọng số của hai đích: $0{,}8\cdot1+0{,}2\cdot(-1)$. A nặng hơn nên điểm tối ưu nghiêng về $1$, nhưng B vẫn kéo nó lại.
+S: MI1.2
 
-Q: Tại $\theta=0$, gradient của A là $-2$, của B là $+2$, gradient trộn bằng $0$. Điều gì đúng?
-*A) Đây là một điểm giằng co, mỗi loss vẫn bằng $1$
+Q: Ở ví dụ một tham số với hai trọng số bằng nhau, tại $\theta=0$ gradient của A là $-2$, của B là $+2$, nên gradient trộn bằng $0$. Kết luận nào đúng?
+*A) Hai nhiệm vụ giằng co, mỗi loss vẫn bằng $1$
 B) Cả hai nhiệm vụ đã đạt loss thấp nhất là $0$
-C) Từ đây chỉ cần theo dõi loss chung
-D) Không mô hình nào giải được cả hai nhiệm vụ
-E: Hai lực kéo bằng nhau và ngược chiều nên mô hình đứng yên. Một họ mô hình có hai tham số riêng vẫn giải được cả hai.
+C) Đã xong việc, chỉ cần theo dõi loss chung
+D) Không họ mô hình nào giải được cả hai việc
+>B) Gradient bằng 0 không có nghĩa loss bằng 0. Thay $\theta=0$ vào thì $L_A=L_B=1$, chẳng bên nào đạt đích.
+>C) Loss chung đứng yên vì hai lực kéo bằng nhau, không phải vì từng việc đã tốt. Con số gộp đang che hai loss bằng 1.
+>D) Chỉ họ một tham số này mới bế tắc. Cho mỗi nhiệm vụ một tham số riêng thì cả hai loss về 0 ngay.
+E: Hai lực kéo bằng nhau và ngược chiều nên mô hình đứng yên, dù cả hai loss vẫn bằng 1. Đây là điểm dừng Pareto của họ mô hình này; một họ có hai tham số riêng vẫn giải được cả hai việc.
+S: MI1.3
 
-Q: Ta có cực tiểu toàn cục của tổng các loss, với mọi trọng số dương. Điểm đó chắc chắn có tính chất nào?
-A) Mỗi nhiệm vụ đều đạt loss thấp nhất của riêng nó
-B) Không cần dữ liệu ở mọi miền nữa
-C) Mọi checkpoint của mạng nơ-ron cũng có tính chất ấy
-*D) Là điểm Pareto trong tập phương án khả thi
-E: Nếu có phương án hơn hẳn, tổng có trọng số dương của nó phải nhỏ hơn, trái với việc ta đang ở cực tiểu toàn cục. Checkpoint thật thường chưa phải cực tiểu toàn cục.
+Q: Bạn tìm được cực tiểu toàn cục của $\sum_d w_dL_d$, với mọi $w_d>0$. Điều nào chắc chắn đúng về điểm này?
+A) Mỗi nhiệm vụ đạt loss thấp nhất của riêng nó
+B) Đổi trọng số sẽ tìm ra mọi điểm Pareto khác
+C) Checkpoint mạng nơ-ron cũng có tính chất ấy
+*D) Không phương án khả thi nào trội hơn hẳn nó
+>A) Tổng có trọng số chỉ chọn một cách dung hòa. Ở ví dụ một tham số, cực tiểu tại $\theta=0$ vẫn để cả hai loss bằng 1.
+>B) Đó là chiều ngược lại, và nó không đúng: ví dụ ba phương án có một điểm Pareto mà không trọng số nào chọn.
+>C) Kết quả chỉ nói về cực tiểu toàn cục. Mạng nơ-ron thường dừng ở một điểm gradient nhỏ hoặc khi hết số bước.
+E: Nếu có phương án hơn hẳn, tổng có trọng số dương của nó phải nhỏ hơn, trái với việc ta đang ở cực tiểu toàn cục. Chiều ngược lại thì sai: có điểm Pareto mà quét trọng số không bao giờ chọn.
+S: MI1.3
 
-Q: Ba phương án có cặp loss $(0;2)$, $(1{,}2;1{,}2)$, $(2;0)$. Quét trọng số có bao giờ chọn phương án giữa không?
-A) Có, với mọi trọng số
-*B) Không, vì luôn có một đầu đạt tổng không quá $1$
-C) Có, chỉ khi $w=0{,}5$
-D) Có, chỉ khi $w=0{,}1$
-E: Phương án giữa luôn cho $1{,}2$. Hai đầu cho $2w$ và $2(1-w)$, số nhỏ hơn không vượt quá $1$. Phương án giữa vẫn là Pareto, chỉ là tổng tuyến tính không với tới.
+Q: Ba phương án có cặp loss $(0;2)$, $(1{,}2;1{,}2)$ và $(2;0)$. Quét trọng số $w$ của tổng tuyến tính, có lúc nào phương án giữa được chọn không?
+A) Có, vì nó là Pareto nên có trọng số chọn nó
+*B) Không, ở mọi $w$ luôn có một đầu cho tổng $\le1$
+C) Có, khi $w$ nằm trong khoảng $0{,}4$ tới $0{,}6$
+D) Không, vì phương án giữa không là Pareto
+>A) "Pareto thì có trọng số chọn" chỉ đúng khi tập phương án lồi. Ở đây phương án giữa luôn cho $1{,}2$ và luôn thua một trong hai đầu.
+>C) Ngay tại $w=0{,}5$, hai đầu cho tổng 1, vẫn nhỏ hơn $1{,}2$. Lệch khỏi $0{,}5$ thì một đầu còn nhỏ hơn nữa.
+>D) Không phương án nào hơn hẳn phương án giữa, nên nó vẫn là Pareto. Nó chỉ không được tổng tuyến tính chọn.
+E: Phương án giữa luôn cho $1{,}2$. Hai đầu cho $2(1-w)$ và $2w$, trung bình bằng 1, nên số nhỏ hơn không vượt quá 1. Phương án giữa vẫn là Pareto; tập phương án không lồi nên tổng tuyến tính không với tới nó.
+S: MI1.3
 
-Q: Miền $d$ được lấy mẫu với xác suất $\rho_d$, loss trung bình của nó nhân với $\lambda_d$. Trọng số hiệu dụng là gì?
-A) $\rho_d/\lambda_d$
-B) $\lambda_d/\rho_d$
-*C) $\rho_d\lambda_d$
-D) $\lambda_d$, không phụ thuộc cách lấy mẫu
-E: Miền xuất hiện với tần suất $\rho_d$ và mỗi lần đóng góp $\lambda_d L_d$. Muốn trọng số $w_d$ thì đặt $\lambda_d=w_d/\rho_d$, miễn $\rho_d>0$.
+Q: Miền toán được lấy mẫu ở 20% số batch, miền code ở 80%, và loss của code nhân hệ số $\lambda=1$. Muốn hai miền có trọng số hiệu dụng bằng nhau, hệ số của toán phải là bao nhiêu?
+A) $0{,}25$
+B) $1$
+*C) $4$
+D) $5$
+>A) Bạn đã đảo tỉ lệ. Toán xuất hiện ít hơn bốn lần, nên mỗi lần xuất hiện phải được nhân lớn hơn chứ không nhỏ hơn.
+>B) Cùng hệ số chưa phải cùng trọng số. Trọng số hiệu dụng là $\rho_d\lambda_d$: toán mới có $0{,}2$, code có $0{,}8$.
+>D) Bạn đã lấy $1/\rho$ của toán nhưng quên code cũng có $\rho=0{,}8$. Khi đó toán được 1, code chỉ được $0{,}8$.
+E: Trọng số hiệu dụng là $\rho_d\lambda_d$. Code có $0{,}8\cdot1=0{,}8$, nên toán cần $0{,}2\cdot\lambda=0{,}8$, tức $\lambda=4$. Cách bù này chỉ dùng được khi $\rho_d>0$, và hệ số càng lớn thì gradient càng nhiễu.
+S: MI1.4
 
-Q: Một batch có 1000 token miền A và 100 token miền B, chia trung bình trên mọi token. A chiếm phần bao nhiêu?
-*A) $10/11$
+Q: Một batch có một câu miền A dài 600 token và một câu miền B dài 200 token. Chia loss trung bình đều trên mọi token thì A chiếm bao nhiêu phần?
+*A) $3/4$
 B) $1/2$
-C) $1/11$
-D) Toàn bộ
-E: $1000/1100=10/11$. Đây là hệ số trong loss; gradient của A lớn cỡ nào hay A tiến bộ nhanh ra sao là chuyện phải đo thêm.
+C) $1/4$
+D) $1/3$
+>B) $1/2$ là khi tính trung bình riêng từng miền rồi mới gộp. Chia đều trên mọi token thì câu dài hơn chiếm nhiều hơn.
+>C) $1/4$ là phần của B, $200/800$. A có 600 trong tổng 800 token.
+>D) Bạn đã lấy $200/600$, tức tỉ số của B so với A. Phần của A là 600 chia cho tổng 800 token.
+E: Chia trên mọi token thì token nào cũng nặng như nhau, nên A được $600/800=3/4$. Tính riêng từng miền rồi gộp thì mỗi bên $1/2$. Đây mới là hệ số trong loss; gradient của A lớn cỡ nào là chuyện phải đo thêm.
+S: MI1.4
 [[/]]

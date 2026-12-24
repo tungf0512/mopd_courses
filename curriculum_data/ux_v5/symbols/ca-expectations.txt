@@ -1,0 +1,13 @@
+$J(\theta)$ :: Mục tiêu thật: kỳ vọng $\mathbb E_{X\sim p_\theta}[f_\theta(X)]$ cần lấy đạo hàm :: CA3.1
+$p_\theta$ :: Phân phối sinh mẫu, phụ thuộc tham số: đường thứ hai để $\theta$ tác động :: CA3.1
+$f_\theta$ :: Hàm chấm mẫu, có thể cũng phụ thuộc $\theta$: đường thứ nhất :: CA3.1
+$\nabla_\theta\log p_\theta(X)$ :: Score: dùng để viết đạo hàm của phân phối thành một kỳ vọng :: CA3.1
+$\sigma(\theta)$ :: Ở CA3.2 là hàm sigmoid cho xác suất Bernoulli; khác $\sigma$ độ lệch chuẩn ở CA3.5 :: CA3.2
+$h(x,\theta)$ :: Hàm dưới dấu tích phân trong quy tắc Leibniz :: CA3.4
+$a(\theta),\,b(\theta)$ :: Biên dưới và biên trên của đoạn lấy tích phân; $b$ ở CA3.6 lại là baseline :: CA3.4
+$\varepsilon$ :: Nguồn ngẫu nhiên cố định, không dính tới $\theta$, khi đổi biến :: CA3.5
+$g_\theta$ :: Hàm biến $\varepsilon$ thành mẫu: $X=g_\theta(\varepsilon)$ :: CA3.5
+$\mu,\ \sigma$ :: Trung bình và độ lệch chuẩn của Gaussian trong ví dụ pathwise :: CA3.5
+$\rho=\log\sigma$ :: Tham số thường học thay cho $\sigma$; đạo hàm theo $\rho$ bằng $\sigma$ nhân đạo hàm theo $\sigma$ :: CA3.5
+$U$ :: Số đều trên $(0,1)$ dùng để rút Bernoulli bằng ngưỡng :: CA3.6
+$b$ :: Baseline trừ vào hàm trước khi nhân với score :: CA3.6

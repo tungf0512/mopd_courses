@@ -206,52 +206,80 @@ Bốn kỹ thuật sau hay được xếp chung một rổ, nhưng chúng đánh
 
 [[42 quiz]]
 .qs
-Q: Vì sao không thể lan truyền ngược thẳng qua quá trình sinh câu trả lời của LLM để tối đa phần thưởng?
-A) Vì LLM có quá nhiều tham số để lấy đạo hàm
-*B) Vì chọn token là rời rạc và bộ chấm bên ngoài không khả vi
-C) Vì GPU không hỗ trợ đạo hàm của phép lấy mẫu
-D) Vì chưa đủ dữ liệu có nhãn
-E: Chuỗi hàm trơn bị đứt ở hai chỗ. Score-function estimator đi vòng qua cả hai, vì nó chỉ dùng gradient của log-xác suất.
+Q: Vì sao không thể lan truyền ngược thẳng từ phần thưởng, qua câu trả lời LLM vừa sinh, về tới trọng số?
+A) Mô hình có quá nhiều tham số để tính đủ gradient
+*B) Bước bốc token và bộ chấm đều làm đứt đường đạo hàm
+C) Log-xác suất của token đã bốc không khả vi theo trọng số
+D) Phần thưởng quá nhiễu nên gradient truyền về bị triệt tiêu
+>A) Lan truyền ngược vẫn chạy tốt với hàng tỉ tham số, SFT làm vậy hằng ngày. Vướng ở chỗ khác: giữa đường có phép bốc và bộ chấm.
+>C) Phần này lại khả vi, softmax là hàm trơn. Score-function estimator sống được chính là nhờ gradient của log-xác suất ấy.
+>D) Nhiễu làm gradient khó dùng, nhưng phải có đường về trước đã. Ở đây đường đứt ngay tại bộ chấm và tại lần bốc token.
+E: Token được bốc thì rời rạc, còn bộ chấm như unit test chỉ trả về đạt hay không đạt, nên chuỗi hàm trơn đứt ở hai chỗ. Log-xác suất của token vẫn khả vi theo trọng số, và nhờ vậy score-function estimator mới đi vòng qua được.
+S: F3.1
 
-Q: Policy Bernoulli với $p=0{,}9$. So với không dùng baseline, đặt baseline bằng trung bình phần thưởng làm phương sai của gradient thế nào?
-A) Luôn giảm
-*B) Tăng lên
-C) Về đúng 0
-D) Không đổi
-E: Nó tăng từ khoảng $0{,}0009$ lên $0{,}058$, vì hành động hiếm có score rất lớn nay lại được nhân với một phần thưởng khác 0. Mốc tối ưu $1-p$ thì cho phương sai bằng 0.
+Q: Policy chọn hành động $1$ với xác suất $p=\sigma(\theta)=0{,}9$, phần thưởng là $f(1)=1$, $f(0)=0$. Không có baseline, ước lượng gradient từ một mẫu có phương sai $0{,}0009$. Đặt baseline bằng trung bình phần thưởng thì phương sai thành bao nhiêu?
+A) $0$
+*B) $0{,}0576$
+C) $0{,}0009$
+D) $0{,}09$
+>A) Trung bình phần thưởng chỉ cho phương sai $0$ khi $p=0{,}5$. Ở $p=0{,}9$, mốc làm được điều đó là $1-p=0{,}1$.
+>C) Thứ không đổi khi đặt mốc là kỳ vọng của gradient. Phương sai thì phụ thuộc vào mốc, và ở đây nó lớn gấp $64$ lần.
+>D) Số $0{,}09=p(1-p)$ là gradient đúng, cũng là phương sai của phần thưởng. Phương sai của ước lượng còn nhân thêm $(1-2p)^2=0{,}64$.
+E: Phương sai là $p(1-p)(1-2p)^2=0{,}09\times0{,}64=0{,}0576$, tức tăng lên. Hành động hiếm có score $-0{,}9$, trước đó bị phần thưởng $0$ xóa đi, nay lại được nhân với $-0{,}9$. Phương sai bằng $0$ là của mốc tối ưu $1-p$. Điều baseline giữ nguyên là kỳ vọng, không phải phương sai.
+S: F3.4
 
-Q: Khi nào dùng được score-function estimator?
-A) Chỉ khi $f$ khả vi theo $x$
-*B) Cả khi $f$ không khả vi, miễn là score tồn tại và được đổi thứ tự đạo hàm với kỳ vọng
-C) Chỉ với phân phối Gauss
-D) Chỉ khi không cần lấy mẫu
-E: Đạo hàm rơi vào $\log p_\theta$ chứ không rơi vào $f$. Nhớ rằng nếu $f$ cũng chứa $\theta$ thì phải thêm một số hạng nữa.
+Q: Phần thưởng $f(x)$ là số unit test mà đoạn mã $x$ vượt qua. Với mỗi mẫu đã bốc, score-function estimator cần biết gì?
+A) Đạo hàm của $f$ theo $x$, hoặc một bản làm mượt của $f$
+*B) Điểm $f(x)$ và gradient của $\log p_\theta(x)$ theo $\theta$
+C) Cách viết $x$ thành hàm khả vi của $\theta$ và nhiễu
+D) Điểm $f(x)$ của cả những đoạn mã không được bốc
+>A) Đó là thứ reparameterization cần. Ở đây đạo hàm rơi vào $\log p_\theta$, còn $f$ chỉ phải trả về một con số.
+>C) Đây là điều kiện của reparameterization. Một đoạn mã gồm các token rời rạc, không trượt dần theo $\theta$ được.
+>D) Biết hết điểm thì ta đã cộng hết mà không cần bốc mẫu. Score-function ra đời vì số đoạn mã có thể có quá lớn.
+E: Đạo hàm rơi vào $\log p_\theta$, nên $f$ chỉ cần cho ra một con số. Viết $x$ thành hàm khả vi của $\theta$ và nhiễu là yêu cầu của reparameterization. Cần điểm của mọi đoạn mã là cách cộng hết, chỉ dùng được khi có ít lựa chọn.
+S: F3.1
 
-Q: Reparameterization mang lại lợi ích gì?
-A) Không cần nhiễu ngẫu nhiên nữa
-*B) Gradient đi được vào trong $f$, và trong nhiều bài toán trơn thì ít nhiễu hơn
-C) Cho gradient chính xác với mọi token rời rạc
-D) Bỏ được hàm $f$
-E: Nhiễu vẫn còn, chỉ là được bốc từ một phân phối không phụ thuộc $\theta$. Đổi lại, $f$ và phép biến đổi phải khả vi.
+Q: Reparameterization dùng tốt cho biến ẩn Gauss $x=\mu+\sigma\epsilon$. Vì sao không áp dụng thẳng được cho việc bốc một token?
+A) Phân phối trên token không có log-xác suất để lấy đạo hàm
+*B) Nhích $\theta$ thì token đứng yên hoặc nhảy hẳn, không trượt dần
+C) Số ngẫu nhiên dùng để bốc token buộc phải phụ thuộc vào $\theta$
+D) Từ điển quá lớn nên không tính nổi xác suất của mọi token
+>A) Softmax cho token một xác suất dương, nên log-xác suất có đủ và khả vi. Chính cách score-function dùng nó mỗi ngày.
+>C) Bạn vẫn có thể bốc token từ một số đều trên $(0,1)$, chẳng dính gì tới $\theta$. Chỗ vướng là token nhảy bậc khi $\theta$ đổi.
+>D) Mỗi bước sinh, mô hình vẫn tính đủ xác suất của cả từ điển. Vướng mắc nằm ở phép chọn rời rạc, từ điển hai token cũng vướng y như vậy.
+E: Giữ nguyên nhiễu, nhích $\mu$ một chút thì mẫu Gauss trượt đi một chút, và gradient đi thẳng được vào trong $f$. Token thì đứng yên cho tới lúc nhảy sang token khác, nên đạo hàm không cho biết gì. Số ngẫu nhiên để bốc token vẫn có thể lấy từ một phân phối cố định, đó không phải chỗ vướng.
+S: F3.1
 
-Q: Vì sao trừ baseline không làm gradient bị lệch?
-A) Vì baseline thường rất nhỏ
-*B) Vì $\mathbb{E}[b\,\nabla\log p]=0$ khi $b$ độc lập với hành động
-C) Vì baseline là ngẫu nhiên nên tự triệt tiêu
-D) Vì baseline đúng bằng $f$
-E: Score có trung bình bằng 0 vì tổng xác suất luôn bằng 1. Baseline có thể làm phương sai tăng, nhưng không làm dịch kỳ vọng.
+Q: Vì sao trừ một hằng số $b$ khỏi phần thưởng không làm lệch gradient kỳ vọng?
+A) Phần thưởng sau khi trừ $b$ có trung bình bằng $0$
+*B) Score $\nabla_\theta\log p_\theta(x)$ có trung bình bằng $0$
+C) Phương sai giảm đi nên phần lệch cũng mất theo
+D) Số $b$ nhỏ hơn hẳn phần thưởng nên bỏ qua được
+>A) Điều này chỉ đúng khi $b$ bằng trung bình phần thưởng. Trong khi đó $b=100$ cũng không gây lệch, nên lý do phải nằm ở score.
+>C) Độ lệch và phương sai là hai chuyện riêng. Có mốc làm phương sai tăng mà gradient kỳ vọng vẫn đúng.
+>D) Độ lớn của $b$ không quan trọng: lớn bao nhiêu thì nhân với trung bình $0$ của score cũng ra $0$.
+E: Tổng mọi xác suất luôn bằng $1$ nên score có trung bình $0$, và $b$ nhân với nó cũng vậy. Kết quả này đúng với mọi hằng số $b$, kể cả khi $b$ rất lớn hay khác xa trung bình phần thưởng. Phương sai thì tùy $b$ mà giảm hoặc tăng.
+S: F3.3
 
-Q: $A\sim\mathrm{Bernoulli}(p)$, $f(A)=A^2$, straight-through dùng quy tắc $dA/dp=1$. Kỳ vọng của gradient mỗi mẫu là gì?
-*A) $2p$, trong khi đạo hàm đúng là $1$
-B) Luôn bằng $1$
-C) $0$
-D) Luôn bằng $p(1-p)$
-E: Backward cho $2A$, có trung bình $2p$. Con số này đến từ cách ta nối hai điểm 0 và 1 bằng đường $a^2$, không đến từ bài toán thật.
+Q: $A\sim\mathrm{Bernoulli}(p)$ với $p=0{,}8$ và $f(A)=A^2$. Straight-through dùng quy tắc $dA/dp=1$. Trung bình của gradient mỗi mẫu so với đạo hàm đúng của $\mathbb{E}[f(A)]$ theo $p$ thế nào?
+*A) Nó bằng $1{,}6$, còn đạo hàm đúng là $1$
+B) Nó bằng $1{,}6$, và đạo hàm đúng cũng vậy
+C) Nó bằng $1$, và đạo hàm đúng cũng vậy
+D) Nó bằng $1$, còn đạo hàm đúng là $1{,}6$
+>B) Có lẽ bạn lấy $\mathbb{E}[A^2]=p^2$ rồi đạo hàm ra $2p$. Nhưng $A$ chỉ là $0$ hoặc $1$ nên $A^2=A$ và $\mathbb{E}[A^2]=p$.
+>C) Vế sau đúng. Còn mỗi mẫu straight-through cho $2A$, đạo hàm của $a^2$, nên trung bình là $2p$ chứ không phải $1$.
+>D) Bạn gắn ngược hai con số. $\mathbb{E}[f]=p$ nên đạo hàm đúng là $1$, còn $2p=1{,}6$ đến từ quy tắc giả định của straight-through.
+E: Mỗi mẫu cho $2A$, có trung bình $2p=1{,}6$. Còn $A$ chỉ là $0$ hoặc $1$ nên $A^2=A$, $\mathbb{E}[f]=p$ và đạo hàm đúng bằng $1$. Nếu bạn thấy $1{,}6$ cũng là đáp án đúng, có lẽ bạn đã lấy $\mathbb{E}[A^2]=p^2$.
+S: F3.10
 
-Q: Chỉ có vài hành động và bạn biết phần thưởng cố định $f(a)$ của từng cái. Tính gradient thế nào?
-A) Bắt buộc phải bốc mẫu
-*B) Cộng thẳng $\sum_a f(a)\nabla p_\theta(a)$
-C) Chỉ dùng được straight-through
-D) Không tính được vì phần thưởng không khả vi
-E: Đạo hàm lấy theo xác suất, mà xác suất thì khả vi theo $\theta$. Phần thưởng chỉ là hệ số nhân.
+Q: Chỉ có $4$ hành động và bạn biết phần thưởng cố định $f(a)$ của từng cái. Cách nào cho đúng gradient mà không còn nhiễu do bốc mẫu?
+A) Bốc nhiều hành động, lấy trung bình nhóm làm mốc
+*B) Cộng $f(a)\nabla p_\theta(a)$ qua đủ $4$ hành động
+C) Cộng $f(a)\nabla\log p_\theta(a)$ qua đủ $4$ hành động
+D) Lấy $\nabla\log p_\theta(a)$ của hành động có $f$ cao nhất
+>A) Mốc làm nhiễu nhỏ lại, nhưng vẫn còn bốc thì vẫn còn nhiễu. Có đủ $f(a)$ trong tay thì không cần bốc nữa.
+>C) Gần đúng rồi, còn thiếu trọng số $p_\theta(a)$. Khi bốc mẫu, việc bốc tự lo phần đó; khi cộng hết, bạn phải nhân vào.
+>D) Chỉ đẩy hành động tốt nhất thì bỏ mất ba số hạng còn lại, và cả độ lớn của phần thưởng. Đó không còn là $\nabla J$.
+E: Kỳ vọng là một tổng chỉ có $4$ số hạng, nên lấy đạo hàm thẳng từng số hạng là xong. Công thức có $\nabla\log p_\theta$ dành cho lúc bốc mẫu; muốn cộng hết thì phải nhân thêm $p_\theta(a)$, và ta lại được $\nabla p_\theta(a)$.
+S: F3.10
 [[/]]

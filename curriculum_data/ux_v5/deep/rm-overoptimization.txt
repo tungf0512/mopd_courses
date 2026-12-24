@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+RM4.7 :: Dành cho bạn đang chọn teacher, seed hay checkpoint theo điểm rồi báo cáo luôn con số ấy.

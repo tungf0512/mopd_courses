@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+LM1.5 :: Dành cho bạn sắp dựng đường ống dữ liệu thật và muốn tập bắt lỗi trên một corpus vài dòng trước.

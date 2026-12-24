@@ -113,44 +113,67 @@ Bài gốc đi tới bước giao luôn việc đọc cho một agent khác. Là
 .qs
 Q: Một lỗi có ở 2% số quỹ đạo. Đọc ngẫu nhiên 30 cái, xác suất *không* gặp lỗi nào gần bằng bao nhiêu?
 A) 98%
-B) 2%
-C) 30%
+B) 40%
+C) 45%
 *D) 55%
-E: $0{,}98^{30}\approx0{,}545$. Hơn nửa số lần bạn sẽ tưởng là không có lỗi.
+>A) 98% là xác suất một quỹ đạo sạch. Đọc 30 cái thì phải nhân xác suất ấy 30 lần.
+>B) Bạn đã lấy $1-30\cdot0{,}02$. Cộng dồn tuyến tính như vậy đếm trùng những lần gặp lỗi hai lần trở lên; xác suất đúng là $0{,}98^{30}$.
+>C) 45% là xác suất gặp ít nhất một lỗi, $1-0{,}98^{30}$. Đề hỏi phần còn lại: không gặp lỗi nào.
+E: Mỗi quỹ đạo sạch với xác suất $0{,}98$, nên 30 cái đều sạch với xác suất $0{,}98^{30}\approx0{,}545$. Hơn nửa số lần bạn sẽ gấp máy lại và tưởng là không có lỗi.
+S: AG9.4
 
-Q: Bộ phát hiện vòng lặp nên so cái gì?
-A) Phần thưởng cuối
-B) Chuỗi lệnh giống hệt nhau
-*C) Kết quả công cụ đã từng xuất hiện
-D) Số token của lệnh
-E: Agent hay đổi nhẹ câu lệnh rồi nhận lại đúng kết quả cũ. So lệnh thì bỏ sót, so kết quả thì thấy.
+Q: Agent đổi nhẹ câu lệnh tìm kiếm qua ba lượt liền, và lần nào cũng nhận lại đúng một kết quả. Bộ phát hiện vòng lặp nên so cái gì để bắt được cả ba?
+A) Lệnh đã chuẩn hóa, bỏ cờ và khoảng trắng thừa
+B) Lệnh giống hệt nhau từng chữ trong quỹ đạo
+*C) Kết quả công cụ đã từng xuất hiện trước đó
+D) Số lượt so với độ dài trung bình của loại đề
+>A) Chuẩn hóa bắt được chuyện thêm cờ, nhưng đổi thư mục `src/` thành `.` vẫn là lệnh khác. Agent luôn tìm được cách viết lệnh mới.
+>B) Ba lệnh khác nhau ở từng chữ, nên so lệnh giống hệt sẽ bỏ sót cả ba lượt.
+>D) Độ dài là cờ của tầng một để chọn quỹ đạo đáng đọc. Nó không chỉ ra lượt nào lặp, và quỹ đạo ngắn vẫn có thể lặp.
+E: Lệnh khác nhau mà kết quả vẫn vậy, nên hãy so kết quả: một lượt là phí nếu kết quả của nó đã xuất hiện trong quỹ đạo. Chuẩn hóa lệnh chỉ đẩy cuộc đuổi bắt sang cách viết lệnh khác.
+S: AG9.3
 
-Q: Vì sao không nên lấy thẳng bộ phát hiện này làm hình phạt?
-*A) Vì agent sẽ học cách thêm nhiễu vào lệnh để né
-B) Vì phần thưởng không được âm
-C) Vì nó quá chậm
-D) Vì nó cần GPU
-E: Một công cụ tốt để chọn mẫu đọc có thể hỏng ngay khi trở thành mục tiêu tối ưu. Đó lại là luật Goodhart.
+Q: Bộ phát hiện lượt phí chọn quỹ đạo để đọc rất tốt. Vì sao không nên đưa thẳng nó vào phần thưởng làm khoản phạt?
+*A) Agent sẽ học thêm nhiễu vào lệnh để kết quả khác đi
+B) Khoản phạt làm advantage của cả nhóm lệch về một phía
+C) Bộ phát hiện chỉ chạy được khi quỹ đạo đã kết thúc
+D) Lượt phí đã được tính sẵn trong điểm test cuối cùng
+>B) Phạt thêm chỉ hạ điểm của những quỹ đạo lặp. Advantage vẫn so các quỹ đạo với nhau, nên đây không phải chỗ hỏng.
+>C) Phần thưởng của agent cũng chỉ tính khi quỹ đạo kết thúc, nên chạy sau không phải trở ngại.
+>D) Agent tìm 10 lần và agent tìm 100 lần đều được 1 điểm. Điểm test cuối không nhìn thấy lượt phí nào cả.
+E: Một bộ đo tốt để chọn mẫu đọc có thể hỏng ngay khi thành mục tiêu tối ưu, đúng luật Goodhart. Agent chỉ cần làm kết quả mỗi lần một khác là né được khoản phạt mà vẫn lặp. Quy tắc còn báo nhầm khi chạy lại test sau một lần sửa.
+S: AG9.3
 
 Q: Sau khi sửa, bạn đọc 100 quỹ đạo và không thấy lỗi. Cận trên 95% của tỉ lệ lỗi khoảng bao nhiêu?
 A) 0%
-B) 10%
+B) 5%
 *C) 3%
 D) 1%
-E: Quy tắc $3/n$ cho $3/100$. Không thấy lỗi chưa có nghĩa là tỉ lệ bằng 0.
+>A) 0% là tỉ lệ bạn quan sát được, không phải cận trên. Một lỗi 2% vẫn lọt qua cả 100 mẫu khoảng 13% số lần.
+>B) 5% là phần còn lại của mức tin cậy 95%, không phải tỉ lệ lỗi. Cận trên là $r$ thỏa $(1-r)^{100}=0{,}05$.
+>D) $1/n$ là mức một lỗi trên 100 mẫu. Muốn tin cậy 95% thì cần khoảng $3/n$, vì $\ln 20\approx3$.
+E: Giải $(1-r)^{100}=0{,}05$ được $r\approx0{,}03$, khớp quy tắc nhanh $3/n$. Không thấy lỗi chưa có nghĩa là tỉ lệ bằng 0: lỗi 2% ban đầu vẫn có thể còn nguyên.
+S: AG9.7
 
 Q: Reward đang tăng rất đẹp. Có cần đọc quỹ đạo không?
-A) Chỉ khi hết ngân sách
-*B) Có, để biết mô hình học cách mới hay tìm ra đường tắt
-C) Có, nhưng chỉ đọc quỹ đạo thất bại
-D) Không, chỉ đọc khi reward giảm
-E: Trong mô phỏng, ngay giữa các ca thành công vẫn có loại bị lặp dài 68 lượt. Đường reward không cho thấy điều đó.
+A) Chưa cần, đợi tới khi đường reward gãy hẳn
+*B) Có, để biết mô hình học cách mới hay đường tắt
+C) Có, nhưng chỉ cần đọc các quỹ đạo thất bại
+D) Chưa cần, xem từng thành phần reward là đủ
+>A) Đây là thói quen phổ biến, và nó bỏ lỡ đúng lúc nguy hiểm: reward tăng có thể là mô hình vừa tìm ra đường tắt.
+>C) Trong mô phỏng, loại bị lặp nằm ngay giữa các ca thành công, dài 68 lượt so với 21. Chỉ đọc ca thất bại thì không thấy.
+>D) Thành phần reward vẫn là metric: nó cho biết có gì thay đổi, không cho biết mô hình kiếm điểm bằng cách nào.
+E: Reward tăng có thể do một cách giải mới hoặc một đường tắt, và chỉ quỹ đạo phân biệt được hai chuyện ấy. Trong mô phỏng, ngay giữa các ca thành công vẫn có loại bị lặp dài 68 lượt.
+S: AG9.5
 
 Q: Agent cứ lặp lại một lệnh tìm kiếm. Bước tiếp theo hợp lý nhất là gì?
-A) Giảm số lượt tối đa xuống 5
-B) Phạt mọi lệnh tìm kiếm
-C) Tăng learning rate
-*D) Tìm xem vì sao nó lặp: công cụ cắt kết quả, ngữ cảnh bị nén, hay dữ liệu mẫu
-E: Lặp chỉ là triệu chứng. Ba phương án kia che triệu chứng đi mà không chạm tới nguyên nhân.
-
+A) Giảm số lượt tối đa để agent hết chỗ mà lặp
+B) Thêm khoản phạt cho mọi lệnh tìm kiếm lặp lại
+C) Tăng learning rate để thói quen mới thay nhanh
+*D) Tìm xem vì sao nó lặp trước khi sửa bất cứ gì
+>A) Cắt số lượt chỉ che triệu chứng. Nếu công cụ cắt kết quả mà không báo, agent vẫn không tìm thấy thứ nó cần.
+>B) Phạt lệnh lặp đánh vào triệu chứng, và agent sẽ học đổi lệnh để né, như chuyện của bộ phát hiện.
+>C) Learning rate không chạm tới nguyên nhân nào trong bốn chỗ có thể hỏng: công cụ, cách nén, dữ liệu mẫu, đề bài.
+E: Lặp chỉ là triệu chứng. Nguyên nhân có thể là công cụ cắt kết quả mà không báo, ngữ cảnh bị nén, dữ liệu SFT có nhiều vòng lặp, hay đề thiếu thông tin, và mỗi cái phải sửa ở một nơi khác nhau.
+S: AG9.6
 [[/]]

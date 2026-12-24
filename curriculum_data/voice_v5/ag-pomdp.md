@@ -81,7 +81,7 @@ Vậy trước khi phân vân giữa PPO và GRPO, bạn hãy viết sáu dòng 
 [[22 code]]
 .title Nên hỏi công cụ mấy lần rồi mới sửa?
 .prompt Tính tay lợi ích khi gọi 0, 1, 2 và 3 lần, cả khi agent nhớ hết lẫn khi chỉ nhớ lần cuối. Sau đó thử nâng chi phí mỗi lần gọi, hoặc cho công cụ chính xác hơn: kế hoạch tốt nhất đổi sang mấy lần gọi?
-.explain Mã liệt kê mọi chuỗi tín hiệu có thể xảy ra nên kết quả là chính xác, không phải mô phỏng ngẫu nhiên. Bạn sẽ thấy gọi 4 lần còn kém hơn 3 lần, và chính sách "trùng nhau thì dừng" đứng đầu với lợi ích $0{,}780$. Con số 80% và $0{,}05$ do ta tự đặt để dễ tính.
+.explain Mã liệt kê mọi chuỗi tín hiệu có thể xảy ra nên kết quả là chính xác, không phải mô phỏng ngẫu nhiên. Bạn sẽ thấy gọi 4 lần còn kém hơn 3 lần, và trong các kế hoạch gọi tối đa 4 lần, chính sách "trùng nhau thì dừng" đứng đầu với lợi ích $0{,}780$. Con số 80% và $0{,}05$ do ta tự đặt để dễ tính.
 [[/]]
 
 [[23 conceptlab]]
@@ -101,46 +101,70 @@ Vậy trước khi phân vân giữa PPO và GRPO, bạn hãy viết sáu dòng 
 
 [[26 quiz]]
 .qs
-Q: Khi agent sửa lỗi trong một kho mã, đâu là trạng thái ẩn?
-A) Danh sách công cụ nó được phép gọi
-B) Đề bài người dùng viết
-*C) Ổ đĩa, tiến trình đang chạy và nguyên nhân thật của lỗi
-D) Toàn bộ chữ đang có trong ngữ cảnh
-E: Agent chỉ đọc được phần mà công cụ in ra. Ba phương án còn lại đều là thứ nó nhìn thấy trực tiếp.
+Q: Agent chạy `git stash`, và terminal chỉ in ra một dòng ngắn. Thứ nào sau đây thuộc trạng thái ẩn $e_t$?
+A) Dòng chữ mà terminal vừa in ra
+B) Lệnh mà agent vừa viết ở lượt này
+*C) Các file trong thư mục sau khi lệnh chạy
+D) Mọi lệnh và kết quả từ đầu episode
+>A) Dòng chữ ấy agent đọc được, nên nó là quan sát $o_t$. Trạng thái ẩn là phần nằm sau dòng chữ.
+>B) Lệnh do chính agent viết ra, đó là hành động $a_t$. Nó làm trạng thái thay đổi chứ không phải bản thân trạng thái.
+>D) Đó là lịch sử $h_t$, thứ được đưa thẳng vào mô hình. Agent thấy trọn vẹn nó, nên không có gì bị che.
+E: Lệnh vừa chạy đã đổi cả thư mục, nhưng agent chỉ thấy một dòng chữ. Dòng chữ ấy là quan sát $o_t$, lệnh là hành động $a_t$, còn toàn bộ lệnh và kết quả đã qua là lịch sử $h_t$.
+S: AG1.2
 
 Q: Công cụ đúng 80%, bạn gọi ba lần rồi theo số đông. Tỉ lệ đúng là bao nhiêu?
 *A) $0{,}896$
 B) $0{,}800$
 C) $0{,}512$
 D) $0{,}992$
-E: Đúng cả ba lần hoặc đúng hai trong ba: $0{,}8^3+3\times0{,}8^2\times0{,}2=0{,}512+0{,}384=0{,}896$.
+>B) $0{,}8$ là tỉ lệ đúng của một lần gọi. Theo số đông thì một tín hiệu sai còn được hai tín hiệu đúng sửa lại.
+>C) Bạn mới tính trường hợp cả ba lần cùng đúng. Hai lần đúng, một lần sai thì số đông vẫn chỉ đúng file.
+>D) $1-0{,}2^3$ là khả năng có ít nhất một tín hiệu đúng. Một tín hiệu đúng giữa hai tín hiệu sai vẫn thua phiếu.
+E: Cộng hai trường hợp, đúng cả ba lần và đúng hai trong ba: $0{,}8^3+3\times0{,}8^2\times0{,}2=0{,}512+0{,}384=0{,}896$. Con số $0{,}512$ quên trường hợp đúng hai lần, còn $0{,}992$ là xác suất có ít nhất một lần đúng.
+S: AG1.4
 
-Q: Agent quên mọi tín hiệu trừ tín hiệu cuối. Gọi ba lần thì tỉ lệ đúng là bao nhiêu?
-A) $0{,}500$, như đoán bừa
-B) $0{,}896$, như theo số đông
-*C) $0{,}800$, như gọi một lần
-D) $0{,}512$, vì cả ba phải cùng đúng
-E: Quyết định chỉ dựa vào tín hiệu cuối, nên hai lần đầu không đóng góp gì ngoài chi phí.
+Q: Vẫn công cụ đúng 80%, mỗi lần gọi tốn $0{,}05$, sửa đúng được 1 điểm. Agent gọi ba lần nhưng chỉ nhớ tín hiệu cuối. Lợi ích là bao nhiêu?
+A) $0{,}746$
+B) $0{,}750$
+*C) $0{,}650$
+D) $0{,}780$
+>A) Con số này cần tỉ lệ đúng $0{,}896$, tức là phải nhớ cả ba tín hiệu để đếm số đông. Agent ở đây chỉ còn lần cuối.
+>B) Tỉ lệ đúng $0{,}8$ thì khớp, nhưng bạn mới trừ tiền một lần gọi. Hai lần đầu bị quên mà vẫn phải trả.
+>D) $0{,}780$ là của chính sách dừng khi hai tín hiệu trùng nhau. Muốn so hai tín hiệu thì phải nhớ được cả hai.
+E: Quyết định chỉ dựa vào tín hiệu cuối nên tỉ lệ đúng vẫn là $0{,}8$, mà tiền mất đủ ba lần: $0{,}8-0{,}15=0{,}65$. Con số $0{,}746$ là khi agent nhớ cả ba tín hiệu và theo số đông. Còn $0{,}750$ là do chỉ tính tiền một lần gọi.
+S: AG1.5
 
-Q: Policy của một agent LLM phụ thuộc trực tiếp vào điều gì?
-A) Chỉ quan sát mới nhất
-*B) Lịch sử hành động và quan sát
-C) Trạng thái ẩn đầy đủ
-D) Phần thưởng của các episode khác
-E: Mô hình nhận vào $h_t$. Trạng thái $e_t$ nằm sau công cụ nên nó không đọc được.
+Q: Hai lần chạy có lịch sử chữ $h_t$ giống hệt nhau, nhưng ở một lần trên ổ đĩa có thêm một file tạm mà không lệnh nào in ra. Phân phối hành động của policy ở hai lần ra sao?
+A) Khác nhau, vì trạng thái $e_t$ của hai lần khác nhau
+*B) Giống nhau, vì policy chỉ nhận vào lịch sử $h_t$
+C) Khác nhau, vì phần thưởng cuối của hai lần sẽ khác
+D) Giống nhau, vì file tạm không làm $e_t$ thay đổi
+>A) $e_t$ khác nhau thật, nhưng policy không đọc được nó. Đầu vào của policy chỉ có $h_t$, mà $h_t$ ở hai lần y hệt.
+>C) Phần thưởng tới sau khi agent đã hành động. Lúc chọn hành động, nó chưa biết gì về điểm cuối để mà chọn khác.
+>D) Kết luận thì đúng, lý do thì chưa. File tạm nằm trên ổ đĩa nên $e_t$ đã đổi, chỉ là agent không thấy.
+E: Policy chọn hành động theo $\pi_\theta(\cdot\mid h_t)$, nên cùng $h_t$ thì cùng phân phối. File tạm có nằm trong $e_t$, và môi trường có thể phản ứng khác đi, nhưng agent chưa thấy gì để hành xử khác.
+S: AG1.2
 
-Q: Môi trường không được đặt lại sạch giữa hai episode. Hậu quả nào đáng lo nhất?
-A) Prompt dài hơn
-B) Số tham số của mô hình thay đổi
-C) Mô hình không sinh được token
-*D) Phần thưởng phụ thuộc vào dấu vết của lần chạy trước
-E: Cùng một hành động cho kết quả khác nhau vì một lý do agent không nhìn thấy, nên nó học từ tín hiệu sai.
+Q: Database không được đặt lại giữa hai episode. Agent viết đúng một chuỗi lệnh như lần trước, vậy mà lần trước được 1 điểm còn lần này được 0. Nguyên nhân nào hợp lý nhất?
+A) Policy đã đổi cách chọn hành động giữa hai episode
+B) Lịch sử $h_t$ của lần trước còn nằm trong ngữ cảnh
+C) Hệ số chiết khấu làm phần thưởng nhỏ dần về 0
+*D) Trạng thái ẩn còn mang dấu vết của lần chạy trước
+>A) Đề nói agent viết đúng chuỗi lệnh như lần trước. Hành động giống nhau thì khác biệt phải đến từ phía môi trường.
+>B) Thứ không được đặt lại là database, không phải ngữ cảnh. Vả lại chuỗi lệnh vẫn như cũ, nên điểm đổi không phải do agent viết khác đi.
+>C) Chiết khấu nhân vào phần thưởng một hệ số tùy số bước, mà số bước ở hai lần như nhau. Nó không biến 1 điểm thành 0.
+E: Chuỗi lệnh giống nhau nên policy không gây ra khác biệt. Thứ đã đổi là database, nằm trong $e_t$ mà agent không nhìn thấy. Điểm số vì thế dạy cho nó một tín hiệu sai.
+S: AG1.2
 
-Q: Vì sao so agent được gọi công cụ 100 lần với agent được gọi 10 lần là chưa công bằng?
-A) Vì hai agent phải dùng chung seed
-*B) Vì ngân sách khác nhau thì bài toán cũng khác nhau
-C) Vì số lần gọi không ảnh hưởng gì tới điểm
-D) Vì agent gọi 100 lần luôn thua
-E: Ngân sách là một phần của bài toán. Người được hỏi 100 câu có những chiến lược mà người chỉ được hỏi 10 câu không có.
+Q: Agent P được gọi công cụ 100 lần và đạt 70%. Agent Q chỉ được gọi 10 lần và đạt 60%. Nên đọc kết quả này thế nào?
+A) P giỏi hơn, vì cùng một bộ đề mà điểm cao hơn
+*B) Chưa so được, vì hai bên giải hai bài toán khác nhau
+C) Q giỏi hơn, vì được nhiều điểm hơn trên mỗi lần gọi
+D) Ngang nhau, vì 10 điểm hơn là do ngân sách thêm
+>A) Cùng bộ đề nhưng khác luật chơi: một bên được hỏi nhiều gấp mười. Chưa biết P còn được bao nhiêu nếu chỉ có 10 lần gọi.
+>C) Chia điểm cho số lần gọi coi như lần nào cũng có ích bằng nhau. Mười lần đầu thường đáng giá hơn mười lần cuối rất nhiều.
+>D) Có thể ngân sách tạo ra cả 10 điểm ấy, cũng có thể không. Phải cho hai bên cùng số lần gọi rồi mới nói được là ngang nhau.
+E: Ngân sách là một phần của bài toán: được hỏi 100 lần thì có những chiến lược mà 10 lần không cho phép. Cũng không thể chia điểm cho số lần gọi, vì lợi ích của lần gọi thứ 100 khác hẳn lần đầu. Muốn so, hãy cho hai bên cùng ngân sách.
+S: AG1.6
 
 [[/]]

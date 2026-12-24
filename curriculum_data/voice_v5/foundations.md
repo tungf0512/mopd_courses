@@ -187,31 +187,47 @@ F4 và F5 trả lời hai câu: gradient đi từ đâu ra, và optimizer dùng 
 
 [[45 quiz]]
 .qs
-Q: MOPD giao mỗi câu hỏi cho một teacher, còn GRPO chấm đúng sai. Hai cách này khác nhau chủ yếu ở đâu?
-*A) MOPD học từ teacher trên từng token, GRPO học từ điểm của cả câu so trong nhóm.
-B) MOPD học từ dữ liệu có sẵn, còn GRPO học từ câu do mô hình tự viết.
-C) GRPO cần đáp án mẫu ở từng token, còn MOPD thì không.
-D) MOPD chỉ chấm đáp án cuối cùng, còn GRPO chấm từng bước giải.
-E: Cả hai đều có thể dùng câu do student viết. Chúng khác ở nguồn tín hiệu (teacher hay bộ chấm) và độ mịn của tín hiệu (từng token hay cả câu).
+Q: Hai nhóm cùng dạy một mô hình giải toán. Nhóm một dùng MOPD, giao mỗi câu hỏi cho một teacher. Nhóm hai dùng GRPO, có bộ kiểm tra chấm đúng sai. Cách học của hai nhóm khác nhau ở đâu?
+*A) MOPD có tín hiệu trên từng token, GRPO có một điểm cho cả câu
+B) MOPD học từ dữ liệu có sẵn, GRPO học từ câu mô hình tự viết
+C) MOPD chỉ chấm đáp án cuối, GRPO chấm lần lượt từng bước giải
+D) MOPD cần bài mẫu do người viết, GRPO cần điểm do người chấm
+>B) Bạn đang nghĩ tới dữ liệu có sẵn như của SFT hay DPO. Với MOPD, chính student viết câu trả lời rồi teacher mới đọc theo.
+>C) Hai vai bị đổi chỗ: teacher của MOPD nói ở từng token, còn bộ kiểm tra của GRPO chỉ nhìn kết quả cuối.
+>D) Không có con người ở cả hai phía. Teacher của MOPD là một mô hình, còn nhóm hai chấm bằng bộ kiểm tra tự động.
+E: Teacher của MOPD chỉ dẫn ở từng token, còn bộ kiểm tra của GRPO cho mỗi câu một điểm rồi so trong nhóm. Chỗ dễ nhầm là nguồn dữ liệu: ở cả hai cách, chính mô hình đang học viết ra câu trả lời. Chúng khác nhau ở tín hiệu.
+S: 1.5
 
-Q: Trong khóa này, "policy" $\pi$ là gì?
-A) Đáp án đúng cho một câu hỏi
-*B) Hàm nhận văn bản đã có và trả về phân phối của token tiếp theo
-C) Điểm thưởng mà mô hình nhận được sau mỗi câu trả lời
-D) Bộ quy tắc an toàn mà mô hình phải tuân theo
-E: Policy biến ngữ cảnh (câu hỏi và phần đã viết) thành phân phối trên token kế tiếp, tức là $\pi_\theta(y_t\mid x,y_{<t})$. Nghĩa đời thường "chính sách, quy tắc" dễ làm bạn chọn D, nhưng ở đây nó là một hàm.
+Q: Mô hình đã đọc "2+3=" và sắp viết tiếp. Ở bước này, policy $\pi_\theta$ trả về thứ gì?
+A) Token có điểm cao nhất, được chọn sẵn để viết ra
+*B) Xác suất của từng token có thể đứng tiếp theo
+C) Điểm thô của từng token, có thể âm hoặc rất lớn
+D) Điểm thưởng dự kiến khi câu trả lời viết xong
+>A) Đây là một cách chọn token, làm sau khi đã có phân phối. Nếu policy chỉ trả về một token, hai lần hỏi cùng một câu sẽ luôn ra y hệt nhau.
+>C) Bạn dừng sớm một bước. Điểm thô là logit; qua softmax, chúng mới thành xác suất không âm và có tổng bằng $1$.
+>D) Điểm thưởng do bộ chấm đưa ra sau khi câu đã viết. Policy chỉ cho biết token nào dễ đến tiếp theo, không đoán câu ấy được mấy điểm.
+E: Policy nhận phần văn bản đã có và trả về cả một phân phối, tức là $\pi_\theta(y_t\mid x,y_{<t})$ cho mọi token. Điểm thô là logit, còn phải qua softmax mới thành xác suất. Chọn token nào từ phân phối ấy là việc của bước sinh, làm sau đó.
+S: 1.1
 
-Q: $\mathrm{KL}(P\,\|\,Q)$ và $\mathrm{KL}(Q\,\|\,P)$ quan hệ với nhau thế nào?
-A) Luôn bằng nhau, vì khoảng cách không phụ thuộc điểm xuất phát.
-B) Luôn đối dấu nhau.
-*C) Có thể khác nhau, vì mỗi chiều lấy trung bình theo một phân phối khác.
-D) Luôn hữu hạn nên cộng lại được một khoảng cách.
-E: Đổi chiều là đổi phân phối làm trọng số, và đổi cả chỗ nào xác suất bằng 0 thì KL vô hạn. KL không đối xứng nên không phải khoảng cách theo nghĩa thông thường.
+Q: Từ điển chỉ có hai token. $P$ cho mỗi token xác suất $0{,}5$, còn $Q$ cho token đầu $1$ và token sau $0$. Hai chiều KL bằng bao nhiêu?
+A) Cả hai chiều cùng bằng $\ln2$, vì vẫn là hai phân phối ấy
+B) $\mathrm{KL}(P\,\|\,Q)$ bằng $\ln2$, còn $\mathrm{KL}(Q\,\|\,P)$ vô hạn
+*C) $\mathrm{KL}(P\,\|\,Q)$ vô hạn, còn $\mathrm{KL}(Q\,\|\,P)$ bằng $\ln2$
+D) Cả hai chiều cùng vô hạn, vì có một xác suất bằng $0$
+>A) Vẫn là hai phân phối ấy, nhưng trọng số khi lấy trung bình đã khác. Theo $P$, một nửa số lần bạn gặp token sau, nơi $Q$ cho xác suất $0$.
+>B) Bạn tính đúng hai con số nhưng gắn ngược chiều. $\mathrm{KL}(P\,\|\,Q)$ lấy trung bình theo $P$, và $P$ có sinh ra token mà $Q$ cấm.
+>D) Số $0$ nằm ở $Q$. Khi lấy trung bình theo $Q$, token sau có trọng số $0$ nên không góp gì, và chiều ấy vẫn hữu hạn.
+E: Lấy trung bình theo $P$ thì token sau có xuất hiện, mà $Q$ bảo nó không thể xảy ra, nên KL vô hạn. Lấy trung bình theo $Q$ thì chỉ gặp token đầu, và ta được $\ln(1/0{,}5)=\ln2$. Một số $0$ chỉ gây vô hạn khi nó nằm ở phân phối đứng sau, tại chỗ phân phối đứng trước có thể sinh ra.
+S: 1.3
 
-Q: Sau khi dạy toán, làm sao biết mô hình có bị hiệu ứng bập bênh không?
-A) Xem loss huấn luyện có giảm đều không.
-B) Chấm kỹ hơn phần toán vừa dạy.
-C) Xem đang dùng optimizer nào.
-*D) So điểm từng lĩnh vực trước và sau, cùng một cách đo.
-E: Điểm toán tăng có thể đi kèm điểm khác giảm, mà loss huấn luyện và điểm toán đều không cho thấy điều đó. Cách đo phải giữ nguyên thì chênh lệch mới có nghĩa.
+Q: Sau một đợt RLVR, điểm toán tăng rõ. Muốn biết các năng lực khác có bị kéo xuống không, bạn làm gì?
+A) Xem loss huấn luyện có còn giảm đều qua từng bước không
+B) Chấm lại phần toán bằng một bộ đề dài và khó hơn trước
+C) Chấm các lĩnh vực sau khi dạy, rồi so với một mô hình khác
+*D) Chấm các lĩnh vực trước và sau khi dạy, trên cùng bộ đề
+>A) Loss này chỉ đo việc học toán. Nó vẫn có thể giảm đều trong lúc khả năng viết mã đang tụt.
+>B) Đề toán khó hơn cho bạn biết thêm về toán. Phía bên kia của bập bênh, như viết mã hay theo định dạng, vẫn chưa được đo.
+>C) Bạn đã đo đủ lĩnh vực nhưng thiếu điểm trước khi dạy. Kém hơn một mô hình khác có thể là chuyện có từ đầu, không phải do đợt dạy này.
+E: Bập bênh là thay đổi của chính mô hình này, nên phải có điểm của nó trước khi dạy và giữ nguyên cách đo. So với một mô hình khác chỉ cho biết ai giỏi hơn, chưa cho biết đợt dạy vừa rồi làm mất gì. Loss và điểm toán thì không nhìn thấy các lĩnh vực còn lại.
+S: 1.4
 [[/]]

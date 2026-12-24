@@ -164,7 +164,7 @@ A) $p_ja_j$
 *B) $p_j\big(a_j-\sum_k p_ka_k\big)$
 C) $a_j-p_j$
 D) $a_j(1-p_j)$
-E: Nhân $\operatorname{diag}(p)-pp^\top$ với $a$. Số hạng bị trừ là trung bình của hàng, nhờ đó tổng gradient bằng 0. Đáp án A quên rằng tăng một điểm sẽ làm các trọng số khác giảm.
+E: Nhân $\operatorname{diag}(p)-pp^\top$ với $a$. Số hạng bị trừ là trung bình của hàng, nhờ đó tổng gradient bằng 0. Đáp án ‹A› quên rằng tăng một điểm sẽ làm các trọng số khác giảm.
 
 Q: Cho $q=0$, hai key $-1$ và $1$, hai value $0$ và $2$, $d_k=1$, gradient ở đầu ra bằng $1$. $D_Q$ và $D_K$ bằng bao nhiêu?
 A) $0$ và $[0;0]$

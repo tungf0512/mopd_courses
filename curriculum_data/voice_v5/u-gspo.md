@@ -116,31 +116,47 @@ Trong hệ thống thật còn một câu hỏi nữa: mẫu số của tỉ s�
 
 [[26 quiz]]
 .qs
-Q: Bạn chuyển từ GRPO sang GSPO và định giữ nguyên khoảng cắt. Vì sao nên xem lại?
-A) Hai thuật toán luôn có cùng log tỉ số, nên khoảng cắt không còn ý nghĩa
-*B) GSPO cắt trên trung bình nhân của cả câu, và phân bố của nó có thể rất khác tỉ số từng token
-C) GSPO bắt mọi câu trả lời dài bằng nhau
-D) GSPO chỉ đổi thứ tự cộng các token
-E: Trung bình nhân thường dao động hẹp hơn nhiều, nên khoảng cũ có thể gần như không cắt gì. Hãy đo phân bố tỉ số cả câu, tách theo dấu advantage, rồi mới chọn.
+Q: Bạn chuyển từ GRPO sang GSPO và giữ nguyên khoảng cắt $[0{,}8;\,1{,}2]$ vốn chọn cho tỉ số từng token. Điều gì dễ xảy ra nhất?
+A) Gần như câu nào cũng bị cắt, vì tỉ số cả câu là một tích rất lớn
+*B) Khoảng ấy có thể gần như không cắt câu nào, vì trung bình nhân dao động hẹp
+C) Tỉ lệ cắt giữ y như GRPO, vì hai bên cùng tính từ log tỉ số
+D) Câu dài bị cắt nhiều hơn hẳn, vì chúng gom nhiều tỉ số token hơn
+>A) GSPO không dùng tích. Nó lấy căn bậc $|y_i|$, tức trung bình nhân, nên con số thường gần 1 hơn tỉ số từng token chứ không phình ra.
+>C) Cùng xuất phát từ log tỉ số, nhưng GSPO lấy trung bình trước khi cắt. Phân bố sau khi lấy trung bình hẹp hơn nhiều, nên tỉ lệ cắt khác hẳn.
+>D) Câu dài có nhiều log tỉ số để lấy trung bình, nên các dao động triệt tiêu nhau nhiều hơn. Trung bình nhân của câu dài thường còn gần 1 hơn.
+E: Tỉ số của GSPO là mũ của trung bình log tỉ số, nên dao động của từng token phần lớn triệt tiêu nhau. Khoảng quen dùng cho token vì thế có thể gần như không cắt gì; bài báo GSPO dùng khoảng riêng. Hãy đo phân bố tỉ số cả câu trên dữ liệu của bạn, tách theo dấu advantage, rồi mới chọn.
+S: U2.4
 
-Q: Từ các tỉ số token của một câu, GSPO tạo ra con số nào?
-A) Tổng các tỉ số
-*B) Trung bình nhân của chúng, rồi cắt một lần cho cả câu
-C) Giá trị do critic dự đoán
-D) Phần thưởng của câu tham chiếu
-E: Con số ấy là mũ của trung bình log tỉ số. Tỉ số chính xác của cả câu thì dùng tổng log tỉ số.
+Q: Một câu hai token có tỉ số $[1{,}6;\,0{,}9]$. GSPO dùng con số nào làm tỉ số của cả câu?
+A) $1{,}44$
+*B) $1{,}2$
+C) $1{,}25$
+D) $0{,}18$
+>A) Bạn đã nhân thẳng hai tỉ số. Đó là hệ số importance chính xác của cả câu, còn GSPO lấy thêm căn bậc $|y_i|=2$.
+>C) Bạn đã lấy trung bình cộng của hai tỉ số. GSPO lấy trung bình cộng của log tỉ số rồi mới lấy mũ, tức trung bình nhân.
+>D) Bạn đã lấy trung bình của hai log tỉ số nhưng quên lấy mũ. Con số $0{,}18$ vẫn đang nằm trong không gian log.
+E: $\sqrt{1{,}6\times0{,}9}=\sqrt{1{,}44}=1{,}2$, cũng bằng $\exp$ của trung bình hai log tỉ số. Tích $1{,}44$ là hệ số importance chính xác cho cả câu; GSPO lấy căn của nó để con số bớt phụ thuộc độ dài.
+S: U2.2
 
-Q: Vì sao mô hình MoE đặc biệt khó huấn luyện với tỉ số theo token?
-A) Vì MoE nhỏ hơn mô hình thường
-*B) Vì sau mỗi lần cập nhật, một phần đáng kể expert được chọn đã đổi, làm tỉ số từng token dao động mạnh
-C) Vì MoE không có attention
-D) Vì MoE không dùng softmax
-E: Với Qwen3-30B-A3B, khoảng $10\%$ expert được kích hoạt thay đổi sau mỗi bước. Cùng một token nhưng đi qua expert khác thì xác suất nhảy, và tỉ số bớt đáng tin.
+Q: Vì sao tỉ số theo token đặc biệt nhiễu ở mô hình MoE?
+A) Câu trả lời của MoE dài hơn, nên nhiều tỉ số chồng lên nhau hơn
+*B) Sau mỗi lần cập nhật, nhiều token đổi expert nên xác suất nhảy theo
+C) Mỗi token chỉ đi qua vài expert, nên gradient của nó quá yếu để học
+D) Phần thưởng được chấm riêng cho từng expert thay vì cho cả câu
+>A) Độ dài câu làm khó mọi mô hình như nhau. Điều riêng của MoE là cùng một token có thể đi qua expert khác ở policy cũ và policy mới.
+>C) Chuyện ở đây không phải độ lớn gradient. Tỉ số nhiễu vì policy cũ và policy mới tính xác suất của cùng một token qua những expert khác nhau.
+>D) Phần thưởng vẫn được chấm cho cả câu như với mọi mô hình khác. Expert chỉ là chi tiết bên trong lượt tính xác suất.
+E: Với Qwen3-30B-A3B, khoảng $10\%$ expert được kích hoạt thay đổi sau mỗi bước. Cùng một token mà đi qua expert khác thì xác suất nhảy, và tỉ số bớt đáng tin. Lệch nhiều hay ít, và Routing Replay giúp được bao nhiêu, còn tùy mô hình và hệ thống.
+S: U2.1
 
-Q: CISPO đặt phép cắt và stop-gradient ở đâu?
-A) Cắt bỏ token kết thúc câu
-*B) Cắt trọng số importance, coi nó là hằng số, rồi nhân với advantage và log-xác suất hiện tại
-C) Coi log-xác suất hiện tại là hằng số, cho gradient chảy qua trọng số
-D) Cắt phần thưởng do verifier chấm
-E: Gradient đi qua log-xác suất, nên một token hợp lệ có advantage khác 0 vẫn đẩy mô hình ngay cả khi trọng số đã chạm trần.
+Q: Dùng CISPO với trần $1{,}2$. Một token có advantage dương và tỉ số đã lên tới $2$. Ở bước này token ấy làm gì?
+A) Thôi đẩy mô hình, vì tỉ số đã vượt trần như với phép cắt của PPO
+*B) Vẫn đẩy mô hình, với trọng số bị hạ xuống đúng mức trần $1{,}2$
+C) Vẫn đẩy mô hình, với trọng số $2$, vì CISPO giữ nguyên tỉ số
+D) Thôi đẩy mô hình, vì trọng số đã thành hằng số nên hết gradient
+>A) Đó là cách của PPO và GRPO. CISPO cắt trọng số chứ không làm phẳng hàm mục tiêu, nên gradient vẫn chảy qua log-xác suất.
+>C) CISPO có cắt: trọng số bị hạ xuống mức trần trước khi nhân vào. Bạn đúng ở chỗ token vẫn đẩy, chỉ nhầm độ mạnh của lực đẩy.
+>D) Trọng số là hằng số, nhưng gradient đâu có chảy qua nó. Gradient chảy qua $\log\pi_\theta$ của token, và phần ấy nằm ngoài stop-gradient.
+E: CISPO nhân trọng số đã cắt và detach với advantage và log-xác suất hiện tại. Gradient đi qua log-xác suất, nên token vượt trần vẫn đẩy mô hình, chỉ là lực đẩy không tăng thêm. Token chỉ im lặng khi advantage bằng 0 hoặc khi mặt nạ loại nó ra.
+S: U2.3
 [[/]]

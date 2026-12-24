@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+N1.6 :: Dành cho bạn đang có dữ liệu không nhãn, hoặc dữ liệu theo thứ tự thời gian.

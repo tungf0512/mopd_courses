@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+RM1.5 :: Dành cho bạn sắp huấn luyện reward model bằng `RewardTrainer` của TRL và cần biết nó làm gì với EOS, chat template và câu quá dài.

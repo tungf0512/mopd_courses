@@ -1,0 +1,17 @@
+#: DF5.2 | Flow matching trên đường thẳng: vận tốc mục tiêu và loss
+Rút một điểm nhiễu $x_0$ và một điểm dữ liệu $x_1$, rồi nối chúng bằng một đoạn thẳng, với $t$ chạy từ $0$ tới $1$. Mạng $v_\theta(x,t)$ chỉ được nhìn vị trí và thời điểm.
+Ta muốn biết mạng phải hồi quy theo cái gì, và câu trả lời tốt nhất của nó là gì.
+1. $x_t=(1-t)\,x_0+t\,x_1$ :: Nội suy tuyến tính: lúc $t=0$ đứng ở nhiễu, lúc $t=1$ tới dữ liệu.
+2. $\dfrac{d x_t}{dt}=x_1-x_0$ :: Đạo hàm theo $t$ của $(1-t)x_0$ là $-x_0$, của $t\,x_1$ là $x_1$. Vận tốc không đổi trên cả đoạn.
+   - $\dfrac{d x_t}{dt}=x_0-x_1$ :: Dấu bị đảo. Điểm đi từ $x_0$ tới $x_1$, nên vận tốc hướng về $x_1$: đích trừ nguồn.
+   - $\dfrac{d x_t}{dt}=x_1$ :: Bạn quên rằng $(1-t)x_0$ cũng phụ thuộc $t$. Đạo hàm của nó là $-x_0$.
+3. $\mathcal L_{\text{CFM}}=\mathbb E\,\lVert v_\theta(x_t,t)-(x_1-x_0)\rVert^2$ :: Mỗi cặp cho một đích hồi quy. Mạng nhận điểm $x_t$ trên đoạn và thời điểm $t$, phải đoán vận tốc của cặp ấy.
+   - $\mathcal L_{\text{CFM}}=\mathbb E\,\lVert v_\theta(x_t,t)-x_1\rVert^2$ :: Đích là vận tốc, không phải điểm dữ liệu. Hồi quy theo $x_1$ là bài toán đoán ảnh sạch, một cách đặt đích khác.
+   - $\mathcal L_{\text{CFM}}=\mathbb E\,\lVert v_\theta(x_0,t)-(x_1-x_0)\rVert^2$ :: Mạng phải được cho xem điểm $x_t$ đang đứng. Lúc sinh mẫu, ở mỗi thời điểm nó chỉ có vị trí hiện tại.
+4. $v^*(x,t)=\mathbb E[x_1-x_0\mid x_t=x]$ :: Với sai số bình phương, câu trả lời tốt nhất tại một chỗ là trung bình của mọi đích đi qua chỗ đó.
+   - $v^*(x,t)=\mathbb E[x_1-x_0]$ :: Bạn đã bỏ điều kiện. Mạng biết mình đang ở $x$ lúc $t$, nên lấy trung bình trên các cặp đi qua đúng chỗ ấy.
+   - $v^*(x,t)=\mathbb E[x_1\mid x_t=x]-x_0$ :: Mạng không biết $x_0$ của cặp nào. Cả hiệu $x_1-x_0$ phải nằm trong kỳ vọng có điều kiện.
+5. $v^*(x,t)=\dfrac{\mathbb E[x_1\mid x_t=x]-x}{1-t}$ :: Từ bước 1, $x_1-x_0=(x_1-x_t)/(1-t)$. Ở DF5.1: $(0{,}3799-0{,}2)/0{,}5\approx0{,}36$.
+   - $v^*(x,t)=\dfrac{\mathbb E[x_1\mid x_t=x]-x}{t}$ :: Thời gian còn lại tới đích là $1-t$, không phải $t$. Đi hết quãng $x_1-x_t$ trong thời gian ấy.
+   - $v^*(x,t)=\mathbb E[x_1\mid x_t=x]-x$ :: Bạn quên chia cho thời gian còn lại. Quãng $x_1-x_t$ phải đi hết trong $1-t$, không phải trong một đơn vị.
+order: 5 4 3 2

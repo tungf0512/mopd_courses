@@ -2,9 +2,32 @@
 
 **Bắt đầu:** mở `latest/mopd-course-research-edition-v5-learning-science.html` trong trình duyệt.
 
+Cần một tệp duy nhất để mang đi? Lấy `latest/mopd-course-v5-mot-tep.html`, mở được khi không có mạng.
+
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **menu đi từ nền tảng lên**. Toán đứng trước, rồi tới học sâu, Transformer, huấn luyện LLM, học tăng cường, học từ sở thích, và cuối cùng là GRPO, chưng cất cùng các nhánh nghiên cứu. Mỗi bài chỉ nối tiếp những bài đã đứng trước nó. Mã bài và tiến độ đã lưu giữ nguyên. [Cách đổi thứ tự](docs/JOURNEY_V5.md#thứ-tự-menu).
+Mới nhất: **học sâu hơn, không chỉ học thêm**.
+
+- Trước khi hiện đáp án, trang hỏi bạn chắc tới đâu. Câu chắc chắn mà sai được đánh dấu riêng, vì sửa được chính những câu ấy thì nhớ lâu nhất. Muốn bỏ bước này thì tắt ở đầu phần câu hỏi.
+- Câu sai trong phần Ôn hôm nay quay lại cho tới khi bạn trả lời đúng. Trăng tròn giờ cần ba ngày khác nhau mà bạn vẫn nhớ được bài.
+- Trước tóm tắt cuối bài, bạn tự viết ra những ý mình còn nhớ rồi mới mở ra so.
+- Có sáu bộ "Chọn cách nào?". Các tình huống trong mỗi bộ lấy từ nhiều chương trộn lẫn, vài câu đi thành cặp chỉ khác nhau một chi tiết. Có thêm 15 ví dụ mẫu, mỗi lần làm lại thì che thêm một bước để bạn tự đi.
+- Thêm 60 bài nằm cạnh các đường học đã có câu hỏi viết lại, bảng ký hiệu, phần đào sâu và bài code.
+
+[Cách hoạt động](docs/LEARN_V5.md)
+
+Trước đó: **làm được việc thật**.
+
+- Mỗi bài trên các đường học có một bài code chạy ngay trên trang, sai chỗ nào được nói bằng lời. [Cách hoạt động](docs/RUN_V5.md)
+- Một dự án sáu chặng: tự dạy một GPT tí hon cộng và trừ, chạy trên CPU. [Dự án](docs/PROJECT_V5.md) · [Mã nguồn](project/README.md)
+- Bài học tách phần lõi khỏi phần đào sâu, mục lục đi theo chỗ đang đọc, chọn sai câu nào cũng biết mình nhầm ở đâu. [Cách viết](docs/QUIZ_V5.md)
+- Trang mở lần đầu chỉ tải khoảng 1 MB, trước đây là 5,4 MB. Bài đã mở xem lại được khi mất mạng. [Cách tách tệp](docs/SPLIT_V5.md)
+
+Trước đó: **chọn đích rồi mới học**. Trang hỏi bạn muốn làm được gì, rồi chỉ giữ lại 15 đến 32 bài cần cho đích đó. Mười hai câu chẩn đoán cho biết nên bắt đầu từ đâu. Học xong một bài, vài câu tự quay lại trong phần "Ôn hôm nay". Có năm trạm kiểm tra, và chạm vào từ gạch chấm để xem nghĩa. 341 câu hỏi trên các đường học đã được viết lại. [Cách hoạt động](docs/STUDY_V5.md) · [Cách viết câu hỏi](docs/QUIZ_V5.md).
+
+Trước đó: **học dễ đi hơn**. Mỗi bài và mỗi mục có địa chỉ riêng để gửi hoặc đánh dấu. Menu gập theo mười phần, trang chủ có nút "Học tiếp", ô tìm kiếm hiểu chữ không dấu. Câu trả lời được lưu lại, và mỗi bài có ba mức: đã học, đã nắm, còn nhớ. [Cách hoạt động](docs/UX_V5.md) · [Bộ hướng dẫn cho năm người học thử](docs/USER_TEST_KIT.md) · [Các đề xuất tiếp theo](docs/LEARNING_EXPERIENCE_SUGGESTIONS.md).
+
+Trước đó: **menu đi từ nền tảng lên**. Toán đứng trước, rồi tới học sâu, Transformer, huấn luyện LLM, học tăng cường, học từ sở thích, và cuối cùng là GRPO, chưng cất cùng các nhánh nghiên cứu. Mỗi bài chỉ nối tiếp những bài đã đứng trước nó. Mã bài và tiến độ đã lưu giữ nguyên. [Cách đổi thứ tự](docs/JOURNEY_V5.md#thứ-tự-menu).
 
 Trước đó: **mỗi bài đều có chỗ để bạn tự tay thử**. Cả khóa có thêm 241 sân chơi: kéo, bấm, chơi từng lượt, với hai hoặc ba nhiệm vụ nhỏ mỗi cái. 148 hoạt cảnh nay hỏi bạn đoán trước rồi mới trả lời, và bạn tua, đổi tham số, so hai phương án ngay trên hình. Đầu và cuối mỗi bài có lời nối kể rõ bài này tiếp ý nào và mở sang đâu. [Cách viết, cách sửa và kiểm tra](docs/JOURNEY_V5.md).
 

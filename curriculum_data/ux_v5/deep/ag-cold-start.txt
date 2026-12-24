@@ -1,0 +1,1 @@
+# Bài ngắn, mục nào cũng cần khi chọn cách khởi động cho RL, nên không có mục đào sâu.

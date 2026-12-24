@@ -180,30 +180,46 @@ Muốn thấy đại số tuyến tính trong mô hình ngôn ngữ, bạn đọ
 [[33 quiz]]
 .qs
 Q: Bạn chạy gradient descent trên một hàm bậc hai có ma trận xác định dương cố định, bước đi đã chọn hợp lý. Condition number lớn báo trước điều gì?
-A) Không ảnh hưởng gì
-*B) Trong trường hợp xấu nhất, hội tụ có thể rất chậm
-C) Mạng cần nhiều lớp hơn
-D) Chỉ Adam mới bị ảnh hưởng
-E: Trị riêng trải rộng nên bước đi vừa cho hướng dốc lại quá ngắn với hướng thoải. Còn bước tối đa được phép là do $\lambda_{\max}$ quyết định: nhân cả ma trận với một hằng số dương thì $\kappa$ giữ nguyên, nhưng khoảng bước cho phép thay đổi.
+A) Thuật toán sẽ phân kỳ, vì có một hướng cong quá mạnh
+*B) Có điểm xuất phát mà từ đó ta về đáy rất chậm
+C) Hàm có nhiều điểm thấp, nên dễ dừng nhầm chỗ
+D) Bước tối đa được phép sẽ nhỏ, dù $\lambda_{\max}$ là bao nhiêu
+>A) Phân kỳ là do bước quá lớn so với hướng cong nhất. Đề đã nói bước đi được chọn hợp lý, nên ta vẫn về đáy, chỉ là lâu.
+>C) Ma trận xác định dương thì hàm chỉ có đúng một đáy. Thung lũng có thể rất dẹt, nhưng không có đáy thứ hai để dừng nhầm.
+>D) Giới hạn của bước đi phụ thuộc đúng vào $\lambda_{\max}$. Hai ma trận $\operatorname{diag}(100,1)$ và $\operatorname{diag}(1;\,0{,}01)$ cùng có $\kappa=100$ mà bước tối đa chênh nhau $100$ lần.
+E: Bước đi vừa cho hướng dốc lại quá ngắn với hướng thoải, nên trường hợp xấu nhất hội tụ rất chậm. Bước tối đa thì do $\lambda_{\max}$ quyết định: nhân cả ma trận với một hằng số dương, $\kappa$ giữ nguyên mà khoảng bước cho phép vẫn đổi. Hàm này chỉ có một đáy, vì ma trận xác định dương.
+S: B1.6
 
-Q: Cosine similarity giữa hai vector khác 0 đo điều gì?
-A) Độ dài của chúng
-*B) Mức độ cùng hướng, không phụ thuộc độ dài
-C) Số chiều
-D) Tổng các phần tử
-E: Ta đã chia tích vô hướng cho hai độ dài nên chỉ còn $\cos\theta$. Cũng vì phép chia ấy mà công thức không dùng được cho vector 0.
+Q: Cho $a=(1,2)$ và $b=(2,0)$. Bạn kéo $b$ dài gấp $3$ thành $(6,0)$. Tích vô hướng và cosine similarity với $a$ thay đổi thế nào?
+A) Cả tích vô hướng lẫn cosine đều gấp $3$
+*B) Tích vô hướng gấp $3$, cosine giữ nguyên
+C) Tích vô hướng giữ nguyên, cosine gấp $3$
+D) Cả hai giữ nguyên, vì góc không thay đổi
+>A) Tích vô hướng thì đúng là gấp $3$. Còn cosine đã chia cho $\|b\|$, mà $\|b\|$ cũng gấp $3$, nên hai số $3$ triệt tiêu.
+>C) Bạn gán ngược hai đại lượng. Tính thử $1\cdot6+2\cdot0=6$, trong khi trước đó là $2$. Cosine thì không thể gấp lên mãi vì nó không vượt quá $1$.
+>D) Góc không đổi nên cosine không đổi, tới đó bạn đúng. Tích vô hướng còn nhân thêm độ dài của $b$, và độ dài ấy vừa gấp $3$.
+E: Tích vô hướng đi từ $2$ lên $6$ vì nó lẫn cả độ dài. Cosine đã chia cho hai độ dài nên vẫn bằng $1/\sqrt5\approx0{,}447$. Góc đúng là không đổi, nhưng chỉ cosine mới xét riêng góc.
+S: B1.2
 
-Q: Nói một ma trận có "hạng thấp" nghĩa là gì?
-A) Ma trận có ít phần tử
-*B) Mọi đầu ra chỉ nằm trong một số ít hướng độc lập
-C) Phần lớn các số trong ma trận bằng 0
-D) Ma trận không nhân được với ma trận khác
-E: Hạng là số chiều của không gian sinh bởi các cột. Một ma trận rất to, không có số 0 nào, vẫn có thể có hạng 1. Nén được bao nhiêu còn tùy chi phí lưu các thừa số, phổ của ma trận và yêu cầu của nhiệm vụ.
+Q: Một ma trận $1000\times1000$ không chứa số $0$ nào, nhưng có hạng $5$. Điều gì chắc chắn đúng?
+A) Phần lớn các số trong nó phải nằm rất gần $0$
+*B) Mọi đầu ra của nó nằm trong một không gian $5$ chiều
+C) Nó chỉ nhận những đầu vào nằm trong không gian $5$ chiều
+D) Nó có đúng $5$ cột khác nhau, các cột còn lại lặp lại chúng
+>A) Hạng thấp không liên quan tới độ lớn. Ma trận gồm toàn số $7$ có hạng $1$ mà chẳng số nào gần $0$.
+>C) Bạn chuyển giới hạn của đầu ra sang đầu vào. Cỗ máy này vẫn nhận mọi vector $1000$ chiều, rồi ép kết quả vào $5$ chiều.
+>D) Các cột chỉ cần là tổ hợp của $5$ hướng, chưa cần trùng nhau. Với $5$ hướng, ta pha ra được vô số cột khác nhau.
+E: Hạng đếm số hướng độc lập mà đầu ra trải tới, không đếm số $0$ trong bảng. Đầu vào vẫn là vector $1000$ chiều bất kỳ, chỉ có điều $995$ hướng độc lập bị đưa về $0$. Các cột có thể khác nhau từng đôi một, miễn chúng đều là tổ hợp của $5$ hướng.
+S: B1.4
 
-Q: Giữ lại $k$ giá trị kỳ dị lớn nhất trong SVD, ta được gì?
-A) Ma trận nghịch đảo
-*B) Bản xấp xỉ hạng không quá $k$ tốt nhất theo norm Frobenius và norm phổ
-C) Ma trận đơn vị
-D) Bản xấp xỉ tốt nhất cho mọi nhiệm vụ phía sau
-E: Đó là định lý Eckart–Young–Mirsky, và nó chỉ nói về hai norm này. Khi có các giá trị kỳ dị bằng nhau, bản tốt nhất có thể không duy nhất. Chất lượng nhiệm vụ hay kết quả huấn luyện LoRA là chuyện phải đo riêng.
+Q: Bạn giữ lại $k$ lớp mạnh nhất trong SVD của $A$ và được $A_k$. So với mọi ma trận hạng không quá $k$, định lý Eckart–Young–Mirsky bảo đảm điều gì cho $A_k$?
+A) Nó cho loss của nhiệm vụ phía sau thấp nhất
+*B) Nó gần $A$ nhất khi đo bằng norm Frobenius
+C) Nó gần $A$ nhất, dù bạn đo bằng norm nào
+D) Nó đã bỏ hết nhiễu và giữ đủ phần tín hiệu
+>A) Định lý chỉ so $A_k$ với $A$, nó không biết loss phía sau là gì. Một hướng rất yếu bị bỏ đi có khi lại là hướng nhiệm vụ cần.
+>C) Bạn mở rộng định lý hơi quá. Nó nói về norm Frobenius và norm phổ; đổi sang cách đo khác thì ma trận gần nhất có thể là ma trận khác.
+>D) Phép cắt chỉ nhìn lớp mạnh hay yếu, không phân biệt được tín hiệu với nhiễu. Tín hiệu yếu có thể bị bỏ, nhiễu mạnh có thể được giữ.
+E: Định lý nói về norm Frobenius và norm phổ, đo bằng cách khác thì nó không trả lời. Nó cũng không biết nhiệm vụ của bạn là gì: một hướng rất yếu có khi lại là hướng nhiệm vụ cần. Chất lượng phía sau phải đo riêng.
+S: B1.4
 [[/]]

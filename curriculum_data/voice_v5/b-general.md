@@ -125,31 +125,47 @@ Cách chia dữ liệu cũng đánh lừa được bạn. Nếu nhiều dòng c�
 
 [[27 quiz]]
 .qs
-Q: Grokking là hiện tượng gì?
-A) Mô hình mãi không học được gì
-*B) Mô hình thuộc tập huấn luyện rất sớm, rồi rất lâu sau mới đột ngột làm tốt trên tập kiểm tra
-C) Loss huấn luyện cứ tăng dần
-D) Mô hình quên dữ liệu cũ khi học dữ liệu mới
-E: Khớp hết dữ liệu huấn luyện chưa phải lúc việc học kết thúc. Mô hình có thể tiếp tục chuyển từ lời giải ghi nhớ sang lời giải nắm quy luật.
+Q: Bạn huấn luyện một mạng nhỏ cho phép cộng modulo, có weight decay. Độ chính xác train đã đạt 100% từ lâu, còn điểm kiểm tra vẫn gần như đoán bừa. Theo quan sát của Power và cộng sự, nếu cứ huấn luyện tiếp rất lâu thì điều gì có thể xảy ra?
+A) Điểm kiểm tra đứng yên, vì train đã đạt 100%
+*B) Điểm kiểm tra đột ngột vọt lên gần mức 100%
+C) Điểm train tụt xuống khi mô hình bắt đầu quên
+D) Điểm kiểm tra giảm dần vì mô hình học vẹt thêm
+>A) Khớp hết dữ liệu train chưa phải lúc việc học kết thúc. Weight decay vẫn đẩy mô hình đi giữa những lời giải cùng khớp dữ liệu.
+>C) Không có dữ liệu mới nào chen vào để mô hình quên. Trong thí nghiệm, điểm train giữ ở 100% suốt quá trình.
+>D) Đó là câu chuyện overfit cổ điển. Ở đây điều ngược lại xảy ra: mô hình chuyển từ lời giải ghi nhớ sang lời giải nắm quy luật.
+E: Đây là grokking: rất lâu sau khi thuộc tập huấn luyện, điểm kiểm tra mới đột ngột lên gần 100%. Có nhiều lời giải cùng khớp dữ liệu, và weight decay có thể đẩy mô hình từ lời giải ghi nhớ sang lời giải nắm quy luật. Dừng sớm ngay khi train đạt 100% là bỏ lỡ bước nhảy này.
+S: B3.5
 
-Q: Dấu hiệu rõ nhất của overfitting là gì?
-A) Sai số huấn luyện cao
-*B) Sai số huấn luyện rất thấp, sai số kiểm tra cao, và khoảng cách ngày càng rộng
-C) Mô hình chạy chậm dần
-D) Có quá nhiều dữ liệu
-E: Mô hình đã khớp cả phần nhiễu riêng của tập huấn luyện, mà nhiễu ấy không lặp lại ở dữ liệu mới.
+Q: Bốn lần chạy, sai số train và sai số kiểm định đo cùng một cách, hai tập lấy từ cùng một nguồn. Lần nào có dấu hiệu overfit rõ nhất?
+A) Train $0{,}40$, kiểm định $0{,}42$
+*B) Train $0{,}02$, kiểm định $0{,}35$
+C) Train $0{,}10$, kiểm định $0{,}12$
+D) Train $0{,}45$, kiểm định $0{,}30$
+>A) Hai con số gần nhau nhưng cùng cao: mô hình chưa bắt được quy luật ngay cả trên dữ liệu đã thấy. Đó là underfit.
+>C) Cả hai thấp và sát nhau, đây là lần chạy tốt nhất. Một khoảng cách nhỏ như vậy là bình thường.
+>D) Khoảng cách lớn nhưng theo chiều ngược: kiểm định còn tốt hơn train. Overfit là train thấp mà kiểm định cao.
+E: Overfit là khi mô hình khớp cả nhiễu riêng của tập train: sai số train rất thấp, sai số kiểm định cao. Hai tập cùng nguồn và cùng cách đo nên khoảng cách ấy không thể đổ cho đề khó hơn. Lần chạy train $0{,}40$, kiểm định $0{,}42$ là underfit.
+S: B3.2
 
-Q: Trong phân rã sai số bình phương tại một điểm $x$, variance đo điều gì?
-*A) Dự đoán tại $x$ dao động bao nhiêu khi huấn luyện lại trên các tập dữ liệu khác nhau
-B) Dự đoán trung bình lệch khỏi giá trị thật bao nhiêu
-C) Nhiễu của nhãn mới
-D) Số tham số của mô hình
-E: Giữ $x$ cố định, đổi tập huấn luyện, rồi xem các dự đoán tản ra tới đâu. Phần lệch của trung bình là bias.
+Q: Bạn huấn luyện lại cùng một mô hình trên 20 bộ dữ liệu bốc khác nhau, rồi hỏi cả 20 mô hình tại cùng một điểm $x$. Trong phân rã sai số, phần variance là gì?
+*A) Độ tản của 20 dự đoán quanh trung bình của chúng
+B) Khoảng cách từ trung bình 20 dự đoán tới $f(x)$
+C) Độ tản của nhãn $y$ quanh giá trị thật $f(x)$
+D) Độ tản của 20 dự đoán quanh giá trị thật $f(x)$
+>B) Đó là bias: trung bình của các mô hình lệch khỏi quy luật thật bao nhiêu. Variance không nhìn tới $f(x)$.
+>C) Đó là nhiễu $\sigma^2$ của dữ liệu, có sẵn dù mô hình tốt tới đâu. Variance nói về các mô hình, không nói về nhãn.
+>D) Đo quanh $f(x)$ thì bạn gộp luôn cả bias vào. Variance đo quanh trung bình của chính các dự đoán.
+E: Variance hỏi: đổi tập huấn luyện thì dự đoán tại $x$ nhảy bao xa so với trung bình của chính nó. Đo quanh $f(x)$ là lỗi dễ mắc nhất, vì khi ấy bạn được bias bình phương cộng variance.
+S: B3.2
 
-Q: Double descent mô tả hình dạng nào của sai số kiểm tra, trong một số thiết lập?
-A) Luôn giảm khi mô hình rộng hơn
-*B) Có một đỉnh gần ngưỡng nội suy, sau đó giảm lần nữa
-C) Luôn tăng khi mô hình rộng hơn
-D) Không phụ thuộc vào dữ liệu
-E: Đỉnh có xuất hiện hay không và nằm ở đâu tùy dữ liệu, loại mô hình và cách huấn luyện.
+Q: Bạn tăng dần độ rộng mô hình, giữ nguyên dữ liệu. Sai số kiểm tra giảm, rồi vọt lên quanh lúc mô hình vừa đủ sức khớp hết tập huấn luyện. Trong những thiết lập có double descent, mở rộng tiếp thì sao?
+A) Sai số tiếp tục tăng, như câu chuyện cổ điển
+*B) Sai số có thể giảm thêm một lần sau đỉnh ấy
+C) Sai số đứng yên vì train đã khớp hoàn toàn
+D) Sai số chỉ giảm lại nếu thêm dữ liệu train
+>A) Câu chuyện cổ điển dừng ở chữ U. Double descent là đoạn tiếp theo mà Belkin và Nakkiran quan sát: qua ngưỡng nội suy, sai số giảm lần thứ hai.
+>C) Khớp hết train không làm mọi mô hình như nhau. Mô hình lớn hơn có nhiều lời giải khớp dữ liệu, và lời giải được chọn có thể tổng quát tốt hơn.
+>D) Trong các quan sát này dữ liệu giữ nguyên, chỉ mô hình lớn lên, mà sai số vẫn giảm lần nữa.
+E: Đỉnh nằm quanh ngưỡng nội suy, rồi sai số giảm lần thứ hai khi mô hình lớn hơn nữa. Đỉnh có xuất hiện hay không và nằm ở đâu tùy dữ liệu, loại mô hình và cách huấn luyện, nên đây không phải luật cho mọi mô hình.
+S: B3.4
 [[/]]

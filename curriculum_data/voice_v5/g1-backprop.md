@@ -180,51 +180,79 @@ Gradient checking khớp tới $10^{-10}$ mà mô hình vẫn học bậy thì s
 [[42 quiz]]
 .qs
 Q: Vì sao huấn luyện một lớp dày thường được ước lượng tốn khoảng $3$ lần forward, khi cả đầu vào lẫn trọng số đều cần gradient?
-A) Vì phải chạy ba mô hình cùng lúc
-*B) Vì mỗi phép nhân ma trận ở lượt đi kéo theo hai phép nhân ở lượt về
-C) Vì optimizer tốn gấp đôi một lượt forward
-D) Vì dữ liệu được đọc ba lần trong mỗi bước
-E: Một phép nhân cho gradient của đầu vào, một cho gradient của trọng số, cộng với lượt đi là ba. Nếu đóng băng một phần, tính lại activation hoặc dùng phép thưa thì tỉ lệ sẽ khác.
+A) Loss, gradient và bước của optimizer mỗi thứ tốn một lượt
+*B) Một phép nhân ở lượt đi kéo theo hai phép nhân ở lượt về
+C) Lượt về phải chạy lại forward hai lần để có lại activation
+D) Lượt về tính riêng cho từng mẫu rồi mới cộng gộp lại
+>A) Tính loss và bước optimizer rẻ hơn nhiều so với nhân ma trận trên cả batch. Con số $3$ đếm các phép nhân ma trận lớn.
+>C) Đó là chuyện của checkpointing, khi activation bị bỏ đi. Bình thường lượt đi đã lưu sẵn, lượt về chỉ việc lấy ra dùng.
+>D) Cả batch được gộp trong cùng một phép nhân ma trận, không tách từng mẫu. Lượt về tốn hơn vì cần hai gradient khác nhau.
+E: Lượt về cần một phép nhân cho gradient của đầu vào và một cho gradient của trọng số, cộng với lượt đi là ba. Activation thường được lưu sẵn từ lượt đi; chỉ khi dùng checkpointing mới tính lại, và khi đó tỉ lệ sẽ khác.
+S: F5.4
 
-Q: Residual connection giúp mạng sâu học được chủ yếu nhờ đâu?
-A) Nó làm mạng có ít tham số hơn
-*B) Jacobian của khối luôn có sẵn ma trận đơn vị, mở một lối đi thẳng cho gradient
-C) Nó cho phép dùng learning rate lớn tùy ý
-D) Nó thay thế hoàn toàn các lớp chuẩn hóa
-E: Lối đi thẳng đưa gradient về tầng dưới mà không phải qua khối $F$. Phần đi qua $F$ vẫn có thể khuếch đại hoặc triệt tiêu nó, nên khởi tạo và tối ưu vẫn cần cẩn thận.
+Q: Trong khối residual $x+F(x)$, nhánh $F$ mới khởi tạo nên đạo hàm của nó gần bằng $0$. Gradient về tới đầu vào của khối ra sao?
+A) Gần như mất hẳn, vì khối chưa học được gì
+*B) Gần như nguyên vẹn, nhờ lối đi thẳng qua $I$
+C) Lớn gấp đôi, vì có hai lối cùng đưa nó về
+D) Còn một nửa, vì hai lối chia nhau gradient
+>A) Đúng là $F$ chưa góp gì, nhưng gradient đâu chỉ đi qua $F$. Phép cộng $x+F(x)$ còn cho nó đi thẳng về $x$.
+>C) Hai lối có cộng lại, nhưng lối qua $F$ lúc này mang về gần $0$. Gấp đôi chỉ xảy ra khi $J_F$ gần bằng $I$.
+>D) Gradient không bị chia khi rẽ nhánh. Mỗi lối nhận đủ gradient từ phía sau, rồi các đóng góp được cộng lại ở $x$.
+E: Gradient được nhân với $(I+J_F)^\top$. Khi $J_F$ gần bằng $0$ thì chỉ còn $I$, và nó đi qua nguyên vẹn. Hai lối cộng đóng góp với nhau chứ không chia nhau, nên nó chỉ gấp đôi khi $J_F$ cũng gần bằng $I$.
+S: F5.6
 
-Q: Với mạng ReLU, khởi tạo He đặt phương sai của trọng số bằng bao nhiêu?
-A) $1/n_{\text{in}}$
-*B) $2/n_{\text{in}}$
-C) $n_{\text{in}}$
-D) $0$
-E: ReLU bỏ mất một nửa trung bình bình phương của tín hiệu đối xứng, nên phương sai cần gấp đôi $1/n_{\text{in}}$ để bù. Lập luận này dựa trên giả định đối xứng và độc lập.
+Q: Một lớp dùng ReLU có $n_{\text{in}}=512$ đầu vào và $n_{\text{out}}=128$ đầu ra. Khởi tạo He đặt phương sai của mỗi trọng số bằng bao nhiêu?
+A) $1/512$
+*B) $1/256$
+C) $1/320$
+D) $1/16$
+>A) Bạn dùng $1/n_{\text{in}}$, đủ cho lớp tuyến tính. ReLU bỏ mất một nửa bình phương trung bình, nên cần thêm hệ số $2$ để bù.
+>C) Đây là $2/(512+128)$, công thức của Xavier. He chỉ nhìn số đầu vào.
+>D) Bạn đi quá một bước: $1/16$ là căn của $1/256$, tức độ lệch chuẩn. Đề hỏi phương sai.
+E: He dùng $2/n_{\text{in}}=2/512=1/256$. Lấy $1/512$ là quên bù phần ReLU đã bỏ, còn $1/320=2/(512+128)$ là công thức của Xavier. Con số $1/16$ là độ lệch chuẩn, tức căn của đáp án, nên khi gọi thư viện hãy xem hàm nhận số nào.
+S: F5.1
 
-Q: RMSNorm khác LayerNorm ở chỗ nào?
-A) Nó lấy thống kê qua cả batch
-*B) Nó không trừ trung bình, chỉ chia cho căn của trung bình bình phương
-C) Nó không có tham số nào để học
-D) Nó chỉ dùng được trong CNN
-E: Hai lớp cho cùng đầu ra khi đầu vào có sẵn trung bình $0$ và dùng cùng $\varepsilon$, cùng hệ số. Ngoài trường hợp đó, chúng là hai hàm khác nhau.
+Q: Một token có các đặc trưng khác nhau. Bạn cộng thêm $5$ vào mọi đặc trưng của nó. Trước các hệ số học được, đầu ra của LayerNorm và RMSNorm thay đổi thế nào?
+A) LayerNorm thay đổi, RMSNorm giữ nguyên
+*B) LayerNorm giữ nguyên, RMSNorm thay đổi
+C) Cả hai giữ nguyên, vì đều đã chuẩn hóa
+D) Cả hai thay đổi, vì đầu vào đã khác đi
+>A) Bạn gán ngược hai lớp. LayerNorm trừ trung bình nên phần dịch biến mất, còn RMSNorm chỉ chia mà không trừ.
+>C) Hai lớp chuẩn hóa theo hai cách khác nhau. RMSNorm bỏ bước trừ trung bình, nên phần dịch $5$ vẫn nằm lại trong đầu ra.
+>D) Đầu vào khác không có nghĩa là đầu ra khác. Trong LayerNorm, trung bình cũng tăng đúng $5$ và bị trừ đi hết.
+E: LayerNorm trừ trung bình nên phần dịch $5$ bị xóa sạch, và độ lệch quanh trung bình vẫn như cũ. RMSNorm bỏ bước trừ ấy, nên phần dịch vừa nằm lại ở tử số, vừa làm mẫu số lớn lên. Cùng gọi là chuẩn hóa nhưng chúng xóa những thứ khác nhau.
+S: F5.2
 
-Q: Trên đầu vào $[B,T,D]$, chuẩn hóa từng token theo $D$ có lợi gì so với chuẩn hóa bằng thống kê của batch hiện tại?
-A) Luôn chạy nhanh hơn
-*B) Đầu ra của một token không phụ thuộc vào mẫu khác hay token khác qua lớp này
-C) Không cần tính gradient cho lớp này
-D) Chỉ ổn định khi batch đủ lớn
-E: Mỗi token tự lấy thống kê từ đặc trưng của nó, nên hợp với mô hình nhân quả. Nếu khai báo `LayerNorm(T,D)` thì lợi thế này mất, vì trục thời gian đã bị gộp vào.
+Q: Mô hình ngôn ngữ nhân quả có hidden state $[B,T,D]$. Ai đó đổi `LayerNorm(D)` thành `LayerNorm(T,D)`. Chuyện gì xảy ra?
+A) Đầu ra của mẫu này phụ thuộc vào mẫu khác trong batch
+*B) Token đứng trước nhận được thông tin từ token đứng sau
+C) Lúc đánh giá phải dùng tới thống kê tích lũy khi huấn luyện
+D) Lớp này bỏ bước trừ trung bình và chỉ còn giữ phép chia
+>A) Phụ thuộc mẫu khác là chuyện của BatchNorm, nó gộp theo trục $B$. Ở đây chỉ thêm trục $T$, nên mỗi câu vẫn tự tính riêng.
+>C) Thống kê tích lũy là của BatchNorm. LayerNorm gộp theo trục nào cũng tính lại từ chính đầu vào đang có.
+>D) Bạn đang tả RMSNorm. Đổi `normalized_shape` chỉ đổi những con số được gộp chung, phép trừ trung bình vẫn còn.
+E: Gộp thêm trục $T$ nghĩa là trung bình và phương sai tính trên cả câu, gồm cả những token chưa tới lượt. Với `LayerNorm(D)`, mỗi token chỉ dùng đặc trưng của chính nó nên không rò rỉ. Phụ thuộc vào mẫu khác và dùng thống kê tích lũy là chuyện của BatchNorm.
+S: F5.7
 
-Q: Cho $y=wx$, $L=y^2/2$, $w=2$ đóng băng, $x=3$ đang học. $dL/dx$ bằng bao nhiêu?
+Q: Cho $y=wx$, $L=y^2/2$. Trọng số $w=2$ bị đóng băng, còn $x=3$ là đầu ra của một mạng đang học. $dL/dx$ bằng bao nhiêu?
 *A) $12$
 B) $0$
 C) $6$
-D) $2$
-E: $y=6$ và $dL/dx=w\cdot y=12$. Đóng băng $w$ nghĩa là không cập nhật $w$, gradient vẫn đi qua phép nhân để về tới $x$.
+D) $18$
+>B) Đóng băng chỉ có nghĩa là không cập nhật $w$. Giá trị $w=2$ vẫn tham gia phép nhân, nên gradient vẫn về được tới $x$.
+>C) Bạn dừng ở $dL/dy=y=6$. Đi tiếp qua phép nhân về $x$ còn phải nhân với $w=2$.
+>D) Số $18=y\cdot x$ là gradient theo $w$. Đề hỏi theo $x$, nên thừa số còn lại là $w$.
+E: $y=6$ và $dL/dx=w\cdot y=12$. Đóng băng $w$ nghĩa là không cập nhật $w$, gradient vẫn đi qua phép nhân để về tới $x$, nên nó khác $0$. Dừng ở $6$ là mới có $dL/dy$, còn $18=x\cdot y$ là gradient theo $w$.
+S: F5.11
 
-Q: Gradient checking khớp tới $10^{-10}$. Điều đó có cho biết nhãn và mask đã đúng với bài toán không?
-A) Có, vì gradient đúng thì mục tiêu đúng
-*B) Không, nó chỉ kiểm tra đạo hàm của hàm đã viết
-C) Có, nếu tính bằng float64
-D) Có, nếu mô hình đủ nhiều tham số
-E: Nhãn lệch một vị trí vẫn cho một loss có đạo hàm hẳn hoi, và phép kiểm vẫn khớp. Đặc tả của bài toán phải được kiểm tra riêng.
+Q: Gradient checking khớp tới $10^{-10}$ mà mô hình vẫn học sai. Lỗi nào vẫn có thể đang nằm trong mã?
+A) Lượt về quên nhân với đạo hàm của ReLU
+*B) Nhãn lệch một vị trí so với đầu vào
+C) Lượt về quên chuyển vị ma trận trọng số
+D) Lượt về bỏ sót một nhánh cần cộng gradient
+>A) Quên đạo hàm ReLU thì gradient khác với sai phân ở những nơ-ron đang tắt. Phép kiểm sẽ lệch ngay, không thể khớp $10^{-10}$.
+>C) Thiếu chuyển vị thì hoặc kích thước không khớp, hoặc con số lệch hẳn so với sai phân. Đây đúng là loại lỗi phép kiểm bắt được.
+>D) Sai phân nhích trọng số rồi tính lại cả hàm, nên nó thấy đủ mọi nhánh. Bỏ sót một nhánh thì hai bên không khớp nữa.
+E: Phép kiểm chỉ so đạo hàm bạn viết với hàm bạn viết. Nhãn lệch vẫn tạo ra một hàm có đạo hàm hẳn hoi, nên hai bên vẫn khớp. Ba lỗi còn lại nằm ngay trong lượt về, và sai phân sẽ cho thấy chúng.
+S: F5.12
 [[/]]

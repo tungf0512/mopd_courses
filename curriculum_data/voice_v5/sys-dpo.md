@@ -155,39 +155,58 @@ Còn nếu một trong các họ hàng khiến bạn tò mò, mỗi phương ph�
 
 [[31 quiz]]
 .qs
-Q: Trong log DPO, `rewards/chosen` và `rewards/rejected` cùng giảm. Cách hiểu nào hợp lý nhất?
-A) TRL tính sai dấu của phần thưởng
-*B) Loss chỉ nhìn hiệu, nên câu bị loại tụt mạnh hơn là đủ để loss giảm
-C) $\beta$ quá lớn nên mọi phần thưởng đều bị kéo xuống
-D) Dữ liệu bị đảo nhãn ở mọi cặp
-E: Xác suất rời khỏi cả hai câu có thể chảy sang câu không có trong dữ liệu. DP4 có ví dụ tính tay; muốn biết điều đó tốt hay xấu thì phải xem câu mô hình sinh ra.
+Q: Trong log DPO, `rewards/chosen` và `rewards/rejected` cùng giảm, mà loss vẫn giảm đều. Cách hiểu nào hợp lý nhất?
+A) Mã đã tính ngược dấu của phần thưởng ngầm
+*B) Câu bị loại đang tụt nhanh hơn câu được chọn
+C) $\beta$ quá lớn nên đã kéo mọi phần thưởng xuống thấp
+D) Nhãn được chọn và bị loại đã đảo cho nhau
+>A) Hai phần thưởng cùng giảm nghe như lỗi dấu. Nhưng loss không đọc từng số, nó chỉ đọc khoảng cách giữa hai số, nên cả hai cùng tụt vẫn là chuyện bình thường.
+>C) $\beta$ chỉ phóng to hay thu nhỏ log-tỉ số. Phần thưởng ngầm đi xuống là vì xác suất của câu tụt so với mô hình tham chiếu.
+>D) Nếu nhãn bị đảo, log vẫn trông y như một lần chạy bình thường, vì mô hình chỉ học theo nhãn đảo ấy. Hai con số trong đề không tố cáo được lỗi này.
+E: Loss chỉ nhìn hiệu hai phần thưởng, nên câu bị loại tụt mạnh hơn là đủ. Xác suất rời khỏi cả hai câu có thể chảy sang câu không có trong dữ liệu; DP4 có ví dụ tính tay. Muốn biết điều đó tốt hay xấu thì phải xem câu mô hình sinh ra.
+S: S6.4
 
 Q: SimPO khác DPO chuẩn ở những điểm nào?
-A) Bắt buộc phải chạy PPO sau đó
-*B) Bỏ mô hình tham chiếu, lấy điểm trung bình mỗi token và đòi thắng một biên
-C) Cần thêm một mô hình phần thưởng riêng
-D) Chỉ chạy được với mô hình rất lớn
-E: Biên $\gamma$ trừ vào hiệu, không phải hằng số cộng đều vào cả hai câu. Lấy trung bình cũng chưa loại hết thiên lệch theo độ dài.
+A) Giữ mô hình tham chiếu, đổi sang loss bình phương có đích
+*B) Bỏ mô hình tham chiếu, lấy điểm trung bình token, thêm biên
+C) Giữ mô hình tham chiếu, học từ nhãn riêng của từng câu
+D) Bỏ mô hình tham chiếu, giữ điểm tổng của cả câu, thêm biên
+>A) Bạn đang tả IPO: vẫn giữ mô hình tham chiếu, và kéo khoảng cách tới một mức đích bằng loss bình phương.
+>C) Học từ nhãn "nên" hay "không nên" của từng câu là cách của KTO. SimPO vẫn học từ cặp.
+>D) Bạn đúng ở hai điểm: bỏ tham chiếu và có biên. Còn điểm của câu thì SimPO chia đều cho số token, không dùng tổng.
+E: SimPO chấm bằng log-xác suất trung bình mỗi token rồi trừ biên $\gamma$ vào hiệu hai câu. Loss bình phương có mức đích là của IPO, nhãn riêng từng câu là của KTO. Lấy trung bình thay cho tổng cũng chưa loại hết thiên lệch theo độ dài.
+S: S6.4
 
 Q: So với RLHF dùng PPO, vòng huấn luyện DPO chuẩn bỏ được bước nào?
-A) Thu thập dữ liệu sở thích
-*B) Huấn luyện mô hình phần thưởng riêng rồi chạy PPO theo nó
-C) Chấm điểm bằng mô hình tham chiếu
-D) Lặp nhiều bước tối ưu, vì chỉ cần đúng một bước
-E: DPO gộp hai giai đoạn thành một loss trên cặp. Dữ liệu, mô hình tham chiếu, nhiều bước SGD và đánh giá thì vẫn cần.
+A) Thu các cặp so sánh có nhãn sở thích
+*B) Học mô hình phần thưởng rồi chạy PPO
+C) Chấm từng câu bằng mô hình tham chiếu
+D) Giữ policy ở gần mô hình tham chiếu
+>A) Không có cặp nào thì DPO không có gì để học. Thứ được bỏ là bước nằm giữa dữ liệu và policy.
+>C) Mỗi cặp vẫn cần bốn log-xác suất, và hai trong số đó do mô hình tham chiếu chấm.
+>D) Phần neo vẫn còn, chỉ đổi chỗ: nó nằm trong tỉ số $\pi_\theta/\pi_{\text{ref}}$ và hệ số $\beta$ của loss.
+E: DPO gộp hai giai đoạn thành một loss trên cặp. Dữ liệu sở thích vẫn phải thu. Mô hình tham chiếu cũng vẫn nằm trong loss qua $\beta\log(\pi_\theta/\pi_{\text{ref}})$, nên phần neo của KL không mất đi.
+S: S6.2
 
 Q: Vì sao hằng số chuẩn hóa $Z(x)$ biến mất khỏi loss DPO?
-A) Vì $Z(x)$ luôn bằng 1
-*B) Vì hai câu chung prompt nên có cùng $\beta\log Z(x)$, trừ đi là hết
-C) Vì ta chấp nhận bỏ qua nó như một xấp xỉ
-D) Vì mô hình ngôn ngữ không có hằng số chuẩn hóa
-E: Mô hình Bradley–Terry chỉ dùng hiệu hai phần thưởng, nên phần cộng chung cho cả hai câu bị khử chính xác, không phải xấp xỉ.
+A) Vì mô hình tham chiếu đã ước lượng sẵn $Z(x)$
+*B) Vì hai câu chung prompt nên phép trừ khử nó
+C) Vì nó rất nhỏ nên được bỏ như một xấp xỉ
+D) Vì nó không chứa $\theta$ nên đạo hàm bằng 0
+>A) $Z(x)$ là tổng trên mọi câu trả lời có thể có, không ai ước lượng sẵn nó cả. Mô hình tham chiếu chỉ cho xác suất của từng câu.
+>C) Loss DPO không xấp xỉ gì ở bước này. $Z(x)$ có thể lớn hay nhỏ tùy thang phần thưởng, và nó vẫn biến mất trọn vẹn.
+>D) Bạn đang nghĩ tới một hằng số đứng ngoài loss. $\log Z(x)$ thì nằm trong sigmoid, nên nếu không bị trừ hết, nó sẽ làm đổi độ mạnh của gradient.
+E: Bradley–Terry chỉ dùng hiệu hai phần thưởng, nên phần $\beta\log Z(x)$ cộng chung cho cả hai câu bị khử chính xác. Lý do "đạo hàm bằng 0" không đủ: số hạng này nằm bên trong hàm sigmoid, nếu còn sót lại thì nó vẫn làm đổi gradient.
+S: S6.2
 
-Q: Phần thưởng ngầm của DPO được tính từ đâu?
-A) Từ một mạng phần thưởng huấn luyện riêng
-*B) Từ $\beta\log(\pi_\theta/\pi_{\text{ref}})$, tức từ chính hai mô hình ngôn ngữ
-C) Từ một bộ kiểm tra đáp án
-D) Từ người chấm, ở mỗi bước huấn luyện
-E: Policy được nâng câu nào lên so với mô hình tham chiếu thì câu đó có phần thưởng ngầm cao. Con số này dùng để so hai câu, chưa phải thước đo chất lượng tuyệt đối.
-
+Q: Một câu trả lời có log-xác suất $-5$ theo mô hình đang học và $-8$ theo mô hình tham chiếu, $\beta=0{,}1$. Phần thưởng ngầm của nó là bao nhiêu?
+A) $-0{,}3$
+*B) $0{,}3$
+C) $3$
+D) $-0{,}5$
+>A) Bạn đã lấy tham chiếu trừ mô hình đang học. Log-xác suất $-5$ cao hơn $-8$, tức câu này đã được nâng lên, nên kết quả phải dương.
+>C) Hiệu hai log-xác suất đúng là $3$. Bạn còn quên nhân với $\beta=0{,}1$.
+>D) Bạn mới nhân $\beta$ với $-5$. Phần thưởng ngầm đo mức thay đổi so với mô hình tham chiếu, nên phải trừ $-8$ trước.
+E: $0{,}1\times(-5-(-8))=0{,}3$: mô hình đang học đã nâng câu này lên so với tham chiếu. Ra $-0{,}5$ là quên mất mô hình tham chiếu, ra $3$ là quên $\beta$. Con số này dùng để so hai câu, chưa phải thước đo chất lượng.
+S: S6.5
 [[/]]

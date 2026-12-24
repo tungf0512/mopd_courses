@@ -1,0 +1,115 @@
+# Bộ bài "Chọn cách nào?". Cách viết ở docs/LEARN_V5.md.
+@ Mô hình và hệ thống | AT2 S3 MX3 | Mười tình huống về KV cache, kiểu số 16 bit, MoE, ghép ví dụ khi SFT, learning rate và số bước sinh ảnh. Mỗi lựa chọn đều có giá của nó, hãy tìm chi tiết trong đề quyết định giá ấy.
+
+Q: Mô hình có 32 lớp, 32 head query, mỗi head 128 chiều, cache lưu ở bf16. Với MHA, KV cache cho một chuỗi $128\,000$ token nặng $62{,}5$ GiB. Bạn cần phục vụ nhiều chuỗi dài như vậy trên một máy, và sẵn sàng huấn luyện thêm. Thay đổi nào thật sự làm cache nhỏ đi?
+*A) Chuyển sang GQA với 8 head K/V, rồi huấn luyện thêm
+B) Bật FlashAttention để khỏi lưu bảng điểm attention
+C) Giảm head query xuống 8, giữ nguyên 32 head K/V
+D) Dùng GQA nhưng lặp K và V cho đủ 32 head rồi mới cất
+>B) FlashAttention bớt việc ghi bảng điểm $T\times T$ lúc tính. Key và value của mọi token cũ vẫn phải nằm trong cache như trước.
+>C) Cache giữ key và value, không giữ query. Bớt head query mà vẫn giữ 32 head K/V thì cache vẫn nặng $62{,}5$ GiB.
+>D) Lặp K và V lúc tính thì không sao. Cất bản đã lặp vào cache thì lại lưu đủ 32 head, mất sạch khoản tiết kiệm.
+E: Cache tỉ lệ với số head K/V: $2\cdot L\cdot T\cdot H_{kv}\cdot D_{\text{head}}\cdot 2$ byte. Từ 32 xuống 8 head K/V, cache còn $15{,}625$ GiB mỗi chuỗi. Trọng số phải được chuyển đổi và thường cần huấn luyện thêm, sửa file cấu hình thôi thì không đủ.
+S: KV2.2
+
+Q: Bạn huấn luyện một LLM trên GPU có hỗ trợ bf16. Gradient trải từ cỡ $10^{-7}$ tới hàng chục, và nhóm không muốn tự quản lý hệ số loss scaling. Chọn cách phối kiểu số nào?
+*A) bf16 cho phép nhân, bản trọng số gốc giữ ở fp32
+B) fp16 có loss scaling động, bản trọng số gốc ở fp32
+C) bf16 cho mọi thứ, kể cả bản trọng số gốc và bước cập nhật
+D) fp16 cho phép nhân, và không dùng loss scaling
+>B) Cách này chạy được, nhưng phải chỉnh hệ số phóng liên tục, đúng việc nhóm muốn tránh. Đã có bf16 thì không cần tới nó.
+>C) Bước cập nhật của Adam thường rất nhỏ so với trọng số. Cộng vào bf16, chẳng hạn $1+0{,}0001$, tổng làm tròn lại về chỗ cũ.
+>D) Gradient cỡ $10^{-8}$ thành 0 ở fp16, còn cỡ $10^{-7}$ chỉ còn dạng subnormal rất thô. Không phóng to lên thì mất chúng.
+E: bf16 có phần mũ dài bằng fp32, nên giữ được dải giá trị rộng của gradient mà thường không cần loss scaling. Bản trọng số gốc vẫn để fp32 để những cập nhật nhỏ không bị làm tròn mất.
+S: S3.4
+
+Q: Cùng mô hình, cùng dải gradient. Nhưng lần này cụm máy là GPU đời cũ không hỗ trợ bf16, và bạn buộc phải dùng số 16 bit để vừa bộ nhớ. Chọn cách phối kiểu số nào?
+A) bf16 cho phép nhân, bản trọng số gốc giữ ở fp32
+*B) fp16 có loss scaling động, bản trọng số gốc ở fp32
+C) bf16 cho mọi thứ, kể cả bản trọng số gốc và bước cập nhật
+D) fp16 cho phép nhân, và không dùng loss scaling
+>A) Máy không có bf16 thì phương án này không chạy được, dù ngày nay nó là lựa chọn mặc định.
+>C) Máy không hỗ trợ bf16. Mà kể cả có, cộng cập nhật nhỏ thẳng vào trọng số bf16 cũng bị làm tròn mất.
+>D) fp16 chỉ xuống tới khoảng $6\times10^{-8}$. Gradient nhỏ hơn thành 0, nên cần nhân loss lên trước khi backward.
+E: fp16 ghi nhiều chữ số hơn nhưng dải giá trị hẹp. Loss scaling nhân loss lên trước backward để gradient nhỏ không rơi về 0, rồi chia trả lại trước `optimizer.step`. Hệ số phải chỉnh liên tục, vì phóng quá tay sẽ tràn trên.
+S: S3.1
+P: Chỉ khác ở chỗ GPU có hỗ trợ bf16 hay không. Có bf16 thì phần mũ rộng giữ được gradient nhỏ mà không cần phóng; chỉ có fp16 thì phải bù dải giá trị hẹp bằng loss scaling.
+
+Q: Bạn muốn biến ảnh chụp mờ thành ảnh nét, và muốn quá trình sinh bắt đầu từ chính ảnh mờ chứ không từ nhiễu Gaussian. Bạn có rất nhiều cặp ảnh mờ và ảnh nét. Chọn cách huấn luyện nào?
+*A) Flow matching, hồi quy vận tốc trên đường nối từng cặp ảnh
+B) DDPM, thêm nhiễu Gaussian vào ảnh nét rồi học cách đoán nhiễu
+C) Score matching, học gradient log mật độ của ảnh nét
+D) Classifier-free guidance trên một mô hình sinh ảnh có sẵn
+>B) DDPM bắt đầu sinh từ nhiễu Gaussian. Muốn điểm xuất phát là ảnh mờ, bạn cần một cách học cho phép nguồn là phân phối bất kỳ.
+>C) Score gắn với đường thêm nhiễu Gaussian. Khi nguồn là ảnh mờ, không còn score theo nghĩa cũ để học.
+>D) Guidance chỉ đẩy mẫu bám sát điều kiện lúc lấy mẫu. Nó không đổi điểm xuất phát của quá trình sinh.
+E: Flow matching chỉ cần các cặp điểm đầu và điểm cuối, rồi hồi quy vận tốc dọc đường nối chúng, nên nguồn không bắt buộc là Gaussian. Khi nguồn là Gaussian thì hai họ rất gần nhau, chỉ khác lịch, trọng số theo $t$ và đại lượng mạng phải đoán.
+S: DF5.5
+
+Q: Một lớp MoE 4 expert nằm trong mô hình encoder: mỗi lần chạy, mô hình đọc cả câu một lượt, không sinh từng token. Tải đang lệch nặng, và bạn muốn mỗi expert nhận đúng số token như nhau ở mọi batch. Chọn cách nào?
+*A) Để mỗi expert tự chọn $C$ token có điểm cao nhất với mình
+B) Cộng độ lệch $b_i$ vào điểm chọn top-$k$, chỉnh theo tải mỗi bước
+C) Tăng hệ số sức chứa lên $2{,}5$ để không token nào bị rơi
+D) Tăng thật lớn hệ số của loss phụ cân bằng tải
+>B) Bộ điều chỉnh độ lệch kéo tải về gần đều theo thời gian, nhưng không bảo đảm đều tuyệt đối ở từng batch.
+>C) Sức chứa lớn chỉ đổi token bị rơi lấy chỗ trống. Tải vẫn lệch như cũ, phần lãng phí chỉ chuyển sang chỗ khác.
+>D) Hệ số lớn làm tải đẹp hơn nhưng kéo ngược việc học. Nó cũng chỉ phạt sự lệch, không ép tải đều tuyệt đối.
+E: Expert Choice lật câu hỏi: mỗi expert nhìn cả batch và lấy đúng $C$ token, nên tải luôn đều. Cái giá là có token không được expert nào chọn. Trong encoder, cả câu đã có sẵn, nên expert so được mọi token với nhau.
+S: MX3.5
+
+Q: Vẫn lớp MoE ấy, vẫn muốn tải càng đều càng tốt. Nhưng giờ đó là mô hình decoder, lúc chạy thật sinh từng token một. Chọn cách nào?
+A) Để mỗi expert tự chọn $C$ token có điểm cao nhất với mình
+*B) Cộng độ lệch $b_i$ vào điểm chọn top-$k$, chỉnh theo tải mỗi bước
+C) Tăng hệ số sức chứa lên $2{,}5$ để không token nào bị rơi
+D) Tăng thật lớn hệ số của loss phụ cân bằng tải
+>A) Muốn biết expert có chọn token này không, phải so nó với các token khác trong batch, kể cả token đứng sau. Lúc đang sinh, những token đó chưa tồn tại.
+>C) Nâng sức chứa không làm tải đều hơn. Nó chỉ đổi token bị rơi lấy nhiều chỗ trống vẫn tốn thời gian tính.
+>D) Loss phụ lớn kéo router về chia đều cả khi dữ liệu cần lệch, nên chất lượng giảm. Giá trị loss đẹp còn có thể che một tải dồn hết vào một expert.
+E: Độ lệch $b_i$ chỉ dùng khi chọn top-$k$, không dùng khi tính trọng số trộn, và được chỉnh theo tải sau mỗi bước, nên việc cân bằng không gửi gradient nào vào tham số. Nhớ lưu $b_i$ cùng checkpoint, và chọn bước chỉnh vừa phải để tải khỏi vọt qua vọt lại.
+S: MX3.4
+P: Chỉ khác ở chỗ mô hình sinh từng token. Đọc cả câu một lượt thì expert so được mọi token và tải đều tuyệt đối; sinh từng token thì token sau chưa có, nên phải để token chọn expert rồi chỉnh độ lệch.
+
+Q: Để đỡ phí chỗ khi SFT, bạn ghép ví dụ A và B vào chung một hàng. Bạn đã chèn EOS giữa hai ví dụ, đánh số vị trí lại từ 0 cho B, và không chấm bước nhảy từ A sang B. Phần attention vẫn dùng một mặt nạ tam giác cho cả hàng. Cần sửa gì để B học y như khi đứng riêng?
+*A) Dùng mặt nạ attention tách theo ví dụ, nhân quả trong từng ví dụ
+B) Che thêm loss ở vài token đầu tiên của ví dụ B
+C) Chèn thêm vài token EOS nữa để chặn hẳn ví dụ A
+D) Không cần gì, đánh số lại vị trí đã tách hai ví dụ
+>B) Che loss không đổi biểu diễn. Các token của B vẫn đọc A qua attention, nên đầu ra của chúng vẫn lẫn A.
+>C) EOS chỉ là một token như mọi token khác. Nó không chặn ai nhìn ai, việc đó là của mặt nạ.
+>D) Vị trí đánh lại không cấm B nhìn sang A, trừ khi phần tính attention được viết để đọc ranh giới từ đó.
+E: Cần ba bức tường: mặt nạ attention theo ví dụ, nhãn không nối hai ví dụ, và vị trí đánh lại. Ở đây đã có hai bức sau. Còn thiếu mặt nạ: token $i$ chỉ đọc token $j$ khi cả hai cùng ví dụ và $j\le i$.
+S: SF3.2
+
+Q: Một mô hình flow matching cho ảnh đẹp với 200 bước Euler theo lịch mặc định. Bạn muốn xuống còn khoảng 20 lần gọi mạng cho mỗi ảnh mà chất lượng gần như cũ, và có GPU để huấn luyện thêm nếu cần. Làm gì trước?
+*A) Đổi solver và lịch bước, so chất lượng theo số lần gọi mạng
+B) Chưng cất thành một student đi đúng một bước
+C) Đi một bước Euler dài với chính mô hình hiện có
+D) Đổi sang Heun 100 bước, vì solver bậc hai chính xác hơn
+>B) Chưng cất là con đường đắt nhất trong ba con đường. Với mục tiêu vài chục lần gọi, đổi solver và lịch bước thường đã đủ, nên thử nó trước.
+>C) Lúc $t=0$, vận tốc tốt nhất mạng biết là hướng về trung bình dữ liệu. Một bước dài đưa mọi mẫu về đó và ra ảnh nhòe.
+>D) Heun gọi mạng hai lần mỗi bước, nên 100 bước vẫn là 200 lần gọi. Không nhanh hơn chút nào.
+E: Thử theo thứ tự chi phí: đổi solver và lịch bước trước vì không phải huấn luyện lại, và nó thường đưa từ hàng trăm xuống vài chục lần gọi. Trục để so là số lần gọi mạng, không phải số bước.
+S: DF6.6
+
+Q: Cùng mô hình ấy, cùng số GPU. Nhưng lần này mỗi ảnh phải sinh bằng đúng một lần gọi mạng để chạy trên điện thoại. Làm gì?
+A) Đổi solver và lịch bước, so chất lượng theo số lần gọi mạng
+*B) Chưng cất thành một student đi đúng một bước
+C) Đi một bước Euler dài với chính mô hình hiện có
+D) Đổi sang Heun 100 bước, vì solver bậc hai chính xác hơn
+>A) Đổi solver và lịch bước thường xuống được vài chục lần gọi, chưa tới một. Bạn cần một mô hình được dạy riêng để nhảy xa.
+>C) Mô hình hiện có đi một bước thì mọi mẫu rơi về trung bình, ra ảnh nhòe. Muốn một bước cho ảnh tốt thì phải dạy cho việc đó.
+>D) Heun cần hai lần gọi mạng cho mỗi bước, nên ngay một bước Heun đã vượt ngân sách một lần gọi.
+E: Chưng cất dạy một student bắt chước nhiều bước của teacher bằng một bước nhảy. Khi chấm student ít bước, nhớ đo cả độ đa dạng, đừng chỉ đo mẫu gần dữ liệu tới đâu.
+S: DF8.1
+P: Chỉ khác ở số lần gọi mạng cho phép: khoảng 20 so với đúng 1. Đổi solver thường xuống được vài chục lần gọi nên hợp với 20; muốn đúng một lần thì phải dạy student nhảy xa.
+
+Q: Bạn huấn luyện từ đầu với Adam, learning rate đặt ngay $3\times10^{-4}$ từ bước đầu tiên, và loss nổ ở khoảng bước 20. Một lần thử với learning rate nhỏ hơn thì chạy ổn nhưng về sau chậm hẳn. Bạn muốn giữ mức đỉnh $3\times10^{-4}$. Đổi gì?
+*A) Thêm warmup, tăng dần từ gần 0 lên $3\times10^{-4}$
+B) Bật gradient clipping, giữ nguyên lịch hiện tại
+C) Hạ learning rate mười lần cho cả lần chạy
+D) Dùng lịch cosine bắt đầu từ đỉnh ngay ở bước 0
+>B) Clipping là lưới an toàn, nó chỉ cắt độ dài từng bước. Nếu nó kích hoạt ở phần lớn các bước đầu thì nó đã thành một phần optimizer, còn gốc của vấn đề vẫn nguyên.
+>C) Cách này tránh được cú nổ, nhưng bỏ luôn mức đỉnh bạn muốn giữ, và lần thử trước đã cho thấy nó chậm hẳn về sau.
+>D) Cosine vẫn bắt đầu ở mức cao nhất, đúng lúc mô hình nhạy nhất. Nó lo phần hạ cánh, không lo phần cất cánh.
+E: Vài bước đầu là lúc ta biết ít nhất: Adam ước lượng độ lớn gradient từ rất ít mẫu, và độ cong quanh điểm khởi tạo có thể rất lớn. Warmup cho bước nhỏ ở đó rồi mới lên đỉnh. Dài bao nhiêu thì tùy mô hình và phải thử.
+S: LM3.2

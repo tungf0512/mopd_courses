@@ -1,0 +1,12 @@
+$\bar X_n$ :: Trung bình của $n$ lần đo, một con số còn dao động theo mẫu :: F1.1
+$\sigma$ :: Độ lệch chuẩn của một lần đo, không giảm khi bạn đo thêm :: F1.1
+$\sigma/\sqrt n$ :: Sai số chuẩn: độ dao động của trung bình $n$ mẫu độc lập :: F1.1
+$\mathbb{E}[X]$ :: Kỳ vọng, trung bình có trọng số theo xác suất. Đây là số thật ta muốn biết :: F1.2
+$\operatorname{Cov}(X,Y)$ :: Hiệp phương sai: hai đại lượng có hay cùng tăng cùng giảm không :: F1.2
+$x_{<t}$ :: Các token đứng trước vị trí $t$ :: F1.3
+$p(x)/q(x)$ :: Trọng số importance sampling: $q$ là phân phối ta có mẫu, $p$ là phân phối ta muốn tính trung bình :: F1.6
+$\mathrm{ESS}$ :: Cỡ mẫu hiệu dụng: nhỏ hơn số mẫu nhiều tức là trọng số đang dồn vào vài mẫu :: F1.6
+$\text{Beta}(2,2)$ :: Niềm tin ban đầu về xác suất đúng. Cộng số lần đúng vào số đầu, số lần sai vào số sau :: F1.8
+$m(X)$ :: Xác suất đúng của loại đề $X$, tức trung bình của kết quả khi đã biết loại đề :: F1.10
+$N$ :: Số đề độc lập, không phải số câu trả lời đã sinh :: F1.10
+$\mathrm{MSE}$ :: Sai số bình phương trung bình của một cách đo: phương sai cộng bình phương độ lệch :: F1.11

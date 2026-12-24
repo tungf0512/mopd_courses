@@ -1,0 +1,14 @@
+$D(T\,\|\,S)$ :: Forward KL: teacher $T$ đứng trước nên cho trọng số, student $S$ bị phạt khi bỏ sót :: 4.2
+$D(S\,\|\,T)$ :: Reverse KL: student $S$ đứng trước nên cho trọng số, bị phạt khi đi lạc khỏi teacher :: 4.2
+$p$ :: Teacher, trong công thức mẫu số ở mục 4.5; bài báo khác có thể dùng $p$ cho student :: 4.5
+$q$ :: Student, trong công thức mẫu số ở mục 4.5 :: 4.5
+$\lambda$ :: Tỉ lệ của $p$ trong hỗn hợp $m=\lambda p+(1-\lambda)q$ của Jensen–Shannon :: 4.7
+$\beta$ :: Hệ số của KL khi nó làm dây neo vào mô hình tham chiếu :: 4.8
+$d_{\pi_S}$ :: Phân phối các tiền tố do student viết ra :: 4.9
+$z$ :: Logit của token A ở student, núm vặn duy nhất trong ví dụ :: 4.12
+$u$ :: Xác suất student cho A, bằng $\sigma(z)$ :: 4.12
+$m$ :: Vị trí của hai đỉnh teacher, $-m$ và $m$; khác hỗn hợp $m$ của Jensen–Shannon :: 4.13
+$s$ :: Độ lệch chuẩn của mỗi đỉnh teacher :: 4.13
+$\mu$ :: Tâm của Gaussian student :: 4.13
+$v$ :: Phương sai của Gaussian student :: 4.13
+$t$ :: Xác suất teacher cho A :: 4.17

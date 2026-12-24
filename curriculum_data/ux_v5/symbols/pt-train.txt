@@ -1,0 +1,7 @@
+$i$ :: Số thứ tự của một mẫu: `Dataset` trả lời "mẫu thứ $i$ là gì?" :: P2.3
+$w$ :: Tham số duy nhất của mô hình trong ví dụ tính tay, cũng là thứ `step` sửa :: P2.5
+$x$ :: Đầu vào của mẫu. Nó cố định, không được học :: P2.5
+$y$ :: Nhãn, tức con số mà dự đoán cần khớp :: P2.5
+$wx$ :: Dự đoán của mô hình một tham số, kết quả của lượt forward :: P2.5
+$(wx-y)^2$ :: Loss: bình phương độ lệch giữa dự đoán và nhãn :: P2.5
+$2(wx-y)x$ :: Gradient của loss theo $w$, con số `backward` cộng vào `.grad` :: P2.5

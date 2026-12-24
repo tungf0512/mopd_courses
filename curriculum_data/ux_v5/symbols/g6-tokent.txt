@@ -1,0 +1,9 @@
+$20\%$ :: Phần vị trí có entropy cao nhất, nơi bài báo giữ lại gradient. Không phải hằng số của ngôn ngữ :: A3.1
+$t$ :: Vị trí trong chuỗi, nơi mô hình sắp chọn token tiếp theo :: A3.2
+$V$ :: Từ điển, tập mọi token mô hình có thể chọn :: A3.2
+$p_t(v)$ :: Xác suất mô hình gán cho token $v$ ở vị trí $t$, sau softmax :: A3.2
+$\pi(v\mid x,y_{\lt t})$ :: Cùng xác suất ấy, viết rõ điều kiện: đề bài $x$ và phần đã viết $y_{\lt t}$ :: A3.2
+$H_t$ :: Entropy tại vị trí $t$: mức phân vân tính trên cả phân phối, thuộc về vị trí chứ không thuộc về token :: A3.2
+$\text{nat}$ :: Đơn vị entropy khi dùng log tự nhiên; dùng $\log_2$ thì ra bit :: A3.2
+$-\log p$ :: Độ bất ngờ của token vừa sinh. Lớn chưa chắc vị trí ấy có entropy cao :: A3.6
+$\log100\approx4{,}605$ :: Entropy của phân phối đều trên 100 token, tính bằng nat :: A3.6

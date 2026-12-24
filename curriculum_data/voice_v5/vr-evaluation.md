@@ -177,28 +177,44 @@ Trước khi tin rằng một mô hình dùng tính toán khôn ngoan hơn, hãy
 Q: Bộ chấm có $\mathrm{TP}=90$, $\mathrm{FP}=45$, $\mathrm{FN}=10$, $\mathrm{TN}=855$. Precision bằng bao nhiêu?
 A) $95\%$
 B) $90\%$
-C) $5\%$
+C) $1/3$
 *D) $2/3$
-E: $90/(90+45)=2/3$. Số $90\%$ là recall, $5\%$ là tỉ lệ nhận nhầm, còn $95\%$ là cách hiểu sai phổ biến khi lấy 100% trừ đi 5%.
+>A) Bạn đã lấy 100% trừ tỉ lệ nhận nhầm 5%. Tỉ lệ ấy chia cho 900 câu sai, còn precision chia cho 135 câu được nhận.
+>B) $90\%$ là recall, $90/100$: trong các câu đúng thì nhận được bao nhiêu. Precision hỏi theo chiều ngược lại.
+>C) $45/135=1/3$ là phần câu sai trong số câu được nhận. Precision là phần còn lại, phần câu đúng.
+E: Precision $=90/(90+45)=2/3$: trong 135 câu được thưởng có 45 câu sai. Tỉ lệ nhận nhầm chỉ 5% vì nó chia cho cả 900 câu sai, một mẫu số lớn hơn nhiều.
+S: VR6.2
 
-Q: Hai đề có nhãn $[1,0,0,0]$ và $[0,0,0,0]$. pass@2 trung bình là bao nhiêu?
+Q: Hai đề, mỗi đề sinh bốn câu, có nhãn $[1,0,0,0]$ và $[0,0,0,0]$. pass@2 trung bình là bao nhiêu?
 A) $0{,}125$
 *B) $0{,}25$
 C) $0{,}5$
-D) $1$
-E: Đề đầu cho $1-\binom32/\binom42=0{,}5$, đề sau cho $0$. Trung bình là $0{,}25$.
+D) $0{,}22$
+>A) $0{,}125$ là pass@1 trung bình. Với $k=2$ ta bốc hai câu, nên cơ hội có câu đúng lớn hơn.
+>C) $0{,}5$ là pass@2 của riêng đề đầu. Đề sau không có câu đúng nào, nên trung bình hai đề chỉ còn một nửa.
+>D) Bạn đã tính $1-(3/4)^2$ cho đề đầu, tức bốc có hoàn lại. Công thức dùng tổ hợp: bốc hai câu khác nhau trong bốn câu đã sinh.
+E: Đề đầu cho $1-\binom32/\binom42=1-3/6=0{,}5$, đề sau cho $0$. Trung bình là $0{,}25$.
+S: VR6.3
 
-Q: Có thể coi 100 câu trả lời cho một đề như 100 đề độc lập khi tính sai số không?
-*A) Không, các câu cùng đề phụ thuộc nhau qua đề ấy
-B) Có, nếu mỗi câu dùng một seed khác nhau
-C) Có, vì chúng cùng do một mô hình sinh ra
-D) Có, chỉ cần bỏ cột mã đề
-E: Sinh thêm câu chỉ giúp biết rõ hơn về đề đó. Muốn nói về những đề khác, phải có thêm đề, và bootstrap phải bốc lại theo đề hoặc họ bài.
+Q: Bạn có 50 đề, mỗi đề sinh 100 câu trả lời. Khi tính khoảng tin cậy, có thể coi đây là 5.000 mẫu độc lập không?
+*A) Không, vì các câu cùng đề phụ thuộc nhau qua chính đề ấy
+B) Có, nếu mỗi câu được sinh với một seed lấy mẫu khác nhau
+C) Có, miễn là ta bootstrap trên cả 5.000 câu trả lời đó
+D) Có, nếu nhiệt độ lấy mẫu đủ cao để các câu thật khác nhau
+>B) Seed khác làm các câu khác chữ, nhưng chúng vẫn chung một đề. Đề khó thì cả 100 câu cùng dễ sai.
+>C) Bốc lại theo câu trả lời coi mỗi câu như một đề mới, nên khoảng tin cậy hẹp một cách giả tạo. Phải bốc lại theo đề hoặc họ bài.
+>D) Nhiệt độ cao làm câu trả lời đa dạng hơn, nhưng độ khó của đề vẫn đè lên mọi câu. Để biết đổi bộ đề thì ra sao, bạn vẫn chỉ có 50 đề.
+E: Một trăm câu cho biết rõ mô hình làm đề ấy ra sao, nhưng không nói gì thêm về đề khác. Đơn vị để tính sai số là đề, nên bootstrap phải bốc lại theo đề và mang theo mọi câu của đề đó.
+S: VR6.5
 
 Q: Đoạn mã của bài chỉ tính vài thước đo trên dữ liệu tự đặt, chưa huấn luyện gì. Bạn được phép kết luận điều gì từ nó?
-A) Đã làm lại được R1
-B) RLVR luôn tốt hơn SFT
-*C) Các công thức cho ra đúng con số mong đợi
-D) Bộ chấm không còn lỗi
-E: Nó minh họa quy trình và phép tính. Nói về một mô hình thì phải có kết quả huấn luyện và đánh giá mô hình ấy.
+A) Đã tái lập được kết quả RLVR của một bài báo
+B) Bộ chấm đang dùng đã đủ tốt để đem đi huấn luyện
+*C) Các công thức cho ra đúng những con số mong đợi
+D) Bộ chọn lấy câu đầu nói chung tốt hơn lấy câu cuối
+>A) Tái lập cần huấn luyện và đánh giá một mô hình thật theo cùng quy trình. Ở đây chưa có mô hình nào.
+>B) Bảng bốn ô trong mã là số tự đặt. Muốn biết bộ chấm của bạn ra sao, phải chấm một tập có nhãn độc lập của chính bạn.
+>D) Hai đề tự đặt chỉ đủ để kiểm công thức. Bộ chọn nào tốt hơn thì phải đo theo cặp trên nhiều đề thật.
+E: Mã minh họa quy trình và phép tính trên số tự đặt. Muốn nói về một mô hình hay một bộ chấm, phải có kết quả huấn luyện và đánh giá trên dữ liệu thật của chúng.
+S: VR6.6
 [[/]]

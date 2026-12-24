@@ -142,39 +142,59 @@ Vì vậy, một nhãn "effort" đặt ở đầu yêu cầu không tự giới 
 
 [[32 quiz]]
 .qs
-Q: So với MDP của việc sinh văn bản thuần, MDP của agent khác ở điểm quan trọng nào?
-A) Không có phần thưởng ở cuối quỹ đạo
-*B) Chuyển trạng thái không còn tất định, vì công cụ có thể trả kết quả khác nhau và để lại tác dụng phụ
-C) Không cần trạng thái, vì mỗi lượt độc lập với các lượt trước
-D) Mỗi hành động luôn chỉ là một token
-E: Chạy lại cùng một chuỗi lệnh có thể ra kết quả khác. Vì thế việc tái lập và phát lại môi trường trở thành chuyện phải lo.
+Q: Bạn phát lại đúng chuỗi lệnh cũ của một agent từ cùng điểm xuất phát, nhưng lần này nó đi tới một trạng thái khác. Thành phần nào của MDP gây ra điều đó?
+A) Hành động, vì mỗi lượt gồm nhiều token chứ không phải một
+*B) Chuyển trạng thái, vì công cụ có thể trả kết quả khác
+C) Phần thưởng, vì điểm thường chỉ xuất hiện ở cuối quỹ đạo
+D) Trạng thái, vì lịch sử chứa thêm cả kết quả của công cụ
+>A) Chuỗi lệnh đã được giữ y nguyên, nên hành động không phải thứ khác đi. Một lượt gồm bao nhiêu token cũng không đổi điều đó.
+>C) Điểm chỉ được tính sau khi quỹ đạo đã đi xong. Nó đến muộn thì khó chia công, nhưng không đẩy môi trường sang trạng thái khác.
+>D) Lịch sử chỉ ghi lại những gì công cụ trả về. Nguồn gốc của khác biệt là chính công cụ đã trả lời khác đi.
+E: Hành động được giữ y nguyên, nên khác biệt phải đến từ phía môi trường: trang web, trình biên dịch, độ trễ, tác dụng phụ. Phần thưởng thưa cũng là một khó khăn của agent, nhưng nó làm ta khó chia công, không làm quỹ đạo rẽ hướng.
+S: A5.4
 
-Q: Vì sao ngữ cảnh là vấn đề lớn với agent chạy dài?
-A) Vì mô hình quên dần cách tách token
-*B) Vì kết quả công cụ dài làm ngữ cảnh và KV cache phình nhanh
-C) Vì agent không dùng attention nên không đọc được lịch sử
-D) Vì mỗi lần gọi công cụ đều xóa lịch sử cũ
-E: Mỗi lượt có thể thêm hàng nghìn token. Ta phải tóm tắt, cắt bớt hoặc chuyển bớt ra bộ nhớ ngoài.
+Q: Sau bốn mươi lượt đọc trang web và file log, agent sắp chạm giới hạn ngữ cảnh. Cách nào làm ngữ cảnh gọn lại mà nó vẫn còn dữ kiện để làm tiếp?
+A) Bỏ hẳn kết quả công cụ, chỉ giữ lại các lệnh đã gọi
+*B) Tóm tắt phần cũ, ghi kết quả trung gian ra file
+C) Rút ngắn phần suy nghĩ, giữ nguyên mọi trang đã đọc
+D) Dùng KV cache để các token cũ khỏi chiếm ngữ cảnh
+>A) Ngữ cảnh gọn thật, nhưng dữ kiện agent vừa tìm được cũng mất theo. Chỉ còn tên lệnh thì nó phải đi đọc lại từ đầu.
+>C) Phần chiếm chỗ nhiều nhất là các trang đã đọc, mỗi trang có thể hàng nghìn token. Bớt vài dòng suy nghĩ chẳng thấm vào đâu.
+>D) KV cache giúp khỏi tính lại các token cũ. Chúng vẫn nằm trong ngữ cảnh, vẫn tính vào giới hạn và còn chiếm bộ nhớ.
+E: Thứ phình nhanh nhất là kết quả công cụ, có khi hàng nghìn token mỗi lượt. Tóm tắt và ghi ra ngoài làm nó gọn lại mà khi cần vẫn tìm lại được. KV cache chỉ giúp khỏi tính lại token cũ, còn chính nó cũng phình theo ngữ cảnh.
+S: A5.6
 
-Q: Vòng lặp cốt lõi của ReAct là gì?
-A) Mã hóa rồi giải mã
-*B) Thought, Action, Observation, rồi lặp lại
-C) Huấn luyện rồi kiểm tra
-D) Sinh nhiều câu rồi xếp hạng
-E: Mô hình nghĩ, gọi công cụ, rồi dùng kết quả thật để điều chỉnh suy nghĩ ở vòng sau.
+Q: Mô hình nhớ nhầm một con số ngay ở bước đầu. Điều gì cho ReAct cơ hội sửa lỗi ấy, trong khi chain-of-thought thuần thì không?
+A) Mỗi vòng viết nhiều Thought rồi chọn câu tốt nhất
+*B) Mỗi Action đem về một Observation thật để đối chiếu
+C) Toàn bộ kế hoạch được viết xong trước Action đầu tiên
+D) Bài học từ lần thất bại trước được cất vào trí nhớ
+>A) Nhiều Thought cùng sinh từ một trí nhớ sai thì dễ sai giống nhau. ReAct cũng không có bước chọn này, nó dựa vào kết quả từ bên ngoài.
+>C) Đó là plan-and-execute. Kế hoạch viết xong trước khi có số liệu thật thì con số nhớ nhầm nằm luôn trong kế hoạch.
+>D) Bạn đang nghĩ tới Reflexion, học từ lần thử trước sang lần sau. Câu hỏi này nói về việc sửa ngay trong một lần chạy.
+E: Sau mỗi hành động, kết quả thật quay về ngữ cảnh, nên Thought kế tiếp có cái để so và sửa. Cất bài học từ lần thử trước là ý của Reflexion, nó làm việc giữa các lần thử chứ không phải trong một lần.
+S: A5.1
 
-Q: Toolformer học dùng công cụ bằng cách nào?
-A) Thuê người đánh dấu từng chỗ nên gọi công cụ
-*B) Giữ lại những lời gọi API làm giảm loss dự đoán, rồi fine-tune trên đó
-C) Chỉ viết hướng dẫn trong prompt, không đổi trọng số
-D) Dùng RLHF với reward model chấm từng lời gọi
-E: Lời gọi nào giúp đoán các token kế tiếp dễ hơn thì được xem là hữu ích, nên không cần nhiều nhãn của con người.
+Q: Toolformer chèn thử một lời gọi API vào giữa đoạn văn rồi chạy thật. Khi nào lời gọi này được giữ lại để fine-tune?
+A) Khi người gán nhãn xác nhận chỗ đó nên gọi công cụ
+*B) Khi có kết quả của nó, loss ở các token kế tiếp giảm
+C) Khi lời gọi chạy không lỗi và trả về đúng định dạng
+D) Khi reward model chấm đoạn mới cao hơn đoạn gốc
+>A) Toolformer muốn tránh đúng việc thuê người gán nhãn này. Nó để phần chữ phía sau lời gọi tự làm giám khảo.
+>C) Chạy được chỉ là điều kiện tối thiểu. Tra lịch ở giữa đoạn văn về nấu ăn vẫn chạy êm mà chẳng giúp đoán chữ nào phía sau.
+>D) Ở đây không có reward model nào. Thước đo là loss của chính mô hình ngôn ngữ trên các token kế tiếp.
+E: Tiêu chí là các token kế tiếp có dễ đoán hơn không, nên chính văn bản có sẵn làm người chấm. Chạy không lỗi thì chưa đủ: một lời gọi hợp lệ vẫn có thể chẳng giúp gì cho phần chữ phía sau.
+S: A5.2
 
-Q: Reflexion giúp agent tiến bộ qua các lần thử mà không cần điều gì?
-A) Không cần biết lần trước thành công hay thất bại
-*B) Không cần cập nhật trọng số
-C) Không cần một mô hình ngôn ngữ
-D) Không cần môi trường để thử
-E: Bài học được viết thành lời, cất vào trí nhớ và đọc lại ở lần sau. Trọng số giữ nguyên, nên tác giả gọi đó là "verbal RL".
+Q: Một agent Reflexion làm hỏng lần đầu, tới lần thứ ba thì làm được. Cái gì đã thay đổi giữa các lần thử?
+A) Trọng số, vì mỗi lần hỏng là một bước cập nhật nhỏ
+*B) Ngữ cảnh, vì nó đọc lại lời phê bình đã cất
+C) Môi trường, vì nhiệm vụ được đặt lại dễ dần
+D) Bộ công cụ, vì nó thêm công cụ sau mỗi lần hỏng
+>A) Cụm "verbal reinforcement learning" dễ gợi ra bước cập nhật, nhưng Reflexion không tính gradient nào. Trọng số ở lần ba vẫn như lần đầu.
+>C) Nhiệm vụ vẫn là nhiệm vụ cũ, không dễ đi. Nếu môi trường tự dễ dần thì ta chẳng cần lời phê bình nào.
+>D) Thêm công cụ không nằm trong cách làm này. Thứ được thêm là một đoạn chữ nói mình đã sai ở đâu.
+E: Bài học được viết thành lời, cất vào episodic memory rồi đọc lại. Tên gọi "verbal reinforcement learning" dễ làm ta tưởng có cập nhật trọng số, nhưng trọng số vẫn đứng yên.
+S: A5.3
 
 [[/]]

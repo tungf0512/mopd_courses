@@ -129,32 +129,47 @@ Lab bên dưới tính họ $\pi_t$, tìm các mảnh của đồ thị và vẽ
 
 [[29 quiz]]
 .qs
-Q: Mô hình tham chiếu đều, $\beta=1$, dữ liệu chỉ có $A$ thắng $B$, và $\pi_t=[2t;\,t;\,1-3t]$. Khi $t$ thay đổi thì margin và loss ra sao?
-A) Thay đổi cùng chiều với chất lượng câu sinh ra
-*B) Đứng yên ở $\ln2$ và $\ln(3/2)$
-C) Luôn bằng 0
-D) Không tính được vì $\pi_t$ không chuẩn hóa
-E: Tỉ số $\pi_A/\pi_B$ luôn là 2 nên loss không đổi, trong khi xác suất của $C$ có thể đi từ gần 0 tới gần 1.
+Q: Mô hình tham chiếu đều trên ba câu, $\beta=1$, dữ liệu chỉ có cặp $A$ thắng $B$. Xét họ $\pi_t=[2t;\,t;\,1-3t]$. Khi $t$ đi từ $0{,}30$ xuống $0{,}03$, margin và loss DPO thay đổi ra sao?
+A) Thay đổi theo $t$, cùng chiều với độ hữu ích
+*B) Đứng yên ở margin $\ln2$ và loss bằng $\ln(3/2)$
+C) Đứng yên ở margin 0 và loss $\ln2$, vì $q$ đều
+D) Thay đổi, vì $\pi_A$ tự nó giảm khi $t$ giảm
+>A) Độ hữu ích tụt từ $0{,}50$ xuống $-0{,}85$, nhưng loss chỉ nhìn tỉ số $\pi_A/\pi_B$, mà tỉ số ấy luôn bằng 2.
+>C) $q$ đều làm phần tham chiếu triệt tiêu, chứ không làm margin bằng 0. Margin còn lại là $\log(\pi_A/\pi_B)=\ln2$.
+>D) $\pi_A$ giảm thật, nhưng $\pi_B$ giảm cùng tỉ lệ. Margin là một hiệu log nên nó đứng yên.
+E: Tỉ số $\pi_A/\pi_B$ luôn là 2 nên margin là $\ln2$ và loss là $\operatorname{softplus}(-\ln2)=\ln(3/2)$, bất kể $t$. Trong khi đó xác suất của $C$ đi từ $0{,}10$ lên $0{,}91$ mà loss không thấy gì.
+S: DP4.3
 
-Q: Đồ thị so sánh có hai mảnh rời nhau. Các cặp bên trong mỗi mảnh có cho biết hai mảnh chia nhau bao nhiêu xác suất không?
-A) Có, chỉ cần chuẩn hóa
-B) Có, vì DPO dùng log-ratio
-C) Có, vì mô hình tham chiếu đứng yên
-*D) Không, phải có thêm giả định hoặc cặp so sánh nối hai mảnh
-E: Cộng một hằng số vào mọi điểm của một mảnh không làm đổi hiệu nào bên trong mảnh đó, nên dữ liệu không phân biệt được.
+Q: Dữ liệu có nhiều cặp giữa $A$, $B$, $C$ và nhiều cặp giữa $D$, $E$, nhãn trong mỗi nhóm rất nhất quán, nhưng chưa cặp nào nối hai nhóm. Dữ liệu có cho biết hai nhóm chia nhau bao nhiêu xác suất không?
+A) Có, chỉ cần chuẩn hóa tổng xác suất bằng 1
+B) Có, vì log-ratio đã so mỗi câu với tham chiếu
+C) Có, nếu mỗi mảnh có đủ nhiều cặp nhất quán
+*D) Không, cần thêm giả định hay cặp nối hai mảnh
+>A) Chuẩn hóa chỉ buộc tổng bằng 1. Chuyển một khối xác suất từ nhóm này sang nhóm kia vẫn giữ tổng bằng 1 và giữ nguyên mọi hiệu bên trong.
+>B) Log-ratio so từng câu với $q$, nhưng loss chỉ dùng hiệu của hai log-ratio trong cùng một cặp. Hằng số cộng chung cho cả nhóm bị triệt tiêu.
+>C) Nhiều nhãn chỉ xác định chắc hơn thứ hạng bên trong mỗi nhóm. Không có cặp nào nhìn sang nhóm kia thì vẫn chưa ai đo hai nhóm với nhau.
+E: Cộng một hằng số vào điểm của mọi câu trong một nhóm không làm đổi hiệu nào bên trong nhóm đó, nên dữ liệu không phân biệt được. Giống như biết An cao hơn Bình, Chi cao hơn Dũng, mà không biết An với Chi ai cao hơn.
+S: DP4.2
 
-Q: Cặp $A$ thắng $B$ lặp lại nhiều lần. Vì sao margin có thể tăng mãi dù $\beta>0$?
-*A) Vì loss chỉ tiến về 0 khi margin ra vô hạn, còn $\beta$ chỉ nhân vào margin
-B) Vì mô hình tham chiếu luôn bằng 0
-C) Vì $\beta$ không có mặt trong margin
-D) Vì phần thưởng thật của mọi việc đều vô hạn
-E: Ở DP1 phần thưởng là số hữu hạn cho trước. Ở đây khoảng cách phần thưởng cũng được học, và nhãn một chiều cứ kéo nó lớn thêm.
+Q: Dữ liệu chỉ có cặp $A$ thắng $B$, lặp lại nhiều lần, $\beta=0{,}1$. Bạn thấy margin tăng mãi không dừng. Điều gì giải thích hiện tượng này?
+*A) Loss chỉ về 0 khi margin vô hạn, $\beta$ chỉ nhân vào
+B) Mô hình tham chiếu gán xác suất 0 cho câu $B$
+C) Hệ số $\beta$ không xuất hiện trong margin của DPO
+D) Learning rate quá lớn nên bước cập nhật vượt đích
+>B) Nếu $q_B=0$ thì KL mới thành vô hạn. Ở đây $q$ dương ở cả hai câu, vấn đề nằm ở chính hình dạng của loss.
+>C) $\beta$ có mặt trong margin, $m=\beta\delta$. Nhưng nó chỉ nhân vào, nên $\delta$ lớn mãi thì $m$ vẫn lớn mãi.
+>D) Giảm learning rate chỉ làm chậm lại. Loss $\operatorname{softplus}(-m)$ không có điểm dừng hữu hạn, nên margin vẫn tăng.
+E: Loss $\operatorname{softplus}(-m)$ càng gần 0 khi $m$ càng lớn, và không giá trị hữu hạn nào là đủ. $\beta$ chỉ đổi thang của margin, không đặt ra mức đích. Ở DP1 phần thưởng là số hữu hạn cho trước; ở đây khoảng cách phần thưởng cũng được học, và nhãn một chiều kéo nó lớn mãi.
+S: DP4.6
 
-Q: $q(y)$ dương ở một câu trả lời. Điều đó có nghĩa là dữ liệu đã có đủ nhãn cho câu ấy không?
-A) Có, vì $q$ được học từ dữ liệu
-B) Có, nếu dùng softmax
-*C) Không, một câu có thể sinh ra được mà chưa từng được so sánh
-D) Có, nếu giảm $\beta$
-E: Xác suất dương nói về phân phối, còn nhãn nói về dữ liệu đã thu. Nâng $q$ lên mức sàn cũng không tạo thêm nhãn.
-
+Q: Đồng nghiệp nói: "Mô hình tham chiếu cho câu $y$ xác suất dương, vậy dữ liệu DPO đã phủ $y$." Câu $y$ chưa từng có mặt trong cặp nào. Bạn đáp thế nào?
+A) Đúng, vì $q$ được học từ chính dữ liệu cặp ấy
+B) Đúng, miễn là $q(y)$ không quá nhỏ
+*C) Chưa, $q(y)>0$ chỉ nói $y$ sinh ra được
+D) Đúng, nếu nâng $q$ lên một mức sàn nhỏ
+>A) $q$ là mô hình xuất phát, không học từ các cặp so sánh. Mà dù có học từ dữ liệu, xác suất dương vẫn không phải là nhãn.
+>B) Độ lớn của $q(y)$ không đổi được chuyện chưa ai so $y$ với câu nào. Loss DPO chỉ ràng buộc những câu nằm trong cặp.
+>D) Nâng $q$ lên mức sàn là đổi mô hình tham chiếu, tức đổi bài toán. Nó không sinh thêm nhãn nào cho $y$.
+E: "Phủ" có hai nghĩa: $q(y)>0$ nói $y$ được phép sinh ra, còn nhãn nói đã có ai so $y$ với câu khác chưa. Softmax gần như luôn cho xác suất dương, nên phần lớn câu "sinh ra được" chưa từng có nhãn.
+S: DP4.5
 [[/]]

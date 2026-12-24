@@ -1,0 +1,12 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+MR15.1 :: Dành cho bạn chưa rõ RLCR khác RL một agent, PARL và MOPD ở điểm nào.
+MR15.5 :: Dành cho bạn làm với nhiệm vụ mà thỉnh thoảng một lần chạy thua sạch, và cần biết GKPO xử lý ra sao.
+MR15.6 :: Dành cho bạn muốn biết môi trường, nhiệm vụ và khoản phạt được chọn thế nào khi huấn luyện.
+MR15.8 :: Dành cho bạn muốn xem đội có thật sự tự nghĩ ra cách tổ chức hay không.
+MR15.9 :: Dành cho bạn muốn so thưởng chung với COMA, MAPPO, QMIX và các cách chia công khác.
+MR15.11 :: Dành cho bạn sắp so một đội với một agent đơn lẻ và cần giữ ngang token lẫn thời gian.
+MR15.13 :: Dành cho bạn đang tìm một câu hỏi nghiên cứu đủ nhỏ về thưởng theo đội.
+MR15.14 :: Dành cho bạn được giao phản biện báo cáo Avalon-M1 hoặc một báo cáo tương tự.
+MR15.15 :: Dành cho bạn sắp viết loss cho nhiều agent và cần biết baseline nào làm lệch gradient.
+MR15.16 :: Dành cho bạn muốn tự suy bốn tính chất của GKPO và cài đặt nó mà không tràn số.
+MR15.17 :: Dành cho bạn định trích số liệu của báo cáo và cần biết mỗi con số được so với cái gì.

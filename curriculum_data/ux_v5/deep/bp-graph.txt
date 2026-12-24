@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+BP1.5 :: Dành cho bạn cần dựng cả ma trận Jacobian, hoặc tính tích với Hessian, và phải chọn đi xuôi hay đi ngược.

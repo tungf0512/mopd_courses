@@ -144,31 +144,47 @@ Hệ số có thể thay đổi kết quả chứ không riêng tốc độ. Ví
 
 [[44 quiz]]
 .qs
-Q: Teacher $q=[0{,}8;\,0{,}2]$, student $p=[0{,}5;\,0{,}5]$. Cross-entropy và forward KL xấp xỉ bao nhiêu?
+Q: Teacher $q=[0{,}8;\,0{,}2]$, student $p=[0{,}5;\,0{,}5]$. Cross-entropy $H(q,p)$ và forward KL lần lượt xấp xỉ bao nhiêu?
 A) $0{,}1927$ và $0{,}6931$
-B) Cả hai bằng 0
+B) $0{,}5004$ và $0{,}1927$
 *C) $0{,}6931$ và $0{,}1927$
-D) Cả hai bằng $0{,}6931$
-E: Cross-entropy là $\ln2$. Trừ đi phần teacher vốn đã phân vân, $H(q)\approx0{,}5004$, còn lại KL. Vì $H(q)$ không âm nên cross-entropy không bao giờ nhỏ hơn KL.
+D) $0{,}6931$ và $0{,}2231$
+>A) Bạn tính đúng cả hai số rồi đổi chỗ chúng. Cross-entropy còn chứa phần phân vân của teacher, nên nó là số lớn hơn.
+>B) $0{,}5004$ là entropy của riêng teacher, chưa có mặt student. Cross-entropy lấy trọng số theo $q$ nhưng lấy log của $p$.
+>D) Cross-entropy đúng rồi. Còn $0{,}2231$ là KL theo chiều ngược lại, với trọng số lấy theo student.
+E: Cross-entropy là $\ln2\approx0{,}6931$. Trừ đi phần teacher vốn đã phân vân, $H(q)\approx0{,}5004$, còn lại KL. Số $0{,}2231$ là reverse KL. Vì $H(q)$ không âm nên cross-entropy không bao giờ nhỏ hơn forward KL.
+S: KD1.3
 
 Q: Tại một đoạn cố định, gradient của $T^2\,\mathrm{KL}(q_T\,\|\,p_T)$ theo logit của student là gì?
 *A) $T(p_T-q_T)$
 B) $T^2(p_T-q_T)$
-C) $q_T-p_T$
-D) Luôn bằng gradient ở $T=1$
-E: Softmax cho $p_T-q_T$, việc chia logit cho $T$ cho thêm $1/T$, nhân với $T^2$ còn lại $T$. Đáp án B quên mất hệ số $1/T$ ở giữa.
+C) $T(q_T-p_T)$
+D) $(p_T-q_T)/T$
+>B) Bạn đã giữ nguyên $T^2$ ở ngoài. Logit còn bị chia cho $T$ bên trong softmax, và quy tắc chuỗi lấy đi một hệ số $T$.
+>C) Độ lớn đúng, dấu ngược. Khi student cho một token quá nhiều, gradient phải dương để gradient descent kéo logit ấy xuống.
+>D) Đây là gradient của KL khi chưa nhân gì. Loss trong đề đã có $T^2$ đứng trước.
+E: Đạo hàm theo logit đã chia là $p_T-q_T$, việc chia logit cho $T$ cho thêm $1/T$, nhân với $T^2$ ở ngoài còn lại $T$. Lựa chọn ‹B› quên hệ số $1/T$ ở giữa, còn ‹D› quên $T^2$ ở ngoài.
+S: KD1.4
 
-Q: Temperature trong loss và temperature lúc student sinh câu có phải luôn là một số không?
-A) Có, trong mọi thuật toán
-B) Không quan trọng, chẳng cần ghi số nào
-C) Chỉ cần ghi token mạnh nhất là đủ
-*D) Không, một số đổi mục tiêu học, số kia đổi những đoạn được viết ra
-E: Bạn được chọn hai số khác nhau. Nhưng khi ước lượng bằng mẫu, phải tính theo đúng phân phối đã sinh ra mẫu.
+Q: Bạn giữ nguyên temperature trong loss, chỉ hạ temperature lúc student sinh câu. Ở bước huấn luyện kế tiếp, điều gì thay đổi trực tiếp?
+A) Mức làm phẳng áp lên phân phối của teacher
+B) Hệ số $T^2$ nhân ở phía trước loss
+C) Thứ hạng các token của student tại mỗi đoạn
+*D) Những đoạn viết dở mà student ghé tới
+>A) Mức làm phẳng teacher do temperature trong loss quyết định, và đề nói con số đó giữ nguyên.
+>B) $T^2$ đi theo temperature trong loss. Núm bạn vừa vặn là núm lúc sinh câu, hai núm này tách rời nhau.
+>C) Chia mọi logit cho cùng một số dương không đổi thứ tự của chúng. Token đứng đầu vẫn đứng đầu, chỉ được rút nhiều hơn.
+E: Temperature lúc sinh câu quyết định bạn thu được những đoạn $h$ nào. Mức làm phẳng đích và hệ số $T^2$ thuộc về temperature trong loss, vốn được giữ nguyên. Hạ temperature cũng không đổi thứ hạng token, chỉ làm token mạnh nhất hay được chọn hơn.
+S: KD1.4
 
 Q: Cộng thêm 7 vào mọi logit của student thì chuyện gì xảy ra?
-A) Mọi xác suất tăng gấp 7 lần
-*B) Softmax giữ nguyên, nhưng sai số bình phương trên logit có thể đổi
-C) Bộ từ vựng thay đổi
-D) KL chắc chắn giảm
-E: Softmax chỉ quan tâm chênh lệch giữa các logit nên bỏ qua hằng số chung. Sai số bình phương trên logit thô thì không, vì thế nó không thay cho KL được.
+A) Softmax nhọn hơn, vì mọi logit đều lớn lên
+*B) Softmax giữ nguyên, sai số bình phương logit có thể đổi
+C) Softmax và sai số bình phương logit đều giữ nguyên
+D) Softmax phẳng hơn, vì các logit gần nhau hơn về tỉ lệ
+>A) Bạn đang nghĩ tới việc nhân logit lên. Cộng cùng một số thì chênh lệch giữa các logit y nguyên, mà softmax chỉ nhìn chênh lệch.
+>C) Nửa đầu đúng. Nhưng sai số bình phương so từng logit với logit của teacher, nên dời cả bộ đi 7 đơn vị thì nó nhìn thấy ngay.
+>D) Softmax không nhìn tỉ lệ giữa các logit. Cộng 7 là nhân mọi $e^{z}$ với cùng $e^7$, và phép chia cho tổng xóa nó đi.
+E: Softmax chỉ nhìn chênh lệch giữa các logit, và chênh lệch không đổi khi cộng cùng một số. Muốn softmax nhọn hơn thì phải nhân logit lên, cộng thì không. Sai số bình phương so thẳng với logit teacher nên vẫn thấy hằng số ấy.
+S: KD1.5
 [[/]]

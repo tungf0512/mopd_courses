@@ -130,46 +130,69 @@ Cuối cùng, vẫn phải đo thẳng nhiệm vụ. Cận toán học cho biế
 
 [[26 quiz]]
 .qs
-Q: $p=(0{,}4;\,0{,}4;\,0{,}1;\,0{,}1)$, $q=(0{,}1;\,0{,}1;\,0{,}4;\,0{,}4)$, chia nhóm $\{1,2\}$ và $\{3,4\}$. KL đầy đủ bằng bao nhiêu?
+Q: $p=(0{,}4;\,0{,}4;\,0{,}1;\,0{,}1)$, $q=(0{,}1;\,0{,}1;\,0{,}4;\,0{,}4)$, chia nhóm $\{1,2\}$ và $\{3,4\}$. KL đầy đủ $D(p\Vert q)$ bằng bao nhiêu?
 A) $0$
 *B) $0{,}6\ln4$
-C) $\ln2$
-D) $0{,}4\ln9$
-E: Trong mỗi nhóm, cả hai phân phối đều chia đôi, nên phần bên trong bằng $0$. Chỉ còn KL giữa hai nhóm: $0{,}8\ln4+0{,}2\ln\frac14=0{,}6\ln4$.
+C) $0{,}8\ln4$
+D) $\ln4$
+>A) Phần bên trong nhóm bằng 0 thật, nhưng còn phần giữa các nhóm: $P=(0{,}8;0{,}2)$ khác hẳn $Q=(0{,}2;0{,}8)$.
+>C) Bạn chỉ giữ nhóm đầu. Nhóm sau góp $0{,}2\ln\frac14$, một số âm, nên tổng nhỏ hơn.
+>D) Bạn đã coi $\ln\frac14$ như $\ln4$. Ở nhóm sau $p$ nhỏ hơn $q$, nên log-tỉ số âm.
+E: Trong mỗi nhóm, cả hai phân phối đều chia đôi, nên phần bên trong bằng $0$. Chỉ còn KL giữa hai nhóm: $0{,}8\ln4+0{,}2\ln\frac14=0{,}6\ln4\approx0{,}832$ nat.
+S: KL1.2
 
-Q: Tổng xác suất của mọi nhóm đều khớp. KL đầy đủ có chắc bằng $0$ không?
-A) Có, vì mỗi token đều thuộc một nhóm
+Q: Tổng xác suất của mọi nhóm dưới $p$ và $q$ đều khớp nhau. KL đầy đủ có chắc bằng $0$ không?
+A) Có, vì mỗi token đều thuộc đúng một nhóm
 B) Có, miễn là cả hai phân phối đã chuẩn hóa
-*C) Không, cách chia bên trong nhóm vẫn có thể khác
-D) Chỉ chắc khi có đúng hai nhóm
-E: Ở ví dụ thứ hai, hai token $0{,}45$ và $0{,}05$ đổi chỗ cho nhau. Tổng nhóm giữ nguyên, nhưng KL đầy đủ là $0{,}4\ln9$.
+*C) Không, bên trong nhóm vẫn có thể chia khác
+D) Có, nếu mỗi nhóm chỉ gồm đúng hai token
+>A) Thuộc đúng một nhóm chỉ giúp tách KL thành hai phần. Tổng nhóm khớp mới làm phần đầu bằng 0, phần sau vẫn còn.
+>B) Chuẩn hóa là điều kiện để có phân phối, không nói gì về cách chia trong nhóm. Phần bên trong vẫn có thể dương.
+>D) Ví dụ thứ hai có đúng hai token mỗi nhóm, và hai token đầu đổi chỗ cho nhau: KL đầy đủ là $0{,}4\ln9$.
+E: Ở ví dụ thứ hai, hai token $0{,}45$ và $0{,}05$ đổi chỗ cho nhau. Tổng nhóm giữ nguyên nên KL giữa các nhóm bằng 0, nhưng KL đầy đủ là $0{,}4\ln9$, tất cả nằm ở phần bên trong.
+S: KL1.2
 
 Q: Bạn giữ riêng từng token top-k và gom đuôi vào một ô. Phải cộng thêm gì để ra $D(p\Vert q)$ đầy đủ?
 *A) $P_{\text{tail}}$ nhân KL bên trong đuôi
-B) Một hằng số bằng log của kích thước từ điển
-C) Entropy của token đứng đầu
-D) Không cần thêm gì
-E: Token đứng riêng một nhóm thì không giấu gì. Chỉ có ô đuôi là chứa nhiều token, và ta chưa biết $p$ với $q$ chia nhau thế nào trong đó.
+B) $Q_{\text{tail}}$ nhân KL bên trong đuôi
+C) KL bên trong đuôi, chưa nhân trọng số
+D) KL hai ngả giữa phần giữ và phần đuôi
+>B) Trọng số là xác suất nhóm dưới phân phối đứng trước. Trong $D(p\Vert q)$ đó là $p$, nên phải dùng $P_{\text{tail}}$.
+>C) Đẳng thức lấy trung bình theo $p$, nên KL bên trong mỗi nhóm được nhân với xác suất $p$ ghé nhóm ấy.
+>D) Phần đó đã nằm sẵn trong KL gom đuôi, vì đuôi là một ô riêng. Thứ còn thiếu là cách chia bên trong ô ấy.
+E: Token đứng riêng một nhóm thì không giấu gì. Chỉ có ô đuôi là chứa nhiều token, và ta chưa biết $p$ với $q$ chia nhau thế nào trong đó. Phần thiếu được nhân với $P_{\text{tail}}$ vì $p$ đứng trước.
+S: KL1.3
 
 Q: KL đầy đủ không quá $0{,}02$ nat. Theo Pinsker, xác suất của một sự kiện lệch nhiều nhất bao nhiêu?
 A) $0{,}02$
-B) $1$
-C) $0{,}2$
+B) $0{,}2$
+C) $0{,}01$
 *D) $0{,}1$
+>A) Bạn lấy thẳng KL làm độ lệch. Pinsker đi qua căn bậc hai: $|a-b|\le\sqrt{\delta/2}$.
+>B) Bạn đã nhân $0{,}02$ với 2 trước khi lấy căn. Công thức chia cho 2.
+>C) Bạn chia cho 2 nhưng quên lấy căn. $\sqrt{0{,}01}=0{,}1$.
 E: $\sqrt{0{,}02/2}=0{,}1$. Đây là độ lệch tuyệt đối. Một sự kiện hiếm vẫn có thể tăng gấp nghìn lần mà không vi phạm cận này.
+S: KL1.4
 
 Q: Bỏ đuôi, chuẩn hóa lại rồi tính KL. Kết quả có phải là KL gom đuôi không?
-A) Có, hai cách chỉ khác tên gọi
-*B) Không, nó quên mất phần giữ lại chiếm bao nhiêu
-C) Có, sau khi đổi từ bit sang nat
-D) Không, nó luôn bằng KL đầy đủ
+A) Có, hai cách chỉ khác nhau ở tên gọi
+*B) Không, nó quên phần giữ lại chiếm bao nhiêu
+C) Có, nếu phần giữ lại chiếm tới $99\%$
+D) Có, vì cả hai đều là cận dưới của KL đầy đủ
+>A) Hai cách xử lý đuôi khác nhau thật: một cách còn ô đuôi, cách kia xóa nó đi rồi chia lại cho đủ 1.
+>C) Kể cả khi phần giữ lại chiếm $99\%$, bản chuẩn hóa lại vẫn thiếu phần so $P_K$ với $Q_K$ và chưa nhân $P_K$.
+>D) Chỉ KL gom đuôi chắc chắn là cận dưới. Bản chuẩn hóa lại là KL bên trong $K$ chưa nhân $P_K$, không chắc nhỏ hơn.
 E: Sau khi chuẩn hóa lại, ta không còn biết $P_K$ và $Q_K$. KL gom đuôi có thêm phần so hai tổng này, và nhân phần bên trong $K$ với $P_K$.
+S: KL1.3
 
-Q: Muốn dùng kết luận "gộp thì KL không tăng", hai phân phối phải được xử lý thế nào?
-*A) Đi qua cùng một phép gộp, trên cùng một tập kết quả
-B) Mỗi phân phối dùng bộ lọc hợp với nó nhất
-C) Chỉ cần hai mảng dài bằng nhau
-D) Bỏ bước chuẩn hóa để khỏi mất thông tin
-E: Bất đẳng thức so hai phân phối sau cùng một phép biến đổi. Nếu mỗi bên lọc một kiểu, hai kết quả không còn mô tả cùng một loại sự kiện.
-
+Q: Muốn dùng kết luận "gộp thì KL không tăng" để so hai mô hình, hai phân phối phải được xử lý thế nào?
+*A) Đi qua cùng một phép gộp, trên cùng tập kết quả
+B) Mỗi bên dùng bộ lọc top-k của chính mô hình đó
+C) Gộp theo mã số token, kể cả khi khác tokenizer
+D) Gộp xong thì bỏ đi các nhóm có xác suất nhỏ
+>B) Hai bộ lọc khác nhau là hai phép gộp khác nhau. Bất đẳng thức chỉ so hai phân phối sau cùng một phép gộp.
+>C) Token số 500 của hai tokenizer chẳng liên quan gì. Phải dựng một tập sự kiện chung trước, chẳng hạn trên văn bản.
+>D) Bỏ nhóm là một bước cắt đuôi nữa, không còn là phép gộp giữ đủ xác suất. Đẳng thức không áp dụng cho nó.
+E: Bất đẳng thức so hai phân phối sau cùng một phép biến đổi. Nếu mỗi bên lọc một kiểu, hay gộp theo mã số của hai tokenizer khác nhau, hai kết quả không còn mô tả cùng một loại sự kiện.
+S: KL1.5
 [[/]]

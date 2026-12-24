@@ -1,0 +1,12 @@
+$d$ :: Số chiều của mô hình, còn viết là $d_{\text{model}}$ :: S1.1
+$12d^2$ :: Số tham số của mỗi lớp: $4d^2$ cho attention, $8d^2$ cho MLP :: S1.1
+$N$ :: Tổng số tham số của mô hình :: S1.1
+$D$ :: Tổng số token huấn luyện, không phải số chiều :: S1.1
+$6ND$ :: Ước lượng FLOP huấn luyện: 2 phần cho forward, 4 phần cho backward :: S1.1
+$m,\,v$ :: Hai moment của Adam, mỗi cái 4 byte cho mỗi tham số :: S1.2
+$h$ :: Số query head. Mỗi head rộng $d/h$ :: S1.6
+$k$ :: Số KV head. Với GQA, $k$ nhỏ hơn $h$ :: S1.6
+$f$ :: Chiều giữa của SwiGLU, tổng cộng $3df$ tham số :: S1.6
+$M$ :: Số vị trí token được lưu khi giữ lại đầu ra của teacher :: S1.9
+$V$ :: Cỡ từ điển. Ở S1.1, cùng chữ này là ma trận value :: S1.9
+$b$ :: Số byte cho mỗi phần tử được lưu :: S1.9

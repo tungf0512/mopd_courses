@@ -134,31 +134,46 @@ Nếu bạn muốn ôn lại phía SFT, [SF3](lesson:sft-packing) giải thích 
 [[30 quiz]]
 .qs
 Q: Chuỗi là `[BOS, Q, H, A, EOS, PAD]`, prompt là `BOS, Q`. Mặt nạ trên các token đích là gì?
-A) `[1, 1, 1, 1, 1]`
+A) `[1, 1, 1, 1, 0]`
 B) `[0, 0, 1, 1, 1]`
-C) `[1, 0, 0, 1, 0]`
+C) `[0, 1, 1, 0, 0]`
 *D) `[0, 1, 1, 1, 0]`
-E: Các token đích là `[Q, H, A, EOS, PAD]`. `Q` thuộc prompt và `PAD` là phần đệm nên bị che; `H`, `A`, `EOS` là câu trả lời.
+>A) Bạn đã chấm luôn `Q`. Nó là token cuối của prompt, tức phần cho sẵn, nên không tính vào điểm của câu trả lời.
+>B) Đây là mặt nạ của chuỗi khi chưa dịch. Bỏ token đầu rồi thì mọi thứ lùi một ô, và số 1 cuối cùng của bạn rơi vào `PAD`.
+>C) Bạn đã che cả `EOS`. Mô hình phải tự viết ra token này để dừng, nên nó thuộc câu trả lời và được chấm.
+E: Các token đích là `[Q, H, A, EOS, PAD]`. `Q` thuộc prompt và `PAD` là phần đệm nên bị che; `H`, `A`, `EOS` là câu trả lời. Mặt nạ `[0, 0, 1, 1, 1]` là của chuỗi chưa dịch, còn `[0, 1, 1, 0, 0]` đã che nhầm cả EOS.
+S: DP3.2
 
-Q: Token `H` đứng đầu cả hai câu và có cùng xác suất, nên nó triệt tiêu trong hiệu điểm. Ta được phép làm gì?
-A) Xóa `H` khỏi đầu vào vì kết quả không đổi
-*B) Bỏ số hạng của `H` khỏi phép trừ, nhưng vẫn giữ `H` trong ngữ cảnh
-C) Coi mẫu số softmax của mọi token phía sau cũng triệt tiêu
-D) Dùng thẳng logit, không cần log-softmax
-E: Các token sau `H` được đoán khi đã đọc `H`. Sau chỗ rẽ nhánh, mỗi câu có ngữ cảnh riêng nên mẫu số cũng khác nhau.
+Q: Token `H` đứng đầu cả hai câu và có cùng xác suất, nên nó triệt tiêu trong hiệu điểm. Bạn làm được gì mà margin vẫn đúng?
+A) Xóa `H` khỏi đầu vào của cả hai câu cho gọn
+*B) Bỏ số hạng của `H`, vẫn giữ nó trong ngữ cảnh
+C) Che `H` khỏi attention của các token phía sau
+D) Dùng logit thay cho log-xác suất từ sau `H` trở đi
+>A) `A`, `B` và `EOS` đều được đoán sau khi đọc `H`. Xóa `H` đi thì các xác suất phía sau thành những con số khác.
+>C) Che attention cũng giống như xóa `H` đối với các token phía sau. Chúng mất một phần ngữ cảnh nên xác suất đổi theo.
+>D) Sau `H`, hai câu có ngữ cảnh riêng nên mẫu số softmax cũng riêng. Chúng không khử nhau, và margin sẽ lệch.
+E: Các token sau `H` được đoán khi đã đọc `H`, nên xóa hay che nó đều làm đổi mọi xác suất phía sau. Dùng logit cũng sai: sau chỗ rẽ nhánh, mỗi câu có ngữ cảnh riêng nên mẫu số softmax khác nhau và không khử được.
+S: DP3.3
 
-Q: Log-ratio của câu được chọn là $1{,}5$ trên 3 token, của câu bị loại là $1$ trên 1 token. Hiệu tính theo tổng và theo trung bình là bao nhiêu?
+Q: Log-ratio của câu được chọn là $1{,}5$ trên 3 token, của câu bị loại là $1$ trên 1 token. Hiệu tính theo tổng và theo trung bình mỗi token lần lượt là bao nhiêu?
 *A) $+0{,}5$ và $-0{,}5$
-B) Cả hai đều $+0{,}5$
+B) $+0{,}5$ và $+0{,}5$
 C) $-0{,}5$ và $+0{,}5$
-D) Cả hai đều bằng 0
-E: Theo tổng: $1{,}5-1=0{,}5$. Theo trung bình: $0{,}5-1=-0{,}5$. Khi độ dài khác nhau, chia cho độ dài có thể đảo cả dấu.
+D) $+0{,}5$ và $+0{,}125$
+>B) Số đầu đúng. Ở số sau, câu được chọn phải chia cho 3 còn câu bị loại chia cho 1, nên hiệu là $0{,}5-1$ và dấu đảo.
+>C) Bạn đã đổi chỗ hai cách tính. Theo tổng là $1{,}5-1$, theo trung bình là $1{,}5/3-1$.
+>D) $0{,}125=0{,}5/4$ là lấy hiệu trước rồi mới chia cho tổng số token. Trung bình mỗi token thì phải chia riêng từng câu trước khi trừ.
+E: Theo tổng: $1{,}5-1=0{,}5$. Theo trung bình: $0{,}5-1=-0{,}5$. Phải chia từng câu cho độ dài của nó rồi mới trừ; lấy hiệu $0{,}5$ chia cho cả 4 token sẽ ra $0{,}125$ và giấu mất việc dấu đã đảo.
+S: DP3.4
 
-Q: Bạn đổi $\beta$, còn mô hình tham chiếu, đầu vào và mặt nạ giữ nguyên. Cache log-xác suất thô của mô hình tham chiếu thì sao?
-A) Phải huấn luyện lại mô hình tham chiếu
-B) Nó trở thành cache của mô hình đang học
-*C) Vẫn dùng được, nếu mọi thông tin trong khóa cache còn khớp
-D) Dùng được cho mọi mô hình tham chiếu khác
-E: $\beta$ được nhân bên trong loss, sau khi đã có log-xác suất thô. Đổi mô hình tham chiếu hoặc token thì mới phải tính lại.
-
+Q: Bạn đổi $\beta$, còn mọi thông tin trong khóa cache giữ nguyên. Cache log-xác suất thô của mô hình tham chiếu thì sao?
+A) Phải tính lại, vì $\beta$ đổi điểm của tham chiếu
+B) Phải nhân thêm tỉ số giữa $\beta$ mới và $\beta$ cũ
+*C) Vẫn dùng được, vì $\beta$ chỉ nhân vào trong loss
+D) Vẫn dùng được, kể cả khi đổi mô hình tham chiếu
+>A) Log-xác suất do trọng số của tham chiếu và chuỗi token quyết định. $\beta$ chưa hề xuất hiện khi mô hình chạy qua câu.
+>B) Loss mới đã nhân $\beta$ mới rồi. Nhân thêm tỉ số vào cache là đổi hệ số hai lần, mà chỉ ở phía tham chiếu.
+>D) Nửa đầu đúng. Nhưng cache là lời chấm của một mô hình cụ thể, đổi mô hình tham chiếu thì phải chấm lại từ đầu.
+E: Cache lưu log-xác suất thô, còn $\beta$ được nhân vào sau đó. Nhân sẵn tỉ số $\beta$ vào cache là tính hệ số ấy hai lần. Đổi mô hình tham chiếu, token hay mặt nạ thì con số đã lưu mới sai và phải tính lại.
+S: DP3.7
 [[/]]

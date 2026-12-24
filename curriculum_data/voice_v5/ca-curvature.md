@@ -130,7 +130,7 @@ A) $(0,0)$ và $(0,0)$
 B) $(1,0)$ và $(0,0)$
 C) $(1,1)$ và $(0,0)$
 *D) $(1/2,1/2)$ và $(1,1)$
-E: Gradient chỉ cần vuông góc với những hướng được phép đi, không cần bằng 0. Đáp án A thì không nằm trên đường thẳng.
+E: Gradient chỉ cần vuông góc với những hướng được phép đi, không cần bằng 0. Đáp án ‹A› thì không nằm trên đường thẳng.
 
 Q: Hessian của một hàm hai lần khả vi liên tục không cong xuống ở *mọi* điểm của một miền lồi mở. Ta kết luận được gì?
 *A) Hàm lồi trên miền đó

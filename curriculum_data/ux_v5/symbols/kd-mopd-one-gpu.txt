@@ -1,0 +1,5 @@
+$\beta$ :: Công tắc chọn chiều KL trong notebook: $1$ là reverse KL, $0$ là forward KL. Thư viện khác có thể đặt ngược :: KD10.2
+$d$ :: Chỉ số của miền, mỗi miền có một teacher riêng :: KD10.3
+$n_d$ :: Phần đề thuộc miền $d$ :: KD10.3
+$\bar\ell_d$ :: Độ dài trung bình, tính bằng token, của câu trả lời trong miền $d$ :: KD10.3
+$\text{share}_d$ :: Phần token mà miền $d$ nắm trong loss, có thể khác xa phần đề :: KD10.3

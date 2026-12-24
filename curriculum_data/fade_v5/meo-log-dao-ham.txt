@@ -1,0 +1,14 @@
+#: F3.2 | Mẹo đạo hàm của log, ra công thức REINFORCE
+Cho phân phối $p_\theta(x)$ trên hữu hạn giá trị của $x$, và một hàm điểm $f(x)$ không chứa $\theta$. Ta muốn viết $\nabla_\theta\,\mathbb{E}_{x\sim p_\theta}[f(x)]$ thành một kỳ vọng theo $p_\theta$, để ước lượng được bằng cách bốc mẫu.
+1. $\nabla_\theta\,\mathbb{E}_{x\sim p_\theta}[f(x)]=\nabla_\theta\sum_x p_\theta(x)\,f(x)$ :: Khi $x$ chỉ có hữu hạn giá trị, kỳ vọng là một tổng với trọng số $p_\theta(x)$.
+2. $\nabla_\theta\sum_x p_\theta(x)\,f(x)=\sum_x f(x)\,\nabla_\theta p_\theta(x)$ :: Đưa đạo hàm vào trong tổng. $f$ không chứa $\theta$ nên đứng yên, chỉ $p_\theta(x)$ bị lấy đạo hàm.
+   - $\nabla_\theta\sum_x p_\theta(x)\,f(x)=\sum_x p_\theta(x)\,\nabla_\theta f(x)$ :: Bạn lấy đạo hàm nhầm thừa số. Bộ chấm $f$ không chứa $\theta$, nên $\nabla_\theta f=0$. Thứ phụ thuộc $\theta$ là $p_\theta(x)$.
+   - $\nabla_\theta\sum_x p_\theta(x)\,f(x)=\mathbb{E}_{x\sim p_\theta}\big[f(x)\,\nabla_\theta p_\theta(x)\big]$ :: Lấy đạo hàm xong, trọng số $p_\theta(x)$ đã biến mất. Tổng còn lại chưa phải kỳ vọng theo $p_\theta$, nên chưa bốc mẫu được.
+3. $\sum_x f(x)\,\nabla_\theta p_\theta(x)=\sum_x p_\theta(x)\,f(x)\,\dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}$ :: Nhân rồi chia cho cùng $p_\theta(x)$. Giá trị không đổi, nhưng trọng số $p_\theta(x)$ đã quay lại trong tổng.
+   - $\sum_x f(x)\,\nabla_\theta p_\theta(x)=\sum_x f(x)\,\dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}$ :: Bạn mới chia cho $p_\theta(x)$ mà chưa nhân lại, nên tổng đã đổi giá trị. Phải nhân và chia cùng một số.
+   - $\sum_x f(x)\,\nabla_\theta p_\theta(x)=\sum_x p_\theta(x)\,f(x)\,\nabla_\theta p_\theta(x)$ :: Bạn nhân thêm $p_\theta(x)$ mà quên chia lại, nên tổng đã đổi giá trị. Phải nhân và chia cùng một số.
+4. $\dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}=\nabla_\theta\log p_\theta(x)$ :: Đạo hàm của $\log u$ là $u'/u$. Cái tên "mẹo đạo hàm của log" đến từ đúng dòng này.
+5. $\nabla_\theta\,\mathbb{E}_{x\sim p_\theta}[f(x)]=\mathbb{E}_{x\sim p_\theta}\big[f(x)\,\nabla_\theta\log p_\theta(x)\big]$ :: Tổng có trọng số $p_\theta(x)$ lại là một kỳ vọng. Bốc $x$ từ $p_\theta$, tính $f(x)\,\nabla_\theta\log p_\theta(x)$ rồi lấy trung bình.
+   - $\nabla_\theta\,\mathbb{E}_{x\sim p_\theta}[f(x)]=-\mathbb{E}_{x\sim p_\theta}\big[f(x)\,\nabla_\theta\log p_\theta(x)\big]$ :: Dấu trừ là của loss, khi code đổi bài toán thành cực tiểu hóa. Gradient của phần thưởng kỳ vọng thì không có dấu trừ nào.
+   - $\nabla_\theta\,\mathbb{E}_{x\sim p_\theta}[f(x)]=\mathbb{E}_{x\sim p_\theta}\big[f(x)\,\log p_\theta(x)\big]$ :: Thiếu $\nabla_\theta$. Trung bình mẫu của $f(x)\log p_\theta(x)$ chỉ là hàm thay thế mà code đưa cho autograd, bản thân nó chưa phải gradient.
+order: 5 3 2

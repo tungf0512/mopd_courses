@@ -1,0 +1,7 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+F2.4 :: Dành cho bạn muốn thay số vào công thức entropy vài lần cho quen tay.
+F2.6 :: Dành cho bạn muốn xem chứng minh KL không bao giờ âm.
+F2.7 :: Dành cho bạn sắp đọc mã RL và gặp các dòng tính KL từ token đã lấy mẫu.
+F2.8 :: Dành cho bạn đang nhìn đường loss của một LLM và muốn biết con số ấy nói gì.
+F2.9 :: Dành cho bạn thích ôn lại bằng video tiếng Anh, hoặc đang tìm bài đào sâu từng ý.
+F2.10 :: Dành cho bạn có rất ít dữ liệu và ngại một mô hình nói chắc như đinh đóng cột.

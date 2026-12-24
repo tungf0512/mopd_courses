@@ -1,0 +1,10 @@
+$\lim_{x\to a}f(x)$ :: Giá trị $f$ tiến về khi $x$ gần $a$ nhưng khác $a$; không cần $f(a)$ tồn tại :: CA1.1
+$\varepsilon$ :: Sai số cho phép mà "đối thủ" đưa ra, nhỏ tùy ý :: CA1.2
+$\delta$ :: Khoảng cách tới $a$ bạn phải chỉ ra để $f(x)$ nằm trong sai số $\varepsilon$ :: CA1.2
+$h$ :: Đoạn nhích khỏi điểm đang xét; cũng là kích thước bước của sai phân :: CA1.3
+$f'(a)$ :: Đạo hàm: độ dốc của đường thẳng khớp nhất với $f$ ở gần $a$ :: CA1.3
+$o(h)$ :: Phần sai số nhỏ hơn hẳn $h$ khi $h\to0$ :: CA1.3
+$\sigma(z)$ :: Hàm logistic, đạo hàm của softplus $\log(1+e^z)$ :: CA1.4
+$\int_a^bf(x)\,dx$ :: Tổng tích lũy có dấu của $f$ trên $[a,b]$; đơn vị bằng đơn vị $f$ nhân đơn vị $x$ :: CA1.5
+$F(x)$ :: Lượng đã tích lũy tới $x$: $\int_a^xf(t)\,dt$; khi $f$ liên tục thì $F'=f$ :: CA1.6
+$G$ :: Một hàm có đạo hàm bằng $f$, dùng để tính $\int_a^bf=G(b)-G(a)$ :: CA1.6

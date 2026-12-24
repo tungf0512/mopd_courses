@@ -1,0 +1,6 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+3.5 :: Dành cho bạn muốn biết vì sao từng chữ được khen mà cả bài vẫn có thể hỏng.
+3.7 :: Dành cho bạn sắp cài đặt OPD và phải chọn tokenizer, cách chấm và dạng loss.
+3.9 :: Dành cho bạn thích nghe giảng bằng tiếng Anh.
+3.10 :: Dành cho bạn muốn tự viết loss và cần một thứ tự đọc.
+3.12 :: Dành cho bạn đang nối teacher vào một hệ thống thật và cần biết phải lưu gì ở mỗi khâu.

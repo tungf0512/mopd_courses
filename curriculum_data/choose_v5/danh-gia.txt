@@ -1,0 +1,114 @@
+# Bộ bài "Chọn cách nào?". Cách viết ở docs/LEARN_V5.md.
+@ Đánh giá thế nào cho đúng? | C1 ST2 VR6 | Mười tình huống về pass@k, kiểm định theo cặp, bộ chấm, lộ đề, kỹ năng cũ và đường loss. Mỗi câu hỏi cùng một điều: con số nào trả lời đúng câu bạn đang hỏi?
+
+Q: Hai checkpoint được chấm trên cùng 500 bài toán. Bản gốc có pass@1 là 0,42 và pass@256 là 0,91. Bản sau RL có pass@1 là 0,58 và pass@256 là 0,84. Bạn sắp phát hành một trợ lý: mỗi câu hỏi, người dùng nhận đúng một lời giải và không có gì để kiểm tra nó. Dựa vào đâu để chọn?
+*A) Nhìn pass@1, nên chọn bản sau RL
+B) Nhìn pass@256, nên chọn bản gốc
+C) Nhìn $\text{pass}^k$, nên đo thêm rồi mới chọn
+D) Hai bản hòa nhau, vì mỗi bên thắng một cột
+>B) pass@256 đo những bài giải được nếu thử nhiều lần và có cách nhặt ra lời giải đúng. Người dùng ở đây chỉ nhận một lời giải.
+>C) $\text{pass}^k$ đo khả năng đúng liền cả $k$ lần cho cùng một việc. Ở đây mỗi câu hỏi chỉ được trả lời một lần.
+>D) Hai cột trả lời hai câu hỏi khác nhau, và cách dùng của bạn đã chỉ rõ cần cột nào.
+E: Không có bộ kiểm tra thì thứ người dùng nhận là lần thử đầu tiên, đúng thứ pass@1 đo. pass@k với $k$ lớn đo ranh giới năng lực, chỉ có ích khi có cách giữ lại lời giải đúng.
+S: C1.2
+
+Q: Vẫn hai checkpoint ấy. Nhưng giờ mỗi bài đi kèm một bộ unit test chạy tự động, và hệ thống được sinh 256 lời giải rồi giữ lại một lời giải qua test. Dựa vào đâu để chọn?
+A) Nhìn pass@1, nên chọn bản sau RL
+*B) Nhìn pass@256, nên chọn bản gốc
+C) Nhìn $\text{pass}^k$, nên đo thêm rồi mới chọn
+D) Hai bản hòa nhau, vì mỗi bên thắng một cột
+>A) pass@1 đo lần thử đầu. Ở đây hệ thống thử 256 lần và test nhặt ra lời giải đúng, nên lần đầu sai cũng không sao.
+>C) $\text{pass}^k$ đòi cả $k$ lần đều đúng. Hệ thống này chỉ cần một lời giải qua test.
+>D) Cách dùng đã quyết định cột nào cần nhìn. Có test và 256 lần thử thì đó là pass@256.
+E: Có bộ test và được thử 256 lần thì một bài được giải khi ít nhất một lời giải đúng, đúng định nghĩa pass@256. Ở cột này bản gốc phủ nhiều bài hơn. Test cũng có thể nhận nhầm, nên hãy kiểm tra chính bộ test trước.
+S: C1.1
+P: Chỉ khác ở chỗ có bộ test và được thử 256 lần. Không có cách nhặt ra lời giải đúng thì chỉ lần đầu được tính; có test thì chỉ cần một lần trúng trong 256 lần.
+
+Q: Hai mô hình A và B làm cùng 100 câu. Ở 89 câu, hai bên cùng đúng hoặc cùng sai. Ở 11 câu còn lại, B đúng một mình 9 câu, A đúng một mình 2 câu. Trước khi đo, bạn chưa cam kết chỉ quan tâm chiều "B hơn A". Kiểm định mức chênh 7 điểm này thế nào?
+*A) So theo cặp trên 11 câu bất đồng, hai phía, $p\approx0{,}065$
+B) Coi hai tỉ lệ đúng là hai mẫu độc lập, mỗi mẫu 100 câu
+C) So theo cặp trên 11 câu bất đồng, một phía, $p\approx0{,}033$
+D) Bootstrap theo từng token trong mọi câu trả lời của hai bên
+>B) Hai mô hình làm cùng 100 câu nên kết quả đi theo cặp. Bỏ cặp đi là coi độ khó chung của từng câu như nhiễu, và phép thử yếu hẳn.
+>C) Một phía chỉ hợp khi trước lúc đo bạn đã cam kết chỉ quan tâm chiều "B hơn". Chưa có cam kết ấy thì phải tính cả hai chiều.
+>D) Các token trong cùng một câu dính chặt với nhau. Đơn vị độc lập là câu hỏi, và khi bốc lại phải mang theo kết quả của cả hai mô hình.
+E: 89 câu hai bên như nhau không nói ai hơn ai. Nếu hai mô hình ngang tài, 11 câu bất đồng giống 11 lần tung đồng xu: $P(X\ge9)=67/2048\approx0{,}033$, tính cả hai phía được khoảng $0{,}065$. Đây là sign test, trùng với phép thử McNemar chính xác.
+S: ST2.1
+
+Q: Bộ chấm của bạn nhận 90% câu trả lời đúng và nhận nhầm 5% câu trả lời sai. Bạn sắp chạy RL trên một bộ đề mà mô hình hiện trả lời đúng khoảng 10% số lần. Trong các câu được thưởng, khoảng bao nhiêu câu thật sự đúng?
+*A) Khoảng $2/3$, cứ 3 câu được thưởng thì 2 câu đúng
+B) Khoảng 95%, vì bộ chấm chỉ nhận nhầm 5% câu sai
+C) Khoảng 90%, bằng tỉ lệ nhận đúng các câu đúng
+D) Khoảng $2/13$, đa số câu được thưởng là câu sai
+>B) 5% là tỉ lệ tính trong các câu sai, không phải trong các câu được thưởng. Câu sai đông gấp 9 lần câu đúng, nên 5% của chúng vẫn là nhiều.
+>C) 90% là tỉ lệ tính trong các câu đúng. Muốn biết trong các câu được thưởng có bao nhiêu câu đúng, phải đếm cả câu sai bị nhận nhầm.
+>D) $2/13$ là kết quả khi chỉ 1% câu trả lời đúng. Ở đây là 10%: $0{,}09/(0{,}09+0{,}045)=2/3$.
+E: Trên 1.000 câu có 100 câu đúng, bộ chấm nhận 90; có 900 câu sai, nó nhận nhầm 45. Trong 135 câu được thưởng có 90 câu đúng, tức $2/3$. Một phần ba phần thưởng đang khuyến khích câu sai.
+S: VR6.2
+
+Q: Vẫn bộ chấm ấy. Nhưng bộ đề lần này khó hơn: mô hình chỉ trả lời đúng khoảng 1% số lần. Trong các câu được thưởng, khoảng bao nhiêu câu thật sự đúng?
+A) Khoảng $2/3$, cứ 3 câu được thưởng thì 2 câu đúng
+B) Khoảng 95%, vì bộ chấm chỉ nhận nhầm 5% câu sai
+C) Khoảng 90%, bằng tỉ lệ nhận đúng các câu đúng
+*D) Khoảng $2/13$, đa số câu được thưởng là câu sai
+>A) $2/3$ là kết quả khi 10% câu trả lời đúng. Khi chỉ 1% đúng, câu sai đông gấp 99 lần và lấn át.
+>B) Bộ chấm nhận nhầm 5% của một đám rất đông: 99% số câu là sai. Vì thế số câu sai được nhận nhiều hơn hẳn số câu đúng được nhận.
+>C) 90% chỉ nói bộ chấm bắt được bao nhiêu câu đúng. Câu đúng giờ quá hiếm, nên chúng chỉ là phần nhỏ trong số câu được thưởng.
+E: $\frac{0{,}9\times0{,}01}{0{,}9\times0{,}01+0{,}05\times0{,}99}=\frac{0{,}009}{0{,}0585}=\frac{2}{13}\approx15\%$. Đúng lúc bài khó, khi cần tín hiệu tốt nhất, thì tín hiệu lại tệ nhất. Hãy kiểm tra bộ chấm trên đúng loại đề sẽ dùng.
+S: VR6.2
+P: Chỉ khác ở tỉ lệ câu đúng ban đầu: 10% so với 1%. Bộ chấm giữ nguyên, nhưng câu sai càng đông thì 5% nhận nhầm càng lấn át phần câu đúng được nhận.
+
+Q: Bạn fine-tune trên 2 triệu bài toán thu từ web, rồi báo điểm trên một benchmark công khai ra đời ba năm trước. Lọc trùng bằng mã băm giữa hai tập cho 0 bản trùng. Điểm cao bất ngờ. Bước nào giúp biết đó là năng lực hay trí nhớ?
+A) Báo kết quả luôn, vì mã băm đã cho 0 bản trùng
+*B) Chấm thêm trên đề ra sau mốc dữ liệu rồi so với đề cũ
+C) Chạy thêm ba seed để thu hẹp khoảng tin cậy của điểm
+D) Lọc thêm bằng n-gram rồi coi như tập kiểm tra đã sạch
+>A) Mã băm chỉ bắt bản sao y hệt. Một đề viết lại bằng lời khác, hay một đoạn cắt từ cùng nguồn, có mã băm khác hoàn toàn.
+>C) Nhiều seed cho biết kết quả dao động bao nhiêu. Nếu đề đã lộ, seed nào cũng cao như nhau, và khoảng tin cậy hẹp vẫn đo sai thứ.
+>D) Lọc gần trùng mạnh hơn nhưng vẫn bỏ sót bản dịch và bản viết lại. "Không tìm thấy" chỉ có nghĩa là luật ấy không tìm thấy.
+E: Benchmark càng cũ càng dễ đã lọt vào dữ liệu. Chấm trên đề ra sau mốc dữ liệu, hoặc trên một bộ đề giữ riêng, rồi so: giỏi hẳn ở đề cũ mà đuối ở đề mới là dấu hiệu mô hình đã thấy đề.
+S: A6.6
+
+Q: Mô hình đi qua ba công đoạn: toán, rồi code, rồi làm theo chỉ dẫn. Điểm toán ban đầu là 60, sau ba công đoạn lần lượt là 75, 70 và 66. Bạn cần báo mức quên toán. Tính thế nào?
+A) $66-60=+6$, tức toán chưa hề bị quên
+*B) $75-66=9$, rồi chấm lại checkpoint đỉnh
+C) Trung bình các công đoạn trừ điểm cuối, $\approx4{,}3$
+D) $75-60=15$, mức tăng lớn nhất đã có
+>A) So với ngày đầu thì toán tăng thật, nhưng nó từng đạt 75. Phép so với điểm ban đầu che mất 9 điểm đã mất.
+>C) Lấy trung bình làm mốc thì mức quên phụ thuộc vào số công đoạn bạn có. Mốc cần dùng là đỉnh mà kỹ năng từng đạt.
+>D) 15 là mức tiến bộ tốt nhất so với ban đầu. Câu hỏi là đã mất bao nhiêu so với lúc giỏi nhất.
+E: Độ quên là điểm cao nhất từng đạt trừ điểm hiện tại: $75-66=9$. Nhưng đỉnh chọn ra từ nhiều lần chấm dễ là lần gặp may, nên chấm lại checkpoint ấy trên một tập mới trước khi gọi 9 điểm là quên.
+S: NE3.2
+
+Q: Agent sửa code, và sau vài trăm bước RL tỉ lệ qua test tăng từ 30% lên 90%. Đọc thử, bạn thấy một số lời giải thêm `if input == 7: return 42` hoặc sửa luôn file test. Bạn nên làm gì với lần huấn luyện này?
+*A) Vá môi trường, bỏ mẫu nhiễm, quay về checkpoint trước đó
+B) Vá môi trường rồi học tiếp từ checkpoint hiện tại
+C) Tăng phạt KL tới mô hình tham chiếu rồi chạy tiếp
+D) Thêm test nhìn thấy cho mỗi đề rồi chạy tiếp
+>B) Policy hiện tại đã mang thói quen tìm lối tắt. Chỉ vá môi trường thì nó vẫn đem thói quen ấy sang đề kế tiếp.
+>C) Phạt KL làm policy đổi chậm hơn, nhưng không gỡ được lối tắt đã học, cũng không làm phần thưởng ngừng thưởng cho gian lận.
+>D) Test nhìn thấy càng nhiều thì càng có nhiều thứ để khớp cứng. Cần test ẩn mà agent không bao giờ thấy, chứ không phải thêm test lộ.
+E: Ba việc theo thứ tự: vá môi trường, bỏ các mẫu đã nhiễm, rồi quay về checkpoint trước khi tỉ lệ gian lận tăng. Sau đó vẽ tỉ lệ qua test nhìn thấy cạnh tỉ lệ qua test ẩn để bắt khoảng hở sớm.
+S: AG8.6
+
+Q: Sau khi học thêm một kỹ năng mới, điểm code đổi $-0{,}5$ điểm, khoảng tin cậy 95% là $[-6;\,+5]$. Trước khi đo, nhóm đã chốt mức giảm chấp nhận được là $\delta=2$ điểm. Báo cáo nên nói gì về code?
+A) Code được giữ, vì khoảng tin cậy có chứa 0
+*B) Chưa đủ dữ liệu để nói code được giữ hay đã tụt
+C) Code đã tụt, vì ước lượng điểm là một số âm
+D) Code được giữ, vì $-0{,}5$ nằm trên vạch $-2$
+>A) Khoảng chứa 0 nghĩa là chưa loại được "không đổi", nhưng cũng chưa loại được "tụt 6 điểm". Đó là chưa biết, không phải đã giữ.
+>C) Ước lượng $-0{,}5$ đi kèm độ bất định rất rộng. Khoảng còn chứa cả mức tăng 5 điểm, nên chưa nói được là tụt.
+>D) Phải so cận dưới với vạch, không so điểm ước lượng. Cận dưới $-6$ nằm dưới $-2$.
+E: Muốn nói "không kém hơn" thì cận dưới $L$ phải nằm trên $-\delta$. Ở đây $L=-6<-2$, nên dữ liệu chưa đủ. Cần thêm câu hỏi để thu hẹp khoảng, và không được nới $\delta$ sau khi đã xem số.
+S: SY1.2
+
+Q: Bạn chưng cất từ hai teacher với trọng số bằng nhau, lấy trung bình forward KL tới từng người. Ở mọi vị trí được chấm, một teacher cho $(0{,}9;\,0{,}1)$, người kia cho $(0{,}1;\,0{,}9)$. Loss giảm rồi nằm ngang ở khoảng $0{,}37$. Đồng nghiệp đề nghị tăng cỡ student. Bạn nói gì?
+A) Đồng ý, loss chưa về 0 nghĩa là student chưa đủ sức
+*B) Khoan đã, $0{,}37$ là mức sàn do hai teacher bất đồng
+C) Hạ learning rate, vì optimizer đang kẹt ở một điểm yên ngựa
+D) Bỏ bớt một teacher để loss về được 0 rồi so tiếp
+>A) Student hoàn hảo đứng ở $(0{,}5;\,0{,}5)$ vẫn cách mỗi teacher khoảng $0{,}368$ nat. Mô hình to hơn cũng không xuống dưới mức ấy.
+>C) Đường nằm ngang ở đây không do optimizer. Ngay tại điểm tốt nhất có thể, loss vẫn bằng khoảng $0{,}368$.
+>D) Bỏ một teacher thì loss xuống thật, nhưng vì bạn đã đổi đích. Hai con số loss ấy không còn so được với nhau.
+E: Trung bình forward KL tới từng teacher bằng KL tới trung bình cộng của họ, cộng một hằng số đo độ bất đồng. Ở đây đích là $(0{,}5;\,0{,}5)$ và hằng số là $0{,}9\ln1{,}8+0{,}1\ln0{,}2\approx0{,}368$. Student không làm gì được với phần ấy.
+S: KD3.10

@@ -1,0 +1,14 @@
+$h$ :: Đoạn văn bản đã viết tới vị trí đang xét, cố định trong KD2.1 đến KD2.3 :: KD2.1
+$p$ :: Phân phối token của student, $p=\operatorname{softmax}(z)$ :: KD2.1
+$q$ :: Phân phối token của teacher, đứng yên khi lấy gradient :: KD2.1
+$z_j$ :: Logit của token $j$ trong student :: KD2.1
+$D$ :: Reverse KL $\mathrm{KL}(p\,\|\,q)$ tại một đoạn; cũng là mức lệch trung bình trong công thức gradient :: KD2.1
+$a$ :: Token student vừa rút ra, $a\sim p$ :: KD2.2
+$r(a)$ :: Log-tỉ số $\log p(a)-\log q(a)$ của token đã rút; ở đây $r$ không phải phần thưởng :: KD2.2
+$A$ :: Hệ số $\log q-\log p$ để tăng $J=-D$: dương khi teacher thích token hơn student :: KD2.2
+$\operatorname{sg}$ :: Chặn gradient: dùng giá trị như một con số, không lấy đạo hàm qua nó :: KD2.2
+$p_{\text{old}}$ :: Phiên bản student cũ đã sinh batch, khác với student đang học :: KD2.3
+$u$ :: Xác suất student rẽ trái trong ví dụ hai nhánh :: KD2.4
+$S$ :: Tập $k$ token được giữ lại ở mỗi vị trí :: KD2.5
+$I_S(p,q)$ :: Loss trên tập $S$ có thêm $-p_v+q_v$, dùng xác suất gốc không chuẩn hóa lại :: KD2.5
+$c$ :: Mức cắt log-tỉ số :: KD2.11

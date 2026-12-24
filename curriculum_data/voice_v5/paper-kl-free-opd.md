@@ -409,7 +409,7 @@ Q: $p=(0{,}6;0{,}3;0{,}1)$ là student, $q=(0{,}2;0{,}3;0{,}5)$ là teacher. Rew
 B) $(+1;0;-1)$
 C) $(-\ln3;0;\ln5)$
 D) $(0;0;0)$
-E: Teacher thấp hơn student ở A, bằng ở B, cao hơn ở C. Phương án C là log tỉ số còn nguyên độ lớn, tức reward của OPD thường.
+E: Teacher thấp hơn student ở A, bằng ở B, cao hơn ở C. Phương án ‹C› là log tỉ số còn nguyên độ lớn, tức reward của OPD thường.
 
 Q: Vẫn tiền tố ấy, giữ reward $(-1;0;+1)$ cố định. Hướng đẩy kỳ vọng lên ba logit là gì?
 A) $(-0{,}6;0;0{,}1)$

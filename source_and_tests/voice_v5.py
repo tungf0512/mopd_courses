@@ -119,14 +119,21 @@ def _items(text):
 def _questions(text):
     output = []
     for chunk in re.split(r'(?m)^Q:', text)[1:]:
-        question, *rest = re.split(r'(?m)^(?=[A-H]\)|\*[A-H]\)|E:)', chunk)
+        question, *rest = re.split(r'(?m)^(?=[A-H]\)|\*[A-H]\)|>[A-H]\)|E:|S:)', chunk)
+        # "S: 2.3" names the section to read again after a wrong answer.
+        section = [r[2:].strip() for r in rest if r.startswith('S:')]
+        # ">B) ..." answers the reader who picked the wrong option B.
+        why = {r[1]: inline(' '.join(r[3:].split())) for r in rest if r.startswith('>')}
+        rest = [r for r in rest if not r.startswith(('S:', '>'))]
         options = [(' '.join(r.split()).lstrip('*')) for r in rest if not r.startswith('E:')]
         answers = [i for i, r in enumerate(r for r in rest if not r.startswith('E:')) if r.startswith('*')]
         explain = [r[2:] for r in rest if r.startswith('E:')]
         if len(answers) != 1 or len(explain) != 1 or [o[0] for o in options] != list('ABCDEFGH'[:len(options)]):
             raise ValueError('Quiz item needs lettered options, one "*" answer and one "E:" line: ' + question[:60])
         output.append({'q': inline(' '.join(question.split())), 'opts': [inline(o[2:].strip()) for o in options],
-                       'a': answers[0], 'exp': inline(' '.join(explain[0].split()))})
+                       'a': answers[0], 'exp': inline(' '.join(explain[0].split())),
+                       **({'why': [why.get(letter, '') for letter in 'ABCDEFGH'[:len(options)]]} if why else {}),
+                       **({'sec': section[0]} if section else {})})
     return output
 
 
@@ -359,6 +366,17 @@ WORDING = (
 )
 
 
+def swap_functions(html, source):
+    """Put each function of `source` in place of the page function with the same name."""
+    for body in re.findall(r'(?m)^function \w+\(.*?(?:^\}|\}$)(?=\n(?:function|\Z)|\Z)', source, re.S):
+        name = re.match(r'function (\w+)\(', body)[1]
+        found = re.findall(r'(?m)^function ' + name + r'\((?:[^\n]*\}$|[^\n]*\n.*?^\}$)', html, re.S)
+        if len(found) != 1:
+            raise ValueError('Page function changed: ' + name)
+        html = html.replace(found[0], body, 1)
+    return html
+
+
 def math_runtime(html):
     """Swap the study-panel wording and keep math alive in Studio, preflight and dynamic panels."""
     html = _replace_once(
@@ -366,13 +384,7 @@ def math_runtime(html):
         "function lsClean(x){const d=document.createElement('div');d.innerHTML=String(x||'').replace(/<br>|<\\/p>/g,' ');return (d.textContent||'').replace(/\\$\\$/g,'$').replace(/\\s+/g,' ').trim();}\n"
         "// Shorten without cutting a formula or a word in half.\n"
         "function lsCut(x,n){if(x.length<=n)return x;let s=x.slice(0,n);if((s.match(/\\$/g)||[]).length%2)s=s.slice(0,s.lastIndexOf('$'));else s=s.slice(0,s.lastIndexOf(' '));return s.trim()+'…';}")
-    ui = (REPO_ROOT / 'source_and_tests/voice_ui_v5.js').read_text(encoding='utf-8')
-    for body in re.findall(r'(?m)^function \w+\(.*?(?:^\}|\}$)(?=\n(?:function|\Z)|\Z)', ui, re.S):
-        name = re.match(r'function (\w+)\(', body)[1]
-        found = re.findall(r'(?m)^function ' + name + r'\((?:[^\n]*\}$|[^\n]*\n.*?^\}$)', html, re.S)
-        if len(found) != 1:
-            raise ValueError('Voice anchor changed: ' + name)
-        html = html.replace(found[0], body, 1)
+    html = swap_functions(html, (REPO_ROOT / 'source_and_tests/voice_ui_v5.js').read_text(encoding='utf-8'))
     # Older drag-and-see widgets: exact text swaps inside their own code region.
     start, end = html.index('const VIZ_META = {'), html.index('function updateDoneBanner(){')
     region = html[start:end]

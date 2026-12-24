@@ -228,45 +228,69 @@ Cuối cùng, khi so hai checkpoint, giữ cùng cách giải mã, thời gian c
 
 [[49 quiz]]
 .qs
-Q: Vì sao tính pass@k bằng $1-(1-c/n)^k$ lại cho kết quả lệch?
-A) Vì phép tính này làm tròn số
-*B) Vì hàm $1-(1-x)^k$ lõm, nên dao động của $c/n$ kéo trung bình xuống thấp hơn giá trị thật
-C) Vì $c$ luôn bằng 0 với bài khó
-D) Vì các câu trả lời quá dài
-E: Đây là bất đẳng thức Jensen. Công thức đếm tổ hợp của Chen và cộng sự không bị lệch như vậy.
+Q: Một bài có xác suất đúng thật là $p$, và tỉ lệ $c/n$ dao động quanh $p$ qua các lần sinh. Lấy trung bình của $1-(1-c/n)^8$, ta được gì so với pass@8 thật?
+A) Cao hơn, vì có lúc $c/n$ lớn hơn $p$
+*B) Thấp hơn, vì hàm $1-(1-x)^8$ lõm
+C) Bằng nhau, vì trung bình của $c/n$ là $p$
+D) Thấp hơn, vì trung bình của $c/n$ nhỏ hơn $p$
+>A) Cũng có lúc $c/n$ nhỏ hơn $p$, và phần mất lúc ấy lớn hơn phần được. Cộng hai phía lại, trung bình bị kéo xuống.
+>C) Trung bình của $c/n$ bằng $p$ thì đúng. Nhưng ta lấy trung bình sau khi đi qua một hàm cong, và lúc đó hai vế không còn bằng nhau.
+>D) Chiều lệch đúng, lý do thì chưa. Trung bình của $c/n$ đúng bằng $p$; chỗ làm lệch là độ cong của $1-(1-x)^8$.
+E: Trên một đường cong xuống, phần mất khi $c/n$ thấp lớn hơn phần được khi $c/n$ cao, đó là bất đẳng thức Jensen. Bản thân $c/n$ vẫn đúng về trung bình; lệch là do đưa nó qua một hàm cong. Với $p=0{,}1$ và $n=16$, giá trị thật là $0{,}570$ mà cắm thẳng chỉ cho khoảng $0{,}49$.
+S: C1.5
 
-Q: Boundary-aware curriculum RL làm gì để đẩy ranh giới năng lực ra xa?
-A) Chạy RL lâu hơn trên cùng bộ đề
-*B) Dùng pass@k tìm ranh giới, để teacher dẫn ở những bài quanh đó, rồi củng cố bằng RL
-C) Tăng nhiệt độ lấy mẫu để gặp nhiều lời giải lạ
-D) Bỏ bớt những bài quá khó cho dữ liệu sạch hơn
-E: Ở vùng gần như không có thành công, RL không có gì để thưởng. Teacher đưa vào những lời giải đầu tiên, RL biến chúng thành thói quen ổn định.
+Q: Với một nhóm bài, mô hình thử 256 lần vẫn gần như không ra. Boundary-aware curriculum RL làm gì với nhóm này?
+A) Bỏ ra khỏi dữ liệu, vì không có phần thưởng để học
+*B) Để teacher dẫn qua trước, rồi củng cố bằng RL
+C) Chạy RL lâu hơn trên nhóm ấy tới khi có lần trúng
+D) Tăng nhiệt độ lấy mẫu để mô hình tự gặp lời giải
+>A) Bỏ nhóm này là bỏ đúng chỗ cần học nhất. Phương pháp đo pass@k để tìm ra chúng rồi nhờ teacher, chứ không để loại.
+>C) Không có lần đúng nào thì phần thưởng toàn số 0. RL chạy thêm bao lâu cũng gần như không có gì để khuyến khích.
+>D) Nhiệt độ cao làm câu trả lời đa dạng hơn, nhưng xác suất đúng vẫn gần 0. Phương pháp này lấy lời giải đầu tiên từ teacher.
+E: Ở vùng gần như không có thành công, RL không có gì để thưởng, nên chạy lâu hơn cũng khó nhúc nhích. Teacher đưa vào những lời giải đầu tiên, rồi RL biến chúng thành thói quen ổn định. pass@k được dùng để tìm ra vùng ấy nằm ở đâu.
+S: C1.7
 
-Q: Theo bài báo của Yue và cộng sự, khi $k$ lớn thì điều gì xảy ra?
-A) Mô hình sau RLVR bỏ xa mô hình gốc
-*B) Mô hình gốc thường đuổi kịp rồi vượt mô hình sau RLVR
-C) Mô hình sau RLVR thua ở mọi $k$, kể cả $k=1$
-D) Hai mô hình luôn bằng nhau
-E: Ở $k$ nhỏ mô hình sau RLVR vẫn thắng. Ở $k$ lớn thứ tự đảo lại trên các benchmark và họ mô hình họ thử, và tập bài giải được thường hẹp đi khi huấn luyện lâu. Đây là quan sát với $k$ hữu hạn.
+Q: Yue và cộng sự vẽ pass@k của mô hình gốc và mô hình sau RLVR khi $k$ tăng từ 1 tới hàng trăm. Họ thấy gì?
+A) Sau RLVR dẫn ở mọi $k$, và khoảng cách rộng dần
+*B) Sau RLVR dẫn ở $k$ nhỏ, mô hình gốc vượt ở $k$ lớn
+C) Mô hình gốc dẫn ở $k$ nhỏ, sau RLVR vượt ở $k$ lớn
+D) Mô hình gốc dẫn ở mọi $k$, kể cả khi $k=1$
+>A) Đây là hình ta chờ đợi nếu RLVR mở rộng năng lực. Số đo lại cho hai đường cắt nhau khi $k$ lên tới hàng chục, hàng trăm.
+>C) Bạn đã đổi chỗ hai mô hình. RL dồn xác suất vào cách giải hay trúng, nên lợi thế của nó hiện ra ngay ở lần thử đầu.
+>D) Ở $k=1$ mô hình sau RLVR thắng rõ, đó là phần cải thiện mà người dùng thấy hằng ngày. Mô hình gốc chỉ vượt khi được thử nhiều.
+E: RLVR giúp trúng sớm hơn, nên nó thắng ở $k$ nhỏ. Khi được thử nhiều, mô hình gốc vẫn thỉnh thoảng chạm tới những lời giải hiếm và vượt lên. Đây là quan sát với $k$ hữu hạn, trên các benchmark và họ mô hình họ thử.
+S: C1.2
 
-Q: Trong các thí nghiệm ấy, distillation và RLVR khác nhau ở điểm nào?
-A) Mọi teacher đều mở rộng được năng lực của student
-*B) Có phép đo cho thấy distillation vẫn tăng ở $k$ lớn, còn RLVR chủ yếu tăng ở $k$ nhỏ
-C) Lời giải nào chưa từng xuất hiện thì có xác suất bằng 0
-D) Hai cách luôn cho cùng một đường cong
-E: Ví dụ là DeepSeek-R1-Distill-Qwen-7B, cao hơn mô hình gốc ở mọi $k$ được trình bày. Kết quả gắn với mô hình, verifier và ngân sách ấy, chưa phải quy luật cho mọi teacher.
+Q: Cũng so với mô hình gốc bằng pass@k, bản DeepSeek-R1-Distill-Qwen-7B trong Figure 6 khác các mô hình sau RLVR ở điểm nào?
+A) Bản distill chỉ dẫn ở $k$ nhỏ, còn RLVR dẫn ở mọi $k$ được đo
+*B) Bản distill dẫn ở mọi $k$ được đo, còn RLVR chỉ dẫn ở $k$ nhỏ
+C) Bản distill chỉ dẫn ở $k$ lớn, còn RLVR chỉ dẫn ở $k$ nhỏ
+D) Bản distill thua ở mọi $k$ được đo, còn RLVR dẫn ở $k$ nhỏ
+>A) Hai vế bị đổi chỗ cho nhau. Đường cắt nhau là của RLVR, còn đường của bản distill nằm trên ở mọi $k$ được đo.
+>C) Vế về RLVR thì đúng. Bản distill không đợi tới $k$ lớn mới dẫn, nó đã cao hơn mô hình gốc ngay từ $k$ nhỏ.
+>D) Bản distill học từ lời giải của teacher mạnh hơn nên độ phủ tăng. Trong Figure 6, đường của nó nằm trên mô hình gốc.
+E: Teacher mạnh hơn có thể đưa vào những cách giải mà mô hình gốc hiếm khi viết ra, nên lợi thế còn nguyên ở $k$ lớn. Kết quả gắn với mô hình, verifier và ngân sách ấy, chưa phải quy luật cho mọi teacher.
+S: C1.3
 
-Q: "Hiệu quả lấy mẫu" và "ranh giới năng lực" khác nhau thế nào?
-A) Hai tên gọi của cùng một thứ
-*B) Cái đầu hỏi trúng sớm tới đâu (pass@1), cái sau hỏi thử nhiều thì có ra không (pass@k, $k$ lớn)
-C) Cả hai đều đo bằng pass@1, trên hai bộ đề
-D) Cái đầu đo tốc độ GPU, cái sau đo bộ nhớ
-E: Tách hai thứ này ra thì mới đọc được kết quả của bài báo: RLVR nâng cái đầu, và trong các phép đo của họ không nâng cái sau.
+Q: Sau RL, pass@1 tăng từ $0{,}24$ lên $0{,}42$, còn pass@256 giảm từ $0{,}80$ xuống $0{,}65$. Đọc hai con số này thế nào cho đúng?
+A) Hiệu quả lấy mẫu giảm, ranh giới năng lực rộng ra
+*B) Hiệu quả lấy mẫu tăng, ranh giới năng lực hẹp lại
+C) Cả hai cùng tăng, vì pass@1 mới là thước đo chính
+D) Cả hai cùng giảm, vì pass@256 đáng tin hơn pass@1
+>A) Hai tên gọi bị đảo. pass@1 đo khả năng trúng sớm, và nó tăng; pass@256 mới dò ranh giới, và nó giảm.
+>C) pass@256 giảm từ $0{,}80$ xuống $0{,}65$, nên không thể nói cả hai cùng tăng. pass@1 không đại diện được cho nó.
+>D) Lần thử đầu tiên đúng nhiều hơn hẳn, từ $0{,}24$ lên $0{,}42$. Không con số nào đáng tin hơn con số kia, chúng trả lời hai câu hỏi.
+E: pass@1 hỏi mô hình trúng sớm tới đâu, còn pass@k với $k$ lớn hỏi thử nhiều thì có ra không. Hai câu hỏi khác nhau nên hai con số có thể đi ngược chiều. Gộp chúng thành một chữ "giỏi hơn" là mất phần đáng xem nhất.
+S: C1.2
 
-Q: Bạn sinh 16 câu cho mỗi bài và muốn báo pass@8. Vì sao nên dùng công thức tổ hợp?
-A) Vì nó chạy nhanh hơn nhiều
-*B) Vì khi $n$ hữu hạn nó vẫn đúng về trung bình, còn $1-(1-c/n)^k$ thì lệch
-C) Vì nó luôn cho điểm cao hơn, dễ thuyết phục
-D) Vì nó không cần biết câu nào đúng
-E: Với $p=0{,}1$, giá trị thật là $0{,}570$; công thức tổ hợp $1-\binom{n-c}{k}/\binom{n}{k}$ cho trung bình $0{,}569$, cắm thẳng cho $0{,}490$.
+Q: Bạn sinh 10 câu cho một bài và thấy 2 câu đúng. Ước lượng không thiên lệch của pass@5 là khoảng bao nhiêu?
+A) $0{,}672$
+*B) $0{,}778$
+C) $0{,}222$
+D) $0{,}556$
+>A) Bạn cắm thẳng tỉ lệ $0{,}2$ vào $1-(1-x)^5$. Cách này coi như bốc có trả lại, nên ra số thấp hơn ước lượng không thiên lệch.
+>C) $0{,}222$ là khả năng trượt cả năm câu. Còn một bước nữa: lấy $1$ trừ đi nó.
+>D) Bạn mới đếm các cách bốc trúng đúng một câu đúng. Bốc trúng cả hai câu cũng tính là có ít nhất một.
+E: Khả năng bốc trượt cả năm câu là $\binom{8}{5}/\binom{10}{5}=56/252\approx0{,}222$, nên pass@5 là $1-0{,}222=0{,}778$. Ra $0{,}672$ là cắm thẳng $1-(1-0{,}2)^5$. Ra $0{,}556$ là chỉ đếm trường hợp trúng đúng một câu, bỏ quên trường hợp trúng cả hai.
+S: C1.1
 [[/]]

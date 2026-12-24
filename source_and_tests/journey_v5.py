@@ -16,19 +16,27 @@ MARKER = '/* Journey · playgrounds, guess-first scenes, links between lessons *
 FIELDS = {'from', 'to', 'role', 'start', 'recall', 'end'}
 
 
-def order():
-    """`codes | chapter name` per line: the menu order as [[ids], name or ''] runs."""
+def order(parts=False):
+    """`codes | chapter name` per line: the menu order as [[ids], name or ''] runs.
+
+    `@ name | sentence` opens a part of the menu; `parts=True` returns [name, sentence, [ids]] instead.
+    """
     codes = {}
     for path in (REPO_ROOT / 'curriculum_data/voice_v5').glob('*.md'):
         lesson, code = [part.strip() for part in path.read_text(encoding='utf-8').split('\n', 1)[0].removeprefix('@lesson ').split('|')[:2]]
         codes[code] = lesson
-    runs, seen = [], []
+    runs, seen, sections = [], [], []
     for number, line in enumerate((DATA_DIR / 'order.txt').read_text(encoding='utf-8').splitlines(), 1):
         if not line.strip() or line.startswith('#'):
             continue
         if line.count('|') != 1:
             raise ValueError(f'order.txt:{number}: need "codes | chapter name"')
         wanted, group = [part.strip() for part in line.split('|')]
+        if wanted.startswith('@'):
+            sections.append([wanted[1:].strip(), group, []])
+            continue
+        if not sections:
+            raise ValueError(f'order.txt:{number}: open a part with "@ name | sentence" first')
         run = []
         for word in wanted.split():
             span = re.fullmatch(r'([A-Z]+)(\d+)-\1(\d+)', word)
@@ -37,11 +45,12 @@ def order():
         if not run or unknown:
             raise ValueError(f'order.txt:{number}: unknown lesson ' + ', '.join(unknown))
         seen += run
+        sections[-1][2] += [codes[code] for code in run]
         runs.append([[codes[code] for code in run], group])
     wrong = sorted({code for code in seen if seen.count(code) > 1} | (set(codes) - set(seen)))
     if wrong:
         raise ValueError('order.txt: every lesson needs exactly one place: ' + ', '.join(wrong))
-    return runs
+    return sections if parts else runs
 
 
 def _files(folder):
@@ -105,7 +114,8 @@ def journey_html(html):
     lessons, chapters = bridges()
     data = json.dumps({'plays': playgrounds(), 'bridges': lessons, 'chapters': chapters},
                       ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    code = ['const MENU_ORDER_V5 = ' + json.dumps(order(), ensure_ascii=False, separators=(',', ':')) + ';', (SOURCE_DIR / 'menu_v5.js').read_text(encoding='utf-8')]
+    code = ['const MENU_ORDER_V5 = ' + json.dumps(order(), ensure_ascii=False, separators=(',', ':')) + ';',
+            'const MENU_PARTS_V5 = ' + json.dumps(order(parts=True), ensure_ascii=False, separators=(',', ':')) + ';', (SOURCE_DIR / 'menu_v5.js').read_text(encoding='utf-8')]
     code += [(SOURCE_DIR / 'stage_v5.js').read_text(encoding='utf-8')]
     code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('anim_play_v5')]
     code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('playgrounds_v5')]
@@ -117,5 +127,5 @@ def journey_html(html):
     html = _replace_once(html, '  bindAnimV5(c);', '  bindAnimV5(c);\n  bindPlayV5(c);\n  bindJourneyV5(c, l);')
     # The tool map waits until the lesson is over, so the lead-in runs straight into the text.
     html = _replace_once(html, "  h+=l.blocks.filter(b=>b.t==='frameworkmap').map(blockHTML).join('');", '  h+=journeyStartHTML(l);')
-    html = _replace_once(html, '  h+=animV5Jump(l);\n  h+=courseLabJumpHTML(l);', '  h+=journeyKitHTML(l);')
+    html = _replace_once(html, '  h+=animV5Jump(l);\n  h+=courseLabJumpHTML(l);\n', '')
     return _replace_once(html, '  // pager\n  h+=pagerHTML();', "  h+=l.blocks.filter(b=>b.t==='frameworkmap').map(blockHTML).join('');\n  h+=journeyEndHTML(l);\n  // pager\n  h+=pagerHTML();")

@@ -283,7 +283,7 @@ A) Entropy tăng dần trong khi reward đứng yên
 *B) Entropy rơi từ 1,1 xuống 0,34 nat, cùng lúc agent nộp khoảng 25 tài liệu mỗi lần
 C) Entropy giảm từ 1,1 xuống khoảng 0,8 rồi giữ nguyên
 D) Recall kiểm định giảm trong khi precision tăng
-E: Policy đã chốt một kiểu làm duy nhất là thấy gì lấy nấy, nên precision rơi từ 0,31 xuống 0,13. Phương án C là dáng lành mạnh của lần chạy chính.
+E: Policy đã chốt một kiểu làm duy nhất là thấy gì lấy nấy, nên precision rơi từ 0,31 xuống 0,13. Phương án ‹C› là dáng lành mạnh của lần chạy chính.
 
 Q: Vì sao tác giả thưởng cho trajectory recall mà không thưởng theo số lần tìm kiếm?
 A) Vì trajectory recall tính nhanh hơn trong lúc huấn luyện

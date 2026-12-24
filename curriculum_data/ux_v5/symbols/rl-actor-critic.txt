@@ -1,0 +1,11 @@
+$\pi_\theta$ :: Actor: policy chọn hành động, tham số $\theta$ :: R10.1
+$V_\phi$ :: Critic: đoán return trung bình từ một trạng thái nếu cứ chơi theo policy hiện tại :: R10.1
+$\hat A_t$ :: Advantage của bước $t$: hành động vừa rồi hơn hay kém mức thường bao nhiêu :: R10.1
+$\operatorname{sg}$ :: Chặn gradient: coi thứ bên trong như con số cho sẵn :: R10.1
+$\hat R_t$ :: Mục tiêu của critic, thường là $\hat A_t+V_{\text{old}}(s_t)$ :: R10.1
+$V_{\text{old}}$ :: Critic được chụp lại lúc thu dữ liệu, dùng để tính $\delta_t$ và $\hat A_t$ :: R10.1
+$\gamma$ :: Hệ số chiết khấu: reward càng xa càng nhẹ :: R10.1
+$\delta_t$ :: TD error, "bất ngờ" ở một bước: $r_t+\gamma V(s_{t+1})-V(s_t)$ :: R10.2
+$\lambda$ :: Hệ số của GAE: $0$ chỉ dùng $\delta_t$, $1$ cộng đủ các bất ngờ về sau :: R10.2
+$b_t$ :: Mask bootstrap: $0$ khi ván kết thúc thật, $1$ khi tương lai vẫn còn :: R10.2
+$c_t$ :: Mask truyền tiếp: $0$ khi hàng sau trong buffer không cùng đoạn chơi :: R10.2

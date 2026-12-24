@@ -148,7 +148,7 @@ A) Token biến thành một token ngẫu nhiên khác
 *B) Token biến thành [MASK] rồi ở lì trạng thái đó
 C) Token bị xóa hẳn khỏi chuỗi
 D) Token được nhân đôi
-E: Chuỗi bị nhiễu khi ấy gồm token sạch xen [MASK], nên đi ngược lại chính là điền chỗ trống như BERT. Phương án A là kiểu uniform.
+E: Chuỗi bị nhiễu khi ấy gồm token sạch xen [MASK], nên đi ngược lại chính là điền chỗ trống như BERT. Phương án ‹A› là kiểu uniform.
 
 Q: Quá trình ngược của masked diffusion làm gì?
 A) Che thêm token sau mỗi bước

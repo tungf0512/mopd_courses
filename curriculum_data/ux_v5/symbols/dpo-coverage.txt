@@ -1,0 +1,9 @@
+$m(A,B)$ :: Margin của cặp: $A$ được nâng hơn $B$ bao nhiêu so với tham chiếu, đã nhân $\beta$. Chỉ là một hiệu :: DP4.1
+$q$ :: Mô hình tham chiếu, đứng yên; $q_A$ là xác suất nó gán cho câu $A$ :: DP4.1
+$\pi_A$ :: Xác suất policy đang học gán cho câu $A$ :: DP4.1
+$\beta$ :: Hệ số nhân vào log-ratio; không tự giữ margin hữu hạn :: DP4.1
+$\pi_t$ :: Họ policy $[2t;\,t;\,1-3t]$: cùng loss với mọi $t$, khác hẳn độ hữu ích :: DP4.3
+$t$ :: Tham số của họ $\pi_t$, $0<t<\tfrac13$; dữ liệu không quyết định được nó :: DP4.3
+$\ell(A\succ B)$ :: Loss DPO của cặp $A$ thắng $B$, $\operatorname{softplus}(-m)$ :: DP4.3
+$q(y)>0$ :: Câu $y$ được phép sinh ra; khác với việc $y$ đã có nhãn :: DP4.5
+$\varepsilon$ :: Phần xác suất còn lại cho $B$ trong policy $[1-\varepsilon;\ \varepsilon]$ của ví dụ nhãn một chiều :: DP4.6

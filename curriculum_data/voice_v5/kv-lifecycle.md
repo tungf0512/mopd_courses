@@ -114,26 +114,42 @@ A) 4
 *B) 3
 C) 2
 D) 0
-E: Chỉ ba token của prompt đã đi qua mô hình. $y_0$ mới được chọn, chưa có key và value.
+>A) Bạn đã đếm cả $y_0$. Nó mới được chọn từ logit, chưa đi qua mô hình nên chưa có key và value.
+>C) Bạn đã lấy chỉ số của token cuối, là 2 khi đếm từ 0. Cả ba token $x_0,x_1,x_2$ đều đã có key và value.
+>D) Cache không chỉ dành cho token sinh ra. Prefill đã tạo key và value cho cả ba token của prompt.
+E: Chỉ ba token của prompt đã đi qua mô hình. $y_0$ mới được chọn, chưa có key và value, nên số token đã chọn và số token đã xử lý đang chênh nhau một.
+S: KV1.2
 
-Q: Tiếp theo bạn đưa $y_0$ vào ở vị trí 3. Logit vừa nhận được dự đoán token ở vị trí nào?
-A) 2
-B) 3
-*C) 4
-D) 0
-E: Logit tại một vị trí dự đoán token đứng ngay sau nó. $y_0$ ở vị trí 3, nên logit này nói về vị trí 4, và cache giờ dài 4.
+Q: Tiếp theo bạn đưa $y_0$ vào ở vị trí 3. Logit vừa nhận được dự đoán token ở vị trí nào, và cache giờ dài bao nhiêu?
+A) Vị trí 4, cache dài 3
+B) Vị trí 3, cache dài 4
+*C) Vị trí 4, cache dài 4
+D) Vị trí 5, cache dài 5
+>A) Lượt forward của $y_0$ đã nối key và value của nó vào cache, nên cache không còn dài 3.
+>B) Logit tại một vị trí dự đoán token đứng ngay sau nó. $y_0$ đã nằm ở vị trí 3, nên logit nói về vị trí 4.
+>D) Bạn đã đẩy $y_0$ lên vị trí 4. Prompt chiếm các vị trí 0, 1, 2, nên $y_0$ đứng ở 3 và cache có 4 token.
+E: Logit tại một vị trí dự đoán token đứng ngay sau nó. $y_0$ ở vị trí 3 nên logit này nói về vị trí 4. Lượt forward ấy cũng nối key và value của $y_0$ vào cache, nên cache giờ dài 4.
+S: KV1.2
 
-Q: Vì sao key và value cũ của decoder nhân quả không đổi khi nối thêm token?
-A) Vì chúng đã được ghi vào vùng nhớ chỉ đọc
-B) Vì mô hình không dùng thông tin vị trí
-C) Vì kiến trúc nào cũng có tính chất này
-*D) Vì trạng thái cũ chỉ phụ thuộc phần đầu câu, và phần đó cùng cách tính đều giữ nguyên
-E: Ở mỗi lớp, token cũ chỉ nhìn các token đứng trước nó, nên thêm token phía sau không ảnh hưởng gì. Attention hai chiều thì không có tính chất ấy.
+Q: Vì sao key và value cũ của decoder nhân quả vẫn đúng khi nối thêm token mới?
+A) Vì cache được ghi vào vùng nhớ chỉ đọc của GPU
+B) Vì mã hóa vị trí giữ cho key, value bất biến
+C) Vì attention nào cũng có tính chất này cả
+*D) Vì ở mọi lớp, token cũ không thấy token sau
+>A) Chỉ đọc chỉ ngăn ghi đè, không bảo đảm giá trị còn đúng. Câu hỏi là vì sao tính lại vẫn ra đúng số cũ.
+>B) Giữ nguyên vị trí chỉ là một điều kiện cần. Lý do chính là token cũ không nhìn thấy token mới, lặp lại qua từng lớp.
+>C) Attention hai chiều cho token cũ nhìn thấy token mới, nên trạng thái cũ đổi ngay từ lớp đầu.
+E: Ở lớp đầu, token cũ chỉ nhìn các token đứng trước nó nên đầu ra giữ nguyên; đầu ra ấy là đầu vào của lớp sau, và lập luận lặp lại tới lớp cuối. Điều này cần cùng trọng số, vị trí, mask và không có phép tính nào nhìn về tương lai. Attention hai chiều thì không có tính chất ấy.
+S: KV1.1
 
 Q: Vì sao khi sinh token mới, ta thường không cần giữ query cũ?
-*A) Token mới chỉ cần query của nó để đọc key và value cũ; các query cũ đã dùng xong
-B) Vì query không có tham số để học
-C) Vì query luôn bằng key
-D) Vì softmax đã loại query ra khỏi phép tính
-E: Query là bên đi hỏi. Token cũ đã hỏi và nhận kết quả từ các bước trước, còn token mới chỉ cần những thứ để đọc là key và value.
+*A) Query cũ đã hỏi xong, token mới dùng query riêng
+B) Query cũ được gộp sẵn vào value của chính nó
+C) Query chỉ cần lúc huấn luyện, lúc sinh thì không
+D) Query cũ đổi theo mỗi token mới nên phải tính lại
+>B) Value được tính bằng một phép chiếu riêng và không chứa query. Query, key, value là ba phép chiếu tách biệt.
+>C) Lúc sinh vẫn cần query, nhưng chỉ của token mới. Nó là thứ đi hỏi key và value của các token trước.
+>D) Query cũ không đổi khi thêm token, giống key và value cũ. Ta bỏ nó vì không ai cần nữa, không phải vì nó sai.
+E: Query là bên đi hỏi. Token cũ đã hỏi và nhận kết quả ở các bước trước, còn token mới chỉ cần key và value của mọi token để đọc. Query cũ vẫn đúng, chỉ là không còn ai dùng tới.
+S: KV1.3
 [[/]]

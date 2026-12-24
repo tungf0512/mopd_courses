@@ -1,0 +1,12 @@
+$f_X(x)$ :: Mật độ của $X$: độ cao của đường cong tại $x$, không phải xác suất nên có thể lớn hơn 1 :: PB3.1
+$F_X(t)$ :: Hàm phân phối tích lũy: xác suất để $X\le t$ :: PB3.1
+$f_{Y\mid X}(y\mid x)$ :: Mật độ của $Y$ khi biết $X=x$, bằng thương của hai mật độ :: PB3.2
+$g^{-1}(y)$ :: Điểm $x$ đã sinh ra $y$ khi đi ngược phép đổi biến $Y=g(X)$ :: PB3.3
+$J_{g^{-1}}$ :: Ma trận đạo hàm của phép đi ngược. Định thức của nó đo thể tích co giãn bao nhiêu :: PB3.4
+$\varepsilon$ :: Nhiễu Gaussian chuẩn dùng để tạo mẫu, không phải một số rất nhỏ :: PB3.4
+$\Sigma$ :: Ma trận hiệp phương sai mong muốn của mẫu :: PB3.4
+$L$ :: Ma trận thỏa $LL^\top=\Sigma$, biến nhiễu chuẩn thành mẫu. Ở đây không phải loss :: PB3.4
+$U$ :: Số ngẫu nhiên phân phối đều trên $(0,1)$ :: PB3.5
+$F^{-1}(u)$ :: Điểm đầu tiên mà CDF đạt tới $u$ :: PB3.5
+$\lambda$ :: Tốc độ của phân phối Exponential :: PB3.5
+$h(X)$ :: Entropy của biến liên tục: đổi theo đơn vị đo và có thể âm :: PB3.6

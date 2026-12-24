@@ -1,0 +1,8 @@
+$\sigma$ :: Độ lệch chuẩn của nhiễu đã cộng vào: lớn nghĩa là nhiều nhiễu :: DF3.1
+$x$ :: Điểm quan sát được, sau khi đã cộng nhiễu :: DF3.1
+$x_0$ :: Điểm gốc trước khi cộng nhiễu :: DF3.2
+$\mathbb E[x_0\mid x]$ :: Lời đoán tốt nhất cho điểm gốc khi chỉ thấy $x$ :: DF3.2
+$p_\sigma(x)$ :: Mật độ của dữ liệu sau khi cộng nhiễu mức $\sigma$ :: DF3.2
+$\nabla_x\log p_\sigma(x)$ :: Score: độ dốc của log mật độ tại $x$, chỉ về nơi nhiều dữ liệu hơn :: DF3.2
+$s_\theta(x,\sigma)$ :: Score mà mạng học được, bằng nhiễu dự đoán đổi dấu rồi chia cho $\sigma$ :: DF3.2
+$-\epsilon/\sigma$ :: Mục tiêu thay thế cho từng cặp: rất nhiễu, nhưng trung bình có điều kiện đúng bằng score :: DF3.3

@@ -59,7 +59,7 @@ Loss trung bình là một con số hơi trừu tượng, nên người ta hay l
 
 Học xong, mô hình trả về một dãy logit, tức điểm số thô cho từng token. Nhưng người dùng cần chữ. Cách đơn giản nhất là **greedy**: luôn lấy token điểm cao nhất, kèm một quy tắc cho trường hợp hòa. Cách thứ hai là **sampling**: coi dãy xác suất như một con xúc xắc lệch rồi gieo.
 
-Con xúc xắc ấy chỉnh được. Temperature chia mọi logit cho một số $\tau>0$ để phân phối nhọn hơn hoặc phẳng hơn. Top-k và top-p thì cắt bỏ một phần token rồi chia lại xác suất cho phần còn lại.
+Con xúc xắc ấy chỉnh được. Temperature chia mọi logit cho một số $t>0$ để phân phối nhọn hơn hoặc phẳng hơn (chữ $t$ ở mục này là nhiệt độ, không phải vị trí). Top-k và top-p thì cắt bỏ một phần token rồi chia lại xác suất cho phần còn lại.
 
 Greedy hay bị hiểu lầm theo hai hướng. Nó chọn token tốt nhất ở *từng bước*, nên chưa chắc cho ra cả câu có xác suất cao nhất. Và nó cũng không phải lúc nào cũng làm văn bản lặp lại. Vì vậy khi báo cáo một cách sinh, hãy ghi đủ tên thuật toán, thứ tự các phép biến đổi và quy tắc dừng. Các bài SD1–SD4 sẽ suy lại từng điểm này.
 
@@ -254,52 +254,80 @@ Loss trên tập dữ liệu mới giảm là chuyện dễ thấy. Nó chưa ch
 
 [[51 quiz]]
 .qs
-Q: Exposure bias là gì?
-A) Mô hình đã vô tình thấy dữ liệu test
-*B) Khoảng lệch giữa phần đầu câu lấy từ dữ liệu khi học và phần đầu do chính mô hình viết khi dùng
-C) Mô hình viết một ngôn ngữ tốt hơn hẳn các ngôn ngữ khác
-D) Sai số tính toán do GPU
-E: Khi học, phần đầu câu luôn đến từ dữ liệu. Khi dùng, một lỗi nhỏ sẽ nằm lại trong ngữ cảnh của mọi bước sau. Học on-policy làm khoảng lệch này nhỏ đi, dù không xóa hết lỗi hay chuyện quên.
+Q: Exposure bias là khoảng lệch giữa hai thứ nào?
+A) Dữ liệu lúc huấn luyện và dữ liệu trong bài kiểm tra
+*B) Phần đầu câu lấy từ dữ liệu và phần đầu mô hình tự viết
+C) Xác suất mô hình đưa ra và tần suất thật của từng token
+D) Phân phối gốc của mô hình và phân phối sau khi cắt top-p
+>A) Lệch giữa hai bộ dữ liệu xảy ra cả khi mô hình không tự viết chữ nào. Exposure bias nói về việc ai viết phần đầu câu.
+>C) Khoảng lệch ấy nói về độ hiệu chuẩn: mô hình bảo 70% thì có đúng 70% không. Ở đây ta so hai nguồn của phần đầu câu.
+>D) Cắt top-p đổi cách gieo ở một bước. Exposure bias vẫn còn dù bạn gieo từ phân phối gốc, vì phần đầu câu lúc này do mô hình viết.
+E: Khi học, phần đầu câu luôn đến từ dữ liệu. Khi dùng, một lỗi nhỏ sẽ nằm lại trong ngữ cảnh của mọi bước sau. Học on-policy làm khoảng lệch này nhỏ đi, dù không xóa hết lỗi hay chuyện quên. Dữ liệu kiểm tra khác dữ liệu huấn luyện cũng gây khó, nhưng đó là vấn đề khác.
+S: F8.3
 
-Q: Với greedy, điều kiện nào đủ để token ở một bước luôn cố định, xét theo định nghĩa thuật toán?
-A) Chỉ cần đặt temperature 0
-*B) Dãy logit và quy tắc khi hòa đều cố định
-C) Dùng cùng tên mô hình ở mọi lần gọi
-D) Đặt cùng giới hạn số token
-E: Greedy là một hàm của dãy logit và quy tắc khi hòa. Đổi batch hay phần mềm chạy có thể làm logit lệch đi chút ít, và khi đó token cũng có thể đổi.
+Q: Bạn sinh bằng greedy và muốn token ở một bước chắc chắn không đổi giữa hai lần chạy. Điều kiện nào là đủ?
+A) Cùng prompt và cùng temperature 0 ở cả hai lần
+*B) Cùng dãy logit và cùng quy tắc khi hòa điểm
+C) Cùng checkpoint và cùng seed ngẫu nhiên
+D) Cùng phần mềm chạy và cùng giới hạn số token
+>A) Đây đúng là tình huống ở đầu mục F8.8, và hai câu vẫn khác nhau. Cùng prompt nhưng khác batch hay kiểu số là logit có thể lệch nhau.
+>C) Greedy không gieo gì cả nên seed chẳng giúp được. Cùng checkpoint mà chạy trên kernel khác, logit vẫn có thể lệch chút ít.
+>D) Giới hạn token chỉ quyết định lúc dừng. Cùng phần mềm vẫn có thể ghép batch khác đi, và logit lệch theo.
+E: Greedy là một hàm của dãy logit và quy tắc khi hòa. Cùng prompt, cùng checkpoint chưa bảo đảm cùng logit: đổi cách ghép batch hay kiểu số có thể làm logit lệch chút ít, đủ để hai token sát điểm nhau đổi thứ tự. Seed cũng không khóa được nguồn khác biệt ấy.
+S: F8.8
 
-Q: Perplexity liên hệ với cross-entropy thế nào?
-A) PPL bằng cross-entropy
-*B) PPL bằng mũ của cross-entropy
-C) PPL bằng log của cross-entropy
-D) Hai đại lượng không liên quan
-E: Cross-entropy là trung bình của $-\log$ xác suất, nên lấy mũ sẽ đưa nó về thang dễ hình dung hơn. Chỉ nên so khi cùng tokenizer, dữ liệu, mặt nạ và cách lấy trung bình.
+Q: Cross-entropy trung bình là $1{,}5$ nat mỗi token. Perplexity xấp xỉ bao nhiêu?
+A) $0{,}41$
+*B) $4{,}48$
+C) $2{,}83$
+D) $2{,}16$
+>A) $0{,}41$ là $\ln 1{,}5$, tức là lấy log thêm lần nữa. Perplexity đi chiều ngược lại, và không bao giờ nhỏ hơn $1$.
+>C) Bạn lấy $2^{1{,}5}$, cách này dành cho loss tính bằng bit. Đề cho nat nên cơ số là $e$.
+>D) $1{,}5/\ln2$ đổi nat sang bit, ra bit mỗi token. Từ bit còn phải lấy $2$ mũ con số ấy mới tới perplexity.
+E: Perplexity là $e^{1{,}5}\approx4{,}48$. Lấy $2^{1{,}5}\approx2{,}83$ là nhầm nat với bit, còn $1{,}5/\ln2\approx2{,}16$ mới chỉ đổi sang bit mỗi token. Lấy log thay vì lấy mũ thì ra $0{,}41$, một điều vô lý vì perplexity không thể nhỏ hơn $1$.
+S: F8.1
 
-Q: Giữ nguyên dãy logit và tập token, đặt $0<t<1$. Phân phối thay đổi thế nào?
-A) Phẳng hơn, các token gần đều nhau
-*B) Nhọn hơn, dồn về token có xác suất cao
-C) Không đổi vì softmax tự chuẩn hóa
-D) Thứ tự các token bị đảo ngược
-E: Chia cho số nhỏ hơn 1 làm khoảng cách giữa các logit giãn ra, nên entropy không tăng. Câu trả lời có hay hơn không thì phải đánh giá riêng.
+Q: Dãy logit không bằng nhau hết. Giữ nguyên dãy ấy và tập token, đặt $0<t<1$. Phân phối thay đổi thế nào?
+A) Phẳng hơn, vì mọi logit đều bị thu nhỏ lại
+*B) Nhọn hơn, vì khoảng cách giữa các logit giãn ra
+C) Không đổi, vì softmax tự chuẩn hóa lại
+D) Nhọn hơn, vì các token yếu bị loại hẳn
+>A) Chia cho số nhỏ hơn $1$ là phóng to. Thử $t=0{,}5$: hai logit $2$ và $1$ thành $4$ và $2$, khoảng cách gấp đôi.
+>C) Softmax chuẩn hóa tổng về $1$ nhưng vẫn nhìn khoảng cách giữa các logit. Cộng cùng một số thì không đổi, nhân hay chia thì đổi.
+>D) Token yếu chỉ bị thu nhỏ xác suất, vẫn dương nên vẫn có thể được chọn. Loại hẳn là việc của top-k và top-p.
+E: Chia cho một số nhỏ hơn 1 làm khoảng cách giữa các logit lớn lên, nên xác suất dồn về token có logit cao. Không token nào bị loại hẳn: đó là việc của top-k và top-p. Câu trả lời có hay hơn không thì phải đánh giá riêng.
+S: F8.2
 
-Q: Top-p khác top-k cố định ở điểm nào?
-A) Luôn chạy nhanh hơn
-*B) Số token được giữ co giãn theo độ nhọn của phân phối
-C) Không cần tính softmax
-D) Thay thế được temperature
-E: Top-p lấy từ token mạnh nhất xuống cho tới khi tổng đạt ít nhất $p$, tính cả token làm tổng vượt ngưỡng. Phân phối nhọn thì giữ ít, phẳng thì giữ nhiều. Điều đó chưa có nghĩa là nó hơn mọi mức $k$.
+Q: Bốn token có xác suất $0{,}5$; $0{,}3$; $0{,}15$; $0{,}05$. Top-p với $p=0{,}9$ giữ lại mấy token?
+A) $1$ token
+*B) $3$ token
+C) $2$ token
+D) $4$ token
+>A) Giữ một token là kết quả của min-p với mức $0{,}9$, tức là so từng token với token mạnh nhất. Top-p cộng dồn, mà token đầu mới có $0{,}5$.
+>C) Hai token đầu cộng lại mới được $0{,}8$, chưa tới $0{,}9$. Token làm tổng vượt ngưỡng cũng được giữ.
+>D) Cộng tới token thứ ba đã được $0{,}95$, đủ ngưỡng thì dừng. Token cuối bị cắt.
+E: Lấy từ trên xuống: $0{,}5$, rồi $0{,}8$, rồi $0{,}95$. Token thứ ba làm tổng vượt ngưỡng và vẫn được giữ; dừng ở hai token thì tổng mới đạt $0{,}8$. Min-p thì khác: nó so từng token với token mạnh nhất, và với mức $0{,}9$ sẽ chỉ giữ token đầu. Phân phối nhọn hơn thì top-p giữ ít hơn, còn top-k luôn giữ cùng một số lượng.
+S: F8.2
 
 Q: Xác suất viết $x$ là $0{,}5$, và sau $x$ xác suất kết thúc là $0{,}5$. Giới hạn một token thì API trả về "x" với xác suất $0{,}5$. Còn chuỗi trọn vẹn $[x,\text{EOS}]$ có xác suất bao nhiêu?
 A) $0{,}5$
 B) $1$
 *C) $0{,}25$
-D) $0$
-E: Muốn có chuỗi trọn vẹn, mô hình phải viết $x$ rồi tự kết thúc: $0{,}5\times0{,}5=0{,}25$. Trả về "x" vì chạm giới hạn chỉ cần bước đầu xảy ra.
+D) $0{,}75$
+>A) $0{,}5$ mới là xác suất viết $x$. Chuỗi trọn vẹn còn đòi mô hình tự kết thúc sau đó, thêm một lần gieo nữa.
+>B) Bạn đã cộng $0{,}5$ với $0{,}5$. Hai việc phải cùng xảy ra nối tiếp nhau thì nhân.
+>D) $0{,}75$ là $0{,}5+0{,}25$: xác suất kết thúc ngay, cộng xác suất viết $x$ rồi kết thúc. Đề chỉ hỏi chuỗi thứ hai.
+E: Muốn có chuỗi trọn vẹn, mô hình phải viết $x$ rồi tự kết thúc: $0{,}5\times0{,}5=0{,}25$. Dừng ở $0{,}5$ là mới tính bước đầu, giống như khi bị giới hạn cắt ngang. Cộng hai xác suất thành $1$ là nhầm "và" với "hoặc".
+S: F8.13
 
 Q: Người ta hay nói teacher forcing cho mô hình đọc phần đầu câu "đúng". Chữ "đúng" ở đây nghĩa là gì?
 A) Phần đầu đã được bộ chấm xác nhận
-B) Phần đầu là lập luận đã được người duyệt
-C) Phần đầu là hành động tối ưu
-*D) Phần đầu có trong dữ liệu, kể cả khi nội dung của nó sai
-E: Teacher forcing chỉ quy định lấy phần đầu câu từ đâu. Dữ liệu có đoạn nhiễu hay lời giải sai thì mô hình vẫn đọc đúng đoạn ấy.
+B) Phần đầu do một mô hình teacher viết ra
+C) Phần đầu gồm các token xác suất cao nhất
+*D) Phần đầu lấy nguyên từ dữ liệu có sẵn
+>A) Không ai chấm phần đầu câu cả. Nếu dữ liệu có một lời giải sai, teacher forcing vẫn cho mô hình đọc nguyên lời giải ấy.
+>B) Trùng chữ "teacher" dễ gây nhầm. Ở distillation thì đó là một mô hình, còn ở đây chỉ có văn bản sẵn có trong dữ liệu.
+>C) Token xác suất cao nhất là thứ greedy sẽ chọn. Teacher forcing không hỏi mô hình thích gì, nó lấy chữ kế tiếp trong dữ liệu.
+E: Teacher forcing chỉ quy định lấy phần đầu câu từ đâu. Dữ liệu có đoạn nhiễu hay lời giải sai thì mô hình vẫn đọc đúng đoạn ấy. Chữ "teacher" trong tên cũng không nói tới một mô hình teacher như trong distillation.
+S: F8.14
 [[/]]

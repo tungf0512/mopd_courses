@@ -1,0 +1,14 @@
+$\widehat A_{i,t}$ :: Điểm của token $t$ trong câu $i$: log-xác suất của teacher trừ của student. Dương nghĩa là thầy muốn token ấy xuất hiện nhiều hơn :: 6.2
+$\tau(x)$ :: Quy tắc chọn teacher cho prompt $x$, thường dựa vào nhãn lĩnh vực :: 6.2
+$q_{\tau(x)}$ :: Teacher được chọn để chấm câu trả lời của prompt $x$ :: 6.2
+$p_{\bar\theta}$ :: Bản chụp của student, giữ cố định khi tính điểm :: 6.2
+$K$ :: Số teacher trong nhóm :: 6.2
+$\alpha$ :: Trọng số của reward khi cộng với phần bắt chước teacher. Bằng $0$ thì nghiệm là chính teacher :: 6.6
+$\pi_T$ :: Phân phối của teacher, giữ cố định :: 6.6
+$\pi^*$ :: Phân phối tốt nhất của bài toán: teacher được nghiêng về phía reward cao :: 6.6
+$\lambda$ :: Trọng số của phần bắt chước teacher khi cộng với gradient của reward :: 6.11
+$L_d$ :: Loss của riêng lĩnh vực $d$ :: 6.12
+$w_d$ :: Trọng số của lĩnh vực $d$ trong loss gộp :: 6.12
+$\rho_d$ :: Xác suất rút phải prompt của lĩnh vực $d$ :: 6.12
+$\lambda_d$ :: Hệ số bạn viết trong cấu hình cho lĩnh vực $d$. Trọng số thật là $\rho_d\lambda_d$ :: 6.12
+$q_0(A)$ :: Xác suất của A theo mốc đóng băng lúc đầu, bằng $0{,}8$ trong ví dụ đồng xu :: 6.14

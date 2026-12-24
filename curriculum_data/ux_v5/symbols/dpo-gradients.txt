@@ -1,0 +1,10 @@
+$a,\ b$ :: Log-xác suất mô hình đang học gán cho câu được chọn A và câu bị loại B :: DP2.1
+$a_q,\ b_q$ :: Log-xác suất mô hình tham chiếu gán cho A và B; đứng yên khi huấn luyện :: DP2.1
+$\delta$ :: So với tham chiếu, mô hình đã nâng A hơn B bao nhiêu: $(a-a_q)-(b-b_q)$ :: DP2.1
+$m$ :: Khoảng cách đã nhân $\beta$: $m=\beta\delta$. Bằng 0 khi mô hình trùng tham chiếu :: DP2.1
+$\ell$ :: Loss của một cặp, $\operatorname{softplus}(-m)$; bằng $\ln2$ khi $m=0$ :: DP2.1
+$c$ :: Hệ số đẩy $\beta\sigma(-m)$: cặp này nâng A, hạ B mạnh cỡ nào :: DP2.1
+$\sigma$ :: Hàm logistic; $\sigma(0)=1/2$ :: DP2.1
+$\beta$ :: Trong lời giải lý tưởng là giá của KL; trong gradient vừa nhân ngoài vừa nằm trong sigmoid :: DP2.4
+$\tau$ :: Độ nhiễu của người chấm trong cách viết $\sigma((r_A-r_B)/\tau)$ :: DP2.5
+$\lambda$ :: Hệ số của KL khi tách riêng khỏi độ nhiễu; khi đó $\beta=\lambda/\tau$ :: DP2.5

@@ -1,0 +1,8 @@
+$v(x,t)$ :: Bản chỉ dẫn: hạt đang ở $x$ vào lúc $t$ thì đi với vận tốc này; cũng viết $v_t(x)$ :: DF1.1
+$x_0$ :: Vị trí xuất phát của hạt, lấy từ nhiễu (trong DDPM thì $x_0$ lại là ảnh sạch) :: DF1.2
+$m(t)$ :: Trung bình của đám cát ở thời điểm $t$ :: DF1.2
+$s(t)$ :: Độ lệch chuẩn của đám cát ở thời điểm $t$; ở các bài sau, $s$ thường là score :: DF1.2
+$p_t(x)$ :: Mật độ của cả đám cát tại $x$ ở thời điểm $t$ :: DF1.3
+$\nabla\cdot v_t$ :: Độ phân kỳ: dương khi dòng tỏa ra, âm khi dòng dồn lại :: DF1.3
+$\frac{d}{dt}\log p_t(x_t)$ :: Tốc độ đổi của log mật độ khi ngồi trên một hạt, bằng âm độ phân kỳ :: DF1.3
+$p_t(x\mid x_1)$ :: Chỉ phần cát sẽ tới một đích $x_1$ cụ thể, khác với cả đám $p_t(x)$ :: DF1.6

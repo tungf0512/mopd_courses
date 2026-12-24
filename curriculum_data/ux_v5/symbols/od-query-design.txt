@@ -1,0 +1,9 @@
+$h$ :: Tiền tố student đã viết, gửi cho teacher để hỏi :: OD3.1
+$a$ :: Token teacher trả về cho tiền tố $h$; khác $a_i$ là xác suất được hỏi :: OD3.1
+$q(\cdot\mid h)$ :: Phân phối của teacher sau tiền tố $h$ :: OD3.1
+$p$ :: Phân phối của student, ví dụ $(0{,}5;\,0{,}25;\,0{,}25)$ :: OD3.2
+$q_1,\ q_2$ :: Hai teacher có cùng token đầu bảng $0{,}8$ nhưng chia phần đuôi khác nhau :: OD3.2
+$c_i$ :: Đóng góp của hàng $i$ vào loss hoặc một tọa độ gradient nếu được hỏi :: OD3.3
+$a_i$ :: Xác suất hàng $i$ được hỏi, quyết định trước khi biết teacher nói gì :: OD3.3
+$Z_i$ :: Bằng 1 nếu đồng xu cho hỏi hàng $i$, bằng 0 nếu không :: OD3.3
+$Z_ic_i/a_i$ :: Đóng góp sau khi chia cho xác suất được hỏi; trung bình đúng bằng $c_i$ :: OD3.3

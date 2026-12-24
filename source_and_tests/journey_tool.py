@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import sys
 
-from course_paths import REPO_ROOT, V5_HTML
+from course_paths import REPO_ROOT, V5_SINGLE
 from journey_v5 import DATA_DIR, _files, names as known_names, order
 
 OUT = REPO_ROOT / 'build/shots'
@@ -84,7 +84,7 @@ def known_plays():
 def page_html():
     """The built page already holds the scenes and styles; only the new files are injected live."""
     trial = REPO_ROOT / 'build/trial.html'
-    return trial if trial.exists() else V5_HTML
+    return trial if trial.exists() else V5_SINGLE
 
 
 def open_page(play, phone=False):

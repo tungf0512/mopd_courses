@@ -1,0 +1,3 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+S2.8 :: Dành cho bạn muốn tìm KV cache trong mã thật của nanochat.
+S2.9 :: Dành cho bạn vận hành engine đông request, có lúc phải tạm dừng rồi nối lại.

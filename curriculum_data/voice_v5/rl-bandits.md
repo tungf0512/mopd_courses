@@ -135,38 +135,58 @@ Hai cách trả lời hai câu hỏi khác nhau, nên khi báo cáo một con s�
 
 [[28 quiz]]
 .qs
-Q: Hai máy cùng trung bình quan sát, một máy kéo 4 lần, một máy kéo 100 lần. Khoản thưởng UCB của máy nào lớn hơn?
-*A) Máy kéo 4 lần
-B) Máy kéo 100 lần
-C) Bằng nhau, vì trung bình bằng nhau
-D) Không máy nào có, vì cả hai đã được thử
-E: Khoản thưởng tỉ lệ với $1/\sqrt{N}$. Càng ít lượt thì bằng chứng càng mỏng, và UCB càng lạc quan.
+Q: Hai máy cùng trung bình quan sát $0{,}5$. Một máy đã kéo 4 lần, máy kia 100 lần. Ở cùng một lượt $t$, khoản thưởng UCB của máy kéo 4 lần gấp mấy lần máy kia?
+*A) Gấp 5 lần
+B) Gấp 25 lần
+C) Bằng nhau
+D) Bằng một phần năm
+>B) 25 là tỉ số số lần kéo. Khoản thưởng tỉ lệ với $1/\sqrt{N_a}$, nên còn phải lấy căn: $\sqrt{25}=5$.
+>C) Khoản thưởng không nhìn trung bình. Nó chỉ đo bằng chứng còn mỏng tới đâu, qua $N_a$ và $t$.
+>D) Bạn đã đảo chiều. Máy ít được kéo mới có khoản thưởng lớn, vì $N_a$ nằm ở mẫu số.
+E: Khoản thưởng là $c\sqrt{\log t/N_a}$; cùng $t$ nên tỉ số là $\sqrt{100/4}=5$. Càng ít lượt thì bằng chứng càng mỏng, và UCB càng lạc quan về máy đó.
+S: R5.2
 
 Q: Niềm tin ban đầu là $\text{Beta}(1,1)$, sau đó thấy 3 thắng và 1 thua. Niềm tin mới là gì?
 A) $\text{Beta}(3,1)$
 *B) $\text{Beta}(4,2)$
-C) $\text{Beta}(1,1)$
-D) Một phân phối Gauss cố định
-E: Cộng số lần thắng vào tham số đầu, số lần thua vào tham số sau. Đáp án A quên mất phần niềm tin ban đầu.
+C) $\text{Beta}(2,4)$
+D) $\text{Beta}(0{,}75;\,0{,}25)$
+>A) Bạn quên niềm tin ban đầu. $\text{Beta}(1,1)$ đã có sẵn một và một, nên phải cộng thêm vào đó.
+>C) Bạn đã đảo hai tham số. Số lần thắng cộng vào tham số đầu, số lần thua cộng vào tham số sau.
+>D) $0{,}75$ là tỉ lệ thắng quan sát được, không phải tham số. Tham số của Beta là số đếm, cứ mỗi lượt lại cộng thêm.
+E: Cộng số lần thắng vào tham số đầu, số lần thua vào tham số sau: $\text{Beta}(1+3,\,1+1)=\text{Beta}(4,2)$, trung bình $2/3$. Quên niềm tin ban đầu thì ra $\text{Beta}(3,1)$.
+S: R5.3
 
 Q: Chạy một lần, UCB có regret thấp hơn Thompson. Vì sao chưa thể kết luận UCB tốt hơn?
-A) Vì bandit không có phần thưởng
-B) Vì hai thuật toán luôn cho kết quả bằng nhau
-*C) Vì kết quả còn tùy seed, số lượt và cách sinh phần thưởng
-D) Vì regret luôn âm
-E: Một lần chạy có thể chỉ là ăn may. Hãy chạy nhiều seed, với cùng số lượt và cùng bộ máy.
+A) Regret dùng xác suất thật nên không đo được
+B) Hai thuật toán có cùng chặn regret lý thuyết
+*C) Một seed chưa cho biết thứ hạng có đứng vững
+D) Thompson cần chạy lâu hơn mới vượt được UCB
+>A) Trong mô phỏng ta biết xác suất thật, nên regret tính được chính xác. Cái thiếu là số lần chạy, không phải cách tính.
+>B) Chặn lý thuyết nói về dáng tăng của regret, không quyết định lần chạy nào thắng. Nó không phải lý do để gạt kết quả đi.
+>D) Không có gì bảo đảm Thompson sẽ vượt lên khi chạy lâu. Muốn biết thì phải chạy nhiều seed với cùng số lượt.
+E: Một lần chạy có thể chỉ là ăn may. Hãy chạy nhiều seed, với cùng số lượt, cùng bộ máy và cùng thước đo chốt trước, rồi xem thứ hạng có đảo không.
+S: R5.4
 
 Q: Hai máy chênh nhau $\Delta$. Lượt khai thác nào cũng đúng, và với xác suất $\varepsilon$ thì chọn đều giữa hai máy. Regret trung bình mỗi lượt là bao nhiêu?
 *A) $\varepsilon\Delta/2$
 B) $\varepsilon\Delta$
 C) $0$
-D) $\Delta/\varepsilon$
-E: Chọn bừa vẫn trúng máy tốt một nửa số lần, nên xác suất chọn nhầm chỉ là $\varepsilon/2$. Mỗi lần nhầm mất $\Delta$.
+D) $(1-\varepsilon)\Delta$
+>B) Chọn bừa giữa hai máy vẫn trúng máy tốt một nửa số lần, nên xác suất nhầm chỉ là $\varepsilon/2$.
+>C) Khai thác đúng thì không mất gì, nhưng các lượt chọn bừa vẫn trúng máy kém. Phần mất ấy không giảm theo thời gian.
+>D) $1-\varepsilon$ là tỉ lệ lượt khai thác, và đề nói các lượt ấy luôn đúng. Mất mát chỉ đến từ lượt chọn bừa.
+E: Chọn bừa vẫn trúng máy tốt một nửa số lần, nên xác suất chọn nhầm là $\varepsilon/2$, mỗi lần mất $\Delta$. Con số này không giảm theo thời gian, nên tổng regret tăng thành đường thẳng.
+S: R5.6
 
 Q: "Cuối buổi chỉ đúng máy tốt nhất" và "tổng regret nhỏ nhất trong lúc chơi" có phải cùng một mục tiêu không?
-A) Có, máy tốt nhất thì regret nhỏ nhất
-*B) Không, muốn chỉ đúng máy có thể phải chịu tốn nhiều lượt hơn
-C) Có, nếu bộ máy không đổi
-D) Có, nếu dùng UCB
+A) Có, chỉ đúng máy tốt nhất thì regret cũng nhỏ
+*B) Không, chỉ đúng máy có thể cần tốn thêm lượt
+C) Có, miễn là tỉ lệ thắng của các máy không đổi
+D) Có, nếu chiến lược được dùng là UCB
+>A) Chỉ đúng máy ở cuối buổi không nói gì về những lượt đã tốn lúc tìm. Phân biệt hai máy sát nhau cần nhiều lượt thử máy kém.
+>C) Máy đứng yên hay đổi thì hai câu hỏi vẫn khác: một cái đếm điểm mất trong lúc chơi, một cái chỉ nhìn lời khuyên cuối.
+>D) Dùng UCB không biến hai mục tiêu thành một. Một chiến lược có thể đứng đầu ở thước này và đứng cuối ở thước kia.
 E: Phân biệt hai máy gần ngang nhau cần nhiều lượt thử, và những lượt ấy làm tăng regret. Vì vậy phải chọn thước đo trước khi xếp hạng.
+S: R5.6
 [[/]]

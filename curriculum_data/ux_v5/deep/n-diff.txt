@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+N4.2 :: Dành cho bạn thắc mắc vì sao cùng một mạng lại lấy mẫu được với ít bước hơn lúc huấn luyện.

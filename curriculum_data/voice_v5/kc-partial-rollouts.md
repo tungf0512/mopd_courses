@@ -53,7 +53,7 @@ Lấy trường hợp nhỏ nhất: hai đề P và Q, mỗi đề cần $K=2$ c
 
 Câu đầu tiên của P xong sớm nhất, đã có điểm, mà phải nằm chờ hai vòng. Sao không lấy điểm của nó làm trung bình nhóm rồi học luôn? Vì trung bình của một câu chính là điểm của câu ấy, nên hiệu số "điểm trừ trung bình" luôn bằng 0. [PG3](lesson:pg-group-statistics) đã phân tích kỹ chuyện nhóm chỉ có một phần tử.
 
-Bạn vẫn có thể thiết kế khác đi, chẳng hạn học từ tín hiệu của teacher trên từng mẫu (khi đó $G=1$ vẫn học được), hoặc dùng critic làm mốc so sánh. Chỉ cần nhớ đó đã là một thuật toán khác.
+Bạn vẫn có thể thiết kế khác đi, chẳng hạn học từ tín hiệu của teacher trên từng mẫu (khi đó $K=1$ vẫn học được), hoặc dùng critic làm mốc so sánh. Chỉ cần nhớ đó đã là một thuật toán khác.
 
 Cũng đừng vội coi câu xong sớm là câu dễ hay câu hay. Báo cáo nên kèm số câu còn trong hàng chờ và số câu không bao giờ xong do chạm giới hạn; thiếu hai số này, bạn chỉ đang nhìn những nhóm chạy nhanh.
 
@@ -153,42 +153,66 @@ Khi thử các giá trị $\lambda$, rất dễ hài lòng với một con số:
 Q: Mỗi đề cần $K=2$ câu. Hai câu của P xong ở vòng 1 và 3, hai câu của Q cùng xong ở vòng 2. Theo quy tắc đủ $K$ câu, mỗi đề được đem đi học ở vòng nào?
 A) P ở vòng 1, Q ở vòng 2
 *B) P ở vòng 3, Q ở vòng 2
-C) P ở vòng 1, Q ở vòng 3
-D) P ở vòng 2, Q ở vòng 3
-E: Nhóm phải đợi câu chậm nhất. Câu đầu của P xong sớm, nhưng trung bình của một câu không thay được thống kê của nhóm hai câu.
+C) Cả P và Q ở vòng 3
+D) Cả P và Q ở vòng 2
+>A) Bạn đã cho mỗi đề đi học ngay khi câu đầu tiên của nó xong. Lúc ấy nhóm P chỉ có một câu, và điểm trừ trung bình nhóm luôn bằng 0.
+>C) Bạn đang đợi cả batch như huấn luyện đồng bộ. Quy tắc xét từng đề, nên Q đủ hai câu ở vòng 2 là đi được ngay.
+>D) Đạt tỉ lệ $\lambda$ chỉ làm giai đoạn sinh tạm dừng. Câu thứ hai của P còn dở, nên P chưa được đem đi học.
+E: Mỗi đề phải đợi câu chậm nhất của chính nó: Q đủ ở vòng 2, P đủ ở vòng 3. Câu đầu của P xong sớm, nhưng một mình nó không làm được mốc so sánh, vì điểm trừ trung bình của nhóm một câu luôn bằng 0. Tỉ lệ $\lambda$ chỉ quyết định khi nào ngừng sinh.
+S: KC3.2
 
 Q: Một câu trả lời bị cắt thành hai đoạn $[2]$ và $[0,0,0]$. Trung bình gộp theo token và trung bình của hai trung bình đoạn lần lượt bằng bao nhiêu?
 A) $1$ và $0{,}5$
 B) $0{,}5$ và $0{,}5$
 *C) $0{,}5$ và $1$
 D) $2$ và $0$
-E: Gộp lại: $2/4=0{,}5$. Lấy trung bình hai đoạn: $(2+0)/2=1$. Đoạn chỉ có một token được tính nặng bằng đoạn ba token nên kết quả phồng lên.
+>A) Bạn đã đảo hai con số. Gộp theo token là $2/4$; chỉ khi lấy trung bình của hai trung bình đoạn mới ra $(2+0)/2$.
+>B) Bạn nghĩ cắt đoạn không làm đổi gì. Nhưng đoạn đầu có trung bình $2/1=2$, đoạn sau là $0$, và trung bình hai số ấy là $1$.
+>D) Đó là trung bình của từng đoạn riêng lẻ, $2/1$ và $0/3$. Đề hỏi hai cách gộp cho cả câu.
+E: Gộp lại: $2/4=0{,}5$. Lấy trung bình hai đoạn: $(2+0)/2=1$. Đoạn chỉ có một token được tính nặng bằng đoạn ba token nên kết quả phồng lên gấp đôi, dù dữ liệu và mô hình không đổi.
+S: KC3.4
 
 Q: Hệ thống tạm dừng ngay sau một bước có phần thưởng $r_0=0$. Biết $\gamma=0{,}9$ và giá trị ở trạng thái kế tiếp bằng $1$. Mục tiêu bootstrap cho bước này là bao nhiêu?
 A) $0$
 B) $1$
-C) $-1$
+C) $0{,}81$
 *D) $0{,}9$
-E: Nhiệm vụ còn tiếp diễn nên phải giữ số hạng tương lai: $0+0{,}9\times1=0{,}9$. Kết quả $0$ chỉ đúng nếu nhiệm vụ thật sự kết thúc ở đây.
+>A) Bạn đã coi lần tạm dừng là kết thúc nên bỏ mất số hạng tương lai. Nhiệm vụ vẫn còn tiếp diễn.
+>B) Bạn đã cộng giá trị kế tiếp mà quên nhân với $\gamma$. Phần tương lai đến chậm một bước nên phải chiết khấu.
+>C) Bạn đã chiết khấu hai lần. Giá trị ở trạng thái kế tiếp đã gồm phần thưởng của bước sau, chỉ cần nhân $\gamma$ một lần.
+E: Nhiệm vụ còn tiếp diễn nên phải giữ số hạng tương lai: $0+0{,}9\times1=0{,}9$. Kết quả $0$ chỉ đúng nếu nhiệm vụ thật sự kết thúc ở đây; ghi nhầm lần tạm dừng là kết thúc sẽ dạy một bước tốt là vô giá trị.
+S: KC3.5
 
-Q: Một đoạn chưa xong nên chưa biết kết quả cuối. Có nên mặc định ghi phần thưởng bằng 0 cho nó không?
-*A) Không, hãy đợi xong hoặc dùng một mục tiêu có hàm giá trị rõ ràng
-B) Có, vì chưa có điểm thì tức là 0 điểm
-C) Có, miễn là teacher đã chấm từng token
-D) Có, nếu câu đó vẫn nằm trong hàng chờ
-E: Số 0 sẽ bị đọc là thất bại, trong khi ta chỉ chưa biết. Tín hiệu so khớp với teacher cũng không phải phần thưởng cuối của nhiệm vụ.
+Q: Một câu trả lời đang dở. Teacher đã chấm từng token đã sinh, nhưng chưa ai biết nhiệm vụ cuối có thành công không. Ô phần thưởng cuối của câu này nên ghi gì?
+*A) Chưa gán, đợi câu xong hoặc dùng hàm giá trị
+B) Ghi 0, vì câu chưa xong thì chưa có điểm nào
+C) Thay bằng tổng điểm từng token teacher đã chấm
+D) Ghi 0,5 cho trung lập, vì chưa biết thành hay bại
+>B) Mô hình sẽ đọc số 0 là thất bại, trong khi ta chỉ chưa biết. Bạn vừa bịa ra một nhãn.
+>C) Điểm từng token của teacher nói về việc bắt chước teacher, không nói nhiệm vụ cuối có thành công hay không.
+>D) 0,5 vẫn là một nhãn bịa ra, chỉ đỡ cực đoan hơn. Mô hình sẽ học theo con số ấy như thể nó có thật.
+E: Chưa biết kết quả thì chưa có nhãn để học. Hãy đợi câu trả lời hoàn tất, hoặc ước lượng phần tương lai bằng một hàm giá trị có định nghĩa rõ. Ghi 0 là bảo mô hình rằng câu này thất bại, và điểm so khớp với teacher cũng không thay được phần thưởng cuối.
+S: KC3.5
 
-Q: Phần đầu câu trả lời do phiên bản $v_1$ sinh, phần sau do $v_2$, còn mô hình mới nhất là $v_3$. Gọi cả câu là dữ liệu on-policy của $v_3$ được không?
-A) Được, vì $v_3$ là hậu duệ của hai bản kia
-*B) Không, mỗi đoạn phải gắn với đúng phiên bản đã sinh ra nó
-C) Được, sau khi chấm lại toàn bộ bằng $v_3$
-D) Được, nếu cache của phần đầu còn giữ
-E: Chấm lại cho bạn xác suất theo $v_3$, nhưng token vẫn do $v_1$ và $v_2$ chọn. Tỉ số ở từng token cũng chưa sửa được việc $v_3$ có thể hiếm khi đi tới phần đầu câu này.
+Q: Phần đầu câu trả lời do phiên bản $v_1$ sinh, phần sau do $v_2$, còn mô hình đang học là $v_3$. Ghi chép thế nào thì đúng?
+A) Ghi cả câu là của $v_3$, vì $v_3$ kế thừa hai bản kia
+*B) Ghi từng đoạn kèm đúng phiên bản đã sinh ra nó
+C) Chấm lại cả câu bằng $v_3$ rồi coi như on-policy
+D) Ghi cả câu là của $v_2$, bản đã viết token cuối
+>A) $v_3$ không chọn token nào trong câu này. Gọi nó là on-policy của $v_3$ là bỏ qua việc phần đầu do policy cũ quyết định.
+>C) Chấm lại cho bạn xác suất theo $v_3$, nhưng token vẫn do $v_1$ và $v_2$ chọn. Đó vẫn là dữ liệu off-policy, chỉ thêm một con số.
+>D) Phần sau do $v_2$ viết, nhưng nó viết tiếp trên nền phần đầu mà $v_1$ đã chọn. Mất dấu $v_1$ thì xác suất của cả câu bị tính sai.
+E: Xác suất của cả câu là tích các xác suất có điều kiện, mỗi đoạn theo đúng phiên bản đã sinh ra nó. Chấm lại bằng $v_3$ chỉ thêm một con số, còn token vẫn do $v_1$ và $v_2$ chọn. Tỉ số ở từng token cũng chưa sửa được việc $v_3$ có thể hiếm khi đi tới phần đầu câu này.
+S: KC3.3
 
-Q: Hạn chót thật của nhiệm vụ khác với lần tạm dừng để thu dữ liệu ở điểm nào?
-A) Không khác, đều là dừng
-B) Cả hai đều phải bootstrap
-*C) Hạn chót thật là một kết cục, còn lần tạm dừng thì nhiệm vụ vẫn tiếp diễn
-D) Cả hai đều có phần thưởng 0
-E: Với hạn chót thật, không có tương lai nào phía sau để cộng thêm. Với lần tạm dừng, bỏ phần tương lai đi là cắt cụt tổng phần thưởng.
+Q: Một agent chơi cờ chớp, hết 5 phút là thua. Ở một ván khác, hệ thống dừng agent để gom dữ liệu dù ván cờ vẫn tiếp. Hai lần dừng này xử lý thế nào?
+A) Cả hai đều bootstrap bằng giá trị trạng thái kế tiếp
+B) Cả hai đều là kết thúc, bỏ hẳn số hạng tương lai
+*C) Hết giờ cờ là kết thúc, lần gom dữ liệu thì bootstrap
+D) Hết giờ cờ thì bootstrap, lần gom dữ liệu là kết thúc
+>A) Hết giờ ở cờ chớp là luật chơi, ván đã thật sự kết thúc. Bootstrap qua đó là tưởng tượng ra phần ván không tồn tại.
+>B) Lần dừng để gom dữ liệu chỉ là hệ thống nghỉ tay. Bỏ số hạng tương lai sẽ dạy mô hình rằng nước đi tốt là vô giá trị.
+>D) Bạn đã đảo hai trường hợp. Ai đặt ra giới hạn mới là điều quyết định: luật chơi thì kết thúc, hệ thống thì chưa.
+E: Hạn chót do nhiệm vụ đặt ra là một kết cục thật, sau nó không còn tương lai để cộng, và thời gian còn lại nên nằm trong trạng thái. Lần tạm dừng của hệ thống thì nhiệm vụ vẫn tiếp diễn, nên phải giữ phần tương lai bằng bootstrap. Coi nó là kết thúc thì cắt cụt tổng phần thưởng.
+S: KC3.6
 [[/]]

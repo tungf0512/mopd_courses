@@ -1,0 +1,12 @@
+$q$ :: Xác suất teacher cho token student đã chọn, sau đúng tiền tố ấy :: KD4.3
+$p$ :: Xác suất student cho token đó lúc viết câu :: KD4.3
+$\log q-\log p$ :: Hệ số học của từng token; từng mẫu có thể dương dù kỳ vọng của nó không dương :: KD4.3
+$\mathrm{KL}(p\,\|\,q)$ :: Độ lệch giữa student và teacher tại một tiền tố; tính chính xác thì cần cả phân phối trên từ điển :: KD4.3
+$\pi_{\theta_0}$ :: Bản chụp của mô hình lúc bắt đầu, giữ nguyên để làm mốc neo :: KD4.5
+$z$ :: Logit duy nhất trong ví dụ đồ chơi về teacher Self :: KD4.10
+$\sigma(z)$ :: Xác suất suy ra từ logit $z$; EMA lấy trung bình $z$ chứ không lấy trung bình $\sigma(z)$ :: KD4.10
+$N$ :: Số vị trí token cần lưu điểm của teacher :: KD4.12
+$d$ :: Ở KD4.12 là chiều của vector ẩn. Ở KD4.13, chữ $d$ trong $(d,e)$ là mảng của câu hỏi :: KD4.12
+$V$ :: Cỡ từ điển, số cột của một hàng logit :: KD4.12
+$b$ :: Số byte cho mỗi số được lưu :: KD4.12
+$e$ :: Mức nỗ lực suy nghĩ mà prompt yêu cầu :: KD4.13

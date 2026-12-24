@@ -1,0 +1,10 @@
+$W_r$ :: Ma trận của router: một lớp tuyến tính nhỏ cho mỗi expert một điểm số :: B5.1
+$g(x)$ :: Xác suất router dành cho từng expert, sau softmax. Khác xác suất của token ở lớp đầu ra :: B5.1
+$\operatorname{TopK}$ :: Phép giữ lại $k$ expert có xác suất cao nhất, bỏ hết phần còn lại :: B5.1
+$k$ :: Số expert mỗi token được gửi tới, thường là 1, 2 hoặc 8 :: B5.1
+$E_i(x)$ :: Đầu ra của expert thứ $i$, một MLP riêng :: B5.1
+$E$ :: Số expert trong một lớp. Đừng lẫn với $E_i(x)$ là đầu ra của một expert :: B5.2
+$f_i$ :: Tỉ lệ token thật sự được gửi tới expert $i$. Là kết quả đếm nên không có gradient :: B5.2
+$P_i$ :: Xác suất trung bình router dành cho expert $i$ trên cả batch. Gradient đi qua số này :: B5.2
+$\alpha$ :: Hệ số nhỏ nhân vào khoản phạt cân bằng tải :: B5.2
+$E\sum_i f_iP_i$ :: Khoản phạt cân bằng tải chưa nhân $\alpha$. Bằng 1 khi mọi thứ chia đều, nhưng không phải mức thấp nhất :: B5.2

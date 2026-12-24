@@ -1,0 +1,9 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+5.4 :: Dành cho bạn đang đối chiếu công thức với báo cáo Ring-1T.
+5.7 :: Dành cho bạn đang chạy huấn luyện và muốn biết nên vẽ những đường nào.
+5.8 :: Dành cho bạn muốn biết KPop sửa điều gì ở dải tỉ số cố định.
+5.9 :: Dành cho bạn đang thiết kế log, để sau này còn lần ra nguyên nhân.
+5.12 :: Dành cho bạn thấy hai xác suất lệch nhau và phải tìm ra lệch vì máy, vì checkpoint hay vì cách lấy mẫu.
+5.13 :: Dành cho bạn muốn hiểu vì sao tỉ số trung bình bằng 1 mà đa số câu lại nhỏ hơn 1.
+5.15 :: Dành cho bạn thấy tỉ lệ token bị lọc giảm và chưa biết nên mừng hay không.
+5.16 :: Dành cho bạn đọc báo cáo Nemotron và thấy tử số của họ khác Ring-1T.

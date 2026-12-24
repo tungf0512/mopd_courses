@@ -1,0 +1,10 @@
+$x$ :: Prompt mà student nhìn thấy :: MI3.1
+$Y$ :: Câu trả lời, ở ví dụ đồ chơi chỉ có hai giá trị 0 và 1 :: MI3.1
+$q_A,\ q_B$ :: Phân phối của teacher A và teacher B cho cùng một prompt :: MI3.1
+$p(Y\mid x)$ :: Phân phối của student; chỉ có một cho mỗi $x$ nếu nó không thấy nhãn :: MI3.1
+$Z$ :: Nhãn cho biết đang theo teacher nào; chỉ giúp nếu có trong prompt cả lúc học lẫn lúc triển khai :: MI3.1
+$A,\ B$ :: Hai sự kiện "phần toán đúng" và "phần code đúng" trên cùng một bộ đề kết hợp :: MI3.3
+$P(A\cap B)$ :: Tỉ lệ đề mà cả hai phần cùng đúng; chỉ biết nằm trong một khoảng :: MI3.3
+$u,\ v$ :: Bit đầu và bit sau của đầu vào $x=(u,v)$ :: MI3.4
+$p_{\text{first}},\ p_{\text{second}}$ :: Student nhìn bit đầu và student nhìn bit sau; cùng khớp dữ liệu huấn luyện :: MI3.4
+$e$ :: Mức suy nghĩ đưa vào khuôn prompt :: MI3.8

@@ -149,39 +149,59 @@ Có hai chỗ dễ nhầm. Lưới các teacher theo lĩnh vực và mức effor
 
 [[37 quiz]]
 .qs
-Q: Một agent thành công 95% số lần, các lần độc lập với nhau. Xác suất đúng cả 8 lần liền khoảng bao nhiêu?
-A) 95%, vì mỗi lần vẫn là 95%
+Q: Một agent thành công 95% số lần, các lần độc lập với nhau. Xác suất nó đúng cả 8 lần liền khoảng bao nhiêu?
+A) Khoảng 95%
 *B) Khoảng 66%
-C) Gần 100%, vì có tới 8 cơ hội
-D) Khoảng 5%
-E: $0{,}95^8\approx0{,}66$. Cần đúng càng nhiều lần liên tiếp, xác suất càng giảm nhanh theo cấp số nhân. Phương án C lẫn sang pass@k.
+C) Gần 100%
+D) Khoảng 60%
+>A) 95% là cơ hội của một lần. Mỗi lần thêm vào là thêm một dịp để hỏng, nên đúng liền 8 lần phải khó hơn.
+>C) Gần 100% là khả năng đúng ít nhất một lần trong 8, tức pass@8. Đề hỏi cả 8 lần đều đúng.
+>D) Bạn đã lấy $1-8\times0{,}05$. Phép cộng ấy đếm trùng những trường hợp hỏng nhiều lần, nên ra thấp hơn thật.
+E: Cần đúng cả 8 lần nên phải nhân: $0{,}95^8\approx0{,}66$. Con số gần 100% là pass@8, tức chỉ cần đúng ít nhất một lần. Còn 60% là do trừ thẳng $8\times5\%$, tức là cộng các xác suất hỏng như thể chúng không bao giờ xảy ra cùng nhau.
+S: A6.3
 
-Q: Vì sao không nên dùng cùng một LLM vừa làm reward trong RL vừa làm giám khảo đánh giá cuối cùng?
-A) Vì tốn gấp đôi GPU
-*B) Vì policy đã học cách chiều lòng giám khảo đó, nên điểm cao không còn nói lên chất lượng thật
-C) Vì giám khảo không đọc được câu trả lời của policy
-D) Vì RL không cần reward
-E: Đây là một dạng của luật Goodhart (Bài B6): thước đo đã thành mục tiêu thì không còn đo tốt nữa.
+Q: Một giám khảo LLM được dùng làm reward suốt lúc huấn luyện, và cuối cùng cũng chính nó cho điểm rất cao. Đổi sang giám khảo độc lập thì điểm tụt hẳn. Cách hiểu nào hợp lý nhất?
+A) Giám khảo cũ đã học theo policy nên chấm dễ tay dần
+*B) Policy đã tối ưu theo giám khảo cũ, kể cả điểm mù
+C) Giám khảo mới chưa quen policy nên điểm của nó kém tin
+D) Hai lần chấm chỉ lệch vì nhiễu, lấy trung bình là đủ
+>A) Trong lúc huấn luyện chỉ có policy được cập nhật, giám khảo đứng yên. Bên học theo ở đây là policy.
+>C) Giám khảo độc lập không cần quen ai cả. Chính vì chưa bị policy tối ưu theo nên điểm của nó đáng xem hơn.
+>D) Nhiễu làm điểm lúc cao lúc thấp, còn đây là tụt hẳn khi đổi người chấm. Lấy trung bình sẽ giấu mất dấu hiệu cảnh báo.
+E: Bên thay đổi trong lúc huấn luyện là policy: nó học đúng những gì giám khảo cũ thích, kể cả chỗ giám khảo ấy chấm sai. Giám khảo cũ thì đứng yên. Vì vậy đừng lấy nó làm bằng chứng duy nhất về chất lượng.
+S: A6.5
 
-Q: Vì sao chỉ đo tỉ lệ thành công là chưa đủ cho agent?
-A) Vì tỉ lệ thành công quá khó tính
-*B) Vì nó không cho thấy chi phí, số bước, khả năng hồi phục hay sức khái quát
-C) Vì mọi agent đều đạt gần 1
-D) Vì agent không thể chấm tự động
-E: Hai agent cùng tỉ lệ thành công có thể chênh nhau nhiều lần về chi phí. Một con số không cho thấy đánh đổi ấy.
+Q: Bảng kết quả chỉ có một cột: hai agent cùng hoàn thành 60% nhiệm vụ. Từ bảng ấy, bạn kết luận được điều gì?
+A) Hai agent tốn chi phí ngang nhau cho mỗi nhiệm vụ
+*B) Hai agent làm xong số nhiệm vụ ngang nhau ở bộ đề này
+C) Hai agent làm được đúng những nhiệm vụ giống hệt nhau
+D) Hai agent đáng tin như nhau khi giao việc lặp lại
+>A) Bảng không có cột chi phí nào. Một bên có thể tốn gấp mười lần token mà vẫn ra 60%.
+>C) Cùng 60% có thể là hai tập nhiệm vụ khác hẳn nhau. Muốn biết chúng trùng bao nhiêu, bạn cần kết quả của từng nhiệm vụ.
+>D) Độ tin cậy đòi chạy lại cùng một nhiệm vụ nhiều lần. Một bên có thể luôn làm được 60% số đề, bên kia thì đề nào cũng lúc được lúc không.
+E: Tỉ lệ thành công chỉ đếm số nhiệm vụ đã xong. Một bên có thể tốn gấp mười lần token, hoặc giải những bài khác hẳn. Muốn biết độ tin cậy thì phải chạy lặp lại từng nhiệm vụ rồi tính $\text{pass}^k$.
+S: A6.1
 
-Q: Một phương pháp có bước tự phê bình tốn $3\times$ token và điểm cao hơn. So thế nào cho công bằng?
-A) Ai điểm cao hơn thì thắng
-*B) Đặt cạnh best-of-k được tiêu cùng ngân sách
-C) Luôn chọn phương pháp có tự phê bình
-D) Bỏ cột chi phí cho bảng dễ đọc
-E: Thử nhiều lần cũng làm điểm tăng. Không so ở cùng chi phí, ta không biết phần hơn đến từ ý tưởng hay từ số token.
+Q: Phương pháp có bước tự phê bình chạy 4 vòng, mỗi vòng tốn gấp 3 một lần thử thường. Để biết ý tưởng này có ích, nên đặt nó cạnh cái gì?
+A) Một lần thử thường, vì đó là cách làm gốc
+*B) Best-of-12, vì hai bên tiêu số token bằng nhau
+C) Best-of-4, vì hai bên có số vòng bằng nhau
+D) Một agent khác cũng có bước tự phê bình như nó
+>A) Một lần thử tốn 1 phần, phương pháp mới tốn 12. Thắng ở phép so này có thể chỉ vì được tiêu nhiều hơn.
+>C) Số vòng bằng nhau nhưng mỗi vòng đắt gấp 3. Quy ra token thì bên tự phê bình đang được tiêu 12 so với 4.
+>D) So hai agent cùng có bước tự phê bình thì không biết được bước ấy có ích không. Bạn cần một bên không có nó mà tiêu ngang nhau.
+E: Bốn vòng, mỗi vòng gấp 3, là 12 lần thử thường. So với best-of-4 thì phương pháp mới được tiêu gấp ba, nên phần điểm hơn có thể chỉ đến từ số token.
+S: A6.2
 
-Q: Lỗi "tool-argument" là lỗi nào?
-A) Chọn nhầm công cụ
-*B) Chọn đúng công cụ nhưng truyền sai tham số
-C) Dừng quá sớm
-D) Lặp lại cùng một lệnh
-E: Tách nó khỏi lỗi chọn nhầm công cụ giúp biết phải sửa gì: phần mô tả tham số, hay phần chọn công cụ.
+Q: Kế hoạch ghi rõ "tra thời tiết ngày mai". Agent gọi đúng công cụ thời tiết nhưng điền nhầm ngày hôm qua, lệnh vẫn chạy bình thường. Nên gắn nhãn lỗi nào?
+A) Tool-selection, vì kết quả nhận về không dùng được
+*B) Tool-argument, vì công cụ đúng mà tham số sai
+C) Execution, vì lệnh chạy xong nhưng ra kết quả sai
+D) Planning, vì agent đã hỏi một ngày không cần tới
+>A) Kết quả không dùng được thật, nhưng công cụ thời tiết là lựa chọn đúng. Đổi công cụ khác cũng không sửa được cái ngày bị điền nhầm.
+>C) Execution là khi lệnh viết đúng mà chạy hỏng, chẳng hạn hết giờ hay mất mạng. Lệnh này chạy đúng y như những gì agent đã điền.
+>D) Kế hoạch ghi rõ là ngày mai, nên bước lập kế hoạch không sai. Chỗ lệch xuất hiện lúc điền tham số.
+E: Kế hoạch đúng, công cụ đúng, chỉ giá trị truyền vào sai. Nhãn Execution dành cho lệnh đúng mà hỏng lúc chạy. Tách được như vậy, bạn biết phải sửa phần mô tả tham số chứ không phải phần chọn công cụ.
+S: A6.2
 
 [[/]]

@@ -1,0 +1,115 @@
+# Bộ bài "Chọn cách nào?". Cách viết ở docs/LEARN_V5.md.
+@ Chưng cất kiểu nào? | 3 4 KD2 | Mười tình huống về chiều KL, ai viết câu, phần từ điển được giữ, cách chia việc cho nhiều teacher và chuyện khác tokenizer. Nhận ra mình đang phải quyết định điều gì trước khi viết loss.
+
+Q: Tại một tiền tố, teacher chia xác suất cho hai cách mở bài: cách 1 được $0{,}6$, cách 2 được $0{,}4$. Student của bạn bị bó: nó chỉ có thể luôn chọn cách 1, hoặc luôn chọn cách 2. Bạn tối ưu reverse KL $D(S\,\|\,T)$. Student sẽ dừng ở đâu?
+*A) Luôn chọn cách 1, vì cái giá $-\ln 0{,}6$ nhỏ hơn
+B) Luôn chọn cách 2, vì teacher ít chắc chắn về nó hơn
+C) Chia $0{,}6$ và $0{,}4$ y như teacher đã cho
+D) Không chọn nổi, vì lựa chọn nào cũng có loss vô hạn
+>B) Luôn chọn cách 2 tốn $-\ln0{,}4\approx0{,}92$, đắt hơn $-\ln0{,}6\approx0{,}51$. Reverse KL nghiêng về chỗ teacher cho xác suất cao hơn.
+>C) Đề nói student chỉ được dồn hết vào một cách. Chia $0{,}6$ và $0{,}4$ nằm ngoài những gì nó vẽ được.
+>D) Đó là chuyện của forward KL: lựa chọn nào cũng bỏ mất một kết quả teacher có dùng. Reverse KL chỉ vô hạn khi student đặt xác suất vào chỗ teacher cho 0.
+E: Với student "luôn cách 1", $D(S\,\|\,T)=\ln(1/0{,}6)\approx0{,}51$; với "luôn cách 2" là $\ln(1/0{,}4)\approx0{,}92$. Reverse KL chọn đỉnh cao hơn. Hành vi bám một đỉnh này sinh ra vì student bị bó, chứ chiều KL tự nó không đòi như vậy.
+S: 4.14
+
+Q: Vẫn teacher $(0{,}6;\,0{,}4)$ và vẫn reverse KL $D(S\,\|\,T)$. Lần này student được chia xác suất cho hai cách mở bài theo tỉ lệ bất kỳ. Student sẽ dừng ở đâu?
+A) Luôn chọn cách 1, vì cái giá $-\ln 0{,}6$ nhỏ hơn
+B) Luôn chọn cách 2, vì teacher ít chắc chắn về nó hơn
+*C) Chia $0{,}6$ và $0{,}4$ y như teacher đã cho
+D) Chia đều $0{,}5$ và $0{,}5$ để không bỏ sót cách nào
+>A) Luôn chọn cách 1 vẫn tốn khoảng $0{,}51$ nat. Được chia tùy ý thì student đặt đúng $(0{,}6;\,0{,}4)$ và KL về 0, rẻ hơn hẳn.
+>B) Luôn chọn cách 2 còn đắt hơn luôn chọn cách 1. Khi student đủ linh hoạt, mọi kiểu dồn về một phía đều thua việc chép đúng teacher.
+>D) Chia đều vẫn lệch khỏi teacher nên KL còn dương. Chỉ $(0{,}6;\,0{,}4)$ cho KL bằng 0, với cả hai chiều.
+E: KL bằng 0 khi và chỉ khi hai phân phối trùng nhau. Student vẽ được teacher thì cả forward lẫn reverse KL đều dừng ở $(0{,}6;\,0{,}4)$. Chuyện chọn một đỉnh chỉ xuất hiện khi student không đủ sức vẽ lại teacher.
+S: 4.14
+P: Chỉ khác ở chỗ student có được chia xác suất tùy ý hay không. Bị bó thì reverse KL chọn đỉnh cao hơn; được tự do thì KL về 0 ngay tại teacher, chiều nào cũng vậy.
+
+Q: Student 1,5B đã SFT trên 200.000 lời giải do teacher 32B viết. Trên câu của teacher, loss rất thấp. Nhưng khi tự giải bài nhiều bước, student hay lệch ở bước 3 hoặc 4 rồi viết tiếp lạc hẳn. Teacher vẫn chạy và chấm được mọi tiền tố. Nên làm gì tiếp?
+A) Cho teacher viết thêm 200.000 lời giải nữa rồi SFT tiếp
+*B) Cho student tự giải, teacher chấm từng token trên câu đó
+C) Lọc lời giải của teacher bằng verifier rồi SFT lại
+D) SFT thêm vài epoch nữa trên đúng dữ liệu cũ
+>A) Câu mới của teacher vẫn chỉ chứa những tình huống teacher gặp. Những chỗ student đã lệch thì teacher chưa từng đi qua, nên vẫn không ai dạy.
+>C) Lọc làm dữ liệu sạch hơn, nhưng vẫn là câu teacher viết. Lỗi ở đây nằm ở những tiền tố chỉ student tạo ra.
+>D) Học kỹ thêm những câu đã thuộc chỉ kéo loss trên câu teacher xuống nữa. Các tiền tố student tự tạo ra vẫn vắng mặt.
+E: Loss thấp trên câu teacher mà hỏng khi tự làm là dấu hiệu của exposure bias: student chưa được dạy ở những trạng thái nó tự tạo ra. Chưng cất on-policy để student viết, rồi hỏi teacher ngay tại các tiền tố ấy.
+S: OD2.1
+
+Q: Với đề "Viết lời chúc sinh nhật", teacher cho token `<tool_call>` xác suất $0{,}001$, nằm ngoài top-32 của nó. Student lại cho token này $0{,}45$. Mã của bạn lấy top-32 của teacher làm đích, còn softmax của student vẫn tính trên cả vocabulary. Loss đẩy logit `<tool_call>` của student theo hướng nào?
+*A) Đẩy xuống, vì nó vẫn nằm trong mẫu số softmax của student
+B) Không đẩy, vì đạo hàm theo logit ấy bằng đúng 0
+C) Đẩy lên, vì phần xác suất bị cắt được dồn về nó
+D) Đẩy xuống, nhưng yếu hơn hẳn so với dùng cả vocabulary
+>B) Đạo hàm bằng 0 chỉ khi softmax của student cũng bị cắt. Ở đây `<tool_call>` còn trong mẫu số, nên gradient tại nó là $p_S=0{,}45$.
+>C) Phần bị cắt không được dồn về token nào. Đích bằng 0 ở `<tool_call>` còn student cho $0{,}45$, nên lực kéo đi xuống.
+>D) Gradient tại nó là $0{,}45-0=0{,}45$, gần bằng $0{,}45-0{,}001=0{,}449$ khi dùng cả vocabulary. Vắng mặt trong đích không làm lực này yếu đi.
+E: Đích bằng 0 ở `<tool_call>`, còn softmax của student có nó trong mẫu số, nên gradient tại logit ấy là $p_S=0{,}45>0$ và bước gradient descent hạ nó xuống. Câu "ngoài top-k thì mất gradient" chỉ đúng khi student cũng bị cắt.
+S: MR13.5
+
+Q: Cùng hai phân phối ấy. Nhưng lần này mã của bạn cắt cả teacher lẫn student về top-32 của teacher, rồi chuẩn hóa lại cả hai trước khi tính KL. Loss đẩy logit `<tool_call>` của student theo hướng nào?
+A) Đẩy xuống, vì nó vẫn nằm trong mẫu số softmax của student
+*B) Không đẩy, vì đạo hàm theo logit ấy bằng đúng 0
+C) Đẩy lên, vì phần xác suất bị cắt được dồn về nó
+D) Đẩy xuống, nhưng yếu hơn hẳn so với dùng cả vocabulary
+>A) Sau khi cắt và chuẩn hóa lại, softmax của student chỉ còn 32 token. `<tool_call>` không thuộc số đó nên không nằm trong mẫu số nào.
+>C) Không có lực nào tác động lên nó, theo hướng nào cũng vậy. Loss sau khi cắt hoàn toàn không chứa logit này.
+>D) Lực không yếu đi mà biến mất hẳn. Một token không có mặt trong loss thì đạo hàm theo nó bằng 0.
+E: Cắt cả hai phía rồi chuẩn hóa lại thì loss chỉ chứa 32 logit của tập giữ lại. Lời nhắc "đừng gọi tool ở đây" không bao giờ tới nơi. Muốn thấy token này, hãy gộp top-k của teacher với top-k của student.
+S: MR13.5
+P: Chỉ khác ở chỗ softmax của student có bị cắt về top-32 hay không. Còn trong mẫu số thì `<tool_call>` nhận gradient $0{,}45$ và bị đẩy xuống; bị cắt cùng teacher thì loss không chứa logit ấy và đạo hàm bằng 0.
+
+Q: Ở token đầu, student chọn một cách đặt ẩn mà teacher cũng cho xác suất cao, log-tỉ số gần 0. Nhưng từ tiền tố đó, các bước sau student liên tục lệch teacher với log-tỉ số lớn. Bạn muốn chính token đầu bị trách vì đã dẫn tới đoạn lệch này. Ước lượng nào làm được?
+A) Hệ số của mỗi token chỉ là log-tỉ số tại chính token đó
+*B) Nhân $\nabla\log p$ của token với tổng log-tỉ số từ nó về sau
+C) Tính reverse KL trên cả vocabulary tại từng tiền tố
+D) Giữ top-k của teacher tại từng vị trí rồi tính KL
+>A) Cách này hợp lệ nhưng chỉ nhìn tại chỗ. Token đầu có log-tỉ số gần 0 nên gần như không bị trách gì.
+>C) Cộng cả vocabulary chỉ xóa nhiễu do rút token tại mỗi tiền tố. Tác động của token đầu lên các tiền tố phía sau vẫn bị bỏ qua.
+>D) Top-k chỉ đổi phần từ điển được giữ tại từng vị trí. Nó vẫn là tín hiệu tại chỗ, không nối token đầu với hậu quả về sau.
+E: Gradient đầy đủ của reverse KL trên cả câu nhân mỗi $\nabla\log p$ với tổng tín hiệu từ token đó trở về sau, giống reward-to-go. Nhờ vậy token đầu gánh phần lệch mà nó gây ra cho các bước sau.
+S: KD2.4
+
+Q: Bạn có hai teacher chung tokenizer: một giỏi toán, một giỏi code, và mỗi người làm khá kém việc của người kia. Mọi đề trong tập huấn luyện đều mang nhãn lĩnh vực đúng, và mỗi lời giải chỉ thuộc một lĩnh vực từ đầu tới cuối. Mỗi lượt gọi teacher đều tốn tiền. Nên để teacher nào chấm student?
+*A) Giao cứng theo nhãn lĩnh vực của đề, mỗi đề một teacher
+B) Trộn hai teacher với trọng số đổi theo đoạn đang viết
+C) Trộn hai teacher với trọng số cố định $1/2$ ở mọi token
+D) Hỏi cả hai rồi lấy teacher cho log-xác suất cao hơn
+>B) Trọng số theo đoạn đang viết đáng tiền khi lời giải đổi lĩnh vực giữa chừng. Ở đây mỗi lời giải thuần một loại, nên bạn trả gấp đôi lượt gọi mà gần như không được thêm gì.
+>C) Trộn cố định bắt teacher code lên tiếng ở mọi token của bài toán, trong khi nó làm toán kém. Đích thành một thỏa hiệp không ai muốn.
+>D) Log-xác suất cao chỉ cho biết teacher tự tin, không cho biết teacher đúng. Cách này còn tốn gấp đôi lượt gọi.
+E: Khi nhãn lĩnh vực rõ và đúng, mỗi chỗ chỉ cần một teacher lên tiếng, và student học hai cách trả lời riêng mà không phải thỏa hiệp. Hỏi cả hai teacher ở mọi token tốn gấp đôi mà không thêm được gì.
+S: KD3.6
+
+Q: Vẫn hai teacher ấy, vẫn mỗi lượt gọi đều tốn tiền. Nhưng giờ nhiều đề là bài code mà giữa lời giải phải chứng minh một bất đẳng thức, rồi mới quay lại viết code. Nên để teacher nào chấm student?
+A) Giao cứng theo nhãn lĩnh vực của đề, mỗi đề một teacher
+*B) Trộn hai teacher với trọng số đổi theo đoạn đang viết
+C) Trộn hai teacher với trọng số cố định $1/2$ ở mọi token
+D) Hỏi cả hai rồi lấy teacher cho log-xác suất cao hơn
+>A) Nhãn "code" giao cả lời giải cho teacher code, kể cả đoạn chứng minh mà nó làm kém. Nhãn chỉ nói ai thường giỏi, không nói ai đúng ở đoạn này.
+>C) Trọng số cố định không biết lúc nào đang chứng minh, lúc nào đang viết code. Teacher kém việc vẫn góp một nửa ở mọi token.
+>D) Teacher tự tin nhất chưa chắc là teacher đúng. Một teacher sai mà chắc chắn sẽ giành quyền dạy.
+E: Trọng số $w_k(h)$ đổi theo đoạn $h$ student đã viết, nên teacher toán lên tiếng đúng lúc lời giải rẽ sang chứng minh. Cái giá là hỏi nhiều teacher hơn và phải chọn trọng số cho tốt.
+S: MR4.1
+P: Chỉ khác ở chỗ lời giải đổi lĩnh vực giữa chừng. Thuần một loại thì nhãn đề đã chỉ đúng người và giao cứng rẻ hơn; đổi giữa chừng thì cần trọng số theo đoạn đang viết.
+
+Q: Teacher và student thuộc hai họ mô hình với hai tokenizer khác nhau: chẳng hạn cùng một từ, bên này cắt thành 2 token, bên kia thành 3. Bạn cần một đường chưng cất chạy được ngay tuần này, và chưa có công cụ căn chỉnh token nào. Chọn cách nào?
+A) Cắt hai vector xác suất về cùng độ dài rồi tính KL theo từng ô
+B) Gộp token theo vị trí thành nhóm rồi so KL giữa các nhóm
+*C) Teacher viết chữ, student tự tách token rồi học cross-entropy
+D) Lấy top-k của teacher theo ID token rồi chuẩn hóa lại
+>A) Ô số 42 bên này và ô số 42 bên kia là hai chữ khác nhau. Phép tính chạy trơn tru nhưng kết quả vô nghĩa.
+>B) Định lý "gộp thì KL không tăng" cần hai phân phối đã nằm trên cùng một tập. Gộp theo vị trí trên hai tokenizer không đáp ứng điều đó.
+>D) Cùng một ID ở hai tokenizer không phải cùng một sự kiện. Cắt top-k không sửa được chuyện hai bên nói về hai thứ khác nhau.
+E: KL theo token chỉ có nghĩa khi hai bên nói về cùng sự kiện. Bắc cầu qua văn bản bỏ mất phần xác suất mềm, đổi lại không cần căn chỉnh hai bộ từ vựng. Muốn giữ phần mềm thì phải dựng ánh xạ và đo xem nó trung thành tới đâu.
+S: MR7.2
+
+Q: Bạn đã có teacher A, đúng 6 trên 8 bài của một bộ thử. Ngân sách đủ thêm đúng một teacher. Teacher B cũng đúng 6/8 và sai đúng hai bài mà A sai. Teacher C chỉ đúng 4/8, nhưng đúng cả hai bài A sai. Thêm ai?
+A) Thêm B, vì điểm trung bình của B cao hơn của C
+*B) Thêm C, vì C đúng ở đúng những bài A bỏ trống
+C) Thêm B, vì hai teacher cùng ý kiến thì đáng tin hơn
+D) Không thêm ai, vì teacher yếu hơn A sẽ kéo student xuống
+>A) Điểm trung bình không cho biết hai người có sai trùng nhau không. A cùng B vẫn chỉ phủ 6 trên 8 bài.
+>C) A và B sai trùng nhau, nên ở hai bài ấy họ đồng thanh mà cùng sai. Đồng thanh không biến lỗi thành đúng.
+>D) C yếu hơn ở điểm tổng nhưng mạnh đúng ở hai bài A bỏ trống. Nếu chọn được người đúng cho từng bài, A cùng C phủ cả 8 bài.
+E: Nếu mỗi bài chọn được người đúng, A cùng B phủ $6/8$, A cùng C phủ $8/8$. Điều cần nhìn là lỗi có trùng nhau không. Con số $8/8$ giả định biết ai đúng ở từng bài, nên lúc chạy thật vẫn phải đo trên trạng thái mới của student.
+S: MR4.6

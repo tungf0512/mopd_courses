@@ -1,0 +1,10 @@
+$x_t$ :: Embedding của token ở vị trí $t$, phần nội dung :: PE1.2
+$p_t$ :: Vector vị trí của vị trí $t$, cộng vào $x_t$ trước khi chiếu :: PE1.2
+$A$ :: Tích $W_QW_K^\top$, gộp hai phép chiếu query và key thành một ma trận :: PE1.2
+$i,\ j$ :: Vị trí của query và của key đang được chấm điểm :: PE1.2
+$N$ :: Số hàng của bảng vị trí học được; chỉ tra được từ $0$ tới $N-1$ :: PE1.2
+$\omega$ :: Tần số của một cặp sóng sin: mỗi token kim quay thêm góc $\omega$ :: PE1.3
+$\delta$ :: Số token dời đi; với sóng sin nó ứng với góc quay $\delta\omega$ :: PE1.3
+$b_h$ :: Độ lệch học được của head $h$, cộng thẳng vào điểm số theo bucket khoảng cách :: PE1.4
+$\text{bucket}(i-j)$ :: Nhóm khoảng cách mà $i-j$ rơi vào; cùng nhóm thì cùng độ lệch :: PE1.4
+$m_h$ :: Độ dốc ALiBi của head $h$, luôn dương; điểm bị trừ $m_h(i-j)$ :: PE1.5

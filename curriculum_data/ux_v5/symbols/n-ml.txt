@@ -1,0 +1,10 @@
+$f_\theta(x)$ :: Mô hình: một hàm nhận đầu vào $x$, với $\theta$ là các tham số được học :: N1.1
+$\hat y$ :: Dự đoán của mô hình, để so với nhãn thật $y$ :: N1.2
+$w$ :: Các trọng số cần học, mỗi đặc trưng một số :: N1.2
+$X$ :: Ma trận dữ liệu: $N$ hàng là $N$ mẫu, $D$ cột là $D$ đặc trưng :: N1.2
+$\mathcal{L}$ :: Loss: ở N1.2 là sai số bình phương trung bình, ở N1.4 là binary cross-entropy :: N1.2
+$\nabla_w\mathcal{L}$ :: Gradient, hướng làm loss tăng nhanh nhất. Ta bước ngược lại :: N1.2
+$w^{*}$ :: Nghiệm đóng của hồi quy tuyến tính, nơi gradient bằng 0 :: N1.2
+$\sigma(\cdot)$ :: Hàm sigmoid, ép số bất kỳ vào khoảng $(0,1)$. Không phải độ lệch chuẩn :: N1.4
+$p$ :: Xác suất mô hình dành cho lớp 1, bằng $\sigma(Xw)$ :: N1.4
+$p-y$ :: Phần sai của từng mẫu: xác suất dự đoán trừ nhãn 0 hoặc 1 :: N1.4

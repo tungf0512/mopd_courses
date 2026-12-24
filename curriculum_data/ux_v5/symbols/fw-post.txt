@@ -1,0 +1,14 @@
+$G$ :: Cỡ nhóm: số câu trả lời sinh cho mỗi prompt, tức `num_generations` :: FW3.3
+$N$ :: Số tham số của mô hình :: FW3.3
+$16N$ :: Số byte ước lượng cho full fine-tune bằng Adam, chưa tính activation :: FW3.3
+$2N$ :: Số byte để giữ trọng số gốc đóng băng ở bf16 khi dùng LoRA :: FW3.3
+$r$ :: Hạng của adapter LoRA, bằng $16$ trong lab. Không phải phần thưởng hay tỉ số xác suất :: FW3.3
+$\alpha$ :: Hệ số co giãn của LoRA, bằng $32$ trong lab :: FW3.3
+$-100$ :: Giá trị nhãn báo cho loss bỏ qua token, dùng cho prompt và padding :: FW3.4
+$\beta$ :: Hệ số của phần KL trong GRPO, nên tự đặt chứ đừng theo mặc định :: FW3.4
+$n$ :: Số câu trong nhóm khi tính độ lệch chuẩn: chia cho $n$ hay cho $n-1$ là hai quy ước khác nhau :: FW3.7
+$\epsilon$ :: Số rất nhỏ cộng vào độ lệch chuẩn để tránh chia cho $0$ :: FW3.7
+$p_{\text{behavior}}(a)$ :: Xác suất của token $a$ theo mô hình lúc sinh, phải đứng yên khi dùng lại batch :: FW3.10
+$p_{\text{current}}(a)$ :: Xác suất của cùng token ấy theo mô hình đang học :: FW3.10
+$R$ :: Ở mục này là một rollout, không phải phần thưởng :: FW3.11
+$k$ :: Số thứ tự của lần cập nhật :: FW3.11

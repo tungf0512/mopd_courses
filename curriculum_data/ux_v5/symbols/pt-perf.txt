@@ -1,0 +1,8 @@
+$\text{TF32}$ :: Chế độ cho phép nhân ma trận fp32 chạy trên Tensor Core, nhanh hơn và lệch chút ít :: P3.1
+$\text{bf16}$ :: Số 16 bit có khoảng giá trị ngang fp32 nhưng nấc số thưa; không cần `GradScaler` :: P3.1
+$\text{fp16}$ :: Số 16 bit có khoảng giá trị hẹp, gradient nhỏ dễ về 0, nên cần `GradScaler` :: P3.1
+$L$ :: Độ dài chuỗi; bảng điểm attention có $L\times L$ ô cho mỗi head :: P3.2
+$V$ :: Ma trận value mà bảng điểm attention nhân vào để ra kết quả :: P3.2
+$\text{SDPA}$ :: `F.scaled_dot_product_attention`: hàm chọn cách tính attention, không phải bản thân FlashAttention :: P3.2
+$\text{eager}$ :: Chế độ thường của PyTorch: mỗi phép là một kernel riêng, đọc ghi bộ nhớ riêng :: P3.3
+$d$ :: Số chiều ẩn của khối Transformer trong lab GPU :: P3.4

@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from course_paths import V5_HTML
+from course_paths import V5_SINGLE
 
 
 def patch_html(s: str) -> str:
@@ -56,7 +56,7 @@ def patch_html(s: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', type=Path, default=V5_HTML, help='HTML to patch')
+    parser.add_argument('--input', type=Path, default=V5_SINGLE, help='HTML to patch')
     parser.add_argument('--output', type=Path, help='Destination; defaults to --input')
     args = parser.parse_args()
     source = args.input.resolve()

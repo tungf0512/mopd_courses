@@ -1,0 +1,11 @@
+$D$ :: Số miền, hay số nhiệm vụ, cùng dùng một bộ tham số :: MI1.1
+$\mu_d$ :: Phân phối prompt của miền $d$ :: MI1.1
+$q_d$ :: Teacher của miền $d$ :: MI1.1
+$L_d(\theta)$ :: Loss của riêng miền $d$; phải xem cả dãy, không chỉ con số gộp :: MI1.1
+$w_d$ :: Trọng số mong muốn của miền $d$, không âm, cộng lại bằng 1 :: MI1.1
+$L_A,\ L_B$ :: Hai loss bình phương của ví dụ một tham số: A muốn $\theta=1$, B muốn $\theta=-1$ :: MI1.2
+$w$ :: Trong ví dụ hai nhiệm vụ: trọng số của A; B nhận $1-w$ :: MI1.2
+$\theta^*$ :: Điểm tối ưu của loss trộn, $\theta^*=2w-1$ :: MI1.2
+$\rho_d$ :: Xác suất một batch chọn miền $d$; khác $\rho$ là tỉ số xác suất ở các chương RL :: MI1.4
+$\lambda_d$ :: Hệ số nhân vào loss trung bình của miền $d$; trọng số hiệu dụng là $\rho_d\lambda_d$ :: MI1.4
+$\rho(d,e)$ :: Xác suất gặp miền $d$ ở mức suy nghĩ $e$ :: MI1.8

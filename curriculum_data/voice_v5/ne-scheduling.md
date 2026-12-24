@@ -142,7 +142,7 @@ A) $1-0{,}99^{64}$
 B) $0{,}64$
 C) 1
 *D) $0{,}01$
-E: Cả 64 câu cùng chung một số phận, nên chỉ có một lần may rủi thay vì 64 lần. Công thức ở đáp án A cần các câu độc lập.
+E: Cả 64 câu cùng chung một số phận, nên chỉ có một lần may rủi thay vì 64 lần. Công thức ở đáp án ‹A› cần các câu độc lập.
 
 Q: Hai máy, bốn việc dài 1, 1, 9, 9 giây, hai batch chạy nối nhau. So cách xếp lẫn lộn với cách xếp theo độ dài.
 *A) 18 giây so với 10 giây

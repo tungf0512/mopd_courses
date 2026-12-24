@@ -1,0 +1,8 @@
+$\text{train},\ \text{validation},\ \text{test}$ :: Ba phần dữ liệu: để học, để bạn chọn siêu tham số và lúc dừng, và để báo cáo một lần ở cuối :: B3.1
+$f(x)$ :: Quy luật thật tại điểm $x$, chưa có nhiễu :: B3.2
+$\hat f(x)$ :: Dự đoán của mô hình học được; đổi tập huấn luyện thì nó đổi theo :: B3.2
+$\mathbb{E}[\hat f(x)]$ :: Trung bình dự đoán tại $x$ qua nhiều lần huấn luyện lại trên các tập khác nhau :: B3.2
+$\text{bias}^2$ :: Bình phương khoảng cách từ trung bình các dự đoán tới $f(x)$ :: B3.2
+$\operatorname{Var}(\hat f(x))$ :: Các dự đoán tản ra bao xa quanh trung bình của chính chúng :: B3.2
+$\sigma^2$ :: Nhiễu có sẵn trong nhãn, mô hình nào cũng không bỏ được :: B3.2
+$\text{OOD}$ :: Ngoài phân phối: dữ liệu khác hẳn loại mô hình đã học, thường khó hơn nhiều :: B3.4

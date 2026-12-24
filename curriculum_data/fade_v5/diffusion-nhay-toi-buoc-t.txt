@@ -1,0 +1,19 @@
+#: DF2.2 | Gộp $t$ bước thêm nhiễu thành một bước
+Mỗi bước thêm nhiễu nhân ảnh với $\sqrt{1-\beta_t}$ rồi cộng nhiễu Gaussian có phương sai $\beta_t$. Các nhiễu $\epsilon_1,\epsilon_2,\dots$ độc lập, mỗi cái là $\mathcal N(0,I)$.
+Ta muốn tìm $q(x_t\mid x_0)$, để đi thẳng từ ảnh gốc tới bước $t$ mà không phải phá ảnh $t$ lần.
+1. $x_t=\sqrt{1-\beta_t}\,x_{t-1}+\sqrt{\beta_t}\,\epsilon_t$ :: Viết một bước thành công thức. Nhiễu có phương sai $\beta_t$ thì độ lệch chuẩn là $\sqrt{\beta_t}$.
+   - $x_t=\sqrt{1-\beta_t}\,x_{t-1}+\beta_t\,\epsilon_t$ :: Hệ số đứng trước $\epsilon_t$ là độ lệch chuẩn. Viết $\beta_t$ thì phương sai của nhiễu thành $\beta_t^2$.
+   - $x_t=(1-\beta_t)\,x_{t-1}+\sqrt{\beta_t}\,\epsilon_t$ :: Ảnh được nhân với $\sqrt{1-\beta_t}$, không phải $1-\beta_t$. Có căn thì một ảnh phương sai $1$ đi qua bước này vẫn có phương sai $1$.
+2. $x_t=\sqrt{(1-\beta_t)(1-\beta_{t-1})}\,x_{t-2}+\sqrt{1-\beta_t}\sqrt{\beta_{t-1}}\,\epsilon_{t-1}+\sqrt{\beta_t}\,\epsilon_t$ :: Thay công thức của $x_{t-1}$ vào. Nhiễu của bước trước cũng bị nhân với $\sqrt{1-\beta_t}$.
+3. $\operatorname{Var}=(1-\beta_t)\beta_{t-1}+\beta_t=1-(1-\beta_t)(1-\beta_{t-1})$ :: Hai nhiễu độc lập nên phương sai cộng lại, mỗi cái nhân với bình phương hệ số của nó. Khai triển để thấy vế phải.
+   - $\operatorname{Var}=\big(\sqrt{(1-\beta_t)\beta_{t-1}}+\sqrt{\beta_t}\big)^2$ :: Bạn đã cộng độ lệch chuẩn. Với hai nhiễu độc lập, cái cộng lại được là phương sai.
+   - $\operatorname{Var}=\beta_{t-1}+\beta_t=1-(1-\beta_t)(1-\beta_{t-1})+\beta_t\beta_{t-1}$ :: Bạn quên rằng nhiễu của bước trước bị nhân với $\sqrt{1-\beta_t}$, nên phương sai của nó là $(1-\beta_t)\beta_{t-1}$.
+4. $x_t=\sqrt{(1-\beta_t)(1-\beta_{t-1})}\,x_{t-2}+\sqrt{1-(1-\beta_t)(1-\beta_{t-1})}\,\epsilon$ :: Tổng hai Gaussian độc lập vẫn là Gaussian, nên gộp lại được một nhiễu chuẩn $\epsilon$ duy nhất.
+5. $x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\quad\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$ :: Lặp lại cho tới $x_0$. Mỗi lần gộp, phần giữ lại nhân thêm một $1-\beta_s$, và phương sai nhiễu luôn là $1$ trừ phần ấy.
+   - $x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{\textstyle\sum_{s\le t}\beta_s}\,\epsilon,\quad\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$ :: Cộng thẳng các $\beta_s$ là bỏ qua chuyện nhiễu cũ bị co lại ở mỗi bước sau. Phương sai đúng là $1-\bar\alpha_t$, nhỏ hơn tổng ấy.
+   - $x_t=\bar\alpha_t\,x_0+(1-\bar\alpha_t)\,\epsilon,\quad\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$ :: Bạn quên căn. $\bar\alpha_t$ là tích các hệ số giữ lại của phương sai, nên hệ số của $x_0$ và của $\epsilon$ đều là căn.
+6. $q(x_t\mid x_0)=\mathcal N\big(x_t;\,\sqrt{\bar\alpha_t}\,x_0,\,(1-\bar\alpha_t)I\big)$ :: Đọc ra trung bình và phương sai từ bước 5. Một lần rút $\epsilon$ là có ngay $x_t$.
+   - $q(x_t\mid x_0)=\mathcal N\big(x_t;\,\sqrt{\bar\alpha_t}\,x_0,\,\sqrt{1-\bar\alpha_t}\,I\big)$ :: $\sqrt{1-\bar\alpha_t}$ là độ lệch chuẩn. Trong $\mathcal N(\cdot;\,\text{trung bình},\,\cdot)$, chỗ thứ hai là phương sai.
+   - $q(x_t\mid x_0)=\mathcal N\big(x_t;\,\bar\alpha_t\,x_0,\,(1-\bar\alpha_t)I\big)$ :: Trung bình là hệ số đứng trước $x_0$ ở bước 5, tức $\sqrt{\bar\alpha_t}$, không phải $\bar\alpha_t$.
+7. $\bar\alpha_{t-1}=0{,}90,\ \beta_t=0{,}20,\ x_0=1:\ \bar\alpha_t=0{,}72,\ x_t\sim\mathcal N(0{,}8485;\,0{,}28)$ :: Thay số của DF2.3: $0{,}90\times0{,}80=0{,}72$, trung bình $\sqrt{0{,}72}\approx0{,}8485$, phương sai $1-0{,}72$.
+order: 6 5 3 1

@@ -1,0 +1,9 @@
+$x$ :: Prompt mà mô hình thật sự nhận được, sau khi đoạn chat đã qua template :: DP3.1
+$A$ :: Một trong hai câu trả lời được so dưới cùng $x$; câu kia là $B$. Trong ví dụ của bài, $A$ là câu được chọn :: DP3.1
+$a_t$ :: Token thứ $t$ của câu trả lời $A$ :: DP3.2
+$a_{<t}$ :: Các token của câu trả lời đứng trước vị trí $t$, luôn phải có trong ngữ cảnh :: DP3.2
+$\log\pi(A\mid x)$ :: Điểm của cả câu: tổng log-xác suất các token trả lời, kể cả EOS, không chia cho độ dài :: DP3.2
+$m$ :: Margin của cặp: $\beta$ nhân hiệu hai log-ratio :: DP3.3
+$\beta$ :: Hệ số nhân vào bên trong loss, nên đổi nó không làm hỏng cache điểm :: DP3.3
+$Z(x)$ :: Hằng số chuẩn hóa của prompt $x$; hết khử được nếu hai nhánh bị cắt thành hai prompt khác nhau :: DP3.5
+$q$ :: Mô hình tham chiếu đã chọn, thường là bản sau SFT :: DP3.6

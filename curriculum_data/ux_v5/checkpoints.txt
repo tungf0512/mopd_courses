@@ -1,0 +1,303 @@
+# Trạm kiểm tra cuối chương.
+# "@ id | tên | đứng sau bài | các bài được hỏi | một câu giới thiệu" mở một trạm. Câu hỏi viết như trong voice_v5 (docs/QUIZ_V5.md).
+# S: là mã mục cần đọc lại khi sai. "drill: id" chèn một câu tính tay ở drills_v5.py.
+
+@ xac-suat | Xác suất và thông tin | F2 | F1 F2 | Bảy câu trộn từ F1 và F2. Đề không nói trước phải dùng công cụ nào.
+
+Q: Bạn chấm mô hình trên 50 đề, mỗi đề sinh 8 câu, rồi tính sai số như thể có 400 mẫu độc lập. Chuyện gì xảy ra?
+A) Sai số bị báo quá lớn, vì mỗi đề bị đếm tới tám lần
+*B) Sai số bị báo quá nhỏ, vì tám câu cùng đề giống nhau
+C) Điểm trung bình bị lệch lên, vì đề dễ xuất hiện nhiều hơn
+D) Không sao, vì sai số chỉ phụ thuộc tổng số câu đã sinh
+>A) Đếm trùng làm khoảng tin cậy hẹp lại chứ không rộng ra, vì bạn chia cho $\sqrt{400}$ trong khi thông tin thật chỉ gần với 50 đề.
+>C) Đề nào cũng được đếm đúng 8 lần, nên đề dễ không nặng hơn đề khó. Điểm trung bình vẫn không lệch.
+>D) Tổng số câu chỉ quyết định sai số khi các câu độc lập. Tám câu cùng đề thường đúng sai theo nhau.
+E: Tám câu của một đề cùng dễ hoặc cùng khó, nên chúng không mang tám phần thông tin mới. Tính như 400 mẫu độc lập làm khoảng tin cậy hẹp giả tạo. Điểm trung bình thì vẫn đúng, vì mỗi đề được đếm số lần như nhau.
+S: F1.9
+
+Q: Loss trên tập kiểm tra dừng ở $1{,}8$ nat dù mô hình lớn lên nhiều lần. Cách giải thích nào hợp lý nhất?
+*A) Phần còn lại chủ yếu là entropy của chính dữ liệu
+B) KL giữa dữ liệu và mô hình đã bằng đúng $1{,}8$ nat
+C) Cross-entropy luôn dừng trước khi mô hình kịp khớp
+D) Mô hình đang gán xác suất 0 cho nhiều token đúng
+>B) Nếu KL còn tới $1{,}8$ nat thì mô hình khớp rất kém, và mô hình lớn hơn phải kéo nó xuống được. Phần đứng yên là entropy của dữ liệu.
+>C) Không có điểm dừng sẵn nào như vậy. Khi mô hình khớp hẳn dữ liệu, cross-entropy dừng ở đúng entropy của dữ liệu.
+>D) Chỉ cần một token đúng có xác suất 0 là loss đã vô hạn. Ở đây loss vẫn là một số hữu hạn, $1{,}8$.
+E: Cross-entropy bằng entropy của dữ liệu cộng KL. Mô hình tốt lên chỉ làm KL co lại, còn entropy của dữ liệu thì ở nguyên. Nếu mô hình gán xác suất 0 cho một token đúng, loss đã là vô hạn chứ không dừng ở $1{,}8$.
+S: F2.1
+
+Q: Mô hình A làm đúng 71%, mô hình B đúng 69% trên cùng 100 câu hỏi. Việc nào nên làm trước khi kết luận A giỏi hơn?
+A) Tăng số chữ số thập phân của hai điểm trung bình
+B) Lấy điểm cao nhất của mỗi mô hình qua nhiều lần chạy
+*C) Ước lượng độ dao động của hiệu hai điểm trên từng câu
+D) Kiểm tra xem loss huấn luyện của A có thấp hơn không
+>A) Thêm chữ số chỉ làm con số trông chính xác hơn. Đổi sang 100 câu khác, hai điểm vẫn có thể nhảy vài phần trăm.
+>B) Lấy lần cao nhất là chọn đúng lần may mắn nhất, nên cả hai điểm đều bị đẩy lên. Bạn vẫn chưa biết chúng dao động bao nhiêu.
+>D) Loss huấn luyện thấp có khi chỉ là học thuộc. Nó không cho biết mức chênh 2 điểm trên 100 câu này có vững không.
+E: Với 100 câu, một điểm quanh 70% đã dao động khoảng 4,6 điểm phần trăm, nên chênh 2 điểm có thể chỉ là may rủi. So trên từng câu cho biết hiệu ấy có vững không. Lấy lần chạy cao nhất chỉ thêm thiên lệch lạc quan.
+S: F1.7
+
+Q: Đoạn mã này tính cross-entropy cho một token. Lỗi nằm ở đâu?<br>`p = softmax(logits)`<br>`loss = F.cross_entropy(p, target)`
+A) Phải lấy argmax của `p` trước khi đưa vào hàm loss
+B) Phải đảo dấu, vì hàm này trả về log-likelihood
+C) Phải nhân thêm `p[target]` để lấy trung bình
+*D) Phải đưa `logits` vào, vì hàm đã tự làm softmax
+>A) Argmax chỉ cho biết lớp cao nhất, không còn phân phối để tính loss và cũng không có gradient. Hàm này cần điểm của mọi lớp.
+>B) `F.cross_entropy` đã trả về số đối của log-likelihood rồi. Đảo dấu nữa thì optimizer sẽ hạ xác suất của token đúng.
+>C) Với một nhãn cho sẵn, loss chỉ là $-\log p$ của token đúng. Nhân thêm `p[target]` là đang tính một số hạng của entropy.
+E: `F.cross_entropy` nhận logit và tự tính log-softmax. Đưa xác suất vào là làm softmax hai lần: phân phối bị san phẳng, loss không về gần 0 được, và gradient yếu đi. Mã vẫn chạy nên lỗi này rất khó thấy.
+S: F2.8
+
+Q: Nhìn lại B7: gradient của cross-entropy theo logit là $p-y$. Nối với F2, khi nào gradient này bằng 0 xét trung bình trên dữ liệu?
+A) Khi entropy của mô hình giảm về đúng bằng 0
+*B) Khi phân phối của mô hình khớp phân phối nhãn
+C) Khi mô hình đoán đúng nhãn có xác suất cao nhất
+D) Khi mọi logit bằng nhau nên phân phối trải đều
+>A) Entropy bằng 0 nghĩa là mô hình chắc chắn tuyệt đối. Nếu nhãn thật lúc này lúc khác thì trung bình của $p-y$ vẫn khác 0.
+>C) Đoán đúng lớp cao nhất nhưng chỉ cho nó $0{,}6$, trong khi tần suất thật là $0{,}9$, thì trung bình của $p-y$ còn $-0{,}3$.
+>D) Phân phối đều chỉ cho gradient trung bình bằng 0 khi nhãn thật cũng chia đều. Đó là một trường hợp riêng, không phải điều kiện chung.
+E: Trung bình của $p-y$ bằng 0 khi xác suất mô hình bằng tần suất thật của nhãn, tức là KL bằng 0. Đoán đúng nhãn cao nhất vẫn chưa đủ: mô hình có thể đúng đáp án mà sai độ chắc chắn.
+S: B7.5
+
+drill: bayes
+drill: kl-binary
+
+@ attention | Attention và khối Transformer | F7 | F6 F7 | Bảy câu về F6 và F7. Có một đoạn mã sai và hai phép tính.
+
+Q: Bạn bỏ bước chia cho $\sqrt{d_k}$ khi tăng số chiều mỗi head lên nhiều lần. Dấu hiệu nào dễ gặp nhất?
+A) Trọng số attention trải gần đều trên mọi token
+B) Đầu ra vượt ra ngoài khoảng của các value
+*C) Trọng số dồn vào một token và gradient nhỏ dần
+D) Các token bắt đầu nhìn thấy token đứng sau nó
+>A) Trải đều xảy ra khi các điểm số quá sát nhau, tức là khi bạn chia quá tay. Bỏ phép chia thì điểm số lại cách xa nhau.
+>B) Trọng số sau softmax vẫn không âm và cộng bằng 1, nên đầu ra vẫn nằm giữa các value, dù điểm số lớn cỡ nào.
+>D) Che token tương lai là việc của causal mask. Phép chia cho $\sqrt{d_k}$ chỉ đổi cỡ điểm số, không mở thêm token nào.
+E: Tích vô hướng dao động cỡ $\sqrt{d_k}$, nên chiều lớn cho điểm số lớn và softmax gần như chọn hẳn một token. Ở vùng đó gradient đi qua softmax rất nhỏ. Trải đều là điều ngược lại, xảy ra khi chia quá nhiều.
+S: F6.4
+
+Q: Mô hình đạt loss huấn luyện gần 0 một cách đáng ngờ nhưng sinh chữ thì vô nghĩa. Bạn kiểm tra điều gì trước?
+*A) Mask có đang để lộ token kế tiếp cho mô hình không
+B) Số head có vượt quá số lớp của mô hình hay không
+C) KV cache có đang được bật trong lúc huấn luyện không
+D) Chuẩn hóa có nằm sau phép cộng của residual không
+>B) Số head và số lớp không ràng buộc nhau. Mô hình ít lớp nhiều head vẫn học bình thường, nên điều này không giải thích được loss gần 0.
+>C) KV cache chỉ giúp khỏi tính lại key và value cũ khi sinh chữ. Nó không đưa token kế tiếp vào đầu vào của mô hình.
+>D) Đặt chuẩn hóa sau phép cộng có thể làm mạng sâu khó học hơn. Nó không khiến loss đẹp một cách bất thường như ở đây.
+E: Loss quá đẹp thường nghĩa là mô hình nhìn thấy đáp án. Khi sinh thật không còn đáp án để nhìn, nên nó viết ra chữ vô nghĩa. Vị trí của lớp chuẩn hóa ảnh hưởng độ ổn định, nhưng không làm loss về gần 0.
+S: F6.10
+
+Q: Phục vụ câu dài gấp đôi thì bộ nhớ tăng vọt dù trọng số không đổi. Đổi thiết kế nào giảm đúng phần đang tăng?
+A) Dùng chung bảng embedding cho đầu vào và đầu ra
+B) Thay hàm kích hoạt của MLP bằng một hàm rẻ hơn
+C) Đặt lớp chuẩn hóa trước attention thay vì sau
+*D) Cho nhiều head dùng chung một bộ key và value
+>A) Bảng embedding có cỡ cố định, câu dài hay ngắn cũng vậy. Phần đang tăng theo độ dài là KV cache.
+>B) Hàm kích hoạt rẻ hơn thì bớt phép tính. Thứ đang phình theo độ dài câu lại là bộ nhớ giữ key và value.
+>C) Đổi chỗ chuẩn hóa giúp huấn luyện ổn định hơn, nhưng số key và value phải lưu cho mỗi token vẫn y nguyên.
+E: Phần phình theo độ dài câu là KV cache. Ít bộ key và value hơn (như GQA) làm cache nhỏ đi theo đúng tỉ lệ đó. Dùng chung bảng embedding cũng tiết kiệm, nhưng là phần tham số cố định, không tăng theo độ dài.
+S: F7.6
+
+Q: Đoạn mã này che token tương lai. Lỗi nằm ở đâu?<br>`w = softmax(scores)`<br>`w = w * causal_mask`<br>`out = w @ v`
+A) Phải nhân mask vào `v`, không nhân vào trọng số
+*B) Che sau softmax nên mỗi hàng không còn cộng bằng 1
+C) Phải chuyển vị `causal_mask` trước khi nhân vào `w`
+D) Che như vậy đúng, chỉ chậm hơn cách che thông thường
+>A) Mỗi query có một hàng mask riêng, còn `v` dùng chung cho mọi query. Che ở `v` thì không thể che khác nhau cho từng vị trí.
+>C) Không có dấu hiệu nào cho thấy mask bị xoay. Dù mask đúng chiều, softmax vẫn đã chia phần cho token tương lai trước khi bạn xóa.
+>D) Kết quả khác chứ không chỉ chậm: ở hàng có token bị che, tổng trọng số nhỏ hơn 1 và mẫu số đã tính cả điểm của token tương lai.
+E: Softmax đã chia phần cho các token tương lai rồi mới bị xóa, nên tổng trọng số nhỏ hơn 1, và nhỏ khác nhau ở từng hàng. Mẫu số cũng đã nhìn thấy điểm của token tương lai. Cách đúng là đặt điểm bị che thành $-\infty$ trước softmax.
+S: F6.10
+
+Q: Ở F5, residual cho gradient một lối đi thẳng. Trong khối Transformer, điều đó giúp gì rõ nhất?
+A) Mỗi lớp không cần học trọng số của riêng nó nữa
+B) Attention không còn phải che token đứng phía sau
+*C) Lớp đầu vẫn nhận được tín hiệu học khi mạng sâu
+D) Bộ nhớ activation không tăng theo số lớp của mạng
+>A) Residual chỉ thêm một lối đi thẳng bên cạnh lớp. Phần $f(x)$ vẫn có trọng số riêng và vẫn phải học.
+>B) Che token phía sau là việc của causal mask. Residual cộng đầu vào với đầu ra tại cùng một vị trí, nên không thay được mask.
+>D) Lớp nào cũng phải lưu activation để lan truyền ngược, nên bộ nhớ vẫn tăng theo số lớp. Residual giúp gradient, không giúp phần này.
+E: Vì $y=x+f(x)$, đạo hàm luôn có một phần bằng 1 đi thẳng qua, nên tín hiệu tới được các lớp đầu. Bộ nhớ activation vẫn tăng theo số lớp, muốn giảm phải dùng cách khác như checkpointing.
+S: F5.6
+
+drill: attention-row
+drill: kv-cache
+
+@ policy-gradient | Policy gradient và PPO | R4 | R1 R2 R3 R4 | Bảy câu trộn từ R1 tới R4, thêm một câu quay về F3.
+
+Q: Reward trung bình tăng đều rồi rơi thẳng đứng sau một lần cập nhật, và không hồi lại. Nghi ngờ nào hợp lý nhất?
+A) Critic đoán quá đúng nên advantage bằng 0 ở mọi nơi
+*B) Bước cập nhật quá dài làm hỏng luôn dữ liệu lần sau
+C) Hệ số chiết khấu quá gần 1 nên return quá lớn
+D) Số mẫu mỗi vòng quá nhiều nên gradient quá mượt
+>A) Advantage bằng 0 thì gradient gần như tắt và policy đứng yên. Ở đây reward rơi thẳng, tức là policy đã đổi rất mạnh.
+>C) Return lớn làm gradient nhiễu suốt quá trình học. Nó khó giải thích vì sao mọi thứ đang tốt lại sập sau đúng một lần cập nhật.
+>D) Nhiều mẫu hơn thì gradient bớt nhiễu và bước đi đáng tin hơn. Điều đó giúp tránh cú sập chứ không gây ra nó.
+E: Trong RL, policy tự sinh dữ liệu cho mình. Một bước quá dài cho policy tệ, policy tệ sinh dữ liệu tệ, và vòng sau không có gì tốt để học theo. Đây chính là lý do TRPO và PPO giới hạn bước đi.
+S: R3.7
+
+Q: Bạn cộng thêm 100 vào mọi phần thưởng và không dùng baseline. Policy gradient thay đổi thế nào?
+A) Trung bình của gradient lớn lên khoảng một trăm lần
+B) Policy tối ưu đổi sang hành động có xác suất cao nhất
+C) Không đổi gì, kể cả ở từng mẫu gradient riêng lẻ
+*D) Trung bình như cũ nhưng từng mẫu dao động mạnh hơn
+>A) Số 100 nhân với $\nabla\log\pi$, mà trung bình của $\nabla\log\pi$ bằng 0. Phần thêm vào triệt tiêu khi lấy trung bình.
+>B) Cộng cùng một số vào mọi phần thưởng thì thứ hạng giữa các hành động không đổi, nên policy tối ưu vẫn như cũ.
+>C) Bạn đúng về trung bình. Nhưng ở từng mẫu, $\nabla\log\pi$ bị nhân với một số lớn hơn nhiều, nên gradient của mẫu ấy đổi rất mạnh.
+E: Hằng số nhân với gradient của log-xác suất có trung bình bằng 0, nên hướng trung bình không đổi. Nhưng ở mỗi mẫu, số 100 vẫn nhân vào, nên nhiễu tăng rất mạnh. Trừ một baseline là để bỏ đúng phần nhiễu này. (Xét trong trường hợp mỗi lượt chơi có số bước cố định.)
+S: F3.3
+
+Q: Sau vài lượt học trên cùng một batch, rất nhiều token có tỉ số nằm ngoài $[0{,}8;\,1{,}2]$. Điều gì đúng?
+*A) Policy đã đi xa lúc lấy mẫu, nên lấy batch mới
+B) Phép cắt đã kéo xác suất thật về lại trong khoảng
+C) Mẫu cũ vẫn dùng tốt vì tỉ số đã được cắt hết
+D) Advantage bị tính sai dấu ở phần lớn các token
+>B) Phép cắt chỉ làm loss phẳng ở ngoài khoảng. Nó không có lực kéo xác suất về, nên các token vẫn nằm ngoài.
+>C) Cắt tỉ số là bỏ bớt tín hiệu của mẫu, không làm mẫu mới lại. Càng nhiều token bị cắt, batch càng ít điều để dạy.
+>D) Sai dấu advantage sẽ làm học ngược hướng. Còn tỉ số ra khỏi khoảng chỉ cho biết policy đã đổi nhiều so với lúc lấy mẫu.
+E: Phép cắt chỉ bỏ lực đẩy thêm, nó không kéo xác suất về khoảng cho phép. Nhiều token ở ngoài khoảng nghĩa là batch này không còn đại diện cho policy hiện tại. Lúc đó nên dừng sớm hoặc lấy mẫu mới.
+S: R4.3
+
+Q: Đoạn mã này tính tỉ số PPO. Lỗi nằm ở đâu?<br>`old_logp = policy(x).log_prob(a)`<br>`new_logp = policy(x).log_prob(a)`<br>`ratio = exp(new_logp - old_logp)`
+A) Phải chia hai log-xác suất cho nhau thay vì trừ
+B) Phải lấy trung bình log-xác suất trước khi trừ
+*C) `old_logp` phải lưu từ lúc lấy mẫu, không tính lại
+D) Phải lấy `exp` của từng log-xác suất rồi mới trừ
+>A) Tỉ số của hai xác suất ứng với hiệu của hai log, nên phép trừ rồi lấy `exp` ở dòng cuối đã đúng.
+>B) Mỗi token cần một tỉ số riêng. Lấy trung bình trước khi trừ thì không còn biết token nào đã đổi.
+>D) Lấy `exp` từng cái rồi trừ sẽ ra hiệu của hai xác suất. PPO cần thương của chúng, và dòng cuối đã tính đúng thương ấy.
+E: Hai dòng đầu dùng cùng một policy nên tỉ số luôn bằng 1, và phép cắt không bao giờ có tác dụng. `old_logp` phải được ghi lại lúc lấy mẫu, không mang gradient. Trừ log rồi lấy `exp` là cách đúng để tính tỉ số.
+S: R4.11
+
+Q: F1 dạy importance sampling. Trong PPO, vì sao không cập nhật mãi trên cùng một batch cho tiết kiệm?
+A) Vì tỉ số xác suất không định nghĩa được khi policy đổi
+*B) Vì policy đi càng xa, trọng số càng lệch và càng nhiễu
+C) Vì mỗi mẫu chỉ được phép dùng trong đúng một phép tính
+D) Vì phần thưởng của mẫu cũ giảm dần theo thời gian
+>A) Tỉ số vẫn tính được chừng nào policy cũ còn cho hành động ấy xác suất dương. Nó chỉ trở nên rất lớn hoặc rất nhỏ.
+>C) Không có luật nào như vậy: PPO vẫn học vài lượt trên cùng một batch. Giới hạn đến từ việc policy đi xa dần.
+>D) Phần thưởng đã ghi lại thì không đổi. Thứ thay đổi là xác suất mà policy hiện tại gán cho hành động đó.
+E: Tỉ số sửa được độ lệch giữa hai policy, nhưng khi chúng khác nhau nhiều, vài mẫu mang trọng số khổng lồ và ước lượng dao động dữ dội. Tỉ số vẫn tính được, chỉ là không còn đáng tin.
+S: F1.6
+
+drill: td-error
+drill: ppo-clip
+
+@ grpo | GRPO | GR1 | 2 GR1 | Bảy câu về bài 2 và GR1. Nhớ lại cả PPO trước khi bắt đầu.
+
+Q: Loss của GRPO vẫn chạy nhưng tỉ lệ làm đúng đứng yên ở 0%. Bạn nghi điều gì trước?
+A) Độ lệch chuẩn của nhóm lớn nên advantage quá mạnh
+B) KL tới mô hình tham chiếu đã giảm về đúng bằng 0
+C) Phép cắt chặn hết các câu trả lời đúng trong nhóm
+*D) Mọi câu trong nhóm đều sai nên không có gì để so
+>A) Khi mọi câu cùng sai, điểm trong nhóm không dao động chút nào. Độ lệch chuẩn bằng 0 và advantage cũng bằng 0, không hề mạnh.
+>B) KL bằng 0 nghĩa là policy chưa rời mô hình tham chiếu. Đó có thể là hệ quả của việc thiếu tín hiệu, chưa phải nguyên nhân.
+>C) Tỉ lệ làm đúng là 0% nên trong nhóm không có câu đúng nào để chặn. Phép cắt cũng chỉ nhìn tỉ số, không nhìn đúng sai.
+E: Cả nhóm cùng điểm thì mọi advantage bằng 0, và phần học từ phần thưởng không có tín hiệu. Hãy đổi sang đề dễ hơn, tăng cỡ nhóm, hoặc cho mô hình làm quen bằng SFT trước. Loss còn chạy có thể vì các số hạng khác như KL.
+S: 2.8
+
+Q: Hai đội cùng sinh 512 câu mỗi bước. Đội 1 dùng 64 đề × 8 câu, đội 2 dùng 8 đề × 64 câu. Khi đề rất khó, đội 2 được gì?
+*A) Mỗi đề có nhiều cơ hội hơn để có câu đúng
+B) Nhiều đề khác nhau hơn trong mỗi bước cập nhật
+C) Advantage của mỗi câu đúng chắc chắn nhỏ hơn
+D) Tổng chi phí sinh câu trả lời giảm tám lần
+>B) Đội 2 chỉ thấy 8 đề mỗi bước, còn đội 1 thấy 64. Nhiều đề khác nhau hơn là lợi thế của đội 1.
+>C) Trong nhóm 64, câu đúng càng hiếm thì càng nổi bật so với trung bình, nên advantage của nó thường lớn hơn chứ không nhỏ hơn.
+>D) $64\times8$ và $8\times64$ đều là 512 câu. Số câu phải sinh như nhau nên chi phí không giảm tám lần.
+E: Khi mỗi câu hiếm khi đúng, nhóm 64 dễ có ít nhất một câu đúng hơn nhóm 8. Cái giá là mỗi bước chỉ thấy 8 đề. Tổng số câu như nhau nên chi phí sinh gần như bằng nhau.
+S: GR1.1
+
+Q: Mô hình trả lời đúng nhưng ngày càng chèn thêm một đoạn thừa vô ích. Đặc điểm nào của cách chấm giải thích điều này?
+A) Baseline của nhóm được tính sau khi cắt tỉ số
+B) Mỗi token nhận một phần thưởng riêng rất nhỏ
+*C) Cả câu dùng chung một hệ số nên đoạn thừa được khen
+D) Độ lệch chuẩn trong nhóm bị chia hai lần cho câu dài
+>A) Baseline của nhóm tính từ điểm của các câu, còn phép cắt chỉ đụng tới tỉ số. Thứ tự ấy không làm đoạn thừa được khen.
+>B) Nếu từng token có điểm riêng thì đoạn thừa đã có thể bị chấm thấp. Ở đây chỉ có một điểm cho cả câu.
+>D) Độ lệch chuẩn là một số chung cho cả nhóm, chia một lần cho mọi câu. Nó không phân biệt câu dài với câu ngắn.
+E: Khi chỉ chấm kết quả cuối, mọi token của câu đúng nhận cùng một lời khen, kể cả đoạn không góp gì. Chấm theo từng bước hoặc có tín hiệu từ teacher cho từng token thì phân biệt được.
+S: 2.2
+
+Q: Đoạn mã này tính advantage cho batch nhiều đề. Lỗi nằm ở đâu?<br>`# r: [số_đề, cỡ_nhóm]`<br>`adv = r - r.mean()`<br>`adv = adv / (r.std() + eps)`
+A) `eps` phải được cộng vào tử số, không vào mẫu số
+*B) Trung bình và độ lệch phải tính riêng trong từng đề
+C) Phải lấy trung bình theo cột để so các đề với nhau
+D) Phải nhân với độ lệch chuẩn thay vì chia cho nó
+>A) `eps` nằm ở mẫu số để tránh chia cho 0. Đưa nó lên tử số thì mất tác dụng ấy mà lỗi trộn các đề vẫn còn.
+>C) Lấy trung bình theo cột là so câu thứ nhất của mọi đề với nhau, vẫn trộn đề dễ với đề khó. Phải so các câu trong cùng một đề.
+>D) Nhân với độ lệch chuẩn thì nhóm dao động mạnh lại càng mạnh hơn. Phép chia mới đưa các nhóm về cùng một cỡ.
+E: Mã đang so câu trả lời với trung bình của cả batch. Khi đó câu đúng ở đề dễ và câu đúng ở đề khó bị coi như nhau. GRPO so trong từng nhóm: dùng `r.mean(dim=1, keepdim=True)` và làm tương tự với độ lệch chuẩn.
+S: 2.2
+
+Q: Ở R2 và R4, critic cho biết mốc so sánh. GRPO bỏ critic, vậy nó trả giá bằng điều gì?
+A) Phải biết trước đáp án của từng bước trung gian
+B) Không dùng lại được mẫu nên phải bỏ phép cắt
+C) Gradient lệch hẳn sang hướng làm giảm phần thưởng
+*D) Phải sinh nhiều câu cho cùng một đề để có mốc
+>A) Điểm cho từng bước chỉ cần khi bạn muốn chấm cả quá trình. GRPO vẫn chạy được với một điểm duy nhất cho cả câu.
+>B) GRPO vẫn giữ tỉ số và phép cắt của PPO, nên vẫn học được vài lượt trên cùng một batch.
+>C) Mốc trung bình nhóm vẫn đẩy câu điểm cao lên và câu điểm thấp xuống. Bỏ critic làm đổi chi phí, không đảo hướng học.
+E: Trung bình nhóm chỉ có nghĩa khi có cả nhóm, nên chi phí chuyển từ nuôi critic sang sinh thêm câu. GRPO vẫn dùng tỉ số và phép cắt của PPO, nên vẫn học được vài lượt trên một batch.
+S: 2.4
+
+drill: grpo-advantage
+drill: mixed-group
+
+@ kl | Hai chiều của KL | 4 | 3 4 | Bảy câu về OPD và KL, với một câu quay lại F2.
+
+Q: Student nhỏ học từ teacher viết được theo hai phong cách. Student chỉ còn viết một phong cách, rất trôi chảy. Loss nào dễ dẫn tới điều này?
+A) Forward KL, vì nó phạt nặng khi bỏ sót phong cách
+*B) Reverse KL, vì nó phạt khi viết điều teacher không ưa
+C) Cross-entropy trên các câu do chính teacher viết ra
+D) Không loss nào, vì KL vẫn bằng 0 khi chọn một phong cách
+>A) Bạn nói đúng tính chất của forward KL, nhưng tính chất ấy kéo student phủ cả hai phong cách. Hiện tượng ở đây là chiều ngược lại.
+>C) Cross-entropy trên câu của teacher là forward KL cộng một hằng số. Bỏ một phong cách thì loss trên các câu thuộc phong cách ấy tăng vọt.
+>D) Teacher có hai phong cách mà student chỉ còn một thì hai phân phối khác nhau, nên KL phải dương.
+E: Reverse KL lấy trung bình theo student. Bỏ một phong cách chỉ bị phạt nhẹ, còn viết vào khoảng giữa hai phong cách thì bị phạt nặng. Dù vậy, chọn một trong hai vẫn cho KL dương, không phải bằng 0.
+S: 4.2
+
+Q: Bạn chỉ có sẵn một kho câu trả lời do teacher viết từ trước, không gọi được teacher nữa. Mục tiêu nào làm được ngay?
+*A) Forward KL, tức cross-entropy trên các câu có sẵn
+B) Reverse KL, tính trên các câu student vừa sinh ra
+C) Reverse KL, chỉ cần đổi dấu của cross-entropy
+D) On-policy distillation với tín hiệu ở từng token
+>B) Muốn tính reverse KL, bạn phải hỏi teacher cho câu student vừa viết xác suất bao nhiêu. Ở đây không gọi được teacher nữa.
+>C) Đổi dấu cross-entropy là dạy student tránh câu của teacher. Reverse KL lấy trung bình theo student, nên cần cả mẫu khác lẫn teacher.
+>D) OPD cần teacher chấm từng token mà student vừa viết. Kho có sẵn chỉ chứa chữ của teacher.
+E: Khi teacher cố định, forward KL và cross-entropy trên mẫu của teacher chỉ khác nhau một hằng số. Reverse KL cần xác suất teacher gán cho chữ student viết, mà ở đây không hỏi teacher được nữa.
+S: 4.4
+
+Q: Trong lúc chạy OPD, một token cho $\ln(p_S/p_T)$ bằng $-0{,}4$. Đồng nghiệp nói KL bị âm nên mã sai. Bạn trả lời sao?
+A) Đúng là sai, vì KL ở từng token cũng phải dương
+B) Phải lấy trị tuyệt đối trước khi cộng vào loss
+C) Teacher và student đã bị đổi chỗ trong công thức
+*D) Một token có thể âm, chỉ trung bình mới không âm
+>A) KL không âm là tính chất của trung bình. Ở token mà teacher tin hơn student, log tỉ số âm, như $-0{,}4$ ở đây.
+>B) Trị tuyệt đối xóa mất dấu, tức là xóa luôn thông tin nên tăng hay giảm token. Tổng thu được cũng không còn là KL.
+>C) $\ln(p_S/p_T)$ lấy trung bình theo student đúng là reverse KL. Đổi chỗ hai mô hình thì vẫn có token cho số âm.
+E: KL là trung bình của log tỉ số theo student. Ở token mà teacher tin hơn student, log tỉ số âm là bình thường. Lấy trị tuyệt đối làm mất đúng thông tin về hướng cần học.
+S: 4.11
+
+Q: Đoạn mã này định tính reverse KL trên cả từ điển. Lỗi nằm ở đâu?<br>`ps = softmax(student_logits)`<br>`pt = softmax(teacher_logits)`<br>`loss = (pt * (pt.log() - ps.log())).sum(-1)`
+A) Phải dùng `mean(-1)` thay cho `sum(-1)` trên cả từ điển
+B) Phải tách gradient khỏi `ps` trước khi lấy log
+*C) Đây là forward KL, vì trung bình được lấy theo `pt`
+D) Phải bỏ `log` vì softmax đã trả về log-xác suất
+>A) KL là tổng trên cả từ điển, với trọng số đã nằm sẵn trong `pt`. Dùng `mean(-1)` chỉ chia thêm cho cỡ từ điển.
+>B) `ps` là chỗ duy nhất gradient đi vào student. Tách nó ra thì loss không dạy được gì.
+>D) `softmax` trả về xác suất, `log_softmax` mới trả về log-xác suất. Bỏ `log` đi thì công thức không còn là KL.
+E: Trọng số đứng ngoài ngoặc cho biết lấy trung bình theo ai. Reverse KL là `ps * (ps.log() - pt.log())`. Mã vẫn chạy và loss vẫn dương, nên hãy đọc trọng số trước khi tin tên biến.
+S: 4.6
+
+Q: Theo F2, $\mathrm{KL}(P\,\|\,Q)$ vô hạn khi $Q$ cho xác suất 0 ở nơi $P$ có thể ra. Với reverse KL, điều này nhắc bạn cẩn thận khi nào?
+A) Khi student bỏ hẳn một token mà teacher vẫn hay dùng
+*B) Khi teacher bị cắt top-k mà student vẫn viết ngoài đó
+C) Khi cả hai mô hình cùng cho một token xác suất 0
+D) Khi teacher có temperature cao hơn của student
+>A) Student bỏ hẳn một token của teacher thì forward KL mới vô hạn. Reverse KL lấy trung bình theo student, nên token ấy có trọng số 0.
+>C) Khi cả hai cùng cho xác suất 0, số hạng ấy được quy ước bằng 0 nên không gây vô hạn.
+>D) Temperature cao làm xác suất của teacher trải đều hơn, nên các token càng xa số 0. KL khi đó càng dễ hữu hạn.
+E: Reverse KL lấy trung bình theo student và chia cho xác suất của teacher. Cắt top-k biến xác suất teacher ngoài nhóm thành 0, nên chỉ cần student chạm vào đó là vô hạn. Student bỏ một token của teacher thì làm forward KL vô hạn, không phải reverse.
+S: F2.6
+
+drill: teacher-signal
+drill: token-loss

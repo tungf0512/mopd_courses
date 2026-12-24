@@ -1,0 +1,9 @@
+$\theta$ :: Tham số duy nhất của mô hình tí hon :: C2.1
+$p=\sigma(\theta)$ :: Xác suất làm đúng bài, qua hàm sigmoid :: C2.1
+$J$ :: Mục tiêu đang tối đa: $J=p$ với RL, $J=\log p$ ở C2.4 :: C2.1
+$t$ :: Thời gian của phương trình liên tục, chưa quy đổi ra số bước huấn luyện :: C2.1
+$p_0$ :: Xác suất đúng lúc bắt đầu huấn luyện :: C2.2
+$T(p_0\to\tfrac12)$ :: Thời gian để xác suất đúng đi từ $p_0$ lên một nửa :: C2.2
+$G$ :: Số câu sinh trong một nhóm cho cùng bài :: C2.3
+$1-(1-p)^G$ :: Xác suất một nhóm có ít nhất một câu đúng, tức có tín hiệu để học :: C2.3
+$\pi(y)$ :: Xác suất policy sinh ra câu $y$ :: C2.4

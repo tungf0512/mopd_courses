@@ -136,31 +136,47 @@ Buổi thứ hai giúp bạn đối chiếu R1-Zero với công thức nhiều g
 
 [[36 quiz]]
 .qs
-Q: Có 12 đề gốc, mỗi đề sinh 5 biến thể. Chia tập thế nào để cùng một bài không nằm ở cả train lẫn test?
-A) Sinh hết 60 dòng rồi chia ngẫu nhiên
-B) Đưa biến thể của tập test vào dữ liệu khởi động cho mô hình quen dạng
-*C) Chia theo bài gốc trước, sinh biến thể sau
-D) Để mọi lời giải của teacher vào train, bất kể của bài nào
-E: Mọi biến thể của một bài phải đi cùng nhau. Sau đó vẫn nên rà xem hai bài gốc khác nhau có quá giống nhau không.
+Q: Bạn có 12 bài gốc và muốn mỗi bài có 5 biến thể. Làm theo thứ tự nào thì không bài nào nằm ở cả train lẫn test?
+A) Sinh đủ 60 dòng, chia ngẫu nhiên, rồi xóa các dòng trùng khít
+B) Sinh đủ 60 dòng, chia 5 biến thể của mỗi bài thành 3/1/1
+*C) Chia 12 bài gốc thành 8/2/2, rồi mới sinh các biến thể
+D) Chia 8/2/2 bài gốc, rồi lấy lời giải teacher của cả 12 bài
+>A) Biến thể đã được thay số hay dịch sang tiếng khác nên không trùng khít với bản gốc. Xóa dòng trùng chữ sẽ bỏ sót gần hết các cặp rò.
+>B) Chia đều từng bài cho ba tập là cách chắc chắn nhất để bài nào cũng có mặt ở cả train lẫn test.
+>D) Phần chia tập thì đúng, nhưng lời giải của 2 bài test đã lọt vào dữ liệu huấn luyện. Điểm test không còn đo khả năng giải bài mới.
+E: Mọi biến thể của một bài gốc phải đi cùng nhau, nên ta chia theo `problem_family_id` trước rồi mới sinh biến thể, được 40/10/10 dòng. Chia đều 3/1/1 trong từng bài nghe công bằng nhưng lại đặt bài nào cũng ở cả hai phía. Sau đó vẫn nên rà xem hai bài gốc khác mã có quá giống nhau không.
+S: VR3.3
 
-Q: Policy tham chiếu và policy sinh rollout có buộc phải là cùng một checkpoint không?
-*A) Không, chúng làm hai việc khác nhau
-B) Có, trong mọi thuật toán
-C) Có, khi phần thưởng chỉ gồm 0 và 1
-D) Không quan trọng, chỉ cần lưu một trong hai
-E: Một bên là mốc để đo KL, một bên là mô hình đã viết ra dữ liệu. Hãy lưu và ghi tên từng bên.
+Q: Ở bước đầu, policy sinh dữ liệu và policy tham chiếu là cùng một checkpoint, nên mã dùng chung một biến cho cả hai. Biến ấy được cập nhật sau mỗi bước. Vài trăm bước sau, chuyện gì xảy ra?
+*A) KL bị đo so với chính policy đang học, nên không còn mốc giữ
+B) Log-xác suất lúc sinh lấy từ checkpoint cũ, nên tỉ số bị sai
+C) Không có gì sai, KL gần 0 cho thấy policy đang rất ổn định
+D) Chỉ sai khi lúc sinh có dùng nhiệt độ khác 1 hoặc top-p
+>B) Biến chung được cập nhật mỗi bước, nên phía sinh dữ liệu vẫn đúng. Chỗ hỏng nằm ở phía mốc tham chiếu.
+>C) KL gần 0 ở đây vì bạn đang so mô hình với chính nó. Con số đẹp ấy không giữ mô hình lại chút nào.
+>D) Nhiệt độ và top-p làm lệch log-xác suất lúc sinh, đó là một lỗi khác. Gộp hai policy thì sai ngay cả khi lấy mẫu bình thường.
+E: Policy tham chiếu là mốc đứng yên để đo KL, còn policy sinh dữ liệu đổi theo từng bước. Gộp vào một biến được cập nhật thì mốc trôi theo mô hình, KL luôn gần 0 và không còn kéo mô hình lại. Ngày đầu hai vai trò trùng checkpoint, nhưng vẫn phải lưu và ghi tên riêng.
+S: VR3.4
 
-Q: Bạn sinh 100 lời giải và giữ 30 làm dữ liệu SFT. Báo cáo chi phí phải tính những gì?
-A) Token của 30 lời giải được giữ
-B) Số bước optimizer
-C) Token của 100 lời giải, bỏ phần chấm vì nó chạy trên CPU
-*D) Mọi lượt sinh và chấm, kể cả 70 lời giải bị loại
-E: Không có 70 lời giải kia thì bạn cũng không biết 30 lời giải nào là đúng. Chi phí ấy đã thật sự phát sinh.
+Q: Bạn sinh 100 lời giải, bộ chấm giữ lại 30 lời giải làm dữ liệu SFT. Báo cáo chi phí tạo dữ liệu phải tính những gì?
+A) Token sinh ra của 30 lời giải đã được giữ lại
+B) Số bước optimizer của lượt SFT trên 30 lời giải
+C) Token sinh ra của cả 100 lời giải, nhưng bỏ phần chấm
+*D) Lượt sinh và lượt chấm của cả 100 lời giải
+>A) 70 lời giải bị loại cũng đã tốn token. Không sinh chúng thì bạn không biết 30 lời giải nào đáng giữ.
+>B) Đó là chi phí huấn luyện, đến sau. Câu hỏi là chi phí để có được 30 lời giải này.
+>C) Chấm cũng tốn thời gian và máy cho từng lời giải, kể cả lời giải bị loại. Bỏ đi thì công thức trông rẻ hơn thực tế.
+E: Không có 70 lời giải bị loại thì bạn cũng không lọc ra được 30 lời giải tốt, nên chi phí ấy đã thật sự phát sinh. Báo cả sinh lẫn chấm cho mọi lượt. Lưu luôn 70 lời giải kia, vì chúng giúp soi lỗi bộ chấm.
+S: VR3.5
 
-Q: Điểm tăng sau chuỗi RL, lọc mẫu, rồi SFT. Kết luận nào vừa đúng mức?
-A) Toàn bộ phần tăng là nhờ RL
-*B) Cả chuỗi tốt hơn theo phép đo này; muốn chia công thì cần thêm phép so
-C) SFT không có tác dụng gì
-D) Không còn cần tập giữ riêng nữa
-E: Ba thứ đã thay đổi cùng lúc. Muốn biết phần của từng bước, phải có nhánh đối chứng bỏ đúng bước ấy.
+Q: Điểm validation tăng sau chuỗi RL, lọc mẫu, rồi SFT. Kết luận nào vừa đúng mức?
+A) Phần lớn mức tăng là nhờ RL, vì RL đã sinh ra dữ liệu lọc
+*B) Cả chuỗi giúp ích; muốn chia công thì cần nhánh đối chứng
+C) Mức tăng chủ yếu do SFT, vì đó là bước sát mô hình cuối
+D) Mô hình cuối giỏi lên, nên kỹ năng ngoài toán cũng giữ được
+>A) RL có góp dữ liệu, nhưng lọc mẫu và SFT cũng đổi cùng lúc. Không có nhánh bỏ RL thì không biết phần của nó.
+>C) Đứng cuối chuỗi không có nghĩa là góp nhiều nhất. SFT học từ dữ liệu mà RL và bước lọc tạo ra.
+>D) Phép đo này chỉ nói về nhiệm vụ được thưởng. Kỹ năng khác phải có bảng đo riêng mới biết có bị sút hay không.
+E: Ba thứ đã đổi cùng lúc, nên điểm của mô hình cuối chỉ nói về cả chuỗi. Muốn biết phần của một bước, phải có nhánh đối chứng giống hệt, chỉ bỏ đúng bước ấy. Gán công cho bước đầu hay bước cuối chỉ là đoán.
+S: VR3.7
 [[/]]

@@ -1,0 +1,7 @@
+$I$ :: Arithmetic intensity: số phép tính làm được trên mỗi byte đọc ghi. Ở đây không phải ma trận đơn vị :: P1.4
+$I\times\text{băng thông}$ :: Trần tốc độ khi GPU phải chờ bộ nhớ :: P1.4
+$2n^3$ :: Số phép tính để nhân hai ma trận $n\times n$, trong khi chỉ đọc ghi cỡ $3n^2$ số :: P1.4
+$(B,T,d)$ :: Shape thường gặp: $B$ câu, mỗi câu $T$ token, mỗi token một vector $d$ số :: P1.5
+$W$ :: Ma trận trọng số shape $(d,h)$. Trong `[N,C,H,W]` ở P1.6, nó là chiều rộng ảnh :: P1.5
+$(3,1)$ :: Trong ví dụ bộ nhớ là stride, tức số ô phải nhảy khi sang hàng và sang cột, không phải shape :: P1.5
+$H$ :: Chiều cao ảnh trong `[N,C,H,W]`, nhưng là số head trong `[B,T,H,Dh]` :: P1.6

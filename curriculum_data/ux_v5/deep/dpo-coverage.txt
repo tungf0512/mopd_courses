@@ -1,0 +1,2 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+DP4.7 :: Dành cho bạn sắp thu thêm dữ liệu cặp, chia tập kiểm tra, hoặc viết báo cáo về độ phủ của dữ liệu.

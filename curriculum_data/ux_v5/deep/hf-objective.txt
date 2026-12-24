@@ -1,0 +1,5 @@
+# Các mục đào sâu của bài: mã mục :: mục này dành cho ai. Mục không ghi ở đây thuộc phần lõi.
+HF3.7 :: Dành cho bạn thích nghe giảng bằng tiếng Anh, hoặc muốn biết công thức này còn được dùng ở đâu.
+HF3.8 :: Dành cho bạn muốn một cận chặt chẽ: KL nhỏ thì reward được phép lệch tối đa bao nhiêu.
+HF3.9 :: Dành cho bạn đọc bài báo đặt hệ số $\alpha$ trước reward thay vì $\beta$ trước KL.
+HF3.10 :: Dành cho bạn huấn luyện trợ lý trò chuyện nhiều lượt hoặc agent dùng công cụ.

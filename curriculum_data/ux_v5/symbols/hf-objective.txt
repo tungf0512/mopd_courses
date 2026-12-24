@@ -1,0 +1,13 @@
+$q$ :: Mô hình tham chiếu, thường là bản SFT đứng yên. Phí KL đo khoảng cách tới nó :: HF3.1
+$\beta$ :: Giá của mỗi đơn vị KL: càng lớn thì lời giải càng gần $q$. Nó đi theo thang reward và đơn vị của KL :: HF3.1
+$J(\pi)$ :: Mục tiêu: reward trung bình trừ $\beta$ lần $\mathrm{KL}(\pi\,\|\,q)$ :: HF3.1
+$\pi^*$ :: Policy tối ưu khi được chọn tự do mọi phân phối: tỉ lệ với $q(y)e^{r(y)/\beta}$ :: HF3.2
+$Z$ :: Tổng các trọng số $q(y)e^{r(y)/\beta}$, chia cho nó để thành xác suất :: HF3.2
+$c(x)$ :: Hằng số cộng vào reward của mọi câu cùng một prompt; không đổi lời giải :: HF3.6
+$\delta$ :: Mức trần của KL với một prompt cố định, dùng trong bất đẳng thức Pinsker :: HF3.8
+$[m,M]$ :: Khoảng chứa mọi giá trị reward, cho biết reward trung bình lệch tối đa bao nhiêu :: HF3.8
+$\alpha$ :: Hệ số nhân vào reward khi KL đứng một mình; bằng $1/\beta$ chỉ khi reward là reward gốc :: HF3.9
+$\pi_{\text{old}}$ :: Mô hình đã sinh ra batch, khác với mô hình tham chiếu $q$ :: HF3.12
+$c$ :: Phí trừ cho mỗi token trong $R-cT$; khác $c(x)$ vì câu dài bị trừ nhiều hơn :: HF3.13
+$T$ :: Số token của câu trả lời, không phải temperature :: HF3.13
+$\gamma$ :: Hệ số chiết khấu theo thời gian; nhỏ hơn 1 thì khoản cộng ở cuối cũng phụ thuộc độ dài :: HF3.13

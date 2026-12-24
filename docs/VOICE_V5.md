@@ -98,6 +98,10 @@ Dòng bắt đầu bằng `% ` là ghi chú, không hiện ra. Khối neo của 
 - Quiz: hỏi như người thầy hỏi. Lựa chọn sai phải nghe hợp lý, và đáp án đúng không nên là câu dài nhất một cách lộ liễu. Giải thích phải nói **vì sao**.
 - `.read` giữ nguyên phần bên trái dấu `::`.
 
+## Lời giải nhắc tới một lựa chọn
+
+Trang xáo thứ tự đáp án. Trong dòng `E:` hãy viết `‹B›` thay cho "B", trang sẽ đổi sang chữ cái đang hiện. Nếu được thì nhắc lại ý của lựa chọn, người học khỏi phải dò.
+
 ## Kiểm tra
 
 ```bash

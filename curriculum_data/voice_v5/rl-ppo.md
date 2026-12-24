@@ -248,58 +248,90 @@ Tỉ số, KL và tỉ lệ bị cắt vẫn rất có ích, chỉ là chúng tr
 [[51 quiz]]
 .qs
 Q: $A<0$ và tỉ số $r=1{,}3$, với $\varepsilon=0{,}2$. Gradient của mục tiêu có cắt thế nào?
-A) Bằng 0, vì $r$ đã ra ngoài khoảng
-*B) Vẫn đầy đủ, kéo xác suất của hành động dở xuống
-C) Đổi dấu, đẩy xác suất lên
-D) Không xác định
-E: Phép $\min$ chọn $-1{,}3|A|$, là bản chưa cắt. Chỉ khi đi xa theo hướng có lợi thì động lực mới bị lấy đi, còn ở đây policy đang đi sai hướng.
+A) Bằng 0, vì tỉ số đã ra ngoài khoảng cắt
+*B) Vẫn đầy đủ, kéo xác suất của hành động xuống
+C) Vẫn đầy đủ, đẩy xác suất của hành động lên thêm
+D) Bị thu nhỏ, vì tỉ số được kéo về $1{,}2$ trước khi nhân
+>A) Ra ngoài khoảng chưa đủ để gradient tắt. Phép $\min$ so $-1{,}3$ với $-1{,}2$ (khi $A=-1$) và chọn $-1{,}3$, tức bản chưa cắt.
+>C) Gradient đúng là còn, nhưng dấu của $A$ quyết định hướng. $A<0$ nghĩa là hành động dở, nên xác suất phải giảm.
+>D) Bản đã cắt có mặt trong phép so, nhưng $\min$ không chọn nó. Bản được chọn là bản nguyên, nên gradient không bị thu nhỏ.
+E: Phép $\min$ so $-1{,}3|A|$ với $-1{,}2|A|$ và chọn số nhỏ hơn, tức bản chưa cắt. Policy vừa lỡ tăng xác suất một hành động dở, nên phải được kéo về. Ra ngoài khoảng chỉ làm gradient bằng 0 khi đi theo hướng có lợi.
+S: R4.5
 
-Q: Một hệ thống RLHF kiểu actor–critic thường có những vai nào?
-A) Bắt buộc bốn mạng độc lập, mỗi mạng một GPU
-*B) Actor, reference, reward, critic; các vai có thể chia sẻ mạng
-C) Chỉ actor, vì reference không ảnh hưởng gì
-D) Actor và critic; điểm thưởng lấy từ critic
-E: Bốn vai là bốn việc phải làm. Chia sẻ thân mạng hay lưu sẵn kết quả quyết định số bản mô hình thật sự nằm trong bộ nhớ.
+Q: Một bạn nói: "RLHF kiểu actor–critic có bốn vai, nên phải nạp đủ bốn mạng riêng." Nhận xét nào đúng?
+A) Bạn ấy đúng, vì vai nào cũng cần tham số và gradient riêng
+*B) Chưa đúng, vì các vai có thể chung mạng hoặc lưu sẵn kết quả
+C) Chưa đúng, vì reference chính là actor đang được huấn luyện
+D) Chưa đúng, vì critic đã chấm luôn điểm thưởng của cả câu
+>A) Reference và reward model đều đóng băng, chúng không cần gradient. Còn critic có khi chỉ là một đầu ra gắn thêm vào thân của actor.
+>C) Actor thay đổi từng bước, còn reference là bản SFT đứng yên. Nếu là một thì phạt KL luôn bằng 0.
+>D) Critic đoán xem từ token này trở đi được trung bình bao nhiêu. Điểm của câu đã viết xong là việc của reward model.
+E: Actor, reference, reward và critic là bốn việc phải làm; chia sẻ mạng thế nào quyết định có bao nhiêu bản nằm trong bộ nhớ. Reference là bản SFT *đóng băng*, khác với actor đang thay đổi. Critic đoán giá trị ở từng token, còn điểm của cả câu do reward model chấm.
+S: R4.6
 
-Q: Baseline không phụ thuộc hành động. Vì sao trừ nó đi mà gradient trung bình không đổi?
-A) Vì $b$ rất nhỏ so với $R$
-*B) Vì $\mathbb{E}_{a\sim\pi}[\nabla\log\pi]=0$, nên phần chứa $b$ triệt tiêu
-C) Vì $b$ được học bằng một mạng riêng
-D) Vì phép cắt đã loại bỏ $b$
-E: $b$ là hằng số khi lấy trung bình theo hành động, nên phần thêm vào bằng $b$ nhân 0. Độ nhiễu thì có đổi, và một mốc khéo làm nó giảm.
+Q: Baseline $b$ không phụ thuộc hành động. Vì sao trừ nó đi mà gradient trung bình không đổi?
+A) Vì $b$ gần bằng $R$ nên phần thêm vào rất nhỏ
+*B) Vì $\nabla\log\pi$ có trung bình bằng 0 theo hành động
+C) Vì $b$ được `detach` nên đạo hàm của nó bằng 0
+D) Vì $b$ làm phương sai giảm nên độ lệch cũng giảm
+>A) $b$ lớn hay nhỏ đều được. Trừ 1.000 điểm khỏi mọi $R$ thì gradient trung bình vẫn nguyên, chỉ có độ nhiễu thay đổi.
+>C) Thử nghĩ tới một mốc phụ thuộc hành động rồi `detach` nó: gradient vẫn có thể lệch. Vậy `detach` chưa phải lý do.
+>D) Phương sai và độ lệch là hai chuyện riêng. Có mốc làm gradient nhiễu hơn mà trung bình vẫn đúng.
+E: Khi lấy trung bình theo hành động, $b$ là hằng số, nên phần thêm vào bằng $b\,\mathbb{E}_{a\sim\pi}[\nabla\log\pi]=0$. Độ lớn của $b$ không quan trọng. Việc `detach` cũng không phải lý do: một mốc phụ thuộc hành động dù có `detach` vẫn có thể làm lệch gradient. Độ nhiễu thì có đổi, và một mốc khéo làm nó giảm.
+S: R4.1
 
-Q: Tỉ số $r_t=\pi_\theta/\pi_{\theta_{\text{old}}}$ dùng để làm gì?
-A) Đo độ dài câu trả lời
-*B) Cân lại các hành động trong mẻ cũ theo policy mới
-C) Thay cho advantage
-D) Sửa cả phân phối trạng thái về đúng policy mới
-E: Nó chỉ cân lại hành động tại những trạng thái đã gặp. Các trạng thái vẫn do policy cũ dẫn tới, nên mục tiêu này chỉ đáng tin khi hai policy còn gần nhau.
+Q: Policy đã qua vài bước cập nhật, bạn vẫn dùng mẻ mẫu cũ và nhân mỗi mẫu với $r_t=\pi_\theta/\pi_{\theta_{\text{old}}}$. Phép nhân ấy sửa được gì?
+A) Cả hành động lẫn trạng thái, nên dùng mẻ cũ bao lâu cũng được
+*B) Trọng số của hành động, còn trạng thái vẫn của policy cũ
+C) Trọng số của trạng thái, còn hành động vẫn của policy cũ
+D) Sai số của advantage, vì critic được cân lại theo policy mới
+>A) Tỉ số chỉ so xác suất của hành động tại một trạng thái đã gặp. Những trạng thái mà policy mới sẽ dẫn tới không hề có trong mẻ cũ.
+>C) Bạn đã đổi chỗ hai thứ. Nhìn công thức: tử và mẫu đều là $\pi(a_t\mid s_t)$, xác suất của hành động khi đã đứng ở $s_t$.
+>D) Advantage được tính từ trước và đứng yên. Nhân với tỉ số chỉ đổi trọng số của mẫu, critic đoán sai thì vẫn sai.
+E: Tỉ số cân lại hành động tại những trạng thái đã gặp. Policy mới có thể dẫn tới những trạng thái khác, và phép nhân này không biết gì về chúng. Vì vậy mục tiêu chỉ đáng tin khi hai policy còn gần nhau.
+S: R4.2
 
-Q: Phép cắt trong PPO làm được điều gì?
-A) Ép tỉ số luôn nằm trong $[1-\varepsilon,\,1+\varepsilon]$
-*B) Thôi thưởng thêm khi tỉ số đi xa theo hướng có lợi
-C) Loại bỏ advantage khỏi loss
-D) Đảm bảo KL sau cập nhật không vượt $\varepsilon$
-E: Nó bỏ lực đẩy trực tiếp, nhưng tham số dùng chung vẫn có thể đưa tỉ số qua biên. Muốn chặn KL, bạn phải theo dõi KL, chỉnh learning rate hoặc dừng sớm.
+Q: Một hành động tốt đã có tỉ số vượt $1+\varepsilon$. Phép cắt của PPO làm gì với nó?
+A) Kéo tỉ số về lại $1+\varepsilon$ ở bước cập nhật sau
+*B) Thôi thưởng thêm, nhưng tỉ số vẫn có thể trôi tiếp
+C) Giữ tỉ số đứng yên cho tới khi sinh mẻ mẫu mới
+D) Đổi dấu gradient để xác suất của hành động giảm
+>A) Mục tiêu nằm ngang thì không còn lực nào, kể cả lực kéo về. Muốn kéo về, mục tiêu phải giảm khi tỉ số tăng.
+>C) Các token khác dùng chung tham số vẫn đang được cập nhật. Xác suất của token này vì thế vẫn có thể trôi.
+>D) Hành động này tốt nên không có lý do gì để giảm xác suất của nó. Đạo hàm ở vùng này bằng 0, chưa hề đổi dấu.
+E: Mục tiêu của token ấy nằm ngang, nên lực đẩy trực tiếp biến mất. Giống như nhấc chân khỏi ga: không có gì đạp phanh hay kéo xe lùi. Các token khác dùng chung tham số vẫn có thể đưa tỉ số đi xa hơn, nên muốn giữ KL nhỏ thì phải theo dõi KL.
+S: R4.3
 
-Q: PPO-Clip và một công thức huấn luyện GRPO liên hệ với nhau thế nào?
-A) Hai mục tiêu không có gì chung
-*B) Có thể cùng dạng mục tiêu có cắt, nhưng khác cách tính advantage và nhiều chi tiết khác
-C) GRPO bỏ mọi tỉ số xác suất
-D) Chỉ khác nhau đúng một hằng số
-E: GRPO thường lấy điểm so với nhóm thay cho critic. KL, mặt nạ, cách lấy trung bình và cách lấy mẫu còn tùy từng bản, nên phải đọc cụ thể.
+Q: Một bản GRPO giữ nguyên phép cắt của PPO. Thay đổi cốt lõi trong mục tiêu của nó là gì?
+A) Tỉ số giờ so teacher với student, thay cho policy mới với cũ
+*B) Advantage lấy từ điểm so với nhóm, thay cho critic
+C) Phép cắt áp vào phần thưởng, thay cho tỉ số xác suất
+D) Mẫu số của tỉ số là mô hình tham chiếu, thay cho policy cũ
+>A) Tỉ số giữa teacher và student thuộc về chưng cất. Trong GRPO, tỉ số vẫn là policy đang học chia cho policy đã sinh mẫu.
+>C) Phép cắt vẫn đặt lên tỉ số xác suất như ở PPO. Phần thưởng thì đi đường khác: trừ trung bình nhóm để thành advantage.
+>D) Mẫu số phải là policy đã sinh ra mẻ mẫu, nếu không tỉ số chẳng còn cân lại được gì. Mô hình tham chiếu chỉ xuất hiện ở phần KL.
+E: Dạng $\min$ và tỉ số mới trên cũ vẫn như trước, chỉ con số khen chê đổi nguồn. Mô hình tham chiếu có mặt ở phần phạt KL, không ở mẫu số của tỉ số. Cách đặt KL, mặt nạ, cách lấy trung bình và cách lấy mẫu còn tùy từng bản, nên phải đọc cụ thể.
+S: R4.3
 
 Q: Trên cùng một batch, mục tiêu có cắt luôn nhỏ hơn hoặc bằng mục tiêu chưa cắt. Vậy nó có phải cận dưới của điểm thật không?
-A) Có, vì phép $\min$ luôn bi quan
-B) Có, chỉ cần $\varepsilon=0{,}2$
-*C) Không, bất đẳng thức chỉ so hai mục tiêu thay thế với nhau
-D) Có, nếu mô hình đủ lớn
-E: Mục tiêu chưa cắt cũng chỉ là xấp xỉ của điểm thật. Nó dùng trạng thái cũ và advantage ước lượng, nên nằm dưới nó không cho biết gì chắc chắn về điểm thật.
+A) Có, vì phép $\min$ luôn chọn giá trị bi quan hơn
+B) Có, miễn là advantage được ước lượng không lệch
+*C) Không, vì nó chỉ được so với một mục tiêu thay thế
+D) Không, vì phép $\min$ có lúc cho số lớn hơn bản chưa cắt
+>A) Bi quan hơn, nhưng là bi quan hơn mục tiêu chưa cắt. Mục tiêu ấy lại chỉ là xấp xỉ của điểm thật, có khi cao hơn nhiều.
+>B) Advantage chuẩn mới lấp được một khoảng hở. Policy mới còn gặp những trạng thái mà batch của policy cũ không có.
+>D) Lấy số nhỏ hơn trong hai số thì không thể lớn hơn một trong hai. Kết luận "không" là đúng, nhưng vì một lý do khác.
+E: Mục tiêu chưa cắt cũng chỉ là xấp xỉ của điểm thật, nên nằm dưới nó không cho biết gì chắc chắn về điểm thật. Advantage có chuẩn thì vẫn còn một khoảng hở: các trạng thái trong batch là của policy cũ. "Bi quan" ở đây là so với bản chưa cắt, không phải so với điểm thật.
+S: R4.12
 
-Q: KL trung bình trên các trạng thái đã gặp rất nhỏ. Có chắc ở trạng thái hiếm policy cũng ít thay đổi không?
-A) Có, vì KL không âm
-B) Có, nếu entropy cao
-C) Có, nếu batch đủ lớn
-*D) Không, trạng thái hiếm có thể đổi nhiều mà trung bình vẫn nhỏ
-E: Trung bình cân theo tần suất gặp, nên một thay đổi lớn ở chỗ hiếm bị pha loãng. Hãy xem thêm giá trị lớn nhất hoặc kiểm tra riêng các tình huống quan trọng.
+Q: KL trung bình trên các trạng thái đã gặp rất nhỏ. Có chắc ở một trạng thái hiếm policy cũng ít thay đổi không?
+A) Có, vì KL không âm nên không có số nào bù trừ số nào
+B) Có, vì tham số dùng chung làm mọi trạng thái đổi như nhau
+C) Không, vì KL ở trạng thái ấy có thể âm và kéo trung bình xuống
+*D) Không, vì thay đổi lớn ở chỗ hiếm bị trung bình pha loãng
+>A) Không cần bù trừ thì một số lớn vẫn có thể bị giấu. Lấy 999 số 0 và một số 5, trung bình chỉ là $0{,}005$.
+>B) Dùng chung tham số không có nghĩa là thay đổi đều. Cùng một bước cập nhật có thể làm nơi này đứng yên, nơi kia đổi hẳn.
+>C) KL tại mỗi trạng thái không bao giờ âm, nên nó chỉ kéo trung bình lên. Nó bị giấu vì phải chia cho quá nhiều trạng thái.
+E: Nếu 999 trạng thái đứng yên và một trạng thái đổi hẳn, trung bình vẫn rất nhỏ. KL đúng là không âm, nhưng một số lớn chia cho rất nhiều trạng thái vẫn ra số nhỏ mà không cần bù trừ. Hãy xem thêm giá trị lớn nhất, hoặc kiểm tra riêng các tình huống quan trọng.
+S: R4.12
 [[/]]

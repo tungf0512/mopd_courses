@@ -84,7 +84,7 @@ Với một câu cụ thể, tổng này có thể **âm**. Nhìn thấy số â
 
 ## HF3.6 | Nhân đôi reward thì chuyện gì xảy ra?
 
-Reward model học từ so sánh nên thang và mốc của nó khá tùy tiện. Vậy lời giải có phụ thuộc vào chúng không? Mốc thì không: cộng $c(x)$ vào mọi câu của cùng một prompt chỉ cộng một hằng số vào $J$. Thang thì có. Nhân reward với $a>0$ mà giữ $\beta$ là nới lỏng dây. Muốn giữ nguyên lời giải thì nhân cả $\beta$ với $a$. Trong ví dụ hai câu, nhân đôi reward và đổi $\beta$ từ $1$ thành $2$, ta vẫn có $\pi^*(B)=0{,}75$. Chỉ nhớ rằng nói vậy là nói về bài toán tối ưu này. Xác suất Bradley–Terry thì vẫn đổi khi đổi thang, xem lại [HF2](lesson:hf-reward).
+Reward model học từ so sánh nên thang và mốc của nó khá tùy tiện. Vậy lời giải có phụ thuộc vào chúng không? Mốc thì không: cộng $c(x)$ vào mọi câu của cùng một prompt chỉ cộng một hằng số vào $J$. Thang thì có. Nhân reward với $a>1$ mà giữ $\beta$ là nới lỏng dây, còn với $0<a<1$ là siết lại. Muốn giữ nguyên lời giải thì nhân cả $\beta$ với $a$. Trong ví dụ hai câu, nhân đôi reward và đổi $\beta$ từ $1$ thành $2$, ta vẫn có $\pi^*(B)=0{,}75$. Chỉ nhớ rằng nói vậy là nói về bài toán tối ưu này. Xác suất Bradley–Terry thì vẫn đổi khi đổi thang, xem lại [HF2](lesson:hf-reward).
 
 Một câu hỏi nữa hay gặp: chọn $\beta$ rồi thì có chắc KL không vượt mức mình muốn không? Không chắc. Phí và trần có liên hệ với nhau trong lý thuyết tối ưu, nhưng một $\beta$ chọn tùy ý không giữ được một mức KL chính xác qua từng bước huấn luyện. Phép cắt của PPO cũng không làm thay, vì nó so với mô hình đã sinh dữ liệu chứ không so với mô hình tham chiếu. [HF4](lesson:hf-ppo) sẽ cho thấy từng đại lượng này đi vào một batch token như thế nào. Trước đó, lab giúp bạn kiểm lại lời giải ở trên.
 
@@ -179,61 +179,97 @@ A) $1/2$
 B) $1$
 *C) $3/4$
 D) $1/4$
-E: Trọng số là $\frac12$ và $\frac12\times3=\frac32$. Chia cho tổng $2$ được $1/4$ và $3/4$.
+>A) Đây là xác suất của tham chiếu, tức là như thể reward không có tác dụng gì. $B$ được cộng $\ln3$ nên trọng số của nó phải gấp ba.
+>B) Dồn hết vào $B$ là nghiệm khi không có phí KL. Với $\beta=1$, phần reward được thêm ở đoạn cuối không bù nổi phí.
+>D) Bạn đã lấy nhầm phần của $A$. Trọng số của $B$ là $\frac32$ trên tổng 2, còn $\frac12$ là của $A$.
+E: Trọng số là $\frac12$ và $\frac12\times3=\frac32$. Chia cho tổng $2$ được $1/4$ cho $A$ và $3/4$ cho $B$. Dồn hết vào $B$ là lời giải khi bỏ phí KL; còn phí thì $A$ vẫn giữ lại một phần tư.
+S: HF3.3
 
 Q: Bạn nhân đôi reward và nhân đôi luôn $\beta$. Nghiệm tối ưu lý tưởng thay đổi ra sao?
-*A) Không đổi, vì cả mục tiêu chỉ nhân với 2
-B) Quay về đúng mô hình tham chiếu
-C) Mất tác dụng của KL
-D) Không đổi, và xác suất Bradley–Terry cũng không đổi
-E: Nhân cả mục tiêu với số dương không đổi chỗ đạt lớn nhất. Xác suất Bradley–Terry thì vẫn đổi, vì hiệu điểm đã gấp đôi.
+*A) Giữ nguyên, vì cả mục tiêu chỉ nhân với 2
+B) Gần tham chiếu hơn, vì phí KL tăng gấp đôi
+C) Dồn vào câu điểm cao hơn, vì reward gấp đôi
+D) Giữ nguyên, và xác suất Bradley–Terry cũng vậy
+>B) Bạn mới tính một nửa. Phí gấp đôi thật, nhưng reward cũng gấp đôi, nên cán cân giữa hai bên không nghiêng.
+>C) Điều này đúng nếu $\beta$ đứng yên. Ở đây $\beta$ cũng gấp đôi, nên $r/\beta$ và cả nghiệm vẫn như cũ.
+>D) Vế đầu đúng. Bradley–Terry thì không có $\beta$ để bù: chênh 1 điểm thành chênh 2 điểm, xác suất từ $0{,}73$ lên $0{,}88$.
+E: Nghiệm chỉ phụ thuộc $r/\beta$, mà tỉ số này không đổi. Xác suất Bradley–Terry thì vẫn đổi, vì nó nhìn hiệu điểm, và hiệu điểm đã gấp đôi.
+S: HF3.6
 
-Q: Mẫu số trong tỉ lệ của PPO là xác suất của mô hình nào?
-A) Mô hình tham chiếu SFT
-B) Reward model
-C) Bất kỳ checkpoint cũ nào
-*D) Mô hình đã sinh ra batch
-E: Mô hình tham chiếu dùng để tính phí KL. Hai mô hình có thể cùng trọng số lúc đầu nhưng tách nhau sau vài vòng.
+Q: Sau nhiều vòng RLHF, bạn tính tỉ lệ của PPO cho batch vừa sinh. Mẫu số là xác suất của mô hình nào?
+A) Bản SFT đứng yên dùng để tính phí KL
+B) Mô hình đang học, sau bước vừa rồi
+C) Mô hình của vòng lấy dữ liệu trước đó
+*D) Mô hình đã sinh ra chính batch này
+>A) Bản SFT là mốc để tính phí KL. Nó không viết ra batch này, nên chia cho nó thì tỉ lệ không còn đo độ trôi kể từ lúc lấy mẫu.
+>B) Mô hình đang học nằm ở tử số. Đặt nó ở cả mẫu số thì tỉ lệ luôn bằng 1 và phép cắt chẳng còn gì để canh.
+>C) Vòng trước đã sinh ra batch khác. Mẫu số phải đi cùng đúng batch đang dùng, nên mỗi lần lấy dữ liệu mới thì nó cũng đổi.
+E: Tỉ lệ của PPO đo xem policy đã đổi bao nhiêu kể từ lúc lấy mẫu, nên phải chia cho nơi đã sinh mẫu. Bản SFT có việc khác là làm mốc tính phí KL. Hai mô hình trùng nhau lúc đầu nên nhầm ở vòng một không lộ ra, về sau mới sai.
+S: HF3.4
 
-Q: Trong log có một mẫu với $\log(\pi/q)$ âm. Có mâu thuẫn với việc KL không âm không?
-A) Có, chắc chắn mã bị lỗi
-*B) Không, vì KL là trung bình còn từng mẫu được phép âm
-C) Có, trừ khi $\beta=0$
-D) Không, và cũng không cần biết mẫu lấy từ đâu
-E: Chỉ trung bình theo $\pi$ mới chắc chắn không âm. Vì vậy vẫn phải biết mẫu được lấy từ phân phối nào.
+Q: Trong log có một mẫu với $\log(\pi/q)$ âm, trong khi KL thì không bao giờ âm. Bạn nên hiểu thế nào?
+A) Mã đã đảo tử số với mẫu số của tỉ số
+*B) Bình thường, chỉ trung bình mới không âm
+C) Mẫu này được sinh từ $q$, không phải từ $\pi$
+D) Policy vừa tiến lại gần $q$ hơn vòng trước
+>A) Đảo tử với mẫu cũng cho số âm, nhưng một số âm lẻ chưa đủ để kết tội mã. Mã đúng vẫn thường xuyên cho ra số âm như vậy.
+>C) Mẫu sinh từ $\pi$ vẫn có thể là câu mà $q$ thích hơn, khi đó log-tỉ lệ âm. Con số này không cho biết ai đã sinh mẫu.
+>D) Một mẫu lẻ không cho biết khoảng cách giữa hai phân phối. Muốn nói gần hay xa, phải lấy trung bình trên nhiều mẫu.
+E: Mẫu do $\pi$ sinh vẫn có thể là câu mà $q$ cho xác suất cao hơn, và khi đó log-tỉ lệ âm. Chỉ trung bình theo $\pi$ mới chắc chắn không âm. Một số âm lẻ vì thế chưa cho biết mã sai hay mẫu lấy từ đâu.
+S: HF3.5
 
 Q: Biết $\mathrm{KL}_{\text{bits}}=\mathrm{KL}_{\text{nats}}/\ln2$ và $\beta_{\text{nats}}=1$. Chọn $\beta_{\text{bits}}$ nào để phí không đổi?
-A) $1$, vì cơ số log không quan trọng
-B) $0$, vì KL không có đơn vị
+A) $1$
+B) $\log_{10}2\approx0{,}3010$
 *C) $\ln2\approx0{,}6931$
 D) $1/\ln2\approx1{,}4427$
-E: Cần $\beta_{\text{bits}}\,\mathrm{KL}_{\text{bits}}=\beta_{\text{nats}}\,\mathrm{KL}_{\text{nats}}$. KL tính bằng bits lớn hơn nên hệ số phải nhỏ lại.
+>A) Đổi sang bits thì con số KL lớn lên khoảng $1{,}44$ lần. Để nguyên hệ số 1 thì phí cũng tăng chừng ấy.
+>B) Bạn đã dùng log cơ số 10. Bits dùng cơ số 2, và hệ số quy đổi từ nats là $\ln2$.
+>D) Bạn đã quy đổi hệ số cùng chiều với KL. KL lớn lên thì hệ số phải nhỏ lại, tích của hai số mới giữ nguyên.
+E: Cần $\beta_{\text{bits}}\,\mathrm{KL}_{\text{bits}}=\beta_{\text{nats}}\,\mathrm{KL}_{\text{nats}}$. KL tính bằng bits là con số lớn hơn, nên hệ số phải nhỏ lại, bằng cách nhân với $\ln2$. Chọn $1/\ln2$ là phóng to cả hệ số lẫn KL, và phí phình lên.
+S: HF3.11
 
-Q: Hai câu cùng điểm nhiệm vụ 1, dài 2 và 5 token. Trừ $0{,}1$ cho mỗi token. Reward cuối cùng là bao nhiêu?
+Q: Hai câu cùng điểm nhiệm vụ 1, dài 2 và 5 token. Trừ $0{,}1$ cho mỗi token. Reward cuối cùng của hai câu lần lượt là bao nhiêu?
 A) $0{,}2$ và $0{,}5$
-*B) $0{,}8$ và $0{,}5$, câu ngắn được ưu tiên
-C) Cả hai $0{,}9$
-D) Cả hai $1$, vì hằng số không đổi lời giải
-E: $1-0{,}1\times2=0{,}8$ và $1-0{,}1\times5=0{,}5$. Hằng số chỉ vô hại khi mọi câu bị cộng cùng một lượng.
+*B) $0{,}8$ và $0{,}5$
+C) $0{,}9$ và $0{,}9$
+D) $1$ và $1$
+>A) $0{,}1\times2$ và $0{,}1\times5$ là khoản bị trừ. Còn phải lấy điểm nhiệm vụ 1 trừ đi nó.
+>C) Bạn đã trừ một lần cho cả câu. Đề nói trừ ở mỗi token, nên câu 5 token bị trừ năm lần.
+>D) Đây là điểm trước khi trừ phí. Khoản $0{,}1$ mỗi token phụ thuộc vào độ dài nên không thể bỏ qua như một hằng số chung.
+E: $1-0{,}1\times2=0{,}8$ và $1-0{,}1\times5=0{,}5$, nên câu ngắn bỗng được ưu tiên. Cặp $0{,}2$ và $0{,}5$ mới là khoản phí, còn $0{,}9$ và $0{,}9$ là khi chỉ trừ một lần ở cuối. Hằng số chỉ vô hại khi mọi câu bị cộng cùng một lượng.
+S: HF3.13
 
-Q: Khi lấy gradient của $J$, vì sao số hạng $-\beta$ nhân hàm score được bỏ đi?
-*A) Vì $\mathbb E_\pi[\nabla\log\pi]=0$ khi các xác suất cộng lại bằng 1
-B) Vì log-tỉ lệ của từng mẫu luôn không âm
-C) Vì policy đang học luôn bằng mô hình tham chiếu
-D) Vì batch cũ luôn đúng phân phối hiện tại
-E: Kỳ vọng ấy bằng đạo hàm của tổng xác suất, tức đạo hàm của 1. Điều này không làm cho việc dùng lại batch cũ nhiều lần trở nên chính xác.
+Q: Khi lấy gradient của $J$, vì sao số hạng $-\beta$ nhân với hàm score được bỏ đi?
+*A) Vì trung bình của hàm score theo $\pi$ bằng 0
+B) Vì $\beta$ là hằng số nên đạo hàm của nó bằng 0
+C) Vì trung bình của $\log(\pi/q)$ theo $\pi$ bằng 0
+D) Vì $\beta$ đã được gộp vào learning rate
+>B) Ở đây $\beta$ đứng làm hệ số nhân, không đứng một mình để lấy đạo hàm. Số 5 cũng là hằng số, mà đạo hàm của $5x$ vẫn là 5.
+>C) Trung bình của $\log(\pi/q)$ theo $\pi$ chính là KL, và nó chỉ bằng 0 khi hai phân phối trùng nhau.
+>D) Learning rate nhân vào cả gradient, nó không xóa riêng một số hạng nào. Số hạng này tự bằng 0 khi lấy trung bình.
+E: Các xác suất luôn cộng lại bằng 1, nên $\mathbb E_\pi[\nabla\log\pi]$ là đạo hàm của 1, tức bằng 0. Đúng là $\beta$ không đổi, nhưng ở đây nó là hệ số nhân với hàm score, nên riêng điều đó chưa làm số hạng biến mất.
+S: HF3.12
 
-Q: Câu trả lời của trợ lý làm người dùng đổi câu hỏi tiếp theo. Tối ưu từng lượt trên bộ prompt ghi sẵn có tối ưu cả cuộc trò chuyện không?
-A) Có, vì mọi thứ đều là văn bản
-B) Có, nếu bỏ hết mặt nạ của phần môi trường
-C) Có, nếu mọi lượt dùng chung một reward
-*D) Chưa, còn phải mô hình hóa các lượt sau và phản ứng của người dùng
-E: Policy làm đổi phân phối của những prompt sẽ gặp. Bộ prompt ghi sẵn không phản ánh điều đó.
+Q: Câu trả lời của trợ lý làm người dùng đổi câu hỏi tiếp theo. Bạn vẫn tối ưu từng lượt trên bộ prompt ghi sẵn. Mục tiêu ấy bỏ sót điều gì?
+A) Điểm của reward model cho lượt đang trả lời
+B) Khoảng cách từ policy tới mô hình tham chiếu
+C) Xác suất của mô hình đã sinh ra câu trả lời
+*D) Tác động của policy lên các lượt hỏi sau
+>A) Điểm của lượt đang trả lời có trong mục tiêu từng lượt, đó chính là thứ đang được tăng.
+>B) Phí KL tới tham chiếu vẫn tính được ở mỗi lượt như thường. Thứ thiếu nằm ngoài lượt ấy.
+>C) Xác suất lúc sinh mẫu được lưu cùng batch và dùng ở mẫu số của tỉ lệ. Tối ưu từng lượt vẫn có đủ con số này.
+E: Policy làm đổi phân phối của những prompt sẽ gặp, còn bộ prompt ghi sẵn thì đứng yên. Muốn tối ưu cả cuộc trò chuyện, bạn phải mô hình hóa các lượt sau và phản ứng của người dùng. Ba thứ còn lại đều đã có mặt khi tối ưu từng lượt.
+S: HF3.10
 
-Q: Phạt KL so với bản SFT trên prompt hội thoại có thay được việc trộn dữ liệu pretraining để giữ kiến thức cũ không?
-A) Có, nếu $\beta$ đủ lớn
-B) Có, vì dữ liệu trộn vào không tạo ra gradient
-*C) Không, hai cách tác động lên hai vùng dữ liệu khác nhau
-D) Có, vì cả hai đều dùng log-xác suất
-E: KL chỉ giữ mô hình ở những prompt được đưa vào tính. Muốn biết kỹ năng cũ còn không thì phải kiểm tra riêng kỹ năng đó.
+Q: Bạn chạy RLHF với phí KL so với bản SFT, chỉ tính trên prompt hội thoại. KL đo được rất nhỏ, vậy mà khả năng dịch thuật tụt hẳn so với bản SFT. Giải thích nào hợp lý nhất?
+A) $\beta$ quá nhỏ nên policy rời xa bản SFT khi hội thoại
+B) KL tính bằng bits nên con số trông nhỏ hơn thật
+*C) KL chưa hề được đo trên các prompt dịch thuật
+D) Bản SFT vốn dịch kém nên KL kéo policy về mức ấy
+>A) Đề cho biết KL trên hội thoại rất nhỏ, vậy ở đó policy vẫn bám sát. Chỗ trôi đi là nơi không có ai đo.
+>B) Đổi từ nats sang bits thì con số lớn lên khoảng $1{,}44$ lần. Đơn vị cũng không làm khả năng dịch tụt đi được.
+>D) Đề nói dịch thuật tụt so với chính bản SFT. Nếu KL kéo policy về bản SFT ở phần dịch thì điểm phải gần bằng, không tụt.
+E: KL chỉ giữ mô hình ở những prompt được đưa vào tính. Vùng dịch thuật không ai đo nên policy trôi đi mà con số vẫn đẹp. Trộn dữ liệu cũ tác động lên một vùng khác, vì thế tăng $\beta$ không thay được nó. Còn đổi sang bits thì con số lớn lên, không nhỏ đi.
+S: HF3.14
 [[/]]
