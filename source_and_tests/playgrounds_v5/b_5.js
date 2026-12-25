@@ -98,16 +98,21 @@ PLAY.blindnorm = {
 };
 PLAY.qdrag = {
   t: 'Xoay câu hỏi, đổi người trả lời',
-  hook: 'Bốn mũi tên xanh là key của bốn chữ đã đọc. Mũi tên cam là query của chữ “nó”. Kéo đầu mũi tên cam theo mọi hướng, dài hay ngắn, và xem trọng số bên phải dồn về đâu.',
+  hook: 'Bốn mũi tên xanh trên sàn là key của bốn chữ đã đọc. Mũi tên cam là query của chữ “nó”. Kéo đầu mũi tên cam theo mọi hướng, dài hay ngắn, và xem cột trọng số nào mọc cao lên.',
   words: ['mèo', 'đuổi', 'chuột', 'qua'], k: [[1.6, .6], [-.4, 1.7], [1.2, -1.3], [-1.6, -.5]],
   make: () => ({q: [-1, -.8]}),
   parts(st) { const s = this.k.map(k => (k[0] * st.q[0] + k[1] * st.q[1]) / Math.SQRT2); return {s, w: K.soft(s)}; },
-  drag: { q: (st, x, y) => { let a = (x - 118) / 38, b = (126 - y) / 38, n = Math.hypot(a, b); if (n > 2.8) { a *= 2.8 / n; b *= 2.8 / n; } if (n < .12) a = b = 0; st.q = [a, b]; } },
-  draw(st, h) {
-    const X = a => 118 + 38 * a, Y = b => 126 - 38 * b, d = this.parts(st);
-    return K.C(118, 126, 106, 'n', {s: 'l'}) + this.k.map((k, i) => K.L(118, 126, X(k[0]), Y(k[1]), 'b', {ar: 1, w: 2 + 7 * d.w[i], o: .45 + .55 * d.w[i]}) + K.T(X(k[0] * 1.28), Y(k[1] * 1.28) + 5, this.words[i], {z: 13, w: 700, c: 'b'})).join('') + K.L(118, 126, X(st.q[0]), Y(st.q[1]), 'o', {w: 3.5}) + K.C(118, 126, 4, 'd')
-      + this.words.map((s, i) => { const y = 34 + i * 48; return K.T(250, y + 12, s, {a: 'start', w: 700, z: 14}) + K.T(384, y + 12, `điểm ${K.N(d.s[i], 1)} · ${K.pc(Math.round(d.w[i] * 100) / 100)}`, {a: 'end', z: 12}) + K.R(250, y + 18, 134, 14, 's3', {r: 7}) + K.R(250, y + 18, 134 * d.w[i], 14, 'b', {r: 7}); }).join('') + K.T(200, 262, 'trọng số = softmax của tích vô hướng chia √2', {z: 13, c: 'd'})
-      + h('q', X(st.q[0]), Y(st.q[1]), {c: 'o', label: 'Query của chữ nó', val: `ngang ${K.N(st.q[0], 1)}, dọc ${K.N(st.q[1], 1)}`});
+  view: {at: [.02, -.2, .15], span: 5.7, yaw: -16, pitch: 44, floor: -.02},
+  drag: {q: (st, p) => { const n = Math.hypot(p[0], p[1]), k = n > 2.8 ? 2.8 / n : 1; st.q = n < .12 ? [0, 0] : [p[0] * k, p[1] * k]; }},
+  world(st, w) {
+    const d = this.parts(st), H = 1.7, z = .05;
+    w.ring([0, 0, 0], 2.8, [0, 0, 1], 'l', {r: .014}); w.dash([-2.8, 0, 0], [2.8, 0, 0], 'l', {r: .009}); w.dash([0, -2.8, 0], [0, 2.8, 0], 'l', {r: .009});
+    this.k.forEach((k, i) => {
+      const n = Math.hypot(...k), e = [k[0] * (1 + .3 / n), k[1] * (1 + .3 / n)], h = Math.max(.03, d.w[i] * H), tip = `“${this.words[i]}”: điểm $${K.NM(d.s[i], 1)}$, trọng số $${K.NM(100 * d.w[i], 0)}\\%$`;
+      w.arrow([0, 0, z], [k[0], k[1], z], 'b', {r: .025 + .035 * d.w[i], tip}); w.box([e[0], e[1], h / 2], [.4, .4, h], 'b', {o: .86, tip}); w.text([e[0], e[1], h], `${this.words[i]} ${K.pc(Math.round(d.w[i] * 100) / 100)}`, {w: 700, dy: -9});
+    });
+    w.ball([0, 0, z], .07, 'd'); w.arrow([0, 0, z + .06], [st.q[0], st.q[1], z + .06], 'o', {r: .045}); w.grip('q', [st.q[0], st.q[1], z + .06], {r: .13, c: 'o', label: 'Query của chữ nó', val: `ngang ${K.N(st.q[0], 1)}, dọc ${K.N(st.q[1], 1)}`});
+    w.hud(200, 293, 'trọng số = softmax của tích vô hướng chia √2', {c: 'd'});
   },
   say(st) { const d = this.parts(st), i = d.w.indexOf(Math.max(...d.w)), n = Math.hypot(...st.q); return n < .15 ? 'Query gần bằng 0 nên mọi điểm bằng nhau: “nó” nghe đều cả bốn chữ.' : `“nó” đang nghe chữ “${this.words[i]}” nhiều nhất, $${K.NM(100 * d.w[i], 0)}\\%$. ${d.w[i] > .8 ? 'Query cùng hướng với key và đủ dài.' : n < 1.2 ? 'Query ngắn thì các điểm sát nhau, trọng số trải đều.' : ''}`; },
   goals: [
@@ -115,5 +120,5 @@ PLAY.qdrag = {
     {ask: 'Làm bốn trọng số gần bằng nhau, chữ nào cũng dưới $27\\%$.', ok: st => Math.max(...PLAY.qdrag.parts(st).w) < .27, say: 'Query ngắn lại thì điểm số co về 0. Chia cho $\\sqrt{d_k}$ cũng kéo điểm số lại như vậy, nên softmax bớt cực đoan.'},
     {ask: 'Bắt “nó” nghe “mèo” và “chuột”, mỗi bên ít nhất $45\\%$.', ok: st => { const w = PLAY.qdrag.parts(st).w; return w[0] >= .45 && w[2] >= .45; }, say: 'Một query phải đứng chính giữa hai key mới chia đều được. Hai head thì mỗi head nhìn thẳng một nơi, khỏi thỏa hiệp.'}
   ],
-  demo: [e => e.drag('q', 118 + 38 * 2.35, 126 - 38 * 1.45), e => e.drag('q', 118, 126), e => e.drag('q', 118 + 38 * 2.72, 126 + 38 * .573)]
+  demo: [e => e.drag('q', [2.35, 1.45, 0]), e => e.drag('q', [0, 0, 0]), e => e.drag('q', [2.72, -.573, 0])]
 };

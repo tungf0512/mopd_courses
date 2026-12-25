@@ -80,7 +80,7 @@ Tính KL trên cả từ điển giúp khỏi phải lấy mẫu token tại m�
 
 [[12 anim]]
 % scene=ratioband id=anim-icepop-1
-.lens Thu hẹp dải rồi nhìn đường trung bình. Bỏ thêm vài token thì nó dịch đi bao nhiêu?
+.lens Thu hẹp dải rồi nhìn trung bình của các token còn lại. Bỏ thêm vài token thì nó dịch đi bao nhiêu?
 [[/]]
 
 [[13 conceptlab]]

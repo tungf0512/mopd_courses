@@ -38,7 +38,7 @@ Cặp thứ hai khó thấy hơn. Người ta dễ nghĩ rollout do student sinh
 
 [[5 anim]]
 % scene=opdloop id=anim-summary-1
-.lens Nhìn lại vòng OPD lần cuối. Ở mỗi mũi tên, tự hỏi: nếu tham số của student đổi, mũi tên này có đổi theo không?
+.lens Nhìn lại vòng OPD lần cuối. Ở mỗi bước, tự hỏi: nếu tham số của student đổi, bước này có đổi theo không?
 [[/]]
 
 [[6 conceptlab]]

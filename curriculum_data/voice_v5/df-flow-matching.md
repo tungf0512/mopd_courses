@@ -34,7 +34,7 @@ Nếu ta huấn luyện bằng sai số bình phương, câu trả lời tốt n
 
 [[5 anim]]
 % scene=avgvel id=anim-df-flow-matching-1
-.lens Dừng ở bước 3: mũi tên cam là vận tốc trung bình, và nó không trùng với đường nào trong dữ liệu.
+.lens Dừng ở bước 3: màu cam là vận tốc trung bình, và nó không trùng với đường nào trong dữ liệu.
 [[/]]
 
 ## DF5.2 | Học từ từng cặp, được vận tốc chung

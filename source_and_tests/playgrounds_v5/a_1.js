@@ -109,23 +109,33 @@ PLAY.chunkmask = {
 };
 PLAY.fitgpu = {
   t: 'Nhét mô hình vào GPU',
-  hook: 'Kéo chấm để đổi cỡ mô hình và nhìn các khối chồng lên trong bộ nhớ của một GPU. Các nút đổi cách huấn luyện, loại GPU và số GPU. Vạch đỏ là chỗ phải dừng.',
+  hook: 'Kéo chấm để đổi cỡ mô hình và nhìn các khối chồng lên trong từng GPU. Các nút đổi cách huấn luyện, loại GPU và số GPU. Tấm đỏ là chỗ phải dừng.',
   make: () => ({n: 7, lora: false, cap: 80, g: 1, v: false}),
   tween: ['n', 'cap'],
   parts(st) { const s = st.lora ? 1 : st.g, one = b => b * st.n / s, a = st.lora ? [['trọng số đóng băng', one(2), 'b']] : [['trọng số fp16', one(2), 'b'], ['gradient', one(2), 'r'], ['bản gốc fp32', one(4), 'g'], ['Adam m và v', one(8), 'o']]; if (st.v) a.unshift(['vLLM giữ 30%', .3 * st.cap, 'p']); const use = K.sum(a.map(q => q[1])); return {a, use, fit: use <= .85 * st.cap}; },
-  drag: {n: (st, x) => { const n = 100 ** K.clamp((x - 40) / 320, 0, 1); st.n = n < 10 ? Math.round(n * 2) / 2 : Math.round(n); }},
+  at: n => -1.8 + 1.8 * Math.log10(n),
+  view: st => ({at: [st.g > 2 ? .4 : .22, -.1, .72], span: st.g > 2 ? 4.55 : 4, yaw: -17, pitch: 22, floor: -.06}),
+  drag: {n: (st, p) => { const n = 100 ** K.clamp((p[0] + 1.8) / 3.6, 0, 1); st.n = n < 10 ? Math.round(n * 2) / 2 : Math.round(n); }},
   btn: [['mode', st => st.lora ? 'Cách học: LoRA' : 'Cách học: đầy đủ', st => { st.lora = !st.lora; }], ['cap', st => st.cap > 200 ? 'GPU 288 GB' : 'GPU 80 GB', st => { st.cap = st.cap > 200 ? 80 : 288; }], ['g', st => st.g > 1 ? st.g + ' GPU, FSDP' : '1 GPU', st => { st.g = {1: 2, 2: 4, 4: 8, 8: 1}[st.g]; }], ['v', st => st.v ? 'Có vLLM' : 'Không vLLM', st => { st.v = !st.v; }]],
-  draw(st, h) {
-    const p = this.parts(st), top = 34, H = 170, scale = H / st.cap, nx = 40 + 160 * Math.log10(st.n); let y = top + H, g = '';
-    p.a.forEach(([n, v, c], i) => { const hh = Math.max(0, Math.min(v * scale, y - 14)); y -= hh; g += K.R(40, y, 110, hh, c, {r: 0, o: .75, s: 's2', sw: 1}) + K.R(176, 68 + i * 26, 14, 14, c, {o: .8}) + K.T(198, 80 + i * 26, `${n}: ${K.N(v, 1)} GB`, {a: 'start', z: 13}); });
-    return K.R(40, top, 110, H, 's3', {r: 4}) + g + K.R(40, top, 110, H, 'n', {r: 4, s: 'd'}) + K.L(30, top + H * .15, 160, top + H * .15, 'r', {w: 2.5, da: '6 4'}) + K.T(176, 26, `cần ${K.N(p.use, 1)} / ${K.N(st.cap, 0)} GB`, {a: 'start', w: 700, z: 16, c: p.fit ? 'g' : 'r'}) + K.T(176, 48, p.fit ? 'vừa, còn chỗ cho activation' : p.use > st.cap ? 'tràn khỏi GPU' : 'vừa sát, hết chỗ activation', {a: 'start', z: 13, c: 'd'})
-      + K.L(40, 242, 360, 242, 'l', {w: 4}) + [1, 10, 100].map((v, i) => K.T([40, 200, 360][i], 272, v + ' tỉ', {z: 12, c: 'd'})).join('') + h('n', nx, 242, {c: 'b', label: 'Số tham số', val: K.N(st.n, 1) + ' tỉ'}) + K.T(K.clamp(nx, 80, 320), 224, K.N(st.n, 1) + ' tỉ tham số', {w: 700, z: 13});
+  /* Thể tích hộp kính tỉ lệ với số GB, nên GPU 288 GB to gấp 3,6 lần. */
+  world(st, w) {
+    const p = this.parts(st), k = Math.cbrt(st.cap / 80) * (st.g > 2 ? 1 : 1.2), a = .52 * k, H = 1.08 * k, z = b => b / st.cap * H, cols = Math.min(4, st.g), X = i => (i % 4 - (cols - 1) / 2) * (a + .2) - (st.g > 1 ? .12 : .2), Y = i => Math.floor(i / 4) * (a + .25) - .15, bad = p.use > st.cap;
+    K.seq(st.g, i => {
+      const x = X(i), y = Y(i), at = (q, t) => [x + q[0] * a / 2, y + q[1] * a / 2, t], C = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; w.box([x, y, -.03], [a + .08, a + .08, .05], 'd', {tip: `GPU ${i + 1}, bộ nhớ $${K.NM(st.cap, 0)}$ GB`});
+      let y0 = 0; p.a.forEach(([n, v, c]) => { const h = Math.min(z(v), Math.max(0, 1.3 * H - y0)); if (h > .003) w.box([x, y, y0 + h / 2], [a * .94, a * .94, h * .97], c, {tip: `${n[0].toUpperCase() + n.slice(1)}: $${K.NM(v, 1)}$ GB trên GPU ${i + 1}`}); y0 += h; });
+      C.forEach((q, j) => { w.rod(at(q, 0), at(q, H), .009, bad ? 'r' : 'd'); w.rod(at(q, H), at(C[(j + 1) % 4], H), .009, bad ? 'r' : 'd'); });
+      w.sheet(at([-1.12, -1.12], .85 * H), [a * 1.12, 0, 0], [0, a * 1.12, 0], 'r', {o: .3}); C.forEach((q, j) => w.rod(at(q.map(t => t * 1.12), .85 * H), at(C[(j + 1) % 4].map(t => t * 1.12), .85 * H), .011, 'r'));
+    });
+    const e = X(cols - 1) + a * .56; let low = -1, y0 = 0; p.a.forEach(([n, v, c], i) => { const h = Math.min(z(v), Math.max(0, 1.3 * H - y0)); low = Math.max(y0 + h / 2, low + .2); y0 += h; w.text([e, Y(0) - a / 2, Math.min(low, 1.85 - .2 * (p.a.length - 1 - i))], `${{t: 'trọng số', g: 'gradient', b: 'bản fp32', A: 'Adam', v: 'vLLM'}[n[0]]} ${K.N(v, 1)}`, {a: 'start', dx: 8, c, w: 700}); });
+    w.hud(200, 24, `mỗi GPU cần ${K.N(p.use, 1)} / ${K.N(st.cap, 0)} GB`, {w: 700, z: 16, c: p.fit ? 'g' : 'r'}); w.hud(200, 43, p.fit ? 'vừa, còn chỗ cho activation' : bad ? 'tràn khỏi GPU' : 'vừa sát, hết chỗ activation', {c: 'd'});
+    const r = -.95; w.rod([-1.8, r, 0], [1.8, r, 0], .018, 'd'); [1, 10, 100].forEach(v => { w.rod([this.at(v), r, -.05], [this.at(v), r, .05], .014, 'd'); w.text([this.at(v), r, 0], v + ' tỉ', {z: 12, c: 'd', dy: 17}); });
+    const nx = this.at(st.n); w.grip('n', [nx, r, .04], {r: .1, c: 'b', move: 'x', label: 'Số tham số', val: K.N(st.n, 1) + ' tỉ'}); w.hud(386, 291, K.N(st.n, 1) + ' tỉ tham số', {a: 'end', w: 700, z: 16, c: 'b'});
   },
-  say(st) { return st.lora ? `LoRA đóng băng mô hình gốc nên mỗi tham số chỉ còn 2 byte: $2\\times ${K.NM(st.n, 1)}=${K.NM(2 * st.n, 1)}$ GB. Phần adapter nhỏ được bỏ qua ở đây.${st.g > 1 ? ' Hình này để mỗi GPU giữ một bản đầy đủ.' : ''}` : st.g > 1 ? `Tổng trạng thái là $16\\times ${K.NM(st.n, 1)}=${K.NM(16 * st.n, 0)}$ GB, chia cho ${st.g} GPU còn $${K.NM(16 * st.n / st.g, 1)}$ GB mỗi GPU.` : `Mỗi tham số kéo theo 16 byte: $16\\times ${K.NM(st.n, 1)}=${K.NM(16 * st.n, 0)}$ GB. Vạch đỏ chừa 15% cho activation, một con số ước chừng.`; },
+  say(st) { return st.lora ? `LoRA đóng băng mô hình gốc nên mỗi tham số chỉ còn 2 byte: $2\\times ${K.NM(st.n, 1)}=${K.NM(2 * st.n, 1)}$ GB. Phần adapter nhỏ được bỏ qua ở đây.${st.g > 1 ? ' Hình này để mỗi GPU giữ một bản đầy đủ.' : ''}` : st.g > 1 ? `Tổng trạng thái là $16\\times ${K.NM(st.n, 1)}=${K.NM(16 * st.n, 0)}$ GB, chia cho ${st.g} GPU còn $${K.NM(16 * st.n / st.g, 1)}$ GB mỗi GPU.` : `Mỗi tham số kéo theo 16 byte: $16\\times ${K.NM(st.n, 1)}=${K.NM(16 * st.n, 0)}$ GB. Tấm đỏ chừa 15% cho activation, một con số ước chừng.`; },
   goals: [
     {ask: 'Một GPU 80 GB, học đầy đủ, không vLLM: tìm mô hình từ 4 tỉ tham số trở lên mà vẫn vừa.', ok: st => !st.lora && st.cap === 80 && st.g === 1 && !st.v && st.n >= 4 && PLAY.fitgpu.parts(st).fit, say: 'Trần chỉ quanh 4 tỉ, dù trọng số của nó nặng có 8 GB. Phần còn lại là gradient, bản gốc fp32 và Adam.'},
     {ask: 'Học đầy đủ một mô hình từ 70 tỉ tham số.', ok: st => !st.lora && st.n >= 70 && PLAY.fitgpu.parts(st).fit, say: 'Phải xẻ ra 8 GPU loại 288 GB. Mỗi GPU giữ khoảng 140 GB, đúng phép chia $16N/G$.'},
     {ask: 'Chỉ một GPU, bật vLLM, mô hình từ 30 tỉ tham số.', ok: st => st.g === 1 && st.v && st.n >= 30 && PLAY.fitgpu.parts(st).fit, say: 'LoRA cứu bạn ở đây: từ 16 byte xuống 2 byte mỗi tham số, nên còn chỗ cho máy sinh câu trả lời.'}
   ],
-  demo: [e => e.drag('n', 40 + 160 * Math.log10(4), 0), e => { e.btn('cap'); e.btn('g'); e.btn('g'); e.btn('g'); e.drag('n', 40 + 160 * Math.log10(70), 0); }, e => { e.btn('g'); e.btn('mode'); e.btn('v'); e.drag('n', 40 + 160 * Math.log10(32), 0); }]
+  demo: [e => e.drag('n', [PLAY.fitgpu.at(4), 0, 0]), e => { e.btn('cap'); e.btn('g'); e.btn('g'); e.btn('g'); e.drag('n', [PLAY.fitgpu.at(70), 0, 0]); }, e => { e.btn('g'); e.btn('mode'); e.btn('v'); e.drag('n', [PLAY.fitgpu.at(32), 0, 0]); }]
 };

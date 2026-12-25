@@ -104,7 +104,7 @@ PLAY.centroids = {
 };
 PLAY.emhills = {
   t: 'Hai quả đồi nhận các chấm',
-  hook: 'Mỗi chấm trắng là một điểm dữ liệu, cột bên dưới cho biết phần của từng đồi. Kéo đỉnh để dời đồi, kéo nút nhỏ bên sườn để đổi độ rộng. Bấm một vòng EM để đồi tự chỉnh.',
+  hook: 'Mỗi viên bi là một điểm dữ liệu đứng giữa hai quả đồi. Đồi nào nhận phần nhiều hơn thì bi dạt về phía đồi ấy. Kéo đỉnh để dời đồi, kéo nút nhỏ bên sườn để đổi độ rộng. Bấm một vòng EM để đồi tự chỉnh.',
   x: [-2.6, -2.2, -1.9, -1.5, -1.2, .9, 1.4, 1.7, 2, 2.3, 2.9],
   make: () => ({m: [-.4, .6], s: [1.2, 1.2], w: [.5, .5], n: 0, same: 0}),
   tween: ['m', 's', 'w'],
@@ -112,22 +112,32 @@ PLAY.emhills = {
   resp(st) { return this.x.map(x => { const a = this.den(st, 0, x), b = this.den(st, 1, x); return a + b > 1e-280 ? a / (a + b) : .5; }); },
   ll(st) { return K.sum(this.x.map(x => Math.log(Math.max(1e-280, this.den(st, 0, x) + this.den(st, 1, x))))); },
   em(st) { const r = this.resp(st); [0, 1].forEach(k => { const q = r.map(v => k ? 1 - v : v), n = K.sum(q); if (n < 1e-9) return; const m = K.sum(q.map((v, i) => v * this.x[i])) / n, s = Math.max(1e-6, Math.sqrt(K.sum(q.map((v, i) => v * (this.x[i] - m) ** 2)) / n)); st.m = st.m.map((v, i) => i === k ? m : v); st.s = st.s.map((v, i) => i === k ? s : v); st.w = st.w.map((v, i) => i === k ? n / this.x.length : v); }); },
-  top(st, k) { return K.clamp(170 - this.den(st, k, st.m[k]) * 300, 26, 160); },
-  drag: [0, 1].reduce((o, k) => { const set = (st, key, v) => { st[key] = st[key].map((q, i) => i === k ? v : q); st.n = 0; }; o['m' + k] = (st, x) => set(st, 'm', K.clamp(Math.round((x - 200) / 56 * 20) / 20, -3, 3)); o['s' + k] = (st, x) => set(st, 's', K.clamp(Math.abs(x - 200 - st.m[k] * 56) / 56, .02, 2.2)); return o; }, {}),
+  view: {at: [0, -.05, .52], span: 5.7, yaw: -24, pitch: 33, floor: 0},
+  drag: [0, 1].reduce((o, k) => { const set = (st, key, v) => { st[key] = st[key].map((q, i) => i === k ? v : q); st.n = 0; }; o['m' + k] = (st, p) => set(st, 'm', K.clamp(Math.round(p[0] * 20) / 20, -3, 3)); o['s' + k] = (st, p) => set(st, 's', K.clamp(Math.abs(p[0] - st.m[k]), .02, 2.2)); return o; }, {}),
   btn: [['em', 'Một vòng EM', st => { const P = PLAY.emhills, twin = Math.abs(st.m[0] - st.m[1]) < 1e-6 && Math.abs(st.s[0] - st.s[1]) < 1e-6; P.em(st); st.n++; st.same = twin ? st.same + 1 : 0; }], ['twin', 'Đặt hai đồi trùng khít', st => { st.m = [.5, .5]; st.s = [1, 1]; st.w = [.5, .5]; st.n = 0; st.same = 0; }]],
-  draw(st, h) {
-    const X = v => 200 + v * 56, col = ['b', 'o'], r = this.resp(st), hill = k => { const pts = K.seq(181, i => -3.35 + i * 6.7 / 180).concat(K.seq(21, i => st.m[k] + (i - 10) * st.s[k] * .3)).filter(v => Math.abs(v) < 3.36).sort((a, b) => a - b).map(v => [X(v), Math.max(12, 170 - this.den(st, k, v) * 300)]); return K.P(pts, col[k], {w: 2.5}); };
-    return K.L(12, 170, 388, 170, 'l') + hill(0) + hill(1) + this.x.map((v, i) => K.C(X(v), 170, 4, 't') + K.R(X(v) - 5, 180, 10, 30 * r[i], 'b') + K.R(X(v) - 5, 180 + 30 * r[i], 10, 30 * (1 - r[i]), 'o')).join('')
-      + K.T(14, 236, 'cột dưới mỗi chấm: phần của từng đồi', {a: 'start', z: 12, c: 'd'}) + K.T(14, 264, `log-likelihood ${K.N(this.ll(st), 2)}`, {a: 'start', w: 700}) + K.T(386, 264, `vòng ${st.n}`, {a: 'end', z: 13, c: 'd'})
-      + [0, 1].map(k => { const y = this.top(st, k); return h('m' + k, X(st.m[k]), y, {c: col[k], r: 9, label: `Đỉnh đồi ${k + 1}`, val: K.N(st.m[k])}) + h('s' + k, K.clamp(X(st.m[k]) + (k ? 1 : -1) * Math.max(26, st.s[k] * 56), 10, 390), 170 - (170 - y) * .5, {c: col[k], r: 6, label: `Độ rộng đồi ${k + 1}`, val: K.N(st.s[k])}); }).join('');
+  world(st, w) {
+    const col = ['b', 'o'], lane = [-1.15, 1.15], r = this.resp(st), z = (k, x) => Math.min(2.35, this.den(st, k, x) * 5.2), nm = ['đồi xanh', 'đồi cam'];
+    w.sheet([-3.3, lane[0], 0], [6.6, 0, 0], [0, lane[1] - lane[0], 0], 's3', {o: .7}); w.dash([-3.3, 0, .01], [3.3, 0, .01], 'd', {r: .01});
+    [1, 0].forEach(k => {
+      const xs = K.seq(101, i => -3.3 + i * .066).concat(K.seq(21, i => st.m[k] + (i - 10) * st.s[k] * .3)).filter(x => Math.abs(x) < 3.301).sort((a, b) => a - b), n = xs.length - 1, y = lane[k];
+      w.skin((a, b) => { const x = xs[Math.round(a * n)]; return [x, y, b * z(k, x)]; }, {n: [n, 1], wire: 0, c: col[k], o: k ? .5 : .3}); w.line(xs.map(x => [x, y, z(k, x)]), col[k], {r: .028});
+    });
+    // Bước E: viên bi dạt về phía đồi nhận nó. Sợi nối dày theo phần được nhận.
+    this.x.forEach((x, i) => {
+      const y = K.mix(lane[1], lane[0], .08 + .84 * r[i]), p = [x, y, .1]; [0, 1].forEach(k => { const q = k ? 1 - r[i] : r[i]; if (q > .02) w.rod(p, [x, lane[k], .03], .006 + .026 * q, col[k], {o: .85}); });
+      w.ball(p, .1, 't', {tip: `Điểm $${K.NM(x)}$: đồi xanh nhận ${K.pc(r[i])}, đồi cam nhận ${K.pc(1 - r[i])}`});
+    });
+    [0, 1].forEach(k => { const h = z(k, st.m[k]), side = k ? 1 : -1, sx = K.clamp(st.m[k] + side * Math.max(.46, st.s[k]), -3.35, 3.35);
+      w.dash([st.m[k], lane[k], h * .5], [sx, lane[k], h * .5], col[k], {r: .01}); w.grip('m' + k, [st.m[k], lane[k], h], {r: .13, c: col[k], move: 'x', label: `Đỉnh đồi ${k + 1}, ${nm[k]}`, val: K.N(st.m[k])}); w.grip('s' + k, [sx, lane[k], h * .5], {r: .08, c: col[k], move: 'x', label: `Độ rộng đồi ${k + 1}`, val: K.N(st.s[k])}); });
+    w.hud(14, 290, `log-likelihood ${K.N(this.ll(st), 2)}`, {a: 'start', w: 700, z: 14}); w.hud(386, 290, `vòng ${st.n}`, {a: 'end', c: 'd'});
   },
-  say(st) { const s = Math.min(...st.s); return s < .1 ? 'Một đồi đã co thành cái kim trên đúng một chấm. Càng nhọn, log-likelihood càng cao, mà ta chẳng hiểu thêm gì.' : Math.abs(st.m[0] - st.m[1]) < 1e-6 && Math.abs(st.s[0] - st.s[1]) < 1e-6 ? 'Hai đồi giống hệt nên chấm nào cũng chia đôi. Hai nửa giống nhau lại sinh ra hai đồi giống nhau.' : `Đồi xanh ở $${K.NM(st.m[0])}$, đồi cam ở $${K.NM(st.m[1])}$. EM không bao giờ làm con số log-likelihood giảm.`; },
+  say(st) { const s = Math.min(...st.s); return s < .1 ? 'Một đồi đã co thành cái kim trên đúng một viên bi. Càng nhọn, log-likelihood càng cao, mà ta chẳng hiểu thêm gì.' : Math.abs(st.m[0] - st.m[1]) < 1e-6 && Math.abs(st.s[0] - st.s[1]) < 1e-6 ? 'Hai đồi giống hệt nên viên bi nào cũng đứng giữa, chia đôi. Hai nửa giống nhau lại sinh ra hai đồi giống nhau.' : `Đồi xanh ở $${K.NM(st.m[0])}$, đồi cam ở $${K.NM(st.m[1])}$. EM không bao giờ làm con số log-likelihood giảm.`; },
   goals: [
     {ask: 'Đặt hai đồi trùng khít rồi chạy ít nhất 3 vòng EM.', ok: st => st.same >= 3, say: 'Chúng dắt nhau tới giữa rồi đứng mãi ở đó. EM không tự phá được thế đối xứng.'},
     {ask: 'Tách hai đồi ra một chút rồi chạy EM tới khi log-likelihood vượt $-19$.', ok: st => st.n >= 1 && Math.min(...st.s) > .3 && PLAY.emhills.ll(st) > -19, say: 'Chỉ cần lệch nhau một chút, chênh lệch tự lớn dần qua mỗi vòng. Hai đồi về đúng hai cụm.'},
-    {ask: 'Phá bài toán: đặt một đồi đúng trên một chấm, bóp nó thật hẹp, rồi bấm EM vài vòng. Đưa log-likelihood vượt $-15$.', ok: st => Math.min(...st.s) < .1 && PLAY.emhills.ll(st) > -15, say: 'Điểm cao hơn hẳn lời giải tốt, mà mô hình thì vô nghĩa. EM còn tiếp tay bóp nó nhỏ tới mức sàn của chương trình.'}
+    {ask: 'Phá bài toán: đặt một đồi đúng trên một viên bi, bóp nó thật hẹp, rồi bấm EM vài vòng. Đưa log-likelihood vượt $-15$.', ok: st => Math.min(...st.s) < .1 && PLAY.emhills.ll(st) > -15, say: 'Điểm cao hơn hẳn lời giải tốt, mà mô hình thì vô nghĩa. EM còn tiếp tay bóp nó nhỏ tới mức sàn của chương trình.'}
   ],
-  demo: [e => { e.btn('twin'); K.seq(3).forEach(() => e.btn('em')); }, e => { e.drag('m0', 200 - 56, 0); e.drag('m1', 200 + 56, 0); K.seq(12).forEach(() => e.btn('em')); }, e => { e.drag('m0', 200 + 1.4 * 56, 0); e.st.m = [1.4, e.st.m[1]]; e.drag('s0', 200 + 1.4 * 56, 0); K.seq(4).forEach(() => e.btn('em')); }]
+  demo: [e => { e.btn('twin'); K.seq(3).forEach(() => e.btn('em')); }, e => { e.drag('m0', [-1, 0, 0]); e.drag('m1', [1, 0, 0]); K.seq(12).forEach(() => e.btn('em')); }, e => { e.drag('m0', [1.4, 0, 0]); e.drag('s0', [1.4, 0, 0]); K.seq(4).forEach(() => e.btn('em')); }]
 };
 
 }

@@ -57,17 +57,26 @@ PLAY.anhnhieu = {
 };
 PLAY.doangoc = {
   t: 'Mũi tên chỉ về gốc',
-  hook: 'Dữ liệu sạch chỉ có hai giá trị, −1 và +1. Kéo chấm xanh để đặt một điểm đã nhiễu, kéo núm cam để đổi mức nhiễu. Mũi tên cho biết máy đoán điểm gốc ở đâu.',
+  hook: 'Dữ liệu sạch chỉ có hai giá trị, −1 và +1. Đẩy chấm xanh sang ngang để đặt một điểm đã nhiễu, đẩy ra xa để tăng mức nhiễu. Mũi tên dưới sàn cho biết máy đoán điểm gốc ở đâu.',
   make: () => ({x: -.6, s: .8, w: .5}),
   D: (x, s, w) => Math.tanh(x / (s * s) + .5 * Math.log(w / (1 - w))),
-  drag: {x: (st, x) => { st.x = K.clamp((x - 200) / 72, -2.5, 2.5); }, s: (st, x) => { st.s = K.clamp(.25 + (x - 70) / 260 * 1.75, .25, 2); }},
+  view: {at: [.05, -.62, .2], span: 5.9, yaw: -14, pitch: 42, floor: -.02},
+  dial: {s: {label: 'Mức nhiễu $\\sigma$', min: .25, max: 2, step: .05}},
+  drag: {x: (st, p) => { st.x = K.clamp(p[0] / 1.15, -2.5, 2.5); st.s = K.clamp((p[1] + .26) / 1.9 + 1.12, .25, 2); }},
   btn: [['w', st => st.w > .3 ? 'Cụm phải còn 10%' : 'Trả lại 50/50', st => { st.w = st.w > .3 ? .1 : .5; }]],
-  draw(st, h) {
-    const X = x => 200 + 72 * x, f = x => ((1 - st.w) * Math.exp(-((x + 1) ** 2) / 2 / st.s ** 2) + st.w * Math.exp(-((x - 1) ** 2) / 2 / st.s ** 2)) / st.s, top = Math.max(...K.seq(101, i => f(-2.5 + i * .05))), d = this.D(st.x, st.s, st.w), d0 = this.D(st.x, st.s, .5), arrow = (y, a, b, c, o) => Math.abs(b - a) < .04 ? K.C(b, y, 3, c, {o}) : K.L(a, y, b, y, c, {w: 4, o}) + K.P([[b - Math.sign(b - a) * 9, y - 6], [b, y], [b - Math.sign(b - a) * 9, y + 6]], c, {w: 4, o});
-    return K.P(K.curve(f, -2.5, 2.5, X, v => 112 - 88 * v / top, 90), 'd', {w: 2.5}) + K.L(16, 112, 384, 112, 'd', {w: 1.5}) + [[-1, 1 - st.w], [1, st.w]].map(([v, w]) => K.L(X(v), 112, X(v), 112 - 80 * w, 'g', {w: 7}) + K.T(X(v), 130, v > 0 ? '+1' : '−1', {z: 13, w: 700, c: 'g'})).join('')
-      + arrow(158, X(st.x), X(d), 'o') + K.C(X(d), 158, 6, 'n', {s: 'o', sw: 2.5}) + (st.w < .3 ? arrow(182, X(st.x), X(d0), 'd', .6) + K.T(16, 187, 'nếu 50/50', {a: 'start', z: 12, c: 'd'}) : '') + K.T(16, 163, 'máy đoán', {a: 'start', z: 12, c: 'o', w: 700})
-      + K.T(200, 214, `điểm nhiễu ở ${K.N(st.x).replace('-', '−')}, đoán gốc ở ${K.N(d).replace('-', '−')}`, {w: 700}) + K.L(70, 242, 330, 242, 's3', {w: 8}) + K.T(62, 247, 'ít nhiễu', {a: 'end', z: 12, c: 'd'}) + K.T(348, 247, 'nhiều', {a: 'start', z: 12, c: 'd'}) + K.T(200, 274, `mức nhiễu ${K.N(st.s)}`, {z: 13, c: 'd'})
-      + h('x', X(st.x), 112, {c: 'b', label: 'Điểm đã nhiễu', val: K.N(st.x)}) + h('s', 70 + (st.s - .25) / 1.75 * 260, 242, {c: 'o', label: 'Mức nhiễu', val: K.N(st.s)});
+  world(st, w) {
+    const X = x => 1.15 * x, Y = s => (s - 1.12) * 1.9, f = (x, s) => (((1 - st.w) * Math.exp(-((x + 1) ** 2) / 2 / s ** 2) + st.w * Math.exp(-((x - 1) ** 2) / 2 / s ** 2)) / s) ** .7 * .62, minus = x => K.N(x).replace('-', '−');
+    const d = this.D(st.x, st.s, st.w), d0 = this.D(st.x, st.s, .5), y = Y(st.s), fr = Y(.25) - .75, low = y - .26;
+    w.sheet([X(-2.6), fr, 0], [X(5.2), 0, 0], [0, Y(2.05) - fr, 0], 's3', {o: .6});
+    [[-1, 1 - st.w], [1, st.w]].forEach(([v, m]) => { w.rod([X(v), fr, .012], [X(v), Y(2.05), .012], .012 + .03 * m, 'g', {tip: `Cụm $${v > 0 ? '+1' : '-1'}$ giữ $${K.NM(100 * m, 0)}\\%$ dữ liệu`}); w.text([X(v), fr, 0], `${v > 0 ? '+1' : '−1'} (${K.pc(m)})`, {c: 'g', w: 700, dy: 13}); });
+    w.skin((a, b) => { const x = K.mix(-2.6, 2.6, a), s = K.mix(st.s, 2.05, b); return [X(x), Y(s), f(x, s)]; }, {n: [50, Math.max(2, Math.round((2.05 - st.s) * 18))], c: 's3', c2: 'b', lo: 0, hi: .9, o: .95, wire: 4});
+    w.skin((a, b) => { const x = K.mix(-2.6, 2.6, a); return [X(x), y, f(x, st.s) * b]; }, {n: [50, 1], c: 'b', o: .45, wire: 0});
+    w.line(K.seq(91, i => { const x = K.mix(-2.6, 2.6, i / 90); return [X(x), y, f(x, st.s) + .01]; }), 'b', {r: .028});
+    const top = [X(st.x), y - .02, f(st.x, st.s) + .12], arrow = (q, e, c, r, tip) => { if (Math.abs(e - st.x) > .04) w.arrow([X(st.x), q, .05], [X(e), q, .05], c, {r, tip}); w.ring([X(e), q, .03], .13, [0, 0, 1], c, {r: .02, m: 24}); };
+    w.dash(top, [X(st.x), low, .04], 'b', {r: .013}); w.ball(top, .1, 'b', {tip: `Mật độ tại chỗ $${K.NM(st.x)}$: chỗ càng cao càng dễ gặp`}); arrow(low, d, 'o', .045, `Máy đoán gốc ở $${K.NM(d)}$`);
+    if (st.w < .3) arrow(low - .32, d0, 'd', .028, `Nếu hai cụm 50/50, máy đoán $${K.NM(d0)}$`);
+    w.grip('x', [X(st.x), low, .1], {r: .13, c: 'b', label: 'Điểm đã nhiễu', val: `ở ${K.N(st.x)}, mức nhiễu ${K.N(st.s)}`});
+    w.hud(200, 292, `chấm ở ${minus(st.x)} · máy đoán gốc ở ${minus(d)}`, {w: 700, c: 'o'}); if (st.w < .3) w.hud(14, 270, 'xám: nếu 50/50', {a: 'start', z: 12, c: 'd'});
   },
   say(st) { const d = this.D(st.x, st.s, st.w), n = Math.round((d - st.x) / st.s ** 2 * 100) / 100 || 0; return `$\\hat x_0=${K.NM(d)}$, nên score là $(\\hat x_0-x)/\\sigma^2=${K.NM(n)}$. ${Math.abs(n) < .05 ? 'Mũi tên gần như biến mất: chỗ này đã cân bằng.' : `Nó đẩy điểm về phía ${n > 0 ? 'phải' : 'trái'}.`}`; },
   goals: [
@@ -75,7 +84,7 @@ PLAY.doangoc = {
     {ask: 'Đặt chấm trong khoảng $0{,}2$ tới $0{,}4$ mà máy đoán chắc từ $0{,}95$ trở lên.', ok: st => st.x >= .2 && st.x <= .4 && PLAY.doangoc.D(st.x, st.s, st.w) >= .95, say: 'Nhiễu nhỏ thì hơi lệch phải cũng đủ kết luận. Cùng một chỗ, hai mức nhiễu, hai câu trả lời.'},
     {ask: 'Cho cụm phải còn $10\\%$, rồi tìm một chỗ mà mũi tên y hệt lúc 50/50.', ok: st => st.w < .3 && Math.abs(PLAY.doangoc.D(st.x, st.s, st.w) - PLAY.doangoc.D(st.x, st.s, .5)) < .01, say: 'Đứng sát một cụm, score chỉ biết cụm đó. Tỉ lệ giữa hai cụm nằm ở vùng giữa, nơi hầu như không có mẫu để học.'}
   ],
-  demo: [e => { e.drag('x', 200 + 72 * .6, 0); e.drag('s', 330, 0); }, e => { e.drag('x', 200 + 72 * .3, 0); e.drag('s', 70 + 260 * .1 / 1.75, 0); }, e => { e.btn('w'); e.drag('x', 200 + 72, 0); }]
+  demo: [e => { e.drag('x', [1.15 * .6, 1.9 * .88 - .26, 0]); }, e => { e.drag('x', [1.15 * .3, 1.9 * (.35 - 1.12) - .26, 0]); }, e => { e.btn('w'); e.drag('x', [1.15, 1.9 * (.35 - 1.12) - .26, 0]); }]
 };
 PLAY.daylech = {
   t: 'Đẩy lệch đúng lúc',

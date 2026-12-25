@@ -55,40 +55,46 @@ const rebuild = (dirs, k) => {
 
 PLAY.in2atoms = {
   t: 'Tự tay đặt từ điển cho một đám activation',
-  hook: 'Mỗi chấm mờ là một activation đồ chơi. Kéo các nút quanh vòng để xoay hướng trong từ điển. Mỗi activation được dựng lại bằng một hướng, hoặc hai nếu bạn cho phép. Theo dõi sai số bên phải.',
+  hook: 'Mỗi chấm là một activation đồ chơi. Nó nằm càng cao thì dựng lại càng sai. Kéo các nút quanh vòng để xoay hướng trong từ điển: mỗi hướng khoét một rãnh cho các chấm rơi xuống. Mỗi activation dùng một hướng, hoặc hai nếu bạn cho phép.',
   make: () => ({d: [20, 140, 260], k: 1, split: false, combo: false}),
   note(st) { if (st.k !== 1 || st.d.length !== 4 || rebuild(st.d, 1).err >= .08) return; if ([76, 104].every(a => st.d.some(b => gapDeg(a, b) <= 9))) st.split = true; else if (st.d.some(b => [90, ...SHADES].every(a => gapDeg(a, b) >= 25))) st.combo = true; },
-  drag: Object.fromEntries(K.seq(5, i => ['d' + i, (st, x, y) => { if (i < st.d.length) { st.d = st.d.map((a, j) => j === i ? Math.round((Math.atan2(140 - y, x - 130) * 180 / Math.PI + 360) % 360) : a); PLAY.in2atoms.note(st); } }])),
+  drag: Object.fromEntries(K.seq(5, i => ['d' + i, (st, p) => { if (i < st.d.length) { st.d = st.d.map((a, j) => j === i ? Math.round((Math.atan2(p[1], p[0]) * 180 / Math.PI + 360) % 360) % 360 : a); PLAY.in2atoms.note(st); } }])),
   btn: [
     ['add', 'Thêm một hướng', st => { const s = [...st.d].sort((a, b) => a - b), g = s.map((a, i) => [i + 1 < s.length ? s[i + 1] - a : s[0] + 360 - a, a]).sort((a, b) => b[0] - a[0])[0]; st.d = [...st.d, Math.round(g[1] + g[0] / 2) % 360]; PLAY.in2atoms.note(st); }, st => st.d.length < 5],
     ['cut', 'Bớt một hướng', st => { st.d = st.d.slice(0, -1); PLAY.in2atoms.note(st); }, st => st.d.length > 2],
     ['k', st => st.k === 1 ? 'Mỗi điểm: 1 hướng' : 'Mỗi điểm: tối đa 2 hướng', st => { st.k = 3 - st.k; PLAY.in2atoms.note(st); }]
   ],
-  draw(st, h) {
-    const q = rebuild(st.d, st.k), cx = 130, cy = 140, z = 88, H = 132, Y = 210, fill = K.clamp(q.err / .6, 0, 1);
-    return K.C(cx, cy, 110, 'n', {s: 'l', sw: 1.5}) + (st.k === 2 ? SHADES.map(a => { const d = dirOf(a); return K.L(cx + d[0] * 84, cy - d[1] * 84, cx + d[0] * 98, cy - d[1] * 98, 'g', {w: 5}); }).join('') : '')
-      + BLOB.filter((_, i) => i % 2 === 0).map(p => K.C(cx + p[0] * z, cy - p[1] * z, 2, 't', {o: .4})).join('')
-      + st.d.map((a, i) => { const d = dirOf(a); return K.L(cx, cy, cx + d[0] * 97, cy - d[1] * 97, q.dead[i] ? 'd' : 'o', {ar: 1, w: 2.5, da: q.dead[i] ? '4 4' : ''}); }).join('')
-      + K.T(322, 26, 'sai số dựng lại', {z: 13, c: 'd'}) + K.T(322, 54, K.pc(Math.round(q.err * 1000) / 1000), {z: 20, w: 700, c: 'r'}) + K.R(302, Y - H, 40, H, 's3', {r: 4}) + K.R(302, Y - H * fill, 40, H * fill, 'r', {r: 4})
-      + K.T(322, 236, `${st.d.length} hướng trong từ điển`, {z: 13}) + K.T(322, 258, `${K.N(q.on, 2)} hướng bật mỗi điểm`, {z: 13, c: 'd'})
-      + st.d.map((a, i) => { const d = dirOf(a); return h('d' + i, cx + d[0] * 110, cy - d[1] * 110, {c: q.dead[i] ? 'd' : 'o', r: 9, label: `Hướng ${i + 1} của từ điển`, val: a + ' độ'}); }).join('');
+  view: {at: [0, .02, .2], span: 3.45, yaw: -12, pitch: 50, floor: -.03},
+  /* Phần sai khi dựng lại điểm x bằng nhiều nhất k hướng, cùng cách tính với rebuild. */
+  miss(A, k, x) {
+    const xx = ip(x, x), c = A.map(a => ip(a, x)); let best = xx - Math.max(0, ...c) ** 2;
+    if (k === 2) for (let i = 0; i < A.length; i++) for (let j = 0; j < i; j++) { const g = ip(A[i], A[j]), D = 1 - g * g; if (D < 1e-6) continue; const p = (c[i] - g * c[j]) / D, q = (c[j] - g * c[i]) / D; if (p > 0 && q > 0) best = Math.min(best, xx - p * c[i] - q * c[j]); }
+    return Math.max(0, best);
+  },
+  world(st, w) {
+    const q = rebuild(st.d, st.k), A = st.d.map(dirOf), R = 1.25, Q = .85, m = p => this.miss(A, st.k, p);
+    w.skin((a, r) => { const p = [R * r * Math.cos(a * 2 * Math.PI), R * r * Math.sin(a * 2 * Math.PI)]; return [...p, m(p) * Q]; }, {n: [96, 10], c: 's3', c2: 'r', lo: 0, hi: .95, o: .95, wire: 0});
+    BLOB.forEach((p, i) => { if (i % 2 === 0) { const e = m(p); w.ball([p[0], p[1], e * Q + .02], .025, 't', {tip: `Một activation, phần sai là $${K.NM(100 * e / ip(p, p), 0)}\\%$`}); } });
+    if (st.k === 2) SHADES.forEach(a => { const d = dirOf(a); w.box([d[0] * 1.2, d[1] * 1.2, m([d[0] * 1.2, d[1] * 1.2]) * Q + .1], [.07, .07, .2], 'g', {spin: rad(a), tip: `Một feature thật, ở $${a}$ độ`}); });
+    A.forEach((d, i) => { const c = q.dead[i] ? 'd' : 'o'; w.arrow([0, 0, .03], [d[0] * 1.34, d[1] * 1.34, .03], c, {r: q.dead[i] ? .012 : .022, head: .13}); w.grip('d' + i, [d[0] * 1.42, d[1] * 1.42, .05], {r: .09, c, label: `Hướng ${i + 1} của từ điển`, val: st.d[i] + ' độ'}); });
+    w.hud(14, 290, `${st.d.length} hướng, mỗi điểm bật ${K.N(q.on, 2)}`, {a: 'start', c: 'd', z: 12}); w.hud(386, 290, `sai số ${K.pc(Math.round(q.err * 1000) / 1000)}`, {a: 'end', w: 700, z: 16, c: 'r'});
   },
   say(st) {
     const q = rebuild(st.d, st.k), dead = q.dead.filter(Boolean).length;
     if (dead) return `Có ${dead} hướng không activation nào chọn: đó là feature chết. Xoay nó về phía một đám chấm.`;
-    if (st.k === 2) return q.err < .01 ? 'Dựng lại gần như hoàn hảo. Vạch xanh lá là feature thật; so xem các hướng của bạn có trùng chúng không.' : 'Cho dùng hai hướng thì dễ dựng lại hơn. Các hướng cần xòe ra để ôm trọn đám chấm.';
+    if (st.k === 2) return q.err < .01 ? 'Dựng lại gần như hoàn hảo. Cọc xanh lá là feature thật; so xem các hướng của bạn có trùng chúng không.' : 'Cho dùng hai hướng thì dễ dựng lại hơn. Các hướng cần xòe ra để ôm trọn đám chấm.';
     if (st.d.length === 4 && (st.split || st.combo)) return `Đã tìm được ${+st.split + +st.combo} trong 2 kiểu đặt hướng thứ tư: ${[st.split && 'tách đôi đám chấm phía trên', st.combo && 'nằm giữa hai đám chấm'].filter(Boolean).join(' và ')}.`;
     return q.err > .3 ? 'Nhiều chấm nằm xa mọi hướng nên bị dựng lại rất kém.' : `Mỗi activation chỉ dùng một hướng. Phần còn sai là $${K.NM(100 * q.err, 1)}\\%$.`;
   },
   goals: [
     {ask: 'Với ba hướng, mỗi điểm dùng một hướng, đưa sai số xuống dưới $11\\%$.', ok: st => st.k === 1 && st.d.length === 3 && rebuild(st.d, 1).err < .11, say: 'Ba hướng của bạn nằm sát ba feature đã tạo ra dữ liệu. Độ thưa buộc từ điển phải trúng chỗ.'},
-    {ask: 'Cho mỗi điểm dùng hai hướng. Đặt cả ba hướng lệch ít nhất $15$ độ khỏi mọi vạch xanh lá mà sai số vẫn dưới $1\\%$.', ok: st => st.k === 2 && st.d.length === 3 && st.d.every(a => SHADES.every(b => gapDeg(a, b) >= 15)) && rebuild(st.d, 2).err < .01, say: 'Sai số gần bằng 0 mà không hướng nào là feature thật. Vì vậy sai số dựng lại phải luôn đi kèm độ thưa.'},
+    {ask: 'Cho mỗi điểm dùng hai hướng. Đặt cả ba hướng lệch ít nhất $15$ độ khỏi mọi cọc xanh lá mà sai số vẫn dưới $1\\%$.', ok: st => st.k === 2 && st.d.length === 3 && st.d.every(a => SHADES.every(b => gapDeg(a, b) >= 15)) && rebuild(st.d, 2).err < .01, say: 'Sai số gần bằng 0 mà không hướng nào là feature thật. Vì vậy sai số dựng lại phải luôn đi kèm độ thưa.'},
     {ask: 'Quay lại một hướng mỗi điểm, thêm hướng thứ tư. Tìm hai cách đặt khác hẳn nhau mà sai số đều dưới $8\\%$.', ok: st => st.split && st.combo, say: 'Một cách tách đôi feature phía trên, một cách tạo hướng tổ hợp. Hai từ điển kể hai chuyện khác nhau mà sai số gần như nhau.'}
   ],
   demo: [
-    e => [91, 211, 332].forEach((a, i) => e.drag('d' + i, 130 + 100 * dirOf(a)[0], 140 - 100 * dirOf(a)[1])),
-    e => { e.btn('k'); [30, 150, 270].forEach((a, i) => e.drag('d' + i, 130 + 100 * dirOf(a)[0], 140 - 100 * dirOf(a)[1])); },
-    e => { const put = l => l.forEach((a, i) => e.drag('d' + i, 130 + 100 * dirOf(a)[0], 140 - 100 * dirOf(a)[1])); e.btn('k'); e.btn('add'); put([76, 104, 210, 330]); put([30, 90, 210, 330]); }
+    e => [91, 211, 332].forEach((a, i) => e.drag('d' + i, [...dirOf(a), 0])),
+    e => { e.btn('k'); [30, 150, 270].forEach((a, i) => e.drag('d' + i, [...dirOf(a), 0])); },
+    e => { const put = l => l.forEach((a, i) => e.drag('d' + i, [...dirOf(a), 0])); e.btn('k'); e.btn('add'); put([76, 104, 210, 330]); put([30, 90, 210, 330]); }
   ]
 };
 

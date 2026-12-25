@@ -28,7 +28,7 @@ ANIM_PLAY.lrsched = {pick: ['Xuống tận đáy, chỉ chậm hơn', 'Ở một
 /* ---------- Xác suất, thông tin, thống kê ---------- */
 const screened = p => { const tp = Math.round(p * .9), fp = Math.round((100 - p) * .1); return tp / (tp + fp); };
 ANIM_PLAY.bayesgrid = {pick: ['Chưa tới 30%', 'Từ 30% tới 70%', 'Trên 70%'], right: v => { const z = screened(+v.p); return z < .3 ? 0 : z <= .7 ? 1 : 2; }, slide: {p: [1, 99, 1]},
-  hunt: [{ask: 'Tìm số trường hợp thật ít nhất để 90% ô báo dương tính là đúng.', ok: (v, t) => t >= 2.99 && +v.p === 50, say: 'Phải có tới 50 trên 100. Phép thử vẫn thế, chỉ có tỉ lệ ban đầu làm con số này thay đổi.', win: {v: {p: '50'}, t: 3}}]};
+  hunt: [{ask: 'Tìm số trường hợp thật ít nhất để 90% số lần báo dương tính là đúng.', ok: (v, t) => t >= 2.99 && +v.p === 50, say: 'Phải có tới 50 trên 100. Phép thử vẫn thế, chỉ có tỉ lệ ban đầu làm con số này thay đổi.', win: {v: {p: '50'}, t: 3}}]};
 ANIM_PLAY.runmean = {pick: ['4 lần', '2 lần', 'Khoảng 1,4 lần'], right: 0,
   hunt: [{ask: 'Ở 16 mẫu, dải rộng $\\pm0{,}25$. Tua tới đúng bước mà dải hẹp còn một nửa.', ok: (v, t) => near(t, 2, .02), say: 'Phải đợi tới 64 mẫu, tức gấp 4 lần. Muốn hẹp thêm một nửa nữa thì cần 256.', win: {v: {}, t: 2}}]};
 const ciHalf = n => 1.96 * Math.sqrt(.24 / n);
@@ -68,7 +68,7 @@ ANIM_PLAY.bpe = {pick: ['Cặp “an”', 'Cặp “ba”', 'Cặp “na”'], r
 ANIM_PLAY.textpipe = {pick: ['Lọc chất lượng', 'Đúng ngôn ngữ', 'Bỏ trùng lặp'], right: 2};
 const pushed = T => { let a = [75, 30, 110, 170, 250]; for (let k = 0; k < 5; k++) { const p = K.soft(a.map(t => Math.cos(t * Math.PI / 180) / T)); a = a.map((t, i) => i ? K.clamp(t + (t < 180 ? 1 : -1) * 42 * p[i], 0, 360) : t - 14 * (1 - p[0]) - 2); } return a; };
 ANIM_PLAY.contrast = {pick: ['Mẫu xa query nhất, vì nó sai nhất', 'Mẫu gần query nhất', 'Mọi mẫu âm như nhau'], right: 1, slide: {T: [.1, 1, .1]},
-  hunt: [{ask: 'Chỉnh temperature để câu sai gần nhì, ở phía trên bên trái, cũng bị đẩy đi rõ rệt.', ok: (v, t) => t >= 4.99 && pushed(+v.T)[2] - 110 >= 10, say: 'Temperature cao chia lực cho nhiều câu sai. Temperature thấp dồn gần hết lực vào câu gần nhất.', win: {v: {T: '0.5'}, t: 5}}]};
+  hunt: [{ask: 'Chỉnh temperature để câu sai gần thứ hai cũng bị đẩy đi rõ rệt.', ok: (v, t) => t >= 4.99 && pushed(+v.T)[2] - 110 >= 10, say: 'Temperature cao chia lực cho nhiều câu sai. Temperature thấp dồn gần hết lực vào câu gần nhất.', win: {v: {T: '0.5'}, t: 5}}]};
 ANIM_PLAY.packing = {pick: ['4 trên 36 ô', '12 trên 60 ô', '28 trên 60 ô'], right: 2, show: {m: 'pad'},
   hunt: [{ask: 'Xếp đủ năm câu mà để trống ít hơn 10 ô.', ok: (v, t) => t >= 5.99 && v.m === 'pack', say: 'Ba hàng là đủ, chỉ trống 4 ô. Đổi lại phải chặn attention giữa hai câu nằm chung hàng.', win: {v: {m: 'pack'}, t: 6}}]};
 ANIM_PLAY.shift = {pick: ['Token kết thúc <hết>', 'Các token của prompt', 'Token đầu của câu trả lời'], right: 1};

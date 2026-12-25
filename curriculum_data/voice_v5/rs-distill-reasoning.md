@@ -88,7 +88,7 @@ Student viết 1000 lời giải: 100 đúng, 900 sai, tức cứ 1 câu đúng 
 
 [[27 anim]]
 % scene=rs4rounds id=anim-rs-distill-reasoning-2
-.lens Theo mũi tên từ cột này sang cột sau. Rồi thêm câu lách và nhìn phần màu cam dày lên trong lúc cột xanh vẫn còn đẹp.
+.lens Theo tỉ lệ đúng từ vòng này sang vòng sau. Rồi thêm câu lách và nhìn phần lách dày lên trong lúc tỉ lệ đúng vẫn còn đẹp.
 [[/]]
 
 :::far Vòng này là policy iteration có thêm một mạng nơ-ron

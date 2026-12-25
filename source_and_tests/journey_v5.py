@@ -116,9 +116,9 @@ def journey_html(html):
                       ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     code = ['const MENU_ORDER_V5 = ' + json.dumps(order(), ensure_ascii=False, separators=(',', ':')) + ';',
             'const MENU_PARTS_V5 = ' + json.dumps(order(parts=True), ensure_ascii=False, separators=(',', ':')) + ';', (SOURCE_DIR / 'menu_v5.js').read_text(encoding='utf-8')]
-    code += [(SOURCE_DIR / 'stage_v5.js').read_text(encoding='utf-8')]
+    code += [(SOURCE_DIR / 'stage_v5.js').read_text(encoding='utf-8'), (SOURCE_DIR / 'space_v5.js').read_text(encoding='utf-8')]
     code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('anim_play_v5')]
-    code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('playgrounds_v5')]
+    code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}' for path in _files('playgrounds_v5') + _files('anim_space_v5')]
     code += ['const JOURNEY_V5 = ' + data + ';', (SOURCE_DIR / 'journey_v5.js').read_text(encoding='utf-8')]
     html = _replace_once(html, ANCHOR, MARKER + '\n' + '\n'.join(code) + '\n' + ANCHOR)
     html = _replace_once(html, '</style>', (SOURCE_DIR / 'stage_v5.css').read_text(encoding='utf-8') + '</style>') \

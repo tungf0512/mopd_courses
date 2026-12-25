@@ -58,27 +58,37 @@ PLAY.cuaso = {
 };
 PLAY.hieuscore = {
   t: 'Hai mũi tên trừ nhau',
-  hook: 'Đồi xanh là phân phối của teacher, các chấm cam là mẫu của student. Kéo cả cụm cam tới chỗ xuất phát, chọn mức nhiễu lúc so sánh, rồi bấm Học và xem chúng đi về đâu.',
+  hook: 'Dãy đồi xanh là phân phối của teacher, càng ra xa thì càng nhiều nhiễu nên hai đỉnh càng nhòa vào nhau. Các bi cam là mẫu của student. Kéo cả cụm cam tới chỗ xuất phát, kéo vạch tím ra xa hay lại gần để chọn mức nhiễu lúc so sánh, rồi bấm Học.',
   make: () => ({c: 0, s: .6, x: K.seq(12, i => .5 * qn((i + .5) / 12)), n: 0, tr: 0}),
   mix(x, C, v) { const l = C.map(c => -((x - c) ** 2) / 2 / v), w = K.soft(l); return K.sum(w.map((q, i) => q * (C[i] - x))) / v; },
   g(st, y) { const v = st.s ** 2; return this.mix(y, [-2, 2], .16 + v) - this.mix(y, st.x, .02 + v); },
+  pull(st, x) { return .12 * (st.s ** 2 + .16) * K.sum(K.seq(5, j => this.g(st, x + st.s * [-1.4, -.6, 0, .6, 1.4][j]))) / 5; },
   side: st => [st.x.filter(x => Math.abs(x + 2) < .9).length, st.x.filter(x => Math.abs(x - 2) < .9).length],
-  drag: {c: (st, x) => { st.c = K.clamp((x - 200) / 48, -2.6, 2.6); st.x = K.seq(12, i => st.c + .5 * qn((i + .5) / 12)); st.n = 0; }, s: (st, x) => { st.s = K.clamp(.3 + (x - 110) / 250 * 2.7, .3, 3); }},
-  step(st, k) { for (let r = 0; r < k; r++) { const e = .12 * (st.s ** 2 + .16), nx = st.x.map(x => x + e * K.sum(K.seq(5, j => this.g(st, x + st.s * [-1.4, -.6, 0, .6, 1.4][j]))) / 5); st.x = nx.map(x => K.clamp(x, -3.8, 3.8)); st.n++; } },
+  view: {at: [.1, 1, .25], span: 6.3, yaw: -14, pitch: 38, floor: -.03},
+  drag: {c: (st, p) => { st.c = K.clamp(p[0] / .85, -2.6, 2.6); st.x = K.seq(12, i => st.c + .5 * qn((i + .5) / 12)); st.n = 0; }, s: (st, p) => { st.s = K.clamp(.3 + p[1] / 1.2, .3, 3); }},
+  step(st, k) { for (let r = 0; r < k; r++) { const nx = st.x.map(x => x + this.pull(st, x)); st.x = nx.map(x => K.clamp(x, -3.8, 3.8)); st.n++; } },
   btn: [['one', 'Học 5 bước', st => PLAY.hieuscore.step(st, 5)], ['ten', 'Học 50 bước', st => PLAY.hieuscore.step(st, 50)], ['re', 'Thả lại cụm', st => { st.x = K.seq(12, i => st.c + .5 * qn((i + .5) / 12)); st.n = 0; }]],
-  draw(st, h) {
-    const X = x => 200 + 48 * x, v = .16 + st.s ** 2, V = .02 + st.s ** 2, nd = (x, C, q) => K.sum(C.map(c => Math.exp(-((x - c) ** 2) / 2 / q))) / C.length / Math.sqrt(q), T0 = x => nd(x, [-2, 2], .16), [l, r] = this.side(st), M = Math.max(...K.seq(80, i => Math.max(nd(-4 + i * .1, [-2, 2], v), nd(-4 + i * .1, st.x, V))));
-    return K.P([[X(-4), 78], ...K.curve(T0, -4, 4, X, y => 78 - 44 * y, 100), [X(4), 78]], 'g', {w: 2, f: 'g', o: .5}) + K.T(12, 22, 'teacher', {a: 'start', z: 13, w: 700, c: 'g'}) + K.L(8, 78, 392, 78, 'd', {w: 1.5}) + st.x.map((x, i) => K.C(X(x), 88 + (i % 3) * 9, 4.5, 'o')).join('') + K.T(12, 106, 'student', {a: 'start', z: 13, w: 700, c: 'o'})
-      + K.P(K.curve(x => nd(x, [-2, 2], v), -4, 4, X, y => 172 - 44 * y / M, 80), 'g', {w: 2.5}) + K.P(K.curve(x => nd(x, st.x, V), -4, 4, X, y => 172 - 44 * y / M, 80), 'o', {w: 2.5}) + K.L(8, 172, 392, 172, 'd', {w: 1.5}) + K.T(200, 190, 'hai bên sau khi cộng nhiễu', {z: 12, c: 'd'})
-      + K.L(110, 222, 360, 222, 's3', {w: 8}) + K.T(12, 227, 'mức nhiễu', {a: 'start', z: 13}) + K.T(200, 262, `đỉnh trái ${l} · đỉnh phải ${r} · bước ${st.n}`, {w: 700}) + h('s', 110 + (st.s - .3) / 2.7 * 250, 222, {c: 'p', label: 'Mức nhiễu khi so', val: K.N(st.s)}) + (st.n ? '' : h('c', X(st.c), 97, {c: 'o', r: 8, label: 'Chỗ xuất phát của student', val: K.N(st.c)}));
+  world(st, w) {
+    const X = x => x * .85, Y = s => (s - .3) * 1.2, nd = (x, C, q) => K.sum(C.map(c => Math.exp(-((x - c) ** 2) / 2 / q))), xs = K.seq(61, i => -4 + i * 8 / 60), top = (C, q) => Math.max(...xs.map(x => nd(x, C, q))), y = Y(st.s), [l, r] = this.side(st);
+    // Mỗi lát được kéo về cùng chiều cao: score chỉ nhìn hình dạng.
+    const tall = s => { const q = .16 + s * s, m = top([-2, 2], q); return x => 1.15 * nd(x, [-2, 2], q) / m; }, rows = K.seq(25, j => tall(.3 + j * 2.7 / 24));
+    w.skin((a, b) => { const x = -4 + 8 * a; return [X(x), 3.24 * b, rows[Math.round(b * 24)](x)]; }, {n: [60, 24], c: 's3', c2: 'g', lo: 0, hi: 1.2, o: .72, wire: 4});
+    const f = tall(st.s), V = .02 + st.s ** 2, m = top(st.x, V), h = x => 1.15 * nd(x, st.x, V) / m;
+    w.line(xs.map(x => [X(x), y, f(x) + .015]), 'g', {r: .03}); w.line(xs.map(x => [X(x), y, h(x) + .015]), 'o', {r: .03}); w.rod([X(-4), y, .01], [X(4), y, .01], .018, 'p');
+    w.grip('s', [X(4), y, .02], {r: .12, c: 'p', move: 'y', label: 'Mức nhiễu khi so', val: K.N(st.s)}); w.text([X(4), y, .02], 'nhiễu ' + K.N(st.s), {c: 'p', w: 700, dy: -17});
+    // Mẫu của student xếp trước chân đồi, mũi tên là hiệu hai score.
+    w.rod([X(-4), -.75, 0], [X(4), -.75, 0], .014, 'd'); [-2, 2].forEach(c => { w.dash([X(c), -1.15, .005], [X(c), -.1, .005], 'g', {r: .014}); }); w.text([X(-4), -.75, 0], 'student', {c: 'o', w: 700, a: 'start', dy: 14}); w.text([0, 3.24, rows[24](0)], 'teacher', {c: 'g', w: 700, dy: -10});
+    st.x.forEach((x, i) => { const p = [X(x), -.98 + i % 3 * .23, .09], a = this.pull(st, x), n = K.clamp(a * 9, -.75, .75); w.ball(p, .09, 'o', {tip: `Mẫu ở $${K.NM(x)}$, bước tới dời $${K.NM(a, 3)}$`}); if (Math.abs(n) > .06) w.arrow(w.add(p, [0, 0, .13]), w.add(p, [n, 0, .13]), 'b', {r: .022, head: .16}); });
+    if (!st.n) w.grip('c', [X(st.c), -1.2, .1], {r: .12, c: 'r', move: 'x', label: 'Chỗ xuất phát của student', val: K.N(st.c)});
+    w.hud(200, 292, `đỉnh trái ${l} · đỉnh phải ${r} · bước ${st.n}`, {w: 700});
   },
-  say(st) { const [l, r] = this.side(st); return st.n < 5 ? 'Mỗi chấm đi theo hiệu hai score: được teacher kéo lại, và bị chính đám student đẩy ra.' : l && r ? 'Student phủ cả hai đỉnh. Phần đẩy ra giữa các chấm giữ cho chúng không dồn hết về một chỗ.' : 'Mọi chấm nằm ở một đỉnh. Với mức nhiễu này, ở chỗ chúng đứng gần như không có tín hiệu nào nói rằng còn đỉnh kia.'; },
+  say(st) { const [l, r] = this.side(st); return st.n < 5 ? 'Mũi tên xanh trên mỗi bi là hiệu hai score: được teacher kéo lại, và bị chính đám student đẩy ra.' : l && r ? 'Student phủ cả hai đỉnh. Phần đẩy ra giữa các chấm giữ cho chúng không dồn hết về một chỗ.' : 'Mọi chấm nằm ở một đỉnh. Với mức nhiễu này, ở chỗ chúng đứng gần như không có tín hiệu nào nói rằng còn đỉnh kia.'; },
   goals: [
     {ask: 'Cho student phủ cả hai đỉnh, mỗi bên ít nhất 4 chấm.', ok: st => Math.min(...PLAY.hieuscore.side(st)) >= 4 && st.n > 0, say: 'Xuất phát ở giữa thì hai bên kéo đều nhau, và student chia đôi.'},
     {ask: 'Làm student kẹt: cả 12 chấm ở một đỉnh sau ít nhất 50 bước.', ok: st => Math.max(...PLAY.hieuscore.side(st)) === 12 && st.n >= 50, say: 'Xuất phát sát một đỉnh và nhiễu thấp. Từng mẫu đều đẹp, chỉ là một nửa dữ liệu đã biến mất.'},
     {ask: 'Không kéo cụm cam, chỉ đổi mức nhiễu, đưa ít nhất 3 chấm sang đỉnh kia.', ok: st => Math.abs(st.c) >= 1.2 && st.n > 0 && Math.min(...PLAY.hieuscore.side(st)) >= 3, say: 'Nhiễu lớn làm hai phân phối chồng lên nhau, nên đỉnh xa mới gọi tới. Vì vậy người ta đi từ nhiễu lớn xuống nhiễu nhỏ.'}
   ],
-  demo: [e => { e.btn('ten'); e.btn('ten'); }, e => { e.btn('re'); e.drag('c', 296, 0); e.drag('s', 110, 0); e.btn('ten'); e.btn('ten'); }, e => { e.drag('s', 360, 0); for (let i = 0; i < 6; i++) e.btn('ten'); e.drag('s', 110 + 250 * .4 / 2.7, 0); for (let i = 0; i < 3; i++) e.btn('ten'); }]
+  demo: [e => { e.btn('ten'); e.btn('ten'); }, e => { e.btn('re'); e.drag('c', [1.7, 0, 0]); e.drag('s', [0, 0, 0]); e.btn('ten'); e.btn('ten'); }, e => { e.drag('s', [0, 3.24, 0]); for (let i = 0; i < 6; i++) e.btn('ten'); e.drag('s', [0, .48, 0]); for (let i = 0; i < 3; i++) e.btn('ten'); }]
 };
 PLAY.bontao = {
   t: 'Vẽ cho đúng bốn quả táo',

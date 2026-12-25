@@ -22,10 +22,11 @@ CDN = f'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/{KATEX_VERSION}/'
 KATEX_TAGS = (f'<link rel="stylesheet" href="{CDN}katex.min.css">\n<script defer src="{CDN}katex.min.js"></script>\n'
               f'<script defer src="{CDN}contrib/auto-render.min.js" onload="window.__katexReady=true; if(window.__rerenderMath) window.__rerenderMath();"></script>\n')
 COMMENTS = re.compile(r'(?:\s|//[^\n]*(?:\n|$)|/\*.*?\*/)+', re.S)
-SCENES = re.compile(r'(?m)^PLAY\.(\w+) = ')
+SCENES = re.compile(r'(?m)^((?:PLAY|SPACE)\.\w+) = ')
+THREE = REPO_ROOT / 'source_and_tests/vendor/three-0.188.0.v5.min.js'
 READ = """() => { const index = buildSearch(), text = v => JSON.stringify(v);
   return {
-    lessons: LESSONS.map(l => ({id: l.id, group: l.group, blocks: text(l.blocks || null), plays: (l.blocks || []).filter(b => b.t === 'play').map(b => b.play),
+    lessons: LESSONS.map(l => ({id: l.id, group: l.group, blocks: text(l.blocks || null), plays: (l.blocks || []).flatMap(b => b.t === 'play' ? ['PLAY.' + b.play] : b.t === 'anim' && SPACE[b.scene] ? ['SPACE.' + b.scene] : []),
       head: {...l, blocks: l.blocks && [...l.blocks.filter(b => b.t === 'h3').map(b => ({t: 'h3', idx: b.idx, x: b.x})),
         ...(l.blocks.some(b => b.t === 'quiz') ? [{t: 'quiz', qs: quizItems(l.id).map(q => ({k: quizKey(q), sec: q.sec || ''}))}] : [])],
         times: l.blocks && lessonTimes(l)}, whole: !!(l.hero || l.glossary)})),
@@ -50,7 +51,9 @@ def single_file(html):
     font = lambda m: 'url(data:font/woff2;base64,' + base64.b64encode((KATEX / m[1]).read_bytes()).decode() + ')'
     css = re.sub(r'url\((fonts/[^?)]+)\?[^)]*\)', font, (KATEX / 'katex.min.css').read_text(encoding='utf-8'))
     scripts = ''.join('<script>' + (KATEX / name).read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>\n' for name in ('katex.min.js', 'auto-render.min.js'))
-    return once(html, KATEX_TAGS, f'<style>{css}</style>\n{scripts}<script>window.__katexReady = true;</script>\n')
+    # three.js sleeps as plain text until a scene in space comes near the screen (space_v5.js).
+    three = '<script type="text/plain" id="three-v5">' + THREE.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>\n'
+    return once(html, KATEX_TAGS, f'<style>{css}</style>\n{scripts}{three}<script>window.__katexReady = true;</script>\n')
 
 
 def read_course(html):
@@ -125,13 +128,15 @@ def split_page(html):
         for lesson in run:
             heads[lesson['id']] = {**lesson['head'], 'needs': [file, *sorted({scene_file[p] for p in lesson['plays']})]}
     search = add('tim-kiem.js', f"addSearchText({dump(course['search'])});\n")
+    three = add('three.js', THREE.read_text(encoding='utf-8'))
     katex = [f'{f.relative_to(FILES)}?v={KATEX_VERSION}' for f in sorted(KATEX.rglob('*')) if f.is_file() and f.name != 'LICENSE']
     lessons = [heads.get(l['id']) or {k: v for k, v in l['head'].items() if v is not None} for l in course['lessons']]
     core = once(core, '/*LESSONS*/', 'const LESSONS = [\n' + ',\n'.join(map(dump, lessons)) + '\n];')
-    names = sorted({f for l in lessons for f in l.get('needs', ())}) + [search, *katex]
+    names = sorted({f for l in lessons for f in l.get('needs', ())}) + [search, three, *katex]
     mb = round((sum(len(gzip.compress(data, 6, mtime=0)) for data in files.values()) + sum(f.stat().st_size for f in KATEX.rglob('*') if f.is_file())) / 1e6 + .5)
     # The page asks for itself and for this file by other routes, so the list leaves them out.
     core = once(core, 'const CHUNKS_V5 = null;', f'const CHUNKS_V5 = {dump({"search": search, "all": names, "mb": mb})};')
+    core = once(core, 'const THREE_FILE_V5 = null;', f'const THREE_FILE_V5 = {dump(three)};')
     main = add('khoa-hoc.js', core)
     page = html[:start] + f'<script src="v5/{main}"></script>' + html[end + 9:]
     local = f'v5/katex/%s?v={KATEX_VERSION}'

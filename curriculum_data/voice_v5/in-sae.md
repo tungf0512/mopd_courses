@@ -32,7 +32,7 @@ Cách dùng chung ấy tên là **xếp chồng** (superposition). Elhage và c�
 
 [[5 anim]]
 % scene=in2pack id=anim-in-sae-1
-.lens Nhìn chấm tím trước, rồi so phần đặc với phần viền. Bật càng nhiều feature thì hai phần càng lệch nhau.
+.lens Nhìn chấm tím trước, rồi so số đọc lại được với độ lớn thật của từng feature. Bật càng nhiều feature thì hai bên càng lệch nhau.
 [[/]]
 
 ## IN2.2 | Nhét ba feature vào hai chiều
@@ -101,7 +101,7 @@ Lab có một chỗ khác SAE thật. Nó tìm bộ mã bằng cách thử hết
 
 [[26 anim]]
 % scene=in2dict id=anim-in-sae-2
-.lens Chấm mờ là activation, vạch xanh lá là feature thật. Nhìn xem hướng thứ tư chạy về đâu, rồi thử 8 và 16 hướng.
+.lens Chấm mờ là activation, dấu xanh lá là feature thật. Nhìn xem hướng thứ tư chạy về đâu, rồi thử 8 và 16 hướng.
 [[/]]
 
 - **3 hướng**: 91, 211, 332 độ, sai số 9,5%. Ba feature hiện ra khá đúng, hai sắc thái bị gộp làm một.

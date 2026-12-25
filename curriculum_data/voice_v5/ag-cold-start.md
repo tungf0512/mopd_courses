@@ -39,7 +39,7 @@ Giải được 0 trên 100 cũng chưa có nghĩa là $p=0$. Ngay cả khi $p=3
 
 [[6 anim]]
 % scene=horizon id=anim-ag-cold-start-1
-.lens Hai đường tụt xuống ở hai chỗ khác nhau. Kéo kỹ năng mỗi lượt lên và xem chúng dời sang phải bao xa.
+.lens Khả năng xong cả việc tụt trước, khả năng nhóm có tín hiệu tụt sau. Kéo kỹ năng mỗi lượt lên và xem chúng trụ được tới việc dài bao nhiêu lượt.
 [[/]]
 
 ## AG4.2 | Chuỗi càng dài, xác suất sụp càng nhanh

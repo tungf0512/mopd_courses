@@ -46,7 +46,7 @@ Ai từng học hai ngoại ngữ liền nhau đều biết cảm giác này: ti
 
 [[5 anim]]
 % scene=forget id=anim-mr8-1
-.lens Nhìn đường nét đứt đánh dấu đỉnh của môn toán. Điểm cuối vẫn cao hơn lúc ban đầu, vậy mà đã quên mất bao nhiêu?
+.lens Nhìn dấu ghi lại đỉnh của môn toán. Điểm cuối vẫn cao hơn lúc ban đầu, vậy mà đã quên mất bao nhiêu?
 [[/]]
 
 [[6 conceptlab]]

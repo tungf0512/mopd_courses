@@ -39,7 +39,7 @@ Trường hợp dễ chịu nhất là ma trận thực đối xứng. Nó viế
 
 [[4 anim]]
 % scene=svd id=anim-la-spectrum-1
-.lens Cộng dần từng lớp và theo dõi thanh năng lượng. Độ mạnh ba lớp là 6, 3 và 1; bạn thử tự tính vì sao lớp đầu đã giữ 78%.
+.lens Cộng dần từng lớp và theo dõi phần năng lượng đã giữ được. Độ mạnh ba lớp là 6, 3 và 1; bạn thử tự tính vì sao lớp đầu đã giữ 78%.
 [[/]]
 
 [[5 conceptlab]]

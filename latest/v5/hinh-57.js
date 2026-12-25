@@ -1,30 +1,37 @@
 { const K = ANIM_V5.kit;
 PLAY.mg1arrows = {
   t: 'Pha hai kỹ năng, mỗi thứ một liều',
-  hook: 'Hai mũi tên là hai task vector, đi ra từ mô hình gốc. Kéo đầu mũi tên để đổi liều. Chấm xanh lá là mô hình sau khi cộng. Hai vạch là chỗ mỗi việc được làm đúng.',
+  hook: 'Hai mũi tên trên sàn là hai task vector, đi ra từ mô hình gốc. Kéo đầu mũi tên để đổi liều. Bóng xanh lá là mô hình sau khi cộng, đứng cao bằng tổng sai số còn lại. Hai vạch là chỗ mỗi việc được làm đúng.',
   A: [2, 0], B: [.3, 2.1], D: [2, 2],
   make: () => ({a: 1, b: 1, far: false}),
   tween: ['a', 'b'],
   two(st) { return st.far ? this.D : this.B; },
   w(st) { const t = this.two(st); return [1 + st.a * this.A[0] + st.b * t[0], 1 + st.a * this.A[1] + st.b * t[1]]; },
-  left(st) { const [x, y] = this.w(st); return [Math.abs(x - 3) / 2, st.far ? Math.abs(x + y - 6) / 4 : Math.abs(x + 7 * y - 23) / 15]; },
-  X: x => 96 + x * 27, Y: y => 178 - y * 27,
-  dose(t, x, y) { const u = (x - 96) / 27 - 1, v = (178 - y) / 27 - 1; return K.clamp(Math.round((u * t[0] + v * t[1]) / (t[0] ** 2 + t[1] ** 2) * 20) / 20, -1, 1.5); },
+  left(st) { return this.err(st, ...this.w(st)); },
+  H: .42,
+  at: (x, y, z = 0) => [(x - 2.4) * .5, (y - 1.6) * .5, z],
+  dose(t, p) { const u = p[0] / .5 + 1.4, v = p[1] / .5 + .6; return K.clamp(Math.round((u * t[0] + v * t[1]) / (t[0] ** 2 + t[1] ** 2) * 20) / 20, -1, 1.5); },
+  view: {at: [.1, .05, .45], span: 4.8, yaw: -24, pitch: 42, floor: -.02},
   drag: {
-    a: (st, x, y) => { st.a = PLAY.mg1arrows.dose(PLAY.mg1arrows.A, x, y); },
-    b: (st, x, y) => { st.b = PLAY.mg1arrows.dose(PLAY.mg1arrows.two(st), x, y); }
+    a: (st, p) => { st.a = PLAY.mg1arrows.dose(PLAY.mg1arrows.A, p); },
+    b: (st, p) => { st.b = PLAY.mg1arrows.dose(PLAY.mg1arrows.two(st), p); }
   },
   btn: [['far', st => st.far ? 'Đổi sang hai việc khác hẳn nhau' : 'Đổi sang hai việc gần giống nhau', st => { st.far = !st.far; st.a = 1; st.b = 1; }]],
-  draw(st, h) {
-    const {X, Y} = this, t = this.two(st), w = this.w(st), pa = [1 + st.a * 2, 1], pb = [1 + st.b * t[0], 1 + st.b * t[1]], e = this.left(st);
-    const line = st.far ? [[1.5, 4.5], [6.5, -.5]] : [[-3, 26 / 7], [7, 16 / 7]];
-    return K.L(X(3), Y(4.7), X(3), Y(-1.3), 'b', {w: 2, o: .55}) + K.T(X(3), Y(4.7) - 6, 'việc 1 đúng', {z: 12, c: 'b'})
-      + K.L(X(line[0][0]), Y(line[0][1]), X(line[1][0]), Y(line[1][1]), 'o', {w: 2, o: .55}) + (st.far ? K.T(X(5.2), Y(-.5) + 18, 'việc 2 đúng', {z: 12, c: 'o'}) : K.T(8, Y(26 / 7) - 8, 'việc 2 đúng', {z: 12, c: 'o', a: 'start'}))
-      + K.L(X(pa[0]), Y(pa[1]), X(w[0]), Y(w[1]), 'd', {w: 1.5, da: '4 4'}) + K.L(X(pb[0]), Y(pb[1]), X(w[0]), Y(w[1]), 'd', {w: 1.5, da: '4 4'})
-      + K.L(X(1), Y(1), X(pa[0]), Y(pa[1]), 'b', {w: 3}) + K.L(X(1), Y(1), X(pb[0]), Y(pb[1]), 'o', {w: 3}) + K.C(X(1), Y(1), 5, 't') + K.T(X(1) - 9, Y(1) + 18, 'gốc', {z: 12, c: 'd', a: 'end'})
-      + K.C(X(w[0]), Y(w[1]), 8, 'g', {s: 's2'}) + h('b', X(pb[0]), Y(pb[1]), {c: 'o', r: 9, label: 'Liều của việc 2', val: K.N(st.b)}) + h('a', X(pa[0]), Y(pa[1]), {c: 'b', r: 9, label: 'Liều của việc 1', val: K.N(st.a)})
-      + K.T(342, 34, 'sai số còn lại', {z: 13, c: 'd'}) + e.map((z, i) => { const H = Math.min(z, 2.2) * 62, x = 308 + i * 40; return K.R(x, 190 - H, 28, H, i ? 'o' : 'b', {r: 3}) + K.T(x + 14, 184 - H, K.N(z * 100, 0) + '%', {z: 12, w: 700}); }).join('') + K.L(300, 190, 384, 190, 'd', {w: 1.5}) + K.L(300, 128, 384, 128, 't', {w: 1, da: '3 3'}) + K.T(342, 207, 'vạch đứt: gốc', {z: 12, c: 'd'})
-      + K.T(110, 262, 'liều việc 1: ' + K.N(st.a), {c: 'b', w: 700}) + K.T(280, 262, 'liều việc 2: ' + K.N(st.b), {c: 'o', w: 700});
+  err(st, x, y) { return [Math.abs(x - 3) / 2, st.far ? Math.abs(x + y - 6) / 4 : Math.abs(x + 7 * y - 23) / 15]; },
+  world(st, w) {
+    const {at, H} = this, t = this.two(st), m = this.w(st), e = this.left(st), tall = (x, y) => K.sum(this.err(st, x, y)) * H, up = z => at(z[0], z[1], tall(z[0], z[1]) + .01), pa = [1 + st.a * 2, 1], pb = [1 + st.b * t[0], 1 + st.b * t[1]];
+    const L1 = [[3, -1], [3, 4.5]], L2 = st.far ? [[1.5, 4.5], [6.5, -.5]] : [[-1, 24 / 7], [6.5, 16.5 / 7]], X = [3, st.far ? 3 : 20 / 7];
+    w.grid({x: [-2, 2], y: [-1.5, 1.5], step: .5, z: -.01});
+    w.skin((u, v) => up([K.mix(-1, 6.5, u), K.mix(-1, 4.5, v)]), {n: [45, 33], c: 's3', c2: 'p', lo: 0, hi: 1.7, o: .4, wire: 0});
+    for (const [l, c, i] of [[L1, 'b', 1], [L2, 'o', 2]]) { w.rod(at(...l[0], .01), at(...l[1], .01), .024, c, {tip: `Trên vạch này việc ${i} được làm đúng`}); w.line([up(l[0]), up(X), up(l[1])], c, {r: .012}); }
+    w.text(at(3, 4.5), 'việc 1 đúng', {c: 'b', w: 700, z: 12, dy: -19, dx: -6}); w.text(at(...L2[1]), 'việc 2 đúng', {c: 'o', w: 700, z: 12, dy: 16});
+    w.dash(at(...pa, .03), at(...m, .03), 'd', {r: .012}); w.dash(at(...pb, .03), at(...m, .03), 'd', {r: .012});
+    w.arrow(at(1, 1, .04), at(...pa, .04), 'b', {r: .032, tip: `Task vector của việc 1, liều $${K.NM(st.a)}$`}); w.arrow(at(1, 1, .04), at(...pb, .04), 'o', {r: .032, tip: `Task vector của việc 2, liều $${K.NM(st.b)}$`});
+    w.ball(at(1, 1, .04), .07, 't', {tip: 'Mô hình gốc: mỗi việc còn $100\\%$ sai số'}); w.text(at(1, 1), 'gốc', {c: 'd', dy: 16, dx: -12});
+    const a = e[0] * H, b = e[1] * H; if (a > .004) w.rod(at(...m), at(...m, a), .06, 'b', {tip: `Việc 1 còn $${K.NM(e[0] * 100, 0)}\\%$ sai số`}); if (b > .004) w.rod(at(...m, a), at(...m, a + b), .06, 'o', {tip: `Việc 2 còn $${K.NM(e[1] * 100, 0)}\\%$ sai số`});
+    w.ball(at(...m, a + b + .1), .12, 'g', {tip: 'Mô hình sau khi cộng'});
+    w.grip('b', at(...pb, .05), {r: .1, c: 'o', label: 'Liều của việc 2', val: K.N(st.b)}); w.grip('a', at(...pa, .05), {r: .1, c: 'b', label: 'Liều của việc 1', val: K.N(st.a)});
+    w.hud(14, 274, `việc 1: liều ${K.N(st.a)}, còn sai ${K.N(e[0] * 100, 0)}%`, {a: 'start', c: 'b', w: 700}); w.hud(14, 291, `việc 2: liều ${K.N(st.b)}, còn sai ${K.N(e[1] * 100, 0)}%`, {a: 'start', c: 'o', w: 700});
   },
   say(st) {
     const e = this.left(st), t = this.two(st), c = t[0] / Math.hypot(...t);
@@ -35,7 +42,7 @@ PLAY.mg1arrows = {
     {ask: 'Đổi sang hai việc gần giống. Liều 1 và 1 đưa sai số việc 1 về lại 100%. Tìm liều để cả hai còn không quá 5%.', ok: st => st.far && Math.max(...PLAY.mg1arrows.left(st)) <= .05, say: 'Liều của việc 1 phải về 0. Vector của việc 2 đã mang sẵn phần việc 1 cần, cộng thêm lần nữa là đếm hai lần.'},
     {ask: 'Quay lại hai việc khác hẳn. Làm mô hình quên việc 1: sai số việc 1 từ 190% trở lên, còn việc 2 không quá 115%.', ok: st => { const e = PLAY.mg1arrows.left(st); return !st.far && e[0] >= 1.9 && e[1] <= 1.15; }, say: 'Liều âm đẩy mô hình đi ngược hướng đã học. Việc 2 chỉ nhích khoảng 13% vì hướng của nó gần vuông góc.'}
   ],
-  demo: [e => { const p = PLAY.mg1arrows; e.drag('a', p.X(1 + .85 * 2), p.Y(1)); e.drag('b', p.X(1 + .9 * .3), p.Y(1 + .9 * 2.1)); }, e => { const p = PLAY.mg1arrows; e.btn('far'); e.drag('a', p.X(1), p.Y(1)); e.drag('b', p.X(3), p.Y(3)); }, e => { const p = PLAY.mg1arrows; e.btn('far'); e.drag('b', p.X(1), p.Y(1)); e.drag('a', p.X(-1), p.Y(1)); }]
+  demo: [e => { const p = PLAY.mg1arrows; e.drag('a', p.at(1 + .85 * 2, 1)); e.drag('b', p.at(1 + .9 * .3, 1 + .9 * 2.1)); }, e => { const p = PLAY.mg1arrows; e.btn('far'); e.drag('a', p.at(1, 1)); e.drag('b', p.at(3, 3)); }, e => { const p = PLAY.mg1arrows; e.btn('far'); e.drag('b', p.at(1, 1)); e.drag('a', p.at(-1, 1)); }]
 };
 
 PLAY.mg2ballot = {

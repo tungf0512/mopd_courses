@@ -37,7 +37,7 @@ Cách làm này gọi là vi phân tự động. Nó không biến đổi công 
 
 [[5 anim]]
 % scene=backprop id=anim-bp-graph-1
-.lens Mỗi mũi tên hồng là một phép nhân với đạo hàm cục bộ.
+.lens Màu hồng là lượt về: đi ngược qua mỗi phép tính, gradient lại được nhân với một đạo hàm cục bộ.
 [[/]]
 
 [[6 conceptlab]]

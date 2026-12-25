@@ -94,25 +94,34 @@ PLAY.batchtime = {
 };
 PLAY.border = {
   t: 'Token đứng sát biên giới',
-  hook: 'Token tròn trắng đi tới expert của vùng màu nó đứng. Trainer tính lại điểm số với sai số làm tròn, nên thấy token ở một chỗ hơi khác: đám chấm nhỏ. Kéo token để xem bao nhiêu chấm rơi sang vùng khác.',
+  hook: 'Ba mặt dốc là điểm số của ba expert, mặt nào cao nhất tại chỗ token đứng thì expert ấy được gọi. Trainer tính lại với sai số làm tròn, nên thấy token ở một chỗ hơi khác: đám chấm nhỏ. Kéo token để xem bao nhiêu chấm rơi sang mặt khác.',
   make: () => ({x: -40, y: -50, fine: false, rep: false}),
   own: (x, y) => Math.floor((((Math.atan2(x, -y) * 180 / Math.PI + 420) % 360 + 360) % 360) / 120) % 3,
   cloud: (() => { const r = K.rng(19); return K.seq(400, () => [K.gauss(r), K.gauss(r)]); })(),
   info(st) { const s = st.fine ? 14 / 8 : 14, me = this.own(st.x, st.y), pts = this.cloud.map(([a, b]) => [st.x + s * a, st.y + s * b]), bad = pts.map(([x, y]) => +(this.own(x, y) !== me)), raw = K.sum(bad) / 400, p = st.rep ? 0 : raw; return {me, pts, bad, raw, p, all: 1 - (1 - p) ** 24}; },
-  drag: {tok: (st, x, y) => { let a = x - 126, b = y - 138; const l = Math.hypot(a, b); if (l > 92) { a *= 92 / l; b *= 92 / l; } st.x = a; st.y = b; }},
+  drag: {tok: (st, p) => { let a = p[0] * 40, b = -p[1] * 40; const l = Math.hypot(a, b); if (l > 92) { a *= 92 / l; b *= 92 / l; } st.x = a; st.y = b; }},
+  view: {at: [.4, -.3, .35], span: 5.9, yaw: -18, pitch: 45, floor: -.03},
+  score: (x, y) => K.seq(3, e => (x * Math.sin(e * 2 * Math.PI / 3) - y * Math.cos(e * 2 * Math.PI / 3)) / 40),
   btn: [['fine', st => st.fine ? 'Dùng lại bf16' : 'Dùng fp16, lưới mịn hơn 8 lần', st => { st.fine = !st.fine; }], ['rep', st => st.rep ? 'Tắt replay' : 'Bật replay', st => { st.rep = !st.rep; }]],
-  draw(st, h) {
-    const d = this.info(st), col = ['b', 'o', 'g'], arc = e => [[126, 138], ...K.seq(25, i => { const t = (-60 + e * 120 + i * 5) * Math.PI / 180; return [126 + 112 * Math.sin(t), 138 - 112 * Math.cos(t)]; })];
-    return K.seq(3, e => K.P(arc(e), col[e], {f: col[e], z: 1, o: .22, w: 1.5})).join('') + K.seq(3, e => { const t = e * 120 * Math.PI / 180; return K.T(126 + 86 * Math.sin(t), 138 - 86 * Math.cos(t) + 5, 'expert ' + (e + 1), {z: 12, c: col[e], w: 700}); }).join('')
-      + d.pts.slice(0, 90).map(([x, y], i) => { const l = Math.hypot(x, y), k = l > 116 ? 116 / l : 1; return K.C(126 + x * k, 138 + y * k, 2.4, d.bad[i] ? 'r' : 't', {o: .8}); }).join('')
-      + K.T(258, 50, 'đổi expert ở một lớp', {a: 'start', z: 13, c: 'd'}) + K.T(258, 80, K.pc(d.p), {a: 'start', w: 700, z: 24, c: d.p > .2 ? 'r' : 't'}) + K.T(258, 120, 'ít nhất một lần', {a: 'start', z: 13, c: 'd'}) + K.T(258, 137, 'qua 24 lớp', {a: 'start', z: 13, c: 'd'}) + K.T(258, 167, K.pc(d.all), {a: 'start', w: 700, z: 24, c: d.all > .2 ? 'r' : 't'})
-      + K.T(258, 208, st.fine ? 'fp16: đám chấm co lại' : 'bf16: đám chấm rộng', {a: 'start', z: 12, c: 'd'}) + K.T(258, 228, st.rep ? 'replay: theo sổ ghi' : 'trainer tự chọn lại', {a: 'start', z: 12, c: st.rep ? 'g' : 'd'}) + h('tok', 126 + st.x, 138 + st.y, {c: 't', r: 8, label: 'Token', val: 'đang ở expert ' + (d.me + 1)});
+  world(st, w) {
+    const d = this.info(st), col = ['b', 'o', 'g'], up = .55, top = (x, y) => up * Math.max(...this.score(x, y)), at = (x, y, h = 0) => [x / 40, -y / 40, top(x, y) + h], ray = (t, l) => [l * Math.sin(t), -l * Math.cos(t)], turn = Math.PI * 2 / 3;
+    K.seq(3, e => {
+      w.skin((u, v) => at(...ray((e - .5 + u) * turn, 112 * v)), {n: [18, 10], c: 's3', c2: col[e], lo: -.4, hi: 1.4, wire: 2, o: .85});
+      w.rod([0, 0, .015], at(...ray((e + .5) * turn, 112), .015), .022, 't', {tip: 'Đường biên: hai expert bằng điểm nhau'});
+      w.text(at(...ray(e * turn, 100)), 'expert ' + (e + 1), {c: col[e], w: 700, dy: -12});
+    });
+    d.pts.slice(0, 90).forEach(([x, y], i) => { const l = Math.hypot(x, y), k = l > 111 ? 111 / l : 1; w.ball(at(x * k, y * k, .03), .035, d.bad[i] ? 'r' : 't'); });
+    // Cọc điểm: ba hạt là điểm của ba expert ngay tại chỗ token.
+    const s = this.score(st.x, st.y), x = 3.2, y = -1.7, z = v => .85 + v * .34;
+    w.rod([x, y, z(-2.35)], [x, y, z(2.35)], .02, 'd'); s.forEach((v, e) => { w.rod([x, y, z(v)], [x + (e - 1) * .2, y, z(v)], .012, 'd'); w.ball([x + (e - 1) * .2, y, z(v)], .1, col[e], {tip: `Expert ${e + 1} được $${K.NM(v)}$ điểm${e === d.me ? ', cao nhất nên được gọi' : ''}`}); }); w.text([x, y, z(-2.35)], 'điểm số', {c: 'd', z: 12, dy: 14});
+    w.grip('tok', at(st.x, st.y, .14), {c: 'p', r: .13, label: 'Token', val: 'đang ở expert ' + (d.me + 1)});
+    w.hud(14, 288, `đổi ở một lớp: ${K.pc(d.p)}`, {a: 'start', w: 700, z: 14, c: d.p > .2 ? 'r' : 't'}); w.hud(386, 288, `ít nhất một lần qua 24 lớp: ${K.pc(d.all)}`, {a: 'end', w: 700, z: 14, c: d.all > .2 ? 'r' : 't'});
   },
-  say(st) { const d = this.info(st); return st.rep ? `Trainer dùng danh sách expert máy sinh đã ghi, nên không đổi nữa. Điểm số vẫn lệch, nếu tự chọn lại thì $${K.NM(100 * d.raw, 1)}\\%$ sẽ đổi.` : d.p === 0 ? 'Cả đám nằm gọn trong một vùng. Điểm số có rung nhẹ thì expert vẫn vậy.' : 'Chấm đỏ là những lần trainer gọi nhầm expert. Con số qua 24 lớp giả định các lớp đổi độc lập với nhau.'; },
+  say(st) { const d = this.info(st); return st.rep ? `Trainer dùng danh sách expert máy sinh đã ghi, nên không đổi nữa. Điểm số vẫn lệch, nếu tự chọn lại thì $${K.NM(100 * d.raw, 1)}\\%$ sẽ đổi.` : d.p === 0 ? 'Cả đám nằm gọn trong một vùng. Điểm số có rung nhẹ thì expert vẫn vậy.' : 'Chấm đỏ là những lần trainer gọi nhầm expert. Hai hạt cao nhất trên cọc điểm càng sát nhau thì càng nhiều chấm đỏ. Con số qua 24 lớp giả định các lớp đổi độc lập với nhau.'; },
   goals: [
     {ask: 'Kéo token tới chỗ mà một lớp có trên $40\\%$ khả năng đổi expert.', ok: st => !st.rep && PLAY.border.info(st).p > .4, say: 'Top-k là bậc thang: sai số nhỏ xíu, mà token đi qua hẳn một hàm khác.'},
     {ask: 'Tìm một chỗ trông an toàn: một lớp chỉ đổi từ $1\\%$ tới $3\\%$.', ok: st => { const p = PLAY.border.info(st).p; return !st.rep && p >= .01 && p <= .03; }, say: 'Nhìn con số qua 24 lớp kìa. Khoảng $2\\%$ mỗi lớp cộng dồn thành gần $40\\%$, đúng cỡ người ta đo được trên mô hình thật.'},
     {ask: 'Đặt token ngay trên biên, rồi làm cho nó không đổi expert lần nào.', ok: st => { const d = PLAY.border.info(st); return d.raw > .35 && d.p === 0; }, say: 'Lưới mịn hơn cũng không cứu được token nằm đúng biên. Replay thì cứu được, vì nó bỏ hẳn bước chọn lại.'}
   ],
-  demo: [e => e.drag('tok', 126 - 60 * Math.sin(Math.PI / 3), 138 - 60 * Math.cos(Math.PI / 3)), e => { for (let a = 0; a < 50; a++) { e.drag('tok', 126 - 50 + a, 138 - 28.9 - 26); const p = PLAY.border.info(e.st).p; if (p >= .012 && p <= .025) break; } }, e => { e.drag('tok', 126 - 60 * Math.sin(Math.PI / 3), 138 - 60 * Math.cos(Math.PI / 3)); e.btn('rep'); }]
+  demo: [e => e.drag('tok', [-1.5 * Math.sin(Math.PI / 3), 1.5 * Math.cos(Math.PI / 3), 0]), e => { for (let a = 0; a < 50; a++) { e.drag('tok', [(a - 50) / 40, 54.9 / 40, 0]); const p = PLAY.border.info(e.st).p; if (p >= .012 && p <= .025) break; } }, e => { e.drag('tok', [-1.5 * Math.sin(Math.PI / 3), 1.5 * Math.cos(Math.PI / 3), 0]); e.btn('rep'); }]
 };

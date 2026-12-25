@@ -41,7 +41,7 @@ Bốn điểm là $0{,}18$; $0{,}5$; $0{,}6$; $0{,}8$. Thứ tự đảo ngượ
 
 [[8 anim]]
 % scene=qz3wanda id=anim-qz-pruning-1
-.lens So cột xanh với cột cam ở hàng đầu và hàng cuối: số lớn nhất lại góp ít nhất vào đầu ra.
+.lens So độ lớn của từng trọng số với phần nó góp vào đầu ra: số lớn nhất lại góp ít nhất.
 [[/]]
 
 ## QZ3.2 | Bỏ rồi thì để người khác làm thay

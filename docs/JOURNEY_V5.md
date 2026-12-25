@@ -90,6 +90,12 @@ ANIM_PLAY.<cảnh> = {
 - `slide` chỉ dùng khi `make(v)` đọc tham số đó như một số và vẽ đúng trong cả khoảng. Mọi giá trị sẵn có phải nằm trên nấc của con trượt.
 - `v` là tham số hiện tại (chuỗi), `t` là vị trí trên thanh tua (0 tới số bước trừ 1), `film` là kết quả của `make(v)`. `hunt` không được đạt sẵn lúc mở. Thử thách phải khiến học viên đổi tham số hoặc dừng ở đúng khoảnh khắc, và `say` nói ra điều rút được. Không thử thách nào hay thì bỏ trống.
 
+### Núm kéo trên cảnh phẳng, và bản 3D
+
+Cảnh phẳng nhận thêm `grab`: một danh sách núm kéo thẳng trên hình. Mỗi núm có `at(v, film, t)` cho biết chỗ đứng và `to(x, y, v, film, t)` đổi vị trí ngón tay thành giá trị của một lựa chọn. Tham số `t` là thời điểm đang xem, nên núm có thể bám theo một vật đang chạy. Mẫu ở `anim_play_v5/z_grab_*.js`.
+
+Bản 3D của một cảnh nằm riêng trong `anim_space_v5/`, sân chơi 3D dùng `world` thay cho `draw`. Cách viết cả hai ở [SPACE_V5.md](SPACE_V5.md).
+
 ## Thứ tự menu
 
 `curriculum_data/journey_v5/order.txt` là nơi duy nhất quyết định thứ tự. Mỗi dòng gồm các mã bài và tên chương, ví dụ:

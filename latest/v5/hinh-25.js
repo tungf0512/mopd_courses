@@ -2,7 +2,7 @@
 /* RL nền tảng: chấm điểm mũi tên, lan tin bằng tay, đẩy policy, cắt tỉ số, pha critic với reward thật. */
 PLAY.gridarrows = {
   t: 'Xoay mũi tên, xem giá trị cả bản đồ đổi theo',
-  hook: 'Mỗi mũi tên là policy ở một ô, và số trong ô là $V$ của policy ấy. Bấm một ô để xoay mũi tên. Sàn hơi trơn: 20% số lần robot trượt sang hai bên.',
+  hook: 'Mỗi mũi tên là policy ở một ô, và cột càng cao thì $V$ của policy ấy ở ô đó càng lớn. Bấm vào mặt trên của một cột để xoay mũi tên. Sàn hơi trơn: 20% số lần robot trượt sang hai bên.',
   D: [[0, -1], [1, 0], [0, 1], [-1, 0]],
   make: () => ({a: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], last: -1}),
   go(s, d) { const x = s % 4 + this.D[d][0], y = Math.floor(s / 4) + this.D[d][1]; return x < 0 || x > 3 || y < 0 || y > 2 || y * 4 + x === 5 ? s : y * 4 + x; },
@@ -11,16 +11,24 @@ PLAY.gridarrows = {
   gain(v, a, s) { return Math.max(...K.seq(4, d => this.q(v, s, d))) - this.q(v, s, a[s]); },
   open: [0, 1, 2, 4, 6, 8, 9, 10, 11],
   press(st, id) { st.a[+id] = (st.a[+id] + 1) % 4; st.last = +id; },
-  draw(st, h, zone) {
-    const v = this.val(st.a), names = ['lên', 'phải', 'xuống', 'trái'];
-    return K.seq(12, s => { const x = 40 + s % 4 * 80, y = 14 + Math.floor(s / 4) * 74, cx = x + 38, cy = y + 35;
-      if (s === 5) return K.R(x, y, 76, 70, 's3', {r: 8});
-      if (s === 3 || s === 7) return K.R(x, y, 76, 70, s === 3 ? 'g' : 'r', {r: 8, o: .28}) + K.T(cx, cy - 2, s === 3 ? 'đích' : 'hố', {w: 700}) + K.T(cx, cy + 18, s === 3 ? '+1' : '−1');
-      const d = this.D[st.a[s]], up = this.gain(v, st.a, s) > .004;
-      return K.R(x, y, 76, 70, v[s] < 0 ? 'r' : 'g', {r: 8, o: Math.min(.5, Math.abs(v[s]) * .55)}) + K.R(x, y, 76, 70, 'n', {r: 8, s: s === st.last ? 'b' : 'l', sw: s === st.last ? 3 : 1.5})
-        + K.L(cx - d[0] * 13, cy - 11 - d[1] * 13, cx + d[0] * 13, cy - 11 + d[1] * 13, 'b', {ar: 1, w: 3}) + K.T(cx, y + 62, K.N(v[s]), {z: 14, w: 700}) + (up ? K.C(x + 66, y + 10, 5, 'o') : '')
-        + (s === 8 ? K.T(x - 6, y + 39, 'đầu', {z: 12, a: 'end', c: 'd'}) : '') + zone(s, x, y, 76, 70, `Ô ${s + 1}, mũi tên đang chỉ ${names[st.a[s]]}, giá trị ${K.N(v[s])}. Bấm để xoay`); }).join('')
-      + K.C(66, 254, 5, 'o') + K.T(78, 259, `còn ${this.open.filter(s => this.gain(v, st.a, s) > .004).length} ô có hướng khác tốt hơn`, {a: 'start', z: 13, c: 'd'});
+  view: {at: [.02, -.12, .5], span: 4.3, yaw: -13, pitch: 51, floor: -.01},
+  alive: true,
+  world(st, w) {
+    const v = this.val(st.a), names = ['lên', 'phải', 'xuống', 'trái'], S = .92, X = s => (s % 4 - 1.5) * S, Y = s => (1 - Math.floor(s / 4)) * S, H = x => .1 + (x + 1) * .62;
+    K.seq(12, s => { const x = X(s), y = Y(s), z = H(v[s]);
+      if (s === 5) { w.box([x, y, .36], [S * .94, S * .94, .72], 'd', {o: .3, tip: 'Tường, robot đụng vào thì đứng yên'}); w.text([x, y, .72], 'tường', {c: 'd', z: 12}); return; }
+      if (s === 3 || s === 7) { w.box([x, y, z / 2], [S * .94, S * .94, z], s === 3 ? 'g' : 'r', {tip: s === 3 ? 'Đích, giá trị $+1$' : 'Hố, giá trị $-1$'}); w.text([x, y, z], s === 3 ? 'đích +1' : 'hố −1', {w: 700}); return; }
+      const d = this.D[st.a[s]], up = this.gain(v, st.a, s) > .004, on = s === st.last, a = .24;
+      w.box([x, y, z / 2], [S * .94, S * .94, z], v[s] > .004 ? 'g' : v[s] < -.004 ? 'r' : 'l');
+      if (on) w.box([x, y, z + .008], [S * .93, S * .93, .016], 'b');
+      w.box([x, y, z + .015], [S * .8, S * .8, .03], 's3', {tap: String(s), label: `Ô ${s + 1}, mũi tên đang chỉ ${names[st.a[s]]}, giá trị ${K.N(v[s])}. Bấm để xoay`}); w.arrow([x - d[0] * a, y + d[1] * a + .1, z + .09], [x + d[0] * a, y - d[1] * a + .1, z + .09], 'b', {r: .045, head: .22});
+      w.text([x, y - S * .47, z], K.N(v[s]), {z: 14, w: 700, dy: -4}); if (up) w.ball([x + S * .32, y + S * .3, z + .12], .085, 'o', {tip: 'Ô này còn một hướng tốt hơn'});
+      if (s === 8) w.text([x - S * .47, y, z * .5], 'đầu', {z: 13, a: 'end', dx: -4, c: 'd'}); });
+    // Robot đi theo mũi tên từ ô đầu, chỉ tính những lần không trượt.
+    const way = [8]; for (let i = 0; i < 9; i++) { const n = this.go(way.at(-1), st.a[way.at(-1)]); if (n === way.at(-1) || way.includes(n)) break; way.push(n); if (n === 3 || n === 7) break; }
+    const P = way.map(s => [X(s), Y(s), H(v[s]) + .24]), m = way.length > 1 ? Math.min(way.length - 1.0001, w.now * 1.4 % (way.length + .4)) : 0, i = Math.floor(m), f = m - i, b = way.length > 1 ? w.lerp(P[i], P[i + 1], f) : P[0];
+    w.ball([b[0], b[1], b[2] + .3 * Math.sin(Math.PI * f)], .11, 'p', {tip: 'Robot đi theo mũi tên, khi không bị trượt'});
+    w.hud(200, 291, `còn ${this.open.filter(s => this.gain(v, st.a, s) > .004).length} ô có hướng khác tốt hơn (chấm cam)`, {z: 13, c: 'd'});
   },
   say(st) {
     const v = this.val(st.a), s = st.last; if (s < 0) return 'Chấm cam đánh dấu ô mà một hướng khác có advantage dương. Bắt đầu từ các ô sát đích thử xem.';

@@ -30,7 +30,7 @@ Cả hai đều đúng một nửa, vì họ đang nói về hai loại chi phí
 
 [[4 anim]]
 % scene=wakeup id=anim-moe-cost-1
-.lens Theo dõi hai con số bên phải khi batch lớn dần: chúng đi ngược chiều nhau. Số nào là tổng, số nào là phần của mỗi token?
+.lens Theo dõi hai con số khi batch lớn dần: chúng đi ngược chiều nhau. Số nào là tổng, số nào là phần của mỗi token?
 [[/]]
 
 ## MX4.2 | Vì sao người ta chẻ nhỏ expert?

@@ -1,0 +1,6 @@
+/* Tay nắm trên hình phẳng: cuối thanh theo câu, đỉnh cột gộp, ranh giới giữa hai teacher, số lần đạt trung bình. */
+Object.assign(ANIM_PLAY.mixture, {grab: [{k: 'w', c: 'o', r: 6, label: 'Tỉ lệ câu toán', at: (v, film, t) => t < film.caps.length - 1.02 ? null : [100 + 260 * v.w, 151], to: x => (x - 100) / 260}]});
+Object.assign(ANIM_PLAY.quantline, {grab: [{k: 'w', c: 'b', r: 6, label: 'Điểm gộp của A, đổi theo trọng số', at: (v, film, t) => t < 2.98 ? null : [270, 210 - 1.9 * (55 + 27 * v.w)], to: (x, y) => ((210 - y) / 1.9 - 55) / 27}]});
+Object.assign(ANIM_PLAY.tokshare, {grab: [{k: 'm', c: 'p', r: 6, label: 'Ranh giới giữa đề của hai teacher', at: v => [12, 28 + ((v.m === 'h' ? 5 : 2) - .5) * 14.5], to: (x, y) => y > 72 ? 'h' : 'b'}]});
+const joined = t => [1, 2, 3, 8][Math.max(1, Math.round(t)) - 1]; // số yêu cầu đang ghép ở bước đang xem
+Object.assign(ANIM_PLAY.dials, {grab: [{k: 'p', c: 'o', r: 6, label: 'Số lần đạt trung bình, đổi theo tỉ lệ đạt mỗi yêu cầu', at: (v, film, t) => { const k = Math.round(t); if (!k || Math.abs(t - k) > .02) return null; return [40 + 320 / 9 * (8 * v.p ** joined(t) + .5), 205]; }, to: (x, y, v, film, t) => (Math.max(0, (x - 40) * 9 / 320 - .5) / 8) ** (1 / joined(t))}]});

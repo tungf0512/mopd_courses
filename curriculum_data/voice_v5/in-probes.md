@@ -39,7 +39,7 @@ Người ta đọc activation bằng một bộ phân loại nhỏ gọi là **p
 
 [[6 anim]]
 % scene=in1layers id=anim-in-probes-1
-.lens Đừng nhìn riêng đường xanh. Nhìn cột xanh lá giữa hai đường, đó là phần điểm mà trí nhớ của probe không giải thích được. IN1.5 sẽ gọi tên cột ấy.
+.lens Đừng nhìn riêng điểm với nhãn thật. Nhìn phần xanh lá ở giữa, đó là phần điểm mà trí nhớ của probe không giải thích được. IN1.5 sẽ gọi tên phần ấy.
 [[/]]
 
 ## IN1.2 | Bốn câu, bốn điểm, một hướng

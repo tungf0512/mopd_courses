@@ -123,7 +123,7 @@ Tối đa likelihood của dữ liệu chính là làm nhỏ forward KL từ d�
 
 [[26 anim]]
 % scene=ood id=anim-orl-bc-1
-.lens Bật chế độ bắt chước và nhìn policy bị giữ lại quanh vùng có chấm xám, dù critic vẫn chào mời ở nơi khác.
+.lens Bật chế độ bắt chước và nhìn policy bị giữ lại quanh vùng có chấm dữ liệu, dù critic vẫn chào mời ở nơi khác.
 [[/]]
 
 [[27 conceptlab]]

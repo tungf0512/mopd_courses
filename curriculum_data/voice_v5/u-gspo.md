@@ -38,7 +38,7 @@ Với **MoE** còn thêm một nguồn dao động, vì mỗi token chỉ đi qu
 
 [[5 anim]]
 % scene=ratioband id=anim-u-gspo-1
-.lens Mỗi vạch là tỉ số của một token, rải rất rộng. Thu hẹp dải rồi đếm xem mất bao nhiêu token; GSPO sẽ thay cả đám này bằng một con số cho cả câu.
+.lens Mỗi chấm là tỉ số của một token, rải rất rộng. Thu hẹp dải rồi đếm xem mất bao nhiêu token; GSPO sẽ thay cả đám này bằng một con số cho cả câu.
 [[/]]
 
 [[6 conceptlab]]

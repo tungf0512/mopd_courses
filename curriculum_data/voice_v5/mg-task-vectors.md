@@ -39,7 +39,7 @@ Nó ghi lại fine-tune đã dời từng trọng số đi bao nhiêu, về phí
 
 [[7 anim]]
 % scene=mg1valley id=anim-mg-task-vectors-1
-.lens Dừng ở giữa đường rồi nhìn hai cột bên phải. Đổi mạng ở đầu kia và xem cột nào còn chạm vạch đáp án.
+.lens Dừng ở giữa đường rồi so hai đầu ra với đáp án. Đổi mạng ở đầu kia và xem đầu ra nào còn khớp.
 [[/]]
 
 ## MG1.2 | Tính tay trên mô hình hai tham số

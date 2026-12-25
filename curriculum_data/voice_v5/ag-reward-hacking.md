@@ -30,7 +30,7 @@ Một mô hình chat muốn "ăn gian" thì chỉ có thể nói điều nghe ha
 
 [[4 anim]]
 % scene=hackrace id=anim-ag-reward-hacking-1
-.lens Đường xanh dương đẹp lên trong khi đường xanh lá đi xuống. Thử tăng mức phát hiện xem chuyện gì xảy ra.
+.lens Điểm trên test thấy được (xanh dương) đẹp lên trong khi điểm trên test ẩn (xanh lá) đi xuống. Thử tăng mức phát hiện xem chuyện gì xảy ra.
 [[/]]
 
 ## AG8.2 | Ba tầng gian lận

@@ -744,7 +744,8 @@ p>code[style*="pre-wrap"]{overflow-wrap:anywhere}
 .ap-chips label:hover span{border-color:var(--mimo)}
 .ap-chips input:checked+span{border-color:var(--mimo);box-shadow:inset 0 0 0 1px var(--mimo);font-weight:600}
 .ap-chips input:focus-visible+span{outline:3px solid var(--halo);outline-offset:2px}
-.anim .ap-slide{display:block;width:100%;max-width:340px;margin:0 0 8px;min-height:28px}
+.play-dials{display:flex;flex-wrap:wrap;gap:6px 28px;max-width:640px;margin:0 auto 8px}.play-dials label{flex:1 1 200px;font-size:14px;color:var(--text-dim)}.play-dials output{font-weight:700;color:var(--mimo)}.play .ap-slide{accent-color:var(--mimo);width:100%;min-height:28px}
+.anim .ap-slide,.play .ap-slide{display:block;width:100%;max-width:340px;margin:0 0 8px;min-height:28px}
 .ap-q{font-size:15px;line-height:1.65;margin:0 0 10px;color:var(--text)}
 .ap-guess{margin:12px 0 4px}
 .ap-picks{display:flex;flex-wrap:wrap;gap:8px}
@@ -818,6 +819,25 @@ html[data-theme="day"] .journey{--moon:#8F6108}
 .jkit summary:focus-visible,.journey summary:focus-visible{outline:3px solid var(--halo);outline-offset:3px;border-radius:4px}
 /* The source drawer rests just off screen; its shadow must not tint the page edge. */
 #docpanel:not(.show){box-shadow:none}
+
+/* Scenes in space */
+.sp-host[hidden],.anim .anim-stage[hidden],.sp-say[hidden]{display:none}
+.sp-host,.play-space{position:relative;display:block;width:100%;max-width:640px;margin:12px auto;aspect-ratio:4/3;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 8%,var(--surface-3),var(--surface-2) 62%)}
+.sp-c{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline:none}.sp-c.held{cursor:grabbing!important}.sp-c:focus-visible{outline:3px solid var(--halo);outline-offset:-3px;border-radius:12px}
+.sp-over{position:absolute;inset:0;pointer-events:none}
+.anim .sp-grip,.play .sp-grip{position:absolute;left:-22px;top:-22px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:grab;touch-action:none}
+.sp-grip::before{content:"";position:absolute;inset:6px;border:2px solid var(--c);border-radius:50%;opacity:.75}.sp-grip:hover::before,.sp-grip.held::before{opacity:1;inset:3px}.sp-grip.held{cursor:grabbing}
+.sp-grip:focus-visible{outline:none}.sp-grip:focus-visible::before{border-color:var(--halo);border-width:4px;opacity:1}
+@media(prefers-reduced-motion:no-preference){.sp:not(.sp-used) .sp-grip::after{content:"";position:absolute;inset:6px;border:2px solid var(--c);border-radius:50%;animation:ph-call 1.8s ease-out infinite}}
+.anim .sp-press,.play .sp-press{position:absolute;left:-16px;top:-16px;width:32px;height:32px;min-height:0;padding:0;border:0;background:none;pointer-events:none}.sp-press:focus-visible{outline:3px solid var(--halo);border-radius:50%}
+.sp-btn{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px}
+.anim .sp-btn button,.play .sp-btn button{width:32px;height:32px;min-height:0;padding:0;border-radius:8px;font:600 16px/1 var(--f-body);background:var(--surface);opacity:.8}.sp-btn button:hover{opacity:1}
+.sp-tip{position:absolute;z-index:3;transform:translate(-50%,-100%);max-width:240px;width:max-content;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;line-height:1.5;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.22)}.sp-tip.low{transform:translate(-50%,0)}.sp-tip[hidden]{display:none}
+.sp-hint{position:absolute;left:10px;top:10px;margin:0!important;padding:4px 10px;border-radius:99px;background:var(--surface);color:var(--text-dim);font-size:12.5px;line-height:1.4;pointer-events:none;transition:opacity .4s}.sp-used .sp-hint{opacity:0}
+.sp-wait::after{content:"Đang dựng hình…";position:absolute;inset:0;display:grid;place-items:center;color:var(--text-dim);font-size:14px}.sp-wait .sp-btn,.sp-wait .sp-hint{visibility:hidden}
+.anim .sp-say{max-width:620px;margin:8px auto 0;padding:9px 14px;border-radius:8px;background:var(--surface-2);font-size:14px;line-height:1.6;text-align:center;color:var(--text)}
+.ag .ph-ring{opacity:.7}.anim-stage .ag{cursor:grab}
+@media print{.sp-btn,.sp-hint,.sp-grip{display:none!important}}
 </style>
 <script>
 try { const t = localStorage.getItem('mopd_theme_v5'); document.documentElement.dataset.theme = t === 'day' || t === 'night' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night'; } catch (e) {}
@@ -1145,6 +1165,6 @@ h2.lesson-title:focus,.hero h1:focus{outline:none}
 <div class="tbtn" onclick="toggleTheme()" id="themeBtn" title="Đổi giao diện sáng/tối"
      style="position:fixed;right:20px;bottom:20px;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.3)">☾</div>
 
-<script src="v5/khoa-hoc.js?v=a4fa909a"></script>
+<script src="v5/khoa-hoc.js?v=410bae31"></script>
 </body>
 </html>

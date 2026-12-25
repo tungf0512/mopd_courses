@@ -36,7 +36,7 @@ Từ đây ta gọi phần muốn bỏ là *tập cần quên*, phần muốn gi
 
 [[6 anim]]
 % scene=sa4push id=anim-sa-unlearning-1
-.lens Ta chỉ đẩy ở câu bên trái, vậy mà hãy nhìn cột Huế ở câu bên phải, rồi nhìn thanh lực đẩy phía dưới xem nó có chịu ngắn lại không.
+.lens Ta chỉ đẩy ở câu bên trái, vậy mà hãy nhìn cột Huế ở câu bên phải, rồi nhìn lực đẩy vẽ phía dưới xem nó có chịu ngắn lại không.
 [[/]]
 
 ## SA4.2 | Đích đến không phải là 0

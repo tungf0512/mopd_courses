@@ -32,7 +32,7 @@ Ta hay nghĩ an toàn là thứ được "cài" một lần, như gắn khóa v�
 
 [[5 anim]]
 % scene=sa5depth id=anim-sa-finetune-safety-1
-.lens Dòng cam là những lần đã lỡ mở đầu đồng ý. Nó dày lên bao nhiêu sau fine-tune, và bao nhiêu phần của nó còn quay lại được?
+.lens Theo dõi những lần đã lỡ mở đầu đồng ý. Sau fine-tune chúng nhiều lên bao nhiêu, và bao nhiêu trong số đó còn quay lại được?
 [[/]]
 
 ## SA5.2 | Lớp chắn chỉ dày vài token

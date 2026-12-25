@@ -89,7 +89,7 @@ Nhìn các con số vừa rồi, ta dễ tin rằng cứ để student tự sinh
 
 [[13 anim]]
 % scene=opdloop id=anim-mr1-2
-.lens So vòng này với behavior cloning: mũi tên nào đưa những trạng thái lạc đường của student trở lại dữ liệu học?
+.lens So vòng này với behavior cloning: bước nào đưa những trạng thái lạc đường của student trở lại dữ liệu học?
 [[/]]
 
 ## MR1.4 | Nhãn mềm và nhiệt độ: ý tưởng của Hinton

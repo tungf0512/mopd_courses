@@ -33,7 +33,7 @@ RL thông thường tối đa hóa con số thứ nhất nên chọn policy nh�
 
 [[5 anim]]
 % scene=passk id=anim-rl-maxrl-1
-.lens Hai đường cắt nhau rất sớm. Che phần bên phải đi, chỉ nhìn lần thử đầu tiên, bạn có đoán được ai sẽ thắng về sau không?
+.lens Hai policy đổi chỗ cho nhau rất sớm. Dừng ngay ở lần thử đầu tiên, bạn có đoán được ai sẽ thắng về sau không?
 [[/]]
 
 ## R28.2 | Bên trong logarit là pass@k

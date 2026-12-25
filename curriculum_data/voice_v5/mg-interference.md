@@ -38,7 +38,7 @@ Lấy trung bình thẳng, ta được $(0{,}50;\,0{,}37;\,0{,}17;\,-0{,}10;\,-0
 
 [[7 anim]]
 % scene=mg2vote id=anim-mg-interference-1
-.lens Chỉ nhìn cột tô nền, ô 2. Số xanh dương mờ đi ở bước bầu dấu là phần việc 1 bị gạt ra.
+.lens Chỉ nhìn ô 2, chỗ được tô nền. Phần xanh dương mờ đi ở bước bầu dấu là phần việc 1 bị gạt ra.
 [[/]]
 
 ## MG2.2 | TIES: cắt, bầu dấu, rồi mới lấy trung bình

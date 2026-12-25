@@ -39,7 +39,7 @@ Bạn thử nhìn riêng cột toán xem: nó lên tới 75 rồi tụt dần qu
 
 [[5 anim]]
 % scene=forget id=anim-ne-stage-selection-1
-.lens Đường nét đứt là đỉnh của toán. Khoảng từ đường đó xuống điểm cuối chính là độ quên. Bật bước phục hồi để xem khoảng ấy hẹp lại.
+.lens Đỉnh của toán được đánh dấu lại trên hình. Khoảng từ dấu ấy xuống điểm cuối chính là độ quên. Bật bước phục hồi để xem khoảng ấy hẹp lại.
 [[/]]
 
 ## NE3.2 | So với đỉnh, đừng so với ngày đầu

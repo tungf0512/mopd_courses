@@ -29,9 +29,10 @@ CHECK = r"""only => {
     const fail = t => failures.push(`PLAY.${name}: ${t}`);
     try {
       const look = (e, where) => {
-        const html = e.draw(), said = p.say(e.st);
+        const html = p.world ? '' : e.draw(), said = p.say(e.st);
         if (bad.test(html)) fail(where + ': bad value in drawing'); if (!said || bad.test(said)) fail(where + ': bad sentence: ' + said);
         const m = brokenMath(said); if (m) fail(where + ': KaTeX ' + m);
+        if (p.world) { let taps = 0; const r = SPACE_V5.probe(typeof p.view === 'function' ? p.view(e.st) : p.view, w => { p.world(e.st, w); w.out.forEach(o => { if (o.tap) { taps++; if (!p.press) fail('tap without press'); } if (o.tip) { const q = brokenMath(o.tip); if (q) fail(where + ': KaTeX ' + q); } }); }); r.bad.forEach(b => fail(where + ': ' + b)); r.grips.forEach(id => { if (!p.drag || !p.drag[id]) fail('grip without drag: ' + id); }); if (!r.grips.length && !(p.btn || []).length && !taps && !p.dial) fail('nothing to touch'); return; }
         svg.innerHTML = html;
         for (const t of svg.querySelectorAll('text')) { const b = t.getBBox(), g = t.closest('.ph'), o = g ? e.at[g.dataset.h] : [0, 0]; if (b.x + o[0] < -1 || b.y + o[1] < -1 || b.x + b.width + o[0] > W + 1 || b.y + b.height + o[1] > H + 1) fail(where + ': clipped “' + t.textContent + '”'); }
         for (const [id, q] of Object.entries(e.at)) { if (q[0] < 4 || q[0] > W - 4 || q[1] < 4 || q[1] > H - 4) fail(`${where}: handle ${id} outside the stage`); if (!p.drag || !p.drag[id]) fail('handle without drag: ' + id); }
@@ -39,15 +40,15 @@ CHECK = r"""only => {
         const box = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('.ph')).map(t => [t.textContent, t.getBBox()]);
         for (let i = 0; i < box.length; i++) for (let j = 0; j < i; j++) { const a = box[i][1], b = box[j][1], w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x), h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y); if (w > 3 && h > 5) fail(`${where}: text overlap “${box[j][0]}” / “${box[i][0]}”`); }
       };
-      for (const k of ['t', 'hook', 'make', 'draw', 'say', 'goals', 'demo']) if (!p[k]) fail('missing ' + k);
+      for (const k of ['t', 'hook', 'make', p.world ? 'world' : 'draw', 'say', 'goals', 'demo']) if (!p[k]) fail('missing ' + k);
       if (p.goals.length < 2) fail('needs at least two goals'); if (p.demo.length !== p.goals.length) fail('one demo per goal');
       const e = STAGE_V5.engine(p); look(e, 'start');
       if (p.goals[0].ok(e.st)) fail('goal 1 is already met at the start');
       p.goals.forEach((g, i) => { for (const s of [g.ask, g.say]) { const m = brokenMath(s); if (m) fail('goal text KaTeX ' + m); }
         p.demo[i](e); look(e, 'goal ' + (i + 1)); if (!g.ok(e.st)) fail(`demo does not reach goal ${i + 1}`); });
       const r = K.rng(7), f = STAGE_V5.engine(p);
-      for (let i = 0; i < 160; i++) { svg.innerHTML = f.draw(); const ids = Object.keys(f.at), n = (p.btn || []).length, spots = [...svg.querySelectorAll('.pz')].map(z => z.dataset.z), c = Math.floor(r() * (ids.length + n + spots.length));
-        if (c < ids.length) f.drag(ids[c], r() * W, r() * H); else if (c < ids.length + n) { const b = p.btn[c - ids.length]; if (!b[3] || b[3](f.st)) f.btn(b[0]); } else if (spots.length) f.press(spots[c - ids.length - n]);
+      for (let i = 0; i < 160; i++) { const out = f.draw(); svg.innerHTML = p.world ? '' : out; if (p.dial && i % 3 === 0) { const ks = Object.keys(p.dial), k = ks[Math.floor(r() * ks.length)]; f.dial(k, p.dial[k].min + r() * (p.dial[k].max - p.dial[k].min)); } const ids = Object.keys(f.at), n = (p.btn || []).length, spots = p.world ? out.filter(o => o.tap).map(o => String(o.tap)) : [...svg.querySelectorAll('.pz')].map(z => z.dataset.z), c = Math.floor(r() * (ids.length + n + spots.length));
+        if (c < ids.length) p.world ? f.drag(ids[c], [0, 1, 2].map(() => r() * 8 - 4)) : f.drag(ids[c], r() * W, r() * H); else if (c < ids.length + n) { const b = p.btn[c - ids.length]; if (!b[3] || b[3](f.st)) f.btn(b[0]); } else if (spots.length) f.press(spots[c - ids.length - n]);
         if (p.tick) f.tick(.3); if (i % 4 === 0) look(f, 'random step ' + i); const l = (p.btn || []).map(b => typeof b[1] === 'function' ? b[1](f.st) : b[1]); if (l.some(x => !x || bad.test(x))) fail('button label'); }
     } catch (err) { fail(err.stack.split('\n').slice(0, 2).join(' ')); }
   }
@@ -66,6 +67,13 @@ CHECK = r"""only => {
           const said = [...film.caps, typeof spec.a === 'function' ? spec.a(v) : spec.a]; if (said.some(c => bad.test(c))) fail(`caption at ${k}=${v[k]}`); said.forEach(c => { const m = brokenMath(c); if (m) fail(`KaTeX at ${k}=${v[k]}: ${m}`); });
           for (let q = 0; q < film.caps.length; q++) { const h = animV5Frame(film, q, 1); if (bad.test(h)) fail(`drawing at ${k}=${v[k]}`); svg.setAttribute('viewBox', '0 0 400 260'); svg.style.height = '260px'; svg.innerHTML = h; for (const t of svg.querySelectorAll('text')) { const b = t.getBBox(); if (b.x < -1 || b.y < -1 || b.x + b.width > 401 || b.y + b.height > 261) fail(`clipped “${t.textContent}” at ${k}=${v[k]}`); } } }
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+      }
+      for (const g of p.grab || []) {
+        const c = spec.ctl.find(c => c[0] === g.k), s = (p.slide || {})[g.k]; if (!c || !g.label) { fail('grab needs a known control and a label'); continue; }
+        const n = s ? Math.round((s[1] - s[0]) / s[2]) : c[2].length - 1, val = i => s ? String(Number((s[0] + i * s[2]).toFixed(6))) : c[2][i][0]; let seen = 0, near = 0;
+        for (let i = 0; i <= n; i++) { const v = {...base, [g.k]: val(i)}, film = spec.make({...v}), q = g.at(v, film, film.caps.length - 1); if (!q) continue; seen++; if (!q.every(Number.isFinite) || q[0] < 6 || q[0] > 394 || q[1] < 6 || q[1] > 254) fail(`grab ${g.k}=${v[g.k]} outside the picture`);
+          const back = g.to(q[0], q[1], v, film, film.caps.length - 1); near += s ? Math.abs(back - +v[g.k]) <= s[2] * 1.01 : back === v[g.k] || Math.abs(back - +v[g.k]) < 1e-6; }
+        if (!seen) fail('grab is never shown'); else if (near < seen * .7) fail(`grab ${g.k}: to(at(v)) gives v back only ${near}/${seen} times`);
       }
       for (const g of p.hunt || []) { const v = {...base, ...g.win.v}, film = spec.make({...v}); if (g.ok(base, 0, spec.make({...base}))) fail('already met: ' + g.ask); if (!g.ok(v, g.win.t, film)) fail('win does not work: ' + g.ask);
         for (const k in g.win.v) { const c = spec.ctl.find(c => c[0] === k), s = (p.slide || {})[k]; if (!c || !(c[2].some(o => o[0] === g.win.v[k]) || s && +g.win.v[k] >= s[0] && +g.win.v[k] <= s[1])) fail('win uses an impossible value ' + k); } if (g.win.t > film.caps.length - 1) fail('win time'); [g.ask, g.say].forEach(s => { const m = brokenMath(s); if (m) fail('KaTeX ' + m); }); }
@@ -88,15 +96,15 @@ def page_html():
 
 
 def open_page(play, phone=False):
-    browser = play.chromium.launch()
+    browser = play.chromium.launch(args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
     page = browser.new_page(viewport={'width': 390 if phone else 1100, 'height': 900}, device_scale_factor=2)
     page.goto(page_html().as_uri())
     page.wait_for_function('!!(window.katex && window.renderMathInElement)', timeout=20000)
     # Rebuild the registries from the working files, inside one scope like the course does.
-    code = ['for (const k in PLAY) delete PLAY[k]; for (const k in ANIM_PLAY) delete ANIM_PLAY[k];']
+    code = ['for (const k in PLAY) delete PLAY[k]; for (const k in ANIM_PLAY) delete ANIM_PLAY[k]; for (const k in SPACE) delete SPACE[k];']
     from enrichment_v5 import SCENE_DIR  # scenes written after the page was built
     code += ['{ const K = ANIM_V5.kit, SCENE = ANIM_V5.scenes;\n' + path.read_text(encoding='utf-8') + '\n}\n//# sourceURL=' + path.name for path in sorted(SCENE_DIR.glob('*.js'))]
-    for folder in ('anim_play_v5', 'playgrounds_v5'):
+    for folder in ('anim_play_v5', 'playgrounds_v5', 'anim_space_v5'):
         code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}\n//# sourceURL=' + path.name for path in _files(folder)]
     page.on('pageerror', lambda error: print('Script error:', error, (error.stack or '').split('\n')[1:2]))
     for part in code:  # one tag per file, so a broken file does not hide the others
@@ -126,10 +134,12 @@ def run(args):
                     steps = page.evaluate('n => PLAY[n].goals.length', name)
                     for i in range(steps):
                         page.evaluate("""([name, i]) => { const p = PLAY[name], e = STAGE_V5.engine(p); for (let k = 0; k <= i; k++) p.demo[k](e);
+                          if (p.world) { const c = document.getElementById('content'), make = p.make; p.make = () => e.st; c.innerHTML = playV5HTML({play: name, id: 'x' + i}); bindPlayV5(c); p.make = make; const h = c.querySelector('.play'); h.querySelector('.play-goal p').innerHTML = '<b>✓ </b>' + STAGE_V5.math(p.goals[i].say); h.querySelectorAll('.play-stars i').forEach((x, k) => x.classList.toggle('on', k <= i)); return; }
                           const h = document.querySelector('.play'); h.querySelector('.play-stage').innerHTML = e.draw(); h.querySelector('.play-say').innerHTML = STAGE_V5.math(p.say(e.st));
                           h.querySelector('.play-goal p').innerHTML = '<b>✓ </b>' + STAGE_V5.math(p.goals[i].say); 
                           for (const b of p.btn || []) { const x = h.querySelector(`[data-b="${b[0]}"]`); x.textContent = typeof b[1] === 'function' ? b[1](e.st) : b[1]; x.disabled = !!(b[3] && !b[3](e.st)); }
                           h.querySelectorAll('.play-stars i').forEach((x, k) => x.classList.toggle('on', k <= i)); }""", [name, i])
+                        page.wait_for_timeout(250)
                         box.screenshot(path=str(OUT / f'{tag}-{i + 1}.png'))
                 else:
                     page.evaluate("""() => { const r = document.querySelector('.ap-range'), b = document.querySelector('[data-pick]'); if (b) b.click(); r.value = r.max; r.dispatchEvent(new Event('input', {bubbles: true})); }""")

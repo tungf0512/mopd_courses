@@ -6,7 +6,16 @@ Cần một tệp duy nhất để mang đi? Lấy `latest/mopd-course-v5-mot-te
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **24 bài mới, và một lượt biên tập lại cả khóa cho hai kiểu người học**.
+Mới nhất: **hoạt cảnh 3D, cầm và xoay được**.
+
+- 128 trong 184 hoạt cảnh được dựng lại trong không gian ba chiều, và chúng có mặt ở 301 bài. Chiều thứ ba luôn mang một nghĩa: loss cao hay thấp, thời gian, lớp của mô hình, hoặc một tham số thứ hai mà hình phẳng phải bắt bạn bấm chọn từng giá trị.
+- Kéo nền để xoay. Kéo các quả bóng có quầng sáng để đổi một đại lượng thật, rồi xem con số và lời dẫn tính lại. Chạm vào từng vật để biết nó là gì.
+- 16 sân chơi cũng chuyển sang 3D. Mười một hoạt cảnh vẫn hợp với hình phẳng hơn thì có thêm núm kéo ngay trên hình.
+- Bản phẳng vẫn còn: nút "Xem phẳng" ở mỗi cảnh, và trang nhớ lựa chọn của bạn. Máy không có WebGL thì cảnh được vẽ đơn giản hơn, vẫn xoay và kéo được.
+
+[Cách hoạt động và cách viết một cảnh 3D](docs/SPACE_V5.md)
+
+Trước đó: **24 bài mới, và một lượt biên tập lại cả khóa cho hai kiểu người học**.
 
 - 24 bài cho tám mảng trước đây còn trống: tối ưu sau AdamW (OP4), ảnh vào Transformer (VL1–VL2), nén mô hình (QZ1–QZ3), gộp trọng số (MG1–MG3), suy luận lúc chạy (RS1–RS4), gọi công cụ (TC1–TC2), diễn giải mô hình (IN1–IN4) và an toàn sau huấn luyện (SA1–SA5). Bài nào cũng có ví dụ tính tay, lab, hoạt cảnh và sân chơi riêng, câu hỏi có lời giải cho từng đáp án sai, bảng ký hiệu và bài code.
 - Cả 341 bài cũ được đọc lại với hai người học trong đầu: một bạn hay hụt bước và một bạn muốn biết ý này nối với ý nào. Các phép biến đổi có thêm bước giữa, thuật ngữ được giải thích ở lần đầu gặp, và những ý trùng nhau giữa các chương được gọi tên.

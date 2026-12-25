@@ -43,7 +43,7 @@ Trong bài này ta dùng thước trực tiếp nhất là **tỉ lệ làm đú
 
 [[5 anim]]
 % scene=curriculum id=anim-g6-difficulty-1
-.lens Mỗi chấm là một đề, trôi dần sang phải khi kỹ năng tăng. Đề số mấy vào vùng xanh đầu tiên, và đề nào đã đi qua mất rồi?
+.lens Mỗi chấm là một đề. Kỹ năng tăng thì đề nào cũng dễ dần. Đề số mấy vào vùng xanh đầu tiên, và đề nào đã đi qua mất rồi?
 [[/]]
 
 [[6 conceptlab]]

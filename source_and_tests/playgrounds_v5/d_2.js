@@ -130,12 +130,25 @@ PLAY.candytrail = {
   },
   press(st, id) { st.c[+id] = 1 - st.c[+id]; },
   btn: [['pot', st => st.pot ? 'Kiểu thưởng: chênh độ cao' : 'Kiểu thưởng: mỗi lần ghé', st => { st.pot = !st.pot; }], ['zero', 'Nhặt hết kẹo', st => { st.c = K.seq(15, () => 0); }]],
-  draw(st, h, zone) {
-    const d = this.plan(st), X = s => 56 + s % 5 * 72, Y = s => 44 + Math.floor(s / 5) * 68;
-    return K.seq(15, s => s === 7 ? K.R(X(s) - 33, Y(s) - 31, 66, 62, 's3', {r: 8}) : K.R(X(s) - 33, Y(s) - 31, 66, 62, s === 4 ? 'g' : 'n', {r: 8, s: 'l', o: s === 4 ? .4 : 1}) + (s === 4 ? K.T(X(s) + 12, Y(s) + 1, 'đích', {z: 13}) + K.T(X(s) + 12, Y(s) + 19, '5', {w: 700}) : '') + (s === 10 ? K.T(X(s), Y(s) + 25, 'robot', {z: 12, c: 'd'}) : '') + (st.c[s] ? K.C(X(s) + 21, Y(s) - 19, 7, 'p') : '')).join('')
-      + d.path.slice(1).map((s, i) => { const p = d.path[i], off = s > p ? -4 : 4, ho = Math.floor(s / 5) === Math.floor(p / 5), end = s === 4 ? .62 : 1; return K.L(X(p) + (ho ? 0 : off), Y(p) + (ho ? off : 0), K.mix(X(p), X(s), end) + (ho ? 0 : off), K.mix(Y(p), Y(s), end) + (ho ? off : 0), d.home ? 'b' : 'r', {w: 3, ar: 1, o: Math.max(.35, 1 - i * .04)}); }).join('') + K.C(X(10), Y(10), 9, 'b')
-      + K.T(200, 244, d.home ? `robot tới đích sau ${d.path.length - 1} bước` : 'robot đi vòng ăn kẹo, không tới đích', {w: 700, c: d.home ? 'g' : 'r'}) + K.T(200, 268, st.pot ? 'thưởng thêm = 0,9 × độ cao ô mới − độ cao ô cũ' : 'thưởng thêm = 0,5 mỗi lần bước vào ô có kẹo', {z: 13, c: 'd'})
-      + K.seq(15).filter(s => ![4, 7, 10].includes(s)).map(s => zone(s, X(s) - 33, Y(s) - 31, 66, 62, `Ô hàng ${Math.floor(s / 5) + 1} cột ${s % 5 + 1}${st.c[s] ? ', có kẹo' : ''}`, {on: st.c[s]})).join('');
+  view: {at: [0, -.2, .12], span: 4.75, yaw: -16, pitch: 46, floor: -.02},
+  alive: true,
+  world(st, w) {
+    const d = this.plan(st), S = 1.02, X = s => (s % 5 - 2) * S, Y = s => (1 - Math.floor(s / 5)) * S, H = s => s === 4 ? .3 : st.pot && st.c[s] ? .62 : .14, col = d.home ? 'b' : 'r'; // kiểu chênh độ cao: ô có kẹo nhô lên thật
+    K.seq(15, s => {
+      const x = X(s), y = Y(s), z = H(s), c = st.c[s];
+      if (s === 7) { w.box([x, y, .4], [S * .9, S * .9, .8], 'd', {o: .35, tip: 'Tường, robot không đi qua được'}); return; }
+      if (s === 4) { w.box([x, y, z / 2], [S * .92, S * .92, z], 'g', {tip: 'Đích, tới nơi được 5 điểm rồi dừng'}); w.text([x, y, z], 'đích 5', {w: 700, dy: -14}); return; }
+      const tip = c ? st.pot ? 'Bước lên được $0{,}9\\times0{,}5$, bước xuống trả lại $0{,}5$' : 'Mỗi lần bước vào được $0{,}5$ điểm' : 'Ô trống, chưa có kẹo';
+      w.box([x, y, z / 2], [S * .92, S * .92, z], c && st.pot ? 'p' : 's3', {tip, ...(s === 10 ? {} : {tap: String(s), label: `Ô hàng ${Math.floor(s / 5) + 1} cột ${s % 5 + 1}${c ? ', có kẹo' : ''}. Bấm để ${c ? 'nhặt' : 'đặt'} kẹo`})});
+      if (c) { const q = [x + .3, y + .3, z + .12]; w.ball(q, .12, 'o', {tip}); w.cone(w.add(q, [.2, 0, 0]), w.add(q, [.08, 0, 0]), .08, 'o'); w.cone(w.add(q, [-.2, 0, 0]), w.add(q, [-.08, 0, 0]), .08, 'o'); }
+    });
+    // Đi bên phải đường để lượt đi và lượt về không đè lên nhau.
+    const leg = (p, s) => { const u = w.unit([X(s) - X(p), Y(s) - Y(p), 0]), o = [u[1] * .13, -u[0] * .13, 0], up = Math.max(H(p), H(s)) + .1, a = w.add([X(p), Y(p), H(p) + .1], o), b = w.add([X(s), Y(s), H(s) + .1], o), m = S * .5; return [a, [a[0] + u[0] * m, a[1] + u[1] * m, up], b]; };
+    const seen = new Set(); d.path.slice(1).forEach((s, i) => { const p = d.path[i], key = p + '-' + s; if (seen.has(key)) return; seen.add(key); const [a, m, b] = leg(p, s); w.line([a, m], col, {r: .03}); w.arrow(m, b, col, {r: .03, head: .22}); });
+    const from = d.home ? 0 : d.path.findIndex((s, i) => d.path.indexOf(s, i + 1) > 0), to = d.home ? d.path.length - 1 : d.path.indexOf(d.path[from], from + 1), n = to - from, m = w.now * 1.8 % (d.home ? n + 1 : n), j = Math.min(n - 1, Math.floor(m)), [a, c, b] = leg(d.path[from + j], d.path[from + j + 1]), f = Math.min(1, m - j) * 2;
+    const at = f < 1 ? w.lerp(a, c, f) : w.lerp(c, b, f - 1); w.ball(w.add(at, [0, 0, .1]), .17, col, {tip: d.home ? 'Robot đang về đích' : 'Robot đi vòng này mãi'});
+    w.text([X(10) - .3, Y(10) - S * .3, .14], 'xuất phát', {c: 'd', z: 12, a: 'start'});
+    w.hud(200, 272, d.home ? `robot tới đích sau ${d.path.length - 1} bước` : 'robot đi vòng ăn kẹo, không tới đích', {w: 700, z: 15, c: d.home ? 'g' : 'r'}); w.hud(200, 292, st.pot ? 'thưởng thêm = 0,9 × độ cao ô mới − độ cao ô cũ' : 'thưởng thêm = 0,5 mỗi lần bước vào ô có kẹo', {c: 'd', z: 12});
   },
   say(st) { const n = K.sum(st.c), d = this.plan(st); return !n ? 'Chưa có kẹo nào. Robot đi thẳng tới đích.' : st.pot ? 'Bước vào ô có kẹo thì được thưởng, bước ra thì bị trừ lại. Đi vòng quanh không còn lời.' : d.home ? `Có ${n} viên kẹo mà robot vẫn về đích. Với nó, 5 điểm ở đích vẫn đáng hơn quay lại ăn kẹo.` : 'Với $\\gamma=0{,}9$, ăn kẹo mãi đáng giá hơn đi tới đích. Robot tối ưu đúng thứ bạn thưởng.'; },
   goals: [

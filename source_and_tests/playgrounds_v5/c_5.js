@@ -1,20 +1,27 @@
 /* Embedding câu, khớp dữ liệu, SFT và adapter. */
 PLAY.infonce = {
   t: 'Kéo gần câu đúng, đẩy xa câu sai',
-  hook: 'Mũi tên là câu hỏi. A là câu ghép cặp với nó. B, C, D, E bị coi là sai, nhưng E thật ra cũng trả lời đúng. Kéo các chấm quanh vòng tròn và xem loss.',
-  n: ['A', 'B', 'C', 'D', 'E'], col: ['g', 'o', 'o', 'o', 'p'], R: [94, 94, 94, 94, 70],
-  // Góc tính theo độ, 0 là trùng hướng câu hỏi (thẳng lên), dương là sang phải.
-  make: () => ({a: [70, -35, 130, -120, 170], low: false}),
-  info(st) { const tau = st.low ? .1 : .5, s = st.a.map(d => Math.cos(d * Math.PI / 180)), p = K.soft(s.map(x => x / tau)), neg = 1 - p[0]; return {tau, s, p, loss: -Math.log(Math.max(1e-12, p[0])), share: p.slice(1).map(v => v / Math.max(1e-12, neg))}; },
-  drag: K.seq(5).reduce((o, i) => (o['d' + i] = (st, x, y) => { const v = Math.round(Math.atan2(x - 122, 146 - y) * 180 / Math.PI); st.a = st.a.map((q, j) => j === i ? v : q); }, o), {}),
-  btn: [['tau', st => st.low ? 'Đổi nhiệt độ về 0,5' : 'Đổi nhiệt độ xuống 0,1', st => { st.low = !st.low; }]],
-  draw(st, h) {
-    const d = this.info(st), at = (i, r = this.R[i]) => { const t = st.a[i] * Math.PI / 180; return [122 + r * Math.sin(t), 146 - r * Math.cos(t)]; };
-    const push = st.a.map((a, i) => { const f = i ? d.p[i] : 1 - d.p[0], dir = (i ? 1 : -1) * (a >= 0 ? 1 : -1), t = a * Math.PI / 180, [x, y] = at(i), l = 14 + 34 * f; return f < .03 || (i === 0 && Math.abs(a) < 4) ? '' : K.L(x, y, x + dir * Math.cos(t) * l, y + dir * Math.sin(t) * l, i ? 'r' : 'g', {w: 3, ar: 1}); }).join('');
-    return K.C(122, 146, 94, 'n', {s: 'l'}) + K.C(122, 146, 70, 'n', {s: 'l'}) + K.L(122, 146, 122, 92, 't', {w: 4, ar: 1}) + K.T(122, 166, 'câu hỏi', {z: 13, c: 'd'}) + push
-      + K.T(248, 26, 'xác suất được chọn', {a: 'start', z: 13, c: 'd'}) + d.p.map((v, i) => { const y = 38 + i * 30; return K.T(256, y + 15, this.n[i], {w: 700, c: this.col[i]}) + K.R(272, y, 68, 20, 's3', {r: 4}) + K.R(272, y, 68 * v, 20, this.col[i], {r: 4}) + K.T(388, y + 15, K.pc(v), {a: 'end', z: 13}); }).join('')
-      + K.T(248, 216, 'loss', {a: 'start', c: 'd'}) + K.T(388, 218, K.N(d.loss, 2), {a: 'end', w: 700, z: 22, c: d.loss < .1 ? 'g' : 't'}) + K.T(388, 242, 'nhiệt độ ' + K.N(d.tau, 1), {a: 'end', z: 13, c: 'd'})
-      + st.a.map((a, i) => h('d' + i, ...at(i), {c: this.col[i], t: this.n[i], label: 'Câu ' + this.n[i], val: `lệch ${a} độ`})).join('');
+  hook: 'Mỗi câu là một chấm trên quả cầu, câu hỏi là mũi tên chỉ lên đỉnh. A là câu ghép cặp với nó. B, C, D, E bị coi là sai, nhưng E thật ra cũng trả lời đúng. Kéo các chấm, đổi nhiệt độ $\\tau$ và xem loss.',
+  n: ['A', 'B', 'C', 'D', 'E'], col: ['g', 'o', 'o', 'o', 'p'],
+  // a: góc lệch so với câu hỏi (0 là trùng hướng, 180 là ngược hẳn). f: hướng quay quanh trục câu hỏi.
+  make: () => ({a: [70, 35, 130, 120, 160], f: [-40, -125, -150, -35, -85], tau: .5}),
+  info(st) { const tau = st.tau, s = st.a.map(d => Math.cos(d * Math.PI / 180)), p = K.soft(s.map(x => x / tau)), neg = 1 - p[0]; return {tau, s, p, loss: -Math.log(Math.max(1e-12, p[0])), share: p.slice(1).map(v => v / Math.max(1e-12, neg))}; },
+  at(a, f, r = 1.4) { const t = a * Math.PI / 180, g = f * Math.PI / 180; return [r * Math.sin(t) * Math.cos(g), r * Math.sin(t) * Math.sin(g), r * Math.cos(t)]; },
+  view: {at: [1.05, 0, .1], span: 4.55, yaw: 0, pitch: 18, floor: -1.5},
+  dial: {tau: {label: 'Nhiệt độ $\\tau$', min: .1, max: 1, step: .1}},
+  drag: K.seq(5).reduce((o, i) => (o['d' + i] = (st, p) => { const n = Math.hypot(...p) || 1, put = (l, v) => l.map((q, j) => j === i ? v : q); st.a = put(st.a, Math.round(Math.acos(K.clamp(p[2] / n, -1, 1)) * 180 / Math.PI)); if (Math.hypot(p[0], p[1]) > .02) st.f = put(st.f, Math.round(Math.atan2(p[1], p[0]) * 180 / Math.PI)); }, o), {}),
+  world(st, w) {
+    const d = this.info(st), at = this.at, R = 1.4, put = []; // put: chỗ đã có chữ, để hai chấm sát nhau không đè tên lên nhau
+    w.skin((u, v) => at(v * 180, u * 360), {n: [40, 28], c: 's3', c2: 'r', o: .4, wire: 4, shade: (u, v) => Math.exp((Math.cos(v * Math.PI) - 1) / d.tau)});
+    w.arrow([0, 0, 0], [0, 0, R + .4], 't', {r: .045, tip: 'Câu hỏi'}); w.text([0, 0, R + .4], 'câu hỏi', {a: 'start', dx: 10, c: 'd'});
+    st.a.forEach((a, i) => {
+      const P = at(a, st.f[i]), f = i ? d.p[i] : 1 - d.p[0], c = this.col[i], out = at(a, st.f[i], 1), n = at(a + 90, st.f[i], i ? 1 : -1), l = .14 + .75 * f;
+      w.rod([0, 0, 0], P, .011, c, {o: .6});
+      if (f > .03 && (i ? a < 176 : a > 4)) { const b = w.add(w.add(P, out, .1), n, .12); w.arrow(b, w.add(b, n, l), i ? 'r' : 'g', {r: .034}); }
+      w.grip('d' + i, P, {r: .13, c, move: 'wall', label: 'Câu ' + this.n[i], val: `lệch ${a} độ`, tip: i ? `Câu ${this.n[i]} lệch $${a}$ độ, chịu $${K.NM(100 * d.share[i - 1], 0)}\\%$ lực đẩy` : `Câu A lệch $${a}$ độ`}); const sx = 69 * P[0], sy = -69 * (P[2] * .95 + P[1] * .31), [dx, dy] = [[15, -8], [-15, -8], [15, 12], [-15, 12], [0, -20], [0, 22], [28, 2], [-28, 2]].find(q => put.every(o => Math.hypot(o[0] - sx - q[0], o[1] - sy - q[1]) > 17)) || [0, -34]; put.push([sx + dx, sy + dy]); w.text(P, this.n[i], {w: 700, c, dx, dy});
+      const x = 1.98 + i * .43, h = Math.max(.02, d.p[i] * 2.2); w.box([x, 0, -1.23 + h / 2], [.3, .3, h], c, {tip: `Xác suất câu ${this.n[i]} được chọn: $${K.NM(100 * d.p[i], 1)}\\%$`}); w.text([x, 0, -1.23 + h], K.pc(Math.round(d.p[i] * 100) / 100), {z: 12, dy: -8}); w.text([x, -.15, -1.25], this.n[i], {w: 700, c, dy: 12});
+    });
+    w.hud(14, 290, 'loss ' + K.N(d.loss, 2), {a: 'start', w: 700, z: 20, c: d.loss < .1 ? 'g' : 't'}); w.hud(386, 290, 'cột: xác suất được chọn', {a: 'end', z: 12, c: 'd'});
   },
   say(st) { const d = this.info(st), j = d.share.indexOf(Math.max(...d.share)) + 1; return `Trong các câu bị coi là sai, câu ${this.n[j]} chịu $${K.NM(100 * d.share[j - 1], 0)}\\%$ lực đẩy.${j === 4 ? ' Loss không biết E cũng đúng, nên vẫn đẩy nó đi.' : ' Câu càng gần câu hỏi càng bị đẩy mạnh.'}`; },
   goals: [
@@ -22,7 +29,7 @@ PLAY.infonce = {
     {ask: 'Làm điều hợp lẽ: đặt cả A và E lệch câu hỏi dưới 8 độ.', ok: st => Math.abs(st.a[0]) < 8 && Math.abs(st.a[4]) < 8, say: 'Bộ tìm kiếm giờ tốt hơn, mà loss mắc kẹt quanh $\\ln 2\\approx0{,}69$. Hai câu đúng bị bắt tranh nhau một chỗ.'},
     {ask: 'Kéo E ra xa. Đặt ít nhất hai câu sai cách câu hỏi không quá 60 độ, rồi làm cho một câu sai gánh trên $90\\%$ lực đẩy.', ok: st => Math.abs(st.a[4]) > 60 && st.a.slice(1).filter(a => Math.abs(a) <= 60).length >= 2 && Math.max(...PLAY.infonce.info(st).share) > .9, say: 'Chỉ nhiệt độ thấp mới dồn lực được như vậy. Nó tập trung vào câu sai giống câu hỏi nhất, cũng là câu dễ bị gán nhầm nhất.'}
   ],
-  demo: [e => { e.st.a = [0, -170, 170, -160, 160]; }, e => { e.st.a = [4, -170, 170, -160, 4]; }, e => { e.st.a = [4, -20, 58, -160, 160]; e.btn('tau'); }]
+  demo: [e => { e.st.a = [0, 170, 170, 160, 160]; }, e => { e.st.a = [4, 170, 170, 160, 4]; }, e => { e.st.a = [4, 20, 58, 160, 160]; e.dial('tau', .1); }]
 };
 PLAY.fitcurve = {
   t: 'Vẽ đường cong, rồi nộp bài',

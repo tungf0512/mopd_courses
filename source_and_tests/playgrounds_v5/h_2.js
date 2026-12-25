@@ -4,33 +4,36 @@ const railAt = x => K.clamp((x - 140) / 180, 0, 1);
 
 PLAY.simplexhunt = {
   t: 'Săn điểm tốt nhất trong tam giác',
-  hook: 'Mỗi điểm trong tam giác là một student: càng gần góc nào, càng hay chọn hành động ấy. Hành động C được thưởng nhiều nhất, nhưng teacher đứng gần A. Kéo chấm cam và tìm chỗ có điểm $J$ cao nhất.',
+  hook: 'Mỗi điểm trên sàn tam giác là một student: càng gần góc nào, càng hay chọn hành động ấy. Hành động C được thưởng nhiều nhất, nhưng teacher đứng gần A. Quả cầu cam cao bao nhiêu là điểm $J$ bấy nhiêu. Kéo nó đi tìm chỗ cao nhất.',
   q: [.5, .3, .2], R: [0, .4, 1],
-  make: () => ({p: [.5, .3, .2], b: 1, map: false}),
+  make: () => ({p: [.5, .3, .2], b: 1, map: false, seen: [[.5, .3, .2]]}),
   tween: ['p'],
   J(p, b) { const kl = K.sum(p.map((v, i) => v * Math.log(v / this.q[i]))), r = K.sum(p.map((v, i) => v * this.R[i])); return {kl, r, j: r - b * kl}; },
   best(b) { const w = this.q.map((v, i) => v * Math.exp(this.R[i] / b)), z = K.sum(w); return {p: w.map(v => v / z), j: b * Math.log(z)}; },
-  xy: p => [36 * p[0] + 236 * p[1] + 136 * p[2], 206 * (p[0] + p[1]) + 34 * p[2]],
+  xy: p => [1.75 * (p[1] - p[0]), -1.05 + 2.9 * p[2]],
+  z: j => 1.15 + 1.35 * Math.max(-.8, j),
+  view: {at: [0, .3, .52], span: 4.75, yaw: -22, pitch: 30, floor: -.02},
+  dial: {b: {label: 'Dây giữ $\\beta$', min: .2, max: 3, step: .05}},
   drag: {
-    p: (st, x, y) => { const c = (206 - y) / 172, b = (x - 36 - 100 * c) / 200, a = [1 - b - c, b, c].map(v => Math.max(.01, v)), z = K.sum(a); st.p = a.map(v => v / z); },
-    b: (st, x) => { st.b = Math.round((.2 + railAt(x) * 2.8) * 20) / 20; }
+    p: (st, q) => { const c = (q[1] + 1.05) / 2.9, d = q[0] / 1.75, a = [(1 - c - d) / 2, (1 - c + d) / 2, c].map(v => Math.max(.01, v)), z = K.sum(a); st.p = a.map(v => v / z); if (st.seen.every(o => Math.hypot(...o.map((v, i) => v - st.p[i])) > .07)) st.seen = [...st.seen.slice(-59), [...st.p]]; }
   },
-  btn: [['map', st => st.map ? 'Cất bản đồ' : 'Mở bản đồ điểm', st => { st.map = !st.map; }]],
-  draw(st, h) {
-    const me = this.J(st.p, st.b), top = this.best(st.b), gap = top.j - me.j, xy = this.xy, [x, y] = xy(st.p), T = xy(this.q), m = 14; let map = '';
-    if (st.map) for (let i = 0; i <= m; i++) for (let k = 0; k <= m - i; k++) { const a = [i, k, m - i - k].map(v => (v + .15) / (m + .45)), c = xy(a), d = top.j - this.J(a, st.b).j; map += K.C(c[0], c[1], 6, 'g', {o: .75 * Math.exp(-5 * d / Math.max(.3, st.b))}); }
-    const row = (yy, n, v, c) => K.T(262, yy, n, {a: 'start', z: 13, c: 'd'}) + K.T(386, yy, v, {a: 'end', w: 700, c});
-    return map + K.P([xy([1, 0, 0]), xy([0, 1, 0]), xy([0, 0, 1])], 'd', {z: 1, w: 2}) + K.T(24, 222, 'A', {w: 700}) + K.T(248, 222, 'B', {w: 700}) + K.T(136, 24, 'C', {w: 700}) + K.L(T[0], T[1], x, y, 'd', {da: '4 4', w: 1.5}) + K.C(T[0], T[1], 8, 'b') + K.T(T[0], T[1] + 30, 'teacher', {z: 13, c: 'b'})
-      + row(56, 'thưởng', K.N(me.r, 3), 'g') + row(82, 'giá đi xa', me.kl < 5e-4 ? '0' : '−' + K.N(st.b * me.kl, 3), 'r') + K.L(262, 94, 386, 94, 'l') + row(116, 'điểm J', K.N(me.j, 3), 't') + K.R(262, 140, 124, 12, 's3', {r: 6}) + K.R(262, 140, 124 * K.clamp(1 - gap / .6, 0, 1), 12, gap < .01 ? 'g' : 'o', {r: 6}) + K.T(324, 172, gap < .01 ? 'gần như tối ưu' : 'còn thiếu ' + K.N(gap, 3), {z: 13, c: 'd'})
-      + rail(h, 'b', 254, 'dây giữ β', (st.b - .2) / 2.8, K.N(st.b), {label: 'Độ chặt beta'}) + h('p', x, y, {c: 'o', label: 'Student', val: `A ${K.pc(st.p[0])}, B ${K.pc(st.p[1])}, C ${K.pc(st.p[2])}`});
+  btn: [['map', st => st.map ? 'Cất mặt đồi' : 'Hiện cả mặt đồi', st => { st.map = !st.map; }]],
+  world(st, w) {
+    const me = this.J(st.p, st.b), top = this.best(st.b), gap = top.j - me.j, at = (p, up = 0) => [...this.xy(p), this.z(this.J(p, st.b).j) + up], low = (p, z = 0) => [...this.xy(p), z], q = this.q, near = gap < .01, C = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], say = p => `A ${K.pc(p[0])}, B ${K.pc(p[1])}, C ${K.pc(p[2])}`;
+    w.skin((u, v) => low([(1 - v) * (1 - u), v * (1 - u), u]), {n: 1, wire: 0, c: 's3', o: .9}); C.forEach((c, i) => { w.rod(low(c), low(C[(i + 1) % 3]), .02, 'd'); w.text(low(c), 'ABC'[i], {w: 700, z: 16, dx: [-16, 16, -16][i], dy: [2, 4, -4][i]}); w.ball(low(c), .06, 'd', {tip: `Góc ${'ABC'[i]}: luôn chọn hành động ${'ABC'[i]}, thưởng $${K.NM(this.R[i])}$`}); });
+    if (st.map) w.skin((u, v) => { const c = .01 + .97 * u, t = 1 - c - .02; return at([.01 + t * (1 - v), .01 + t * v, c]); }, {n: [34, 34], c: 'b', c2: 'g', lo: .3, hi: this.z(top.j), o: .82});
+    st.seen.forEach(p => { if (Math.hypot(...p.map((v, i) => v - st.p[i])) > .03) w.ball(at(p, .04), .045, 'p', {tip: `Chỗ đã ghé: điểm J là $${K.NM(this.J(p, st.b).j, 3)}$`}); });
+    const T = at(q, .08), P = at(st.p, .11); w.rod(low(q), T, .016, 'b'); w.ball(T, .1, 'b', {tip: 'Teacher: thưởng $0{,}32$, chưa phải trả giá đi xa'}); w.text(low(q), 'teacher', {c: 'b', w: 700, dx: -8, dy: 16}); w.dash(low(q, .02), low(st.p, .02), 'd', {r: .014});
+    w.rod(low(st.p), P, .022, near ? 'g' : 'o'); w.ring(low(st.p, .02), .12, [0, 0, 1], near ? 'g' : 'o', {r: .014}); w.grip('p', P, {r: .13, c: near ? 'g' : 'o', label: 'Student', val: say(st.p)});
+    w.hud(14, 290, `thưởng ${K.N(me.r, 3)} − giá đi xa ${me.kl < 5e-4 ? '0' : K.N(st.b * me.kl, 3)} = J ${K.N(me.j, 3)}`, {a: 'start', w: 700}); w.hud(386, 290, near ? 'gần như tối ưu' : `còn thiếu ${K.N(gap, 3)}`, {a: 'end', w: 700, c: near ? 'g' : 'o'});
   },
   say(st) { const top = this.best(st.b), d = K.sum(st.p.map((v, i) => v * Math.log(v / top.p[i]))); return `Phần còn thiếu bằng đúng $\\beta\\,\\mathrm{KL}(p\\,\\|\\,p^*)=${K.NM(st.b, 2)}\\times${K.NM(d, 3)}$. Nhờ vậy bạn biết mình còn cách đỉnh bao xa mà không phải thử hết tam giác.`; },
   goals: [
     {ask: 'Kéo student tới chỗ mà cả phần thưởng lẫn điểm $J$ đều cao hơn mức $0{,}32$ của teacher.', ok: st => { const a = PLAY.simplexhunt.J(st.p, st.b); return a.r > .33 && a.j > .33; }, say: 'Student vừa vượt teacher theo đúng cái thưởng đã viết ra. Teacher là điểm neo, chưa phải cái trần.'},
-    {ask: 'Giữ $\\beta$ từ $0{,}9$ trở lên. Tìm chỗ gần như tối ưu: còn thiếu dưới $0{,}005$.', ok: st => st.b >= .9 && PLAY.simplexhunt.best(st.b).j - PLAY.simplexhunt.J(st.p, st.b).j < .005, say: 'Điểm tốt nhất nằm giữa teacher và góc được thưởng. Mở bản đồ để xem vùng xanh quanh nó.'},
+    {ask: 'Giữ $\\beta$ từ $0{,}9$ trở lên. Tìm chỗ gần như tối ưu: còn thiếu dưới $0{,}005$.', ok: st => st.b >= .9 && PLAY.simplexhunt.best(st.b).j - PLAY.simplexhunt.J(st.p, st.b).j < .005, say: 'Đỉnh đồi nằm giữa teacher và góc được thưởng. Hiện cả mặt đồi để thấy quanh đỉnh thoai thoải tới đâu.'},
     {ask: 'Đặt student sát góc C (trên 80%) và chỉnh dây $\\beta$ sao cho chỗ ấy gần như tối ưu.', ok: st => st.p[2] > .8 && PLAY.simplexhunt.best(st.b).j - PLAY.simplexhunt.J(st.p, st.b).j < .01, say: 'Dây phải rất lỏng. Lúc ấy phần thưởng quyết định gần hết, nên thưởng đo sai chỗ nào thì student chạy tới đúng chỗ đó.'}
   ],
-  demo: [e => { e.drag('p', 135, 130); }, e => { const s = PLAY.simplexhunt, a = s.xy(s.best(1).p); e.drag('p', a[0], a[1]); e.btn('map'); }, e => { const s = PLAY.simplexhunt; e.drag('b', 142, 0); const a = s.xy(s.best(e.st.b).p); e.drag('p', a[0], a[1]); }]
+  demo: [e => { e.drag('p', [...PLAY.simplexhunt.xy([.4, .3, .3]), 0]); }, e => { const s = PLAY.simplexhunt; e.drag('p', [...s.xy(s.best(1).p), 0]); e.btn('map'); }, e => { const s = PLAY.simplexhunt; e.dial('b', .2); e.drag('p', [...s.xy(s.best(e.st.b).p), 0]); }]
 };
 
 PLAY.margins = {

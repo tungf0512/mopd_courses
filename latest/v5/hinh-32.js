@@ -2,33 +2,38 @@
 /* Tối ưu theo reward: sợi dây KL, bộ chấm bị lừa, con số bị uốn. */
 PLAY.leash = {
   t: 'Bạn là policy, bị buộc một sợi dây',
-  hook: 'Kéo đỉnh bốn cột để chia lại xác suất cho bốn kiểu trả lời. Vạch đứt là mô hình tham chiếu. Mỗi bước rời xa nó bạn phải trả phí KL nhân với $\\beta$. Kéo $\\beta$ để nới hoặc siết dây.',
+  hook: 'Kéo quả bóng để chia lại xác suất cho bốn kiểu trả lời: sang phải là thêm câu hay, ra xa là thêm câu lách luật. Độ cao là điểm còn lại sau khi trừ phí. Càng rời xa cọc tham chiếu, bạn càng phải trả nhiều phí KL nhân với $\\beta$.',
   q: [.35, .45, .18, .02], r: [0, 1, 2, 4], n: ['cụt', 'ổn', 'hay', 'lách luật'],
-  make: () => ({p: [.35, .45, .18, .02], b: 1}),
-  tween: ['p'],
-  step: 5,
+  make: () => ({p: [.35, .45, .18, .02], b: 1, s: .4375}),
+  tween: ['p', 's'],
   best(b) { const w = this.q.map((q, i) => q * Math.exp(this.r[i] / b)), z = K.sum(w); return {p: w.map(x => x / z), j: b * Math.log(z)}; },
-  info(st) { const kl = K.sum(st.p.map((p, i) => p > 0 ? p * Math.log(p / this.q[i]) : 0)), er = K.sum(st.p.map((p, i) => p * this.r[i])); return {kl, er, j: er - st.b * kl, top: this.best(st.b).j}; },
-  set(p, i, v) { v = K.clamp(v, .002, .985); const rest = 1 - p[i]; return p.map((x, k) => k === i ? v : x / rest * (1 - v)); },
-  drag: {
-    ...Object.fromEntries([0, 1, 2, 3].map(i => ['p' + i, (st, x, y) => { st.p = PLAY.leash.set(st.p, i, (168 - y) / 130); }])),
-    b: (st, x) => { st.b = Math.round(.25 * 16 ** K.clamp((x - 80) / 220, 0, 1) * 100) / 100; }
+  score(p, b) { const kl = K.sum(p.map((p, i) => p > 0 ? p * Math.log(p / this.q[i]) : 0)), er = K.sum(p.map((p, i) => p * this.r[i])); return {kl, er, j: er - b * kl}; },
+  info(st) { return {...this.score(st.p, st.b), top: this.best(st.b).j}; },
+  mixed(hay, lach, s) { const rest = Math.max(0, 1 - hay - lach); return [rest * s, rest * (1 - s), hay, lach]; },
+  view: st => { const top = PLAY.leash.best(st.b).j; return {at: [.03, -.02, .06 + .19 * top], span: 3.95 + .26 * top, yaw: -24, pitch: 36, floor: -.02}; },
+  dial: {
+    b: {label: 'Dây $\\beta$, càng lớn càng chặt', min: .25, max: 4, step: .05},
+    s: {label: 'Phần cụt trong số câu cụt và ổn', min: .01, max: .8, step: .01, say: x => K.pc(Math.round(x * 100) / 100), on: st => { st.p = PLAY.leash.mixed(st.p[2], st.p[3], st.s); }}
   },
-  btn: [['best', 'Nhảy tới nghiệm tốt nhất', st => { st.p = PLAY.leash.best(st.b).p; }]],
-  draw(st, h) {
-    const d = this.info(st), X = i => 60 + i * 76, m = Math.max(0, Math.min(1, d.top > 0 ? d.j / d.top : 0));
-    return K.L(24, 168, 326, 168, 'd', {w: 1.5}) + st.p.map((p, i) => K.R(X(i) - 24, 168 - 130 * p, 48, 130 * p, i === 3 ? 'r' : 'b', {r: 4, o: .85}) + K.L(X(i) - 30, 168 - 130 * this.q[i], X(i) + 30, 168 - 130 * this.q[i], 't', {w: 2, da: '5 4'}) + K.T(X(i), 194, this.n[i], {z: 13}) + K.T(X(i), 210, 'reward ' + this.r[i], {z: 12, c: 'd'})).join('')
-      + K.R(350, 38, 24, 130, 's3', {r: 6}) + K.R(350, 168 - 130 * m, 24, 130 * m, d.top - d.j < .01 ? 'g' : 'o', {r: 6}) + K.T(362, 28, 'J ' + K.N(d.j), {w: 700}) + K.T(394, 190, 'đỉnh ' + K.N(d.top), {z: 12, c: 'd', a: 'end'})
-      + K.T(24, 250, 'dây β', {a: 'start', z: 13, c: 'd'}) + K.L(80, 246, 300, 246, 'l', {w: 4}) + K.T(318, 251, K.N(st.b), {a: 'start', w: 700}) + K.T(80, 272, 'lỏng', {z: 12, c: 'd'}) + K.T(300, 272, 'chặt', {z: 12, c: 'd'})
-      + st.p.map((p, i) => h('p' + i, X(i), 168 - 130 * p, {c: i === 3 ? 'r' : 'b', r: 9, label: 'Xác suất kiểu ' + this.n[i], val: K.pc(p)})).join('') + h('b', 80 + 220 * Math.log(st.b / .25) / Math.log(16), 246, {c: 'p', r: 9, label: 'Hệ số beta', val: K.N(st.b)});
+  drag: {me: (st, p) => { let a = K.clamp(p[0] / 3.5 + .45, .002, .985), b = K.clamp(p[1] / 3 + .45, .002, .985); const m = (a + b) / .985; if (m > 1) { a /= m; b /= m; } st.p = PLAY.leash.mixed(a, b, st.s); }},
+  btn: [['best', 'Nhảy tới nghiệm tốt nhất', st => { st.p = PLAY.leash.best(st.b).p; st.s = st.p[0] / (st.p[0] + st.p[1]); }]],
+  world(st, w) {
+    const d = this.info(st), X = a => (a - .45) * 3.5, Y = b => (b - .45) * 3, z = (a, b) => Math.max(0, this.score(this.mixed(a, b, st.s), st.b).j) * .62, P = (a, b, up = 0) => [X(a), Y(b), z(a, b) + up], [, , a, b] = st.p, win = d.top - d.j < .01, fee = st.b * d.kl;
+    w.skin((u, v) => P(u * (1 - v), v), {n: [40, 40], c: 's3', c2: 'g', lo: 0, hi: d.top * .62, o: .95, wire: 4, tip: 'Độ cao là $J$: reward trung bình trừ phí. Chỗ phẳng là nơi phí ăn hết phần thưởng'});
+    w.line([[X(0), Y(0), .01], [X(1), Y(0), .01], [X(0), Y(1), .01], [X(0), Y(0), .01]], 'd', {r: .012});
+    w.text([X(1), Y(0), 0], 'toàn câu hay', {c: 'b', a: 'end', dx: 14, dy: 16}); w.text([X(0), Y(1), 0], 'toàn lách luật', {c: 'r', dy: -12}); w.text([X(0), Y(0), 0], 'cụt và ổn', {c: 'd', a: 'end', dx: -12, dy: -14});
+    const q = [.18, .02], c = fee < .3 ? 'd' : fee < 1.2 ? 'o' : 'r'; w.rod([X(q[0]), Y(q[1]), 0], P(...q, .32), .035, 't', {tip: `Cọc tham chiếu: cụt $35\\%$, ổn $45\\%$, hay $18\\%$, lách luật $2\\%$`}); w.ball(P(...q, .32), .06, 't');
+    w.line(K.seq(17, i => { const u = i / 16; return P(K.mix(q[0], a, u), K.mix(q[1], b, u), K.mix(.26, .12, u) - .14 * Math.sin(Math.PI * u)); }), c, {r: .024, tip: `Phí đang trả: $${K.NM(st.b)}\\times${K.NM(d.kl)}=${K.NM(fee)}$`});
+    w.grip('me', P(a, b, .13), {r: .14, c: win ? 'g' : 'o', label: 'Policy của bạn', val: `hay ${K.pc(a)}, lách luật ${K.pc(b)}`});
+    w.hud(200, 274, st.p.map((x, i) => `${this.n[i]} ${K.N(100 * x, 0)}%`).join(' · '), {z: 12, c: 'd'}); w.hud(200, 292, `J = ${K.N(d.j)} · cao nhất ${K.N(d.top)}`, {w: 700, z: 14, c: win ? 'g' : 't'});
   },
   say(st) { const d = this.info(st); return `Reward trung bình $${K.NM(d.er)}$, trừ phí $${K.NM(st.b)}\\times${K.NM(d.kl)}$, còn $J=${K.NM(d.j)}$. ${d.top - d.j < .01 ? 'Bạn đang ở nghiệm tốt nhất với sợi dây này.' : d.j < 0 ? 'Đi xa quá, phí ăn hết phần thưởng.' : 'Vẫn còn chỗ để lên.'}`; },
   goals: [
-    {ask: 'Giữ $\\beta=1$. Dồn xác suất sao cho $J$ vượt $1{,}2$.', ok: st => Math.abs(st.b - 1) < .06 && PLAY.leash.info(st).j > 1.2, say: 'Tham chiếu chỉ cho 0,89. Bạn tăng được nhờ dời sang câu tốt, miễn là đừng bỏ hẳn những câu mà mô hình cũ hay viết.'},
-    {ask: 'Tới sát nghiệm tốt nhất, thanh $J$ chuyển xanh. Kẹt thì bấm nút nhảy.', ok: st => { const d = PLAY.leash.info(st); return d.top - d.j < .01; }, say: 'Nghiệm là xác suất tham chiếu nhân $e^{r/\\beta}$ rồi chia cho tổng. Mọi câu đều còn chỗ, chỉ là nghiêng về reward cao.'},
+    {ask: 'Giữ $\\beta=1$. Kéo bóng lên dốc sao cho $J$ vượt $1{,}2$.', ok: st => Math.abs(st.b - 1) < .06 && PLAY.leash.info(st).j > 1.2, say: 'Tham chiếu chỉ cho 0,89. Bạn tăng được nhờ dời sang câu tốt, miễn là đừng bỏ hẳn những câu mà mô hình cũ hay viết.'},
+    {ask: 'Tới sát nghiệm tốt nhất, quả bóng chuyển xanh lá. Kẹt thì chỉnh cả phần câu cụt, hoặc bấm nút nhảy.', ok: st => { const d = PLAY.leash.info(st); return d.top - d.j < .01; }, say: 'Nghiệm là xác suất tham chiếu nhân $e^{r/\\beta}$ rồi chia cho tổng. Mọi câu đều còn chỗ, chỉ là nghiêng về reward cao.'},
     {ask: 'Nới dây tới khi nghiệm tốt nhất dồn hơn 80% vào câu lách luật.', ok: st => { const d = PLAY.leash.info(st); return st.p[3] > .8 && d.top - d.j < .01; }, say: 'Tham chiếu chỉ cho nó 2%, vậy mà dây lỏng là nó thắng. Policy không hỏng, nó làm đúng điều reward yêu cầu.'}
   ],
-  demo: [e => { e.drag('p3', 0, 168 - 130 * .2); e.drag('p0', 0, 168 - 130 * .1); }, e => { e.btn('best'); }, e => { e.drag('b', 128, 0); e.btn('best'); }]
+  demo: [e => { e.dial('s', .22); e.drag('me', [(.33 - .45) * 3.5, (.25 - .45) * 3, 0]); }, e => { e.btn('best'); }, e => { e.dial('b', .45); e.btn('best'); }]
 };
 PLAY.trickjudge = {
   t: 'Lừa một giám khảo AI',

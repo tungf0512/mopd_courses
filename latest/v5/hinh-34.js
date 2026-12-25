@@ -81,29 +81,36 @@ PLAY.askteacher = {
 };
 PLAY.simplex = {
   t: 'Hai teacher, hai cái đáy',
-  hook: 'Mỗi điểm trong tam giác là một cách chia xác suất cho ba token A, B, C. Kéo chấm cam để tìm chỗ student ít tốn loss nhất, theo từng cách trộn. Hai chấm T1 và T2 cũng kéo được.',
-  V: [[134, 26], [22, 220], [246, 220]],
+  hook: 'Mỗi điểm trong tam giác là một cách chia xác suất cho ba token A, B, C. Độ cao của tấm lụa là loss tại chỗ ấy. Kéo quả bóng cam để tìm chỗ student ít tốn loss nhất, theo từng cách trộn. Hai chấm T1 và T2 cũng kéo được.',
+  V: [[-1.9, -1.2], [1.9, -1.2], [0, 1.75]],
   xy(p) { return [0, 1].map(d => K.sum(p.map((v, i) => v * this.V[i][d]))); },
   inv(x, y) { const [a, b, c] = this.V, D = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); let p = [((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / D, ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / D]; p.push(1 - p[0] - p[1]); p = p.map(v => Math.max(.01, v)); const s = K.sum(p); return p.map(v => v / s); },
-  make: () => ({a: [.85, .01, .14], b: [.01, .85, .14], s: [.2, .2, .6]}),
-  step: 4,
-  drag: { a: (st, x, y) => { st.a = PLAY.simplex.inv(x, y); }, b: (st, x, y) => { st.b = PLAY.simplex.inv(x, y); }, s: (st, x, y) => { st.s = PLAY.simplex.inv(x, y); } },
+  make: () => ({a: [.85, .01, .14], b: [.01, .85, .14], s: [.2, .2, .6], r: 0}),
+  tween: ['r'],
+  drag: { a: (st, p) => { st.a = PLAY.simplex.inv(p[0], p[1]); }, b: (st, p) => { st.b = PLAY.simplex.inv(p[0], p[1]); }, s: (st, p) => { st.s = PLAY.simplex.inv(p[0], p[1]); } },
+  btn: [['side', st => st.r ? 'Xem mặt loss trộn forward KL' : 'Xem mặt loss trộn reverse KL', st => { st.r = st.r ? 0 : 1; }]],
   kl: (p, q) => K.sum(p.map((v, i) => v * Math.log(v / q[i]))),
   info(st) { const m = st.a.map((v, i) => (v + st.b[i]) / 2), g0 = st.a.map((v, i) => Math.sqrt(v * st.b[i])), z = K.sum(g0), g = g0.map(v => v / z); return {m, g, ff: (this.kl(st.a, m) + this.kl(st.b, m)) / 2, rf: -Math.log(z), fx: this.kl(m, st.s), rx: this.kl(st.s, g)}; },
-  draw(st, h) {
-    const d = this.info(st), [A, B, C] = this.V, S = 78, bar = (y, n, floor, over) => K.T(270, y, n, {a: 'start', z: 13, c: 'd'}) + K.R(270, y + 8, S, 15, 's3', {r: 4}) + K.R(270, y + 8, S * Math.min(1, (floor + over) / 2), 15, over < .01 ? 'g' : 'r', {r: 4}) + K.R(270, y + 8, S * Math.min(1, floor / 2), 15, 'd', {r: 4}) + K.T(354, y + 21, K.N(floor + over), {a: 'start', w: 700}) + K.T(270, y + 40, `sàn ${K.N(floor)}`, {a: 'start', z: 12, c: 'd'});
-    const pa = this.xy(st.a), pb = this.xy(st.b), ps = this.xy(st.s);
-    return K.P([A, B, C], 'd', {w: 2, z: 1, f: 's3'}) + K.T(A[0], 16, 'A', {w: 700}) + K.T(B[0] - 6, 240, 'B', {w: 700}) + K.T(C[0] + 6, 240, 'C', {w: 700}) + bar(50, 'trộn forward KL', d.ff, d.fx) + bar(134, 'trộn reverse KL', d.rf, d.rx)
-      + (d.fx < .01 ? K.T(134, 262, 'đáy của forward', {c: 'g', w: 700}) : d.rx < .01 ? K.T(134, 262, 'đáy của reverse', {c: 'g', w: 700}) : K.T(134, 262, 'xám: phần không ai hạ được', {z: 13, c: 'd'}))
-      + h('a', pa[0], pa[1], {c: 'b', t: 'T1', r: 12, label: 'Teacher một', val: st.a.map(v => K.pc(v)).join(', ')}) + h('b', pb[0], pb[1], {c: 'p', t: 'T2', r: 12, label: 'Teacher hai', val: st.b.map(v => K.pc(v)).join(', ')}) + h('s', ps[0], ps[1], {c: 'o', t: 'S', r: 10, label: 'Student', val: st.s.map(v => K.pc(v)).join(', ')});
+  view: {at: [0, .1, .68], span: 5.35, yaw: -14, pitch: 42, floor: -.02},
+  world(st, w) {
+    const d = this.info(st), H = .8, hi = z => H * Math.min(3.2, z), over = K.mix(d.fx, d.rx, st.r), low = hi(K.mix(d.ff, d.rf, st.r)), loss = p => hi(K.mix(d.ff + this.kl(d.m, p), d.rf + this.kl(p, d.g), st.r)), at = (p, z = 0) => [...this.xy(p), z], E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], mesh = z => (a, b) => { const p = [(1 - b) * (1 - a), (1 - b) * a, b].map(v => .01 + .97 * v); return at(p, z(p)); };
+    w.skin(mesh(() => 0), {n: [1, 1], wire: 0, c: 's3', o: .9}); w.line([...E, E[0]].map(p => at(p, .01)), 'd', {r: .016});
+    E.forEach((p, i) => w.text(at(p), 'ABC'[i], {w: 700, z: 16, dy: i < 2 ? 15 : -19, dx: i === 2 ? -14 : 0}));
+    if (low > .03) w.skin(mesh(() => low), {n: [1, 1], wire: 0, c: 'd', o: .2}); // mức sàn: không student nào xuống thấp hơn
+    w.skin(mesh(loss), {n: [34, 26], c: 'g', c2: 'r', lo: low, hi: low + 1.5, o: .5, wire: 2});
+    const s = at(st.s, loss(st.s)), pa = at(st.a, .06), pb = at(st.b, .06), done = over < .01;
+    w.rod([s[0], s[1], 0], [s[0], s[1], low], .035, 'd', {tip: `Sàn $${K.NM(K.mix(d.ff, d.rf, st.r))}$: do hai teacher bất đồng, student không hạ được`}); if (!done) w.rod([s[0], s[1], low], s, .05, 'r', {tip: `Còn hạ được $${K.NM(over)}$`});
+    w.dash(pa, pb, 'd', {r: .012}); w.grip('a', pa, {r: .12, c: 'b', label: 'Teacher một', val: st.a.map(v => K.pc(v)).join(', ')}); w.grip('b', pb, {r: .12, c: 'p', label: 'Teacher hai', val: st.b.map(v => K.pc(v)).join(', ')}); w.grip('s', w.add(s, [0, 0, .1]), {r: .14, c: 'o', label: 'Student', val: st.s.map(v => K.pc(v)).join(', ')});
+    const out = pa[0] <= pb[0] ? 22 : -22; w.text(pa, 'T1', {c: 'b', w: 700, dy: 1, dx: -out}); w.text(pb, 'T2', {c: 'p', w: 700, dy: 1, dx: out});
+    [['forward', d.ff, d.fx, st.r < .5], ['reverse', d.rf, d.rx, st.r >= .5]].forEach(([n, a, b, on], i) => w.hud(i ? 390 : 10, 290, `${n}: sàn ${K.N(a)}, hạ được ${K.N(b)}`, {a: i ? 'end' : 'start', z: 12, w: on ? 700 : 500, c: b < .01 ? 'g' : on ? 't' : 'd'}));
   },
-  say(st) { const d = this.info(st), t = p => `A $${K.NM(100 * p[0], 0)}\\%$, B $${K.NM(100 * p[1], 0)}\\%$, C $${K.NM(100 * p[2], 0)}\\%$`; return `Student đang chia: ${t(st.s)}. ${d.fx < .01 && d.rx < .01 ? 'Hai đáy đang trùng nhau.' : d.fx < .01 ? 'Đây là trung bình cộng của hai teacher.' : d.rx < .01 ? 'Đây là trung bình nhân của hai teacher, đã chia lại cho tổng bằng 1.' : 'Phần đỏ là phần còn hạ được.'}`; },
+  say(st) { const d = this.info(st), t = p => `A $${K.NM(100 * p[0], 0)}\\%$, B $${K.NM(100 * p[1], 0)}\\%$, C $${K.NM(100 * p[2], 0)}\\%$`; return `Student đang chia: ${t(st.s)}. ${d.fx < .01 && d.rx < .01 ? 'Hai đáy đang trùng nhau.' : d.fx < .01 ? 'Đây là trung bình cộng của hai teacher, đáy của trộn forward.' : d.rx < .01 ? 'Đây là trung bình nhân của hai teacher, đã chia lại cho tổng bằng 1. Nó là đáy của trộn reverse.' : 'Đoạn đỏ dưới quả bóng là phần còn hạ được, đoạn xám là sàn.'}`; },
   goals: [
-    {ask: 'Giữ nguyên hai teacher. Đưa student tới đáy của trộn forward KL, thanh trên hết đỏ.', ok: st => { const d = PLAY.simplex.info(st); return d.fx < .01 && d.ff > .3; }, say: 'Nó nằm ngay giữa đoạn nối T1 với T2. Student viết A một nửa, B một nửa, kể cả khi mỗi teacher ghét token của người kia.'},
-    {ask: 'Giờ tìm đáy của trộn reverse KL.', ok: st => { const d = PLAY.simplex.info(st); return d.rx < .01 && d.fx > .1; }, say: 'Student dồn về C, token không ai thích nhất nhưng cả hai đều chịu được. Trung bình nhân tìm chỗ đồng thuận.'},
+    {ask: 'Giữ nguyên hai teacher. Lăn student tới đáy của trộn forward KL, tới khi hết đoạn đỏ.', ok: st => { const d = PLAY.simplex.info(st); return d.fx < .01 && d.ff > .3; }, say: 'Nó nằm ngay giữa đoạn nối T1 với T2. Student viết A và B nhiều ngang nhau, kể cả khi mỗi teacher ghét token của người kia.'},
+    {ask: 'Bấm nút để đổi sang mặt loss của trộn reverse KL, rồi tìm đáy của nó.', ok: st => { const d = PLAY.simplex.info(st); return d.rx < .01 && d.fx > .1; }, say: 'Student dồn về C, token không ai thích nhất nhưng cả hai đều chịu được. Trung bình nhân tìm chỗ đồng thuận.'},
     {ask: 'Kéo hai teacher sao cho cả hai sàn xuống dưới $0{,}05$.', ok: st => { const d = PLAY.simplex.info(st); return d.ff < .05 && d.rf < .05; }, say: 'Sàn chỉ hết khi hai teacher gần như đồng ý. Loss đứng ở mức dương chưa chắc là do student yếu.'}
   ],
-  demo: [e => { const p = PLAY.simplex.xy([.43, .43, .14]); e.drag('s', p[0], p[1]); }, e => { const p = PLAY.simplex.xy(PLAY.simplex.info(e.st).g); e.drag('s', p[0], p[1]); }, e => { const p = PLAY.simplex.xy([.4, .3, .3]), q = PLAY.simplex.xy([.3, .4, .3]); e.drag('a', p[0], p[1]); e.drag('b', q[0], q[1]); }]
+  demo: [e => { e.drag('s', [...PLAY.simplex.xy([.43, .43, .14]), 0]); }, e => { e.btn('side'); e.drag('s', [...PLAY.simplex.xy(PLAY.simplex.info(e.st).g), 0]); }, e => { e.drag('a', [...PLAY.simplex.xy([.4, .3, .3]), 0]); e.drag('b', [...PLAY.simplex.xy([.3, .4, .3]), 0]); }]
 };
 PLAY.shiftstrip = {
   t: 'Trượt bảng điểm cho khớp token',

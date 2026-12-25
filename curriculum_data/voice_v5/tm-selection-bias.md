@@ -37,7 +37,7 @@ Khi $k$ chênh lệch nhiều, "giữ $90\%$ token" và "giữ $90\%$ đích" c�
 
 [[4 anim]]
 % scene=ratioband id=anim-tm-selection-bias-1
-.lens Trước khi bấm chạy, đoán xem đường trung bình sẽ dịch lên hay xuống khi các chấm ngoài dải bị bỏ.
+.lens Trước khi bấm chạy, đoán xem trung bình sẽ dịch lên hay xuống khi các chấm ngoài dải bị bỏ.
 [[/]]
 
 [[5 conceptlab]]

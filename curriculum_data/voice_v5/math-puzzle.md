@@ -46,7 +46,7 @@ Coi mỗi cặp là một lần thử, "thành công" khi trùng ngày, với $p
 
 [[5 anim]]
 % scene=bayesgrid id=anim-math-puzzle-1
-.lens Một câu đố họ hàng: trong những ô báo dương tính, bao nhiêu ô có thật? Hãy đếm ô trước khi nghĩ tới công thức. Người ta hay trả lời sai vì quên mất tỉ lệ ban đầu.
+.lens Một câu đố họ hàng: trong những trường hợp báo dương tính, bao nhiêu là thật? Hãy đếm trước khi nghĩ tới công thức. Người ta hay trả lời sai vì quên mất tỉ lệ ban đầu.
 [[/]]
 
 [[6 conceptlab]]

@@ -30,7 +30,7 @@ Bài này có hai cách đúng nhưng nhiễu, và một cách chịu lệch m�
 
 [[4 anim]]
 % scene=vtrace id=anim-rl-offpolicy-1
-.lens Mũi tên ở bước giữa mảnh đi khi hành động đó lạ với policy mới. Đổi tỉ số bước giữa giữa $0{,}2$, $0{,}5$ và 1 để xem hai đích phía trước thay đổi.
+.lens Bước giữa truyền lại ít tin hơn khi hành động đó lạ với policy mới. Đổi tỉ số bước giữa giữa $0{,}2$, $0{,}5$ và 1 để xem hai đích phía trước thay đổi.
 [[/]]
 
 ## R22.2 | Nhân dồn thì nổ

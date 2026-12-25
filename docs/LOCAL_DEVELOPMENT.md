@@ -249,3 +249,19 @@ Stage `journey_v5.py` áp sau `voice_v5.py`. Nó ghép 241 sân chơi (`source_a
 Stage này cũng quyết định thứ tự menu: `curriculum_data/journey_v5/order.txt` ghi từng chương, `menu_v5.js` xếp lại `LESSONS` một lần sau khi mọi stage trước đã chèn bài. Vị trí chèn ở các stage trước không còn ảnh hưởng tới menu. [Cách đổi thứ tự](JOURNEY_V5.md#thứ-tự-menu).
 
 Stage cuối cùng là `ux_v5.py`: địa chỉ từng bài, menu gập, tìm kiếm, bàn phím, lưu câu trả lời và ba mức của mỗi bài. [Các file và quy ước](UX_V5.md). Nó cũng ghép `study_v5.js`: đường học, ôn mỗi ngày, trạm kiểm tra và thuật ngữ. [Dữ liệu và quy ước](STUDY_V5.md). Trong test, dùng `go_to_lesson` và `open_details` ở `browser_helpers.py`, vì menu và các khối cuối bài nay được gập lại.
+
+## Hoạt cảnh 3D
+
+`source_and_tests/space_v5.js` là bộ máy 3D, viết trên three.js 0.188.0 (giấy phép MIT, bản đóng gói và giấy phép ở `source_and_tests/vendor/`). Các cảnh nằm trong `source_and_tests/anim_space_v5/`. Trang nhẹ chỉ tải `latest/v5/three.js` khi người học mở tới cảnh 3D đầu tiên.
+
+```bash
+# Chạy mọi bước, mọi lựa chọn, kéo mọi núm của cả 128 cảnh.
+.venv/bin/python source_and_tests/space_tool.py check
+```
+
+```bash
+# Chụp bước đầu, giữa, cuối của vài cảnh để xem bằng mắt.
+.venv/bin/python source_and_tests/space_tool.py sheet build/xem.png ravine svd
+```
+
+`test_space_v5.py` mở trang thật: xoay, kéo núm, đổi qua bản phẳng, chạy khi không có WebGL, và kiểm tra cảnh nào cũng vẽ ra hình. Chi tiết ở [SPACE_V5.md](SPACE_V5.md).

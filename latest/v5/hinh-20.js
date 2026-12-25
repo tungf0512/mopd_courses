@@ -27,26 +27,39 @@ PLAY.gridpull = {
 };
 PLAY.mixreach = {
   t: 'Đi tới ngôi sao bằng ba mũi tên',
-  hook: 'Ba cột của ma trận là ba mũi tên: xanh dương dài 1, cam dài 2 cùng hướng, xanh lá đi lên. Kéo ba nút để chọn mỗi mũi tên dùng bao nhiêu lần, sao cho cả ba nối nhau tới ngôi sao.',
-  make: () => ({x: [1, .5, 1], found: []}),
-  step: 2,
-  rail: [[24, 1, -1, 4], [150, 1, -.5, 2.5], [276, 1, 0, 5]],
-  hit: st => Math.abs(st.x[0] + 2 * st.x[1] - 3) < .01 && Math.abs(st.x[2] - 4) < .01,
-  drag: Object.fromEntries([0, 1, 2].map(i => ['x' + i, (st, x) => { const [x0, , lo, hi] = PLAY.mixreach.rail[i], g = i === 2 ? 2 : 10; st.x = st.x.map((v, j) => j === i ? Math.round(K.mix(lo, hi, K.clamp((x - x0) / 100, 0, 1)) * g) / g : v); if (PLAY.mixreach.hit(st) && !st.found.includes(st.x[1])) st.found = [...st.found, st.x[1]]; }])),
-  draw(st, h) {
-    const X = v => 82 + v * 34, Y = v => 196 - v * 34, [a, b, c] = st.x, e = a + 2 * b, near = this.hit(st), star = K.seq(10, i => { const r = i % 2 ? 5 : 12, t = -Math.PI / 2 + i * Math.PI / 5; return [X(3) + r * Math.cos(t), Y(4) + r * Math.sin(t)]; });
-    return K.seq(9, i => K.L(X(i - 2), 24, X(i - 2), 206, 'l', {w: 1})).join('') + K.seq(6, i => K.L(14, Y(i), 354, Y(i), 'l', {w: 1})).join('') + K.L(14, Y(0), 354, Y(0), 'd', {w: 1.5}) + K.L(X(0), 24, X(0), 206, 'd', {w: 1.5})
-      + K.P(star, near ? 'g' : 'p', {z: 1, w: 2, f: near ? 'rgba(90,200,160,.5)' : 'rgba(180,140,230,.35)'}) + K.L(X(0), Y(0) - 3, X(a), Y(0) - 3, 'b', {w: 4, ar: 1}) + K.L(X(a), Y(0) + 4, X(e), Y(0) + 4, 'o', {w: 4, ar: 1}) + K.L(X(e), Y(0), X(e), Y(c), 'g', {w: 4, ar: 1}) + K.C(X(e), Y(c), 6, 't')
-      + K.T(376, 20, `đã tìm ${st.found.length} cách`, {a: 'end', z: 13, w: 700}) + K.T(376, 40, `độ dài x = ${K.N(Math.hypot(...st.x))}`, {a: 'end', z: 13, c: 'd'})
-      + this.rail.map(([x0, , lo, hi], i) => K.L(x0, 254, x0 + 100, 254, 'l', {w: 5}) + K.T(x0 + 50, 232, `x${'₁₂₃'[i]} = ${K.N(st.x[i], 1)}`, {w: 700, c: 'bog'[i]}) + h('x' + i, x0 + (st.x[i] - lo) / (hi - lo) * 100, 254, {c: 'bog'[i], r: 8, label: 'Hệ số của cột ' + (i + 1), val: K.N(st.x[i], 1)})).join('');
+  hook: 'Ba cột của ma trận là ba mũi tên: xanh dương dài 1, cam dài 2 cùng hướng, xanh lá đi lên. Bên trái, kéo chấm đỏ hoặc ba con trượt để chọn mỗi mũi tên dùng bao nhiêu lần. Bên phải, ba mũi tên nối nhau, sao cho tới được ngôi sao.',
+  make: () => ({x1: 1, x2: .5, x3: 1, found: []}),
+  tween: ['x1', 'x2', 'x3'],
+  hit: st => Math.abs(st.x1 + 2 * st.x2 - 3) < .01 && Math.abs(st.x3 - 4) < .01,
+  note(st) { if (PLAY.mixreach.hit(st) && !st.found.includes(st.x2)) st.found = [...st.found, st.x2]; },
+  view: {at: [-.07, 0, .74], span: 4, yaw: -24, pitch: 24, floor: -.01},
+  q: .42, from: [-1.88, -.42, 0], // tỉ lệ và gốc của không gian hệ số
+  dial: Object.fromEntries([['x1', -1, 3, .1], ['x2', 0, 2, .1], ['x3', 0, 5, .5]].map(([k, min, max, step], i) => [k, {label: `Hệ số $x_${i + 1}$ của mũi tên ${['xanh dương', 'cam', 'xanh lá'][i]}`, min, max, step, on: st => PLAY.mixreach.note(st)}])),
+  drag: {mix: (st, p) => { const {q, from, note} = PLAY.mixreach, r = x => Math.round(x * 10) / 10; st.x2 = r(K.clamp((p[1] - from[1]) / q, 0, 2)); st.x1 = r(K.clamp((p[0] - from[0]) / q, -1, 3)); if (Math.abs(st.x1 + 2 * st.x2 - 3) < .16) st.x1 = r(3 - 2 * st.x2); note(st); }},
+  world(st, w) {
+    const {q, from} = this, I = (a, b, c) => w.add(from, [a * q, b * q, c * q]), g = .32, O = (a, c, y = 0) => [.2 + a * g, .3 + y, .02 + c * g], {x1: a, x2: b, x3: c} = st, e = a + 2 * b, near = this.hit(st), n = Math.hypot(a, b, c), many = st.found.length > 1, col = near ? 'g' : 'p';
+    // Bên trái: mỗi điểm là một cách pha (x1, x2, x3).
+    w.grid({x: [from[0] - q, from[0] + 3 * q], y: [from[1], from[1] + 2 * q], step: q}); w.rod(I(-1, 0, 0), I(3.2, 0, 0), .009, 'd'); w.rod(I(0, 0, 0), I(0, 2.3, 0), .009, 'd'); w.rod(I(0, 0, 0), I(0, 0, 5), .009, 'd');
+    w.text(I(3.2, 0, 0), 'x₁', {c: 'b', w: 700, dx: 8}); w.text(I(0, 2.3, 0), 'x₂', {c: 'o', w: 700, dx: -9, dy: -3}); w.text(I(0, 0, 5), 'x₃', {c: 'g', w: 700, dy: -9});
+    const leg = (p, r, k, tip) => w.arrow(p, r, k, {r: .026, tip}); leg(I(0, 0, 0), I(a, 0, 0), 'b', `$x_1=${K.NM(a, 1)}$`); leg(I(a, 0, 0), I(a, b, 0), 'o', `$x_2=${K.NM(b, 1)}$`); leg(I(a, b, 0), I(a, b, c), 'g', `$x_3=${K.NM(c, 1)}$`);
+    w.dash(I(0, 0, 0), I(a, b, c), 't', {r: .011});
+    if (many) w.rod(I(3, 0, 4), I(-1, 2, 4), .018, 'p', {tip: 'Mọi cách pha tới được ngôi sao nằm trên đường này'});
+    st.found.forEach(t => w.ball(I(3 - 2 * t, t, 4), .05, 'p', {tip: `Tới sao bằng $(${K.NM(3 - 2 * t, 1)};\\ ${K.NM(t, 1)};\\ 4)$, dài $${K.NM(Math.hypot(3 - 2 * t, t, 4))}$`}));
+    if (many && near && Math.abs(b - 1.2) < .05) { const p = I(a, b, c), u = w.unit(w.sub(I(0, 0, 0), p)), v = w.unit([-2, 1, 0]); w.line([w.add(p, u, .15), w.add(w.add(p, u, .15), v, .15), w.add(p, v, .15)], 't', {r: .011}); }
+    w.grip('mix', I(a, b, c), {r: .08, c: 'r', label: 'Cách pha: hệ số x1 và x2', val: [a, b, c].map(x => K.N(x, 1)).join('; ')});
+    // Bên phải: ba mũi tên nối nhau trên tấm bảng đầu ra.
+    w.sheet([.2 - 1.2 * g, .33, 0], [8.4 * g, 0, 0], [0, 0, 5.3 * g], 's3', {o: .75}); for (let i = -1; i <= 7; i++) w.rod(O(i, 0), O(i, 5.2), .005, 'l', {soft: 1}); for (let i = 0; i <= 5; i++) w.rod(O(-1.2, i), O(7.2, i), .005, 'l', {soft: 1}); w.rod(O(-1.2, 0), O(7.2, 0), .011, 'd'); w.rod(O(0, 0), O(0, 5.2), .011, 'd');
+    w.ball(O(3, 4, -.03), .07, col, {tip: 'Ngôi sao ở $(3;\\ 4)$'}); K.seq(5, i => { const t = Math.PI / 2 + i * .4 * Math.PI, p = O(3, 4, -.03); w.cone(p, w.add(p, [.17 * Math.cos(t), 0, .17 * Math.sin(t)]), .055, col); });
+    w.arrow(O(0, 0, -.13), O(a, 0, -.13), 'b', {r: .036, tip: `Cột một dùng $${K.NM(a, 1)}$ lần`}); w.arrow(O(a, 0, -.05), O(e, 0, -.05), 'o', {r: .036, tip: `Cột hai dài 2, dùng $${K.NM(b, 1)}$ lần`}); w.arrow(O(e, 0, -.05), O(e, c, -.05), 'g', {r: .036, tip: `Cột ba dùng $${K.NM(c, 1)}$ lần`}); w.ball(O(e, c, -.05), .055, near ? 'g' : 't', {tip: `Đang ở $(${K.NM(e, 1)};\\ ${K.NM(c, 1)})$`});
+    w.hud(100, 268, 'cách pha', {c: 'd'}); w.hud(292, 268, 'nơi đi tới', {c: 'd'}); w.hud(14, 290, `độ dài x = ${K.N(n)}`, {a: 'start', w: 700}); w.hud(386, 290, `đã tìm ${st.found.length} cách`, {a: 'end', w: 700, c: 'p'});
   },
-  say(st) { return this.hit(st) ? `Tới nơi với $x=(${K.NM(st.x[0], 1)};\\ ${K.NM(st.x[1], 1)};\\ ${K.NM(st.x[2], 1)})$. Thêm một phần cam thì bớt hai phần xanh, điểm cuối vẫn đứng yên.` : `Đang ở $(${K.NM(st.x[0] + 2 * st.x[1], 1)};\\ ${K.NM(st.x[2], 1)})$, còn ngôi sao ở $(3;\\ 4)$.`; },
+  say(st) { return this.hit(st) ? `Tới nơi với $x=(${K.NM(st.x1, 1)};\\ ${K.NM(st.x2, 1)};\\ ${K.NM(st.x3, 1)})$. ${st.found.length > 1 ? 'Các cách pha tới sao nằm thẳng hàng. Trượt theo đường tím, bên phải điểm cuối vẫn đứng yên.' : 'Thêm một phần cam thì bớt hai phần xanh, điểm cuối vẫn đứng yên.'}` : `Đang ở $(${K.NM(st.x1 + 2 * st.x2, 1)};\\ ${K.NM(st.x3, 1)})$, còn ngôi sao ở $(3;\\ 4)$.`; },
   goals: [
     {ask: 'Đi tới ngôi sao.', ok: st => PLAY.mixreach.hit(st), say: 'Ngôi sao nằm trong không gian cột, nên có ít nhất một cách pha. Có cách nào khác không?'},
-    {ask: 'Tìm một cách pha khác hẳn: $x_2$ lệch ít nhất 1 so với lần trước.', ok: st => st.found.length > 1 && Math.max(...st.found) - Math.min(...st.found) >= 1, say: 'Hướng $(-2,1,0)$ đi vào ma trận rồi biến mất. Đó là hạt nhân, và nó sinh ra vô số nghiệm.'},
-    {ask: 'Trong vô số cách tới sao, tìm cách có vector $x$ ngắn nhất.', ok: st => PLAY.mixreach.hit(st) && Math.abs(st.x[1] - 1.2) < .05, say: 'Cách ngắn nhất là $(0{,}6;\\ 1{,}2;\\ 4)$. Nó vuông góc với hạt nhân, và chính là nghiệm mà pseudoinverse chọn ở LA2.'}
+    {ask: 'Tìm một cách pha khác hẳn: $x_2$ lệch ít nhất 1 so với lần trước.', ok: st => st.found.length > 1 && Math.max(...st.found) - Math.min(...st.found) >= 1, say: 'Đường tím chạy theo hướng $(-2,1,0)$. Hướng ấy đi vào ma trận rồi biến mất. Đó là hạt nhân, và nó sinh ra vô số nghiệm.'},
+    {ask: 'Trong vô số cách tới sao, tìm cách có vector $x$ ngắn nhất.', ok: st => PLAY.mixreach.hit(st) && Math.abs(st.x2 - 1.2) < .05, say: 'Cách ngắn nhất là $(0{,}6;\\ 1{,}2;\\ 4)$. Nó vuông góc với hạt nhân, và chính là nghiệm mà pseudoinverse chọn ở LA2.'}
   ],
-  demo: [e => { e.drag('x2', 276 + 80, 0); e.drag('x0', 24 + 60, 0); }, e => { e.drag('x1', 150 + 2.5 / 3 * 100, 0); e.drag('x0', 24, 0); }, e => { e.drag('x1', 150 + 1.7 / 3 * 100, 0); e.drag('x0', 24 + 1.6 / 5 * 100, 0); }]
+  demo: [e => { e.dial('x3', 4); e.dial('x1', 2); }, e => { e.dial('x2', 2); e.dial('x1', -1); }, e => { const {q, from} = PLAY.mixreach; e.drag('mix', [from[0] + .6 * q, from[1] + 1.2 * q, 4 * q]); }]
 };
 PLAY.shadow = {
   t: 'Bóng của một điểm trên một đường',

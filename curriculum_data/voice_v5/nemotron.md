@@ -51,7 +51,7 @@ Nếu học nối tiếp dễ làm mòn kỹ năng cũ, sao không học cùng l
 
 [[11 anim]]
 % scene=forget id=anim-nemotron-1
-.lens Tìm đỉnh của từng đường. Checkpoint ở đỉnh ấy là ứng viên tự nhiên để làm teacher cho kỹ năng đó.
+.lens Tìm lúc từng kỹ năng lên tới đỉnh. Checkpoint ở đỉnh ấy là ứng viên tự nhiên để làm teacher cho kỹ năng đó.
 [[/]]
 
 [[12 conceptlab]]

@@ -2,9 +2,8 @@
 /* Quán tính, bộ nhớ Adam, thứ tự phép tính, độ sâu, ôn cũ. */
 PLAY.quantinh = {
   t: 'Lái qua khe núi, có và không có quán tính',
-  hook: 'Khe núi dốc theo chiều dọc, thoải theo chiều ngang. Kéo bóng tới chỗ muốn thả, chỉnh learning rate $\\eta$ và quán tính $\\beta$, rồi bấm từng bước để về tâm.',
+  hook: 'Khe núi dốc hai bên vách, thoải theo lòng khe. Nắm bóng tới chỗ muốn thả, chỉnh learning rate $\\eta$ và quán tính $\\beta$, rồi bấm từng bước để về đáy.',
   make: () => ({x: -2.6, y: 1, vx: 0, vy: 0, eta: .1, beta: 0, n: 0, on: true, path: [[-2.6, 1]], off: null, sway: 0}),
-  step: 6,
   tween: ['x', 'y'],
   loss: st => (st.x ** 2 + 12 * st.y ** 2) / 2,
   go(st, k) {
@@ -13,18 +12,19 @@ PLAY.quantinh = {
       if (st.off) st.sway = Math.hypot(st.x - st.off[0], st.y - st.off[1]);
     }
   },
-  drag: {
-    ball: (st, x, y) => { st.x = K.clamp((x - 200) / 55, -3.3, 3.3); st.y = K.clamp((108 - y) / 60, -1.4, 1.4); Object.assign(st, {vx: 0, vy: 0, n: 0, on: true, off: null, sway: 0, path: [[st.x, st.y]]}); },
-    eta: (st, x) => { st.eta = K.clamp(Math.round((x - 70) / 100 * 60) / 200, .005, .3); }, beta: (st, x) => { st.beta = K.clamp(Math.round((x - 260) / 100 * 20) / 20, 0, .95); }
-  },
+  view: {at: [0, 0, .5], span: 6.6, yaw: -62, pitch: 44, floor: -.02},
+  dial: {eta: {label: 'Learning rate $\\eta$', min: .005, max: .3, step: .005}, beta: {label: 'Quán tính $\\beta$', min: 0, max: .95, step: .05}},
+  drag: {ball: (st, p) => { st.x = K.clamp(p[0], -3.3, 3.3); st.y = K.clamp(p[1] / 1.3, -1.4, 1.4); Object.assign(st, {vx: 0, vy: 0, n: 0, on: true, off: null, sway: 0, path: [[st.x, st.y]]}); }},
   btn: [['one', 'Một bước', st => PLAY.quantinh.go(st, 1), st => Math.abs(st.x) < 30 && Math.abs(st.y) < 30], ['ten', 'Năm bước', st => PLAY.quantinh.go(st, 5), st => Math.abs(st.x) < 30 && Math.abs(st.y) < 30], ['grad', st => st.on ? 'Tắt gradient' : 'Bật gradient', st => { st.on = !st.on; st.off = st.on ? null : [st.x, st.y]; st.sway = 0; }]],
-  draw(st, h) {
-    const X = x => 200 + 55 * K.clamp(x, -3.4, 3.4), Y = y => 108 - 60 * K.clamp(y, -1.6, 1.6), sp = Math.hypot(st.vx, st.vy);
-    return [.15, .6, 1.5, 3, 5].map(l => K.P(K.seq(61, i => { const a = i / 60 * 2 * Math.PI; return [X(Math.sqrt(2 * l) * Math.cos(a)), Y(Math.sqrt(l / 6) * Math.sin(a))]; }), 'l', {w: 1.5})).join('') + K.C(200, 108, 4, 'g')
-      + K.P(st.path.map(p => [X(p[0]), Y(p[1])]), 'o', {w: 2, o: .8}) + st.path.map(p => K.C(X(p[0]), Y(p[1]), 2.6, 'o')).join('') + (st.beta > 0 && sp > .02 ? K.L(X(st.x), Y(st.y), X(st.x - st.eta * st.beta * st.vx), Y(st.y - st.eta * st.beta * st.vy), 'p', {ar: 1, w: 3}) : '')
-      + K.T(20, 226, `bước ${st.n} · loss ${K.N(Math.min(9999, this.loss(st)), 3)}`, {a: 'start', w: 700}) + K.T(380, 226, st.on ? 'mũi tên tím: quán tính' : `đã trôi ${K.N(st.sway)} không cần gradient`, {a: 'end', z: 13, c: 'p'})
-      + K.L(70, 256, 170, 256, 'l', {w: 4}) + K.T(16, 260, 'η ' + K.N(st.eta, 3), {a: 'start', z: 13, c: 'd'}) + K.L(260, 256, 360, 256, 'l', {w: 4}) + K.T(202, 260, 'β ' + K.N(st.beta), {a: 'start', z: 13, c: 'd'})
-      + h('eta', 70 + st.eta / .3 * 100, 256, {c: 't', r: 8, label: 'Learning rate', val: K.N(st.eta, 3)}) + h('beta', 260 + st.beta * 100, 256, {c: 'p', r: 8, label: 'Quán tính beta', val: K.N(st.beta)}) + h('ball', X(st.x), Y(st.y), {c: 'b', label: 'Quả bóng', val: `ngang ${K.N(st.x)}, dọc ${K.N(st.y)}`});
+  world(st, w) {
+    const X = x => K.clamp(x, -3.4, 3.4), Y = y => K.clamp(y, -1.45, 1.45), z = (x, y) => (x * x + 12 * y * y) * .062, P = (x, y, up = .05) => [X(x), Y(y) * 1.3, z(X(x), Y(y)) + up], sp = Math.hypot(st.vx, st.vy);
+    w.surf((x, y) => z(x, y / 1.3), {x: [-3.4, 3.4], y: [-1.9, 1.9], n: [48, 32], c: 'b', c2: 'p', lo: 0, hi: 2.2, o: .92});
+    const way = st.path.slice(-60); // đường đi ôm theo mặt khe
+    way.forEach((p, i) => { if (i) { const q = way[i - 1], m = Math.hypot(p[0] - q[0], p[1] - q[1]) > .25 ? 8 : 1; w.line(K.seq(m + 1, j => P(K.mix(q[0], p[0], j / m), K.mix(q[1], p[1], j / m))), 'o', {r: .025}); } w.ball(P(p[0], p[1]), .045, 'o', {tip: `Loss ở đây: $${K.NM(Math.min(9999, PLAY.quantinh.loss({x: p[0], y: p[1]})), 3)}$`}); });
+    w.ball([0, 0, .05], .08, 'g', {tip: 'Đáy khe, loss bằng 0'});
+    const b = P(st.x, st.y, .16); if (st.beta > 0 && sp > .02) w.arrow(w.add(b, [0, 0, .2]), w.add(P(st.x - st.eta * st.beta * st.vx, st.y - st.eta * st.beta * st.vy, .16), [0, 0, .2]), 'p', {r: .035});
+    w.grip('ball', b, {r: .16, c: 'r', label: 'Quả bóng', val: `ngang ${K.N(st.x)}, dọc ${K.N(st.y)}`});
+    w.hud(14, 288, `bước ${st.n} · loss ${K.N(Math.min(9999, this.loss(st)), 3)}`, {a: 'start', w: 700}); w.hud(386, 288, st.on ? 'mũi tên tím: quán tính' : `đã trôi ${K.N(st.sway)} không cần gradient`, {a: 'end', z: 12, c: 'p'});
   },
   say(st) { const lim = 2 * (1 + st.beta) / 12; return Math.abs(st.y) >= 30 || Math.abs(st.x) >= 30 ? 'Bóng văng khỏi khe theo chiều dốc. Kéo bóng về để thả lại.' : !st.on ? 'Gradient đã tắt. Bóng chỉ còn đi bằng những gì nó nhớ.' : `Với $\\beta=${K.NM(st.beta)}$, chiều dốc chịu được $\\eta$ dưới $${K.NM(lim, 3)}$. ${st.eta >= lim ? 'Bạn đang vượt mức ấy.' : ''}`; },
   goals: [
@@ -32,7 +32,7 @@ PLAY.quantinh = {
     {ask: 'Thả lại từ chỗ có loss trên 8 rồi về dưới $0{,}01$ trong tối đa 13 bước.', ok: st => { const g = PLAY.quantinh, [x, y] = st.path[0]; return st.n > 0 && st.n <= 13 && g.loss({x, y}) > 8 && g.loss(st) < .01; }, say: 'Quán tính cộng dồn chiều thoải và làm cú lắc ở chiều dốc tự trừ nhau. Vừa phải là đủ, không cần $0{,}9$.'},
     {ask: 'Lấy đà, tắt gradient, rồi để bóng trôi thêm ít nhất 1 đơn vị.', ok: st => !st.on && st.sway >= 1, say: 'Tổng quãng trôi gần bằng bước tới nhân với $1/(1-\\beta)$. Bộ nhớ càng dài thì càng khó dừng.'}
   ],
-  demo: [e => { e.drag('eta', 70 + 50, 0); K.seq(5).forEach(() => e.btn('ten')); }, e => { e.drag('ball', 200 - 2.7 * 55, 108 - 62); e.drag('eta', 70 + 66, 0); e.drag('beta', 290, 0); e.btn('ten'); e.btn('ten'); K.seq(3).forEach(() => e.btn('one')); }, e => { e.drag('ball', 40, 108); e.drag('eta', 90, 0); e.drag('beta', 350, 0); e.btn('one'); e.btn('one'); e.btn('grad'); K.seq(5).forEach(() => e.btn('ten')); }]
+  demo: [e => { e.dial('eta', .15); K.seq(5).forEach(() => e.btn('ten')); }, e => { e.drag('ball', [-2.7, 1.03 * 1.3, 0]); e.dial('eta', .2); e.dial('beta', .3); e.btn('ten'); e.btn('ten'); K.seq(3).forEach(() => e.btn('one')); }, e => { e.drag('ball', [-2.9, 0, 0]); e.dial('eta', .06); e.dial('beta', .9); e.btn('one'); e.btn('one'); e.btn('grad'); K.seq(5).forEach(() => e.btn('ten')); }]
 };
 PLAY.adamfeed = {
   t: 'Bạn là gradient, hãy điều khiển Adam',

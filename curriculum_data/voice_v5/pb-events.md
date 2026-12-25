@@ -40,7 +40,7 @@ Bây giờ giả sử bạn chỉ ghi lại *số* mặt 1. Có ba giá trị 0,
 
 [[5 anim]]
 % scene=bayesgrid id=anim-pb-events-1
-.lens Đếm ô thay vì nhớ công thức. Đổi tỉ lệ nền và xem trong số các ô được báo dương, bao nhiêu ô là thật.
+.lens Đếm từng trường hợp thay vì nhớ công thức. Đổi tỉ lệ nền và xem trong số được báo dương, bao nhiêu là thật.
 [[/]]
 
 [[6 conceptlab]]

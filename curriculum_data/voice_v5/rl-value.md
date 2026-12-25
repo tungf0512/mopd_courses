@@ -44,7 +44,7 @@ Nhìn một thế cờ, người chơi giỏi nói ngay "bên trắng đang lợ
 
 [[4 anim]]
 % scene=valuegrid id=anim-rl-value-1
-.lens Màu xanh lan ra từ ô đích. Ô càng xa đích thì càng nhạt, vì phần thưởng tới muộn bị chiết khấu nhiều hơn.
+.lens Giá trị lan ra từ ô đích. Ô càng xa đích thì giá trị càng nhỏ, vì phần thưởng tới muộn bị chiết khấu nhiều hơn.
 [[/]]
 
 [[5 conceptlab]]

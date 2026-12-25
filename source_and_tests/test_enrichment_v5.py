@@ -71,7 +71,9 @@ def test_every_lesson_has_a_working_animation(page, viewport):
           const range = host.querySelector('.ap-range'), cap = host.querySelector('.anim-cap'), first = cap.textContent;
           range.value = range.max; range.dispatchEvent(new Event('input', {bubbles: true}));
           if (cap.textContent === first) failures.push(lesson.id + ': scrub');
-          if (!host.querySelector('svg').children.length) failures.push(lesson.id + ': empty canvas');
+          // A scene in space also keeps its flat picture, one press away. test_space_v5.py looks at the picture in space.
+          const deep = host.querySelector('[data-a=deep]'), space = host.querySelector('.sp-host:not([hidden]) canvas'); if (deep) { if (!space) failures.push(lesson.id + ': no canvas in space'); deep.click(); }
+          if (!host.querySelector('.anim-stage svg, svg.anim-stage')?.children.length) failures.push(lesson.id + ': empty canvas'); if (deep) deep.click();
           for (const s of host.querySelectorAll('[data-k]')) { s.checked = true; s.dispatchEvent(new Event('change', {bubbles: true})); }
           if (host.scrollWidth > host.clientWidth + 1) failures.push(lesson.id + ': overflow');
         }
