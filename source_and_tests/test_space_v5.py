@@ -46,7 +46,7 @@ def set_time(page, value):
 
 
 def test_names_and_sources():
-    assert SPACES <= scene_names() and len(SPACES) >= 120
+    assert SPACES <= scene_names() and len(SPACES) >= 230
     for path in (REPO_ROOT / 'source_and_tests/anim_space_v5').glob('*.js'):
         source = path.read_text(encoding='utf-8')
         assert not re.search(r'Math\.random|Date\.now|performance\.now|setTimeout|document\.|window\.', source), path.name
@@ -65,7 +65,13 @@ def test_every_lesson_with_such_a_scene_shows_it(page):
     assert missing == []
 
 
-@pytest.mark.parametrize('part', range(4))
+def test_every_lesson_has_a_scene_in_space(page):
+    """No lesson is left with flat pictures only."""
+    without = page.evaluate("LESSONS.filter(l => !l.hero && !l.glossary && !(l.blocks || []).some(b => b.t === 'anim' && SPACE[b.scene])).map(l => l.id)")
+    assert without == []
+
+
+@pytest.mark.parametrize('part', range(8))
 def test_every_scene_paints_a_picture(open_page, part):
     page = open_page(where='#/g1-optim')
     page.evaluate(SHOW, 'ravine')  # the first scene also starts the drawing engine
@@ -78,7 +84,7 @@ def test_every_scene_paints_a_picture(open_page, part):
         const range = document.querySelector('.ap-range'), seen = [];
         for (const t of [0, range.max]) { range.value = t; range.dispatchEvent(new Event('input', {bubbles: true})); await new Promise(r => setTimeout(r, 60)); seen.push(colours()); }
         if (Math.min(...seen) < 12) bad.push(n + ': ' + seen);
-      } return bad; }""" % (SHOW, COLOURS), sorted(SPACES)[part::4])
+      } return bad; }""" % (SHOW, COLOURS), sorted(SPACES)[part::8])
     assert blank == [] and not page.problems
 
 

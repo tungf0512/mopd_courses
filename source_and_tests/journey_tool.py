@@ -2,7 +2,7 @@
 
     python source_and_tests/journey_tool.py check [name ...]        # logic only, a few seconds
     python source_and_tests/journey_tool.py shot <name> [name ...]  # PNGs in build/shots, after each solved goal
-    python source_and_tests/journey_tool.py text [file ...]         # bridges (.json) and playground uses (.txt)
+    python source_and_tests/journey_tool.py text [file ...]         # bridges (.json), playground and scene uses (.txt)
 
 Names are playgrounds (PLAY.x) or scenes with a play entry (ANIM_PLAY.x). `--phone` uses a 390 px viewport.
 """
@@ -95,11 +95,36 @@ def page_html():
     return trial if trial.exists() else V5_SINGLE
 
 
+_SLOT = []
+
+
+def take_turn(slots=5):
+    """Several people run these tools at once. Only a few browsers at a time, or the machine stalls and pages time out."""
+    import fcntl
+    import tempfile
+    import time
+    folder = Path(tempfile.gettempdir()) / 'mopd-tool-slots'
+    folder.mkdir(exist_ok=True)
+    while not _SLOT:
+        for number in range(slots):
+            handle = open(folder / f'{number}.lock', 'w')
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _SLOT.append(handle)  # kept until this process ends
+                break
+            except OSError:
+                handle.close()
+        else:
+            time.sleep(.5)
+
+
 def open_page(play, phone=False):
+    take_turn()
     browser = play.chromium.launch(args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
     page = browser.new_page(viewport={'width': 390 if phone else 1100, 'height': 900}, device_scale_factor=2)
+    page.set_default_timeout(120000)
     page.goto(page_html().as_uri())
-    page.wait_for_function('!!(window.katex && window.renderMathInElement)', timeout=20000)
+    page.wait_for_function('!!(window.katex && window.renderMathInElement)', timeout=120000)
     # Rebuild the registries from the working files, inside one scope like the course does.
     code = ['for (const k in PLAY) delete PLAY[k]; for (const k in ANIM_PLAY) delete ANIM_PLAY[k]; for (const k in SPACE) delete SPACE[k];']
     from enrichment_v5 import SCENE_DIR  # scenes written after the page was built
@@ -206,6 +231,35 @@ def text(names):
                 say(f'no heading {heading} in {lesson}')
             if not 12 <= len(lens.split()) <= 55:
                 say(f'lens has {len(lens.split())} words, want 12–55')
+            for pattern in PLAIN:
+                if re.search(pattern, lens, re.I):
+                    say(f'wording {pattern}')
+    from enrichment_v5 import animation_assignments, scene_names
+    scenes, first, seen = scene_names(), animation_assignments(), set()
+    for path in sorted((DATA_DIR / 'scenes').glob('*.txt')):
+        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+            if not line.strip() or line.startswith('#'):
+                continue
+            parts = [part.strip() for part in line.split(' | ')]
+            lesson, name = parts[0], parts[1] if len(parts) > 1 else ''
+            again = (lesson, name) in seen or any(b['scene'] == name for b in first.get(lesson, []))
+            seen.add((lesson, name))
+            if names and path.name not in [Path(n).name for n in names]:
+                continue
+            say = lambda t: failures.append(f'{path.name}:{number}: {t}')
+            if len(parts) != 4:
+                say('need "lesson | scene | heading | lens"'); continue
+            heading, lens = parts[2:]
+            if name not in scenes:
+                say('unknown scene ' + name)
+            if again:
+                say(f'{name} is already in {lesson}')
+            if heading not in lessons.get(lesson, []):
+                say(f'no heading {heading} in {lesson}')
+            if not 12 <= len(lens.split()) <= 55:
+                say(f'lens has {len(lens.split())} words, want 12–55')
+            if lens.count('$') % 2:
+                say('unbalanced $')
             for pattern in PLAIN:
                 if re.search(pattern, lens, re.I):
                     say(f'wording {pattern}')

@@ -49,7 +49,7 @@ ANIM_PLAY.steptree = {pick: ['Bị trừ, vì quỹ đạo thất bại', 'Bằn
   hunt: [{ask: 'Tìm cách chia công trừ nặng nhất cho bước sửa sai, nhưng vẫn trừ oan bước mở file.', ok: (v, t, film) => v.m === 's' && last(t, film), say: 'So trong nhóm cùng trạng thái, bước sửa sai bị trừ 1. Bước mở file vẫn bị $-0{,}58$ vì nó gánh lỗi của bước sau.', win: {v: {m: 's'}, t: 3}}]};
 ANIM_PLAY.compact = {pick: ['Lượt 8', 'Lượt 16', 'Lượt 32', 'Lượt 50'], right: 1, show: {m: '0'}};
 ANIM_PLAY.tail = {pick: ['87,5%', '50%', '25%'], right: 2,
-  hunt: [{ask: 'Đổi cách chạy để cả mười sáu việc xong trước phút 40.', ok: (v, t, film) => v.m === 'r' && last(t, film), say: 'Xong ở phút 34 thay vì phút 56. Việc 28 phút vẫn lâu như cũ, nhưng không còn ai ngồi chờ nó.', win: {v: {m: 'r'}, t: 3}}]};
+  hunt: [{ask: 'Đổi cách chạy để cả mười sáu việc xong trước phút 40.', ok: (v, t, film) => v.m === 'r' && last(t, film), say: 'Xong ở phút 34 thay vì phút 56. Việc 28 phút vẫn lâu như cũ, nhưng các máy khác không phải chờ nó xong mới được nhận việc mới.', win: {v: {m: 'r'}, t: 3}}]};
 ANIM_PLAY.hackrace = {pick: ['Không, vì mỗi lần bị bắt mất 1 điểm', 'Có, vì vẫn lời hơn làm thật', 'Không, vì 30% là đủ để răn đe'], right: 1, show: {d: '0.3'}, slide: {d: [0, .6, .01]},
   hunt: [{ask: 'Kéo tới tỉ lệ bắt được thấp nhất mà gian lận thôi tăng.', ok: (v, t, film) => last(t, film) && .95 * (1 - v.d) - v.d - .3 <= 0 && +v.d < .345, say: 'Khoảng 33% là chỗ gian lận và làm thật ngang điểm. Nhích lên 34% là gian lận bắt đầu ít đi.', win: {v: {d: '0.34'}, t: 4}}]};
 

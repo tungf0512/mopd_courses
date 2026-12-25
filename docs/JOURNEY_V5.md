@@ -94,7 +94,7 @@ ANIM_PLAY.<cảnh> = {
 
 Cảnh phẳng nhận thêm `grab`: một danh sách núm kéo thẳng trên hình. Mỗi núm có `at(v, film, t)` cho biết chỗ đứng và `to(x, y, v, film, t)` đổi vị trí ngón tay thành giá trị của một lựa chọn. Tham số `t` là thời điểm đang xem, nên núm có thể bám theo một vật đang chạy. Mẫu ở `anim_play_v5/z_grab_*.js`.
 
-Bản 3D của một cảnh nằm riêng trong `anim_space_v5/`, sân chơi 3D dùng `world` thay cho `draw`. Cách viết cả hai ở [SPACE_V5.md](SPACE_V5.md).
+Một bài có thể có thêm cảnh của riêng nó, gán bằng một dòng `mã bài | cảnh | mục | câu dẫn` trong `curriculum_data/journey_v5/scenes/*.txt`; cảnh ấy nằm ở cuối mục được chọn. Bản 3D của một cảnh nằm riêng trong `anim_space_v5/`, sân chơi 3D dùng `world` thay cho `draw`. Cách viết cả hai ở [SPACE_V5.md](SPACE_V5.md).
 
 ## Thứ tự menu
 

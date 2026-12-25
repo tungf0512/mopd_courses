@@ -1,0 +1,8 @@
+# bài | hoạt cảnh | mục đặt vào cuối | câu dẫn riêng cho bài
+rl-average-reward | r16bias | R16.4 | Con số 5 bạn vừa gom từ $3+1{,}2+0{,}48+\dots$ nay hiện ra từng bước. Nhìn khoảng cách giữa A và B chững lại trong khi cả hai vẫn leo đều. Bước cuối trừ $g$ đi để lộ ra bias. Rồi đổi xác suất ở lại $s_1$.
+orl-model-based | o8fence | O8.4 | Ví dụ A và B với các con số $(6,9)$ và $(6,1)$ nay là hai ngọn trên một địa hình. Theo planner leo lên ngọn giả, rồi xem phạt điểm và dựng rào xử lý ngọn ấy khác nhau ra sao. Sau đó đổi bộ đo bất định.
+rm-process | rm6pool | RM6.5 | Hai lời giải $[0{,}99;\,0{,}51]$ và $[0{,}70;\,0{,}70]$ là hai điểm, mỗi cách gộp là một cách đo độ cao tại đó. Đổi cách gộp và nhìn đường mức đi qua B: A nằm phía nào? Rồi hạ dần bước yếu của A.
+hf-selection | hf5retry | HF5.9 | Tỉ lệ 90/10 và con số 10 lượt cho mỗi đề khó vừa tính nằm cả ở đây. Mỗi lượt thử lại, nhìn số đề khó còn chờ vơi chậm thế nào so với đề dễ. Rồi tăng số lần thử và theo dõi cả tỉ lệ lẫn hóa đơn.
+pg-surrogate | pg1plane | PG1.4 | "Tiếp xúc rồi tách ra" có hình của nó. Mỗi policy là một cặp $(x,u)$, còn surrogate và return thật là hai độ cao tại đó. Đi từ policy cũ tới policy mới và so hai độ cao. Sau đó tự chọn policy mới.
+pg-clipping | pg2mesa | PG2.3 | Bandit $[2;0]$ với policy mới $[1-\delta;\delta]$ nay là một quả bóng lăn theo $p=1-\delta$. Nhìn mục tiêu đã cắt đứng yên trong khi KL cứ lớn dần. Ở bước cuối, tự tay đẩy quả bóng, rồi đổi $\varepsilon$.
+pg-group-statistics | pg3duel | PG3.4 | Hai vector $[-11/9;\,-8/9;\,19/9]$ và $[-2/9;\,0;\,2/9]$ vừa tính được dựng lại từ ba trận đấu tay đôi. Theo dõi riêng hành động giữa qua từng trận. Rồi đổi sang chỉ trừ trung bình và so độ dài của ba trận.

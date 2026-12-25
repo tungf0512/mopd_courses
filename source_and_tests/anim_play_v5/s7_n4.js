@@ -1,0 +1,12 @@
+ANIM_PLAY.sf2masks = {pick: ['8, 5 và 4 token', '7, 4 và 4 token', '7, 5 và 4 token'], right: 2, show: {c: '8'}, slide: {c: [1, 8, 1]},
+  hunt: [{ask: 'Cắt ngắn dần. Tìm độ dài lớn nhất khiến hai cách chấm sau cho cùng một số token.', ok: (v, t) => v.c === '5' && t >= 2.99, say: 'Ở 5 token, kết quả công cụ vừa bị cắt mất, nên “phần hoàn thành” và “chỉ trợ lý” trùng nhau. Chúng chỉ khác nhau khi có công cụ chen vào.', win: {v: {c: '5'}, t: 4}}]};
+ANIM_PLAY.mt1volume = {pick: ['Giảm, vì tổng bớt một số', 'Giữ nguyên, vì mô hình y cũ', 'Tăng, vì vừa bớt một câu dễ'], right: 2, show: {m: '0'}, slide: {l: [.1, .9, .1]},
+  hunt: [{ask: 'Không huấn luyện gì cả, hãy làm loss trung bình của mẫu y khoa thấp nhất có thể. Cần bỏ token nào?', ok: (v, t) => v.m === '2' && t >= 2.99, say: 'Bỏ câu khó nhất thì loss tụt còn 0,367, dù mô hình không giỏi lên chút nào. Hai mặt nạ khác nhau thì hai loss không so được.', win: {v: {m: '2'}, t: 3}}]};
+ANIM_PLAY.r6funnel = {pick: ['Mỗi người về một chỗ riêng', 'Cả hai về cùng một đáp án', 'Gặp nhau ở giữa hai lời đoán'], right: 1, slide: {g: [.1, .9, .1]}};
+ANIM_PLAY.r7trace = {pick: ['Bên đợi, vì nó thấy cả ván', 'Bên gửi ngay, vì sửa nhiều lần', 'Hai bên bằng đúng nhau'], right: 2, slide: {l: [0, 1, .1]},
+  hunt: [{ask: 'Tìm $\\lambda$ để mỗi lần ghé chỉ nhận bất ngờ của đúng bước nó vừa đi.', ok: (v, t) => +v.l === 0 && t >= 3.99, say: 'λ bằng 0 thì dấu vết tắt ngay, không còn gì được gửi về quá khứ. Đó chính là TD một bước.', win: {v: {l: '0'}, t: 4}}]};
+ANIM_PLAY.r8doors = {pick: ['Có, cứ chờ đủ lâu là lại gặp', 'Không, tới một lúc sẽ thôi hẳn', 'Không ghé được, kể cả ván đầu'], right: v => +v.p > .5 ? 1 : 0, slide: {p: [.2, 1.2, .1]},
+  hunt: [{ask: 'Cho $\\varepsilon$ giảm chậm lại. Tìm $p$ lớn nhất mà số lần ghé cộng dồn vẫn không có trần.', ok: (v, t) => Math.abs(v.p - .5) < 1e-9 && t >= 4.99, say: 'Ngưỡng là p = 0,5. Nhánh cần hai lần khám phá nên xác suất theo bình phương của ε, và tổng của 1/t vừa đủ để lớn mãi.', win: {v: {p: '0.5'}, t: 5}}]};
+ANIM_PLAY.r9cloth = {pick: ['Vẫn đứng yên ở 2,7', 'Đã dời lên cao hơn 2,7', 'Đã tụt xuống dưới 2,7'], right: v => v.m === 'net' ? 1 : 0};
+ANIM_PLAY.r13climb = {pick: ['Vẫn đúng 0,1', 'Hẹp lại, vì đường vòng có leo dốc', 'Rộng ra, vì đường ngắn lợi hơn'], right: v => +v.e ? 2 : 0, slide: {e: [0, 1, .1]}};
+ANIM_PLAY.r15dyna = {pick: ['0 bước', '4 bước, mỗi ô một bước', '20 bước, tức thêm bốn ván'], right: v => v.m === 'that' ? 2 : 0};

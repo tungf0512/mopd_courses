@@ -1,0 +1,9 @@
+# bài | hoạt cảnh | mục đặt vào cuối | câu dẫn riêng cho bài
+sd-sequences | sd1limit | SD1.4 | Đây là 100 câu của thế giới $A$ và EOS. Theo dõi nhóm câu rỗng trước và sau khi bỏ những câu bị cắt. Rồi nới giới hạn: tới mấy token thì con số $0{,}625$ tụt về gần $0{,}4$?
+sd-categorical | sd2rare | SD2.7 | Gieo 100 câu cùng lúc rồi xếp chúng theo số lần gặp token hiếm. Trung bình đúng một lần, vậy nhóm không gặp lần nào đông cỡ nào? Sau đó đổi sang cả cái đuôi $0{,}5\%$ và rút ngắn câu lại.
+sd-transforms | sd3dome | SD3.2 | Bạn vừa chứng minh rằng tăng $\tau$ không bao giờ làm entropy giảm. Giờ nhìn phân phối di chuyển khi $\tau$ hạ xuống rồi tăng lên. Cấm token C rồi thử lại: entropy cao nhất còn đạt được là bao nhiêu?
+sd-constraints | sd5bridge | SD5.5 | Đây là 100 câu ở ví dụ hai nhánh. Đếm số câu của nhánh B về tới đích theo từng cách làm, rồi chỉnh khả năng hợp lệ của B. Khi nào cấm từng bước và điều kiện hóa cả câu mới cho cùng kết quả?
+sd-decisions | sd6mbr | SD6.5 | Mỗi phần điểm có bề rộng là xác suất $q(r)$ và độ cao là lợi ích $u(a,r)$, nên gộp lại chính là lợi ích kỳ vọng. Hạ độ giống nhau của B và C xuống từ từ, đoán xem lúc nào A vượt lên.
+sd-protocol | sd8weight | SD8.3 | Trọng số giỏi lắm cũng chỉ phóng to những mẫu đang có. Nhìn phần sàn mà $\pi$ dành cho C khi $q$ là top-2. Rồi chừa cho C đúng $1\%$ và đọc xem mỗi mẫu C phải nặng bao nhiêu.
+lm-likelihood-eval | lm2tiles | LM2.6 | Bạn vừa tính $2$ và $32$ gộp thành $8$ bằng bit. Đếm số khả năng cũng ra đúng như vậy: xếp lại $64$ khả năng cho hai token đều nhau. Rồi cho bài dễ dài gấp ba và xem con số chung đổi ra sao.
+sft-objective | sf1slope | SF1.4 | Đây là ví dụ $z=wu$ vừa tính. Loss của câu hỏi bằng 0 ở mọi nơi, còn loss của câu trả lời thì có dốc theo $u$. Xem $u$ đi từ $1$ lên $1{,}2689$, rồi thử những giá trị $w$ khác.

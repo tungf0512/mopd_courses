@@ -316,7 +316,7 @@ moe-load-balance | capacity | Kéo hệ số sức chứa lên. Token rơi ít �
 moe-cost | wakeup | Hai con số bên phải đi ngược chiều nhau khi batch lớn dần.
 moe-rl-replay | replay | So đường của trainer khi tự chọn và khi đọc danh sách.
 df-transport | flowmap | Theo hạt cam và nhìn chiều cao đường xanh đổi khi các hạt bị ép lại.
-df-ddpm | ddpmpost,spacing | Hai gợi ý kéo về hai chỗ. Đường gộp hẹp hơn cả hai.
+df-ddpm | ddpmpost,denoise | Hai gợi ý kéo về hai chỗ. Đường gộp hẹp hơn cả hai.
 df-score | tweedie | Mũi tên khử nhiễu dài ngắn theo độ dốc. Thử σ = 2 để thấy nó co về giữa.
 df-sde-ode | odesde | Cùng điểm đầu. Đổi bộ lấy mẫu rồi đếm số kết quả khác nhau.
 df-flow-matching | avgvel | Dừng ở bước 3: mũi tên cam không trùng với đường nào trong dữ liệu.

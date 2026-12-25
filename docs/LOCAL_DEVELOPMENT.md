@@ -255,7 +255,7 @@ Stage cuối cùng là `ux_v5.py`: địa chỉ từng bài, menu gập, tìm ki
 `source_and_tests/space_v5.js` là bộ máy 3D, viết trên three.js 0.188.0 (giấy phép MIT, bản đóng gói và giấy phép ở `source_and_tests/vendor/`). Các cảnh nằm trong `source_and_tests/anim_space_v5/`. Trang nhẹ chỉ tải `latest/v5/three.js` khi người học mở tới cảnh 3D đầu tiên.
 
 ```bash
-# Chạy mọi bước, mọi lựa chọn, kéo mọi núm của cả 128 cảnh.
+# Chạy mọi bước, mọi lựa chọn, kéo mọi núm của cả 242 cảnh.
 .venv/bin/python source_and_tests/space_tool.py check
 ```
 

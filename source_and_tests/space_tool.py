@@ -2,6 +2,8 @@
 
     python source_and_tests/space_tool.py check [scene ...]          # every option, step and grip, a few seconds
     python source_and_tests/space_tool.py sheet out.png scene ...    # first, middle and last step of each scene, one row each
+    python source_and_tests/space_tool.py flat [scene ...]           # the flat picture of a scene: every option and step
+    python source_and_tests/space_tool.py sheet out.png scene ... --flat   # photographs of the flat picture
 
 `--night` uses the dark theme, `--turn 40` looks from 40 degrees further round, `--set k=v` picks an option.
 The page comes from build/trial.html when it exists, otherwise from the published single file.
@@ -68,22 +70,66 @@ SHEET = r"""async ([names, turn, set]) => {
 }"""
 
 
+FLAT = r"""only => {
+  const failures = new Set(), bad = /NaN|undefined|Infinity|\[object/, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'anim-stage'); svg.setAttribute('viewBox', `0 0 ${ANIM_V5.W} ${ANIM_V5.H}`); svg.style.cssText = 'width:400px;height:260px;position:absolute;left:0;top:0'; document.body.append(svg);
+  const math = s => { let err = ''; String(s).replace(/\$([^$]+)\$/g, (_, m) => { try { katex.renderToString(m, {throwOnError: true}); } catch (e) { err = m; } }); return String(s).split('$').length % 2 === 0 ? 'unbalanced $' : err; };
+  for (const name of only) {
+    const spec = ANIM_V5.scenes[name], fail = t => failures.add(`${name}: ${t}`);
+    if (!spec) { fail('no such scene'); continue; }
+    try {
+      for (const k of ['t', 'q', 'a', 'ctl', 'make']) if (spec[k] === undefined) fail('missing ' + k);
+      if (math(spec.q)) fail('KaTeX in q: ' + math(spec.q));
+      if (!ANIM_PLAY[name] || !ANIM_PLAY[name].pick) fail('no ANIM_PLAY entry with pick: the reader has nothing to guess');
+      const all = spec.ctl.reduce((l, c) => l.flatMap(v => c[2].map(o => ({...v, [c[0]]: o[0]}))), [{}]);
+      for (const v of all) {
+        const film = spec.make({...v}), where = JSON.stringify(v), a = typeof spec.a === 'function' ? spec.a(v) : spec.a;
+        if (film.caps.length < 3 || film.caps.length > 10) fail(`${where}: ${film.caps.length} steps, want 3–10`);
+        for (const c of [...film.caps, a]) { if (!c || bad.test(c)) fail(`${where}: bad sentence: ${c}`); const m = math(c); if (m) fail(`${where}: KaTeX ${m}`); }
+        for (let k = 0; k < film.caps.length; k++) for (const u of [0, .5, 1]) {
+          const html = animV5Frame(film, k, u); if (bad.test(html)) fail(`${where} step ${k}: bad value in the drawing`); if (u !== 1) continue;
+          svg.innerHTML = html; const box = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && +getComputedStyle(t).opacity * +(t.getAttribute('opacity') ?? 1) > .3).map(t => [t.textContent, t.getBBox()]);
+          for (const [t, b] of box) { if (/\$/.test(t)) fail(`${where}: "$" in picture text “${t}”`); if (b.x < -1 || b.y < -1 || b.x + b.width > ANIM_V5.W + 1 || b.y + b.height > ANIM_V5.H + 1) fail(`${where} step ${k}: clipped “${t}”`); }
+          for (let i = 0; i < box.length; i++) for (let j = 0; j < i; j++) { const p = box[i][1], q = box[j][1], w = Math.min(p.x + p.width, q.x + q.width) - Math.max(p.x, q.x), h = Math.min(p.y + p.height, q.y + q.height) - Math.max(p.y, q.y); if (w > 3 && h > 5) fail(`${where} step ${k}: text overlap “${box[j][0]}” / “${box[i][0]}”`); }
+        }
+      }
+    } catch (err) { fail(err.stack.split('\n').slice(0, 3).join(' ')); }
+  }
+  svg.remove(); return [...failures];
+}"""
+
+FLAT_SHEET = r"""([names, set]) => {
+  const host = document.createElement('div'); host.id = 'flat-sheet'; host.style.cssText = 'position:absolute;left:0;top:0;z-index:99999;width:1236px;display:grid;grid-template-columns:repeat(3,412px);background:var(--surface-2);color:var(--text);font:13px sans-serif';
+  for (const n of names) {
+    const spec = ANIM_V5.scenes[n], v = {...animV5Values(spec), ...set}, film = spec.make({...v}), top = film.caps.length - 1;
+    for (const k of [0, Math.max(1, Math.round(top / 2)), top]) host.insertAdjacentHTML('beforeend', `<div style="padding:4px 6px 8px"><div>${n} · bước ${k}</div><div class="anim" style="margin:0;padding:0;border:0;background:none"><svg class="anim-stage" viewBox="0 0 ${ANIM_V5.W} ${ANIM_V5.H}" style="width:400px;height:260px;display:block;margin:0">${animV5Frame(film, k, 1)}</svg></div></div>`);
+  }
+  document.body.append(host); scrollTo(0, 0);
+}"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['check', 'sheet'])
+    parser.add_argument('command', choices=['check', 'sheet', 'flat'])
     parser.add_argument('names', nargs='*')
     parser.add_argument('--night', action='store_true')
     parser.add_argument('--turn', type=int, default=0)
     parser.add_argument('--set', action='append', default=[])
+    parser.add_argument('--flat', action='store_true')
     args = parser.parse_intermixed_args()
     from playwright.sync_api import sync_playwright
     with sync_playwright() as play:
         browser, page = open_page(play)
         page.evaluate('t => { document.documentElement.dataset.theme = t; }', 'night' if args.night else 'day')
         names = args.names[1:] if args.command == 'sheet' else args.names
-        known = page.evaluate('Object.keys(SPACE)')
-        failures = [f'{name}: not defined in anim_space_v5' for name in names if name not in known]
-        if args.command == 'check':
+        known = page.evaluate('Object.keys(ANIM_V5.scenes)' if args.flat or args.command == 'flat' else 'Object.keys(SPACE)')
+        failures = [f'{name}: not defined' + ('' if args.flat or args.command == 'flat' else ' in anim_space_v5') for name in names if name not in known]
+        if args.command == 'flat':
+            failures = page.evaluate(FLAT, names or known)
+        elif args.flat:
+            page.evaluate(FLAT_SHEET, [[n for n in names if n in known], dict(s.split('=', 1) for s in args.set)])
+            page.locator('#flat-sheet').screenshot(path=args.names[0])
+        elif args.command == 'check':
             failures += page.evaluate(CHECK, names)
         else:
             data = page.evaluate(SHEET, [[n for n in names if n in known], args.turn, dict(s.split('=', 1) for s in args.set)])

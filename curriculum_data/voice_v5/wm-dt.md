@@ -73,7 +73,7 @@ Vậy trước khi đặt mục tiêu, nên xem dữ liệu từng đạt nhữn
 
 [[9 anim]]
 % scene=rtg id=anim-wm-dt-1
-.lens Đổi tổng thưởng mong muốn và xem nó đi vào chuỗi như một câu lệnh cho mô hình.
+.lens Xem tổng thưởng mong muốn đi vào chuỗi như một câu lệnh cho mô hình, rồi nhỏ dần sau mỗi phần thưởng nhận được. Ở bản 3D, bạn kéo thử mục tiêu lên cao hơn mức dữ liệu từng đạt.
 [[/]]
 
 [[10 conceptlab]]

@@ -37,7 +37,7 @@ và nó chỉ bằng $0$ khi $q=p$. Đây là đẳng thức ở F2, đọc lạ
 
 [[4 anim]]
 % scene=codelen id=anim-it-logloss-1
-.lens Dựng cây mã theo phân phối sai, rồi đem mã hóa dữ liệu thật. Độ dài trung bình ấy chính là cross-entropy.
+.lens Hình dung cây mã được dựng theo một phân phối sai, rồi đem mã hóa dữ liệu thật: độ dài trung bình khi ấy chính là cross-entropy. Ở bản 3D, bạn kéo núm ở gốc cây để đổi dữ liệu thật trong khi cây đứng yên, và đọc phần bit trả thừa.
 [[/]]
 
 [[5 conceptlab]]

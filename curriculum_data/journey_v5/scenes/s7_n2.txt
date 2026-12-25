@@ -1,0 +1,8 @@
+bp-autograd | bp3bucket | BP3.8 | Hai vòng huấn luyện xuất phát cùng chỗ, chỉ khác một dòng xóa gradient. Theo dõi số nằm trong .grad ở mỗi bước, rồi kéo learning rate để xem khi nào lỗi giấu được mình và khi nào nó lộ ra ngay.
+tk-unigram | tk3em | TK3.2 | Các số đếm $81/121$ và $40/121$ vừa tính được đem đi học lại $q$. Hãy nhìn mảnh "ab" qua từng vòng, rồi đổi kho chữ: vẫn điểm xuất phát ấy mà mảnh "ab" có thể thắng hẳn hoặc biến mất.
+at-operator | at1hull | AT1.4 | Bắt đầu từ đúng hàng có đầu ra $1{,}5$, rồi thêm dần key. Để ý vùng nằm giữa các value lớn lên thế nào, và đầu ra bám trong đó ra sao. Bước cuối cho thấy thứ gì đưa được nó ra ngoài.
+at-streaming | at3tile | AT3.7 | Con số 128 MiB và 8 MiB vừa tính nằm ở đây. Theo khối đang tính đi qua cả bảng, so phần đang giữ với cả bảng. Sau đó cắt thêm theo key để thấy lúc nào mới cần bộ ba $(m,l,u)$.
+tf-attention-backward | tf2tray | TF2.3 | Công thức trừ trung bình có một hình rất dễ nhớ: trọng số là sức nặng, trung bình là chỗ kê. Đoán xem key nào nhận gradient lớn nhất, rồi thử hai trường hợp value giống nhau và chỉ còn một key.
+kv-lifecycle | kv1loop | KV1.2 | Nhật ký prompt 3 token ở trên, giờ chạy thành hình. Nhìn hai bộ đếm mỗi khi một token được chọn và mỗi khi nó đi qua bốn lớp. Đổi token đầu tiên thành EOS xem sổ ghi khác đi chỗ nào.
+kv-layout | kv2beam | KV2.5 | Danh sách cha vẫn là $[2,0,2]$. Mỗi màu là lịch sử của một nhánh cũ. So màu của câu với màu của cache ở từng lớp, rồi đổi cách sắp để xem sửa một lớp thôi thì đã đủ chưa.
+kv-validity | kv3ring | KV3.6 | Đây là ví dụ cửa sổ 4 ô với ba token nháp ở vị trí 6, 7, 8. Theo dõi key 3, 4, 5 khi đoạn nháp được ghi rồi bị từ chối, sau đó đổi số token nháp và số ô của vòng.

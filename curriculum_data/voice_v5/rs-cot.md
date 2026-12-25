@@ -32,7 +32,7 @@ Trên giấy, bạn làm ngược lại: cộng từ hàng đơn vị, viết t�
 
 [[5 anim]]
 % scene=rs1pad id=anim-rs-cot-1
-.lens Mỗi cột là một lần chạy qua mạng. Nhìn token nháp chuyển kết quả của cột trước sang cột sau, rồi thử mạng 10 lớp để thấy khi nào không cần nháp.
+.lens Mạng chạy nhiều lần nối tiếp nhau. Nhìn token nháp chuyển kết quả của lần chạy trước sang lần chạy sau, rồi thử mạng 10 lớp để thấy khi nào không cần nháp.
 [[/]]
 
 ## RS1.2 | Số lớp có hạn, số bước nối tiếp cũng vậy

@@ -30,7 +30,7 @@ Notebook này rất đáng chạy thử, và kết quả của nó cũng rất d
 
 [[4 anim]]
 % scene=tokshare id=anim-kd-mopd-one-gpu-1
-.lens Lần đầu, bạn đếm số chấm của mỗi màu. Lần sau, bạn cộng chiều dài các thanh. Hai cách đếm cho hai câu trả lời khác nhau.
+.lens Lần đầu, bạn đếm số đề của mỗi teacher. Lần sau, bạn cộng số token. Hai cách đếm cho hai câu trả lời khác nhau.
 [[/]]
 
 ## KD10.2 | Ba mảnh ghép bên trong
@@ -79,7 +79,7 @@ Biên ấy mới chỉ tính chuyện đổi bộ đề. Huấn luyện lại c�
 
 [[19 anim]]
 % scene=mixture id=anim-kd-mopd-one-gpu-2
-.lens Vẫn là chuyện câu dài câu ngắn. Đổi tỉ lệ câu toán và tìm mức làm hai thanh token bằng nhau.
+.lens Vẫn là chuyện câu dài câu ngắn. Đổi tỉ lệ câu toán và tìm mức làm hai phần token bằng nhau.
 [[/]]
 
 ## KD10.5 | Vậy thí nghiệm nhỏ có ích gì?

@@ -78,7 +78,7 @@ Token đầu và token cuối bị che. Tổng còn lại là $Z=0{,}30+0{,}20=0
 
 [[6 anim]]
 % scene=tc1mask id=anim-tc-schema-1
-.lens Để ý hai thanh xanh ở giữa. Đổi cách lấy lời gọi hợp lệ rồi xem công cụ nào vượt lên, và mỗi cách tốn mấy lần viết.
+.lens Để ý hai công cụ `get_weather` và `get_forecast`. Đổi cách lấy lời gọi hợp lệ rồi xem công cụ nào vượt lên, và mỗi cách tốn mấy lần viết.
 [[/]]
 
 Bạn có thể nghĩ: vậy là ta đang lấy mẫu từ mô hình gốc, chỉ bỏ các lời gọi hỏng. Nghĩ thế rất tự nhiên, vì ở riêng bước này phép chia lại đúng là xác suất có điều kiện. Nhưng "token này được phép" khác với "cả lời gọi viết xong hợp lệ".

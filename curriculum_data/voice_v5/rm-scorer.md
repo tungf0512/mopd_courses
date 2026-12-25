@@ -46,7 +46,7 @@ Vì vậy head cứ để điểm tự do trên cả trục số, còn sigmoid c
 
 [[7 anim]]
 % scene=btpair id=anim-rm-scorer-1
-.lens Cộng cùng một số vào cả ba câu và nhìn các xác suất: chúng đứng yên. Chỉ hiệu điểm mới có ý nghĩa.
+.lens Xác suất thắng chỉ nhìn hiệu điểm. Cộng cùng một số vào cả ba câu thì không xác suất nào đổi; ở bản 3D bạn tự kéo thử được điều đó.
 [[/]]
 
 [[8 conceptlab]]

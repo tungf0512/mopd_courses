@@ -84,6 +84,27 @@ def playgrounds():
     return output
 
 
+def scenes():
+    """`lesson | scene | heading number | lens`: a scene of its own at the end of that section, beside the shared ones."""
+    from enrichment_v5 import animation_assignments, scene_names
+    output, known, first = {}, scene_names(), animation_assignments()
+    for path in sorted((DATA_DIR / 'scenes').glob('*.txt')):
+        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+            if not line.strip() or line.startswith('#'):
+                continue
+            parts = [part.strip() for part in line.split(' | ')]
+            if len(parts) != 4 or not all(parts):
+                raise ValueError(f'{path.name}:{number}: need "lesson | scene | heading | lens"')
+            lesson, scene, heading, lens = parts
+            if scene not in known:
+                raise ValueError(f'{path.name}:{number}: unknown scene {scene}')
+            uses = output.setdefault(lesson, [])
+            if any(use['scene'] == scene for use in [*uses, *first.get(lesson, [])]):
+                raise ValueError(f'{path.name}:{number}: {scene} is already in {lesson}')
+            uses.append({'t': 'anim', 'id': f'anim-{lesson}-s{len(uses) + 1}', 'scene': scene, 'at': heading, 'lens': inline(lens)})
+    return output
+
+
 def bridges():
     lessons, chapters = {}, {}
     for path in sorted((DATA_DIR / 'bridges').glob('*.json')):
@@ -112,7 +133,7 @@ def journey_html(html):
     if MARKER in html:
         return html
     lessons, chapters = bridges()
-    data = json.dumps({'plays': playgrounds(), 'bridges': lessons, 'chapters': chapters},
+    data = json.dumps({'scenes': scenes(), 'plays': playgrounds(), 'bridges': lessons, 'chapters': chapters},
                       ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     code = ['const MENU_ORDER_V5 = ' + json.dumps(order(), ensure_ascii=False, separators=(',', ':')) + ';',
             'const MENU_PARTS_V5 = ' + json.dumps(order(parts=True), ensure_ascii=False, separators=(',', ':')) + ';', (SOURCE_DIR / 'menu_v5.js').read_text(encoding='utf-8')]

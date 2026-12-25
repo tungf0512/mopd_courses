@@ -1,6 +1,16 @@
 /* The thread between lessons: where we come from, what today adds, where it goes. */
 {
   const lookup = new Map(LESSONS.map(l => [l.id, l]));
+  // A scene of the lesson's own closes the section that taught its idea; the playground of that section comes after it.
+  for (const [id, uses] of Object.entries(JOURNEY_V5.scenes)) {
+    const lesson = lookup.get(id); if (!lesson) throw new Error('Scene without a lesson: ' + id);
+    for (const use of uses) {
+      const head = lesson.blocks.findIndex(b => b.t === 'h3' && b.idx === use.at);
+      if (head < 0) throw new Error(`Scene ${use.scene}: no section ${use.at} in ${id}`);
+      let end = head + 1; while (end < lesson.blocks.length && !['h3', 'summary', 'quiz', 'reflist', 'play'].includes(lesson.blocks[end].t)) end++;
+      lesson.blocks.splice(end, 0, use);
+    }
+  }
   for (const [id, uses] of Object.entries(JOURNEY_V5.plays)) {
     const lesson = lookup.get(id); if (!lesson) throw new Error('Playground without a lesson: ' + id);
     for (const use of uses) {

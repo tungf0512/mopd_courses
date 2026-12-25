@@ -30,7 +30,7 @@ Bài này tính tay ba mảnh: Dueling, Prioritized Replay và $n$-step, rồi g
 
 [[4 anim]]
 % scene=dueling id=anim-rl-dqn-family-1
-.lens Ta chỉ thử một hành động, nhưng hãy nhìn hai cột bên phải: chúng cũng tăng dù chưa ai thử. Đổi sang "$Q$ riêng từng hành động" để thấy khác biệt.
+.lens Ta chỉ thử một hành động, nhưng hãy nhìn hai hành động còn lại: giá trị của chúng cũng tăng dù chưa ai thử. Đổi sang "$Q$ riêng từng hành động" để thấy khác biệt.
 [[/]]
 
 ## R20.2 | Dueling: tách "chỗ này tốt" khỏi "nút này tốt"

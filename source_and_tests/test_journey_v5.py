@@ -8,7 +8,7 @@ import pytest
 from course_paths import REPO_ROOT
 from enrichment_v5 import scene_names
 from journey_tool import CHECK, text
-from journey_v5 import bridges, names, order, playgrounds
+from journey_v5 import bridges, names, order, playgrounds, scenes
 
 BASE = [p.stem for p in (REPO_ROOT / 'curriculum_data/voice_v5').glob('*.md')]
 
@@ -72,6 +72,21 @@ def test_foundations_come_first(page):
     path = ['foundations', 'b-linalg', 'b-calculus', 'g1-prob', 'g1-optim', 'n-dl', 'b-token', 'g1-attn', 'g1-block', 'g1-sampling',
             'lm-corpus', 'b-sft', 'rl-basics', 'hf-data', 'dpo-objective', 'grpo', 'opd', 'mopd', 'vr-foundations', 'ag-pomdp', 'g7-diffusion', 'summary']
     assert path == sorted(path, key=at.get)
+
+
+def test_scenes_of_their_own_close_the_section_they_belong_to(page):
+    """Each line of journey_v5/scenes puts one scene at the end of its section, with its own lead-in, and every such scene has a guess."""
+    uses = scenes()
+    assert sum(map(len, uses.values())) >= 60 and text([]) == []
+    wrong = page.evaluate("""uses => { const bad = [];
+      for (const [id, list] of Object.entries(uses)) { const l = LESSONS.find(x => x.id === id), b = l ? l.blocks : [];
+        for (const u of list) { const i = b.findIndex(x => x.t === 'anim' && x.id === u.id), next = b[i + 1], head = b.slice(0, i).reverse().find(x => x.t === 'h3');
+          if (i < 0 || !b[i].lens || b.filter(x => x.t === 'anim' && x.scene === u.scene).length !== 1) { bad.push(`${id}: ${u.scene} is not there once, with a lens`); continue; }
+          if (!head || head.idx !== u.at) bad.push(`${id}: ${u.scene} sits under ${head && head.idx}, not ${u.at}`);
+          if (next && !['h3', 'summary', 'quiz', 'reflist', 'play', 'anim'].includes(next.t)) bad.push(`${id}: ${u.scene} is not at the end of its section`);
+          if (!ANIM_PLAY[u.scene] || !ANIM_PLAY[u.scene].pick) bad.push(`${id}: ${u.scene} has nothing to guess`); } }
+      return bad; }""", uses)
+    assert wrong == []
 
 
 def test_playgrounds_can_be_won_and_never_break(page):

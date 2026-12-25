@@ -30,7 +30,7 @@ READ = """() => { const index = buildSearch(), text = v => JSON.stringify(v);
       head: {...l, blocks: l.blocks && [...l.blocks.filter(b => b.t === 'h3').map(b => ({t: 'h3', idx: b.idx, x: b.x})),
         ...(l.blocks.some(b => b.t === 'quiz') ? [{t: 'quiz', qs: quizItems(l.id).map(q => ({k: quizKey(q), sec: q.sec || ''}))}] : [])],
         times: l.blocks && lessonTimes(l)}, whole: !!(l.hero || l.glossary)})),
-    glossary: text(GLOSSARY), journey: text({...JOURNEY_V5, plays: undefined}),
+    glossary: text(GLOSSARY), journey: text({...JOURNEY_V5, plays: undefined, scenes: undefined}),
     search: Object.fromEntries(index.lessons.map(x => [x.l.id, x.secs.map(s => s.body)]))}; }"""
 
 

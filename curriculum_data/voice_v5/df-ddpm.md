@@ -92,7 +92,8 @@ Vế trái chia cho $\sqrt{\bar\alpha}$, nên khi ảnh gốc đã rất mờ, s
 Đọc từ trên xuống, bạn thấy cột $\epsilon$ nổ tung. Ở vùng gần như toàn nhiễu, đoán $\epsilon$ quá dễ, chỉ cần chép lại đầu vào, nhưng làm vậy chẳng cho biết gì về ảnh. Bước đầu tiên lúc sinh lại nằm đúng ở vùng này. Nếu định đi ít bước thì bước ấy phải rất dài, nên [Progressive Distillation](https://arxiv.org/abs/2202.00512) đề xuất đoán $v$. Đoán thẳng $x_0$ thì gặp rắc rối đối xứng ở vùng ít nhiễu: muốn suy ra $\epsilon$ phải chia cho $\sqrt{1-\bar\alpha}$, lúc ấy gần bằng 0.
 
 [[19 anim]]
-% scene=spacing id=anim-df-ddpm-2
+% scene=denoise id=anim-df-ddpm-2
+.lens Bạn vừa tính tay một bước đi ngược. Đây là cả chuỗi: 46 điểm nhiễu lần lượt về hai cụm dữ liệu. Thử gộp tất cả thành một bước lớn và xem các điểm dừng ở đâu.
 [[/]]
 
 ## DF2.5 | Loss đơn giản đã bỏ đi thứ gì?

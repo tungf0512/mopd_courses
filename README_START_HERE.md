@@ -6,7 +6,15 @@ Cần một tệp duy nhất để mang đi? Lấy `latest/mopd-course-v5-mot-te
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **hoạt cảnh 3D, cầm và xoay được**.
+Mới nhất: **bài nào cũng có cảnh 3D, và 68 bài có thêm cảnh của riêng mình**.
+
+- Trước đây 64 bài chỉ có hình phẳng. 46 hoạt cảnh phẳng của các bài ấy giờ có bản 3D, nên cả 365 bài đều có ít nhất một cảnh xoay và kéo được. Tổng cộng 242 trong 252 hoạt cảnh đã ở trong không gian ba chiều.
+- 68 bài trước đây chỉ có một cảnh dùng chung với nhiều bài khác. Mỗi bài có thêm một cảnh mới về đúng ý khó hình dung nhất của bài, đặt ngay cuối mục vừa giảng ý đó, dùng lại con số của ví dụ tính tay trong bài.
+- Vài cảnh để thử: khoảng tin cậy rơi xuống từ ngọn đồi kết quả (MC1), máng loss có vô số đáy được ridge uốn thành cái bát (LA2), cổng thăm dò khép dần qua từng ván (R8), bập bênh của tín hiệu teacher bị chặn (KC2).
+
+[Cách đặt một cảnh riêng vào bài](docs/SPACE_V5.md#cảnh-riêng-của-một-bài)
+
+Trước đó: **hoạt cảnh 3D, cầm và xoay được**.
 
 - 128 trong 184 hoạt cảnh được dựng lại trong không gian ba chiều, và chúng có mặt ở 301 bài. Chiều thứ ba luôn mang một nghĩa: loss cao hay thấp, thời gian, lớp của mô hình, hoặc một tham số thứ hai mà hình phẳng phải bắt bạn bấm chọn từng giá trị.
 - Kéo nền để xoay. Kéo các quả bóng có quầng sáng để đổi một đại lượng thật, rồi xem con số và lời dẫn tính lại. Chạm vào từng vật để biết nó là gì.

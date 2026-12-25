@@ -30,7 +30,7 @@ Jiaqi Wang mở đầu bài [hướng dẫn đọc trajectory](https://kokolerk.
 
 [[4 anim]]
 % scene=loopfind id=anim-ag-trajectory-audit-1
-.lens Che cột lệnh lại và chỉ đọc cột kết quả. Bạn có thấy vòng lặp nhanh hơn không?
+.lens Bỏ qua câu lệnh, chỉ đọc kết quả của từng lượt. Bạn có thấy vòng lặp nhanh hơn không?
 [[/]]
 
 ## AG9.2 | Hai tầng: metric chọn, người đọc

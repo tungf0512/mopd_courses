@@ -37,7 +37,7 @@ Còn trung bình của hai trung bình là $(2+6)/2=4$. Một bên coi mọi tok
 
 [[4 anim]]
 % scene=lrsched id=anim-opt-training-step-1
-.lens Theo dõi learning rate thay đổi qua từng bước, và để ý chỗ gradient của các máy được cộng lại trước khi cập nhật.
+.lens Theo dõi learning rate thay đổi qua từng bước, và sai số dừng lại ở đâu với mỗi lịch. Phần còn lại của một bước huấn luyện, tức phép cộng gradient giữa các máy, nằm ở hoạt cảnh thứ hai của bài.
 [[/]]
 
 [[5 conceptlab]]

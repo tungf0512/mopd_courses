@@ -105,7 +105,7 @@ Hoạt cảnh không tự chạy. Từ bản mới, người học chọn một 
 
 ## Số đếm
 
-367 mục điều hướng, 365 trang nội dung, 363 bài có quiz với 1.966 câu hỏi, 419 ví dụ Python nhúng, 148 bài code tự điền, 28 GPU scripts, 184 hoạt cảnh đặt vào 495 chỗ, 265 sân chơi đặt vào 389 chỗ, 379 khối thử tham số. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
+367 mục điều hướng, 365 trang nội dung, 363 bài có quiz với 1.966 câu hỏi, 419 ví dụ Python nhúng, 148 bài code tự điền, 28 GPU scripts, 252 hoạt cảnh đặt vào 563 chỗ, 265 sân chơi đặt vào 389 chỗ, 379 khối thử tham số. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
 
 ## Sửa ở đâu
 
@@ -113,7 +113,7 @@ Hoạt cảnh không tự chạy. Từ bản mới, người học chọn một 
 |---|---|
 | Nội dung và metadata bài mới | `curriculum_data/enrichment_v5/`: `lessons`, `agentic_rl`, `self_improvement`, `rl_extended`, `moe`, `diffusion_flow`, `field_notes`, mỗi tên một cặp `.md` và `.json` |
 | Mục đào sâu và câu quiz đi kèm | `expansions.md`, `expansion_quiz.json` trong cùng thư mục |
-| Bài nào dùng hoạt cảnh nào | `curriculum_data/enrichment_v5/animations.txt` |
+| Bài nào dùng hoạt cảnh nào | `curriculum_data/enrichment_v5/animations.txt`; cảnh riêng của từng bài ở `curriculum_data/journey_v5/scenes/*.txt` |
 | Hình của hoạt cảnh, quét tham số | `source_and_tests/animation_scenes_v5.js`, `.css` |
 | Bộ phát, dự đoán, thử thách | `source_and_tests/stage_v5.js`, `anim_play_v5/` |
 | Cách ghép vào trang | `source_and_tests/enrichment_v5.py` (chạy trước `voice_v5.py` và `journey_v5.py`) |

@@ -1,6 +1,6 @@
 # Hoạt cảnh trong không gian ba chiều
 
-Nhiều hoạt cảnh và một số sân chơi được dựng lại trong không gian 3D. Bản phẳng vẫn còn nguyên: cùng cảnh, cùng số bước, cùng câu hỏi đoán trước. Học viên đổi qua lại bằng nút "Xem phẳng" / "Xem 3D", và trang nhớ lựa chọn đó.
+242 trong 252 hoạt cảnh và 16 sân chơi được dựng trong không gian 3D, và bài nào cũng có ít nhất một cảnh như vậy. Bản phẳng vẫn còn nguyên: cùng cảnh, cùng số bước, cùng câu hỏi đoán trước. Học viên đổi qua lại bằng nút "Xem phẳng" / "Xem 3D", và trang nhớ lựa chọn đó.
 
 Trong một cảnh 3D, học viên có thể:
 
@@ -18,6 +18,7 @@ Trong một cảnh 3D, học viên có thể:
 | Núm kéo trên các cảnh phẳng | `source_and_tests/anim_play_v5/z_grab_*.js` |
 | Sân chơi 3D | cùng chỗ với sân chơi phẳng, trong `source_and_tests/playgrounds_v5/*.js` |
 | Thư viện three.js đã rút gọn | `source_and_tests/vendor/` |
+| Cảnh riêng của từng bài: đặt ở mục nào, câu dẫn gì | `curriculum_data/journey_v5/scenes/*.txt` |
 | Kiểm tra và chụp hình | `source_and_tests/space_tool.py` |
 | Test | `source_and_tests/test_space_v5.py` |
 
@@ -33,7 +34,19 @@ Trong một cảnh 3D, học viên có thể:
 .venv/bin/python source_and_tests/space_tool.py sheet build/xem.png ravine svd --night --turn 40
 ```
 
+```bash
+.venv/bin/python source_and_tests/space_tool.py flat ravine svd
+```
+
+```bash
+.venv/bin/python source_and_tests/space_tool.py sheet build/phang.png ravine svd --flat
+```
+
+`flat` kiểm bản phẳng của cảnh: mọi lựa chọn, mọi bước, chữ bị cắt hoặc đè nhau, lời dẫn, công thức, và cảnh có câu đoán trước hay chưa. `sheet --flat` chụp bản phẳng.
+
 Công cụ đọc các tệp cảnh đang có trên đĩa và mở chúng trong `build/trial.html`, nên sửa cảnh xong là kiểm được ngay. Sửa bộ máy (`space_v5.js`, `stage_v5.js`) thì phải dựng lại tệp thử trước. Xong việc nhớ xóa `build/trial.html`, vì một tệp thử cũ làm kết quả kiểm tra sai lệch.
+
+Mỗi lần chạy, công cụ mở một trình duyệt. Khi nhiều người (hoặc nhiều agent) chạy cùng lúc, tối đa năm trình duyệt được mở, các lượt khác xếp hàng. Thiếu giới hạn này, máy bị nghẽn và trang hết giờ tải.
 
 ## Thư viện
 
@@ -72,6 +85,25 @@ SPACE.ten = {
 
 Sân chơi 3D thay `draw` bằng `world(st, w)` và `view`. Hàm trong `drag` nhận `(st, p)` với `p` là tọa độ trong không gian. `dial` tạo con trượt ngay trên hình.
 
+## Cảnh riêng của một bài
+
+Một bài có thể dùng chung cảnh với bài khác (gán trong `curriculum_data/enrichment_v5/animations*.txt`) và có thêm cảnh của riêng nó. Cảnh riêng được gán bằng một dòng trong `curriculum_data/journey_v5/scenes/<gói>.txt`:
+
+```
+mã bài | cảnh | mục | câu dẫn
+```
+
+- Cảnh nằm ở **cuối mục** đó, trước sân chơi của mục nếu có. Chọn mục vừa giảng xong ý mà cảnh cho xem.
+- Câu dẫn 12–55 từ, viết riêng cho bài, đúng với cả bản phẳng lẫn bản 3D.
+- Một cảnh mới cần đủ bốn phần: bản phẳng `SCENE.ten` trong `anim_scenes_v5/<gói>.js`, phần đoán trước `ANIM_PLAY.ten` trong `anim_play_v5/<gói>.js`, bản 3D `SPACE.ten` trong `anim_space_v5/<gói>.js`, và dòng gán ở trên. Tên cảnh là mã bài viết thường cộng một từ ngắn, ví dụ `r8doors` cho bài R8.
+- Chọn ý khó hình dung nhất của bài mà cảnh dùng chung, sân chơi và khối thử tham số của bài chưa cho thấy. Dùng lại con số của ví dụ tính tay trong bài.
+
+```bash
+.venv/bin/python source_and_tests/journey_tool.py text s7_n1.txt
+```
+
+Lệnh này kiểm các dòng gán: bài và mục có thật, cảnh có thật và chưa có trong bài, câu dẫn đủ dài.
+
 ## Thế nào là một cảnh 3D tốt
 
 - **Chiều sâu phải có nghĩa.** Nó là thời gian, là một tham số thứ hai, là loss tính theo độ cao, là lớp của mô hình. Nếu chiều sâu chỉ để trang trí cho một biểu đồ cột thì để cảnh phẳng.
@@ -80,5 +112,7 @@ Sân chơi 3D thay `draw` bằng `world(st, w)` và `view`. Hàm trong `drag` nh
 - **Ít chữ.** Tối đa khoảng tám nhãn cùng lúc, cỡ từ 12. Chừa góc trên bên phải và góc trên bên trái cho các nút.
 - **Câu dẫn đúng ở cả hai bản.** Câu dẫn của bài và nhiệm vụ săn dùng chung cho cảnh phẳng và cảnh 3D. Gọi tên thứ cần nhìn ("đỉnh của toán", "phần lách"), đừng tả hình dạng hay vị trí chỉ có ở một bản ("đường nét đứt", "hai cột bên phải").
 - **Số tính từ công thức**, giống cảnh phẳng. Số tự đặt để minh họa thì ghi rõ là minh họa, ngay trong lời dẫn hoặc trong lời hiện ra khi chạm vào vật.
+
+Một điều cần biết khi xếp vật trong suốt: mặt chỉ có một ô (`sheet`, `skin` với `n: 1`) được xếp xa gần theo một góc của nó, không theo tâm. Nếu một tấm đứng trên một tấm nằm mà bị che mất, đổi góc bắt đầu của tấm đó.
 
 `check` tự chạy mọi bước, mọi lựa chọn, kéo từng núm tới nhiều vị trí và bấm từng vật. Nó báo khi có giá trị không phải số, chữ tràn khung, chữ đè nhau, nút không đổi gì. Máy quay lắc nhẹ lúc mới mở nên các nhãn cần cách nhau thêm một chút. Sau khi `check` báo OK vẫn phải mở ảnh ra xem.

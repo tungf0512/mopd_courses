@@ -1,0 +1,8 @@
+la-spaces | la1meet | LA1.6 | Hệ rộng ở mục trước cho $b$ nào cũng có nghiệm, mà là vô số nghiệm. Xem từng phương trình cắt bớt không gian ra sao, rồi đổi phương trình thứ hai: vẫn hai phương trình, nhưng tập nghiệm phình ra hoặc biến mất.
+la-projection | la2ridge | LA2.6 | Bạn vừa tính ra $(\tfrac12,\tfrac12)$ trên giấy. Giờ xem vì sao: trước khi có khoản phạt, thả bi ở đâu thì dừng ở đó. Theo dõi ba viên bi lúc $\lambda$ xuất hiện, rồi kéo $\lambda$ nhỏ dần.
+ca-curvature | ca2path | CA2.6 | Để ý hướng dốc xuống tại quả bóng. Lúc đầu nó còn một phần dọc theo con đường, nên bóng còn trượt. Tới $(\tfrac12,\tfrac12)$ thì dốc vẫn còn, chỉ là không hướng nào được phép đi dùng được nó.
+pb-density | pb3slice | PB3.2 | Đây là nhát cắt bạn vừa hình dung. Theo dõi diện tích lát cắt trước và sau khi chia cho $f_X(x)$, rồi dời chỗ cắt ra rìa đồi xem bề rộng của $Y$ có đổi không.
+it-continuous | it7halve | IT7.9 | Mỗi bước chia đôi mọi ô và đếm lại số bit. Để ý phần tăng thêm sau mỗi lần chia. Bước cuối đi ngược về ô rộng 1 để đọc ra $h$, và bạn sẽ thấy số âm từ đâu tới.
+it-sequences | it8echo | IT8.8 | Vẫn đồng xu tung một lần rồi chép lại mãi. So hai cách nhìn: đứng riêng ở một vị trí, và đi trọn một câu. Sau đó cho việc chép bớt chắc chắn, xem số câu có thể xảy ra tăng nhanh cỡ nào.
+opt-dynamics | op1wait | OP1.3 | Con số $r$ vừa tính được đổi ra số bước phải chờ. Hai hướng của khe núi dùng chung $\eta$ và $\beta$, nên hãy xem một $\beta$ giúp hướng này mà làm khổ hướng kia ra sao.
+bp-graph | bp1ckpt | BP1.8 | Mỗi thanh là một kết quả trung gian, dài bằng quãng thời gian nó phải nằm trong bộ nhớ. Đổi cách đặt mốc và tìm lúc có nhiều thanh cùng tồn tại nhất. Đó là con số $L/s+s$ vừa tính.

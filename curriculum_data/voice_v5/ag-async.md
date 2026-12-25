@@ -30,7 +30,7 @@ Bạn chạy tám rollout song song. Bảy cái xong trong 2 đến 7 phút. Cá
 
 [[4 anim]]
 % scene=tail id=anim-ag-async-1
-.lens Khoảng trống bên phải mỗi thanh là tiền thuê máy trả cho việc chờ.
+.lens Thời gian mỗi máy đứng chờ là tiền thuê máy trả mà không được việc gì. Đếm xem tám máy chờ tổng cộng bao nhiêu phút.
 [[/]]
 
 ## AG7.2 | Ai xong thì làm việc tiếp

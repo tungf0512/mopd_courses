@@ -30,7 +30,7 @@ Bây giờ làm một phép thử. Thay expert số 3 bằng một expert khác 
 
 [[4 anim]]
 % scene=routergrad id=anim-moe-router-gradient-1
-.lens Nhìn hai cột bên phải, là hai expert chưa chạy. Với mỗi cách chuẩn hóa, chúng nhận được tín hiệu gì?
+.lens Nhìn hai expert chưa chạy. Với mỗi cách chuẩn hóa, chúng nhận được tín hiệu gì?
 [[/]]
 
 ## MX2.2 | Top-k là hai bước bị gộp làm một
