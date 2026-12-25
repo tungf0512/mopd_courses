@@ -19,13 +19,13 @@ Nếu chỉ biết điểm khi cả trận đã xong, bạn khó biết pha bón
 - Tính GAE bằng một vòng lặp chạy ngược, rồi kiểm tra hai đầu mút $\lambda=0$ và $\lambda=1$.
 - Dùng đúng hai mask khi một buffer chứa nhiều ván: một cho bootstrap, một cho việc truyền tiếp.
 - Giải thích vì sao baseline sai không làm lệch gradient, mà bootstrap sai thì có thể.
-.pre R3 (policy gradient) và R7 (TD, bootstrap, hai mask).
-.next R4 dùng GAE trong PPO; U8 tới U19 nói về critic khi huấn luyện LLM; R11 sang điều khiển liên tục.
+.pre R3 (policy gradient, trừ baseline) và R7 (TD error, bootstrap, hai mask).
+.next R11 sang điều khiển liên tục, nơi critic chỉ luôn hướng đi cho actor; U8 tới U19 nói về critic khi huấn luyện LLM. Nếu ở R4 bạn mới dùng GAE như một công thức có sẵn trong PPO, bài này là chỗ dựng nó lên.
 [[/]]
 
 ## R10.1 | Hai vai, hai loss
 
-Actor $\pi_\theta$ chọn hành động. Critic $V_\phi$ đoán xem từ một trạng thái, nếu cứ chơi theo policy hiện tại thì thường được bao nhiêu. Lấy kết quả thu được trừ đi lời đoán ấy, ta biết hành động vừa rồi hơn hay kém bình thường.
+Actor $\pi_\theta$ chọn hành động. Critic $V_\phi$ đoán xem từ một trạng thái, nếu cứ chơi theo policy hiện tại thì thường được bao nhiêu. Lấy kết quả thu được trừ đi lời đoán ấy, ta biết hành động vừa rồi hơn hay kém bình thường. Phần hơn kém đó là advantage ở R2, và dấu mũ trong $\hat A_t$ nhắc rằng ta chỉ có một ước lượng của nó.
 
 R3 đã cho một tin tốt: trừ đi một baseline chỉ phụ thuộc trạng thái thì gradient trung bình không đổi, dù baseline ấy có sai. Nhiều người từ đó suy ra critic sai cũng vô hại. Chưa chắc. Critic còn được dùng ở một chỗ khác, là đoán phần tương lai khi ta bootstrap. Sai ở chỗ *đó* thì có thể làm lệch gradient. Hai cách dùng, hai hậu quả, và R10.7 sẽ tính cho bạn thấy.
 
@@ -53,11 +53,11 @@ Có một chi tiết về chiết khấu mà nhiều mã nguồn lặng lẽ b�
 
 ## R10.2 | GAE: cộng dồn các bất ngờ
 
-Tính $\hat A_t$ thế nào? TD error $\delta_t$ chính là "bất ngờ" ở một bước: kết quả thật cộng lời đoán mới, trừ lời đoán cũ. Dùng riêng nó thì ít nhiễu nhưng tin hết vào critic. GAE cộng thêm các bất ngờ về sau, càng xa càng nhẹ, mỗi bước nhân thêm $\gamma\lambda$:
+Cả hai loss ở trên đều đang chờ con số $\hat A_t$. Nguyên liệu thì R7 đã có: TD error $\delta_t$, tức "bất ngờ" ở một bước, bằng reward thật cộng lời đoán mới (đã chiết khấu), trừ lời đoán cũ. Dùng riêng nó thì ít nhiễu nhưng tin hết vào critic. GAE cộng thêm các bất ngờ về sau, càng xa càng nhẹ, mỗi bước nhân thêm $\gamma\lambda$:
 
 $$\hat A_t=\delta_t+(\gamma\lambda)\,\delta_{t+1}+(\gamma\lambda)^2\delta_{t+2}+\dots$$
 
-Tính theo đúng công thức thì mỗi $t$ lại cộng một dãy dài. Nhưng nhìn kỹ, phần từ số hạng thứ hai trở đi chính là $\gamma\lambda\hat A_{t+1}$. Vậy chỉ cần đi ngược từ cuối lên, mang theo một biến, mỗi bước tốn đúng một phép cộng và một phép nhân.
+Đây cũng là $\lambda$-return của R7 trừ đi $V(s_t)$, viết bằng các TD error. Tính theo đúng công thức thì mỗi $t$ lại cộng một dãy dài. Nhưng nhìn kỹ, phần từ số hạng thứ hai trở đi chính là $\gamma\lambda\hat A_{t+1}$. Vậy chỉ cần đi ngược từ cuối lên, mang theo một biến, mỗi bước tốn đúng một phép cộng và một phép nhân.
 
 [[10 mathdeep]]
 % công thức (giữ nguyên): \delta_t=r_t+\gamma b_tV_{\rm old}(s_{t+1})-V_{\rm old}(s_t),\quad\hat A_t=\delta_t+\gamma\lambda c_t\hat A_{t+1}
@@ -67,15 +67,25 @@ Tính theo đúng công thức thì mỗi $t$ lại cộng một dãy dài. Như
 .origin Tách ra từ tổng trên bằng cách viết $\hat A_t$ theo $\hat A_{t+1}$. Hai mask là hai câu hỏi đã gặp ở R7.5.
 [[/]]
 
-Kiểm tra hai đầu mút. Với $\lambda=0$ chỉ còn $\delta_t$, đúng TD một bước. Với $\lambda=1$ và ván kết thúc thật, các $V$ ở giữa triệt tiêu từng cặp, còn lại return Monte Carlo trừ $V_{\text{old}}(s_t)$. Nếu rollout bị cắt giữa chừng, $\lambda=1$ vẫn còn một lời đoán ở cuối, nên nó chưa phải Monte Carlo. Vậy nên chọn $\lambda$ bằng mấy? Tùy critic tốt tới đâu và reward nhiễu tới đâu; không có một số dùng được cho mọi bài toán.
+Kiểm tra hai đầu mút. Với $\lambda=0$ chỉ còn $\delta_t$, đúng TD một bước. Với $\lambda=1$ và ván kết thúc thật, các $V$ ở giữa triệt tiêu từng cặp, còn lại return Monte Carlo trừ $V_{\text{old}}(s_t)$. Nếu rollout bị cắt giữa chừng, $\lambda=1$ vẫn còn một lời đoán ở cuối, nên nó chưa phải Monte Carlo.
+
+:::slow Vì sao các $V$ ở giữa tự biến mất?
+Lấy ván chỉ có hai bước rồi kết thúc, $\lambda=1$. Hai bất ngờ là $\delta_0=r_0+\gamma V(s_1)-V(s_0)$ và $\delta_1=r_1-V(s_1)$. Cộng lại, nhớ nhân $\gamma$ vào cái sau:
+
+$$\delta_0+\gamma\delta_1=r_0+\gamma V(s_1)-V(s_0)+\gamma r_1-\gamma V(s_1)$$
+
+$V(s_1)$ có mặt hai lần, một cộng một trừ, nên mất. Còn lại $r_0+\gamma r_1-V(s_0)$: điểm thật trừ lời đoán lúc đầu. Ván dài hơn cũng vậy, mỗi $V$ ở giữa được bước trước cộng vào rồi bị bước sau trừ đi.
+:::
+
+Chọn $\lambda$ bằng mấy thì tùy critic tốt tới đâu và reward nhiễu tới đâu; không có một số dùng được cho mọi bài toán.
 
 ## R10.3 | A2C, A3C, PPO: họ hàng, không phải một
 
-Ba cái tên này hay bị dùng lẫn lộn. **A2C** cho nhiều môi trường chạy song song, đợi tất cả xong một đoạn rồi mới cập nhật một lần. **A3C** để mỗi worker tự chạy và gửi gradient khi xong, không đợi ai, nên tham số một worker đang dùng có thể đã cũ. **PPO** thu một rollout rồi học lại vài epoch trên chính nó, với tỉ lệ xác suất và phép cắt (clip) để policy đừng đi quá xa. Từ epoch thứ hai, dữ liệu đã do một policy hơi khác sinh ra, nên gọi là on-policy hoàn toàn thì không chính xác.
+Có actor, critic và GAE rồi, các thuật toán chỉ còn khác nhau ở cách thu và dùng lại dữ liệu. Ba cái tên sau vì thế hay bị dùng lẫn. **A2C** cho nhiều môi trường chạy song song, đợi tất cả xong một đoạn rồi mới cập nhật một lần. **A3C** để mỗi worker tự chạy và gửi gradient khi xong, không đợi ai, nên tham số một worker đang dùng có thể đã cũ. **PPO** thu một rollout rồi học lại vài epoch trên chính nó, với tỉ số xác suất và phép cắt (clip) để policy đừng đi quá xa. Từ epoch thứ hai, dữ liệu đã do một policy hơi khác sinh ra, nên gọi là on-policy hoàn toàn thì không chính xác.
 
 Với LLM, có thêm nhiều loại token: phần đệm (padding), token kết thúc (EOS), và kết quả do công cụ trả về. Bỏ một token ra khỏi loss vì nó không phải hành động của mô hình thì hợp lý, nhưng việc đó không có nghĩa là ván đã kết thúc ở đó. Mask của loss và mask của ván phải được viết riêng.
 
-Còn critic, loss thấp thì tốt chứ? Nên nhớ critic đang được chấm bằng mục tiêu do chính nó góp phần tạo ra. Khớp với mục tiêu ấy chưa cho biết nó đoán return thật tốt cỡ nào. U8, U14 và R14 bàn cách đo.
+Cũng đừng vội mừng khi loss của critic thấp. Critic đang được chấm bằng mục tiêu do chính nó góp phần tạo ra, giống TD loss của DQN ở R9. Khớp với mục tiêu ấy chưa cho biết nó đoán return thật tốt cỡ nào. U8, U14 và R14 bàn cách đo.
 
 [[14 code]]
 .title Lab R10 · GAE và hai mask
@@ -89,7 +99,7 @@ Còn critic, loss thấp thì tốt chứ? Nên nhớ critic đang được ch�
 
 ## R10.4 | Tính từng hàng
 
-Lấy lại ba reward $[0,1,2]$ với $\gamma=0{,}9$. Value cũ là $[0{,}5;\,0{,}8;\,1]$, value kế tiếp là $[0{,}8;\,1;\,0]$ vì ván kết thúc thật ở cuối. Trước hết là ba bất ngờ:
+Ta chạy vòng lặp ngược bằng tay một lần. Lấy lại ba reward $[0,1,2]$ của R7 với $\gamma=0{,}9$. Value cũ là $[0{,}5;\,0{,}8;\,1]$, value kế tiếp là $[0{,}8;\,1;\,0]$ vì ván kết thúc thật ở cuối. Trước hết là ba bất ngờ:
 
 - $\delta_0=0+0{,}9\times0{,}8-0{,}5=0{,}22$
 - $\delta_1=1+0{,}9\times1-0{,}8=1{,}1$
@@ -101,7 +111,7 @@ Trong mã, biến mang theo (carry) phải bắt đầu từ 0 ở cuối mỗi 
 
 Một lỗi khác khó thấy hơn nằm ở mạng dùng chung thân. Dù đã chặn gradient qua $\hat A_t$, loss của critic vẫn sửa phần thân chung, và actor đọc đặc trưng từ chính phần ấy. Hãy xem riêng gradient của từng loss và hệ số nhân của chúng.
 
-Với agent LLM, chỉ token do mô hình sinh ra mới có số hạng $\log\pi$. Kết quả công cụ không nhận loss của actor, nhưng nó làm trạng thái đổi. Vậy ở các token công cụ có nên đặt mask bootstrap bằng 0 không? Không, vì cuộc chơi vẫn tiếp tục. Câu hỏi tương tự: rollout bị cắt, $\lambda=1$, critic còn làm lệch được không? Có, ở lời đoán duy nhất cuối đoạn, vì đó chưa phải reward đã thấy.
+Với agent LLM, chỉ token do mô hình sinh ra mới có số hạng $\log\pi$. Kết quả công cụ không nhận loss của actor, nhưng nó làm trạng thái đổi. Đừng vì thế mà đặt mask bootstrap bằng 0 ở các token công cụ: cuộc chơi vẫn tiếp tục.
 
 ## R10.5 | Hai con số lạ trong một buffer
 
@@ -115,15 +125,19 @@ Và nếu thời hạn là luật của chính bài toán, hết giờ là kết
 
 ## R10.6 | Một lỗi ở cuối chạy ngược lên tới đâu?
 
-Cho ba bất ngờ trong cùng một ván là $[0;\,0;\,1]$, với $\gamma=0{,}9$ và $\lambda=0{,}8$, nên $\gamma\lambda=0{,}72$. Đi ngược lên ta được $[0{,}5184;\,0{,}72;\,1]$. Hai bước đầu chẳng có gì bất ngờ mà vẫn được khen, vì chúng đứng trước một chuyện tốt.
+Cho ba bất ngờ trong cùng một ván là $[0;\,0;\,1]$, với $\gamma=0{,}9$ và $\lambda=0{,}8$, nên $\gamma\lambda=0{,}72$. Đi ngược lên ta được $[0{,}5184;\,0{,}72;\,1]$. Hai bước đầu chẳng có gì bất ngờ mà vẫn được khen, vì chúng đứng trước một chuyện tốt. Đây là dấu vết phai dần ở R7, nhìn từ phía hành động.
 
 Giờ giả sử critic chấm nhầm và bất ngờ cuối thành $2$. Cả ba advantage tăng gấp đôi. Một lỗi ở cuối đã sửa điểm của cả ván. Lưu ý rằng con số $0{,}5184$ chỉ là hệ quả của cách cộng, nó không đo xem hành động đầu *thật sự* góp bao nhiêu vào kết quả.
 
 Vì thế khi kiểm tra critic, sai số trung bình là chưa đủ. Critic có thể đúng ở hầu hết các bước mà sai có hệ thống ngay gần điểm quyết định, hoặc ở những trạng thái hay bị cắt vì hết giờ. Hãy vẽ sai số theo vị trí trong ván. Kỹ hơn nữa, lấy hai nhánh từ cùng một đoạn đầu rồi cho chơi tiếp cùng một cách, như [GR2](lesson:gr-credit-design) làm, và so critic với cách đơn giản là lấy trung bình nhóm, với cùng chi phí tính toán.
 
+:::far Câu càng dài, $\lambda$ càng phải sát 1
+Một LLM viết câu trả lời dài $L$ token và chỉ được chấm ở cuối. Với $\gamma=1$, lời khen về tới token đầu còn lại cỡ $\lambda^L$. Lấy $\lambda=0{,}95$: ván ba bước thì còn nhiều, câu 100 token thì còn chưa tới $1\%$. Cùng một con số $\lambda$ mà ở robot là "nhìn khá xa", ở LLM lại gần như không thấy điểm cuối. [U8](lesson:u-value) làm ngược lại: chọn trước phần tín hiệu muốn giữ rồi suy ra $\lambda$ theo độ dài câu.
+:::
+
 ## R10.7 | Critic sai lúc nào thì vô hại?
 
-Đây là lời giải cho câu hỏi để lại từ mục đầu. Hai hành động dẫn chắc chắn tới hai trạng thái $u$ và $v$. Reward tức thì bằng 0, giá trị thật của $u$ và $v$ đều là $1$. Vậy hai hành động tốt như nhau, và gradient đúng không được thiên về bên nào.
+Từ mục đầu ta đã nói critic sai ở vai baseline thì không sao, sai ở vai bootstrap thì có thể làm lệch gradient. Đây là ví dụ nhỏ nhất cho thấy cả hai vai cùng lúc. Hai hành động dẫn chắc chắn tới hai trạng thái $u$ và $v$. Reward tức thì bằng 0, giá trị thật của $u$ và $v$ đều là $1$. Vậy hai hành động tốt như nhau, và gradient đúng không được thiên về bên nào.
 
 Critic lại chấm $\hat V(u)=2$ và $\hat V(v)=0$. Hệ số một bước là $r+\gamma\hat V(s')-\hat V(s)$. Phần $\hat V(s)$ giống nhau cho cả hai hành động, nó là baseline, sai bao nhiêu cũng không làm lệch gradient trung bình. Phần $\gamma\hat V(s')$ thì khác: $2\gamma$ cho hành động đầu, $0$ cho hành động sau. Actor thấy một chênh lệch rõ ràng và đổ dồn về $u$, dù sự chênh lệch ấy hoàn toàn do critic bịa ra. Không baseline chung nào xóa được nó.
 
@@ -131,7 +145,7 @@ Nếu thay bằng return Monte Carlo của ván chơi tới hết, lỗi ở $u$
 
 ## R10.8 | Hai người học cùng lúc
 
-Critic đang cố đoán giá trị của một policy, mà policy ấy lại đổi sau mỗi bước cập nhật. Actor đi nhanh quá thì critic luôn chấm theo cách chơi của hôm qua. Cho critic cập nhật nhiều lần hơn thường có ích, nhưng không đưa sai số về 0.
+Các ví dụ trên để critic đứng yên cho dễ tính. Khi chạy thật, critic đang cố đoán giá trị của một policy, mà policy ấy lại đổi sau mỗi bước cập nhật. Actor đi nhanh quá thì critic luôn chấm theo cách chơi của hôm qua. Cho critic cập nhật nhiều lần hơn thường có ích, nhưng không đưa sai số về 0.
 
 Dùng chung thân mạng thì hai người còn níu áo nhau. Ngay cả ở một token không có loss của actor, loss của critic vẫn có thể làm phân phối hành động thay đổi qua phần thân chung. Gọi là "hai mạng" nhưng thực ra chúng là một. Khi chạy thật, nên ghi lại bốn thứ: critic đang được học cho phiên bản policy nào, hệ số của từng loss, mask hành động thật sự được dùng, và sai số của critic trên dữ liệu giữ riêng.
 

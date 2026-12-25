@@ -19,8 +19,8 @@ Bạn thưởng cho agent khi nó tìm được tài liệu. Vài bước sau re
 - Viết và giải thích reward $F_\beta$ với $\beta=4$, mức sàn $-0{,}2$ và thưởng trajectory recall; phân biệt thưởng cho **kết quả** với thưởng cho **hoạt động**.
 - Đọc các thí nghiệm về learning rate, batch size và quy mô; nhận ra reward hacking và entropy collapse qua con số.
 - Giải thích vì sao lỗi định dạng tự lan rộng khi bộ đọc quá dễ tính, và vì sao kết quả của việc phạt lỗi ấy khiến tác giả ngạc nhiên.
-.pre Chương 2 (GRPO), U1 (Dr. GRPO), N1 (precision, recall, F1), U8.3 (lấy trung bình nhóm làm mốc), B6 (kẽ hở của reward).
-.next U19 (tổng hợp) và FW3 (tự chạy GRPO bằng TRL).
+.pre Chương 2 (GRPO), U1 (vì sao bỏ phép chia cho độ lệch chuẩn), N1 (precision, recall, F1), U8.3 (lấy trung bình nhóm làm mốc), B6 (kẽ hở của reward).
+.next U19 (gom các căn bệnh khi huấn luyện lại và cách soát), FN1 (nhóm đồng điểm im lặng thường xuyên cỡ nào) và FW3 (tự chạy GRPO bằng TRL).
 [[/]]
 
 ## U18.1 | Bài toán, dữ liệu và thuật toán
@@ -29,7 +29,7 @@ Agent ở đây là một **search subagent**. Nhận một câu hỏi, nó tìm
 
 Tác giả dựa lỏng theo bài báo Harness-1 (Jiang và cộng sự) và dùng phần dữ liệu RL của họ: 3.453 truy vấn trên 37.113 hồ sơ SEC, cắt thành 2.115.106 đoạn. Mỗi truy vấn có phần mở đầu và một câu hỏi, với 3, 5 hoặc 7 sự kiện. Agent phải tìm bằng chứng cho cả phần mở đầu lẫn câu trả lời. Bản gốc coi câu trả lời quan trọng hơn, còn ở đây hai phần ngang nhau.
 
-Chạy hết chừng ấy rất tốn, nên tác giả bắt đầu nhỏ: 256 truy vấn để huấn luyện, 32 truy vấn để đánh giá, kho rút gọn còn 124.395 đoạn. Các lần chạy lớn dùng 1.024 truy vấn trên 237.533 đoạn. Mô hình là **gpt-oss-20b với LoRA hạng 32**, huấn luyện qua Tinker API của Thinking Machines.
+Chạy hết chừng ấy rất tốn, nên tác giả bắt đầu nhỏ: 256 truy vấn để huấn luyện, 32 truy vấn để đánh giá, kho rút gọn còn 124.395 đoạn. Các lần chạy lớn dùng 1.024 truy vấn trên 237.533 đoạn. Mô hình là **gpt-oss-20b với LoRA hạng 32**, tức là trọng số gốc đứng yên và chỉ một phần thêm vào rất gọn được học (B4), huấn luyện qua Tinker API của Thinking Machines.
 
 Thuật toán là **Dr. GRPO**. Lấy một truy vấn, cho agent chạy $N$ lần để được một nhóm. Chấm điểm từng rollout, trừ đi trung bình nhóm để có advantage, rồi cập nhật policy theo advantage. GRPO gốc còn chia cho độ lệch chuẩn của nhóm; [Dr. GRPO](lesson:u-drgrpo) bỏ bước chia này. Lý do: nếu tám rollout gần như giống nhau, độ lệch chuẩn rất nhỏ, chia cho nó thì advantage phình to. Bản cập nhật sẽ bị chi phối bởi đúng những truy vấn mà policy vốn đã làm nhất quán, chẳng còn bao nhiêu để học.
 
@@ -49,7 +49,7 @@ Thuật toán là **Dr. GRPO**. Lấy một truy vấn, cho agent chạy $N$ l�
 
 Bộ khung (harness) là toàn bộ thế giới của agent: công cụ, luật kết thúc, giới hạn và cách chấm. Tác giả cố ý giữ nó đơn giản, chỉ có tìm theo từ ngữ, không có tìm theo ngữ nghĩa.
 
-- **Để tìm:** `bm25_search` tìm theo từ khóa trên mọi đoạn, trả về id, tiêu đề, điểm, một trích đoạn và số đoạn đã thấy, đã chọn. `grep_corpus` quét bằng một biểu thức regex ngắn. `read_document` đọc trọn một đoạn, nhưng chỉ những id từng hiện ra trong kết quả trước đó.
+- **Để tìm:** `bm25_search` xếp hạng mọi đoạn theo độ trùng từ khóa (BM25), trả về id, tiêu đề, điểm, một trích đoạn và số đoạn đã thấy, đã chọn. `grep_corpus` quét bằng một biểu thức regex ngắn. `read_document` đọc trọn một đoạn, nhưng chỉ những id từng hiện ra trong kết quả trước đó.
 - **Để nộp:** `curate` thêm một đoạn vào tập kết quả, `drop_curated` bỏ nó ra, `finish` kết thúc và nộp tập ấy.
 - **Giới hạn:** tối đa 40 lượt, mỗi lượt sinh tối đa 2.048 token, ngữ cảnh 30.720 token, tập kết quả tối đa 30 đoạn.
 
@@ -70,16 +70,22 @@ Lựa chọn quen thuộc là F1, trung bình điều hòa của precision và r
 - P, R :: Precision là tỉ lệ đoạn đã chọn thật sự liên quan. Recall là tỉ lệ sự kiện đã có bằng chứng trong tập đã chọn.
 - \beta=4 :: Recall nặng gấp $\beta^2=16$ lần precision. Tác giả chọn theo kinh nghiệm và ghi chú của Harness-1, chưa có thí nghiệm riêng để so các giá trị.
 - |C|=0\Rightarrow-0{,}2 :: Nộp tập rỗng thì bị trừ một khoản cố định. Nhờ vậy "không nộp gì" khác với "nộp mà sai hết".
-.whole Lấy ví dụ của blog: recall $1{,}0$, precision $0{,}25$, tức là tìm đủ nhưng cứ bốn đoạn thì ba đoạn thừa. Thay vào, $F_4=\dfrac{17\times0{,}25}{16\times0{,}25+1}=0{,}85$, trong khi $F_1$ của cùng tập chỉ có $0{,}40$. $F_4$ gần như làm ngơ trước precision thấp, nên agent được khuyến khích gom rộng tay. Hãy nhớ điều này khi đọc U18.6 và U18.7.
+.whole Lấy ví dụ của blog: recall $1{,}0$, precision $0{,}25$, tức là tìm đủ nhưng cứ bốn đoạn thì ba đoạn thừa. Thay vào, $F_4=\dfrac{17\times0{,}25}{16\times0{,}25+1}=0{,}85$, trong khi $F_1$ của cùng tập chỉ có $0{,}40$. $F_4$ gần như làm ngơ trước precision thấp, nên agent được khuyến khích gom rộng tay. Hậu quả sẽ hiện ra ở U18.6 và U18.7.
 .intuition Mức sàn $-0{,}2$ giải quyết một nhu cầu thật, nhưng để lại một cái bẫy. Lúc mới học, đa số rollout hợp lệ chỉ được điểm rất thấp. So với chúng, thoát khỏi $-0{,}2$ là món lời lớn nhất trên bàn, và cách nhanh nhất để thoát là nộp bừa một tài liệu.
 .origin Mục "The reward" trong blog của Jasper Lu (17/9/2026).
 [[/]]
 
+:::slow "Nặng gấp 16 lần" nghĩa là gì?
+Bắt đầu từ một tập có precision $0{,}5$ và recall $1$. Thay vào công thức: $F_4=8{,}5/9\approx0{,}94$.
+
+Giờ cắt đôi từng thứ. Precision còn $0{,}25$, recall vẫn $1$: $F_4=0{,}85$, mất chưa tới một phần mười. Recall còn $0{,}5$, precision vẫn $0{,}5$: $F_4=4{,}25/8{,}5=0{,}5$, mất gần một nửa. Cùng một mức sa sút, mà thiếu bằng chứng bị phạt nặng hơn hẳn so với thừa tài liệu.
+:::
+
 ## U18.4 | Trước khi tốn tiền: có gì để học không?
 
-RL không phát minh ra hành vi mới từ hư không. Nó để mô hình thử, rồi khuếch đại những gì mô hình **đã** làm được. Nếu lần nào mô hình cũng làm y như nhau, hoặc lần nào cũng thất bại, thì không có gì để khuếch đại. Với GRPO điều này hiện ra ngay trong công thức: cả nhóm cùng điểm thì mọi advantage bằng 0, và nhóm ấy không cho chút gradient nào.
+Có reward rồi, khoan chạy vội. RL để mô hình thử, rồi khuếch đại những gì mô hình **đã** làm được. Đây cũng là điều [C1](lesson:rlvr) đo thấy ở RL cho toán và lập trình: huấn luyện xong mô hình trúng sớm hơn, bằng những lối đi vốn đã có sẵn. Nếu lần nào mô hình cũng làm y như nhau, hoặc lần nào cũng thất bại, thì không có gì để khuếch đại. Với GRPO điều này hiện ra ngay trong công thức: cả nhóm cùng điểm thì mọi advantage bằng 0, và nhóm ấy không cho chút gradient nào.
 
-Vậy nên đo trước. Tác giả dùng **best-of-N**: cho mô hình thử $N$ lần trên cùng một nhiệm vụ rồi lấy điểm cao nhất. Nếu điểm cao nhất vượt xa điểm một lần thử, nghĩa là mô hình thỉnh thoảng đã làm tốt, chỉ chưa làm đều. Khoảng cách ấy là **dư địa** mà RL có thể thu về, chỉ bằng cách khiến hành vi tốt xảy ra thường xuyên hơn.
+Vậy nên đo trước. Tác giả dùng **best-of-N**: cho mô hình thử $N$ lần trên cùng một nhiệm vụ rồi lấy điểm cao nhất. Nếu điểm cao nhất vượt xa điểm một lần thử, nghĩa là mô hình thỉnh thoảng đã làm tốt, chỉ chưa làm đều. Khoảng cách ấy là **dư địa** mà RL có thể thu về, chỉ bằng cách khiến hành vi tốt xảy ra thường xuyên hơn. Nó cùng họ với pass@k ở C1, chỉ khác là điểm ở đây liên tục chứ không phải đúng hoặc sai.
 
 Đo thử với gpt-oss-20b, bốn lần trên mỗi truy vấn trong 32 truy vấn đánh giá, tổng cộng 128 rollout. Điểm F1 một lần thử là 0,195, còn best-of-4 là 0,323, với precision 0,490 và recall 0,269. Có dư địa. Precision cao hơn recall nhiều, nên có lẽ mô hình đang quá dè dặt khi chọn tài liệu.
 
@@ -101,7 +107,7 @@ GRPO thường được khuyên dùng batch lớn. Tác giả giữ mỗi nhóm 
 
 Nhưng hãy nhìn sang reward huấn luyện. Sau 256 prompt, lần chạy 64 nhóm có reward **thấp nhất**, 0,05, mới 56% rollout hợp lệ. Lần chạy 8 nhóm có reward **cao nhất**, 0,17, với 100% hợp lệ. Học trò có điểm trên lớp cao nhất lại là người thi kém nhất.
 
-Tác giả lần ra nguyên nhân từ mức sàn. Khoản trừ $-0{,}2$ lớn hơn hẳn điểm trung bình của đa số rollout hợp lệ, nên cách tăng reward nhanh nhất lúc đầu là nộp **bất kỳ** tài liệu nào. Với cùng số prompt, batch 8 nhóm được cập nhật nhiều lần hơn nên học mẹo ấy sớm hơn; đồ thị cho thấy batch càng nhỏ càng nhanh vượt mốc 75% hợp lệ. Rồi nó kẹt lại đó, vì các bản cập nhật quá nhiễu để dạy được cách chọn cho đúng. **Tác giả gọi đây là một dạng reward hacking**: reward tăng nhờ một hành vi không phục vụ mục tiêu thật. Ông dùng 64 nhóm cho các lần chạy lớn, và dừng ở đó vì ngân sách.
+Tác giả lần ra nguyên nhân từ mức sàn. Khoản trừ $-0{,}2$ lớn hơn hẳn điểm trung bình của đa số rollout hợp lệ, nên cách tăng reward nhanh nhất lúc đầu là nộp **bất kỳ** tài liệu nào. Với cùng số prompt, batch 8 nhóm được cập nhật nhiều lần hơn nên học mẹo ấy sớm hơn; đồ thị cho thấy batch càng nhỏ càng nhanh vượt mốc 75% hợp lệ. Rồi nó kẹt lại đó, vì các bản cập nhật quá nhiễu để dạy được cách chọn cho đúng. **Tác giả gọi đây là một dạng reward hacking**: reward tăng nhờ một hành vi không phục vụ mục tiêu thật, đúng luật Goodhart mà [B6](lesson:b-reward) đã kể. Ông dùng 64 nhóm cho các lần chạy lớn, và dừng ở đó vì ngân sách.
 
 ## U18.7 | Chạy lớn, và một lần chạy đi lạc
 
@@ -110,7 +116,7 @@ Giờ tới lần chạy chính: 1.024 truy vấn trên 237.533 đoạn, tức g
 - **Reward** tăng nhanh rồi chậm dần, từ $-0{,}06$ ở lần cập nhật đầu tới khoảng 0,21–0,27 ở cuối (0,27 ở lần 22). Tỉ lệ rollout hợp lệ đi từ 29–30% lên 96–98% kể từ lần 7.
 - **Số nhóm không có tín hiệu,** tức nhóm mà mọi rollout cùng điểm, là 15/64 ở lần 1, về 0/64 ở lần 4, vọt lên 18–23/64 quanh lần 7–9, rồi dao động 7–18/64 ở nửa sau.
 - **Dáng của đường học** khớp với các thí nghiệm nhỏ: trước hết mô hình học *chịu nộp*, sau đó mới học *nộp cho đúng*. Mức sàn $-0{,}2$ giống cú đẩy cho xe lăn bánh.
-- **Entropy** đo xem mô hình còn phân vân bao nhiêu khi chọn token, tính bằng nat (1 nat là $1/\ln2\approx1{,}44$ bit). Còn phân vân thì còn khám phá. Entropy thấp chưa chắc đã xấu, nhưng tụt nhanh là dấu hiệu mô hình đã chốt sớm một kiểu làm. Hiện tượng đó gọi là **entropy collapse**, và nó đặc biệt hại GRPO: mọi rollout giống nhau thì nhóm hết phương sai, hết gradient. Ở lần chạy này entropy đi từ 1,1 xuống khoảng 0,8 sau một phần tư chặng đường rồi giữ nguyên, một dáng lành mạnh.
+- **Entropy** đo xem mô hình còn phân vân bao nhiêu khi chọn token, tính bằng nat (1 nat là $1/\ln2\approx1{,}44$ bit). Còn phân vân thì còn khám phá. Entropy thấp chưa chắc đã xấu, nhưng tụt nhanh là dấu hiệu mô hình đã chốt sớm một kiểu làm. Hiện tượng đó gọi là **entropy collapse** ([U4](lesson:u-entropy)), và nó đặc biệt hại GRPO: mọi rollout giống nhau thì nhóm hết phương sai, hết gradient. Ở lần chạy này entropy đi từ 1,1 xuống khoảng 0,8 sau một phần tư chặng đường rồi giữ nguyên, một dáng lành mạnh.
 - **Điểm kiểm định** lúc đầu lên xuống thất thường khi mô hình còn làm quen bộ khung, và chỉ bắt đầu cải thiện quanh giữa chặng. Tới lần 24, F1 đi từ 0,193 lên 0,332, chủ yếu nhờ recall tăng gấp đôi, từ 0,16 lên 0,32. Precision cũng tăng, từ 0,31 lên 0,40, nên đây không phải là đổi cái này lấy cái kia. Số lượt và số token còn giảm nhẹ: tìm ít hơn mà trúng nhiều hơn.
 
 Còn lần chạy 8 nhóm mỗi bước thì sao? Nó học nộp bài nhanh nhất, biết đâu chỉ cần thêm thời gian. Tác giả cho nó chạy dài hơn trên tập lớn và so với bản 64 nhóm trên cùng 384 truy vấn đầu. Reward của nó tiếp tục cao hơn, và lần này cách nó kiếm điểm lộ rõ: **chọn tất cả những gì nhìn thấy**. Số tài liệu mỗi lần nộp tăng từ 1 lên khoảng 25, trong khi trần là 30 và bản 64 nhóm chỉ đi từ 1 lên 2. Recall kiểm định tăng từ 0,16 lên 0,29, nhưng precision rơi từ 0,31 xuống 0,13. Entropy tụt từ 1,1 xuống 0,34 nat. Nếu chạy tiếp, nhiều khả năng việc học sẽ dừng hẳn. Vì sao lại ra nông nỗi này?
@@ -146,7 +152,7 @@ Muốn agent tìm kỹ hơn thì thưởng cho cái gì? Có hai lối, và lố
 - R_{\text{traj}} :: Tỉ lệ sự kiện có ít nhất một đoạn hỗ trợ từng hiện ra ở **bất kỳ đâu** trong quá trình tìm, dù có được chọn hay không.
 - 0{,}2 :: Hệ số của khoản thưởng khám phá, đủ nhỏ để $F_4$ vẫn là phần chính.
 .whole Hai agent cùng nộp sai, nhưng một agent đã nhìn thấy bằng chứng còn một agent thì chưa. $F_4$ cho cả hai 0 điểm. Khoản thưởng mới phân biệt được họ, và chỉ bằng chứng thật mới làm nó tăng.
-.intuition Blog có một nhóm rất đáng xem (nhóm 40, lần cập nhật 4): 7 trong 8 rollout có $F_4$ bằng 0, nên $F_4$ không nói được ai khá hơn ai. Cả hai kiểu thưởng đều tách được họ, nhưng theo hai hướng ngược nhau. Phần mã cuối bài dựng lại bảng này. Nếu thưởng 0,02 cho mỗi lần tìm (mức suy ra từ bảng), rollout có trajectory recall **thấp nhất**, 0,33 sau 21 lần tìm, lại nhận advantage dương, cao hơn một rollout đã thấy đủ 1,0. Đúng điều tác giả lo.
+.intuition Blog có một nhóm rất đáng xem (nhóm 40, lần cập nhật 4): 7 trong 8 rollout có $F_4$ bằng 0, nên $F_4$ không nói được ai khá hơn ai. Cả hai kiểu thưởng đều tách được họ, nhưng theo hai hướng ngược nhau. Phần mã cuối bài dựng lại bảng này. Nếu thưởng 0,02 cho mỗi lần tìm (mức suy ra từ bảng), rollout có trajectory recall **thấp nhất**, 0,33 sau 21 lần tìm, lại nhận advantage dương, cao hơn một rollout đã thấy đủ 1,0. Đó là kẽ hở tác giả muốn tránh.
 .origin Mục "Rewarding discovery" của blog. Công thức trong blog không trừ điểm theo số tài liệu. Công thức `f4s` trong README của kho mã thì có trừ 0,02 mỗi tài liệu (xem U18.11). Hai nguồn hơi khác nhau, nên bài này để số của nguồn nào đi với nguồn ấy.
 [[/]]
 
@@ -154,11 +160,15 @@ Kết quả ra sao? Mỗi checkpoint được đánh giá 2 lần rồi lấy tr
 
 Nhưng tác giả viết thẳng rằng những điều đó chưa thành điểm cuối tốt hơn với cùng ngân sách. Ở bước 24, F1 của cả hai đều là 0,33. Sửa đúng chỗ hỏng mà điểm chung chưa đổi là chuyện rất thường, và nên được báo cáo thành thật như vậy.
 
+:::far Khoản thưởng này có đổi bài toán không?
+Coi $\Phi=0{,}2\times$ (tỉ lệ bằng chứng đã thấy) là một độ cao, như ở [R13](lesson:rl-shaping). Cộng phần tăng của $\Phi$ sau mỗi lần tìm thì các số ở giữa gạch nhau, và cuối episode còn đúng $0{,}2\cdot R_{\text{traj}}$. R13 chỉ hứa giữ nguyên thứ hạng khi $\Phi$ bằng 0 ở điểm kết thúc. Ở đây không phải vậy, nên mục tiêu đã đổi thật: hai tập nộp ngang nhau, agent thấy nhiều hơn được hơn điểm. Tác giả muốn thế, và vì vậy F1 phải được đo riêng, không lẫn khoản thưởng.
+:::
+
 ## U18.10 | Phạt một lỗi nhỏ, được một món quà lớn
 
-Còn thói gọi công cụ sai mẫu. Harmony, định dạng của gpt-oss-20b, quy định lời gọi công cụ phải nằm ở kênh `commentary`: `<|channel|>commentary to=functions.bm25_search <|constrain|>json <|message|>{...}<|call|>`. Mô hình lại hay nhét nó ngay vào kênh suy luận: `<|channel|>analysis to=functions.bm25_search code <|message|>{...}<|call|>`, dùng kênh `analysis` thay cho `commentary` và `code` thay cho `json`. Lúc đầu khoảng một phần tư số lời gọi sai như vậy, và bộ khung vẫn chạy cả hai dạng.
+Bệnh thứ hai ở U18.8 là thói gọi công cụ sai mẫu. Harmony, định dạng của gpt-oss-20b, quy định lời gọi công cụ phải nằm ở kênh `commentary`: `<|channel|>commentary to=functions.bm25_search <|constrain|>json <|message|>{...}<|call|>`. Mô hình lại hay nhét nó ngay vào kênh suy luận: `<|channel|>analysis to=functions.bm25_search code <|message|>{...}<|call|>`, dùng kênh `analysis` thay cho `commentary` và `code` thay cho `json`. Lúc đầu khoảng một phần tư số lời gọi sai như vậy, và bộ khung vẫn chạy cả hai dạng.
 
-Chính sự dễ tính ấy nuôi thói xấu lớn lên. Một episode có lời gọi sai mà tình cờ điểm tốt thì cả episode được thưởng, kể cả lời gọi sai. Không có gì trong gradient nói rằng đó là lỗi, nên sau 24 lần cập nhật thói quen lan ra gần như mọi episode. Cách sửa rất gọn: giữ nguyên mọi thứ, chỉ trừ 0,1 nếu **bất kỳ** lời gọi nào trong episode sai mẫu. Hai rollout cùng $F_4$ thì rollout sạch được advantage cao hơn. Ở nhóm 39 của blog, sáu rollout cùng có $F_4=0{,}35$, ba trong số đó sai mẫu. Trước khi phạt cả sáu có advantage $+0{,}14$; sau khi phạt, ba rollout sạch lên $+0{,}17$, ba rollout kia xuống $+0{,}07$.
+Chính sự dễ tính ấy nuôi thói xấu lớn lên. Khi chỉ chấm ở cuối, mọi token trong episode nhận chung một lời khen ([GR2](lesson:gr-credit-design)). Một episode có lời gọi sai mà tình cờ điểm tốt thì lời gọi sai cũng được khen theo. Không có gì trong gradient nói rằng đó là lỗi, nên sau 24 lần cập nhật thói quen lan ra gần như mọi episode. Cách sửa rất gọn: giữ nguyên mọi thứ, chỉ trừ 0,1 nếu **bất kỳ** lời gọi nào trong episode sai mẫu. Hai rollout cùng $F_4$ thì rollout sạch được advantage cao hơn. Ở nhóm 39 của blog, sáu rollout cùng có $F_4=0{,}35$, ba trong số đó sai mẫu. Trước khi phạt cả sáu có advantage $+0{,}14$; sau khi phạt, ba rollout sạch lên $+0{,}17$, ba rollout kia xuống $+0{,}07$.
 
 - **Lỗi gần như biến mất.** Tỉ lệ lời gọi sai xuống dưới 1% sau vài bước (0,5% ở bước 8, 0,1% ở bước 20) và giữ như thế. Số episode có lỗi giảm từ 39,8% còn 4,7% ở bước 22, so với 96,7% khi không phạt.
 - **Việc tìm kiếm cũng tốt lên.** F1 cuối là 0,36 so với 0,33, với đỉnh 0,39 ở bước 20. Recall là 0,43 so với 0,32. Số lượt mỗi episode tăng từ 18 lên khoảng 30, trong khi bản không phạt đi từ 18 xuống 16.

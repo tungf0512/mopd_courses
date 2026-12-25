@@ -19,15 +19,17 @@ Với ảnh, "nhiễu" là những hạt lấm tấm. Với chữ, nhiễu là g
 - Tự huấn luyện một masked diffusion LM ký tự trên GPU và sinh văn bản bằng cách mở mặt nạ.
 - So các chiến lược mở mặt nạ, và hiểu đánh đổi giữa số bước với chất lượng.
 - Đặt được masked diffusion vào đúng chỗ giữa BERT và mô hình tự hồi quy.
-.pre D1, N5 (GPT từ đầu), F2 (cross-entropy), B2 (token).
-.next D3 (dLLM quy mô lớn), D4 (cái bẫy linh hoạt), N5 (so sánh với GPT tự hồi quy).
+.pre D1 (vì sao chữ không cộng nhiễu được), N5 (GPT từ đầu, để so), F2 (cross-entropy), B2 (token).
+.next D3 (mô hình hàng tỉ tham số và chi phí thật), D4 (khi tự do chọn thứ tự thành cái bẫy), D6 (lịch mở và cách che lại để sửa).
 [[/]]
 
 Có hai hướng đưa diffusion sang văn bản. Hướng thứ nhất giữ nguyên nhiễu Gaussian nhưng đổi chỗ thêm nhiễu: **Diffusion-LM** (Li và cộng sự, 2022) khuếch tán trong không gian embedding liên tục, rồi làm tròn về token gần nhất. Cách này mạnh khi cần sinh có điều khiển, nhưng bước làm tròn luôn gây thêm sai số. Hướng thứ hai chấp nhận rằng văn bản rời rạc và định nghĩa lại chính khái niệm nhiễu. Hướng này đang thắng thế, và cả bài hôm nay nói về nó.
 
 ## D2.1 | Nhiễu của chữ là gì?
 
-Muốn làm hỏng dần một câu, bạn có thể làm gì? **D3PM** (Austin và cộng sự, 2021) trả lời một cách tổng quát: mỗi bước, một token có xác suất nào đó bị đổi sang trạng thái khác, theo một ma trận chuyển cho trước. Kiểu *uniform* đổi token thành một token ngẫu nhiên khác. Kiểu *absorbing* đổi token thành [MASK], và một khi đã thành [MASK] thì ở lì đó luôn, nên gọi là trạng thái hấp thụ. Kiểu thứ hai đưa ta tới một chỗ rất quen. Chuỗi bị nhiễu gồm những token sạch xen lẫn [MASK], và mô hình phải điền lại các chỗ bị che dựa trên ngữ cảnh ở cả hai phía. Đó chính là masked language modeling.
+Muốn làm hỏng dần một câu, bạn có thể đổi chữ hoặc giấu chữ. **D3PM** (Austin và cộng sự, 2021) gom cả hai vào một khung chung: mỗi bước, một token có xác suất nào đó bị đổi sang trạng thái khác, theo một ma trận chuyển cho trước. Kiểu *uniform* đổi token thành một token ngẫu nhiên khác. Kiểu *absorbing* đổi token thành [MASK], và một khi đã thành [MASK] thì ở lì đó luôn, nên gọi là trạng thái hấp thụ.
+
+Kiểu thứ hai đưa ta tới một chỗ rất quen. Chuỗi bị nhiễu gồm những token sạch xen lẫn [MASK], và mô hình phải điền lại các chỗ bị che dựa trên ngữ cảnh ở cả hai phía. Đó chính là masked language modeling, cách luyện BERT mà bạn đã gặp ở [TF1](lesson:tf-architectures). Quá trình che cũng gọn: muốn biết câu trông ra sao ở mức nhiễu $t$, ta che một lần là xong, khỏi đi từng bước.
 
 [[4 mathdeep]]
 % công thức (giữ nguyên): q(x_t^{\ell}\mid x_0^{\ell})=\mathrm{Cat}\big(x_t^{\ell};\;\alpha_t\,x_0^{\ell}+(1-\alpha_t)\,\mathbf{m}\big)
@@ -53,7 +55,7 @@ Muốn làm hỏng dần một câu, bạn có thể làm gì? **D3PM** (Austin 
 
 ## D2.2 | Sinh văn bản là mở mặt nạ nhiều lần
 
-Che thì đã rõ. Còn viết ra một câu mới thì sao? Ta bắt đầu từ một chuỗi toàn [MASK] và đi $K$ bước. Ở mỗi bước, mô hình nhìn những gì đã lộ, đoán cho mọi chỗ còn che, rồi mở một số vị trí cùng lúc. So với mô hình tự hồi quy có hai điểm khác: token lộ ra theo thứ tự bất kỳ, và mô hình nhìn được cả bên trái lẫn bên phải của chỗ cần điền.
+Muốn viết ra một câu mới, ta đi ngược quá trình che: bắt đầu từ một chuỗi toàn [MASK] và đi $K$ bước. Ở mỗi bước, mô hình nhìn những gì đã lộ, đoán cho mọi chỗ còn che, rồi mở một số vị trí cùng lúc. So với mô hình tự hồi quy có hai điểm khác: token lộ ra theo thứ tự bất kỳ, và mô hình nhìn được cả bên trái lẫn bên phải của chỗ cần điền.
 
 [[9 viz]]
 % id=unmask
@@ -69,9 +71,13 @@ Che thì đã rõ. Còn viết ra một câu mới thì sao? Ta bắt đầu t�
 Cả hai cùng điền [MASK] từ ngữ cảnh hai phía. Khác ở chỗ BERT thường chỉ tập điền vài chỗ trống, còn masked diffusion tập ở mọi mức che và có hẳn một lịch mở mặt nạ lặp lại nhiều lần. Nhờ vậy nó viết được một đoạn mới từ một trang che kín.
 :::
 
+:::far Vẫn là một bước ngược của DDPM
+Ở [DF2](lesson:df-ddpm), mạng đoán $x_0$ rồi công thức Bayes cho biết nên lùi bao xa. Với mặt nạ, phép Bayes ấy chỉ là đếm. Giả sử đang che $50\%$ và muốn lùi về mức che $25\%$. Cứ $50$ chỗ đang che thì $25$ chỗ ở mức kia vẫn còn che, nên mỗi chỗ được mở với xác suất $1/2$. Mô hình đoán hết mọi chỗ, còn lịch quyết định mở bao nhiêu.
+:::
+
 ## D2.3 | Loss: trò điền chỗ trống có trọng số
 
-Giờ tới câu hỏi huấn luyện. Ta chọn ngẫu nhiên một tỉ lệ che $t$, che chuỗi theo tỉ lệ ấy, rồi phạt mô hình ở những chỗ nó đoán sai. Chỉ có một chi tiết cần giải thích là hệ số $1/t$ đứng phía trước.
+Bộ lấy mẫu gặp mọi mức che, từ trang kín tới lúc gần xong, nên mô hình cũng phải được luyện ở mọi mức. Ta chọn ngẫu nhiên một tỉ lệ che $t$ (so với ký hiệu ở D2.1 thì $\alpha_t=1-t$), che chuỗi theo tỉ lệ ấy, rồi phạt mô hình ở những chỗ nó đoán sai. Chỉ có một chi tiết cần giải thích là hệ số $1/t$ đứng phía trước.
 
 [[13 mathdeep]]
 % công thức (giữ nguyên): \mathcal{L}=\mathbb{E}_{t\sim\mathcal{U}(0,1)}\,\mathbb{E}_{x_t}\left[\dfrac{1}{t}\sum_{i:\,x_t^i=[\text{MASK}]}-\log p_\theta\big(x_0^i\mid x_t\big)\right]
@@ -84,6 +90,10 @@ Giờ tới câu hỏi huấn luyện. Ta chọn ngẫu nhiên một tỉ lệ c
 .intuition BERT gốc luyện với khoảng 15% token bị làm hỏng, và không kèm sẵn một quy trình sinh từ trang che kín. (Người ta vẫn thiết kế được bộ lấy mẫu lặp cho nó, nên nói BERT không thể sinh văn bản là quá lời.) Masked diffusion luyện ở mọi tỉ lệ từ gần 0 tới 100%, nên học được cả việc khó nhất là đoán khi chưa thấy gì.
 .origin Dạng đơn giản này do Sahoo và cộng sự (MDLM, 2024) cùng Shi và cộng sự (2024) đưa ra. Nó nối tiếp D3PM (Austin và cộng sự, 2021) với trạng thái hấp thụ [MASK].
 [[/]]
+
+:::slow Vì sao lại chia cho $t$?
+Lấy chuỗi $100$ token. Ở $t=0{,}1$ có khoảng $10$ chỗ bị che, ở $t=0{,}5$ có khoảng $50$. Nếu chỉ cộng cross-entropy, mức thứ hai góp gấp năm lần mức thứ nhất chỉ vì có nhiều chỗ để cộng. Chia cho $t$: $10/0{,}1=100$ và $50/0{,}5=100$. Mức che nào giờ cũng nặng như cả chuỗi. Con số nhận được vì vậy có cùng cỡ với log-loss của $100$ token, nên mới đặt cạnh mô hình tự hồi quy được.
+:::
 
 ## D2.4 | Tự huấn luyện một masked diffusion LM
 
@@ -105,7 +115,7 @@ Mô hình đã đoán cho mọi chỗ trống, nhưng mỗi bước ta chỉ m�
 
 - **Mở ngẫu nhiên.** Đúng với lý thuyết, nhưng dễ mở nhằm những chỗ mô hình còn đang phân vân.
 - **Mở theo độ tự tin**, như trong lab và LLaDA. Chỗ có xác suất cao nhất được mở trước, chỗ khó để lại sau, khi đã có thêm ngữ cảnh. Cách này thường cho chất lượng tốt hơn. Nó cũng là gốc của "cái bẫy linh hoạt" ở D4, vì mô hình có thể né mãi những token khó.
-- **Số bước.** Mở nhiều token một lúc thì nhanh, nhưng các token mở cùng bước được lấy mẫu độc lập, không token nào biết token kia đã chọn gì. Chúng dễ mâu thuẫn, ví dụ hai vị trí cùng chọn một từ. Ít bước thì nhanh nhưng kém mạch lạc.
+- **Số bước.** Mở nhiều token một lúc thì nhanh, nhưng các token mở cùng bước được lấy mẫu độc lập, không token nào biết token kia đã chọn gì. Chúng dễ mâu thuẫn, ví dụ hai vị trí cùng chọn một từ. Ít bước thì nhanh nhưng kém mạch lạc. [D6](lesson:d-masked-sampling) đo cái giá này bằng thông tin tương hỗ.
 
 [[18 summary]]
 .items
@@ -121,11 +131,15 @@ Mô hình đã đoán cho mọi chỗ trống, nhưng mỗi bước ta chỉ m�
 
 ## D2.6 | Ba chỗ dễ sai khi tự viết mã
 
-Loss và bộ lấy mẫu là hai thiết kế riêng, và mỗi bên có cái bẫy của nó. Bắt đầu với loss. Lấy chuỗi 8 ký tự và $t=0{,}25$, số vị trí bị che kỳ vọng là $8\times0{,}25=2$. Giả sử đúng hai chỗ bị che và cross-entropy ở mỗi chỗ là $1{,}5$ nat. Tổng có trọng số là $(2\times1{,}5)/0{,}25=12$, chia cho 8 ký tự được $1{,}5$ nat mỗi ký tự. Lỗi hay gặp là lấy trung bình trên số chỗ bị che rồi vẫn nhân thêm $1/t$. Làm vậy bạn đã cân bằng hai lần, và trọng số giữa các mức nhiễu không còn như công thức nữa.
+Loss và bộ lấy mẫu là hai thiết kế riêng, và mỗi bên có cái bẫy của nó.
+
+Bắt đầu với loss. Lấy chuỗi 8 ký tự và $t=0{,}25$, số vị trí bị che kỳ vọng là $8\times0{,}25=2$. Giả sử đúng hai chỗ bị che và cross-entropy ở mỗi chỗ là $1{,}5$ nat. Tổng có trọng số là $(2\times1{,}5)/0{,}25=12$, chia cho 8 ký tự được $1{,}5$ nat mỗi ký tự. Lỗi hay gặp là lấy trung bình trên số chỗ bị che rồi vẫn nhân thêm $1/t$. Làm vậy bạn đã cân bằng hai lần, và trọng số giữa các mức nhiễu không còn như công thức nữa.
 
 Tiếp theo là vùng $t$ gần $0$. Có lúc cả chuỗi không có chỗ nào bị che. Khi ấy tổng loss bằng $0$, và đó là giá trị hợp lệ, chỉ cần xử lý batch cho nhất quán. Người ta cũng hay cắt $t$ ở một mức nhỏ $\varepsilon$ cho ổn định. Làm được, nhưng phải ghi rõ, vì bỏ đi khoảng gần $0$ có thể khiến con số không còn đúng nghĩa là cận trên. Khi báo perplexity, hãy lấy $\exp$ của cận trên đo trên dữ liệu giữ riêng, ghi rõ đơn vị token, và đừng so mô hình mức ký tự với mô hình mức subword.
 
-Cuối cùng là bộ lấy mẫu. Trong lab, token đã mở thì khóa luôn, nên mô hình không tự sửa được nó ở các bước sau. Attention hai chiều cho phép nhìn, chưa cho phép sửa; muốn sửa thì phải che lại. Với $L=128$ và $K=8$, mỗi bước mở khoảng 16 vị trí, và cả 16 chỗ đều đoán từ cùng một ngữ cảnh cũ. Có nên bật causal mask cho mạng này không? Không, vì nó được luyện để dùng cả hai phía. Còn khi so tốc độ với mô hình tự hồi quy, hãy nhớ mỗi bước khử nhiễu phải tính lại cả chuỗi, nên đừng lấy $128/8$ làm mức tăng tốc thật.
+Cuối cùng là bộ lấy mẫu. Trong lab, token đã mở thì khóa luôn, nên mô hình không tự sửa được nó ở các bước sau. Attention hai chiều cho phép nhìn, chưa cho phép sửa; muốn sửa thì phải che lại. Với $L=128$ và $K=8$, mỗi bước mở khoảng 16 vị trí, và cả 16 chỗ đều đoán từ cùng một ngữ cảnh cũ. Đừng bật causal mask cho mạng này theo thói quen từ GPT, vì nó được luyện để dùng cả hai phía.
+
+Còn khi so tốc độ với mô hình tự hồi quy, hãy nhớ mỗi bước khử nhiễu phải tính lại cả chuỗi, nên đừng lấy $128/8$ làm mức tăng tốc thật.
 
 [[24 quiz]]
 .qs

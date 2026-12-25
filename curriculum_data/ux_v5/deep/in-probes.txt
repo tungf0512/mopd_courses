@@ -1,0 +1,1 @@
+# Bài đi một mạch từ bốn điểm tới câu hỏi mô hình có dùng thông tin không, mục nào cũng cần cho IN3, nên cả bài là phần lõi.

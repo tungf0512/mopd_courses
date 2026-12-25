@@ -19,13 +19,13 @@ Policy bị lừa vì critic nói quá tự tin về những việc nó chưa t�
 - Nói rõ định lý chặn dưới *đại lượng nào*, với điều kiện gì.
 - Hiểu vì sao với hành động liên tục phải chia cho mật độ lấy mẫu.
 - Biết vì sao không thể mang nguyên $\alpha$ từ bài toán này sang bài toán khác.
-.pre O1/O2, R2/R7; F2/IT5 về log-xác suất và support.
-.next O4/O5/O7/O8. Phần chọn mô hình và tinh chỉnh online đã có ở O1.
+.pre O1 về giá trị ảo lan qua Bellman; O2 về cách giữ policy ở gần dữ liệu; IT3 về gradient của cross-entropy, thứ sẽ hiện lại nguyên hình trong số hạng phạt.
+.next O4 thôi hỏi về hành động lạ; O5 nhìn vào lúc $Q$ phân kỳ; O7 ràng buộc policy; O8 đem sự thận trọng vào mô hình môi trường.
 [[/]]
 
 Nhớ lại chuỗi sự việc ở O1: mạng $Q$ đoán quá cao cho một hành động lạ, policy chọn hành động ấy, rồi Bellman lan giá trị ảo đi khắp nơi. TD3+BC cắt chuỗi này ở mắt xích thứ hai, bằng cách giữ policy lại. **CQL** cắt ở mắt xích đầu tiên. Policy vẫn được cải thiện như thường, chỉ là critic mà nó nghe theo đã được dạy lại.
 
-Dạy bằng cách nào? Thêm vào loss Bellman một số hạng có hai việc: **hạ** $Q$ ở những hành động lấy từ một phân phối $\mu$ trải rộng, và **nâng** $Q$ ở những hành động có thật trong dữ liệu. Một hành động mà ai cũng làm thì vừa bị hạ vừa được nâng, hai lực gần bù nhau. Một hành động chưa ai làm thì chỉ bị hạ.
+Cách dạy là thêm vào loss Bellman một số hạng có hai việc: **hạ** $Q$ ở những hành động lấy từ một phân phối $\mu$ trải rộng, và **nâng** $Q$ ở những hành động có thật trong dữ liệu. Một hành động mà ai cũng làm thì vừa bị hạ vừa được nâng, hai lực gần bù nhau. Một hành động chưa ai làm thì chỉ bị hạ.
 
 [[3 mathdeep]]
 .name Loss của CQL
@@ -40,7 +40,7 @@ Dạy bằng cách nào? Thêm vào loss Bellman một số hạng có hai việ
 [[/]]
 
 :::key Bài báo chứng minh được điều gì
-Định lý 3.2 nói về **giá trị kỳ vọng của policy** khi đánh giá một policy cố định, với $\mu=\pi$, dữ liệu phủ đủ và sai số được kiểm soát: giá trị ước lượng nằm dưới giá trị thật. Biến thể logsumexp dùng khi đang học policy cần thêm điều kiện của định lý 3.3, rằng policy phải ở gần phân phối Boltzmann tạo từ $Q$. Ngoài ra còn tính chất nới rộng khoảng cách (gap-expanding), cũng nói về chênh lệch *kỳ vọng* giữa hai phân phối. Không kết quả nào nói từng $Q(s,a)$ riêng lẻ đều là cận dưới.
+Lần đầu bạn có thể đọc lướt hộp này, O3.6 sẽ quay lại từng điều kiện. Định lý 3.2 nói về **giá trị kỳ vọng của policy** khi đánh giá một policy cố định, với $\mu=\pi$, dữ liệu phủ đủ và sai số được kiểm soát: giá trị ước lượng nằm dưới giá trị thật. Biến thể logsumexp dùng khi đang học policy cần thêm điều kiện của định lý 3.3, rằng policy phải ở gần phân phối Boltzmann tạo từ $Q$, tức softmax của $Q$. Bài báo còn có tính chất nới rộng khoảng cách (gap-expanding), cũng nói về chênh lệch *kỳ vọng* giữa hai phân phối. Không kết quả nào nói từng $Q(s,a)$ riêng lẻ đều là cận dưới.
 :::
 
 [[5 viz]]
@@ -55,11 +55,17 @@ Dạy bằng cách nào? Thêm vào loss Bellman một số hạng có hai việ
 
 ## O3.1 | Hai lực kéo ngược chiều
 
-Để biết từng giá trị $Q$ bị kéo ra sao, ta lấy đạo hàm. Với số hành động hữu hạn, số hạng phạt là $C(Q)=\log\sum_a e^{Q_a}-\mathbb{E}_{\text{data}}[Q]$. Đạo hàm của phần đầu chính là softmax, đạo hàm của phần sau là tần suất hành động trong dữ liệu, gọi là $\hat\beta$. Kết quả gọn đến bất ngờ:
+Để biết từng giá trị $Q$ bị kéo ra sao, ta lấy đạo hàm. Với số hành động hữu hạn, số hạng phạt là $C(Q)=\log\sum_a e^{Q_a}-\mathbb{E}_{\text{data}}[Q]$. Đạo hàm của phần đầu theo $Q_a$ là $e^{Q_a}/\sum_b e^{Q_b}$, chính là softmax. Phần sau là $\sum_a\hat\beta_aQ_a$, với $\hat\beta_a$ là tần suất hành động $a$ trong dữ liệu, nên đạo hàm của nó là $\hat\beta_a$. Trừ cho nhau:
 
 $$\nabla C(Q)=\operatorname{softmax}(Q)-\hat\beta$$
 
 Hãy đọc nó như một phép so sánh. Softmax là "nếu tin vào điểm số hiện tại, bạn sẽ chọn hành động này bao nhiêu lần". $\hat\beta$ là "trong dữ liệu, người ta đã chọn nó bao nhiêu lần". Vế đầu lớn hơn thì $Q$ bị hạ, nhỏ hơn thì $Q$ được nâng. Đây mới là lực của riêng số hạng phạt. Lực của loss Bellman và bước cập nhật policy còn phải cộng vào sau.
+
+:::slow Ai bị hạ, ai được nâng?
+Hai hành động, $Q=(0;\,0)$, nên softmax là $(0{,}5;\,0{,}5)$. Nếu dữ liệu chỉ có hành động đầu, $\hat\beta=(1;\,0)$ và gradient là $(-0{,}5;\,+0{,}5)$. Ta đi ngược gradient, nên $Q$ thứ nhất được nâng, $Q$ thứ hai bị hạ.
+
+Đổi sang $Q=(\ln3;\,0)$, dữ liệu chia đều. Softmax là $(0{,}75;\,0{,}25)$, gradient là $(+0{,}25;\,-0{,}25)$. Hành động đầu có trong dữ liệu hẳn hoi mà vẫn bị hạ, vì điểm của nó cao hơn mức mà tần suất chống lưng được.
+:::
 
 [[9 anim]]
 % scene=ood id=anim-orl-cql-1
@@ -79,7 +85,7 @@ Khi bạn chạy một mạng nơ-ron thật, policy đổi liên tục và mạ
 
 ## O3.3 | Vặn $\alpha$ và xem chuyện gì xảy ra
 
-Trước hết, hãy cho CQL chạy thử trên một bài toán nhỏ. Có năm hành động nhưng dữ liệu chỉ chứa hai hành động đầu, với giá trị thật $1{,}0$ và $0{,}5$. Ba hành động còn lại chưa ai thử, và mạng khởi đầu với ước lượng ảo $3{,}0$ cho mỗi cái. Không có số hạng phạt, chẳng gì chạm tới ba con số $3{,}0$ ấy.
+Trước khi đọc kỹ định lý, hãy nhìn CQL chạy trên một bài toán nhỏ mà ta biết trước đáp án. Có năm hành động nhưng dữ liệu chỉ chứa hai hành động đầu, với giá trị thật $1{,}0$ và $0{,}5$. Ba hành động còn lại chưa ai thử, và mạng khởi đầu với ước lượng ảo $3{,}0$ cho mỗi cái. Không có số hạng phạt, chẳng gì chạm tới ba con số $3{,}0$ ấy.
 
 [[14 code]]
 .title CQL trên bandit có hành động chưa ai thử
@@ -111,7 +117,7 @@ Số hạng phạt ban đầu là $\log(e^2+e^5+e^1)-2\approx3{,}0659$. Khi hạ
 
 Ví dụ của ta dùng biến thể CQL-H, trong khi policy cũng đang được học. Muốn có cận dưới ở đây phải dùng định lý 3.3, với điều kiện policy đủ gần phân phối Boltzmann từ $Q$ và một bất đẳng thức khống chế phần lệch.
 
-Một câu để tự kiểm tra: nếu bạn nhân mọi reward với 10 mà giữ nguyên $\alpha$, mức thận trọng có còn như cũ không? Không, vì sai số Bellman và số hạng phạt lớn lên theo hai tốc độ khác nhau. O3.11 sẽ tính cụ thể.
+Trong danh sách điều kiện có câu "$\alpha$ đủ lớn", và chữ "đủ" ấy gắn với một thang đo. Bạn thử nghĩ trước: nếu nhân mọi reward với 10 mà giữ nguyên $\alpha$, mức thận trọng có còn như cũ không? O3.11 sẽ tính.
 
 :::note Câu nên nhớ khi trích dẫn CQL
 Hãy nói "CQL cho cận dưới của giá trị *kỳ vọng* của policy, với các giả định của định lý". Nếu rút gọn thành "Q của CQL luôn thấp hơn thật", người nghe sẽ tưởng mọi hành động có điểm cao đều an toàn, và đó là một kết luận nguy hiểm khi triển khai.
@@ -119,11 +125,11 @@ Hãy nói "CQL cho cận dưới của giá trị *kỳ vọng* của policy, v�
 
 ## O3.7 | Một cách đọc khác: cross-entropy
 
-Gradient $\operatorname{softmax}(Q)-\hat\beta$ hẳn làm bạn nhớ tới một thứ rất quen: gradient của bài toán phân loại. Không phải trùng hợp. Đặt $b_a$ là tần suất của hành động $a$ trong dữ liệu, tổng bằng $1$. Khi đó
+Gradient $\operatorname{softmax}(Q)-\hat\beta$ hẳn làm bạn nhớ tới một thứ rất quen: gradient của bài toán phân loại, cũng là gradient theo logit trong SFT ở [IT3](lesson:it-logloss). Hai thứ trùng nhau vì hai loss là một. Đặt $b_a$ là tần suất của hành động $a$ trong dữ liệu, tổng bằng $1$. Cross-entropy giữa $b$ và softmax là $-\sum_ab_a\log\operatorname{softmax}(Q)_a$. Thay $\log\operatorname{softmax}(Q)_a=Q_a-\log\sum_{a'}e^{Q_{a'}}$ vào, ta có lại đúng $C(Q)$. Tách cross-entropy thành entropy cộng KL thì được
 
 $$C(Q)=\log\sum_a e^{Q_a}-\sum_a b_aQ_a=H(b)+\mathrm{KL}\big(b\,\|\,\operatorname{softmax}(Q)\big)$$
 
-Nói bằng lời, số hạng phạt chính là cross-entropy, trong đó dữ liệu là nhãn và $Q$ là logit. Nó muốn phân phối tạo từ $Q$ giống với thói quen trong dữ liệu.
+Trong cách đọc này, dữ liệu là nhãn và $Q$ là logit. Số hạng phạt muốn phân phối tạo từ $Q$ giống với thói quen trong dữ liệu.
 
 Cách đọc này cho ta ngay hai hệ quả. Thứ nhất, một hành động *có* trong dữ liệu vẫn bị hạ nếu $Q$ của nó cao quá mức so với tần suất. Thứ hai, cộng cùng một hằng số vào mọi $Q$ không đổi softmax, nên không đổi $C(Q)$. Vậy riêng số hạng phạt không hề biết $Q$ nên lớn cỡ nào; mức tuyệt đối do loss Bellman giữ.
 
@@ -134,11 +140,15 @@ Cách đọc này cho ta ngay hai hệ quả. Thứ nhất, một hành động 
 
 ## O3.8 | Có những giá trị bị kéo xuống mãi không dừng
 
-Trong lần chạy ở O3.3, ba giá trị lạ dừng ở $-2{,}53$ hoặc $-4{,}08$. Vì sao lại là những số đó? Câu trả lời hơi hụt hẫng: vì ta hết số bước.
+Trong lần chạy ở O3.3, ba giá trị lạ dừng ở $-2{,}53$ hoặc $-4{,}08$. Lý do chúng dừng ở đó hơi hụt hẫng: ta hết số bước.
 
 Lấy $b=(0{,}5;\,0{,}5;\,0)$ và $Q=(0,\,0,\,-K)$. Khi $K$ tăng, số hạng phạt là $\log(2+e^{-K})$, tiến dần về $\log 2$ mà không bao giờ chạm. Gradient ở hành động thứ ba luôn dương dù $K$ lớn thế nào, nên tối ưu cứ kéo nó xuống mãi, chậm dần. Loss Bellman cũng không cản, vì không có dòng dữ liệu nào nhắc tới hành động ấy.
 
 Bởi vậy đừng đọc $-4{,}08$ như "CQL đánh giá hành động này tệ cỡ $-4{,}08$". Con số ấy là dấu vết của số bước và learning rate. Trong mạng nơ-ron, các hành động dùng chung tham số nên bức tranh còn khác nữa. Ví dụ nhỏ này chỉ giúp bạn nắm chắc hướng của lực kéo.
+
+:::far Logit chạy ra vô hạn là chuyện quen
+Số hạng phạt là một cross-entropy, nên nó mang theo tật của cross-entropy: nhãn bằng $0$ thì softmax chỉ tới gần chứ không bao giờ chạm, và logit cứ trôi mãi. Tung đồng xu ba lần đều ngửa ở [ST1](lesson:st-likelihood) cũng đòi logit vô hạn. Trong DPO, cặp nào cũng chỉ có một chiều thắng thì margin tăng không dừng ([DP4](lesson:dpo-coverage)). Ở cả ba nơi, con số cuối cùng cho biết bạn đã dừng lúc nào, hoặc có thêm lực nào giữ lại.
+:::
 
 ## O3.9 | Cái gì đứng yên, cái gì đang chạy?
 
@@ -154,7 +164,7 @@ Từ đầu bài ta cộng $e^{Q}$ trên mọi hành động. Với cánh tay ro
 
 $$\hat Z=\frac1K\sum_{k=1}^K\frac{e^{Q(a_k)/T}}{q(a_k)}$$
 
-Vì sao phải chia cho $q(a_k)$? Hãy thử với trường hợp dễ nhất: $Q=0$ khắp nơi, trên một đoạn dài $2$, $T=1$. Tích phân thật là $2$. Lấy mẫu đều thì $q=0{,}5$, mỗi mẫu góp $1/0{,}5=2$, trung bình bằng $2$, đúng. Nếu quên chia, bạn được $1$, và $\log1=0$ thay vì $\log2$.
+Chia cho $q(a_k)$ là importance sampling ở [F1](lesson:g1-prob): vùng nào bốc nhiều thì mỗi mẫu ở đó phải nhẹ đi. Hãy thử với trường hợp dễ nhất: $Q=0$ khắp nơi, trên một đoạn dài $2$, $T=1$. Tích phân thật là $2$. Lấy mẫu đều thì $q=0{,}5$, mỗi mẫu góp $1/0{,}5=2$, trung bình bằng $2$, đúng. Nếu quên chia, bạn được $1$, và $\log1=0$ thay vì $\log2$.
 
 Sai một hằng số thì có sao không? Khi $\alpha$ cố định và $Q$ phẳng thì không, vì hằng số biến mất khi lấy đạo hàm. Nhưng nếu $\alpha$ tự điều chỉnh theo khoảng cách mục tiêu, hằng số ấy dịch luôn mục tiêu. Và khi $Q$ không phẳng, bỏ mật độ đi làm lệch cả gradient, vì những vùng được lấy mẫu nhiều sẽ bị tính nhiều hơn.
 
@@ -162,7 +172,7 @@ Còn một điểm tinh tế: $\hat Z$ đúng về trung bình, nhưng $\log\hat
 
 ## O3.11 | Đổi thang reward thì $\alpha$ có còn đúng?
 
-Giờ ta trả lời câu hỏi ở cuối O3.6. Nhân mọi $Q$ và target với $c$. Sai số Bellman là bình phương nên tăng $c^2$ lần. Số hạng phạt dạng $T\log\sum e^{Q/T}$ chỉ tăng $c$ lần, mà ngay cả điều đó cũng đòi $T$ phải tăng theo $c$. Nếu $T$ đứng yên, nó thậm chí không tăng theo một tỉ lệ cố định nào. Vậy giữ $\alpha$ trong khi đổi thang reward, đổi đơn vị hành động hay đổi số mẫu là đang đổi mức thận trọng mà không hay biết.
+Giờ ta trả lời câu hỏi ở cuối O3.6. Nhân mọi $Q$ và target với $c$. Sai số Bellman là bình phương nên tăng $c^2$ lần. Số hạng phạt dạng $T\log\sum e^{Q/T}$ chỉ tăng $c$ lần, mà ngay cả điều đó cũng đòi $T$ phải tăng theo $c$. Với $c=10$, một bên lớn lên 100 lần, bên kia 10 lần, nên cùng một $\alpha$ mà lực phạt yếu đi mười lần so với lực Bellman. Nếu $T$ đứng yên, nó thậm chí không tăng theo một tỉ lệ cố định nào. Vậy giữ $\alpha$ trong khi đổi thang reward, đổi đơn vị hành động hay đổi số mẫu là đang đổi mức thận trọng mà không hay biết.
 
 Bản Lagrangian không giúp bạn thoát khỏi chuyện này, nó chỉ chuyển câu hỏi sang khoảng cách mục tiêu, dấu của hệ số nhân và tốc độ cập nhật của hệ số ấy. Ràng buộc được thỏa trên các batch nhiễu cũng chưa nói gì về return.
 

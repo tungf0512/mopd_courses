@@ -18,8 +18,8 @@ Hai người cùng sửa một lỗi, người gần đúng cũng bị mắng nh
 - Tính lực đẩy lên từng chuyên gia theo hai cách: cùng vá một lỗi, và chia trách nhiệm.
 - Tự tay làm một nhịp E và một nhịp M cho hỗn hợp chuyên gia.
 - Kể được bốn điểm khác nhau giữa MoE năm 1991 và lớp MoE trong LLM.
-.pre CL2 về thuật toán EM, B5 về cấu trúc lớp MoE.
-.next MX2 theo dấu gradient chảy về router top-k.
+.pre CL2 về trách nhiệm và thuật toán EM, B5 về cấu trúc lớp MoE.
+.next MX2 theo dấu gradient chảy về router top-k, nơi chỉ vài chuyên gia được chạy.
 [[/]]
 
 ## MX1.1 | Hai chuyên gia cùng vá một lỗi
@@ -37,22 +37,38 @@ Nhìn lại thì thấy vô lý. Người thứ nhất gần đúng mà vẫn b�
 
 ## MX1.2 | Điểm này là việc của ai?
 
-Lời giải của họ là đổi câu chuyện về cách dữ liệu sinh ra. Đừng nghĩ đáp án là tổng công sức của cả nhóm. Hãy giả sử mỗi điểm dữ liệu do **một** chuyên gia tạo ra: gate chọn chuyên gia $i$ với xác suất $g_i$, rồi chuyên gia ấy cho ra đáp án quanh dự đoán $\mu_i$ của mình, dao động với độ lệch chuẩn $\sigma$. Khi đã thấy đáp án, ta có thể hỏi ngược lại: nhiều khả năng ai đã tạo ra nó?
+Muốn mỗi người có phần việc riêng, trước hết phải có cách nói một điểm dữ liệu thuộc về ai. Bốn tác giả đổi câu chuyện về cách dữ liệu sinh ra. Họ thôi coi đáp án là tổng công sức của cả nhóm, và giả sử mỗi điểm dữ liệu do **một** chuyên gia tạo ra: gate chọn chuyên gia $i$ với xác suất $g_i$, rồi chuyên gia ấy cho ra đáp án quanh dự đoán $\mu_i$ của mình, dao động với độ lệch chuẩn $\sigma$. Khi đã thấy đáp án, ta có thể hỏi ngược lại: nhiều khả năng ai đã tạo ra nó?
 
 [[8 formula]]
 % công thức (giữ nguyên): p(d\mid x)=\sum_i g_i(x)\,\mathcal N(d;\mu_i(x),\sigma^2),\qquad h_i=\frac{g_i\,\mathcal N(d;\mu_i,\sigma^2)}{\sum_j g_j\,\mathcal N(d;\mu_j,\sigma^2)}
 .cap Bên trái là xác suất của đáp án khi chưa biết ai tạo ra nó. Bên phải là công thức Bayes: phần của mỗi chuyên gia trong tổng ấy.
 [[/]]
 
-Con số $h_i$ được gọi là **trách nhiệm** của chuyên gia $i$ với điểm dữ liệu này. Gradient của log-likelihood theo $\mu_i$ bằng $h_i(d-\mu_i)/\sigma^2$. So với cách cũ có hai thay đổi. Phần thiếu bây giờ là của riêng từng người, $d-\mu_i$, không còn là của cả nhóm. Và trọng số là trách nhiệm tính sau khi đã nhìn đáp án, không phải mức tin tưởng ban đầu của gate.
+Con số $h_i$ được gọi là **trách nhiệm** của chuyên gia $i$ với điểm dữ liệu này. Bạn đã tính đúng thứ ấy ở bước E của [CL2](lesson:cl-em); chỗ mới là trọng số trộn $g_i$ giờ phụ thuộc đầu vào $x$.
 
-Áp vào ví dụ mở đầu với $\sigma=0{,}5$. Hai người sai $0{,}2$ và $1{,}0$, nên hai mật độ tỉ lệ với $\exp(-0{,}08)$ và $\exp(-2)$. Chia cho tổng, trách nhiệm là $0{,}872$ và $0{,}128$. Lực đẩy lên người thứ nhất là $0{,}872\times0{,}2/0{,}25\approx0{,}698$, lên người thứ hai là $0{,}128\times1/0{,}25\approx0{,}511$. Người thứ hai sai gấp năm lần mà bị kéo nhẹ hơn. Điểm này được xem là việc của người thứ nhất, và người thứ hai được để yên cho những điểm khác.
+Giờ tìm lực đẩy lên $\mu_i$, tức đạo hàm của $\log p(d\mid x)$. Đạo hàm của log một tổng là đạo hàm của từng số hạng chia cho cả tổng. Chỉ số hạng thứ $i$ chứa $\mu_i$. Nhích $\mu_i$ thì số hạng ấy đổi một tỉ lệ $(d-\mu_i)/\sigma^2$ so với chính nó, mà nó chiếm phần $h_i$ của cả tổng. Nhân lại, lực đẩy là $h_i(d-\mu_i)/\sigma^2$.
+
+:::slow Vì sao phải nhân thêm $h_i$?
+Giả sử gate tin hai người ngang nhau, và mật độ của đáp án dưới người thứ nhất là $0{,}6$, dưới người thứ hai là $0{,}2$. Tổng là $0{,}5\times0{,}6+0{,}5\times0{,}2=0{,}4$, trong đó người thứ nhất góp $0{,}3$, tức $3/4$. Làm mật độ của người thứ nhất tăng 10% thì tổng tăng $0{,}03$, chỉ là $7{,}5\%$ của $0{,}4$: đúng $3/4$ của 10%. Ai góp phần nào trong tổng thì nỗ lực của người ấy được tính đúng phần đó.
+:::
+
+So với cách cũ có hai thay đổi. Phần thiếu bây giờ là của riêng từng người, $d-\mu_i$, không còn là của cả nhóm. Và trọng số là trách nhiệm tính sau khi đã nhìn đáp án, không phải mức tin tưởng ban đầu của gate.
+
+Áp vào ví dụ mở đầu với $\sigma=0{,}5$. Mật độ chuẩn tỉ lệ với $\exp\!\big(-(d-\mu_i)^2/(2\sigma^2)\big)$, ở đây $2\sigma^2=0{,}5$. Hai người sai $0{,}2$ và $1{,}0$, nên hai mật độ tỉ lệ với $\exp(-0{,}08)$ và $\exp(-2)$. Chia cho tổng, trách nhiệm là $0{,}872$ và $0{,}128$. Lực đẩy lên người thứ nhất là $0{,}872\times0{,}2/0{,}25\approx0{,}698$, lên người thứ hai là $0{,}128\times1/0{,}25\approx0{,}511$. Người thứ hai sai gấp năm lần mà bị kéo nhẹ hơn. Điểm này được xem là việc của người thứ nhất, và người thứ hai được để yên cho những điểm khác.
+
+:::far Cả đội chung một điểm số
+Ở MX1.1, người gần đúng bị kéo theo lỗi của bạn mình vì cả nhóm chỉ có một phần thiếu chung. RL gặp lại đúng cảnh ấy khi nhiều agent cùng nhận một phần thưởng: trong [RF2](lesson:rf-collective-credit), hành động nào cũng nhân với cùng điểm của đội, nên người làm đúng cũng bị phạt cùng người làm sai. Cách chữa thì khác. Ở đây mỗi chuyên gia có dự đoán riêng để so với đáp án. Ở đó ta phải hỏi: giữ nguyên những người khác, đổi hành động của riêng người này thì điểm thay đổi bao nhiêu?
+:::
 
 ## MX1.3 | Sở trường tự nảy ra
 
-Một khác biệt nhỏ ban đầu sẽ lớn dần. Ai giỏi hơn một chút ở vùng nào thì nhận nhiều trách nhiệm hơn ở vùng đó, học thêm về nó, rồi càng giỏi hơn. Lab của bài cho thấy chuyện này diễn ra nhanh ra sao. Dữ liệu có hai nửa: nửa trái có đáp án quanh $+1$, nửa phải quanh $-1$. Hai chuyên gia xuất phát gần như giống nhau, ở $0{,}2$ và $-0{,}1$. Sau một vòng, họ đã tách về $+0{,}591$ và $-0{,}491$. Vài vòng nữa, họ dừng ở $+1{,}05$ và $-0{,}95$, đúng bằng trung bình của hai nửa. Log-likelihood đi từ $-16{,}99$ lên $-7{,}46$ rồi $-2{,}006$. Xác suất gate gửi nửa trái cho đúng người tăng từ $0{,}768$ lên $0{,}996$ rồi xấp xỉ 1.
+Ở trên ta mới xét một điểm. Với nhiều điểm, một khác biệt nhỏ ban đầu sẽ lớn dần. Ai giỏi hơn một chút ở vùng nào thì nhận nhiều trách nhiệm hơn ở vùng đó, học thêm về nó, rồi càng giỏi hơn.
 
-Cách học ở đây là EM, bạn đã gặp ở mô hình trộn Gaussian. Nhịp E tính trách nhiệm. Nhịp M cho mỗi chuyên gia khớp lại dữ liệu với trọng số là trách nhiệm của mình, và cho gate học bắt chước các trách nhiệm ấy. Jordan và Jacobs đi xa hơn trong bài [Hierarchical Mixtures of Experts and the EM Algorithm](https://doi.org/10.1162/neco.1994.6.2.181) năm 1994, xếp nhiều gate thành một cái cây rồi dùng EM để học. Mỗi vòng EM không bao giờ làm log-likelihood giảm. Nhưng "không giảm" chưa phải "tốt nhất": nó vẫn có thể kẹt ở chỗ xấu, chẳng hạn một chuyên gia ôm hết dữ liệu còn người kia ngồi không.
+Lab của bài cho thấy chuyện này diễn ra nhanh ra sao. Dữ liệu có hai nửa: nửa trái có đáp án quanh $+1$, nửa phải quanh $-1$. Hai chuyên gia xuất phát gần như giống nhau, ở $0{,}2$ và $-0{,}1$. Sau một vòng, họ đã tách về $+0{,}591$ và $-0{,}491$. Vài vòng nữa, họ dừng ở $+1{,}05$ và $-0{,}95$, đúng bằng trung bình của hai nửa. Log-likelihood đi từ $-16{,}99$ lên $-7{,}46$ rồi $-2{,}006$. Xác suất gate gửi nửa trái cho đúng người tăng từ $0{,}768$ lên $0{,}996$ rồi xấp xỉ 1.
+
+Cách học ở đây là EM, thuật toán bạn đã dùng cho mô hình trộn Gaussian ở CL2. Nhịp E tính trách nhiệm. Nhịp M cho mỗi chuyên gia khớp lại dữ liệu với trọng số là trách nhiệm của mình, và cho gate học bắt chước các trách nhiệm ấy.
+
+Jordan và Jacobs đi xa hơn trong bài [Hierarchical Mixtures of Experts and the EM Algorithm](https://doi.org/10.1162/neco.1994.6.2.181) năm 1994, xếp nhiều gate thành một cái cây rồi dùng EM để học. Mỗi vòng EM không bao giờ làm log-likelihood giảm. Nhưng "không giảm" chưa phải "tốt nhất": nó vẫn có thể kẹt ở chỗ xấu, chẳng hạn một chuyên gia ôm hết dữ liệu còn người kia ngồi không.
 
 ## MX1.4 | Từ năm 1991 tới một lớp trong Transformer
 
@@ -75,7 +91,7 @@ Mỗi chuyên gia cũng phải nhận *đủ dữ liệu*. Chia đều 1.000 m�
 
 ## MX1.6 | Nhìn đáp án rồi mới chọn người trả lời
 
-Đây là lỗi khiến con số báo cáo đẹp giả tạo. Trách nhiệm $h_i$ được tính từ đáp án, nên chỉ có lúc huấn luyện. Lúc dự đoán ta chưa biết đáp án, trong tay chỉ có $g_i$. Nếu bạn chấm mô hình bằng cách giao mỗi điểm cho chuyên gia có $h$ lớn nhất, bạn đang xem đáp án rồi mới chỉ định ai trả lời, lần nào cũng chọn trúng người gần nhất. Hãy chấm bằng $p(d\mid x)$ tính từ $g$.
+Còn một lỗi hay gặp khi chấm hỗn hợp chuyên gia, và nó khiến con số báo cáo đẹp giả tạo. Trách nhiệm $h_i$ được tính từ đáp án, nên chỉ có lúc huấn luyện. Lúc dự đoán ta chưa biết đáp án, trong tay chỉ có $g_i$. Nếu bạn chấm mô hình bằng cách giao mỗi điểm cho chuyên gia có $h$ lớn nhất, bạn đang xem đáp án rồi mới chỉ định ai trả lời, lần nào cũng chọn trúng người gần nhất. Hãy chấm bằng $p(d\mid x)$ tính từ $g$.
 
 [[23 code]]
 .title MX1 · Cùng vá lỗi, chia trách nhiệm, và EM trên tám điểm

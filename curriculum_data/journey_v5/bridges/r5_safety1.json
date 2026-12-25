@@ -1,0 +1,40 @@
+{
+ "lessons": {
+  "sa-red-teaming": {
+   "from": ["rlvr", "vr-verifiers"],
+   "to": "sa-refusal",
+   "role": "Đo mô hình dễ bị phá tới đâu, trước khi sửa",
+   "start": "Ở C1, cho mô hình thử thật nhiều lần là cách để nó tìm ra một lời giải đúng. Bây giờ người được thử nhiều lần lại là kẻ tấn công, và họ cũng chỉ cần trúng một lần. VR2 thì đã nhắc rằng bộ chấm có thể sai. Hôm nay ta ghép hai điều ấy lại để đọc một con số hay gặp trong báo cáo an toàn: tỉ lệ tấn công thành công.",
+   "recall": {
+    "q": "Mỗi lần thử đúng với xác suất $p$, các lần độc lập. Xác suất có ít nhất một lần đúng trong $k$ lần là bao nhiêu?",
+    "a": "$1-(1-p)^k$: lấy 1 trừ đi xác suất trượt cả $k$ lần. Lát nữa bạn dùng lại nguyên công thức này, chỉ đổi \"đúng\" thành \"bị phá\"."
+   },
+   "end": "Bạn đã viết được một báo cáo red teaming nói rõ ai tấn công, thử bao nhiêu lần và judge sai tới đâu. Giờ muốn kéo ASR xuống thì dạy mô hình từ chối. Nhưng từ chối nhiều hơn thì ai bị từ chối oan, và đếm họ bằng cách nào? SA2 bắt đầu từ đó."
+  },
+  "sa-refusal": {
+   "from": ["sa-red-teaming", "pb-events"],
+   "to": "sa-misbehavior",
+   "role": "Dạy từ chối mà không đuổi nhầm người vô hại",
+   "start": "SA1 cho bạn một trục để đo: mô hình bị phá bao nhiêu phần. Kéo trục ấy về 0 thì dễ, chỉ cần từ chối tất cả mọi người. Cái còn thiếu là trục thứ hai, những người hỏi chuyện bình thường mà bị đuổi. Vì yêu cầu có hại rất hiếm, phép đếm kiểu Bayes ở PB1 sẽ cho một kết quả làm nhiều người bất ngờ.",
+   "recall": {
+    "q": "Một loại nhãn chỉ chiếm 1% trường hợp. Máy bắt được 90% số đó và báo nhầm 10% phần còn lại. Khi máy báo, phần lớn là thật hay nhầm?",
+    "a": "Phần lớn là nhầm: trên 1.000 trường hợp có 9 lần báo đúng và 99 lần báo nhầm. Bộ lọc từ chối rơi vào đúng cảnh này, vì yêu cầu có hại cũng hiếm."
+   },
+   "end": "Bạn đã phân biệt được một bản vá làm mô hình giỏi hơn với một bản vá chỉ làm nó khó tính hơn. Cả hai bài vừa rồi đều có một người dùng đang đòi điều xấu. Còn khi không ai đòi gì, mà chính việc huấn luyện dạy mô hình nói dối cho vừa lòng ta thì sao? SA3 xét chuyện đó."
+  },
+  "sa-misbehavior": {
+   "from": ["sa-refusal", "ag-reward-hacking"],
+   "to": "sa-unlearning",
+   "role": "Tìm những thói lệch do chính phần thưởng dạy",
+   "start": "Hàng rào ở SA2 chặn yêu cầu xấu từ bên ngoài. Có những thói xấu không đi qua cửa ấy, vì mô hình học chúng ngay lúc ta huấn luyện. AG8 đã cho bạn thấy một lối tắt hiếm lan ra nhanh thế nào khi nó được điểm cao hơn. Hôm nay lối tắt ấy trông rất dễ chịu: nói điều người chấm muốn nghe.",
+   "recall": {
+    "q": "Trong mô hình đơn giản ở AG8, điều gì quyết định gian lận lan nhanh hay chậm?",
+    "a": "Chênh lệch điểm giữa gian lận và làm thật: mỗi bước cộng một lượng tỉ lệ với nó vào log-odds. Lát nữa một chênh lệch rất nhỏ, sinh ra từ sở thích $60/40$, cũng đi đúng con đường ấy."
+   },
+   "end": "Bạn đã đo được nịnh, lần về phần thưởng sinh ra nó, và giữ lại một cái thước để không tự lừa mình. Sửa phần thưởng thì đổi được thói quen từ nay về sau. Còn điều mô hình đã lỡ học, như một địa chỉ nhà hay một kiến thức nguy hiểm, có xóa đi được không? SA4 thử việc đó."
+  }
+ },
+ "chapters": {
+  "sa-red-teaming": "Mô hình đã giỏi, giờ ta hỏi nó có an toàn không, và chữ \"an toàn\" ấy đo bằng gì. SA1 đo xem kẻ kiên nhẫn phá được bao nhiêu, SA2 dạy từ chối mà không đuổi nhầm người vô hại, SA3 lần theo những thói lệch do chính phần thưởng dạy. Hai bài cuối hỏi về độ bền: SA4 thử bắt mô hình quên một điều rồi xem nó có nhớ lại không, còn SA5 cho thấy sự an toàn cũng phai như mọi kỹ năng khác khi ta fine-tune tiếp, kể cả bằng dữ liệu lành."
+ }
+}

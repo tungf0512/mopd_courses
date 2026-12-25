@@ -18,22 +18,22 @@ Làm sao từ một màn hình nhiễu trắng xóa lại hiện ra được m�
 - Tự cài phần huấn luyện và lấy mẫu của DDPM.
 - Hiểu trường vận tốc trong flow matching, và điều gì quyết định cần bao nhiêu bước.
 - Dùng classifier-free guidance và thấy cái giá của nó: bám điều kiện hơn thì kém đa dạng hơn.
-.pre F1 về phân phối Gaussian, N2 về mạng nơ-ron, P2 về vòng lặp huấn luyện.
-.next DF1 tới DF9 về phần toán đứng sau, D2 về masked diffusion cho văn bản.
+.pre F1 về phân phối Gaussian, PB2 về lời đoán tốt nhất theo sai số bình phương, N2 về mạng nơ-ron, P2 về vòng lặp huấn luyện.
+.next DF1 tới DF9 về phần toán đứng sau, D2 về masked diffusion, bản dành cho văn bản.
 [[/]]
 
 Mô hình sinh học cách tạo ra dữ liệu mới trông giống dữ liệu huấn luyện. Diffusion làm việc này một cách rất kiên nhẫn: bắt đầu từ nhiễu thuần túy và **gỡ nhiễu từng chút một** cho tới khi thành một mẫu dữ liệu. Ở mỗi bước, một mạng nơ-ron trả lời đúng một câu hỏi: đang đứng ở đây, với mức nhiễu này, nên đi hướng nào để giống dữ liệu thật hơn?
 
 ## N4.1 | DDPM: phá đi để học cách dựng lại
 
-Mạng học trả lời câu hỏi ấy bằng cách nào, khi không ai có sẵn đáp án? Mẹo là tự tạo ra đáp án: lấy dữ liệu sạch, tự tay thêm nhiễu vào, rồi hỏi mạng xem mình vừa thêm gì. Ta biết chính xác lượng nhiễu đã thêm, nên chấm điểm được ngay.
+Mạng học trả lời câu hỏi ấy bằng cách nào, khi không ai có sẵn đáp án? Mẹo là tự tạo ra đáp án: lấy dữ liệu sạch, tự tay thêm nhiễu vào, rồi hỏi mạng xem mình vừa thêm gì. Ta biết chính xác lượng nhiễu đã thêm, nên chấm điểm được ngay. Mô hình ngôn ngữ cũng tự có nhãn theo lối ấy: giấu token kế tiếp đi rồi bắt mạng đoán.
 
 1. Lấy một mẫu sạch $x_0$ và chọn ngẫu nhiên một mức nhiễu $t$.
-2. Tạo bản nhiễu trong một phép tính (bài D1): $x_t=\sqrt{\bar{\alpha}_t}\,x_0+\sqrt{1-\bar{\alpha}_t}\,\epsilon$, với $\epsilon$ là nhiễu Gaussian. Mức $\bar\alpha_t$ càng nhỏ thì tín hiệu còn lại càng ít.
+2. Tạo bản nhiễu trong một phép tính: $x_t=\sqrt{\bar{\alpha}_t}\,x_0+\sqrt{1-\bar{\alpha}_t}\,\epsilon$, với $\epsilon$ là nhiễu Gaussian. Mức $\bar\alpha_t$ càng nhỏ thì tín hiệu còn lại càng ít. N4.7 thay số vào công thức này, còn DF2 giải thích vì sao gộp được $t$ lần thêm nhiễu thành một.
 3. Đưa $x_t$ và $t$ cho mạng, bảo nó đoán $\epsilon$. Loss là sai số bình phương.
 4. Lặp lại rất nhiều lần với dữ liệu và mức nhiễu khác nhau.
 
-Học xong, ta dùng mạng theo chiều ngược lại: bắt đầu từ nhiễu ở $t=T$ và lùi dần từng bước.
+Học xong, ta dùng mạng theo chiều ngược lại: bắt đầu từ nhiễu ở $t=T$ và lùi dần từng bước. Công thức lùi cần thêm hai ký hiệu. $\beta_t$ là lượng nhiễu (phương sai) mà riêng bước $t$ thêm vào, và $\alpha_t=1-\beta_t$ là phần tín hiệu bước ấy giữ lại. Nhân các $\alpha$ từ bước 1 tới bước $t$ thì được $\bar\alpha_t$ ở trên.
 
 [[4 mathdeep]]
 % công thức (giữ nguyên): x_{t-1}=\dfrac{1}{\sqrt{\alpha_t}}\left(x_t-\dfrac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\,\epsilon_\theta(x_t,t)\right)+\sigma_t z,\qquad z\sim\mathcal{N}(0,I),\;\sigma_t^2=\beta_t
@@ -60,13 +60,13 @@ Học xong, ta dùng mạng theo chiều ngược lại: bắt đầu từ nhi�
 
 ## N4.2 | Có phải đi đủ từng bước không?
 
-DDPM trong lab đi 200 bước, tức gọi mạng 200 lần cho một mẫu. [DDIM](https://arxiv.org/abs/2010.02502) cho thấy vẫn mạng đã huấn luyện ấy có thể lấy mẫu trên một lịch thưa hơn. Nó còn có một chế độ tất định: cùng nhiễu ban đầu thì luôn ra cùng một mẫu. Bao nhiêu bước là đủ thì tùy mô hình và mức chất lượng bạn cần.
+Lùi từng bước nhỏ thì chắc chắn nhưng chậm. DDPM trong lab đi 200 bước, tức gọi mạng 200 lần cho một mẫu. [DDIM](https://arxiv.org/abs/2010.02502) cho thấy vẫn mạng đã huấn luyện ấy có thể lấy mẫu trên một lịch thưa hơn. Nó còn có một chế độ tất định: cùng nhiễu ban đầu thì luôn ra cùng một mẫu. Bao nhiêu bước là đủ thì tùy mô hình và mức chất lượng bạn cần.
 
 Có một cách nhìn khác giúp hiểu vì sao cùng một mạng dùng được cho nhiều cách lấy mẫu. Khi nhiễu là Gaussian, mạng đoán nhiễu tốt nhất theo sai số bình phương, gọi là $\epsilon^*$, liên hệ trực tiếp với **score**, tức hướng mà mật độ của dữ liệu đã nhiễu tăng nhanh nhất:
 
 $$\nabla_{x_t}\log p_t(x_t)=-\frac{\epsilon^*(x_t,t)}{\sqrt{1-\bar\alpha_t}}$$
 
-Dấu trừ rất dễ nhớ: đi ngược hướng nhiễu là đi về nơi có nhiều dữ liệu. Biết hướng ấy ở mọi mức nhiễu rồi thì đi bước dài hay bước ngắn, có rắc thêm nhiễu hay không, là lựa chọn của cách lấy mẫu.
+Dấu trừ rất dễ nhớ: đi ngược hướng nhiễu là đi về nơi có nhiều dữ liệu. DF3 sẽ chứng minh công thức này. Biết hướng ấy ở mọi mức nhiễu rồi thì đi bước dài hay bước ngắn, có rắc thêm nhiễu hay không, là lựa chọn của cách lấy mẫu.
 
 ## N4.3 | Flow matching: nối dữ liệu với nhiễu bằng một đường thẳng
 
@@ -85,6 +85,12 @@ Nếu mục đích chỉ là đi từ nhiễu về dữ liệu, sao không nối
 .origin Lipman và cộng sự (Flow Matching, 2022), Liu và cộng sự (Rectified Flow, 2022). Stable Diffusion 3 (Esser và cộng sự, 2024) dùng rectified flow ở quy mô lớn, và FLUX cũng dựa trên flow matching.
 [[/]]
 
+:::slow Hai đoạn thẳng cắt nhau thì mạng trả lời sao?
+Dữ liệu chỉ có hai điểm, $-1$ và $+1$, khả năng ngang nhau. Bạn đứng ở nhiễu $\epsilon=0{,}3$, lúc $t=1$. Ghép với $+1$ thì vận tốc là $0{,}3-1=-0{,}7$. Ghép với $-1$ thì nó là $0{,}3+1=1{,}3$.
+
+Mạng không biết mình thuộc cặp nào nên trả lời trung bình, $0{,}3$. Đi ngược trọn một bước, bạn tới $0{,}3-0{,}3=0$, giữa hai điểm, nơi không có dữ liệu. Đi từng bước ngắn thì sau mỗi bước, một bên dần hợp lý hơn bên kia, và vận tốc nghiêng về bên ấy.
+:::
+
 ## N4.4 | Classifier-free guidance: bắt mẫu bám sát câu lệnh
 
 Tới đây mô hình sinh được mẫu đẹp, nhưng là mẫu bất kỳ. Bạn muốn "một con mèo đội mũ" cơ. Việc đầu tiên là đưa thêm điều kiện $c$, một nhãn hay một câu mô tả, vào mạng. Nhưng nếu mạng nghe câu lệnh hơi hời hợt thì sao? Ta cần một núm vặn để nó nghe kỹ hơn.
@@ -95,9 +101,13 @@ $$\tilde{v}=v_{\text{không đk}}+s\,(v_{\text{có đk}}-v_{\text{không đk}})$
 
 Ví dụ một chiều: không có câu lệnh, mạng đoán $1$; có câu lệnh, mạng đoán $1{,}5$. Với $s=1$ ta được đúng $1{,}5$. Với $s=3$ ta được $1+3\times0{,}5=2{,}5$, đi xa hơn hẳn về phía câu lệnh. Mẫu bám điều kiện sát hơn, đổi lại các mẫu giống nhau hơn vì đều bị đẩy về cùng một hướng.
 
+:::far Lấy hiệu để tách riêng một ảnh hưởng
+Hiệu của hai dự đoán bỏ đi mọi thứ chúng có chung, chỉ còn phần do câu lệnh. [MR6](lesson:mr6) làm đúng như vậy với teacher trong chưng cất: lấy logit của teacher trừ logit của mô hình gốc để tách riêng phần teacher vừa học được, rồi cộng phần ấy vào student. Ở đó phần chênh được cộng nguyên, còn guidance phóng nó lên $s$ lần. Phóng to một độ chênh thì an toàn tới đâu là câu hỏi của [DF7](lesson:df-guidance).
+:::
+
 ## N4.5 | Latent diffusion: gỡ nhiễu trong không gian nén
 
-Một ảnh $1024\times1024$ có hơn một triệu pixel, mà mỗi bước gỡ nhiễu lại phải xử lý tất cả. Nhiều công sức đổ vào những chi tiết li ti mà mắt ta khó nhận ra. **Latent diffusion** (Rombach và cộng sự, 2022, nền của Stable Diffusion) dùng một autoencoder nén ảnh thành một "latent" nhỏ hơn nhiều lần, chạy toàn bộ quá trình diffusion trên latent, rồi giải nén ra ảnh ở bước cuối. Câu mô tả được đưa vào mạng qua cross-attention.
+Guidance làm mỗi bước phải tính mạng hai lần, nên giá của một lần tính càng đáng để ý. Một ảnh $1024\times1024$ có hơn một triệu pixel, mà mỗi bước gỡ nhiễu lại phải xử lý tất cả. Nhiều công sức đổ vào những chi tiết li ti mà mắt ta khó nhận ra. **Latent diffusion** (Rombach và cộng sự, 2022, nền của Stable Diffusion) dùng một autoencoder nén ảnh thành một "latent" nhỏ hơn nhiều lần, chạy toàn bộ quá trình diffusion trên latent, rồi giải nén ra ảnh ở bước cuối. Câu mô tả được đưa vào mạng qua cross-attention.
 
 Còn văn bản thì sao? Token là những ký hiệu rời rạc, không thể cộng thêm chút nhiễu Gaussian cho chữ "mèo". Ý tưởng tương ứng là che chữ đi rồi đoán lại, và đó là masked diffusion ở các bài D2 tới D4. Trước khi vào lab, hãy dùng hình dưới để xem dữ liệu tan dần vào nhiễu.
 
@@ -130,7 +140,7 @@ Còn văn bản thì sao? Token là những ký hiệu rời rạc, không thể
 
 ## N4.6 | "20 bước" chưa chắc là 20 lần gọi mạng
 
-Khi so hai cách lấy mẫu, người ta hay kể số bước. Nhưng một bước Euler có guidance phải tính cả dự đoán có điều kiện lẫn không điều kiện. Vậy 20 bước có guidance là 40 lượt tính mạng cho mỗi mẫu, gấp đôi 20 bước không guidance. Ghép hai nhánh vào chung một batch thì trong code chỉ còn một lần gọi hàm, còn khối lượng tính vẫn gấp đôi. So sánh công bằng là báo số lượt tính mạng cho mỗi mẫu, hoặc thời gian đo thật, đặt cạnh chất lượng mẫu.
+Có hai mô hình và vài cách lấy mẫu trong tay, việc tự nhiên là đem so. Người ta hay kể số bước, nhưng một bước Euler có guidance phải tính cả dự đoán có điều kiện lẫn không điều kiện. Vậy 20 bước có guidance là 40 lượt tính mạng cho mỗi mẫu, gấp đôi 20 bước không guidance. Ghép hai nhánh vào chung một batch thì trong code chỉ còn một lần gọi hàm, còn khối lượng tính vẫn gấp đôi. So sánh công bằng là báo số lượt tính mạng cho mỗi mẫu, hoặc thời gian đo thật, đặt cạnh chất lượng mẫu.
 
 Đo chất lượng cũng có bẫy. Trong lab 8 cụm, nếu chỉ đếm mẫu nằm gần một tâm, một mô hình đặt mọi mẫu vào đúng một tâm sẽ được điểm tuyệt đối. Vì thế ta đếm thêm số cụm được phủ. Vẫn chưa hết: thử một bộ mẫu lặp đi lặp lại đúng tám tâm, và một bộ mẫu thật có nhiễu $0{,}08$ quanh mỗi tâm. Cả hai đều gần cụm và phủ đủ tám cụm, trong khi bộ đầu chẳng có chút đa dạng nào bên trong mỗi cụm. Bạn thử nghĩ xem cần thêm chỉ số nào để tách hai bộ này ra.
 
@@ -138,11 +148,11 @@ Phần lý thuyết đầy đủ của flow matching nằm trong [bài báo củ
 
 ## N4.7 | Theo một mẫu qua bước thêm nhiễu, bằng số
 
-Bây giờ ta kiểm lại toàn bộ câu chuyện trên một con số duy nhất. Cho $x_0=2$, $\bar\alpha_t=0{,}75$ và nhiễu $\epsilon=-1$. Bản nhiễu là
+Công thức thêm nhiễu ở N4.1 và chữ "trung bình" ở N4.3 gặp nhau trên một con số duy nhất. Cho $x_0=2$, $\bar\alpha_t=0{,}75$ và nhiễu $\epsilon=-1$. Bản nhiễu là
 
 $$x_t=\sqrt{0{,}75}\times2+\sqrt{0{,}25}\times(-1)=\sqrt3-0{,}5\approx1{,}232$$
 
-Nếu biết chính xác $\epsilon=-1$, ta giải ngược được ngay: $x_0=(x_t-\sqrt{1-\bar\alpha_t}\,\epsilon)/\sqrt{\bar\alpha_t}=2$. Nhưng mạng đâu có biết. Nó chỉ thấy $1{,}232$ và mức nhiễu $t$. Con số ấy có thể đến từ $x_0=2$ với nhiễu $-1$, mà cũng có thể đến từ một $x_0$ nhỏ hơn với nhiễu dương. Bị chấm bằng sai số bình phương, câu trả lời tốt nhất là trung bình của mọi khả năng, tức kỳ vọng có điều kiện $\mathbb{E}[\epsilon\mid x_t,t]$. Đây cũng là lý do gỡ hết nhiễu trong một bước cho ra một điểm nằm lưng chừng giữa các cụm.
+Nếu biết chính xác $\epsilon=-1$, ta giải ngược được ngay: $x_0=(x_t-\sqrt{1-\bar\alpha_t}\,\epsilon)/\sqrt{\bar\alpha_t}=2$. Nhưng mạng đâu có biết. Nó chỉ thấy $1{,}232$ và mức nhiễu $t$. Con số ấy có thể đến từ $x_0=2$ với nhiễu $-1$, mà cũng có thể đến từ một $x_0$ nhỏ hơn với nhiễu dương. Bị chấm bằng sai số bình phương, câu trả lời tốt nhất là trung bình của mọi khả năng, tức kỳ vọng có điều kiện $\mathbb{E}[\epsilon\mid x_t,t]$. [PB2](lesson:pb-moments) đã chứng minh điều này cho mọi phép đoán, và critic trong RL cũng học một trung bình như thế. Đây cũng là lý do gỡ hết nhiễu trong một bước cho ra một điểm nằm lưng chừng giữa các cụm.
 
 Flow matching có cùng câu chuyện. Trên mỗi đoạn thẳng, vận tốc là nhiễu trừ dữ liệu, nhưng thứ mạng học được là vận tốc trung bình tại từng vị trí, tùy theo cách ta ghép dữ liệu với nhiễu. Từng đoạn thì thẳng, còn quỹ đạo đi theo trường vận tốc đã học có thể cong. Muốn biết cần bao nhiêu bước, hãy so các cách lấy mẫu với cùng số lượt tính mạng và cùng một tiêu chuẩn chất lượng.
 

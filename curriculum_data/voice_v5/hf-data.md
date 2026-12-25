@@ -23,15 +23,15 @@ Trước khi mô hình học được điều con người thích, phải có ai
 - Tính trọng số của từng prompt và tỉ lệ thích khi trộn nhiều nhóm người chấm.
 - Nhận ra khi nào cách chọn cặp hoặc nhãn bị thiếu làm lệch dữ liệu.
 - Thiết kế bản ghi, rubric và cách chia tập để lần ngược được về nguồn.
-.pre B4 và SF2 về dữ liệu có giám sát; F1 và PB1 về xác suất có điều kiện; B6 về phần thưởng thay thế.
+.pre B4 và SF2 về dữ liệu có giám sát; F1 và PB1 về xác suất có điều kiện và importance weight; B6 về reward model, nơi các nhãn này sẽ được dùng.
 .next HF2, RM2 và RM3 về cách biến nhãn thành mô hình xác suất, về bất đồng và về chọn cặp; HF6 về nhãn do AI chấm; HF7 về cách đánh giá.
 [[/]]
 
 ## HF1.1 | Bắt đầu từ câu hỏi: ta muốn mô hình tốt lên ở chỗ nào?
 
-Nhiều người nghĩ RLHF bắt đầu khi có reward model. Thật ra nó bắt đầu sớm hơn, ở lúc ta quyết định muốn cải thiện hành vi nào, cho ai, với loại câu hỏi nào. Một công thức quen thuộc có ba bước: thu câu trả lời mẫu để huấn luyện SFT, thu các so sánh để học reward model, rồi tối ưu policy theo reward đó. Dữ liệu ở mỗi bước nói một điều khác: câu mẫu cho biết *nên viết thế này*, so sánh cho biết *câu này hơn câu kia*, còn điểm reward là con số do mô hình *đoán ra*. Gọi chung tất cả là "nhãn của con người" thì sẽ rối ngay.
+RLHF bắt đầu trước khi có reward model, ở lúc ta quyết định muốn cải thiện hành vi nào, cho ai, với loại câu hỏi nào. Một công thức quen thuộc có ba bước: thu câu trả lời mẫu để huấn luyện SFT, thu các so sánh để học reward model, rồi tối ưu policy theo reward đó. Dữ liệu ở mỗi bước nói một điều khác: câu mẫu cho biết *nên viết thế này*, so sánh cho biết *câu này hơn câu kia*, còn điểm reward là con số do mô hình *đoán ra*. Gọi chung tất cả là "nhãn của con người" thì sẽ rối ngay.
 
-Giả sử ta làm trợ lý giảng bài cho người mới. Câu trả lời đúng nhưng đầy ký hiệu chưa giải thích thì khó dùng. Câu rất dễ đọc nhưng tính sai thì còn tệ hơn. Người chấm cần được biết trước nên cân nhắc ra sao, và bản hướng dẫn đó gọi là **rubric**: đúng tới đâu, dễ hiểu tới đâu, có đúng trọng tâm không, thiếu thông tin thì làm gì. Rubric là lựa chọn của người thiết kế, không tự mọc ra từ ý kiến số đông. Bài báo InstructGPT mô tả khá kỹ cách tuyển người chấm, hướng dẫn và đánh giá; khi đọc, hãy nhớ đó là công thức cho nhóm người và loại câu hỏi của họ.
+Giả sử ta làm trợ lý giảng bài cho người mới. Câu trả lời đúng nhưng đầy ký hiệu chưa giải thích thì khó dùng. Câu rất dễ đọc nhưng tính sai thì còn tệ hơn. Người chấm cần được biết trước nên cân nhắc ra sao, và bản hướng dẫn đó gọi là **rubric**: đúng tới đâu, dễ hiểu tới đâu, có đúng trọng tâm không, thiếu thông tin thì làm gì. Rubric là lựa chọn của người thiết kế, không tự mọc ra từ ý kiến số đông. Bài báo InstructGPT mô tả khá kỹ cách tuyển và hướng dẫn người chấm, cho nhóm người và loại câu hỏi của riêng họ.
 
 [[5 anim]]
 % scene=btpair id=anim-hf-data-1
@@ -45,25 +45,25 @@ Giả sử ta làm trợ lý giảng bài cho người mới. Câu trả lời �
 
 ## HF1.2 | Một bản ghi cần chứa những gì?
 
-Sáu tháng sau, có người hỏi vì sao một nhãn trông rất lạ. Bạn có trả lời được không? Điều đó tùy vào những gì bạn đã lưu. Tối thiểu cần prompt hoặc cả hội thoại, hai câu trả lời, câu nào hiện trước, lựa chọn, và phiên bản rubric. Nên lưu thêm mô hình và cách lấy mẫu đã sinh ra mỗi câu, nhóm đề, và nhãn chất lượng nếu có.
+Sáu tháng sau, có người hỏi vì sao một nhãn trông rất lạ. Bạn chỉ trả lời được nếu hôm nay đã lưu đủ. Tối thiểu cần prompt hoặc cả hội thoại, hai câu trả lời, câu nào hiện trước, lựa chọn, và phiên bản rubric. Nên lưu thêm mô hình và cách lấy mẫu đã sinh ra mỗi câu, nhóm đề, và nhãn chất lượng nếu có.
 
 Với hội thoại nhiều lượt, người chấm phải thấy đủ phần trước để hiểu ý người dùng. Hai câu trả lời lấy từ hai hội thoại khác nhau không thể đem so như cùng một câu hỏi $x$. Thông tin nhạy cảm không cần cho việc chấm thì bỏ ra, và giới hạn người được xem.
 
 Về các nút bấm, hãy cân nhắc bốn lựa chọn: A tốt hơn, B tốt hơn, ngang nhau, và không đánh giá được. Hai nút cuối rất khác nhau. "Ngang nhau" là một nhận định, còn "không đánh giá được" nghĩa là người chấm thiếu thông tin hoặc thiếu chuyên môn.
 
-Còn khi cả hai câu đều sai, người chấm vẫn có thể chọn câu ít sai hơn. Vì thế "được chọn" chưa có nghĩa là đúng, và "bị loại" cũng chưa có nghĩa là sai hết. Nếu cần biết câu nào đạt chuẩn, hãy hỏi thêm một nhãn riêng, hoặc đặt trước quy tắc loại những cặp như vậy.
+Còn khi cả hai câu đều sai, người chấm vẫn có thể chọn câu ít sai hơn. Vì thế "được chọn" chưa có nghĩa là đúng, và "bị loại" cũng chưa có nghĩa là sai hết. Muốn biết câu nào đạt chuẩn thì phải hỏi thêm một nhãn riêng (HF1.12).
 
 ## HF1.3 | Bốn câu xếp hạng, sáu cặp, một ý kiến
 
-Thay vì so từng cặp, ta có thể nhờ người chấm xếp hạng bốn câu một lượt. Từ thứ tự đó suy ra được $C(4,2)=6$ cặp. Nghe như được sáu nhãn với giá một, nhưng sáu cặp này không độc lập: cùng một prompt, cùng một người, cùng một lần suy nghĩ.
+Thay vì so từng cặp, ta có thể nhờ người chấm xếp hạng bốn câu một lượt. Từ thứ tự đó suy ra được $C(4,2)=6$ cặp: câu đầu bảng hơn ba câu kia, câu thứ hai hơn hai câu, câu thứ ba hơn một. Nghe như được sáu nhãn với giá một, nhưng sáu cặp này không độc lập: cùng một prompt, cùng một người, cùng một lần suy nghĩ.
 
-Chuyện này ảnh hưởng thẳng tới trọng số. Prompt thứ nhất có bảng xếp hạng bốn câu nên cho sáu cặp, prompt thứ hai chỉ có một cặp. Lấy trung bình loss trên cả bảy cặp, prompt thứ nhất chiếm $6/7$. Lấy trung bình trong từng prompt trước rồi mới trung bình tiếp, mỗi prompt chiếm $1/2$. Không cách nào tự nhiên đúng, bạn phải chọn theo điều mình muốn mô hình học.
+Chuyện này ảnh hưởng thẳng tới trọng số, giống hệt chuyện một phiếu cho mỗi token hay mỗi câu ở SF3. Prompt thứ nhất có bảng xếp hạng bốn câu nên cho sáu cặp, prompt thứ hai chỉ có một cặp. Lấy trung bình loss trên cả bảy cặp, prompt thứ nhất chiếm $6/7$. Lấy trung bình trong từng prompt trước, mỗi prompt chiếm $1/2$. Bạn phải chọn theo điều mình muốn mô hình học.
 
 Có một cái bẫy đi kèm. Nếu bạn chia ngẫu nhiên bảy cặp đó thành tập huấn luyện và tập kiểm tra, các câu trả lời của cùng một prompt rơi vào cả hai phía, và điểm kiểm tra sẽ đẹp hơn thực tế. Hãy chia theo prompt hoặc theo họ đề **trước**, rồi mới tạo cặp.
 
 ## HF1.4 | Hai người chấm khác nhau: ai sai?
 
-Có thể không ai sai. Hai người có thể hiểu rubric theo hai cách, thiếu những kiến thức khác nhau, hoặc có những ưu tiên đều hợp lý: người thích ngắn gọn, người thích giải thích kỹ. Cho chấm lặp vài cặp, chuẩn bị vài ví dụ mẫu để thống nhất cách hiểu, và đọc lý do bất đồng sẽ giúp bạn phân biệt. Xóa ý kiến thiểu số để con số đồng thuận đẹp lên thì chỉ giấu vấn đề đi. Đồng thuận cao cũng chưa có nghĩa là đúng: một nhóm không chuyên có thể rất nhất trí về một lời giải sai.
+Thêm người chấm thứ hai là có bất đồng, và có thể không ai sai. Hai người có thể hiểu rubric theo hai cách, thiếu những kiến thức khác nhau, hoặc có những ưu tiên đều hợp lý: người thích ngắn gọn, người thích giải thích kỹ. Cho chấm lặp vài cặp, chuẩn bị vài ví dụ mẫu để thống nhất cách hiểu, và đọc lý do bất đồng sẽ giúp bạn phân biệt. Xóa ý kiến thiểu số để con số đồng thuận đẹp lên thì chỉ giấu vấn đề đi. Đồng thuận cao cũng chưa có nghĩa là đúng: một nhóm không chuyên có thể rất nhất trí về một lời giải sai.
 
 Lạ hơn nữa, từng người nhất quán mà cả nhóm vẫn mâu thuẫn. Thử với ba người:
 
@@ -73,19 +73,19 @@ Lạ hơn nữa, từng người nhất quán mà cả nhóm vẫn mâu thuẫn.
 
 Đếm phiếu từng cặp: $A$ thắng $B$ (người 1 và 3), $B$ thắng $C$ (người 1 và 2), $C$ thắng $A$ (người 2 và 3). Cả ba kết quả đều là 2 phiếu trên 3, và chúng tạo thành một vòng tròn. Nếu mỗi câu chỉ có một điểm số, ta sẽ cần $r_A>r_B>r_C>r_A$, một điều không thể.
 
-Vậy đây là giới hạn của mô hình một điểm số, không phải bằng chứng người chấm vô lý. Khi gặp vòng tròn, hãy xem riêng từng nhóm người hoặc từng tiêu chí, hoặc báo cáo sự không chắc chắn, thay vì ép ra một thứ tự duy nhất.
+Giới hạn nằm ở mô hình một điểm số, người chấm không hề vô lý. Khi gặp vòng tròn, hãy xem riêng từng nhóm người hoặc từng tiêu chí, hoặc báo cáo sự không chắc chắn, thay vì ép ra một thứ tự.
 
 ## HF1.5 | Khi giao diện lén trả lời thay người chấm
 
 Giả sử câu của mô hình mới luôn hiện bên trái, và nhiều người có thói quen bấm bên trái khi phân vân. Dữ liệu sẽ nói mô hình mới tốt hơn, dù chưa chắc. Cách phòng là giấu tên mô hình khi có thể, xáo vị trí A và B, giữ cùng ngữ cảnh, và ghi lại phiên bản giao diện.
 
-Độ dài là một lối tắt khác. Nếu một nguồn luôn viết dài hơn, reward model có thể học rằng "dài là tốt". Muốn tách ảnh hưởng ấy, hãy làm các cặp có nội dung tương đương nhưng dài ngắn khác nhau, hoặc xem kết quả theo từng mức độ dài và từng loại nhiệm vụ.
+Độ dài là một lối tắt khác. Nếu một nguồn luôn viết dài hơn, reward model có thể học rằng "dài là tốt". Muốn tách ảnh hưởng ấy, hãy đổi đúng một thứ như ở W6.10: làm các cặp có nội dung tương đương nhưng dài ngắn khác nhau, hoặc xem kết quả theo từng mức độ dài.
 
-Lối tắt khó thấy nhất là sự dễ chịu. "Đúng", "thuyết phục" và "đồng ý với người hỏi" là ba chuyện khác nhau, mà một câu trả lời hùa theo hiểu lầm của người hỏi thường rất dễ được thích. Rubric nên tách ba điều này và có sẵn những ca đòi hỏi phải sửa hiểu nhầm, hỏi lại hoặc thừa nhận không chắc. Mỗi khi đổi rubric, ghi lại mốc đổi, và đừng gộp nhãn cũ với nhãn mới như thể chúng trả lời cùng một câu hỏi.
+Lối tắt khó thấy nhất là sự dễ chịu. "Đúng", "thuyết phục" và "đồng ý với người hỏi" là ba chuyện khác nhau, mà một câu trả lời hùa theo hiểu lầm của người hỏi thường rất dễ được thích. Rubric nên tách ba điều này và có sẵn những ca đòi hỏi phải sửa hiểu nhầm, hỏi lại hoặc thừa nhận không chắc. Mỗi khi đổi rubric, ghi lại mốc đổi và đừng gộp nhãn cũ với nhãn mới, vì câu hỏi đã khác.
 
 ## HF1.6 | Tiền có hạn, nên chấm cặp nào?
 
-Có hai cách chọn, phục vụ hai mục đích. Lấy ngẫu nhiên từ câu hỏi thật của người dùng giúp ta **ước lượng** chất lượng khi vận hành. Chọn những cặp mà các reward model đang cãi nhau giúp mô hình **học** nhanh hơn trên mỗi nhãn. Cách thứ hai dồn vào các ca khó và lạ, nên độ chính xác trên đó không đại diện cho lúc vận hành. Lời khuyên thực tế là luôn để riêng một tập kiểm tra lấy theo câu hỏi thật, và ghi lại quy tắc chọn cùng xác suất chọn nếu sau này bạn muốn cân lại trọng số.
+Mỗi nhãn tốn tiền và thời gian của một con người, nên chọn cặp nào đem chấm cũng là một quyết định. Có hai cách chọn, phục vụ hai mục đích. Lấy ngẫu nhiên từ câu hỏi thật của người dùng giúp ta **ước lượng** chất lượng khi vận hành. Chọn những cặp mà các reward model đang cãi nhau giúp mô hình **học** nhanh hơn trên mỗi nhãn. Cách thứ hai dồn vào các ca khó và lạ, nên độ chính xác trên đó không đại diện cho lúc vận hành. Lời khuyên thực tế là luôn để riêng một tập kiểm tra lấy theo câu hỏi thật, và ghi lại quy tắc chọn cùng xác suất chọn nếu sau này bạn muốn cân lại trọng số.
 
 Trong RLHF nhiều vòng, policy mới viết khác policy cũ, nên các cặp cần chấm cũng thay đổi. Thu thêm so sánh từ policy hiện tại có thể lấp chỗ trống, nhưng tốn thêm chi phí, và mô hình ngày càng quen chiều theo đúng một rubric. Hãy so với phương án khác ở cùng ngân sách, giữ tập kiểm tra ngoài vòng chọn dữ liệu, và báo cáo riêng số người chấm, số prompt, số bảng xếp hạng và số cặp. Bốn con số ấy không thay nhau được.
 
@@ -124,15 +124,19 @@ Phản hồi cũng có nhiều dạng: câu mẫu, so cặp, chấm điểm, nh�
 
 ## HF1.10 | Tập đã chấm không giống câu hỏi của người dùng
 
-Một nhãn phụ thuộc nhiều thứ hơn ta tưởng. Ta viết nó thành $P(z\mid x,y_A,y_B,u,c)$: nhãn $z$ phụ thuộc prompt $x$, hai câu trả lời $y_A,y_B$, người chấm $u$, và cách trình bày $c$. Trước đó còn có việc prompt được lấy từ đâu, $d(x)$, và câu trả lời do mô hình nào sinh ra, $g(y_A,y_B\mid x)$. Đổi policy thì câu trả lời đổi dù prompt vẫn vậy. Đổi nhóm người chấm thì nhãn có thể đổi mà không ai bấm nhầm.
+Mọi thứ ở các mục trên gói được vào một ký hiệu. Nhãn $z$ phụ thuộc prompt $x$, hai câu trả lời $y_A,y_B$, người chấm $u$, và cách trình bày $c$, viết là $P(z\mid x,y_A,y_B,u,c)$. Trước đó còn có việc prompt được lấy từ đâu, $d(x)$, và câu trả lời do mô hình nào sinh ra, $g(y_A,y_B\mid x)$. Đổi policy thì câu trả lời đổi dù prompt vẫn vậy. Đổi nhóm người chấm thì nhãn có thể đổi mà không ai bấm nhầm.
 
-Ta thử với số. Người dùng hỏi câu dễ và câu khó ngang nhau, nhưng tập đem chấm có 90% câu dễ và 10% câu khó. Độ chính xác trung bình trên tập này không phải độ chính xác khi vận hành. Nếu biết xác suất chọn, ta cân lại được: câu dễ nhân $0{,}5/0{,}9\approx0{,}56$, câu khó nhân $0{,}5/0{,}1=5$.
+Ta thử với số. Người dùng hỏi câu dễ và câu khó ngang nhau, nhưng tập đem chấm có 90% câu dễ và 10% câu khó. Độ chính xác trung bình trên tập này không phải độ chính xác khi vận hành. Nếu biết xác suất chọn, ta cân lại bằng importance weight ở F1.6, tức tỉ lệ ta muốn chia cho tỉ lệ đã lấy: câu dễ nhân $0{,}5/0{,}9\approx0{,}56$, câu khó nhân $0{,}5/0{,}1=5$.
 
-Cách chữa ấy có hai giới hạn. Thứ nhất, nó cần việc chọn chỉ dựa vào nội dung cặp câu. Nếu ta giữ hay bỏ một cặp tùy vào kết quả chấm, hoặc bỏ hết những lần người chấm chọn "không đánh giá được", thì chính các nhãn còn lại đã lệch, nhân trọng số cho câu dễ và câu khó không sửa được. Thứ hai, nhóm có xác suất chọn bằng 0 thì không có gì để nhân. Không trọng số hữu hạn nào tạo ra được dữ liệu chưa từng thu.
+:::slow Nhân như thế rồi thì được gì?
+Chấm 100 câu: 90 câu dễ, đúng 81; 10 câu khó, đúng 5. Điểm thô là $86/100=0{,}86$. Người dùng hỏi hai loại ngang nhau, nên điểm thật là trung bình của $0{,}9$ và $0{,}5$, tức $0{,}7$. Nhân trọng số: $81\times\frac{5}{9}=45$ và $5\times5=25$, cộng lại $70$, chia 100 được đúng $0{,}7$.
+:::
+
+Cách chữa ấy có hai giới hạn. Thứ nhất, nó cần việc chọn chỉ dựa vào nội dung cặp câu. Nếu ta giữ hay bỏ một cặp tùy vào kết quả chấm, hoặc bỏ hết những lần người chấm chọn "không đánh giá được", thì chính các nhãn còn lại đã lệch, trọng số không sửa được. Thứ hai, nhóm có xác suất chọn bằng 0 thì không có gì để nhân. Đây lại là chỗ dữ liệu im lặng ở O1.
 
 ## HF1.11 | Tỉ lệ $0{,}5$ có thể kể hai câu chuyện
 
-Câu $A$ được chọn đúng một nửa số lần. Có thể mỗi người đều phân vân và bấm gần như tung đồng xu. Cũng có thể một nửa số người luôn thích $A$, nửa kia luôn thích $B$. Con số giống hệt nhau, cách xử lý thì ngược nhau: trường hợp đầu cần làm rõ rubric hoặc cung cấp thêm thông tin, trường hợp sau cần giữ riêng từng nhóm. Muốn phân biệt, phải cho cùng một người chấm lặp lại và có mã ẩn danh để ghép các lần chấm của họ. Khi công bố dữ liệu, không cần giữ thông tin nhận dạng cá nhân.
+Câu $A$ được chọn đúng một nửa số lần. Có thể mỗi người đều phân vân và bấm gần như tung đồng xu. Cũng có thể một nửa số người luôn thích $A$, nửa kia luôn thích $B$. Con số giống hệt nhau, cách xử lý thì ngược nhau: trường hợp đầu cần làm rõ rubric hoặc cung cấp thêm thông tin, trường hợp sau cần giữ riêng từng nhóm. Muốn phân biệt, phải cho cùng một người chấm lặp lại, và ghép các lần chấm của họ bằng mã ẩn danh, không cần danh tính.
 
 Khi có hai nhóm, tỉ lệ trộn trở thành một phần của kết quả. Nhóm $U$ thích $A$ với xác suất $0{,}9$, nhóm $V$ với xác suất $0{,}2$:
 
@@ -140,6 +144,10 @@ Khi có hai nhóm, tỉ lệ trộn trở thành một phần của kết quả.
 - Trộn 20/80: $0{,}2\times0{,}9+0{,}8\times0{,}2=0{,}34$. Đa số thích $B$.
 
 Không ai đổi ý, chỉ có tỉ lệ người được mời đổi. Thu thêm một triệu nhãn cũng không cho ra "sở thích chung của loài người", vì câu hỏi "chung của ai" vẫn chưa được trả lời. Phân công ngẫu nhiên giúp loại bớt ảnh hưởng của cách trình bày, còn chọn phục vụ nhóm người nào là việc của người thiết kế.
+
+:::far Hai câu chuyện, một phương sai
+Ghi $1$ khi $A$ được chọn, $0$ khi không. Tỉ lệ $0{,}5$ luôn cho phương sai $0{,}25$. PB2.3 tách nó thành hai phần: dao động trong mỗi người, và chênh lệch giữa họ. Ai cũng tung xu thì là $0{,}25+0$. Hai phe cố định thì là $0+0{,}25$. Chấm lặp chính là cách đo riêng phần thứ nhất.
+:::
 
 ## HF1.12 | Hơn câu kia chưa chắc đã đạt
 
@@ -149,10 +157,9 @@ Mức sàn càng cần thiết khi người chấm không kiểm được sự t
 
 ## HF1.13 | Truy được nguồn gốc của từng câu
 
-Bạn đã chia tập theo prompt, mỗi prompt chỉ nằm một bên. Vậy đã hết rò rỉ chưa? Chưa chắc. Hai prompt có thể là hai cách diễn đạt của cùng một bài toán, hoặc nhiều bản sửa của cùng một câu trả lời gốc rơi vào hai phía. Hãy lưu mã họ đề, mã câu gốc, phiên bản mô hình sinh, các bước biến đổi và đợt chấm, rồi chia theo đơn vị lớn nhất cần tách. Cũng nhớ rằng "A" trên màn hình chỉ là vị trí. Trước khi gộp phiếu, phải đổi nó về mã cố định của câu trả lời.
+Chia tập theo prompt như HF1.3 dặn vẫn chưa chắc hết rò rỉ. Hai prompt có thể là hai cách diễn đạt của cùng một bài toán, hoặc nhiều bản sửa của cùng một câu trả lời gốc rơi vào hai phía. Hãy lưu mã họ đề, mã câu gốc, phiên bản mô hình sinh, các bước biến đổi và đợt chấm, rồi chia theo đơn vị lớn nhất cần tách. Cũng nhớ rằng "A" trên màn hình chỉ là vị trí. Trước khi gộp phiếu, phải đổi nó về mã cố định của câu trả lời.
 
-Trong báo cáo, hãy đếm ở ba tầng: bao nhiêu prompt và họ đề được hỏi, bao nhiêu nhóm câu trả lời được sinh, bao nhiêu lượt chấm thật sự nhận được. Kèm theo số lần hòa, bỏ qua, không hợp lệ, thiếu, và lý do. Chấm lặp giúp biết người chấm ổn định tới đâu, nhưng không làm tăng số prompt độc lập. Nếu bạn thu thêm nhãn ở những chỗ mô hình bất đồng, vẫn giữ một mẫu lấy từ câu hỏi thật để đánh giá.
-
+Trong báo cáo, hãy đếm ở ba tầng: bao nhiêu prompt và họ đề được hỏi, bao nhiêu nhóm câu trả lời được sinh, bao nhiêu lượt chấm thật sự nhận được. Kèm theo số lần hòa, bỏ qua, không hợp lệ, thiếu, và lý do. Chấm lặp giúp biết người chấm ổn định tới đâu, nhưng không làm tăng số prompt độc lập.
 [[47 code]]
 .title HF1 · Tính tay: trộn nhóm và cân lại trọng số
 .prompt Trước khi đọc mã, hãy tính tỉ lệ thích $A$ khi trộn hai nhóm theo 50/50 và 20/80, rồi hệ số cân lại cho câu dễ và câu khó ở HF1.10. Thử thêm: tỉ lệ trộn nào làm $A$ và $B$ hòa nhau?

@@ -18,8 +18,8 @@ Bạn đã có một teacher đúng 6 trên 8 bài. Nên mời thêm một teach
 - Từ bảng đúng/sai của từng teacher, tính tỉ lệ bài có ít nhất một người đúng và hiệp phương sai giữa hai người.
 - Phân biệt ba việc: chọn đúng người nhờ biết đáp án, bỏ phiếu theo đa số, và để student tự sinh câu trả lời.
 - Tính mức loss tối thiểu do các teacher bất đồng, và đọc chi phí của một thí nghiệm chọn nhóm.
-.pre Chương 6, xác suất và kỳ vọng có điều kiện, KD3.
-.next MI3 về những tổ hợp kỹ năng chưa từng gặp, MR4 về độ tin cậy của teacher, OD3 về cách đặt câu hỏi cho teacher.
+.pre Chương 6 về cách chia việc cho nhiều teacher; PB1 về độc lập và hiệp phương sai; KD3 về trung bình cộng và trung bình nhân của các teacher.
+.next MI3 về đề cần hai kỹ năng cùng lúc, MR4 về độ tin cậy của teacher ở từng câu, OD3 về cách tiêu ngân sách hỏi teacher.
 [[/]]
 
 ## MI2.1 | Teacher mạnh và teacher bổ sung là hai câu hỏi
@@ -28,11 +28,11 @@ Lập đội thi kiến thức, bạn đã có một người rất giỏi sử.
 
 Chọn teacher cũng thế. Điểm benchmark cho biết từng teacher mạnh cỡ nào, chưa cho biết họ sai *ở cùng chỗ* hay ở những chỗ khác nhau. Muốn biết điều đó, ta phải xem cả nhóm trên cùng một bộ bài.
 
-Viết $C_A=1$ nếu A làm đúng một bài và $C_A=0$ nếu sai, tương tự cho $C_B$. Xác suất có ít nhất một người đúng là
+Viết $C_A=1$ nếu A làm đúng một bài và $C_A=0$ nếu sai, tương tự cho $C_B$. Trung bình của $C_A$ trên cả bộ bài, $E[C_A]$, chính là độ chính xác của A. Tích $C_AC_B$ chỉ bằng $1$ khi cả hai cùng đúng, nên $E[C_AC_B]$ là tỉ lệ bài cả hai cùng đúng. Muốn đếm số bài có ít nhất một người đúng, ta cộng phần của A với phần của B, rồi trừ đi phần chung đã bị đếm hai lần:
 
 $$P(\text{A hoặc B đúng})=E[C_A]+E[C_B]-E[C_AC_B]$$
 
-Hai số hạng đầu là độ chính xác của từng người, bảng điểm nào cũng có. Số hạng cuối là phần cả hai cùng đúng, đã bị đếm hai lần nên phải trừ bớt. Đây chính là phần bảng điểm không cho bạn biết. Nếu chỉ có hai độ chính xác, ta mới kẹp được tỉ lệ này giữa số lớn hơn trong hai số và $\min(1,\text{tổng hai số})$, một khoảng thường rất rộng.
+Hai số hạng đầu thì bảng điểm nào cũng có. Số hạng cuối thì không bảng điểm nào cho bạn biết. Chỉ có hai độ chính xác trong tay, ta mới kẹp được tỉ lệ này giữa số lớn hơn trong hai số (khi người kém chỉ đúng ở những bài người giỏi cũng đúng) và $\min(1,\text{tổng hai số})$ (khi hai người trùng nhau ít nhất có thể). Khoảng ấy thường rất rộng.
 
 Tỉ lệ ấy thường gọi là độ phủ oracle: giả sử có người biết đáp án đứng ra chọn giúp teacher đúng cho từng bài. Lúc triển khai thật không có người đó, nên hãy coi nó là thước đo tiềm năng của nhóm, chưa phải một bộ định tuyến dùng được ngay.
 
@@ -48,17 +48,17 @@ Tỉ lệ ấy thường gọi là độ phủ oracle: giả sử có người b
 
 ## MI2.2 | Tám bài toán, ba teacher
 
-Ta tự đặt một ví dụ nhỏ, đủ để đếm trên đầu ngón tay. Có tám bài. A đúng bài 1 đến 6. B cũng đúng bài 1 đến 6. C đúng bài 1, 2, 7, 8. Độ chính xác lần lượt là $6/8$, $6/8$ và $4/8$.
+Để thấy số hạng cuối quan trọng tới đâu, ta tự đặt một ví dụ nhỏ, đếm được trên đầu ngón tay. Có tám bài. A đúng bài 1 đến 6. B cũng đúng bài 1 đến 6. C đúng bài 1, 2, 7, 8. Độ chính xác lần lượt là $6/8$, $6/8$ và $4/8$.
 
 Ghép A với B: cả nhóm vẫn chỉ phủ $6/8$, vì B không biết thêm bài nào. Ghép A với C: phủ $8/8$. Teacher yếu hơn lại thêm được $2/8$. Kết quả này không có nghĩa rằng teacher yếu thường tốt hơn; ta đã cố ý xếp để C đúng ở nơi A sai.
 
 Nhiều người muốn tính nhanh độ phủ từ hai độ chính xác bằng cách coi như hai teacher độc lập. Thử với A và C: xác suất cả hai cùng sai là $\frac14\times\frac12=\frac18$, vậy độ phủ ước tính là $7/8$. Con số thật là $8/8$. Thử với A và B thì ước tính lại cao quá mức, vì hai người sai giống hệt nhau.
 
-Độ lệch ấy đo được bằng hiệp phương sai. A và C cùng đúng ở $2/8$ số bài. Nếu độc lập, con số phải là $\frac68\times\frac48=\frac38$. Hiệp phương sai là $\frac28-\frac38=-\frac18$. Dấu âm nói rằng người này hay đúng ở chỗ người kia sai, đúng thứ ta tìm ở một nhóm.
+Độ lệch ấy đo được bằng hiệp phương sai, tức tỉ lệ cùng đúng thật trừ đi tỉ lệ cùng đúng nếu hai người độc lập: $E[C_AC_C]-E[C_A]E[C_C]$. A và C cùng đúng ở $2/8$ số bài. Nếu độc lập, con số phải là $\frac68\times\frac48=\frac38$. Hiệp phương sai là $\frac28-\frac38=-\frac18$. Dấu âm nói rằng người này hay đúng ở chỗ người kia sai, đúng thứ ta tìm ở một nhóm.
 
-Vậy cứ cho cả ba bỏ phiếu là được $8/8$? Không. Trong ví dụ này mỗi câu trả lời chỉ có hai khả năng, nên A và B luôn bỏ phiếu giống nhau và luôn thắng C. Kết quả đa số trùng với A, dừng ở $6/8$. Tiềm năng nằm đó mà cách khai thác lại vứt đi mất.
+Thấy $8/8$, ý nghĩ đầu tiên thường là cho cả ba bỏ phiếu. Ở ví dụ này cách đó chẳng thêm được gì. Mỗi câu trả lời chỉ có hai khả năng, nên A và B luôn bỏ phiếu giống nhau và luôn thắng C. Kết quả đa số trùng với A, dừng ở $6/8$. [SD6](lesson:sd-decisions) gặp đúng chuyện này khi cho một mô hình tự bỏ phiếu nhiều lần: các phiếu cùng mang một hiểu lầm thì đông thêm cũng không sửa được nó.
 
-Một điểm nữa hay bị hiểu nhầm: độ phủ oracle có phải là trần của student không? Nó chỉ là trần cho việc *chọn một trong những câu trả lời teacher đã đưa ra* trên đúng bộ bài ấy. Student có thể tự viết ra câu trả lời mới, hoặc học thêm từ nguồn khác, nên không bị giới hạn bởi con số này.
+Cũng đừng đọc độ phủ oracle như mức trần của student. Nó chỉ là trần cho việc *chọn một trong những câu trả lời teacher đã đưa ra* trên đúng bộ bài ấy. Student có thể tự viết ra câu trả lời mới, hoặc học thêm từ nguồn khác, nên không bị con số này chặn lại.
 
 ## MI2.3 | Đáp án đúng chưa chắc từng token đều đáng học
 
@@ -66,7 +66,7 @@ Bảng đúng/sai ở trên chấm đáp án cuối. Trong on-policy distillatio
 
 Một teacher có thể suy luận sai rồi tình cờ ra đáp án đúng. Một teacher khác tự giải thì rất tốt, nhưng khi phải tiếp tục từ một đoạn student viết dở và đã sai, nó lại lúng túng. Vì vậy, bên cạnh bảng đáp án, bạn nên cố định một số tiền tố do student sinh ra và xem ở đó teacher muốn sửa gì, các teacher bất đồng ra sao, và nhãn kiểm chứng nói gì nếu có. [MR4](lesson:mr4) tách riêng ba câu hỏi: teacher là ai, có đủ tư cách chấm không, và đáng tin tới mức nào.
 
-Khi chưa có nhãn, người ta hay dùng KL hoặc JS giữa các teacher thay cho độ tin cậy. Cẩn thận: hai đại lượng này đo teacher *khác nhau*, chứ không đo ai *đúng*. Hai teacher có thể viết khác phong cách mà cùng đúng, hoặc đồng thanh nói cùng một lỗi. Khoảng cách từ teacher tới một mô hình gốc chung cũng chỉ cho biết nó đã đổi bao nhiêu.
+Khi chưa có nhãn, người ta hay dùng KL giữa các teacher thay cho độ tin cậy, hoặc JS, tức KL từ mỗi người tới hỗn hợp của cả nhóm rồi lấy trung bình. Cẩn thận: hai đại lượng này đo teacher *khác nhau*, chứ không đo ai *đúng*. Hai teacher có thể viết khác phong cách mà cùng đúng, hoặc đồng thanh nói cùng một lỗi. Khoảng cách từ teacher tới một mô hình gốc chung cũng chỉ cho biết nó đã đổi bao nhiêu.
 
 Nếu vẫn muốn chọn teacher bằng một thước đo gián tiếp như vậy, hãy kiểm tra thước đo trên dữ liệu để riêng: nó nhận nhầm bao nhiêu, loại nhầm bao nhiêu, và những dòng nào bị bỏ. Rồi đánh giá student bằng một thước khác, để thước đo không tự chấm chính nó.
 
@@ -76,11 +76,21 @@ Hai teacher bất đồng còn để lại một dấu vết dễ gây hoảng: 
 
 $$q_1=(0{,}9;0{,}1),\qquad q_2=(0{,}1;0{,}9)$$
 
-Với forward KL, đích tốt nhất cho student là trung bình cộng, tức $(1/2;1/2)$. Giả sử student đạt đúng đích ấy. Khi đó KL từ mỗi teacher vẫn là $0{,}9\ln1{,}8+0{,}1\ln0{,}2\approx0{,}368064$ nat, nên loss trung bình cũng bằng chừng đó. Trong khi KL từ *đích trung bình* tới student thì đã bằng $0$. Với reverse KL, đích tốt nhất là trung bình nhân, ở đây cũng là $(1/2;1/2)$, và loss tối thiểu là $\ln(5/3)\approx0{,}510826$ nat.
+Với forward KL, đích tốt nhất cho student là trung bình cộng, tức $(1/2;1/2)$. Giả sử student đạt đúng đích ấy. KL từ teacher thứ nhất tới student lấy tỉ số ở từng token: $0{,}9/0{,}5=1{,}8$ và $0{,}1/0{,}5=0{,}2$. Vậy nó bằng $0{,}9\ln1{,}8+0{,}1\ln0{,}2\approx0{,}368064$ nat. Teacher thứ hai chỉ đổi chỗ hai token nên cũng cho chừng đó, và loss trung bình cũng vậy. Trong khi KL từ *đích trung bình* tới student thì đã bằng $0$.
+
+Với reverse KL, đích tốt nhất là trung bình nhân, ở đây cũng là $(1/2;1/2)$. KL từ student tới teacher thứ nhất là $\frac12\ln\frac{0{,}5}{0{,}9}+\frac12\ln\frac{0{,}5}{0{,}1}$, gộp lại thành $\ln(5/3)\approx0{,}510826$ nat, và đó là loss tối thiểu.
+
+:::slow Đã tới đúng đích, sao loss còn dương?
+Quay về con số $\theta$ ở MI1. A muốn $\theta=1$, B muốn $\theta=-1$, trọng số bằng nhau. Đứng ở $\theta=0$ thì mỗi loss bằng $1$, trung bình là $1$. Bỏ B để chạy sang $\theta=1$: loss của A về $0$, nhưng loss của B vọt lên $4$, trung bình thành $2$. Vậy $1$ là mức thấp nhất có thể, và nó dương vì hai đích cách nhau. Hai teacher ở trên cũng thế, chỉ thay khoảng cách bình phương bằng KL.
+:::
 
 Hai mức sàn này là cái giá của việc hai teacher không đồng ý. Student đã làm tốt nhất có thể, nên đừng vội kết luận mô hình quá nhỏ. Cũng đừng so loss thô của hai nhóm teacher khác nhau rồi bảo nhóm nào dạy kém hơn, vì mỗi nhóm có một mức sàn riêng. [KD3](lesson:kd-mixtures) tách loss thành hai phần, "bất đồng" và "chưa khớp", một cách chính xác.
 
 Mức sàn chỉ là hằng số khi tiền tố, teacher và trọng số đứng yên. Nếu trọng số định tuyến hoặc các tiền tố ghé qua thay đổi theo student, ta không được coi nó là hằng số của cả mục tiêu nữa.
+
+:::far Mức sàn của forward KL đã có tên
+Trung bình KL từ mỗi teacher tới hỗn hợp của họ chính là Jensen–Shannon ở [IT5](lesson:it-divergences). Bài ấy đọc nó bằng một trò chơi: nhìn một token, bạn bớt mơ hồ được bao nhiêu về chuyện ai đã viết. Hai teacher càng dễ nhận ra thì sàn càng cao, và với trọng số ngang nhau nó không vượt $\ln2$ nat. Đọc theo chiều kia: nếu student được cho biết sẵn đang theo ai, cái sàn ấy mất đi. MI3 mở đầu bằng đúng tình huống này.
+:::
 
 ## MI2.5 | Thêm một teacher thì trả thêm những gì?
 
@@ -90,18 +100,18 @@ Hãy báo phần cải thiện bên cạnh từng khoản chi: số token teache
 
 Khi so sánh, giữ nguyên student ban đầu, dữ liệu, cách dựng đích và ngân sách huấn luyện, rồi chạy A, A+B và A+C. Chỉ so "một teacher" với "nhóm đông nhất" thì bạn sẽ không biết ai trong nhóm có công. Để riêng một phần bài không dùng khi chọn nhóm.
 
-Còn một cái bẫy về dữ liệu. Nếu quy tắc định tuyến không bao giờ hỏi C ở một loại bài, bạn không có cách nào biết C giỏi hay dở ở đó. Muốn biết, hãy dành một xác suất nhỏ để hỏi thử, và tính cả chi phí của những lần hỏi thử ấy.
+Còn một cái bẫy về dữ liệu. Nếu quy tắc định tuyến không bao giờ hỏi C ở một loại bài, bạn không có cách nào biết C giỏi hay dở ở đó. Máy đánh bạc ở R5 cũng vậy: máy nào thôi không kéo thì ta cũng thôi biết thêm về nó. Muốn biết, hãy dành một xác suất nhỏ để hỏi thử, và tính cả chi phí của những lần hỏi thử ấy.
 
 ## MI2.6 | Từ tiềm năng tới kết quả thật
 
-Gom lại, một quy trình chọn nhóm có thể đi như sau:
+Xếp các phép đo ở trên theo thứ tự, một quy trình chọn nhóm có thể đi như sau:
 
 1. Cho mọi teacher làm cùng bộ bài với cùng cách sinh và cách chấm, rồi lập bảng đúng/sai theo mã bài.
 2. Xem riêng nhóm bài khó nhất và các tình huống phải sửa lỗi giữa chừng, đừng dừng ở trung bình.
 3. Tính độ phủ oracle để ước lượng còn bao nhiêu chỗ để cải thiện, chỉ trong phần phân tích.
 4. Chưng cất, rồi đo student trên bài để riêng và trên những tổ hợp kỹ năng mới.
 
-Ở bước 3 cần giữ kỷ luật. Bộ định tuyến khi triển khai chỉ được dùng tín hiệu có sẵn lúc đó. Nếu đáp án hoặc lựa chọn của "người biết đáp án" trên tập test lọt vào đầu vào của student, kết quả sẽ đẹp một cách giả tạo.
+Bước 3 dễ bị dùng sai nhất. Bộ định tuyến khi triển khai chỉ được dùng tín hiệu có sẵn lúc đó. Nếu đáp án hoặc lựa chọn của "người biết đáp án" trên tập test lọt vào đầu vào của student, kết quả sẽ đẹp một cách giả tạo.
 
 Bước 4 mới trả lời câu hỏi ban đầu. Một kết luận vừa phải nghe như thế này: "với ngân sách và cách làm ấy, thêm C cải thiện được nhóm bài này". Hai teacher bù nhau trên giấy là lý do tốt để làm thí nghiệm; student có tiếp thu được phần bù đó không thì phải đo.
 

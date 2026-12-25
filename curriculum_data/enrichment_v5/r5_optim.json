@@ -1,0 +1,80 @@
+{
+ "op-beyond-adam": {
+  "num": "OP4",
+  "group": "Optimization · Dynamics và Training Step",
+  "after": "opt-training-step",
+  "short": "Sau AdamW: Lion, Muon, schedule-free",
+  "title": "Sau AdamW: Lion, Muon Và Schedule-Free",
+  "lede": "Một tham số nhận gradient 50, tham số kia nhận 0,002, vậy mà Adam cho cả hai đi một bước dài như nhau. Từ chi tiết ấy, người ta đã nghĩ ra vài optimizer rất khác.",
+  "learn": [
+   "Giải thích vì sao Adam gần với việc chỉ lấy dấu của gradient, và Lion khác Adam ở đâu.",
+   "Tính tay bản cập nhật trực giao hóa của một ma trận 2 × 2 và vài vòng Newton–Schulz trên một con số.",
+   "Thiết kế một phép so hai optimizer công bằng: dò learning rate riêng, cùng ngân sách, nhiều seed."
+  ],
+  "pre": "OP1 về momentum, OP2 về hai bộ nhớ của Adam, OP3 về lịch learning rate, LA3 về giá trị kỳ dị, ST2 về so sánh theo cặp.",
+  "next": "SF4 lại phải so hai cách huấn luyện cho công bằng, lần này là LoRA và huấn luyện toàn bộ; MT3 bàn chuyện trung bình trọng số của nhiều checkpoint.",
+  "lab": "op_beyond_adam.py",
+  "summary": [
+   "Khi gradient ổn định, bước của Adam gần bằng learning rate nhân với dấu. Lion lấy dấu thật sự, chỉ cần một bộ nhớ, và cần learning rate nhỏ hơn.",
+   "Với ma trận, lấy dấu đúng nghĩa là đưa mọi giá trị kỳ dị về 1, tức thay G bằng UVᵀ. Lấy dấu từng ô có thể xóa luôn hướng yếu.",
+   "Newton–Schulz đẩy các giá trị kỳ dị về gần 1 chỉ bằng phép nhân ma trận. Muon dùng nó cho ma trận ẩn, phần còn lại vẫn để AdamW.",
+   "SGD, signSGD và Muon đều là bước xuống dốc nhanh nhất, mỗi cái theo một thước đo độ dài riêng.",
+   "Schedule-free thay lịch giảm learning rate bằng trung bình các điểm đã đi qua. Muốn so hai optimizer thì phải dò riêng từng cái và chạy nhiều seed."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao lấy dấu từng ô của ma trận khác với lấy dấu của các giá trị kỳ dị. Dùng hai hướng (1, 1) và (1, −1) để minh họa.",
+   "Lấy ma trận diag(2; 0,5). Tự tính phần của hướng yếu trước và sau khi trực giao hóa, rồi chạy ba vòng bậc ba từ hai giá trị đã chia cho chuẩn Frobenius.",
+   "Bạn đọc một bài báo nói optimizer X hơn AdamW 0,4 điểm sau một lần chạy, learning rate của AdamW chép từ bài khác. Viết kế hoạch thí nghiệm để kiểm tra lại, gồm lưới dò, ngân sách và số seed."
+  ],
+  "refs": [
+   ["Chen et al. · Symbolic Discovery of Optimization Algorithms", "https://arxiv.org/abs/2302.06675"],
+   ["Bernstein et al. · signSGD: Compressed Optimisation for Non-Convex Problems", "https://arxiv.org/abs/1802.04434"],
+   ["Keller Jordan et al. · Muon: An optimizer for hidden layers in neural networks", "https://kellerjordan.github.io/posts/muon/"],
+   ["Liu et al. · Muon is Scalable for LLM Training", "https://arxiv.org/abs/2502.16982"],
+   ["Bernstein, Newhouse · Old Optimizer, New Norm: An Anthology", "https://arxiv.org/abs/2409.20325"],
+   ["Defazio et al. · The Road Less Scheduled", "https://arxiv.org/abs/2405.15682"]
+  ],
+  "quiz": [
+   [
+    "Hai tham số nhận gradient không đổi là 0,03 và −30. Adam chạy với learning rate 0,001 và ε rất nhỏ. Mỗi bước chúng dịch bao xa?",
+    ["0,00003 và 0,03", "0,001 và 0,001", "0,001 và 1", "0,00003 và 0,001"],
+    1,
+    "Gradient giữ nguyên thì m/√v bằng g/|g|, tức +1 và −1. Hai tham số đi ngược chiều nhau nhưng cùng dài 0,001. Cặp 0,00003 và 0,03 là bước của SGD."
+   ],
+   [
+    "Một bản cập nhật có hai giá trị kỳ dị 5 và 0,2. Thay nó bằng UVᵀ. Tính theo tổng bình phương, phần của hướng yếu đổi thế nào?",
+    ["Từ 3,8% lên 20%", "Giữ nguyên 0,16%", "Từ 0,16% xuống 0%", "Từ 0,16% lên 50%"],
+    3,
+    "Trước: 0,04/25,04 ≈ 0,16%. Sau: cả hai giá trị kỳ dị bằng 1, nên mỗi hướng giữ một nửa. Con số 3,8% là 0,2/5,2, quên bình phương. Xuống 0% là chuyện của lấy dấu từng ô trong ví dụ của bài."
+   ],
+   [
+    "Chạy một vòng x ← 1,5x − 0,5x³ từ x = 0,8. Kết quả là bao nhiêu?",
+    ["0,944", "1,456", "1,200", "0,688"],
+    0,
+    "1,5 × 0,8 = 1,2 và 0,5 × 0,512 = 0,256, nên kết quả là 1,2 − 0,256 = 0,944. Số 1,456 là do cộng thay vì trừ, 1,200 là do bỏ quên số hạng bậc ba, còn 0,688 là kết quả khi bắt đầu từ 0,5."
+   ],
+   [
+    "Gradient là (4; −3). Bạn được chọn một bước mà không tham số nào dịch quá 1. Theo xấp xỉ bậc nhất, loss giảm nhiều nhất bao nhiêu?",
+    ["5", "4", "7", "1"],
+    2,
+    "Giới hạn này là thước ℓ∞, nên cả hai tham số cùng đi hết mức, đúng chiều: 4 + 3 = 7. Con số 5 là mức tốt nhất theo thước ℓ₂, còn 4 là khi chỉ cho tham số thứ nhất đi."
+   ],
+   [
+    "Bạn huấn luyện bằng schedule-free, loss huấn luyện ổn. Lúc đánh giá bạn dùng ngay trọng số đang nằm trong mô hình, và điểm kém hơn hẳn mong đợi. Nên nghi điều gì trước?",
+    ["Learning rate chưa được giảm về 0 trước khi đánh giá", "Chưa chuyển sang điểm trung bình x lúc đánh giá", "Tổng số bước T đã khai báo sai ngay từ đầu", "Trạng thái momentum bị xóa khi đánh giá"],
+    1,
+    "Schedule-free đo gradient ở y nhưng mô hình đem dùng là x, trung bình của các z. Chấm điểm ở y là chấm một mô hình khác. Thuật toán không cần lịch giảm và cũng không cần biết T."
+   ],
+   [
+    "Nhóm bạn dò 20 mức learning rate cho optimizer mới, còn AdamW dùng số chép từ một bài báo khác. Kết quả sau một seed: optimizer mới hơn 0,3 điểm. Việc nào nên làm trước khi kết luận?",
+    ["Cho cả hai dùng chung learning rate vừa dò được", "Tăng số câu trong tập kiểm tra lên gấp mười", "Huấn luyện thêm bước cho riêng optimizer mới", "Dò AdamW 20 mức, rồi chạy cả hai với nhiều seed"],
+    3,
+    "Hai bên phải được dò như nhau, vì learning rate mang nghĩa khác nhau ở mỗi thuật toán. Sau đó cần nhiều seed, vì đơn vị so sánh là lần huấn luyện. Thêm câu kiểm tra không cho biết lần chạy khác sẽ ra sao."
+   ]
+  ],
+  "conceptlab": {
+   "model": "lowrank",
+   "lens": "Để số hướng giữ lại là 1 rồi kéo giá trị kỳ dị thứ hai từ 1 lên 4. Khi các giá trị kỳ dị gần bằng nhau như sau một bước Muon, bỏ bớt hướng tốn kém tới đâu?"
+  }
+ }
+}

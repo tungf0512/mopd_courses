@@ -19,17 +19,17 @@ Bạn huấn luyện một critic, và giá trị $Q$ cứ lớn dần: một tr
 - Phân biệt ổn định khi bước đi rất nhỏ với ổn định ở learning rate bạn đang dùng.
 - Nhận ra một hệ có thể tăng tạm thời rồi vẫn tắt dần.
 - Nói đúng LayerNorm chặn được cái gì và chưa chặn cái gì.
-.pre O1, R7/R9; LA3/OP1 và NM1–NM3.
-.next O6/O8; R10/PG1 về cách theo dõi critic.
+.pre O1 về việc $Q$ hội tụ tới số sai; R9 về ví dụ hai trạng thái làm TD phân kỳ; LA3 về trị riêng; CA2 về giới hạn của learning rate; NM1 về LayerNorm.
+.next O6 đổi chính bộ dữ liệu; O8 học một mô hình môi trường từ dữ liệu cũ.
 [[/]]
 
-Chuyện TD có thể phân kỳ khi học off-policy đã được biết từ lâu. Bạn đã gặp một phản ví dụ nhỏ ở R9. Điều mà bài báo SEEM (Yue và cộng sự, NeurIPS 2023) góp thêm là một cách nhìn vào *bên trong* mạng nơ-ron: dùng kernel của mạng để thấy vòng phản hồi, rồi thử một thay đổi kiến trúc để phá nó. Đây là một cơ chế quan trọng, bên cạnh những nguyên nhân khác cũng có thể làm $Q$ mất ổn định.
+Chuyện TD có thể phân kỳ khi học off-policy đã được biết từ lâu. Bạn đã gặp một phản ví dụ nhỏ ở R9. Điều mà bài báo SEEM (Yue và cộng sự, NeurIPS 2023) góp thêm là một cách nhìn vào *bên trong* mạng nơ-ron: dùng kernel của mạng, một con số cho biết sửa đầu ra ở điểm này thì điểm kia nhúc nhích theo bao nhiêu, để thấy vòng phản hồi. Rồi họ thử một thay đổi kiến trúc để phá nó. Đây là một cơ chế; vẫn còn những nguyên nhân khác có thể làm $Q$ mất ổn định.
 
 ## O5.1 | Vòng lặp tự kích thích
 
 Ta bắt đầu với một bước cập nhật bình thường. $Q(X)$ thấp hơn target nên bạn đẩy nó lên. Nhưng mạng dùng chung tham số cho mọi đầu vào, nên $Q$ ở điểm khác cũng nhích theo. Nếu điểm khác ấy là $X^*$, chỗ được dùng để tính target, thì target cũng vừa đi lên.
 
-Giờ chỉ còn một câu hỏi: ai lên nhanh hơn? Nếu $Q(X)$ lên nhanh hơn phần tăng của target (đã nhân $\gamma$), khoảng cách hẹp lại, mọi chuyện ổn. Nếu target lên nhanh hơn, khoảng cách rộng ra, bước sau đẩy mạnh hơn nữa, và vòng lặp nuôi chính nó. Người ta gọi đó là self-excitation, tự kích thích.
+Mọi chuyện tùy vào việc ai lên nhanh hơn. Nếu $Q(X)$ lên nhanh hơn phần tăng của target (đã nhân $\gamma$), khoảng cách hẹp lại và sai số tắt dần. Nếu target lên nhanh hơn, khoảng cách rộng ra, bước sau đẩy mạnh hơn nữa, và vòng lặp nuôi chính nó. Người ta gọi đó là self-excitation, tự kích thích.
 
 :::analogy Đuổi theo ảo ảnh
 Bạn bước về phía một ốc đảo, và mỗi bước chân của bạn lại làm ốc đảo lùi ra hai bước. Càng cố chạy, khoảng cách càng xa. Nếu nó chỉ lùi nửa bước, bạn vẫn sẽ tới nơi.
@@ -72,11 +72,15 @@ O2, O3 và O4 đều can thiệp vào *thuật toán*: policy được đi đâu
 
 Ta nhìn kỹ hơn mắt xích quan trọng nhất: vì sao sửa $Q$ ở $X$ lại làm $Q$ ở $X^*$ thay đổi. Với một bảng tra, chuyện ấy không có. Mỗi ô là một con số riêng, sửa ô này thì ô kia nằm yên.
 
-Mạng nơ-ron thì chỉ có một bộ tham số cho mọi đầu vào. Sau một bước gradient tại $(s,a)$ với sai số TD là $\delta$, giá trị ở điểm khác thay đổi khoảng
+Mạng nơ-ron thì chỉ có một bộ tham số cho mọi đầu vào. Một bước gradient tại $(s,a)$, với learning rate $\eta$ và sai số TD $\delta$ (target trừ dự đoán), dịch tham số đi $\eta\,\delta\,\nabla_\theta Q(s,a)$. Giá trị ở điểm khác thay đổi bằng độ dịch ấy nhân vô hướng với gradient của chính nó, tức khoảng
 
 $$\Delta Q(s',a')\approx\eta\,K\big((s',a'),(s,a)\big)\,\delta$$
 
 $K$ là **neural tangent kernel** (Jacot và cộng sự, 2018), tích vô hướng giữa gradient của $Q$ tại hai điểm. Bạn có thể đọc nó là "mạng thấy hai điểm này giống nhau tới mức nào". Rắc rối xuất hiện khi điểm $(s',a^*)$ dùng để tính target, thường là hành động có $Q$ cao nhất và thường nằm ngoài dữ liệu, lại rất "giống" điểm vừa được đẩy lên. Ta đẩy dự đoán, và vô tình đẩy luôn cái đích.
+
+:::far Quên kỹ năng cũ cũng đi qua tích này
+Khi một mô hình học miền toán, loss ở miền code có thể nhích theo. Với một bước SGD ngắn, mức nhích ấy tỉ lệ với tích vô hướng giữa gradient của hai miền, và [MR5](lesson:mr5) dùng nó để tìm xung đột giữa các nhiệm vụ. Cơ chế vẫn là dùng chung tham số. Cái riêng của TD là chỗ bị nhích quay lại làm đích cho bước sau, nên một ảnh hưởng phụ mới khép thành vòng.
+:::
 
 ## O5.4 | Ba điều khác nhau mà cùng trông như "Q đang tăng"
 
@@ -94,7 +98,7 @@ Khi critic mất ổn định, hãy nghĩ tới bốn nơi: target được tín
 
 ## O5.6 | Viết vòng lặp thành một phương trình
 
-Đã đến lúc biến câu chuyện thành công thức. Gọi $X$ là các điểm dữ liệu, $X^*$ là các điểm dùng để tính target. Sai số TD là $\delta=r+\gamma Q(X^*)-Q(X)$. Một bước cập nhật với loss bình phương chia đôi làm tham số đổi $\Delta\theta\approx\eta\,\Phi(X)^\top\delta$, trong đó mỗi hàng của $\Phi$ là gradient của $Q$ tại một điểm.
+"Lên nhanh hơn" vẫn là lời nói. Muốn kiểm tra trên một critic cụ thể, ta cần một công thức. Gọi $X$ là các điểm dữ liệu, $X^*$ là các điểm dùng để tính target. Sai số TD là $\delta=r+\gamma Q(X^*)-Q(X)$. Một bước cập nhật với loss bình phương chia đôi làm tham số đổi $\Delta\theta\approx\eta\,\Phi(X)^\top\delta$, trong đó mỗi hàng của $\Phi$ là gradient của $Q$ tại một điểm.
 
 Tham số đổi thì $Q(X)$ đổi một lượng $\eta K(X,X)\delta$, còn $Q(X^*)$ đổi $\eta K(X^*,X)\delta$. Thay vào định nghĩa của $\delta$, trong lúc tạm coi $X^*$ và các gradient đứng yên:
 
@@ -102,13 +106,19 @@ $$\Delta\delta\approx\eta\,\big(\gamma K(X^*,X)-K(X,X)\big)\,\delta=\eta A\,\del
 
 Sai số bước sau bằng sai số bước trước cộng thêm $\eta A\delta$. Toàn bộ câu chuyện "ai lên nhanh hơn" giờ nằm gọn trong ma trận $A$.
 
+:::slow Thử $A$ trên ví dụ của R9
+Ở [R9](lesson:rl-dqn), $V(s_0)=w$, $V(s_1)=2w$, $\gamma=0{,}9$. Chỉ xét bước cập nhật ở $s_0$, với target lấy từ $s_1$. Đạo hàm theo $w$ là $1$ ở $s_0$ và $2$ ở $s_1$. Vậy $K(X,X)=1\times1=1$, $K(X^*,X)=2\times1=2$, và $A=0{,}9\times2-1=0{,}8$. Số dương: target chạy nhanh hơn dự đoán, sai số lớn dần.
+
+Với bảng tra, hai ô không chung tham số nên $K(X^*,X)=0$ và $A=-1$. Sai số tắt.
+:::
+
 Có một chỗ kỹ thuật nên để ý. $K(X,X)$ đối xứng và không có trị riêng âm. Nhưng $K(X^*,X)$ so hai tập điểm *khác nhau*, nên không đối xứng, và $A$ có thể có trị riêng phức. Khi đó "trị riêng lớn nhất" không có nghĩa rõ ràng, vì số phức không xếp hàng được. Đại lượng đúng để nhìn là **phần thực lớn nhất**.
 
 ## O5.7 | $A$ âm mà vẫn nổ
 
 Nghe tới đây, bạn sẽ muốn rút ra một quy tắc: phần thực của các trị riêng đều âm thì yên tâm. Ta thử phá quy tắc ấy bằng một số duy nhất. Cho $A=-3$ và learning rate $\eta=1$. Mỗi bước sai số nhân với $1+\eta A=1-3=-2$. Từ $1$ thành $-2$, rồi $4$, rồi $-8$. Nó vừa đổi dấu vừa lớn gấp đôi.
 
-Lý do là bước đi quá dài nên nhảy vọt qua đích. Dấu của $A$ chỉ cho biết chuyện gì xảy ra khi bước đi thật nhỏ. Với $\eta=0{,}1$, hệ số nhân là $0{,}7$ và sai số tắt dần đúng như mong đợi. Với một learning rate cụ thể, câu hỏi đúng là $\rho(I+\eta A)<1$ hay không.
+Lý do là bước đi quá dài nên nhảy vọt qua đích. Dấu của $A$ chỉ cho biết chuyện gì xảy ra khi bước đi thật nhỏ. Với $\eta=0{,}1$, hệ số nhân là $0{,}7$ và sai số tắt dần đúng như mong đợi. Với một learning rate cụ thể, câu hỏi đúng là $\rho(I+\eta A)<1$ hay không. Đây chính là giới hạn $\eta<2/L$ của gradient descent ở [CA2](lesson:ca-curvature), với số $3$ đứng ở chỗ độ cong $L$: ở đây $\eta$ phải dưới $2/3$.
 
 Chiều ngược lại cũng có một trường hợp ranh giới. Trong phép lặp $q\leftarrow q+\eta\,(r+(s-1)q)$ ở O5.2 với $s=1$, hệ số nhân đúng bằng $1$. Nếu $r=1$, mỗi bước cộng thêm một lượng cố định nên $q$ tăng đều. Nếu $r=0$, $q$ đứng yên mãi mãi. Vậy ở ngay trên ngưỡng, phần cộng thêm từ bên ngoài mới quyết định, và trị riêng bằng không chưa đủ để nói là phân kỳ.
 
@@ -141,7 +151,7 @@ Nên một đoạn đường cong đi lên chưa kết tội được phân kỳ
 
 Biết vòng lặp rồi, ta quay lại xem bài báo thật sự chứng minh gì. Phần lý thuyết chính xét Q-iteration *không có* ràng buộc policy và *không có* mạng target chậm. Nó giả định hành động của policy đã ổn định, hướng của kernel chuẩn hóa đã ổn định, và bước SGD nhỏ. Kết luận về tốc độ tăng dưới Adam hay SGD còn cần thêm giả định về kiến trúc và cách tham số lớn lên.
 
-Nhờ vậy ta biết nên dùng SEEM thế nào. Nó là một cách giải thích và một chỉ số cảnh báo. Điểm số dương đo trên một batch vẫn có sai số ước lượng. Điểm số không dương cũng chưa loại được những nguyên nhân khác. Nếu muốn đối chiếu với những mảnh đã học, [R9](lesson:rl-dqn) có phản ví dụ tuyến tính mà TD phân kỳ, còn [R7](lesson:rl-td) phân biệt semi-gradient với residual gradient.
+Với chừng ấy giả định, SEEM hợp làm một cách giải thích và một chỉ số cảnh báo. Điểm số dương đo trên một batch vẫn có sai số ước lượng. Điểm số không dương cũng chưa loại được những nguyên nhân khác. Nếu muốn đối chiếu với những mảnh đã học, [R9](lesson:rl-dqn) có phản ví dụ tuyến tính mà TD phân kỳ, còn [R7](lesson:rl-td) phân biệt semi-gradient với residual gradient.
 
 ## O5.10 | LayerNorm chặn đúng cái gì?
 

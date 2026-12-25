@@ -13,17 +13,17 @@ Mô hình viết từng token một, và mỗi token lại đòi một lượt c
 @body
 
 [[0 meaning]]
-.why Khi dùng mô hình hoặc khi sinh rollout để huấn luyện RL, phần lớn thời gian có thể nằm ở việc sinh token. Nhiều hay ít còn tùy số request và cách bạn huấn luyện. Hiểu KV cache, batching và FlashAttention giúp bạn đo đúng chỗ tắc, chọn engine và ước lượng một vòng post-training mất bao lâu.
+.why Khi dùng mô hình hoặc khi sinh rollout để huấn luyện RL, phần lớn thời gian có thể nằm ở việc sinh token. Nhiều hay ít còn tùy số request (mỗi request là một câu hỏi gửi tới máy) và cách bạn huấn luyện. Hiểu KV cache, batching và FlashAttention giúp bạn đo đúng chỗ tắc, chọn engine và ước lượng một vòng post-training mất bao lâu.
 .learn
 - Tự đo trên GPU xem KV cache và batching giúp nhanh hơn bao nhiêu.
 - Giải thích khi nào prefill bị giới hạn bởi phép tính, khi nào decode bị giới hạn bởi băng thông bộ nhớ.
 - Hiểu continuous batching và PagedAttention giải quyết chuyện gì.
 - Ước lượng KV cache cho phép bạn chạy batch lớn tới đâu.
-.pre F6.5 (KV cache), F7.6 (kích thước KV cache), P1 (roofline), S1.
-.next FW3 (vLLM trong GRPO), N6 (self-consistency tốn token), D3 (KV cache với dLLM), U3 (engine sinh và engine huấn luyện).
+.pre F6.5 về attention nhân quả và cache, F7.6 về kích thước cache, P1 về roofline (khi nào nghẽn ở phép tính, khi nào ở bộ nhớ), S1 về cách đếm FLOP và byte.
+.next KV1–KV3 mổ kỹ cache. SD7 chứng minh phần đoán trước. FW3 dùng vLLM để sinh rollout cho GRPO, U3 xem máy sinh và máy huấn luyện lệch nhau ra sao, D3 hỏi mô hình diffusion còn giữ được cache không.
 [[/]]
 
-Bạn đã biết mô hình ngôn ngữ sinh chữ theo kiểu nối đuôi: đoán một token, gắn nó vào cuối, rồi đoán token tiếp theo. Bài này đi tìm những việc thừa trong vòng lặp ấy. Ta sẽ gặp ba ý tưởng lớn: nhớ lại thay vì tính lại, phục vụ nhiều người cùng lúc, và đoán trước vài bước rồi kiểm tra.
+Bạn đã biết mô hình ngôn ngữ sinh chữ theo kiểu nối đuôi: đoán một token, gắn nó vào cuối, rồi đoán token tiếp theo. Bài này đi tìm những việc thừa trong vòng lặp ấy, với ba ý tưởng lớn: nhớ lại thay vì tính lại, phục vụ nhiều người cùng lúc, và đoán trước vài bước rồi kiểm tra.
 
 ## S2.1 | KV cache: nhớ lại thay vì tính lại
 
@@ -33,7 +33,7 @@ Bộ nhớ giữ các key và value cũ ấy gọi là **KV cache**. Mỗi lư�
 
 Phép dùng lại này có điều kiện. Trọng số, phần đầu câu, vị trí, mask và chế độ chạy của mô hình đều phải giữ nguyên. Attention theo cửa sổ, cross-attention hay attention hai chiều phải xét riêng. Cũng nên nhớ rằng một token vừa được chọn thì chưa có trong cache; nó phải đi qua mô hình đã. [KV1](lesson:kv-lifecycle) theo từng bước của câu chuyện này.
 
-Đổi lại tốc độ, ta phải trả bằng bộ nhớ. Trả bao nhiêu? Hãy đếm.
+Đổi lại tốc độ, ta phải trả bằng bộ nhớ, và khoản phải trả đếm được:
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): \text{bytes} = 2 \times n_{\text{layer}} \times n_{\text{kv-heads}} \times d_{\text{head}} \times \text{seq\_len} \times \text{batch} \times \text{bytes/elem}
@@ -46,6 +46,8 @@ Phép dùng lại này có điều kiện. Trọng số, phần đầu câu, v�
 .intuition Với câu dài và batch lớn, cache có thể nặng hơn cả trọng số. GQA giảm dung lượng theo đúng số head key/value được lưu. Chất lượng có ngang attention nhiều head thông thường hay không thì phải đo, công thức bộ nhớ này không trả lời được.
 .origin Đây là kiểu đánh đổi quen thuộc giữa phép tính và bộ nhớ: tốn thêm chỗ để khỏi tính lại. Khi phục vụ nhiều request dài, chính chỗ chứa ấy lại trở thành nút thắt.
 [[/]]
+
+Thay số của mô hình cỡ LLaMA-3-8B ở S1: 32 lớp, 8 KV head, mỗi head rộng 128 chiều, bf16 nặng 2 byte. Một token tốn $2\times32\times8\times128\times2=131\,072$ byte, tức đúng 128 KiB mà S1 đã báo.
 
 [[4 viz]]
 % id=kvcache
@@ -67,13 +69,15 @@ Một GPU chỉ phục vụ một người thì phần lớn sức của nó b�
 
 Nếu cứ dành sẵn cho mỗi request một vùng nhớ theo độ dài tối đa, thì một câu trả lời 50 token vẫn chiếm chỗ của câu 4.000 token. Phần dành sẵn mà không dùng tới ấy gọi là lãng phí nội bộ, và nó rất lớn.
 
-**PagedAttention**, ý tưởng trong vLLM, mượn cách hệ điều hành quản lý RAM: chia KV cache thành những trang nhỏ, cần tới đâu cấp tới đó. Nhờ vậy ít bị phân mảnh và ít phải cấp dư hơn. Lợi được bao nhiêu thì tùy workload và hệ thống bạn đem ra so, nên phải đo.
+**PagedAttention**, ý tưởng trong vLLM, mượn cách hệ điều hành quản lý RAM: chia KV cache thành những trang nhỏ, cần tới đâu cấp tới đó. Nhờ vậy ít bị phân mảnh và ít phải cấp dư hơn. Lợi được bao nhiêu thì tùy các request của bạn dài ngắn ra sao và bạn so với hệ thống nào, nên phải đo.
 
 ## S2.3 | Speculative decoding: đoán trước rồi kiểm tra
 
-Cache và batching chưa đụng tới một điều khó chịu: token sau phải chờ token trước. Speculative decoding đi vòng qua chuyện đó như sau. Một mô hình nháp (draft) viết trước $\gamma$ token. Mô hình đích (target) đọc cả đoạn nháp trong một lượt forward và chấm mọi vị trí cùng lúc. Ta nhận các token nháp từ trái sang phải, gặp token đầu tiên bị từ chối thì cắt ở đó và lấy mẫu một token sửa lại. Nếu cả đoạn được nhận, lượt chấm ấy còn cho thêm một token thưởng.
+Cache và batching chưa đụng tới một điều khó chịu: token sau phải chờ token trước. Lúc huấn luyện thì không phải chờ, vì teacher forcing ở [F8](lesson:g1-sampling) cho sẵn cả câu nên mọi vị trí được chấm trong một lượt. Speculative decoding mượn lại lợi thế đó bằng một đoạn nháp.
 
-Nghe thì có vẻ ta đang pha văn của mô hình nháp vào kết quả. Điều bất ngờ là nếu chọn luật nhận và luật sửa đúng cách, phân phối đầu ra vẫn là của mô hình đích. Gọi $p$ là phân phối của mô hình nháp và $q$ là phân phối của mô hình đích, tại cùng một phần đầu câu:
+Một mô hình nháp (draft) viết trước $\gamma$ token. Mô hình đích (target) đọc cả đoạn nháp trong một lượt forward và chấm mọi vị trí cùng lúc. Ta nhận các token nháp từ trái sang phải, gặp token đầu tiên bị từ chối thì cắt ở đó và lấy mẫu một token sửa lại. Nếu cả đoạn được nhận, lượt chấm ấy còn cho thêm một token thưởng.
+
+Nghe thì có vẻ ta đang pha văn của mô hình nháp vào kết quả. Vậy mà nếu chọn luật nhận và luật sửa đúng cách, phân phối đầu ra vẫn là của mô hình đích. Gọi $p$ là phân phối của mô hình nháp và $q$ là phân phối của mô hình đích, tại cùng một phần đầu câu:
 
 [[11 mathdeep]]
 % công thức (giữ nguyên): a_i=\min(1,q_i/p_i),\quad\alpha=\sum_i\min(p_i,q_i),\quad R_i=\frac{[q_i-p_i]_+}{1-\alpha}\;(\alpha<1)
@@ -88,6 +92,10 @@ Nghe thì có vẻ ta đang pha văn của mô hình nháp vào kết quả. Đi
 [[/]]
 
 Thử với hai token A và B. Nháp có $p=(0{,}8;\,0{,}2)$, đích có $q=(0{,}5;\,0{,}5)$. Khi nháp đề xuất A, ta nhận với xác suất $0{,}5/0{,}8=0{,}625$, nên A tới đầu ra với khối lượng $0{,}8\times0{,}625=0{,}5$. Khi nháp đề xuất B thì luôn nhận, được $0{,}2$. Phần bị từ chối là $0{,}3$, và lúc sửa ta chỉ lấy B, vì chỉ B đang thiếu. Tổng của B là $0{,}2+0{,}3=0{,}5$. Cả hai khớp đúng $q$.
+
+:::far Vứt bớt mẫu, nhưng không phải bốc lại
+Nhận hay từ chối theo tỉ số đích trên nguồn là ý của rejection sampling ở [MC2](lesson:mc-hard-targets). Ở đó, mẫu bị loại thì bốc lại từ đầu. Ở đây ta sửa ngay từ phần đích còn thiếu, nên vòng nào cũng chắc chắn ra token. Tỉ lệ nhận $\alpha$ bằng $1-\mathrm{TV}(p,q)$, với TV là khoảng cách giữa hai phân phối ở [IT4](lesson:it-relative-entropy). Trong ví dụ trên, TV là $0{,}3$ và $\alpha=0{,}7$.
+:::
 
 Định lý này không đòi mô hình nháp phải nhỏ hay rẻ. Nhanh hơn hay không là chuyện khác, tùy chi phí thật. Mỗi vòng ta được trung bình bao nhiêu token? Lab dưới đây mô phỏng câu hỏi ấy, còn [SD7](lesson:sd-speculation) chứng minh đầy đủ và xét cả lúc gặp EOS hay chạm giới hạn độ dài.
 
@@ -105,19 +113,23 @@ Hãy tự suy ra số token trung bình mỗi vòng là $1+\alpha+\dots+\alpha^\
 
 ## S2.4 | FlashAttention: bớt ghi ra bộ nhớ
 
-Đến đây ta tiết kiệm số lần tính. Còn bản thân một lượt attention thì sao? Nếu cài thẳng theo công thức, với chuỗi dài $L$ ta tạo ra bảng điểm $L\times L$, ghi nó ra bộ nhớ lớn của GPU (HBM), rồi lại đọc vào để tính softmax. GPU mất nhiều thời gian chờ những lượt ghi và đọc này.
+Bên trong một lượt attention cũng có chỗ phí. Nếu cài thẳng theo công thức, với chuỗi dài $L$ ta tạo ra bảng điểm $L\times L$, ghi nó ra bộ nhớ lớn của GPU (HBM), rồi lại đọc vào để tính softmax. GPU mất nhiều thời gian chờ những lượt ghi và đọc này.
 
 FlashAttention chia phép tính thành các ô nhỏ vừa với bộ nhớ nhanh trên chip, cập nhật softmax dần dần theo từng ô và gộp các bước lại. Bảng điểm lớn không bao giờ phải ghi trọn ra ngoài. Về mặt toán học, kết quả vẫn là attention đầy đủ; trên máy, vài bit cuối có thể lệch do làm tròn.
 
-Số phép tính vẫn tăng theo bình phương độ dài, dù con số FLOP cụ thể có thể đổi do phải tính lại vài chỗ. FlashAttention-2 giảm tiếp phần FLOP ngoài phép nhân ma trận và chia việc theo cách khác. Nhanh hơn bao nhiêu thì tùy workload và phần cứng. Cách tính softmax theo từng ô được suy ra ở [AT3](lesson:at-streaming).
+Số phép tính vẫn tăng theo bình phương độ dài, dù con số FLOP cụ thể có thể đổi do phải tính lại vài chỗ. FlashAttention-2 giảm tiếp phần FLOP ngoài phép nhân ma trận và chia việc theo cách khác. Nhanh hơn bao nhiêu thì tùy độ dài chuỗi và phần cứng. Cách tính softmax theo từng ô được suy ra ở [AT3](lesson:at-streaming).
 
 ## S2.5 | Prefill và decode: hai giai đoạn, hai nút thắt
 
 Bạn có để ý rằng chatbot thường im một lát rồi chữ mới chảy ra đều đều? Khoảng im ấy gồm **prefill**, lúc mô hình đọc cả prompt một lượt. Phần chữ chảy ra là **decode**, mỗi lượt một token.
 
-Prefill có nhiều token cùng lúc, các ma trận lớn, nên với mỗi byte đọc vào GPU làm được rất nhiều phép tính. Nó thường bị giới hạn bởi tốc độ tính. Decode với batch nhỏ thì ngược lại: để sinh đúng một token, GPU vẫn phải đọc toàn bộ trọng số và KV cache. Nó thường bị giới hạn bởi băng thông bộ nhớ.
+Hai giai đoạn này nằm ở hai phía của mái nhà roofline trong [P1](lesson:pt-tensor). Prefill có nhiều token cùng lúc, các ma trận lớn, nên với mỗi byte đọc vào GPU làm được rất nhiều phép tính. Nó thường bị giới hạn bởi tốc độ tính. Decode với batch nhỏ thì ngược lại: để sinh đúng một token, GPU vẫn phải đọc toàn bộ trọng số và KV cache. Nó thường bị giới hạn bởi băng thông bộ nhớ, tức số byte đọc được mỗi giây.
 
-Xu hướng ấy có ngoại lệ. Prompt ngắn, câu rất dài, batch lớn hay kernel khác đều có thể đổi nút thắt. Tăng batch giúp một lần đọc trọng số phục vụ nhiều chuỗi, nên thông lượng tăng; cái giá là mỗi người có thể phải chờ lâu hơn, còn activation và KV cache thì phình ra. Vì thế khi báo cáo, hãy ghi cả số token mỗi giây lẫn thời gian của từng request.
+:::slow Máy tính nhanh thế, sao mỗi giây chỉ ra vài trăm token?
+Lấy số tròn. Trọng số nặng 16 GB, bộ nhớ đọc được 4.000 GB mỗi giây, vậy đọc hết một lượt mất 4 mili giây. Phép tính cho một token chỉ khoảng 16 tỉ FLOP; máy làm $10^{15}$ FLOP mỗi giây thì xong trong $0{,}016$ mili giây rồi ngồi chờ. Nhanh nhất cũng chỉ được 250 token mỗi giây. Cho 8 người đi chung một lượt đọc, bạn được gần 2.000.
+:::
+
+Xu hướng ấy có ngoại lệ. Prompt ngắn, câu rất dài, batch lớn hay kernel khác đều có thể đổi nút thắt. Tăng batch làm **thông lượng** (tổng số token mỗi giây của cả máy) tăng, vì một lần đọc trọng số phục vụ nhiều chuỗi. Cái giá là mỗi người có thể phải chờ lâu hơn, còn activation và KV cache thì phình ra. Vì thế khi báo cáo, hãy ghi cả số token mỗi giây lẫn thời gian của từng request.
 
 ## S2.6 | Tự đo trên B300
 
@@ -135,17 +147,17 @@ Những điều vừa nói đều có thể kiểm chứng bằng đồng hồ b
 
 ## S2.7 | Continuous batching: ai xong thì xuống, có chỗ thì lên
 
-Batching kiểu tĩnh giống chuyến xe chờ mọi hành khách tới nơi mới đón lượt mới. Một request dài giữ cả batch lại, còn những chỗ đã xong thì bỏ trống. **Continuous batching** xét lại danh sách ở mỗi bước sinh: request nào xong thì rời đi, request đang đợi được xếp ngay vào chỗ trống.
+Trở lại việc gom nhóm ở S2.2. Batching kiểu tĩnh giống chuyến xe chờ mọi hành khách tới nơi mới đón lượt mới. Một request dài giữ cả batch lại, còn những chỗ đã xong thì bỏ trống. **Continuous batching** xét lại danh sách ở mỗi bước sinh: request nào xong thì rời đi, request đang đợi được xếp ngay vào chỗ trống.
 
 Muốn làm được vậy, bộ nhớ phải linh hoạt, và PagedAttention lo phần đó. Mỗi request có các khối cache logic, được ánh xạ tới những khối vật lý nằm rải rác. Hai request có cùng phần đầu có thể trỏ chung vào một khối; khi một bên cần ghi khác đi thì mới chép riêng (copy-on-write). Điều này rất hợp khi bạn sinh nhiều câu trả lời cho cùng một prompt.
 
-Cách này vẫn còn hao phí. Khối cuối của mỗi chuỗi thường không đầy, và bảng ánh xạ cũng tốn chỗ, nên lợi ích thật tùy độ dài chuỗi, cỡ khối và workload. Muốn dùng chung phần đầu thì token và điều kiện tính toán phải khớp, và phải biết khối nào còn ai đang dùng. [KV2](lesson:kv-layout) làm rõ từng chuyện.
+Cách này vẫn còn hao phí. Khối cuối của mỗi chuỗi thường không đầy, và bảng ánh xạ cũng tốn chỗ, nên lợi ích thật tùy độ dài chuỗi và cỡ khối. Muốn dùng chung phần đầu thì token và điều kiện tính toán phải khớp, và phải biết khối nào còn ai đang dùng. [KV2](lesson:kv-layout) làm rõ từng chuyện.
 
 [[22 summary]]
 .items
 - Prefill dài thường bị giới hạn bởi tốc độ tính, decode batch nhỏ thường bị giới hạn bởi băng thông. Tăng batch thì được thêm thông lượng nhưng tốn bộ nhớ và có thể khiến từng request chờ lâu hơn.
 - Lab GPU là khung để bạn tự đo cache và batching trên máy của mình; bài chưa kèm kết quả đo nào trên B300.
-- Continuous batching, phân trang và dùng chung phần đầu là ba cơ chế khác nhau, mỗi thứ có điều kiện và chi phí riêng. Muốn so thì phải so trên cùng workload.
+- Continuous batching, phân trang và dùng chung phần đầu là ba cơ chế khác nhau, mỗi thứ có điều kiện và chi phí riêng. Muốn so thì phải chạy trên cùng một loạt request.
 [[/]]
 
 [[23 reflist]]
@@ -168,7 +180,7 @@ Về speculative decoding, [SD7](lesson:sd-speculation) có chứng minh đầy 
 
 ## S2.9 | Request bị dừng giữa chừng thì nối lại thế nào?
 
-Khi GPU đông khách, engine có thể tạm dừng một request để nhường chỗ. Muốn chạy tiếp, nó cần nhớ gì? Danh sách tối thiểu gồm: các token đã chốt, phiên bản mô hình và adapter, trạng thái của bộ giải mã và ràng buộc, bộ đếm vị trí, và ngân sách token còn lại.
+Khi GPU đông khách, engine có thể tạm dừng một request để nhường chỗ. Để chạy tiếp về sau, nó tối thiểu phải nhớ: các token đã chốt, phiên bản mô hình và adapter, trạng thái của bộ giải mã và ràng buộc, bộ đếm vị trí, và ngân sách token còn lại.
 
 KV cache không bắt buộc nằm trong danh sách ấy: khi các điều kiện tính toán khớp, engine prefill lại phần đã chốt là có. Nhưng nếu bạn muốn request viết tiếp đúng như khi không bị ngắt với cùng seed, thì prompt và seed là chưa đủ: phải có cả trạng thái của bộ sinh số ngẫu nhiên và cách thực thi giống nhau. [DS2](lesson:ds-recovery) phân biệt ba mức: nối lại cùng một request, lặp lại đúng từng bit, và giống nhau về phân phối.
 

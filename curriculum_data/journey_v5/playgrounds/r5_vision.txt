@@ -1,0 +1,3 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+vl-vit-clip | vl1match | VL1.5 | Bạn vừa tính loss cho ba cặp đứng yên. Giờ hãy tự kéo ba ảnh và ba câu quanh vòng tròn, cùng số là một cặp. Thử tìm cách làm mọi ảnh chọn đúng mà vẫn có một câu chọn nhầm.
+vl-connector | vl2pope | VL2.8 | Đổi vai: bạn là người ra đề POPE. Bấm ba vật không có trong ảnh bàn ăn để hỏi, rồi xem cùng một chiếc máy trông giỏi hay dở tới mức nào tùy vào ba câu bạn chọn.

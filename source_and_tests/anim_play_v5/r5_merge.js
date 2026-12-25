@@ -1,0 +1,4 @@
+ANIM_PLAY.mg1valley = {pick: ['Còn tốt, loss gần như phẳng', 'Hỏng, loss gồ lên ở giữa', 'Tốt hơn hẳn cả hai đầu'], right: v => v.m === 'perm' ? 1 : 0, show: {m: 'perm'}};
+ANIM_PLAY.mg2vote = {pick: ['0,85: chỉ tính hai số dương', '0,37: trung bình cả ba số', '0: trái dấu thì bỏ trống'], right: v => v.m === 'ties' ? 0 : 1, show: {m: 'ties'},
+  hunt: [{ask: 'Đổi cách gộp để việc 1 không mất trắng. Nó giữ được bao nhiêu, và hai việc kia trả giá ra sao?', ok: (v, t, film) => v.m === 'avg' && t >= film.caps.length - 1.01, say: 'Trung bình thẳng để lại cho việc 1 khoảng 15%, nhưng kéo việc 2 xuống 68% và việc 3 xuống 55%. Không cách nào giữ trọn cả ba.', win: {v: {m: 'avg'}, t: 3}}]};
+ANIM_PLAY.mg3lines = {pick: ['Rồi, đúng cả hai việc', 'Chưa, còn đúng một việc sai', 'Chưa, cả hai việc còn sai'], right: v => v.m === 'ties' ? 1 : 2, show: {m: 'cong'}};

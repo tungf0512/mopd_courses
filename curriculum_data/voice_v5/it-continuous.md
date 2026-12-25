@@ -19,7 +19,7 @@ Bạn đo chiều cao cả lớp bằng mét rồi tính entropy. Bạn cùng b�
 - Tính entropy vi phân, và biết nó đổi thế nào khi đổi đơn vị hay khi chia ô.
 - Tính KL giữa hai phân phối Gauss mà không cần lấy mẫu.
 - Nhận ra những trường hợp công thức không áp dụng được, như khối điểm so với Gauss.
-.pre PB3 về mật độ và phép đổi biến; IT1, IT4; LA2 về hiệp phương sai.
+.pre PB3 về mật độ và phép đổi biến; IT1 về entropy như số bit của một bộ mã; IT4 về KL; LA3 về ma trận hiệp phương sai.
 .next R11 về policy có hành động liên tục; IT9 về đo lường; SD1 về cách biểu diễn đầu ra.
 [[/]]
 
@@ -33,7 +33,7 @@ Giờ bắt chước công thức entropy cũ, thay tổng bằng tích phân, t
 
 $$h(X)=-\int f(x)\log f(x)\,dx$$
 
-Với phân phối đều trên, $h=-\ln2$, một số **âm**. Entropy rời rạc thì không bao giờ âm, nên chuyện này trông như lỗi. Thật ra công thức không sai, chỉ là cách đọc cũ không còn dùng được. $h$ không phải số bit để ghi lại một số thực, vì muốn ghi chính xác một số thực thì cần vô hạn bit. Ta sẽ tìm lại cách đọc đúng ở mục IT7.3. Cũng lưu ý rằng với một số mật độ, tích phân này phân kỳ và $h$ không tồn tại.
+Với phân phối đều vừa rồi, $\log f(x)=\ln2$ ở mọi điểm trong đoạn, nên $h=-\ln2$, một số **âm**. Entropy rời rạc thì không bao giờ âm, nên chuyện này trông như lỗi. Thật ra công thức không sai, chỉ là cách đọc cũ không còn dùng được. $h$ không phải số bit để ghi lại một số thực, vì muốn ghi chính xác một số thực thì cần vô hạn bit. Ta sẽ tìm lại cách đọc đúng ở mục IT7.3. Cũng lưu ý rằng với một số mật độ, tích phân này phân kỳ và $h$ không tồn tại.
 
 [[4 anim]]
 % scene=numerics id=anim-it-continuous-1
@@ -61,13 +61,13 @@ Với một phép biến đổi trơn và khả nghịch $Y=g(X)$ trong nhiều 
 
 Làm sao nối lại entropy vi phân với chuyện mã hóa ở IT1? Hãy làm như cây thước thật: chia trục số thành các ô rộng $\Delta$ và chỉ ghi lại số thứ tự của ô, gọi là $K_\Delta$. Giờ ta lại có một biến rời rạc, và entropy của nó có nghĩa quen thuộc.
 
-Khi ô đủ nhỏ và mật độ đủ trơn, trong một chiều ta có
+Khi ô đủ nhỏ và mật độ đủ trơn, mật độ gần như không đổi trong một ô, nên xác suất rơi vào ô chứa $x$ xấp xỉ $f(x)\,\Delta$, chiều cao nhân bề rộng. Độ bất ngờ của ô ấy là $-\log\big(f(x)\Delta\big)=-\log f(x)+\log\frac1\Delta$. Lấy trung bình, trong một chiều ta có
 
 $$H(K_\Delta)\approx h(X)+\log\frac1\Delta$$
 
 Số hạng $\log\frac1\Delta$ là giá phải trả cho độ mịn: thước càng nhỏ vạch, càng tốn chữ số. Phần $h(X)$ là đóng góp riêng của hình dạng phân phối. Đây là xấp xỉ khi $\Delta$ nhỏ, không phải đẳng thức cho mọi mật độ và mọi cách chia ô.
 
-Thử với phân phối đều trên $(0;\,1/2)$ và ô rộng $1/8$. Có đúng bốn ô như nhau, nên $H(K)=\ln4$. Vế phải là $-\ln2+\ln8=\ln4$, khớp hoàn toàn. Entropy âm giờ hết đáng sợ: nó chỉ nói phân phối này hẹp, nên cần ít hơn phần $\log\frac1\Delta$ một chút.
+Thử với phân phối đều trên $(0;\,1/2)$ và ô rộng $1/8$. Có đúng bốn ô như nhau, nên $H(K)=\ln4$. Vế phải là $-\ln2+\ln8=\ln4$, khớp hoàn toàn. Entropy âm giờ có nghĩa rõ ràng: phân phối này hẹp hơn một đơn vị đo, nên cần ít bit hơn phần $\log\frac1\Delta$.
 
 Bây giờ đổi đơn vị, nhân cả tọa độ lẫn bề rộng ô với $100$. Bốn ô vẫn là bốn ô, $H(K)$ không đổi. $h$ tăng $\ln100$ còn $\log\frac1\Delta$ giảm $\ln100$, bù trừ vừa khít. Hai bạn trong lớp đo cùng một sự vật; họ chỉ quên ghi độ mịn.
 
@@ -93,13 +93,17 @@ Thử $p=\mathcal N(0,1)$ và $q=\mathcal N(1,4)$. Số $4$ là **phương sai**
 
 Nhân cả hai biến với $5$: hai giá trị KL không đổi, còn mỗi entropy tăng $\ln5$, đúng như hai mục trước nói. Lỗi thường gặp nhất khi viết code là truyền phương sai vào chỗ cần độ lệch chuẩn. Trong nhiều chiều, nếu ma trận hiệp phương sai suy biến, dữ liệu nằm gọn trên một mặt phẳng con và không có mật độ trên cả không gian, nên công thức này không dùng được.
 
+:::far Khi hai Gauss rộng như nhau
+Cho $\sigma_p=\sigma_q=\sigma$. Log bằng $0$, hai phần $\tfrac12$ trừ nhau, và KL chỉ còn $(\mu_p-\mu_q)^2/(2\sigma^2)$, giống nhau ở cả hai chiều. Đó là MSE ở F2.5, lần này đi ra từ việc khớp hai phân phối. Mô hình khuếch tán ghép ý này với ELBO ở IT6: theo [N4](lesson:n-diff), DDPM xuất phát từ một cận dưới của log-likelihood, viết ra thì được một tổng sai số bình phương. Vì vậy vòng lặp huấn luyện của nó trông như một bài hồi quy.
+:::
+
 ## IT7.6 | Cross-entropy âm, và vì sao Gauss là "mơ hồ nhất"
 
 Cross-entropy cho biến liên tục cũng viết theo cách cũ, $-\int f\log g$, và đẳng thức quen thuộc vẫn còn khi các số hạng hữu hạn: $\mathrm{CE}(f,g)=h(f)+D(f\Vert g)$. Vì $h(f)$ có thể âm nên cross-entropy cũng có thể âm. Nếu bạn huấn luyện một mô hình dự đoán số thực và thấy NLL xuống dưới $0$, đó có thể là kết quả đúng. Đừng so nó với loss của mô hình ngôn ngữ, vốn không bao giờ âm.
 
-Đẳng thức này còn cho một định lý đẹp. Giữ cố định trung bình $\mu$ và phương sai $\sigma^2>0$, hỏi phân phối nào có entropy lớn nhất? Lấy $f$ bất kỳ thỏa điều kiện và $g$ là Gauss có cùng $\mu$, $\sigma^2$. Vì $\log g$ chỉ chứa $(x-\mu)^2$, trung bình của nó theo $f$ hay theo $g$ đều như nhau, nên $D(f\Vert g)=h(g)-h(f)$. KL không âm, vậy $h(f)\le h(g)$: **Gauss là phân phối mơ hồ nhất** với trung bình và phương sai cho trước.
+Đẳng thức này còn cho một định lý đẹp. Giữ cố định trung bình $\mu$ và phương sai $\sigma^2>0$, hỏi phân phối nào có entropy lớn nhất? Lấy $f$ bất kỳ thỏa điều kiện và $g$ là Gauss có cùng $\mu$, $\sigma^2$. $\log g$ chỉ chứa hằng số và $(x-\mu)^2$, mà $f$ và $g$ có cùng phương sai, nên trung bình của $\log g$ theo $f$ hay theo $g$ đều như nhau. Suy ra $\mathrm{CE}(f,g)=\mathrm{CE}(g,g)=h(g)$, và đẳng thức trên thành $D(f\Vert g)=h(g)-h(f)$. KL không âm, vậy $h(f)\le h(g)$: **Gauss là phân phối mơ hồ nhất** với trung bình và phương sai cho trước.
 
-Bỏ điều kiện về phương sai thì định lý sụp đổ. Cứ kéo Gauss rộng ra mãi, entropy tăng không có trần. Khi nói "entropy cực đại", luôn phải nói kèm "trong những phân phối nào".
+Bỏ điều kiện về phương sai thì định lý không còn. Cứ kéo Gauss rộng ra mãi, entropy tăng không có trần. Khi nói "entropy cực đại", luôn phải nói kèm "trong những phân phối nào".
 
 ## IT7.7 | Khi hai thứ không thể đem so
 

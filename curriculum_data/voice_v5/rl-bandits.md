@@ -19,13 +19,13 @@ Quán A bạn đã ăn trăm lần, thấy khá ngon. Quán B mới thử bốn 
 - Tự viết UCB và cập nhật Beta–Bernoulli cho Thompson sampling.
 - Nhận ra khi nào mô hình bandit không còn hợp với agent hay LLM.
 - Chọn thước đo trước khi so chiến lược, và biết cách ước lượng khi môi trường thay đổi.
-.pre R1; F1 (kỳ vọng, mẫu độc lập). Chưa quen phân phối Beta cũng không sao, bài có ví dụ.
-.next R6 thêm ảnh hưởng dài hạn của hành động; A1 và A2 dùng ý tưởng này để chọn prompt và sắp thứ tự bài học.
+.pre R1 ($\varepsilon$-greedy và regret); F1 (kỳ vọng, mẫu độc lập). Phân phối Beta đã có ở M1.5, bài này nhắc lại bằng ví dụ.
+.next R6 thêm ảnh hưởng dài hạn của hành động; A2 gặp lại chuyện "ít thử thì biết ít" khi chọn đề cho mô hình luyện; R26 đưa sự lạc quan của UCB sang bài toán nhiều bước.
 [[/]]
 
 ## R5.1 | Hai kiểu "không chắc" rất khác nhau
 
-Bạn đứng trước ba máy đánh bạc. Mỗi lượt kéo một máy, thắng được 1, thua được 0. Máy $a$ có xác suất thắng cố định $\mu_a$ mà bạn không biết, và bạn chỉ thấy kết quả của máy mình vừa kéo. Kéo xong, các máy không thay đổi gì cho lượt sau. Đây là điểm làm bandit đơn giản hơn MDP: chỉ có chuyện học và chọn, không có hậu quả lâu dài.
+Bạn đứng trước ba máy đánh bạc. Mỗi lượt kéo một máy, thắng được 1, thua được 0. Máy $a$ có xác suất thắng cố định $\mu_a$ mà bạn không biết, và bạn chỉ thấy kết quả của máy mình vừa kéo. Kéo xong, các máy không thay đổi gì cho lượt sau. Đây là điểm làm bandit đơn giản hơn MDP ở R1.5: chỉ có chuyện học và chọn, không có trạng thái nào thay đổi theo hành động.
 
 Trong tình huống này có hai thứ dễ bị gọi chung là "không chắc". Thứ nhất là **may rủi**: dù biết chính xác $\mu=0{,}5$, bạn vẫn không đoán được lượt tới thắng hay thua. Thứ hai là **thiếu hiểu biết**: bạn chưa biết $\mu$ là bao nhiêu vì mới kéo vài lần. Một máy kéo 4 lần thắng 2 và một máy kéo 100 lần thắng 50 đều có trung bình $0{,}5$. Độ may rủi quan sát được như nhau, nhưng về máy đầu bạn gần như chưa biết gì. Khám phá chỉ chữa được loại thứ hai.
 
@@ -61,13 +61,21 @@ Nếu chỉ nhìn trung bình quan sát, ta dễ bỏ rơi một máy tốt ch�
 .origin Các chặn regret kinh điển cho UCB cần phần thưởng bị chặn và xác suất thắng không đổi theo thời gian. Nếu bạn tự đổi công thức thưởng, những bảo đảm đó phải được chứng minh lại.
 [[/]]
 
+:::far Căn của $\log t$ ở đâu ra?
+Từ bất đẳng thức Hoeffding ở [M2](lesson:math-ineq). Với $N$ lượt thắng thua độc lập, xác suất để trung bình quan sát thấp hơn số thật từ $u$ trở lên không quá $e^{-2Nu^2}$. Thay $u=\sqrt{\log t/N}$ vào, ta được $1/t^2$. Vậy với $c=1$, chơi càng lâu thì càng hiếm khi điểm lạc quan nằm dưới xác suất thật. Chứng minh trọn vẹn còn phải lo việc $N_a$ cũng do may rủi quyết định.
+:::
+
 ## R5.3 | Thompson sampling: tung xúc xắc theo niềm tin của mình
 
 UCB luôn chọn máy có điểm lạc quan cao nhất. Có một cách khác, nghe hơi lạ nhưng rất gọn: tưởng tượng ra một thế giới hợp với những gì đã thấy, rồi hành động như thể thế giới đó là thật. Lượt sau lại tưởng tượng một thế giới mới.
 
-Muốn "tưởng tượng", ta cần viết niềm tin của mình thành một phân phối. Với kết quả thắng thua, phân phối Beta rất tiện. Bắt đầu bằng $\text{Beta}(\alpha_a,\beta_a)$, sau $S$ lần thắng và $F$ lần thua, niềm tin mới là $\text{Beta}(\alpha_a+S,\beta_a+F)$. Chỉ là cộng dồn. Ví dụ khởi đầu $\text{Beta}(1,1)$, tức là chưa nghiêng về đâu, rồi thấy 3 thắng 1 thua, ta được $\text{Beta}(4,2)$ với trung bình $2/3$.
+Muốn "tưởng tượng", ta cần viết niềm tin của mình thành một phân phối. Với kết quả thắng thua, phân phối Beta rất tiện. Bắt đầu bằng $\text{Beta}(\alpha_a,\beta_a)$, sau $S$ lần thắng và $F$ lần thua, niềm tin mới là $\text{Beta}(\alpha_a+S,\beta_a+F)$. Đây là phép cập nhật Bayes ở M1.5, và với cặp phân phối này nó chỉ còn là cộng dồn số đếm. Ví dụ khởi đầu $\text{Beta}(1,1)$, tức là chưa nghiêng về đâu, rồi thấy 3 thắng 1 thua, ta được $\text{Beta}(4,2)$ với trung bình $2/3$.
 
 Mỗi lượt, rút cho mỗi máy một giá trị $\tilde\mu_a$ từ niềm tin về nó, rồi kéo máy có giá trị rút ra lớn nhất. Máy đã thử nhiều có phân phối hẹp, rút lần nào cũng gần như nhau. Máy ít thử có phân phối rộng, thỉnh thoảng rút được số rất cao và nhờ đó được thử thêm. Hai máy cùng trung bình vì vậy vẫn được đối xử khác nhau.
+
+:::slow Hai máy cùng $0{,}5$, rút ra trông thế nào?
+Lấy lại hai máy ở R5.1, cùng khởi đầu $\text{Beta}(1,1)$. Máy mới, 2 thắng 2 thua, có $\text{Beta}(3,3)$: khoảng hai phần ba số lần rút nằm giữa $0{,}3$ và $0{,}7$. Máy cũ, 50 thắng 50 thua, có $\text{Beta}(51,51)$: chừng ấy lần rút gói trong $0{,}45$ tới $0{,}55$. Nếu máy thứ ba đã biết khá chắc là $0{,}6$, máy mới rút vượt mức ấy gần một phần ba số lần, máy cũ chỉ khoảng 2%.
+:::
 
 Hãy để ý ta đang rút ngẫu nhiên cái gì. Thompson rút *giả thuyết* về máy. Còn khi bạn lấy softmax của một bảng điểm cố định rồi rút hành động, độ ngẫu nhiên ở đó không hề giảm đi khi bạn biết nhiều hơn.
 
@@ -75,9 +83,11 @@ Hãy để ý ta đang rút ngẫu nhiên cái gì. Thompson rút *giả thuyế
 
 Cả hai cách trên đều giả định $\mu_a$ không đổi. Nếu quán ăn vừa đổi đầu bếp thì trăm bữa cũ không còn nói đúng về bữa tối nay. Lúc đó ta có thể chỉ tính các lượt gần đây, hoặc cho lượt cũ nhẹ dần. Đây là những mẹo hợp lý, và bạn phải đo lại xem chúng có hợp với tốc độ thay đổi thật không.
 
-Bài toán cũng có thể giàu hơn. Nếu trước mỗi lượt bạn được xem thêm thông tin, như loại câu hỏi mà người dùng gửi, đó là *contextual bandit*. Nếu lựa chọn hôm nay làm thay đổi hoàn cảnh ngày mai, đó là MDP. Chọn cái tốt nhất ngay lúc này không còn đủ, và bạn cần tới Bellman.
+Bài toán cũng có thể giàu hơn. Nếu trước mỗi lượt bạn được xem thêm thông tin, như loại câu hỏi mà người dùng gửi, đó là *contextual bandit*. Nếu lựa chọn hôm nay làm thay đổi hoàn cảnh ngày mai, đó là MDP. Chọn cái tốt nhất ngay lúc này không còn đủ, và bạn cần tới phương trình Bellman ở R2.
 
 Với LLM có một sự nhầm lẫn rất tự nhiên: tăng temperature thì câu trả lời đa dạng hơn, vậy là đang khám phá kiểu UCB? Chưa phải. Temperature làm mọi thứ ngẫu nhiên hơn như nhau, trong khi UCB và Thompson dồn lượt thử vào chỗ còn thiếu bằng chứng. Entropy của policy nói câu trả lời đa dạng tới đâu, nó không cho biết ta còn chưa hiểu điều gì. Muốn so các cách khám phá, hãy cho chúng cùng số lượt, cùng tập nhiệm vụ và chạy nhiều seed.
+
+Bandit hiện ra rõ hơn ở một chỗ khác: chọn đề cho mô hình luyện. Mỗi đề là một máy, và đề nào ít được chọn thì con số ta ghi về nó càng cũ. A2.5 chữa bằng cách dành một phần nhỏ lượt để bốc đều, tức là một kiểu $\varepsilon$-greedy.
 
 [[16 code]]
 .title Mô phỏng ba máy với UCB và Thompson
@@ -93,7 +103,7 @@ Với LLM có một sự nhầm lẫn rất tự nhiên: tăng temperature thì 
 Ta làm chậm lại một lượt để thấy khoản thưởng hoạt động ra sao. Đang ở lượt $t=105$, sau 104 lượt đã chơi, lấy $c=1$. Khi đó $\log t\approx4{,}654$.
 
 - Máy A có trung bình $0{,}6$ sau 100 lượt. Khoản thưởng là $\sqrt{4{,}654/100}\approx0{,}2157$, tổng điểm khoảng $0{,}8157$.
-- Máy B có trung bình $0{,}4$ sau 4 lượt. Khoản thưởng là $\sqrt{4{,}654/4}\approx1{,}0787$, tổng điểm khoảng $1{,}4787$.
+- Máy B có trung bình $0{,}4$ sau 4 lượt (con số đặt ra cho gọn, bốn lượt thắng thua thật không cho đúng $0{,}4$). Khoản thưởng là $\sqrt{4{,}654/4}\approx1{,}0787$, tổng điểm khoảng $1{,}4787$.
 
 UCB chọn B, dù trung bình của B thấp hơn. Điểm $1{,}4787$ lớn hơn 1, nên đừng đọc nó thành xác suất thắng; nó chỉ là con số để xếp hạng. Giả sử xác suất thật của A và B là $0{,}7$ và $0{,}5$. Lượt này tốn $0{,}2$ pseudo-regret, kể cả khi B may mắn thắng và bạn nhận được 1.
 
@@ -111,19 +121,19 @@ Hai mục tiêu ấy ứng với các thước đo khác nhau: tổng regret tro
 
 Thử tính cái giá của việc cứ chọn bừa mãi. Có hai máy, máy tốt hơn máy kia $\Delta$. Giả sử $\varepsilon$-greedy đã nhận đúng máy tốt, nên lượt khai thác nào cũng đúng. Với xác suất $\varepsilon$ nó chọn bừa, và chọn bừa trúng máy kém một nửa số lần. Mỗi lượt vì thế mất trung bình $\varepsilon\Delta/2$. Con số này không giảm theo thời gian, nên tổng regret tăng đều thành đường thẳng.
 
-Vậy cho $\varepsilon$ giảm dần là xong? Đúng hướng, nhưng giảm quá nhanh thì có thể bỏ sót máy tốt khi chưa kịp biết nó tốt. Tốc độ giảm vẫn là thứ phải chọn cẩn thận.
+Cho $\varepsilon$ giảm dần là đúng hướng, nhưng giảm quá nhanh thì có thể bỏ sót máy tốt khi chưa kịp biết nó tốt.
 
 ## R5.7 | Nhớ hết quá khứ, hay ưu tiên chuyện gần đây?
 
-Còn một câu hỏi thực hành: cập nhật trung bình thế nào mà không phải lưu mọi kết quả? Có một công thức gọn, chỉ cần số cũ và kết quả mới $R_n$:
+Còn một câu hỏi thực hành: cập nhật trung bình thế nào mà không phải lưu mọi kết quả? Gọi $Q_n$ là trung bình sau $n$ lượt của một máy. Ta chỉ cần số cũ $Q_{n-1}$ và kết quả mới $R_n$:
 
 $$Q_n=Q_{n-1}+\frac{1}{n}\,(R_n-Q_{n-1})$$
 
-Đọc là: dịch con số cũ về phía kết quả mới, mỗi lần dịch một ít hơn. Công thức này cho đúng trung bình cộng, mọi lượt có trọng số bằng nhau. Nó hợp khi máy không đổi.
+Đọc là: dịch con số cũ về phía kết quả mới, mỗi lần dịch một ít hơn. Một máy thắng 2 trong 4 lượt, lượt thứ năm lại thắng: $0{,}5+\frac15(1-0{,}5)=0{,}6$, đúng bằng 3 thắng trên 5 lượt. Công thức này cho đúng trung bình cộng, mọi lượt có trọng số bằng nhau. Nó hợp khi máy không đổi.
 
-Nếu máy có thể thay đổi, ta thay $1/n$ bằng một bước cố định $\alpha$. Khai triển ra, mỗi lượt cũ đi thêm một bước thì trọng số lại nhân với $1-\alpha$, còn giá trị khởi đầu giữ trọng số $(1-\alpha)^nQ_0$. Ước lượng nhờ vậy theo kịp thay đổi nhanh hơn. Cái giá là nó không bao giờ đứng yên: dù máy không đổi và bạn chơi mãi, con số vẫn dao động quanh giá trị thật.
+Nếu máy có thể thay đổi, ta thay $1/n$ bằng một bước cố định $\alpha$. Viết lại cho dễ nhìn: $Q_n=(1-\alpha)Q_{n-1}+\alpha R_n$. Mỗi lượt mới tới, mọi thứ nằm trong $Q_{n-1}$ lại bị nhân thêm một lần $1-\alpha$. Lượt càng cũ thì càng nhẹ, còn giá trị khởi đầu chỉ góp $(1-\alpha)^nQ_0$. Momentum dạng EMA ở OP1 cũng quên dần kiểu này. Ước lượng nhờ vậy theo kịp thay đổi nhanh hơn. Cái giá là nó không bao giờ đứng yên: dù máy không đổi và bạn chơi mãi, con số vẫn dao động quanh giá trị thật.
 
-Hai cách trả lời hai câu hỏi khác nhau, nên khi báo cáo một con số trung bình hãy ghi kèm bạn cập nhật kiểu nào, khởi đầu từ đâu và giả định máy có đổi hay không. Bài R6 sẽ bỏ luôn giả định cuối cùng của bandit, rằng hành động không làm thay đổi tương lai.
+Khi báo cáo một con số trung bình, hãy ghi kèm bạn cập nhật kiểu nào, khởi đầu từ đâu và giả định máy có đổi hay không. R7 sẽ dùng lại đúng khuôn "số cũ cộng một bước về phía đích" để học giá trị của trạng thái. Trước đó, R6 bỏ giả định cuối cùng của bandit, rằng hành động không làm thay đổi tương lai.
 
 [[27 summary]]
 .items

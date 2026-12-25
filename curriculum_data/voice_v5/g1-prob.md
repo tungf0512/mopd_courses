@@ -29,9 +29,9 @@ Mô hình A đúng 52%, mô hình B đúng 50%. A giỏi hơn thật, hay chỉ 
 
 Giả sử bạn muốn biết chiều cao trung bình của học sinh cả nước. Đo hết thì không nổi, nên bạn chọn ngẫu nhiên vài trăm em, đo, rồi lấy trung bình. Cách làm ấy có tên là **Monte Carlo**, và machine learning dùng nó mỗi giây.
 
-Trước khi vào bài, ta đặt tên cho vài thứ. Số thật ta muốn biết là **kỳ vọng** $\mathbb{E}[X]$, tức trung bình có trọng số theo xác suất. **Phương sai** $\operatorname{Var}(X)=\mathbb{E}[(X-\mathbb{E}X)^2]$ đo các giá trị phân tán bao nhiêu quanh nó. **Hiệp phương sai** $\operatorname{Cov}(X,Y)$ cho biết hai đại lượng có hay cùng tăng cùng giảm không. Mục F1.2 sẽ tính từng thứ bằng con xúc xắc.
+Số thật ta muốn biết là **kỳ vọng** $\mathbb{E}[X]$, tức trung bình có trọng số theo xác suất. **Phương sai** $\operatorname{Var}(X)=\mathbb{E}[(X-\mathbb{E}X)^2]$ đo các giá trị phân tán bao nhiêu quanh nó. **Hiệp phương sai** $\operatorname{Cov}(X,Y)$ cho biết hai đại lượng có hay cùng tăng cùng giảm không. Mục F1.2 sẽ tính từng thứ bằng con xúc xắc.
 
-## F1.1 | Đo thêm bốn lần, sai số chỉ giảm một nửa
+## F1.1 | Đo gấp bốn lần, sai số chỉ giảm một nửa
 
 Đo 100 em, bạn được một trung bình. Đo 100 em khác, bạn được một trung bình hơi khác. Vậy trung bình mẫu dao động cỡ nào? Gọi $\bar X_n$ là trung bình của $n$ lần đo độc lập, $\sigma$ là độ lệch chuẩn của một lần đo. Các sai lệch lên và xuống bù trừ nhau một phần, nên trung bình ổn định hơn từng lần đo, và ta tính được chính xác ổn định hơn bao nhiêu.
 
@@ -77,7 +77,7 @@ Trước khi chạy, bạn đoán xem: tăng $n$ gấp 16 thì sai số giảm m
 
 ## F1.2 | Con xúc xắc và "trung bình" không bao giờ xuất hiện
 
-Ta đã dùng kỳ vọng và phương sai hơi vội, giờ quay lại định nghĩa chúng cẩn thận. Một **biến ngẫu nhiên** $X$ là một con số do may rủi quyết định: mặt xúc xắc, điểm thưởng của một câu trả lời, loss của một mini-batch bốc ngẫu nhiên. Phân phối của nó cho biết mỗi giá trị nặng bao nhiêu. Nếu $X$ rời rạc, đó là bảng xác suất $p(x)$ có tổng bằng 1. Nếu $X$ liên tục, đó là hàm mật độ $p(x)$ có tích phân bằng 1.
+Ta đã dùng kỳ vọng và phương sai hơi vội, giờ tính chúng cho cẩn thận. Một **biến ngẫu nhiên** $X$ là một con số do may rủi quyết định: mặt xúc xắc, điểm thưởng của một câu trả lời, loss của một mini-batch bốc ngẫu nhiên. Phân phối của nó cho biết mỗi giá trị nặng bao nhiêu. Nếu $X$ rời rạc, đó là bảng xác suất $p(x)$ có tổng bằng 1. Nếu $X$ liên tục, đó là hàm mật độ $p(x)$ có tích phân bằng 1.
 
 - **Kỳ vọng** $\mathbb{E}[X]=\sum_x x\,p(x)$ là điểm cân bằng của phân phối. Với xúc xắc cân đối, $\mathbb{E}[X]=(1+2+\dots+6)/6=3{,}5$. Không mặt nào ghi $3{,}5$ cả, nhưng tung thật nhiều lần thì trung bình tiến về đó.
 - **Kỳ vọng cộng được**: $\mathbb{E}[aX+bY]=a\,\mathbb{E}[X]+b\,\mathbb{E}[Y]$. Điều này đúng *kể cả khi $X$ và $Y$ phụ thuộc nhau*, chỉ cần các kỳ vọng hữu hạn (để không gặp $\infty-\infty$).
@@ -86,7 +86,7 @@ Ta đã dùng kỳ vọng và phương sai hơi vội, giờ quay lại định 
 
 ## F1.3 | Biết thêm một điều, xác suất đổi ra sao?
 
-Mô hình ngôn ngữ luôn trả lời câu hỏi "biết phần đã viết, token kế tiếp là gì?". Đó là **xác suất có điều kiện**: $P(A\mid B)=P(A\cap B)/P(B)$, tức trong những lần $B$ xảy ra, $A$ xảy ra bao nhiêu phần. Nhân ngược lại ta có $P(A\cap B)=P(A\mid B)P(B)$. Làm liên tiếp cho cả một chuỗi, ta được **quy tắc chuỗi** $p(x_1,\dots,x_T)=\prod_t p(x_t\mid x_{<t})$: xác suất cả câu là tích xác suất từng token khi biết phần trước nó. Bài N5 dựng mô hình ngôn ngữ đúng theo cách này.
+Mô hình ngôn ngữ luôn trả lời câu hỏi "biết phần đã viết, token kế tiếp là gì?". Đó là **xác suất có điều kiện**: $P(A\mid B)=P(A\cap B)/P(B)$, tức trong những lần $B$ xảy ra, $A$ xảy ra bao nhiêu phần. Nhân ngược lại ta có $P(A\cap B)=P(A\mid B)P(B)$. Làm liên tiếp cho cả một chuỗi, ta được **quy tắc chuỗi** $p(x_1,\dots,x_T)=\prod_t p(x_t\mid x_{<t})$: xác suất cả câu là tích xác suất từng token khi biết phần trước nó. (Quy tắc chuỗi ở B7 chỉ trùng tên: bên ấy nhân các độ nhạy.) Bài N5 dựng mô hình ngôn ngữ đúng theo cách này.
 
 Còn nếu bạn biết $P(B\mid A)$ mà lại cần chiều ngược lại, **công thức Bayes** đổi chiều giúp bạn: $P(A\mid B)=\dfrac{P(B\mid A)P(A)}{P(B)}$. Với tham số $\theta$ và dữ liệu $x$, nó thành $p(\theta\mid x)=\dfrac{p(x\mid\theta)\,p(\theta)}{p(x)}$.
 
@@ -123,7 +123,11 @@ Khi đã quen mắt, bạn sẽ thấy cùng một việc ở khắp nơi: có m
 
 ## F1.6 | Lấy mẫu ở chỗ này, tính trung bình cho chỗ khác
 
-Trong RL, dữ liệu do policy *cũ* sinh ra, còn ta lại muốn biết điều gì đó về policy *mới*. Sinh lại từ đầu thì đắt. Có cách nào dùng lại mẫu cũ không? Có, nếu ta cho mỗi mẫu một trọng số: thứ gì policy mới hay làm mà policy cũ hiếm làm thì được tính nặng lên.
+Trong RL, dữ liệu do policy *cũ* sinh ra, còn ta lại muốn biết điều gì đó về policy *mới*. Sinh lại từ đầu thì đắt. Ta dùng lại được mẫu cũ nếu cho mỗi mẫu một trọng số: thứ gì policy mới hay làm mà policy cũ hiếm làm thì được tính nặng lên.
+
+:::slow Thử với hai câu trả lời
+Policy cũ chọn $A$, $B$ ngang nhau. Policy mới chọn $A$ $80\%$, $B$ $20\%$. Câu $A$ được 1 điểm, $B$ được 0, nên điểm thật của policy mới là $0{,}8$. Mẫu cũ chỉ có một nửa là $A$, lấy trung bình thẳng ra $0{,}5$. Giờ nhân mỗi mẫu $A$ với $0{,}8/0{,}5=1{,}6$: nửa số mẫu, mỗi mẫu góp $1{,}6$, trung bình là $0{,}8$.
+:::
 
 [[22 mathdeep]]
 % công thức (giữ nguyên): \mathbb{E}_{x\sim p}[f(x)]=\sum_x p(x)f(x)=\sum_x q(x)\,\dfrac{p(x)}{q(x)}\,f(x)=\mathbb{E}_{x\sim q}\!\left[\dfrac{p(x)}{q(x)}\,f(x)\right]
@@ -151,18 +155,16 @@ Dịch 3 đơn vị, ESS chỉ còn khoảng 0,1%: 200.000 mẫu mà giá trị 
 
 ## F1.7 | Hơn nhau 2 điểm benchmark có đáng tin không?
 
-Giờ ta trả lời được câu hỏi ở đầu bài. Coi mỗi câu hỏi là một lần thử độc lập, đúng với xác suất $p$. Sai số chuẩn của tỉ lệ đúng là $\sqrt{p(1-p)/n}$. Tại $p=0{,}5$, khoảng tin cậy 95% (kiểu Wald) xấp xỉ $\pm1{,}96\sqrt{0{,}25/n}$. Thay số: $n=100$ câu cho $\pm9{,}8$ điểm phần trăm, $n=500$ cho $\pm4{,}4$, còn $n=2000$ cho $\pm2{,}2$.
+Giờ ta trả lời được câu hỏi ở đầu bài. Coi mỗi câu hỏi là một lần thử độc lập, đúng với xác suất $p$. Kết quả 0/1 ấy có phương sai $p(1-p)$, nên sai số chuẩn của tỉ lệ đúng là $\sqrt{p(1-p)/n}$. Hình chuông có 95% nằm trong $1{,}96$ độ lệch chuẩn quanh tâm. Vậy tại $p=0{,}5$, khoảng tin cậy 95% (kiểu Wald) xấp xỉ $\pm1{,}96\sqrt{0{,}25/n}$. Thay số: $n=100$ câu cho $\pm9{,}8$ điểm phần trăm, $n=500$ cho $\pm4{,}4$, còn $n=2000$ cho $\pm2{,}2$.
 
-Vậy với 500 câu, chênh 2 điểm có thể chỉ là may rủi. Nhưng khoan bỏ cuộc: khoảng ở trên nói về **một** mô hình. Khi hai mô hình cùng làm một bộ đề, hãy so *từng câu*. Phần lớn câu cả hai cùng đúng hoặc cùng sai, không cho biết ai hơn. Nếu những câu còn lại đều nghiêng về một phía, 2 điểm vẫn có thể là khác biệt thật. Bootstrap theo cặp hoặc kiểm định McNemar làm đúng việc này.
+Với 500 câu, chênh 2 điểm có thể chỉ là may rủi. Nhưng khoảng ở trên nói về **một** mô hình. Khi hai mô hình cùng làm một bộ đề, hãy so *từng câu*. Phần lớn câu cả hai cùng đúng hoặc cùng sai, không cho biết ai hơn. Nếu những câu còn lại đều nghiêng về một phía, 2 điểm vẫn có thể là khác biệt thật. Bootstrap theo cặp hoặc kiểm định McNemar làm đúng việc này.
 
-:::warn Bốn chỗ hay vấp
+:::warn Ba chỗ hay vấp
 **Quên điều kiện.** LLN cần kỳ vọng hữu hạn, CLT cơ bản cần thêm phương sai hữu hạn và dương.
 
 **Coi mọi mẫu là độc lập.** Khi mẫu phụ thuộc nhau, công thức $\sigma^2/n$ không còn đúng. Phương sai của trung bình có thể lớn hơn, mà cũng có thể nhỏ hơn, tùy dấu của hiệp phương sai.
 
-**Tin rằng "không thiên lệch" là chính xác.** Cụm từ ấy chỉ nói về trung bình của nhiều lần làm lại. Một lần làm cụ thể vẫn có thể sai rất xa.
-
-**Đảo chiều điều kiện.** $P(A\mid B)$ khác $P(B\mid A)$. Trước khi chia, hãy hỏi mẫu được lấy và lọc thế nào.
+**Đảo chiều điều kiện.** $P(A\mid B)$ khác $P(B\mid A)$.
 :::
 
 [[27 reflist]]
@@ -170,15 +172,15 @@ Vậy với 500 câu, chênh 2 điểm có thể chỉ là may rủi. Nhưng kho
 
 ## F1.8 | Cùng dữ liệu, hai đáp số, đều đúng
 
-Bạn thử một mô hình 5 lần, được 4 lần đúng và 1 lần sai. Xác suất đúng thật $p$ là bao nhiêu? Nếu hỏi "giá trị $p$ nào làm dữ liệu này dễ xảy ra nhất?", ta tối đa hóa likelihood $p^4(1-p)$ và được $4/5$. Đó là MLE.
+Bạn thử một mô hình 5 lần, được 4 lần đúng và 1 lần sai. Xác suất đúng thật $p$ là bao nhiêu? Nếu hỏi "giá trị $p$ nào làm dữ liệu này dễ xảy ra nhất?", ta tối đa hóa likelihood, tức xác suất sinh ra đúng dữ liệu này, $p^4(1-p)$, và được $4/5$. Đó là ước lượng hợp lý cực đại (MLE).
 
-Nhưng 5 lần thử thì ít quá, và có thể trước đó bạn đã tin $p$ quanh quẩn ở giữa. Viết niềm tin ấy thành prior $\text{Beta}(2,2)$.
+Nhưng 5 lần thử thì ít quá, và có thể trước đó bạn đã tin $p$ quanh quẩn ở giữa. Niềm tin có trước dữ liệu gọi là prior. Ta viết nó thành $\text{Beta}(2,2)$, một phân phối trên đoạn từ 0 tới 1, cao nhất ở chính giữa.
 
-Quy tắc cập nhật rất gọn: cộng số lần đúng vào số đầu, số lần sai vào số sau. Posterior là $\text{Beta}(6,3)$, trung bình $6/9=2/3$. Hai số $4/5$ và $2/3$ khác nhau không phải vì ai tính sai, mà vì chúng trả lời hai câu hỏi khác nhau. Trước khi so hai con số, hãy hỏi mỗi bên đang tối đa hóa hay lấy trung bình cái gì.
+Quy tắc cập nhật rất gọn: cộng số lần đúng vào số đầu, số lần sai vào số sau. Niềm tin sau khi thấy dữ liệu, gọi là posterior, là $\text{Beta}(6,3)$, trung bình $6/9=2/3$. Hai số $4/5$ và $2/3$ khác nhau không phải vì ai tính sai, mà vì chúng trả lời hai câu hỏi khác nhau. Trước khi so hai con số, hãy hỏi mỗi bên đang tối đa hóa hay lấy trung bình cái gì.
 
 Bây giờ giả sử bạn tính trung bình posterior bằng cách bốc mẫu. Ở đây có hai độ rộng dễ lẫn. Độ lệch chuẩn của các mẫu cho biết *bạn còn chưa chắc về $p$ bao nhiêu*, và nó không giảm khi bốc thêm. Sai số chuẩn của trung bình mẫu cho biết *phép tính còn nhiễu bao nhiêu*, và nó giảm theo $1/\sqrt n$.
 
-Bốc thêm giúp tính chính xác hơn, chứ không cho bạn thêm dữ liệu thật. (Nếu mẫu đến từ MCMC, chúng phụ thuộc nhau nên phải dùng cỡ mẫu hiệu dụng thay cho số mẫu thô.)
+Bốc thêm giúp tính chính xác hơn, chứ không cho bạn thêm dữ liệu thật. (Nếu mẫu đến từ MCMC, cách lấy mẫu đi từng bước ở MC2, chúng phụ thuộc nhau nên phải dùng cỡ mẫu hiệu dụng thay cho số mẫu thô.)
 
 Thử tự đoán ba tình huống trước khi đọc tiếp: prior đổi thành $\text{Beta}(1,1)$; quan sát thêm một lần sai; bốc gấp 4 số mẫu từ posterior.
 
@@ -188,7 +190,7 @@ Bạn có thể thực hành với đúng dữ liệu này ở [lab của B1](le
 
 ## F1.9 | 50 đề, mỗi đề 8 lần: bạn có bao nhiêu mẫu?
 
-Một benchmark có 50 đề, mỗi đề mô hình trả lời 8 lần. Có 400 câu trả lời, nên nhiều người điền $n=400$ vào công thức. Kết quả là một khoảng tin cậy hẹp đẹp đẽ, và sai. Tám câu trả lời cho cùng một đề chung nhau độ khó của đề ấy, chúng không phải tám đề.
+Một benchmark có 50 đề, mỗi đề mô hình trả lời 8 lần. Có 400 câu trả lời, nên nhiều người điền $n=400$ vào công thức. Khoảng tin cậy hiện ra hẹp đẹp đẽ, và sai. Tám câu trả lời cho cùng một đề chung nhau độ khó của đề ấy, chúng không phải tám đề.
 
 Nếu bạn muốn nói về *các đề mới*, hãy gộp 8 lần thành một điểm cho mỗi đề, rồi tính với 50 đơn vị. Nếu bạn chỉ hỏi mô hình được bao nhiêu trên *đúng 50 đề này*, thì giữ nguyên danh sách và chỉ tính nhiễu của các lần sinh. Điểm trung bình giống nhau, hai câu hỏi cho hai độ bất định khác nhau.
 
@@ -198,7 +200,7 @@ Nhưng nếu xác suất thật là $0{,}1$, khả năng không thấy lần nà
 
 ## F1.10 | Tách nhiễu ra làm hai phần
 
-Vậy trong một điểm benchmark, bao nhiêu nhiễu đến từ việc chọn đề, bao nhiêu đến từ việc sinh câu trả lời? Có một công thức tách đúng hai phần này. Giả sử có hai loại đề $A$ và $B$, xuất hiện ngang nhau. Mô hình đúng loại $A$ với xác suất $0{,}2$, loại $B$ với xác suất $0{,}8$. Gọi $X$ là loại đề, $Y$ là kết quả 0/1. Tính chung, $\mathbb{E}[Y]=0{,}5$ và $\operatorname{Var}(Y)=0{,}5\times0{,}5=0{,}25$.
+Trong một điểm benchmark, bao nhiêu nhiễu đến từ việc chọn đề, bao nhiêu đến từ việc sinh câu trả lời? Ta tách thử trên một ví dụ. Giả sử có hai loại đề $A$ và $B$, xuất hiện ngang nhau. Mô hình đúng loại $A$ với xác suất $0{,}2$, loại $B$ với xác suất $0{,}8$. Gọi $X$ là loại đề, $Y$ là kết quả 0/1. Tính chung, $\mathbb{E}[Y]=0{,}5$ và $\operatorname{Var}(Y)=0{,}5\times0{,}5=0{,}25$.
 
 *Trong* mỗi loại, phương sai là $0{,}2\times0{,}8=0{,}16$. *Giữa* hai loại, trung bình $0{,}2$ và $0{,}8$ đều cách $0{,}5$ một khoảng $0{,}3$, nên phương sai là $0{,}3^2=0{,}09$. Cộng lại vừa đúng:
 
@@ -215,6 +217,10 @@ Cái khó là chữ "chính xác": tính $m(X)$ có thể rất đắt. Dùng m�
 Ta thường quý những ước lượng không thiên lệch, tức đúng về trung bình. Nhưng bạn chỉ chạy một lần, nên điều cần quan tâm là lần đó cách đáp án bao xa. Thước đo cho việc này là sai số bình phương trung bình: $\mathrm{MSE}=\text{phương sai}+\text{độ lệch}^2$. Một cách đo hơi lệch mà rất ổn định có thể thắng một cách đo không lệch mà nhảy lung tung, nhất là khi ít mẫu.
 
 Cũng đừng dùng một con số cho mọi mục đích. Phần thưởng trung bình, xác suất xảy ra một lỗi hiếm và mức điểm của 5% câu tệ nhất là ba đại lượng khác nhau. Sai số chuẩn của trung bình không cho biết gì về phần đuôi. Khi viết báo cáo, hãy nêu rõ bạn đo đại lượng nào, đơn vị lấy mẫu là gì và mỗi mẫu tốn bao nhiêu.
+
+:::far Chịu lệch để bớt nhiễu, ở ba nơi khác nhau
+[LA2](lesson:la-projection) có ridge: dự đoán lệch khỏi đích để hệ số thôi nhảy loạn. Ở F1.6, PPO cắt tỉ số để không mẫu nào kéo cả kết quả đi. Và [R7](lesson:rl-td) có hai cách ước lượng giá trị của một trạng thái: đợi hết ván thì đúng về trung bình mà nhiễu, dùng lời đoán của chính mình thì có thể lệch nhưng thường êm hơn. Cả ba đều là đổi độ lệch lấy phương sai trong công thức MSE ở trên.
+:::
 
 [[41 summary]]
 .items

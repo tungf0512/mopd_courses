@@ -18,8 +18,8 @@ Một cây cột dựng trên xe đẩy, và chương trình của bạn phải 
 - Dùng API của Gymnasium và phân biệt `terminated` với `truncated`.
 - Huấn luyện PPO bằng Stable-Baselines3 để có một mốc đáng tin.
 - Tự viết REINFORCE có baseline.
-.pre R1 tới R4 về nền tảng RL, F3 về ước lượng gradient.
-.next FW3 về framework RL cho LLM, AG2 về dựng môi trường cho agent.
+.pre R1 tới R4, từ vòng lặp agent–môi trường tới PPO; F3 về vì sao trừ một mốc làm gradient bớt nhiễu.
+.next FW3 đưa cùng vòng lặp ấy lên LLM và nhiều GPU, AG2 về tự dựng môi trường cho agent.
 [[/]]
 
 ## FW2.1 | Gymnasium: một cách nói chuyện chung cho mọi môi trường
@@ -45,8 +45,8 @@ Bài R1 vẽ vòng lặp quen thuộc: agent hành động, môi trường đáp
 
 Có môi trường rồi, giờ cần thuật toán. Bạn sẽ gặp hai kiểu thư viện với hai mục đích khác nhau, và biết mình đang cần kiểu nào sẽ đỡ mất thời gian.
 
-- **Stable-Baselines3 (SB3)** cài cẩn thận các thuật toán kinh điển như PPO, SAC, DQN, A2C, và bạn dùng chúng bằng vài dòng code. Hãy dùng nó khi cần một **mốc đáng tin** trước khi thử ý tưởng của mình.
-- **CleanRL** gói mỗi thuật toán trong **một file duy nhất**, đọc được từ đầu tới cuối. Hãy dùng nó khi muốn hiểu từng dòng, hoặc muốn sửa để nghiên cứu.
+- **Stable-Baselines3 (SB3)** cài cẩn thận các thuật toán kinh điển như PPO, SAC, DQN, A2C, và bạn dùng chúng bằng vài dòng code. Hãy dùng nó khi cần một mốc đáng tin trước khi thử ý tưởng của mình.
+- **CleanRL** gói mỗi thuật toán trong một file duy nhất, đọc được từ đầu tới cuối. Hãy dùng nó khi muốn hiểu từng dòng, hoặc muốn sửa để nghiên cứu.
 - **Mô phỏng trên GPU** như Isaac Lab hoặc Brax/MJX chạy hàng nghìn môi trường song song ngay trên GPU. Đây là lúc GPU thật sự phát huy sức mạnh trong RL cổ điển.
 
 :::note Có GPU mà SB3 lại khuyên dùng CPU?
@@ -55,13 +55,17 @@ Với CartPole và một mạng MLP nhỏ, phần lớn thời gian nằm ở vi
 
 ## FW2.3 | Tự viết REINFORCE
 
-SB3 cho bạn PPO chạy được sau ba dòng, nhưng không cho bạn thấy bên trong có gì. Vì vậy ta tự viết thuật toán đơn giản nhất cùng họ. Ý của REINFORCE có thể nói bằng một câu: chơi hết một ván, hành động nào dẫn tới kết quả tốt hơn mong đợi thì lần sau làm nhiều hơn. Với mỗi bước $t$, ta tính tổng phần thưởng có chiết khấu từ bước đó tới cuối ván, gọi là return-to-go $G_t$, trừ đi một mốc so sánh $b$, rồi nhân với gradient của log-xác suất hành động đã chọn:
+SB3 cho bạn PPO chạy được sau ba dòng, nhưng không cho bạn thấy bên trong có gì. Vì vậy ta tự viết thuật toán đơn giản nhất cùng họ. Ý của REINFORCE có thể nói bằng một câu: chơi hết một ván, hành động nào dẫn tới kết quả tốt hơn mong đợi thì lần sau làm nhiều hơn.
+
+"Kết quả" của bước $t$ là tổng phần thưởng có chiết khấu từ bước đó tới cuối ván, gọi là return-to-go $G_t$. "Mong đợi" là một mốc so sánh $b$, tức baseline ở R4. Lấy phần chênh nhân với gradient của log-xác suất hành động đã chọn, ta có gradient cần đi theo. PyTorch thì chỉ biết *giảm* loss, nên ta viết ra một loss có đúng gradient ấy, đổi dấu:
 
 $$\text{loss}=-\sum_t\gamma^t\,(G_t-b)\,\log\pi_\theta(a_t\mid s_t)$$
 
+Trong công thức, $G_t-b$ được coi là một con số cố định, gradient chỉ chảy qua $\log\pi_\theta$. Còn $\gamma^t$ đứng phía trước là thừa số mà nhiều bản cài đặt bỏ đi; R3.11 cho thấy bỏ nó là đã đổi sang mục tiêu khác.
+
 Thử một ván ba bước, mỗi bước được 1 điểm, $\gamma=0{,}99$. Tính ngược từ cuối: $G_2=1$, $G_1=1+0{,}99\times1=1{,}99$, $G_0=1+0{,}99\times1{,}99\approx2{,}97$. Các bước đầu có $G$ lớn hơn vì phía sau chúng còn nhiều điểm.
 
-Mốc $b$ trong lab lấy từ các episode **trước**, nên nó không phụ thuộc hành động của ván đang xét. Nhiều đoạn code trên mạng làm khác: trừ trung bình rồi chia độ lệch chuẩn của chính ván này. Cách đó thường chạy được, nhưng khi ấy ta không còn được bảo đảm rằng gradient đúng về trung bình. Lab cũng coi việc chạm giới hạn thời gian là hết ván thật, tức là đang giải một nhiệm vụ có độ dài hữu hạn.
+Mốc $b$ trong lab lấy từ các episode **trước**, nên nó không phụ thuộc hành động của ván đang xét. Nhiều đoạn code trên mạng làm khác: trừ trung bình rồi chia độ lệch chuẩn của chính ván này. Cách đó thường chạy được, nhưng khi ấy ta không còn được bảo đảm rằng gradient đúng về trung bình; FW2.4 sẽ nói vì sao. Lab cũng coi việc chạm giới hạn thời gian là hết ván thật, tức là đang giải một nhiệm vụ có độ dài hữu hạn.
 
 [[11 viz]]
 % id=return
@@ -91,9 +95,23 @@ Mốc $b$ trong lab lấy từ các episode **trước**, nên nó không phụ 
 
 Ở FW2.1 ta hẹn quay lại với hai cờ kết thúc. Hãy nghĩ tới một robot đang đi rất tốt thì bạn tắt máy sau 200 bước để lưu dữ liệu. Nếu coi đó là "kết thúc", ta dạy cho robot rằng trạng thái ở bước 200 không còn tương lai, trong khi thật ra nó còn đi tiếp được rất xa. Trường hợp khác: luật chơi quy định đúng 200 bước, và agent biết mình còn bao nhiêu bước. Lúc đó hết bước 200 là hết thật. Hai bài toán này khác nhau, và Gymnasium không chọn giúp bạn; nó chỉ đưa ra hai cờ để bạn tự quyết định.
 
-Khác nhau bao nhiêu? Lấy một bước có phần thưởng $r=1$, $\gamma=0{,}9$, và critic ước lượng trạng thái kế tiếp đáng giá $V(s')=10$. Nếu nhiệm vụ kết thúc thật, mục tiêu cho bước này là $1$. Nếu chỉ bị cắt ngang, phần tương lai vẫn phải tính, nên mục tiêu là $1+0{,}9\times10=10$. Nhầm một cờ mà lệch tới 9 đơn vị. REINFORCE thì không có critic để ước lượng phần tương lai, nên khi gặp ván bị cắt, bạn hoặc chấp nhận mình đang giải bài toán có độ dài hữu hạn, hoặc chấp nhận sai lệch ở phần đuôi. Chọn cách nào cũng được, miễn là ghi ra.
+Muốn biết hai cách hiểu lệch nhau bao nhiêu, nhớ lại mục tiêu một bước ở R7: phần thưởng vừa nhận cộng giá trị ước lượng của phần còn lại, $r+\gamma V(s')$. Lấy một bước có $r=1$, $\gamma=0{,}9$, và critic (mạng ước lượng giá trị của trạng thái) đoán $V(s')=10$. Nếu nhiệm vụ kết thúc thật, phía sau không còn gì, mục tiêu cho bước này là $1$. Nếu chỉ bị cắt ngang, phần tương lai vẫn phải tính, nên mục tiêu là $1+0{,}9\times10=10$. Nhầm một cờ mà lệch tới 9 đơn vị.
 
-Mốc so sánh $b$ ở FW2.3 cũng cần nói kỹ hơn một chút. Vì sao trừ đi một con số lại không làm lệch gradient? Vì trung bình của $\nabla_\theta\log\pi_\theta(a\mid s)$ trên mọi hành động bằng 0, nên nhân nó với một hằng số *không phụ thuộc hành động* vẫn cho trung bình 0. Mốc lấy từ ván trước thỏa điều kiện này. Trung bình return của chính ván đang xét thì không, vì nó được tạo ra từ chính các hành động ấy. Chia thêm cho độ lệch chuẩn của ván còn đổi cả độ lớn của mỗi bước cập nhật theo cách ngẫu nhiên. Điểm vẫn có thể tăng, nhưng điểm tăng không cho bạn biết gradient có bị lệch hay không.
+REINFORCE thì không có critic để ước lượng phần tương lai. Khi gặp ván bị cắt, bạn hoặc chấp nhận mình đang giải bài toán có độ dài hữu hạn, hoặc chấp nhận sai lệch ở phần đuôi. Chọn cách nào cũng được, miễn là ghi ra.
+
+:::far Câu trả lời của LLM cũng có hai cờ
+Mô hình tự viết token kết thúc EOS thì giống `terminated`: nó đã chọn dừng. Câu bị ngắt vì chạm giới hạn số token thì giống `truncated`, và [SD1](lesson:sd-sequences) dặn đừng gán cho lần ngắt ấy một xác suất, vì mô hình không chọn nó. Câu hỏi khó cũng y như ở robot: giới hạn token là luật của đề bài, hay chỉ là chỗ hệ thống tạm nghỉ? [KC3](lesson:kc-partial-rollouts) trả lời riêng cho từng trường hợp.
+:::
+
+Mốc so sánh $b$ ở FW2.3 cũng còn một món nợ: vì sao trừ đi một con số lại không làm lệch gradient? Vì trung bình của $\nabla_\theta\log\pi_\theta(a\mid s)$ trên mọi hành động bằng 0, nên nhân nó với một hằng số *không phụ thuộc hành động* vẫn cho trung bình 0.
+
+:::slow Kiểm tra bằng hai hành động
+Policy chọn trái với xác suất $0{,}8$, phải với $0{,}2$, do một logit $z$ quyết định: $p=\operatorname{sigmoid}(z)=0{,}8$. Đạo hàm của $\log p$ theo $z$ là $1-p=0{,}2$, của $\log(1-p)$ là $-p=-0{,}8$. Lấy trung bình theo xác suất chọn: $0{,}8\times0{,}2+0{,}2\times(-0{,}8)=0$. Trừ mốc $b$ tức là trừ $b$ lần con số 0 ấy. Nhưng nếu $b$ lớn khi đi trái và nhỏ khi đi phải, hai phần không còn khử nhau nữa.
+:::
+
+Mốc lấy từ ván trước thỏa điều kiện này. Trung bình return của chính ván đang xét thì không, vì nó được tạo ra từ chính các hành động ấy. Chia thêm cho độ lệch chuẩn của ván còn đổi cả độ lớn của mỗi bước cập nhật theo cách ngẫu nhiên. Điểm vẫn có thể tăng, nhưng điểm tăng không cho bạn biết gradient có bị lệch hay không.
+
+Mốc của GRPO là trung bình nhóm, trong đó có điểm của chính câu đang xét, nên cũng không thỏa điều kiện. Ở đó hậu quả nhẹ hơn: các câu trong nhóm được sinh độc lập, và [PG3](lesson:pg-group-statistics) cho thấy riêng phép trừ trung bình chỉ làm gradient nhỏ đi một chút, hướng vẫn đúng.
 
 Tới lúc so PPO với REINFORCE, hãy chắc rằng hai bên được chấm như nhau: cùng định nghĩa phần thưởng, cùng giới hạn độ dài, cùng cách chọn hành động. Một policy bốc hành động ngẫu nhiên có thể ra điểm khác hẳn khi luôn lấy hành động xác suất cao nhất. Dùng seed đánh giá khác seed huấn luyện, chạy nhiều episode, báo cả trung bình lẫn độ dao động. Nếu bạn chọn checkpoint tốt nhất bằng chính các seed dùng để báo cáo, điểm báo cáo sẽ đẹp hơn thực tế. Thư viện cài PPO đúng cũng không cứu được một wrapper sai hay một phần thưởng bị nhân nhầm hệ số.
 
@@ -103,7 +121,7 @@ Trang [hướng dẫn xử lý giới hạn thời gian của Gymnasium](https:/
 
 ## FW2.5 | Cái bẫy của wrapper tự khởi động lại
 
-Bây giờ bạn đã biết phải tính phần tương lai khi bị cắt ngang. Thử lại với số khác: phần thưởng 1, $\gamma=0{,}9$, quan sát cuối cùng được ước lượng đáng giá 5. Kết thúc thật thì mục tiêu là $1$, bị cắt ngang thì là $1+0{,}9\times5=5{,}5$. Nhưng con số 5 ấy phải được tính trên **đúng** quan sát cuối của ván cũ. Nhiều wrapper chạy song song tự gọi `reset` ngay khi một ván xong, nên quan sát bạn nhận về ở bước đó có thể đã thuộc ván mới. Bạn sẽ lấy giá trị của cây cột vừa dựng lại, gán cho cây cột sắp đổ. Code không báo lỗi gì. Hãy đọc tài liệu của wrapper để biết nó cất quan sát cuối ở đâu.
+Biết phải cộng phần tương lai khi bị cắt ngang vẫn chưa đủ, vì còn phải lấy nó từ đúng chỗ. Thử lại với số khác: phần thưởng 1, $\gamma=0{,}9$, quan sát cuối cùng được ước lượng đáng giá 5. Kết thúc thật thì mục tiêu là $1$, bị cắt ngang thì là $1+0{,}9\times5=5{,}5$. Nhưng con số 5 ấy phải được tính trên **đúng** quan sát cuối của ván cũ. Nhiều wrapper chạy song song tự gọi `reset` ngay khi một ván xong, nên quan sát bạn nhận về ở bước đó có thể đã thuộc ván mới. Bạn sẽ lấy giá trị của cây cột vừa dựng lại, gán cho cây cột sắp đổ. Code không báo lỗi gì. Hãy đọc tài liệu của wrapper để biết nó cất quan sát cuối ở đâu.
 
 Cách phát hiện rẻ nhất là chạy vài bước trước khi huấn luyện, in ra quan sát, hành động, phần thưởng, hai cờ và những gì wrapper đã thay đổi, rồi tính return bằng tay để so với code. Khi đánh giá, nói rõ môi trường, seed và cách chọn hành động. Trong CartPole, độ dài ván trùng với điểm số, nhưng ở môi trường khác thì không, nên đừng dùng độ dài thay cho return. [R10](lesson:rl-actor-critic) giải thích GAE xử lý chỗ kết thúc và chỗ cắt ra sao, còn [R14](lesson:rl-evaluation) hướng dẫn cách so sánh hai thuật toán cho đàng hoàng.
 

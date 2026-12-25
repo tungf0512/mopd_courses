@@ -18,13 +18,15 @@ Bạn thưởng cho học sinh theo số trang vở viết được, và cuối 
 - Huấn luyện reward model từ những so sánh cặp theo mô hình Bradley–Terry.
 - Nhận ra reward hacking và dấu hiệu tối ưu quá tay.
 - Thiết kế một phần thưởng chấm tự động sao cho khó bị lách.
-.pre F2.5 về hợp lý cực đại, R1 về phần thưởng, O1 về lỗi ngoại suy.
+.pre F2.5 về maximum likelihood, cách reward model học; R1 về phần thưởng; O1 về chuyện chọn điểm cao nhất thì hay trúng chỗ đoán sai.
 .next HF1 và HF2 về nhãn và Bradley–Terry; RM1 tới RM6 về bộ chấm, độ bất định, lựa chọn, nhiều mục tiêu và chấm theo từng bước; A4 về việc chia công cho từng hành động.
 [[/]]
 
 Mọi thuật toán RL trong khóa học này, từ PPO, GRPO tới DAPO hay GSPO, đều làm một việc: tăng **phần thưởng**. Chúng rất giỏi việc đó, và không bao giờ hỏi phần thưởng có hợp lý hay không. Vậy câu hỏi ấy là của ta. Phần thưởng đến từ đâu? Và chuyện gì xảy ra khi nó chỉ là một *phiên bản gần đúng* của điều ta thật sự muốn?
 
 ## B6.1 | Ai chấm điểm, và chấm tới mức chi tiết nào?
+
+Trong CartPole, môi trường tự phát điểm. Với một câu trả lời, ta phải dựng ra người chấm. Có ba nguồn hay dùng, và một câu hỏi thứ tư áp dụng cho cả ba.
 
 [[3 cards2]]
 .cards
@@ -46,6 +48,10 @@ Mọi thuật toán RL trong khóa học này, từ PPO, GRPO tới DAPO hay GSP
 
 ## B6.2 | Dạy một mô hình chấm điểm bằng những câu "A hơn B"
 
+Nguồn thứ nhất có một chỗ khó: người chấm chỉ nói câu nào hơn, còn RL cần một con số cho từng câu. Bradley–Terry nối hai bên bằng một giả định. Mỗi câu có một điểm số, và khả năng câu này được chọn chỉ phụ thuộc vào **hiệu** hai điểm. Hiệu bằng 0 thì cơ hội là một nửa, hiệu càng lớn thì càng chắc thắng.
+
+Giả sử câu $A$ đang được 3 điểm, câu $B$ được 1 điểm. Mô hình đoán $A$ thắng với xác suất $\sigma(3-1)\approx0{,}88$. Người chấm chọn $A$ thì loss là $-\ln0{,}88\approx0{,}13$, gần như không phải sửa gì. Người chấm chọn $B$ thì loss vọt lên khoảng $2{,}13$, và hai điểm số bị kéo lại gần nhau. Đó vẫn là maximum likelihood như với đồng xu ở F2.5, mỗi cặp câu một đồng xu riêng.
+
 [[7 mathdeep]]
 % công thức (giữ nguyên): P(y_w\succ y_l\mid x)=\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big),\qquad \mathcal{L}(\phi)=-\log\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)
 .name Mô hình Bradley–Terry cho reward model
@@ -60,9 +66,13 @@ Mọi thuật toán RL trong khóa học này, từ PPO, GRPO tới DAPO hay GSP
 
 ## B6.3 | Reward hacking và luật Goodhart
 
+Reward model chỉ là bản sao gần đúng của người chấm. Sai chút ít thì không sao, cho tới khi có một policy ngày đêm tìm cách tăng điểm.
+
 :::analogy Học để thi khác với học để hiểu
 Một học sinh có thể luyện mẹo làm bài trắc nghiệm và tăng điểm mà không hiểu bài hơn. Điểm thi vốn là thước đo khá tốt, cho tới khi nó trở thành thứ duy nhất được theo đuổi. Đó là nội dung của luật Goodhart. Policy cũng có thể tìm ra chỗ sai của reward model hay của bộ kiểm tra rồi bám vào đó. Không phải lần huấn luyện nào cũng xảy ra chuyện này, nhưng bạn chỉ biết được khi có một phép đánh giá độc lập.
 :::
+
+Với mô hình ngôn ngữ, "mẹo làm bài" thường có bốn dạng:
 
 - **Viết dài:** reward model hơi thích câu dài, thế là policy dần viết lê thê.
 - **Nịnh bợ:** người gán nhãn hay chọn câu đồng ý với mình, nên mô hình học cách chiều lòng thay vì nói thật.
@@ -71,7 +81,15 @@ Một học sinh có thể luyện mẹo làm bài trắc nghiệm và tăng đi
 
 ## B6.4 | Tối ưu quá tay
 
-Bốn ví dụ trên cho thấy bộ chấm sai ở đâu. Còn câu hỏi về liều lượng: tối ưu đến mức nào thì cái sai bắt đầu lấn át cái đúng? Gao, Schulman và Hilton (2022) dựng một thí nghiệm để đo. Họ chọn một reward model cố định làm "giám khảo vàng" và dùng nó tạo nhãn. Một reward model thứ hai học từ các nhãn ấy, đóng vai thước đo gần đúng. Sau đó họ tối ưu theo thước đo gần đúng này, bằng RL hoặc bằng cách sinh $n$ câu rồi lấy câu điểm cao nhất (best-of-$n$). Trong các thiết lập họ khảo sát, điểm gần đúng có thể tiếp tục tăng trong khi điểm vàng đi lên một đoạn rồi quay đầu đi xuống. Cũng nên nhớ rằng giám khảo vàng ở đây vẫn là một mô hình, chưa phải đánh giá của con người.
+Bốn ví dụ trên cho thấy bộ chấm sai ở đâu. Còn câu hỏi về liều lượng: tối ưu đến mức nào thì cái sai bắt đầu lấn át cái đúng?
+
+Gao, Schulman và Hilton (2022) dựng một thí nghiệm để đo. Họ chọn một reward model cố định làm "giám khảo vàng" và dùng nó tạo nhãn. Một reward model thứ hai học từ các nhãn ấy, đóng vai thước đo gần đúng. Sau đó họ tối ưu theo thước đo gần đúng này, bằng RL hoặc bằng cách sinh $n$ câu rồi lấy câu điểm cao nhất (best-of-$n$). Trong các thiết lập họ khảo sát, điểm gần đúng có thể tiếp tục tăng trong khi điểm vàng đi lên một đoạn rồi quay đầu đi xuống. Nhớ rằng giám khảo vàng ở đây vẫn là một mô hình, chưa phải con người.
+
+:::slow Sao điểm lên mà chất lượng lại xuống?
+Cho mỗi câu một "độ màu mè" $e$. Bộ chấm cộng $1{,}5e$ điểm, còn chất lượng thật mất $0{,}6e^2$. Với $e=1$: được cộng $1{,}5$, mất $0{,}6$. Với $e=3$: được cộng $4{,}5$, mất $5{,}4$.
+
+Câu có $e=3$ rất hiếm. Sinh 4 câu thì khó gặp. Sinh hàng nghìn câu thì dễ có vài câu như thế, và điểm cộng đưa chúng lên đầu bảng.
+:::
 
 [[13 viz]]
 % id=goodhart
@@ -87,7 +105,13 @@ Bạn có thể phạt KL để policy không đi quá xa mô hình tham chiếu
 .explain Điểm của reward model tăng đều, từ $0{,}591$ lên $5{,}857$. Chất lượng thật tăng từ $-0{,}595$ ở $n=1$ lên $-0{,}204$ ở $n=4$, rồi rơi xuống $-2{,}837$ ở $n=1024$. Chọn nhẹ tay thì ta được những câu thật sự khá hơn. Chọn mạnh tay thì chủ yếu vớ được những câu đánh lừa giỏi nhất.
 [[/]]
 
+:::far Bạn đã gặp cái bẫy này hai lần rồi
+Ở O1, policy chọn hành động có $Q$ cao nhất và vớ phải chỗ $Q$ bị đoán quá cao. Ở W3.15, MuZero nghĩ càng lâu trên mô hình sai thì càng tin nước dở. Best-of-$n$ là lần thứ ba: lấy giá trị lớn nhất của một ước lượng có lỗi thì lỗi cũng được chọn theo. Double DQN (R9) đỡ hơn nhờ để một mạng chọn, mạng kia chấm. Dịch mẹo đó sang RLHF thì ai giữ vai mạng thứ hai?
+:::
+
 ## B6.5 | Phần thưởng chấm tự động hở ở đâu?
+
+Tới đây bạn có thể muốn bỏ reward model và chấm bằng code cho chắc. Nhưng code cũng chỉ biết những gì bạn viết ra.
 
 - **Tách đáp án.** Nếu quy tắc là "lấy số cuối cùng" thì liệt kê nhiều số không giúp gì cho mô hình, vì rốt cuộc chỉ một số được chấm. Rủi ro nằm ở chỗ số ấy có khi không phải câu trả lời, hoặc ở những bộ tách chấp nhận bất kỳ số nào trong danh sách. Hãy quy định một trường đáp án duy nhất và từ chối đầu ra thiếu trường, thừa trường hay trộn thẻ.
 - **Thưởng định dạng quá tay.** Phần thưởng cho định dạng có thể lấn át tín hiệu "đáp án đúng". Trọng số $0{,}2$ hay gặp chỉ là một cấu hình minh họa. Nó vẫn có thể quá lớn khi câu đúng còn hiếm hoặc khi advantage được chuẩn hóa theo nhóm.
@@ -108,9 +132,9 @@ Bạn có thể phạt KL để policy không đi quá xa mô hình tham chiếu
 
 ## B6.6 | Kiểm tra chính người chấm
 
-Có một tính chất của Bradley–Terry dễ gây hiểu lầm khi đọc điểm. Với một prompt $x$, hãy cộng cùng một lượng $c(x)$ vào điểm của mọi câu trả lời. Xác suất "A hơn B" không đổi, vì $c(x)$ tự triệt tiêu trong phép trừ. Nhãn so sánh cặp vì thế không thể cho biết điểm tuyệt đối là bao nhiêu. Câu được 2 điểm không hề "tốt gấp đôi" câu được 1 điểm. Còn nếu bạn nhân mọi điểm với một hệ số thì có chuyện khác xảy ra: thế cân bằng giữa phần thưởng và mức phạt KL thay đổi.
+Muốn kiểm tra người chấm thì trước hết phải đọc điểm của họ cho đúng. Với một prompt $x$, hãy cộng cùng một lượng $c(x)$ vào điểm của mọi câu trả lời. Xác suất "A hơn B" không đổi, vì $c(x)$ tự triệt tiêu trong phép trừ. Nhãn so sánh cặp vì thế không thể cho biết điểm tuyệt đối là bao nhiêu, và câu được 2 điểm không hề "tốt gấp đôi" câu được 1 điểm. RL cũng không bận tâm tới $c(x)$: nó giống hệt một baseline ở F3, thêm vào hay bớt đi thì gradient trung bình vẫn vậy. Còn nếu bạn nhân mọi điểm với một hệ số thì có chuyện khác xảy ra: thế cân bằng giữa phần thưởng và mức phạt KL thay đổi.
 
-Với bộ chấm tự động, hãy kiểm tra nó như kiểm tra một đoạn mã quan trọng: lập một bảng các ca mà bạn đã biết trước đáp án. Nên có câu đúng cả nội dung lẫn định dạng, câu đúng nội dung nhưng thiếu định dạng, câu sai mà có nhiều con số, câu tình cờ có đúng một số ở cuối phần suy luận, và câu có nhiều trường đáp án. Ghi kết quả bạn mong muốn *trước* khi chạy. Sau đó đo xem điểm cao có thật sự đi cùng câu trả lời đúng hay không, trên một tập mẫu bạn chưa dùng khi viết bộ chấm. Nếu điểm tăng mà bạn chưa giải thích được vì sao, hãy coi đó là một câu hỏi, chưa phải một thành tích.
+Với bộ chấm tự động, hãy kiểm tra nó như kiểm tra một đoạn mã quan trọng: lập một bảng các ca mà bạn đã biết trước đáp án. Nên có câu đúng cả nội dung lẫn định dạng, câu đúng nội dung nhưng thiếu định dạng, câu sai mà có nhiều con số, câu tình cờ có đúng một số ở cuối phần suy luận, và câu có nhiều trường đáp án. Ghi kết quả bạn mong muốn *trước* khi chạy. Sau đó đo xem điểm cao có thật sự đi cùng câu trả lời đúng hay không, trên một tập mẫu bạn chưa dùng khi viết bộ chấm. Nếu điểm tăng mà bạn chưa giải thích được vì sao, đừng vội mừng.
 
 Thí nghiệm ở B6.4 được mô tả đầy đủ trong [bài báo của Gao, Schulman và Hilton](https://arxiv.org/abs/2210.10760).
 
@@ -143,7 +167,9 @@ Muốn đào sâu về bộ chấm thì theo nhánh [RM1](lesson:rm-scorer), [RM
 
 ## B6.8 | Bộ chấm sai có thể làm bạn chọn nhầm mô hình
 
-Giả sử có một cách chấm hoàn toàn đúng được giữ riêng, và theo nó, policy A giải đúng 60% số bài còn policy B đúng 50%. Bộ chấm tự động của bạn thì không hoàn hảo: lời giải đúng được cho qua với xác suất $0{,}9$, lời giải sai cũng lọt qua với xác suất $0{,}1$. A sẽ được $0{,}6\times0{,}9+0{,}4\times0{,}1=0{,}58$, còn B được $0{,}5\times0{,}9+0{,}5\times0{,}1=0{,}50$. Điểm có lệch nhưng thứ tự vẫn đúng. Bây giờ cho B học được một kiểu viết đánh lừa bộ chấm, khiến lời giải sai *của nó* lọt qua với xác suất $0{,}4$. Điểm của B thành $0{,}5\times0{,}9+0{,}5\times0{,}4=0{,}65$, vượt cả A, dù độ chính xác thật vẫn là $0{,}50$. Tỉ lệ chấm sai **thay đổi theo policy**, nên đo nó một lần rồi dùng mãi là không đủ.
+Bộ chấm sai đôi chút cũng được, miễn là nó sai với mọi mô hình như nhau. Khổ nỗi điều kiện "như nhau" ấy dễ vỡ. Giả sử có một cách chấm hoàn toàn đúng được giữ riêng, và theo nó, policy A giải đúng 60% số bài còn policy B đúng 50%. Bộ chấm tự động của bạn thì không hoàn hảo: lời giải đúng được cho qua với xác suất $0{,}9$, lời giải sai cũng lọt qua với xác suất $0{,}1$. Cộng phần đúng được qua với phần sai lọt lưới, A được $0{,}6\times0{,}9+0{,}4\times0{,}1=0{,}58$, còn B được $0{,}5\times0{,}9+0{,}5\times0{,}1=0{,}50$. Điểm có lệch nhưng thứ tự vẫn đúng.
+
+Bây giờ cho B học được một kiểu viết đánh lừa bộ chấm, khiến lời giải sai *của nó* lọt qua với xác suất $0{,}4$. Điểm của B thành $0{,}5\times0{,}9+0{,}5\times0{,}4=0{,}65$, vượt cả A, dù độ chính xác thật vẫn là $0{,}50$. Tỉ lệ chấm sai **thay đổi theo policy**, nên đo nó một lần rồi dùng mãi là không đủ.
 
 Trong thực tế, hãy lấy ngẫu nhiên một ít đầu ra của *mỗi* policy để chấm độc lập, rồi lấy thêm những câu mà bộ chấm rất tự tin hoặc vừa đổi điểm. Báo cáo tỉ lệ chấm sai theo từng policy và từng kiểu lỗi, và luôn vẽ phần thưởng cạnh chất lượng thật. [VR2](lesson:vr-verifiers) dạy cách viết quy ước rõ ràng cho một bộ kiểm tra, còn [RM4](lesson:rm-overoptimization) phân tích chuyện gì xảy ra khi đẩy bộ chấm ra ngoài vùng nó từng được học.
 

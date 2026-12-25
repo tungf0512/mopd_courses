@@ -1,0 +1,9 @@
+$\Delta$ :: Thang chia: khoảng cách giữa hai vạch liền nhau của cây thước :: QZ1.2
+$w,\ \widehat w$ :: Trọng số gốc và giá trị đọc lại sau khi làm tròn :: QZ1.2
+$q$ :: Mã: số nguyên được lưu, cho biết trọng số đứng ở vạch thứ mấy :: QZ1.2
+$\operatorname{clip}$ :: Cắt ngọn: số nào vượt vạch cuối thì bị ép về vạch cuối :: QZ1.2
+$e$ :: Sai số làm tròn của một trọng số, nằm giữa $-\Delta/2$ và $\Delta/2$ :: QZ1.3
+$x,\ \widehat x$ :: Activation gốc và activation đọc lại :: QZ1.5
+$z$ :: Điểm không: mã ứng với số 0 trên thước bất đối xứng (ở các bài khác $z$ thường là logit) :: QZ1.5
+$h$ :: Vector trên dòng residual đi qua các lớp :: QZ1.6
+$\delta$ :: Mức lệch lớn nhất của một logit giữa bản nén và bản gốc :: QZ1.8

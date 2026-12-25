@@ -19,23 +19,29 @@ Xoay hai kim đồng hồ cùng một góc thì góc giữa chúng không đổi
 - Hiểu vì sao có mô hình chỉ xoay một phần số chiều, và vì sao cách ghép cặp gắn với checkpoint.
 - Đánh đúng vị trí cho token mới khi dùng cache, và không xoay key hai lần.
 - Phân biệt nén vị trí, đổi tần số, và việc mô hình có dùng được ngữ cảnh dài hay không.
-.pre PE1 về các cách mã hóa vị trí, F7 về khối Transformer, LA1 về phép quay; AT2 về vị trí thật của token khi có cache.
-.next KV1 về việc nối token vào cache; KV3 về lúc nào cache phải bỏ.
+.pre PE1 về ba cửa đưa vị trí vào và chiếc kim của sóng sin; LA1 về ma trận quay; AT2 về vị trí thật của token khi có cache.
+.next PE3 chọn kim nào phải chậm lại khi văn bản dài ra; KV1 về việc nối token vào cache; KV3 về lúc nào cache phải bỏ.
 [[/]]
 
 ## PE2.1 | Xoay cái gì, và vì sao vị trí tự triệt tiêu
 
-[PE1](lesson:pe-families) để lại cánh cửa thứ ba: biến đổi query và key theo vị trí trước khi nhân chúng. RoPE chọn phép biến đổi là một phép xoay, đặt ngay sau phép chiếu và trước khi tính điểm số.
+[PE1](lesson:pe-families) để lại cánh cửa thứ ba: biến đổi query và key theo vị trí trước khi nhân chúng. RoPE chọn phép biến đổi là một phép xoay, đặt ngay sau phép chiếu và trước khi tính điểm số. F7 đã báo trước kết quả: vị trí tuyệt đối triệt tiêu, chỉ còn khoảng cách. Ở đây ta tự suy ra điều đó.
 
 Lấy một cặp tọa độ cho dễ hình dung. Phép xoay một góc $\varphi$ là ma trận
 
 $$R(\varphi)=\begin{bmatrix}\cos\varphi&-\sin\varphi\\\sin\varphi&\cos\varphi\end{bmatrix}$$
 
-Query ở vị trí $m$ được xoay góc $m\theta$, key ở vị trí $n$ được xoay góc $n\theta$. Giờ lấy tích vô hướng của hai vector đã xoay. Xoay lùi $m\theta$ rồi xoay tới $n\theta$ thì còn lại đúng hiệu hai góc, tức $R(m\theta)^\top R(n\theta)=R((n-m)\theta)$. Vậy:
+Query ở vị trí $m$ được xoay góc $m\theta$, key ở vị trí $n$ được xoay góc $n\theta$. Giờ lấy tích vô hướng của hai vector đã xoay. Khi chuyển vị một tích, thứ tự đảo lại, nên nó bằng $q^\top R(m\theta)^\top R(n\theta)k$. Mà chuyển vị của một phép xoay chính là phép xoay ngược. Xoay lùi $m\theta$ rồi xoay tới $n\theta$ thì còn lại đúng hiệu hai góc, tức $R(m\theta)^\top R(n\theta)=R((n-m)\theta)$. Vậy:
 
 $$\big(R(m\theta)q\big)^\top\big(R(n\theta)k\big)=q^\top R\big((n-m)\theta\big)k$$
 
-Vị trí tuyệt đối biến mất, chỉ còn khoảng cách $n-m$. Ở đây ta viết vector theo cột. Mã nguồn hay viết theo hàng nên bạn sẽ gặp phép chuyển vị; cách nào cũng đúng nếu dùng nhất quán, nhưng trộn hai cách sẽ làm sai dấu của $n-m$.
+Vị trí tuyệt đối biến mất, chỉ còn khoảng cách $n-m$.
+
+:::slow Thử bằng hai chiếc kim và số tròn
+Mỗi token xoay $10$ độ. Lúc chưa xoay, kim query chỉ $20$ độ, kim key chỉ $50$ độ, lệch nhau $30$. Đặt query ở vị trí $2$: nó xoay thêm $20$, chỉ $40$. Đặt key ở vị trí $5$: nó xoay thêm $50$, chỉ $100$. Độ lệch giờ là $60$, gồm $30$ của nội dung và $3\times10$ của khoảng cách. Dời cả hai đi $7$ token nữa, mỗi kim cộng thêm $70$ độ, và độ lệch vẫn là $60$.
+:::
+
+Ở đây ta viết vector theo cột. Mã nguồn hay viết theo hàng nên bạn sẽ gặp phép chuyển vị; cách nào cũng đúng nếu dùng nhất quán, nhưng trộn hai cách sẽ làm sai dấu của $n-m$.
 
 Đẳng thức này có một điều kiện: **$q$ và $k$ gốc phải đứng yên**. Trong mô hình thật, dời cả đoạn văn đi có thể làm hidden state thay đổi vì mask, vì ranh giới đoạn, vì những thành phần khác. Nên ta chỉ nói được về một điểm attention, chưa nói được về đầu ra của cả mô hình.
 
@@ -51,21 +57,23 @@ Vị trí tuyệt đối biến mất, chỉ còn khoảng cách $n-m$. Ở đâ
 
 ## PE2.2 | Tính một lần cho chắc tay
 
-Chọn $q=(1,2)$, $k=(3,4)$, $\theta=\pi/2$, $m=1$, $n=3$. Góc $\pi/2$ rất tiện vì xoay một phần tư vòng chỉ là đổi chỗ hai tọa độ và đổi một dấu.
+Chọn $q=(1,2)$, $k=(3,4)$, $\theta=\pi/2$, $m=1$, $n=3$. Góc $\pi/2$ rất tiện vì xoay một phần tư vòng chỉ là đổi chỗ hai tọa độ và đổi một dấu: $(a,b)$ thành $(-b,a)$.
 
-*Cách một, xoay cả hai.* Query xoay một phần tư vòng thành $(-2,1)$. Key xoay ba phần tư vòng thành $(4,-3)$. Tích vô hướng là $-8-3=-11$.
+*Cách một, xoay cả hai.* Query xoay một phần tư vòng thành $(-2,1)$. Key xoay ba phần tư vòng, tức làm phép ấy ba lần, thành $(4,-3)$. Tích vô hướng là $-8-3=-11$.
 
 *Cách hai, chỉ dùng khoảng cách.* Hiệu vị trí là $2$, ứng với góc $\pi$, nên $R(\pi)k=(-3,-4)$. Tích với $q$ là $-3-8=-11$. Hai cách khớp nhau.
 
 Độ dài thì không đổi: query vẫn dài $\sqrt5$, key vẫn dài $5$. Phép xoay chỉ đổi hướng, nên nó đổi được tích vô hướng mà không làm vector phình ra.
 
-Cộng cùng một số vào $m$ và $n$, kết quả vẫn là $-11$. Còn nếu chỉ dời $n$ thì sao? Nhiều người đoán điểm số giảm dần khi hai token xa nhau. Thử với $q=k=(1,0)$: điểm số theo khoảng cách $\Delta$ là $\cos(\Delta\theta)$, lên rồi lại xuống. Khi cộng nhiều tần số lại, đường cong tổng có thể trông như đang tắt dần. Nhưng điều đó không áp dụng cho từng cặp token cụ thể.
+Cộng cùng một số vào $m$ và $n$, kết quả vẫn là $-11$. Nếu chỉ dời $n$, nhiều người đoán điểm số giảm dần khi hai token xa nhau, như ALiBi ở PE1. Thử với $q=k=(1,0)$: điểm số theo khoảng cách $\Delta$ là $\cos(\Delta\theta)$, lên rồi lại xuống. Khi cộng nhiều tần số lại, đường cong tổng có thể trông như đang tắt dần. Nhưng điều đó không áp dụng cho từng cặp token cụ thể.
 
 ## PE2.3 | Hai chiều thì dễ, còn một head 64 chiều?
 
 Ta chia các chiều thành từng cặp và xoay mỗi cặp với một tốc độ riêng. Nếu $D_r$ là số chiều được xoay (phải chẵn), ta có $D_r/2$ cặp với tần số thường dùng là
 
 $$\theta_j=\text{base}^{-2j/D_r}$$
+
+Với $D_r=8$ và base $10\,000$, bốn cặp quay $1$, $0{,}1$, $0{,}01$ và $0{,}001$ radian mỗi token: kim sau chậm hơn kim trước mười lần. PE3 dùng lại đúng bốn con số này.
 
 Có mô hình chỉ xoay một phần, $D_r<D_{\text{head}}$, và để các chiều còn lại nguyên vẹn. Khi ấy điểm số gồm phần được xoay cộng với phần không xoay. Vì vậy đừng thay $D_r$ bằng hidden size cho tiện. Q và K tất nhiên phải dùng cùng tần số và cùng cách ghép.
 
@@ -75,7 +83,7 @@ Một điểm nữa: trong RoPE thường gặp, chỉ Q và K được xoay. Va
 
 ## PE2.4 | Token này đứng ở vị trí số mấy?
 
-Nghe như câu hỏi thừa, cho tới lúc bạn dùng cache. Giả sử prompt dài $P$ token đã xử lý xong, và bạn đưa vào một token mới. Tensor đầu vào chỉ có một phần tử, chỉ số của nó là 0. Nhưng trong văn bản, nó đứng ở vị trí $P$, và góc xoay phải tính theo $P$. Quên điều này, mọi token mới đều bị xoay như thể chúng đứng đầu câu.
+Nghe như câu hỏi thừa, cho tới lúc bạn dùng cache. Giả sử prompt dài $P$ token đã xử lý xong, và bạn đưa vào một token mới. Tensor đầu vào chỉ có một phần tử, chỉ số của nó là 0. Nhưng trong văn bản, nó đứng ở vị trí $P$, và góc xoay phải tính theo $P$. Quên điều này, mọi token mới đều bị xoay như thể chúng đứng đầu câu. Đây vẫn là cái bẫy của mask chữ nhật ở AT2: lấy chỉ số trong tensor làm vị trí trong văn bản.
 
 Padding bên trái cũng gây nhầm theo kiểu tương tự. Có mô hình tính vị trí từ attention mask, có mô hình dùng quy tắc khác; bạn cần theo đúng quy tắc lúc huấn luyện, đừng suy từ kích thước tensor.
 
@@ -93,13 +101,13 @@ Mô hình học với chuỗi ngắn, giờ bạn muốn dùng chuỗi dài. Cô
 
 Cách xử lý đơn giản nhất là nén: thay vị trí $t$ bằng $t/s$ với $s>1$. Chuỗi dài gập lại vừa trong thang góc quen thuộc. Bù lại, hai token kề nhau giờ lệch góc ít hơn trước, nên mô hình khó phân biệt các khoảng cách ngắn hơn. Bài báo Position Interpolation dùng cách này *kèm* fine-tuning. Đừng đọc nó thành "đổi một hệ số là xong".
 
-Những cách khác chỉnh riêng từng dải tần số, hoặc đổi base khiến cả dãy tần số thay đổi. Chúng cho ra những mô hình khác nhau, nên khi lưu lại phải ghi đủ số chiều được xoay, base, cách ghép cặp, quy tắc co giãn và các ngưỡng độ dài đi kèm.
+Những cách khác chỉnh riêng từng dải tần số, hoặc đổi base khiến cả dãy tần số thay đổi; [PE3](lesson:pe-context-extension) đặt chúng cạnh nhau trên cùng một ví dụ. Chúng cho ra những mô hình khác nhau, nên khi lưu lại phải ghi đủ số chiều được xoay, base, cách ghép cặp, quy tắc co giãn và các ngưỡng độ dài đi kèm.
 
 Còn một cái bẫy với cache. Giả sử tần số được tính lại theo độ dài hiện tại của chuỗi. K cũ được xoay theo tần số cũ, query mới xoay theo tần số mới, và hai bên không còn cùng thước đo. Xoay lại K cũ cho khớp có đủ không? Chưa chắc. Ở các tầng sâu, bản thân hidden state sinh ra K đã được tính bằng attention cũ, nên sửa góc xoay không sửa được phần gốc. Đây là kết luận rút ra từ quan hệ phụ thuộc giữa các phép tính; một thư viện cụ thể có mắc lỗi này không thì phải đọc mã của nó.
 
 ## PE2.6 | Chạy được, khớp cache, và trả lời đúng
 
-Bạn cho mô hình chạy 100 nghìn token và nó không báo lỗi. Bạn vừa biết thêm được gì? Chỉ là lần chạy đó không tràn chỉ số. Nên tách việc kiểm tra thành từng nấc:
+Bạn cho mô hình chạy 100 nghìn token và nó không báo lỗi. Điều duy nhất bạn vừa biết thêm là lần chạy đó không tràn chỉ số. Nên tách việc kiểm tra thành từng nấc:
 
 1. Cấp phát đủ bộ nhớ và các con số không bị tràn.
 2. Chạy có cache cho kết quả khớp với chạy lại từ đầu, trong cùng mô hình, mask, vị trí, chế độ và sai số cho phép.
@@ -117,11 +125,15 @@ Lab bên dưới xoay vector hai chiều, kiểm tra đẳng thức và cố tì
 
 ## PE2.7 | Một kim đồng hồ không đủ để biết khoảng cách
 
-Vì sao phải nhiều tần số? Hãy lấy một kim quay $\omega=0{,}1$ radian mỗi token. Nó hết một vòng sau khoảng 62,8 token. Hai token cách nhau 63 vị trí lệch nhau 6,3 radian, tức một vòng cộng thêm vỏn vẹn 0,017 radian. Nếu chỉ nhìn kim này, bạn sẽ tưởng hai token gần như trùng chỗ.
+Ở PE2.3 ta chia vector thành nhiều cặp, mỗi cặp một tốc độ, mà chưa nói vì sao một tốc độ không đủ. Hãy lấy một kim quay $\omega=0{,}1$ radian mỗi token. Nó hết một vòng sau khoảng 62,8 token. Hai token cách nhau 63 vị trí lệch nhau 6,3 radian, tức một vòng cộng thêm vỏn vẹn 0,017 radian. Nếu chỉ nhìn kim này, bạn sẽ tưởng hai token gần như trùng chỗ.
 
 Bây giờ thêm một kim chậm hơn, $\omega=0{,}01$. Ở khoảng cách 63, nó lệch 0,63 radian, thừa đủ để thấy hai token không trùng nhau. Đồng hồ treo tường cũng vậy: nhìn riêng kim giây, bạn không biết đã trôi qua bao nhiêu phút. Kim nhanh đọc rõ khoảng cách gần, kim chậm gỡ nhầm lẫn ở khoảng cách xa.
 
 Trong RoPE, điểm số cộng các đóng góp dạng $\cos(\omega\Delta)$ từ nhiều cặp tọa độ, mỗi cặp có trọng số riêng. Mô hình học dùng cặp nào nhiều hơn qua ma trận tạo Q và K. Nhờ thế một head có thể gần như chỉ nhìn kim nhanh để tìm "token ngay trước", trong khi head khác dựa vào kim chậm.
+
+:::far Viết bằng số phức thì chỉ còn một phép nhân
+Coi cặp tọa độ $(a,b)$ là số phức $z=a+ib$. Xoay góc $\varphi$ là nhân $z$ với $e^{i\varphi}$, và tích vô hướng của hai cặp là phần thực của $\bar q\,k$, với $\bar q$ là liên hợp của $q$. Liên hợp đổi dấu góc, nên $\overline{q e^{im\theta}}\;k e^{in\theta}=\bar q\,k\,e^{i(n-m)\theta}$: phép trừ vị trí hiện ra ngay trong số mũ. Nhìn vậy thì mỗi head đang tự học một hàm của khoảng cách, ghép từ những sóng có tần số cho trước, như một chuỗi Fourier.
+:::
 
 Giờ thử nghĩ tới kim chậm nhất. Trong một chuỗi huấn luyện ngắn, có khi nó chưa đi hết nổi một vòng. [PE3](lesson:pe-context-extension) bắt đầu từ đúng chiếc kim đó.
 

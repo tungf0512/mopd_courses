@@ -18,15 +18,17 @@ Agent mở đúng file nhưng sửa sai. Có nên phạt cả hai bước không
 - Tính advantage theo quỹ đạo, theo trạng thái chung và theo TD error.
 - Chỉ ra phần nhiễu mà việc gom nhóm chưa bỏ được.
 - Chọn cách chia công dựa vào độ dài episode và mức lặp lại của trạng thái.
-.pre A4 về credit assignment, R10 về actor–critic.
-.next AG6 về nén ngữ cảnh, U19 về bản đồ critic.
+.pre A4 về các mức chia công trên một câu trả lời, R7 về TD error, R10 về critic.
+.next AG6 về chia công khi một rollout vỡ thành nhiều đoạn, U19 về cách chọn critic.
 [[/]]
 
 ## AG5.1 | Mở đúng file nhưng sửa sai: bị phạt cả hai bước?
 
 Ta cho agent chạy bốn lần cùng một đề. Lần 1 mở đúng file rồi sửa đúng. Lần 2 mở đúng file rồi sửa sai. Lần 3 và 4 mở nhầm file. Chỉ lần 1 được điểm.
 
-GRPO chuẩn hóa điểm theo cả quỹ đạo: lần 1 được $+1{,}73$, ba lần còn lại nhận $-0{,}58$. Vậy là mọi token trong lần 2 đều bị đẩy xuống, kể cả bước mở đúng file. Nếu lấy trung bình qua rất nhiều lần chạy thì tín hiệu vẫn đúng hướng. Nhưng ta chỉ có bốn mẫu, và một bước tốt vừa bị phạt oan. [A4](lesson:g6-credit) đã đo mức nhiễu này tăng theo số lượt ra sao. Lần này ta xem các thuật toán cụ thể xử lý nó thế nào.
+GRPO chuẩn hóa điểm theo cả quỹ đạo: lấy điểm trừ trung bình nhóm rồi chia cho độ lệch chuẩn. Trung bình ở đây là $0{,}25$, độ lệch chuẩn là $\sqrt{0{,}25\times0{,}75}\approx0{,}433$, nên lần 1 được $0{,}75/0{,}433\approx+1{,}73$ và ba lần còn lại nhận $-0{,}25/0{,}433\approx-0{,}58$. Vậy là mọi token trong lần 2 đều bị đẩy xuống, kể cả bước mở đúng file.
+
+Nếu lấy trung bình qua rất nhiều lần chạy thì tín hiệu vẫn đúng hướng. Nhưng ta chỉ có bốn mẫu, và một bước tốt vừa bị phạt oan. [A4](lesson:g6-credit) đã đo loại nhiễu này trên một chuỗi 50 token, nơi 49 token vô can bị khen chê theo token duy nhất quyết định đúng sai. Lần này ta xem các thuật toán cụ thể xử lý nó thế nào.
 
 [[4 anim]]
 % scene=steptree id=anim-ag-turn-credit-1
@@ -37,7 +39,7 @@ GRPO chuẩn hóa điểm theo cả quỹ đạo: lần 1 được $+1{,}73$, ba
 
 Để ý kỹ, bốn lần chạy đều bắt đầu từ cùng một trạng thái. Hai lần trong đó còn cùng đi qua trạng thái "đang mở đúng file". Tức là ta có sẵn những phép so sánh công bằng ngay tại chỗ, không phải chạy thêm lần nào.
 
-[GiGPO](https://arxiv.org/abs/2505.10978) khai thác đúng điều này. Nó gom các bước có trạng thái môi trường giống hệt nhau thành một nhóm. Với mỗi bước, nó tính return có chiết khấu $R_t$ từ bước ấy trở đi, chuẩn hóa trong nhóm để được $A^S$, rồi cộng với advantage $A^E$ của cả quỹ đạo:
+[GiGPO](https://arxiv.org/abs/2505.10978) khai thác đúng điều này. Nó gom các bước có trạng thái môi trường giống hệt nhau thành một nhóm. Với mỗi bước, nó tính return $R_t$, tức tổng phần thưởng từ bước ấy trở đi, trong đó phần thưởng cách $n$ bước bị nhân $\gamma^n$. Nó chuẩn hóa $R_t$ trong nhóm để được $A^S$, rồi cộng với advantage $A^E$ của cả quỹ đạo:
 
 [[8 formula]]
 % công thức (giữ nguyên): A(a_t^{(i)})=A^{E}(\tau_i)+\omega\,A^{S}(a_t^{(i)}),\qquad R_t^{(i)}=\sum_{k\ge t}\gamma^{k-t}r_k^{(i)}
@@ -50,13 +52,15 @@ Hệ số chiết khấu $\gamma$ còn cho thêm một tác dụng nhỏ. Hai qu
 
 ## AG5.3 | Bước mở file của lần 2 vẫn bị oan
 
-GiGPO đã minh oan cho lần 2 chưa? Ta xem lại bước đầu của nó. Tại trạng thái gốc, với $\gamma=0{,}9$, bốn return là $0{,}9$; 0; 0; 0. Bước mở file của lần 2 có return 0, dưới trung bình, nên vẫn nhận $-0{,}58$. Lý do là GiGPO dùng return của chính mẫu đó, mà mẫu đó lại xui ở bước sau.
+Phép so tại chỗ chỉ đúng vào cú sửa sai, nhưng bước đầu của lần 2 vẫn chưa được minh oan. Tại trạng thái gốc, với $\gamma=0{,}9$, bốn return là $0{,}9$; 0; 0; 0. Bước mở file của lần 2 có return 0, dưới trung bình, nên vẫn nhận $-0{,}58$. Lý do là GiGPO dùng return của chính mẫu đó, mà mẫu đó lại xui ở bước sau.
 
-Nếu lấy trung bình theo hành động thì mở đúng file được $+0{,}58$ còn mở nhầm được $-0{,}58$, vậy hướng chung vẫn đúng. Chỉ từng mẫu riêng lẻ là còn nhiễu. Nói gọn lại, gom nhóm bỏ được nhiễu do **điểm xuất phát khác nhau**, còn nhiễu do **chuyện xảy ra sau đó** thì vẫn nguyên.
+Nếu lấy trung bình theo hành động thì mở đúng file được $(1{,}73-0{,}58)/2\approx+0{,}58$ còn mở nhầm được $-0{,}58$, vậy hướng chung vẫn đúng, chỉ từng mẫu riêng lẻ là còn nhiễu. Gom nhóm bỏ được nhiễu do **điểm xuất phát khác nhau**, còn nhiễu do **chuyện xảy ra sau đó** thì vẫn nguyên.
 
 ## AG5.4 | Ý tưởng hai: hỏi xem chỗ vừa tới đáng giá bao nhiêu
 
-Muốn bỏ phần nhiễu phía sau, đừng hỏi "lần này kết thúc ra sao" mà hãy hỏi "từ chỗ này, nói chung thì được bao nhiêu". Đại lượng đó là value, ký hiệu $V$. Trong ví dụ, từ chỗ đúng file ta sửa được một nửa số lần, nên $V(\text{đúng file})=0{,}5$. Từ gốc, một nửa số lần mở đúng file và còn chiết khấu một bước, nên $V(\text{gốc})=0{,}5\times0{,}9\times0{,}5=0{,}225$. Công của một bước là phần nó làm tình hình tốt lên so với trước:
+Muốn bỏ phần nhiễu phía sau, đừng hỏi "lần này kết thúc ra sao" mà hãy hỏi "từ chỗ này, nói chung thì được bao nhiêu". Đại lượng đó là value, ký hiệu $V$, và mạng học cách đoán nó gọi là critic.
+
+Trong ví dụ, từ chỗ đúng file ta sửa được một nửa số lần, nên $V(\text{đúng file})=0{,}5$. Đứng ở gốc thì còn cách chỗ ấy một bước, nên nó chỉ đáng $0{,}9\times0{,}5=0{,}45$, mà ta cũng chỉ tới được đó một nửa số lần; nửa kia vào nhầm file, đáng 0. Vậy $V(\text{gốc})=0{,}5\times0{,}45=0{,}225$. Công của một bước là phần nó làm tình hình tốt lên so với trước, đúng bằng TD error bạn gặp ở [R7](lesson:rl-td):
 
 [[16 formula]]
 % công thức (giữ nguyên): \delta_t=r_t+\gamma V(s_{t+1})-V(s_t)
@@ -65,11 +69,19 @@ Muốn bỏ phần nhiễu phía sau, đừng hỏi "lần này kết thúc ra s
 
 Bước mở đúng file có $\delta=0{,}9\times0{,}5-0{,}225=+0{,}225$, **ở cả lần 1 lẫn lần 2**. Bước sửa sai có $\delta=0-0{,}5=-0{,}5$. Công và tội giờ nằm đúng chỗ. Cái giá phải trả là ta phải học $V$, và $V$ sai thì advantage cũng sai theo.
 
-[ArCHer](https://arxiv.org/abs/2402.19446) đi theo hướng này với hai tầng. Tầng trên học một critic coi mỗi lượt là một hành động, và dùng được cả dữ liệu cũ. Tầng dưới lấy giá trị đó để huấn luyện policy sinh từng token trong lượt. Nhờ tách hai tầng, critic chỉ phải lan tín hiệu qua vài chục lượt, thay vì hàng nghìn token. Nếu muốn xem khung lý thuyết phía sau, bạn đọc [R23](lesson:rl-options).
+:::slow Thua trận mà đường chuyền vẫn được khen?
+Đội bạn đang có 20% cơ hội ghi bàn. Một đường chuyền đẹp đưa cơ hội lên 60%. Cú sút ra ngoài kéo nó về 0. Đường chuyền có công $0{,}6-0{,}2=+0{,}4$, cú sút có công $0-0{,}6=-0{,}6$. Cộng lại là $-0{,}2$, đúng bằng kết quả cuối ($0$) trừ cơ hội lúc đầu ($0{,}2$). Tổng công tội của cả pha bóng không đổi, critic chỉ chia lại cho đúng người.
+:::
+
+[ArCHer](https://arxiv.org/abs/2402.19446) đi theo hướng này với hai tầng. Tầng trên học một critic coi mỗi lượt là một hành động, và dùng được cả dữ liệu cũ. Tầng dưới lấy giá trị đó để huấn luyện policy sinh từng token trong lượt. Nhờ tách hai tầng, critic chỉ phải lan tín hiệu qua vài chục lượt, thay vì hàng nghìn token. [R23](lesson:rl-options) cho khung lý thuyết phía sau: mỗi lượt là một option gồm nhiều token.
+
+:::far Ba cách chia công là một phép trừ
+Bỏ qua chuyện chia độ lệch chuẩn, cả ba đều là "kết quả trừ mốc". GRPO lấy điểm cuối trừ trung bình cả nhóm. GiGPO lấy return từ bước ấy trừ trung bình những bước đứng cùng chỗ, tức một ước lượng $V(s)$ từ vài mẫu. TD error dùng mốc $V(s)$ đã học, rồi thay luôn phần kết quả bằng lời đoán $r+\gamma V(s')$. Càng về sau càng ít may rủi và càng phải tin lời đoán, đúng sự đánh đổi giữa Monte Carlo và TD ở [R7](lesson:rl-td).
+:::
 
 ## AG5.5 | Giống nhau tới mức nào thì được gom?
 
-Trong game chữ hay một trang mua hàng thu nhỏ, trạng thái lặp lại thường xuyên và chỉ cần so khóa băm là đủ. Kho mã nguồn thật thì khác. Sau vài bước, hai agent gần như không bao giờ còn có ổ đĩa và lịch sử giống hệt nhau. Khi đó mỗi nhóm chỉ có một phần tử, $A^S$ bằng 0 gần như khắp nơi, và ta quay về đúng GRPO.
+Critic thì phải học, còn gom nhóm thì miễn phí, miễn là trạng thái có lặp lại. Trong game chữ hay một trang mua hàng thu nhỏ, trạng thái lặp lại thường xuyên và chỉ cần so khóa băm là đủ. Kho mã nguồn thật thì khác. Sau vài bước, hai agent gần như không bao giờ còn có ổ đĩa và lịch sử giống hệt nhau. Khi đó mỗi nhóm chỉ có một phần tử, $A^S$ bằng 0 gần như khắp nơi, và ta quay về đúng GRPO.
 
 Có người nới điều kiện, gom cả những trạng thái *gần* giống. Nhóm lớn hơn thật, nhưng phép so sánh bớt công bằng, vì hai trạng thái gần giống có thể đáng giá rất khác nhau. Dù chọn cách nào, bạn nên báo cáo **tỉ lệ bước nằm trong nhóm có từ hai hành động khác nhau trở lên**. Con số ấy cho biết thuật toán có đang làm việc hay chỉ mang tên.
 

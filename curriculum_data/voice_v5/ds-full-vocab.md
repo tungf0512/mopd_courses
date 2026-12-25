@@ -22,8 +22,8 @@ Bảng logit của teacher nặng 2 GiB, trong khi thứ sinh ra nó chỉ nặn
 - Phân biệt phép cộng đủ từ vựng tại một vị trí với nhiễu do lấy mẫu prompt và tiền tố.
 - Suy ra cách tính KL thẳng từ logit, theo từng mảnh, mà không bị tràn số.
 - Tính dung lượng của hidden state, logit và head, rồi chỉ ra điều kiện để việc lưu tạm, dựng lại và gom theo teacher không làm sai loss.
-.pre Chương 9; KD2 và KD4; KL1 và KL3; S1 và S3.
-.next DS2 về phục hồi, OP3 và PG5 về bước huấn luyện, NE1 và NE2 về chi phí và lịch chạy.
+.pre Chương 9 về ý lưu hidden state thay cho logit; KD2 về gradient của reverse KL, KD4 về cache của teacher; KL1 về phần đuôi bị cắt, KL3 về đo KL từ mẫu; S1 về đếm byte, S3 về tràn số; OP3 và PG5 về mẫu số và một lần cập nhật.
+.next DS2 về phục hồi khi máy hỏng, DS3 về đưa trọng số sang máy sinh, MR13 về chuyện top-k bỏ sót token quyết định.
 [[/]]
 
 ## DS1.1 | "Toàn bộ từ vựng" là cộng qua cái gì?
@@ -54,9 +54,11 @@ Thay số: $N=8\,192$, $d=4\,096$, $V=131\,072$, $b=2$.
 - Hidden state: $Ndb=64$ MiB.
 - Head: $dVb=1$ GiB.
 
-Hidden state nhỏ hơn logit đúng $V/d=32$ lần. Vì logit được tính ra từ hidden state, ta có thể chỉ cất hidden state và nhân lại khi cần. Đó là toàn bộ ý tưởng.
+Hidden state nhỏ hơn logit đúng $V/d=32$ lần. Vì logit được tính ra từ hidden state, ta có thể chỉ cất hidden state và nhân lại khi cần.
 
-Nhưng hãy khoan kết luận "bộ nhớ giảm 32 lần". Head 1 GiB vẫn phải có mặt lúc nhân. Thân mô hình, gradient, optimizer, mặt nạ và các vùng đệm khác vẫn chiếm chỗ. Ta cũng phải tính lại: phép nhân ma trận tốn khoảng $2NdV$ phép toán, nếu tính một phép nhân kèm cộng là hai. Với các số trên là chừng $8{,}8\times10^{12}$. Ta đã đổi chỗ chứa và thời gian đọc đĩa lấy thời gian tính, nên nhanh hơn hay chậm hơn thì phải đo.
+Nhưng hãy khoan kết luận "bộ nhớ giảm 32 lần". Head 1 GiB vẫn phải có mặt lúc nhân. Thân mô hình, gradient, optimizer, mặt nạ và các vùng đệm khác vẫn chiếm chỗ.
+
+Ta cũng phải tính lại: phép nhân ma trận tốn khoảng $2NdV$ phép toán, nếu tính một phép nhân kèm cộng là hai. Với các số trên là chừng $8{,}8\times10^{12}$. Ta đã đổi chỗ chứa và thời gian đọc đĩa lấy thời gian tính, nên nhanh hơn hay chậm hơn thì phải đo. Activation checkpointing ở [BP1](lesson:bp-graph) cũng là kiểu đổi chác ấy: bỏ bớt kết quả trung gian, tới lúc cần thì tính lại.
 
 ## DS1.3 | Hidden state nào, head nào?
 
@@ -68,7 +70,7 @@ Cũng đừng nhầm cache này với KV cache. Hidden state dùng để chấm 
 
 ## DS1.4 | Tính KL thẳng từ logit
 
-Cách nghĩ đầu tiên là đổi logit thành xác suất, cất hai bảng xác suất, rồi mới tính KL. Ta có thể bỏ qua hai bảng ấy. Gọi $z_v$ là logit của student, $u_v$ là logit của teacher, tất cả đều hữu hạn. Đặt $Z_p=\sum_v e^{z_v}$ và $Z_q=\sum_v e^{u_v}$. Vì $p_v=e^{z_v}/Z_p$ và $q_v=e^{u_v}/Z_q$, ta có
+Có đúng logit rồi, ta cần một cách tính KL không phải cất thêm bảng nào. Cách nghĩ đầu tiên là đổi logit thành xác suất, cất hai bảng xác suất, rồi mới tính KL. Ta có thể bỏ qua hai bảng ấy. Gọi $z_v$ là logit của student, $u_v$ là logit của teacher, tất cả đều hữu hạn. Đặt $Z_p=\sum_v e^{z_v}$ và $Z_q=\sum_v e^{u_v}$. Vì $p_v=e^{z_v}/Z_p$ và $q_v=e^{u_v}/Z_q$, ta có
 
 $$\log\frac{p_v}{q_v}=z_v-u_v-\log Z_p+\log Z_q$$
 
@@ -79,9 +81,9 @@ Nhân với $p_v$ rồi cộng lại. Hai số hạng cuối không phụ thuộ
 .cap Chỉ cần ba tổng chạy qua từ vựng: một tổng có trọng số và hai hằng số chuẩn hóa. Mọi token đều được tính tới.
 [[/]]
 
-Còn một việc phải lo là tràn số, vì $e^{z}$ với $z$ lớn vượt quá khả năng của máy. Cách chữa quen thuộc là trừ đi số lớn nhất. Đặt $m_p=\max_v z_v$, $s_p=\sum_v e^{z_v-m_p}$ và $e_p=\sum_v e^{z_v-m_p}(z_v-u_v)$. Khi đó $\log Z_p=m_p+\log s_p$, còn phân số trong công thức bằng $e_p/s_p$. Phía teacher làm tương tự với $m_q$ và $s_q$.
+Còn một việc phải lo là tràn số, vì $e^{z}$ với $z$ lớn vượt quá khả năng của máy. Cách chữa quen thuộc là trừ đi số lớn nhất. Đặt $m_p=\max_v z_v$, $s_p=\sum_v e^{z_v-m_p}$ và $e_p=\sum_v e^{z_v-m_p}(z_v-u_v)$. Vì $Z_p=e^{m_p}s_p$ nên $\log Z_p=m_p+\log s_p$. Còn trong phân số, thừa số $e^{m_p}$ có mặt ở cả tử lẫn mẫu nên triệt tiêu, để lại $e_p/s_p$. Phía teacher làm tương tự với $m_q$ và $s_q$.
 
-Bạn có một phép kiểm tra miễn phí: cộng cùng một hằng số vào mọi logit của student, hoặc mọi logit của teacher, KL phải giữ nguyên.
+Bạn có một phép kiểm tra miễn phí: cộng cùng một hằng số vào mọi logit của student, hoặc mọi logit của teacher, KL phải giữ nguyên. Chẳng hạn cộng $c$ vào logit của student thì phân số tăng $c$, $\log Z_p$ cũng tăng $c$, và hai phần ấy trừ hết cho nhau.
 
 ## DS1.5 | Gộp hai mảnh từ vựng
 
@@ -94,7 +96,15 @@ Chỗ dễ sai là lúc gộp. Mỗi mảnh đã trừ đi số lớn nhất *c�
 .cap Hệ số $e^{m_j-m}$ quy đổi mảnh $j$ về thước chung. Quy đổi xong mới được cộng.
 [[/]]
 
+:::slow Gộp thử hai mảnh bằng số tròn
+Giả sử bốn giá trị $e^{z}$ là 8, 4, 2, 1, tổng thật là 15. Mảnh một giữ 8 và 4, chia cho số lớn nhất là 8, nên $s_1=1+0{,}5=1{,}5$. Mảnh hai giữ 2 và 1, chia cho 2, nên $s_2=1{,}5$. Hai con số trông bằng nhau, nhưng một bên đo bằng thước 8, một bên bằng thước 2. Đổi mảnh hai về thước 8: $1{,}5\times2/8=0{,}375$. Cộng lại được $1{,}875$, nhân với 8 ra đúng 15.
+:::
+
 Phía teacher chỉ cần gộp $m$ và $s$. Lab ở cuối bài chạy đúng cách này với các mảnh rộng 1, 2 và 4, và cả ba đều cho cùng kết quả.
+
+:::far FlashAttention gộp khối bằng đúng bộ ba này
+Ở [AT3](lesson:at-streaming), mỗi khối của một hàng attention cũng chỉ để lại ba thứ: điểm lớn nhất, mẫu số và tử số, rồi gộp sau khi quy về mốc chung. Đặt value bằng $z_v-u_v$ thì "đầu ra attention" chính là phân số trong công thức KL ở mục DS1.4. Hai bài toán khác nhau hẳn, nhưng cùng là trung bình có trọng số softmax, nên cùng cộng dần được. Bạn thử nghĩ xem đại lượng nào trong khóa học *không* gộp được theo kiểu này.
+:::
 
 Đem ý này vào huấn luyện thật, bạn sẽ gặp thêm vài chuyện. Trước hết là chiều ngược: nếu framework giữ lại đồ thị tính toán của mọi mảnh để lấy gradient, chiều xuôi tiết kiệm bao nhiêu cũng vô ích. Bạn phải thiết kế cả việc chiếu qua head, vùng đệm và phần tính lại.
 
@@ -106,13 +116,13 @@ Cuối cùng là làm tròn. Thứ tự cộng khác nhau cho kết quả lệch
 
 Head nặng 1 GiB. Nếu đường truyền chạy đều 16 GiB mỗi giây, nạp nó mất ít nhất $1/16$ giây, tức $62{,}5$ ms, chưa kể thời gian khởi động. Tổng quát, chuyển $S$ byte qua đường truyền tốc độ $\beta$ cần ít nhất $S/\beta$ giây. Tốc độ 16 GiB mỗi giây ở đây là số ta tự đặt để tính tay, không phải thông số phần cứng trong báo cáo.
 
-Có thể giấu $62{,}5$ ms ấy đi không? Có, nếu trong lúc nạp GPU có việc khác để làm mà không phải chờ cái head đó. Gọi hàm nạp bất đồng bộ chỉ tạo cơ hội. Nếu không có việc nào chạy được trước, GPU vẫn ngồi chờ. Hãy đo số byte đã chuyển và vẽ nó lên cùng trục thời gian với phần tính toán, bạn sẽ thấy ngay nút thắt nằm ở đâu.
+Ta giấu được $62{,}5$ ms ấy nếu trong lúc nạp, GPU có việc khác để làm mà không phải chờ cái head đó. Gọi hàm nạp bất đồng bộ chỉ tạo cơ hội. Nếu không có việc nào chạy được trước, GPU vẫn ngồi chờ. Hãy đo số byte đã chuyển và vẽ nó lên cùng trục thời gian với phần tính toán, bạn sẽ thấy ngay nút thắt nằm ở đâu.
 
 ## DS1.7 | Gom theo teacher để khỏi nạp đi nạp lại
 
 Nếu nạp head tốn thời gian thì nên nạp ít lần thôi. Giả sử batch có sáu mẫu cần các teacher A, B, A, C, B, C, GPU giữ được một head, và ban đầu chưa có gì. Chạy theo thứ tự ấy phải nạp 6 lần. Xếp lại thành A, A, B, B, C, C chỉ còn 3 lần. Số lần nạp giảm một nửa, còn tổng thời gian giảm bao nhiêu thì tùy phần tính toán, cỡ head và mức gối đầu, nên đừng vội ghi "nhanh gấp 2 lần".
 
-Xếp lại có đổi thứ mô hình học không? Không, nếu tất cả nằm trong cùng một lần cập nhật: cùng trọng số, cùng đích, cùng mẫu số chung, cộng dồn hết rồi mới bước một lần. Khi ấy ta chỉ đổi thứ tự của một phép cộng, sai khác nếu có chỉ ở vài bit làm tròn.
+Xếp lại như vậy không đổi thứ mô hình học, miễn là tất cả nằm trong cùng một lần cập nhật: cùng trọng số, cùng đích, cùng mẫu số chung, cộng dồn hết rồi mới bước một lần. Khi ấy ta chỉ đổi thứ tự của một phép cộng, sai khác nếu có chỉ ở vài bit làm tròn.
 
 Lỗi hay gặp là gọi `optimizer.step` sau mỗi nhóm teacher cho tiện. Lúc đó nhóm sau được tính trên trọng số đã bị nhóm trước thay đổi, momentum cũng khác, và bạn đang chạy một công thức huấn luyện khác. Nếu rollout tiếp theo lại sinh từ mô hình mới, ngay cả dữ liệu cũng đổi. [OP3](lesson:opt-training-step) và [PG5](lesson:pg-weighting) giúp bạn giữ đúng nhịp cập nhật và trọng số từng lĩnh vực.
 

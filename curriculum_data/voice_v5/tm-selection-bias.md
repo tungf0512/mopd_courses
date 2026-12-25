@@ -18,7 +18,7 @@ Bạn bỏ những token "đáng ngờ" để huấn luyện cho ổn định. V
 - Tính bốn loại trung bình trên cùng một ví dụ và nói được mỗi số trả lời câu hỏi nào.
 - Chặn độ lệch do lọc gây ra, và chỉ ra khi nào baseline không còn vô hại.
 - Đọc đúng mẫu số, mặt nạ của từng phần loss và ESS.
-.pre TM1; kỳ vọng và score; PG5 về cách đánh trọng số trong loss.
+.pre TM1 về tỉ số $k=o/b$ và việc đổi trung bình từ $b$ sang $o$; R3 về score và baseline; PG5 về cách đánh trọng số trong loss.
 .next TM3 tìm nguyên nhân lệch trong hệ thống; OP3 về một bước huấn luyện đầy đủ.
 [[/]]
 
@@ -26,7 +26,7 @@ Bạn bỏ những token "đáng ngờ" để huấn luyện cho ổn định. V
 
 Ở TM1 ta có một công cụ gọn gàng. Tại một tiền tố, dữ liệu rút từ $b$, ta muốn trung bình theo $o$, và nhân tỉ số $k=o/b$ là đủ: $\mathbb E_b[kf]=\mathbb E_o[f]$, miễn là $b$ rút được mọi thứ $o$ dùng.
 
-Bây giờ thêm một mặt nạ $M(a)$ bằng $1$ hoặc $0$, bỏ những token có $k$ quá xa $1$. Trung bình trở thành $\mathbb E_b[kMf]=\mathbb E_o[Mf]$. Tỉ số vẫn làm đúng việc của nó. Nhưng ta đang tính trung bình của một thứ khác: phần đóng góp của những token bị bỏ không còn trong đó. Có thể đó là một đánh đổi đáng giá, bớt nhiễu để nhận chút lệch. Chỉ cần biết là mình đang đánh đổi.
+Bây giờ thêm mặt nạ của IcePop: $M(a)$ bằng $1$ hoặc $0$, bỏ những token có $k$ quá xa $1$. Đẳng thức trên đúng với mọi $f$, nên cũng đúng khi thay $f$ bằng $Mf$: $\mathbb E_b[kMf]=\mathbb E_o[Mf]$. Tỉ số vẫn làm đúng việc của nó. Nhưng ta đang tính trung bình của một thứ khác, vì phần đóng góp của những token bị bỏ đã thành $0$. Có thể đó là một đánh đổi đáng giá: bớt nhiễu, nhận chút lệch. Muốn đánh đổi có chủ ý thì phải biết cái giá.
 
 Để đo xem mất bao nhiêu, ta cần hai tỉ lệ, và chúng rất hay bị lẫn với nhau:
 
@@ -47,7 +47,7 @@ Khi $k$ chênh lệch nhiều, "giữ $90\%$ token" và "giữ $90\%$ đích" c�
 
 ## TM2.2 | Một ví dụ, bốn câu trả lời
 
-Chỉ cần hai kết quả là thấy hết. Dữ liệu rút từ $b=(1/2;\,1/2)$, đích là $o=(0{,}8;\,0{,}2)$, đóng góp $f=(1;\,3)$. Hai tỉ số là $k=(1{,}6;\,0{,}4)$. Với dải $[0{,}5;\,2]$, kết quả đầu được giữ, kết quả sau bị bỏ, tức $M=(1;\,0)$.
+Bài 5 đã lướt qua một ví dụ hai kết quả. Giờ ta tính kỹ nó, vì mỗi cách cài đặt quen thuộc ứng với một con số. Dữ liệu rút từ $b=(1/2;\,1/2)$, đích là $o=(0{,}8;\,0{,}2)$, đóng góp $f=(1;\,3)$. Hai tỉ số là $k=(1{,}6;\,0{,}4)$. Với dải $[0{,}5;\,2]$, kết quả đầu được giữ, kết quả sau bị bỏ, tức $M=(1;\,0)$.
 
 Trung bình thật theo đích là $0{,}8\times1+0{,}2\times3=1{,}4$. Nhân $k$ mà không lọc, ta được đúng $1{,}4$. Còn khi lọc:
 
@@ -58,11 +58,15 @@ Trung bình thật theo đích là $0{,}8\times1+0{,}2\times3=1{,}4$. Nhân $k$ 
 
 Không số nào bằng $1{,}4$, và chúng cũng khác nhau. Nếu ai đó nói "loss trung bình trên các token hợp lệ", bạn vẫn chưa biết họ dùng số nào trong bốn số này. Thêm một chi tiết: trong một batch hữu hạn, $\sum wf/\sum w$ là tỉ số của hai đại lượng ngẫu nhiên. Nó thường bị chệch khi ít mẫu, dù có thể tiến về đúng giá trị khi mẫu nhiều lên và các điều kiện cần thiết được thỏa.
 
-So thêm với TIS, cách cắt trần trọng số thay vì bỏ hẳn. Với trần $C=1$, trọng số là $(1;\,0{,}4)$ và trung bình thành $0{,}5\times1+0{,}5\times0{,}4\times3=1{,}1$. Tổng trọng số trung bình là $0{,}7$, nên nếu tự chuẩn hóa ta được $11/7\approx1{,}571$. TIS chỉ đụng vào trọng số vượt trần, mặt nạ thì tắt hẳn cả hai phía. Phép tính này chưa cho biết cách nào huấn luyện ra mô hình tốt hơn. Nó giúp bạn đọc đúng con số mà mỗi cách đang tính.
+So thêm với TIS, cách cắt trần trọng số thay vì bỏ hẳn. Với trần $C=1$, trọng số là $(1;\,0{,}4)$ và trung bình thành $0{,}5\times1+0{,}5\times0{,}4\times3=1{,}1$. Tổng trọng số trung bình là $0{,}7$, nên nếu tự chuẩn hóa ta được $11/7\approx1{,}571$. TIS chỉ đụng vào trọng số vượt trần, mặt nạ thì tắt hẳn cả hai phía. Phép tính này chưa cho biết cách nào huấn luyện ra mô hình tốt hơn, chỉ giúp bạn đọc đúng con số mà mỗi cách đang tính.
+
+:::far Vẫn là phép "gạch bỏ rồi chia lại"
+Con số $1$ ở trên là $\mathbb E_o[f\mid M=1]$, một trung bình có điều kiện như ở [PB1](lesson:pb-events): gạch những kết quả ngoài sự kiện, chia phần còn lại cho $c$. [HF5](lesson:hf-selection) dùng đúng phép ấy khi chỉ giữ câu trả lời đạt tiêu chí. [KL1](lesson:kl-partitions) gặp nó khi bỏ đuôi rồi chuẩn hóa lại. Cả ba chỗ đều quên cùng một thứ: phần bị gạch từng nặng bao nhiêu.
+:::
 
 ## TM2.3 | Độ lệch lớn nhất có thể là bao nhiêu?
 
-Ta đã thấy lệch từ $1{,}4$ xuống $0{,}8$. Có cách nào biết trước lệch tối đa bao nhiêu mà không cần tính từng trường hợp? Hãy viết độ lệch dưới dạng những gì đã bỏ: $\mathbb E_o[f]-\mathbb E_o[Mf]=\mathbb E_o[(1-M)f]$. Nếu mọi đóng góp đều có $|f|\le B$, thì phần bị bỏ không thể lớn hơn $B$ nhân với xác suất của nó:
+Ta đã thấy lệch từ $1{,}4$ xuống $0{,}8$. Trong huấn luyện thật, bạn không biết trung bình đúng để mà so, nên cần một cận tính được từ những gì mình có. Hãy viết độ lệch dưới dạng những gì đã bỏ: $\mathbb E_o[f]-\mathbb E_o[Mf]=\mathbb E_o[(1-M)f]$. Nếu mọi đóng góp đều có $|f|\le B$, thì phần bị bỏ không thể lớn hơn $B$ nhân với xác suất của nó:
 
 [[12 formula]]
 % công thức (giữ nguyên): \left|\mathbb E_o[f]-\mathbb E_b[kMf]\right|=\left|\mathbb E_o[(1-M)f]\right|\le B(1-c),\qquad |f|\le B.
@@ -75,9 +79,13 @@ Cận này nhắc bạn hai điều. Nếu đóng góp không bị chặn, bỏ 
 
 ## TM2.4 | Baseline không còn vô hại
 
-Trong policy gradient, ta quen trừ một baseline khỏi reward mà không lo gì: trung bình của score bằng $0$, nên phần trừ đi tự triệt tiêu. Rất tự nhiên khi nghĩ rằng lọc token xong thì vẫn vậy.
+Cho tới đây $f$ là một con số bất kỳ. Khi $f$ là gradient, lọc còn làm hỏng thêm một thứ. Trong policy gradient, ta quen trừ một baseline khỏi reward mà không lo gì: trung bình của score (gradient của log-xác suất, R3) bằng $0$, nên phần trừ đi tự triệt tiêu. Rất tự nhiên khi nghĩ rằng lọc token xong thì vẫn vậy.
 
-Thử kiểm tra với $o(A)=0{,}8$ và một logit $z$. Score là $s(A)=0{,}2$ và $s(B)=-0{,}8$. Khi chưa lọc, $0{,}8\times0{,}2+0{,}2\times(-0{,}8)=0$, baseline $c_0$ bao nhiêu cũng triệt tiêu. Giờ mặt nạ chỉ giữ A. Phần còn lại là $0{,}8\times0{,}2=0{,}16$, và baseline để lại $0{,}16c_0$ trong gradient. Đổi baseline là đổi luôn hướng học.
+Thử kiểm tra với $o(A)=\sigma(z)=0{,}8$ và một logit $z$. Score theo $z$ là $s(A)=1-0{,}8=0{,}2$ và $s(B)=-0{,}8$. Khi chưa lọc, $0{,}8\times0{,}2+0{,}2\times(-0{,}8)=0$, baseline $c_0$ bao nhiêu cũng triệt tiêu. Giờ mặt nạ chỉ giữ A. Phần còn lại là $0{,}8\times0{,}2=0{,}16$, và baseline để lại $0{,}16c_0$ trong gradient. Đổi baseline là đổi luôn hướng học.
+
+:::slow Nếu A và B được thưởng như nhau thì sao?
+Cho cả hai cùng reward $1$. Không có gì để học: chọn A hay B đều vậy, gradient phải bằng $0$, và khi chưa lọc thì đúng thế. Giờ bỏ B. Mỗi lần gặp A, mô hình được đẩy về phía A. Không còn lần gặp B nào kéo ngược lại. Trung bình là $+0{,}16$, và xác suất của A cứ tăng dù A chẳng hề tốt hơn.
+:::
 
 Lý do là mặt nạ phụ thuộc vào hành động. Nó xóa một nửa của phép triệt tiêu và để lại nửa kia. (Ở đây ta giữ $k$ và $M$ cố định khi lấy đạo hàm, và tính score tại policy cũ.)
 
@@ -85,17 +93,17 @@ Hậu quả thực tế: việc trừ trung bình hay chuẩn hóa advantage, v�
 
 ## TM2.5 | Token bị lọc vẫn đang thay đổi
 
-Một câu hay gặp trong báo cáo: "các token này đã bị đóng băng". Chưa đúng. Chúng không còn đóng góp trực tiếp vào loss của actor. Nhưng xác suất của chúng vẫn đổi, vì chúng dùng chung tham số với các token khác, và vì còn KL phụ, loss của router, weight decay. Trong Eq.1 của Ring-1T, phần hiệu chỉnh chỉ áp vào loss của actor, còn KL tới mô hình tham chiếu nằm ngoài. Một bản cài đặt khác có thể chọn khác. Đừng nhân một mặt nạ chung vào mọi phần loss mà không ghi lại.
+Nhiều báo cáo viết rằng "các token này đã bị đóng băng". Câu ấy chỉ đúng một phần: chúng không còn đóng góp trực tiếp vào loss của actor, tức phần loss dạy policy từ advantage. Nhưng xác suất của chúng vẫn đổi, vì chúng dùng chung tham số với các token khác, và vì còn KL phụ, loss của router, weight decay. Trong Eq.1 của Ring-1T, phần hiệu chỉnh chỉ áp vào loss của actor, còn KL tới mô hình tham chiếu nằm ngoài. Một bản cài đặt khác có thể chọn khác. Đừng nhân một mặt nạ chung vào mọi phần loss mà không ghi lại.
 
 Khi chạy trên nhiều máy, mẫu số là chỗ dễ sai thứ hai. Mỗi máy giữ lại một số token khác nhau, nên trung bình của các trung bình không bằng trung bình chung. Hãy cộng riêng tử số và mẫu số trên mọi máy rồi mới chia.
 
-Và nếu một batch không còn token nào? Chia cho $0+\epsilon$ thì mã không báo lỗi, nhưng con số ra được không đại diện cho cái gì cả. Nên quyết định trước: bỏ qua phần actor của batch ấy, còn các loss phụ và lịch của optimizer thì tiếp tục hay cũng bỏ qua? [PG5](lesson:pg-weighting) và [OP3](lesson:opt-training-step) nói kỹ về phép cộng trên nhiều máy.
+Cũng có lúc bộ lọc bỏ sạch cả batch. Chia cho $0+\epsilon$ thì mã không báo lỗi, nhưng con số ra được không đại diện cho cái gì cả. Nên quyết định trước: bỏ qua phần actor của batch ấy, còn các loss phụ và lịch của optimizer thì tiếp tục hay cũng bỏ qua? [PG5](lesson:pg-weighting) và [OP3](lesson:opt-training-step) nói kỹ về phép cộng trên nhiều máy.
 
 ## TM2.6 | ESS cao chưa có nghĩa là đủ đại diện
 
 Với các trọng số không âm, người ta hay báo cỡ mẫu hiệu dụng: $\mathrm{ESS}=(\sum_iw_i)^2/\sum_iw_i^2$. Nó cho biết trọng số có dồn hết vào vài mẫu hay không. Hai token được giữ với trọng số bằng nhau cho ESS bằng $2$, trông rất ổn.
 
-Nhưng nếu cả hai đều là token toán, còn mọi token code đã bị bỏ, ESS vẫn bằng $2$. Nó chỉ nhìn những gì còn lại. Nó không biết phần nào của đích đã mất, các token có độc lập không, hay reward có đúng không. Vì thế hãy luôn báo ESS cùng số token trước và sau khi lọc, tổng trọng số, và mức bao phủ từng nhóm dữ liệu.
+Nhưng nếu cả hai đều là token toán, còn mọi token code đã bị bỏ, ESS vẫn bằng $2$. Đây là điểm mù bạn đã gặp ở MC2: ESS chỉ biết những mẫu nó được thấy. Nó không biết phần nào của đích đã mất, các token có độc lập không, hay reward có đúng không. Vì thế hãy luôn báo ESS cùng số token trước và sau khi lọc, tổng trọng số, và mức bao phủ từng nhóm dữ liệu.
 
 Muốn so các cách lọc cho công bằng, giữ cố định bộ dữ liệu phát lại, checkpoint ban đầu, reward, nhãn của teacher và ngân sách. Đổi mẫu số cũng là đổi mục tiêu hoặc đổi độ lớn bước đi, nên phải ghi lại như một thay đổi thật. Nếu bạn chọn ngưỡng bằng cách nhìn đường cong trên tập dev, hãy để riêng một tập cuối chưa ai đụng tới. Những phép tính ở đây giúp bạn hiểu độ lệch và gradient. Ngưỡng nào tốt nhất, hay có nên lọc không, thì vẫn phải thử.
 

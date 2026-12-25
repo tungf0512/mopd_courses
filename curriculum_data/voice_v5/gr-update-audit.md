@@ -18,8 +18,8 @@ Phần thưởng lúc huấn luyện tăng đều, còn điểm trên bài mới
 - Phân biệt bốn policy trong một lần cập nhật: bản sinh mẫu, bản cũ, bản hiện tại và bản tham chiếu.
 - Tính tỉ lệ ra ngoài khoảng cắt, tỉ lệ rơi vào phần phẳng và ESS, đúng theo đơn vị cần đo.
 - Khoanh lỗi vào từng khâu: phần thưởng, mặt nạ, cách lấy trung bình, hay dữ liệu đã cũ.
-.pre Chương 2, PG2, PG4, PG5, R14 và SD8.
-.next U3, IcePop và VR6: sửa lệch giữa hai engine, chi phí và cách đánh giá.
+.pre Bài 2 về loss của GRPO; PG2 về vùng phẳng, PG4 về KL, PG5 về mẫu số; R14 về đánh giá policy và SD8 về ghi chép lúc sinh mẫu.
+.next U3 và IcePop (bài 5) sửa lệch giữa hai engine; VR6 bàn chi phí và cách đánh giá.
 [[/]]
 
 ## GR3.1 | Từ một triệu chứng tới bốn tấm bảng
@@ -54,7 +54,9 @@ Người ta hay nói "tỉ số" như thể chỉ có một. Lấy một token c
 .cap Độ lệch tổng cộng tách thành hai phần: mô hình đã học được bao nhiêu, và engine sinh mẫu lệch với engine huấn luyện bao nhiêu.
 [[/]]
 
-Thường thì phép cắt đặt lên tỉ số thứ nhất, còn phần lệch engine được hiệu chỉnh riêng. Có đẳng thức trên trong tay, bạn dễ nghĩ cắt ở đâu cũng được. Thử xem, lần này với ngưỡng hẹp $\varepsilon=0{,}1$, tức là cắt vào $[0{,}9;\,1{,}1]$: cắt $1{,}25$ về $1{,}10$ rồi nhân với $1{,}20$ được $1{,}32$. Còn nhân trước thành $1{,}50$ rồi mới cắt thì được $1{,}10$. Hai kết quả khác nhau, vậy thứ tự cắt và nhân, cũng như chỗ nào chặn gradient, đều phải ghi rõ. Bản tham chiếu dùng cho KL là policy thứ tư, cũng cần cột riêng.
+Cả hai thừa số ở vế phải đều là trọng số importance sampling của F1.6: mẫu do người này sinh, còn ta muốn nói về người kia. Thường thì phép cắt đặt lên thừa số thứ nhất, còn phần lệch engine được hiệu chỉnh riêng. [TM1](lesson:tm-policy-laws) sẽ gọi chúng là $r$ và $k$.
+
+Có đẳng thức trên trong tay, bạn dễ nghĩ cắt ở đâu cũng được. Thử xem, lần này với ngưỡng hẹp $\varepsilon=0{,}1$, tức là cắt vào $[0{,}9;\,1{,}1]$: cắt $1{,}25$ về $1{,}10$ rồi nhân với $1{,}20$ được $1{,}32$. Còn nhân trước thành $1{,}50$ rồi mới cắt thì được $1{,}10$. Hai kết quả khác nhau, vậy thứ tự cắt và nhân, cũng như chỗ nào chặn gradient, đều phải ghi rõ. Bản tham chiếu dùng cho KL là policy thứ tư, cũng cần cột riêng.
 
 Các tỉ số này chỉ sửa được cho hành động tại một chỗ, chưa sửa việc hai policy ghé những chỗ khác nhau. Chúng cũng không cứu được những token đã bị loại từ đầu. Khi lấy mẫu với top-k hay top-p, có token mô hình gốc vẫn cho xác suất mà bộ lấy mẫu không bao giờ chọn. Mọi token trong log đều có log-xác suất đầy đủ, nhưng những token vắng mặt thì log không hề báo cho bạn biết.
 
@@ -62,7 +64,11 @@ Các tỉ số này chỉ sửa được cho hành động tại một chỗ, ch
 
 Chỉ số đầu tiên là "clip fraction". Cho $\varepsilon=0{,}2$ và tỉ số $1{,}4$. Với advantage $+1$, token này đã vào phần phẳng, gradient bằng 0. Với advantage $-1$, phép lấy nhỏ hơn giữ lại $-1{,}4$, và gradient vẫn đang kéo xác suất xuống. Cùng một tỉ số nằm ngoài khoảng, một trường hợp hết lực, một trường hợp còn nguyên. Vì vậy hãy ghi ba cột riêng: tỉ lệ ra ngoài khoảng, tỉ lệ rơi vào phần phẳng có xét dấu, và tỉ lệ bị che hoặc bỏ. Nếu công cụ chỉ cho một con số, hãy tra xem nó đếm cái nào và lấy trung bình theo token hay theo câu. [PG2](lesson:pg-clipping) suy đạo hàm cho từng vùng.
 
-Chỉ số thứ hai là ESS, đo xem trọng số có dồn vào vài mẫu không: $\mathrm{ESS}=\left(\sum w\right)^2/\sum w^2$ với các trọng số không âm. Bốn trọng số $[1,1,1,1]$ cho ESS bằng 4. Đổi thành $[1,1,1,9]$, ta được $144/84=12/7\approx1{,}71$: bốn mẫu mà sức nặng chỉ như chưa tới hai. Nhân tất cả trọng số với cùng một số dương thì ESS không đổi, dù độ lớn của loss có thể đổi.
+Chỉ số thứ hai là ESS, cỡ mẫu hiệu dụng bạn đã gặp ở PB2 và MC2. Nó đo xem trọng số có dồn vào vài mẫu không: $\mathrm{ESS}=\left(\sum w\right)^2/\sum w^2$ với các trọng số không âm. Bốn trọng số $[1,1,1,1]$ cho ESS bằng 4. Đổi thành $[1,1,1,9]$, ta được $144/84=12/7\approx1{,}71$: bốn mẫu mà sức nặng chỉ như chưa tới hai. Nhân tất cả trọng số với cùng một số dương thì ESS không đổi, dù độ lớn của loss có thể đổi.
+
+:::slow Vì sao công thức ấy đếm được số mẫu?
+Thử những trường hợp bạn đã biết đáp án. Trọng số $[1,1,0,0]$: chỉ hai mẫu còn tiếng nói, và công thức cho $2^2/2=2$. Trọng số $[0,0,0,9]$: một mẫu ôm hết, và ta được $9^2/81=1$. Với $[1,1,1,9]$, mẫu cuối giữ $9/12$ tổng trọng số, ba mẫu kia chỉ góp thêm chút ít, nên con số $1{,}71$ nằm giữa 1 và 2 là hợp lý.
+:::
 
 ESS dễ bị hiểu thành "số mẫu độc lập thật", và nó không đo điều đó. Hai trăm token trong một câu có ESS rất cao vẫn chỉ là một câu trả lời cho một đề. Hãy tính theo câu nếu bạn lo về trọng số giữa các câu, và ghi cả trước lẫn sau khi cắt hay che, vì hai thao tác ấy có thể làm trọng số trông đều đẹp hơn thực tế.
 
@@ -73,17 +79,19 @@ ESS dễ bị hiểu thành "số mẫu độc lập thật", và nó không đo
 
 ## GR3.4 | Hai căn bệnh có cùng triệu chứng
 
-Bệnh thứ nhất nằm ở mẫu số. Bạn bật một mặt nạ mới, số token hợp lệ giảm từ 100 còn 20, tổng gradient ở tử số giảm từ 10 còn 4. Nếu loss chia cho số token hợp lệ, gradient đi từ $0{,}1$ lên $0{,}2$. Nếu chia cho hằng số 100, nó đi từ $0{,}1$ xuống $0{,}04$. Cùng một mặt nạ, một hệ thống báo gradient tăng gấp đôi, hệ thống kia báo giảm hơn nửa. Khi chạy nhiều máy, một máy bị che sạch vẫn không sao nếu mẫu số đếm trên toàn bộ. Còn nếu cả batch không còn token nào, cần một nhánh bỏ qua lần cập nhật và ghi lại rõ ràng.
+Bệnh thứ nhất nằm ở mẫu số. Bạn bật một mặt nạ mới, số token hợp lệ giảm từ 100 còn 20, tổng gradient ở tử số giảm từ 10 còn 4. Nếu loss chia cho số token hợp lệ, gradient đi từ $0{,}1$ lên $0{,}2$. Nếu chia cho hằng số 100, nó đi từ $0{,}1$ xuống $0{,}04$. Cùng một mặt nạ, một hệ thống báo gradient tăng gấp đôi, hệ thống kia báo giảm hơn nửa. Đó là câu hỏi "chia cho cái gì" ở PG5.10, lần này hiện ra dưới dạng một triệu chứng. Khi chạy nhiều máy, một máy bị che sạch vẫn không sao nếu mẫu số đếm trên toàn bộ. Còn nếu cả batch không còn token nào, cần một nhánh bỏ qua lần cập nhật và ghi lại rõ ràng.
 
 Bệnh thứ hai nằm ở phần thưởng. Điểm trung bình tăng đẹp, nhưng thật ra bộ chấm vừa đổi, những câu từng báo ERROR nay thành PASS, và số nhóm được nhận tăng theo. Để thấy điều đó, hãy đặt cạnh nhau trên cùng trục thời gian: phiên bản bộ chấm, tỉ lệ câu không hợp lệ, số hệ số khác 0, và độ chính xác do một bộ chấm độc lập đáng tin tính. Phép thử quyết định rất đơn giản: chấm lại *cùng một batch* bằng bộ chấm cũ và mới. Nếu điểm tăng dù câu trả lời y nguyên, hãy sửa dữ liệu phần thưởng trước. Nếu phần thưởng và nhóm giống hệt mà đóng góp vào loss vẫn khác, hãy nhìn sang log-xác suất, phép cắt và cách lấy trung bình.
 
 ## GR3.5 | Thứ tự khám trên một batch đông cứng
 
-Ta xếp các phép thử từ rẻ tới đắt, mỗi bước loại được một khâu.
+Ở GR2, ta khôi phục một chỗ rẽ, đổi đúng một bước và giữ yên phần còn lại. Ở đây ta làm vậy với cả batch: đông cứng nó, rồi mỗi lần chỉ thử một khâu, từ rẻ tới đắt.
 
-Đầu tiên, nạp cùng một checkpoint vào engine sinh và engine huấn luyện, chưa cập nhật gì, rồi so log-xác suất của các token đã sinh trên cùng phần viết trước. So cả trước và sau khi áp dụng luật lấy mẫu. Nếu đã lệch ở đây, hãy kiểm tra vị trí token, độ chính xác số học, mặt nạ, cache, định tuyến MoE và mẫu số của policy. Tiếp theo, chấm lại các câu ấy bằng bộ chấm đã khóa phiên bản, và tách lỗi của bộ tách đáp án khỏi những câu sai thật. Sau cùng, tính thống kê trên đủ nhóm, tự chia thành microbatch rồi gộp lại đúng mẫu số, và so gradient trước khi bước optimizer.
+1. So hai engine. Nạp cùng một checkpoint vào engine sinh và engine huấn luyện, chưa cập nhật gì, rồi so log-xác suất của các token đã sinh trên cùng phần viết trước, cả trước và sau khi áp dụng luật lấy mẫu. Nếu đã lệch ở đây, hãy kiểm tra vị trí token, độ chính xác số học, mặt nạ, cache, định tuyến MoE và mẫu số của policy.
+2. Chấm lại các câu ấy. Dùng bộ chấm đã khóa phiên bản, và tách lỗi của bộ tách đáp án khỏi những câu sai thật.
+3. Gộp lại từ đầu. Tính thống kê trên đủ nhóm, tự chia thành microbatch rồi gộp lại đúng mẫu số, và so gradient trước khi bước optimizer.
 
-Ở lần backward đầu, mọi tỉ số bằng 1, nên tỉ lệ cắt gần 0 là bình thường. Bước thêm một lần trên cùng batch rồi đo xem policy đã trôi bao xa trước khi lấy mẫu mới. Khi nói dữ liệu "đã cũ", hãy đếm số bước optimizer đã chạy; số epoch hay số phút không cho biết điều đó.
+Ở lần backward đầu, mọi tỉ số bằng 1 như bài 2 đã tính, nên tỉ lệ cắt gần 0 là bình thường. Bước thêm một lần trên cùng batch rồi đo xem policy đã trôi bao xa trước khi lấy mẫu mới. Khi nói dữ liệu "đã cũ", hãy đếm số bước optimizer đã chạy; số epoch hay số phút không cho biết điều đó.
 
 Báo cáo nên đặt cạnh nhau phần thưởng lúc huấn luyện, chất lượng đo độc lập, số token có tác dụng, tỉ lệ câu bị cắt, kết quả tách theo mẫu mới và mẫu cũ, cùng số token đã sinh rồi bỏ. Khi thử một thay đổi, hãy so trên batch đông cứng trước để chắc phép tính đúng, sau đó mới chạy đầy đủ nhiều lần để đo chất lượng. Lab bên dưới lo phần dễ tính tay: tỉ số, phần phẳng và ESS.
 
@@ -111,7 +119,7 @@ Khi so hai lần cập nhật, hãy dùng cùng một bộ dòng cố định, g
 
 ## GR3.7 | Tổng nhỏ chưa chắc từng phần nhỏ
 
-Nếu bạn cộng tín hiệu từ teacher với advantage từ phần thưởng, đừng chỉ ghi tổng. Tổng gần 0 có thể vì cả hai đều yếu, cũng có thể vì hai lực mạnh đang kéo ngược nhau. Trong ví dụ hai hành động ở [Chương 7](lesson:mimo), lực khớp theo teacher là $\ln4/4$ còn lực từ phần thưởng là $-1/4$. Hãy ghi riêng đóng góp của teacher, của phần thưởng, và của phần hiệu chỉnh hay mặt nạ, trên cùng những dòng token.
+Nếu bạn cộng tín hiệu từ teacher với advantage từ phần thưởng, đừng chỉ ghi tổng. Tổng gần 0 có thể vì cả hai đều yếu, cũng có thể vì hai lực mạnh đang kéo ngược nhau. Trong ví dụ hai hành động ở [Chương 7](lesson:mimo), lực khớp theo teacher là $\ln4/4\approx0{,}35$ còn lực từ phần thưởng là $-1/4$. Cộng lại chỉ còn khoảng $0{,}10$, và nhìn con số ấy không ai đoán được hai bên đang giằng co. Hãy ghi riêng đóng góp của teacher, của phần thưởng, và của phần hiệu chỉnh hay mặt nạ, trên cùng những dòng token.
 
 Với AdamW, bước đi thật còn phụ thuộc lịch sử gradient của optimizer. Muốn biết bước cuối cùng nghiêng về bên nào, hãy lấy tích vô hướng của từng thành phần với bước ấy, rồi đo kết quả trên tập giữ riêng. Và nhớ giới hạn của cách này: tách gradient trên một batch cố định cho biết chuyện gì xảy ra *ngay lúc này*. Sau khi mô hình sinh mẫu mới, tác động tổng cộng có thể khác.
 

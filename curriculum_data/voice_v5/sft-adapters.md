@@ -20,7 +20,7 @@ Bạn đóng băng 99% mô hình và chỉ học 1% còn lại. Vậy bộ nhớ
 - Chỉ ra phần bộ nhớ LoRA tiết kiệm được và phần vẫn phải trả, kể cả với QLoRA.
 - Nói được khi nào gộp adapter vào trọng số gốc là đúng, và cách so chất lượng, kỹ năng cũ, chi phí.
 .pre B1 và B4 về hạng thấp và LoRA, SF1–SF3 về mục tiêu SFT, TF1 về trọng số dùng chung, S1 về cách tính bộ nhớ.
-.next FW3 có ví dụ SFT trong mã nguồn, DP3 bàn adapter và mô hình tham chiếu trong DPO.
+.next MT1 cho lúc vài nghìn ví dụ không đủ, MT3 so LoRA với các cách khác để giữ kỹ năng cũ. FW3 có ví dụ SFT trong mã nguồn, DP3 dùng mẹo tắt adapter để có ngay mô hình tham chiếu cho DPO.
 [[/]]
 
 ## SF4.1 | Hai quyết định tách rời
@@ -45,20 +45,24 @@ trong đó $A$ là $r\times k$, $B$ là $d\times r$, và $s=\alpha/r$ theo cách
 
 ## SF4.2 | Bước đầu tiên, ai học và ai đứng yên?
 
-Gọi $u=\partial L/\partial h$ là tín hiệu từ phía trên dội xuống, gồm $d$ số. Từ đây ta lần ngược qua nhánh phụ. Với $B$, đầu vào của nó là $Ax$, nên gradient là tích của $u$ với $Ax$. Với $A$, tín hiệu phải đi qua $B$ trước, thành $B^\top u$, rồi mới nhân với $x$:
+B4 nói gọn rằng bước đầu chỉ $B$ nhận gradient. Giờ ta suy ra điều đó. Gọi $u=\partial L/\partial h$ là tín hiệu từ phía trên dội xuống, gồm $d$ số. Với một lớp tuyến tính bất kỳ, gradient của ma trận là tín hiệu dội xuống nhân với đầu vào của nó (BP2 đã suy ra quy tắc này). Lần ngược qua nhánh phụ, đầu vào của $B$ là $Ax$, nên gradient là tích của $u$ với $Ax$. Với $A$, tín hiệu phải đi qua $B$ trước, thành $B^\top u$, rồi mới nhân với $x$:
 
 [[8 formula]]
 % công thức (giữ nguyên): \nabla_B L=s\,u(Ax)^\top,\qquad \nabla_A L=s\,(B^\top u)x^\top
 .cap Gradient của mỗi thừa số đều chứa thừa số kia. Một bên bằng 0 thì bên còn lại không nhận được gì.
 [[/]]
 
-Cho tất cả thành số thường để dễ thấy: $W_0=1$, $x=2$, $A=3$, $B=0$, $s=1$, $u=1$. Đầu ra là $h=2$, y như chưa có LoRA. Gradient theo $B$ là $1\times(3\times2)=6$. Gradient theo $A$ là $0\times2=0$. Vậy ở bước đầu, $B$ học còn $A$ đứng yên. Sau bước đó $B$ khác 0, và $A$ bắt đầu nhận tín hiệu. Còn nếu cả hai cùng bằng 0 từ đầu, cả hai gradient đều bằng 0 và không ai nhúc nhích được. Các biến thể LoRA có thể khởi tạo và đặt hệ số khác, nên hãy đọc cấu hình của thư viện bạn dùng.
+Cho tất cả thành số thường để dễ thấy: $W_0=1$, $x=2$, $A=3$, $B=0$, $s=1$, $u=1$. Đầu ra là $h=2$, y như chưa có LoRA. Gradient theo $B$ là $1\times(3\times2)=6$. Gradient theo $A$ là $0\times2=0$. Vậy ở bước đầu, $B$ học còn $A$ đứng yên.
 
-Thế còn $W_0$ bị đóng băng? Nó không đổi, nhưng tín hiệu gửi về $x$ vẫn gồm phần $W_0^\top u$ cộng với phần đi qua adapter. Các adapter ở lớp dưới cần tín hiệu ấy để học. Đóng băng một ma trận nghĩa là không cập nhật nó, không có nghĩa là cắt đường đi qua nó.
+Đi một bước với learning rate $0{,}1$: $B$ thành $-0{,}6$. Nếu $u$ vẫn bằng $1$ thì gradient theo $A$ giờ là $-0{,}6\times2=-1{,}2$, khác 0, và từ đây cả hai cùng học. Còn nếu cả hai cùng bằng 0 từ đầu, cả hai gradient đều bằng 0, và bước thứ một nghìn vẫn y như bước thứ nhất. Các biến thể LoRA có thể khởi tạo và đặt hệ số khác, nên hãy đọc cấu hình của thư viện bạn dùng.
+
+Thế còn $W_0$ bị đóng băng? Nó không đổi, nhưng tín hiệu gửi về $x$ vẫn gồm phần $W_0^\top u$ cộng với phần đi qua adapter. Các adapter ở lớp dưới cần tín hiệu ấy để học. Bạn đã gặp một chuyện giống hệt ở SF1.4: câu hỏi không bị chấm mà gradient vẫn đi qua. Đóng băng một ma trận cũng vậy, ta chỉ thôi cập nhật nó, còn đường đi qua nó vẫn mở.
 
 ## SF4.3 | Cùng một cập nhật, nhiều cách viết
 
-Nhân $B$ với 10 và chia $A$ cho 10. Tích $BA$ không đổi, nên mô hình cho ra đúng những câu trả lời cũ. Tổng quát, với mọi $c\ne0$, cặp $(B/c,\,cA)$ cho cùng $\Delta W$. Vậy hai cách viết ấy có tương đương hoàn toàn không? Nhìn lại công thức gradient: gradient của $B$ tỉ lệ với $A$, gradient của $A$ tỉ lệ với $B$. Hai bên có gradient khác nhau, trạng thái Adam khác nhau, và từ bước kế tiếp chúng đi theo hai con đường. Giống nhau tại một checkpoint chưa phải giống nhau về sau. Cũng từ đây ta thấy hạng không chặn được độ lớn: nhân riêng $B$ với $c$ là $\Delta W$ to lên $|c|$ lần.
+Nhân $B$ với 10 và chia $A$ cho 10. Tích $BA$ không đổi, nên mô hình cho ra đúng những câu trả lời cũ. Tổng quát, với mọi $c\ne0$, cặp $(B/c,\,cA)$ cho cùng $\Delta W$. Vậy hai cách viết ấy có tương đương hoàn toàn không?
+
+Nhìn lại công thức gradient: gradient của $B$ tỉ lệ với $A$, gradient của $A$ tỉ lệ với $B$. Sau khi viết lại, $B$ to gấp 10 mà gradient của nó nhỏ đi 10 lần, còn $A$ thì ngược lại. Gradient khác, trạng thái Adam khác, nên từ bước kế tiếp hai cách viết đi theo hai con đường, dù tại checkpoint này chúng trả lời y như nhau. Cũng từ đây ta thấy hạng không chặn được độ lớn: nhân riêng $B$ với $c$ là $\Delta W$ to lên $|c|$ lần.
 
 Một câu hỏi hay gặp khác: có hai adapter học hai nhiệm vụ, gộp lại thế nào? Cộng hai cập nhật $\Delta W_1+\Delta W_2$ thì được, và hạng của tổng không vượt quá tổng hai hạng. Nhưng cộng hai $A$ với nhau, hai $B$ với nhau thì hỏng, vì
 
@@ -70,9 +74,9 @@ Còn lại là chuyện chọn siêu tham số. Lớp nào được gắn adapte
 
 ## SF4.4 | Vì sao học 1% tham số không tốn 1% bộ nhớ
 
-Bộ nhớ khi huấn luyện gồm mấy khoản: trọng số, gradient, trạng thái optimizer, và các kích hoạt giữ lại để tính ngược. Đóng băng $W_0$ xóa được gradient và trạng thái optimizer của nó, khoản này rất đáng kể. Nhưng bản thân $W_0$ vẫn phải nằm trong bộ nhớ, lượt chạy xuôi vẫn nhân với nó, và nhiều kích hoạt vẫn phải giữ hoặc tính lại để gradient tới được các adapter. Vậy "học 1% tham số" chưa bao giờ có nghĩa "tốn 1% bộ nhớ hay 1% phép tính". Bài S1 có cách cộng từng khoản.
+Giờ tới câu hỏi đầu bài. Bộ nhớ khi huấn luyện gồm mấy khoản: trọng số, gradient, trạng thái optimizer, và các kích hoạt giữ lại để tính ngược. Đóng băng $W_0$ xóa được gradient và trạng thái optimizer của nó, khoản này rất đáng kể. Nhưng bản thân $W_0$ vẫn phải nằm trong bộ nhớ, lượt chạy xuôi vẫn nhân với nó, và nhiều kích hoạt vẫn phải giữ hoặc tính lại để gradient tới được các adapter. Cộng thử theo cách của S1 cho một mô hình 7 tỉ tham số. Học toàn bộ cần $16\times7=112$ GB trạng thái. Với LoRA học thêm 1%, tức 70 triệu số, trọng số gốc 16 bit chiếm $2\times7=14$ GB, phần adapter chiếm $16\times0{,}07\approx1{,}1$ GB. Tổng khoảng $15{,}1$ GB, bằng $13{,}5\%$ con số ban đầu, và ta còn chưa tính kích hoạt. Phép tính thì hầu như không bớt ở lượt chạy xuôi.
 
-QLoRA nhắm vào khoản lớn còn lại là chính $W_0$. Nó lưu $W_0$ ở dạng 4-bit, tới lúc tính thì bung ra kiểu số cao hơn. Bài báo còn dùng thêm định dạng NF4, lượng tử hóa hai lần và optimizer có thể đẩy trạng thái sang bộ nhớ khác. Tên gọi dễ khiến ta tưởng cả quá trình học diễn ra ở 4-bit. Thật ra chỉ *kho chứa* trọng số gốc là 4-bit. Adapter, trạng thái optimizer của nó và các kích hoạt vẫn dùng kiểu số thông thường. Bạn tiết kiệm được bao nhiêu và chậm đi bao nhiêu thì tùy mô hình, độ dài chuỗi và phần cứng, nên hãy đo trên máy mình.
+Trong $15{,}1$ GB ấy, 14 GB là của chính $W_0$, nên QLoRA nhắm vào nó. Nó lưu $W_0$ ở dạng 4-bit, tới lúc tính thì bung ra kiểu số cao hơn. Bài báo còn dùng thêm định dạng NF4, lượng tử hóa hai lần và optimizer có thể đẩy trạng thái sang bộ nhớ khác. Tên gọi dễ khiến ta tưởng cả quá trình học diễn ra ở 4-bit. Thật ra chỉ *kho chứa* trọng số gốc là 4-bit. Adapter, trạng thái optimizer của nó và các kích hoạt vẫn dùng kiểu số thông thường. Bạn tiết kiệm được bao nhiêu và chậm đi bao nhiêu thì tùy mô hình, độ dài chuỗi và phần cứng, nên hãy đo trên máy mình.
 
 [[17 anim]]
 % scene=svd id=anim-sft-adapters-2
@@ -93,6 +97,10 @@ Một file adapter đứng một mình thì vô dụng. Nó chỉ là phần ch�
 Bạn chạy cả hai cách và LoRA có loss kiểm định thấp hơn. Đã chọn được chưa? Trước hết hỏi xem cuộc so có công bằng không. Hai bên nên có cùng dữ liệu, cùng mặt nạ, cùng số token được chấm, và cùng công sức dò siêu tham số. Dùng chung một learning rate nghe có vẻ công bằng nhưng lại không phải, vì hai cách sửa tham số có mức phù hợp khác nhau. Hãy báo kèm số tham số được học và lượng tính toán.
 
 Tiếp theo, loss chỉ là một góc nhìn. Loss thấp hơn nghĩa là đoán câu mẫu giỏi hơn, trong khi một câu trả lời tốt có thể khác câu mẫu. Bạn cần đo thêm chất lượng khi mô hình tự trả lời, kỹ năng ở những lĩnh vực cũ, và từng nhóm câu hỏi quan trọng. Chuyện LoRA quên ít hơn mà B4 nhắc tới là kết quả của một số thiết lập, nên phải kiểm tra lại trên việc của bạn. Và giữ tập kiểm tra cuối cho lần cuối. Nếu cứ chọn checkpoint bằng nó, bạn đang huấn luyện trên đề thi bằng tay.
+
+:::far Dây buộc hướng và dây buộc quãng đường
+LoRA cho mô hình đi theo vài hướng, nhưng theo các hướng ấy đi bao xa cũng được. Khoản phí KL ở [HF3](lesson:hf-objective) thì ngược lại: hướng nào cũng cho đi, miễn đầu ra đừng lệch quá xa bản tham chiếu. Một bên chặn trong không gian tham số, một bên chặn trong không gian xác suất. [MT3](lesson:mt-continuation-retention) đặt hai cách cạnh nhau khi cần giữ kỹ năng cũ. Thử nghĩ xem: dùng cả hai cùng lúc thì mỗi dây còn lo việc gì?
+:::
 
 ## SF4.7 | Tính lại bằng tay
 

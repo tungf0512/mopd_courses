@@ -1,0 +1,120 @@
+{
+ "in-probes": {
+  "num": "IN1",
+  "group": "Diễn giải mô hình · Nhìn vào bên trong",
+  "after": "rsi-audit",
+  "short": "Probe và logit lens",
+  "title": "Probe: Đọc Một Khái Niệm Từ Activation",
+  "lede": "Một probe đọc đúng 100% khái niệm bạn tìm. Đổi sang nhãn bốc thăm ngẫu nhiên, nó vẫn đúng 99%. Vậy con số đầu tiên nói về mô hình, hay chỉ nói về trí nhớ của probe?",
+  "learn": [
+   "Tính tay một probe tuyến tính: tìm hướng, chiếu, đặt ngưỡng, đếm số câu đúng.",
+   "Dựng bài đối chứng và dùng selectivity để biết điểm cao đến từ mô hình hay từ probe.",
+   "Đọc kết quả probe theo lớp và logit lens mà không nói quá điều chúng chứng minh."
+  ],
+  "pre": "F7 về residual stream, B1 về tích vô hướng, N1 về hồi quy logistic, B3 về học vẹt.",
+  "next": "IN2 tìm các hướng mà không cần nhãn; IN3 sửa activation theo hướng đã tìm để kiểm tra mô hình có dùng nó không.",
+  "lab": "in_probes.py",
+  "summary": [
+   "Một khái niệm có thể nằm dọc theo một hướng của activation dù không neuron nào mang riêng nó.",
+   "Probe tuyến tính là hồi quy logistic trên activation của một mô hình đã đóng băng.",
+   "Điểm probe chỉ có nghĩa khi đặt cạnh bài đối chứng: hiệu giữa hai điểm là selectivity.",
+   "Logit lens chiếu activation giữa chừng ra từ vựng để xem dự đoán thành hình qua các lớp.",
+   "Đọc ra được một thông tin chưa có nghĩa là mô hình dùng nó. Muốn biết, phải can thiệp."
+  ],
+  "studio": [
+   "Giải thích cho một người bạn vì sao probe đúng 100% vẫn có thể chẳng cho biết gì về mô hình. Dùng chuyện nhãn bốc thăm.",
+   "Đổi câu D thành (2; 2), giữ A, B, C. Tính lại hai trung bình, hướng w, ngưỡng ở giữa và số câu probe xếp đúng. Có hướng nào khác tách được cả bốn không?",
+   "Bạn muốn biết một mô hình có nhận ra câu hỏi đang gài bẫy không. Viết kế hoạch: gán nhãn thế nào, chia dữ liệu ra sao để cùng một từ không giúp probe, bài đối chứng là gì, và kết quả nào khiến bạn bỏ giả thuyết."
+  ],
+  "refs": [
+   ["Alain & Bengio · Understanding intermediate layers using linear classifier probes", "https://arxiv.org/abs/1610.01644"],
+   ["Hewitt & Liang · Designing and Interpreting Probes with Control Tasks", "https://arxiv.org/abs/1909.03368"],
+   ["Belinkov · Probing Classifiers: Promises, Shortcomings, and Advances", "https://arxiv.org/abs/2102.12452"],
+   ["nostalgebraist · interpreting GPT: the logit lens", "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens"],
+   ["Belrose et al. · Eliciting Latent Predictions from Transformers with the Tuned Lens", "https://arxiv.org/abs/2303.08112"]
+  ],
+  "quiz": [
+   ["Probe có hướng w = (1; 1) và ngưỡng 3, lớn hơn ngưỡng thì báo \"đúng\". Activation mới là (2,5; 0,8). Probe báo gì?",
+    ["Báo \"sai\", vì số thứ hai nhỏ hơn 1", "Báo \"đúng\", vì điểm số là 3,3", "Báo \"sai\", vì điểm số là 1,7", "Báo \"đúng\", vì 2,5 lớn hơn 0,8"],
+    1, "Tích vô hướng là 2,5 + 0,8 = 3,3, lớn hơn 3. Probe chỉ nhìn tổng theo hướng w, không xét riêng từng số."],
+   ["Probe X đạt 97% với nhãn thật và 95% với nhãn đối chứng. Probe Y đạt 90% và 60%. Muốn nói về mô hình, bạn nên tin kết quả của probe nào hơn?",
+    ["Probe X, vì điểm nhãn thật của nó cao hơn tới 7 điểm", "Probe X, vì hai điểm của nó đều trên 90%", "Như nhau, vì cả hai đều hơn đoán bừa", "Probe Y, vì selectivity là 30 điểm so với 2 điểm"],
+    3, "Probe X làm nhãn bốc thăm cũng gần giỏi bằng nhãn thật, nên 97% có thể đến từ trí nhớ của nó. Probe Y thì không học thuộc được, phần hơn 30 điểm phải đến từ activation."],
+   ["Bạn có 300 câu gán nhãn, activation 4.096 chiều. Probe tuyến tính đúng 100% trên chính 300 câu ấy. Kết luận nào hợp lý?",
+    ["Chưa kết luận được, vì nhãn đồng xu cũng có thể đạt 100%", "Khái niệm được mã hóa tuyến tính, vì probe chỉ là một đường thẳng", "Mô hình dùng khái niệm này, vì không câu nào bị xếp sai", "Khái niệm không có ở lớp này, vì điểm 100% là quá đẹp"],
+    0, "Số chiều lớn hơn số điểm thì thường tìm được một hướng khớp mọi cách gán nhãn. Lab cho thấy điều đó với 48 điểm trong 64 chiều: 100% khi học, 48% trên điểm mới."],
+   ["Probe tuyến tính đạt 70,6% ở lớp 0. Bài đối chứng ở cùng lớp đạt 69,6%. Nên viết gì vào báo cáo?",
+    ["Khái niệm đã có rõ từ lớp embedding", "Khái niệm có trong 70,6% số token ở lớp 0", "Lớp 0 gần như chưa có khái niệm", "Probe hỏng, vì hai điểm phải khác nhau nhiều"],
+    2, "Selectivity chỉ khoảng 1 điểm. Gần như toàn bộ 70,6% là do probe nhớ các loại từ, và đồ chơi này được dựng để lớp 0 không có khái niệm."],
+   ["Logit lens ở một lớp cho h = (1; 0). Vector đầu ra của \"mèo\" là (2; 0), của \"chó\" là (1; 3). Lớp kế tiếp ghi thêm (0; 1). Token nào dẫn đầu trước và sau khi ghi?",
+    ["Trước là chó, sau là mèo", "Trước là mèo, sau là chó", "Cả hai lần đều là mèo", "Cả hai lần đều là chó"],
+    1, "Trước: mèo 2, chó 1. Sau khi h thành (1; 1): mèo vẫn 2, chó 1 + 3 = 4. Một lần ghi vào dòng chung đủ để đổi dự đoán."],
+   ["Probe đọc được \"câu này sai\" rất tốt ở lớp 10. Đồng nghiệp viết: \"mô hình biết câu sai và cố tình nói dối\". Phép thử nào kiểm tra trực tiếp nhất chỗ còn thiếu?",
+    ["Huấn luyện một probe lớn hơn trên cùng lớp", "Đo lại probe ở lớp 11 và lớp 12", "Thêm câu có nhãn để điểm probe cao hơn", "Sửa activation theo hướng ấy, xem câu trả lời có đổi"],
+    3, "Ba cách kia chỉ đo kỹ hơn việc thông tin có mặt. Muốn biết mô hình có dùng nó, phải can thiệp vào nó. Riêng chuyện \"cố tình\" thì ngay cả phép thử ấy cũng chưa đủ."]
+  ],
+  "conceptlab": {
+   "model": "projection",
+   "lens": "Coi vector đang quay là activation, còn đường thẳng là hướng của probe. Quay tới chỗ hình chiếu bằng 0: ở đó probe không đọc được gì, dù activation vẫn dài đúng 1."
+  }
+ },
+ "in-sae": {
+  "num": "IN2",
+  "group": "Diễn giải mô hình · Nhìn vào bên trong",
+  "after": "in-probes",
+  "short": "Sparse autoencoder",
+  "title": "Sparse Autoencoder: Tách Một Activation Thành Các Feature",
+  "lede": "Hai chiều mà chứa được ba khái niệm, miễn là chúng hiếm khi xuất hiện cùng lúc. Mô hình ngôn ngữ có vẻ cũng làm mẹo này, và ta cần một công cụ để gỡ chúng ra.",
+  "learn": [
+   "Tính nhiễu chéo khi ba feature dùng chung hai chiều, và biết khi nào xếp chồng có lời.",
+   "Giải thích từng phần của SAE: từ điển, bộ mã thưa, phạt L1, TopK.",
+   "Chấm một SAE bằng ba phép đo và nói được mỗi phép đo bỏ sót điều gì."
+  ],
+  "pre": "IN1 về hướng trong activation, LA2 về pseudoinverse, LA3 về PCA, CL1 về K-means.",
+  "next": "IN3 bật tắt từng hướng để xem mô hình có đổi hành vi; IN4 so mô hình trước và sau post-training.",
+  "lab": "in_sae.py",
+  "summary": [
+   "Khi feature thưa, mô hình có thể xếp nhiều feature hơn số chiều và chỉ chịu một ít nhiễu chéo.",
+   "SAE học một từ điển nhiều hướng hơn số chiều, không bắt vuông góc, và chỉ cho vài hướng bật mỗi lần.",
+   "L1 làm co cả những hệ số lớn; TopK đặt thẳng số feature được bật và không co.",
+   "Sai số dựng lại phải đọc kèm độ thưa, phần loss giữ được và việc feature có đọc hiểu được không.",
+   "Danh sách feature đổi theo cỡ từ điển và dữ liệu, nên mỗi feature là một giả thuyết cần thử."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao ba khái niệm nhét vừa hai con số, và vì sao mẹo này hỏng khi cả ba cùng xuất hiện.",
+   "Đặt bốn feature ở 0, 90, 180, 270 độ. Tính nhiễu chéo giữa mọi cặp, rồi đọc lại bằng ReLU khi bật feature 1 và 2, và khi bật feature 1 và 3. Cặp nào mất thông tin?",
+   "Bạn nhận một SAE có sai số dựng lại 5%, trung bình 200 feature bật mỗi token. Viết ba câu hỏi bạn sẽ hỏi người gửi trước khi tin một feature tên là \"nói dối\", và một phép thử có thể bác bỏ cái tên ấy."
+  ],
+  "refs": [
+   ["Elhage et al. · Toy Models of Superposition", "https://arxiv.org/abs/2209.10652"],
+   ["Cunningham et al. · Sparse Autoencoders Find Highly Interpretable Features in Language Models", "https://arxiv.org/abs/2309.08600"],
+   ["Bricken et al. · Towards Monosemanticity: Decomposing Language Models With Dictionary Learning", "https://transformer-circuits.pub/2023/monosemantic-features"],
+   ["Gao et al. · Scaling and evaluating sparse autoencoders", "https://arxiv.org/abs/2406.04093"],
+   ["Leask et al. · Sparse Autoencoders Do Not Find Canonical Units of Analysis", "https://arxiv.org/abs/2502.04878"]
+  ],
+  "quiz": [
+   ["Ba feature lệch nhau 120 độ, tích vô hướng giữa hai hướng là −0,5. Chỉ bật feature 1 với độ lớn 2. Đọc thô (chưa qua ReLU) feature 2 ra bao nhiêu?",
+    ["0", "−0,5", "−1", "1"],
+    2, "Độ lớn 2 nhân với −0,5 ra −1. ReLU sẽ đưa số này về 0, nên khi chỉ một feature bật thì nhiễu được dọn sạch."],
+   ["Hai feature trong cùng một lớp gần như lúc nào cũng bật cùng nhau. Đặt chúng ở hai hướng lệch 120 độ thì sao?",
+    ["Lần nào cũng nhiễu, nên xếp chồng mất lời", "Vẫn ổn, vì ReLU luôn xóa được nhiễu âm giữa chúng", "Vẫn ổn, vì mô hình chỉ cần thưa tính trung bình", "Sẽ thành feature chết, vì hai hướng triệt tiêu nhau"],
+    0, "Xếp chồng dựa vào việc các feature hiếm khi gặp nhau. Bật cả hai thì mỗi cái đọc ra chỉ còn một nửa, đúng như ví dụ 0,5; 0,5 trong bài."],
+   ["Với một hệ số, SAE phạt L1 tối thiểu (a − f)² + λf. Cho a = 0,9 và λ = 0,6. Hệ số f ra bao nhiêu?",
+    ["0,3", "0,9", "0,54", "0,6"],
+    3, "f = a − λ/2 = 0,9 − 0,3 = 0,6. Lấy 0,9 − 0,6 = 0,3 là quên hệ số 2 khi đạo hàm bình phương."],
+   ["SAE A có sai số dựng lại 2% với trung bình 300 feature bật. SAE B có sai số 6% với 20 feature bật. So sánh nào đúng?",
+    ["A tốt hơn, vì sai số nhỏ hơn ba lần", "Chưa nói được, vì hai bên có độ thưa khác nhau", "B tốt hơn, vì ít feature bật hơn thì luôn dễ đọc hơn", "Hai bên ngang nhau, vì 2 × 300 lớn hơn 6 × 20"],
+    1, "Cho bật nhiều feature thì dựng lại dễ hơn. Phải so ở cùng độ thưa hoặc cùng sai số, rồi xem thêm phần loss giữ được."],
+   ["Loss gốc là 2,0. Xóa trắng lớp ấy thì loss là 7,0. Thay bằng bản dựng lại thì loss là 3,0. Phần loss giữ được là bao nhiêu?",
+    ["80%", "67%", "43%", "20%"],
+    0, "(7 − 3)/(7 − 2) = 4/5. Con số 20% là phần bị mất, còn 67% là lấy 2,0/3,0, không so với mức xóa trắng."],
+   ["Tăng từ điển từ 3 lên 4 hướng, bạn thấy một hướng mới nằm đúng giữa hai hướng cũ. Cách hiểu nào nên thử trước?",
+    ["Mô hình vừa học được thêm một khái niệm", "Hướng mới là feature chết nên bỏ đi được", "Nó có thể là tổ hợp của hai feature đôi khi cùng bật", "Từ điển cũ sai hoàn toàn nên phải học lại từ đầu với dữ liệu mới"],
+    2, "Mô hình không hề đổi, chỉ có từ điển đổi. Trong lab, hướng 29 độ là tổng của feature 90 và 330 độ, xuất hiện vì mỗi activation chỉ được dùng một hướng."]
+  ],
+  "conceptlab": {
+   "model": "kmeans",
+   "lens": "K-means là từ điển thưa nhất có thể: mỗi điểm chỉ được dùng một tâm, hệ số luôn bằng 1. Dời hai tâm ban đầu rồi hỏi: nếu được phép ghép cả hai tâm với hệ số tùy ý, sai số sẽ ra sao?"
+  }
+ }
+}

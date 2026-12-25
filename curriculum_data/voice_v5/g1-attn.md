@@ -55,7 +55,9 @@ Khi sinh văn bản, token ở vị trí $i$ chỉ được nhìn các vị trí
 
 ## F6.1 | Trước attention: nhét cả câu vào một vector
 
-Trước 2014, máy dịch bằng mạng nơ-ron gồm hai nửa: một RNN đọc hết câu nguồn rồi nén nó vào **một vector duy nhất**, một RNN khác nhìn vector ấy mà viết ra câu dịch. Hãy hình dung bạn phải đọc một đoạn văn dài, gấp sách lại, rồi dịch từ trí nhớ. Câu ngắn thì được, câu dài thì rơi rụng. Bahdanau, Cho và Bengio (2014) cho mô hình *mở sách ra*: ở mỗi bước dịch, nó được nhìn lại mọi vị trí của câu nguồn và tự quyết định nên chú ý chỗ nào. Đó là attention. Tới 2017, Vaswani và cộng sự đi thêm một bước trong bài "Attention Is All You Need": bỏ hẳn RNN, dựng cả mô hình bằng attention và MLP. Kiến trúc ấy tên là Transformer.
+Trước 2014, máy dịch bằng mạng nơ-ron gồm hai nửa: một RNN đọc hết câu nguồn rồi nén nó vào **một vector duy nhất**, một RNN khác nhìn vector ấy mà viết ra câu dịch. Hãy hình dung bạn phải đọc một đoạn văn dài, gấp sách lại, rồi dịch từ trí nhớ. Câu ngắn thì được, câu dài thì rơi rụng. Bahdanau, Cho và Bengio (2014) cho mô hình *mở sách ra*: ở mỗi bước dịch, nó được nhìn lại mọi vị trí của câu nguồn và tự quyết định nên chú ý chỗ nào. Cơ chế ấy được gọi là attention.
+
+Tới 2017, Vaswani và cộng sự đi thêm một bước trong bài "Attention Is All You Need": bỏ hẳn RNN, dựng cả mô hình bằng attention và MLP. Kiến trúc ấy tên là Transformer.
 
 [[8 anim]]
 % scene=attn id=anim-g1-attn-1
@@ -83,6 +85,8 @@ Key thứ nhất và thứ ba thắng, còn key thứ hai dù điểm bằng $0$
 
 ## F6.4 | Vì sao phải chia cho $\sqrt{d_k}$?
 
+Ở bước 1 vừa rồi ta chia điểm cho $\sqrt2$ mà chưa giải thích. Với hai chiều thì chia hay không cũng chẳng khác mấy. Với hàng trăm chiều, tích vô hướng là tổng của hàng trăm số hạng, và tổng ấy dao động mạnh tới mức nào thì tính được.
+
 [[17 mathdeep]]
 % công thức (giữ nguyên): q\cdot k=\sum_{i=1}^{d_k}q_ik_i,\quad q_i,k_i\stackrel{\text{iid}}{\sim}(0,1)\;\Rightarrow\;\operatorname{Var}(q\cdot k)=\sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i)=d_k\;\Rightarrow\;\operatorname{Var}\!\Big(\dfrac{q\cdot k}{\sqrt{d_k}}\Big)=1
 .name Tích vô hướng dao động mạnh cỡ nào?
@@ -94,6 +98,10 @@ Key thứ nhất và thứ ba thắng, còn key thứ hai dù điểm bằng $0$
 .intuition Khi một trọng số gần bằng $1$ và các trọng số khác gần $0$, softmax nằm ở vùng phẳng: nhích điểm một chút không đổi được gì, nên gradient rất nhỏ và mô hình khó sửa sai. Giữ điểm ở cỡ vừa phải lúc mới bắt đầu giúp nó tránh vùng ấy. Trong quá trình học, điểm vẫn có thể lớn lên. AT1 và TF2 bàn kỹ hơn.
 .origin Lập luận này có trong chính bài báo Transformer (Vaswani và cộng sự, 2017). Một số mô hình sau này còn chuẩn hóa cả $q$ lẫn $k$, gọi là QK-norm, để giữ điểm số ổn định khi huấn luyện ở quy mô rất lớn.
 [[/]]
+
+:::slow "Vùng phẳng" của softmax là gì?
+Lấy hai key có điểm $1$ và $0$. Softmax cho $0{,}73$ và $0{,}27$. Hạ điểm đầu xuống $0$, trọng số của nó tụt còn $0{,}5$: nhích điểm là thấy ngay. Giờ lấy điểm $10$ và $0$, trọng số đầu là $0{,}99995$. Hạ xuống $9$, nó vẫn là $0{,}99988$. Cũng một cú nhích dài $1$ mà gần như không có gì đổi, nên gradient đi qua đó gần như bằng $0$. Chia cho $\sqrt{d_k}$ là để lúc mới học ta đứng ở chỗ thứ nhất.
+:::
 
 [[18 code]]
 .title Kiểm tra ví dụ tay, rồi bỏ phép chia để xem softmax bão hòa
@@ -146,11 +154,17 @@ Nhóm bài AT đi sâu hơn nữa: [AT1](lesson:at-operator) về hệ số chia
 
 Hai cách trông giống nhau, nhưng thử số là thấy khác. Lấy hai điểm $0$ và $\ln3$, hai value là $2$ và $10$. Không che, softmax cho $1/4$ và $3/4$, đầu ra là $2\cdot\tfrac14+10\cdot\tfrac34=8$. Che key thứ hai **trước** softmax: key thứ nhất nhận trọn trọng số $1$, đầu ra là $2$. Còn nếu tính softmax xong mới nhân trọng số thứ hai với $0$, trọng số còn lại vẫn là $1/4$ và đầu ra tụt xuống $0{,}5$, nhỏ hơn mọi value được phép nhìn. Lỗi nằm ở mẫu số: nó vẫn còn đếm một key đã bị cấm. Vì vậy trước khi so hai bản cài đặt có padding hay cache, hãy liệt kê ra từng query được nhìn những key nào.
 
-Một key ảnh hưởng tới đầu ra bằng hai lối: qua điểm số và qua value. Giữ các value cố định, đạo hàm của đầu ra $o$ theo điểm $z_j$ là $w_j(v_j-o)$. Đọc công thức này kỹ một chút: nếu mọi value đều bằng $2$ thì $v_j-o=0$, bạn đổi điểm số thế nào đầu ra cũng y nguyên, dù bản đồ attention thay đổi hẳn. Đây lại là một lý do để thận trọng với những hình vẽ ở F6.7. [TF2](lesson:tf-attention-backward) suy đạo hàm đầy đủ, còn [KV1](lesson:kv-lifecycle) đưa phép thử tính nhân quả sang lúc sinh chữ.
+Một key ảnh hưởng tới đầu ra bằng hai lối: qua điểm số và qua value. Giữ các value cố định, đạo hàm của đầu ra $o$ theo điểm $z_j$ là $w_j(v_j-o)$. Tăng điểm của key $j$ thì đầu ra dịch về phía $v_j$, và dịch nhiều hay ít tùy $v_j$ cách mức trung bình hiện tại $o$ bao xa. Nếu mọi value đều bằng $2$ thì $v_j-o=0$, bạn đổi điểm số thế nào đầu ra cũng y nguyên, dù bản đồ attention thay đổi hẳn. Đây lại là một lý do để thận trọng với những hình vẽ ở F6.7. [TF2](lesson:tf-attention-backward) suy đạo hàm đầy đủ, còn [KV1](lesson:kv-lifecycle) đưa phép thử tính nhân quả sang lúc sinh chữ.
+
+:::far Trừ đi trung bình: một công thức gặp ở nhiều nơi
+Thay value bằng phần thưởng, thay trọng số attention bằng xác suất chọn hành động của một policy softmax. Đầu ra $o$ thành phần thưởng trung bình, và $w_j(v_j-o)$ thành "xác suất nhân với phần hơn mức trung bình", tức advantage ở R2. GRPO cũng so mỗi câu trả lời với trung bình của nhóm. Lý do chung nằm ở softmax: tổng trọng số luôn bằng $1$, nên chỉ phần chênh so với trung bình mới có tác dụng.
+:::
 
 ## F6.11 | Đầu ra bị kẹp giữa các value, nhưng chỉ tới một chỗ
 
-Lấy trung bình có trọng số không âm, tổng bằng $1$, thì kết quả không thể vượt ra ngoài các số đem trộn. Với hai value $2$ và $10$, đầu ra của head phải nằm trong $[2,10]$. Đây là một phép kiểm nhanh rất tiện, nhưng nó chỉ đúng *trước* dropout và phép chiếu đầu ra. Phép chiếu nhân với $-2$ sẽ đưa kết quả vào $[-20,-4]$. Dropout xóa vài trọng số rồi phóng to phần còn lại, nên tổng của hàng có thể khác $1$. Với vector, "nằm giữa" nghĩa là nằm trong bao lồi của các value. Từ góc nhìn này bạn cũng thấy lại hai điều: hai value giống hệt nhau thì chia trọng số cho chúng kiểu gì cũng ra một kết quả, còn một key có trọng số nhỏ mà value rất dài vẫn có thể kéo đầu ra đi xa. Muốn đo ảnh hưởng thật của một token, hãy nói rõ bạn thay đổi cái gì (điểm, value hay đầu vào) và giữ nguyên những gì.
+Lấy trung bình có trọng số không âm, tổng bằng $1$, thì kết quả không thể vượt ra ngoài các số đem trộn. Với hai value $2$ và $10$, đầu ra của head phải nằm trong $[2,10]$. Đây là một phép kiểm nhanh rất tiện, nhưng nó chỉ đúng *trước* dropout và phép chiếu đầu ra. Phép chiếu nhân với $-2$ sẽ đưa kết quả vào $[-20,-4]$. Dropout xóa vài trọng số rồi phóng to phần còn lại, nên tổng của hàng có thể khác $1$.
+
+Với vector, "nằm giữa" nghĩa là nằm trong bao lồi của các value: vùng nhỏ nhất, không lõm chỗ nào, chứa hết chúng. Từ góc nhìn này bạn cũng thấy lại hai điều: hai value giống hệt nhau thì chia trọng số cho chúng kiểu gì cũng ra một kết quả, còn một key có trọng số nhỏ mà value rất dài vẫn có thể kéo đầu ra đi xa. Muốn đo ảnh hưởng thật của một token, hãy nói rõ bạn thay đổi cái gì (điểm, value hay đầu vào) và giữ nguyên những gì.
 
 ## F6.12 | Khi không còn key nào để nhìn
 

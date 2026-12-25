@@ -18,15 +18,15 @@ Teacher nào cũng mang theo thói quen từ trước khi được huấn luyệ
 - Phân biệt ba thứ: logit của teacher, độ dịch do RL tạo ra, và việc gắn độ dịch ấy vào điểm xuất phát của student.
 - Hiểu vì sao gộp nhiều teacher trên cùng một đoạn văn khác với giao mỗi câu cho một teacher.
 - So công bằng hai cách học khi teacher và cách giao việc được giữ nguyên.
-.pre MR2, MR4 và chương 6.
-.next MR8 đến MR10.
+.pre MR2 về KL tại từng token, MR4 về độ dịch của teacher như một dấu hiệu tin cậy, chương 6 về nhiều teacher cùng gốc.
+.next MR7 khi hai bên không chung tokenizer nên hết trừ được logit, MR8 về giữ kỹ năng cũ, MR9 và MR10 về cách đánh giá và dựng một nghiên cứu.
 [[/]]
 
 ## MR6.1 | Teacher mang theo cả hành lý cũ
 
 Trong cách làm quen thuộc của MOPD, student được kéo về phân phối cuối cùng của teacher. Cứ nghĩ tới một đầu bếp giỏi vừa học thêm món mới. Nếu bạn chép toàn bộ thực đơn của anh ấy, bạn được món mới, kèm theo thói quen nêm mặn anh có từ hồi còn học việc. Teacher cũng vậy: nó được RL từ một mô hình gốc (base), nên đích cuối chứa cả những sở thích có từ trước RL.
 
-$\Delta$-MOPD thử một lối khác. Lấy logit của teacher trừ logit của mô hình gốc, được *phần đã thay đổi*, rồi cộng phần ấy vào logit của student lúc khởi đầu, đã được đóng băng. Student giữ nền của mình và chỉ nhận thêm hướng dịch chuyển.
+$\Delta$-MOPD thử một lối khác. Lấy logit của teacher trừ logit của mô hình gốc, được *phần đã thay đổi*, rồi cộng phần ấy vào logit của student lúc khởi đầu, đã được đóng băng. Student giữ nền của mình và chỉ nhận thêm hướng dịch chuyển. TrustMOPD ở MR4 cũng đo một độ dịch như vậy, nhưng nó đi vào trọng số của từng teacher. Còn ở đây nó nằm ngay trong đích.
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): z_{\Delta,k}(v\mid h)=z_{S_0}(v\mid h)+\left[z_{T_k}(v\mid h)-z_{B_k}(v\mid h)\right],\quad q_{\Delta,k}=\operatorname{softmax}(z_{\Delta,k})
@@ -78,13 +78,23 @@ Có những thói quen thừa hưởng hoàn toàn vô hại. Khi các miền đ
 
 Ta làm lại ví dụ của đoạn mã bằng bút. Logit của mô hình gốc là $(2,0,0)$, của teacher là $(2,1,0)$, của student ban đầu là $(0,0,0)$. Học theo đích cuối thì student nhắm tới $\operatorname{softmax}(2,1,0)\approx(0{,}665;0{,}245;0{,}090)$. Còn độ dịch là $(2,1,0)-(2,0,0)=(0,1,0)$. Cộng vào student được $(0,1,0)$, qua softmax thành $(0{,}212;0{,}576;0{,}212)$. RL chỉ đụng tới token thứ hai, và đích này cũng chỉ nâng token thứ hai. Việc thích token đầu là của mô hình gốc nên đã bị trừ đi. Các số này tính từ softmax trên ví dụ tự đặt, chưa phải số đo trên mô hình thật.
 
-Có một cách viết khác giúp thấy rõ hơn. Nếu các mô hình dùng chung bộ token và cùng nhiệt độ, thì
+Có một cách viết khác giúp thấy rõ hơn. Logit của một mô hình chỉ hơn log-xác suất của nó một hằng số, chung cho mọi token. Vậy $z_T(v)-z_B(v)$ bằng $\log p_T(v)-\log p_B(v)$ cộng một hằng số, tức là log của tỉ số $p_T(v)/p_B(v)$. Softmax lấy mũ nên biến tổng các log thành tích. Nếu các mô hình dùng chung bộ token và cùng nhiệt độ, ta được
 
 $$q_\Delta(v)\;\propto\;p_{S_0}(v)\cdot\frac{p_T(v)}{p_B(v)}$$
 
-Trừ logit tương ứng với **chia xác suất**, rồi chuẩn hóa lại. Các hằng số của từng softmax đều bị hấp thụ vào bước chuẩn hóa cuối. Vậy ta không hề lấy hai phân phối trừ nhau, việc có thể ra số âm. Ta hỏi teacher thích token này gấp mấy lần mô hình gốc, rồi nhân tỉ số đó vào student. Cũng từ đây thấy một chỗ nguy hiểm: khi $p_B(v)$ cực nhỏ, tỉ số có thể vọt lên rất lớn. Nhiệt độ, mức cắt và cách hiệu chuẩn vì thế ảnh hưởng thật tới kết quả.
+Trừ logit tương ứng với **chia xác suất**, rồi chuẩn hóa lại; các hằng số kia bị hấp thụ hết vào bước chuẩn hóa. Vậy ta không hề lấy hai phân phối trừ nhau, việc có thể ra số âm. Ta hỏi teacher thích token này gấp mấy lần mô hình gốc, rồi nhân tỉ số đó vào student.
 
-Tới đây dễ nảy ra suy nghĩ: độ dịch chính là "tri thức mà RL thêm vào". Hãy cẩn thận. Nó chứa **mọi thứ** đã đổi giữa hai mô hình: kiến thức, văn phong, độ dài, cả mánh lách reward và nhiễu tối ưu. Giả sử mô hình gốc đã biết làm toán, còn RL chỉ dạy nó nói ngắn lại. Khi ấy độ dịch chuyển sang student là sự ngắn gọn, chẳng có kỹ năng toán nào. Muốn gọi đó là chuyển giao năng lực, bạn phải thấy điểm làm bài thay đổi, không chỉ thấy logit thay đổi.
+:::slow Student đang ghét token mà teacher vừa học thích
+Mô hình gốc cho hai token $(0{,}5;0{,}5)$. Sau RL, teacher cho $(0{,}8;0{,}2)$, tức nhân token đầu với $1{,}6$ và token sau với $0{,}4$. Student ban đầu là $(0{,}1;0{,}9)$. Nhân vào được $0{,}16$ và $0{,}36$, chia cho tổng $0{,}52$ còn khoảng $(0{,}31;0{,}69)$. Token đầu tăng gấp ba, nhưng student vẫn nghiêng về token sau. Học theo đích cuối thì nó bị kéo thẳng tới $0{,}8$.
+:::
+
+Cũng từ đây thấy một chỗ nguy hiểm: khi $p_B(v)$ cực nhỏ, tỉ số có thể vọt lên rất lớn. Nhiệt độ, mức cắt và cách hiệu chuẩn vì thế ảnh hưởng thật tới kết quả.
+
+:::far Teacher để lại một reward ngầm
+Viết $f=\log(p_T/p_B)$ thì đích thành $p_{S_0}\,e^{f}$ rồi chuẩn hóa, đúng phép nghiêng theo hàm mũ ở [IT6](lesson:it-variational). Còn [DP1](lesson:dpo-objective) đọc log-tỉ số giữa policy và mô hình tham chiếu như một reward ngầm, cho cả câu trả lời. Vậy có thể hiểu học theo độ dịch là đọc reward ngầm của teacher ở từng token, rồi đem nghiêng student. Guidance ở [DF7](lesson:df-guidance) cũng lấy một hiệu như thế, và còn nhân nó lên quá 1. Nhân độ dịch lên như vậy thì được gì, mất gì?
+:::
+
+Tới đây rất dễ nghĩ rằng độ dịch chính là "tri thức mà RL thêm vào". Thật ra nó chứa **mọi thứ** đã đổi giữa hai mô hình: kiến thức, văn phong, độ dài, cả mánh lách reward và nhiễu tối ưu. Giả sử mô hình gốc đã biết làm toán, còn RL chỉ dạy nó nói ngắn lại. Khi ấy độ dịch chuyển sang student là sự ngắn gọn, chẳng có kỹ năng toán nào. Muốn gọi đó là chuyển giao năng lực, bạn phải thấy điểm làm bài thay đổi, còn chỉ thấy logit thay đổi thì chưa đủ.
 
 Cách tổ chức ở MR6.2 giờ mới lộ rõ vai trò. Khi mọi teacher cùng chấm một đoạn, ta cộng nhiều độ dịch vào một đích, nên phải quyết định co giãn ra sao theo số teacher và độ mạnh của từng độ dịch. Khi mỗi câu chỉ giao một teacher, student học các đích khác nhau ở những vùng dữ liệu khác nhau. Học lần lượt thì giai đoạn sau có thể kéo ngược giai đoạn trước, còn học xen kẽ thì các tín hiệu luân phiên nhau. Bởi vậy một kết quả "giảm ảnh hưởng của thứ tự" khi học lần lượt chưa cho ta biết điều gì về học xen kẽ.
 
@@ -94,17 +104,17 @@ Một phép kiểm tra tối thiểu cần bốn nhánh: đích cuối, độ d�
 
 ## MR6.4 | Độ dịch lớn có nghĩa là học được nhiều?
 
-Bắt đầu với hai token, và một teacher có logit cao hơn mô hình gốc đúng $7$ ở cả hai. Độ dịch là $(7;7)$, nhìn rất to. Nhưng cộng cùng một hằng số vào mọi logit thì softmax không đổi, nên đích trùng khít với student ban đầu. Ngược lại, độ dịch $(+1;-1)$ trông nhỏ mà làm tỉ lệ cược của token đầu tăng gấp $\exp(2)$ lần. Cái đáng nhìn là chênh lệch *giữa các token*, còn mức cao chung thì vô nghĩa.
+Đã coi độ dịch là bài học, ta dễ đọc luôn độ lớn của nó thành lượng kiến thức. Thử với hai token, và một teacher có logit cao hơn mô hình gốc đúng $7$ ở cả hai. Độ dịch là $(7;7)$, nhìn rất to. Nhưng cộng cùng một hằng số vào mọi logit thì softmax không đổi, nên đích trùng khít với student ban đầu. Ngược lại, độ dịch $(+1;-1)$ trông nhỏ mà làm tỉ lệ cược của token đầu tăng gấp $\exp(2)$ lần. Cái đáng nhìn là chênh lệch *giữa các token*, còn mức cao chung thì vô nghĩa.
 
 Kể cả khi tỉ lệ cược tăng mạnh, ta mới chỉ biết đích được dựng ra sao. Token ấy vẫn có thể là token sai, hoặc teacher đã nhìn một ngữ cảnh khác student. Để kiểm tra được, hãy ghi lại mô hình gốc của từng teacher, bản student khởi đầu đã đóng băng, nhiệt độ, và cách căn khớp các token. [OD3](lesson:od-query-design) giúp bạn kiểm tra xem những gì teacher trả về có đủ để dựng đích mình muốn hay không.
 
 ## MR6.5 | Khi mọi teacher cùng xuất phát từ một chỗ
 
-Giả sử nhiều teacher chung một điểm tham chiếu $z_0$. Trên một đoạn văn cố định, teacher thứ $k$ có $q_k=\operatorname{softmax}(z_0+d_k)$, với $d_k$ là độ dịch của nó. Lấy trung bình nhân có trọng số $w_k$, tổng bằng $1$, trên cùng tập token, ta được một kết quả gọn:
+MR6.3 để ngỏ một chuyện: khi mọi teacher cùng chấm một đoạn, các độ dịch cộng lại thành cái gì? Giả sử các teacher chung một điểm tham chiếu $z_0$. Trên một đoạn văn cố định, teacher thứ $k$ có $q_k=\operatorname{softmax}(z_0+d_k)$, với $d_k$ là độ dịch của nó. Lấy trung bình nhân có trọng số $w_k$, tổng bằng $1$, trên cùng tập token, ta được một kết quả gọn:
 
 $$\operatorname{normalize}\Big(\prod_k q_k^{\,w_k}\Big)=\operatorname{softmax}\Big(z_0+\sum_k w_k d_k\Big)$$
 
-Vì sao? Lấy log của tích thì được tổng có trọng số các log-xác suất. Phần $z_0$ cộng lại vẫn là $z_0$ do các trọng số cộng bằng 1, còn hằng số chuẩn hóa của từng teacher giống nhau ở mọi token nên tự triệt tiêu. Vậy gộp độ dịch và lấy trung bình nhân là một, **trong đúng tình huống này**. Đừng suy ra rằng mọi cách học theo độ dịch đều tương đương với lấy trung bình các đích cuối trong cả vòng huấn luyện.
+Muốn thấy vì sao, hãy lấy log của tích: ta được tổng có trọng số các log-xác suất. Phần $z_0$ cộng lại vẫn là $z_0$ do các trọng số cộng bằng 1, còn hằng số chuẩn hóa của từng teacher giống nhau ở mọi token nên tự triệt tiêu. Vậy gộp độ dịch và lấy trung bình nhân là một, **trong đúng tình huống này**. Trung bình nhân cũng là đích mà tổng các reverse KL kéo student về, như MR4.8 đã viết ra. Đừng suy ra rằng mọi cách học theo độ dịch đều tương đương với lấy trung bình các đích cuối trong cả vòng huấn luyện.
 
 Nếu các teacher có tham chiếu khác nhau, hoặc trọng số cũng được học, bạn phải viết lại cả đích lẫn đường đi của gradient. Và như MR6.4 đã thấy, $d_k$ to hay nhỏ không cho biết nó hữu ích hay đúng đắn. Muốn biết teacher có bù được cho nhau không, dùng kết quả từng bài như ở [MI2](lesson:mi-teacher-complementarity). Muốn biết student có ghép được các kỹ năng lại không, xem [MI3](lesson:mi-conditioning-composition).
 

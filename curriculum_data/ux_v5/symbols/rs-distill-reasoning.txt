@@ -1,0 +1,6 @@
+$a,\ b$ :: Hai số của quy tắc ẩn: lấy $x$ nhân $a$, cộng $b$, giữ chữ số cuối :: RS4.2
+$0{,}98^{12}\times0{,}8^6$ :: Mười hai bước nhỏ, trong đó sáu bước nằm ngoài sức nhớ nên bị nhân thêm $0{,}8$ :: RS4.3
+$s$ :: Xác suất student viết đúng ngay lần đầu, ở vòng hiện tại :: RS4.5
+$r$ :: Tỉ lệ câu đúng được bộ chấm nhận, giống ở RS3; đừng lẫn với reward :: RS4.5
+$f$ :: Tỉ lệ câu sai bị nhận nhầm :: RS4.5
+$s'$ :: Xác suất đúng ngay lần đầu ở vòng sau, khi học khớp hoàn toàn những câu được nhận :: RS4.5

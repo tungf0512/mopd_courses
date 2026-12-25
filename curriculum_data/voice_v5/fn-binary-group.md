@@ -18,7 +18,7 @@ Mô hình gian lận, bạn tăng mức phạt lên gấp mười. Advantage kh�
 - Tính advantage cho một nhóm tám câu có $n$ câu đúng.
 - Chứng minh rằng trừ đi một hằng số không làm đổi gradient kỳ vọng.
 - Nhận ra khi nào hình phạt mất hết tác dụng, và phải sửa ở đâu.
-.pre PG2 về baseline, bài 2 về GRPO.
+.pre Bài 2 về cách GRPO lấy trung bình nhóm làm mốc, F3 về lý do trừ mốc không làm lệch gradient, PG3 về độ lệch chuẩn của nhóm.
 .next FN2 theo dõi từng đề một theo thời gian.
 [[/]]
 
@@ -28,7 +28,7 @@ Bạn cho mô hình viết tám câu trả lời cho cùng một đề. Hai câu
 
 Ta tính thử. Trung bình là $2/8=0{,}25$. Độ lệch chuẩn là $\sqrt{0{,}25\times0{,}75}\approx0{,}433$. Vậy mỗi câu đúng nhận $(1-0{,}25)/0{,}433\approx+1{,}73$, mỗi câu sai nhận $(0-0{,}25)/0{,}433\approx-0{,}58$.
 
-Giờ cộng riêng từng phe. Lực kéo lên là $2\times1{,}73=3{,}46$. Lực đẩy xuống là $6\times0{,}58$, cũng bằng $3{,}46$. Không phải trùng hợp: đã trừ trung bình thì tổng advantage trong nhóm luôn bằng 0. Nghĩa là với phần thưởng đúng/sai, GRPO luôn dùng một nửa sức để khen và một nửa để chê. Bài viết dài của [iykshani](https://x.com/iykshani/status/2132494929977065958) đặt ra một câu hỏi rất hay từ đây: nếu chỉ giữ lại một nửa thì sao?
+Giờ cộng riêng từng phe. Lực kéo lên là $2\times1{,}73=3{,}46$. Lực đẩy xuống là $6\times0{,}58$, cũng bằng $3{,}46$ nếu không làm tròn giữa chừng. Lần nào cũng vậy, vì đã trừ trung bình thì tổng advantage trong nhóm luôn bằng 0. Nghĩa là với phần thưởng đúng/sai, GRPO luôn dùng một nửa sức để khen và một nửa để chê. Bài viết dài của [iykshani](https://x.com/iykshani/status/2132494929977065958) đặt ra một câu hỏi rất hay từ đây: nếu chỉ giữ lại một nửa thì sao?
 
 [[4 anim]]
 % scene=grouprew id=anim-fn-binary-group-1
@@ -39,14 +39,22 @@ Giờ cộng riêng từng phe. Lực kéo lên là $2\times1{,}73=3{,}46$. Lự
 
 Ta đặt tên cho ba cách chấm. "Chỉ khen": câu đúng được 1, câu sai được 0, không trừ gì cả. "Chỉ chê": câu đúng được 0, câu sai bị $-1$. Cách thứ ba là trừ trung bình như ở trên.
 
-Trực giác bảo rằng khen và chê phải dạy ra hai mô hình khác nhau. Nhưng hãy để ý: "chỉ chê" chính là "chỉ khen" trừ đi 1, và cách thứ ba cũng chỉ là trừ một con số khác. Vậy câu hỏi rút lại thành: trừ một hằng số $b$ khỏi phần thưởng thì gradient trung bình có đổi không?
+Trực giác bảo rằng khen và chê phải dạy ra hai mô hình khác nhau. Nhưng hãy để ý: "chỉ chê" chính là "chỉ khen" trừ đi 1, và cách thứ ba cũng chỉ là trừ một con số khác. Vậy câu hỏi rút lại thành: trừ một hằng số $b$ khỏi phần thưởng thì gradient trung bình có đổi không? Đây đúng là câu hỏi về baseline mà [F3](lesson:g1-grad) đã trả lời.
 
 [[7 formula]]
 % công thức (giữ nguyên): \mathbb E_{y\sim\pi}\big[(R(y)-b)\,\nabla\log\pi(y)\big]=\mathbb E_{y\sim\pi}\big[R(y)\,\nabla\log\pi(y)\big]\quad\text{với mọi hằng số } b
 .cap Trừ bao nhiêu cũng được, gradient trung bình vẫn thế, miễn là các câu trả lời lấy từ chính policy $\pi$.
 [[/]]
 
-Không đổi. Lý do là $\nabla\log\pi(y)$ có trung bình bằng 0 dưới chính $\pi$, nên phần nhân với $b$ biến mất. Vì vậy nếu lấy mẫu đúng từ policy hiện tại, **cả ba cách có cùng gradient kỳ vọng**. Lab tính chính xác trên một bài toán tám đáp án: gradient kéo câu đúng lên bằng $0{,}1411$, dù chấm kiểu nào.
+Gradient trung bình không đổi. Lý do là $\nabla\log\pi(y)$, hướng làm câu $y$ dễ xuất hiện hơn, có trung bình bằng 0 dưới chính $\pi$, nên phần nhân với $b$ biến mất.
+
+:::slow Vì sao trung bình ấy bằng 0?
+Lấy một đề chỉ có hai đáp án, mô hình chọn câu đúng với xác suất $0{,}25$, điều khiển bằng một tham số duy nhất. Gặp câu đúng, hướng đẩy là $1-0{,}25=+0{,}75$. Gặp câu sai, hướng đẩy là $-0{,}25$.
+
+Trung bình là $0{,}25\times0{,}75-0{,}75\times0{,}25=0$. Câu hiếm có cú đẩy mạnh, câu hay gặp có cú đẩy nhẹ, và hai bên vừa đủ bù nhau. Thưởng thêm 100 điểm cho mọi câu thì cả hai cú đẩy cùng phóng to, trung bình vẫn là 0.
+:::
+
+Vì vậy nếu lấy mẫu đúng từ policy hiện tại, **cả ba cách có cùng gradient kỳ vọng**. Lab tính chính xác trên một bài toán tám đáp án: gradient kéo câu đúng lên bằng $0{,}1411$, dù chấm kiểu nào.
 
 Chỗ khác nhau là phương sai, tức một mẫu riêng lẻ lệch khỏi trung bình ấy nhiều hay ít. Chỉ khen cho $0{,}120$. Chỉ chê cho $0{,}641$. Chấm $+\tfrac12$ và $-\tfrac12$ cho $0{,}178$. Trừ trung bình cho $0{,}094$, thấp nhất.
 
@@ -54,7 +62,7 @@ Vì sao chỉ chê lại nhiễu đến vậy? Ở đây xác suất đúng ch�
 
 ## FN1.3 | Lý thuyết nói giống nhau, thực nghiệm nói khác
 
-Vậy ngoài đời thì sao? Có hai thí nghiệm, và chúng cho hai câu trả lời trái ngược.
+Nếu chỉ tính trung bình thì chọn cách chấm nào cũng được. Nhưng hai thí nghiệm trên mô hình thật lại thấy khác biệt lớn, và chúng còn trái ngược nhau.
 
 Trên một mô hình toán 7 tỉ tham số, bài [The Surprising Effectiveness of Negative Reinforcement](https://arxiv.org/abs/2506.01347) thấy "chỉ chê" cải thiện pass@k trên toàn dải tới $k=256$. (Pass@k là xác suất có ít nhất một câu đúng khi thử $k$ lần.) "Chỉ khen" thì tăng pass@1 nhưng giảm pass@k ở $k$ lớn, vì các câu trả lời kém đa dạng đi.
 
@@ -72,17 +80,23 @@ Các ý này hợp với cả hai kết quả, nhưng hiện mới là giả thu
 
 Đến đây ta trở lại với hình phạt mất tích ở đầu bài. Khi cả tám câu cùng điểm, trừ trung bình xong ai cũng bằng 0. Với một đề có xác suất đúng $p$, chuyện này xảy ra với xác suất $p^8+(1-p)^8$.
 
-Thử một cái bẫy. Đề có kèm một đáp án gợi ý, và gợi ý đúng 80% số lần. Mô hình học được cách chép cho nhanh. Bạn không thích, nên phạt $-3$ mỗi khi chép sai. Nếu 92% số câu là chép, thì 51% số nhóm chỉ có đúng một loại hành vi. Nếu 97% là chép, con số lên 78%. Trong một nhóm mà ai cũng chép và gợi ý lại sai, cả tám câu cùng nhận $-3$. Trung bình là $-3$, trừ đi còn 0. Hình phạt có trong log phần thưởng, nhưng không tới được mô hình.
+Thử một cái bẫy. Đề có kèm một đáp án gợi ý, và gợi ý đúng 80% số lần. Mô hình học được cách chép cho nhanh. Bạn không thích, nên phạt $-3$ mỗi khi chép sai. Nếu 92% số câu là chép, thì 51% số nhóm chỉ có đúng một loại hành vi. Nếu 97% là chép, con số lên 78%. Trong một nhóm mà ai cũng chép và gợi ý lại sai, cả tám câu cùng nhận $-3$. Trung bình là $-3$, trừ đi còn 0. Hình phạt có trong log phần thưởng, nhưng không tới được mô hình. Đây chính là những nhóm "không có tín hiệu" mà [U18](lesson:u-searchrl) đếm được 15 trên 64 ngay ở lần cập nhật đầu tiên.
 
-Vậy phạt nặng hơn thì sao? Lab lấy một nhóm có bảy câu chép và một câu làm thật. Phạt $-3$ thì advantage là $-0{,}38$ và $+2{,}65$. Phạt $-30$ thì vẫn là $-0{,}38$ và $+2{,}65$. Khi nhóm chỉ có hai mức điểm, khoảng cách giữa hai mức lớn gấp mười thì độ lệch chuẩn cũng lớn gấp mười, chia nhau ra là hết.
+Còn nếu nhóm không đồng nhất thì phạt nặng hơn có ích không? Lab lấy một nhóm có bảy câu chép và một câu làm thật. Phạt $-3$ thì advantage là $-0{,}38$ và $+2{,}65$. Phạt $-30$ thì vẫn là $-0{,}38$ và $+2{,}65$. Khi nhóm chỉ có hai mức điểm, khoảng cách giữa hai mức lớn gấp mười thì độ lệch chuẩn cũng lớn gấp mười, chia nhau ra là hết.
 
 Dù vậy đừng vội kết luận độ lớn vô dụng. Tác giả bài viết thấy mức phạt 30 vẫn thoát bẫy ở cả ba seed, có lẽ vì nó kịp tác động trước khi cả nhóm trở nên giống hệt nhau. Chỉ là cái cần gạt này không hoạt động theo cách ta tưởng.
+
+:::far Dr. GRPO thì nghe thấy mức phạt
+[Dr. GRPO](lesson:u-drgrpo) bỏ phép chia cho độ lệch chuẩn. Giả sử câu làm thật được 0 điểm, bảy câu chép bị $-3$. Chỉ trừ trung bình thì advantage là $+2{,}625$ và $-0{,}375$. Phạt $-30$ thì cả hai lớn gấp mười. Độ lớn đã tới được mô hình, và bạn phải tự lo cho bước học khỏi quá đà.
+
+Nhưng nhóm mà cả tám câu cùng chép và cùng bị phạt vẫn cho toàn số 0, vì phép trừ còn đó. Hai chỗ mất tín hiệu này có hai nguyên nhân khác nhau.
+:::
 
 ## FN1.5 | Vậy sửa bằng gì?
 
 Advantage đo sự khác nhau trong nhóm, nên muốn hình phạt có tác dụng thì phải tạo ra khác biệt **trong nhóm**. Tác giả thử một cách rất thẳng: buộc ít nhất một câu mỗi nhóm không được thấy gợi ý. Tỉ lệ chép cuối cùng giảm từ khoảng 62% còn 14%. Thí nghiệm này nhỏ, nhưng cơ chế thì rõ ràng: có một câu làm thật đứng cạnh, những câu chép mới có cái để bị so.
 
-Bạn có thể tạo khác biệt bằng cách khác. Chọn đề ở độ khó vừa phải, xem [AG10](lesson:ag-difficulty-dials). Dùng nhóm lớn hơn, xem [GR1](lesson:gr-group-design). Hoặc thay trung bình nhóm bằng một baseline học được, để cả nhóm cùng tệ thì vẫn bị coi là tệ.
+Bạn có thể tạo khác biệt bằng cách khác. Chọn đề ở độ khó vừa phải, xem [AG10](lesson:ag-difficulty-dials). Dùng nhóm lớn hơn, xem [GR1](lesson:gr-group-design). Hoặc thay trung bình nhóm bằng một baseline học được, tức critic của [U8](lesson:u-value). Critic nhớ rằng đề này thường làm được bao nhiêu điểm, nên cả nhóm cùng tệ thì vẫn bị coi là tệ.
 
 ## FN1.6 | Bốn thứ nên vẽ từ ngày đầu
 

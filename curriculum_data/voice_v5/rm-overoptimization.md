@@ -19,15 +19,15 @@ Một reward model chỉ chấm sai 1% câu trả lời. Bạn cho nó chọn c�
 - Phân biệt ba thứ: đoán đúng cặp, có câu đúng trong $N$ câu, và câu được chọn có tốt không.
 - Chứng minh câu được chọn kém câu tốt nhất không quá $2\delta$ khi mọi sai số chấm đều dưới $\delta$.
 - Nêu được giới hạn của KL, của ensemble, của điểm thận trọng, và của việc chỉnh đi chỉnh lại trên cùng một tập test.
-.pre B6 và RM3; R14 về phân phối dùng để đánh giá. HF5 và HF7 sẽ bàn cách chọn câu và cách đánh giá.
+.pre B6 về reward hacking; RM3 về ensemble và chỗ mọi mô hình cùng sai; R14 về phân phối dùng để đánh giá. HF5 và HF7 sẽ bàn cách chọn câu và cách đánh giá.
 .next RM5 về nhiều tiêu chí và ràng buộc; VR6 về đánh giá trong bài tổng kết.
 [[/]]
 
 ## RM4.1 | Đoán giỏi và chọn giỏi là hai việc
 
-[B6](lesson:b-reward) đã kể chuyện mô hình lách luật để ăn điểm. [HF5](lesson:hf-selection) đã phân biệt best-of-N, tức sinh nhiều câu rồi giữ câu điểm cao nhất, với việc huấn luyện policy. Bây giờ ta dựng một thế giới nhỏ, tính được bằng tay, để thấy một lỗi hiếm biến thành chuyện thường ngày ra sao.
+[B6](lesson:b-reward) đã kể chuyện mô hình lách luật để ăn điểm. Cách dùng reward model đơn giản nhất cũng đủ gây ra chuyện ấy, chưa cần huấn luyện gì: sinh nhiều câu rồi giữ câu điểm cao nhất, gọi là best-of-N. [HF5](lesson:hf-selection) sẽ đặt nó cạnh các cách khác. Ở đây ta dựng một thế giới nhỏ, tính được bằng tay, để thấy một lỗi hiếm biến thành chuyện thường ngày ra sao.
 
-Trong thế giới đó, mỗi câu trả lời $y$ có giá trị thật $u(y)$ và điểm do reward model chấm $\hat r(y)$. Best-of-N lấy $N$ câu sinh độc lập từ bộ sinh $q$ rồi chọn câu có $\hat r$ lớn nhất. Bộ sinh không hề thay đổi, nhưng phân phối của câu **được chọn** đã khác phân phối của câu được sinh. Kiểm tra trên các cặp lấy từ $q$ là hỏi "có đoán giỏi trên câu bình thường không". Còn câu hỏi bạn cần là "câu nó chọn ra có tốt không". Khi huấn luyện bằng RL, bản thân bộ sinh cũng dịch chuyển, nên khoảng cách giữa hai câu hỏi càng rộng.
+Trong thế giới đó, mỗi câu trả lời $y$ có giá trị thật $u(y)$ và điểm do reward model chấm $\hat r(y)$. Best-of-N lấy $N$ câu sinh độc lập từ bộ sinh $q$ rồi chọn câu có $\hat r$ lớn nhất. Bộ sinh không hề thay đổi, nhưng phân phối của câu **được chọn** đã khác phân phối của câu được sinh. Kiểm tra trên các cặp lấy từ $q$ là hỏi "có đoán giỏi trên câu bình thường không". Còn câu hỏi bạn cần là "câu nó chọn ra có tốt không". Khi huấn luyện bằng RL, bản thân bộ sinh cũng dịch về phía điểm cao, nên khoảng cách giữa hai câu hỏi càng rộng.
 
 [[4 anim]]
 % scene=goodhart id=anim-rm-overoptimization-1
@@ -41,16 +41,18 @@ Trong thế giới đó, mỗi câu trả lời $y$ có giá trị thật $u(y)$
 
 ## RM4.2 | Lỗi 1% trở thành lựa chọn 63%
 
-Bộ sinh $q$ có hai loại câu. Câu tốt $A$ xuất hiện với xác suất $0{,}99$, giá trị thật $u(A)=1$ và được chấm đúng $\hat r(A)=1$. Câu lách luật $B$ xuất hiện với xác suất $0{,}01$, giá trị thật $u(B)=0$ nhưng lại được chấm $\hat r(B)=2$. Nhìn trên trung bình, reward model này rất ổn: sai số bình phương chỉ là $0{,}99\cdot0^2+0{,}01\cdot2^2=0{,}04$. Nhưng để ý xem khi chọn thì sao: chỉ cần **một** câu $B$ lọt vào nhóm, nó thắng.
+Bộ sinh $q$ có hai loại câu. Câu tốt $A$ xuất hiện với xác suất $0{,}99$, giá trị thật $u(A)=1$ và được chấm đúng $\hat r(A)=1$. Câu lách luật $B$ xuất hiện với xác suất $0{,}01$, giá trị thật $u(B)=0$ nhưng lại được chấm $\hat r(B)=2$. Nhìn trên trung bình, reward model này rất ổn: sai số bình phương trung bình (MSE) chỉ là $0{,}99\cdot0^2+0{,}01\cdot2^2=0{,}04$. Lúc chọn thì khác hẳn: chỉ cần **một** câu $B$ lọt vào nhóm, nó thắng.
 
-Xác suất không gặp $B$ trong một lần sinh là $0{,}99$. Các lần sinh độc lập nên trong $N$ lần là $0{,}99^N$. Đó cũng là giá trị thật trung bình của câu được chọn, vì chỉ khi cả nhóm toàn $A$ ta mới được $1$. Điểm chấm trung bình của câu được chọn thì bằng $2-0{,}99^N$, càng lúc càng gần $2$.
+Xác suất không gặp $B$ trong một lần sinh là $0{,}99$. Các lần sinh độc lập nên trong $N$ lần là $0{,}99^N$. Đó cũng là giá trị thật trung bình của câu được chọn, vì chỉ khi cả nhóm toàn $A$ ta mới được $1$. Điểm chấm trung bình thì gồm hai phần: được chấm $1$ với xác suất $0{,}99^N$, được chấm $2$ với xác suất còn lại. Cộng lại, $0{,}99^N+2(1-0{,}99^N)=2-0{,}99^N$, càng lúc càng gần $2$.
 
 [[9 formula]]
 % công thức (giữ nguyên): \Pr(B\text{ được chọn})=1-(1-\varepsilon)^N,\qquad \mathbb E[u(y_{\rm selected})]=(1-\varepsilon)^N\quad(\varepsilon=0{,}01)
 .cap Gặp ít nhất một câu lỗi là đủ để chọn sai. Giá trị thật trung bình của câu được chọn chính là xác suất cả nhóm đều sạch.
 [[/]]
 
-Thay số vào. Với $N=1$, giá trị thật là $0{,}99$ và điểm chấm là $1{,}01$. Với $N=2$, là $0{,}9801$ và $1{,}0199$. Với $N=100$, giá trị thật chỉ còn khoảng $0{,}3660$, trong khi điểm chấm lên khoảng $1{,}6340$. Vậy câu trả lời cho câu hỏi đầu bài là khoảng 63% số lần. Nếu bạn chỉ vẽ biểu đồ điểm reward, bạn sẽ thấy một đường đi lên rất đẹp. Đây là phép tính trên một thế giới tự đặt, dựng ra để thấy cơ chế. Reward model nào chấm $B$ thấp như nó đáng nhận thì tăng $N$ lại có lợi. Điều cần nhớ là sai số **trung bình** nhỏ chưa kiểm soát được sai số ở phần điểm cao nhất, mà việc chọn lại chỉ nhìn vào phần đó. Hiện tượng này gọi là lời nguyền của người thắng (winner's curse), và nó xảy ra mà không cần mô hình cố tình đánh lừa ai.
+Thay số vào. Với $N=1$, giá trị thật là $0{,}99$ và điểm chấm là $1{,}01$. Với $N=2$, là $0{,}9801$ và $1{,}0199$. Với $N=100$, giá trị thật chỉ còn khoảng $0{,}3660$, trong khi điểm chấm lên khoảng $1{,}6340$. Vậy câu trả lời cho câu hỏi đầu bài là khoảng 63% số lần. Nếu bạn chỉ vẽ biểu đồ điểm reward, bạn sẽ thấy một đường đi lên rất đẹp. Phép tính này giống hệt chuyện thử 20 benchmark ở [M2](lesson:math-ineq): mỗi lần rủi ro 5% thì nhỏ, gộp 20 lần lại thì khả năng báo nhầm ít nhất một lần lên tới 64%.
+
+Đây là một thế giới tự đặt, dựng ra để thấy cơ chế. Reward model nào chấm $B$ thấp như nó đáng nhận thì tăng $N$ lại có lợi. Điều cần nhớ là sai số **trung bình** nhỏ chưa kiểm soát được sai số ở phần điểm cao nhất, mà việc chọn lại chỉ nhìn vào phần đó. Hiện tượng này gọi là lời nguyền của người thắng (winner's curse), và nó xảy ra mà không cần mô hình cố tình đánh lừa ai.
 
 ## RM4.3 | Muốn yên tâm thì cần bảo đảm mạnh cỡ nào?
 
@@ -61,11 +63,19 @@ Nếu trung bình nhỏ chưa đủ, thì cái gì đủ? Giả sử ta có mộ
 .cap Mỗi ngoặc vuông là một lần chấm lệch, tối đa $\delta$. Cộng lại, câu được chọn thua câu tốt nhất nhiều nhất $2\delta$.
 [[/]]
 
-Bảo đảm này gọn và đúng, nhưng hãy để ý giá của nó. Nó đòi sai số nhỏ ở **từng** câu, trong khi MSE hay độ chính xác trên tập validation chỉ nói về trung bình. Trong ví dụ trên, MSE là $0{,}04$ mà câu $B$ bị chấm lệch tới $2$. Nó cũng chỉ so trong nhóm câu đã có: nếu bộ sinh chưa hề tạo ra lời giải đúng thì chọn khéo tới đâu cũng vô ích. Còn công thức $1-(1-\varepsilon)^N$ thì dựa vào việc các câu sinh độc lập từ cùng một $q$. Beam search, hay một cách tìm kiếm tự điều chỉnh theo điểm, cần được tính lại từ đầu.
+:::slow Vì sao là hai lần $\delta$?
+Cho $\delta=0{,}2$ và hai câu. Câu tốt nhất có giá trị thật $1$, bị chấm hụt còn $0{,}8$. Câu kia có giá trị thật $0{,}65$, được chấm dư thành $0{,}85$. Cả hai lần chấm đều lệch đúng mức cho phép, vậy mà câu sau thắng và ta mất $1-0{,}65=0{,}35$. Muốn mất nhiều hơn nữa thì hạ câu sau xuống gần $0{,}6$. Thấp hơn $0{,}6$ thì có chấm dư $0{,}2$ nó cũng không đuổi kịp $0{,}8$, nên thiệt hại không vượt quá $0{,}4=2\delta$.
+:::
+
+Bảo đảm này đúng, nhưng điều kiện của nó rất khó đạt. Nó đòi sai số nhỏ ở **từng** câu, trong khi MSE hay độ chính xác trên tập validation chỉ nói về trung bình. Trong ví dụ trên, MSE là $0{,}04$ mà câu $B$ bị chấm lệch tới $2$.
+
+Nó cũng chỉ so trong nhóm câu đã có: nếu bộ sinh chưa hề tạo ra lời giải đúng thì chọn khéo tới đâu cũng vô ích. Còn công thức $1-(1-\varepsilon)^N$ thì dựa vào việc các câu sinh độc lập từ cùng một $q$. Beam search, hay một cách tìm kiếm tự điều chỉnh theo điểm, cần được tính lại từ đầu.
 
 ## RM4.4 | Thử sức ở đúng mức bạn sẽ dùng
 
-Rút ra cách làm: đừng chỉ kiểm tra reward model trên các cặp, hãy kiểm tra nó khi bị ép mạnh như lúc dùng thật. Chọn trước vài giá trị $N$. Khi so hai reward model, cho chúng chọn trên cùng một bộ câu đã sinh. Rồi nhờ người, bộ kiểm tra tự động, hay một mô hình chấm **độc lập** đánh giá các câu được chọn. Nên báo cáo hai con số cạnh nhau. Thứ nhất là pass@N: trong $N$ câu có câu nào đúng không, con số này nói về bộ sinh. Thứ hai là tỉ lệ đúng của câu được chọn, nói về reward model. Pass@N cao mà câu được chọn hay sai thì chỗ nghẽn nằm ở khâu chọn. Trộn hai số thành một "điểm suy luận" sẽ giấu mất điều đó.
+Chặn trên mọi câu thì đẹp nhưng ta không đo được sai số ở mọi câu. Cái đo được là kết quả của phép chọn, ở đúng mức ép như lúc dùng thật. Chọn trước vài giá trị $N$. Khi so hai reward model, cho chúng chọn trên cùng một bộ câu đã sinh. Rồi nhờ người, bộ kiểm tra tự động, hay một mô hình chấm **độc lập** đánh giá các câu được chọn.
+
+Nên báo cáo hai con số cạnh nhau. Thứ nhất là pass@N: trong $N$ câu có câu nào đúng không, con số này nói về bộ sinh. Thứ hai là tỉ lệ đúng của câu được chọn, nói về reward model. Pass@N cao mà câu được chọn hay sai thì chỗ nghẽn nằm ở khâu chọn. Trộn hai số thành một "điểm suy luận" sẽ giấu mất điều đó.
 
 Với RL, hãy làm việc này dọc theo các checkpoint. Giữ nguyên bộ prompt và cách sinh, đo chất lượng, kỹ năng cũ và độ an toàn bằng thước đo khác reward đang tối ưu, kèm số token, $N$, số lần chấm và chi phí gán nhãn. Nếu bạn chọn checkpoint hay chọn $N$ dựa vào tập test, tập test đã tham gia huấn luyện theo cách của nó, và bạn cần một tập cuối khác. Tách độ chính xác trên cặp theo độ dài, nguồn sinh, vùng điểm cao hay các định dạng dễ lách cũng đáng làm, nhưng không thay được phép thử trọn quy trình.
 
@@ -75,13 +85,15 @@ Với RL, hãy làm việc này dọc theo các checkpoint. Giữ nguyên bộ p
 
 ## RM4.5 | KL, ensemble và điểm thận trọng có cứu được không?
 
-Có ba cách chữa hay được nhắc tới. Phạt KL khiến việc đi xa mô hình tham chiếu trở nên tốn kém, nhưng nó không đặt trần cho lỗi. Lấy trung bình nhiều reward model thì giảm được lỗi khi các mô hình sai theo những kiểu khác nhau, còn điểm mù chung vẫn lọt. Cách thứ ba là chấm thận trọng, lấy trung bình trừ $\lambda$ lần độ lệch chuẩn, để câu nào gây bất đồng thì bị hạ điểm. Nghe hợp lý, miễn là các mô hình đã chung mốc, chung thang và độ bất định của chúng đáng tin.
+Đo được chỗ hỏng rồi thì chữa. Có ba cách hay được nhắc tới. Phạt KL khiến việc đi xa mô hình tham chiếu trở nên tốn kém, nhưng nó không đặt trần cho lỗi. Lấy trung bình nhiều reward model thì giảm được lỗi khi các mô hình sai theo những kiểu khác nhau, còn điểm mù chung vẫn lọt.
 
-Giờ thử phá cách thứ ba. Cho mọi mô hình trong ensemble đều chấm $B=2$, $A=1$. Độ lệch chuẩn bằng 0, nên với mọi $\lambda$, điểm thận trọng vẫn chọn $B$. Vì thế đây chỉ là một mẹo thận trọng, chưa phải cận dưới chắc chắn của giá trị thật. Cách tấn công thẳng vào vấn đề là nhờ người chấm lại những câu điểm cao mà hỏng rồi cập nhật reward model. Khi đó hãy ghi phiên bản reward model đã chấm từng câu, và giữ một bộ kiểm tra độc lập nằm ngoài vòng sửa lỗi.
+Cách thứ ba là chấm thận trọng, lấy trung bình trừ $\lambda$ lần độ lệch chuẩn, để câu nào gây bất đồng thì bị hạ điểm. Đây là UCB ở [R5](lesson:rl-bandits) lật dấu: ở đó ta cộng thêm phần chưa chắc để khuyến khích đi thử, ở đây ta trừ đi vì không muốn bị nó lừa. Nghe hợp lý, miễn là các mô hình đã chung mốc, chung thang và độ bất định của chúng đáng tin.
+
+Giờ thử phá cách này. Cho mọi mô hình trong ensemble đều chấm $B=2$, $A=1$, tức là chúng cùng sai một kiểu, đúng điểm mù mà phép tách entropy ở RM3 không nhìn thấy. Độ lệch chuẩn bằng 0, nên với mọi $\lambda$, điểm thận trọng vẫn chọn $B$. Nó là một mẹo thận trọng, chưa phải cận dưới chắc chắn của giá trị thật. Cách tấn công thẳng vào vấn đề là nhờ người chấm lại những câu điểm cao mà hỏng rồi cập nhật reward model. Khi đó hãy ghi phiên bản reward model đã chấm từng câu, và giữ một bộ kiểm tra độc lập nằm ngoài vòng sửa lỗi.
 
 ## RM4.6 | Người ta đã đo hiện tượng này ra sao?
 
-Muốn đo khoảng cách giữa điểm và giá trị thật thì phải biết giá trị thật, mà điều này rất đắt nếu dùng người. Gao và cộng sự đi đường vòng: lấy một reward model làm "chuẩn vàng", dùng nó sinh nhãn để huấn luyện các reward model thay thế, rồi xem chuẩn vàng tăng giảm thế nào khi ta tối ưu theo mô hình thay thế, bằng cả RL lẫn best-of-N. Chuẩn vàng ở đây là công cụ của thí nghiệm, chưa phải ý kiến con người. Cách đo ấy rất đáng học, còn các đường cong khớp được thì thuộc về thiết lập của họ.
+Muốn đo khoảng cách giữa điểm và giá trị thật thì phải biết giá trị thật, mà điều này rất đắt nếu dùng người. Gao và cộng sự, bạn đã gặp ở B6, đi đường vòng: lấy một reward model làm "chuẩn vàng", dùng nó sinh nhãn để huấn luyện các reward model thay thế, rồi xem chuẩn vàng tăng giảm thế nào khi ta tối ưu theo mô hình thay thế, bằng cả RL lẫn best-of-N. Chuẩn vàng ở đây là công cụ của thí nghiệm, chưa phải ý kiến con người. Bạn mượn được cách đo ấy cho dự án của mình; còn các đường cong khớp được thì thuộc về thiết lập của họ.
 
 Trước khi giao cho reward model quyền chọn, hãy viết ra kế hoạch thử sức: dùng cho loại prompt nào, bộ sinh phiên bản nào, $N$ tối đa bao nhiêu, bằng điểm thì xử lý sao, ai chấm độc lập, đo thêm những gì, và khi nào phải dừng. Một reward model tốt ở $N=1$ chưa được chứng nhận cho $N=100$. Lab bên dưới cho bạn thấy điều đó bằng vài dòng tính.
 
@@ -109,6 +121,10 @@ Trước khi giao cho reward model quyền chọn, hãy viết ra kế hoạch t
 Hiện tượng này không chỉ có ở best-of-N. Bạn so hai teacher có trình độ thật đều là 50 điểm. Phép đo có nhiễu, mỗi lần cho ra 40 hoặc 60 với khả năng như nhau. Lấy điểm cao hơn trong hai người: chỉ khi cả hai cùng ra 40 (xác suất $1/4$) ta mới nhận 40, còn lại đều là 60. Trung bình là $\frac14\times40+\frac34\times60=55$. Bạn báo cáo "teacher tốt nhất đạt 55", cao hơn trình độ thật của cả hai. Chọn teacher vẫn có ích, chỉ là con số dùng để **chọn** thì không nên dùng luôn để **báo cáo**. Chọn teacher, hạt giống ngẫu nhiên hay checkpoint trên tập test cuối cũng mắc đúng lỗi ấy, và cần một lần đo xác nhận độc lập.
 
 [CS2](lesson:cs-benchmark-evidence) tính ví dụ này kỹ hơn và chỉ rõ phải so với ai. Khi reward model chấm kết quả được dùng để huấn luyện hoặc để chọn trong $N$ câu, hãy đánh giá bằng một tiêu chí độc lập để xem mô hình có lách luật không. Cộng thêm một số hạng điều chỉnh vào reward không tự xóa được lỗi của teacher hay của reward model.
+
+:::far Q-learning mắc cùng căn bệnh
+[R9](lesson:rl-dqn) có hai hành động giá trị thật đều bằng 0, mỗi ước lượng lệch $+1$ hoặc $-1$, và số lớn hơn có trung bình $0{,}5$. Thay 0 bằng 50 và 1 bằng 10, bạn được lại đúng hai teacher ở trên: $50+0{,}5\times10=55$. Double DQN chữa bằng cách để một mạng chọn, mạng khác chấm. Lời khuyên "đừng báo cáo bằng chính con số đã dùng để chọn" là cùng một cách chữa, chỉ khác là người chấm thứ hai của bạn là một tập đánh giá mới.
+:::
 
 [[32 quiz]]
 .qs

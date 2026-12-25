@@ -1,0 +1,3 @@
+mg-task-vectors | mg1valley | Dừng ở giữa đường rồi nhìn hai cột bên phải. Đổi mạng ở đầu kia và xem cột nào còn chạm vạch đáp án.
+mg-interference | mg2vote | Chỉ nhìn cột tô nền, ô 2. Số xanh dương mờ đi ở bước bầu dấu là phần việc 1 bị gạt ra.
+mg-merge-or-distill | mg3lines | Hai cột sai số cho biết từng việc còn cách đường của nó bao xa. Thử xuất phát từ bản TIES: việc A lùi lại trước khi cả hai cùng tới đích.

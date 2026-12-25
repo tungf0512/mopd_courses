@@ -19,7 +19,7 @@ Một nhóm bốn câu trả lời toàn sai chẳng dạy được gì, nên ta
 - Xếp bốn thay đổi của DAPO theo chỗ chúng tác động, thay vì học thuộc như một công thức bắt buộc.
 - Tính hai cách lấy trung bình loss, và xử lý có chủ đích các câu bị cắt cùng mặt nạ.
 - Lập bảng theo dõi và quy tắc dừng khi phải sinh lại quá nhiều hoặc bộ chấm gặp lỗi.
-.pre VR4, TM1 về độ lệch giữa lúc sinh và lúc học. A1 và A2 sẽ bàn về độ khó và cách chọn đề, U3 về hai engine.
+.pre VR4 về mốc lấy từ trong nhóm, TM1 về độ lệch giữa lúc sinh và lúc học. A1 và A2 sẽ bàn về độ khó và cách chọn đề, U3 về hai engine.
 .next VR6 về đánh giá độc lập; FW3 đọc một bản cài đặt cụ thể.
 [[/]]
 
@@ -31,7 +31,7 @@ Hai nhóm cùng khoe "đạt kết quả sau 500 bước". Nhóm thứ nhất si
 
 Mỗi khâu cũng cần một điều kiện mà bạn kiểm tra được từ log. Nhóm có đủ $G$ câu của cùng một đề, do cùng một policy sinh? Phần thưởng có ghi phiên bản bộ chấm? ERROR có bị lẫn vào FAIL? Mặt nạ có đúng, và log-xác suất cũ có gắn đúng token?
 
-Khi huấn luyện bất đồng bộ, câu trả lời trong một nhóm có thể đến từ vài phiên bản mô hình. Lúc ấy chúng không còn là các mẫu độc lập từ cùng một policy, và bạn phải nói rõ đã xử lý ra sao. Ghi một cờ `async` là chưa đủ. Hãy ghi phiên bản checkpoint và thời điểm sinh để tính được dữ liệu cũ bao nhiêu.
+Khi huấn luyện bất đồng bộ, câu trả lời trong một nhóm có thể đến từ vài phiên bản mô hình, như câu dài được viết qua ba vòng ở [KC3](lesson:kc-partial-rollouts). Lúc ấy chúng không còn là các mẫu độc lập từ cùng một policy, và bạn phải nói rõ đã xử lý ra sao. Ghi một cờ `async` là chưa đủ. Hãy ghi phiên bản checkpoint và thời điểm sinh để tính được dữ liệu cũ bao nhiêu.
 
 [[4 anim]]
 % scene=curriculum id=anim-vr-systems-1
@@ -45,7 +45,7 @@ Khi huấn luyện bất đồng bộ, câu trả lời trong một nhóm có th
 
 ## VR5.2 | Bỏ những nhóm không dạy được gì
 
-Trong GRPO, nhóm toàn đúng hoặc toàn sai cho advantage bằng 0. Dynamic sampling bỏ các nhóm ấy và chỉ giữ nhóm có **cả đúng lẫn sai**. Vậy một nhóm có bao nhiêu cơ hội được giữ?
+VR4 đã cho thấy: trong GRPO, nhóm toàn đúng hoặc toàn sai cho advantage bằng 0, vì câu nào cũng bằng đúng trung bình nhóm. Dynamic sampling bỏ các nhóm ấy và chỉ giữ nhóm có **cả đúng lẫn sai**. Vậy một nhóm có bao nhiêu cơ hội được giữ?
 
 Giả sử mỗi câu trả lời cho đề này đúng với xác suất $p$, các câu độc lập. Nhóm $G$ câu toàn đúng với xác suất $p^G$, toàn sai với xác suất $(1-p)^G$. Phần còn lại chính là thứ ta cần:
 
@@ -58,28 +58,28 @@ Với $G=4$: đề vừa sức, $p=0{,}5$, cho $q=0{,}875$. Đề khó, $p=0{,}1
 
 Từ đây có hai hệ quả. Một là bộ đề mà mô hình học đã đổi: đề $x$ giờ xuất hiện với tần suất tỉ lệ với $D(x)\,q(p_x)$, nghiêng về các đề có độ khó vừa phải. Bạn tưởng mình đang làm một tối ưu kỹ thuật, thật ra đã đặt ra một giáo trình.
 
-Hai là chi phí. Với một đề cố định, để có một nhóm được giữ, trung bình phải sinh $1/q$ nhóm. Ở $p=0{,}1$ con số ấy khoảng $2{,}91$ nhóm. Khi trộn nhiều đề, đừng lấy trung bình của các $1/q$ một cách máy móc. Chi phí thật phụ thuộc tỉ lệ được giữ chung và quy tắc sinh lại, như ta sẽ thấy ở mục 8.
+Hai là chi phí. Với một đề cố định, để có một nhóm được giữ, trung bình phải sinh $1/q$ nhóm. Đây là thời gian chờ geometric ở [M1](lesson:math-dist): mỗi lượt thành công với xác suất $q$ thì trung bình phải thử $1/q$ lượt. Ở $p=0{,}1$ con số ấy khoảng $2{,}91$ nhóm. Khi trộn nhiều đề, đừng lấy trung bình của các $1/q$ một cách máy móc. Chi phí thật phụ thuộc tỉ lệ được giữ chung và quy tắc sinh lại, như ta sẽ thấy ở mục 8.
 
 ## VR5.3 | Đọc DAPO bằng bốn câu hỏi
 
-DAPO nổi tiếng với bốn thay đổi. Dễ nhất là chép cả bốn. Có ích hơn là hỏi mỗi thay đổi chạm vào đâu.
+Bỏ nhóm đồng điểm là một trong bốn thay đổi làm nên tên tuổi của DAPO. Chép cả bốn thì dễ, nhưng hỏi mỗi thay đổi chạm vào đâu sẽ có ích hơn, vì chúng không nằm cùng một chỗ.
 
-- **Nới ngưỡng clip phía trên** đổi loss thay thế: ngưỡng trên và ngưỡng dưới giờ khác nhau, nên token được thưởng có thể đi xa hơn. Điều này chưa bảo đảm entropy sẽ tăng ở mọi nhiệm vụ.
+- **Nới ngưỡng clip phía trên** đổi loss thay thế. Khoảng cắt tỉ số ở VR4.6 giờ có ngưỡng trên và ngưỡng dưới khác nhau, nên token được thưởng có thể đi xa hơn. Điều này chưa bảo đảm entropy sẽ tăng ở mọi nhiệm vụ.
 - **Dynamic sampling** đổi dữ liệu đi vào cập nhật và chi phí để lấy đủ batch, như vừa tính.
 - **Lấy trung bình loss theo token** đổi trọng số giữa câu dài và câu ngắn.
 - **Xử lý riêng câu quá dài** đổi phần thưởng, cụ thể là cách giới hạn độ dài tác động lên điểm.
 
-Vậy có một thay đổi ở loss, một ở dữ liệu, một ở trọng số và một ở phần thưởng. Khi điểm tăng sau khi bật cả bốn, bạn chưa biết cái nào có công. Muốn biết thì giữ ba cái còn lại, tắt từng cái, và đo bằng một bộ đánh giá độc lập.
+Vậy có một thay đổi ở loss, một ở dữ liệu, một ở trọng số và một ở phần thưởng. Khi điểm tăng sau khi bật cả bốn, bạn chưa biết cái nào có công. Muốn biết thì giữ ba cái còn lại, tắt từng cái, và đo bằng một bộ đánh giá độc lập. [CS1](lesson:cs-ablation-design) còn nhắc rằng hai thay đổi có thể chỉ có ích khi đi cùng nhau, nên tắt từng cái chưa kể hết câu chuyện.
 
 Bốn thay đổi ấy đã được thử trong thiết lập của báo cáo, chứ RLVR không đòi phải có chúng. Nếu muốn làm lại đúng như họ, hãy đọc cấu hình và mã nguồn ở đúng phiên bản. Trên mạng có nhiều biến thể cùng mang tên DAPO, và trộn hệ số của bản này với bản kia thì được một thứ chưa ai thử.
 
 ## VR5.4 | Mỗi câu một phiếu, hay mỗi token một phiếu?
 
-Hãy tính loss của hai câu trả lời. Câu A có hai token, mỗi token loss 2. Câu B có sáu token, mỗi token loss 1.
+Thay đổi thứ ba của DAPO đáng tính tay một lần, vì nó nấp sau một phép chia. Có hai câu trả lời. Câu A có hai token, mỗi token loss 2. Câu B có sáu token, mỗi token loss 1.
 
 Cách thứ nhất, mỗi câu một phiếu: trung bình của A là 2, của B là 1, lấy trung bình hai câu được $(2+1)/2=1{,}5$. Cách thứ hai, mỗi token một phiếu: tổng loss là $2\times2+6\times1=10$, chia cho 8 token được $1{,}25$.
 
-Không cách nào sai. Chúng trả lời hai câu hỏi khác nhau. Khi mỗi token một phiếu, câu B dài gấp ba nên có tiếng nói gấp ba. Bạn muốn câu dài nặng hơn hay không là một lựa chọn thiết kế, và nên được ghi ra trong báo cáo. Lấy trung bình theo token là lựa chọn của DAPO ở mục trước.
+Không cách nào sai, chúng trả lời hai câu hỏi khác nhau. [SF3](lesson:sft-packing) đã gặp đúng cặp này khi ghép các ví dụ SFT, và [KC3](lesson:kc-partial-rollouts) gặp lại khi một câu bị cắt đoạn: dữ liệu y nguyên, chỉ mẫu số đổi. Khi mỗi token một phiếu, câu B dài gấp ba nên có tiếng nói gấp ba. Bạn muốn câu dài nặng hơn hay không là một lựa chọn thiết kế, và nên được ghi ra trong báo cáo. Lấy trung bình theo token là lựa chọn của DAPO.
 
 Mẫu số cũng là chỗ hay có lỗi. Chỉ đếm những token mô hình tự sinh, bỏ prompt, padding và kết quả công cụ. Nếu một câu trả lời rỗng, mẫu số bằng 0. Đừng lặng lẽ thay nó bằng 1 cho khỏi lỗi, vì như thế bạn giấu mất một batch hỏng. Hãy báo lỗi, hoặc bỏ qua theo một quy tắc có ghi lại.
 
@@ -149,11 +149,15 @@ số nhóm được giữ, loại khó chỉ còn khoảng $28{,}2\%$. Kho đề
 
 Cách hai: mỗi đề có một suất, sinh lại **chính đề đó** cho tới khi được. Tỉ lệ 50/50 được giữ nguyên, nhưng mỗi suất của loại khó tốn trung bình khoảng $2{,}91$ nhóm, chưa kể các câu khó thường dài ngắn khác nhau.
 
-Không có cách nào miễn phí: bạn trả bằng sự thay đổi của bộ đề, hoặc trả bằng tiền sinh. Nếu đặt giới hạn số lần sinh lại, hãy báo bao nhiêu đề bị bỏ ở mỗi loại và còn thiếu bao nhiêu nhóm. Và đếm bốn thứ riêng nhau: token đã sinh, câu đã xong, câu mà bộ chấm chấm được, token thật sự vào loss. [GR1](lesson:gr-group-design) suy kỹ cơ chế giữ nhóm, còn [GR3](lesson:gr-update-audit) lần theo log qua các tầng cập nhật.
+Không có cách nào miễn phí: bạn trả bằng sự thay đổi của bộ đề, hoặc trả bằng tiền sinh. Nếu đặt giới hạn số lần sinh lại, hãy báo bao nhiêu đề bị bỏ ở mỗi loại và còn thiếu bao nhiêu nhóm. Hãy đếm bốn thứ riêng nhau: token đã sinh, câu đã xong, câu mà bộ chấm chấm được, token thật sự vào loss. [GR1](lesson:gr-group-design) suy kỹ cơ chế giữ nhóm, còn [GR3](lesson:gr-update-audit) lần theo log qua các tầng cập nhật.
+
+:::far Không lọc thì mô hình có học 50/50 không?
+Xét riêng số hạng phần thưởng. Không lọc, cứ 1.000 nhóm mỗi loại thì 875 nhóm vừa sức và khoảng 344 nhóm khó có gradient, phần còn lại góp 0. Tỉ lệ ấy cũng là 72/28. Vậy cách một chỉ bỏ những số 0 khỏi mẫu số, hướng cập nhật trung bình vẫn như khi không lọc. Cách hai mới đổi trọng số: mỗi loại được nhân thêm $1/q$ của nó, nên đề khó nặng lên. Nếu loss còn số hạng KL thì phải tính lại, vì KL có gradient ở cả nhóm đồng điểm.
+:::
 
 ## VR5.9 | Cùng số token sinh ra, khác số token được học
 
-Hai lần chạy cùng sinh một triệu token. Lần đầu giữ lại 80%, lần sau giữ 40%. Chúng có cùng ngân sách không? Cùng ngân sách sinh, nhưng lượng tín hiệu mà mô hình nhận được khác hẳn. Vì thế báo cáo nên có đủ: token đã sinh, token đã chấm, token được giữ, tổng trọng số hiệu chỉnh, và tỉ lệ giữ của từng miền.
+Hai lần chạy cùng sinh một triệu token. Lần đầu giữ lại 80%, lần sau giữ 40%. Chúng có cùng ngân sách không? Cùng ngân sách sinh, nhưng lượng tín hiệu mà mô hình nhận được khác hẳn. Vì thế báo cáo nên có đủ: token đã sinh, token đã chấm, token được giữ, tổng trọng số hiệu chỉnh off-policy, và tỉ lệ giữ của từng miền.
 
 Tỉ lệ giữ cao hơn cũng chưa có nghĩa là tốt hơn. Có thể bộ lọc chỉ đang giữ những đề dễ hơn, hoặc phân phối phần thưởng đã đổi.
 
@@ -163,7 +167,7 @@ Với hệ thống tạm dừng rồi chạy tiếp, một câu trả lời có 
 
 Còn một kiểu lọc mà không ai cố ý đặt ra. Một máy chuyên miền Nhanh, mỗi việc mất 1 giây. Một máy chuyên miền Chậm, mỗi việc mất 4 giây. Cả hai chạy liên tục. Sau 8 giây, bạn có 8 kết quả từ miền Nhanh và 2 từ miền Chậm.
 
-Nếu cứ có kết quả là đem học, mỗi kết quả tính như nhau, tỉ lệ sẽ là 80/20, dù bạn định trộn 50/50. Không dòng mã nào sai cả. Tốc độ hoàn thành đã tự quyết định dữ liệu. Đặt hạn mức cho từng miền, dùng bộ đệm hay hàng chờ chung sẽ cho những kết quả khác, nên hãy đếm trước rồi hãy chọn cách sửa. Trong cùng một miền cũng có chuyện này: bỏ những việc chạy quá lâu là bỏ bớt đề khó và câu dài.
+Nếu cứ có kết quả là đem học, mỗi kết quả tính như nhau, tỉ lệ sẽ là 80/20, dù bạn định trộn 50/50. Không dòng mã nào sai cả, chỉ là tốc độ hoàn thành đã tự quyết định dữ liệu. Đặt hạn mức cho từng miền, dùng bộ đệm hay hàng chờ chung sẽ cho những kết quả khác, nên hãy đếm trước rồi hãy chọn cách sửa. Trong cùng một miền cũng có chuyện này: bỏ những việc chạy quá lâu là bỏ bớt đề khó và câu dài.
 
 Hãy đếm riêng số việc đã gửi, đã xong, được nhận, được giữ và được dùng, kèm phiên bản policy. Một việc quá giờ vẫn đã tốn máy; loại nó khỏi mẫu số là bạn đang đo một đại lượng khác. [NE2](lesson:ne-scheduling) bàn về lịch chạy, độ cũ và sự chọn lọc này. [NE1](lesson:ne-efficiency) chỉ cách đo chi phí để đạt một mức chất lượng, vì máy bận suốt ngày chưa chắc mô hình đã học tốt.
 

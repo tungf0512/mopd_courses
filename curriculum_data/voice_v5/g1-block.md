@@ -20,8 +20,8 @@ Attention cho các token nói chuyện với nhau, nhưng một mình nó chưa 
 - Tính KV cache nặng bao nhiêu và hiểu vì sao người ta nghĩ ra GQA, MQA, MLA.
 - Đọc được cấu hình của một khối hiện đại, và biết RoPE giúp gì, chưa giúp gì khi kéo dài ngữ cảnh.
 - Kiểm tra xem cả khối có lộ tương lai không, và phân biệt con số tính ra với con số đo được.
-.pre F5 về residual và chuẩn hóa, F6 về attention.
-.next N5 tự xây một GPT; S1 đếm tham số và FLOP; S2 về KV cache; B5 và N3 về MoE thay cho MLP; P3 về FlashAttention.
+.pre F5 về residual và chuẩn hóa, F6 về attention, AT2 về các head dùng chung K/V.
+.next PE1 đến PE3 về vị trí; TF3 suy đạo hàm của khối; S1 đếm FLOP; S2 về KV cache; N5 tự xây một GPT; B5 thay MLP bằng MoE.
 [[/]]
 
 Bạn đã có attention từ F6: mỗi token hỏi các token khác và mang thông tin về. Một khối Transformer lấy bước đó rồi thêm một bước thứ hai, **MLP**, để từng token tự xử lý những gì vừa thu được. Cả hai bước đều được bọc bởi một đường **residual** và một phép **chuẩn hóa**.
@@ -32,12 +32,12 @@ Bạn đã có attention từ F6: mỗi token hỏi các token khác và mang th
 
 Đường **residual** thì đơn giản tới bất ngờ: lấy đầu ra của mỗi bước *cộng* vào đầu vào của nó. Nhờ phép cộng ấy, gradient luôn có một lối đi thẳng qua khối, bên cạnh lối đi qua attention hoặc MLP. Lối thẳng này giúp mạng sâu dễ huấn luyện hơn nhiều, dù chưa đủ để hứa rằng gradient của cả mạng lúc nào cũng ổn.
 
-Còn phép chuẩn hóa thì đặt ở đâu? Có hai lựa chọn, và lựa chọn này ảnh hưởng tới chính lối đi thẳng vừa nói.
+Phép chuẩn hóa thì có hai chỗ để đặt, và chỗ đặt ảnh hưởng tới chính lối đi thẳng vừa nói. Gọi $h$ là vector của một token, $F$ là attention hoặc MLP, $N$ là phép chuẩn hóa.
 
 :::key Đặt chuẩn hóa trước hay sau?
-**Post-norm** cộng residual xong mới chuẩn hóa, nên lối đi thẳng cũng phải chui qua phép chuẩn hóa. **Pre-norm** tính $h+F(N(h))$: chuẩn hóa chỉ nằm trên nhánh phụ, còn $h$ đi thẳng không bị đụng tới.
+**Post-norm** tính $N(h+F(h))$: cộng xong mới chuẩn hóa, nên lối đi thẳng cũng phải chui qua $N$. **Pre-norm** tính $h+F(N(h))$: chuẩn hóa chỉ nằm trên nhánh phụ, còn $h$ đi thẳng không bị đụng tới.
 
-Trong những thiết lập đã được nghiên cứu, khác biệt này ảnh hưởng tới việc tối ưu. Điều đó chưa có nghĩa cứ pre-norm là ổn định và khỏi cần warmup. Bài TF3 suy đạo hàm của cả hai cách.
+Trong những thiết lập đã được nghiên cứu, khác biệt này ảnh hưởng tới việc tối ưu. Điều đó chưa có nghĩa cứ pre-norm là ổn định và khỏi cần warmup (giai đoạn đầu tăng dần learning rate). Bài TF3 suy đạo hàm của cả hai cách.
 :::
 
 Bước thứ hai, MLP, ngày nay hay dùng một biến thể có "cổng". Một nhánh tạo ra tín hiệu, nhánh kia quyết định cho bao nhiêu tín hiệu đi qua:
@@ -66,7 +66,7 @@ Bước thứ hai, MLP, ngày nay hay dùng một biến thể có "cổng". M�
 
 ## F7.2 | Làm sao cho mô hình biết token nào đứng trước?
 
-"Chó cắn người" và "người cắn chó" gồm cùng ba từ. Nếu attention không có mask và không có thông tin vị trí, xáo trộn đầu vào chỉ làm đầu ra xáo theo, nên nó không phân biệt nổi hai câu ấy. Causal mask đã phá bớt sự đối xứng này, vì token sau nhìn được nhiều hơn token trước. Dù vậy, nhiều kiến trúc vẫn đưa vị trí vào rõ ràng hơn, bằng embedding học được, sóng sin hoặc RoPE.
+Khối vừa lắp còn thiếu một thứ. F6 đã cho thấy attention không có mask và không có vị trí thì không phân biệt nổi "chó cắn người" với "người cắn chó": xáo trộn đầu vào chỉ làm đầu ra xáo theo. Causal mask phá bớt sự đối xứng này, vì token sau nhìn được nhiều hơn token trước. Dù vậy, nhiều kiến trúc vẫn đưa vị trí vào rõ ràng hơn, bằng embedding học được, sóng sin hoặc RoPE.
 
 RoPE làm một việc khá đẹp: nó **xoay** query và key một góc tỉ lệ với vị trí. Hai vector được xoay lệch nhau bao nhiêu là tùy chúng đứng cách nhau bao xa. Phép xoay không đổi độ dài, nên tích vô hướng của chúng chỉ còn phụ thuộc góc lệch: vị trí tuyệt đối tự triệt tiêu và chỉ còn lại khoảng cách.
 
@@ -112,7 +112,7 @@ Cách nhìn này cũng là nền của lĩnh vực mechanistic interpretability,
 
 ## F7.4 | Tự đếm tham số của GPT-2
 
-Người ta nói GPT-2 bản nhỏ có 124 triệu tham số. Con số ấy từ đâu ra? Với những gì đã biết, bạn đếm được bằng giấy bút. Chỉ cần số tầng $L=12$, độ rộng $d=768$, kích thước từ vựng và độ dài tối đa.
+GPT-2 bản nhỏ được công bố là có 124 triệu tham số, và với những gì đã biết, bạn kiểm lại được bằng giấy bút. Chỉ cần số tầng $L=12$, độ rộng $d=768$, kích thước từ vựng $V$ và độ dài tối đa $T_{\max}$.
 
 [[17 mathdeep]]
 % công thức (giữ nguyên): \underbrace{4d^2}_{W_Q,W_K,W_V,W_O}+\underbrace{8d^2}_{\text{MLP }d\to4d\to d}=12d^2\;\text{mỗi khối}\qquad N\approx12\,L\,d^2+\underbrace{V d}_{\text{embedding}}+\underbrace{T_{\max}d}_{\text{vị trí (nếu học)}}
@@ -136,9 +136,9 @@ Vậy đây là chuyện so sánh cho công bằng: cùng số tham số, xem c�
 % scene=rope id=anim-g1-block-2
 [[/]]
 
-## F7.6 | KV cache: bộ nhớ âm thầm lớn dần
+## F7.6 | KV cache: phần bộ nhớ lớn dần theo độ dài
 
-Trong lúc mô hình viết, tham số đứng yên nhưng có một thứ cứ lớn dần. Để khỏi tính lại từ đầu ở mỗi token mới, ta cất K và V của mọi token cũ. Chuỗi càng dài, kho này càng to, và với ngữ cảnh 128 nghìn token nó có thể nặng hơn cả trọng số mô hình.
+Trong lúc mô hình viết, tham số đứng yên nhưng có một thứ cứ lớn dần. Để khỏi tính lại từ đầu ở mỗi token mới, ta cất K và V của mọi token cũ. Chuỗi càng dài, kho này càng to, và với ngữ cảnh 128 nghìn token nó có thể nặng hơn cả trọng số mô hình. MQA và GQA ở AT2 ra đời để thu nhỏ đúng kho này.
 
 [[22 mathdeep]]
 % công thức (giữ nguyên): \text{KV payload}=2LB\,n_{kv}d_{head}T\,b
@@ -156,11 +156,11 @@ Trong lúc mô hình viết, tham số đứng yên nhưng có một thứ cứ 
 
 Bạn có thể tính góc xoay ở vị trí 100 nghìn dù mô hình chỉ học tới 8 nghìn. Chương trình không báo lỗi, nhưng mô hình chưa từng thấy những góc ấy.
 
-Người ta có vài cách kéo dài. Position Interpolation thay vị trí $t$ bằng $t/s$ để nén chuỗi dài vào vùng góc đã quen, kèm một đoạn fine-tuning theo bài báo. Những cách khác chỉnh từng dải tần số một lượng khác nhau. Đổi base, đổi hệ số nén, đổi số chiều được xoay hay dùng quy tắc phụ thuộc độ dài hiện tại đều là đổi mô hình. Checkpoint và cache phải đi cùng đúng quy tắc của mình. [PE2](lesson:pe-rotary) tách rõ ba câu hỏi: công thức có tính được không, bộ nhớ và chỉ số có đủ không, và mô hình có thật sự dùng được ngữ cảnh dài không.
+Người ta có vài cách kéo dài. Position Interpolation thay vị trí $t$ bằng $t/s$ để nén chuỗi dài vào vùng góc đã quen, kèm một đoạn fine-tuning theo bài báo. Những cách khác chỉnh từng dải tần số một lượng khác nhau. Đổi base, đổi hệ số nén, đổi số chiều được xoay hay dùng quy tắc phụ thuộc độ dài hiện tại đều là đổi mô hình. Checkpoint và cache phải đi cùng đúng quy tắc của mình. [PE3](lesson:pe-context-extension) so ba cách trên cùng một ví dụ, còn [PE2](lesson:pe-rotary) tách rõ ba câu hỏi: công thức có tính được không, bộ nhớ và chỉ số có đủ không, và mô hình có thật sự dùng được ngữ cảnh dài không.
 
 ## F7.8 | Bốn lựa chọn của một khối hiện đại
 
-Mở cấu hình của nhiều decoder gần đây, bạn sẽ gặp lại bốn mục sau. Với mỗi mục, hãy nhớ nó mua được gì và còn phải kiểm tra gì.
+Mở cấu hình của nhiều decoder gần đây, bạn sẽ gặp lại bốn mục sau. Với mỗi mục, hãy nhớ nó đem lại điều gì và còn phải kiểm tra gì.
 
 [[26 cards2]]
 .cards
@@ -219,15 +219,19 @@ Phép đếm $12d^2$ là cho khối kiểu GPT-2. Ta làm lại với một kh�
 - Tổng phần attention là $40\,960$ trọng số. Nếu dùng đủ 8 head K/V, con số là $65\,536$.
 - SwiGLU với chiều ẩn 352 có ba ma trận, tổng $3\times128\times352=135\,168$.
 
-Các hệ số của norm, bảng embedding và lớp đầu ra vẫn phải cộng riêng. Attention nhẹ đi, nhưng số head query vẫn là 8.
+Các hệ số của norm, bảng embedding và lớp đầu ra vẫn phải cộng riêng.
 
-Lúc sinh văn bản, với cùng số tầng, ngữ cảnh, kiểu số và cách sắp xếp lý tưởng, cache của khối GQA này bằng $1/4$ so với MHA. Từ đó nhảy sang "chạy nhanh gấp bốn" thì quá vội. Vẫn có 8 head query phải tính điểm, và thời gian thật còn tùy kernel, cách gộp batch và băng thông bộ nhớ. Ba bài [AT2](lesson:at-heads), [KV2](lesson:kv-layout) và [S1](lesson:sys-accounting) đếm theo ba cách, mỗi cách trả lời một câu hỏi.
+Lúc sinh văn bản, với cùng số tầng, ngữ cảnh, kiểu số và cách sắp xếp lý tưởng, cache của khối GQA này bằng $1/4$ so với MHA. Từ đó nhảy sang "chạy nhanh gấp bốn" thì quá vội. Vẫn có 8 head query phải tính điểm, và thời gian thật còn tùy kernel, cách gộp batch và băng thông bộ nhớ. [AT2](lesson:at-heads) đếm trọng số, [KV2](lesson:kv-layout) đếm byte của cache, [S1](lesson:sys-accounting) đếm phép tính: ba câu hỏi khác nhau.
 
 ## F7.12 | Mask đúng rồi mà vẫn lộ tương lai
 
 Bạn đã kiểm tra causal mask rất kỹ. Vậy mà khi nối thêm một token vào cuối, kết quả ở các token *cũ* lại thay đổi.
 
-Hãy nhìn sang phép chuẩn hóa. LayerNorm bình thường tính trung bình và phương sai trên $D$ đặc trưng của **từng token**. Giả sử ai đó lỡ chuẩn hóa trên cả $(T,D)$, tức gộp luôn trục thời gian. Trung bình giờ phụ thuộc mọi token, kể cả token tương lai. Thêm một token là thống kê đổi, kéo theo biểu diễn của mọi token trước nó. Mask của attention không ngăn được, vì thông tin đi theo một con đường khác.
+Hãy nhìn sang phép chuẩn hóa. LayerNorm bình thường tính trung bình và phương sai trên $D$ đặc trưng của **từng token**. Giả sử ai đó lỡ chuẩn hóa trên cả $(T,D)$, tức gộp luôn trục thời gian. Trung bình giờ phụ thuộc mọi token, kể cả token tương lai. Thêm một token là thống kê đổi, kéo theo biểu diễn của mọi token trước nó. Mask của attention không ngăn được, vì thông tin đi theo một con đường khác. NM1 đã gặp chuyện này ở BatchNorm: những gì chung một trung bình thì nhìn thấy nhau.
+
+:::slow Một trung bình làm lộ tương lai ra sao?
+Token đầu là $(1,3)$. Chuẩn hóa riêng nó: trung bình $2$, trừ đi còn $(-1,1)$. Nối thêm token $(5,7)$, nó vẫn là $(-1,1)$. Giờ lỡ tay gộp cả hai token: trung bình bốn số là $4$, và token đầu thành $(-3,-1)$. Bạn chưa đụng tới token đầu mà nó đã đổi theo token sau.
+:::
 
 Hậu quả kép: khi huấn luyện, mô hình nhìn lén đáp án; khi sinh, KV cache cũ không còn khớp với cách tính lại từ đầu. Tính nhân quả thuộc về **cả đồ thị tính toán**, nên khi mô tả một decoder hãy ghi rõ quy ước vị trí, trục chuẩn hóa, dropout bật hay tắt, và mỗi bước nhỏ được nhìn những gì.
 

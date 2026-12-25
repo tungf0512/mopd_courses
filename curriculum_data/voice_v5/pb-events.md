@@ -22,8 +22,8 @@ Tôi tung hai đồng xu rồi nói: "Có ít nhất một mặt 1." Xác suất
 - Tính xác suất đồng thời, xác suất biên, xác suất có điều kiện, và dùng Bayes khi biến cố hiếm.
 - Phân biệt ba thứ hay bị lẫn: độc lập, loại trừ nhau, và hiệp phương sai bằng 0.
 - Tự dựng ví dụ cho thấy việc gộp hoặc lọc dữ liệu tạo ra sự phụ thuộc.
-.pre F1 nhập môn, số học và ký hiệu tập hợp.
-.next PB2 về moment và ước lượng, PB3 về phân phối liên tục, HF1 về cách chọn dữ liệu.
+.pre F1 về kỳ vọng và công thức Bayes ở mức làm quen; số học và ký hiệu tập hợp.
+.next PB2 gộp cả phân phối thành vài con số và hỏi ước lượng chúng ra sao. PB3 làm lại xác suất có điều kiện khi mỗi điểm có xác suất 0. HF1 gặp bài toán lọc dữ liệu khi thu thập sở thích của người chấm.
 [[/]]
 
 ## PB1.1 | Trước hết: những gì có thể xảy ra?
@@ -52,7 +52,7 @@ Bây giờ giả sử bạn chỉ ghi lại *số* mặt 1. Có ba giá trị 0,
 
 Vừa rồi ta đã biến mỗi kết quả thành một con số, số mặt 1. Phép gán ấy có tên: **biến ngẫu nhiên**, viết $X:\Omega\to\mathbb{R}$. Trong khóa này $X$ thường là phần thưởng, loss, hay số lần trả lời đúng. Mỗi lần làm thí nghiệm, bạn thấy một giá trị cụ thể $x$. Một giá trị là một lần rút, chưa phải cả phân phối.
 
-Danh sách xác suất của từng giá trị là $p_X(x)=P(X=x)$, cộng lại bằng 1. Tập những giá trị có xác suất dương gọi là **giá đỡ** (support). Nó cho biết điều gì có thể quan sát được, và sau này quyết định những tỉ số xác suất nào chia được.
+Danh sách xác suất của từng giá trị là $p_X(x)=P(X=x)$, cộng lại bằng 1. Tập những giá trị có xác suất dương gọi là **giá đỡ** (support). Nó cho biết điều gì có thể quan sát được. Trọng số $p(x)/q(x)$ ở F1 cũng dựa vào nó: chỗ nào $q$ bằng 0 thì không có mẫu, và cũng không chia được.
 
 Khi có hai biến cùng lúc, ta ghi một bảng $p(x,y)$. Muốn biết riêng về $X$ mà không quan tâm $Y$, hãy cộng cả hàng: $p_X(x)=\sum_y p(x,y)$. Ta cộng qua mọi khả năng của $Y$, chứ không thay $Y$ bằng giá trị trung bình hay giá trị hay gặp nhất.
 
@@ -68,17 +68,23 @@ $$P(A\mid B)=\frac{P(A\cap B)}{P(B)}$$
 
 Giờ đổi câu nói một chút: "xu *thứ nhất* là 1". Lần này còn lại $\{10,11\}$, và đáp án là $1/2$. Hai câu nghe gần giống nhau nhưng để lại hai tập khác nhau, nên mẫu số khác nhau.
 
-Còn một lớp tinh tế hơn: thông tin ấy tới tay bạn *bằng cách nào*? Một người nhìn cả hai xu rồi chọn nói về mặt 1 khác với một người bốc ngẫu nhiên một xu rồi đọc lên. Họ có thể nói cùng một câu mà xác suất lại khác. Dữ liệu sở thích cũng vậy. Những cặp còn lại sau khi lọc không đại diện cho những cặp ban đầu, trừ khi bạn biết quy tắc lọc.
+Còn một lớp tinh tế hơn: thông tin ấy tới tay bạn *bằng cách nào*? Một người nhìn cả hai xu rồi chọn nói về mặt 1 khác với một người bốc ngẫu nhiên một xu rồi đọc lên. Họ có thể nói cùng một câu mà xác suất lại khác.
+
+:::slow Bốc một xu, lật lên, thấy mặt 1
+Mỗi kết quả chiếm $\tfrac14$ số ván. Ở ván 11, bốc xu nào cũng thấy 1, nên cả $\tfrac14$ ở lại. Ở ván 01 và 10, chỉ nửa số lần bốc trúng mặt 1, nên mỗi loại chỉ còn $\tfrac18$. Tổng ở lại là $\tfrac14+\tfrac18+\tfrac18=\tfrac12$, và 11 chiếm một nửa trong đó. Người nhìn cả hai xu, hễ có mặt 1 là báo, thì giữ trọn các ván 01 và 10, nên 11 chỉ còn $1/3$.
+:::
+
+Dữ liệu sở thích, nơi người chấm chọn câu trả lời họ thích hơn trong hai câu, cũng vậy. Những cặp còn lại sau khi lọc không đại diện cho những cặp ban đầu, trừ khi bạn biết quy tắc lọc.
 
 ## PB1.4 | Máy báo dương, có tin được không?
 
-Có một loại nhãn hiếm $A$, chỉ chiếm 1% trường hợp. Máy phát hiện báo dương với xác suất $0{,}9$ khi $A$ đúng, và báo nhầm với xác suất $0{,}1$ khi $A$ sai. Máy vừa báo dương. Khả năng $A$ đúng là bao nhiêu?
+F1 đã thay số vào công thức Bayes cho một xét nghiệm y tế. Lần này ta bỏ công thức sang bên và chỉ đếm. Có một loại nhãn hiếm $A$, chỉ chiếm 1% trường hợp. Máy phát hiện báo dương với xác suất $0{,}9$ khi $A$ đúng, và báo nhầm với xác suất $0{,}1$ khi $A$ sai. Máy vừa báo dương. Khả năng $A$ đúng là bao nhiêu?
 
 Hãy đếm trên 1000 trường hợp, tính theo số trung bình. Có 10 trường hợp thuộc $A$, máy bắt được 9. Còn 990 trường hợp không thuộc $A$, máy báo nhầm 99. Tổng cộng 108 lần báo dương mà chỉ 9 lần là thật:
 
 $$P(A\mid +)=\frac{9}{9+99}=\frac1{12}\approx8{,}33\%$$
 
-Còn xa mới tới 90%. Nhóm không thuộc $A$ quá đông, nên 10% của nhóm ấy vẫn nhiều hơn 90% của một nhóm bé tí. Công thức Bayes chỉ viết lại phép đếm này.
+Còn xa mới tới 90%. Nhóm không thuộc $A$ quá đông, nên 10% của nhóm ấy vẫn nhiều hơn 90% của một nhóm bé tí. Công thức Bayes chỉ viết lại phép đếm này, với mỗi số đếm chia cho 1000.
 
 [[15 formula]]
 % công thức (giữ nguyên): P(A\mid +)=\frac{P(+\mid A)P(A)}{P(+\mid A)P(A)+P(+\mid A^c)P(A^c)}
@@ -87,13 +93,15 @@ Còn xa mới tới 90%. Nhóm không thuộc $A$ quá đông, nên 10% của nh
 
 Chỗ dễ lẫn là $P(+\mid A)$ và $P(A\mid +)$. Cái đầu nói về máy: gặp $A$ thì báo bao nhiêu. Cái sau nói về điều bạn muốn biết: máy báo rồi thì $A$ đúng bao nhiêu. Muốn đi từ cái đầu sang cái sau, bạn cần **tỉ lệ nền** $P(A)$.
 
-Điều này quan trọng với RL. Một bộ chấm được đo rất tốt trên tập dữ liệu cũ. Khi mô hình thay đổi, tỉ lệ câu đúng và câu sai nó viết ra cũng đổi. Bộ chấm vẫn như cũ, nhưng ý nghĩa của mỗi lần nó báo "đúng" thì khác rồi.
+Trong RL, tỉ lệ nền ấy còn chạy theo thời gian. Một bộ chấm được đo rất tốt trên tập dữ liệu cũ. Khi mô hình thay đổi, tỉ lệ câu đúng và câu sai nó viết ra cũng đổi. Bộ chấm vẫn như cũ, nhưng ý nghĩa của mỗi lần nó báo "đúng" thì khác rồi.
 
 ## PB1.5 | "Không liên quan" có ba nghĩa khác nhau
 
-**Độc lập** nghĩa là biết chuyện này không làm thay đổi xác suất chuyện kia: $P(A\cap B)=P(A)P(B)$. **Loại trừ nhau** nghĩa là không thể cùng xảy ra. Nhiều người coi hai thứ là một, nhưng chúng gần như trái ngược. Nếu $A$ và $B$ loại trừ nhau và đều có xác suất dương, biết $A$ xảy ra là biết chắc $B$ không xảy ra. Đó là phụ thuộc rất mạnh. Tính ra cũng thấy: phần giao bằng 0 còn tích thì dương.
+Công thức $\sigma/\sqrt n$ ở F1 đòi các mẫu độc lập, mà ta chưa hề định nghĩa chữ ấy. **Độc lập** nghĩa là biết chuyện này không làm thay đổi xác suất chuyện kia, tức $P(A\mid B)=P(A)$. Nhân hai vế với $P(B)$, ta được dạng hay dùng $P(A\cap B)=P(A)P(B)$.
 
-Nghĩa thứ ba là **hiệp phương sai bằng 0**. Cho $X$ nhận $-1,0,1$ với xác suất bằng nhau và $Y=X^2$. Ta có $\mathbb{E}[X]=0$ và $\mathbb{E}[XY]=\mathbb{E}[X^3]=0$, nên $\operatorname{Cov}(X,Y)=0$. Thế mà $Y$ được tính thẳng từ $X$! Bình thường $P(Y=0)=1/3$, nhưng biết $X=0$ thì $Y=0$ chắc chắn. Hiệp phương sai chỉ thấy xu hướng theo đường thẳng, còn quan hệ hình chữ U thì nó bỏ qua.
+**Loại trừ nhau** nghĩa là không thể cùng xảy ra. Nhiều người coi hai thứ là một, nhưng chúng gần như trái ngược. Nếu $A$ và $B$ loại trừ nhau và đều có xác suất dương, biết $A$ xảy ra là biết chắc $B$ không xảy ra. Đó là phụ thuộc rất mạnh. Tính ra cũng thấy: phần giao bằng 0 còn tích thì dương.
+
+Nghĩa thứ ba là **hiệp phương sai bằng 0**, tức hai biến không có xu hướng cùng tăng hay ngược chiều nhau. Cho $X$ nhận $-1,0,1$ với xác suất bằng nhau và $Y=X^2$. Ta có $\mathbb{E}[X]=0$ và $\mathbb{E}[XY]=\mathbb{E}[X^3]=0$, vì $-1$ và $1$ triệt tiêu nhau. Hiệp phương sai bằng $\mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y]$, nên $\operatorname{Cov}(X,Y)=0$. Thế mà $Y$ được tính thẳng từ $X$! Bình thường $P(Y=0)=1/3$, nhưng biết $X=0$ thì $Y=0$ chắc chắn. Hiệp phương sai chỉ thấy xu hướng theo đường thẳng, còn quan hệ hình chữ U thì nó bỏ qua.
 
 Muốn kết luận hai biến rời rạc độc lập, bạn phải kiểm $p(x,y)=p_X(x)p_Y(y)$ ở **mọi** cặp giá trị. Có một ngoại lệ hay dùng: nếu $X$ và $Y$ *cùng nhau* có phân phối Gaussian nhiều chiều thì hiệp phương sai bằng 0 kéo theo độc lập. Mỗi biến riêng lẻ là Gaussian thì chưa đủ.
 
@@ -109,6 +117,10 @@ Chiều ngược lại cũng xảy ra. Tung hai xu độc lập $X$, $Y$, rồi 
 
 Vì vậy từ "độc lập" chưa suy ra được "độc lập khi biết $Z$", và ngược lại cũng không. Mỗi lần lọc dữ liệu huấn luyện, hãy tự hỏi bộ lọc có vừa tạo ra một mối liên hệ mà dữ liệu gốc không có hay không.
 
+:::far Lọc là một phép điều kiện
+Giữ lại một phần dữ liệu tức là chia lại cho phần được giữ, đúng thao tác ở PB1.3. [HF1](lesson:hf-data) gặp nó khi bỏ những cặp mà người chấm không đánh giá được: nhãn còn lại đã lệch, nhân trọng số cho câu dễ và câu khó không chữa nổi. [TM2](lesson:tm-selection-bias) gặp nó khi bỏ những token có tỉ số xác suất quá xa 1, và cả bài ấy xoay quanh câu hỏi "chia cho cái gì".
+:::
+
 ## PB1.7 | Likelihood chưa phải xác suất của tham số
 
 Đến giờ ta coi phân phối là đã biết. Khi học máy, ta làm ngược lại: dữ liệu $x$ đã thấy, tham số $\theta$ chưa biết. Lúc này $p_\theta(x)$, nhìn như một hàm của $\theta$, gọi là **likelihood** $L(\theta;x)$. Nó cho biết tham số nào giải thích dữ liệu tốt.
@@ -117,7 +129,7 @@ Cái tên dễ khiến ta đọc nó thành "xác suất để $\theta$ đúng".
 
 $$\int_0^1\theta(1-\theta)\,d\theta=\frac12-\frac13=\frac16.$$
 
-Muốn có phân phối của $\theta$ (gọi là **posterior**), ta nhân likelihood với niềm tin ban đầu (**prior**) rồi chia cho tổng, tức **evidence**. Với prior đều trên $[0,1]$, chia cho $1/6$ ta được posterior $6\theta(1-\theta)$.
+Muốn có phân phối của $\theta$ (gọi là **posterior**), ta nhân likelihood với niềm tin ban đầu (**prior**) rồi chia cho tổng, tức **evidence**. Với prior đều trên $[0,1]$, chia cho $1/6$ ta được posterior $6\theta(1-\theta)$. Nó chính là $\text{Beta}(2,2)$, phân phối mà F1 đã dùng làm prior.
 
 Khi tính trên máy, ta thường lấy log để biến tích nhiều xác suất thành tổng. Nếu gặp $\log 0=-\infty$, mô hình đang nói rằng điều vừa quan sát không thể xảy ra. Cộng một $\epsilon$ nhỏ cho hết lỗi, hoặc bỏ luôn mẫu đó, là bạn đã đổi mục tiêu đang tối ưu, nên hãy làm có chủ ý.
 
@@ -133,14 +145,14 @@ Sau đó đổi tỉ lệ nền từ 1% lên 10%. Posterior tăng lên bao nhiê
 
 ## PB1.8 | Thắng ở từng nhóm mà vẫn thua ở tổng
 
-Ta kết thúc bằng một câu đố với bảng điểm. Mô hình A đúng 83/100 câu, mô hình B đúng 43/100 câu. Bạn chọn mô hình nào? Khoan đã, hãy tách theo độ khó:
+Chuyện gộp nhóm ở PB1.6 có một phiên bản rất hay gặp trên bảng điểm. Mô hình A đúng 83/100 câu, mô hình B đúng 43/100 câu. Bạn chọn mô hình nào? Khoan đã, hãy tách theo độ khó:
 
 - Bài dễ: A đúng 81/90 (90%), B đúng 10/10 (100%).
 - Bài khó: A đúng 2/10 (20%), B đúng 33/90 (36,7%).
 
 B tốt hơn ở **cả hai** nhóm. Phép tính không sai chỗ nào: tỉ lệ tổng là trung bình có trọng số của hai nhóm, mà A làm 90 bài dễ còn B làm 90 bài khó. Hai mô hình đã dùng hai bộ trọng số khác nhau. Hiện tượng này gọi là nghịch lý Simpson.
 
-Giờ cho cả hai làm cùng một đề, một nửa dễ và một nửa khó. A được $(90+20)/2=55\%$, B được $(100+36{,}7)/2\approx68{,}3\%$. Thứ hạng đảo lại, đúng như từng nhóm đã cho thấy. Bạn sẽ gặp chuyện này khi so hai hệ thống phục vụ hai nhóm người dùng khác nhau, hoặc khi bộ định tuyến gửi hết câu khó cho mô hình lớn. Trước khi so hai tỉ lệ, hãy hỏi: hai bên có gặp cùng loại câu hỏi không?
+Giờ cho cả hai làm cùng một đề, một nửa dễ và một nửa khó. A được $(90+20)/2=55\%$, B được $(100+36{,}7)/2\approx68{,}3\%$. Thứ hạng đảo lại, đúng như từng nhóm đã cho thấy. MC1 gọi cách tính điểm từng nhóm rồi ghép theo cùng một bộ trọng số là phân tầng. Bạn sẽ gặp chuyện này khi so hai hệ thống phục vụ hai nhóm người dùng khác nhau, hoặc khi bộ định tuyến gửi hết câu khó cho mô hình lớn. Trước khi so hai tỉ lệ, hãy hỏi: hai bên có gặp cùng loại câu hỏi không?
 
 [[32 summary]]
 .items

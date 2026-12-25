@@ -19,7 +19,7 @@ Lúc huấn luyện, ta thường có sẵn đáp án đúng, lời giải mẫu
 - Nhìn một thông tin và nói được nó hợp lệ hay không, rồi đo độ lệch bằng mô phỏng.
 - Tách bạch hai chuyện dễ lẫn: advantage bớt dao động và gradient bớt nhiễu.
 - So sánh PVF với self-distillation theo mục tiêu, loại thông tin dùng được và độ ổn định.
-.pre U8 (GAE, EV, baseline), F3 (log-derivative và baseline), Chương 3 (OPD). U10 học ngay sau bài này.
+.pre U8 (critic, EV và baseline được phép biết gì), F3 (vì sao trừ baseline không làm lệch gradient), Chương 3 (OPD: student viết, teacher chấm từng token).
 .next U10 (TETHER, nơi baseline nhóm hiện ra như một PVF đơn giản), A4 (gán công cho từng bước), D5 (thiết kế thí nghiệm).
 [[/]]
 
@@ -33,7 +33,9 @@ Một học sinh đang làm bài và không có đáp án. Đó là policy. Đ�
 Học sinh vẫn học từ kết quả cuối cùng của mình. Nhưng nhờ những nhận xét chính xác dọc đường, em biết bước nào đáng khen, bước nào đáng sửa. Người chấm phải giữ hai điều: không đọc đáp án cho học sinh nghe, và không lén xem trước kết quả của chính bài đang làm rồi mới nhận xét.
 :::
 
-Viết ý này thành ký hiệu chỉ cần thêm một chữ. Critic ở U8 nhìn thấy $h$, tức những gì policy cũng thấy. Critic đặc quyền nhìn thêm $z$, phần thông tin chỉ có lúc huấn luyện.
+Ở [R12](lesson:rl-pomdp) bạn đã thoáng gặp cách này: agent không thấy hết trạng thái thật, nhưng lúc huấn luyện critic thì được nhìn trộm. Với LLM, phần được nhìn trộm là đáp án.
+
+Viết thành ký hiệu chỉ cần thêm một chữ. Critic ở U8 nhìn thấy $h$, tức những gì policy cũng thấy. Critic đặc quyền nhìn thêm $z$, phần thông tin chỉ có lúc huấn luyện.
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): V^{\pi}(h_{i,t},z_{i,t})=\mathbb{E}\big[R_i\mid h_{i,t},z_{i,t}\big],\qquad \hat{A}^{\text{PVF}}_{i,t}=R_i-V_{\phi}(h_{i,t},z_{i,t})
@@ -81,17 +83,19 @@ Nhớ lại F3.3. Baseline thường không gây lệch nhờ một sự thật 
 [[8 cards2]]
 .cards
 - Hợp lệ: những gì thuộc về đề bài :: Đáp án đúng, lời giải tham chiếu, bản vá chuẩn, rubric của verifier, đặc tả chi tiết, trạng thái ẩn của môi trường. Tất cả đều dùng được, miễn là chúng không phụ thuộc vào token policy đang chọn.
-- Hợp lệ: các câu khác trong nhóm :: $K-1$ câu trả lời còn lại được sinh độc lập cho cùng prompt, kể cả phần thưởng của chúng. Baseline LOO của RLOO chính là một PVF không cần huấn luyện, chỉ nhìn phần thưởng của các câu ấy.
+- Hợp lệ: các câu khác trong nhóm :: $K-1$ câu trả lời còn lại được sinh độc lập cho cùng prompt, kể cả phần thưởng của chúng. Baseline LOO ở U8, tức trung bình phần thưởng của $K-1$ câu ấy, chính là một PVF không cần huấn luyện.
 - Không hợp lệ: những gì do chính câu này sinh ra :: Các token phía sau của câu đang chấm, phần thưởng thật của nó, hay phản hồi đến muộn từ môi trường và verifier. Chúng đều có thể phụ thuộc vào token hiện tại.
 [[/]]
 
 ## U9.3 | Critic đoán giỏi hơn, vậy gradient có bớt nhiễu không?
 
-Biết nhiều hơn thì đoán không thể tệ hơn. Bài báo viết điều hiển nhiên này thành phương trình 13:
+Giờ ta yên tâm rằng hướng học không lệch. Còn phần được thì sao? Biết nhiều hơn thì đoán không thể tệ hơn, vì người biết thêm $z$ luôn có quyền lờ nó đi và đoán y như cũ. Bài báo viết điều này thành phương trình 13:
 
 $$\mathbb{E}\big[(R-\mathbb{E}[R\mid h,z])^2\big]\le\mathbb{E}\big[(R-\mathbb{E}[R\mid h])^2\big]$$
 
-Vế trái là sai số bình phương trung bình của người đoán giỏi nhất có thể khi được thấy cả $z$, vế phải là khi chỉ thấy $h$. Phần sai số còn lại, $R$ trừ dự đoán, cũng chính là advantage. Vậy bất đẳng thức này nói về **độ lớn trung bình của advantage bình phương**.
+Vế trái là sai số bình phương trung bình của người đoán giỏi nhất có thể khi được thấy cả $z$, vế phải là khi chỉ thấy $h$. Đây là phép chia nhóm ở [PB2](lesson:pb-moments): thêm $z$ là chia các câu thành những nhóm mịn hơn, mà tính trung bình thì nhóm càng mịn, điểm trong nhóm càng ít dao động.
+
+Phần sai số còn lại, $R$ trừ dự đoán, cũng chính là advantage. Vậy bất đẳng thức này nói về **độ lớn trung bình của advantage bình phương**.
 
 Từ đây rất dễ nhảy tới kết luận "gradient cũng bớt nhiễu". Bài báo dừng lại để dặn ba điều.
 
@@ -106,9 +110,18 @@ Trong bài tập bên dưới, với câu trả lời dài 1 token, critic đặ
 
 Với 6 token, $\operatorname{Var}(A)$ giảm hẳn, từ $0{,}0766$ xuống $0{,}0514$ (EV $=0{,}33$), còn phương sai gradient theo token vẫn tăng khoảng $8\%$.
 
-Vì sao? Nhiễu của gradient là advantage nhân với score, và score lớn nhất ở những token hiếm. Trong ví dụ 1 token, critic đặc quyền đoán sai nhiều nhất đúng ở token hiếm. Nó sai ít hơn tính trung bình, nhưng sai vào chỗ bị nhân lên mạnh nhất.
+Gradient là advantage nhân với score, mà score lớn nhất ở những token hiếm. Trong ví dụ 1 token, critic đặc quyền đoán sai nhiều nhất đúng ở token hiếm. Tính trung bình thì nó sai ít hơn, nhưng lại sai vào chỗ bị nhân lên mạnh nhất. F3.4 có cùng hiện tượng: ở $p=0{,}9$, trừ đi phần thưởng trung bình làm phương sai gradient tăng lên.
 
 Kết quả này không mâu thuẫn với bài báo, vốn đo EV và phần thưởng huấn luyện. Nó chỉ nhắc bạn đừng đọc "EV cao" thành "gradient ít nhiễu". Hãy đo cả hai.
+:::
+
+:::slow Đoán giỏi hơn mà sao lại nhiễu hơn?
+Policy viết 1 với xác suất $0{,}9$. Đáp án là 0 hay 1, ngang nhau. Xét lúc đáp án là 1 (lúc là 0, các bình phương y hệt).
+
+- Critic thường đoán $0{,}5$. Viết 1: advantage $0{,}5$, score $0{,}1$, tích $0{,}05$. Viết 0: $-0{,}5$ nhân $-0{,}9$, tích $0{,}45$.
+- Critic đặc quyền đoán $0{,}9$. Hai tích là $0{,}01$ và $0{,}81$.
+
+Trung bình của advantage bình phương giảm từ $0{,}25$ xuống $0{,}09$. Trung bình của tích bình phương lại tăng từ $0{,}0225$ lên $0{,}0657$, gần như toàn bộ do token hiếm.
 :::
 
 [[12 code]]
@@ -117,13 +130,15 @@ Kết quả này không mâu thuẫn với bài báo, vốn đo EV và phần th
 .explain Ba cách đầu cho gradient trung bình trùng giá trị đúng ($0{,}0978$ ở $T=1$ và $0{,}0135$ ở $T=6$), chỉ lệch cỡ sai số mô phỏng. Baseline phạm luật cho $-0{,}024$ và $-0{,}075$, sai cả dấu: policy sẽ bị đẩy ngược hướng. Ở $T=6$, critic đặc quyền kéo EV từ $0$ lên $0{,}328$ và $\operatorname{Var}(A)$ từ $0{,}0766$ xuống $0{,}0514$, vì nó biết chuỗi đang viết còn khớp đáp án ẩn hay đã sai, còn critic thường không có cách nào biết. Dù vậy $\operatorname{Var}(g)$ theo token không giảm ($0{,}00738$ thành $0{,}00800$).
 [[/]]
 
-Con số $-0{,}024$ có thể tính tay. Baseline phạm luật là $b=0{,}5\,a_t$, nên phần lệch nó gây ra là $0{,}5\,\mathbb{E}[a_t(a_t-p)]=0{,}5\,p(1-p)$. Với $\theta=0{,}3$ ta có $p\approx0{,}574$, phần lệch xấp xỉ $0{,}122$. Lấy $0{,}098-0{,}122$ là ra $-0{,}024$. Ở đây $b$ đi cùng chiều với token được chọn, nên trung bình theo $y$ không còn bằng 0 nữa.
+Con số $-0{,}024$ có thể tính tay. Baseline phạm luật là $b=0{,}5\,a_t$, còn score là $a_t-p$, nên phần lệch nó gây ra là $0{,}5\,\mathbb{E}[a_t(a_t-p)]$. Khi $a_t=0$, tích ấy bằng 0. Khi $a_t=1$, chuyện xảy ra với xác suất $p$, nó bằng $1-p$. Vậy phần lệch là $0{,}5\,p(1-p)$.
+
+Với $\theta=0{,}3$ ta có $p\approx0{,}574$, phần lệch xấp xỉ $0{,}122$. Lấy $0{,}098-0{,}122$ là ra $-0{,}024$. Ở đây $b$ lớn lên đúng lúc token 1 được chọn, nên nó không còn đứng yên khi ta lấy trung bình theo $y$, và chứng minh ở U9.2 gãy ngay ở bước ấy.
 
 ## U9.4 | Hay là đưa đáp án cho một teacher?
 
 Critic không phải chỗ duy nhất nhận được thông tin đặc quyền. **Self-distillation on-policy** (Hübotter và cộng sự, 2026; Zhao và cộng sự, 2026) đi đường khác: đưa thông tin ấy, chẳng hạn phản hồi của môi trường sau khi làm xong, cho chính mô hình đọc. Mô hình có thêm thông tin sẽ viết ra một phân phối khác, tạm gọi là "teacher". Sau đó ta dạy bản không có thông tin khớp theo teacher bằng một số hạng reverse KL trên từng token.
 
-Đây đúng là khung OPD bạn đã học ở Chương 3, chỉ khác là thầy và trò cùng một mô hình, thầy được xem nhiều hơn. Vậy nên chọn đường nào? Mỗi bên được một thứ mà bên kia không có.
+Đây đúng là khung OPD bạn đã học ở Chương 3: student tự viết, teacher chấm từng token. Chỉ khác là thầy và trò cùng một mô hình, thầy được xem nhiều hơn. Đặt hai đường cạnh nhau, mỗi bên có một thứ mà bên kia không có.
 
 [[15 cards2]]
 .cards
@@ -131,9 +146,13 @@ Critic không phải chỗ duy nhất nhận được thông tin đặc quyền.
 - Self-distillation :: Thông tin tạo ra một teacher và thêm mục tiêu khớp phân phối, nên nghiệm tối ưu thay đổi. Được cái là khai thác được cả lời phê bình sau khi làm xong và phản hồi của verifier. Phải canh lượng thông tin teacher thấy: dựa quá nhiều vào ngữ cảnh riêng, nó sẽ dồn xác suất vào những lập luận mà student không thể tự nghĩ ra.
 [[/]]
 
+:::far Cùng một đáp án, ba chỗ để đặt
+Đáp án có thể vào phần thưởng, như RL quen làm. Nó có thể vào critic, như bài này. Hoặc vào teacher, và lúc ấy gặp đúng rắc rối của [KD8](lesson:kd-pedagogical): thầy biết đáp án là 5 nên viết luôn "vậy chuyến bay dài 5 tiếng", còn trò chép theo thì học thói quen nói bừa ra con số. KD8 chữa bằng cách thưởng cho lời giảng vừa tầm trò. PVF không gặp chuyện đó, vì critic chỉ đưa một con số để trừ, không viết chữ nào cho policy bắt chước.
+:::
+
 ## U9.5 | Bài báo thử và thấy gì
 
-Bài báo dùng Qwen3-4B-Instruct-2507, mục tiêu policy của PRIME-RL (DPPO + KL), learning rate cho policy là `1e-6`. Ba môi trường được chọn sao cho "thông tin đặc quyền" mỗi nơi một kiểu:
+Lý thuyết hứa rằng hướng học không lệch và critic đoán dễ hơn. Muốn biết điều đó có thành điểm số không thì phải chạy. Bài báo dùng Qwen3-4B-Instruct-2507, mục tiêu policy của PRIME-RL (DPPO + KL; DPPO là một biến thể của PPO mà U14 sẽ giải thích), learning rate cho policy là `1e-6`. Ba môi trường được chọn sao cho "thông tin đặc quyền" mỗi nơi một kiểu, còn $K$ là số câu trả lời sinh ra cho mỗi đề:
 
 - **Reasoning Gym**, hỗn hợp các bài suy luận một lượt được sinh tự động. Critic đặc quyền thấy đáp án đúng. Thử cả $K=1$ và $K=8$.
 - **CodeIO**, đoán đầu ra của chương trình từ đầu vào, hoặc ngược lại. Critic đặc quyền chỉ thấy 3 câu trả lời khác trong nhóm cùng phần thưởng của chúng, không có thông tin riêng nào về bài toán.
@@ -146,7 +165,7 @@ PVF cho phần thưởng huấn luyện cao nhất ở cả bốn thiết lập.
 - CodeIO: $0{,}594$ và $0{,}751$.
 - Sudoku: $0{,}032$ và $0{,}245$.
 
-Vì sao Sudoku cách biệt đến thế? Nhóm tác giả giải thích: muốn biết một nước đi giữa ván có ổn không, bạn phải biết lưới hiện tại còn dẫn tới được một lời giải trọn vẹn không. Critic thường gần như phải tự giải cả bài. Có sẵn lưới đáp án thì phần khó ấy biến mất.
+Khoảng cách ở Sudoku lớn nhất, và nhóm tác giả giải thích như sau. Muốn biết một nước đi giữa ván có ổn không, bạn phải biết lưới hiện tại còn dẫn tới được một lời giải trọn vẹn không. Critic thường gần như phải tự giải cả bài. Có sẵn lưới đáp án thì phần khó ấy biến mất.
 
 CodeIO lại đáng chú ý vì lý do khác. Ở đó critic thường hơi thua cả baseline trung bình nhóm, còn PVF vượt cả hai và khoảng cách rộng dần theo thời gian huấn luyện. Nó làm được vậy mà chỉ cần nhìn các câu cùng nhóm, thứ bạn vốn đã có sẵn trong mọi pipeline kiểu GRPO.
 
@@ -161,7 +180,7 @@ Trước khi thêm critic đặc quyền vào hệ thống của mình, bạn n�
 
 ## U9.7 | Tự dựng hai critic trên B300
 
-Thí nghiệm explained variance của bài báo có thể thu nhỏ thành một bài toán vừa tay: phép cộng ba chữ số.
+Giới hạn thứ nhất, tốn thêm máy, là lý do ta nên thử ý tưởng này ở cỡ bé trước. Thí nghiệm explained variance của bài báo có thể thu nhỏ thành một bài toán vừa tay: phép cộng ba chữ số.
 
 Policy ở đây là một bộ sinh cố định viết ra bốn chữ số của tổng. Mỗi chữ số đúng với xác suất cao, thấp hơn một chút ở những chữ số phụ thuộc phép nhớ. Phần thưởng bằng 1 nếu cả bốn chữ số đúng. Hai Transformer nhỏ học trên cùng một luồng dữ liệu, cùng đoán xác suất thành công từ mọi đoạn viết dở. Critic thường (VF) chỉ thấy phép tính và các chữ số đã viết. Critic đặc quyền (PVF) thấy thêm tổng đúng.
 

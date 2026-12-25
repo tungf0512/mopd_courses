@@ -19,17 +19,17 @@ RLHF kiểu cũ huấn luyện một mô hình phần thưởng, rồi dùng PPO
 - Chạy DPO với LoRA bằng TRL và đọc các chỉ số `rewards/chosen`, `rewards/rejected`, margin, accuracy.
 - Nắm một câu cho mỗi họ hàng: IPO tối đa tỉ lệ thắng kỳ vọng, SimPO dùng điểm trung bình cộng biên, KTO học từ nhãn đơn.
 - Nhận ra ba cái bẫy: câu được chọn cũng có thể khó sinh hơn, mô hình lợi dụng độ dài, và dữ liệu cố định không phủ hết.
-.pre B6 và HF2 về Bradley–Terry, HF3 về phần thưởng trừ KL, B7, F2 và F3 về đạo hàm và xác suất. DP1–DP5 có phần suy luận chi tiết.
-.next DP1–DP5 đào sâu DPO; IP1–IP2 về IPO, SP1–SP2 về SimPO, KT1–KT2 về KTO; FW3 đọc mã nguồn.
+.pre HF2 về Bradley–Terry, HF3 về phần thưởng trừ KL. DP1–DP5 có phần suy luận chi tiết của từng mảnh, bài này ghép chúng lại.
+.next IP1–IP2 về IPO, SP1–SP2 về SimPO, KT1–KT2 về KTO; PO1 đặt cả bốn cạnh nhau để chọn; FW3 đọc mã nguồn.
 [[/]]
 
-RLHF thường được viết thành một câu gọn: tối đa hóa phần thưởng kỳ vọng trừ đi $\beta$ lần $\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$, với $\beta>0$. Phần thưởng kéo mô hình về phía câu người ta thích, KL kéo nó về gần mô hình tham chiếu. Lưu ý KL ở đây là một khoản phạt, chưa phải hàng rào cứng: mô hình vẫn đi xa được nếu phần thưởng đủ lớn.
+RLHF thường được viết thành một câu gọn: tối đa hóa phần thưởng kỳ vọng trừ đi $\beta$ lần $\mathrm{KL}(\pi\,\|\,\pi_{\text{ref}})$, với $\beta>0$. Phần thưởng kéo mô hình về phía câu người ta thích, KL kéo nó về gần mô hình tham chiếu $\pi_{\text{ref}}$ (ở các bài DP ta gọi nó là $q$). KL ở đây là một khoản phạt, chưa phải hàng rào cứng: mô hình vẫn đi xa được nếu phần thưởng đủ lớn.
 
 Cách quen thuộc để giải bài toán này là huấn luyện mô hình phần thưởng rồi chạy PPO. DPO đi đường tắt, và đường tắt ấy bắt đầu từ chỗ bài toán có sẵn lời giải viết ra được. HF3 và DP1 trình bày đầy đủ các điều kiện, cũng như điều gì mất đi khi chuyển sang mạng nơ-ron với dữ liệu hữu hạn.
 
 ## S6.1 | Lời giải viết sẵn của bài toán phần thưởng trừ KL
 
-Giả sử có ai đó cho ta biết phần thưởng $r(x,y)$ của mọi câu trả lời, và ta được tự do chọn policy. Nên chia xác suất thế nào? Cứ hình dung mỗi câu bắt đầu với xác suất cũ của nó, rồi được nhân thêm một hệ số tùy theo phần thưởng.
+Giả sử có ai đó cho ta biết phần thưởng $r(x,y)$ của mọi câu trả lời, và ta được tự do chọn policy. Cách chia xác suất tốt nhất rất dễ hình dung: mỗi câu bắt đầu với xác suất cũ của nó, rồi được nhân thêm một hệ số tùy theo phần thưởng.
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): \pi_r(y\mid x) = \dfrac{1}{Z(x)}\,\pi_{\text{ref}}(y\mid x)\,\exp\!\Big(\dfrac{1}{\beta}r(x,y)\Big)
@@ -54,9 +54,9 @@ Giả sử có ai đó cho ta biết phần thưởng $r(x,y)$ của mọi câu 
 
 ## S6.2 | Từ phần thưởng tới một bài phân loại
 
-Ta đã viết được phần thưởng theo policy, nhưng còn vướng $\beta\log Z(x)$ không tính nổi. Đến đây thì mô hình Bradley–Terry cứu ta, vì nó chỉ quan tâm tới **hiệu** hai phần thưởng: xác suất người chấm thích $y_w$ hơn $y_l$ là $\sigma(r_w-r_l)$. Hai câu trả lời cùng một prompt nên mang cùng một $\beta\log Z(x)$, và nó biến mất trong phép trừ.
+Ta đã viết được phần thưởng theo policy, nhưng còn vướng $\beta\log Z(x)$ không tính nổi. Mô hình Bradley–Terry gỡ được chỗ vướng này, vì nó chỉ quan tâm tới **hiệu** hai phần thưởng: xác suất người chấm thích câu thắng $y_w$ hơn câu thua $y_l$ là $\sigma(r_w-r_l)$. Hai câu trả lời cùng một prompt nên mang cùng một $\beta\log Z(x)$, và nó biến mất trong phép trừ.
 
-Thứ còn lại chỉ gồm các log-xác suất mà ta tính được. Đặt chúng vào loss log-sigmoid quen thuộc là có DPO. Phép triệt tiêu này đòi hai câu phải chung prompt và được chấm theo cùng một cách, đúng những điều DP3 kiểm tra kỹ.
+Thứ còn lại chỉ gồm các log-xác suất mà ta tính được. Đặt chúng vào loss log-sigmoid, loss bạn đã dùng để huấn luyện mô hình phần thưởng ở HF2, là có DPO. Phép triệt tiêu này đòi hai câu phải chung prompt và được chấm theo cùng một cách, đúng những điều DP3 kiểm tra kỹ.
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): \mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x,y_w,y_l)}\Big[\log\sigma\Big(\beta\log\dfrac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)} - \beta\log\dfrac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\Big)\Big]
@@ -99,13 +99,13 @@ Cái giá phải trả nằm ở dữ liệu: nó phủ tới đâu, nhãn đún
 
 ## S6.4 | Những cái bẫy, và bốn người họ hàng
 
-Phần lớn bất ngờ khi chạy DPO đến từ ba chuyện.
+Chạy xong, bạn sẽ có vài đường cong trông rất đẹp. Phần lớn bất ngờ sau đó đến từ ba chuyện mà các đường cong ấy không kể.
 
-- **Câu được chọn cũng có thể khó sinh hơn.** Loss chỉ giữ hiệu so với mô hình tham chiếu. DP4 dựng hai phân phối có cùng loss trên cặp mà phần xác suất dành cho câu chưa thấy khác hẳn nhau. Trong lần chạy của bạn có xảy ra không thì phải vẽ ra mới biết.
+- **Câu được chọn cũng có thể khó sinh hơn.** Loss chỉ giữ hiệu so với mô hình tham chiếu, nên cả hai câu cùng tụt mà loss vẫn giảm. DP4 dựng hai phân phối có cùng loss trên cặp mà phần xác suất dành cho câu chưa thấy khác hẳn nhau. Trong lần chạy của bạn có xảy ra không thì phải vẽ ra mới biết.
 - **Độ dài có thể thành đường tắt.** Nếu câu được chọn thường dài hơn, mô hình có thể học "viết dài" thay vì "viết hay". Hãy so kết quả theo nhóm độ dài.
 - **Dữ liệu cố định cũ dần.** Mô hình thay đổi còn cặp thì không. Có thể sinh và chấm cặp mới rồi huấn luyện tiếp, nhưng lợi ích phải cân với chi phí và chất lượng nhãn.
 
-Các phương pháp họ hàng mỗi cái sửa một chi tiết khác nhau:
+Các phương pháp họ hàng vẫn đi theo khung vừa rồi: chấm điểm mỗi câu, so với một thứ gì đó, rồi đưa phần chênh qua một hàm loss. Mỗi cái thay một mảnh trong khung ấy:
 
 - **IPO** tối đa tỉ lệ thắng kỳ vọng trước một phân phối đối thủ $\mu$, vẫn giữ KL tới $q$. Khi học từ cặp, nó thành loss bình phương với mức đích $1/(2\tau)$ cho khoảng cách. IP1 và IP2 suy ra điều này và chỉ rõ mức đích hữu hạn chưa ngăn được mọi kiểu quá khớp.
 - **SimPO** bỏ mô hình tham chiếu, dùng điểm trung bình mỗi token rồi trừ một biên $\gamma$. Đạt biên rồi nó vẫn đẩy tiếp, và chia cho độ dài sinh ra vài hệ quả riêng. SP1 và SP2 tính kỹ.
@@ -124,9 +124,9 @@ Các phương pháp họ hàng mỗi cái sửa một chi tiết khác nhau:
 
 ## S6.5 | Tính một loss DPO bằng tay
 
-Ta gom mọi thứ lại bằng một ví dụ đủ nhỏ để làm trên giấy. Câu được chọn có log-xác suất $-2$ theo mô hình đang học và $-3$ theo mô hình tham chiếu. Câu bị loại có $-4$ và $-2$. Lấy $\beta=0{,}1$.
+Muốn biết mình có đọc đúng log hay không, cách nhanh nhất là tự tính một dòng log trên giấy. Câu được chọn có log-xác suất $-2$ theo mô hình đang học và $-3$ theo mô hình tham chiếu. Câu bị loại có $-4$ và $-2$. Lấy $\beta=0{,}1$.
 
-Phần thưởng ngầm của câu được chọn là $0{,}1\times(-2+3)=0{,}1$. Của câu bị loại là $0{,}1\times(-4+2)=-0{,}2$. Margin bằng $0{,}1-(-0{,}2)=0{,}3$, và loss là $\log(1+e^{-0{,}3})\approx0{,}554$. So với $\ln2\approx0{,}693$ khi margin bằng 0, mô hình đã nghiêng đúng hướng. Khi viết mã, hãy dùng `logaddexp` hoặc `logsigmoid` để không tràn số nếu margin âm rất lớn.
+Phần thưởng ngầm của câu được chọn là $0{,}1\times(-2+3)=0{,}1$. Của câu bị loại là $0{,}1\times(-4+2)=-0{,}2$. Trong log, hai số này chính là `rewards/chosen` và `rewards/rejected`. Margin bằng $0{,}1-(-0{,}2)=0{,}3$, và loss là $\log(1+e^{-0{,}3})\approx0{,}554$. So với $\ln2\approx0{,}693$ khi margin bằng 0, mô hình đã nghiêng đúng hướng. Khi viết mã, hãy dùng `logaddexp` hoặc `logsigmoid` để không tràn số nếu margin âm rất lớn.
 
 Bốn con số trên là log-xác suất của **cả câu trả lời**: tổng qua các token sau khi dịch chuỗi đích đúng một vị trí, đã che prompt và phần đệm. Mô hình tham chiếu phải chấm cùng văn bản, cùng tokenizer, cùng chat template.
 
@@ -146,7 +146,7 @@ Hai bài bạn đã học giúp trả lời: [HF3](lesson:hf-objective) nêu đ�
 [[27 reflist]]
 [[/]]
 
-Muốn hiểu DPO tới nơi tới chốn, bạn đi theo cụm năm bài: [DP1](lesson:dpo-objective) suy ra loss, [DP2](lesson:dpo-gradients) xem gradient, [DP3](lesson:dpo-contracts) dựng điểm số từ token, [DP4](lesson:dpo-coverage) chỉ ra điều dữ liệu không nói, và [DP5](lesson:dpo-noise-evaluation) bàn về nhãn bất đồng cùng cách đánh giá.
+Nếu có chỗ nào trong bài còn lơ mơ, bạn biết nên quay lại đâu. [DP1](lesson:dpo-objective) suy ra loss từng bước. [DP2](lesson:dpo-gradients) trả lời "cặp nào bị đẩy mạnh". [DP3](lesson:dpo-contracts) dựng bốn log-xác suất từ token. [DP4](lesson:dpo-coverage) chỉ ra điều dữ liệu không nói, và [DP5](lesson:dpo-noise-evaluation) bàn về nhãn bất đồng cùng cách đánh giá.
 
 [[29 reflist]]
 [[/]]

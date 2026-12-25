@@ -21,17 +21,19 @@ Bằng chứng giữ kỹ năng cũ
 - Phân biệt ba câu hỏi: điểm trên một benchmark cố định, chất lượng trên câu hỏi tương lai, và chất lượng của cả quy trình huấn luyện.
 - Đọc bốn loại kết luận theo biên: tốt hơn, tốt hơn đáng kể, không kém hơn, tương đương.
 - Tính cận dưới đồng thời cho nhiều miền và ước lượng cỡ mẫu trong mô hình phân phối chuẩn, biết rõ giả định đi kèm.
-.pre Chương 11, MC1, ST2, CS2 và MI1. MR8 và MR9 sẽ dùng lại các định nghĩa ở đây.
-.next SY2, MR10 và D5.
+.pre Bài 11 (mục 11.9 đặt vấn đề), MC1 (đơn vị độc lập và so theo cặp), ST2 (khoảng tin cậy và p-value), CS2 (đọc bảng benchmark), MI1 (điểm theo từng miền). MR8 và MR9 sẽ dùng lại các định nghĩa ở đây.
+.next SY2 (chuyện gì xảy ra khi mô hình được chọn sau khi nhìn điểm), SY3 (biến kết luận thành hành động), MR10 và D5 (dùng phiếu này trong đồ án).
 [[/]]
 
 ## SY1.1 | "Tốt hơn" là tốt hơn về cái gì?
 
-Câu "mô hình mới tốt hơn" có thể mang ba nghĩa. Nó có thể nói về một checkpoint trên đúng một bộ câu hỏi. Nó có thể nói về chất lượng kỳ vọng trên những prompt sẽ gặp sau này. Hoặc nó nói về cả quy trình huấn luyện: nếu chạy lại nhiều lần, trung bình có tốt hơn không? Mỗi nghĩa ứng với một đại lượng cần ước lượng khác nhau, thống kê gọi là *estimand*.
+Câu "mô hình mới tốt hơn" có thể mang ba nghĩa. Nó có thể nói về một checkpoint trên đúng một bộ câu hỏi. Nó có thể nói về chất lượng kỳ vọng trên những prompt sẽ gặp sau này. Hoặc nó nói về cả quy trình huấn luyện: nếu chạy lại nhiều lần, trung bình có tốt hơn không? Mỗi nghĩa ứng với một đại lượng cần ước lượng khác nhau, thống kê gọi đại lượng ấy là *estimand*.
 
-Nghĩa thứ nhất đơn giản nhất. Mô hình cố định, giải mã tất định, chấm hết bộ câu hỏi thì điểm trung bình là một phép tính, không có gì để bất định. Vừa bước sang câu hỏi tương lai, bạn cần thêm giả định về cách lấy mẫu. Và đừng để số token đánh lừa: một nghìn token trong cùng một câu trả lời không phải là một nghìn quan sát độc lập.
+Nghĩa thứ nhất đơn giản nhất. Mô hình cố định, giải mã tất định (cùng prompt luôn ra cùng câu trả lời), chấm hết bộ câu hỏi thì điểm trung bình là một phép tính, không có gì để bất định. Vừa bước sang câu hỏi tương lai, bạn cần thêm giả định về cách lấy mẫu. Và đừng để số token đánh lừa: một nghìn token trong cùng một câu trả lời không phải là một nghìn quan sát độc lập.
 
-Vì vậy, trước khi tính, hãy chốt năm thứ: so với mô hình nào, trên quần thể nào, bằng chỉ số gì, ngân sách giải mã bao nhiêu, và đơn vị độc lập là gì. Rồi đặt $\Delta=\text{mới}-\text{cũ}$. Với điểm số càng cao càng tốt, $\Delta$ dương là tiến bộ; với độ trễ hay chi phí thì phải đổi dấu. Hãy so hai mô hình trên cùng từng prompt, và nếu được thì ghép cặp cả seed huấn luyện. Nhiễu do chọn prompt, do bộ chấm và do lần huấn luyện là ba tầng khác nhau, đã gặp ở [MC1](lesson:mc-design), [CS2](lesson:cs-benchmark-evidence) và sẽ trở lại ở [MR9](lesson:mr9).
+Vì vậy, trước khi tính, hãy chốt năm thứ: so với mô hình nào, trên quần thể nào, bằng chỉ số gì, ngân sách giải mã bao nhiêu, và đơn vị độc lập là gì. Rồi đặt $\Delta=\text{mới}-\text{cũ}$. Với điểm số càng cao càng tốt, $\Delta$ dương là tiến bộ; với độ trễ hay chi phí thì phải đổi dấu.
+
+Hãy so hai mô hình trên cùng từng prompt, và nếu được thì ghép cặp cả seed huấn luyện. Cách này trừ đi phần khó dễ chung của mỗi prompt, nên $\Delta$ bớt nhiễu. Nhiễu do chọn prompt, do bộ chấm và do lần huấn luyện là ba tầng khác nhau, đã gặp ở [MC1](lesson:mc-design), [CS2](lesson:cs-benchmark-evidence) và sẽ trở lại ở [MR9](lesson:mr9).
 
 [[4 anim]]
 % scene=ci id=anim-sy-retention-evidence-1
@@ -45,9 +47,11 @@ Vì vậy, trước khi tính, hãy chốt năm thứ: so với mô hình nào, 
 
 ## SY1.2 | Ba vạch mốc: $0$, $\gamma$ và $-\delta$
 
-Hãy vẽ một trục số cho $\Delta$ và đặt lên đó ba vạch. Vạch $0$: vượt qua nó là **tốt hơn**. Vạch $\gamma>0$: mức cải thiện tối thiểu mà bạn thấy đáng công. Một mức tăng rất nhỏ có thể vượt vạch $0$ mà vẫn chưa tới $\gamma$. Vạch thứ ba nằm bên trái, ở $-\delta$, với $\delta>0$ là mức giảm lớn nhất bạn chấp nhận. Chứng minh $\Delta>-\delta$ gọi là chứng minh **không kém hơn** (noninferiority).
+Đã có $\Delta$, ta cần biết nó phải lớn tới đâu thì mỗi câu kết luận mới được phép nói ra. Hãy vẽ một trục số cho $\Delta$ và đặt lên đó ba vạch. Vạch $0$: vượt qua nó là **tốt hơn**. Vạch $\gamma>0$: mức cải thiện tối thiểu mà bạn thấy đáng công. Một mức tăng rất nhỏ có thể vượt vạch $0$ mà vẫn chưa tới $\gamma$. Vạch thứ ba nằm bên trái, ở $-\delta$, với $\delta>0$ là mức giảm lớn nhất bạn chấp nhận. Chứng minh $\Delta>-\delta$ gọi là chứng minh **không kém hơn** (noninferiority).
 
-Bằng chứng thì lấy từ đâu? Từ cận dưới tin cậy $L$, tức con số mà ta khá chắc $\Delta$ không nằm dưới nó. Nếu $L>-\delta$, dữ liệu ủng hộ kết luận không kém hơn. $L>0$ ủng hộ kết luận tốt hơn, còn $L>\gamma$ ủng hộ kết luận tốt hơn đáng kể. Trong ngôn ngữ kiểm định, giả thuyết không của ba câu này lần lượt là $\Delta\le-\delta$, $\Delta\le0$ và $\Delta\le\gamma$.
+Ta không nhìn thấy $\Delta$ thật, chỉ có một ước lượng $\widehat\Delta$ lẫn nhiễu. Vì vậy ta lùi lại một đoạn cho an toàn và dùng *cận dưới tin cậy* $L$, tức con số mà ta khá chắc $\Delta$ không nằm dưới nó. Khi ước lượng có phân phối chuẩn, $L$ là $\widehat\Delta$ trừ đi $1{,}645$ lần sai số chuẩn, với mức tin cậy một phía 95%.
+
+Nếu $L>-\delta$, dữ liệu ủng hộ kết luận không kém hơn. $L>0$ ủng hộ kết luận tốt hơn, còn $L>\gamma$ ủng hộ kết luận tốt hơn đáng kể. Trong ngôn ngữ kiểm định, giả thuyết không của ba câu này lần lượt là $\Delta\le-\delta$, $\Delta\le0$ và $\Delta\le\gamma$.
 
 Lưu ý ta so **cận dưới** với vạch mốc, chứ không so điểm ước lượng. Ước lượng nằm trên $-\delta$ mà độ bất định lớn thì chưa nói được gì. Đơn vị cũng phải rõ: giảm 1 điểm phần trăm trên một tỉ lệ thành công khác với giảm 1% so với giá trị cũ.
 
@@ -56,9 +60,13 @@ Lưu ý ta so **cận dưới** với vạch mốc, chứ không so điểm ư�
 .cap Bên trái là điều ta muốn đúng ở miền $d$. Bên phải là điều phải thấy trong dữ liệu để được nói như vậy.
 [[/]]
 
-Biên $\delta$ do ai quyết định? Do bạn, và phải quyết trước khi nhìn dữ liệu. Nếu cận dưới chạm đúng vạch thì theo quy tắc trên là chưa đạt, và lúc ấy mới nới biên cho vừa thì cả lập luận mất giá trị. Thống kê không chọn biên thay bạn được. Một lỗi nghiêm trọng đáng có biên hẹp hơn nhiều so với một benchmark tiện tay. Và nếu mốc so sánh yếu hay bộ chấm lệch thì "không kém hơn" chẳng nói được bao nhiêu.
+Biên $\delta$ do bạn quyết định, và phải quyết trước khi nhìn dữ liệu. Nếu cận dưới chạm đúng vạch thì theo quy tắc trên là chưa đạt, và lúc ấy mới nới biên cho vừa thì cả lập luận mất giá trị. Thống kê không chọn biên thay bạn được. Một lỗi nghiêm trọng đáng có biên hẹp hơn nhiều so với một benchmark tiện tay. Và nếu mốc so sánh yếu hay bộ chấm lệch thì "không kém hơn" chẳng nói được bao nhiêu.
 
 Có hai cách hiểu nhầm cần gỡ. Thứ nhất, mức tin cậy 95% nói về *quy trình*: nếu lặp lại nhiều lần với dữ liệu mới, ít nhất 95% số lần cận dưới không vượt quá $\Delta$ thật. Nó không nói rằng với đúng bộ dữ liệu trước mặt, xác suất $\Delta\ge L$ là 95%. Thứ hai, không kém hơn chưa phải là đủ tốt. Hai policy cùng chỉ thành công 10% có thể không kém nhau một cách rất chắc chắn, và cả hai đều chưa dùng được. Nếu cần một mức sàn chất lượng, hãy đặt nó thành một điều kiện riêng.
+
+:::far Lùi từng chút, bước nào cũng đạt
+"Không kém hơn" luôn là không kém hơn *ai*. Giả sử biên là 1 điểm và mỗi phiên bản được so với bản ngay trước nó. Năm lần nâng cấp, lần nào cũng giảm $0{,}9$ điểm, đo đủ kỹ nên lần nào cũng đạt, thì bản cuối đã thấp hơn bản gốc $4{,}5$ điểm. Huấn luyện nhiều giai đoạn nối nhau như ở NE3 dễ gặp cảnh này, nên hãy giữ thêm một mốc cố định. Với mô hình của bạn, đó nên là bản nào?
+:::
 
 ## SY1.3 | "Không có ý nghĩa thống kê" có hai nguyên nhân rất khác nhau
 
@@ -66,15 +74,19 @@ Quay lại câu nói ở đầu bài. Ta không bác bỏ được $\Delta=0$ v�
 
 **Ví dụ A:** ước lượng $0$, sai số chuẩn $2$. Không thấy thay đổi gì, nhưng khoảng bất định rộng tới mức chưa loại được một cú giảm lớn. Câu trả lời đúng là chưa biết.
 
-**Ví dụ B:** ước lượng $-0{,}5$, sai số chuẩn $0{,}2$. Cận dưới một phía 95% là $-0{,}5-1{,}645\times0{,}2\approx-0{,}829$. Với biên $\delta=1$, mô hình này đạt "không kém hơn". Thế nhưng khoảng hai phía 95% là $[-0{,}892;\,-0{,}108]$, nằm trọn dưới $0$: dữ liệu cho thấy mô hình có giảm. Hai kết luận không mâu thuẫn: nó có giảm, trong phạm vi bạn đã chấp nhận.
+**Ví dụ B:** ước lượng $-0{,}5$, sai số chuẩn $0{,}2$. Cận dưới một phía 95% là $-0{,}5-1{,}645\times0{,}2\approx-0{,}829$. Với biên $\delta=1$, mô hình này đạt "không kém hơn". Thế nhưng khoảng hai phía 95%, lấy $1{,}96$ lần sai số chuẩn về mỗi bên, là $[-0{,}892;\,-0{,}108]$, nằm trọn dưới $0$: dữ liệu cho thấy mô hình có giảm. Hai kết luận không mâu thuẫn: nó có giảm, trong phạm vi bạn đã chấp nhận.
 
-Còn nếu bạn muốn nói hai mô hình **tương đương** thì sao? Lúc này phải chặn cả hai phía: $\Delta$ nằm giữa $-\delta_L$ và $\delta_U$, đều chốt trước. Cách làm quen thuộc là TOST, gồm hai kiểm định một phía, phải bác bỏ cả $\Delta\le-\delta_L$ lẫn $\Delta\ge\delta_U$. Với mô hình chuẩn đối xứng và $\alpha=0{,}05$, điều đó giống hệt việc kiểm tra khoảng tin cậy trung tâm **90%** có nằm trọn trong vùng tương đương không. Con số 90% hay làm người ta ngạc nhiên: mỗi phía được bỏ ra 5%, nên phần giữa còn 90%. Bài của Lakens trong phần nguồn trình bày kỹ về TOST và việc chọn biên trước.
+:::slow Hai cái cân
+Bạn được phép sụt tối đa 1 kg. Cái cân thứ nhất rất cũ, mỗi lần cân xê dịch vài ký. Nó chỉ đúng con số tháng trước, nhưng bạn có thể đã sụt 3 kg mà nó không thấy: đó là ví dụ A. Cái cân thứ hai rất chuẩn, báo sụt nửa ký, sai số vài lạng. Bạn biết chắc mình có sụt, và cũng biết chắc chưa quá 1 kg: đó là ví dụ B. Cái cân nói rõ tới đâu thì ta kết luận tới đó.
+:::
+
+Còn nếu bạn muốn nói hai mô hình **tương đương**, tức là không giảm nhiều mà cũng không tăng nhiều? Lúc này phải chặn cả hai phía: $\Delta$ nằm giữa $-\delta_L$ và $\delta_U$, đều chốt trước. Cách làm quen thuộc là TOST (two one-sided tests), gồm hai kiểm định một phía, phải bác bỏ cả $\Delta\le-\delta_L$ lẫn $\Delta\ge\delta_U$. Với mô hình chuẩn đối xứng và $\alpha=0{,}05$, trong đó $\alpha$ là mức sai lầm cho phép, điều đó giống hệt việc kiểm tra khoảng tin cậy trung tâm **90%** có nằm trọn trong vùng tương đương không. Con số 90% hay làm người ta ngạc nhiên: mỗi phía được bỏ ra 5%, nên phần giữa còn 90%. Bài của Lakens trong phần nguồn trình bày kỹ về TOST và việc chọn biên trước.
 
 ## SY1.4 | Trung bình tăng, nhưng từng miền thì sao?
 
-Một mô hình có mức thay đổi ở ba miền: toán $+2$, code $-0{,}4$, làm theo chỉ dẫn (IF) $+0{,}2$ điểm. Trung bình là $+0{,}6$. Nhưng đã đủ bằng chứng rằng **cả ba** miền đều không giảm quá 2 điểm chưa?
+Tới giờ ta chỉ có một $\Delta$. Mô hình thật có nhiều kỹ năng, mỗi kỹ năng một $\Delta$. Giả sử mức thay đổi ước lượng ở ba miền là: toán $+2$, code $-0{,}4$, làm theo chỉ dẫn (IF) $+0{,}2$ điểm. Trung bình là $+0{,}6$. Nhưng đã đủ bằng chứng rằng **cả ba** miền đều không giảm quá 2 điểm chưa?
 
-Giả sử sai số chuẩn đã biết là $0{,}45$, $0{,}6$ và $1{,}2$. Vì có ba kết luận cùng lúc, ta chia mức sai lầm $0{,}05$ cho 3 (cách của Bonferroni). Phân vị chuẩn tại $1-0{,}05/3$ là khoảng $2{,}128$, lớn hơn mức $1{,}645$ quen thuộc. Cận dưới của từng miền:
+Giả sử sai số chuẩn đã biết là $0{,}45$, $0{,}6$ và $1{,}2$. Ba kết luận cùng lúc là ba cơ hội để nhầm, nên ta chia mức sai lầm $0{,}05$ cho 3 (cách của Bonferroni, SY2 sẽ nói vì sao cách này đúng). Phân vị chuẩn tại $1-0{,}05/3$ là khoảng $2{,}128$, lớn hơn mức $1{,}645$ quen thuộc. Cận dưới của từng miền:
 
 $$2-2{,}128\times0{,}45\approx1{,}042,\quad -0{,}4-2{,}128\times0{,}6\approx-1{,}677,\quad 0{,}2-2{,}128\times1{,}2\approx-2{,}354$$
 
@@ -89,7 +101,7 @@ Nhờ cách chia này, bạn được báo cáo từng miền với một mức 
 
 ## SY1.5 | Chỉ cần đúng một câu "tất cả đều đạt" thì có phải chia $\alpha$ không?
 
-Giả sử bạn không cần nói về từng miền, chỉ có đúng một khẳng định, chốt từ trước: "mọi miền đều không kém hơn". Khi đó có thể kiểm định từng miền ở nguyên mức $\alpha$, và chỉ kết luận khi **tất cả** đều đạt. Cách này gọi là kiểm định giao-hợp (intersection-union).
+Bonferroni khắt khe vì nó trả tiền cho quyền nói về từng miền. Giả sử bạn không cần quyền ấy, chỉ có đúng một khẳng định, chốt từ trước: "mọi miền đều không kém hơn". Khi đó có thể kiểm định từng miền ở nguyên mức $\alpha$, và chỉ kết luận khi **tất cả** đều đạt. Cách này gọi là kiểm định giao-hợp (intersection-union).
 
 Vì sao không phải chia? Hãy xét trường hợp khẳng định ấy sai. Khi đó có ít nhất một miền thật sự kém. Muốn kết luận nhầm, bạn phải kết luận nhầm ở *chính miền đó*, mà xác suất nhầm ở một miền chỉ tối đa $\alpha$. Đòi thêm các miền khác cùng đạt chỉ làm xác suất nhỏ đi. Lập luận này cũng không cần các miền độc lập.
 
@@ -97,21 +109,28 @@ Vì sao không phải chia? Hãy xét trường hợp khẳng định ấy sai. 
 
 ## SY1.6 | Cần bao nhiêu dữ liệu để khỏi phải nói "chưa biết"?
 
-IF ở trên không đạt vì đo quá nhiễu. Lẽ ra ta nên tính cỡ mẫu từ đầu. Giả sử hiệu số theo cặp có độ lệch chuẩn đã biết $\sigma$, thay đổi thật dự kiến là $\mu>-\delta$, và có $n$ đơn vị độc lập. Xác suất ta kết luận được "không kém hơn" (gọi là power) là
+IF ở trên không đạt vì đo quá nhiễu. Lẽ ra ta nên tính cỡ mẫu từ đầu. Giả sử hiệu số theo cặp có độ lệch chuẩn đã biết $\sigma$, thay đổi thật dự kiến là $\mu>-\delta$, và có $n$ đơn vị độc lập. Khi ấy sai số chuẩn là $\sigma/\sqrt n$, và ta kết luận được "không kém hơn" khi $\widehat\Delta-z_{1-\alpha}\,\sigma/\sqrt n>-\delta$. Vì $\widehat\Delta$ dao động quanh $\mu$, trừ $\mu$ rồi chia cho $\sigma/\sqrt n$ sẽ đưa nó về phân phối chuẩn tắc. Xác suất đạt được kết luận (gọi là power) vì thế là
 
 $$\Phi\!\left(\frac{(\mu+\delta)\sqrt n}{\sigma}-z_{1-\alpha}\right)$$
 
-Ở đây $\Phi$ là hàm phân phối tích lũy của phân phối chuẩn, còn $\mu+\delta$ là khoảng cách từ sự thật tới vạch mốc. Muốn đạt power $\pi$, giải ngược ra
+Ở đây $\Phi$ là hàm phân phối tích lũy của phân phối chuẩn, còn $\mu+\delta$ là khoảng cách từ sự thật tới vạch mốc. Muốn đạt power $\pi$, phần trong ngoặc phải bằng ít nhất $z_\pi$. Giải ngược ra
 
 $$n\ge\left[\frac{(z_{1-\alpha}+z_\pi)\,\sigma}{\mu+\delta}\right]^2$$
 
-Thay $\sigma=4$, $\mu=0$, $\delta=1$, $\alpha=0{,}05$ và $\pi=0{,}8$: $(1{,}645+0{,}842)\times4\approx9{,}95$, bình phương rồi làm tròn lên được $99$ đơn vị. Ở ví dụ này, thu biên $\delta$ còn một nửa thì số đơn vị tăng gấp bốn.
+Thay $\sigma=4$, $\mu=0$, $\delta=1$, $\alpha=0{,}05$ và $\pi=0{,}8$: $(1{,}645+0{,}842)\times4\approx9{,}95$, bình phương rồi làm tròn lên được $99$ đơn vị. Ở ví dụ này, thu biên $\delta$ còn một nửa thì số đơn vị tăng gấp bốn, cùng lý do với F1: sai số chỉ giảm theo căn bậc hai của số mẫu.
 
 Đây là công thức cho kiểm định một phía với $\sigma$ đã biết. Nếu $\sigma$ chỉ lấy từ một lần thử nhỏ, chính con số $99$ cũng còn bất định; nếu có nhiều khẳng định thì phân vị phải đổi theo. Quan trọng nhất là đơn vị: 99 cặp prompt không thay được 99 lần huấn luyện, khi câu hỏi của bạn là về quy trình huấn luyện. Và nếu cuối cùng vẫn "không đạt", hãy nhớ đó có thể là chưa đủ thông tin, chứ chưa hẳn là thuật toán kém.
 
 ## SY1.7 | Viết phiếu giữ kỹ năng cũ
 
-Ta gom tất cả lại thành một phiếu ngắn, viết phần lớn **trước** khi có kết quả. Phiếu ghi đại lượng muốn ước lượng và quần thể; mốc so sánh; chiều và đơn vị của chỉ số; biên của từng miền kèm lý do; cách ghép cặp và nhóm dữ liệu; nói về một mô hình cố định hay cả quy trình; loại khoảng tin cậy hoặc nhóm kiểm định; đã lựa chọn những gì; số đếm và chi phí. Khi có kết quả, điền ước lượng cùng độ bất định, những chỗ vi phạm hoặc hỏng, và phần chưa đo.
+Mọi con số trong bài đều dựa vào những điều phải chốt trước, nên ta gom chúng lại thành một phiếu ngắn, viết phần lớn **trước** khi có kết quả. Phiếu gồm:
+
+- đại lượng muốn ước lượng, quần thể và mốc so sánh; nói về một mô hình cố định hay cả quy trình;
+- chiều và đơn vị của chỉ số, biên của từng miền kèm lý do;
+- cách ghép cặp và nhóm dữ liệu, loại khoảng tin cậy hoặc nhóm kiểm định;
+- đã lựa chọn những gì, số đếm và chi phí.
+
+Khi có kết quả, điền ước lượng cùng độ bất định, những chỗ vi phạm hoặc hỏng, và phần chưa đo.
 
 Nếu dữ liệu quá ít, hãy viết thẳng: "đây là con số thăm dò", rồi đề xuất thí nghiệm tiếp theo. Đừng gán "đạt" hay "không đạt" theo cảm giác. Phiếu này cũng chỉ nói về những gì đã đo. Student có kết hợp được các kỹ năng ở nhiệm vụ mới, hay có an toàn ở ngoài bộ kiểm tra không, là chuyện của [MI3](lesson:mi-conditioning-composition) và [MR8](lesson:mr8).
 

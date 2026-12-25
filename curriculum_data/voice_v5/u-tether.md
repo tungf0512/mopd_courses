@@ -19,8 +19,8 @@ Baseline nhóm thì đáng tin nhưng chấm rất thô. Critic nhìn được t
 - Suy ra nghiệm đóng của $\rho$ và hiểu vì sao hỗn hợp không bao giờ tệ hơn đầu mút tốt hơn.
 - Giải thích vì sao không được khớp $\rho$ trên return của chính batch đang dùng, và tự đo độ lệch nếu làm sai.
 - So sánh TETHER với lựa chọn "một trong hai" của EVPO, và biết lúc nào mỗi cách hợp hơn.
-.pre U8 (baseline nhóm LOO, EV), U9 (điều kiện hợp lệ), F3 (baseline), F1 (Monte Carlo).
-.next A1 và A2 (so sánh có kiểm soát), D5, và U6 (ScaleRL) với cùng tinh thần "đo được tới đâu thì tin tới đó".
+.pre U8 (baseline nhóm LOO, EV), U9 (điều kiện để baseline không làm lệch gradient), LA2 (chiếu và least squares), F1 (Monte Carlo).
+.next U16 (AC2 cũng hỏi "tin critic tới đâu", nhưng hỏi riêng cho từng bài), A2 (so sánh hai cách huấn luyện cho công bằng), D5 (tự thiết kế thí nghiệm).
 [[/]]
 
 ## U10.1 | Hai người chấm, mỗi người một tật
@@ -60,7 +60,9 @@ Thế nào là một $\rho$ tốt? Baseline sinh ra để đoán return, vậy t
 
 $$\hat\rho=\arg\min_{\rho\in[0,1]}\sum_{(i,t)}\big(R_i-b^{\text{TETHER}}_{i,t}(\rho)\big)^2$$
 
-Biểu thức này gọn hẳn nếu đặt tên cho hai đại lượng. Gọi $A_B=R-b^{\text{LOO}}$ là phần baseline nhóm đoán hụt, và $\Delta=V-b^{\text{LOO}}$ là khoảng cách từ mốc của nhóm tới mốc của critic. Khi trộn với trọng số $\rho$, phần đoán hụt còn lại là $A_\rho=A_B-\rho\Delta$. Bình phương lên, ta có một parabol theo $\rho$, và đáy của parabol thì tính được ngay.
+Biểu thức này gọn hẳn nếu đặt tên cho hai đại lượng. Gọi $A_B=R-b^{\text{LOO}}$ là phần baseline nhóm đoán hụt, và $\Delta=V-b^{\text{LOO}}$ là khoảng cách từ mốc của nhóm tới mốc của critic. Trộn với trọng số $\rho$ nghĩa là đứng ở mốc của nhóm rồi đi một phần $\rho$ quãng đường sang mốc của critic, nên phần đoán hụt còn lại là $A_\rho=A_B-\rho\Delta$.
+
+Bình phương lên rồi lấy trung bình, ta có một parabol theo $\rho$. Đạo hàm của nó là $-2\,\mathbb{E}[A_B\Delta]+2\rho\,\mathbb{E}[\Delta^2]$. Cho bằng 0, chuyển vế, chia cho $\mathbb{E}[\Delta^2]$ là ra đáy:
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): \mathcal{L}(\rho)=\mathbb{E}\big[A_B^2\big]-2\rho\,\mathbb{E}\big[A_B\Delta\big]+\rho^2\,\mathbb{E}\big[\Delta^2\big]\;\Rightarrow\;\rho^{\star}=\operatorname{clip}_{[0,1]}\!\Big(\dfrac{\mathbb{E}[A_B\Delta]}{\mathbb{E}[\Delta^2]}\Big),\qquad \mathbb{E}\big[A_{\rho^\star}^2\big]\le\min\!\big(\mathbb{E}[(R-B)^2],\,\mathbb{E}[(R-V)^2]\big)
@@ -77,7 +79,13 @@ Biểu thức này gọn hẳn nếu đặt tên cho hai đại lượng. Gọi 
 
 Thử với hai vị trí cho dễ thấy. Ở vị trí thứ nhất, $R=1$, nhóm đoán $0{,}6$, critic đoán $0{,}9$, nên $A_B=0{,}4$ và $\Delta=0{,}3$. Ở vị trí thứ hai, $R=0$, nhóm đoán $0{,}5$, critic đoán $0{,}6$, nên $A_B=-0{,}5$ và $\Delta=0{,}1$.
 
-Tử số là $0{,}4\times0{,}3-0{,}5\times0{,}1=0{,}07$. Mẫu số là $0{,}09+0{,}01=0{,}10$. Vậy $\rho=0{,}7$. Tổng sai số bình phương khi chỉ nghe nhóm là $0{,}41$, khi chỉ nghe critic là $0{,}37$, còn khi trộn là $0{,}361$. Critic đoán khá sát ở vị trí đầu và sai nhiều hơn nhóm ở vị trí sau, nên giữ lại một phần tiếng nói của nhóm có lợi hơn là bỏ hẳn.
+Tử số là $0{,}4\times0{,}3-0{,}5\times0{,}1=0{,}07$. Mẫu số là $0{,}09+0{,}01=0{,}10$. Vậy $\rho=0{,}7$.
+
+Trộn như vậy có lợi thật không? Chỉ nghe nhóm, tổng sai số bình phương là $0{,}4^2+0{,}5^2=0{,}41$. Chỉ nghe critic thì được $0{,}1^2+0{,}6^2=0{,}37$. Khi trộn, hai phần hụt còn $0{,}4-0{,}7\times0{,}3=0{,}19$ và $-0{,}5-0{,}7\times0{,}1=-0{,}57$, tổng bình phương là $0{,}361$. Critic đoán khá sát ở vị trí đầu và sai nhiều hơn nhóm ở vị trí sau, nên giữ lại một phần tiếng nói của nhóm có lợi hơn là bỏ hẳn.
+
+:::far Bạn đã tính con số này ở LA2
+Xếp ví dụ trên thành hai vector, $\Delta=(0{,}3;\,0{,}1)$ và $A_B=(0{,}4;\,-0{,}5)$. Trước khi cắt, $\rho$ là $\Delta^\top A_B/\Delta^\top\Delta$, đúng hệ số chiếu $a^\top b/a^\top a$ ở [LA2](lesson:la-projection): ta chiếu phần nhóm đoán hụt lên hướng mà critic đề nghị sửa. [MC1](lesson:mc-design) cũng tìm đáy của một parabol như thế để biết nên trừ control variate mạnh tay cỡ nào, và dặn rằng ước lượng hệ số ấy từ chính dữ liệu đang đo thì bảo đảm không lệch mất chỗ dựa. Mục sau gặp đúng chuyện này.
+:::
 
 ## U10.3 | Đừng dùng return của batch này để chọn $\rho$ cho chính nó
 
@@ -85,25 +93,31 @@ Công thức đã có, nhưng nếu lắp nó vào vòng huấn luyện theo cá
 
 Vấn đề nằm ở chỗ $\rho$ được khớp từ các return $R_i$. Dùng nó cho chính batch này thì baseline của câu $i$ đã ngầm chứa $R_i$. Điều đó vi phạm điều kiện hợp lệ ở Bài U8.5: baseline không được biết trước kết quả của chính câu mà nó đang chấm. Gradient sẽ lệch.
 
+:::slow Lệch về phía nào?
+Lấy batch nhỏ nhất, chỉ một vị trí. Nhóm đoán $0{,}5$, critic đoán $0{,}9$. Nếu $R=1$, critic gần hơn, nên khớp ra $\rho=1$, baseline $0{,}9$, advantage $0{,}1$. Nếu $R=0$, nhóm gần hơn, nên $\rho=0$, baseline $0{,}5$, advantage $-0{,}5$.
+
+Giờ khóa $\rho=0{,}5$ từ trước. Baseline luôn là $0{,}7$, hai advantage là $0{,}3$ và $-0{,}7$, cách nhau đúng 1 điểm như phần thưởng. Còn baseline khớp tại chỗ thì chạy theo kết quả, nên khen và chê chỉ cách nhau $0{,}6$. Tín hiệu học bị co lại.
+:::
+
 Cách chữa là để $\rho$ **đi chậm một nhịp**. Advantage của batch $k$ được tính bằng $\rho_{k-1}$, con số đã có trước khi batch $k$ xuất hiện. Xong xuôi ta mới lấy return của batch $k$ để khớp $\hat\rho_k$, dành cho batch $k+1$.
 
 Mỗi batch hữu hạn lại cho một $\hat\rho_k$ khá nhiễu, nên ta làm mượt nó bằng trung bình trượt mũ (EMA):
 
 $$\rho_k=d\,\rho_{k-1}+(1-d)\,\hat\rho_k,\qquad d=0{,}95,\quad \rho_0=0$$
 
-Với $d=0{,}95$, mỗi batch chỉ góp $5\%$ tiếng nói. Nếu batch đầu tiên cho $\hat\rho=0{,}18$ thì $\rho$ mới nhích từ $0$ lên $0{,}009$. Critic phải tỏ ra hữu ích qua nhiều batch liên tiếp mới được tin.
+Với $d=0{,}95$, mỗi batch chỉ góp $5\%$ tiếng nói. Nếu batch đầu tiên cho $\hat\rho=0{,}18$ thì $\rho$ mới nhích từ $0$ lên $0{,}009$. Critic phải tỏ ra hữu ích qua nhiều batch liên tiếp mới được tin. Đây là đánh đổi bạn đã gặp với bandit ở [R5](lesson:rl-bandits): nhớ dài thì con số êm, nhưng chậm nhận ra tình hình đã khác.
 
 ## U10.4 | Vì sao phải bỏ câu đang chấm ra khỏi trung bình nhóm?
 
 Cùng một nguyên tắc ấy giải thích luôn chữ "leave-one-out". Trung bình của cả nhóm có chứa $R_i$, nên khi dùng nó làm mốc cho câu $i$, một phần kết quả của câu $i$ đã lẫn vào mốc. Trung bình của các câu còn lại, $\{R_j\}_{j\ne i}$, thì không, vì chúng được sinh độc lập.
 
-Nhìn theo cách của U9, TETHER là một PVF rất đơn giản. Phần thưởng của các câu cùng nhóm là thông tin đặc quyền của câu $i$. LOO rút gọn chúng thành một con số, rồi TETHER nội suy con số ấy với critic thường.
+Nhìn theo cách của U9, TETHER là một PVF (critic được xem thông tin mà policy không thấy) rất đơn giản. Phần thưởng của các câu cùng nhóm là thông tin đặc quyền của câu $i$. LOO rút gọn chúng thành một con số, rồi TETHER nội suy con số ấy với critic thường.
 
-Phiên bản "LOO group" trong thí nghiệm CodeIO ở U9 dùng cùng ý tưởng nhưng linh hoạt hơn nhiều. Critic ở đó đọc cả chuỗi suy nghĩ viết dở lẫn toàn bộ các câu cùng nhóm kèm phần thưởng, và tự học xem nên để ý điều gì. TETHER thì chỉ học đúng một số là $\rho$.
+Thí nghiệm CodeIO ở U9, nơi critic được xem ba câu khác trong nhóm, dùng cùng ý tưởng nhưng linh hoạt hơn nhiều. Critic ở đó đọc cả chuỗi suy nghĩ viết dở lẫn toàn bộ các câu cùng nhóm kèm phần thưởng, và tự học xem nên để ý điều gì. TETHER thì chỉ học đúng một số là $\rho$.
 
 ## U10.5 | Trộn mềm hay chọn hẳn một bên?
 
-TETHER không phải phương pháp duy nhất kết hợp critic với baseline nhóm. EVPO (Pan và cộng sự, 2026) chọn cứng: trên mỗi batch, tính explained variance của critic, dương thì dùng critic, ngược lại thì dùng trung bình nhóm.
+TETHER không phải phương pháp duy nhất kết hợp critic với baseline nhóm. EVPO (Pan và cộng sự, 2026) chọn cứng: trên mỗi batch, tính explained variance của critic, tức phần dao động của return mà critic giải thích được. Số ấy dương thì dùng critic, ngược lại thì dùng trung bình nhóm.
 
 Nếu coi hai baseline là cố định và biết chính xác phân phối dữ liệu, trộn mềm không bao giờ đoán return tệ hơn đầu mút tốt hơn, và tốt hơn hẳn khi nghiệm nằm bên trong. Nghe như TETHER thắng tuyệt đối, nhưng dữ liệu thật thì hữu hạn. $\rho$ khớp từ một batch có thể quá khớp với batch đó, nên bảo đảm trên không nhất thiết đúng ở từng lần cập nhật.
 
@@ -119,13 +133,13 @@ Chính bài báo cũng chỉ ra khi nào EVPO có thể hợp hơn: khi nghiệm
 
 ## U10.6 | Bài báo thu được gì
 
-Bài báo so TETHER với từng "đầu mút" của nó, tức baseline critic thường (VF) và baseline trung bình nhóm.
+Đoán return tốt hơn trên giấy chưa chắc đã huấn luyện tốt hơn. Để kiểm tra, bài báo so TETHER với từng "đầu mút" của nó, tức baseline critic thường (VF) và baseline trung bình nhóm.
 
 - **So với critic thường:** TETHER hơn ở cả bốn thiết lập, gồm Reasoning Gym $K=8$, CodeIO, Sudoku và MiniF2F.
 - **So với trung bình nhóm:** TETHER hơn ở Reasoning Gym và MiniF2F, ngang ở CodeIO. Ở Sudoku nó chưa bắt kịp hoàn toàn, nhưng giảm mạnh khoảng thua mà VF để lại.
 - **MiniF2F** là môi trường mới so với U9: chứng minh định lý bằng Lean qua nhiều lượt, tối đa 3 lần thử, sau mỗi lượt policy nhận phản hồi của trình biên dịch. Ở đây bài báo dùng Qwen3.5-4B vì Qwen3-4B-Instruct-2507 không thu được tín hiệu huấn luyện nào.
 
-Đường đi của $\rho$ cũng kể một câu chuyện. Mọi lần chạy đều bắt đầu ở $\rho=0$, rồi rời khỏi 0 khi critic bắt đầu giải thích được phần dao động của return mà trung bình nhóm bỏ sót. Nó dừng ở đâu thì tùy nhiệm vụ.
+Đường đi của $\rho$ cũng đáng xem. Mọi lần chạy đều bắt đầu ở $\rho=0$, rồi rời khỏi 0 khi critic bắt đầu giải thích được phần dao động của return mà trung bình nhóm bỏ sót. Nó dừng ở đâu thì tùy nhiệm vụ.
 
 Bất ngờ nằm ở Sudoku. Đây là nơi baseline VF yếu nhất, vậy mà $\rho$ lại hội tụ về trọng số critic lớn nhất. Các tác giả đoán rằng nếu dựa hẳn vào critic khi nó còn kém, việc học bị cản ngay từ đầu và thiệt hại cộng dồn. TETHER tránh được đoạn đó vì lúc đầu nó nghe nhóm, đợi critic giỏi lên rồi mới tin.
 
@@ -133,7 +147,7 @@ Bất ngờ nằm ở Sudoku. Đây là nơi baseline VF yếu nhất, vậy mà
 
 Dùng một $\rho$ duy nhất tức là giả định critic hơn hay kém baseline nhóm như nhau ở mọi vị trí. Sudoku cho thấy điều đó khó đúng. Khi lưới gần đầy, critic chỉ cần xác nhận vài ô cuối. Khi lưới còn trống, nó phải ngầm lấy trung bình trên vô số cách điền tiếp.
 
-Bài báo gợi ý một hướng chưa thử là **chia xô theo vị trí token**: chia các vị trí thành $M$ xô, mỗi xô có $\rho_m$ và EMA riêng. Chỗ cần cân nhắc là cỡ xô. Xô quá nhỏ thì ít mẫu, và ước lượng $\rho_m$ lại nhiễu.
+Bài báo gợi ý một hướng chưa thử là **chia xô theo vị trí token**: chia các vị trí thành $M$ xô, mỗi xô có $\rho_m$ và EMA riêng. Chỗ cần cân nhắc là cỡ xô. Xô quá nhỏ thì ít mẫu, và ước lượng $\rho_m$ lại nhiễu. AC2 ở U16 sẽ chia theo chiều khác: hỏi riêng từng bài toán xem critic đã đáng tin chưa.
 
 Giờ ta quay về hai điều đã khẳng định trong bài và kiểm tra bằng mã. Thí nghiệm đầu xem $\rho$ có tăng theo chất lượng critic không. Thí nghiệm sau đo cái giá của việc khớp $\rho$ trên chính batch đang dùng.
 

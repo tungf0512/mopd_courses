@@ -19,8 +19,8 @@ Không ai lên kế hoạch ra sân bay bằng từng thớ cơ. Ta nghĩ "gọi
 - Tính xem quên tính thời gian thì sai bao nhiêu, và sai về phía nào.
 - Nhận ra hai kiểu sụp thường gặp khi để agent tự học option.
 - Nhìn một agent LLM như một hệ phân cấp, và đặt đúng câu hỏi cho nó.
-.pre R6 về value iteration, R7 về backup $n$ bước.
-.next R24 về nhiều tác tử; U16 và U17 về gom nhiều hành động thành khối.
+.pre R6 về value iteration, tức quét lại bảng giá trị cho tới khi nó đứng yên; R7 về backup $n$ bước; R16 về chuyện chia cho số quyết định hay chia cho thời gian.
+.next R24 về nhiều tác tử; U16 và U17 về gom nhiều token hoặc nhiều lượt thành một khối để học.
 [[/]]
 
 ## R23.1 | Bạn không lên kế hoạch bằng từng thớ cơ
@@ -43,19 +43,25 @@ Cho agent chọn giữa các option thì phương trình Bellman thay đổi ra 
 .cap Phần thưởng thu được trên đường, cộng giá trị ở nơi dừng, chiết khấu đủ $k$ lần.
 [[/]]
 
-Chỗ mới duy nhất là $\gamma^k$ thay cho $\gamma$. Mỗi option dài ngắn khác nhau nên $k$ cũng khác nhau, và quá trình ở mức này được gọi là *semi-MDP*.
+Chỗ mới duy nhất là $\gamma^k$ thay cho $\gamma$. Backup $n$ bước ở R20 cũng có $\gamma^n$, nhưng ở đó $n$ do ta đặt sẵn, còn ở đây $k$ do option quyết định khi nó dừng. Mỗi option dài ngắn khác nhau nên $k$ cũng khác nhau, và quá trình ở mức này được gọi là *semi-MDP*.
 
-Một chữ $k$ nhỏ có đáng để ý tới vậy không? Ta so hai option với $\gamma=0{,}9$. Option dài đi năm bước rồi tới một nơi đáng giá 10, nên nó đáng $0{,}9^5\times10=5{,}905$. Option ngắn nhận ngay 2 điểm, hai bước sau tới một nơi đáng giá 4, nên nó đáng $2+0{,}81\times4=5{,}24$. Hai bên khá sát nhau.
+:::slow Đã chiết khấu bên trong $R$, sao còn nhân $\gamma^k$?
+Vì hai chỗ ấy lo hai đoạn đường khác nhau. Lấy option đi ba bước, mỗi bước 1 điểm, rồi tới nơi đáng giá 10, với $\gamma=0{,}9$. Phần dọc đường là $R=1+0{,}9+0{,}81=2{,}71$. Nơi dừng nằm sau ba bước nên chỉ còn đáng $0{,}9^3\times10=7{,}29$. Tổng là 10.
 
-Giờ quên thời gian, chiết khấu mỗi bên đúng một lần. Option dài thành $0{,}9\times10=9{,}0$, option ngắn thành $2+0{,}9\times4=5{,}6$. Bỗng dưng option dài bỏ xa. Lỗi này luôn nghiêng về cùng một phía: việc càng kéo dài thì càng được miễn nhiều lần chiết khấu. Với những option rất dài, agent sẽ học cách luôn chọn việc lê thê nhất.
+Thử lại bằng cách đi từng bước, ngược từ cuối: $1+0{,}9\times10=10$, lặp ba lần vẫn là 10. Gói lại hay đi lẻ phải ra cùng một số.
+:::
+
+Để thấy chữ $k$ nhỏ ấy nặng bao nhiêu, ta so hai option với $\gamma=0{,}9$. Option dài đi năm bước rồi tới một nơi đáng giá 10, nên nó đáng $0{,}9^5\times10=5{,}905$. Option ngắn nhận ngay 2 điểm, hai bước sau tới một nơi đáng giá 4, nên nó đáng $2+0{,}81\times4=5{,}24$. Hai bên khá sát nhau.
+
+Giờ quên thời gian, chiết khấu mỗi bên đúng một lần. Option dài thành $0{,}9\times10=9{,}0$, option ngắn thành $2+0{,}9\times4=5{,}6$. Bỗng dưng option dài bỏ xa. Lỗi này luôn nghiêng về cùng một phía: việc càng kéo dài thì càng được miễn nhiều lần chiết khấu. Với những option rất dài, agent sẽ học cách luôn chọn việc lê thê nhất. R16 có người nhân viên thích gom việc vì chỉ đếm điểm trên mỗi quyết định; đây là cùng một lỗi, viết bằng $\gamma$.
 
 ## R23.3 | Ba lợi ích, mỗi cái có điều kiện
 
-Vậy gom hành động lại được lợi gì? Lợi ích dễ thấy nhất là **tin tức đi nhanh hơn**. Trên hành lang 60 ô với phần thưởng ở cuối, value iteration dùng bước đơn cần 60 lượt quét để ô đầu biết tin. Thêm một option đi 10 ô thì chỉ cần 6 lượt. Giá trị tìm được vẫn đúng như cũ, vì các hành động đơn vẫn còn đó để chọn.
+Tính thời gian cho đúng rồi, ta xem gom hành động lại thì được gì. Lợi ích dễ thấy nhất là **tin tức đi nhanh hơn**. Trên hành lang 60 ô với phần thưởng ở cuối, value iteration dùng bước đơn cần 60 lượt quét để ô đầu biết tin. Thêm một option đi 10 ô thì chỉ cần 6 lượt. Giá trị tìm được vẫn đúng như cũ, vì các hành động đơn vẫn còn đó để chọn.
 
-Lợi ích thứ hai là **khám phá có hướng**. Bấm bừa ở mức từng bước thì agent lắc quanh một chỗ. Bấm bừa ở mức option thì nó đi được xa. Có điều, option phải dẫn tới những nơi có ích. Option dở còn làm khám phá kém đi.
+Lợi ích thứ hai là **khám phá có hướng**. Bấm bừa ở mức từng bước thì agent lắc quanh một chỗ. Bấm bừa ở mức option thì nó đi được xa: hành lang mười ô ở R18 đòi mười lần chọn đúng liên tiếp, còn với một option "đi năm ô" thì chỉ cần hai. Có điều, option phải dẫn tới những nơi có ích. Option dở còn làm khám phá kém đi.
 
-Lợi ích thứ ba là **dùng lại**. Đã học "mở cửa" ở phòng này thì sang phòng khác vẫn mở được. Muốn vậy, policy bên trong phải nhìn vào những đặc điểm chung như tay nắm và bản lề, chứ không được nhớ tọa độ của căn phòng cũ.
+Lợi ích thứ ba là dùng lại. Đã học "mở cửa" ở phòng này thì sang phòng khác vẫn mở được. Muốn vậy, policy bên trong phải nhìn vào những đặc điểm chung như tay nắm và bản lề, chứ không được nhớ tọa độ của căn phòng cũ.
 
 ## R23.4 | Để agent tự học option, và hai cách nó sụp
 
@@ -82,6 +88,10 @@ Gọi một agent con cũng là chọn một option. Agent chính quyết địn
 - Ai quyết định lúc dừng? Nếu agent con lần nào cũng chạy tới hết ngân sách, điều kiện dừng của nó quá yếu.
 - Thời gian có được tính vào không? Một agent con dùng 50 lượt phải bị coi là đắt hơn agent con dùng 2 lượt.
 - Đang chạy dở mà tình hình đổi thì có được ngắt không? Về lý thuyết, cho phép ngắt khi có lựa chọn tốt hơn không làm giảm giá trị.
+
+:::far Option có chiều dài cố định
+Ở [U17](lesson:u-tempo), một macro-step là một số vòng tương tác cố định, hết ngần ấy vòng thì dừng để critic chấm. Nhìn bằng con mắt của bài này, đó là một option có điều kiện dừng đơn giản nhất: đếm bước. Nó không co về một bước hay kéo dài suốt ván như ở R23.4, vì chiều dài không do gradient quyết định. Đổi lại, chỗ dừng có thể rơi vào giữa một việc đang dở. Bạn thử nghĩ xem dấu hiệu nào nên được phép kết thúc một chặng sớm hơn?
+:::
 
 ## R23.6 | Khi nào không nên phân cấp
 

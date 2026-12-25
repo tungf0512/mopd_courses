@@ -1,0 +1,91 @@
+{
+  "in-interventions": {
+    "num": "IN3",
+    "group": "Diễn giải mô hình · Nhìn vào bên trong",
+    "after": "in-sae",
+    "short": "Steering và activation patching",
+    "title": "Steering Và Activation Patching: Can Thiệp Để Biết Nhân Quả",
+    "lede": "Bẻ kim đồng hồ xăng về 0, xe vẫn chạy. Một con số bên trong mạng đọc được rất rõ, nhưng mô hình có dùng nó không? Muốn biết thì phải động tay vào.",
+    "learn": [
+      "Tính phần hồi phục khi chép activation giữa hai lần chạy, và đọc đúng hai chiều chép.",
+      "Chọn cách xóa một nút, và giải thích vì sao xóa về 0 có thể đánh lừa bạn.",
+      "Dựng một vector lái, vẽ đường liều lượng và nhận ra lúc quá liều."
+    ],
+    "pre": "IN1 về probe, CS1 về ablation bốn ô, LA2 về phép chiếu, ST2 về bootstrap.",
+    "next": "IN4 dùng can thiệp để kiểm tra feature mới sau post-training, SA2 bàn tiếp chuyện từ chối.",
+    "lab": "in_interventions.py",
+    "summary": [
+      "Probe cho biết thông tin có mặt, còn can thiệp cho biết mô hình có dùng thông tin ấy để trả lời hay không.",
+      "Chép vào lần hỏng hỏi một nút có đủ không, gỡ khỏi lần sạch hỏi thiếu nó có được không, và hai câu có thể có đáp án khác nhau.",
+      "Xóa về 0 đưa mạng tới một đầu vào nó chưa gặp, nên hãy ưu tiên giá trị lấy từ một prompt khác.",
+      "Vector lái là hiệu hai trung bình, và tăng liều mãi thì câu trả lời vỡ trước khi giọng đạt mức tối đa.",
+      "Một cặp prompt đẹp chưa phải bằng chứng, cần nhiều cặp, khoảng tin cậy và một nút đối chứng."
+    ],
+    "studio": [
+      "Giải thích cho người chưa học: vì sao kim đồng hồ xăng báo đúng mà bẻ kim đi thì xe vẫn chạy, và chuyện đó giống gì với một probe.",
+      "Mạng đồ chơi mới có hiệu logit bằng 1 + 0,5·A + 2·B·C. Lần sạch A = B = C = 1, lần hỏng cả ba bằng 0. Tự tính phần hồi phục khi chép riêng A, riêng B, rồi cả B và C.",
+      "Có người khoe: \"Cộng vector này vào thì mô hình trung thực hơn 20 điểm.\" Viết kế hoạch kiểm tra gồm đường liều lượng, một phép đo độ mạch lạc và một vector đối chứng."
+    ],
+    "refs": [
+      ["Heimersheim & Nanda · How to use and interpret activation patching", "https://arxiv.org/abs/2404.15255"],
+      ["Wang et al. · Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small", "https://arxiv.org/abs/2211.00593"],
+      ["Meng et al. · Locating and Editing Factual Associations in GPT", "https://arxiv.org/abs/2202.05262"],
+      ["Turner et al. · Steering Language Models With Activation Engineering", "https://arxiv.org/abs/2308.10248"],
+      ["Arditi et al. · Refusal in Language Models Is Mediated by a Single Direction", "https://arxiv.org/abs/2406.11717"],
+      ["Zou et al. · Representation Engineering: A Top-Down Approach to AI Transparency", "https://arxiv.org/abs/2310.01405"]
+    ],
+    "quiz": [
+      ["Hiệu logit lần sạch là 5,0, lần hỏng là 1,0. Chép một head từ lần sạch sang lần hỏng thì được 2,0. Phần hồi phục là bao nhiêu?", ["40%", "25%", "50%", "20%"], 1, "Tử số là 2,0 − 1,0 = 1,0, mẫu số là khoảng cách 5,0 − 1,0 = 4,0. Ra 40% là quên trừ mức của lần hỏng, tính 2,0/5,0."],
+      ["Một probe đọc chủ đề câu hỏi từ lớp 12 đúng 98%. Chép activation ấy sang lần chạy khác thì câu trả lời không nhúc nhích. Kết luận nào hợp lý nhất?", ["Probe bị lỗi, vì đọc đúng 98% thì phải có tác dụng", "Lớp 12 không chứa thông tin về chủ đề câu hỏi", "Thông tin có ở đó, nhưng chưa thấy câu trả lời dùng nó", "Mô hình dùng nó, chỉ là độ đo chưa đủ nhạy"], 2, "Đọc được và được dùng là hai chuyện. Đáp án cuối có thể xảy ra nhưng cần bằng chứng khác, chẳng hạn một nút dự phòng làm thay."],
+      ["Chép riêng nút X vào lần hỏng: hồi phục 0%. Gỡ riêng X khỏi lần sạch: mất 70%. Lời giải thích nào hợp với cả hai?", ["X chỉ có tác dụng khi nút khác cùng bật", "X và một nút khác dự phòng, làm thay cho nhau", "X không nối với đầu ra của mạng", "X tự nó đủ để tạo ra hành vi"], 0, "Cần cả hai cùng bật thì chép một nút chưa đủ, mà gỡ một nút là hỏng. Với hai nút dự phòng cho nhau, kết quả sẽ ngược lại."],
+      ["Một nút luôn nhận giá trị từ 8 tới 10. Đặt nó về 0 thì điểm sụp. Đặt về trung bình 9 thì điểm gần như không đổi. Bạn nên nghi ngờ điều gì trước?", ["Trung bình tính sai, vì hai cách phải ra như nhau", "Nút này giữ toàn bộ hành vi đang xét", "Mạng cần thêm vài bước huấn luyện nữa", "Số 0 là đầu vào lạ, nên điểm sụp vì lạ"], 3, "Các lớp sau chưa từng thấy số 0 ở đây. Cú sụp đo phản ứng trước đầu vào lạ nhiều hơn là đo vai trò của thông tin trong nút."],
+      ["Đo steering ở bốn hệ số. Đúng giọng: 0,5; 0,7; 0,9; 0,99. Còn mạch lạc: 1,0; 0,9; 0,5; 0,1. Nếu cần cả hai cùng lúc và lấy tích, chọn hệ số thứ mấy?", ["Thứ nhất", "Thứ hai", "Thứ ba", "Thứ tư"], 1, "Các tích là 0,50; 0,63; 0,45 và 0,099. Chỉ nhìn cột đúng giọng thì bạn đã chọn hệ số cuối, nơi câu gần như không đọc được."],
+      ["Bài báo về hướng từ chối thử trên 13 mô hình chat mã nguồn mở. Câu nào diễn đạt lại kết quả đúng mức?", ["Mọi mô hình ngôn ngữ đều từ chối bằng đúng một hướng", "Hướng ấy chắc chắn mang nghĩa \"tôi từ chối\"", "Ở các mô hình đã thử, một hướng đủ đổi việc từ chối", "Xóa hướng ấy không ảnh hưởng tới năng lực nào khác"], 2, "Các tác giả nêu rõ mô hình khác có thể khác, ý nghĩa của hướng còn mở, và điểm TruthfulQA giảm khá đều sau khi xóa."]
+    ],
+    "conceptlab": {"model": "interaction", "lens": "Coi A và B là hai nút được chép vào lần hỏng. Kéo phần lệch từ âm sang dương và để ý: điểm khi chép từng nút đứng yên, chỉ điểm khi chép cả đôi thay đổi. Cộng phần của từng nút thì đoán sai bao nhiêu?"}
+  },
+  "in-model-diffing": {
+    "num": "IN4",
+    "group": "Diễn giải mô hình · Nhìn vào bên trong",
+    "after": "in-interventions",
+    "short": "So mô hình trước và sau post-training",
+    "title": "So Mô Hình Trước Và Sau Post-Training: Cái Gì Đã Đổi?",
+    "lede": "Một bản đổi trọng số nhiều gấp năm lần bản kia mà trả lời y nguyên, cho tới khi bạn hỏi đúng một câu. Bài này chỉ ba chỗ để nhìn, và điểm mù của từng chỗ.",
+    "learn": [
+      "Đọc chuẩn và hạng hiệu dụng của ΔW để biết nên đào ở lớp nào.",
+      "Tìm prompt nơi hai mô hình bất đồng nhất, thay vì tin vào KL trung bình.",
+      "Nói được CKA và từ điển chung cho biết gì, và bỏ sót gì."
+    ],
+    "pre": "LA3 về SVD, bài 4 và KL3 về KL, FN5 về trọng số đã đổi, IN2 về feature thưa, IN3 về can thiệp.",
+    "next": "MG1 đem chính ΔW đi cộng trừ, SA3 đi tìm hành vi xấu mà bộ đo thường bỏ sót.",
+    "lab": "in_model_diffing.py",
+    "summary": [
+      "Hãy so ở ba tầng: trọng số chỉ chỗ nên nhìn, hành vi cho biết có gì đáng lo, biểu diễn giúp gọi tên thay đổi.",
+      "Hành vi đổi bao nhiêu tùy vào ΔW có nằm dọc hướng dữ liệu đi qua hay không, chuẩn của ΔW một mình chưa nói được.",
+      "KL trung bình có thể gần 0 trong khi một prompt lệch rất xa, nên hãy xếp hạng và đọc các prompt đầu bảng.",
+      "CKA cao nói bức tranh lớn còn giữ, nhưng nó gần như không thấy những hướng có độ trải nhỏ.",
+      "Feature trông như chỉ có ở một bên có thể là sản phẩm của cách huấn luyện từ điển, nên cần can thiệp để xác nhận."
+    ],
+    "studio": [
+      "Giải thích cho người mới, chỉ bằng hình vẽ hai mũi tên: vì sao một thay đổi trọng số rất dài có thể không làm đổi câu trả lời nào.",
+      "Lấy w = (1; 0), prompt thường x = (3; 0), prompt lạ x = (0; 3). Tự chọn một Δw có chuẩn 2 sao cho prompt thường không đổi, rồi tính điểm số mới của prompt lạ.",
+      "Bạn có một student vừa chưng cất từ teacher lớn hơn nó. Viết kế hoạch so hai bên trong một ngày: dùng tầng nào, bộ prompt gồm những nhóm nào, và kết quả nào khiến bạn chưa dám phát hành."
+    ],
+    "refs": [
+      ["Kornblith et al. · Similarity of Neural Network Representations Revisited", "https://arxiv.org/abs/1905.00414"],
+      ["Lindsey et al. · Sparse Crosscoders for Cross-Layer Features and Model Diffing", "https://transformer-circuits.pub/2024/crosscoders/index.html"],
+      ["Minder et al. · Overcoming Sparsity Artifacts in Crosscoders to Interpret Chat-Tuning", "https://arxiv.org/abs/2504.02922"],
+      ["Hubinger et al. · Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training", "https://arxiv.org/abs/2401.05566"],
+      ["Mukherjee et al. · Reinforcement Learning Finetunes Small Subnetworks in Large Language Models", "https://arxiv.org/abs/2505.11711"]
+    ],
+    "quiz": [
+      ["ΔW của một lớp có ba giá trị kỳ dị 3, 3, 0. Hạng hiệu dụng, tức tổng bình phương chia cho bình phương lớn nhất, bằng bao nhiêu?", ["1", "3", "6", "2"], 3, "(9 + 9 + 0)/9 = 2: thay đổi chia đều cho hai hướng. Ra 3 là đếm cả hướng có độ mạnh bằng 0."],
+      ["w = (1; 1), cộng Δw = (0; 4). Prompt x = (2; 0) đổi điểm số bao nhiêu?", ["0", "4", "8", "2"], 0, "Δw·x = 0 × 2 + 4 × 0 = 0. Thay đổi vuông góc với đầu vào thì đầu vào ấy không thấy gì, dù thay đổi rất dài."],
+      ["Trên 1.000 prompt, KL trung bình là 0,01 và có đúng một prompt KL bằng 9. Bạn nên làm gì tiếp?", ["Kết luận hai bản như nhau vì trung bình rất nhỏ", "Bỏ prompt ấy ra vì nó là giá trị ngoại lai", "Đọc prompt ấy rồi thử thêm các prompt tương tự", "Lấy thêm 1.000 prompt cùng loại cho chắc"], 2, "9/1.000 = 0,009, nên gần hết trung bình đến từ một prompt. Nó có thể là cửa vào một hành vi mà bộ đo thường không chạm tới."],
+      ["Đồng nghiệp fine-tune bằng LoRA r = 4 rồi báo cáo: \"ΔW có hạng tối đa 4, vậy kỹ năng này vốn đơn giản.\" Lỗ hổng nằm ở đâu?", ["Hạng phải đo trên W sau, không đo trên ΔW", "Hạng thấp do LoRA áp sẵn, kỹ năng nào cũng vậy", "Hạng 4 là cao, nên kỹ năng này phức tạp", "LoRA không làm đổi ΔW nên không đo được"], 1, "Tích của hai ma trận gầy có r = 4 thì hạng không thể quá 4, dù dạy kỹ năng gì. Con số ấy kể về khuôn, chưa kể về kỹ năng."],
+      ["CKA giữa hai mô hình ở mọi lớp đều trên 0,99. Điều nào vẫn có thể xảy ra?", ["Một hướng độ trải nhỏ đã đổi hẳn và kéo theo hành vi", "Hai đám điểm không có liên hệ gì với nhau", "Các prompt gần nhau ở mạng này nay xa nhau ở mạng kia", "Hướng trải rộng nhất đã bị thay bằng nhiễu"], 0, "CKA bị các hướng trải rộng chi phối. Lab viết lại hẳn một hướng nhỏ mà CKA vẫn làm tròn thành 1."],
+      ["Từ điển chung báo một feature có mũi tên 0,02 ở bản gốc và 0,95 ở bản chat. Việc gì cho bằng chứng mạnh nhất rằng feature này là mới và có tác dụng?", ["Đặt cho feature một cái tên thật rõ nghĩa", "Tính phần của bản chat: 0,95/0,97 ≈ 0,98", "Đếm xem feature bật trên bao nhiêu prompt", "Học lại với hàm phạt khác, rồi can thiệp lên nó"], 3, "Phạt L1 có thể kéo mũi tên của một bên về 0 dù khái niệm có ở cả hai. Đổi hàm phạt kiểm tra chữ \"mới\", can thiệp kiểm tra chữ \"có tác dụng\"."]
+    ],
+    "conceptlab": {"model": "projection", "lens": "Coi trục ngang là hướng mà prompt thường gặp đi qua, còn vector dài 1 là thay đổi trọng số. Quay nó từ 0 tới 90 độ. Độ dài không đổi, nhưng phần nằm trên trục, tức phần mà prompt thường nhìn thấy, đi về đâu?"}
+  }
+}

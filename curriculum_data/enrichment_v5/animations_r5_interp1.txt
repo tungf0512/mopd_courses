@@ -1,0 +1,2 @@
+in-probes | in1layers,in1lens | Đừng nhìn riêng đường xanh. Nhìn cột xanh lá giữa hai đường, đó là phần điểm mà trí nhớ của probe không giải thích được.
+in-sae | in2pack,in2dict | Nhìn chấm tím trước, rồi so phần đặc với phần viền. Bật càng nhiều feature thì hai phần càng lệch nhau.

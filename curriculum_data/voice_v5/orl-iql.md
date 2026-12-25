@@ -19,15 +19,15 @@ Mọi rắc rối của offline RL bắt đầu khi ta hỏi critic về một h
 - Tính expectile bằng tay và phân biệt nó với quantile.
 - Hiểu vì sao lấy trung bình theo may rủi phải làm trước, lấy giá trị cao phải làm sau.
 - Tách vai trò của $\tau$, của nhiệt độ khi trích policy, và của việc chặn trọng số.
-.pre O1/O2, R2/R7/R10 và F1 về kỳ vọng có điều kiện.
-.next O5–O9; SF1/PG5 về mặt nạ và cách lấy trung bình trong loss hồi quy.
+.pre O1 về việc hỏi critic ở hành động lạ; O2 về trọng số mũ của AWR và ví dụ vé số; R7 về bootstrap; PB2 về kỳ vọng.
+.next O5 lần theo vòng lặp làm $Q$ tự lớn; O6 đổi tần suất dữ liệu thay cho loss; O9 gặp lại tấm vé số khi bỏ hẳn hàm giá trị.
 [[/]]
 
 CQL vẫn phải chạm tới hành động lạ, để dìm chúng xuống. **IQL** (Kostrikov, Nair, Levine, 2021/2022) né hẳn. Khi học giá trị, nó chỉ hỏi $Q$ ở những hành động có trong dữ liệu. Khi rút ra policy, nó dùng hồi quy có trọng số trên chính những hành động ấy.
 
 Nghe thì như không thể. Muốn cải thiện policy, ta cần biết hành động nào tốt nhất, tức là một phép $\max$ trên mọi hành động. IQL thay phép $\max$ ấy bằng một thủ thuật thống kê, chia việc cho ba vai:
 
-- $V(s)$ trả lời "ở trạng thái này, một hành động *thuộc loại tốt trong dữ liệu* đáng giá bao nhiêu". Nó học bằng expectile, thứ ta sẽ gặp ngay dưới đây.
+- $V(s)$ trả lời "ở trạng thái này, một hành động *thuộc loại tốt trong dữ liệu* đáng giá bao nhiêu". Nó học bằng expectile, một kiểu trung bình nghiêng về phía các giá trị cao.
 - $Q(s,a)$ học theo target $r+\gamma\,b\,V(s')$. Cờ $b$ bằng $0$ khi nhiệm vụ kết thúc thật. Target được giữ cố định và không chứa phép $\max$ nào.
 - Policy $\pi(a\mid s)$ bắt chước các hành động trong dữ liệu, hành động nào có advantage cao thì học mạnh hơn.
 
@@ -44,11 +44,17 @@ Ba vai là ba hàm toán học. Bản cài thật có thể có nhiều mạng h
 .origin Điều IQL cần là "giá trị của hành động tốt nhất mà dữ liệu có chống lưng". Khi phân phối đơn giản và $\tau\to1$, expectile đi đúng tới đó. Với dữ liệu hữu hạn và mạng nơ-ron, nó là một xấp xỉ.
 [[/]]
 
+:::slow Phạt lệch thì vì sao $V$ lại trôi lên?
+Có hai giá trị $Q$ là $0$ và $10$, lấy $\tau=0{,}9$. Với loss bình phương, lực kéo tỉ lệ với khoảng cách.
+
+Đặt $V=5$. Số $10$ kéo lên với lực $0{,}9\times5=4{,}5$, số $0$ kéo xuống với lực $0{,}1\times5=0{,}5$. Phía trên thắng, $V$ đi lên. Tới $V=9$, lực kéo lên là $0{,}9\times1=0{,}9$, kéo xuống là $0{,}1\times9=0{,}9$. Hai bên hòa và $V$ dừng, gần số lớn mà chưa chạm tới.
+:::
+
 Khi đã có $Q$ và $V$, IQL rút policy bằng advantage-weighted regression mà bạn đã gặp ở O2. Nó làm nhỏ
 
 $$\mathbb{E}_{(s,a)\sim\mathcal{D}}\big[\exp\!\big(\beta\,(Q(s,a)-V(s))\big)\cdot(-\log\pi(a\mid s))\big]$$
 
-Tức là vẫn bắt chước, nhưng hành động nào hơn mức $V(s)$ nhiều thì được nghe nhiều.
+Tức là vẫn bắt chước, nhưng hành động nào hơn mức $V(s)$ nhiều thì được nghe nhiều. Hiệu $Q-V$ là advantage ở R2, chỉ khác là mốc $V$ ở đây cao hơn mức trung bình. Và như O2 đã dặn, $\beta$ trong công thức này là nghịch đảo của nhiệt độ, đừng nhầm với behavior policy.
 
 :::key Vì sao cách này có thể vượt BC
 BC chỉ nhìn từng dòng. IQL cho giá trị chảy ngược qua các trạng thái, nên nếu một đoạn đường tốt bắt đầu từ B, thì những bước dẫn *tới* B cũng được tăng giá trị. Nhờ thế nó có thể ghép hai đoạn của hai người khác nhau thành một đường mới. Bài báo báo cáo kết quả tốt trên các tác vụ AntMaze, nơi việc ghép đoạn rất cần. Muốn ghép được, hai đoạn phải thật sự gặp nhau ở cùng một trạng thái và dữ liệu phải phủ chỗ nối.
@@ -101,11 +107,11 @@ Dữ liệu thiếu thì có những điều không học được, đúng cho c
 
 ## O4.5 | Expectile không phải quantile
 
-Ta giải thích lời hứa ở O4.2 bằng ví dụ nhỏ nhất. Có hai giá trị $Q$ là $0$ và $2$, xuất hiện bằng nhau. Lấy $\tau=0{,}8$ và gọi expectile là $m$, nằm đâu đó ở giữa. Tại điểm tối ưu, lực kéo lên bằng lực kéo xuống:
+Ở O4.2, expectile và phân vị cùng mức cách nhau khá xa. Ví dụ nhỏ nhất đủ cho thấy lý do. Có hai giá trị $Q$ là $0$ và $2$, xuất hiện bằng nhau. Lấy $\tau=0{,}8$ và gọi expectile là $m$, nằm đâu đó ở giữa. Tại điểm tối ưu, đạo hàm của loss bằng $0$, tức lực kéo lên bằng lực kéo xuống:
 
 $$0{,}8\,(2-m)=0{,}2\,(m-0)$$
 
-Giải ra $m=1{,}6$. Bây giờ thử đọc nó như phân vị: "80% dữ liệu nằm dưới $1{,}6$". Sai, vì chỉ có 50% nằm dưới. Quantile cân bằng *số lượng* điểm ở hai phía, còn expectile cân bằng *khoảng cách*. Loss của quantile dùng trị tuyệt đối, loss của expectile dùng bình phương. Với cùng ví dụ, $\tau=0{,}5$ cho $m=1$, và $\tau\to1$ cho $m\to2$.
+Giải ra $m=1{,}6$. Bây giờ thử đọc nó như phân vị: "80% dữ liệu nằm dưới $1{,}6$". Sai, vì chỉ có 50% nằm dưới. Quantile cân bằng *số lượng* điểm ở hai phía, còn expectile cân bằng *khoảng cách*. Loss của quantile, thứ QR-DQN dùng ở [R21](lesson:rl-distributional), lấy trị tuyệt đối; loss của expectile lấy bình phương. Với cùng ví dụ, $\tau=0{,}5$ cho $m=1$, và $\tau\to1$ cho $m\to2$.
 
 Từ $V=1{,}6$ ta tính tiếp trọng số khi rút policy. Hai advantage là $-1{,}6$ và $0{,}4$. Với $\beta=1$, tỉ lệ trọng số giữa hành động tốt và hành động xấu là $e^{0{,}4}/e^{-1{,}6}=e^2\approx7{,}389$. Để ý rằng $V$ đã tự triệt tiêu trong tỉ lệ. Nhiều bản cài còn chặn trọng số ở một mức tối đa để vài mẫu không lấn át cả batch, và khi ấy $V$ không còn vô hại nữa. O4.9 sẽ cho thấy.
 
@@ -147,6 +153,10 @@ trong khi trung bình thật vẫn là $0{,}1$. Thuật toán vừa học rằng
 
 Đây là lý do IQL cần cả $Q$ lẫn $V$. $Q$ học bằng sai số bình phương thường, nên nó lấy trung bình theo may rủi của môi trường. $V$ học bằng expectile trên các $Q$ ấy, nên nó chỉ chọn lọc giữa các *hành động*. Nếu bạn định gộp hai mạng làm một cho gọn, hãy nhớ tấm vé số. Trong thực tế $Q$ chỉ là xấp xỉ, nên may rủi vẫn có thể lọt qua một ít.
 
+:::far Tấm vé số đi khắp khóa học
+Cùng một lỗi, ba chỗ. Ở O2.12, lọc theo return giữ lại người trúng số. Ở đây, expectile đặt thẳng lên phần thưởng cũng vậy. Ở [O9](lesson:orl-sequence-modeling), mô hình được yêu cầu "cho tôi quỹ đạo đạt $1$ điểm" sẽ mua vé số. Cả ba đều nhìn kết quả trước rồi mới hỏi hành động, trong khi ta cần hỏi ngược lại: làm việc này thì *trung bình* được gì? Phép trung bình nằm trong $Q$ chính là để trả lời câu ấy.
+:::
+
 [[30 conceptlab]]
 % model=return_conditioning id=orl-iql-lab-2
 .lens Vẫn là tấm vé số: so return cao nhất từng thấy với return trung bình khi bấm lại. Lab này không tính loss của IQL, nó chỉ cho thấy vì sao không được lẫn hai con số.
@@ -168,11 +178,11 @@ Vậy nếu muốn tắt IQL về BC thì vặn núm nào? Đặt $\tau=0{,}5$ c
 
 ## O4.10 | Khi mỗi trạng thái chỉ có một hành động
 
-Câu chuyện "chọn hành động tốt nhất trong dữ liệu" ngầm giả định mỗi trạng thái có vài hành động để so. Với quan sát là ảnh hay số thực, gần như không trạng thái nào lặp lại, nên mỗi trạng thái chỉ có đúng một hành động. Lúc đó lấy gì để so?
+Câu chuyện "chọn hành động tốt nhất trong dữ liệu" ngầm giả định mỗi trạng thái có vài hành động để so. Với quan sát là ảnh hay số thực, gần như không trạng thái nào lặp lại, nên mỗi trạng thái chỉ có đúng một hành động, và không còn gì để so.
 
-Lấy sự tổng quát hóa của mạng. $V$ được khớp trơn qua các trạng thái gần nhau, nên nó thực ra đang so hành động ở những trạng thái *tương tự*. Cách này thường hoạt động, nhưng nó dựa vào việc mạng hiểu đúng thế nào là tương tự.
+IQL lúc đó sống nhờ sự tổng quát hóa của mạng. $V$ được khớp trơn qua các trạng thái gần nhau, nên nó thực ra đang so hành động ở những trạng thái *tương tự*. Cách này thường hoạt động, nhưng nó dựa vào việc mạng hiểu đúng thế nào là tương tự.
 
-Policy cũng vậy. Một Gaussian có mật độ dương ở khắp nơi, và như cái cây ở O2.7, ngay cả hành động trung bình của nó cũng có thể rơi vào giữa hai lựa chọn tốt. Khi đánh giá, bạn nên nhìn cả ba: khoảng cách từ hành động của policy tới dữ liệu, sai số của $Q$ trên phần giữ riêng, và return thật. Mỗi số kể một phần, không số nào thay được hai số kia.
+Policy cũng vậy. Một Gaussian có mật độ dương ở khắp nơi, và như cái cây ở O2.7, ngay cả hành động trung bình của nó cũng có thể rơi vào giữa hai lựa chọn tốt. Khi đánh giá, bạn nên nhìn cả ba: khoảng cách từ hành động của policy tới dữ liệu, sai số của $Q$ trên phần giữ riêng, và return thật.
 
 ## O4.11 | Ghép đoạn và bước sang online
 

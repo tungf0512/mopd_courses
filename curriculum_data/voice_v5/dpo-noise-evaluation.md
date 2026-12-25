@@ -19,15 +19,15 @@ Bốn người chấm cùng một cặp câu trả lời: ba người chọn A, 
 - Phân biệt ba việc: làm mềm nhãn, mô tả nhiễu trong nhãn, và sửa loss theo nhiễu.
 - Nhận ra khi sở thích đi thành vòng tròn, không thang điểm nào khớp được.
 - Đọc đúng chỉ số độ chính xác khi có ca hòa, và dựng đánh giá ba tầng.
-.pre HF1, HF2 và HF7 về nhãn, mô hình Bradley–Terry và đánh giá; DP1, DP2, DP4; xác suất cơ bản và loss logistic.
+.pre HF1 về vì sao người chấm bất đồng; HF2 về Bradley–Terry và nhãn mềm; HF7 về đánh giá; DP1 về margin; DP4 về nhãn một chiều.
 .next S6 điểm qua các biến thể của DPO; PO2 về judge bị lệch; FW3 đọc mã nguồn để đối chiếu cấu hình.
 [[/]]
 
 ## DP5.1 | Một nhãn là một lần quan sát
 
-DP4 khép lại với một cặp mà mọi nhãn đều cùng chiều, và margin chạy ra vô hạn. Dữ liệu thật thường lộn xộn hơn: cùng một cặp, người chọn thế này, người chọn thế kia. Bạn đã gặp chuyện bất đồng ở [HF1](lesson:hf-data), nhãn mềm và mô hình Bradley–Terry ở [HF2](lesson:hf-reward), cách đánh giá bằng người ở [HF7](lesson:hf-evaluation). Giờ ta xem DPO làm gì với tất cả những thứ đó.
+DP4 khép lại với một cặp mà mọi nhãn đều cùng chiều, và margin chạy ra vô hạn. Dữ liệu thật thường lộn xộn hơn: cùng một cặp, người chọn thế này, người chọn thế kia. [HF1](lesson:hf-data) đã cho thấy bất đồng chưa chắc là có ai sai. [HF2](lesson:hf-reward) đã cho một reward model học từ tám phiếu thắng, hai phiếu thua. Bài này đặt cùng loại dữ liệu ấy trước DPO, rồi dùng cách đánh giá bằng người ở [HF7](lesson:hf-evaluation) để xem mô hình có tốt lên thật không.
 
-Để không rối, ta giữ cố định thứ tự hai câu $A$ và $B$. Đặt $z=1$ khi người chấm chọn $A$, $z=0$ khi chọn $B$. Gọi $m$ là margin của [DP1](lesson:dpo-objective), tính theo chiều $A$ trừ $B$. Khi đó một công thức dùng được cho cả hai loại nhãn:
+Để không rối, ta giữ cố định thứ tự hai câu $A$ và $B$. Đặt $z=1$ khi người chấm chọn $A$, $z=0$ khi chọn $B$. Gọi $m$ là margin của [DP1](lesson:dpo-objective), tính theo chiều $A$ trừ $B$. Công thức gọn của HF2, với $m$ thay cho hiệu điểm, dùng được cho cả hai loại nhãn:
 
 $$\ell(m,z)=\operatorname{softplus}(m)-z\,m$$
 
@@ -45,9 +45,9 @@ Với $z=1$ nó thành $\operatorname{softplus}(-m)$, với $z=0$ nó là $\oper
 
 ## DP5.2 | Ba người chọn A, một người chọn B
 
-Trở lại bốn người chấm ở đầu bài. Lấy trung bình loss của bốn nhãn, ta được $-0{,}75\log\sigma(m)-0{,}25\log\sigma(-m)$. Đạo hàm theo $m$ gọn bất ngờ: $\sigma(m)-0{,}75$. Nó bằng 0 khi $\sigma(m)=0{,}75$, tức $m^*=\ln3$. Một phiếu trái chiều là đủ để margin có điểm dừng.
+Trở lại bốn người chấm ở đầu bài. Lấy trung bình công thức trên cho bốn nhãn, $z$ có trung bình $0{,}75$, nên loss là $\operatorname{softplus}(m)-0{,}75\,m$. Viết theo kiểu quen mắt hơn thì đó là $-0{,}75\log\sigma(m)-0{,}25\log\sigma(-m)$. Đạo hàm theo $m$ là $\sigma(m)-0{,}75$, lại là "dự đoán trừ nhãn". Nó bằng 0 khi $\sigma(m)=0{,}75$, tức $m^*=\ln\frac{0{,}75}{0{,}25}=\ln3$. Một phiếu trái chiều là đủ để margin có điểm dừng.
 
-Vậy mô hình sẽ sinh ra $A$ với xác suất $0{,}75$? Chưa chắc. Margin là $\beta$ nhân với log-ratio, nên muốn ra xác suất phải chia ngược cho $\beta$. Với $q$ đều trên hai câu, tỉ số $\pi_A/\pi_B$ bằng $3^{1/\beta}$:
+Từ đây rất dễ kết luận mô hình sẽ sinh ra $A$ với xác suất $0{,}75$. Chưa chắc. Margin là $\beta$ nhân với log-ratio, nên muốn ra xác suất phải chia ngược cho $\beta$. Với $q$ đều trên hai câu, $\beta\log(\pi_A/\pi_B)=\ln3$, nên tỉ số $\pi_A/\pi_B$ bằng $3^{1/\beta}$:
 
 - $\beta=1$: tỉ số là 3, nên $\pi_A=0{,}75$.
 - $\beta=0{,}5$: tỉ số là $3^2=9$, nên $\pi_A=0{,}90$.
@@ -62,26 +62,36 @@ Cả ba mô hình khớp dữ liệu như nhau, đều dự đoán $75\%$ ngư�
 
 Khi $t=1$ hoặc $t=0$, margin lại chạy ra vô hạn như ở DP4. Còn khi hai câu ngang nhau, $t=1/2$ cho $m=0$. Lúc đó $\pi_A/\pi_B=q_A/q_B$, tức mô hình giữ nguyên tỉ lệ ban đầu, chứ hai câu chưa chắc có xác suất bằng nhau.
 
-Cũng nên hỏi con số $1/2$ ấy từ đâu ra. Mỗi người đều thấy hai câu ngang nhau, hay một nửa thích hẳn $A$ và nửa kia thích hẳn $B$? Hay người chấm bỏ qua vì thiếu thông tin? Ba tình huống khác nhau, và tương tự, $0{,}75$ chỉ là tỉ lệ của bốn phiếu này, chưa phải của mọi người dùng, càng không có nghĩa $A$ đúng $75\%$.
+Cũng nên hỏi con số $1/2$ ấy từ đâu ra. Mỗi người đều thấy hai câu ngang nhau, hay một nửa thích hẳn $A$ và nửa kia thích hẳn $B$? Hay người chấm bỏ qua vì thiếu thông tin? Loss không phân biệt được ba tình huống này. Tương tự, $0{,}75$ chỉ là tỉ lệ của bốn phiếu này, chưa phải của mọi người dùng, càng không có nghĩa $A$ đúng $75\%$.
 
 ## DP5.3 | Làm mềm nhãn là tự chọn một mức đích
 
-Nếu margin hữu hạn là điều tốt, sao ta không chủ động tạo ra nó? Đó là ý của label smoothing: thay nhãn cứng $1$ bằng nhãn mềm $t=1-\varepsilon$. Loss là $-t\log\sigma(m)-(1-t)\log\sigma(-m)$, đạo hàm vẫn là $\sigma(m)-t$, và margin dừng tại $\log[(1-\varepsilon)/\varepsilon]$ khi $0<\varepsilon<1/2$. Cách này giúp mô hình bớt tự tin. Nhưng $\varepsilon$ do bạn chọn, nên nó không cho biết có bao nhiêu nhãn bị sai.
+Nếu margin hữu hạn là điều tốt, sao ta không chủ động tạo ra nó? Đó là ý của label smoothing: thay nhãn cứng $1$ bằng nhãn mềm $t=1-\varepsilon$. Loss là $-t\log\sigma(m)-(1-t)\log\sigma(-m)$, đạo hàm vẫn là $\sigma(m)-t$, và margin dừng tại $\log[(1-\varepsilon)/\varepsilon]$ khi $0<\varepsilon<1/2$. Cách này giúp mô hình bớt tự tin. Nhưng $\varepsilon$ do bạn chọn, nên nó không cho biết có bao nhiêu nhãn bị sai. ([IT3](lesson:it-logloss) làm mềm bằng cách trộn nhãn với phân phối đều. Với hai lựa chọn, $\varepsilon$ ở đó gấp đôi $\varepsilon$ ở đây cho cùng một nhãn mềm.)
 
-Nhãn mềm còn xuất hiện khi gộp dữ liệu. Nếu một cặp có $n$ phiếu độc lập, bạn có thể lưu một dòng với tỉ lệ $t$ và trọng số $n$; kết quả giống hệt việc giữ $n$ dòng riêng. Quên trọng số $n$ thì cặp hai phiếu nặng ngang cặp hai trăm phiếu. Và nếu nhiều dòng thật ra được tách từ cùng một bảng xếp hạng hay cùng một người chấm, chúng không độc lập, như [HF1](lesson:hf-data) đã nói. Khi ấy bạn đang tưởng mình có nhiều bằng chứng hơn thực tế.
+Nhãn mềm còn xuất hiện khi gộp dữ liệu. Nếu một cặp có $n$ phiếu độc lập, bạn có thể lưu một dòng với tỉ lệ $t$ và trọng số $n$; kết quả giống hệt việc giữ $n$ dòng riêng. Quên trọng số $n$ thì cặp hai phiếu nặng ngang cặp hai trăm phiếu. Và nếu nhiều dòng thật ra được tách từ cùng một bảng xếp hạng hay cùng một người chấm, chúng không độc lập, như HF1 đã nói. Khi ấy bạn đang tưởng mình có nhiều bằng chứng hơn thực tế.
+
+:::far Bốn người chấm gộp lại thành một teacher
+Trong distillation, teacher đưa ra cả một phân phối và student khớp theo bằng cross-entropy, như ở [KD1](lesson:kd-distributions). Nhãn mềm $t=0{,}75$ cũng là một phân phối trên hai kết cục "$A$ thắng", "$B$ thắng", chỉ khác là do phiếu bầu tạo ra. Vì thế gradient có cùng dạng "của trò trừ của thầy" và dừng khi hai bên khớp nhau. Điểm yếu cũng giống nhau: thầy tự tin sai chỗ thì trò chép luôn cả sự tự tin ấy.
+:::
 
 ## DP5.4 | Nếu biết chắc nhãn bị nhiễu thì sửa được không?
 
-Giờ ta kể một câu chuyện khác về phiếu trái chiều: người chấm có ý kiến đúng, nhưng tay bấm nhầm với xác suất $\varepsilon$, như nhau ở cả hai chiều. Nếu tỉ lệ thật là $p$ thì tỉ lệ ta quan sát được là $\varepsilon+(1-2\varepsilon)p$. Với $p=0{,}8$ và $\varepsilon=0{,}1$, ta thấy $0{,}1+0{,}8\times0{,}8=0{,}74$. DPO chuẩn sẽ khớp vào $0{,}74$, vì đó là thứ nó thấy.
+Giờ ta kể một câu chuyện khác về phiếu trái chiều: người chấm có ý kiến đúng, nhưng tay bấm nhầm với xác suất $\varepsilon$, như nhau ở cả hai chiều. Phiếu cho $A$ đến từ hai nguồn: người thích $A$ và bấm đúng, $(1-\varepsilon)p$, cùng người thích $B$ mà bấm nhầm, $\varepsilon(1-p)$, trong đó $p$ là tỉ lệ thật. Cộng lại, tỉ lệ ta quan sát được là $\varepsilon+(1-2\varepsilon)p$. Với $p=0{,}8$ và $\varepsilon=0{,}1$, ta thấy $0{,}1+0{,}8\times0{,}8=0{,}74$. DPO chuẩn sẽ khớp vào $0{,}74$, vì đó là thứ nó thấy.
 
-Nếu biết đúng $\varepsilon$, ta giải ngược được: $p=(p_{\text{obs}}-\varepsilon)/(1-2\varepsilon)$. Nếu không biết, một con số $0{,}74$ không đủ để tìm ra cả $p$ lẫn $\varepsilon$. Ta cũng có thể sửa ngay trong loss. Gọi $L_+=\operatorname{softplus}(-m)$ là loss khi $A$ thắng, $L_-=\operatorname{softplus}(m)$ là loss khi $B$ thắng. Với một nhãn quan sát được là "$A$ thắng", dùng:
+Nếu biết đúng $\varepsilon$, ta giải ngược được: $p=(p_{\text{obs}}-\varepsilon)/(1-2\varepsilon)$. Nếu không biết, một con số $0{,}74$ không đủ để tìm ra cả $p$ lẫn $\varepsilon$.
+
+Ta cũng có thể sửa ngay trong loss. Gọi $L_+=\operatorname{softplus}(-m)$ là loss khi $A$ thắng, $L_-=\operatorname{softplus}(m)$ là loss khi $B$ thắng. Với một nhãn quan sát được là "$A$ thắng", dùng:
 
 [[17 formula]]
 % công thức (giữ nguyên): L_{\rm corr}^{(+)}(m)=\frac{(1-\varepsilon)\operatorname{softplus}(-m)-\varepsilon\operatorname{softplus}(m)}{1-2\varepsilon}
 .cap Tử số trừ bớt phần do bấm nhầm gây ra. Mẫu số phóng to phần còn lại về đúng cỡ.
 [[/]]
 
-Nếu nhãn quan sát là "$B$ thắng" thì đổi vai $L_+$ và $L_-$. Thử với $m=2$, $\varepsilon=0{,}1$: $L_+\approx0{,}1269$, $L_-\approx2{,}1269$, và loss đã sửa khoảng $-0{,}1231$. Loss âm! Không có gì hỏng ở đây. Từng mẫu có thể âm, còn điều công thức hứa là **trung bình**: nếu ý thật là $A$ thắng, tính cả trường hợp bấm đúng ($0{,}9$) và bấm nhầm ($0{,}1$) thì kỳ vọng ra lại đúng $0{,}1269$. Vậy khi thấy loss âm trong log, đừng vội coi đó là thành tích.
+Nếu nhãn quan sát là "$B$ thắng" thì đổi vai $L_+$ và $L_-$. Thử với $m=2$, $\varepsilon=0{,}1$: $L_+\approx0{,}1269$, $L_-\approx2{,}1269$, và loss đã sửa khoảng $-0{,}1231$. Loss âm, mà không có gì hỏng ở đây. Điều công thức hứa là **trung bình**: nếu ý thật là $A$ thắng, tính cả trường hợp bấm đúng ($0{,}9$) và bấm nhầm ($0{,}1$) thì kỳ vọng ra lại đúng $0{,}1269$. Bạn đã gặp chuyện này với $k_1$ ở [PG4](lesson:pg-kl-gradients): từng mẫu âm được mà trung bình vẫn đúng bằng KL. Vậy khi thấy loss âm trong log, đừng vội coi đó là thành tích.
+
+:::slow Sao trừ đi một ít rồi phóng to lại ra đúng?
+Thử với số tròn: $\varepsilon=1/4$, loss sạch khi $A$ thắng là 1, khi $B$ thắng là 5. Phiếu ghi $A$ thì dùng $(\frac34\cdot1-\frac14\cdot5)/\frac12=-1$. Phiếu ghi $B$ thì dùng $(\frac34\cdot5-\frac14\cdot1)/\frac12=7$. Giờ một người thật lòng thích $A$. Ba phần tư số lần họ bấm đúng, một phần tư bấm nhầm: $\frac34\cdot(-1)+\frac14\cdot7=1$, đúng loss sạch. Con số $-1$ thấp quá mức là để bù cho những lần bấm nhầm bị phạt tới 7.
+:::
 
 Khác với làm mềm nhãn vốn cộng hai loss với trọng số dương, ở đây có một dấu trừ, và lời hứa chỉ đúng khi giả định đúng. $\varepsilon$ càng gần $1/2$ thì mẫu số càng nhỏ, phép sửa càng rung lắc. Quan trọng hơn, nếu người chấm bất đồng vì có tiêu chí khác nhau, hay lỗi xảy ra lệch về một chiều, thì "bấm nhầm như nhau" là câu chuyện sai, và áp $\varepsilon$ vào sẽ xóa mất ý kiến thật của một nhóm người. Bài báo Robust DPO cũng có thêm giả định riêng cho các chặn về chất lượng của họ.
 
@@ -91,9 +101,9 @@ Hai mục vừa rồi có hai ý tưởng khác hẳn nhau. Trong mã nguồn, c
 
 ## DP5.6 | Khi sở thích đi thành vòng tròn
 
-Có những bất đồng mà không $\varepsilon$ nào giải thích nổi. Giả sử người ta thích $A$ hơn $B$, $B$ hơn $C$, rồi lại thích $C$ hơn $A$, mỗi lần đều với tỉ lệ $0{,}8$. Mô hình Bradley–Terry gán cho mỗi câu một điểm, và tỉ lệ $0{,}8$ đòi hiệu điểm bằng $\ln4$. Đi hết một vòng, ba hiệu phải cộng thành $3\ln4$. Nhưng đi một vòng rồi về chỗ cũ thì tổng các hiệu luôn bằng 0. Không có bộ điểm nào làm được cả hai.
+Có những bất đồng mà không $\varepsilon$ nào giải thích nổi. Giả sử người ta thích $A$ hơn $B$, $B$ hơn $C$, rồi lại thích $C$ hơn $A$, mỗi lần đều với tỉ lệ $0{,}8$. Mô hình Bradley–Terry gán cho mỗi câu một điểm, và tỉ lệ $0{,}8$ đòi hiệu điểm bằng $\ln4$. Đi hết một vòng, ba hiệu phải cộng thành $3\ln4$. Nhưng đi một vòng rồi về chỗ cũ thì tổng các hiệu luôn bằng 0, cũng như độ cao: leo bao nhiêu thì phải xuống bấy nhiêu. Không có bộ điểm nào làm được cả hai.
 
-DPO vẫn chạy trên dữ liệu này và tìm một thỏa hiệp nào đó. Loss không xuống thấp như mong đợi, và bạn có thể mất cả tuần chỉnh optimizer cho một chuyện không thuộc về optimizer. Hãy nhìn lại dữ liệu: có phải mỗi cặp được chấm theo một tiêu chí khác nhau, hay bởi những nhóm người khác nhau? Nếu đúng vậy, có thể tách theo tiêu chí hoặc theo người dùng, hoặc định nghĩa lại cách gộp ý kiến. Còn cách đọc "DPO khôi phục một phần thưởng ẩn chung cho mọi người" thì ở đây không còn chỗ dựa.
+DPO vẫn chạy trên dữ liệu này và tìm một thỏa hiệp nào đó. Loss không xuống thấp như mong đợi, và bạn có thể mất cả tuần chỉnh optimizer cho một chuyện không thuộc về optimizer. Hãy nhìn lại dữ liệu. HF1 có ví dụ ba người, ai cũng xếp hạng nhất quán, mà đếm phiếu chung thì ra đúng một vòng tròn. Ở bộ dữ liệu của bạn, có phải mỗi cặp được chấm theo một tiêu chí khác nhau, hay bởi những nhóm người khác nhau? Nếu đúng vậy, có thể tách theo tiêu chí hoặc theo người dùng, hoặc định nghĩa lại cách gộp ý kiến. Còn cách đọc "DPO khôi phục một phần thưởng ẩn chung cho mọi người" thì ở đây không còn chỗ dựa.
 
 ## DP5.7 | Đánh giá ba tầng
 

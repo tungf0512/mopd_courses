@@ -1,0 +1,3 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+tc-schema | tc1filter | TC1.4 | Giờ bạn đứng vào chỗ của máy trạng thái. Bấm để che token sai luật, và đọc cả token chứ đừng dừng ở ký tự đầu. Nút che nhanh mắc đúng cái lỗi vừa kể.
+tc-training-eval | tc2plan | TC2.6 | Đây là năm lời gọi trong yêu cầu gửi thư cho Lan, đang bị dồn hết vào lượt một. Bấm vào ô để dời chúng sang lượt khác, sao cho mọi mũi tên đều đi sang phải.

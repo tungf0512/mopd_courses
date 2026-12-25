@@ -19,11 +19,13 @@ Trong một lời giải dài nghìn token, có bao nhiêu chỗ mô hình thậ
 - Tự kiểm tra xem 20% vị trí có entropy cao nhất gom được bao nhiêu ngã rẽ.
 - Hiểu phát hiện "80/20": chỉ học ở các token entropy cao có thể đủ, thậm chí tốt hơn.
 - Thấy chỗ giằng co giữa việc giữ các token entropy cao và việc lọc nhiễu kiểu IcePop.
-.pre F2 (entropy), U4 (sụp đổ entropy), Chương 5 (IcePop).
+.pre F2 (entropy là độ bất ngờ trung bình), U4 (vì sao RL làm entropy tụt dần), Chương 5 (IcePop, bộ lọc che các token mà máy sinh và máy huấn luyện lệch nhau nhiều).
 .next A4 (gán công), U2 (CISPO giữ gradient cho token hiếm), A1 (độ khó và vùng học được), D4 (bẫy linh hoạt).
 [[/]]
 
-Mô hình viết "Vậy diện tích hình tròn", và token kế tiếp gần như chắc chắn là "là" hoặc "bằng". Nhưng khi nó vừa viết xong đề bài và chuẩn bị chọn cách giải, có cả chục hướng để đi. Ta muốn một con số phân biệt hai tình huống ấy, và entropy làm đúng việc này: nó đo mức phân vân của mô hình **tại một vị trí**, trước khi token được chọn. Vì thế entropy thuộc về vị trí, không thuộc về token. Cùng một chữ đứng ở hai chỗ khác nhau có thể đi với hai entropy khác nhau.
+Mô hình viết "Vậy diện tích hình tròn", và token kế tiếp gần như chắc chắn là "là" hoặc "bằng". Nhưng khi nó vừa viết xong đề bài và chuẩn bị chọn cách giải, có cả chục hướng để đi. Ta muốn một con số phân biệt hai tình huống ấy, và entropy làm đúng việc này: nó đo mức phân vân của mô hình **tại một vị trí**, trước khi token được chọn.
+
+Vì thế entropy thuộc về vị trí, không thuộc về token. Cùng một chữ đứng ở hai chỗ khác nhau có thể đi với hai entropy khác nhau. Khi bài này viết tắt "token entropy cao", hãy hiểu là token được viết ra ở một vị trí có entropy cao.
 
 [[2 mathdeep]]
 % công thức (giữ nguyên): H_t=-\sum_{v\in V} p_t(v)\,\log p_t(v)
@@ -36,12 +38,14 @@ Mô hình viết "Vậy diện tích hình tròn", và token kế tiếp gần n
 .origin Đây là thước đo độ bất định của lý thuyết thông tin, bạn đã gặp ở bài F2.
 [[/]]
 
+Thử với hai vị trí chỉ có hai lựa chọn. Phân phối $[0{,}5;\,0{,}5]$ cho $H\approx0{,}69$ nat. Phân phối $[0{,}99;\,0{,}01]$ cho $H\approx0{,}06$ nat, thấp hơn hơn mười lần. Vậy trong một lời giải thật, các vị trí thuộc loại nào nhiều hơn?
+
 ## A3.1 | Hai mươi phần trăm token cầm lái
 
 Bài *Beyond the 80/20 Rule: High-Entropy Minority Tokens Drive Effective RL for LLM Reasoning* (Wang, ... Yang Yue, ... Gao Huang, Junyang Lin; NeurIPS 2025) lấy chính thước đo ấy soi vào quá trình RL với phần thưởng đúng/sai. Họ thấy ba điều:
 
-- Chỉ **khoảng 20% token** có entropy cao. Họ gọi chúng là *forking tokens*, những ngã rẽ dẫn hướng suy luận.
-- RL chủ yếu **giữ nguyên** bản đồ entropy của mô hình gốc: chỗ nào vốn chắc chắn thì vẫn chắc chắn. Phần được điều chỉnh là entropy ở các ngã rẽ.
+- Chỉ khoảng 20% token có entropy cao. Họ gọi chúng là *forking tokens*, những ngã rẽ dẫn hướng suy luận.
+- RL chủ yếu giữ nguyên bản đồ entropy của mô hình gốc: chỗ nào vốn chắc chắn thì vẫn chắc chắn. Phần được điều chỉnh là entropy ở các ngã rẽ.
 - Nếu tăng nhẹ temperature riêng ở các ngã rẽ khi sinh, kết quả tốt lên. Điều này hợp với ý rằng đó là những điểm ra quyết định.
 
 [[6 viz]]
@@ -55,7 +59,7 @@ Bài *Beyond the 80/20 Rule: High-Entropy Minority Tokens Drive Effective RL for
 [[/]]
 
 :::key Họ đã thử thế nào, và được gì
-Lấy **DAPO làm baseline**, rồi **chỉ giữ policy gradient ở 20% token có entropy cao nhất**, bỏ 80% còn lại. Trên Qwen3-8B, kết quả ngang với học trên mọi token. Trên Qwen3-32B thì vượt rõ ($+11{,}04$ trên AIME25, $+7{,}71$ trên AIME24), trên bản 14B là $+4{,}79$ và $+5{,}21$. Mô hình càng lớn, lợi thế càng rõ.
+Lấy DAPO, một biến thể của GRPO, làm baseline, rồi **chỉ giữ policy gradient ở 20% token có entropy cao nhất**, bỏ 80% còn lại. Trên Qwen3-8B, kết quả ngang với học trên mọi token. Trên Qwen3-32B thì vượt rõ ($+11{,}04$ trên AIME25, $+7{,}71$ trên AIME24), trên bản 14B là $+4{,}79$ và $+5{,}21$. Mô hình càng lớn, lợi thế càng rõ.
 
 Làm ngược lại, chỉ học trên 80% token entropy thấp, thì kết quả **giảm**. Các tác giả còn dùng góc nhìn này để gợi ý vì sao RL và SFT khác nhau trong những thiết lập họ xét. Phần đó vẫn là giả thuyết: muốn chắc, phải so hai cách trên cùng dữ liệu và cùng compute.
 :::
@@ -72,7 +76,7 @@ Làm ngược lại, chỉ học trên 80% token entropy thấp, thì kết qu�
 
 ## A3.2 | Tự tay tìm ngã rẽ
 
-Nếu có trong tay một lời giải thật, bạn sẽ tính $H_t=-\sum_v\pi(v\mid x,y_{\lt t})\log\pi(v\mid x,y_{\lt t})$ ở từng vị trí, với $x$ là đề bài và $y_{\lt t}$ là phần đã viết. Vẽ biểu đồ ra, bạn sẽ thấy một phân phối rất lệch. Đa số vị trí nằm sát 0: viết nốt một từ đã rõ, hoàn thành một công thức. Rải rác có vài đỉnh cao, ở những chỗ như "Tiếp theo, ta thử…", "Nhưng khoan…", "Cách khác là…". Đó là các ngã rẽ của Wang và cộng sự.
+Trước khi hỏi vì sao cách ấy được việc, hãy xem ngưỡng entropy có thật sự tìm ra ngã rẽ không. Nếu có trong tay một lời giải thật, bạn sẽ tính $H_t=-\sum_v\pi(v\mid x,y_{\lt t})\log\pi(v\mid x,y_{\lt t})$ ở từng vị trí, với $x$ là đề bài và $y_{\lt t}$ là phần đã viết. Vẽ biểu đồ ra, bạn sẽ thấy một phân phối rất lệch. Đa số vị trí nằm sát 0: viết nốt một từ đã rõ, hoàn thành một công thức. Rải rác có vài đỉnh cao, ở những chỗ như "Tiếp theo, ta thử…", "Nhưng khoan…", "Cách khác là…". Đó là các ngã rẽ của Wang và cộng sự.
 
 Với lời giải thật ta không biết chắc đâu là ngã rẽ. Nên trong lab ta tự gieo chúng vào rồi xem ngưỡng entropy có tìm lại được không.
 
@@ -84,13 +88,29 @@ Với lời giải thật ta không biết chắc đâu là ngã rẽ. Nên tron
 
 ## A3.3 | Vì sao bỏ 80% gradient mà không sao?
 
-Bỏ đi bốn phần năm gradient nghe thật liều lĩnh. Nhưng thử nghĩ xem 80% đó làm gì. Ở một vị trí mà mô hình đã chắc 99%, câu trả lời đúng hay sai thì token ấy hầu như vẫn được viết ra như vậy. Khen hay chê nó hầu như không thay đổi hướng suy luận, chỉ thêm nhiễu vào cập nhật. RL chủ yếu điều chỉnh những quyết định ở ngã rẽ, nên giữ gradient ở ngã rẽ là giữ phần đáng giá nhất. Đây là một cách hiểu, và nó hợp với kết quả của Wang và cộng sự (2025): bỏ 80% thì ngang bằng, mô hình lớn hơn còn tốt lên, còn chỉ giữ phần entropy thấp thì giảm rõ.
+Bỏ đi bốn phần năm gradient nghe thật liều lĩnh. Nhưng thử nghĩ xem 80% đó làm gì. Ở một vị trí mà mô hình đã chắc 99%, câu trả lời đúng hay sai thì token ấy hầu như vẫn được viết ra như vậy.
+
+Con số cũng nói thế. Theo IT3, khen một token đúng 1 đơn vị thì logit của nó được đẩy lên $1-p$, với $p$ là xác suất nó đang có. Token đang ở $0{,}99$ chỉ được đẩy $0{,}01$. Token đang ở $0{,}5$ được đẩy $0{,}5$, mạnh gấp 50 lần. Vậy khen hay chê ở những chỗ đã chắc hầu như không đổi được hướng suy luận, còn khi thỉnh thoảng bốc trúng token hiếm ở đó thì cập nhật lại nhận một cú giật chủ yếu là nhiễu.
+
+Đây là một cách hiểu, và nó hợp với kết quả của Wang và cộng sự (2025): bỏ 80% thì ngang bằng, mô hình lớn hơn còn tốt lên, còn chỉ giữ phần entropy thấp thì giảm rõ.
+
+:::far Chọn đề và chọn token là cùng một phép chọn
+Ở A1, đề đáng luyện là đề có $p(1-p)$ lớn, tức kết quả còn khó đoán. Ở đây, tại vị trí có hai lựa chọn với xác suất $p$ và $1-p$, bình phương trung bình của cú đẩy lên mỗi logit khi khen token được bốc cũng là $p(1-p)$. Cả hai đều bằng $0$ khi mọi thứ đã chắc chắn và lớn nhất ở $p=0{,}5$. A2 dồn ngân sách vào những đề còn phân vân, còn A3 làm vậy với từng vị trí trong lời giải.
+:::
 
 Bạn có thể nhận ra một câu hỏi lớn hơn ẩn bên dưới: khen chê nên rơi vào token nào? Đó là bài toán gán công, và bài A4 dành trọn cho nó.
 
 ## A3.4 | Token đáng học nhất lại dễ bị lọc nhất
 
-Giờ ghép phát hiện này với một thứ bạn đã học ở Chương 5. Ở ngã rẽ, vài lựa chọn chia nhau xác suất, nên token được chọn thường có xác suất không lớn. Mà Chương 5.5 cho thấy chính các token xác suất thấp là nơi máy sinh và máy huấn luyện lệch nhau nhiều nhất tính theo tỉ lệ. IcePop thấy lệch nhiều thì che đi. Kết quả là bộ lọc nhiễu có thể **vô tình bỏ đúng những token mà RL cần học nhất**.
+Giờ ghép phát hiện này với một thứ bạn đã học ở Chương 5. Máy sinh câu và máy huấn luyện tính xác suất hơi khác nhau. IcePop lấy tỉ số hai xác suất ấy ở từng token, tỉ số ra ngoài một dải cho trước thì token bị che khỏi loss.
+
+Ở ngã rẽ, vài lựa chọn chia nhau xác suất, nên token được chọn thường có xác suất không lớn. Mà tính theo tỉ lệ, token xác suất thấp cũng là nơi hai máy dễ lệch nhau nhất. Kết quả là bộ lọc nhiễu có thể **vô tình bỏ đúng những token mà RL cần học nhất**.
+
+:::slow Cùng một cú rung, sao chỗ này lệch chỗ kia không?
+Giả sử ở máy thứ hai, logit của token được chọn tụt đi $0{,}5$. Nếu token đang có xác suất $0{,}99$, nó xuống khoảng $0{,}984$. Tỉ số là $0{,}994$, coi như không đổi.
+
+Nếu token đang có xác suất $0{,}3$, nó xuống khoảng $0{,}206$. Tỉ số chỉ còn $0{,}69$. Cùng một sai số ở logit, nhưng softmax gần như không nhúc nhích khi đã chắc chắn, còn ở chỗ phân vân thì sai số đi gần như thẳng vào xác suất.
+:::
 
 Có ba hướng gỡ. Hướng đầu là giảm độ lệch từ gốc, thay vì chỉ che nó đi: replay đường đi của MoE, dùng kernel cho kết quả không đổi theo batch (bài U3, F8.8). Hướng thứ hai là đặt giới hạn co giãn theo xác suất của token, như KPop (Chương 5.8). Hướng thứ ba là nới trần clip để token xác suất thấp còn chỗ lớn lên, như clip-higher của DAPO, hoặc giữ gradient của chúng như CISPO (bài U2).
 
@@ -98,10 +118,10 @@ Có ba hướng gỡ. Hướng đầu là giảm độ lệch từ gốc, thay v
 
 Muốn biết hệ thống của mình có gặp nghịch lý ấy không, hãy đo:
 
-- **Entropy trung bình theo thời gian.** Giảm quá nhanh là dấu hiệu sụp đổ entropy (bài U4).
-- **Tỉ lệ token vượt một ngưỡng entropy cố định.** Nó cho biết mô hình còn phân vân ở bao nhiêu chỗ.
-- **Entropy theo vị trí trong câu và theo loại token.** Ngã rẽ nằm ở đầu bước lập luận, trước phép tính, hay ở từ nối?
-- **Phần giao giữa token entropy cao và token bị che,** nếu bạn dùng IcePop. Nếu phần lớn token bị che là token entropy cao, đã tới lúc xem lại cách giảm độ lệch.
+- Entropy trung bình theo thời gian. Giảm quá nhanh là dấu hiệu sụp đổ entropy (bài U4).
+- Tỉ lệ token vượt một ngưỡng entropy cố định. Nó cho biết mô hình còn phân vân ở bao nhiêu chỗ.
+- Entropy theo vị trí trong câu và theo loại token. Ngã rẽ nằm ở đầu bước lập luận, trước phép tính, hay ở từ nối?
+- Phần giao giữa token entropy cao và token bị che, nếu bạn dùng IcePop. Nếu phần lớn token bị che là token entropy cao, đã tới lúc xem lại cách giảm độ lệch.
 
 [[20 summary]]
 .items
@@ -116,7 +136,7 @@ Muốn biết hệ thống của mình có gặp nghịch lý ấy không, hãy 
 
 ## A3.6 | Entropy cao chưa có nghĩa là quan trọng
 
-Có hai cách hiểu nhầm rất tự nhiên. Cách thứ nhất là lẫn token hiếm với vị trí phân vân. Lấy phân phối $[0{,}999;\,0{,}001]$: entropy rất thấp, dù thỉnh thoảng token hiếm vẫn được chọn. Khi đó $-\log p$ của token vừa sinh rất lớn, mà vị trí thì chẳng có gì phân vân. Ngược lại, phân phối đều trên 100 token có entropy $\log100\approx4{,}605$ nat, và token nào được chọn cũng chỉ là một phần của sự phân vân ấy. Vậy nếu log của bạn chỉ lưu $-\log p$ của token đã sinh, bạn chưa có entropy.
+Dùng entropy làm thước thì có hai cách hiểu nhầm rất tự nhiên. Cách thứ nhất là lẫn token hiếm với vị trí phân vân. Lấy phân phối $[0{,}999;\,0{,}001]$: entropy rất thấp, dù thỉnh thoảng token hiếm vẫn được chọn. Khi đó $-\log p$ của token vừa sinh rất lớn, mà vị trí thì chẳng có gì phân vân. Ngược lại, phân phối đều trên 100 token có entropy $\log100\approx4{,}605$ nat, và token nào được chọn cũng chỉ là một phần của sự phân vân ấy. Vậy nếu log của bạn chỉ lưu $-\log p$ của token đã sinh, bạn chưa có entropy.
 
 Cách hiểu nhầm thứ hai là coi 80/20 như một hằng số của ngôn ngữ. Thử tự dựng một ví dụ. Phân phối $[0{,}5;\,0{,}5]$ có entropy $-2\times0{,}5\log0{,}5\approx0{,}6931$. Phân phối $[0{,}99;\,0{,}01]$ có entropy khoảng $0{,}0560$. Cho 100 vị trí, 20 vị trí loại đầu và 80 loại sau. Nhóm 20 vị trí chiếm $20\times0{,}6931/(20\times0{,}6931+80\times0{,}0560)\approx75{,}6\%$ tổng entropy. Con số đẹp đấy, nhưng nó đến từ hai phân phối do ta chọn. Dữ liệu khác, mô hình khác sẽ cho tỉ lệ khác. Khi báo cáo, hãy nói rõ ngưỡng được tính trên cả batch, trên từng câu hay từng prompt.
 

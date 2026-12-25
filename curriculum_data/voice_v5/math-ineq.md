@@ -19,8 +19,8 @@ Bạn đo mô hình trên 100 câu và nó đúng 50 câu. Con số thật có t
 - Hiểu vì sao cận Hoeffding giảm theo hàm mũ, còn cận Chebyshev chỉ giảm theo $1/n$.
 - Dùng union bound và nhận ra cái bẫy khi so sánh nhiều lần.
 - Áp dụng vào việc đọc kết quả benchmark.
-.pre M1 và F1.7 (sai số khi đo benchmark).
-.next A6.4 (nhiễu khi đánh giá agent), D5.5 (đọc paper), U5 (thận trọng với kết quả).
+.pre M1 (Binomial và Exponential, hai phân phối dùng để thử các cận), F1.7 (sai số khi đo benchmark), PB2 (phương sai của trung bình mẫu).
+.next A6.4 (nhiễu khi đánh giá agent), SY2 (thử nhiều rồi mới chọn), D5.5 (đọc paper), U5 (thận trọng với kết quả).
 [[/]]
 
 ## M2.1 | Markov và Chebyshev: biết rất ít mà vẫn nói được điều chắc chắn
@@ -38,6 +38,12 @@ Giả sử bạn chỉ biết trung bình của một đại lượng, không bi
 .origin Cả hai đến từ một nhận xét ngắn: chỉ tính riêng phần $X\ge a$ thì kỳ vọng đã ít nhất bằng $a$ nhân với xác suất của phần đó. Viết cho biến rời rạc, $\mathbb{E}[X]\ge \sum_{x\ge a}xP(X=x)\ge a\,P(X\ge a)$.
 [[/]]
 
+:::slow Vì sao Markov đúng, và Chebyshev ở đâu chui ra?
+Mười em có trung bình 3 viên kẹo, tức tổng cộng 30 viên. Có thể có mấy em cầm từ 10 viên trở lên? Nhiều nhất 3, vì bốn em như thế đã cần 40 viên. Tỉ lệ $3/10$ chính là $\mathbb E[X]/a$.
+
+Giờ thay "số kẹo" bằng "bình phương độ lệch khỏi trung bình". Đại lượng này không âm và trung bình của nó là $\sigma^2$. Lệch ít nhất $t$ cũng là bình phương độ lệch ít nhất $t^2$, nên Markov cho cận $\sigma^2/t^2$.
+:::
+
 [[3 viz]]
 % id=chebyshev
 [[/]]
@@ -54,6 +60,8 @@ Giả sử bạn chỉ biết trung bình của một đại lượng, không bi
 
 ## M2.2 | Jensen: lấy trung bình trước hay áp hàm trước?
 
+Markov và Chebyshev nói về chuyện một giá trị đi lạc quá xa. Bất đẳng thức tiếp theo nói về một chỗ sai khác, rất hay gặp khi viết mã: tráo thứ tự giữa lấy trung bình và áp một hàm.
+
 Cho $X$ bằng $-1$ hoặc $+1$, mỗi giá trị một nửa cơ hội. Nếu lấy trung bình trước rồi mới bình phương, ta được $0^2=0$. Nếu bình phương trước rồi mới lấy trung bình, ta được 1. Hai thứ tự cho hai kết quả khác nhau, và Jensen cho biết bên nào lớn hơn.
 
 Với hàm lồi $\varphi$, tức hàm cong lên như $x^2$ hay $e^x$, ta có $\varphi(\mathbb{E}[X])\le \mathbb{E}[\varphi(X)]$. Với hàm lõm, tức hàm cong xuống như $\log x$, dấu đảo lại. Khi quên chiều, bạn chỉ cần nhớ ví dụ vừa rồi: $x^2$ là hàm lồi, và $0\le1$.
@@ -64,9 +72,13 @@ Với hàm lồi $\varphi$, tức hàm cong lên như $x^2$ hay $e^x$, ta có $\
 Cũng nhờ dấu bất đẳng thức ấy mà trung bình của log cho ta một cận dưới của log trung bình. ELBO, mục tiêu huấn luyện của VAE, được dựng từ đúng ý này.
 :::
 
+:::far Hàm lõm gây ra ba chuyện quen
+[IT4](lesson:it-relative-entropy) dùng Jensen với $\log$ để chứng minh KL không âm. [IT9](lesson:it-measurement) dùng nó với entropy, cũng là hàm lõm, để giải thích vì sao tung xu hai lần chỉ thấy trung bình một nửa entropy thật. [C1](lesson:rlvr) sẽ gặp nó lần thứ ba: cắm tỉ lệ đúng đo từ ít mẫu vào $1-(1-x)^k$ thì pass@k bị thấp một cách có hệ thống. Hễ bạn đưa một ước lượng nhiễu qua một đường cong, hãy hỏi nó cong lên hay cong xuống.
+:::
+
 ## M2.3 | Vì sao trung bình lại đáng tin: LLN và CLT
 
-Ta vẫn quen làm một việc mà ít khi hỏi lý do: đo nhiều lần rồi lấy trung bình. Hai định lý sau giải thích vì sao nên làm vậy. Ở dạng cơ bản, cả hai giả sử các $X_i$ độc lập, cùng phân phối, có kỳ vọng $\mu$ và phương sai $\sigma^2$ hữu hạn, dương.
+Ta vẫn quen làm một việc mà ít khi hỏi lý do: đo nhiều lần rồi lấy trung bình. Chebyshev đã cho sẵn một nửa câu trả lời. Phương sai của trung bình $n$ mẫu độc lập là $\sigma^2/n$, nên xác suất trung bình lệch quá $t$ không vượt $\sigma^2/(nt^2)$, và số này về 0 khi $n$ tăng. Hai định lý sau nói đầy đủ hơn. Ở dạng cơ bản, cả hai giả sử các $X_i$ độc lập, cùng phân phối, có kỳ vọng $\mu$ và phương sai $\sigma^2$ hữu hạn, dương.
 
 Luật số lớn (LLN) nói trung bình mẫu $\bar X_n$ tiến về $\mu$ khi $n$ tăng. Định lý giới hạn trung tâm (CLT) cho biết thêm nó dao động quanh $\mu$ theo hình gì: sai số đã chuẩn hóa $\sqrt n(\bar X_n-\mu)/\sigma$ hội tụ theo phân phối về $\mathcal N(0,1)$. Nhờ vậy, khi $n$ đủ lớn ta có thể coi $\bar X_n\approx \mathcal N(\mu,\sigma^2/n)$, dù dữ liệu ban đầu không hề có dạng chuẩn.
 
@@ -107,11 +119,11 @@ Khi đo accuracy, mỗi câu chỉ cho điểm 0 hoặc 1. Chebyshev không bi�
 
 ## M2.5 | Thử hai mươi lần thì rất dễ có một lần "thắng" nhờ may
 
-Bạn so mô hình mới với mô hình cũ trên 20 benchmark, mỗi lần dùng ngưỡng sai $5\%$. Một benchmark báo mô hình mới tốt hơn. Đã nên mừng chưa? Ta tính thử trường hợp hai mô hình thật ra ngang nhau ở mọi benchmark. Nếu 20 phép kiểm độc lập, xác suất có ít nhất một lần báo nhầm là $1-0{,}95^{20}\approx64{,}2\%$. Nhiều khả năng bạn sẽ thấy một "chiến thắng" dù không có gì cả.
+Tới đây mỗi lời cam đoan chỉ nói về một phép đo. Ngoài đời ta đo nhiều thứ cùng lúc. Bạn so mô hình mới với mô hình cũ trên 20 benchmark, mỗi lần dùng ngưỡng sai $5\%$ như ở ST2. Một benchmark báo mô hình mới tốt hơn. Đã nên mừng chưa? Ta tính thử trường hợp hai mô hình thật ra ngang nhau ở mọi benchmark. Nếu 20 phép kiểm độc lập, xác suất cả 20 lần đều im lặng là $0{,}95^{20}$, nên xác suất có ít nhất một lần báo nhầm là $1-0{,}95^{20}\approx64{,}2\%$. Nhiều khả năng bạn sẽ thấy một "chiến thắng" dù không có gì cả.
 
 Khi các phép kiểm phụ thuộc nhau, ta không nhân xác suất được nữa, nhưng vẫn còn union bound: $P(\bigcup_i A_i)\le\sum_i P(A_i)$, đúng trong mọi trường hợp. Với 20 phép kiểm ở mức $5\%$, cận này bằng 1. Nó vẫn đúng, chỉ là vô dụng, và cũng không hề nói rằng gần như chắc chắn có lỗi.
 
-Union bound có ích khi ta dùng nó theo chiều ngược lại. Muốn xác suất có **ít nhất một** lần báo nhầm trong cả $m$ phép kiểm không vượt quá $\alpha$, hãy kiểm mỗi phép ở mức $\alpha/m$. Đó là cách sửa Bonferroni, dùng được cả khi các phép kiểm phụ thuộc nhau. Vì vậy, khi đọc một bảng kết quả, đừng chỉ đếm xem có bao nhiêu benchmark tăng điểm. Hãy hỏi tác giả đã so sánh tổng cộng bao nhiêu lần.
+Union bound có ích khi ta dùng nó theo chiều ngược lại. Muốn xác suất có **ít nhất một** lần báo nhầm trong cả $m$ phép kiểm không vượt quá $\alpha$, hãy kiểm mỗi phép ở mức $\alpha/m$. Đó là cách sửa Bonferroni, dùng được cả khi các phép kiểm phụ thuộc nhau. Vì vậy, khi đọc một bảng kết quả, đừng chỉ đếm xem có bao nhiêu benchmark tăng điểm. Hãy hỏi tác giả đã so sánh tổng cộng bao nhiêu lần. [SY2](lesson:sy-selection-validity) đi tiếp từ chính con số 64% này.
 
 ## M2.6 | Cận nào chặt hơn? Còn tùy bạn đứng ở đâu
 
@@ -135,11 +147,11 @@ Cả hai cận đều đúng và đều lỏng so với đáp án chính xác. C
 
 Trước khi viết ra một con số bảo đảm, hãy viết ra giả định của nó. Markov cần biến không âm và ngưỡng dương. Chebyshev cần phương sai hữu hạn. Hoeffding ở dạng ta dùng cần các mẫu độc lập, nằm trong $[0,1]$, và nếu mọi mẫu có cùng kỳ vọng $\mu$ thì trung bình mẫu được so với $\mu$. Các token trong cùng một rollout thường không độc lập. Nhiều seed chạy trên cùng một tập câu hỏi có liên quan với nhau cũng vậy. Một cận lỏng dựa trên giả định đúng đáng tin hơn một cận chặt dựa trên giả định sai.
 
-Bây giờ ta lập kế hoạch. Ta muốn accuracy đo được lệch không quá $\varepsilon=0{,}05$, và chấp nhận xác suất thất bại tối đa $\delta=0{,}05$. Đặt cận Hoeffding $2\exp(-2n\varepsilon^2)\le\delta$, lấy log hai vế rồi chuyển $n$ sang một bên:
+Bây giờ ta lập kế hoạch. Ta muốn accuracy đo được lệch không quá $\varepsilon=0{,}05$, và chấp nhận xác suất thất bại tối đa $\delta=0{,}05$. Đặt cận Hoeffding $2\exp(-2n\varepsilon^2)\le\delta$. Chia hai vế cho 2 rồi lấy log, ta được $-2n\varepsilon^2\le\ln(\delta/2)$. Đổi dấu thì bất đẳng thức đảo chiều, $2n\varepsilon^2\ge\ln(2/\delta)$, và còn lại:
 
 $$n\ge\frac{\ln(2/\delta)}{2\varepsilon^2}=\frac{\ln40}{0{,}005}\approx737{,}8$$
 
-Vậy cần ít nhất 738 câu hỏi độc lập. Con số này đúng dù ta chưa biết $p$ là bao nhiêu, nên thường dư dả. Nó không nói rằng 737 câu thì sẽ hỏng, và cũng không bảo đảm gì nếu bạn đem mô hình sang một tập câu hỏi khác kiểu.
+Vậy cần ít nhất 738 câu hỏi độc lập. Con số này đúng dù ta chưa biết $p$ là bao nhiêu, nên thường dư dả: xấp xỉ chuẩn ở F1.7 chỉ cần 500 câu đã báo sai số $4{,}4$ điểm. Phần câu hỏi thêm ra là giá phải trả để có lời bảo đảm thay cho một xấp xỉ. Nó không nói rằng 737 câu thì sẽ hỏng, và cũng không bảo đảm gì nếu bạn đem mô hình sang một tập câu hỏi khác kiểu.
 
 Nếu muốn lời bảo đảm đó đúng *đồng thời* cho 20 đại lượng thì sao? Theo union bound, ta chia ngân sách sai sót và dùng $\delta/20$ cho mỗi cận. Khi đó $\frac{\ln(2\times20/0{,}05)}{2\times0{,}05^2}=\frac{\ln800}{0{,}005}\approx1336{,}9$, tức ít nhất 1337 mẫu. Số phép so tăng 20 lần mà số mẫu chưa tăng tới gấp đôi, vì nó chỉ tăng theo log. Bonferroni trong kiểm định giả thuyết cũng dựa trên ý này, nhưng bạn đừng lẫn p-value với khoảng sai số của một ước lượng: đó là hai thứ khác nhau.
 

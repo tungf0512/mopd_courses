@@ -18,8 +18,8 @@ Tìm nguyên nhân hai máy lệch nhau
 - Chặn được log-xác suất lệch bao nhiêu khi logit lệch có giới hạn, và thấy vì sao router phá vỡ giới hạn ấy.
 - Thiết kế phép so mỗi lần chỉ đổi một thứ: phiên bản, batch, cache, đường đi của router.
 - Tính bộ lọc KL hai ngả của KPop, hiểu vì sao nó đối xử khác nhau với token hiếm và token thường, và nó không thấy gì.
-.pre TM1 và TM2; B5 về số thực trên máy tính; SD8 và KL1.
-.next Chương 6 về nhiều teacher; U3 và các dự án về hạ tầng, đánh giá.
+.pre TM1 về các tỉ số; TM2 về cái giá của việc lọc; S3 về sai số làm tròn; MX5 về router đổi expert; SD8 về log-xác suất lúc sinh; KL1 về KL sau khi gộp.
+.next Bài 6 về nhiều teacher; U3 quay lại chuyện lệch hai máy với số đo thực tế và các cách sửa.
 [[/]]
 
 ## TM3.1 | "Khớp nhau" nghĩa là khớp cái gì?
@@ -47,12 +47,16 @@ Có tính chất này chưa có nghĩa là có tính chất kia. Một bộ lấ
 
 ## TM3.2 | Khi logit lệch ít, xác suất lệch được bao nhiêu?
 
-Ta bắt đầu với trường hợp dễ chịu. Máy huấn luyện có logit $z$, máy sinh câu có $z+e$, và không logit nào lệch quá $\delta$. Mỗi số hạng $\exp(z_j)$ bị nhân với một số nằm giữa $e^{-\delta}$ và $e^{\delta}$, nên tổng ở mẫu số của softmax cũng vậy: log của nó đổi không quá $\delta$. Tử số cũng đổi không quá $\delta$. Cộng hai phần:
+Đo được chênh lệch rồi, bạn cần biết cỡ nào là bình thường. Ta bắt đầu với trường hợp dễ chịu, cũng là phép tính ở cuối bài S3. Máy huấn luyện có logit $z$, máy sinh câu có $z+e$, và không logit nào lệch quá $\delta$. Mỗi số hạng $\exp(z_j)$ bị nhân với một số nằm giữa $e^{-\delta}$ và $e^{\delta}$, nên tổng ở mẫu số của softmax cũng vậy: log của nó đổi không quá $\delta$. Tử số cũng đổi không quá $\delta$. Cộng hai phần:
 
 [[8 formula]]
 % công thức (giữ nguyên): \|e\|_\infty\le\delta\;\Longrightarrow\;|\log\operatorname{softmax}(z+e)_j-\log\operatorname{softmax}(z)_j|\le2\delta.
 .cap Nếu mọi logit cuối lệch không quá $\delta$, thì mọi log-xác suất lệch không quá $2\delta$.
 [[/]]
+
+:::slow Khi nào thì lệch gần trọn $2\delta$?
+Cho logit của một token tăng $\delta$, mọi logit khác giảm $\delta$. Nếu token ấy hiếm, mẫu số gần như toàn do các token khác góp nên giảm khoảng $\delta$. Tử tăng $\delta$, mẫu giảm $\delta$, log-xác suất tăng gần $2\delta$. Nếu token ấy chiếm gần hết xác suất, mẫu số gần như là chính nó: tử và mẫu cùng tăng, log-xác suất hầu như không đổi. Token hiếm đi sát trần hơn, nhưng cái trần vẫn là $2\delta$.
+:::
 
 Với $\delta=0{,}01$, tỉ số xác suất của **mọi** token nằm trong khoảng $[e^{-0{,}02};\,e^{0{,}02}]$, tức lệch khoảng $2\%$ trở lại. Token hiếm một phần triệu cũng thế. Vậy khi bạn thấy một token hiếm có tỉ số gấp mười, đừng giải thích bằng "nó hiếm nên dễ lệch". Phải có logit cuối nào đó đã lệch nhiều hơn mức ấy.
 
@@ -60,17 +64,17 @@ Vài điểm cần nhớ khi dùng cận này. Nó tính từ logit cuối, chư
 
 ## TM3.3 | Router phá vỡ sự dễ chịu ấy
 
-Mạng MoE có một chỗ không hề mềm mại: router phải chọn expert. Cho hai expert với điểm $(0;\,-0{,}001)$, router chọn expert đầu. Bây giờ điểm lệch đi $(-0{,}001;\,+0{,}001)$, thành $(-0{,}001;\,0)$. Router chọn expert thứ hai. Nếu hai expert trả về $+10$ và $-10$, đầu ra đã nhảy $20$ đơn vị vì một thay đổi cỡ một phần nghìn.
+Cận ở trên chỉ có ích khi logit cuối lệch ít. Mạng MoE có một chỗ dễ phá hỏng điều đó, bạn đã gặp ở B5 và MX5: router phải chọn hẳn expert này hoặc expert kia, không có mức ở giữa. Cho hai expert với điểm $(0;\,-0{,}001)$, router chọn expert đầu. Bây giờ điểm lệch đi $(-0{,}001;\,+0{,}001)$, thành $(-0{,}001;\,0)$. Router chọn expert thứ hai. Nếu hai expert trả về $+10$ và $-10$, đầu ra đã nhảy $20$ đơn vị vì một thay đổi cỡ một phần nghìn.
 
 Khoảng cách từ đây tới logit cuối vẫn còn nhiều lớp, nên ví dụ chưa cho biết logit cuối nhảy bao nhiêu. Điều nó cho thấy là: bạn không được lấy mức lệch của điểm router làm $\delta$ trong công thức ở trên. $\delta$ phải là mức lệch của **logit cuối**, và router có thể làm nó lớn hơn nhiều.
 
-R3 trong [bài báo gốc, §4.1](https://arxiv.org/html/2510.11370v1#S4.SS1) chữa đúng chỗ này. Lúc sinh câu, hệ thống ghi lại những expert nào được chọn. Lúc huấn luyện, nó dùng lại đúng những lựa chọn ấy, nhưng **tính lại** trọng số trộn từ logit của máy huấn luyện. Nó không chép mọi giá trị trung gian, cũng không chép trọng số trộn của máy sinh câu. Nhờ vậy một nguồn lệch lớn được bớt đi, còn kernel, kiểu số và cache vẫn phải kiểm tra riêng. Hãy cẩn thận với chỉ số lớp, chỉ số token và nguồn gốc của cache: gắn đúng expert vào sai vị trí thì còn tệ hơn không gắn.
+Phương pháp R3 (Rollout Routing Replay, trùng tên với bài R3 của khóa nhưng không liên quan) trong [bài báo gốc, §4.1](https://arxiv.org/html/2510.11370v1#S4.SS1) chữa đúng chỗ này. Lúc sinh câu, hệ thống ghi lại những expert nào được chọn. Lúc huấn luyện, nó dùng lại đúng những lựa chọn ấy, nhưng **tính lại** trọng số trộn từ logit của máy huấn luyện. Nó không chép mọi giá trị trung gian, cũng không chép trọng số trộn của máy sinh câu. Nhờ vậy một nguồn lệch lớn được bớt đi, còn kernel, kiểu số và cache vẫn phải kiểm tra riêng. Hãy cẩn thận với chỉ số lớp, chỉ số token và nguồn gốc của cache: gắn đúng expert vào sai vị trí thì còn tệ hơn không gắn.
 
 Còn một điểm khi đọc loss. Chấm theo đường đi đã ghi và chấm theo đường đi mà router hiện tại tự chọn là hai lần chấm khác nhau, dù cùng checkpoint, cùng mã token. Khi so log-xác suất hay gradient, hãy nói rõ bạn đang chấm theo đường nào, và những phần nào của expert với trọng số trộn còn được học.
 
 ## TM3.4 | Mỗi lần chỉ đổi một thứ
 
-Muốn tìm nguyên nhân, làm như người thợ sửa mạch điện: kiểm tra từng đoạn dây. Một thứ tự hợp lý là:
+Phép tính, router, cache, phiên bản: nguyên nhân nào cũng hiện ra thành một con số $k$ lệch khỏi $1$. Muốn tách chúng, làm như người thợ sửa mạch điện, kiểm tra từng đoạn dây. Một thứ tự hợp lý là:
 
 1. Chạy hai lần trên cùng một máy, cùng đầu vào. Nếu đã khác nhau, sửa chỗ này trước.
 2. Giữ nguyên câu cần chấm, đổi những câu chung batch.
@@ -104,7 +108,11 @@ Giờ thử hai cặp có cùng tỉ số $2$:
 
 Hai con số chênh nhau gần nghìn lần. Với $\phi=0{,}01$, KPop giữ cặp đầu và bỏ cặp sau. Dải $[0{,}5;\,2]$ tính cả hai đầu mút thì giữ cả hai. Như vậy hai bộ lọc có hai quan niệm khác nhau về "lệch nhiều". Quan niệm nào giúp mô hình học tốt hơn thì phải thí nghiệm mới biết.
 
-Vì sao mức xác suất lại quan trọng? Khi $u=v+\Delta$ với $\Delta$ nhỏ, KL hai ngả xấp xỉ $\Delta^2/[2v(1-v)]$, nên độ lệch cho phép phụ thuộc $v$. Xấp xỉ này kém dần khi $v$ sát $0$ hoặc $1$; các con số ở trên tính bằng công thức chính xác. Cũng nhớ rằng KPop chỉ thấy hai ô. Bên trong "mọi token khác", hai máy có thể chia xác suất khác hẳn nhau mà bộ lọc không hay biết, đúng như phép gộp ở [KL1](lesson:kl-partitions).
+Mức xác suất lọt vào phép đo qua mẫu số. Khi $u=v+\Delta$ với $\Delta$ nhỏ, KL hai ngả xấp xỉ $\Delta^2/[2v(1-v)]$, nên độ lệch cho phép phụ thuộc $v$. Xấp xỉ này kém dần khi $v$ sát $0$ hoặc $1$; các con số ở trên tính bằng công thức chính xác. Cũng nhớ rằng KPop chỉ thấy hai ô. Bên trong "mọi token khác", hai máy có thể chia xác suất khác hẳn nhau mà bộ lọc không hay biết, đúng như phép gộp ở [KL1](lesson:kl-partitions).
+
+:::far KPop đang dùng thước Fisher
+Mẫu số $v(1-v)$ ở trên trông quen vì $\frac{1}{v(1-v)}$ là thông tin Fisher của một đồng xu, và $\Delta^2/[2v(1-v)]$ là số hạng bậc hai của KL ở [KL2](lesson:kl-trust-geometry). Ở đó ta hỏi: với ngân sách $\delta$, đồng xu được đi bao xa? Ở đây $\phi$ là ngân sách, và mỗi token được phép lệch chừng $\sqrt{2\phi\,v(1-v)}$. Còn IcePop đo bằng tỉ số, nên cho phép độ lệch tỉ lệ thẳng với $v$. Hai bộ lọc là hai cây thước đặt lên cùng một chênh lệch.
+:::
 
 ## TM3.6 | Công thức là một chuyện, mã chạy là chuyện khác
 

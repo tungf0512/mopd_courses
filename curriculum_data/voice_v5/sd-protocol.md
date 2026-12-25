@@ -19,15 +19,22 @@ Trong log có một cột tên `logprob`. Đó là xác suất theo mô hình g�
 - Nhận ra khi nào importance sampling không thể cứu được vì thiếu vùng phủ.
 - Phân biệt ba nghĩa của "tái lập": cùng phân phối, cùng kết quả khi chạy lại, và không phụ thuộc batch.
 - Đọc pass@$k$ kèm theo cách sinh, luật dừng và ngân sách.
-.pre SD1 đến SD7; F8 và TK3. PG4 và KD2 sẽ dùng lại các log-xác suất được lưu ở đây.
+.pre SD3 về cắt rồi chia lại; SD7 về hai phân phối cho cùng một token; F1 về importance sampling; TK3 về việc một đoạn chữ có nhiều cách tách token. PG4 và KD2 sẽ dùng lại các log-xác suất được lưu ở đây.
 .next VR6 và HF7 dùng các quy ước này khi đánh giá và làm dự án.
 [[/]]
 
 ## SD8.1 | Một token, bốn điểm số
 
-Giả sử bạn mở một rollout cũ và muốn biết token A được sinh với xác suất bao nhiêu. Có ít nhất bốn con số có thể nằm trong file. Log-xác suất theo mô hình gốc, $\log\pi$, tính từ logit chưa qua nắn sửa. Log-xác suất theo phân phối đã thật sự bốc ra token, $\log q$, còn gọi là behavior log-prob. Điểm tìm kiếm của beam, có thể đã cộng thưởng độ dài. Và điểm của reward model. Nếu cả bốn cùng tên `logprob` hay `score`, sớm muộn sẽ có người dùng nhầm.
+Giả sử bạn mở một rollout cũ (một câu mô hình đã sinh, kèm log) và muốn biết token A được sinh với xác suất bao nhiêu. Có ít nhất bốn con số có thể nằm trong file:
 
-Hai số đầu khác nhau bao nhiêu? Lấy top-k làm ví dụ. Gọi $S$ là tập token được giữ và $Z_S$ là tổng xác suất của nó dưới $\pi$. Sau khi chia lại, $q_i=\pi_i/Z_S$, nên
+- $\log\pi$, log-xác suất theo mô hình gốc, tính từ logit chưa qua nắn sửa;
+- $\log q$, log-xác suất theo phân phối đã thật sự bốc ra token, còn gọi là behavior log-prob;
+- điểm tìm kiếm của beam, có thể đã cộng thưởng độ dài;
+- điểm của reward model.
+
+Nếu cả bốn cùng tên `logprob` hay `score`, sớm muộn sẽ có người dùng nhầm.
+
+Hai số đầu dễ lẫn nhất, nên ta tính xem chúng chênh nhau bao nhiêu. Lấy top-k làm ví dụ. Như ở SD3, gọi $S$ là tập token được giữ và $Z_S$ là tổng xác suất của nó dưới $\pi$. Sau khi chia lại, $q_i=\pi_i/Z_S$, và log biến phép chia thành phép trừ:
 
 $$\log q_i=\log\pi_i-\log Z_S$$
 
@@ -53,11 +60,17 @@ Ngay cả khi thư viện trả sẵn số liệu, cũng đừng đoán nghĩa t
 
 ## SD8.3 | Khi nào trọng số không cứu được?
 
-Bạn có mẫu từ $q$ nhưng muốn biết kỳ vọng dưới $\pi$. Importance sampling cho phép làm việc đó bằng cách nhân mỗi mẫu với trọng số $\pi(y)/q(y)$. Với cả một chuỗi, trọng số là tích các tỉ số ở từng bước; người ta cộng log của chúng để tích dài không bị tràn về 0. Trọng số lớn làm ước lượng dao động rất mạnh, nhưng đó là vấn đề có thể giảm bằng thêm mẫu.
+Ghi đúng $\log q$ rồi, việc hay làm nhất với nó là hiệu chỉnh: bạn có mẫu từ $q$ nhưng muốn biết kỳ vọng dưới $\pi$. Importance sampling ở [F1](lesson:g1-prob) làm việc đó bằng cách nhân mỗi mẫu với trọng số $\pi(y)/q(y)$. Với cả một chuỗi, trọng số là tích các tỉ số ở từng bước; người ta cộng log của chúng để tích dài không bị tràn về 0. Trọng số lớn làm ước lượng dao động rất mạnh, nhưng đó là vấn đề có thể giảm bằng thêm mẫu.
 
-Có một vấn đề thêm mẫu bao nhiêu cũng vô ích. Vẫn $\pi=(0{,}6;\,0{,}3;\,0{,}1)$, và $q$ là top-2 của nó. Bạn muốn biết xác suất gặp token C, tức kỳ vọng của $f=\mathbf{1}[\text{token}=C]$. Đáp án đúng là $0{,}1$. Nhưng $q$ không bao giờ sinh ra C, nên mọi mẫu đều cho $f=0$, và nhân 0 với trọng số nào cũng ra 0.
+Còn một vấn đề mà thêm bao nhiêu mẫu cũng vô ích. Vẫn $\pi=(0{,}6;\,0{,}3;\,0{,}1)$, và $q$ là top-2 của nó. Bạn muốn biết xác suất gặp token C, tức kỳ vọng của $f=\mathbf{1}[\text{token}=C]$. Đáp án đúng là $0{,}1$. Nhưng $q$ không bao giờ sinh ra C, nên mọi mẫu đều cho $f=0$, và nhân 0 với trọng số nào cũng ra 0.
+
+Có một dấu hiệu để nhận ra. Trọng số của A là $0{,}6/(2/3)=0{,}9$, của B là $0{,}3/(1/3)=0{,}9$. Nếu $q$ phủ hết $\pi$ thì trung bình của trọng số phải bằng 1. Ở đây nó chỉ được $0{,}9$, và phần hụt $0{,}1$ đúng bằng xác suất của C. Chia các trọng số cho tổng của chúng sẽ làm phần hụt ấy biến mất khỏi màn hình, còn C thì vẫn thiếu.
 
 Điều kiện cần ở đây là **vùng phủ** (support): chỗ nào $\pi$ có xác suất, $q$ cũng phải có. Các phép cắt như top-k, top-p rất dễ phá điều kiện ấy. Một lối thoát hợp lệ là đổi đích: tuyên bố rằng bạn tối ưu chính policy đã cắt. Khi đó phải nói rõ, vì đó là một mục tiêu khác. [PG4](lesson:pg-kl-gradients) và [KD2](lesson:kd-estimators) bàn tiếp xem gradient tương ứng với mục tiêu nào.
+
+:::far Nút B chưa ai bấm
+[O1](lesson:orl-intro) kể một bài toán có hai nút, mà dữ liệu chỉ toàn lần bấm A. Hai thế giới trái ngược về nút B cùng sinh ra đúng bộ dữ liệu ấy, nên không phép tính nào phân biệt được chúng. Token C bị top-k cắt chính là nút B. Offline RL gặp chuyện này vì dữ liệu do người khác thu. Bạn thì tự gây ra nó mỗi lần bật top-k rồi đem mẫu đi huấn luyện. Bù lại, bạn vẫn còn mô hình trong tay để sinh thêm mẫu không cắt.
+:::
 
 ## SD8.4 | Greedy và beam làm dữ liệu cho RL
 
@@ -75,7 +88,7 @@ Khi một người nói kết quả của họ tái lập được, họ có th�
 
 Có loại này không có nghĩa là có loại kia. Người ta hay nghĩ temperature 0 thì chắc chắn chạy lại được. Greedy đúng là tất định **nếu logit giống hệt nhau**. Nhưng phép cộng số thực trong máy phụ thuộc thứ tự, thứ tự có thể đổi theo kích thước batch, và một sai khác rất nhỏ đủ để đổi token khi hai ứng viên gần hòa. Bài phân tích của Thinking Machines mô tả đúng cơ chế này trong một thiết lập inference cụ thể; ở hệ thống khác, nguyên nhân có thể nằm ở phần cứng, kiểu số hay cách xếp lịch.
 
-Chiều ngược lại cũng cần để ý. Giả sử bên sinh và bên huấn luyện cho logit giống hệt nhau. Chỉ cần bên sinh dùng top-p và có cắt token nào đó, hai phân phối đã khác nhau và KL giữa chúng không còn bằng 0.
+Chiều ngược lại cũng cần để ý. Giả sử bên sinh và bên huấn luyện cho logit giống hệt nhau. Chỉ cần bên sinh dùng top-p và có cắt token nào đó, hai phân phối đã khác nhau và KL giữa chúng không còn bằng 0. Phần chênh ở SD8.1 cho biết ngay con số: với mọi token được giữ, $\log q_i-\log\pi_i$ đều bằng $-\log Z_S$, nên $\mathrm{KL}(q\,\|\,\pi)=-\log Z_S$. Chiều kia, $\mathrm{KL}(\pi\,\|\,q)$, là vô hạn, vì $q$ cho xác suất 0 ở chỗ $\pi$ vẫn có ([IT4](lesson:it-relative-entropy)).
 
 ## SD8.6 | Con số pass@1 còn thiếu gì?
 
@@ -87,11 +100,24 @@ $$1-\frac{\binom{n-c}{k}}{\binom{n}{k}}$$
 
 Ví dụ $n=5$, $c=1$, $k=2$: có $\binom{4}{2}=6$ cặp toàn sai trong $\binom{5}{2}=10$ cặp, nên kết quả là $1-6/10=0{,}4$. Muốn hiểu con số này là "khả năng thành công nếu sinh mới $k$ câu độc lập", bạn cần giả định các câu đã sinh là mẫu độc lập từ cùng một thiết lập.
 
+:::slow Sao không dùng luôn công thức pass@N ở SD6?
+Thay $s=1/5$ vào $1-(1-s)^2$, ta được $0{,}36$, thấp hơn $0{,}4$. Công thức ấy coi như bốc xong lại bỏ vào, nên có thể bốc trúng cùng một câu sai hai lần. Thật ra bạn có năm câu khác nhau trên bàn. Đếm thẳng các cặp: câu đúng ghép với từng câu trong bốn câu sai cho 4 cặp có câu đúng, trên tổng số 10 cặp, tức $0{,}4$.
+:::
+
 [SD6](lesson:sd-decisions) đã tách pass@$k$, bỏ phiếu và chọn bằng bộ chấm. Hãy báo thêm tỉ lệ câu hỏng, lý do dừng, độ dài, độ trễ và tổng số token: nhờ chúng, người đọc thấy được điểm tăng vì mô hình tốt hơn hay vì ngân sách lớn hơn. Và đừng chỉnh bộ sinh ngay trên tập kiểm tra cuối. Chọn trên tập dev rồi khóa lại.
 
 ## SD8.7 | Bản ghi nhỏ nhất vẫn còn có ích
 
-Vậy tối thiểu nên lưu gì? Danh sách của ta: token của prompt và phần sinh ra (dạng ID, không chỉ văn bản); mã phiên bản của mô hình, tokenizer, khuôn mẫu; các phép nắn theo đúng thứ tự cùng tham số; lý do dừng; seed và cách dùng số ngẫu nhiên; và một dòng nói rõ mỗi điểm số nghĩa là gì. Nếu dùng beam hay speculative decoding, thêm nhánh cha hoặc độ dài phần nháp được nhận, và phân biệt token đã chạy qua mô hình với token mới bốc.
+Mỗi mục ở trên đều đòi ghi thêm một thứ. Gom lại, danh sách tối thiểu của ta là:
+
+- token của prompt và phần sinh ra, ở dạng ID chứ đừng chỉ lưu văn bản;
+- mã phiên bản của mô hình, tokenizer, khuôn mẫu;
+- các phép nắn theo đúng thứ tự, cùng tham số;
+- lý do dừng;
+- seed và cách dùng số ngẫu nhiên;
+- một dòng nói rõ mỗi điểm số nghĩa là gì.
+
+Nếu dùng beam hay speculative decoding, thêm nhánh cha hoặc độ dài phần nháp được nhận, và phân biệt token đã chạy qua mô hình với token mới bốc.
 
 Lab dưới đây dựng lại ba phép tính của bài: phần chênh $-\log Z_S$, token C bị mất, và pass@2 theo nhóm con. Trước khi dùng một log-xác suất hay một con số pass@$k$ để kết luận điều gì, hãy tự hỏi: mẫu số là phân phối nào, và kết quả nào đang được chấm?
 
@@ -123,9 +149,9 @@ Hãy ghi cả hai con số cạnh nhau, kèm tên phân phối. Trước khi dù
 
 ## SD8.9 | Trộn teacher vào thì ai là người sinh?
 
-Trong một số cách chưng cất, ở mỗi token ta bốc từ teacher với xác suất $\lambda$ và từ student với xác suất $1-\lambda$. Token ra đời từ phân phối trộn $\mu=\lambda q+(1-\lambda)p$, nên log-xác suất đúng của nó là $\log\mu$.
+Từ đầu bài, mỗi token chỉ có một mô hình sinh ra nó. Trong một số cách chưng cất, ở mỗi token ta bốc từ teacher với xác suất $\lambda$ và từ student với xác suất $1-\lambda$. Ở mục này $q$ là teacher, còn $p$ là student. Token ra đời từ phân phối trộn $\mu=\lambda q+(1-\lambda)p$, nên log-xác suất đúng của nó là $\log\mu$.
 
-Lỗi hay gặp là trộn hai log-xác suất: $\lambda\log q+(1-\lambda)\log p$. Thử với $p(A)=0{,}2$, $q(A)=0{,}8$, $\lambda=1/2$. Trộn xác suất cho $\mu(A)=0{,}5$, tức $\log0{,}5$. Trộn log thì ra $\log\sqrt{0{,}2\times0{,}8}=\log0{,}4$. Log của trung bình khác trung bình của log.
+Lỗi hay gặp là trộn hai log-xác suất: $\lambda\log q+(1-\lambda)\log p$. Thử với $p(A)=0{,}2$, $q(A)=0{,}8$, $\lambda=1/2$. Trộn xác suất cho $\mu(A)=0{,}5$, tức $\log0{,}5$. Trộn log thì ra $\log\sqrt{0{,}2\times0{,}8}=\log0{,}4$. Bất đẳng thức Jensen ở [M2](lesson:math-ineq) nói trước chiều lệch: trung bình của log không bao giờ vượt log của trung bình, nên cách trộn sai luôn ghi xác suất thấp hơn thật, hoặc cùng lắm là bằng.
 
 Muốn hiệu chỉnh về $p$ sau này, hãy lưu $\lambda$, các phép nắn và phiên bản của cả hai mô hình ở từng tiền tố. Còn nếu ta chọn teacher hay student **một lần cho cả câu**, chuyện phức tạp hơn. Đọc càng nhiều token của câu, ta càng đoán được nó do ai viết, nên trọng số của hai nguồn thay đổi theo tiền tố. [OD2](lesson:od-state-coverage) tách riêng hai cách trộn này.
 

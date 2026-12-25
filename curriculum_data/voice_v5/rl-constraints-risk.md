@@ -19,15 +19,15 @@ Agent của bạn giải bài rất giỏi, nhưng thỉnh thoảng đốt sạc
 - Giải tay một bài toán trộn hai policy dưới ngân sách, và hiểu hệ số Lagrange tăng giảm ra sao.
 - Tính CVaR ở đuôi xấu cho một phân phối có các khối xác suất rời rạc mà không lấy nhầm khối ở biên.
 - Đọc một con số chi phí và biết nó chưa bảo đảm điều gì.
-.pre R1, R2, R13, R14; F1 và F4 về kỳ vọng và tối ưu. R16 nếu công việc chạy liên tục.
-.next Các bài về reward model và đánh giá RLHF, SY1, và phần nghiên cứu agent.
+.pre R1 và R2 về return kỳ vọng; R13 về phần thưởng thêm; R14 về cách đánh giá policy; CA2 về nhân tử Lagrange; F4 về bước gradient. R16 nếu công việc chạy liên tục.
+.next R21 học cả phân phối của return nên tính được CVaR cho từng hành động. HF3 dùng khoản phạt KL, cùng kiểu đổi chác với hệ số phạt ở đây.
 [[/]]
 
 ## R17.1 | Ba cách nói "đừng tốn quá nhiều"
 
 Giả sử bạn huấn luyện một agent biết gọi công cụ. Nó đạt điểm cao, nhưng gọi quá nhiều lần, trả lời quá chậm, hoặc lâu lâu gây ra một lỗi hiếm mà nặng. Bạn muốn sửa điều đó. Trước khi chọn thuật toán, hãy để ý rằng câu "đừng tốn quá nhiều" có thể mang ba nghĩa.
 
-Nghĩa thứ nhất là **đổi chác**: tốn một chút cũng được nếu điểm tăng đủ nhiều. Ta trừ chi phí vào reward với một hệ số phạt. Nghĩa thứ hai là **giới hạn**: chỉ xét những policy có chi phí không vượt trần, rồi chọn cái giỏi nhất trong đó. Nghĩa thứ ba là **lo cho đuôi xấu**: hai policy cùng trung bình, ta chọn cái có những lần tệ nhất đỡ tệ hơn.
+Nghĩa thứ nhất là *đổi chác*: tốn một chút cũng được nếu điểm tăng đủ nhiều. Ta trừ chi phí vào reward với một hệ số phạt. Nghĩa thứ hai là *giới hạn*: chỉ xét những policy có chi phí không vượt trần, rồi chọn cái giỏi nhất trong đó. Nghĩa thứ ba là *lo cho đuôi xấu*: hai policy cùng trung bình, ta chọn cái có những lần tệ nhất đỡ tệ hơn.
 
 Để viết cho gọn, gọi $J_r(\pi)$ là reward kỳ vọng, $J_c(\pi)$ là chi phí kỳ vọng và $d$ là ngân sách. Reward và chi phí phải được đo cùng một kiểu: cùng cộng có chiết khấu, cùng cộng trong một ván, hoặc cùng tính trung bình dài hạn. So điểm của cả ván với chi phí mỗi bước là so hai thứ khác đơn vị.
 
@@ -49,7 +49,7 @@ Hãy viết nghĩa thứ hai thành toán. Một MDP có thêm tín hiệu chi p
 
 $$\max_\pi J_r(\pi)\quad\text{với điều kiện}\quad J_c(\pi)\le d$$
 
-Bạn có thể đặt nhiều ràng buộc cùng lúc. Những policy thỏa hết các ràng buộc tạo thành tập **khả thi**, và câu hỏi đầu tiên luôn là tập này có rỗng không. Nếu công việc cần ít nhất ba lần gọi công cụ mà ngân sách chỉ cho hai, chạy thêm một triệu bước cập nhật cũng vô ích. Đề bài sai thì phải sửa đề.
+Bạn có thể đặt nhiều ràng buộc cùng lúc. Những policy thỏa hết các ràng buộc tạo thành tập **khả thi**, và câu hỏi đầu tiên luôn là tập này có rỗng không. Nếu công việc cần ít nhất ba lần gọi công cụ mà ngân sách chỉ cho hai, chạy thêm một triệu bước cập nhật cũng vô ích, phải quay lại sửa đề.
 
 Chi phí cũng khó đo như reward. Nó có thể ngẫu nhiên, đến muộn, hoặc phụ thuộc vào thứ agent không nhìn thấy. Nó cần đơn vị, nguồn đo và cách đánh giá riêng. Ràng buộc đúng trong môi trường huấn luyện cũng có thể sai khi đem ra dùng thật.
 
@@ -57,7 +57,7 @@ Với agent LLM có một chỗ dễ sót. Khi tính loss, ta thường che các
 
 ## R17.3 | Hệ số phạt không biết ngân sách của bạn là bao nhiêu
 
-Rất nhiều người nghĩ: cứ phạt chi phí thật nặng là sẽ nằm trong ngân sách. Ta thử với một ví dụ đủ nhỏ để tính tay.
+Trần ngân sách nghe rườm rà hơn khoản phạt, nên rất nhiều người nghĩ: cứ phạt chi phí thật nặng là sẽ nằm trong ngân sách. R13 đã nghi ngờ câu ấy bằng một ví dụ nhỏ. Ta lấy lại đúng ví dụ đó, tính cho hết, và tìm xem khoản phạt trượt ở đâu.
 
 Có hai policy. Policy an toàn được reward 1, chi phí 0. Policy mạo hiểm được reward 3, chi phí $0{,}5$. Đầu mỗi ván, ta tung xúc xắc: chọn mạo hiểm với xác suất $x$, ngược lại chọn an toàn, rồi giữ nguyên lựa chọn cho tới hết ván. Reward kỳ vọng là $1+2x$, chi phí kỳ vọng là $0{,}5x$.
 
@@ -71,23 +71,33 @@ Giờ bỏ ràng buộc và dùng hệ số phạt $\eta$, tức tối đa hóa 
 
 Không có giá trị $\eta$ nào tự chỉ ra $x=0{,}2$. Hệ số phạt cho biết một đơn vị chi phí đáng giá bao nhiêu điểm, còn ngân sách nói về tổng số được tiêu. Muốn đạt đúng tỉ lệ trộn, thuật toán phải nhìn vào $d$.
 
+:::slow Vì sao phạt kiểu gì cũng chỉ ra hai đầu?
+Viết điểm sau khi phạt theo $x$: $1+2x-\eta\times0{,}5x=1+(2-0{,}5\eta)\,x$. Đó là một đường thẳng. Với $\eta=3$ nó dốc lên, độ dốc $0{,}5$, nên chỗ cao nhất là $x=1$. Với $\eta=5$ nó dốc xuống, độ dốc $-0{,}5$, nên chỗ cao nhất là $x=0$. Với $\eta=4$ nó nằm ngang.
+
+Đường thẳng không có đỉnh ở giữa. Muốn dừng ở $0{,}2$, phải có một bức tường chặn ngay tại đó, và bức tường ấy là ràng buộc.
+:::
+
 Một chi tiết: ở đây ta trộn hai policy *trọn ván*. Trộn xác suất hai bên ở từng token hay từng bước sẽ sinh ra những đường đi khác, và chi phí kỳ vọng nói chung không còn là $0{,}5x$.
 
 ## R17.4 | Để hệ số phạt tự điều chỉnh
 
-Từ ví dụ trên nảy ra một ý: để $\eta$ tăng khi tiêu quá tay và giảm khi còn dư. Phương pháp Lagrange viết ý này thành
+Một $\eta$ cố định không biết $d$ là bao nhiêu, vậy ta cho nó nhìn thấy $d$: tăng khi tiêu quá tay, giảm khi còn dư. Đây là nhân tử Lagrange ở CA2, nơi ta tìm điểm tốt nhất trên một đường biên. Phương pháp này đưa khoản vượt ngân sách vào thẳng mục tiêu:
 
 $$L(\pi,\eta)=J_r(\pi)-\eta\,\big(J_c(\pi)-d\big),\qquad \eta\ge0$$
 
-Hai bên chơi ngược chiều nhau. Policy tìm cách làm $L$ lớn lên với $\eta$ hiện tại. Còn $\eta$ được cập nhật để giảm $\max_\pi L$:
+Hai bên chơi ngược chiều nhau. Policy tìm cách làm $L$ lớn lên với $\eta$ hiện tại. Còn $\eta$ được cập nhật để kéo $L$ xuống. Đạo hàm của $L$ theo $\eta$ là $-(J_c-d)$, nên đi ngược đạo hàm một bước dài $\alpha$ nghĩa là cộng thêm $\alpha(J_c-d)$:
 
 $$\eta_{\text{mới}}=\max\big(0,\ \eta+\alpha\,(J_c-d)\big)$$
 
 Kiểm tra dấu bằng lời: chi phí vượt ngân sách thì $J_c-d>0$, $\eta$ tăng, vi phạm bị phạt nặng hơn. Chi phí thấp hơn ngân sách thì $\eta$ giảm. Phép $\max$ với 0 giữ cho hệ số không âm, vì nếu âm thì agent sẽ được *thưởng* khi tiêu nhiều.
 
-Trên giấy thì gọn, nhưng khi policy là mạng nơ-ron, vòng lặp này có thể dao động: $\eta$ tăng muộn, policy sợ quá mức, $\eta$ giảm, policy lại tiêu quá tay. Gradient nhiễu, ước lượng chi phí đã cũ, và ràng buộc không khả thi đều làm chuyện này tệ hơn. Các kết quả đẹp về đối ngẫu mạnh trong bài toán hữu hạn, nơi ta tối ưu trên tần suất ghé trạng thái và hành động, không tự chuyển sang mọi mạng.
+Trên giấy thì gọn, nhưng khi policy là mạng nơ-ron, vòng lặp này có thể dao động: $\eta$ tăng muộn, policy sợ quá mức, $\eta$ giảm, policy lại tiêu quá tay. Gradient nhiễu, ước lượng chi phí đã cũ, và ràng buộc không khả thi đều làm chuyện này tệ hơn. Với bài toán hữu hạn, nơi ta tối ưu trên tần suất ghé trạng thái và hành động, có định lý đối ngẫu mạnh: giải theo $\eta$ cho đúng đáp số của bài toán có trần. Định lý ấy không tự chuyển sang mạng nơ-ron.
 
 CPO (Constrained Policy Optimization) là một phương pháp cụ thể cho bài toán này. Khi đọc, hãy để ý bảo đảm lý thuyết của nó cần giả định gì, và bản cài đặt đã thay phép tính nào bằng xấp xỉ.
+
+:::far Cố định hệ số, hay cố định mức trần?
+Câu hỏi này xếp gọn được nhiều phương pháp. [HF3](lesson:hf-objective) trừ $\beta$ lần KL với $\beta$ cho trước: đó là dạng phạt. TRPO ở [R4](lesson:rl-ppo) đòi KL không vượt quá $\delta$: đó là dạng trần. Nhiều bản SAC ở [R11](lesson:rl-continuous) chọn mức entropy đích rồi để $\alpha$ tự chỉnh theo, đúng kiểu vòng lặp của $\eta$ vừa rồi. Cố định hệ số thì bạn không biết trước mình sẽ đi xa bao nhiêu, còn cố định mức trần thì không biết trước mình phải trả giá bao nhiêu.
+:::
 
 ## R17.5 | Trung bình thấp, xác suất thấp, hay không bao giờ?
 
@@ -97,19 +107,21 @@ Nếu điều bạn sợ là *có hay không có* sự cố, hãy định nghĩa
 
 Yêu cầu mạnh nhất là "không lần chạy nào được vi phạm". Loại này phải được cưỡng chế, chẳng hạn chặn hẳn các hành động bị cấm. Ngay cả cách chặn cũng chỉ dựa trên thông tin lúc đó. Nó không biết một hành động trông vô hại có dẫn tới rắc rối ở vài bước sau hay không.
 
-Vì vậy, hãy chọn thước đo theo nỗi lo: xác suất, mức độ nặng nhẹ, hay trường hợp xấu nhất. Một con số trung bình đẹp không thay được cho lời hứa ở từng ván.
+Vì vậy, hãy chọn thước đo theo nỗi lo của bạn: xác suất, mức độ nặng nhẹ, hay trường hợp xấu nhất.
 
 ## R17.6 | Cùng trung bình, khác những ngày xấu
 
-Policy A luôn được 1. Policy B được 0 hoặc 2, mỗi bên một nửa số lần. Trung bình đều là 1. Nhưng nếu chỉ nhìn một phần tư số lần tệ nhất, A vẫn được 1 còn B được 0.
+Còn nghĩa thứ ba ở đầu bài, lo cho đuôi xấu, thì đo bằng gì? Policy A luôn được 1. Policy B được 0 hoặc 2, mỗi bên một nửa số lần. Trung bình đều là 1. Nhưng nếu chỉ nhìn một phần tư số lần tệ nhất, A vẫn được 1 còn B được 0.
 
-Phép đo "trung bình của phần tệ nhất" này gọi là **CVaR**. Với reward $R$ và phần đuôi có khối lượng $\alpha$, nó được viết gọn thành
+Phép đo "trung bình của phần tệ nhất" này gọi là **CVaR**. Với reward $R$ và phần đuôi có khối lượng $\alpha$ (chữ này từ đây không còn là bước học của R17.4), nó được viết gọn thành
 
 $$\mathrm{CVaR}_\alpha(R)=\max_z\Big\{z-\frac{\mathbb E[(z-R)_+]}{\alpha}\Big\}$$
 
 Công thức trông lạ, nhưng cách tính bằng tay thì đơn giản: xếp kết cục từ xấu tới tốt, lấy đúng khối lượng $\alpha$ đầu tiên, rồi tính trung bình.
 
 Thử với $R=0$ có xác suất $0{,}1$, $R=1$ có xác suất $0{,}9$, và $\alpha=0{,}25$. Phần tư tệ nhất gồm toàn bộ $0{,}1$ ở giá trị 0, còn thiếu $0{,}15$ thì lấy tiếp từ giá trị 1. Trung bình là $0{,}15/0{,}25=0{,}6$.
+
+Công thức cho cùng con số. Trong đó $z$ là một ngưỡng để thử, còn $(z-R)_+$ là phần $R$ thiếu so với ngưỡng, bằng 0 nếu không thiếu. Đặt $z=1$: chỉ kết cục 0 bị thiếu, thiếu 1 điểm với xác suất $0{,}1$, nên ta được $1-0{,}1/0{,}25=0{,}6$.
 
 Chỗ hay sai là khối ở biên. Phân vị 25% của phân phối này bằng 1, nên nếu viết "trung bình các kết cục không lớn hơn phân vị", bạn gom luôn cả khối $0{,}9$ và được $0{,}9$. Đó là trung bình của toàn bộ, không còn là đuôi nữa. Lab bên dưới tính theo cả hai lối, xếp thứ tự và công thức $\max$, để bạn thấy chúng khớp.
 
@@ -135,7 +147,7 @@ CVaR còn có một cái bẫy riêng. CVaR của *tổng* điểm cả ván kh�
 
 Ở [R13](lesson:rl-shaping), bạn đã gặp potential shaping: cộng thêm một phần thưởng đặc biệt mà, dưới các điều kiện của nó, thứ tự hơn kém giữa các policy vẫn giữ nguyên. Khoản phạt chi phí thì khác. Nói chung nó tạo ra một mục tiêu mới, và đó chính là điều bạn muốn.
 
-KL tới mô hình tham chiếu trong RLHF cũng là một khoản đổi chác kiểu này. Nó giữ mô hình ở gần điểm xuất phát, chứ không kiểm tra câu trả lời có đúng sự thật hay công cụ có bị dùng sai. Vì vậy, khi báo cáo một lần huấn luyện agent, hãy để bốn con số đứng cạnh nhau với đơn vị rõ ràng: điểm nhiệm vụ, chi phí tài nguyên, độ lệch khỏi mô hình tham chiếu, và các lỗi hiếm. Gộp chúng thành một điểm duy nhất thì không ai còn nhìn ra bạn đã đổi cái gì lấy cái gì.
+KL tới mô hình tham chiếu trong RLHF, mà HF3 sẽ đưa vào mục tiêu, cũng là một khoản đổi chác kiểu này. Nó giữ mô hình ở gần điểm xuất phát, chứ không kiểm tra câu trả lời có đúng sự thật hay công cụ có bị dùng sai. Vì vậy, khi báo cáo một lần huấn luyện agent, hãy để bốn con số đứng cạnh nhau với đơn vị rõ ràng: điểm nhiệm vụ, chi phí tài nguyên, độ lệch khỏi mô hình tham chiếu, và các lỗi hiếm. Gộp chúng thành một điểm duy nhất thì không ai còn nhìn ra bạn đã đổi cái gì lấy cái gì.
 
 [[21 code]]
 .title R17 · Trộn hai policy và đo phần đuôi xấu

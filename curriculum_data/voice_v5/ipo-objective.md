@@ -22,7 +22,7 @@ Một kỳ thủ thắng tám trên mười ván. Giỏi không? Bạn sẽ hỏ
 - Suy ra điểm $g_\mu$ và policy tối ưu khi có thêm khoản phạt KL.
 - Tính tay trường hợp hai câu và trường hợp vòng tròn, rồi giải thích vì sao tỉ lệ được thích khác xác suất sinh ra.
 - Nói rõ kết quả nào đúng trên phân phối nhỏ và điều gì còn phải kiểm tra khi dùng mạng nơ-ron.
-.pre HF3, DP1 và DP4; F2 và F3 về xác suất, log-ratio và KL.
+.pre HF3 về nghiệm của bài toán phần thưởng trừ KL; DP1 về giả định Bradley–Terry; DP4 về nhãn một chiều kéo margin ra vô hạn; F2 về KL.
 .next IP2 suy ra loss học được từ từng cặp; SP1 và KT1 đi theo những mục tiêu khác.
 [[/]]
 
@@ -30,7 +30,7 @@ Một kỳ thủ thắng tám trên mười ván. Giỏi không? Bạn sẽ hỏ
 
 IPO là viết tắt của Identity Preference Optimization. Nhiều người gặp nó lần đầu qua công thức loss và nhớ nó như "DPO nhưng thay sigmoid bằng bình phương". Cách nhớ đó bỏ mất phần hay nhất. Chữ *identity*, hàm giữ nguyên, nói rằng ta lấy thẳng **xác suất được thích** làm mục tiêu, không biến đổi gì thêm.
 
-Để thấy khác biệt, nhớ lại rằng [DP1](lesson:dpo-objective) đi qua mô hình Bradley–Terry: mỗi câu có một điểm ẩn, và tỉ lệ thắng sinh ra từ hiệu hai điểm. [DP4](lesson:dpo-coverage) cho thấy khi nhãn luôn một chiều, điểm ẩn ấy bị kéo ra vô hạn. IPO không cần điểm ẩn, nên ta bắt đầu lại từ những thứ quan sát được.
+Để thấy khác biệt, nhớ lại rằng [DP1](lesson:dpo-objective) đi qua mô hình Bradley–Terry: mỗi câu có một điểm ẩn, và tỉ lệ thắng sinh ra từ hiệu hai điểm. [DP4](lesson:dpo-coverage) cho thấy khi nhãn luôn một chiều, điểm ẩn ấy bị kéo ra vô hạn. DP5 còn cho thấy khi sở thích đi thành vòng tròn thì chẳng có bộ điểm nào khớp. IPO không cần điểm ẩn, nên ta bắt đầu lại từ những thứ quan sát được.
 
 Giữ một prompt và một tập hữu hạn các câu trả lời. Ta cần ba nhân vật:
 
@@ -38,7 +38,7 @@ Giữ một prompt và một tập hữu hạn các câu trả lời. Ta cần b
 - $\mu$ là phân phối mà ta rút đối thủ từ đó.
 - $q$ là mô hình tham chiếu, điểm neo mà ta không muốn đi quá xa.
 
-Hai phân phối $\mu$ và $q$ có thể trùng nhau, nhưng chúng làm hai việc khác nhau.
+Hai phân phối $\mu$ và $q$ có thể trùng nhau, nhưng chúng làm hai việc khác nhau: $\mu$ quyết định bạn được chấm bằng cách đấu với ai, $q$ quyết định bạn trả giá bao nhiêu khi đi xa.
 
 [[5 anim]]
 % scene=prefloss id=anim-ipo-objective-1
@@ -59,11 +59,13 @@ Hai phân phối $\mu$ và $q$ có thể trùng nhau, nhưng chúng làm hai vi�
 .cap Vế trái: tỉ lệ thắng trung bình của một câu. Vế phải: tỉ lệ thắng trung bình của cả policy, trừ đi cái giá của việc rời xa điểm neo.
 [[/]]
 
-Bạn đã giải bài toán dạng này rồi. HF3 cho biết: cứ có phần thưởng trừ KL thì policy tối ưu là điểm neo nhân với hàm mũ của phần thưởng. Thay phần thưởng bằng $g_\mu$, ta được
+Bạn đã giải bài toán dạng này rồi. [HF3](lesson:hf-objective) cho biết: cứ có phần thưởng trừ KL thì policy tối ưu là điểm neo nhân với hàm mũ của phần thưởng. Ở đó $\beta$ là giá của KL, ở đây là $\tau$. Thay phần thưởng bằng $g_\mu$, ta được
 
 $$\pi^*(y)\ \propto\ q(y)\,\exp\!\big(g_\mu(y)/\tau\big)$$
 
-Đáng chú ý là $g_\mu$ luôn nằm giữa 0 và 1. Nếu thay vì hàm giữ nguyên ta dùng $\operatorname{logit}(p)$, điểm sẽ vọt lên rất lớn khi $p$ gần 1. Với IPO, dù một câu được *mọi người* thích, điểm của nó cũng chỉ tới 1, nên hệ số nhân luôn hữu hạn. Câu nào có xác suất dương trong $q$ thì vẫn còn xác suất dương trong $\pi^*$. Đó là kết quả trên giấy, khi ta được chọn mọi phân phối; mạng nơ-ron với dữ liệu thiếu chỗ này chỗ kia thì không được hứa điều tương tự.
+Vậy điều IPO đổi so với DPO nằm trọn ở phần thưởng. DPO coi $\operatorname{logit}(p)=\log\frac{p}{1-p}$ là hiệu điểm giữa hai câu, và con số này vọt lên rất lớn khi $p$ gần 1. IPO giữ nguyên $p$ rồi lấy trung bình, nên $g_\mu$ luôn nằm giữa 0 và 1. Dù một câu được *mọi người* thích, điểm của nó cũng chỉ tới 1, và hệ số nhân luôn hữu hạn. Câu nào có xác suất dương trong $q$ thì vẫn còn xác suất dương trong $\pi^*$.
+
+Đó là kết quả trên giấy, khi ta được chọn mọi phân phối. Mạng nơ-ron với dữ liệu thiếu chỗ này chỗ kia thì không được hứa điều tương tự.
 
 ## IP1.3 | $80\%$ người thích, mà chỉ sinh ra $57\%$?
 
@@ -71,23 +73,35 @@ Ta thay số vào trường hợp nhỏ nhất. Hai câu $A,B$, cả $\mu$ lẫn
 
 $$g_\mu(A)=\tfrac12(0{,}5)+\tfrac12(0{,}8)=0{,}65,\qquad g_\mu(B)=\tfrac12(0{,}2)+\tfrac12(0{,}5)=0{,}35$$
 
-Hiệu là $0{,}3$, nên $\pi^*(A)=\sigma(0{,}3)\approx0{,}5744$. Con số này nhỏ hơn hẳn $0{,}8$, và điều đó không có gì sai. $0{,}8$ là tỉ lệ *người chấm* chọn $A$ khi đặt cạnh $B$. $0{,}5744$ là tỉ lệ *mô hình* nói ra $A$ sau khi đã cân giữa thắng nhiều hơn và giữ gần điểm neo. Giảm $\tau$ thì mô hình mạnh dạn nghiêng về $A$ hơn.
+Vì $q$ chia đều, tỉ số $\pi^*(A)/\pi^*(B)$ bằng $\exp\!\big((g_\mu(A)-g_\mu(B))/\tau\big)=e^{0{,}3}$. Với hai câu, tỉ số $e^{h}$ ứng với xác suất $\sigma(h)$, nên $\pi^*(A)=\sigma(0{,}3)\approx0{,}5744$.
+
+Con số này nhỏ hơn hẳn $0{,}8$, và điều đó không có gì sai. $0{,}8$ là tỉ lệ *người chấm* chọn $A$ khi đặt cạnh $B$. $0{,}5744$ là tỉ lệ *mô hình* nói ra $A$ sau khi đã cân giữa thắng nhiều hơn và giữ gần điểm neo. Giảm $\tau$ thì mô hình mạnh dạn nghiêng về $A$ hơn.
 
 Với cùng dữ liệu, DPO ở $\beta=1$ cho tỉ số $\pi_A/\pi_B$ bằng 4, tức $\pi(A)=0{,}8$. Hai phương pháp trả lời khác nhau vì chúng hỏi khác nhau. Cũng vì thế, đừng chép giá trị $\tau$ của IPO sang $\beta$ của SimPO hay KTO; các con số ấy không cùng đơn vị.
 
-Giờ đẩy tới cực đoan: mọi người đều thích $A$, $p(A\succ B)=1$. Điểm chênh nhau đúng $1/2$ và $\pi^*(A)=\sigma(1/(2\tau))$, vẫn hữu hạn. Nhớ lại DP4, loss logistic trong tình huống này kéo margin ra vô hạn. Đây là chỗ IPO tỏ ra điềm tĩnh hơn, dù nó vẫn có thể quá khớp theo cách khác, hoặc học theo nhãn sai.
+Giờ đẩy tới cực đoan: mọi người đều thích $A$, $p(A\succ B)=1$. Điểm chênh nhau đúng $1/2$ và $\pi^*(A)=\sigma(1/(2\tau))$, vẫn nhỏ hơn 1.
+
+:::slow Cả làng chọn $A$, sao mô hình vẫn nói $B$?
+Tính từng chặng với $\tau=1/2$. Đấu với chính mình, $A$ hòa, được $1/2$. Đấu với $B$, $A$ thắng chắc, được 1. Trung bình là $3/4$. Tương tự, $B$ được $1/4$. Chênh $1/2$, chia cho $\tau$ ra 1, và $\sigma(1)\approx0{,}73$. Vậy $B$ còn $27\%$. Dồn thêm xác suất vào $A$ thì phần lợi lúc nào cũng như nhau, còn phí KL càng dồn càng đắt, và $73\%$ là chỗ hai bên cân nhau. Hạ $\tau$ xuống, phí rẻ đi, $B$ sẽ ít dần nhưng không về 0.
+:::
+
+Nhớ lại DP4, loss logistic trong tình huống này kéo margin ra vô hạn. Đây là chỗ IPO tỏ ra điềm tĩnh hơn, dù nó vẫn có thể quá khớp theo cách khác, hoặc học theo nhãn sai.
 
 ## IP1.4 | Đổi đối thủ là đổi câu hỏi
 
 Khi có nhiều câu trả lời, $\mu$ bắt đầu lộ rõ quyền lực. Một câu có thể thắng đậm trước nhóm đối thủ này và thua nhóm kia, nên chỉ cần đổi tỉ lệ hai nhóm là thứ hạng đảo. Trong thực tế bạn ít khi viết ra $\mu$ một cách có chủ ý. Nó lặng lẽ hình thành từ việc câu trả lời lấy từ mô hình nào, cặp được chọn ra sao, và bạn đã lọc bỏ những gì.
 
-Có những trường hợp chẳng câu nào thắng được tất cả. Lấy vòng tròn $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$, đều với xác suất $0{,}8$, và $\mu$ chia đều. Mỗi câu có một ván dễ $0{,}8$, một ván khó $0{,}2$ và một ván hòa $0{,}5$, trung bình đúng $0{,}5$. Ba điểm bằng nhau nên $\pi^*=q$: IPO giữ nguyên mô hình ban đầu, một câu trả lời hợp lý khi dữ liệu không ưu tiên ai.
+Có những trường hợp chẳng câu nào thắng được tất cả. Lấy lại vòng tròn đã làm khó Bradley–Terry ở [DP5](lesson:dpo-noise-evaluation): $A$ thắng $B$, $B$ thắng $C$, $C$ thắng $A$, đều với xác suất $0{,}8$, và $\mu$ chia đều. Mỗi câu có một ván dễ $0{,}8$, một ván khó $0{,}2$ và một ván hòa $0{,}5$, trung bình đúng $0{,}5$. Ba điểm bằng nhau nên $\pi^*=q$: IPO giữ nguyên mô hình ban đầu, một câu trả lời hợp lý khi dữ liệu không ưu tiên ai.
 
 Một điểm dễ nhầm: ở đây $\mu$ đứng yên. IPO tìm cách thắng những đối thủ **cho trước**, chưa phải tìm chiến lược cân bằng trước một đối thủ cũng biết thay đổi như trong lý thuyết trò chơi.
 
+:::far Nếu đối thủ là chính mình thì sao?
+Thử cho $\mu$ bằng luôn policy đang học. Khi đó tỉ lệ thắng trung bình của nó lúc nào cũng là $1/2$, vì mỗi trận thắng của câu này là một trận thua của câu kia. Con số đứng yên trong khi mô hình vẫn đổi. [R24](lesson:rl-multi-agent) gặp chuyện tương tự khi agent tự chơi oẳn tù tì: tỉ lệ thắng không cho biết nó đang giỏi lên hay chạy vòng. Cách chữa ở đó là giữ một nhóm đối thủ đóng băng để đo, và đó chính là vai của $\mu$ trong bài này.
+:::
+
 ## IP1.5 | Nhìn policy tối ưu qua khoảng cách log-ratio
 
-Công thức $\pi^*$ đẹp nhưng ta không dùng trực tiếp được, vì không thể liệt kê mọi câu trả lời để chuẩn hóa. Mẹo quen thuộc là lấy hiệu cho hằng số chuẩn hóa biến mất. Đặt $h_\pi(y,z)$ là log-ratio $\log(\pi/q)$ của $y$ trừ log-ratio của $z$. Tại nghiệm tối ưu, nó phải bằng $(g_\mu(y)-g_\mu(z))/\tau$ với mọi cặp. Vậy ta có thể huấn luyện bằng cách phạt bình phương phần lệch:
+Công thức $\pi^*$ đẹp nhưng ta không dùng trực tiếp được, vì không thể liệt kê mọi câu trả lời để chuẩn hóa. Mẹo của DP1 lại dùng được: lấy hiệu cho hằng số chuẩn hóa biến mất. Lấy log công thức nghiệm, ta có $\log\frac{\pi^*(y)}{q(y)}=\frac{g_\mu(y)}{\tau}-\log Z$. Đặt $h_\pi(y,z)$ là log-ratio $\log(\pi/q)$ của $y$ trừ log-ratio của $z$. Tại nghiệm tối ưu, $\log Z$ bị trừ hết và $h$ phải bằng $(g_\mu(y)-g_\mu(z))/\tau$ với mọi cặp. Vậy ta có thể huấn luyện bằng cách phạt bình phương phần lệch:
 
 [[20 formula]]
 % công thức (giữ nguyên): h_\pi(y,z)=\log\frac{\pi(y)q(z)}{\pi(z)q(y)},\qquad L_{\rm root}(\pi)=\mathbb E_{y,z\sim\mu}\left[\left(h_\pi(y,z)-\frac{g_\mu(y)-g_\mu(z)}{\tau}\right)^2\right]
@@ -98,7 +112,7 @@ Nếu ta được chỉnh tự do điểm logit của từng câu và $\mu$ ph�
 
 ## IP1.6 | Còn một khúc mắc: ta không biết $g_\mu$
 
-Loss vừa viết đòi biết tỉ lệ thắng trung bình của từng câu, trong khi dữ liệu chỉ cho từng phiếu 0 hoặc 1. Thay một phiếu lẻ vào chỗ của $g_\mu(y)-g_\mu(z)$ rõ ràng là không bằng nhau. Bài báo giải quyết bằng một lập luận đối xứng: lấy kỳ vọng trên các cặp rút độc lập thì sự thay thế ấy chỉ làm loss lệch đi một hằng số. [IP2](lesson:ipo-estimation) sẽ đi hết lập luận đó và cho thấy mức đích $1/(2\tau)$ từ đâu ra.
+Loss vừa viết đòi biết tỉ lệ thắng trung bình của từng câu, trong khi dữ liệu chỉ cho từng phiếu 0 hoặc 1. Một phiếu lẻ rõ ràng không bằng $g_\mu(y)-g_\mu(z)$, nên không thể cứ thế thay vào. Bài báo giải quyết bằng một lập luận đối xứng: khi lấy kỳ vọng trên các cặp rút độc lập, sự thay thế ấy chỉ làm loss lệch đi một hằng số. [IP2](lesson:ipo-estimation) sẽ đi hết lập luận đó và cho thấy mức đích $1/(2\tau)$ từ đâu ra.
 
 Hai điều cần nhớ khi mang sang mô hình ngôn ngữ. Trong suy luận trên, $h$ dùng log-xác suất của *cả câu*; nếu mã nguồn lấy trung bình mỗi token thì đó là một quy ước khác, phải ghi riêng. Và IPO vẫn cần mô hình tham chiếu $q$, dù không huấn luyện mô hình phần thưởng nào.
 
@@ -117,7 +131,7 @@ Quay lại chuyện kỳ thủ, lần này với hai mô hình. Mô hình $A$ th
 - Nếu $25\%$ đối thủ là yếu: $A$ đạt $0{,}25\times0{,}9+0{,}75\times0{,}6=0{,}675$, còn $B$ đạt $0{,}71$. $B$ thắng.
 - Nếu $80\%$ đối thủ là yếu: $A$ đạt $0{,}84$, còn $B$ đạt $0{,}776$. $A$ thắng.
 
-Không mô hình nào thay đổi, chỉ có bảng đấu thay đổi. Vì IPO tối ưu đúng loại con số này, phân phối đối thủ là **một phần của mục tiêu**, ngang hàng với $\tau$ và $q$.
+Không mô hình nào thay đổi, chỉ có bảng đấu thay đổi. Mỗi bên giỏi hơn ở một nhóm, nên trọng số của hai nhóm quyết định ai đứng trên, cùng cơ chế với cách chia trung bình ở [PG5](lesson:pg-weighting). Vì IPO tối ưu đúng loại con số này, phân phối đối thủ là **một phần của mục tiêu**, ngang hàng với $\tau$ và $q$.
 
 Đối thủ trong thực tế thường là câu trả lời của một mô hình cũ. Khi mô hình của bạn vượt xa nó, hầu hết các cặp trở nên quá dễ và tỉ lệ thắng không còn phân biệt được gì. Vì vậy hãy ghi rõ đối thủ khi báo cáo, thêm đối thủ mạnh hơn khi tỉ lệ thắng vượt khoảng $90\%$, và đừng so hai con số lấy từ hai tập đối thủ khác nhau.
 

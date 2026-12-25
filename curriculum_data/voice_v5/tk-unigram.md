@@ -19,7 +19,7 @@ Cùng một chuỗi chữ có thể cắt thành token theo nhiều cách. Nên 
 - Phân biệt lấy mẫu một cách cắt với lấy mẫu một câu trả lời từ mô hình.
 - Tính được xác suất của một dãy token và xác suất của văn bản, rồi thấy chúng khác nhau.
 - Báo cáo bit trên byte kèm đủ điều kiện để người khác so sánh được.
-.pre TK1, TK2, F1, F2. CL3 có cùng ý tưởng quy hoạch động "cộng" và "lấy cực đại", đọc thêm để đối chiếu.
+.pre TK2 cho cách cắt duy nhất của BPE để đối chiếu, TK1 cho đơn vị byte. F1 về Bayes, F2 về log, nat và bit. CL3 đã dùng đúng cặp phép tính ở đây: cộng mọi đường, hoặc giữ đường tốt nhất.
 .next EM1 về từ điển và bảng embedding, KD4 về chấm điểm khi hai tokenizer khác nhau, F8 về đơn vị đánh giá.
 [[/]]
 
@@ -35,7 +35,9 @@ Gọi $S(x)$ là tập mọi cách cắt của $x$. Từ đây ta làm được 
 
 - **Chọn** cách có $w(z)$ lớn nhất.
 - **Cộng** mọi cách lại, được $Z(x)=\sum_{z\in S(x)}w(z)$, gọi là evidence của $x$.
-- **Lấy mẫu** một cách theo xác suất hậu nghiệm $w(z)/Z(x)$.
+- **Lấy mẫu** một cách theo xác suất hậu nghiệm $w(z)/Z(x)$, tức phần của cách ấy trong tổng.
+
+HMM ở [CL3](lesson:cl-hmm) cũng giấu một thứ, là chuỗi trạng thái của cỗ máy. Ở đây thứ bị giấu là đường cắt, còn chữ thì ai cũng thấy.
 
 Các xác suất $q$ này chỉ phục vụ việc cắt câu. Chúng chưa phải là một mô hình ngôn ngữ: không có token kết thúc, cũng không nói câu nào tự nhiên hơn câu nào.
 
@@ -58,30 +60,38 @@ Từ điển có ba mảnh: "a" với xác suất $0{,}45$, "b" với $0{,}45$ v
 
 Cách thứ hai thắng, dù dùng nhiều token hơn. Trực giác "cắt càng ít mảnh càng tốt" không đúng ở đây, vì ta đang so tích xác suất. Evidence là $Z=0{,}3025$, và xác suất hậu nghiệm của $[\text{a},\text{b}]$ là $0{,}2025/0{,}3025=81/121\approx0{,}6694$.
 
-Với chuỗi dài, số cách cắt tăng theo cấp số nhân nên không thể liệt kê. May là ta không cần. Gọi $F_j$ là tổng trọng số của mọi cách cắt cho $j$ ký tự đầu. Mảnh cuối cùng phải là một mảnh $v$ nào đó kết thúc tại $j$. Bỏ nó đi, phần còn lại là một bài toán nhỏ hơn mà ta đã giải.
+Với chuỗi dài, số cách cắt tăng theo cấp số nhân nên không thể liệt kê. May là ta không cần. Gọi $F_j$ là tổng trọng số của mọi cách cắt cho $j$ ký tự đầu. Mảnh cuối cùng phải là một mảnh $v$ nào đó kết thúc tại $j$. Bỏ nó đi, phần còn lại là một đoạn ngắn hơn, và tổng của đoạn ấy ta đã tính rồi.
 
 [[9 formula]]
 % công thức (giữ nguyên): F_j=\sum_{v:\,x_{j-|v|:j}=v}F_{j-|v|}q(v),\qquad F_0=1
 .cap Muốn tới vị trí $j$, xét mọi mảnh có thể là mảnh cuối, lấy tổng đã có ở chỗ nó bắt đầu nhân với xác suất của nó, rồi cộng lại.
 [[/]]
 
+:::slow Điền các ô $F_j$ cho "ab" thì trông ra sao?
+Bắt đầu với $F_0=1$, vì chưa cắt gì thì chưa nhân gì. Ô $F_1$ chỉ có một đường tới: mảnh "a", nên $F_1=1\times0{,}45=0{,}45$. Ô $F_2$ có hai đường. Mảnh cuối là "b" thì đi từ $F_1$, góp $0{,}45\times0{,}45=0{,}2025$. Mảnh cuối là "ab" thì đi thẳng từ $F_0$, góp $1\times0{,}10$. Cộng lại được $0{,}3025$, đúng bằng evidence vừa liệt kê. Chuỗi dài thêm một chữ thì thêm một ô, và ô ấy chỉ nhìn lại vài ô ngay trước.
+:::
+
+Đây là phép forward của CL3. Ở đó ta gộp mọi câu chuyện cùng dừng ở một trạng thái, ở đây ta gộp mọi cách cắt cùng dừng ở một vị trí.
+
 Thay dấu tổng bằng cực đại, ta được thuật toán **Viterbi** tìm cách cắt tốt nhất. Chỉ cần nhớ thêm tại mỗi vị trí mảnh nào đã thắng để lần ngược lại. Với văn bản dài, tích của nhiều số nhỏ sẽ bị làm tròn về 0, nên người ta tính bằng logarit. Và nhớ dùng thống nhất một đơn vị vị trí, byte hoặc mã ký tự, như TK1 đã nhắc.
 
-Vậy các $q(v)$ từ đâu ra? Bài báo của Kudo dùng thuật toán EM. Với chuỗi "ab", ta không biết nó "thật ra" được cắt thế nào, nên đếm theo tỉ lệ. Mảnh "a" được tính $81/121$ lần, "b" cũng $81/121$ lần, "ab" được $40/121$ lần. Cộng lại, trung bình chuỗi này gồm $202/121\approx1{,}6694$ mảnh. Lấy các số đếm lẻ ấy trên toàn kho chữ để ước lượng lại $q$, rồi lặp. Đây cũng là ý tưởng chia trách nhiệm ở CL2, chỉ khác là biến ẩn bây giờ là đường cắt.
+Tới đây các $q(v)$ được cho sẵn. Muốn học chúng từ kho chữ, bài báo của Kudo dùng thuật toán EM. Với chuỗi "ab", ta không biết nó "thật ra" được cắt thế nào, nên đếm theo tỉ lệ. Cách $[\text{a},\text{b}]$ chiếm $81/121$, vậy mảnh "a" được tính $81/121$ lần và "b" cũng thế. Cách $[\text{ab}]$ chiếm phần còn lại, nên mảnh "ab" được $40/121$ lần. Cộng cả ba, trung bình chuỗi này gồm $202/121\approx1{,}6694$ mảnh.
+
+Lấy các số đếm lẻ ấy trên toàn kho chữ để ước lượng lại $q$, rồi lặp. Bảng trách nhiệm ở CL2 và các số đếm kỳ vọng của Baum–Welch ở CL3 cũng làm đúng việc này: không biết đáp án thì chia một lần đếm cho nhiều khả năng, theo xác suất của từng khả năng.
 
 Huấn luyện thật còn phải chọn mảnh nào ở lại từ điển, nên phức tạp hơn ví dụ này. Cũng đừng quên SentencePiece là bộ công cụ hỗ trợ cả BPE lẫn Unigram với nhiều cấu hình, nên hai file SentencePiece khác nhau có thể cắt khác nhau.
 
 ## TK3.3 | Bốc ngẫu nhiên một cách cắt để làm gì?
 
-Nếu lúc nào cũng thấy một cách cắt duy nhất, mô hình có thể lúng túng khi gặp một từ bị cắt khác đi vì lỗi gõ. Kudo đề xuất *subword regularization*: mỗi lần đọc một câu, lấy mẫu một cách cắt theo xác suất hậu nghiệm, có thể làm phân phối nhọn hoặc bẹt hơn. Bài báo đánh giá ý tưởng này trên dịch máy, nên với nhiệm vụ của bạn thì cần thử lại. Lúc dùng mô hình, ta cũng không bắt buộc phải cắt ngẫu nhiên. Nếu làm, hãy lưu phiên bản tokenizer, quy tắc lấy mẫu và seed.
+Còn việc thứ ba, lấy mẫu. Nếu lúc nào cũng thấy một cách cắt duy nhất, mô hình có thể lúng túng khi gặp một từ bị cắt khác đi vì lỗi gõ. Kudo đề xuất *subword regularization*: mỗi lần đọc một câu, lấy mẫu một cách cắt theo xác suất hậu nghiệm, có thể làm phân phối nhọn hoặc bẹt hơn. Bài báo đánh giá ý tưởng này trên dịch máy, nên với nhiệm vụ của bạn thì cần thử lại. Lúc dùng mô hình, ta cũng không bắt buộc phải cắt ngẫu nhiên. Nếu làm, hãy lưu phiên bản tokenizer, quy tắc lấy mẫu và seed.
 
 Có hai chỗ dễ lẫn. Thứ nhất, lấy mẫu một *cách cắt* cho văn bản có sẵn khác hẳn lấy mẫu một *câu trả lời* từ mô hình: một bên chữ đã cố định, một bên chữ chưa có.
 
-Thứ hai, trung bình của $-\log$ xác suất trên các cách cắt nói chung không bằng $-\log$ của tổng xác suất, vì logarit không phải hàm tuyến tính. Do đó loss tính trên một cách cắt vừa bốc được chưa phải là loss chính xác của văn bản. Bạn sẽ gặp lại kiểu nhầm này mỗi khi có kỳ vọng nằm trong hoặc ngoài một hàm cong.
+Thứ hai, trung bình của $-\log$ xác suất trên các cách cắt nói chung không bằng $-\log$ của tổng xác suất, vì logarit không phải hàm tuyến tính. Do đó loss tính trên một cách cắt vừa bốc được chưa phải là loss chính xác của văn bản. CL2 vấp đúng chỗ này khi logarit đứng ngoài một tổng, và EM là cách đi vòng.
 
 ## TK3.4 | Xác suất của dãy token và xác suất của văn bản
 
-Bây giờ ta bước sang mô hình ngôn ngữ. Đưa một văn bản cho nó chấm, tokenizer chọn một cách cắt gọi là cách cắt chuẩn, và ta tính xác suất của đúng dãy token ấy. Nhưng mô hình sinh ra từng token, nên nó cũng có thể viết ra cùng đoạn chữ bằng một dãy token *khác*.
+Nãy giờ xác suất là của tokenizer. Đổi sang xác suất của mô hình ngôn ngữ, câu hỏi "một cách cắt hay mọi cách cắt" quay lại nguyên vẹn. Đưa một văn bản cho mô hình chấm, tokenizer chọn một cách cắt gọi là cách cắt chuẩn, và ta tính xác suất của đúng dãy token ấy. Nhưng mô hình sinh ra từng token, nên nó cũng có thể viết ra cùng đoạn chữ bằng một dãy token *khác*.
 
 Gọi $E(x)$ là cách cắt chuẩn, kể cả token kết thúc nếu có, và $D(z)$ là phép giải mã. Xác suất mô hình viết ra đúng văn bản $x$ phải cộng mọi dãy giải mã thành $x$. Mỗi dãy ở đây đều đã kết thúc; đừng cộng lẫn một đoạn còn dở dang vào.
 
@@ -98,11 +108,15 @@ Lấy một ví dụ, với một tokenizer khác mục trước. Cách cắt ch
 
 Chênh lệch ở mô hình thật có thể nhỏ hơn nhiều; các con số trên chọn cho dễ thấy. Nếu khâu chuẩn hóa làm mất thông tin, "văn bản" ở đây phải hiểu là văn bản sau chuẩn hóa.
 
-Vậy có phải bỏ cách tính loss thông thường không? Không. Loss trên cách cắt chuẩn vẫn là một chỉ số tốt để huấn luyện và theo dõi. Chỉ cần gọi đúng tên nó, và nhớ rằng khi đổi tokenizer thì cách cắt chuẩn cũng đổi theo.
+Ta không phải bỏ cách tính loss thông thường vì chuyện này. Loss trên cách cắt chuẩn vẫn là một chỉ số tốt để huấn luyện và theo dõi. Chỉ cần gọi đúng tên nó, và nhớ rằng khi đổi tokenizer thì cách cắt chuẩn cũng đổi theo.
+
+:::far Loss quen thuộc là một cái cận của biến ẩn
+IT6 có một biến ẩn $z$ và một lời đoán về nó; đoán chưa trúng thì loss tính ra lớn hơn $-\log$ evidence. Ở đây $z$ là dãy token, còn lời đoán là "chắc chắn cắt theo cách chuẩn". Khoảng hở bằng $-\ln$ của xác suất hậu nghiệm mà cách chuẩn thật sự có. Kiểm lại bằng số: cách chuẩn chiếm $0{,}3/0{,}5=0{,}6$, và $-\ln0{,}6\approx0{,}51$, đúng bằng $1{,}2040-0{,}6931$. Mô hình càng dồn xác suất vào cách chuẩn, khoảng hở càng khép lại.
+:::
 
 ## TK3.5 | Đổi sang bit trên byte để so sánh
 
-Loss trên mỗi token không so được giữa hai tokenizer, vì cùng một đoạn văn, bên nhiều bên ít token. Số byte thì cố định. Nên ta quy đổi:
+Loss trên mỗi token không so được giữa hai tokenizer, vì cùng một đoạn văn, bên nhiều bên ít token. Số byte thì cố định, nên ta chia cho số byte, đúng như phép đổi đơn vị ở cuối B2:
 
 $$\text{BPB}=\frac{\text{tổng loss tính bằng nat}}{N_{\text{byte}}\cdot\ln2}$$
 
@@ -116,7 +130,7 @@ Còn một cái bẫy: tokenizer bỏ dấu hoặc gộp khoảng trắng sẽ "
 
 Lab tính evidence và cách cắt tốt nhất bằng quy hoạch động, rồi so xác suất dãy token với xác suất văn bản trên ví dụ vừa rồi. Nó không huấn luyện SentencePiece và cũng không gọi mô hình nào.
 
-Sau khi chạy, bạn thử trả lời câu này bằng lời của mình: "ít token nhất", "cách cắt có trọng số lớn nhất" và "văn bản có xác suất lớn nhất" là ba câu hỏi khác nhau ở chỗ nào? Nếu giải thích được cho người khác, bạn đã nắm bài này.
+Sau khi chạy, bạn thử trả lời câu này bằng lời của mình: "ít token nhất", "cách cắt có trọng số lớn nhất" và "văn bản có xác suất lớn nhất" là ba câu hỏi khác nhau ở chỗ nào? Chuỗi "ab" trong bài đã cho hai câu đầu hai đáp án khác nhau, bạn có thể bắt đầu từ đó.
 
 [[26 code]]
 .title TK3 · Cộng mọi cách cắt và tìm cách cắt tốt nhất

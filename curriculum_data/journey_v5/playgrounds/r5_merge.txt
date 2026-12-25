@@ -1,0 +1,3 @@
+mg-task-vectors | mg1arrows | MG1.4 | Đây là mô hình hai tham số của bài, vẽ ra mặt phẳng. Kéo đầu hai mũi tên để đổi liều, kể cả liều âm. Chấm xanh lá là mô hình gộp, và nó phải nằm trên cả hai vạch thì hai việc mới đúng.
+mg-interference | mg2ballot | MG2.3 | Ba vector này đã qua bước cắt. Giờ bạn làm thay phần bầu dấu: bấm từng ô ở hàng dưới để chọn dương, âm hoặc bỏ trống, rồi xem phần giữ được của từng việc ở bên phải.
+mg-merge-or-distill | mg3route | MG3.6 | Kéo chấm tím để chọn gộp mạnh hay nhẹ, rồi bấm cho student học từng thầy. Mỗi chặng đưa nó tới điểm gần nhất làm đúng việc của thầy ấy. Hãy để ý việc còn lại trôi đi đâu.

@@ -1,0 +1,135 @@
+{
+ "mg-task-vectors": {
+  "num": "MG1",
+  "group": "Gộp trọng số · Cộng kỹ năng không cần dữ liệu",
+  "after": "mi-conditioning-composition",
+  "short": "Task vector: cộng trừ kỹ năng",
+  "title": "Task Vector: Cộng Trừ Kỹ Năng Ngay Trên Trọng Số",
+  "lede": "Lấy trọng số sau khi học trừ trọng số trước khi học, bạn được một vector. Cộng hai vector như vậy vào mô hình gốc và nó làm được cả hai việc, dù chưa từng thấy một mẫu dữ liệu nào ở dạng gộp.",
+  "learn": [
+   "Tính task vector, cộng và trừ nó trên một mô hình hai tham số.",
+   "Dựa vào cosine giữa hai task vector để đoán phép cộng gây hại nhiều hay ít.",
+   "Giải thích vì sao chỉ trung bình được các mô hình cùng điểm xuất phát."
+  ],
+  "pre": "Bài 6 về MOPD, LA2 về phép chiếu, B4 về LoRA.",
+  "next": "MG2 xử lý các task vector trái dấu nhau, SA4 dùng phép trừ để làm mô hình quên, IN4 đọc phần chênh giữa hai mô hình.",
+  "lab": "mg_task_vectors.py",
+  "summary": [
+   "Task vector là trọng số sau fine-tune trừ trọng số gốc. Cộng vào thì thêm kỹ năng, trừ đi thì bớt, hệ số λ chỉnh liều.",
+   "Hai task vector gần vuông góc thì cộng ít hại nhau. Hai việc gần giống thì phần chung bị đếm hai lần.",
+   "Model soup lấy trung bình nhiều bản fine-tune của cùng một việc và chỉ tốn chi phí chạy của một mô hình.",
+   "Trung bình trọng số chỉ có nghĩa khi các bản cùng gốc. Hai mạng giống hệt nhau về hàm nhưng khác thứ tự nơ-ron cho ra một mạng hỏng.",
+   "ΔW của LoRA là một task vector hạng thấp. Muốn gộp thì cộng các tích BA, đừng cộng riêng từng thừa số."
+  ],
+  "studio": [
+   "Giải thích cho một bạn chưa học bài này: vì sao trừ hai file trọng số lại cho ra một thứ có ích, và vì sao phải trừ đúng mô hình gốc.",
+   "Từ gốc (1; 1), tự tính lại τ_A, τ_C và mô hình cộng. Tìm hai hệ số để cả việc A lẫn việc C đều đúng, rồi nói vì sao một hệ số bằng 0.",
+   "Bạn có hai mô hình 7 tỉ tham số cùng kiến trúc, tải từ hai nhóm khác nhau. Viết ra ba điều phải kiểm tra trước khi nghĩ tới việc trung bình trọng số."
+  ],
+  "refs": [
+   ["Ilharco et al. · Editing Models with Task Arithmetic", "https://arxiv.org/abs/2212.04089"],
+   ["Wortsman et al. · Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time", "https://arxiv.org/abs/2203.05482"],
+   ["Frankle et al. · Linear Mode Connectivity and the Lottery Ticket Hypothesis", "https://arxiv.org/abs/1912.05671"],
+   ["Ainsworth et al. · Git Re-Basin: Merging Models modulo Permutation Symmetries", "https://arxiv.org/abs/2209.04836"],
+   ["Ortiz-Jimenez et al. · Task Arithmetic in the Tangent Space: Improved Editing of Pre-Trained Models", "https://arxiv.org/abs/2305.12827"],
+   ["Matena, Raffel · Merging Models with Fisher-Weighted Averaging", "https://arxiv.org/abs/2111.09832"]
+  ],
+  "quiz": [
+   ["Gốc w = (1; 1), τ_A = (2; 0), τ_B = (0,3; 2,1). Mô hình gốc + τ_A + τ_B trả lời đầu vào a = (1; 0) là bao nhiêu?", ["3,0", "3,3", "2,3", "5,4"], 1, "Trọng số cộng là (3,3; 3,1), nhân với (1; 0) được 3,3. Đáp án của việc A là 3, phần dư 0,3 do τ_B rơi sang."],
+   ["Hai task vector có cosine gần 0,7. Bạn cộng cả hai với hệ số 1 và điểm cả hai việc đều kém. Nguyên nhân hợp lý nhất là gì?", ["Hai việc quá khác nhau nên không chung được mô hình", "Mô hình gốc quá nhỏ để chứa hai kỹ năng cùng lúc", "Hệ số phải luôn chia cho số task vector đem cộng", "Phần chung của hai vector đã được cộng hai lần"], 3, "Cosine 0,7 nghĩa là hai vector đi gần cùng hướng. Phần chung được cộng hai lần nên quá liều. Ví dụ A và C trong bài là đúng trường hợp này."],
+   ["Mạng P có u = (1; −1), v = (1; 2). Mạng Q đổi chỗ hai nơ-ron của P. Trung bình trọng số của hai mạng trả lời x = 1 là bao nhiêu?", ["0", "1", "1,5", "2"], 0, "Trung bình của u là (0; 0) nên cả hai nơ-ron tắt, đầu ra bằng 0 với mọi x, dù cả P và Q đều trả lời 1."],
+   ["Có ba bản fine-tune của cùng một việc từ cùng mô hình gốc. Model soup khác ensemble ở điểm nào khi phục vụ?", ["Soup phải chạy cả ba bản rồi lấy trung bình logit", "Soup cần huấn luyện thêm một vòng cho mô hình gộp", "Soup chỉ chạy một mô hình, chi phí như một bản", "Soup luôn cho đúng câu trả lời mà ensemble cho"], 2, "Soup trung bình trọng số trước, nên lúc dùng chỉ có một mô hình. Kết quả không nhất thiết trùng ensemble, vì mạng không tuyến tính theo trọng số."],
+   ["Hai adapter LoRA cùng gốc: (B₁, A₁) và (B₂, A₂). Muốn cộng hai kỹ năng, bạn cộng thế nào?", ["Tính (B₁ + B₂)(A₁ + A₂) rồi cộng vào W₀", "Tính B₁A₁ + B₂A₂ rồi cộng vào W₀", "Tính (B₁A₁)(B₂A₂) rồi cộng vào W₀", "Tính B₁A₂ + B₂A₁ rồi cộng vào W₀"], 1, "Task vector của mỗi adapter là tích BA. Cộng riêng các thừa số sinh thêm B₁A₂ và B₂A₁, hai số hạng không thuộc việc nào."],
+   ["Trừ τ_A khỏi mô hình gốc làm sai số việc A tăng từ 2 lên 4, việc B từ 15 lên 17. Vì sao việc B ít bị ảnh hưởng?", ["Việc B có đáp án lớn nên không bao giờ bị ảnh hưởng", "Phép trừ chỉ đụng tới những trọng số việc B bỏ qua", "Hướng của τ_A gần vuông góc với đầu vào của việc B", "Hệ số âm luôn yếu hơn hệ số dương cùng độ lớn"], 2, "Đầu ra việc B đổi một lượng τ_A · b = 2 trên mức sai 15. Đầu vào b chủ yếu nằm theo trục thứ hai, gần vuông góc với τ_A."]
+  ],
+  "conceptlab": {"model": "projection", "lens": "Coi vector nghiêng là task vector của một việc, trục ngang là hướng của việc kia. Hình chiếu chính là phần rơi sang việc kia. Góc nào làm phần ấy bằng 0, góc nào làm nó gần như trọn vẹn?"}
+ },
+ "mg-interference": {
+  "num": "MG2",
+  "group": "Gộp trọng số · Cộng kỹ năng không cần dữ liệu",
+  "after": "mg-task-vectors",
+  "short": "Giẫm chân nhau: TIES, DARE, SLERP",
+  "title": "Khi Các Task Vector Giẫm Chân Nhau: TIES, DARE Và SLERP",
+  "lede": "Ba kỹ năng cùng bỏ phiếu cho một trọng số: −0,6, 0,8 và 0,9. Chọn theo đa số thì điểm trung bình đẹp lên, và một kỹ năng biến mất hoàn toàn.",
+  "learn": [
+   "Làm tay ba bước của TIES trên ba vector sáu phần tử.",
+   "Tính kỳ vọng và phương sai của DARE, rồi nói khi nào nó hỏng.",
+   "Chọn hệ số gộp bằng điểm của từng việc thay vì điểm trung bình."
+  ],
+  "pre": "MG1 về task vector, B3 về dropout, OD3 về cách hỏi một phần rồi nhân bù.",
+  "next": "MG3 đặt gộp trọng số cạnh chưng cất nhiều thầy và lấy bản gộp làm điểm xuất phát.",
+  "lab": "mg_interference.py",
+  "summary": [
+   "Cộng nhiều task vector hỏng vì hai lẽ: các phần tử nhỏ kéo loãng trung bình, và các phần tử trái dấu triệt tiêu nhau.",
+   "TIES cắt phần tử nhỏ, bầu dấu theo tổng, rồi chỉ lấy trung bình trong phe thắng. Phe thua có thể mất trắng.",
+   "DARE xóa ngẫu nhiên và nhân bù 1/(1 − p). Kỳ vọng giữ nguyên, phương sai là δ²p/(1 − p).",
+   "SLERP giữ độ dài khi hai hướng lệch nhau nhiều. Trên hai bộ trọng số gần song song, nó gần trùng trung bình thẳng.",
+   "Càng gộp nhiều việc thì mỗi việc càng tụt. Hãy chọn hệ số bằng tập kiểm tra riêng của từng việc."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao trong DARE phải chia phần tử sống sót cho 1 − p, dùng ví dụ δ = 0,02 và p = 0,9.",
+   "Đổi ô 2 của việc 1 từ −0,6 thành −2 rồi làm lại cả ba bước TIES. Ai thắng phiếu, và việc nào mất nhiều nhất?",
+   "Bạn gộp bốn mô hình và điểm trung bình tăng 3 điểm. Viết bảng điểm và ngưỡng mà bạn cần xem trước khi đồng ý phát hành."
+  ],
+  "refs": [
+   ["Yadav et al. · TIES-Merging: Resolving Interference When Merging Models", "https://arxiv.org/abs/2306.01708"],
+   ["Yu et al. · Language Models are Super Mario: Absorbing Abilities from Homologous Models as a Free Lunch", "https://arxiv.org/abs/2311.03099"],
+   ["Goddard et al. · Arcee's MergeKit: A Toolkit for Merging Large Language Models", "https://arxiv.org/abs/2403.13257"],
+   ["Yang et al. · Model Merging in LLMs, MLLMs, and Beyond: Methods, Theories, Applications and Opportunities", "https://arxiv.org/abs/2408.07666"]
+  ],
+  "quiz": [
+   ["Sau khi cắt, một ô có ba số 0,3, 0,4 và −0,9. TIES cho ô ấy giá trị nào?", ["0,35", "−0,07", "−0,90", "0,00"], 2, "Tổng là −0,2 nên dấu âm thắng, dù bên dương có hai phiếu. Phe thắng chỉ có một thành viên là −0,9."],
+   ["Phần tử δ = 0,01, DARE dùng p = 0,8. Nếu sống sót thì nó thành bao nhiêu?", ["0,05", "0,01", "0,002", "0,0125"], 0, "Chia cho 1 − p = 0,2 được 0,05. Chia nhầm cho p sẽ ra 0,0125, còn nhân với 0,2 ra 0,002."],
+   ["Với δ = 0,01 và p = 0,8, độ lệch chuẩn của phần tử sau DARE là bao nhiêu?", ["0,01", "0,04", "0,005", "0,02"], 3, "Phương sai là δ² × 0,8/0,2 = 4δ², nên độ lệch chuẩn bằng 2δ = 0,02."],
+   ["Bản TIES có điểm trung bình 66%, bản trung bình thẳng 46%. Bạn cần xem gì trước khi chọn TIES?", ["Số trọng số bị cắt về 0 ở từng vector", "Điểm riêng của từng việc, nhất là việc thấp nhất", "Độ dài của vector gộp so với các vector đầu vào", "Tỉ lệ ô mà mọi việc cùng dấu với nhau"], 1, "Trong ví dụ của bài, trung bình 66% đi kèm một việc giữ được 0%. Điểm trung bình không cho thấy điều đó."],
+   ["Hai vector dài 1 lệch nhau 120 độ. Điểm giữa của trung bình thẳng dài bao nhiêu, và SLERP dài bao nhiêu?", ["0,866 và 1", "0,5 và 0,5", "1 và 0,5", "0,5 và 1"], 3, "Trung bình thẳng dài cos(60°) = 0,5. SLERP đi trên cung tròn nên vẫn dài 1."],
+   ["Vì sao nói DARE không tự giải quyết chuyện trái dấu?", ["Vì nó chỉ xóa những phần tử có dấu dương", "Vì kỳ vọng của bản DARE vẫn bằng bản cộng thường", "Vì nó giữ lại những phần tử có độ lớn cao nhất", "Vì nó cần nhãn của từng việc để biết ai trái dấu"], 1, "Nhân bù làm mỗi phần tử giữ nguyên trung bình, nên tính trung bình thì hai số trái dấu vẫn triệt tiêu nhau như cũ. DARE chỉ làm chúng ít gặp nhau trong một lần gieo."]
+  ],
+  "conceptlab": {"model": "interaction", "lens": "Coi A và B là hai task vector đem cộng, phần tương tác âm là lúc chúng giẫm chân nhau. Kéo về mức thấp nhất: gộp cả hai lúc ấy có hơn gì chỉ thêm một mình B không?"}
+ },
+ "mg-merge-or-distill": {
+  "num": "MG3",
+  "group": "Gộp trọng số · Cộng kỹ năng không cần dữ liệu",
+  "after": "mg-interference",
+  "short": "Gộp trọng số hay chưng cất?",
+  "title": "Gộp Trọng Số Hay Chưng Cất Nhiều Thầy?",
+  "lede": "Một cách xong trong buổi chiều trên CPU, một cách tốn vài ngày GPU. Trên một ví dụ hai tham số, cách rẻ làm một việc tệ hơn cả lúc chưa gộp, còn cách đắt làm đúng cả hai.",
+  "learn": [
+   "So sai số của cộng task vector, TIES và chưng cất trên cùng một ví dụ tính tay.",
+   "Chọn giữa gộp, chưng cất và huấn luyện đa nhiệm theo dữ liệu, gốc và ngân sách.",
+   "Dựng một quy trình lai: gộp để có điểm xuất phát, chưng cất để chữa."
+  ],
+  "pre": "MG1 và MG2 về gộp trọng số, bài 6 về MOPD, MI1 về Pareto.",
+  "next": "KD6 tới KD10 đọc các bài báo và thí nghiệm chưng cất cụ thể. MR8 đo việc giữ kỹ năng cũ sau khi gộp.",
+  "lab": "mg_merge_or_distill.py",
+  "summary": [
+   "Gộp trọng số chỉ nhìn các con số trong file. Chưng cất nhìn câu trả lời của teacher trên đầu vào thật.",
+   "Trong ví dụ đồ chơi, TIES làm việc B sai 3,5 so với 3 của mô hình gốc, còn chưng cất đưa cả hai sai số về 0.",
+   "Công thức gộp chọn một điểm mà không nhìn loss, nên điểm ấy chưa chắc nằm trên đường biên Pareto.",
+   "Khi hai teacher trái ý trên cùng một đầu vào, chưng cất cũng chỉ dung hòa được.",
+   "Có thể gộp trước rồi chưng cất ngắn. Điểm lúc xuất phát không dự đoán chắc chắn điểm lúc kết thúc."
+  ],
+  "studio": [
+   "Giải thích cho một người quản lý không rành kỹ thuật: vì sao gộp trọng số rẻ, và rẻ thì thiếu mất điều gì.",
+   "Từ gốc (1; 1), đổi đáp án việc B thành 6. Tính lại teacher B, bản cộng, bản TIES và giao điểm của hai đường. Lần này TIES có hỏng không?",
+   "Nhóm bạn có ba teacher cùng gốc, 300 prompt mỗi lĩnh vực và một GPU trong hai ngày. Viết kế hoạch từng bước, kèm điều kiện dừng."
+  ],
+  "refs": [
+   ["Kim et al. · No Pain, More Gain: Iterative Merging for Effective Multi-Teacher On-Policy Distillation", "https://arxiv.org/abs/2609.34745"],
+   ["Yadav et al. · TIES-Merging: Resolving Interference When Merging Models", "https://arxiv.org/abs/2306.01708"],
+   ["Yang et al. · Model Merging in LLMs, MLLMs, and Beyond: Methods, Theories, Applications and Opportunities", "https://arxiv.org/abs/2408.07666"],
+   ["Yang et al. · Representation Surgery for Multi-Task Model Merging", "https://arxiv.org/abs/2402.02705"],
+   ["Dalili, Mahdavi · Model Merging via Multi-Teacher Knowledge Distillation", "https://arxiv.org/abs/2512.21288"],
+   ["LLM-Core Xiaomi · MiMo-V2-Flash Technical Report", "https://arxiv.org/html/2601.02780v2"]
+  ],
+  "quiz": [
+   ["Việc A đúng khi w₁ = 3, việc B đúng khi w₁ + w₂ = −1. Bản TIES là (3; −0,5). Việc B sai bao nhiêu?", ["0", "1,5", "2,5", "3,5"], 3, "3 − 0,5 = 2,5, trong khi đáp án là −1, nên lệch 3,5. Mô hình gốc chỉ lệch 3."],
+   ["Hai teacher có kiến trúc khác nhau, đều chấm được token của student. Bạn chọn cách nào?", ["Chưng cất nhiều thầy", "TIES với mật độ thấp", "SLERP trên trọng số", "DARE rồi trung bình"], 0, "Ba cách gộp đều cần các ô trọng số tương ứng nhau. Chưng cất chỉ cần câu trả lời hoặc điểm chấm của teacher."],
+   ["Trong ví dụ, student chưng cất dừng ở (3; −4), xa trọng số của cả hai teacher. Vì sao nó vẫn đúng cả hai việc?", ["Vì nó là trung bình có trọng số của hai teacher", "Vì mọi điểm xa mô hình gốc đều có loss thấp hơn", "Vì loss so câu trả lời trên từng việc, không so trọng số", "Vì teacher A và teacher B có cùng câu trả lời mọi nơi"], 2, "Student chỉ cần trả lời giống từng teacher trên đúng loại câu hỏi của teacher ấy, nên được tự do dùng phần trọng số còn lại."],
+   ["Trên cùng một đầu vào, teacher A muốn 3 và teacher B muốn −1. Trọng số loss của A là 0,75. Student trả lời bao nhiêu?", ["1", "2", "3", "0"], 1, "0,75 × 3 + 0,25 × (−1) = 2. Việc A sai 1, việc B sai 3. Đây là dung hòa, chưa phải giải quyết."],
+   ["Bạn còn đủ dữ liệu của cả bốn việc và còn GPU. Mốc so sánh nào không nên bỏ qua?", ["Huấn luyện một mô hình trên dữ liệu trộn", "Bản DARE với tỉ lệ bỏ p cao nhất có thể", "Teacher có điểm trung bình cao nhất trong nhóm", "Mô hình gốc trước khi fine-tune bất kỳ việc nào"], 0, "Có đủ dữ liệu thì huấn luyện đa nhiệm là lựa chọn tự nhiên. Trong thí nghiệm bảy việc của bài TIES, nó vẫn hơn cách gộp tốt nhất."],
+   ["Bản gộp X có điểm ban đầu cao hơn bản gộp Y. Bạn định chưng cất tiếp từ một trong hai. Kết luận nào hợp lý?", ["Chọn X, vì điểm đầu cao thì điểm cuối cũng cao", "Chọn Y, vì điểm thấp thì còn nhiều chỗ để học", "Thử ngắn cả hai, vì điểm đầu không quyết định điểm cuối", "Chọn bản nào cũng được, vì chưng cất xóa mọi khác biệt"], 2, "Trong lab, bản cộng và TIES có cùng tổng sai số nhưng cần 51 và 47 bước. Bài No Pain, More Gain cũng báo cáo điểm đầu không dự đoán đáng tin điểm sau chưng cất."]
+  ],
+  "conceptlab": {"model": "teacher_mix", "lens": "Đây là trộn hai teacher ở câu trả lời, không phải ở trọng số. Kéo trọng số trộn và so với việc cộng hai task vector: bên nào cho bạn thấy ngay hai teacher bất đồng ở đâu?"}
+ }
+}

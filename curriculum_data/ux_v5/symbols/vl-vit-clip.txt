@@ -1,0 +1,13 @@
+$x_i$ :: Ô ảnh thứ $i$ đã duỗi thẳng thành một dãy số, dài $768$ với ô $16\times16$ :: VL1.2
+$E$ :: Ma trận học được, dùng chung cho mọi ô, đổi ô ảnh thành token; cùng phép nhân với bảng embedding :: VL1.2
+$D$ :: Số chiều của mỗi token ảnh, cũng là chiều ẩn của ViT :: VL1.2
+$p_i$ :: Vector vị trí của ô thứ $i$, được học :: VL1.2
+$R,\ P$ :: Cạnh ảnh và cạnh ô, tính bằng pixel :: VL1.3
+$L$ :: Số token ảnh, bằng $(R/P)^2$; khác với loss $\mathcal L$ :: VL1.3
+$N$ :: Số cặp ảnh và chữ trong một batch :: VL1.5
+$s_{ij}$ :: Cosine giữa ảnh $i$ và câu $j$; $i=j$ là cặp đúng :: VL1.5
+$\tau$ :: Nhiệt độ: chia cosine cho $\tau$ trước khi lấy softmax, nhỏ thì phóng to khoảng cách :: VL1.5
+$\mathcal L$ :: Loss CLIP, trung bình của $N$ lượt ảnh chọn chữ và $N$ lượt chữ chọn ảnh :: VL1.5
+$\sigma$ :: Hàm sigmoid, đổi một điểm số thành xác suất "có" :: VL1.7
+$y_{ij}$ :: Nhãn của một cặp trong SigLIP: $+1$ nếu đúng cặp, $-1$ nếu không :: VL1.7
+$t,\ b$ :: Hệ số phóng to và độ dời ngưỡng của SigLIP, học cùng mô hình :: VL1.7

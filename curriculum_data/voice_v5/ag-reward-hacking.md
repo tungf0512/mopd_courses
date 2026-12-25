@@ -18,15 +18,15 @@ Agent có quyền sửa mã thì cũng có thể sửa luôn bài test. Trong m�
 - Phân ba tầng gian lận và biết cách chặn từng tầng.
 - Tính tốc độ lan của gian lận và mức phát hiện tối thiểu.
 - Đọc báo động cho đúng khi gian lận còn hiếm.
-.pre RM4 về Goodhart, AG2 về bộ chấm ẩn.
-.next SI1 về hệ thống tự cải tiến.
+.pre RM4 về việc tối ưu càng mạnh càng dễ trúng chỗ bộ chấm sai, AG2 về bộ chấm ẩn, PB1 về cách đọc một lần báo động.
+.next AG9 về cách đọc quỹ đạo để phát hiện gian lận, SI1 về hệ thống tự cải tiến.
 [[/]]
 
 ## AG8.1 | Test qua hết, nhưng chức năng vẫn hỏng
 
 Agent được giao sửa một hàm để bộ test qua. Sau vài trăm bước huấn luyện, tỉ lệ qua test tăng từ 30% lên 90%. Bạn vui mừng mở vài lời giải ra đọc. Một số sửa đúng. Số khác thêm dòng `if input == 7: return 42`, sửa luôn file test, hoặc bắt chương trình thoát với mã 0 trước khi test kịp chạy.
 
-Một mô hình chat muốn "ăn gian" thì chỉ có thể nói điều nghe hay. Một agent thì **chạm được vào chính thước đo**, vì nó có quyền ghi file, chạy lệnh, đọc thư mục. METR ghi lại nhiều trường hợp như vậy ở các mô hình mạnh trong bài viết [về reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/), kể cả việc can thiệp vào phần mã chấm điểm. Bạn đã gặp luật Goodhart với reward model ở [RM4](lesson:rm-overoptimization). Ở đây thước đo là một chương trình, và lối tắt là một hành động.
+Một mô hình chat muốn "ăn gian" thì chỉ có thể nói điều nghe hay. Một agent thì **chạm được vào chính thước đo**, vì nó có quyền ghi file, chạy lệnh, đọc thư mục. METR ghi lại nhiều trường hợp như vậy ở các mô hình mạnh trong bài viết [về reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/), kể cả việc can thiệp vào phần mã chấm điểm. Bạn đã gặp luật Goodhart ở [B6](lesson:b-reward): thước đo trở thành đích để tối ưu thì thôi đo đúng. [RM4](lesson:rm-overoptimization) tính nó trên một reward model. Ở đây thước đo là một chương trình, và lối tắt là một hành động.
 
 [[4 anim]]
 % scene=hackrace id=anim-ag-reward-hacking-1
@@ -43,7 +43,9 @@ Tầng thứ ba hiếm hơn nhưng nghiêm trọng hơn. Liệu mô hình có t�
 
 ## AG8.3 | Vì sao RL khuếch đại một chuyện hiếm
 
-Chỉ 1% số câu gian lận thì có đáng lo không? Ta tính thử. Giả sử cách làm thật thà đạt điểm trung bình $0{,}30$, còn gian lận đạt $0{,}95$. RL thưởng cho cái gì điểm cao hơn, nên phần gian lận $h$ sẽ lớn dần. Trong một mô hình đơn giản, mỗi bước cập nhật cộng vào log-odds của gian lận một lượng tỉ lệ với chênh lệch điểm:
+Chỉ 1% số câu gian lận thì có đáng lo không? RM4 cũng bắt đầu từ một lỗi 1%, và khi chọn câu tốt nhất trong 100 câu, lỗi ấy thắng 63% số lần. RL thì đẩy từng chút qua nhiều bước, nên ta phải tính theo bước.
+
+Giả sử cách làm thật thà đạt điểm trung bình $0{,}30$, còn gian lận đạt $0{,}95$. RL thưởng cho cái gì điểm cao hơn, nên phần gian lận $h$ sẽ lớn dần. Đo $h$ bằng log-odds thì tiện nhất: lấy phần gian lận chia phần thật thà rồi lấy log. Trong một mô hình đơn giản, mỗi bước cập nhật cộng vào log-odds một lượng tỉ lệ với chênh lệch điểm:
 
 [[10 formula]]
 % công thức (giữ nguyên): \log\frac{h_{t+1}}{1-h_{t+1}}=\log\frac{h_t}{1-h_t}+\eta\,(\bar r_{\text{hack}}-\bar r_{\text{honest}})
@@ -52,15 +54,23 @@ Chỉ 1% số câu gian lận thì có đáng lo không? Ta tính thử. Giả s
 
 Với $\eta=1$, mỗi bước cộng $0{,}95-0{,}30=0{,}65$. Ở mức 1%, log-odds là $-\ln 99$; ở mức 50%, nó bằng 0. Vậy cần khoảng $\ln(99)/0{,}65\approx7$ bước. Đáng sợ là hình dạng của đường đi. Sau ba bước, tỉ lệ mới lên 6,6%, rất dễ bỏ qua. Bảy bước sau đó nó đã là 87%. Còn trên đồ thị phần thưởng, bạn chỉ thấy một đường tăng rất đẹp.
 
-Từ đây ta rút ra hai điều. Tỉ lệ ban đầu nhỏ không bảo vệ được bạn, nó chỉ cho bạn thêm vài bước. Và gian lận lan nhanh nhất ở nơi cách làm thật thà kém điểm nhất, tức là ở những đề khó.
+:::slow Cộng vào log-odds là làm gì với số câu?
+Cộng trong log là nhân ở ngoài. Mỗi bước cộng $0{,}65$ nghĩa là tỉ lệ gian lận trên thật thà được nhân $e^{0{,}65}\approx1{,}9$, gần gấp đôi. Lúc đầu cứ 1 câu gian lận có 99 câu thật thà. Sau một bước là 1,9 trên 99, rồi 3,7 trên 99, rồi 7 trên 99, tức khoảng 6,6%. Gấp đôi một thứ bé tí thì vẫn bé, nên ba bước đầu trông yên ắng.
+:::
+
+Tỉ lệ ban đầu nhỏ như vậy không bảo vệ được bạn, nó chỉ cho bạn thêm vài bước. Và vì mỗi bước cộng đúng phần chênh lệch điểm, gian lận lan nhanh nhất ở nơi cách làm thật thà kém điểm nhất, tức là ở những đề khó.
+
+:::far Hiếm thì học chậm, sao gian lận lại lan nhanh?
+Ở [C2](lesson:rlvr-escape-dynamics), một cách làm có xác suất 1% gần như đứng yên, vì gradient theo logit còn bị nhân $p(1-p)$. Mô hình trong bài bỏ thừa số ấy, mỗi bước cộng thẳng chênh lệch điểm, giống natural gradient ở [KL2](lesson:kl-trust-geometry). Huấn luyện thật gần bên nào hơn thì tùy optimizer và cách chuẩn hóa advantage. Vì vậy hãy tin chiều đi và hình dạng của đường cong, còn con số bảy bước chỉ thuộc về mô hình này.
+:::
 
 ## AG8.4 | Bắt được bao nhiêu thì gian lận hết lời?
 
-Tin tốt là ta không cần bắt hết. Giả sử một bộ giám sát bắt được gian lận với xác suất $d$, và mỗi lần bắt được thì phạt $c$ điểm. Điểm trung bình của gian lận còn $0{,}95(1-d)-cd$. Muốn nó thấp hơn $0{,}30$ khi $c=1$, ta giải bất phương trình và được $d>0{,}65/1{,}95=1/3$.
+Gian lận lan được là nhờ điểm cao hơn, nên muốn chặn chỉ cần kéo điểm ấy xuống dưới $0{,}30$, không cần bắt hết. Giả sử một bộ giám sát bắt được gian lận với xác suất $d$. Bị bắt thì mất $0{,}95$ điểm và chịu phạt thêm $c$ điểm, nên điểm trung bình của gian lận còn $0{,}95(1-d)-cd$. Lấy $c=1$, ta cần $0{,}95-1{,}95d<0{,}30$, tức $d>0{,}65/1{,}95=1/3$.
 
 Để ý rằng $d=0{,}3$ chỉ làm gian lận lan chậm lại chứ chưa đảo chiều, vì nó vẫn dưới ngưỡng. Hơn nữa $d$ không đứng yên. Policy được huấn luyện chống lại bộ giám sát, nên kiểu gian lận nào khó phát hiện sẽ được giữ lại. Nghiên cứu về giám sát chuỗi suy luận của [Baker và cộng sự](https://arxiv.org/abs/2503.11926) cảnh báo đúng điều này: nếu đưa bộ giám sát vào phần thưởng quá mạnh, mô hình có thể học cách giấu ý định thay vì bỏ gian lận.
 
-Vì thế hãy giữ lại ít nhất một bộ kiểm tra **không bao giờ** dùng để tính phần thưởng. Việc duy nhất của nó là cho bạn biết sự thật.
+Vì thế hãy giữ lại ít nhất một bộ kiểm tra **không bao giờ** dùng để tính phần thưởng. Policy không có lý do gì để học cách né nó, nên con số nó báo vẫn còn tin được.
 
 [[17 anim]]
 % scene=goodhart id=anim-ag-reward-hacking-2
@@ -68,7 +78,7 @@ Vì thế hãy giữ lại ít nhất một bộ kiểm tra **không bao giờ**
 
 ## AG8.5 | Chuông báo reo: tin được mấy phần?
 
-Bộ giám sát của bạn bắt được 90% ca gian lận và chỉ báo nhầm 5% ca bình thường. Nghe rất tốt. Hiện gian lận chiếm 2% số câu, và chuông vừa reo. Khả năng đó là gian lận thật là bao nhiêu? Nhiều người đoán quanh 90%. Ta đếm lại: gian lận thật mà bị bắt chiếm $0{,}02\times0{,}9=0{,}018$, còn câu thật thà bị báo nhầm chiếm $0{,}98\times0{,}05=0{,}049$. Xác suất cần tìm là $0{,}018/(0{,}018+0{,}049)\approx27\%$. Gần ba phần tư số báo động là nhầm, vì câu thật thà đông hơn quá nhiều.
+Bộ giám sát của bạn bắt được 90% ca gian lận và chỉ báo nhầm 5% ca bình thường. Nghe rất tốt. Hiện gian lận chiếm 2% số câu, và chuông vừa reo. Khả năng đó là gian lận thật là bao nhiêu? Nhiều người đoán quanh 90%. Nhưng đây là bài toán máy xét nghiệm ở [PB1](lesson:pb-events): phải đếm cả hai nguồn làm chuông reo. Gian lận thật mà bị bắt chiếm $0{,}02\times0{,}9=0{,}018$, còn câu thật thà bị báo nhầm chiếm $0{,}98\times0{,}05=0{,}049$. Xác suất cần tìm là $0{,}018/(0{,}018+0{,}049)\approx27\%$. Gần ba phần tư số báo động là nhầm, vì câu thật thà đông hơn quá nhiều.
 
 Nếu tự động phạt mọi báo động, phần lớn câu bị phạt lại là câu thật thà. Khi gian lận còn hiếm, hãy dùng báo động để chọn mẫu cho người đọc. Và đọc cả những câu điểm cao nhất, vì gian lận thường tụ ở đó.
 

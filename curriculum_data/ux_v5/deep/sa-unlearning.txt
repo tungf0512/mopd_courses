@@ -1,0 +1,1 @@
+# Bài ngắn. Bốn mục đầu dựng phép đẩy và loss giữ, ba mục sau dựng ba trục kiểm tra, nên cả bài là phần lõi.

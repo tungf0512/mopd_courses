@@ -18,8 +18,8 @@ Ba mươi mốt chỗ ngồi không, chờ một câu trả lời dài chưa vi�
 - Tính tỉ lệ chỗ bận khi mọi quỹ đạo phải chờ cái dài nhất.
 - So sánh việc trộn nhiều phiên bản trọng số trong một quỹ đạo với việc giữ đúng một phiên bản.
 - Phát hiện độ chệch sinh ra vì quỹ đạo dài luôn là quỹ đạo cũ.
-.pre AG7 về độ cũ của dữ liệu.
-.next AG13 về môi trường có giám khảo hình thức.
+.pre AG7 về chạy cuốn chiếu và độ cũ của dữ liệu, DS3 về ba cách xử lý câu đang viết dở, TM1 về việc mỗi token phải gắn với đúng policy đã sinh ra nó.
+.next AG13 về môi trường mà bộ chấm là một chương trình kiểm chứng minh, gần như không lừa được.
 [[/]]
 
 ## AG12.1 | Ba mươi mốt chỗ ngồi chờ một câu dài
@@ -28,9 +28,9 @@ Ta có bốn máy sinh, mỗi máy tám chỗ, vậy là 32 quỹ đạo chạy 
 
 Lab mô phỏng cách chạy đồng bộ này với độ dài ngẫu nhiên. Kết quả khá buồn: chỉ 23% số chỗ thật sự bận, và cả hệ thống làm ra 0,48 quỹ đạo mỗi giây.
 
-Với agent, chuyện còn tệ hơn so với giải toán, vì độ dài quỹ đạo có đuôi rất dài: đa số ngắn, thỉnh thoảng có cái dài gấp mười. [AG7](lesson:ag-async) đã cho bạn thấy đánh đổi giữa tốc độ và độ cũ của dữ liệu. Hôm nay ta hỏi một câu cụ thể hơn: trọng số mới tới đúng lúc quỹ đạo đang viết dở thì làm gì với nó?
+Với agent, chuyện còn tệ hơn so với giải toán, vì độ dài quỹ đạo có đuôi rất dài: đa số ngắn, thỉnh thoảng có cái dài gấp mười. [AG7](lesson:ag-async) đã gỡ chuyện chờ bằng cách cho chỗ nào xong thì nhận việc mới ngay, đổi lại dữ liệu cũ đi. Hôm nay ta hỏi một câu cụ thể hơn: trọng số mới tới đúng lúc quỹ đạo đang viết dở thì làm gì với nó?
 
-Có hai câu trả lời, và [Laminar](https://github.com/verl-project/laminar), hệ thống được công bố ở [EuroSys 2026](https://dl.acm.org/doi/10.1145/3767295.3803580), hỗ trợ cả hai. Phần mô tả Laminar dưới đây dựa trên README của dự án. Muốn biết chi tiết bên trong, bạn nên đọc bài báo.
+[DS3](lesson:ds-weight-sync) đã cho thấy bỏ luôn những câu dở thì dữ liệu nghiêng về câu ngắn, vì câu dài hay bị bắt gặp lúc còn dở nhất. Còn lại hai câu trả lời, viết tiếp bằng bản mới hoặc viết nốt bằng bản cũ, và [Laminar](https://github.com/verl-project/laminar), hệ thống được công bố ở [EuroSys 2026](https://dl.acm.org/doi/10.1145/3767295.3803580), hỗ trợ cả hai. Phần mô tả Laminar dưới đây dựa trên README của dự án. Muốn biết chi tiết bên trong, bạn nên đọc bài báo.
 
 [[4 anim]]
 % scene=repack id=anim-ag-decoupled-async-1
@@ -46,22 +46,26 @@ Máy sinh chờ trainer, trainer chờ máy sinh. Muốn gỡ sự chờ đợi 
 
 Trạm trọng số nghe tầm thường, nhưng thử tính xem nó tiết kiệm bao nhiêu. Nếu trainer phải tự tay đẩy trọng số cho 16 máy, mỗi máy 8 giây, nó bị chặn $16\times8=128$ giây. Ghi một lần vào trạm thì chỉ mất 8 giây. Máy sinh nào đang bận cứ làm nốt việc, lát nữa kéo sau.
 
+:::far Kho quỹ đạo có phải replay buffer không?
+Hình dạng thì giống: ở [R9](lesson:rl-dqn), agent cũng cất kinh nghiệm vào một cái kho rồi lấy ra học sau. Khác ở hạn sử dụng. Q-learning học được từ dữ liệu do policy khác sinh ra, nên kho của DQN chứa được những chuyện rất cũ. Policy gradient cần mẫu của chính policy đang học, nên quỹ đạo nằm trong kho càng lâu càng phải hiệu chỉnh nhiều. Vì vậy kho ở đây chỉ nên là chỗ trung chuyển, và số quỹ đạo tồn trong kho cũng đáng vẽ lên bảng theo dõi.
+:::
+
 ## AG12.3 | Trọng số mới tới khi câu còn viết dở
 
 Bây giờ tới câu hỏi chính. Máy sinh đang có tám quỹ đạo dang dở, và trạm vừa báo có phiên bản mới.
 
-Cách thứ nhất là **trộn phiên bản**. Ngắt các quỹ đạo, nạp trọng số mới, đọc lại phần đã viết rồi viết tiếp. Không chỗ nào phải trống, nên đây là cách nhanh nhất: lab đo được 2,12 quỹ đạo mỗi giây. Cái giá nằm ở dữ liệu. Mỗi quỹ đạo giờ chạm trung bình 1,38 phiên bản, nửa đầu do policy cũ viết, nửa sau do policy mới. Khi cần tính tỉ số xác suất giữa policy đang học và policy đã sinh, bạn phải lưu log-xác suất của đúng phiên bản đã viết ra từng token. Thêm nữa, mỗi lần ngắt là một lần đọc lại toàn bộ ngữ cảnh.
+Cách thứ nhất là **trộn phiên bản**. Ngắt các quỹ đạo, nạp trọng số mới, đọc lại phần đã viết rồi viết tiếp. Không chỗ nào phải trống, nên đây là cách nhanh nhất: lab đo được 2,12 quỹ đạo mỗi giây. Cái giá nằm ở dữ liệu. Mỗi quỹ đạo giờ chạm trung bình 1,38 phiên bản, nửa đầu do policy cũ viết, nửa sau do policy mới. Tỉ số xác suất giữa policy đang học và policy đã sinh vẫn tính được, với điều kiện bạn lưu log-xác suất của đúng phiên bản đã viết ra từng token. Đó là phân phối $b$ ở [TM1](lesson:tm-policy-laws), giờ đổi giữa chừng một câu. Thêm nữa, mỗi lần ngắt là một lần đọc lại toàn bộ ngữ cảnh.
 
 Cách thứ hai là **giữ một phiên bản**. Quỹ đạo bắt đầu bằng bộ trọng số nào thì viết hết bằng bộ đó. Dữ liệu sạch về mặt thống kê, gỡ lỗi cũng dễ. Nhưng máy sinh phải đợi quỹ đạo cuối cùng của mình viết xong rồi mới được nạp bản mới, thế là cái đuôi dài lại quay về hành hạ ta: 1,13 quỹ đạo mỗi giây, 53% số chỗ bận.
 
-Để thấy vì sao đuôi dài có sức phá như vậy, gọi $\ell_i$ là thời gian của quỹ đạo thứ $i$, $S$ là số chỗ và $T$ là thời gian cả lô chiếm máy:
+Để đo xem cái đuôi ăn mất bao nhiêu, gọi $\ell_i$ là thời gian của quỹ đạo thứ $i$, $S$ là số chỗ và $T$ là thời gian cả lô chiếm máy:
 
 [[12 formula]]
 % công thức (giữ nguyên): \text{tỉ lệ chỗ bận}=\frac{\sum_i \ell_i}{S\cdot T},\qquad \text{với rào đồng bộ: } T=\max_i \ell_i
 .cap Lấy thời gian làm việc thật chia cho thời gian chiếm chỗ. Khi phải chờ nhau, mẫu số do quỹ đạo dài nhất quyết định.
 [[/]]
 
-Thay số từ ví dụ đầu bài: 31 quỹ đạo dài 10 giây cộng một cái 90 giây là 400 giây làm việc. Chỗ bị chiếm là $32\times90=2880$ giây. Tỉ lệ bận chỉ khoảng 14%, dù quỹ đạo trung bình chỉ dài 12,5 giây. Một cái dài đủ kéo cả lô xuống.
+Thay số từ ví dụ đầu bài: 31 quỹ đạo dài 10 giây cộng một cái 90 giây là 400 giây làm việc. Chỗ bị chiếm là $32\times90=2880$ giây. Tỉ lệ bận chỉ khoảng 14%. Đây vẫn là phân số ở AG7, trung bình chia cho dài nhất: chia cả tử lẫn mẫu cho 32 chỗ, ta được $12{,}5/90\approx14\%$. Ba mươi mốt quỹ đạo ngắn không cứu nổi mẫu số.
 
 ## AG12.4 | Dồn khách của hai chuyến xe muộn
 
@@ -79,7 +83,7 @@ Lợi ích cũng phụ thuộc nhịp phát trọng số. Lab phát bản mới 
 
 README của Laminar báo cáo kết quả trên Qwen3-Coder-30B, dữ liệu SWE-rebench và 64 GPU H800. Tỉ lệ giải trên SWE-bench Verified tăng từ 46,6% lên 52,2%, vượt mức cao nhất 51,4% của baseline. Để vượt được mức ấy, hệ thống dùng ít hơn 33% số mẫu và ít hơn 64% giờ GPU.
 
-Vì sao hai con số tiết kiệm lại chênh nhau nhiều thế? Vì chúng đo hai chuyện. Cần ít mẫu hơn là chuyện **học hiệu quả hơn**: dữ liệu mới hơn, nhất quán hơn. Cần ít giờ GPU hơn thì gồm cả chuyện đó, cộng với việc máy bận hơn.
+Hai con số tiết kiệm chênh nhau nhiều vì chúng đo hai chuyện. Cần ít mẫu hơn là chuyện **học hiệu quả hơn**: dữ liệu mới hơn, nhất quán hơn. Cần ít giờ GPU hơn thì gồm cả chuyện đó, cộng với việc máy bận hơn.
 
 Ta tách được hai phần ra. Còn 36% giờ GPU cho 67% số mẫu, vậy giờ GPU trên mỗi mẫu bằng $0{,}36/0{,}67\approx0{,}54$ lần trước, tức giảm khoảng 46%. Con số 46% này là phép chia của ta, không có trong báo cáo. Cũng nên nhớ kết quả do chính nhóm phát triển công bố, trên một nhiệm vụ.
 
@@ -89,17 +93,17 @@ Ta tách được hai phần ra. Còn 36% giờ GPU cho 67% số mẫu, vậy gi
 
 ## AG12.6 | Quỹ đạo dài thì luôn cũ hơn
 
-Hệ thống bất đồng bộ nào cũng giấu một độ chệch mà biểu đồ tốc độ không cho thấy. Quỹ đạo ngắn viết xong trước, vào kho trước và được học trước. Quỹ đạo dài luôn đến muộn, nên lúc vào kho nó cũng đã cũ hơn.
+Các con số tới giờ đều nói về tốc độ. Hệ thống bất đồng bộ nào cũng giấu thêm một độ chệch mà biểu đồ tốc độ không cho thấy. Quỹ đạo ngắn viết xong trước, vào kho trước và được học trước. Quỹ đạo dài luôn đến muộn, nên lúc vào kho nó cũng đã cũ hơn.
 
-Giờ giả sử bạn đặt một luật rất hợp lý: bỏ những quỹ đạo quá cũ. Bạn vừa vô tình bỏ quỹ đạo dài, mà quỹ đạo dài thường đến từ đề khó. Reward trung bình vẫn tăng đều, trong khi năng lực trên đề khó đứng yên.
+Giờ giả sử bạn đặt một luật rất hợp lý: bỏ những quỹ đạo quá cũ. Bạn vừa vô tình bỏ quỹ đạo dài, mà quỹ đạo dài thường đến từ đề khó. Ở AG7, ta bỏ mẫu chậm vì quá giờ; ở đây không ai đặt hạn giờ nào, mà vẫn là những đề ấy biến mất. Reward trung bình vẫn tăng đều, trong khi năng lực trên đề khó đứng yên.
 
-Có hai cách phòng. Một là vẽ phân bố độ dài của dữ liệu **đã học** ngay cạnh dữ liệu **đã sinh**, hai hình lệch nhau là biết. Hai là khi buộc phải bỏ thì bỏ cả nhóm rollout của một đề, đừng bỏ lẻ từng quỹ đạo.
+Có hai cách phòng. Một là vẽ phân bố độ dài của dữ liệu **đã học** ngay cạnh dữ liệu **đã sinh**, hai hình lệch nhau là biết. Hai là khi buộc phải bỏ thì bỏ cả nhóm rollout của một đề, đừng bỏ lẻ từng quỹ đạo, vì khi đó trung bình nhóm chỉ còn tính trên những cái ngắn.
 
 ## AG12.7 | Vậy nên chọn cách nào?
 
 Câu trả lời tùy vào độ dài quỹ đạo so với nhịp cập nhật trọng số.
 
-Nếu quỹ đạo ngắn và đều nhau, chạy đồng bộ là đủ, và cũng dễ gỡ lỗi nhất. Nếu đuôi dài vừa phải và bạn đang nghiên cứu thuật toán, hãy giữ một phiên bản kèm dồn máy, để mỗi quỹ đạo gắn với đúng một policy. Nếu quỹ đạo kéo dài qua nhiều lần cập nhật thì trộn phiên bản gần như là lựa chọn duy nhất. Khi đó phải lưu log-xác suất theo từng token, và dùng [score centering](lesson:fn-score-centering) hoặc cắt tỉ số để policy khỏi trôi.
+Nếu quỹ đạo ngắn và đều nhau, chạy đồng bộ là đủ, và cũng dễ gỡ lỗi nhất. Nếu đuôi dài vừa phải và bạn đang nghiên cứu thuật toán, hãy giữ một phiên bản kèm dồn máy, để mỗi quỹ đạo gắn với đúng một policy. Nếu quỹ đạo kéo dài qua nhiều lần cập nhật thì trộn phiên bản gần như là lựa chọn duy nhất. Khi đó phải lưu log-xác suất theo từng token, và cắt tỉ số hoặc dùng [score centering](lesson:fn-score-centering), phép trừ giúp policy khỏi trôi theo thiên lệch của bên sinh dữ liệu.
 
 Dù chọn cách nào, hãy giữ khả năng chạy lại đồng bộ với cùng seed. Khi đường học trông lạ, đó là cái thước để bạn biết lỗi nằm ở thuật toán hay ở sự bất đồng bộ.
 

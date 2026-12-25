@@ -18,8 +18,8 @@ Bạn nhắm góc trái, bóng lại bay vào góc phải. Một cú sút hỏng
 - Viết hàm giá trị và phần thưởng có thêm mục tiêu làm đầu vào.
 - Giải thích khi nào được phép thay mục tiêu trong bộ nhớ, khi nào không.
 - Tính độ lệch mà HER gây ra khi môi trường có may rủi.
-.pre R8 về học off-policy, R9 về bộ nhớ replay.
-.next R20 về họ DQN; AG4 dùng một cách khác để qua giai đoạn chưa có phần thưởng.
+.pre R8 về Q-learning, thuật toán học được từ hành động do người khác chọn; R9 về bộ nhớ replay.
+.next R20 sửa tiếp bộ nhớ và mạng Q; AG4 dùng một cách khác để qua giai đoạn chưa có phần thưởng.
 [[/]]
 
 ## R19.1 | Trượt khung thành này, nhưng trúng khung thành khác
@@ -44,7 +44,7 @@ Muốn làm vậy, agent phải hiểu khái niệm "mục tiêu". Thay vì họ
 
 Có hai điều kiện để mẹo này chạy được. Thứ nhất, bạn phải tính lại được phần thưởng cho *bất kỳ* mục tiêu nào mà không cần chạy lại môi trường. Với việc "tay robot chạm vào điểm $g$", chỉ cần so tọa độ là xong. Với "người dùng hài lòng" thì chịu, vì không ai quay lại hỏi được người dùng về một mục tiêu khác.
 
-Thứ hai, thuật toán phải là off-policy, tức học được từ dữ liệu do một policy khác tạo ra. Bản ghi với mục tiêu mới đúng là loại dữ liệu ấy: khi chọn hành động, agent đang nhắm mục tiêu cũ. DQN, DDPG và SAC dùng được. PPO thì không dùng thẳng được.
+Thứ hai, thuật toán phải là off-policy, tức học được từ dữ liệu do một policy khác tạo ra. Bản ghi với mục tiêu mới đúng là loại dữ liệu ấy: khi chọn hành động, agent đang nhắm mục tiêu cũ. DQN, DDPG và SAC dùng được. PPO thì không dùng thẳng được, vì nó đòi dữ liệu do chính policy đang cập nhật sinh ra.
 
 ## R19.3 | Bài lật bit, nơi agent thường mù hoàn toàn
 
@@ -56,9 +56,11 @@ Lab dùng bảng $Q$, nên mỗi cặp trạng thái và mục tiêu phải họ
 
 ## R19.4 | Thay mục tiêu như vậy có gian lận không?
 
-Nghe hơi giống bắn tên xong mới vẽ bia. Vậy vì sao nó hợp lệ?
+Kết quả thì đẹp, nhưng cách làm nghe hơi giống bắn tên xong mới vẽ bia. Ta cần biết vì sao nó hợp lệ, và khi nào thì không.
 
-Hãy nhìn vào một bước $(s,a,s')$. Lật bit số 3 cho ra cùng một chuỗi mới, dù trong đầu bạn đang nhắm chuỗi nào. Nói chung, môi trường phản ứng với hành động chứ không phản ứng với ý định. Vì thế $(s,a,s')$ là một sự thật đúng với mọi $g$, chỉ có phần thưởng cần tính lại. Mà Q-learning chỉ cần những sự thật như vậy để học.
+Hãy nhìn vào một bước $(s,a,s')$. Lật bit số 3 cho ra cùng một chuỗi mới, dù trong đầu bạn đang nhắm chuỗi nào. Nói chung, môi trường phản ứng với hành động chứ không phản ứng với ý định. Vì thế $(s,a,s')$ là một sự thật đúng với mọi $g$, chỉ có phần thưởng cần tính lại.
+
+Q-learning chỉ cần những sự thật như vậy để học. R8 đã giải thích: nó cập nhật ô $Q(s,a)$ khi $s$ và $a$ đã biết, còn $s'$ do môi trường sinh ra, nên không cần hỏi ai đã chọn $a$ và chọn vì lý do gì. "Nhắm một mục tiêu khác" chỉ là một lý do trong số đó.
 
 Lập luận này hỏng khi mục tiêu làm môi trường thay đổi. Đối thủ nhìn ra bạn đang nhắm góc nào thì sẽ chạy tới chắn góc ấy. Một đề bài khác có thể khiến agent được cấp bộ công cụ khác. Lúc đó, thay mục tiêu xong thì $s'$ cũ không còn đáng tin nữa.
 
@@ -66,17 +68,27 @@ Lập luận này hỏng khi mục tiêu làm môi trường thay đổi. Đối
 
 Còn một trường hợp hỏng kín đáo hơn. Có một cánh cửa mà khi đẩy, nó chỉ mở với xác suất 10%. Agent thử đẩy. Lần nào cửa mở, nó sang được phòng bên, và HER ghi: "mục tiêu là phòng bên, thành công". Lần nào cửa kẹt, nó đứng yên tại chỗ, và HER ghi một mục tiêu khác.
 
-Giờ gom riêng những mẫu được gắn mục tiêu "phòng bên". Trong đó, lần nào đẩy cửa cũng thành công! Ước lượng là $1{,}00$, sự thật là $0{,}10$. Lỗi nằm ở chỗ ta chọn mục tiêu *sau khi* đã thấy kết quả, nên những lần thất bại bị loại ra khỏi nhóm.
+Giờ gom riêng những mẫu được gắn mục tiêu "phòng bên". Trong đó, lần nào đẩy cửa cũng thành công. Ước lượng là $1{,}00$, sự thật là $0{,}10$. Lỗi nằm ở chỗ ta chọn mục tiêu *sau khi* đã thấy kết quả, nên những lần thất bại bị loại ra khỏi nhóm.
 
 Cách giảm bớt là giữ một tỉ lệ mẫu mang mục tiêu gốc, vì mục tiêu gốc được chọn trước khi biết kết quả. Môi trường càng nhiều may rủi thì càng phải cẩn thận. Nếu môi trường tất định, tức cùng hành động luôn cho cùng kết quả, độ lệch này biến mất.
+
+:::slow Đếm mười lần đẩy cửa
+Agent nhắm phòng bên và đẩy cửa mười lần: một lần mở, chín lần kẹt. Bản ghi gốc có mười mẫu mang mục tiêu "phòng bên", trong đó một mẫu thành công, đúng 10%.
+
+HER chỉ gắn thêm nhãn "phòng bên" cho lần cửa mở. Nếu học riêng từ mẫu gắn lại, ta thấy 1 trên 1. Trộn cả hai thì được 2 trên 11, khoảng 18%. Vẫn cao hơn sự thật, nhưng chín lần kẹt đã có tiếng nói. Bỏ mục tiêu gốc đi là bỏ mất chín lần ấy.
+:::
+
+:::far Chọn người thắng sau khi biết kết quả
+[O2](lesson:orl-bc) có một phiên bản khác của cánh cửa này: chỉ giữ những lần đạt điểm cao nhất để bắt chước, và mô hình học được rằng nên mua vé số. Hai nơi cùng một lỗi, là dùng kết quả để quyết định mẫu nào được vào nhóm, rồi quên rằng nhóm ấy không còn đại diện cho hành động nữa. Khi bạn lọc lời giải đúng để làm dữ liệu SFT, câu cần hỏi cũng là: lời giải này đúng nhờ cách làm, hay nhờ may?
+:::
 
 ## R19.6 | Nên gắn lại mục tiêu nào?
 
 Nơi dừng lại cuối cùng là lựa chọn dễ nghĩ ra nhất, nhưng dọc đường agent còn đi qua nhiều chỗ khác. Có ba cách chọn hay dùng:
 
-- **Trạng thái cuối ván**: đơn giản nhất, mỗi ván thêm được một mục tiêu.
-- **Trạng thái ở phía sau trong cùng ván**: với mỗi bước, chọn vài điểm mà agent tới sau bước đó. Cách này được dùng nhiều, vì nó cho cả mục tiêu gần lẫn mục tiêu xa.
-- **Trạng thái bất kỳ trong bộ nhớ**: rất đa dạng, nhưng phần lớn không đạt được từ bước đang xét nên phần thưởng vẫn là 0.
+- Trạng thái cuối ván: đơn giản nhất, mỗi ván thêm được một mục tiêu.
+- Trạng thái ở phía sau trong cùng ván: với mỗi bước, chọn vài điểm mà agent tới sau bước đó. Cách này được dùng nhiều, vì nó cho cả mục tiêu gần lẫn mục tiêu xa.
+- Trạng thái bất kỳ trong bộ nhớ: rất đa dạng, nhưng phần lớn không đạt được từ bước đang xét nên phần thưởng vẫn là 0.
 
 Dù chọn cách nào, HER cũng tạo ra một chương trình học mà không ai phải soạn. Lúc đầu agent chỉ loanh quanh gần chỗ xuất phát, nên các mục tiêu gắn lại đều dễ. Khi giỏi hơn, nó đi được xa hơn, và mục tiêu cũng xa dần theo.
 

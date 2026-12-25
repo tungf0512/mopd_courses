@@ -18,24 +18,24 @@ Trong một đợt sinh dữ liệu, vài câu trả lời dài gấp nhiều l�
 - Nhìn bảng thời điểm hoàn thành và nói được nhóm nào đã đủ $K$ câu, khác với việc bao nhiêu phần trăm câu đã xong.
 - Viết đúng phân phối đã sinh ra một câu trả lời đi qua nhiều phiên bản trọng số, và giữ đúng tử số, mẫu số khi các đoạn dài ngắn khác nhau.
 - Phân biệt một lần tạm nghỉ do hệ thống với một kết thúc thật của nhiệm vụ, và biết khi nào được phép ước lượng phần thưởng tương lai.
-.pre Chương 10, PG3 và PG5, TM1, NE2, DS2.
-.next A4 và A5, OP3, MR9, cùng thuật toán tối ưu mà báo cáo Kimi dẫn nguồn.
+.pre Bài 10 về rollout của Kimi; PG3 về trung bình nhóm, PG5 về mẫu số; TM1 về policy đã sinh dữ liệu; R7 về bootstrap; NE2 và DS2 về lịch chạy và phục hồi.
+.next A4 về chia công từng bước, A5 về agent, MR9 về đánh giá, cùng thuật toán tối ưu mà báo cáo Kimi dẫn nguồn.
 [[/]]
 
 ## KC3.1 | Dừng việc sinh, hay học trên phần chưa xong?
 
 Cô giáo hẹn hết tiết khi phần lớn lớp đã viết xong bài luận. Ai chưa xong thì giữ giấy, tiết sau viết tiếp, và không ai chấm nửa bài luận cả. Partial rollout thường mang đúng nghĩa đó: dừng giai đoạn **thu thập** khi đủ một phần câu trả lời đã hoàn tất, giữ các yêu cầu còn dở, rồi vòng sau chạy tiếp.
 
-Báo cáo Kimi mô tả cách làm này ở mục 4.1.2. Có $N$ prompt, mỗi prompt sinh $K$ câu trả lời. Khi một tỉ lệ $\lambda$ trong tổng số câu đã xong, giai đoạn sinh tạm dừng. Sang vòng sau, các câu còn dở được ưu tiên chạy tiếp. Và một prompt chỉ được chuyển đi học khi **đủ cả** $K$ câu trả lời của nó đã hoàn thành.
+Đó cũng là cách làm của Kimi ở [bài 10](lesson:kimi) (mục 4.1.2 của báo cáo). Có $N$ prompt, mỗi prompt sinh $K$ câu trả lời. Khi một tỉ lệ $\lambda$ trong tổng số câu đã xong, giai đoạn sinh tạm dừng, và các câu còn dở được ưu tiên chạy tiếp ở vòng sau. Một prompt chỉ được chuyển đi học khi **đủ cả** $K$ câu trả lời của nó đã hoàn thành.
 
-Chi tiết cuối rất dễ bị bỏ qua. Nghe "partial rollout", nhiều người hình dung hệ thống cắt câu trả lời ra rồi học ngay trên nửa đầu. Nhầm như vậy cũng dễ hiểu, vì có tới bốn kỹ thuật đều "chia nhỏ" một thứ gì đó:
+Chi tiết cuối rất dễ bị bỏ qua. Nghe "partial rollout", nhiều người hình dung hệ thống học ngay trên nửa đầu câu trả lời. Nhầm cũng dễ hiểu, vì có tới bốn kỹ thuật đều "chia nhỏ" một thứ gì đó:
 
 - Chunked prefill chia phần tính toán của mô hình khi đọc prompt.
 - Sinh từng phần chia thời gian thu thập dữ liệu.
 - Truncated backpropagation chia đồ thị tính gradient.
 - RL kiểu $n$-step hoặc bootstrap chia cách ước lượng tổng phần thưởng.
 
-Bốn thứ có thể cùng xuất hiện trong một hệ thống nhưng không thay cho nhau. Phần hệ thống và trạng thái đã có ở [NE2](lesson:ne-scheduling), [DS2](lesson:ds-recovery) và [KV3](lesson:kv-validity). Bài này lo phần còn lại: nhóm mẫu, mẫu số và cách chia công cho từng đoạn.
+Bốn thứ có thể cùng xuất hiện trong một hệ thống nhưng không thay cho nhau. [NE2](lesson:ne-scheduling) đã lo lịch chạy, [DS2](lesson:ds-recovery) lo phục hồi, [KV3](lesson:kv-validity) lo cache. Bài này lo phần còn lại: nhóm mẫu, mẫu số và cách chia công cho từng đoạn.
 
 [[3 anim]]
 % scene=versions id=anim-kc-partial-rollouts-1
@@ -49,7 +49,7 @@ Bốn thứ có thể cùng xuất hiện trong một hệ thống nhưng không
 
 ## KC3.2 | Nhóm nào đã đủ để đem đi học?
 
-Lấy trường hợp nhỏ nhất: hai đề P và Q, mỗi đề cần $K=2$ câu trả lời. Câu thứ nhất của P xong ở vòng 1, câu thứ hai mãi tới vòng 3. Cả hai câu của Q xong ở vòng 2. Theo quy tắc đủ $K$ câu, Q được đem đi học ở vòng 2, còn P phải đợi tới vòng 3.
+Quy tắc "đủ $K$ câu" tạo ra vài cảnh trái ý. Lấy trường hợp nhỏ nhất: hai đề P và Q, mỗi đề cần $K=2$ câu trả lời. Câu thứ nhất của P xong ở vòng 1, câu thứ hai mãi tới vòng 3. Cả hai câu của Q xong ở vòng 2. Vậy Q được đem đi học ở vòng 2, còn P phải đợi tới vòng 3.
 
 Câu đầu tiên của P xong sớm nhất, đã có điểm, mà phải nằm chờ hai vòng. Sao không lấy điểm của nó làm trung bình nhóm rồi học luôn? Vì trung bình của một câu chính là điểm của câu ấy, nên hiệu số "điểm trừ trung bình" luôn bằng 0. [PG3](lesson:pg-group-statistics) đã phân tích kỹ chuyện nhóm chỉ có một phần tử.
 
@@ -61,33 +61,45 @@ Cũng đừng vội coi câu xong sớm là câu dễ hay câu hay. Báo cáo n�
 
 Câu trả lời thứ hai của P được viết qua ba vòng, mà giữa các vòng trọng số có thể đã cập nhật. Vậy ai là tác giả của nó?
 
-Nếu hệ thống ghim trọng số cho yêu cầu này từ đầu tới cuối, câu trả lời rất đơn giản: policy đã ghim, cùng với cách giải mã và các tương tác công cụ tương ứng. Còn nếu trọng số đổi ở ranh giới giữa hai đoạn, xác suất của cả câu là tích các xác suất có điều kiện, mỗi đoạn lấy theo đúng phiên bản đã sinh ra nó. Phần sau được viết tiếp trên nền phần trước, mà phần trước lại do phiên bản cũ chọn. Gọi cả câu là "on-policy theo checkpoint mới nhất" thì sai.
+Nếu hệ thống ghim trọng số cho yêu cầu này từ đầu tới cuối, đó là policy đã ghim, cùng với cách giải mã và các tương tác công cụ tương ứng. Còn nếu trọng số đổi ở ranh giới giữa hai đoạn, xác suất của cả câu là tích: xác suất bản cũ viết đoạn đầu, nhân xác suất bản mới viết đoạn sau *khi đã có* đoạn đầu ấy. Đó là phân phối $b$ ở [TM1](lesson:tm-policy-laws), lấy theo đúng phiên bản ở từng đoạn. Gọi cả câu là "on-policy theo checkpoint mới nhất" thì sai.
 
 Hệ quả thực tế là mỗi đoạn cần lưu đủ: các token đã lấy mẫu, log-xác suất thật lúc sinh, các phép biến đổi của bộ giải mã (nhiệt độ, top-p...), số phiên bản và vị trí bắt đầu.
 
-Có log-xác suất rồi, liệu nhân tỉ số giữa policy đang học và policy đã sinh trên từng token là xong chưa? Tỉ số ấy chỉ chỉnh lựa chọn tại **từng token**. Nó không chỉnh được việc policy mới có lẽ đã chẳng bao giờ đi tới đoạn đầu câu này, không tạo ra những token mà policy cũ chưa từng sinh, và cũng không bù cho việc chỉ những câu đã xong mới được chọn. Thêm nữa, các câu trong cùng một nhóm có thể đến từ những phiên bản khác nhau, nên giả định đằng sau mốc so sánh và việc chuẩn hóa theo nhóm cần được xem lại.
+Có log-xác suất rồi, ta nhân được tỉ số giữa policy đang học và policy đã sinh. Nhưng tỉ số ấy chỉ chỉnh lựa chọn tại **từng token**. Nó không chỉnh được việc policy mới có lẽ đã chẳng bao giờ đi tới đoạn đầu câu này, không tạo ra những token mà policy cũ chưa từng sinh, và cũng không bù cho việc chỉ những câu đã xong mới được chọn.
+
+:::slow Tỉ số bằng 1 mà dữ liệu vẫn lệch
+Một đề có hai cách mở bài. Bản cũ chọn mỗi cách một nửa, bản đang học chọn cách đầu 9 trên 10 lần. Sau phần mở bài, hai bản viết y hệt nhau.
+
+Xét một token ở giữa câu: hai xác suất bằng nhau, tỉ số bằng 1, không có gì để sửa. Vậy mà trong 100 câu cũ có 50 câu mở bài theo cách sau, còn bản đang học chỉ viết khoảng 10. Muốn sửa, phải nhân cả tỉ số của phần mở bài: $0{,}9/0{,}5=1{,}8$ và $0{,}1/0{,}5=0{,}2$.
+:::
+
+Thêm nữa, các câu trong cùng một nhóm có thể đến từ những phiên bản khác nhau, nên giả định đằng sau mốc so sánh và việc chuẩn hóa theo nhóm cần được xem lại.
 
 Báo cáo Kimi mô tả một dạng regularization theo từng token để chịu được dữ liệu cũ, nhưng lời mô tả ấy không bảo đảm rằng cũ bao nhiêu cũng ổn. Ngưỡng tỉ số, policy tham chiếu và mục tiêu bootstrap cũng chưa được công bố ở mục ấy, nên khi viết lại phương pháp, hãy để trống những chỗ đó.
 
 ## KC3.4 | Cắt câu ra làm đoạn, trọng số lặng lẽ thay đổi
 
-Giờ tới một lỗi rất hay gặp trong mã. Cho một câu trả lời có bốn token hợp lệ, đóng góp của từng token vào loss là $f=(2,0,0,0)$. Trọng số mô hình đứng yên. Trung bình theo token của cả câu là $2/4=0{,}5$.
+Chỗ cắt giữa hai đoạn còn gây một lỗi khác, xảy ra cả khi trọng số không hề đổi. Cho một câu trả lời có bốn token hợp lệ, đóng góp của từng token vào loss là $f=(2,0,0,0)$. Trung bình theo token của cả câu là $2/4=0{,}5$.
 
-Bây giờ câu này bị cắt thành hai đoạn, dài 1 và 3 token. Đoạn đầu có trung bình $2/1=2$, đoạn sau có trung bình $0/3=0$. Lấy trung bình hai đoạn được $(2+0)/2=1$, gấp đôi con số ban đầu. Dữ liệu y nguyên, mô hình y nguyên, chỉ vì đoạn một token được coi ngang hàng với đoạn ba token.
+Bây giờ câu này bị cắt thành hai đoạn, dài 1 và 3 token. Đoạn đầu có trung bình $2/1=2$, đoạn sau có trung bình $0/3=0$. Lấy trung bình hai đoạn được $(2+0)/2=1$, gấp đôi con số ban đầu. Dữ liệu và mô hình y nguyên, chỉ vì đoạn một token được coi ngang hàng với đoạn ba token.
 
 Cách sửa là mang theo **cả tử số lẫn mẫu số**: cộng dồn tổng tử bằng 2 và tổng số token hợp lệ bằng 4, rồi chia một lần ở cuối. Đừng chia trong từng đoạn rồi mới lấy trung bình.
 
 Nếu công thức huấn luyện của bạn muốn trung bình theo câu, hay theo nhóm cùng prompt, thì thứ bậc ấy cũng phải sống sót qua việc cắt đoạn. Một câu dài bị cắt làm năm đoạn vẫn chỉ là một câu, không được biến thành năm phiếu bầu.
 
-Hai điểm nhỏ đi kèm. Kết quả công cụ trả về nằm trong ngữ cảnh, thường không phải token do mô hình chọn, nên mặt nạ tính loss và bộ đếm ngân sách phải định nghĩa riêng. Và tích lũy gradient với trọng số cố định khác với cập nhật ngay sau mỗi đoạn. [PG5](lesson:pg-weighting) bàn về các cách lấy trung bình, [OP3](lesson:opt-training-step) bàn về chuyện tích lũy.
+Kết quả công cụ trả về thường không phải token do mô hình chọn, nên mặt nạ tính loss và bộ đếm ngân sách phải định nghĩa riêng. Cũng nhớ rằng tích lũy gradient với trọng số cố định khác với cập nhật ngay sau mỗi đoạn. [OP3](lesson:opt-training-step) bàn kỹ chuyện này.
+
+:::far Bạn đã gặp đúng hai con số này
+Ở [PG5](lesson:pg-weighting), $0{,}5$ và $1$ xuất hiện khi batch chia cho hai GPU. Ở [LM2](lesson:lm-likelihood-eval), lỗi tương tự làm sai perplexity khi gộp tài liệu dài với tài liệu ngắn. [PB2](lesson:pb-moments) đã nói điều kiện chung cho mọi cách chia nhóm: trung bình các nhóm chỉ ghép lại được khi nhân trọng số theo cỡ nhóm.
+:::
 
 ## KC3.5 | Teacher chấm được ngay, còn điểm cuối thì chưa
 
-Với một đoạn dang dở, ta biết được những gì? Teacher có thể chấm một token ngay khi token ấy và phần đứng trước nó đã có, không phải đợi kết cục của cả nhiệm vụ. Tuy vậy, tín hiệu ấy chưa cho biết token này ảnh hưởng tới phần sau ra sao, và báo cáo gửi nó đi học vào lúc nào lại là chuyện khác.
+Mẫu số đúng rồi, còn tử số: một đoạn dang dở đã có điểm gì để học? Teacher có thể chấm một token ngay khi token ấy và phần đứng trước nó đã có, không phải đợi kết cục của cả nhiệm vụ. Tuy vậy, tín hiệu ấy chưa cho biết token này ảnh hưởng tới phần sau ra sao, và báo cáo gửi nó đi học vào lúc nào lại là chuyện khác.
 
 Phần thưởng "hoàn thành nhiệm vụ" thì chỉ biết ở cuối. Nhiều người viết mã sẽ điền 0 cho đoạn chưa xong, vì 0 trông như "chưa có gì". Nhưng số 0 ấy được mô hình đọc là "thất bại". Nếu mục tiêu vẫn là thành công cuối cùng, bạn vừa bịa ra một nhãn.
 
-Ta xem cái giá của nó bằng một ví dụ hai bước. Bước đầu có phần thưởng 0, bước sau có phần thưởng 1, hệ số chiết khấu $\gamma=0{,}9$. Hệ thống tạm dừng sau bước đầu. Giá trị còn lại ở trạng thái kế tiếp là 1, vì bước sau chắc chắn mang về 1. Mục tiêu đúng cho bước đầu là
+Cái giá của nó thấy được qua ví dụ hai bước. Bước đầu có phần thưởng 0, bước sau có phần thưởng 1, hệ số chiết khấu $\gamma=0{,}9$. Hệ thống tạm dừng sau bước đầu. Giá trị còn lại ở trạng thái kế tiếp là 1, vì bước sau chắc chắn mang về 1. Mục tiêu đúng cho bước đầu là phần thưởng vừa nhận cộng giá trị còn lại đã chiết khấu, tức phép bootstrap của TD(0) ở [R7](lesson:rl-td):
 
 $$0+0{,}9\times1=0{,}9$$
 
@@ -97,9 +109,9 @@ Trong ví dụ, giá trị còn lại được cho sẵn. Ở mô hình thật, 
 
 ## KC3.6 | Hết giờ là luật chơi, hay chỉ là hệ thống tạm nghỉ?
 
-Từ ví dụ trên, có thể bạn định rút ra quy tắc "hễ dừng thì bootstrap". Khoan đã, vì còn phải hỏi ai đặt ra giới hạn thời gian.
+Từ ví dụ trên, có thể bạn định rút ra quy tắc "hễ dừng thì bootstrap". Trước đó phải hỏi ai đặt ra giới hạn thời gian.
 
-Nếu bản thân nhiệm vụ yêu cầu xong trước hạn, chẳng hạn một ván cờ chớp, thì hết giờ là một kết cục thật. Lúc đó thời gian còn lại nên nằm trong trạng thái mà policy và hàm giá trị nhìn thấy. Bootstrap vượt qua hạn chót nghĩa là tưởng tượng ra phần ván cờ không tồn tại, và bạn đã đổi bài toán.
+Nếu bản thân nhiệm vụ yêu cầu xong trước hạn, chẳng hạn một ván cờ chớp, thì hết giờ là một kết cục thật. Lúc đó thời gian còn lại nên nằm trong trạng thái mà policy và hàm giá trị nhìn thấy, giống trận bóng 90 phút ở R7. Bootstrap vượt qua hạn chót nghĩa là tưởng tượng ra phần ván cờ không tồn tại, và bạn đã đổi bài toán.
 
 Nếu giới hạn chỉ để hệ thống nghỉ tay còn nhiệm vụ vẫn tiếp diễn, coi lần nghỉ là kết thúc sẽ cắt cụt tổng phần thưởng, đúng như lỗi ở mục trước. Pardo và cộng sự phân tích sự khác nhau này, cùng cách bootstrap khi một lượt chơi bị cắt dở.
 
@@ -111,7 +123,7 @@ Nếu bạn chưa định nghĩa được phần thưởng và giá trị cho t�
 
 Tạm dừng một câu trả lời giống như gấp lại một ván cờ đang chơi: phải cất đủ quân cờ, đúng vị trí, đúng lượt đi. Ở đây "đủ" gồm chuỗi token đã có, trạng thái mô hình và bộ giải mã, trạng thái sandbox, tất cả chụp tại **cùng một thời điểm**.
 
-Riêng bộ nhớ đệm cần cẩn thận. K/V cache, hay trạng thái hồi quy của KDA, được tính từ chuỗi token **và** bộ trọng số lúc đó. Trọng số cập nhật xong, chuỗi token trông vẫn y hệt, nhưng cache đã thuộc về mô hình cũ. Bạn có ba lựa chọn: ghim trọng số cũ cho yêu cầu này, xóa cache và tính lại, hoặc chấp nhận dùng cache cũ và ghi rõ điều đó. Cache điểm số của teacher thì phụ thuộc vào những thứ khác, nên có quy tắc hết hạn riêng.
+Riêng bộ nhớ đệm cần cẩn thận. KV cache, hay trạng thái hồi quy của KDA, được tính từ chuỗi token **và** bộ trọng số lúc đó. Trọng số cập nhật xong, chuỗi token trông vẫn y hệt, nhưng cache đã thuộc về mô hình cũ. Bạn có ba lựa chọn: ghim trọng số cũ cho yêu cầu này, xóa cache và tính lại, hoặc chấp nhận dùng cache cũ và ghi rõ điều đó. Lựa chọn cuối cho ra mô hình lai mà [DS3](lesson:ds-weight-sync) đã cảnh báo, không ứng với checkpoint nào. Cache điểm số của teacher thì phụ thuộc vào những thứ khác, nên có quy tắc hết hạn riêng.
 
 Mục 5.3 của báo cáo Kimi kể ra những thứ họ đã xây cho việc này: vùng cache ngoài đặt ở CPU, vòng đời trạng thái của KDA và MLA được đồng bộ, cơ chế tự giảm tải, và sandbox chạy tiếp được. Chỉ thêm một hàng chờ vào trainer có sẵn thì chưa được như vậy.
 
@@ -128,9 +140,7 @@ Trước khi thuê máy, hãy lập một bảng cho vài chục yêu cầu, m�
 
 Với bảng cố định ấy, tự tính ba thứ: nhóm nào đủ điều kiện, mẫu số bằng bao nhiêu, mục tiêu là gì. Khớp rồi mới nghĩ tới thí nghiệm on-policy đầy đủ, theo dõi thêm tuổi hàng chờ, thời gian nhóm phải đợi, tỉ lệ câu quá giờ và kết quả trên từng nhiệm vụ dưới một ngân sách công bố trước.
 
-Khi thử các giá trị $\lambda$, rất dễ hài lòng với một con số: giai đoạn sinh ngắn lại. Nhưng $\lambda$ cũng đổi tuổi và thứ tự dữ liệu, đổi nhóm câu bị bỏ lại cuối cùng, nên chất lượng mô hình có thể đổi theo. So tốc độ trên cùng một khối việc và so chất lượng của cả quá trình huấn luyện là hai câu hỏi khác nhau, như [CS1](lesson:cs-ablation-design) đã tách.
-
-Đoạn mã dưới đây gom ba phép tính của bài vào một chỗ để bạn thử thay số.
+Khi thử các giá trị $\lambda$, rất dễ hài lòng vì giai đoạn sinh ngắn lại. Nhưng $\lambda$ cũng đổi tuổi và thứ tự dữ liệu, đổi nhóm câu bị bỏ lại cuối cùng, nên chất lượng mô hình có thể đổi theo. So tốc độ trên cùng một khối việc và so chất lượng của cả quá trình huấn luyện là hai câu hỏi khác nhau, như [CS1](lesson:cs-ablation-design) đã tách.
 
 [[19 code]]
 .title KC3 · Ba phép tính nhỏ về rollout dang dở

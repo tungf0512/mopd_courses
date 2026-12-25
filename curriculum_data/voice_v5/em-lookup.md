@@ -23,7 +23,7 @@ Trong bảng embedding, token nào không có mặt trong batch thì hàng của
 - Suy gradient của lớp đầu ra và thấy vì sao gần như hàng nào cũng nhận tín hiệu.
 - Phân biệt dùng chung bảng, bỏ qua token đệm, đóng băng tham số và tác động của optimizer.
 - Tính được điều gì xảy ra khi đổi chỗ ID hoặc thêm token, và biết phải lưu gì trong checkpoint.
-.pre B1, B2, B7, F2 cùng TK1 và TK2.
+.pre B2 cho bảng embedding, B1 cho phép nhân ma trận, B7 cho quy tắc chuỗi, F2 cho softmax và cross-entropy. TK1 và TK2 cho biết các ID từ đâu mà có.
 .next EM2 hỏi embedding học được hình học gì từ mục tiêu huấn luyện. SF4 về checkpoint của adapter, KD4 về việc khớp token giữa teacher và student.
 [[/]]
 
@@ -55,24 +55,26 @@ Lúc mới khởi tạo ngẫu nhiên, các hàng của $E$ chưa có nghĩa gì
 
 Giả sử câu có hai token giống nhau, cùng ID 2. Ở lượt lan truyền ngược, vị trí thứ nhất gửi về $[1;\,0]$, vị trí thứ hai gửi về $[0;\,2]$. Hàng số 2 nên nhận cái nào?
 
-Cả hai, cộng lại: $[1;\,2]$. Lý do nằm ngay trong $X=OE$. Gọi $G$ là gradient theo $X$, thì gradient theo $E$ là $O^\top G$, và phép nhân ấy gom mọi vị trí có cùng ID về một hàng.
+Cả hai, cộng lại: $[1;\,2]$. Lý do nằm ngay trong $X=OE$. Gọi $G$ là gradient theo $X$, mỗi hàng là tín hiệu gửi về một vị trí. Quy tắc của lớp tuyến tính cho gradient theo $E$ là $O^\top G$. Cột $j$ của $O$ có số 1 ở đúng những vị trí mang ID $j$, nên hàng $j$ của $O^\top G$ là tổng các hàng $G$ tại những vị trí ấy.
 
 [[9 formula]]
 % công thức (giữ nguyên): \frac{\partial L}{\partial E_j}=\sum_{t:i_t=j}G_t
 .cap Hàng $j$ nhận tổng gradient của mọi vị trí $t$ mang ID $j$. Không có vị trí nào thì tổng bằng 0.
 [[/]]
 
-Phép gom này gọi là *scatter-add*. Khi tự cài, lỗi hay gặp là ghi đè thay vì cộng, khiến lần xuất hiện sau xóa mất lần trước. Cũng không có chuyện tự chia cho số lần xuất hiện, trừ khi bạn chủ động chọn như vậy.
+Đây vẫn là quy tắc cộng mọi nhánh ở BP1: một hàng được dùng ở hai chỗ thì nhận gradient từ cả hai. Phép gom này gọi là *scatter-add*. Khi tự cài, lỗi hay gặp là ghi đè thay vì cộng, khiến lần xuất hiện sau xóa mất lần trước. Cũng không có chuyện tự chia cho số lần xuất hiện, trừ khi bạn chủ động chọn như vậy.
 
 Xét riêng đường tra bảng, hàng nào không xuất hiện thì gradient bằng 0. Thư viện còn thêm vài tùy chọn có thể làm khác đi. Trong PyTorch, `padding_idx` bỏ phần gradient của token đệm đi qua phép tra bảng, còn `max_norm` có thể sửa thẳng trọng số ngay trong lượt tiến. Những tùy chọn ấy là hành vi của thư viện, không thuộc công thức trên.
 
 ## EM1.3 | Lớp đầu ra: gần như hàng nào cũng nhận gradient
 
-Ở đầu kia của mô hình có một bảng nữa, ta gọi là $U$, cũng $V$ hàng, $D$ cột. Từ trạng thái ẩn $h$, nó chấm điểm cho từng token: $z_j=U_j\cdot h+b_j$. Softmax biến các điểm này thành xác suất $p_j$, và cross-entropy so với token đúng $k$. Đạo hàm theo hàng $U_j$ là
+Ở đầu kia của mô hình có một bảng nữa, ta gọi là $U$, cũng $V$ hàng, $D$ cột. Từ trạng thái ẩn $h$, nó chấm điểm cho từng token: $z_j=U_j\cdot h+b_j$. Softmax biến các điểm này thành xác suất $p_j$, và cross-entropy so với token đúng $k$.
+
+Gradient về hàng $U_j$ đi qua hai chặng. Từ loss về điểm $z_j$, ta có hệ số "dự đoán trừ nhãn" ở IT3, tức $p_j-\mathbf 1[j=k]$, trong đó $\mathbf 1[j=k]$ bằng 1 ở token đúng và bằng 0 ở các token khác. Từ $z_j$ về $U_j$ thì nhân thêm $h$, vì $z_j=U_j\cdot h+b_j$. Ghép lại:
 
 $$\frac{\partial L}{\partial U_j}=\left(p_j-\mathbf 1[j=k]\right)h$$
 
-Đọc bằng lời: token đúng được kéo về phía $h$, mọi token khác bị đẩy ra xa theo đúng xác suất mô hình đang gán cho nó. Softmax chấm cả từ điển và logit hữu hạn thì $p_j$ luôn dương, nên *mọi* hàng đều có phần, kể cả token không xuất hiện ở đâu trong câu.
+Gradient descent đi ngược dấu, nên token đúng được kéo về phía $h$, còn mọi token khác bị đẩy ra xa theo đúng xác suất mô hình đang gán cho nó. Softmax chấm cả từ điển và logit hữu hạn thì $p_j$ luôn dương, nên *mọi* hàng đều có phần, kể cả token không xuất hiện ở đâu trong câu.
 
 Thử với $V=3$, $h=[1;\,2]$, ba logit đều bằng 0 và token đúng là ID 1. Ba xác suất đều là $1/3$, nên gradient của ba hàng lần lượt là:
 
@@ -82,11 +84,19 @@ Thử với $V=3$, $h=[1;\,2]$, ba logit đều bằng 0 và token đúng là ID
 
 Cộng ba hàng lại được 0, vì tổng của $p_j-\mathbf 1[j=k]$ luôn bằng 0. Còn trọng số cuối cùng đổi bao nhiêu thì tùy optimizer.
 
+:::slow Token chẳng liên quan gì, sao cũng bị sửa?
+Hình dung xác suất là một chiếc bánh chia cho cả từ điển. Trong ví dụ trên, ba token mỗi bên giữ $1/3$ chiếc. Loss muốn phần của ID 1 to lên, mà chiếc bánh không to thêm, nên phần ấy phải lấy từ ID 0 và ID 2. Hai token này chẳng làm gì sai, chúng chỉ đang giữ một phần bánh. Ai giữ nhiều thì bị lấy nhiều: đó là lý do hệ số của token sai đúng bằng $p_j$.
+:::
+
 Một ghi chú về kích thước trước khi viết mã: nếu trạng thái ẩn xếp theo hàng trong ma trận $H$, công thức thành $HU^\top+b$. TF1 viết ma trận này theo dạng $D\times V$, tức là chuyển vị của $U$ ở đây.
+
+:::far Đổi nhãn là đổi từ SFT sang distillation
+Trong hệ số $p_j-\mathbf 1[j=k]$, nhãn dồn hết vào một token. Đó đúng là gradient của SFT mà SF1 sẽ suy ra. Ở KD1, nhãn là cả phân phối của teacher, và hệ số thành xác suất của student trừ xác suất của teacher. Khi ấy một token không được chọn vẫn có thể được kéo lại gần $h$, nếu teacher cho nó xác suất cao hơn student đang cho. Công thức chỉ thay đúng một số hạng.
+:::
 
 ## EM1.4 | Dùng chung một bảng: hai đường gradient cộng lại
 
-Nhiều mô hình cho $U$ và $E$ là cùng một bảng (weight tying); [TF1](lesson:tf-architectures) sẽ nhắc lại cách làm này. Lúc này một hàng nhận gradient từ cả hai đường: đường tra bảng nếu token có trong đầu vào, và đường đầu ra với mọi token. Đó là câu trả lời cho câu hỏi mở bài. **Token vắng mặt trong batch vẫn có thể bị cập nhật**, vì softmax đã chấm nó.
+Bảng vào chỉ sửa vài hàng, bảng ra sửa mọi hàng. Nhiều mô hình lại cho $U$ và $E$ là cùng một bảng (weight tying); [TF1](lesson:tf-architectures) sẽ nhắc lại cách làm này. Lúc này một hàng nhận gradient từ cả hai đường: đường tra bảng nếu token có trong đầu vào, và đường đầu ra với mọi token. Đó là câu trả lời cho câu hỏi mở bài. **Token vắng mặt trong batch vẫn có thể bị cập nhật**, vì softmax đã chấm nó.
 
 "Dùng chung" phải hiểu theo nghĩa đen là một tham số duy nhất. Hai bảng riêng tình cờ có số giống nhau thì chưa phải. Khi lưu, nạp hay sửa kiến trúc, hãy kiểm tra liên kết này còn không.
 
@@ -106,13 +116,13 @@ Lấy ba token có logit đều bằng 0, mỗi token được xác suất $1/3$
 
 Chưa ai dùng token mới lần nào mà mô hình đã hành xử khác, vì mẫu số của softmax có thêm một số hạng. Vậy nên khi mở rộng từ điển, hãy quyết định cùng lúc: khởi tạo hàng mới ra sao, hai bảng có dùng chung không, bias bao nhiêu, và những phần nào được huấn luyện tiếp.
 
-Phần lưu trữ cũng dễ vấp. Kích thước của mô hình và tokenizer phải khớp. Nếu bạn dùng adapter, có thể file adapter không chứa bảng embedding mới. Nạp không báo lỗi chưa có nghĩa là hàng nào vào đúng chỗ hàng nấy. Hàm đổi kích thước trong thư viện cũng tự chọn cách khởi tạo, và cách ấy có thể khác giữa các phiên bản. [SF4](lesson:sft-adapters) nói thêm về việc ghi lại nguồn gốc checkpoint.
+Phần lưu trữ cũng dễ vấp. Kích thước của mô hình và tokenizer phải khớp. Nếu bạn dùng adapter, tức phần trọng số nhỏ gắn thêm khi tinh chỉnh, có thể file adapter không chứa bảng embedding mới. Nạp không báo lỗi chưa có nghĩa là hàng nào vào đúng chỗ hàng nấy. Hàm đổi kích thước trong thư viện cũng tự chọn cách khởi tạo, và cách ấy có thể khác giữa các phiên bản. [SF4](lesson:sft-adapters) nói thêm về việc ghi lại nguồn gốc checkpoint.
 
 ## EM1.7 | Bảng này tốn bao nhiêu?
 
 Một bảng có $V\times D$ tham số, và nếu lớp đầu ra tách riêng thì tính hai lần. Tra bảng thì rẻ: mỗi token chỉ lấy một hàng dài $D$. Lớp đầu ra mới đắt, vì tại mỗi vị trí được chấm nó phải nhân với cả $V$ hàng. Bởi vậy khi tăng từ điển để chuỗi ngắn lại, đừng chỉ nhìn phép tra bảng rồi kết luận mô hình sẽ nhanh hơn.
 
-Khởi tạo cũng cần để ý. Lúc chưa học gì, ta mong mô hình đoán đều, tức loss khoảng $\ln V$. Cách khởi tạo mặc định của một lớp embedding đứng riêng có thể cho số khá lớn. Nếu bảng ấy dùng chung với lớp đầu ra, logit ban đầu lớn theo và loss lệch xa mốc này. TF1 và N5 có ví dụ cụ thể. Và nếu mô hình đã huấn luyện rồi, tạo lại bảng là mất những gì nó đã học, dù kích thước vẫn y nguyên.
+Khởi tạo cũng cần để ý. Lúc chưa học gì, ta mong mô hình đoán đều, mỗi token được $1/V$, tức loss khoảng $-\ln(1/V)=\ln V$. Cách khởi tạo mặc định của một lớp embedding đứng riêng có thể cho số khá lớn. Nếu bảng ấy dùng chung với lớp đầu ra, logit ban đầu lớn theo và loss lệch xa mốc này. TF1 và N5 có ví dụ cụ thể. Và nếu mô hình đã huấn luyện rồi, tạo lại bảng là mất những gì nó đã học, dù kích thước vẫn y nguyên.
 
 ## EM1.8 | Lần theo gradient trong lab
 
@@ -137,7 +147,7 @@ Làm xong, hãy thử vẽ sơ đồ cho một mô hình bạn đang dùng: mỗ
 % khối giữ nguyên, không sửa
 [[/]]
 
-Quy tắc "dùng nhiều lần thì cộng gradient" đúng cho mọi tham số dùng chung, và [BP2](lesson:bp-tensor) sẽ suy ra nó ở dạng tổng quát. Còn chuyện gradient bằng 0, không có gradient và optimizer bỏ qua tham số khác nhau thế nào, bạn xem ở [OP2](lesson:opt-adaptive) và [BP3](lesson:bp-autograd).
+Quy tắc "dùng nhiều lần thì cộng gradient" đúng cho mọi tham số dùng chung, và [BP2](lesson:bp-tensor) đã suy ra nó ở dạng tổng quát. Còn chuyện gradient bằng 0, không có gradient và optimizer bỏ qua tham số khác nhau thế nào, bạn xem lại ở [OP2](lesson:opt-adaptive) và [BP3](lesson:bp-autograd).
 
 [[33 quiz]]
 .qs

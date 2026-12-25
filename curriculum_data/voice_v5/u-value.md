@@ -13,17 +13,19 @@ GRPO và các phương pháp "không critic" gần như đã thay PPO trong RL c
 @body
 
 [[0 meaning]]
-.why Bài R2 dạy value function, rồi Chương 2 cho thấy GRPO bỏ critic đi. Vậy **bỏ critic là quyết định đúng, hay chỉ là thói quen?** Bạn sẽ có ba công cụ để tự trả lời cho hệ thống của mình: explained variance, cách hiệu chỉnh $\lambda$ theo độ dài câu, và sai số của baseline nhóm. Đây cũng là nền cho hai bài sau, PVF và TETHER.
+.why Bài R2 dạy value function, rồi Chương 2 cho thấy GRPO bỏ critic đi. Vậy **bỏ critic là quyết định đúng, hay chỉ là thói quen?** Bạn sẽ có ba công cụ để tự trả lời cho hệ thống của mình: explained variance (critic đoán được bao nhiêu phần dao động của điểm), cách hiệu chỉnh $\lambda$ theo độ dài câu, và sai số của baseline nhóm. Đây cũng là nền cho hai bài sau, PVF và TETHER.
 .learn
 - Viết được dạng chung của policy gradient cho LLM, và chỉ ra chỗ duy nhất mà value function can thiệp vào.
 - Suy ra hệ số $K/(K-1)$ giữa RLOO và cách trừ trung bình cả nhóm ($K$ là số câu mỗi nhóm), rồi nói được vì sao hai pipeline trọn vẹn vẫn chưa tương đương.
 - Tính $\lambda$ phù hợp cho câu dài, và hiểu vì sao thử vài giá trị $\lambda$ thô dễ bỏ lỡ vùng quan trọng.
 - Dùng explained variance để đánh giá critic, và biết cái trần của nó khi phần thưởng chỉ là 0 hoặc 1.
-.pre R2 (Bellman, GAE), R3 (policy gradient), Chương 2 (GRPO), F3 (baseline), F1.7 (sai số chuẩn).
-.next U9 (critic đặc quyền), U10 (TETHER), A4 (credit assignment), U6 (ScaleRL), FW3 (lab GRPO).
+.pre R2 và R10 về value function và GAE, R3 về policy gradient, F3 về baseline, VR4 về RLOO và GRPO tính trên cùng một batch, F1.7 về sai số chuẩn.
+.next U9 cho critic xem đáp án, U10 trộn critic với trung bình nhóm, A4 so các cách chia công theo câu, theo token và theo bước.
 [[/]]
 
 ## U8.1 | Hai cách chấm điểm, mỗi cách một cái giá
+
+Từ U1 tới U7, mọi token trong một câu luôn nhận chung một điểm. Bài này mở lại đúng chỗ ấy.
 
 Mọi thuật toán RL cho LLM đều lặp lại một vòng: sinh một hoặc nhiều câu trả lời cho mỗi prompt, gán cho **mỗi token** một advantage cho biết nên tăng hay giảm xác suất của nó, rồi cập nhật. Các thuật toán khác nhau chủ yếu ở **cách ước lượng advantage** và cách giữ cho bước cập nhật ổn định. Riêng chuyện ước lượng advantage, có hai họ lớn.
 
@@ -33,7 +35,7 @@ Mọi thuật toán RL cho LLM đều lặp lại một vòng: sinh một hoặc
 - Họ dùng value function (PPO, VAPO) :: Một critic đoán phần thưởng kỳ vọng tại từng đoạn đầu của câu, nên mỗi token có advantage riêng, và dùng được cả khi $K=1$. Đổi lại, bạn phải huấn luyện thêm một mô hình cỡ policy, và một critic khớp kém có thể làm huấn luyện TỆ hơn.
 [[/]]
 
-Bài báo Le Critique nêu thêm một lý do ít người nhắc: **rollout chậm (straggler)**. Khi mỗi prompt cần đủ $K$ câu, cả nhóm phải chờ câu viết lâu nhất, như một lớp chỉ được về khi bạn cuối cùng nộp bài. Trong RL bất đồng bộ, lúc chờ thì policy vẫn tiếp tục đổi, nên dữ liệu cũ đi, tức là off-policy hơn (Bài U3). Critic cho phép $K$ nhỏ, thậm chí bằng 1. Nó vừa cho tín hiệu theo từng token vừa giảm chuyện chờ đợi, với điều kiện là được huấn luyện đủ tốt.
+Bài báo Le Critique nêu thêm một lý do ít người nhắc: **rollout chậm (straggler)**. Khi mỗi prompt cần đủ $K$ câu, cả nhóm phải chờ câu viết lâu nhất, như một lớp chỉ được về khi bạn cuối cùng nộp bài. Trong RL bất đồng bộ, lúc chờ thì policy vẫn tiếp tục đổi, nên dữ liệu cũ đi, tức là off-policy hơn (Bài U3). Critic cho phép $K$ nhỏ, thậm chí bằng 1, nên vừa cho tín hiệu theo từng token vừa giảm chuyện chờ đợi, với điều kiện là nó được huấn luyện đủ tốt.
 
 [[5 anim]]
 % scene=gae id=anim-u-value-1
@@ -63,7 +65,7 @@ Tên gọi nhiều dễ làm ta tưởng đây là những thuật toán xa lạ
 
 ## U8.3 | Trừ trung bình cả nhóm hay trừ trung bình các bạn còn lại?
 
-Trong họ so theo nhóm, có một chi tiết nhỏ hay gây tranh cãi. Khi chấm câu thứ $i$, ta so nó với trung bình của cả nhóm, trong đó có chính nó, hay chỉ với $K-1$ câu còn lại? Cách thứ hai gọi là leave-one-out, viết tắt là LOO, và là cách của RLOO. Để so cho gọn, xét phần thưởng ở cuối câu, $K\ge2$ câu sinh độc lập cho cùng một đề, và chưa chia cho độ lệch chuẩn. Phép cắt, KL và mặt nạ cũng tạm để ngoài.
+Trong họ so theo nhóm, có một chi tiết nhỏ hay gây tranh cãi. Khi chấm câu thứ $i$, ta so nó với trung bình của cả nhóm, trong đó có chính nó, hay chỉ với $K-1$ câu còn lại? Cách thứ hai gọi là leave-one-out, viết tắt là LOO, và là cách của RLOO. Bạn đã gặp cả hai ở [VR4](lesson:vr-estimators); ở đây ta cần hệ số nối chúng, vì U10 sẽ dùng lại. Để so cho gọn, xét phần thưởng ở cuối câu, $K\ge2$ câu sinh độc lập cho cùng một đề, và chưa chia cho độ lệch chuẩn. Phép cắt, KL và mặt nạ cũng tạm để ngoài.
 
 [[11 mathdeep]]
 % công thức (giữ nguyên): b_i^{\text{LOO}}=\dfrac{1}{K-1}\sum_{j\ne i}R_j,\qquad A_i^{\text{center}}=R_i-\bar{R}=\dfrac{K-1}{K}\,\big(R_i-b_i^{\text{LOO}}\big)=\dfrac{K-1}{K}\,A_i^{\text{LOO}}
@@ -77,11 +79,15 @@ Trong họ so theo nhóm, có một chi tiết nhỏ hay gây tranh cãi. Khi ch
 .origin Phương trình (6) trong Le Critique. Bước chia cho độ lệch chuẩn (Bài U1.3) là chuyện riêng và có thể gây thiên lệch khác.
 [[/]]
 
-Có người sẽ hỏi: vậy cứ tăng $K$ cho mốc so sánh chính xác, khỏi cần critic? Ta tính thử. Phần thưởng 0/1 với xác suất đúng $p$ thì baseline LOO có phương sai $p(1-p)/(K-1)$. Trường hợp xấu nhất là $p=0{,}5$. Tăng $K$ từ 8 lên 16, sai số chuẩn chỉ giảm từ $0{,}19$ xuống $0{,}13$, trong khi với cùng cỡ batch, số prompt khác nhau giảm một nửa. Tăng $K$ còn có lợi theo một đường khác, là trung bình được nhiều câu hơn cho cùng một prompt. Nhưng lợi ích ấy phương pháp dùng critic cũng nhận được khi sinh theo nhóm, nên nó không phải điểm cộng riêng của baseline trung bình.
+Có người sẽ hỏi: vậy cứ tăng $K$ cho mốc so sánh chính xác, khỏi cần critic? Ta tính thử. Một phần thưởng 0/1 với xác suất đúng $p$ có phương sai $p(1-p)$. Baseline LOO là trung bình của $K-1$ phần thưởng như vậy, nên phương sai của nó là $p(1-p)/(K-1)$. Trường hợp xấu nhất là $p=0{,}5$. Tăng $K$ từ 8 lên 16, sai số chuẩn chỉ giảm từ $0{,}19$ xuống $0{,}13$, vì theo F1.1, phải có gấp bốn lần số mẫu thì sai số mới giảm một nửa. Cái giá là với cùng cỡ batch, số prompt khác nhau giảm một nửa.
+
+Tăng $K$ còn có lợi theo một đường khác, là trung bình được nhiều câu hơn cho cùng một prompt. Nhưng lợi ích ấy phương pháp dùng critic cũng nhận được khi sinh theo nhóm, nên nó không phải điểm cộng riêng của baseline trung bình.
 
 ## U8.4 | $\lambda$ phải đi cùng độ dài câu
 
-Giờ sang họ còn lại. Value function đoán phần thưởng kỳ vọng khi mới viết tới một chỗ nào đó: $V^\pi(h_{i,t})=\mathbb{E}[R_i\mid h_{i,t}]$. Ở ngay sau prompt, $V^\pi(x_i)$ đúng bằng kỳ vọng của baseline LOO. Đi sâu vào câu, nó cho thấy hy vọng tăng hay giảm sau mỗi token: viết được một bước đúng thì tăng, đi nhầm hướng thì giảm. Đó chính là tín hiệu theo từng token mà ta đang thiếu. Bài R2.7 đã giới thiệu GAE, cách ghép các tín hiệu ấy lại. Ở đây ta đặt nó vào trường hợp phần thưởng chỉ có ở cuối câu và $\gamma=1$.
+Giờ sang họ còn lại. Value function đoán phần thưởng kỳ vọng khi mới viết tới một chỗ nào đó: $V^\pi(h_{i,t})=\mathbb{E}[R_i\mid h_{i,t}]$. Ở ngay sau prompt, $V^\pi(x_i)$ đúng bằng kỳ vọng của baseline LOO. Đi sâu vào câu, nó cho thấy hy vọng tăng hay giảm sau mỗi token: viết được một bước đúng thì tăng, đi nhầm hướng thì giảm. Đó chính là tín hiệu theo từng token mà ta đang thiếu.
+
+[R10](lesson:rl-actor-critic) ghép các tín hiệu ấy bằng GAE: mỗi token nhận bất ngờ của chính nó, cộng các bất ngờ phía sau, càng xa càng nhẹ, mỗi bước nhân thêm $\gamma\lambda$. Ở đây ta đặt nó vào trường hợp phần thưởng chỉ có ở cuối câu và $\gamma=1$. Lúc mới bắt đầu, critic chưa biết gì và luôn đoán 0. Khi ấy mọi bất ngờ đều bằng 0, trừ bất ngờ ở bước cuối bằng $R$. Token $t$ cách bước cuối $T-t$ bước, nên chỉ nhận được $\lambda^{T-t}R$:
 
 [[15 mathdeep]]
 % công thức (giữ nguyên): \delta_{t}=r_{t}+V(h_{t+1})-V(h_{t}),\qquad \hat{A}_t^{\lambda}=\sum_{l\ge0}\lambda^{l}\,\delta_{t+l}\;\xrightarrow{\;V\equiv0\;}\;\lambda^{\,T-t}R
@@ -91,7 +97,7 @@ Giờ sang họ còn lại. Value function đoán phần thưởng kỳ vọng k
 - \lambda^{l} :: Đi xa thêm một bước thì nhân thêm một lần $\lambda$, nên bất ngờ ở xa nhẹ dần theo cấp số nhân.
 - \lambda^{T-t}R :: Khi critic chưa biết gì ($V\equiv0$), chỉ còn phần thưởng $R$ ở bước $T$, và tín hiệu tới token $t$ bị nhân với $\lambda^{T-t}$.
 .whole Với $\lambda=1$ ta có Monte Carlo, không thiên lệch. Với $\lambda\lt 1$ ta dựa vào critic nhiều hơn và nhận thêm thiên lệch khi critic sai. Trên câu dài, $\lambda$ nhỏ hơn 1 có thể nuốt gần hết tín hiệu của phần thưởng cuối.
-.intuition Lấy $\lambda=0{,}95$ và câu dài 8.192 token: $0{,}95^{8192}\approx10^{-183}$. Các token đầu câu gần như không biết cuối câu được thưởng hay phạt. Bài báo làm ngược lại: chọn trước phần tín hiệu muốn giữ ở token đầu, khoảng $40\%$, rồi suy ra $\lambda=0{,}4^{1/8192}\approx0{,}999888$.
+.intuition Lấy $\lambda=0{,}95$ và câu dài 8.192 token: $0{,}95^{8192}\approx10^{-183}$. Các token đầu câu gần như không biết cuối câu được thưởng hay phạt. Có thể nhẩm bằng $1/(1-\lambda)$, cỡ tầm nhìn của GAE: $\lambda=0{,}95$ chỉ nhìn xa chừng $20$ token. Bài báo làm ngược lại: chọn trước phần tín hiệu muốn giữ ở token đầu, khoảng $40\%$, rồi suy ra $\lambda=0{,}4^{1/8192}\approx0{,}999888$.
 .origin Schulman và cộng sự (2016). Mục 7.2 của Le Critique cho thấy trên Reasoning Gym với $K=1$, $\lambda_{\text{GAE}}=0{,}999888$ cải thiện rõ cả critic thường lẫn critic đặc quyền so với $\lambda=1$, dù hai giá trị chỉ cách nhau khoảng $0{,}0001$. Tác giả nhận xét rằng thử $\lambda$ theo bước thô rất dễ bỏ lỡ vùng hẹp này; DeepSeek-R1 chẳng hạn chỉ so $0{,}95$ với $1{,}0$ cho câu dài.
 [[/]]
 
@@ -101,7 +107,15 @@ Nhiều bài kết luận "$\lambda=1$ tốt hơn $\lambda$ nhỏ", hoặc ngư�
 
 ## U8.5 | Baseline được phép biết những gì?
 
-Một critic càng biết nhiều thì đoán càng giỏi. Vậy có thể cho nó xem luôn đáp án, hay luôn điểm của câu đang chấm không? Ranh giới nằm ở một điều kiện. Gọi $z_{i,t}$ là thông tin phụ đưa thêm cho baseline $b(h_{i,t},z_{i,t})$. Gradient vẫn đúng về kỳ vọng nếu, khi đã biết đoạn đã viết, thông tin phụ độc lập với token sắp viết: $z_{i,t}\perp\!\!\!\perp y_{i,t}\mid h_{i,t}$. Khi đó baseline không thể thiên vị token nào, nên phần nó thêm vào triệt tiêu khi lấy trung bình. Đây là điều kiện đủ, không phải điều kiện cần. Từ đó có danh sách những thứ không được đưa vào: token ở phía sau, phần thưởng thật của chính câu $i$, và phản hồi đến muộn của môi trường hay verifier do câu ấy gây ra. Tất cả đều có thể mang dấu vết của $y_{i,t}$. Điều kiện này là trục chính của bài U9 về critic đặc quyền, và giải thích vì sao TETHER ở bài U10 phải dùng LOO thay cho trung bình cả nhóm.
+Một critic càng biết nhiều thì đoán càng giỏi. Vậy có thể cho nó xem luôn đáp án, hay luôn điểm của câu đang chấm không?
+
+Ranh giới nằm ở một điều kiện. Gọi $z_{i,t}$ là thông tin phụ đưa thêm cho baseline $b(h_{i,t},z_{i,t})$. Gradient vẫn đúng về kỳ vọng nếu, khi đã biết đoạn đã viết, thông tin phụ độc lập với token sắp viết: $z_{i,t}\perp\!\!\!\perp y_{i,t}\mid h_{i,t}$. Nói bằng lời: nhìn $z$ không giúp bạn đoán token sắp viết giỏi hơn chút nào. Khi đó baseline không thể thiên vị token nào, nên phần nó thêm vào triệt tiêu khi lấy trung bình. Đây là điều kiện đủ, không phải điều kiện cần.
+
+:::slow Biết điểm của chính câu này thì hỏng ở đâu?
+Mô hình chọn A (đúng, điểm 1) hoặc B (sai, điểm 0), mỗi bên một nửa. Hướng đẩy logit của A là $+0{,}5$ khi chọn A và $-0{,}5$ khi chọn B. Trừ mốc $0{,}5$: hai trường hợp góp $0{,}5\times0{,}5$ và $(-0{,}5)\times(-0{,}5)$, trung bình là $0{,}25$, A được đẩy lên. Giờ lấy chính điểm của câu làm mốc: $1-1=0$ và $0-0=0$. Critic đoán hoàn hảo, còn mô hình không học được gì.
+:::
+
+Từ đó có danh sách những thứ không được đưa vào: token ở phía sau, phần thưởng thật của chính câu $i$, và phản hồi đến muộn của môi trường hay verifier do câu ấy gây ra. Tất cả đều có thể mang dấu vết của $y_{i,t}$. Còn đáp án chuẩn của đề thì có sẵn từ trước khi mô hình viết chữ nào. U9 về critic đặc quyền xây trên nhận xét này, và U10 cũng vì điều kiện trên mà phải dùng LOO thay cho trung bình cả nhóm.
 
 [[19 anim]]
 % scene=groupadv id=anim-u-value-2
@@ -124,9 +138,15 @@ Critic là một mô hình dự đoán, nên câu hỏi tự nhiên là nó đo�
 .origin Mục 4.3 của Le Critique. Các phương pháp chọn critic thích ứng như EVPO (Pan và cộng sự, 2026) cũng dùng ý này.
 [[/]]
 
+:::far Cái trần này là phép tách nhiễu ở F1.10
+[F1.10](lesson:g1-prob) tách phương sai của một kết quả 0/1 thành phần *giữa* các đề và phần *trong* mỗi đề. Critic chỉ nhìn prompt thì giỏi mấy cũng chỉ đoán được phần giữa các đề. Vậy trần của $\mathrm{EV}$ chính là tỉ lệ phần giữa trên tổng: với $\text{Beta}(2,2)$, phần giữa là $0{,}05$, tổng là $0{,}25$, ra $0{,}2$. Khi đọc thêm phần câu đã viết, critic biết nhiều hơn và trần được nâng lên. Đó cũng là lý do nên vẽ $\mathrm{EV}$ theo vị trí trong câu.
+:::
+
 ## U8.7 | Dạy critic bằng loss nào?
 
-Phản xạ quen thuộc là dùng MSE: critic đoán một số, ta phạt bình phương sai lệch. Nhưng cả bốn môi trường trong bài báo đều có phần thưởng 0 hoặc 1, nên tác giả coi đây là bài toán phân loại và dùng **binary cross-entropy** (Phụ lục B.4). Critic trả ra một xác suất $p\in[0,1]$, tức khả năng câu này sẽ đúng, chứ không cần trả ra đúng 0 hay 1. Gradient theo logit có dạng rất gọn là $p-R$: đoán cao hơn thực tế thì kéo xuống, thấp hơn thì kéo lên. Bạn đã gặp nó ở hồi quy logistic (Bài N1.4) và ở gradient softmax với cross-entropy của LLM; bài tập dưới đây kiểm chứng bằng số. Lợi ích so với MSE thì tác giả nói khá dè dặt: có cải thiện nhỏ trong các thí nghiệm sớm, và cần thêm thí nghiệm có hệ thống. Họ dẫn công trình "Stop Regressing" (Farebrother và cộng sự, 2024), cho thấy trong deep RL, huấn luyện value theo kiểu phân loại thường ổn định hơn hồi quy.
+Phản xạ quen thuộc là dùng MSE: critic đoán một số, ta phạt bình phương sai lệch. Nhưng cả bốn môi trường trong bài báo đều có phần thưởng 0 hoặc 1, nên tác giả coi đây là bài toán phân loại và dùng **binary cross-entropy** (Phụ lục B.4). Critic trả ra một xác suất $p\in[0,1]$, tức khả năng câu này sẽ đúng, chứ không cần trả ra đúng 0 hay 1. Gradient theo logit có dạng rất gọn là $p-R$: đoán cao hơn thực tế thì kéo xuống, thấp hơn thì kéo lên. Đây vẫn là "xác suất trừ nhãn" bạn đã gặp ở hồi quy logistic (Bài N1.4) và ở gradient softmax với cross-entropy của LLM, chỉ khác nhãn bây giờ là câu này đúng hay sai. Bài tập dưới đây kiểm chứng bằng số.
+
+Lợi ích so với MSE thì tác giả nói khá dè dặt: có cải thiện nhỏ trong các thí nghiệm sớm, và cần thêm thí nghiệm có hệ thống. Họ dẫn công trình "Stop Regressing" (Farebrother và cộng sự, 2024), cho thấy trong deep RL, huấn luyện value theo kiểu phân loại thường ổn định hơn hồi quy.
 
 ## U8.8 | Đừng để cả hệ thống đứng chờ critic
 
@@ -181,9 +201,13 @@ Nếu muốn chạy lại, đây là các giá trị bài báo dùng: learning r
 
 ## U8.9 | Vậy hệ thống của bạn có cần critic không?
 
-Hãy bắt đầu bằng hóa đơn. Đếm số mô hình thì chưa đủ; cần tách riêng chi phí huấn luyện critic, chi phí chạy critic để chấm, và chi phí sinh thêm câu cho đủ nhóm. Critic đáng tiền khi câu trả lời dài và bạn cần biết đoạn nào đáng công, đoạn nào đáng trách, hoặc khi nó thật sự làm gradient bớt nhiễu. Cũng cần nói rõ critic đang giữ vai nào. Nếu chỉ làm baseline và thỏa điều kiện ở U8.5, nó đoán sai cũng không làm lệch hướng. Nếu nó tham gia vào đích học, như khi $\lambda\lt 1$, thì đoán sai là đưa thiên lệch vào thẳng gradient.
+Hãy bắt đầu bằng hóa đơn. Đếm số mô hình thì chưa đủ; cần tách riêng chi phí huấn luyện critic, chi phí chạy critic để chấm, và chi phí sinh thêm câu cho đủ nhóm. Critic đáng tiền khi câu trả lời dài và bạn cần biết đoạn nào đáng công, đoạn nào đáng trách, hoặc khi nó thật sự làm gradient bớt nhiễu.
 
-Sau đó mới tới thí nghiệm. Cho hai phương án cùng ngân sách token, chạy đủ nhiều lần trong khả năng của bạn, rồi so ba thứ: tín hiệu gradient, độ khớp của critic, và điểm trên tập giữ riêng. Trước khi thuê GPU, hãy thử trên một buffer bé có vài câu: một câu có phần thưởng ở cuối, một câu hết giờ giữa chừng, một câu có đoạn do môi trường trả về. Buffer này bắt được lỗi mặt nạ rất nhanh. Nó không cho biết critic có thắng trên mô hình lớn hay không, chỉ cho biết mã của bạn đang tính đúng thứ bạn nghĩ.
+Cũng cần nói rõ critic đang giữ vai nào. Nếu chỉ làm baseline và thỏa điều kiện ở U8.5, nó đoán sai cũng không làm lệch hướng. Nếu nó tham gia vào đích học, như khi $\lambda\lt 1$, thì đoán sai là đưa thiên lệch vào thẳng gradient; [R10.7](lesson:rl-actor-critic) có ví dụ hai hành động tốt ngang nhau mà critic bịa ra kẻ thắng.
+
+Sau đó mới tới thí nghiệm. Cho hai phương án cùng ngân sách token, chạy đủ nhiều lần trong khả năng của bạn, rồi so ba thứ: tín hiệu gradient, độ khớp của critic, và điểm trên tập giữ riêng.
+
+Trước khi thuê GPU, hãy thử trên một buffer bé có vài câu: một câu có phần thưởng ở cuối, một câu hết giờ giữa chừng, một câu có đoạn do môi trường trả về. Buffer này bắt được lỗi mặt nạ rất nhanh. Nó không cho biết critic có thắng trên mô hình lớn hay không, chỉ cho biết mã của bạn đang tính đúng thứ bạn nghĩ.
 
 Khi so với kết quả của người khác, nhớ rằng hệ số $(K-1)/K$ chỉ nói về phần thưởng chưa chia cho độ lệch chuẩn của nhóm, như [VR4](lesson:vr-estimators) đã tính. Hai pipeline PPO và GRPO còn có thể khác nhau ở cách lấy mẫu, KL, phép cắt, mặt nạ và cách gộp loss. Nếu chưa kiểm tra hết các khoản đó, đừng vội kết luận critic là lý do một bên thắng.
 

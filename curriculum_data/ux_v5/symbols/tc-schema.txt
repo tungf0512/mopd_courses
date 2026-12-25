@@ -1,0 +1,6 @@
+$\pi(t)$ :: Xác suất mô hình gốc dành cho token $t$ ở bước đang xét, trước khi che :: TC1.5
+$Z$ :: Tổng xác suất của các token còn được phép; $Z$ nhỏ là mô hình đang muốn viết thứ khác :: TC1.5
+$q(t)$ :: Xác suất sau khi che và chia lại, bằng $\pi(t)/Z$ với token được phép, bằng 0 với token bị che :: TC1.5
+$f(t)$ :: Xác suất mô hình tự viết nốt cho hợp lệ sau khi đã chọn $t$; che từng bước bỏ qua số này :: TC1.5
+$-\ln Z$ :: Độ lệch do che ở một bước, tính bằng nat; bằng 0 khi không token nào bị che :: TC1.6
+$\mathrm{KL}(q\,\|\,\pi)$ :: KL từ phân phối sau che tới phân phối gốc, đúng bằng $-\ln Z$ :: TC1.6

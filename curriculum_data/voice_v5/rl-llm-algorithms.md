@@ -19,15 +19,15 @@ REINFORCE, GRPO, DAPO, DPPO... mười cái tên, cứ như mười ý tưởng 
 - Tính trọng số của năm thuật toán trên cùng một nhóm tám câu.
 - Đoán được token nào bị PPO, DAPO, CISPO hay DPPO chặn lại, và vì sao.
 - Nghi ngờ đúng chỗ khi một bài báo khoe điểm cao hơn.
-.pre R3 và R4. Bài giới thiệu nhanh các thuật toán; PG3, bài 2 và U1, U2 sẽ mổ từng cái.
-.next R28 về MaxRL; R29 về thực hành trên máy cá nhân.
+.pre R3 về REINFORCE và hệ số nhân với từng token; R4 về baseline, tỉ số xác suất và phép cắt của PPO.
+.next R28 giải thích MaxRL từ đâu ra; bài 2 và PG3 mổ xẻ GRPO; U1 và U2 mổ xẻ Dr. GRPO, GSPO, CISPO.
 [[/]]
 
 ## R27.1 | Mười cái tên, một công thức
 
 REINFORCE, RLOO, PPO, GRPO, Dr. GRPO, DAPO, CISPO, GSPO, DPPO, MaxRL. Đọc mười bài báo riêng lẻ, bạn thấy mười thuật toán. Đặt chúng cạnh nhau, bạn thấy cùng một công thức với vài núm vặn. Bài tổng hợp [State of RL for reasoning LLMs](https://aweers.de/blog/2026/rl-for-llms/) của Alexander Weers sắp xếp chúng theo đúng cách đó. Ta sẽ dựng lại bản đồ ấy, rồi cho cùng một nhóm câu trả lời chạy qua từng thuật toán.
 
-Phần chung là ý tưởng của REINFORCE: câu trả lời nào tốt thì tăng xác suất các token của nó. Mọi thứ còn lại là chuyện *tăng bao nhiêu* và *tăng ở đâu*.
+Phần chung là ý tưởng của REINFORCE ở [R3](lesson:rl-pg): câu trả lời nào tốt thì tăng xác suất các token của nó. Hướng tăng của mỗi token là $\nabla\log\pi_\theta$, và thuật toán nào cũng dùng đúng hướng ấy. Chúng chỉ khác nhau ở con số nhân vào trước. Tách con số đó thành từng phần, ta có:
 
 [[3 formula]]
 % công thức (giữ nguyên): \nabla J\approx \frac{1}{Z}\sum_{i,t}\underbrace{M_{i,t}}_{\text{cho qua?}}\;\underbrace{w_{i,t}}_{\text{hiệu chỉnh}}\;\underbrace{\hat A_i}_{\text{tốt hơn gì?}}\;\nabla\log\pi_\theta(y_{i,t}\mid\cdot)
@@ -45,7 +45,7 @@ Bốn ký hiệu ứng với bốn câu hỏi. $\hat A_i$: câu này tốt hơn 
 
 Lấy một đề, sinh tám câu trả lời, câu đúng được 1 điểm, câu sai được 0. Mỗi thuật toán chọn một mốc rồi trừ đi, có khi còn chia thêm. Kết quả là câu đúng được đẩy lên bao nhiêu, câu sai bị kéo xuống bao nhiêu.
 
-Xét đề khó, chỉ 1 trong 8 câu đúng:
+Xét đề khó, chỉ 1 trong 8 câu đúng. Trung bình nhóm là $1/8=0{,}125$, độ lệch chuẩn là $\sqrt{0{,}125\times0{,}875}\approx0{,}331$. Mỗi dòng dưới đây ghi trọng số của câu đúng, rồi của một câu sai:
 
 - REINFORCE không dùng mốc: $+1$ và $0$.
 - RLOO so mỗi câu với trung bình bảy câu còn lại: $+1{,}00$ và $-0{,}14$.
@@ -53,29 +53,33 @@ Xét đề khó, chỉ 1 trong 8 câu đúng:
 - GRPO trừ trung bình rồi chia cho độ lệch chuẩn: $+2{,}65$ và $-0{,}38$.
 - MaxRL trừ trung bình rồi chia cho tỉ lệ đúng: $+7$ và $-1$.
 
-Giờ sang đề dễ, 7 trong 8 câu đúng. GRPO cho $+0{,}38$ và $\mathbf{-2{,}65}$: nó dồn sức phạt câu sai duy nhất. MaxRL cho $+0{,}14$ và $-1$. Dr. GRPO cho $+0{,}13$ và $-0{,}88$.
+Để ý hai dòng RLOO và Dr. GRPO: dòng trên bằng dòng dưới nhân $8/7$, cho cả câu đúng lẫn câu sai. Khi cỡ nhóm cố định, hai thuật toán này chỉ khác nhau một hệ số chung.
 
-Giờ cộng độ lớn của lực đẩy trên cả nhóm. GRPO cho $5{,}29$ ở cả hai đề, nghĩa là đề gần xong được quan tâm y như đề rất khó. Dr. GRPO cũng cân hai phía, $1{,}75$ và $1{,}75$, nhưng dành nhiều sức nhất cho đề ở giữa ($4{,}00$ khi 4 câu đúng). MaxRL cho $14{,}0$ với đề khó và chỉ $2{,}0$ với đề dễ.
+Giờ sang đề dễ, 7 trong 8 câu đúng. GRPO cho $+0{,}38$ và $-2{,}65$: nó dồn sức phạt câu sai duy nhất. MaxRL cho $+0{,}14$ và $-1$. Dr. GRPO cho $+0{,}13$ và $-0{,}88$.
 
-Người ta thường giới thiệu mốc như một mẹo giảm nhiễu. Bảng số này cho thấy nó còn quyết định **đề nào được học nhiều nhất**. [U1](lesson:u-drgrpo) và [PG3](lesson:pg-group-statistics) đi sâu vào từng phép chia.
+Muốn biết mỗi đề được dành bao nhiêu sức, ta cộng độ lớn của tám trọng số. Với GRPO, đề có 1, 4, 7 câu đúng nhận $5{,}29$, $8{,}00$, $5{,}29$. Đề gần xong được quan tâm y như đề rất khó. Dr. GRPO cũng cân hai phía, nhưng nghiêng về đề ở giữa rõ hơn: $1{,}75$, $4{,}00$, $1{,}75$. MaxRL cho $14{,}0$ với đề khó và chỉ $2{,}0$ với đề dễ.
+
+Ở R3 và R4, ta gặp mốc như một mẹo giảm nhiễu, trừ đi mà gradient trung bình không đổi. Các con số trên cho thấy khi có thêm phép chia, nó còn quyết định **đề nào được học nhiều nhất**. [U1](lesson:u-drgrpo) và [PG3](lesson:pg-group-statistics) đi sâu vào từng phép chia.
 
 ## R27.3 | Núm hai và ba: token nào được qua, với trọng số bao nhiêu?
 
-Sinh câu trả lời rất tốn, nên người ta thường cập nhật vài bước trên cùng một batch. Sau vài bước, policy đang học $\pi$ đã khác policy sinh ra dữ liệu. Tỉ số $\rho$ giữa xác suất mới và xác suất cũ của một token cho biết nó đã đi xa bao nhiêu. Ta thử ba token có advantage dương, tức đang được đẩy lên, và xem bốn thuật toán xử lý ra sao:
+Sinh câu trả lời rất tốn, nên người ta thường cập nhật vài bước trên cùng một batch. Sau vài bước, policy đang học $\pi$ đã khác policy sinh ra dữ liệu. Tỉ số $\rho$ giữa xác suất mới và xác suất cũ của một token, chính là tỉ số importance sampling ở [R4](lesson:rl-ppo), làm hai việc cùng lúc. Nó là trọng số để sửa chuyện dữ liệu cũ, và nó cho biết token đã đi xa bao nhiêu để quyết định có chặn không. Token bị chặn thì gradient bằng 0. Ta thử ba token có advantage dương, tức đang được đẩy lên, và xem bốn thuật toán xử lý ra sao:
 
 - **Token hiếm**, xác suất từ $0{,}01$ lên $0{,}03$, $\rho=3$. PPO và DAPO chặn vì tỉ số quá lớn. CISPO cho qua với trọng số cắt ở $1{,}28$. DPPO cho qua với trọng số 3, vì xác suất thật ra chỉ nhích $0{,}02$.
 - **Token phổ biến**, từ $0{,}6$ lên $0{,}75$, $\rho=1{,}25$. PPO chặn vì vượt $1{,}2$. DAPO cho qua vì ngưỡng trên của nó là $1{,}28$, và CISPO cũng cho qua. DPPO thì chặn, vì xác suất đã đổi tới sát ngưỡng $0{,}15$.
 - **Token ấy đi xa hơn chút nữa**, lên $0{,}78$, $\rho=1{,}3$. Chỉ còn CISPO cho qua.
 
-Trường hợp đầu đáng nhớ nhất: PPO chặn đúng token mà DPPO cho qua. PPO hỏi "tỉ số có lớn không?". DPPO hỏi "phân phối có đổi nhiều không?". Với một token hiếm, tỉ số có thể nhảy gấp ba trong khi cả phân phối hầu như đứng yên. Từ vựng có cả trăm nghìn token, nên token hiếm xuất hiện rất thường. [DPPO](https://arxiv.org/abs/2602.04879) lập luận rằng câu hỏi thứ hai mới đúng với tinh thần của vùng tin cậy. CISPO chọn đường khác: không chặn ai, chỉ giới hạn trọng số. [U2](lesson:u-gspo) giải thích kỹ hơn về CISPO và GSPO.
+Trường hợp đầu đáng nhớ nhất: PPO chặn đúng token mà DPPO cho qua. PPO hỏi "tỉ số có lớn không?". DPPO hỏi "phân phối có đổi nhiều không?". Với một token hiếm, tỉ số có thể nhảy gấp ba trong khi cả phân phối hầu như đứng yên. Từ vựng có cả trăm nghìn token, nên token hiếm xuất hiện rất thường. Vùng tin cậy vốn đặt ra để policy mới đừng khác policy cũ quá nhiều, và [DPPO](https://arxiv.org/abs/2602.04879) lập luận rằng câu hỏi thứ hai mới đúng với tinh thần ấy. CISPO chọn đường khác: không chặn ai, chỉ giới hạn trọng số. [U2](lesson:u-gspo) giải thích kỹ hơn về CISPO và GSPO.
 
 Các ngưỡng ở đây lấy theo bảng tóm tắt của bài tổng hợp, và lab là bản rút gọn ở mức một token. Trường hợp thứ hai nằm đúng ngay mép: $0{,}75-0{,}6=0{,}15$. Chỉ cần xác suất mới thấp hơn $0{,}75$ một chút là DPPO cho qua, nên đừng coi nó là quy luật cho mọi token phổ biến.
 
 ## R27.4 | Núm bốn: chia cho cái gì?
 
-Núm cuối trông buồn tẻ nhất, vậy mà đây là chỗ hai bản cài đặt cùng tên hay khác nhau nhất. Lấy một câu dài 1.000 token và một câu dài 100 token. Nếu lấy trung bình trong từng câu trước, mỗi câu có một phiếu, nên từng token của câu dài nhẹ đi. Nếu lấy trung bình trên mọi token, câu dài chiếm phần lớn cuộc bầu chọn. Chia cho một hằng số thì tránh được cả hai hiệu ứng, đổi lại bước cập nhật to nhỏ theo độ dài trung bình của batch. Còn trung bình theo đề thì mỗi đề có một phiếu.
+Núm cuối trông buồn tẻ nhất, vậy mà đây là chỗ hai bản cài đặt cùng tên hay khác nhau nhất. Lấy một câu dài 1.000 token và một câu dài 100 token.
 
-Không cách nào đúng tuyệt đối. Hãy mở code ra xem họ chia cho gì, đừng dừng ở tên thuật toán. [PG5](lesson:pg-weighting) có bài tập tính cho từng cách.
+Nếu lấy trung bình trong từng câu trước, mỗi câu có một phiếu. Câu dài phải xẻ phiếu ấy cho 1.000 token, nên mỗi token của nó nhẹ bằng một phần mười token của câu ngắn. Nếu lấy trung bình trên cả 1.100 token, câu dài chiếm 91% số phiếu. Chia cho một hằng số thì tránh được cả hai hiệu ứng, đổi lại bước cập nhật to nhỏ theo độ dài trung bình của batch. Còn trung bình theo đề thì mỗi đề có một phiếu.
+
+Không cách nào đúng tuyệt đối, nên hãy mở code ra xem họ chia cho gì, đừng dừng ở tên thuật toán. [PG5](lesson:pg-weighting) có bài tập tính cho từng cách.
 
 [[18 anim]]
 % scene=ppoclip id=anim-rl-llm-algorithms-2
@@ -97,9 +101,13 @@ Bài tổng hợp ấy, viết tháng 3/2026, nhận xét rằng critic có vẻ
 
 ## R27.6 | Khi gặp thuật toán thứ mười một
 
-Giờ bạn có thể tự xử lý một bài báo mới. Điền bốn ô: mốc, điều kiện cho qua, trọng số, mẫu số. Rồi tính tay trên tám câu với số câu đúng $k=1,\ 4,\ 7$. Nếu cả bốn ô giống một thuật toán cũ, cái mới nằm ở hệ thống hoặc dữ liệu, không nằm ở mục tiêu. Nếu điểm cao hơn, hãy hỏi baseline đã được chỉnh learning rate chưa. Bạn vừa thấy tổng lực đẩy giữa các thuật toán chênh nhau nhiều lần, và điều đó có tác dụng y như đổi learning rate.
+Bản đồ có ích nhất khi gặp một cái tên chưa có trên đó. Điền bốn ô: mốc, điều kiện cho qua, trọng số, mẫu số. Rồi tính tay trên tám câu với số câu đúng $k=1,\ 4,\ 7$. Nếu cả bốn ô giống một thuật toán cũ, cái mới nằm ở hệ thống hoặc dữ liệu, không nằm ở mục tiêu. Nếu điểm cao hơn, hãy hỏi baseline đã được chỉnh learning rate chưa. Bạn vừa thấy tổng lực đẩy giữa các thuật toán chênh nhau nhiều lần, và điều đó có tác dụng y như đổi learning rate.
 
 Còn khi tự viết code, hãy ghi log bốn ô này trong mỗi lần chạy: loại mốc, tỉ lệ token bị chặn, trọng số lớn nhất và mẫu số thật đã dùng. Sáu tháng sau, bốn dòng ấy cho biết hai lần chạy khác nhau ở đâu nhanh hơn nhiều so với đọc lại cả file cấu hình.
+
+:::far SFT và chưng cất cũng có chỗ trên bản đồ
+Bảng hệ số ở R3 xếp SFT vào cùng khung này: token nào cũng nhận hệ số 1, chỉ khác là câu do người khác viết. On-policy distillation ở [bài 3](lesson:opd) giữ câu student tự viết, và thay $\hat A_i$ bằng $\log\pi_T-\log\pi_S$, tức teacher chuộng token ấy hơn student bao nhiêu. Hệ số lúc này khác nhau từng token, trong khi GRPO phát cho cả câu chung một điểm. Bạn thử điền ba ô còn lại xem.
+:::
 
 [[25 code]]
 .title R27 · Một nhóm tám câu qua năm mốc và bốn kiểu chặn

@@ -18,11 +18,11 @@ Trong hầu hết các lần chạy RL cho suy luận, entropy của policy tụ
 - Đọc đường khớp $R=-a\,e^{\mathcal{H}}+b$ đúng mức: nó mô tả các lần chạy đã đo, chưa phải cái trần của mọi mô hình.
 - Suy ra entropy tăng hay giảm khi logit nhích đi một chút.
 - Biết các núm vặn thực tế để giữ entropy, và cách theo dõi chúng.
-.pre F2 (entropy), F3 (policy gradient). A3 sẽ quay lại những token rẽ nhánh.
-.next A1 (clip-higher của DAPO), U6 (ScaleRL), D4 (Flexibility Trap), W2.8.
+.pre F2 về entropy, F3 về policy gradient, PB2 về hiệp phương sai, R4.5 và VR5 về phép nới trần cắt của DAPO.
+.next A3 về những token rẽ nhánh, nơi entropy cao. D4 về một mô hình né token khó đoán và cái giá phải trả.
 [[/]]
 
-Entropy (Bài F2, A3) đo mức độ phân vân của mô hình khi chọn token tiếp theo. Entropy cao nghĩa là còn nhiều hướng được cân nhắc; entropy thấp nghĩa là mô hình gần như luôn chọn một đáp án. Muốn RL tìm ra cách giải mới, mô hình phải còn **khám phá**, tức là còn giữ một mức phân vân nào đó.
+Entropy (F2) đo mức độ phân vân của mô hình khi chọn token tiếp theo. Entropy cao nghĩa là còn nhiều hướng được cân nhắc; entropy thấp nghĩa là mô hình gần như luôn chọn một đáp án. Muốn RL tìm ra cách giải mới, mô hình phải còn **khám phá**, tức là còn giữ một mức phân vân nào đó.
 
 :::analogy Người mới vào nghề
 Một đầu bếp mới thử đủ kiểu nêm nếm. Sau vài lần được khen, anh chỉ còn nấu đúng một công thức. Nếu đó là công thức ngon nhất thì tốt. Nếu nó chỉ tình cờ được khen sớm, anh sẽ không bao giờ biết có món ngon hơn.
@@ -62,7 +62,7 @@ Cui và cộng sự (2025) chạy RL rất nhiều lần mà không can thiệp 
 
 ## U4.2 | Khi nào entropy giảm? Hãy nhìn hiệp phương sai
 
-Đường cong ở trên cho biết chuyện gì xảy ra. Giờ ta hỏi vì sao. Đứng tại một prefix cố định, mỗi lần cập nhật làm các logit nhích đi một chút. Nếu những token vốn đã nhiều khả năng lại được nâng lên, phân phối nhọn thêm và entropy giảm. Nếu token hiếm được nâng, phân phối dàn ra và entropy tăng. Hiệp phương sai chính là cách đo "token nhiều khả năng có hay được nâng không".
+Đường cong ở trên cho biết chuyện gì xảy ra. Giờ ta hỏi vì sao. Đứng tại một prefix cố định, mỗi lần cập nhật làm các logit nhích đi một chút. Nếu những token vốn đã nhiều khả năng lại được nâng lên, phân phối nhọn thêm và entropy giảm. Nếu token hiếm được nâng, phân phối dàn ra và entropy tăng. Vậy ta cần một con số trả lời câu "token nhiều khả năng có hay được nâng không". Hiệp phương sai ở PB2 làm đúng việc đó: nó dương khi hai đại lượng hay cùng cao hoặc cùng thấp so với trung bình của mình, và âm khi cái này cao thì cái kia thấp. Hai đại lượng ở đây là $\log\pi$ của token và mức nhích logit của nó.
 
 [[10 mathdeep]]
 % công thức (giữ nguyên): \Delta H_s\approx-\operatorname{Cov}_{a\sim\pi(\cdot|s)}\big(\log\pi(a|s),\Delta z_{s,a}\big)
@@ -76,17 +76,21 @@ Cui và cộng sự (2025) chạy RL rất nhiều lần mà không can thiệp 
 .origin Mục 3.1 và 3.2 của Cui và cộng sự xét lần lượt mức nhích logit tổng quát, policy gradient dạng bảng, và natural policy gradient. Bài IT9 có lab với các ví dụ tính tay.
 [[/]]
 
+:::slow Công thức này đoán có trúng không?
+Thử với $p=(0{,}8;\,0{,}2)$, entropy khoảng $0{,}5004$. Nâng logit đầu thêm $0{,}1$. Token đầu vốn đã mạnh lại được nâng, nên hiệp phương sai dương, và tính ra bằng khoảng $0{,}0222$. Công thức đoán entropy giảm $0{,}0222$. Giờ tính thật: softmax lại, xác suất thành $(0{,}8155;\,0{,}1845)$, entropy còn khoảng $0{,}4781$, tức giảm $0{,}0223$. Bước nhỏ thì đoán rất sát. Bước càng lớn, sai số càng rõ.
+:::
+
 ## U4.3 | Clip-Cov và KL-Cov: kìm đúng những token đang rút cạn entropy
 
-Phản xạ đầu tiên khi thấy entropy tụt là cộng thêm một số hạng entropy vào loss. Cách này khó chỉnh và có thể làm hại hiệu năng, vì nó đẩy mọi token như nhau. Công thức vừa rồi gợi ý một cách khéo hơn: chỉ **một nhóm nhỏ token có hiệp phương sai lớn** gây ra phần lớn chuyện tụt entropy. Vậy ta chỉ can thiệp vào nhóm đó:
+Phản xạ đầu tiên khi thấy entropy tụt là cộng thêm một số hạng entropy vào loss. SAC ở [R11](lesson:rl-continuous) làm vậy cho robot. Với LLM, cách này khó chỉnh và có thể làm hại hiệu năng, vì nó đẩy mọi token như nhau. Công thức vừa rồi gợi ý một cách khéo hơn: chỉ **một nhóm nhỏ token có hiệp phương sai lớn** gây ra phần lớn chuyện tụt entropy. Vậy ta chỉ can thiệp vào nhóm đó:
 
 - **Clip-Cov** chọn ngẫu nhiên một phần nhỏ trong số các token có hiệp phương sai dương và lớn, rồi ngắt gradient của chúng.
 - **KL-Cov** không ngắt hẳn mà đặt thêm hình phạt KL lên những token có hiệp phương sai lớn nhất, để chúng thay đổi chậm lại.
 
 Bài báo cho thấy hiệu năng có cải thiện trên các mô hình và bài toán họ thử. Muốn biết nó có giúp bạn không, hãy ghim đúng mã nguồn và cấu hình của tác giả, rồi so với bản gốc dưới cùng một ngân sách.
 
-:::key Một sợi chỉ xuyên qua nhiều bài: giữ lấy khả năng khám phá
-Bạn đã gặp ý này dưới nhiều cái tên. **Clip-higher** của DAPO (Bài A1) nới trần cắt để token hiếm có cơ hội tăng. **Forking tokens 80/20** (Bài A3) cho thấy tín hiệu học tập trung ở các token entropy cao. **Flexibility Trap** (Bài D4) cho thấy mô hình né token khó đoán thì mất dần khả năng khám phá. Bài này thêm vào đó một đường khớp định lượng và một cơ chế.
+:::key Giữ khả năng khám phá: một ý, nhiều bài
+Bạn đã gặp ý này ở [VR5](lesson:vr-systems), khi DAPO nới trần cắt để token hiếm có cơ hội tăng (clip-higher). Bạn sẽ gặp lại nó ở [A3](lesson:g6-tokent), nơi tín hiệu học tập trung vào khoảng 20% token có entropy cao, và ở [D4](lesson:g7-flextrap), nơi mô hình né token khó đoán rồi mất dần khả năng khám phá. Bài này thêm vào đó một đường khớp định lượng và một cơ chế.
 :::
 
 [[16 code]]
@@ -101,8 +105,10 @@ Quy tắc cập nhật ở đây là do ta tự đặt. Với mô hình thật c
 
 ## U4.4 | Những núm vặn để giữ entropy
 
+Clip-Cov và KL-Cov là hai cách mới. Đặt chúng cạnh những cách bạn đã biết thì thấy mỗi cách vặn vào một chỗ khác nhau: lúc lấy mẫu, trong phép cắt, trong loss, hay ở dữ liệu.
+
 - **Nhiệt độ khi sinh câu.** Tăng nhiệt độ làm mẫu lấy ra đa dạng hơn, nhưng logit gốc của mô hình vẫn y nguyên. Nhớ ghi log-xác suất theo đúng phân phối đã lấy mẫu.
-- **Clip-higher.** Chỉ nới trần trên $\varepsilon_{\text{high}}$ (DAPO dùng khoảng $0{,}28$ so với $0{,}2$), để token xác suất thấp mà có advantage dương được tăng nhiều hơn (Bài R4.5, A1).
+- **Clip-higher.** Chỉ nới trần trên $\varepsilon_{\text{high}}$ (DAPO dùng khoảng $0{,}28$ so với $0{,}2$), để token xác suất thấp mà có advantage dương được tăng nhiều hơn (R4.5, VR5).
 - **Clip-Cov và KL-Cov.** Can thiệp vào nhóm nhỏ token có hiệp phương sai lớn, như ở U4.3.
 - **Entropy bonus.** Cộng thẳng entropy vào mục tiêu. Đơn giản, nhưng khó chỉnh, dễ làm hại hiệu năng hoặc khiến entropy bùng lên.
 - **Chọn dữ liệu.** Bỏ những prompt quá dễ (Bài A1.5). Chúng tiêu entropy mà gần như không dạy được gì.
@@ -122,11 +128,19 @@ Muốn đào sâu phần đo đạc, bạn có ba bài đi kèm: [IT1](lesson:it
 
 ## U4.5 | Tự suy công thức hiệp phương sai
 
-Ta đi từ $p=\operatorname{softmax}(z)$. Đạo hàm của entropy theo từng logit là $\partial H/\partial z_j=-p_j\big(\log p_j-\mathbb{E}_p\log p\big)$. Nhân với mức nhích $\Delta z_j$ rồi cộng lại, ta được đúng định nghĩa hiệp phương sai: $\Delta H\approx-\operatorname{Cov}_p(\log p,\Delta z)$. Mọi thứ diễn ra tại một prefix, với bước nhỏ. Công thức không nói rằng cứ cập nhật làm tăng phần thưởng thì entropy phải giảm. Trong mạng thật, các logit không tự do nhích riêng lẻ mà cùng phụ thuộc một bộ tham số, nên $\Delta z$ phải lấy từ hai lần chạy mô hình, trước và sau khi cập nhật.
+Ở U4.2 ta đã dùng công thức như một món đồ có sẵn. Giờ ta dựng lại nó. Đi từ $p=\operatorname{softmax}(z)$. Nâng một logit $z_j$ thì xác suất $p_j$ tăng, còn mọi token khác giảm theo tỉ lệ: $\partial p_k/\partial z_j=p_k(\mathbf 1[k=j]-p_j)$. Thay vào $H=-\sum_kp_k\log p_k$ và gom lại, đạo hàm của entropy theo từng logit là $\partial H/\partial z_j=-p_j\big(\log p_j-\mathbb{E}_p\log p\big)$. Nhân với mức nhích $\Delta z_j$ rồi cộng theo $j$, ta được đúng định nghĩa hiệp phương sai: $\Delta H\approx-\operatorname{Cov}_p(\log p,\Delta z)$.
+
+Mọi thứ diễn ra tại một prefix, với bước nhỏ. Trong mạng thật, các logit không tự do nhích riêng lẻ mà cùng phụ thuộc một bộ tham số, nên $\Delta z$ phải lấy từ hai lần chạy mô hình, trước và sau khi cập nhật.
 
 Thay số cho $p=(0{,}8;\,0{,}2)$. Nhích logit đầu thêm $\epsilon$, entropy đổi $-0{,}16\ln4\cdot\epsilon$, với $0{,}16=0{,}8\times0{,}2$. Nhích logit thứ hai thêm $\epsilon$ thì được đúng con số ấy với dấu ngược lại. Còn tại $p=(0{,}5;\,0{,}5)$, đạo hàm bằng 0 theo mọi hướng. Nhưng ta đang đứng ở đỉnh của entropy, nên bước hẳn sang bên nào cũng đi xuống. Dự đoán bậc một bằng 0 không có nghĩa là entropy đứng yên, và đó là điều bạn vừa thấy ở bước 0 của bài lập trình.
 
-Còn một cái bẫy khi đọc biểu đồ. Entropy trung bình trên các câu vừa sinh có thể đổi vì policy đổi, mà cũng có thể vì tập prefix đã khác: prompt khác, câu dài hơn, cách lấy mẫu khác. Thứ tự lấy trung bình cũng quan trọng. Lấy hai prefix, mỗi prefix mô hình chắc chắn chọn một token, nhưng là hai token khác nhau. Entropy tại từng prefix bằng 0, trung bình vẫn 0. Nếu trộn hai phân phối trước rồi mới tính, ta lại được $\ln2$. Vậy thấy entropy trên màn hình tăng, hãy hỏi nó được tính theo cách nào trước khi mừng là mô hình khám phá nhiều hơn; IT8 và IT9 cho định nghĩa đầy đủ. Và khi so các phương pháp giữ entropy với nhau, hãy so bằng điểm của bài toán dưới cùng ngân sách, đừng so bằng chính entropy.
+:::far Phần thưởng cũng đổi theo một hiệp phương sai
+Phép tính trên không riêng gì entropy. Với điểm $A$ cố định cho từng token, làm y như vậy ta được $\Delta\mathbb E_p[A]\approx\operatorname{Cov}_p(A,\Delta z)$. Chọn $\Delta z=\eta A$ thì vế phải thành $\eta\operatorname{Var}_p(A)$, không bao giờ âm. Còn entropy đổi theo $-\eta\operatorname{Cov}_p(\log p,A)$, dấu nào cũng có thể. Vậy phần thưởng tăng không buộc entropy giảm. Entropy chỉ giảm khi thứ được khen cũng là thứ mô hình vốn hay chọn.
+:::
+
+Còn một cái bẫy khi đọc biểu đồ. Entropy trung bình trên các câu vừa sinh có thể đổi vì policy đổi, mà cũng có thể vì tập prefix đã khác: prompt khác, câu dài hơn, cách lấy mẫu khác.
+
+Thứ tự lấy trung bình cũng quan trọng. Lấy hai prefix, mỗi prefix mô hình chắc chắn chọn một token, nhưng là hai token khác nhau. Entropy tại từng prefix bằng 0, trung bình vẫn 0. Nếu trộn hai phân phối trước rồi mới tính, ta lại được $\ln2$. Vậy thấy entropy trên màn hình tăng, hãy hỏi nó được tính theo cách nào trước khi mừng là mô hình khám phá nhiều hơn; IT8 và IT9 cho định nghĩa đầy đủ. Và khi so các phương pháp giữ entropy với nhau, hãy so bằng điểm của bài toán dưới cùng ngân sách, đừng so bằng chính entropy.
 
 ## U4.6 | Entropy giảm: tin vui hay tin buồn?
 
@@ -136,13 +150,15 @@ Nếu lấy mẫu có nhiệt độ hoặc top-p, nên ghi hai cột: entropy t�
 
 ## U4.7 | Cùng tự tin, nhưng tự tin vào điều gì?
 
-Nếu có teacher, câu hỏi trên có thêm một công cụ. Cho teacher $q=(0{,}9;\,0{,}1)$ và student ban đầu $p=(1/2;\,1/2)$. Xét hai cách cập nhật: $p_A=(0{,}9;\,0{,}1)$ và $p_B=(0{,}1;\,0{,}9)$. Cả hai có cùng entropy, đều thấp hơn lúc đầu. Nhưng $\mathrm{KL}(p_A\,\|\,q)=0$, còn $\mathrm{KL}(p_B\,\|\,q)=0{,}8\ln9$. Một student đã học đúng teacher, một student tự tin y như thế vào điều ngược lại. Entropy không phân biệt được hai người này.
+Nếu có teacher, bạn có thêm một công cụ để trả lời câu hỏi ở mục trước, là KL tới teacher. Cho teacher $q=(0{,}9;\,0{,}1)$ và student ban đầu $p=(1/2;\,1/2)$. Xét hai cách cập nhật: $p_A=(0{,}9;\,0{,}1)$ và $p_B=(0{,}1;\,0{,}9)$. Cả hai có cùng entropy, đều thấp hơn lúc đầu. Nhưng $\mathrm{KL}(p_A\,\|\,q)=0$, còn $\mathrm{KL}(p_B\,\|\,q)=0{,}8\ln9$. Một student đã học đúng teacher, một student tự tin y như thế vào điều ngược lại. Entropy không phân biệt được hai người này.
 
 Vì vậy khi theo dõi entropy, hãy kèm theo độ đúng, xác suất tại vài prefix cụ thể, và khoảng cách tới teacher hay mô hình tham chiếu nếu có. [KL1](lesson:kl-partitions) tách KL theo từng sự kiện, còn [KL3](lesson:kl-estimation-audit) nhắc rằng ước lượng KL từ vài token lấy mẫu có thể rất nhiễu.
 
 ## U4.8 | Giữ nguyên bộ prefix khi so hai giai đoạn
 
-Giả sử entropy trung bình ở giai đoạn B thấp hơn giai đoạn A. Có thể policy đã đổi, cũng có thể mô hình chỉ đang đi tới những đoạn văn khác, dài ngắn khác. Cách tách hai khả năng là chuẩn bị sẵn một bộ prefix cố định, dùng cùng tokenizer, cùng nhiệt độ, cùng trọng số theo vị trí, rồi đo entropy của cả hai giai đoạn trên bộ ấy. Con số này nói về policy. Entropy trên các câu tự sinh nói về những nơi mô hình thật sự đi tới. Hai phép đo trả lời hai câu hỏi, nên giữ cả hai. Nếu độ chính xác môn toán giảm cùng lúc với entropy và độ dài suy luận, đó mới là một mối tương quan cần kiểm tra. Khi can thiệp bằng cách đổi ngân sách độ dài, cách lấy mẫu hay số hạng điều chuẩn, bạn cũng đổi luôn lượng tính toán, vậy hãy cho các nhánh xuất phát từ cùng một điểm và ghi lại mọi thứ đã đổi. [Chương 8](lesson:nemotron) là một báo cáo có những quan sát kiểu này, và [CS1](lesson:cs-ablation-design) chỉ cách dựng thí nghiệm để hỏi thẳng vào nguyên nhân.
+Quay lại cái bẫy ở U4.5, lần này với cách gỡ. Giả sử entropy trung bình ở giai đoạn B thấp hơn giai đoạn A. Có thể policy đã đổi, cũng có thể mô hình chỉ đang đi tới những đoạn văn khác, dài ngắn khác. Cách tách hai khả năng là chuẩn bị sẵn một bộ prefix cố định, dùng cùng tokenizer, cùng nhiệt độ, cùng trọng số theo vị trí, rồi đo entropy của cả hai giai đoạn trên bộ ấy. Con số này nói về policy. Entropy trên các câu tự sinh nói về những nơi mô hình thật sự đi tới. Hai phép đo trả lời hai câu hỏi, nên giữ cả hai.
+
+Nếu độ chính xác môn toán giảm cùng lúc với entropy và độ dài suy luận, đó mới là một mối tương quan cần kiểm tra. Khi can thiệp bằng cách đổi ngân sách độ dài, cách lấy mẫu hay số hạng điều chuẩn, bạn cũng đổi luôn lượng tính toán, vậy hãy cho các nhánh xuất phát từ cùng một điểm và ghi lại mọi thứ đã đổi. [Chương 8](lesson:nemotron) là một báo cáo có những quan sát kiểu này, và [CS1](lesson:cs-ablation-design) chỉ cách dựng thí nghiệm để hỏi thẳng vào nguyên nhân.
 
 [[34 quiz]]
 .qs

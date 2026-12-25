@@ -18,17 +18,17 @@ Nếu mô hình ngôn ngữ đoán được từ kế tiếp, liệu một mô h
 - Tính return-to-go khi huấn luyện, cập nhật mục tiêu còn lại khi chạy, và kiểm tra mô hình không nhìn trộm đáp án.
 - Chỉ ra bằng một ví dụ vì sao yêu cầu điểm cao chưa chắc nhận được điểm cao.
 - Thiết kế phép so sánh tách được công của việc đặt điều kiện, của kiến trúc và của việc lọc dữ liệu.
-.pre O1, O2, O4 về offline RL; F7, F8 về Transformer và lấy mẫu; SF1, SF2 về mask khi huấn luyện; R12 nếu dùng lịch sử.
-.next R14 và LM2 về đánh giá, rồi các bài so sánh agent và mô hình suy luận.
+.pre O1 về ghép đoạn; O2 về bắt chước có lọc và tấm vé số ở O2.12; O4 để so cách ghép đoạn; F7, F8 về Transformer và dịch vị trí khi huấn luyện; SF1, SF2 về mask; R12 nếu dùng lịch sử.
+.next W4 tự cài một Decision Transformer nhỏ; R14 về đánh giá policy; R19 dùng cùng mẹo gắn lại mục tiêu sau khi đã biết kết quả.
 [[/]]
 
 ## O9.1 | Đổi câu hỏi: từ "hành động nào tốt nhất" sang "người đạt điểm này đã làm gì"
 
-Từ đầu chương, mọi phương pháp đều xoay quanh một câu hỏi: hành động này đáng giá bao nhiêu? Ta thử đổi câu hỏi. Trong dữ liệu có những lượt chơi đạt điểm cao và những lượt đạt điểm thấp. Hãy cho mô hình biết điểm cuối cùng của mỗi lượt, rồi bảo nó đoán hành động ở từng bước. Khi dùng thật, ta ghi vào đó một điểm số cao và để mô hình tự đoán.
+Trừ BC, mọi phương pháp từ đầu chương đều xoay quanh một câu hỏi: hành động này đáng giá bao nhiêu? BC thì không hỏi gì về điểm, nên chép cả phần dở. Ta thử một câu hỏi nằm giữa hai bên. Trong dữ liệu có những lượt chơi đạt điểm cao và những lượt đạt điểm thấp. Hãy cho mô hình biết điểm cuối cùng của mỗi lượt, rồi bảo nó đoán hành động ở từng bước. Khi dùng thật, ta ghi vào đó một điểm số cao và để mô hình tự đoán.
 
 **Decision Transformer (DT)** làm việc này bằng một Transformer đọc chuỗi gồm return còn lại, trạng thái và hành động. **RvS** nghiên cứu cùng ý tưởng với policy có điều kiện trên mục tiêu hoặc reward, và cho thấy trong các thiết lập của họ, phần lợi ích của việc đặt điều kiện cần được tách khỏi lựa chọn kiến trúc Transformer.
 
-Loss bây giờ là loss có giám sát quen thuộc, không còn max, không còn bootstrap. Bài toán ra quyết định thì vẫn còn đó. Dữ liệu có thể đầy những lượt chơi dở, môi trường có thể ngẫu nhiên, và điểm bạn yêu cầu có thể chưa ai đạt được. Mô hình đoán hành động rất giỏi vẫn có thể chơi tệ, và phần còn lại của bài giải thích vì sao.
+Loss bây giờ là loss có giám sát quen thuộc, không còn max, cũng không còn bootstrap (lấy chính dự đoán của critic làm mục tiêu cho critic). Bài toán ra quyết định thì vẫn còn đó. Dữ liệu có thể đầy những lượt chơi dở, môi trường có thể ngẫu nhiên, và điểm bạn yêu cầu có thể chưa ai đạt được. Mô hình đoán hành động rất giỏi vẫn có thể chơi tệ, và phần còn lại của bài giải thích vì sao.
 
 ## O9.2 | Khi huấn luyện là nhãn, khi chạy là mục tiêu
 
@@ -38,11 +38,13 @@ Khi huấn luyện, ván chơi đã xong nên ta tính được chính xác. V�
 
 Khi chạy thật, ta chưa biết tương lai. Ta tự đặt một mục tiêu, chẳng hạn $8$, rồi sau mỗi bước trừ đi reward vừa nhận: $G_{\text{next}}=G-r$. Nếu nhận $1$ rồi $2$, mục tiêu đi qua $8,7,5$. Đây là số điểm ta *còn muốn*, và nó khác dãy $6,5,3$ dù reward nhận được giống nhau.
 
-Có một lỗi nhỏ rất dễ mắc nếu bài toán dùng chiết khấu. Khi đó $G_t=r_t+\gamma G_{t+1}$, nên phải cập nhật bằng $(G-r)/\gamma$ (với $\gamma>0$), không phải $G-r$. Với $\gamma=0{,}5$ và ba reward trên, $G_0=2{,}75$, và bước sau là $(2{,}75-1)/0{,}5=3{,}5$. Mục tiêu tính theo trung bình hoặc đã chuẩn hóa lại có công thức khác nữa, ta sẽ gặp ở O9.8.
+Có một lỗi nhỏ rất dễ mắc nếu bài toán dùng chiết khấu. Khi đó $G_t=r_t+\gamma G_{t+1}$. Chuyển $r_t$ sang trái rồi chia cho $\gamma$, ta được $G_{t+1}=(G_t-r_t)/\gamma$ (với $\gamma>0$). Vậy mục tiêu mới là $(G-r)/\gamma$; trừ $r$ thôi thì chưa đủ. Với $\gamma=0{,}5$ và ba reward trên, $G_0=2{,}75$, và bước sau là $(2{,}75-1)/0{,}5=3{,}5$. Mục tiêu tính theo trung bình hoặc đã chuẩn hóa lại có công thức khác nữa, ta sẽ gặp ở O9.8.
 
 ## O9.3 | Đừng để mô hình nhìn thấy đáp án
 
-DT trải một ván chơi thành chuỗi các bộ ba $(G_t,s_t,a_t)$. Khi đoán $a_t$, mô hình được nhìn $G_t$, $s_t$ và mọi thứ trước đó, còn chính $a_t$ thì phải bị che. Nghe hiển nhiên, nhưng chỉ cần lấy đầu ra lệch một vị trí là $a_t$ lọt vào đầu vào. Loss tụt rất đẹp trong khi mô hình chẳng học được gì. Causal mask lo phần thứ tự; phần chọn đúng vị trí đầu ra thì bạn phải tự kiểm tra. Chỗ đệm, số thứ tự bước và ranh giới giữa các ván cũng cần mask cho đúng.
+Có nhãn và có loss rồi, chỗ dễ hỏng tiếp theo là cách xếp chuỗi. DT trải một ván chơi thành chuỗi các bộ ba $(G_t,s_t,a_t)$. Khi đoán $a_t$, mô hình được nhìn $G_t$, $s_t$ và mọi thứ trước đó, còn chính $a_t$ thì phải bị che. Nghe hiển nhiên, nhưng chỉ cần lấy đầu ra lệch một vị trí là $a_t$ lọt vào đầu vào. Loss tụt rất đẹp trong khi mô hình chẳng học được gì.
+
+Causal mask, tức mặt nạ chỉ cho mỗi vị trí nhìn về phía trước nó, lo phần thứ tự. Phần chọn đúng vị trí đầu ra thì bạn phải tự kiểm tra. Chỗ đệm, số thứ tự bước và ranh giới giữa các ván cũng cần xử lý cho đúng.
 
 Bạn có thể thắc mắc: $G_t$ chứa reward tương lai, vậy có phải nhìn trộm không? Khi huấn luyện thì không, vì $G_t$ là điều kiện của câu hỏi "ở lượt đạt điểm này, người ta đã làm gì". Lúc chạy ta thay nó bằng mục tiêu tự đặt, nên không cần biết tương lai.
 
@@ -60,13 +62,23 @@ Những thứ sau mới là rò rỉ thật: đưa trạng thái hoặc hành đ
 
 ## O9.4 | Bắt chước người trúng số
 
-Ta đến phần quan trọng nhất của bài. Có hai lựa chọn. "An toàn" luôn cho $0{,}5$ điểm. "Xổ số" cho $1$ điểm với xác suất $0{,}1$, còn lại $0$ điểm. Dữ liệu chọn mỗi bên một nửa số lần. Bạn muốn điểm cao nên yêu cầu $G=1$. Mô hình học tốt sẽ làm gì?
+Mask đúng, đơn vị đúng, mô hình học hoàn hảo: vẫn còn một cách để thua. Bạn đã gặp tấm vé số này ở O2.12, khi lọc cứng giữ nhầm người may mắn. Đặt điều kiện theo điểm không vứt lượt nào đi, vậy nó có thoát được không?
 
-Nó nhìn lại các lượt đạt đúng $1$ điểm. Lựa chọn an toàn không bao giờ cho $1$, nên toàn bộ các lượt ấy là xổ số: $P(\text{xổ số}\mid G=1)=1$. Mô hình học hoàn hảo sẽ luôn mua xổ số, và nhận trung bình $0{,}1$ điểm, thua xa $0{,}5$ của lựa chọn an toàn.
+Có hai lựa chọn. "An toàn" luôn cho $0{,}5$ điểm. "Xổ số" cho $1$ điểm với xác suất $0{,}1$, còn lại $0$ điểm. Dữ liệu chọn mỗi bên một nửa số lần. Bạn muốn điểm cao nên yêu cầu $G=1$.
+
+Mô hình học tốt sẽ nhìn lại các lượt đạt đúng $1$ điểm. Lựa chọn an toàn không bao giờ cho $1$, nên toàn bộ các lượt ấy là xổ số: $P(\text{xổ số}\mid G=1)=1$. Vì vậy nó sẽ luôn mua xổ số, và nhận trung bình $0{,}1$ điểm, thua xa $0{,}5$ của lựa chọn an toàn.
+
+:::slow Những lượt trượt đi đâu mất rồi?
+Đếm thử trên $1000$ lượt. An toàn có $500$ lượt, tất cả nằm ở ngăn "$0{,}5$ điểm". Xổ số có $500$ lượt: $50$ lượt trúng vào ngăn "$1$ điểm", $450$ lượt trượt vào ngăn "$0$ điểm". Dữ liệu vẫn còn đủ $450$ lượt trượt, và mô hình đã học chúng. Nhưng khi bạn gõ $G=1$, bạn chỉ mở đúng một ngăn, nơi có $50$ lượt và cả $50$ đều là xổ số. Câu hỏi của bạn đã bỏ qua ngăn kia.
+:::
 
 Tăng số tham số hay thêm dữ liệu đều không cứu được, vì mô hình đã trả lời đúng câu được hỏi. Câu hỏi "trong những lượt trúng, người ta làm gì" lọc ra người may mắn. Câu ta cần là "nếu tôi làm việc này thì trung bình được bao nhiêu", viết là $\mathbb{E}[G\mid do(a),s]$. Ký hiệu $do(a)$ nhấn mạnh ta chủ động chọn hành động $a$, thay vì quan sát ai đó đã chọn nó và may mắn thành công.
 
 Ví dụ này bác bỏ một điều: "cứ yêu cầu điểm cao là kỳ vọng sẽ cao". Trong môi trường tất định, nơi cùng hành động luôn cho cùng kết quả, không có may mắn để lọc nhầm, và cách đặt điều kiện có thể rất hữu ích.
+
+:::far Cánh cửa mười phần trăm ở R19
+Hindsight nghĩa là nhìn lại sau khi đã biết kết quả. HER ở [R19](lesson:rl-goals-hindsight) cũng làm vậy: chơi xong mới gắn cho lượt chơi cái mục tiêu mà nó tình cờ đạt được. Và nó hỏng ở đúng chỗ này. Cánh cửa chỉ mở $10\%$ số lần, nhưng trong nhóm được gắn mục tiêu "phòng bên" thì lần nào đẩy cửa cũng thành công. Khi nhãn được chọn sau khi thấy kết quả, hãy hỏi phần may rủi đã chui vào nhãn chưa.
+:::
 
 [[15 conceptlab]]
 % model=return_conditioning id=orl-sequence-modeling-lab-1
@@ -79,13 +91,13 @@ Giả sử Decision Transformer của bạn vượt BC. Rất dễ kết luận 
 
 RvS cho ta một mốc so sánh rất đáng có: policy có điều kiện dùng mạng đơn giản, không cần Transformer trên chuỗi, vẫn đạt được cải thiện trên các bộ bài được nghiên cứu. Vì vậy hãy chạy thêm BC thường, BC chỉ học từ các lượt điểm cao, và một MLP nhận mục tiêu return hoặc đích đến. Mỗi mốc bớt đi một thay đổi, và bạn sẽ thấy phần tăng nằm ở đâu.
 
-Còn vài chi tiết lặng lẽ đổi cả mục tiêu huấn luyện. Lấy mẫu đều theo ván khác lấy mẫu đều theo bước, vì ván dài sẽ chiếm nhiều chỗ hơn. Trung bình loss theo token cũng khác trung bình theo ván. Đoạn ngữ cảnh ngắn có thể cắt mất thông tin về nhiệm vụ, còn mô hình lớn có thể thuộc lòng từng ván, nên hãy chia train và test theo nguyên ván.
+Còn vài chi tiết lặng lẽ đổi cả mục tiêu huấn luyện. Lấy mẫu đều theo ván khác lấy mẫu đều theo bước, vì ván dài sẽ chiếm nhiều chỗ hơn (O6.10). Trung bình loss theo token cũng khác trung bình theo ván. Đoạn ngữ cảnh ngắn có thể cắt mất thông tin về nhiệm vụ, còn mô hình lớn có thể thuộc lòng từng ván, nên hãy chia train và test theo nguyên ván.
 
 ## O9.6 | Ghép hai nửa đường tốt thành một đường tốt
 
-Có một khả năng mà phương pháp dựa trên value nổi tiếng là làm được, gọi là stitching. Dữ liệu có một ván đi tốt nửa đầu rồi hỏng, và một ván khác khởi đầu dở nhưng nửa sau rất tốt, hai ván gặp nhau ở giữa. Bellman nối được chúng: giá trị cao của nửa sau truyền ngược về trạng thái chung, rồi về tới điểm xuất phát, dù chưa ván nào đi trọn con đường tốt.
+Bỏ critic đi, ta có đánh mất gì không? O1 hứa rằng quy hoạch động có thể *ghép* (stitching) hai đoạn đường tốt thành một đường chưa ai đi trọn. Hãy xem lời hứa ấy còn lại bao nhiêu. Dữ liệu có một ván đi tốt nửa đầu rồi hỏng, và một ván khác khởi đầu dở nhưng nửa sau rất tốt, hai ván gặp nhau ở giữa. Bellman nối được chúng: giá trị cao của nửa sau truyền ngược về trạng thái chung, rồi về tới điểm xuất phát, dù chưa ván nào đi trọn con đường tốt.
 
-Mô hình có điều kiện gặp khó ở đây vì một lý do cụ thể. Ở điểm xuất phát, dữ liệu chưa từng có lượt nào đạt điểm cao, nên cặp (trạng thái đầu, mục tiêu cao) là một đầu vào nó chưa từng thấy. Nó phải ngoại suy. Khả năng tổng quát hóa hoặc kiến trúc có thể giúp, và cũng có thể không. Vì thế đừng tin câu "DT không bao giờ ghép được", cũng đừng tin câu "DT ghép tốt như [IQL](lesson:orl-iql)".
+Mô hình có điều kiện gặp khó ở đây vì một lý do cụ thể. Ở điểm xuất phát, dữ liệu chưa từng có lượt nào đạt điểm cao, nên cặp (trạng thái đầu, mục tiêu cao) là một đầu vào nó chưa từng thấy. Nó phải ngoại suy. Khả năng tổng quát hóa hoặc kiến trúc có thể giúp, và cũng có thể không. Vì thế hãy nghi ngờ cả hai câu bạn sẽ gặp trên mạng: "DT không bao giờ ghép được" và "DT ghép tốt như [IQL](lesson:orl-iql)".
 
 Khi muốn thử, hãy kiểm tra xem hai ván có thật sự gặp nhau ở cùng một trạng thái không. Nếu mỗi ván theo một mục tiêu ẩn khác nhau, "cùng trạng thái" trong mắt mô hình có thể là hai tình huống khác. Cũng nên thống kê những cặp trạng thái và mục tiêu nào có trong dữ liệu. Đây lại là câu chuyện độ phủ của O1 và [O7](lesson:orl-policy-constraints), chỉ thêm một chiều mới là mục tiêu.
 
@@ -103,7 +115,9 @@ Người học LLM sẽ thấy quen: chỉ giữ các lời giải đúng rồi 
 
 Reward cũng phải đổi sang cùng đơn vị: $0{,}8-1/10=0{,}7$. Nếu quên và trừ thẳng, bạn được $0{,}8-1=-0{,}2$, một đầu vào mô hình có lẽ chưa thấy bao giờ. Chương trình không báo lỗi, policy chỉ âm thầm chơi dở. Có người thấy số âm thì kẹp về $0$ cho gọn; làm vậy là thay đổi luôn cách điều khiển, và phải ghi lại.
 
-Nếu mục tiêu là reward *trung bình* trên mỗi bước còn lại thì phép trừ lại khác. Với $n$ bước còn lại và mục tiêu $g$, tổng còn cần là $ng$; nhận $r$ rồi thì còn $ng-r$ chia cho $n-1$ bước, tức $(ng-r)/(n-1)$ khi $n>1$. Ví dụ cần $8$ điểm trong $4$ bước, mục tiêu trung bình là $2$. Nhận $1$ điểm ở bước đầu, bạn phải đuổi theo $7/3$ mỗi bước, cao hơn trước chứ không tụt xuống $2-1=1$. Ở bước cuối cùng thì không còn bước nào để chia nữa. Tên cột là "return" thì chưa đủ; hãy ghi rõ đó là tổng hay trung bình, có chiết khấu không, và chia cho bao nhiêu.
+Nếu mục tiêu là reward *trung bình* trên mỗi bước còn lại thì phép trừ lại khác. Ví dụ cần $8$ điểm trong $4$ bước, mục tiêu trung bình là $2$. Nhận $1$ điểm ở bước đầu, bạn còn $7$ điểm phải kiếm trong $3$ bước, tức $7/3$ mỗi bước, cao hơn trước chứ không tụt xuống $2-1=1$.
+
+Viết tổng quát: với $n$ bước còn lại và mục tiêu $g$, tổng còn cần là $ng$. Nhận $r$ rồi thì còn $ng-r$, chia cho $n-1$ bước, được $(ng-r)/(n-1)$ khi $n>1$. Ở bước cuối cùng thì không còn bước nào để chia nữa. Tên cột là "return" thì chưa đủ; hãy ghi rõ đó là tổng hay trung bình, có chiết khấu không, và chia cho bao nhiêu.
 
 [[28 conceptlab]]
 % model=rtg id=orl-sequence-modeling-lab-2

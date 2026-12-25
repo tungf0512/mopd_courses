@@ -1,0 +1,6 @@
+$w_j$ :: Trọng số thứ $j$ của một nơ-ron :: QZ3.1
+$\|x_j\|$ :: Chuẩn của đầu vào thứ $j$ trên tập câu mẫu: đầu vào ấy thường mạnh cỡ nào :: QZ3.1
+$\text{điểm}_j$ :: Điểm Wanda, $|w_j|\cdot\|x_j\|$; điểm thấp thì bị bỏ trước :: QZ3.1
+$x_1,\ x_2$ :: Giá trị của hai đầu vào trên hai mẫu, cùng ví dụ với QZ2 :: QZ3.2
+$2{:}4$ :: Khuôn tỉa: trong bốn trọng số liền nhau có hai số bị bỏ :: QZ3.3
+$k$ :: Số giá trị kỳ dị được giữ lại, tức rank sau khi hạ :: QZ3.5

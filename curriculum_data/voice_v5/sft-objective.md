@@ -23,8 +23,8 @@ Loss giảm đều đặn, mọi thứ trông ổn, vậy mà mô hình không b
 - Phân biệt việc đút sẵn đáp án lúc học với việc mô hình tự sinh lúc dùng.
 - Tính gradient của cross-entropy và chỉ ra đường nó chảy về phần câu hỏi.
 - Dịch nhãn và mặt nạ đúng một lần, không thừa không thiếu.
-.pre B4 về SFT, F8 về đoán token tiếp theo, B7 và TF1 về mô hình ngôn ngữ và Transformer, F2 về likelihood.
-.next SF2 về dữ liệu và khuôn hội thoại, SF3 về ghép chuỗi và mẫu số, SF4 về adapter.
+.pre B4 về SFT và mặt nạ loss, F2 về likelihood, F8 về đoán token tiếp theo. B7 về quy tắc chuỗi để lần theo gradient, TF1 về mặt nạ nhân quả của decoder.
+.next SF2 tạo ra chính cái mặt nạ mà bài này coi là cho sẵn. SF3 chọn mẫu số khi ghép chuỗi, SF4 xem gradient chảy vào adapter.
 [[/]]
 
 ## SF1.1 | Cho câu hỏi, học câu trả lời
@@ -37,6 +37,8 @@ Mô hình sinh từng token một, mỗi token dựa trên câu hỏi và nhữn
 % công thức (giữ nguyên): -\log p_\theta(y|x)=-\sum_{t=1}^T\log p_\theta(y_t|x,y_{<t})
 .cap Loss của cả câu trả lời bằng tổng loss của từng token, mỗi token được đoán khi đã biết câu hỏi và phần trả lời đứng trước nó.
 [[/]]
+
+Thử một câu hai token, xác suất $1/2$ và $1/4$. Cả câu có xác suất $1/8$, loss là $\ln8$, và cộng từng token cũng ra $\ln2+\ln4=\ln8\approx2{,}08$.
 
 Tổng này sau đó còn được chia cho số token, số câu hay số batch. Chia kiểu nào là một quyết định riêng, và [SF3](lesson:sft-packing) dành cả bài cho nó.
 
@@ -58,11 +60,13 @@ Khi học, mô hình đoán token thứ năm thì bốn token trước đó lấ
 
 Cũng vì các token đều đã có sẵn, ta lấy đạo hàm thẳng qua log-softmax. Không có bước lấy mẫu ngẫu nhiên nào nằm giữa đường, nên không cần tới những mẹo như REINFORCE.
 
-Khi đem ra dùng thì khác. Lúc này phần đứng trước do chính mô hình viết. Nếu nó lỡ viết sai một chỗ, nó rơi vào một ngữ cảnh chưa từng gặp trong dữ liệu, và lỗi có thể kéo theo lỗi. Đây là chỗ hay bị hiểu nhầm: gradient của teacher forcing hoàn toàn đúng cho mục tiêu "cho câu mẫu xác suất cao". Vấn đề nằm ở chỗ mục tiêu ấy chưa bao gồm những ngữ cảnh do mô hình tự tạo ra. Thu dữ liệu từ chính mô hình giúp phủ thêm các ngữ cảnh đó, đổi lại bạn phải có nhãn mới cho chúng và tốn thêm chi phí.
+Khi đem ra dùng thì khác. Lúc này phần đứng trước do chính mô hình viết. Nếu nó lỡ viết sai một chỗ, nó rơi vào một ngữ cảnh chưa từng gặp trong dữ liệu, và lỗi có thể kéo theo lỗi. Đây là chỗ hay bị hiểu nhầm: gradient của teacher forcing hoàn toàn đúng cho mục tiêu "cho câu mẫu xác suất cao". Vấn đề nằm ở chỗ mục tiêu ấy chưa bao gồm những ngữ cảnh do mô hình tự tạo ra. Thu dữ liệu từ chính mô hình giúp phủ thêm các ngữ cảnh đó, đổi lại bạn phải có nhãn mới cho chúng và tốn thêm chi phí. Ở [O2](lesson:orl-bc) bạn sẽ gặp lại đúng chuyện này với xe tự lái chỉ học bằng cách bắt chước, và cách chữa ở đó, hỏi chuyên gia ngay tại chỗ học trò đang đứng, cũng là động lực của OPD ở Chương 3.
 
 ## SF1.3 | Gradient của cross-entropy: xác suất trừ đáp án
 
-Tại một vị trí, mô hình cho ra vector logit $z$, softmax biến nó thành xác suất $p$, và đáp án là token $k$. Loss là $\ell=\log\sum_j e^{z_j}-z_k$. Đạo hàm của số hạng đầu theo $z_j$ đúng bằng $p_j$, còn số hạng sau chỉ đóng góp khi $j=k$. Kết quả gọn tới bất ngờ:
+Tại một vị trí, mô hình cho ra vector logit $z$, softmax biến nó thành xác suất $p$, và đáp án là token $k$. Loss là $-\log p_k$ với $p_k=e^{z_k}/\sum_j e^{z_j}$. Log của một thương là hiệu hai log, nên $\ell=\log\sum_j e^{z_j}-z_k$.
+
+Giờ lấy đạo hàm từng số hạng theo $z_j$. Số hạng đầu cho $e^{z_j}$ chia cho tổng, tức chính là $p_j$. Số hạng sau chỉ đóng góp khi $j=k$, và đóng góp đúng $-1$. Kết quả gọn tới bất ngờ:
 
 [[14 formula]]
 % công thức (giữ nguyên): \frac{\partial\ell}{\partial z_j}=p_j-\mathbf1[j=k]
@@ -75,19 +79,21 @@ Giờ thêm mặt nạ $m_t\in\{0,1\}$ và chia cho mẫu số $C>0$ cố địn
 
 ## SF1.4 | Che loss ở câu hỏi, gradient vẫn tới câu hỏi
 
-Ta thử với một mô hình nhỏ hết cỡ. Biểu diễn của câu hỏi là một số $u$. Ở vị trí trả lời, mô hình tính $z=wu$ và phải chọn giữa hai đáp án, trong đó đáp án đúng ứng với $z$ lớn. Loss là $\operatorname{softplus}(-z)$. Phần câu hỏi không có loss nào cả.
+Ta thử với một mô hình nhỏ hết cỡ. Biểu diễn của câu hỏi là một số $u$. Ở vị trí trả lời, mô hình tính $z=wu$ và phải chọn giữa hai đáp án, trong đó đáp án đúng có xác suất $\sigma(z)$. Loss là $-\log\sigma(z)$, viết gọn thành $\operatorname{softplus}(-z)$. Phần câu hỏi không có loss nào cả.
 
-Đạo hàm theo $u$ bằng $-w\,\sigma(-z)$. Với $u=w=1$, nó bằng khoảng $-0{,}2689$, rõ ràng khác 0. Lý do đơn giản: muốn trả lời đúng hơn thì hiểu câu hỏi tốt hơn cũng là một cách, và gradient tìm ra cách đó. Trong Transformer thật, đường này đi qua attention, từ vị trí trả lời ngược về các vị trí của câu hỏi.
+Dùng quy tắc chuỗi: loss đổi theo $z$ với tốc độ $-\sigma(-z)$, còn $z=wu$ đổi theo $u$ với tốc độ $w$. Nhân lại, đạo hàm theo $u$ bằng $-w\,\sigma(-z)$. Với $u=w=1$, nó bằng khoảng $-0{,}2689$, rõ ràng khác 0. Muốn trả lời đúng hơn thì hiểu câu hỏi tốt hơn cũng là một cách, và gradient tìm ra cách đó. Trong Transformer thật, đường này đi qua attention, từ vị trí trả lời ngược về các vị trí của câu hỏi.
+
+Thử đi một bước ngược gradient với learning rate $1$, giữ yên $w$: $u$ thành $1{,}2689$, và xác suất của đáp án đúng từ $\sigma(1)\approx0{,}73$ lên $0{,}78$. Chỉ sửa cách biểu diễn câu hỏi mà câu trả lời đã khá lên.
 
 Đây là quy tắc chuỗi trên một ví dụ tí hon, nên đừng suy ra embedding nào của câu hỏi cũng đổi sau mỗi bước. Có một trường hợp gần giống sẽ gặp ở [SF4](lesson:sft-adapters): khi đóng băng trọng số gốc để học adapter, trọng số ấy không thay đổi, nhưng gradient vẫn phải *đi xuyên qua* chúng để tới các adapter ở lớp dưới.
 
 ## SF1.5 | Lỗi lệch một ô
 
-Lỗi này đáng sợ vì nó im lặng. Lấy chuỗi `[BOS, U, A, EOT]`, trong đó `U` là lời người dùng, `A` là câu trả lời, `EOT` là token kết thúc lượt. Ta muốn chấm `A` và `EOT`, nên đánh dấu `[0, 0, 1, 1]`.
+Mặt nạ vừa rồi được đặt đúng chỗ. Đặt lệch một ô thì sao? Lỗi này đáng sợ vì nó im lặng. Lấy chuỗi `[BOS, U, A, EOT]`, trong đó `U` là lời người dùng, `A` là câu trả lời, `EOT` là token kết thúc lượt. Ta muốn chấm `A` và `EOT`, nên mặt nạ gốc `raw_mask` là `[0, 0, 1, 1]`.
 
-Mô hình nhân quả đọc token này để đoán token kế tiếp, nên đầu vào là `ids[:-1]` và nhãn là `ids[1:]`. Mặt nạ phải đi theo *nhãn*, tức `raw_mask[1:]`, bằng `[0, 1, 1]`. Đọc lại cho chắc: logit ở `U` đoán `A`, được chấm; logit ở `A` đoán `EOT`, được chấm.
+Mô hình nhân quả đọc token này để đoán token kế tiếp, nên đầu vào là `ids[:-1]` (bỏ token cuối) và nhãn là `ids[1:]` (bỏ token đầu). Mặt nạ nói "chấm token này", mà token được chấm là nhãn, nên nó phải đi theo *nhãn*: `raw_mask[1:]`, bằng `[0, 1, 1]`. Đọc lại cho chắc: logit ở `U` đoán `A`, được chấm; logit ở `A` đoán `EOT`, được chấm.
 
-Nếu lỡ cắt đầu kia, `raw_mask[:-1]` cho `[0, 0, 1]`. Kích thước vẫn khớp, chương trình vẫn chạy, nhưng token `A` đầu tiên của câu trả lời biến mất khỏi loss. Nhìn kích thước tensor sẽ không bao giờ phát hiện ra.
+Nếu lỡ cắt đầu kia, `raw_mask[:-1]` cho `[0, 0, 1]`. Kích thước vẫn khớp, chương trình vẫn chạy, nhưng token `A` đầu tiên của câu trả lời biến mất khỏi loss. Kiểm tra kích thước tensor không bao giờ phát hiện ra lỗi này, phải in từng hàng ra đọc.
 
 Nhiều thư viện tự dịch nhãn bên trong. Khi đó bạn để nhãn thẳng hàng với `input_ids` và đánh dấu chỗ không học bằng giá trị bỏ qua. Dịch thêm lần nữa ở phần chuẩn bị dữ liệu là thành lệch hai ô. Cũng tương tự, hàm cross-entropy có sẵn thường nhận logit và tự lo log-softmax, nên đừng đưa cho nó xác suất đã qua softmax.
 
@@ -126,6 +132,10 @@ Nếu muốn hiểu vì sao log-loss là thước đo trung thực, và vì sao 
 Từ đầu bài tới giờ, cả ngữ cảnh lẫn đáp án đều lấy từ câu mẫu. Có thể tách hai thứ này ra. Để student tự viết phần đầu, rồi hỏi teacher: "tới đây thì token tiếp theo nên là gì?". Token teacher đưa ra trở thành nhãn. Nếu teacher lấy mẫu theo phân phối $q$ của nó, thì tính trung bình qua nhiều lần hỏi, gradient khớp với cross-entropy giữa $q$ và student tại đúng ngữ cảnh ấy. Phần đầu do student viết chỉ làm ngữ cảnh và không bị chấm, nhưng như ở SF1.4, gradient vẫn chảy qua biểu diễn của nó.
 
 Nếu teacher không dừng ở một token mà viết tiếp cả câu, thì từ token thứ hai trở đi, ngữ cảnh đã có phần của teacher, không còn là nơi student tự đi tới. Khi ghi dữ liệu, hãy đánh dấu token nào được chấm trên ngữ cảnh của student, token nào trên ngữ cảnh do teacher viết tiếp. [OD2](lesson:od-state-coverage) cho một ví dụ về trộn hai loại ngữ cảnh, [OD3](lesson:od-query-design) bàn việc bạn được hỏi teacher những gì thì ước lượng được những gì.
+
+:::far Từ một đáp án tới cả phân phối
+Lấy công thức $p_j-\mathbf1[j=k]$ ở SF1.3 rồi cho $k$ rút từ teacher $q$. Trung bình của $\mathbf1[j=k]$ chính là xác suất $q_j$, nên gradient trung bình là $p_j-q_j$. Đó là gradient của distillation ở [KD1](lesson:kd-distributions) khi temperature bằng $1$. SFT là trường hợp $q$ dồn hết vào một token. Vậy nếu được chọn, bạn muốn teacher trả cả phân phối hay trả một token rút ngẫu nhiên? Hai cách cùng trung bình, khác nhau ở độ nhiễu.
+:::
 
 [[35 quiz]]
 .qs

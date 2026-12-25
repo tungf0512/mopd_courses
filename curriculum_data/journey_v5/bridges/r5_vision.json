@@ -1,0 +1,35 @@
+{
+ "lessons": {
+  "vl-vit-clip": {
+   "from": [
+    "pe-families",
+    "em-sentence"
+   ],
+   "to": "vl-connector",
+   "role": "Biến ảnh thành token và dạy nghĩa bằng câu chữ",
+   "start": "PE1 cho thấy attention không mask chỉ xem đầu vào như một túi vector, muốn có chỗ đứng thì phải cộng thêm vào. EM3 thì dạy hai câu hợp nhau nằm gần nhau bằng trò chọn câu ghép cặp. Cả hai chưa hề đòi đầu vào phải là chữ. Thay một nửa số câu bằng ảnh, ta cần sửa những gì?",
+   "recall": {
+    "q": "Ở EM3, câu sai trong trò chọn câu ghép cặp lấy từ đâu?",
+    "a": "Từ chính batch: câu ghép cặp của các truy vấn khác. Lát nữa mỗi bức ảnh cũng dùng câu chữ của các ảnh khác làm câu sai, và ngược lại."
+   },
+   "end": "Bạn đếm được token của một bức ảnh và tính được loss kéo ảnh về gần câu chữ của nó. Nhưng CLIP chỉ biết chấm xem câu nào hợp, chưa biết trả lời. VL2 đem cả dãy token ảnh đặt trước mặt một LLM, và gặp ngay một rắc rối: hai bên chưa chung không gian vector."
+  },
+  "vl-connector": {
+   "from": [
+    "vl-vit-clip",
+    "tf-architectures"
+   ],
+   "to": "g1-sampling",
+   "role": "Đưa token ảnh vào LLM mà không làm hỏng phần chữ",
+   "start": "VL1 để lại 576 vector cho mỗi ảnh cạnh 336, và một giới hạn: ép chúng thành một vector thì mất số lượng lẫn chỗ đứng. TF1 cho thấy một dãy có thể hỏi một dãy khác qua cross-attention, dù hai dãy dài ngắn khác nhau. Còn thiếu một chuyện rất cụ thể: LLM chờ vector của riêng nó, còn vector ảnh thì khác cả số chiều lẫn ý nghĩa.",
+   "recall": {
+    "q": "Trong cross-attention, số vector đầu ra bằng số query hay số key?",
+    "a": "Bằng số query, vì mỗi query lấy một trung bình có trọng số của các value. Nhờ vậy 32 query đủ để rút 576 token ảnh còn 32."
+   },
+   "end": "Bạn nối được ảnh vào LLM, biết giữ yên phần nào trong lúc dạy, và biết loss chỉ rơi vào các token trả lời. Vậy chính LLM ấy học đoán chữ ra sao, và khi viết thì chọn chữ kế tiếp bằng cách nào? F8 trả lời cả hai."
+  }
+ },
+ "chapters": {
+  "vl-vit-clip": "Transformer bạn vừa lắp chỉ đòi một dãy vector, không đòi dãy ấy phải đến từ chữ. Hai bài này thử điều đó với ảnh. VL1 cắt ảnh thành token và dạy chúng mang nghĩa bằng câu chữ đi kèm. VL2 đưa dãy token ấy vào LLM, trả giá bằng ngữ cảnh, và đo xem mô hình nhìn ảnh thật hay chỉ nói theo thói quen."
+ }
+}

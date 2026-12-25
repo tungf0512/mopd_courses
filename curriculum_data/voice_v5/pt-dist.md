@@ -18,19 +18,21 @@ Bạn có 8 GPU mà mã của bạn mới dùng một. Có hai cách để cả 
 - Hiểu rank, local rank, world size và lệnh `torchrun`.
 - Dùng DDP khi mô hình vừa một GPU.
 - Dùng FSDP2 để chia trạng thái mô hình và ước lượng bộ nhớ mỗi GPU.
-.pre P2–P3, F4 về bộ nhớ của Adam, G0 (NCCL). S1 sẽ đếm lại 16 byte mỗi tham số thật kỹ.
-.next S4 (bản đồ song song hóa), FW3 (`accelerate launch`), D5.4.
+.pre P2 cho vòng huấn luyện năm dòng mà cả tám tiến trình cùng chạy, P3 cho autocast bf16. F4 về hai moment Adam giữ cho mỗi tham số và về nhiễu của mini-batch, G0 về lần đầu bạn chạy `torchrun` với NCCL. S1 sẽ đếm lại 16 byte mỗi tham số thật kỹ.
+.next S4 đặt DDP và FSDP vào bản đồ chung của các kiểu song song hóa, FW3 dùng `accelerate launch` để khởi động đúng các tiến trình này, D5.4 tính trước xem thí nghiệm của bạn có vừa tám GPU không.
 [[/]]
 
-Nghe tới huấn luyện phân tán, nhiều người nghĩ tới một chương trình trung tâm ra lệnh cho 8 GPU. PyTorch làm đơn giản hơn: chạy **8 bản của cùng một chương trình**, mỗi bản là một tiến trình giữ một GPU, và thỉnh thoảng chúng dừng lại trao đổi dữ liệu qua NCCL (bạn đã thử ở Lab 2 của bài G0).
+Nghe tới huấn luyện phân tán, nhiều người nghĩ tới một chương trình trung tâm ra lệnh cho 8 GPU. PyTorch làm đơn giản hơn: chạy 8 bản của cùng một chương trình, mỗi bản là một tiến trình giữ một GPU, và thỉnh thoảng chúng dừng lại trao đổi dữ liệu qua NCCL, thư viện giao tiếp giữa các GPU mà bạn đã thử ở Lab 2 của bài G0.
 
 Vì chương trình giống hệt nhau, mỗi tiến trình phải biết mình là ai. Lệnh `torchrun` khởi động chúng và phát cho mỗi tiến trình ba con số: **rank** là số thứ tự trong toàn bộ nhóm, **local rank** là số thứ tự GPU trong máy của nó, **world size** là tổng số tiến trình. Với một máy 8 GPU, rank và local rank trùng nhau, chạy từ 0 tới 7. Chỉ khi có nhiều máy chúng mới khác nhau.
 
 ## P4.1 | DDP: tám bản sao, mỗi bản học một phần dữ liệu
 
-Tám bạn cùng giữ một cuốn vở giống hệt nhau. Mỗi bạn làm một phần bài tập khác nhau, ghi ra những chỗ cần sửa, rồi cả nhóm lấy trung bình các ghi chú ấy và cùng sửa vở như nhau. **DistributedDataParallel** (DDP) hoạt động đúng như thế. Mỗi GPU giữ một bản đầy đủ của mô hình, nhận một phần dữ liệu riêng nhờ `DistributedSampler`, và tính gradient trên phần đó. Sau đó phép **all-reduce** lấy trung bình gradient của mọi GPU. Ai cũng cập nhật bằng cùng một gradient nên sau mỗi bước các bản sao lại giống hệt nhau.
+Tám bạn cùng giữ một cuốn vở giống hệt nhau. Mỗi bạn làm một phần bài tập khác nhau, ghi ra những chỗ cần sửa, rồi cả nhóm lấy trung bình các ghi chú ấy và cùng sửa vở như nhau. **DistributedDataParallel** (DDP) hoạt động đúng như thế. Mỗi GPU giữ một bản đầy đủ của mô hình, nhận một phần dữ liệu riêng nhờ `DistributedSampler`, và tính gradient trên phần đó. Sau đó phép **all-reduce** lấy trung bình gradient của mọi GPU: ai cũng gửi phần của mình đi và nhận về cùng một kết quả. Ai cũng cập nhật bằng cùng một gradient nên sau mỗi bước các bản sao lại giống hệt nhau.
 
-Trao đổi gradient tốn thời gian, nên DDP không đợi backward xong mới bắt đầu. Nó gom gradient vào từng "xô", xô nào đầy thì gửi đi ngay trong lúc backward vẫn chạy tiếp. Phần lớn thời gian giao tiếp nhờ vậy được giấu sau thời gian tính.
+Vòng lặp năm dòng ở P2 vẫn nguyên trong mỗi tiến trình. DDP chỉ chen phép lấy trung bình ấy vào giữa backward và step.
+
+Phép chen vào ấy tốn thời gian, nên DDP không đợi backward xong mới bắt đầu trao đổi. Nó gom gradient vào từng "xô", xô nào đầy thì gửi đi ngay trong lúc backward vẫn chạy tiếp. Phần lớn thời gian giao tiếp nhờ vậy được giấu sau thời gian tính.
 
 Có một dòng rất dễ quên: gọi `sampler.set_epoch(epoch)` ở đầu mỗi epoch. Thiếu nó, chương trình vẫn chạy bình thường, chỉ là epoch nào cũng dùng cùng một thứ tự dữ liệu.
 
@@ -50,6 +52,10 @@ Tám cuốn vở giống hệt nhau thì bảy cuốn là thừa. DDP chấp nh�
 
 **FSDP** (Fully Sharded Data Parallel) chia cả ba thứ đó thành 8 phần, mỗi GPU chỉ giữ một phần. Ý tưởng này đến từ ZeRO (bài S4). Nhưng muốn tính một lớp thì phải có đủ tham số của lớp ấy. Vì vậy, ngay trước khi tính, các GPU góp phần của mình để ghép tạm lớp đó, gọi là **all-gather**, dùng xong thì bỏ. Sau backward, gradient được cộng lại rồi chia ra ngay, gọi là **reduce-scatter**, để mỗi GPU chỉ nhận phần gradient ứng với phần tham số nó giữ.
 
+:::slow Mỗi GPU chỉ giữ một phần tám, lấy đâu ra cả lớp để tính?
+Quay lại cuốn vở. Bây giờ chỉ còn một cuốn, trang của từng chương chia đều cho tám bạn. Tới chương 3, mỗi bạn chép phần chương 3 của mình cho bảy bạn kia, thế là ai cũng cầm trọn chương 3 để làm bài. Làm xong thì bỏ bản chép. Ở bất kỳ lúc nào, một bạn cầm một phần tám cuốn vở cộng đúng một chương trọn vẹn, chưa bao giờ phải cầm cả cuốn.
+:::
+
 Trong PyTorch hiện đại, bạn dùng hàm `fully_shard`, thường được gọi là FSDP2. Áp nó lên từng lớp trước, rồi áp lên cả mô hình.
 
 [[8 mathdeep]]
@@ -64,10 +70,16 @@ Trong PyTorch hiện đại, bạn dùng hàm `fully_shard`, thường được 
 .origin Ý tưởng chia trạng thái đến từ ZeRO của Rajbhandari và cộng sự (2020). FSDP là bản hiện thực ý tưởng đó trong PyTorch.
 [[/]]
 
-Dù chọn cách nào, có một con số thay đổi mà bạn phải để ý: **batch hiệu dụng**, bằng batch mỗi GPU nhân số GPU nhân số bước cộng dồn gradient. Chuyển từ 1 lên 8 GPU mà giữ nguyên batch mỗi GPU thì mỗi lần cập nhật dựa trên lượng dữ liệu gấp 8. Learning rate cũ có thể không còn hợp nữa.
+Dù chọn cách nào, có một con số thay đổi mà bạn phải để ý: **batch hiệu dụng**, tức số mẫu đứng sau một lần cập nhật. Nó bằng batch mỗi GPU nhân số GPU nhân số bước cộng dồn gradient. Chẳng hạn mỗi GPU nhận 4 mẫu, có 8 GPU, và bạn cộng dồn 2 bước rồi mới cập nhật, thì một lần cập nhật dựa trên $4\times8\times2=64$ mẫu.
+
+Chuyển từ 1 lên 8 GPU mà giữ nguyên batch mỗi GPU thì mỗi lần cập nhật dựa trên lượng dữ liệu gấp 8. Gradient lúc đó bớt rung hẳn, nên learning rate đã chỉnh cho một GPU có thể không còn hợp nữa.
+
+:::far Tám GPU, nhìn từ bài xác suất
+All-reduce là một phép lấy trung bình mẫu, thứ F1 đã khảo sát: trung bình của $n$ mẫu độc lập có sai số chuẩn $\sigma/\sqrt n$. F4.2 viết lại điều ấy cho gradient, với hiệp phương sai của nhiễu là $\Sigma/B$. Batch hiệu dụng gấp 8 thì độ rung chỉ giảm $\sqrt8$ lần, chưa tới ba. F4.2 cũng dặn rằng "batch gấp đôi thì learning rate gấp đôi" là kinh nghiệm phải chỉnh lại, không rút ra được từ công thức.
+:::
 
 :::key Chọn cách nào?
-Mô hình vừa một GPU và còn dư bộ nhớ thì dùng **DDP**, vừa đơn giản vừa nhanh. Mô hình lớn, hoặc bạn cần chỗ cho batch lớn hơn, thì dùng **FSDP2**. Mô hình cực lớn chạy trên nhiều máy thì phải kết hợp thêm tensor, pipeline hay expert parallelism (bài S4), thường qua framework như Megatron hoặc các thư viện ở bài FW3.
+Mô hình vừa một GPU và còn dư bộ nhớ thì dùng DDP, vừa đơn giản vừa nhanh. Mô hình lớn, hoặc bạn cần chỗ cho batch lớn hơn, thì dùng FSDP2. Mô hình cực lớn chạy trên nhiều máy thì phải kết hợp thêm tensor, pipeline hay expert parallelism (bài S4), thường qua framework như Megatron hoặc các thư viện ở bài FW3.
 :::
 
 [[11 gpulab]]
@@ -97,13 +109,15 @@ Mô hình vừa một GPU và còn dư bộ nhớ thì dùng **DDP**, vừa đơ
 
 ## P4.3 | Tám GPU có thật sự bằng một batch lớn gấp tám?
 
-Ta thường coi 8 GPU, mỗi GPU $b$ mẫu, là một batch $8b$ mẫu. Điều này đúng khi loss ở mỗi rank là trung bình trên cùng $b$ mẫu, và phép tính xuôi của mỗi mẫu không phụ thuộc mẫu khác. Lúc đó trung bình gradient của $G$ rank chính là gradient trung bình trên $Gb$ mẫu. Nhưng nếu rank 0 có một mẫu còn rank 1 có chín mẫu thì sao? DDP vẫn cho hai rank trọng số bằng nhau, nên mẫu lẻ loi ở rank 0 nặng gấp chín lần mỗi mẫu ở rank 1. Với LLM, chuyện này xảy ra khi số token được tính loss ở các rank khác nhau.
+Ta thường coi 8 GPU, mỗi GPU $b$ mẫu, là một batch $8b$ mẫu. Điều này đúng khi loss ở mỗi rank là trung bình trên cùng $b$ mẫu, và phép tính xuôi của mỗi mẫu không phụ thuộc mẫu khác. Lúc đó trung bình gradient của $G$ rank chính là gradient trung bình trên $Gb$ mẫu, vì trung bình của các trung bình bằng trung bình chung khi mọi nhóm đông như nhau.
+
+Khi các nhóm không đông như nhau thì hết đúng. Giả sử rank 0 có một mẫu còn rank 1 có chín mẫu. DDP vẫn cho hai rank trọng số bằng nhau, nên mẫu lẻ loi ở rank 0 nặng gấp chín lần mỗi mẫu ở rank 1. Với LLM, chuyện này xảy ra khi số token được tính loss ở các rank khác nhau. OP3 đã dặn về chính chỗ này: chia cho số token nào thì con số ấy phải đi cùng tử số qua cả bước gộp giữa các máy.
 
 Lỗi này trốn rất khéo. Giả sử tổng loss ở hai rank là 2 và 18, với số token hợp lệ là 1 và 9. Trung bình tại mỗi rank đều bằng 2, trung bình chung cũng bằng 2, mọi thứ trông ổn. Đổi tổng loss của rank 0 thành 4. Trung bình của hai trung bình là $(4+2)/2=3$, trong khi giá trị đúng trên toàn bộ token là $22/10=2{,}2$. Khi tự viết loss phân tán, hãy bắt đầu từ tổng loss và tổng số token thật, rồi xem DDP đã chia gradient cho bao nhiêu để bù lại. Đừng nhân bừa với một world size viết cứng khi chưa lần theo hết các phép lấy trung bình.
 
-Với FSDP, mục tiêu học không đổi, chỉ có cách cất và chuyển tham số là khác. Có vài điều cần nhớ khi dùng. Hãy tạo optimizer *sau* khi gọi `fully_shard`, để nó giữ đúng các tham số đã chia. Với mô hình rất lớn, dựng cả mô hình trên từng GPU rồi mới chia có thể hết bộ nhớ ngay từ đầu, nên cần cách khởi tạo và nạp checkpoint riêng. Và $16N/G$ chỉ là phần thường trú: đỉnh thật còn gồm các lớp đang ghép tạm, phần tải trước và activation. Thêm GPU không làm activation nhỏ đi, nên có khi bạn phải dùng thêm activation checkpointing.
+Với FSDP, mục tiêu học không đổi, chỉ có cách cất và chuyển tham số là khác, nên những điều cần nhớ đều xoay quanh bộ nhớ. Hãy tạo optimizer *sau* khi gọi `fully_shard`, để nó giữ đúng các tham số đã chia. Với mô hình rất lớn, dựng cả mô hình trên từng GPU rồi mới chia có thể hết bộ nhớ ngay từ đầu, nên cần cách khởi tạo và nạp checkpoint riêng. Và $16N/G$ chỉ là phần thường trú: đỉnh thật còn gồm các lớp đang ghép tạm, phần tải trước và activation. Thêm GPU không làm activation nhỏ đi, nên có khi bạn phải dùng thêm activation checkpointing.
 
-Bạn hãy tự kiểm bằng một bước duy nhất: chạy hai rank trên một tập nhỏ cố định, rồi so với một GPU dùng batch gộp, tắt Dropout cho dễ đối chiếu. So cả loss lẫn tham số sau khi cập nhật. Cũng để ý rằng sampler có thể lặp lại vài mẫu cho đủ chia đều. Khi huấn luyện thì hãy ghi lại những mẫu lặp đó, còn khi đánh giá thì phải tránh đếm một câu hỏi hai lần. Cuối cùng, lưu checkpoint theo đúng cách dành cho mô hình phân tán và thử nạp lại *trước* khi bắt đầu một lần chạy dài.
+Cả hai loại lỗi trên đều bắt được bằng một bước huấn luyện duy nhất: chạy hai rank trên một tập nhỏ cố định, rồi so với một GPU dùng batch gộp, tắt Dropout cho dễ đối chiếu. So cả loss lẫn tham số sau khi cập nhật. Cũng để ý rằng sampler có thể lặp lại vài mẫu cho đủ chia đều. Khi huấn luyện thì hãy ghi lại những mẫu lặp đó, còn khi đánh giá thì phải tránh đếm một câu hỏi hai lần. Cuối cùng, lưu checkpoint theo đúng cách dành cho mô hình phân tán và thử nạp lại *trước* khi bắt đầu một lần chạy dài.
 
 Phần giải thích chính thức về cơ chế này có trong [bài hướng dẫn DDP của PyTorch](https://docs.pytorch.org/tutorials/beginner/ddp_series_theory.html).
 

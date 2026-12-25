@@ -18,17 +18,19 @@ Xác suất đi từ 0,50 lên 0,51, và một xác suất khác đi từ 0,01 l
 - Dùng độ dài Fisher để so hai thay đổi xác suất.
 - Nối hai cách trộn teacher với hai chiều của KL.
 - Tách phần lỗi do họ mô hình khỏi phần lỗi do huấn luyện chưa xong.
-.pre IT4 về KL. KD3 sẽ dùng lại khi trộn nhiều teacher.
-.next KL2 về trust region.
+.pre IT4 về KL và lý do nó chưa phải khoảng cách; IT5 về thông tin Fisher của đồng xu; IT2 về thông tin tương hỗ.
+.next KD3 về trộn nhiều teacher, KD5 về sàn của một student nhỏ, KL2 về bước đi có ngân sách KL.
 [[/]]
 
 ## IT11.1 | Dịch xác suất đi $0{,}01$ là xa hay gần?
 
 Một đồng xu cân bằng bị ai đó làm lệch, xác suất ngửa từ $0{,}50$ thành $0{,}51$. Bạn phải tung hàng chục nghìn lần mới dám chắc có gì khác. Còn một sự cố hiếm tăng từ $0{,}01$ lên $0{,}02$ nghĩa là nó xảy ra gấp đôi, và vài nghìn lần quan sát là đủ thấy. Cùng một bước $0{,}01$ trên trục số, nhưng về mặt thống kê một bước ngắn, một bước dài.
 
-**Hình học thông tin** lấy đúng ý đó làm thước đo: hai phân phối càng dễ phân biệt bằng dữ liệu thì càng xa nhau. Với một xác suất $p$, thước này gọi là độ dài Fisher và bằng $2\,|\arcsin\sqrt p-\arcsin\sqrt q|$. Áp vào ba bước $0{,}01$ bắt đầu từ $0{,}5$, $0{,}1$ và $0{,}01$, ta được $0{,}0200$, $0{,}0326$ và $0{,}0835$. Bước cuối dài gấp bốn lần bước đầu.
+**Hình học thông tin** lấy đúng ý đó làm thước đo: hai phân phối càng dễ phân biệt bằng dữ liệu thì càng xa nhau. IT5 đã cho nguyên liệu: thông tin Fisher của đồng xu là $\frac{1}{p(1-p)}$, lớn vọt lên khi $p$ gần $0$. Lấy căn của nó rồi cộng dồn từ $p$ tới $q$, ta được độ dài Fisher, với đáp số gọn là $2\,|\arcsin\sqrt p-\arcsin\sqrt q|$.
 
-Thước này có họ hàng với KL. Khi hai phân phối gần nhau, KL xấp xỉ nửa bình phương độ dài Fisher. Ở bước đầu, lab cho KL $=0{,}000200$ và nửa bình phương cũng $0{,}000200$. Ở bước cuối, hai số là $0{,}003119$ và $0{,}003483$: vẫn cùng cỡ, nhưng bước đi đã hơi dài so với một phép xấp xỉ chỉ đúng khi hai điểm thật gần nhau.
+Áp vào ba bước $0{,}01$ bắt đầu từ $0{,}5$, $0{,}1$ và $0{,}01$, ta được $0{,}0200$, $0{,}0326$ và $0{,}0835$. Bước cuối dài gấp bốn lần bước đầu.
+
+Thước này có họ hàng với KL. Khi hai phân phối gần nhau, KL xấp xỉ nửa bình phương độ dài Fisher, đúng số hạng bậc hai ở IT5. Ở bước đầu, lab cho KL $=0{,}000200$ và nửa bình phương cũng $0{,}000200$. Ở bước cuối, hai số là $0{,}003119$ và $0{,}003483$: vẫn cùng cỡ, nhưng bước này đã hơi dài cho một phép xấp xỉ tại chỗ.
 
 Nếu thích nghe giảng, bạn có thể xem [video giới thiệu của Frank Nielsen](https://www.youtube.com/watch?v=w6r_jsEBlgU). Nội dung ở đây dựa trên [bài tổng quan cùng tác giả](https://arxiv.org/abs/1808.08271), không dựa trên video, và chỉ chọn những ý dùng được cho distillation.
 
@@ -41,16 +43,18 @@ Nếu thích nghe giảng, bạn có thể xem [video giới thiệu của Frank
 
 Có thước rồi, giờ ta thử đi từ điểm này tới điểm kia. Lấy hai teacher trên ba token. Teacher A đặt $0{,}90$ vào token 1, teacher B đặt $0{,}90$ vào token 3, và cả hai cùng cho token 2 đúng $0{,}09$. Bạn muốn một student đứng giữa hai người. "Đi thẳng từ A tới B" nghe rất rõ ràng, cho tới khi bạn phải viết nó ra:
 
-- **Cộng xác suất** (đường m). Điểm giữa là $(0{,}455;\,0{,}090;\,0{,}455)$. Ý kiến của cả hai teacher đều còn, mỗi bên một nửa.
-- **Cộng log-xác suất rồi chuẩn hóa** (đường e). Điểm giữa là $(0{,}339;\,0{,}322;\,0{,}339)$. Token 2 vốn chẳng ai thích nhất, vậy mà tăng hơn ba lần, vì cũng chẳng ai ghét nó.
+- **Cộng xác suất** (đường m, từ *mixture*). Điểm giữa là $(0{,}455;\,0{,}090;\,0{,}455)$. Ý kiến của cả hai teacher đều còn, mỗi bên một nửa.
+- **Cộng log-xác suất rồi chuẩn hóa** (đường e, từ *exponential*). Điểm giữa là $(0{,}339;\,0{,}322;\,0{,}339)$. Token 2 vốn chẳng ai thích nhất, vậy mà tăng hơn ba lần, vì cũng chẳng ai ghét nó.
 
 Cả hai đều thẳng, mỗi đường thẳng trong một hệ tọa độ. Đây chính là hai cách trộn teacher bạn sẽ gặp ở [KD3](lesson:kd-mixtures). Hình học thông tin giải thích vì sao lại là hai cách này: mỗi chiều của KL sinh ra một cách.
 
-Lab kiểm tra bằng cách quét lưới, thử mọi student có thể rồi giữ lại người tốt nhất cho cả hai teacher. Nếu cộng hai forward KL, người thắng là $(0{,}455;\,0{,}090;\,0{,}455)$, đúng điểm giữa đường m. Nếu cộng hai reverse KL, người thắng là $(0{,}34;\,0{,}32;\,0{,}34)$, đúng điểm giữa đường e trong độ mịn của lưới. Vậy khi chọn chiều KL, bạn đã chọn luôn cách lấy trung bình, dù có viết nó ra hay không.
+Lab kiểm tra bằng cách quét lưới, thử mọi student có thể rồi giữ lại người tốt nhất cho cả hai teacher. Nếu cộng hai forward KL, người thắng là $(0{,}455;\,0{,}090;\,0{,}455)$, đúng điểm giữa đường m. Nếu cộng hai reverse KL, người thắng là $(0{,}34;\,0{,}32;\,0{,}34)$, đúng điểm giữa đường e trong độ mịn của lưới. Forward KL lấy trung bình theo xác suất của teacher, nên hai bộ xác suất cộng vào nhau. Reverse KL chỉ chứa log-xác suất của teacher, nên thứ cộng vào nhau là hai log. Vậy khi chọn chiều KL, bạn đã chọn luôn cách lấy trung bình, dù có viết nó ra hay không.
 
 ## IT11.3 | Một định lý Pythagore cho KL
 
-KL không đối xứng, nên nó chưa phải là khoảng cách theo nghĩa thường. Thế mà nó vẫn có một định lý giống Pythagore. Lấy một phân phối chung $p$ của hai biến. Bên cạnh nó là một họ "phẳng" theo kiểu đường e, chẳng hạn mọi phân phối trong đó hai biến **độc lập** với nhau. Gọi $p^*$ là điểm trong họ gần $p$ nhất theo forward KL, tức là chân đường vuông góc. Khi đó với mọi $q$ trong họ:
+Ở mục trước, student được đứng ở bất cứ đâu. Student thật thì bị nhốt trong một họ mô hình; nó thiệt bao nhiêu vì chuyện đó? KL tuy không đối xứng nhưng vẫn có một định lý giống Pythagore để trả lời.
+
+Lấy một phân phối chung $p$ của hai biến. Bên cạnh nó là họ gồm mọi phân phối trong đó hai biến **độc lập** với nhau. Họ này "phẳng" theo kiểu đường e: nối hai phân phối độc lập bằng đường e thì mọi điểm dọc đường vẫn độc lập. Gọi $p^*$ là điểm trong họ gần $p$ nhất theo forward KL, tức là chân đường vuông góc. Khi đó với mọi $q$ trong họ:
 
 [[13 formula]]
 % công thức (giữ nguyên): \mathrm{KL}(p\,\Vert\,q)=\mathrm{KL}(p\,\Vert\,p^*)+\mathrm{KL}(p^*\,\Vert\,q)
@@ -59,7 +63,15 @@ KL không đối xứng, nên nó chưa phải là khoảng cách theo nghĩa th
 
 Ta thử với hai bit thường bằng nhau, bốn cặp 00, 01, 10, 11 có xác suất $0{,}4$, $0{,}1$, $0{,}1$, $0{,}4$. Điểm $p^*$ là tích của hai phân phối riêng, tức hai đồng xu cân bằng. Lab chọn hai điểm $q$ tùy ý rồi tính cả hai vế: lần đầu cùng ra $0{,}3003$, lần sau cùng ra $0{,}4159$.
 
-Điều hay là công thức này đọc được như một bản phân tích lỗi. Số hạng đầu, $\mathrm{KL}(p\,\|\,p^*)=0{,}1927$ nat, là cái giá của việc nhất quyết dùng mô hình độc lập, và nó đúng bằng thông tin tương hỗ giữa hai bit. Số hạng sau là phần do huấn luyện chưa tới nơi. Với một student quá nhỏ cũng vậy: có một cái sàn, và huấn luyện thêm bao lâu cũng chỉ làm giảm được phần nằm trên sàn. [KD5](lesson:kd-capacity) đo cái sàn ấy bằng thực nghiệm.
+:::slow Vì sao tách được thành hai khoản?
+Với mỗi cặp bit, log-tỉ số tách làm hai: $\log\frac{p}{q}=\log\frac{p}{p^*}+\log\frac{p^*}{q}$. Trung bình theo $p$ của phần đầu là $\mathrm{KL}(p\,\|\,p^*)$. Phần sau phải lấy trung bình theo $p^*$ mới thành KL. May là $p^*$ và $q$ đều coi hai bit độc lập, nên log-tỉ số của chúng là một số chỉ nhìn bit đầu cộng một số chỉ nhìn bit sau. Đứng riêng, mỗi bit có cùng tỉ lệ dưới $p$ và $p^*$, nên hai cách lấy trung bình cho cùng kết quả.
+:::
+
+Công thức này đọc được như một bản phân tích lỗi. Số hạng đầu, $\mathrm{KL}(p\,\|\,p^*)=0{,}1927$ nat, là cái giá của việc nhất quyết dùng mô hình độc lập. Nó đúng bằng thông tin tương hỗ giữa hai bit, đại lượng mà IT2 cũng viết thành KL từ phân phối chung tới tích hai phân phối riêng. Số hạng sau là phần do huấn luyện chưa tới nơi. Với một student quá nhỏ cũng vậy: có một cái sàn, và huấn luyện thêm bao lâu cũng chỉ làm giảm được phần nằm trên sàn. [KD5](lesson:kd-capacity) tính cái sàn ấy cho một student chỉ có một núm vặn.
+
+:::far Cùng một phép tách, ba bài
+Ở [LA2](lesson:la-projection), sai số bình phương tách thành phần dư vuông góc và đoạn đi trong không gian cột. Ở [PB2](lesson:pb-moments), sai số của một lời đoán tách thành nhiễu trong nhóm và phần phạt vì đoán khác trung bình nhóm. Ở đây là KL. Lần nào cũng có một khoản không sửa được và một khoản học tiếp thì hết.
+:::
 
 ## IT11.4 | Chiếu ngược chiều thì rơi xuống chỗ khác
 
@@ -74,9 +86,11 @@ Chiếu forward lên họ độc lập, ta được $(0{,}5;\,0{,}5)$, tức m�
 
 ## IT11.5 | Hai người cùng leo một con dốc, sao tốc độ khác nhau?
 
-Bây giờ cho phân phối chuyển động. Hai người cùng huấn luyện một đồng xu từ $p=0{,}02$ về đích $0{,}9$, cùng loss, cùng learning rate $0{,}1$. Người thứ nhất lưu thẳng $p$ làm tham số, người thứ hai lưu logit. Sau một bước gradient, người thứ nhất thấy $p$ tăng thêm $4{,}49$, văng khỏi khoảng hợp lệ. Người thứ hai chỉ thấy tăng $0{,}0017$. Bài toán y hệt nhau mà chỉ vì cách ghi tham số, một người bay mất, một người gần như đứng yên.
+Bây giờ cho phân phối chuyển động. Hai người cùng huấn luyện một đồng xu từ $p=0{,}02$ về đích $0{,}9$, cùng loss, cùng learning rate $0{,}1$. Người thứ nhất lưu thẳng $p$ làm tham số, người thứ hai lưu logit. Sau một bước gradient, người thứ nhất thấy $p$ tăng thêm $4{,}49$, văng khỏi khoảng hợp lệ. Người thứ hai chỉ thấy tăng $0{,}0017$. Cùng một bài toán mà một người bay mất, một người gần như đứng yên.
 
-**Natural gradient** sửa điều này bằng cách chia gradient cho thông tin Fisher, tức đo độ dốc theo khoảng cách giữa các phân phối thay vì giữa các tham số. Giờ cả hai cùng nhận một bước $0{,}0880$. Ít nhất với bước nhỏ, cách đặt tham số không còn quan trọng nữa. TRPO và các ràng buộc KL trong RL xuất phát từ đây, bạn sẽ gặp lại ở [KL2](lesson:kl-trust-geometry).
+Thủ phạm là thừa số $p(1-p)$, ở đây chỉ bằng $0{,}0196$. Đạo hàm của loss theo $p$ là $\frac{p-0{,}9}{p(1-p)}$, chia cho số bé nên phình to. Theo logit nó chỉ còn $p-0{,}9$, nhưng đổi từ logit về $p$ lại phải nhân với chính số bé ấy, nên bước teo lại.
+
+**Natural gradient** sửa điều này bằng cách chia gradient cho thông tin Fisher, tức đo độ dốc theo khoảng cách giữa các phân phối thay vì giữa các tham số. Fisher theo $p$ là $\frac{1}{p(1-p)}$, theo logit là $p(1-p)$, vừa khéo khử hai thừa số gây chuyện. Tính ở bậc nhất, cả hai người cùng dịch $p$ một bước $0{,}1\times0{,}88=0{,}0880$. Bước dài thì hai cách ghi tham số lại tách nhau dần. TRPO và các ràng buộc KL trong RL xuất phát từ đây, bạn sẽ gặp lại ở [KL2](lesson:kl-trust-geometry).
 
 Với mạng hàng tỉ tham số, ma trận Fisher quá lớn để nghịch đảo. Người ta dùng một bản xấp xỉ, hoặc chỉ giữ lại ý tưởng: giới hạn mỗi bước bằng KL giữa policy cũ và policy mới, thay vì bằng khoảng cách giữa hai bộ trọng số.
 
@@ -148,5 +162,5 @@ Q: Trong ví dụ đồng xu, natural gradient giải quyết vấn đề gì?
 B) Loss luôn về 0 sau một bước
 C) Bỏ được dữ liệu
 D) Không cần learning rate nữa
-E: Dùng $p$ hay dùng logit thì $p$ đều dịch $0{,}0880$. Learning rate vẫn phải chọn.
+E: Tính ở bậc nhất, dùng $p$ hay dùng logit thì $p$ đều dịch $0{,}0880$. Learning rate vẫn phải chọn.
 [[/]]

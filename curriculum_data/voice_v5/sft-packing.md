@@ -19,8 +19,8 @@ Các câu trả lời dài ngắn khác nhau, độn cho bằng nhau thì phí r
 - Dựng đúng ba thứ cho hàng ghép: ai được nhìn ai, chấm token nào, và vị trí bao nhiêu.
 - Tính trung bình theo token, theo ví dụ, và theo microbatch, và biết khi nào chúng bằng nhau.
 - Ghi lại số token được chấm và lịch huấn luyện để hai lần chạy so được với nhau.
-.pre SF1 và SF2. PG5 về gộp gradient trên nhiều máy có thể đọc song song.
-.next SF4 về LoRA và cách so sánh công thức, FW3 đọc mã nguồn, N5 thực hành với mô hình.
+.pre SF1 về phép dịch nhãn một ô, SF2 về dấu dừng và số token được chấm của từng mẫu, F6 về mặt nạ attention hình tam giác.
+.next SF4 về LoRA và cách so sánh công thức. FW3 đọc mã nguồn, PG5 gặp lại chuyện chia trung bình khi mỗi câu còn mang thêm điểm thưởng.
 [[/]]
 
 ## SF3.1 | Tiết kiệm chỗ, hay đổi luôn bài học?
@@ -41,11 +41,13 @@ Trước khi ghép, hãy trả lời một câu: các ví dụ có được nhì
 
 ## SF3.2 | Ba bức tường cần dựng
 
-Để hai ví dụ nằm chung hàng mà vẫn như ở riêng, cần tách chúng ở ba chỗ.
+Một token chịu ảnh hưởng của hàng xóm qua ba đường: nó đọc ai, nó phải đoán ai, và nó tưởng mình đứng thứ mấy. Để hai ví dụ nằm chung hàng mà vẫn như ở riêng, ta tách chúng ở cả ba chỗ.
 
 Đầu tiên là attention. Token $i$ chỉ được đọc token $j$ khi hai token thuộc cùng một ví dụ và $j\le i$. Nếu còn ô độn thì che thêm ô độn. Thứ hai là nhãn: không bắt token cuối của ví dụ trước đoán token đầu của ví dụ sau. Thứ ba là vị trí: đánh số lại từ 0 cho mỗi ví dụ nếu lúc chạy riêng bạn cũng đánh số từ 0.
 
-Người mới hay nghĩ chỉ cần chèn EOS hoặc đặt lại vị trí là đủ. EOS chỉ là một token như bao token khác, nó không chặn ai nhìn ai. Đặt lại vị trí về 0 cũng vậy, trừ khi phần tính attention được viết để đọc ranh giới từ đó. Nếu nhân attention vẫn dùng mặt nạ tam giác cho cả hàng, ví dụ B vẫn đọc trọn ví dụ A. Che loss ở ranh giới cũng không sửa được chuyện này, vì biểu diễn của B đã lẫn A rồi. Chiều ngược lại cũng thế: attention tách đúng mà vẫn chấm bước nhảy từ EOS của A sang BOS của B thì mô hình học một phép chuyển vô nghĩa.
+Người mới hay nghĩ chỉ cần chèn EOS hoặc đặt lại vị trí là đủ. EOS chỉ là một token như bao token khác, nó không chặn ai nhìn ai. Đặt lại vị trí về 0 cũng vậy, trừ khi nhân attention, tức đoạn mã tính attention trên GPU, được viết để đọc ranh giới từ đó. Nếu nó vẫn dùng mặt nạ tam giác cho cả hàng, ví dụ B vẫn đọc trọn ví dụ A. Che loss ở ranh giới cũng không sửa được chuyện này, vì biểu diễn của B đã lẫn A rồi. SF1 đã cho thấy điều tương tự: che là không chấm, chứ không phải không đọc.
+
+Chiều ngược lại cũng hỏng. Attention tách đúng mà vẫn chấm bước nhảy từ EOS của A sang BOS của B thì mô hình học một phép chuyển vô nghĩa.
 
 ## SF3.3 | Ghép thử hai ví dụ dài ba token
 
@@ -68,11 +70,21 @@ Thử hai câu trả lời: câu thứ nhất có một token với loss 2, câu
 
 Không có cách nào đúng cho mọi việc, nhưng phải biết mình đang dùng cách nào. Hai lỗi hay gặp là chia cho độ dài cả hàng tính cả ô độn, và coi một hàng ghép như một ví dụ. Ở lỗi thứ hai, chỉ cần xếp lại các ví dụ vào hàng khác là trọng số của chúng đổi theo, trong khi dữ liệu không đổi chữ nào.
 
+:::far Lá phiếu này sẽ quay lại trong RL
+Trung bình trong từng câu nghĩa là mỗi token nhận trọng số $1/N_i$: câu càng dài, mỗi token càng nhẹ. Ở SFT, câu nào cũng được đẩy lên nên phép chia chỉ quyết định đẩy mạnh hay nhẹ. Sang RL, câu trả lời có điểm khen chê, và cùng phép chia ấy lại làm mỗi token của một câu sai dài bị phạt nhẹ hơn mỗi token của một câu sai ngắn. [U1](lesson:u-drgrpo) theo dấu chuyện này trong GRPO, còn [PG5](lesson:pg-weighting) hỏi: nếu phần thưởng thuộc về cả câu thì nên lấy tổng hay lấy trung bình?
+:::
+
 ## SF3.5 | Chia nhỏ batch mà kết quả không đổi
 
-Batch lớn quá không vừa bộ nhớ, bạn chia nó thành vài microbatch, tính gradient từng phần, cộng dồn lại rồi mới cập nhật một lần. Muốn kết quả bằng đúng một batch lớn, mỗi phần phải lấy *tổng* loss chia cho tổng số token được chấm $C$ của cả lần cập nhật. Mọi phần cũng phải tính tại cùng một bộ trọng số, tức là không cập nhật giữa chừng.
+Bạn đã chọn trung bình theo token. Có một chỗ khác âm thầm đổi lại lựa chọn ấy. Batch lớn quá không vừa bộ nhớ, bạn chia nó thành vài microbatch, tính gradient từng phần, cộng dồn lại rồi mới cập nhật một lần. Muốn kết quả bằng đúng một batch lớn, mỗi phần phải lấy *tổng* loss chia cho tổng số token được chấm $C$ của cả lần cập nhật. Mọi phần cũng phải tính tại cùng một bộ trọng số, tức là không cập nhật giữa chừng.
 
-Hãy xem điều gì xảy ra nếu mỗi phần tự lấy trung bình rồi ta trung bình các trung bình. Với hai microbatch có 1 và 3 token như ví dụ trên, bạn được 1 thay vì $0{,}5$. Hai con số chỉ trùng nhau khi số token ở các phần bằng nhau, hoặc khi bạn đã nhân trọng số để bù. Ngược lại, nhiều thư viện đã tự đếm token hộ bạn. Lúc ấy nếu bạn chia thêm cho số bước cộng dồn thì gradient lại nhỏ đi một cách oan uổng. Chạy trên nhiều GPU còn thêm một lần trung bình qua các máy, PG5 suy ra hệ số cần thiết. Đừng chép hệ số ấy từ dự án khác khi chưa biết thư viện của mình đã chia ở đâu.
+Hãy xem điều gì xảy ra nếu mỗi phần tự lấy trung bình rồi ta trung bình các trung bình. Với hai microbatch có 1 và 3 token như ví dụ trên, bạn được 1 thay vì $0{,}5$. Hai con số chỉ trùng nhau khi số token ở các phần bằng nhau, hoặc khi bạn đã nhân trọng số để bù.
+
+:::slow Vì sao trung bình của hai trung bình lại lệch?
+Đếm xem mỗi token được mấy phần phiếu. Batch lớn có $4$ token, mỗi token đúng $1/4$. Giờ chia làm hai phần, mỗi phần được một nửa số phiếu. Phần đầu chỉ có một token nên nó ôm trọn $1/2$. Phần sau có ba token, mỗi token còn $1/2\times1/3=1/6$. Token lẻ loi bỗng nặng gấp ba token khác, chỉ vì nó tình cờ đứng một mình. Chia mỗi phần cho $C=4$ thì ai cũng trở lại $1/4$.
+:::
+
+Lỗi còn có thể đi theo chiều ngược lại. Nhiều thư viện đã tự đếm token hộ bạn, và nếu bạn chia thêm cho số bước cộng dồn thì gradient nhỏ đi một cách oan uổng. Chạy trên nhiều GPU còn thêm một lần trung bình qua các máy như ở P4, PG5 suy ra hệ số cần thiết. Đừng chép hệ số ấy từ dự án khác khi chưa biết thư viện của mình đã chia ở đâu.
 
 Kể cả khi mẫu số đúng, "batch hiệu dụng bằng nhau" vẫn chưa phải "huấn luyện giống nhau". Dropout bốc số khác, gradient bị cắt ở từng phần thay vì sau khi cộng xong, hay trạng thái Adam được cập nhật giữa chừng đều làm kết quả lệch. Lịch learning rate tính theo bước hay theo token cũng cần thống nhất trước khi so hai cách ghép.
 
@@ -84,7 +96,7 @@ Chuỗi này đứt ở mắt nào cũng hỏng. Ví dụ, bạn tự tiền x�
 
 ## SF3.7 | Khi báo cáo "nhanh hơn hai lần"
 
-Ghép chuỗi hay được giới thiệu bằng con số token mỗi giây. Token nào? Một batch đầy prompt dài xử lý rất nhiều token mà dạy được rất ít. Hãy ghi riêng: số token đầu vào, số token được chấm, số ô độn, số ví dụ gốc, số mẫu bị bỏ hoặc bị cắt, và số bước cập nhật. Khi đánh giá bằng cách cho mô hình trả lời, chạy từng hội thoại độc lập, để nó không vô tình đọc đáp án của câu bên cạnh.
+Ghép chuỗi hay được giới thiệu bằng con số token mỗi giây, nhưng ít ai nói đó là token nào. Một batch đầy prompt dài xử lý rất nhiều token mà dạy được rất ít. Hãy ghi riêng: số token đầu vào, số token được chấm, số ô độn, số ví dụ gốc, số mẫu bị bỏ hoặc bị cắt, và số bước cập nhật. Khi đánh giá bằng cách cho mô hình trả lời, chạy từng hội thoại độc lập, để nó không vô tình đọc đáp án của câu bên cạnh.
 
 Trong lab, bạn sẽ dựng bảng "ai được nhìn ai" cho sáu token và tính lại các kiểu trung bình bằng số học thuần. Làm xong, thử áp dụng cho một hàng ghép thật của bạn: ghi số thứ tự ví dụ, vị trí, mặt nạ nhãn, tổng loss và số token ở từng phần. Có tờ giấy ấy, bạn trả lời được câu hỏi ở đầu bài: lần ghép này chỉ tiết kiệm chỗ, hay đã đổi cả bài học.
 

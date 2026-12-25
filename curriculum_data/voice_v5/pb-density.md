@@ -19,8 +19,8 @@ Một mật độ xác suất có thể bằng 2, và xác suất để một bi
 - Đổi biến trong một chiều với một hoặc hai nhánh, và trong nhiều chiều với định thức.
 - Lấy mẫu Gaussian bằng phép biến đổi tuyến tính, lấy mẫu phân phối khác bằng CDF ngược.
 - Giải thích vì sao entropy liên tục đổi theo đơn vị đo còn KL thì không.
-.pre PB1 và PB2; tích phân ở CA1, Jacobian ở B7, hiệp phương sai và hạng ma trận ở LA3.
-.next CA3 về gradient đi qua mẫu, R11/SAC về hành động liên tục, F2 về đơn vị của entropy.
+.pre PB1 về xác suất có điều kiện, PB2 về hiệp phương sai của $AX+b$; tích phân ở CA1, Jacobian ở B7, ma trận xác định dương ở LA3.
+.next CA3 lấy gradient đi qua mẫu nhờ ý "giữ nhiễu đứng yên". R11 dùng công thức đổi biến cho hành động liên tục. F2 nói về entropy và đơn vị của nó.
 [[/]]
 
 ## PB3.1 | Vì sao mật độ được phép lớn hơn 1?
@@ -29,7 +29,7 @@ Một mật độ xác suất có thể bằng 2, và xác suất để một bi
 
 Chiều cao của đường cong không phải là xác suất, nên nó không bị chặn bởi 1. Lấy $X$ phân phối đều trên $(0,\tfrac12)$. Khoảng chỉ rộng $\tfrac12$ mà tổng diện tích phải bằng 1, nên đường cong phải cao bằng 2. Con số ấy còn phụ thuộc đơn vị: đổi từ mét sang centimet, khoảng rộng ra 100 lần thì đường cong thấp đi 100 lần, trong khi xác suất của cùng một sự kiện không đổi.
 
-Cách mô tả dùng được cho mọi biến, dù rời rạc hay liên tục, là **hàm phân phối tích lũy** (CDF) $F_X(t)=P(X\le t)$, đi dần từ 0 lên 1. Với biến có mật độ, CDF là tích phân của mật độ, và đạo hàm của nó cho lại mật độ ở gần như mọi điểm.
+Cách mô tả dùng được cho mọi biến, dù rời rạc hay liên tục, là **hàm phân phối tích lũy** (CDF) $F_X(t)=P(X\le t)$, đi dần từ 0 lên 1. Với biến có mật độ, CDF là tích phân của mật độ, và đạo hàm của nó cho lại mật độ ở gần như mọi điểm. Đây là cặp đồng hồ ở CA1: CDF ghi lượng đã tích lũy, mật độ ghi tốc độ tích lũy.
 
 Cũng có biến nửa nọ nửa kia. Giả sử một nửa số lần $X$ bằng đúng 0, nửa còn lại phân phối đều trên $(0,1)$. CDF của nó nhảy bậc $\tfrac12$ tại 0 rồi tăng đều. Riêng một đường mật độ không thể tả cú nhảy đó, nên đừng đem xác suất tại một điểm chia cho mật độ như thể chúng cùng loại.
 
@@ -45,15 +45,15 @@ Cũng có biến nửa nọ nửa kia. Giả sử một nửa số lần $X$ b�
 
 ## PB3.2 | Biết $X=x$ khi xác suất của nó bằng 0
 
-Ở PB1, xác suất có điều kiện là phép chia cho $P(B)$. Nhưng với biến liên tục, $P(X=x)=0$. Vậy "biết $X=x$" có nghĩa gì? Ta không chia cho xác suất đó, mà chia hai mật độ. Khi mật độ biên $f_X(x)>0$:
+Ở PB1, xác suất có điều kiện là phép chia cho $P(B)$. Nhưng với biến liên tục, $P(X=x)=0$, nên phép chia ấy hỏng. Thay vào đó, hãy tưởng tượng ta biết $X$ nằm trong một dải rất mỏng quanh $x$. Xác suất của dải nhỏ dần về 0, xác suất chung với $Y$ cũng vậy, nhưng bề rộng dải có mặt ở cả tử lẫn mẫu nên triệt tiêu. Còn lại tỉ số hai mật độ, khi mật độ biên $f_X(x)>0$:
 
 $$f_{Y\mid X}(y\mid x)=\frac{f_{XY}(x,y)}{f_X(x)}$$
 
 Bạn có thể hình dung cắt một ngọn đồi hai chiều dọc theo đường $X=x$, rồi phóng lát cắt lên cho diện tích bằng 1.
 
-Phân phối nhiều chiều dùng nhiều nhất là Gaussian. Nếu $X$ và $Y$ *cùng nhau* có phân phối Gaussian thì hiệp phương sai bằng 0 kéo theo độc lập. Đây là đặc quyền của họ Gaussian, đừng mang sang phân phối khác.
+Phân phối nhiều chiều dùng nhiều nhất là Gaussian. PB1 đã nhắc một ngoại lệ dành riêng cho nó: nếu $X$ và $Y$ *cùng nhau* có phân phối Gaussian thì hiệp phương sai bằng 0 kéo theo độc lập. Đây là đặc quyền của họ Gaussian, đừng mang sang phân phối khác.
 
-Công thức mật độ Gaussian dùng nghịch đảo và định thức của ma trận hiệp phương sai, nên ma trận đó phải xác định dương. Nếu nó suy biến (LA1 và LA3 giúp bạn nhận ra), toàn bộ xác suất nằm trên một mặt phẳng hay đường thẳng mỏng dính, và công thức ấy không dùng được. Cộng một chút jitter vào đường chéo thì hết lỗi, nhưng bạn đã chuyển sang một mô hình khác.
+Công thức mật độ Gaussian dùng nghịch đảo và định thức của ma trận hiệp phương sai, nên ma trận đó phải xác định dương. Nếu nó suy biến (LA1 và LA3 giúp bạn nhận ra), toàn bộ xác suất nằm trên một mặt phẳng hay đường thẳng mỏng dính, và công thức ấy không dùng được. Cộng một số dương nhỏ vào đường chéo (người ta gọi là jitter) thì hết lỗi, nhưng bạn đã chuyển sang một mô hình khác.
 
 ## PB3.3 | Kéo giãn trục thì đường cong phải thấp xuống
 
@@ -61,7 +61,7 @@ Hình dung mật độ như một lớp cát rải trên sợi dây chun. Kéo d
 
 Thử với $X$ đều trên $(0,1)$ và $Y=2X+1$. Bây giờ $Y$ nằm trong $(1,3)$, rộng gấp đôi, nên mật độ là $\tfrac12$. Kiểm tra bằng một sự kiện: $1<Y<2$ chính là $0<X<\tfrac12$, và cả hai cách tính đều cho xác suất $\tfrac12$. Nếu quên hệ số và để mật độ bằng 1 trên $(1,3)$, tổng xác suất sẽ thành 2.
 
-Tổng quát, cho $Y=g(X)$ với $g$ có nghịch đảo và cả hai chiều đều khả vi. Một đoạn nhỏ $dy$ ứng với đoạn $dx\approx|(g^{-1})'(y)|\,dy$, và lượng cát trên hai đoạn phải bằng nhau.
+Tổng quát, cho $Y=g(X)$ với $g$ có nghịch đảo và cả hai chiều đều khả vi. Một đoạn nhỏ $dy$ ứng với đoạn $dx\approx|(g^{-1})'(y)|\,dy$, và lượng cát trên hai đoạn phải bằng nhau: $f_Y(y)\,dy=f_X(x)\,dx$. Chia hai vế cho $dy$ là ra công thức.
 
 [[12 formula]]
 % công thức (giữ nguyên): f_Y(y)=f_X(g^{-1}(y))\left|\frac{d}{dy}g^{-1}(y)\right|
@@ -70,9 +70,13 @@ Tổng quát, cho $Y=g(X)$ với $g$ có nghịch đảo và cả hai chiều đ
 
 Dấu giá trị tuyệt đối dành cho phép biến đổi lật ngược trục, như $Z=1-X$. Đạo hàm âm, nhưng mật độ thì không bao giờ âm.
 
-Nếu nhiều $x$ cùng cho một $y$ thì sao? Ta cộng phần đóng góp của từng nhánh. Cho $X$ đều trên $(-1,1)$, mật độ $\tfrac12$, và $Y=X^2$. Mỗi $y$ trong $(0,1)$ có hai nghiệm $\pm\sqrt y$. Độ co giãn ở mỗi nghiệm là $1/(2\sqrt y)$, nên mỗi nhánh góp $1/(4\sqrt y)$, tổng cộng $f_Y(y)=1/(2\sqrt y)$. Gần 0, mật độ lớn vô hạn. Tuy vậy diện tích vẫn bằng 1, và $Y$ vẫn không có xác suất dương tại đúng điểm 0.
+Nếu nhiều $x$ cùng cho một $y$ thì ta cộng phần đóng góp của từng nhánh. Cho $X$ đều trên $(-1,1)$, mật độ $\tfrac12$, và $Y=X^2$. Mỗi $y$ trong $(0,1)$ có hai nghiệm $\pm\sqrt y$. Đạo hàm của $\sqrt y$ là $1/(2\sqrt y)$, đó là độ co giãn ở mỗi nghiệm, nên mỗi nhánh góp $1/(4\sqrt y)$, tổng cộng $f_Y(y)=1/(2\sqrt y)$. Gần 0, mật độ lớn vô hạn. Tuy vậy diện tích vẫn bằng 1, và $Y$ vẫn không có xác suất dương tại đúng điểm 0.
 
-Trong RL, bạn sẽ gặp công thức này ở SAC. Hành động cần nằm trong $(-1,1)$, nên người ta lấy $Z$ từ Gaussian rồi đặt $A=\tanh(Z)$. Đạo hàm của tanh là $1-\tanh^2 Z=1-A^2$, vì vậy
+:::slow Cân thử một nhúm cát
+Lấy $y$ từ $0{,}64$ tới $0{,}65$, một đoạn rộng $0{,}01$. Nó đến từ $x$ chạy từ $0{,}8$ tới khoảng $0{,}806$, rộng chừng $0{,}00625$, và một đoạn đối xứng bên phía âm. Mật độ của $X$ là $\tfrac12$, nên mỗi đoạn chứa xác suất $0{,}003125$, hai đoạn là $0{,}00625$. Chia cho bề rộng $0{,}01$ được mật độ $0{,}625$. Công thức cho đúng số ấy: $1/(2\times0{,}8)=0{,}625$.
+:::
+
+Trong RL, bạn sẽ gặp công thức này ở SAC, một thuật toán cho hành động là số thực. Hành động cần nằm trong $(-1,1)$, nên người ta lấy $Z$ từ Gaussian rồi đặt $A=\tanh(Z)$. Đạo hàm của tanh là $1-\tanh^2 Z=1-A^2$. Đi ngược từ $A$ về $Z$ thì độ co giãn là nghịch đảo của số ấy, nên mật độ phải chia cho $1-A^2$. Lấy log, phép chia thành phép trừ:
 
 $$\log f_A(A)=\log f_Z(Z)-\log(1-A^2).$$
 
@@ -96,17 +100,21 @@ Lấy phân phối Exponential với tốc độ $\lambda>0$, có CDF $F(x)=1-e^
 
 Khi $U$ đứng yên, ta hỏi được: $\lambda$ nhúc nhích thì $x$ nhúc nhích bao nhiêu? CA3 dùng đúng ý này để lấy gradient đi qua mẫu.
 
-Nhưng lấy mẫu được chưa có nghĩa là đạo hàm được. Dùng CDF ngược để chọn token từ một phân phối rời rạc, với $U$ cố định: thay đổi tham số một chút, token được chọn vẫn y nguyên, cho tới khi vượt qua một ranh giới thì nhảy hẳn sang token khác. Đạo hàm bằng 0 gần như mọi nơi, dù kỳ vọng thật sự có thay đổi. Toàn bộ thay đổi nằm ở những ranh giới ấy. Vì thế với token, ta cần cách khác như score function.
+Nhưng lấy mẫu được chưa có nghĩa là đạo hàm được. Dùng CDF ngược để chọn token từ một phân phối rời rạc, với $U$ cố định: thay đổi tham số một chút, token được chọn vẫn y nguyên, cho tới khi vượt qua một ranh giới thì nhảy hẳn sang token khác. Đạo hàm bằng 0 gần như mọi nơi, dù kỳ vọng thật sự có thay đổi. Toàn bộ thay đổi nằm ở những ranh giới ấy. Vì thế với token, ta cần cách khác, như đi qua đạo hàm của $\log p$ mà B7.7 đã giới thiệu.
 
 ## PB3.6 | Entropy đổi theo thước đo, KL thì không
 
-Bạn đã đoán gì ở lab đầu bài? Entropy của biến liên tục là $h(X)=-\int f\log f$, khi tích phân này tồn tại. Vì mật độ phụ thuộc đơn vị nên $h$ cũng vậy. Với $Y=aX+b$ và $a\ne0$, $h(Y)=h(X)+\log|a|$. Đo bằng centimet thay vì mét là entropy tăng thêm $\log100$, dù chẳng có thông tin gì mới.
+Lab đầu bài có một số đổi và một số đứng yên khi bạn đổi đơn vị. Số đổi là entropy, thước đo mức khó đoán của một phân phối; F2 sẽ định nghĩa nó kỹ hơn. Với biến liên tục, $h(X)=-\int f\log f$, khi tích phân này tồn tại. Đặt $Y=aX+b$ với $a\ne0$ thì mật độ bị chia cho $|a|$, nên $-\log f$ tăng thêm $\log|a|$ ở mọi điểm, và $h(Y)=h(X)+\log|a|$. Đo bằng centimet thay vì mét là entropy tăng thêm $\log100$, dù chẳng có thông tin gì mới.
 
 Nó còn có thể âm. Biến đều trên $(0,\tfrac12)$ có mật độ 2, nên $h=-\log2$. Entropy rời rạc thì không bao giờ âm. Vì vậy đừng đọc $h$ là "số bit để ghi lại một số thực": ghi chính xác một số thực cần vô hạn bit, trừ khi bạn nói rõ làm tròn tới đâu.
 
-KL thì khác, vì nó so *tỉ số* hai mật độ. Đổi biến bằng một phép khả nghịch trơn, cả hai mật độ được nhân cùng một hệ số Jacobian, và hệ số ấy triệt tiêu. Do đó KL giữ nguyên.
+Số đứng yên là KL, thước đo hai phân phối khác nhau bao nhiêu. Nó lấy trung bình log của *tỉ số* hai mật độ. Đổi biến bằng một phép khả nghịch trơn, cả hai mật độ được nhân cùng một hệ số Jacobian, và hệ số ấy triệt tiêu. Do đó KL giữ nguyên.
 
 Khi gặp một phép đổi biến mới, bạn có thể tự kiểm bằng một câu hỏi: chọn một khoảng, xác suất của nó trước và sau khi đổi có bằng nhau không?
+
+:::far Chỗ nào được quên Jacobian?
+Trọng số importance sampling ở [PB2](lesson:pb-moments) cũng là một tỉ số mật độ, nên cũng miễn nhiễm với đổi biến. Với hành động $A=\tanh(Z)$, tỉ số giữa policy mới và cũ mà PPO dùng ở [R4](lesson:rl-ppo) tính theo $Z$ hay theo $A$ đều như nhau. SAC thì cộng chính $-\log f_A$ vào phần thưởng, không có mẫu số nào để triệt tiêu, nên bỏ số hạng $\log(1-A^2)$ là sai. Gặp một công thức mới, bạn thử hỏi: nó dùng mật độ, hay dùng tỉ số?
+:::
 
 [[24 code]]
 .title PB3 · Kiểm tra bốn phép đổi biến

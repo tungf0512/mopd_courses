@@ -18,11 +18,13 @@ Cùng một bộ trọng số, chạy trên hai phần mềm, lại cho hai xác
 - Kể được các nguồn gây lệch giữa hai engine.
 - So sánh TIS, mask, R3 và kernel bất biến theo batch.
 - Biết cách theo dõi độ lệch khi huấn luyện.
-.pre Chương 5 (IcePop), F1.6 (importance sampling), F8.8 (tính tất định).
-.next U2 (GSPO), U6 (ScaleRL: LM head tính bằng FP32), A3.4 (mâu thuẫn với các token entropy cao).
+.pre Chương 5 về IcePop và tỉ số $k=o/b$ giữa hai máy, TM1 về bốn vai của policy, F8.8 về lý do hai lần chạy greedy vẫn khác nhau, U2 về Routing Replay.
+.next U6 vì ScaleRL nâng trần nhờ tính LM head bằng FP32, A3.4 vì bộ lọc độ lệch dễ bỏ đúng các token đáng học.
 [[/]]
 
 Hệ thống RL cho LLM có hai nửa. Một nửa sinh câu trả lời, được tối ưu để chạy nhanh. Nửa kia chấm lại các câu ấy và tính gradient. Ta hay mặc định rằng hai nửa dùng chung trọng số thì cho chung xác suất. Nhưng chỉ cần khác độ chính xác số học, mặt nạ, cache, cách chuẩn hóa hay đường đi trong MoE là kết quả đã lệch. Độ lệch này không phải hệ thống nào cũng có, nên việc đầu tiên là đo: đưa cùng một chuỗi token qua cả hai nửa rồi so từng con số.
+
+Đo xong mới tới lượt chọn: lúc nào nên lọc bỏ như IcePop, lúc nào nên nhân bù, và lúc nào đáng công đi sửa máy.
 
 :::analogy Hai chiếc cân lệch nhau vài gam
 Bạn cân gói hàng ở nhà rồi ra bưu cục cân lại, thấy lệch vài gam. Trước khi cãi nhau về cước, bạn cần biết hai chiếc cân lệch nhau bao nhiêu trên cùng một vật chuẩn, và con số nào được dùng để tính tiền.
@@ -32,10 +34,16 @@ RL cũng vậy: một phân phối đã sinh ra token, một phân phối đang 
 
 ## U3.1 | Vì sao hai engine ra hai con số?
 
-- **Khác kernel tính toán.** Engine sinh câu dùng các kernel tối ưu cho tốc độ, engine huấn luyện dùng kernel khác.
+Trọng số giống nhau mới chỉ là đầu vào giống nhau. Từ đó tới xác suất còn hàng tỉ phép tính, và hai engine có thể khác nhau ở bốn chỗ:
+
+- **Khác kernel tính toán.** Kernel là đoạn mã GPU thực hiện một phép như nhân ma trận hay attention. Engine sinh câu dùng các kernel tối ưu cho tốc độ, engine huấn luyện dùng kernel khác.
 - **Cộng số thực trên máy phụ thuộc thứ tự.** Máy làm tròn sau mỗi phép cộng, nên cộng theo thứ tự khác thì kết quả hơi khác. Mà batch khác nhau lại dẫn tới thứ tự cộng khác nhau.
 - **Khác độ chính xác.** Có chỗ dùng bf16, có chỗ dùng fp32 (Bài S3).
 - **Router của MoE.** Router chọn $k$ expert có điểm cao nhất. Hai expert suýt soát điểm nhau thì một sai số tí hon cũng đủ đổi lựa chọn, và từ đó token đi qua một phần mạng khác. Đây là nguồn lệch quan trọng trong các thiết lập đã được nghiên cứu, dù không chắc là nguồn lớn nhất với mọi mô hình.
+
+:::slow Cộng cùng mấy số, sao đổi thứ tự lại ra khác?
+Tưởng tượng một chiếc máy tính chỉ giữ được ba chữ số. Cộng $100+0{,}4$ được $100{,}4$, máy làm tròn thành $100$. Cộng thêm $0{,}4$ nữa, vẫn $100$. Giờ đổi thứ tự: $0{,}4+0{,}4=0{,}8$, rồi $100+0{,}8=100{,}8$, làm tròn thành $101$. Cùng ba số, hai đáp số. GPU giữ nhiều chữ số hơn, nhưng cộng hàng nghìn số một lượt thì chuyện này vẫn xảy ra ở những chữ số cuối.
+:::
 
 [[5 anim]]
 % scene=numerics id=anim-u-mismatch-1
@@ -49,7 +57,7 @@ RL cũng vậy: một phân phối đã sinh ra token, một phân phối đang 
 
 ## U3.2 | Ba cách sửa
 
-Đã biết có lệch, ta làm gì với những token bị lệch? Cách quen thuộc nhất là nhân bù: token nào engine huấn luyện cho là dễ xảy ra hơn thì tính nặng hơn, và ngược lại. Hệ số bù chính là tỉ số giữa hai xác suất, cộng thêm một cái trần để nó không vọt quá cao.
+Đã biết có lệch, ta làm gì với những token bị lệch? Cách quen thuộc nhất là importance sampling ở F1.6: token nào engine huấn luyện cho là dễ xảy ra hơn thì tính nặng hơn, và ngược lại. Hệ số bù là tỉ số giữa hai xác suất, tức $k$ của Chương 5, kèm một cái trần để nó không vọt quá cao.
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): g_t=\min\!\left(\dfrac{\pi_{\text{train}}(y_t)}{\pi_{\text{infer}}(y_t)},\;C\right)\cdot\hat{A}_t\,\nabla\log\pi_{\text{train}}(y_t)
@@ -57,7 +65,7 @@ RL cũng vậy: một phân phối đã sinh ra token, một phân phối đang 
 .read
 - \pi_{\text{train}}/\pi_{\text{infer}} :: Cùng một token, xác suất ở engine huấn luyện chia cho xác suất ở engine sinh câu.
 - \min(\cdot,C) :: Chặn tỉ số ở một hằng số $C$, để vài token lệch cực lớn không làm gradient bùng nổ.
-- \hat{A}_t\nabla\log\pi :: Phần policy gradient quen thuộc.
+- \hat{A}_t\nabla\log\pi :: Phần policy gradient quen thuộc: advantage nhân với hướng làm token này dễ xảy ra hơn.
 .whole Mỗi token vẫn đóng góp vào gradient, với lực được nhân bù. Cái trần thường làm kỳ vọng lệch đi một chút so với importance sampling đầy đủ. Và đây là sửa tại từng token; muốn sửa cho cả câu thì phải suy ra thêm hệ số của đoạn đứng trước.
 .intuition IcePop bỏ hẳn token lệch ra khỏi gradient. TIS vẫn giữ token ấy, chỉ "vặn nhỏ âm lượng" khi nó lệch quá nhiều.
 .origin Yao và cộng sự (2025) chỉ ra rằng chính các framework RL tốc độ cao đã âm thầm biến việc huấn luyện thành off-policy, và đề xuất sửa bằng TIS.
@@ -70,7 +78,11 @@ RL cũng vậy: một phân phối đã sinh ra token, một phân phối đang 
 - 3 · R3: sửa ở router :: Ghi lại expert mà engine sinh câu đã chọn, rồi bắt engine huấn luyện dùng đúng các expert đó. Trọng số của router vẫn được tính lại, nên xác suất cuối cùng gần nhau hơn chứ chưa chắc khớp hoàn toàn.
 [[/]]
 
-**Rollout Routing Replay (R3)** của Ma và cộng sự (2025) sửa ngay ở một nguồn gây lệch quan trọng của MoE. Theo báo cáo của họ, độ lệch KL giữa train và inference của mô hình MoE giảm xuống ngang mô hình dense, số token lệch cực đoan giảm khoảng một bậc độ lớn, còn tốc độ chỉ chậm đi $3{,}45\%$ trong cấu hình được đo. Về độ ổn định, R3 vượt cả GSPO lẫn TIS trong các thí nghiệm ấy, và nó dùng chung được với GRPO, GSPO và DAPO.
+:::far Cái trần kéo ta về đâu?
+Nhân với $\min(k,C)$ rồi lấy trung bình theo $\pi_{\text{infer}}$, mỗi token góp một lượng tỉ lệ với $\min(\pi_{\text{train}},\,C\,\pi_{\text{infer}})$. Tức là TIS vẫn nhắm tới một policy cụ thể, nằm giữa hai engine. Đây chính là phép cắt $\bar\rho$ của V-trace ở [R22](lesson:rl-offpolicy): ở đó dữ liệu lệch vì máy sinh chạy chậm vài phiên bản, ở đây lệch vì máy tính khác nhau, còn toán thì là một.
+:::
+
+Hai cách đầu xử lý token sau khi nó đã lệch. **Rollout Routing Replay (R3)** của Ma và cộng sự (2025) thì sửa ngay ở một nguồn gây lệch quan trọng của MoE. Theo báo cáo của họ, độ lệch KL giữa train và inference của mô hình MoE giảm xuống ngang mô hình dense, số token lệch cực đoan giảm khoảng một bậc độ lớn, còn tốc độ chỉ chậm đi $3{,}45\%$ trong cấu hình được đo. Về độ ổn định, R3 vượt cả GSPO lẫn TIS trong các thí nghiệm ấy, và nó dùng chung được với GRPO, GSPO và DAPO.
 
 [[11 viz]]
 [[/]]
@@ -115,25 +127,27 @@ Sửa càng gần nguồn, bạn càng ít phải vứt token đi. Đổi lại 
 
 ## U3.4 | Ba policy hay bị gọi lẫn tên
 
-"Policy cũ" nghe tưởng rõ, nhưng trong một trainer có tới ba thứ có thể mang tên ấy. **Behavior** là phân phối thật sự đã sinh ra token. **Old** là bản đóng băng dùng làm mốc cho tỉ số trong PPO hay GRPO. **Reference** thường là bản mà số hạng KL kéo mô hình về gần. Trong thiết lập đơn giản cả ba trùng nhau nên rất dễ lẫn. Chúng tách nhau ra khi việc sinh câu chạy bất đồng bộ, khi một batch được dùng nhiều lần, hoặc khi hai engine dùng kernel khác nhau. Lúc đọc một trainer có tính lại log-xác suất, hãy hỏi: con số này của phiên bản trọng số nào, sau những phép biến đổi nào khi lấy mẫu?
+"Policy cũ" nghe tưởng rõ, nhưng trong một trainer có tới ba thứ có thể mang tên ấy. **Behavior** là phân phối thật sự đã sinh ra token. **Old** là bản đóng băng dùng làm mốc cho tỉ số trong PPO hay GRPO. **Reference** thường là bản mà số hạng KL kéo mô hình về gần. Trong thiết lập đơn giản cả ba trùng nhau nên rất dễ lẫn. Chúng tách nhau ra khi việc sinh câu chạy bất đồng bộ, khi một batch được dùng nhiều lần, hoặc khi hai engine dùng kernel khác nhau. [TM1](lesson:tm-policy-laws) gọi chúng là $b$, $o$ và $q$, bên cạnh $p_\theta$ là mô hình đang học. Lúc đọc một trainer có tính lại log-xác suất, hãy hỏi: con số này của phiên bản trọng số nào, sau những phép biến đổi nào khi lấy mẫu?
 
 Một bài tập nhỏ mà đáng làm: lấy một dãy token, lập ba cột log-xác suất ứng với ba policy và ghi nguồn của từng cột. Nếu hệ thống không lưu log-xác suất của behavior, hãy ghi "thiếu". Lấy cột reference thế vào mẫu số sẽ cho một tỉ số trông rất bình thường mà vô nghĩa. Và nếu tỉ số ra gần 1, bạn mới biết lựa chọn tại các token ấy khớp nhau, chưa biết cả quá trình có on-policy trọn vẹn hay không; R14 giải thích chỗ này.
 
 ## U3.5 | Lệch vì engine hay lệch vì phiên bản?
 
-Tỉ số lệch khỏi 1 có hai thủ phạm, và cách chữa khác hẳn nhau. Để tách chúng, lấy đúng một câu trả lời và chấm ba lần: log-xác suất ghi lại lúc sinh, log-xác suất của checkpoint cũ chạy qua engine huấn luyện, và log-xác suất của checkpoint hiện tại cũng qua engine huấn luyện. Giữ nguyên prompt, lịch sử, mã token và mặt nạ. Hiệu $\log(\text{old})-\log(\text{behavior})$ cho biết hai engine lệch nhau bao nhiêu. Hiệu $\log(\text{current})-\log(\text{old})$ cho biết mô hình đã học đi bao xa. Phép tách này chỉ đúng khi bản sinh câu và bản old là cùng một checkpoint. Nếu không, hiệu đầu tiên lẫn cả độ trễ phiên bản, và bạn phải chấm lại bằng đúng checkpoint đã sinh câu.
+Tỉ số lệch khỏi 1 có hai thủ phạm, và cách chữa khác hẳn nhau. Để tách chúng, lấy đúng một câu trả lời và chấm ba lần: log-xác suất ghi lại lúc sinh, log-xác suất của checkpoint cũ chạy qua engine huấn luyện, và log-xác suất của checkpoint hiện tại cũng qua engine huấn luyện. Giữ nguyên prompt, lịch sử, mã token và mặt nạ. Hiệu $\log(\text{old})-\log(\text{behavior})$ cho biết hai engine lệch nhau bao nhiêu; đó là $\log k$, thứ mà IcePop canh. Hiệu $\log(\text{current})-\log(\text{old})$ cho biết mô hình đã học đi bao xa; đó là $\log r$, thứ mà phép cắt của PPO canh.
+
+Phép tách này chỉ đúng khi bản sinh câu và bản old là cùng một checkpoint. Nếu không, hiệu đầu tiên lẫn cả độ trễ phiên bản, và bạn phải chấm lại bằng đúng checkpoint đã sinh câu.
 
 Hãy bắt đầu bằng một lần chạy nhỏ không cập nhật trọng số, với cùng quy ước giải mã ở hai bên. Lúc này mọi chênh lệch đều do engine. Khi logit đã khớp rồi mới thử đổi từng thứ một: kernel, kiểu số, cách phát lại đường đi. Nếu bạn lấy mẫu có cắt bớt như top-p, nhớ lưu log-xác suất sau khi cắt, vì đó mới là phân phối đã sinh ra token. [GR3](lesson:gr-update-audit) có một ví dụ đi qua từng bảng, tính cả tỉ số lẫn cỡ mẫu hiệu dụng.
 
 ## U3.6 | Tên biến giống nhau, ý nghĩa khác nhau
 
-Trường `old_logprobs` ở framework này có thể là log-xác suất lúc sinh câu, ở framework kia lại là log-xác suất do engine huấn luyện tính lại. Ta xem nhầm lẫn này tai hại ra sao bằng số. Cho một token $A$ có xác suất $b(A)=0{,}5$ lúc sinh, $o(A)=0{,}6$ theo bản old, $p(A)=0{,}66$ theo bản hiện tại. Hệ số sửa lệch engine là $k=0{,}6/0{,}5=1{,}2$. Tỉ số của PPO là $r=0{,}66/0{,}6=1{,}1$. Nhân lại ra $1{,}32$, đúng bằng hiện tại chia cho lúc sinh. Nếu cắt $r$ vào khoảng $[0{,}8;\,1{,}2]$ thì $1{,}1$ còn nguyên. Nếu cắt tích thì $1{,}32$ bị kéo xuống $1{,}2$. Cùng một khoảng cắt, hai kết quả. [TM1](lesson:tm-policy-laws) làm tiếp ví dụ này và tính cả trọng số cho đoạn đứng trước.
+Trường `old_logprobs` ở framework này có thể là log-xác suất lúc sinh câu, ở framework kia lại là log-xác suất do engine huấn luyện tính lại. Để thấy nhầm lẫn này tai hại ra sao, lấy lại bộ số ở TM1. Cho một token $A$ có xác suất $b(A)=0{,}5$ lúc sinh, $o(A)=0{,}6$ theo bản old, $p(A)=0{,}66$ theo bản hiện tại. Hệ số sửa lệch engine là $k=0{,}6/0{,}5=1{,}2$. Tỉ số của PPO là $r=0{,}66/0{,}6=1{,}1$. Nhân lại ra $1{,}32$, đúng bằng hiện tại chia cho lúc sinh. Nếu cắt $r$ vào khoảng $[0{,}8;\,1{,}2]$ thì $1{,}1$ còn nguyên. Nếu cắt tích thì $1{,}32$ bị kéo xuống $1{,}2$. Cùng một khoảng cắt, hai kết quả, chỉ vì mã cắt nhầm biến. [TM1](lesson:tm-policy-laws) giải thích vì sao nên cắt $r$, và tính cả trọng số cho đoạn đứng trước.
 
 Vì vậy khi đọc mã, hãy lần theo tensor từ lúc sinh ra tới lúc vào loss: checkpoint nào, qua những phép biến đổi nào của bộ giải mã, có bị ngắt gradient không. Với R3, phát lại đúng chỉ số expert chưa có nghĩa là trọng số router hay kernel cũng khớp; [TM3](lesson:tm-system-audit) hướng dẫn cách kiểm tra riêng phần số học. Với mask, hãy ghi rõ bạn chia cho số token ban đầu hay số token còn lại, vì [TM2](lesson:tm-selection-bias) dựng được ví dụ mà sau khi lọc, một baseline hằng số không còn tự triệt tiêu nữa.
 
 ## U3.7 | R2 và R3 lấy đường đi từ đâu?
 
-Theo cách phân loại của [Formulation and Practices §3.2](https://arxiv.org/html/2512.01374v1#S3.SS2), R2 phát lại đường đi mà bản old tính trong engine huấn luyện, còn R3 phát lại đường đi ghi được lúc sinh câu trong engine suy luận. R2 giữ cho tỉ số giữa bản hiện tại và bản old không nhảy vì đổi expert. R3 kéo engine huấn luyện về gần engine sinh câu. Cả hai có chung một cái giá: đường đi bị ép có thể khác đường mà router hiện tại tự chọn, nên ta đang tính gradient cho một policy hơi khác policy sẽ được đem dùng. Vì thế đường đi khớp nhau hơn chưa chắc kéo theo điểm bài toán cao hơn.
+Ở U3.3 ta gộp R2 với R3 vào một tầng. Hai cách khác nhau đúng ở chỗ vừa bàn: đường đi được phát lại là của policy nào. Theo cách phân loại của [Formulation and Practices §3.2](https://arxiv.org/html/2512.01374v1#S3.SS2), R2 phát lại đường đi mà bản old tính trong engine huấn luyện, còn R3 phát lại đường đi ghi được lúc sinh câu trong engine suy luận. R2 giữ cho tỉ số giữa bản hiện tại và bản old không nhảy vì đổi expert. R3 kéo engine huấn luyện về gần engine sinh câu. Cả hai có chung một cái giá: đường đi bị ép có thể khác đường mà router hiện tại tự chọn, nên ta đang tính gradient cho một policy hơi khác policy sẽ được đem dùng. Vì thế đường đi khớp nhau hơn chưa chắc kéo theo điểm bài toán cao hơn.
 
 [[31 quiz]]
 .qs

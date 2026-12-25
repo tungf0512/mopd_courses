@@ -18,22 +18,24 @@ Cả tám lần thử đều trượt thì GRPO không có gì để học, dù 
 - Tính tỉ lệ nhóm có tín hiệu theo $p$, $G$ và số lượt.
 - Chọn giữa ba cách: SFT, độ dài tăng dần, và tiền tố lời giải.
 - Báo cáo tỉ lệ thành công khi không có gợi ý.
-.pre 2 về GRPO, C2 về vùng $p$ gần 0.
-.next AG5 về chia công theo lượt, R28 về MaxRL.
+.pre 2 về cách GRPO so với trung bình nhóm, C2 về lý do RL gần như đứng yên khi $p$ gần 0.
+.next AG5 về việc khen chê từng lượt khi nhóm đã có cái đạt, cái trượt; R28 về MaxRL, cách tăng sức nặng cho đề khó nhưng vẫn cần ít nhất một câu đúng.
 [[/]]
 
 ## AG4.1 | 0 trên 100 thì RL học từ đâu?
 
 Bạn có môi trường tốt, bộ chấm chắc chắn, và một mô hình 3 tỉ tham số. Trước khi huấn luyện, bạn cho nó làm thử 100 đề. Nó giải được 0. Bạn vẫn bấm chạy, vì nghĩ rằng RL sẽ tự khám phá. Sáng hôm sau mở ra xem, mọi đường đồ thị nằm ngang.
 
-Chẳng có gì hỏng cả. GRPO học từ **sự khác nhau** giữa các câu trả lời trong một nhóm. Nếu cả tám câu đều 0 điểm, trung bình nhóm bằng 0 và mọi advantage cũng bằng 0. Cả tám câu đều được 1 điểm thì cũng vậy. Một nhóm chỉ dạy được điều gì đó khi nó có cả câu đúng lẫn câu sai. Gọi $p$ là xác suất mỗi câu đúng và $G$ là số câu trong nhóm. Ta lấy 1 trừ đi hai trường hợp vô ích, toàn đúng và toàn sai:
+Chẳng có gì hỏng cả. GRPO học từ **sự khác nhau** giữa các câu trả lời trong một nhóm: advantage của một câu là điểm của nó trừ đi trung bình nhóm. Nếu cả tám câu đều 0 điểm, trung bình bằng 0 và mọi advantage cũng bằng 0. Cả tám câu đều được 1 điểm thì cũng vậy.
+
+Vậy một nhóm chỉ dạy được điều gì đó khi nó có cả câu đúng lẫn câu sai. Chuyện này xảy ra thường xuyên cỡ nào? Gọi $p$ là xác suất mỗi câu đúng và $G$ là số câu trong nhóm. Ta lấy 1 trừ đi hai trường hợp vô ích, toàn đúng và toàn sai:
 
 [[4 formula]]
 % công thức (giữ nguyên): P(\text{có tín hiệu})=1-p^{G}-(1-p)^{G}
 .cap $p^G$ là xác suất cả nhóm đều đúng, $(1-p)^G$ là xác suất cả nhóm đều sai. Phần còn lại là các nhóm có ích.
 [[/]]
 
-Mà giải được 0 trên 100 cũng chưa có nghĩa là $p=0$. Với 100 lần thử toàn trượt, cận trên 95% của $p$ là khoảng 3%. Nghe thì còn hy vọng, nhưng thử thay $p=2\%$ và $G=8$ vào công thức: chỉ khoảng 15% số nhóm có ích. 85% công sức sinh ra bị bỏ đi.
+Giải được 0 trên 100 cũng chưa có nghĩa là $p=0$. Ngay cả khi $p=3\%$, khả năng trượt sạch 100 lần vẫn còn $0{,}97^{100}\approx5\%$, nên cận trên 95% của $p$ là khoảng 3%. Nghe thì còn hy vọng, nhưng thử thay $p=2\%$ và $G=8$ vào công thức: chỉ khoảng 15% số nhóm có ích, 85% công sức sinh ra bị bỏ đi.
 
 [[6 anim]]
 % scene=horizon id=anim-ag-cold-start-1
@@ -42,23 +44,23 @@ Mà giải được 0 trên 100 cũng chưa có nghĩa là $p=0$. Với 100 lầ
 
 ## AG4.2 | Chuỗi càng dài, xác suất sụp càng nhanh
 
-Vì sao mô hình đang ổn ở việc một lượt lại về 0 khi làm agent? Giả sử lượt nào cũng phải đúng, và mỗi lượt đúng với xác suất $q$, độc lập với các lượt khác. Khi đó episode dài $T$ lượt thành công với xác suất $q^T$.
+Mô hình ấy có thể vẫn ổn ở những việc một lượt. Nó về 0 khi làm agent vì các lượt nhân dồn vào nhau. Giả sử lượt nào cũng phải đúng, và mỗi lượt đúng với xác suất $q$, độc lập với các lượt khác. Khi đó episode dài $T$ lượt thành công với xác suất $q^T$.
 
-Lấy $q=0{,}8$, một mức không tệ. Năm lượt cho $0{,}328$, gần như nhóm nào cũng có tín hiệu. Mười lượt cho $0{,}107$, còn khoảng 60% số nhóm. Hai mươi lượt chỉ còn $0{,}012$, và 91% số nhóm không dạy được gì. Ở từng lượt, mô hình không kém đi chút nào. Chỉ có độ dài thay đổi.
+Lấy $q=0{,}8$, một mức không tệ, và hình dung 100 lần chạy: sau lượt đầu còn 80 lần chưa hỏng, sau lượt hai còn 64, sau lượt ba còn khoảng 51. Năm lượt cho $0{,}328$, gần như nhóm nào cũng có tín hiệu. Mười lượt cho $0{,}107$, còn khoảng 60% số nhóm. Hai mươi lượt chỉ còn $0{,}012$, và 91% số nhóm không dạy được gì. Ở từng lượt, mô hình không kém đi chút nào, chỉ có độ dài thay đổi. [C2](lesson:rlvr-escape-dynamics) đã tính bản hai bước của chuyện này.
 
-Phép lũy thừa ấy cũng có mặt tốt. Nâng $q$ từ $0{,}8$ lên $0{,}95$ sẽ đưa thành công ở 20 lượt từ $0{,}012$ lên $0{,}358$, tức gấp 31 lần. Vậy thêm một chút kỹ năng nền ở từng lượt đáng giá hơn nhiều so với cảm giác ban đầu. Ba cách dưới đây đều tận dụng điều này, mỗi cách từ một phía.
+Phép lũy thừa ấy cũng có mặt tốt. Nâng $q$ từ $0{,}8$ lên $0{,}95$ sẽ đưa thành công ở 20 lượt từ $0{,}012$ lên $0{,}358$, tức gấp 31 lần. Trong $q^T$ chỉ có hai thứ để vặn: tăng $q$ hoặc giảm $T$. Cách thứ nhất dưới đây nâng $q$, hai cách sau giảm $T$, mỗi cách một kiểu.
 
 ## AG4.3 | Cách một: SFT để dạy "ngữ pháp" của hành động
 
 Lượt đầu tiên thường hỏng vì một lý do rất tầm thường: mô hình viết sai định dạng gọi công cụ, nên chưa có lệnh nào được chạy cả. Vài trăm ví dụ mẫu là sửa được. SFT ở đây chính là behaviour cloning, bắt chước theo mẫu. Nó dạy mô hình dùng bàn phím, chứ chưa dạy nó giải bài.
 
-Đừng để SFT chạy quá lâu trên các quỹ đạo hoàn hảo. Trong mẫu hoàn hảo không ai gõ nhầm, nên mô hình không biết phải làm gì khi chính nó vừa gõ nhầm. [O2](lesson:orl-bc) phân tích vì sao lỗi cộng dồn khi mô hình bước ra ngoài những gì mẫu từng cho thấy. Bạn nên giữ lại vài quỹ đạo có lỗi rồi sửa được. Và khi tỉ lệ thành công đã đủ khác 0 thì dừng SFT, phần còn lại để RL lo.
+Đừng để SFT chạy quá lâu trên các quỹ đạo hoàn hảo. Trong mẫu hoàn hảo không ai gõ nhầm, nên mô hình không biết phải làm gì khi chính nó vừa gõ nhầm. Đây là chuyện người học lái ở [O2](lesson:orl-bc): băng hình chỉ có cảnh xe đi giữa làn, nên khi lỡ lệch ra mép, bạn không biết đánh lái ra sao và càng lệch thêm. Bạn nên giữ lại vài quỹ đạo có lỗi rồi sửa được. Và khi tỉ lệ thành công đã đủ khác 0 thì dừng SFT, phần còn lại để RL lo.
 
 ## AG4.4 | Cách hai: bắt đầu ngắn rồi kéo dài
 
 Nếu độ dài là thủ phạm, hãy đổi độ dài. [AgentGym-RL](https://arxiv.org/abs/2509.08755) đề xuất tăng dần số lượt tối đa theo từng giai đoạn. Lúc đầu mô hình được ít lượt, nên nó tập làm chắc các bước cơ bản. Sau đó ngân sách tăng lên để nó học lập kế hoạch và quay lui khi đi nhầm.
 
-Phần mã ở cuối bài có một mô hình đồ chơi cho thấy cơ chế này. Kỹ năng mỗi lượt bắt đầu ở $0{,}7$ và chỉ tăng khi nhóm có tín hiệu. Nếu lúc nào cũng dùng 20 lượt, sau 300 bước kỹ năng mới nhích tới $0{,}72$, và tỉ lệ thành công vẫn quanh $0{,}001$. Với lịch $5\to10\to20$ lượt, kỹ năng lên tới $0{,}999$. Đừng mang hai con số này sang mô hình thật, vì ở đây ta giả định kỹ năng học được từ việc ngắn dùng lại nguyên vẹn cho việc dài. Thứ đáng nhớ là hình dạng của chúng: hoặc đứng im, hoặc bứt lên rất nhanh.
+Phần mã ở cuối bài có một mô hình đồ chơi cho thấy cơ chế này. Kỹ năng mỗi lượt bắt đầu ở $0{,}7$ và chỉ tăng khi nhóm có tín hiệu. Nếu lúc nào cũng dùng 20 lượt, sau 300 bước kỹ năng mới nhích tới $0{,}72$, và tỉ lệ thành công vẫn quanh $0{,}001$. Với lịch $5\to10\to20$ lượt, kỹ năng lên tới $0{,}999$. Đừng mang hai con số này sang mô hình thật, vì ở đây ta giả định kỹ năng học được từ việc ngắn dùng lại nguyên vẹn cho việc dài. Thứ đáng nhớ là hình dạng của chúng: hoặc đứng im, hoặc bứt lên rất nhanh, vì kỹ năng tăng thì nhiều nhóm có tín hiệu hơn, và nhờ tín hiệu ấy kỹ năng lại tăng tiếp.
 
 Cách này có một điều kiện: phải có những nhiệm vụ thật sự giải được trong ít lượt. Nếu mọi đề đều cần 15 lượt thì giới hạn năm lượt chỉ bảo đảm thất bại. Khi đó phải chọn đề ngắn hơn, chứ đừng cắt ngắn episode của đề dài.
 
@@ -70,11 +72,17 @@ Cách này có một điều kiện: phải có những nhiệm vụ thật sự
 
 Còn khi không có đề ngắn nào để chọn thì sao? Ta có thể cho mô hình một đoạn đầu của lời giải đúng, rồi để nó tự làm nốt. Với đề cần 20 bước, nếu 15 bước đã có sẵn thì chỉ còn năm bước phải tự làm, và xác suất thành công trở lại mức $0{,}8^5\approx0{,}328$. Sau đó ta rút dần phần cho sẵn.
 
-[POPE](https://arxiv.org/abs/2601.18779) dùng ý này cho các bài toán khó: thêm tiền tố của lời giải mẫu vào đề để mô hình có phần thưởng khác 0. Cái hay nằm ở chỗ dữ liệu học vẫn là on-policy. Ta không bắt mô hình chép lời giải, mọi token được học đều do chính nó sinh ra. Nhóm tác giả cũng báo cáo rằng tăng entropy, nới clip hay tối ưu pass@k không giải quyết được chuyện này, còn trộn đề dễ với đề khó thì làm đề khó tiến bộ chậm hơn.
+[POPE](https://arxiv.org/abs/2601.18779) dùng ý này cho các bài toán khó: thêm tiền tố của lời giải mẫu vào đề để mô hình có phần thưởng khác 0. Cái hay nằm ở chỗ dữ liệu học vẫn là on-policy, tức do chính mô hình đang học viết ra. Đoạn cho sẵn được coi như một phần đề bài, chỉ để đọc, giống token công cụ ở [AG3](lesson:ag-loss-mask); mô hình không phải chép lại lời giải. Nhóm tác giả cũng báo cáo rằng tăng entropy, nới clip hay tối ưu pass@k không giải quyết được chuyện này, còn trộn đề dễ với đề khó thì làm đề khó tiến bộ chậm hơn.
 
 Với agent, "cho sẵn đoạn đầu" phức tạp hơn việc dán thêm vài dòng chữ. Muốn bắt đầu từ bước 15, môi trường phải ở đúng trạng thái sau 14 bước. Bạn phải chạy lại 14 lệnh đó, hoặc nạp một bản chụp trạng thái.
 
+:::far Khi mọi lần thử đều 0 điểm, sửa được những chỗ nào?
+Ba cách trong bài sửa ba chỗ khác nhau: SFT đổi policy, lịch tăng dần đổi độ dài, tiền tố đổi điểm xuất phát. Còn chỗ thứ tư là đổi mục tiêu. HER ở [R19](lesson:rl-goals-hindsight) ghi lại một ván trượt như thể nơi agent vừa tới chính là đích, nên ván trượt cũng dạy được. Điều kiện là đích phải phát biểu lại được: "đi tới một ô khác" thì dễ, còn "sửa lỗi để test qua" thì đổi thành đích gì?
+:::
+
 ## AG4.6 | Vậy nên chọn cách nào?
+
+Đo tỉ lệ thành công trước, rồi hỏi vì sao nó thấp:
 
 - Dưới 1% vì sai định dạng: sửa prompt và SFT ngắn.
 - Dưới 1% dù định dạng đúng: chọn đề dễ hơn, hoặc cho sẵn tiền tố nếu có lời giải mẫu.

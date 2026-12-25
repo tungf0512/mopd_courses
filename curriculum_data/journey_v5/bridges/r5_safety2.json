@@ -1,0 +1,27 @@
+{
+  "lessons": {
+    "sa-unlearning": {
+      "from": ["sa-refusal", "dpo-gradients"],
+      "to": "sa-finetune-safety",
+      "role": "Bắt mô hình quên một thứ, rồi kiểm tra nó quên thật",
+      "start": "SA2 đặt nhiều lớp chắn quanh kiến thức nguy hiểm, và lớp nào cũng để sót một ít. Vậy thử hướng khác: làm cho mô hình không còn kiến thức ấy nữa. Muốn thế phải đẩy một đáp án xuống mà không kéo theo hàng xóm của nó. DP2 đã cho ta một lực đẩy biết tự tắt, và hôm nay ta dùng tới nó.",
+      "recall": {
+        "q": "Trong DPO, khi một cặp đã được xếp đúng rất rõ thì lực đẩy của nó còn mạnh không?",
+        "a": "Gần như tắt, vì hệ số $\\beta\\sigma(-m)$ về gần $0$ khi $m$ lớn. NPO mượn đúng tính chất này để biết dừng khi câu cần quên đã xuống đủ thấp."
+      },
+      "end": "Bạn đã thấy một cú đẩy nhắm vào câu này lại dội sang câu bên cạnh, và biết cách kiểm tra một thứ bị che hay đã mất. Giờ đổi vai: thứ bị dội trúng là hành vi từ chối, còn cú đẩy là một đợt fine-tune hoàn toàn bình thường. SA5 tính xem nó mòn bao nhiêu và giữ lại bằng gì."
+    },
+    "sa-finetune-safety": {
+      "from": ["sa-unlearning", "kd-mixtures"],
+      "to": "n-diff",
+      "role": "Giữ hành vi từ chối qua fine-tune và chưng cất",
+      "start": "Ở SA4, mỗi cú đẩy lên một câu làm câu dùng chung tham số dịch theo một nửa. Khi ấy ta cố ý làm phai. Một đợt fine-tune bình thường cũng gồm toàn những cú đẩy như vậy, chỉ là không ai nhìn xem chúng dội vào đâu. Bài này nhìn vào một chỗ cụ thể: khả năng từ chối đề có hại.",
+      "recall": {
+        "q": "Hai teacher cho cùng một token $0{,}9$ và $0{,}2$, trọng số bằng nhau. Trung bình cộng và trung bình nhân cho bao nhiêu?",
+        "a": "$0{,}55$ và $0{,}6$, như ở KD3. Cuối bài ta làm lại đúng phép này với một teacher biết từ chối và một teacher đã quên."
+      },
+      "end": "Bạn đã tính được lời từ chối mòn đi, được neo lại và bị pha loãng thế nào. Có một chi tiết đáng mang theo: lớp chắn nông trông cậy vào token đầu, vì mô hình viết từ trái sang phải. Nếu mô hình sinh cả mẫu cùng lúc, gỡ nhiễu dần thay vì viết từng token, thì sao? N4 dựng một mô hình như thế."
+    }
+  },
+  "chapters": {}
+}

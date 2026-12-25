@@ -19,7 +19,7 @@ Có một đoạn mã OPD in ra ước lượng KL rất chuẩn, nhưng gradien
 - Nhận ra hai lỗi: lan truyền ngược thẳng qua log-tỉ số, và quên chặn gradient ở hệ số.
 - Phân biệt gradient tại một chỗ với gradient của cả câu, và biết khi nào cross-entropy khác KL.
 - Tính ba loại loss khi chỉ giữ một tập con token, và thấy chúng cho ba kết quả khác nhau.
-.pre KD1; F3 và B7; R3 và R4. MR2 sẽ theo student tới những đoạn nó thật sự đi qua.
+.pre KD1 về loss tại một đoạn cố định; F3 và R3 về mẹo đạo hàm của log; B7 về quy tắc chuỗi; R4 về dùng lại mẫu cũ. MR2 sẽ theo student tới những đoạn nó thật sự đi qua.
 .next MR2 về cả câu; MR13 về việc giữ lại token nào; KD4 về quy ước chấm điểm.
 [[/]]
 
@@ -27,7 +27,9 @@ Có một đoạn mã OPD in ra ước lượng KL rất chuẩn, nhưng gradien
 
 "OPD" gom nhiều cách học từ teacher trên những câu do student viết. Vì thế khi thấy một công thức có log-tỉ số, câu hỏi đầu tiên là: nó đang ước lượng *giá trị* nào, và *gradient* nào? [MR2](lesson:mr2) sẽ dùng một cây hai bước để nói về ảnh hưởng của việc student đi tới đâu. Ở đây ta lùi lại một chỗ duy nhất, tính tay gradient chính xác để có cái mà đối chiếu.
 
-Cố định đoạn đang viết $h$. Teacher có phân phối $q$ đứng yên, student có $p=\operatorname{softmax}(z)$, và $q$ dương ở mọi token mà $p$ dương. Loss là $D=\sum_v p_v\log(p_v/q_v)$. Đạo hàm theo $p_j$ là $\log(p_j/q_j)+1$: phần log đến từ trọng số $p_j$ đứng ngoài, số 1 đến từ $p_j$ nằm trong log. Nhân tiếp với đạo hàm của softmax, số 1 biến mất vì tổng xác suất luôn bằng 1. Còn lại:
+Cố định đoạn đang viết $h$. Teacher có phân phối $q$ đứng yên, student có $p=\operatorname{softmax}(z)$, và $q$ dương ở mọi token mà $p$ dương. Loss là $D=\sum_v p_v\log(p_v/q_v)$. Đạo hàm theo $p_j$ là $\log(p_j/q_j)+1$: phần log đến từ trọng số $p_j$ đứng ngoài, số 1 đến từ $p_j$ nằm trong log.
+
+Từ xác suất lùi về logit, ta còn phải đi qua softmax. Nâng $z_j$ làm $p_j$ tăng và mọi token khác giảm bớt, nên kết quả là $p_j$ nhân với phần chênh giữa đại lượng trên tại $j$ và trung bình của nó theo $p$. Trung bình ấy là $D+1$. Trừ đi, số 1 triệt tiêu, còn lại đúng công thức bạn đã gặp ở [PG4](lesson:pg-kl-gradients), chỉ khác là $q$ giờ là teacher:
 
 [[4 formula]]
 % công thức (giữ nguyên): \frac{\partial D}{\partial z_j}=p_j\left(\log\frac{p_j}{q_j}-D\right)
@@ -46,30 +48,44 @@ Cố định đoạn đang viết $h$. Teacher có phân phối $q$ đứng yên
 
 ## KD2.2 | Cùng gradient ấy, nhưng chỉ từ token lấy mẫu
 
-Công thức trên cần xác suất của mọi token. Nếu chỉ có một token $a$ mà student vừa viết thì sao? Ta dùng mẹo của R3. Đạo hàm của $\log p(a)$ theo logit là $\operatorname{onehot}(a)-p$. Nhân nó với log-tỉ số $r(a)=\log p(a)-\log q(a)$ rồi lấy trung bình theo $a\sim p$, ta được đúng $\nabla D$. Muốn tăng $J=-D$ thì đổi dấu, và hệ số thành $A=\log q-\log p$: dương khi teacher thích token này hơn student.
+Công thức trên cần xác suất của mọi token. Nếu chỉ có một token $a$ mà student vừa viết thì sao? Ta dùng mẹo đạo hàm của log ở R3. Đạo hàm của $\log p(a)$ theo logit là $\operatorname{onehot}(a)-p$. Nhân nó với log-tỉ số $r(a)=\log p(a)-\log q(a)$ rồi lấy trung bình theo $a\sim p$, ta được đúng $\nabla D$. Muốn tăng $J=-D$ thì đổi dấu, và hệ số thành $A=\log q-\log p$: dương khi teacher thích token này hơn student. Nhìn như vậy, OPD tại một chỗ là policy gradient, với "phần thưởng" do teacher chấm cho từng token.
 
 [[9 formula]]
 % công thức (giữ nguyên): \nabla_zD=\mathbb E_{a\sim p}\left[\operatorname{sg}\!\left(\log\frac{p(a)}{q(a)}\right)\nabla_z\log p(a)\right]
 .cap $\operatorname{sg}$ là "chặn gradient": log-tỉ số ở đây chỉ là một con số cân nặng, ta không lấy đạo hàm qua nó.
 [[/]]
 
-Thử với $p=[0{,}5;\,0{,}5]$ và $q=[0{,}8;\,0{,}2]$. Ta có $D\approx0{,}2231$ và gradient chính xác là $[-0{,}3466;\,+0{,}3466]$. Nếu rút được token đầu, $A\approx+0{,}4700$: teacher khen. Rút token sau, $A\approx-0{,}9163$: teacher chê. Mỗi lần rút cho một con số khác nhau, nhưng trung bình của cập nhật cho $J$ là $[+0{,}3466;\,-0{,}3466]$, vừa khớp. Vậy một giá trị $A$ là một mẫu nhiễu, chỉ trung bình của nó theo đúng $p$ mới bằng $-D$. Nó nói teacher thích token này hơn hay kém student, chưa nói token ấy đúng hay sai. Và vì các token dùng chung tham số, $A$ dương chưa đảm bảo xác suất của token đó tăng sau mọi bước optimizer.
+Thử với $p=[0{,}5;\,0{,}5]$ và $q=[0{,}8;\,0{,}2]$. Ta có $D\approx0{,}2231$ và gradient chính xác là $[-0{,}3466;\,+0{,}3466]$. Nếu rút được token đầu, $A\approx+0{,}4700$: teacher khen. Rút token sau, $A\approx-0{,}9163$: teacher chê. Mỗi lần rút cho một con số khác nhau, nhưng trung bình của cập nhật cho $J$ là $[+0{,}3466;\,-0{,}3466]$, vừa khớp.
+
+Vậy một giá trị $A$ là một mẫu nhiễu, chỉ trung bình của nó theo đúng $p$ mới bằng $-D$. Nó nói teacher thích token này hơn hay kém student, chưa nói token ấy đúng hay sai. Và vì các token dùng chung tham số, $A$ dương chưa đảm bảo xác suất của token đó tăng sau mọi bước optimizer.
+
+:::far Số $D$ bị trừ đi cũng là một baseline
+Công thức ở KD2.1 so log-tỉ số của token $j$ với mức trung bình $D$. GRPO so điểm của một câu với trung bình nhóm. Đó là cùng một phép so, chỉ khác là "nhóm" ở đây gồm cả bộ từ vựng, mỗi token góp theo đúng xác suất của nó, nên mốc không bị nhiễu do lấy mẫu. Vì $\nabla\log p$ có trung bình bằng 0, bạn cộng hay trừ một hằng số vào $A$ cũng không làm gradient trung bình đổi, y như baseline ở R4.1.
+:::
 
 ## KD2.3 | Hai cái bẫy khi viết mã
 
-**Bẫy thứ nhất: lan truyền ngược thẳng qua log-tỉ số.** Rút token, tính `logp - logq`, lấy trung bình rồi gọi `backward()`. Giá trị in ra là ước lượng đúng của KL, nên ai cũng yên tâm. Nhưng token đã rút là số nguyên, gradient không đi qua việc rút được. Thứ duy nhất còn gradient là $\log p(a)$, và trung bình của $\nabla\log p(a)$ theo chính $p$ bằng 0. Mô hình chỉ nhận nhiễu. Nếu bạn tính $D$ bằng cách cộng trên cả bộ từ vựng, với trọng số $p$ vẫn còn trong đồ thị tính toán, thì lại không sao, vì autograd lấy được cả phần đạo hàm qua trọng số.
+**Bẫy thứ nhất: lan truyền ngược thẳng qua log-tỉ số.** Rút token, tính `logp - logq`, lấy trung bình rồi gọi `backward()`. Giá trị in ra là ước lượng đúng của KL, nên ai cũng yên tâm. Nhưng token đã rút là số nguyên, gradient không đi qua việc rút được. Thứ duy nhất còn gradient là $\log p(a)$, và trung bình của $\nabla\log p(a)$ theo chính $p$ bằng 0. Mô hình chỉ nhận nhiễu.
+
+:::slow Hai con số không được nhân vào đâu cả
+Lấy $p=[0{,}5;\,0{,}5]$, $q=[0{,}8;\,0{,}2]$, và chỉ nhìn tọa độ đầu của $\nabla\log p(a)$. Rút token đầu thì nó là $+0{,}5$, rút token sau thì là $-0{,}5$. Trung bình bằng 0. Loss in ra $-0{,}47$ rồi $0{,}92$, nhưng hai số ấy không nhân vào gradient. Bản đúng thì nhân: $\frac12(-0{,}47)(0{,}5)+\frac12(0{,}92)(-0{,}5)\approx-0{,}35$, khớp với gradient ở KD2.2.
+:::
+
+Đây đúng là chuyện của $k_1$ ở PG4: khoản phạt có giá trị đúng mà chẳng đẩy mô hình đi đâu. Nếu bạn tính $D$ bằng cách cộng trên cả bộ từ vựng, với trọng số $p$ vẫn còn trong đồ thị tính toán, thì lại không sao, vì autograd lấy được cả phần đạo hàm qua trọng số.
 
 **Bẫy thứ hai: dùng đúng dạng nhưng quên chặn gradient.** Ta viết loss $r(a)\log p(a)$, mà bên trong $r$ cũng có $\log p$. Không chặn thì autograd lấy đạo hàm cả hai chỗ và sinh ra một phần thừa. Với $p=[0{,}6;\,0{,}4]$, $q=[0{,}8;\,0{,}2]$, tọa độ đầu của gradient đúng là $0{,}24\ln(3/8)\approx-0{,}2354$. Phần thừa là $0{,}24\ln(3/2)\approx+0{,}0973$, nên bạn nhận được khoảng $-0{,}1381$. Hướng vẫn đúng, nhưng độ lớn hụt mất hơn bốn phần mười. Nguy hiểm ở chỗ khi $p$ đều, phần thừa tình cờ bằng 0. Ai chỉ thử với $[0{,}5;\,0{,}5]$ sẽ kết luận mã không có lỗi.
 
 Các con số trên tính ngay tại phân phối đang lấy mẫu. Nếu batch đến từ một phiên bản cũ $p_{\text{old}}$, loss thay thế có tỉ số và hệ số đóng băng, thì phải nói rõ: hệ số được tính lúc nào, có tính lại không, có cắt không. Tính lại xác suất bằng mô hình mới cũng không biến những đoạn cũ thành đoạn do mô hình mới viết ra. [R4](lesson:rl-ppo), [MR3](lesson:mr3) và [IcePop](lesson:icepop) giúp bạn tách ba chuyện: ai sinh mẫu, mẫu cũ tới đâu, và hai engine lệch nhau thế nào.
 
-Còn một bẫy nhỏ khi cộng thêm phần thưởng kết quả. Lấy $n$ hành động độc lập tại cùng một chỗ, dùng trung bình của chính nhóm làm mốc. Mốc này chứa phần thưởng của câu đang xét, nên trung bình của $(R_i-\bar R)\nabla\log p(a_i)$ chỉ bằng $(1-1/n)$ lần gradient thật. Đứng một mình thì chỉ là một hệ số, nhưng khi cộng với phần OPD không bị co như vậy, cán cân giữa hai bên đã lệch. Dùng phần thưởng kỳ vọng chính xác, hoặc trung bình của các câu *còn lại* khi $n>1$, thì tránh được. Hệ số $(1-1/n)$ chỉ đúng cho tình huống đơn giản này; có thêm phép cắt hay chia độ lệch chuẩn thì phải tính lại. Ví dụ ở [MOPD](lesson:mopd) dùng mốc chính xác để bạn thấy rõ.
+Còn một bẫy nhỏ khi cộng thêm phần thưởng kết quả. Lấy $n$ hành động độc lập tại cùng một chỗ, dùng trung bình của chính nhóm làm mốc. Mốc này chứa phần thưởng của câu đang xét, nên trung bình của $(R_i-\bar R)\nabla\log p(a_i)$ chỉ bằng $(1-1/n)$ lần gradient thật, như PG3.3 đã tính. Đứng một mình thì chỉ là một hệ số, nhưng khi cộng với phần OPD không bị co như vậy, cán cân giữa hai bên đã lệch. Dùng phần thưởng kỳ vọng chính xác, hoặc trung bình của các câu *còn lại* khi $n>1$, thì tránh được. Hệ số $(1-1/n)$ chỉ đúng cho tình huống đơn giản này; có thêm phép cắt hay chia độ lệch chuẩn thì phải tính lại. Ví dụ ở [MOPD](lesson:mopd) dùng mốc chính xác để bạn thấy rõ.
 
 ## KD2.4 | Một token hay cả câu?
 
-Student không viết một token rồi dừng. Token hôm nay quyết định những chỗ nó sẽ đi tới ngày mai. Log-tỉ số của cả câu là tổng log-tỉ số từng token, và gradient đầy đủ của reverse KL trên cả câu nhân mỗi $\nabla\log p$ với tổng tín hiệu *từ đó về sau*, sau khi bỏ phần quá khứ mà token không thể ảnh hưởng. Nếu chỉ dùng tín hiệu ngay tại chỗ, bạn có một phương pháp hợp lệ nhưng đã bỏ qua tác động lên tương lai. GKD và MiniLLM chọn những cách ước lượng khác nhau ở đúng điểm này, nên câu "chỉ cần thay một dòng advantage" không mô tả được cả hai. Hãy đọc phần lấy gradient của từng bài.
+Student không viết một token rồi dừng. Token hôm nay quyết định những chỗ nó sẽ đi tới ngày mai. Log-tỉ số của cả câu là tổng log-tỉ số từng token, và gradient đầy đủ của reverse KL trên cả câu nhân mỗi $\nabla\log p$ với tổng tín hiệu *từ đó về sau*, sau khi bỏ phần quá khứ mà token không thể ảnh hưởng. Đây lại là reward-to-go của R3, với phần thưởng ở mỗi bước là nhận xét của teacher. Nếu chỉ dùng tín hiệu ngay tại chỗ, bạn có một phương pháp hợp lệ nhưng đã bỏ qua tác động lên tương lai. GKD và MiniLLM chọn những cách ước lượng khác nhau ở đúng điểm này, nên câu "chỉ cần thay một dòng advantage" không mô tả được cả hai. Hãy đọc phần lấy gradient của từng bài.
 
-Có một hệ quả bất ngờ. Ở KD1, cross-entropy và forward KL cho cùng gradient khi đoạn $h$ cố định. Khi $h$ do student chọn thì sao? Cho student rẽ trái với xác suất $u$, rẽ phải với xác suất $1-u$, và chỉ tính loss ở bước sau. Bên trái, teacher và student cùng là $[0{,}5;\,0{,}5]$. Bên phải, cả hai cùng là $[0{,}9;\,0{,}1]$. Student khớp teacher ở mọi nơi, nên KL trung bình bằng 0, không cần học gì. Nhưng cross-entropy trung bình là $u\ln2+(1-u)H(0{,}9;\,0{,}1)$, và đạo hàm theo $u$ khoảng $0{,}3681$. Loss này sẽ dạy student né bên trái, chỉ vì ở đó teacher phân vân hơn.
+Có một hệ quả bất ngờ. Ở KD1, cross-entropy và forward KL cho cùng gradient khi đoạn $h$ cố định. Khi $h$ do student chọn thì sao? Cho student rẽ trái với xác suất $u$, rẽ phải với xác suất $1-u$, và chỉ tính loss ở bước sau. Bên trái, teacher và student cùng là $[0{,}5;\,0{,}5]$. Bên phải, cả hai cùng là $[0{,}9;\,0{,}1]$.
+
+Student khớp teacher ở mọi nơi, nên KL trung bình bằng 0, không cần học gì. Nhưng cross-entropy trung bình là $u\ln2+(1-u)H(0{,}9;\,0{,}1)$, và đạo hàm theo $u$ khoảng $0{,}3681$. Loss này sẽ dạy student né bên trái, chỉ vì ở đó teacher phân vân hơn.
 
 [[19 anim]]
 % scene=opdloop id=anim-kd-estimators-2

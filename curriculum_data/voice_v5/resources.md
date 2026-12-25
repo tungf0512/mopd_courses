@@ -60,7 +60,7 @@ Hai cụm S1–S6 (hệ thống) và M1–M4 (toán) là bài giảng do khóa h
 
 ## TN.3 | Tám đề luyện: cách dùng và cách tự chấm
 
-Tám đề dưới đây nối tokenizer, Transformer, scaling và PPO/GRPO với các bài trong khóa. Đề nào cũng có một phần tự thử, một hộp đối chiếu và một câu đổi giả định. **Hãy viết ra câu trả lời trước khi đọc hộp đối chiếu**, vì đọc rồi thì đề nào trông cũng dễ. Bạn có thể tập nói thành lời trước rồi mới viết code. Nói nhanh hay nhớ tên file không thay được câu trả lời đúng. Với câu hỏi mở, nhiều cách cài đặt đều được, miễn là thỏa yêu cầu và bạn giải thích được mình đánh đổi cái gì lấy cái gì.
+Đọc ghi chú của người khác cho bạn biết họ được hỏi gì; muốn biết mình trả lời được gì thì phải thử. Tám đề dưới đây nối tokenizer, Transformer, scaling và PPO/GRPO với các bài trong khóa. Đề nào cũng có một phần tự thử, một hộp đối chiếu và một câu đổi giả định. **Hãy viết ra câu trả lời trước khi đọc hộp đối chiếu**, vì đọc rồi thì đề nào trông cũng dễ. Bạn có thể tập nói thành lời trước rồi mới viết code. Nói nhanh hay nhớ tên file không thay được câu trả lời đúng. Với câu hỏi mở, nhiều cách cài đặt đều được, miễn là thỏa yêu cầu và bạn giải thích được mình đánh đổi cái gì lấy cái gì.
 
 Khi chấm, tách năm mặt theo thẻ năng lực ở bài LT: đúng hay sai, nêu đủ giả định chưa, code, gỡ lỗi, và vận dụng sang tình huống mới. Ghi cả mức trợ giúp đã dùng. Những nhận xét về tuyển dụng trong bài blog là kinh nghiệm của một người; mỗi vị trí và mỗi nơi cần Python, thuật toán, hệ thống hay toán theo tỉ lệ khác nhau. Bộ đề này giúp bạn thấy mình làm được gì về mặt kỹ thuật, chứ không hứa một tỉ lệ đỗ nào.
 
@@ -73,7 +73,7 @@ Khi chấm, tách năm mặt theo thẻ năng lực ở bài LT: đúng hay sai,
 :::note Đối chiếu sau khi đã thử
 Đầu vào bỏ token cuối: $[256,10,257,20]$. Đích bỏ token đầu: $[10,257,20,258]$. Mask của đích là $[0,0,1,1]$. Mask nói về token *được dự đoán*, nên nó dịch theo đích, không theo đầu vào.
 
-Đổi nat sang bit bằng cách chia cho $\ln2$: $10/(20\ln2)\approx0{,}72135$ bit mỗi byte. Các mã token ở đây do ta tự đặt, đừng tra chúng trong một từ điển thật.
+Loss đo bằng nat vì ta dùng log tự nhiên, còn bit dùng log cơ số 2. Đổi nat sang bit bằng cách chia cho $\ln2$: $10/(20\ln2)\approx0{,}72135$ bit mỗi byte. Các mã token ở đây do ta tự đặt, đừng tra chúng trong một từ điển thật.
 :::
 
 **Đổi giả định:** Thêm vào chuỗi một đoạn kết quả do công cụ trả về, và cho người dùng gõ đúng chữ giống nhãn vai trò trong tin nhắn của họ. Vì sao lúc này cần một bộ dựng hội thoại và quy định riêng cho token đặc biệt, thay vì cứ mã hóa cả đoạn như một chuỗi chữ?
@@ -112,7 +112,7 @@ Nếu dùng GQA, hãy nói rõ có bao nhiêu head cho key/value ($H_{kv}$) và 
 Có một ngoại lệ hay gây nhầm: nhiều API tự dịch nhãn bên trong, khi đó truyền `labels=input_ids` lại là đúng. Vì vậy hãy luôn nói rõ bạn đang dùng API nào.
 :::
 
-**Đổi giả định:** Thiết kế một batch có padding và cách lấy trung bình loss chỉ trên các token đích hợp lệ. Lưu checkpoint rồi nạp lại thấy khớp có phát hiện được lỗi nhãn này không? Không, vì nó chỉ kiểm việc lưu và nạp.
+**Đổi giả định:** Thiết kế một batch có padding và cách lấy trung bình loss chỉ trên các token đích hợp lệ. Rồi nghĩ thêm: lưu checkpoint, nạp lại và thấy khớp thì vì sao vẫn không phát hiện được lỗi nhãn này?
 
 - Bạn nói rõ ai dịch nhãn: mình hay API.
 - Bạn không lấy việc loss giảm làm bằng chứng duy nhất.
@@ -130,6 +130,10 @@ Phần thưởng trung bình $0{,}5$, độ lệch chuẩn $0{,}5$, nên advanta
 Câu thứ nhất: $\min$ cho $[1{,}2;\,0{,}7]$, trung bình $0{,}95$. Câu thứ hai: $\min$ cho $[-1{,}3;\,-0{,}8]$, trung bình $-1{,}05$. Trung bình hai câu là $-0{,}05$, nên policy loss là $0{,}05$.
 
 Token padding phải bị loại ở cả tử số lẫn mẫu số, theo đúng cách lấy trung bình bạn đã khai báo, và gradient của chúng bằng 0. Cũng nên nhớ ratio thật không bị ép nằm trong khoảng nào cả.
+:::
+
+:::slow Vì sao câu thứ hai lại lấy $1{,}3$ mà không lấy $1{,}2$?
+Mỗi token có hai ứng viên: ratio thật nhân advantage, và ratio đã cắt nhân advantage. Câu thứ hai có advantage $-1$. Token đầu: $1{,}3\times(-1)=-1{,}3$ và $1{,}2\times(-1)=-1{,}2$; số nhỏ hơn là $-1{,}3$, tức bản *không* cắt. Token sau: $-0{,}7$ và $-0{,}8$; số nhỏ hơn là $-0{,}8$, tức bản đã cắt. Khi advantage âm, $\min$ chọn ngược với câu thứ nhất. Đọc theo nghĩa: câu dở mà lại đang được ưa chuộng hơn trước thì phạt đủ; đã giảm nhiều rồi thì thôi đẩy.
 :::
 
 **Đổi giả định:** Thay bằng độ lệch chuẩn mẫu (chia cho $n-1$), hoặc cho hai câu dài ngắn khác nhau. Phần nào của loss đổi? Vì sao khi advantage bằng 0, số hạng KL vẫn có thể sinh ra gradient?
@@ -192,6 +196,10 @@ Nhưng đường đi có xác suất lớn nhất lại là BA, với $0{,}396$.
 - Bạn nói được mỗi phép tính trả lời câu hỏi nào.
 - Bạn nêu được chỗ ranh giới giữa hai chuỗi và mẫu số tương ứng.
 
+:::far Greedy cũng vấp đúng chỗ này
+Bài [SD4](lesson:sd-search) có một mô hình ngôn ngữ tí hon: greedy chọn token $A$ vì $0{,}6>0{,}4$, trong khi câu có xác suất cao nhất bắt đầu bằng $B$, với $0{,}396$. Cùng một lý do với đề này: chọn cái tốt nhất ở từng bước là trả lời câu hỏi về từng bước. HMM được Viterbi cứu, vì tương lai chỉ phụ thuộc trạng thái hiện tại. Với một LLM nhớ cả đoạn văn phía trước, bạn thử nghĩ xem điều gì hỏng, rồi đối chiếu ở SD4.
+:::
+
 ## TN.11 | I8 · Điểm tăng, nhưng nhờ thuật toán hay nhờ ngân sách?
 
 **Dành cho:** Research scientist, Research engineer.
@@ -224,17 +232,23 @@ Các liên kết đã được đối chiếu với trang của tác giả. Khó
 
 Hãy chọn theo đề đã làm bạn vướng. Mỗi dòng dưới đây là một nhánh trong khóa, các bài xếp theo thứ tự nên đọc. Hầu hết các bài đều có ví dụ tính tay, lab trên dữ liệu nhỏ, quiz và một nhiệm vụ vận dụng. Code trong đó để dạy cơ chế, không phải kết quả huấn luyện một LLM thật.
 
-**Vướng ở toán.** Bắt đầu với [LA1–LA3](lesson:la-spaces) (đại số tuyến tính), [PB1–PB3](lesson:pb-events) (xác suất) và [CA1–CA3](lesson:ca-limits) (giải tích). Nếu bạn chưa biết đạo hàm hay tích phân, hãy đọc CA1 trước B7. LA1 và PB1 học song song được, còn PB3 cần thêm CA1 và phần Jacobian của B7. Khi các đề hỏi tới bit, nat hay KL, đọc nhánh lý thuyết thông tin [IT1–IT9](lesson:it-coding).
+**Vướng ở toán.** Bắt đầu với [LA1–LA3](lesson:la-spaces) (đại số tuyến tính), [PB1–PB3](lesson:pb-events) (xác suất) và [CA1–CA3](lesson:ca-limits) (giải tích). Nếu bạn chưa biết đạo hàm hay tích phân, hãy đọc CA1 trước B7. LA1 và PB1 học song song được, còn PB3 cần thêm CA1 và phần Jacobian của B7. Khi các đề hỏi tới bit, nat hay KL, đọc nhánh lý thuyết thông tin [IT1–IT11](lesson:it-coding).
 
 **Vướng ở tokenizer hoặc embedding (I1).** Đi [TK1](lesson:tk-text) → [TK2](lesson:tk-bpe) → [TK3](lesson:tk-unigram), rồi [EM1](lesson:em-lookup) → [EM2](lesson:em-objectives) → [EM3](lesson:em-sentence).
 
-**Vướng ở Transformer, mask hoặc cache (I2).** Đi [TF1](lesson:tf-architectures) → [TF2](lesson:tf-attention-backward) → [TF3](lesson:tf-block-geometry) để nắm kiến trúc. Sau F6/F7/S2 có thêm tám bài đi sâu: [AT1–AT3](lesson:at-operator) về attention, [PE1–PE2](lesson:pe-families) về vị trí, [KV1–KV3](lesson:kv-lifecycle) về cache.
+**Vướng ở Transformer, mask hoặc cache (I2).** Đi [TF1](lesson:tf-architectures) → [TF2](lesson:tf-attention-backward) → [TF3](lesson:tf-block-geometry) để nắm kiến trúc. Quanh F6, F7 và S2 có thêm các bài đi sâu: [AT1–AT3](lesson:at-operator) về attention, [PE1–PE3](lesson:pe-families) về vị trí, [KV1–KV3](lesson:kv-lifecycle) về cache.
 
-**Vướng ở việc huấn luyện hoặc đặt nhãn (I3).** Nhánh SFT đi thẳng vào chuyện nhãn, mask và ghép chuỗi: [SF1](lesson:sft-objective) → [SF2](lesson:sft-data) → [SF3](lesson:sft-packing) → [SF4](lesson:sft-adapters). Muốn hiểu một bước cập nhật làm những gì, đọc chín bài sau F4/F5: [OP1–OP3](lesson:opt-dynamics), [BP1–BP3](lesson:bp-graph) và [NM1–NM3](lesson:nm-statistics).
+**Vướng ở việc huấn luyện hoặc đặt nhãn (I3).** Nhánh SFT đi thẳng vào chuyện nhãn, mask và ghép chuỗi: [SF1](lesson:sft-objective) → [SF2](lesson:sft-data) → [SF3](lesson:sft-packing) → [SF4](lesson:sft-adapters). Muốn hiểu một bước cập nhật làm những gì, đọc các bài sau F4/F5: [OP1–OP4](lesson:opt-dynamics), [BP1–BP3](lesson:bp-graph) và [NM1–NM3](lesson:nm-statistics).
 
 **Vướng ở PPO hoặc GRPO (I4, I6).** Đi [PG1](lesson:pg-surrogate) → [PG2](lesson:pg-clipping) → [PG3](lesson:pg-group-statistics) → [PG4](lesson:pg-kl-gradients) → [PG5](lesson:pg-weighting). Phần GAE và batch RLHF nằm ở R10 và HF4.
 
-**Muốn hiểu cách sinh văn bản và lấy mẫu.** Nhánh [SD1–SD8](lesson:sd-sequences) đi từ xác suất của một chuỗi, qua các cách lấy mẫu và tìm kiếm, tới chọn giữa nhiều câu và sinh nhanh bằng mô hình nháp.
+**Vướng ở phép tính chi phí (I5).** [S1](lesson:sys-accounting) dạy đếm tham số, FLOP và bộ nhớ, rồi [S5](lesson:sys-scaling) hỏi tiếp nên chia ngân sách cho mô hình hay cho dữ liệu.
+
+**Vướng ở biến ẩn và Viterbi (I7).** Đi [M3](lesson:math-markov) về chuỗi Markov, [CL2](lesson:cl-em) về EM, rồi [CL3](lesson:cl-hmm), nơi có lại đúng bốn đường đi trong đề.
+
+**Vướng ở việc đọc bằng chứng (I8).** [ST2](lesson:st-testing-bootstrap) hỏi một mức chênh có đáng tin không, [CS1](lesson:cs-ablation-design) tách tác động của từng thành phần, còn [SY2](lesson:sy-selection-validity) lo chuyện chọn xong rồi mới đánh giá.
+
+**Muốn hiểu cách sinh văn bản và lấy mẫu.** Nhánh [SD1–SD9](lesson:sd-sequences) đi từ xác suất của một chuỗi, qua các cách lấy mẫu và tìm kiếm, tới chọn giữa nhiều câu, sinh nhanh bằng mô hình nháp, và câu hỏi nên tự sửa hay bỏ phiếu. Muốn đi tiếp về việc mô hình nghĩ thành lời và tìm kiếm lúc chạy, đọc [RS1](lesson:rs-cot) → [RS2](lesson:rs-faithfulness) → [RS3](lesson:rs-search) → [RS4](lesson:rs-distill-reasoning).
 
 Nếu bạn quan tâm tới việc dạy mô hình theo ý người dùng, có bốn nhánh nối nhau. Đi nhánh RLHF trước, vì ba nhánh còn lại dùng lại các khái niệm của nó.
 
@@ -243,4 +257,6 @@ Nếu bạn quan tâm tới việc dạy mô hình theo ý người dùng, có b
 - **DPO:** [DP1](lesson:dpo-objective) → [DP2](lesson:dpo-gradients) → [DP3](lesson:dpo-contracts) → [DP4](lesson:dpo-coverage) → [DP5](lesson:dpo-noise-evaluation). Một điều nên mang theo: khoảng cách điểm mà DPO học được không phải là giấy chứng nhận câu trả lời tốt.
 - **Ba biến thể:** [IP1](lesson:ipo-objective) → [IP2](lesson:ipo-estimation) về IPO, có đích hữu hạn; [SP1](lesson:simpo-objective) → [SP2](lesson:simpo-contracts) về SimPO, có biên dời đi; [KT1](lesson:kto-objective) → [KT2](lesson:kto-reference) về KTO, có hàm lợi ích bị chặn. Đây là ba thiết kế khác nhau, đừng coi chúng là một công thức với ba tên gọi.
 
-Còn nếu bạn tới khóa học này vì distillation, hãy đi [KD1](lesson:kd-distributions) → [KD2](lesson:kd-estimators) → [KD3](lesson:kd-mixtures) → [KD4](lesson:kd-contracts) → [KD5](lesson:kd-capacity). Sau đó đọc [KD6 · BinaryOPD và C-MOPD](lesson:paper-kl-free-opd), một bài mổ xẻ bài báo: chỉ dùng dấu của log-ratio thì sao, bỏ các token bất đồng mạnh thì sao, khi nào các teacher được quyền phủ quyết, và thực nghiệm dừng ở đâu. Phần đánh giá, giữ kỹ năng cũ và nghiên cứu nâng cao nằm ở MR8–MR10.
+Có thêm bốn nhánh ngắn cho những việc hay gặp khi đưa mô hình ra dùng. Chạy mô hình trên máy nhỏ: [QZ1](lesson:qz-quantization) → [QZ2](lesson:qz-calibration-qat) → [QZ3](lesson:qz-pruning). Dạy mô hình gọi công cụ: [TC1](lesson:tc-schema) → [TC2](lesson:tc-training-eval). Nhìn vào bên trong để biết huấn luyện đã đổi gì: [IN1](lesson:in-probes) → [IN2](lesson:in-sae) → [IN3](lesson:in-interventions) → [IN4](lesson:in-model-diffing). Đo và giữ hành vi an toàn: [SA1](lesson:sa-red-teaming) → [SA2](lesson:sa-refusal) → [SA3](lesson:sa-misbehavior) → [SA4](lesson:sa-unlearning) → [SA5](lesson:sa-finetune-safety).
+
+Còn nếu bạn tới khóa học này vì distillation, hãy đi [KD1](lesson:kd-distributions) → [KD2](lesson:kd-estimators) → [KD3](lesson:kd-mixtures) → [KD4](lesson:kd-contracts) → [KD5](lesson:kd-capacity). Sau đó đọc [KD6 · BinaryOPD và C-MOPD](lesson:paper-kl-free-opd), một bài mổ xẻ bài báo: chỉ dùng dấu của log-ratio thì sao, bỏ các token bất đồng mạnh thì sao, khi nào các teacher được quyền phủ quyết, và thực nghiệm dừng ở đâu. Phần đánh giá, giữ kỹ năng cũ và nghiên cứu nâng cao nằm ở MR8–MR10. Khi các teacher là những bản fine-tune từ cùng một gốc, còn một con đường rẻ hơn để đặt cạnh: gộp thẳng trọng số, ở [MG1](lesson:mg-task-vectors) → [MG2](lesson:mg-interference) → [MG3](lesson:mg-merge-or-distill).

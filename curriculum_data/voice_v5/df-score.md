@@ -18,8 +18,8 @@ Giải một bài toán đoán điểm gốc, ta được ba con số. Đo độ
 - Dùng công thức Tweedie để đổi qua lại giữa khử nhiễu và score.
 - Giải thích vì sao học theo những mục tiêu rất nhiễu mà vẫn ra score đúng.
 - Chỉ ra vì sao Langevin ở một mức nhiễu lại sai tỉ lệ giữa các cụm.
-.pre DF2 về việc đoán $\epsilon$, CA1 về đạo hàm.
-.next DF4 biến score thành một bộ lấy mẫu.
+.pre DF2 về việc đoán $\epsilon$, CA1 về đạo hàm, PB2 về trung bình có điều kiện.
+.next DF4 đi theo score để về từ nhiễu tới dữ liệu, bằng hai cách.
 [[/]]
 
 ## DF3.1 | Hai bài toán, cùng một đáp số
@@ -27,6 +27,10 @@ Giải một bài toán đoán điểm gốc, ta được ba con số. Đo độ
 Bài toán thứ nhất. Dữ liệu chỉ có hai điểm, $-1$ và $+1$, khả năng ngang nhau. Ai đó chọn một điểm, cộng nhiễu có độ lệch chuẩn $\sigma$, rồi đưa bạn kết quả $x=0{,}5$. Điểm gốc là điểm nào?
 
 Nếu $\sigma=0{,}5$, gần như chắc chắn là $+1$. Nếu $\sigma=2$, nhiễu lớn tới mức hai khả năng gần ngang nhau. Trung bình hậu nghiệm, tức lời đoán tốt nhất, bằng $\tanh(x/\sigma^2)$. Nó là 0,964 khi $\sigma=0{,}5$, là 0,462 khi $\sigma=1$, và 0,124 khi $\sigma=2$.
+
+:::slow Số 0,462 ở đâu ra?
+Lấy $\sigma=1$. Từ $+1$ tới $0{,}5$ nhiễu chỉ phải đi $0{,}5$; từ $-1$ thì phải đi $1{,}5$. Mật độ Gaussian tỉ lệ với $e^{-d^2/2}$, nên hai khả năng nặng $e^{-0{,}125}\approx0{,}882$ và $e^{-1{,}125}\approx0{,}325$. Chia cho tổng, $+1$ có xác suất $0{,}731$, $-1$ có $0{,}269$. Trung bình của điểm gốc là $0{,}731-0{,}269=0{,}462$. Làm lại với $x$ và $\sigma$ bất kỳ, bạn được $\tanh(x/\sigma^2)$.
+:::
 
 Bài toán thứ hai. Quên hẳn chuyện khử nhiễu. Vẽ mật độ của $x$ sau khi đã cộng nhiễu, lấy log, rồi đứng ở 0,5 mà hỏi: đi hướng nào thì đường cong lên nhanh nhất, và dốc bao nhiêu? Độ dốc ấy của log mật độ gọi là **score**. Lab đo nó bằng sai phân, nhân với $\sigma^2$, rồi cộng $x$. Kết quả là 0,9640, 0,4621 và 0,1244.
 
@@ -46,17 +50,23 @@ Bài toán thứ hai. Quên hẳn chuyện khử nhiễu. Vẽ mật độ của
 .cap Bên trái: lời đoán tốt nhất cho điểm gốc là vị trí hiện tại cộng một đoạn leo dốc. Bên phải: score chỉ là nhiễu dự đoán, đổi dấu rồi chia cho $\sigma$.
 [[/]]
 
-Đọc xuôi: muốn khử nhiễu tốt nhất theo nghĩa bình phương sai số, hãy leo dốc trên log mật độ một đoạn $\sigma^2$. Đọc ngược: có một mạng khử nhiễu tốt là có luôn score. Mô hình đoán $\epsilon$ của [DDPM](lesson:df-ddpm) vì thế vẫn đang học score, chỉ khác hệ số $-1/\sigma$.
+Đọc xuôi: muốn khử nhiễu tốt nhất theo nghĩa bình phương sai số, hãy leo dốc trên log mật độ, bước dài bằng $\sigma^2$ nhân độ dốc. Đọc ngược: có một mạng khử nhiễu tốt là có luôn score. Công thức bên phải chính là câu ấy. Vì $x=x_0+\sigma\epsilon$, lời đoán điểm gốc bằng $x-\sigma\,\mathbb E[\epsilon\mid x]$; so với vế trái, phần $\sigma^2$ nhân score phải bằng $-\sigma\,\mathbb E[\epsilon\mid x]$.
 
-Chứng minh ngắn hơn bạn nghĩ. Mật độ sau nhiễu là trung bình của các Gaussian đặt tại từng điểm $x_0$. Lấy đạo hàm theo $x$, mỗi Gaussian sinh ra thêm thừa số $(x_0-x)/\sigma^2$. Để có đạo hàm của log, ta chia cho chính mật độ ấy, và trung bình thường biến thành trung bình có điều kiện của $(x_0-x)/\sigma^2$ khi đã biết $x$. Nhân $\sigma^2$, chuyển $x$ sang vế kia là xong. Bạn nên tự viết ba dòng này một lần ra giấy.
+Mô hình đoán $\epsilon$ của [DDPM](lesson:df-ddpm) vì thế cũng đang học score. Ở đó ảnh gốc còn bị nhân với $\sqrt{\bar\alpha}$, nhưng chia $x_t$ cho $\sqrt{\bar\alpha}$ là về đúng dạng ở đây, với $\sigma=\sqrt{1-\bar\alpha}/\sqrt{\bar\alpha}$. Bạn đã gặp con số này rồi: nó là hệ số phóng đại sai số ở DF2.4.
+
+Chứng minh ngắn hơn bạn nghĩ. Mật độ sau nhiễu là trung bình của các Gaussian đặt tại từng điểm $x_0$. Lấy đạo hàm theo $x$, mỗi Gaussian sinh ra thêm thừa số $(x_0-x)/\sigma^2$. Để có đạo hàm của log, ta chia cho chính mật độ ấy. Mỗi $x_0$ khi đó được tính theo phần đóng góp của nó tại $x$, tức xác suất hậu nghiệm, nên ta có một trung bình có điều kiện:
+
+$$\nabla_x\log p_\sigma(x)=\mathbb E\Big[\frac{x_0-x}{\sigma^2}\,\Big|\,x\Big]$$
+
+Nhân $\sigma^2$, chuyển $x$ sang vế kia là xong. Bạn nên tự viết lại một lần ra giấy.
 
 ## DF3.3 | Học được score mà chưa từng nhìn thấy nó
 
-Có một vướng mắc. Muốn dạy mạng đoán score thì phải có đáp án, mà đáp án là đạo hàm của $\log p(x)$, thứ chẳng ai biết khi $x$ là ảnh.
+Công thức thì đẹp, nhưng muốn dạy mạng đoán score thì phải có đáp án, mà đáp án là đạo hàm của $\log p(x)$, thứ chẳng ai biết khi $x$ là ảnh.
 
 **Denoising score matching** lách qua bằng một mục tiêu thay thế: $-\epsilon/\sigma$ của đúng cặp vừa tạo ra. Con số này ta biết, vì chính ta rút $\epsilon$. Nhìn từng mục tiêu riêng lẻ thì rất thất vọng, chúng nhảy lung tung. Lab gom những mẫu rơi quanh $x=0{,}5$ và được 9.619 mục tiêu với độ lệch chuẩn tới 0,896. Nhưng trung bình của chúng là $-0{,}055$, trong khi score thật là $-0{,}038$. Khoảng chênh ấy cỡ nhiễu thống kê: với từng ấy mẫu, sai số chuẩn của trung bình vào khoảng 0,009.
 
-Đó là lý do mẹo này chạy được. Hồi quy theo bình phương sai số luôn hội tụ về trung bình có điều kiện của mục tiêu. Mà trung bình ấy, theo Tweedie, chính là score. Bạn sẽ gặp lại nguyên vẹn mẹo này ở [flow matching](lesson:df-flow-matching).
+Mẹo này chạy được nhờ một điều đã có ở [PB2](lesson:pb-moments): nếu chỉ được nhìn nhóm mà phải đoán từng kết quả, lời đoán tốt nhất theo sai số bình phương là trung bình của nhóm. Ở đây "nhóm" là mọi cặp cùng rơi vào một chỗ $x$. Mạng chỉ nhìn thấy $x$, nên nó học trung bình các mục tiêu tại $x$, và theo Tweedie, trung bình ấy chính là score. Bạn sẽ gặp lại nguyên vẹn mẹo này ở [flow matching](lesson:df-flow-matching).
 
 :::warn Loss nhỏ nhất có thể vẫn lớn hơn 0
 Mục tiêu tự nó đã có nhiễu, nên dù mạng học được score hoàn hảo, loss vẫn còn lại phần nhiễu ấy. Loss dừng ở 0,8 có thể là của một mô hình hoàn hảo. Đừng vội tăng cỡ mạng chỉ vì nó không về 0.
@@ -66,7 +76,7 @@ Mục tiêu tự nó đã có nhiễu, nên dù mạng học được score hoà
 
 Có score rồi thì sinh mẫu thế nào? Cách tự nhiên là leo dốc kèm rung lắc: mỗi bước dịch một chút theo score, rồi thêm một chút nhiễu để khỏi đứng im trên đỉnh. Đó là thuật toán Langevin. Chạy đủ lâu, phân phối của các điểm tiến tới $p$.
 
-Khổ nỗi "đủ lâu" có thể lâu đến vô tận. Đặt hai cụm dữ liệu ở $-4$ và $+4$ với tỉ lệ 80/20. Score tại $x=3{,}5$ là 2,0. Đổi tỉ lệ thành 20/80, score ở đó vẫn là 2,0. Giống người bịt mắt leo đồi: dưới chân dốc bao nhiêu thì họ biết, còn ngọn đồi bên kia thung lũng to hay nhỏ thì không. Về mặt công thức, hằng số tỉ lệ biến mất khi ta lấy đạo hàm của log.
+Khổ nỗi "đủ lâu" có thể lâu đến vô tận. Đặt hai cụm dữ liệu ở $-4$ và $+4$ với tỉ lệ 80/20. Score tại $x=3{,}5$ là 2,0. Đổi tỉ lệ thành 20/80, score ở đó vẫn là 2,0. Giống người bịt mắt leo đồi: dưới chân dốc bao nhiêu thì họ biết, còn ngọn đồi bên kia thung lũng to hay nhỏ thì không. Về mặt công thức, ở sát một cụm, mật độ gần như là tỉ lệ của cụm nhân với một Gaussian. Lấy log thì tỉ lệ thành một hằng số cộng, và đạo hàm xóa mất nó.
 
 Hậu quả thấy ngay trong lab. Langevin ở một mức nhiễu đưa 47% số điểm vào cụm bên phải, trong khi đúng ra chỉ 20%. Con số 47% ấy chỉ phản ánh chỗ xuất phát, vì ban đầu các điểm được rải đều hai bên.
 
@@ -86,7 +96,11 @@ Từ nãy ta dùng score tính chính xác. Score do mạng học thì có vài 
 
 Score cộng được với nhau, và điều này rất tiện. Muốn mẫu vừa giống dữ liệu vừa thỏa một điều kiện, công thức Bayes nói rằng score có điều kiện bằng score gốc cộng với độ dốc của log xác suất điều kiện. [Guidance](lesson:df-guidance) được xây trên ý này, và bài đó cũng chỉ ra chỗ ý này không còn đúng. Lấy hiệu của hai score, ta được độ dốc của log tỉ số mật độ, đúng thứ cần có để giảm KL. [DF8](lesson:df-distill) dùng nó để chưng cất.
 
-Nếu bạn đã quen với [reverse KL](lesson:kl) trong distillation cho LLM, ở đây có một sự tương đồng đáng để ý. Với LLM, ta đọc được log-xác suất của từng token nên so sánh trực tiếp. Với mô hình ảnh, ta chỉ đọc được độ dốc, nên phải đi đường vòng qua score.
+Việc này giống [reverse KL](lesson:kl) trong distillation cho LLM: cũng là hỏi student và teacher lệch nhau ở đâu. Với LLM, ta đọc được log-xác suất của từng token nên so sánh trực tiếp. Với mô hình ảnh, ta chỉ đọc được độ dốc, nên phải đi đường vòng qua score.
+
+:::far Chữ "score" này có phải score ở R3?
+Cùng một họ, khác biến lấy đạo hàm. Ở [R3](lesson:rl-pg), score là $\nabla_\theta\log\pi_\theta$: giữ câu trả lời, nhích tham số. Ở đây là $\nabla_x\log p(x)$: giữ mô hình, nhích điểm dữ liệu. Hai bên chung hai tính chất. Hằng số nhân biến mất sau khi lấy log. Trung bình của score dưới chính phân phối ấy bằng 0, điều cho phép R3 trừ baseline thoải mái.
+:::
 
 [[21 code]]
 .title DF3 · Tweedie và điểm mù của Langevin

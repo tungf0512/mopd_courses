@@ -18,13 +18,13 @@
 - Phân biệt "hơn chính mình lúc trước" với "hơn teacher tốt nhất", và điểm phần trăm với phần trăm tương đối.
 - Tính sai số chuẩn khi hai mô hình làm cùng một bộ đề, và hiểu một phép kiểm định chính xác cho ít dữ liệu.
 - Giải thích vì sao người thắng thường trông giỏi hơn thực lực, và vì sao đếm số trận thắng chưa đủ.
-.pre Chương 7, F1 và MC1. MR9 sẽ dùng lại cách đọc bảng benchmark.
-.next CS1, MR4 và các quy trình chọn teacher, chọn checkpoint.
+.pre Chương 7 về Table 7 của MiMo, CS1 về cách tách công của từng thành phần, F1 về sai số chuẩn của một trung bình, ST2 về phép kiểm định bằng đồng xu.
+.next CS3 về phần chữ của báo cáo, MR4 về chọn teacher, MR9 về đánh giá, SY2 về chuyện chọn rồi mới đo.
 [[/]]
 
 ## CS2.1 | Đọc kỹ một dòng trước khi đếm số dòng thắng
 
-Table 7 của MiMo có bốn cột số: student trước khi chưng cất, teacher tốt nhất, student sau khi chưng cất, và chênh lệch giữa hai cột sau cùng đó. Lấy dòng AIME 2025. Student đi từ 89,3 lên 94,1, tức tăng 4,8 điểm so với chính nó. So với teacher tốt nhất ở 93,9 thì nó chỉ hơn 0,2 điểm. Giờ sang BrowseComp: student từ 42,5 lên 45,4, tăng 2,9 điểm, nhưng teacher ở tận 51,7, nên nó còn kém 6,3 điểm. Một dòng có thể vừa là tin vui vừa là tin chưa vui, tùy bạn đang so với ai. Vì thế mỗi lần trích một mức tăng, hãy nói kèm "so với".
+Table 7 của MiMo, bảng bạn đã gặp ở [chương 7](lesson:mimo), có bốn cột số: student trước khi chưng cất, teacher tốt nhất, student sau khi chưng cất, và chênh lệch giữa hai cột sau cùng đó. Lấy dòng AIME 2025. Student đi từ 89,3 lên 94,1, tức tăng 4,8 điểm so với chính nó. So với teacher tốt nhất ở 93,9 thì nó chỉ hơn 0,2 điểm. Giờ sang BrowseComp: student từ 42,5 lên 45,4, tăng 2,9 điểm, nhưng teacher ở tận 51,7, nên nó còn kém 6,3 điểm. Một dòng có thể vừa là tin vui vừa là tin chưa vui, tùy bạn đang so với ai. Vì thế mỗi lần trích một mức tăng, hãy nói kèm "so với".
 
 Cột "teacher tốt nhất" cũng cần đọc chậm. Ở mỗi dòng, báo cáo chọn ra người đứng đầu dòng ấy, nên dòng này có thể là teacher RL, dòng kia lại là teacher SFT. Ghép tất cả lại, bạn đang so student với một "đội tuyển" gồm những người giỏi nhất từng môn, chứ không phải với một mô hình có thật. Cái nhãn cũng không cho biết teacher nào đã thật sự dạy student ở mỗi đề. Nếu bạn muốn nói student hơn một teacher cụ thể, hãy theo đúng teacher đó qua mọi dòng, với cùng một cách đánh giá.
 
@@ -40,28 +40,40 @@ Cột "teacher tốt nhất" cũng cần đọc chậm. Ở mỗi dòng, báo c�
 
 ## CS2.2 | Cùng một mức tăng, ba cách nói
 
-Teacher đạt 93,9%, student đạt 94,1%. Bạn có thể mô tả khoảng cách ấy theo ba cách, và cả ba đều tính đúng. Lấy hiệu thẳng, ta được 0,2 **điểm phần trăm**. Tính theo số câu làm đúng, student hơn $0{,}2/93{,}9\approx0{,}213\%$. Tính theo số câu làm sai, teacher sai 6,1% còn student sai ít hơn $0{,}2/6{,}1\approx3{,}28\%$ của phần sai đó. Ba con số cách nhau hơn mười lần. Người viết nào muốn gây ấn tượng sẽ chọn con số cuối, nên khi thấy "giảm lỗi 3%" bạn cần hỏi mẫu số là gì, và khi tự viết thì ghi luôn mẫu số ra.
+Đã rõ so với ai, ta còn phải để ý người viết chia cho cái gì. Vẫn dòng AIME: teacher đạt 93,9%, student đạt 94,1%. Bạn có thể mô tả khoảng cách ấy theo ba cách, và cả ba đều tính đúng. Lấy hiệu thẳng, ta được 0,2 **điểm phần trăm**. Tính theo số câu làm đúng, student hơn $0{,}2/93{,}9\approx0{,}213\%$. Tính theo số câu làm sai, teacher sai 6,1% còn student sai ít hơn $0{,}2/6{,}1\approx3{,}28\%$ của phần sai đó. Ba con số cách nhau hơn mười lần. Người viết nào muốn gây ấn tượng sẽ chọn con số cuối, nên khi thấy "giảm lỗi 3%" bạn cần hỏi mẫu số là gì, và khi tự viết thì ghi luôn mẫu số ra.
 
 Còn một chi tiết nhỏ nữa: bảng chỉ in một chữ số thập phân. Con số 93,9 trên giấy có thể là bất cứ giá trị nào từ 93,85 tới 93,95, và 94,1 cũng vậy. Hiệu thật do đó nằm đâu đó trong khoảng 0,1 tới 0,3 điểm. Khoảng này sinh ra do làm tròn. Đừng nhầm nó với khoảng tin cậy, vì nó chưa tính tới chuyện đổi bộ đề, sinh lại câu trả lời hay huấn luyện lại với seed khác thì điểm sẽ nhảy bao nhiêu.
 
 ## CS2.3 | Hai bảng điểm giống nhau, độ tin cậy khác nhau
 
-Teacher và student cùng làm 100 câu, chấm đúng hoặc sai. Teacher đúng 60, student đúng 64. Hãy xem hai kịch bản cùng dẫn tới tỉ số ấy. Kịch bản A: student sửa được 4 câu teacher làm sai và không làm hỏng câu nào. Kịch bản B: student sửa được 20 câu nhưng làm hỏng 16 câu teacher vốn đúng. Cả hai đều hơn 4 điểm, vậy mà bạn sẽ tin kịch bản A hơn, vì ở B hai mô hình cãi nhau khắp nơi và phần hơn chỉ là chút dư ra sau khi bù trừ. Để diễn tả cảm giác đó bằng số, với mỗi câu $i$ ta đặt $d_i$ bằng $1$ nếu chỉ student đúng, $-1$ nếu chỉ teacher đúng, và $0$ nếu hai bên như nhau. Trung bình $\bar d$ là $0{,}04$ ở cả hai kịch bản. Sai số chuẩn thì khác:
+Làm tròn chỉ là phần nhỏ của sự không chắc chắn. Phần lớn hơn nằm ở từng câu hỏi, thứ mà bảng tổng không cho thấy. Lấy một ví dụ tự đặt: teacher và student cùng làm 100 câu, chấm đúng hoặc sai. Teacher đúng 60, student đúng 64. Hãy xem hai kịch bản cùng dẫn tới tỉ số ấy. Kịch bản A: student sửa được 4 câu teacher làm sai và không làm hỏng câu nào. Kịch bản B: student sửa được 20 câu nhưng làm hỏng 16 câu teacher vốn đúng. Cả hai đều hơn 4 điểm, vậy mà bạn sẽ tin kịch bản A hơn, vì ở B hai mô hình cãi nhau khắp nơi và phần hơn chỉ là chút dư ra sau khi bù trừ.
+
+Để diễn tả cảm giác đó bằng số, với mỗi câu $i$ ta đặt $d_i$ bằng $1$ nếu chỉ student đúng, $-1$ nếu chỉ teacher đúng, và $0$ nếu hai bên như nhau. Trung bình $\bar d$ là $0{,}04$ ở cả hai kịch bản. Cái khác nhau là sai số chuẩn, tức mức $\bar d$ thường xê dịch nếu ta đổi sang một bộ $n$ câu khác cùng loại:
 
 [[11 formula]]
 % công thức (giữ nguyên): \widehat{\mathrm{SE}}(\bar d)=\sqrt{\frac{\sum_i d_i^2-n\bar d^2}{n(n-1)}}\qquad(n>1,\ \text{independent problem pairs}).
 .cap Tổng $\sum_i d_i^2$ đếm số câu hai mô hình bất đồng. Bất đồng càng nhiều, sai số càng lớn. Công thức cần các câu hỏi độc lập với nhau.
 [[/]]
 
-Kịch bản A có 4 câu bất đồng, cho sai số chuẩn khoảng 1,97 điểm phần trăm. Kịch bản B có 36 câu, cho khoảng 6,02 điểm, lớn hơn cả mức chênh 4 điểm. Vậy muốn biết một mức chênh đáng tin tới đâu, bạn cần kết quả từng câu, còn hai con số tổng thì không đủ. Có hai điều phải để ý khi dùng công thức. Nếu bộ đề có nhiều biến thể của cùng một bài, hay mỗi đề sinh nhiều câu trả lời, các dòng không còn độc lập và bạn phải gộp theo nhóm trước. Và khi số câu bất đồng quá ít, xấp xỉ phân phối chuẩn không còn đáng tin.
+Kịch bản A có 4 câu bất đồng. Tử số là $4-100\times0{,}04^2=3{,}84$, mẫu số là $100\times99=9\,900$, lấy căn của thương được $0{,}0197$, tức khoảng 1,97 điểm phần trăm. Kịch bản B có 36 câu bất đồng, tử số thành $35{,}84$ và sai số chuẩn khoảng 6,02 điểm, lớn hơn cả mức chênh 4 điểm. Vậy muốn biết một mức chênh đáng tin tới đâu, bạn cần kết quả từng câu, còn hai con số tổng thì không đủ.
 
-Kịch bản A rơi vào đúng trường hợp ít dữ liệu, nên ta đếm trực tiếp. Giả sử hai mô hình ngang tài. Khi đó mỗi câu bất đồng giống như tung một đồng xu: khả năng nghiêng về bên nào cũng là $1/2$. Có 4 câu bất đồng và cả 4 cùng nghiêng về student. Xác suất để bốn đồng xu ra cùng một mặt, tính cả hai mặt, là $2/16=0{,}125$. Chuyện đó xảy ra khá thường, nên 4 trên 4 vẫn chưa đủ thuyết phục. Con số $0{,}125$ cũng không phải là xác suất để hai mô hình ngang nhau; nó chỉ cho biết kết quả này lạ tới đâu *nếu* chúng ngang nhau. Vì Table 7 chỉ in điểm tổng đã làm tròn, ta không thể tự tính những con số như vậy thay cho tác giả.
+Cách ghép từng câu này cùng ý với mẹo dùng chung seed ở [CS1](lesson:cs-ablation-design): cho hai bên chịu chung một nguồn may rủi, ở đây là đề khó hay dễ, thì khi trừ nhau phần chung ấy thường bớt đi. Có hai điều phải để ý khi dùng công thức. Nếu bộ đề có nhiều biến thể của cùng một bài, hay mỗi đề sinh nhiều câu trả lời, các dòng không còn độc lập và bạn phải gộp theo nhóm trước. Và khi số câu bất đồng quá ít, xấp xỉ phân phối chuẩn không còn đáng tin.
+
+Kịch bản A rơi vào đúng trường hợp ít dữ liệu, nên ta đếm trực tiếp bằng đồng xu, như [ST2](lesson:st-testing-bootstrap) đã làm. Giả sử hai mô hình ngang tài. Khi đó mỗi câu bất đồng giống như tung một đồng xu: khả năng nghiêng về bên nào cũng là $1/2$. Có 4 câu bất đồng và cả 4 cùng nghiêng về student. Bốn đồng xu có 16 kết quả, trong đó hai kết quả là cùng một mặt (toàn ngửa hoặc toàn sấp), nên xác suất là $2/16=0{,}125$. Chuyện đó xảy ra khá thường, nên 4 trên 4 vẫn chưa đủ thuyết phục.
+
+Con số $0{,}125$ cũng không phải là xác suất để hai mô hình ngang nhau; nó chỉ cho biết kết quả này lạ tới đâu *nếu* chúng ngang nhau. Vì Table 7 chỉ in điểm tổng đã làm tròn, ta không thể tự tính những con số như vậy thay cho tác giả.
 
 ## CS2.4 | Người thắng thường trông giỏi hơn thực lực
 
-Hai mô hình ngang nhau tuyệt đối, thực lực đều là 50 điểm. Mỗi lần đo có nhiễu: một nửa khả năng ra 40, một nửa khả năng ra 60, và hai mô hình được đo độc lập. Bạn đo mỗi mô hình một lần rồi chọn người điểm cao hơn. Có bốn tình huống khả năng như nhau: $(40,40)$, $(40,60)$, $(60,40)$, $(60,60)$. Điểm của người được chọn lần lượt là 40, 60, 60, 60, trung bình là 55. Vậy là chỉ nhờ chọn, bạn được thêm 5 điểm không có thật, còn thực lực của người thắng vẫn là 50. Hiện tượng này hay được gọi là "lời nguyền của người thắng". Ví dụ này giúp bạn hiểu cơ chế. Nó không ngụ ý rằng Table 7 được làm ra theo cách đó.
+Tới giờ ta mới so hai mô hình đã định trước. Khi có nhiều ứng viên và ta giữ lại người điểm cao nhất, nhiễu gây ra một chuyện khác. Lấy hai mô hình ngang nhau tuyệt đối, thực lực đều là 50 điểm. Mỗi lần đo có nhiễu: một nửa khả năng ra 40, một nửa khả năng ra 60, và hai mô hình được đo độc lập. Bạn đo mỗi mô hình một lần rồi chọn người điểm cao hơn. Có bốn tình huống khả năng như nhau: $(40,40)$, $(40,60)$, $(60,40)$, $(60,60)$. Điểm của người được chọn lần lượt là 40, 60, 60, 60, trung bình là 55. Vậy là chỉ nhờ chọn, bạn được thêm 5 điểm không có thật, còn thực lực của người thắng vẫn là 50.
+
+Hiện tượng này hay được gọi là "lời nguyền của người thắng". Ví dụ này giúp bạn hiểu cơ chế. Nó không ngụ ý rằng Table 7 được làm ra theo cách đó.
 
 Trong thực tế, lỗi này xuất hiện khi ta dùng bộ kiểm tra để chọn teacher, chọn seed hay chọn checkpoint, rồi lại báo cáo chính điểm cao nhất trên bộ kiểm tra ấy. Cách chữa là chọn trên một bộ dev, sau đó chấm lại người thắng trên một bộ khác. Nếu không làm được, hãy công bố đã thử bao nhiêu ứng viên và chọn theo quy tắc nào. Cũng đừng nghi ngờ quá đà: các teacher có thể thật sự giỏi khác nhau, và chọn người giỏi nhất khi đó mang lại lợi ích thật. Điều cần hỏi là con số bạn đang đọc được tính trên dữ liệu đã dùng để chọn, hay trên dữ liệu mới.
+
+:::far Q-learning mắc đúng lỗi này
+Ở [R9](lesson:rl-dqn), hai hành động có giá trị thật đều bằng 0, mỗi ước lượng lệch $+1$ hoặc $-1$, và số lớn hơn trong hai số có trung bình $0{,}5$. Đó chính là ví dụ 40 và 60 ở trên sau khi đổi thang. Double DQN chữa bằng cách giao việc chọn và việc chấm cho hai mạng. Chọn trên bộ dev rồi chấm lại trên bộ khác cũng là cách chữa ấy. Bạn thử nghĩ xem: dừng huấn luyện ở checkpoint có điểm cao nhất thì có dính lỗi này không?
+:::
 
 [[17 anim]]
 % scene=ci id=anim-cs-benchmark-evidence-2
@@ -70,7 +82,9 @@ Trong thực tế, lỗi này xuất hiện khi ta dùng bộ kiểm tra để c
 
 ## CS2.5 | Thắng 8 trên 12, rồi sao nữa?
 
-Trong Table 7, student vượt teacher tốt nhất ở 8/12 dòng. Đếm trận thắng thì dễ nhớ, nhưng nó coi mọi trận như nhau: hơn 0,1 điểm cũng là một trận thắng, kém 6,3 điểm cũng chỉ là một trận thua. Các dòng còn đo những thứ khác hẳn nhau. Tỉ lệ được giám khảo ưa thích, tỉ lệ giải đúng bài toán và tỉ lệ sửa xong lỗi phần mềm đều chạy từ 0 tới 100, nhưng một điểm ở mỗi loại không đáng giá như nhau. Nếu cần một con số gộp, hãy chọn trọng số trước khi xem kết quả, và vẫn in kèm chênh lệch của từng dòng, nhất là những dòng bị tụt.
+Trong Table 7, student vượt teacher tốt nhất ở 8/12 dòng. Đếm trận thắng thì dễ nhớ, nhưng nó coi mọi trận như nhau: hơn 0,1 điểm cũng là một trận thắng, kém 6,3 điểm cũng chỉ là một trận thua. Các dòng còn đo những thứ khác hẳn nhau. Tỉ lệ được giám khảo ưa thích, tỉ lệ giải đúng bài toán và tỉ lệ sửa xong lỗi phần mềm đều chạy từ 0 tới 100, nhưng một điểm ở mỗi loại không đáng giá như nhau.
+
+Nếu cần một con số gộp, hãy chọn trọng số trước khi xem kết quả, và vẫn in kèm chênh lệch của từng dòng, nhất là những dòng bị tụt.
 
 Tương tự, nhãn Self đứng đầu ở nhiều dòng chưa cho biết vì sao. Một lời giải thích hấp dẫn là student được hiệu chuẩn tốt hơn, nghĩa là khi nó nói 70% thì đúng khoảng 70% số lần. Muốn kiểm tra, bạn phải có xác suất mô hình đưa ra và kết quả thật để đối chiếu, trong khi bảng này chỉ có điểm. Thứ hạng benchmark cũng khác với khả năng dạy student ở những đoạn nó đang viết dở, như [MI2](lesson:mi-teacher-complementarity) và [MR4](lesson:mr4) phân tích.
 
@@ -88,7 +102,11 @@ Một bảng như thế vẫn rất có ích. Nó cho thấy mô hình đánh đ
 
 ## CS2.7 | "Không giảm đáng kể" chưa phải là "vẫn giữ được"
 
-Có một câu bạn sẽ gặp rất nhiều: "kỹ năng cũ không giảm đáng kể". Hãy cẩn thận, vì một thí nghiệm quá nhỏ thì chẳng bao giờ thấy điều gì đáng kể, kể cả khi kỹ năng đã tụt thật. Muốn nói kỹ năng được giữ, bạn phải định trước mức tụt nào còn chấp nhận được, rồi có đủ dữ liệu để loại trừ mức tụt lớn hơn thế. Đó là việc bạn đã thử trong lab về cận dưới ở đầu bài. Khi có nhiều miền, câu "mọi miền đều đạt" lại là một khẳng định khác nữa so với việc xem từng khoảng tin cậy một. [SY1](lesson:sy-retention-evidence) phân loại các dạng khẳng định này. [SY2](lesson:sy-selection-validity) mở rộng lời nguyền người thắng từ 2 ứng viên lên $M$ ứng viên và thêm bước xác nhận độc lập.
+Có một câu bạn sẽ gặp rất nhiều: "kỹ năng cũ không giảm đáng kể". Hãy cẩn thận, vì một thí nghiệm quá nhỏ thì chẳng bao giờ thấy điều gì đáng kể, kể cả khi kỹ năng đã tụt thật. Muốn nói kỹ năng được giữ, bạn phải định trước mức tụt nào còn chấp nhận được, rồi có đủ dữ liệu để loại trừ mức tụt lớn hơn thế.
+
+Ví dụ bạn chấp nhận tụt tối đa 2 điểm, và đo được mức chênh $-0{,}5$ với sai số chuẩn 1 điểm. Lùi xuống hai lần sai số chuẩn, ta tới $-0{,}5-2\times1=-2{,}5$. Mức tụt 2,5 điểm vẫn chưa bị loại trừ, nên bạn chưa được nói "vẫn giữ được", dù mức tụt đo thấy rất nhỏ. Đó là việc bạn đã thử trong lab về cận dưới ở đầu bài.
+
+Khi có nhiều miền, câu "mọi miền đều đạt" lại là một khẳng định khác nữa so với việc xem từng khoảng tin cậy một. [SY1](lesson:sy-retention-evidence) phân loại các dạng khẳng định này. [SY2](lesson:sy-selection-validity) mở rộng lời nguyền người thắng từ 2 ứng viên lên $M$ ứng viên và thêm bước xác nhận độc lập.
 
 [[27 summary]]
 .items

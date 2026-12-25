@@ -1,0 +1,14 @@
+$\eta$ :: Learning rate; ở signSGD và Lion, đây đúng là quãng mỗi tham số đi trong một bước :: OP4.1
+$\hat m,\ \hat v$ :: Hai bộ nhớ của Adam sau phép bù: trung bình của gradient và của gradient bình phương :: OP4.1
+$c_t$ :: Bản trộn gradient mới với bộ nhớ của Lion; chỉ dấu của nó được dùng để đi :: OP4.2
+$\beta_1,\ \beta_2$ :: Trong Lion, $\beta_1$ dùng để trộn trước khi lấy dấu, $\beta_2$ dùng để cập nhật bộ nhớ $m$; khác vai trong Adam :: OP4.2
+$\lambda$ :: Hệ số weight decay; mỗi bước trọng số nhân với $1-\eta\lambda$ :: OP4.2
+$G$ :: Bản cập nhật của một ma trận trọng số, ở đây là ma trận $2\times2$ :: OP4.3
+$\sigma_1,\ \sigma_2$ :: Hai giá trị kỳ dị của $G$: độ kéo giãn của hướng mạnh và hướng yếu :: OP4.3
+$U,\ \Sigma,\ V$ :: Ba phần của SVD: các hướng ra, các giá trị kỳ dị, các hướng vào :: OP4.3
+$UV^\top$ :: Bản cập nhật trực giao hóa: giữ các hướng, mọi giá trị kỳ dị bằng $1$ :: OP4.3
+$X$ :: Ma trận đang được lặp trong Newton–Schulz, bắt đầu từ $G$ chia cho chuẩn Frobenius :: OP4.4
+$\ell_2,\ \ell_\infty$ :: Hai thước đo độ dài một bước: căn của tổng bình phương, và tham số bị dịch xa nhất :: OP4.6
+$z,\ x,\ y$ :: Ba điểm của schedule-free: điểm đi từng bước, trung bình đem đi dùng, và chỗ đo gradient :: OP4.7
+$\gamma$ :: Learning rate giữ nguyên của schedule-free; khác $\gamma$ chiết khấu trong RL :: OP4.7
+$T$ :: Tổng số bước mà lịch learning rate phải biết trước; schedule-free không cần :: OP4.7

@@ -19,7 +19,7 @@ Một câu trả lời rất dễ hiểu nhưng có chỗ sai. Câu kia chính x
 - Suy ngưỡng trọng số khiến lựa chọn đổi chiều, và thấy đổi đơn vị cũng làm được y như vậy.
 - Xử lý nhãn bị thiếu cho đúng, và phân biệt nó với chuyện mọi người bất đồng.
 - Biết khi nào cần một ràng buộc thật sự thay vì một khoản phạt cộng vào điểm.
-.pre HF1 và HF2; RM1 và RM3. KT1 sẽ dùng nhãn đạt / không đạt để học thẳng.
+.pre HF1 về bảng tiêu chí và người chấm; HF2 và RM1 về mốc và thang của điểm; RM3 về các kiểu bất đồng. KT1 sẽ dùng nhãn đạt / không đạt để học thẳng.
 .next RM6 về chấm cả bài hay chấm từng bước; HF7 về đánh giá theo nhóm và đánh giá trọn quy trình.
 [[/]]
 
@@ -48,35 +48,43 @@ Các $w_j$ là một **lựa chọn đánh đổi** do ai đó đưa ra. Chúng 
 
 ## RM5.2 | Trọng số nào thì $A$ thắng?
 
-Có ba câu trả lời, mỗi câu được chấm theo hai tiêu chí, càng cao càng tốt: $A=[0{,}9;\,0{,}4]$, $B=[0{,}6;\,0{,}9]$, $C=[0{,}4;\,0{,}3]$. Câu $C$ thua cả $A$ lẫn $B$ ở cả hai mặt. Ta nói $C$ bị trội Pareto, và có thể gạt nó đi mà không cần bàn tới trọng số. Giữa $A$ và $B$ thì khác: $A$ hơn ở mặt này, $B$ hơn ở mặt kia. Với trọng số $[0{,}8;\,0{,}2]$, $A$ được $0{,}8$ còn $B$ được $0{,}66$. Đổi thành $[0{,}2;\,0{,}8]$, $A$ được $0{,}5$ còn $B$ được $0{,}84$.
+Có ba câu trả lời, mỗi câu được chấm theo hai tiêu chí, càng cao càng tốt: $A=[0{,}9;\,0{,}4]$, $B=[0{,}6;\,0{,}9]$, $C=[0{,}4;\,0{,}3]$. Câu $C$ thua cả $A$ lẫn $B$ ở cả hai mặt. Ta nói $C$ bị trội Pareto, và có thể gạt nó đi mà không cần bàn tới trọng số. Những câu còn lại sau khi gạt, không câu nào thua câu nào ở mọi mặt, làm thành đường biên Pareto.
 
-Điểm đổi chiều nằm ở đâu? Cho tiêu chí đầu trọng số $w$, tiêu chí sau $1-w$. Hiệu điểm là $R_A-R_B=0{,}3w-0{,}5(1-w)=-0{,}5+0{,}8w$. Vậy $A$ thắng khi $w>0{,}625$, $B$ thắng khi $w<0{,}625$. Đúng tại $0{,}625$ hai câu hòa điểm, dù chúng vẫn khác hẳn nhau. Đó là thứ con số gộp che mất, nên khi báo cáo hãy in cả điểm từng tiêu chí bên cạnh điểm chung.
+Giữa $A$ và $B$ thì phải bàn, vì $A$ hơn ở mặt này, $B$ hơn ở mặt kia. Với trọng số $[0{,}8;\,0{,}2]$, $A$ được $0{,}8$ còn $B$ được $0{,}66$. Đổi thành $[0{,}2;\,0{,}8]$, $A$ được $0{,}5$ còn $B$ được $0{,}84$.
+
+Điểm đổi chiều nằm ở đâu? Cho tiêu chí đầu trọng số $w$, tiêu chí sau $1-w$. Ở tiêu chí đầu $A$ hơn $0{,}3$, ở tiêu chí sau $A$ kém $0{,}5$, nên hiệu điểm là $R_A-R_B=0{,}3w-0{,}5(1-w)=-0{,}5+0{,}8w$. Vậy $A$ thắng khi $w>0{,}625$, $B$ thắng khi $w<0{,}625$. Đúng tại $0{,}625$ hai câu hòa điểm, dù chúng vẫn khác hẳn nhau. Đó là thứ con số gộp che mất, nên khi báo cáo hãy in cả điểm từng tiêu chí bên cạnh điểm chung.
 
 Loại câu bị trội là việc đường biên Pareto làm được. Chọn điểm nào trên đường biên thì nó không trả lời thay bạn. Có một chi tiết hay bị quên: khi tập lựa chọn không lồi, có những điểm nằm trên đường biên mà **không bộ trọng số cố định nào** chọn tới. Quét $w$ từ $0$ tới $1$ rồi tưởng đã thấy hết mọi đánh đổi là chưa đủ.
 
+:::slow Nằm trên đường biên mà không bao giờ được chọn?
+Cho ba câu $X=[1;\,0]$, $Y=[0;\,1]$ và $M=[0{,}4;\,0{,}4]$. Câu $M$ không thua ai ở cả hai mặt: nó hơn $X$ ở tiêu chí sau, hơn $Y$ ở tiêu chí đầu. Giờ cộng điểm. $X$ được $w$, $Y$ được $1-w$, còn $M$ luôn được $0{,}4$. Trong hai số $w$ và $1-w$, số lớn hơn không bao giờ dưới $0{,}5$. Vậy với mọi $w$, $M$ đều thua một trong hai câu kia, dù có người dùng thích đúng kiểu vừa phải ấy nhất.
+:::
+
 ## RM5.3 | Đổi đơn vị cũng là đổi trọng số
 
-Giờ một đồng nghiệp chấm tiêu chí thứ hai theo thang 10 thay vì thang 1. Thứ hạng riêng của tiêu chí ấy không đổi chút nào. Nhưng giữ nguyên trọng số $[0{,}8;\,0{,}2]$, điểm gộp thành $A=0{,}72+0{,}8=1{,}52$ và $B=0{,}48+1{,}8=2{,}28$. $B$ thắng, trong khi trước đó $A$ thắng. Muốn giữ kết quả cũ, phải chia trọng số của tiêu chí ấy cho 10, tức dùng $[0{,}8;\,0{,}02]$. Sau đó nếu chuẩn hóa lại để tổng trọng số bằng 1, mọi điểm chỉ nhân với cùng một hằng số dương. Thứ hạng giữ nguyên, nhưng xác suất Bradley–Terry và cán cân với KL thì đổi, nên vẫn phải xem lại.
+Trọng số còn có thể bị đổi mà không ai động tới con số $w$. Một đồng nghiệp chấm tiêu chí thứ hai theo thang 10 thay vì thang 1, nên $A$ được $4$ và $B$ được $9$. Thứ hạng riêng của tiêu chí ấy không đổi chút nào. Nhưng giữ nguyên trọng số $[0{,}8;\,0{,}2]$, điểm gộp thành $A=0{,}72+0{,}8=1{,}52$ và $B=0{,}48+1{,}8=2{,}28$. $B$ thắng, trong khi trước đó $A$ thắng.
 
-Còn mốc 0 của mỗi tiêu chí? Nếu mỗi tiêu chí chỉ học từ so sánh, như ở RM1, ta không biết mốc thật của nó. Khi trọng số chỉ phụ thuộc prompt, mọi câu trả lời cho prompt ấy được cộng cùng một lượng và phần đó khử nhau khi so sánh. Nhưng nếu bạn cho trọng số phụ thuộc cả vào **câu trả lời**, phần lệch mốc không còn khử nữa, và bạn phải neo mốc cho từng tiêu chí trước. Trong nguồn được dẫn, ArmoRM tính trọng số từ đặc trưng của prompt, nên họ thuộc trường hợp đầu.
+Muốn giữ kết quả cũ, phải chia trọng số của tiêu chí ấy cho 10, tức dùng $[0{,}8;\,0{,}02]$. Sau đó nếu chuẩn hóa lại để tổng trọng số bằng 1, mọi điểm chỉ nhân với cùng một hằng số dương. Thứ hạng giữ nguyên, nhưng như HF2 đã tính, nhân điểm với một số khác 1 thì xác suất Bradley–Terry đổi, và cán cân với KL cũng đổi, nên vẫn phải xem lại.
+
+Còn mốc 0 của mỗi tiêu chí? Nếu mỗi tiêu chí chỉ học từ so sánh, như ở RM1, ta không biết mốc thật của nó. Giả sử điểm thật của tiêu chí $j$ bị cộng dư một lượng $c_j$. Khi trọng số chỉ phụ thuộc prompt, mọi câu trả lời cho prompt ấy được cộng cùng một lượng $w_jc_j$ và phần đó khử nhau khi so sánh. Nhưng nếu bạn cho trọng số phụ thuộc cả vào **câu trả lời**, mỗi câu được cộng dư một kiểu, phần lệch mốc không còn khử nữa, và bạn phải neo mốc cho từng tiêu chí trước. Trong nguồn được dẫn, ArmoRM tính trọng số từ đặc trưng của prompt, nên họ thuộc trường hợp đầu.
 
 ## RM5.4 | Thiếu nhãn, và những người không giống nhau
 
-Dữ liệu thật hiếm khi đủ cột. Có câu được chấm độ chính xác, có câu chỉ được chấm văn phong. Ô trống phải được che đi khi tính loss, **đừng điền số 0**, vì số 0 nghĩa là "đã chấm và rất tệ". Che xong vẫn còn một lựa chọn. Giả sử tiêu chí một có 100 nhãn, tiêu chí hai có 10. Lấy trung bình trên mọi ô có nhãn thì tiêu chí một chiếm gần hết tiếng nói. Lấy trung bình riêng từng tiêu chí rồi mới trung bình hai con số thì hai bên ngang nhau. Đây là hai mục tiêu khác nhau. Cũng nên hỏi vì sao nhãn bị thiếu, vì có khi người ta chỉ bỏ trống ở những câu khó.
+Dữ liệu thật hiếm khi đủ cột. Có câu được chấm độ chính xác, có câu chỉ được chấm văn phong. Ô trống phải được che đi khi tính loss, **đừng điền số 0**, vì số 0 nghĩa là "đã chấm và rất tệ". Che xong vẫn còn một lựa chọn, giống chuyện prompt sáu cặp và prompt một cặp ở HF1. Giả sử tiêu chí một có 100 nhãn, tiêu chí hai có 10. Lấy trung bình trên mọi ô có nhãn thì tiêu chí một chiếm gần hết tiếng nói. Lấy trung bình riêng từng tiêu chí rồi mới trung bình hai con số thì hai bên ngang nhau. Đây là hai mục tiêu khác nhau. Cũng nên hỏi vì sao nhãn bị thiếu, vì có khi người ta chỉ bỏ trống ở những câu khó.
 
 Con người cũng không giống nhau. Cho một nửa người chấm thích $A$ với xác suất $0{,}9$, nửa còn lại chỉ $0{,}1$. Gộp lại được $0{,}5$, và một reward model chung sẽ học rằng hai câu ngang nhau. Trong khi đó, chẳng có ai trong số họ thấy hai câu ngang nhau cả. Nếu biết ngữ cảnh, loại việc hay mục tiêu của người dùng, bạn có thể cho mô hình chấm theo điều kiện đó. Đừng suy sở thích của một người từ nhóm dân số của họ. [RM3](lesson:rm-uncertainty) đã giúp ta phân biệt kiểu bất đồng này với chuyện mô hình chưa học đủ.
 
-Hai cái bẫy đi kèm. Trung bình của các xác suất khác với xác suất tính từ reward trung bình, vì sigmoid cong. Và độ chính xác chung cao có thể che một nhóm nhỏ bị phục vụ rất tệ. Cá nhân hóa giúp được phần nào nhưng kéo theo câu hỏi về riêng tư và cách đánh giá. Nếu có điều nào là yêu cầu chung cho tất cả, hãy tách nó ra, đừng để nó lặng lẽ tan vào phép trung bình sở thích. Hãy viết rõ hệ thống phục vụ ai và ai được quyền chọn.
+Có hai cái bẫy đi kèm. Lấy trung bình reward của hai nhóm rồi đổi ra xác suất thì không được trung bình của hai xác suất, vì sigmoid cong; RM3 đã thấy hai con số ấy lệch nhau thế nào với hai mô hình. Và độ chính xác chung cao có thể che một nhóm nhỏ bị phục vụ rất tệ. Cá nhân hóa giúp được phần nào nhưng kéo theo câu hỏi về riêng tư và cách đánh giá. Nếu có điều nào là yêu cầu chung cho tất cả, hãy tách nó ra, đừng để nó lặng lẽ tan vào phép trung bình sở thích. Hãy viết rõ hệ thống phục vụ ai và ai được quyền chọn.
 
 ## RM5.5 | Điều bắt buộc thì đừng đem ra mặc cả
 
-Làm sao tách một yêu cầu chung ra khỏi phép cộng? Ta viết nó thành ràng buộc: tối đa lợi ích $R$ với điều kiện chi phí an toàn trung bình $C$ không vượt mức $b$. Dạng quen thuộc trong mã là $R-\lambda(C-b)$. Trong những điều kiện phù hợp, hai cách viết gặp nhau tại một $\lambda$ đúng. Còn nếu bạn chọn $\lambda$ theo cảm tính, đây chỉ là một khoản phạt: lợi ích đủ lớn thì mô hình vẫn "mua" được quyền vi phạm. Hãy đo $C$ riêng trong suốt quá trình huấn luyện để biết ràng buộc có được giữ hay không.
+Làm sao tách một yêu cầu chung ra khỏi phép cộng? Ta viết nó thành ràng buộc: tối đa lợi ích $R$ với điều kiện chi phí an toàn trung bình $C$ không vượt mức $b$. Dạng quen thuộc trong mã là $R-\lambda(C-b)$. Trong những điều kiện phù hợp, hai cách viết gặp nhau tại một $\lambda$ đúng. Còn nếu bạn chọn $\lambda$ theo cảm tính, đây chỉ là một khoản phạt: lợi ích đủ lớn thì mô hình vẫn "mua" được quyền vi phạm. Hãy đo $C$ riêng trong suốt quá trình huấn luyện để biết ràng buộc có được giữ hay không. [R17](lesson:rl-constraints-risk) đã tính một ví dụ mà không hệ số phạt nào tự tìm ra đúng mức chi tiêu mong muốn, vì $\lambda$ chỉ là giá của một đơn vị vi phạm, còn $b$ là tổng mức được phép. Bạn sẽ gặp lại cặp này ở HF3, khi KL bị phạt bằng hệ số $\beta$ mà không có trần.
 
 Muốn đặt ngưỡng đạt / không đạt cũng cần cẩn thận. Điểm an toàn học từ so sánh cặp không có mốc cố định. Cộng $0{,}5$ vào mọi điểm thì thứ hạng y nguyên, nhưng số câu vượt ngưỡng lại đổi. Vì vậy so sánh cặp chưa đủ để ra quyết định tuyệt đối. Bạn cần những nhãn nói thẳng "câu này vi phạm" để biết ngưỡng ứng với mức rủi ro nào. KTO ở bài KT1 dùng nhãn đạt / không đạt và cũng gặp đúng sự khác biệt này.
 
 ## RM5.6 | Viết quyết định ra giấy
 
-Nhìn lại, ta đã gặp ít nhất năm chỗ mà kết quả đổi trong khi dữ liệu vẫn vậy: trọng số, đơn vị, mốc, cách che nhãn thiếu, và cách gộp người dùng. Hãy ghi cả năm vào bản mô tả reward, kèm các ràng buộc đã đo. Khi báo cáo, in điểm từng tiêu chí, điểm của các nhóm quan trọng, điểm gộp, và cho thấy kết luận có đổi không khi trọng số nhích một chút. Điểm gộp tăng có thể chỉ do một tiêu chí tăng mạnh trong khi tiêu chí khác tụt. Lab bên dưới tính lại từng ví dụ, và không khuyên bạn dùng bộ trọng số nào cả.
+Nhìn lại, ta đã gặp ít nhất năm chỗ mà kết quả đổi trong khi dữ liệu vẫn vậy: trọng số, đơn vị, mốc, cách che nhãn thiếu, và cách gộp người dùng. Hãy ghi cả năm vào bản mô tả reward, kèm các ràng buộc đã đo. Khi báo cáo, in điểm từng tiêu chí, điểm của các nhóm quan trọng, điểm gộp, và cho thấy kết luận có đổi không khi trọng số nhích một chút. Điểm gộp tăng có thể chỉ do một tiêu chí tăng mạnh trong khi tiêu chí khác tụt. Lab bên dưới tính lại từng ví dụ. Nó không trả lời được nên dùng bộ trọng số nào, vì câu ấy phải do người chịu trách nhiệm về sản phẩm trả lời.
 
 [[24 code]]
 .title RM5 · Đổi trọng số, đổi thang, đổi người thắng

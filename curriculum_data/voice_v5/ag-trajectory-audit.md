@@ -18,15 +18,15 @@ Hai agent cùng được 1 điểm. Một cái tìm 10 lần, cái kia tìm 100 
 - Viết bộ phát hiện vòng lặp dựa trên kết quả công cụ.
 - Tính số mẫu cần đọc để thấy một lỗi hiếm.
 - Phân biệt triệu chứng với nguyên nhân gốc.
-.pre AG1 về agent nhiều lượt, AG8 về gian lận phần thưởng.
-.next AG10 về chỉnh độ khó.
+.pre AG1 về agent nhiều lượt, AG8 về những đường tắt mà đường reward không cho thấy, AG4 về phép tính "trượt sạch 100 lần".
+.next AG10 về cách viết đề vừa sức, khi đọc quỹ đạo bạn thấy đề nào cũng qua sạch hoặc trượt sạch.
 [[/]]
 
 ## AG9.1 | Cùng 1 điểm, một agent tìm 10 lần, một agent tìm 100 lần
 
 Hai agent sửa cùng một lỗi. Test qua, cả hai được 1 điểm. Agent thứ nhất tìm 10 lần rồi sửa. Agent thứ hai tìm 100 lần, trong đó 90 lần cho ra danh sách file y hệt nhau. Đường reward không phân biệt được hai agent này. Hóa đơn GPU thì có, và sau vài nghìn bước huấn luyện, thói quen của agent thứ hai có thể lan ra.
 
-Jiaqi Wang mở đầu bài [hướng dẫn đọc trajectory](https://kokolerk.github.io/blog/rl-trajectory-audit/en/) bằng một ví dụ gần như vậy. Luận điểm của bài ấy rất gọn: metric cho biết **có** gì đó thay đổi, trajectory cho biết **vì sao**. Ta sẽ biến nó thành một quy trình cụ thể, từng bước đều tính được.
+Jiaqi Wang mở đầu bài [hướng dẫn đọc trajectory](https://kokolerk.github.io/blog/rl-trajectory-audit/en/) bằng một ví dụ gần như vậy. Luận điểm của bài ấy rất gọn: metric cho biết **có** gì đó thay đổi, trajectory cho biết **vì sao**. [AG8](lesson:ag-reward-hacking) vừa cho một ví dụ: đường reward tăng rất đẹp, chỉ lời giải mới cho thấy test đã bị sửa. Ta sẽ biến luận điểm ấy thành một quy trình tính được.
 
 [[4 anim]]
 % scene=loopfind id=anim-ag-trajectory-audit-1
@@ -35,7 +35,7 @@ Jiaqi Wang mở đầu bài [hướng dẫn đọc trajectory](https://kokolerk.
 
 ## AG9.2 | Hai tầng: metric chọn, người đọc
 
-Bạn không đọc hết được, nên hãy để máy lọc trước. Tầng một chạy tự động trên mọi quỹ đạo và theo dõi bốn nhóm số:
+Vài nghìn quỹ đạo thì không ai đọc hết, nên hãy để máy lọc trước. Tầng một chạy tự động trên mọi quỹ đạo và theo dõi bốn nhóm số:
 
 - **Độ dài**: số token, số lượt, và nhất là phần đuôi của phân phối.
 - **Phần thưởng**: tổng, từng thành phần, và tỉ lệ thành công theo loại đề.
@@ -46,13 +46,13 @@ Tầng hai mới tới lượt bạn đọc. Hãy cắt mỗi quỹ đạo thàn
 
 ## AG9.3 | Bắt vòng lặp: nhìn kết quả, đừng nhìn lệnh
 
-Cách đầu tiên ai cũng nghĩ tới là tìm những lệnh giống hệt nhau. Cách này hụt ngay, vì agent đang lặp thường đổi lệnh một chút: `grep "x" src/`, rồi `grep -n "x" src/`, rồi `grep "x" .`. Lệnh khác nhau mà kết quả vẫn vậy. Hãy so **kết quả**: một lượt bị coi là phí nếu kết quả của nó đã từng xuất hiện trong quỹ đạo.
+Thử để máy bắt vòng lặp ở ví dụ đầu bài. Cách đầu tiên ai cũng nghĩ tới là tìm những lệnh giống hệt nhau. Cách này hụt ngay, vì agent đang lặp thường đổi lệnh một chút: `grep "x" src/`, rồi `grep -n "x" src/`, rồi `grep "x" .`. Lệnh khác nhau mà kết quả vẫn vậy. Hãy so **kết quả**: một lượt bị coi là phí nếu kết quả của nó đã từng xuất hiện trong quỹ đạo.
 
-Phần mã ở cuối bài chạy quy tắc này trên hai quỹ đạo cùng 1 điểm. Quỹ đạo vòng vo có 6 lượt, 33% là phí, chuỗi phí dài nhất là 2. Quỹ đạo đi thẳng có 4 lượt và 0% phí. Quy tắc cũng có lúc báo nhầm, chẳng hạn khi agent chạy lại test sau khi sửa mà test vẫn trượt như cũ. Vì vậy chỉ nên dùng nó để **chọn quỹ đạo đáng đọc**. Nếu biến nó thành phần thưởng âm, bạn sẽ dạy agent chèn thêm ký tự ngẫu nhiên vào lệnh để mỗi lần ra một kết quả khác.
+Phần mã ở cuối bài chạy quy tắc này trên hai quỹ đạo cùng 1 điểm. Quỹ đạo vòng vo có 6 lượt, 33% là phí, chuỗi phí dài nhất là 2. Quỹ đạo đi thẳng có 4 lượt và 0% phí. Quy tắc cũng có lúc báo nhầm, chẳng hạn khi agent chạy lại test sau khi sửa mà test vẫn trượt như cũ. Vì vậy chỉ nên dùng nó để **chọn quỹ đạo đáng đọc**. Nếu biến nó thành phần thưởng âm, bạn vừa đưa một thước đo nữa cho agent tối ưu, và nó sẽ học cách chèn thêm ký tự ngẫu nhiên vào lệnh để mỗi lần ra một kết quả khác.
 
 ## AG9.4 | Đọc ngẫu nhiên thì khó thấy lỗi hiếm
 
-Nếu bỏ qua tầng một, cứ bốc ngẫu nhiên 30 quỹ đạo rồi đọc, bạn có thấy lỗi không? Chuyện này tính được, chỉ cần biết lỗi hiếm tới mức nào:
+Nếu bỏ qua tầng một, cứ bốc ngẫu nhiên 30 quỹ đạo rồi đọc, bạn có thấy lỗi không? Chuyện này tính được, chỉ cần biết lỗi hiếm tới mức nào. Mỗi quỹ đạo sạch với xác suất $1-r$, đọc $n$ cái độc lập thì cả $n$ cùng sạch với xác suất $(1-r)^n$, và phần còn lại là khả năng gặp ít nhất một lỗi:
 
 [[13 formula]]
 % công thức (giữ nguyên): P(\text{gặp ít nhất một})=1-(1-r)^{n}
@@ -61,13 +61,17 @@ Nếu bỏ qua tầng một, cứ bốc ngẫu nhiên 30 quỹ đạo rồi đ�
 
 Thay số vào. Với lỗi có mặt ở 2% số quỹ đạo, $1-0{,}98^{30}\approx0{,}45$. Với lỗi 1% thì chỉ còn $0{,}26$. Nghĩa là quá nửa số lần, bạn sẽ gấp máy lại và kết luận "mọi thứ ổn".
 
+:::far Bốn bài, một công thức
+$1-(1-r)^n$ là xác suất "ít nhất một lần trong $n$ lần". Lấy $r$ là khả năng giải đúng, bạn được pass@k ở [C1](lesson:rlvr). Lấy $r$ là tỉ lệ câu lách luật, bạn được khả năng best-of-N chọn trúng nó ở [RM4](lesson:rm-overoptimization). Lấy $r$ là tỉ lệ rollout chậm, bạn được khả năng cả batch phải chờ ở [NE2](lesson:ne-scheduling). Cùng một $r$ nhỏ, bạn muốn $n$ lớn hay nhỏ tùy đang săn điều tốt hay hứng điều xấu.
+:::
+
 Có cách tiêu 30 lượt đọc khôn hơn. Mã trong bài tạo $1\,000$ quỹ đạo giả lập, trong đó 12 cái bị lặp và 8 cái dính lỗi hạ tầng. Ta xếp hạng theo cờ lỗi, rồi theo độ dài, và đọc 30 cái đầu danh sách. Lần này thấy đủ 8 lỗi hạ tầng và 9 trong 12 vòng lặp. Cùng một công sức, kết quả khác hẳn. Dù vậy, vẫn nên dành một phần nhỏ để đọc ngẫu nhiên, vì xếp hạng chỉ tìm được những kiểu lỗi mà bạn đã nghĩ tới.
 
 Mô phỏng còn cho thấy một điều dễ bỏ lỡ. Trong các quỹ đạo **thành công**, loại bình thường dài trung bình 21 lượt, còn loại bị lặp dài 68 lượt. Người chỉ đọc các ca thất bại sẽ không bao giờ thấy chuyện này.
 
 ## AG9.5 | Reward đang tăng cũng phải đọc
 
-Thói quen phổ biến là chỉ mở nhật ký khi đường reward gãy. Lúc reward tăng lại càng nên đọc: mô hình vừa học được cách giải mới, hay vừa tìm ra đường tắt? [AG8](lesson:ag-reward-hacking) có danh sách các đường tắt hay gặp. Khi reward đứng yên, hãy phân biệt "không tìm ra cách mới" với "lặp lại cách cũ". Còn khi reward rơi đột ngột, nhìn nhóm lỗi hạ tầng trước rồi mới nghi ngờ mô hình.
+Lỗi nằm cả trong những ca thành công, vậy mà nhiều người chỉ mở nhật ký khi đường reward gãy. Lúc reward tăng lại càng nên đọc: mô hình vừa học được cách giải mới, hay vừa tìm ra đường tắt? [AG8](lesson:ag-reward-hacking) có danh sách các đường tắt hay gặp. Khi reward đứng yên, hãy phân biệt "không tìm ra cách mới" với "lặp lại cách cũ". Còn khi reward rơi đột ngột, nhìn nhóm lỗi hạ tầng trước rồi mới nghi ngờ mô hình.
 
 ## AG9.6 | Từ triệu chứng tới nguyên nhân
 
@@ -82,11 +86,15 @@ Bốn nguyên nhân này cần bốn cách sửa ở bốn nơi khác nhau: côn
 
 ## AG9.7 | Đọc 30 mẫu không thấy lỗi: đã sửa xong chưa?
 
-Bạn sửa công cụ, chạy lại, đọc 30 quỹ đạo và không thấy vòng lặp nào. Khoan ăn mừng, ta tính đã: tỉ lệ lỗi thật có thể còn cao tới bao nhiêu mà 30 mẫu vẫn sạch? Cận trên 95% là 9,5%. Với 100 mẫu sạch, cận này là 3,0%, và với 300 mẫu là 1,0%. Quy tắc nhớ nhanh: khoảng $3/n$. Vậy nếu lỗi ban đầu chỉ có 2%, 30 mẫu sạch chưa cho biết bạn đã sửa được gì. Hãy để bộ phát hiện tự động đếm trên hàng nghìn mẫu, còn mắt người dùng để xác nhận rằng bộ phát hiện vẫn đúng.
+Nhịp cuối, kiểm chứng, là chỗ dễ tự lừa mình nhất. Bạn sửa công cụ, chạy lại, đọc 30 quỹ đạo và không thấy vòng lặp nào. Tỉ lệ lỗi thật có thể còn cao tới bao nhiêu mà 30 mẫu vẫn sạch?
+
+Ta dùng lại công thức ở AG9.4 theo chiều ngược: tìm $r$ lớn nhất mà chuyện "30 mẫu đều sạch" vẫn còn 5% cơ hội xảy ra, tức $(1-r)^{30}=0{,}05$. Giải ra $r=9{,}5\%$, gọi là cận trên 95%. Với 100 mẫu sạch, cận này là 3,0%, đúng con số ở [AG4](lesson:ag-cold-start) khi mô hình trượt cả 100 đề. Với 300 mẫu là 1,0%. Quy tắc nhớ nhanh: khoảng $3/n$, cùng số 3 mà [KL3](lesson:kl-estimation-audit) dùng để hỏi cần bao nhiêu mẫu mới gặp một sự kiện hiếm.
+
+Vậy nếu lỗi ban đầu chỉ có 2%, 30 mẫu sạch chưa cho biết bạn đã sửa được gì. Hãy để bộ phát hiện tự động đếm trên hàng nghìn mẫu, còn mắt người dùng để xác nhận rằng bộ phát hiện vẫn đúng.
 
 ## AG9.8 | Nhờ một agent đọc giúp
 
-Bài gốc đi tới bước giao luôn việc đọc cho một agent khác. Làm được, miễn là bạn hỏi thật cụ thể. "Quỹ đạo này có vấn đề gì?" sẽ cho bạn một bài văn chung chung. "Liệt kê các lượt mà kết quả đã xuất hiện trước đó" thì cho một danh sách kiểm được. Hãy yêu cầu trích số lượt và nguyên văn để người xem lại dò theo. Sau đó lấy 50 quỹ đạo tự chấm tay, đo xem agent bắt được bao nhiêu và báo nhầm bao nhiêu. Và đừng để một mô hình tự kiểm tra chính nó mà không có mẫu đối chứng do người chấm.
+Quy tắc viết tay không bắt được mọi kiểu lỗi. Bài gốc đi tới bước giao luôn việc đọc cho một agent khác. Làm được, miễn là bạn hỏi thật cụ thể. "Quỹ đạo này có vấn đề gì?" sẽ cho bạn một bài văn chung chung. "Liệt kê các lượt mà kết quả đã xuất hiện trước đó" thì cho một danh sách kiểm được. Hãy yêu cầu trích số lượt và nguyên văn để người xem lại dò theo. Sau đó lấy 50 quỹ đạo tự chấm tay, đo xem agent bắt được bao nhiêu và báo nhầm bao nhiêu. Và đừng để một mô hình tự kiểm tra chính nó mà không có mẫu đối chứng do người chấm.
 
 [[27 code]]
 .title Tìm vòng lặp, xếp hạng quỹ đạo, và khi nào được kết luận

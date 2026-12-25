@@ -18,15 +18,15 @@ Một mô hình có 671 tỉ tham số nhưng mỗi token chỉ dùng 37 tỉ. N
 - Đếm số cách phối hợp khi dùng ít expert to và khi dùng nhiều expert nhỏ.
 - Tính số expert bị đánh thức theo kích thước batch.
 - Chọn cách so sánh công bằng giữa MoE và mô hình dày.
-.pre MX3 về tải, S1 về cách đếm FLOP và byte. S5 bàn tiếp về chi phí ở cỡ lớn.
-.next MX5 về MoE trong RL, KD2 nếu dùng MoE làm teacher.
+.pre MX3 về tải của từng expert, S1 về cách đếm FLOP và byte, S2 về lý do sinh từng token hay nghẽn ở bộ nhớ.
+.next MX5 về chuyện cỡ batch làm token đổi expert trong RL, S4 về cách rải mô hình ra nhiều GPU, KD2 nếu dùng MoE làm teacher.
 [[/]]
 
 ## MX4.1 | 671 tỉ tham số, mỗi token chỉ dùng 37 tỉ
 
 [DeepSeek-V3](https://arxiv.org/abs/2412.19437) có 671 tỉ tham số, nhưng mỗi token chỉ đi qua khoảng 37 tỉ, tức $5{,}5\%$. Người bán hàng sẽ nói: bạn được chất lượng của mô hình 671 tỉ với giá của mô hình 37 tỉ. Người trả tiền điện sẽ hỏi lại: thế 671 tỉ tham số ấy nằm ở đâu, và ai chuyển token qua lại giữa chúng?
 
-Cả hai đều đúng một nửa, vì họ đang nói về hai loại chi phí khác nhau. Ta sẽ lần lượt xem ba loại: phép tính, bộ nhớ, rồi đường truyền. Trước đó, có một câu hỏi thiết kế cần giải quyết xong: đã chia một lớp thành nhiều expert, nên chia to hay chia nhỏ?
+Cả hai đều đúng một nửa, vì họ đang nói về hai loại chi phí khác nhau. Bài này tách ra ba loại: phép tính, bộ nhớ và đường truyền. Nhưng trước khi tính tiền phải biết mình đang mua gì, nên có một câu hỏi thiết kế cần giải quyết xong: đã chia một lớp thành nhiều expert, nên chia to hay chia nhỏ?
 
 [[4 anim]]
 % scene=wakeup id=anim-moe-cost-1
@@ -35,36 +35,44 @@ Cả hai đều đúng một nửa, vì họ đang nói về hai loại chi phí
 
 ## MX4.2 | Vì sao người ta chẻ nhỏ expert?
 
-Lấy một lớp feed-forward dày có 134 triệu tham số. Cách làm thô là nhân bản nó thành 16 expert cùng cỡ, mỗi token dùng 2 expert. Tổng cộng có 2.147 triệu tham số, phần hoạt động là 268 triệu. Cách làm mịn là chẻ mỗi expert làm bốn, được 64 expert nhỏ, và cho mỗi token dùng 8. Bạn thử nhân lại xem: tổng vẫn là 2.147 triệu, phần hoạt động vẫn là 268 triệu.
+Lấy một lớp feed-forward dày có 134 triệu tham số. Cách làm thô là nhân bản nó thành 16 expert cùng cỡ, mỗi token dùng 2 expert. Tổng cộng có 2.147 triệu tham số, phần hoạt động là 268 triệu. Cách làm mịn là chẻ mỗi expert làm bốn, được 64 expert nhỏ, và cho mỗi token dùng 8. Số expert gấp bốn, mỗi expert nhỏ đi bốn lần, nên tổng vẫn là 2.147 triệu và phần hoạt động vẫn là 268 triệu.
 
-Vậy chẻ ra để làm gì? Để có nhiều cách phối hợp hơn. Chọn 2 trong 16 expert có 120 cách. Chọn 8 trong 64 có 4.426.165.368 cách. Với cùng số phép tính, router được pha trộn tinh hơn rất nhiều. Đó là lập luận của [DeepSeekMoE](https://arxiv.org/abs/2401.06066). Bài báo ấy còn giữ vài expert dùng chung cho mọi token, để kiến thức phổ thông không phải chép lại vào từng expert.
+Cái được là số cách phối hợp. Chọn 2 trong 16 expert có 120 cách. Chọn 8 trong 64 có 4.426.165.368 cách. Với cùng số phép tính, router được pha trộn tinh hơn rất nhiều. Đó là lập luận của [DeepSeekMoE](https://arxiv.org/abs/2401.06066). Bài báo ấy còn giữ vài expert dùng chung cho mọi token, để kiến thức phổ thông không phải chép lại vào từng expert.
 
 Nhiều cách phối hợp mới là tiềm năng, còn mô hình có tận dụng được không thì phải đo. [Một nghiên cứu về scaling law của MoE mịn](https://arxiv.org/abs/2402.07871) đã đo và thấy độ mịn là một siêu tham số có điểm tối ưu. Để expert to bằng lớp feed-forward gốc hầu như không bao giờ là lựa chọn tốt nhất, nhưng chẻ quá mịn thì chi phí của router và truyền thông lại tăng lên.
 
 ## MX4.3 | Phép tính thì rẻ, bộ nhớ thì không
 
-Số phép tính tỉ lệ với phần hoạt động, và đây là chỗ MoE rẻ thật. Bộ nhớ lại tỉ lệ với **tổng** số tham số, vì ta không biết trước token tiếp theo sẽ cần expert nào nên phải để sẵn tất cả. 671 tỉ tham số ở 8 bit là khoảng 671 GB trọng số. Không GPU đơn lẻ nào chứa nổi, dù mỗi token chỉ chạm tới $5{,}5\%$ của chỗ đó.
+Số phép tính tỉ lệ với phần hoạt động, và đây là chỗ MoE rẻ thật. Bộ nhớ lại tỉ lệ với **tổng** số tham số, vì ta không biết trước token tiếp theo sẽ cần expert nào nên phải để sẵn tất cả. 671 tỉ tham số ở 8 bit, mỗi tham số một byte, là khoảng 671 GB trọng số. Không GPU đơn lẻ nào chứa nổi, dù mỗi token chỉ chạm tới $5{,}5\%$ của chỗ đó.
 
-Còn một chi phí nữa ít được nhắc tới: thời gian *đọc* trọng số từ bộ nhớ vào chip. Khi sinh token với batch nhỏ, thời gian đọc này lớn hơn cả thời gian nhân ma trận. Một expert chỉ cần có một token ghé qua là phải được đọc trọn vẹn, ta gọi là nó bị "đánh thức". Vậy với $B$ token, bao nhiêu expert bị đánh thức? Một token bỏ qua một expert cho trước với xác suất $1-k/E$. Cả $B$ token cùng bỏ qua nó với xác suất $(1-k/E)^B$. Phần còn lại là xác suất nó bị gọi dậy, nhân với $E$ expert ta có:
+Còn một chi phí nữa ít được nhắc tới: thời gian *đọc* trọng số từ bộ nhớ vào chip. [S2](lesson:sys-inference) đã cho thấy khi sinh token với batch nhỏ, thời gian đọc này lớn hơn cả thời gian nhân ma trận, và nhiều người đi chung một lượt đọc thì chia được tiền. Với mô hình dày, lượt nào cũng đọc toàn bộ trọng số. Với MoE, lượt đọc chỉ gồm những expert có việc, nên ta phải đếm xem đó là bao nhiêu.
+
+Một expert chỉ cần có một token ghé qua là phải được đọc trọn vẹn, ta gọi là nó bị "đánh thức". Đếm trực tiếp số expert thức thì rắc rối, vì nhiều token có thể trúng cùng một expert. Đếm số expert còn *ngủ* dễ hơn. Một token bỏ qua một expert cho trước với xác suất $1-k/E$. Cả $B$ token cùng bỏ qua nó với xác suất $(1-k/E)^B$. Phần còn lại là xác suất nó bị gọi dậy, nhân với $E$ expert ta có:
 
 [[12 formula]]
 % công thức (giữ nguyên): \mathbb E[\text{expert thức}]=E\left(1-\left(1-\frac kE\right)^{B}\right)
 .cap Số expert trung bình bị đánh thức trong một lớp có $E$ expert, khi mỗi token trong batch $B$ token chọn $k$ expert.
 [[/]]
 
-Thử với một lớp 256 expert, mỗi token chọn 8. Batch 1 đánh thức 8 expert. Batch 8 đánh thức $57{,}4$. Batch 32 là $163{,}3$. Batch 128 là $251{,}6$, gần như tất cả. Từ đó trở đi, thêm token hầu như không tốn thêm lần đọc nào, nên chi phí đọc được chia cho ngày càng nhiều người. Với các hằng số giả định trong lab, khi batch tăng từ 1 lên 512, chi phí mỗi token giảm từ $286{,}57$ xuống $118{,}8$, rồi $74{,}15$, $27{,}8$ và cuối cùng $7{,}07$ micro giây.
+:::slow Kiểm tra công thức với bốn expert và hai token
+Mỗi token chọn một trong bốn expert. Token đầu chắc chắn đánh thức một expert. Token thứ hai trúng lại đúng expert ấy với xác suất $1/4$, còn $3/4$ số lần nó đánh thức thêm một expert nữa. Trung bình là $1+3/4=1{,}75$. Công thức cho $4\times\big(1-(3/4)^2\big)=4\times7/16=1{,}75$, khớp. Hai token mà chưa tới hai expert thức: phần hụt $0{,}25$ là do trùng nhau, và batch càng lớn thì càng trùng nhiều.
+:::
 
-Bây giờ bạn trả lời được câu hỏi ở đầu bài. MoE rẻ **khi gom được nhiều người dùng vào một batch**. Chạy một mình trên máy cá nhân, bạn vẫn phải có đủ bộ nhớ cho toàn bộ mô hình mà không có ai để chia tiền. Cũng nên nhớ công thức trên giả định mọi expert được chọn đều nhau và độc lập. Tải thật thường lệch hơn, nên số expert thức ít hơn con số tính ra, và vài expert thì bận hơn nhiều.
+Thử với một lớp 256 expert, mỗi token chọn 8. Batch 1 đánh thức 8 expert. Batch 8 đánh thức $57{,}4$. Batch 32 là $163{,}3$. Batch 128 là $251{,}6$, gần như tất cả. Từ đó trở đi, thêm token hầu như không tốn thêm lần đọc nào, nên chi phí đọc được chia cho ngày càng nhiều người. Với các hằng số giả định trong lab, khi batch tăng dần từ 1 lên 512, chi phí mỗi token giảm từ $286{,}57$ xuống $118{,}8$, rồi $74{,}15$, $27{,}8$ và cuối cùng $7{,}07$ micro giây.
+
+Bây giờ bạn trả lời được câu hỏi ở đầu bài. MoE rẻ **khi gom được nhiều người dùng vào một batch**. Chạy một mình trên máy cá nhân, bạn vẫn phải có đủ bộ nhớ cho toàn bộ mô hình mà không có ai để chia tiền.
+
+Cũng nên nhớ công thức trên giả định mọi expert được chọn đều nhau và độc lập. Tải thật thường lệch hơn, nên số expert thức ít hơn con số tính ra, và vài expert thì bận hơn nhiều.
 
 ## MX4.4 | Đường truyền: 0,27 GB cho một lớp
 
 Bộ nhớ không đủ trên một GPU thì ta rải expert ra nhiều GPU. Rải ra rồi, mỗi token lại phải được gửi tới nơi có expert của nó, và kết quả phải được gửi về. Thử tính cho 4.096 token với $k=8$, mỗi vector có 4.096 chiều, mỗi số 2 byte. Riêng một chiều gửi đã là $4096\times8\times4096\times2$ byte, khoảng $0{,}27$ GB, và đó mới là **một lớp**. Hãy nhân với 60 lớp, nhân hai chiều đi về, rồi thêm lượt backward nếu đang huấn luyện.
 
-Đây là kiểu trao đổi mọi nơi tới mọi nơi, và tốc độ của nó do đường truyền chậm nhất quyết định. Bởi vậy các báo cáo về MoE dành nhiều trang cho những chuyện tưởng như phụ: đặt expert nào ở đâu, giới hạn số node mà một token được chạm tới, và chồng truyền thông lên lúc máy đang tính. [S5](lesson:sys-scaling) dạy cách đặt tính toán và truyền thông lên cùng một biểu đồ để thấy bên nào đang làm nghẽn.
+Đây là kiểu trao đổi mọi nơi tới mọi nơi, và tốc độ của nó do đường truyền chậm nhất quyết định. Bởi vậy các báo cáo về MoE dành nhiều trang cho những chuyện tưởng như phụ: đặt expert nào ở đâu, giới hạn số node mà một token được chạm tới, và chồng truyền thông lên lúc máy đang tính. [S4](lesson:sys-parallel) đặt expert parallelism vào bản đồ chung của các kiểu song song hóa. Còn chuyện tham số nên to bao nhiêu so với lượng dữ liệu được đọc là câu hỏi của [S5](lesson:sys-scaling).
 
 ## MX4.5 | Muốn so với mô hình dày, hãy nói rõ giữ gì cố định
 
-"MoE tốt hơn mô hình dày" là một câu chưa đủ nghĩa, giống như nói "xe này tiết kiệm hơn" mà không nói tính trên mỗi kilômét hay mỗi hành khách. Có ba cách đặt điều kiện, và chúng dẫn tới ba kết luận khác nhau:
+Ba loại chi phí đi ba đường khác nhau, nên so MoE với mô hình dày mà không nói đang giữ loại nào cố định thì ai cũng thắng được. "MoE tốt hơn mô hình dày" là một câu chưa đủ nghĩa, giống như nói "xe này tiết kiệm hơn" mà không nói tính trên mỗi kilômét hay mỗi hành khách. Có ba cách đặt điều kiện, và chúng dẫn tới ba kết luận khác nhau:
 
 - **Cùng số phép tính mỗi token.** MoE thường thắng, vì nó có thêm tham số mà không tốn thêm phép nhân.
 - **Cùng tổng số tham số.** Mô hình dày thường thắng, vì mọi tham số của nó đều được dùng cho mọi token.
@@ -74,7 +82,9 @@ Lần tới khi gặp một biểu đồ so sánh, hãy nhìn trục hoành trư
 
 ## MX4.6 | Dùng một MoE lớn làm teacher
 
-Khóa học này nói nhiều về chưng cất, nên ta thử áp dụng ngay. Giả sử teacher của bạn là một MoE lớn. Hãy chạy nó theo batch lớn, vì khi sinh cho một prompt lẻ loi, mỗi token phải gánh trọn tiền đọc những expert nó gọi dậy. Nếu student sẽ học nhiều vòng trên cùng dữ liệu, hãy lưu lại xác suất của teacher để khỏi tính hai lần. Còn nếu làm on-policy thì câu trả lời của student thay đổi liên tục, bạn phải chấp nhận gọi lại teacher, và [KD2](lesson:kd-estimators) so sánh các cách ước lượng cho trường hợp đó. Bản thân student có thể là mô hình dày: thứ nó học là xác suất đầu ra, mà xác suất thì không mang theo dấu vết nào của các expert bên trong.
+Giờ đem ba loại chi phí vào việc chính của khóa học là chưng cất. Giả sử teacher của bạn là một MoE lớn. Hãy chạy nó theo batch lớn, vì khi sinh cho một prompt lẻ loi, mỗi token phải gánh trọn tiền đọc những expert nó gọi dậy.
+
+Nếu student sẽ học nhiều vòng trên cùng dữ liệu, hãy lưu lại xác suất của teacher để khỏi tính hai lần. Còn nếu làm on-policy thì câu trả lời của student thay đổi liên tục, bạn phải chấp nhận gọi lại teacher, và [KD2](lesson:kd-estimators) so sánh các cách ước lượng cho trường hợp đó. Bản thân student có thể là mô hình dày: thứ nó học là xác suất đầu ra, mà xác suất thì không mang theo dấu vết nào của các expert bên trong.
 
 Các hằng số về bộ nhớ và tốc độ trong lab là do ta đặt ra, đủ để thấy hình dạng đường cong. Trước khi mua máy, hãy thay chúng bằng số đo trên phần cứng của bạn.
 

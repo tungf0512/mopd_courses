@@ -19,7 +19,7 @@ Bảo mô hình "nháp ra giấy" trước khi trả lời, nó thường giải
 - Hiểu self-consistency và hai kiểu tăng tính toán lúc trả lời.
 - Kể lại con đường từ o1, DeepSeek-R1 tới distillation và s1.
 .pre N5 về cách một LLM sinh từng token; VR1 và chương 2 về RL với phần thưởng kiểm chứng được; M1 về xác suất thử nhiều lần.
-.next C1, U1 tới U19, A1 tới A6.
+.next C1 đo xem RLVR mở rộng năng lực tới đâu; U1 tới U19 về các cải tiến và tranh luận quanh thuật toán; A1 tới A6 về độ khó của đề, chia công cho từng bước và agent.
 [[/]]
 
 Hỏi bạn $17\times24$ và bắt trả lời ngay trong một giây, bạn dễ sai. Cho bạn tờ giấy nháp, bạn viết $17\times20=340$, $17\times4=68$, cộng lại được $408$. Bạn không giỏi lên trong mấy giây ấy, bạn chỉ được dùng thêm bước tính và có chỗ ghi lại. Reasoning model khai thác đúng ý này, bằng cách dùng thêm token hoặc thêm lượt thử. Dài hơn chỉ cho biết đã tốn thêm bao nhiêu công, còn đúng hay sai vẫn phải chấm riêng.
@@ -28,7 +28,7 @@ Hỏi bạn $17\times24$ và bắt trả lời ngay trong một giây, bạn d�
 
 Wei và cộng sự (2022) thử một việc rất đơn giản: đưa vào prompt vài ví dụ có **lời giải từng bước** thay vì chỉ có đáp án. Các mô hình đủ lớn giải toán tốt hơn hẳn. Cùng năm đó, Kojima và cộng sự thấy rằng chỉ cần thêm câu "Let us think step by step" cũng đã có tác dụng. Cách này được gọi là chain-of-thought, viết tắt là CoT.
 
-Vì sao lại hiệu quả? Có hai cách hiểu, và chúng bổ sung cho nhau. Thứ nhất, mỗi token sinh ra là một lần chạy qua toàn bộ mạng, nên **viết dài hơn nghĩa là được tính toán nhiều hơn** trước khi chốt đáp án. Trả lời ngay thì cả bài toán phải giải xong trong vài lần chạy. Thứ hai, các kết quả trung gian được **ghi lại** trong ngữ cảnh. Token sau đọc lại được con số $340$, thay vì phải tính lại hay giữ nó "trong đầu".
+Vì sao lại hiệu quả? Có hai cách hiểu, và chúng bổ sung cho nhau. Thứ nhất, mỗi token sinh ra là một lần chạy qua toàn bộ mạng, nên **viết dài hơn nghĩa là được tính toán nhiều hơn** trước khi chốt đáp án. Trả lời ngay thì cả bài toán phải giải xong trong vài lần chạy. Thứ hai, các kết quả trung gian được **ghi lại** trong ngữ cảnh. Nhờ attention, token sau đọc lại được con số $340$, thay vì phải tính lại hay giữ nó "trong đầu".
 
 [[4 anim]]
 % scene=escape id=anim-n-reason-1
@@ -42,7 +42,11 @@ Vì sao lại hiệu quả? Có hai cách hiểu, và chúng bổ sung cho nhau.
 
 ## N6.2 | Thử nhiều lần rồi bỏ phiếu
 
-Nếu nháp một lần đã có ích, sao không nháp tám lần rồi xem đáp án nào xuất hiện nhiều nhất? Đó là **self-consistency**. Có vẻ lạ khi một mô hình hay sai lại đúng nhờ hỏi đi hỏi lại chính nó, nên ta xem một ví dụ. Giả sử mỗi lần thử, mô hình ra đáp án đúng với xác suất 40%, và 60% còn lại rải đều cho sáu đáp án sai khác nhau, mỗi đáp án 10%. Hỏi một lần thì mô hình sai nhiều hơn đúng. Hỏi thật nhiều lần thì đáp án đúng luôn dẫn đầu về số phiếu, vì các lỗi sai mỗi lần một kiểu.
+Nếu nháp một lần đã có ích, sao không nháp tám lần rồi xem đáp án nào xuất hiện nhiều nhất? Đó là **self-consistency**. Có vẻ lạ khi một mô hình hay sai lại đúng nhờ hỏi đi hỏi lại chính nó, nên ta xem một ví dụ. Giả sử mỗi lần thử, mô hình ra đáp án đúng với xác suất 40%, và 60% còn lại rải đều cho sáu đáp án sai khác nhau, mỗi đáp án 10%. Hỏi một lần thì mô hình sai nhiều hơn đúng. Hỏi thật nhiều lần thì đáp án đúng gần như chắc chắn dẫn đầu về số phiếu, vì các lỗi sai mỗi lần một kiểu.
+
+:::slow Đúng có 40% mà sao bỏ phiếu vẫn thắng?
+Hỏi mười lần và giả sử phiếu chia đúng theo xác suất. Đáp án đúng được 4 phiếu, sáu đáp án sai mỗi cái 1 phiếu. Gộp hết câu sai lại thì chúng thắng, 6 trên 4. Nhưng khi bỏ phiếu không ai gộp chúng lại cả: mỗi đáp án đứng một mình, và 4 hơn 1. Vậy đáp án đúng không cần quá nửa số phiếu, nó chỉ cần đông hơn từng đáp án sai. Khi các câu sai cùng dồn về một chỗ thì lập luận này hỏng.
+:::
 
 [[7 mathdeep]]
 % công thức (giữ nguyên): \hat a=\arg\max_a\sum_{j=1}^{N}\mathbf1[\operatorname{extract}(r_j)=a],\qquad r_j\sim q_{\mathrm{decode}}(\cdot\mid x)
@@ -56,11 +60,15 @@ Nếu nháp một lần đã có ích, sao không nháp tám lần rồi xem đ�
 .origin Wang và cộng sự (2022, đăng ở ICLR 2023) báo cáo accuracy tăng trên các benchmark họ thử. Đó là kết quả đo được trong các thiết lập ấy, chưa phải một bảo đảm cho mọi mô hình.
 [[/]]
 
-Self-consistency là một cách tăng **test-time compute**, tức lượng tính toán lúc trả lời. Nhìn rộng ra thì có hai hướng. Hướng **song song** sinh nhiều lời giải rồi bỏ phiếu, hoặc nhờ một bộ chấm chọn ra bài tốt nhất (best-of-$N$ với ORM hay PRM, bài A4 và B6). Hướng **tuần tự** để mô hình nghĩ dài hơn trong một lời giải duy nhất. Snell và cộng sự (2024) cho thấy ở một số bài toán, chia tính toán khéo theo độ khó của câu hỏi có thể hiệu quả hơn việc chuyển sang một mô hình lớn hơn nhiều lần.
+Self-consistency là một cách tăng **test-time compute**, tức lượng tính toán lúc trả lời. Nhìn rộng ra thì có hai hướng. Hướng **song song** sinh nhiều lời giải rồi bỏ phiếu, hoặc nhờ một bộ chấm chọn ra bài tốt nhất (best-of-$N$, với ORM chấm kết quả cuối hay PRM chấm từng bước, xem RM6 và A4). Hướng **tuần tự** để mô hình nghĩ dài hơn trong một lời giải duy nhất. Snell và cộng sự (2024) cho thấy ở một số bài toán, chia tính toán khéo theo độ khó của câu hỏi có thể hiệu quả hơn việc chuyển sang một mô hình lớn hơn nhiều lần.
+
+:::far Đếm phiếu là cộng qua mọi con đường
+Ta chỉ quan tâm đáp án $a$, còn lời giải $r$ là con đường đi tới nó, một biến ẩn. Xác suất mô hình trả lời $a$ bằng tổng xác suất của mọi lời giải dẫn về $a$, và tỉ lệ phiếu là ước lượng Monte Carlo của tổng ấy. [CL3](lesson:cl-hmm) có đúng cặp việc này: Viterbi tìm một đường mạnh nhất, còn forward cộng mọi đường. Hai việc ấy có thể cho hai đáp án khác nhau, và [SD6](lesson:sd-decisions) dựng một ví dụ như thế.
+:::
 
 ## N6.3 | Dạy mô hình tự biết nháp
 
-Tới giờ ta mới nhắc mô hình nghĩ, bằng prompt hoặc bằng cách hỏi nhiều lần. Bước tiếp theo là huấn luyện để nó tự nghĩ lâu khi cần. Bốn cột mốc sau kể lại con đường ấy:
+Cả prompt lẫn bỏ phiếu đều tác động từ bên ngoài, còn trọng số vẫn đứng yên. Bước tiếp theo là huấn luyện để mô hình tự nghĩ lâu khi cần. Bốn cột mốc sau kể lại con đường ấy:
 
 - **o1 (OpenAI, 2024)** là mô hình đầu tiên được giới thiệu rộng rãi với khả năng nghĩ lâu trước khi trả lời. OpenAI cho thấy kết quả tăng theo cả lượng tính toán lúc huấn luyện RL lẫn lúc trả lời.
 - **DeepSeek-R1 (2025)** công bố cách làm: RL với phần thưởng kiểm chứng được (RLVR) bằng GRPO, trên toán và code (chương 2, C1). Bản R1-Zero chạy RL thẳng từ base model. Nhóm tác giả thấy mô hình bắt đầu tự kiểm tra và quay lui khi chuỗi suy nghĩ dài dần ra; bài U1 có phần phản biện về cách đọc hiện tượng này.
@@ -125,7 +133,7 @@ Có hai bài giúp bạn nói về chuyện này chính xác hơn. [SD6](lesson:
 
 ## N6.6 | Cùng 400 token: nghĩ dài một lần hay thử bốn lần?
 
-Bạn có 400 token cho mỗi câu hỏi. Có thể để mô hình viết một lời giải dài tối đa 400, hoặc bốn lời giải ngắn tối đa 100 rồi bỏ phiếu. Giả sử cách thứ hai cho bốn đáp án A, B, B, C, và C mới là đáp án đúng. Hỏi "trong bốn lần có lần nào đúng không?" thì câu trả lời là có, nên pass@4 của câu này bằng 1. Nhưng bỏ phiếu lại chọn B, và mô hình trả lời sai.
+Bạn có 400 token cho mỗi câu hỏi. Có thể để mô hình viết một lời giải dài tối đa 400, hoặc bốn lời giải ngắn tối đa 100 rồi bỏ phiếu. Giả sử cách thứ hai cho bốn đáp án A, B, B, C, và C mới là đáp án đúng. Hỏi "trong bốn lần có lần nào đúng không?" thì câu trả lời là có, nên pass@4 của câu này bằng 1. Nhưng bỏ phiếu lại chọn B, và mô hình trả lời sai. Bạn đã gặp cảnh này ở [VR6](lesson:vr-evaluation), khi bộ chọn luôn lấy câu cuối và bỏ lỡ lời giải nằm ngay trong tập.
 
 Thử nhiều lần chỉ tăng cơ hội đáp án đúng **xuất hiện**. Có nhặt được nó ra hay không là việc của bộ chọn, và điều đó còn tùy phiếu phân bố ra sao, cách đọc đáp án, cách xử lý hòa phiếu, các lần thử có hay mắc cùng một lỗi không. Nếu bộ chọn cũng là một mô hình, hãy cộng cả chi phí của nó vào.
 

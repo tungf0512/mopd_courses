@@ -19,13 +19,13 @@ Người chấm chỉ nói "câu này hơn câu kia". Làm sao từ đó ra đư
 - Chỉ ra phần nào của điểm số được dữ liệu xác định, phần nào thì không.
 - Tính xem nhãn bị lật ngẫu nhiên làm tỉ lệ quan sát thay đổi thế nào, và khi nào mô hình nhiễu ấy không áp dụng được.
 - Đánh giá độ tin cậy của xác suất, rồi kiểm tra lại khi điểm được dùng để chọn câu trả lời.
-.pre HF1 về dữ liệu; F2 và B7 về likelihood và đạo hàm. RM1 và RM2 đi sâu ngay sau bài này.
-.next HF3 và HF4 đưa reward vào mục tiêu và bước cập nhật; RM3 và RM4 đi sâu vào độ tin cậy và áp lực tối ưu; HF7 về đánh giá.
+.pre HF1 về một nhãn so sánh thật sự nói gì; F2 về likelihood; B7 về quy tắc chuỗi khi lấy đạo hàm.
+.next RM1 mở máy chấm ra xem điểm được đọc ở đâu, RM2 thêm hòa và bảng xếp hạng; HF3 và HF4 đưa reward vào mục tiêu và bước cập nhật; RM3 và RM4 đi sâu vào độ tin cậy và áp lực tối ưu; HF7 về đánh giá.
 [[/]]
 
 ## HF2.1 | Từ "ai thắng" tới "mỗi người mấy điểm"
 
-Cờ vua giải bài toán này từ lâu. Không ai đo được sức cờ trực tiếp, chỉ có kết quả các ván, vậy mà mỗi kỳ thủ vẫn có một hệ số. Cách nghĩ là: chênh lệch hệ số càng lớn thì người mạnh thắng càng thường xuyên. Reward model làm y như thế với các câu trả lời.
+Cờ vua giải bài toán này từ lâu. Không ai đo được sức cờ trực tiếp, chỉ có kết quả các ván, vậy mà mỗi kỳ thủ vẫn có một hệ số. Chênh lệch hệ số càng lớn thì người mạnh thắng càng thường xuyên. Reward model làm y như thế với các câu trả lời.
 
 Nó nhận prompt $x$ và câu trả lời $y$, trả về một số $r_\phi(x,y)$, trong đó $\phi$ là tham số của mạng. Mô hình **Bradley–Terry** nói rằng xác suất $A$ được thích hơn $B$ chỉ phụ thuộc vào chênh lệch điểm $d$, qua hàm sigmoid:
 
@@ -50,44 +50,52 @@ Xác suất này nói về **lựa chọn của người chấm** trong một c�
 
 ## HF2.2 | Gradient đẩy hai điểm về hai phía
 
-Viết cross-entropy theo $d$ rồi rút gọn, ta được một dạng rất tiện:
+Muốn biết mỗi phiếu sửa điểm ra sao, ta viết loss theo $d$ rồi lấy đạo hàm. Khi $B$ thắng, loss là $-\log(1-\sigma(d))$, chính là $\operatorname{softplus}(d)=\log(1+e^d)$. Khi $A$ thắng, loss là $-\log\sigma(d)$, bằng $\operatorname{softplus}(d)-d$. Hai trường hợp chỉ khác nhau ở số hạng $d$, nên gộp lại được:
 
 [[8 formula]]
 % công thức (giữ nguyên): \ell(d,z)=-z\log\sigma(d)-(1-z)\log(1-\sigma(d))=\operatorname{softplus}(d)-zd
 .cap Khi $A$ thắng ($z=1$), loss nhỏ dần nếu $d$ tăng. Khi $B$ thắng thì ngược lại.
 [[/]]
 
-Đạo hàm theo $d$ gọn bất ngờ: $\sigma(d)-z$, tức xác suất dự đoán trừ kết quả thật. Đặt $p=\sigma(d)$. Vì $d=r_A-r_B$, đạo hàm theo $r_A$ là $p-z$ và theo $r_B$ là $z-p$. Thử với hai câu đang ngang điểm, $d=0$, và $A$ thắng: $p=0{,}5$, $z=1$, nên hai đạo hàm là $-0{,}5$ và $+0{,}5$. Gradient descent đi ngược dấu đạo hàm, vậy $r_A$ tăng và $r_B$ giảm. Trong mạng thật, mọi câu dùng chung tham số nên sửa cặp này có thể làm xê dịch cặp khác; không phải sau mỗi bước cặp nào cũng được xếp đúng.
+Đạo hàm của softplus là sigmoid, nên đạo hàm theo $d$ là $\sigma(d)-z$: xác suất dự đoán trừ kết quả thật, đúng dạng "dự đoán trừ nhãn" ở IT3.3. Đặt $p=\sigma(d)$. Vì $d=r_A-r_B$, đạo hàm theo $r_A$ là $p-z$ và theo $r_B$ là $z-p$. Thử với hai câu đang ngang điểm, $d=0$, và $A$ thắng: $p=0{,}5$, $z=1$, nên hai đạo hàm là $-0{,}5$ và $+0{,}5$.
+
+Gradient descent đi ngược dấu đạo hàm, vậy $r_A$ tăng và $r_B$ giảm. Hệ số Elo của cờ vua cũng cập nhật như thế: người thắng được cộng một lượng tỉ lệ với $z-p$, thắng bất ngờ thì cộng nhiều. Trong mạng thật, mọi câu dùng chung tham số nên sửa cặp này có thể làm xê dịch cặp khác.
 
 Có hai chi tiết khi viết mã. Tính $\exp(d)$ trực tiếp sẽ tràn số khi $d$ lớn, nên hãy dùng $\max(d,0)+\log(1+e^{-|d|})$ hoặc hàm có sẵn của thư viện. Và nếu một batch chứa cả $K(K-1)/2$ cặp từ cùng một bảng xếp hạng, cách lấy trung bình sẽ quyết định prompt nào nặng hơn, như [HF1](lesson:hf-data) đã tính.
 
-Còn khi gộp nhiều cặp, hãy cộng **log** xác suất. Likelihood của cả bộ dữ liệu là tích các xác suất, và log biến tích thành tổng. Cộng thẳng các xác suất lại là một mục tiêu khác.
+Khi gộp nhiều cặp, hãy cộng **log** xác suất, vì likelihood của cả bộ dữ liệu là tích các xác suất. Cộng thẳng các xác suất lại là một mục tiêu khác.
 
 ## HF2.3 | Tám thắng, hai thua: mô hình nên tự tin tới đâu?
 
-Cùng một cặp được chấm mười lần, $A$ thắng tám, thua hai. Nếu dùng một xác suất chung $p$, loss trung bình là
+Một phiếu cho $A$ đẩy $d$ lên, một phiếu cho $B$ kéo $d$ xuống. Khi có cả hai loại phiếu, $d$ dừng ở đâu? Cùng một cặp được chấm mười lần, $A$ thắng tám, thua hai. Nếu dùng một xác suất chung $p$, loss trung bình là
 
 $$-0{,}8\log p-0{,}2\log(1-p)$$
 
-Cho đạo hàm bằng 0, ta được $p=0{,}8$, đúng bằng tỉ lệ quan sát. Chênh lệch điểm tương ứng là $\log(0{,}8/0{,}2)=\log4\approx1{,}3863$. Con số này nói về nhãn: người chấm chọn $A$ tám trên mười lần. Nó không nói $A$ đúng 80%, và với mười lần chấm thì bản thân tỉ lệ ấy cũng còn dao động.
+Cho đạo hàm bằng 0: $\frac{0{,}8}{p}=\frac{0{,}2}{1-p}$, nên $p=0{,}8$, đúng bằng tỉ lệ quan sát như với đồng xu ở F2.5. Đi ngược sigmoid, $d=\log\frac{p}{1-p}$, chênh lệch điểm là $\log(0{,}8/0{,}2)=\log4\approx1{,}3863$. Con số này nói về nhãn: người chấm chọn $A$ tám trên mười lần. Nó không nói $A$ đúng 80%, và với mười lần chấm thì bản thân tỉ lệ ấy cũng còn dao động.
 
-Giờ so hai mô hình, một nói $p=0{,}8$, một nói $p=0{,}99$. Cả hai đều đoán $A$ thắng, nên độ chính xác cùng là 80%. Nhưng ở hai lần $B$ thắng, mô hình quá tự tin trả giá đắt. NLL của chúng là $0{,}5004$ và $0{,}9291$, điểm Brier là $0{,}16$ và $0{,}1961$; cả hai thước đo đều càng thấp càng tốt. Nếu chỉ báo cáo độ chính xác, bạn sẽ không bao giờ thấy sự khác biệt này.
+:::slow Sao không đẩy $d$ thật lớn cho chắc?
+Coi mười phiếu như một trận kéo co. Theo HF2.2, phiếu cho $A$ kéo lên với lực $1-p$, phiếu cho $B$ kéo xuống với lực $p$.
+
+Tại $p=0{,}5$: lên $8\times0{,}5=4$, xuống $2\times0{,}5=1$, nên $d$ tăng. Tại $p=0{,}99$: lên $0{,}08$, xuống $1{,}98$, nên $d$ giảm. Tại $p=0{,}8$: hai bên cùng $1{,}6$, dây đứng yên.
+:::
+
+Giờ so hai mô hình, một nói $p=0{,}8$, một nói $p=0{,}99$. Cả hai đều đoán $A$ thắng, nên độ chính xác cùng là 80%. Nhưng ở hai lần $B$ thắng, mô hình quá tự tin trả giá đắt. NLL của chúng là $0{,}5004$ và $0{,}9291$. Điểm Brier, tức trung bình của $(p-z)^2$, là $0{,}16$ và $0{,}1961$. Cả hai thước đo đều càng thấp càng tốt. Nếu chỉ báo cáo độ chính xác, bạn sẽ không thấy sự khác biệt này.
 
 ## HF2.4 | Dữ liệu biết khoảng cách, không biết điểm gốc
 
-Cộng 10 điểm cho mọi câu trả lời của cùng một prompt thì chuyện gì xảy ra? Không gì cả, vì $d$ là hiệu nên số cộng thêm tự triệt tiêu. Các cặp so sánh vì thế không xác định được điểm gốc của từng prompt. Hệ quả thực tế: điểm 2 ở prompt này không so được với điểm 1 ở prompt khác. Ngay trong một prompt, hai nhóm câu chưa từng được so với nhau cũng có thể lệch gốc tùy ý, và HF2.9 sẽ dựng ví dụ. Mạng dùng chung tham số sẽ đưa ra một phỏng đoán cho chỗ trống ấy, nhưng đó là phỏng đoán, không phải nhãn.
+Mười phiếu vừa rồi cho ta $d$, tức khoảng cách. Chúng không cho $r_A$ hay $r_B$ riêng lẻ: như B6.6 đã thấy, cộng 10 điểm cho mọi câu trả lời của cùng một prompt thì $d$ vẫn y nguyên. Các cặp so sánh vì thế không xác định được điểm gốc của từng prompt. Hệ quả thực tế: điểm 2 ở prompt này không so được với điểm 1 ở prompt khác. Ngay trong một prompt, hai nhóm câu chưa từng được so với nhau cũng có thể lệch gốc tùy ý, và HF2.9 sẽ dựng ví dụ. Mạng dùng chung tham số vẫn điền một con số vào chỗ trống ấy, nhưng đó chỉ là phỏng đoán.
 
-Nhân thì khác cộng. Nhân mọi điểm với $a>0$ giữ nguyên thứ tự, nhưng $d$ lớn lên nên xác suất đổi: chênh 1 điểm cho khoảng $0{,}73$, chênh 2 điểm cho khoảng $0{,}88$. Khi điểm đi vào mục tiêu có số hạng KL, đổi thang điểm còn đổi cả mức cân bằng với hệ số $\beta$. [HF3](lesson:hf-objective) cho thấy phải nhân cả hai cùng một số thì nghiệm mới giữ nguyên. Vậy khi bạn chuẩn hóa reward, hãy ghi lại: đó là một quyết định của thuật toán, không phải chuyện trình bày.
+Nhân thì khác cộng. Nhân mọi điểm với $a>0$ giữ nguyên thứ tự, nhưng $d$ lớn lên nên xác suất đổi: chênh 1 điểm cho khoảng $0{,}73$, chênh 2 điểm cho khoảng $0{,}88$. Khi điểm đi vào mục tiêu có số hạng KL, đổi thang điểm còn đổi cả mức cân bằng với hệ số $\beta$. [HF3](lesson:hf-objective) cho thấy phải nhân cả hai cùng một số thì nghiệm mới giữ nguyên. Vậy khi bạn chuẩn hóa reward, hãy ghi lại, vì bạn vừa đổi thuật toán.
 
 ## HF2.5 | Nhãn không rõ thắng thua, và nhãn quá rõ
 
-Nhãn $z$ có thể là một số giữa 0 và 1, ví dụ tỉ lệ người chọn $A$. Tiện lợi, nhưng $z=0{,}5$ che mất một điều: mọi người đều thấy ngang nhau, hay hai nhóm thích ngược nhau chia đều? Nếu nhãn hòa có ý nghĩa riêng, có thể bạn cần mô hình có hẳn một trạng thái hòa. Còn khi người chấm bỏ qua vì thiếu thông tin thì đừng tự đổi thành hòa.
+Tám thắng hai thua là trường hợp dễ chịu. Hai đầu còn lại khó hơn. Nhãn $z$ có thể là một số giữa 0 và 1, ví dụ tỉ lệ người chọn $A$. Tiện lợi, nhưng $z=0{,}5$ che mất câu hỏi ở HF1.11: mọi người đều thấy ngang nhau, hay hai nhóm thích ngược nhau chia đều? Nếu nhãn hòa có ý nghĩa riêng, có thể bạn cần mô hình có hẳn một trạng thái hòa. Còn khi người chấm bỏ qua vì thiếu thông tin thì đừng tự đổi thành hòa.
 
-Ở đầu kia, nếu mọi nhãn của một cặp đều cùng một phía, loss còn giảm mãi khi khoảng cách tăng, và mô hình không được kìm lại sẽ ngày càng tự tin. Nó cũng có thể tự tin nhờ một lối tắt như độ dài. Dừng sớm, regularization, dữ liệu đa dạng và kiểm tra riêng đều giúp, không cách nào chữa hết. Người ta cũng hay chỉnh một **nhiệt độ** trên tập validation để xác suất bớt quá đà. Khi làm vậy, hãy giữ một tập khác cho báo cáo cuối, và nhớ rằng nhiệt độ chỉ chỉnh độ tự tin, không sửa cặp bị xếp ngược.
+Ở đầu kia, nếu mọi nhãn của một cặp đều cùng một phía, loss còn giảm mãi khi khoảng cách tăng, và mô hình không được kìm lại sẽ ngày càng tự tin. Nó cũng có thể tự tin nhờ một lối tắt như độ dài. Dừng sớm, regularization, dữ liệu đa dạng và kiểm tra riêng đều giúp, không cách nào chữa hết. Người ta cũng hay chỉnh một **nhiệt độ** trên tập validation để xác suất bớt quá đà. Khi làm vậy, hãy giữ một tập khác cho báo cáo cuối.
 
 ## HF2.6 | Con số được đọc ra từ đâu, và chấm nó thế nào?
 
-Một thiết kế hay dùng là lấy Transformer rồi gắn thêm một đầu ra một số, đọc tại một token quy định trước như EOS hoặc token hợp lệ cuối cùng. Chính chỗ này sinh ra nhiều lỗi âm thầm. Vị trí đọc, cách xử lý EOS, bộ tách token, khuôn hội thoại, cách cắt ngắn và đệm phải giống nhau khi huấn luyện và khi chấm. Một phép thử nhanh: đệm thêm vài token vào cùng một câu. Nếu điểm thay đổi, hãy xem lại mặt nạ và chỉ số. Thân mạng có thể lấy từ mô hình ngôn ngữ, nhưng việc nó học bây giờ là một việc khác.
+Một thiết kế hay dùng là lấy Transformer rồi gắn thêm một đầu ra một số, đọc tại một token quy định trước như EOS hoặc token hợp lệ cuối cùng. Chính chỗ này sinh ra nhiều lỗi âm thầm, và RM1 sẽ mở riêng nó ra. Vị trí đọc, cách xử lý EOS, bộ tách token, khuôn hội thoại, cách cắt ngắn và đệm phải giống nhau khi huấn luyện và khi chấm. Một phép thử nhanh: đệm thêm vài token vào cùng một câu. Nếu điểm thay đổi, hãy xem lại mặt nạ và chỉ số. Thân mạng có thể lấy từ mô hình ngôn ngữ, nhưng việc nó học bây giờ là một việc khác.
 
 Để đánh giá, chia tập theo prompt hoặc họ đề. Nếu câu hỏi của bạn là "mô hình có đoán được ý người chấm mới không", hãy giữ riêng cả một số người chấm. Đo độ chính xác trên cặp, NLL, Brier hoặc độ hiệu chỉnh, và xem riêng theo nhiệm vụ, độ dài, nguồn câu trả lời. [RewardBench](https://arxiv.org/html/2403.13787v2) là một ví dụ về bộ đánh giá trên nhiều nhóm nhiệm vụ. Điểm benchmark cao chưa hứa hẹn policy sẽ tốt lên khi chạy theo reward model đó, nên phần đánh giá đầu cuối ở [HF7](lesson:hf-evaluation) vẫn cần.
 
@@ -119,19 +127,23 @@ Hướng thứ hai đi sâu vào chính reward model, theo thứ tự:
 
 ## HF2.8 | Đoán đúng khi được hỏi, và đoán đúng khi bị săn lỗi
 
-Reward model của bạn đúng 95% trên các cặp kiểm tra. Rồi bạn sinh hàng trăm câu, chọn câu điểm cao nhất, hoặc để policy tối ưu theo điểm. Con số 95% còn đúng không? Chưa chắc, vì câu hỏi đã đổi. Trước đó mô hình chấm các cặp ngẫu nhiên. Bây giờ ta chủ động đi tìm câu có điểm cao bất thường, và câu bị chấm nhầm thành cao chính là loại dễ được tìm thấy nhất. Một lỗi hiếm trong tập kiểm tra có thể trở nên thường xuyên sau khi chọn. Con số 95% cũng không cho biết lỗi nằm ở đâu và lệch bao nhiêu điểm. [RM4](lesson:rm-overoptimization) phân tích kỹ hiện tượng này.
+Reward model của bạn đúng 95% trên các cặp kiểm tra. Rồi bạn sinh hàng trăm câu, chọn câu điểm cao nhất, hoặc để policy tối ưu theo điểm. Con số 95% chưa chắc còn đúng, vì câu hỏi đã đổi. Trước đó mô hình chấm các cặp ngẫu nhiên. Bây giờ ta chủ động đi tìm câu có điểm cao bất thường, và câu bị chấm nhầm thành cao chính là loại dễ được tìm thấy nhất. Một lỗi hiếm trong tập kiểm tra có thể trở nên thường xuyên sau khi chọn. Con số 95% cũng không cho biết lỗi nằm ở đâu và lệch bao nhiêu điểm. [RM4](lesson:rm-overoptimization) phân tích kỹ hiện tượng này.
 
-Khi thấy điểm bất thường, hãy tìm đúng bệnh. Mô hình được nhìn những gì: có cả prompt, phần mở đầu câu trả lời, EOS, kết quả công cụ không? Lúc tối ưu có dùng đúng bộ tách token và cách cắt ngắn như lúc huấn luyện không? Hai chuỗi trông giống nhau trên màn hình có thể thành hai dãy token khác nhau. Lối tắt theo độ dài, lỗi đệm và rubric viết sai là ba bệnh khác nhau, và chỉnh nhiệt độ không chữa được bệnh nào trong ba.
+Khi thấy điểm bất thường, hãy tìm đúng bệnh. Mô hình được nhìn những gì: có cả prompt, phần mở đầu câu trả lời, EOS, kết quả công cụ không? Lúc tối ưu có dùng đúng bộ tách token và cách cắt ngắn như lúc huấn luyện không? Hai chuỗi trông giống nhau trên màn hình có thể thành hai dãy token khác nhau. Lối tắt theo độ dài, lỗi đệm và rubric viết sai là ba bệnh khác nhau, cần ba cách chữa.
 
 ## HF2.9 | Hai hòn đảo không có cầu nối
 
 Có bốn câu cho cùng một prompt. Người chấm nói $A$ hơn $B$ và $C$ hơn $D$. Vậy $A$ hơn $C$ không? Dữ liệu im lặng. Cộng $c_1$ vào điểm của $A$ và $B$, cộng $c_2$ vào điểm của $C$ và $D$, hai khoảng cách đã thấy vẫn y nguyên. Vì $c_1$ và $c_2$ tùy ý, bạn có thể làm $C$ đứng trên hay dưới $A$ bao nhiêu cũng được mà loss không đổi. Hai nhóm này giống hai hòn đảo chưa có cầu. Mạng nơ-ron vẫn trả một con số cho cặp $A$ và $C$, nhưng nó đến từ cách mạng tổng quát hóa. [DP4](lesson:dpo-coverage) gặp đúng vấn đề này khi học thẳng ra policy.
 
-Ngay trong một cặp cũng có chuyện chưa xác định. Nếu chỉ thấy $A$ thắng, loss $-\log\sigma(d)$ giảm mãi khi $d$ tăng và không có giá trị hữu hạn nào của $d$ là tốt nhất. Khi cả hai phía đều có phiếu, như 8 và 2 ở trên, nghiệm mới hữu hạn và phụ thuộc tỉ lệ phiếu. Regularization hoặc dừng sớm cũng cho ra một con số hữu hạn. Hãy nhớ con số ấy một phần đến từ cách bạn huấn luyện, đừng đọc nó như giá trị thật mà dữ liệu đã tiết lộ.
+Ngay trong một cặp cũng có chuyện chưa xác định. Nếu chỉ thấy $A$ thắng, không phiếu nào kéo ngược lại: loss $-\log\sigma(d)$ giảm mãi khi $d$ tăng và không có giá trị hữu hạn nào của $d$ là tốt nhất. Khi cả hai phía đều có phiếu, như 8 và 2 ở trên, nghiệm mới hữu hạn và phụ thuộc tỉ lệ phiếu. Regularization hoặc dừng sớm cũng cho ra một con số hữu hạn, nhưng nó đến từ cách bạn huấn luyện.
+
+:::far Đếm đảo bằng đại số tuyến tính
+Bốn điểm số là bốn ẩn. Dữ liệu chỉ cho hai hiệu $r_A-r_B$ và $r_C-r_D$, nên ma trận biến điểm thành hiệu có hạng 2. LA1 nói phần còn lại rơi vào hạt nhân: $4-2=2$ chiều, đúng bằng số đảo, mỗi đảo một hằng số tự do. Thêm một cặp $B$ với $C$ thì hạng lên 3 và chỉ còn một đảo. Với 100 câu cho một prompt, bạn cần ít nhất bao nhiêu cặp để nối hết?
+:::
 
 ## HF2.10 | Nhãn bị lật và giới hạn của chữ "nhiễu"
 
-Giả sử sở thích thật là $A$ thắng với xác suất $p$, nhưng mỗi nhãn bị bấm nhầm độc lập với xác suất $\varepsilon$, hai chiều như nhau. Ta thấy "$A$ thắng" trong hai trường hợp: $A$ thắng thật và không bị lật, hoặc $B$ thắng thật và bị lật. Cộng lại:
+Tới giờ ta vẫn tin mỗi nhãn được bấm đúng ý. Giả sử sở thích thật là $A$ thắng với xác suất $p$, nhưng mỗi nhãn bị bấm nhầm độc lập với xác suất $\varepsilon$, hai chiều như nhau. Ta thấy "$A$ thắng" trong hai trường hợp: $A$ thắng thật và không bị lật, hoặc $B$ thắng thật và bị lật. Cộng lại:
 
 $$p_{\text{quan sát}}=(1-\varepsilon)p+\varepsilon(1-p)=\varepsilon+(1-2\varepsilon)p$$
 
@@ -143,7 +155,7 @@ Công thức đẹp này chỉ đúng với kiểu nhiễu đã giả định. H
 
 Một reward model được gọi là hiệu chỉnh tốt (calibrated) khi trong những lần nó nói $0{,}8$, câu được dự đoán thắng khoảng 80% số lần. Định nghĩa này gắn với một sự kiện (người chấm chọn $A$) và một tập câu hỏi. Đổi một trong hai, ví dụ chuyển sang những câu đã qua best-of-N hoặc do policy đã tối ưu sinh ra, thì phải kiểm lại. Còn "mô hình an toàn 80%" hay "câu này đúng 80%" là những phát biểu nó chưa từng học.
 
-Chỉnh nhiệt độ là chia mọi khoảng cách cho cùng một số dương. Dấu của khoảng cách không đổi nên cặp xếp sai vẫn sai, chỉ có độ tự tin thay đổi. Câu điểm cao nhất cũng vẫn là câu ấy. Vậy có phải thang điểm không quan trọng? Với best-of-N thì đúng, còn khi tối ưu policy với $\beta$ cố định thì không: thang điểm lớn hơn sẽ kéo policy mạnh hơn.
+Chỉnh nhiệt độ là chia mọi khoảng cách cho cùng một số dương. Dấu của khoảng cách không đổi nên cặp xếp sai vẫn sai, chỉ có độ tự tin thay đổi. Câu điểm cao nhất cũng vẫn là câu ấy. Vì thế thang điểm không ảnh hưởng gì tới best-of-N. Nhưng khi tối ưu policy với $\beta$ cố định, thang lớn hơn sẽ kéo policy mạnh hơn.
 
 Khi so nhiều reward model với nhau, hãy đưa chúng về cùng một gốc và cùng một câu hỏi trước. Lấy trung bình các điểm thô từ những thang khác nhau không cho ra độ chắc chắn. Cũng cần tách hai điều: các mô hình bất đồng vì thiếu dữ liệu, hay vì con người thật sự bất đồng. [RM3](lesson:rm-uncertainty) sẽ đo từng thứ.
 

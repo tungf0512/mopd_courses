@@ -18,28 +18,36 @@ Loss nằm ngang đã lâu. Bạn hạ learning rate, và nó tụt thêm một 
 - Suy ra mức nhiễu nền mà SGD không xuống thấp hơn được, trên một parabol.
 - Tính đánh đổi giữa số bước và số mẫu quanh gradient noise scale.
 - Lập trình tự điều tra khi loss nhảy vọt.
-.pre OP1–OP3 và F4 về optimizer.
-.next MT3 về huấn luyện tiếp từ checkpoint, S5 về scaling laws.
+.pre F4 về SGD và nhiễu của batch, OP1 về bước đi trên parabol, OP3 về đồng hồ của lịch learning rate.
+.next MT3 về huấn luyện tiếp từ checkpoint, S5 về cách chia ngân sách giữa mô hình và dữ liệu.
 [[/]]
 
 ## LM3.1 | Vì sao không giữ một learning rate từ đầu đến cuối?
 
-Lúc mới huấn luyện, mô hình ở rất xa vùng tốt, và bạn muốn đi những bước dài. Về cuối, chính những bước dài ấy lại gây phiền: gradient của mỗi batch có nhiễu, nên tham số cứ nhảy qua nhảy lại quanh đáy mà không đậu xuống được. Ta sẽ thấy rõ cả hai điều trên một bài toán chỉ có một tham số.
+Lúc mới huấn luyện, mô hình ở rất xa vùng tốt, và bạn muốn đi những bước dài. Về cuối, chính những bước dài ấy lại gây phiền: gradient của mỗi batch có nhiễu, nên tham số cứ nhảy qua nhảy lại quanh đáy mà không đậu xuống được. [OP1](lesson:opt-dynamics) đã phân tích bước đi trên một parabol, nhưng với gradient chính xác. Giờ ta giữ nguyên parabol ấy, một tham số, và chỉ thêm nhiễu.
 
 Lấy loss hình parabol $L(\theta)=\tfrac12c\theta^2$, trong đó $c$ là độ cong. Gradient thật là $c\theta$, nhưng ta chỉ đo được $c\theta+\xi$, với $\xi$ là nhiễu có trung bình 0 và phương sai $s^2$. Một bước SGD với learning rate $\eta$ cho
 
 $$\theta'=(1-\eta c)\,\theta-\eta\,\xi$$
 
-Phần đầu kéo $\theta$ về đáy. Phần sau bơm thêm nhiễu mới. Khi hai lực cân bằng, phương sai $V$ không đổi nữa, tức $V=(1-\eta c)^2V+\eta^2s^2$. Giải phương trình này theo $V$, với $0<\eta c<2$, ta được mức nhiễu nền:
+Phần đầu kéo $\theta$ về đáy, đúng hệ số co bạn đã gặp ở OP1. Phần sau bơm thêm nhiễu mới. Gọi $V$ là phương sai của $\theta$ qua rất nhiều lần chạy. Nhân một biến với hệ số nào thì phương sai của nó nhân với bình phương hệ số ấy, nên sau một bước, $V$ cũ còn lại $(1-\eta c)^2V$, và nhiễu mới góp thêm $\eta^2s^2$. Khi phần mất đi vừa bằng phần thêm vào, $V$ không đổi nữa:
+
+$$V=(1-\eta c)^2V+\eta^2s^2$$
+
+Chuyển $V$ sang một vế, để ý rằng $1-(1-\eta c)^2=\eta c\,(2-\eta c)$, rồi rút gọn một $\eta$. Với $0<\eta c<2$, ta được mức nhiễu nền:
 
 [[4 formula]]
 % công thức (giữ nguyên): \operatorname{Var}(\theta_\infty)=\frac{\eta s^2}{c(2-\eta c)}
 .cap Chạy lâu tới đâu, tham số vẫn rung quanh đáy với phương sai này. Learning rate càng nhỏ, độ rung càng nhỏ.
 [[/]]
 
-Thay $c=1$, $s^2=1$. Với $\eta=0{,}1$ mức nền là $0{,}0526$, với $\eta=0{,}01$ chỉ còn $0{,}0050$, êm hơn khoảng 10 lần. Vậy cứ dùng $\eta$ nhỏ từ đầu? Hãy tính cái giá. Mỗi bước, khoảng cách tới đáy co lại theo hệ số $1-\eta$. Để quên 99% khoảng cách ban đầu, $\eta=0{,}1$ cần 44 bước, còn $\eta=0{,}01$ cần tới 459 bước.
+:::slow Vì sao độ rung không về 0, cũng không tăng mãi?
+Lấy $c=1$, $\eta=0{,}5$, nhiễu có phương sai 1. Mỗi bước giữ lại $0{,}5^2=1/4$ phương sai cũ, rồi cộng thêm $0{,}5^2=1/4$ từ nhiễu mới. Xuất phát từ $V=0$, ta được $1/4$, rồi $1/16+1/4=5/16$, rồi $21/64$: tăng ngày càng chậm. Nó dừng ở $1/3$, vì một phần tư của $1/3$ cộng $1/4$ lại đúng bằng $1/3$.
+:::
 
-**Lịch giảm dần lấy được cả hai**: đi nhanh khi còn xa, rồi thu nhỏ bước khi nhiễu bắt đầu lấn át. Đó cũng là lời giải cho câu hỏi đầu bài. Loss nằm ngang vì tham số đang rung ở mức nền; hạ $\eta$ thì mức nền hạ theo. Mô hình thật phức tạp hơn một parabol rất nhiều, nhưng cú tụt loss ngay sau khi giảm learning rate thường được hiểu qua cơ chế này.
+Thay $c=1$, $s^2=1$. Với $\eta=0{,}1$ mức nền là $0{,}0526$, với $\eta=0{,}01$ chỉ còn $0{,}0050$, êm hơn khoảng 10 lần. Dùng $\eta$ nhỏ ngay từ đầu thì phải trả bằng thời gian. Mỗi bước, khoảng cách tới đáy co lại theo hệ số $1-\eta$. Để quên 99% khoảng cách ban đầu, $\eta=0{,}1$ cần 44 bước, còn $\eta=0{,}01$ cần tới 459 bước.
+
+**Lịch giảm dần lấy được cả hai**: đi nhanh khi còn xa, rồi thu nhỏ bước khi nhiễu bắt đầu lấn át. Đó cũng là lời giải cho câu hỏi đầu bài. Loss trên parabol là $\tfrac12c\theta^2$, nên khi $\theta$ rung quanh đáy với phương sai $V$, loss trung bình dừng ở $\tfrac12cV$ thay vì về 0. Đường loss nằm ngang chính là mức ấy; hạ $\eta$ thì $V$ hạ, loss tụt theo. Mô hình thật phức tạp hơn parabol nhiều, nhưng cú tụt loss ngay sau khi giảm learning rate thường được hiểu qua cơ chế này.
 
 [[6 anim]]
 % scene=lrsched id=anim-lm-training-dynamics-1
@@ -63,31 +71,39 @@ Lịch cosine có một điều kiện hay bị quên: phải biết trước t�
 
 ## LM3.3 | Tăng batch tới đâu thì hết lợi?
 
-Còn một cách khác để giảm nhiễu: lấy trung bình trên nhiều mẫu hơn. Batch lớn gấp $k$ lần thì phương sai nhiễu nhỏ đi $k$ lần. Nhìn lại công thức mức nền, nếu đồng thời tăng $\eta$ lên $k$ lần, tử số gần như không đổi. Ta giữ nguyên độ rung mà đi được bước dài gấp $k$. Đó là gốc của quy tắc *linear scaling*. Quy tắc này hỏng khi $\eta c$ tiến gần 2: lúc đó bước đi bị giới hạn bởi độ cong, và thêm mẫu không giúp gì.
+Hạ learning rate là một cách giảm độ rung. Còn một cách khác: lấy trung bình trên nhiều mẫu hơn. Batch lớn gấp $k$ lần thì phương sai nhiễu $s^2$ nhỏ đi $k$ lần. Nhìn lại công thức mức nền, nếu đồng thời tăng $\eta$ lên $k$ lần, tử số $\eta s^2$ giữ nguyên, còn mẫu số hầu như không đổi khi $\eta c$ còn nhỏ. Ta giữ nguyên độ rung mà đi được bước dài gấp $k$. Đó là gốc của quy tắc *linear scaling*: batch gấp mấy thì learning rate gấp mấy.
 
-Vậy điểm chuyển nằm ở đâu? Ý tưởng là so nhiễu với tín hiệu. Gọi $G$ là gradient trung bình và $\Sigma$ là hiệp phương sai của gradient tính trên từng mẫu. McCandlish và cộng sự gọi tỉ số sau là gradient noise scale:
+[F4](lesson:g1-optim) dặn rằng quy tắc này không suy ra được từ riêng chuyện nhiễu giảm $k$ lần. Phần còn thiếu là giả định loss hình parabol và mục tiêu giữ nguyên độ rung. Nó cũng hỏng khi $\eta c$ tiến gần 2, vì lúc đó bước đi bị giới hạn bởi độ cong, và thêm mẫu không giúp gì.
+
+Muốn biết điểm chuyển nằm ở đâu, ta so nhiễu với tín hiệu. Gọi $G$ là gradient trung bình và $\Sigma$ là hiệp phương sai của gradient tính trên từng mẫu. Vết $\operatorname{tr}(\Sigma)$ cộng phương sai của mọi tọa độ lại thành một con số. McCandlish và cộng sự gọi tỉ số sau là gradient noise scale:
 
 [[14 formula]]
 % công thức (giữ nguyên): B_{\rm noise}=\frac{\operatorname{tr}(\Sigma)}{\lVert G\rVert^2}
 .cap Tử số đo độ ồn của từng mẫu, mẫu số đo độ mạnh của tín hiệu chung. Càng ồn thì càng cần batch lớn.
 [[/]]
 
-Ví dụ $\operatorname{tr}(\Sigma)=400$ và $\lVert G\rVert^2=0{,}04$ thì $B_{\text{noise}}=10\,000$. Trong mô hình đơn giản của họ, số bước cần tỉ lệ với $1+B_{\text{noise}}/B$, còn tổng số mẫu cần tỉ lệ với $B+B_{\text{noise}}$. Chọn $B$ đúng bằng $B_{\text{noise}}$ thì bạn tốn gấp đôi số bước tối thiểu và gấp đôi số mẫu tối thiểu, một điểm giữa khá hợp lý. Batch nhỏ hơn nhiều thì tiết kiệm mẫu mà chậm. Batch lớn hơn nhiều thì tốn mẫu mà số bước hầu như không giảm nữa.
+Ví dụ $\operatorname{tr}(\Sigma)=400$ và $\lVert G\rVert^2=0{,}04$ thì $B_{\text{noise}}=400/0{,}04=10\,000$. Trong mô hình đơn giản của họ, số bước cần tỉ lệ với $1+B_{\text{noise}}/B$. Mỗi bước đọc $B$ mẫu, nên nhân thêm $B$ thì được tổng số mẫu, tỉ lệ với $B+B_{\text{noise}}$.
+
+Chọn $B$ đúng bằng $B_{\text{noise}}$ thì số bước tỉ lệ với $1+1=2$, gấp đôi mức tối thiểu là 1 khi batch lớn vô hạn. Số mẫu tỉ lệ với $2B_{\text{noise}}$, cũng gấp đôi mức tối thiểu khi batch rất nhỏ. Đó là một điểm giữa khá hợp lý. Batch nhỏ hơn nhiều thì tiết kiệm mẫu mà chậm. Batch lớn hơn nhiều thì tốn mẫu mà số bước hầu như không giảm nữa.
 
 Đừng đo một lần rồi dùng mãi. Khi loss giảm, $\lVert G\rVert$ thường nhỏ dần, nên cỡ batch có ích thường lớn dần. Cũng hãy thống nhất "một mẫu" là một token hay một chuỗi. Các token trong cùng tài liệu liên quan với nhau, nên kéo dài chuỗi không giảm nhiễu nhiều bằng thêm chuỗi mới.
 
+:::far Noise scale là một cỡ mẫu
+Nhiễu của gradient trung bình trên $B$ mẫu có tổng phương sai $\operatorname{tr}(\Sigma)/B$. Đặt nó bằng $\lVert G\rVert^2$ rồi giải ra $B$, bạn được đúng $B_{\text{noise}}$. Vậy noise scale là số mẫu cần để độ rung ngang với tín hiệu. Sai số chuẩn ở F1 dẫn tới cùng dạng ấy: đặt $\sigma/\sqrt n$ bằng $|\mu|$ thì được $n=\sigma^2/\mu^2$.
+:::
+
 ## LM3.4 | Loss vọt lên lúc 3 giờ sáng
 
-Lần chạy đang êm, bỗng loss nhảy vọt. Phản xạ tự nhiên là hạ learning rate ngay. Khoan đã. Trước hết hãy **giữ hiện trường**: lưu batch, checkpoint gần nhất và các thống kê quanh thời điểm đó. Mất chúng, bạn sẽ không bao giờ biết nguyên nhân. Sau đó đi từ việc rẻ tới việc đắt.
+Lịch đã chọn, batch đã chọn, lần chạy đang êm, bỗng loss nhảy vọt. Phản xạ tự nhiên là hạ learning rate ngay. Trước khi làm thế, hãy **giữ hiện trường**: lưu batch, checkpoint gần nhất và các thống kê quanh thời điểm đó. Mất chúng thì rất khó tìm lại nguyên nhân. Sau đó đi từ việc rẻ tới việc đắt.
 
 - **Dữ liệu**: giải mã batch ngay trước cú nhảy ra chữ mà đọc. Có tài liệu nào lặp một ký tự hàng nghìn lần, một ngôn ngữ lạ, hay một shard hỏng không?
 - **Gradient**: norm tăng trước hay sau loss? Tăng ở mọi tầng hay chỉ ở một tầng?
-- **Số học**: có giá trị vô hạn không, loss scale có tụt không, các máy có cho kết quả khác nhau không?
+- **Số học**: có giá trị vô hạn không, loss scale (hệ số nhân loss khi tính bằng số 16 bit) có tụt không, các máy có cho kết quả khác nhau không?
 - **Lịch**: cú nhảy có trùng lúc hết warmup, lúc đổi learning rate, hay lúc nạp lại checkpoint không?
 
-Cách chữa cũng có nhiều mức. Bỏ qua một batch là rẻ nhất, nhưng dữ liệu mô hình thấy đã đổi, nên phải ghi lại. Mức tiếp theo là quay về checkpoint trước cú nhảy rồi đi qua dữ liệu theo thứ tự khác. Hạ learning rate cho cả lần chạy là thay đổi lớn nhất. Nhật ký huấn luyện OPT của Meta ghi lại nhiều lần khởi động lại và hạ learning rate giữa chừng, nên nếu gặp cảnh này, bạn không phải là người duy nhất.
+Cách chữa cũng có nhiều mức. Bỏ qua một batch là rẻ nhất, nhưng dữ liệu mô hình thấy đã đổi, nên phải ghi lại. Mức tiếp theo là quay về checkpoint trước cú nhảy rồi đi qua dữ liệu theo thứ tự khác. Hạ learning rate cho cả lần chạy là thay đổi lớn nhất. Nhật ký huấn luyện OPT của Meta ghi lại nhiều lần khởi động lại và hạ learning rate giữa chừng.
 
-Lưới an toàn thường trực là gradient clipping. Khi norm bằng 10 mà ngưỡng là 1, cả gradient được nhân với $0{,}1$: hướng giữ nguyên, chỉ độ dài ngắn lại. Nếu nó kích hoạt ở phần lớn các bước thì đó không còn là lưới an toàn, mà đã thành một phần của optimizer. Khi ấy hãy báo cáo cả tỉ lệ kích hoạt.
+Lưới an toàn thường trực là gradient clipping, phép co gradient lại khi nó dài quá ngưỡng mà bạn đã gặp ở F4. Khi norm bằng 10 mà ngưỡng là 1, cả gradient được nhân với $0{,}1$: hướng giữ nguyên, chỉ độ dài ngắn lại. Nếu nó kích hoạt ở phần lớn các bước thì đó không còn là lưới an toàn, mà đã thành một phần của optimizer. Khi ấy hãy báo cáo cả tỉ lệ kích hoạt.
 
 ## LM3.5 | So hai lần chạy cho công bằng
 
@@ -95,7 +111,7 @@ A thắng B hay B thắng A có khi chỉ do trục hoành. Vẽ loss theo số 
 
 Đồng thời phải so ở **cùng vị trí trên lịch**. Loss của A ở 50% lịch và của B ở 100% lịch khác nhau một phần chỉ vì learning rate khác nhau, như ta đã thấy ở LM3.1.
 
-Cuối cùng, đừng đọc loss của từng batch, nó dao động rất mạnh. Dùng một tập giữ riêng cố định, và đếm token theo cùng một cách như ở [LM2](lesson:lm-likelihood-eval). Nếu bạn thử nhiều lịch rồi chọn lịch tốt nhất, hãy ghi lại cả những lần bị bỏ, vì chọn cái tốt nhất trong nhiều lần thử thường làm kết quả trông đẹp hơn thật.
+Cuối cùng, đừng đọc loss của từng batch, nó dao động rất mạnh. Dùng một tập giữ riêng cố định, và đếm token theo cùng một cách như ở [LM2](lesson:lm-likelihood-eval). Nếu bạn thử nhiều lịch rồi chọn lịch tốt nhất, hãy ghi lại cả những lần bị bỏ, vì chọn cái tốt nhất trong nhiều lần thử thường làm kết quả trông đẹp hơn thật. [SY2](lesson:sy-selection-validity) sẽ tính xem đẹp hơn bao nhiêu.
 
 [[25 code]]
 .title LM3 · Mức nhiễu nền, lịch cosine và cỡ batch

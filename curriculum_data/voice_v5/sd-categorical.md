@@ -19,15 +19,15 @@ Mô hình bảo ba token có xác suất 20%, 30% và 50%. Máy tính chỉ bi�
 - Phân biệt một lần chọn, bảng đếm sau nhiều lần chọn, và bốc có hay không hoàn lại.
 - Hiểu mẹo Gumbel-max qua một cuộc đua, và biết đặt temperature vào đâu.
 - Phân biệt chọn rời rạc với bản xấp xỉ mềm, và "cùng phân phối" với "chạy lại ra y hệt".
-.pre SD1, PB1 và PB3, F2 về softmax; CA3 về các bộ ước lượng.
-.next SD3 về biến đổi logit, SD6 về nhiều ứng viên độc lập, SD8 về quy trình ghi log.
+.pre SD1 về phân phối $q$ ở mỗi bước, PB1 và PB3 về xác suất có điều kiện và biến liên tục, F2 về softmax, CA3 về các cách lấy gradient qua phép gieo.
+.next SD3 nắn phân phối trước khi gieo. SD6 gieo nhiều câu độc lập rồi chọn. SD8 ghi lại những gì cần để tính lại được lần gieo.
 [[/]]
 
 ## SD2.1 | Chọn một, theo trọng số
 
 Trong túi có bi đỏ, bi xanh, bi vàng với số lượng khác nhau, nhắm mắt bốc một viên. Đó là phân phối categorical. Ta không cần xác suất đã chuẩn hóa, chỉ cần các trọng số $w_i$ không âm, rồi $p_i=w_i/\sum_j w_j$. Điều kiện là mọi trọng số hữu hạn và tổng phải dương.
 
-Gặp số âm, NaN, vô hạn hoặc tổng bằng 0, chương trình nên dừng lại và báo. Nếu cứ lấp liếm cho qua, bạn sẽ giấu mất một lỗi thật ở phía trước, chẳng hạn logit hỏng hoặc mặt nạ đã chặn hết mọi token.
+Gặp số âm, NaN, vô hạn hoặc tổng bằng 0, chương trình nên dừng lại và báo. Nếu cứ cho qua, bạn sẽ giấu mất một lỗi thật ở phía trước, chẳng hạn logit hỏng hoặc mặt nạ đã chặn hết mọi token.
 
 Kết quả của một lần bốc là *một chỉ số*. Trong sách xác suất, từ "multinomial" lại thường chỉ một *bảng đếm*: bốc $N$ lần độc lập thì mỗi loại ra mấy lần. Vì thế tên hàm `torch.multinomial` dễ gây hiểu lầm. Theo tài liệu PyTorch 2.15, hàm này trả về các chỉ số được chọn từ từng hàng trọng số, không trả bảng đếm. Gặp một API lạ, hãy đọc kiểu trả về và quy định có hoàn lại hay không trước khi tin vào cái tên.
 
@@ -43,17 +43,17 @@ Kết quả của một lần bốc là *một chỉ số*. Trong sách xác su�
 
 ## SD2.2 | Cách thứ nhất: ném phi tiêu vào một đoạn thẳng
 
-Lấy một đoạn dài đúng 1 và chia nó theo xác suất $(0{,}2;\ 0{,}3;\ 0{,}5)$. Token thứ nhất nhận khoảng $[0;\ 0{,}2)$, token thứ hai nhận $[0{,}2;\ 0{,}5)$, token thứ ba nhận $[0{,}5;\ 1)$. Giờ ném một phi tiêu rơi đều vào đoạn ấy, gọi vị trí là $u$. Rơi vào khoảng nào thì chọn token đó. Khoảng dài gấp đôi thì trúng nhiều gấp đôi, nên xác suất chọn đúng bằng độ dài khoảng.
+Máy tính không có túi bi, nó chỉ có một hàm trả về số ngẫu nhiên giữa 0 và 1. Lấy một đoạn dài đúng 1 và chia nó theo xác suất $(0{,}2;\ 0{,}3;\ 0{,}5)$. Token thứ nhất nhận khoảng $[0;\ 0{,}2)$, token thứ hai nhận $[0{,}2;\ 0{,}5)$, token thứ ba nhận $[0{,}5;\ 1)$. Giờ ném một phi tiêu rơi đều vào đoạn ấy, gọi vị trí là $u$. Rơi vào khoảng nào thì chọn token đó. Khoảng dài gấp đôi thì trúng nhiều gấp đôi, nên xác suất chọn đúng bằng độ dài khoảng.
 
 Thử vài số: $u=0{,}1$ chọn token thứ nhất, $u=0{,}25$ chọn token thứ hai, $u=0{,}9$ chọn token thứ ba. Các mốc $0{,}2$; $0{,}5$; $1$ chính là xác suất cộng dồn (CDF), và cách này có tên là nghịch đảo CDF.
 
-Nếu phi tiêu rơi đúng vạch $0{,}2$ thì sao? Theo quy ước ở trên, vạch thuộc về khoảng bên phải, nên ta chọn token thứ hai. Trên giấy, một điểm đơn lẻ có xác suất 0, chẳng cần bận tâm. Trên máy tính thì cần. Số ngẫu nhiên chỉ có hữu hạn giá trị, và tổng cộng dồn có thể dừng ở $0{,}9999999$ thay vì 1. Mã phải dùng một kiểu so sánh thống nhất và có cách xử lý phần cuối.
+Khi phi tiêu rơi đúng vạch $0{,}2$, theo quy ước ở trên vạch thuộc về khoảng bên phải, nên ta chọn token thứ hai. Trên giấy, một điểm đơn lẻ có xác suất 0, chẳng cần bận tâm. Trên máy tính thì cần. Số ngẫu nhiên chỉ có hữu hạn giá trị, và tổng cộng dồn có thể dừng ở $0{,}9999999$ thay vì 1. Mã phải dùng một kiểu so sánh thống nhất và có cách xử lý phần cuối.
 
 Lỗi kinh điển là viết $\le$ thay cho $<$: khi $u=0$, một token có trọng số 0 bỗng được chọn.
 
 ## SD2.3 | Bốc hai lần, có bỏ lại vào túi không?
 
-Hai token $A$ và $B$, mỗi token xác suất $0{,}5$. Bốc hai lần độc lập, ta có bốn khả năng $AA$, $AB$, $BA$, $BB$, mỗi khả năng $0{,}25$. Nếu bốc không hoàn lại, $AA$ và $BB$ không thể xảy ra. Đó đã là một phân phối khác.
+Một câu văn cần hàng trăm lần gieo, nên phải nói rõ các lần ấy liên quan với nhau thế nào. Hai token $A$ và $B$, mỗi token xác suất $0{,}5$. Bốc hai lần độc lập, ta có bốn khả năng $AA$, $AB$, $BA$, $BB$, mỗi khả năng $0{,}25$. Nếu bốc không hoàn lại, $AA$ và $BB$ không thể xảy ra. Đó đã là một phân phối khác.
 
 Khi mô hình viết văn bản, mỗi bước có một phân phối mới dựa trên phần đã viết. Chữ $A$ vừa dùng không biến mất khỏi túi. Muốn cấm lặp, bạn phải thêm ràng buộc ấy một cách có chủ đích.
 
@@ -61,19 +61,29 @@ Cũng đừng lẫn "bốc nhiều token từ một hàng xác suất" với "si
 
 ## SD2.4 | Cách thứ hai: cho các token chạy đua
 
-Thay vì ném phi tiêu, ta cho mỗi token một lượng nhiễu ngẫu nhiên rồi chọn token điểm cao nhất. Lấy $U_i$ phân phối đều trong khoảng từ 0 tới 1, độc lập với nhau, đặt $G_i=-\log(-\log U_i)$, gọi là nhiễu Gumbel, rồi chọn $\arg\max_i(z_i+G_i)$. Nghe như phép thuật: cộng nhiễu, lấy lớn nhất, và kết quả đúng bằng gieo từ softmax của $z$.
+Cách thứ hai làm thẳng trên logit, khỏi cần tính softmax hay xác suất cộng dồn. Ta cộng cho mỗi token một lượng nhiễu ngẫu nhiên rồi chọn token điểm cao nhất. Lấy $U_i$ phân phối đều trong khoảng từ 0 tới 1, độc lập với nhau, đặt $G_i=-\log(-\log U_i)$, gọi là nhiễu Gumbel, rồi chọn $\arg\max_i(z_i+G_i)$, tức chỉ số có tổng lớn nhất. Nghe như phép thuật: cộng nhiễu, lấy lớn nhất, và kết quả đúng bằng gieo từ softmax của $z$.
 
-Một cuộc đua sẽ giải thích vì sao. Đặt $E_i=-\log U_i$, đây là thời gian chờ có phân phối mũ với tốc độ 1. Cho token $i$ thời gian về đích là $E_i/\exp(z_i)$, tức là nó chạy với tốc độ $\exp(z_i)$. Với các thời gian chờ kiểu mũ, xác suất về nhất tỉ lệ với tốc độ, nên bằng $\exp(z_i)/\sum_j\exp(z_j)$, đúng là softmax. Lấy $-\log$ của thời gian về đích, ta được $z_i+G_i$. Về sớm nhất cũng là có điểm lớn nhất.
+Một cuộc đua sẽ giải thích vì sao. Đặt $E_i=-\log U_i$, đây là thời gian chờ có phân phối mũ với tốc độ 1. Cho token $i$ thời gian về đích là $E_i/\exp(z_i)$, tức là nó chạy với tốc độ $\exp(z_i)$. Với các thời gian chờ kiểu mũ, xác suất về nhất tỉ lệ với tốc độ, nên bằng $\exp(z_i)/\sum_j\exp(z_j)$, đúng là softmax.
+
+Còn phải nối thời gian với điểm số. Lấy $-\log$ của thời gian về đích: $-\log E_i+z_i$, mà $-\log E_i$ chính là $G_i$, nên ta được $z_i+G_i$. Dấu trừ đảo thứ tự, vì vậy về sớm nhất cũng là có điểm lớn nhất.
+
+:::slow Vì sao xác suất về nhất tỉ lệ với tốc độ?
+Cho $A$ chạy tốc độ $1$, $B$ tốc độ $3$. Thay $B$ bằng một đội ba người, ai cũng tốc độ $1$, và tính giờ của đội theo người về đầu tiên. Với thời gian chờ kiểu mũ, đội ấy cư xử y hệt một người tốc độ $3$: ba cái chuông cùng chờ reo thì tiếng reo đầu tiên tới nhanh gấp ba. Giờ sân có bốn người giống hệt nhau, mỗi người về nhất với xác suất $1/4$. $A$ thắng $1/4$, đội $B$ thắng $3/4$.
+:::
 
 Muốn gieo theo temperature $\tau>0$ thì chia *logit*, không chia nhiễu: $\arg\max_i(z_i/\tau+G_i)$. Viết cách khác là $\arg\max_i(z_i+\tau G_i)$, nghĩa là temperature chỉnh độ mạnh của nhiễu so với logit.
 
 Rất nhiều người viết nhầm thành $\arg\max_i\,(z_i+G_i)/\tau$. Chia cả hai cho cùng một số dương thì người đứng đầu vẫn là người ấy, nên $\tau$ chẳng làm gì cả. Nhầm lẫn này hay đến từ việc trộn temperature của phép lấy mẫu với temperature của bản xấp xỉ mềm ở mục sau.
 
+:::far Người chấm so hai câu cũng là một cuộc đua hai người
+Cho hai câu trả lời có điểm $r_A$ và $r_B$, cộng nhiễu Gumbel vào mỗi điểm rồi chọn bên cao hơn. Theo công thức vừa rồi, $A$ thắng với xác suất $e^{r_A}/(e^{r_A}+e^{r_B})$. Chia tử và mẫu cho $e^{r_A}$ thì được sigmoid của $r_A-r_B$, đúng là mô hình Bradley–Terry mà [HF2](lesson:hf-reward) dùng để học điểm từ các cặp so sánh. Có thể hình dung người chấm nhìn đúng điểm nhưng mỗi lần nhìn lại rung tay một chút.
+:::
+
 ## SD2.5 | Gumbel-max có giúp lan truyền gradient không?
 
-Tên "Gumbel" xuất hiện nhiều trong các bài báo về đạo hàm, nên dễ nghĩ rằng cứ cộng nhiễu Gumbel là đạo hàm được qua bước chọn. Hãy thử nhích một logit lên một chút xíu. Token thắng cuộc gần như luôn giữ nguyên, nên kết quả không đổi và đạo hàm bằng 0. Thỉnh thoảng nó nhảy hẳn sang token khác. Một hàm bậc thang như vậy không cho đạo hàm có ích.
+Tên "Gumbel" xuất hiện nhiều trong các bài báo về đạo hàm, nên dễ nghĩ rằng cứ cộng nhiễu Gumbel là đạo hàm được qua bước chọn. Hãy thử nhích một logit lên một chút xíu. Với cùng bộ nhiễu, token thắng cuộc gần như luôn giữ nguyên, nên kết quả không đổi và đạo hàm bằng 0. Thỉnh thoảng nó nhảy hẳn sang token khác. Một hàm bậc thang như vậy không cho đạo hàm có ích.
 
-Gumbel-softmax sửa bằng cách thay phép chọn cứng bằng softmax, cho ra một vectơ mềm, với temperature riêng của nó. Temperature này càng nhỏ thì vectơ càng giống one-hot, nhưng chừng nào nó còn dương thì vectơ ấy vẫn chưa phải là hành động rời rạc thật. Cách "straight-through", tức là chọn cứng ở lượt đi và dùng gradient mềm ở lượt về, lại là một bộ ước lượng khác nữa.
+Gumbel-softmax sửa bằng cách thay phép chọn cứng bằng softmax, cho ra một vectơ mềm, với temperature riêng của nó. Temperature này càng nhỏ thì vectơ càng giống one-hot (một số 1, còn lại toàn 0), nhưng chừng nào nó còn dương thì vectơ ấy vẫn chưa phải là hành động rời rạc thật. Cách "straight-through", tức là chọn cứng ở lượt đi và dùng gradient mềm ở lượt về, lại là một bộ ước lượng khác nữa.
 
 Trong RL, ta thường đi đường khác: gradient theo điểm số (score function) không cần đạo hàm qua token được chọn. [CA3](lesson:ca-expectations) và [PG1](lesson:pg-surrogate) suy ra cách ấy. Vì thế, thấy có nhiễu Gumbel trong công thức, bạn đừng vội coi gradient là không lệch hay bỏ qua phần tính toán của policy gradient.
 
@@ -85,7 +95,9 @@ Muốn lặp lại y hệt, hãy ghi bộ sinh số ngẫu nhiên cùng trạng 
 
 Ngay cả việc sắp xếp lại cũng đủ gây khác biệt. Đảo thứ tự token và mang trọng số đi theo, xác suất của từng token vẫn như cũ. Nhưng các khoảng trên đoạn thẳng đã đổi chỗ, nên cùng một $u$ có thể trúng token khác. Một lần dọn mã, thêm bước sắp xếp hay đổi cách ghép batch, vì thế có thể làm chữ ra khác mà phân phối vẫn đúng.
 
-Lab bên dưới dùng các số $u$ cho sẵn để bạn dò từng bước, không gieo ngẫu nhiên và không đo tần suất. Hãy tính tay trước rồi so. Thử thêm một token có trọng số 0 và giải thích vì sao nó không bao giờ thắng. Rồi nghĩ tiếp: nếu ai đó đề nghị bốc không hoàn lại dọc theo một câu để văn bản đa dạng hơn, bạn sẽ nói gì? [SD3](lesson:sd-transforms) lùi lại một bước, xem phân phối được nhào nặn thế nào trước khi gieo.
+Lab bên dưới dùng các số $u$ cho sẵn để bạn dò từng bước, không gieo ngẫu nhiên và không đo tần suất. Hãy tính tay trước rồi so. Thử thêm một token có trọng số 0 và giải thích vì sao nó không bao giờ thắng.
+
+Rồi nghĩ tiếp: nếu ai đó đề nghị bốc không hoàn lại dọc theo một câu để văn bản đa dạng hơn, bạn sẽ nói gì? [SD3](lesson:sd-transforms) lùi lại một bước, xem phân phối được nhào nặn thế nào trước khi gieo.
 
 [[22 code]]
 .title SD2 · Hai cách gieo với số ngẫu nhiên cho sẵn
@@ -95,7 +107,7 @@ Lab bên dưới dùng các số $u$ cho sẵn để bạn dò từng bước, k
 
 ## SD2.7 | Một phần nghìn có hiếm không?
 
-Một token có xác suất $0{,}001$ ở mỗi bước. Nghe như chẳng bao giờ gặp. Cho mô hình viết 1000 token, giả sử các bước độc lập và xác suất không đổi. Xác suất không gặp lần nào là $0{,}999^{1000}\approx0{,}368$, nên xác suất gặp ít nhất một lần là $1-0{,}999^{1000}\approx0{,}632$. Hiếm ở một bước đã thành chuyện thường ở một câu dài.
+Biết gieo một lần rồi, ta quay lại cả câu với hàng trăm lần gieo. Một token có xác suất $0{,}001$ ở mỗi bước, nghe như chẳng bao giờ gặp. Cho mô hình viết 1000 token, giả sử các bước độc lập và xác suất không đổi. Xác suất không gặp lần nào là $0{,}999^{1000}\approx0{,}368$, nên xác suất gặp ít nhất một lần là $1-0{,}999^{1000}\approx0{,}632$. Hiếm ở một bước đã thành chuyện thường ở một câu dài. Phép tính này giống hệt $0{,}99^{300}$ ở SD1.7, chỉ đổi "chưa gặp EOS" thành "chưa gặp token hiếm".
 
 Bây giờ thay "một token" bằng cả cái đuôi gồm những token vô lý, tổng cộng $0{,}5\%$ mỗi bước. Câu 20 token dính ít nhất một token vô lý với xác suất khoảng $9{,}5\%$. Câu 1000 token thì $99{,}3\%$. Đó là lý do người ta cắt đuôi bằng top-p hoặc min-p khi viết dài.
 

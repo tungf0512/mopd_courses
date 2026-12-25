@@ -19,12 +19,12 @@ Vặn guidance lên 8, ảnh nào cũng đúng chủ đề và ảnh nào cũng 
 - Đoán được mẫu trôi về hướng nào khi $w$ tăng.
 - Giải thích vì sao guidance không lấy mẫu từ phân phối nghiêng mà công thức gợi ra.
 .pre DF3 về việc cộng các score, DF4 về ODE.
-.next DF8 về chưng cất, DF9 về huấn luyện bằng phần thưởng.
+.next DF8 chưng cất teacher (kèm cả mức guidance của nó) vào một bước, DF9 huấn luyện mô hình bằng phần thưởng.
 [[/]]
 
 ## DF7.1 | Vặn núm tới 8, ảnh rõ hơn và giống nhau hơn
 
-Bạn gõ prompt "một con mèo". Ở mức guidance thấp, ảnh rất đa dạng nhưng đôi khi chẳng thấy mèo đâu. Vặn lên 8, ảnh nào cũng là mèo, rất rõ, và con nào cũng na ná con nào. Người dùng thích. Người làm thống kê thì cau mày: rốt cuộc ta đang lấy mẫu từ phân phối nào?
+Bài trước lo đi cho nhanh. Bài này lo đi tới đúng thứ người dùng xin. Bạn gõ prompt "một con mèo". Ở mức guidance thấp, ảnh rất đa dạng nhưng đôi khi chẳng thấy mèo đâu. Vặn lên 8, ảnh nào cũng là mèo, rất rõ, và con nào cũng na ná con nào. Người dùng thích. Người làm thống kê thì cau mày: rốt cuộc ta đang lấy mẫu từ phân phối nào?
 
 Không gian ảnh quá lớn để trả lời thẳng, nên ta thu nhỏ bài toán về một chiều. Dữ liệu gồm hai lớp, $\mathcal{N}(-1;\,0{,}5^2)$ và $\mathcal{N}(+1;\,0{,}5^2)$, mỗi lớp một nửa. "Prompt" của ta là: hãy cho tôi lớp dương.
 
@@ -42,9 +42,13 @@ Ta có hai mũi tên. $s(x\mid c)$ chỉ về nơi dữ liệu của lớp $c$ d
 .cap Xuất phát từ score không điều kiện, rồi đi thêm $w$ lần phần mà điều kiện $c$ mang lại.
 [[/]]
 
-Với $w=0$, ta bỏ qua điều kiện. Với $w=1$, ta được đúng score có điều kiện. Với $w>1$, ta cố tình đi quá tay theo hướng "giống lớp $c$ hơn mức trung bình". Trong [Classifier-Free Guidance](https://arxiv.org/abs/2207.12598), Ho và Salimans học cả hai score bằng một mạng duy nhất, chỉ cần thỉnh thoảng bỏ trống điều kiện lúc huấn luyện. Cẩn thận khi đọc bài gốc: họ viết $(1+w)\,s(x\mid c)-w\,s(x)$, nên $w$ của họ nhỏ hơn $w$ ở đây đúng 1.
+Với $w=0$, ta bỏ qua điều kiện. Với $w=1$, ta được đúng score có điều kiện. Với $w>1$, ta cố tình đi quá tay theo hướng "giống lớp $c$ hơn mức trung bình".
 
-Thử tính tại $x=0$ với mức nhiễu 1. Sau khi cộng nhiễu, phương sai mỗi lớp là $0{,}5^2+1^2=1{,}25$. Score có điều kiện là $(1-0)/1{,}25=0{,}80$. Score không điều kiện bằng $0$, vì $x=0$ nằm chính giữa hai lớp. Với $w=4$, lực đẩy thành $4\times0{,}80=3{,}20$, gấp bốn lần mức đúng. Vậy những lực đẩy quá tay ấy đưa mẫu đi đâu?
+Vế cuối của công thức là định lý Bayes. Viết $\log p(x\mid c)=\log p(x)+\log p(c\mid x)-\log p(c)$ rồi lấy đạo hàm theo $x$. Số hạng cuối không chứa $x$ nên biến mất, và hiệu $s(x\mid c)-s(x)$ chính là độ dốc của $\log p(c\mid x)$. Tức là phần được kéo dài luôn chỉ về nơi dễ nhận ra lớp $c$ nhất.
+
+Trong [Classifier-Free Guidance](https://arxiv.org/abs/2207.12598), Ho và Salimans học cả hai score bằng một mạng duy nhất, chỉ cần thỉnh thoảng bỏ trống điều kiện lúc huấn luyện. Cẩn thận khi đọc bài gốc: họ viết $(1+w)\,s(x\mid c)-w\,s(x)$, nên $w$ của họ nhỏ hơn $w$ ở đây đúng 1.
+
+Thử tính tại $x=0$ với mức nhiễu 1. Sau khi cộng nhiễu, phương sai mỗi lớp là $0{,}5^2+1^2=1{,}25$. Score của một Gaussian là khoảng cách tới tâm chia cho phương sai, nên score có điều kiện là $(1-0)/1{,}25=0{,}80$. Score không điều kiện bằng $0$, vì $x=0$ nằm chính giữa hai lớp. Với $w=4$, lực đẩy thành $4\times0{,}80=3{,}20$, gấp bốn lần mức đúng. Cộng dồn những lực đẩy quá tay ấy qua cả hành trình, mẫu sẽ dừng ở đâu?
 
 ## DF7.3 | Đo xem mẫu thật chạy đi đâu
 
@@ -60,11 +64,15 @@ Lab thả 400 điểm xuất phát, chạy ODE cho từng mức $w$ rồi đo tr
 
 ## DF7.4 | Phân phối ta tưởng, và phân phối ta nhận được
 
-Nhìn công thức của score, ai cũng muốn kết luận ngay: guidance lấy mẫu từ $p(x\mid c)^w\,p(x)^{1-w}$, một phân phối nghiêng về lớp $c$. Suy luận nghe rất trơn tru, và ví dụ của ta đủ nhỏ để kiểm tra nó. Lab tính chính xác phân phối nghiêng ấy bằng cộng lưới. Với $w=8$, nó có trung bình $1{,}087$ và độ lệch chuẩn $0{,}434$. Mẫu thật thì ở $1{,}996$ và $0{,}224$. Khác xa nhau.
+Nhìn công thức của score, ai cũng muốn kết luận ngay: guidance lấy mẫu từ $p(x\mid c)^w\,p(x)^{1-w}$, một phân phối nghiêng về lớp $c$. Suy luận nghe rất trơn tru, và ví dụ của ta đủ nhỏ để kiểm tra nó. Lab tính chính xác phân phối nghiêng ấy bằng cộng lưới. Với $w=8$, nó có trung bình $1{,}087$ và độ lệch chuẩn $0{,}434$. Mẫu thật thì ở $1{,}996$ và $0{,}224$, khác xa.
 
-Sai ở đâu? Ở thứ tự của hai phép toán. Tại mỗi mức nhiễu, guidance nghiêng các phân phối **đã cộng nhiễu**. Còn muốn đi về được phân phối nghiêng, ta cần một dãy khác: nghiêng dữ liệu gốc trước, **rồi mới** cộng nhiễu. Hai thứ tự ấy cho hai kết quả khác nhau, trừ khi $w$ bằng $0$ hoặc $1$. Bài [Classifier-Free Guidance is a Predictor-Corrector](https://arxiv.org/abs/2408.09000) phân tích kỹ điều này, và còn cho thấy DDPM và DDIM khi có guidance sẽ cho ra hai phân phối khác nhau.
+Suy luận sai ở thứ tự của hai phép toán. Tại mỗi mức nhiễu, guidance nghiêng các phân phối **đã cộng nhiễu**. Còn muốn đi về được phân phối nghiêng, ta cần một dãy khác: nghiêng dữ liệu gốc trước, **rồi mới** cộng nhiễu. Hai thứ tự ấy cho hai kết quả khác nhau, trừ khi $w$ bằng $0$ hoặc $1$. Bài [Classifier-Free Guidance is a Predictor-Corrector](https://arxiv.org/abs/2408.09000) phân tích kỹ điều này, và còn cho thấy DDPM và DDIM khi có guidance sẽ cho ra hai phân phối khác nhau. Lời hứa "ODE và SDE cùng phân phối" ở DF4 không còn dùng được ở đây, vì các phân phối nghiêng ở từng mức nhiễu không nối được thành một dãy "cùng dữ liệu, cộng nhiễu dần".
 
-Vì vậy hãy xem guidance như một thủ thuật hữu ích, chưa phải một phép suy luận Bayes. Nó vẫn làm ảnh đẹp hơn. Chỉ là những câu kiểu "$w=3$ nghĩa là lớp quan trọng gấp ba" không có nội dung chính xác nào phía sau.
+:::slow Đổi thứ tự thì khác bao nhiêu?
+Lấy phần dễ nhất của phép nghiêng: nâng mật độ lên lũy thừa $2$. Với Gaussian, số mũ gấp đôi nghĩa là phương sai còn một nửa. Cho dữ liệu có phương sai $1$, nhiễu cũng có phương sai $1$. Nghiêng trước: $1$ còn $0{,}5$, cộng nhiễu được $1{,}5$. Cộng nhiễu trước: được $2$, nghiêng xong còn $1$. Cùng hai phép tính, đổi thứ tự thì $1{,}5$ thành $1$. Guidance làm theo cách thứ hai, nên đám mẫu hẹp hơn mức nó đáng có.
+:::
+
+Vì vậy hãy xem guidance như một thủ thuật hữu ích, chưa phải một phép suy luận Bayes. Nó vẫn làm ảnh đẹp hơn, chỉ là những câu kiểu "$w=3$ nghĩa là lớp quan trọng gấp ba" không có nội dung chính xác nào phía sau.
 
 ## DF7.5 | Vậy nên dùng núm này ra sao?
 
@@ -79,9 +87,9 @@ Vì vậy hãy xem guidance như một thủ thuật hữu ích, chưa phải m�
 
 ## DF7.6 | Người anh em trong LLM
 
-Nếu bạn quen với mô hình ngôn ngữ, ý tưởng "lấy hiệu của hai mô hình rồi khuếch đại" có thể nghe quen. Contrastive decoding trừ đi log-xác suất của một mô hình yếu hơn. Có người áp thẳng công thức guidance lên logit, dùng một lần chạy với prompt đầy đủ và một lần với prompt trống. Ở đó câu chuyện dễ chịu hơn một chút: tại **một** token, nghiêng rồi chuẩn hóa là phép tính chính xác. Nhưng với cả câu thì vấn đề cũ quay lại, vì tích của các phân phối đã chuẩn hóa từng bước khác với phân phối nghiêng của cả câu. [KD3](lesson:kd-mixtures) gặp đúng hiện tượng này khi trộn nhiều teacher.
+Mô hình ngôn ngữ cũng có lúc lấy hiệu của hai lời đoán rồi khuếch đại lên. Contrastive decoding trừ đi log-xác suất của một mô hình yếu hơn. Có người áp thẳng công thức guidance lên logit, dùng một lần chạy với prompt đầy đủ và một lần với prompt trống. Ở đó câu chuyện dễ chịu hơn một chút: tại **một** token, nghiêng rồi chuẩn hóa là phép tính chính xác. Nhưng với cả câu thì vấn đề cũ quay lại, vì tích của các phân phối đã chuẩn hóa từng bước khác với phân phối nghiêng của cả câu. [KD3](lesson:kd-mixtures) gặp đúng hiện tượng này khi trộn nhiều teacher.
 
-RL cũng có họ hàng với công thức này. Phân phối tỉ lệ với $p(x)\,p(c\mid x)^w$ chính là nghiệm của bài toán "tối đa phần thưởng $w\log p(c\mid x)$, trừ đi KL tới mô hình gốc". Muốn thật sự lấy mẫu từ nó, ta phải huấn luyện, hoặc lấy lại mẫu có trọng số; cộng score thôi thì không đủ. [DF9](lesson:df-rl) đi theo hướng huấn luyện.
+RL cũng có họ hàng với công thức này. Phân phối tỉ lệ với $p(x)\,p(c\mid x)^w$ chính là nghiệm của bài toán "tối đa phần thưởng $w\log p(c\mid x)$, trừ đi KL tới mô hình gốc". Ở [IT6](lesson:it-variational) nó tên là exponential tilt, $q\,e^{r/\beta}$, với $r=\log p(c\mid x)$ và $\beta=1/w$. Vặn guidance lên cao vì thế giống như hạ hệ số phạt KL của RLHF: điểm tăng, và mô hình rời xa gốc. Muốn thật sự lấy mẫu từ nó, ta phải huấn luyện, hoặc lấy lại mẫu có trọng số; cộng score thôi thì không đủ. [DF9](lesson:df-rl) đi theo hướng huấn luyện.
 
 ## DF7.7 | Một phép thử nên tự làm
 

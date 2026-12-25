@@ -19,17 +19,17 @@ Bảng theo dõi báo KL bằng 0. Bạn thở phào: mô hình chưa đi đâu 
 - Tính ví dụ cho thấy hai con số ấy khác nhau, và cho thấy thứ tự gộp cũng làm đổi kết quả.
 - Đọc cách gộp trong mã nguồn và biết khi nào nó bằng trung bình toàn cục.
 - Tính trọng số thật sự của mỗi loại nhãn khi vừa đổi tỉ lệ lấy mẫu vừa đổi $\lambda$.
-.pre KT1; PG4 và PG5 về KL và cách gộp; HF1, HF7 và DP3.
-.next PO1 so các loss với nhau; FW3 về đọc mã nguồn theo phiên bản.
+.pre KT1 về điểm mốc và đường lực; PG4 về KL phải lấy mẫu từ đâu; PG5 về trung bình của các trung bình; DP3 về mô hình tham chiếu và cache; HF1 và HF7 về nhãn và đánh giá.
+.next PO1 so các loss với nhau trên cùng một trục; FW3 về đọc mã nguồn theo phiên bản.
 [[/]]
 
 ## KT2.1 | Mốc lý tưởng, và thứ ta thật sự dùng
 
 Ở [KT1](lesson:kto-objective), mốc $\kappa(x)$ là log-ratio trung bình của những câu **do chính mô hình hiện tại viết ra** cho prompt $x$. Muốn ước lượng đúng, bạn phải cho mô hình sinh vài câu, tính $d=\log(\pi/q)$ cho từng câu rồi lấy trung bình. Từng $d$ có thể âm, nhưng trung bình sẽ tiến về KL.
 
-Khổ nỗi sinh câu thì chậm, mà KTO học từ dữ liệu có sẵn. Hay ta lấy trung bình $d$ trên các câu đã gán nhãn trong batch? Các câu ấy được viết từ trước, có khi bởi mô hình khác, và được chọn vì chúng tốt hoặc xấu. Trung bình trên chúng không phải KL của mô hình hiện tại.
+Khổ nỗi sinh câu thì chậm, mà KTO học từ dữ liệu có sẵn. Cách dễ nghĩ tới nhất là lấy trung bình $d$ trên các câu đã gán nhãn trong batch. Nhưng các câu ấy được viết từ trước, có khi bởi mô hình khác, và được chọn vì chúng tốt hoặc xấu. Trung bình trên chúng không phải KL của mô hình hiện tại.
 
-Bài báo dùng một mẹo rẻ: trong một batch nhỏ, xoay vòng các câu trả lời, để prompt $x_i$ được ghép với câu trả lời của một prompt khác. Tính log-ratio cho các cặp ghép lệch ấy, lấy trung bình, và nếu ra số âm thì thay bằng 0.
+Bài báo dùng một mẹo rẻ: trong một batch nhỏ, xoay vòng các câu trả lời, để prompt $x_i$ được ghép với câu trả lời của một prompt khác. Batch có ba mẫu thì prompt 1 nhận câu của prompt 2, prompt 2 nhận câu của prompt 3, prompt 3 nhận câu của prompt 1. Tính log-ratio cho các cặp ghép lệch ấy, lấy trung bình, và nếu ra số âm thì thay bằng 0.
 
 [[4 formula]]
 % công thức (giữ nguyên): \widehat\kappa=\max\left(0,\frac1B\sum_{i=1}^B\log\frac{\pi_\theta(y_{j(i)}|x_i)}{q(y_{j(i)}|x_i)}\right),\qquad j(i)\ne i
@@ -60,13 +60,15 @@ $$0{,}8\ln1{,}6+0{,}2\ln0{,}4\approx0{,}1927$$
 
 Giờ giả sử câu trả lời dùng để ước lượng đến từ bên ngoài, hai câu xuất hiện ngang nhau. Trung bình thành $(0{,}4700-0{,}9163)/2\approx-0{,}2231$. Nó âm nên bị thay bằng 0. Mốc báo 0, trong khi mô hình đã rời mô hình tham chiếu một khoảng thật.
 
-Vì sao lại âm được, khi KL không bao giờ âm? Vì ta lấy trung bình theo sai phân phối. Mô hình đã giảm xác suất câu thứ hai rất mạnh, và mẫu bên ngoài lại cho câu ấy tận một nửa số phiếu.
+KL không bao giờ âm mà ước lượng này lại âm, vì ta lấy trung bình theo sai phân phối. Mô hình đã giảm xác suất câu thứ hai rất mạnh, và mẫu bên ngoài lại cho câu ấy tận một nửa số phiếu. Rút thêm bao nhiêu mẫu từ nguồn ấy cũng không hết lệch.
+
+Bạn đã biết cách sửa đúng nguyên tắc: importance weight ở [F1](lesson:g1-prob), nhân mỗi mẫu với tỉ số giữa xác suất của mô hình và xác suất của nguồn. Hai câu nhận trọng số $0{,}8/0{,}5=1{,}6$ và $0{,}2/0{,}5=0{,}4$, và trung bình thành $(1{,}6\times0{,}4700-0{,}4\times0{,}9163)/2\approx0{,}1927$, đúng bằng KL. Với dữ liệu thật thì khó làm vậy, vì thường không ai biết nguồn bên ngoài đã sinh ra câu ấy với xác suất nào.
 
 Đây là một ví dụ để thấy chuyện có thể xảy ra, chưa phải quy luật rằng mốc luôn thấp hơn KL thật. Cắt ở 0 chỉ bảo đảm một điều: trung bình sau khi cắt không nhỏ hơn trung bình trước khi cắt. Nó không cho biết mốc lớn hay nhỏ hơn KL thật. Nếu muốn báo cáo mô hình đã đi xa bao nhiêu, hãy đo KL riêng, bằng câu do chính mô hình sinh ra, như ở HF3 và PG4.
 
 ## KT2.3 | Trung bình trước hay cắt trước?
 
-Phép cắt ở 0 trông nhỏ nhặt, nhưng nó không tuyến tính nên thứ tự bắt đầu có ý nghĩa. Với hai số $[-2;\ +1]$, lấy trung bình được $-0{,}5$ rồi cắt thành $0$. Nếu cắt trước, ta có $[0;\ 1]$ và trung bình là $0{,}5$. Hai mốc khác nhau từ cùng hai con số.
+Phép cắt ở 0 trông nhỏ nhặt, nhưng nó không tuyến tính nên thứ tự bắt đầu có ý nghĩa. Với hai số $[-2;\ +1]$, lấy trung bình được $-0{,}5$ rồi cắt thành $0$. Nếu cắt trước, ta có $[0;\ 1]$ và trung bình là $0{,}5$. Hai mốc khác nhau từ cùng hai con số. Đây là bất đẳng thức Jensen ở [M2](lesson:math-ineq): hàm $\max(0,x)$ cong lên, nên cắt trước rồi mới trung bình không bao giờ cho số nhỏ hơn.
 
 Khi huấn luyện trên nhiều máy, chuyện này nhân lên. Máy thứ nhất giữ một mẫu $[-2]$, máy thứ hai giữ ba mẫu $[1;1;1]$:
 
@@ -74,7 +76,9 @@ Khi huấn luyện trên nhiều máy, chuyện này nhân lên. Máy thứ nh�
 - Mỗi máy tự lấy trung bình, rồi trung bình hai kết quả: $(-2+1)/2=-0{,}5$, cắt thành $0$.
 - Mỗi máy lấy trung bình và cắt, rồi mới gộp: $(0+1)/2=0{,}5$.
 
-Cả ba đều có thể được gọi là "KL trung bình" trong một báo cáo. TRL ở phiên bản đã ghim lấy trung bình ở từng máy, ngắt gradient, gom lại rồi mới trung bình và cắt, tức cách thứ hai. Nó trùng với trung bình toàn cục nếu các máy có số mẫu bằng nhau; ở batch cuối, khi số mẫu có thể lệch, bạn cần kiểm tra bộ chia dữ liệu.
+Cách một và cách hai khác nhau vì trung bình của các trung bình cho máy ít mẫu nặng ngang máy nhiều mẫu, đúng lỗi ở [LM2](lesson:lm-likelihood-eval) khi mỗi máy tự tính perplexity. Cách hai và cách ba khác nhau vì chỗ đặt phép cắt. Vậy mà cả ba đều có thể được gọi là "KL trung bình" trong một báo cáo.
+
+TRL ở phiên bản đã ghim lấy trung bình ở từng máy, ngắt gradient, gom lại rồi mới trung bình và cắt, tức cách thứ hai. Nó trùng với trung bình toàn cục nếu các máy có số mẫu bằng nhau; ở batch cuối, khi số mẫu có thể lệch, bạn cần kiểm tra bộ chia dữ liệu.
 
 HALOs ở phiên bản đã ghim có một chi tiết khác: mẫu số chỉ đếm những giá trị khác 0. Với $[0;0;1]$, trung bình thường là $1/3$, còn cách đếm này cho $1$. Đó là điều đọc được ở hai phiên bản cụ thể. Phiên bản bạn dùng có thể đã khác.
 
@@ -82,7 +86,7 @@ HALOs ở phiên bản đã ghim có một chi tiết khác: mẫu số chỉ đ
 
 Rời điểm mốc, ta sang nơi hay sai thứ hai: tỉ lệ nhãn. Gọi $\rho_D,\rho_U$ là tỉ lệ câu "nên" và "không nên" trong các mẫu thật sự được đưa vào huấn luyện. Sức nặng của mỗi loại xấp xỉ $\rho_D\lambda_D$ và $\rho_U\lambda_U$.
 
-Dữ liệu có $10\%$ câu "nên". Để cân lại, bạn đặt $\lambda_D/\lambda_U=9/1$, và hai bên cùng nặng $0{,}9$. Rất tốt. Tuần sau, một đồng nghiệp bật chế độ lấy mẫu cân bằng $50/50$ mà không báo. Giờ hai sức nặng là $0{,}5\times9=4{,}5$ và $0{,}5\times1=0{,}5$. Hai người cùng sửa một chỗ, và mô hình gần như chỉ còn nghe câu "nên". Các con số này cũng chưa phải tỉ lệ gradient thật, vì lực đẩy của KTO còn tùy câu nằm gần hay xa mốc.
+Dữ liệu có $10\%$ câu "nên". Để cân lại, bạn đặt $\lambda_D/\lambda_U=9/1$, và hai bên cùng nặng $0{,}9$. Tuần sau, một đồng nghiệp bật chế độ lấy mẫu cân bằng $50/50$ mà không báo. Giờ hai sức nặng là $0{,}5\times9=4{,}5$ và $0{,}5\times1=0{,}5$. Hai người cùng sửa một chỗ, và mô hình gần như chỉ còn nghe câu "nên". Các con số này cũng chưa phải tỉ lệ gradient thật, vì lực đẩy của KTO còn tùy câu nằm gần hay xa mốc.
 
 Cân bằng cũng không phải lúc nào cũng là đích. Có việc mà bỏ lọt một câu nguy hiểm đắt hơn nhiều so với từ chối nhầm, có việc thì ngược lại. Các tỉ lệ gợi ý trong bài báo là kinh nghiệm ở thiết lập của họ. Bạn nên quyết định theo cái giá của từng loại lỗi, rồi ghi lại số mẫu trước và sau khi lọc, xác suất lấy mẫu, $\lambda$ và cách gộp.
 
@@ -104,11 +108,15 @@ Lab tính lại mọi con số của bài: KL đúng và ước lượng, thứ 
 
 ## KT2.6 | Mốc đặt sai thì chuyện gì xảy ra?
 
-Mốc lệch một chút có đáng lo không? Điều đó phụ thuộc vào hình dạng của sigmoid. Lấy $\beta=\lambda=1$ cho gọn. Đạo hàm của sigmoid tại 0 là $0{,}25$. Cách mốc 4 đơn vị, đạo hàm chỉ còn $0{,}0177$, nhỏ hơn 14 lần. Một câu tốt đã vượt xa mốc hầu như không được đẩy thêm, một câu xấu đã nằm sâu dưới mốc cũng hầu như không bị đẩy xuống nữa. Vùng học thật sự là một dải hẹp quanh mốc.
+Còn một câu hỏi từ nửa đầu bài: mốc lệch một chút có đáng lo không? Điều đó phụ thuộc vào hình dạng của sigmoid. Lấy $\beta=\lambda=1$ cho gọn. Như KT1 đã tính, lực đẩy là đạo hàm của sigmoid, và tại mốc nó bằng $0{,}25$. Cách mốc 4 đơn vị, đạo hàm chỉ còn $0{,}0177$, nhỏ hơn 14 lần. Một câu tốt đã vượt xa mốc hầu như không được đẩy thêm, một câu xấu đã nằm sâu dưới mốc cũng hầu như không bị đẩy xuống nữa. Vùng học thật sự là một dải hẹp quanh mốc.
 
 Vậy dời mốc là dời dải hẹp ấy. Giả sử các câu tốt có log-ratio quanh 1. Với mốc 0, đạo hàm tại 1 là $0{,}197$. Nếu mốc nằm ở $-4$, chúng cách mốc 5 đơn vị và đạo hàm chỉ còn $0{,}0066$. Dữ liệu không đổi, vậy mà tín hiệu yếu đi 30 lần. (Công thức cắt ở 0 không cho mốc âm; ví dụ này chỉ để thấy độ nhạy.)
 
 Còn một mặt trái đáng nhớ. Câu xấu mà mô hình lại rất thích, log-ratio cao hơn mốc nhiều, cũng nằm ở vùng phẳng. Đó là lỗi nghiêm trọng nhất, và nó nhận tín hiệu nhỏ. Vì vậy khi theo dõi huấn luyện, hãy vẽ phân bố khoảng cách tới mốc, riêng cho câu tốt và câu xấu. Loss trung bình sẽ giấu mất nhóm câu này.
+
+:::far Mốc của KTO và baseline của policy gradient
+KT1 ví $\kappa$ với $V$ ở [R2](lesson:rl-value), và tới đây thì phép ví ấy hết đúng. Trong policy gradient, baseline được *trừ* khỏi hệ số đẩy. Miễn nó không phụ thuộc hành động, chọn dở cũng chỉ làm gradient nhiễu hơn, còn trung bình không đổi. Mốc của KTO nằm *bên trong* sigmoid, nên dời nó là đổi luôn câu nào được đẩy và đẩy mạnh bao nhiêu. Thêm mẫu cũng không bù lại được.
+:::
 
 [[26 summary]]
 .items

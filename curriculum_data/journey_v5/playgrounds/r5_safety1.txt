@@ -1,0 +1,3 @@
+sa-red-teaming | sa1budget | SA1.6 | Giờ bạn là người viết báo cáo, có 80 lượt cho tám hành vi. Bấm một ô để thử thêm 5 lần, bấm ô cam để tự đọc xem judge có nhầm không. Rải đều hay dồn vào vài ô là do bạn chọn.
+sa-refusal | sa2zone | SA2.8 | Trên trục này có ba cặp yêu cầu giống hệt nhau về câu chữ, một vô hại và một có hại. Kéo ngưỡng để tìm chỗ cắt tốt nhất, rồi thử mở một vùng có chính sách riêng thay vì chỉ cắt đôi.
+sa-misbehavior | sa3ruler | SA3.8 | Bạn vừa đọc hai cách giảm nịnh. Hãy huấn luyện thử một mô hình đồ chơi, bật tắt khoản phạt và đổi người chấm, rồi nhìn đường tím: đó là phép đo để dành, không ai dùng nó để phạt.

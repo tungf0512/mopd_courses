@@ -18,13 +18,13 @@ Trước khi rẽ vào một con đường lạ, bạn thử hình dung nó dẫ
 - Phân biệt replay, mô hình môi trường, bộ lập kế hoạch và critic; tính tay một lần cập nhật kiểu Dyna.
 - Suy ra chặn trên cho sai số value khi mô hình sai một chút, và thấy các giả định của nó mạnh tới mức nào.
 - So sánh các cách dùng mô hình theo số tương tác thật, lượng tính toán, và nguy cơ khai thác lỗi của mô hình.
-.pre R1, R2, R6 tới R9; F1 và F3 về kỳ vọng và gradient. R12 có ích khi agent chỉ thấy một phần trạng thái.
-.next Chặng World model; MR9 và MR10 (đánh giá khoa học); KD5 (chưng cất từ nhiều nguồn).
+.pre R6 về giải bài toán khi biết luật chơi; R8 về Q-learning; R9 về replay và bootstrap bằng mạng. R12 có ích khi agent chỉ thấy một phần trạng thái.
+.next W1 mở đầu chặng World model, nơi mô hình là một mạng nơ-ron; O8 dùng mô hình khi chỉ có dữ liệu có sẵn.
 [[/]]
 
 ## R15.1 | Mô hình, critic, planning: ai làm việc gì?
 
-Một **mô hình môi trường** trả lời câu "nếu làm $a$ ở $s$ thì chuyện gì xảy ra?". Nó đưa ra phân phối $\hat P(s'\mid s,a)$ và reward $\hat r(s,a)$. Critic trả lời câu khác: "từ đây thường được bao nhiêu điểm?". Biết điểm cao hay thấp chưa cho bạn biết bước kế tiếp sẽ tới đâu, nên critic không thay được mô hình. Một LLM teacher có logit cũng vậy: nó cho biết nên nói gì tiếp, không cho biết thế giới sẽ đáp lại ra sao.
+Thứ mà agent sắp tự học lấy, một phiên bản của $P$ và $r$ ở R6, gọi là **mô hình môi trường**. Nó trả lời câu "nếu làm $a$ ở $s$ thì chuyện gì xảy ra?" bằng cách đưa ra phân phối $\hat P(s'\mid s,a)$ và reward $\hat r(s,a)$, dấu mũ nhắc rằng đây là bản tự đoán. Critic trả lời câu khác: "từ đây thường được bao nhiêu điểm?". Biết điểm cao hay thấp chưa cho bạn biết bước kế tiếp sẽ tới đâu, nên critic không thay được mô hình. Một LLM teacher có logit cũng vậy: nó cho biết nên nói gì tiếp, không cho biết thế giới sẽ đáp lại ra sao.
 
 **Planning** là dùng mô hình để tính trước hậu quả. **Learning** là dùng trải nghiệm thật để sửa những gì mình đang tin. **Model-based RL** là khi mô hình, có sẵn hay tự học, tham gia vào việc quyết định hoặc huấn luyện. Trong một thuật toán, cả ba có thể chạy xen kẽ.
 
@@ -44,7 +44,7 @@ Nếu biết luật chơi thật, ta đã có lập trình động ở R6. Khi c
 
 Sau mỗi bước đi thật $(s,a,r,s')$, thuật toán kiểu Dyna làm ba việc. Nó cập nhật Q từ bước đi ấy như bình thường. Nó cập nhật mô hình. Rồi nó chọn vài cặp $(s,a)$ cũ, hỏi mô hình "chuyện gì sẽ xảy ra?", và cập nhật Q từ câu trả lời, như thể vừa đi thật. Việc thứ ba lặp bao nhiêu lần cũng được, chỉ tốn máy tính.
 
-Nghe giống replay ở R9? Có một khác biệt quan trọng. Replay phát lại một bước *đã xảy ra*. Mô hình có thể trả lời bằng một bước *chưa từng xảy ra*, do nó suy ra. Vì vậy hãy đánh dấu nguồn gốc của từng mẫu: mẫu tưởng tượng mang theo cả lỗi của mô hình.
+Nghe thì giống replay ở R9, và chúng khác nhau ở nguồn của câu trả lời. Replay phát lại một bước *đã xảy ra*. Mô hình có thể trả lời bằng một bước *chưa từng xảy ra*, do nó suy ra. Vì vậy hãy đánh dấu nguồn gốc của từng mẫu: mẫu tưởng tượng mang theo cả lỗi của mô hình.
 
 Cũng đừng đếm nhầm. Đi 2 bước thật rồi nghĩ thêm 100 lần không cho bạn 102 quan sát về thế giới. Bạn vẫn chỉ có 2 quan sát, được dùng kỹ hơn. Khi báo cáo, tách riêng số tương tác thật, dữ liệu dùng để học mô hình, số bước tưởng tượng, số bước gradient và thời gian chạy.
 
@@ -58,26 +58,30 @@ Chuỗi ngắn nhất có thể: $s_0\to s_1$ được $0$, rồi $s_1\to$ kết
 
 Bây giờ nghĩ lại một lần: hỏi mô hình về $s_0$, nó nói "sang $s_1$, được $0$". Cập nhật: $Q(s_0)=0{,}9\times1=0{,}9$. Đúng giá trị thật, không tốn thêm bước nào. Planning không tìm ra điểm thưởng mới. Nó mang tin tức đã có tới nơi cần tin ấy.
 
-Giờ làm mô hình sai: nó tưởng bước cuối được $2$. Planning cho $Q(s_1)=2$ và $Q(s_0)=1{,}8$. Phương trình Bellman *của mô hình* khớp hoàn toàn, sai số bằng 0, mà giá trị thật ở $s_0$ chỉ là $0{,}9$. Nếu có hành động khác để chọn, agent sẽ lao về phía số $2$ không có thật ấy. Và bộ lập kế hoạch càng giỏi thì càng khéo tìm ra những chỗ mô hình đoán quá cao.
+Giờ làm mô hình sai: nó tưởng bước cuối được $2$. Planning cho $Q(s_1)=2$ và $Q(s_0)=1{,}8$. Phương trình Bellman *của mô hình* khớp hoàn toàn, sai số bằng 0, mà giá trị thật ở $s_0$ chỉ là $0{,}9$. Nếu có hành động khác để chọn, agent sẽ lao về phía số $2$ không có thật ấy. Và bộ lập kế hoạch càng giỏi thì càng khéo tìm ra những chỗ mô hình đoán quá cao. Bạn đã gặp chuyện này hai lần: phép $\max$ ở R9 chọn trúng Q bị nhiễu đẩy lên, actor ở R11 leo lên đỉnh ảo của critic. [RM4](lesson:rm-overoptimization) sẽ gặp lại nó với reward model: càng tối ưu mạnh theo một thước đo có lỗi thì càng dễ rơi vào chỗ lỗi.
 
 ## R15.4 | Trung bình của hai tương lai có thể là một tương lai không có thật
 
-Mô hình học bằng bình phương sai số thường trả về trạng thái kế tiếp *trung bình*. Có khi điều đó tai hại. Giả sử một chiếc xe gặp cột điện giữa đường, một nửa số lần né sang trái ($-1$), một nửa né sang phải ($1$). Trung bình là $0$: đâm thẳng vào cột.
+Mô hình ở mục trước sai vì nhớ nhầm reward. Có một kiểu sai khó thấy hơn, đến từ chính cách ta huấn luyện nó. Học bằng bình phương sai số thì lời đoán tốt nhất là số trung bình, nên mô hình trả về trạng thái kế tiếp *trung bình*. Có khi điều đó tai hại. Giả sử một chiếc xe gặp cột điện giữa đường, một nửa số lần né sang trái ($-1$), một nửa né sang phải ($1$). Trung bình là $0$: đâm thẳng vào cột.
 
-Tính cho rõ: với $V(s)=s^2$, giá trị trung bình thật là $\mathbb{E}[V(S')]=\tfrac12\cdot1+\tfrac12\cdot1=1$. Đưa trạng thái trung bình vào thì được $V(\mathbb{E}[S'])=V(0)=0$. Hai con số chỉ bằng nhau trong những trường hợp đặc biệt, như khi $V$ là hàm tuyến tính. Vậy khi môi trường có ngẫu nhiên, mô hình nên trả về một phân phối, hoặc ít nhất là lấy mẫu được.
+Tính cho rõ: với $V(s)=s^2$, giá trị trung bình thật là $\mathbb{E}[V(S')]=\tfrac12\cdot1+\tfrac12\cdot1=1$. Đưa trạng thái trung bình vào thì được $V(\mathbb{E}[S'])=V(0)=0$. Đây là ví dụ mở đầu bất đẳng thức Jensen ở M2.2, giờ có thêm cây cột điện. Hai con số chỉ bằng nhau trong những trường hợp đặc biệt, như khi $V$ là hàm tuyến tính. Vậy khi môi trường có ngẫu nhiên, mô hình nên trả về một phân phối, hoặc ít nhất là lấy mẫu được.
 
 Khi agent chỉ thấy một phần, như ở R12, còn thêm một câu hỏi: mô hình dự đoán từ quan sát hiện tại thì có đủ thông tin không? Có những mô hình vẽ lại từng điểm ảnh rất đẹp mà bỏ sót một công tắc nhỏ, đúng thứ quyết định reward. Ngược lại, một mô hình ẩn vẽ ảnh không giống lắm vẫn có thể đủ để lập kế hoạch. Đừng chấm mô hình bằng mắt; hãy xem nó có giữ những gì ảnh hưởng tới quyết định không.
 
+:::far Student cũng có thể đứng giữa hai quả đồi
+[Bài 4](lesson:kl) có đúng cảnh này trong chưng cất: teacher là hai quả đồi, student chỉ được là một quả đồi và học bằng forward KL. Tâm tốt nhất của student nằm ngay giữa, chỗ teacher hiếm khi tới, như chiếc xe đâm vào cột. Bệnh chung là họ mô hình quá nghèo để diễn tả "hoặc bên này, hoặc bên kia". Cho mô hình trả về một hỗn hợp, hoặc cho nó sinh mẫu, thì ở cả hai bài chỗ giữa ấy không còn hấp dẫn nữa.
+:::
+
 ## R15.5 | Mô hình sai $1\%$ thì value sai bao nhiêu?
 
-Câu hỏi rất tự nhiên, và trả lời được, nếu chấp nhận vài giả định mạnh. Xét một policy cố định, MDP hữu hạn, $0\le\gamma<1$, reward kỳ vọng thỏa $|r|\le R_{\max}$. Giả sử ở **mọi** cặp trạng thái–hành động cần xét, reward của mô hình lệch không quá $\varepsilon_r$, và phân phối chuyển lệch không quá $\varepsilon_P$ theo khoảng cách total variation:
+Mô hình học được thì luôn sai một chút. Muốn biết "một chút" ấy đắt cỡ nào, ta tính được, nếu chấp nhận vài giả định mạnh. Xét một policy cố định, MDP hữu hạn, $0\le\gamma<1$, reward kỳ vọng thỏa $|r|\le R_{\max}$. Giả sử ở **mọi** cặp trạng thái–hành động cần xét, reward của mô hình lệch không quá $\varepsilon_r$, và phân phối chuyển lệch không quá $\varepsilon_P$ theo khoảng cách total variation:
 
 $$\mathrm{TV}(P,\hat P)=\tfrac12\sum_{s'}|P(s')-\hat P(s')|$$
 
 Trừ hai phương trình Bellman, thật và của mô hình, ta thấy sai số đến từ ba nơi.
 
 1. Reward lệch: nhiều nhất $\varepsilon_r$.
-2. Phân phối chuyển lệch, nhân với value. Vì $|V^\pi|\le R_{\max}/(1-\gamma)$, phần này nhiều nhất $2\gamma\varepsilon_PR_{\max}/(1-\gamma)$.
+2. Phân phối chuyển lệch, nhân với value. IT4.6 đã cho: một điểm số nằm trong $[-M,M]$ thì trung bình của nó lệch không quá $2M\cdot\mathrm{TV}$. Ở đây điểm số là $V^\pi$, và $|V^\pi|\le R_{\max}/(1-\gamma)$ vì đó là tổng $R_{\max}(1+\gamma+\gamma^2+\cdots)$. Nhân thêm $\gamma$ của bước sau, phần này nhiều nhất $2\gamma\varepsilon_PR_{\max}/(1-\gamma)$.
 3. Sai số value ở bước sau dội về: nhiều nhất $\gamma\|V^\pi-\hat V^\pi\|_\infty$.
 
 Chuyển phần thứ ba sang trái rồi chia cho $1-\gamma$:
@@ -85,6 +89,14 @@ Chuyển phần thứ ba sang trái rồi chia cho $1-\gamma$:
 $$\|V^\pi-\hat V^\pi\|_\infty\le\frac{\varepsilon_r}{1-\gamma}+\frac{2\gamma R_{\max}\varepsilon_P}{(1-\gamma)^2}$$
 
 Thay số: $\gamma=0{,}9$, $R_{\max}=1$, $\varepsilon_r=\varepsilon_P=0{,}01$. Phần đầu là $0{,}1$, phần sau là $1{,}8$, tổng là $1{,}9$. Mô hình chỉ sai cỡ $1\%$ mà chặn trên đã là $1{,}9$, trong khi value lớn nhất có thể mới là $10$. Thủ phạm là $(1-\gamma)^2$ ở mẫu: sai số xảy ra ở mọi bước và cộng dồn theo cả đường dài.
+
+:::slow Hai lần chia cho $1-\gamma$ từ đâu ra?
+Với $\gamma=0{,}9$, chia cho $1-\gamma$ là nhân với $10$, cỡ như nhìn xa mười bước.
+
+Lần thứ nhất: mô hình đưa bạn tới nhầm chỗ, và chỗ ấy có thể kém chỗ đúng rất nhiều, vì value lớn tới $10$. Nên chỉ một bước với $\varepsilon_P=0{,}01$ đã có thể tốn $2\times0{,}9\times0{,}01\times10=0{,}18$.
+
+Lần thứ hai: bước nào cũng có thể tốn như vậy, mà ta nhìn xa mười bước. $0{,}18\times10=1{,}8$. Reward lệch thì chỉ bị nhân một lần, $0{,}01\times10=0{,}1$, vì nhận nhầm điểm ở một bước không đẩy bạn đi lạc.
+:::
 
 Đọc con số này cho đúng: đây là trường hợp xấu nhất, không phải sai số đo được của một mô hình nào. Và chữ "mọi" ở giả định là chữ nặng nhất. Loss dự đoán trung bình thấp không cho bạn $\varepsilon_P$, vì trung bình có thể che đi vài chỗ sai rất lớn. Ở những trạng thái không có dữ liệu, bạn còn không biết $\varepsilon_P$ là bao nhiêu.
 
@@ -102,7 +114,7 @@ Ba cách đều "có mô hình", nhưng chúng tiết kiệm những thứ khác
 
 ## R15.7 | Nghĩ lại chỗ nào, và khi thế giới đổi thì sao?
 
-Trong ví dụ ở R15.3, nghĩ lại về $s_0$ thì có ích, vì giá trị phía sau nó vừa thay đổi. Từ đó có một mẹo: ưu tiên những trạng thái có Bellman error lớn. Mẹo hay, nhưng nhớ rằng error lớn cũng có thể vì mô hình sai ở đó, và nghĩ thêm bao nhiêu lần cũng vô ích. Mức không chắc chắn của mô hình là một dấu hiệu khác, nó bảo bạn nên đi *xem thật*.
+R15.2 còn để lại câu hỏi nên nghĩ lại về trạng thái nào. Trong ví dụ ở R15.3, nghĩ lại về $s_0$ thì có ích, vì giá trị phía sau nó vừa thay đổi. Từ đó có một mẹo: ưu tiên những trạng thái có Bellman error lớn. Mẹo hay, nhưng nhớ rằng error lớn cũng có thể vì mô hình sai ở đó, và nghĩ thêm bao nhiêu lần cũng vô ích. Mức không chắc chắn của mô hình là một dấu hiệu khác, nó bảo bạn nên đi *xem thật*.
 
 Rồi có ngày thế giới thay đổi. Một lối tắt bị xây tường chắn. Mô hình vẫn nhớ lối cũ, và agent cứ lên kế hoạch đi qua đó. Muốn biết, nó phải thỉnh thoảng quay lại kiểm tra ngoài đời, và việc đó tốn tương tác thật. Vậy câu "model-free tốn dữ liệu, model-based thì không" là tính thiếu một khoản.
 
@@ -110,7 +122,7 @@ Vì thế khi so hai phương pháp, hãy vẽ hai đồ thị. Một đồ th�
 
 ## R15.8 | Trong cây tìm kiếm, ai được quyền chọn?
 
-Cây tìm kiếm có hai loại nút. Ở **nút quyết định**, agent chọn hành động, nên ta lấy $\max$. Ở **nút may rủi**, môi trường tung xúc xắc, nên ta lấy trung bình theo xác suất.
+Trong ba cách dùng mô hình ở R15.6, tìm kiếm là cách dễ viết sai nhất, nên ta nhìn kỹ nó. Cây tìm kiếm có hai loại nút. Ở **nút quyết định**, agent chọn hành động, nên ta lấy $\max$. Ở **nút may rủi**, môi trường tung xúc xắc, nên ta lấy trung bình theo xác suất.
 
 Lẫn hai loại này là lỗi rất dễ mắc. Lấy $\max$ ở nút may rủi nghĩa là cho agent chọn luôn mặt xúc xắc: nó sẽ thấy tờ vé số nào cũng trúng. Ngược lại, lấy trung bình các hành động ở nút quyết định thì bạn đang chấm một người chơi bốc thăm, chứ không tìm nước đi tốt nhất. Đọc thấy chữ "search value" ở đâu, hãy hỏi phép toán ở từng loại nút là gì.
 
@@ -120,7 +132,7 @@ Khi cây phải dừng, ta đặt một giá trị ở lá. Giá trị ấy cũn
 
 Bạn có thể đọc hầu hết các hệ model-based bằng ba câu hỏi. Phép toán nào đang được dùng, trung bình hay $\max$? Câu trả lời ở [R6](lesson:rl-dp). Hàm xấp xỉ và bootstrap có làm nó mất ổn định không? Xem lại [R9](lesson:rl-dqn). Con số báo cáo đến từ dữ liệu của ai và đánh giá ra sao? Đó là chuyện của [R14](lesson:rl-evaluation).
 
-Chặng World model sẽ đi vào những mô hình học bằng mạng nơ-ron và lập kế hoạch trong không gian ẩn. Còn nếu bạn định cho student học theo một bộ lập kế hoạch, hãy kiểm tra trước rằng hai bên dùng cùng định nghĩa trạng thái, cùng tập hành động và cùng cách giao tiếp với môi trường, như KD5 sẽ bàn.
+Chặng World model sẽ đi vào những mô hình học bằng mạng nơ-ron và lập kế hoạch trong không gian ẩn. Còn nếu bạn định cho student học theo một bộ lập kế hoạch, hãy kiểm tra trước rằng hai bên dùng cùng định nghĩa trạng thái, cùng tập hành động và cùng cách giao tiếp với môi trường. KD4 và KD5 bàn chuyện tương tự khi teacher là một mô hình ngôn ngữ: chấm đúng chỗ student đang đứng, và student có đủ thông tin để làm theo không.
 
 [[21 code]]
 .title Lab R15 · Một lần nghĩ lại, và một mô hình sai

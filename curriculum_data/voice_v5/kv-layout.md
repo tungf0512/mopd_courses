@@ -19,8 +19,8 @@ Một câu 128.000 token có thể chiếm hơn 60 GiB chỉ để nhớ lại n
 - Tách ba thứ: dữ liệu thật, chỗ đã cấp phát, và phần hao phí.
 - Theo một bảng trang và cơ chế chép riêng khi cần ghi (copy-on-write).
 - Suy ra cách sắp lại cache ở mọi lớp khi beam search đổi nhánh cha.
-.pre KV1, AT2, PE2; TK2 về ranh giới token.
-.next KV3 về cache gần đúng và cache hết hiệu lực; S2 về xếp lịch.
+.pre KV1 về cách đếm vị trí trong cache, AT2 về số head key/value, PE2 về vị trí trong câu, TK2 về ranh giới token.
+.next KV3 hỏi khi nào cache đã cất không còn dùng được. SD4 dùng tới phần sắp lại nhánh của beam search.
 [[/]]
 
 ## KV2.1 | Đếm dữ liệu trước, đếm chỗ chứa sau
@@ -31,9 +31,9 @@ $$2\,L\,B\,T\,H_{kv}\,D_{\text{head}}\,b\ \text{byte}$$
 
 Số 2 đứng đầu là vì có hai tensor, key và value. Nó không phải số byte, cũng không phải số lượt forward.
 
-Công thức gọn như vậy vì ta giả định các lớp giống nhau, cache không nén, key và value cùng kiểu số. Nếu các chuỗi dài ngắn khác nhau và được xếp sát nhau, thay $BT$ bằng tổng độ dài. Còn nếu mỗi lớp một kiểu, phải quay về cộng từng lớp $l$ và từng request $r$: $T_{l,r}H_{kv,l}(D_{k,l}b_{K,l}+D_{v,l}b_{V,l})$. Mô hình trộn nhiều loại lớp thường rơi vào trường hợp này.
+Công thức gọn như vậy vì ta giả định các lớp giống nhau, cache không nén, key và value cùng kiểu số. Nếu các chuỗi dài ngắn khác nhau và được xếp sát nhau, thay $BT$ bằng tổng độ dài. Còn nếu mỗi lớp một kiểu, phải quay về cộng từng lớp $l$ và từng request $r$: $T_{l,r}H_{kv,l}(D_{k,l}b_{K,l}+D_{v,l}b_{V,l})$. Vẫn là phép nhân ấy, chỉ khác là mỗi lớp mang số token, số head và kiểu số riêng, còn key và value được tính tách nhau. Mô hình trộn nhiều loại lớp thường rơi vào trường hợp này.
 
-Con số thu được mới là dữ liệu thật. Bảng quản lý khối, phần đệm cho thẳng hàng, thang đo khi lượng tử hóa, bộ nhớ mà trình cấp phát giữ sẵn và vùng nháp lúc tính đều chưa được cộng vào.
+Con số thu được mới là dữ liệu thật. Bảng quản lý khối, phần đệm cho thẳng hàng, bộ nhớ mà trình cấp phát giữ sẵn và vùng nháp lúc tính đều chưa được cộng vào.
 
 [[4 anim]]
 % scene=kvcache id=anim-kv-layout-1
@@ -57,7 +57,7 @@ Bây giờ thử cỡ thật: $L=32$, $D_{\text{head}}=128$, $b=2$, $B=1$, $T=12
 
 ## KV2.3 | Chia trang: tách vị trí trong câu khỏi chỗ trong bộ nhớ
 
-Nếu bắt mỗi cache phải nằm liền một dải, ta gặp thế khó: dành sẵn chỗ cho độ dài tối đa thì phí, mà cấp vừa đủ thì khi câu dài ra lại phải chép cả dải sang chỗ khác. Chia trang giải thế khó ấy. Cắt chuỗi thành các khối nhỏ, khối nào đặt ở đâu cũng được, miễn có một bảng ghi lại.
+62,5 GiB là khi mọi token đã có mặt. Lúc request mới tới, ta chưa biết câu sẽ dài tới đâu. Nếu bắt mỗi cache phải nằm liền một dải, ta gặp thế khó: dành sẵn chỗ cho độ dài tối đa thì phí, mà cấp vừa đủ thì khi câu dài ra lại phải chép cả dải sang chỗ khác. Chia trang giải thế khó ấy. Cắt chuỗi thành các khối nhỏ, khối nào đặt ở đâu cũng được, miễn có một bảng ghi lại.
 
 Lấy khối 4 ô và hai chuỗi dài 5 và 3. Chuỗi thứ nhất cần $\lceil 5/4\rceil=2$ khối, chuỗi thứ hai cần $\lceil 3/4\rceil=1$ khối. Tổng cộng 3 khối, tức 12 ô, trong đó 8 ô có dữ liệu và 4 ô bỏ trống. Nếu dành sẵn cho mỗi chuỗi 8 ô thì phải cấp tới 16.
 
@@ -67,7 +67,7 @@ Có một chỗ dễ nhầm: số thứ tự của khối vật lý không liên
 
 ## KV2.4 | Hai request dùng chung phần đầu
 
-Rất nhiều request mở đầu bằng cùng một đoạn hướng dẫn hệ thống. Cất một đoạn giống hệt nhau cả nghìn lần thì thật phí, nên ta cho chúng trỏ chung vào một bộ khối.
+Bảng trang còn cho thêm một món lợi: hai bảng có thể trỏ vào cùng một khối. Rất nhiều request mở đầu bằng cùng một đoạn hướng dẫn hệ thống, và khi huấn luyện GRPO thì cả nhóm câu trả lời đi ra từ đúng một prompt. Cất một đoạn giống hệt nhau nhiều lần thì thật phí, nên ta cho chúng trỏ chung vào một bộ khối.
 
 Thế nào là "giống nhau"? Phải cùng dãy ID token, cùng mô hình và adapter, cùng cách mã hóa vị trí, cùng mask, và cùng mọi đầu vào khác từng ảnh hưởng tới trạng thái ẩn. Nhìn giống nhau trên màn hình là chưa đủ, vì tokenizer có thể cắt hai văn bản theo hai kiểu; [TK2](lesson:tk-bpe) có ví dụ. Hai request có đoạn *cuối* giống nhau mà đoạn đầu khác thì cũng không dùng chung được, vì trạng thái ở đoạn cuối đã mang dấu vết của những gì đứng trước.
 
@@ -77,7 +77,7 @@ Lab minh họa đúng lỗi này bằng Python thường: hai biến cùng trỏ
 
 ## KV2.5 | Beam search đổi nhánh: đổi điểm thì phải đổi cả ký ức
 
-Beam search giữ vài câu dở dang tốt nhất và mở rộng chúng. Sau mỗi bước, một câu cũ có thể sinh ra hai câu mới, còn câu khác bị loại. Ví dụ danh sách cha là $[2,0,2]$: nhánh mới 0 đi tiếp từ nhánh cũ 2, nhánh mới 1 từ nhánh cũ 0, nhánh mới 2 cũng từ nhánh cũ 2.
+Dùng chung còn rắc rối hơn khi các nhánh liên tục sinh ra và mất đi. Beam search, cách giải mã đã gặp ở F8.6, giữ vài câu dở dang tốt nhất và mở rộng chúng. Sau mỗi bước, một câu cũ có thể sinh ra hai câu mới, còn câu khác bị loại. Ví dụ danh sách cha là $[2,0,2]$: nhánh mới 0 đi tiếp từ nhánh cũ 2, nhánh mới 1 từ nhánh cũ 0, nhánh mới 2 cũng từ nhánh cũ 2.
 
 Lúc này cache phải được sắp lại theo đúng danh sách ấy, ở **mọi lớp**. Độ dài, vị trí, mask, tham chiếu khối và trạng thái riêng của bộ giải mã cũng phải đi theo. Nếu bạn chỉ đổi thứ tự logit mà quên cache, nhánh mới 0 sẽ viết tiếp câu của nhánh cũ 2 trong khi đọc ký ức của nhánh cũ 0. Chương trình không báo lỗi gì, câu văn chỉ hỏng dần.
 
@@ -112,7 +112,13 @@ Vậy ranh giới nằm ở đâu? Xét riêng một token: chép hai lượt l�
 .cap Đường truyền nhanh hơn mức này thì nên chép, chậm hơn thì nên tính lại.
 [[/]]
 
-Độ dài 8.000 biến mất khỏi phép so, vì cả hai cách đều tốn tỉ lệ với số token. Ngoài đời còn hai điều đáng cân nhắc. Tính lại chiếm sức tính của GPU, tức là lấy phần của request khác, còn chép chủ yếu chiếm đường truyền. Và nếu phần đầu dùng chung vẫn còn trong cache nhờ một request khác, bạn chỉ phải tính lại phần đuôi.
+Độ dài 8.000 biến mất khỏi phép so, vì cả hai cách đều tốn tỉ lệ với số token.
+
+Ngoài đời còn hai điều đáng cân nhắc. Tính lại chiếm sức tính của GPU, tức là lấy phần của request khác, còn chép chủ yếu chiếm đường truyền. Và nếu phần đầu dùng chung vẫn còn trong cache nhờ một request khác, bạn chỉ phải tính lại phần đuôi.
+
+:::far Giữ hay tính lại: câu hỏi cũ
+Bạn đã gặp nó ở [BP1](lesson:bp-graph): thiếu chỗ cho activation thì bỏ bớt rồi chạy lại lượt đi khi cần, gọi là activation checkpointing. Ở S1.9, ta lưu hidden state của teacher rồi nhân lại ra logits. Lần nào cũng so hai thời gian: đọc lại thứ đã cất mất bao lâu, và tính lại mất bao lâu. Đổi phần cứng thì câu trả lời có thể đổi theo, nên hãy nhớ phép so hơn là nhớ kết luận.
+:::
 
 [[27 summary]]
 .items

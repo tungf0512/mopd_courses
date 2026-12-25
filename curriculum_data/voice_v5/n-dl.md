@@ -18,13 +18,17 @@ Hồi quy logistic chỉ kẻ được đường thẳng. Vậy mà chỉ cần 
 - Giải thích một MLP làm gì, hàm kích hoạt để làm gì, và vì sao gradient có thể teo mất trong mạng sâu.
 - Nói được ba ý tưởng của CNN: nhìn cục bộ, dùng chung trọng số, và pooling.
 - Giải thích vì sao Transformer thay thế RNN trong phần lớn bài toán ngôn ngữ.
-.pre N1 về hồi quy tuyến tính và logistic; F5 về backprop.
-.next F6 và F7 về Transformer, N5 để tự xây một GPT, B3 về khả năng tổng quát hóa.
+.pre N1 cho hồi quy tuyến tính và logistic, chính là một nơ-ron chưa ghép với ai. F5 cho backprop, cách khởi tạo và đường tắt residual, ba thứ giữ cho mạng sâu còn học được.
+.next B3 hỏi mô hình uốn được theo dữ liệu thì có thật sự hiểu bài không. F6 và F7 dựng attention rồi cả khối Transformer, N5 ghép các khối ấy thành một GPT.
 [[/]]
 
-Bài N1 dừng lại ở một giới hạn: hồi quy logistic chỉ tách được hai lớp bằng một đường thẳng. Để đi tiếp, ta lấy chính nó làm viên gạch. Một **nơ-ron nhân tạo** tính tổng có trọng số của đầu vào, giống hệt hồi quy tuyến tính, rồi đưa kết quả qua một hàm phi tuyến gọi là **hàm kích hoạt**. Nhiều nơ-ron đứng cạnh nhau tạo thành một **lớp**, viết gọn được bằng một phép nhân ma trận. Xếp nhiều lớp nối tiếp nhau thì thành deep learning.
+Bài N1 dừng lại ở một giới hạn: hồi quy logistic chỉ tách được hai lớp bằng một đường thẳng. Để đi tiếp, ta lấy chính nó làm viên gạch. Một **nơ-ron nhân tạo** tính tổng có trọng số của đầu vào, giống hệt hồi quy tuyến tính, rồi đưa kết quả qua một hàm phi tuyến gọi là **hàm kích hoạt**. Nhiều nơ-ron đứng cạnh nhau tạo thành một *lớp*, viết gọn được bằng một phép nhân ma trận. Xếp nhiều lớp nối tiếp nhau thì thành deep learning.
 
 ## N2.1 | MLP và vì sao cần phi tuyến
+
+Một viên gạch thì chưa hơn gì N1, vậy ta thử đặt hai viên cạnh nhau. Đầu vào là một con số $x$. Nơ-ron thứ nhất tính $\max(0,x)$, nơ-ron thứ hai tính $\max(0,-x)$, rồi lớp sau cộng hai kết quả lại. Tại $x=3$ ta được $3+0=3$, tại $x=-2$ ta được $0+2=2$. Đó là $|x|$, một hình chữ V mà không đường thẳng nào vẽ nổi. Phép $\max(0,\cdot)$, thay số âm bằng 0, có tên là ReLU.
+
+MLP là cách ghép ấy, viết cho đầu vào nhiều chiều.
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): h=\phi(W_1x+b_1),\qquad \hat{y}=W_2h+b_2
@@ -34,7 +38,7 @@ Bài N1 dừng lại ở một giới hạn: hồi quy logistic chỉ tách đư
 - \phi(\cdot) :: Hàm kích hoạt phi tuyến như ReLU hay GELU, áp dụng riêng cho từng phần tử.
 - W_2h+b_2 :: Lớp tuyến tính thứ hai, đọc kết quả ra từ không gian ẩn.
 .whole Hai lớp tuyến tính kẹp một phép bẻ cong ở giữa. Bạn sẽ gặp lại đúng cấu trúc này trong khối MLP của Transformer (bài F7).
-.intuition Lấy đầu vào là một con số $x$ và hai nơ-ron ẩn: một nơ-ron tính $\max(0,x)$, một nơ-ron tính $\max(0,-x)$. Cộng lại, bạn được $|x|$, một hình chữ V mà không đường thẳng nào vẽ nổi. Bỏ $\phi$ đi thì hai lớp gộp lại chỉ còn một phép tuyến tính, với ma trận $W_2W_1$, và xếp thêm bao nhiêu lớp cũng vậy (bài B1).
+.intuition Hình chữ V ở trên ứng với $W_1=(1,-1)^\top$, $W_2=(1,1)$, hai bias bằng 0 và $\phi$ là ReLU. Bỏ $\phi$ đi thì hai lớp gộp lại chỉ còn một phép tuyến tính với ma trận $W_2W_1$, ở đây là $1\cdot1+1\cdot(-1)=0$. Chữ V xẹp thành một đường nằm ngang. Xếp thêm bao nhiêu lớp cũng vậy, vì tích của các ma trận vẫn là một ma trận (bài B1).
 .origin Định lý xấp xỉ vạn năng (Cybenko 1989, Hornik 1991) nói rằng một MLP một tầng ẩn đủ rộng xấp xỉ được mọi hàm liên tục trên một miền compact, với giả định phù hợp về hàm kích hoạt. Định lý chỉ bảo rằng bộ trọng số ấy tồn tại. Nó không cho biết cần bao nhiêu dữ liệu để tìm ra, và trong thực tế mạng sâu thường học hiệu quả hơn mạng chỉ rộng.
 [[/]]
 
@@ -59,6 +63,8 @@ Về lý thuyết, hàm phi tuyến nào cũng giúp mạng thoát khỏi đư�
 - GELU và SiLU (Swish) :: Phiên bản mượt của ReLU, có trong hầu hết Transformer hiện đại: GELU trong GPT, SiLU trong khối SwiGLU của LLaMA (bài F7).
 [[/]]
 
+Mỗi lớp còn nhân với trọng số của nó, nên độ lớn của trọng số lúc khởi tạo cũng quyết định tín hiệu phình ra hay tắt đi. F5.5 đã tính ra mức vừa đủ cho ReLU là $\operatorname{Var}(W)=2/n$, với $n$ là số đầu vào của lớp. Kéo thử ra khỏi mức 2 xem 20 lớp phóng đại sai lệch ấy tới đâu.
+
 [[8 viz]]
 % id=initdepth
 [[/]]
@@ -67,13 +73,17 @@ Về lý thuyết, hàm phi tuyến nào cũng giúp mạng thoát khỏi đư�
 
 Muốn đưa một bức ảnh vào MLP, bạn phải duỗi nó thành một hàng dài các con số. Từ lúc đó mạng không còn biết pixel nào nằm cạnh pixel nào. Thật phí, vì cạnh, góc hay hoa văn đều là chuyện của những pixel đứng gần nhau.
 
-**Mạng tích chập (CNN)** giữ nguyên bức ảnh và trượt một bộ lọc nhỏ, chẳng hạn $3\times3$, trên khắp mặt ảnh. Cách làm này gói ba ý tưởng. Mỗi đầu ra chỉ nhìn một vùng nhỏ, gọi là **kết nối cục bộ**. Cùng một bộ lọc được dùng ở mọi vị trí, gọi là **chia sẻ trọng số**: bộ lọc phát hiện cạnh dọc ở góc trái thì cũng có ích ở góc phải. Cuối cùng, **pooling** thu nhỏ ảnh dần, nhờ đó các lớp sau nhìn được vùng rộng hơn.
+**Mạng tích chập (CNN)** giữ nguyên bức ảnh và trượt một bộ lọc nhỏ, chẳng hạn $3\times3$, trên khắp mặt ảnh. Ở mỗi chỗ dừng, nó nhân từng ô của bộ lọc với pixel nằm bên dưới rồi cộng lại, giống một nơ-ron nhìn qua ô cửa nhỏ. Cách làm này gói ba ý tưởng. Mỗi đầu ra chỉ nhìn một vùng nhỏ, gọi là *kết nối cục bộ*. Cùng một bộ lọc được dùng ở mọi vị trí, gọi là *chia sẻ trọng số*: bộ lọc phát hiện cạnh dọc ở góc trái thì cũng có ích ở góc phải. Cuối cùng, *pooling* gộp mỗi nhóm ô cạnh nhau thành một số, chẳng hạn lấy số lớn nhất, nên ảnh nhỏ dần và các lớp sau nhìn được vùng rộng hơn.
 
-Với đầu vào kích thước $n$, bộ lọc kích thước $k$, padding $p$ (số pixel đệm mỗi bên) và bước trượt $s$, kích thước đầu ra là
+Bản đồ đầu ra lớn bằng số chỗ bộ lọc đứng được. Trên một hàng 5 pixel, bộ lọc rộng 3 đứng được ở $5-3+1=3$ chỗ. Tổng quát, với đầu vào kích thước $n$, bộ lọc kích thước $k$, padding $p$ (số pixel đệm mỗi bên) và bước trượt $s$, kích thước đầu ra là
 
 $$\left\lfloor\frac{n+2p-k}{s}\right\rfloor+1$$
 
-Chia sẻ trọng số tiết kiệm tới mức nào? Một lớp tích chập $3\times3$ từ 32 lên 64 kênh có $32\times64\times9+64=18\,496$ tham số, dù ảnh lớn cỡ nào. Một lớp nối đầy đủ giữa hai khối cùng kích thước sẽ cần tới hàng triệu. Ta đã cài sẵn vào mạng một giả định về dữ liệu ảnh, và giả định đúng thì mạng học nhanh hơn với ít ví dụ hơn. Người ta gọi giả định kiểu này là **thiên kiến quy nạp** (inductive bias).
+Chia sẻ trọng số tiết kiệm tới mức nào? Lấy một lớp tích chập $3\times3$ từ 32 lên 64 kênh. Mỗi kênh ra có một bộ lọc riêng, và bộ lọc ấy nhìn cả 32 kênh vào nên gồm $32\times9$ trọng số. Nhân cho 64 bộ lọc rồi thêm 64 bias, ta có $32\times64\times9+64=18\,496$ tham số, dù ảnh lớn cỡ nào. Một lớp nối đầy đủ giữa hai khối cùng kích thước sẽ cần tới hàng triệu.
+
+Ta đã cài sẵn vào mạng một giả định về dữ liệu ảnh, và giả định đúng thì mạng học nhanh hơn với ít ví dụ hơn. Giả định kiểu này gọi là **thiên kiến quy nạp** (inductive bias).
+
+Muốn nhìn được cả bức ảnh, CNN phải xếp nhiều lớp, và tín hiệu lại dễ phình hoặc tắt. Cách chữa quen thuộc là đường tắt residual ở F5.6: mỗi khối giữ nguyên đầu vào $x$ rồi cộng thêm phần $F(x)$ nó tính được.
 
 [[12 anim]]
 % scene=residual id=anim-n-dl-2
@@ -82,11 +92,15 @@ Chia sẻ trọng số tiết kiệm tới mức nào? Một lớp tích chập 
 
 ## N2.4 | RNN, LSTM và vì sao Transformer thay thế chúng
 
-Ảnh có hàng xóm, còn câu văn có trước có sau. **RNN** đọc chuỗi theo đúng cách ta đọc sách: từng phần tử một, vừa đọc vừa cập nhật một bản ghi nhớ gọi là trạng thái ẩn, $h_t=\phi(Wh_{t-1}+Ux_t)$.
+Ảnh có hàng xóm, còn câu văn có trước có sau. **RNN** đọc chuỗi theo đúng cách ta đọc sách: từng phần tử một, vừa đọc vừa cập nhật một bản ghi nhớ gọi là trạng thái ẩn, $h_t=\phi(Wh_{t-1}+Ux_t)$. Ở đây $x_t$ là phần tử thứ $t$, còn $W$ và $U$ là hai ma trận dùng chung cho mọi bước.
 
-Cách đọc này vướng hai chỗ. Chỗ thứ nhất là trí nhớ: để học được mối liên hệ giữa từ đầu và từ cuối, gradient phải đi ngược qua hàng trăm bước thời gian, nên dễ teo mất hoặc bùng nổ. **LSTM** (Hochreiter và Schmidhuber, 1997) thêm các "cổng" để giữ thông tin lâu hơn. Chỗ thứ hai là tốc độ: bước sau phải chờ bước trước, nên GPU phần lớn thời gian ngồi không.
+Cách đọc này vướng hai chỗ. Chỗ thứ nhất là trí nhớ: để học được mối liên hệ giữa từ đầu và từ cuối, gradient phải đi ngược qua hàng trăm bước thời gian, nên dễ teo mất hoặc bùng nổ. LSTM (Hochreiter và Schmidhuber, 1997) thêm các "cổng" để giữ thông tin lâu hơn. Chỗ thứ hai là tốc độ: bước sau phải chờ bước trước, nên GPU phần lớn thời gian ngồi không.
 
 **Transformer** (bài F6 và F7) gỡ cả hai. Attention cho mỗi token nhìn thẳng vào các token khác, nên đường đi của gradient rất ngắn. Khi huấn luyện, mọi vị trí được tính song song, đúng kiểu việc mà phần cứng như B300 làm giỏi nhất.
+
+:::far RNN là một mạng rất sâu
+Duỗi RNN theo thời gian, bạn được một mạng có số lớp bằng độ dài chuỗi, lớp nào cũng dùng chung một $W$. Vậy phép nhân $c^L$ ở F5.5 quay lại, với $L$ là số token. LSTM và residual chữa bằng cùng một mẹo: cập nhật bằng phép *cộng*, để cái cũ đi qua mà không bị nhân với ma trận trọng số. LSTM có thêm cổng quên, quyết định giữ bao nhiêu phần của cái cũ.
+:::
 
 :::key Bắt đầu huấn luyện một mạng sâu từ đâu?
 Hãy chọn cách khởi tạo hợp với hàm kích hoạt, rồi chọn optimizer và learning rate bằng tập validation. Sau đó mới cân nhắc normalization, residual, regularization và mixed precision theo từng kiến trúc. Đây là điểm xuất phát cho lab, và không phải mạng nào cũng cần đủ các món. Chẳng hạn He init được thiết kế cho họ ReLU, đừng áp nguyên xi cho mọi Transformer.
@@ -120,7 +134,7 @@ Hãy chọn cách khởi tạo hợp với hàm kích hoạt, rồi chọn optim
 
 $$W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)$$
 
-Vẫn là một ma trận nhân $x$ cộng một hằng số. Đặt ReLU vào giữa thì khác: tùy dấu của $W_1x+b_1$ mà mỗi nơ-ron bật hay tắt, nên không gian đầu vào bị cắt thành nhiều miền, mỗi miền có một ánh xạ tuyến tính riêng. Mạng nhờ vậy biểu diễn được nhiều thứ hơn. Còn optimizer có tìm ra bộ trọng số tốt hay không, và mô hình có làm đúng trên dữ liệu mới hay không, lại là hai câu hỏi khác.
+Vẫn là một ma trận nhân $x$ cộng một hằng số. Đặt ReLU vào giữa thì khác: tùy dấu của $W_1x+b_1$ mà mỗi nơ-ron bật hay tắt, nên không gian đầu vào bị cắt thành nhiều miền, mỗi miền có một ánh xạ tuyến tính riêng. Chữ V ở N2.1 có hai miền: $x$ ở bên phải số 0, $-x$ ở bên trái. Mạng nhờ vậy biểu diễn được nhiều thứ hơn. Còn optimizer có tìm ra bộ trọng số tốt hay không, và mô hình có làm đúng trên dữ liệu mới hay không, lại là hai câu hỏi khác.
 
 Khi đọc kết quả lab 20 lớp, bạn cũng nên cẩn thận. Độ lớn gradient còn phụ thuộc cách khởi tạo, độ rộng của lớp và dữ liệu, chứ không riêng gì hàm kích hoạt. ReLU khởi tạo dở cũng làm gradient teo. Muốn so sánh công bằng, hãy chạy thêm một lượt với He init cho ReLU và một cách khởi tạo hợp với sigmoid. Nếu muốn đọc nguồn gốc của He init, đây là [bài báo của He và cộng sự](https://arxiv.org/abs/1502.01852).
 
@@ -142,7 +156,15 @@ Chia sẻ trọng số còn đem lại một tính chất đẹp: dịch vật t
 
 Chiều đi thì dễ, chiều về mới hay sai. Bắt đầu với một cửa sổ: đầu ra là tích vô hướng của vùng ảnh với bộ lọc. Gọi $g$ là gradient từ phía trên truyền xuống đầu ra ấy. Gradient theo vùng ảnh là $g$ nhân bộ lọc, còn gradient theo bộ lọc là $g$ nhân vùng ảnh.
 
-Khi có nhiều cửa sổ, một pixel có thể nằm trong hai cửa sổ, và mọi cửa sổ dùng chung một bộ lọc. Các đóng góp phải được **cộng dồn**. Thử một hàng ba pixel $[1,2,3]$ với bộ lọc $[1,-1]$, gradient từ trên xuống là $[1,10]$. Cửa sổ đầu góp $[1,-1]$ vào hai pixel đầu, cửa sổ sau góp $[10,-10]$ vào hai pixel cuối. Pixel giữa nhận $-1+10=9$. Nếu code viết `=` thay cho `+=`, pixel giữa sẽ thành $10$. Chiều đi vẫn đúng hoàn toàn nên lỗi này rất khó thấy. Vì vậy khi kiểm tra, hãy chọn ảnh có cửa sổ chồng nhau và gradient từ trên xuống không đều.
+Khi có nhiều cửa sổ, một pixel có thể nằm trong hai cửa sổ, và mọi cửa sổ dùng chung một bộ lọc. Đây là quy tắc ở BP1: giá trị nào được dùng ở nhiều chỗ thì lượt về phải **cộng dồn** phần gửi về từ mọi chỗ ấy.
+
+Thử một hàng ba pixel $[1,2,3]$ với bộ lọc $[1,-1]$, gradient từ trên xuống là $[1,10]$. Cửa sổ đầu góp $[1,-1]$ vào hai pixel đầu, cửa sổ sau góp $[10,-10]$ vào hai pixel cuối. Pixel giữa nhận $-1+10=9$. Bộ lọc cũng nhận hai phần, $1\cdot[1,2]$ và $10\cdot[2,3]$, cộng lại được $[21,32]$.
+
+:::slow Vì sao pixel giữa nhận đúng 9?
+Nhích pixel giữa từ $2$ lên $2{,}1$ rồi tính lại chiều đi. Cửa sổ đầu từ $1-2=-1$ thành $1-2{,}1=-1{,}1$, giảm $0{,}1$. Cửa sổ sau từ $2-3=-1$ thành $2{,}1-3=-0{,}9$, tăng $0{,}1$. Loss nhạy với đầu ra thứ nhất $1$ lần, với đầu ra thứ hai $10$ lần, nên nó đổi $1\cdot(-0{,}1)+10\cdot0{,}1=0{,}9$. Chia cho $0{,}1$ vừa nhích được $9$. Một pixel đã làm hai đầu ra cùng đổi, bỏ bên nào cũng thiếu.
+:::
+
+Nếu code viết `=` thay cho `+=`, pixel giữa sẽ thành $10$. Chiều đi vẫn đúng hoàn toàn nên lỗi này rất khó thấy. Vì vậy khi kiểm tra, hãy chọn ảnh có cửa sổ chồng nhau và gradient từ trên xuống không đều.
 
 Max pooling cũng có một góc khuất. Bình thường gradient đi hết về ô có giá trị lớn nhất. Nếu hai ô bằng nhau thì hàm không khả vi tại đó, và mỗi bản cài phải tự chọn một quy ước. Lab chọn ô đầu tiên theo thứ tự duỗi phẳng. Một thư viện chọn khác đi thì không có nghĩa là nó sai, nên khi đối chiếu với PyTorch bằng float64, hãy bắt đầu với dữ liệu ngẫu nhiên không có hai ô bằng nhau.
 

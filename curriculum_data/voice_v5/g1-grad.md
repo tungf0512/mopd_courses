@@ -13,7 +13,7 @@ Mô hình bốc ngẫu nhiên một câu trả lời, người chấm cho điể
 @body
 
 [[0 meaning]]
-.why Bài này giải thích **vì sao RL cho LLM có hình dạng như hiện nay**. Ta không thể lan truyền ngược xuyên qua việc bốc một token hay qua một bộ chấm điểm bên ngoài, nên phải dùng score-function estimator, và ước lượng này rất nhiễu. Phần lớn ý tưởng trong GRPO, RLOO, DAPO, GSPO là những cách khác nhau để giảm hoặc kiểm soát độ nhiễu đó. Nắm chắc gốc rễ ở đây, các chương sau sẽ dễ theo hơn nhiều.
+.why Ta không thể lan truyền ngược xuyên qua việc bốc một token hay qua một bộ chấm điểm bên ngoài. RL cho LLM vì thế dựa vào score-function estimator, chỉ cần điểm của mẫu đã bốc và gradient log-xác suất của nó. Cái giá là ước lượng rất nhiễu, và phần lớn ý tưởng trong GRPO, RLOO, DAPO, GSPO là những cách khác nhau để giảm hoặc kiểm soát **độ nhiễu** đó.
 .learn
 - Chứng minh được mẹo đạo hàm của log qua từng dòng, và biết nó cần điều kiện gì.
 - Chứng minh baseline không gây lệch, và hiểu vì sao lấy trung bình phần thưởng làm baseline chưa chắc đã tốt nhất.
@@ -24,7 +24,9 @@ Mô hình bốc ngẫu nhiên một câu trả lời, người chấm cho điể
 .next R3 (REINFORCE), R4 (PPO), Chương 2 (GRPO), U1 (Dr. GRPO), U2 (GSPO), FW2 (tự viết REINFORCE).
 [[/]]
 
-Rất nhiều mục tiêu huấn luyện có chung một dạng: $J(\theta)=\mathbb{E}_{x\sim p_\theta}[f(x)]$. Trong RL, $f$ là phần thưởng của câu trả lời $x$; trong VAE, nó nằm trong ELBO. Cái khó là tham số $\theta$ nằm ngay trong phân phối dùng để bốc $x$. Khi $\theta$ đổi, bản thân các mẫu cũng đổi, nên ta không thể cứ thế đưa $\nabla_\theta$ vào trong kỳ vọng. Hai công thức dưới đây là hai cách gỡ nút thắt ấy. Đọc lướt trước để thấy chúng khác nhau ở đâu, phần chứng minh sẽ tới ngay sau.
+Rất nhiều mục tiêu huấn luyện có chung một dạng: $J(\theta)=\mathbb{E}_{x\sim p_\theta}[f(x)]$. Trong RL, $x$ là câu trả lời và $f$ là phần thưởng của nó. Trong VAE, một mô hình sinh nén dữ liệu thành biến ẩn rồi dựng lại, $x$ là biến ẩn và $f$ nằm trong hàm mục tiêu ELBO.
+
+Cái khó là tham số $\theta$ nằm ngay trong phân phối dùng để bốc $x$. Nhích $\theta$ thì điểm $f(x)$ của từng mẫu đứng yên, nhưng khả năng gặp từng mẫu thay đổi, nên trung bình vẫn đổi. Nếu cứ thế đưa $\nabla_\theta$ vào trong kỳ vọng, ta được $\mathbb{E}[\nabla_\theta f(x)]=0$, tức là bỏ sót đúng phần thay đổi ấy. Có hai cách gỡ.
 
 [[2 mathdeep]]
 % công thức (giữ nguyên): \nabla_\theta \mathbb{E}_{p_\theta}[f(x)]=\mathbb{E}_{p_\theta}\big[f(x)\,\nabla_\theta \log p_\theta(x)\big]
@@ -32,7 +34,7 @@ Rất nhiều mục tiêu huấn luyện có chung một dạng: $J(\theta)=\mat
 .read
 - \nabla_\theta \log p_\theta(x) :: Gọi là "score": muốn mẫu $x$ dễ xuất hiện hơn thì chỉnh $\theta$ theo hướng này.
 - f(x)\,\nabla_\theta\log p_\theta(x) :: Nhân hướng ấy với phần thưởng rồi lấy trung bình trên các mẫu, ta được gradient.
-.whole Gradient của phần thưởng kỳ vọng bằng trung bình của phần thưởng nhân với score. Công thức cần tập các kết quả có thể xảy ra không đổi theo $\theta$ và được phép đổi thứ tự đạo hàm với kỳ vọng. Nó không cần $f$ khả vi theo $x$. Nếu chính $f$ cũng chứa $\theta$ thì phải cộng thêm $\mathbb{E}[\partial_\theta f_\theta]$.
+.whole Công thức cần tập các kết quả có thể xảy ra không đổi theo $\theta$ và cần được phép đổi thứ tự đạo hàm với kỳ vọng. Nó không cần $f$ khả vi theo $x$. Nếu chính $f$ cũng chứa $\theta$ thì phải cộng thêm $\mathbb{E}[\partial_\theta f_\theta]$.
 .intuition Bốc một mẫu, xem điểm, rồi đẩy xác suất của mẫu đó lên nhiều hay ít tùy điểm. Vì chỉ dựa vào điểm số của những mẫu tình cờ bốc được, ước lượng này thường khá nhiễu.
 .origin Mẹo đạo hàm của log: $\nabla p=p\,\nabla\log p$. Thay vào $\nabla\int f\,p\,dx$ là ra công thức.
 [[/]]
@@ -44,12 +46,12 @@ Rất nhiều mục tiêu huấn luyện có chung một dạng: $J(\theta)=\mat
 - x=g_\theta(\epsilon) :: Viết mẫu thành một hàm khả vi của $\theta$ và một nhiễu $\epsilon$ không dính gì tới $\theta$, chẳng hạn $x=\mu+\sigma\epsilon$.
 - \nabla_\theta f(g_\theta(\epsilon)) :: Giờ gradient đi thẳng vào trong $f$ bằng quy tắc chuỗi.
 .whole Nếu bốc nhiễu trước rồi mới biến nó thành mẫu, thì $\theta$ chỉ còn nằm trong phép biến đổi và ta lấy đạo hàm như thường. Cách này cần phân phối của nhiễu không phụ thuộc $\theta$, cần $f$ và $g$ khả vi, và cũng cần được phép đổi thứ tự đạo hàm với kỳ vọng.
-.intuition Cách này biết $f$ dốc về hướng nào quanh mỗi mẫu, chứ không chỉ biết điểm số. Vì vậy trong nhiều bài toán trơn nó ít nhiễu hơn cách 1, dù điều đó không đúng với mọi hàm $f$. Nó hợp với biến ẩn liên tục của VAE, còn với việc chọn một token rời rạc thì không áp dụng trực tiếp được.
+.intuition Cách này biết $f$ dốc về hướng nào quanh mỗi mẫu, chứ không chỉ biết điểm số. Vì vậy trong nhiều bài toán trơn nó ít nhiễu hơn cách 1, dù không phải với mọi $f$. Nó hợp với biến ẩn liên tục của VAE, còn với một token rời rạc thì không áp dụng trực tiếp được.
 .origin VAE dùng nó với phân phối Gauss. CA3 có ví dụ phân phối đều với biên di chuyển, nơi việc đổi thứ tự đạo hàm phải cẩn thận. Mohamed và cộng sự tổng hợp các điều kiện và so sánh phương sai.
 [[/]]
 
 :::key Baseline: trừ đi một mốc mà không làm lệch
-Ta được phép trừ một mốc $b$ khỏi phần thưởng, miễn $b$ không phụ thuộc hành động ở trạng thái đang xét, vì khi đó $\mathbb{E}[b\,\nabla\log\pi\mid s]=0$. Mốc chọn khéo làm phương sai giảm; mốc chọn vụng có thể làm nó tăng, như bạn sẽ thấy ở F3.4. Khi viết loss cho policy, nhớ chặn gradient đi qua baseline và return.
+Ta được phép trừ một mốc $b$ khỏi phần thưởng, miễn $b$ không phụ thuộc hành động ở trạng thái đang xét, vì khi đó $\mathbb{E}[b\,\nabla\log\pi\mid s]=0$. Với LLM, trạng thái $s$ là phần chữ đã có, hành động là token kế tiếp, policy $\pi$ là chính mô hình. Mốc khéo làm phương sai giảm, mốc vụng có thể làm nó tăng. Khi viết loss cho policy, nhớ chặn gradient đi qua baseline và return.
 :::
 
 [[5 viz]]
@@ -80,7 +82,7 @@ Score-function estimator đi vòng qua cả hai chỗ đứt. Nó không hỏi "
 
 ## F3.2 | Chứng minh mẹo đạo hàm của log, từng bước một
 
-Giờ ta trả món nợ ở đầu bài: vì sao công thức của cách 1 đúng? Để dễ theo dõi, coi $x$ chỉ có hữu hạn giá trị, khi đó kỳ vọng là một tổng. Cả chứng minh chỉ có một chỗ phải nghĩ, là phép nhân rồi chia ở giữa.
+Giờ ta trả món nợ ở đầu bài: vì sao công thức của cách 1 đúng? Coi $x$ chỉ có hữu hạn giá trị, khi đó kỳ vọng là một tổng. Cả chứng minh chỉ có một chỗ phải nghĩ, là phép nhân rồi chia ở giữa.
 
 [[12 mathdeep]]
 % công thức (giữ nguyên): \nabla_\theta\sum_x p_\theta(x)f(x)=\sum_x f(x)\nabla_\theta p_\theta(x)=\sum_x f(x)\,p_\theta(x)\,\dfrac{\nabla_\theta p_\theta(x)}{p_\theta(x)}=\mathbb{E}_{x\sim p_\theta}\!\big[f(x)\nabla_\theta\log p_\theta(x)\big]
@@ -89,10 +91,16 @@ Giờ ta trả món nợ ở đầu bài: vì sao công thức của cách 1 đ�
 - \sum_x f(x)\nabla p_\theta(x) :: Đưa đạo hàm vào trong tổng. $f$ không chứa $\theta$ nên đứng yên. Tới đây ta kẹt: đây chưa phải một kỳ vọng nên chưa ước lượng được bằng mẫu.
 - p_\theta\cdot\nabla p_\theta/p_\theta :: Nhân rồi chia cho cùng $p_\theta(x)$. Giá trị không đổi, nhưng thừa số $p_\theta(x)$ vừa thêm biến tổng trở lại thành kỳ vọng.
 - \nabla p/p=\nabla\log p :: Phần còn lại chính là đạo hàm của log, vì thế mới có tên "log-derivative trick".
-.whole Gradient của phần thưởng kỳ vọng bằng kỳ vọng của phần thưởng nhân gradient log-xác suất, mà kỳ vọng thì ước lượng được bằng cách bốc mẫu.
-.intuition Đọc như một quy tắc học: mẫu nào điểm cao thì tăng log-xác suất của nó, điểm thấp thì tăng ít hoặc giảm. Hai điều kiện nằm ẩn trong chứng minh: $f$ không chứa $\theta$, và ta được phép đổi thứ tự đạo hàm với tổng hay tích phân.
+.whole Kết quả lại là một kỳ vọng, nên ước lượng được bằng cách bốc mẫu.
+.intuition Hai điều kiện nằm ẩn trong chứng minh: $f$ không chứa $\theta$, và ta được phép đổi thứ tự đạo hàm với tổng hay tích phân.
 .origin Williams (1992) gọi là REINFORCE. Trong thống kê nó còn tên là likelihood-ratio estimator.
 [[/]]
+
+:::slow Vì sao lại chia cho xác suất?
+Mô hình có hai câu trả lời: A với xác suất $0{,}25$, được $4$ điểm, và B được $0$ điểm. Xác suất của A tăng theo $\theta$ với tốc độ $0{,}1$, nên điểm trung bình tăng với tốc độ $4\times0{,}1=0{,}4$.
+
+Khi bốc mẫu, bạn chỉ gặp A một phần tư số lần. Muốn trung bình vẫn ra $0{,}4$, mỗi lần gặp A phải tính gấp bốn: $4\times0{,}1/0{,}25=1{,}6$, và $0{,}25\times1{,}6=0{,}4$. Phép chia cho $p$ bù cho việc mẫu hiếm ít được gặp.
+:::
 
 ## F3.3 | Baseline: vì sao không gây lệch, và mốc nào là tốt nhất?
 
@@ -106,19 +114,21 @@ Thử cộng 100 điểm cho mọi câu trả lời. Thứ hạng không đổi,
 - b^{*} :: Hằng số cho phương sai nhỏ nhất: một trung bình của phần thưởng, trong đó mẫu có score lớn được tính nặng hơn.
 .whole Vì score có trung bình 0, với mọi hằng số $b$ ta có $\mathbb{E}[(f-b)\,\text{score}]=\mathbb{E}[f\,\text{score}]$. Trong các hằng số ấy, $b^*$ làm tổng phương sai của mọi thành phần gradient nhỏ nhất, miễn là các kỳ vọng trong công thức hữu hạn và mẫu số dương. Từng thành phần xét riêng có thể thích một mốc khác, và một $b$ bất kỳ thì chưa chắc đã giảm phương sai.
 .intuition Baseline trả lời câu "tốt hơn cái gì?". Nếu mọi phần thưởng đều dương và không có mốc, mẫu nào bốc trúng cũng được đẩy lên, chỉ khác nhau mạnh hay yếu, nên tín hiệu rất nhiễu. Có mốc rồi, chỉ những mẫu *tốt hơn mức thường gặp* mới được đẩy lên.
-.origin Thống kê gọi đây là control variate. Khi mốc được tính từ một nhóm mẫu có chứa chính mẫu đang chấm, lập luận trên không còn dùng thẳng được. PG3 so ba cách: trung bình cả nhóm, bỏ chính mình ra, và cross-fitting.
+.origin Đây là control variate ở MC1: trừ đi một đại lượng đã biết chắc trung bình, ở đây là $b$ nhân với score, trung bình 0. Khi mốc tính từ một nhóm có chứa chính mẫu đang chấm, lập luận trên không còn dùng thẳng được. PG3 so ba cách: trung bình cả nhóm, bỏ chính mình ra, và cross-fitting.
 [[/]]
 
 ## F3.4 | Tính tay: baseline trung bình có lúc làm mọi chuyện tệ hơn
 
-Ta kiểm tra những điều vừa nói trên policy nhỏ nhất có thể. Nó chọn hành động 1 với xác suất $p=\sigma(\theta)$, hành động 0 với xác suất $1-p$. Phần thưởng là $f(1)=1$, $f(0)=0$. Khi đó $\nabla_\theta\log p(1)=1-p$, $\nabla_\theta\log p(0)=-p$, và gradient đúng là $p(1-p)$. Giờ ta bốc **một** mẫu, tính ước lượng $g$, rồi hỏi phương sai của nó với ba kiểu mốc:
+Ta kiểm tra những điều vừa nói trên policy nhỏ nhất có thể. Nó chọn hành động 1 với xác suất $p=\sigma(\theta)$, hành động 0 với xác suất $1-p$. Phần thưởng là $f(1)=1$, $f(0)=0$. Khi đó $\nabla_\theta\log p(1)=1-p$, $\nabla_\theta\log p(0)=-p$, và gradient đúng là $p(1-p)$. Giờ ta bốc **một** mẫu, tính ước lượng $g=(f-b)\nabla\log p$, rồi hỏi phương sai của nó với ba kiểu mốc.
 
-- **Không có baseline.** $g=1-p$ khi $a=1$ và $g=0$ khi $a=0$. Phương sai là $p(1-p)^3$.
-- **Baseline bằng trung bình phần thưởng**, $b=p$. Phương sai là $p(1-p)(1-2p)^2$. Ở $p=0{,}5$ nó bằng 0, quá đẹp. Nhưng ở $p=0{,}9$ nó lại **tăng** từ $0{,}0009$ lên $0{,}0576$.
-- **Baseline tối ưu**, theo công thức ở F3.3 là $b^*=1-p$. Cả hai hành động đều cho $g=p(1-p)$, nên phương sai bằng 0 ở mọi $p$.
+Chỉ có hai hành động nên $g$ chỉ nhận hai giá trị, với xác suất $p$ và $1-p$. Một biến như thế có phương sai $p(1-p)d^2$, trong đó $d$ là khoảng cách giữa hai giá trị. Vậy ta chỉ cần xem $d$ bằng bao nhiêu.
+
+- **Không có baseline.** $g=1-p$ khi $a=1$ và $g=0$ khi $a=0$, cách nhau $1-p$. Phương sai là $p(1-p)^3$.
+- **Baseline bằng trung bình phần thưởng**, $b=p$. Hai giá trị là $(1-p)^2$ và $p^2$, cách nhau $1-2p$, nên phương sai là $p(1-p)(1-2p)^2$. Ở $p=0{,}5$ nó bằng 0, quá đẹp. Nhưng ở $p=0{,}9$ nó lại **tăng** từ $0{,}0009$ lên $0{,}0576$.
+- **Baseline tối ưu**, theo công thức ở F3.3. Tử số là $p(1-p)^2$ vì chỉ hành động 1 có thưởng. Mẫu số là $p(1-p)^2+(1-p)p^2=p(1-p)$. Chia ra được $b^*=1-p$. Cả hai hành động đều cho $g=p(1-p)$, nên phương sai bằng 0 ở mọi $p$.
 
 :::key Vì sao trung bình lại thua ở đây?
-Khi $p=0{,}9$, hành động 0 hiếm gặp nhưng có score rất lớn, là $-0{,}9$. Không có mốc, phần thưởng 0 của nó xóa luôn cú đẩy ấy. Đặt mốc $0{,}9$ thì cú đẩy sống lại với đủ độ lớn. Mốc tốt phải nhìn cả phần thưởng lẫn độ lớn của score, nên trung bình phần thưởng là lựa chọn tiện dùng, chưa chắc là tốt nhất. Khi mốc tính từ một nhóm mẫu, hoặc khi còn chia thêm cho độ lệch chuẩn như trong RLOO và GRPO, lại có những ảnh hưởng riêng mà PG3 sẽ phân tích.
+Khi $p=0{,}9$, hành động 0 hiếm gặp nhưng có score rất lớn, là $-0{,}9$. Không có mốc, phần thưởng 0 của nó xóa luôn cú đẩy ấy. Đặt mốc $0{,}9$ thì cú đẩy sống lại với đủ độ lớn. Mốc tốt phải nhìn cả phần thưởng lẫn độ lớn của score.
 :::
 
 [[19 code]]
@@ -129,22 +139,22 @@ Khi $p=0{,}9$, hành động 0 hiếm gặp nhưng có score rất lớn, là $-
 
 ## F3.5 | Có thể làm cho phép chọn token "mềm" đi không?
 
-Đã có người thử nối lại chỗ đứt thay vì đi vòng. **Gumbel-softmax** (Jang và cộng sự; Maddison và cộng sự, 2016) thay phép chọn cứng bằng một phiên bản mềm, khả vi, có nhiệt độ để chỉnh độ mềm. **Straight-through estimator** thì chọn cứng khi forward, nhưng lúc backward giả vờ như phép chọn ấy là hàm đồng nhất. Cả hai đều gây lệch. Với RL cho LLM chúng hiếm khi được dùng, vì dù bước chọn token có mềm đi thì bộ chấm đáp án vẫn không khả vi. Score-function estimator nhờ vậy vẫn là lựa chọn chủ đạo.
+Đã có người thử nối lại chỗ đứt thay vì đi vòng. **Gumbel-softmax** (Jang và cộng sự; Maddison và cộng sự, 2016) thay phép chọn cứng bằng một phiên bản mềm, khả vi, có nhiệt độ để chỉnh độ mềm. **Straight-through estimator** thì chọn cứng khi forward, nhưng lúc backward giả vờ như phép chọn ấy là hàm đồng nhất. Cả hai đều gây lệch. Với RL cho LLM chúng hiếm khi được dùng, vì dù bước chọn token có mềm đi thì bộ chấm đáp án vẫn không khả vi.
 
 ## F3.6 | Từ REINFORCE tới GRPO: mỗi bước chữa một nguồn nhiễu
 
-Nếu lần theo lịch sử, bạn sẽ thấy các phương pháp nối nhau khá tự nhiên. Mỗi bước hỏi: trong tín hiệu này còn phần nào là nhiễu mà ta bỏ được?
+Lần theo lịch sử, bạn sẽ thấy phương pháp sau hỏi tiếp phương pháp trước: trong tín hiệu này còn phần nào là nhiễu mà ta bỏ được?
 
 1. **Reward-to-go.** Hành động ở bước $t$ không thể ảnh hưởng tới phần thưởng đã nhận trước đó. Vậy chỉ nhân $\nabla\log\pi(a_t)$ với tổng phần thưởng từ $t$ trở đi (Bài R3).
 2. **Advantage với critic.** Thay phần thưởng bằng $A=Q-V$, trong đó một mạng giá trị đóng vai mốc so sánh riêng cho từng trạng thái (PPO, Bài R4).
 3. **Baseline theo nhóm.** Sinh nhiều câu trả lời cho cùng một prompt rồi lấy trung bình của nhóm làm mốc, khỏi cần critic (GRPO, Chương 2).
 4. **Leave-one-out.** Mốc của mẫu $i$ là trung bình của các mẫu *khác* trong nhóm, để nó không dính vào chính mẫu đang chấm (RLOO, Ahmadian và cộng sự, 2024).
-5. **Importance ratio và clipping.** Bước này nhằm dùng lại dữ liệu đã sinh cho nhiều lần cập nhật. Nó đổi luôn hàm đang được tối ưu, và không bảo đảm phương sai bị chặn hay phần thưởng chắc chắn tăng. F1, R4 và R14 chỉ ra những thứ cần kiểm tra: xác suất của policy đã sinh dữ liệu, độ phủ, và độ lệch do clipping.
+5. **Importance ratio và clipping.** Bước này nhằm dùng lại dữ liệu đã sinh cho nhiều lần cập nhật. Nó đổi luôn hàm đang được tối ưu, không bảo đảm phương sai bị chặn hay phần thưởng chắc chắn tăng. F1, R4 và R14 nói cần kiểm tra gì.
 
 :::warn Những chỗ hay hiểu lầm
-**Không lệch** và **ít nhiễu** là hai chuyện khác nhau: một ước lượng không lệch vẫn có thể nhiễu tới mức vô dụng.
+Một ước lượng **không lệch** vẫn có thể nhiễu tới mức vô dụng.
 
-Mốc không phụ thuộc hành động là đủ để không gây lệch, nhưng chưa phải cách duy nhất. Điều kiện tổng quát là $\mathbb{E}[b\,\text{score}]=0$, hoặc có một số hạng bù đúng. Trường hợp cần dè chừng là dùng lại chính mẫu đang chấm để tính mốc cho nó.
+Mốc không phụ thuộc hành động là đủ để không gây lệch, nhưng chưa phải cách duy nhất: điều kiện tổng quát là $\mathbb{E}[b\,\text{score}]=0$, hoặc có một số hạng bù đúng. Dùng lại chính mẫu đang chấm để tính mốc cho nó thì phải dè chừng.
 
 Chuẩn hóa hay clipping thì đã đổi sang một ước lượng hoặc một hàm mục tiêu khác. Trước khi nói nó "giảm phương sai", hãy nói rõ phương sai của cái gì.
 :::
@@ -158,6 +168,10 @@ Chuẩn hóa hay clipping thì đã đổi sang một ước lượng hoặc m�
 Bạn viết xong loss của policy và muốn kiểm tra bằng sai phân hữu hạn: nhích $\theta$, xem loss đổi bao nhiêu, so với gradient. Lỗi hay gặp là mỗi lần nhích lại tính lại advantage. Nếu mã của bạn dùng rollout cũ và đã chặn gradient qua advantage, thì hàm mang đi kiểm tra cũng phải giữ nguyên rollout và advantage ấy, nếu không bạn đang kiểm tra một hàm khác. Ngược lại, nếu bạn muốn gradient đầy đủ, kể cả phần do $\theta$ làm đổi phân phối lấy mẫu, thì phải tính cả đường đó; MR2 có một phản ví dụ hai bước.
 
 Đây là một câu để bạn tự kiểm tra: hai đoạn mã cho ra cùng một giá trị loss tại $\theta$ hiện tại, sao gradient lại có thể khác nhau? Câu trả lời nằm ở đồ thị tính toán. Lệnh chặn gradient không đổi giá trị forward, chỉ cắt một đường backward. Khi đọc các hàm mục tiêu ở R3 và R4, dùng quy tắc tích ở B7 và thử phân loại từng bước: chỗ nào là đẳng thức chính xác, chỗ nào là ước lượng, chỗ nào là lựa chọn của người thiết kế.
+
+:::far REINFORCE là SFT có nhân điểm
+Gradient log-xác suất của một token đã có sẵn chính là thứ SFT tính ở mỗi bước, chỉ ngược dấu vì SFT viết thành loss. Vậy bạn có thể đọc REINFORCE như sau: mô hình tự viết câu mẫu, rồi học theo câu ấy như SFT, bước mạnh hay nhẹ tùy điểm, điểm âm thì đẩy ra xa. [R3](lesson:rl-pg) xếp cả hai vào cùng một bảng theo cách nhìn này. Chỗ khác nhau đáng lo là nguồn câu: SFT học trên dữ liệu đứng yên, còn ở đây mô hình lệch thì dữ liệu vòng sau cũng lệch.
+:::
 
 ## F3.8 | Xem thêm: video của Nathan Lambert
 
@@ -173,11 +187,13 @@ Nếu muốn đào sâu phần toán, [CA3](lesson:ca-expectations) có ví dụ
 
 ## F3.9 | Khi baseline lén nhìn vào chính mẫu đang chấm
 
-Lấy lại đồng xu của F3.4, lần này với $p=0{,}2$. Score theo logit là $A-p$, phần thưởng $f(A)=A$. Không có mốc, ước lượng $f(A)(A-p)$ bằng $0{,}8$ với xác suất $0{,}2$ và bằng $0$ với xác suất $0{,}8$. Kỳ vọng là $0{,}16$, phương sai $0{,}1024$. Đặt mốc cố định $b=0{,}8$ thì cả hai trường hợp đều cho đúng $0{,}16$.
+F3.6 nhắc tới leave-one-out mà chưa nói nó tránh điều gì. Lấy lại đồng xu của F3.4, lần này với $p=0{,}2$. Score theo logit là $A-p$, phần thưởng $f(A)=A$. Không có mốc, ước lượng $f(A)(A-p)$ bằng $0{,}8$ với xác suất $0{,}2$ và bằng $0$ với xác suất $0{,}8$. Kỳ vọng là $0{,}16$, phương sai $0{,}1024$. Đặt mốc cố định $b=0{,}8$ thì cả hai trường hợp đều cho đúng $0{,}16$.
 
-Giờ giả sử do sơ ý, mốc được tính từ chính phần thưởng của mẫu ấy, tức $b=f(A)$. Hiệu $f-b$ luôn bằng 0, ước lượng luôn bằng 0, và mô hình không học được gì. Lỗi thô như vậy dễ thấy. Dạng nhẹ hơn thì hay lọt lưới: lấy trung bình của nhóm $n$ mẫu mà trong đó có cả mẫu đang chấm. Khi các mẫu độc lập, cùng phân phối và cùng trạng thái, gradient kỳ vọng bị nhân với $1-1/n$. Hướng vẫn đúng, chỉ ngắn đi một chút.
+Giờ giả sử do sơ ý, mốc được tính từ chính phần thưởng của mẫu ấy, tức $b=f(A)$. Hiệu $f-b$ luôn bằng 0, ước lượng luôn bằng 0, và mô hình không học được gì. Lỗi thô như vậy dễ thấy. Dạng nhẹ hơn thì hay lọt lưới: lấy trung bình của nhóm $n$ mẫu mà trong đó có cả mẫu đang chấm. Khi các mẫu độc lập, cùng phân phối và cùng trạng thái, gradient kỳ vọng bị nhân với $1-1/n$. Lý do là mốc chứa $1/n$ phần thưởng của chính mẫu ấy. Phần thưởng của các mẫu khác độc lập với score của nó, nên nhân vào ra trung bình 0; chỉ có cái phần $1/n$ kia trừ mất đúng $1/n$ tín hiệu. Hướng vẫn đúng, chỉ ngắn đi một chút.
 
 Leave-one-out tránh chuyện này bằng cách chỉ dùng $n-1$ mẫu còn lại, vốn độc lập với mẫu đang chấm, nên giữ đúng kỳ vọng. Khi còn chia thêm cho độ lệch chuẩn, hay khi nhóm trộn nhiều loại mẫu, bạn cần tới [PG3](lesson:pg-group-statistics).
+
+Còn một cách hỏng nữa, dễ đọc lướt qua hơn. Ở F3.3, score có trung bình 0 vì kỳ vọng được lấy dưới chính $p_\theta$. Nếu mẫu đến từ một mô hình hơi khác, chẳng hạn máy sinh câu trả lời chạy lệch với máy huấn luyện, thì trung bình ấy khác 0, và cộng một phần thưởng như nhau cho mọi câu sẽ đẩy tham số đi thật. [FN4](lesson:fn-score-centering) đo phần trôi này và chỉ cách trừ nó.
 
 ## F3.10 | Ít lựa chọn thì cứ cộng hết
 
@@ -185,15 +201,15 @@ Bốc mẫu là giải pháp cho lúc có quá nhiều khả năng. Nếu chỉ 
 
 $$\nabla J=\sum_a f(a)\,\nabla p_\theta(a)$$
 
-Không còn nhiễu do bốc hành động, và $f$ cũng chẳng cần khả vi theo $a$. Với một câu trả lời dài thì số khả năng quá lớn để chấm hết, nên ta mới phải nhờ tới bốc mẫu hay critic.
+Không còn nhiễu do bốc hành động, và $f$ cũng chẳng cần khả vi theo $a$. Với một câu trả lời dài thì số khả năng quá lớn để chấm hết.
 
-Tổng chính xác này còn có ích để kiểm tra những cách khác, chẳng hạn straight-through. Cho $A\sim\mathrm{Bernoulli}(p)$ và $f(A)=A^2$. Vì $A$ chỉ là 0 hoặc 1 nên $A^2=A$, $\mathbb{E}[f]=p$ và đạo hàm theo $p$ đúng bằng $1$. Straight-through giả vờ $dA/dp=1$, nên mỗi mẫu cho gradient $2A$, kỳ vọng $2p$. Tại $p=0{,}8$ nó cho $1{,}6$ thay vì $1$. Tính theo logit, nó cho $0{,}256$ thay vì $0{,}16$.
+Tổng chính xác này còn có ích để kiểm tra những cách khác, chẳng hạn straight-through. Cho $A\sim\mathrm{Bernoulli}(p)$ và $f(A)=A^2$. Vì $A$ chỉ là 0 hoặc 1 nên $A^2=A$, $\mathbb{E}[f]=p$ và đạo hàm theo $p$ đúng bằng $1$. Straight-through giả vờ $dA/dp=1$, nên mỗi mẫu cho gradient $2A$, kỳ vọng $2p$. Tại $p=0{,}8$ nó cho $1{,}6$ thay vì $1$. Tính theo logit thì cả hai nhân thêm $p(1-p)=0{,}16$, nên nó cho $0{,}256$ thay vì $0{,}16$.
 
 Lạ hơn nữa, nếu viết $f(a)=a$ thì straight-through lại cho đúng $1$, dù trên $\{0,1\}$ hai hàm này là một. Kết quả của nó phụ thuộc vào cách bạn vẽ đường nối giữa hai điểm rời rạc, tức là vào những giá trị không bao giờ xảy ra. Vì vậy khi dùng straight-through, hãy ghi rõ quy tắc backward, đừng chỉ ghi tên kỹ thuật.
 
 ## F3.11 | "Giảm phương sai" là giảm bằng cách nào?
 
-Bốn kỹ thuật sau hay được xếp chung một rổ, nhưng chúng đánh đổi những thứ khác nhau. Baseline giữ nguyên kỳ vọng nếu điều kiện triệt tiêu ở trên thỏa. Rao–Blackwell thay một phần ngẫu nhiên bằng kỳ vọng có điều kiện, và có định lý bảo đảm phương sai không tăng dưới các giả định của nó. Cắt ngưỡng trọng số thì làm đổi kỳ vọng. Bản mềm hay straight-through thì thay luôn đạo hàm. Chấp nhận lệch một chút để bớt nhiễu có khi rất đáng, miễn là lúc đối chiếu bạn biết mình đang so với đáp án của hàm nào.
+Bốn kỹ thuật sau hay được xếp chung một rổ, nhưng chúng đánh đổi những thứ khác nhau. Baseline giữ nguyên kỳ vọng nếu điều kiện triệt tiêu ở trên thỏa. Rao–Blackwell thay một phần ngẫu nhiên bằng kỳ vọng có điều kiện, như bạn đã làm ở PB2, và có định lý bảo đảm phương sai không tăng dưới các giả định của nó. Cắt ngưỡng trọng số thì làm đổi kỳ vọng. Bản mềm hay straight-through thì thay luôn đạo hàm. Chấp nhận lệch một chút để bớt nhiễu có khi rất đáng, miễn là lúc đối chiếu bạn biết mình đang so với đáp án của hàm nào.
 
 [[41 summary]]
 .items

@@ -16,9 +16,11 @@ Khóa học có rất nhiều bài, và bạn không cần học hết. Trang n�
 % khối giữ nguyên, không sửa
 [[/]]
 
-Mở menu lần đầu, có lẽ bạn sẽ hỏi: ngần này bài thì bắt đầu từ đâu? Câu trả lời ngắn là hãy kéo xuống sáu câu chẩn đoán ở gần cuối trang và thử làm. Vướng câu nào, bạn biết ngay cần học bù phần nào. Nếu bắt đầu từ đầu, bạn chỉ việc đi thẳng theo menu: toán nền đứng trước, rồi tới học sâu, Transformer, huấn luyện LLM, học tăng cường và cuối cùng là phần lõi của khóa. Nếu muốn nhìn toàn cảnh trước, cứ đọc tiếp từ đây.
+Mở menu lần đầu, có lẽ bạn sẽ hỏi: ngần này bài thì bắt đầu từ đâu? Cách nhanh nhất để biết là kéo xuống sáu câu chẩn đoán ở mục LT.8 và thử làm. Vướng câu nào, bạn biết ngay cần học bù phần nào.
 
-Tấm bản đồ này lấy cảm hứng từ **quỹ đạo nghiên cứu công khai của Yang Yue (乐洋)** tại [LeapLab, Đại học Thanh Hoa](https://www.leaplab.ai/publications). Các công trình của anh đi từ nền tảng RL và offline RL, qua world models, tới khả năng suy luận của LLM, RLVR và diffusion LLM.
+Nếu bạn mới bắt đầu, cứ đi thẳng theo menu: toán nền đứng trước, rồi tới học sâu, Transformer, huấn luyện LLM, học tăng cường (RL) và cuối cùng là phần lõi của khóa. Còn nếu muốn nhìn toàn cảnh trước, hãy đọc tiếp từ đây.
+
+Tấm bản đồ này lấy cảm hứng từ **quỹ đạo nghiên cứu công khai của Yang Yue (乐洋)** tại [LeapLab, Đại học Thanh Hoa](https://www.leaplab.ai/publications). Các công trình của anh đi từ nền tảng RL và offline RL, qua world models, tới khả năng suy luận của LLM, RLVR và diffusion LLM. Gặp những cái tên này lần đầu thì bạn chưa cần hiểu chúng: mỗi cái là một giai đoạn hoặc một nhánh trên bản đồ dưới đây, và sẽ được giải thích khi bạn tới đó.
 
 Đích đến là **năng lực nghiên cứu**. Phương pháp mới nhất hôm nay sẽ cũ sau vài tháng. Còn việc nắm chắc nền tảng, biết dùng số liệu để xét một khẳng định, biết một giả định phổ biến sẽ hỏng ở chỗ nào thì dùng được lâu.
 
@@ -27,6 +29,10 @@ Tấm bản đồ này lấy cảm hứng từ **quỹ đạo nghiên cứu côn
 :::
 
 ## LT.1 | Bảy giai đoạn
+
+Bảng dưới đây chia quãng đường thành bảy giai đoạn. Giai đoạn 1 là nền chung, gồm toán, học sâu và Transformer, mà nhánh nào về sau cũng dùng tới. Từ đó trở đi bạn không buộc phải đi đủ cả bảy: LT.3 chỉ một đường ngắn cho người chỉ nhắm tới distillation, và LT.8 giúp bạn tìm chỗ đặt chân đầu tiên.
+
+Ngay sau bảng có hai hình tương tác về chuyện quên và chuyện tự tin nhầm chỗ. Chúng đứng ở đây vì một lộ trình dài chỉ có nghĩa khi kiến thức của tháng đầu còn lại tới tháng cuối. LS sẽ giải thích số liệu đứng sau cả hai hình.
 
 [[4 roadmap]]
 % khối giữ nguyên, không sửa
@@ -86,11 +92,13 @@ Cả bảy giai đoạn đều đã có bài, kèm R1–R14 về nền tảng RL
 
 ## LT.3 | Nếu mục tiêu của bạn là MOPD hoặc nghiên cứu distillation
 
-Giả sử bạn đến đây chỉ vì một chủ đề: **policy distillation**, tức là dùng một mô hình teacher để dạy policy của mô hình student. Khi đó bạn không cần học hết World Models, Embodied AI và Diffusion LLM trước. Có một đường ngắn hơn, đi qua năm chặng:
+Giả sử bạn đến đây chỉ vì một chủ đề: **policy distillation**, tức là dùng một mô hình teacher để dạy policy của mô hình student. Policy ở đây là cách mô hình chọn token kế tiếp. MOPD, cái tên bạn thấy khắp khóa học, là trường hợp nhiều teacher cùng dạy một student, ngay trên những câu do student tự viết ra.
+
+Với mục tiêu ấy, bạn không cần học hết World Models, Embodied AI và Diffusion LLM trước. Có một đường ngắn hơn, đi qua năm chặng:
 
 1. **F1–F4 rồi B2–B4.** Xác suất, lý thuyết thông tin, ước lượng gradient và tối ưu, sau đó là tokenization, khả năng tổng quát hóa và SFT. Thiếu phần này, các công thức loss về sau chỉ là ký hiệu.
 2. **R1–R4.** Bốn bài RL đầu tiên, từ khái niệm phần thưởng tới PPO.
-3. **Chương 2–6.** Phần lõi: GRPO, OPD, hai chiều của KL, độ lệch giữa lúc train và lúc sinh, rồi MOPD.
+3. **Chương 2–6.** Phần lõi: GRPO (so các câu trả lời của cùng một đề với nhau), OPD (teacher chấm từng token student vừa viết), hai chiều của KL, độ lệch giữa lúc train và lúc sinh, rồi MOPD.
 4. **MR1–MR6.** Các kiểu hỏng khi có nhiều teacher và những cách chữa đã được đề xuất.
 5. **MR9–MR10.** Cách đo cho đúng, rồi tự làm một nghiên cứu nhỏ.
 
@@ -131,7 +139,7 @@ Nếu thích đọc theo dòng thời gian, bạn có thể bắt đầu từ **
 
 ## LT.7 | Cập nhật 24/10/2026: RLCR và học cộng tác nhiều agent
 
-Khi một nhóm agent cùng làm một việc và cả nhóm chỉ nhận một phần thưởng, công lao thuộc về ai? Đó là câu hỏi của **MR15: Reinforcement Learning from Collective Rewards (Avalon-M1)**. Bạn nên đọc nó sau A5–A6, R4 và U2.
+Khi một nhóm agent cùng làm một việc và cả nhóm chỉ nhận một phần thưởng, công lao thuộc về ai? Đó là câu hỏi của **MR15: Reinforcement Learning from Collective Rewards (Avalon-M1)**. Bạn nên đọc nó sau A5–A6 về agent và cách đánh giá agent, R4 về PPO, và U2 về GSPO và CISPO.
 
 Bài so sánh cách dùng chung một advantage cho cả nhóm với MOPD, MAPPO, COMA và PARL. Trong đó có phần toán, hình tương tác, lab NumPy và một phần phân tích an toàn. Nguồn là báo cáo kỹ thuật ngày 23/10/2026, vẫn đang được tác giả chỉnh sửa, nên chi tiết còn có thể thay đổi.
 
@@ -161,15 +169,17 @@ Thử xong rồi thì đối chiếu.
 - **RL.** Ta lấy giá trị nhỏ hơn giữa $-1{,}3$ và $-1{,}2$, tức là $-1{,}3$. Nhánh này vẫn có gradient, và nó kéo cái ratio đang quá cao xuống. Phép cắt chỉ sửa hàm mục tiêu, không trực tiếp sửa xác suất.
 - **Thực nghiệm.** Chưa. Bạn cần ít nhất số tham số $N$, số token $D$ thật sự đã xử lý, lượng tính toán, quy trình đo và một thiết kế so sánh hợp lý. Cùng số bước chưa nói lên điều nào trong đó.
 
-Vướng nhiều ở ba câu đầu? Hãy đi **đường nền tảng**: [B1](lesson:b-linalg) → [B7](lesson:b-calculus), học cùng [F1](lesson:g1-prob) và F2, rồi P1/P2 (PyTorch) → N1/N2 (machine learning và deep learning cơ bản) → F6/F7/N5 (attention, khối Transformer, tự xây GPT). Muốn có nền ML rộng hơn thì thêm CL1–CL3 về phân cụm và biến ẩn; cụm này không phải điều kiện để học MOPD.
+Mỗi câu thuộc về một bài, nên vướng câu nào bạn biết ngay chỗ học bù. Câu hình học là bài tính tay ở cuối B1, và LA2 làm lại nó với nhiều cột hơn. Câu giải tích là mục B7.5. Câu xác suất nằm trong F1. Câu tensor là phần shape của F6, câu RL là bảng các trường hợp của R4, còn câu thực nghiệm chính là lab sáu mô hình ở S5.
 
-Làm trôi cả sáu câu? Bạn có thể đi **đường nhanh tới MOPD**: B2/F6/F7/F8 → R1/R2/R3/R4/R10 → Chương 2/3/4/6 → MR2/MR9. Bài nào bạn chứng tỏ được là mình làm được thì cứ bỏ qua.
+Nếu vướng nhiều ở ba câu đầu, kể cả khi chưa làm được câu nào, hãy đi **đường nền tảng**: [B1](lesson:b-linalg) → [B7](lesson:b-calculus), học cùng [F1](lesson:g1-prob) và F2, rồi P1/P2 (PyTorch) → N1/N2 (machine learning và deep learning cơ bản) → F6/F7/N5 (attention, khối Transformer, tự xây GPT). Muốn có nền ML rộng hơn thì thêm CL1–CL3 về phân cụm và biến ẩn; cụm này không phải điều kiện để học MOPD.
+
+Nếu làm trôi cả sáu câu, bạn có thể đi **đường nhanh tới MOPD**: B2/F6/F7/F8 → R1/R2/R3/R4/R10 → Chương 2/3/4/6 → MR2/MR9. So với đường ở LT.3, đường này bỏ phần toán nền F1–F4 mà bạn vừa chứng tỏ là đã có. Bài nào bạn chứng tỏ được là mình làm được thì cứ bỏ qua.
 
 Còn nếu đích của bạn là **nghiên cứu**, hãy nối D5, MR9 và MR10 với một câu hỏi có thể bị dữ liệu bác bỏ, và làm ra một sản phẩm người khác chạy lại được. Sau nền toán, bạn có thể học nhánh CNN và nhánh Transformer song song. Trong mỗi nhánh, các lab nhỏ chạy trên CPU giúp bạn hiểu quy ước và phép tính. Lab GPU là phần mở rộng, có cấu hình và ghi rõ trạng thái chạy riêng.
 
 ## LT.9 | Tự kiểm tra bằng thẻ năng lực, rồi chọn nhánh tiếp theo
 
-Học xong một cụm bài, làm sao biết mình đã nắm được nó? Hãy tự hỏi năm câu, mỗi câu là một dòng trên tấm thẻ:
+Sáu câu ở LT.8 giúp bạn chọn điểm xuất phát. Còn sau mỗi cụm bài, bạn cần một cách khác để biết mình đã nắm được nó chưa. Tấm thẻ năng lực gồm năm câu tự hỏi, mỗi câu một dòng:
 
 1. Bạn giải thích được cơ chế bằng lời của mình không?
 2. Bạn dựng lại được công thức và các giả định không?
@@ -177,9 +187,11 @@ Học xong một cụm bài, làm sao biết mình đã nắm được nó? Hãy
 4. Ai đó cố ý cài một lỗi vào, bạn tìm và sửa được không?
 5. Gặp một biến thể chưa thấy bao giờ, bạn giải được không?
 
-Mỗi dòng ghi một số: 0 là chưa có bằng chứng, 1 là làm được khi xem lời giải, 2 là tự làm và giải thích được, 3 là làm được cả biến thể và nói được giới hạn. Thang này do khóa học đặt ra để bạn theo dõi mình, chưa được hiệu chuẩn như một bài kiểm tra năng lực.
+Mỗi dòng ghi một số: 0 là chưa có bằng chứng, 1 là làm được khi xem lời giải, 2 là tự làm và giải thích được, 3 là làm được cả biến thể và nói được giới hạn. Thang này do khóa học đặt ra để bạn theo dõi mình, chưa được hiệu chuẩn như một bài kiểm tra năng lực. Dòng 1, 2 và 5 cũng là ba việc mà bài kế tiếp, HS, tập kỹ: giảng lại, dựng lại và vận dụng.
 
-**Đừng cộng năm số lại**, vì tổng điểm che mất thứ bạn cần biết: dòng nào đang yếu. Bạn viết code chạy đúng nhưng không giải thích được mask? Hãy làm một bài dự đoán xem mô hình có nhìn trộm tương lai không. Bạn hiểu công thức nhưng lấy sai trung bình? Hãy tính tay một batch. Nghỉ vài hôm, làm lại với shape hoặc số khác, ghi mức trợ giúp đã dùng rồi sửa đúng dòng còn yếu. Quiz và thanh tiến độ trên trang chỉ ghi lại việc bạn đã làm; tấm thẻ này mới cho bạn biết mình làm được gì.
+**Đừng cộng năm số lại**, vì tổng điểm che mất thứ bạn cần biết: dòng nào đang yếu. Mỗi dòng yếu có một bài luyện riêng. Nếu bạn viết code chạy đúng nhưng không giải thích được mask, hãy làm một bài dự đoán xem mô hình có nhìn trộm tương lai không. Nếu bạn hiểu công thức nhưng lấy sai trung bình, hãy tính tay một batch.
+
+Nghỉ vài hôm, làm lại với shape hoặc số khác, ghi mức trợ giúp đã dùng rồi sửa đúng dòng còn yếu. Quiz và thanh tiến độ trên trang chỉ ghi lại việc bạn đã làm; tấm thẻ này mới cho bạn biết mình làm được gì.
 
 Phần còn lại là bản đồ các nhánh. Bạn chỉ cần đọc dòng của nhánh mình quan tâm. Mũi tên là thứ tự nên giữ, vì bài sau thường dùng lại kết quả của bài trước.
 
@@ -242,3 +254,14 @@ Phần còn lại là bản đồ các nhánh. Bạn chỉ cần đọc dòng c�
 Sau cùng là hai nhóm bài bạn sẽ gặp rải rác trên đường, không cần tìm đọc riêng. Nhóm thứ nhất bổ sung cho những chương còn mỏng, mỗi bài nằm ngay sau bài nền của nó trong menu: [MC2](lesson:mc-hard-targets), [ST2](lesson:st-testing-bootstrap), [LM3](lesson:lm-training-dynamics), [LM4](lesson:lm-objective-variants), [PE3](lesson:pe-context-extension), [PO1](lesson:po-loss-map), [PO2](lesson:po-online-iterative), [KD7](lesson:paper-skew-kl), [CS3](lesson:cs-report-reconstruction), [NE3](lesson:ne-stage-selection), [DS3](lesson:ds-weight-sync), [SY3](lesson:sy-decision-analysis), [D6](lesson:d-masked-sampling), [C2](lesson:rlvr-escape-dynamics).
 
 Nhóm thứ hai là **ghi chép từ các bài viết và mã nguồn năm 2026**, đặt ở chương liên quan: [FN1](lesson:fn-binary-group), [FN2](lesson:fn-switch-curves), [FN3](lesson:fn-offpolicy-triad), [FN4](lesson:fn-score-centering), [FN5](lesson:fn-weight-update), [AG9](lesson:ag-trajectory-audit), [AG10](lesson:ag-difficulty-dials), [AG11](lesson:ag-env-factory), [AG12](lesson:ag-decoupled-async), [AG13](lesson:ag-lean), [KD8](lesson:kd-pedagogical), [KD9](lesson:kd-language-gap), [KD10](lesson:kd-mopd-one-gpu), [IT10](lesson:it-compression), [IT11](lesson:it-geometry), [SD9](lesson:sd-refinement). Nếu bạn đang theo CS285, CS8803 hoặc đọc hai cuốn sách của Raschka, cuối bài [SD9](lesson:sd-refinement) có bản đồ nối chúng với khóa này.
+
+Nhóm thứ ba thêm ngày 25/12/2026, gồm tám mảng mà khóa trước đó còn bỏ trống:
+
+- **Tối ưu sau AdamW:** [OP4](lesson:op-beyond-adam), đứng ngay sau OP3.
+- **Ảnh vào Transformer:** [VL1](lesson:vl-vit-clip) → [VL2](lesson:vl-connector), học được ngay sau TF3.
+- **Nén mô hình:** [QZ1](lesson:qz-quantization) → [QZ2](lesson:qz-calibration-qat) → [QZ3](lesson:qz-pruning), khi bạn phải chạy mô hình trên máy nhỏ hơn.
+- **Gộp trọng số:** [MG1](lesson:mg-task-vectors) → [MG2](lesson:mg-interference) → [MG3](lesson:mg-merge-or-distill). Bài cuối đặt cách này cạnh MOPD ở bài 6.
+- **Suy luận lúc chạy:** [RS1](lesson:rs-cot) → [RS2](lesson:rs-faithfulness) → [RS3](lesson:rs-search) → [RS4](lesson:rs-distill-reasoning), đi tiếp từ N6.
+- **Gọi công cụ:** [TC1](lesson:tc-schema) → [TC2](lesson:tc-training-eval), đứng trước chương Agentic RL.
+- **Diễn giải mô hình:** [IN1](lesson:in-probes) → [IN2](lesson:in-sae) → [IN3](lesson:in-interventions) → [IN4](lesson:in-model-diffing).
+- **An toàn sau huấn luyện:** [SA1](lesson:sa-red-teaming) → [SA2](lesson:sa-refusal) → [SA3](lesson:sa-misbehavior) → [SA4](lesson:sa-unlearning) → [SA5](lesson:sa-finetune-safety).

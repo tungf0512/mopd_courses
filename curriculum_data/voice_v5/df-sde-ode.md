@@ -18,7 +18,7 @@ Hai người dùng chung một mạng score. Một người chạy bao nhiêu l�
 - Viết một bước lấy mẫu có núm vặn $\lambda$ đi từ ODE sang SDE.
 - Đọc sai số theo số bước mà không đổ lỗi nhầm chỗ.
 - Chọn ODE hay SDE dựa trên việc bạn cần làm.
-.pre DF3 về score.
+.pre DF3 về score và Langevin, DF1 về hai trường vận tốc cho cùng một dãy phân phối.
 .next DF5 học thẳng vận tốc, DF9 dùng SDE để làm RL.
 [[/]]
 
@@ -30,7 +30,7 @@ Hai người cầm cùng một mạng score đã huấn luyện. Người thứ 
 
 Cả hai cùng đúng. Trong lab một chiều ở cuối bài, ta cho cả hai xuất phát tại $1{,}0$. ODE trả về $-0{,}77$ cả bốn lần. SDE trả về $-0{,}91$, $1{,}06$, $-1{,}6$ và $-1{,}5$.
 
-Nhìn từng đường đi thì hai cách khác hẳn nhau. Nhưng hãy gom hàng nghìn điểm lại rồi đếm xem bao nhiêu điểm rơi vào mỗi cụm: tỉ lệ ở hai bên giống nhau. "Cùng phân phối" là lời hứa về cả đám đông, còn từng điểm riêng lẻ thì được phép đi khác.
+Nhìn từng đường đi thì hai cách khác hẳn nhau. Nhưng hãy gom hàng nghìn điểm lại rồi đếm xem bao nhiêu điểm rơi vào mỗi cụm: tỉ lệ ở hai bên giống nhau. "Cùng phân phối" là lời hứa về cả đám đông, còn từng điểm riêng lẻ thì được phép đi khác. Bạn đã thấy một cảnh như vậy ở DF1.4, khi đám mây tròn xoay tít mà đứng xa nhìn cứ như đứng yên.
 
 [[4 anim]]
 % scene=odesde id=anim-df-sde-ode-1
@@ -46,15 +46,21 @@ Hai cách ấy gần nhau tới mức viết chung được trong một công th
 .cap Mỗi bước gồm hai phần: đi theo mũi tên score, rồi rung thêm một chút với độ lớn do $\lambda$ quyết định.
 [[/]]
 
-Vặn $\lambda=0$ thì số hạng nhiễu biến mất, ta có **probability flow ODE**. Vặn $\lambda=1$ thì ta có SDE đảo ngược. Vì sao thêm nhiễu mà phân phối không hỏng? Vì $\lambda$ xuất hiện ở cả hai chỗ. Nhiễu làm đám mây điểm nở ra, còn phần score tăng thêm kéo nó co lại, và ở mức cả phân phối thì hai tác dụng ấy bù nhau vừa khít. Đây là ý chính trong bài của [Song và cộng sự](https://arxiv.org/abs/2011.13456).
+Trong đó $s_\theta(x,\sigma_a)$ là score mà mạng đoán tại chỗ đang đứng, còn $z$ là nhiễu chuẩn vừa rút. Vặn $\lambda=0$ thì số hạng nhiễu biến mất, ta có **probability flow ODE**, phương trình vi phân thường, không có gì ngẫu nhiên. Vặn $\lambda=1$ thì ta có SDE đảo ngược, phương trình vi phân có nhiễu.
+
+Thêm nhiễu mà phân phối không hỏng, vì $\lambda$ xuất hiện ở cả hai chỗ. Nhiễu làm đám mây điểm nở ra, còn phần score tăng thêm kéo nó co lại, và ở mức cả phân phối thì hai tác dụng ấy bù nhau vừa khít. Đây là ý chính trong bài của [Song và cộng sự](https://arxiv.org/abs/2011.13456).
+
+:::slow Bù nhau vừa khít là bù thế nào?
+Lấy đám mây Gaussian tâm 0, phương sai $4$. Score tại $x$ là $-x/4$. Cho $\Delta=0{,}2$, $\lambda=1$. So với ODE, phần score tăng thêm là $\tfrac12\times0{,}2\times(-x/4)=-0{,}025x$, tức mọi điểm bị nhân với $0{,}975$. Phương sai tụt còn $4\times0{,}975^2\approx3{,}80$. Nhiễu thêm vào có phương sai $\Delta=0{,}2$, và $3{,}80+0{,}2=4{,}00$. Đám mây về đúng cỡ cũ, dù điểm nào cũng đã nhúc nhích.
+:::
 
 Chỗ hay sai khi viết mã là hệ số $\tfrac{1}{2}$. Với ODE, hệ số trước score là $\tfrac{1}{2}$; với SDE, nó là 1. Nếu bạn đi ODE mà dùng nhầm hệ số của SDE, lực kéo mạnh gấp đôi trong khi chẳng có nhiễu nào để bù, và các điểm bị ép quá mức về các đỉnh.
 
-[DDIM](https://arxiv.org/abs/2010.02502) tới cùng chỗ này bằng một con đường khác. Các tác giả chỉ ra cả một họ quá trình không Markov có cùng phân phối ở từng mức nhiễu với DDPM. Nhờ vậy, mạng đã huấn luyện cho DDPM dùng lại được ngay, không cần học thêm, và có thể cho lượng nhiễu mới bằng 0.
+[DDIM](https://arxiv.org/abs/2010.02502) tới cùng chỗ này bằng một con đường khác. Các tác giả chỉ ra cả một họ quá trình không Markov, tức là bước sau được phép nhìn cả ảnh gốc chứ không riêng bước ngay trước, có cùng phân phối ở từng mức nhiễu với DDPM. Loss ở DF2.2 chỉ cần biết $x_t$ trông ra sao ở từng mức, không hỏi các mức nối với nhau thế nào. Vì vậy mạng đã huấn luyện cho DDPM dùng lại được ngay, và có thể cho lượng nhiễu mới bằng 0.
 
 ## DF4.3 | Đi ít bước thì chuyện gì xảy ra?
 
-Lời hứa "cùng phân phối" ở trên chỉ chính xác khi bước nhỏ vô cùng. Ngoài đời ta chỉ có vài chục bước. Vậy phải đo. Trong lab, dữ liệu thật có 30% số điểm ở bên phải và độ lệch chuẩn $0{,}94$. Ta xem mỗi cách lấy mẫu ra tỉ lệ bao nhiêu:
+Lời hứa "cùng phân phối" ở trên chỉ chính xác khi bước nhỏ vô cùng, mà ngoài đời ta chỉ có vài chục bước, nên phải đo. Trong lab, dữ liệu thật có 30% số điểm ở bên phải và độ lệch chuẩn $0{,}94$. Ta xem mỗi cách lấy mẫu ra tỉ lệ bao nhiêu:
 
 - 4 bước: ODE cho 39%, SDE cho 41%. Độ lệch chuẩn là $1{,}32$ và $1{,}11$.
 - 10 bước: 34% và 35%.
@@ -67,17 +73,21 @@ Trên các mô hình ảnh thật, người ta thường thấy ODE dễ chịu 
 
 ## DF4.4 | Nhiễu giúp quên lỗi
 
-Nhưng thêm nhiễu thì có gì hay mà SDE lại thắng khi nhiều bước? Hãy thử làm hỏng quá trình một cách có chủ ý. Giả sử tới giữa đường, vì mạng sai, cả đám điểm bị lệch đi $+1{,}0$. Lab đẩy lệch đúng như vậy ở mức nhiễu 1 rồi cho đi tiếp. Tới đích, ODE còn giữ $0{,}76$ của độ lệch, SDE chỉ còn $0{,}55$.
+Nếu hai cách cùng phân phối, vì sao trên mô hình thật SDE lại hay thắng khi được đi nhiều bước? Lời hứa ấy còn cần một điều kiện nữa: score phải đúng. Mạng thật thì có sai, nên hãy thử làm hỏng quá trình một cách có chủ ý. Giả sử tới giữa đường, vì mạng sai, cả đám điểm bị lệch đi $+1{,}0$. Lab đẩy lệch đúng như vậy ở mức nhiễu 1 rồi cho đi tiếp. Tới đích, ODE còn giữ $0{,}76$ của độ lệch, SDE chỉ còn $0{,}55$.
 
-ODE là một ánh xạ một-một: hai điểm khác nhau ở giữa đường thì tới đích vẫn khác nhau, nên lỗi được chở nguyên theo. SDE thì liên tục trộn nhiễu mới vào rồi dùng score kéo về, nên nó dần quên mình từng đứng ở đâu, quên cả lỗi.
+ODE là một ánh xạ một-một: hai điểm khác nhau ở giữa đường thì tới đích vẫn khác nhau, nên lỗi được chở theo tới cùng. (Nó co từ $1$ còn $0{,}76$ vì cả đám điểm co lại trên đường về, chứ ODE không quên gì cả.) SDE thì liên tục trộn nhiễu mới vào rồi dùng score kéo về, nên nó dần quên mình từng đứng ở đâu, quên cả lỗi.
 
-Cái quên ấy có giá. So với ODE, SDE dùng score nhiều gấp đôi. Nếu chính score sai thì nó cũng rước thêm lỗi nhiều hơn. [EDM](https://arxiv.org/abs/2206.00364) khảo sát đánh đổi này rất cẩn thận và thấy lượng nhiễu tốt nhất phụ thuộc vào từng mô hình.
+Cái quên ấy có giá. So với ODE, SDE dùng score nhiều gấp đôi, nên nếu chính score sai thì nó cũng rước thêm lỗi nhiều hơn. [EDM](https://arxiv.org/abs/2206.00364) khảo sát đánh đổi này rất cẩn thận và thấy lượng nhiễu tốt nhất phụ thuộc vào từng mô hình.
 
-Từ đó có một phép thử nhanh cho mô hình của bạn. Giữ mạng cố định, giữ số lần gọi mạng cố định, rồi quét $\lambda$ qua $0$, $0{,}5$ và $1$. Kết quả tốt lên khi tăng $\lambda$ thì nhiều khả năng lỗi đang tích lại dọc đường. Kết quả xấu đi thì bước của bạn còn quá dài.
+Từ đó có một phép thử nhanh cho mô hình của bạn. Giữ mạng cố định, giữ số lần gọi mạng cố định, rồi quét $\lambda$ qua $0$, $0{,}5$ và $1$. Kết quả tốt lên khi tăng $\lambda$ thì nhiều khả năng lỗi đang tích lại dọc đường. Kết quả xấu đi thì nhiều khả năng bước của bạn còn quá dài, hoặc chính score đang sai.
+
+:::far SDE bằng ODE cộng Langevin
+Lấy bước có $\lambda$ trừ đi bước ODE, còn lại $\tfrac{\lambda^2}{2}\Delta\,s_\theta+\lambda\sqrt\Delta\,z$. Đó đúng là một bước Langevin ở DF3.4: nhích theo score, rồi rung. Langevin giữ nguyên phân phối của mức nhiễu đang đứng, nên chen thêm bao nhiêu cũng không hỏng đích. Nó cũng quên chỗ xuất phát, giống người đi dạo ở [M3](lesson:math-markov): vài bước đầu còn phụ thuộc nơi thả, đi lâu thì không.
+:::
 
 ## DF4.5 | Việc nào hợp với cách nào?
 
-Giờ bạn đủ cơ sở để chọn theo việc cần làm, thay vì theo thói quen:
+Một bên nhớ đường, một bên quên lỗi. Nhìn việc cần làm xem nó cần nhớ hay cần quên, bạn sẽ chọn được:
 
 - **Mã hóa ngược** một ảnh thật thành nhiễu rồi chỉnh sửa: chọn ODE, vì đường tất định đi ngược lại được.
 - **Tính likelihood**: chọn ODE, dùng công thức phân kỳ ở [DF1](lesson:df-transport).
@@ -152,7 +162,7 @@ C) Nhiễu của SDE che bớt độ lệch khi đo
 >A) Hai cách dùng cùng một mạng score. SDE dùng score nhiều gấp đôi, nên nếu score sai nó còn rước thêm lỗi chứ không bớt.
 >B) Nhiễu có trung bình 0, tự nó không trừ được một độ lệch $+1{,}0$. Phải có phần score kéo về thì dấu vết cũ mới mờ dần.
 >C) Độ lệch được đo trên cả đám điểm, nên nhiễu ngẫu nhiên tự triệt tiêu khi lấy trung bình. Con số $0{,}55$ là phần lệch thật còn lại.
-E: ODE là ánh xạ một-một, nên hai điểm khác nhau ở giữa đường vẫn khác nhau ở đích và lỗi được chở nguyên theo. SDE liên tục trộn nhiễu mới rồi dùng score kéo về, nên nó quên dần chỗ đứng cũ, quên cả lỗi.
+E: ODE là ánh xạ một-một, nên hai điểm khác nhau ở giữa đường vẫn khác nhau ở đích và lỗi được chở theo tới cùng. SDE liên tục trộn nhiễu mới rồi dùng score kéo về, nên nó quên dần chỗ đứng cũ, quên cả lỗi.
 S: DF4.4
 
 Q: Bạn cần đưa một ảnh thật ngược về nhiễu, rồi từ nhiễu đó sinh lại đúng ảnh ấy để chỉnh sửa. Chọn cách nào?

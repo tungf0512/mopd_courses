@@ -19,7 +19,7 @@ Bộ chấm chỉ nhận nhầm 5% số câu sai. Nghe rất ổn, cho tới khi
 - Phân biệt pass@k, độ chính xác sau khi chọn, và hiệu quả theo ngân sách.
 - Chọn đúng đơn vị khi tính sai số: theo đề hoặc họ bài; tách riêng dao động do seed huấn luyện.
 - Hoàn thành một bài tổng kết có nguồn gốc rõ ràng, đo kỹ năng cũ và kể cả những chỗ thất bại.
-.pre F1 và ST2; VR1–VR5. A6 và MR9 sẽ bàn sâu hơn về khoa học đánh giá.
+.pre F1 về xác suất có điều kiện, ST2 về so theo cặp và bootstrap; VR1 tới VR5, nhất là quy ước chấm ở VR2 và sổ chi phí ở VR5. A6 và MR9 sẽ bàn sâu hơn về khoa học đánh giá.
 .next C1 về pass@k và cuộc tranh luận năng lực; MR10 về một dự án nghiên cứu trọn vẹn.
 [[/]]
 
@@ -43,7 +43,7 @@ Kỷ luật thứ hai là chốt trước khi nhìn kết quả: tập đề, c�
 
 ## VR6.2 | Chấm lại bộ chấm bằng một bảng bốn ô
 
-Ta lấy 1.000 câu trả lời đã có nhãn độc lập: 100 câu đúng, 900 câu sai. Cho bộ chấm chạy qua. Nó nhận 90 trong 100 câu đúng, và nhận nhầm 45 trong 900 câu sai.
+Câu hỏi dễ trả lời bằng số nhất trong ba câu là câu thứ hai: bộ chấm đáng tin tới đâu. Ta lấy 1.000 câu trả lời đã có nhãn độc lập: 100 câu đúng, 900 câu sai. Cho bộ chấm chạy qua. Nó nhận 90 trong 100 câu đúng, và nhận nhầm 45 trong 900 câu sai.
 
 Bốn ô của bảng là: nhận đúng câu đúng ($\mathrm{TP}=90$), nhận nhầm câu sai ($\mathrm{FP}=45$), bỏ sót câu đúng ($\mathrm{FN}=10$), loại đúng câu sai ($\mathrm{TN}=855$). Từ đó có ba tỉ lệ:
 
@@ -53,30 +53,40 @@ Bốn ô của bảng là: nhận đúng câu đúng ($\mathrm{TP}=90$), nhận 
 
 Con số cuối mới là thứ mô hình cảm nhận, vì nó được thưởng ở đúng những câu được nhận. Một phần ba phần thưởng đang khuyến khích câu sai, dù tỉ lệ nhận nhầm chỉ có 5%. Lý do là mẫu số: 5% của một đám đông 900 câu sai vẫn là 45 câu, bằng nửa số câu đúng được nhận.
 
-Nhầm hai tỉ lệ này rất tự nhiên, vì cả hai đều nói về "câu sai được nhận". Để đi từ tỉ lệ này sang tỉ lệ kia phải biết thêm câu đúng chiếm bao nhiêu phần ngay từ đầu. Đó là định lý Bayes:
+Nhầm hai tỉ lệ này rất tự nhiên, vì cả hai đều nói về "câu sai được nhận". Để đi từ tỉ lệ này sang tỉ lệ kia phải biết thêm câu đúng chiếm bao nhiêu phần ngay từ đầu. [PB1](lesson:pb-events) đã đếm đúng kiểu này với một nhãn hiếm: máy báo dương mà phần lớn là báo nhầm, vì nhóm không có nhãn quá đông. Viết phép đếm ấy thành công thức, ta có định lý Bayes:
 
 [[9 formula]]
 % công thức (giữ nguyên): P(C\mid V)=\frac{P(V\mid C)P(C)}{P(V\mid C)P(C)+P(V\mid\neg C)P(\neg C)}
 .cap $C$ là câu trả lời đúng, $V$ là bộ chấm nhận. Tử số là các câu đúng được nhận, mẫu số là mọi câu được nhận.
 [[/]]
 
+Thử lại với bảng trên, nơi câu đúng chiếm $10\%$: tử số là $0{,}9\times0{,}1=0{,}09$, mẫu số là $0{,}09+0{,}05\times0{,}9=0{,}135$, và thương vẫn là $2/3$.
+
 Giờ giữ nguyên bộ chấm, nhưng cho nó gặp một loại đề khó hơn, chỉ $1\%$ câu trả lời là đúng. Precision còn
 
 $$\frac{0{,}9\times0{,}01}{0{,}9\times0{,}01+0{,}05\times0{,}99}=\frac{0{,}009}{0{,}009+0{,}0495}=\frac2{13}\approx15{,}38\%$$
 
-Cứ mười ba câu được thưởng thì chỉ có hai câu đúng. Đúng lúc bài khó, là lúc ta cần tín hiệu tốt nhất, thì tín hiệu lại tệ nhất.
+Cứ mười ba câu được thưởng thì chỉ có hai câu đúng. Tín hiệu tệ nhất đúng ở những bài khó, nơi ta cần nó nhất.
 
 Trong thực tế, recall và tỉ lệ nhận nhầm cũng đổi khi mô hình đổi cách viết, nên hãy lấy mẫu kiểm tra lại ở nhiều checkpoint. Hai lưu ý nhỏ khi báo cáo: nếu mẫu số bằng 0, ghi "không xác định", đừng ép thành 0 hay 1. Và nếu tập kiểm tra cố ý lấy nhiều ca khó, phải nhân trọng số lại mới ước lượng được tỉ lệ lúc vận hành.
 
+:::far Ở đề khó, nên sửa kiểu sai nào trước?
+Vẫn loại đề chỉ $1\%$ câu đúng, precision đang là $15{,}4\%$. Bỏ công sửa để không còn loại oan câu đúng nào, tức recall lên $100\%$, precision chỉ nhích tới $16{,}8\%$. Giảm tỉ lệ nhận nhầm từ $5\%$ xuống $1\%$ thì nó lên $47{,}6\%$. Vì vậy ở vùng khó, hãy siết chuyện nhận nhầm trước. Vùng ấy vốn đã học chậm: VR1 cho gradient $p(1-p)$, nhỏ dần theo $p$, và [C2](lesson:rlvr-escape-dynamics) sẽ tính thời gian chờ. Tín hiệu đã hiếm mà còn bẩn thì chờ lâu cũng khó ra.
+:::
+
 ## VR6.3 | Có lời giải trong tay, nhưng có nhặt trúng không?
 
-Bộ chấm ổn rồi, ta chuyển sang đo mô hình. Thước đo hay gặp nhất là pass@k: trong $k$ câu trả lời, có ít nhất một câu đúng hay không. Nếu đã sinh $n$ câu cho một đề và thấy $c$ câu đúng, ta ước lượng bằng $1-\binom{n-c}{k}/\binom{n}{k}$, với $n\ge k$. Phân số ấy là xác suất bốc $k$ câu mà trượt cả $k$.
+Bộ chấm ổn rồi, ta chuyển sang đo mô hình. Thước đo hay gặp nhất là pass@k: trong $k$ câu trả lời, có ít nhất một câu đúng hay không. Nếu đã sinh $n$ câu cho một đề và thấy $c$ câu đúng, ta ước lượng bằng $1-\binom{n-c}{k}/\binom{n}{k}$, với $n\ge k$. Ở đây $\binom{n}{k}$ là số cách chọn $k$ câu trong $n$ câu, còn $\binom{n-c}{k}$ là số cách chọn mà cả $k$ câu đều sai. Phân số ấy vì thế là xác suất bốc $k$ câu mà trượt cả $k$.
 
 Thử với hai đề, mỗi đề bốn câu. Đề đầu có nhãn $[1,0,0,0]$, đề sau $[0,0,0,0]$.
 
 - pass@1: đề đầu $1/4$, đề sau $0$, trung bình $0{,}125$.
 - pass@2: đề đầu $1-\binom32/\binom42=1-3/6=0{,}5$, đề sau $0$, trung bình $0{,}25$.
 - pass@4: đề đầu $1$, đề sau $0$, trung bình $0{,}5$.
+
+:::slow Con số 3/6 của pass@2 từ đâu ra?
+Gọi bốn câu là A, B, C, D, chỉ A đúng. Bốc hai câu thì có sáu cặp: AB, AC, AD, BC, BD, CD. Ba cặp cuối không có A, nên xác suất trượt là $3/6$. Còn nếu bạn tính $(3/4)^2$, bạn đang bốc một câu, trả lại, rồi bốc tiếp, và có lúc bốc trúng cùng một câu hai lần. Cách ấy cho pass@2 bằng $0{,}4375$, thấp hơn $0{,}5$. C1 sẽ giải thích vì sao nó kéo con số xuống một cách có hệ thống.
+:::
 
 Bây giờ giả sử sản phẩm của bạn có một bộ chọn, và nó luôn lấy câu cuối cùng. Độ chính xác sau khi chọn bằng $0$, trong khi pass@4 là $0{,}5$. Lời giải nằm ngay trong tập mà người dùng không bao giờ thấy.
 
@@ -99,9 +109,9 @@ Còn câu hỏi "đề thi có lọt vào dữ liệu pretraining không?" thì 
 
 ## VR6.5 | 100 câu trả lời cho một đề vẫn chỉ là một đề
 
-Bạn có 50 đề, mỗi đề sinh 100 câu, vậy là 5.000 điểm dữ liệu? Để tính sai số thì không. Một trăm câu của cùng một đề cho biết rất rõ mô hình làm đề ấy ra sao, và không nói gì thêm về những đề khác.
+Bạn có 50 đề, mỗi đề sinh 100 câu, vậy là 5.000 điểm dữ liệu? Để tính sai số thì không. Một trăm câu của cùng một đề cho biết rất rõ mô hình làm đề ấy ra sao, và không nói gì thêm về những đề khác. [ST2](lesson:st-testing-bootstrap) đã tính một trường hợp như vậy: 800 lần sinh trên 100 đề có khi chỉ đáng giá khoảng 178 mẫu độc lập. Chuyện 60 dòng mà thật ra chỉ có 12 bài gốc ở VR3 cũng cùng một lý do.
 
-Khi so hai checkpoint trên cùng bộ đề, hãy giữ kết quả theo từng đề và so **theo cặp**. Bootstrap cũng vậy: bốc lại theo đề, và khi bốc trúng một đề thì mang theo mọi câu trả lời của cả hai checkpoint. Nếu các đề trong một họ rất giống nhau, bốc lại theo họ.
+Khi so hai checkpoint trên cùng bộ đề, hãy giữ kết quả theo từng đề và so **theo cặp**, để độ khó của đề tác động lên cả hai bên như nhau và bị trừ đi. Bootstrap cũng vậy: bốc lại theo đề, và khi bốc trúng một đề thì mang theo mọi câu trả lời của cả hai checkpoint. Nếu các đề trong một họ rất giống nhau, bốc lại theo họ.
 
 Khoảng tin cậy tính như thế trả lời "đổi bộ đề thì kết quả dao động bao nhiêu". Nó chưa trả lời "huấn luyện lại với seed khác thì sao". Đó là một nguồn dao động khác và phải chạy nhiều seed mới thấy.
 

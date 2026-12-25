@@ -20,8 +20,8 @@ Cách đơn giản nhất để học từ dữ liệu cũ là làm y như ngư�
 - Đọc đúng loss của TD3+BC: mẫu số lấy ở đâu, gradient đi đường nào.
 - Biết khi nào việc chuẩn hóa $Q$ giữ nguyên cán cân, khi nào không.
 - Thấy DAgger cần thêm thứ gì mà một bộ dữ liệu cố định không có.
-.pre O1, F2, R7/R10; B4/SF1 về các mục tiêu học có giám sát.
-.next O3/O4/O6/O7 cho các cách chữa khác; OP1/OP2 và BP1 để hiểu kỹ đường đi của gradient.
+.pre O1 về việc critic đoán quá cao ở chỗ lạ; F2 về likelihood và KL; R11 về TD3, thuật toán mà bài này sửa; SF1 về loss của SFT, vốn là BC trên token.
+.next O3 dạy critic khiêm tốn; O4 dùng lại trọng số mũ của bài này; O6 cân lại dữ liệu; O7 bàn các kiểu ràng buộc policy.
 [[/]]
 
 ## O2.1 | Bắt chước: ý tưởng đơn giản nhất
@@ -30,7 +30,7 @@ Behavior cloning, viết tắt là BC, biến RL thành học có giám sát. D�
 
 $$\mathbb{E}_{(s,a)\sim\mathcal{D}}\big[-\log\pi(a\mid s)\big]$$
 
-Nếu hành động là số thực, người ta thường dùng sai số bình phương $(\pi(s)-a)^2$.
+tức là policy bị phạt mỗi khi cho hành động trong dữ liệu một xác suất thấp. Thay trạng thái bằng đoạn văn đã có và hành động bằng token kế tiếp, bạn được đúng loss của SFT. Nếu hành động là số thực, người ta thường dùng sai số bình phương $(\pi(s)-a)^2$.
 
 Trong công thức không có $Q$, không có Bellman, nên cũng không có chuyện một giá trị ảo lan khắp nơi như ở O1. Đó là cái được. Nhưng tránh được lỗi của critic chưa phải là an toàn. Khi đem dùng, policy sẽ gặp những trạng thái không có trong dữ liệu, và ở đó nó vẫn phải đoán.
 
@@ -42,7 +42,7 @@ Trong công thức không có $Q$, không có Bellman, nên cũng không có chu
 
 ## O2.2 | TD3+BC: thêm đúng một số hạng
 
-Nếu BC không biết phân biệt hành động tốt xấu, còn critic thì biết nhưng hay ảo tưởng, sao không ghép hai bên lại? Fujimoto và Gu (2021) làm đúng như vậy với công sức tối thiểu. Họ lấy TD3, một thuật toán actor-critic cho hành động liên tục, thêm một số hạng BC vào loss của actor và chuẩn hóa trạng thái. Actor giờ nghe hai lời khuyên cùng lúc: "đi về phía $Q$ cao" và "đừng đi xa hành động trong dữ liệu".
+Nếu BC không biết phân biệt hành động tốt xấu, còn critic thì biết nhưng hay ảo tưởng, sao không ghép hai bên lại? Fujimoto và Gu (2021) làm đúng như vậy với công sức tối thiểu. Họ lấy TD3 ở [R11](lesson:rl-continuous), một thuật toán actor-critic cho hành động liên tục, trong đó actor đi theo độ dốc của $Q$ theo hành động. Rồi họ thêm một số hạng BC vào loss của actor và chuẩn hóa trạng thái. Actor giờ nghe hai lời khuyên cùng lúc: "đi về phía $Q$ cao" và "đừng đi xa hành động trong dữ liệu".
 
 [[6 mathdeep]]
 .name Actor của TD3+BC tối đa điều gì
@@ -85,17 +85,17 @@ Hai cách sửa vừa rồi đều có tên. **Filtered BC** chỉ bắt chướ
 
 Cách thứ hai là **advantage-weighted regression**, viết tắt AWR (Peng và cộng sự, 2019). Không mẫu nào bị vứt đi, nhưng mỗi mẫu được nhân trọng số $w=\exp(A/\lambda)$, với $A$ là advantage, tức hành động ấy tốt hơn mức trung bình bao nhiêu. ($\lambda$ ở đây là một nhiệt độ, không liên quan tới $\lambda$ của TD3+BC.)
 
-Vì sao lại là hàm mũ mà không phải một hàm tăng nào khác? Nó đến từ một bài toán rõ ràng: tối đa advantage, trừ đi KL tới behavior policy $\beta$. Nghiệm của bài toán ấy là $\pi^*\propto\beta\,e^{A/\lambda}$. Đây cũng là dạng nghiệm bạn thấy ở RLHF có KL và ở MOPD có outcome reward (Chương 6.6). Mục O2.9 sẽ tính nó ra số.
+Chọn hàm mũ thay vì một hàm tăng nào khác là có lý do. Nó đến từ một bài toán rõ ràng: tối đa advantage, trừ đi KL tới behavior policy $\beta$, tức policy đã tạo ra dữ liệu. Nghiệm của bài toán ấy là $\pi^*\propto\beta\,e^{A/\lambda}$. Bạn sẽ còn gặp lại nghiệm này trong RLHF: ở [HF3](lesson:hf-objective), mô hình gốc đứng vào chỗ của $\beta$ và reward đứng vào chỗ của $A$. Ở mục 6.6 của bài MOPD, chỗ ấy là của teacher. Mục O2.9 sẽ tính nó ra số.
 
 ## O2.5 | Vì sao phải chia cho độ lớn của $Q$?
 
 Hãy hình dung bạn cộng hai điểm số để ra quyết định, một môn chấm theo thang 10, một môn theo thang 1000. Môn thứ hai sẽ quyết định hết. TD3+BC gặp đúng chuyện này: $Q$ là tổng nhiều phần thưởng nên có thể rất lớn, còn sai số bình phương giữa hai hành động thì nhỏ.
 
-Chia cho trung bình $|Q|$ là cách đưa hai bên về thang gần nhau. Đây là một lựa chọn thực dụng, và bài báo dùng cùng một $\alpha$ cho các tác vụ họ báo cáo. Nó không làm cho mọi cách biến đổi reward trở nên vô hại. Bài học chung cho bạn là: mỗi khi cộng hai loss, hãy ghi ra đơn vị của từng cái, cách lấy trung bình, và hệ số trộn được chọn thế nào.
+Chia cho trung bình $|Q|$ là cách đưa hai bên về thang gần nhau. Đây là một lựa chọn thực dụng, và bài báo dùng cùng một $\alpha$ cho các tác vụ họ báo cáo. Nó không làm cho mọi cách biến đổi reward trở nên vô hại. Mỗi khi cộng hai loss, ở bất kỳ bài toán nào, hãy ghi ra đơn vị của từng cái, cách lấy trung bình, và hệ số trộn được chọn thế nào.
 
 ## O2.6 | Một sai lệch nhỏ kéo theo sai lệch lớn hơn
 
-BC còn một điểm yếu mà nhìn loss sẽ không thấy. Hãy nghĩ tới việc học lái xe chỉ bằng cách xem băng ghi hình một tài xế giỏi. Tài xế giỏi luôn đi giữa làn, nên băng không có cảnh nào xe lệch ra mép đường. Bạn lái, lệch một chút, và giờ bạn đang ở một tình huống chưa từng xem. Bạn đoán, lệch thêm, và cứ thế.
+BC còn một điểm yếu mà nhìn loss sẽ không thấy. Hãy nghĩ tới việc học lái xe chỉ bằng cách xem băng ghi hình một tài xế giỏi. Tài xế giỏi luôn đi giữa làn, nên băng không có cảnh nào xe lệch ra mép đường. Bạn lái, lệch một chút, và giờ bạn đang ở một tình huống chưa từng xem. Bạn đoán, lệch thêm, và cứ thế. Đây chính là cảnh rẽ sai ở [R26](lesson:rl-optimism): mỗi bước chỉ sai một xác suất nhỏ, nhưng đã sai thì hỏng cả đoạn còn lại, nên thiệt hại xấu nhất tăng theo bình phương độ dài.
 
 DAgger chữa bằng cách để bạn lái, rồi nhờ tài xế ngồi cạnh chỉ xem ở *đúng chỗ bạn đang đứng* thì phải làm gì. Phương pháp này có cận lỗi được chứng minh, với các giả định về độ dài, loss và cách lặp. Đổi lại, nó cần một chuyên gia sẵn sàng trả lời, thứ mà một bộ dữ liệu cố định không có.
 
@@ -105,17 +105,21 @@ OPD trong huấn luyện LLM có động lực rất gần: hỏi teacher ngay t
 
 Con số $-0{,}394$ ở trên gợi ra một câu hỏi: vì sao BC lại dừng ở lưng chừng, thay vì theo hẳn một nhóm? Ta xét trường hợp sạch hơn. Ở cùng một trạng thái, một nửa dữ liệu chọn $-1$ (rẽ trái), một nửa chọn $+1$ (rẽ phải). Cả hai đều ổn, vì chính giữa là một cái cây.
 
-Policy chỉ được đưa ra một số và chịu phạt sai số bình phương. Nếu nó chọn $+1$, nó đúng với nửa này và sai $2$ với nửa kia, loss trung bình là $(0+4)/2=2$. Nếu nó chọn $0$, nó sai $1$ với mọi mẫu, loss là $1$. Vậy $0$ thắng, và chiếc xe lao vào cái cây. Loss thấp hơn, hành động tệ hơn. Một policy có thể biểu diễn hai đỉnh, chẳng hạn một mixture, sẽ giữ được cả hai lựa chọn.
+Policy chỉ được đưa ra một số và chịu phạt sai số bình phương. Nếu nó chọn $+1$, nó đúng với nửa này và sai $2$ với nửa kia, loss trung bình là $(0+4)/2=2$. Nếu nó chọn $0$, nó sai $1$ với mọi mẫu, loss là $1$. Vậy $0$ thắng, và chiếc xe lao vào cái cây dù loss thấp hơn. Một policy có thể biểu diễn hai đỉnh, chẳng hạn một mixture, sẽ giữ được cả hai lựa chọn.
 
-Tiện đang nói chuyện loss, ta mổ xẻ ví dụ TD3+BC ở O2.2. Trung bình $|Q|=(120+80+200+50)/4=112{,}5$, nên $\lambda=2{,}5/112{,}5\approx0{,}02222$. Trung bình $Q$ có tính dấu là $72{,}5$, nhân với $\lambda$ được khoảng $1{,}61111$. Phần BC là $(0{,}01+0{,}04+0{,}09+0{,}01)/4=0{,}0375$. Loss bằng $-(1{,}61111-0{,}0375)\approx-1{,}57361$. Để ý rằng sau khi chuẩn hóa, hai phần vẫn chênh nhau hơn 40 lần. Chuẩn hóa chỉ đưa $Q$ về một thang ổn định, còn cán cân cuối cùng do $\alpha$ quyết định.
+Số hạng BC trong TD3+BC cũng là một sai số bình phương, nên nó kéo actor về đúng kiểu trung bình ấy. Nó kéo mạnh tới đâu so với critic? Ta tính lại ví dụ ở O2.2. Trung bình $|Q|=(120+80+200+50)/4=112{,}5$, nên $\lambda=2{,}5/112{,}5\approx0{,}02222$. Trung bình $Q$ có tính dấu là $72{,}5$, nhân với $\lambda$ được khoảng $1{,}61111$. Phần BC là $(0{,}01+0{,}04+0{,}09+0{,}01)/4=0{,}0375$. Loss bằng $-(1{,}61111-0{,}0375)\approx-1{,}57361$. Để ý rằng sau khi chuẩn hóa, hai phần vẫn chênh nhau hơn 40 lần. Chuẩn hóa chỉ đưa $Q$ về một thang ổn định, còn cán cân cuối cùng do $\alpha$ quyết định.
 
-Câu hỏi cuối mục, thử tự trả lời trước: policy BC có thể tốt hơn chính người tạo ra dữ liệu không? Có thể. Nó trung bình hóa những cú lỡ tay ngẫu nhiên, và nó pha trộn nhiều nguồn. Không có gì bảo đảm nó sẽ vượt, cũng không có trần nào cấm nó vượt. Muốn biết thì đo return thật, vì likelihood không trả lời câu này.
+Lấy trung bình cũng có lúc là chuyện tốt. Policy BC có thể làm tốt hơn chính người tạo ra dữ liệu, vì nó san phẳng những cú lỡ tay ngẫu nhiên và pha trộn nhiều nguồn. Không có gì bảo đảm nó sẽ vượt, cũng không có trần nào cấm nó vượt. Muốn biết thì đo return thật, vì likelihood không trả lời câu này.
 
 ## O2.8 | "BC học trung bình" đúng khi nào?
 
 Câu nói cửa miệng này gắn với một loại loss. Nếu policy là một Gaussian có phương sai cố định, tối đa likelihood trùng với tối thiểu sai số bình phương, và nghiệm là trung bình có điều kiện. Nếu policy là phân phối rời rạc trên các token hay một mixture, nó học cả hình dạng của phân phối, và ví dụ cái cây không còn đúng nữa. Tuy vậy, biết hai lựa chọn cùng tồn tại vẫn chưa cho policy biết lựa chọn nào *tốt hơn*.
 
 Vì thế khi BC cho kết quả kém, đừng vội đổi thuật toán. Hãy hỏi lần lượt: mạng có đủ sức biểu diễn không, nhãn có nhiễu không, dữ liệu có nhiều kiểu hành vi không, hay policy đang đi vào những trạng thái lạ? Bốn nguyên nhân ấy cần bốn cách sửa. Cách lấy trung bình cũng góp phần: chia theo từng mẫu hay theo từng token sẽ quyết định mẫu nào có tiếng nói lớn hơn, như lab dưới đây cho thấy.
+
+:::far Cái cây ấy là forward KL
+Tối đa likelihood của dữ liệu chính là làm nhỏ forward KL từ dữ liệu tới policy. [Bài 4](lesson:kl) sẽ tính đúng cảnh này: teacher có hai đỉnh, student chỉ là một Gaussian, và tâm tốt nhất theo forward KL nằm ngay giữa. Đổi sang reverse KL thì student có thể đứng gọn về một bên. Vậy câu hỏi "tránh cây bên nào" cũng là câu hỏi chọn chiều KL khi chưng cất. Khi student đủ sức vẽ cả hai đỉnh, cả hai chiều cùng đúng.
+:::
 
 [[26 anim]]
 % scene=ood id=anim-orl-bc-1
@@ -133,7 +137,7 @@ Ta trở lại lời hứa ở O2.4. Đứng tại một trạng thái, cố đ�
 
 $$\max_\pi\;\sum_a\pi(a)Q(a)-T\cdot\mathrm{KL}(\pi\,\|\,\beta),\qquad T>0$$
 
-Nghiệm là $\pi^*(a)=\beta(a)\exp(Q(a)/T)/Z$, với $Z$ là hằng số để tổng bằng 1. Trừ cùng một số $V(s)$ khỏi mọi $Q$ không làm nghiệm đổi, vì thừa số ấy bị $Z$ nuốt mất. Đó là lý do dùng advantage hay dùng $Q$ đều được.
+Tại điểm tốt nhất, chuyển một chút xác suất từ hành động này sang hành động khác không còn lời gì. Nghĩa là $Q(a)-T\log\frac{\pi(a)}{\beta(a)}$ phải bằng nhau ở mọi hành động. Gọi mức chung ấy là $c$ rồi giải ra $\pi(a)$, ta được $\pi^*(a)=\beta(a)\exp(Q(a)/T)/Z$, với $Z=e^{c/T}$ là hằng số để tổng bằng 1. Trừ cùng một số $V(s)$ khỏi mọi $Q$ không làm nghiệm đổi, vì thừa số ấy bị $Z$ nuốt mất. Đó là lý do dùng advantage hay dùng $Q$ đều được.
 
 Thay số: $\beta=(0{,}8;\,0{,}2)$, $Q=(0;\,2)$, $T=1$. Hành động thứ hai so với thứ nhất có tỉ lệ $0{,}2\,e^2/0{,}8\approx1{,}847$, nên xác suất của nó là $1{,}847/2{,}847\approx0{,}649$. Behavior policy chỉ chọn nó $0{,}2$, còn policy tham lam sẽ chọn nó với xác suất $1$. AWR đứng ở giữa, và $T$ quyết định nó đứng gần bên nào.
 
@@ -146,6 +150,12 @@ Công thức TD3+BC ngắn tới mức ai cũng tự cài được, và chính v
 Chỗ dễ sai thứ nhất là mẫu số. Nó dùng hành động của **actor**, không phải $Q(s,a_{\text{data}})$. Chỗ thứ hai là lệnh `detach`. Nó chỉ áp lên $\lambda$. Nếu bạn ngắt gradient của cả $Q$, actor sẽ không còn nghe thấy critic nữa và bạn quay về BC.
 
 Còn nếu quên `detach` thì sao? Lấy một hành động $x>0$ với $Q(x)=x$. Khi $\lambda=\alpha/x$ cũng được đạo hàm, tích $\lambda Q=\alpha$ là hằng số, nên đạo hàm bằng $0$. Khi giữ $\lambda$ cố định tại $x_0$, đạo hàm là $\alpha/x_0$. Hai bản mã in ra cùng một giá trị loss, nhưng một bản học còn bản kia đứng yên.
+
+:::slow Cùng một con số, sao một bản đứng yên?
+Đứng tại $x=2$ với $\alpha=2{,}5$. Hai bản cùng tính $\lambda=1{,}25$ và $\lambda Q=2{,}5$. Gradient trả lời câu "nhích $x$ lên $2{,}1$ thì sao?".
+
+Bản có `detach` giữ $\lambda=1{,}25$, nên thấy $1{,}25\times2{,}1=2{,}625$. Điểm tăng, actor biết phải nhích lên. Bản quên `detach` tính lại $\lambda=2{,}5/2{,}1$, nhân với $2{,}1$ vẫn ra $2{,}5$. Nhích đi đâu điểm cũng thế, nên nó không nhích.
+:::
 
 ## O2.11 | Chuẩn hóa $Q$ chịu được gì, không chịu được gì
 

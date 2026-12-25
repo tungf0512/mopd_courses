@@ -20,14 +20,14 @@ Loss DPO chỉ cần bốn con số cho mỗi cặp câu trả lời. Nghe thậ
 - Phát hiện khi nhãn không còn khớp với câu, do bị cắt ngắn hoặc do hai prompt được ghép khác nhau.
 - Mô tả mô hình tham chiếu qua adapter và cache, và nói rõ điều gì mới chỉ được đọc trong mã, điều gì đã chạy thật.
 .pre DP1 và DP2 về loss và gradient của DPO; B2 về token; SF2 về mặt nạ và cách dịch chuỗi token.
-.next S6 có lab GPU và ghi rõ phạm vi của nó; FW3 đọc mã nguồn; DP5 bàn về các nhánh loss và chỉ số.
+.next S6 có lab GPU và ghi rõ phạm vi của nó; FW3 đọc mã nguồn; DP5 bàn về các nhánh loss và chỉ số; KD4 dùng lại phép dịch token khi có teacher.
 [[/]]
 
 ## DP3.1 | Bốn con số phải nói về cùng một chuyện
 
 Với mỗi cặp, DPO chấm câu được chọn và câu bị loại, mỗi câu hai lần: một lần bởi mô hình đang học, một lần bởi mô hình tham chiếu. Bạn có thể ném bốn tensor cùng kích thước vào hàm loss và nó chạy ngay, không một lời phàn nàn. Nhưng kích thước khớp nhau không có nghĩa là nội dung khớp nhau.
 
-Bốn con số ấy chỉ so được khi chúng dùng cùng một prompt, cùng những câu trả lời và cùng cách tính. [KD4](lesson:kd-contracts) sẽ quay lại cách ghép logit với token kế tiếp khi có thêm teacher; ở đây ta áp dụng điều đó cho một cặp DPO.
+Bốn con số ấy chỉ so được khi chúng dùng cùng một prompt, cùng những câu trả lời và cùng cách tính. Nếu không, phép trừ ở [DP1](lesson:dpo-objective) chẳng còn lý do gì để khử $\log Z$, và margin chỉ là một con số tình cờ.
 
 Thống nhất tên gọi trước đã. Prompt $x$ là chuỗi mô hình **thật sự nhận được**, sau khi đoạn chat đã đi qua template. $A$ và $B$ là hai câu trả lời được so với nhau dưới cùng $x$ đó. "Được chọn" là nhãn sở thích của người chấm. Câu được chọn vẫn có thể sai, và câu bị loại vẫn có thể là một câu trả lời dùng được.
 
@@ -49,14 +49,18 @@ Mô hình ngôn ngữ chỉ biết đoán token kế tiếp. Muốn có điểm 
 
 $$\log\pi(A\mid x)=\sum_t \log\pi(a_t\mid x,a_{<t})$$
 
-Tổng này chạy trên các token thuộc câu trả lời, kể cả token kết thúc EOS nếu mô hình thật sự phải sinh ra nó: biết dừng đúng chỗ cũng là một phần của câu trả lời. Prompt và phần đệm PAD thì không tính. Phép đổi từ phần thưởng sang policy ở [DP1](lesson:dpo-objective) cần đúng xác suất cả chuỗi này.
+Tổng này chạy trên các token thuộc câu trả lời, kể cả token kết thúc EOS nếu mô hình thật sự phải sinh ra nó: biết dừng đúng chỗ cũng là một phần của câu trả lời. Prompt và phần đệm PAD thì không tính. Phép đổi từ phần thưởng sang policy ở DP1 cần đúng xác suất cả chuỗi này.
 
-Hãy làm thử với một chuỗi nhỏ. Câu được chọn sau khi ghép là `[BOS, Q, H, A, EOS, PAD]`, trong đó `BOS, Q` là prompt. Logit tại mỗi vị trí dùng để đoán token **ngay sau** nó, nên ta lấy logit của mọi vị trí trừ vị trí cuối, và ghép với chuỗi đã bỏ token đầu. Trong mã, chuỗi thứ hai này thường mang tên `labels`; ta gọi là token đích để khỏi lẫn với nhãn sở thích.
+Hãy làm thử với một chuỗi nhỏ. Câu được chọn sau khi ghép là `[BOS, Q, H, A, EOS, PAD]`: `BOS, Q` là prompt, `H, A, EOS` là câu trả lời, `PAD` chỉ lấp chỗ trống. Logit tại mỗi vị trí dùng để đoán token **ngay sau** nó, nên ta lấy logit của mọi vị trí trừ vị trí cuối, và ghép với chuỗi đã bỏ token đầu. Trong mã, chuỗi thứ hai này thường mang tên `labels`; ta gọi là token đích để khỏi lẫn với nhãn sở thích.
 
 - Token đích: `[Q, H, A, EOS, PAD]`
 - Mặt nạ: `[0, 1, 1, 1, 0]`
 
-`Q` và `PAD` bị che, ba token còn lại là câu trả lời. Câu bị loại giống hệt, chỉ thay `A` bằng `B`.
+`Q` và `PAD` bị che, ba token còn lại là câu trả lời. Câu bị loại giống hệt, chỉ thay `A` bằng `B`. Bạn đã làm đúng phép dịch và phép che này khi học SFT, ở SF1 và [SF2](lesson:sft-data). DPO chỉ làm nó cho hai câu, mỗi câu hai mô hình, và [KD4](lesson:kd-contracts) sẽ làm lại lần nữa khi có thêm teacher.
+
+:::slow Vì sao phải lệch nhau một ô?
+Rút chuỗi còn ba token: `[Q, A, EOS]`. Mô hình đọc từ trái sang. Đọc xong `Q`, nó đưa ra dự đoán cho chữ kế tiếp, nên dự đoán ở ô 1 dùng để chấm `A`. Đọc xong `Q, A`, dự đoán ở ô 2 dùng để chấm `EOS`. Dự đoán ở ô 3 thì chẳng còn chữ nào để chấm, nên bỏ. Ba ô mà chỉ có hai lần chấm: ô 1 với token 2, ô 2 với token 3. Lệch một ô là vì thế.
+:::
 
 Có ba lỗi hay gặp ở bước này. Một là chấm token `A` bằng logit ở vị trí *đã đọc* `A`, tức là cho mô hình xem đáp án trước. Hai là dịch token đích hai lần, vì thư viện đã dịch sẵn bên trong. Ba là dựng mặt nạ bằng cách tìm số hiệu của PAD, trong khi tokenizer lại dùng chung một số cho EOS và PAD. Khi đó bạn che luôn cả EOS thật, trừ khi có lưu độ dài hoặc attention mask.
 
@@ -69,21 +73,21 @@ Giờ ta gắn số vào. Với ba token của mỗi câu, giả sử hai mô h�
 
 Mỗi số thuộc một vị trí khác nhau nên chúng không cần cộng lại bằng 1. Nhân lại, câu được chọn có xác suất $0{,}24$ theo mô hình đang học và $0{,}18$ theo mô hình tham chiếu. Câu bị loại có $0{,}105$ và $0{,}18$.
 
-Margin là $\beta$ nhân với hiệu log-ratio của hai câu. Mô hình tham chiếu cho hai câu cùng xác suất nên phần của nó triệt tiêu. Với $\beta=0{,}1$ ta còn:
+Margin là $\beta$ nhân với hiệu log-ratio của hai câu, ở đây là $\ln\frac{0{,}24}{0{,}18}-\ln\frac{0{,}105}{0{,}18}$. Mô hình tham chiếu tình cờ cho hai câu cùng xác suất $0{,}18$ nên phần của nó triệt tiêu. Với $\beta=0{,}1$ ta còn:
 
 $$m=0{,}1\ln\frac{0{,}24}{0{,}105}=0{,}1\ln\frac{16}{7}\approx0{,}08267$$
 
-Bạn có để ý token `H` không? Nó đứng ngay sau prompt trong cả hai câu, nên có cùng xác suất và biến mất khỏi hiệu. Vậy có thể xóa `H` khỏi đầu vào cho gọn không? Không được. `A`, `B` và `EOS` đều được đoán **sau khi đã đọc** `H`. Bỏ một số hạng khỏi phép trừ thì được, còn bỏ một token khỏi ngữ cảnh thì mọi xác suất phía sau đều thay đổi.
+Bạn có để ý token `H` không? Nó đứng ngay sau prompt trong cả hai câu, nên có cùng xác suất và biến mất khỏi hiệu. Thấy vậy, nhiều người muốn xóa luôn `H` khỏi đầu vào cho gọn. Làm thế là hỏng, vì `A`, `B` và `EOS` đều được đoán **sau khi đã đọc** `H`. Bỏ một số hạng khỏi phép trừ thì được, còn bỏ một token khỏi ngữ cảnh thì mọi xác suất phía sau đều thay đổi. Cũng như ở SFT, che một token khỏi loss khác với giấu nó khỏi mô hình.
 
-Một lối tắt khác cũng hay gây lỗi là lấy thẳng logit thay cho log-xác suất, vì nghĩ mẫu số softmax rồi cũng khử. Ví dụ ở DP2 làm được vậy vì hai lựa chọn nằm trong cùng một phân phối. Ở đây, từ chỗ rẽ nhánh, mỗi câu có ngữ cảnh riêng nên mẫu số cũng riêng, và chúng không khử nhau.
+Một lối tắt khác cũng hay gây lỗi là lấy thẳng logit thay cho log-xác suất, vì nghĩ mẫu số softmax rồi cũng khử. Trường hợp mỗi câu một logit ở [DP2](lesson:dpo-gradients) làm được vậy vì hai lựa chọn nằm trong cùng một phân phối. Ở đây, từ chỗ rẽ nhánh, mỗi câu có ngữ cảnh riêng nên mẫu số cũng riêng, và chúng không khử nhau.
 
 ## DP3.4 | Cộng hay lấy trung bình?
 
-Ai từng huấn luyện SFT đều quen chia loss cho số token, nên làm vậy với DPO trông rất tự nhiên.
+Ai từng huấn luyện SFT đều quen chia loss cho số token, nên làm vậy với DPO trông rất tự nhiên. Ta thử trên một cặp dài ngắn khác nhau.
 
 Câu được chọn dài 3 token, có log-xác suất $-3$ theo mô hình đang học và $-4{,}5$ theo mô hình tham chiếu. Câu bị loại chỉ dài 1 token, với hai số $-2$ và $-3$. Tính theo tổng, log-ratio của hai câu là $1{,}5$ và $1$, hiệu là $+0{,}5$: câu được chọn đang thắng. Bây giờ chia cho độ dài. Câu được chọn còn $1{,}5/3=0{,}5$, câu bị loại vẫn là $1$, hiệu thành $-0{,}5$. Cùng một mô hình, cùng một cặp, mà **dấu của margin đảo ngược**.
 
-Nếu mọi câu dài đúng bằng nhau thì chia độ dài chỉ như đổi $\beta$. Khi độ dài thay đổi, không có một $\beta$ nào bù lại được. DPO chuẩn dùng tổng, vì suy luận gốc của nó dựa trên xác suất của cả câu. IPO, SimPO và một số bản cài đặt có quy ước riêng, nên hãy ghi rõ bạn đang chạy nhánh loss nào. [PG5](lesson:pg-weighting) bàn rộng hơn về cách chia trọng số giữa token, prompt và batch.
+Nếu mọi câu dài đúng bằng nhau thì chia độ dài chỉ như đổi $\beta$. Khi độ dài thay đổi, không có một $\beta$ nào bù lại được. DPO chuẩn dùng tổng, vì suy luận gốc của nó dựa trên xác suất của cả câu, mà log của một tích là một tổng. Đó cũng là lý do khiến policy gradient ở [PG5](lesson:pg-weighting) đi với tổng: chia cho độ dài ở đó đổi mục tiêu, ở đây đổi cả thứ hạng trong cặp. IPO, SimPO và một số bản cài đặt có quy ước riêng, nên hãy ghi rõ bạn đang chạy nhánh loss nào.
 
 ## DP3.5 | Cắt bớt câu, và nhãn không còn đúng nữa
 
@@ -105,7 +109,11 @@ Thêm một cặp dễ lẫn: `eval()` đổi hành vi của các lớp ngẫu n
 
 ## DP3.7 | Lưu cache thế nào để tuần sau còn tin được?
 
-Mô hình tham chiếu đứng yên suốt quá trình huấn luyện, nên có thể tính điểm của nó một lần rồi lưu lại. Muốn biết khi nào cache cũ còn dùng được, hãy nghĩ xem điều gì ảnh hưởng tới con số đã lưu: trọng số và trạng thái adapter của mô hình tham chiếu, các token cùng ngữ cảnh, phiên bản tokenizer và template, mặt nạ, cách xử lý EOS, cách cắt câu, kiểu số và chế độ chạy. Tất cả nên nằm trong khóa của cache; một thứ đổi là phải xét lại. Riêng $\beta$ thì khác: nó được nhân vào *sau*, bên trong loss, nên đổi $\beta$ không làm log-xác suất thô đã lưu bị sai. Còn điểm của mô hình đang học thay đổi sau mỗi bước cập nhật, nên không thể cache như vậy.
+Mô hình tham chiếu đứng yên suốt quá trình huấn luyện, nên có thể tính điểm của nó một lần rồi lưu lại. Muốn biết khi nào cache cũ còn dùng được, hãy nghĩ xem điều gì ảnh hưởng tới con số đã lưu. Về phía mô hình là trọng số, trạng thái adapter, kiểu số và chế độ chạy. Về phía dữ liệu là các token cùng ngữ cảnh, phiên bản tokenizer và template, mặt nạ, cách xử lý EOS, cách cắt câu. Tất cả nên nằm trong khóa của cache, tức phần dùng để tra con số đã lưu; một thứ đổi là phải xét lại.
+
+Riêng $\beta$ thì khác: nó được nhân vào *sau*, bên trong loss, nên đổi $\beta$ không làm log-xác suất thô đã lưu bị sai. Còn điểm của mô hình đang học thay đổi sau mỗi bước cập nhật, nên không thể cache như vậy.
+
+Cách nghĩ này không riêng gì DPO. [KV3](lesson:kv-validity) hỏi cùng câu ấy cho KV cache lúc sinh chữ và ra gần như cùng danh sách, vì mọi loại cache đều hứa một điều: tính lại từ đầu thì vẫn được con số này.
 
 Với cả lần chạy, bạn nên ghi mã của cặp dữ liệu, nguồn prompt và câu trả lời, người chấm, mô hình tham chiếu, nhánh loss, $\beta$, và cách gộp theo token hay theo cặp. Riêng đoạn mã TRL nhắc trong bài mới được đọc, chưa được chạy để lấy kết quả.
 

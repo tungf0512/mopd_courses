@@ -18,15 +18,15 @@ Một quỹ đạo có 540 token, trong đó 480 token do công cụ viết. Qu�
 - Suy ra mặt nạ loss từ xác suất của cả quỹ đạo.
 - Tính xem công cụ chiếm bao nhiêu phần loss khi ta quên che.
 - Phát hiện ratio giả sinh ra khi mã hóa lại chữ thành token.
-.pre B4 về SFT và mặt nạ, PG2 về ratio.
-.next AG4 về khởi động nguội, U3 về lệch giữa huấn luyện và inference.
+.pre B4 về việc che câu hỏi khi làm SFT, R3 về lý do môi trường biến mất khỏi gradient, PG2 về ratio của PPO.
+.next AG4 về lúc mô hình trượt sạch nên RL chưa có gì để học, U3 về các nguồn lệch khác giữa máy sinh và máy huấn luyện.
 [[/]]
 
 ## AG3.1 | Mô hình có nên chịu trách nhiệm cho điều Google viết ra?
 
 Một agent tìm kiếm viết câu truy vấn dài 25 token. Công cụ trả về 300 token văn bản. Agent đọc rồi viết tiếp. Trong bộ nhớ, tất cả nằm liền nhau thành một dãy số, không còn dấu hiệu nào cho biết ai viết đoạn nào. Nếu cứ thế tính loss trên cả dãy, ta đang bắt mô hình chịu trách nhiệm cho 300 token mà nó không viết.
 
-Lỗi này rất dễ mắc, vì chương trình vẫn chạy, loss vẫn giảm và không có cảnh báo nào. Bạn đã gặp mặt nạ trong SFT ở [B4](lesson:b-sft). Sang RL nhiều lượt, chuyện này nặng hơn, vì phần chữ của công cụ thường dài hơn hẳn phần của mô hình.
+Cách tránh thì bạn đã biết từ [B4](lesson:b-sft): câu hỏi của người dùng được che khỏi loss, vì viết câu hỏi không phải việc của trợ lý. Ở đây vẫn là phép che ấy, chỉ khác là phải che ở mọi lượt, và phần bị che thường dài hơn hẳn phần được học. Quên che thì chương trình vẫn chạy, loss vẫn giảm.
 
 [[4 anim]]
 % scene=maskrow id=anim-ag-loss-mask-1
@@ -35,38 +35,50 @@ Lỗi này rất dễ mắc, vì chương trình vẫn chạy, loss vẫn giảm
 
 ## AG3.2 | Công thức gradient tự bỏ các token đó
 
-Mặt nạ trông giống một mẹo lập trình. Thật ra nó đi ra thẳng từ công thức, và ta có thể tự kiểm tra. Xác suất của cả quỹ đạo $\tau$ là tích của hai loại xác suất xen kẽ: policy chọn hành động $a_t$ khi đã thấy lịch sử $h_t$, rồi môi trường trả về quan sát $o_t$ tùy theo trạng thái thật $e_t$ của nó. Lấy log thì tích thành tổng:
+Trong SFT, che chỗ nào là do ta chọn. Trong RL, mặt nạ đi ra thẳng từ công thức. Xác suất của cả quỹ đạo $\tau$ là tích của hai loại xác suất xen kẽ: policy chọn hành động $a_t$ khi đã thấy lịch sử $h_t$, rồi môi trường trả về quan sát $o_t$ tùy theo trạng thái thật $e_t$ của nó. Lấy log thì tích thành tổng:
 
 [[7 formula]]
 % công thức (giữ nguyên): \log p_\theta(\tau)=\sum_t \log\pi_\theta(a_t\mid h_t)+\sum_t\log P(o_t\mid e_t,a_t)
 .cap Tổng thứ nhất là phần mô hình viết, có chứa $\theta$. Tổng thứ hai là phần công cụ trả về, không chứa $\theta$.
 [[/]]
 
-Bây giờ lấy đạo hàm theo $\theta$. Phần thứ hai cho 0, vì công cụ tìm kiếm không chứa tham số nào của mô hình. Vậy policy gradient đúng chỉ gồm các token hành động. Mặt nạ là cách viết đúng công thức này khi hai loại token nằm chung một mảng.
+Bây giờ lấy đạo hàm theo tham số $\theta$ của mô hình. Phần thứ hai cho 0, vì công cụ tìm kiếm không chứa $\theta$. Đây vẫn là lập luận ở [R3](lesson:rl-pg), nơi môi trường biến mất khỏi gradient; môi trường hôm nay chỉ khác là nó trả lời bằng chữ. Vậy policy gradient đúng chỉ gồm các token hành động, và mặt nạ là cách viết công thức này khi hai loại token nằm chung một mảng.
 
-Đừng hiểu "che" thành "xóa". Token quan sát vẫn phải đi qua mô hình ở bước forward, vì các hành động sau cần đọc chúng. Ta chỉ bỏ chúng khỏi loss.
+:::slow Mô hình cũng cho token công cụ một xác suất kia mà?
+Giả sử công cụ là bảng tra thủ đô, hỏi Pháp thì luôn trả "Paris". Mô hình đoán chữ ấy với xác suất $0{,}1$, và huấn luyện thêm thì có thể thành $0{,}3$. Nhưng bảng tra vẫn trả "Paris" với xác suất 1, trước cũng như sau. Xác suất của quỹ đạo lấy số 1 của bên đã viết ra chữ, không lấy $0{,}1$ của bên ngồi đoán.
+:::
+
+Đừng hiểu "che" thành "xóa". Token quan sát vẫn phải đi qua mô hình ở bước forward, tức lượt tính xuôi để có xác suất, vì các hành động sau cần đọc chúng. Ta chỉ bỏ chúng khỏi loss.
 
 ## AG3.3 | Quên mặt nạ thì sai tới mức nào?
 
 Lấy quỹ đạo trong phần mã ở cuối bài: mô hình viết 60 token qua ba lượt, công cụ trả về 480 token. Quên mặt nạ thì $480/540$, tức 88,9% số hạng trong loss là của công cụ.
 
-Hậu quả phụ thuộc vào dấu của advantage. Khi quỹ đạo tốt, ta tăng xác suất cho cả đoạn văn bản tìm được, tức là dạy mô hình tự bịa ra những kết quả tìm kiếm trông như thật. Khi quỹ đạo xấu, ta hạ xác suất của những câu văn hoàn toàn bình thường và làm hỏng khả năng ngôn ngữ. Bài báo [Search-R1](https://arxiv.org/abs/2503.09516) thử cả hai cách, và bản có che token truy xuất cho kết quả tốt hơn đều đặn.
+Phần thừa ấy dạy điều gì thì tùy dấu của advantage, con số cho biết quỹ đạo này tốt hơn hay kém hơn mức trung bình. Khi quỹ đạo tốt, ta tăng xác suất cho cả đoạn văn bản tìm được, tức là dạy mô hình tự bịa ra những kết quả tìm kiếm trông như thật. Khi quỹ đạo xấu, ta hạ xác suất của những câu văn hoàn toàn bình thường và làm hỏng khả năng ngôn ngữ. Bài báo [Search-R1](https://arxiv.org/abs/2503.09516) thử cả hai cách, và bản có che token truy xuất cho kết quả tốt hơn đều đặn.
 
 Còn một chỗ hay bị sót: các con số trên bảng theo dõi. Trong ví dụ này, log-prob trung bình của phần mô hình viết là $-0{,}383$. Trộn cả token công cụ vào, nó thành $-2{,}098$. Entropy, KL và tỉ lệ bị clip cũng lệch theo. Vậy **mặt nạ phải áp cho cả loss lẫn các số đo**.
 
 ## AG3.4 | Che xong rồi thì chia cho cái gì?
 
-Sau khi che, ta cộng loss trên các token của mô hình rồi chia để lấy trung bình. Có ba mẫu số hay gặp. Chia cho số token của mô hình trong cả batch thì mọi token nặng như nhau. Chia trong từng quỹ đạo trước rồi mới lấy trung bình các quỹ đạo thì token ở quỹ đạo ngắn nặng hơn. Cách thứ ba là chia cho tổng độ dài, kể cả token công cụ, và đây là lỗi kín đáo nhất: hai quỹ đạo có cùng số token hành động sẽ nhận bước học khác nhau, chỉ vì kết quả tìm kiếm dài ngắn khác nhau. [U1](lesson:u-drgrpo) phân tích kỹ hơn chuyện mẫu số.
+Sau khi che, ta cộng loss trên các token của mô hình rồi chia để lấy trung bình. Có hai mẫu số hợp lý, cũng là hai kiểu trung bình ở [SF3](lesson:sft-packing). Chia cho số token của mô hình trong cả batch thì mọi token nặng như nhau. Chia trong từng quỹ đạo trước rồi mới lấy trung bình các quỹ đạo thì mỗi quỹ đạo nặng như nhau, nên token ở quỹ đạo ngắn nặng hơn. [U1](lesson:u-drgrpo) phân tích độ lệch mà kiểu thứ hai gây ra trong GRPO.
+
+Còn một mẫu số sai mà rất kín: tổng độ dài, kể cả token công cụ. Hai quỹ đạo có cùng số token hành động sẽ nhận bước học khác nhau, chỉ vì kết quả tìm kiếm dài ngắn khác nhau.
 
 ## AG3.5 | Cùng một dòng chữ, hai dãy token
 
-Giả sử bạn đã che đúng. Vẫn còn một lỗi thứ hai, tinh vi hơn. Nhiều hệ thống lưu hội thoại dưới dạng chữ, tới lúc huấn luyện mới mã hóa lại chữ thành token. Không có gì bảo đảm ta nhận lại đúng dãy token mà mô hình đã sinh.
+Giả sử bạn đã che đúng. Vẫn còn một lỗi tinh vi hơn. Nhiều hệ thống lưu hội thoại dưới dạng chữ, tới lúc huấn luyện mới mã hóa lại chữ thành token. Không có gì bảo đảm ta nhận lại đúng dãy token mà mô hình đã sinh.
 
 Thử với một bộ từ vựng tí hon gồm `a`, `b`, `c`, `ab`, `bc`. Mô hình sinh `a` rồi `bc`. Giải mã ra chữ "abc". Tokenizer tham lam, luôn lấy mảnh dài nhất, đọc lại thành `ab` rồi `c`. Chữ giống hệt, token khác hẳn.
 
-Trọng số chưa hề thay đổi, nên ratio của PPO đáng ra phải bằng 1. Nhưng mô hình gán xác suất $0{,}3\times0{,}5=0{,}15$ cho cách tách đầu và $0{,}1\times0{,}6=0{,}06$ cho cách tách sau. Ratio tính ra là $0{,}06/0{,}15=0{,}4$. Thuật toán tưởng policy đã đi rất xa: advantage dương thì gradient bị nhân với $0{,}4$, advantage âm thì PPO clip và cắt luôn gradient. Trong khi thật ra chẳng có thay đổi nào cả.
+Chỗ hỏng là ratio của PPO: xác suất mà policy đang học gán cho đoạn đã sinh, chia cho xác suất lúc sinh ra nó. Trọng số chưa hề thay đổi, nên ratio đáng ra phải bằng 1. Nhưng mô hình gán xác suất $0{,}3\times0{,}5=0{,}15$ cho cách tách đầu và $0{,}1\times0{,}6=0{,}06$ cho cách tách sau. Ratio tính ra là $0{,}06/0{,}15=0{,}4$.
+
+Thuật toán tưởng policy đã đi rất xa. Với advantage dương, gradient bị nhân với $0{,}4$. Với advantage âm, PPO thấy xác suất đã giảm quá mức cho phép nên cắt luôn gradient về 0. Cả hai phản ứng đều dành cho một thay đổi chưa từng xảy ra.
 
 Lỗi thường nấp ở các chỗ nối: giữa cuối lượt của mô hình và đầu kết quả công cụ, ở dấu xuống dòng do chat template thêm vào, hay trong đoạn JSON được in lại với khoảng trắng khác.
+
+:::far Tử số và mẫu số phải hỏi về cùng một sự kiện
+Ratio ở đây là trọng số importance sampling của [F1](lesson:g1-prob): xác suất mới chia xác suất cũ của **cùng** một kết quả. Dãy (`ab`, `c`) và dãy (`a`, `bc`) là hai kết quả khác nhau, nên thương của chúng vô nghĩa dù chữ in ra giống hệt. Chưng cất gặp lại đúng cái bẫy này khi teacher và student dùng hai tokenizer khác nhau ([MR7](lesson:mr7)).
+:::
 
 ## AG3.6 | Cách làm an toàn
 
@@ -78,7 +90,7 @@ Lỗi thường nấp ở các chỗ nối: giữa cuối lượt của mô hìn
 
 ## AG3.7 | Phép thử mười phút
 
-Làm sao biết mã của mình đã đúng? Lấy một batch, giữ nguyên trọng số, tính lại log-prob rồi so với log-prob đã lưu. Trên token hành động, ratio phải gần 1, chỉ lệch chút ít do sai số số học ([U3](lesson:u-mismatch) giải thích các nguồn lệch còn lại). Tiếp theo, in một quỹ đạo ra màn hình và tô màu theo mặt nạ: mọi chữ do công cụ viết phải có màu xám. Cuối cùng, thay nội dung quan sát bằng chữ khác, giữ nguyên hành động, rồi kiểm tra rằng số token được huấn luyện không đổi.
+Hai lỗi trên đều không báo gì khi chạy, nên phải chủ động đi tìm. Lấy một batch, giữ nguyên trọng số, tính lại log-prob rồi so với log-prob đã lưu. Trên token hành động, ratio phải gần 1, chỉ lệch chút ít do sai số số học ([U3](lesson:u-mismatch) giải thích các nguồn lệch còn lại). Tiếp theo, in một quỹ đạo ra màn hình và tô màu theo mặt nạ: mọi chữ do công cụ viết phải có màu xám. Cuối cùng, thay nội dung quan sát bằng chữ khác, giữ nguyên hành động, rồi kiểm tra rằng số token được huấn luyện không đổi.
 
 Ba phép thử này rẻ hơn nhiều so với việc chạy ba ngày rồi mới thấy mô hình bắt đầu tự viết kết quả tìm kiếm.
 

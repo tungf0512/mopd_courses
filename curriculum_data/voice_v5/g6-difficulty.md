@@ -32,12 +32,14 @@ Khi dạy một đứa trẻ, bạn không đưa nó đề lớp một lẫn đ�
 
 Đề không tự ghi độ khó lên mình. Ta phải nhìn vào những dấu hiệu gián tiếp, và mỗi dấu hiệu kể một phần câu chuyện:
 
-- **Pass@k của mô hình gốc**: thử $k$ lần thì có lần nào đúng không. Thấp nghĩa là khó.
-- **Pass@k sau SFT**: phần khó còn lại sau khi mô hình đã được dạy bằng lời giải mẫu.
-- **Phương sai phần thưởng**: các câu trả lời cho cùng một đề có lúc đúng lúc sai, hay lúc nào cũng như nhau.
-- **Độ dài lời giải**: lời giải càng dài thì đề thường càng khó.
-- **Độ phức tạp của việc kiểm tra**: chấm đáp án đơn giản hay phải chạy cả một bộ kiểm thử.
-- **Độ phân vân của mô hình**: chẳng hạn entropy khi nó đang giải.
+- Pass@k của mô hình gốc: thử $k$ lần thì có lần nào đúng không. Thấp nghĩa là khó.
+- Pass@k sau SFT: phần khó còn lại sau khi mô hình đã được dạy bằng lời giải mẫu.
+- Phương sai phần thưởng: các câu trả lời cho cùng một đề có lúc đúng lúc sai, hay lúc nào cũng như nhau.
+- Độ dài lời giải: lời giải càng dài thì đề thường càng khó.
+- Độ phức tạp của việc kiểm tra: chấm đáp án đơn giản hay phải chạy cả một bộ kiểm thử.
+- Độ phân vân của mô hình: chẳng hạn entropy khi nó đang giải.
+
+Trong bài này ta dùng thước trực tiếp nhất là **tỉ lệ làm đúng** $p$: cho mô hình hiện tại làm một đề thật nhiều lần, bao nhiêu phần số lần nó đúng? Nó cũng chính là pass@1 của riêng đề ấy. Vì tính theo mô hình hiện tại nên $p$ sẽ đổi khi mô hình giỏi lên.
 
 [[5 anim]]
 % scene=curriculum id=anim-g6-difficulty-1
@@ -51,7 +53,7 @@ Khi dạy một đứa trẻ, bạn không đưa nó đề lớp một lẫn đ�
 
 ## A1.2 | Ba vùng, và vì sao hai đầu đều im lặng
 
-GRPO học bằng cách so các câu trả lời trong cùng một nhóm. Vậy muốn biết đề nào dạy được, ta chỉ cần hỏi: trong nhóm có gì để so không?
+Có $p$ rồi, làm sao biết $p$ bằng bao nhiêu thì đề dạy được? GRPO sinh $G$ câu trả lời cho mỗi đề, rồi chấm từng câu hơn hay kém trung bình của nhóm. Vậy ta chỉ cần xem trong nhóm có gì để so không.
 
 [[8 cards2]]
 .cards
@@ -59,6 +61,8 @@ GRPO học bằng cách so các câu trả lời trong cùng một nhóm. Vậy 
 - Vừa sức :: Có câu đúng, có câu sai. Advantage tách rõ hai phe, và mô hình biết nên nghiêng về phía nào.
 - Quá khó :: Câu nào cũng sai, phần thưởng cùng bằng 0, advantage cũng bằng 0. Mô hình cần học nhưng không có ai làm mẫu.
 [[/]]
+
+Công thức advantage của GRPO nói đúng điều ấy. Tử số so một câu với trung bình nhóm, còn mẫu số đo xem điểm trong nhóm tản ra bao nhiêu:
 
 [[9 mathdeep]]
 % công thức (giữ nguyên): \hat{A}_i=\dfrac{r_i-\mathrm{mean}(r)}{\mathrm{std}(r)},\qquad \mathrm{std}(r)=\sqrt{p(1-p)}\;\;(\text{reward nhị phân})
@@ -103,19 +107,27 @@ DAPO sinh thêm nhóm cho tới khi batch đầy những nhóm có ít nhất m�
 .origin Suy trực tiếp từ cách GRPO tính advantage theo nhóm (Chương 2). Dynamic sampling của DAPO và việc lọc nhóm có phương sai bằng 0 của ScaleRL đều bắt đầu từ quan sát này.
 [[/]]
 
+Thay số cho đề khó $p=0{,}1$ với $G=8$. Cả tám câu cùng đúng thì gần như không bao giờ, $0{,}1^8$ chỉ là một phần trăm triệu. Cả tám câu cùng sai thì hay gặp hơn nhiều: $0{,}9^8\approx0{,}43$. Lấy $1$ trừ đi cả hai, còn khoảng $0{,}57$.
+
+Một nửa công thức này bạn đã gặp ở C1. Phần $1-(1-p)^G$ là xác suất có ít nhất một câu đúng trong $G$ lần thử, tức pass@G. GRPO đòi thêm một điều nữa là phải có ít nhất một câu sai, nên ta trừ tiếp $p^G$. Vì vậy pass@G của đề càng dễ càng cao, còn tỉ lệ nhóm có tín hiệu thì lên tới đỉnh ở $p=0{,}5$ rồi đi xuống.
+
 [[15 code]]
 .title Bảng tín hiệu theo tỉ lệ làm đúng
 .prompt Với $G=8$, hãy tính xác suất nhóm có tín hiệu và phương sai $p(1-p)$ cho các $p$ từ $0{,}02$ tới $0{,}98$. Bảng có đối xứng không? Vì sao một đề quá dễ lại "vô dụng" y như một đề quá khó?
 .explain Bảng đối xứng quanh $0{,}5$. Trong vùng $0{,}3$ tới $0{,}7$, hơn 94% số nhóm có tín hiệu và phương sai gần cực đại. Ở $0{,}1$ hay $0{,}9$ chỉ còn 57% số nhóm có tín hiệu, và phương sai nhỏ đi gần 3 lần. Ở $0{,}02$ hay $0{,}98$ chỉ còn 15%. Đó là lý do ScaleRL bỏ những đề đã đạt tỉ lệ đúng từ $0{,}9$ trở lên: vừa mất ít, vừa tiết kiệm được nhiều.
 [[/]]
 
+:::far Nhóm hai câu và một cặp sở thích
+Cho $G=2$ thì $1-p^2-(1-p)^2=2p(1-p)$, đúng bằng hai lần phương sai của phần thưởng. Hai đường cong trong bài chỉ là một, và khi $G$ lớn lên thì đường tín hiệu mới phẳng dần ở giữa. Nhóm hai câu có một đúng một sai cũng chính là một cặp thắng–thua mà DPO cần (DP1). Vậy nếu bạn tự sinh cặp từ policy rồi cho máy chấm đúng sai, đề quá dễ và quá khó sẽ hiếm khi cho ra cặp nào, y như ở GRPO.
+:::
+
 ## A1.4 | Nhưng làm sao biết $p$?
 
 Mọi phép tính ở trên đều bắt đầu bằng "cho $p$". Ngoài đời không ai cho cả. Có ba cách ước lượng, và cách nào cũng phải trả giá:
 
-- **Đo trước bằng mô hình gốc.** Sinh nhiều câu cho mỗi đề trước khi huấn luyện. Chính xác nhưng tốn kém, và lỗi thời rất nhanh vì policy cứ thay đổi.
-- **Đo dọc đường từ các rollout gần đây.** Dùng luôn những nhóm $G$ câu đã sinh. Miễn phí nhưng nhiễu: với $G=8$ và $p=0{,}5$, sai số chuẩn của $\hat p$ khoảng $0{,}18$ (bài F1). Nó cũng luôn chậm một nhịp so với policy.
-- **Dùng dấu hiệu thay thế** ở A1.1: độ dài lời giải, loss của mô hình, điểm của một mô hình chuyên chấm độ khó. Rẻ, nhưng chỉ tương quan với tỉ lệ làm đúng thật.
+- Đo trước bằng mô hình gốc: sinh nhiều câu cho mỗi đề trước khi huấn luyện. Chính xác nhưng tốn kém, và lỗi thời rất nhanh vì policy cứ thay đổi.
+- Đo dọc đường từ các rollout gần đây: dùng luôn những nhóm $G$ câu đã sinh. Miễn phí nhưng nhiễu. Với $G=8$ và $p=0{,}5$, sai số chuẩn của ước lượng $\hat p$ là $\sqrt{p(1-p)/G}\approx0{,}18$ (bài F1), nên một đề vừa sức rất dễ trông như đề khó. Cách này cũng luôn chậm một nhịp so với policy.
+- Dùng dấu hiệu thay thế ở A1.1: độ dài lời giải, loss của mô hình, điểm của một mô hình chuyên chấm độ khó. Rẻ, nhưng chỉ tương quan với tỉ lệ làm đúng thật.
 
 ## A1.5 | Ba vùng, ba cách xử lý
 
@@ -141,11 +153,13 @@ Mọi phép tính ở trên đều bắt đầu bằng "cho $p$". Ngoài đời 
 
 ## A1.6 | Có tín hiệu rồi, gradient đã chắc khác 0 chưa?
 
-Lấy đề có $p=0{,}1$ và $G=8$. Xác suất nhóm có cả đúng lẫn sai là $1-0{,}1^8-0{,}9^8\approx0{,}56953$. Tăng lên $G=16$, nó thành khoảng $0{,}81470$. Nghe như lời to, nhưng số câu mỗi nhóm cũng tăng gấp đôi. Tính trên mỗi câu sinh ra, $G=16$ lại cho ít nhóm có tín hiệu hơn. Vậy "mỗi đề dễ có tín hiệu hơn" và "mỗi giây GPU được nhiều tín hiệu hơn" là hai chuyện khác nhau.
+Lấy đề có $p=0{,}1$ và $G=8$. Xác suất nhóm có cả đúng lẫn sai là $1-0{,}1^8-0{,}9^8\approx0{,}56953$. Tăng lên $G=16$, nó thành khoảng $0{,}81470$. Nghe như lời to, nhưng số câu mỗi nhóm cũng tăng gấp đôi. Thử với ngân sách 160 câu: $G=8$ cho 20 nhóm, trung bình $11{,}4$ nhóm có tín hiệu; $G=16$ chỉ cho 10 nhóm, trung bình $8{,}1$. Vậy "mỗi đề dễ có tín hiệu hơn" và "mỗi giây GPU được nhiều tín hiệu hơn" là hai chuyện khác nhau.
 
-Giờ nhìn vào bên trong một nhóm có tín hiệu, chẳng hạn điểm là $[1,0,0,0]$. Trung bình $0{,}25$, độ lệch chuẩn $\sqrt{0{,}1875}\approx0{,}4330$. Câu đúng nhận $\sqrt3\approx1{,}7321$, mỗi câu sai nhận $-1/\sqrt3\approx-0{,}5774$. Trung bình của $A^2$ bằng 1, và nhóm nào có tín hiệu cũng thế, vì ta vừa chia cho độ lệch chuẩn. Cho nên đừng nghĩ advantage của GRPO lớn theo độ lệch chuẩn của phần thưởng: phép chia đã xóa mối liên hệ đó. Còn từ advantage tới gradient thật vẫn phải nhân với score $\nabla\log\pi$, với tỉ số xác suất, qua mặt nạ và phép cắt. Các vector score có thể cùng hướng, cũng có thể triệt tiêu nhau. Vì vậy một nhóm có đủ đúng và sai mới chỉ **mở ra khả năng** có gradient.
+Giờ nhìn vào bên trong một nhóm có tín hiệu, chẳng hạn điểm là $[1,0,0,0]$. Trung bình $0{,}25$, độ lệch chuẩn $\sqrt{0{,}1875}\approx0{,}4330$. Câu đúng nhận $0{,}75/0{,}4330=\sqrt3\approx1{,}7321$, mỗi câu sai nhận $-0{,}25/0{,}4330=-1/\sqrt3\approx-0{,}5774$. Trung bình của $A^2$ bằng 1, và nhóm nào có tín hiệu cũng thế, vì ta vừa chia cho độ lệch chuẩn. Cho nên đừng nghĩ advantage của GRPO lớn theo độ lệch chuẩn của phần thưởng: phép chia đã xóa mối liên hệ đó. Bạn đã thấy điều này ở FN1, khi phạt $-3$ hay $-30$ cũng ra cùng một advantage.
 
-Chiều ngược lại cũng cần cẩn thận. Bạn thử một đề 8 lần và không lần nào đúng. Có được kết luận $p=0$ không? Không. Ngay cả khi $p=0{,}1$, xác suất trượt cả 8 lần vẫn là $0{,}9^8\approx43\%$. Nếu loại vĩnh viễn những đề như vậy, bạn sẽ vứt đi nhiều đề học được. Hãy ghi độ khó kèm theo độ bất định, và thỉnh thoảng thử lại.
+Còn từ advantage tới gradient thật vẫn phải nhân với score $\nabla\log\pi$ (hướng làm câu ấy dễ xuất hiện hơn), với tỉ số xác suất, qua mặt nạ và phép cắt. Các vector score có thể cùng hướng, cũng có thể triệt tiêu nhau. Vì vậy một nhóm có đủ đúng và sai mới chỉ **mở ra khả năng** có gradient.
+
+Chiều ngược lại cũng cần cẩn thận. Bạn thử một đề 8 lần và không lần nào đúng, thế vẫn chưa đủ để kết luận $p=0$. Ngay cả khi $p=0{,}1$, xác suất trượt cả 8 lần vẫn là $0{,}9^8\approx43\%$, con số ta vừa tính ở A1.3. Nếu loại vĩnh viễn những đề như vậy, bạn sẽ vứt đi nhiều đề học được. Hãy ghi độ khó kèm theo độ bất định, và thỉnh thoảng thử lại.
 
 :::note Phần thưởng im lặng, loss vẫn có thể lên tiếng
 Mọi con số trong bài chỉ nói về phần loss đến từ đúng/sai của một nhóm. Khi cả nhóm cùng điểm, phần đó bằng 0, nhưng KL, entropy hoặc loss từ teacher vẫn có thể cập nhật mô hình.
@@ -155,7 +169,9 @@ Mọi con số trong bài chỉ nói về phần loss đến từ đúng/sai c�
 
 Từ đầu tới giờ ta tin bộ chấm tuyệt đối. Thử một đề mà mô hình **luôn** làm sai, nhưng bộ chấm cho qua nhầm với xác suất $0{,}1$, độc lập giữa các câu. Với $G=4$, tỉ lệ nhóm có cả hai nhãn là $1-0{,}1^4-0{,}9^4\approx0{,}3438$. Trên giấy, đề này trông như đang ở vùng học được. Thực ra mô hình đang được khen vì những câu sai. Vì thế trước khi dùng tỉ lệ nhóm có tín hiệu để điều khiển curriculum, hãy kiểm tra độ chính xác của bộ chấm riêng cho từng mức độ khó.
 
-Giả định độc lập cũng có thể vỡ. Nếu các câu trong nhóm hay đúng cùng nhau, sai cùng nhau, công thức $1-p^G-(1-p)^G$ sẽ lạc quan quá mức. [GR1](lesson:gr-group-design) có hai tình huống cùng tỉ lệ đúng $0{,}5$ mà tỉ lệ nhóm có tín hiệu là $0{,}875$ và $0{,}5888$. Trong thực tế, hãy lưu cả số câu đúng, tổng số câu và số lần thử lại theo từng họ đề. Có số đếm thì sau này tính lại gì cũng được, còn cái nhãn "khó" hay "dễ" thì không.
+Giả định độc lập cũng có thể vỡ. Nếu các câu trong nhóm hay đúng cùng nhau, sai cùng nhau, công thức $1-p^G-(1-p)^G$ sẽ lạc quan quá mức. [GR1](lesson:gr-group-design) có hai tình huống cùng tỉ lệ đúng $0{,}5$, cùng nhóm bốn câu, mà tỉ lệ nhóm có tín hiệu là $0{,}875$ và $0{,}5888$: ở tình huống sau, cả nhóm bị kéo về cùng một phía.
+
+Vì những lẽ ấy, trong thực tế hãy lưu cả số câu đúng, tổng số câu và số lần thử lại theo từng họ đề. Có số đếm thì sau này tính lại gì cũng được, còn cái nhãn "khó" hay "dễ" thì không.
 
 [[30 quiz]]
 .qs

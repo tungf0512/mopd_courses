@@ -1,0 +1,3 @@
+# id bài | cảnh[,cảnh thứ hai] | câu dẫn
+in-interventions | in3swap | Nhìn hai thanh của B và C. Chép riêng từng nút thì chúng nằm im, chép cả đôi thì vọt lên. Rồi đổi chiều can thiệp và xem cùng hai nút ấy kể chuyện khác.
+in-model-diffing | in4twin | Nhìn mũi tên cam so với đám chấm xanh. Mũi tên nằm dọc theo đám chấm thì câu trả lời đổi, mũi tên vuông góc thì dài mấy cũng không ai thấy.

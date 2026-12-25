@@ -19,7 +19,7 @@ Một mô hình nói "chuyện đó không bao giờ xảy ra", và rồi nó x�
 - Phân biệt trường hợp tập kết quả hữu hạn với vô hạn khi xét KL có hữu hạn không.
 - Tính những ví dụ nhỏ cho thấy KL không đối xứng và từng số hạng có thể âm.
 - Dùng KL để chặn sai lệch xác suất của một sự kiện, và biết cận ấy không nói gì về những chuyện khác.
-.pre F2, IT1, IT2; PB1 về sự kiện và xác suất.
+.pre F2 và IT1 về cross-entropy và KL, IT2 về bất đẳng thức xử lý dữ liệu, IT3 về cái giá của một dự báo sai; PB1 về sự kiện và xác suất.
 .next IT5 về các cách đo khác và hình học của chúng; IT8 về chuỗi; SD8 về tỉ số xác suất khi lấy mẫu từ phân phối khác.
 [[/]]
 
@@ -33,7 +33,7 @@ Thứ tự ở đây quyết định hai việc. Phân phối đứng trước l
 
 Bạn sẽ gặp hai tên gọi "forward KL" và "reverse KL". Chúng phụ thuộc vào việc ai được coi là đích và ai đang học, mà mỗi bài báo có thể quy ước một kiểu. Viết hẳn $D(p\Vert q)$ rồi nói $p$ là ai, $q$ là ai, thì không ai hiểu nhầm.
 
-Giờ thay số. $p=(0{,}75;\,0{,}25)$, $q=(0{,}5;\,0{,}5)$. Kết quả thứ nhất góp $0{,}75\ln1{,}5\approx0{,}304$. Kết quả thứ hai góp $0{,}25\ln0{,}5\approx-0{,}173$, một số âm. Cộng lại được khoảng $0{,}130812$ nat, dương. Từng số hạng âm được, tổng thì không. Vì sao tổng luôn không âm? Đó là việc của mục sau.
+Giờ thay số, với đúng cặp ở IT3: $p=(0{,}75;\,0{,}25)$, $q=(0{,}5;\,0{,}5)$. Kết quả thứ nhất góp $0{,}75\ln1{,}5\approx0{,}304$. Kết quả thứ hai góp $0{,}25\ln0{,}5\approx-0{,}173$, một số âm. Cộng lại được khoảng $0{,}130812$ nat, dương. Từng số hạng có thể âm, còn tổng thì không bao giờ, và mục sau chứng minh điều đó.
 
 [[4 anim]]
 % scene=klfit id=anim-it-relative-entropy-1
@@ -47,7 +47,7 @@ Giờ thay số. $p=(0{,}75;\,0{,}25)$, $q=(0{,}5;\,0{,}5)$. Kết quả thứ n
 
 ## IT4.2 | Chứng minh KL không âm, chú ý một dấu $\le$
 
-Ý tưởng chỉ có một: hàm log cong xuống, nên trung bình của log không vượt quá log của trung bình (bất đẳng thức Jensen). Gọi $S$ là tập các kết quả có $p_i>0$ và giả sử $q_i>0$ trên $S$. Khi đó
+F2 đã đi qua chứng minh này một lần; ở đây ta đi chậm lại để nhìn kỹ một dấu. Ý tưởng chỉ có một: hàm log cong xuống, nên trung bình của log không vượt quá log của trung bình (bất đẳng thức Jensen). Gọi $S$ là tập các kết quả có $p_i>0$ và giả sử $q_i>0$ trên $S$. Khi lấy trung bình tỉ số $q_i/p_i$ theo $p$, mỗi $p_i$ triệt tiêu với mẫu số, chỉ còn lại tổng các $q_i$ trên $S$:
 
 $$-D(p\Vert q)=\mathbb E_p\log\frac{q_i}{p_i}\le\log\mathbb E_p\frac{q_i}{p_i}=\log\sum_{i\in S}q_i\le\log1=0$$
 
@@ -61,7 +61,7 @@ Nhớ thêm rằng đây là phát biểu về trung bình. Khi bạn lấy mẫ
 
 Với từ điển hữu hạn, câu chuyện đơn giản: $q$ dương ở mọi nơi $p$ dương thì KL hữu hạn. Softmax luôn cho số dương, nên KL của một token không bao giờ vô hạn về mặt toán học. Rất tự nhiên khi nghĩ rằng cả câu cũng vậy. Nhưng số câu có thể sinh ra là vô hạn nếu không giới hạn độ dài.
 
-Đây là một ví dụ mà trực giác ấy sai. Cho $n=1,2,3,\dots$, $p_n=2^{-n}$ và $q_n=c\cdot2^{-2^n}$, với $c$ là hằng số để tổng bằng $1$. Mọi $q_n$ đều dương, entropy của $p$ hữu hạn. Nhưng $-\ln q_n$ lớn cỡ $2^n\ln2$, nhân với $p_n=2^{-n}$ thì mỗi $n$ góp một lượng $\ln2$. Cộng vô hạn lần $\ln2$, ta được vô hạn. Đuôi của $q$ tắt quá nhanh so với đuôi của $p$.
+Đây là một ví dụ mà trực giác ấy sai. Cho $n=1,2,3,\dots$, $p_n=2^{-n}$ và $q_n=c\cdot2^{-2^n}$, với $c$ là hằng số để tổng bằng $1$. Mọi $q_n$ đều dương, entropy của $p$ hữu hạn. Nhưng $-\ln q_n$ lớn cỡ $2^n\ln2$, nhân với $p_n=2^{-n}$ thì mỗi $n$ góp một lượng cỡ $\ln2$. Chẳng hạn $n=3$ góp $\tfrac18\cdot8\ln2$, $n=4$ góp $\tfrac1{16}\cdot16\ln2$. Cộng vô hạn lần $\ln2$, ta được vô hạn. Đuôi của $q$ tắt quá nhanh so với đuôi của $p$.
 
 Vậy trên tập vô hạn, "$q$ dương" là điều kiện cần, còn phải kiểm tra tổng có hội tụ không. Trong thực tế, khi thấy KL vô hạn hoặc `inf`, hãy hỏi số $0$ ấy đến từ đâu: mô hình thật sự gán $0$, bộ giải mã cắt bỏ token (như top-k), hay máy tính làm tròn một số quá nhỏ. Ba nguyên nhân, ba cách xử lý.
 
@@ -77,7 +77,7 @@ Còn một trục nữa hay bị trộn vào đây: các phần tiền tố đ�
 
 ## IT4.5 | KL là bằng chứng tích lũy sau mỗi quan sát
 
-Có một cách hiểu KL giúp cả hai chiều trở nên tự nhiên. Bạn là thám tử với hai giả thuyết: dữ liệu do $p$ sinh ra, hoặc do $q$ sinh ra. Mỗi quan sát $X_t$ cho một mẩu bằng chứng $\log\frac{p(X_t)}{q(X_t)}$, dương thì nghiêng về $p$, âm thì nghiêng về $q$.
+Nếu không phải khoảng cách, KL đo cái gì mà đổi chiều lại ra số khác? Hãy đóng vai một thám tử với hai giả thuyết: dữ liệu do $p$ sinh ra, hoặc do $q$ sinh ra. Mỗi quan sát $X_t$ cho một mẩu bằng chứng $\log\frac{p(X_t)}{q(X_t)}$, dương thì nghiêng về $p$, âm thì nghiêng về $q$.
 
 Nếu sự thật là $p$, sau $n$ quan sát độc lập, tổng bằng chứng trung bình là $nD(p\Vert q)$. KL chính là tốc độ mà sự thật lộ ra. Nếu sự thật là $q$, cùng tổng ấy có trung bình $-nD(q\Vert p)$. Hai chiều KL là hai tình huống khác nhau, nên chẳng có lý do gì để chúng bằng nhau.
 
@@ -85,7 +85,7 @@ Trung bình thì vậy, nhưng một thám tử với ba manh mối vẫn có th
 
 ## IT4.6 | KL nhỏ bảo đảm được điều gì?
 
-Đây là câu hỏi mà người dùng KL thật sự quan tâm. Ta cần một cầu nối từ KL sang thứ dễ hình dung hơn: xác suất của một sự kiện lệch đi bao nhiêu. Thứ đó là *total variation*:
+Số nat thì khó hình dung. Người dùng KL thường muốn biết một chuyện cụ thể hơn: xác suất của một sự kiện lệch đi bao nhiêu khi thay $p$ bằng $q$? Đại lượng trả lời câu này là *total variation*:
 
 $$\mathrm{TV}(p,q)=\tfrac12\sum_i|p_i-q_i|$$
 
@@ -95,13 +95,17 @@ Thử với cặp cũ: KL là $0{,}130812$, nên cận là $\sqrt{0{,}0654}\appr
 
 Cận này có ba giới hạn đáng nhớ. Nó nói về độ lệch **tuyệt đối**: một sự kiện hiếm có thể đi từ $0{,}0001$ lên $0{,}001$, tăng mười lần, mà TV hầu như không nhúc nhích. Nó cần điểm số bị chặn: reward không có trần thì không dùng được nguyên như vậy. Và nó chỉ áp dụng cho đúng phân phối bạn đã đo: KL nhỏ trên prompt huấn luyện chưa nói gì về một nhóm prompt khác.
 
-## IT4.7 | Cẩn thận: xử lý xong có thể không còn thấy khác biệt
+## IT4.7 | Xử lý xong có thể không còn thấy khác biệt
 
-Bạn so hai mô hình nhưng chỉ nhìn đáp án cuối, bỏ qua lời giải. Hai mô hình có thể giải rất khác nhau mà đáp án giống hệt. Tổng quát hơn, khi áp cùng một phép xử lý (kể cả có ngẫu nhiên) lên cả $p$ và $q$, KL sau xử lý không lớn hơn KL ban đầu.
+Bạn so hai mô hình nhưng chỉ nhìn đáp án cuối, bỏ qua lời giải. Hai mô hình có thể giải rất khác nhau mà đáp án giống hệt. Tổng quát hơn, khi áp cùng một phép xử lý (kể cả có ngẫu nhiên) lên cả $p$ và $q$, KL sau xử lý không lớn hơn KL ban đầu. Đây là phiên bản cho KL của bất đẳng thức xử lý dữ liệu ở [IT2](lesson:it-dependence).
 
 Lấy $p=(1/2;\,1/2;\,0)$ và $q=(1/4;\,1/4;\,1/2)$. Gộp hai kết quả đầu làm một: $p$ thành $(1;\,0)$, $q$ thành $(1/2;\,1/2)$. Vẫn thấy khác. Nếu gộp cả ba thành một, hai bên giống hệt và KL bằng $0$, dù ban đầu chúng khác nhau rõ rệt. Vì vậy KL bằng $0$ sau khi tóm tắt chỉ cho biết bản tóm tắt không phân biệt được hai mô hình.
 
 Để kết luận này áp dụng được, phép xử lý phải thật sự **giống nhau** ở hai bên. Giữ top-k token rồi chuẩn hóa lại là một trường hợp dễ nhầm: nếu mỗi mô hình tự chọn top-k của riêng nó thì đó là hai phép xử lý khác nhau, và KL có thể thay đổi theo bất kỳ hướng nào. [IT5](lesson:it-divergences) nói tiếp về hình học của các cách đo, còn [SD8](lesson:sd-protocol) xử lý những chỗ xác suất bằng $0$ khi hiệu chỉnh bằng tỉ số.
+
+:::far Câu ở IT2 là một trường hợp riêng của câu này
+IT2 nói làm mờ ảnh không tạo thêm thông tin: $I(X;Z)\le I(X;Y)$. Nhớ rằng $I(X;Y)$ là KL giữa phân phối chung $p_{XY}$ và tích $p_X\,p_Y$. Áp cùng một bước làm mờ, từ $Y$ sang $Z$, lên cả hai. Phân phối thứ nhất thành $p_{XZ}$, phân phối thứ hai thành $p_X\,p_Z$, nên KL sau xử lý chính là $I(X;Z)$. Định lý ở IT2 suy thẳng ra từ định lý ở đây.
+:::
 
 Lab gom các ví dụ của bài vào vài dòng tính. Trước khi đọc một con số KL, ở lab hay ở bất cứ đâu, hãy tập trả lời bốn câu: ai đứng trước, có chỗ nào mẫu số bằng $0$, cơ số log nào, tập kết quả gì.
 
@@ -127,7 +131,11 @@ Giờ là lúc dấu $\le$ ở IT4.2 phát huy tác dụng. Khi ước lượng 
 
 So với điều kiện để KL hữu hạn: $q$ phải **phủ hết** $S$. Một bên đòi $q$ đủ rộng, một bên đòi $q$ không quá rộng. Cặp $p=(1;\,0)$, $q=(1/2;\,1/2)$ thỏa điều kiện thứ nhất, KL là $\ln2$, nhưng vi phạm điều kiện thứ hai: trung bình của $q/p$ chỉ là $1/2$, nên công thức ước lượng cho kết quả thấp hơn KL thật đúng $1/2$ nat.
 
-Thói quen giúp tránh lỗi này rất đơn giản: mỗi lần viết "tổng bằng $1$" trong một phép suy, hãy ghi rõ đang cộng trên toàn bộ kết quả hay chỉ trên những kết quả $p$ có thể sinh ra. [KL3](lesson:kl-estimation-audit) tính đúng độ lệch của $k_3$ trên ví dụ này, còn [KL1](lesson:kl-partitions) dùng quy tắc chuỗi để cho thấy gộp kết quả thì chỉ còn một cận dưới.
+:::slow Nhìn từng mẫu một
+Với $p=(1;\,0)$, lấy mẫu bao nhiêu lần cũng ra kết quả đầu. Mỗi mẫu cho $\ln\frac pq=\ln2\approx0{,}693$, đúng bằng KL. Cộng thêm $\frac qp-1=\frac12-1$, mỗi mẫu tụt còn $0{,}193$. Nửa xác suất kia của $q$ nằm ở kết quả thứ hai, nơi $p$ chẳng tới lần nào, nên không mẫu nào nhắc ta bù lại. Lấy thêm một nghìn mẫu cũng chỉ thêm một nghìn số $0{,}193$.
+:::
+
+Để tránh lỗi này, mỗi lần viết "tổng bằng $1$" trong một phép suy, hãy ghi rõ đang cộng trên toàn bộ kết quả hay chỉ trên những kết quả $p$ có thể sinh ra. [KL3](lesson:kl-estimation-audit) tính đúng độ lệch của $k_3$ trên ví dụ này, còn [KL1](lesson:kl-partitions) dùng quy tắc chuỗi để cho thấy gộp kết quả thì chỉ còn một cận dưới.
 
 [[31 quiz]]
 .qs

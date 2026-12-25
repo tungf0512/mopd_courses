@@ -18,8 +18,8 @@ Thầy cầm sẵn đáp án, viết ra một lời giảng đúng từng chữ 
 - So ba cách đo một lời giảng có vừa sức hay không, và thấy hai cách đầu bị lừa ở đâu.
 - Phân biệt một bước nhảy quá xa với một bước để lộ đáp án.
 - Giải thích vì sao phải nhân hai phần thưởng thay vì cộng.
-.pre OD3 về teacher có thêm thông tin, bài 3 về OPD.
-.next KD9 kể về một dự án chưng cất đúng một kỹ năng hẹp.
+.pre KD4 về teacher biết nhiều hơn student, bài 3 về OPD, IT1 về độ bất ngờ.
+.next KD9 kể về một dự án mà teacher viết, student chép, và chuyện gì hỏng theo; U9 đưa đáp án cho critic thay vì cho thầy.
 [[/]]
 
 ## KD8.1 | Thầy biết đáp án, và đó là vấn đề
@@ -28,7 +28,7 @@ Một chuyến bay rời San Francisco lúc 21 giờ, tới Boston lúc 5 giờ 
 
 Giờ đọc lời giảng này: "Đồng hồ chênh 8 tiếng. Boston đi trước San Francisco 3 múi giờ. Vậy thời gian bay là $8-3=5$." Mỗi bước đều là thứ trò có thể tự nghĩ ra, chỉ là chưa nghĩ tới. Lần sau gặp chuyến bay khác, trò làm được.
 
-Hai lời giảng đều đúng, và một bộ chấm đáp án sẽ cho chúng điểm bằng nhau. Bài [Pedagogical RL](https://oasys-lab.org/papers/pedagogical-rl.pdf) muốn phân biệt được chúng. Cách làm là lấy chính mô hình student, cho nó xem thêm đáp án để đóng vai thầy, rồi huấn luyện vai thầy ấy bằng RL. Phần thưởng đòi hai thứ cùng lúc: lời giảng phải đúng, và phải nằm trong tầm với của trò.
+Hai lời giảng đều đúng, và một bộ chấm đáp án sẽ cho chúng điểm bằng nhau. Bài [Pedagogical RL](https://oasys-lab.org/papers/pedagogical-rl.pdf) muốn phân biệt được chúng. Cách làm là lấy chính mô hình student, cho nó xem thêm đáp án để đóng vai thầy, rồi huấn luyện vai thầy ấy bằng RL. Từ đây "thầy" là teacher, "trò" là student. Phần thưởng đòi hai thứ cùng lúc: lời giảng phải đúng, và phải nằm trong tầm với của trò.
 
 [[5 anim]]
 % scene=teachsteps id=anim-kd-pedagogical-1
@@ -37,7 +37,7 @@ Hai lời giảng đều đúng, và một bộ chấm đáp án sẽ cho chúng
 
 ## KD8.2 | Sao không để trò tự mò?
 
-Một câu hỏi hợp lý: đã có RL rồi, cho trò tự thử nhiều lần chẳng phải đơn giản hơn sao? Vấn đề là với bài quá khó, thử bao nhiêu cũng trượt. Nếu trò chỉ giải được $0{,}5\%$ số lần, xác suất cả 16 lần thử đều hỏng là $0{,}995^{16}\approx0{,}92$. GRPO nhìn vào 16 câu sai như nhau thì không biết khen câu nào.
+Đã có RL rồi, cho trò tự thử nhiều lần chẳng phải đơn giản hơn sao? Với bài quá khó thì thử bao nhiêu cũng trượt. Nếu trò chỉ giải được $0{,}5\%$ số lần, xác suất cả 16 lần thử đều hỏng là $0{,}995^{16}\approx0{,}92$. Ở [GR1](lesson:gr-group-design) bạn đã thấy nhóm như vậy cho tín hiệu bằng 0: 16 câu sai như nhau, trừ trung bình nhóm thì chẳng còn gì, và GRPO không biết khen câu nào.
 
 Thầy được xem đáp án có thể đúng $60\%$. Khi đó 8 lần thử đều hỏng chỉ còn xác suất $0{,}4^8\approx0{,}0007$. Biết trước đáp án biến một bài toán gần như không có tín hiệu thành một bài đầy tín hiệu. Phần khó chuyển sang chỗ khác: làm sao trao lại điều đó cho người không được xem đáp án?
 
@@ -45,36 +45,42 @@ Thầy được xem đáp án có thể đúng $60\%$. Khi đó 8 lần thử đ
 
 Muốn thưởng cho lời giảng vừa sức, trước hết phải đo được "vừa sức". Ta thử lần lượt ba cách.
 
-**Cách một: xác suất trò tự viết ra cả lời giảng.** Nghe rất tự nhiên. Đem hai lời giảng ra so. Lời thứ nhất có một cú nhảy xác suất $1/100$ rồi chín bước hiển nhiên. Lời thứ hai có mười bước, bước nào cũng $1/2$. Xác suất cả bài là $0{,}010$ và $0{,}00098$. Thước này chấm lời giảng cẩn thận thấp hơn mười lần, chỉ vì nó dài hơn.
+**Cách một: xác suất trò tự viết ra cả lời giảng.** Nghe rất tự nhiên. Đem hai lời giảng ra so. Lời thứ nhất có một cú nhảy xác suất $1/100$ rồi chín bước hiển nhiên, xác suất $1$. Lời thứ hai có mười bước, bước nào cũng $1/2$. Nhân dọc theo từng lời, xác suất cả bài là $0{,}010$ và $(1/2)^{10}\approx0{,}00098$. Thước này chấm lời giảng cẩn thận thấp hơn mười lần, chỉ vì nó dài hơn.
 
-**Cách hai: lấy trung bình theo token cho công bằng về độ dài.** Ta đo độ bất ngờ (surprisal), tức số đối của log xác suất, rồi chia cho số token. Lời có cú nhảy được $0{,}461$, lời mười bước được $0{,}693$. Lại chấm ngược. Tệ hơn nữa, thầy chỉ cần rắc thêm nhiều câu thừa dễ đoán là trung bình đẹp lên, trong khi cú nhảy vẫn nằm đó.
+**Cách hai: lấy trung bình theo token cho công bằng về độ dài.** Ta đo độ bất ngờ (surprisal), tức số đối của log xác suất, rồi chia cho số token. Lời có cú nhảy được $\ln100/10\approx0{,}461$, lời mười bước được $\ln2\approx0{,}693$. Số nhỏ là dễ theo, nên thước này lại chấm ngược. Tệ hơn nữa, thầy chỉ cần rắc thêm nhiều câu thừa dễ đoán là trung bình đẹp lên, trong khi cú nhảy vẫn nằm đó.
 
 Nghĩ lại chuyện leo cầu thang. Bạn không ngã vì tổng chiều cao, cũng không ngã vì độ cao trung bình của bậc. Bạn ngã ở bậc cao bất thường. Điều cần đo là **chỗ gập ghềnh nhất**.
 
-Vậy cách ba: ở mỗi token, đo khoảng cách $d_t$ giữa token trò thích nhất và token thầy viết, rồi lấy một phiên bản trơn của giá trị lớn nhất.
+**Cách ba: tìm cú nhảy lớn nhất.** Ở mỗi token, lấy log xác suất của token trò thích nhất trừ log xác suất của token thầy viết, gọi là $d_t$. Thầy viết đúng thứ trò định viết thì $d_t=0$, dù xác suất ấy chỉ là $1/2$. Rồi ta gộp các $d_t$ bằng một phiên bản trơn của giá trị lớn nhất.
 
 [[12 formula]]
 % công thức (giữ nguyên): d_t=\log\pi_S(a_t^{\max})-\log\pi_S(\tau_t),\qquad G_{\text{jump}}=\exp\Big[-\frac{\lambda}{\beta}\log\Big(\frac1T\sum_{t}e^{\beta d_t}\Big)\Big]
 .cap $\pi_S$ là trò, $\tau_t$ là token thầy viết, $a_t^{\max}$ là token trò thích nhất. $\beta$ càng lớn thì cú nhảy lớn nhất càng lấn át. $\lambda$ quyết định phạt nặng tới đâu. Điểm $1$ là không có cú nhảy nào.
 [[/]]
 
-Với $\beta=2$ và $\lambda=1$, lời có cú nhảy được $0{,}053$, lời mười bước nhỏ được trọn $1{,}000$. Cuối cùng cũng có một thước chấm đúng ý ta.
+Trong lab, tại cú nhảy, trò thích nhất một token có xác suất $0{,}60$. Với $\beta=2$ và $\lambda=1$, lời có cú nhảy được $0{,}053$, lời mười bước nhỏ được trọn $1{,}000$. Cuối cùng cũng có một thước chấm đúng ý ta.
 
-Sao không lấy thẳng giá trị lớn nhất cho gọn? Hãy thử một lời giảng có hai cú nhảy bằng nhau. Thầy sửa được một. Giá trị lớn nhất vẫn còn đó, điểm đứng yên ở $0{,}083$, và thầy không được khích lệ gì. Bản trơn thì đi từ $0{,}184$ lên $0{,}255$. Với RL, được khen cho nửa đường là chuyện rất đáng kể.
+:::slow Công thức dài thế, tính tay được không?
+Được, vì với $\beta=2$, $\lambda=1$ nó rút gọn lại. $e^{d_t}$ là số lần token trò thích nhất hơn token thầy viết, và $G_{\text{jump}}$ bằng $1$ chia cho căn của trung bình các số lần ấy *bình phương*. Lời có cú nhảy: một chỗ hơn $0{,}60/0{,}01=60$ lần, chín chỗ hơn $1$ lần. Trung bình bình phương là $(3600+9)/10=360{,}9$, căn khoảng $19$, nên điểm là $1/19\approx0{,}053$. Một mình số $3600$ quyết định gần hết. $\beta$ lớn hơn thì mũ cao hơn, số lớn nhất càng lấn át.
+:::
+
+Sao không lấy thẳng giá trị lớn nhất cho gọn? Hãy thử một lời giảng có hai cú nhảy bằng nhau, mỗi chỗ hơn $12$ lần. Thầy sửa được một. Giá trị lớn nhất vẫn còn đó, điểm đứng yên ở $0{,}083$, và thầy không được khích lệ gì. Bản trơn thì đi từ $0{,}184$ lên $0{,}255$. RL chỉ học được từ những câu hơn kém nhau, nên một thước biết khen cho nửa đường giúp thầy tiến từng chút.
 
 ## KD8.4 | Dễ viết mà vẫn là gian lận
 
 Thước đo trên có một điểm mù. Giả sử đề hỏi ai viết một cuốn sách, trò đang phân vân giữa hai tác giả. Thầy viết thẳng tên đúng. Trò cũng có thể tự đoán trúng tên ấy, nên $d_t$ nhỏ và không có cú nhảy nào. Nhưng thầy chọn tên ấy **vì đã xem đáp án**, và lời giảng không cho biết làm sao để chọn.
 
-Bài báo gọi đó là rò rỉ và đo bằng một câu hỏi khác: nếu cho trò xem đáp án, nó viết token này dễ hơn bao nhiêu? Token nào bỗng dễ hẳn lên là token dựa vào đáp án. Người ta trượt một cửa sổ vài token dọc lời giảng và lấy đoạn có mức tăng lớn nhất.
+Bài báo gọi đó là rò rỉ, và đo nó bằng một câu hỏi khác: nếu cho trò xem đáp án, nó viết token này dễ hơn bao nhiêu? Token nào bỗng dễ hẳn lên là token dựa vào đáp án. Người ta trượt một cửa sổ vài token dọc lời giảng và lấy đoạn có mức tăng lớn nhất.
 
 Trong lab, lời giảng theo múi giờ có cửa sổ tệ nhất chỉ tăng $0{,}17$ nat, được điểm $0{,}85$. Lời "đáp án là 5" tăng tới $1{,}82$ nat, còn $0{,}16$ điểm.
 
 ## KD8.5 | Nhân, đừng cộng
 
-Giờ có hai phần thưởng: $R$ cho lời giảng đúng, $G$ cho lời giảng dễ theo. Phản xạ quen thuộc là cộng lại, $R+wG$, rồi chỉnh $w$. Lab cho thấy chuyện gì xảy ra với hai người thầy. Cả hai có cùng tỉ lệ giải đúng, cùng độ dễ hiểu trung bình. Thầy tốt dễ hiểu đúng những lúc giải đúng. Thầy dở thì dễ hiểu đúng những lúc giải sai, tức là giảng rất trôi chảy một điều không đúng.
+Giờ có hai phần thưởng: $R$ cho lời giảng đúng, $G$ cho lời giảng dễ theo. Phản xạ quen thuộc là cộng lại, $R+wG$, rồi chỉnh $w$. Lab cho thấy chuyện gì xảy ra với hai người thầy. Cả hai đều giải đúng một nửa số lần, và độ dễ hiểu trung bình đều là $0{,}5$. Thầy tốt dễ hiểu đúng những lúc giải đúng. Thầy dở thì dễ hiểu đúng những lúc giải sai, tức là giảng rất trôi chảy một điều không đúng.
 
-Phép cộng cho hai người điểm bằng nhau ở mọi $w$, vì nó chỉ thấy hai số trung bình. Phép nhân cho $0{,}45$ và $0{,}05$. Muốn có điểm $R\times G$, một lời giảng phải vừa đúng vừa dễ theo *trong cùng một lần*.
+Phép cộng cho hai người điểm bằng nhau ở mọi $w$, vì trung bình của tổng là tổng các trung bình, nên nó chỉ thấy hai số trung bình ấy. Phép nhân cho $0{,}45$ và $0{,}05$. Muốn có điểm $R\times G$, một lời giảng phải vừa đúng vừa dễ theo *trong cùng một lần*.
+
+Nếu "đúng" và "dễ hiểu" chẳng liên quan gì nhau, trung bình của tích sẽ là $0{,}5\times0{,}5=0{,}25$. Thầy tốt hơn mức ấy $0{,}2$, thầy dở kém đúng $0{,}2$. Phần chênh này là hiệp phương sai ở [PB2](lesson:pb-moments): phép nhân thưởng cho việc hai thứ đi cùng nhau, còn phép cộng thì không nhìn thấy.
 
 Khác biệt này không chỉ nằm trên giấy. Trong thí nghiệm mê cung của bài báo, trò học từ thầy được thưởng bằng phép nhân đạt $98\%$. Với phép cộng, tác giả thử sáu trọng số và cả sáu đều cho $0\%$. Thay cực đại trơn bằng trung bình cũng rơi về $0\%$ trong thiết lập chính.
 
@@ -95,11 +101,17 @@ Trên toán khó, pass@4 trung bình là 57,8%, so với 39,4% của GRPO. Tỉ 
 
 ## KD8.7 | Đặt cạnh những cách chưng cất đã học
 
-Ở [OPD](lesson:opd), trò viết bài, thầy chấm. Ở đây thầy viết bài mẫu, trò chép và học theo, còn độ khó của bài mẫu thì đo bằng chính trò. [OD3](lesson:od-query-design) cũng cho teacher xem thêm thông tin, nhưng teacher ở đó đứng yên. Điểm mới của bài này là **thầy cũng phải học**.
+Ở [OPD](lesson:opd), trò viết bài, thầy chấm. Ở đây thầy viết bài mẫu, trò chép và học theo, còn độ khó của bài mẫu thì đo bằng chính trò. [KD4](lesson:kd-contracts) và [OD3](lesson:od-query-design) cũng gặp teacher được xem đáp án, nhưng teacher ở đó đứng yên. Điểm mới của bài này là **thầy cũng phải học**.
+
+Chuyện trò gần như không nghĩ tới một token thì vừa gặp ở KD7. Bên ấy ta sửa loss cho khỏi bùng nổ. Bên này ta khiến thầy bớt viết ra những token như vậy.
 
 Cái giá không nhỏ: vòng RL cho thầy rồi SFT cho trò lồng vào nhau, và mỗi lời giảng cần thêm một lượt chạy qua mô hình trò để chấm. Phương pháp cũng chỉ hữu ích khi biết đáp án thật sự giúp tìm ra cách làm. Có những bài nhìn đáp án xong vẫn không biết đi từ đâu; khi ấy thầy cũng bí như trò.
 
 Dù chưa định chạy RL, bạn vẫn có thể mượn cây thước. Tính $d_t$ trên dữ liệu SFT đang có, mở 20 token gập ghềnh nhất ra đọc, rồi viết lại lời giải ở những chỗ đó. Việc này tốn đúng một lượt chạy mô hình, và nó cho bạn biết bộ dữ liệu của mình đang dạy suy luận hay đang dạy nói bừa một cách tự tin.
+
+:::far Đáp án nên đưa cho ai?
+Đáp án có sẵn lúc huấn luyện, trò thì không được xem. Bài này đưa nó cho thầy, nên phải canh chuyện rò rỉ. [U9](lesson:u-pvf) đưa nó cho critic, người đoán điểm. Critic chỉ làm mốc so sánh, nên mục tiêu RL không đổi, nhưng nó cũng không viết được bước nào cho trò học. Với bài mà trò luôn trượt, mốc chuẩn tới đâu cũng chưa đủ. Bài của bạn đang thiếu mốc tốt, hay thiếu lời giải để bắt chước?
+:::
 
 [[27 code]]
 .title KD8 · Chấm điểm một lời giảng

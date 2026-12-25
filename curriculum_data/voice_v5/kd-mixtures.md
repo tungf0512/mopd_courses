@@ -19,7 +19,7 @@ Teacher thứ nhất chắc 90% là A. Teacher thứ hai chỉ cho A 20%. Studen
 - Phân biệt lấy trung bình trên logit, trên xác suất và trên loss.
 - Biết khi nào trung bình nhân không tồn tại, vì các teacher không có token chung nào.
 - So việc chọn một teacher cho cả câu với việc trộn lại ở từng token, và thấy trọng số phải đổi theo phần đã viết.
-.pre KD1 và KD2; F1 và F2. MR4 là tấm bản đồ về phân công và độ tin cậy của teacher.
+.pre KD1 về cross-entropy và KL tới một teacher; KD2 về gradient của reverse KL; F1 về kỳ vọng, F2 về hai chiều KL. MR4 là tấm bản đồ về phân công và độ tin cậy của teacher.
 .next Chương 6 về MOPD; MR3 tới MR6 về ngân sách, độ tin cậy, optimizer và thiết kế mục tiêu.
 [[/]]
 
@@ -41,7 +41,9 @@ Ta bắt đầu ở một đoạn đang viết dở $h$, với các teacher có 
 
 ## KD3.2 | Trộn forward KL thì được trung bình cộng
 
-Bắt đầu với cách tự nhiên nhất: tính forward KL tới từng teacher rồi lấy trung bình có trọng số. Student thật ra đang nhắm vào đâu? Trong $\sum_k w_k\,\mathrm{KL}(q_k\,\|\,p)$, phần phụ thuộc student là $-\sum_v\bar q(v)\log p(v)$, với $\bar q=\sum_k w_kq_k$. Đó đúng là phần phụ thuộc student của forward KL tới *một* teacher duy nhất, là trung bình cộng $\bar q$.
+Bắt đầu với cách tự nhiên nhất: tính forward KL tới từng teacher rồi lấy trung bình có trọng số. Student thật ra đang nhắm vào đâu?
+
+KD1 đã tách forward KL thành cross-entropy trừ entropy của teacher, và chỉ cross-entropy $-\sum_vq_k(v)\log p(v)$ phụ thuộc student. Lấy trung bình theo $w_k$, mọi teacher cùng nhân với một $\log p(v)$ nên gộp lại được: phần phụ thuộc student là $-\sum_v\bar q(v)\log p(v)$, với $\bar q=\sum_k w_kq_k$. Student vì thế học như thể chỉ có *một* teacher duy nhất, là trung bình cộng $\bar q$.
 
 [[8 formula]]
 % công thức (giữ nguyên): \sum_kw_kD_{\mathrm{KL}}(q_k\Vert p)=D_{\mathrm{KL}}(\bar q\Vert p)+\sum_kw_kD_{\mathrm{KL}}(q_k\Vert\bar q)
@@ -52,16 +54,22 @@ Lấy hai teacher ở đầu bài: $[0{,}9;\,0{,}1]$ và $[0{,}2;\,0{,}8]$, tr�
 
 Bạn cũng có thể đỡ tốn hơn: mỗi lần chỉ rút một teacher theo trọng số rồi lấy gradient forward KL với người đó. Tại chỗ này, trung bình vẫn vậy, chỉ nhiễu hơn và ít lượt gọi hơn. Nhưng nếu một teacher được chọn cho cả câu và còn tham gia viết câu đó, những đoạn được ghé sẽ khác, và ta không thể bê nguyên kết luận này sang. Mục KD3.5 sẽ cho thấy vì sao.
 
+:::far Phần bất đồng là thông tin tương hỗ
+Bốc thăm một teacher theo trọng số, rồi lấy một token từ người ấy. Số hạng sau trong công thức chính là thông tin tương hỗ giữa "teacher nào" và "token nào", con số mà [IT2.8](lesson:it-dependence) đã tính cho ba teacher. Khi chỉ có hai teacher, [IT5](lesson:it-divergences) gọi nó là Jensen–Shannon. Nó bằng 0 khi mọi teacher nói giống nhau, và không bao giờ vượt entropy của việc bốc thăm, tức $\ln2$ với hai teacher ngang trọng số.
+:::
+
 ## KD3.3 | Trộn reverse KL thì được trung bình nhân
 
-Giờ đảo chiều KL và làm lại đúng phép tính đó. Trong $\sum_kw_k\,\mathrm{KL}(p\,\|\,q_k)$, các teacher xuất hiện dưới dạng $\sum_kw_k\log q_k$, tức trung bình của *log*-xác suất. Trung bình của log là log của một tích. Đặt $m(v)=\prod_kq_k(v)^{w_k}$. Các $m(v)$ thường không cộng lại bằng 1, nên gọi tổng của chúng là $Z$ và chia ra để có phân phối $g=m/Z$:
+Giờ đảo chiều KL và làm lại đúng phép tính đó. Trong $\sum_kw_k\,\mathrm{KL}(p\,\|\,q_k)$, các teacher xuất hiện dưới dạng $\sum_kw_k\log q_k$, tức trung bình của *log*-xác suất. Trung bình của log là log của một tích. Đặt $m(v)=\prod_kq_k(v)^{w_k}$. Các $m(v)$ thường không cộng lại bằng 1, nên gọi tổng của chúng là $Z$ và chia ra để có phân phối $g=m/Z$. Khi ấy $\log m=\log g+\log Z$, và thay vào loss thì $\log Z$ tách ra ngoài thành một hằng số:
 
 [[12 formula]]
 % công thức (giữ nguyên): g(v)=\frac{\prod_kq_k(v)^{w_k}}{\sum_u\prod_kq_k(u)^{w_k}},\qquad \sum_kw_kD_{\mathrm{KL}}(p\Vert q_k)=D_{\mathrm{KL}}(p\Vert g)-\log Z
 .cap Vế trái là loss bạn viết trong mã. Vế phải cho biết nó đang kéo student về $g$, cộng một hằng số không phụ thuộc student.
 [[/]]
 
-Với cùng hai teacher, token đầu có $\sqrt{0{,}9\times0{,}2}=\sqrt{0{,}18}$, token sau có $\sqrt{0{,}1\times0{,}8}=\sqrt{0{,}08}$. Chia cho tổng ta được $[0{,}6;\,0{,}4]$. Trung bình cộng cho $0{,}55$, trung bình nhân cho $0{,}6$. Cả hai đều là phân phối hợp lệ, không cái nào là "bản tính sai" của cái kia. Chúng trả lời hai câu hỏi khác nhau, và phép suy này cũng chưa nói chiều nào hợp với bài toán của bạn hơn.
+Nhân rồi chia cho $Z$ cũng là dạng nghiệm bạn đã gặp ở HF3, nơi mô hình tham chiếu được nhân với $e^{r/\beta}$. Hai bài giống nhau vì ở cả hai, phân phối đang học đứng ở vế đầu của KL.
+
+Với cùng hai teacher, token đầu có $\sqrt{0{,}9\times0{,}2}=\sqrt{0{,}18}\approx0{,}424$, token sau có $\sqrt{0{,}1\times0{,}8}=\sqrt{0{,}08}\approx0{,}283$. Chia cho tổng ta được $[0{,}6;\,0{,}4]$. Trung bình cộng cho $0{,}55$, trung bình nhân cho $0{,}6$. Cả hai đều là phân phối hợp lệ, không cái nào là "bản tính sai" của cái kia. IT11 vẽ chúng thành hai đường thẳng trong hai hệ tọa độ. Chúng trả lời hai câu hỏi khác nhau, và phép suy này cũng chưa nói chiều nào hợp với bài toán của bạn hơn.
 
 Trong mã, bạn nhận ra chúng như sau. Lấy trung bình xác suất là trung bình cộng. Lấy trung bình log-xác suất rồi softmax là trung bình nhân. Còn lấy trung bình logit thô, với cùng cách dùng temperature, cũng ra trung bình nhân: logit của mỗi teacher chỉ hơn log-xác suất một hằng số, và softmax xóa hằng số đó đi.
 
@@ -79,7 +87,11 @@ Vậy có cách nào trộn từng token mà vẫn ra đúng phân phối "chọ
 
 $$w_k(h)\propto w_k\,Q_k(h)$$
 
-Đây là quy tắc Bayes, và cách đọc nó rất đời thường: đọc xong đoạn đầu, bạn đoán xem ai đang viết. Thấy token đầu là A, chắc chắn người viết là teacher A, nên trọng số của A thành 1 và token sau phải là A. Giữ $1/2$ ở token thứ hai là vứt đi manh mối ấy. Khi các teacher không cứng nhắc như vậy, trọng số vẫn dịch dần theo từng token, miễn là có ít nhất một teacher có thể viết ra $h$.
+Đây là quy tắc Bayes, cùng phép tính "trách nhiệm" ở CL2, và cách đọc nó rất đời thường: đọc xong đoạn đầu, bạn đoán xem ai đang viết. Thấy token đầu là A, chắc chắn người viết là teacher A, nên trọng số của A thành 1 và token sau phải là A. Giữ $1/2$ ở token thứ hai là vứt đi manh mối ấy. Khi các teacher không cứng nhắc như vậy, trọng số vẫn dịch dần theo từng token, miễn là có ít nhất một teacher có thể viết ra $h$.
+
+:::slow Thử với hai teacher bớt cứng nhắc
+Hai teacher khởi đầu với trọng số $1/2$. Token vừa viết ra được teacher A cho xác suất $0{,}9$, teacher B cho $0{,}3$. Nhân với trọng số cũ: $0{,}45$ và $0{,}15$. Chia cho tổng $0{,}6$: A còn $0{,}75$, B còn $0{,}25$. Ở token kế tiếp, bạn trộn hai phân phối theo $0{,}75$ và $0{,}25$. Token ấy lại giống giọng của A thì trọng số dịch thêm về A.
+:::
 
 ## KD3.6 | Phân công theo lĩnh vực là một ý khác
 

@@ -18,22 +18,22 @@ Năm token cùng muốn vào một cửa, còn cửa thứ tư thì không ai gh
 - Tính số token bị rơi và số chỗ trống khi biết hệ số sức chứa.
 - Tìm một trường hợp loss phụ báo điểm đẹp trong khi mọi token dồn vào một expert.
 - So sánh việc cân bằng bằng độ lệch cộng vào điểm số với việc cân bằng bằng loss.
-.pre MX2 về router top-k.
-.next MX4 về chi phí của các expert nằm im.
+.pre MX2 về router top-k và vì sao nó dễ dồn việc cho người quen, B5 về loss phụ của Switch.
+.next MX4 về chi phí của các expert nằm im, N3 về cách cài các cơ chế này thành mã.
 [[/]]
 
 ## MX3.1 | Tám token, bốn cửa, một hàng dài
 
 Router vừa chọn chỗ cho tám token. Năm token muốn vào expert 1, hai token vào expert 2, một token vào expert 3, và không ai vào expert 4. Nếu mỗi expert nằm trên một GPU thì GPU thứ nhất phải làm năm phần việc, còn GPU thứ tư ngồi chơi. Cả bốn lại phải chờ nhau rồi mới sang được lớp tiếp theo, nên thời gian của cả lớp do GPU bận nhất quyết định.
 
-Phần cứng còn thêm một đòi hỏi: nó chạy nhanh khi các khối dữ liệu có kích thước cố định, trong khi số khách của mỗi expert thì thay đổi liên tục. Vì vậy những hệ thống như [GShard](https://arxiv.org/abs/2006.16668) và Switch ấn định trước cho mỗi expert một **sức chứa** $C$, tức số token tối đa được nhận. Công thức bên trái dưới đây tính sức chứa ấy. Công thức bên phải là một loss phụ dùng để phạt sự lệch tải, ta sẽ mổ xẻ nó ở MX3.3.
+Phần cứng còn thêm một đòi hỏi: nó chạy nhanh khi các khối dữ liệu có kích thước cố định, trong khi số khách của mỗi expert thì thay đổi liên tục. Vì vậy những hệ thống như [GShard](https://arxiv.org/abs/2006.16668) và Switch ấn định trước cho mỗi expert một **sức chứa** $C$, tức số token tối đa được nhận. Công thức bên trái dưới đây tính sức chứa ấy. Công thức bên phải là khoản phạt lệch tải bạn đã gặp ở [B5](lesson:b-moe), chưa nhân hệ số; MX3.3 sẽ mổ xẻ nó.
 
 [[4 formula]]
 % công thức (giữ nguyên): C=\left\lceil \text{CF}\cdot\frac{k\,T}{E}\right\rceil,\qquad \mathcal L_{\text{aux}}=E\sum_{i=1}^{E}f_i\,P_i
 .cap Sức chứa là phần chia đều $kT/E$ nhân thêm một hệ số dự phòng rồi làm tròn lên. Loss phụ lớn khi expert đông khách cũng là expert được router ưa thích.
 [[/]]
 
-Ở đây $T$ là số token, $E$ là số expert, $k$ là số expert mà mỗi token dùng, và $\text{CF}$ là hệ số dự phòng. Trong loss phụ, $f_i$ là phần token *thật sự* được gửi tới expert $i$, còn $P_i$ là xác suất trung bình mà router *dành cho* nó. Hai đại lượng này nghe rất giống nhau. Hãy nhớ chúng khác nhau, vì lát nữa cả một lỗ hổng nằm ở đó.
+Ở đây $T$ là số token, $E$ là số expert, $k$ là số expert mà mỗi token dùng, và $\text{CF}$ là hệ số dự phòng. Trong loss phụ, $f_i$ là phần token *thật sự* được gửi tới expert $i$, còn $P_i$ là xác suất trung bình mà router *dành cho* nó. Hai đại lượng này nghe rất giống nhau. Một bên đếm người đã vào cửa, bên kia lấy trung bình ý muốn. Lỗ hổng ở MX3.3 nằm đúng giữa hai thứ ấy.
 
 [[6 anim]]
 % scene=capacity id=anim-moe-load-balance-1
@@ -42,24 +42,30 @@ Phần cứng còn thêm một đòi hỏi: nó chạy nhanh khi các khối d�
 
 ## MX3.2 | Chọn sức chứa là chọn loại lãng phí
 
-Nên lấy hệ số dự phòng bao nhiêu? Ta thử với chính ví dụ trên: tải 5, 2, 1, 0 và $k=1$, nên phần chia đều là $8/4=2$ token mỗi expert. Với mỗi giá trị của $\text{CF}$, ta đếm số token không có chỗ và số chỗ không có token.
+Trong công thức sức chứa, bạn chỉ được tự chọn một số, là hệ số dự phòng. Ta thử vài giá trị với chính ví dụ trên: tải 5, 2, 1, 0 và $k=1$, nên phần chia đều là $8/4=2$ token mỗi expert. Với mỗi giá trị của $\text{CF}$, ta đếm số token không có chỗ và số chỗ không có token.
 
 - $\text{CF}=1{,}0$: sức chứa 2. Expert 1 nhận 2 trong 5 token nên 3 token bị rơi, và còn 3 chỗ trống ở hai expert cuối.
-- $\text{CF}=1{,}5$: sức chứa 3. Rơi 2, trống 6.
+- $\text{CF}=1{,}5$: sức chứa 3. Rơi $5-3=2$, trống $1+2+3=6$.
 - $\text{CF}=2{,}0$: sức chứa 4. Rơi 1, trống 9.
 - $\text{CF}=2{,}5$: sức chứa 5. Không rơi token nào, nhưng trống tới 12 chỗ.
 
-Token bị rơi không biến mất khỏi câu. Nó đi thẳng qua đường nối tắt, chỉ là không được lớp này xử lý. Chỗ trống thì vẫn tốn thời gian, vì ma trận đã cấp phát đủ kích thước. Khi tải lệch như vậy, kéo $\text{CF}$ về phía nào bạn cũng mất một thứ. Muốn bớt lãng phí thật sự, ta phải chữa độ lệch của tải.
+Token bị rơi không biến mất khỏi câu. Nó đi thẳng qua kết nối tắt (residual, ở F7), chỉ là không được lớp này xử lý. Chỗ trống thì vẫn tốn thời gian, vì ma trận đã cấp phát đủ kích thước. Khi tải lệch như vậy, kéo $\text{CF}$ về phía nào bạn cũng mất một thứ. Muốn bớt lãng phí thật sự, ta phải chữa độ lệch của tải.
 
 Rơi token còn gây một rắc rối khó thấy hơn. Token nào bị rơi tùy vào **các token khác trong cùng batch**, vì chúng tranh nhau chỗ. Cùng một câu, ghép với những câu hàng xóm khác, có thể cho ra kết quả khác. Nếu bạn đang làm RL hoặc cần tái lập kết quả, hãy hỏi xem hệ thống phục vụ có rơi token hay không.
 
 ## MX3.3 | Loss phụ: phạt sự lệch, và một điểm mù
 
-Cách chữa đầu tiên người ta nghĩ tới là thêm một khoản phạt: tải càng lệch, loss càng cao. Đó là loss phụ $\mathcal L_{\text{aux}}$ ở công thức trên. Trong ví dụ, $f=(5,2,1,0)/8$. Nếu router dành xác suất trung bình $P=(0{,}4;\,0{,}3;\,0{,}2;\,0{,}1)$, loss phụ bằng $1{,}400$. Khi cả $f$ lẫn $P$ đều nhau thì nó bằng $1{,}000$. Nhìn hai số ấy, ai cũng muốn kết luận: 1 là điểm đẹp, cứ kéo loss xuống 1 là xong.
+Cách chữa đầu tiên người ta nghĩ tới là thêm một khoản phạt: tải càng lệch, loss càng cao. Đó là loss phụ $\mathcal L_{\text{aux}}$ ở công thức trên. Trong ví dụ, $f=(5,2,1,0)/8$. Nếu router dành xác suất trung bình $P=(0{,}4;\,0{,}3;\,0{,}2;\,0{,}1)$, loss phụ bằng $4\times(5\times0{,}4+2\times0{,}3+1\times0{,}2)/8=1{,}400$. Khi cả $f$ lẫn $P$ đều nhau thì nó bằng $1{,}000$. Nhìn hai số ấy, ai cũng muốn kết luận: 1 là điểm đẹp, cứ kéo loss xuống 1 là xong.
 
-Giờ hãy thử một trường hợp xấu nhất: $f=(1,0,0,0)$, mọi token dồn vào expert 1, trong khi $P$ đều ở $0{,}25$. Thay vào công thức: $4\times(1\times0{,}25)=1{,}000$. Vẫn đúng điểm đẹp! Chuyện này có thể xảy ra thật. Chỉ cần expert 1 luôn hơn các expert khác một chút rất nhỏ thì xác suất trung bình gần như đều, nhưng phép lấy lớn nhất lần nào cũng chọn một người. Vì vậy đừng chỉ theo dõi giá trị loss phụ, hãy vẽ cả $f$.
+Giờ hãy thử một trường hợp xấu nhất: $f=(1,0,0,0)$, mọi token dồn vào expert 1, trong khi $P$ đều ở $0{,}25$. Thay vào công thức: $4\times(1\times0{,}25)=1{,}000$. Vẫn đúng điểm đẹp! Chuyện này có thể xảy ra thật. Chỉ cần expert 1 luôn hơn các expert khác một chút rất nhỏ thì xác suất trung bình gần như đều, nhưng phép lấy lớn nhất lần nào cũng chọn một người.
 
-Loss phụ còn kéo ngược với việc học. Nó bảo router "chia đều đi" kể cả khi dữ liệu thật sự cần lệch. Hệ số của nó lớn thì tải đẹp mà chất lượng giảm, hệ số nhỏ thì ngược lại, và mỗi mô hình lại phải dò một lần.
+:::slow Router chia đều xác suất, sao token vẫn dồn một chỗ?
+Cho token nào router cũng đưa ra $(0{,}26;\,0{,}25;\,0{,}25;\,0{,}24)$. Nhìn xác suất, router gần như không thiên vị ai, nên $P$ rất đều. Nhưng top-1 không bốc thăm theo xác suất, nó lấy người cao nhất. Tám token thì cả tám vào expert 1, và $f=(1,0,0,0)$. Loss phụ là $4\times0{,}26=1{,}04$, thấp hơn hẳn $1{,}400$ của ví dụ trước, dù tải ở đây lệch hơn nhiều.
+:::
+
+Vì vậy đừng chỉ theo dõi giá trị loss phụ, hãy vẽ cả $f$.
+
+Ngay cả khi báo đúng, loss phụ còn kéo ngược với việc học. Nó bảo router "chia đều đi" kể cả khi dữ liệu thật sự cần lệch. Hệ số của nó lớn thì tải đẹp mà chất lượng giảm, hệ số nhỏ thì ngược lại, và mỗi mô hình lại phải dò một lần.
 
 ## MX3.4 | Một bộ điều nhiệt thay cho loss
 
@@ -69,6 +75,10 @@ Cơ chế này hoạt động như bộ điều nhiệt trong phòng: nóng quá
 
 Kỹ thuật này được dùng trong [DeepSeek-V3](https://arxiv.org/abs/2412.19437). Có hai điều cần để ý nếu bạn dùng nó. Thứ nhất, $b_i$ là một trạng thái nằm ngoài optimizer thông thường, nên phải tự nhớ lưu nó cùng checkpoint. Thứ hai, khi fine-tune trên một loại dữ liệu hẹp, "mọi expert đông như nhau" có thể không còn là điều bạn muốn.
 
+:::far Hệ số phạt cố định, hay cái giá tự chỉnh?
+MX3.3 dùng một hệ số cố định, MX3.4 để độ lệch tự dời theo số đo. [R17](lesson:rl-constraints-risk) đi đúng hai bước ấy khi giữ agent trong ngân sách chi phí: hệ số phạt cố định không biết ngân sách là bao nhiêu, nên người ta cho nó tăng khi tiêu quá tay và giảm khi còn dư, theo phương pháp Lagrange. Có thể đọc $-b_i$ như giá vào cửa của expert $i$, đông thì tăng giá. Cả hai vòng điều chỉnh cũng chung một bệnh là dao động khi bước chỉnh quá lớn.
+:::
+
 ## MX3.5 | Đảo chiều: để expert chọn token
 
 Cả ba cách vừa rồi đều để token chọn expert, rồi tìm cách xử lý hậu quả. [Expert Choice](https://arxiv.org/abs/2202.09368) lật ngược câu hỏi: mỗi expert nhìn cả batch và lấy đúng $C$ token có điểm cao nhất với mình. Tải vì thế luôn đều tuyệt đối. Trong lab, bốn expert mỗi người nhận 2 token, không hơn không kém.
@@ -76,6 +86,8 @@ Cả ba cách vừa rồi đều để token chọn expert, rồi tìm cách x�
 Phần thiệt chuyển sang phía token. Số expert mà tám token nhận được là 3, 2, 2, 1, 0, 0, 0, 0, tức một nửa số token không được ai chọn. Đôi khi đó lại là điểm mạnh, vì token khó được nhiều expert cùng xử lý. Nhưng khi sinh văn bản từng token thì có một trở ngại từ gốc. Muốn biết expert có chọn token này không, phải so nó với các token khác trong batch, kể cả những token **đứng sau** nó. Lúc đang sinh, những token đó chưa tồn tại. Vì thế cách này hợp với bộ mã hóa hơn, còn muốn dùng cho giải mã thì phải sửa thêm.
 
 ## MX3.6 | Đọc biểu đồ tải ra sao?
+
+Dù chọn cách nào, bạn vẫn phải nhìn vào $f$. Bốn thói quen sau giúp biểu đồ khỏi đánh lừa bạn:
 
 - **Vẽ riêng từng lớp.** Trung bình trên 60 lớp có thể rất đều trong khi hai lớp đã sụp hoàn toàn.
 - Tách theo loại dữ liệu. Tải đều trên tập huấn luyện trộn mà lệch hẳn khi phục vụ toàn mã nguồn là chuyện bình thường, và hệ thống phục vụ phải chịu được điều đó.

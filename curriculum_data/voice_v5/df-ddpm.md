@@ -18,8 +18,8 @@ Phá hỏng một bức ảnh thì chẳng cần học. Còn đi ngược lại?
 - Suy ra công thức nhảy thẳng tới bước $t$ bất kỳ.
 - Tính hậu nghiệm của một bước ngược bằng trung bình theo độ chính xác.
 - Chọn giữa đoán $\epsilon$, $x_0$ và $v$ tùy theo mức nhiễu.
-.pre N4 về diffusion nhập môn, PB2 về phương sai.
-.next DF3 nối việc khử nhiễu với score.
+.pre N4 về vòng huấn luyện của DDPM, PB1 về định lý Bayes, PB2 về phương sai của một tổng.
+.next DF3 cho thấy mạng đoán nhiễu cũng là mạng chỉ hướng về nơi nhiều dữ liệu.
 [[/]]
 
 ## DF2.1 | Bước 1.000 chỉ còn 0,6% tín hiệu
@@ -28,7 +28,7 @@ Phá hỏng một bức ảnh thì chẳng cần học. Còn đi ngược lại?
 
 Chiều dễ là phá. Lấy một bức ảnh, thu nhỏ độ sáng một chút rồi cộng thêm chút nhiễu Gaussian. Lặp lại 1.000 lần theo lịch của [DDPM](https://arxiv.org/abs/2006.11239). Hệ số đứng trước ảnh gốc nhỏ dần: 0,9471 ở bước 100, 0,7239 ở bước 250, 0,2803 ở bước 500, 0,0579 ở bước 750, và chỉ còn 0,0064 ở bước 1.000. Tới đó, bức ảnh gần như chỉ là nhiễu.
 
-Chiều phá không có gì để học. Nhưng nó cho ta một món quà: nếu mỗi bước phá đủ nhỏ thì bước đi ngược cũng gần như một Gaussian. Mạng chỉ còn phải học trung bình của Gaussian ấy.
+Chiều phá không có gì để học, nhưng nó cho ta một món quà: nếu mỗi bước phá đủ nhỏ thì bước đi ngược cũng gần như một Gaussian. Trong khoảng rất hẹp mà một bước nhiễu với tới, log mật độ của dữ liệu trông như một đường thẳng, và nó chỉ làm Gaussian dời chỗ chứ không méo đi. Với bước lớn thì không còn đúng nữa. Mạng chỉ còn phải học trung bình của từng Gaussian.
 
 [[4 anim]]
 % scene=ddpmpost id=anim-df-ddpm-1
@@ -37,43 +37,59 @@ Chiều phá không có gì để học. Nhưng nó cho ta một món quà: nế
 
 ## DF2.2 | Nhảy thẳng tới bước $t$
 
-Muốn huấn luyện ở bước 700, có phải phá ảnh lần lượt 700 lần không? Không cần. Gọi $\beta_t$ là lượng nhiễu của bước $t$. Mỗi bước nhân ảnh với $\sqrt{1-\beta_t}$ rồi cộng nhiễu có phương sai $\beta_t$. Cộng các Gaussian độc lập vẫn ra Gaussian, nên ta gộp được $t$ bước thành một:
+Muốn dạy mạng ở bước 700, ta cần một bức ảnh đã bị phá 700 lần, nhưng không phải làm lần lượt. Gọi $\beta_t$ là lượng nhiễu của bước $t$. Mỗi bước nhân ảnh với $\sqrt{1-\beta_t}$ rồi cộng nhiễu có phương sai $\beta_t$. Cộng các Gaussian độc lập vẫn ra Gaussian, nên ta gộp được $t$ bước thành một:
 
 [[7 formula]]
 % công thức (giữ nguyên): x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\qquad \bar\alpha_t=\prod_{s\le t}(1-\beta_s),\qquad \mathcal L=\mathbb E\,\lVert\epsilon-\epsilon_\theta(x_t,t)\rVert^2
 .cap Ảnh ở bước $t$ là ảnh gốc mờ đi cộng với một lần nhiễu. Mạng được chấm theo việc nó đoán lại nhiễu ấy đúng tới đâu.
 [[/]]
 
-Trong đó $\bar\alpha_t$ cho biết ảnh gốc còn lại bao nhiêu, còn $\epsilon$ là nhiễu chuẩn $\mathcal N(0,I)$. Nhờ công thức này, một bước huấn luyện rất rẻ: rút một ảnh, rút một bước $t$ bất kỳ, rút $\epsilon$, trộn chúng một lần, rồi bắt mạng $\epsilon_\theta$ đoán lại $\epsilon$.
+Trong đó $\bar\alpha_t$ cho biết ảnh gốc còn lại bao nhiêu, còn $\epsilon$ là nhiễu chuẩn $\mathcal N(0,I)$.
+
+:::slow Vì sao nhiễu gộp lại có phương sai đúng bằng $1-\bar\alpha_t$?
+Thử hai bước, $\beta_1=0{,}1$ và $\beta_2=0{,}2$. Sau bước đầu, ảnh còn $\sqrt{0{,}9}\,x_0$, nhiễu có phương sai $0{,}1$. Bước sau nhân tất cả với $\sqrt{0{,}8}$, nên phương sai của nhiễu cũ nhân với $0{,}8$, còn $0{,}08$. Cộng nhiễu mới $0{,}2$ được $0{,}28$. Phía ảnh gốc, $\bar\alpha=0{,}9\times0{,}8=0{,}72$, và $1-0{,}72$ cũng là $0{,}28$. Tín hiệu mất bao nhiêu thì nhiễu chiếm chỗ bấy nhiêu.
+:::
+
+Nhờ công thức này, một bước huấn luyện rất rẻ: rút một ảnh, rút một bước $t$ bất kỳ, rút $\epsilon$, trộn chúng một lần, rồi bắt mạng $\epsilon_\theta$ đoán lại $\epsilon$.
 
 ## DF2.3 | Đi ngược một bước, tính bằng tay
 
 Giờ tới chiều khó. Giả sử $\bar\alpha$ ở bước trước là $0{,}90$ và $\beta=0{,}20$, vậy $\bar\alpha$ hiện tại là $0{,}90\times0{,}80=0{,}72$. Ta tạm cho biết luôn ảnh gốc $x_0=1$, và đang đứng ở $x_t=0{,}4$. Hỏi: ngay trước đó, ở bước $t-1$, giá trị là bao nhiêu?
 
-Có hai nguồn tin, giống như hỏi đường hai người. Người thứ nhất biết điểm xuất phát $x_0$. Từ đó họ nói giá trị cần tìm phải quanh $\sqrt{0{,}9}\times1\approx0{,}949$, với phương sai $0{,}1$. Người thứ hai chỉ biết ta đang đứng ở đâu. Từ $x_t$ suy ngược lại, họ nói nó phải quanh $0{,}4/\sqrt{0{,}8}\approx0{,}447$, với phương sai $0{,}25$.
+Có hai nguồn tin, giống như hỏi đường hai người. Người thứ nhất biết điểm xuất phát $x_0$. Dùng công thức nhảy thẳng ở trên với $\bar\alpha=0{,}90$, họ nói giá trị cần tìm phải quanh $\sqrt{0{,}9}\times1\approx0{,}949$, với phương sai $1-0{,}9=0{,}1$.
 
-Tin ai? Tin cả hai, theo mức chắc chắn của từng người. Độ chính xác là nghịch đảo của phương sai, nên hai trọng số là 10 và 4. Nhân hai Gaussian với nhau chính là lấy trung bình theo hai trọng số ấy:
+Người thứ hai chỉ biết ta đang đứng ở đâu. Bước vừa rồi đã nhân với $\sqrt{0{,}8}$ rồi cộng nhiễu phương sai $0{,}2$, nên muốn lùi lại thì chia cho $\sqrt{0{,}8}$. Họ nói giá trị cần tìm phải quanh $0{,}4/\sqrt{0{,}8}\approx0{,}447$, với phương sai $0{,}2/0{,}8=0{,}25$.
+
+Ta tin cả hai, theo mức chắc chắn của từng người. Mức chắc chắn đo bằng độ chính xác, tức nghịch đảo của phương sai, nên hai trọng số là $1/0{,}1=10$ và $1/0{,}25=4$. Định lý Bayes bảo nhân hai Gaussian ấy với nhau, và làm vậy chính là lấy trung bình theo hai trọng số:
 
 $$\frac{10\times0{,}949+4\times0{,}447}{14}\approx0{,}805$$
 
 Phương sai mới là $1/14\approx0{,}0714$, nhỏ hơn của cả hai nguồn, vì hai lời khuyên gộp lại bao giờ cũng chắc hơn một. Lab tính bằng công thức DDPM ra 0,8054 và 0,0714, rồi cộng trên lưới theo định lý Bayes, vẫn ra đúng hai số ấy.
 
-Lúc sinh ảnh thật thì ta không có $x_0$. Mạng đoán nó, thông qua $\epsilon$, rồi ta cắm vào phép tính trên. Cả thuật toán lấy mẫu chỉ là lặp lại phép tính này từ $t=1.000$ về 1.
+Lúc sinh ảnh thật thì ta không có $x_0$. Mạng đoán nó, thông qua $\epsilon$, rồi ta cắm vào phép tính trên và rút $x_{t-1}$ từ Gaussian vừa gộp. Cả thuật toán lấy mẫu chỉ là lặp lại việc này từ $t=1.000$ về 1.
 
-Hai trọng số 10 và 4 còn kể thêm một chuyện. Ở đầu quá trình sinh, mạng mới đoán $x_0$ rất mơ hồ, và công thức tự động chỉ nhích một chút khỏi $x_t$. Càng về cuối, $\bar\alpha$ càng gần 1, nguồn tin từ $x_0$ càng mạnh, và bước đi gần như chỉ còn tin vào ảnh mà mạng đoán. Sự chuyển giao này do lịch nhiễu quyết định sẵn, mạng không can thiệp được.
+Hai trọng số thay đổi dọc đường. Ở đầu quá trình sinh, mạng mới đoán $x_0$ rất mơ hồ, và công thức tự động chỉ nhích một chút khỏi $x_t$: với lịch 1.000 bước, lời khuyên từ $x_0$ chỉ nặng khoảng 2%. Phải tới sát đích nó mới lấn át: khoảng 55% ở bước 2 và trọn vẹn ở bước 1. Sự chuyển giao này do lịch nhiễu quyết định sẵn, mạng không can thiệp được.
+
+:::far Ridge cũng là hai người chỉ đường
+Ở [ST1](lesson:st-likelihood), phạt L2 là một prior Gauss trên trọng số. Prior nói "quanh 0, phương sai $\tau^2$". Một quan sát nói "quanh $y$, phương sai $\sigma^2$". Nghiệm MAP là trung bình của hai lời khuyên theo $1/\tau^2$ và $1/\sigma^2$, đúng phép tính bạn vừa làm. Tăng hệ số phạt là tin người thứ nhất hơn, nên trọng số bị kéo về 0.
+:::
 
 ## DF2.4 | Nên bảo mạng đoán nhiễu, đoán ảnh, hay đoán $v$?
 
-Vừa rồi mạng đoán $\epsilon$ rồi ta suy ra $x_0$. Sao không bảo nó đoán thẳng $x_0$? Khi đã biết $x_t$, có một trong hai là tính ra cái còn lại. Người ta còn dùng đại lượng thứ ba, $v=\sqrt{\bar\alpha}\,\epsilon-\sqrt{1-\bar\alpha}\,x_0$. Với ví dụ trên, $\epsilon=-0{,}8476$ và $v=-1{,}2484$.
+Vừa rồi mạng đoán $\epsilon$ rồi ta suy ra $x_0$. Sao không bảo nó đoán thẳng $x_0$? Khi đã biết $x_t$, có một trong hai là tính ra cái còn lại. Người ta còn dùng đại lượng thứ ba, trộn cả hai: $v=\sqrt{\bar\alpha}\,\epsilon-\sqrt{1-\bar\alpha}\,x_0$. Với ví dụ trên, $\epsilon=-0{,}8476$ và $v=-1{,}2484$.
 
-Trên giấy thì ba cách ngang nhau. Nhưng mạng nào cũng sai một chút, và mỗi cách khuếch đại cái sai ấy theo kiểu riêng. Lab giả sử mạng sai $0{,}1$, rồi hỏi ảnh $x_0$ suy ra bị sai bao nhiêu:
+Trên giấy thì ba cách ngang nhau. Nhưng mạng nào cũng sai một chút, và mỗi cách khuếch đại cái sai ấy theo kiểu riêng. Hãy viết ra đường đi từ lời đoán về ảnh gốc:
+
+$$x_0=\frac{x_t-\sqrt{1-\bar\alpha}\,\epsilon}{\sqrt{\bar\alpha}},\qquad x_0=\sqrt{\bar\alpha}\,x_t-\sqrt{1-\bar\alpha}\,v$$
+
+Vế trái chia cho $\sqrt{\bar\alpha}$, nên khi ảnh gốc đã rất mờ, sai số ở $\epsilon$ bị phóng lên $\sqrt{1-\bar\alpha}/\sqrt{\bar\alpha}$ lần. Vế phải không chia, sai số ở $v$ chỉ bị nhân với một số không quá 1. Lab giả sử mạng sai $0{,}1$, rồi hỏi ảnh $x_0$ suy ra bị sai bao nhiêu:
 
 - Khi $\bar\alpha=0{,}99$: đoán $\epsilon$ sai $0{,}010$, đoán $v$ sai $0{,}010$.
 - Khi $\bar\alpha=0{,}5$: hai số là $0{,}100$ và $0{,}071$.
 - Khi $\bar\alpha=0{,}01$: hai số là $0{,}995$ và $0{,}099$.
 - Khi $\bar\alpha=0{,}0001$: đoán $\epsilon$ cho sai số $9{,}999$, còn đoán $v$ vẫn chỉ $0{,}100$.
 
-Đọc từ trên xuống, bạn thấy cột $\epsilon$ nổ tung. Ở vùng gần như toàn nhiễu, đoán $\epsilon$ quá dễ, chỉ cần chép lại đầu vào, nhưng làm vậy chẳng cho biết gì về ảnh. Bước đầu tiên lúc sinh lại nằm đúng ở vùng này. Nếu định đi ít bước thì bước ấy phải rất dài, nên [Progressive Distillation](https://arxiv.org/abs/2202.00512) đề xuất đoán $v$. Đoán thẳng $x_0$ thì gặp rắc rối đối xứng, ở vùng ít nhiễu.
+Đọc từ trên xuống, bạn thấy cột $\epsilon$ nổ tung. Ở vùng gần như toàn nhiễu, đoán $\epsilon$ quá dễ, chỉ cần chép lại đầu vào, nhưng làm vậy chẳng cho biết gì về ảnh. Bước đầu tiên lúc sinh lại nằm đúng ở vùng này. Nếu định đi ít bước thì bước ấy phải rất dài, nên [Progressive Distillation](https://arxiv.org/abs/2202.00512) đề xuất đoán $v$. Đoán thẳng $x_0$ thì gặp rắc rối đối xứng ở vùng ít nhiễu: muốn suy ra $\epsilon$ phải chia cho $\sqrt{1-\bar\alpha}$, lúc ấy gần bằng 0.
 
 [[19 anim]]
 % scene=spacing id=anim-df-ddpm-2
@@ -81,7 +97,7 @@ Trên giấy thì ba cách ngang nhau. Nhưng mạng nào cũng sai một chút,
 
 ## DF2.5 | Loss đơn giản đã bỏ đi thứ gì?
 
-Nhìn lại loss ở DF2.2: bước nào cũng được tính như nhau. Nếu làm đúng theo cận dưới của likelihood thì không phải vậy. Mỗi bước sẽ có một hệ số riêng đứng trước $\lVert\epsilon-\hat\epsilon\rVert^2$. Với lịch tuyến tính và phương sai chiều ngược chọn bằng $\beta_t$, hệ số ấy là 0,2727 ở bước 2, 0,0737 ở bước 10, 0,0101 ở bước 100 và 0,0055 ở bước 500.
+Nhìn lại loss ở DF2.2: bước nào cũng được tính như nhau. Đó là một lựa chọn của tác giả. Nếu huấn luyện đúng theo cận dưới của likelihood (ELBO, cùng loại cận với [IT6](lesson:it-variational)), mỗi bước sẽ có một hệ số riêng đứng trước $\lVert\epsilon-\hat\epsilon\rVert^2$. Với lịch tuyến tính và phương sai chiều ngược chọn bằng $\beta_t$, hệ số ấy là 0,2727 ở bước 2, 0,0737 ở bước 10, 0,0101 ở bước 100 và 0,0055 ở bước 500.
 
 DDPM thay tất cả bằng 1. So với cận dưới, các bước ít nhiễu bị giảm trọng số rất mạnh. Ở đó chỉ còn những chi tiết mà mắt khó thấy, nên mạng được dồn sức cho các bước quyết định bố cục.
 
@@ -96,7 +112,7 @@ DDPM có một đặc điểm khó chịu khi gỡ lỗi: cài sai mà ảnh v�
 - Bước cuối vẫn cộng nhiễu. Ở $t=1$ chỉ lấy trung bình thôi.
 - Tín hiệu ở bước 1.000 không về hẳn 0. Với lịch trên nó còn 0,0064. Nếu lịch của bạn còn dư nhiều hơn, mô hình sẽ học được rằng "nhiễu" có mang theo độ sáng trung bình của ảnh, và khi sinh từ nhiễu sạch thì ảnh lệch tông.
 
-Muốn ôn lại nền tảng của DDPM, bạn quay về [N4](lesson:n-diff). Còn nếu tò mò diffusion cho văn bản trông ra sao, hãy đọc [D1](lesson:g7-diffusion), nơi "nhiễu" là việc che token đi. Phép suy luận Bayes một bước ở trên vẫn dùng được ở đó, chỉ thay Gaussian bằng phân phối trên các token.
+Muốn ôn lại nền tảng của DDPM, bạn quay về [N4](lesson:n-diff). Còn nếu tò mò diffusion cho văn bản trông ra sao, [D1](lesson:g7-diffusion) giải thích vì sao chữ không cộng nhiễu Gaussian được, rồi [D2](lesson:g7-masked) thay nhiễu bằng việc che token đi. Phép suy luận Bayes một bước ở trên vẫn dùng được ở đó, chỉ thay Gaussian bằng phân phối trên các token.
 
 [[26 code]]
 .title DF2 · Một bước ngược và bảng sai số

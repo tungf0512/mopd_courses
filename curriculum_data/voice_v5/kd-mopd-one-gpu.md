@@ -18,8 +18,8 @@ Bạn chia đề đều cho hai teacher, vậy mà một teacher lại nắm 80%
 - Tính phần token mà mỗi teacher nắm giữ, chỉ từ số đề và độ dài câu trả lời.
 - Chọn mốc so sánh trước khi chạy, kể cả một mốc ngớ ngẩn.
 - Kiểm tra xem một hệ thống nhiều teacher đã nối dây đúng chưa.
-.pre Bài 6 về MOPD, KD1 và KD2 về cách ước lượng KL.
-.next Bài về MiMo, để xem cùng ý tưởng này ở quy mô lớn.
+.pre Bài 6 về MOPD, KD1 và KD2 về cách ước lượng KL, F1 về sai số chuẩn của một tỉ lệ đúng.
+.next Bài 7 về MiMo, để xem cùng ý tưởng này ở quy mô lớn; CS2 để đọc một bảng điểm kỹ hơn nữa.
 [[/]]
 
 ## KD10.1 | Một hệ thống nhiều teacher vừa trong một notebook
@@ -35,7 +35,9 @@ Notebook này rất đáng chạy thử, và kết quả của nó cũng rất d
 
 ## KD10.2 | Ba mảnh ghép bên trong
 
-**Bảng teacher.** Bạn đưa cho chương trình một từ điển, đi từ tên teacher tới mô hình tương ứng. Trong dữ liệu có cột `teacher_id`, và cột này quyết định ai chấm đề nào. Cách làm này gọi là định tuyến cứng: mỗi đề có đúng một teacher. [MI3](lesson:mi-conditioning-composition) bàn về những lúc cần một cách chia mềm hơn.
+Vòng lặp vẫn là của OPD ở bài 3: student viết, teacher chấm từng token, student sửa. Trước khi bấm chạy, bạn cần hiểu ba mảnh, vì nối sai mảnh nào thì mã cũng không kêu.
+
+**Bảng teacher.** Bạn đưa cho chương trình một từ điển, đi từ tên teacher tới mô hình tương ứng. Trong dữ liệu có cột `teacher_id`, và cột này quyết định ai chấm đề nào. Cách làm này gọi là định tuyến cứng: mỗi đề có đúng một teacher, không ai trộn ý với ai. [MI3](lesson:mi-conditioning-composition) đã nhắc một điều nên kiểm ở đây: `teacher_id` nằm trong bảng dữ liệu, còn student chỉ thấy prompt, nên prompt phải tự nó cho biết đề thuộc loại nào.
 
 **Chiều của KL.** KL đo khoảng cách giữa hai phân phối, nhưng đo từ bên này sang bên kia thì khác đo ngược lại. Tham số `beta` chọn chiều đo. Trong quy ước của notebook, $\beta=1$ là reverse KL còn $\beta=0$ là forward KL. Thư viện khác có thể đặt ngược lại, nên đừng tin vào tên tham số. Hãy lấy hai phân phối nhỏ, tính tay cả hai chiều rồi so với kết quả của thư viện. Với cặp student và teacher thứ nhất trong lab cuối bài, reverse KL là $0{,}706$ và forward KL là $0{,}465$, đủ xa nhau để không nhầm được.
 
@@ -43,16 +45,22 @@ Notebook này rất đáng chạy thử, và kết quả của nó cũng rất d
 
 ## KD10.3 | Chia đề đều mà tín hiệu vẫn lệch
 
-Giờ tới chuyện 80% ở đầu bài. Giả sử teacher thứ nhất dạy trả lời theo tài liệu, mỗi câu dài khoảng 60 token. Teacher thứ hai dạy gọi công cụ, mỗi câu chỉ khoảng 15 token. Bạn chia đề 50/50. Nhưng loss thì lấy trung bình trên **token**, và câu dài góp nhiều token hơn. Gọi $n_d$ là phần đề của miền $d$, $\bar\ell_d$ là độ dài trung bình của câu trả lời trong miền đó. Phần token mà mỗi miền nắm là:
+Giờ tới chuyện 80% ở đầu bài. Giả sử teacher thứ nhất dạy trả lời theo tài liệu, mỗi câu dài khoảng 60 token. Teacher thứ hai dạy gọi công cụ, mỗi câu chỉ khoảng 15 token. Bạn chia đề 50/50. Nhưng loss thì lấy trung bình trên **token**, mỗi token một phiếu, nên câu dài có nhiều phiếu hơn. Gọi $n_d$ là phần đề của miền $d$, $\bar\ell_d$ là độ dài trung bình của câu trả lời trong miền đó. Phần token mà mỗi miền nắm là:
 
 [[11 formula]]
 % công thức (giữ nguyên): \text{share}_d=\frac{n_d\,\bar\ell_d}{\sum_j n_j\,\bar\ell_j}=\frac{0{,}5\times60}{0{,}5\times60+0{,}5\times15}=0{,}8
 .cap Lấy số đề nhân độ dài của miền mình, rồi chia cho tổng của mọi miền.
 [[/]]
 
-Tử số là 30, mẫu số là $30+7{,}5$, nên teacher thứ nhất nắm 80% trọng số trong gradient. Lệch như vậy có hại thật không? Lab dựng một student rất nhỏ, có một phần tham số dùng chung cho cả hai miền, rồi huấn luyện nó bằng gradient chính xác. Sau 40 bước với đề chia đều, KL tới teacher thứ nhất chỉ còn $0{,}051$, trong khi KL tới teacher thứ hai vẫn là $1{,}119$. Student học gần xong một thầy và gần như chưa nghe thầy kia. Chia lại đề thành 20/80 để số token cân nhau, hai con số trở thành $0{,}107$ và $0{,}108$.
+Tử số là 30, mẫu số là $30+7{,}5$, nên teacher thứ nhất nắm 80% trọng số trong gradient. Để biết lệch như vậy có hại thật không, lab dựng một student rất nhỏ, có một phần tham số dùng chung cho cả hai miền, rồi huấn luyện nó bằng gradient chính xác. Sau 40 bước với đề chia đều, KL tới teacher thứ nhất chỉ còn $0{,}051$, trong khi KL tới teacher thứ hai vẫn là $1{,}119$. Student học gần xong một thầy và gần như chưa nghe thầy kia.
+
+Muốn số token cân nhau thì phải bù cho độ dài: câu bên này dài gấp 4, vậy bên kia cần số đề gấp 4, tức chia đề 20/80. Kiểm lại, $0{,}2\times60=12$ và $0{,}8\times15=12$. Với cách chia ấy, hai con số KL trở thành $0{,}107$ và $0{,}108$.
 
 Notebook có theo dõi đúng đại lượng này cho từng teacher, dưới tên `token_frac`. Vì vậy khi thấy một miền mãi không tiến bộ, bạn nên nhìn `token_frac` trước khi nghĩ tới chuyện đổi thuật toán. Nếu nó lệch, có ba cách sửa: đổi tỉ lệ đề, chuẩn hóa loss theo từng câu, hoặc đặt trọng số riêng cho mỗi miền. Mỗi cách hiểu "công bằng" theo một đơn vị khác: theo token, theo câu, hay theo mức quan trọng mà bạn tự đặt ra.
+
+:::far Cái bẫy này bạn đã gặp ở đâu?
+Ở [MT2](lesson:mt-data-mixtures), tung đồng xu công bằng để bốc tài liệu mà nguồn dài vẫn chiếm khoảng 91% số token. Ở [SF3](lesson:sft-packing), chia loss cho số token hay cho số ví dụ ra hai con số khác nhau từ cùng một dữ liệu. Cả ba chỗ hỏi cùng một câu: ta đang đếm phiếu theo đơn vị nào? Riêng MOPD thì hậu quả khó thấy hơn, vì phiếu lệch nghĩa là một *teacher* bị bỏ quên, trong khi loss trung bình vẫn giảm đều.
+:::
 
 ## KD10.4 | Thua một chương trình không đọc đề
 
@@ -61,9 +69,13 @@ Có tín hiệu cân bằng rồi, ta sang việc đọc kết quả. Yug đã [
 - Chưa huấn luyện: 1,00%. OPD: 1,07%. MOPD: 1,10%. SDPO: 2,53%.
 - **Luôn trả lời số 4**: 3,90%.
 
-Che dòng cuối đi, bạn sẽ thấy một bảng xếp hạng đàng hoàng với SDPO đứng đầu. Mở dòng cuối ra thì câu chuyện đổi hẳn: trong hai lượt chạy chính, không phương pháp nào vượt được một chương trình chẳng thèm đọc đề. Chính tác giả đã tự đưa mốc này vào bảng, và đó là dòng đáng giá nhất. Lab còn tính thêm khoảng tin cậy: con số 1,07% có biên $\pm0{,}64$ điểm, nên việc MOPD hơn OPD 0,03 điểm không mang ý nghĩa gì.
+Giống cột tiếng Thái ở KD9, dòng cuối đổi hẳn câu chuyện. Che nó đi, bạn thấy một bảng xếp hạng đàng hoàng với SDPO đứng đầu. Mở ra thì trong hai lượt chạy chính, không phương pháp nào vượt được một chương trình chẳng thèm đọc đề. Chính tác giả đã tự đưa mốc này vào bảng, và đó là dòng đáng giá nhất. Lab còn tính thêm khoảng tin cậy: con số 1,07% có biên $\pm0{,}64$ điểm, nên việc MOPD hơn OPD 0,03 điểm không mang ý nghĩa gì.
 
-Bảng này còn một bài học nữa về sự may rủi. Trong lượt thử sớm chỉ có một seed, SDPO từng đạt 6,70%. Tới lượt chính với ba seed, nó còn 2,53%. Ai dừng lại ở lượt thử sớm sẽ viết ra một bài hoàn toàn khác. Thời gian huấn luyện cũng rất ngắn: ở lượt trả lời thẳng, MOPD chỉ được cập nhật 2 tới 4 lần mỗi seed.
+:::slow Biên $\pm0{,}64$ lấy ở đâu ra?
+Từ công thức ở F1: tỉ lệ đúng $p$ đo trên $n$ đề có sai số chuẩn $\sqrt{p(1-p)/n}$. Với $p=0{,}0107$ và $n=1000$, trong căn là khoảng $0{,}0000106$, căn ra $0{,}00325$, tức $0{,}325$ điểm phần trăm. Nhân $1{,}96$ để được khoảng 95%, ta có $0{,}64$. Nói bằng số câu cho dễ thấy: 1,07% là chừng 11 câu đúng trong 1.000, và biên ấy là hơn kém 6 câu. Chênh 0,03 điểm thì chưa được một câu.
+:::
+
+Biên ấy mới chỉ tính chuyện đổi bộ đề. Huấn luyện lại cũng cho điểm khác. Trong lượt thử sớm chỉ có một seed, SDPO từng đạt 6,70%. Tới lượt chính với ba seed, nó còn 2,53%. Ai dừng lại ở lượt thử sớm sẽ viết ra một bài hoàn toàn khác. Thời gian huấn luyện cũng rất ngắn: ở lượt trả lời thẳng, MOPD chỉ được cập nhật 2 tới 4 lần mỗi seed.
 
 [[19 anim]]
 % scene=mixture id=anim-kd-mopd-one-gpu-2
@@ -72,14 +84,16 @@ Bảng này còn một bài học nữa về sự may rủi. Trong lượt thử
 
 ## KD10.5 | Vậy thí nghiệm nhỏ có ích gì?
 
-Nếu bài toán vừa sức với mô hình thì thí nghiệm nhỏ nói được khá nhiều. Cũng Yug, trên bài số học mô-đun với một Transformer tí hon, student khởi điểm ở 36,83%. OPD tính KL trên đủ từ vựng đưa nó lên 83,58%, bản tính KL chính xác trên tập đáp án hợp lệ được 83,65%, bản chỉ dùng token lấy mẫu được 51,50%, còn MOPD được 71,35%. Khoảng cách ở đây lớn, và ta rút ra được hai điều:
+Đọc xong bảng trên, ta dễ chê luôn mọi thí nghiệm nhỏ. Nhưng nếu bài toán vừa sức với mô hình thì chúng nói được khá nhiều. Cũng Yug, trên bài số học mô-đun với một Transformer tí hon, student khởi điểm ở 36,83%. OPD tính KL trên đủ từ vựng đưa nó lên 83,58%, bản tính KL chính xác trên tập đáp án hợp lệ được 83,65%, bản chỉ dùng token lấy mẫu được 51,50%, còn MOPD được 71,35%. Khoảng cách ở đây lớn, và ta rút ra được hai điều:
 
 - Tính KL trên cả phân phối học nhanh hơn hẳn so với chỉ dùng token đã lấy mẫu, dù số bước như nhau. Hai cách có cùng kỳ vọng, nhưng cách lấy mẫu dao động mạnh hơn nhiều. [KD2](lesson:kd-estimators) giải thích vì sao.
 - Hai teacher mỗi người giỏi một phép tính chưa chắc dạy tốt hơn một teacher giỏi cả hai phép.
 
-Vẫn bộ mã ấy, đem sang SmolLM2-135M với 534 đề, thì các con số lại chụm trong khoảng 6 tới 11,4%. OPD được 10,17%, MOPD được 11,36%, chênh nhau 1,19 điểm. Sai số chuẩn của hiệu này là 1,90 điểm, lớn hơn cả chính nó. Gặp trường hợp như vậy, bạn đừng xếp hạng.
+Vẫn bộ mã ấy, đem sang SmolLM2-135M với 534 đề, thì các con số lại chụm trong khoảng 6 tới 11,4%. OPD được 10,17%, MOPD được 11,36%, chênh nhau 1,19 điểm. Sai số chuẩn của hiệu này là 1,90 điểm, lớn hơn cả chính nó. Gặp trường hợp như vậy, bạn đừng xếp hạng. Con số 1,90 được tính như thể hai mô hình làm hai bộ đề riêng; nếu giữ lại kết quả từng đề thì so theo cặp như ở [MC1](lesson:mc-design) thường nhạy hơn.
 
 ## KD10.6 | Quy trình cho lần chạy đầu tiên của bạn
+
+Gom hai câu chuyện lại, ta có năm việc nên làm:
 
 - **Đo ba mốc trước khi huấn luyện:** student gốc, từng teacher, và một câu trả lời cố định. Nếu teacher không hơn student rõ rệt trên bộ kiểm tra thì dừng ở đây, vì chưa có gì để dạy.
 - **Kiểm tra dây nối.** Cho teacher bằng chính student: KL phải bằng 0 và trọng số không được đổi. Sau đó xáo nhãn teacher ngẫu nhiên: kết quả phải tệ đi. Nếu nó không tệ đi, phần định tuyến của bạn chưa hoạt động.

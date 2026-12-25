@@ -19,24 +19,32 @@ Một thầy giáo giỏi chỉ cần đọc nửa trang lời giải là biết
 - Kể lại vòng lặp AC2: lấy bài từ buffer, cắt tiền tố, sinh một nhóm đoạn, kiểm toán.
 - Nêu ba điều kiện để một bài được coi là "sẵn sàng", và sai số critic $\varepsilon$ được đo ra sao.
 - Hiểu lời giải tham chiếu giúp critic thế nào, và vì sao đoạn dài 10 nghìn token lại hơn đoạn 2 nghìn.
-.pre U8 (GAE và hai đầu của $\lambda$), U9–U10 (critic được xem thêm thông tin, TETHER), U12 (critic sinh ra câu trả lời).
-.next U17 (TEMPO, cho nhiệm vụ còn dài hơn nữa) và U19 (tổng hợp).
+.pre U8 (GAE và hai đầu của $\lambda$), U9 (critic được xem đáp án khi nào thì hợp lệ), U10 (tin critic tới mức nó xứng đáng), U12 (critic trả lời bằng token).
+.next U17 (cũng chấm giữa đường, nhưng mỗi chặng gồm nhiều vòng tương tác) và U19 (đặt mọi critic lên một bản đồ).
 [[/]]
 
 ## U16.1 | Reward cuối hay lời đoán của critic?
 
-Bắt đầu từ một nhận xét nhỏ. Với mô hình ngôn ngữ, chọn token $a$ ở trạng thái $s$ thì trạng thái kế tiếp chắc chắn là chuỗi $s$ nối thêm $a$, viết là $s\cdot a$. Nếu bước đó chưa kết thúc, chưa có reward tức thời và $\gamma=1$, giá trị của hành động đúng bằng giá trị của trạng thái nó dẫn tới: $Q^\pi(s,a)=V^\pi(s\cdot a)$. Vậy
+Muốn khen chê một hành động trước khi có reward cuối, ta phải biết nó đáng giá bao nhiêu ngay lúc này. Với mô hình ngôn ngữ, câu hỏi đó quy hẳn về critic. Gọi trạng thái $s$ là đề bài cộng phần đã viết. Chọn token $a$ thì trạng thái kế tiếp chắc chắn là chuỗi $s$ nối thêm $a$, viết là $s\cdot a$, không có may rủi nào chen vào.
+
+Phương trình Bellman ở [R2](lesson:rl-value) nói giá trị của hành động là reward nhận ngay cộng $\gamma$ lần giá trị của trạng thái kế tiếp. Ở đây bài chưa viết xong nên chưa có reward nào, và ta lấy $\gamma=1$. Còn lại đúng một số hạng: $Q^\pi(s,a)=V^\pi(s\cdot a)$. Advantage là $Q$ trừ $V$, vậy
 
 $$A^\pi(s,a)=V^\pi(s\cdot a)-V^\pi(s)$$
 
-Đọc bằng lời: hành động này làm tình thế khá lên hay xấu đi bao nhiêu? Công thức không hề đòi $a$ phải là một token. Nó vẫn đúng khi $a$ là cả một **đoạn** (chunk) hàng nghìn token liên tiếp. Đây là chìa khóa của cả bài.
+Đọc bằng lời: hành động này làm tình thế khá lên hay xấu đi bao nhiêu? Công thức không hề đòi $a$ phải là một token. Nó vẫn đúng khi $a$ là cả một **đoạn** (chunk) hàng nghìn token liên tiếp, và cả bài này dựa vào điều đó.
 
-Trong thực tế ta không có $V^\pi$ thật, chỉ có critic $V$. GAE cho một thanh trượt $\lambda$ giữa hai cách ước lượng:
+:::slow Sao cả nghìn token lại gộp được thành một hành động?
+Lấy ba token cho gọn. Trước khi viết, critic đoán khả năng giải đúng là $0{,}5$. Sau từng token nó đoán $0{,}6$, rồi $0{,}4$, rồi $0{,}7$. Advantage của ba token là $+0{,}1$, $-0{,}2$ và $+0{,}3$, cộng lại được $0{,}2$.
+
+Lấy cuối trừ đầu, $0{,}7-0{,}5$, cũng ra $0{,}2$. Mỗi giá trị ở giữa được cộng một lần rồi trừ một lần nên biến mất. Muốn biết cả đoạn giúp được bao nhiêu, ta chỉ cần hỏi critic ở hai đầu.
+:::
+
+Trong thực tế ta không có $V^\pi$ thật, chỉ có critic $V$. GAE, cách cộng dồn các "bất ngờ" bạn đã gặp ở [U8](lesson:u-value), cho một thanh trượt $\lambda$ giữa hai cách ước lượng:
 
 - Ở đầu $\lambda=0$: $\hat A_t=V(s_t\cdot a_t)-V(s_t)$. Chỉ cần critic, không cần biết kết cục.
 - Ở đầu $\lambda=1$: $\hat A_t=R(x,y)-V(s_t)$. Reward thật quyết định, critic chỉ là mốc để trừ đi.
 
-RLHF kiểu PPO cổ điển dùng $\lambda\approx0{,}95$. Các phương pháp RL với reward kiểm chứng được (RLVR) hiện nay gần như đều đứng ở $\lambda\approx1$, vì ở đó critic có sai cũng không làm hỏng hướng cập nhật. Cái giá là mọi quỹ đạo phải chạy tới cùng mới có tín hiệu. AC2 lật ngược câu hỏi: ở những bài ta **biết** critic đoán chuẩn, vì sao phải chờ?
+Đây vẫn là lựa chọn ở [R7](lesson:rl-td): sửa lời đoán ngay sau một bước như TD, hay đợi hết ván như Monte Carlo. RLHF kiểu PPO cổ điển dùng $\lambda\approx0{,}95$. Các phương pháp RL với reward kiểm chứng được (RLVR) hiện nay gần như đều đứng ở $\lambda\approx1$, vì ở đó critic có sai cũng không làm hỏng hướng cập nhật. Cái giá là mọi quỹ đạo phải chạy tới cùng mới có tín hiệu. AC2 lật ngược câu hỏi: ở những bài ta **biết** critic đoán chuẩn, vì sao phải chờ?
 
 [[3 anim]]
 % scene=credit id=anim-u-ac2-1
@@ -50,7 +58,7 @@ RLHF kiểu PPO cổ điển dùng $\lambda\approx0{,}95$. Các phương pháp R
 
 ## U16.2 | Advantage cho cả một đoạn
 
-Giả sử mô hình đang suy nghĩ dở, đã viết được tiền tố $s$. Từ đó ta cho nó viết tiếp $g$ lần độc lập, được $g$ đoạn $c_1,\dots,c_g$ cùng độ dài. Critic đọc tới cuối mỗi đoạn và cho một con số $v_i=V^\pi_\theta(s\cdot c_i)$. Đoạn nào tình cờ đã viết xong lời giải thì khỏi đoán, lấy luôn reward thật: $v_i=r_i$.
+Muốn dừng ở giữa đường thì phải có cách chấm một đoạn viết dở. Giả sử mô hình đang suy nghĩ, đã viết được tiền tố $s$. Từ đó ta cho nó viết tiếp $g$ lần độc lập, được $g$ đoạn $c_1,\dots,c_g$ cùng độ dài. Critic đọc tới cuối mỗi đoạn và cho một con số $v_i=V^\pi_\theta(s\cdot c_i)$. Đoạn nào tình cờ đã viết xong lời giải thì khỏi đoán, lấy luôn reward thật: $v_i=r_i$.
 
 Advantage của đoạn $i$ là nó hơn trung bình nhóm bao nhiêu:
 
@@ -58,9 +66,9 @@ $$\hat A_i=v_i-\frac1g\sum_{j=1}^{g}v_j$$
 
 Chẳng hạn bốn đoạn được chấm $0{,}8$, $0{,}6$, $0{,}6$ và $0{,}4$ thì trung bình là $0{,}6$, advantage lần lượt là $0{,}2$, $0$, $0$ và $-0{,}2$. Trông y hệt GRPO, chỉ khác là các con số này có được khi chưa đoạn nào viết xong.
 
-Trung bình nhóm ở đây làm thay việc của $V(s)$. Nếu critic chấm cuối đoạn đúng bằng giá trị thật và các đoạn được lấy từ chính policy hiện tại, trung bình ấy là ước lượng không lệch của $V^\pi(s)$. Critic học được thì không hoàn hảo, nên trung bình nhóm mang theo cả sai số của nó.
+Trung bình nhóm ở đây làm thay việc của $V(s)$. Nếu critic chấm cuối đoạn đúng bằng giá trị thật và các đoạn được lấy từ chính policy hiện tại, trung bình ấy là ước lượng không lệch của $V^\pi(s)$. Critic học được thì không hoàn hảo, nên trung bình nhóm mang theo cả sai số của nó. Còn chuyện trung bình này chứa luôn $v_i$ thì bạn đã tính ở U8.3: advantage chỉ ngắn đi còn $(g-1)/g$ lần, hướng không đổi.
 
-Giờ nhìn lại hai loại bài. Bài mà critic đã đáng tin: $v_j$ là lời đoán, ta ở đầu $\lambda=0$. Bài mà critic chưa đáng tin: chạy hết, mọi $v_j$ là reward thật, ta ở đầu $\lambda=1$. Cùng một công thức. "Sẵn sàng" chính là cái công tắc chọn $\lambda$ cho từng bài.
+Nhờ vậy hai loại bài dùng chung một công thức. Với bài mà critic đã đáng tin, $v_j$ là lời đoán và ta ở đầu $\lambda=0$. Với bài mà critic chưa đáng tin, ta chạy tới hết, mọi $v_j$ là reward thật, và ta ở đầu $\lambda=1$. AC2 gọi loại thứ nhất là bài đã **sẵn sàng**. Nhãn ấy là công tắc chọn $\lambda$ cho từng bài, và U16.4 sẽ nói nó được bật khi nào.
 
 ## U16.3 | Một vòng huấn luyện của AC2
 
@@ -73,25 +81,35 @@ Ta cần các tiền tố viết dở để bắt đầu. AC2 lấy chúng bằn
 5. **Cập nhật actor.** Một bước policy gradient có clip, chỉ trên các token **mới sinh**. Tiền tố phát lại chỉ là ngữ cảnh, không chịu loss, vì nó có thể do một policy cũ viết ra.
 6. **Cập nhật critic.** Dạy $V^\pi_\theta(s)$ khớp với trung bình nhóm của tiền tố đó. Bài chưa sẵn sàng thì đây là trung bình reward thật. Bài đã sẵn sàng thì đây là trung bình các lời đoán của chính critic.
 
-Bạn có thấy điều hơi đáng lo ở bước 6 không? Với bài đã sẵn sàng, critic đang học từ chính mình. Nếu nó bắt đầu lệch, ai sẽ nhắc?
+Bước 6 có một chỗ đáng lo. Với bài đã sẵn sàng, critic đang học từ chính mình. Ở [U14](lesson:u-bpco) bạn đã thấy một critic tự ra đáp án rồi tự chấm: chỉ số của nó đẹp gần tuyệt đối trong khi nó chẳng biết gì về reward thật. Nếu critic của AC2 bắt đầu lệch, ai sẽ nhắc?
 
 ## U16.4 | Ba điều kiện để được tin, và người kiểm toán
 
-Muốn biết critic có đáng tin không, ta so lời đoán với sự thật. Mỗi khi một nhóm từ tiền tố $s$ được chạy tới reward cuối, AC2 ghi lại sai số
+Chỉ reward thật mới nhắc được. Muốn biết critic có đáng tin không, ta so lời đoán của nó với những lần đã chạy tới cùng. Mỗi khi một nhóm từ tiền tố $s$ được chạy tới reward cuối, AC2 ghi lại sai số
 
 $$\varepsilon=\big|V^\pi_\theta(s)-\text{mean}_i(r_i)\big|$$
 
-Một bài được coi là **sẵn sàng** (ready) khi ba điều kiện cùng đúng. Một: trung bình $\varepsilon$ trên mọi tiền tố đã lấy trong 5 bước gần nhất nhỏ hơn ngưỡng chung $\tau_{\text{global}}$, tức là critic nhìn chung đang khỏe. Hai: sai số ghi được ở lần gần nhất của chính bài này nhỏ hơn một ngưỡng chặt hơn, $\tau_{\text{local}}$, tức là critic giỏi đúng ở bài này. Ba: policy đã từng tìm ra ít nhất một lời giải đúng cho bài. Khi chưa đủ bằng chứng, mặc định là chưa sẵn sàng.
+Một bài được coi là sẵn sàng (ready) khi ba điều kiện cùng đúng:
 
-Quay lại nỗi lo ở mục trước. Một bài đã sẵn sàng thì chỉ chạy đoạn ngắn, nên không còn reward thật để đo $\varepsilon$ nữa. AC2 giữ một bước **kiểm toán** (auditing): với tỉ lệ $\alpha$ các bài đã sẵn sàng, thường $\alpha=1/4$, vẫn chạy lời giải đầy đủ, vừa để đo lại sai số vừa để critic được học từ sự thật. Bài báo cũng có một thí nghiệm riêng tắt hẳn kiểm toán, $\alpha=0$.
+1. Critic nhìn chung đang khỏe: trung bình $\varepsilon$ trên mọi tiền tố đã lấy trong 5 bước gần nhất nhỏ hơn ngưỡng chung $\tau_{\text{global}}$.
+2. Critic giỏi đúng ở bài này: sai số ghi được ở lần gần nhất của chính bài nhỏ hơn một ngưỡng chặt hơn, $\tau_{\text{local}}$.
+3. Policy đã từng tìm ra ít nhất một lời giải đúng cho bài.
+
+Khi chưa đủ bằng chứng, mặc định là chưa sẵn sàng.
+
+Nhưng bật công tắc xong lại sinh ra rắc rối mới. Một bài đã sẵn sàng thì chỉ chạy đoạn ngắn, nên không còn reward thật để đo $\varepsilon$ nữa. AC2 giữ một bước **kiểm toán** (auditing): với tỉ lệ $\alpha$ các bài đã sẵn sàng, thường $\alpha=1/4$, vẫn chạy lời giải đầy đủ, vừa để đo lại sai số vừa để critic được học từ sự thật. Bài báo cũng có một thí nghiệm riêng tắt hẳn kiểm toán, $\alpha=0$.
 
 Cổng này không hoàn hảo. Sai số được đo trên một nhóm nhỏ, nên một critic kém có thể ăn may và lọt qua. Ví dụ bằng mã ở cuối bài cho thấy chuyện đó xảy ra thường xuyên cỡ nào. Vì thế AC2 đòi cả ba điều kiện cùng lúc thay vì chỉ một.
 
+:::far Kiểm toán là một kiểu khám phá
+Agent ở [R1](lesson:rl-basics) thỉnh thoảng chọn bừa, vì nếu chỉ làm điều đang tin là tốt thì không bao giờ biết mình tin sai. AC2 gặp đúng vòng ấy: tin critic ở bài nào là mất luôn dữ liệu để kiểm tra nó ở bài đó, và $\alpha$ là cái giá trả để giữ dữ liệu ấy. [R5](lesson:rl-bandits) còn nhắc rằng thế giới thay đổi thì bằng chứng cũ hết hạn, mà policy ở đây đổi sau mỗi bước. Vậy nên kiểm toán đều các bài, hay dồn vào những bài lâu chưa đo lại?
+:::
+
 ## U16.5 | Critic cũng là mô hình ấy, chỉ khác câu hỏi
 
-Critic của AC2 không có đầu dự đoán riêng. Nó là chính mô hình ngôn ngữ đang giải bài, dùng chung tham số $\theta$, chỉ được hỏi bằng một **prompt** khác: đây là đề, đây là lời giải đang viết dở, theo bạn khả năng thành công là bao nhiêu? Mô hình trả lời bằng một giá trị trong $\{0;0{,}1;\dots;1\}$, cùng tinh thần với critic sinh ở [U12](lesson:u-miraac).
+Từ đầu bài ta nói "critic" như một người thứ hai. Thật ra critic của AC2 không có đầu dự đoán riêng. Nó là chính mô hình ngôn ngữ đang giải bài, dùng chung tham số $\theta$, chỉ được hỏi bằng một **prompt** khác: đây là đề, đây là lời giải đang viết dở, theo bạn khả năng thành công là bao nhiêu? Mô hình trả lời bằng một giá trị trong $\{0;0{,}1;\dots;1\}$, cùng tinh thần với critic sinh ở [U12](lesson:u-miraac). Khác ở cách đọc câu trả lời: U12 lấy trung bình các mức theo xác suất, AC2 lấy đúng một mức mà mô hình viết ra.
 
-Prompt này còn có một trợ thủ. Nếu bài đã từng được giải đúng, AC2 đưa luôn **lời giải đúng** ấy vào cho critic xem. Chấm bài khi có đáp án trong tay thì dễ hơn nhiều, và bài báo báo cáo rằng sai số critic quả thật thấp hơn. Vậy có phải gian lận không? Không, vì policy không được thấy nó. Đây là thông tin đặc quyền hợp lệ như ở [U9](lesson:u-pvf): chỉ người chấm được xem, người làm bài thì không.
+Prompt này còn có một trợ thủ. Nếu bài đã từng được giải đúng, AC2 đưa luôn **lời giải đúng** ấy vào cho critic xem. Chấm bài khi có đáp án trong tay thì dễ hơn nhiều, và bài báo báo cáo rằng sai số critic quả thật thấp hơn. Đây là thông tin đặc quyền như ở [U9](lesson:u-pvf): người chấm được xem, người làm bài thì không. U9 cho một phép thử để biết thông tin nào hợp lệ, là hỏi xem policy viết khác đi ở bước này thì nó có đổi không. Lời giải cũ đã nằm sẵn trong kho nên không đổi.
 
 [[14 anim]]
 % scene=vla id=anim-u-ac2-2
@@ -99,6 +117,8 @@ Prompt này còn có một trợ thủ. Nếu bài đã từng được giải �
 [[/]]
 
 ## U16.6 | Đổi lại được gì?
+
+Dừng sớm thì tiết kiệm token, nhưng tín hiệu từ critic có đủ tốt để học không? Bài báo so AC2 với GRPO, cách luôn chờ reward cuối.
 
 - **Thiết lập.** Huấn luyện Qwen3-4B-Thinking-2507 trên FineProofs-RL, đánh giá trên IMO-ProofBench. Mỗi đoạn tối đa 10 nghìn token, một lời giải đầy đủ tối đa 50 nghìn.
 - **Nhanh hơn.** AC2 vượt mức đỉnh của GRPO (điểm trung bình 18,50%) với FLOP giải mã ít hơn 2,5 lần. Có hai nguồn tiết kiệm: AC2 cần 90 bước thay vì 120, bớt 25% số bước; và mỗi bước sinh ít token hơn vì không phải viết hết mọi lời giải.

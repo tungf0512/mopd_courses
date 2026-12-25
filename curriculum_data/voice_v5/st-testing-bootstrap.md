@@ -18,24 +18,24 @@ Mô hình mới hơn mô hình cũ 7 điểm trên 100 câu hỏi. Trước khi 
 - Tính sign test chính xác từ những câu có kết quả khác nhau.
 - Nói đúng p-value nghĩa là gì và không nghĩa là gì.
 - Chọn đúng đơn vị khi rút lại mẫu, và nhận ra lúc bootstrap báo sai.
-.pre PB1 về Bayes, PB2 về sai số chuẩn và ST1 về likelihood.
-.next MR9, SY1 và SY2 về bằng chứng trong nghiên cứu.
+.pre MC1 về so hai mô hình trên từng câu, PB1 về Bayes, PB2 về sai số chuẩn, ST1 về mô hình đạt cả 20 bài.
+.next M1 gọi tên phân phối dùng để đếm 11 câu; SY1 về biên "không kém hơn", SY2 về việc thử nhiều rồi chọn, MR9 về cách đánh giá cho đáng tin.
 [[/]]
 
 ## ST2.1 | Mô hình mới thắng 7 điểm: thật hay may?
 
-Bạn chạy hai mô hình A và B trên cùng 100 câu hỏi. Ở 89 câu, cả hai cùng đúng hoặc cùng sai. Ở 11 câu còn lại, B đúng một mình 9 câu, A đúng một mình 2 câu. Vậy B hơn 7 điểm phần trăm.
+Bạn chạy hai mô hình A và B trên cùng 100 câu hỏi. Ở 89 câu, cả hai cùng đúng hoặc cùng sai. Ở 11 câu còn lại, B đúng một mình 9 câu, A đúng một mình 2 câu. Vậy B hơn $9-2=7$ câu trên 100, tức 7 điểm phần trăm.
 
-Muốn biết 7 điểm này có đáng tin không, trước hết hãy bỏ 89 câu kia sang một bên, vì chúng không cho biết ai hơn ai. Mọi bằng chứng nằm trong 11 câu khác nhau. Nếu hai mô hình ngang tài, mỗi câu trong nhóm này giống một lần tung đồng xu cân bằng: ngửa thì B thắng, sấp thì A thắng. Câu hỏi về hai mô hình trở thành câu hỏi về đồng xu: tung 11 lần mà được từ 9 mặt ngửa trở lên thì có hiếm không?
+Muốn biết 7 điểm này có đáng tin không, trước hết hãy bỏ 89 câu kia sang một bên. MC1 đã dạy ta lấy hiệu trên từng câu, và ở 89 câu này hiệu bằng 0 nên chúng không cho biết ai hơn ai. Mọi bằng chứng nằm trong 11 câu khác nhau. Nếu hai mô hình ngang tài, mỗi câu trong nhóm này giống một lần tung đồng xu cân bằng: ngửa thì B thắng, sấp thì A thắng. Câu hỏi về hai mô hình trở thành câu hỏi về đồng xu: tung 11 lần mà được từ 9 mặt ngửa trở lên thì có hiếm không?
 
-Có $2^{11}=2048$ dãy kết quả, và ta chỉ cần đếm những dãy có 9, 10 hoặc 11 mặt ngửa:
+Có $2^{11}=2048$ dãy kết quả, dãy nào cũng dễ xảy ra như nhau, nên ta chỉ cần đếm những dãy có 9, 10 hoặc 11 mặt ngửa. Số dãy có đúng 9 mặt ngửa là số cách chọn 9 vị trí trong 11, viết là $\binom{11}{9}=55$:
 
 [[4 formula]]
 % công thức (giữ nguyên): P(X\geq 9)=\frac{\binom{11}{9}+\binom{11}{10}+\binom{11}{11}}{2^{11}}=\frac{55+11+1}{2048}\approx 0{,}0327
 .cap Có 67 dãy cho B thắng từ 9 câu trở lên, trong tổng số 2048 dãy đồng khả năng.
 [[/]]
 
-Khoảng 3%, khá hiếm. Nhưng con số này chỉ tính chiều "B hơn". Nếu trước khi đo bạn chưa cam kết là chỉ quan tâm chiều đó, thì kết quả A thắng 9 câu cũng sẽ làm bạn ngạc nhiên y như vậy. Khi ấy phải tính cả hai chiều và nhận $p\approx0{,}0654$. Phép thử vừa rồi tên là sign test; trên dữ liệu đúng/sai theo cặp, nó trùng với phép thử McNemar chính xác.
+Khoảng 3%, khá hiếm. Nhưng con số này chỉ tính chiều "B hơn". Nếu trước khi đo bạn chưa cam kết là chỉ quan tâm chiều đó, thì kết quả A thắng 9 câu cũng sẽ làm bạn ngạc nhiên y như vậy. Khi ấy phải tính cả hai chiều, tức gấp đôi, và nhận $p\approx0{,}0654$. Phép thử vừa rồi tên là sign test; trên dữ liệu đúng/sai theo cặp, nó trùng với phép thử McNemar chính xác.
 
 [[6 anim]]
 % scene=permute id=anim-st-testing-bootstrap-1
@@ -62,9 +62,13 @@ Cách này cần một điều kiện: khi không có khác biệt, đổi nhãn
 
 Hai mục trước hỏi "có khác không". Giờ ta hỏi "khác bao nhiêu, và con số 7 điểm ấy lung lay tới đâu?". Lý tưởng nhất là làm lại với một bộ 100 câu khác, nhưng ta chỉ có một bộ. Bootstrap xoay xở bằng cách rút lại 100 câu **có hoàn lại** từ chính bộ đang có, tính lại chênh lệch, rồi lặp vài nghìn lần. Trong mỗi lần rút, có câu xuất hiện hai ba lần, có câu vắng mặt; một câu cụ thể vắng mặt với xác suất $(1-1/100)^{100}\approx0{,}366$. Độ phân tán của các kết quả là ước lượng cho độ phân tán thật.
 
-Ví dụ của ta đủ đơn giản để tính tay kiểm tra. Hiệu mỗi câu là $+1$ (9 câu), $-1$ (2 câu) hoặc $0$ (89 câu). Trung bình là $0{,}07$. Phương sai là $0{,}11-0{,}0049=0{,}1051$, nên sai số chuẩn khoảng $\sqrt{0{,}1051/100}\approx0{,}0324$. Khoảng 95% theo xấp xỉ chuẩn đi từ $0{,}0065$ tới $0{,}1335$.
+:::slow Rút lại từ chính nó thì biết thêm được gì?
+Thử với bộ đề chỉ có hai câu, hiệu điểm là $1$ và $0$. Rút lại hai lần có hoàn lại, ta có bốn khả năng như nhau: $(1,1)$, $(1,0)$, $(0,1)$, $(0,0)$, với trung bình $1$; $0{,}5$; $0{,}5$; $0$. Tâm của chúng vẫn là $0{,}5$, bootstrap không làm điểm số đúng hơn. Cái ta thu được là độ trải: phương sai $0{,}125$, bằng phương sai của hai câu ($0{,}25$) chia cho $2$, đúng công thức sai số chuẩn. Khi đại lượng cần đo không có công thức như vậy, ta vẫn rút lại được.
+:::
 
-Khoảng này không chứa 0, nghe như "có khác biệt". Vậy mà p hai phía chính xác lại là $0{,}0654$, chưa qua ngưỡng 5%. Chẳng bên nào tính nhầm cả: hai thủ tục dùng hai cách xấp xỉ, nên ở sát ngưỡng chúng có thể bất đồng. Lúc này đừng chọn thủ tục cho kết quả đẹp hơn. Hãy viết đúng những gì bạn biết: bằng chứng còn yếu, cần thêm câu hỏi.
+Ví dụ của ta đủ đơn giản để tính tay kiểm tra. Hiệu mỗi câu là $+1$ (9 câu), $-1$ (2 câu) hoặc $0$ (89 câu). Trung bình là $0{,}07$. Phương sai là trung bình của bình phương trừ bình phương của trung bình. Bình phương các hiệu cho 11 số 1 và 89 số 0, trung bình $0{,}11$, vậy phương sai là $0{,}11-0{,}07^2=0{,}11-0{,}0049=0{,}1051$. Sai số chuẩn vì thế khoảng $\sqrt{0{,}1051/100}\approx0{,}0324$. Khoảng 95% theo xấp xỉ chuẩn đi từ $0{,}0065$ tới $0{,}1335$.
+
+Khoảng này không chứa 0, nghe như "có khác biệt". Vậy mà p hai phía chính xác lại là $0{,}0654$, chưa qua ngưỡng 5%. Chẳng bên nào tính nhầm cả: một bên đếm chính xác trên 11 câu, một bên xấp xỉ bằng hình chuông, nên ở sát ngưỡng chúng có thể bất đồng. Lúc này đừng chọn thủ tục cho kết quả đẹp hơn. Hãy viết đúng những gì bạn biết: bằng chứng còn yếu, cần thêm câu hỏi.
 
 [[18 anim]]
 % scene=ci id=anim-st-testing-bootstrap-2
@@ -73,7 +77,9 @@ Khoảng này không chứa 0, nghe như "có khác biệt". Vậy mà p hai ph�
 
 ## ST2.5 | 800 lần sinh không phải là 800 bằng chứng
 
-Giả sử mỗi câu hỏi được sinh 8 lần. Bạn có 800 kết quả, nhưng vẫn chỉ có 100 câu hỏi. Tám lần sinh của cùng một câu thường giống nhau, vì câu khó thì khó với cả tám. Hỏi một người tám lần cùng một chuyện thì đâu có được tám ý kiến độc lập. Gọi $\rho$ là tương quan giữa các lần sinh trong cùng một câu, $n$ là số câu, $m$ là số lần sinh mỗi câu. Số mẫu hiệu dụng xấp xỉ là:
+Còn một cách nữa để tự tin quá mức, lần này nằm ở chữ "mẫu". Giả sử mỗi câu hỏi được sinh 8 lần. Bạn có 800 kết quả, nhưng vẫn chỉ có 100 câu hỏi. Tám lần sinh của cùng một câu thường giống nhau, vì câu khó thì khó với cả tám. F1 đã nhắc chuyện này với 50 đề; giờ ta tính xem 800 kết quả đáng giá bao nhiêu.
+
+Ở PB2, trung bình của hai biến có tương quan $\rho$ mang phương sai $\frac{1+\rho}{2}$ thay vì $\frac12$. Với $m$ biến, làm y như vậy thì tử số thành $1+(m-1)\rho$, vì mỗi biến còn dính với $m-1$ biến kia. Gọi $\rho$ là tương quan giữa các lần sinh trong cùng một câu, $n$ là số câu, $m$ là số lần sinh mỗi câu. Số mẫu hiệu dụng xấp xỉ là:
 
 [[21 formula]]
 % công thức (giữ nguyên): n_{\rm eff}=\frac{nm}{1+(m-1)\rho},\qquad \frac{100\times 8}{1+7\times 0{,}5}\approx 178
@@ -84,9 +90,14 @@ Với $\rho=0{,}5$, 800 lần sinh chỉ đáng giá khoảng 178 mẫu độc l
 
 ## ST2.6 | Khi bootstrap nói sai
 
-Bạn thử mô hình trên 20 câu về an toàn và không thấy lỗi nào. Rút lại bao nhiêu lần từ 20 câu ấy thì cũng ra 0 lỗi, nên bootstrap báo khoảng $[0;\,0]$, như thể mô hình không bao giờ sai. Nó không thể biết về loại lỗi chưa từng xuất hiện trong mẫu. Tính trực tiếp thì khác: với mẫu độc lập, cận trên 95% một phía của tỉ lệ lỗi là $1-0{,}05^{1/20}\approx0{,}139$. Nghĩa là bạn mới loại được những tỉ lệ lỗi trên khoảng 14%.
+Bạn thử mô hình trên 20 câu về an toàn và không thấy lỗi nào. Rút lại bao nhiêu lần từ 20 câu ấy thì cũng ra 0 lỗi, nên bootstrap báo khoảng $[0;\,0]$, như thể mô hình không bao giờ sai. Nó không thể biết về loại lỗi chưa từng xuất hiện trong mẫu. Tính trực tiếp thì khác. Nếu tỉ lệ lỗi thật là $q$ và các câu độc lập, cả 20 câu cùng qua với xác suất $(1-q)^{20}$. Những $q$ làm con số này tụt dưới 5% thì khó tin, và ranh giới nằm ở $q=1-0{,}05^{1/20}\approx0{,}139$. Đó là cận trên 95% một phía: bạn mới loại được những tỉ lệ lỗi trên khoảng 14%.
 
-Bootstrap thường cũng kém khi bạn quan tâm giá trị lớn nhất, khi mẫu rất nhỏ, hoặc khi phân phối có đuôi quá nặng. Nó càng không sửa được những chuyện xảy ra trước đó: dữ liệu rò rỉ, bộ câu không đại diện, hay việc thử 30 cấu hình rồi chỉ báo cấu hình tốt nhất. Chuyện chọn lọc có riêng bài [SY2](lesson:sy-selection-validity), còn cách đặt biên "không kém hơn" thì ở [SY1](lesson:sy-retention-evidence).
+:::far Hai trường phái, gần một đáp số
+[ST1](lesson:st-likelihood) cũng gặp mô hình đạt 20/20 và ra cận dưới $0{,}05^{1/21}\approx0{,}867$ cho tỉ lệ đạt. Mục này đi đường tần suất, và $0{,}05^{1/20}\approx0{,}861$. Hai phép tính chỉ khác số mũ: prior đều góp thêm một lần đạt tưởng tượng. Con số gần nhau, câu đọc thì khác. Bên kia nói về niềm tin vào tỉ lệ đạt, bên này nói tỉ lệ nào sẽ khiến kết quả vừa thấy thành chuyện hiếm.
+:::
+
+
+Bootstrap cũng kém khi bạn quan tâm giá trị lớn nhất, khi mẫu rất nhỏ, hoặc khi phân phối có đuôi quá nặng. Nó càng không sửa được những chuyện xảy ra trước đó: dữ liệu rò rỉ, bộ câu không đại diện, hay việc thử 30 cấu hình rồi chỉ báo cấu hình tốt nhất. Chuyện chọn lọc có riêng bài [SY2](lesson:sy-selection-validity), còn cách đặt biên "không kém hơn" thì ở [SY1](lesson:sy-retention-evidence).
 
 [[26 code]]
 .title ST2 · Kiểm định 100 câu hỏi bằng vài dòng Python

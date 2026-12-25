@@ -18,8 +18,8 @@ Cửa sổ chỉ chứa 32 nghìn token, công việc cần 100 nghìn. Agent ph
 - Tính số lần nén và lượng token phải đọc lại.
 - Giải thích vì sao token của bản tóm tắt nên nằm trong loss.
 - Hiệu chỉnh advantage khi rollout vỡ thành nhiều đoạn.
-.pre AG3 về mặt nạ, KV3 về prefix cache, R10 về GAE.
-.next AG7 về rollout bất đồng bộ.
+.pre AG3 về việc chỉ token mô hình viết mới vào loss, KV3 về lúc nào cache còn dùng lại được, R10 về GAE.
+.next AG7 về cách bỏ việc chờ nhau khi rollout dài ngắn rất khác nhau.
 [[/]]
 
 ## AG6.1 | Cửa sổ 32 nghìn token, công việc cần 100 nghìn
@@ -28,7 +28,9 @@ Một agent lập trình làm việc 50 lượt, mỗi lượt thêm khoảng $2
 
 Cách phổ biến là **nén ngữ cảnh**. Khi sắp đầy, mô hình viết một bản tóm tắt. Sau đó ta dựng lại ngữ cảnh mới gồm đề bài, bản tóm tắt và vài lượt gần nhất. Trong mô phỏng của bài, ta giữ bản tóm tắt $1\,500$ token và $4\,000$ token cuối. Agent làm đủ 50 lượt với ba lần nén, và ngữ cảnh không lúc nào vượt quá $32\,000$.
 
-Nén còn giảm chi phí đọc, vì ở mỗi lượt mô hình phải đọc lại toàn bộ ngữ cảnh. Giả sử có cửa sổ đủ dài và không nén, tổng số token đọc qua 50 lượt là $2{,}55$ triệu. Có nén thì còn 895 nghìn. Prefix cache giúp đỡ phải tính lại trong cả hai trường hợp, nhưng mỗi lần nén lại làm cache mất hiệu lực, vì phần đầu của ngữ cảnh đã đổi. [KV3](lesson:kv-validity) giải thích khi nào thì cache dùng lại được.
+Nén còn giảm chi phí đọc, vì ở mỗi lượt mô hình phải đọc lại toàn bộ ngữ cảnh. Giả sử có cửa sổ đủ dài và không nén: lượt 1 đọc $2\,000$ token, lượt 2 đọc $4\,000$, tới lượt 50 đọc $100\,000$, cộng lại là $2{,}55$ triệu. Có nén thì còn 895 nghìn.
+
+Prefix cache, tức giữ lại kết quả tính của phần đầu ngữ cảnh để lượt sau khỏi tính lại, giúp đỡ tốn trong cả hai trường hợp. Nhưng mỗi lần nén lại làm cache mất hiệu lực, vì phần đầu ấy đã đổi. [KV3](lesson:kv-validity) giải thích khi nào thì cache dùng lại được.
 
 [[5 anim]]
 % scene=compact id=anim-ag-compaction-1
@@ -41,30 +43,40 @@ Ta có thể coi nén là việc vặt rồi giao cho một prompt cố định.
 
 Bài báo [CompactionRL](https://arxiv.org/abs/2607.05378) đo ảnh hưởng này bằng một thí nghiệm gọn: giữ nguyên agent thực thi, chỉ đổi mô hình viết tóm tắt. Kết quả trên SWE-bench Verified trải từ 49,0% tới 55,5%, chênh 6,5 điểm dù phần thực thi không đổi. Từ đó họ huấn luyện luôn phần tóm tắt. Các token tóm tắt do chính policy sinh ra, nên chúng cũng nằm trong loss và nhận cùng phần thưởng cuối của cả công việc. Họ không đặt điểm riêng cho "tóm tắt hay", vì khó mà viết ra quy tắc biết trước chi tiết nào sẽ cần về sau.
 
-Bạn có thấy quen không? Ở [AG1](lesson:ag-pomdp), agent quên tín hiệu cũ thì gọi thêm công cụ cũng vô ích. Khi không giữ được toàn bộ lịch sử, nhớ cái gì trở thành một kỹ năng phải học.
+Ở [AG1](lesson:ag-pomdp), agent quên tín hiệu cũ thì gọi thêm công cụ cũng vô ích. Bây giờ việc quên là bắt buộc, nên nhớ cái gì trở thành một kỹ năng phải học.
+
+:::far Thế nào là một bản tóm tắt đủ?
+[R12](lesson:rl-pomdp) có một phép thử cho mọi loại trí nhớ: tìm hai lịch sử được tóm tắt giống hệt nhau nhưng cần hai hành động khác nhau. Đem vào đây: một agent đã thử bản vá A và thất bại, một agent chưa thử gì, mà cả hai bản tóm tắt cùng ghi "đang sửa hàm đọc cấu hình". Agent đầu nên bỏ A, agent sau nên thử A. Tìm được một cặp như thế là bạn biết chính xác bản tóm tắt thiếu điều gì.
+:::
 
 ## AG6.3 | Một rollout vỡ thành nhiều đoạn
 
 Sau khi nén, rollout không còn là một dãy liền. Nó gồm nhiều đoạn, mỗi đoạn có ngữ cảnh riêng. Lúc huấn luyện, chuyện này gây ra ba rắc rối.
 
-Rắc rối đầu tiên là **so theo nhóm khó hơn**. Tám rollout của cùng một đề có thể vỡ thành 1, 2 hoặc 5 đoạn dài ngắn khác nhau. GRPO phải đợi cả tám xong mới có trung bình, nên rollout nhiều đoạn nhất bắt bảy cái kia chờ. Nhóm tác giả chọn PPO với một rollout cho mỗi đề, kèm một critic ước lượng advantage theo token. Bài [Agentic RL của NeatRL](https://www.neatrl.com/agentic-rl) ghi lại rằng GLM-5.2 cũng chuyển từ GRPO về PPO có critic vì lý do tương tự. [U13](lesson:u-sao) phân tích cách huấn luyện chỉ với một rollout.
+Rắc rối đầu tiên là **so theo nhóm khó hơn**. Tám rollout của cùng một đề có thể vỡ thành 1, 2 hoặc 5 đoạn dài ngắn khác nhau. GRPO phải đợi cả tám xong mới có trung bình, nên rollout nhiều đoạn nhất bắt bảy cái kia chờ. Nhóm tác giả chọn PPO với một rollout cho mỗi đề. Không còn nhóm để so, họ dùng một critic ước lượng advantage theo token. Bài [Agentic RL của NeatRL](https://www.neatrl.com/agentic-rl) ghi lại rằng GLM-5.2 cũng chuyển từ GRPO về PPO có critic vì lý do tương tự. [U13](lesson:u-sao) phân tích cách huấn luyện chỉ với một rollout.
 
-Rắc rối thứ hai là **trọng số từng token**. Giả sử ba đoạn có 6, 4 và 2 token được học. Nếu lấy trung bình trong từng đoạn rồi mới lấy trung bình các đoạn, một token ở đoạn cuối sẽ nặng gấp ba một token ở đoạn đầu, chỉ vì đoạn cuối ngắn. Chia cho tổng số token thì token nào cũng nặng như nhau.
+Rắc rối thứ hai là **trọng số từng token**. Giả sử ba đoạn có 6, 4 và 2 token được học. Nếu lấy trung bình trong từng đoạn rồi mới lấy trung bình ba đoạn, một token ở đoạn đầu nặng $\frac13\times\frac16$ còn một token ở đoạn cuối nặng $\frac13\times\frac12$, gấp ba lần, chỉ vì đoạn cuối ngắn. Chia cho tổng số token thì token nào cũng nặng như nhau. Đây đúng là lỗi cắt câu làm đoạn ở [KC3](lesson:kc-partial-rollouts).
 
 Rắc rối thứ ba kín đáo hơn, nên ta dành riêng mục sau cho nó: **khoảng cách tới phần thưởng bị rút ngắn giả tạo**.
 
 ## AG6.4 | Đoạn đầu tưởng rằng đích ở ngay trước mặt
 
-Phần thưởng cuối được gán cho mọi đoạn. Nếu tính GAE riêng trong từng đoạn, đoạn đầu sẽ tưởng phần thưởng nằm ngay cuối nó. Ta thay số với $\gamma\lambda=0{,}9$ và đoạn đầu dài 6 token. Từ token đầu tới token cuối đoạn là 5 bước, nên token đầu tiên nhận công $0{,}9^5\approx0{,}590$. Thật ra sau đoạn này còn 6 token nữa mới tới đích, nên công đúng phải là $0{,}9^{11}\approx0{,}314$. Tính riêng từng đoạn đã thổi công lên gần gấp đôi. Muốn sửa, ta nhân thêm phần chiết khấu còn thiếu:
+Phần thưởng cuối được gán cho mọi đoạn. Mà GAE, cách critic chia công ở [R10](lesson:rl-actor-critic), giảm công theo khoảng cách: cứ xa phần thưởng thêm một bước thì nhân thêm $\gamma\lambda$. Nếu tính GAE riêng trong từng đoạn, đoạn đầu sẽ tưởng phần thưởng nằm ngay cuối nó.
+
+Ta thay số với $\gamma\lambda=0{,}9$, chỉ theo dõi phần công đến từ phần thưởng cuối. Đoạn đầu dài 6 token. Từ token đầu tới token cuối đoạn là 5 bước, nên token đầu tiên nhận công $0{,}9^5\approx0{,}590$. Thật ra sau đoạn này còn 6 token nữa mới tới đích, nên công đúng phải là $0{,}9^{11}\approx0{,}314$. Tính riêng từng đoạn đã thổi công lên gần gấp đôi. Muốn sửa, ta nhân thêm phần chiết khấu còn thiếu, ở đây là $0{,}9^6$:
 
 [[17 formula]]
 % công thức (giữ nguyên): \widehat A_{s,i}=(\gamma\lambda)^{N_{>s}}\,A^{\text{loc}}_{s,i},\qquad N_{>s}=\sum_{j>s}n_j
 .cap Lấy advantage tính riêng trong đoạn $s$, rồi chiết khấu thêm qua mọi token được học nằm ở các đoạn sau nó.
 [[/]]
 
-Ở đây $n_j$ là số token được học của đoạn $j$, còn $N_{>s}$ là tổng số token được học nằm sau đoạn $s$. Phép sửa chỉ là một phép nhân, nhưng nó trả lại đúng thứ tự: việc làm từ rất sớm được ghi công ít hơn việc làm sát đích. Khi $\gamma\lambda=1$, hệ số luôn bằng 1 và không có gì phải sửa.
+Ở đây $n_j$ là số token được học của đoạn $j$, còn $N_{>s}$ là tổng số token được học nằm sau đoạn $s$. Phép sửa chỉ là một phép nhân, nhưng nó trả lại đúng thứ tự: việc làm từ rất sớm được ghi công ít hơn việc làm sát đích. [R23](lesson:rl-options) đã gặp lỗi này khi một option chạy nhiều bước mà chỉ bị chiết khấu một lần. Khi $\gamma\lambda=1$, hệ số luôn bằng 1 và không có gì phải sửa.
 
-Lưu ý rằng phép nhân này mới giữ đúng khoảng cách thời gian. Nó chưa phải là GAE đầy đủ tính xuyên qua các đoạn. Muốn làm đầy đủ, bạn cần biết value tại ranh giới, ngay sau khi ngữ cảnh được dựng lại.
+:::slow Thử với hai đoạn, mỗi đoạn hai token
+Lấy $\gamma\lambda=0{,}5$, phần thưởng 1 nằm ở token thứ tư. Tính liền một mạch, bốn token nhận $0{,}125$; $0{,}25$; $0{,}5$; $1$. Giờ cắt đôi. Đoạn sau vẫn nhận $0{,}5$ và $1$. Đoạn đầu cũng nhận $0{,}5$ và $1$, vì nó tưởng phần thưởng ở ngay cuối mình. Sau nó còn hai token, nên nhân $0{,}5^2=0{,}25$: được $0{,}125$ và $0{,}25$, khớp với lúc chưa cắt.
+:::
+
+Phép nhân này mới giữ đúng khoảng cách thời gian, chưa phải là GAE đầy đủ tính xuyên qua các đoạn. Muốn làm đầy đủ, bạn cần biết value tại ranh giới, ngay sau khi ngữ cảnh được dựng lại.
 
 [[20 anim]]
 % scene=kvcache id=anim-ag-compaction-2

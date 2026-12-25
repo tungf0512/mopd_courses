@@ -18,8 +18,8 @@ Hai kịch bản gần như trùng nhau trong nửa năm đầu. Rồi một bê
 - Đọc dấu của $\lambda s_K-\beta$ và nói được nó quyết định điều gì.
 - Tính mức trần của nghiên cứu khi máy tính là nút cổ chai.
 - Đặt bốn câu hỏi cho bất kỳ dự báo nào về tự cải tiến.
-.pre SI1 về tỉ số giữa các vòng, U6 về scaling.
-.next SI7 về bằng chứng thực nghiệm.
+.pre SI1 về tỉ số giữa các vòng, U6 về đường cong chữ S và việc hai đường cùng khớp mà dự báo khác nhau.
+.next SI7 về cách kiểm tra một hệ tự cải tiến bằng thí nghiệm.
 [[/]]
 
 ## SI6.1 | Hai người, một đồ thị, hai tương lai
@@ -42,13 +42,17 @@ Bắt đầu từ phía bi quan. Những ý tưởng dễ thường được tì
 .cap Tốc độ tiến bộ tăng theo lượng nghiên cứu, và giảm dần khi công thức đã tốt sẵn. $\bar q$ chỉ là hằng số tỉ lệ.
 [[/]]
 
-Hai số mũ mang hết ý nghĩa. $\lambda$ cho biết nỗ lực thêm vào có đáng không. Nếu $\lambda=0{,}5$, gấp bốn lượng nghiên cứu chỉ làm tốc độ gấp đôi, vì nhiều người làm trùng việc của nhau. Còn $\beta$ đo mức cạn dần: $Q$ càng cao thì cải thiện thêm 1% càng khó.
+Hai số mũ mang hết ý nghĩa. $\lambda$ cho biết nỗ lực thêm vào có đáng không. Nếu $\lambda=0{,}5$, gấp bốn lượng nghiên cứu chỉ làm tốc độ gấp $4^{0{,}5}=2$ lần, vì nhiều người làm trùng việc của nhau. Còn $\beta$ đo mức cạn dần: $Q$ càng cao thì cải thiện thêm 1% càng khó.
 
 ## SI6.3 | Nhưng AI giỏi hơn thì nghiên cứu cũng nhanh hơn
 
 Giờ tới phía lạc quan. Nghiên cứu cần máy và người. Khi AI giỏi lên, mỗi giờ máy làm được nhiều việc nghiên cứu hơn, nên $R$ cũng tăng theo $Q$. Gọi $s_K$ là phần đóng góp của máy vào nghiên cứu, $g=\dot Q/Q$ là tốc độ tiến bộ, và $g_\kappa$ là tốc độ mà ta đổ thêm đầu vào.
 
-Lấy log hai vế của phương trình trước rồi đạo hàm theo thời gian. Lượng nghiên cứu tăng nhờ hai nguồn, do đổ thêm đầu vào ($g_\kappa$) và do AI giỏi lên ($s_K\,g$), cả hai cùng nhân với $\lambda$. Ý tưởng cạn dần thì trừ đi $\beta g$. Gom lại:
+Lấy log hai vế của phương trình trước, các số mũ rơi xuống thành hệ số:
+
+$$\ln g=\ln\bar q+\lambda\ln R-\beta\ln Q$$
+
+Giờ đạo hàm theo thời gian. $\ln\bar q$ là hằng số nên biến mất. Đạo hàm của $\ln Q$ là tốc độ tăng theo phần trăm của $Q$, tức chính $g$. Đạo hàm của $\ln R$ cũng vậy, mà $R$ tăng nhờ hai nguồn: ta đổ thêm đầu vào ($g_\kappa$), và AI giỏi lên làm cho phần máy năng suất hơn ($s_K\,g$). Thay vào rồi gom các số hạng có $g$ lại:
 
 [[11 formula]]
 % công thức (giữ nguyên): \frac{d\ln g}{dt}=\underbrace{\lambda\,g_\kappa}_{\text{thêm đầu vào}}+\underbrace{(\lambda s_K-\beta)}_{\text{phản hồi}}\,g
@@ -61,13 +65,17 @@ Mọi chuyện nằm ở **dấu của** $\lambda s_K-\beta$. Nếu nó dương,
 
 Vậy chỉ cần đo xem phản hồi dương hay âm là xong? Rắc rối bắt đầu từ đây. Theo bài nói, gia tốc đo được khoảng 0,48 mỗi năm, còn đầu vào tăng khoảng 1,4 mỗi năm trên thang log. Lấy tốc độ hôm nay làm đơn vị ($g=1$), phương trình trở thành $0{,}48=1{,}4\lambda+\text{phản hồi}$. Một phương trình mà có tới hai ẩn.
 
-Thử hai giá trị của $\lambda$. Nếu $\lambda=0{,}1$, đầu vào chỉ giải thích được 0,14, nên phản hồi phải là $+0{,}34$. Trong mô hình rút gọn này, tốc độ bùng nổ sau khoảng 2,5 năm. Nếu $\lambda=1$, đầu vào giải thích tới 1,4, nên phản hồi là $-0{,}92$, và tốc độ dừng ở 1,52 lần hôm nay.
+Thử hai giá trị của $\lambda$. Nếu $\lambda=0{,}1$, đầu vào chỉ giải thích được 0,14, nên phản hồi phải là $+0{,}34$. Trong mô hình rút gọn này, tốc độ bùng nổ sau khoảng 2,5 năm. Nếu $\lambda=1$, đầu vào giải thích tới 1,4, nên phản hồi là $-0{,}92$. Tốc độ sẽ ngừng tăng khi hai phần cân nhau, $1{,}4=0{,}92\,g$, tức ở $g\approx1{,}52$ lần hôm nay.
 
 Hai tương lai cách nhau một trời một vực, mà lúc đầu lại trông rất giống. Sau nửa năm, tốc độ là 1,30 và 1,21. Sau một năm là 1,81 và 1,35. Sai số khi đo bằng benchmark đủ lớn để che mất khoảng cách ấy trong thời gian đầu. Vì vậy, một đường cong đang dốc lên **chưa** đủ để kết luận là sắp bùng nổ. Ta phải biết $\lambda$, và cho tới nay $\lambda$ được ước lượng rất thiếu chắc chắn.
 
+:::far Một phương trình, hai ẩn
+[LA1](lesson:la-spaces) đã gặp cảnh này: ít phương trình hơn số ẩn thì có cả một đường nghiệm, và chép thêm một hàng tỉ lệ với hàng cũ không làm nghiệm hẹp lại. Đo kỹ hơn gia tốc hôm nay cũng chỉ là chép lại hàng cũ. Ta cần một hàng khác hướng, như một giai đoạn đầu vào ngừng tăng: khi ấy $g_\kappa=0$, và gia tốc còn lại chính là phản hồi. [U6](lesson:u-scalerl) khuyên cùng một điều khi hai đường cong cùng khớp dữ liệu: hãy đo ở chỗ chúng nói khác nhau.
+:::
+
 ## SI6.5 | Một nghìn nhà nghiên cứu ảo, vẫn ngần ấy máy
 
-Giả sử AI thay được mọi nhà nghiên cứu. Số "người" tăng 1.000 lần, còn số máy để chạy thí nghiệm giữ nguyên. Lượng nghiên cứu tăng bao nhiêu? Câu trả lời tùy vào việc máy và người thay thế được cho nhau tới đâu. Kinh tế học đo điều đó bằng độ co giãn thay thế $\sigma$, trong một công thức gọi là hàm sản xuất CES. Lab tính với hai bên đóng góp ngang nhau:
+Mô hình trên coi $s_K$, phần đóng góp của máy, là một con số cố định. Thật ra nó tùy vào việc máy và người có thay được cho nhau không. Giả sử AI thay được mọi nhà nghiên cứu. Số "người" tăng 1.000 lần, còn số máy để chạy thí nghiệm giữ nguyên. Lượng nghiên cứu tăng bao nhiêu? Kinh tế học đo mức thay thế ấy bằng độ co giãn thay thế $\sigma$, trong một công thức gọi là hàm sản xuất CES. Lab tính với hai bên đóng góp ngang nhau:
 
 - $\sigma=2$, thay thế nhau tốt: người gấp 10 cho nghiên cứu gấp 4,33, người gấp 1.000 cho gấp 266.
 - $\sigma=1$, trường hợp ở giữa: gấp 3,16 và gấp 31,6.
@@ -75,11 +83,17 @@ Giả sử AI thay được mọi nhà nghiên cứu. Số "người" tăng 1.00
 
 Dòng cuối là hình ảnh của một căn bếp có đúng một cái lò. Thuê thêm đầu bếp thì được, nhưng món vẫn phải xếp hàng chờ lò. Khi $\sigma<1$, thí nghiệm thành nút cổ chai, và chỉ riêng phần mềm thì không tạo ra bùng nổ.
 
+:::slow Vì sao thêm người mãi mà không quá gấp hai?
+Với $\sigma=0{,}5$, bạn có thể tính bằng thời gian. Mỗi thí nghiệm cần một giờ người làm rồi một giờ máy chạy, tổng cộng hai giờ.
+
+Người nhanh gấp 10 thì phần của người còn $0{,}1$ giờ, phần của máy vẫn một giờ. Tổng là $1{,}1$ giờ, nhanh gấp $2/1{,}1\approx1{,}82$. Người nhanh vô hạn thì vẫn còn một giờ chờ máy, tức nhanh đúng gấp 2.
+:::
+
 Vậy $\sigma$ thật là bao nhiêu? [Whitfill và Wu](https://arxiv.org/abs/2507.23181) thử ước lượng từ dữ liệu bốn phòng thí nghiệm giai đoạn 2014–2024. Một cách đặt mô hình cho kết quả là máy và người thay thế nhau. Cách khác, có tính tới quy mô của các thí nghiệm ở mức tiên phong, lại cho kết quả là chúng bổ sung nhau. Dữ liệu hiện có chưa phân xử được.
 
 ## SI6.6 | Mắt xích yếu nhất giữ nhịp
 
-Ngoài máy móc, chính công việc nghiên cứu cũng có nút cổ chai của nó. Nghiên cứu gồm nhiều việc: viết mã, đọc tài liệu, chọn câu hỏi, chờ thí nghiệm. AI tiến rất nhanh ở những việc chấm được đúng sai, và chậm hơn ở những việc cần óc phán đoán, cần gu. Khi việc nhanh trở nên gần như miễn phí, thời gian dồn hết vào việc chậm. Về lâu dài, việc chậm nhất quyết định tốc độ chung.
+Phép tính giờ người, giờ máy ấy lặp lại ngay bên trong phần việc của người. Nghiên cứu gồm nhiều việc: viết mã, đọc tài liệu, chọn câu hỏi, chờ thí nghiệm. AI tiến rất nhanh ở những việc chấm được đúng sai, và chậm hơn ở những việc cần óc phán đoán, cần gu. Khi việc nhanh trở nên gần như miễn phí, thời gian dồn hết vào việc chậm. Về lâu dài, việc chậm nhất quyết định tốc độ chung.
 
 Bài nói minh họa bằng những kịch bản mà chỉ 2% công việc thuộc loại khó cải thiện: tiến bộ vọt lên một thời gian, rồi chậm lại. Vì vậy hãy cẩn thận khi nghe câu "AI đã tự động hóa 90% việc viết mã". Mười phần trăm còn lại có thể đang giữ nhịp cho cả hệ thống.
 

@@ -19,7 +19,7 @@ Log-loss, nhãn và gradient
 - Giải thích vì sao log-loss khuyến khích nói đúng xác suất, còn một cách chấm khác thì không.
 - Suy gradient theo logit khi tổng các nhãn không nhất thiết bằng $1$.
 - Phân biệt "chọn một trong nhiều lớp" với "nhiều nhãn có/không", và đọc đúng quy ước của hàm loss trong thư viện.
-.pre F2, IT1 và IT2. BP2, SF1 và KD1 sẽ gặp lại MLE và temperature.
+.pre F2 và IT1 về entropy, cross-entropy và KL; IT2 về việc biết đầu vào giúp đoán nhãn. Sau này SF1 gặp lại gradient của loss này, KD1 gặp lại nhãn mềm.
 .next IT4 bàn về những chỗ xác suất bằng $0$; IT9 về số học và API; SF3 về mẫu số khi gộp batch.
 [[/]]
 
@@ -27,11 +27,11 @@ Log-loss, nhãn và gradient
 
 Trở lại đài khí tượng. Giả sử họ thật lòng tin xác suất mưa là $75\%$. Nếu cách chấm điểm thưởng cho ai nói "chắc chắn mưa", họ sẽ nói $100\%$ dù không tin vậy. Ta muốn điều ngược lại: điểm kỳ vọng tốt nhất đạt được khi báo đúng con số mình tin. Cách chấm có tính chất đó, và chỉ một đáp án duy nhất đạt điểm tốt nhất, gọi là *strictly proper*.
 
-Log-loss là một cách chấm như vậy. Dự báo là phân phối $q$, kết quả thật là $y$, bạn nhận loss $-\log q_y$. Nếu kết quả đến từ phân phối $p$, loss trung bình về lâu dài là cross-entropy $H(p,q)=-\sum_i p_i\log q_i$. So với khi dự báo đúng $p$, phần chịu thêm là
+Log-loss là một cách chấm như vậy. Dự báo là phân phối $q$, kết quả thật là $y$, bạn nhận loss $-\log q_y$. Nếu kết quả đến từ phân phối $p$, loss trung bình về lâu dài là cross-entropy $H(p,q)=-\sum_i p_i\log q_i$. Báo đúng $p$ thì chỉ phải chịu $H(p,p)$, tức entropy của $p$. Phần chịu thêm vì báo $q$ là
 
 $$H(p,q)-H(p,p)=D(p\Vert q)\ge0$$
 
-và nó chỉ bằng $0$ khi $q=p$. Nói sai lệch theo hướng nào cũng bị thiệt.
+và nó chỉ bằng $0$ khi $q=p$. Đây là đẳng thức ở F2, đọc lại từ phía người dự báo: nói lệch theo hướng nào cũng thiệt, và thiệt đúng bằng KL.
 
 Để ý lời hứa này nói về **trung bình trên toàn bộ nguồn dữ liệu**. Trong tay ta chỉ có một tập hữu hạn, mô hình có thể không biểu diễn được $p$, và optimizer có thể dừng giữa chừng. Cho nên loss thấp trên tập huấn luyện chưa có nghĩa là mô hình báo đúng xác suất ở dữ liệu mới, hay ở từng nhóm người dùng nhỏ.
 
@@ -53,11 +53,13 @@ Nếu mô hình học hoàn hảo, $q=p$, loss vẫn là $0{,}562335$. Con số 
 
 Vì mức sàn không phụ thuộc $q$, cross-entropy và KL cho cùng gradient theo mô hình. Nhưng câu này có một điều kiện dễ bị quên: nhãn $p$ phải **đứng yên**.
 
-Thử một trường hợp cực đoan để thấy. Cho nhãn chính là đầu ra của mô hình, $p=q=p_\theta$, và quên `detach`. KL giữa một phân phối và chính nó luôn bằng $0$, nên gradient bằng $0$. Còn cross-entropy bằng $H(p_\theta)$, thay đổi theo $\theta$, và giảm nó nghĩa là làm mô hình ngày càng chắc chắn, bất kể đúng sai. Hai loss tưởng là như nhau giờ dạy hai điều khác hẳn. Khi nhãn đến từ một mạng nào đó, hãy kiểm tra gradient có chạy ngược vào nhãn không.
+Thử một trường hợp cực đoan để thấy. Cho nhãn chính là đầu ra của mô hình, $p=q=p_\theta$, và quên `detach`, tức quên chặn không cho gradient chảy vào nhãn. KL giữa một phân phối và chính nó luôn bằng $0$, nên gradient bằng $0$. Còn cross-entropy bằng $H(p_\theta)$, thay đổi theo $\theta$, và giảm nó nghĩa là làm mô hình ngày càng chắc chắn, bất kể đúng sai. Hai loss tưởng là như nhau giờ dạy hai điều khác hẳn. Khi nhãn đến từ một mạng nào đó, hãy kiểm tra gradient có chạy ngược vào nhãn không.
 
 ## IT3.3 | Gradient của softmax, và cái bẫy "$q$ trừ nhãn"
 
-Nhiều người thuộc lòng rằng gradient của cross-entropy theo logit là "dự đoán trừ nhãn". Công thức đầy đủ có thêm một chi tiết. Cho logit $z$, $q=\operatorname{softmax}(z)$, các trọng số nhãn $t_i$ cố định và $L=-\sum_i t_i\log q_i$. Khi đó
+Nhiều người thuộc lòng rằng gradient của cross-entropy theo logit là "dự đoán trừ nhãn". Công thức đầy đủ có thêm một chi tiết. Cho logit $z$, $q=\operatorname{softmax}(z)$, các trọng số nhãn $t_i$ cố định và $L=-\sum_i t_i\log q_i$.
+
+Nâng $z_j$ lên một chút thì $\log q_j$ tăng với tốc độ $1-q_j$, còn log-xác suất của mỗi lớp khác giảm với tốc độ $q_j$, vì các lớp phải chia nhau một tổng bằng $1$. Nói gọn, mọi lớp đều bị trừ $q_j$, riêng lớp $j$ được cộng thêm $1$. Nhân với $-t_i$ rồi cộng qua mọi lớp:
 
 $$\frac{\partial L}{\partial z_j}=\Big(\sum_i t_i\Big)q_j-t_j$$
 
@@ -67,6 +69,10 @@ Giờ cho $t=(2;\,0)$, chẳng hạn một mẫu được nhân trọng số $2$
 
 Loss với nhãn không chuẩn hóa vẫn dùng được, chỉ là nó không còn là cross-entropy giữa hai phân phối, và các đẳng thức với entropy không áp dụng nguyên xi. Hai tensor có cùng shape chưa nói gì về tổng nhãn hay cách chia trung bình. [BP2](lesson:bp-tensor) và [OP3](lesson:opt-training-step) lần theo những bước cộng và chia ấy.
 
+:::far Khi trọng số của nhãn là reward
+Cho mô hình tự bốc một token, chấm được reward $R$, rồi lấy $t$ bằng $R$ tại token ấy và $0$ ở mọi token khác. Công thức trên cho gradient $R\,q_j$, trừ thêm $R$ tại token đã bốc. Đó đúng là gradient REINFORCE của một mẫu, và [R3](lesson:rl-pg) vì thế nhìn policy gradient như SFT có trọng số. Hai bên chung phép tính, khác ở chỗ ai viết ra token và con số nhân đến từ đâu. Riêng $R$ thì được phép âm.
+:::
+
 ## IT3.4 | Chọn một, hay chọn nhiều?
 
 Một bức ảnh là mèo, chó *hoặc* chim: ba lớp loại trừ nhau. Một bài hát có thể vừa buồn, vừa chậm, vừa có piano: ba nhãn có thể cùng bật. Hai bài toán này cần hai loss khác nhau, dù cả hai đều mang chữ "cross-entropy".
@@ -75,7 +81,7 @@ Với bài toán chọn một, softmax cho các $q_i$ cộng lại bằng $1$, v
 
 Khi có $K$ nhãn, dùng $K$ hàm sigmoid nghĩa là ta có $K$ câu hỏi có/không. Các xác suất không cần cộng lại bằng $1$, và nhiều nhãn có thể cùng bật. Cộng $K$ loss BCE còn ngầm giả định rằng, khi đã biết đầu vào, các nhãn độc lập với nhau. Nếu trong dữ liệu "buồn" và "chậm" hay đi đôi, giả định ấy bỏ qua mối liên hệ này.
 
-Vì vậy đổi softmax sang sigmoid không phải là một thay đổi kỹ thuật nhỏ. Bạn đang đổi câu hỏi mà mô hình phải trả lời.
+Vì vậy đổi softmax sang sigmoid là đổi luôn câu hỏi mà mô hình phải trả lời.
 
 ## IT3.5 | Khi ta cố ý sửa nhãn
 
@@ -91,7 +97,7 @@ Log làm gì ở đây? Sao không thưởng thẳng $q_y$, tức xác suất đ
 
 Sự thật là $p=(0{,}75;\,0{,}25)$. Người nói thật báo $q=p$ và nhận điểm kỳ vọng $0{,}75\cdot0{,}75+0{,}25\cdot0{,}25=0{,}625$. Người nói quá báo $q=(1;\,0)$ và nhận $0{,}75\cdot1+0{,}25\cdot0=0{,}75$. Nói quá được điểm cao hơn. Cách chấm này dạy mô hình dồn hết vào phương án hay gặp nhất, nên nó không proper. Với log-loss, người nói quá sẽ gặp mặt $-\log0$, vô hạn, ngay lần đầu kết quả hiếm xuất hiện.
 
-Tiện thể ta xem dạng mà code hay dùng cho bài toán hai kết quả. Với logit $a$, $q=\sigma(a)$ và nhãn $y\in\{0,1\}$, BCE viết gọn thành $\operatorname{softplus}(a)-ya$. Đạo hàm theo $a$ là $q-y$, còn với nhãn mềm $p$ cố định thì là $q-p$. Tính thẳng $\log(1+e^a)$ sẽ tràn số khi $a$ lớn, nên thư viện viết thành $\max(a,0)+\log(1+e^{-|a|})$. Đó vẫn là cùng một hàm, chỉ được tính theo cách an toàn hơn.
+Tiện thể ta xem dạng mà code hay dùng cho bài toán hai kết quả. Với logit $a$, $q=\sigma(a)$ và nhãn $y\in\{0,1\}$, BCE viết gọn được thành $\operatorname{softplus}(a)-ya$, trong đó $\operatorname{softplus}(a)=\log(1+e^a)$. Lý do là $-\log(1-q)=\operatorname{softplus}(a)$ và $-\log q=\operatorname{softplus}(a)-a$, nên nhãn $y$ chỉ quyết định có trừ $a$ hay không. Đạo hàm theo $a$ là $q-y$, còn với nhãn mềm $p$ cố định thì là $q-p$. Tính thẳng $\log(1+e^a)$ sẽ tràn số khi $a$ lớn, nên thư viện viết thành $\max(a,0)+\log(1+e^{-|a|})$. Đó vẫn là cùng một hàm, chỉ được tính theo cách an toàn hơn.
 
 ## IT3.7 | Những chi tiết nằm ngoài công thức
 

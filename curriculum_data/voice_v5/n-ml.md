@@ -22,8 +22,8 @@ Bộ lọc thư rác và một LLM nghìn tỉ tham số có gì chung? Tháo ra
 - Chỉ ra bốn thành phần trong bất kỳ bài toán học máy nào bạn gặp.
 - Tự cài hồi quy tuyến tính và hồi quy logistic bằng tensor trên GPU.
 - Đánh giá mô hình bằng accuracy, precision, recall và F1, và biết khi nào accuracy đánh lừa mình.
-.pre P1 và P2 để quen với tensor và vòng lặp huấn luyện; F2.5 về ước lượng hợp lý cực đại (MLE).
-.next N2 về deep learning, B3 về khả năng tổng quát hóa, CL1 về học khi không có nhãn.
+.pre P1 cho tensor, P2 cho vòng lặp huấn luyện năm dòng. B1.7 đã chiếu một vector lên một đường thẳng, và hồi quy tuyến tính ở đây là phép chiếu ấy với nhiều cột hơn. F2.5 giải thích vì sao MSE và cross-entropy đều là ước lượng hợp lý cực đại (MLE).
+.next N2 bẻ cong đường thẳng của bài này bằng mạng nơ-ron, B3 hỏi mô hình có làm tốt trên dữ liệu nó chưa thấy không, CL1 học khi không còn nhãn.
 [[/]]
 
 Thử viết một chương trình lọc thư rác theo cách thông thường. Bạn sẽ gõ: nếu thư có chữ "trúng thưởng" thì chặn, nếu có quá nhiều dấu chấm than thì chặn, và cứ thế thêm hàng trăm điều kiện. Kẻ gửi rác đổi vài chữ là bạn phải viết lại.
@@ -41,7 +41,7 @@ Thử viết một chương trình lọc thư rác theo cách thông thường. 
 
 Dù thuộc nhánh nào, hệ thống học máy cũng có bốn bộ phận. Gặp một phương pháp lạ, bạn cứ hỏi lần lượt bốn câu: nó học từ gì, nó là hàm gì, nó bị chấm điểm thế nào, và nó sửa mình ra sao.
 
-1. **Dữ liệu:** các cặp đầu vào $x$ và nhãn $y$, chia thành ba tập train, validation và test (bài B3).
+1. **Dữ liệu:** các cặp đầu vào $x$ và nhãn $y$, chia thành ba tập train, validation và test (B3 nói vì sao phải chia).
 2. **Mô hình:** một hàm có tham số $f_\theta(x)$. Nó có thể là một đường thẳng, cũng có thể là một mạng nơ-ron khổng lồ.
 3. **Hàm mất mát (loss):** một con số cho biết dự đoán sai bao nhiêu. Chọn loss chính là quyết định thế nào thì được coi là tốt.
 4. **Thuật toán tối ưu:** cách chỉnh $\theta$ để loss giảm, gần như luôn là một biến thể của gradient descent (bài F4).
@@ -58,9 +58,9 @@ Dù thuộc nhánh nào, hệ thống học máy cũng có bốn bộ phận. G�
 
 ## N1.2 | Hồi quy tuyến tính: đường thẳng khớp nhất
 
-Ta bắt đầu với mô hình đơn giản nhất: dự đoán bằng một tổng có trọng số của các đặc trưng. Hãy xem nó chạy trên hai điểm dữ liệu: $x=1$ có nhãn $y=2$, và $x=2$ có nhãn $y=4$. Mô hình chỉ có một tham số, $\hat y=wx$.
+Ta bắt đầu với mô hình đơn giản nhất: dự đoán bằng một tổng có trọng số của các đặc trưng, tức những con số mô tả một mẫu. Hãy xem nó chạy trên hai điểm dữ liệu: $x=1$ có nhãn $y=2$, và $x=2$ có nhãn $y=4$. Mô hình chỉ có một tham số, $\hat y=wx$.
 
-Nếu đoán $w=1$, hai dự đoán là $1$ và $2$, lệch so với nhãn là $-1$ và $-2$. Loss là trung bình của bình phương độ lệch: $(1+4)/2=2{,}5$. Bình phương phạt nặng những lỗi lớn, và không để lệch âm với lệch dương triệt tiêu nhau. Với nhiều đặc trưng và nhiều mẫu, ta xếp dữ liệu vào ma trận $X$ và viết gọn như sau.
+Nếu đoán $w=1$, hai dự đoán là $1$ và $2$, lệch so với nhãn là $-1$ và $-2$. Loss là trung bình của bình phương độ lệch: $(1+4)/2=2{,}5$. Bình phương phạt nặng những lỗi lớn, và không để lệch âm với lệch dương triệt tiêu nhau. Với nhiều đặc trưng và nhiều mẫu, ta xếp dữ liệu vào ma trận $X$ và viết gọn lại. Khối dưới đây ghi ba thứ: loss, gradient của nó, và nghiệm đóng, tức công thức cho thẳng bộ trọng số tốt nhất.
 
 [[9 mathdeep]]
 % công thức (giữ nguyên): \hat{y}=Xw,\qquad \mathcal{L}(w)=\dfrac{1}{N}\lVert Xw-y\rVert^2,\qquad \nabla_w\mathcal{L}=\dfrac{2}{N}X^{\top}(Xw-y),\qquad w^{*}=(X^{\top}X)^{-1}X^{\top}y
@@ -75,11 +75,15 @@ Nếu đoán $w=1$, hai dự đoán là $1$ và $2$, lệch so với nhãn là $
 .origin MSE không phải một lựa chọn tùy hứng. Nếu giả định nhiễu trong nhãn tuân theo phân phối Gaussian, thì cực đại likelihood (MLE, bài F2) tương đương với cực tiểu tổng bình phương sai số.
 [[/]]
 
+:::slow Gradient bằng $-5$ nghĩa là gì?
+Nhích $w$ từ $1$ lên $1{,}1$ rồi tính lại loss. Hai dự đoán thành $1{,}1$ và $2{,}2$, lệch $-0{,}9$ và $-1{,}8$, nên loss mới là $(0{,}81+3{,}24)/2=2{,}025$. Loss giảm $0{,}475$ khi $w$ tăng $0{,}1$, tức khoảng $-4{,}75$ cho mỗi đơn vị của $w$. Nhích càng nhỏ thì tỉ số ấy càng sát $-5$. Gradient là tỉ số đó: dấu âm báo rằng tăng $w$ thì loss giảm, độ lớn báo nó giảm nhanh cỡ nào.
+:::
+
 ## N1.3 | Gradient descent: đi xuống dốc từng bước
 
 Đã có công thức ra thẳng đáp án, sao còn phải mò từng bước? Vì công thức ấy có điều kiện. Ma trận $X^{\top}X$ chỉ có nghịch đảo khi $X$ có hạng cột đầy đủ, tức là không cột nào suy ra được từ các cột khác. Thiếu hạng thì nghiệm bình phương tối thiểu vẫn tồn tại, nhưng có thể có nhiều nghiệm. Phần mềm thực tế cũng tránh tính nghịch đảo mà dùng QR, SVD hoặc `lstsq` cho ổn định.
 
-Gradient descent thì chỉ đòi hỏi tính được đạo hàm, nên dùng được cho cả những mô hình không có nghiệm đóng. Trở lại ví dụ hai điểm: đang ở $w=1$ với gradient $-5$, chọn learning rate $0{,}1$, ta bước tới $w=1-0{,}1\times(-5)=1{,}5$. Loss giảm từ $2{,}5$ xuống $0{,}625$. Lặp thêm vài bước, $w$ tiến dần về $2$.
+Gradient descent thì chỉ đòi hỏi tính được đạo hàm, nên dùng được cho cả những mô hình không có nghiệm đóng. Trở lại ví dụ hai điểm: đang ở $w=1$ với gradient $-5$, chọn learning rate $0{,}1$, ta bước tới $w=1-0{,}1\times(-5)=1{,}5$. Hai dự đoán giờ là $1{,}5$ và $3$, chỉ còn lệch $-0{,}5$ và $-1$, nên loss giảm từ $2{,}5$ xuống $0{,}625$. Lặp thêm vài bước, $w$ tiến dần về $2$.
 
 Khi dữ liệu lớn, ta tính gradient trên một nhóm mẫu nhỏ gọi là mini-batch. Gradient khi đó hơi nhiễu nhưng rẻ hơn nhiều. Learning rate thì vẫn phải tự chọn. Trong hình dưới, hãy tìm giá trị làm đường đi bắt đầu lắc qua lắc lại.
 
@@ -87,11 +91,17 @@ Khi dữ liệu lớn, ta tính gradient trên một nhóm mẫu nhỏ gọi là
 % id=optim
 [[/]]
 
+:::far Nghiệm đóng là một phép chiếu
+B1.7 hỏi: trong các vector dạng $wa$, vector nào gần $b$ nhất? Coi $a$ là cột dữ liệu $(1,2)$ và $b$ là cột nhãn $(2,4)$ thì đó chính là bài hồi quy hai điểm của ta, và công thức $w=a^{\top}b/a^{\top}a$ ở B1.7 cho đúng $10/5=2$. Điều kiện gradient bằng 0, tức $X^{\top}(Xw-y)=0$, nói lại hình vẽ ở bài ấy bằng ký hiệu: phần còn sai vuông góc với mọi cột của $X$.
+:::
+
 ## N1.4 | Hồi quy logistic: từ đường thẳng tới xác suất
 
 Quay lại chuyện thư rác. Nhãn bây giờ chỉ là 0 hoặc 1, còn $Xw$ có thể ra $-7$ hay $35$. Ta cần một cách ép con số bất kỳ ấy thành xác suất nằm giữa 0 và 1. Hàm sigmoid làm đúng việc đó: $\sigma(0)=0{,}5$, còn $\sigma(2)\approx0{,}881$.
 
-Loss cũng đổi theo. Nếu mô hình nói "$88{,}1\%$ là rác" và thư đúng là rác, loss là $-\log 0{,}881\approx0{,}127$. Nếu thư ấy thật ra không phải rác, loss nhảy lên $-\log 0{,}1192\approx2{,}127$. Càng tự tin mà sai thì càng bị phạt nặng.
+Loss cũng đổi theo: ta lấy trừ log của xác suất mà mô hình dành cho đáp án đúng. Nếu mô hình nói "$88{,}1\%$ là rác" và thư đúng là rác, loss là $-\log 0{,}881\approx0{,}127$. Nếu thư ấy thật ra không phải rác, mô hình chỉ dành $1-0{,}881=0{,}1192$ cho đáp án đúng, và loss nhảy lên $-\log 0{,}1192\approx2{,}127$. Càng tự tin mà sai thì càng bị phạt nặng.
+
+Đây là độ bất ngờ $-\log p$ của F2.3. LLM cũng chấm token kế tiếp bằng đúng cách ấy, chỉ với số lớp bằng cỡ từ điển thay vì hai.
 
 [[14 mathdeep]]
 % công thức (giữ nguyên): p=\sigma(Xw)=\dfrac{1}{1+e^{-Xw}},\qquad \mathcal{L}=-\dfrac{1}{N}\sum_i\big[y_i\log p_i+(1-y_i)\log(1-p_i)\big],\qquad \nabla_w\mathcal{L}=\dfrac{1}{N}X^{\top}(p-y)
@@ -112,9 +122,11 @@ Một mô hình lọc thư đạt accuracy 99% nghe rất ổn, cho tới khi b�
 - **Accuracy:** tỉ lệ dự đoán đúng trên tất cả các mẫu. Con số này dễ đánh lừa khi một lớp chiếm áp đảo.
 - **Precision:** trong những thư bị mô hình gọi là rác, bao nhiêu phần trăm đúng là rác.
 - **Recall:** trong những thư thật sự là rác, mô hình tìm ra được bao nhiêu phần trăm.
-- **F1:** trung bình điều hòa của precision và recall. Một trong hai thấp là F1 bị kéo xuống theo.
+- **F1:** trung bình điều hòa của precision $P$ và recall $R$, tức $2PR/(P+R)$. Một trong hai thấp là F1 bị kéo xuống theo.
 
-Ví dụ có 1.000 thư, trong đó 10 thư rác. Mô hình gọi 8 thư là rác và đúng 6. Precision là $6/8=0{,}75$, recall là $6/10=0{,}6$, F1 khoảng $0{,}667$. Trong khi đó accuracy là $99{,}4\%$, trông gần như hoàn hảo.
+Ví dụ có 1.000 thư, trong đó 10 thư rác. Mô hình gọi 8 thư là rác và đúng 6. Precision là $6/8=0{,}75$, recall là $6/10=0{,}6$, và F1 là $2\times0{,}75\times0{,}6/(0{,}75+0{,}6)\approx0{,}667$. Trong khi đó mô hình chỉ sai 6 thư, gồm 2 thư chặn nhầm và 4 thư rác để lọt, nên accuracy là $99{,}4\%$, trông gần như hoàn hảo.
+
+Còn một việc với dữ liệu đầu vào trước khi vào lab, vì nó quyết định gradient descent chạy nhanh hay chậm.
 
 :::key Chuẩn hóa đặc trưng trước khi đi xuống dốc
 Giả sử một đặc trưng tính bằng mét, từ 0 tới 2, còn một đặc trưng tính bằng đồng, từ 0 tới 100.000.000. Mặt loss khi ấy là một thung lũng rất hẹp và dài, và gradient descent phải đi zig-zag như trong hình ở N1.3. Đưa mỗi đặc trưng về trung bình 0, độ lệch chuẩn 1 làm thung lũng tròn lại, nên thuật toán hội tụ nhanh hơn nhiều. LayerNorm và RMSNorm trong mạng sâu (bài F5) có cùng tinh thần.
@@ -154,9 +166,11 @@ Một bài tập đáng làm là lấy cùng một bộ dữ liệu rồi mô t�
 
 Mô hình bảo một lá thư có xác suất $0{,}7$ là rác. Chặn hay cho qua? Phản xạ thông thường là chặn, vì $0{,}7$ lớn hơn $0{,}5$. Khoan đã, mỗi kiểu sai đắt cỡ nào?
 
-Giả sử chặn nhầm một thư thường gây thiệt hại 10 đơn vị, còn để lọt một thư rác chỉ thiệt 1 đơn vị. Nếu chặn, ta sai khi thư là thư thường, với xác suất $0{,}3$, nên chi phí kỳ vọng là $0{,}3\times10=3$. Nếu cho qua, chi phí kỳ vọng là $0{,}7\times1=0{,}7$. Cho qua rẻ hơn hẳn. Hai lựa chọn chỉ ngang nhau khi xác suất là rác đạt $10/(10+1)\approx0{,}909$, và đó chính là ngưỡng nên dùng.
+Giả sử chặn nhầm một thư thường gây thiệt hại 10 đơn vị, còn để lọt một thư rác chỉ thiệt 1 đơn vị. Nếu chặn, ta sai khi thư là thư thường, với xác suất $0{,}3$, nên chi phí kỳ vọng là $0{,}3\times10=3$. Nếu cho qua, chi phí kỳ vọng là $0{,}7\times1=0{,}7$. Cho qua rẻ hơn hẳn.
 
-Đổi ngưỡng không cần huấn luyện lại mô hình, nhưng precision và recall đổi theo. Hạ ngưỡng để bắt nhiều rác hơn thì recall tăng, còn accuracy có thể giảm vì nhiều thư thường bị chặn oan. Cách tính trên cũng chỉ đúng khi xác suất đáng tin: trong những thư mô hình nói $0{,}7$, phải có khoảng 70% là rác thật.
+Ngưỡng nên dùng nằm ở chỗ hai chi phí bằng nhau. Gọi xác suất là rác là $p$: chặn tốn $(1-p)\times10$, cho qua tốn $p\times1$. Hai vế bằng nhau khi $10=11p$, tức $p=10/(10+1)\approx0{,}909$. Thư nào dưới mức ấy thì cho qua vẫn rẻ hơn.
+
+Đổi ngưỡng không cần huấn luyện lại mô hình, nhưng precision và recall đổi theo. Hạ ngưỡng để bắt nhiều rác hơn thì recall tăng, còn accuracy có thể giảm vì nhiều thư thường bị chặn oan. Cách tính trên cũng chỉ đúng khi xác suất đáng tin, tính chất mà IT3 gọi là calibration: trong những thư mô hình nói $0{,}7$, phải có khoảng 70% là rác thật.
 
 Có hai lỗi hay gặp ở bước này. Một là chọn ngưỡng bằng tập test; việc ấy phải làm trên validation, với chi phí lấy từ bài toán thật. Hai là quên rằng tỉ lệ rác ngoài đời có thể khác lúc huấn luyện, khiến một ngưỡng cố định cho kết quả khác hẳn dù thứ tự xếp hạng các thư vẫn tốt. Vì vậy hãy báo cáo cả ma trận nhầm lẫn và tỉ lệ lớp dương. [B3](lesson:b-general) hướng dẫn cách chia dữ liệu và báo cáo theo từng nhóm, còn [IT3](lesson:it-logloss) giải thích vì sao log-loss của mô hình xác suất và chất lượng của quyết định là hai chuyện khác nhau.
 

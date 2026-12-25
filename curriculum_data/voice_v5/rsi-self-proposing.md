@@ -18,15 +18,15 @@ Hết đề để luyện thì mô hình tự viết đề cho mình. Vậy ai q
 - Tính phần thưởng kỳ vọng của người ra đề theo tỉ lệ giải được $p$.
 - Suy ra độ khó được thưởng nhiều nhất theo số lần thử $G$.
 - Nhận ra đề hỏng đội lốt đề khó.
-.pre A1 về độ khó, VR1 về RL với phần thưởng kiểm chứng được.
-.next SI5 về agent tự sửa mã, R24 về nhiều tác tử.
+.pre A1 về vùng độ khó học được, VR1 về RL với phần thưởng kiểm chứng được, C1 về pass@k.
+.next SI5 để agent sửa mã của chính nó. Muốn đọc lại vì sao tự chơi dễ đi lòng vòng thì xem R24.
 [[/]]
 
 ## SI4.1 | Giải hết sách bài tập rồi thì làm gì?
 
 Một học sinh giỏi đã giải hết quyển sách bài tập. Muốn tiến thêm, em phải tự nghĩ ra đề mới. Đề quá dễ thì chẳng học được gì, đề quá khó thì chỉ biết ngồi nhìn. Đề có ích nằm ở khoảng giữa, và khoảng giữa ấy cứ dịch dần khi em giỏi lên.
 
-[Absolute Zero](https://arxiv.org/abs/2505.03335) biến ý này thành thuật toán, với một mô hình đóng cả hai vai. **Người ra đề** viết một chương trình cùng đầu vào của nó. **Người giải** nhận một phần thông tin rồi phải đoán đầu ra, đoán đầu vào, hoặc viết lại chương trình. Đứng giữa là trình chạy Python: nó loại những đề không chạy được và chấm lời giải. Không cần một bộ đề nào do người soạn.
+[Absolute Zero](https://arxiv.org/abs/2505.03335) biến ý này thành thuật toán, với một mô hình đóng cả hai vai. **Người ra đề** viết một chương trình cùng đầu vào của nó. **Người giải** nhận một phần thông tin rồi phải đoán đầu ra, đoán đầu vào, hoặc viết lại chương trình. Đứng giữa là trình chạy Python: nó loại những đề không chạy được và chấm lời giải. Không cần một bộ đề nào do người soạn. Nhớ lại [SI3](lesson:rsi-model-collapse), vòng lặp chỉ khỏe khi có thông tin mới chảy vào; ở đây nguồn ấy là trình chạy Python.
 
 [[4 anim]]
 % scene=propose id=anim-rsi-self-proposing-1
@@ -35,7 +35,7 @@ Một học sinh giỏi đã giải hết quyển sách bài tập. Muốn tiế
 
 ## SI4.2 | Thưởng cho người ra đề thế nào?
 
-Người giải thì dễ, đúng là được điểm. Còn người ra đề, ta nên thưởng khi nào? Cho người giải làm mỗi đề $G$ lần, gọi tỉ lệ đúng đo được là $\bar r$. Absolute Zero thưởng như sau:
+Thưởng cho người giải thì dễ, đúng là được điểm. Thưởng cho người ra đề mới khó, vì một đề không có đúng sai, chỉ có vừa sức hay không. Ta phải đo độ khó trước đã. Cho người giải làm mỗi đề $G$ lần, gọi tỉ lệ đúng đo được là $\bar r$. Absolute Zero thưởng như sau:
 
 [[7 formula]]
 % công thức (giữ nguyên): r_{\text{ra đề}}=\begin{cases}0 & \bar r=0\\ 1-\bar r & \bar r>0\end{cases}
@@ -46,14 +46,22 @@ Dòng trên phòng đề hỏng: không lần nào giải được thì rất c�
 
 Đọc lướt qua, công thức này như đang giục người ra đề làm khó đến vô hạn, miễn còn một người giải được. Nhưng $\bar r$ chỉ là ước lượng từ $G$ lần thử, và chính chỗ đó giữ nó lại. Lấy một đề có tỉ lệ giải thật là $p=2\%$ với $G=8$. Xác suất cả tám lần đều trượt là $0{,}98^8\approx85\%$, và khi ấy người ra đề trắng tay.
 
-Giờ tính trung bình qua mọi khả năng. Bình thường người ra đề nhận $1-p$. Trừ đi trường hợp cả $G$ lần cùng trượt, vốn xảy ra với xác suất $(1-p)^G$ và đáng lẽ cho 1 điểm nhưng bị ép về 0, ta được:
+Đề ấy có đáng ra không? Ta tính phần thưởng trung bình qua mọi khả năng. Bình thường người ra đề nhận $1-p$. Trừ đi trường hợp cả $G$ lần cùng trượt, vốn xảy ra với xác suất $(1-p)^G$ và đáng lẽ cho 1 điểm nhưng bị ép về 0, ta được:
 
 [[10 formula]]
 % công thức (giữ nguyên): \mathbb E[r_{\text{ra đề}}]=(1-p)-(1-p)^{G}
 .cap Số hạng đầu thưởng cho đề khó. Số hạng sau là phần mất đi vì đề khó quá, không ai giải được lần nào.
 [[/]]
 
-Hai số hạng kéo ngược nhau nên phải có một đỉnh ở giữa. Đặt đạo hàm theo $p$ bằng 0, ta có $G(1-p)^{G-1}=1$, và suy ra đề được thưởng nhiều nhất có tỉ lệ giải:
+:::slow Thử ba đề với tám lần làm
+Đề rất dễ, $p=0{,}9$: số hạng đầu là $0{,}1$, số hạng sau gần bằng 0. Người ra đề nhận khoảng $0{,}10$.
+
+Đề rất khó, $p=0{,}02$: số hạng đầu lên tới $0{,}98$, nhưng số hạng sau là $0{,}98^8\approx0{,}85$. Còn lại khoảng $0{,}13$.
+
+Đề vừa, $p=0{,}25$: $0{,}75$ trừ $0{,}75^8\approx0{,}10$, được khoảng $0{,}65$, gấp năm lần đề rất khó.
+:::
+
+Hai số hạng kéo ngược nhau nên phải có một đỉnh ở giữa. Để tìm nó, lấy đạo hàm theo $p$: số hạng đầu cho $-1$, số hạng sau cho $+G(1-p)^{G-1}$. Tổng bằng 0 khi $(1-p)^{G-1}=1/G$. Khai căn bậc $G-1$ hai vế rồi chuyển $p$ sang một bên, ta được tỉ lệ giải của đề được thưởng nhiều nhất:
 
 [[12 formula]]
 % công thức (giữ nguyên): p^{*}=1-G^{-1/(G-1)}
@@ -62,11 +70,15 @@ Hai số hạng kéo ngược nhau nên phải có một đỉnh ở giữa. Đ�
 
 Thay số: $G=4$ cho $p^*\approx0{,}37$, $G=8$ cho $p^*\approx0{,}257$, và $G=64$ cho $p^*\approx0{,}064$.
 
+:::far Người ra đề đang được trả theo pass@$G$ trừ pass@1
+Với một đề, pass@1 là $p$ và pass@$G$ là $1-(1-p)^G$. Lấy số sau trừ số trước, bạn được $(1-p)-(1-p)^G$, đúng phần thưởng ở trên. Vậy người ra đề được trả nhiều nhất cho loại đề mà người giải thử nhiều lần thì ra, còn thử một lần thì hay trượt. Bài báo ở [C1](lesson:rlvr) đo thấy RL chủ yếu làm một việc: biến loại đề ấy thành đề làm đúng ngay lần đầu. Phần thưởng này vì thế đi tìm đúng chỗ RL còn việc để làm.
+:::
+
 ## SI4.3 | Một núm vặn ít người để ý
 
-Nhìn ba con số ấy lần nữa. Tăng số lần thử từ 8 lên 64, bạn chỉ định đo tỉ lệ giải cho chính xác hơn. Nhưng bạn vừa vô tình bảo người ra đề viết những đề khó gấp bốn, vì tỉ lệ giải được nhắm tới tụt từ khoảng 26% xuống khoảng 6%. **Số lần thử $G$ quyết định độ khó**, mà phần lớn các bài giới thiệu không nhắc tới điều này.
+Nhìn lại ba con số cuối mục trước, có một điều dễ bỏ qua. Tăng số lần thử từ 8 lên 64, bạn chỉ định đo tỉ lệ giải cho chính xác hơn. Nhưng bạn vừa vô tình bảo người ra đề viết những đề khó gấp bốn, vì tỉ lệ giải được nhắm tới tụt từ khoảng 26% xuống khoảng 6%. **Số lần thử $G$ quyết định độ khó**, mà phần lớn các bài giới thiệu không nhắc tới điều này.
 
-Có thể so với một phần thưởng quen thuộc khác là $p(1-p)$, đạt đỉnh ở $p=0{,}5$. Công thức của Absolute Zero nghiêng hẳn về phía đề khó. Không cái nào đúng tuyệt đối. Nhắm $p=0{,}5$ thì nhóm rollout có nhiều tín hiệu nhất. Nhắm $p=0{,}25$ thì kéo năng lực đi xa hơn, nhưng tốn nhiều lần thử hơn cho mỗi câu đúng. [A1](lesson:g6-difficulty) bàn kỹ hơn về vùng độ khó có ích.
+Hãy so với một thước đo quen ở [A1](lesson:g6-difficulty) là $p(1-p)$, phương sai của điểm đúng sai, đạt đỉnh ở $p=0{,}5$. Công thức của Absolute Zero nghiêng hẳn về phía đề khó. Không cái nào đúng tuyệt đối. Nhắm $p=0{,}5$ thì nhóm rollout có nhiều tín hiệu nhất. Nhắm $p=0{,}25$ thì kéo năng lực đi xa hơn, nhưng tốn nhiều lần thử hơn cho mỗi câu đúng.
 
 ## SI4.4 | Ba cách vòng lặp này hỏng
 

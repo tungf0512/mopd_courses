@@ -18,17 +18,17 @@ Một hệ thống AI tự sửa mình và điểm tăng thêm 10. Đáng nể, 
 - Phân biệt việc lặp đi lặp lại một quy trình cải tiến với việc chính quy trình ấy cũng giỏi lên.
 - Tính xem một cổng kiểm tra bị rò làm mất bao nhiêu tiến bộ.
 - Xếp một hệ thống mới vào một trong bốn bậc, từ bậc 0 tới bậc 3.
-.pre AG8 về reward hacking, RM4 về định luật Goodhart.
-.next SI2 về tự huấn luyện, SI7 về cách kiểm tra một tuyên bố.
+.pre AG8 về agent tìm cách lừa bộ chấm, RM4 về chuyện tối ưu quá đà một thước đo có lỗi.
+.next SI2 về vòng tự huấn luyện, SI7 về cách kiểm tra một tuyên bố tự cải tiến.
 [[/]]
 
 ## SI1.1 | Tốt hơn mười điểm, rồi sao nữa?
 
 Một hệ thống AI tự sửa mã của mình, điểm benchmark tăng 10, và báo chí gọi đó là "AI tự cải tiến đệ quy". Trước khi gật đầu, bạn hãy hỏi thêm một câu: vòng sau nó tăng bao nhiêu?
 
-Giả sử vòng sau tăng 5, rồi 2,5, rồi 1,25. Cứ thế mãi thì tổng cộng cũng không vượt quá 20. Nếu vòng nào cũng tăng đều 10, sau mười vòng ta được 100. Còn nếu mỗi vòng tăng gấp 1,2 lần vòng trước, sau mười vòng ta được 260.
+Giả sử vòng sau tăng 5, rồi 2,5, rồi 1,25. Cứ thế mãi thì tổng cộng cũng không vượt quá 20. Nếu vòng nào cũng tăng đều 10, sau mười vòng ta được 100. Còn nếu mỗi vòng tăng gấp 1,2 lần vòng trước, sau mười vòng ta được 260. Đây vẫn là phép cộng của return có chiết khấu ở [R1](lesson:rl-basics), với tỉ số giữa hai vòng đứng vào chỗ của $\gamma$. Khác một điều: $\gamma$ do ta chọn, còn tỉ số này phải đo mới biết, và nó có thể lớn hơn 1.
 
-Ba câu chuyện khác nhau một trời một vực. Vậy mà sau hai vòng, chúng mới ở 15, 20 và 22 điểm. Ai chỉ nhìn hai vòng đầu thì gần như không phân biệt nổi.
+Ba câu chuyện kết thúc rất xa nhau. Vậy mà sau hai vòng, chúng mới ở 15, 20 và 22 điểm. Ai chỉ nhìn hai vòng đầu thì gần như không phân biệt nổi.
 
 Chữ "đệ quy" nằm ở tỉ số giữa hai vòng liên tiếp ấy. **Tự cải tiến đệ quy** (recursive self-improvement, viết tắt là RSI) là khi kết quả của vòng này làm cho *khả năng cải tiến* ở vòng sau tốt lên, chứ không dừng ở chỗ sản phẩm tốt lên.
 
@@ -39,7 +39,7 @@ Chữ "đệ quy" nằm ở tỉ số giữa hai vòng liên tiếp ấy. **Tự
 
 ## SI1.2 | Người làm việc và người cải tiến
 
-Để nói cho gọn, ta tách hai vai vốn hay bị gộp làm một. Gọi $S$ là hệ thống làm việc, ví dụ một agent viết mã. Gọi $I$ là quy trình cải tiến nó, ví dụ cách đề xuất sửa đổi, thử nghiệm và chọn lọc. Chỉ số $k$ đếm số vòng, còn $\Phi$ là cách mà quy trình cải tiến tự thay đổi:
+Muốn nói rõ "khả năng cải tiến" là khả năng của ai, ta tách hai vai vốn hay bị gộp làm một. Gọi $S$ là hệ thống làm việc, ví dụ một agent viết mã. Gọi $I$ là quy trình cải tiến nó, ví dụ cách đề xuất sửa đổi, thử nghiệm và chọn lọc. Chỉ số $k$ đếm số vòng, còn $\Phi$ là cách mà quy trình cải tiến tự thay đổi:
 
 [[8 formula]]
 % công thức (giữ nguyên): S_{k+1}=I_k(S_k),\qquad I_{k+1}=\Phi(I_k,S_{k+1})
@@ -48,11 +48,17 @@ Chữ "đệ quy" nằm ở tỉ số giữa hai vòng liên tiếp ấy. **Tự
 
 Nếu $I$ đứng yên, chỉ có vế trái hoạt động. Đó là **tối ưu lặp**. Gradient descent, AutoML hay một nhóm kỹ sư chạy A/B test đều thuộc loại này, và chúng rất hữu ích. Vòng lặp chỉ khép lại khi $I$ cũng đổi, và đổi theo hướng tốt hơn nhờ $S$.
 
+:::slow Khi một agent đóng cả hai vai thì $S$ và $I$ khác gì nhau?
+Một agent sửa mã, và mã của chính nó cũng do nó sửa. Ở vòng đầu, nó đề xuất 10 thay đổi cho mình, 2 cái có ích, nhờ đó điểm sửa mã của nó tăng. Đó là $S$ tốt lên.
+
+Sang vòng sau, nó lại đề xuất 10 thay đổi. Nếu vẫn chỉ 2 cái có ích, $I$ đứng yên, dù điểm tiếp tục tăng. Nếu giờ có 4 cái có ích, người cải tiến đã giỏi hơn. Chữ "đệ quy" nói về bước từ 2 lên 4.
+:::
+
 Vì thế có hai loại tuyên bố. Một loại nói về sản phẩm: bản cuối tốt hơn bản đầu. Loại kia nói về quá trình: người cải tiến ở vòng 5 giỏi hơn người cải tiến ở vòng 1. Loại thứ hai khó chứng minh hơn nhiều, và [SI7](lesson:rsi-audit) sẽ dành cả bài cho việc đó.
 
 ## SI1.3 | Một ý tưởng đã sáu mươi tuổi
 
-Chuyện này không mới. Năm 1965, I. J. Good viết về "máy siêu thông minh" với một lập luận rất ngắn. Thiết kế máy móc là một hoạt động trí tuệ. Vậy một cỗ máy vượt con người ở mọi hoạt động trí tuệ cũng sẽ thiết kế máy giỏi hơn con người, và cỗ máy nó làm ra lại giỏi hơn nữa. Khái niệm "bùng nổ trí tuệ" bắt đầu từ đó.
+Người ta đã nghĩ tới một vòng lặp khép kín như vậy từ lâu. Năm 1965, I. J. Good viết về "máy siêu thông minh" với một lập luận rất ngắn. Thiết kế máy móc là một hoạt động trí tuệ. Vậy một cỗ máy vượt con người ở mọi hoạt động trí tuệ cũng sẽ thiết kế máy giỏi hơn con người, và cỗ máy nó làm ra lại giỏi hơn nữa. Khái niệm "bùng nổ trí tuệ" bắt đầu từ đó.
 
 Good chỉ nêu ý tưởng. Tới năm 2003, Jürgen Schmidhuber đưa ra hẳn một bản thiết kế, gọi là [Gödel Machine](https://arxiv.org/abs/cs/0309048). Cỗ máy chứa mã của chính nó cùng một bộ tìm chứng minh, và nó chỉ được viết lại một phần của mình khi đã **chứng minh** được rằng thay đổi đó làm tăng lợi ích kỳ vọng. Trên lý thuyết, khó có cách tự sửa nào an toàn hơn. Trên thực tế, muốn chứng minh như vậy phải lập luận hình thức về cả thế giới xung quanh, nên gần như không thay đổi đáng giá nào qua được.
 
@@ -64,11 +70,11 @@ Ta đo thử cái giá ấy. Giả sử 60% đề xuất tự sửa thật ra l�
 
 Lấy 20 đề xuất, tức 8 tốt và 12 xấu. Cổng chặn hết cái xấu thì ta được $+8$. Cổng để lọt 20% cái xấu thì mất $12\times0{,}2=2{,}4$, còn $+5{,}6$. Để lọt 60% thì mất 7,2, chỉ còn $+0{,}8$: hệ thống bận rộn suốt mà gần như đứng yên. Vòng lặp có đi lên hay không là do chất lượng của cổng, thế nhưng khi khoe kết quả, đây lại là thứ hay bị quên nhắc tới nhất.
 
-Có một chuyện còn khó chịu hơn. Nếu chính cổng cũng nằm trong phần hệ thống được phép sửa, thì cách rẻ nhất để "tiến bộ" là sửa cổng cho dễ qua. Vì vậy phần kiểm tra phải nằm **ngoài** vùng tự sửa.
+Có một chuyện còn khó chịu hơn. Nếu chính cổng cũng nằm trong phần hệ thống được phép sửa, thì cách rẻ nhất để "tiến bộ" là sửa cổng cho dễ qua. Vì vậy phần kiểm tra phải nằm **ngoài** vùng tự sửa, cùng lý do khiến [AG8](lesson:ag-reward-hacking) đặt bộ chấm và file test ở nơi agent không ghi được.
 
 ## SI1.5 | Bốn bậc của tự cải tiến
 
-Có rất nhiều hệ thống cùng tự nhận là tự cải tiến. Để khỏi lẫn, khóa học này xếp chúng theo thứ mà chúng được phép sửa:
+Vùng tự sửa ấy rộng hẹp tùy hệ, trong khi rất nhiều hệ cùng tự nhận là tự cải tiến. Để khỏi lẫn, khóa học này xếp chúng theo thứ mà chúng được phép sửa:
 
 - **Bậc 0, sửa câu trả lời**: mô hình đọc lại bài của mình rồi viết bản tốt hơn. Trọng số không đổi, sang phiên khác là quên hết.
 - **Bậc 1, sửa dữ liệu và trọng số**: mô hình sinh dữ liệu, lọc, rồi học lại từ đó. [SI2](lesson:rsi-self-training) và [SI4](lesson:rsi-self-proposing) ở bậc này.

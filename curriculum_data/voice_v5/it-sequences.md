@@ -19,15 +19,15 @@ Bạn đã biết tính KL ở một token. Với cả câu thì cứ cộng cá
 - Tính KL của cả câu theo hai cách, trực tiếp và theo từng bước, rồi đối chiếu.
 - Chỉ ra ai sinh prompt, ai sinh tiền tố, ai sinh token trong một phép đo.
 - Xử lý token kết thúc, độ dài khác nhau và các cách lấy trung bình.
-.pre IT2 và IT4. Bài tự giải thích phần chuỗi token; SD1, SD8, KD1 và PG4 sẽ đi sâu hơn.
+.pre IT2 cho quy tắc chuỗi của entropy, IT4 cho định nghĩa KL và câu hỏi "trung bình lấy theo ai". Phần chuỗi token thì bài tự giải thích; SD1 (lúc dừng), SD8 (ghi chép khi lấy mẫu), KD1 và PG4 sẽ đi sâu hơn.
 .next MR2 phân loại các cách ước lượng; IT9 hướng dẫn đọc số liệu trên dashboard.
 [[/]]
 
 ## IT8.1 | Quy tắc chuỗi, và phần hay bị bỏ quên
 
-Hai mô hình $P$ và $Q$ sinh câu $Y=(Y_1,\dots,Y_T)$ từng token một. Xác suất cả câu là tích các xác suất có điều kiện, nên log-tỉ số $\log\frac{P(Y)}{Q(Y)}$ của một câu cụ thể đúng bằng tổng log-tỉ số ở từng token. Tới đây ai cũng đồng ý.
+Hai mô hình $P$ và $Q$ sinh câu $Y=(Y_1,\dots,Y_T)$ từng token một. Xác suất cả câu là tích các xác suất có điều kiện, nên log-tỉ số $\log\frac{P(Y)}{Q(Y)}$ của một câu cụ thể đúng bằng tổng log-tỉ số ở từng token. Tới đây ai cũng đồng ý. Mỗi token được sinh ra sau khi mô hình đã thấy phần đứng trước nó. Ta gọi phần ấy là *tiền tố*, và viết $h_t$ cho tiền tố của bước $t$.
 
-Bước tiếp theo mới là chỗ dễ trượt. KL là **trung bình** của log-tỉ số ấy, và trung bình phải lấy trên các câu do $P$ sinh ra. Vì vậy ở bước $t$, ta gặp tiền tố $h_t$ với tần suất mà $P$ đi tới nó, không phải tần suất nào khác. Gọi phân phối này là $d_{P,t}$. Ta được:
+Bước tiếp theo mới là chỗ dễ trượt. KL là **trung bình** của log-tỉ số ấy, và như IT4 đã dặn, trung bình lấy theo phân phối đứng trước, tức trên các câu do $P$ sinh ra. Vì vậy ở bước $t$, mỗi tiền tố $h_t$ có mặt đúng với tần suất mà $P$ đi tới nó. Gọi phân phối của các tiền tố ấy là $d_{P,t}$. Ta được:
 
 [[3 formula]]
 % công thức (giữ nguyên): D(P\Vert Q)=\sum_{t=1}^{T}\mathbb E_{h_t\sim d_{P,t}}\left[D\big(P(\cdot\mid h_t)\Vert Q(\cdot\mid h_t)\big)\right]
@@ -36,7 +36,7 @@ Bước tiếp theo mới là chỗ dễ trượt. KL là **trung bình** của 
 
 Phần trong ngoặc vuông là KL một token mà bạn đã quen. Phần hay bị quên là chỉ số nhỏ dưới $\mathbb E$. Nếu lấy trung bình trên tiền tố từ một dataset khác, bạn vẫn có một con số, vẫn có chữ KL bên trong, nhưng đó không còn là KL của cả câu.
 
-Entropy cũng có quy tắc y hệt: $H_P(Y)=\sum_t\mathbb E_{d_{P,t}}H\big(P(\cdot\mid h_t)\big)$. Không cần giả định các token độc lập, vì sự phụ thuộc đã nằm trong phần "biết tiền tố". Nếu bạn cộng entropy của từng vị trí mà quên điều kiện này, thường bạn sẽ đếm thừa. Mục IT8.8 có một ví dụ thừa rất nhiều.
+Entropy cũng tách được y như vậy: $H_P(Y)=\sum_t\mathbb E_{d_{P,t}}H\big(P(\cdot\mid h_t)\big)$. Đây vẫn là quy tắc chuỗi $H(X_1,\dots,X_T)=\sum_t H(X_t\mid X_{<t})$ ở IT2, chỉ khác là phần "biết các biến đứng trước" giờ được viết rõ thành một trung bình trên tiền tố. Không cần giả định các token độc lập, vì sự phụ thuộc đã nằm trong phần "biết tiền tố". Nếu bạn cộng entropy của từng vị trí mà quên điều kiện này, thường bạn sẽ đếm thừa. Mục IT8.8 có một ví dụ thừa rất nhiều.
 
 [[5 anim]]
 % scene=tokentree id=anim-it-sequences-1
@@ -58,17 +58,21 @@ Công thức trên sẽ rõ hơn nhiều với một cây thật nhỏ. Bước 
 
 Nhân dọc theo từng nhánh, bốn câu $Ax$, $Ay$, $Bx$, $By$ có xác suất $(3/8;\,3/8;\,1/8;\,1/8)$ dưới $P$ và $(3/8;\,1/8;\,1/4;\,1/4)$ dưới $Q$.
 
-**Cách một, đi từng bước.** KL ở bước một là $D\big((\tfrac34,\tfrac14)\Vert(\tfrac12,\tfrac12)\big)\approx0{,}130812$. Ở bước hai, KL sau $A$ là $D\big((\tfrac12,\tfrac12)\Vert(\tfrac34,\tfrac14)\big)\approx0{,}143841$, còn sau $B$ bằng $0$. $P$ đi vào nhánh $A$ với xác suất $3/4$, nên bước hai góp $\tfrac34\times0{,}143841\approx0{,}107881$. Tổng là $0{,}238693$ nat.
+*Cách một, đi từng bước.* KL ở bước một là $D\big((\tfrac34,\tfrac14)\Vert(\tfrac12,\tfrac12)\big)\approx0{,}130812$. Ở bước hai, KL sau $A$ là $D\big((\tfrac12,\tfrac12)\Vert(\tfrac34,\tfrac14)\big)\approx0{,}143841$, còn sau $B$ bằng $0$. $P$ đi vào nhánh $A$ với xác suất $3/4$, nên bước hai góp $\tfrac34\times0{,}143841\approx0{,}107881$. Tổng là $0{,}238693$ nat.
 
-**Cách hai, tính thẳng.** Coi bốn câu là bốn kết quả của một biến duy nhất. $Ax$ góp $0$ vì hai bên bằng nhau, $Ay$ góp $\tfrac38\ln3$, hai câu còn lại mỗi câu góp $\tfrac18\ln\tfrac12$. Cộng lại vẫn được $0{,}238693$.
+*Cách hai, tính thẳng.* Coi bốn câu là bốn kết quả của một biến duy nhất, mỗi câu góp $P\ln\frac PQ$ với $P$, $Q$ là xác suất của chính câu ấy. $Ax$ góp $0$ vì hai bên bằng nhau. $Ay$ góp $\tfrac38\ln3$, vì $\tfrac38$ chia $\tfrac18$ được $3$. Hai câu còn lại mỗi câu góp $\tfrac18\ln\tfrac12$, một số âm. Cộng lại vẫn được $0{,}238693$.
 
 Hai cách khớp nhau là nhờ con số $3/4$. Nó là xác suất **$P$ đi tới $A$**. Nó không phải $1/2$ vì có hai nhánh, cũng không phải $1/2$ vì $Q$ chọn vậy.
 
+:::slow Vì sao nhánh $A$ lại nặng $3/4$?
+Cho $P$ viết tám câu đúng theo tỉ lệ: ba câu $Ax$, ba câu $Ay$, một câu $Bx$, một câu $By$. KL của cả câu là trung bình log-tỉ số trên tám câu này. Nhìn riêng token thứ hai: sáu câu đang đứng sau $A$, hai câu đứng sau $B$. Khi lấy trung bình, nhánh $A$ được đếm sáu lần trong tám, tức $3/4$, chỉ vì $P$ hay đi lối ấy. Chẳng ai phải chọn trọng số cả. Nếu người viết là $Q$, sẽ có bốn câu sau $A$ và bốn câu sau $B$, và ta đang tính một đại lượng khác.
+:::
+
 ## IT8.3 | Đổi người dẫn đường, đổi luôn đại lượng
 
-Thử cố tình làm sai: lấy trung bình hai nhánh ở bước hai với trọng số bằng nhau. Bạn được $\tfrac12\times0{,}143841\approx0{,}071921$ thay vì $0{,}107881$. Con số $0{,}071921$ có vô nghĩa không? Không. Nó trả lời câu hỏi "trung bình trên hai nhánh, hai mô hình khác nhau cỡ nào". Chỉ là nó không nằm trong KL của cả câu. Còn nếu bạn cần $D(Q\Vert P)$ của cả câu, phải để $Q$ dẫn đường **và** đổi cả chiều KL ở từng token.
+Thử cố tình làm sai: lấy trung bình hai nhánh ở bước hai với trọng số bằng nhau. Bạn được $\tfrac12\times0{,}143841\approx0{,}071921$ thay vì $0{,}107881$. Con số $0{,}071921$ không vô nghĩa: nó trả lời câu hỏi "trung bình trên hai nhánh, hai mô hình khác nhau cỡ nào". Chỉ là nó không nằm trong KL của cả câu. Còn nếu bạn cần $D(Q\Vert P)$ của cả câu, phải để $Q$ dẫn đường **và** đổi cả chiều KL ở từng token.
 
-Điều này gặp hằng ngày trong on-policy distillation. Student sinh tiền tố, rồi tại mỗi vị trí ta tính forward KL từ teacher sang student. Loss này rõ ràng và dùng được. Nhưng nó không phải forward KL của cả câu, vì đại lượng ấy đòi **teacher** dẫn đường.
+Chuyện này gặp hằng ngày trong on-policy distillation, kiểu chưng cất mà student tự viết câu trả lời rồi teacher chấm. Student sinh tiền tố, rồi tại mỗi vị trí ta tính forward KL từ teacher sang student. Loss này rõ ràng và dùng được. Nhưng nó không phải forward KL của cả câu, vì đại lượng ấy đòi **teacher** dẫn đường.
 
 Vậy mỗi loss kiểu này có hai lựa chọn độc lập: ai sinh tiền tố, và KL theo chiều nào. Bốn tổ hợp, bốn mục tiêu khác nhau. [KD1](lesson:kd-distributions) và [MR2](lesson:mr2) xếp các phương pháp vào bảng ấy, còn [PG4](lesson:pg-kl-gradients) thêm câu hỏi thứ ba: gradient có đi qua việc lấy mẫu tiền tố không.
 
@@ -76,7 +80,11 @@ Vậy mỗi loss kiểu này có hai lựa chọn độc lập: ai sinh tiền t
 
 Nhiều bản cài đặt tính KL trên toàn bộ từ điển ở mỗi vị trí, thay vì chỉ dùng token đã lấy mẫu. Tại một tiền tố cố định, kết quả là chính xác, không còn nhiễu do chọn token. Rất dễ nghĩ rằng thế là xong. Nhưng chính tiền tố ấy vẫn là một mẫu ngẫu nhiên: chạy lại rollout, bạn được những tiền tố khác và một con số khác. Nếu chỉ dùng log-tỉ số của token đã lấy mẫu, bạn có thêm một lớp nhiễu nữa chồng lên.
 
-Rắc rối tăng khi dữ liệu do một policy cũ $b$ sinh ra mà ta muốn kết luận về $P$. Người ta hay nhân mỗi token với tỉ số $P/b$ tại vị trí đó. Tỉ số này sửa được lựa chọn token, nhưng không sửa được chuyện $b$ đi tới các tiền tố với tần suất khác $P$. Muốn sửa cả hai, phải nhân tỉ số dọc theo toàn bộ đường đi. Và nếu có đường mà $P$ đi còn $b$ không bao giờ đi, chẳng trọng số nào cứu được, vì dữ liệu không có. [SD8](lesson:sd-protocol) có ví dụ về trường hợp này, còn [KD2](lesson:kd-estimators) bàn về các loại gradient tương ứng.
+Rắc rối tăng khi dữ liệu do một policy cũ $b$ sinh ra mà ta muốn kết luận về $P$. Người ta hay nhân mỗi token với tỉ số $P/b$ tại vị trí đó, để token nào $P$ chuộng hơn $b$ thì được tính nặng hơn. Tỉ số này sửa được lựa chọn token, nhưng không sửa được chuyện $b$ đi tới các tiền tố với tần suất khác $P$. Muốn sửa cả hai, phải nhân tỉ số dọc theo toàn bộ đường đi. Và nếu có đường mà $P$ đi còn $b$ không bao giờ đi, chẳng trọng số nào cứu được, vì dữ liệu không có. [SD8](lesson:sd-protocol) có ví dụ về trường hợp này, còn [KD2](lesson:kd-estimators) bàn về các loại gradient tương ứng.
+
+:::far Một tỉ số, gặp lại ở ba nơi
+Tỉ số $P/b$ chính là trọng số $w=p/q$ ở [PB2](lesson:pb-moments), nơi ta mượn mẫu của phân phối khác. [TM1](lesson:tm-policy-laws) dựng một cái cây hai bước rất giống cây trong bài để cho thấy sửa đúng token mà quên tiền tố thì trung bình vẫn sai, rồi nhân dồn tỉ số từ đầu câu. [R22](lesson:rl-offpolicy) tính cái giá của việc nhân dồn: mức dao động lớn lên theo hàm mũ của độ dài. Tỉ số xác suất trong PPO ở [R4](lesson:rl-ppo) cũng thuộc họ này, tính cho từng hành động.
+:::
 
 ## IT8.5 | Token kết thúc cũng là một quyết định
 

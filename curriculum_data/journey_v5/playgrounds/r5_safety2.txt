@@ -1,0 +1,2 @@
+sa-unlearning | sa4audit | SA4.8 | Bạn là người kiểm toán. Bốn bản đều tự nhận đã quên, còn bạn có 12 đồng để mua phép thử. Bấm ô để mở kết quả, rồi đóng dấu cho bản bạn dám bảo đảm.
+sa-finetune-safety | sa5route | SA5.8 | Mục này vừa cho thấy trộn đều làm loãng lời từ chối. Giờ bạn là người giao đề: bấm từng thẻ để chọn ai dạy loại đề ấy, rồi thử lại khi bạn chỉ thấy bề ngoài của đề.

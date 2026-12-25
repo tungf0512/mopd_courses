@@ -22,8 +22,8 @@ Dạy một mô hình lần lượt nhiều kỹ năng thì học cái sau dễ 
 - Đọc được Eq. 2 tới 4: chênh lệch với teacher, hệ số không cho gradient đi qua, và bộ lọc theo tỉ số xác suất.
 - So hai cột Hard và Creative riêng biệt, và không lẫn số bước với số token, chi phí hay thời gian.
 - Đề xuất một phép đo phục hồi có cùng điểm xuất phát, cùng ngân sách và nhiều kỹ năng.
-.pre Chương 3 tới 6, TM1, TM2, MI1 tới MI3. CS1 và CS2 để đọc bằng chứng.
-.next NE1 về hiệu quả, NE2 về lập lịch, rồi MR8, MR9 và Chương 9.
+.pre Chương 3 tới 6 về OPD, hai chiều KL, IcePop và MOPD; TM1 về tỉ số của tiền tố, TM2 về cái giá của việc lọc token; MI1 tới MI3 về gộp năng lực và chọn teacher; CS1 tới CS3 về cách đọc bằng chứng trong báo cáo.
+.next NE1 về chi phí thật sau con số bước, NE2 về lịch chạy, NE3 về chọn checkpoint và điểm dừng; MR8 đo sự quên, MR9 bàn về đánh giá, còn chương 9 đi tiếp phía hạ tầng.
 [[/]]
 
 Hãy hình dung bạn ôn thi ba môn, mỗi tuần một môn. Tới tuần thứ ba, môn thứ nhất đã rơi rụng khá nhiều. Mô hình ngôn ngữ cũng gặp chuyện tương tự khi được huấn luyện qua nhiều giai đoạn nối nhau. Ở mục §4.4, nhóm Nemotron ghi lại hai kiểu trôi như thế trong các thiết lập của họ:
@@ -31,7 +31,7 @@ Hãy hình dung bạn ôn thi ba môn, mỗi tuần một môn. Tới tuần th�
 - Một số lần chạy RLVR, tức RL với phần thưởng kiểm chứng được, đi kèm với entropy thấp hơn, chuỗi suy luận ngắn hơn và điểm toán tụt. Ba điều này xuất hiện cùng nhau, còn cái nào gây ra cái nào thì chưa tách được.
 - Tối ưu theo hướng RLHF, tức theo sở thích của người dùng, có lúc làm giảm khả năng làm đúng chỉ dẫn. Mức giảm tùy vào chỉ số, chế độ suy luận và giai đoạn đang xét.
 
-MiMo và GLM-5 ở chương trước đặt bước chưng cất ở cuối. Nemotron đặt MOPD ở giữa: sau RL về làm theo chỉ dẫn và RL đa miền, trước các giai đoạn chuyên sâu tiếp theo. Báo cáo mô tả một lần dừng lại như vậy. Nó chưa cho biết dừng ở đây có phải là chỗ tốt nhất, hay có nên dừng định kỳ hay không.
+MiMo và GLM-5 ở [chương 7](lesson:mimo) đặt bước chưng cất ở cuối. Nemotron cũng dùng MOPD, tức student tự viết còn mỗi teacher chấm từng token trong miền của mình, nhưng đặt nó ở giữa: sau RL về làm theo chỉ dẫn và RL đa miền, trước các giai đoạn chuyên sâu tiếp theo. Báo cáo mô tả một lần dừng lại như vậy. Nó chưa cho biết dừng ở đây có phải là chỗ tốt nhất, hay có nên dừng định kỳ hay không.
 
 [[5 fig]]
 [[/]]
@@ -74,7 +74,7 @@ Về cách chọn, tác giả lấy những checkpoint mạnh trên bộ validat
 Figure 3 và Table 3 vẽ điểm số theo số bước cập nhật. Đây là hai kết quả đáng nhớ nhất:
 
 - **Toán, AIME25 (Figure 3c, chỉ huấn luyện toán):** GRPO đi từ 89,9 lên 91,0 sau 25 bước. MOPD đạt 92,0 trong 30 bước, trở lại mức của teacher. Điểm ở đây là trung bình của 64 lần giải mỗi bài (avg@64).
-- **ArenaHard V2 (Table 3):** MOPD ở bước 52 đạt 85,5 ở Hard và 71,0 ở Creative. RLHF ở bước 100 đạt 81,7 và 68,6, ở bước 160 đạt 80,7 và 71,2. So với bước 160, MOPD hơn ở Hard nhưng kém một chút ở Creative.
+- **ArenaHard V2 (Table 3):** MOPD ở bước 52 đạt 85,5 ở Hard và 71,0 ở Creative. Hard và Creative là hai cột điểm riêng của bộ đo này. RLHF ở bước 100 đạt 81,7 và 68,6, ở bước 160 đạt 80,7 và 71,2. So với bước 160, MOPD hơn ở Hard nhưng kém một chút ở Creative.
 
 Trục ngang ở cả hai nơi là *số bước*. Vài chục bước nghe rất rẻ, nhưng một bước của phương pháp này có thể nặng gấp nhiều lần một bước của phương pháp kia. Mục 8.12 sẽ quay lại chuyện này.
 
@@ -88,11 +88,11 @@ Tín hiệu từ teacher tạo ra một lực kéo về phía kỹ năng cũ, �
 
 ## 8.5 | Ghép việc có thời lượng gần nhau thì đỡ chờ
 
-Khi cả batch phải đợi nhau, một câu chạy lâu giữ chân tất cả. Trộn các loại việc có thời lượng tương tự giúp giảm cảnh đó. Nhưng đỡ chờ bao nhiêu còn tùy bạn đặt điểm đợi ở đâu. Nếu mỗi câu sinh xong được chấm ngay, thời gian của batch là câu có tổng *sinh cộng chấm* lớn nhất. Nếu phải đợi mọi câu sinh xong rồi mới bắt đầu chấm, thời gian là câu sinh lâu nhất cộng với câu chấm lâu nhất, và hai câu ấy có thể là hai câu khác nhau. Câu trả lời ngắn cũng chưa chắc chấm nhanh. NE2 làm hẳn một ví dụ với hai lịch, rồi chỉ ra rằng việc nào xong trước dùng trước còn làm lệch cả tỉ lệ dữ liệu.
+Mục 8.1 nêu lý do thứ hai để trộn ba loại việc: chúng tốn thời gian gần như nhau. Khi cả batch phải đợi nhau, một câu chạy lâu giữ chân tất cả. Trộn các loại việc có thời lượng tương tự giúp giảm cảnh đó. Nhưng đỡ chờ bao nhiêu còn tùy bạn đặt điểm đợi ở đâu. Nếu mỗi câu sinh xong được chấm ngay, thời gian của batch là câu có tổng *sinh cộng chấm* lớn nhất. Nếu phải đợi mọi câu sinh xong rồi mới bắt đầu chấm, thời gian là câu sinh lâu nhất cộng với câu chấm lâu nhất, và hai câu ấy có thể là hai câu khác nhau. Câu trả lời ngắn cũng chưa chắc chấm nhanh. NE2 làm hẳn một ví dụ với hai lịch, rồi chỉ ra rằng việc nào xong trước dùng trước còn làm lệch cả tỉ lệ dữ liệu.
 
 ## 8.6 | Có phải nhờ tín hiệu dày?
 
-Tác giả giải thích tốc độ học của MOPD bằng mật độ tín hiệu. Lý lẽ rất dễ hiểu: với phần thưởng kết quả, cả một câu dài chỉ nhận được một điểm; với teacher, mỗi token đều có một nhận xét. Lời giải thích này hợp lý, nhưng hai công thức huấn luyện đang so còn khác nhau ở nhiều chỗ khác, như quyền truy cập teacher, batch, learning rate và dữ liệu. Muốn kiểm tra riêng mật độ tín hiệu, bạn cần các bản chạy cùng điểm xuất phát, đo chi phí để đạt một mức điểm chung, kèm sai số và điều kiện giữ các kỹ năng khác. Khi chưa có số đo thời gian, cũng đừng đổi "vài chục bước" thành "nhanh hơn bao nhiêu lần".
+Trở lại mấy chục bước ở mục 8.3. Tác giả giải thích tốc độ ấy bằng mật độ tín hiệu: với phần thưởng kết quả, cả một câu dài chỉ nhận được một điểm; với teacher, mỗi token đều có một nhận xét. Đây là bài toán chia công ở [GR2](lesson:gr-credit-design), chỉ khác là bây giờ teacher chia hộ. Lời giải thích này hợp lý, nhưng hai công thức huấn luyện đang so còn khác nhau ở nhiều chỗ khác, như quyền truy cập teacher, batch, learning rate và dữ liệu. Muốn kiểm tra riêng mật độ tín hiệu, bạn cần các bản chạy cùng điểm xuất phát, đo chi phí để đạt một mức điểm chung, kèm sai số và điều kiện giữ các kỹ năng khác. Khi chưa có số đo thời gian, cũng đừng đổi "vài chục bước" thành "nhanh hơn bao nhiêu lần".
 
 :::key Giữ lại các checkpoint cũ, rồi thử xem ai dạy được
 Bài học thực hành dễ mang theo nhất là: đừng xóa checkpoint SFT. Nó có thể trở thành teacher khi một kỹ năng bị mòn. Còn nó có dạy tốt hay không thì phải thử. Có bốn thứ cần đo riêng: điểm của teacher trên bộ validation, student học được bao nhiêu từ nó, bảng kỹ năng trước và sau khi phục hồi, và chi phí để đạt mức mong muốn.
@@ -108,9 +108,11 @@ Khi tự làm, bạn tránh được sự mơ hồ này bằng một bảng lý 
 
 ## 8.8 | Mở loss ra xem từng token
 
-Tới phần công thức. Ta theo dõi một token. Student (bản chạy trên hệ thống suy luận) viết ra token $y_t$ sau đoạn $s_t=(x,y_{<t})$, gồm đề bài và những gì đã viết. Teacher của miền $d$ đọc cùng đoạn đó và cho biết nó sẽ viết $y_t$ với xác suất bao nhiêu. Lấy log xác suất của teacher trừ log xác suất của student, ta được chênh lệch $a_t$. Nếu $a_t>0$, teacher thích token này hơn student, và student nên tăng xác suất cho nó. Teacher chỉ cần gửi về một con số cho mỗi token thay vì cả bảng xác suất, nhưng để có con số đó, nó vẫn phải đọc hết đoạn văn, nên chi phí chạy teacher vẫn còn.
+Tới phần công thức. Ta theo dõi một token. Student (bản chạy trên hệ thống suy luận) viết ra token $y_t$ sau đoạn $s_t=(x,y_{<t})$, gồm đề bài và những gì đã viết. Teacher của miền $d$ đọc cùng đoạn đó và cho biết nó sẽ viết $y_t$ với xác suất bao nhiêu. Lấy log xác suất của teacher trừ log xác suất của student, ta được chênh lệch $a_t$. Nếu $a_t>0$, teacher thích token này hơn student, và student nên tăng xác suất cho nó. Con số ấy đứng đúng chỗ của advantage trong policy gradient ở [R3](lesson:rl-pg): dương thì đẩy xác suất lên, âm thì kéo xuống. Khác nhau ở nguồn gốc, một bên đến từ phần thưởng, một bên đến từ teacher.
 
-Còn một rắc rối nữa. Bản student sinh ra câu trả lời chạy trên hệ thống suy luận, bản đang được huấn luyện chạy trên hệ thống khác, và xác suất của hai bên có thể lệch nhau. Tỉ số $r_t$ đo độ lệch này:
+Teacher chỉ cần gửi về một con số cho mỗi token thay vì cả bảng xác suất, nhưng để có con số đó, nó vẫn phải đọc hết đoạn văn, nên chi phí chạy teacher vẫn còn.
+
+Còn một rắc rối nữa. Bản student sinh ra câu trả lời chạy trên hệ thống suy luận, bản đang được huấn luyện chạy trên hệ thống khác, và xác suất của hai bên có thể lệch nhau. Tỉ số $r_t$ đo độ lệch này. Bạn đã gặp nó dưới tên $k$ ở [bài 5](lesson:icepop), và khoảng từ 0,5 tới 2 bên dưới giữ vai của dải $[\alpha,\beta]$ ở bài ấy:
 
 [[32 formula]]
 % công thức (giữ nguyên): a_t=\log q_d(y_t\mid s_t)-\log p_{\rm train}(y_t\mid s_t),\qquad r_t={p_{\rm train}(y_t\mid s_t)\over p_{\rm inf}(y_t\mid s_t)}.
@@ -122,21 +124,31 @@ Còn một rắc rối nữa. Bản student sinh ra câu trả lời chạy trê
 .cap Mỗi token được nhân với $r_t$ nếu $r_t$ nằm trong khoảng từ 0,5 tới 2, ngoài khoảng đó thì nhân với 0. Sau đó lấy trung bình trên các token hợp lệ của câu.
 [[/]]
 
-$V(y)$ là tập các vị trí hợp lệ trong câu trả lời; nếu tập này rỗng thì không có gì để lấy trung bình. Ký hiệu $\operatorname{sg}$ nghĩa là chặn gradient: $a_t$ và $r_t$ được coi như những con số cho sẵn, còn gradient chỉ chảy qua $\log p_{\rm train}$. Chỗ dễ nhầm nhất là khoảng $[0{,}5;\,2]$. Một token có $r_t=2{,}5$ bị **bỏ hẳn**, tức nhân với 0. Nó không được giữ lại với hệ số 2 như khi cắt ngưỡng. Hai cách làm này cho hai gradient khác nhau, và mã ở cuối bài tính cho bạn thấy khác bao nhiêu.
+$V(y)$ là tập các vị trí hợp lệ trong câu trả lời; nếu tập này rỗng thì không có gì để lấy trung bình. Ký hiệu $\operatorname{sg}$ nghĩa là chặn gradient: $a_t$ và $r_t$ được coi như những con số cho sẵn, còn gradient chỉ chảy qua $\log p_{\rm train}$.
 
-Vậy loss này có phải là KL không? Có một trường hợp rất gọn: nếu hai bản student trùng nhau, không token nào bị lọc và mọi xác suất đều dương, thì trung bình của $a_t$ tại một đoạn cố định đúng bằng $-\mathrm{KL}(p\,\|\,q_d)$. Ra khỏi trường hợp đó, mọi thứ lỏng dần. Khi hai bản student lệch nhau hoặc có token bị lọc, trung bình bạn vẽ lên đồ thị không còn là KL nữa. Một token có $a_t>0$ chỉ cho biết teacher thích nó hơn, chưa cho biết đáp án đúng. Và loss giảm chưa có nghĩa KL của cả câu đang giảm, vì tỉ số ở từng token không sửa được việc các đoạn đứng trước đã được sinh từ một phân phối khác. [TM1](lesson:tm-policy-laws) giải thích điểm cuối này, còn [TM2](lesson:tm-selection-bias) bàn về độ lệch và mẫu số sau khi lọc token.
+Chỗ dễ nhầm nhất là khoảng $[0{,}5;\,2]$. Một token có $r_t=2{,}5$ bị **bỏ hẳn**, tức nhân với 0. Nó không được giữ lại với hệ số 2 như khi cắt ngưỡng. Hai cách làm này cho hai gradient khác nhau, và mã ở cuối bài tính cho bạn thấy khác bao nhiêu.
+
+Vậy loss này có phải là KL không? Có một trường hợp rất gọn: nếu hai bản student trùng nhau, không token nào bị lọc và mọi xác suất đều dương, thì mỗi token $v$ được rút với xác suất $p(v)$ và mang về $\log q_d(v)-\log p(v)$. Trung bình của $a_t$ tại một đoạn cố định vì thế là $\sum_v p(v)\log\frac{q_d(v)}{p(v)}$, đúng bằng $-\mathrm{KL}(p\,\|\,q_d)$.
+
+:::slow Thử với một vị trí chỉ có hai token
+Student cho mỗi token xác suất $1/2$, teacher cho $1/4$ và $3/4$. Rút trúng token đầu, $a=\ln\frac{1/4}{1/2}\approx-0{,}69$. Rút trúng token sau, $a=\ln\frac{3/4}{1/2}\approx0{,}41$. Mỗi token được rút một nửa số lần, nên trung bình khoảng $-0{,}14$. Tính thẳng KL của student so với teacher, bạn được $0{,}14$, chỉ khác dấu. Giờ giả sử bộ lọc luôn bỏ token đầu: những gì còn lại có trung bình $0{,}41$, và con số ấy không còn là trừ KL nữa.
+:::
+
+Ra khỏi trường hợp đó, mọi thứ lỏng dần. Khi hai bản student lệch nhau hoặc có token bị lọc, trung bình bạn vẽ lên đồ thị không còn là KL nữa. Một token có $a_t>0$ chỉ cho biết teacher thích nó hơn, chưa cho biết đáp án đúng. Và loss giảm chưa có nghĩa KL của cả câu đang giảm, vì tỉ số ở từng token không sửa được việc các đoạn đứng trước đã được sinh từ một phân phối khác. [TM1](lesson:tm-policy-laws) giải thích điểm cuối này, còn [TM2](lesson:tm-selection-bias) bàn về độ lệch và mẫu số sau khi lọc token.
 
 ## 8.9 | Các con số cấu hình, và cách đọc chúng
 
-§4.4 dùng mặc định 128 prompt, mỗi prompt $G=4$ câu trả lời, tức 512 câu mỗi lần cập nhật. Sau đó họ thử 512 prompt với $G=1$. Số câu vẫn là 512, kết quả cuối tương tự, và quá trình tối ưu ổn định hơn một chút theo báo cáo. Cùng số câu nhưng cách sau gặp nhiều đề hơn. Và $G=1$ ở đây không gây ra vấn đề gì: teacher cho nhận xét ở từng token, nên không cần so các câu trong nhóm như khi dùng phần thưởng chuẩn hóa theo nhóm, nơi một câu đứng một mình sẽ có advantage bằng 0.
+§4.4 dùng mặc định 128 prompt, mỗi prompt $G=4$ câu trả lời, tức 512 câu mỗi lần cập nhật. Sau đó họ thử 512 prompt với $G=1$. Số câu vẫn là 512, kết quả cuối tương tự, và quá trình tối ưu ổn định hơn một chút theo báo cáo. Cùng số câu nhưng cách sau gặp nhiều đề hơn. Và $G=1$ ở đây không gây ra vấn đề gì: teacher cho nhận xét ở từng token, nên không cần so các câu trong nhóm. Với phần thưởng chuẩn hóa theo nhóm như GRPO ở [bài 2](lesson:grpo) thì khác, vì một câu đứng một mình luôn bằng trung bình của chính nó và có advantage bằng 0.
 
-Learning rate là $2\times10^{-6}$, khởi động từ $2\times10^{-7}$ và tăng dần trong 30 bước. Đặt cạnh việc cả lần chạy chỉ có vài chục bước, bạn sẽ thấy giai đoạn khởi động chiếm phần lớn thời gian. Vì thế khi so hai đường cong, hãy ghi cả lịch learning rate, số bước thành công và số bước bị bỏ qua, số lần dùng lại dữ liệu, và tỉ lệ token bị lọc bởi khoảng $[0{,}5;\,2]$. Đây là những con số tác giả đã dùng cho mô hình của họ, đừng coi là giá trị tốt nhất cho mô hình của bạn. [GR1](lesson:gr-group-design) và [OP3](lesson:opt-training-step) giúp bạn kiểm tra xem mỗi con số đang đếm theo đơn vị nào.
+Learning rate là $2\times10^{-6}$, khởi động từ $2\times10^{-7}$ và tăng dần trong 30 bước. Đặt cạnh việc cả lần chạy chỉ có vài chục bước, bạn sẽ thấy giai đoạn khởi động chiếm phần lớn số bước. Vì thế khi so hai đường cong, hãy ghi cả lịch learning rate, số bước thành công và số bước bị bỏ qua, số lần dùng lại dữ liệu, và tỉ lệ token bị lọc bởi khoảng $[0{,}5;\,2]$. Đây là những con số tác giả đã dùng cho mô hình của họ, đừng coi là giá trị tốt nhất cho mô hình của bạn. [GR1](lesson:gr-group-design) và [OP3](lesson:opt-training-step) giúp bạn kiểm tra xem mỗi con số đang đếm theo đơn vị nào.
 
 ## 8.10 | Tập đọc Table 3 mà không tự lừa mình
 
 Ban đầu mô hình đạt 71,5 ở Hard và 40,6 ở Creative. Sau 52 bước MOPD, nó đạt 85,5 và 71,0, tức tăng 14,0 và 30,4 điểm. Riêng cột Creative thì đó là một bước nhảy rất lớn. Giờ so với RLHF. Ở bước 100, RLHF đạt 81,7 và 68,6, thấp hơn MOPD ở cả hai cột. Nhưng ở bước 160, nó đạt 80,7 và 71,2. So với checkpoint này, MOPD hơn $4{,}8$ điểm ở Hard và kém $0{,}2$ điểm ở Creative.
 
-Vậy câu "MOPD vượt RLHF ở cả hai chỉ số" đúng hay sai? Đúng nếu so với bước 100, sai nếu so với bước 160. Lỗi hay gặp là lấy cột Hard từ checkpoint này, cột Creative từ checkpoint kia, rồi ghép thành một đối thủ không có thật. Còn mức $-0{,}2$, bạn đừng tự làm tròn thành "hòa", cũng đừng gọi là "thua đáng kể", vì bảng không cho kết quả từng câu hay mức dao động giữa các lần chạy. Cuối cùng, đường cong AIME25 ở Figure 3 thuộc một thiết lập chỉ có toán, đo bằng trung bình 64 lần giải. Nó là một thí nghiệm khác với Table 3, nên đừng gộp hai nơi thành một câu chuyện.
+Vậy câu "MOPD vượt RLHF ở cả hai chỉ số" đúng hay sai? Đúng nếu so với bước 100, sai nếu so với bước 160. Lỗi hay gặp là lấy cột Hard từ checkpoint này, cột Creative từ checkpoint kia, rồi ghép thành một đối thủ không có thật, giống "đội tuyển" teacher ở [CS2](lesson:cs-benchmark-evidence).
+
+Còn mức $-0{,}2$, bạn đừng tự làm tròn thành "hòa", cũng đừng gọi là "thua đáng kể", vì bảng không cho kết quả từng câu hay mức dao động giữa các lần chạy. Cuối cùng, đường cong AIME25 ở Figure 3 thuộc một thiết lập chỉ có toán, đo bằng trung bình 64 lần giải. Nó là một thí nghiệm khác với Table 3, nên đừng gộp hai nơi thành một câu chuyện.
 
 ## 8.11 | Tự thiết kế một phép thử phục hồi
 

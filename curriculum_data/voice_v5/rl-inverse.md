@@ -19,8 +19,8 @@ Có người cứ đi làm vòng qua công viên dù đường ấy dài hơn. K
 - Khớp MaxEnt IRL trên bốn con đường và đọc được ý nghĩa của từng trọng số.
 - So sánh behavior cloning, DAgger, GAIL và reward model: mỗi cách cần gì, cho gì.
 - Biết khi nào không nên tin phần thưởng đã học.
-.pre R1 tới R4. O2 về behavior cloning và HF2 về reward model là hai bài nối tiếp.
-.next R26 về lý thuyết khám phá; W5 về embodied AI.
+.pre R1 về policy và phần thưởng; R13 về những cách sửa phần thưởng mà không đổi hành vi; IT6 về entropy cực đại.
+.next O2 học thẳng hành vi thay vì phần thưởng; HF2 học phần thưởng từ so sánh thay vì từ việc làm mẫu; R26 về lý thuyết khám phá.
 [[/]]
 
 ## R25.1 | Nhìn người khác làm, đoán họ muốn gì
@@ -38,22 +38,28 @@ Sao không chép thẳng hành vi cho nhanh? Thử nghĩ tới hôm con đườn
 
 ## R25.2 | Bài toán có vô số đáp án
 
-Nghe hợp lý, nhưng có một rắc rối ngay từ đầu. Giả sử phần thưởng bằng 0 ở mọi nơi. Khi đó hành vi nào cũng tối ưu như nhau, nên phần thưởng rỗng tuếch này giải thích được *mọi* hành vi. Một ví dụ khác: cộng 7 điểm vào mọi con đường thì không lựa chọn nào thay đổi. Vậy nhìn hành vi không đủ để xác định phần thưởng. Ta phải thêm một nguyên tắc để chọn trong vô số đáp án.
+Nghe hợp lý, nhưng có một rắc rối ngay từ đầu. Giả sử phần thưởng bằng 0 ở mọi nơi. Khi đó hành vi nào cũng tối ưu như nhau, nên phần thưởng rỗng tuếch này giải thích được *mọi* hành vi. Một ví dụ khác: cộng 7 điểm vào mọi con đường thì không lựa chọn nào thay đổi. R13 đã cho ví dụ thứ ba, khi thưởng thêm theo potential mà policy tốt nhất vẫn y nguyên; lúc ấy đó là tin vui, còn bây giờ nó là rắc rối. Vậy nhìn hành vi không đủ để xác định phần thưởng. Ta phải thêm một nguyên tắc để chọn trong vô số đáp án.
 
-[MaxEnt IRL](https://cdn.aaai.org/AAAI/2008/AAAI08-227.pdf) mô tả mỗi đường đi $\tau$ bằng một vài đặc trưng $f(\tau)$, ví dụ số phút và có qua công viên không. Nguyên tắc của nó là: trong mọi cách phân bổ xác suất có đặc trưng trung bình khớp với người thật, hãy lấy cách **ít giả định thêm nhất**, tức là có entropy lớn nhất. Giải bài toán ấy, ta được một softmax trên điểm của từng đường:
+[MaxEnt IRL](https://cdn.aaai.org/AAAI/2008/AAAI08-227.pdf) mô tả mỗi đường đi $\tau$ bằng một vài đặc trưng $f(\tau)$, ví dụ số phút và có qua công viên không. Nguyên tắc của nó là: trong mọi cách phân bổ xác suất có đặc trưng trung bình khớp với người thật, hãy lấy cách **ít giả định thêm nhất**, tức là có entropy lớn nhất. Đó là nguyên lý entropy cực đại ở IT6, nơi ta đoán một con xúc xắc khi chỉ biết trung bình của nó. Lời giải ở đây cũng cùng dạng, một softmax trên điểm $\theta^\top f(\tau)$ của từng đường:
 
 [[9 formula]]
 % công thức (giữ nguyên): P_\theta(\tau)=\frac{\exp(\theta^\top f(\tau))}{\sum_{\tau'}\exp(\theta^\top f(\tau'))},\qquad \nabla_\theta\log P(\text{mẫu})=\bar f_{\text{người}}-\mathbb E_{P_\theta}[f]
 .cap $\theta$ cho biết mỗi đặc trưng đáng giá bao nhiêu điểm. Gradient là trung bình đặc trưng của người trừ trung bình của mô hình.
 [[/]]
 
-Gradient ở đây đọc được thành lời. Người đi qua công viên nhiều hơn mô hình thì tăng điểm cho công viên. Mô hình đi đường dài nhiều hơn người thì trừ điểm cho mỗi phút. Khi hai trung bình bằng nhau, việc học dừng lại.
+Hai số hạng của gradient đến từ hai phần của $\log P$. Tử số cho $\theta^\top f(\tau)$, đạo hàm theo $\theta$ là $f$ của đường mà người đã đi. Mẫu số cho $-\log\sum\exp$, đạo hàm là trừ đi trung bình của $f$ theo chính mô hình. Đây là "nhãn trừ dự đoán" quen thuộc của cross-entropy ở IT3, chỉ đổi token thành con đường.
+
+Nhờ vậy gradient đọc được thành lời. Người đi qua công viên nhiều hơn mô hình thì tăng điểm cho công viên. Mô hình đi đường dài nhiều hơn người thì trừ điểm cho mỗi phút. Khi hai trung bình bằng nhau, việc học dừng lại.
+
+:::far Cùng một công thức, đi hai chiều
+[HF3](lesson:hf-objective) cho trước phần thưởng $r$ và tìm policy tốt nhất khi phải ở gần mô hình tham chiếu $q$. Nghiệm là $\pi^*(y)$ tỉ lệ với $q(y)\,e^{r(y)/\beta}$. Cho $q$ đều và $\beta=1$, bạn được đúng softmax vừa rồi, với $r=\theta^\top f$. RLHF đi từ phần thưởng tới xác suất, MaxEnt IRL đứng ở xác suất và hỏi ngược lại phần thưởng. Vì thế một chỗ mơ hồ ở chiều này, như hằng số cộng thêm, lại vô hại ở chiều kia.
+:::
 
 ## R25.3 | Tính với bốn con đường
 
 Ta đưa số vào. Mỗi đường có hai đặc trưng, số phút và có qua công viên không: đường lớn $(10,\,0)$, công viên $(12,\,1)$, vòng xa $(20,\,1)$, kẹt xe $(18,\,0)$. Người này đi đường lớn 30% số ngày, công viên 60%, vòng xa 10%. Trung bình là $0{,}3\times10+0{,}6\times12+0{,}1\times20=12{,}2$ phút, và 70% số ngày có qua công viên.
 
-Khớp xong, ta được $\theta=-0{,}275$ cho mỗi phút và $+1{,}397$ cho công viên. Bản thân hai con số khó cảm nhận, nhưng chia chúng cho nhau thì ra $1{,}397/0{,}275\approx5{,}1$: một lần qua công viên đáng giá khoảng 5,1 phút. Đây là lời đoán có thể kiểm chứng. Nếu có thêm một đường qua công viên mà dài hơn đường lớn 4 phút, mô hình dự đoán người này vẫn thích nó hơn đường lớn.
+Khớp xong, ta được $\theta=-0{,}275$ cho mỗi phút và $+1{,}397$ cho công viên. Bản thân hai con số khó cảm nhận, nhưng chia chúng cho nhau thì ra $1{,}397/0{,}275\approx5{,}1$: một lần qua công viên đáng giá khoảng 5,1 phút. Đây là lời đoán có thể kiểm chứng. Nếu có thêm một đường qua công viên mà dài hơn đường lớn 4 phút, mô hình dự đoán người này vẫn thích nó hơn đường lớn, vì 4 còn nhỏ hơn $5{,}1$.
 
 Phân phối mà mô hình khớp được là 27% đường lớn, 63% công viên, 7% vòng xa và 3% kẹt xe. Khoan, người thật chưa bao giờ đi đường kẹt xe, 3% ấy ở đâu ra? MaxEnt chỉ hứa khớp **trung bình đặc trưng**, không hứa khớp từng con đường. Nếu 3% đó quan trọng với bạn, tức là bộ đặc trưng còn thiếu điều gì đó.
 
@@ -66,7 +72,7 @@ Với bốn con đường, tính trung bình của mô hình là chuyện một 
 .cap Bộ phân biệt tốt nhất trả về phần đóng góp của người trong tổng tần suất hai bên ở cặp $(s,a)$.
 [[/]]
 
-Cho agent ban đầu chọn đều bốn đường, mỗi đường $0{,}25$. Với đường công viên, $D^*=0{,}6/(0{,}6+0{,}25)=0{,}706$. Ba đường còn lại: đường lớn $0{,}545$, vòng xa $0{,}286$, kẹt xe $0$. Công viên được thưởng nhiều nhất vì người đi nó nhiều hơn agent. Khi agent khớp hoàn toàn, $D^*=0{,}5$ ở mọi nơi và không còn tín hiệu để học thêm.
+Cho agent ban đầu chọn đều bốn đường, mỗi đường $0{,}25$. Với đường công viên, $D^*=0{,}6/(0{,}6+0{,}25)=0{,}706$. Ba đường còn lại: đường lớn $0{,}545$, vòng xa $0{,}286$, kẹt xe $0$. Công viên được thưởng nhiều nhất vì người đi nó nhiều hơn agent. Khi agent khớp hoàn toàn, $D^*=0{,}5$ ở mọi nơi và không còn tín hiệu để học thêm. Như vậy phần thưởng của GAIL thay đổi theo agent. Với $\theta$ ở trên, bạn còn thử mang được sang một thành phố khác; còn $D$ chỉ nói "lúc này agent khác người ở đâu".
 
 So với việc chép hành vi, GAIL có một lợi thế: nó chấm những trạng thái mà agent **tự đi tới**. Lỡ lạc sang chỗ lạ, agent bị trừ điểm ở đó và học cách quay về, điều mà behavior cloning không dạy. Cái giá là phải tương tác với môi trường, và huấn luyện hai mạng đối đầu nhau vốn khó ổn định.
 
@@ -74,15 +80,15 @@ So với việc chép hành vi, GAIL có một lợi thế: nó chấm những t
 
 Tới đây bạn đã biết khá nhiều cách học từ người hoặc từ mô hình giỏi hơn. Xếp chúng cạnh nhau, điểm khác nhau chính là *cần xin gì* từ người thầy.
 
-- **Behavior cloning** ([O2](lesson:orl-bc)): chép hành động ở những trạng thái người đã đi qua. Rẻ, nhưng lỗi nhỏ cộng dồn.
-- **DAgger** ([OD2](lesson:od-state-coverage)): agent đi, người ghi nhãn ngay tại chỗ agent tới. Phải hỏi được người.
-- **On-policy distillation** ([3](lesson:opd)): giống DAgger, nhưng người thầy là một mô hình và cho cả phân phối thay vì một hành động.
-- **IRL và GAIL**: chỉ cần mẫu hành vi, không cần hỏi thêm, nhưng cần môi trường để thử.
-- **Reward model trong RLHF** ([HF2](lesson:hf-reward)): cũng học phần thưởng từ người, nhưng từ việc **so sánh** hai câu trả lời thay vì từ việc làm mẫu. Bradley–Terry và MaxEnt IRL đều dùng hàm mũ của điểm số.
+- Behavior cloning ([O2](lesson:orl-bc)): chép hành động ở những trạng thái người đã đi qua. Rẻ, nhưng lỗi nhỏ cộng dồn.
+- DAgger ([OD2](lesson:od-state-coverage)): agent đi, người ghi nhãn ngay tại chỗ agent tới. Phải hỏi được người.
+- On-policy distillation ([bài 3](lesson:opd)): giống DAgger, nhưng người thầy là một mô hình và cho cả phân phối thay vì một hành động.
+- IRL và GAIL: chỉ cần mẫu hành vi, không cần hỏi thêm, nhưng cần môi trường để thử.
+- Reward model trong RLHF ([HF2](lesson:hf-reward)): cũng học phần thưởng từ người, nhưng từ việc **so sánh** hai câu trả lời thay vì từ việc làm mẫu. Bradley–Terry và MaxEnt IRL đều dùng hàm mũ của điểm số.
 
 ## R25.6 | Những điều IRL không cho bạn
 
-Quay lại người đi làm. Nếu họ đi qua công viên chỉ vì không biết có đường lớn thì sao? IRL vẫn kết luận họ thích công viên. Nó gán mọi thói quen, mệt mỏi và thiếu thông tin cho "sở thích", vì nó giả định người ta chọn gần đúng theo điều mình muốn.
+Quay lại người đi làm. Giả sử họ đi qua công viên chỉ vì không biết có đường lớn. IRL vẫn kết luận họ thích công viên. Nó gán mọi thói quen, mệt mỏi và thiếu thông tin cho "sở thích", vì nó giả định người ta chọn gần đúng theo điều mình muốn.
 
 Cái bẫy thứ hai nguy hiểm hơn khi bạn đem phần thưởng ấy đi dùng. Nó chỉ đáng tin quanh vùng có mẫu. Giao cho một agent mạnh tối ưu, agent sẽ tìm tới những nơi chưa ai từng đi, và ở đó phần thưởng chỉ là phép ngoại suy. Bạn sẽ gặp lại đúng cái bẫy này với reward model ở [RM4](lesson:rm-overoptimization). Vì vậy, trước khi dùng một phần thưởng đã học để huấn luyện, hãy thử thay đổi môi trường rồi xem hành vi nó dự đoán có còn hợp lý không.
 

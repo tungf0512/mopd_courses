@@ -24,11 +24,11 @@ Một thầy giỏi toán, một thầy giỏi code, một thầy giỏi trò ch
 - Giải thích vì sao các teacher bổ sung cho nhau chưa có nghĩa là student sẽ học được hết.
 - Phân biệt bốn kiểu "teacher là chính mình": bản đóng băng, bản vòng trước, trung bình trượt, và bản đang học.
 - Tách hai câu hỏi: giỏi từng việc, và làm được nhiều việc trong cùng một bài.
-.pre Chương 3–5; KD1–KD5, OD1–OD3 và TM1, TM2, đọc theo phần bạn cần.
-.next MI1–MI3 đi sâu vào việc gộp năng lực, Chương 7–10 là các hệ thống thật, MR3–MR14 là các hướng nghiên cứu.
+.pre Bài 3 về OPD với một teacher; KD3 về các cách trộn teacher; bài 4 về hai chiều KL; TM1 khi dữ liệu do phiên bản khác sinh ra.
+.next MI1–MI3 đi sâu vào việc gộp năng lực, bài 7–10 là các hệ thống thật, MR3–MR14 là các hướng nghiên cứu.
 [[/]]
 
-Ở các chương trước, student viết câu trả lời rồi một teacher chấm từng token. MOPD, viết tắt của multi-teacher on-policy distillation, giữ nguyên vòng ấy và thay một teacher bằng cả một nhóm. Mỗi prompt thường được gửi tới teacher hợp với lĩnh vực của nó. Nếu các teacher cùng xuất phát từ một mô hình và dùng chung tokenizer, việc đối chiếu token trở nên dễ hơn nhiều. Chi phí thì vẫn còn: phải chạy nhiều teacher, phải truyền logit, và mọi lĩnh vực vẫn cùng kéo trên một bộ tham số.
+Ở bài 3, student viết câu trả lời rồi một teacher chấm từng token. MOPD, viết tắt của multi-teacher on-policy distillation, giữ nguyên vòng ấy và thay một teacher bằng cả một nhóm. Mỗi prompt thường được gửi tới teacher hợp với lĩnh vực của nó. Nếu các teacher cùng xuất phát từ một mô hình và dùng chung tokenizer, việc đối chiếu token trở nên dễ hơn nhiều. Chi phí thì vẫn còn: phải chạy nhiều teacher, phải truyền logit, và mọi lĩnh vực vẫn cùng kéo trên một bộ tham số.
 
 :::analogy Nhiều gia sư, một học sinh
 Mỗi gia sư giỏi một môn, và học sinh được học xen kẽ các môn trong tuần để đỡ quên. Nhưng thời gian học có hạn, trí nhớ có hạn, và hai gia sư đôi khi dạy hai cách trái nhau. Học xen kẽ giúp giảm quên, chứ không hứa là mọi thứ đều vào đầu. MR3–MR9 và KD3–KD5 nói về từng giới hạn này.
@@ -36,7 +36,7 @@ Mỗi gia sư giỏi một môn, và học sinh được học xen kẽ các mô
 
 ## 6.1 | Dùng MOPD để làm gì trong cả quá trình huấn luyện?
 
-Cùng một kỹ thuật có thể phục vụ hai mục đích khác nhau, tùy nó đứng ở đâu. Đặt ở cuối, nó gộp các bản chuyên môn thành một mô hình. Đặt ở giữa, nó giúp mô hình lấy lại những gì đã phai trước khi học chuyên sâu tiếp. Vị trí cho biết ý định của người thiết kế. Có đạt được hay không thì phải nhìn vào điểm từng lĩnh vực.
+Cùng một kỹ thuật có thể phục vụ hai mục đích khác nhau, tùy nó đứng ở đâu. Đặt ở cuối, nó gộp các bản chuyên môn thành một mô hình. Đặt ở giữa, nó giúp mô hình lấy lại những gì đã phai trước khi học chuyên sâu tiếp. Vị trí cho biết ý định; có đạt được hay không thì phải nhìn vào điểm từng lĩnh vực.
 
 [[6 cards2]]
 .cards
@@ -62,7 +62,7 @@ Bài tổng hợp của Yumo Xu đặt năm hệ thống cạnh nhau theo điể
 % id=modeltable
 [[/]]
 
-Bảng khá nhiều cột. Nếu chỉ nhớ ba câu hỏi để mang sang các chương sau thì nhớ ba câu này:
+Bảng khá nhiều cột. Bạn chỉ cần mang ba câu hỏi sang các bài sau:
 
 1. **Nhóm teacher được lập ra sao?** MiMo trộn các *loại* teacher, GLM-5 nối các *giai đoạn* huấn luyện, Nemotron trộn các *năng lực*, DeepSeek tăng *số lượng*, còn Kimi xếp thành lưới *lĩnh vực và mức nỗ lực*.
 2. **MOPD đứng ở đâu?** Bốn hệ thống đặt ở cuối, riêng Nemotron đặt ở giữa.
@@ -101,19 +101,19 @@ MOPD tránh bập bênh bằng cách giữ lại từng bản chuyên môn làm 
 
 Nghe "nhiều thầy", ta dễ tưởng tượng cả hội đồng cùng chấm từng token. Ba hệ thống dưới đây không làm vậy:
 
-- **MiMo-V2-Flash:** mỗi prompt có nhãn lĩnh vực, và nhãn đó **chọn đúng một teacher**. Mọi token của câu trả lời được chấm bởi teacher ấy. Các thầy chỉ gặp nhau một cách gián tiếp, trong cùng một batch có prompt của nhiều lĩnh vực.
+- **MiMo-V2-Flash:** mỗi prompt có nhãn lĩnh vực, và nhãn đó **chọn đúng một teacher** để chấm mọi token của câu trả lời. Các thầy chỉ gặp nhau một cách gián tiếp, trong cùng một batch có prompt của nhiều lĩnh vực.
 - **GLM-5:** prompt lấy từ chính tập RL đã dùng để huấn luyện từng teacher. Việc chọn thầy vì thế diễn ra ngầm: mỗi prompt đi cùng giai đoạn đã từng huấn luyện trên nó.
 - **Kimi K3:** chín teacher xếp thành lưới gồm ba lĩnh vực và ba mức nỗ lực suy luận. Mỗi truy vấn được rút ngẫu nhiên một lĩnh vực và một mức nỗ lực.
 
 ## 6.5 | Khi thầy là chính mình
 
-Trong danh sách teacher đôi khi có một cái tên lạ: "Self". Student học từ chính nó để làm gì? Thường là để giữ lại những gì đã biết. Nhưng có bốn kiểu "chính mình", và chúng hoạt động khác hẳn nhau: bản đóng băng lúc đầu, bản của vòng trước, bản trung bình trượt (EMA), và chính student đang học.
+Trong danh sách teacher đôi khi có một cái tên lạ: "Self". Student học từ chính nó, thường là để giữ lại những gì đã biết. Nhưng có bốn kiểu "chính mình", và chúng hoạt động khác hẳn nhau: bản đóng băng lúc đầu, bản của vòng trước, bản trung bình trượt (EMA), và chính student đang học.
 
-Kiểu cuối cùng cho tín hiệu bằng $0$: cùng trọng số, cùng đầu vào thì hai bên đồng ý hoàn toàn, chẳng còn gì để dạy. EMA thì đi theo student một cách chậm rãi, nên lâu dần nó cũng quên điểm xuất phát. Chỉ bản đóng băng mới giữ nguyên lời dạy ban đầu, và cũng chỉ giữ ở những lĩnh vực mà bạn thật sự đưa prompt vào. Khi đọc một báo cáo có teacher Self, hãy tìm xem nó là kiểu nào và cập nhật lúc nào. Mục 6.14 làm một ví dụ bằng số.
+Kiểu cuối cùng cho tín hiệu bằng $0$: cùng trọng số, cùng đầu vào thì chẳng còn gì để dạy. EMA thì đi theo student một cách chậm rãi, nên lâu dần nó cũng quên điểm xuất phát. Chỉ bản đóng băng mới giữ nguyên lời dạy ban đầu, và cũng chỉ giữ ở những lĩnh vực mà bạn thật sự đưa prompt vào. Khi đọc một báo cáo có teacher Self, hãy tìm xem nó là kiểu nào và cập nhật lúc nào. Mục 6.14 làm một ví dụ bằng số.
 
 ## 6.6 | Trò có thể vượt thầy không?
 
-Chỉ bắt chước thì student giỏi lắm cũng bằng thầy, ít nhất theo thước đo mà loss dùng. Muốn đi xa hơn, ta cần một tín hiệu khác, chẳng hạn reward từ một bộ kiểm tra đáp án. Thử cộng hai tín hiệu lại và xem trên lý thuyết ta sẽ tới đâu.
+Chỉ bắt chước thì student giỏi lắm cũng bằng thầy, ít nhất theo thước đo mà loss dùng. Muốn đi xa hơn, ta cần một tín hiệu khác, chẳng hạn reward từ một bộ kiểm tra đáp án. Cộng hai tín hiệu lại, ta gặp đúng bài toán reward trừ KL ở KL2.5 và HF3, chỉ khác là mốc tham chiếu bây giờ là teacher.
 
 [[25 mathdeep]]
 % công thức (giữ nguyên): \max_{\pi}\left\{\alpha\,\mathbb E_{y\sim\pi}[R(y)]-D_{\mathrm{KL}}(\pi\Vert\pi_T)\right\}\quad\Longrightarrow\quad\pi^*(y)\propto\pi_T(y)e^{\alpha R(y)}
@@ -124,7 +124,7 @@ Chỉ bắt chước thì student giỏi lắm cũng bằng thầy, ít nhất t
 - \pi_T(y)e^{\alpha R(y)} :: Lấy phân phối của teacher, nhân mỗi câu với một hệ số tăng theo reward, rồi chuẩn hóa lại.
 .whole Nếu teacher và reward cố định, tổng chuẩn hóa hữu hạn, và ta được chọn mọi phân phối có thể, thì nghiệm có dạng gọn như trên: giữ gu của thầy, tăng xác suất cho những câu được điểm cao. Một trainer thật với clip và chuẩn hóa riêng chỉ khớp với bài toán này khi cả hai phần dùng đúng gradient của cùng một mục tiêu. Riêng OPD trên cả câu còn cần phần tín hiệu của các bước sau.
 .intuition Với $\alpha=0$, nghiệm là chính teacher. Tăng $\alpha$, student nghiêng dần về câu có reward cao, tốt hay xấu còn tùy reward có đúng không. Không có gì bảo đảm student giữ mọi điểm mạnh của thầy đồng thời sửa hết lỗi của thầy.
-.origin Cùng dạng nghiệm với HF3, chỉ thay mô hình tham chiếu bằng teacher. MiMo-V2-Flash §4.4 Eq.9 cộng advantage của OPD với advantage của mô hình chấm kết quả (ORM). Khi có clip, chia theo token hoặc chuẩn hóa reward, kết quả không nhất thiết trùng với nghiệm lý tưởng này.
+.origin Hệ số $\alpha$ ở đây đứng trước reward, nên nó là nghịch đảo của $\beta$ trong HF3. MiMo-V2-Flash §4.4 Eq.9 cộng advantage của OPD với advantage của mô hình chấm kết quả (ORM). Khi có clip, chia theo token hoặc chuẩn hóa reward, kết quả không nhất thiết trùng với nghiệm lý tưởng này.
 [[/]]
 
 [[26 code]]
@@ -133,7 +133,7 @@ Chỉ bắt chước thì student giỏi lắm cũng bằng thầy, ít nhất t
 .explain Lý thuyết cho $0{,}600$, $0{,}803$ và $0{,}917$. Student huấn luyện bằng score gradient cũng dừng ở đúng ba số ấy sau 3000 bước. Baseline trong mã là reward trung bình tính chính xác từ student hiện tại. Nếu thay bằng trung bình của chính batch đang dùng, phần gradient của reward sẽ nhỏ đi theo hệ số $1-1/n$. Bài toán bốn lựa chọn này giúp bạn thấy cơ chế, còn hiệu quả trên một LLM thật là chuyện phải đo.
 [[/]]
 
-Trong thực tế thì sao? [Bảng 7 của báo cáo MiMo-V2-Flash](https://arxiv.org/html/2601.02780v2) so student sau MOPD với teacher tốt nhất ở từng benchmark. Student cao hơn ở 8 trên 12 benchmark và thấp hơn ở 4. Chênh lệch lớn nhất là $+4{,}1$ điểm ở Arena-Hard Hard Prompt và $-6{,}3$ điểm ở BrowseComp. Đây là số liệu các tác giả báo cáo cho thiết lập của họ, khóa học chưa chạy lại. Trò có thể vượt thầy ở nơi này và thua thầy ở nơi khác, nên đừng đọc bảng bằng một con số trung bình.
+[Bảng 7 của báo cáo MiMo-V2-Flash](https://arxiv.org/html/2601.02780v2) so student sau MOPD với teacher tốt nhất ở từng benchmark. Student cao hơn ở 8 trên 12 benchmark và thấp hơn ở 4. Chênh lệch lớn nhất là $+4{,}1$ điểm ở Arena-Hard Hard Prompt và $-6{,}3$ điểm ở BrowseComp. Đây là số liệu các tác giả báo cáo cho thiết lập của họ, khóa học chưa chạy lại. Trò có thể vượt thầy ở nơi này và thua thầy ở nơi khác, nên đừng đọc bảng bằng một con số trung bình.
 
 [[28 anim]]
 % scene=route id=anim-mopd-2
@@ -215,7 +215,7 @@ Muốn hiểu kỹ toán của việc trộn teacher, bạn đọc [KD3](lesson:
 
 ## 6.11 | Thầy kéo một hướng, reward kéo hướng khác
 
-Phần còn lại của chương đi lại từng ý ở trên bằng số và bằng những câu hỏi thực hành. Bắt đầu với công thức ở mục 6.6. Tại một tiền tố có hai lựa chọn, student cho $p(A)=1/4$, teacher cho $q(A)=3/4$. Tín hiệu bắt chước muốn tăng logit của A một lượng $\frac38\ln3\approx0{,}411980$. Nhưng nhiệm vụ lại thưởng cho B: $R(A)=0$, $R(B)=1$. Gradient của reward theo logit A là $-p(1-p)=-0{,}1875$, muốn giảm A.
+Mục 6.6 cộng lời thầy với reward như thể hai bên luôn hợp tác. Ta thử một trường hợp chúng cãi nhau. Tại một tiền tố có hai lựa chọn, student cho $p(A)=1/4$, teacher cho $q(A)=3/4$. Điểm của thầy là $\log(q/p)$: bằng $\ln3$ ở A, $-\ln3$ ở B. Gradient theo logit của A bằng $p(1-p)$ nhân hiệu hai điểm, tức $\frac3{16}\times2\ln3=\frac38\ln3\approx0{,}411980$, muốn tăng A. Nhưng nhiệm vụ lại thưởng cho B: $R(A)=0$, $R(B)=1$. Gradient của reward theo logit A là $-p(1-p)=-0{,}1875$, muốn giảm A.
 
 Cộng hai hướng với trọng số $\lambda$ cho phần bắt chước, ta được $-0{,}1875+\lambda\times0{,}411980$. Với $\lambda=0{,}5$, tổng là khoảng $+0{,}01849$: A vẫn tăng nhẹ, dù reward muốn điều ngược lại. Nếu reward ở đây là đúng thì thầy đang dạy sai, và lời dạy sai ấy thắng. Ở ví dụ khác, chính thầy lại giữ student khỏi chạy theo một reward lỗi. Điều nên làm là đo hai hướng này trên hệ thống thật trước khi gọi phần bắt chước là "neo giữ kỹ năng". Nếu bạn có clip, chuẩn hóa theo nhóm, hay cách chia khác nhau giữa hai phần loss, hãy tính lại bằng đúng công thức đang chạy.
 
@@ -227,7 +227,11 @@ Nhiều dự án bắt đầu bằng việc chọn loss. Nên bắt đầu sớm
 
 ## 6.13 | Trộn thầy ở đâu thì ra kết quả ấy
 
-"Kết hợp các thầy" có ít nhất bốn nghĩa. Chọn một thầy cho mỗi prompt thì mỗi câu chỉ nghe một người. Cộng các forward KL có trọng số tại một tiền tố thì đích chung là trung bình cộng của các teacher. Cộng các reverse KL thì đích chung là trung bình nhân đã chuẩn hóa, với điều kiện các teacher cùng gán xác suất dương cho những token cần xét. Còn nếu rút một thầy cho cả câu, thì khi câu dài dần, tiền tố đã viết hé lộ ta đang nghe thầy nào, và trọng số của các thầy đổi theo từng token. Lab ở đầu chương chỉ so hai cách trộn cộng và nhân tại một tiền tố. Nó không mô phỏng việc chọn thầy theo prompt, và không huấn luyện student.
+"Kết hợp các thầy" có ít nhất bốn nghĩa. Chọn một thầy cho mỗi prompt thì mỗi câu chỉ nghe một người. Cộng các forward KL có trọng số tại một tiền tố thì đích chung là trung bình cộng của các teacher. Cộng các reverse KL thì đích chung là trung bình nhân đã chuẩn hóa, với điều kiện các teacher cùng gán xác suất dương cho những token cần xét. Còn nếu rút một thầy cho cả câu, thì khi câu dài dần, tiền tố đã viết hé lộ ta đang nghe thầy nào, và trọng số của các thầy đổi theo từng token. Lab ở đầu bài chỉ so hai cách trộn cộng và nhân tại một tiền tố. Nó không mô phỏng việc chọn thầy theo prompt, và không huấn luyện student.
+
+:::slow Hai thầy, ba câu trả lời
+Thầy một chia đều cho X và Y. Thầy hai chia đều cho X và Z. Trung bình cộng cho X $1/2$, Y và Z mỗi bên $1/4$: ai được một thầy ủng hộ cũng có phần. Trung bình nhân cho Y và Z số $0$, vì mỗi câu bị một thầy cho $0$, và X nhận hết. Còn chọn một thầy theo prompt thì student trả lời hệt thầy một ở đề loại này, hệt thầy hai ở đề loại kia, không pha trộn gì.
+:::
 
 Một chi tiết dành cho người tự cài đặt. Khi quy tắc chọn thầy, hoặc phân phối các tiền tố, phụ thuộc vào $\theta$, thì có những số hạng từng là hằng số nay không còn là hằng số, và chúng góp vào gradient. Đừng bỏ chúng đi theo thói quen. [KD3](lesson:kd-mixtures) suy từng cách trộn, [OD1](lesson:od-sequence-gradients) so gradient tại một vị trí với gradient trên cả câu, trên một cây nhỏ tính được chính xác.
 
@@ -238,6 +242,10 @@ Các teacher sinh ra từ một checkpoint chung nên dễ so token và dễ dù
 Giờ quay lại bốn kiểu "chính mình" ở mục 6.5, với một đồng xu có logit $z$. Mốc ban đầu cho $q_0(A)=0{,}8$, tức $z_0=\ln4$. Giả sử student trôi đi và dừng ở $p(A)=0{,}2$, tức $z=-\ln4$. Mốc đóng băng vẫn nói $0{,}8$. Còn mốc EMA thì mỗi bước lấy trung bình với student, tỉ lệ $1/2$. Logit của nó thành $0$, rồi $-\ln2$, tức xác suất $1/2$, rồi $1/3$, và dần dần về $0{,}2$. Sau vài bước, EMA đã đồng ý với student rằng $0{,}2$ là đúng. Nó giữ nhịp thay đổi cho êm, chứ không giữ điểm xuất phát. (Đây là trung bình trên logit của đồng xu; với mạng nơ-ron, EMA lấy trung bình tham số, không phải trung bình xác suất.)
 
 Kiểu thứ tư, student đang học tự làm thầy cho mình, cho log-tỉ số bằng $0$ ở mọi token nên không dạy gì. Muốn giữ một hành vi cũ, bạn cần một mốc khác với hiện tại. Và phải hỏi mốc ấy ở đúng chỗ: nếu mọi prompt đều thuộc lĩnh vực mới, KL thấp ở đó chưa nói gì về kỹ năng cũ. [MR8](lesson:mr8) đo việc giữ kỹ năng, độ phủ của dữ liệu ôn lại, và chất lượng khi triển khai thật.
+
+:::far Mốc biết đi không phải lúc nào cũng xấu
+Bản đóng băng và bản vòng trước chính là mốc đứng yên và mốc biết đi ở [KL2](lesson:kl-trust-geometry): một bên giữ bạn gần điểm xuất phát, một bên chỉ hãm tốc độ. EMA nằm ở giữa. Còn trong [DQN](lesson:rl-dqn), target network cũng được trộn dần từ mạng đang học, và ở đó việc mốc đi theo lại là điều ta muốn, vì đích cần tốt dần lên. Chọn kiểu mốc nào tùy bạn cần nó nhớ quá khứ hay chỉ cần nó đỡ giật.
+:::
 
 ## 6.15 | Chọn thầy bổ sung, đừng chỉ chọn thầy giỏi
 

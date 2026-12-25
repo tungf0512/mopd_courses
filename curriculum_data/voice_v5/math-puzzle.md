@@ -18,7 +18,7 @@ Vì sao chỉ 23 người trong phòng đã đủ để hai người trùng ngà
 - Giải bài con bạc phá sản bằng first-step analysis và thấy một lệch nhỏ mỗi ván gây hậu quả lớn thế nào.
 - Nắm bốn kỹ thuật giải câu đố và biết khi nào nên dùng kỹ thuật nào.
 - Nối các kỹ thuật ấy với việc thật trong ML.
-.pre M1–M3, F1 (kỳ vọng và tính tuyến tính).
+.pre M1 (Geometric, Poisson, chẻ thành biến 0/1), M3 (xét một bước), F1 (kỳ vọng và tính tuyến tính).
 .next R2 (Bellman chính là first-step analysis), C1 (pass@k), A6 ($\text{pass}^k$).
 [[/]]
 
@@ -40,6 +40,10 @@ Lấy 1 trừ đi là xong, và với $n=23$ kết quả đã vượt một nử
 Ta hay vô thức nghĩ tới chuyện *mình* trùng với ai đó, tức so một người với 365 ngày. Đề bài thì cho phép bất kỳ hai người nào trùng nhau. Số **cặp** người là $\binom{n}{2}$, tăng cỡ $n^2/2$, và với $n=23$ đã có 253 cặp. Mỗi cặp rất khó trùng, nhưng 253 cơ hội thì không còn ít nữa.
 :::
 
+:::far Ngày sinh trùng cũng là một pass@k
+Coi mỗi cặp là một lần thử, "thành công" khi trùng ngày, với $p=1/365$. Có $k=253$ lần thử. Công thức nhẩm $1-e^{-kp}$ ở [M1](lesson:math-dist) cho $1-e^{-253/365}\approx0{,}500$, trong khi đáp số chính xác là $0{,}507$. Các cặp không hẳn độc lập (A trùng B, B trùng C thì A trùng C), vậy mà xấp xỉ vẫn sát, vì mỗi cặp rất hiếm khi trùng. Cùng một phép nhẩm trả lời được cả câu "thử 253 lần có giải được bài khó này không?".
+:::
+
 [[5 anim]]
 % scene=bayesgrid id=anim-math-puzzle-1
 .lens Một câu đố họ hàng: trong những ô báo dương tính, bao nhiêu ô có thật? Hãy đếm ô trước khi nghĩ tới công thức. Người ta hay trả lời sai vì quên mất tỉ lệ ban đầu.
@@ -52,7 +56,7 @@ Ta hay vô thức nghĩ tới chuyện *mình* trùng với ai đó, tức so m�
 
 ## M4.2 | Sưu tập đủ bộ: món cuối cùng là món lâu nhất
 
-Có $n$ loại phiếu, mỗi lần mua bạn nhận ngẫu nhiên một loại. Trung bình phải mua bao nhiêu lần để đủ cả bộ? Lúc đầu mua cái nào cũng mới, về sau thì hầu như toàn trùng. Quan sát đó gợi ý ta chia quá trình thành $n$ chặng, tính xem mỗi chặng tốn bao lâu rồi cộng lại.
+Đếm phần bù hợp với câu hỏi "có hay không". Câu đố thứ hai hỏi "trung bình bao lâu", nên ta cần cách khác: chẻ nhỏ rồi cộng kỳ vọng. Có $n$ loại phiếu, mỗi lần mua bạn nhận ngẫu nhiên một loại. Trung bình phải mua bao nhiêu lần để đủ cả bộ? Lúc đầu mua cái nào cũng mới, về sau thì hầu như toàn trùng. Quan sát đó gợi ý ta chia quá trình thành $n$ chặng, tính xem mỗi chặng tốn bao lâu rồi cộng lại.
 
 Khi đang có $k$ loại, một lần mua cho loại mới với xác suất $(n-k)/n$. Số lần mua của chặng này là một biến Geometric (bài M1), nên trung bình mất $n/(n-k)$ lần. Cộng mọi chặng, ta có $\mathbb{E}[T]=\sum_{k=0}^{n-1}\dfrac{n}{n-k}=n\,H_n\approx n\ln n$, với $H_n=1+\frac12+\cdots+\frac1n$ là số điều hòa thứ $n$. Hãy nhìn chặng cuối, khi chỉ còn thiếu một loại: xác suất trúng là $1/n$, nên **riêng món cuối đã tốn trung bình $n$ lần mua**. Ai từng sưu tập thẻ hẳn biết cảm giác này. Nếu bạn sinh câu trả lời để gom đủ mọi kiểu lỗi của mô hình, bạn cũng sẽ gặp nó.
 
@@ -66,13 +70,17 @@ Reservoir sampling làm như sau: giữ $s=x_1$, rồi tới món thứ $n$ thì
 
 Bạn phỏng vấn $n$ ứng viên theo thứ tự ngẫu nhiên. Sau mỗi buổi phải quyết định ngay, đã từ chối thì không gọi lại được. Nhận sớm quá thì chưa biết mặt bằng chung, nhận muộn quá thì người giỏi nhất có thể đã đi qua. Một chiến thuật tự nhiên là xem $k$ người đầu chỉ để lấy chuẩn, rồi nhận người đầu tiên giỏi hơn tất cả $k$ người đó.
 
-Với $n$ lớn, xác suất chọn trúng người giỏi nhất là $P(k)\approx \dfrac{k}{n}\ln\dfrac{n}{k}$. Đặt $x=k/n$ thì ta cần tối đa hóa $-x\ln x$. Đạo hàm là $-\ln x-1$, bằng 0 tại $x=1/e$. Vậy ngưỡng tốt nhất là $k^{*}=n/e$, và xác suất thành công cũng xấp xỉ $1/e\approx37\%$. Con số này là giới hạn khi $n$ lớn. Với $n$ nhỏ, bạn phải dùng tổng điều hòa thay cho $\ln$ và chọn $k$ là số nguyên.
+Ta tính cơ hội thành công của chiến thuật ấy. Người giỏi nhất đứng ở vị trí $i$ với xác suất $1/n$. Nếu $i>k$, ta đi được tới người đó khi chưa nhận ai trước, tức khi người giỏi nhất trong $i-1$ người đầu nằm trong nhóm lấy chuẩn. Chuyện này có xác suất $\frac{k}{i-1}$. Cộng qua mọi vị trí:
+
+$$P(k)=\frac kn\sum_{i=k+1}^{n}\frac1{i-1}\approx\frac{k}{n}\ln\frac{n}{k}$$
+
+Dấu xấp xỉ dùng cho $n$ lớn, khi tổng các nghịch đảo gần bằng một hiệu của hai log. Đặt $x=k/n$ thì ta cần tối đa hóa $-x\ln x$. Đạo hàm là $-\ln x-1$, bằng 0 tại $x=1/e$. Vậy ngưỡng tốt nhất là $k^{*}=n/e$, và xác suất thành công cũng xấp xỉ $1/e\approx37\%$. Con số này là giới hạn khi $n$ lớn. Với $n$ nhỏ, bạn phải dùng tổng điều hòa thay cho $\ln$ và chọn $k$ là số nguyên.
 
 ## M4.5 | Monty Hall: người dẫn trò vừa mách nước cho bạn
 
 Có 3 cửa, sau một cửa là chiếc xe. Bạn chọn một cửa. Người dẫn trò, vốn *biết* xe ở đâu, mở một trong hai cửa còn lại và luôn mở cửa không có xe. Rồi họ hỏi: đổi không? Rất nhiều người đáp "còn hai cửa thì năm mươi năm mươi".
 
-Thử nghĩ theo hướng khác. Lúc đầu bạn chọn đúng với xác suất $1/3$ và chọn sai với xác suất $2/3$. Nếu bạn đã chọn đúng, đổi là mất xe. Nếu bạn đã chọn sai, người dẫn trò buộc phải mở cửa trống duy nhất còn lại, nên cửa chưa mở chắc chắn có xe. Vậy đổi cửa thắng với xác suất $2/3$, **gấp đôi** so với giữ nguyên.
+Lúc đầu bạn chọn đúng với xác suất $1/3$ và chọn sai với xác suất $2/3$. Nếu bạn đã chọn đúng, đổi là mất xe. Nếu bạn đã chọn sai, người dẫn trò buộc phải mở cửa trống duy nhất còn lại, nên cửa chưa mở chắc chắn có xe. Vậy đổi cửa thắng với xác suất $2/3$, **gấp đôi** so với giữ nguyên.
 
 Bayes cho cùng kết quả: $P(A=j\mid B)\propto P(B\mid A=j)$, trong đó $A$ là vị trí xe và $B$ là cửa vừa được mở. Hành động của người dẫn trò có chủ đích, nên nó mang theo thông tin.
 
@@ -88,11 +96,19 @@ Người chơi có $k$ đồng, mỗi ván thắng 1 đồng với xác suất $
 
 $$P_k=pP_{k+1}+(1-p)P_{k-1},\qquad P_0=0,\quad P_N=1$$
 
-Khi $p=0{,}5$, nghiệm là đường thẳng $P_k=k/N$, nên có 3 đồng và nhắm tới 10 thì cơ hội là $30\%$. Khi $p\ne0{,}5$, nghiệm là $P_k=\frac{1-r^k}{1-r^N}$ với $r=\frac{1-p}{p}$.
+Khi $p=0{,}5$, nghiệm là đường thẳng $P_k=k/N$, nên có 3 đồng và nhắm tới 10 thì cơ hội là $30\%$. Khi $p\ne0{,}5$, viết vế trái thành $pP_k+(1-p)P_k$ rồi chuyển vế, ta được
+
+$$P_{k+1}-P_k=r\,(P_k-P_{k-1}),\qquad r=\frac{1-p}{p}$$
+
+Vậy mỗi bậc thang cao gấp $r$ lần bậc trước nó. Trò chơi công bằng có $r=1$, mọi bậc bằng nhau, nên ta có đường thẳng. Còn với $r\ne1$, cộng $k$ bậc đầu rồi chia cho tổng cả $N$ bậc, theo công thức tổng cấp số nhân, ta được $P_k=\frac{1-r^k}{1-r^N}$.
+
+:::slow Leo bốn bậc thang không đều
+Lấy $N=4$ và $p=1/3$, nên $r=2$. Bốn bậc cao theo tỉ lệ $1,2,4,8$, tổng là $15$. Có 1 đồng, bạn mới leo được bậc đầu: cơ hội $1/15$. Có 2 đồng là $3/15=1/5$, dù đang đứng giữa đường. Có 3 đồng, chỉ còn cách đích một ván, mà vẫn là $7/15$, chưa tới một nửa, vì riêng bậc cuối đã cao $8/15$. Thử lại phương trình với 1 đồng: $\frac13\cdot\frac3{15}+\frac23\cdot0=\frac1{15}$, khớp.
+:::
 
 Bây giờ cho $k=50$, $N=100$. Trò chơi công bằng cho $50\%$. Giảm xác suất thắng mỗi ván xuống $p=0{,}49$, tức trung bình mất $2\%$ tiền cược mỗi ván, thì cơ hội đạt đích tụt xuống khoảng **$11{,}9\%$**. Từng ván gần như không thấy khác biệt, nhưng trò chơi rất dài: ở trường hợp công bằng, số ván trung bình là $k(N-k)=2500$. Một độ lệch nhỏ lặp lại hàng nghìn lần thì thành lớn.
 
-Nếu bạn đã học RL, phương trình trên hẳn trông quen. $P_k=pP_{k+1}+(1-p)P_{k-1}$ **chính là phương trình Bellman** (bài R2.4) cho giá trị của trạng thái "đang có $k$ đồng", với phần thưởng 1 khi đạt đích và 0 khi hết tiền. First-step analysis và quy hoạch động là cùng một ý tưởng, chỉ khác tên gọi ở hai ngành.
+Phương trình ở đầu mục còn một tên khác. Sang phần RL, bạn sẽ gặp lại $P_k=pP_{k+1}+(1-p)P_{k-1}$ dưới tên **phương trình Bellman** (bài R2.4) cho giá trị của trạng thái "đang có $k$ đồng", với phần thưởng 1 khi đạt đích và 0 khi hết tiền. First-step analysis và quy hoạch động là cùng một ý tưởng, chỉ khác tên gọi ở hai ngành.
 
 ## M4.7 | Bốn món đồ nghề mang theo
 
@@ -128,7 +144,7 @@ Phân phối Geometric dùng trong bài sưu tập, cùng nhiều phân phối k
 
 ## M4.9 | Từ câu đố sang câu hỏi trong công việc
 
-Thử vài câu gần với công việc hơn. Một tokenizer tách tiếng Việt thành nhiều token hơn tokenizer khác: ngân sách token thay đổi ra sao, và có còn so được loss trung bình mỗi token giữa hai mô hình không? Một Transformer chạy không báo lỗi, nhưng khi bạn sửa một token ở phía sau thì dự đoán ở phía trước lại đổi: phải kiểm tra chỗ nào trước tiên? Câu trả lời tốt cho cả hai không bắt đầu từ tên thư viện. Nó bắt đầu từ chỗ hỏi xem ta đang đo bằng đơn vị gì, và cái gì được phép phụ thuộc vào cái gì.
+Thử vài câu gần với công việc hơn. Một tokenizer tách tiếng Việt thành nhiều token hơn tokenizer khác: ngân sách token thay đổi ra sao, và có còn so được loss trung bình mỗi token giữa hai mô hình không? Một Transformer chạy không báo lỗi, nhưng khi bạn sửa một token ở phía sau thì dự đoán ở phía trước lại đổi: phải kiểm tra chỗ nào trước tiên? Câu trả lời tốt cho cả hai không bắt đầu từ tên thư viện. Nó bắt đầu từ chỗ hỏi xem ta đang đo bằng đơn vị gì (IT10 khuyên chia cho số byte của văn bản gốc cũng vì lẽ này), và cái gì được phép phụ thuộc vào cái gì.
 
 Bạn vẫn nên giữ tay nghề lập trình cơ bản: lấy mẫu, bố cục tensor, xử lý dữ liệu, ước lượng độ phức tạp. Có bài đăng kể rằng phỏng vấn ít hỏi LeetCode, nhưng đó là trải nghiệm của một người và mỗi vị trí một khác. Khi muốn luyện tổng hợp, hãy dùng bộ đề ở phần TN để tập giải thích, viết mã và gỡ lỗi với đầu vào mới. Nhớ ghi lại mỗi bài bạn cần trợ giúp tới đâu. Một bài đã xem lời giải và một bài tự làm được là hai chuyện khác nhau.
 

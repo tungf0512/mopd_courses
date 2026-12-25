@@ -23,7 +23,7 @@ Chữ "ắ" dài bao nhiêu? Tùy bạn hỏi ai: một ký tự, ba mã ký t�
 - Tách NFC, NFD khỏi các phép chuẩn hóa mạnh tay hơn như NFKC hay bỏ dấu.
 - Theo một chuỗi qua cả dây chuyền, kể cả vị trí ký tự, giải mã từng phần và token điều khiển.
 - Đo hiệu quả của tokenizer trên đúng loại văn bản bạn quan tâm.
-.pre B2. B1 và F1 có thể ôn song song. SF2 ở phần sau bàn về khuôn hội thoại.
+.pre B2 cho bức tranh chung: văn bản bị cắt thành mảnh, mỗi mảnh có một ID. B1 và F1 có thể ôn song song, bài này chưa dùng tới. SF2 ở phần sau bàn về khuôn hội thoại.
 .next TK2 về BPE và WordPiece, TK3 về xác suất của các cách cắt, EM1 về bảng embedding ứng với từ điển.
 [[/]]
 
@@ -31,10 +31,10 @@ Chữ "ắ" dài bao nhiêu? Tùy bạn hỏi ai: một ký tự, ba mã ký t�
 
 [B2](lesson:b-token) đã cho bạn bức tranh chung: văn bản bị cắt thành token, mỗi token có một số hiệu. Bài này đi chậm lại ở khúc trước khi cắt. Văn bản thô phải qua chuẩn hóa, cắt sơ bộ, chia mảnh, tra số hiệu rồi hậu xử lý. Hai tokenizer cùng cỡ từ điển mà khác một khâu thôi là đã cho kết quả khác, nên cái tên "BPE" hay "SentencePiece" chưa đủ để biết bạn đang dùng gì.
 
-Trước hết là chuyện đơn vị. Có năm thứ hay bị gọi chung là "ký tự":
+Trước hết là chuyện đơn vị. Unicode là một bảng rất lớn gán cho mỗi ký tự của mọi thứ chữ một con số, còn UTF-8 và UTF-16 là hai cách ghi con số ấy xuống bộ nhớ. Từ đó sinh ra năm thứ hay bị gọi chung là "ký tự":
 
 - **Byte UTF-8**: thứ thật sự nằm trong file.
-- **Mã ký tự** (code point): số hiệu Unicode, viết kiểu U+1EAF. Một mã có thể cần nhiều byte.
+- **Mã ký tự** (code point): số hiệu Unicode, viết ở hệ mười sáu kiểu U+1EAF. Một mã có thể cần nhiều byte.
 - **Đơn vị UTF-16**: cách JavaScript lưu chuỗi. Có mã ký tự cần hai đơn vị.
 - **Ký tự nhìn thấy** (grapheme): thứ mắt bạn coi là một chữ. Nó có thể gồm nhiều mã ký tự.
 - **Token**: mảnh do tokenizer cắt ra.
@@ -53,25 +53,31 @@ Vì vậy `len` trong Python đếm mã ký tự, còn `length` trong JavaScript
 
 ## TK1.2 | Hai chữ "ắ" trông y hệt nhau
 
-Lấy chữ "ắ". Unicode có sẵn một mã cho nó, U+1EAF, tốn 3 byte. Nhưng bạn cũng có thể gõ chữ "a", thêm dấu trăng U+0306, rồi thêm dấu sắc U+0301. Cách này gồm 3 mã ký tự và 5 byte. Trên màn hình, hai cách cho cùng một chữ, và Unicode coi chúng tương đương về mặt chuẩn tắc.
+Lấy chữ "ắ". Unicode có sẵn một mã cho nó, U+1EAF, tốn 3 byte. Nhưng bạn cũng có thể gõ chữ "a", thêm dấu trăng U+0306, rồi thêm dấu sắc U+0301. Cách này gồm 3 mã ký tự và 5 byte. Trên màn hình, hai cách cho cùng một chữ, và Unicode chính thức coi chúng là hai cách viết tương đương của một chữ.
 
-Máy so byte thì thấy hai chuỗi khác nhau. Một tokenizer giữ nguyên byte sẽ trả về hai dãy ID khác nhau, và nó không sai. Muốn hai cách viết cho cùng kết quả, ta phải chuẩn hóa trước, ví dụ về dạng NFC.
+Máy so byte thì thấy hai chuỗi khác nhau. Một tokenizer giữ nguyên byte sẽ trả về hai dãy ID khác nhau, và nó không sai. Muốn hai cách viết cho cùng kết quả, ta phải chuẩn hóa trước, tức đưa mọi chữ về một cách viết đã chọn. NFC, dạng gộp chữ với dấu thành mã dựng sẵn, là lựa chọn hay gặp.
 
-Chuyện này còn chạm tới vị trí trong chuỗi. Với cách viết rời, ranh giới giữa các mã ký tự rơi vào byte thứ $0, 1, 3, 5$. Nếu tính theo mã ký tự thì là $0, 1, 2, 3$. Lấy bộ số thứ hai đi cắt mảng byte là bạn cắt vào giữa một dấu.
+Chuyện này còn chạm tới vị trí trong chuỗi. Ở cách viết rời, chữ "a" chiếm 1 byte và mỗi dấu chiếm 2 byte, nên ranh giới giữa các mã ký tự rơi vào byte thứ $0, 1, 3, 5$. Nếu tính theo mã ký tự thì là $0, 1, 2, 3$. Lấy bộ số thứ hai đi cắt mảng byte, bạn sẽ cắt tại byte thứ 2, đúng giữa dấu trăng.
 
 Vì thế khi tokenizer trả về vị trí của từng token, hãy hỏi hai điều: vị trí tính bằng gì, và tính trên văn bản gốc hay văn bản đã chuẩn hóa? Chuẩn hóa có thể làm độ dài thay đổi, nên muốn quay về đúng chỗ trong bản gốc thì phải lưu bảng ánh xạ.
 
 ## TK1.3 | Chuẩn hóa có loại nhẹ, loại nặng
 
-NFC gộp chữ với dấu, NFD tách chúng ra. Cả hai chỉ đi lại giữa những cách viết tương đương của cùng một chữ. Với tiếng Việt, đây thường là thứ bạn cần.
+Mục trước dùng NFC như một việc vô hại, và với NFC thì đúng thế. Nhưng chữ "chuẩn hóa" còn được gắn cho những phép mạnh tay hơn nhiều. NFC gộp chữ với dấu, NFD tách chúng ra. Cả hai chỉ đi lại giữa những cách viết tương đương của cùng một chữ. Với tiếng Việt, đây thường là thứ bạn cần.
 
 NFKC và NFKD thì mạnh tay hơn: chúng gộp cả những ký tự "gần giống về công dụng". Ký tự ① thành số 1 dưới NFKC, còn NFC giữ nguyên nó. Đi xa hơn nữa là đổi hết sang chữ thường, bỏ dấu, gộp khoảng trắng. Người ta hay gọi chung là "làm sạch", nhưng bỏ dấu tiếng Việt thì "má", "mà" và "mạ" thành một, còn gộp khoảng trắng thì hỏng mã Python.
 
-Một khi thông tin đã mất ở bước này, bộ giải mã chỉ trả lại được văn bản *sau* chuẩn hóa. Từ đó có hai kết luận trái ngược, đều sai. Thấy giải mã không ra đúng byte gốc rồi kêu lỗi, trong khi ta chủ động chuẩn hóa. Hoặc quảng cáo là không mất gì, trong khi dây chuyền lặng lẽ bỏ dấu. Hãy nói rõ ta hứa giữ nguyên cái gì: byte gốc, hay văn bản đã chuẩn hóa. Các dạng NFC, NFD, NFKC, NFKD được định nghĩa trong UAX #15, nhưng một tokenizer cụ thể có thể dùng bộ quy tắc hay phiên bản Unicode riêng.
+Một khi thông tin đã mất ở bước này, bộ giải mã chỉ trả lại được văn bản *sau* chuẩn hóa. Người ta hay sai theo hai hướng ngược nhau. Hướng thứ nhất là thấy giải mã không ra đúng byte gốc rồi kêu lỗi, trong khi chính ta đã chủ động chuẩn hóa. Hướng thứ hai là quảng cáo rằng không mất gì, trong khi dây chuyền lặng lẽ bỏ dấu. Cách tránh cả hai là nói rõ ta hứa giữ nguyên cái gì: byte gốc, hay văn bản đã chuẩn hóa.
+
+Bốn dạng NFC, NFD, NFKC, NFKD được định nghĩa trong tài liệu UAX #15 của Unicode, nhưng một tokenizer cụ thể có thể dùng bộ quy tắc hay phiên bản Unicode riêng.
+
+:::far Khâu sau không biết nhiều hơn khâu trước
+Văn bản gốc thành văn bản đã chuẩn hóa, rồi thành token: mỗi khâu chỉ nhìn thấy đầu ra của khâu ngay trước nó. IT2 gọi tình huống này là data processing inequality, minh họa bằng một bức ảnh chụp trang sách rồi bị làm mờ. Ảnh mờ không thể cho biết về trang sách nhiều hơn ảnh gốc. Token cũng vậy: nó không thể biết về văn bản gốc nhiều hơn bản đã chuẩn hóa, dù bộ giải mã khéo tới đâu.
+:::
 
 ## TK1.4 | Dây chuyền có những khâu nào?
 
-Hãy đi theo một câu từ đầu tới cuối:
+Chuẩn hóa mới là khâu đầu của dây chuyền. Ta đi theo một câu qua cả năm khâu:
 
 1. **Chuẩn hóa** sửa văn bản về một dạng thống nhất.
 2. **Cắt sơ bộ** đặt những ranh giới mà khâu sau thường không được vượt qua, ví dụ tại khoảng trắng hay dấu câu.
@@ -87,9 +93,9 @@ Muốn tái lập một tokenizer, bạn cần lưu cả quy tắc chuẩn hóa,
 
 ## TK1.5 | Một ký tự bị cắt làm đôi
 
-Nhiều tokenizer hiện nay bắt đầu từ 256 giá trị byte. Văn bản UTF-8 hợp lệ nào cũng viết được bằng byte, nên không còn ký tự nào "không biết", miễn là khâu trước không làm rơi và bộ mã hóa cho phép lùi về từng byte. Nhưng ở đây có ba tính chất khác nhau, đừng gộp lại: biểu diễn được, tốn ít token, và mô hình hiểu nội dung.
+B2 đã kể rằng nhiều tokenizer hiện nay bắt đầu từ 256 giá trị byte. Văn bản UTF-8 hợp lệ nào cũng viết được bằng byte, nên không còn ký tự nào "không biết", miễn là khâu trước không làm rơi và bộ mã hóa cho phép lùi về từng byte. Nhưng ở đây có ba tính chất khác nhau, đừng gộp lại: biểu diễn được, tốn ít token, và mô hình hiểu nội dung.
 
-Cách làm này có một tác dụng phụ. Token giờ là một nhóm byte, và nhóm ấy có thể dừng giữa chừng một ký tự. Thử với "ắ" gồm 3 byte: nếu giải mã riêng từng byte, bạn nhận ba ký tự lỗi. Ghép đủ ba byte rồi mới giải mã thì ra đúng chữ "ắ".
+Cách làm này có một tác dụng phụ. Token giờ là một nhóm byte, và nhóm ấy có thể dừng giữa chừng một ký tự. Thử với "ắ" gồm 3 byte: nếu giải mã riêng từng byte, bạn nhận ba ký tự lỗi, vì trong UTF-8 một byte lẻ của ký tự nhiều byte không tự nó là ký tự nào. Ghép đủ ba byte rồi mới giải mã thì ra đúng chữ "ắ".
 
 Bạn sẽ gặp chuyện này khi hiện câu trả lời lên màn hình theo từng token. Bộ giải mã phải biết *giữ lại* những byte chưa đủ và chờ token sau. Tương tự, cắt câu trả lời khi đủ số token cũng có thể dừng ở nửa ký tự, nên phải quyết định trước sẽ làm gì với phần thừa.
 
@@ -105,11 +111,9 @@ Lúc giải mã, tùy chọn `skip_special_tokens` hay bước dọn khoảng tr
 
 ## TK1.7 | Tokenizer nào "tiết kiệm" hơn?
 
-Câu hỏi này chỉ trả lời được khi đã nói rõ chia cho cái gì: token trên byte, trên mã ký tự hay trên từ. Và phải nói rõ văn bản nào. Từ điển học chủ yếu trên một nhóm ngôn ngữ có thể cắt các ngôn ngữ khác vụn hơn, khiến cùng một cửa sổ ngữ cảnh chứa được ít nội dung hơn. Điều đó không có nghĩa câu tiếng Việt nào cũng dài hơn câu tiếng Anh. Hãy đo trên từng loại nội dung, với đúng phiên bản tokenizer.
+Câu hỏi này chỉ trả lời được khi đã nói rõ chia cho cái gì: token trên byte, trên mã ký tự hay trên từ. Và phải nói rõ văn bản nào. Từ điển học chủ yếu trên một nhóm ngôn ngữ có thể cắt các ngôn ngữ khác vụn hơn, khiến cùng một cửa sổ ngữ cảnh chứa được ít nội dung hơn. Điều đó không có nghĩa câu tiếng Việt nào cũng dài hơn câu tiếng Anh. Hãy đo trên từng loại nội dung, với đúng phiên bản tokenizer, và nhớ rằng con số đo được chỉ nói bạn tốn bao nhiêu chứ chưa nói mô hình hiểu tới đâu.
 
 Tăng cỡ từ điển thường làm chuỗi ngắn lại, nhưng nếu đồng thời đổi cách chuẩn hóa hay thuật toán thì không ai hứa trước được. Chi phí cũng dịch chuyển hai chiều: bảng embedding và lớp đầu ra to lên, còn attention rẻ đi. [EM1](lesson:em-lookup) nối từ điển với tham số và softmax, TK3 nối loss với đơn vị byte.
-
-Số token cho biết bạn tốn bao nhiêu. Nó không cho biết mô hình hiểu tới đâu.
 
 ## TK1.8 | Soi một chuỗi tới từng byte
 

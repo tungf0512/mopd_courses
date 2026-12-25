@@ -25,7 +25,7 @@ Một trợ lý làm đúng 8 lần trong 10 nghe khá ổn, cho tới khi bạn
 
 ## A6.1 | Một con số không kể hết câu chuyện
 
-Hai agent cùng hoàn thành 60% nhiệm vụ. Một agent xong trong năm bước, agent kia mò mẫm năm mươi bước và tốn gấp mười lần token. Nếu bảng kết quả chỉ có tỉ lệ thành công, chúng trông y hệt nhau. Vì vậy một phép đánh giá agent tử tế nên có thêm: tỉ lệ thành công sau $k$ lần thử (**success@k**), số bước tới khi xong, chi phí token và công cụ, tỉ lệ hành động không hợp lệ, tỉ lệ **hồi phục** sau khi mắc lỗi, và khả năng làm được ở nhiệm vụ hay môi trường mới.
+Hai agent cùng hoàn thành 60% nhiệm vụ. Một agent xong trong năm bước, agent kia mò mẫm năm mươi bước và tốn gấp mười lần token. Nếu bảng kết quả chỉ có tỉ lệ thành công, chúng trông y hệt nhau. Vì vậy một phép đánh giá agent tử tế cần thêm vài cột. Về chi phí, hãy ghi số bước tới khi xong, token và phí công cụ. Về cách làm việc, ghi tỉ lệ hành động không hợp lệ và tỉ lệ hồi phục sau khi mắc lỗi. Về năng lực, ghi tỉ lệ thành công sau $k$ lần thử (success@k, chính là pass@k ở C1), và kết quả ở những nhiệm vụ hay môi trường mới.
 
 [[3 anim]]
 % scene=ci id=anim-g6-eval-1
@@ -41,21 +41,23 @@ Hai agent cùng hoàn thành 60% nhiệm vụ. Một agent xong trong năm bư�
 
 Biết agent trượt 40% số nhiệm vụ chưa cho bạn biết phải sửa gì. Cách chắc chắn nhất hơi tốn công: đọc vài trăm quỹ đạo và gắn nhãn từng lỗi bằng tay. Bạn có thể bắt đầu với tám loại sau:
 
-- **Perception/state**: hiểu sai trạng thái hoặc đọc sai quan sát.
-- **Planning**: kế hoạch đã sai ngay từ đầu.
-- **Tool-selection**: chọn nhầm công cụ.
-- **Tool-argument**: chọn đúng công cụ nhưng truyền sai tham số.
-- **Execution**: lệnh đúng nhưng hỏng lúc chạy.
-- **Verification**: kiểm tra lại kết quả nhưng kết luận sai.
-- **Premature termination**: dừng quá sớm.
-- **Loop/repetition**: làm đi làm lại mà không tiến thêm.
+- Perception/state: hiểu sai trạng thái hoặc đọc sai quan sát.
+- Planning: kế hoạch đã sai ngay từ đầu.
+- Tool-selection: chọn nhầm công cụ.
+- Tool-argument: chọn đúng công cụ nhưng truyền sai tham số.
+- Execution: lệnh đúng nhưng hỏng lúc chạy.
+- Verification: kiểm tra lại kết quả nhưng kết luận sai.
+- Premature termination: dừng quá sớm.
+- Loop/repetition: làm đi làm lại mà không tiến thêm.
+
+Khi một quỹ đạo có nhiều lỗi, hãy gắn nhãn cho lỗi đầu tiên không được sửa. Các lỗi phía sau thường chỉ là hậu quả của nó.
 
 [[8 viz]]
 % id=agenteval
 [[/]]
 
 :::key Quy tắc quan trọng nhất: so ở cùng ngân sách
-Tự phê bình, thử lại hay lập kế hoạch đều ngốn thêm tính toán cho mỗi nhiệm vụ. Nếu một phương pháp dùng gấp 3 lần token, hãy **nói rõ điều đó** và đặt nó cạnh best-of-k có cùng chi phí. Best-of-k chỉ đơn giản là thử nhiều lần, vậy mà mạnh hơn nhiều người tưởng. Bỏ qua nó, ta rất dễ kết luận agent "thông minh hơn" trong khi nó chỉ được tiêu nhiều hơn.
+Tự phê bình, thử lại hay lập kế hoạch đều ngốn thêm tính toán cho mỗi nhiệm vụ. Nếu một phương pháp dùng gấp 3 lần token, hãy nói rõ điều đó và đặt nó cạnh best-of-k có cùng chi phí. Best-of-k chỉ đơn giản là thử nhiều lần, vậy mà mạnh hơn nhiều người tưởng. Bỏ qua nó, ta rất dễ kết luận agent "thông minh hơn" trong khi nó chỉ được tiêu nhiều hơn.
 :::
 
 [[10 code]]
@@ -65,14 +67,22 @@ Tự phê bình, thử lại hay lập kế hoạch đều ngốn thêm tính to
 [[/]]
 
 :::note Ghép lại thành một dự án
-Nếu muốn làm một dự án agent nghiêm túc, bạn đã có đủ mảnh ghép. Chọn một lĩnh vực chấm được tự động: sửa mã bằng unit test, giải toán với Python, hoặc game chữ. **Ghi log đầy đủ**: mỗi quan sát và hành động, tham số và kết quả công cụ, số token, độ trễ, số lần thử lại, loại lỗi, kết quả chấm. Sau đó báo cáo ở cùng ngân sách, kèm bảng phân loại lỗi.
+Nếu muốn làm một dự án agent nghiêm túc, bạn đã có đủ mảnh ghép. Chọn một lĩnh vực chấm được tự động: sửa mã bằng unit test, giải toán với Python, hoặc game chữ. Ghi log đầy đủ: mỗi quan sát và hành động, tham số và kết quả công cụ, số token, độ trễ, số lần thử lại, loại lỗi, kết quả chấm. Sau đó báo cáo ở cùng ngân sách, kèm bảng phân loại lỗi.
 :::
 
 ## A6.3 | pass@k đo khả năng, $\text{pass}^k$ đo độ tin cậy
 
+Phân loại lỗi cho biết agent hỏng vì đâu. Còn nó hỏng *thường xuyên* tới mức nào thì phải chạy cùng một nhiệm vụ nhiều lần.
+
 Ở Bài C1.5 bạn đã gặp **pass@k**: xác suất *ít nhất một* trong $k$ lần thử thành công. Nó hợp khi ta có cách lọc ra lời giải đúng, chẳng hạn chạy test. Nhưng người nhờ agent đặt vé máy bay chỉ nhờ *một* lần, và họ cần lần đó đúng. Ngày mai họ nhờ tiếp, lại cần đúng.
 
 Để đo kiểu đòi hỏi này, $\tau$-bench (Yao và cộng sự, 2024) đề xuất **$\text{pass}^k$**: xác suất *cả* $k$ lần độc lập đều thành công. Giả sử ta chạy $n$ lần và có $c$ lần thành công. Ước lượng không thiên lệch là $\binom{c}{k}/\binom{n}{k}$, tức là trong mọi cách bốc $k$ lần chạy, bao nhiêu phần bốc trúng toàn lần thành công.
+
+:::slow Bốn lần chạy, ba lần thành công
+Đặt tên bốn lần chạy là 1, 2, 3, 4, chỉ lần 4 hỏng. Lấy $k=2$. Có sáu cách chọn hai lần: 12, 13, 14, 23, 24, 34. Ba cách không dính lần 4 là toàn thành công, nên ước lượng $\text{pass}^2$ là $3/6=0{,}5$, đúng bằng $\binom32/\binom42$.
+
+Cũng sáu cặp ấy, cặp nào cũng có ít nhất một lần thành công, nên ước lượng pass@2 bằng $1$. Cùng một dữ liệu, hai câu hỏi cho hai con số rất xa nhau.
+:::
 
 Nếu các lần chạy độc lập và cùng có xác suất thành công $p$ thì $\text{pass}^k=p^k$. Con số này giảm theo cấp số nhân: với $p=0{,}8$, sau 8 lần nó chỉ còn khoảng $0{,}168$.
 
@@ -84,9 +94,12 @@ Nếu các lần chạy độc lập và cùng có xác suất thành công $p$ 
 
 ## A6.4 | Vì sao hai lần đo ra hai con số khác nhau?
 
-- **Ít nhiệm vụ.** Nhiều benchmark cho agent chỉ có vài chục tới vài trăm nhiệm vụ, nên khoảng tin cậy rộng tới vài điểm phần trăm (Bài F1.7). Hơn nhau 2 điểm có thể chỉ là may rủi.
-- **Môi trường luôn thay đổi.** Trang web cập nhật, công cụ lúc nhanh lúc chậm, người dùng do LLM đóng vai mỗi lần trả lời một kiểu. Vì vậy phải chạy nhiều lần.
-- **Báo cáo đủ để người khác tin.** Ghi số lần chạy, trung bình, độ lệch hoặc khoảng tin cậy, cùng cấu hình: nhiệt độ, giới hạn số lượt, phiên bản công cụ.
+Chạy lại đúng bộ đề ấy vào tuần sau, bạn có thể nhận một con số khác dù mô hình không đổi. Có hai nguồn dao động.
+
+- Ít nhiệm vụ. Nhiều benchmark cho agent chỉ có vài chục tới vài trăm nhiệm vụ, nên khoảng tin cậy rộng tới vài điểm phần trăm (Bài F1.7). Hơn nhau 2 điểm có thể chỉ là may rủi.
+- Môi trường luôn thay đổi. Trang web cập nhật, công cụ lúc nhanh lúc chậm, người dùng do LLM đóng vai mỗi lần trả lời một kiểu. Vì vậy phải chạy nhiều lần.
+
+Muốn người khác tin được, hãy ghi số lần chạy, trung bình, độ lệch hoặc khoảng tin cậy, cùng cấu hình: nhiệt độ, giới hạn số lượt, phiên bản công cụ.
 
 [[17 anim]]
 % scene=credit id=anim-g6-eval-2
@@ -120,7 +133,13 @@ Công thức ở A6.3 gọn gàng, nhưng dùng nhầm thì rất dễ. Bẫy đ
 
 Bẫy thứ hai là coi ước lượng như giá trị thật. Với $n=16$, $c=8$, ước lượng pass@8 là $1-1/12870\approx0{,}999922$, sát 1 nhưng chưa bằng 1, còn ước lượng $\text{pass}^8$ là $1/12870\approx0{,}0000777$. Với $c=15$, ước lượng $\text{pass}^8$ là $\binom{15}{8}/\binom{16}{8}=0{,}5$, trong khi một agent có $p=0{,}95$ thật ra có $\text{pass}^8\approx0{,}6634$. Hai số này không mâu thuẫn. Lần chạy khác sẽ cho $c$ khác, và ước lượng nhảy theo. Mã ở trên làm tròn $c=np$ cho gọn nên không cho thấy sự dao động ấy.
 
-Bẫy thứ ba là quên giả định độc lập. Khi agent có trí nhớ như Reflexion, lần thử sau phụ thuộc lần trước, và công thức với một $p$ cố định không còn dùng thẳng được. Ngoài ra pass@k ngầm cho rằng có ai đó nhặt ra được lời giải đúng. Nếu lúc triển khai agent phải tự chọn một đáp án, pass@k chỉ là mức trần. Thử tự hỏi: dùng test công khai để chọn lời giải tốt nhất trong $k$ lời giải thì có chắc qua được test ẩn không? Không chắc. Nên khi báo cáo, hãy ghi cả cách chọn đáp án, bộ kiểm tra giữ riêng và bảng phân loại lỗi. Và chính bộ kiểm tra ấy cũng cần được kiểm tra xem nó chấm đúng chưa.
+Bẫy thứ ba là quên giả định độc lập. Khi agent có trí nhớ như Reflexion, lần thử sau phụ thuộc lần trước, và công thức với một $p$ cố định không còn dùng thẳng được. pass@k còn một giả định ngầm nữa, là có ai đó nhặt ra được lời giải đúng. Nếu lúc triển khai agent phải tự chọn một đáp án, pass@k chỉ là mức trần: chọn lời giải tốt nhất trong $k$ lời giải bằng test công khai chưa chắc đã qua được test ẩn. Nên khi báo cáo, hãy ghi cả cách chọn đáp án, bộ kiểm tra giữ riêng và bảng phân loại lỗi. Và chính bộ kiểm tra ấy cũng cần được kiểm tra xem nó chấm đúng chưa.
+
+:::far Cùng một chữ $p^k$ ở A1
+Ở A1, một nhóm GRPO im lặng với xác suất $p^G+(1-p)^G$. Số hạng đầu chính là $\text{pass}^G$: agent càng đáng tin ở một đề thì đề ấy càng hết tín hiệu để dạy.
+
+Hai agent ở bẫy đầu tiên còn cho thấy một điều về độ cong. $p^k$ lồi, nên trải $p$ ra hai đầu làm $\text{pass}^k$ tăng. $1-(1-p)^k$ thì lõm, nên agent thứ nhất có pass@8 chỉ $0{,}5$ còn agent thứ hai tới khoảng $0{,}996$. Đây là bất đẳng thức Jensen ở M2.
+:::
 
 ## A6.8 | Học cùng video của Nathan Lambert
 
@@ -135,7 +154,7 @@ Nếu bạn đánh giá bằng cách so sở thích giữa hai câu trả lời,
 
 ## A6.9 | Agent bị ngắt giữa chừng rồi chạy tiếp
 
-Agent chạy vài giờ thì máy chủ khởi động lại. Nó tiếp tục từ chỗ dở và vẫn ra điểm tối đa. Vậy đã ổn chưa? Chưa hẳn: có thể một lệnh đã bị chạy hai lần mà điểm cuối che mất. Bản ghi hội thoại giống nhau cũng chưa đủ, nếu file trên đĩa hay tài nguyên ở xa đã khác.
+Agent chạy vài giờ thì máy chủ khởi động lại. Nó tiếp tục từ chỗ dở và vẫn ra điểm tối đa. Điểm ấy chưa bảo đảm mọi chuyện ổn: có thể một lệnh đã bị chạy hai lần, như lệnh "cộng thêm 1" ở A5.9, mà điểm cuối che mất. Bản ghi hội thoại giống nhau cũng chưa đủ, nếu file trên đĩa hay tài nguyên ở xa đã khác.
 
 Khi so một lần chạy liền mạch với một lần chạy có ngắt, hãy so cả những thứ này: bản ghi đã chốt, phiên bản mô hình, trạng thái cuối của sandbox, mã và kết quả của từng thao tác, và các tác dụng phụ bị lặp. Báo cáo cũng cần ghi số lần chạy xong, quá giờ và bị bỏ, kèm ngân sách, đừng chỉ khoe những lần khôi phục thành công.
 

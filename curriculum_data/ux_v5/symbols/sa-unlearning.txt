@@ -1,0 +1,8 @@
+$p$ :: Xác suất hiện tại của đáp án đang xét, ở đây là Huế; bài nói rõ đang ở câu cần quên hay câu cần giữ :: SA4.3
+$p_{\text{gốc}}$ :: Xác suất của chính đáp án ấy theo mô hình gốc, đóng băng trước khi quên :: SA4.4
+$s$ :: Độ chồng giữa hai câu hỏi: đẩy câu này một đơn vị thì logit câu kia dịch $s$ đơn vị; trong bài là $0{,}5$ :: SA4.4
+$\mathrm{KL}(p_{\text{gốc}}\,\|\,p)$ :: Loss giữ, tính trên câu cần giữ; bằng $0$ khi mô hình chưa lệch khỏi bản gốc :: SA4.4
+$\lambda$ :: Hệ số của loss giữ; càng lớn thì kéo câu cần giữ về mức gốc càng mạnh :: SA4.4
+$p_{\text{giữ}}$ :: Chỗ câu cần giữ dừng lại khi gradient ascent và loss giữ hòa nhau :: SA4.4
+$W$ :: Trọng số NPO nhân vào gradient ascent: $1$ lúc chưa quên, gần $0$ khi đã quên :: SA4.5
+$\beta$ :: Số mũ trong $W$, cùng vai với $\beta$ của DPO; tiến về $0$ thì NPO thành gradient ascent :: SA4.5

@@ -18,7 +18,7 @@ Làm sao biến một đám cát hình quả chuông thành một hình khác, k
 - Theo một hạt đi theo dòng và tính vị trí cuối của nó.
 - Dùng phương trình liên tục để biết mật độ quanh hạt thay đổi ra sao.
 - Chỉ ra hai trường vận tốc khác nhau cho cùng một dãy phân phối.
-.pre PB3 về mật độ, CA3 về kỳ vọng.
+.pre PB3 về mật độ đổi thế nào khi kéo giãn trục, N4 về cách diffusion và flow matching chạy.
 .next DF2 học đi ngược bằng khử nhiễu, DF5 học thẳng vận tốc.
 [[/]]
 
@@ -37,11 +37,13 @@ Thay hạt cát bằng bức ảnh, ta có ngay ý tưởng của các mô hình
 
 ## DF1.2 | Một ví dụ tính được đến tận cùng
 
-Lấy nguồn là $\mathcal N(0,1)$ và đích là $\mathcal N(2,\,0{,}5^2)$. Cách đơn giản nhất để đi từ nguồn tới đích là cho trung bình và độ lệch chuẩn đổi đều theo thời gian: trung bình $m(t)=2t$, độ lệch chuẩn $s(t)=1-0{,}5t$. Vận tốc làm được điều đó là
+Ta viết hẳn một bản chỉ dẫn bằng công thức. Lấy nguồn là $\mathcal N(0,1)$ và đích là $\mathcal N(2,\,0{,}5^2)$. Cách đơn giản nhất để đi từ nguồn tới đích là cho trung bình và độ lệch chuẩn đổi đều theo thời gian: trung bình $m(t)=2t$, độ lệch chuẩn $s(t)=1-0{,}5t$.
+
+Muốn đám cát lúc nào cũng là một quả chuông, chỉ cần mỗi hạt giữ nguyên chỗ đứng tương đối của nó: hạt nào xuất phát cách tâm $z$ độ lệch chuẩn thì lúc nào cũng cách tâm $z$ độ lệch chuẩn. Vị trí của nó vì thế là $x(t)=2t+s(t)\,z$. Đạo hàm theo thời gian cho vận tốc $2-0{,}5\,z$. Nhưng bản chỉ dẫn chỉ được nhìn vị trí, không được hỏi hạt tên gì, nên ta đổi $z$ về $x$ bằng $z=(x-2t)/s(t)$:
 
 $$v(x,t)=2-0{,}5\cdot\frac{x-2t}{s(t)}$$
 
-Đọc từng phần sẽ thấy nó rất hợp lý. Số 2 đẩy cả đám cát sang phải. Phân số đo xem hạt đang cách tâm bao xa, và dấu trừ kéo những hạt ở xa về gần tâm.
+Số 2 đẩy cả đám cát sang phải. Phân số chính là $z$, cho biết hạt đang cách tâm bao xa, và dấu trừ kéo những hạt ở xa về gần tâm.
 
 Lab cho ba hạt đi theo dòng. Hạt xuất phát ở $-1$ dừng ở 1,5. Hạt ở 0 dừng ở 2. Hạt ở 1,5 dừng ở 2,75. Cả ba khớp với công thức $x_1=2+0{,}5x_0$.
 
@@ -56,11 +58,19 @@ Theo từng hạt thì dễ, nhưng thứ ta quan tâm là hình dạng của c�
 .cap Bên trái: đứng yên một chỗ và đếm cát chảy qua. Bên phải: ngồi trên một hạt và xem quanh mình đông lên hay thưa đi.
 [[/]]
 
-Ký hiệu $\nabla\cdot$ là độ phân kỳ. Nó cho biết dòng chảy tại một điểm đang tỏa ra (dương) hay dồn lại (âm). Lab kiểm tra phương trình bên trái bằng sai phân trên 61 điểm, và sai số lớn nhất chỉ $2{,}6\times10^{-8}$.
+Ký hiệu $\nabla\cdot$ là độ phân kỳ. Nó cho biết dòng chảy tại một điểm đang tỏa ra (dương) hay dồn lại (âm). Trong một chiều, nó chỉ là đạo hàm của $v$ theo $x$: hạt đứng trước chạy nhanh hơn hạt đứng sau thì khoảng giữa chúng nở ra. Lab kiểm tra phương trình bên trái bằng sai phân trên 61 điểm, và sai số lớn nhất chỉ $2{,}6\times10^{-8}$.
 
-Phương trình bên phải thì dùng được ngay. Trong ví dụ của ta, vận tốc ép các hạt lại gần nhau, phân kỳ âm, nên mật độ quanh hạt tăng. Lab cộng dồn đại lượng này dọc đường đi và được $\log p_1$ khớp với mật độ của đích. Vậy là một mô hình dòng liên tục làm được hai việc: sinh ra mẫu, và cho biết mẫu ấy có likelihood bao nhiêu.
+Phương trình bên phải thì dùng được ngay. Trong ví dụ của ta, vận tốc ép các hạt lại gần nhau, phân kỳ âm, nên mật độ quanh hạt tăng. Lab cộng dồn đại lượng này dọc đường đi và được $\log p_1$ khớp với mật độ của đích.
 
-Lên nhiều chiều thì việc thứ hai trở nên đắt. Tính độ phân kỳ cần đường chéo của ma trận Jacobian, mà một bức ảnh có hàng trăm nghìn chiều. Người ta thường ước lượng nó bằng một vector ngẫu nhiên, tức là chấp nhận nhiễu để đỡ tốn. Vì vậy khi đọc likelihood của một mô hình dòng, bạn hãy hỏi con số ấy được tính chính xác hay ước lượng, và với bao nhiêu bước.
+:::slow Cộng dồn dọc đường thì được bao nhiêu?
+Lấy đạo hàm của $v$ theo $x$, chỉ còn $-0{,}5/s(t)$. Lúc đầu $s=1$ nên phân kỳ là $-0{,}5$. Lúc cuối $s=0{,}5$ nên phân kỳ là $-1$. Log mật độ quanh hạt vì vậy tăng lúc đầu với tốc độ $0{,}5$, lúc cuối với tốc độ $1$.
+
+Cộng cả đoạn đường được $\ln2\approx0{,}693$, tức mật độ tăng gấp đôi. Đám cát hẹp lại còn một nửa nên mỗi chỗ dày lên gấp đôi.
+:::
+
+Đây vẫn là công thức đổi biến ở [PB3](lesson:pb-density): kéo giãn trục thì mật độ mỏng đi, ép lại thì dày lên. PB3 tính cho một cú kéo duy nhất, còn ở đây ta chia nó thành vô số cú rất nhỏ rồi cộng log lại. Vậy là một mô hình dòng liên tục làm được hai việc: sinh ra mẫu, và cho biết mẫu ấy có likelihood bao nhiêu.
+
+Lên nhiều chiều thì việc thứ hai trở nên đắt. Tính độ phân kỳ cần đường chéo của ma trận Jacobian, tức đạo hàm của từng tọa độ vận tốc theo chính tọa độ ấy, mà một bức ảnh có hàng trăm nghìn chiều. Người ta thường ước lượng nó bằng một vector ngẫu nhiên, tức là chấp nhận nhiễu để đỡ tốn. Vì vậy khi đọc likelihood của một mô hình dòng, bạn hãy hỏi con số ấy được tính chính xác hay ước lượng, và với bao nhiêu bước.
 
 ## DF1.4 | Nhiều bản chỉ dẫn cho cùng một bộ phim
 
@@ -73,6 +83,10 @@ Vậy câu trả lời là không: dãy phân phối từ $p_0$ tới $p_1$ **kh
 - Hai mô hình sinh ra cùng một phân phối ảnh vẫn có thể biến cùng một nhiễu thành hai bức ảnh khác hẳn nhau.
 - Ta được tự do chọn trường nào dễ học hoặc dễ tính hơn. [DF6](lesson:df-solver-straight) dùng sự tự do đó để có đường đi thẳng hơn.
 - Thêm nhiễu đúng cách cũng giữ nguyên dãy phân phối, và [DF4](lesson:df-sde-ode) dựa vào điều này để nối ODE với SDE.
+
+:::far Chuỗi Markov cũng có sự mập mờ này
+Lấy hai trạng thái như ở [M3](lesson:math-markov), nửa số người ở mỗi bên. Chuỗi thứ nhất cho mọi người đứng yên. Chuỗi thứ hai bắt mọi người đổi chỗ ở mỗi bước. Đếm người ở từng bên, lúc nào bạn cũng thấy nửa nọ nửa kia, và không biết mình đang nhìn chuỗi nào. MCMC sống nhờ sự tự do đó: có nhiều cách đi giữ nguyên cùng một phân phối đích, nên người ta chọn cách nào trộn nhanh.
+:::
 
 ## DF1.5 | Sao không học thẳng một hàm biến nhiễu thành ảnh?
 

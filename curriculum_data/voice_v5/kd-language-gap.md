@@ -18,8 +18,8 @@ Bốn lần huấn luyện, lần nào tiếng Lào cũng khá lên hẳn. Lần
 - Tính tỉ lệ đóng khoảng cách và phân biệt nó với tỉ lệ so với teacher.
 - Đoán trước kỹ năng láng giềng nào dễ bị hại, để đo nó.
 - Viết quy tắc chọn mô hình trước khi nhìn thấy kết quả.
-.pre KD4 về việc hai mô hình phải nói cùng một bộ token, MT3 về giữ kỹ năng cũ.
-.next KD10 làm việc với nhiều teacher trên một GPU.
+.pre KD4 về việc hai mô hình phải nói cùng một bộ token, MT3 về việc ôn dữ liệu cũ để giữ kỹ năng cũ.
+.next KD10 làm việc với nhiều teacher trên một GPU; MR7 tìm lối đi khi teacher khác tokenizer; U7 hỏi con số nào đoán được mức quên.
 [[/]]
 
 ## KD9.1 | Hỏi tiếng Lào, trả lời tiếng Thái
@@ -35,15 +35,15 @@ Vậy là có một teacher biết làm và một student chưa biết. Họ [k�
 
 ## KD9.2 | Vì sao không dùng on-policy distillation?
 
-Khóa học này nói nhiều về on-policy distillation, nên bạn sẽ muốn hỏi ngay: sao không để student viết rồi teacher chấm từng token? Muốn vậy, teacher phải cho được xác suất trên *đúng những token* student đã viết. Hai mô hình ở đây dùng hai bộ token khác nhau. Lab có một ví dụ nhỏ: cùng một từ tiếng Lào, bên này cắt thành ba mảnh, bên kia cắt thành hai. Ghép lại thì giống hệt, còn từng mảnh thì không khớp. [KD4](lesson:kd-contracts) bàn kỹ chuyện này.
+Sau bao nhiêu bài về on-policy distillation, bạn sẽ muốn hỏi ngay: sao không để student viết rồi teacher chấm từng token? Muốn vậy, teacher phải cho được xác suất trên *đúng những token* student đã viết, mà hai mô hình ở đây lại dùng hai bộ token khác nhau. Lab có một ví dụ nhỏ: cùng một từ tiếng Lào, bên này cắt thành ba mảnh, bên kia cắt thành hai. Ghép lại thì giống hệt, còn từng mảnh thì không khớp. [KD4](lesson:kd-contracts) bàn kỹ chuyện này.
 
-Vì vậy họ đi con đường cũ: teacher dịch, student học theo các bản dịch ấy bằng SFT trên LoRA. Teacher chỉ cần là một API trả về chữ. Cách này rẻ tới bất ngờ. Theo giá trong bài viết, 4.000 bản dịch, mỗi bản 175 token đầu ra, tốn khoảng 7,5 USD. Phần lớn chi phí còn lại nằm ở huấn luyện và đánh giá.
+Vì vậy họ đi con đường cũ: teacher dịch, student học theo các bản dịch ấy bằng SFT trên LoRA, tức chỉ học một phần nhỏ thêm vào mô hình (SF4). Teacher chỉ cần là một API trả về chữ. Cái mất là student không được sửa ở những chỗ chính nó hay lạc, chuyện mà [OD2](lesson:od-state-coverage) đã kể. Bù lại, cách này rẻ tới bất ngờ. Theo giá trong bài viết, 4.000 bản dịch, mỗi bản 175 token đầu ra, tốn khoảng 7,5 USD. Phần lớn chi phí còn lại nằm ở huấn luyện và đánh giá.
 
 ## KD9.3 | Bài của thầy cũng phải soát
 
-Teacher giỏi hơn không có nghĩa là không bao giờ sai. Nó cũng có lúc viết nhầm hệ chữ, và nếu ta đưa nguyên những câu ấy cho student thì đang dạy lại đúng cái lỗi cần chữa. Bộ lọc của nhóm rất giản dị: chỉ giữ câu có ít nhất 70% chữ cái thuộc đúng hệ chữ. Lab viết lại nó trong vài dòng. Câu Lào thật đạt 100%, câu viết bằng chữ Thái đạt 0%, câu Lào trộn tiếng Anh đạt 35% nên bị bỏ.
+Trong cách học này student chép từng chữ, nên câu nào của teacher sai là chép luôn cái sai. Kimi cũng có lúc viết nhầm hệ chữ, và nếu ta đưa nguyên những câu ấy cho student thì đang dạy lại đúng cái lỗi cần chữa. Bộ lọc của nhóm rất giản dị: chỉ giữ câu có ít nhất 70% chữ cái thuộc đúng hệ chữ. Lab viết lại nó trong vài dòng. Câu Lào thật đạt 100%, câu viết bằng chữ Thái đạt 0%, câu Lào trộn tiếng Anh đạt 35% nên bị bỏ.
 
-Bộ lọc này nhìn được mặt chữ, không nhìn được nghĩa. Một câu Lào trôi chảy mà dịch sai vẫn lọt qua. Vì thế nhóm thêm một phép đo nữa: dịch ngược về tiếng Anh rồi so với câu gốc. Phép đo này cũng có kẽ hở, vì người dịch ngược chính là teacher. Nhờ một người tự soát bài của mình thì có những lỗi người ấy không bao giờ thấy.
+Bộ lọc này nhìn được mặt chữ, không nhìn được nghĩa. Một câu Lào trôi chảy mà dịch sai vẫn lọt qua. Vì thế nhóm thêm một phép đo nữa: dịch ngược về tiếng Anh rồi so với câu gốc. Phép đo này cũng có kẽ hở, vì người dịch ngược chính là teacher, mà tự soát bài của mình thì có những lỗi không bao giờ thấy.
 
 ## KD9.4 | Bốn lần chạy, hai cột điểm
 
@@ -61,7 +61,7 @@ Bây giờ tới bảng kết quả. Điểm tiếng Thái của mô hình gốc
 - **965 câu Lào và 989 câu Thái của teacher**: Lào 41,9. Thái 47,4.
 - **3.834 câu Lào và 989 câu Thái của teacher**: Lào 44,3. Thái 47,8.
 
-Che cột tiếng Thái đi, lần chạy đầu tiên thắng. Mở ra, nó là lần hỏng nặng nhất. Mô hình đã học "cứ được bảo dịch thì viết tiếng Lào", nên khi được bảo dịch sang tiếng Thái, gần như không câu nào còn dùng chữ Thái. Lỗi ban đầu chưa hề được sửa. Nó chỉ đổi chiều.
+Che cột tiếng Thái đi, lần chạy đầu tiên thắng. Mở ra, nó là lần hỏng nặng nhất. Mô hình đã học "cứ được bảo dịch thì viết tiếng Lào", nên khi được bảo dịch sang tiếng Thái, gần như không câu nào còn dùng chữ Thái. Hãy đặt 5,3 điểm Thái bây giờ cạnh 5,5 điểm Lào lúc đầu: lỗi cũ chưa hề được sửa, nó chỉ đổi chiều.
 
 Bài học thứ nhất: **đo cả hàng xóm của kỹ năng cần dạy**. Ở đây hàng xóm rõ ràng là tiếng Thái. Nếu bạn dạy mô hình viết SQL cho Postgres, hàng xóm là SQL cho MySQL. Nếu bạn dạy nó trả lời ngắn, hàng xóm là khả năng viết dài khi cần. Hãy liệt kê ba hàng xóm trước khi huấn luyện và chấm chúng ở mỗi lần đánh giá.
 
@@ -69,9 +69,11 @@ Bài học thứ nhất: **đo cả hàng xóm của kỹ năng cần dạy**. �
 
 So hai lần chạy đầu tiên, ta thấy một điều khó đoán trước. Cả hai chỉ có tiếng Lào, cùng khoảng 950 câu, cùng số bước. Bản dịch của người làm tiếng Thái sụp hẳn. Bản dịch của teacher chỉ làm nó mòn đi chút ít. Người dịch thì kém ở chỗ nào?
 
-Bài viết không chứng minh lý do, nên đây chỉ là một giả thuyết hợp lý: câu do một mô hình viết ra thường dễ đoán hơn đối với một mô hình khác. Dễ đoán thì gradient nhỏ, trọng số dịch chuyển ít, và những gì đã học ít bị xáo trộn. Bạn tự kiểm được: đo độ bất ngờ của hai bộ dữ liệu dưới mô hình gốc, rồi đo trọng số đã dịch bao xa sau mỗi lần huấn luyện. [U7](lesson:u-razor) cũng nhìn chuyện quên từ góc này.
+Bài viết không chứng minh lý do, nên đây chỉ là một giả thuyết hợp lý: câu do một mô hình viết ra thường dễ đoán hơn đối với một mô hình khác. Trong gradient của SFT ở SF1, lực kéo lên token mẫu là $1-p$, với $p$ là xác suất student đang cho token ấy. Token vốn dễ đoán có $p$ gần $1$, nên hầu như không kéo gì. Mô hình phải đổi ít, và những gì đã học ít bị xáo trộn.
 
-Lần chạy thứ ba cho bài học thứ hai: **trộn thêm dữ liệu giữ nền rất rẻ**. Khoảng 1.000 câu Thái đủ giữ kỹ năng cũ, thậm chí nhích lên trên mức gốc. Nhưng nó chỉ giữ được thứ bạn đã nghĩ tới mà trộn vào. Những ngôn ngữ láng giềng khác có bị ảnh hưởng không thì phải đo riêng mới biết.
+Bạn tự kiểm được bằng hai phép đo. Một là độ bất ngờ của hai bộ dữ liệu dưới mô hình gốc, tức trung bình của $-\log p$. Hai là đầu ra đã lệch khỏi mô hình gốc bao xa sau mỗi lần huấn luyện, tính bằng KL trên chính các đề dịch sang tiếng Lào. [U7](lesson:u-razor) sẽ cho thấy, trong những thí nghiệm ở đó, KL này đoán mức quên tốt hơn hẳn độ dịch của trọng số.
+
+Lần chạy thứ ba cho bài học thứ hai: **trộn thêm dữ liệu giữ nền rất rẻ**. Đây là replay ở [MT3](lesson:mt-continuation-retention): học cái mới, kèm ôn một ít cái cũ. Khoảng 1.000 câu Thái đủ giữ kỹ năng cũ, thậm chí nhích lên trên mức gốc. Nhưng nó chỉ giữ được thứ bạn đã nghĩ tới mà trộn vào. Những ngôn ngữ láng giềng khác có bị ảnh hưởng không thì phải đo riêng mới biết.
 
 [[19 anim]]
 % scene=forget id=anim-kd-language-gap-2
@@ -80,7 +82,7 @@ Lần chạy thứ ba cho bài học thứ hai: **trộn thêm dữ liệu giữ
 
 ## KD9.6 | "Đạt 93% của teacher" có gì chưa nói?
 
-Bài viết nói student đạt 93% điểm của teacher, tức $44{,}3/47{,}5$. Tỉ lệ đóng khoảng cách ta vừa tính là 92%. Hai số gần như nhau, vậy phân biệt làm gì? Chúng gần nhau chỉ vì student xuất phát từ gần 0. Thử một kỹ năng khác, student đã có sẵn 40 điểm, teacher vẫn 47,5. Huấn luyện xong student được 44. Nó đạt 93% điểm teacher, nghe rất oai, trong khi mới đi được $4/7{,}5\approx53\%$ quãng đường. Hãy báo cả hai tỉ lệ, kèm điểm xuất phát.
+Bài viết nói student đạt 93% điểm của teacher, tức $44{,}3/47{,}5$. Tỉ lệ đóng khoảng cách ta tính ở KD9.4 là 92%. Hai số gần như nhau, nhưng chỉ vì student xuất phát từ gần 0. Thử một kỹ năng khác, student đã có sẵn 40 điểm, teacher vẫn 47,5. Huấn luyện xong student được 44. Nó đạt 93% điểm teacher, nghe rất oai, trong khi mới đi được $4/7{,}5\approx53\%$ quãng đường. Hãy báo cả hai tỉ lệ, kèm điểm xuất phát.
 
 Còn một chỗ nữa cần đọc chậm: 44,7 và 44,3. Bản mẫu để tính chrF++ là do người dịch, và thước đo này đếm ký tự trùng nhau. Student học từ câu của người thì văn phong tự nhiên giống bản mẫu hơn, nên có sẵn chút lợi thế. Khoảng cách 0,4 điểm rất có thể chỉ đến từ đó. Nếu một ngày student vượt teacher trên thước đo này, bạn cũng nên dè dặt đúng như vậy.
 
@@ -89,6 +91,10 @@ Còn một chỗ nữa cần đọc chậm: 44,7 và 44,3. Bản mẫu để tí
 Dự án này hợp với bạn nếu có đủ bốn điều. Kỹ năng phải hẹp và đo được. Teacher phải giỏi hơn rõ rệt, đo trên chính bài kiểm tra của bạn. Student phải có sẵn nền gần đó, ở đây là tiếng Thái; nếu thiếu hẳn nền, vài nghìn câu chỉ dạy được bề mặt, và chrF++ có thể không báo cho bạn biết. Cuối cùng, điều khoản sử dụng của teacher phải cho phép dùng đầu ra để huấn luyện mô hình khác. Điều này phải đọc trong văn bản, đừng suy ra từ việc API vẫn trả lời.
 
 Và trước khi chạy, viết sẵn quy tắc chọn. Ví dụ: "lấy lần chạy có điểm Lào cao nhất **trong số** những lần tiếng Thái không giảm quá 1 điểm". Áp vào bảng trên, lần một và lần hai bị loại, và lần thứ tư thắng lần thứ ba. Nếu viết quy tắc sau khi đã thấy số, bạn rất dễ viết ra đúng quy tắc chọn trúng lần chạy mình đã thích.
+
+:::far Vì sao không cộng hai điểm lại cho gọn?
+Quy tắc trên có dạng ràng buộc của [RM5](lesson:rm-multiobjective): làm một thứ tốt nhất có thể, miễn thứ kia không xuống dưới mức đã hẹn. Cộng hai điểm theo trọng số thì khác, cái hại có thể được "mua" lại. Lần một hơn lần bốn $0{,}4$ điểm Lào và kém $42{,}5$ điểm Thái, nên trọng số Lào phải lớn hơn trọng số Thái hơn $106$ lần thì lần một mới thắng. Nghe vô lý, nhưng ai chỉ nhìn cột Lào là đang đặt trọng số Thái bằng $0$.
+:::
 
 [[26 code]]
 .title KD9 · Đọc bảng, lọc câu và chọn mô hình

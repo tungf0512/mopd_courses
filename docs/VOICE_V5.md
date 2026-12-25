@@ -19,6 +19,26 @@ Gọi người học là "bạn", nói về việc cùng làm là "ta". Không d
 
 Các bước trên là ý để cân nhắc, không phải khuôn. Mười mục mở đầu bằng "Hãy tưởng tượng" thì cũng máy móc như cũ.
 
+## Hai người đọc, hai loại hộp
+
+Hình dung hai học sinh đọc cùng một trang. Một bạn hụt chân khi thuật ngữ chưa được giải thích, khi phép biến đổi nhảy bước, khi công thức tới trước lời. Bạn kia đọc lướt được, nhưng muốn biết vì sao làm thế này chứ không làm thế kia, và ý này là ý nào ở chương khác. Bài phải để bạn thứ nhất đi hết mà không hụt, và cho bạn thứ hai ít nhất một chỗ dừng lại nghĩ.
+
+Hai loại hộp phục vụ hai bạn ấy:
+
+```text
+:::slow Tiêu đề, thường là câu hỏi người học sẽ hỏi
+Giảng lại bước khó nhất bằng một ví dụ nhỏ hơn hoặc số tròn hơn. Khoảng 90 từ.
+:::
+
+:::far Tiêu đề
+Một liên hệ thật với miền khác hay bài khác, hoặc một câu hỏi mở. Khoảng 90 từ.
+:::
+```
+
+Trang hiện `slow` với nhãn "Chậm lại một nhịp" và `far` với nhãn "Nối rộng ra". Mỗi bài nhiều nhất một hộp mỗi loại. `slow` đặt ngay sau đoạn nó giảng lại và không được chỉ nói lại đoạn ấy bằng lời khác. `far` phải kiểm được: dẫn bài nào thì mở bài đó ra xem. Hộp không chứa số liệu hay khẳng định mới về một bài báo.
+
+Khi dẫn sang bài khác, nói rõ cái gì giống nhau ("vẫn là phép trừ baseline ở R3, chỉ khác là baseline bây giờ là trung bình của nhóm"), đừng chỉ "xem R7". Mục `.pre` và `.next` kèm lý do cho từng mã bài. `.next` chỉ dẫn tới bài đứng sau trong menu.
+
 ## Tiếng Việt tự nhiên
 
 - Viết câu tiếng Việt trọn vẹn. Bản gốc hay viết kiểu "Standard sigmoid SimPO loss là...", "objective chưa chứng minh...". Hãy hiểu ý rồi **nói lại từ đầu**, đừng thay từng chữ.
@@ -84,7 +104,7 @@ Tên ngắn trong menu, tối đa 40 ký tự
 
 1. danh sách số
 
-:::note Tiêu đề hộp            key, note, warn, analogy
+:::note Tiêu đề hộp            key, note, warn, analogy, slow, far
 Nội dung
 :::
 

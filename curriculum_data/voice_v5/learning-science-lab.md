@@ -19,15 +19,17 @@ Hôm nay bạn đọc một bài báo và hiểu. Tuần sau bạn còn kể l�
 - Tăng hoặc giảm mức hướng dẫn theo điều bạn đã biết và lỗi bạn đang mắc; nhận ra lúc nào khó là có ích, lúc nào khó chỉ làm quá tải.
 - Xếp lịch ôn giãn cách và xen kẽ, có phản hồi và có lần thử lại; tính được một phép kiểm tra độ tự tin nhỏ.
 - Nối mục tiêu với bài làm và tiêu chí chấm, rồi viết đề cương một nghiên cứu về việc học mà không kết luận quá tay.
-.pre HS, bài về giảng lại, dựng lại và vận dụng. Nếu chưa có nền RL, hãy dùng ví dụ trong F1 để thực hành trước.
-.next Áp dụng ngay chuỗi Preflight → Pauses → Learning Studio → Delayed Review ở F1, GRPO, KL, MOPD và MR15.
+.pre HS, bài về giảng lại, dựng lại và vận dụng, nhất là phép tính KL trên hai hành động ở HS.7. Nếu chưa có nền RL, hãy dùng ví dụ trong F1 để thực hành trước.
+.next Bài 1 là chỗ đầu tiên để thử những thói quen này. Về sau, F1, GRPO, KL, MOPD và MR15 đều có đủ chuỗi Preflight (thử trước khi đọc) → Pauses (dừng lại nghĩ) → Learning Studio (tự viết) → Delayed Review (ôn sau vài ngày).
 [[/]]
 
 Bài HS cho bạn các thói quen. Bài này hỏi tiếp: bằng chứng nào đứng sau chúng, và bằng chứng ấy cho phép ta tin tới đâu?
 
+Phần lớn ví dụ lấy từ hai chủ đề. Một là KL, con số đo hai bảng xác suất lệch nhau bao nhiêu, mà bạn vừa tính ở HS.7. Hai là causal mask, quy tắc cấm mỗi token nhìn các token đứng sau nó; F6 sẽ dạy kỹ. Đề nào dùng tới thứ bạn chưa học thì cứ để dành, phần bàn về cách học vẫn đọc được bình thường.
+
 ## LS.1 | Đọc trôi chảy chưa có nghĩa là nhớ được
 
-Có lẽ bạn từng gặp cảnh này: đọc một chứng minh thấy dòng nào cũng rõ, gấp sách lại thì không viết nổi dòng đầu tiên. Lúc đọc, trang sách làm hộ bạn phần khó nhất là nhớ ra bước tiếp theo.
+Có lẽ bạn từng gặp cảnh này: đọc một chứng minh thấy dòng nào cũng rõ, gấp sách lại thì không viết nổi dòng đầu tiên. Lúc đọc, trang sách làm hộ bạn phần khó nhất, tức là nhớ ra bước tiếp theo.
 
 Vì thế ta cần tách ba kết quả: làm được **ngay khi đang học**, **nhớ được** sau một thời gian không nhìn nguồn, và **vận dụng được** khi tình huống hoặc giả định thay đổi. Kết quả thứ nhất tốt không bảo đảm hai kết quả sau. Đó cũng là lý do trang web không gắn nhãn "thành thạo" chỉ vì bạn tích đủ ô, viết dài, hay làm đúng quiz ngay sau khi đọc.
 
@@ -87,7 +89,7 @@ Bạn có thể thử ngay ba nấc ấy với KL ở lab dưới đây: một p
 
 Làm mười bài forward KL liền nhau, đến bài thứ ba bạn đã thôi không đọc kỹ đề nữa. Ngoài đời, chẳng ai ghi sẵn trên đề rằng phải dùng công thức nào. Học xen kẽ là trộn những dạng bài gần nhau để mỗi lần bạn phải tự hỏi "bài này thuộc loại nào?".
 
-Các cặp dễ nhầm rất hợp để trộn: forward và reverse KL, hay tính trên toàn từ điển và ước lượng bằng lấy mẫu. Muốn trộn có ích thì bạn cần biết sơ qua từng dạng, có dấu hiệu để phân biệt và có phản hồi. Trộn cũng không luôn thắng học theo khối; kết quả tùy loại bài, tùy mức giống nhau giữa lúc luyện và lúc kiểm tra, và tùy điều bạn đã biết.
+Các cặp dễ nhầm rất hợp để trộn. Forward và reverse KL là một cặp như thế: ở HS.7, cùng hai bảng xác suất mà đổi bên cho trọng số thì ra hai con số khác nhau. Một cặp nữa là tính chính xác trên toàn từ điển và ước lượng bằng vài token lấy mẫu. Muốn trộn có ích thì bạn cần biết sơ qua từng dạng, có dấu hiệu để phân biệt và có phản hồi. Trộn cũng không luôn thắng học theo khối; kết quả tùy loại bài, tùy mức giống nhau giữa lúc luyện và lúc kiểm tra, và tùy điều bạn đã biết.
 
 ## LS.6 | Bạn đang chép lại, hay đang nghĩ ra điều gì mới?
 
@@ -130,7 +132,7 @@ Lấy một chủ đề bất kỳ, chẳng hạn KL. Người mới học và n
 
 ## LS.11 | Điều trang web này chưa chứng minh được
 
-Mười mục vừa rồi dẫn khá nhiều nghiên cứu, nên rất dễ có cảm giác trang web này đã được chứng minh là hiệu quả. Ta cần dừng lại ở đây một chút.
+Mười mục vừa rồi dẫn khá nhiều nghiên cứu, nên rất dễ có cảm giác trang web này đã được chứng minh là hiệu quả. Cảm giác ấy sai: bằng chứng về một ý không tự chuyển sang mọi trang web dùng ý đó.
 
 :::warn Bằng chứng dừng ở đâu
 Các kết quả ở trên đến từ thí nghiệm với tài liệu, học sinh, sinh viên và bối cảnh khác nhau. Chưa có thử nghiệm ngẫu nhiên nào cho thấy chính trang MOPD này giúp người nghiên cứu học sâu hơn.
@@ -140,7 +142,7 @@ Lịch 1–3–7–14–30, mức hướng dẫn, cách chọn câu hỏi và b�
 
 ## LS.12 | Muốn biết bản này có tốt hơn bản v4, phải làm gì?
 
-Đây là một bài tập nghiên cứu hay, vì chính bạn đang là người dùng. Hỏi mọi người có thích không thì dễ, còn đo xem họ học được hơn không thì cần năm bước.
+Hộp cảnh báo vừa rồi để lại một câu hỏi: muốn có bằng chứng thật thì phải làm gì? Đây là một bài tập nghiên cứu hay, vì chính bạn đang là người dùng. Lấy v4, bản trước của trang này, làm mốc so. Hỏi mọi người có thích không thì dễ, còn đo xem họ học được hơn không thì cần năm bước.
 
 1. Nói rõ bạn nghiên cứu ai, họ đã biết gì, và cần giỏi việc gì. Chuẩn bị một bài kiểm tra trì hoãn chưa lộ đáp án, rồi chọn trước kết quả chính và khoảng thời gian chờ.
 2. Chọn đơn vị để chia nhóm ngẫu nhiên, cách chia theo khối và đơn vị phân tích cho khớp nhau. Ghi lại việc hai nhóm có dùng lẫn bản của nhau không và họ dùng thật bao nhiêu. Nếu chia theo lớp thì mỗi lớp là một đơn vị, đừng đếm từng học viên như thể họ được chia độc lập.
@@ -150,7 +152,7 @@ Lịch 1–3–7–14–30, mức hướng dẫn, cách chọn câu hỏi và b�
 
 ## LS.13 | Chọn số đẹp để báo cáo cũng là một cách tự lừa mình
 
-Giả sử bạn đo mười quiz, ba nhóm học viên, bốn thời điểm, rồi chỉ báo cáo chỗ tăng nhiều nhất. Dù cách học mới chẳng có tác dụng gì, thế nào cũng có một ô trông ấn tượng. Đây đúng là vấn đề khi người ta chọn những dòng benchmark đẹp nhất để khoe.
+Bước 1 ở trên bắt bạn chọn *trước* kết quả chính. Lý do nằm ở đây. Giả sử bạn đo mười quiz, ba nhóm học viên, bốn thời điểm, rồi chỉ báo cáo chỗ tăng nhiều nhất trong $10\times3\times4=120$ ô. Dù cách học mới chẳng có tác dụng gì, thế nào cũng có một ô trông ấn tượng. Đây đúng là vấn đề khi người ta chọn những dòng benchmark đẹp nhất để khoe.
 
 Cách phòng là chốt trước khi bắt đầu: kết quả chính, nhóm người học, bài vận dụng trì hoãn, cách chia nhóm và cách phân tích. Khi cần, giữ thông tin về cụm học viên và cụm bài, số người bỏ cuộc và số người hoàn thành. [SY2](lesson:sy-selection-validity) giải thích logic chung của việc chọn lọc, nhưng bạn vẫn phải tự xét tính hợp lệ cho thử nghiệm của mình.
 
@@ -164,13 +166,17 @@ Còn hai ngộ nhận nữa. Điểm quiz ngay sau khi học tăng chưa cho bi�
 
 Chọn một mẩu nhỏ, như causal mask hoặc gradient của softmax. Đừng chọn cả chương. Tự viết lời giải đầu tiên, ghi mức tự tin bên cạnh. Bí thì chuyển sang chế độ có hướng dẫn. Sửa xong, ghi rõ lỗi thuộc loại nào: định nghĩa, giả định, đại số, trục hay cài đặt. Lần tự giải kế tiếp dùng số hoặc shape khác, để chắc rằng bạn không chỉ nhớ đáp số.
 
-Cuối buổi, tự chấm năm mặt: hiểu cơ chế, suy công thức, viết code, chẩn đoán lỗi, vận dụng. Dùng thang 0–3 ở bài LT cho từng mặt và đừng cộng lại. Có người viết code đúng nhờ nhìn mẫu, và cần một bài giải thích. Có người hiểu công thức, và cần một bài gỡ lỗi lấy trung bình. Hãy chọn bài luyện tiếp theo dựa vào lỗi vừa thấy, đừng dựa vào cảm giác đọc trôi.
+Cuối buổi, tự chấm năm mặt: hiểu cơ chế, suy công thức, viết code, chẩn đoán lỗi, vận dụng. Dùng thang ở LT.9 cho từng mặt, từ 0 là chưa có bằng chứng tới 3 là làm được cả biến thể, và đừng cộng lại. Có người viết code đúng nhờ nhìn mẫu, và cần một bài giải thích. Có người hiểu công thức, và cần một bài gỡ lỗi lấy trung bình. Hãy chọn bài luyện tiếp theo dựa vào lỗi vừa thấy, đừng dựa vào cảm giác đọc trôi.
 
 ## LS.15 | Vài hôm sau, thử đề này
 
-Batch 2, query có 2 head, mỗi head 4 chiều ($D_h=4$). Cache đang giữ 5 token, giờ thêm 2 token mới. Bảng điểm attention có shape gì, và mỗi query mới được nhìn những key nào? Hãy tự làm trước khi đọc tiếp.
+Đây là một đề mẫu về causal mask, dành cho người đã học F6; nếu chưa, hãy đánh dấu và quay lại sau.
 
-Có tất cả $5+2=7$ key, nên bảng điểm có shape $[2,2,2,7]$. Hai query mới đứng ở vị trí tuyệt đối 5 và 6. Query 5 không được nhìn key 6, còn query 6 nhìn được các key từ 0 tới 6. Nếu bạn chỉ tạo một mask vuông $2\times2$ thì bạn đã quên 5 key cũ trong cache. Bao lâu thì nên thử lại đề này? Không có con số chuẩn cho mọi người.
+Batch 2, query có 2 head, mỗi head 4 chiều ($D_h=4$). Cache, nơi mô hình cất key và value của những token đã đọc để khỏi tính lại, đang giữ 5 token, giờ thêm 2 token mới. Bảng điểm attention có shape gì, và mỗi query mới được nhìn những key nào? Hãy tự làm trước khi đọc tiếp.
+
+Bảng điểm có bốn trục: batch, head, query, key. Batch 2, 2 head, 2 query mới. Số key là $5+2=7$, vì key cũ trong cache vẫn được nhìn tới. Shape là $[2,2,2,7]$. Số chiều $D_h=4$ không xuất hiện, do mỗi cặp query và key đã nhân vô hướng thành một con số.
+
+Hai query mới đứng ở vị trí tuyệt đối 5 và 6. Query 5 không được nhìn key 6, còn query 6 nhìn được các key từ 0 tới 6. Nếu bạn chỉ tạo một mask vuông $2\times2$ thì bạn đã quên 5 key cũ trong cache. Còn bao lâu thì nên thử lại đề này thì không có con số chuẩn cho mọi người.
 
 Nếu bạn dùng AI, hãy lưu câu hỏi hoặc mô tả gợi ý đã nhận, để sau này đọc lại bài làm còn hiểu nó nói lên điều gì. Bạn có thể so bài vận dụng trước và sau theo cùng tiêu chí để theo dõi mình. Một buổi học của một người thì chưa nói được gì về hiệu quả của cả trang web; muốn biết điều đó phải làm nghiên cứu có đối chứng như ở LS.12.
 
@@ -196,7 +202,7 @@ Vậy khi nào nên bớt gợi ý? Hãy nhìn bài làm. Bạn tự làm đúng
 
 ## LS.18 | Khó tới đâu thì có ích?
 
-Tự nhớ khó hơn đọc lại, và cái khó ấy có thể giúp bạn học. Từ đó nhiều người suy ra: càng khó càng tốt. Nhưng ký hiệu lạ không ai giải thích cũng khó, đề đòi kiến thức bạn chưa học cũng khó, và những cái khó ấy chỉ gây nhiễu.
+Tự nhớ khó hơn đọc lại, và cái khó ấy có thể giúp bạn học. Từ đó nhiều người suy ra rằng càng khó càng tốt. Nhưng ký hiệu lạ không ai giải thích cũng khó, đề đòi kiến thức bạn chưa học cũng khó, và những cái khó ấy chỉ gây nhiễu.
 
 Dấu hiệu nên nhìn là bạn có *sửa được lỗi sau khi nhận phản hồi* không, chứ đừng đếm số giờ vật lộn. Có người nói phải làm đúng 70% thì mới là vừa sức; không có một tỉ lệ như vậy đúng cho mọi công thức, mọi bài gỡ lỗi và mọi người.
 
@@ -212,7 +218,7 @@ Một trình tự đáng thử: học từng phương pháp bằng ví dụ có 
 
 Pan và Rickard tổng hợp các nghiên cứu và thấy rằng việc tự nhớ lại giúp vận dụng tới đâu còn tùy bài kiểm tra giống bài luyện thế nào, cùng nhiều yếu tố khác. Thuộc flashcard vì thế không hứa hẹn bạn sẽ làm được mọi bài nghiên cứu.
 
-Còn lịch 1–3–7–14–30 thì sao? Nó dựa trên mức bạn tự chấm và số vòng đã ôn. "Đến hạn" là một lời nhắc, không phải phép đo rằng bạn đã quên. "Chưa đến hạn" cũng không có nghĩa là bạn đã vững. Bạn cứ đổi lịch theo hạn chót, chất lượng nhớ lại và sức của mình, và ghi đó là điều chỉnh thực hành. Vài lần tự chấm thì chưa vẽ được đường quên của riêng bạn.
+Lịch 1–3–7–14–30 thuộc về nút giãn cách. Nó dựa trên mức bạn tự chấm và số vòng đã ôn. "Đến hạn" là một lời nhắc, không phải phép đo rằng bạn đã quên. "Chưa đến hạn" cũng không có nghĩa là bạn đã vững. Bạn cứ đổi lịch theo hạn chót, chất lượng nhớ lại và sức của mình, và ghi đó là điều chỉnh thực hành. Vài lần tự chấm thì chưa vẽ được đường quên của riêng bạn.
 
 ## LS.20 | Phản hồi chỉ xong khi bạn đã thử lại
 
@@ -224,7 +230,7 @@ Học cùng người khác cũng vậy. Hai người ngồi đọc chung, hoặc
 
 ## LS.21 | Chấm điểm cho sự tự tin
 
-Giờ ta biến câu "mình khá chắc" thành một con số kiểm tra được. Trước khi làm một câu có tiêu chí đúng sai rõ ràng, hãy ghi $p$, xác suất mà bạn tin rằng **mình sẽ làm đúng câu này**, với mức trợ giúp đã định. Chấm xong, đặt $y=1$ nếu đạt, $y=0$ nếu chưa. Điểm Brier là trung bình của $(p-y)^2$ trên các câu. Càng nhỏ thì dự báo càng tốt. Lưu ý nó chấm *dự báo*, không chấm mức thành thạo.
+LS.9 khuyên bạn ghi mức tự tin ra rồi so với kết quả. Giờ ta biến phép so sánh ấy thành một con số. Trước khi làm một câu có tiêu chí đúng sai rõ ràng, hãy ghi $p$, xác suất mà bạn tin rằng **mình sẽ làm đúng câu này**, với mức trợ giúp đã định. Chấm xong, đặt $y=1$ nếu đạt, $y=0$ nếu chưa. Điểm Brier là trung bình của $(p-y)^2$ trên các câu. Càng nhỏ thì dự báo càng tốt. Lưu ý nó chấm *dự báo*, không chấm mức thành thạo.
 
 Thử với bốn câu: $p=(0{,}8;\,0{,}8;\,0{,}6;\,0{,}6)$ và kết quả $y=(1;\,0;\,1;\,0)$. Bạn tự tin trung bình $0{,}7$ nhưng chỉ đúng $0{,}5$, tức là hơi quá tự tin. Điểm Brier bằng
 
@@ -234,15 +240,23 @@ Một người khác lười hơn, câu nào cũng ghi $0{,}5$. Người ấy đ
 
 Người thứ ba ghi $p=(0{,}9;\,0{,}9;\,0{,}1;\,0{,}1)$. Tự tin trung bình $0{,}5$, tỉ lệ đúng cũng $0{,}5$, nhìn thì khớp tuyệt đối. Nhưng hai câu chắc chắn nhất chỉ đúng một nửa, hai câu tưởng sẽ sai cũng đúng một nửa. Điểm Brier là $0{,}41$, tệ nhất trong ba người. Quá tự tin ở nhóm này đã bù cho thiếu tự tin ở nhóm kia.
 
+:::slow Vì sao ghi toàn $0{,}5$ lại thắng?
+Xét riêng một nhóm hai câu, làm đúng một câu và sai một câu. Ghi $0{,}5$ cho cả hai thì mỗi câu bị phạt $0{,}25$, trung bình $0{,}25$. Ghi $0{,}9$ thì câu đúng chỉ bị phạt $0{,}01$, nhưng câu sai bị phạt $0{,}81$, trung bình $0{,}41$. Phép bình phương làm một lần sai lúc đang rất chắc tốn hơn nhiều so với phần lợi của lần đúng. Với nhóm chỉ đúng một nửa, con số tốt nhất để ghi chính là một nửa.
+:::
+
 Bài học là **chênh lệch trung bình bằng 0 chưa đủ** để nói một người tự đánh giá chuẩn. Ta cần xem riêng ba điều: tự tin có khớp tỉ lệ đúng trong từng nhóm không, có phân biệt được câu dễ với câu khó không, và điểm chung ra sao.
 
 Khi tự làm, hãy ghi $p$ **trước** khi xem phản hồi, tách riêng theo loại bài và mức trợ giúp, và đừng chỉ chọn những câu mình tự tin. Nếu chấm có điểm lẻ như $0{,}5$, hãy quy định trước thế nào là "đạt" rồi mới đưa vào công thức, hoặc dùng một thang khác. Bốn câu ở đây chỉ để hiểu phép tính, chưa đủ để ước lượng độ tự tin ổn định của ai. Trang web cũng chưa thu kết quả đúng sai và chưa tự tính Brier từ câu trả lời của bạn; lab cuối bài tính trên dữ liệu giả định.
 
+:::far Người ta cũng chấm mô hình theo cách này
+Thay người làm bài bằng một mô hình thì phép tính vẫn y nguyên. [HF2](lesson:hf-reward) dùng Brier để so hai reward model cùng đúng $80\%$, một nói $0{,}8$, một nói $0{,}99$. [RM3](lesson:rm-uncertainty) gom các câu có cùng mức tự tin rồi đếm tỉ lệ đúng, như ta vừa làm với hai nhóm. [IT3](lesson:it-logloss) thay bình phương bằng log của xác suất. Hai cách chấm có chung một tính chất: muốn điểm kỳ vọng tốt nhất, bạn phải ghi đúng con số mình tin.
+:::
+
 ## LS.22 | Bài kiểm tra có đo đúng thứ bạn muốn biết?
 
-Muốn biết ai đó có gỡ được lỗi mask không, ta hỏi "KV viết tắt của gì?". Người ấy trả lời đúng. Ta biết thêm được gì về khả năng gỡ lỗi? Hầu như không gì cả.
+Muốn biết ai đó có gỡ được lỗi mask không, ta hỏi "KV viết tắt của gì?". Người ấy trả lời đúng, và ta hầu như chưa biết thêm gì về khả năng gỡ lỗi của họ.
 
-Hội đồng Nghiên cứu Quốc gia Hoa Kỳ (National Research Council) mô tả việc đánh giá bằng ba góc phải khớp nhau: **năng lực** ta muốn hiểu, **bài làm** cho ta thấy điều gì đó, và **cách diễn giải** điều thấy được. Với năng lực gỡ lỗi mask, bài làm phải bắt người học chỉ ra lỗi, nói hậu quả, hoặc sửa một biến thể. Một câu trả lời dài và trôi chảy có khi phản ánh khả năng viết, hoặc sự trợ giúp, nhiều hơn là kỹ năng ta quan tâm.
+Hội đồng Nghiên cứu Quốc gia Hoa Kỳ (National Research Council) mô tả việc đánh giá bằng ba góc phải khớp nhau: **năng lực** ta muốn hiểu, **bài làm** cho ta thấy điều gì đó, và **cách diễn giải** điều thấy được. Với năng lực gỡ lỗi mask, bài làm phải bắt người học chỉ ra lỗi, nói hậu quả, hoặc sửa một biến thể. Một câu trả lời dài và trôi chảy có khi phản ánh khả năng viết, hoặc sự trợ giúp, nhiều hơn là kỹ năng ta quan tâm. Reward model cũng mắc đúng chuyện này: B6 kể trường hợp bộ chấm hơi thích câu dài, thế là mô hình học cách viết lê thê.
 
 Tiêu chí chấm nên mô tả bằng điều nhìn thấy được: đúng sự kiện và shape, đúng giả định, lập luận hợp lệ, xử lý được trường hợp biên. "Khá" hay "tốt" thì mỗi người hiểu một kiểu.
 

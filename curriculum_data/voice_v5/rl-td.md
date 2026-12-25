@@ -19,17 +19,29 @@ Bạn đang lái xe về nhà và đoán còn 30 phút nữa. Vừa rẽ vào đ
 - Giải thích eligibility trace, và kiểm tra rằng nhìn tới trước hay nhìn ngược lại đều cho cùng tổng cập nhật khi value được giữ cố định.
 - Phân biệt ba chuyện dễ lẫn: ván kết thúc thật, ván bị cắt từ bên ngoài, và sai lệch do lời đoán chưa chính xác.
 - Chỉ ra cập nhật TD khác việc hạ gradient của bình phương Bellman error, bằng một ví dụ tính tay.
-.pre R2 và R6. Trong cả bài, policy được giữ nguyên; ta chỉ chấm điểm nó.
-.next R8 bắt đầu sửa policy. R10 ghép chuỗi TD error thành advantage.
+.pre R2 về $V^\pi$, phương trình Bellman và GAE; R6 về phép cập nhật khi biết luật chơi. Trong cả bài, policy được giữ nguyên; ta chỉ chấm điểm nó.
+.next R8 bắt đầu sửa policy. R10 dùng chuỗi TD error của bài này để tính advantage cho actor.
 [[/]]
 
 ## R7.1 | Đợi hết ván, hay sửa ngay sau một bước?
 
-Muốn biết $V^\pi(s)$ mà không biết luật chơi, cách thẳng nhất là chơi thật. Bắt đầu từ $s$, đi theo $\pi$ tới hết ván, ghi lại return, rồi kéo $V(s)$ về phía con số đó. Đó là **Monte Carlo** (MC). Nếu policy cố định và ván kết thúc đàng hoàng, mỗi return là một mẫu không thiên lệch của $V^\pi(s)$: từng ván có may rủi, nhưng trung bình thì đúng.
+Muốn biết $V^\pi(s)$ mà không biết luật chơi, cách thẳng nhất là chơi thật. Bắt đầu từ $s$, đi theo $\pi$ tới hết ván, ghi lại return (tổng reward đã chiết khấu của ván ấy), rồi kéo $V(s)$ về phía con số đó. Đó là **Monte Carlo** (MC), cùng một ý với chuyện đo chiều cao vài trăm em ở F1: rút mẫu rồi lấy trung bình. Nếu policy cố định và ván kết thúc đàng hoàng, mỗi return là một mẫu không thiên lệch của $V^\pi(s)$: từng ván có may rủi, nhưng trung bình thì đúng.
+
+"Kéo về phía" là một phép tính bạn đã gặp ở R5.7, lúc cập nhật trung bình mà không phải nhớ mọi kết quả cũ:
+
+$$V(s)\leftarrow V(s)+\alpha\,[\text{mục tiêu}-V(s)]$$
+
+Trong đó $\alpha$ là learning rate, nói mỗi lần dịch bao nhiêu phần của khoảng cách. Các thuật toán trong bài này đều dùng đúng dòng ấy. Chúng khác nhau ở con số đặt vào chỗ "mục tiêu", và với MC thì đó là return.
 
 Có một chi tiết nhỏ khi ván đi qua cùng một trạng thái nhiều lần. Bạn có thể chỉ tính lần ghé đầu (first-visit) hoặc tính mọi lần ghé (every-visit). Các return trong cùng một ván thường tương quan với nhau, nên đừng đếm chúng như những mẫu độc lập.
 
-MC phải đợi, còn **TD(0)** thì không. Sau một bước, nó đã có reward $r$ và trạng thái mới $s'$, nên lấy luôn $r+\gamma V(s')$ làm mục tiêu. Dùng lời đoán $V(s')$ của chính mình để tạo mục tiêu gọi là **bootstrap**. Lời đoán ấy có thể sai, nên mục tiêu cũng sai theo. Nhưng đừng vội kết luận TD học ra kết quả sai. Với bảng value, dữ liệu do chính policy đang xét sinh ra, mọi trạng thái được ghé đủ nhiều và learning rate giảm đúng cách, TD hội tụ về $V^\pi$. Lời đoán sai lúc đầu được sửa dần, và mục tiêu cũng đúng dần.
+MC phải đợi, còn **TD(0)** thì không. Sau một bước, nó đã có reward $r$ và trạng thái mới $s'$, nên lấy luôn $r+\gamma V(s')$ làm mục tiêu. Đây là vế phải của phương trình Bellman ở R2, trong đó trung bình trên mọi $s'$ được thay bằng đúng một $s'$ vừa gặp. Dùng lời đoán $V(s')$ của chính mình để tạo mục tiêu gọi là **bootstrap**. Còn khoảng chênh giữa mục tiêu và lời đoán cũ,
+
+$$\delta=r+\gamma V(s')-V(s),$$
+
+gọi là TD error. Nó cho biết bước vừa rồi tốt hay tệ hơn ta tưởng bao nhiêu, giống lúc bạn rẽ vào đường lớn, thấy kẹt xe và phải cộng thêm 20 phút vào lời đoán.
+
+Lời đoán $V(s')$ có thể sai, nên mục tiêu cũng sai theo. Nhưng đừng vội kết luận TD học ra kết quả sai. Với bảng value, dữ liệu do chính policy đang xét sinh ra, mọi trạng thái được ghé đủ nhiều và learning rate giảm đúng cách, TD hội tụ về $V^\pi$. Lời đoán sai lúc đầu được sửa dần, và mục tiêu cũng đúng dần.
 
 Giữa hai cực còn cả một dải lựa chọn: đi $n$ bước thật rồi mới bootstrap.
 
@@ -53,15 +65,15 @@ Giữa hai cực còn cả một dải lựa chọn: đi $n$ bước thật rồ
 
 ## R7.2 | Không chọn được $n$ thì trộn hết
 
-Chọn $n$ bằng mấy? Thay vì chọn một, ta lấy trung bình có trọng số của mọi $n$, với $n$ càng lớn thì trọng số càng nhỏ dần theo $\lambda$. Kết quả gọi là **$\lambda$-return**. Khi ván còn $H$ bước:
+Mục tiêu n-step bắt ta chọn một con số $n$, mà không có $n$ nào hợp với mọi bài toán. Có thể khỏi chọn: lấy trung bình có trọng số của mọi mục tiêu $G^{(n)}$, và mỗi lần $n$ tăng 1 thì trọng số nhân thêm $\lambda$, một số từ 0 tới 1. Kết quả gọi là **$\lambda$-return**, và $\lambda$ ở đây chính là núm vặn của GAE ở R2. Khi ván còn $H$ bước:
 
 $$G^\lambda=(1-\lambda)\sum_{n=1}^{H-1}\lambda^{n-1}G^{(n)}+\lambda^{H-1}G^{(H)}$$
 
-Số hạng cuối trông hơi lạc loài, nhưng nó có lý do. Các trọng số trong tổng cộng lại mới được $1-\lambda^{H-1}$, phần còn thiếu dồn hết cho $G^{(H)}$ để tổng vừa đúng bằng 1.
+Số hạng cuối trông hơi lạc loài, nhưng nó có lý do. Theo công thức cấp số nhân, $1+\lambda+\dots+\lambda^{H-2}=(1-\lambda^{H-1})/(1-\lambda)$. Nhân với $1-\lambda$ đứng ngoài, các trọng số trong tổng cộng lại mới được $1-\lambda^{H-1}$. Phần còn thiếu dồn hết cho $G^{(H)}$ để tổng vừa đúng bằng 1.
 
 Thử hai đầu mút. $\lambda=0$ chỉ còn $G^{(1)}$, tức TD một bước. $\lambda=1$ chỉ còn $G^{(H)}$, tức return tới hết ván. Có một điều cần để ý: nếu rollout bị cắt giữa chừng thì ngay cả $G^{(H)}$ cũng còn một lời đoán ở cuối, nên $\lambda=1$ lúc đó chưa phải là Monte Carlo trọn vẹn.
 
-Công thức trên nhìn tới trước, nên phải đợi các bước sau mới tính được. Có cách nào cập nhật ngay khi từng bước xảy ra không? Có, nếu ta nhớ xem mình vừa đi qua những đâu.
+Công thức trên nhìn tới trước, nên phải đợi các bước sau mới tính được. Muốn cập nhật ngay khi từng bước xảy ra, ta phải làm ngược lại: nhớ xem mình vừa đi qua những đâu, và khi có TD error mới thì gửi nó về cho những chỗ ấy.
 
 [[9 mathdeep]]
 % công thức (giữ nguyên): e_t(s)=\gamma\lambda e_{t-1}(s)+\mathbf{1}\{s_t=s\},\qquad \Delta V(s)=\alpha\,\delta_t e_t(s)
@@ -73,7 +85,7 @@ Công thức trên nhìn tới trước, nên phải đợi các bước sau m�
 
 ## R7.3 | Hết ván thật và hết giờ là hai chuyện khác nhau
 
-Đây là chỗ nhiều đoạn mã RL sai mà không báo lỗi. Một ván có thể dừng vì hai lý do. Hoặc bài toán thật sự kết thúc (termination): robot đã ngã, ván cờ đã xong, và sau đó không còn gì để nhận, nên giá trị phía sau bằng 0. Hoặc ta ngừng thu dữ liệu vì đủ số bước (truncation): robot vẫn đang đi, chỉ là máy quay tắt. Khi đó tương lai vẫn còn, và ta phải bootstrap bằng value của quan sát cuối cùng, *trước khi* môi trường reset. Lấy nhầm quan sát sau reset là đã nối đuôi ván này vào đầu ván khác.
+Mọi mục tiêu ở trên đều có câu "nếu ván kết thúc thì bỏ phần bootstrap". Chữ "kết thúc" ấy phải hiểu cho chặt, và đây là chỗ nhiều đoạn mã RL sai mà không báo lỗi. Một ván có thể dừng vì hai lý do. Hoặc bài toán thật sự kết thúc (termination): robot đã ngã, ván cờ đã xong, và sau đó không còn gì để nhận, nên giá trị phía sau bằng 0. Hoặc ta ngừng thu dữ liệu vì đủ số bước (truncation): robot vẫn đang đi, chỉ là máy quay tắt. Khi đó tương lai vẫn còn, và ta phải bootstrap bằng value của quan sát cuối cùng, *trước khi* môi trường reset. Lấy nhầm quan sát sau reset là đã nối đuôi ván này vào đầu ván khác.
 
 Thử với số: lấy $r=1$, $\gamma=0{,}9$ và $V(s')=4$. Nếu ván kết thúc thật, mục tiêu là $1$. Nếu chỉ bị cắt, mục tiêu là $1+0{,}9\times4=4{,}6$.
 
@@ -111,6 +123,16 @@ $$0{,}3\times0{,}72+0{,}21\times1{,}224+0{,}49\times2{,}52=1{,}70784$$
 
 Trừ $V=0{,}4$ còn sai số $1{,}30784$. Lab in ra $2{,}90784$ cho trạng thái này, vì nó được ghé lại ở bước cuối và lần ghé đó góp thêm $2-0{,}4=1{,}6$. Nếu bạn xóa dấu vết của lần ghé cũ, phần $1{,}30784$ sẽ bị tính hụt.
 
+:::slow Dấu vết ra cùng con số ấy bằng đường nào?
+Tính ba TD error trước. Bước một: $0+0{,}9\times0{,}8-0{,}4=0{,}32$. Bước hai: $1+0{,}9\times0{,}4-0{,}8=0{,}56$. Bước ba kết thúc: $2-0{,}4=1{,}6$.
+
+Dấu vết để lại từ lần ghé đầu là $1$, rồi phai thành $0{,}63$ và $0{,}3969$, vì $\gamma\lambda=0{,}9\times0{,}7=0{,}63$. Nhân từng cặp rồi cộng:
+
+$$0{,}32+0{,}63\times0{,}56+0{,}3969\times1{,}6=1{,}30784$$
+
+Đúng sai số vừa tính, mà ta không cần ba mục tiêu nào cả, chỉ cần từng bất ngờ khi nó tới.
+:::
+
 Bây giờ thử đổi cách ván dừng lại. Giả sử bước cuối chỉ là hết giờ và value của quan sát cuối là $4$. Mục tiêu tại bước đó là $2+0{,}9\times4=5{,}6$, trong khi kết thúc thật thì chỉ là $2$. Nếu buffer tự động reset, hãy lưu riêng quan sát cuối, vì quan sát mới thuộc về ván khác.
 
 Một phép thử nhanh cho mã n-step của bạn: đặt $n$ lớn hơn số bước còn lại. Nếu ván kết thúc thật, kết quả phải tự rút về đúng return MC, không đọc quá cuối mảng. Còn khi có cả ván bị cắt, một cờ `done` duy nhất là chưa đủ, vì có hai câu hỏi cần trả lời riêng. Mục sau nói về hai câu hỏi đó.
@@ -125,7 +147,7 @@ Bạn có thể tự bắt lỗi này. Tạo buffer có hai ván, đặt TD erro
 
 ## R7.6 | TD không phải là hạ gradient của Bellman error
 
-Nhìn $\alpha\,[r+\gamma V(s')-V(s)]$, ta dễ nghĩ đây là một bước gradient descent trên bình phương của phần trong ngoặc. Thử trên bài toán nhỏ nhất có thể: một trạng thái tự quay về chính nó, reward $1$, $\gamma=0{,}9$, value là một tham số $V_w(s)=w$. Khi đó TD error là $1+0{,}9w-w=1-0{,}1w$.
+Tới đây ta cập nhật bằng công thức "kéo về phía mục tiêu" mà chưa hỏi nó có đang làm giảm một loss nào không. Nhìn $\alpha\,[r+\gamma V(s')-V(s)]$, ta dễ nghĩ đây là một bước gradient descent trên bình phương của phần trong ngoặc. Thử trên bài toán nhỏ nhất có thể: một trạng thái tự quay về chính nó, reward $1$, $\gamma=0{,}9$, value là một tham số $V_w(s)=w$. Khi đó TD error là $1+0{,}9w-w=1-0{,}1w$.
 
 TD coi mục tiêu $1+0{,}9w$ như một con số cố định, nên bước cập nhật là $w\leftarrow w+\alpha(1-0{,}1w)$. Vì chỉ lấy đạo hàm qua một nửa biểu thức, nó được gọi là **semi-gradient**. Còn nếu hạ gradient thật của $\tfrac12[1+0{,}9w-w]^2$, đạo hàm đi qua cả hai chỗ có $w$ và cho hệ số $-0{,}1$, nên bước chỉ còn $0{,}1\,\alpha(1-0{,}1w)$.
 
@@ -133,9 +155,11 @@ Hai cách cùng dừng ở $w=10$, nhưng một bên đi nhanh gấp mười l�
 
 Vì vậy ta không thể chứng minh TD hội tụ bằng câu "mỗi bước đều làm giảm một loss như học có giám sát". R9 có một ví dụ tính tay cho thấy với hàm tuyến tính và dữ liệu off-policy, cập nhật này còn có thể đẩy $w$ ra xa mãi.
 
+Cho gradient đi qua mục tiêu hay chặn nó lại là một quyết định bạn còn gặp nhiều lần. DQN ở R9 chặn. Trong chưng cất, [RF1](lesson:rf-moving-objectives) có hai đoạn mã in ra cùng một loss, chỉ khác một chữ `detach`, mà một bên học còn một bên đứng yên.
+
 ## R7.7 | "Ván nào cũng kết thúc" vẫn chưa đủ
 
-Còn một điều kiện dễ bỏ qua khi dùng $\gamma=1$. Nghe nói ván nào cũng chắc chắn kết thúc, ta yên tâm rằng return trung bình là một con số đàng hoàng. Nhưng có những trò chơi luôn dừng mà số bước trung bình vẫn vô hạn, vì thỉnh thoảng lại có một ván dài kinh khủng. Khi đó trung bình của return có thể không tồn tại, hoặc phương sai của nó vô hạn, và lời hứa "chơi nhiều thì trung bình đúng" không còn chỗ dựa.
+Còn MC thì sao? Nó lấy trung bình return thật nên không vướng chuyện semi-gradient, nhưng có một điều kiện dễ bỏ qua khi dùng $\gamma=1$. Nghe nói ván nào cũng chắc chắn kết thúc, ta yên tâm rằng return trung bình là một con số đàng hoàng. Nhưng có những trò chơi luôn dừng mà số bước trung bình vẫn vô hạn, vì thỉnh thoảng lại có một ván dài kinh khủng. Khi đó trung bình của return có thể không tồn tại, hoặc phương sai của nó vô hạn, và lời hứa "chơi nhiều thì trung bình đúng" không còn chỗ dựa.
 
 Vì thế, muốn phát biểu gì về độ lệch hay phương sai của MC, bạn cần giả định thêm về độ dài ván và độ lớn của reward, chẳng hạn ván có số bước tối đa và reward bị chặn. Không cờ `done` nào thay được giả định ấy. Và dù bạn dùng một bước, $n$ bước hay $\lambda$-return, chỗ kết thúc và chỗ bị cắt vẫn phải xử lý như trên.
 

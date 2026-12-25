@@ -18,15 +18,15 @@ Rainbow ghép sáu cải tiến của DQN vào một chỗ. Nhớ sáu cái tên
 - Tách $Q$ thành $V$ và $A$ sao cho cách tách là duy nhất.
 - Tính xác suất chọn mẫu và trọng số hiệu chỉnh của prioritized replay.
 - Nêu được cái lợi và cái giá của backup $n$ bước.
-.pre R9 về DQN và Double DQN, R7 về backup $n$ bước.
-.next R21 học cả phân phối của return; R22 hiệu chỉnh dữ liệu off-policy.
+.pre R9 về DQN và Double DQN; R7 về backup $n$ bước; PB2 về importance sampling, thứ sẽ trả lại sự công bằng cho prioritized replay.
+.next R21 học cả phân phối của return; R22 sửa độ lệch mà backup $n$ bước để lại.
 [[/]]
 
 ## R20.1 | Sáu mảnh ghép quanh DQN
 
-Ở [R9](lesson:rl-dqn), bạn đã dựng DQN với bộ nhớ replay, target network và Double DQN. Trong vài năm sau đó, nhiều nhóm nghiên cứu mỗi nhóm sửa một chỗ yếu khác nhau. [Rainbow](https://arxiv.org/abs/1710.02298) ghép sáu cải tiến lại, rồi gỡ từng cái ra để xem cái nào quan trọng: Double, Dueling, Prioritized Replay, $n$-step, Distributional và Noisy Nets.
+Ở [R9](lesson:rl-dqn), bạn đã dựng DQN với bộ nhớ replay, target network (bản sao đứng yên dùng để tính đích) và Double DQN (một mạng chọn hành động, mạng kia chấm). Trong vài năm sau đó, mỗi nhóm nghiên cứu sửa thêm một chỗ yếu. [Rainbow](https://arxiv.org/abs/1710.02298) ghép sáu cải tiến lại, rồi gỡ từng cái ra để xem cái nào quan trọng: Double, Dueling, Prioritized Replay, $n$-step, Distributional và Noisy Nets.
 
-Bài này tính tay ba mảnh: Dueling, Prioritized Replay và $n$-step, rồi ghé qua Noisy Nets. Distributional có [bài riêng](lesson:rl-distributional). Khi đọc, bạn không cần cố nhớ danh sách. Hãy giữ một câu hỏi trong đầu: **mảnh này sửa chỗ yếu nào?**
+Bài này tính tay ba mảnh: Dueling, Prioritized Replay và $n$-step, rồi ghé qua Noisy Nets. Distributional có [bài riêng](lesson:rl-distributional). Khi đọc, bạn không cần cố nhớ danh sách, chỉ cần hỏi mỗi mảnh: **nó sửa chỗ yếu nào?**
 
 [[4 anim]]
 % scene=dueling id=anim-rl-dqn-family-1
@@ -37,16 +37,16 @@ Bài này tính tay ba mảnh: Dueling, Prioritized Replay và $n$-step, rồi g
 
 Lái xe trên đường trống, bạn đánh lái hơi trái hay hơi phải cũng gần như nhau. Điều đáng học là "đường trống thì tốt". DQN thường có một đầu ra riêng cho mỗi hành động, nên nó phải học lại điều đó nhiều lần, mỗi nút một lần. [Dueling network](https://arxiv.org/abs/1511.06581) chia đầu ra thành hai nhánh: $V(s)$ cho biết trạng thái tốt cỡ nào, $A(s,a)$ cho biết từng hành động hơn kém nhau bao nhiêu.
 
-Ghép lại bằng phép cộng $Q=V+A$ thì sinh ra một rắc rối. Lấy $V=10$ với $A=(1,-1,0)$, hoặc $V=5$ với $A=(6,4,5)$: cả hai cho cùng một $Q=(11,9,10)$. Mạng không biết nên chọn cách nào, và hai nhánh có thể trôi ngược chiều nhau tùy ý. Ta chặn chuyện này bằng cách trừ đi trung bình của $A$:
+Ghép lại bằng phép cộng $Q=V+A$ thì sinh ra một rắc rối. Lấy $V=10$ với $A=(1,-1,0)$, hoặc $V=5$ với $A=(6,4,5)$: cả hai cho cùng một $Q=(11,9,10)$. Mạng không biết nên chọn cách nào, và hai nhánh có thể trôi ngược chiều nhau tùy ý. Bệnh này bạn đã gặp ở R16, nơi $h$ cộng thêm hằng số nào cũng được và ta phải tự đặt mốc. Mốc ở đây là: trung bình của $A$ bằng 0. Muốn vậy, ta trừ đi trung bình ấy:
 
 [[8 formula]]
 % công thức (giữ nguyên): Q(s,a)=V(s)+A(s,a)-\frac1{|\mathcal A|}\sum_{a'}A(s,a')
 .cap Giá trị của trạng thái, cộng phần hơn kém của hành động so với mức trung bình. $|\mathcal A|$ là số hành động.
 [[/]]
 
-Lấy trung bình hai vế theo mọi hành động, phần $A$ triệt tiêu, chỉ còn $V$. Vậy $V$ chính là trung bình của $Q$, và mỗi $Q$ chỉ có một cách tách.
+Lấy trung bình hai vế theo mọi hành động, phần $A$ triệt tiêu, chỉ còn $V$. Vậy $V$ chính là trung bình của $Q$, và mỗi $Q$ chỉ có một cách tách. So với advantage ở R2 thì có một chỗ khác: ở đó mức trung bình tính theo xác suất của policy, còn ở đây mọi hành động được tính đều nhau.
 
-Giờ xem nó học thế nào. Ban đầu cả ba hành động có $Q=10$. Ta gặp một mẫu cho hành động đầu tiên, đích là 14, bước học $0{,}1$. Sai số là 4. Nhánh $V$ tăng $0{,}1\times4=0{,}4$, và phần này chia cho cả ba hành động. Nhánh $A$ của hành động đầu tăng thêm khoảng $0{,}267$, của hai hành động kia giảm khoảng $0{,}133$. Cộng lại, hành động đầu lên $10{,}667$, còn hai hành động **chưa hề được thử** cũng lên $10{,}267$.
+Giờ xem nó học thế nào. Ban đầu cả ba hành động có $Q=10$. Ta gặp một mẫu cho hành động đầu tiên, đích là 14, bước học $0{,}1$. Sai số là 4. Nhánh $V$ tăng $0{,}1\times4=0{,}4$, và cả ba hành động cùng được hưởng. Nhánh $A$ cũng nhận $0{,}4$, nhưng phép trừ trung bình lấy lại một phần ba của nó từ mỗi hành động. Hành động đầu vì vậy tăng thêm khoảng $0{,}267$, hai hành động kia giảm khoảng $0{,}133$. Cộng lại, hành động đầu lên $10{,}667$, còn hai hành động **chưa hề được thử** cũng lên $10{,}267$.
 
 Tin "chỗ này tốt hơn ta tưởng" đã được chia cho mọi hành động. Càng nhiều hành động gần giống nhau, cách này càng tiết kiệm mẫu.
 
@@ -61,9 +61,11 @@ Chỗ yếu tiếp theo nằm ở bộ nhớ. Trong một triệu bước đã l
 
 Số mũ $\alpha$ chỉnh mức thiên vị, còn $\epsilon$ nhỏ để mẫu đã đúng vẫn có cơ hội được ôn. Với bốn mẫu có TD error 4, 1, 1, 0 và $\alpha=0{,}6$, xác suất chọn là $0{,}526$; $0{,}230$; $0{,}230$; $0{,}014$. Mẫu sai nhiều nhất được ôn gấp khoảng 38 lần mẫu đã đúng.
 
-Nhưng chọn thiên vị thì trung bình cũng bị lệch, trong khi Q-learning cần kỳ vọng theo đúng tần suất của môi trường. Trọng số $w_i$ sửa chỗ này: mẫu nào được chọn quá nhiều thì mỗi lần chỉ tính một phần. Trong lab, với $\beta=1$, trung bình có trọng số vẫn bằng đúng $1{,}5$ như khi lấy đều. Trong thực tế, người ta cho $\beta$ bắt đầu nhỏ rồi tăng dần tới 1, và chia mọi trọng số cho giá trị lớn nhất để bước học không vọt lên.
+Nhưng chọn thiên vị thì trung bình cũng bị lệch, trong khi Q-learning cần kỳ vọng theo đúng tần suất của môi trường. Trọng số $w_i$ sửa chỗ này: mẫu nào được chọn quá nhiều thì mỗi lần chỉ tính một phần. Đây là trọng số $p/q$ của importance sampling ở PB2, với $p=1/N$ là lấy đều và $q=P(i)$ là cách ta thật sự lấy; khi $\beta=1$ thì $w_i$ đúng bằng $p/q$.
 
-Bỏ trọng số đi thì sao? Một bước hiếm và có phần thưởng nhiễu sẽ được ôn mãi, vì TD error của nó không bao giờ về 0. Bạn có nhận ra chiếc tivi nhiễu của [R18](lesson:rl-exploration) không?
+Thử với bốn mẫu trên. Trung bình, mẫu $i$ góp $P(i)\,w_i\,\delta_i=\delta_i/4$. Xác suất $P(i)$ đã triệt tiêu, nên trong lab trung bình có trọng số vẫn bằng đúng $(4+1+1+0)/4=1{,}5$ như khi lấy đều. Trong thực tế, người ta cho $\beta$ bắt đầu nhỏ rồi tăng dần tới 1, và chia mọi trọng số cho giá trị lớn nhất để bước học không vọt lên.
+
+Nếu bỏ trọng số, một bước hiếm và có phần thưởng nhiễu sẽ được ôn mãi, vì TD error của nó không bao giờ về 0. Bạn có nhận ra chiếc tivi nhiễu của [R18](lesson:rl-exploration) không?
 
 ## R20.4 | Backup nhiều bước: đưa tin nhanh hơn
 
@@ -74,15 +76,15 @@ Hai mảnh trên giúp dùng mẫu tốt hơn. Mảnh thứ ba nói về tốc �
 .cap Cộng $n$ phần thưởng thật đã thấy, rồi mới dùng ước lượng của target network cho phần còn lại.
 [[/]]
 
-Có hai cái giá. Một là phương sai tăng, vì ta cộng nhiều phần thưởng ngẫu nhiên hơn. Hai là dữ liệu bị lệch theo policy: các hành động ở giữa đoạn $n$ bước do policy cũ chọn, trong khi ta muốn biết giá trị của policy hiện tại. Rainbow dùng $n=3$ và chấp nhận độ lệch này mà không sửa. Khi cần sửa, [R22](lesson:rl-offpolicy) sẽ chỉ cách.
+Có hai cái giá. Một là phương sai tăng, vì ta cộng nhiều phần thưởng ngẫu nhiên hơn. Hai là dữ liệu bị lệch theo policy: các hành động ở giữa đoạn $n$ bước do policy cũ chọn, trong khi ta muốn biết giá trị của policy hiện tại. Q-learning một bước không vướng chuyện này, vì như R8 đã tính, nó không cần biết ai chọn hành động; cứ thêm một bước thật là thêm một lựa chọn của người khác. Rainbow dùng $n=3$ và chấp nhận độ lệch này mà không sửa. Khi cần sửa, [R22](lesson:rl-offpolicy) sẽ chỉ cách.
 
 ## R20.5 | Ghép sáu mảnh thì lợi ích có cộng lại không?
 
-Không hẳn. Khi gỡ từng mảnh khỏi Rainbow trên Atari, nhóm tác giả thấy prioritized replay và $n$-step đóng góp nhiều nhất. Bỏ Double hay Dueling thì điểm trung vị thay đổi ít hơn.
+Ba mảnh vừa rồi chữa ba chỗ khác nhau, nên ta dễ chờ đợi lợi ích của chúng cộng dồn. Thực tế không hẳn vậy. Khi gỡ từng mảnh khỏi Rainbow trên Atari, nhóm tác giả thấy prioritized replay và $n$-step đóng góp nhiều nhất. Bỏ Double hay Dueling thì điểm trung vị thay đổi ít hơn.
 
 Đọc nhanh, bạn dễ kết luận "Double DQN vô dụng". Nhưng các mảnh sửa những chỗ yếu chồng lên nhau. Phần distributional giới hạn giá trị trong một khoảng định sẵn, nên lỗi đánh giá quá cao mà Double DQN chữa cũng nhỏ đi. Có thuốc A rồi thì thuốc B trông bớt cần thiết.
 
-Bài học này dùng được cho mọi thí nghiệm gỡ bỏ. Câu "bỏ X không ảnh hưởng" luôn có một vế ngầm đi kèm: "khi đã có những thứ còn lại".
+Mọi thí nghiệm gỡ bỏ đều phải đọc như thế. Câu "bỏ X không ảnh hưởng" luôn có một vế ngầm đi kèm: "khi đã có những thứ còn lại". Muốn đo phần chồng lấn giữa hai mảnh thay vì đoán, bạn cần cả bốn ô: không có gì, chỉ mảnh này, chỉ mảnh kia, và cả hai. [CS1](lesson:cs-ablation-design) sẽ dựng bảng bốn ô ấy cho teacher và phần thưởng kết quả trong post-training.
 
 ## R20.6 | Nếu muốn tự làm lại
 

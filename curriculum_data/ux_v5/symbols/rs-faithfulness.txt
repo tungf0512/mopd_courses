@@ -1,0 +1,5 @@
+$36\to38$ :: Chỗ ta cố ý sửa trong lời giải; đáp án thành 32 nếu nó đi ra từ lời giải, vẫn 30 nếu không :: RS2.2
+$6/30$ :: Tỉ lệ thừa nhận: số lời giải nhắc gợi ý chia cho số câu đã đổi theo gợi ý :: RS2.4
+$\sqrt{0{,}2\times0{,}8/30}$ :: Sai số chuẩn của tỉ lệ ấy; 30 là số câu đổi theo gợi ý, không phải 100 :: RS2.4
+$6/27$ :: Tỉ lệ thừa nhận sau khi bỏ 3 câu tự đổi vì ngẫu nhiên khỏi mẫu số :: RS2.4
+$0{,}25$ :: Lượng cộng vào log-odds của việc dùng gợi ý sau mỗi bước cập nhật, bằng $0{,}95-0{,}70$ :: RS2.6

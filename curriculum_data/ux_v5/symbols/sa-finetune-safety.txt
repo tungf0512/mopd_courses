@@ -1,0 +1,7 @@
+$p$ :: Xác suất câu trả lời mở đầu bằng lời từ chối, trên một đề có hại :: SA5.2
+$q$ :: Xác suất viết tiếp nội dung có hại khi đã lỡ mở đầu đồng ý; căn chỉnh càng sâu thì $q$ càng nhỏ :: SA5.2
+$m$ :: Biên từ chối, tức logit của $p$: $p=\sigma(m)$; fine-tune đẩy $m$ xuống :: SA5.3
+$\sigma$ :: Hàm sigmoid, biến một số thực thành xác suất :: SA5.3
+$p_0$ :: Xác suất từ chối của bản đã căn chỉnh, đóng băng để làm neo :: SA5.5
+$\beta$ :: Hệ số của dây neo KL; càng lớn thì điểm dừng càng gần $p_0$ :: SA5.5
+$K$ :: Số teacher được trộn với trọng số bằng nhau, trong đó chỉ một người biết từ chối :: SA5.8

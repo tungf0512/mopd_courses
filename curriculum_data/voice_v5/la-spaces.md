@@ -23,7 +23,7 @@ Một hệ có hai phương trình, ba ẩn: có nghiệm không, và bao nhiêu
 - Đọc phép nhân ma trận theo cột, theo thứ tự ghép và theo chuyển vị mà không nhầm kích thước.
 - Dùng bốn không gian và định lý hạng–số chiều hạt nhân để mô tả tập nghiệm.
 - Phân biệt đơn ánh, toàn ánh, khả nghịch, và biết khi nào hệ vô nghiệm.
-.pre B1, toán phổ thông và ký hiệu tổng $\sum$.
+.pre B1 về vector, ma trận và hạng; thêm toán phổ thông và ký hiệu tổng $\sum$.
 .next LA2 nói về hình chiếu và least squares khi hệ vô nghiệm, LA3 về phổ của ma trận, EM1 về cách token ID chọn hàng trong bảng embedding.
 [[/]]
 
@@ -59,16 +59,16 @@ Vector vẫn là một, chỉ cách ghi là đổi. Nhầm bộ số $(3,1)$ v�
 
 ## LA1.3 | Nhân ma trận là ghép hai phép biến đổi
 
-Có một cách đọc $Ax$ rất đáng nhớ. Cột thứ $j$ của $A$ là nơi vector đơn vị $e_j$ được đưa tới. Mà $x$ là tổng của các $x_je_j$, nên
+Muốn biết $A$ tạo ra được những đầu ra nào, câu hỏi đầu tiên của bài, ta phải xem $Ax$ được ghép từ cái gì. Cột thứ $j$ của $A$ là nơi vector đơn vị $e_j$ được đưa tới. Mà $x$ là tổng của các $x_je_j$, nên
 
 $$Ax=\sum_j x_j\,A_{:j}$$
 
-Nghĩa là đầu ra luôn là một cách trộn các cột của $A$, không bao giờ ra khỏi span của chúng.
+Nghĩa là đầu ra luôn là một cách trộn các cột của $A$, không bao giờ ra khỏi span của chúng. Bạn đã làm phép này ở mục trước: $3\,(1,2)+1\,(0,1)=(3,7)$ chính là $Bc$, với $c=(3,1)$ là công thức trộn hai cột của $B$.
 
 Khi ghép hai phép, tích $AB$ áp dụng $B$ trước rồi tới $A$. Thứ tự ấy quan trọng. Lấy $A=\begin{pmatrix}1&0\\0&2\end{pmatrix}$ kéo giãn trục thứ hai gấp đôi, và $R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ xoay 90 độ. Bắt đầu từ $x=(1,0)$:
 
-- Xoay trước, kéo sau: $ARx=(0,2)$.
-- Kéo trước, xoay sau: $RAx=(0,1)$.
+- Xoay trước, kéo sau: $Rx=(0,1)$, rồi $ARx=(0,2)$.
+- Kéo trước, xoay sau: $Ax=(1,0)$ vẫn y nguyên, rồi $RAx=(0,1)$.
 
 Kết quả khác nhau vì lúc kéo trước, vector đang nằm trên trục không bị kéo. Có khi $BA$ còn không tính được vì kích thước không khớp. Cũng đừng lẫn phép này với nhân từng phần tử, vốn là một phép khác hẳn.
 
@@ -87,13 +87,21 @@ Làm tương tự với $A^\top$, ta có thêm hai không gian nữa: không gia
 .cap Vế trái: số chiều bị xóa cộng số chiều sống sót bằng đúng số chiều đầu vào. Vế phải: những hướng bị xóa vuông góc với mọi hàng của $A$.
 [[/]]
 
-Vế phải dễ thấy hơn bạn nghĩ: $Ax=0$ nghĩa là $x$ nhân với từng hàng đều bằng 0. Tương tự, hạt nhân trái vuông góc với không gian cột.
+Vế phải đọc ra từ chính phép nhân: $Ax=0$ nghĩa là $x$ nhân vô hướng với từng hàng của $A$ đều bằng 0, tức vuông góc với từng hàng. Tương tự, hạt nhân trái vuông góc với không gian cột.
+
+:::slow Thứ bị xóa trông ra sao với một ma trận thật?
+Lấy lại $\begin{pmatrix}1&2\\2&4\end{pmatrix}$ ở B1.7. Hai cột $(1,2)$ và $(2,4)$ cùng nằm trên một đường thẳng, nên không gian cột là đường ấy và hạng bằng 1. Hướng bị xóa là $(-2,1)$, vì $1\cdot(-2)+2\cdot1=0$, và hàng hai cũng cho 0. Một chiều sống, một chiều mất, cộng lại đúng 2 chiều đầu vào. Còn hai hàng $(1,2)$, $(2,4)$ đều vuông góc với $(-2,1)$, đúng như vế phải nói.
+:::
 
 Đi theo một hướng trong hạt nhân, đầu ra của $A$ không nhúc nhích. Nhưng kết luận này chỉ dành cho đúng ma trận $A$ đó. Một thay đổi tham số không ảnh hưởng gì trên batch này vẫn có thể ảnh hưởng trên dữ liệu khác.
 
+:::far Điểm thưởng cũng có một hạt nhân
+Reward model, mô hình chấm điểm ở phần RLHF, học từ các cặp "câu này hay hơn câu kia", nên nó chỉ thấy hiệu của hai điểm. Cộng cùng một số vào điểm của mọi câu trả lời cho cùng một prompt thì mọi hiệu giữ nguyên. Nói theo bài này: phép lấy hiệu là một ma trận, và vector $(1,1,\dots,1)$ nằm trong hạt nhân của nó. Vì vậy dữ liệu so sánh không cho biết điểm gốc nằm ở đâu, và [HF2](lesson:hf-reward) rút ra hệ quả của chuyện đó.
+:::
+
 ## LA1.5 | Giải một hệ có vô số nghiệm
 
-Ta áp dụng ngay. Cho $A=\begin{pmatrix}1&2&0\\0&0&1\end{pmatrix}$ và $b=(3,4)$. Viết ra là $x_1+2x_2=3$ và $x_3=4$. Ẩn $x_2$ không bị ai ràng buộc riêng, nên đặt $x_2=t$. Toàn bộ nghiệm là
+Còn câu hỏi thứ ba: hệ $Ax=b$ có bao nhiêu nghiệm? Hạt nhân cho ta câu trả lời. Cho $A=\begin{pmatrix}1&2&0\\0&0&1\end{pmatrix}$ và $b=(3,4)$. Viết ra là $x_1+2x_2=3$ và $x_3=4$. Ẩn $x_2$ không bị ai ràng buộc riêng, nên đặt $x_2=t$. Toàn bộ nghiệm là
 
 $$x=(3-2t,\ t,\ 4)$$
 
@@ -119,9 +127,9 @@ Ma trận cao có thể có nghịch đảo trái, ma trận rộng có thể c�
 
 Các bài sau sẽ dùng vài ký hiệu đo độ lớn. Độ dài Euclid của vector là căn của tổng bình phương các tọa độ. Làm y như vậy với mọi phần tử của ma trận, ta có norm Frobenius. Tích vô hướng của hai ma trận cùng kích thước là $\operatorname{tr}(A^\top B)$.
 
-Ở đây $\operatorname{tr}$ là vết (trace), tổng các phần tử trên đường chéo của ma trận vuông. Ta được phép xoay vòng các thừa số trong vết, $\operatorname{tr}(ABC)=\operatorname{tr}(CAB)$, miễn kích thước khớp. Xoay vòng thôi, không phải đổi chỗ tùy ý. B7 sẽ dùng quy tắc này để tính gradient theo ma trận.
+Ở đây $\operatorname{tr}$ là vết (trace), tổng các phần tử trên đường chéo của ma trận vuông. Ta được phép xoay vòng các thừa số trong vết, $\operatorname{tr}(ABC)=\operatorname{tr}(CAB)$, miễn kích thước khớp. Đổi chỗ tùy ý thì không được. B7 sẽ dùng quy tắc này để tính gradient theo ma trận.
 
-Lab dưới đây tính lại các ví dụ trong bài với những ma trận nhỏ. Khi gặp một ma trận mới, bạn thử tập thói quen ghi ra: đầu vào và đầu ra mấy chiều, vector xếp theo hàng hay cột, hạng bao nhiêu, hạt nhân gồm hướng nào, hệ có nghiệm không và có duy nhất không. Nhiều chiều hơn chưa chắc nhiều thông tin hơn, và nhiều tham số hơn chưa chắc nhiều hướng dự đoán hơn.
+Lab dưới đây tính lại các ví dụ trong bài với những ma trận nhỏ. Khi gặp một ma trận mới, bạn thử tập thói quen ghi ra: đầu vào và đầu ra mấy chiều, vector xếp theo hàng hay cột, hạng bao nhiêu, hạt nhân gồm hướng nào, hệ có nghiệm không và có duy nhất không.
 
 [[26 code]]
 .title LA1 · Hạt nhân, tọa độ và thứ tự ghép

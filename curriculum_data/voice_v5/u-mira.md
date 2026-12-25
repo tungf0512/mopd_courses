@@ -19,8 +19,8 @@ Một agent làm nghiên cứu nhiều giờ liền chạy hàng triệu token, 
 - Vẽ lại kiến trúc MIRA: bản ghi bền vững, bộ phận ra quyết định, executor mới ở mỗi vòng, và curator.
 - Phân biệt phản hồi proxy với phản hồi gold, và tự kiểm tra công thức return thu gọn khi thưởng theo cải thiện kỷ lục.
 - Đọc đúng kết quả của MIRA trước khi huấn luyện, trong đó có khái niệm "quán tính chiến lược".
-.pre R1 (MDP), GR2 (chia công), N6 (suy luận), W3.6 (tìm kiếm để cải thiện policy). A5 sẽ dựng agent từ đầu.
-.next U12 (MIRA-AC, nơi policy và critic được huấn luyện), D5 (quy trình nghiên cứu), C1 (ranh giới năng lực).
+.pre R1 (trạng thái, hành động, phần thưởng), R23 (hành động kéo dài nhiều bước), GR2 (chia công trong một lời giải), W3.6 (tìm kiếm để cải thiện policy). A5 sẽ dựng agent từ đầu.
+.next U12 (MIRA-AC, nơi policy và critic được huấn luyện), AG6 (nén ngữ cảnh khi lịch sử quá dài), D5 (tự làm một nghiên cứu nhỏ).
 [[/]]
 
 ## U11.1 | Vài chục lần chọn giữa hàng triệu token
@@ -71,9 +71,13 @@ MIRA đổi độ phóng đại. Hành động là cả một quyết định ng
 .origin Mục 2 của bài báo (Samanta, Efroni, Sajda, Hassani, Goyal; Meta, 10/2026). Khái niệm meta-reasoning đến từ Russell & Wefald, "Principles of Metareasoning" (1991).
 [[/]]
 
+:::far Lệnh làm việc là một option
+Ở [R23](lesson:rl-options), option là hành động kéo dài nhiều bước: chọn một lần, rồi để nó chạy tới lúc dừng. Lệnh làm việc đúng là như vậy. R23 dặn rằng Bellman phải biết thời gian đã trôi. MIRA không chiết khấu, nên return không phân biệt lệnh mười phút với lệnh ba giờ; thời gian chỉ hiện ra qua ngân sách còn lại trong $H_t$ và giới hạn số quyết định. Nếu phải trả tiền GPU, bạn có muốn tính thời gian vào phần thưởng không?
+:::
+
 ## U11.3 | Ai làm việc gì trong MIRA?
 
-Ngữ cảnh của mô hình thì có hạn, còn cuộc nghiên cứu thì dài. MIRA giải quyết bằng cách không bắt mô hình nhớ. Mọi thứ đáng nhớ được ghi ra ngoài, và mỗi bộ phận chỉ đọc phần mình cần.
+Định nghĩa trên nhắc tới curator, executor và một trạng thái $H_t$ chứa mọi thứ. Ngoài đời, ngữ cảnh của mô hình thì có hạn, còn cuộc nghiên cứu thì dài. MIRA giải quyết bằng cách không bắt mô hình nhớ. Mọi thứ đáng nhớ được ghi ra ngoài, và mỗi bộ phận chỉ đọc phần mình cần.
 
 [[9 cards2]]
 .cards
@@ -82,7 +86,7 @@ Ngữ cảnh của mô hình thì có hạn, còn cuộc nghiên cứu thì dài
 - Executor mới ở mỗi vòng :: Mỗi lệnh làm việc khởi động một agent thực thi hoàn toàn mới (bài báo dùng bộ khung Codex), có lệnh, hướng dẫn nhiệm vụ cố định và quyền vào workspace. Làm xong, nó cập nhật sản phẩm và commit một biên bản ghi bằng chứng cùng các câu hỏi còn mở. Sau mỗi quyết định, ngữ cảnh của cả hai vòng đều được đặt lại.
 [[/]]
 
-Trong những bộ phận này, cái nào được huấn luyện? Bảng 1 của bài báo vạch rõ. **Có huấn luyện:** policy viết suy luận và lệnh, cùng critic dự báo return còn lại mà bạn sẽ gặp ở U12. **Không huấn luyện:** curator, executor, các công cụ và bộ đánh giá. Kho Git là trạng thái chứ không phải mô hình.
+Không phải bộ phận nào cũng được huấn luyện, và Bảng 1 của bài báo vạch rõ ranh giới. **Có huấn luyện:** policy viết suy luận và lệnh, cùng critic dự báo return còn lại mà bạn sẽ gặp ở U12. **Không huấn luyện:** curator, executor, các công cụ và bộ đánh giá. Kho Git là trạng thái chứ không phải mô hình.
 
 Vạch ranh giới như vậy được hai điều. Việc học trở nên khả thi vì chỉ có một phần nhỏ phải thay đổi. Và việc gán công có biên giới sạch: chỉ các token trong phản hồi quyết định mới nhận loss.
 
@@ -101,7 +105,11 @@ Ghép các mảnh lại, một episode chạy như sau:
 
 Vòng lặp còn thiếu $r_t$. Trong lúc nghiên cứu, agent nhận phản hồi **proxy**, một chỉ số rẻ, đo được nhiều lần để biết mình đang tiến hay lùi. Chỉ sau khi nộp, sản phẩm mới được chấm bằng **gold**, và agent không bao giờ thấy điểm gold trong episode. Ngoài đời cũng thế: ta thử trên mô phỏng nhiều lần, còn thí nghiệm in vivo hay hệ thống sản xuất thật thì đắt và đến sau cùng. Hai thước đo này không nhất thiết xếp hạng sản phẩm giống nhau.
 
-Vậy lấy proxy làm phần thưởng ra sao? Nếu thưởng theo mức tăng giảm của từng bước, agent sẽ sợ thử cái mới vì thử hỏng là bị trừ điểm. MIRA chỉ thưởng khi **kỷ lục được nâng lên**.
+Giờ phải biến proxy thành phần thưởng. Nếu thưởng theo mức tăng giảm của từng bước, agent sẽ sợ thử cái mới vì thử hỏng là bị trừ điểm. MIRA chỉ thưởng khi kỷ lục được nâng lên: phần thưởng của một bước là kỷ lục mới trừ kỷ lục cũ. Cộng ba bước liền nhau, ta được
+
+$$(\bar q_1-\bar q_0)+(\bar q_2-\bar q_1)+(\bar q_3-\bar q_2)=\bar q_3-\bar q_0$$
+
+Mỗi kỷ lục ở giữa xuất hiện hai lần, một cộng một trừ, nên gạch đi hết. Cộng bao nhiêu bước cũng thế, và công thức dưới đây viết điều ấy cho tổng từ bước $t$ tới cuối.
 
 [[15 mathdeep]]
 % công thức (giữ nguyên): \bar{q}_t=\max_{0\le u\le t}q_u,\qquad r_t^{\text{proxy}}=\bar{q}_t-\bar{q}_{t-1},\qquad G_t^{\text{proxy}}=\sum_{u=t}^{T}r_u^{\text{proxy}}=\bar{q}_T-\bar{q}_{t-1}
@@ -120,9 +128,17 @@ Thử với một chuỗi chất lượng: $0{,}20$ lúc đầu, rồi $0{,}35;\
 
 Return của quyết định đầu tiên cộng tay được $0{,}42$, và công thức cũng cho $0{,}62-0{,}20=0{,}42$. Quyết định thứ hai tự nó thu về 0 vì chất lượng tụt xuống $0{,}30$. Vậy mà return của nó vẫn là $0{,}27$, bởi công trạng của những bước sau cũng được tính cho nó.
 
-Bài báo còn dùng một kiểu thưởng khác, **gold-binary**: mọi phần thưởng giữa chừng bằng 0, phần thưởng cuối là $Y\in\{0,1\}$, tức thành công hay không. Khi đó $G_t=Y$ cho mọi bước.
+:::slow Thử hỏng mà vẫn được tính công?
+Rút còn ba quyết định. Chất lượng từ $0{,}2$ lên $0{,}6$, tụt xuống $0{,}4$, rồi lên $0{,}9$. Phần thưởng là $0{,}4$; $0$; $0{,}3$. Return của quyết định thứ hai là $0+0{,}3=0{,}3$, của quyết định thứ ba cũng là $0{,}3$.
 
-Trong cả hai kiểu, thứ ta muốn biết là $V^\pi(o_t)=\mathbb{E}_\pi[G_t\mid o_t]$. Hãy đọc kỹ phần điều kiện: đây là giá trị tính theo quan sát mà curator đã chọn lọc, không phải theo toàn bộ trạng thái nghiên cứu. Với gold-binary, nó chính là xác suất thành công.
+Bước hỏng và bước thành công nhận cùng con số, vì return chỉ kể chuyện xảy ra từ lúc ấy trở đi, chưa nói ai làm ra. Muốn tách chúng, phải biết trước mỗi quyết định ta vốn mong tiến thêm bao nhiêu, rồi trừ đi. Đó là việc của critic ở U12.
+:::
+
+Bạn đã gạch từng cặp như vậy ở [R13](lesson:rl-shaping), khi thưởng thêm theo potential, tức độ cao gắn cho mỗi trạng thái. Ở đây kỷ lục giữ vai độ cao. Khác một điểm: R13 cho độ cao ở đích bằng 0 để phần thưởng thêm không đổi bài toán, còn MIRA giữ nguyên kỷ lục cuối, vì đó chính là thứ nó muốn tối ưu.
+
+Bài báo còn dùng một kiểu thưởng khác, *gold-binary*: mọi phần thưởng giữa chừng bằng 0, phần thưởng cuối là $Y\in\{0,1\}$, tức thành công hay không. Khi đó $G_t=Y$ cho mọi bước.
+
+Trong cả hai kiểu, thứ ta muốn biết là $V^\pi(o_t)=\mathbb{E}_\pi[G_t\mid o_t]$. Hãy đọc kỹ phần điều kiện: đây là giá trị tính theo quan sát mà curator đã chọn lọc, không phải theo toàn bộ trạng thái nghiên cứu. Agent ở vào cảnh POMDP của R12, phải quyết định khi chỉ thấy một phần sự thật. Với gold-binary, nó chính là xác suất thành công.
 
 [[17 anim]]
 % scene=credit id=anim-u-mira-2
@@ -132,7 +148,7 @@ Trong cả hai kiểu, thứ ta muốn biết là $V^\pi(o_t)=\mathbb{E}_\pi[G_t
 
 Trước khi dạy policy, bài báo hỏi một câu khiêm tốn hơn: giữ nguyên mọi trọng số, chỉ sắp xếp lại cách làm việc như trên thì có ích không?
 
-Họ so ba cách. Một là gọi thẳng mô hình. Hai là Codex, một phiên dùng công cụ liên tục. Ba là MIRA, giao mỗi lần điều tra cho một vòng Codex mới. Codex và MIRA dùng cùng mô hình nền, cùng bộ khung, cùng công cụ. MIRA chỉ thêm bước ra quyết định tường minh và việc đặt lại ngữ cảnh có chọn lọc.
+Họ so ba cách. Một là gọi thẳng mô hình. Hai là Codex, một phiên dùng công cụ liên tục. Ba là MIRA, giao mỗi lần điều tra cho một vòng Codex mới. Codex và MIRA dùng cùng mô hình nền, cùng bộ khung, cùng công cụ. MIRA chỉ thêm bước ra quyết định tường minh và việc đặt lại ngữ cảnh có chọn lọc. Trong ba kết quả dưới đây, một là làm toán, hai là thiết kế kiến trúc Transformer mới trong một ngân sách giờ cố định, chấm bằng loss (càng thấp càng tốt).
 
 [[20 cards2]]
 .cards
@@ -145,7 +161,7 @@ Họ so ba cách. Một là gọi thẳng mô hình. Hai là Codex, một phiên
 
 Đọc các con số trên, một người khó tính sẽ hỏi ngay: MIRA dùng nhiều token hơn, vậy có khi nó thắng chỉ vì nghĩ lâu hơn?
 
-Bài báo kiểm tra bằng cách ép các baseline làm tiếp cho tới khi dùng đúng bằng số token đầu ra của MIRA trên từng bài. Kết quả là phần lớn khoảng cách biến mất. Người khó tính có lý một phần lớn.
+Bài báo kiểm tra bằng cách ép các baseline làm tiếp cho tới khi dùng đúng bằng số token đầu ra của MIRA trên từng bài. Kết quả là phần lớn khoảng cách biến mất, nên lời nghi ngờ kia đúng nhiều hơn sai.
 
 Khoảng cách còn lại dồn vào bốn bài. Ở đó GPT-5.5 và Codex chủ yếu kéo dài hoặc vá những hướng chứng minh đang có, còn MIRA hay quay lại bằng chứng cũ và thử phương án khác. Để đo thói quen này, bài báo dùng **quán tính chiến lược**: trong các bước liên tiếp, bao nhiêu phần vẫn ở nguyên hướng cũ. Trung bình là $0{,}958$ khi gọi thẳng, $0{,}862$ với Codex và $0{,}772$ với MIRA.
 
@@ -157,7 +173,7 @@ Còn một món nợ từ U11.4: policy chỉ đọc phần bằng chứng mà c
 
 Trong 400 episode huấn luyện MIRA-AC, mỗi episode trung bình xử lý 10,6 triệu token đầu vào. Bài báo ước tính trên chính các quỹ đạo đó: nếu phải mang ngữ cảnh cũ theo, dù giữ đầy đủ hay tự nén ở mốc 200 nghìn token, lượng đầu vào đều lớn hơn, và chênh lệch lộ ra khi lịch sử nghiên cứu dài thêm.
 
-Cái giá là policy chỉ hành động được trên những gì curator đưa cho. Nếu curator bỏ sót một kết quả quan trọng, cả policy lẫn critic đều không có cách nào tự lấy lại.
+Cái giá là policy chỉ hành động được trên những gì curator đưa cho. Nếu curator bỏ sót một kết quả quan trọng, cả policy lẫn critic đều không có cách nào tự lấy lại. R12 đã nhắc rằng một bản tóm tắt đọc rất trôi chảy vẫn có thể thiếu đúng chi tiết cần cho quyết định; AG6 sẽ bàn kỹ cách kiểm tra chuyện đó.
 
 ## U11.9 | Tự dựng một MIRA đồ chơi
 

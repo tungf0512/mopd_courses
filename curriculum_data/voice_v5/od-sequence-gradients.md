@@ -21,7 +21,7 @@ Token đầu tiên của student đã giống hệt teacher. Vậy mà gradient 
 - Tính KL của cả câu theo hai cách: từ xác suất của từng câu, và bằng cách cộng KL ở từng bước.
 - So gradient tại chỗ với gradient đầy đủ, và chỉ ra phần chênh lệch đến từ đâu.
 - Suy ra reward-to-go và biết khi nào được ngắt gradient ở phần thưởng.
-.pre Chương 3, KD2, R3 và IT8. MR2 nối tiếp ở phần nghiên cứu.
+.pre Bài 3 về vòng học OPD, KD2 về gradient tại một tiền tố, R3 về reward-to-go, IT8 về cách cộng KL trên cả câu. MR2 nối tiếp ở phần nghiên cứu.
 .next OD2 về việc thu trạng thái qua nhiều vòng, OD3 về cách hỏi teacher.
 [[/]]
 
@@ -31,7 +31,7 @@ Trong [KD2](lesson:kd-estimators), ta giữ một tiền tố $h$ cố định r
 
 Mọi câu trong ví dụ có đúng hai token. Bước đầu chọn A hoặc B, bước sau chọn X hoặc Y. Vậy chỉ có bốn câu: AX, AY, BX, BY.
 
-Student có ba núm vặn, mỗi núm lo một ngã rẽ. Ở bước đầu, nó chọn A với xác suất $\alpha=\sigma(a)$. Nếu đang ở nhánh A, nó chọn X với xác suất $\beta=\sigma(b)$. Nếu đang ở nhánh B, nó chọn X với xác suất $\gamma=\sigma(c)$. Tách riêng $a$, $b$, $c$ như vậy, ta sẽ thấy rõ mỗi phần gradient rơi vào đâu.
+Student có ba núm vặn, mỗi núm lo một ngã rẽ. Mỗi núm là một logit, và hàm sigmoid $\sigma$ biến nó thành xác suất. Ở bước đầu, student chọn A với xác suất $\alpha=\sigma(a)$. Nếu đang ở nhánh A, nó chọn X với xác suất $\beta=\sigma(b)$. Nếu đang ở nhánh B, nó chọn X với xác suất $\gamma=\sigma(c)$. Tách riêng $a$, $b$, $c$ như vậy, ta sẽ thấy rõ mỗi phần gradient rơi vào đâu.
 
 Teacher thì cố định. Ở bước đầu nó chia đều $1/2$ cho A và B. Sau A, nó cũng chia đều cho X và Y. Sau B, nó thích X hơn: $(0{,}8;\,0{,}2)$. Các con số này do ta tự đặt để làm toán, không đo từ mô hình nào.
 
@@ -56,26 +56,30 @@ Cách này đúng nhưng không cho biết sai lệch nằm ở đâu. Vì xác 
 .cap Sai lệch ở mỗi nhánh được tính theo tần suất student đi vào nhánh đó.
 [[/]]
 
-Đặt cả ba xác suất của student bằng $1/2$. Ở gốc và ở nhánh A, student trùng với teacher nên $D_{\text{root}}=D_A=0$. Ở nhánh B, student chia đều còn teacher chia $0{,}8/0{,}2$, tính ra $D_B=\ln1{,}25\approx0{,}223144$. Student vào nhánh B một nửa số lần, nên KL cả câu là $\frac12\ln1{,}25\approx0{,}111572$ nat.
+Đặt cả ba xác suất của student bằng $1/2$. Ở gốc và ở nhánh A, student trùng với teacher nên $D_{\text{root}}=D_A=0$. Ở nhánh B, student chia đều còn teacher chia $0{,}8/0{,}2$, nên $D_B=\frac12\ln\frac{0{,}5}{0{,}8}+\frac12\ln\frac{0{,}5}{0{,}2}=\ln1{,}25\approx0{,}223144$. Student vào nhánh B một nửa số lần, nên KL cả câu là $\frac12\ln1{,}25\approx0{,}111572$ nat.
 
-Hệ số $1/2$ ấy phải đến từ tần suất của student. Giả sử dữ liệu của bạn vô tình có nhiều câu ở nhánh B hơn thực tế, và bạn lấy trung bình bình thường trên các hàng. Con số nhận được vẫn trông giống một KL, nhưng nó đang đo thứ khác. [IT8](lesson:it-sequences) và [MR2](lesson:mr2) giữ các trọng số này trong công thức chung.
+Hệ số $1/2$ ấy phải đến từ tần suất của student. Giả sử dữ liệu của bạn vô tình có nhiều câu ở nhánh B hơn thực tế, và bạn lấy trung bình bình thường trên các hàng. Con số nhận được vẫn trông giống một KL, nhưng nó đang đo thứ khác. [IT8](lesson:it-sequences) đã cố tình làm sai đúng kiểu này trên một cái cây rất giống, và [MR2](lesson:mr2) giữ các trọng số ấy trong công thức chung.
 
-**Giờ tới gradient.** Đạo hàm theo $a$ gồm hai phần: phần của riêng $D_{\text{root}}$, và phần do $\alpha$ đứng làm trọng số cho hai nhánh. Vì $d\alpha/da=\alpha(1-\alpha)$, phần thứ hai là $\alpha(1-\alpha)(D_A-D_B)$. Ở điểm ta đang xét, gốc đã khớp nên phần thứ nhất bằng 0. Phần thứ hai còn lại $-\ln1{,}25/4\approx-0{,}055786$.
+**Giờ tới gradient.** Đạo hàm theo $a$ gồm hai phần: phần của riêng $D_{\text{root}}$, và phần do $\alpha$ đứng làm trọng số cho hai nhánh. Tăng $\alpha$ một chút là chuyển bấy nhiêu lượt đi từ nhánh B sang nhánh A, nên đạo hàm của $\alpha D_A+(1-\alpha)D_B$ theo $\alpha$ là $D_A-D_B$. Đi tiếp từ $\alpha$ về logit thì nhân thêm $d\alpha/da=\alpha(1-\alpha)$. Phần thứ hai vì vậy là $\alpha(1-\alpha)(D_A-D_B)$. Ở điểm ta đang xét, gốc đã khớp nên phần thứ nhất bằng 0. Phần thứ hai còn lại $-\ln1{,}25/4\approx-0{,}055786$.
 
-Đạo hàm theo $b$ bằng 0 vì nhánh A đã khớp. Đạo hàm theo $c$ là
+Đạo hàm theo $b$ bằng 0 vì nhánh A đã khớp. Đạo hàm theo $c$ gồm ba thừa số: tần suất vào nhánh B, $d\gamma/dc$, và log của tỉ số giữa hai bên, đo bằng tỉ lệ chọn X so với chọn Y:
 
 $$(1-\alpha)\,\gamma(1-\gamma)\log\frac{\gamma/(1-\gamma)}{0{,}8/0{,}2}=-\frac{\ln4}{8}\approx-0{,}173287$$
 
 Vậy ở gốc, nơi student không sai gì cả, gradient vẫn khác 0. Đây chính là điều lạ mà ta nói lúc mở đầu.
 
+:::slow Gốc đang đúng, sửa nó thì phải thiệt chứ?
+Có thiệt, nhưng rất ít. Lấy số tròn: nhánh A có KL bằng 0, nhánh B có KL bằng 1. Student rẽ mỗi bên một nửa, tổng là $0{,}5$. Cho nó rẽ A $0{,}6$: phần ở nhánh B tụt còn $0{,}4$, bớt được $0{,}1$. Ở gốc, $(0{,}6;\,0{,}4)$ lệch khỏi $(0{,}5;\,0{,}5)$, mất khoảng $0{,}02$. Nhích càng ít thì phần mất càng không đáng kể, vì quanh điểm khớp KL phẳng như đáy bát.
+:::
+
 ## OD1.3 | Sửa chỗ sai, hay né chỗ sai?
 
-So với cách làm thường gặp sẽ rõ hơn. Ta lấy các tiền tố do student sinh, **coi chúng là cố định**, rồi chỉ sửa cách chọn token tại mỗi tiền tố. Loss sau A và sau B không chứa $a$, nên nếu không tính tới việc $a$ quyết định đường đi, gradient của $a$ chỉ còn phần ở gốc, bằng 0. Đặt hai vector cạnh nhau, theo thứ tự $(a,b,c)$:
+Phần gradient ở gốc nghe hợp lý, nhưng nhiều bản cài đặt không hề có nó. Cách làm thường gặp là lấy các tiền tố do student sinh, **coi chúng là cố định**, rồi chỉ sửa cách chọn token tại mỗi tiền tố. Loss sau A và sau B không chứa $a$, nên nếu không tính tới việc $a$ quyết định đường đi, gradient của $a$ chỉ còn phần ở gốc, bằng 0. Đặt hai vector cạnh nhau, theo thứ tự $(a,b,c)$:
 
 - Gradient tại chỗ: $(0;\ 0;\ -0{,}173287)$.
 - Gradient của KL cả câu: $(-0{,}055786;\ 0;\ -0{,}173287)$.
 
-Đây là chiều đi xuống của loss khi ta trừ chúng. Cả hai đều bảo tăng $c$, tức học cách chọn X nhiều hơn ở nhánh B. Riêng gradient cả câu bảo thêm: tăng $a$, tức đi vào nhánh A nhiều hơn.
+Đây là đạo hàm của loss nên khi cập nhật ta đi ngược dấu: số âm nghĩa là tăng tham số ấy lên. Cả hai đều bảo tăng $c$, tức học cách chọn X nhiều hơn ở nhánh B. Riêng gradient cả câu bảo thêm: tăng $a$, tức đi vào nhánh A nhiều hơn.
 
 Vì sao? Ở nhánh A student đang giống teacher, còn ở nhánh B thì chưa. Tránh nhánh B là một cách làm KL nhỏ đi ngay lập tức. Nếu $c$ còn chưa sửa xong, gradient đầy đủ có thể kéo student lệch khỏi tỉ lệ $1/2$ của teacher ở gốc, chỉ để né chỗ mình yếu. Nó giống một học sinh biết mình kém hình học nên chọn đề không có hình.
 
@@ -89,7 +93,7 @@ Trên cây nhỏ ta lấy đạo hàm trực tiếp được. Trên câu dài th
 
 1. Đạo hàm của phần $-\log p$ nằm bên trong có trung bình $-\mathbb E_p\nabla\log p(y)=0$, vì tổng xác suất luôn bằng 1. Phần này biến mất.
 2. Còn lại phần score: đạo hàm log-xác suất tại từng bước $t$, nhân với tổng $\ell$ của cả câu.
-3. Các $\ell$ của những bước **trước** $t$ đã được quyết định trước khi chọn token $t$. Nhân một số đã cố định với score rồi lấy trung bình thì được 0. Ta bỏ chúng đi.
+3. Các $\ell$ của những bước **trước** $t$ đã được quyết định trước khi chọn token $t$. Nhân một số đã cố định với score rồi lấy trung bình thì được 0. Ta bỏ chúng đi, đúng như [R3](lesson:rl-pg) đã bỏ phần thưởng quá khứ.
 
 Ở bước $t$, chỉ còn lại các log-tỉ số từ $t$ trở về sau:
 
@@ -98,19 +102,23 @@ Trên cây nhỏ ta lấy đạo hàm trực tiếp được. Trên câu dài th
 .cap Mỗi token chịu trách nhiệm cho chính nó và mọi bước theo sau, không phải cho những gì đã xảy ra trước.
 [[/]]
 
-Kiểm tra lại trên cây. Ở gốc, $\ell_1=0$ dù chọn A hay B, vì student và teacher khớp. Sau A, trung bình của $\ell_2$ là 0. Sau B, nó là $-\ln1{,}25$. Score tại gốc theo $a$ bằng $+\frac12$ khi chọn A và $-\frac12$ khi chọn B. Vậy phần của gốc là
+Kiểm tra lại trên cây. Ở gốc, $\ell_1=0$ dù chọn A hay B, vì student và teacher khớp. Sau A, trung bình của $\ell_2$ là 0. Sau B, nó là $-\ln1{,}25$. Score tại gốc theo $a$ bằng $+\frac12$ khi chọn A và $-\frac12$ khi chọn B. Chọn A thì góp 0, chọn B (một nửa số lần) thì góp phần thưởng nhân score. Vậy phần của gốc là
 
 $$\tfrac12\times(-\ln1{,}25)\times\left(-\tfrac12\right)=+\frac{\ln1{,}25}{4}$$
 
 Đây đúng là phần gradient đã thiếu ở mục trước, đổi dấu vì giờ ta đang tăng $J$. Nếu chỉ dùng log-tỉ số của chính token đầu, ta được 0 và mất phần này. Tương tự, phần theo $c$ ra $+\ln4/8$, khớp với phép tính trực tiếp.
 
+:::far KL của một nhánh là một value function
+[R2](lesson:rl-value) gọi $V$ của một trạng thái là tổng phần thưởng trung bình tính từ đó về sau. Với phần thưởng $\ell_t$, $V$ ở nhánh A là $-D_A$, ở nhánh B là $-D_B$. Phần đường đi ở gốc chính là chênh lệch $V$ giữa hai nhánh, nhân với $\alpha(1-\alpha)$. Vậy bỏ phần ấy nghĩa là học một policy mà coi mọi trạng thái kế tiếp đáng giá như nhau. Một critic học dự đoán $-D$ của phần còn lại có giúp OPD bớt nhiễu không?
+:::
+
 ## OD1.5 | Từ công thức tới đồ thị tính toán
 
-Viết thành mã thì phần thưởng (tổng $\ell$ từ $t$ về sau) phải ngắt gradient, còn $\log p$ nhân với nó thì giữ. Với teacher cố định và câu lấy đúng từ student hiện tại, trung bình của cách này ra đúng gradient đã tính. Nếu bạn chỉ cộng $\log p-\log q$ trên các token đã rút rồi gọi `backward`, máy coi các token ấy như cho sẵn và bỏ mất sự thật là student đổi thì tần suất rút cũng đổi.
+Công thức trên có hai chỗ chứa $\log p$: một nằm trong phần thưởng $\ell$, một nằm trong score. Viết thành mã thì phần thưởng (tổng $\ell$ từ $t$ về sau) phải ngắt gradient, còn $\log p$ nhân với nó thì giữ. Với teacher cố định và câu lấy đúng từ student hiện tại, trung bình của cách này ra đúng gradient đã tính. Nếu bạn chỉ cộng $\log p-\log q$ trên các token đã rút rồi gọi `backward`, máy coi các token ấy như cho sẵn và bỏ mất sự thật là student đổi thì tần suất rút cũng đổi.
 
 Một cách làm phổ biến khác là tính KL trên cả từ điển tại mỗi tiền tố. Cách này cho chính xác phần gradient tại chỗ và bớt được nhiễu do rút token. Nhưng như bạn vừa thấy ở gốc cây, nó vẫn chưa biết gì về việc đường đi thay đổi. Muốn tối ưu KL cả câu, phải cộng thêm phần đó.
 
-Còn chuyện giảm nhiễu: tại một tiền tố, nếu có cả phân phối, ta cộng kỳ vọng trên các token thay cho một lần rút. Phần tương lai phía sau thì vẫn phải lấy mẫu hoặc ước lượng. Bạn có thể trừ đi một mốc (baseline) chỉ phụ thuộc tiền tố mà không làm lệch trung bình, theo các điều kiện ở [R3](lesson:rl-pg). Nếu mốc đó lỡ nhìn thấy token vừa chọn, hoặc nhìn sang các mẫu khác có liên quan, phép chứng minh phải làm lại. Các kỹ thuật một bước và dài hạn của MiniLLM dễ hiểu hơn nhiều khi bạn đã viết ra cả hai đường gradient này.
+Còn chuyện giảm nhiễu: tại một tiền tố, nếu có cả phân phối, ta cộng kỳ vọng trên các token thay cho một lần rút. Phần tương lai phía sau thì vẫn phải lấy mẫu hoặc ước lượng. Bạn có thể trừ đi một mốc (baseline) chỉ phụ thuộc tiền tố mà không làm lệch trung bình, vẫn nhờ score có trung bình 0 như ở [F3](lesson:g1-grad). Nếu mốc đó lỡ nhìn thấy token vừa chọn, hoặc nhìn sang các mẫu khác có liên quan, phép chứng minh phải làm lại. Các kỹ thuật một bước và dài hạn của MiniLLM dễ hiểu hơn nhiều khi bạn đã viết ra cả hai đường gradient này.
 
 ## OD1.6 | Câu thật dài ngắn khác nhau thì sao?
 
@@ -118,7 +126,7 @@ Cây của ta có đúng hai bước, còn câu thật dừng khi gặp EOS. Có
 
 Lỗi hay gặp là để hai bên hiểu khác nhau về lúc dừng. Teacher chấm văn bản không có EOS, còn student tính cả EOS, tức là hai bên đang nói về hai loại câu khác nhau.
 
-Tương tự, nếu bạn chia loss cho độ dài thật của câu, hay thêm hệ số giảm dần theo thời gian, mục tiêu đã đổi. Hãy viết mục tiêu mới ra giấy rồi suy lại, vì reward-to-go ở trên được suy cho phép cộng.
+Tương tự, nếu bạn chia loss cho độ dài thật của câu, hay thêm hệ số giảm dần theo thời gian, mục tiêu đã đổi. Hãy viết mục tiêu mới ra giấy rồi suy lại, vì reward-to-go ở trên được suy cho phép cộng. ([PG5](lesson:pg-weighting) kể kỹ chuyện chia cho độ dài.)
 
 Lab liệt kê bốn chiếc lá, tính KL, hai vector gradient, rồi tính trung bình của hai cách ước lượng: một cách dùng cả phần thưởng phía sau, một cách chỉ dùng phần thưởng tức thì. Khi tự nghịch, hãy đổi $\beta$ để nhánh A cũng lệch, và xem gradient ở gốc đổi dấu lúc nào. Rồi chỉnh sao cho $D_A=D_B$. Lúc đó phần đường đi biến mất, dù cả hai nhánh đều đang sai: né nhánh nào cũng như nhau thì không còn gì để né.
 

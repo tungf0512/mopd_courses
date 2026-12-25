@@ -23,8 +23,8 @@ Có một nhóm nhỏ phân phối cứ gặp đi gặp lại, từ câu hỏi p
 - Dùng $1-e^{-kp}$ để nhẩm nhanh pass@k cho bài khó.
 - Hiểu cặp liên hợp Beta–Binomial và dùng nó để ước lượng tỉ lệ đúng từ ít mẫu.
 - Nối Categorical, Multinomial và Dirichlet với việc mô hình chọn token.
-.pre F1 (phân phối, kỳ vọng) và ST2. C1 sẽ dùng lại phần này cho pass@k.
-.next M2 (bất đẳng thức), A1 (ước lượng tỉ lệ đúng), C1.5 (ước lượng pass@k không thiên lệch).
+.pre F1 (phân phối, kỳ vọng), ST1 (cập nhật một phân phối Beta) và ST2 (đếm 11 câu bất đồng).
+.next M2 (nói gì được khi không biết phân phối), A1 (ước lượng tỉ lệ đúng), C1 (pass@k, và mục C1.5 về ước lượng không thiên lệch).
 [[/]]
 
 Khi gặp một bài toán xác suất mà chưa biết bắt đầu từ đâu, hãy tự hỏi hai câu. Đại lượng này nhận các giá trị **rời rạc hay liên tục**? Và ta đang **đếm hay chờ**? Chỉ hai câu đó đã khoanh được gần hết những phân phối hay gặp. Hình dưới là tấm bản đồ để bạn nhìn lại mỗi khi bí.
@@ -44,7 +44,7 @@ Khi gặp một bài toán xác suất mà chưa biết bắt đầu từ đâu,
 
 ## M1.1 | Bernoulli và Binomial: đếm bằng cách cộng số 0 và số 1
 
-Ta bắt đầu từ thứ đơn giản nhất: một phép thử chỉ có hai kết cục, đúng hoặc sai. Đó là Bernoulli. Lặp lại $n$ lần rồi đếm số lần đúng thì được Binomial, chẳng hạn số câu mô hình trả lời đúng trong 10 lần hỏi. Công thức bên dưới cho thấy chỉ cần hiểu một phép thử là hiểu được cả $n$.
+Ta bắt đầu từ thứ đơn giản nhất: một phép thử chỉ có hai kết cục, đúng hoặc sai. Đó là Bernoulli. Lặp lại $n$ lần rồi đếm số lần đúng thì được Binomial, chẳng hạn số câu mô hình trả lời đúng trong 10 lần hỏi. Bạn đã dùng nó ở ST2 rồi: nếu hai mô hình ngang tài, số câu B thắng trong 11 câu bất đồng là $\text{Binomial}(11;\,0{,}5)$. Công thức bên dưới cho thấy chỉ cần hiểu một phép thử là hiểu được cả $n$.
 
 [[7 mathdeep]]
 % công thức (giữ nguyên): X=\sum_{i=1}^{n}X_i,\;\;X_i\sim\text{Bernoulli}(p)\;\text{độc lập}\;\Rightarrow\; \mathbb{E}[X]=np,\;\;\operatorname{Var}(X)=np(1-p)
@@ -72,7 +72,9 @@ Ta bắt đầu từ thứ đơn giản nhất: một phép thử chỉ có hai 
 
 Thử nghĩ về số lỗi in trên một trang sách. Trang có hàng nghìn ký tự, ký tự nào cũng có thể sai, nhưng xác suất sai của từng ký tự rất nhỏ. Dùng Binomial thì được, có điều bạn phải biết cả $n$ lẫn $p$, trong khi thứ ta thật sự quan tâm chỉ là trung bình mỗi trang có mấy lỗi.
 
-Gọi số trung bình đó là $\lambda=np$. Cho $n\to\infty$ và $p\to0$ mà giữ nguyên $\lambda$, phân phối $\text{Binomial}(n,p)$ tiến về **$\text{Poisson}(\lambda)$**. Vì thế Poisson hợp với các bài đếm sự kiện hiếm trong một khoảng cố định, chẳng hạn số email đến trong 1 giờ.
+Gọi số trung bình đó là $\lambda=np$. Cho $n\to\infty$ và $p\to0$ mà giữ nguyên $\lambda$, phân phối $\text{Binomial}(n,p)$ tiến về **$\text{Poisson}(\lambda)$**, với $P(X=k)=e^{-\lambda}\lambda^k/k!$. Nó hợp với các bài đếm sự kiện hiếm trong một khoảng cố định, chẳng hạn số email đến trong 1 giờ.
+
+Thừa số $e^{-\lambda}$ từ đâu ra? Hãy nhìn trường hợp không có lỗi nào. Cả $n$ ký tự đều phải đúng, xác suất là $(1-p)^n$. Khi $p$ rất nhỏ, $\ln(1-p)\approx-p$, nên $(1-p)^n\approx e^{-np}=e^{-\lambda}$. Bạn sẽ dùng lại đúng dòng này ở mục M1.4.
 
 Poisson có hai tính chất đáng nhớ. Kỳ vọng và phương sai của nó bằng nhau, $\mathbb{E}[X]=\operatorname{Var}(X)=\lambda$, nên một tham số quyết định cả hai. Và **tổng của các biến Poisson độc lập vẫn là Poisson**, với các $\lambda$ cộng lại: email công việc cộng email cá nhân vẫn là một dòng Poisson.
 
@@ -94,7 +96,7 @@ Nhiều người thấy điều này khó chịu, vì trực giác bảo "chờ 
 
 ## M1.4 | Nhẩm pass@k của một bài rất khó
 
-Đây là lúc Poisson trở nên hữu ích. Một bài toán khó tới mức mỗi lần thử mô hình chỉ có $0{,}2\%$ cơ hội giải đúng. Cho nó thử vài trăm lần thì cơ hội có ít nhất một lần đúng là bao nhiêu? Thành công rất hiếm, số lần thử rất nhiều: đúng là câu chuyện ở mục M1.2.
+Đây là lúc Poisson trở nên hữu ích. Một bài toán khó tới mức mỗi lần thử mô hình chỉ có $0{,}2\%$ cơ hội giải đúng. Cho nó thử vài trăm lần thì cơ hội có ít nhất một lần đúng là bao nhiêu? Thành công rất hiếm, số lần thử rất nhiều: đúng là câu chuyện ở mục M1.2. "Có ít nhất một lần đúng" là phần bù của "không lần nào đúng", nên cơ hội ấy xấp xỉ $1-e^{-kp}$, với $k$ là số lần thử.
 
 [[17 code]]
 .title Binomial gặp Poisson, và cách nhẩm pass@k
@@ -108,11 +110,15 @@ Pass@k là xác suất có ít nhất một lần đúng, tức 1 trừ đi xác
 
 ## M1.5 | Beta–Binomial: tám lần sai hết có nghĩa là không bao giờ đúng?
 
-Một prompt được thử $G=8$ lần và sai cả 8. Tỉ lệ đúng thô là 0. Nhưng bạn có dám khẳng định mô hình không bao giờ giải được bài này không? Có lẽ là không, vì tám lần còn quá ít. Ta cần một cách ước lượng biết ghi nhận điều đó.
+Một prompt được thử $G=8$ lần và sai cả 8. Tỉ lệ đúng thô là 0. Nhưng tám lần còn quá ít để khẳng định mô hình không bao giờ giải được bài này, và ta cần một cách ước lượng biết ghi nhận điều đó.
 
-Ý tưởng là coi chính tỉ lệ đúng $p$ như một đại lượng chưa biết và đặt cho nó một phân phối tiên nghiệm, tức niềm tin ban đầu trước khi thấy dữ liệu: $p\sim\text{Beta}(a,b)$. Sau khi thấy $c$ câu đúng trong $n$ câu, niềm tin được cập nhật thành phân phối hậu nghiệm, và nó vẫn là Beta: $\text{Beta}(a+c,\,b+n-c)$. Số câu đúng cộng vào tham số đầu, số câu sai cộng vào tham số sau. Khi tiên nghiệm và hậu nghiệm cùng một họ như vậy, người ta nói Beta là phân phối **liên hợp** của Binomial.
+ST1 đã có sẵn cách ấy cho ba lần ngửa liên tiếp, chỉ cần thay "ngửa" bằng "đúng". Coi tỉ lệ đúng $p$ như một đại lượng chưa biết và đặt cho nó một phân phối tiên nghiệm (prior), tức niềm tin trước khi thấy dữ liệu: $p\sim\text{Beta}(a,b)$. Sau khi thấy $c$ câu đúng trong $n$ câu, niềm tin được cập nhật thành phân phối hậu nghiệm (posterior), và nó vẫn là Beta: $\text{Beta}(a+c,\,b+n-c)$. Số câu đúng cộng vào tham số đầu, số câu sai cộng vào tham số sau. Khi tiên nghiệm và hậu nghiệm cùng một họ như vậy, người ta nói Beta là phân phối **liên hợp** của Binomial.
 
 Trung bình hậu nghiệm là $\frac{a+c}{a+b+n}$, tức tỉ lệ thô bị kéo nhẹ về phía niềm tin ban đầu. Quay lại prompt sai cả 8 lần, dùng tiên nghiệm đều $\text{Beta}(1,1)$ thì ước lượng là $1/10$. Chưa thấy đúng lần nào không có nghĩa là không thể đúng, và con số $1/10$ nói lên điều đó. Cách này tiện khi bạn xếp prompt theo mức độ học được (bài A1.4), vì ở đó mỗi prompt chỉ có vài mẫu.
+
+:::far Khi hậu nghiệm được dùng để hành động
+Ở đây ta rút hậu nghiệm thành một con số là trung bình. [R5](lesson:rl-bandits) dùng cả phân phối: mỗi máy đánh bạc có một Beta riêng, mỗi lượt rút từ mỗi Beta một giá trị rồi kéo máy có giá trị cao nhất. Máy ít thử có Beta rộng nên thỉnh thoảng rút được số cao và được thử thêm. Thay "máy" bằng "prompt", bạn có một cách chọn đề không bỏ rơi prompt sai cả 8 lần. Theo bạn, cách ấy còn hợp lý không khi tỉ lệ đúng đổi dần theo huấn luyện?
+:::
 
 ## M1.6 | Categorical, Multinomial và Dirichlet: từ đồng xu sang cả từ điển
 
@@ -144,9 +150,9 @@ Nếu muốn tra cứu thêm, bạn có thể đọc [mục về các phân ph�
 
 ## M1.8 | Hai loại không chắc chắn rất dễ lẫn
 
-Giả sử sau một loạt quan sát, hậu nghiệm của tỉ lệ đúng là $\text{Beta}(6,3)$. Trung bình của $p$ là $2/3$, phương sai là $\frac{6\cdot3}{9^2\cdot10}=\frac{1}{45}$, khá nhỏ. Có phải lần thử tiếp theo gần như đoán trước được không? Không. Con số $1/45$ nói ta chưa chắc về *tham số* $p$ tới mức nào. Còn lần thử tiếp theo vẫn là một cú tung đồng xu thành công với xác suất $2/3$, và phương sai của nó là $2/9$, lớn gấp mười lần.
+Lấy lại hậu nghiệm $\text{Beta}(6,3)$ mà F1 tính được sau 4 lần đúng và 1 lần sai. Trung bình của $p$ là $2/3$, phương sai là $\frac{6\cdot3}{9^2\cdot10}=\frac{1}{45}$, khá nhỏ. Rất dễ đọc con số nhỏ ấy thành "lần thử tiếp theo gần như đoán trước được". Thật ra $1/45$ chỉ nói ta chưa chắc về *tham số* $p$ tới mức nào. Còn lần thử tiếp theo vẫn là một cú tung đồng xu thành công với xác suất $2/3$, và phương sai của nó là $2/9$, lớn gấp mười lần.
 
-Luật phương sai toàn phần nối hai con số này lại: phương sai của lần thử mới bằng $\mathbb{E}[p(1-p)]$ cộng $\operatorname{Var}(p)$. Bạn hãy tự kiểm: $\mathbb{E}[p(1-p)]=\frac{2}{9}-\frac{1}{45}=\frac{1}{5}$, cộng thêm $\frac{1}{45}$ thì về đúng $\frac{2}{9}$. Phần đầu là nhiễu của bản thân reward, thu thêm dữ liệu cũng không hết. Phần sau là chỗ ta chưa biết, và nó nhỏ dần khi có thêm mẫu.
+Luật phương sai toàn phần ở PB2 nối hai con số này lại: phương sai của lần thử mới bằng $\mathbb{E}[p(1-p)]$ cộng $\operatorname{Var}(p)$. Bạn hãy tự kiểm. Vì $\mathbb{E}[p^2]=\left(\frac23\right)^2+\frac1{45}$, ta có $\mathbb{E}[p(1-p)]=\frac23-\frac49-\frac1{45}=\frac{2}{9}-\frac{1}{45}=\frac{1}{5}$. Cộng thêm $\frac{1}{45}$ thì về đúng $\frac{2}{9}$. Phần đầu là nhiễu của bản thân reward, thu thêm dữ liệu cũng không hết. Phần sau là chỗ ta chưa biết, và nó nhỏ dần khi có thêm mẫu.
 
 Hai phần này có thể lệch nhau rất xa. Nếu hậu nghiệm tập trung quanh $p\approx0{,}5$, bạn biết $p$ gần như chính xác, mà từng reward vẫn nhiễu ở mức cao nhất. Vì vậy khi dùng thưởng khám phá theo độ tin cậy, Thompson sampling, hay khi chọn prompt cho RL, hãy nói rõ mình đang đo loại bất định nào. [Lab chung ở bài B1](lesson:b-linalg) in riêng độ lệch chuẩn của hậu nghiệm và sai số chuẩn Monte Carlo để bạn thấy hai số khác nhau ra sao. Hãy tính tay các giá trị kỳ vọng trước khi mở mã.
 

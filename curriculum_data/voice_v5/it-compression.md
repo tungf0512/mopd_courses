@@ -19,7 +19,7 @@ Nếu bạn đoán gần đúng chữ tiếp theo của tôi, tôi gần như kh
 - Tính tổng chi phí khi phải gửi kèm cả mô hình, và tìm điểm hòa vốn.
 - Đọc diện tích dưới đường loss như độ dài của một bản mã.
 .pre IT1 về độ dài mã, IT3 về log loss.
-.next KD5 về dung lượng của student.
+.next IT11 về cách đo hai phân phối gần hay xa nhau; KD5 về dung lượng của student.
 [[/]]
 
 ## IT10.1 | Gửi một cuốn sách bằng cách chỉ gửi những chỗ bất ngờ
@@ -35,7 +35,9 @@ Nghe như một cách ví von, nhưng có thuật toán thật làm đúng việ
 
 ## IT10.2 | Mã số học: cắt dần một đoạn thẳng
 
-Bí quyết là không gửi riêng từng ký tự. Lấy đoạn từ 0 tới 1 và chia nó theo xác suất mô hình gán cho ký tự đầu tiên, rồi chỉ giữ lại phần ứng với ký tự thật. Chia tiếp phần ấy theo ký tự thứ hai, và cứ thế. Hết văn bản, ta còn một đoạn rất hẹp, có độ rộng bằng tích của mọi xác suất. Chỉ cần gửi một số nhị phân nằm trong đoạn đó, người nhận làm lại đúng các nhát cắt là đọc ra cả văn bản.
+Bí quyết là không gửi riêng từng ký tự. IT1 đã bớt phần hao do làm tròn bằng cách gộp vài ký hiệu thành một khối; mã số học đẩy ý ấy tới cùng, coi cả văn bản là một khối.
+
+Cách làm như sau. Lấy đoạn từ 0 tới 1 và chia nó theo xác suất mô hình gán cho ký tự đầu tiên, rồi chỉ giữ lại phần ứng với ký tự thật. Chia tiếp phần ấy theo ký tự thứ hai, và cứ thế. Hết văn bản, ta còn một đoạn rất hẹp, có độ rộng bằng tích của mọi xác suất. Chỉ cần gửi một số nhị phân nằm trong đoạn đó, người nhận làm lại đúng các nhát cắt là đọc ra cả văn bản.
 
 Cần bao nhiêu chữ số nhị phân? Muốn chỉ trúng một đoạn rộng $w$, ta cần khoảng $-\log_2 w$ bit. Độ rộng là một tích, mà log của tích là tổng của các log, nên ta có:
 
@@ -44,9 +46,13 @@ Cần bao nhiêu chữ số nhị phân? Muốn chỉ trúng một đoạn rộn
 .cap Cộng độ bất ngờ của từng ký tự, làm tròn lên rồi thêm một bit: đó là số bit nhiều nhất cần gửi.
 [[/]]
 
-Tổng ở vế phải chính là loss của mô hình, chỉ khác là dùng log cơ số 2 và chưa chia trung bình. Phần làm tròn trả một lần cho cả văn bản, không trả lại ở từng ký tự.
+Tổng ở vế phải chính là log-loss của mô hình ở IT3, chỉ khác là dùng log cơ số 2 và chưa chia trung bình. Phần làm tròn trả một lần cho cả văn bản, không trả lại ở từng ký tự.
 
-Lab thử điều này với chuỗi "abracadabra" lặp ba lần, tổng cộng 35 ký tự trên 6 ký hiệu. Nếu coi mọi ký hiệu như nhau, ta tốn $90{,}5$ bit. Một mô hình chỉ đếm tần suất có tổng surprisal $86{,}85$ và cho ra 88 bit. Một mô hình nhìn thêm ký tự ngay trước đó có tổng $61{,}80$ và cho ra 63 bit. Cả hai đều giải mã lại đúng từng ký tự, và số bit thật chỉ nhiều hơn loss chưa tới 2 bit cho cả văn bản.
+:::slow Vì sao đoạn rộng $w$ cần khoảng $-\log_2w$ bit?
+Mỗi chữ số nhị phân sau dấu phẩy chia đôi vùng đang xét. Chữ số đầu chọn nửa trái hay nửa phải của đoạn từ 0 tới 1, chữ số thứ hai chọn một phần tư, chữ số thứ ba một phần tám. Sau $k$ chữ số, bạn chỉ vào một ô rộng $2^{-k}$. Muốn ô ấy lọt trong đoạn rộng $w$ thì $2^{-k}$ phải nhỏ cỡ $w$, tức $k$ cỡ $-\log_2w$. Với chuỗi AB mà mỗi ký tự có xác suất $1/2$, đoạn cuối rộng $1/4$ và hai chữ số là vừa. Phần "làm tròn lên rồi thêm một" lo cho lúc mép ô không trùng mép đoạn.
+:::
+
+Lab thử điều này với chuỗi "abracadabra" lặp ba lần, cách nhau bằng dấu cách, tổng cộng 35 ký tự trên 6 ký hiệu. Nếu coi mọi ký hiệu như nhau, mỗi ký tự tốn $\log_26$ bit và cả chuỗi tốn $90{,}5$ bit. Một mô hình chỉ đếm tần suất có tổng độ bất ngờ (surprisal) $86{,}85$ và cho ra 88 bit. Một mô hình nhìn thêm ký tự ngay trước đó có tổng $61{,}80$ và cho ra 63 bit. Cả hai đều giải mã lại đúng từng ký tự, và số bit thật chỉ nhiều hơn loss chưa tới 2 bit cho cả văn bản.
 
 Hai mô hình trong lab còn có một điểm lạ: chúng bắt đầu từ con số không và chẳng ai gửi chúng đi cả. Người nhận tự cập nhật bộ đếm y hệt người gửi, vì tới mỗi vị trí họ đã giải mã xong mọi ký tự trước đó. Còn nếu mô hình đã được huấn luyện sẵn thì sao?
 
@@ -54,7 +60,7 @@ Hai mô hình trong lab còn có một điểm lạ: chúng bắt đầu từ co
 
 Hãy thay bộ đếm bằng một LLM. Theo bài viết trên, Qwen3-0.6B nén một bộ tin tức mới xuống còn $0{,}8024$ bit mỗi byte, trong khi zstd cần $2{,}4707$. Nhỏ hơn ba lần! Chỉ có một chi tiết: để mở được file, người nhận phải có 600 MB trọng số.
 
-**Mã hai phần** cộng cả hai khoản: chi phí mô tả mô hình, rồi chi phí dữ liệu khi đã có mô hình. Với 1 MB dữ liệu, riêng trọng số đã tốn $600\times8=4\,800$ bit cho mỗi byte, tổng là khoảng $4\,801$. Tệ khủng khiếp. Với 1 GB, tổng còn $5{,}602$. Tới khoảng $2{,}88$ GB thì hòa vốn với zstd. Với 100 GB, trọng số chỉ còn là tiền lẻ và tổng là $0{,}850$.
+**Mã hai phần** cộng cả hai khoản: chi phí mô tả mô hình, rồi chi phí dữ liệu khi đã có mô hình. Với 1 MB dữ liệu, riêng trọng số đã tốn $600\times8=4\,800$ bit cho mỗi byte, tổng là khoảng $4\,801$. Tệ khủng khiếp. Nhưng tiền trọng số chỉ trả một lần, nên dữ liệu càng nhiều thì phần chia cho mỗi byte càng mỏng. Với 1 GB, nó còn $4{,}8$ bit, và tổng là $5{,}602$. Hòa vốn với zstd là lúc phần chia ấy đúng bằng khoảng zstd thua, $2{,}4707-0{,}8024$ bit, tức ở khoảng $2{,}88$ GB. Với 100 GB, trọng số chỉ còn là tiền lẻ và tổng là $0{,}850$.
 
 Vì vậy, khi nghe câu "LLM nén tốt hơn zip", bạn nên hỏi thêm hai điều. Trọng số đã được tính vào chưa? Và dữ liệu thử có nằm trong tập huấn luyện không? Nếu có, mô hình chỉ đang nhớ lại thứ nó từng đọc.
 
@@ -79,9 +85,13 @@ Nhưng hãy nghĩ xem các bit trong một văn bản nằm ở đâu. Phần l�
 
 ## IT10.6 | Đọc distillation bằng đơn vị bit
 
-Góc nhìn này đem vào distillation khá tiện. Hãy coi student là một bản tóm tắt: mục tiêu off-policy khi ấy là loss trên dữ liệu cộng với chi phí mô tả student. Student quá nhỏ thì loss cao, student quá lớn thì phần mô tả đắt. [KD5](lesson:kd-capacity) đo trực tiếp sự đánh đổi này.
+Mã hai phần ở IT10.3 đem vào distillation khá tiện. Hãy coi student là một bản tóm tắt của teacher. Khi student học trên văn bản do teacher viết, tức chưng cất off-policy, mục tiêu là loss trên dữ liệu cộng với chi phí mô tả student. Student quá nhỏ thì loss cao, student quá lớn thì phần mô tả đắt. [KD5](lesson:kd-capacity) đo trực tiếp sự đánh đổi này.
 
 Reverse KL cũng đổi được ra bit. Nó là số bit **thừa** khi bạn dùng bảng mã của teacher để gửi văn bản do student viết; [IT1](lesson:it-coding) và [IT4](lesson:it-relative-entropy) dạy phần nền của ý này. Chẳng hạn báo cáo ghi KL $=0{,}02$ nat mỗi token. Con số trông chẳng nói lên gì, nhưng với câu dài $1\,000$ token thì đó là $20$ nat, tức $20/\ln2\approx29$ bit cho cả câu. Từ đây bạn có thể hỏi một câu cụ thể: 29 bit ấy rơi vào những token nào?
+
+:::far Ba loss, cùng một đơn vị
+Loss của SFT là cross-entropy: số bit để gửi dữ liệu bằng bảng mã của mô hình. Forward KL trong distillation là số bit thừa khi gửi văn bản của teacher bằng bảng mã của student. Reverse KL đổi vai, văn bản của student và bảng mã của teacher. Cả ba đều là câu hỏi ở IT1, dùng nhầm bảng xác suất thì tốn thêm bao nhiêu, chỉ khác ở chỗ ai viết văn bản và ai giữ bảng mã. [KD1](lesson:kd-distributions) cho thấy cross-entropy và KL của distillation chỉ lệch nhau một hằng số.
+:::
 
 ## IT10.7 | Ba phép thử trước khi tin một con số nén
 

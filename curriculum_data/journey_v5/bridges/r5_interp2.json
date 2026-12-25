@@ -1,0 +1,27 @@
+{
+  "lessons": {
+    "in-interventions": {
+      "from": ["in-sae", "cs-ablation-design"],
+      "to": "in-model-diffing",
+      "role": "Phân biệt thứ mô hình đang dùng với thứ chỉ đọc được",
+      "start": "IN2 để lại cho bạn một danh sách feature có tên rất gọn, kèm lời dặn hãy coi mỗi cái tên là một giả thuyết. Giả thuyết thì phải có cách bác bỏ. CS1 đã dạy bạn bật tắt từng thành phần của một công thức huấn luyện rồi trừ các ô cho nhau. Giờ ta mang đúng cách ấy vào bên trong một lần chạy của mô hình.",
+      "recall": {
+        "q": "Bốn ô của CS1 cho điểm 50, 58, 54 và 65. Phần tương tác bằng bao nhiêu, và nó nói gì?",
+        "a": "$65-58-54+50=3$: hai thành phần đi cùng nhau được thêm 3 điểm so với cộng dồn. Lát nữa hai nút trong mạng sẽ có tương tác mạnh tới mức xét riêng từng nút thì không thấy gì."
+      },
+      "end": "Bạn đã biết chép, xóa và đẩy một activation để hỏi mô hình có dùng nó không, và biết vì sao phải hỏi cả hai chiều. Nhưng nên can thiệp vào đâu? Khi có sẵn hai checkpoint, trước và sau huấn luyện, IN4 chỉ cách tìm chỗ đã đổi trước khi động tay."
+    },
+    "in-model-diffing": {
+      "from": ["in-interventions", "fn-weight-update"],
+      "to": "sa-red-teaming",
+      "role": "Tìm chỗ một lần huấn luyện đã làm mô hình khác đi",
+      "start": "Ở IN3, bạn luôn biết trước nên động vào nút nào. Ngoài đời, bạn thường chỉ có hai file trọng số và một câu hỏi mơ hồ: lần huấn luyện vừa rồi đã đổi gì? FN5 từng cảnh báo rằng đếm phần trăm trọng số đã đổi thì dễ đo nhầm cái thước. Vậy ta cần thêm chỗ để nhìn, và cần biết mỗi chỗ mù ở đâu.",
+      "recall": {
+        "q": "Ở FN5, vì sao cùng một lần RL mà so ở fp32 thì gần như mọi trọng số đã đổi, còn so ở bf16 chỉ khoảng 24%?",
+        "a": "Vì bf16 chỉ có những nấc cách nhau, bước nhỏ chưa vượt nửa nấc thì bị làm tròn về chỗ cũ. Con số về trọng số luôn phụ thuộc cách đo, nên bài này không dừng ở tầng trọng số."
+      },
+      "end": "Bạn đã có ba tầng để so hai mô hình, và biết một hành vi lạ có thể nằm im cho tới khi gặp đúng prompt. Prompt thường gặp thì không tìm ra nó. SA1 cử hẳn một đội đi tìm những prompt ấy, và hỏi phải thử bao nhiêu lần, ghi lại những gì, thì con số báo cáo mới đáng tin."
+    }
+  },
+  "chapters": {}
+}

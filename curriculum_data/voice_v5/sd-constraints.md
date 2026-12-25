@@ -19,15 +19,15 @@ Bạn bắt mô hình chỉ được viết JSON hợp lệ, và quả thật m�
 - Theo dõi trạng thái của luật cấm n-gram và của parser, kể cả khi đi vào ngõ cụt.
 - Tách ba mức: đúng cú pháp, đúng schema, và đúng nội dung.
 - Chứng minh rằng cấm từng token một khác với lấy mẫu từ các câu hợp lệ.
-.pre SD3; PB1 về xác suất có điều kiện; TK2 về ranh giới token; KV3 về trạng thái cache.
-.next SD7 về quay lui khi token nháp bị từ chối; SD8 về log-xác suất của phân phối đã sinh dữ liệu.
+.pre SD3 về cắt bớt rồi chia lại; PB1 về xác suất có điều kiện; TK2 về ranh giới token; KV3 về lúc nào cache còn dùng được.
+.next SD6 về việc chọn giữa nhiều câu đã sinh; SD7 về quay lui khi token nháp bị từ chối; SD8 về log-xác suất của phân phối đã sinh dữ liệu.
 [[/]]
 
 Các phép nắn ở SD3 chỉ nhìn vào phân phối của bước hiện tại. Lần này ta thêm những luật phải nhớ quá khứ: từ nào đã dùng rồi, dấu ngoặc nào còn chưa đóng.
 
 ## SD5.1 | Khuyên bớt và cấm hẳn
 
-Giả sử mô hình cứ lặp lại từ "rất". Bạn có hai cách can thiệp. Cách thứ nhất là trừ điểm token ấy: nó khó được chọn hơn, nhưng vẫn có thể xuất hiện nếu mô hình đủ muốn. Cách thứ hai là cấm: xác suất về đúng 0. Phạt lặp thuộc loại đầu. Luật cấm lặp n-gram thuộc loại sau, chặn đúng một token cụ thể ở một tình huống cụ thể. Ràng buộc ngữ pháp cũng là cấm, dựa trên câu hỏi token này có còn dẫn tới một chuỗi hợp lệ hay không.
+Giả sử mô hình cứ lặp lại từ "rất". Bạn có hai cách can thiệp. Cách thứ nhất là trừ điểm token ấy: nó khó được chọn hơn, nhưng vẫn có thể xuất hiện nếu mô hình đủ muốn. Cách thứ hai là cấm: xác suất về đúng 0. Phạt lặp thuộc loại đầu. Luật cấm lặp n-gram (một cụm $n$ token liền nhau) thuộc loại sau, chặn đúng một token cụ thể ở một tình huống cụ thể. Ràng buộc ngữ pháp cũng là cấm, dựa trên câu hỏi token này có còn dẫn tới một chuỗi hợp lệ hay không.
 
 Cả hai cách đều chỉ sửa đầu ra. Kiến thức trong trọng số của mô hình vẫn y nguyên.
 
@@ -35,7 +35,9 @@ Khi cấm, ta phải chia lại xác suất cho những token còn lại. Gọi 
 
 $$q(i\mid h)=\frac{\pi(i\mid h)}{Z_A(h)}\ \text{ với } i\in A(h),\qquad Z_A(h)=\sum_{j\in A(h)}\pi(j\mid h)$$
 
-Ngoài tập ấy thì $q=0$. Để ý rằng mọi token còn lại đều đổi xác suất, dù logit của chúng không ai động tới. Vì vậy nếu bạn cần log-xác suất của phân phối đã thật sự sinh ra văn bản, hãy lấy từ $q$, tức sau khi đã cấm và chia lại.
+Ngoài tập ấy thì $q=0$. Đây vẫn là phép cắt rồi chia lại của top-k ở SD3, chỉ khác là luật quyết định ai được giữ, thay cho thứ hạng. Với $\pi=(0{,}6;\,0{,}3;\,0{,}1)$ mà luật cấm token đầu, ta có $Z_A=0{,}4$ và $q=(0;\,0{,}75;\,0{,}25)$.
+
+Để ý rằng mọi token còn lại đều đổi xác suất, dù logit của chúng không ai động tới. Vì vậy nếu bạn cần log-xác suất của phân phối đã thật sự sinh ra văn bản, hãy lấy từ $q$, tức sau khi đã cấm và chia lại.
 
 [[4 anim]]
 % scene=truncate id=anim-sd-constraints-1
@@ -49,29 +51,29 @@ Ngoài tập ấy thì $q=0$. Để ý rằng mọi token còn lại đều đ�
 
 ## SD5.2 | Phạt lặp có nhiều công thức hơn bạn nghĩ
 
-Công thức đầu tiên trừ một lượng cố định $\lambda$ nếu token đã xuất hiện, bất kể mấy lần. Nó hay được gọi là presence penalty:
+"Phạt lặp" nghe như một công thức, nhưng ít nhất có ba công thức cùng mang tên ấy. Công thức đầu tiên trừ một lượng cố định $\lambda$ khỏi logit nếu token đã xuất hiện, bất kể mấy lần. Nó hay được gọi là presence penalty:
 
 $$z'_i=z_i-\lambda\,\mathbf{1}[c_i>0]$$
 
-Trong đó $c_i$ là số lần token $i$ đã xuất hiện. Công thức thứ hai, frequency penalty, trừ theo số lần: $z'_i=z_i-\lambda c_i$. Một token xuất hiện một lần và một token xuất hiện năm lần bị phạt như nhau ở công thức đầu, nhưng chênh nhau năm lần ở công thức sau. Bạn cũng cần biết bộ đếm có tính cả prompt không, và một từ bị tách thành những token nào.
+Trong đó $c_i$ là số lần token $i$ đã xuất hiện, còn $\mathbf{1}[c_i>0]$ bằng 1 nếu nó đã có mặt và bằng 0 nếu chưa. Công thức thứ hai, frequency penalty, trừ theo số lần: $z'_i=z_i-\lambda c_i$. Một token xuất hiện một lần và một token xuất hiện năm lần bị phạt như nhau ở công thức đầu, nhưng chênh nhau năm lần ở công thức sau. Bạn cũng cần biết bộ đếm có tính cả prompt không, và một từ bị tách thành những token nào.
 
 Công thức thứ ba là phép nhân, và nó có một cái bẫy. Với hệ số $r>1$, nhiều người nghĩ chỉ cần chia logit cho $r$. Thử với $r=2$: logit $2$ thành $1$, đúng là giảm. Nhưng logit $-2$ thành $-1$, tức là **tăng**! Bạn vừa thưởng cho một token đáng bị phạt. Cách làm đúng là xét dấu: điểm không âm thì chia, điểm âm thì nhân. Khi đó $2$ thành $1$ và $-2$ thành $-4$, cả hai đều giảm.
 
-Cách xét dấu này có một hệ quả lạ. Cộng cùng một hằng số vào mọi logit vốn không đổi softmax, nhưng lại đổi dấu của vài logit, nên đổi cả mức phạt. Vì thế nó không tương đương với việc trừ một lượng cố định.
+Cách xét dấu này có một hệ quả lạ. Cộng cùng một hằng số vào mọi logit vốn không đổi softmax, nhưng lại đổi dấu của vài logit, nên đổi cả mức phạt. Lấy hai token đã xuất hiện với logit $1$ và $-1$, vẫn $r=2$. Phạt xong, chúng còn $0{,}5$ và $-2$, chênh nhau $2{,}5$. Cộng 3 vào cả hai trước khi phạt, ta có $4$ và $2$, phạt xong còn $2$ và $1$, chênh nhau $1$. Cùng một mô hình mà hai phân phối khác nhau. Hai công thức trừ ở trên không gặp chuyện này.
 
 Khi dùng một API, đừng đoán công thức từ cái tên `repetition_penalty`. Tài liệu Transformers chẳng hạn phân biệt "đã xuất hiện ít nhất một lần" với "xuất hiện bao nhiêu lần", và nói rõ có tính prompt hay không. Và nếu điểm đánh giá tăng nhờ chỉnh hình phạt, hãy ghi cấu hình mới bên cạnh, vì mô hình chưa học thêm gì.
 
 ## SD5.3 | Luật phải nhớ: n-gram và ngữ pháp
 
-Lấy lịch sử A, B, A và luật "không lặp lại cặp hai token". Token tiếp theo có thể là gì? Nếu chọn B, cặp cuối là A, B, đã có ở đầu, nên B bị cấm. Nếu chọn A, cặp cuối là A, A, chưa từng có, nên A vẫn được phép dù nó đã xuất hiện hai lần. Luật này cấm lặp **cặp**, chứ không cấm lặp token. Nó cũng làm việc trên token, nên có thể bỏ lọt một câu lặp ý bằng từ khác, hoặc chặn nhầm một cụm bạn thật sự cần viết lại.
+Phạt lặp chỉ cần một bộ đếm. Hai luật trong mục này phải nhớ cả thứ tự. Lấy lịch sử A, B, A và luật "không lặp lại cặp hai token". Nếu chọn tiếp B, cặp cuối là A, B, đã có ở đầu, nên B bị cấm. Nếu chọn A, cặp cuối là A, A, chưa từng có, nên A vẫn được phép dù nó đã xuất hiện hai lần. Luật này cấm lặp **cặp**, chứ không cấm lặp token. Nó cũng làm việc trên token, nên có thể bỏ lọt một câu lặp ý bằng từ khác, hoặc chặn nhầm một cụm bạn thật sự cần viết lại.
 
-Ràng buộc ngữ pháp nhớ nhiều hơn. Nó giữ trạng thái của một automaton hay parser: ta đang ở trong chuỗi ký tự, vừa mở ngoặc nhọn, hay đang chờ dấu phẩy? Ở mỗi bước, một token được phép nếu cả đoạn chữ của nó đưa parser đi qua toàn những bước hợp lệ.
+Ràng buộc ngữ pháp nhớ nhiều hơn. Nó giữ trạng thái của một automaton hay parser, tức một cỗ máy nhỏ đọc từng ký tự và luôn biết mình đang ở đâu trong cấu trúc: ta đang ở trong chuỗi ký tự, vừa mở ngoặc nhọn, hay đang chờ dấu phẩy? Ở mỗi bước, một token được phép nếu cả đoạn chữ của nó đưa parser đi qua toàn những bước hợp lệ.
 
-Lỗi hay gặp là chỉ kiểm tra ký tự đầu tiên. Một token có thể chứa vài ký tự liền nhau, như `",` kèm dấu cách, và ký tự thứ hai mới là chỗ phạm luật. Với tiếng Việt còn thêm một tầng nữa: một chữ có dấu gồm nhiều byte trong UTF-8, và token có thể dừng ở giữa chữ. Parser phải chấp nhận được trạng thái dở dang đó.
+Lỗi hay gặp là chỉ kiểm tra ký tự đầu tiên. Một token có thể chứa vài ký tự liền nhau, như `",` kèm dấu cách, và ký tự thứ hai mới là chỗ phạm luật. Với tiếng Việt còn thêm một tầng nữa: một chữ có dấu gồm nhiều byte trong UTF-8 (chữ "ắ" ở [TK1](lesson:tk-text) tốn 3 byte), và token có thể dừng ở giữa chữ. Parser phải chấp nhận được trạng thái dở dang đó.
 
 ## SD5.4 | Đúng cú pháp, sai sự thật, và ngõ cụt
 
-Ràng buộc JSON bảo đảm rằng khi sinh xong trọn vẹn, chuỗi đọc được bằng trình đọc JSON trong phạm vi bộ ràng buộc hỗ trợ. Nó không biết trường `age` có đúng tuổi người thật không. Vì thế khi đánh giá, hãy chấm ba mức riêng: đúng cú pháp, đúng schema, và đúng nội dung. Mức cuối vẫn cần một bộ kiểm tra hoặc thước đo riêng của tác vụ.
+Ràng buộc JSON bảo đảm rằng khi sinh xong trọn vẹn, chuỗi đọc được bằng trình đọc JSON trong phạm vi bộ ràng buộc hỗ trợ. Nó không biết trường `age` có đúng tuổi người thật không. Vì thế khi đánh giá, hãy chấm ba mức riêng: đúng cú pháp (đọc được), đúng schema (đủ trường, đúng kiểu dữ liệu), và đúng nội dung. Mức cuối vẫn cần một bộ kiểm tra hoặc thước đo riêng của tác vụ.
 
 Các luật còn có thể đánh nhau. Giả sử theo ngữ pháp, bước này chỉ còn EOS là hợp lệ, nhưng luật độ dài tối thiểu lại đang cấm EOS. Tập được phép rỗng, và ta có một ngõ cụt.
 
@@ -79,7 +81,9 @@ Chỗ này nhiều chương trình âm thầm bỏ lệnh cấm để sinh tiế
 
 ## SD5.5 | Cấm từng bước không bằng điều kiện hóa cả câu
 
-Giờ ta trở lại câu hỏi ở đầu bài. Gọi $E$ là sự kiện "cả câu cuối cùng hợp lệ". Nếu thật sự muốn lấy mẫu từ những câu hợp lệ của mô hình, thì theo công thức Bayes xác suất của token tiếp theo phải là
+Giả sử không có ngõ cụt nào và câu nào cũng viết xong hợp lệ. Câu hỏi ở đầu bài vẫn còn đó: đấy có phải mẫu từ "những câu hợp lệ mà mô hình muốn viết" không?
+
+Gọi $E$ là sự kiện "cả câu cuối cùng hợp lệ". Muốn lấy mẫu từ những câu hợp lệ của mô hình, ta cần xác suất của token $i$ khi đã biết $E$ xảy ra. Công thức Bayes cho $\pi(i\mid h)\,P(E\mid h,i)/P(E\mid h)$. Mẫu số giống nhau với mọi $i$, nên bỏ nó đi rồi chuẩn hóa sau:
 
 $$\pi(i\mid h,E)\ \propto\ \pi(i\mid h)\,P(E\mid h,i)$$
 
@@ -89,9 +93,17 @@ Thử với hai nhánh. Bước đầu, A và B cùng có xác suất $0{,}5$. �
 
 Cấm tại chỗ thì thấy cả A và B đều còn đường, nên vẫn để $0{,}5$ mỗi bên, rồi ép nhánh sau đi đúng luật. Mọi câu ra đều hợp lệ, nhưng một nửa số câu thuộc nhánh B, trong khi ở mô hình gốc B chỉ chiếm một phần mười các câu hợp lệ. Cấm tại chỗ vẫn rất hữu ích và rẻ. Bạn chỉ cần nhớ nó cho một phân phối khác, nhất là khi định dùng các mẫu ấy để huấn luyện.
 
+:::slow Đếm trên 100 câu
+Cho mô hình viết tự do 100 lần. Khoảng 50 câu đi nhánh A, trong đó 45 câu hợp lệ. Còn 50 câu đi nhánh B, chỉ 5 câu hợp lệ. Vứt các câu hỏng, bạn còn 50 câu, và 45 câu thuộc A, tức chín phần mười. Khi cấm tại chỗ, không câu nào bị vứt: cả 50 câu nhánh B đều bị nắn cho hợp lệ. Những câu đáng ra đã rơi rụng nay ở lại và làm nhánh B phình lên.
+:::
+
+:::far Thừa số bị bỏ quên là một value function
+Coi "viết xong hợp lệ" là phần thưởng 1, hỏng là 0. Khi đó $P(E\mid h)$ là phần thưởng trung bình nếu viết tiếp từ $h$ theo $\pi$, đúng định nghĩa $V^\pi(h)$ ở [R2](lesson:rl-value), và $P(E\mid h,i)$ là $Q^\pi(h,i)$. Công thức trên thành $\pi(i\mid h)\,Q^\pi(h,i)/V^\pi(h)$: nhánh nào tốt hơn trung bình thì được tăng. Trong ví dụ, $V=0{,}5$ và $Q(A)=0{,}9$, nên A đi từ $0{,}5$ lên $0{,}9$. Cấm tại chỗ chỉ phân biệt $Q=0$ với $Q>0$.
+:::
+
 ## SD5.6 | Quay lui thì phải quay lui tất cả
 
-Trạng thái của các luật phải đi cùng văn bản. Khi beam đổi nhánh, khi bạn quay lui, mọi thứ sau đây phải về cùng một thời điểm: bộ đếm, bảng n-gram, trạng thái parser, vị trí, và K/V trong cache.
+SD4 kết lại bằng chuyện mỗi nhánh beam mang theo hành trang riêng. Luật làm hành trang ấy nặng thêm, và trạng thái của các luật phải luôn đi cùng văn bản. Khi beam đổi nhánh, khi bạn quay lui, mọi thứ sau đây phải về cùng một thời điểm: bộ đếm, bảng n-gram, trạng thái parser, vị trí, và K/V trong cache.
 
 Một tình huống thật dễ dính là speculative decoding, sẽ học ở SD7. Mô hình nháp viết thử vài token, bộ đếm lặp ghi nhận chúng, rồi mô hình chính từ chối. Nếu bạn chỉ cắt cache về độ dài cũ mà quên bộ đếm, các bước sau sẽ phạt những token chưa từng xuất hiện trong câu. Không có lỗi nào báo ra, phân phối chỉ lặng lẽ lệch đi. [KV3](lesson:kv-validity) nói thêm về trường hợp khó hơn, khi trạng thái cũ đã bị ghi đè nên không còn gì để quay về.
 
@@ -105,7 +117,7 @@ Trước khi dùng các mẫu có ràng buộc cho RL hoặc để báo độ ch
 
 ## SD5.7 | Chỗ nào luật đã quyết, đừng hỏi mô hình nữa
 
-Ràng buộc không phải lúc nào cũng làm chậm. Xét một JSON có khóa cố định: `{"name": "...", "age": ...}`. Giả sử đầu ra dài 60 token, trong đó 35 token là ngoặc, khóa và dấu phẩy đã do schema quyết định. Ở những vị trí ấy tập được phép chỉ còn một token, nên sau khi chia lại, xác suất của nó bằng 1.
+Tới giờ các luật toàn đòi thêm việc: đếm, nhớ, quay lui. Cũng có lúc chúng giúp chạy nhanh hơn. Xét một JSON có khóa cố định: `{"name": "...", "age": ...}`. Giả sử đầu ra dài 60 token, trong đó 35 token là ngoặc, khóa và dấu phẩy đã do schema quyết định. Ở những vị trí ấy tập được phép chỉ còn một token, nên sau khi chia lại, xác suất của nó bằng 1.
 
 Chạy mô hình 35 lần để nghe câu trả lời đã biết trước thì thật phí. Ta có thể chèn thẳng cả đoạn bắt buộc, rồi cho mô hình đọc nó trong một lượt để cập nhật cache. Số lượt nối tiếp giảm từ 60 xuống còn khoảng 25, cộng thêm vài lượt đọc các đoạn chèn. Kỹ thuật này thường được gọi là *jump-forward*.
 

@@ -19,17 +19,17 @@ Một mô hình 8 tỉ tham số viết văn bằng cách mở mặt nạ, và n
 - Hiểu vì sao attention hai chiều làm mất KV cache kiểu tự hồi quy, và block diffusion lấy lại phần nào bằng cách nào.
 - Nhận ra những việc mà nhìn được cả hai phía là lợi thế thật.
 - Thấy vì sao áp dụng RL cho dLLM lại khó.
-.pre D2 (masked diffusion), F7.6 (KV cache), N5 (mô hình tự hồi quy).
-.next D4 (cái bẫy linh hoạt và RL cho dLLM), S2 (suy luận hiệu quả), D5 (capstone).
+.pre D2 (cách mở mặt nạ và loss của nó), F6.5 và F7.6 (vì sao KV cache dùng lại được, và nó nặng bao nhiêu), N5 (mô hình tự hồi quy để so).
+.next D4 (tự do thứ tự làm hại suy luận ra sao), S2 (đo tốc độ suy luận cho đúng), D5 (tự thiết kế một phép so như ở đây).
 [[/]]
 
-Trong một thời gian dài, "mô hình ngôn ngữ lớn" gần như đồng nghĩa với "viết từ trái sang phải". **LLaDA** (Large Language Diffusion with mAsking, Nie và cộng sự, 2025) thử bỏ điều ấy đi. Nhóm tác giả huấn luyện một masked diffusion 8 tỉ tham số **từ đầu**, và báo cáo rằng nó cạnh tranh được với LLaMA3-8B trên nhiều benchmark, lại làm theo chỉ dẫn tốt sau SFT. Đó là bằng chứng mạnh rằng năng lực của LLM không nhất thiết gắn với cách sinh tự hồi quy.
+Trong một thời gian dài, "mô hình ngôn ngữ lớn" gần như đồng nghĩa với "viết từ trái sang phải". **LLaDA** (Large Language Diffusion with mAsking, Nie và cộng sự, 2025) thử bỏ điều ấy đi. Nhóm tác giả huấn luyện một masked diffusion 8 tỉ tham số **từ đầu**, và báo cáo rằng nó cạnh tranh được với LLaMA3-8B trên nhiều benchmark, lại làm theo chỉ dẫn tốt sau SFT. Đó là bằng chứng mạnh rằng năng lực của LLM không nhất thiết gắn với cách sinh tự hồi quy, tức cách viết mỗi lần một token, token sau dựa vào mọi token trước.
 
 Cùng năm còn có hai hướng khác. **Dream 7B** (Ye và cộng sự, 2025) không học từ đầu mà chuyển Qwen2.5 sang diffusion. **Block Diffusion** (Arriola và cộng sự, 2025) lai hai cách: khuếch tán bên trong từng khối, tự hồi quy giữa các khối, nhờ vậy sinh được văn bản dài ngắn tùy ý.
 
 ## D3.1 | dLLM được gì?
 
-Lợi thế của dLLM đều đến từ một chỗ: nó không bị buộc phải viết theo thứ tự.
+Lợi thế của dLLM (diffusion LLM) đều đến từ một chỗ: nó không bị buộc phải viết theo thứ tự. Trong các thẻ dưới đây, $L$ là số token của câu và $K$ là số bước mở mặt nạ, như ở D2.
 
 [[3 cards2]]
 .cards
@@ -62,10 +62,10 @@ Lợi thế của dLLM đều đến từ một chỗ: nó không bị buộc ph
 
 Bỏ thứ tự trái sang phải thì cũng mất luôn những thứ dễ chịu mà thứ tự ấy mang lại:
 
-- **Likelihood khó tính chính xác.** Ta chỉ có một cận (ELBO), nên đánh giá khó hơn và làm RL cũng khó hơn (mục D3.6 và bài D4).
+- **Likelihood khó tính chính xác.** Likelihood là xác suất mô hình gán cho cả câu. Ở đây ta chỉ có một cận của nó (ELBO, gặp ở IT6 và ở loss của D2), nên đánh giá khó hơn và làm RL cũng khó hơn (mục D3.6 và bài D4).
 - **KV cache phức tạp hơn.** Attention hai chiều cộng với thứ tự bất kỳ khiến kết quả cũ khó dùng lại.
 - **Số bước đổi lấy chất lượng.** Ít bước thì nhanh, nhưng văn bản dễ mất mạch lạc trên cả đoạn dài.
-- **Độ dài thay đổi** khó xử lý hơn, phải cần tới cơ chế như Block Diffusion.
+- **Độ dài thay đổi** khó xử lý hơn. Trang [MASK] phải có sẵn kích thước, trừ khi dùng cơ chế như Block Diffusion.
 
 :::key Vậy khi nào chọn cái nào?
 Hãy nghĩ tới dLLM khi cần độ trễ thấp nhờ song song, khi điền chỗ trống hay sửa mã, khi đầu ra có ràng buộc về cấu trúc. Mô hình tự hồi quy vẫn mạnh ở likelihood tường minh, KV cache hiệu quả và mạch lạc trên đoạn dài. Các hệ lai như Block Diffusion cố lấy phần tốt của cả hai. Những hệ thương mại như Mercury và Gemini Diffusion cho thấy dLLM đã dùng được ngoài thực tế.
@@ -73,13 +73,15 @@ Hãy nghĩ tới dLLM khi cần độ trễ thấp nhờ song song, khi điền 
 
 ## D3.3 | Đọc các mốc quy mô lớn sao cho đúng
 
-Tin tức về dLLM thường gồm hai loại, và nên đọc theo hai cách khác nhau. Loại thứ nhất nói về năng lực, như LLaDA: mô hình 8 tỉ tham số, học từ đầu, theo bài báo thì cạnh tranh được với LLaMA-3 8B trên nhiều benchmark, có khả năng in-context learning và làm theo chỉ dẫn sau SFT. Câu hỏi nên đặt ra là so trên bài nào, trong điều kiện nào.
+Biết phần được và phần mất rồi, ta đọc tin về dLLM. Tin thường gồm hai loại, nên đọc theo hai cách khác nhau. Loại thứ nhất nói về năng lực, như LLaDA: mô hình 8 tỉ tham số, học từ đầu, theo bài báo thì cạnh tranh được với LLaMA-3 8B trên nhiều benchmark, có khả năng in-context learning (học từ vài ví dụ đặt ngay trong prompt) và làm theo chỉ dẫn sau SFT. Câu hỏi nên đặt ra là so trên bài nào, trong điều kiện nào.
 
 Loại thứ hai nói về tốc độ. Mercury (Inception Labs) và Gemini Diffusion (Google, bản thử nghiệm) nhấn mạnh việc sinh nhiều token song song mỗi bước. Con số token mỗi giây phụ thuộc rất nhiều vào phần cứng và cách đo, nên hãy tìm xem họ đo trên máy nào, với batch bao nhiêu, trước khi đem so.
 
 ## D3.4 | Mất KV cache, và cách lấy lại một phần
 
-Vì sao mô hình tự hồi quy lưu được key và value của các token đã sinh? Vì chúng **không đổi**: token ở quá khứ không bao giờ nhìn thấy tương lai, nên viết thêm chữ mới không ảnh hưởng gì tới chúng (bài F6.5). Với attention hai chiều thì khác. Mỗi lần một [MASK] được mở, biểu diễn của mọi token trong chuỗi đều có thể thay đổi. Không còn gì đứng yên để lưu, và mỗi bước phải tính lại cả chuỗi.
+Trong các khoản phải trả ở D3.2, KV cache đụng thẳng tới tốc độ. Mô hình tự hồi quy lưu được key và value của các token đã sinh vì chúng **không đổi**: token ở quá khứ không bao giờ nhìn thấy tương lai, nên viết thêm chữ mới không ảnh hưởng gì tới chúng (bài F6.5). Mỗi bước chỉ cần tính cho một token mới.
+
+Với attention hai chiều, mỗi lần một [MASK] được mở, mọi vị trí khác đều nhìn thấy chữ mới, nên biểu diễn của chúng đều có thể thay đổi. Không còn gì đứng yên để lưu, và mỗi bước phải tính lại cả chuỗi.
 
 **Block diffusion** (Arriola và cộng sự, 2025) tìm một điểm ở giữa. Văn bản được chia thành các khối và sinh tự hồi quy theo từng khối, còn bên trong mỗi khối thì dùng diffusion. Khối nào xong thì cố định, nên cache của nó dùng lại được. Trong khối đang viết, nhiều token vẫn sinh song song. Khối càng to thì càng song song, khối càng nhỏ thì càng tận dụng được cache.
 
@@ -89,13 +91,21 @@ Vì sao mô hình tự hồi quy lưu được key và value của các token đ
 
 ## D3.5 | Khi nào nhìn cả hai phía mới là lợi thế thật?
 
-Hãy thử làm một việc nhỏ: cho bạn câu thơ sau, viết câu thơ đứng ngay trước nó. Mô hình tự hồi quy luyện theo chiều xuôi nên hay lúng túng khi bị hỏi ngược, hiện tượng này được gọi là reversal curse. dLLM không bị buộc viết từ trái sang phải, nên có thể dùng câu sau để điền câu trước. Bài báo LLaDA báo cáo ưu thế đúng ở một nhiệm vụ hoàn thành thơ đảo chiều như vậy. Những việc cùng kiểu là điền chỗ trống trong mã, chỉnh sửa giữa văn bản, hay viết một câu phải kết thúc bằng một cụm từ cho trước.
+Phải trả từng ấy thì việc nào mới đáng? Hãy thử một việc nhỏ: cho bạn câu thơ sau, viết câu thơ đứng ngay trước nó. Mô hình tự hồi quy luyện theo chiều xuôi nên hay lúng túng khi bị hỏi ngược, hiện tượng này được gọi là reversal curse. dLLM có thể dùng câu sau để điền câu trước, và bài báo LLaDA báo cáo ưu thế đúng ở một nhiệm vụ hoàn thành thơ đảo chiều như vậy.
+
+Những việc cùng kiểu là điền chỗ trống trong mã, chỉnh sửa giữa văn bản, hay viết một câu phải kết thúc bằng một cụm từ cho trước. Khi so, nhớ rằng mô hình tự hồi quy cũng điền giữa được nhờ FIM ở LM4: chuyển đoạn sau lên trước đoạn cần viết, rồi vẫn viết từ trái sang phải. Đối thủ công bằng của dLLM ở việc sửa mã là một mô hình đã luyện FIM.
 
 ## D3.6 | Muốn làm RL thì lấy log-xác suất ở đâu?
 
-Mọi thuật toán RL trong khóa học đều cần $\log\pi_\theta(y)$ của câu trả lời (bài R3). Mô hình tự hồi quy cho con số ấy chính xác và gần như miễn phí: cộng log-xác suất của từng token.
+Còn khoản likelihood ở D3.2. Các thuật toán policy gradient trong khóa học, từ REINFORCE ở R3 tới PPO và GRPO, đều cần $\log\pi_\theta(y)$, tức log-xác suất mà mô hình gán cho câu trả lời $y$. Mô hình tự hồi quy cho con số ấy chính xác và gần như miễn phí: cộng log-xác suất của từng token.
 
-Với dLLM, cùng một câu có thể được viết ra theo rất nhiều thứ tự mở mặt nạ. Xác suất của câu là tổng xác suất qua tất cả những con đường ấy, và thường không tính chính xác được với chi phí hợp lý. NELBO chỉ cho một cận trên của NLL. Xác suất của một con đường cụ thể thì lại là con số khác với xác suất của câu. Vì vậy tỉ số importance, KL và advantage theo token đều phải xấp xỉ. Các công trình như d1 (Zhao và cộng sự, 2025) đề xuất những xấp xỉ riêng để chạy GRPO trên dLLM. D4 sẽ cho thấy một vấn đề sâu hơn: chính sự tự do về thứ tự có thể trở thành cái bẫy.
+Với dLLM, cùng một câu có thể được viết ra theo rất nhiều thứ tự mở mặt nạ. Xác suất của câu là tổng xác suất qua tất cả những con đường ấy, và thường không tính chính xác được với chi phí hợp lý. Con đường ấy là một biến ẩn, như chủ đề của bài báo ở IT6: ta chỉ thấy câu, không thấy đường đi. IT6 dùng ELBO làm cận dưới của log-xác suất; đổi dấu nó, ta có NELBO ở D2, cận trên của NLL.
+
+:::slow Vì sao phải cộng qua nhiều con đường?
+Lấy câu chỉ có hai chữ, AB, mỗi bước mở một chữ, thứ tự mở chọn bằng đồng xu. Mở A trước, giả sử xác suất ra A là $0{,}5$, rồi thấy A đoán ra B là $0{,}8$: con đường này cho $0{,}4$. Mở B trước, giả sử được $0{,}6\times0{,}5=0{,}3$. Xác suất của câu là $0{,}5\times0{,}4+0{,}5\times0{,}3=0{,}35$, khác cả hai con đường. Hai chữ có 2 thứ tự. Mười chữ đã có hơn 3,6 triệu, chưa kể các cách mở nhiều chữ một lúc.
+:::
+
+Vậy ta có một cận cho câu và xác suất của từng con đường, nhưng thiếu đúng con số RL cần. Tỉ số importance (xác suất theo policy mới chia cho policy cũ), KL và advantage theo token vì thế đều phải xấp xỉ. Các công trình như d1 (Zhao và cộng sự, 2025) đề xuất những xấp xỉ riêng để chạy GRPO trên dLLM. D4 sẽ cho thấy một vấn đề khác, sâu hơn: chính sự tự do về thứ tự có thể trở thành cái bẫy.
 
 [[20 summary]]
 .items
@@ -111,11 +121,13 @@ Với dLLM, cùng một câu có thể được viết ra theo rất nhiều th�
 
 ## D3.7 | Đếm chi phí trước khi gọi đó là tăng tốc
 
-Giờ ta làm rõ câu "ít bước hơn 32 lần". Giả sử mô hình tự hồi quy cần 512 bước có cache, mỗi bước tốn 1 đơn vị thời gian, tổng là 512. dLLM chỉ cần 16 lần chạy, nhưng mỗi lần phải tính cả chuỗi và tốn 20 đơn vị, tổng là 320. Tỉ số số bước là $512/16=32$, còn mức tăng tốc chỉ là $512/320=1{,}6$ lần. Nếu mỗi lần chạy tốn 40 đơn vị thì tổng thành 640, và dLLM **chậm hơn**. Đây là những con số tự đặt để tính, không phải kết quả đo. Thời gian thật còn có phần xử lý prompt, gom batch, truyền dữ liệu và điều kiện dừng.
+D3.1 cho tỉ số số bước rất đẹp, còn D3.4 nói mỗi bước của dLLM đắt hơn. Ta ghép hai điều đó lại. Giả sử mô hình tự hồi quy cần 512 bước có cache, mỗi bước tốn 1 đơn vị thời gian, tổng là 512. dLLM chỉ cần 16 lần chạy, nhưng mỗi lần phải tính cả chuỗi và tốn 20 đơn vị, tổng là 320. Tỉ số số bước là $512/16=32$, còn mức tăng tốc chỉ là $512/320=1{,}6$ lần. Nếu mỗi lần chạy tốn 40 đơn vị thì tổng thành 640, và dLLM **chậm hơn**.
+
+Đây là những con số tự đặt để tính, không phải kết quả đo. Thời gian thật còn có phần xử lý prompt, gom batch, truyền dữ liệu và điều kiện dừng. Speculative sampling ở SD7.5 vấp đúng chuyện này: mỗi vòng được nhiều token hơn mà vẫn có thể chậm hơn, vì mỗi vòng đắt hơn một bước thường.
 
 Chuyện cache cũng cần nói cho chính xác. Mất cache kiểu tự hồi quy không có nghĩa là hết cách dùng cache. Cấu trúc theo khối giữ cố định được các khối trước, còn cache gần đúng thì chấp nhận một chút sai số để đổi lấy tốc độ. Khi đánh giá một kiểu cache như vậy, hãy đo cả phần chất lượng bị mất lẫn độ trễ từ đầu tới cuối.
 
-Về xác suất, hãy nhớ hai câu hỏi khác nhau: "câu này có xác suất bao nhiêu?" và "con đường mở mặt nạ này có xác suất bao nhiêu?". Chúng cùng ra một chuỗi chữ nhưng là hai con số. Thêm một chỗ dễ quên: nếu lúc sinh bạn đổi sang cách mở theo độ tự tin, phân phối của câu có còn trùng với bộ lấy mẫu trong lý thuyết không? Không có gì bảo đảm. Vì vậy khi làm RL, hãy ghi rõ ba thứ: đang tối ưu policy nào, sinh rollout bằng bộ lấy mẫu nào, và ước lượng log-xác suất ra sao. JustGRPO ở bài sau né bớt chuyện này bằng cách định nghĩa một policy tự hồi quy thay thế, có likelihood tường minh.
+Về xác suất, hãy giữ tách hai câu hỏi ở D3.6: "câu này có xác suất bao nhiêu?" và "con đường mở mặt nạ này có xác suất bao nhiêu?". Thêm một chỗ dễ quên: nếu lúc sinh bạn đổi sang cách mở theo độ tự tin, phân phối của câu không còn bảo đảm trùng với bộ lấy mẫu trong lý thuyết. Vì vậy khi làm RL, hãy ghi rõ đang tối ưu policy nào, sinh rollout bằng bộ lấy mẫu nào, và ước lượng log-xác suất ra sao. JustGRPO ở bài sau né bớt chuyện này bằng cách định nghĩa một policy tự hồi quy thay thế, có likelihood tường minh.
 
 [[26 quiz]]
 .qs

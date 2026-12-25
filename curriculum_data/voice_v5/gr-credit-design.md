@@ -18,7 +18,7 @@ Một lời giải dài ra đáp án đúng, và GRPO khen đều mọi token tr
 - Tính $Q$, $V$ và advantage từ hai nhánh của cùng một đoạn đang viết dở.
 - Thiết kế phép so rẽ nhánh và nói rõ phần đi tiếp do ai viết, theo luật nào.
 - Phân biệt ba thứ hay bị gộp làm một: điểm từng bước, baseline, và phần thưởng định hình.
-.pre R2, R3, R10 và Chương 2. A4 sẽ bàn tiếp chuyện chia công theo từng bước.
+.pre R2 về $V$, $Q$ và advantage; R3 về policy gradient; R10 về critic và GAE; bài 2 về cách GRPO khen chê cả câu. A4 sẽ bàn tiếp chuyện chia công theo từng bước.
 .next GR3 truy vết một lần cập nhật; RM6 thiết kế tín hiệu cho từng bước.
 [[/]]
 
@@ -26,7 +26,7 @@ Một lời giải dài ra đáp án đúng, và GRPO khen đều mọi token tr
 
 Khi GRPO chỉ chấm kết quả cuối, mọi token trong câu nhận cùng một hệ số. Gradient của chúng vẫn khác nhau vì xác suất và điều kiện cắt khác nhau, nhưng lời khen chê thì chung. [R3](lesson:rl-pg) đã nói về bài toán chia công này, và [A4](lesson:g6-credit) sẽ bàn tiếp. Hôm nay ta hỏi cụ thể hơn: dừng ở một chỗ trong lời giải, đổi riêng bước kế tiếp, còn lại giữ nguyên, thì xác suất ra đáp án đúng thay đổi bao nhiêu?
 
-Câu hỏi ấy cần ba ký hiệu bạn đã gặp. Gọi $s$ là đoạn đã viết. $Q^\pi(s,a)$ là kết quả kỳ vọng nếu ta *ép* bước kế tiếp là $a$, rồi để policy $\pi$ viết nốt. $V^\pi(s)$ là kết quả kỳ vọng khi để $\pi$ tự chọn, tức trung bình của $Q$ theo xác suất chọn:
+Câu hỏi ấy cần ba ký hiệu bạn đã gặp ở R2, nay áp cho một lời giải viết dở. Gọi $s$ là đoạn đã viết. $Q^\pi(s,a)$ là kết quả kỳ vọng nếu ta *ép* bước kế tiếp là $a$, rồi để policy $\pi$ viết nốt. $V^\pi(s)$ là kết quả kỳ vọng khi để $\pi$ tự chọn, tức trung bình của $Q$ theo xác suất chọn:
 
 $$V^\pi(s)=\sum_a\pi(a\mid s)\,Q^\pi(s,a),\qquad A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$$
 
@@ -46,15 +46,29 @@ $$V^\pi(s)=\sum_a\pi(a\mid s)\,Q^\pi(s,a),\qquad A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$
 
 Tại một chỗ rẽ $s$, mô hình chọn A hoặc B với xác suất $1/2$. Đi theo A, nó giải đúng với xác suất $0{,}8$; theo B chỉ $0{,}2$. Đúng được 1 điểm. Vậy $Q(A)=0{,}8$, $Q(B)=0{,}2$, $V=0{,}5$, và hai advantage là $+0{,}3$ với $-0{,}3$. A rõ ràng tốt hơn. Nhưng giả sử hôm nay ta lấy đúng một câu qua A và một câu qua B, câu qua A lại trượt còn câu qua B gặp may. Trừ trung bình nhóm, A nhận $-0{,}5$, B nhận $+0{,}5$. Nhóm này dạy mô hình điều ngược lại.
 
-Điều đó không có nghĩa GRPO sai. Gom đủ nhiều nhóm thì A vẫn được khen nhiều hơn, còn từng nhóm riêng lẻ thì nhiễu. Ta kiểm tra bằng gradient. Gọi $z$ là logit của A và $p$ là xác suất chọn A. Đạo hàm log-xác suất theo $z$ là $1-p$ khi chọn A và $-p$ khi chọn B. Tại $p=0{,}5$, gradient của kết quả kỳ vọng là $p(1-p)(0{,}8-0{,}2)=0{,}15$. Tính theo advantage: $0{,}5\times0{,}3\times0{,}5+0{,}5\times(-0{,}3)\times(-0{,}5)=0{,}15$, khớp.
+Điều đó không có nghĩa GRPO sai. Từng nhóm riêng lẻ thì nhiễu, còn gom đủ nhiều nhóm thì A vẫn được khen nhiều hơn.
 
-Có hai cách dùng kết quả này. Cách thứ nhất lấy phần thưởng quan sát được $R$ rồi trừ $V(s)$: đúng về trung bình, miễn là hành động lấy từ policy, phần đi tiếp cũng vậy, và $V$ không phụ thuộc hành động đang xét. Cách thứ hai dùng thẳng $Q$ chính xác, bớt được phần nhiễu do may rủi ở đoạn sau. Trong thực tế ta không có $Q$ chính xác. Nếu thay bằng một $Q$ học được mà nó đoán lệch, gradient cũng lệch, nên hãy kiểm tra nó trên những đoạn dở dang chưa dùng để huấn luyện.
+:::slow Một nhóm xui như vậy có hiếm không?
+Xét những nhóm có một câu qua A và một câu qua B. A trượt mà B đúng: $0{,}2\times0{,}2=0{,}04$, khoảng 25 nhóm mới gặp một. A đúng mà B trượt: $0{,}8\times0{,}8=0{,}64$. Phần còn lại, $0{,}32$, hai câu cùng điểm nên không câu nào được đẩy. Lấy trung bình, câu qua A nhận $0{,}64\times0{,}5-0{,}04\times0{,}5=0{,}3$, đúng bằng advantage thật của A.
+:::
+
+Gradient cũng khớp như vậy. Gọi $z$ là logit của A và $p$ là xác suất chọn A. Kết quả kỳ vọng tại chỗ rẽ là $p\,Q(A)+(1-p)\,Q(B)$, mà đạo hàm của $p$ theo $z$ là $p(1-p)$, nên gradient tại $p=0{,}5$ là $p(1-p)(0{,}8-0{,}2)=0{,}15$. Giờ tính lại theo advantage. Đạo hàm log-xác suất theo $z$ là $1-p$ khi chọn A và $-p$ khi chọn B, nên trung bình là $0{,}5\times0{,}3\times0{,}5+0{,}5\times(-0{,}3)\times(-0{,}5)=0{,}15$.
+
+Có hai cách đưa kết quả này vào huấn luyện. Cách thứ nhất lấy phần thưởng quan sát được $R$ rồi trừ $V(s)$: đúng về trung bình, miễn là hành động lấy từ policy, phần đi tiếp cũng vậy, và $V$ không phụ thuộc hành động đang xét. Cách thứ hai dùng thẳng $Q$ chính xác, bớt được phần nhiễu do may rủi ở đoạn sau. Trong thực tế ta không có $Q$ chính xác. Nếu thay bằng một $Q$ học được mà nó đoán lệch, gradient cũng lệch, nên hãy kiểm tra nó trên những đoạn dở dang chưa dùng để huấn luyện.
 
 ## GR2.3 | Rẽ nhánh để đo
 
-Làm sao biết $0{,}8$ và $0{,}2$ khi không ai cho sẵn? Cách trực tiếp nhất là thử. Khôi phục đúng prompt và đoạn đã viết, ép bước kế tiếp là A, rồi cho mô hình viết nốt nhiều lần. Làm lại với B. Hai nhánh phải dùng cùng checkpoint, cách lấy mẫu, ngân sách, môi trường và bộ chấm. Nếu mỗi nhánh viết 10 lần, A đúng 8 và B đúng 2, chênh lệch ước lượng là $0{,}6$. Sai số chuẩn, khi các lần viết độc lập, xấp xỉ $\sqrt{0{,}8\times0{,}2/10+0{,}2\times0{,}8/10}\approx0{,}179$. Con số ấy nói về *một* chỗ rẽ. Muốn nói về nhiều chỗ rẽ, bạn cần báo thêm chúng dao động ra sao và được chọn thế nào.
+Làm sao biết $0{,}8$ và $0{,}2$ khi không ai cho sẵn? Cách trực tiếp nhất là thử. Khôi phục đúng prompt và đoạn đã viết, ép bước kế tiếp là A, rồi cho mô hình viết nốt nhiều lần. Làm lại với B. Hai nhánh phải dùng cùng checkpoint, cách lấy mẫu, ngân sách, môi trường và bộ chấm. Tỉ lệ đúng của mỗi nhánh là một ước lượng Monte Carlo cho $Q$. Math-Shepherd, bạn sẽ gặp ở A4, cũng lấy nhãn cho từng bước bằng cách viết tiếp nhiều lần như thế.
 
-Có một đường tắt hấp dẫn nhưng sai: lục log có sẵn, gom các lời giải có A, các lời giải có B, rồi so tỉ lệ đúng. A và B trong log xuất hiện ở những chỗ khác nhau, có khi A hay được dùng ở bài dễ. Khi đó bạn đang đo độ khó của bài. Với agent còn phải cẩn thận hơn: đoạn chữ giống hệt nhau mà trạng thái môi trường khác thì vẫn chưa phải cùng một chỗ. Kết quả công cụ trả về là thứ mô hình *đọc*, nên nó thuộc về điều kiện $s$. Nếu lỡ tính nó như một hành động trong mặt nạ, bạn sẽ cập nhật xác suất của những chữ mô hình không hề viết.
+Nếu mỗi nhánh viết 10 lần, A đúng 8 và B đúng 2, chênh lệch ước lượng là $0{,}6$. Sai số chuẩn, khi các lần viết độc lập, xấp xỉ $\sqrt{0{,}8\times0{,}2/10+0{,}2\times0{,}8/10}\approx0{,}179$. Con số ấy nói về *một* chỗ rẽ. Muốn nói về nhiều chỗ rẽ, bạn cần báo thêm chúng dao động ra sao và được chọn thế nào.
+
+Có một đường tắt hấp dẫn nhưng sai: lục log có sẵn, gom các lời giải có A, các lời giải có B, rồi so tỉ lệ đúng. A và B trong log xuất hiện ở những chỗ khác nhau, có khi A hay được dùng ở bài dễ. Khi đó bạn đang đo độ khó của bài.
+
+Với agent còn phải cẩn thận hơn: đoạn chữ giống hệt nhau mà trạng thái môi trường khác thì vẫn chưa phải cùng một chỗ. Kết quả công cụ trả về là thứ mô hình *đọc*, nên nó thuộc về điều kiện $s$. Nếu lỡ tính nó như một hành động trong mặt nạ, bạn sẽ cập nhật xác suất của những chữ mô hình không hề viết.
+
+:::far Lục log cũ và nghịch lý Simpson
+Ở [PB1.8](lesson:pb-events), mô hình B giỏi hơn A cả ở bài dễ lẫn bài khó mà tỉ lệ đúng chung vẫn thua, vì A được giao phần lớn bài dễ. Bước A trong log có thể hưởng lợi y như thế. Lục log là *nhìn* xem bước A hay đi cùng kết quả nào; rẽ nhánh là *ép* đi A rồi xem kết quả ra sao. Thử nghiệm A/B cũng ép như vậy: bốc thăm ai dùng bản nào, để hai nhóm chỉ khác nhau ở đúng thứ cần đo.
+:::
 
 ## GR2.4 | Đo ở những chỗ rẽ nào?
 
@@ -66,7 +80,9 @@ Với agent, đừng đổi hành động rồi dán lại nguyên phần sau c�
 
 ## GR2.5 | Ba thứ trông giống nhau: baseline, giá trị và phần thưởng thêm
 
-Khi đã có $V$, $Q$ và điểm từng bước trong tay, rất dễ cắm nhầm chỗ. $V(s)$ có trước khi chọn hành động, nên trừ nó đi vẫn giữ nguyên gradient về trung bình, theo các điều kiện ở R3. $Q(s,a)$ thì có thể thay cho $R$ làm đích. Nhưng nếu đem $Q$ làm mốc rồi lấy $R-Q$, trung bình của phần còn lại bằng 0 với mọi hành động và tín hiệu học biến mất. Cộng điểm thưởng cho từng bước lại là chuyện khác: nói chung nó đổi luôn mục tiêu. Dạng $F=\gamma\Phi(s')-\Phi(s)$ là trường hợp đặc biệt, vì khi cộng dọc đường đi có chiết khấu, các số hạng giữa khử nhau. Muốn thứ tự các policy được giữ, bạn còn phải xử lý đúng $\Phi$ ở trạng thái cuối và phân phối trạng thái đầu. Đọc [R13](lesson:rl-shaping) trước khi thêm bất kỳ khoản thưởng nào với lý do "để bớt nhiễu".
+Khi đã có $V$, $Q$ và điểm từng bước trong tay, rất dễ cắm nhầm chỗ. $V(s)$ có trước khi chọn hành động, nên trừ nó đi vẫn giữ nguyên gradient về trung bình, theo các điều kiện ở R3. $Q(s,a)$ thì có thể thay cho $R$ làm đích. Nhưng nếu đem $Q$ làm mốc rồi lấy $R-Q$, tín hiệu học biến mất: $Q(s,a)$ chính là trung bình của $R$ khi đã đi bước $a$, nên phần còn lại có trung bình bằng 0 với mọi hành động.
+
+Cộng điểm thưởng cho từng bước lại là chuyện khác: nói chung nó đổi luôn mục tiêu. Dạng $F=\gamma\Phi(s')-\Phi(s)$, với $\Phi$ là một hàm chấm điểm cho trạng thái, là trường hợp đặc biệt, vì khi cộng dọc đường đi có chiết khấu, các số hạng giữa khử nhau. Muốn thứ tự các policy được giữ, bạn còn phải xử lý đúng $\Phi$ ở trạng thái cuối và phân phối trạng thái đầu. Đọc [R13](lesson:rl-shaping) trước khi thêm bất kỳ khoản thưởng nào với lý do "để bớt nhiễu".
 
 Thử một ví dụ cho thấy hậu quả. PRM thích lối viết gọn của B, chấm bước B $0{,}9$ và bước A $0{,}6$. Trong khi đó $Q(A)=0{,}8$ và $Q(B)=0{,}2$. Hai thước đo xếp hạng ngược nhau, vì một bên chấm bước đi, một bên chấm khả năng tới đích. Cộng điểm bước vào phần thưởng là bạn đang kéo mô hình về phía B. Có thể bạn thật sự muốn cả hai, nhưng khi đó hãy đo cả hai rồi mới chọn trọng số.
 

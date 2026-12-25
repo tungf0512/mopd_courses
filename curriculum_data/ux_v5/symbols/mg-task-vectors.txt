@@ -1,0 +1,9 @@
+$\theta_0$ :: Toàn bộ trọng số của mô hình gốc, xếp thành một vector dài :: MG1.1
+$\theta_A$ :: Trọng số sau khi fine-tune cho việc A, bắt đầu từ $\theta_0$ :: MG1.1
+$\tau_A$ :: Task vector của việc A, tức $\theta_A-\theta_0$ :: MG1.1
+$w_1,\ w_2$ :: Hai trọng số của mô hình đồ chơi $\hat y=w_1x_1+w_2x_2$ :: MG1.2
+$a,\ b,\ c$ :: Đầu vào của mẫu duy nhất trong việc A, việc B, việc C :: MG1.2
+$\lambda$ :: Liều nhân vào tổng các task vector; âm thì gỡ kỹ năng, quá lớn thì hỏng :: MG1.4
+$u,\ v$ :: Trọng số vào và trọng số ra của hai nơ-ron trong mạng P và Q :: MG1.6
+$W_0,\ \Delta W$ :: Ma trận bị LoRA đóng băng và phần chênh LoRA học được :: MG1.7
+$B,\ A$ :: Hai ma trận gầy của LoRA, $\Delta W=BA$; $A$ này khác chữ A chỉ tên việc :: MG1.7

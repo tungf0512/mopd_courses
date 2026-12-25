@@ -18,17 +18,17 @@ Cùng một mô hình, cùng một GPU, vậy mà có bản mã chạy nhanh hơ
 - Dùng TF32 và bf16 autocast đúng cách.
 - Biết SDPA chọn cách tính attention ra sao, `torch.compile` giúp được khi nào, và đo lợi ích của chúng cho công bằng.
 - Đo đỉnh bộ nhớ và dùng profiler để tìm chỗ nghẽn.
-.pre P1–P2. Phần SDPA nhắc tới attention, F6 sẽ giải thích từ đầu.
-.next P4, S2, S3, N5.
+.pre P1 về hai trần của GPU, P2 về vòng huấn luyện cần tăng tốc. Phần SDPA nhắc tới attention, F6 sẽ giải thích từ đầu.
+.next P4 đi tiếp khi một GPU không đủ; S3 về các kiểu số; AT3 về bên trong FlashAttention; S2 về tăng tốc khi sinh chữ; N5 dùng tất cả để tự xây một GPT.
 [[/]]
 
-Ở bài P1 bạn đã thấy GPU có lúc bận tính, có lúc ngồi chờ dữ liệu. Nhìn cả một chương trình huấn luyện, thời gian thường đi vào ba nơi. Thứ nhất là **tính toán**, chủ yếu là nhân ma trận. Thứ hai là **di chuyển dữ liệu** trong bộ nhớ, do các phép từng phần tử như cộng, GELU, LayerNorm. Thứ ba là **điều phối**, tức thời gian Python chạy và khởi động hàng nghìn kernel nhỏ. Mỗi công cụ dưới đây chữa một trong ba chỗ đó, nên hãy biết mình đau ở đâu trước khi chọn thuốc.
+Roofline ở P1 cho mỗi phép tính hai trần: sức tính và băng thông. Nhìn cả một chương trình huấn luyện thì có thêm một nơi thứ ba mà roofline bỏ qua. Thời gian thường đi vào **tính toán**, chủ yếu là nhân ma trận; vào **di chuyển dữ liệu** trong bộ nhớ, do các phép từng phần tử như cộng, GELU, LayerNorm; và vào **điều phối**, tức thời gian Python chạy và khởi động hàng nghìn kernel nhỏ. Mỗi công cụ dưới đây chữa một hoặc hai trong ba chỗ đó, nên hãy biết mình đau ở đâu trước khi chọn thuốc.
 
 ## P3.1 | Tính nhanh hơn bằng số ngắn hơn: TF32 và bf16
 
-Tensor Core, phần nhân ma trận nhanh nhất của GPU, chạy tốt nhất với số ít bit. Bước dễ nhất là thêm một dòng `torch.set_float32_matmul_precision("high")`. Nó cho phép các phép nhân ma trận fp32 chạy trên Tensor Core ở chế độ TF32, nhanh hơn nhiều và chỉ sai lệch chút ít.
+Bắt đầu từ trần sức tính. Tensor Core, phần nhân ma trận nhanh nhất của GPU, chạy tốt nhất với số ít bit. Bước dễ nhất là thêm một dòng `torch.set_float32_matmul_precision("high")`. Nó cho phép các phép nhân ma trận fp32 chạy trên Tensor Core ở chế độ TF32, nhanh hơn nhiều và chỉ sai lệch chút ít.
 
-Bước mạnh hơn là **autocast**. Bạn bọc phần tính xuôi trong `torch.autocast("cuda", dtype=torch.bfloat16)`, rồi PyTorch tự chọn: phép nào hợp thì chạy ở bf16, phép nào nhạy cảm như softmax hay loss thì giữ ở fp32. Bản gốc của tham số vẫn là fp32, nên những bước cập nhật rất nhỏ không bị mất.
+Bước mạnh hơn là **autocast**. Bạn bọc phần tính xuôi trong `torch.autocast("cuda", dtype=torch.bfloat16)`, rồi PyTorch tự chọn: phép nào hợp thì chạy ở bf16, phép nào nhạy cảm như softmax hay loss thì giữ ở fp32. Mỗi số bf16 chỉ có 2 byte, nên dữ liệu phải di chuyển cũng ít đi. Bản gốc của tham số vẫn là fp32, nên những bước cập nhật rất nhỏ không bị mất.
 
 Nếu từng thấy `GradScaler` trong mã cũ, bạn có thể thắc mắc nó đâu rồi. Công cụ đó dành cho fp16, vì khoảng giá trị của fp16 hẹp và gradient nhỏ dễ bị làm tròn về 0. Với bf16 thì **không cần GradScaler**, vì bf16 có khoảng giá trị ngang fp32 (bài S3).
 
@@ -44,15 +44,23 @@ Nếu từng thấy `GradScaler` trong mã cũ, bạn có thể thắc mắc nó
 
 ## P3.2 | SDPA: đừng lưu cả bảng điểm attention
 
-Viết attention theo đúng công thức, bạn sẽ tạo ra một bảng điểm $L\times L$ cho mỗi head. Chuỗi dài gấp đôi thì bảng lớn gấp bốn, và chẳng mấy chốc nó chiếm hết bộ nhớ. Nhưng ta đâu cần giữ cả bảng, ta chỉ cần kết quả sau khi nhân nó với $V$. FlashAttention tính theo từng mảnh nhỏ rồi bỏ mảnh đó đi, nên không bao giờ phải lưu trọn bảng $L\times L$.
+Có một phép mà cái khó nằm ở bộ nhớ nhiều hơn ở phép tính. Attention cho mỗi token nhìn mọi token khác, nên viết theo đúng công thức, bạn sẽ tạo ra một bảng điểm $L\times L$ cho mỗi head, với $L$ là độ dài chuỗi. Chuỗi dài gấp đôi thì bảng lớn gấp bốn, và chẳng mấy chốc nó chiếm hết bộ nhớ. Nhưng ta đâu cần giữ cả bảng, ta chỉ cần kết quả sau khi nhân nó với $V$. FlashAttention tính theo từng mảnh nhỏ rồi bỏ mảnh đó đi, nên không bao giờ phải lưu trọn bảng $L\times L$.
 
 Trong PyTorch, bạn gọi `F.scaled_dot_product_attention` (viết tắt là SDPA). Hàm này là một người điều phối: tùy thiết bị, dtype và shape, nó chọn FlashAttention, một bản tiết kiệm bộ nhớ khác, hoặc bản tính theo công thức thông thường. Hai lựa chọn đầu không lưu cả bảng điểm. Lựa chọn cuối thì có thể vẫn lưu, tức bộ nhớ lại tăng theo bình phương độ dài.
 
 Vì vậy, gọi SDPA chưa chắc là đã được dùng FlashAttention. Muốn biết chắc, hãy nhìn trong profiler, hoặc thử ép nó dùng một cách tính cụ thể khi đang chẩn đoán. Các cách này cùng tính một công thức, chỉ có thể lệch nhau chút ít do làm tròn số.
 
+:::far Tính lại mà vẫn nhanh hơn?
+Activation checkpointing ở BP1.8 bỏ bớt kết quả trung gian rồi tính lại, và trả giá bằng thời gian. FlashAttention cũng vậy: lượt về không có sẵn bảng điểm nên phải tính lại từng khối. Thế mà nó thường nhanh hơn bản lưu cả bảng. Roofline giải thích được: đọc ghi một bảng khổng lồ ở bộ nhớ chậm tốn hơn tính lại nó ngay trong vùng nhớ nhanh trên chip. Tính lại đắt hay rẻ là tùy bạn đang chạm trần nào. AT3 đi vào chi tiết.
+:::
+
 ## P3.3 | torch.compile: gom nhiều việc vặt thành một chuyến
 
-Hãy nghĩ tới việc đi chợ. Bạn có thể về nhà sau mỗi món, hoặc mua hết trong một chuyến. Ở chế độ thường của PyTorch (gọi là *eager*), mỗi phép tính là một chuyến riêng: LayerNorm đọc dữ liệu rồi ghi ra, GELU lại đọc vào rồi ghi ra. `torch.compile(model)` nhìn trước cả đoạn mã và **gộp** nhiều phép vào một kernel, nhờ TorchInductor và Triton. Vậy là bớt được cả lượt đọc ghi lẫn số lần khởi động kernel.
+Hai công cụ trên lo cho những phép lớn. Còn hàng loạt phép nhỏ nằm giữa chúng thì sao? Hãy nghĩ tới việc đi chợ. Bạn có thể về nhà sau mỗi món, hoặc mua hết trong một chuyến. Ở chế độ thường của PyTorch (gọi là *eager*), mỗi phép tính là một chuyến riêng: LayerNorm đọc dữ liệu rồi ghi ra, GELU lại đọc vào rồi ghi ra. `torch.compile(model)` nhìn trước cả đoạn mã và **gộp** nhiều phép vào một kernel, nhờ TorchInductor và Triton. Vậy là bớt được cả lượt đọc ghi lẫn số lần khởi động kernel.
+
+:::slow Gộp lại thì bớt được bao nhiêu lượt đọc ghi?
+Cho ba phép từng phần tử nối tiếp nhau trên một mảng $1$ GB. Chạy riêng, mỗi phép đọc $1$ GB rồi ghi $1$ GB, cả ba chuyển $6$ GB. Gộp vào một kernel, mỗi số được đọc một lần, đi qua cả ba phép ngay trong chip rồi ghi ra một lần, tổng cộng $2$ GB. Số phép tính vẫn thế mà dữ liệu di chuyển còn một phần ba, tức arithmetic intensity ở P1.4 tăng gấp ba. Phép đang nghẽn vì bộ nhớ sẽ nhanh lên theo.
+:::
 
 Cái giá là lần chạy đầu tiên rất chậm vì phải biên dịch. Nếu bạn bấm giờ ngay từ bước đầu, `torch.compile` trông sẽ tệ hơn nhiều so với thực tế. Hãy luôn cho chạy khởi động vài bước rồi mới đo.
 
@@ -63,7 +71,7 @@ Cái giá là lần chạy đầu tiên rất chậm vì phải biên dịch. N�
 
 ## P3.4 | Đo trước, tối ưu sau
 
-Linh cảm về chỗ nghẽn sai nhiều hơn ta tưởng, nên đừng tối ưu theo linh cảm. Bạn có hai dụng cụ. `torch.cuda.max_memory_allocated()` cho biết đỉnh bộ nhớ mà các tensor đã chiếm. `torch.profiler` liệt kê kernel nào tốn nhiều thời gian nhất. Đo xong, bạn đối chiếu với bảng dưới để chọn công cụ.
+Có đủ công cụ rồi, chọn cái nào trước? Linh cảm về chỗ nghẽn sai nhiều hơn ta tưởng, nên hãy đo. Bạn có hai dụng cụ. `torch.cuda.max_memory_allocated()` cho biết đỉnh bộ nhớ mà các tensor đã chiếm. `torch.profiler` liệt kê kernel nào tốn nhiều thời gian nhất. Đo xong, bạn đối chiếu với bảng dưới để chọn công cụ.
 
 [[13 cards2]]
 .cards
@@ -85,7 +93,7 @@ Linh cảm về chỗ nghẽn sai nhiều hơn ta tưởng, nên đừng tối �
 
 [[15 summary]]
 .items
-- Thời gian đi vào ba nơi: tính toán, di chuyển dữ liệu và điều phối. Mỗi công cụ chữa một nơi.
+- Thời gian đi vào ba nơi: tính toán, di chuyển dữ liệu và điều phối. Mỗi công cụ nhắm vào một hoặc hai nơi trong số đó.
 - SDPA là hàm chọn cách tính. Bạn chỉ tiết kiệm được bộ nhớ khi nó chọn được bản không lưu bảng $L\times L$, như FlashAttention.
 - Đo trước, tối ưu sau. `max_memory_allocated` và profiler cho biết chỗ nghẽn thật.
 [[/]]
@@ -95,11 +103,13 @@ Linh cảm về chỗ nghẽn sai nhiều hơn ta tưởng, nên đừng tối �
 
 ## P3.5 | Thế nào là một phép so tốc độ công bằng?
 
-"Bản của tôi nhanh gấp đôi." Câu đầu tiên nên hỏi lại là: hai bản có làm cùng một việc không? Hãy cố định batch, độ dài chuỗi, số chiều, dtype của tham số, loss và số bước, rồi ghi lại seed cùng phiên bản thư viện. Khi đổi sang độ chính xác thấp hơn, so đầu ra hoặc loss với bản FP32 xem sai lệch có chấp nhận được cho bài toán của bạn không. Một kernel nhanh hơn vì bỏ quên causal mask, hay vì không chạy backward, thì chưa hề nhanh hơn.
+Đo xong, bạn sẽ muốn khoe: "Bản của tôi nhanh gấp đôi." Câu đầu tiên nên hỏi lại là hai bản có làm cùng một việc không. Hãy cố định batch, độ dài chuỗi, số chiều, dtype của tham số, loss và số bước, rồi ghi lại seed cùng phiên bản thư viện. Khi đổi sang độ chính xác thấp hơn, so đầu ra hoặc loss với bản FP32 xem sai lệch có chấp nhận được cho bài toán của bạn không. Một kernel nhanh hơn vì bỏ quên causal mask, hay vì không chạy backward, thì chưa hề nhanh hơn.
 
 Với `torch.compile` còn phải tính thời gian biên dịch. Lấy ví dụ số tự đặt: eager mất 100 ms mỗi bước, bản biên dịch mất 60 ms nhưng tốn 20 giây lúc đầu. Mỗi bước tiết kiệm 40 ms, nên cần $20/0{,}04=500$ bước mới hòa vốn. Chạy thử 10 bước thì compile trông như một ý tồi, chạy vài nghìn bước thì nó đáng giá. Vì thế hãy báo cáo riêng thời gian khởi động và thời gian mỗi bước khi đã ổn định.
 
-Bộ nhớ cũng có bẫy riêng, vì có tới ba con số khác nhau. `memory_allocated` là phần các tensor đang sống chiếm. `memory_reserved` tính thêm phần PyTorch giữ lại để dùng lần sau. `nvidia-smi` cho con số lớn hơn nữa, vì gồm cả phần nền của CUDA. Khi muốn đo đỉnh, hãy đặt lại bộ đếm sau khi khởi động xong và ngay trước đoạn cần đo. Còn `empty_cache` chỉ trả lại hệ thống những vùng đang bỏ không, không giải phóng được tensor mà bạn còn giữ. Nên khi gặp lỗi hết bộ nhớ, trước hết hãy tìm xem mình có đang cất loss kèm cả đồ thị vào một danh sách không, rồi xem attention và activation lớn cỡ nào, sau cùng mới chỉnh bộ cấp phát.
+Đo bộ nhớ cũng có bẫy riêng, vì có tới ba con số khác nhau. `memory_allocated` là phần các tensor đang sống chiếm. `memory_reserved` tính thêm phần PyTorch giữ lại để dùng lần sau. `nvidia-smi` cho con số lớn hơn nữa, vì gồm cả phần nền của CUDA. Khi muốn đo đỉnh, hãy đặt lại bộ đếm sau khi khởi động xong và ngay trước đoạn cần đo. Còn `empty_cache` chỉ trả lại hệ thống những vùng đang bỏ không, không giải phóng được tensor mà bạn còn giữ.
+
+Khi gặp lỗi hết bộ nhớ, trước hết hãy tìm xem mình có đang cất loss kèm cả đồ thị vào một danh sách không (lấy `.item()` như ở BP3.4 thì tránh được), rồi xem attention và activation lớn cỡ nào, sau cùng mới chỉnh bộ cấp phát.
 
 Cả hai công cụ tăng tốc đều có lúc âm thầm không làm gì. SDPA có thể không dùng được FlashAttention vì dtype hay shape không phù hợp, và chỉ profiler mới cho bạn thấy điều đó. `torch.compile` có thể bị ngắt đồ thị (graph break) khi gặp thao tác nó không hỗ trợ, và mỗi shape mới có thể kéo theo một lần biên dịch nữa. Nếu độ dài chuỗi của bạn thay đổi liên tục, ba bước khởi động không đủ để biên dịch hết mọi shape.
 

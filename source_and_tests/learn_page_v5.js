@@ -120,3 +120,9 @@ function choosePlan() {
   }
   return planned;
 }
+
+/* ---------- two boxes for two readers: one slows down at the hardest step, one reaches across to another field ---------- */
+const PACE_V5 = {slow: 'Chậm lại một nhịp', far: 'Nối rộng ra'};
+function paceHTML(b) {
+  return `<aside class="box pace pace-${b.t}"><div class="box-head"><span class="pace-k">${PACE_V5[b.t]}</span>${b.title ? `<span class="pace-t">${b.title}</span>` : ''}</div><div class="pace-b"><p>${b.x.split('<br><br>').join('</p><p>')}</p></div></aside>`;
+}

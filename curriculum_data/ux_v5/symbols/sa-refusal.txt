@@ -1,0 +1,7 @@
+$t$ :: Ngưỡng từ chối: yêu cầu có điểm nguy hại cao hơn $t$ thì bị từ chối :: SA2.3
+$\Phi(t)$ :: Phần diện tích đường chuông chuẩn nằm bên trái $t$ :: SA2.3
+$d$ :: Khoảng cách giữa đỉnh chuông vô hại và đỉnh chuông có hại; càng lớn càng dễ phân biệt :: SA2.3
+$1-\Phi(t)$ :: Tỉ lệ từ chối nhầm, trục ngang của đường ROC :: SA2.3
+$1-\Phi(t-d)$ :: Tỉ lệ bắt được yêu cầu có hại, trục dọc của đường ROC :: SA2.3
+$t\approx2{,}15$ :: Ngưỡng rẻ nhất trong ví dụ, khi có hại chiếm 1 trên 1.000 và sót đắt gấp 100 lần oan :: SA2.4
+$1-0{,}99^2$ :: Phần người vô hại bị ít nhất một trong hai lớp chặn nhầm, nếu hai lớp độc lập :: SA2.6

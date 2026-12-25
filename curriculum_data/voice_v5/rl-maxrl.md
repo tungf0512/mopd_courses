@@ -19,15 +19,15 @@ Thử một lần, mô hình A hơn mô hình B: 46% so với 45%. Cho thử 16 
 - Tính xem đề khó được ưu tiên hơn đề dễ bao nhiêu lần, tùy mục tiêu.
 - Giải thích vì sao tăng số mẫu $N$ ở đây lại làm đổi cả mục tiêu.
 - Biết ba trường hợp MaxRL không giúp được, hoặc còn gây hại.
-.pre R3 về policy gradient. C1 và C2 sẽ bàn kỹ pass@k và việc học rất chậm khi xác suất đúng gần 0.
-.next R29 về thực hành; AG4 dùng tiền tố lời giải khi mô hình chưa giải được lần nào.
+.pre R3 về policy gradient; R27 về các mốc so sánh, nơi MaxRL lần đầu xuất hiện.
+.next R29 về thực hành; C1 đo pass@k cho đúng; C2 tính xem khi xác suất đúng gần 0 thì học chậm tới đâu; AG4 dùng tiền tố lời giải khi mô hình chưa giải được lần nào.
 [[/]]
 
 ## R28.1 | Giải đúng 90% ở đề này, 2% ở đề kia
 
 Có hai policy và hai đề. Policy "nhọn" giải đề dễ đúng 90%, đề khó chỉ 2%. Policy "rộng" giải đề dễ đúng 75%, đề khó 15%. Tính trung bình một lần thử, policy nhọn nhỉnh hơn: 46% so với 45%.
 
-Bây giờ cho mỗi đề 16 lần thử và chỉ cần đúng một lần. Policy nhọn được 64%, policy rộng được 96%. Lý do nằm ở đề khó: với xác suất 2% mỗi lần, thử 16 lần vẫn thường trượt sạch, còn với 15% thì khoảng 93% số lượt sẽ trúng ít nhất một lần.
+Bây giờ cho mỗi đề 16 lần thử và chỉ cần đúng một lần. Xác suất đúng ít nhất một lần trong $k$ lần gọi là **pass@k**, bằng $1-(1-p)^k$ nếu mỗi lần đúng với xác suất $p$. Ở pass@16, policy nhọn được 64%, policy rộng được 96%. Lý do nằm ở đề khó: với xác suất 2% mỗi lần, thử 16 lần vẫn thường trượt sạch, còn với 15% thì khoảng 93% số lượt sẽ trúng ít nhất một lần.
 
 RL thông thường tối đa hóa con số thứ nhất nên chọn policy nhọn. Nếu lúc sử dụng bạn cho thử nhiều lần, bạn đã tối ưu nhầm mục tiêu. [MaxRL](https://arxiv.org/abs/2602.02710), viết đầy đủ là Maximum Likelihood RL, đi vào từ một câu hỏi hơi khác: nếu coi "trả lời đúng" là một dữ liệu quan sát được, thì maximum likelihood sẽ tối ưu cái gì?
 
@@ -38,12 +38,18 @@ RL thông thường tối đa hóa con số thứ nhất nên chọn policy nh�
 
 ## R28.2 | Bên trong logarit là pass@k
 
-Gọi $p$ là xác suất trả lời đúng một đề. RL tối đa hóa $p$. Maximum likelihood tối đa hóa $\log p$. Hàm logarit luôn tăng theo $p$, nên với một đề duy nhất thì hai mục tiêu cùng ý. Khác biệt chỉ hiện ra khi có nhiều đề giành nhau. Để thấy logarit chia sức ra sao, ta khai triển nó:
+RL tối đa hóa $p$, xác suất trả lời đúng. Maximum likelihood tối đa hóa $\log p$: SFT cũng làm vậy với câu mẫu, còn ở đây "dữ liệu" là sự kiện "đã trả lời đúng", bằng câu nào cũng được. Hàm logarit luôn tăng theo $p$, nên với một đề duy nhất thì hai mục tiêu cùng ý. Khác biệt chỉ hiện ra khi có nhiều đề giành nhau. Để thấy logarit chia sức ra sao, ta khai triển nó:
 
 [[8 formula]]
 % công thức (giữ nguyên): \log p=-\sum_{k=1}^{\infty}\frac{(1-p)^k}{k}
 .cap Logarit viết thành tổng vô hạn. Mỗi số hạng ứng với một số lần thử $k$.
 [[/]]
+
+:::slow Tổng vô hạn ấy từ đâu ra?
+Gọi $q=1-p$ là xác suất trượt. Bạn đã quen với tổng cấp số nhân $1+q+q^2+\dots=\frac{1}{1-q}$. Lấy nguyên hàm từng số hạng theo $q$, ta được $q+\frac{q^2}{2}+\frac{q^3}{3}+\dots=-\log(1-q)$. Mà $1-q=p$, nên đổi dấu hai vế là ra công thức trên.
+
+Thử với $q=\tfrac12$. Bốn số hạng đầu cộng lại là $0{,}5+0{,}125+0{,}042+0{,}016\approx0{,}682$, đã sát $-\log\tfrac12\approx0{,}693$.
+:::
 
 Nhìn vào $(1-p)^k$: đó là xác suất **trượt cả $k$ lần**, tức là 1 trừ pass@k. Vậy đẩy $\log p$ lên nghĩa là đẩy pass@k lên với *mọi* $k$ cùng lúc, trong đó số lần thử $k$ có trọng số $1/k$. Riêng số hạng đầu, $k=1$, là $-(1-p)=p-1$, đúng bằng mục tiêu của RL thông thường nếu bỏ qua hằng số. RL chính là maximum likelihood bị cắt sau số hạng đầu tiên.
 
@@ -56,7 +62,7 @@ Nhìn vào $(1-p)^k$: đó là xác suất **trượt cả $k$ lần**, tức l�
 
 ## R28.3 | Mục tiêu nào quan tâm tới đề khó?
 
-Độ dốc ấy cho biết một chút cải thiện ở $p$ đáng giá bao nhiêu. Ta so một đề khó, $p=0{,}05$, với một đề dễ, $p=0{,}95$:
+Độ dốc $dJ^{(T)}/dp$ cho biết một chút cải thiện ở $p$ đáng giá bao nhiêu. Nó gọn được như vậy vì khi đạo hàm, thừa số $1/k$ triệt tiêu và chỉ còn tổng cấp số nhân $1+(1-p)+\dots+(1-p)^{T-1}$. Ta so một đề khó, $p=0{,}05$, với một đề dễ, $p=0{,}95$:
 
 - $T=1$ (RL thường): $1{,}00$ và $1{,}00$. Hai đề như nhau.
 - $T=4$: $3{,}71$ và $1{,}05$. Đề khó đáng giá gấp $3{,}5$ lần.
@@ -64,7 +70,7 @@ Nhìn vào $(1-p)^k$: đó là xác suất **trượt cả $k$ lần**, tức l�
 - $T=64$: $19{,}25$ và $1{,}05$. Gấp 18 lần.
 - $T$ vô hạn: $1/p$, tức 20 và $1{,}05$. Gấp 19 lần.
 
-Dòng đầu tiên dễ gây hiểu lầm. Hai đề nặng như nhau *tính theo $p$*, nhưng thứ ta chỉnh là tham số của mô hình. Khi đổi sang tham số, gradient còn nhân thêm $p(1-p)$. Đề có $p$ gần 0 vì thế vẫn học rất chậm; [C2](lesson:rlvr-escape-dynamics) sẽ tính chậm tới đâu. Trọng số $1/p$ của maximum likelihood triệt tiêu đúng thừa số $p$ đó. Nhờ vậy, đề khó thoát khỏi vùng phẳng nhanh hơn, miễn là đã có ít nhất một câu đúng.
+Dòng đầu tiên dễ gây hiểu lầm. Hai đề nặng như nhau *tính theo $p$*, nhưng thứ ta chỉnh là tham số của mô hình. Nếu $p$ là sigmoid của một logit, gradient theo logit còn nhân thêm $p(1-p)$. Đề có $p$ gần 0 vì thế vẫn học rất chậm; [C2](lesson:rlvr-escape-dynamics) sẽ tính chậm tới đâu. Trọng số $1/p$ của maximum likelihood triệt tiêu đúng thừa số $p$ đó. Nhờ vậy, đề khó thoát khỏi vùng phẳng nhanh hơn, miễn là đã có ít nhất một câu đúng.
 
 ## R28.4 | Ước lượng: chỉ sửa một dòng
 
@@ -75,11 +81,17 @@ Ngoài đời ta không biết $p$, chỉ có $N$ câu trả lời, trong đó $
 .cap Trung bình gradient của những câu đúng. Không có câu đúng nào thì không cập nhật.
 [[/]]
 
+Trọng số $1/p$ nấp ở đâu trong đó? Viết $\frac1K=\frac1N\cdot\frac NK$. Phần $\frac1N$ là cách chia của REINFORCE, còn $N/K$ là nghịch đảo của tỉ lệ đúng quan sát được, tức một ước lượng của $1/p$. Với 8 câu mà 2 câu đúng, mỗi câu đúng nặng gấp 4 lần so với khi chia cho $N$.
+
 Kỳ vọng của ước lượng này đúng bằng gradient của mục tiêu cắt ở $T=N$. Lab kiểm tra bằng phép tính chính xác: với $p=0{,}05$ và $N=8$, cả hai đều bằng $6{,}7316$.
 
 Vì sao số mẫu $N$ lại chui vào mục tiêu? Khi $K=0$, ta không nhận được gì. Chuyện đó xảy ra với xác suất $(1-p)^N$, và phần bị thiếu đúng bằng cái đuôi đã cắt của chuỗi. Vì vậy, tăng $N$ có hai tác dụng: giảm nhiễu, và **đổi mục tiêu** tới gần maximum likelihood hơn. Trong RL thường, tăng $N$ chỉ có tác dụng đầu.
 
-Để giảm phương sai, ta trừ đi trung bình của cả nhóm như mọi khi. Gọi $\hat r=K/N$ là tỉ lệ đúng, trọng số của câu thứ $i$ trở thành $(r_i-\hat r)/\hat r$, rồi chia cho $N$. So với GRPO, ta chia cho *trung bình* thay vì chia cho *độ lệch chuẩn*. Trong code, đó đúng là một dòng.
+Để giảm phương sai, ta trừ đi trung bình của cả nhóm như mọi khi. Gọi $\hat r=K/N$ là tỉ lệ đúng, trọng số của câu thứ $i$ trở thành $(r_i-\hat r)/\hat r$, rồi chia cho $N$. Đặt $K=1$, $N=8$ vào, bạn có lại cặp $+7$ và $-1$ trong bảng ở [R27](lesson:rl-llm-algorithms). So với GRPO, ta chia cho *trung bình* thay vì chia cho *độ lệch chuẩn*, và trong code đó đúng là một dòng.
+
+:::far Câu trả lời là một biến ẩn
+Ta chỉ quan sát được "đã đúng", còn lời giải nào dẫn tới đó là phần giấu đi. Đây là tình huống của EM ở [CL2](lesson:cl-em), nơi logarit cũng đứng ngoài một tổng trên biến ẩn. Bước E hỏi: biết kết quả rồi, biến ẩn có thể là gì? Ở đây, giữ lại những câu đúng chính là lấy mẫu từ hậu nghiệm ấy. Bước M tăng log-xác suất của chúng.
+:::
 
 ## R28.5 | Ba chỗ MaxRL không cứu được bạn
 
@@ -91,7 +103,7 @@ Vì sao số mẫu $N$ lại chui vào mục tiêu? Khi $K=0$, ta không nhận 
 
 ## R28.6 | Chọn mục tiêu theo cách dùng
 
-Vậy có nên bỏ RL thường để chuyển sang MaxRL không? Hãy bắt đầu từ câu hỏi: mô hình sẽ được dùng thế nào?
+Có nên bỏ RL thường để chuyển sang MaxRL hay không thì tùy mô hình sẽ được dùng thế nào:
 
 - Người dùng chỉ thấy một câu trả lời và không có cách kiểm tra: pass@1 mới là thứ cần tối ưu.
 - Có bộ test hoặc trình chứng minh để lọc nhiều câu: pass@k quan trọng hơn, nên giữ độ rộng.

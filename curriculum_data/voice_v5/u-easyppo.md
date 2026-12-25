@@ -19,8 +19,8 @@ Một mẹo rất phổ biến là bỏ đi những câu trả lời bị cắt 
 - Kiểm tra đẳng thức đạo hàm bằng số, và chỉ ra số hạng khuyến khích hoàn thành còn lại khi chỉ lọc ở actor.
 - Tách độ lớn gradient của critic thành sai số dự đoán cộng nhiễu của return, rồi suy ra trọng số $1/\sigma$.
 - Nói được vì sao chia critic thành mini-batch nhỏ kèm cắt gradient sẽ hạn chế điểm ngoại lệ, và cái giá phải trả.
-.pre U14 (BPCO), U8 (critic và chỉ số EV), R4 (PPO), F3 (hàm score và baseline), F1 (kỳ vọng và phương sai).
-.next U19 gom các công thức critic lại và cho bạn chạy thử trên GPU.
+.pre U14 (những lỗi cài đặt làm critic hỏng), U8 (critic và chỉ số EV), F3 (score và baseline), PB2 (kỳ vọng có điều kiện và cách tách phương sai), OP3 (cắt gradient).
+.next U16 (cho critic đã đáng tin thay luôn reward cuối), U19 (gom các công thức critic lại và chạy thử trên GPU).
 [[/]]
 
 Ở [U14](lesson:u-bpco) bạn đã thấy huấn luyện một critic cho LLM cần cẩn thận ở nhiều chỗ. Bài này hỏi một câu hẹp hơn: khi critic đột nhiên hỏng giữa chừng, chuyện gì đã xảy ra bên trong?
@@ -55,20 +55,40 @@ Giả sử critic học giỏi đến mức chính xác, $V_{\text{filt}}=\mathb
 - \mathbb{E}[R\mid s,C] :: Reward kỳ vọng, chỉ tính trên các rollout hoàn thành.
 - (R-V_{\text{filt}}) :: Advantage, với baseline là chính critic đã lọc.
 - \nabla_\theta\log P_\theta(C\mid s)=\mathbb{E}[\nabla\log\pi\mid C] :: Hướng làm tăng xác suất hoàn thành, viết bằng hàm score. Ta cần nó để rút gọn khi đạo hàm một phân số.
-.whole Viết $\mathbb{E}[R\mid s,C]=\dfrac{\sum_{C}\pi R}{P(C)}$ rồi đạo hàm phân số ấy. Đạo hàm của tử cho $\mathbb{E}[R\,\nabla\log\pi\mid C]$. Đạo hàm của mẫu, với $\nabla P(C)=\sum_C\nabla\pi$, cho số hạng trừ $V_{\text{filt}}\,\mathbb{E}[\nabla\log\pi\mid C]$. Gộp hai phần là ra vế phải. Trong kết quả không còn gì thưởng cho việc hoàn thành: policy chỉ được khuyến khích làm tốt hơn *trong số* các câu đã xong.
+.whole Vế phải là bản cập nhật của actor khi lọc cả hai phía. Vế trái là hướng leo lên reward trung bình của các câu đã xong. Hai vế bằng nhau, nên trong bản cập nhật không còn gì thưởng cho việc hoàn thành: policy chỉ được khuyến khích làm tốt hơn *trong số* các câu đã xong.
 .intuition Giống một trường chỉ tính điểm trung bình của những học sinh nộp bài. Điểm trung bình có thể đẹp dần lên trong khi số người nộp bài giảm dần. Thí nghiệm của bài báo cho thấy đúng dáng ấy: reward của các rollout hoàn thành tăng, tỉ lệ bị cắt tiến về 1, còn reward tổng thể vẫn thấp.
 .origin Phương trình (3)–(4) và Phụ lục B.2 của bài báo (Zhou, Mang, Mao và cộng sự). Khi chỉ lọc ở actor, critic giữ $V_{\text{full}}=\mathbb{E}[R]$ và gradient trở thành $\nabla\mathbb{E}[R\mid C]+(V_{\text{filt}}-V_{\text{full}})\nabla\log P(C)$. Số hạng thứ hai đẩy policy về phía hoàn thành, miễn là câu hoàn thành có reward kỳ vọng cao hơn mức chung.
 [[/]]
 
-Từ đây cách sửa gần như tự hiện ra: **chỉ lọc ở actor**, còn critic vẫn xem mọi rollout. Mục tiêu của critic lại là $\mathbb{E}[R\mid s]$. Vì câu bị cắt thường kéo $V_{\text{full}}$ xuống dưới $V_{\text{filt}}$, một câu hoàn thành sẽ có advantage dương hơn một chút, và chính phần "hơn một chút" ấy giữ policy ở lại với những câu viết xong.
+Bạn có thể tự dẫn ra đẳng thức này. Viết $\mathbb{E}[R\mid s,C]=N/P$, với $N=\sum_{\tau\in C}\pi_\theta(\tau\mid s)R$ và $P=P_\theta(C\mid s)$, rồi đạo hàm phân số:
+
+$$\nabla\frac{N}{P}=\frac{\nabla N}{P}-\frac{N}{P}\cdot\frac{\nabla P}{P}$$
+
+Nhờ $\nabla\pi=\pi\,\nabla\log\pi$, số hạng đầu là $\mathbb{E}[R\,\nabla\log\pi\mid C]$. Ở số hạng sau, $N/P$ là $V_{\text{filt}}$, còn $\nabla P/P$ là $\mathbb{E}[\nabla\log\pi\mid C]$. Trừ hai phần cho nhau là ra vế phải của đẳng thức.
+
+:::slow Hai cách viết, cách nào thắng?
+Policy chọn giữa hai lối. Viết ngắn: lần nào cũng xong, đúng một nửa. Viết dài: chỉ $20\%$ số lần kịp xong, nhưng xong thì đúng $90\%$. Câu bị cắt được 0 điểm.
+
+Tính trên mọi rollout, viết ngắn được $0{,}5$, viết dài được $0{,}2\times0{,}9=0{,}18$. Tính riêng các câu đã xong, hai con số là $0{,}5$ và $0{,}9$. Lọc cả hai phía là chỉ nhìn cặp số sau, nên policy dồn về viết dài, dù cứ năm câu thì bốn câu bị cắt.
+:::
+
+Cách sửa là **chỉ lọc ở actor**, còn critic vẫn xem mọi rollout. Mục tiêu của critic lại là $V_{\text{full}}=\mathbb{E}[R\mid s]$. So với lúc trước, advantage của mỗi câu hoàn thành thay đổi đúng một lượng cố định:
+
+$$R-V_{\text{full}}=(R-V_{\text{filt}})+(V_{\text{filt}}-V_{\text{full}})$$
+
+Câu bị cắt thường kéo $V_{\text{full}}$ xuống dưới $V_{\text{filt}}$, nên lượng cộng thêm ấy dương. Nhân nó với score rồi lấy trung bình trên các câu đã xong, ta được một lực đẩy theo hướng $\nabla\log P(C\mid s)$. Nói bằng lời: câu nào viết xong cũng được khen thêm một chút, và chính phần thêm này giữ policy ở lại với những câu viết xong.
 
 Bài báo cũng nói rõ hai điểm chưa trọn vẹn. Thứ nhất, lọc ở actor vẫn làm gradient lệch so với khi không lọc gì; độ lệch bị chặn bởi $2\Gamma\,P(C^{c})$, trong đó $\Gamma$ là chặn trên cho chuẩn của mỗi đóng góp, và nó biến mất khi xác suất bị cắt về 0. Thứ hai, trả lại dữ liệu cho critic thôi chưa đủ: trong thí nghiệm FrontierCS vẫn có một đợt tăng tỉ lệ bị cắt quanh bước 160. Phải còn một nguyên nhân nữa.
+
+:::far Bỏ dữ liệu là đổi câu hỏi
+Bạn đã gặp cái bẫy này dưới hai bộ áo khác. Ở [VR5](lesson:vr-systems), bỏ câu bị cắt khỏi mẫu số thì độ chính xác trông cao hơn. Ở [TM2](lesson:tm-selection-bias), lọc token làm trung bình ta đo thành trung bình của một nhóm khác. [AG7](lesson:ag-async) sẽ gặp lại nó khi hủy những rollout quá chậm. Lần nào phần bị bỏ cũng dính với chính điều ta muốn đo. Điểm mới ở bài này: khi mô hình *học* trên phần còn lại, nó tự làm phần bị bỏ phình ra.
+:::
 
 ## U15.3 | Prompt ồn ào nhất đang cầm lái critic
 
 Để tìm nguyên nhân thứ hai, ta nhìn vào gradient của critic. Lấy lớp cuối là một hàm tuyến tính, $V_\phi(s)=W^{\top}h_\phi(s)$, với $h_\phi(s)$ là vector đặc trưng của prompt. Critic nhận một return mẫu $R$ và loss $\tfrac12(V_\phi(s)-R)^2$. Đạo hàm theo $W$ là $(V_\phi(s)-R)\,h_\phi(s)$.
 
-Tách $V_\phi(s)-R$ thành hai phần: critic đoán lệch bao nhiêu so với trung bình thật, và mẫu này lệch bao nhiêu so với trung bình thật. Phần thứ hai có trung bình bằng 0, nên khi bình phương rồi lấy kỳ vọng, tích chéo biến mất và chỉ còn hai số hạng:
+Tách $V_\phi(s)-R$ thành hai phần: critic đoán lệch bao nhiêu so với trung bình thật, và mẫu này lệch bao nhiêu so với trung bình thật. Phần thứ hai có trung bình bằng 0, nên khi bình phương rồi lấy kỳ vọng, tích chéo biến mất. PB2.3 dùng đúng phép tách này để chỉ ra trung bình nhóm là lời đoán tốt nhất: đoán giỏi tới đâu cũng còn phần nhiễu không ai xóa được. Ở đây ta nhìn phần nhiễu ấy hiện ra trong gradient:
 
 [[11 mathdeep]]
 % công thức (giữ nguyên): \mathbb{E}\big[\lVert\nabla_W\mathcal{L}_V\rVert_2^2\mid s\big]=\lVert h_\phi(s)\rVert_2^2\Big[\underbrace{\big(V_\phi(s)-\mathbb{E}[R\mid s]\big)^2}_{\text{sai số dự đoán}}+\underbrace{\operatorname{Var}(R\mid s)}_{\text{nhiễu return}}\Big]
@@ -78,7 +98,7 @@ Tách $V_\phi(s)-R$ thành hai phần: critic đoán lệch bao nhiêu so với 
 - (V_\phi-\mathbb{E}[R])^2 :: Critic còn đoán sai bao nhiêu. Phần này nhỏ dần khi critic học tốt.
 - \operatorname{Var}(R\mid s) :: Nhiễu của return. Nó không làm đổi đáp án đúng $\mathbb{E}[R\mid s]$, nhưng vẫn làm gradient to ra.
 .whole Lúc đầu critic đoán sai nhiều nên phần thứ nhất lớn. Khi critic đã khá, phần thứ nhất co lại, còn phần nhiễu đứng nguyên. Từ đó prompt nào có return dao động mạnh sẽ tạo gradient to hơn và chi phối batch, dù ở đó chẳng còn gì mới để học.
-.intuition Cách chữa là chia loss của mỗi prompt cho độ lệch chuẩn của return, tức dùng trọng số $w(s)=1/\sqrt{\operatorname{Var}(R\mid s)}$. Khi ấy biểu thức trở thành $\lVert h\rVert^2[\text{sai số chuẩn hóa}^2+1]$: phần nhiễu bằng 1 với mọi prompt, không ai to tiếng hơn ai. Nếu critic tự do đoán riêng từng trạng thái, trọng số dương chỉ phụ thuộc trạng thái không làm đổi đáp án tối ưu $\mathbb{E}[R\mid s]$. Critic thật dùng chung tham số cho mọi prompt, trọng số lại được ước lượng từ chính các return đang học, nên nghiệm xấp xỉ và độ lệch có thể đổi đôi chút.
+.intuition Cách chữa là chia loss của mỗi prompt cho độ lệch chuẩn của return, tức dùng trọng số $w(s)=1/\sqrt{\operatorname{Var}(R\mid s)}$. Chia cho độ lệch chuẩn là đủ, vì loss nhân $w$ thì gradient nhân $w$, còn gradient bình phương nhân $w^2$, tức chia cho đúng phương sai. Khi ấy biểu thức trở thành $\lVert h\rVert^2[\text{sai số chuẩn hóa}^2+1]$: phần nhiễu bằng 1 với mọi prompt, không ai to tiếng hơn ai. Nếu critic tự do đoán riêng từng trạng thái, trọng số dương chỉ phụ thuộc trạng thái không làm đổi đáp án tối ưu $\mathbb{E}[R\mid s]$. Critic thật dùng chung tham số cho mọi prompt, trọng số lại được ước lượng từ chính các return đang học, nên nghiệm xấp xỉ và độ lệch có thể đổi đôi chút.
 .origin Phương trình (5)–(6) và Phụ lục B.1 của bài báo. Trên thực tế, độ lệch chuẩn được ước lượng từ nhóm rollout của cùng prompt.
 [[/]]
 
@@ -92,11 +112,11 @@ Các giá trị được dùng là $0{,}25$ cho AIME ($\Delta=2$, $n=16$), $0{,}
 
 ## U15.4 | Nhốt một điểm ngoại lệ vào góc nhỏ
 
-Chuẩn hóa lo phần nhiễu thường ngày. Còn một rollout có return kỳ quặc hẳn thì sao? Cách phòng thân quen thuộc là cắt gradient: chuẩn vượt quá $c$ thì kéo về $c$. Nhưng nếu cắt một lần trên cả batch, chỉ một điểm ngoại lệ đủ to cũng quyết định hướng đi của toàn bộ bản cập nhật.
+Chuẩn hóa lo phần nhiễu thường ngày. Còn một rollout có return kỳ quặc hẳn thì sao? Cách phòng thân quen thuộc là cắt gradient: chuẩn (độ dài của vector) vượt quá $c$ thì co về $c$. Nhưng nếu cắt một lần trên cả batch, chỉ một điểm ngoại lệ đủ to cũng quyết định hướng đi của toàn bộ bản cập nhật, vì cắt chỉ co độ dài chứ không sửa hướng.
 
-Ta thử chia batch $B$ rollout thành $M=B/m$ mini-batch cỡ $m$, mỗi mini-batch tự tính gradient, tự cắt, rồi lấy trung bình. Điểm ngoại lệ giờ chỉ nằm trong một mini-batch. Vector của mini-batch ấy có chuẩn tối đa $c$, nên dù bị bẻ ngược hướng hoàn toàn nó cũng chỉ đổi đi $2c$. Chia cho $M$, ảnh hưởng lên trung bình không vượt quá $\frac{2c}{M}=\frac{2cm}{B}$, tức là tỉ lệ với $m$.
+[OP3](lesson:opt-training-step) đã cho thấy cắt rồi gộp khác gộp rồi cắt. Ở đó sự khác nhau ấy là một lỗi cần tránh, còn ở đây nó là chủ ý. Ta chia batch $B$ rollout thành $M=B/m$ mini-batch cỡ $m$, mỗi mini-batch tự tính gradient, tự cắt, rồi lấy trung bình. Điểm ngoại lệ giờ chỉ nằm trong một mini-batch. Vector của mini-batch ấy có chuẩn tối đa $c$, nên dù bị bẻ ngược hướng hoàn toàn, từ dài $c$ về phía này sang dài $c$ về phía kia, nó cũng chỉ đổi đi $2c$. Chia cho $M$, ảnh hưởng lên trung bình không vượt quá $\frac{2c}{M}=\frac{2cm}{B}$, tức là tỉ lệ với $m$.
 
-Vậy cứ chia thật nhỏ? Không hẳn, vì mini-batch nhỏ trung bình bớt được ít nhiễu hơn: nhiễu của mỗi mini-batch là $\operatorname{tr}(\Sigma)/m$, tỉ lệ với $1/m$. Một bên muốn $m$ nhỏ, một bên muốn $m$ lớn. EasyPPO chọn mức vừa phải $M=4$: mỗi mini-batch 128 rollout ở FrontierCS và AIME, 256 ở Search-R1.
+Chia thật nhỏ thì lại vướng chỗ khác, vì mini-batch nhỏ trung bình bớt được ít nhiễu hơn: nhiễu của mỗi mini-batch là $\operatorname{tr}(\Sigma)/m$, tỉ lệ với $1/m$. Một bên muốn $m$ nhỏ, một bên muốn $m$ lớn. EasyPPO chọn mức vừa phải $M=4$: mỗi mini-batch 128 rollout ở FrontierCS và AIME, 256 ở Search-R1.
 
 Phân tích trên (Phụ lục B.4) là bản lý tưởng hóa, coi mọi mini-batch được tính ở cùng một bộ tham số. Khi huấn luyện thật, mỗi mini-batch là một bước optimizer riêng. Gọi số mini-batch này là $K$; learning rate của critic được chỉnh theo $1/\sqrt{K}$ khi $K$ đổi. Trong thực nghiệm, số bước cần để critic lần đầu đạt $\mathrm{EV}\ge 0$ (nghĩa là đoán không tệ hơn việc luôn đoán trung bình) giảm gần như tuyến tính theo $\log K$, còn $K=4$ và $K=8$ đạt EV cao hơn về sau. Đó là lý do dừng ở mức vừa phải.
 

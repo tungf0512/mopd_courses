@@ -23,8 +23,8 @@ BERT, GPT và mô hình dịch máy đầu tiên đều là Transformer, vậy m
 - Nói được mask của encoder, causal decoder và encoder–decoder khác nhau thế nào.
 - Giải thích vì sao ma trận điểm của cross-attention là hình chữ nhật, và bản dịch được sinh ra với điều kiện gì.
 - Chỉ ra hai đường gradient về bảng embedding dùng chung, và phân biệt mask attention với mask loss.
-.pre F6 và F7 về attention và khối Transformer; B1 và B2 về ma trận và tokenizer. F8 ngay sau chương này nói về cách huấn luyện.
-.next TF2 đi ngược qua attention để tính gradient; TF3 bàn về hình học của một khối; SF1 bàn về likelihood khi học có giám sát.
+.pre F6 về attention và causal mask; F7 về khối sẽ được xếp chồng; AT2 về mask hình chữ nhật; EM1 về bảng embedding và lớp đầu ra.
+.next TF2 đi ngược qua attention để tính gradient; TF3 bàn về hình học của một khối; F8 huấn luyện mô hình rồi cho nó viết; SF1 bàn về likelihood khi học có giám sát.
 [[/]]
 
 ## TF1.1 | Đi theo một token từ đầu vào tới đầu ra
@@ -36,11 +36,11 @@ Bạn đã có attention ở [F6](lesson:g1-attn) và một khối ở [F7](less
 1. Token ID có shape $[B,T]$, toàn số nguyên.
 2. Tra bảng embedding $E$ có shape $[V,D]$, ta được $X$ có shape $[B,T,D]$.
 3. Đi qua các khối, shape vẫn là $[B,T,D]$. Phải giữ nguyên như vậy thì phép cộng residual mới thực hiện được.
-4. Nhân với phép chiếu đầu ra $U$ có shape $[D,V]$, ta được logit $Z$ có shape $[B,T,V]$.
+4. Nhân với phép chiếu đầu ra $U$ có shape $[D,V]$, ta được logit $Z$ có shape $[B,T,V]$, tức điểm số thô cho mọi token trong từ vựng. (EM1 xếp mỗi token một hàng, nên $U$ ở đó là chuyển vị của $U$ ở đây.)
 
 Trên đường đi có hai phép softmax, và chúng dễ bị lẫn. Softmax trong attention chạy theo **các vị trí key**: nhìn vào đâu. Softmax ở cuối chạy theo **từ vựng**: đoán token nào.
 
-Vậy các mô hình khác nhau ở đâu? Kiến trúc quyết định thông tin đi đường nào, còn mục tiêu huấn luyện quyết định mô hình bị hỏi câu gì. Dùng cùng một công thức attention, hai mô hình vẫn có thể học hai loại xác suất khác nhau.
+Cả họ đi chung con đường ấy và chỉ khác nhau ở hai quyết định. Kiến trúc quyết định thông tin đi đường nào, còn mục tiêu huấn luyện quyết định mô hình bị hỏi câu gì. Dùng cùng một công thức attention, hai mô hình vẫn có thể học hai loại xác suất khác nhau.
 
 [[5 anim]]
 % scene=block id=anim-tf-architectures-1
@@ -58,6 +58,10 @@ Kiểu quen thuộc nhất là GPT. Ở vị trí $i$, mô hình đọc các tok
 
 Khi tự viết mã, ta tạo cặp đầu vào và đáp án bằng cách lệch nhau một bước: `ids[:-1]` đi với `ids[1:]`. Nhiều thư viện đã tự lệch bên trong hàm loss. Lệch hai lần thì mô hình học đoán token cách hai bước, nên hãy đọc kỹ tài liệu. [SF1](lesson:sft-objective) viết đầy đủ phần này.
 
+:::slow Lệch một bước trông ra sao trên một câu thật?
+Lấy câu "tôi ăn cơm", thêm token mở đầu BOS thành bốn token: BOS, tôi, ăn, cơm. Bỏ token cuối được đầu vào: BOS, tôi, ăn. Bỏ token đầu được đáp án: tôi, ăn, cơm. Đặt hai hàng chồng lên nhau, bạn đọc được từng câu hỏi: thấy BOS thì đoán "tôi", thấy tới "tôi" thì đoán "ăn", thấy tới "ăn" thì đoán "cơm". Lỡ lệch thêm lần nữa, mô hình thấy tới "tôi" mà bị bắt đoán "cơm".
+:::
+
 Đoán từng token như vậy cho ta xác suất của cả câu trả lời, theo quy tắc nhân xác suất:
 
 $$p(y\mid x)=\prod_t p(y_t\mid x,\,y_{<t})$$
@@ -68,7 +72,7 @@ Hai điều hay bị hiểu nhầm. Thứ nhất, chỉ tính loss trên câu tr
 
 ## TF1.3 | Encoder: đọc cả câu rồi mới trả lời
 
-Đổi mục đích một chút. Bạn muốn biết một bình luận là khen hay chê. Cả câu đã nằm sẵn đó, chẳng có lý do gì cấm từ đầu nhìn từ cuối. Encoder cho mỗi token đọc toàn bộ câu, cả bên trái lẫn bên phải.
+Decoder phải che bên phải vì nó đang viết. Khi không cần viết, lý do ấy mất. Giả sử bạn chỉ muốn biết một bình luận là khen hay chê. Cả câu đã nằm sẵn đó, chẳng có lý do gì cấm từ đầu nhìn từ cuối. Encoder cho mỗi token đọc toàn bộ câu, cả bên trái lẫn bên phải.
 
 Nhưng nếu nhìn được hết thì huấn luyện bằng câu hỏi gì? BERT che hoặc thay một số token rồi bắt mô hình đoán lại chúng. Ở đây, nhìn token bên phải là hợp lệ vì đáp án đã được giấu khỏi đầu vào. Còn nếu bạn lấy chính biểu diễn hai chiều này để báo cáo xác suất đoán token *tiếp theo* mà không đổi mask và đáp án, thì mô hình đã thấy đáp án từ trước.
 
@@ -76,13 +80,17 @@ Vậy có thể nhân các xác suất mà BERT đoán để ra xác suất củ
 
 Đầu ra của encoder cũng không nhất thiết là logit trên từ vựng. Nó có thể là nhãn của câu, nhãn của từng từ, hoặc một con số duy nhất như lớp chấm điểm của reward model mà bạn sẽ gặp ở RM1.
 
+:::far Trò điền chỗ trống cũng viết được văn
+BERT gốc luyện với khoảng 15% token bị làm hỏng, và không kèm quy trình sinh văn bản. Masked diffusion ở D2 giữ nguyên câu hỏi "chỗ bị che là chữ gì", nhưng luyện ở mọi mức che, kể cả khi cả trang bị che kín. Lúc sinh, nó bắt đầu từ trang kín ấy rồi mở dần từng nhóm token. Vẫn là attention nhìn hai phía, không có causal mask, mà ra một mô hình biết viết theo thứ tự bất kỳ.
+:::
+
 ## TF1.4 | Encoder–decoder: đọc một câu, viết một câu khác
 
 Dịch máy cần cả hai khả năng: đọc trọn câu nguồn, và viết câu đích từng chữ. Transformer nguyên bản được thiết kế cho việc này nên nó ghép hai nửa lại. Encoder đọc câu nguồn $x$. Decoder viết câu đích $y$, và ở mỗi khối có thêm một bước **cross-attention** để nhìn sang câu nguồn.
 
-Trong cross-attention, query đến từ decoder, key và value đến từ encoder. Câu nguồn dài $S$, câu đích dài $T$, nên ma trận điểm có shape $[B,H,T,S]$: một hình chữ nhật, vì hai câu chẳng có lý do gì phải dài bằng nhau.
+Trong cross-attention, query đến từ decoder, key và value đến từ encoder. Câu nguồn dài $S$, câu đích dài $T$, nên ma trận điểm có shape $[B,H,T,S]$: một hình chữ nhật, vì hai câu chẳng có lý do gì phải dài bằng nhau. Ở AT2 bạn đã gặp một hình chữ nhật khác, do cache tạo ra. Hai trường hợp cùng hình dạng nhưng mask thì khác hẳn.
 
-Mask ở đây nên thế nào? Phản xạ quen tay là gắn một tam giác dưới, vì decoder đang viết từng chữ. Làm vậy là sai. Thử với $S=3$, $T=2$. Khi viết chữ đích đầu tiên, mô hình cần đọc *cả ba* chữ nguồn, vì trật tự từ hai ngôn ngữ có thể khác hẳn. Chữ đích thứ hai cũng đọc cả ba, và có thêm chữ đích trước đó. Chỉ có padding của câu nguồn là phải chặn.
+Phản xạ quen tay là gắn một tam giác dưới, vì decoder đang viết từng chữ. Với cross-attention, làm vậy là sai. Thử với $S=3$, $T=2$. Khi viết chữ đích đầu tiên, mô hình cần đọc *cả ba* chữ nguồn, vì trật tự từ hai ngôn ngữ có thể khác hẳn. Chữ đích thứ hai cũng đọc cả ba, và có thêm chữ đích trước đó. Chỉ có padding của câu nguồn là phải chặn.
 
 Causal mask vẫn cần, nhưng ở chỗ khác: trong self-attention của decoder, để nó không nhìn trước bản dịch. Mỗi phép attention trả lời một câu hỏi riêng, nên có mask riêng.
 
@@ -92,11 +100,11 @@ Causal mask vẫn cần, nhưng ở chỗ khác: trong self-attention của deco
 
 ## TF1.5 | Ghép các head: lấy trung bình hay chiếu?
 
-Với multi-head attention thường, Q và K có chiều $d_k$ mỗi head, V có chiều $d_v$. Sau attention, mỗi head trả về $[B,T,d_v]$. Ta xếp $H$ head cạnh nhau thành $[B,T,H\,d_v]$, rồi nhân $W_O$ để về lại $D$.
+Dù là self-attention hay cross-attention, mỗi head vẫn trả về một kết quả riêng và ta phải gộp chúng lại. Với multi-head attention thường, Q và K có chiều $d_k$ mỗi head, V có chiều $d_v$. Sau attention, mỗi head trả về $[B,T,d_v]$. Ta xếp $H$ head cạnh nhau thành $[B,T,H\,d_v]$, rồi nhân $W_O$ để về lại $D$.
 
 Phép nhân $W_O$ khác với lấy trung bình các head. Nó học cách phối hợp đặc trưng từ nhiều head, rồi kết quả được cộng vào dòng residual. Quy ước $D=H\,d_k$ rất phổ biến nhưng chỉ là một lựa chọn.
 
-Thử một bộ số để kiểm tra mình đã nắm shape chưa. Cho $B=2$, $T=3$, $S=4$, $D=8$, $H=2$, $d_k=d_v=4$:
+Thử một bộ số để kiểm tra mình đã nắm shape chưa. Trục của bảng điểm vẫn theo thứ tự ở AT2: chuỗi, head, query, key. Cho $B=2$, $T=3$, $S=4$, $D=8$, $H=2$, $d_k=d_v=4$:
 
 - điểm self-attention: $[2,2,3,3]$;
 - điểm cross-attention: $[2,2,3,4]$;
@@ -109,11 +117,11 @@ Với GQA, số head K/V ít hơn số head query, nên phải nói rõ head que
 
 Ở đầu vào, bảng $E$ đổi token thành vector. Ở đầu ra, $U$ đổi vector thành điểm cho từng token. Hai việc ngược nhau, nên một ý tự nhiên là dùng chung một bảng: $U=E^\top$. Kỹ thuật này gọi là *weight tying*.
 
-Dùng chung thì gradient cũng dồn về cùng một chỗ, từ hai con đường. Đường thứ nhất qua phép tra bảng ở đầu vào, chỉ chạm tới các token có mặt trong câu. Đường thứ hai qua logit ở đầu ra, và vì softmax tính trên toàn từ vựng, nó có thể chạm tới cả những token *không hề xuất hiện*. Gradient của $E$ là tổng của hai phần.
+Dùng chung thì gradient cũng dồn về cùng một chỗ, từ hai con đường mà EM1 đã tính riêng bằng số. Đường thứ nhất qua phép tra bảng ở đầu vào, chỉ chạm tới các token có mặt trong câu. Đường thứ hai qua logit ở đầu ra, và vì softmax tính trên toàn từ vựng, nó có thể chạm tới cả những token *không hề xuất hiện*. Gradient của $E$ là tổng của hai phần.
 
 Cách này bớt được một bảng tham số lớn. Đổi lại, nó buộc hai vai trò phải dùng cùng một bộ vector, nên đây là một ràng buộc về kiến trúc chứ không đơn thuần là mẹo tiết kiệm bộ nhớ.
 
-Một câu đố nhỏ: khi chỉ tính loss trên câu trả lời, embedding của một token trong prompt có học được gì không? Có. Token ấy ảnh hưởng tới câu trả lời qua attention, và nó còn góp mặt ở lớp đầu ra. [SF1](lesson:sft-objective) phân biệt việc không chấm điểm một token với việc cắt gradient của nó.
+Một câu đố nhỏ: khi chỉ tính loss trên câu trả lời, embedding của một token trong prompt có học được gì không? Nó vẫn học. Token ấy ảnh hưởng tới câu trả lời qua attention, và nó còn góp mặt ở lớp đầu ra. [SF1](lesson:sft-objective) phân biệt việc không chấm điểm một token với việc cắt gradient của nó.
 
 Khi chuyển checkpoint, hãy kiểm tra embedding có dùng chung không, thứ tự từ vựng, các chiều và cách mã hóa vị trí. Hai ma trận cùng shape vẫn có thể mang ý nghĩa khác nhau.
 
@@ -153,7 +161,7 @@ Về phía attention, [AT2](lesson:at-heads) nối các trục tensor với GQA 
 
 ## TF1.8 | Đổi một cái mask, đổi cả bài toán
 
-Ta kết thúc bằng một thí nghiệm nhỏ. Đầu vào là `[BOS, a, b]`, và tại hàng của `a` mô hình phải đoán `b`. Với causal mask, hàng `a` nhìn được `BOS` và `a`. Bài toán hợp lệ.
+Muốn thấy riêng cái mask nặng ký tới đâu, hãy giữ nguyên mọi thứ khác và chỉ đổi nó. Đầu vào là `[BOS, a, b]`, và tại hàng của `a` mô hình phải đoán `b`. Với causal mask, hàng `a` nhìn được `BOS` và `a`. Bài toán hợp lệ.
 
 Bây giờ bỏ causal mask, cho nhìn hai chiều, giữ nguyên đáp án. Hàng `a` nhìn thấy luôn `b`. Loss có thể tụt xuống rất đẹp, chỉ vì mô hình đang chép đáp án. BERT tránh chuyện này bằng cách giấu token cần đoán khỏi đầu vào. Mô hình dịch thì cho decoder nhìn cả câu nguồn qua cross-attention, nhưng vẫn cấm nó nhìn trước câu đích.
 

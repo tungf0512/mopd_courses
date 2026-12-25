@@ -22,13 +22,17 @@ Bạn đọc xong một bài, gật gù thấy hiểu. Hôm sau có người h�
 - Tách ba điều hay bị gộp làm một: hiểu khái niệm, làm được phép tính, và biết khi nào nên dùng.
 - Giải thích, dựng lại và phản biện một khẳng định bằng giả định và phản ví dụ, để không nhầm một ví dụ chạy đúng với một chứng minh.
 - Giữ một nhật ký học ghi rõ nguồn, mức trợ giúp, và một bài vận dụng chưa xem đáp án.
-.pre Không cần học gì trước. Hãy quay lại đây mỗi khi bạn chuyển sang một chủ đề mới.
-.next F1–F8, GRPO, OPD, MOPD và MR1–MR15 đều có một Learning Studio riêng để bạn thực hành ngay.
+.pre Không cần học gì trước. Các ví dụ mượn từ những bài phía sau: KL ở Chương 4, PPO ở R4, GRPO ở Chương 2. Lần đầu đọc, bạn chỉ cần theo cách làm; hãy quay lại đây mỗi khi chuyển sang một chủ đề mới.
+.next LS, bài kế tiếp, mở các nghiên cứu đứng sau những thói quen này. F1–F8, GRPO, OPD, MOPD và MR1–MR15 đều có một Learning Studio riêng để bạn thực hành ngay.
 [[/]]
 
-Bài này không có thuật toán mới. Nó nói về cách bạn đối xử với mọi thuật toán khác trong khóa học. Ta sẽ mượn ba ví dụ quen, KL, PPO và GRPO, để tập từng thói quen một.
+Bài này không dạy thuật toán nào. Nó nói về cách bạn học mọi thuật toán khác trong khóa. Để có cái mà tập, ta mượn trước ba ví dụ của các chương sau: KL, thước đo độ lệch giữa hai bảng xác suất, cùng PPO và GRPO, hai cách cập nhật policy trong học tăng cường.
+
+Nếu bạn chưa gặp ba cái tên ấy, lần đọc này hãy theo dõi **cách làm**: lúc nào gấp sách lại, lúc nào viết giả định ra, lúc nào đổi con số. Phép tính nào chưa theo kịp thì đánh dấu lại. Học tới các chương ấy rồi quay về đây, bạn sẽ tự làm trọn được từng ví dụ.
 
 ## HS.1 | Ba cái tên hay, và mỗi cái đáng tin tới đâu
+
+Tên bài có ba việc: giảng lại, dựng lại, vận dụng. Mỗi việc gắn với một cái tên bạn hay gặp trên mạng, và ba cái tên ấy có bằng chứng đứng sau nhiều ít rất khác nhau.
 
 **Kỹ thuật Feynman** là tên người ta hay gọi cho một việc rất giản dị: giải thích một ý khó bằng lời đơn giản, để ý xem mình vướng ở đâu, quay lại nguồn, rồi giải thích lại. Quy trình "4 bước" mang tên này chưa có thử nghiệm ngẫu nhiên nào của riêng nó. Bằng chứng nằm ở những thành phần gần gũi với nó hơn: **tự giải thích, học bằng cách dạy lại, và tự nhớ lại** không nhìn sách.
 
@@ -58,15 +62,17 @@ Nếu chỉ kịp mang một thứ ra khỏi bài này, hãy mang năm bước d
 
 ## HS.3 | Tập thử: từ GRPO tới OPD tới phần thưởng tập thể
 
-Ta áp dụng ngay cho ba phương pháp trong khóa. Bước đầu, nói bằng lời thường:
+Ta thử năm bước ấy trên ba phương pháp mà bản đồ LT đã nhắc tên: GRPO, OPD và RLCR. Bước đầu, nói bằng lời thường:
 
 "GRPO học bằng cách so các câu trả lời của cùng một câu hỏi với nhau. OPD nhờ một teacher chấm từng token mà student vừa viết ra. RLCR lấy kết quả của cả nhóm agent để tăng hoặc giảm xác suất hành vi của từng thành viên."
 
-Ba câu này đủ để bắt đầu một cuộc nói chuyện, nhưng chưa đủ để viết code. Bước dựng lại đòi ta xuống tới công thức. Giả sử hàm phần thưởng $R(y)$ cố định, và policy đủ đều đặn để được phép đổi chỗ đạo hàm với kỳ vọng. Khi đó
+Ba câu này đủ để bắt đầu một cuộc nói chuyện, nhưng chưa đủ để viết code. Bước dựng lại đòi ta xuống tới công thức. Gọi $\pi_\theta(y)$ là xác suất để mô hình với tham số $\theta$ viết ra câu trả lời $y$, và $R(y)$ là phần thưởng của câu ấy. Ta muốn biết nên đổi $\theta$ theo hướng nào để phần thưởng trung bình tăng. Giả sử hàm phần thưởng $R(y)$ cố định, và policy đủ đều đặn để được phép đổi chỗ đạo hàm với kỳ vọng. Khi đó
 
 $$\nabla_\theta\,\mathbb{E}[R(y)]=\mathbb{E}\big[R(y)\,\nabla_\theta\log\pi_\theta(y)\big]$$
 
-với kỳ vọng lấy theo chính policy hiện tại. Trừ thêm một baseline thì sao? Phần thêm vào triệt tiêu với điều kiện baseline không phụ thuộc vào hành động vừa lấy mẫu, **khi đã biết đúng những thông tin mà agent có lúc quyết định**. Nói rằng baseline "do một agent khác tính ra" thì chưa đủ để có điều kiện này. Baseline có làm giảm phương sai hay không lại tùy vào việc chọn nó thế nào.
+với kỳ vọng lấy theo chính policy hiện tại. Đọc bằng lời: câu nào được thưởng cao thì tăng log-xác suất của nó lên, thưởng càng cao tăng càng mạnh. R3 dựng công thức này từng bước.
+
+Người ta thường trừ khỏi $R(y)$ một con số gọi là baseline, chẳng hạn điểm trung bình, để ước lượng bớt dao động. Phép trừ ấy không làm lệch gradient, với một điều kiện: baseline không phụ thuộc vào hành động vừa lấy mẫu, **khi đã biết đúng những thông tin mà agent có lúc quyết định**. Nói rằng baseline "do một agent khác tính ra" thì chưa đủ để có điều kiện này. Còn chuyện baseline có thật sự làm giảm phương sai hay không lại tùy cách chọn nó.
 
 Trong thực tế, dữ liệu có thể đến từ một policy cũ, và người ta còn thêm phép cắt hoặc thống kê theo nhóm. Lúc ấy đẳng thức trên không còn mô tả đúng thứ bạn đang tính, và bạn phải đọc kỹ mục tiêu thay thế được dùng. R3, R4 và RF2 đi vào phần này.
 
@@ -87,7 +93,7 @@ Cách học nào cũng có mặt trái, và mặt trái thường lộ ra đúng
 
 ## HS.5 | Dùng Learning Studio thế nào, và ghi chú của bạn nằm ở đâu
 
-Trong mỗi bài, **Learning Studio** nằm ngay trước quiz với ba ô, mỗi ô một câu hỏi riêng. Hãy tự viết trước, sau đó mới mở checklist và nguồn để sửa. Viết dài hay ngắn không quan trọng, đúng mới quan trọng.
+Trong mỗi bài, **Learning Studio** nằm ngay trước quiz với ba ô, mỗi ô một câu hỏi riêng. Hãy tự viết trước, sau đó mới mở checklist và nguồn để sửa. Không cần viết dài, chỉ cần đúng.
 
 Có một chuyện kỹ thuật nên biết kẻo mất công. Ghi chú trong Studio và nhật ký ôn tập được lưu trong **localStorage của trình duyệt bạn đang dùng**. Đổi máy, đổi địa chỉ trang hoặc xóa dữ liệu trình duyệt thì có thể bạn không còn thấy chúng. Tiến độ và quiz có thể đồng bộ khi có máy chủ và tài khoản, nhưng ghi chú thì không đi theo. Muốn giữ lâu, hãy bấm nút xuất JSON để có một bản sao.
 
@@ -101,13 +107,19 @@ Danh sách dưới đây gồm cả hướng dẫn thực hành lẫn nghiên c�
 
 ## HS.7 | Một vòng học trọn vẹn, chỉ với hai con số
 
-Lời khuyên chung chung thì dễ quên, nên ta làm thử một vòng. Có hai hành động. Student chọn chúng với xác suất $S=[0{,}9;\,0{,}1]$, teacher với $T=[0{,}5;\,0{,}5]$.
+Năm bước ở HS.2 mới là một danh sách, mà lời khuyên chung chung thì dễ quên. Từ đây tới cuối bài ta làm thật: mục này đi trọn một vòng trên một ví dụ nhỏ, HS.11 đào sâu việc giảng lại, HS.12 và HS.13 việc dựng lại, HS.14 việc vận dụng.
+
+Ví dụ là KL, con số đo một bảng xác suất lệch khỏi bảng kia bao nhiêu. Có hai hành động. Student chọn chúng với xác suất $S=[0{,}9;\,0{,}1]$, teacher với $T=[0{,}5;\,0{,}5]$. KL có hai chiều, tùy bảng nào đứng trước; chiều student đứng trước gọi là reverse KL.
 
 Khoan mở công thức. Hãy trả lời bằng lời: khi tính reverse KL, **mô hình nào đang lấy kỳ vọng**, tức là xác suất của ai được dùng làm trọng số? Nếu bạn ngập ngừng, chỗ thiếu là ý nghĩa của phân phối trong tổng. Thuộc lòng hai cái tên forward và reverse cũng không giúp được. Đây là một mẩu kiến thức đủ nhỏ để sửa xong trong một buổi.
 
 Giờ tự dựng lại. Reverse KL lấy trọng số từ student:
 
 $$\mathrm{KL}(S\,\|\,T)=0{,}9\log\frac{0{,}9}{0{,}5}+0{,}1\log\frac{0{,}1}{0{,}5}=0{,}368064\text{ nat}$$
+
+:::slow Con số ấy ghép lại từ đâu?
+Tách phép tính làm hai bước. Bước một, tính log của tỉ số cho từng hành động: $\log(0{,}9/0{,}5)\approx0{,}588$ và $\log(0{,}1/0{,}5)\approx-1{,}609$. Bước hai, lấy trung bình hai số ấy, trong đó hành động nào student hay chọn thì được tính nặng hơn: $0{,}9\times0{,}588\approx0{,}529$ và $0{,}1\times(-1{,}609)\approx-0{,}161$. Cộng lại được $0{,}368$. "Lấy kỳ vọng theo student" nghĩa là vậy: student là bên cho trọng số ở bước hai.
+:::
 
 Đổi chiều, trọng số đến từ teacher, và tỉ số bên trong log cũng lật lại:
 
@@ -121,19 +133,23 @@ Khi chuyển từ hai hành động sang cả một câu do student viết ra, b
 
 Vài ngày sau, làm lại từ đầu với số mới, $S=[0{,}7;\,0{,}3]$. Ghi bước nào quên, bước nào nhầm, rồi sửa theo nguồn. Thứ bạn cần có trong tay là một lời giải tự làm, giả định đúng, phép tính kiểm tra được. Nếu bí, hãy quay lại đúng khái niệm bị nhầm, đừng đọc lại cả chương từ đầu.
 
+:::far Câu hỏi "ai cho trọng số" còn theo bạn dài
+Ở F1 nó mang tên importance sampling: mẫu rút từ phân phối này mà muốn tính trung bình theo phân phối kia thì phải nhân thêm một tỉ số. Ở [Chương 4](lesson:kl) nó tách forward KL khỏi reverse KL. Tới OPD nó thành câu "ai viết đoạn đầu câu": cùng một câu hai token, đổi người viết tiền tố từ teacher sang student là tổng KL ra một con số khác, như mục 4.18 tính.
+:::
+
 ## HS.8 | Nhờ AI làm trợ giảng mà không giao luôn việc học cho nó
 
 Có một trợ lý trả lời được gần như mọi câu hỏi thì rất tiện, và cũng rất dễ trôi: bạn đọc lời giải, thấy hợp lý, rồi sang bài khác. Một vòng học có ích hơn đi thế này. Tự thử một câu hỏi cụ thể. Bí thì chỉ xin gợi ý cho bước đang bí, rồi tự viết tiếp. Xong thì đối chiếu với nguồn hoặc một phép kiểm tra độc lập. Cuối cùng đóng trợ lý lại, tự giải thích và làm một biến thể.
 
 Hãy ghi câu nào tự giải, câu nào có gợi ý, câu nào đã xem hết đáp án. Ghi như vậy để biết bước nào cần luyện thêm, không phải để thi xem ai ít dùng công cụ hơn.
 
-Bạn có thể tập phản biện bằng một câu cố ý sai: "Phép cắt của PPO bảo đảm mọi ratio sau cập nhật đều nằm trong $[0{,}8;\,1{,}2]$". Hãy đưa ra một phản ví dụ, chẳng hạn một ratio thật vẫn bằng $1{,}3$, rồi nói phép cắt tác động lên hàm mục tiêu và gradient ở trường hợp nào. Đọc xong R4, đóng tài liệu và thử trường hợp $A$ âm, ratio $0{,}7$. Nếu bạn chỉ lặp lại được câu "cắt không phải là ràng buộc cứng" mà không tính nổi $\min$ và gradient, hãy quay lại làm phép tính.
+Bạn có thể tập phản biện bằng một câu cố ý sai về PPO. Trong PPO, ratio là xác suất mới của một hành động chia cho xác suất cũ, và hàm mục tiêu kẹp ratio ấy vào một khoảng quanh 1 trước khi dùng. Câu sai là: "Phép cắt của PPO bảo đảm mọi ratio sau cập nhật đều nằm trong $[0{,}8;\,1{,}2]$". Hãy đưa ra một phản ví dụ, chẳng hạn một ratio thật vẫn bằng $1{,}3$, rồi nói phép cắt tác động lên hàm mục tiêu và gradient ở trường hợp nào. Đọc xong R4, đóng tài liệu và thử trường hợp ratio $0{,}7$ với $A$ âm, trong đó $A$ là advantage: hành động ấy tốt hơn hay kém hơn mức trung bình. Nếu bạn chỉ lặp lại được câu "cắt không phải là ràng buộc cứng" mà không tính nổi $\min$ và gradient, hãy quay lại làm phép tính.
 
 Với code do AI viết, hãy yêu cầu nó giải thích shape, phụ thuộc và giả định ở từng dòng, rồi tự tìm một đầu vào làm code sai. AI nói "đã kiểm tra" không giống với việc có kết quả chạy trước mắt; chưa chạy thì cứ ghi là chưa chạy. Cẩn thận cả khi lời giải và bộ kiểm tra mắc cùng một lỗi: chúng sẽ khớp nhau, và vẫn sai.
 
 ## HS.9 | Đổi một giả định rồi xem cái gì đổ
 
-Muốn biết mình hiểu một định lý tới đâu, hãy thử rút bớt một viên gạch của nó. Trước hết tự giải một ví dụ không nhìn nguồn. Sau đó đổi đúng một giả định: tập các sự kiện có xác suất dương, mask, policy đã sinh dữ liệu, cách hỏi teacher, hoặc mẫu số của phép trung bình. Viết rõ khẳng định nào mất điều kiện, và đưa một phản ví dụ. Rồi đối chiếu với nguồn hoặc với một phép suy độc lập, đừng chấm mình đúng chỉ vì lời giải nghe xuôi tai.
+Ở HS.7 ta đã phá một giả định, khi cho teacher xác suất 0 ở hành động thứ hai, và KL lập tức thành vô hạn. Mục này biến việc ấy thành thói quen: muốn biết mình hiểu một định lý tới đâu, hãy thử rút bớt một viên gạch của nó. Trước hết tự giải một ví dụ không nhìn nguồn. Sau đó đổi đúng một giả định: tập các sự kiện có xác suất dương, mask, policy đã sinh dữ liệu, cách hỏi teacher, hoặc mẫu số của phép trung bình. Viết rõ khẳng định nào mất điều kiện, và đưa một phản ví dụ. Rồi đối chiếu với nguồn hoặc với một phép suy độc lập, đừng chấm mình đúng chỉ vì lời giải nghe xuôi tai.
 
 [Chương 11](lesson:summary) cho bạn một ví dụ để tập, với chứng nhận về khoảng cách giữa phần thưởng và KL. [SY1](lesson:sy-retention-evidence) và [SY2](lesson:sy-selection-validity) tập cho bạn phân biệt bốn thứ dễ trộn vào nhau: một ví dụ toán nhỏ, điều nguồn nói, một phép đo thăm dò, và một phép đo để xác nhận.
 
@@ -177,9 +193,13 @@ Cuốn sổ này cũng cho thấy một sự bất đối xứng. Một phản v
 
 Quay lại câu cố ý sai ở HS.8 và làm cho tới nơi tới chốn: "Vì $\epsilon=0{,}2$ nên sau cập nhật, ratio của policy luôn nằm trong $[0{,}8;\,1{,}2]$."
 
+Nhắc lại ký hiệu: $r$ là ratio, $A$ là advantage. Với mỗi token, PPO muốn làm lớn đại lượng $\min\big(rA,\ \operatorname{clip}(r)\,A\big)$, trong đó $\operatorname{clip}$ kẹp $r$ vào khoảng $[1-\epsilon;\,1+\epsilon]$, ở đây là $[0{,}8;\,1{,}2]$. Ta xét hai trường hợp.
+
 **Trường hợp $A=+1$, $r=1{,}3$.** Hàm mục tiêu lấy $\min(1{,}3;\,1{,}2)=1{,}2$. Nhánh được chọn là hằng số, nên phần đóng góp này phẳng: với $A$ và xác suất cũ cố định, token này thôi không đẩy $r$ lên nữa. Nhưng không có gì kéo $r$ từ $1{,}3$ về $1{,}2$ cả. Các token khác, bộ tham số dùng chung và trạng thái của optimizer vẫn có thể làm ratio này đổi tiếp.
 
-**Trường hợp $A=-1$, $r=0{,}7$.** Lúc này $\min(-0{,}7;\,-0{,}8)=-0{,}8$. Nhánh cắt lại được chọn, dù $r$ đang nằm *dưới* khoảng cho phép chứ không phải trên. Nếu chỉ nhớ "ratio lớn quá thì bị cắt", bạn sẽ đọc sai trường hợp này.
+**Trường hợp $A=-1$, $r=0{,}7$.** Phép kẹp đưa $r$ từ $0{,}7$ lên $0{,}8$, nên hai nhánh là $-0{,}7$ và $-0{,}8$, và $\min(-0{,}7;\,-0{,}8)=-0{,}8$. Nhánh cắt lại được chọn, lần này vì $r$ nằm *dưới* khoảng cho phép. Nếu chỉ nhớ "ratio lớn quá thì bị cắt", bạn sẽ đọc sai trường hợp này.
+
+Còn một trường hợp bạn đã gặp: $A$ âm với $r=1{,}3$ là câu RL trong sáu câu chẩn đoán ở LT.8. Ở đó nhánh không cắt được chọn, nên gradient vẫn còn và kéo ratio xuống.
 
 Thứ nên giữ lại sau bài tập là một bảng các trường hợp theo dấu của $A$, các giả định của hàm mục tiêu, và một câu giải thích vì sao phép cắt không phải là ràng buộc cứng lên policy. Bạn vừa xem đáp án rồi, nên từ giờ những con số này chỉ còn để **luyện tập**. Lần tới muốn thử sức thật, hãy chọn số khác hoặc nhờ ai đó ra đề. [R4](lesson:rl-ppo) và [RF2](lesson:rf-collective-credit) nối tiếp sang cách ước lượng và cách chia công.
 
@@ -195,7 +215,7 @@ Bạn cũng cần một baseline gần nhất, cùng một đơn vị ngân sác
 
 ## HS.15 | Có AI giúp thì ghi rõ là giúp tới đâu
 
-"Mình làm được bài này" có thể mang ba nghĩa: tự làm không công cụ, làm được khi có gợi ý hoặc tài liệu, và hoàn thành cùng AI. Cả ba đều có ích, tùy mục tiêu. Nếu bạn muốn tự chẩn đoán được lỗi, phần AI viết hộ chưa cho biết gì về khả năng ấy. Nếu bạn muốn nghiên cứu giỏi khi có công cụ, hãy chấm cả cách bạn kiểm giả định, nguồn, code và quyết định nhận hay bỏ kết quả của AI.
+HS.8 nói về cách dùng AI trong lúc học. Mục này nói về lúc ghi lại kết quả. Câu "mình làm được bài này" có thể mang ba nghĩa: tự làm không công cụ, làm được khi có gợi ý hoặc tài liệu, và hoàn thành cùng AI. Cả ba đều có ích, tùy mục tiêu. Nếu bạn muốn tự chẩn đoán được lỗi, phần AI viết hộ chưa cho biết gì về khả năng ấy. Nếu bạn muốn nghiên cứu giỏi khi có công cụ, hãy chấm cả cách bạn kiểm giả định, nguồn, code và quyết định nhận hay bỏ kết quả của AI.
 
 Bastani và cộng sự đã nghiên cứu việc học toán trung học với GPT-4. Họ tách kết quả lúc luyện tập có trợ giúp khỏi kết quả sau đó khi không còn trợ giúp, và thấy cách thiết kế trợ giảng có ảnh hưởng trong thiết lập ấy. Bài học cho ta là hai kết quả đó cần được đo riêng. Nghiên cứu này không cho phép kết luận rằng mọi trợ giảng AI, hay mọi người học RL, đều giống như vậy. Quy trình "tự thử, xin gợi ý nhỏ, giải tiếp, kiểm nguồn, thử biến thể không trợ giúp" mà ta dùng ở đây cũng mới là một đề xuất, chưa được thử nghiệm riêng.
 
@@ -209,7 +229,7 @@ Gọi được tên lỗi thì cách sửa hiện ra. Quên ký hiệu thì lậ
 
 Một nhật ký học tối thiểu gồm: mã bài, câu trả lời trước khi xem phản hồi, mức tự tin, loại trợ giúp, lỗi và nguồn dùng để sửa, câu trả lời đã sửa, kết quả khi thử lại sau vài ngày. Nhớ để dành một biến thể chưa mở đáp án.
 
-EEF khuyến nghị việc lập kế hoạch, theo dõi và đánh giá gắn liền với bài học của từng môn, trong bối cảnh trường phổ thông. Dạng nhật ký ở trên là bản khóa học phỏng theo cho người học AI, không phải một lịch tối ưu đã được xác nhận. Bạn cũng không cần làm hết mọi vòng trong một buổi: đọc một mục, áp dụng ngay vào một ví dụ, thế là đủ cho hôm nay.
+EEF (Education Endowment Foundation, một tổ chức ở Anh tổng hợp bằng chứng về giáo dục) khuyến nghị việc lập kế hoạch, theo dõi và đánh giá gắn liền với bài học của từng môn, trong bối cảnh trường phổ thông. Dạng nhật ký ở trên là bản khóa học phỏng theo cho người học AI, không phải một lịch tối ưu đã được xác nhận. Bạn cũng không cần làm hết mọi vòng trong một buổi: đọc một mục, áp dụng ngay vào một ví dụ, thế là đủ cho hôm nay.
 
 [[46 reflist]]
 % khối giữ nguyên, không sửa

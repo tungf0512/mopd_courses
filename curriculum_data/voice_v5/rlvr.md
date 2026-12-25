@@ -16,7 +16,7 @@ Sau khi học bằng RL, mô hình giải đúng ngay lần đầu nhiều hơn 
 [[/]]
 
 [[1 meaning]]
-.why Đây là một trong những câu hỏi lớn nhất của lĩnh vực: **RL dạy mô hình suy luận điều mới, hay chỉ giúp nó bốc trúng những gì đã biết?** Câu trả lời ảnh hưởng tới việc khi nào nên dùng RL, khi nào cần teacher, và vì sao MOPD có thể bổ sung cho RLVR. Muốn bàn cho nghiêm túc, trước hết ta phải đo cho đúng.
+.why Đây là một trong những câu hỏi lớn nhất của lĩnh vực: **RL dạy mô hình suy luận điều mới, hay chỉ giúp nó bốc trúng những gì đã biết?** Câu trả lời ảnh hưởng tới việc khi nào nên dùng RL, khi nào cần teacher, và vì sao MOPD có thể bổ sung cho RLVR. Muốn bàn thì trước hết phải đo cho đúng.
 .learn
 - Tự tính pass@k bằng ước lượng không thiên lệch, và hiểu vì sao cách "cắm thẳng tỉ lệ" cho số thấp hơn thật.
 - Dựng lại hiện tượng hai đường pass@k cắt nhau giữa mô hình gốc và mô hình sau RL.
@@ -26,19 +26,19 @@ Sau khi học bằng RL, mô hình giải đúng ngay lần đầu nhiều hơn 
 .next A1–A2 về độ khó và curriculum, Chương 3 và 6 về OPD và MOPD, U5 về phần thưởng giả, U6 về ScaleRL.
 [[/]]
 
-AlphaGo tự đánh với chính mình và tìm ra những nước cờ chưa ai nghĩ tới. Nhiều người tin RLVR cũng sẽ cho mô hình ngôn ngữ một khoảnh khắc như thế: tự luyện, tự chấm, rồi khám phá những lối suy luận mà mô hình gốc không có. Năm 2025, nhóm LeapLab ở Đại học Thanh Hoa đem niềm tin ấy ra đo trong bài [Limit-of-RLVR (arXiv 2504.13837)](https://arxiv.org/abs/2504.13837). Bài được chọn là Best Paper Runner-Up tại NeurIPS 2025, và là bài báo trung tâm của chương này.
+AlphaGo tự đánh với chính mình và tìm ra những nước cờ chưa ai nghĩ tới. Nhiều người tin RLVR cũng sẽ cho mô hình ngôn ngữ một khoảnh khắc như thế: tự luyện, tự chấm, rồi khám phá những lối suy luận mà mô hình gốc không có. Năm 2025, nhóm LeapLab ở Đại học Thanh Hoa đem niềm tin ấy ra đo trong bài [Limit-of-RLVR (arXiv 2504.13837)](https://arxiv.org/abs/2504.13837). Bài được chọn là Best Paper Runner-Up tại NeurIPS 2025.
 
 :::note Hai cách hiểu cùng một thành công
-RLVR là học tăng cường với phần thưởng kiểm chứng được. Nó đã nâng khả năng suy luận của các mô hình như o1, DeepSeek-R1, Kimi-1.5 lên rất nhiều. Nhưng "điểm cao hơn" có thể đến từ hai nguồn: mô hình **làm được những bài trước đây không thể**, hoặc nó **làm trúng thường xuyên hơn** những bài vốn thỉnh thoảng đã giải được. Cả bài này xoay quanh việc phân biệt hai nguồn ấy.
+RLVR đã nâng khả năng suy luận của các mô hình như o1, DeepSeek-R1, Kimi-1.5 lên rất nhiều. Nhưng "điểm cao hơn" có thể đến từ hai nguồn: mô hình **làm được những bài trước đây không thể**, hoặc nó **làm trúng thường xuyên hơn** những bài vốn thỉnh thoảng đã giải được.
 :::
 
 ## C1.1 | Cho thử thật nhiều lần để dò giới hạn
 
-Làm sao biết một học sinh "có thể" giải một bài hay không? Chấm một lần thì chưa đủ, vì bạn ấy có thể hôm nay lỡ tay. Cho làm đi làm lại vài trăm lần, nếu có lần ra được thì bài ấy nằm trong tầm với.
+Làm sao biết một học sinh "có thể" giải một bài hay không? Chấm một lần chưa đủ, vì hôm nay bạn ấy có thể lỡ tay. Cho làm đi làm lại vài trăm lần, nếu có lần ra được thì bài ấy nằm trong tầm với.
 
 Bài báo dùng đúng ý này. pass@k là xác suất có ít nhất một lời giải đúng trong $k$ lần thử. Với $k=1$, nó đo thứ bạn gặp khi dùng mô hình hằng ngày. Với $k$ **rất lớn**, nó dò xem bài nào còn nằm trong phạm vi suy luận tiềm năng của mô hình, theo cách gọi ở [trang dự án](https://limit-of-rlvr.github.io/).
 
-Trong thực tế ta không sinh lại từ đầu cho từng giá trị $k$. Ta sinh $n$ câu một lần, đếm được $c$ câu đúng, rồi hỏi: nếu chỉ bốc ngẫu nhiên $k$ câu trong đó, khả năng trúng ít nhất một câu đúng là bao nhiêu?
+Ta không sinh lại từ đầu cho từng giá trị $k$. Như ở [VR6](lesson:vr-evaluation), ta sinh $n$ câu một lần, đếm được $c$ câu đúng, rồi hỏi: nếu chỉ bốc ngẫu nhiên $k$ câu trong đó, khả năng trúng ít nhất một câu đúng là bao nhiêu?
 
 [[6 mathdeep]]
 .name pass@k không thiên lệch
@@ -49,7 +49,7 @@ Trong thực tế ta không sinh lại từ đầu cho từng giá trị $k$. Ta
 - \binom{n-c}{k}/\binom{n}{k} :: Xác suất bốc $k$ câu, không trả lại, mà câu nào cũng rơi vào $n-c$ câu sai.
 .whole Lấy $1$ trừ đi khả năng trượt cả $k$ lần, phần còn lại là khả năng trúng ít nhất một lần.
 .intuition Hộp có $n$ viên bi, $c$ viên màu xanh. Bạn nhắm mắt bốc $k$ viên. Đếm số cách bốc mà không có viên xanh nào, chia cho tổng số cách bốc, ta được xác suất trượt. Ví dụ $n=8$, $c=3$, $k=4$: số cách trượt là $\binom54=5$ trên tổng $\binom84=70$, nên pass@4 là $1-5/70\approx0{,}9286$.
-.origin Công thức xuất hiện trong bài báo Codex, cùng bộ đề HumanEval (Chen và cộng sự, 2021). Cách nghĩ tới đầu tiên, $1-(1-c/n)^k$, bị **thiên lệch** khi $n$ hữu hạn; công thức đếm tổ hợp thì không. Khi cài đặt, người ta thường tính dần từng thừa số để khỏi đụng tới những tổ hợp khổng lồ.
+.origin Công thức xuất hiện trong bài báo Codex, cùng bộ đề HumanEval (Chen và cộng sự, 2021). Cách nghĩ tới đầu tiên, $1-(1-c/n)^k$, bị **thiên lệch** khi $n$ hữu hạn; công thức đếm tổ hợp thì không. Khi cài đặt, người ta tính dần từng thừa số để khỏi gặp số khổng lồ.
 [[/]]
 
 [[7 anim]]
@@ -72,10 +72,10 @@ Nhóm tác giả đo trên nhiều họ mô hình, nhiều thuật toán RL, v�
 - Khi phân tích độ phủ và perplexity, những lối suy luận của mô hình sau RL **đã có sẵn** trong phân phối của mô hình gốc.
 - Sáu thuật toán RLVR phổ biến cho kết quả gần giống nhau, và đều còn cách xa mức trần nếu lấy mô hình gốc làm trần.
 
-Một hình ảnh giúp dễ nhớ: mô hình gốc là một người biết nhiều cách giải nhưng hay lạc đề. RL dạy người ấy đi thẳng vào vài cách hay trúng. Trúng nhanh hơn thật, còn mấy lối đi hiếm hoi thì dần bị quên.
+Mô hình gốc giống một người biết nhiều cách giải nhưng hay lạc đề. RL dạy người ấy đi thẳng vào vài cách hay trúng. Trúng nhanh hơn thật, còn mấy lối hiếm thì dần bị quên. [Mục 2.7](lesson:grpo) đã có dấu hiệu cùng chiều: sau RL, Maj@K tăng mà Pass@K không cải thiện rõ.
 
 :::key Hai đại lượng đừng gộp làm một
-**Hiệu quả lấy mẫu** là khả năng trúng sớm, đo bằng pass@1, thứ người dùng cảm nhận hằng ngày. **Ranh giới năng lực** là những bài mô hình có thể giải nếu được thử nhiều, đo bằng pass@k với $k$ lớn. Theo các phép đo và cấu hình trong bài báo, RLVR nâng đại lượng thứ nhất mà không nâng đại lượng thứ hai. Kết luận này có đúng rộng hơn không thì vẫn đang được tranh luận, bạn sẽ gặp lại ở MR9.
+**Hiệu quả lấy mẫu** là khả năng trúng sớm, đo bằng pass@1. **Ranh giới năng lực** là những bài mô hình có thể giải nếu được thử nhiều, đo bằng pass@k với $k$ lớn. Theo các phép đo và cấu hình trong bài báo, RLVR nâng đại lượng thứ nhất mà không nâng đại lượng thứ hai. Nó có đúng rộng hơn không thì vẫn đang được tranh luận, bạn sẽ gặp lại ở MR9.
 :::
 
 [[13 viz]]
@@ -87,20 +87,24 @@ Nếu RLVR chủ yếu chia lại xác suất giữa những lối đi có sẵn
 
 Bằng chứng nằm ở phần bên phải của Figure 6. Mô hình DeepSeek-R1-Distill-Qwen-7B có độ phủ cao hơn mô hình gốc ở **mọi** $k$ được trình bày, kể cả $k$ lớn. Hai đường không cắt nhau như trong trường hợp RLVR.
 
-Khi đọc hình này, hãy nhìn kỹ tên mô hình, cách đo và hai trục. Số lần thử vẫn hữu hạn, và verifier chỉ nhận ra những lời giải đúng theo quy tắc của nó. Vì vậy ta biết mô hình gốc **hiếm khi** sinh ra các lời giải kia trong ngân sách ấy, chưa biết chắc rằng nó không thể.
+Khi đọc hình này, nhớ rằng số lần thử hữu hạn, và verifier chỉ nhận ra những lời giải đúng theo quy tắc của nó. Vì vậy ta biết mô hình gốc **hiếm khi** sinh ra các lời giải kia trong ngân sách ấy, chưa biết chắc rằng nó không thể.
+
+:::far Số 0 nhân với gì cũng bằng 0
+[HF3](lesson:hf-objective) giải ra policy tối ưu khi thưởng có phí KL: xác suất của bản gốc nhân với một hệ số lớn dần theo reward. Câu nào bản gốc cho xác suất 0 thì vẫn là 0. Bỏ KL đi, RL cũng chỉ thưởng được câu mô hình đã tự viết. Còn học từ lời giải của teacher thì loss lấy trung bình theo teacher, như forward KL ở [chương 4](lesson:kl), nên chỗ mô hình gốc gần như bỏ trống vẫn bị kéo lên.
+:::
 
 :::key Vì sao khóa học này dành nhiều chỗ cho distillation
-Kết quả trên là một lý do tốt để thử distillation khi cần đưa vào thứ mô hình chưa có. Hiệu quả ra sao còn tùy teacher, dữ liệu và cách đo. MOPD đi thêm một bước: dùng nhiều teacher, với mục tiêu giữ và kết hợp những năng lực phù hợp của từng người thầy.
+Kết quả trên là một lý do tốt để thử distillation khi cần đưa vào thứ mô hình chưa có. Hiệu quả ra sao còn tùy teacher, dữ liệu và cách đo. MOPD đi thêm một bước: dùng nhiều teacher để gom năng lực riêng của từng người thầy.
 :::
 
 ## C1.4 | Đọc kết quả này sao cho công bằng
 
-Có người đọc xong liền kết luận "RLVR vô dụng". Hãy thử đứng ở vị trí người làm sản phẩm: mỗi câu hỏi chỉ đủ tiền sinh một câu trả lời. Khi đó một pass@1 cao hơn là món quà lớn, còn pass@256 chẳng ai dùng tới. Hai đại lượng phục vụ hai mục đích.
+Có người đọc xong liền kết luận "RLVR vô dụng". Hãy thử đứng ở vị trí người làm sản phẩm: mỗi câu hỏi chỉ đủ tiền sinh một câu trả lời. Khi đó một pass@1 cao hơn là món quà lớn, còn pass@256 chẳng ai dùng tới.
 
-Bài báo cũng gợi ý vài hướng để đi xa hơn: tiếp tục mở rộng quy mô, tương tác nhiều lượt, và distillation. Với mỗi hướng, hãy hỏi nó đã được thử trên nhiệm vụ nào và tốn bao nhiêu.
+Bài báo cũng gợi ý vài hướng để đi xa hơn: tiếp tục mở rộng quy mô, tương tác nhiều lượt, và distillation. Với mỗi hướng, hãy hỏi nó đã được thử ở đâu và tốn bao nhiêu.
 
 :::warn Kết luận này đang được tranh cãi, bạn nên tự đo
-Một số công trình sau cho rằng pass@k ở $k$ lớn giảm một phần vì **huấn luyện quá lâu và mất đa dạng**, chứ chưa hẳn vì RL không thể dạy điều mới (ví dụ [phân tích về overtraining](https://arxiv.org/abs/2606.15455)). Những phương pháp như [Self-play with Variational problem Synthesis](https://arxiv.org/abs/2508.14029) thì tìm cách đẩy ranh giới ra xa hơn. Vì vậy ở tuần 61–64 của lộ trình, bạn sẽ tự đo pass@1, 8, 32 và 64 trên mô hình gốc và mô hình sau RL, rồi mới kết luận bằng số liệu của chính mình.
+Một số công trình sau cho rằng pass@k ở $k$ lớn giảm một phần vì **huấn luyện quá lâu và mất đa dạng**, chứ chưa hẳn vì RL không thể dạy điều mới (ví dụ [phân tích về overtraining](https://arxiv.org/abs/2606.15455)). Những phương pháp như [Self-play with Variational problem Synthesis](https://arxiv.org/abs/2508.14029) thì tìm cách đẩy ranh giới ra xa hơn. Vì vậy ở tuần 61–64 của lộ trình, bạn sẽ tự đo pass@1, 8, 32 và 64 trên mô hình gốc và mô hình sau RL, rồi mới kết luận.
 :::
 
 [[21 code]]
@@ -116,15 +120,19 @@ Một số công trình sau cho rằng pass@k ở $k$ lớn giảm một phần 
 
 Sinh 16 câu, đúng 2 câu, vậy xác suất đúng khoảng $2/16$. Muốn có pass@8, sao không tính luôn $1-(1-2/16)^8$? Cách này trông hợp lý tới mức nhiều đoạn mã vẫn làm vậy. Nó cho số thấp hơn sự thật, và thấp một cách có hệ thống.
 
+:::slow Tỉ lệ trung bình thì đúng, sao kết quả vẫn thấp?
+Cho $p=0{,}1$, và giả sử tỉ lệ đo được chỉ có hai khả năng như nhau: $0$ hoặc $0{,}2$. Trung bình của tỉ lệ vẫn là $0{,}1$. Cắm vào pass@8, lần đo ra $0$ cho $0$, lần đo ra $0{,}2$ cho $1-0{,}8^8\approx0{,}83$, trung bình khoảng $0{,}42$. Giá trị thật là $1-0{,}9^8\approx0{,}57$. Lần đo hụt làm mất trọn $0{,}57$, lần đo dư chỉ bù được $0{,}26$.
+:::
+
 [[23 mathdeep]]
 .name Ước lượng pass@k trên cả bộ đề
 .read
 - n :: Số câu trả lời đã sinh cho mỗi bài, thường lớn hơn $k$ nhiều, ví dụ 256.
 - c :: Số câu đúng trong $n$ câu đó. Mỗi bài có một giá trị $c$ riêng.
-- \binom{n-c}{k}/\binom{n}{k} :: Xác suất bốc $k$ trong $n$ câu mà không trúng câu đúng nào.
-.whole Với mỗi bài, sinh $n$ câu đúng một lần rồi tính cho mọi giá trị $k$ mình cần. Sau đó lấy trung bình trên các bài.
-.intuition Hàm $1-(1-x)^k$ cong xuống (hàm lõm). Tỉ lệ $c/n$ dao động quanh giá trị thật, lúc cao lúc thấp. Trên một đường cong xuống, phần mất khi tỉ lệ thấp lớn hơn phần được khi tỉ lệ cao, nên trung bình bị kéo xuống. Đó là bất đẳng thức Jensen. Ở ví dụ trong mã bên dưới, độ lệch khoảng 8 điểm phần trăm.
-.origin Chen và cộng sự (2021), bài báo Codex, nơi pass@k trở thành thước đo quen thuộc cho sinh mã. Bài của Yue và cộng sự về giới hạn của RLVR dùng đúng công thức này với $n$ lớn.
+- \binom{n-c}{k}/\binom{n}{k} :: Vẫn là xác suất trượt cả $k$ câu ở C1.1.
+.whole Tính pass@k cho từng bài từ $n$ câu đã sinh, rồi lấy trung bình trên các bài.
+.intuition Hàm $1-(1-x)^k$ cong xuống (hàm lõm), nên phần mất khi $c/n$ thấp lớn hơn phần được khi $c/n$ cao, và trung bình bị kéo xuống. Đó là bất đẳng thức Jensen. Ở ví dụ trong mã bên dưới, độ lệch khoảng 8 điểm phần trăm.
+.origin Chen và cộng sự (2021), bài báo Codex. Bài của Yue và cộng sự về giới hạn của RLVR dùng đúng công thức này với $n$ lớn.
 [[/]]
 
 [[24 code]]
@@ -150,40 +158,40 @@ Kết quả theo bài báo: các thuật toán khá gần nhau, và đều còn 
 
 ## C1.7 | Nhờ teacher dẫn qua chỗ mắc kẹt
 
-Vậy có cách nào đẩy ranh giới ra xa thay vì chỉ chia lại bên trong nó? Bài báo Boundary-Aware Curriculum RL (2026) đề xuất ba bước, và bước nào cũng dùng thứ bạn vừa học:
+Vậy có cách nào đẩy ranh giới ra xa thay vì chỉ chia lại bên trong nó? Bài báo Boundary-Aware Curriculum RL (2026) đề xuất ba bước:
 
 1. Dùng pass@k để **tìm ranh giới** hiện tại: những bài mà thử nhiều lần vẫn gần như không ra.
 2. Ở các bài nằm gần hoặc vượt ranh giới, đưa vào **hướng dẫn có chủ đích từ teacher**.
 3. Dùng **RL để củng cố** những lối suy luận vừa được đưa vào, cho tới khi mô hình tự làm được đều đặn.
 
-Trên các mô hình gốc Qwen, Llama và DeepSeek, tác giả báo cáo cả pass@1 lẫn pass@256 đều tăng. Riêng pass@256, thứ họ dùng làm thước đo ranh giới, tăng trung bình 9,8 điểm phần trăm so với mô hình gốc và 10,3 điểm so với RLVR thông thường.
+Trên các mô hình gốc Qwen, Llama và DeepSeek, tác giả báo cáo cả pass@1 lẫn pass@256 đều tăng. Riêng pass@256 tăng trung bình 9,8 điểm phần trăm so với mô hình gốc và 10,3 điểm so với RLVR thông thường.
 
 :::key Ghép các mảnh lại
-RL cần gặp thành công mới có gì để thưởng. Ở vùng hầu như không có thành công, teacher cung cấp vài thành công đầu tiên, rồi RL làm phần việc nó giỏi. Nếu muốn thử một biến thể của riêng bạn, hãy giữ nguyên cách chia tập và verifier, để phân biệt được phần cải thiện đến từ việc chọn đề, từ huấn luyện, hay từ số lần thử.
+RL cần gặp thành công mới có gì để thưởng. Ở vùng hầu như không có thành công, teacher cung cấp vài thành công đầu tiên, rồi RL làm phần việc nó giỏi. SFT khởi động ở [VR3](lesson:vr-recipe) cũng giữ vai này. Nếu muốn thử một biến thể của riêng bạn, hãy giữ nguyên cách chia tập và verifier, để phân biệt được phần cải thiện đến từ việc chọn đề, từ huấn luyện, hay từ số lần thử.
 :::
 
 ## C1.8 | Bốn cách pass@k đánh lừa bạn
 
 Con số pass@256 trông rất khách quan. Trước khi tin nó, hãy đi qua bốn câu hỏi:
 
-- **Có phải ăn may không?** Nếu đáp án là một số nhỏ hay một trong bốn lựa chọn, 256 lần đoán bừa cũng dễ trúng. Hãy mở vài lời giải "đúng" ra xem lập luận có đúng không.
+- **Có phải ăn may không?** Nếu đáp án là một số nhỏ hay một trong bốn lựa chọn, 256 lần đoán bừa cũng dễ trúng. Bộ chấm nhận nhầm cũng vậy: VR6 tính cho từng câu, còn ở đây chỉ một trong 256 câu lọt qua là cả bài được tính đúng. Hãy mở vài lời giải "đúng" ra xem lập luận có đúng không.
 - **Có phải đã học thuộc không?** Nếu bộ đề từng nằm trong dữ liệu pretraining, pass@k cao phản ánh trí nhớ nhiều hơn suy luận (Bài U5).
 - **Lấy mẫu có đủ đa dạng không?** Nhiệt độ thấp làm 256 câu gần giống nhau, độ dài tối đa ngắn thì cắt mất lời giải dài. Cả hai đều dìm pass@k xuống (Bài F8).
 - **Chênh lệch có vượt qua nhiễu không?** Với vài chục bài, hơn kém vài điểm có thể chỉ là ngẫu nhiên (Bài F1.7).
 
 ## C1.9 | Hai bài báo, hai cách đo, hai câu trả lời
 
-Yue và cộng sự (2025) đo pass@k lớn và thấy nhiều mô hình RLVR không vượt mô hình gốc trên các benchmark họ dùng. Wen và cộng sự (2025) nhìn vào một kẽ hở: pass@k chỉ chấm **đáp số cuối**. Một lời giải lập luận sai mà tình cờ ra đáp số đúng vẫn được tính, và thử càng nhiều lần, những cú ăn may như thế càng nhiều. Họ đề xuất CoT-Pass@K, chấm cả chuỗi lập luận, và báo cáo kết quả khác.
+Yue và cộng sự (2025) đo pass@k với $k$ lớn và thấy nhiều mô hình RLVR không vượt mô hình gốc trên các benchmark họ dùng. Wen và cộng sự (2025) nhìn vào một kẽ hở: pass@k chỉ chấm **đáp số cuối**. Một lời giải lập luận sai mà tình cờ ra đáp số đúng vẫn được tính, và càng thử nhiều càng dễ ăn may. Họ đề xuất CoT-Pass@K, chấm cả chuỗi lập luận, và báo cáo kết quả khác.
 
 Hai bài không nhất thiết phủ nhận nhau, vì họ đo hai thứ. Khi bạn tự làm phép so này, hãy kiểm tra:
 
 - Hai bên có cùng mô hình gốc, benchmark, nhiệt độ, $k$, độ dài tối đa và cách đặt seed không?
-- Có chấm cả đáp số lẫn lập luận không? Nếu phần lập luận không có đáp án chuẩn, hãy ghi rõ điều đó.
+- Có chấm cả đáp số lẫn lập luận không? Lập luận không có đáp án chuẩn thì ghi rõ.
 - Đang nói về xác suất khác 0 ($p>0$) về mặt toán học, hay về việc quan sát được trong $k$ lần thử?
 - Độ đa dạng có sụt ở các checkpoint muộn không?
 
 :::warn 256 lần trượt chưa phải là "không bao giờ"
-Không thấy câu đúng nào sau 256 mẫu chỉ cho biết xác suất ấy nhỏ, chưa cho biết nó bằng 0. Vì vậy câu "RLVR không thể học lối suy luận mới" cần đi kèm điều kiện của phép đo. Nó là một quan sát thực nghiệm, đừng viết nó như một định lý.
+Không thấy câu đúng nào sau 256 mẫu chỉ cho biết xác suất ấy nhỏ, chưa cho biết nó bằng 0. Vì vậy câu "RLVR không thể học lối suy luận mới" là một quan sát thực nghiệm, cần đi kèm điều kiện của phép đo, chưa phải một định lý.
 :::
 
 [[37 reflist]]
@@ -203,7 +211,7 @@ Không thấy câu đúng nào sau 256 mẫu chỉ cho biết xác suất ấy n
 
 ## C1.10 | Nếu bạn chưa tự chạy RLVR bao giờ
 
-Cuộc tranh luận trên sẽ dễ theo hơn nhiều khi bạn đã biết bộ chấm được viết ra sao và một batch đi qua những khâu nào. Lộ trình thực hành gồm sáu bài: [VR1](lesson:vr-foundations) đặt mục tiêu, [VR2](lesson:vr-verifiers) viết bộ chấm, [VR3](lesson:vr-recipe) theo dòng dữ liệu, [VR4](lesson:vr-estimators) chọn mốc so sánh, [VR5](lesson:vr-systems) vận hành, [VR6](lesson:vr-evaluation) đánh giá. Học xong hãy quay lại đây và đọc lại mục 9, bạn sẽ có ý kiến của riêng mình.
+Cuộc tranh luận trên sẽ dễ theo hơn nhiều khi bạn đã biết bộ chấm được viết ra sao và một batch đi qua những khâu nào. Nếu bạn vào thẳng bài này, sáu bài đứng ngay trước nó là lộ trình thực hành: [VR1](lesson:vr-foundations) đặt mục tiêu, [VR2](lesson:vr-verifiers) viết bộ chấm, [VR3](lesson:vr-recipe) theo dòng dữ liệu, [VR4](lesson:vr-estimators) chọn mốc so sánh, [VR5](lesson:vr-systems) vận hành, [VR6](lesson:vr-evaluation) đánh giá. Còn nếu bạn vừa đi qua cả sáu, hãy đọc lại mục 9 và thử trả lời: CoT-Pass@K đang vá chỗ hở nào mà VR1 đã chỉ ra khi chỉ chấm đáp số?
 
 ## C1.11 | Học cùng video của Nathan Lambert
 
@@ -222,7 +230,7 @@ $$1-0{,}9^{10}\approx0{,}651\qquad\text{và}\qquad 1-0{,}8^{10}\approx0{,}893$$
 
 Khoảng cách còn rõ. Ở $k=100$, cả hai đều sát $1$, và nếu chỉ báo pass@100 thì sự tiến bộ gấp đôi biến mất. Vì vậy hãy vẽ cả đường cong, đừng chọn một điểm.
 
-Ở đầu kia, mẫu quá ít cũng đánh lừa ta. Một bài có $p=0{,}1$ vẫn trượt cả 8 lần với xác suất $0{,}9^8\approx0{,}43$. Thấy 0 trên 8 rồi ghi "không giải được" thì gần một nửa số lần bạn sẽ ghi sai. Hãy kèm số câu đúng trên tổng số câu và khoảng bất định cho từng bài.
+Ở đầu kia, mẫu quá ít cũng đánh lừa ta. Một bài có $p=0{,}1$ vẫn trượt cả 8 lần với xác suất $0{,}9^8\approx0{,}43$. Thấy 0 trên 8 rồi ghi "không giải được" thì gần một nửa số lần bạn sẽ ghi sai. [M1](lesson:math-dist) đã gặp đúng tình huống này và trả lời bằng một phân phối cho $p$ thay vì số 0. Hãy kèm số câu đúng trên tổng số câu và khoảng bất định cho từng bài.
 
 Cuối cùng, khi so hai checkpoint, giữ cùng cách giải mã, thời gian chờ, ngân sách token và verifier. So theo cặp trên từng bài, rồi tách ra: bài giống dữ liệu huấn luyện, bài ghép kỹ năng theo cách mới, bài thuộc loại nhiệm vụ khác. Thứ bạn trực tiếp thấy là độ phủ trong một ngân sách hữu hạn. Nguyên nhân có thể là xác suất được chia lại, là khám phá, là tìm kiếm, hay thật sự học được từ phản hồi, và mỗi khả năng cần một nhóm đối chứng riêng.
 

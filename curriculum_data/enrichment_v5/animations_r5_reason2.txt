@@ -1,0 +1,2 @@
+rs-search | rs3ceil,rs3steps | Theo đường xanh lá khi số lần thử tăng, và để ý đường hồng lớn lên cùng lúc với nó. Đổi bộ chấm rồi xem trần nằm ở đâu.
+rs-distill-reasoning | rs4reach,rs4rounds | Nhìn đường xanh dương ngay sau khi nó bước vào vùng hồng. Đổi sức nhớ của student và xem lời giải nào lên đầu.

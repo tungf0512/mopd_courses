@@ -19,15 +19,15 @@ Chắc chắn được 5 điểm, hoặc may rủi giữa 0 và 10. Trung bình 
 - Tự tay chiếu một phân phối lên lưới như C51 làm.
 - Hiểu vì sao hồi quy phân vị học được đúng vị trí của phân vị.
 - Tính CVaR từ phân phối và biết nó không nói gì về mức hiểu biết của mô hình.
-.pre R20 về họ DQN, R17 về rủi ro.
-.next R22 về hiệu chỉnh off-policy; U8 về critic cho LLM.
+.pre R20 về họ DQN, nơi bài này là mảnh còn thiếu; R17 về CVaR, thước đo cho những kết cục tệ nhất.
+.next R22 về cách sửa dữ liệu của policy cũ; U8 về critic cho LLM, cũng học bằng loss phân loại.
 [[/]]
 
 ## R21.1 | Hai lựa chọn cùng trung bình 5 điểm
 
 Phương án một luôn cho 5 điểm. Phương án hai cho 0 hoặc 10, mỗi bên một nửa số lần. Q-learning gán cho cả hai giá trị 5 và coi chúng như nhau. Nếu 0 điểm nghĩa là chiếc xe đâm vào tường, hẳn bạn không đồng ý.
 
-RL phân phối (*distributional RL*) học cả **hình dạng** của return thay vì chỉ học trung bình. Điều bất ngờ là trên Atari, học hình dạng giúp điểm cao hơn ngay cả khi cuối cùng ta vẫn chọn hành động theo trung bình. Ta sẽ quay lại chuyện vì sao ở R21.5. Trước hết, hãy xem một phân phối lan qua các trạng thái như thế nào.
+RL phân phối (*distributional RL*) học cả **hình dạng** của return thay vì chỉ học trung bình. Trên Atari, học hình dạng giúp điểm cao hơn ngay cả khi cuối cùng ta vẫn chọn hành động theo trung bình, một điều khá bất ngờ mà R21.5 sẽ quay lại. Trước hết, hãy xem một phân phối lan qua các trạng thái như thế nào.
 
 [[4 anim]]
 % scene=distproj id=anim-rl-distributional-1
@@ -43,9 +43,9 @@ Gọi $Z(s,a)$ là return ngẫu nhiên khi bắt đầu từ $s$ và chọn $a$
 .cap Return từ đây có cùng phân phối với phần thưởng bước này cộng return đã chiết khấu của nơi sắp tới.
 [[/]]
 
-Chữ $D$ trên dấu bằng là viết tắt của *distribution*: hai vế có cùng phân phối, chứ không bằng nhau trong từng lần chạy. Về mặt hình ảnh, ta lấy phân phối ở trạng thái sau và làm ba việc: **co** lại $\gamma$ lần, **dời** đi một khoảng $r$, rồi **trộn** các trạng thái sau theo xác suất xảy ra.
+Chữ $D$ trên dấu bằng là viết tắt của *distribution*: hai vế có cùng phân phối, chứ không bằng nhau trong từng lần chạy. $S'$ và $A'$ viết hoa vì chúng cũng ngẫu nhiên: nơi sắp tới, và hành động sẽ chọn ở đó. Lấy trung bình hai vế, bạn được lại phương trình Bellman cho $Q$ ở R2. Về mặt hình ảnh, ta lấy phân phối ở trạng thái sau rồi *co* lại $\gamma$ lần, *dời* đi một khoảng $r$, và *trộn* các trạng thái sau theo xác suất xảy ra.
 
-Lặp mãi ba việc ấy có hội tụ không? [Bellemare, Dabney và Munos](https://arxiv.org/abs/1707.06887) chứng minh rằng với một policy cố định thì có: mỗi lần lặp làm hai phân phối bất kỳ gần nhau thêm, đo bằng khoảng cách Wasserstein. Còn khi ở mỗi bước ta chọn hành động tốt nhất, phân phối có thể không ổn định, dù trung bình vẫn hội tụ. Lý do là hai hành động có cùng trung bình nhưng hình dạng khác hẳn nhau; đổi qua đổi lại giữa chúng thì trung bình không đổi mà phân phối thì đổi.
+Lặp mãi ba việc ấy có hội tụ không? [Bellemare, Dabney và Munos](https://arxiv.org/abs/1707.06887) chứng minh rằng với một policy cố định thì có: mỗi lần lặp làm hai phân phối bất kỳ gần nhau thêm, đo bằng khoảng cách Wasserstein (công ít nhất để xúc đống cát này thành đống cát kia). Còn khi ở mỗi bước ta chọn hành động tốt nhất, phân phối có thể không ổn định, dù trung bình vẫn hội tụ. Lý do là hai hành động có cùng trung bình nhưng hình dạng khác hẳn nhau; đổi qua đổi lại giữa chúng thì trung bình không đổi mà phân phối thì đổi.
 
 ## R21.3 | C51: chia khối lượng lên một lưới cố định
 
@@ -53,20 +53,32 @@ Máy tính không lưu được một phân phối tùy ý, nên phải chọn c
 
 Hãy làm tay với lưới nhỏ 0, 1, 2, 3, 4. Phân phối cũ có hai khối ở 0 và 4, mỗi khối $0{,}5$. Cho $r=0{,}5$ và $\gamma=0{,}5$. Khối ở 0 chuyển tới $0{,}5+0{,}5\times0=0{,}5$. Khối ở 4 chuyển tới $0{,}5+0{,}5\times4=2{,}5$. Mỗi vị trí mới nằm đúng giữa hai mắt lưới, nên khối $0{,}5$ chia đôi cho hai bên. Kết quả là $0{,}25$ ở mỗi điểm 0, 1, 2, 3.
 
-Kiểm tra trung bình: cũ là 2, mới là $(0+1+2+3)/4=1{,}5$, đúng bằng $0{,}5+0{,}5\times2$. Cách chia theo khoảng cách này luôn giữ nguyên trung bình, miễn là không khối nào rơi ra ngoài lưới. Hình dạng thì có nhòe đi một chút. Phân phối đã chiếu trở thành đích, và mạng học bằng cross-entropy giữa đích ấy với dự đoán của nó.
+Kiểm tra trung bình: cũ là 2, mới là $(0+1+2+3)/4=1{,}5$, đúng bằng $0{,}5+0{,}5\times2$. Cách chia theo khoảng cách này luôn giữ nguyên trung bình, miễn là không khối nào rơi ra ngoài lưới. Hình dạng thì có nhòe đi một chút.
+
+:::slow Nếu khối không rơi đúng vào giữa thì chia sao?
+Cho một khối $0{,}4$ rơi vào vị trí $2{,}25$. Nó nằm gần mắt 2 hơn mắt 3, nên mắt 2 được nhiều hơn. Khoảng cách tới mắt 3 là $0{,}75$, và đó là phần của mắt 2; phần của mắt 3 là $0{,}25$. Vậy mắt 2 nhận $0{,}4\times0{,}75=0{,}3$, mắt 3 nhận $0{,}1$.
+
+Thử lại bằng trọng tâm: $(0{,}3\times2+0{,}1\times3)/0{,}4=2{,}25$, đúng chỗ khối đã rơi. Vì mỗi khối giữ trọng tâm, cả phân phối giữ trung bình.
+:::
+
+Phân phối đã chiếu trở thành đích, và mạng học bằng cross-entropy giữa đích ấy với dự đoán của nó. Bạn sẽ gặp lại đúng loss này ở [KD1](lesson:kd-distributions), nơi student học theo cả phân phối của teacher thay vì một đáp án. Ở đây "teacher" là chính target network, sau khi co và dời.
 
 Bạn phải tự chọn lưới trải từ đâu tới đâu, và lựa chọn này quan trọng thật sự. Nếu return có thể lên tới 100 mà lưới dừng ở 10, mọi khối vượt ra ngoài sẽ dồn vào mép, và mạng không có cách nào biểu diễn đúng sự thật.
 
 ## R21.4 | Hồi quy phân vị: đảo ngược cách chia
 
-Có cách nào khỏi phải đoán trước khoảng của lưới? [QR-DQN](https://arxiv.org/abs/1710.10044) lật ngược vấn đề: cố định xác suất, học vị trí. Mạng đưa ra $N$ con số, mỗi con số là một phân vị. Chẳng hạn phân vị $0{,}9$ là mức mà 90% số lần return không vượt quá. Để học được vị trí ấy, người ta dùng một loss phạt lệch:
+Phiền nhất ở C51 là phải đoán trước khoảng của lưới. [QR-DQN](https://arxiv.org/abs/1710.10044) tránh việc đó bằng cách lật ngược vấn đề: cố định xác suất, học vị trí. Mạng đưa ra $N$ con số, mỗi con số là một phân vị. Chẳng hạn phân vị $0{,}9$ là mức mà 90% số lần return không vượt quá. Để học được vị trí ấy, người ta dùng một loss phạt lệch:
 
 [[17 formula]]
 % công thức (giữ nguyên): \rho_\tau(u)=u\,\big(\tau-\mathbf 1[u<0]\big),\qquad u=\text{đích}-\text{dự đoán}
 .cap Đoán thấp hơn đích ($u>0$) bị phạt với hệ số $\tau$. Đoán cao hơn ($u<0$) bị phạt với hệ số $1-\tau$.
 [[/]]
 
-Lấy $\tau=0{,}9$. Đoán thấp bị phạt $0{,}9$ mỗi đơn vị, đoán cao chỉ bị $0{,}1$, tức nhẹ hơn chín lần. Dự đoán vì thế cứ bị đẩy lên, cho tới khi 90% số mẫu nằm dưới nó thì hai lực mới cân nhau. Đó chính là phân vị $0{,}9$. Trong lab, phương án may rủi cho phân vị 10% bằng 0 và phân vị 90% bằng 10, còn phương án chắc chắn cho cả hai bằng 5.
+Lấy $\tau=0{,}9$. Đoán thấp bị phạt $0{,}9$ mỗi đơn vị, đoán cao chỉ bị $0{,}1$, tức nhẹ hơn chín lần. Dự đoán vì thế cứ bị đẩy lên, cho tới khi 90% số mẫu nằm dưới nó. Lúc ấy 10% mẫu ở trên kéo lên với lực $0{,}1\times0{,}9$, còn 90% ở dưới kéo xuống với lực $0{,}9\times0{,}1$, hai lực bằng nhau. Đó chính là phân vị $0{,}9$. Trong lab, phương án may rủi cho phân vị 10% bằng 0 và phân vị 90% bằng 10, còn phương án chắc chắn cho cả hai bằng 5.
+
+:::far Chọn loss là chọn con số sẽ học ra
+Cho mạng đoán một số từ những đích ngẫu nhiên. Phạt bằng bình phương sai số thì nó học trung bình. Đặt $\tau=0{,}5$ ở trên, hai phía bị phạt như nhau, thì nó học trung vị. Phạt lệch thì nó học phân vị. Chuyện này giải thích luôn chiếc xe ở [R15](lesson:rl-model-based) đâm thẳng vào cột điện: loss bình phương đã trả lại trung bình của "né trái" và "né phải".
+:::
 
 ## R21.5 | Vì sao học hình dạng lại giúp cả trung bình?
 
@@ -74,13 +86,13 @@ Lấy $\tau=0{,}9$. Đoán thấp bị phạt $0{,}9$ mỗi đơn vị, đoán c
 
 Cách thứ nhất: dự đoán 51 con số là một nhiệm vụ phụ phong phú, buộc phần thân của mạng học những đặc trưng tốt hơn. Cách thứ hai: cross-entropy cho gradient có độ lớn bị chặn, nên học ổn định hơn sai số bình phương khi đích thay đổi mạnh. Cách thứ ba: khi hai kết cục rất khác nhau, trung bình của chúng là một giá trị không bao giờ xảy ra, và đuổi theo một đích như vậy thì khó.
 
-Ý thứ hai đang quay lại trong LLM. Nhiều critic hiện nay chia khoảng giá trị thành các ô rồi dự đoán bằng phân loại, thay vì hồi quy một con số. [U8](lesson:u-value) sẽ dùng thẳng ý này.
+Ý thứ hai đang quay lại trong LLM. Nhiều critic hiện nay chia khoảng giá trị thành các ô rồi dự đoán bằng phân loại, thay vì hồi quy một con số. [U8](lesson:u-value) dùng bản gọn nhất của ý này: phần thưởng chỉ là 0 hoặc 1, nên hai ô là đủ.
 
 ## R21.6 | Quyết định theo rủi ro
 
 Có phân phối trong tay, ta không còn buộc phải chọn theo trung bình. CVaR 20% là trung bình của 20% kết cục tệ nhất, số đo bạn đã gặp ở [R17](lesson:rl-constraints-risk). Với hai phương án đầu bài, nó bằng 5 cho phương án chắc chắn và bằng 0 cho phương án may rủi. Người lái xe thận trọng giờ đã có lý do để chọn.
 
-Có một chỗ rất dễ hiểu lầm. Phân phối này mô tả may rủi của **môi trường và policy**, không mô tả mức thiếu hiểu biết của mô hình. Một trạng thái chưa từng gặp vẫn có thể nhận một dự đoán rất hẹp và rất sai. Ngoài ra, chọn theo CVaR ở từng bước cũng chưa chắc cho ra policy có CVaR tốt nhất trên cả ván.
+Có một chỗ rất dễ hiểu lầm. Phân phối này mô tả may rủi của **môi trường và policy**, không mô tả mức thiếu hiểu biết của mô hình. Đây lại là hai loại không chắc chắn đã tách ở R18, và ta mới học được loại thứ hai. Một trạng thái chưa từng gặp vẫn có thể nhận một dự đoán rất hẹp và rất sai. Và như R17 đã nhắc, chọn theo CVaR ở từng bước chưa chắc cho ra policy có CVaR tốt nhất trên cả ván.
 
 Với agent LLM, nhìn phân phối điểm qua nhiều lần chạy thường đáng hơn nhìn trung bình. Một agent giải được mỗi đề với xác suất 60% khác hẳn một agent luôn giải được 60% số đề và luôn trượt phần còn lại. Agent đầu có thể chữa bằng cách thử lại, agent sau thì không. Nếu muốn đi xa hơn, cuốn [Distributional Reinforcement Learning](https://www.distributional-rl.org/) của Bellemare, Dabney và Rowland được phát hành miễn phí.
 

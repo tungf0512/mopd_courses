@@ -1,0 +1,8 @@
+$576$ :: Số token ảnh của một ảnh cạnh $336$ với ô $14$, bằng $24\times24$ :: VL2.1
+$\varphi$ :: Tham số duy nhất của LLM đồ chơi; bằng $2$ thì trả lời chữ đúng :: VL2.4
+$p$ :: Tham số duy nhất của lớp nối đồ chơi, lúc đầu là $-1$; không phải xác suất :: VL2.4
+$z$ :: Đầu ra của bộ mã hóa ảnh, ở đây là một số bằng $1$ :: VL2.4
+$e$ :: Sai số trên ảnh: đầu ra $\varphi pz$ trừ đáp án $4$ :: VL2.4
+$L$ :: Loss trên ví dụ ảnh, bằng $\tfrac12e^2$; không tính phần chữ :: VL2.4
+$\partial L/\partial p,\ \partial L/\partial\varphi$ :: Gradient về lớp nối và về LLM, cùng mang sai số $e$ :: VL2.4
+$\alpha$ :: Cánh cửa của Flamingo; $\tanh(\alpha)$ nhân vào tầng mới, lúc đầu bằng $0$ :: VL2.5

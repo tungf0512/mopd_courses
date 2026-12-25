@@ -18,7 +18,7 @@ Teacher giỏi thường đắt, và bạn chỉ có tiền hỏi một phần n
 - Chọn đúng cách ước lượng tùy teacher cho token tự viết hay chấm được token bất kỳ.
 - Dựng hai teacher có cùng lựa chọn hàng đầu mà KL khác nhau gần ba lần.
 - Suy ra trung bình và phương sai khi chỉ hỏi ngẫu nhiên một phần dữ liệu.
-.pre KD1–KD4 và PB2. MR11 và MR13 sẽ bàn tiếp khi chỉ gọi được teacher qua API.
+.pre Bài 3 và KD1–KD2 về loss và gradient từ mẫu, KD4 về việc chấm đúng token, PB2 về trọng số khi lấy mẫu lệch. MR11 và MR13 sẽ bàn tiếp khi chỉ gọi được teacher qua API.
 .next MR3 về chi phí, MR4 về độ tin cậy của teacher, MR9 về cách đánh giá kỹ năng được truyền.
 [[/]]
 
@@ -26,9 +26,9 @@ Teacher giỏi thường đắt, và bạn chỉ có tiền hỏi một phần n
 
 Trước khi nghĩ xem nên hỏi ở đâu, hãy xem teacher chịu trả lời kiểu gì. Có bốn mức thường gặp: chỉ trả một đoạn viết tiếp; trả log-xác suất của vài token đứng đầu; chấm được bất kỳ token nào bạn đưa; hoặc trả cả phân phối trên từ điển. Bốn mức này chứa lượng thông tin rất khác nhau, và mỗi mức mở ra vài cách học, đóng lại vài cách khác. [MR11](lesson:mr11) có bản đồ đầy đủ, [KD4](lesson:kd-contracts) lo chuyện chấm đúng token, còn [MR13](lesson:mr13) phân tích việc cắt bớt từ điển.
 
-Bắt đầu từ mức nghèo nhất. Student viết tới tiền tố $h$, ta gửi $h$ cho teacher và nhận về đúng một token $a$. Dùng được không? Được: lấy $-\log p(a\mid h)$ làm loss. Nếu $a$ thật sự được rút từ phân phối $q(\cdot\mid h)$ của teacher, trung bình của gradient này bằng gradient của forward cross-entropy trên cả phân phối. Mỗi lần hỏi cho một mẫu nhiễu, nhiều lần hỏi cho kết quả đúng.
+Bắt đầu từ mức nghèo nhất. Student viết tới tiền tố $h$, ta gửi $h$ cho teacher và nhận về đúng một token $a$. Ta vẫn dùng được nó: lấy $-\log p(a\mid h)$ làm loss, y như SFT ở [SF1](lesson:sft-objective), chỉ khác là nhãn do teacher viết ra tại chỗ student đang đứng. Gradient theo logit là $p$ trừ đi vector có số 1 ở ô $a$. Nếu $a$ thật sự được rút từ phân phối $q(\cdot\mid h)$ của teacher, lấy trung bình qua nhiều lần rút thì vector ấy thành $q$, và ta được $p-q$, đúng gradient của forward cross-entropy trên cả phân phối. Mỗi lần hỏi cho một mẫu nhiễu, nhiều lần hỏi cho kết quả đúng.
 
-Chữ "thật sự được rút" quan trọng hơn vẻ ngoài của nó. Nếu API luôn trả token có xác suất cao nhất (greedy), bạn không còn học phân phối của teacher, mà học một nhãn cứng: luôn chọn token này. Teacher có đang phân vân 60/40 hay chắc chắn 99%, bạn cũng không biết. Đó là một mục tiêu khác.
+Điều kiện "thật sự được rút" rất dễ bị vi phạm mà không ai để ý. Nếu API luôn trả token có xác suất cao nhất (greedy), bạn không còn học phân phối của teacher, mà học một nhãn cứng: luôn chọn token này. Teacher có đang phân vân 60/40 hay chắc chắn 99%, bạn cũng không biết. Đó là một mục tiêu khác.
 
 [[4 anim]]
 % scene=opdloop id=anim-od-query-design-1
@@ -42,22 +42,24 @@ Chữ "thật sự được rút" quan trọng hơn vẻ ngoài của nó. Nếu
 
 ## OD3.2 | Cùng một lựa chọn đầu bảng, hai teacher khác nhau
 
-Giả sử API chỉ cho biết token đứng đầu và xác suất của nó. Hai teacher sau trông y hệt nhau:
+Lên một mức: API cho biết token đứng đầu và xác suất của nó. Nghe đã khá nhiều thông tin, nhưng hai teacher sau trông y hệt nhau:
 
 - $q_1=(0{,}8;\,0{,}1;\,0{,}1)$
 - $q_2=(0{,}8;\,0{,}19;\,0{,}01)$
 
-Cả hai đều nói "token 1, $0{,}8$", và đều để lại $0{,}2$ cho phần đuôi. Nhưng cho student $p=(0{,}5;\,0{,}25;\,0{,}25)$, reverse KL tới $q_1$ khoảng $0{,}223144$ nat, tới $q_2$ khoảng $0{,}638326$ nat, gần gấp ba. Lý do là token thứ ba: student cho nó $0{,}25$, còn $q_2$ chỉ cho $0{,}01$. Bất đồng lớn nhất nằm đúng ở chỗ API không nói.
+Cả hai đều nói "token 1, $0{,}8$", và đều để lại $0{,}2$ cho phần đuôi. Nhưng cho student $p=(0{,}5;\,0{,}25;\,0{,}25)$, reverse KL tới $q_1$ khoảng $0{,}223144$ nat, tới $q_2$ khoảng $0{,}638326$ nat, gần gấp ba. Lý do là token thứ ba: student cho nó $0{,}25$, còn $q_2$ chỉ cho $0{,}01$, nên riêng nó góp $0{,}25\ln25\approx0{,}80$ nat (hai token kia cộng lại hơi âm). Bất đồng lớn nhất nằm đúng ở chỗ API không nói. [KL1](lesson:kl-partitions) sẽ tách riêng phần bị giấu ấy ra thành một con số.
 
 Vậy từ một hàng "đứng đầu" như thế, bạn không tính được loss đầy đủ, và cũng không biết hai token đuôi nên tăng hay giảm. Mức thứ ba trong danh sách thì khác. Teacher chấm được đúng token student chọn, kể cả khi token ấy nằm ngoài nhóm đứng đầu, và đó là con số bạn cần cho cách ước lượng tức thì ở chương 3.
 
-Còn khi teacher cho xác suất đúng bằng 0 ở một token mà student có thể chọn? Reverse KL có thể vô hạn. Cộng thêm một $\varepsilon$ nhỏ cho khỏi lỗi thì chương trình chạy tiếp, nhưng bạn đã đổi sang mục tiêu khác, hãy ghi ra. Cũng có khi số 0 ấy chỉ do làm tròn, còn teacher thật ra cho một xác suất rất nhỏ. Vì vậy với API trả vài token đầu bảng, hãy lưu cả ngưỡng cắt lẫn độ chính xác của con số.
+Còn một trường hợp rìa. Khi teacher cho xác suất đúng bằng 0 ở một token mà student có thể chọn, reverse KL là vô hạn. Cộng thêm một $\varepsilon$ nhỏ cho khỏi lỗi thì chương trình chạy tiếp, nhưng bạn đã đổi sang mục tiêu khác, hãy ghi ra. Cũng có khi số 0 ấy chỉ do làm tròn, còn teacher thật ra cho một xác suất rất nhỏ. Vì vậy với API trả vài token đầu bảng, hãy lưu cả ngưỡng cắt lẫn độ chính xác của con số.
 
 ## OD3.3 | Hỏi một phần, tính ra toàn phần
 
 Giờ tới chuyện tiết kiệm. Bạn có một batch tiền tố đã cố định. Nếu hỏi teacher ở hàng $i$, nó sẽ đóng góp một con số $c_i$ vào loss hoặc vào một tọa độ gradient. Tiền không đủ hỏi hết. Bỏ qua vài hàng thì tổng bị hụt. Làm sao để không hụt?
 
-Ý tưởng giống cách làm khảo sát. Nếu chỉ hỏi một phần tư số người trong một nhóm, mỗi người được hỏi sẽ đại diện cho bốn người. Với mỗi hàng, ta tung một đồng xu với xác suất $a_i>0$ để quyết định có hỏi không. Gọi $Z_i$ là 1 nếu hỏi, 0 nếu không. Khi hỏi, ta chia đóng góp cho $a_i$. Lấy trung bình trên các lần tung, nó trở về đúng $c_i$, nhưng nhiễu hơn:
+Ý tưởng giống cách làm khảo sát. Nếu chỉ hỏi một phần tư số người trong một nhóm, mỗi người được hỏi sẽ đại diện cho bốn người. Với mỗi hàng, ta tung một đồng xu với xác suất $a_i>0$ để quyết định có hỏi không. Gọi $Z_i$ là 1 nếu hỏi, 0 nếu không. Khi hỏi, ta chia đóng góp cho $a_i$. Đây là importance weight ở [PB2](lesson:pb-moments) mặc áo khác: chỗ nào bị lấy ít hơn thực tế bao nhiêu lần thì nhân lên bấy nhiêu lần.
+
+Lấy trung bình trên các lần tung, ta có $a_i\times\frac{c_i}{a_i}=c_i$, trở về đúng con số thật. Trung bình của bình phương là $a_i\times\frac{c_i^2}{a_i^2}=\frac{c_i^2}{a_i}$; trừ đi $c_i^2$ thì được phương sai. Vậy là đúng, nhưng nhiễu hơn:
 
 [[11 formula]]
 % công thức (giữ nguyên): \mathbb E[Z_i c_i/a_i\mid\mathrm{row}_i]=c_i,\qquad \operatorname{Var}(Z_ic_i/a_i\mid\mathrm{row}_i)=c_i^2\frac{1-a_i}{a_i}.
@@ -72,13 +74,17 @@ Thử với hai hàng: $c=(1;3)$, $a=(1;1/4)$. Hàng đầu luôn được hỏi
 - **Không chia:** kỳ vọng chỉ còn $1+3\times\frac14=1{,}75$, hụt hơn một nửa.
 - **Phương sai** khi có chia: hàng đầu không nhiễu, hàng sau cho $9\times\frac{0{,}75}{0{,}25}=27$. Lần nào hỏi trúng, đóng góp của nó nhảy lên 12.
 
-Phương sai 27 trong khi tổng thật là 4 nghe đáng sợ, nhưng ít ra nó nằm ở chỗ bạn nhìn thấy được. Tệ hơn là đặt $a_i=0$ cho một loại hàng vì "chắc không quan trọng". Lúc ấy không trọng số nào cứu được, vì dữ liệu không hề có gì về loại hàng đó. Nếu bạn chỉ quan tâm một phần dữ liệu, cứ nói thẳng rằng mục tiêu của mình là phần đó.
+:::slow Con số 27 từ đâu ra?
+Chỉ nhìn hàng sau, và tung bốn lần theo đúng tỉ lệ: một lần trúng, ba lần trượt. Bạn ghi được $12,\,0,\,0,\,0$. Trung bình là $12/4=3$, đúng con số thật. Độ lệch so với 3 lần lượt là $9,\,-3,\,-3,\,-3$. Bình phương lên được $81,\,9,\,9,\,9$, cộng lại 108, chia 4 ra 27. Hỏi thưa đi thì lần trúng phải gánh thay nhiều lần trượt hơn, nên nó nhảy cao hơn và phương sai lớn hơn.
+:::
+
+Phương sai 27 trong khi tổng thật là 4 nghe đáng sợ, nhưng ít ra nó nằm ở chỗ bạn nhìn thấy được. Tệ hơn là đặt $a_i=0$ cho một loại hàng vì "chắc không quan trọng". Lúc ấy không trọng số nào cứu được, vì dữ liệu không hề có gì về loại hàng đó, như nút B chưa ai từng bấm ở [O1](lesson:orl-intro). Nếu bạn chỉ quan tâm một phần dữ liệu, cứ nói thẳng rằng mục tiêu của mình là phần đó.
 
 ## OD3.4 | Nên dồn câu hỏi vào đâu?
 
-Công thức phương sai gợi ý ngay một câu trả lời. Nếu mỗi lần hỏi tốn như nhau, và ngân sách trung bình cố định, thì nhiễu nhỏ nhất khi $a_i$ tỉ lệ với $|c_i|$, chặn ở mức 1. Nói bằng lời: chỗ nào đóng góp lớn thì hỏi nhiều. Khi $c_i$ là một vector gradient và ta cộng phương sai trên các tọa độ, thay $|c_i|$ bằng độ dài của vector theo cách đo bạn chọn.
+Công thức phương sai gợi ý ngay một câu trả lời. Nếu mỗi lần hỏi tốn như nhau, và ngân sách trung bình cố định, thì nhiễu nhỏ nhất khi $a_i$ tỉ lệ với $|c_i|$, chặn ở mức 1: chỗ nào đóng góp lớn thì hỏi nhiều. [MC1](lesson:mc-design) đã có quy tắc cùng kiểu khi chia số lần chấm cho các nhóm đề, dồn vào nhóm nặng và khó đoán. Khi $c_i$ là một vector gradient và ta cộng phương sai trên các tọa độ, thay $|c_i|$ bằng độ dài của vector theo cách đo bạn chọn.
 
-Có thấy gì lạ không? Muốn biết $c_i$ lớn hay nhỏ, ta phải hỏi teacher trước đã. Nên ngoài thực tế ta chỉ có dấu hiệu gián tiếp, hoặc một đợt hỏi thử nhỏ. Đợt thử ấy cũng tốn tiền và phải tính vào ngân sách. Hãy dành riêng một phần dữ liệu để kiểm tra xem dấu hiệu bạn dùng có thật sự đi cùng với $c_i$ không.
+Nhưng có một vòng luẩn quẩn: muốn biết $c_i$ lớn hay nhỏ, ta phải hỏi teacher trước đã. Nên ngoài thực tế ta chỉ có dấu hiệu gián tiếp, hoặc một đợt hỏi thử nhỏ. Đợt thử ấy cũng tốn tiền và phải tính vào ngân sách. Hãy dành riêng một phần dữ liệu để kiểm tra xem dấu hiệu bạn dùng có thật sự đi cùng với $c_i$ không.
 
 Dấu hiệu hay được dùng nhất là entropy của student: chỗ nào nó phân vân thì hỏi. Nghe hợp lý, và có hai chỗ dễ hỏng. Student có thể phân vân vì câu hỏi vốn có nhiều cách trả lời đều đúng, khi đó hỏi teacher cũng không học thêm được bao nhiêu. Ngược lại, chỗ nguy hiểm nhất lại là khi nó **rất tự tin mà sai**: entropy thấp, không ai hỏi, và teacher có lẽ phản đối dữ dội.
 
@@ -91,7 +97,7 @@ Vì vậy nếu có điều kiện, hãy so ba cách trên cùng một tập ti�
 
 ## OD3.5 | Hỏi ít token hơn có thật sự rẻ hơn?
 
-Giả sử bạn chỉ chấm 10% số token. Hóa đơn có giảm còn 10% không? Chưa chắc. Teacher chấm mọi vị trí trong một câu chỉ với một lượt forward. Dù bạn chỉ cần một phần mười vị trí, nó vẫn phải đọc cả câu, và phần tốn kém nhất gần như còn nguyên. Tương tự, API chỉ trả một con số cho token được chọn, nhưng bên trong có thể vẫn phải tính trên toàn từ điển để ra con số đó.
+Hai mục vừa rồi ngầm coi mỗi lần hỏi tốn như nhau. Giả định ấy cần xem lại. Giả sử bạn chỉ chấm 10% số token, hóa đơn chưa chắc giảm còn 10%. Teacher chấm mọi vị trí trong một câu chỉ với một lượt forward. Dù bạn chỉ cần một phần mười vị trí, nó vẫn phải đọc cả câu, và phần tốn kém nhất gần như còn nguyên. Tương tự, API chỉ trả một con số cho token được chọn, nhưng bên trong có thể vẫn phải tính trên toàn từ điển để ra con số đó.
 
 Vì vậy đếm số vị trí hay số yêu cầu API chưa đủ để biết chi phí. Hãy ghi cả bảng: số vị trí cần chấm, số token vào và ra của teacher, token đệm, số lượt forward và số khúc, thời gian chạy, và checkpoint.
 

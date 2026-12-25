@@ -1,0 +1,23 @@
+{
+ "lessons": {
+  "rs-cot": {
+   "from": ["n-reason", "g1-block"],
+   "to": "rs-faithfulness",
+   "role": "Biết câu nào đáng nháp và nháp tới bao nhiêu bước",
+   "start": "N6 nói mỗi token viết ra là thêm một lần chạy qua mạng, và kết quả ghi lại thì token sau đọc được. F7 cho biết một lần chạy ấy gồm đúng chừng đó khối, đề dài tới đâu cũng vậy. Ghép hai điều lại, ta đếm được bài cần mấy lần chạy. Phần N6 còn để ngỏ là mặt trái: nháp càng dài, chỗ để sai càng nhiều.",
+   "recall": {"q": "Theo N6, tờ nháp giúp mô hình bằng hai cách nào, khi trọng số không đổi?", "a": "Thêm lượt tính trước khi chốt đáp án, và có chỗ ghi kết quả trung gian để đọc lại. Lát nữa bạn sẽ thấy cách thứ nhất mà thiếu cách thứ hai thì chẳng giúp được gì."},
+   "end": "Bạn đã tính được khi nào một lời giải $n$ bước đáng tiền, và khi nào nên để mô hình trả lời thẳng. Mọi phép tính ấy ngầm cho rằng đáp án đi ra từ lời giải. RS2 sửa một con số giữa lời giải rồi nhìn xem đáp án có nhúc nhích không."
+  },
+  "rs-faithfulness": {
+   "from": ["rs-cot", "gr-credit-design"],
+   "to": "rs-search",
+   "role": "Đo xem đáp án có đi ra từ lời giải không",
+   "start": "RS1 coi lời giải như một chuỗi bước, sai một bước là hỏng đáp án. Nếu đúng thế thì sửa một bước, đáp án phải đổi theo. GR2 đã có sẵn dụng cụ: dừng ở giữa bài, ép một bước, cho viết nốt rồi so hai nhánh. Ta dùng lại dụng cụ ấy cho một câu hỏi khác: những dòng này có thật sự gánh việc không?",
+   "recall": {"q": "Ở GR2, vì sao phải ép bước rồi cho viết nốt từ cùng một chỗ, thay vì so các lời giải có sẵn trong log?", "a": "Trong log, hai cách đi xuất hiện ở những bài khác nhau, nên chênh lệch có thể chỉ là độ khó. Bài này cũng phải can thiệp trên cùng một câu, vì cùng lý do."},
+   "end": "Bạn có ba phép thử và biết lời giải trơn tru chưa chắc là lý do thật. Vậy khi mô hình viết ra nhiều lời giải, ta không thể chọn cái nghe hay nhất. Phải có ai đó chấm, và người chấm cũng sai. RS3 hỏi thử thêm bao nhiêu lần thì còn ích, nếu người chấm sai 5%."
+  }
+ },
+ "chapters": {
+  "rs-cot": "Chương này giữ nguyên câu hỏi của N6, làm sao để mô hình trả lời đúng hơn nhờ nghĩ thêm, rồi đi tới chỗ câu hỏi ấy gặp giới hạn. RS1 tính xem nháp thành lời lợi và hại ở đâu, RS2 kiểm tra lời giải viết ra có thật sự dẫn tới đáp án không. RS3 cho mô hình thử nhiều nhánh dưới sự dẫn đường của một bộ chấm, và tìm ra cái trần mà bộ chấm ấy đặt ra. RS4 đem lời giải và kết quả tìm kiếm đi dạy một student, để lần sau nó làm được ngay trong một lần viết."
+ }
+}

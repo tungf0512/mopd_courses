@@ -19,21 +19,21 @@ Bốn bài qua ta sửa policy, sửa critic, sửa cả kiến trúc mạng. C�
 - Hiểu vì sao ưu tiên theo advantage thật thì cải thiện được hành vi, còn ưu tiên theo điểm ước lượng thì chưa chắc.
 - Biết vì sao ODPR dùng dữ liệu ưu tiên cho policy nhưng vẫn dùng dữ liệu đều cho critic.
 - Tính số mẫu hiệu dụng và để ý đơn vị lấy mẫu.
-.pre O1–O4; F1 và MT2 về kỳ vọng, hiệu chỉnh importance và cách lấy trung bình.
-.next O7–O9; TM2/A2 về chọn dữ liệu và curriculum, MR9 về đánh giá độc lập.
+.pre O1 về lỗi ngoại suy; O2 về bắt chước và trọng số mũ; O3, O4 về hai kiểu critic; F1.6 về nhân trọng số cho mẫu; MT2 về chuyện bốc theo đơn vị nào.
+.next O7 hỏi "gần dữ liệu" nghĩa là gần theo thước nào; TM2 về độ lệch khi lọc token; A2 về chọn đề cho RL; MR9 về đánh giá độc lập.
 [[/]]
 
 "Ở gần dữ liệu" nghe rất an toàn. Nhưng hãy thử tưởng tượng bạn học nấu ăn từ một trăm video, trong đó mười video của đầu bếp giỏi và chín mươi video của người đang tập. Càng bám sát trung bình của một trăm video, bạn càng nấu giống người đang tập. Bộ quy tắc bảo thủ không sai, chỉ là nó đang bảo thủ quanh một tâm điểm không tốt.
 
 :::key Giữ tập điểm, đổi trọng tâm
-Khi mọi dòng dữ liệu vẫn có xác suất dương, ta chưa thêm hành động lạ nào. **Support**, tức tập những điểm có thể được lấy, giữ nguyên. Chỉ có **mật độ** thay đổi: chỗ này xuất hiện dày hơn, chỗ kia thưa đi. Đó là toàn bộ ý tưởng. Cũng chính vì nó đơn giản như vậy mà ta dễ gán thêm cho nó những điều nó không hứa, như "policy sẽ không làm việc lạ" hay "critic vẫn học đúng như cũ".
+Khi mọi dòng dữ liệu vẫn có xác suất dương, ta chưa thêm hành động lạ nào. **Support**, tức tập những điểm có thể được lấy, giữ nguyên. Chỉ có **mật độ** thay đổi: chỗ này xuất hiện dày hơn, chỗ kia thưa đi. Ý tưởng chỉ có vậy, và vì nó đơn giản nên ta dễ gán thêm cho nó những điều nó không hứa, như "policy sẽ không làm việc lạ" hay "critic vẫn học đúng như cũ".
 :::
 
 ## O6.1 | Hai phương pháp: ReD và ODPR
 
 **ReD** (Return-based Data Rebalance, 2022) làm điều trực tiếp nhất: quỹ đạo nào có return cao thì các bước của nó được lấy mẫu nhiều hơn. Phần còn lại của thuật toán giữ nguyên. Các tác giả báo cáo chi phí gắn thêm nhỏ và kết quả benchmark tốt hơn trong thiết lập của họ.
 
-**ODPR** (arXiv:2306.05412v3) đi thêm một bước. Bài báo phân tích xem ưu tiên dữ liệu làm hành vi tốt lên khi nào, rồi đề xuất hai biến thể: một dùng advantage (A), một dùng return (R). Nếu bạn tìm bài này, hãy để ý phiên bản v4 ở phần tóm tắt lại dùng tên OPER và kho mã sail-sg/OPER. Mục O6.9 sẽ gỡ chuyện tên gọi.
+**ODPR** (arXiv:2306.05412v3) đi thêm một bước. Bài báo phân tích xem ưu tiên dữ liệu làm hành vi tốt lên khi nào, rồi đề xuất hai biến thể. Biến thể A ưu tiên theo advantage, tức hành động ấy hơn mức trung bình ở cùng trạng thái bao nhiêu. Biến thể R ưu tiên theo return như ReD. Nếu bạn tìm bài này, hãy để ý phiên bản v4 ở phần tóm tắt lại dùng tên OPER và kho mã sail-sg/OPER. Mục O6.9 sẽ gỡ chuyện tên gọi.
 
 [[6 mathdeep]]
 .name Xác suất lấy mẫu theo return, bản đơn giản với số mũ $\beta$
@@ -47,7 +47,7 @@ Khi mọi dòng dữ liệu vẫn có xác suất dương, ta chưa thêm hành 
 [[/]]
 
 :::warn Chữ "decoupled" trong ODPR
-Tên đầy đủ của phương pháp có chữ "tách rời", và đó là phần đáng học nhất. Dữ liệu ưu tiên chỉ dùng cho phần **cải thiện và ràng buộc policy**. Phần **đánh giá**, tức là học critic, vẫn dùng dữ liệu lấy mẫu đều. Lý do nằm ở O6.6 và O6.7: ưu tiên theo kết quả có thể dạy critic những giá trị sai. Đây là lựa chọn thiết kế của ODPR, và khi đọc phương pháp khác, bạn nên hỏi lại từng loss đang dùng nguồn dữ liệu nào.
+Tên đầy đủ của phương pháp có chữ "tách rời", và đó là phần đáng học nhất. Dữ liệu ưu tiên chỉ dùng cho phần cải thiện và ràng buộc policy. Phần đánh giá, tức là học critic, vẫn dùng dữ liệu lấy mẫu đều. Lý do nằm ở O6.6 và O6.7: ưu tiên theo kết quả có thể dạy critic những giá trị sai. Đây là lựa chọn thiết kế của ODPR, và khi đọc phương pháp khác, bạn nên hỏi lại từng loss đang dùng nguồn dữ liệu nào.
 :::
 
 [[8 viz]]
@@ -74,11 +74,11 @@ Bây giờ ta giữ y nguyên 10.000 mẫu ấy nhưng lấy mẫu lại, mẫu 
 
 ## O6.3 | Dồn mạnh quá thì còn lại mấy mẫu?
 
-Kết quả ấy khiến ta muốn tăng $\beta$ lên mãi. Cái giá là sự đa dạng. Giả sử bạn dồn gần hết xác suất vào ba quỹ đạo tốt nhất. Mỗi batch vẫn đủ 256 dòng, nhưng chúng là bản sao của vài đoạn đường, và mô hình sẽ học thuộc đúng những đoạn đó. Người ta đo chuyện này bằng **số mẫu hiệu dụng**: trọng số càng lệch, con số ấy càng nhỏ, dù bộ dữ liệu trên đĩa vẫn to như cũ.
+Kết quả ấy khiến ta muốn tăng $\beta$ lên mãi. Cái giá là sự đa dạng. Giả sử bạn dồn gần hết xác suất vào ba quỹ đạo tốt nhất. Mỗi batch vẫn đủ 256 dòng, nhưng chúng là bản sao của vài đoạn đường, và mô hình sẽ học thuộc đúng những đoạn đó. Người ta đo chuyện này bằng **số mẫu hiệu dụng**, chính là ESS ở F1.6: bình phương của tổng trọng số chia cho tổng các bình phương. Trọng số bằng nhau thì nó bằng đúng số mẫu; trọng số càng lệch thì nó càng nhỏ, dù bộ dữ liệu trên đĩa vẫn to như cũ.
 
 Phần bị bỏ rơi cũng có thứ đáng học. Một quỹ đạo thất bại ở phút cuối có thể chứa cách tránh vật cản rất khéo. Vì vậy các phương pháp thực tế thường dùng trọng số **mềm**, có giới hạn, hoặc ưu tiên theo advantage của từng bước thay vì return của cả quỹ đạo.
 
-Nếu bạn nhớ Bài F1.6, ở đó ta cũng nhân trọng số cho mẫu, nhưng mục đích ngược lại. Importance sampling dùng trọng số để *giữ nguyên* kỳ vọng cũ khi lấy mẫu từ nơi khác. Còn ở đây ta cố ý *đổi* kỳ vọng.
+Ở F1.6 ta cũng nhân trọng số cho mẫu, nhưng với mục đích ngược lại. Importance sampling lấy mẫu từ nơi khác rồi dùng trọng số để *giữ nguyên* kỳ vọng ta muốn. Còn ở đây ta cố ý *đổi* kỳ vọng.
 
 [[15 anim]]
 % scene=mixture id=anim-orl-data-1
@@ -92,11 +92,11 @@ Nếu bạn nhớ Bài F1.6, ở đó ta cũng nhân trọng số cho mẫu, nh�
 
 ## O6.4 | Bạn đã cân lại dữ liệu cho LLM rồi, có thể mà không biết
 
-Rất nhiều quyết định khi huấn luyện LLM là cân lại dữ liệu dưới một cái tên khác:
+Chuyện dồn trọng số không riêng gì của robot. Nhiều quyết định khi huấn luyện LLM là cân lại dữ liệu dưới một cái tên khác:
 
-- **Trộn nguồn cho SFT**: bao nhiêu phần code, bao nhiêu phần toán, bao nhiêu phần hội thoại. Tỉ lệ này ảnh hưởng mạnh tới năng lực cuối cùng.
-- **Rejection sampling**: chỉ giữ câu đúng. Đây là cân lại dạng cứng, câu sai có trọng số bằng $0$ (Bài O2.4).
-- **Chọn prompt cho RL**: bỏ bớt prompt đã thành thạo, tập trung vào vùng còn học được (Bài A1–A2, U6). Điểm ưu tiên ở đây là mức hữu ích của tín hiệu.
+- Trộn nguồn cho SFT: bao nhiêu phần code, bao nhiêu phần toán, bao nhiêu phần hội thoại. Tỉ lệ này ảnh hưởng mạnh tới năng lực cuối cùng.
+- Rejection sampling: chỉ giữ câu đúng. Đây là cân lại dạng cứng, câu sai có trọng số bằng $0$ (Bài O2.4).
+- Chọn prompt cho RL: bỏ bớt prompt đã thành thạo, tập trung vào vùng còn học được (Bài A1–A2, U6). Điểm ưu tiên ở đây là mức hữu ích của tín hiệu.
 
 Cả ba cùng chung một rủi ro mà ta vừa thấy: dồn quá mạnh thì mô hình giỏi hẹp, và quên dần những gì ít được nhìn thấy.
 
@@ -104,25 +104,33 @@ Cả ba cùng chung một rủi ro mà ta vừa thấy: dồn quá mạnh thì m
 
 Ta tính tiếp ví dụ bốn quỹ đạo, vì ở đây có một cách đọc nhầm rất phổ biến. Return là $[0,0,6,12]$, mức nền $0{,}5$, $\beta=1$. Trọng số chưa chuẩn hóa là $[0{,}5;\,0{,}5;\,6{,}5;\,12{,}5]$, tổng $20$, xác suất $[0{,}025;\,0{,}025;\,0{,}325;\,0{,}625]$. Return trung bình của dữ liệu tăng từ $4{,}5$ lên $0{,}325\times6+0{,}625\times12=9{,}45$.
 
-Tăng hơn gấp đôi! Nhưng *cái gì* tăng? Đó là điểm trung bình của những thứ bạn chọn cho mô hình đọc, chưa phải điểm của mô hình. Policy còn phải học được từ chúng, rồi tự đi tới những trạng thái do chính nó dẫn tới. Đọc $9{,}45$ thành "policy đã tốt lên" cũng như khoe điểm trung bình của lớp chuyên khi bạn vừa chuyển vào đó.
+Con số tăng hơn gấp đôi, nhưng nó là điểm trung bình của những thứ bạn chọn cho mô hình đọc, chưa phải điểm của mô hình. Policy còn phải học được từ chúng, rồi tự đi tới những trạng thái do chính nó dẫn tới. Đọc $9{,}45$ thành "policy đã tốt lên" cũng như khoe điểm trung bình của lớp chuyên khi bạn vừa chuyển vào đó.
 
 Chữ "giữ support" cũng cần đọc kỹ. Dòng có xác suất $0{,}025$ vẫn *có thể* được chọn, nhưng trong một batch tám lần rút độc lập, xác suất nó vắng mặt là $0{,}975^8\approx0{,}817$. Đa số các batch không hề nhìn thấy nó.
 
-Cuối cùng là một câu hỏi để tự kiểm tra. Bạn lấy mẫu theo phân phối ưu tiên $q$, nhưng rồi thấy áy náy vì lệch, nên nhân mỗi loss với $p/q$ cho đúng. Kết quả là gì? Trong kỳ vọng, bạn trở về đúng phân phối gốc $p$, và công cân lại coi như bỏ. Cân lại dữ liệu là *cố ý* đổi mục tiêu huấn luyện, và khi báo cáo nên nói thẳng như vậy, kèm return đo riêng, độ đa dạng và số mẫu hiệu dụng.
+Thử một câu để tự kiểm tra. Gọi $p$ là phân phối gốc của dữ liệu, $q$ là phân phối sau khi ưu tiên. Bạn lấy mẫu theo $q$, rồi thấy áy náy vì lệch, nên nhân mỗi loss với $p/q$ như công thức ở F1.6. Bạn được gì? Về trung bình, bạn trở lại đúng $p$, và công cân lại coi như bỏ.
+
+Cân lại dữ liệu là *cố ý* đổi mục tiêu huấn luyện. Khi báo cáo nên nói thẳng như vậy, kèm return đo riêng, độ đa dạng và số mẫu hiệu dụng.
 
 ## O6.6 | Cân lại làm đổi nhiều thứ hơn bạn định đổi
 
-Bạn chỉ định cho hành động tốt xuất hiện nhiều hơn. Hãy xem công thức có làm đúng chừng ấy không. Dữ liệu gốc có phân phối $p(s,a,r,s')$. Nhân với trọng số $w(s,a)>0$ rồi chuẩn hóa:
+Bạn chỉ định cho hành động tốt xuất hiện nhiều hơn. Hãy xem công thức có làm đúng chừng ấy không. Mỗi dòng dữ liệu là một bộ (trạng thái, hành động, reward, trạng thái kế tiếp), và dữ liệu gốc có phân phối $p(s,a,r,s')$. Nhân mỗi dòng với trọng số $w(s,a)>0$ rồi chia cho tổng để xác suất cộng lại bằng $1$, ta được phân phối mới $q$. Vế phải bên dưới là cùng phép tính ấy, chỉ làm bên trong một trạng thái, với $\beta$ là behavior policy đã tạo ra dữ liệu:
 
 $$q(s,a,r,s')=\frac{p(s,a,r,s')\,w(s,a)}{\mathbb{E}_p[w]},\qquad \beta_w(a\mid s)=\frac{\beta(a\mid s)\,w(s,a)}{\mathbb{E}_\beta[w\mid s]}$$
 
-Vế phải là hành vi mới tại mỗi trạng thái, đúng ý ta muốn. Nhưng tần suất các *trạng thái* cũng đổi theo: trạng thái nào có trọng số trung bình cao sẽ xuất hiện nhiều hơn. Tần suất ấy là kết quả của việc ta chọn dòng, không phải nơi mà $\beta_w$ sẽ ghé qua nếu được thả vào môi trường.
+Vế phải là hành vi mới tại mỗi trạng thái, đúng ý ta muốn. Nhưng tần suất các *trạng thái* cũng đổi theo: trạng thái nào có trọng số trung bình cao sẽ xuất hiện nhiều hơn. Tần suất ấy là kết quả của việc ta chọn dòng, không phải nơi mà $\beta_w$ sẽ ghé qua nếu được thả vào môi trường. PG1.7 gặp đúng sự phân biệt này ở PPO: đổi hành động là một chuyện, đổi nơi ghé là chuyện khác.
 
-Chuyện nghiêm trọng hơn xảy ra khi trọng số phụ thuộc vào *kết quả*, như reward nhận được hay return của cả quỹ đạo. Lúc này ngay cả phân phối của $(r,s')$ khi đã biết $(s,a)$ cũng bị bóp méo: cùng một hành động, những lần gặp may được giữ lại nhiều hơn. Policy chỉ học *nên làm gì* nên còn chịu được. Critic thì học *làm việc đó đáng giá bao nhiêu*, và nó vừa được cho xem một thế giới may mắn hơn thật.
+:::slow Tôi chỉ nhân trọng số cho hành động, sao trạng thái cũng đổi?
+Dữ liệu có hai trạng thái $X$ và $Y$, mỗi bên một nửa. Ở $X$ có nhiều hành động tốt nên trọng số trung bình là $3$, ở $Y$ chỉ là $1$. Trọng số trung bình chung là $0{,}5\times3+0{,}5\times1=2$. Sau khi chuẩn hóa, $X$ chiếm $0{,}5\times3/2=0{,}75$, $Y$ còn $0{,}25$. Bạn chưa hề nói gì về $X$ hay $Y$, nhưng mô hình giờ gặp $X$ nhiều gấp ba $Y$.
+:::
+
+Chuyện nghiêm trọng hơn xảy ra khi trọng số phụ thuộc vào *kết quả*, như reward nhận được hay return của cả quỹ đạo. Lúc này ngay cả phân phối của $(r,s')$ khi đã biết $(s,a)$ cũng bị bóp méo: cùng một hành động, những lần gặp may được giữ lại nhiều hơn.
+
+Policy chịu ảnh hưởng qua đường mà bạn đã thấy ở O2.12: nó có thể bắt chước nhầm người may. Critic thì bị đánh trực diện hơn, vì việc của nó là học xem một hành động *đáng giá bao nhiêu*, và nó vừa được cho xem một thế giới may mắn hơn thật.
 
 ## O6.7 | Một đồng xu công bằng bỗng thành có lãi
 
-Con số sẽ cho thấy độ méo ấy lớn cỡ nào. Có một hành động trả $+1$ hoặc $-1$, mỗi khả năng $0{,}5$. Giá trị thật là $0$. Ta gán trọng số $9$ cho lần thắng, $1$ cho lần thua. Sau khi cân lại, lần thắng chiếm $0{,}9$, lần thua chiếm $0{,}1$, và trung bình là $0{,}9-0{,}1=0{,}8$.
+Độ méo ấy lớn cỡ nào? Lấy một hành động trả $+1$ hoặc $-1$, mỗi khả năng $0{,}5$. Giá trị thật là $0$. Ta gán trọng số $9$ cho lần thắng, $1$ cho lần thua. Sau khi cân lại, lần thắng chiếm $0{,}9$, lần thua chiếm $0{,}1$, và trung bình là $0{,}9-0{,}1=0{,}8$.
 
 Không có dòng dữ liệu giả nào, không có hành động lạ nào, thế mà critic học bằng sai số bình phương trên dữ liệu này sẽ tin rằng đồng xu công bằng có lãi $0{,}8$ mỗi lần tung. Nhân lại với $p/q$ thì trung bình về đúng $0$, nhưng như O6.5 đã nói, khi ấy ta cũng mất luôn sự ưu tiên.
 
@@ -135,13 +143,21 @@ Giờ bạn thấy vì sao ODPR tách đôi. Cho critic dữ liệu đều để
 
 ## O6.8 | Khi nào thì ưu tiên chắc chắn có lợi?
 
-Sau từng ấy cảnh báo, ta cần một tin tốt có chứng minh. Đứng ở một trạng thái, gọi $A$ là advantage thật của hành động so với behavior policy $\beta$. Theo định nghĩa, $\mathbb{E}_\beta[A]=0$. Giả sử trọng số $w(A)$ không âm, có trung bình dương, và *không giảm* theo $A$. Advantage trung bình của hành vi mới là
+Sau từng ấy cảnh báo, ta cần một tin tốt có chứng minh. Đứng ở một trạng thái, gọi $A$ là advantage thật của hành động so với behavior policy $\beta$. Vì advantage đo độ lệch so với mức trung bình của chính $\beta$, nên $\mathbb{E}_\beta[A]=0$.
+
+Giả sử trọng số $w(A)$ không âm, có trung bình dương, và *không giảm* theo $A$. Ta muốn biết advantage trung bình của hành vi mới. Hiệp phương sai của $w$ và $A$ là $\mathbb{E}[wA]-\mathbb{E}[w]\,\mathbb{E}[A]$, mà $\mathbb{E}_\beta[A]=0$, nên nó đúng bằng $\mathbb{E}_\beta[wA]$. Do đó
 
 $$\mathbb{E}_{\beta_w}[A]=\frac{\mathbb{E}_\beta[wA]}{\mathbb{E}_\beta[w]}=\frac{\operatorname{Cov}_\beta(w(A),A)}{\mathbb{E}_\beta[w]}\ge0$$
 
-Vì sao hiệp phương sai không âm? Rút hai hành động độc lập với advantage $A$ và $A'$. Khi đó $2\operatorname{Cov}=\mathbb{E}[(w(A)-w(A'))(A-A')]$. Trọng số không giảm, nên hai thừa số luôn cùng dấu, và tích không bao giờ âm. Kết hợp với đẳng thức chênh lệch hiệu năng (performance difference), ta được: hành vi sau khi ưu tiên không tệ hơn hành vi cũ. Muốn tốt hơn *hẳn*, phải có những trạng thái mà nó thật sự ghé qua và ở đó advantage trung bình dương.
+Vì sao hiệp phương sai không âm? Rút hai hành động độc lập với advantage $A$ và $A'$. Khi đó $2\operatorname{Cov}=\mathbb{E}[(w(A)-w(A'))(A-A')]$. Hành động nào có advantage lớn hơn thì trọng số cũng không nhỏ hơn, nên hai thừa số không bao giờ trái dấu, và tích không bao giờ âm.
+
+Đó mới là chuyện ở một trạng thái. Để nói về cả ván chơi, ta cần đẳng thức chênh lệch return (performance difference, PG1.2): policy mới hơn policy cũ đúng bằng tổng advantage của policy cũ, cộng dọc theo đường đi của policy mới. Trạng thái nào cũng góp một số không âm thì tổng không âm, vậy hành vi sau khi ưu tiên không tệ hơn hành vi cũ. Muốn tốt hơn *hẳn*, phải có những trạng thái mà nó thật sự ghé qua và ở đó advantage trung bình dương.
 
 Thử với hai hành động có advantage $-1$ và $+1$, xuất hiện đều nhau. Trọng số $1$ và $3$ cho xác suất $(0{,}25;\,0{,}75)$, advantage trung bình $0{,}5$. Giờ giả sử critic ước lượng nhầm và đảo thứ hạng, trọng số thành $3$ và $1$. Advantage thật trung bình là $-0{,}5$: ta vừa cần mẫn dồn dữ liệu về phía tệ hơn. Định lý đứng vững nhờ hai chữ "advantage *thật*". Return trung bình của dữ liệu sau khi cân lại không cho biết thứ hạng của bạn có đúng hay không.
+
+:::far Trọng số đặt trong loss hay đặt trong cách bốc mẫu?
+Chọn $w=e^{A/T}$ thì hành vi mới $\beta_w$ trùng với nghiệm mà AWR tìm ở O2.9. AWR bốc mẫu đều rồi nhân $w$ vào loss, còn ở đây ta bốc theo $w$ và để loss yên. Về trung bình, hai gradient chỉ khác nhau một hằng số là $\mathbb{E}[w]$. Khác biệt thật nằm ở chỗ bốc lại thì *mọi* loss dùng chung batch ấy đều bị cân theo, kể cả loss của critic. Vì vậy ReD phải để ý chuyện này, còn AWR thì không.
+:::
 
 ## O6.9 | ReD, ODPR, OPER: đọc đúng phiên bản
 
@@ -153,9 +169,11 @@ Công thức của bài này cũng khác bản gốc một chút. Theo phương 
 
 ## O6.10 | Lấy mẫu theo quỹ đạo hay theo bước?
 
-Ngay cả khi chưa ưu tiên gì, bạn đã chọn một kiểu cân rồi mà có thể không biết. Cho hai quỹ đạo dài $1$ và $9$ bước. Chọn đều trên các *bước* thì quỹ đạo dài chiếm $0{,}9$. Chọn đều quỹ đạo trước rồi chọn bước sau thì mỗi quỹ đạo chiếm $0{,}5$. Cùng gọi là "lấy mẫu đều", hai cách khác nhau tới mức ấy. Hãy ghi rõ đơn vị trước khi so return của hai phương pháp.
+Ngay cả khi chưa ưu tiên gì, bạn đã chọn một kiểu cân rồi mà có thể không biết. Cho hai quỹ đạo dài $1$ và $9$ bước. Chọn đều trên các *bước* thì quỹ đạo dài chiếm $0{,}9$. Chọn đều quỹ đạo trước rồi chọn bước sau thì mỗi quỹ đạo chiếm $0{,}5$. Cùng gọi là "lấy mẫu đều", hai cách khác nhau tới mức ấy. MT2.2 có đúng cái bẫy này với văn bản: bốc đều tài liệu thì nguồn dài vẫn chiếm gần hết số token. Hãy ghi rõ đơn vị trước khi so return của hai phương pháp.
 
-Khi báo cáo số mẫu hiệu dụng, công thức hay dùng là $(\sum w)^2/\sum w^2$. Với bốn trọng số của O6.5, nó cho $400/199\approx2{,}01$: bốn quỹ đạo, nhưng chỉ còn sức nặng của khoảng hai. Con số này đo mức *tập trung* của trọng số. Nó không biết những dòng ấy có độc lập với nhau hay không. Một episode được đọc lại một trăm lần vẫn chỉ là một lần trải nghiệm. Và nhớ rằng trọng số bằng $0$ là xóa hẳn, trong khi mức nền rất nhỏ thì trên lý thuyết vẫn giữ, còn trong một lần huấn luyện hữu hạn thì gần như xóa.
+Khi báo cáo số mẫu hiệu dụng, công thức hay dùng là $(\sum w)^2/\sum w^2$. Với bốn trọng số của O6.5, nó cho $400/199\approx2{,}01$: bốn quỹ đạo, nhưng chỉ còn sức nặng của khoảng hai. Con số này đo mức *tập trung* của trọng số. Nó không biết những dòng ấy có độc lập với nhau hay không: một episode được đọc lại một trăm lần vẫn chỉ là một lần trải nghiệm.
+
+Cũng nên phân biệt trọng số bằng $0$ với trọng số rất nhỏ. Bằng $0$ là xóa hẳn. Rất nhỏ thì trên lý thuyết vẫn giữ, còn trong một lần huấn luyện hữu hạn thì gần như xóa.
 
 ## O6.11 | Làm một thí nghiệm cân dữ liệu cho tử tế
 

@@ -1,0 +1,1 @@
+# Bài đi một mạch từ ô ảnh tới CLIP, câu hỏi rải ở hầu hết các mục, nên cả bài là phần lõi.

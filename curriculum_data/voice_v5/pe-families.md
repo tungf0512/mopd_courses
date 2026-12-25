@@ -23,8 +23,8 @@ Mô hình nhận một chồng vector. Token nào đứng trước, token nào �
 - Suy ra vì sao tích của hai vector sinusoidal chỉ phụ thuộc khoảng cách.
 - Phân biệt bias theo khoảng cách, bucket và mask.
 - Tính trọng số ALiBi và giải thích vì sao một token ở xa vẫn có thể thắng.
-.pre F6, F7 và AT1 về attention, LA1 về tích vô hướng và phép quay.
-.next PE2 đi sâu vào RoPE; KV3 bàn khi nào cache còn dùng lại được.
+.pre AT1 về công thức điểm số, có sẵn một chỗ cho độ lệch vị trí; F6 về việc attention không biết thứ tự; F7 về RoPE trong một khối; LA1 về phép quay.
+.next PE2 đi sâu vào RoPE; KV3 bàn khi nào cache còn dùng lại được, trong đó có lúc đổi cách mã hóa vị trí.
 [[/]]
 
 ## PE1.1 | Thứ tự chui vào attention qua cửa nào?
@@ -39,7 +39,7 @@ Có ba cửa thường gặp:
 2. **Sửa điểm số.** Giữ nguyên query và key, chỉ cộng thêm một số tùy theo khoảng cách.
 3. **Biến đổi query và key.** Xoay chúng theo vị trí trước khi nhân, như RoPE.
 
-Ba cách này cho ra ba phép tính khác nhau thật sự. Khi gặp một mô hình mới, hãy hỏi: vị trí vào trước hay sau phép chiếu, có đi vào value không, được học hay cố định, và có khác nhau giữa các layer và head không. Câu trả lời quyết định hai checkpoint có thay thế được cho nhau không và cache cần nhớ những gì.
+Ba cách này cho ra ba phép tính khác nhau. Khi gặp một mô hình mới, hãy hỏi: vị trí vào trước hay sau phép chiếu, có đi vào value không, được học hay cố định, và có khác nhau giữa các layer và head không. Câu trả lời quyết định hai checkpoint có thay thế được cho nhau không và cache cần nhớ những gì.
 
 [[5 anim]]
 % scene=rope id=anim-pe-families-1
@@ -55,11 +55,11 @@ Ba cách này cho ra ba phép tính khác nhau thật sự. Khi gặp một mô 
 
 Cách này dễ nghĩ ra nhất. Ta lập một bảng, mỗi vị trí $t$ có một hàng $p_t$ được học, rồi cộng nó vào embedding của token: $x_t+p_t$. Sau đó query và key được chiếu từ tổng ấy như bình thường.
 
-Điểm số giờ trông ra sao? Viết vector theo hàng và gộp hai phép chiếu thành $A=W_QW_K^\top$. Trước khi chia tỉ lệ, điểm giữa vị trí $i$ và $j$ là
+Muốn biết vị trí đã đi đâu trong điểm số, ta viết điểm số ra. Dùng vector hàng, query ở vị trí $i$ là $(x_i+p_i)W_Q$ và key ở vị trí $j$ là $(x_j+p_j)W_K$. Nhân query với chuyển vị của key, hai phép chiếu đứng cạnh nhau ở giữa, nên gộp chúng thành $A=W_QW_K^\top$. Trước khi chia tỉ lệ, điểm số là
 
 $$(x_i+p_i)\,A\,(x_j+p_j)^\top$$
 
-Nhân ra, ta có bốn hạng: nội dung gặp nội dung, nội dung gặp vị trí, vị trí gặp nội dung, và vị trí gặp vị trí. Hai hạng ở giữa hay bị bỏ quên. Lấy ví dụ một chiều với $W_Q=W_K=1$, $x_i=2$, $p_i=1$, $x_j=3$, $p_j=4$. Điểm số là $3\times7=21$, và bốn hạng lần lượt là $6$, $8$, $3$, $4$, cộng lại đúng $21$. Bỏ hai hạng chéo thì chỉ còn $10$, tức là một phép tính khác hẳn.
+Đây là tích của hai tổng, nên nhân ra được bốn hạng: nội dung gặp nội dung, nội dung gặp vị trí, vị trí gặp nội dung, và vị trí gặp vị trí. Hai hạng ở giữa hay bị bỏ quên. Lấy ví dụ một chiều với $W_Q=W_K=1$, $x_i=2$, $p_i=1$, $x_j=3$, $p_j=4$. Điểm số là $3\times7=21$, và bốn hạng lần lượt là $2\cdot3=6$, $2\cdot4=8$, $1\cdot3=3$, $1\cdot4=4$, cộng lại đúng $21$. Bỏ hai hạng chéo thì chỉ còn $10$, tức là một phép tính khác hẳn.
 
 Vì có hai hạng chéo ấy, ảnh hưởng của vị trí không thể tóm gọn thành một con số chỉ phụ thuộc $i-j$. Bạn cũng không thể lấy $p_i\cdot p_j$ rồi bảo đó là phần vị trí của attention.
 
@@ -71,11 +71,15 @@ Nếu không muốn một cái bảng có giới hạn, ta có thể dùng công
 
 $$p(t)=(\sin t\omega,\ \cos t\omega)$$
 
-Hãy nghĩ tới đầu kim đồng hồ, cứ thêm một token thì kim quay thêm góc $\omega$. Từ hình ảnh ấy suy ra hai điều. Đi thêm $\delta$ token tương đương với quay thêm góc $\delta\omega$, bất kể đang đứng ở đâu. Và tích vô hướng của hai kim là $\cos((t-s)\omega)$, chỉ phụ thuộc khoảng cách.
+Hãy nghĩ tới đầu kim đồng hồ, cứ thêm một token thì kim quay thêm góc $\omega$. Đi thêm $\delta$ token là quay thêm góc $\delta\omega$, bất kể đang đứng ở đâu. Còn tích vô hướng của hai kim, một ở vị trí $t$ và một ở vị trí $s$, là
 
-Đẹp như vậy, nhưng nhớ rằng vector này vẫn được *cộng vào embedding* rồi đi qua các phép chiếu, giống cửa thứ nhất. Hai hạng chéo vẫn còn đó. Vì vậy cả mô hình không tự động trở nên bất biến khi dời văn bản.
+$$\sin t\omega\,\sin s\omega+\cos t\omega\,\cos s\omega=\cos\big((t-s)\omega\big)$$
 
-Một kim duy nhất thì quay hết vòng rồi lặp lại, nên người ta dùng nhiều tần số: kim nhanh phân biệt các token sát nhau, kim chậm phân biệt những khoảng xa. Cả nhóm kim mới cho biết vị trí, chứ từng chiều riêng lẻ thì không phải mã số của vị trí nào cả. Máy tính lại chỉ lưu số với độ chính xác hữu hạn.
+Đây là công thức cộng góc quen thuộc. Vị trí $t$ và $s$ riêng lẻ biến mất, chỉ còn khoảng cách $t-s$.
+
+Đẹp như vậy, nhưng nhớ rằng vector này vẫn được *cộng vào embedding* rồi đi qua các phép chiếu, giống bảng học được ở PE1.2. Hai hạng chéo vẫn còn đó. Vì vậy cả mô hình không tự động trở nên bất biến khi dời văn bản.
+
+Một kim duy nhất thì quay hết vòng rồi lặp lại, nên người ta dùng nhiều tần số: kim nhanh phân biệt các token sát nhau, kim chậm phân biệt những khoảng xa. Phải đọc cả nhóm kim mới biết vị trí, còn từng chiều riêng lẻ thì không phải mã số của vị trí nào cả.
 
 Công thức tính được ở vị trí 1 triệu cũng dễ như vị trí 10. Mô hình có hiểu vector ấy không lại là câu hỏi khác, tùy nó đã gặp những khoảng cách nào khi huấn luyện.
 
@@ -85,7 +89,7 @@ Sao phải vòng qua embedding, khi thứ ta muốn sửa là điểm số? Mộ
 
 $$\frac{q_i^\top k_j}{\sqrt{d_k}}+b_h\big(\text{bucket}(i-j)\big)$$
 
-Độ lệch $b_h$ được học và có thể khác nhau ở mỗi head $h$. Học một số riêng cho từng khoảng cách thì tốn, nên người ta gom các khoảng cách vào từng nhóm, gọi là *bucket*. Đây là một nhóm tiêu biểu; có những cách mã hóa tương đối khác sửa cả vector hoặc thêm hạng nội dung gặp vị trí.
+Đây chính là số hạng $b_j$ mà công thức ở AT1 đã chừa sẵn. Độ lệch $b_h$ được học và có thể khác nhau ở mỗi head $h$. Học một số riêng cho từng khoảng cách thì tốn, nên người ta gom các khoảng cách vào từng nhóm, gọi là *bucket*: chẳng hạn khoảng cách $1$, $2$, $3$ mỗi cái một nhóm, còn từ $64$ tới $127$ chung một nhóm. Cách này là một nhóm tiêu biểu; có những cách mã hóa tương đối khác sửa cả vector hoặc thêm hạng nội dung gặp vị trí.
 
 Hai khoảng cách chung bucket thì nhận cùng độ lệch. Điều đó chỉ làm *thước đo khoảng cách* thô đi. Token ở rất xa vẫn được nhìn nếu mask cho phép, và nội dung của nó vẫn góp vào điểm số như thường. Đừng nhầm "gom chung bucket" với "cắt bớt ngữ cảnh".
 
@@ -95,11 +99,15 @@ Khi đọc cấu hình, có ba chi tiết dễ sai: khoảng cách tính là $i-
 
 ALiBi đẩy ý tưởng trên tới mức giản dị nhất: chẳng cần học gì, cứ trừ điểm đều theo khoảng cách. Với causal attention, khi $j\le i$, độ lệch là $-m_h(i-j)$, trong đó $m_h>0$ là độ dốc của head $h$. Head dốc nhiều thì thiên về gần, head dốc ít thì nhìn xa hơn.
 
-Ta tính thử. Ba key cách query $0$, $1$, $2$ token, điểm nội dung đều bằng $0$, độ dốc $\ln2$. Mỗi bước lùi xa nhân trọng số thô với $1/2$, nên ba giá trị là $1$, $1/2$, $1/4$. Chia cho tổng $7/4$, ta được $4/7$, $2/7$, $1/7$.
+Ta tính thử. Ba key cách query $0$, $1$, $2$ token, điểm nội dung đều bằng $0$, độ dốc $\ln2$. Softmax lấy $e$ mũ điểm số, mà $e^{-\ln2}=1/2$, nên mỗi lần trừ $\ln2$ là một lần chia đôi trọng số thô. Ba giá trị là $1$, $1/2$, $1/4$. Chia cho tổng $7/4$, ta được $4/7$, $2/7$, $1/7$.
 
 Token xa nhất chỉ còn $1/7$, nhưng nó chưa bị loại. Nếu nội dung của nó khớp đủ mạnh, điểm nội dung sẽ bù lại phần bị trừ và nó thắng. ALiBi tạo ra một *thiên hướng* nghiêng về gần, còn mask mới là thứ cấm hẳn.
 
 Bài báo ALiBi có những thí nghiệm cho mô hình chạy ở độ dài lớn hơn lúc huấn luyện. Kết quả đó gắn với kiến trúc, dữ liệu và bộ độ dốc trong bài. Dùng cho mô hình khác thì bạn cần thử lại.
+
+:::far Độ lệch vị trí là một prior
+Vì $e^{s+b}=e^s\,e^b$, trọng số cuối tỉ lệ với hai thừa số: $e^s$ do nội dung quyết định, $e^b$ đã có trước khi đọc nội dung. Quy tắc Bayes ở PB1 cũng nhân hai thứ như vậy, và $e^b$ ngồi đúng chỗ của prior. Prior của ALiBi nói "chưa biết gì thì nghiêng về token gần": mỗi bước xa thêm lại nhân với cùng một số nhỏ hơn 1, giống hệ số chiết khấu $\gamma$ ở R1. Còn mask là một prior bằng đúng 0, nội dung khớp mấy cũng không cứu được.
+:::
 
 ## PE1.6 | Vậy cách nào tốt nhất?
 
@@ -107,7 +115,7 @@ Bài báo ALiBi có những thí nghiệm cho mô hình chạy ở độ dài l�
 
 Cũng đừng nghĩ tới việc đổi cách mã hóa trên một mô hình đã huấn luyện như bật tắt công tắc. Trọng số đã quen với tín hiệu cũ, nên thường phải chuyển đổi hoặc huấn luyện thêm.
 
-Lab dưới đây kiểm tra ba phép tính của bài bằng Python thuần. Làm xong, bạn thử trả lời: công thức sóng sin tính được ở mọi $t$, vậy còn thiếu bằng chứng gì để nói mô hình tìm được thông tin ở $t$ rất lớn? [PE2](lesson:pe-rotary) mở cánh cửa thứ ba, RoPE, và cho thấy tính chất khoảng cách đẹp đẽ của nó đòi hỏi những điều kiện nào.
+Lab dưới đây kiểm tra ba phép tính của bài bằng Python thuần. Làm xong, bạn thử trả lời: công thức sóng sin tính được ở mọi $t$, vậy còn thiếu bằng chứng gì để nói mô hình tìm được thông tin ở $t$ rất lớn? [PE2](lesson:pe-rotary) mở cánh cửa thứ ba, RoPE: đem đúng chiếc kim ở PE1.3 ra khỏi embedding, đặt thẳng vào query và key, và hai hạng chéo biến mất.
 
 [[23 code]]
 .title PE1 · Ba cách đưa vị trí vào, tính bằng số nhỏ

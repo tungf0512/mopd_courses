@@ -1,0 +1,9 @@
+$h_L$ :: Activation ở lớp $L$: vector của một token trên residual stream sau khi $L$ lớp đã ghi :: IN1.1
+$h_0$ :: Embedding của token, thứ có sẵn trên residual stream trước lớp đầu tiên :: IN1.1
+$\Delta_\ell$ :: Phần mà lớp $\ell$ cộng thêm vào residual stream :: IN1.1
+$A,\ B,\ C,\ D$ :: Bốn activation tự đặt: $A$, $B$ là câu đúng, $C$, $D$ là câu sai :: IN1.2
+$w$ :: Hướng của probe; nhân vô hướng với $h$ thì ra điểm số :: IN1.2
+$b$ :: Số cộng thêm để dời ngưỡng của probe :: IN1.3
+$\sigma$ :: Hàm sigmoid, biến điểm số thành xác suất. Ở đây không phải độ lệch chuẩn :: IN1.3
+$x,\ y$ :: Hai con số của một activation trong ví dụ bốn điểm; $y$ ở đây không phải nhãn :: IN1.4
+$\text{acc}$ :: Độ chính xác của probe trên token mới, với một bộ nhãn cho trước :: IN1.5

@@ -22,7 +22,7 @@ Một thầy chỉ nói "đáp án là A". Một thầy khác nói "A hợp lý 
 - Tính cross-entropy, entropy của teacher và hai chiều KL trên cùng một ví dụ.
 - Suy ra gradient $T(p_T-q_T)$, hiểu hệ số $T^2$ để làm gì và nó không làm được gì.
 - Đọc một bản cài đặt mà không nhầm log-xác suất với xác suất, hay cách lấy trung bình.
-.pre F2, F3 và B7; B2 về tokenizer. MR1 có thể đọc như một tấm bản đồ.
+.pre F2 về entropy, cross-entropy và KL; F3 về ước lượng gradient; B7 về quy tắc chuỗi; B2 về tokenizer. MR1 có thể đọc như một tấm bản đồ.
 .next KD2 bàn giá trị và gradient khi phải lấy mẫu; KD3 trộn nhiều teacher; MR14 khớp chênh lệch logit.
 [[/]]
 
@@ -30,7 +30,9 @@ Một thầy chỉ nói "đáp án là A". Một thầy khác nói "A hợp lý 
 
 Distillation là để một mô hình (student) học từ tín hiệu của mô hình khác (teacher). Nghe hai chữ thầy trò, ta dễ hình dung thầy to trò nhỏ. Nén mô hình đúng là công dụng phổ biến nhất, nhưng student không bắt buộc phải nhỏ hơn: MOPD chẳng hạn có thể gộp nhiều checkpoint chuyên biệt cùng kiến trúc vào một mô hình.
 
-Điều cần hỏi trước khi chọn loss là teacher đưa ra thứ gì. Có thể là một câu trả lời trọn vẹn, là phân phối của token kế tiếp, là biểu diễn ở một tầng bên trong, hoặc một lời nhận xét về kết quả. [MR1](lesson:mr1) đã phân loại các họ này. Ở đây ta chọn thứ thứ hai và cố định một đoạn đang viết dở, gọi là $h$. Tại $h$, teacher có phân phối $q$ và student có phân phối $p$ trên các token kế tiếp. Để so $q$ với $p$, mỗi vị trí trong hai vector phải chỉ cùng một token. Hai vector dài bằng nhau chưa đủ: với hai tokenizer khác nhau, token số 100 bên này có thể chẳng liên quan gì token số 100 bên kia, mà phép trừ thì vẫn chạy ngon lành. [MR7](lesson:mr7) xử lý trường hợp đó. Teacher cũng có thể được xem thêm thông tin mà student không thấy, miễn là bạn ghi rõ mỗi bên thấy gì.
+Điều cần hỏi trước khi chọn loss là teacher đưa ra thứ gì. Có thể là một câu trả lời trọn vẹn, là phân phối của token kế tiếp, là biểu diễn ở một tầng bên trong, hoặc một lời nhận xét về kết quả. [MR1](lesson:mr1) đã phân loại các họ này. Ở đây ta chọn thứ thứ hai và cố định một đoạn đang viết dở, gọi là $h$. Tại $h$, teacher có phân phối $q$ và student có phân phối $p$ trên các token kế tiếp.
+
+Để so $q$ với $p$, mỗi vị trí trong hai vector phải chỉ cùng một token. Hai vector dài bằng nhau chưa đủ: với hai tokenizer khác nhau, token số 100 bên này có thể chẳng liên quan gì token số 100 bên kia, mà phép trừ thì vẫn chạy ngon lành. [MR7](lesson:mr7) xử lý trường hợp đó. Teacher cũng có thể được xem thêm thông tin mà student không thấy, miễn là bạn ghi rõ mỗi bên thấy gì.
 
 [[5 anim]]
 % scene=klfit id=anim-kd-distributions-1
@@ -59,13 +61,19 @@ Có nhãn mềm rồi, đo khoảng cách giữa student và teacher bằng gì?
 
 Tại một $h$ cố định với teacher đứng yên, $H(q)$ không phụ thuộc student. Đạo hàm của nó bằng 0, nên hai loss cho cùng một gradient. Con số thì khác: khi student khớp hoàn toàn ($p=q$), KL bằng 0 còn cross-entropy vẫn bằng $H(q)$. Vì vậy thấy cross-entropy ở lĩnh vực văn cao hơn ở lĩnh vực toán thì chưa thể nói student kém văn. Có thể chỉ vì teacher vốn phân vân hơn khi viết văn.
 
-Ta tính một ví dụ và sẽ dùng nó tới cuối bài: $q=[0{,}8;\,0{,}2]$, $p=[0{,}5;\,0{,}5]$. Cross-entropy là $\ln2\approx0{,}6931$. Entropy của teacher là $H(q)\approx0{,}5004$. Trừ đi được forward KL $\approx0{,}1927$. Đảo chiều, reverse KL khoảng $0{,}2231$, khác cả giá trị lẫn gradient. Với nhãn mềm, gradient theo logit của student là $p-q=[-0{,}3;\,+0{,}3]$. Với nhãn cứng chọn token đầu, gradient là $[-0{,}5;\,+0{,}5]$, kéo mạnh hơn và không chừa phần nào cho token thứ hai. Nếu nhãn cứng được rút ngẫu nhiên từ chính $q$, trung bình nhiều lần sẽ về lại nhãn mềm; mục KD1.8 tính cụ thể.
+Ta tính một ví dụ và sẽ dùng nó tới cuối bài: $q=[0{,}8;\,0{,}2]$, $p=[0{,}5;\,0{,}5]$. Student cho token nào cũng $0{,}5$, nên cross-entropy là $-\ln0{,}5=\ln2\approx0{,}6931$. Entropy của teacher là $H(q)=-0{,}8\ln0{,}8-0{,}2\ln0{,}2\approx0{,}5004$. Trừ đi được forward KL $\approx0{,}1927$. Đảo chiều, reverse KL khoảng $0{,}2231$, khác cả giá trị lẫn gradient.
+
+Với nhãn mềm, gradient theo logit của student là $p-q=[-0{,}3;\,+0{,}3]$, tức "student trừ teacher". Bạn đã gặp nó ở SFT dưới dạng "xác suất trừ đáp án" (SF1.3): SFT là trường hợp teacher dồn hết xác suất vào một token. Với nhãn cứng chọn token đầu như thế, gradient là $[-0{,}5;\,+0{,}5]$, kéo mạnh hơn và không chừa phần nào cho token thứ hai. Nếu nhãn cứng được rút ngẫu nhiên từ chính $q$, trung bình nhiều lần sẽ về lại nhãn mềm; mục KD1.8 tính cụ thể.
+
+:::far Trộn hai loss là trộn hai nhãn
+Quay lại loss có $\alpha$ ở KD1.2, khi chưa dùng temperature. Cross-entropy cộng thẳng theo nhãn, nên $\alpha$ phần với nhãn thật cộng $1-\alpha$ phần với teacher đúng bằng một cross-entropy duy nhất, có nhãn là hỗn hợp của hai nhãn theo cùng tỉ lệ. Với $q=[0{,}8;\,0{,}2]$, nhãn thật là token đầu và $\alpha=0{,}5$, đích chung là $[0{,}9;\,0{,}1]$. [KD3](lesson:kd-mixtures) dùng đúng nhận xét này cho hai teacher, rồi hỏi: đảo chiều KL thì còn vậy không?
+:::
 
 ## KD1.4 | Temperature và hệ số $T^2$
 
 Teacher giỏi thường rất tự tin: token đầu $0{,}999$, phần còn lại gần như 0. Lúc đó nhãn mềm chẳng khác nhãn cứng bao nhiêu. Temperature giúp phần thông tin nhỏ ấy hiện ra. Ta chia logit của cả hai mô hình cho $T>0$ trước khi lấy softmax: $q_T=\operatorname{softmax}(z_{\text{Teacher}}/T)$ và $p_T=\operatorname{softmax}(z_{\text{Student}}/T)$. $T$ càng lớn, phân phối càng phẳng.
 
-Loss thường dùng là $T^2\,\mathrm{KL}(q_T\,\|\,p_T)$, với teacher đứng yên. Vì sao lại nhân $T^2$? Đạo hàm của KL theo logit *đã chia* là $p_T-q_T$. Logit gốc bị chia cho $T$, nên quy tắc chuỗi cho thêm $1/T$. Nhân với $T^2$ ở ngoài thì còn lại một $T$:
+Loss thường dùng là $T^2\,\mathrm{KL}(q_T\,\|\,p_T)$, với teacher đứng yên. Vì sao lại nhân $T^2$? Theo mục trước, đạo hàm của KL theo logit *đã chia* là $p_T-q_T$. Logit gốc bị chia cho $T$, nên quy tắc chuỗi cho thêm $1/T$. Nhân với $T^2$ ở ngoài thì còn lại một $T$:
 
 [[16 formula]]
 % công thức (giữ nguyên): \frac{\partial\,[T^2D_{\mathrm{KL}}(q_T\Vert p_T)]}{\partial z_{S,j}}=T\,(p_{T,j}-q_{T,j})
@@ -73,6 +81,10 @@ Loss thường dùng là $T^2\,\mathrm{KL}(q_T\,\|\,p_T)$, với teacher đứng
 [[/]]
 
 Thử với logit teacher $[\ln4;\,0]$ và student $[0;\,0]$. Ở $T=1$ ta có lại $q=[0{,}8;\,0{,}2]$. Ở $T=2$, $q_T=[2/3;\,1/3]$ còn $p_T$ vẫn $[1/2;\,1/2]$, và gradient đã nhân là $[-1/3;\,+1/3]$. So với $[-0{,}3;\,+0{,}3]$ thì gần nhưng không bằng. Khi $T$ lớn, $p_T-q_T$ co lại xấp xỉ theo $1/T$, nên nhân thêm $T$ giữ cho gradient không teo mất. Đó là công việc của $T^2$: giữ độ lớn ở cùng cỡ. Nó không làm cho mọi temperature cho cùng một gradient.
+
+:::slow Vì sao chênh lệch co lại theo $1/T$?
+Hai logit của teacher cách nhau $\ln4\approx1{,}39$. Chia cho $T=4$, khoảng cách chỉ còn $0{,}35$. Softmax của hai số gần bằng nhau thì gần như chia đều: teacher cho token đầu khoảng $0{,}586$, student vẫn $0{,}5$. Hiệu giữa họ là $0{,}086$, nhỏ hơn hiệu $0{,}3$ lúc đầu khoảng $3{,}5$ lần. Nhân lại với $T=4$ thì được $0{,}34$, trở về cùng cỡ.
+:::
 
 Từ "temperature" còn xuất hiện ở một nơi khác, và đây là chỗ hay lẫn nhất. Temperature trong loss đổi hình dạng của mục tiêu. Temperature (hay top-p) lúc sinh câu đổi những đoạn $h$ mà bạn thu được. Hai con số có thể khác nhau, nhưng phải ghi cả hai. Nếu câu được sinh bằng một phân phối đã biến đổi mà log-xác suất lại chấm ở $T=1$, giả định "mẫu lấy từ chính student" cần được xem lại. Khi có nhiều teacher, chỉnh temperature riêng cho từng người trước khi trộn sẽ đổi cả ý nghĩa của mục tiêu chung, như bạn sẽ thấy ở [KD3](lesson:kd-mixtures).
 
@@ -132,7 +144,7 @@ Nếu teacher được đặt temperature 2 thì tỉ số hai xác suất chỉ
 
 ## KD1.9 | Có nhân $T^2$ hay không thì khác gì?
 
-Bạn sẽ gặp cả hai cách viết. Gọi temperature là $\tau$, logit teacher là $a$, logit student là $z$. Không nhân gì, đạo hàm của forward KL theo $z$ là $(p_\tau-q_\tau)/\tau$. Nhân $\tau^2$, nó thành $\tau(p_\tau-q_\tau)$. Với một $\tau$ cố định và student đủ linh hoạt, cả hai có cùng điểm tối ưu, chỉ khác độ lớn gradient. Nếu loss chỉ có mỗi số hạng này, chỉnh learning rate là bù được.
+Bạn sẽ gặp cả hai cách viết. Gọi temperature là $\tau$, logit teacher là $a$, logit student là $z$. Không nhân gì, đạo hàm của forward KL theo $z$ là $(p_\tau-q_\tau)/\tau$. Nhân $\tau^2$, nó thành $\tau(p_\tau-q_\tau)$. Với một $\tau$ cố định, hai loss chỉ hơn nhau một hệ số dương, nên chúng có cùng điểm tối ưu và chỉ khác độ lớn gradient. Nếu loss chỉ có mỗi số hạng này, chỉnh learning rate là bù được.
 
 Đổi chính $\tau$ lại là chuyện khác, vì mục tiêu $q_\tau$ đã khác. Không learning rate nào bù được. Và nếu mẫu được sinh ở một temperature còn chấm ở temperature khác, hãy ghi phân phối thật sự đã sinh ra mẫu. [KL2](lesson:kl-trust-geometry) nói về độ cong của KL theo từng hệ tọa độ, [KL3](lesson:kl-estimation-audit) giúp bạn đo cẩn thận khi xác suất rất nhỏ.
 

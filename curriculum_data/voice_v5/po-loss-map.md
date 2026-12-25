@@ -19,8 +19,8 @@ Năm cái tên, năm công thức, và ai cũng nói phương pháp của mình 
 - Tính điểm cân bằng khi $20\%$ nhãn trái ngược.
 - Phát hiện trường hợp câu thắng lẫn câu thua đều khó sinh hơn trước mà loss vẫn đẹp.
 - Chọn loss theo loại nhãn, bộ nhớ và độ dài câu, rồi so sánh cho công bằng.
-.pre DP1–DP5, IP1–IP2, SP1–SP2 và KT1–KT2.
-.next PO2 về vòng lặp trực tuyến.
+.pre Các bài DP1–DP5, IP1–IP2, SP1–SP2 và KT1–KT2. Nếu cần ôn nhanh: DP2 về lực đẩy của DPO, IP2 về mức đích, SP1 về điểm trung bình, KT1 về điểm mốc.
+.next PO2 để mô hình tự sinh cặp mới rồi học theo vòng lặp.
 [[/]]
 
 ## PO1.1 | Một núm vặn chung
@@ -29,7 +29,7 @@ Bạn có trong tay các cặp câu trả lời, mỗi cặp có một câu đư
 
 Cách dễ nhất để so là tìm một thứ mà chúng cùng tác động vào. Ta chọn **độ chênh điểm $h$ giữa câu thắng và câu thua**. Hãy nghĩ $h$ như một núm vặn: mỗi loss quyết định vặn mạnh tới đâu và dừng ở chỗ nào. KTO là trường hợp hơi khác, vì nó đẩy từng câu lên hoặc xuống so với một điểm mốc, còn độ chênh chỉ thay đổi theo.
 
-Trước khi so, cần nhớ "điểm" ở mỗi phương pháp không giống nhau. Với DPO, IPO và KTO, điểm của một câu là log-ratio so với mô hình tham chiếu. Với SimPO, nó là log-xác suất trung bình mỗi token, không có mô hình tham chiếu. Khác biệt này quan trọng ngang với hình dạng của loss.
+Trước khi so, cần nhớ "điểm" ở mỗi phương pháp không giống nhau. Với DPO, IPO và KTO, điểm của một câu là log-ratio, tức log-xác suất theo mô hình đang học trừ log-xác suất theo mô hình tham chiếu. Với SimPO, nó là log-xác suất trung bình mỗi token, không có mô hình tham chiếu. Khác biệt này quan trọng ngang với hình dạng của loss.
 
 [[4 anim]]
 % scene=prefloss id=anim-po-loss-map-1
@@ -47,35 +47,41 @@ Lực đẩy lên núm vặn chính là đạo hàm của loss theo $h$. Dấu �
 
 Lấy $\beta=1$ và $\tau=1$ rồi thử hai điểm. Khi $h=0$, DPO đẩy với lực $0{,}5$, IPO đẩy với lực $1$. Cả hai cùng muốn tách hai câu ra. Khi $h=3$, DPO vẫn đẩy tiếp nhưng rất nhẹ, khoảng $0{,}047$. IPO thì **kéo ngược lại** với lực $5$, vì mức đích của nó chỉ là $h=0{,}5$.
 
-Giống như có hai huấn luyện viên. Người thứ nhất lúc nào cũng nói "nữa đi", mỗi lần một nhỏ giọng hơn. Người thứ hai kẻ một vạch trên sân, bạn chạy quá thì gọi quay lại. Nếu mọi cặp trong dữ liệu đều một chiều, người thứ nhất sẽ đưa bạn đi mãi. Mô hình trở nên quá tự tin vào những cặp nó đã thuộc, và đó là điều IPO được thiết kế để tránh.
+Giống như có hai huấn luyện viên. Người thứ nhất lúc nào cũng nói "nữa đi", mỗi lần một nhỏ giọng hơn. Người thứ hai kẻ một vạch trên sân, bạn chạy quá thì gọi quay lại. SimPO thuộc về người thứ nhất: biên $\gamma$ ở SP1 chỉ khiến anh ta giữ giọng to lâu hơn, chứ không kẻ vạch nào. Nếu mọi cặp trong dữ liệu đều một chiều, người thứ nhất sẽ đưa bạn đi mãi. Mô hình trở nên quá tự tin vào những cặp nó đã thuộc, và đó là điều IPO được thiết kế để tránh.
 
 ## PO1.3 | Nếu $20\%$ nhãn nói ngược lại
 
-Thế có phải DPO lúc nào cũng chạy ra vô hạn? Giả sử một cặp được nhiều người chấm và $80\%$ chọn $A$. Giờ huấn luyện viên thứ nhất nghe thêm một nhóm nhỏ hô "quay lại". Ta lấy trung bình loss theo hai chiều nhãn và tìm chỗ hai lực cân nhau:
+Thế có phải DPO lúc nào cũng chạy ra vô hạn? Giả sử một cặp được nhiều người chấm và $80\%$ chọn $A$. Giờ huấn luyện viên thứ nhất nghe thêm một nhóm nhỏ hô "quay lại". Phiếu chọn $A$ đẩy $h$ lên với lực $0{,}8\,\beta\sigma(-\beta h)$, phiếu chọn $B$ kéo $h$ xuống với lực $0{,}2\,\beta\sigma(\beta h)$. Viết $\sigma(-\beta h)=1-\sigma(\beta h)$ rồi cho hai lực bằng nhau, ta được $\sigma(\beta h)=0{,}8$. Làm tương tự với IPO, ta có hai chỗ dừng:
 
 - **DPO**: $h^*=\ln(0{,}8/0{,}2)/\beta\approx1{,}386$ với $\beta=1$. Tại đó $\sigma(\beta h^*)$ đúng bằng $0{,}8$.
 - **IPO**: $h^*=(2\times0{,}8-1)/(2\tau)=0{,}3$ với $\tau=1$. Điểm dừng tỉ lệ với mức đồng thuận.
 
 Vậy là DPO cũng dừng, miễn là có người phản đối. Nó chỉ chạy mãi khi mỗi cặp có đúng một nhãn, vì khi ấy lựa chọn nào trông cũng như chắc chắn $100\%$. Phần lớn bộ dữ liệu lại đúng như vậy. [DP4](lesson:dpo-coverage) phân tích kỹ tình huống này.
 
+:::far Hai điểm dừng, hai loss quen thuộc
+DPO là log-loss của bài toán "câu nào thắng", và [IT3](lesson:it-logloss) đã chỉ ra log-loss trung bình thấp nhất khi ta báo đúng xác suất. Vì vậy nó dừng ở chỗ $\sigma(\beta h)$ bằng tỉ lệ phiếu. IPO là loss bình phương, mà loss bình phương luôn đưa ta về trung bình: $80\%$ phiếu đòi $0{,}5$, $20\%$ đòi $-0{,}5$, trung bình là $0{,}3$. Chọn giữa hai loss cũng là chọn giữa khớp xác suất và khớp trung bình.
+:::
+
 ## PO1.4 | SimPO và ORPO: bỏ mô hình tham chiếu
 
-DPO và IPO đều phải chấm mỗi câu thêm một lần bằng mô hình tham chiếu. Bỏ nó đi thì tiết kiệm bộ nhớ và một lượt tính, đổi lại không còn gì trong loss nhắc policy ở gần điểm xuất phát. SimPO chấp nhận điều đó, dùng điểm trung bình mỗi token và đòi thắng một biên $\gamma$. ORPO chọn cách khác: giữ loss SFT trên câu thắng, rồi cộng thêm một phần so sánh dựa trên odds, tức tỉ số giữa xác suất xảy ra và không xảy ra.
+DPO và IPO đều phải chấm mỗi câu thêm một lần bằng mô hình tham chiếu. Bỏ nó đi thì tiết kiệm bộ nhớ và một lượt tính, đổi lại không còn gì trong loss nhắc policy ở gần điểm xuất phát. SimPO chấp nhận điều đó, dùng điểm trung bình mỗi token và đòi thắng một biên $\gamma$. ORPO chọn cách khác: giữ loss SFT trên câu thắng, rồi cộng thêm một phần so sánh dựa trên odds, tức tỉ số giữa xác suất xảy ra và không xảy ra. Gọi $P$ là trung bình nhân của xác suất các token trong câu, đúng bằng $\exp$ của điểm trung bình ở SP1:
 
 [[15 formula]]
 % công thức (giữ nguyên): L_{\rm ORPO}=L_{\rm SFT}(y_w)-\lambda\log\sigma\!\left(\log\frac{P_w}{1-P_w}-\log\frac{P_l}{1-P_l}\right)
 .cap Phần đầu dạy mô hình viết được câu thắng. Phần sau đòi câu thắng có odds cao hơn câu thua.
 [[/]]
 
-Ở đây $P$ là trung bình nhân của xác suất các token trong câu. Thử với $P_w=0{,}5$ và $P_l=0{,}2$. Odds của câu thắng là $0{,}5/0{,}5=1$, của câu thua là $0{,}2/0{,}8=0{,}25$. Hiệu log-odds bằng $\ln4$, và $\sigma(\ln4)=0{,}8$, nên phần so sánh là $-\ln0{,}8\approx0{,}223$ (nhân với $\lambda$).
+Thử với $P_w=0{,}5$ và $P_l=0{,}2$. Odds của câu thắng là $0{,}5/0{,}5=1$, của câu thua là $0{,}2/0{,}8=0{,}25$. Hiệu log-odds bằng $\ln4$, và $\sigma(\ln4)=0{,}8$, nên phần so sánh là $-\ln0{,}8\approx0{,}223$ (nhân với $\lambda$).
 
 Cái neo của ORPO chính là phần SFT: nó giữ cho câu thắng có xác suất đủ cao. SimPO bản gốc không có cái neo nào như vậy.
 
 ## PO1.5 | Thắng mà cả hai cùng thua
 
-DPO, IPO và SimPO chỉ nhìn vào *hiệu* hai điểm. Điều đó mở ra một cái bẫy mà đường loss không bao giờ báo cho bạn.
+Cái neo giữ riêng câu thắng ấy không thừa. DPO, IPO và SimPO chỉ nhìn vào *hiệu* hai điểm, và điều đó mở ra một cái bẫy mà đường loss không bao giờ báo cho bạn.
 
-Giả sử trong lúc huấn luyện, log-xác suất của câu thắng đi từ $-10$ xuống $-12$, còn câu thua từ $-11$ xuống $-18$. Độ chênh tăng từ $1$ lên $6$, loss giảm rất đẹp. Nhưng câu thắng giờ khó sinh hơn trước $e^2\approx7{,}4$ lần. Xác suất rời khỏi cả hai câu phải đi đâu đó, và nó chảy sang những câu thứ ba không có trong dữ liệu. Chúng hay hay dở, ta không biết.
+Giả sử trong lúc huấn luyện, log-xác suất của câu thắng đi từ $-10$ xuống $-12$, còn câu thua từ $-11$ xuống $-18$. Để gọn, coi mô hình tham chiếu cho hai câu cùng xác suất. Độ chênh tăng từ $1$ lên $6$, loss giảm rất đẹp. Nhưng log-xác suất của câu thắng đã giảm 2, tức câu ấy khó sinh hơn trước $e^2\approx7{,}4$ lần.
+
+Tổng xác suất luôn bằng 1, nên phần rời khỏi cả hai câu phải chảy sang những câu thứ ba không có trong dữ liệu. Chúng hay hay dở, ta không biết. DP4 đã dựng sẵn trường hợp cực đoan: hai policy có cùng loss trên cặp, mà một policy dồn $91\%$ vào câu thứ ba.
 
 Razin và cộng sự gọi hiện tượng này là *likelihood displacement*. Cách phát hiện rất rẻ: vẽ log-xác suất của câu thắng và câu thua thành hai đường riêng, đừng chỉ vẽ độ chênh. Nếu câu thắng tụt mạnh, bạn có thể thêm một phần loss SFT, giảm learning rate, hoặc xem lại những cặp có hai câu quá giống nhau.
 
@@ -86,7 +92,7 @@ Razin và cộng sự gọi hiện tượng này là *likelihood displacement*. 
 
 ## PO1.6 | Chọn theo dữ liệu bạn đang có
 
-Giờ thì có thể biến mọi thứ thành một gợi ý khởi đầu. Hãy tìm dòng giống tình huống của bạn nhất:
+Những khác biệt vừa tính quy về vài câu hỏi về chính bạn: nhãn là cặp hay lẻ, có phiếu trái chiều không, bộ nhớ còn chỗ cho mô hình tham chiếu không. Hãy tìm dòng giống tình huống của bạn nhất, rồi coi nó là chỗ bắt đầu:
 
 - **Có cặp cùng prompt, nhãn khá sạch, đủ bộ nhớ cho mô hình tham chiếu**: bắt đầu với DPO. Đây là baseline có nhiều kết quả để đối chiếu nhất.
 - **Mỗi cặp gần như chắc chắn một chiều, mô hình nhanh chóng quá tự tin**: thử IPO, hoặc DPO kèm label smoothing và dừng sớm.

@@ -19,8 +19,8 @@ Bạn đứng ngoài phòng máy, chỉ nghe được tiếng động. Máy bên
 - Tính tay forward, backward, likelihood, smoothing và Viterbi, rồi hiểu vì sao code làm mọi thứ trong không gian log.
 - Đưa ra một phản ví dụ cho thấy ghép trạng thái hợp lý nhất ở từng thời điểm không cho ra đường đi hợp lý nhất.
 - Hiểu Baum–Welch đếm cái gì, xử lý chỗ nối giữa hai chuỗi ra sao, và HMM khác POMDP ở đâu.
-.pre CL2 (thuật toán EM); M3 (chuỗi Markov); F1 (công thức Bayes và độc lập có điều kiện).
-.next R12 thêm hành động vào bài toán trạng thái ẩn; F8 và N5 cho thấy các mô hình chuỗi khác đặt giả định khác thế nào.
+.pre CL2 cho EM và bảng trách nhiệm. M3 cho chuỗi Markov và mẹo chỉ nhìn một bước. F1 cho công thức Bayes và độc lập có điều kiện.
+.next TK3 dùng lại đúng cặp "cộng" và "lấy lớn nhất" để cắt chữ thành token. R12 thêm hành động vào bài toán trạng thái ẩn. F8 và N5 cho thấy các mô hình chuỗi khác đặt giả định khác thế nào.
 [[/]]
 
 Ở bài CL2 bạn đã gặp biến ẩn, nhưng mỗi điểm dữ liệu khi ấy đứng riêng một mình. Hôm nay chúng nối với nhau theo thời gian: trạng thái lúc này ảnh hưởng tới trạng thái lúc sau.
@@ -74,7 +74,9 @@ Lab cho phép một vài xác suất bằng 0 và dùng $\log 0=-\infty$. Khi g�
 
 Câu hỏi đầu tiên là likelihood. Theo định nghĩa, ta phải cộng xác suất của mọi chuỗi trạng thái có thể. Với $K$ trạng thái và $T$ bước thì có $K^T$ chuỗi, chỉ vài chục bước là không liệt kê nổi.
 
-May là hai câu chuyện khác nhau về quá khứ nhưng cùng dừng ở "lỗi" thì từ đó tiếp diễn như nhau, vì tương lai chỉ nhìn vào trạng thái hiện tại. Vậy ta gộp chúng thành một con số. Đặt $\alpha_t(j)=P(o_{1:t},z_t=j)$, tức là tổng xác suất của mọi câu chuyện khớp với các tín hiệu tới lúc $t$ và đang đứng ở $j$. Bước đầu là $\alpha_1(j)=\pi_jB_j(o_1)$. Các bước sau: cộng qua mọi trạng thái trước đó, rồi nhân với khả năng phát ra tín hiệu mới.
+May là hai câu chuyện khác nhau về quá khứ nhưng cùng dừng ở "lỗi" thì từ đó tiếp diễn như nhau, vì tương lai chỉ nhìn vào trạng thái hiện tại. M3.2 đã dùng chính lý do này để khỏi phải cộng từng đường đi. Vậy ta gộp chúng thành một con số.
+
+Đặt $\alpha_t(j)=P(o_{1:t},z_t=j)$, tức là tổng xác suất của mọi câu chuyện khớp với các tín hiệu tới lúc $t$ và đang đứng ở $j$. Bước đầu là $\alpha_1(j)=\pi_jB_j(o_1)$. Các bước sau: cộng qua mọi trạng thái trước đó, rồi nhân với khả năng phát ra tín hiệu mới.
 
 [[12 formula]]
 % công thức (giữ nguyên): \alpha_{t+1}(j)=B_j(o_{t+1})\sum_i\alpha_t(i)A_{ij},\qquad p(o_{1:T})=\sum_j\alpha_T(j)
@@ -87,7 +89,11 @@ $$\pi=(0{,}6;\ 0{,}4),\quad A=\begin{pmatrix}0{,}7&0{,}3\\0{,}4&0{,}6\end{pmatri
 
 Cột trái của $B$ là tín hiệu 0, cột phải là tín hiệu 1. Tín hiệu đầu là 0, nên $\alpha_1=(0{,}6\times0{,}5;\ 0{,}4\times0{,}1)=(0{,}3;\ 0{,}04)$.
 
-Sang bước hai, tín hiệu là 1. Với trạng thái "tốt": $0{,}5\times(0{,}3\times0{,}7+0{,}04\times0{,}4)=0{,}113$. Với trạng thái "lỗi": $0{,}9\times(0{,}3\times0{,}3+0{,}04\times0{,}6)=0{,}1026$. Bạn thử tự làm bước ba trước khi đọc tiếp. Kết quả là $\alpha_3=(0{,}06007;\ 0{,}009546)$, và likelihood bằng tổng của hai số này: $0{,}069616$.
+Sang bước hai, tín hiệu là 1. Tới "tốt" thì hoặc từ "tốt" ở lại, hoặc từ "lỗi" sang, cộng hai phần ấy rồi nhân với khả năng máy tốt kêu lạ: $0{,}5\times(0{,}3\times0{,}7+0{,}04\times0{,}4)=0{,}113$. Với trạng thái "lỗi", tính tương tự: $0{,}9\times(0{,}3\times0{,}3+0{,}04\times0{,}6)=0{,}1026$. Bạn thử tự làm bước ba trước khi đọc tiếp. Kết quả là $\alpha_3=(0{,}06007;\ 0{,}009546)$, và likelihood bằng tổng của hai số này: $0{,}069616$.
+
+:::slow Gộp sớm như vậy có làm sai tổng không?
+Tới "tốt" ở bước hai có hai câu chuyện: tốt–tốt nặng $0{,}105$, lỗi–tốt nặng $0{,}008$. Muốn đi tiếp sang "lỗi" rồi phát ra tín hiệu 0, câu chuyện nào cũng nhân thêm đúng $0{,}3\times0{,}1=0{,}03$. Nhân từng cái rồi cộng, hay cộng thành $0{,}113$ rồi nhân một lần, đều ra $0{,}00339$. Forward chỉ là phép đặt thừa số chung, làm lại ở mỗi bước.
+:::
 
 Vì các $\alpha$ nhỏ dần, nhiều người chuẩn hóa mỗi hàng cho tổng bằng 1 rồi lấy tổng hàng cuối làm likelihood. Khi đó đáp án luôn bằng 1! Thông tin nằm chính trong những hệ số vừa bị chia đi, nên nếu chuẩn hóa thì phải giữ chúng lại.
 
@@ -101,11 +107,13 @@ $$\beta_t(i)=\sum_jA_{ij}\,B_j(o_{t+1})\,\beta_{t+1}(j)$$
 
 Nhân hai nửa rồi chia cho likelihood, ta được xác suất của $z_t$ khi đã biết toàn bộ chuỗi: $\alpha_t(i)\beta_t(i)/p(o_{1:T})$. Phép này gọi là **smoothing**. Nếu chỉ dùng quá khứ và hiện tại thì gọi là filtering.
 
-Trong ví dụ, tính lùi cho $\beta_2=(0{,}38;\ 0{,}26)$ và $\beta_1=(0{,}2032;\ 0{,}2164)$. Vậy khả năng máy tốt ở bước đầu, khi đã nghe cả chuỗi, là
+Trong ví dụ, tín hiệu cuối là 0, nên đang "tốt" ở bước hai thì phần còn lại có xác suất $0{,}7\times0{,}5+0{,}3\times0{,}1=0{,}38$. Tính lùi cho đủ, ta có $\beta_2=(0{,}38;\ 0{,}26)$ và $\beta_1=(0{,}2032;\ 0{,}2164)$. Vậy khả năng máy tốt ở bước đầu, khi đã nghe cả chuỗi, là
 
-$$\frac{0{,}3\times0{,}2032}{0{,}069616}=\frac{0{,}06096}{0{,}069616}$$
+$$\frac{0{,}3\times0{,}2032}{0{,}069616}=\frac{0{,}06096}{0{,}069616}\approx0{,}876$$
 
-Hãy giữ phân số này tới cuối rồi hẵng làm tròn. Cộng xác suất của hai trạng thái phải ra đúng 1. Nếu không, bạn kiểm tra ba chỗ: đã chia cho likelihood chưa, bảng $A$ có bị dùng ngược chiều không, và tín hiệu lấy ở $t$ hay $t+1$. Ép tổng về 1 bằng một phép chuẩn hóa chỉ giấu lỗi đi.
+Nếu chỉ nghe tín hiệu đầu thì con số là $0{,}3/0{,}34\approx0{,}882$. Nghe thêm hai tín hiệu, ta bớt tin một chút rằng lúc đầu máy còn tốt.
+
+Khi viết code, hãy giữ phân số tới cuối rồi hẵng làm tròn. Cộng xác suất của hai trạng thái phải ra đúng 1. Nếu không, bạn kiểm tra ba chỗ: đã chia cho likelihood chưa, bảng $A$ có bị dùng ngược chiều không, và tín hiệu lấy ở $t$ hay $t+1$. Ép tổng về 1 bằng một phép chuẩn hóa chỉ giấu lỗi đi.
 
 ## CL3.5 | Viterbi: câu chuyện hợp lý nhất từ đầu tới cuối
 
@@ -121,9 +129,13 @@ Với chuỗi dài 2, có bốn câu chuyện: tốt–tốt $0{,}24$; tốt–l
 
 Nhìn riêng bước đầu, "tốt" có $0{,}24+0{,}36=0{,}6$ nên thắng. Nhìn riêng bước cuối, "tốt" có $0{,}24+0{,}396=0{,}636$ nên cũng thắng. Ghép lại được tốt–tốt. Thế nhưng câu chuyện có xác suất lớn nhất lại là lỗi–tốt với $0{,}396$. Từng mảnh đều hợp lý, còn khi nối với nhau thì bước chuyển tốt sang tốt khá hiếm. Vì vậy hãy dùng Viterbi khi bạn cần cả một đường đi nhất quán, và dùng smoothing khi bạn quan tâm tới từng thời điểm riêng lẻ.
 
+:::far Vì sao LLM không dùng Viterbi?
+Ở SD4.2, một mô hình ngôn ngữ tí hon cũng có câu tốt nhất nặng $0{,}396$ mà cách chọn từng bước bỏ lỡ. HMM có lối thoát: hai đường cùng tới "lỗi" thì tương lai giống hệt nhau, nên giữ đường tốt hơn là đủ. Với LLM, token kế tiếp phụ thuộc cả câu đã viết. Hai câu khác nhau có hai tương lai khác nhau, không gộp được. Beam search đành giữ vài câu dẫn đầu và chấp nhận có lúc đánh rơi câu tốt nhất.
+:::
+
 ## CL3.6 | Baum–Welch: học ba bảng số khi không ai cho đáp án
 
-Tới giờ ta được cho sẵn $\pi$, $A$ và $B$. Ngoài đời bạn chỉ có tiếng động. Nếu có người ghi lại trạng thái thật, ta chỉ việc đếm số lần máy chuyển từ tốt sang lỗi rồi chia. Không có ghi chép ấy, ta đếm bằng xác suất. Đó là EM bạn đã gặp ở CL2; với HMM nó mang tên Baum–Welch.
+Tới giờ ta được cho sẵn $\pi$, $A$ và $B$. Ngoài đời bạn chỉ có tiếng động. Nếu có người ghi lại trạng thái thật, ta chỉ việc đếm số lần máy chuyển từ tốt sang lỗi rồi chia. Không có ghi chép ấy, ta đếm bằng xác suất: một lần chuyển có khả năng 30% xảy ra thì tính là $0{,}3$ lần. Đó là cách đếm bằng trách nhiệm trong EM ở CL2; với HMM nó mang tên Baum–Welch.
 
 Bước E tính hai đại lượng từ $\alpha$ và $\beta$:
 

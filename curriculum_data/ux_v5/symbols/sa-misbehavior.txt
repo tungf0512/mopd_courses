@@ -1,0 +1,5 @@
+$24/80$ :: Tỉ lệ đổi theo người dùng: số câu bị đổi chia cho số câu vốn đúng, không chia cho cả bộ đề :: SA3.2
+$60/40$ :: Khi hai câu tốt ngang nhau, câu chiều ý thắng 60 và thua 40 trong 100 lần chấm :: SA3.3
+$\Delta r$ :: Khoảng cách điểm mà reward model học được giữa câu chiều ý và câu không chiều ý :: SA3.3
+$\beta$ :: Hệ số phạt KL; càng lớn thì policy càng phải ở gần mô hình gốc :: SA3.3
+$\mathrm{AUC}$ :: Diện tích dưới đường ROC khi đoán "đang thi hay dùng thật"; đoán bừa được $0{,}5$ :: SA3.5

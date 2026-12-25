@@ -18,28 +18,28 @@ Vì sao RL kẹt khi p gần 0
 - Suy ra tốc độ học $[p(1-p)]^2$ và thời gian thoát xấp xỉ $1/p_0$ khi $p_0$ nhỏ.
 - Giải thích vì sao tối đa $\log p$ nhanh hơn hẳn, và cái giá là phải có sẵn lời giải đúng.
 - Nhìn xác suất đúng ban đầu để chọn cách can thiệp.
-.pre R3 về policy gradient, C1 và GR1.
-.next A1 và A2 về curriculum, OD2 và chương 3 về chưng cất.
+.pre R3 về policy gradient, C1 về pass@k, GR1 về xác suất một nhóm có cả câu đúng lẫn câu sai, R28 về mục tiêu $\log p$.
+.next A1 về cách nhận ra bài vừa sức, AG4 về ba cách mồi cho một agent chưa từng thành công, chương 3 về học từ teacher.
 [[/]]
 
 ## C2.1 | Học từ thành công, khi chưa từng thành công
 
-RLVR cho 1 điểm khi đáp án đúng, 0 điểm khi sai. Giả sử mô hình giải đúng một bài với xác suất $1\%$. Phần lớn các nhóm câu trả lời sẽ toàn điểm 0, và từ một nhóm toàn 0 thì chẳng có gì để bắt chước.
+RLVR cho 1 điểm khi đáp án đúng, 0 điểm khi sai. Giả sử mô hình giải đúng một bài với xác suất $1\%$. Phần lớn các nhóm câu trả lời sẽ toàn điểm 0, và trong một nhóm như thế GRPO không biết nên khen câu nào.
 
 [C1](lesson:rlvr) đã nhìn hiện tượng này từ bên ngoài, qua đường pass@k. Bây giờ ta nhìn từ bên trong, với một câu hỏi: **xác suất thành công hiện tại quyết định nó sẽ tăng nhanh hay chậm ra sao?**
 
-Để trả lời, ta dựng một mô hình nhỏ hết mức. Chỉ có một tham số $\theta$, và xác suất làm đúng là $p=\sigma(\theta)$. Mục tiêu của RL là $J=p$. Ta đi theo gradient chính xác, tạm thời không có nhiễu lấy mẫu.
+Để trả lời, ta dựng một mô hình nhỏ hết mức. Nó chỉ có một tham số $\theta$, và hàm sigmoid $\sigma$ ép $\theta$ vào khoảng từ 0 tới 1 để làm xác suất giải đúng: $p=\sigma(\theta)$. Phần thưởng trung bình bằng đúng $p$, nên mục tiêu của RL là $J=p$. Ta đi theo gradient chính xác, tạm thời không có nhiễu lấy mẫu, từng bước nhỏ tới mức nói được về *tốc độ* theo thời gian $t$.
 
-Đạo hàm của $p$ theo $\theta$ là $p(1-p)$, nên $\theta$ tăng với tốc độ $p(1-p)$. Nhưng ta quan tâm tới $p$ chứ không phải $\theta$. Đổi từ $\theta$ sang $p$ lại nhân thêm một lần đạo hàm nữa:
+Đạo hàm của $p$ theo $\theta$ là $p(1-p)$, nên $\theta$ tăng với tốc độ $p(1-p)$. Nhưng ta quan tâm tới $p$ chứ không phải $\theta$. Khi $\theta$ nhích, $p$ nhích theo với hệ số $dp/d\theta$, lại đúng bằng $p(1-p)$. Quy tắc chuỗi nhân hai thứ với nhau:
 
 [[4 formula]]
 % công thức (giữ nguyên): \frac{d\theta}{dt}=p(1-p)\qquad\Rightarrow\qquad \frac{dp}{dt}=\big[p(1-p)\big]^2
 .cap Bên trái là tốc độ của tham số, bên phải là tốc độ của xác suất thành công. Đi từ trái sang phải, $p(1-p)$ được nhân thêm một lần.
 [[/]]
 
-Dấu bình phương ấy là cả câu chuyện. Tại $p=0{,}5$, tốc độ là $0{,}25^2=0{,}0625$. Tại $p=0{,}01$, tốc độ chỉ còn khoảng $0{,}000098$, chậm hơn chừng $640$ lần, trong khi $p$ chỉ nhỏ hơn $50$ lần.
+Mọi thứ trong bài này đều bắt nguồn từ dấu bình phương ấy. Tại $p=0{,}5$, tốc độ là $0{,}25^2=0{,}0625$. Tại $p=0{,}01$, tốc độ chỉ còn khoảng $0{,}000098$, chậm hơn chừng $640$ lần, trong khi $p$ chỉ nhỏ hơn $50$ lần.
 
-Hai thừa số đến từ hai nơi. Một thừa số vì gradient tỉ lệ với cơ hội gặp thành công: ít gặp thì ít học. Thừa số kia vì sigmoid gần như phẳng ở hai đầu: tham số có nhích, xác suất cũng khó nhúc nhích theo.
+Hai thừa số trông giống nhau nhưng đến từ hai nơi. Một thừa số có mặt vì gradient tỉ lệ với cơ hội gặp thành công: ít gặp thì ít học. Thừa số kia có mặt vì sigmoid gần như phẳng ở hai đầu, nên tham số có nhích thì xác suất cũng khó nhúc nhích theo.
 
 [[6 anim]]
 % scene=escape id=anim-rlvr-escape-dynamics-1
@@ -48,7 +48,7 @@ Hai thừa số đến từ hai nơi. Một thừa số vì gradient tỉ lệ v
 
 ## C2.2 | Phải chờ bao lâu?
 
-Biết tốc độ rồi, ta tính được thời gian. Viết lại phương trình thành $dt=dp/[p(1-p)]^2$, rồi cộng dồn từ điểm xuất phát $p_0$ tới $1/2$. Tích phân này có đáp án gọn:
+Biết tốc độ rồi, ta tính được thời gian. Viết lại phương trình thành $dt=dp/[p(1-p)]^2$, tức thời gian để đi hết một đoạn $dp$ rất ngắn, rồi cộng dồn từ điểm xuất phát $p_0$ tới $1/2$. Vì $\frac1{p(1-p)}=\frac1p+\frac1{1-p}$, bình phương lên ta được ba số hạng dễ lấy tích phân: $\frac1{p^2}$, $\frac1{(1-p)^2}$ và $\frac2{p(1-p)}$. Kết quả là:
 
 [[9 formula]]
 % công thức (giữ nguyên): T(p_0\to\tfrac12)=\frac1{p_0}-\frac1{1-p_0}-2\ln\frac{p_0}{1-p_0}
@@ -61,44 +61,52 @@ Thay số vào:
 - $p_0=0{,}01$: $T\approx108$.
 - $p_0=0{,}001$: $T\approx1013$.
 
-Mỗi lần bài khó thêm mười lần, thời gian chờ cũng dài thêm khoảng mười lần, vì $1/p_0$ lấn át mọi số hạng khác. **Khó gấp mười thì chờ lâu gấp mười.**
+Mỗi lần $p_0$ nhỏ đi mười lần, **thời gian chờ dài ra khoảng mười lần**, vì $1/p_0$ lấn át mọi số hạng khác.
+
+:::slow Tốc độ chậm đi một trăm lần, sao chỉ chờ lâu gấp mười?
+Hỏi một câu dễ hơn: mất bao lâu để $p$ tăng gấp đôi? Từ $0{,}01$, cần đi thêm $0{,}01$ với tốc độ khoảng $0{,}0001$. Giữ nguyên tốc độ ấy thì mất $100$ đơn vị. Từ $0{,}001$, tốc độ chậm hơn một trăm lần, nhưng quãng cần đi cũng ngắn hơn mười lần. Vậy mất $1000$ đơn vị, lâu gấp mười.
+:::
 
 Công thức này cũng giải thích hình dạng rất quen của đường học: nằm ngang thật lâu rồi vọt lên. Gần như toàn bộ thời gian bị tiêu ở vùng $p$ nhỏ, và khi đã ra khỏi đó thì mọi thứ diễn ra rất nhanh. Vì vậy, thấy đường nằm ngang bạn chưa thể kết luận mô hình không học được. Bạn cũng chưa thể yên tâm chờ, vì cú vọt có thể nằm ngoài ngân sách của bạn.
 
 ## C2.3 | Ngoài đời còn chậm hơn thế
 
-Ở trên ta đã cho mình một đặc ân: gradient chính xác ở mọi thời điểm. Thực tế ta chỉ có vài câu trả lời lấy mẫu. Với nhóm $G$ câu, xác suất gặp ít nhất một câu đúng là $1-(1-p)^G$.
+Ở trên ta đã cho mình một đặc ân: gradient chính xác ở mọi thời điểm. Thực tế ta chỉ có vài câu trả lời lấy mẫu. Một nhóm $G$ câu trượt sạch với xác suất $(1-p)^G$, nên xác suất gặp ít nhất một câu đúng là $1-(1-p)^G$. (Phép đếm ở [GR1](lesson:gr-group-design) trừ thêm trường hợp cả nhóm cùng đúng; khi $p$ nhỏ, nó gần như không xảy ra.)
 
 Lấy $G=8$. Với $p=0{,}01$, xác suất ấy là $7{,}7\%$, nên trung bình phải qua khoảng $13$ nhóm mới có một nhóm mang tín hiệu. Với $p=0{,}001$, còn $0{,}8\%$, và phải qua khoảng $125$ nhóm. Tất cả các nhóm còn lại vẫn tốn đủ tiền sinh và tiền chấm.
 
-Trong lúc bài này chờ, các bài khác vẫn cập nhật bộ tham số chung. Đây là chỗ mô hình một tham số của ta hết tác dụng. Học những bài dễ có thể kéo bài khó lên theo, nhờ các kỹ năng dùng chung. Nó cũng có thể khiến mô hình bớt đa dạng và chôn luôn lời giải hiếm hoi kia. Phương trình không biết khả năng nào sẽ xảy ra; bạn phải đo.
+Trong lúc bài này chờ, các bài khác vẫn cập nhật bộ tham số chung. Mô hình một tham số của ta không nói được gì về chuyện này. Học những bài dễ có thể kéo bài khó lên theo, nhờ các kỹ năng dùng chung. Nó cũng có thể khiến mô hình bớt đa dạng và chôn luôn lời giải hiếm hoi kia. Phương trình không biết khả năng nào sẽ xảy ra; bạn phải đo.
 
 ## C2.4 | Đổi mục tiêu, thời gian chờ giảm hẳn
 
-Nếu một thừa số $p$ là thủ phạm, ta bỏ bớt nó được không? Thử tối đa $\log p$ thay vì $p$. Đạo hàm của $\log p$ theo $\theta$ là $1-p$, nên $dp/dt=p(1-p)^2$. Chỉ còn **một** thừa số $p$.
+Nếu một thừa số $p$ là thủ phạm, ta bỏ bớt nó được không? Thử tối đa $\log p$ thay vì $p$, như maximum likelihood ở [R28](lesson:rl-maxrl). Đạo hàm của $\log p$ theo $\theta$ là $\frac1p\cdot p(1-p)=1-p$. Đổi sang $p$ như lần trước, ta được $dp/dt=p(1-p)\cdot(1-p)=p(1-p)^2$. Chỉ còn **một** thừa số $p$.
 
 Khác biệt rất lớn. Đi từ $0{,}01$ tới $1/2$ giờ chỉ mất khoảng $5{,}6$ thay vì $108$, vì thời gian tăng theo $\ln(1/p_0)$ chứ không theo $1/p_0$. Bài khó gấp mười chỉ phải chờ thêm khoảng $2{,}3$ đơn vị thời gian.
 
-Vậy cứ thay $p$ bằng $\log p$ trong mã là xong? Hãy viết gradient ra xem nó đòi hỏi gì:
+Vậy cứ thay $p$ bằng $\log p$ trong mã là xong? Hãy viết gradient ra xem nó đòi hỏi gì. Ta có $\nabla\log p=\nabla p/p$. Tử số là trung bình của $\nabla\log\pi(y)$ trên mọi câu, câu sai tính bằng 0. Chia cho $p$, tức tỉ lệ câu đúng, thì chỉ còn trung bình trên các câu đúng:
 
 [[18 formula]]
 % công thức (giữ nguyên): \nabla\log p=\mathbb E\big[\nabla\log\pi(y)\ \big|\ y\ \text{đúng}\big]
 .cap Gradient này là trung bình chỉ tính trên những lời giải đúng. Câu sai không xuất hiện ở đâu cả.
 [[/]]
 
-Vế phải là trung bình trên những lời giải **đúng**. Muốn tính nó, bạn phải có lời giải đúng trong tay. Nếu để mô hình tự sinh, trung bình phải đợi $1/p$ lần mới có một câu, và bạn quay lại đúng bài toán cũ.
+Muốn tính vế phải, bạn phải có lời giải **đúng** trong tay. Nếu để mô hình tự sinh, trung bình phải đợi $1/p$ lần mới có một câu, và bạn quay lại đúng bài toán cũ.
 
 Lối ra là lấy lời giải từ nơi khác: từ teacher, hoặc từ con người. Khi đó đoạn chờ được bỏ qua. Đây là lý do rất cơ học khiến SFT và [chưng cất](lesson:opd) giúp nhiều nhất ở vùng $p$ rất nhỏ, còn RL phát huy khi mô hình đã thỉnh thoảng làm đúng.
 
+:::far Lọc câu đúng rồi học lại cũng là đi theo $\log p$
+Vế phải cũng chính là hướng cập nhật của SFT, khi tập dạy chỉ gồm những câu đúng do mô hình tự viết. Vậy cách "tự làm bài, giữ bài đúng, học lại" mà bạn sẽ gặp ở [SI2](lesson:rsi-self-training) đang đi theo $\log p$. Nó mang theo đúng điểm yếu vừa thấy: đề nào mô hình luôn làm sai thì không góp được dòng dữ liệu nào.
+:::
+
 ## C2.5 | Không có teacher thì chia nhỏ quãng đường
 
-Giả sử bài toán cần hai bước, mỗi bước mô hình làm đúng với xác suất $0{,}1$. Đúng cả hai thì chỉ còn $0{,}1\times0{,}1=0{,}01$. Nếu chỉ thưởng ở cuối, ta rơi vào vùng phải chờ $T\approx108$. Nếu luyện và kiểm tra được từng bước, mỗi bước chỉ mất $T\approx13$. Làm lần lượt cả hai vẫn nhanh hơn nhiều.
+Không có lời giải mẫu thì còn cách làm cho $p_0$ lớn lên. Giả sử bài toán cần hai bước, mỗi bước mô hình làm đúng với xác suất $0{,}1$. Đúng cả hai thì chỉ còn $0{,}1\times0{,}1=0{,}01$. Nếu chỉ thưởng ở cuối, ta rơi vào vùng phải chờ $T\approx108$. Nếu luyện và kiểm tra được từng bước, mỗi bước chỉ mất $T\approx13$. Làm lần lượt cả hai vẫn nhanh hơn nhiều.
 
 Curriculum và phản hồi theo từng bước đều sống nhờ chênh lệch này. Nhưng nó có hai điều kiện. Bài trung gian phải thật sự dùng chung kỹ năng với bài đích. Và điểm thưởng ở giữa không được mở ra một lối tắt. Thưởng cho việc viết đúng định dạng là ví dụ điển hình: mô hình học rất nhanh, đồ thị phần thưởng đi lên, còn khả năng giải bài thì đứng yên. [R13](lesson:rl-shaping) chỉ ra một cách thêm thưởng mà nghiệm tối ưu vẫn giữ nguyên, dưới những điều kiện nhất định.
 
 ## C2.6 | Đo trước, rồi mới chọn cách làm
 
-Trước khi huấn luyện, hãy ước lượng $p$ cho từng bài bằng cách sinh nhiều câu. Có một điều cần nhớ khi đọc kết quả: 0 câu đúng trong 256 câu chưa có nghĩa là $p=0$. Ở mức tin cậy $95\%$, $p$ vẫn có thể lên tới khoảng $1{,}2\%$.
+Chờ, mượn lời giải hay chia nhỏ là tùy $p$, nên trước khi huấn luyện, hãy ước lượng $p$ cho từng bài bằng cách sinh nhiều câu. Có một điều cần nhớ khi đọc kết quả: 0 câu đúng trong 256 câu chưa có nghĩa là $p=0$. Ở mức tin cậy $95\%$, $p$ vẫn có thể lên tới khoảng $1{,}2\%$.
 
 Có $p$ rồi, bạn có thể bắt đầu từ bảng gợi ý này:
 
@@ -108,7 +116,7 @@ Có $p$ rồi, bạn có thể bắt đầu từ bảng gợi ý này:
 
 Các mốc trên là ước chừng, rút ra từ mô hình một tham số với $G$ khoảng 8, nên hãy chỉnh lại theo ngân sách của bạn. Khi báo kết quả, chia bài theo $p$ ban đầu và vẽ đường học cho từng nhóm. Lấy trung bình tất cả sẽ che mất nhóm khó nhất, mà đó lại là nhóm trả lời câu hỏi mô hình có học được điều mới hay không.
 
-Bạn cũng không cần tin công thức này ngay. Hãy thử: lấy 20 bài có $p$ ban đầu khác nhau, đo số bước để mỗi bài vượt $0{,}5$, rồi vẽ số bước theo $1/p_0$. Nếu các điểm nằm gần một đường thẳng, mô hình tí hon của ta mô tả khá đúng. Nếu những bài khó thoát ra **sớm hơn** dự đoán, có thể chúng đang được kéo lên nhờ kỹ năng chung với bài dễ. Đó là một manh mối đáng lần theo tiếp.
+Bạn có thể tự kiểm tra công thức này: lấy 20 bài có $p$ ban đầu khác nhau, đo số bước để mỗi bài vượt $0{,}5$, rồi vẽ số bước theo $1/p_0$. Nếu các điểm nằm gần một đường thẳng, mô hình tí hon của ta mô tả khá đúng. Nếu những bài khó thoát ra **sớm hơn** dự đoán, có thể chúng đang được kéo lên nhờ kỹ năng chung với bài dễ. Đó là một manh mối đáng lần theo tiếp.
 
 [[27 code]]
 .title C2 · Đo thời gian thoát khỏi vùng gần 0

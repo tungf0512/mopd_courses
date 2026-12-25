@@ -19,15 +19,15 @@ Bảng theo dõi báo entropy bằng 0,69. Con số ấy được cộng chính 
 - Tính được độ lệch của entropy từ mẫu nhỏ và khoảng cách sinh ra khi trộn nhiều phân phối.
 - Tính trong không gian log an toàn, và gọi `KLDivLoss` đúng chiều, đúng cách lấy trung bình.
 - Suy ra khi nào một bước cập nhật làm entropy tăng hoặc giảm, rồi ghi lại cách đo đủ rõ để người khác tính lại được.
-.pre IT1 đến IT8. SD3, SD8, PG4 và U4 sẽ dùng lại các phép đo này.
+.pre Cả chặng IT1 đến IT8, nhất là IT1 (độ bất ngờ và entropy), IT2 (thông tin tương hỗ), IT4 (khi nào KL vô hạn) và IT8 (prefix do ai sinh). SD3, SD8, PG4 và U4 sẽ dùng lại các phép đo này.
 .next RM3 về độ bất định của reward model, U4 về entropy thay đổi khi huấn luyện, và phần viết báo cáo cho dự án của bạn.
 [[/]]
 
 ## IT9.1 | Bốn thứ khác nhau cùng mang tên "entropy"
 
-Giả sử mô hình vừa đọc xong đoạn mở đầu $h$ và cho ra phân phối của token tiếp theo, $p(\cdot\mid h)$. Có ít nhất bốn con số mà người ta đều gọi là entropy.
+Giả sử mô hình vừa đọc xong đoạn mở đầu $h$ và cho ra phân phối của token tiếp theo, $p(\cdot\mid h)$. IT8 gọi $h$ là tiền tố; trên các bảng theo dõi người ta quen viết prefix, nên từ đây ta dùng chữ ấy. Tại một prefix như vậy, có ít nhất bốn con số mà người ta đều gọi là entropy.
 
-Con số thứ nhất là entropy đúng nghĩa của phân phối ấy, $H(p)$. Khi có đủ xác suất của cả bộ từ vựng, ta chỉ việc cộng hết lại. Con số thứ hai là surprisal của một token đã sinh, $-\log p(a\mid h)$. Nó ngẫu nhiên, vì token $a$ là ngẫu nhiên; nếu $a$ thật sự được lấy mẫu từ $p$ thì trung bình của nó đúng bằng $H(p)$.
+Con số thứ nhất là entropy đúng nghĩa của phân phối ấy, $H(p)$. Khi có đủ xác suất của cả bộ từ vựng, ta chỉ việc cộng hết lại. Con số thứ hai là độ bất ngờ (surprisal, như ở IT1) của một token đã sinh, $-\log p(a\mid h)$. Nó ngẫu nhiên, vì token $a$ là ngẫu nhiên; nếu $a$ thật sự được lấy mẫu từ $p$ thì trung bình của nó đúng bằng $H(p)$.
 
 Con số thứ ba tính từ mẫu theo cách khác: đếm tần suất qua nhiều lần sinh để có histogram $\hat p$, rồi lấy $H(\hat p)$. Đây gọi là ước lượng plug-in. Con số thứ tư là entropy của phân phối **trung bình** qua nhiều prefix.
 
@@ -51,7 +51,7 @@ Có bốn kết quả AA, AB, BA, BB, mỗi kết quả có xác suất $1/4$. V
 
 $$\mathbb{E}[H(\hat p)]=\tfrac14(0+1+1+0)=\tfrac12\ \text{bit}$$
 
-Ta chỉ thấy được một nửa entropy thật, dù từng tần suất trong histogram đều không lệch. Lý do nằm ở hình dạng của hàm: $\mathbb{E}[\hat p]=p$, nhưng entropy là hàm lõm, nên trung bình của entropy không vượt quá entropy của trung bình, $\mathbb{E}[H(\hat p)]\le H(p)$. Điều này đúng khi các mẫu độc lập và cùng rút từ một phân phối cố định trên tập hữu hạn. Nếu $p$ đổi theo từng lần rút mà ta vẫn gộp chung thì lập luận không còn áp dụng được nguyên vẹn.
+Ta chỉ thấy được một nửa entropy thật, dù từng tần suất trong histogram đều không lệch. Lý do nằm ở hình dạng của hàm: $\mathbb{E}[\hat p]=p$, nhưng entropy là hàm lõm, nên trung bình của entropy không vượt quá entropy của trung bình, $\mathbb{E}[H(\hat p)]\le H(p)$. Đây vẫn là bất đẳng thức Jensen đã cho ta KL không âm ở IT4, lần này áp cho entropy thay vì cho hàm log. Nó đúng khi các mẫu độc lập và cùng rút từ một phân phối cố định trên tập hữu hạn. Nếu $p$ đổi theo từng lần rút mà ta vẫn gộp chung thì lập luận không còn áp dụng được nguyên vẹn.
 
 Bất đẳng thức trên nói về trung bình, còn một histogram cụ thể vẫn có thể cho entropy cao hơn giá trị thật. Với số kết quả cố định, tăng mẫu có thể làm độ lệch nhỏ đi. Khó hơn là trường hợp giống bộ từ vựng: rất nhiều khả năng, đa số chưa xuất hiện lần nào. Khi ấy một công thức hiệu chỉnh đơn giản có thể không đủ.
 
@@ -67,9 +67,15 @@ Mọi chuyện trên chỉ xảy ra khi ta có số đếm từ một quần th�
 
 Lấy hai prefix, mỗi cái chiếm trọng số $1/2$. Ở prefix đầu, mô hình luôn chọn token thứ nhất: $(1,0)$. Ở prefix sau, nó luôn chọn token thứ hai: $(0,1)$. Trong từng tình huống mô hình không hề phân vân, nên entropy trung bình theo prefix bằng 0.
 
-Bây giờ hãy gộp trước, tính sau. Phân phối trung bình là $(1/2,1/2)$ và entropy của nó bằng $\ln2$. Khoảng chênh $\ln 2$ này chính là thông tin tương hỗ giữa "đang ở prefix nào" và "token nào được chọn", dưới cách trộn ta vừa khai báo. Nếu bảng theo dõi báo $\ln2$ và bạn kết luận policy vẫn đang thăm dò, bạn đã nhầm sự khác nhau giữa các prompt với sự phân vân trong mỗi prompt.
+Bây giờ hãy gộp trước, tính sau. Phân phối trung bình là $(1/2,1/2)$ và entropy của nó bằng $\ln2$.
+
+Hai con số ấy có tên cả. Gọi $X$ là prefix và $Y$ là token. Entropy trung bình theo prefix là $H(Y\mid X)$, độ mơ hồ về token khi đã biết mình đang ở đâu. Entropy của phân phối trung bình là $H(Y)$, độ mơ hồ khi không biết. Hiệu của chúng, theo định nghĩa ở IT2, là thông tin tương hỗ giữa "đang ở prefix nào" và "token nào được chọn", dưới cách trộn ta vừa khai báo. Ở đây nó bằng $\ln 2$. Nếu bảng theo dõi báo $\ln2$ và bạn kết luận policy vẫn đang thăm dò, bạn đã nhầm sự khác nhau giữa các prompt với sự phân vân trong mỗi prompt.
 
 Chuyện tương tự xảy ra với một nhóm mô hình (ensemble). Hiệu giữa entropy của phân phối trung bình và trung bình các entropy đo mức các thành viên bất đồng với nhau. Muốn đọc hiệu này là độ bất định do thiếu hiểu biết thì cần thêm giả định, vì vài mô hình chỉ khác nhau ở seed chưa hẳn là các mẫu lấy từ một posterior. [RM3](lesson:rm-uncertainty) có ví dụ với reward model, còn [IT2](lesson:it-dependence) dẫn các đẳng thức về thông tin tương hỗ.
+
+:::far Khoảng chênh ấy đã có tên
+Entropy của phân phối trung bình trừ đi trung bình các entropy chính là Jensen–Shannon ở [IT5](lesson:it-divergences), nơi ta giấu tên mô hình rồi đoán xem ai viết ra token. Hai prefix $(1,0)$ và $(0,1)$ trong mục này là cặp tách hẳn nhau của bài ấy, nên JS lên tới mức cao nhất của nó, $\ln2$ nat hay $1$ bit. Vậy hỏi "entropy cao vì phân vân hay vì trộn" cũng là hỏi các phân phối bị trộn cách nhau bao xa theo JS.
+:::
 
 ## IT9.5 | Tính trong không gian log để khỏi mất số
 
@@ -93,7 +99,7 @@ Muốn có trung bình trên các token hợp lệ, bạn cộng theo chiều t�
 
 ## IT9.7 | KL âm: kiểm tra tổng xác suất trước đã
 
-Thử đưa $p=(0{,}2;\,0{,}2)$ và $q=(0{,}4;\,0{,}4)$ vào công thức $\sum_i p_i\log(p_i/q_i)$. Mỗi hạng là $0{,}2\ln\tfrac12$, cộng lại được $-0{,}4\ln2$. Ta vừa tìm ra phản ví dụ cho định lý KL không âm chăng?
+Mục IT9.5 dặn rằng KL âm rõ rệt thường là dấu hiệu quên chuẩn hóa. Đây là một trường hợp như thế. Đưa $p=(0{,}2;\,0{,}2)$ và $q=(0{,}4;\,0{,}4)$ vào công thức $\sum_i p_i\log(p_i/q_i)$. Mỗi hạng là $0{,}2\ln\tfrac12$, cộng lại được $-0{,}4\ln2$. Ta vừa tìm ra phản ví dụ cho định lý KL không âm chăng?
 
 Hãy cộng thử từng vector: $p$ có tổng $0{,}4$, $q$ có tổng $0{,}8$. Chúng chưa phải phân phối xác suất, nên định lý không nói gì về chúng. Chuẩn hóa lại thì cả hai thành phân phối đều và KL bằng 0, nhưng khi đó ta đang trả lời một câu hỏi khác với ban đầu. Điều không nên làm là ép kết quả âm về 0, vì như vậy lỗi vẫn còn nguyên mà dấu vết thì mất. Divergence cho vector chưa chuẩn hóa cũng có, nhưng đó là những định nghĩa riêng với tính chất riêng.
 
@@ -106,6 +112,10 @@ Còn trong RL, nhiều người chờ đợi entropy giảm dần khi reward tă
 $$\Delta H\approx-\operatorname{Cov}_p(\log p,\Delta z)$$
 
 Nói bằng lời: đẩy thêm logit của những token vốn đã có xác suất cao thì entropy giảm, đẩy những token hiếm thì entropy tăng. Với $p=(0{,}8;\,0{,}2)$, tăng logit đầu làm entropy đổi với tốc độ $-0{,}16\ln4$. Tăng logit thứ hai cho đúng con số ấy với dấu dương. Vậy cùng một policy, entropy đi lên hay xuống tùy reward thưởng cho token nào.
+
+:::slow Con số $0{,}16\ln4$ từ đâu ra?
+Hiệp phương sai là trung bình của tích, trừ đi tích hai trung bình. Tăng riêng logit đầu, tức $\Delta z=(1;\,0)$. Trung bình của $\Delta z$ theo $p$ là $0{,}8$. Trung bình của tích $\log p\cdot\Delta z$ chỉ còn hạng đầu, $0{,}8\ln0{,}8$. Trừ đi $0{,}8\times(0{,}8\ln0{,}8+0{,}2\ln0{,}2)$ rồi gom lại, ta được $0{,}8\times0{,}2\times(\ln0{,}8-\ln0{,}2)=0{,}16\ln4$. Công thức có dấu trừ đứng trước, nên tốc độ là $-0{,}16\ln4$. Làm lại với $\Delta z=(0;\,1)$, bạn sẽ gặp đúng các số ấy với dấu ngược.
+:::
 
 Nếu thay $\Delta z$ bằng $\eta A$, tức learning rate nhân advantage, công thức chỉ đúng khi bước cập nhật thật sự dịch logit đi như vậy, điều mà một bước policy gradient hay Adam bất kỳ không bảo đảm. Entropy trung bình còn đổi vì một lý do nữa: policy mới ghé qua những prefix khác với policy cũ.
 

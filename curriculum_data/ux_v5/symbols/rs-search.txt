@@ -1,0 +1,6 @@
+$N$ :: Số lời giải (hay số lần thử) sinh ra cho cùng một đề :: RS3.2
+$s$ :: Xác suất mô hình viết đúng trong một lần thử, khi chưa có bộ chấm :: RS3.4
+$r$ :: Tỉ lệ câu đúng được bộ chấm nhận; $1-r$ là phần bỏ sót :: RS3.4
+$f$ :: Tỉ lệ câu sai bị bộ chấm nhận nhầm; con số quyết định trần khi câu đúng hiếm :: RS3.4
+$P(\text{đúng}\mid\text{được nhận})$ :: Trần của cuộc tìm kiếm: phần câu đúng trong các câu được nhận, không phụ thuộc $N$ :: RS3.4
+$1-0{,}9^{16}$ :: Khả năng trong 16 lần thử có ít nhất một câu đúng; chưa nói gì tới việc chọn trúng nó :: RS3.1

@@ -1,4 +1,48 @@
-# Bài mới, phần đào sâu và hoạt hình · 22–23/12/2026
+# Bài mới, phần đào sâu và hoạt hình · 22–25/12/2026
+
+## Tám mảng mới · 25/12/2026
+
+24 bài cho những chủ đề khóa học chưa có bài riêng. Mỗi bài có ví dụ tính tay, một lab Python chạy được, ít nhất một hoạt cảnh mới và một sân chơi mới, 6 câu quiz có lời giải cho từng đáp án sai, bảng ký hiệu, bài code tự điền, 3 câu Learning Studio và nguồn.
+
+| Mảng | Bài | Đứng ở đâu |
+|---|---|---|
+| Tối ưu sau AdamW | OP4 | sau OP3 |
+| Ảnh vào Transformer | VL1 (ViT, CLIP), VL2 (lớp nối vào LLM) | sau TF3 |
+| Nén mô hình | QZ1 (lượng tử hóa), QZ2 (GPTQ, AWQ, QAT), QZ3 (tỉa, hạ rank, chưng cất) | sau S5 |
+| Gộp trọng số | MG1 (task vector), MG2 (TIES, DARE, SLERP), MG3 (gộp hay chưng cất nhiều thầy) | sau MI3 |
+| Suy luận lúc chạy | RS1 (chain-of-thought), RS2 (lời giải có trung thực không), RS3 (tìm kiếm có bộ chấm), RS4 (chưng cất suy luận) | sau N6 |
+| Gọi công cụ | TC1 (định dạng và sinh có ràng buộc), TC2 (dữ liệu và cách chấm) | sau A6 |
+| Diễn giải mô hình | IN1 (probe), IN2 (sparse autoencoder), IN3 (steering, activation patching), IN4 (so mô hình trước và sau) | sau SI7 |
+| An toàn sau huấn luyện | SA1 (red teaming), SA2 (từ chối đúng chỗ), SA3 (nịnh, lừa, giả vờ), SA4 (unlearning), SA5 (fine-tune xong có còn an toàn) | sau IN4 |
+
+Các bài về an toàn mô tả lớp tấn công ở mức ý tưởng và cách đo. Chúng không chứa câu lệnh jailbreak dùng được, và lab dùng xác suất trừu tượng.
+
+### Nguồn và mức kiểm chứng
+
+- Mọi nguồn trong danh sách của 24 bài đã được mở, và tiêu đề, tác giả, mã arXiv khớp. Phần lớn bài báo chỉ được đọc ở mức tóm tắt.
+- Con số lấy từ bảng của bài báo được đọc qua công cụ tóm lược trang, rồi đọc lại lần hai để đối chiếu. Chưa ai nhìn thẳng PDF. Bài ghi rõ phiên bản khi số khác nhau giữa các bản (ví dụ WMDP v7).
+- Số trong ví dụ, hoạt cảnh và sân chơi là dữ liệu đồ chơi tự đặt, và lab in ra đúng các số ấy.
+- Vài câu là suy luận của người viết chứ không phải kết quả đo. Trong bài chúng được ghi là "một cách hiểu" hoặc viết thành câu hỏi mở.
+- Vài hộp "Nối rộng ra" dùng kiến thức chung không kèm nguồn: Floyd–Steinberg (QZ2), compressed sensing (IN2), máy CT và Kaczmarz (MG3), gene dự phòng (IN3).
+
+### Thêm bài mới từ nay
+
+Mỗi nhóm bài là một pack có tên riêng, để nhiều người viết song song mà không sửa chung file:
+
+| File | Nội dung |
+|---|---|
+| `curriculum_data/enrichment_v5/<pack>.md`, `<pack>.json` | Phần giảng và thông tin kèm theo |
+| `curriculum_data/enrichment_v5/animations_<pack>.txt` | Bài nào dùng hoạt cảnh nào |
+| `source_and_tests/anim_scenes_v5/<pack>.js` | Hoạt cảnh mới, viết `SCENE.ten = {…}` với bộ vẽ trong `K` |
+| `source_and_tests/anim_play_v5/<pack>.js`, `playgrounds_v5/<pack>.js` | Phần đoán trước và sân chơi |
+| `curriculum_data/journey_v5/playgrounds/<pack>.txt`, `bridges/<pack>.json` | Chỗ đặt sân chơi và lời nối |
+
+```bash
+.venv/bin/python source_and_tests/new_lesson_tool.py <pack>
+```
+
+Lệnh này kiểm một pack trước khi ghép: đủ trường, 6 câu quiz, lab chạy được, hoạt cảnh và sân chơi có thật. Sau đó thêm tên pack vào `LESSON_PACKS` trong `enrichment_v5.py`, thêm mã bài vào `journey_v5/order.txt`, chạy `voice_tool.py base`, rồi viết file giọng văn như ở [VOICE_V5.md](VOICE_V5.md).
+
 
 ## MoE, diffusion, flow matching và ghi chép thực chiến
 
@@ -61,7 +105,7 @@ Hoạt cảnh không tự chạy. Từ bản mới, người học chọn một 
 
 ## Số đếm
 
-343 mục điều hướng, 341 trang nội dung, 339 bài có quiz, 395 ví dụ Python nhúng, 28 GPU scripts, 274 lab độc lập, 355 khối tương tác. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
+367 mục điều hướng, 365 trang nội dung, 363 bài có quiz với 1.966 câu hỏi, 419 ví dụ Python nhúng, 148 bài code tự điền, 28 GPU scripts, 184 hoạt cảnh đặt vào 495 chỗ, 265 sân chơi đặt vào 389 chỗ, 379 khối thử tham số. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
 
 ## Sửa ở đâu
 

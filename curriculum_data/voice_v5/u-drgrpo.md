@@ -21,19 +21,22 @@ Trong lúc DeepSeek-R1-Zero học bằng RL, câu trả lời của nó cứ dà
 - Giải thích vì sao chia cho độ dài và chia cho độ lệch chuẩn tạo ra hai kiểu thiên lệch.
 - Nói được Dr. GRPO bỏ đi những gì, và còn lại những gì nó không chữa.
 - Tự chạy GRPO và Dr. GRPO cạnh nhau, đo riêng độ dài câu đúng và câu sai.
-.pre Chương 2 (GRPO), F3 (policy gradient), FW3 (lab GRPO). PG3 và PG5 có các ví dụ tính tay nên đọc trước khi chạy lab GPU.
-.next U2 (GSPO), U4 (entropy), A1 (DAPO), C1.
+.pre Chương 2 về công thức GRPO, F3 về policy gradient, C1 về giới hạn của RLVR, FW3 vì lab ở đây dùng lại cấu hình của nó. PG3 (độ lệch chuẩn) và PG5 (độ dài) có các ví dụ tính tay nên đọc trước khi chạy lab GPU.
+.next U2 về tỉ số xác suất, phần còn lại trong loss của GRPO. A1 về cách DAPO chọn prompt để nhóm nào cũng có tín hiệu.
 [[/]]
 
-Ở Chương 2 ta đã học GRPO, thuật toán giúp DeepSeek-R1 học suy luận mà không cần critic. Có một hiện tượng nổi tiếng đi kèm: càng huấn luyện, **câu trả lời càng dài ra**, đều đặn cùng với điểm thưởng. Nhiều người giải thích rằng đây là lúc mô hình tự học được cách kiểm tra và sửa lỗi của chính nó, khoảnh khắc hay được gọi là "aha moment".
+Ở Chương 2 ta đã học GRPO, thuật toán giúp DeepSeek-R1 học suy luận mà không cần critic: mỗi câu trả lời được so với trung bình của nhóm câu cùng đề. Có một hiện tượng nổi tiếng đi kèm: càng huấn luyện, **câu trả lời càng dài ra**, đều đặn cùng với điểm thưởng. Nhiều người giải thích rằng đây là lúc mô hình tự học được cách kiểm tra và sửa lỗi của chính nó, khoảnh khắc hay được gọi là "aha moment".
 
-Bài báo **"Understanding R1-Zero-Like Training: A Critical Perspective"** (Liu và cộng sự, 2025) không vội tin vào câu chuyện ấy. Họ tháo công thức R1-Zero thành hai mảnh, **mô hình nền** và **thuật toán RL**, rồi soi từng mảnh. Mảnh nào cũng có điều bất ngờ, và ta sẽ đi theo đúng thứ tự đó.
+Bài báo **"Understanding R1-Zero-Like Training: A Critical Perspective"** (Liu và cộng sự, 2025) không vội tin vào câu chuyện ấy. Họ tháo công thức R1-Zero thành hai mảnh, mô hình nền và thuật toán RL, rồi soi từng mảnh. Ta sẽ đi theo đúng thứ tự đó.
 
 ## U1.1 | Mô hình nền đã biết gì trước khi RL bắt đầu?
 
+Muốn biết RL dạy được gì, trước hết phải xem mô hình đã biết gì từ trước. Nhóm tác giả thấy hai chuyện:
+
 - **DeepSeek-V3-Base đã có "aha moment" từ trước khi chạy RL.** Vậy thói quen xem lại lời giải không hoàn toàn do RL tạo ra.
 - **Bản nền của Qwen2.5 giải toán rất tốt, kể cả khi không dùng prompt template.** Điều này cho thấy dữ liệu pretraining của nó đã chứa rất nhiều bài dạng này.
-- Bài học để mang theo: khi thấy RL "tạo ra" một năng lực, hãy đo xem mô hình nền đã có năng lực ấy tới đâu. Chương C1 về giới hạn của RLVR cũng xoay quanh câu hỏi này.
+
+Vì thế, khi thấy RL "tạo ra" một năng lực, hãy đo xem mô hình nền đã có năng lực ấy tới đâu. [C1](lesson:rlvr) hỏi đúng câu này bằng pass@k: cho mô hình gốc thử thật nhiều lần, xem nó có tự làm được không.
 
 [[6 anim]]
 % scene=groupadv id=anim-u-drgrpo-1
@@ -47,17 +50,31 @@ Bài báo **"Understanding R1-Zero-Like Training: A Critical Perspective"** (Liu
 
 ## U1.2 | Thiên lệch thứ nhất: câu càng dài, mỗi token bị phạt càng nhẹ
 
+Mô hình nền giải thích được một phần. Phần kia nằm trong loss, ở chỗ GRPO lấy trung bình theo số token của từng câu.
+
 :::analogy Chia hình phạt theo số dòng
 Hai học sinh cùng làm sai một bài và cùng bị trừ 1 điểm, nhưng điểm trừ được rải đều lên từng dòng đã viết. Em viết 100 dòng bị trừ $0{,}01$ mỗi dòng. Em viết 400 dòng chỉ bị trừ $0{,}0025$ mỗi dòng. Nhìn từng dòng, viết dài mà sai trông nhẹ tội hơn.
 
 Hình ảnh này chỉ cho thấy trọng số trên mỗi token. Nó không nói mô hình cố ý viết dài để né phạt, và cũng chưa cho biết tổng gradient sẽ ra sao.
 :::
 
-Trong GRPO, vai trò của phép rải điểm ấy thuộc về hệ số $1/|o_i|$, với $|o_i|$ là số token của câu trả lời thứ $i$. Hai câu có cùng advantage thì câu dài hơn đóng góp ít hơn trên mỗi token. Các tác giả Dr. GRPO chỉ ra rằng như vậy ta đang tối ưu một thứ khác với tổng phần thưởng kỳ vọng, và báo cáo ảnh hưởng của nó lên độ dài lẫn chất lượng trong thí nghiệm của họ. Còn mô hình của bạn có dài ra hay không thì còn tùy dữ liệu, phần thưởng, KL và quá trình tối ưu, vì mọi token dùng chung một bộ tham số. PG5 có một phản ví dụ tính tay cho đúng chuyện độ dài và baseline này.
+Trong GRPO, phép rải điểm ấy là hệ số $1/|o_i|$, với $|o_i|$ là số token của câu trả lời thứ $i$. Hai câu có cùng advantage (điểm hơn hay kém trung bình nhóm) thì câu dài hơn đóng góp ít hơn trên mỗi token. Với câu sai, dài nghĩa là bị phạt nhẹ. Với câu đúng thì ngược lại, dài nghĩa là được khen nhẹ.
+
+Các tác giả Dr. GRPO chỉ ra rằng như vậy ta đang tối ưu một thứ khác với tổng phần thưởng kỳ vọng. [PG5](lesson:pg-weighting) gọi tên được thứ ấy: log xác suất của cả câu là *tổng* theo token, nên policy gradient vốn đi với tổng, và chia thêm cho độ dài là đổi mục tiêu sang phần thưởng tính trên mỗi token.
+
+Bài báo cũng báo cáo ảnh hưởng của phép chia này lên độ dài lẫn chất lượng trong thí nghiệm của họ. Còn mô hình của bạn có dài ra hay không thì còn tùy dữ liệu, phần thưởng, KL và quá trình tối ưu, vì mọi token dùng chung một bộ tham số.
 
 ## U1.3 | Thiên lệch thứ hai: prompt nào có tiếng nói lớn hơn?
 
-Phép chia thứ hai nằm ở cấp prompt. Sau khi trừ trung bình nhóm, GRPO chia tiếp cho độ lệch chuẩn của điểm thưởng trong nhóm. Nhóm nào điểm gần như giống nhau thì độ lệch chuẩn nhỏ, chia cho số nhỏ thì tín hiệu phồng lên. Vậy là trọng số của một prompt phụ thuộc vào việc hôm đó ta tình cờ lấy mẫu được những câu nào. Nếu cả nhóm bằng điểm thật sự thì tử số bằng 0 và độ lệch chuẩn cũng bằng 0, nên mã phải có cách xử lý riêng. Cũng đừng chỉ nhìn vào phép chia: một prompt đẩy mô hình mạnh hay yếu còn tùy nó có thường xuyên cho ra nhóm vừa đúng vừa sai hay không, rồi tới phép cắt và cách lấy mẫu. PG3 liệt kê đủ mọi khả năng với $G=2$ để bạn thấy hướng gradient bị xoay đi thế nào.
+Phép chia thứ hai nằm ở cấp prompt. Sau khi trừ trung bình nhóm, GRPO chia tiếp cho độ lệch chuẩn của điểm thưởng trong nhóm. Nhóm nào điểm gần như giống nhau thì độ lệch chuẩn nhỏ, chia cho số nhỏ thì tín hiệu phồng lên. Vậy là trọng số của một prompt phụ thuộc vào việc hôm đó ta tình cờ lấy mẫu được những câu nào.
+
+:::slow Cùng là một câu sai, sao có câu bị phạt nặng hơn?
+Lấy hai nhóm bốn câu, đúng được 1 điểm, sai được 0. Nhóm thứ nhất có ba câu đúng: trung bình $0{,}75$, độ lệch chuẩn khoảng $0{,}43$, nên câu sai nhận $-0{,}75/0{,}43\approx-1{,}73$. Nhóm thứ hai có hai câu đúng: trung bình $0{,}5$, độ lệch chuẩn $0{,}5$, nên câu sai nhận $-1$. Nếu không chia, hai câu sai nhận $-0{,}75$ và $-0{,}5$, chênh nhau ít hơn.
+:::
+
+Nếu cả nhóm bằng điểm thật sự thì tử số bằng 0 và độ lệch chuẩn cũng bằng 0, nên mã phải có cách xử lý riêng. Cũng đừng chỉ nhìn vào phép chia: một prompt đẩy mô hình mạnh hay yếu còn tùy nó có thường xuyên cho ra nhóm vừa đúng vừa sai hay không, rồi tới phép cắt và cách lấy mẫu. [PG3](lesson:pg-group-statistics) liệt kê đủ mọi khả năng với $G=2$ để bạn thấy phép chia này xoay cả hướng của gradient, chứ không riêng độ lớn.
+
+Đặt hai phép chia cạnh nhau, ta có công thức của GRPO và bản đã bỏ chúng đi:
 
 [[13 mathdeep]]
 % công thức (giữ nguyên): \underbrace{\dfrac{R_i-\operatorname{mean}(R)}{\operatorname{std}(R)}\cdot\dfrac{1}{|o_i|}}_{\text{GRPO: 2 hệ số gây lệch}}\qquad\longrightarrow\qquad \underbrace{R_i-\operatorname{mean}(R)}_{\text{Dr. GRPO}}
@@ -75,7 +92,7 @@ Phép chia thứ hai nằm ở cấp prompt. Sau khi trừ trung bình nhóm, GR
 [[/]]
 
 :::key Bỏ hai phép chia thì được gì?
-Theo bài báo, Dr. GRPO ngăn được chuyện câu trả lời SAI ngày một dài ra. Nhờ đó họ **tiết kiệm token hơn hẳn** mà khả năng suy luận vẫn giữ nguyên. Với một công thức huấn luyện tối giản, Qwen2.5-Math-7B cộng Dr. GRPO, họ đạt kết quả rất mạnh ở cỡ 7B.
+Theo bài báo, Dr. GRPO ngăn được chuyện câu trả lời sai ngày một dài ra. Nhờ đó họ tiết kiệm token hơn hẳn mà khả năng suy luận vẫn giữ nguyên. Với một công thức huấn luyện tối giản, Qwen2.5-Math-7B cộng Dr. GRPO, họ đạt kết quả rất mạnh ở cỡ 7B.
 :::
 
 [[16 code]]
@@ -89,7 +106,11 @@ Sau đó chia cho độ lệch chuẩn trên hai nhóm: nhóm dễ có $3/4$ câ
 [[/]]
 
 :::note Mẹo khi đọc biểu đồ huấn luyện
-Thấy độ dài trung bình tăng, bạn hãy tách nó thành hai đường: **độ dài câu ĐÚNG** và **độ dài câu SAI**. Nếu phần dài ra chủ yếu là câu sai, hãy nghi ngờ thiên lệch độ dài trước khi khen mô hình suy luận tốt lên.
+Thấy độ dài trung bình tăng, bạn hãy tách nó thành hai đường: **độ dài câu đúng** và **độ dài câu sai**. Nếu phần dài ra chủ yếu là câu sai, hãy nghi ngờ thiên lệch độ dài trước khi khen mô hình suy luận tốt lên.
+:::
+
+:::far Chia cho cái gì là chọn ưu tiên đề nào
+Dùng lại mô hình một tham số ở [C2](lesson:rlvr-escape-dynamics), nơi gradient của một đề là $p(1-p)$. Dr. GRPO gần như giữ nguyên lượng đó. GRPO chia cho độ lệch chuẩn, với nhóm lớn là $\sqrt{p(1-p)}$, nên còn $\sqrt{p(1-p)}$. MaxRL ở [R28](lesson:rl-maxrl) chia cho trung bình $p$, còn $1-p$. Với đề khó $p=0{,}05$, ba số là $0{,}048$; $0{,}22$; $0{,}95$. Vậy phép chia vừa bị gọi là thiên lệch cũng đang nâng đề khó lên. Bạn muốn giữ hay bỏ?
 :::
 
 ## U1.4 | Tự kiểm chứng trên B300
@@ -118,9 +139,9 @@ Mức chênh lệch tùy mô hình và số bước. 300 bước có thể chỉ
 
 ## U1.5 | Muốn đổ lỗi cho phép chia, phải giữ yên mọi thứ khác
 
-Giả sử bạn bỏ độ lệch chuẩn, tiện tay tăng cỡ nhóm và sửa luôn hàm thưởng, rồi thấy điểm tăng. Điểm tăng nhờ cái nào? Không ai biết được nữa. Muốn đo riêng tác dụng của phép chuẩn hóa, nhánh thí nghiệm chỉ được khác nhánh gốc ở đúng bước ấy: cùng cỡ nhóm, cùng độ dài sinh tối đa, cùng phần thưởng. Trước khi chạy cũng nên ghi ra những chi tiết hay bị bỏ quên, như độ lệch chuẩn tính theo tổng thể hay theo mẫu, $\epsilon$ bằng bao nhiêu, loss gộp theo câu hay theo token.
+Giả sử bạn bỏ độ lệch chuẩn, tiện tay tăng cỡ nhóm và sửa luôn hàm thưởng, rồi thấy điểm tăng. Lúc ấy không ai biết điểm tăng nhờ cái nào nữa. Muốn đo riêng tác dụng của phép chuẩn hóa, nhánh thí nghiệm chỉ được khác nhánh gốc ở đúng bước ấy: cùng cỡ nhóm, cùng độ dài sinh tối đa, cùng phần thưởng. Trước khi chạy cũng nên ghi ra những chi tiết hay bị bỏ quên, như độ lệch chuẩn tính theo tổng thể hay theo mẫu, $\epsilon$ bằng bao nhiêu, loss gộp theo câu hay theo token.
 
-Cách làm gọn là lập một bảng, mỗi dòng gồm công thức, tên tensor, cách gộp, và tham số tương ứng trong mã. Bên cạnh đó, thử tính tay hai trường hợp góc: nhóm mọi câu bằng điểm và nhóm chỉ có một câu. Bạn sẽ thấy câu "không chia độ lệch chuẩn" chưa trả lời hết mọi tình huống. Nếu dữ liệu có nhiều độ dài khác nhau, hãy báo cáo cả phân phối độ dài, vì một con số loss trung bình rất dễ giấu mất chuyện câu dài hay prompt khó đang bị đối xử khác.
+Cách làm gọn là lập một bảng, mỗi dòng gồm công thức, tên tensor, cách gộp, và tham số tương ứng trong mã. Rồi thử tính tay hai trường hợp góc: nhóm mọi câu bằng điểm và nhóm chỉ có một câu. Bạn sẽ thấy câu "không chia độ lệch chuẩn" chưa trả lời hết mọi tình huống. Nếu dữ liệu có nhiều độ dài khác nhau, hãy báo cáo cả phân phối độ dài, vì một con số loss trung bình rất dễ giấu mất chuyện câu dài hay prompt khó đang bị đối xử khác.
 
 Cần tính tay thì [PG3](lesson:pg-group-statistics) có gradient chính xác cho một nhóm hữu hạn, còn [PG5](lesson:pg-weighting) dựng phản ví dụ về độ dài và baseline. Bỏ hai phép chia xong, sai số do phép cắt, do ước lượng và do optimizer vẫn cần được để mắt.
 

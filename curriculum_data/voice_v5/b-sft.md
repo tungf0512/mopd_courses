@@ -19,7 +19,7 @@ Một mô hình vừa đọc xong nửa internet vẫn chưa biết trả lời 
 - Viết được công thức LoRA và nói mỗi siêu tham số điều khiển điều gì.
 - Hiểu nhận xét "LoRA học ít hơn, quên ít hơn" và nối nó với bài về RL's Razor.
 .pre B1 về hạng của ma trận, F2 về cross-entropy, S1 về bộ nhớ khi huấn luyện (16 byte cho mỗi tham số).
-.next SF1–SF4 đi sâu vào loss, dữ liệu chat, ghép chuỗi và adapter. FW3 đọc một ví dụ SFT trong mã nguồn. S6 và DP3 nối sang học từ sở thích. MT1–MT6 bàn về huấn luyện tiếp, trộn dữ liệu, giữ kỹ năng cũ, ngữ cảnh dài, dữ liệu suy luận tổng hợp và đánh giá từng giai đoạn.
+.next SF1–SF4 mở từng khâu của bài này: loss, dữ liệu chat, ghép chuỗi, adapter. MT1–MT6 bàn về huấn luyện tiếp khi vài nghìn ví dụ không đủ bù kiến thức. S6 và DP3 nối sang học từ sở thích, FW3 đọc một ví dụ SFT trong mã nguồn.
 [[/]]
 
 Sau pretraining, mô hình gốc (*base model*) chỉ giỏi một việc là đoán token tiếp theo. Hỏi nó "Thủ đô của Pháp là gì?", nó có thể viết tiếp "Thủ đô của Đức là gì? Thủ đô của Ý là gì?…". Nó không hề ngốc: trên mạng, những câu hỏi như thế hay đứng thành danh sách, nên viết tiếp một câu hỏi nữa là lời đoán hợp lý. Cái nó thiếu là thói quen trả lời. **Supervised Fine-Tuning (SFT)** dạy thói quen ấy bằng nhiều cặp câu hỏi và câu trả lời mẫu.
@@ -28,7 +28,7 @@ Sau pretraining, mô hình gốc (*base model*) chỉ giỏi một việc là đ
 
 Với bạn, một cuộc hội thoại có người hỏi, người đáp. Với mô hình, mọi thứ chỉ là một dãy token. Cần có quy ước để đánh dấu chỗ nào là lời hệ thống, chỗ nào là người dùng, chỗ nào tới lượt trợ lý. Quy ước đó gọi là *chat template*: nó chèn các token đặc biệt vào giữa các lượt lời rồi nối tất cả thành một chuỗi.
 
-Mỗi họ mô hình có khuôn riêng, không có khuôn nào dùng chung cho tất cả. Điều quan trọng là lúc dùng phải khớp với lúc học: cùng bộ tách token, cùng khuôn, cùng phần mở đầu lượt trả lời. Dùng lệch khuôn thì mô hình vẫn sinh ra chữ, nhưng nó đang đọc một định dạng lạ, và mức thiệt hại bao nhiêu thì phải đo theo từng việc. [SF2](lesson:sft-data) sẽ lần theo từng token, gồm cả token kết thúc lượt và phần gọi công cụ.
+Mỗi họ mô hình có khuôn riêng, không có khuôn nào dùng chung cho tất cả. Vì vậy lúc dùng phải khớp với lúc học: cùng bộ tách token, cùng khuôn, cùng phần mở đầu lượt trả lời. Dùng lệch khuôn thì mô hình vẫn sinh ra chữ, nhưng nó đang đọc một định dạng lạ, và mức thiệt hại bao nhiêu thì phải đo theo từng việc. [SF2](lesson:sft-data) sẽ lần theo từng token, gồm cả token kết thúc lượt và phần gọi công cụ.
 
 [[4 anim]]
 % scene=shift id=anim-b-sft-1
@@ -42,23 +42,27 @@ Mỗi họ mô hình có khuôn riêng, không có khuôn nào dùng chung cho t
 
 ## B4.2 | Chấm điểm phần nào của cuộc hội thoại
 
-Nếu tính loss trên mọi token, mô hình sẽ học cả cách viết câu hỏi của người dùng, mà đó đâu phải việc của trợ lý. Vì thế các công thức SFT cho chat thường che phần hệ thống và người dùng, chỉ tính loss ở phần trợ lý trả lời. Việc che ấy gọi là *loss masking*.
+Đã có chuỗi token, loss của SFT không có gì mới: ở mỗi vị trí, lấy $-\log$ xác suất mà mô hình dành cho token đúng, y như lúc pretrain. Chỗ phải quyết định là chấm vị trí nào. Nếu tính loss trên mọi token, mô hình sẽ học cả cách viết câu hỏi của người dùng, mà đó đâu phải việc của trợ lý. Vì thế các công thức SFT cho chat thường che phần hệ thống và người dùng, chỉ tính loss ở phần trợ lý trả lời. Việc che ấy gọi là *loss masking*.
 
 Đây là lựa chọn phổ biến, không phải định nghĩa của SFT. Có người chấm cả chuỗi, có người chấm phần hoàn thành cuối cùng, có người chấm mọi lượt của trợ lý. Ba cách cho ba mục tiêu huấn luyện khác nhau.
 
 Có một điều hay bị hiểu nhầm. Che loss ở câu hỏi không có nghĩa là mô hình bỏ qua câu hỏi. Nó vẫn phải đọc câu hỏi để trả lời, và gradient từ câu trả lời vẫn chảy ngược về các biểu diễn của câu hỏi qua attention. SF1 và SF2 sẽ chỉ ra đường đi đó.
 
+:::far Một loss, nhiều cái tên
+Đẩy $\log$ xác suất của token mẫu lên là maximum likelihood ở [F2](lesson:g1-info). Trong RL, chép lại hành vi trong dữ liệu có tên behavior cloning ([O2](lesson:orl-bc)). Giữ loss ấy, thay token mẫu bằng cả phân phối của một teacher thì thành distillation ([KD1](lesson:kd-distributions)), để mô hình tự viết câu rồi nhân mỗi câu với điểm của nó thì thành policy gradient ([R3](lesson:rl-pg)). Khi tới từng bài ấy, hãy hỏi lại hai câu của hôm nay: ai viết ra token này, và nó được chấm nặng bao nhiêu?
+:::
+
 ## B4.3 | Một nghìn ví dụ tốt có thể làm được nhiều tới đâu
 
-Cần bao nhiêu ví dụ để dạy mô hình cư xử? Bài báo LIMA (Zhou và cộng sự, 2023) thử với khoảng 1.000 ví dụ được chọn rất kỹ và thu được kết quả đáng chú ý. Từ đó các tác giả nêu một giả thuyết gọi là *superficial alignment*: phần lớn kiến thức đã có từ pretraining, SFT chủ yếu dạy cách trình bày và phong cách.
+Token được chấm đã chọn xong, còn ví dụ thì cần bao nhiêu? Bài báo LIMA (Zhou và cộng sự, 2023) thử với khoảng 1.000 ví dụ được chọn rất kỹ và thu được kết quả đáng chú ý. Từ đó các tác giả nêu một giả thuyết gọi là *superficial alignment*: phần lớn kiến thức đã có từ pretraining, SFT chủ yếu dạy cách trình bày và phong cách.
 
-Đọc kết quả này thế nào cho đúng? Nó cho ta lý do để quan tâm tới chất lượng, sự đa dạng và nền tảng của mô hình gốc, thay vì chỉ đếm số ví dụ. Nó không nói rằng 1.000 ví dụ luôn đủ, hay SFT không thể dạy kiến thức mới. Mô hình gốc yếu hơn hoặc nhiệm vụ lạ hơn có thể cho kết quả khác. SF2 và SF4 bàn cách kiểm tra chuyện đó trên dữ liệu của bạn.
+Kết quả này cho ta lý do để quan tâm tới chất lượng, sự đa dạng và nền tảng của mô hình gốc, thay vì chỉ đếm số ví dụ. Nó không nói rằng 1.000 ví dụ luôn đủ, hay SFT không thể dạy kiến thức mới. Mô hình gốc yếu hơn hoặc nhiệm vụ lạ hơn có thể cho kết quả khác. SF2 và SF4 bàn cách kiểm tra chuyện đó trên dữ liệu của bạn.
 
 ## B4.4 | LoRA: giữ nguyên mô hình, chỉ học phần chênh lệch
 
 Huấn luyện lại toàn bộ tham số thì tốn bộ nhớ: ngoài bản thân trọng số còn phải giữ gradient và trạng thái của optimizer cho từng tham số. Câu hỏi tự nhiên là có cần sửa hết không, khi ta chỉ muốn chỉnh hành vi một chút.
 
-LoRA đặt cược rằng phần cần sửa có cấu trúc đơn giản. Nó đóng băng ma trận gốc $W_0$ và chỉ học phần chênh lệch $\Delta W$, với điều kiện $\Delta W$ là tích của hai ma trận gầy. Một ma trận $d\times k$ khi đó được mô tả bằng $r(d+k)$ con số. Đây là một giả định có ích trong nhiều trường hợp, chứ không phải việc nào cũng chỉ cần một thay đổi hạng thấp.
+LoRA đặt cược rằng phần cần sửa có cấu trúc đơn giản. Nó đóng băng ma trận gốc $W_0$ và chỉ học phần chênh lệch $\Delta W$, với điều kiện $\Delta W$ là tích của hai ma trận gầy. Ở B1, đó là một ma trận có *hạng* thấp: tổng của vài lớp hạng 1, chỉ nhận tín hiệu theo vài hướng và trả ra theo vài hướng. Gọi số hướng ấy là $r$, một ma trận $d\times k$ khi đó được mô tả bằng $r(d+k)$ con số thay cho $dk$. Đây là một giả định có ích trong nhiều trường hợp, chứ chưa ai hứa việc nào cũng chỉ cần một thay đổi hạng thấp.
 
 [[12 mathdeep]]
 % công thức (giữ nguyên): h=W_0x+\Delta W x=W_0x+\dfrac{\alpha}{r}\,BAx,\qquad B\in\mathbb{R}^{d\times r},\;A\in\mathbb{R}^{r\times k},\;r\ll\min(d,k)
@@ -72,6 +76,10 @@ LoRA đặt cược rằng phần cần sửa có cấu trúc đơn giản. Nó 
 .intuition Đầu vào $x$ được $A$ nén xuống còn $r$ số, rồi $B$ bung trở lại thành $d$ số. Mọi thay đổi phải đi qua cái cổ chai hẹp ấy. Học xong, nếu tắt dropout, bạn có thể cộng thẳng $\frac{\alpha}{r}BA$ vào $W_0$ để khỏi phải tính thêm nhánh phụ. Kiểu số, lượng tử hóa và phần mềm phục vụ vẫn có thể gây sai khác nhỏ, SF4 sẽ nói kỹ.
 .origin Aghajanyan và cộng sự (2020) thấy rằng mô hình đã pretrain có "số chiều nội tại" thấp khi thích nghi với nhiệm vụ mới. LoRA mang ý ấy áp lên chính phần cập nhật trọng số.
 [[/]]
+
+:::slow Sáu con số viết ra được một bảng chín ô?
+Lấy $r=1$, $B=\begin{pmatrix}1\\2\\0\end{pmatrix}$ và $A=\begin{pmatrix}3&1&2\end{pmatrix}$. Tích $BA$ là bảng ba hàng: $(3,1,2)$, $(6,2,4)$, $(0,0,0)$. Chín ô, nhưng hàng nào cũng là bội của $A$, nên sáu con số là đủ. Đưa $x=(1,0,0)$ vào: $A$ nén nó thành một số, $3$; $B$ bung số ấy ra thành $(3,6,0)$. Bảng $3\times3$ chỉ lợi ba con số. Với $4096\times4096$ và $r=8$, ta cần $65\,536$ con số thay cho gần $16{,}8$ triệu.
+:::
 
 [[13 viz]]
 % id=lora
@@ -106,11 +114,11 @@ Mở một file cấu hình LoRA, bạn sẽ thấy khá nhiều tham số. Đâ
 
 Biderman và cộng sự so LoRA với huấn luyện toàn bộ trên các nhiệm vụ mã và toán. Trong thiết lập của họ, LoRA thường học nhiệm vụ mới kém hơn, đổi lại giữ được năng lực cũ tốt hơn. Đây là quan sát rất hữu ích khi chọn cách huấn luyện.
 
-Dễ có cảm giác rằng điều đó hiển nhiên vì "hạng thấp thì thay đổi ít". Suy luận ấy sai. Một cập nhật $\Delta W=c\,uv^\top$ luôn có hạng 1, nhưng nó lớn tùy ý khi $|c|$ tăng. Kỹ năng cũ có còn hay không thì phải đo: chạy benchmark cũ, tính KL so với mô hình gốc, hoặc so trực tiếp các câu trả lời. Hạng, learning rate, số bước và lớp gắn adapter đều có thể làm kết quả đổi.
+Dễ có cảm giác rằng điều đó hiển nhiên vì "hạng thấp thì thay đổi ít". Suy luận ấy sai. Một cập nhật $\Delta W=c\,uv^\top$, với $u$, $v$ là hai vector cố định, luôn có hạng 1, nhưng nó lớn tùy ý khi $|c|$ tăng. Kỹ năng cũ có còn hay không thì phải đo: chạy benchmark cũ, tính KL so với mô hình gốc, hoặc so trực tiếp các câu trả lời. Hạng, learning rate, số bước và lớp gắn adapter đều có thể làm kết quả đổi.
 
 ## B4.7 | Cùng cross-entropy, nhưng có thể là hai giai đoạn khác nhau
 
-Giữa pretraining và SFT còn có một giai đoạn hay gọi là *mid-training*, và loss của nó cũng là cross-entropy. Vậy phân biệt bằng gì? Bằng dữ liệu và token được chấm. Dữ liệu suy luận viết dưới dạng hội thoại chưa chắc là SFT, vì có thể mọi token đều bị chấm. Ngược lại, huấn luyện tiếp trên tài liệu chuyên ngành dạy được kiến thức nhưng chưa dạy cách làm theo yêu cầu. Và nếu bạn bắt đầu từ một mô hình đã biết trò chuyện, sau khi huấn luyện tiếp hãy kiểm tra xem nó còn trò chuyện tốt không.
+Giữa pretraining và SFT còn có một giai đoạn hay gọi là *mid-training*, và loss của nó cũng là cross-entropy. Nhìn công thức thì không phân biệt được, phải nhìn vào dữ liệu và token được chấm. Dữ liệu suy luận viết dưới dạng hội thoại chưa chắc là SFT, vì có thể mọi token đều bị chấm. Ngược lại, huấn luyện tiếp trên tài liệu chuyên ngành dạy được kiến thức nhưng chưa dạy cách làm theo yêu cầu. Và nếu bạn bắt đầu từ một mô hình đã biết trò chuyện, sau khi huấn luyện tiếp hãy kiểm tra xem nó còn trò chuyện tốt không.
 
 [MT1](lesson:mt-stage-objectives) lập bảng so các giai đoạn. [MT3](lesson:mt-continuation-retention) giải thích vì sao LoRA, trộn dữ liệu cũ và phạt lệch khỏi mô hình gốc đều có cái giá riêng. [MT6](lesson:mt-evaluation) so bốn phiên bản, gồm mô hình gốc, chỉ mid-training, chỉ SFT và làm cả hai, để biết phần cải thiện đến từ đâu. Khi so như vậy, nhớ báo tổng chi phí tính toán của từng nhánh.
 
@@ -128,7 +136,7 @@ Giữa pretraining và SFT còn có một giai đoạn hay gọi là *mid-traini
 
 Ta làm rõ nhận xét ở B4.6 bằng một con số. Lấy hai vector đơn vị $u,v$ và đặt $\Delta W=100\,uv^\top$. Ma trận này có hạng 1, nhưng độ lớn Frobenius của nó bằng 100. Thay 100 bằng một triệu, hạng vẫn là 1. LoRA quy định cập nhật được viết ra thế nào, còn nó lớn tới đâu và làm policy lệch bao nhiêu KL thì không bị chặn.
 
-Một câu hỏi khác về cùng công thức: sao không khởi tạo cả $A$ và $B$ bằng 0 cho gọn? Trong tích $BA$, gradient theo $B$ có thừa số $A$, và gradient theo $A$ có thừa số $B$. Với $A\ne0$ và $B=0$, bước đầu chỉ $B$ nhận được gradient, nhưng thế là đủ để bắt đầu. Nếu cả hai bằng 0 thì cả hai gradient đều bằng 0, và adapter đứng yên mãi. Vậy "cập nhật ban đầu bằng 0" và "mọi thừa số bằng 0" là hai chuyện khác nhau.
+Một câu hỏi khác về cùng công thức: sao không khởi tạo cả $A$ và $B$ bằng 0 cho gọn? Thu nhỏ còn hai con số, $y=b\,a\,x$. Đạo hàm theo $b$ là $ax$, đạo hàm theo $a$ là $bx$: bên này nhận tín hiệu qua bên kia. Với ma trận cũng vậy, gradient theo $B$ có thừa số $A$, và gradient theo $A$ có thừa số $B$. Với $A\ne0$ và $B=0$, bước đầu chỉ $B$ nhận được gradient, nhưng thế là đủ để bắt đầu. Nếu cả hai bằng 0 thì cả hai gradient đều bằng 0, và adapter đứng yên mãi. Vậy "cập nhật ban đầu bằng 0" và "mọi thừa số bằng 0" là hai chuyện khác nhau.
 
 ## B4.9 | Xem thêm video của Nathan Lambert
 
@@ -152,7 +160,7 @@ Còn nếu muốn đi sâu vào chính SFT, hãy học theo thứ tự [SF1](les
 
 ## B4.10 | Hai cách che, hai con số khác nhau
 
-Lấy cuộc hội thoại tí hon gồm sáu token: `[BOS, user, u, assistant, a, EOS]`. Nếu chỉ chấm phần trả lời, ta chấm hai token `a` và `EOS`. Giả sử mô hình cho chúng xác suất $1/2$ và $1/4$. Loss trung bình là $(\ln2+\ln4)/2\approx1{,}040$ nat.
+Trở lại mặt nạ ở B4.2, lần này với con số. Lấy cuộc hội thoại tí hon gồm sáu token: `[BOS, user, u, assistant, a, EOS]`. Nếu chỉ chấm phần trả lời, ta chấm hai token `a` và `EOS`. Giả sử mô hình cho chúng xác suất $1/2$ và $1/4$. Loss trung bình là $(\ln2+\ln4)/2\approx1{,}040$ nat.
 
 Giờ muốn loss trên cả chuỗi thì sao? Phải chấm thêm `user`, `u` và `assistant`, nên cần thêm ba log-xác suất nữa, và mẫu số cũng đổi. Lấy tổng của hai token cũ rồi chia cho 5 thì ra một con số chẳng có nghĩa gì. Chuyện nhỏ thôi, nhưng khi hai người báo hai loss khác nhau cho cùng một mô hình, đây thường là chỗ cần hỏi đầu tiên.
 

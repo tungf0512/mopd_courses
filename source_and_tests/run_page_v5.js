@@ -139,7 +139,7 @@ function sectionsHTML(l) {
     // The summary of the lesson often sits in its last section; it stays in sight when that one is folded.
     if (b.t === 'summary' && inside) { summary += blockHTML(b); continue; }
     if (b.t === 'h3' || b.t === 'quiz') close();
-    h += b.t === 'run' ? runHTML(b) : b.t === 'fade' ? fadeHTML(b) : blockHTML(b);
+    h += b.t === 'run' ? runHTML(b) : b.t === 'fade' ? fadeHTML(b) : b.t in PACE_V5 ? paceHTML(b) : blockHTML(b);
     if (b.t === 'h3' && b.idx in folded) {
       h += `<div class="deep-b"><p><b>Đào sâu, ${times[b.idx]} phút.</b> ${folded[b.idx]}</p><button type="button" data-deep="${b.idx}" aria-expanded="${open}">${open ? 'Gập lại' : 'Đọc phần này'}</button></div><div class="deep-in" data-in="${b.idx}" ${open ? '' : 'hidden="until-found"'}>`;
       inside = true;

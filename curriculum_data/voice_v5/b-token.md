@@ -19,7 +19,7 @@ Mô hình ngôn ngữ không đọc chữ cái, cũng không đọc từ. Nó đ
 - Giải thích vì sao cách cắt token ảnh hưởng tới việc đếm chữ, làm toán và chi phí, mà không đổ mọi lỗi cho tokenizer.
 - Phân biệt vector tra bảng, trạng thái ẩn theo ngữ cảnh và vector của cả câu.
 - Biết cần khớp những gì trước khi chưng cất hoặc so sánh hai mô hình.
-.pre B1 (vector) và F2 (xác suất, thông tin).
+.pre B1 cho vector và tích vô hướng, vì mỗi token rồi sẽ thành một vector. F2 cho log-xác suất cùng hai đơn vị nat và bit, cần ở phép đổi đơn vị cuối bài.
 .next TK1 đến TK3 đi sâu vào Unicode, BPE và xác suất của các cách cắt. EM1 đến EM3 nói về embedding. SF2 và SF3 dùng token cho hội thoại và ghép batch, KD4 cho chấm điểm khi chưng cất.
 [[/]]
 
@@ -31,7 +31,7 @@ Muốn lập từ điển, việc đầu tiên là chọn cỡ của mỗi mản
 
 [[3 cards2]]
 .cards
-- Theo ký tự :: Từ điển rất nhỏ và hầu như không gặp mục lạ. Đổi lại, chuỗi dài lê thê, mà chi phí attention tăng theo bình phương độ dài.
+- Theo ký tự :: Từ điển rất nhỏ và hầu như không gặp mục lạ. Đổi lại, chuỗi dài lê thê, mà phép attention (F6) so mọi token với mọi token nên chi phí tăng theo bình phương độ dài.
 - Theo từ :: Chuỗi ngắn. Nhưng từ điển phình rất to, và gặp tên riêng hay lỗi gõ chưa từng thấy thì chịu.
 - Theo mảnh từ (subword) :: Nằm ở giữa: từ hay gặp giữ nguyên, từ hiếm ghép từ các mảnh nhỏ. Hầu hết LLM hiện nay chọn cách này.
 [[/]]
@@ -59,9 +59,9 @@ Mảnh nào thì đáng có mặt trong từ điển? BPE trả lời bằng th�
 % id=bpe
 [[/]]
 
-Nhiều tokenizer bắt đầu từ 256 giá trị của một byte thay vì từ ký tự. Vì văn bản nào cũng lưu được thành byte UTF-8, sẽ không còn chuyện "gặp ký tự lạ thì bó tay", miễn là bước tiền xử lý không làm rơi mất gì.
+Nhiều tokenizer bắt đầu từ byte thay vì từ ký tự. Mỗi byte, đơn vị lưu trữ của máy tính, chỉ nhận một trong 256 giá trị, và văn bản nào cũng lưu được thành một dãy byte theo chuẩn UTF-8. Lấy 256 giá trị ấy làm các mục đầu tiên của từ điển thì sẽ không còn chuyện "gặp ký tự lạ thì bó tay", miễn là bước tiền xử lý không làm rơi mất gì.
 
-Cần hiểu đúng lợi ích này: nó chỉ bảo đảm văn bản *biểu diễn được*. Mô hình có hiểu một ngôn ngữ hiếm hay không là chuyện của dữ liệu huấn luyện. TK1 và TK2 sẽ nói rõ các điều kiện đi kèm.
+Lợi ích ấy chỉ dừng ở chỗ văn bản *biểu diễn được*. Mô hình có hiểu một ngôn ngữ hiếm hay không là chuyện của dữ liệu huấn luyện. TK1 và TK2 sẽ nói rõ các điều kiện đi kèm.
 
 ## B2.3 | Những hành vi "kỳ lạ" bắt nguồn từ cách cắt
 
@@ -79,11 +79,13 @@ Có những việc trẻ con làm được mà mô hình lại vấp. Cách cắ
 
 ## B2.4 | Embedding: từ số hiệu tới vector
 
-Số thứ tự trong từ điển không mang nghĩa, vậy mô hình tính toán với cái gì? Nó giữ một bảng $V$ hàng, $D$ cột: mỗi token trong từ điển có một hàng gồm $D$ số. Thấy ID 7 thì lấy hàng số 7. Chỉ là tra bảng. Các số trong bảng được học cùng mô hình, hoặc được giữ cố định nếu ta muốn.
+Số thứ tự trong từ điển không mang nghĩa, vậy mô hình tính toán với cái gì? Nó giữ một bảng $V$ hàng, $D$ cột: mỗi token trong từ điển có một hàng gồm $D$ số. Thấy ID 7 thì lấy hàng số 7, không tính toán gì thêm. Các số trong bảng được học cùng mô hình, hoặc được giữ cố định nếu ta muốn.
 
-Người ta hay nói "token gần nghĩa thì vector gần nhau". Điều đó có thể đúng, nhưng còn tùy mục tiêu huấn luyện, dữ liệu và cách đo khoảng cách. EM2 có những phản ví dụ cụ thể.
+Hàng ấy là một vector đúng nghĩa ở B1, nên ta đo được hai token gần hay xa nhau bằng tích vô hướng hoặc cosine. Người ta hay nói "token gần nghĩa thì vector gần nhau". Điều đó có thể đúng, nhưng còn tùy mục tiêu huấn luyện, dữ liệu và cách đo khoảng cách. EM2 có những phản ví dụ cụ thể.
 
-Cũng nên tách ba thứ hay bị gọi chung là "embedding". Hàng trong bảng thì cố định cho mỗi token. Trạng thái ẩn sau vài lớp Transformer thì đã đổi theo ngữ cảnh. Còn vector của cả câu phải được gộp lại từ nhiều trạng thái. Nhiều mô hình dùng chung một bảng cho đầu vào và lớp đầu ra (weight tying), khi đó bảng nhận gradient từ cả hai phía. EM1 đến EM3 sẽ suy ra chi tiết.
+Cũng nên tách ba thứ hay bị gọi chung là "embedding". Hàng trong bảng thì cố định cho mỗi token: chữ "đá" trong "đá bóng" và trong "hòn đá" lấy ra cùng một hàng. Trạng thái ẩn, tức vector của token ấy sau khi đã đi qua vài lớp của mô hình, thì đã đổi theo ngữ cảnh. Còn vector của cả câu phải được gộp lại từ nhiều trạng thái.
+
+Nhiều mô hình dùng chung một bảng cho đầu vào và lớp đầu ra (weight tying), khi đó bảng nhận gradient từ cả hai phía. EM1 đến EM3 sẽ suy ra chi tiết.
 
 [[16 code]]
 .title Tự cài BPE trên một kho chữ nhỏ
@@ -93,12 +95,12 @@ Cũng nên tách ba thứ hay bị gọi chung là "embedding". Hàng trong bả
 
 ## B2.5 | Token trong post-training và đánh giá
 
-Vì sao một khóa học về RL và chưng cất lại dành nhiều chỗ cho tokenizer? Vì token là đơn vị của mọi con số ta sẽ so sánh. Bốn chỗ sau đây rất hay sai.
+Một khóa học về RL và chưng cất dành nhiều chỗ cho tokenizer vì token là đơn vị của mọi con số ta sẽ so sánh: xác suất, loss và KL đều tính trên từng token. Bốn chỗ sau đây rất hay sai.
 
-- **Chưng cất theo từng token.** Teacher và student phải hiểu mỗi token giống nhau, tại cùng một điểm trong câu. Nếu chỉ khác số thứ tự, ta đổi lại thứ tự là so được. Nếu cắt câu ở những chỗ khác nhau thì phải đổi cách làm, chẳng hạn cho teacher viết ra văn bản rồi để student tự cắt lại và học theo.
+- **Chưng cất theo từng token.** Ở kiểu chưng cất này, student học theo phân phối xác suất mà teacher đưa ra ở mỗi vị trí. Vì vậy hai bên phải hiểu mỗi token giống nhau, tại cùng một điểm trong câu. Nếu chỉ khác số thứ tự, ta đổi lại thứ tự là so được. Nếu cắt câu ở những chỗ khác nhau thì phải đổi cách làm, chẳng hạn cho teacher viết ra văn bản rồi để student tự cắt lại và học theo.
 - **Ranh giới giữa prompt và câu trả lời.** Tách token riêng phần prompt có thể ra kết quả khác với phần đầu của "prompt cộng câu trả lời", vì token có thể gộp qua ranh giới. Token đặc biệt giúp ngăn chuyện đó, nhưng bạn vẫn nên nhìn thẳng vào ID thật (SF2, TK1).
 - **Token đặc biệt.** Một token điều khiển do hệ thống chèn vào khác với một chuỗi trông giống hệt do người dùng gõ. Cũng cần lưu lại cách xử lý token kết thúc, token đệm và cách giải mã.
-- **So hai mô hình khác tokenizer.** Perplexity trên mỗi token dùng hai đơn vị khác nhau nên không so được. Đổi sang bit trên mỗi byte thì gần hơn, với điều kiện cùng văn bản, cùng ngữ cảnh và cùng cách tính token kết thúc.
+- **So hai mô hình khác tokenizer.** Perplexity ở F2 tính từ loss trung bình trên mỗi token. Token của hai bên dài ngắn khác nhau, nên hai con số không cùng đơn vị và không so được. Đổi sang bit trên mỗi byte thì gần hơn, với điều kiện cùng văn bản, cùng ngữ cảnh và cùng cách tính token kết thúc.
 
 [[19 summary]]
 .items
@@ -113,11 +115,11 @@ Vì sao một khóa học về RL và chưng cất lại dành nhiều chỗ cho
 
 ## B2.6 | Cùng cỡ từ điển chưa phải cùng từ điển
 
-Hai mô hình đều ghi "100.000 token". Ta có thể trừ logit của chúng cho nhau không? Chưa. ID 42 bên này có thể là "nhà", bên kia là một dấu phẩy. Trừ như vậy là so hai hành động khác nhau. Nếu hai từ điển chứa cùng các mảnh, chỉ khác thứ tự, bạn sắp xếp lại logit rồi so bình thường.
+Hai mô hình đều ghi "100.000 token". Logit là điểm số mô hình chấm cho từng ID trước lúc đổi thành xác suất. Ta có thể trừ logit của hai bên cho nhau không? Chưa. ID 42 bên này có thể là "nhà", bên kia là một dấu phẩy. Trừ như vậy là so hai hành động khác nhau. Nếu hai từ điển chứa cùng các mảnh, chỉ khác thứ tự, bạn sắp xếp lại logit rồi so bình thường.
 
-Khó hơn là khi chỗ cắt khác nhau. Teacher cắt "abcd" thành $[\text{ab},\text{cd}]$, student cắt thành $[\text{a},\text{bcd}]$. Token đầu của teacher nói "đoạn tiếp theo là ab", token đầu của student nói "đoạn tiếp theo là a". Lấy $\log p(\text{ab})-\log p(\text{a})$ thì vẫn ra một con số, nhưng nó không phải là số hạng KL nào cả.
+Khó hơn là khi chỗ cắt khác nhau. Teacher cắt "abcd" thành $[\text{ab},\text{cd}]$, student cắt thành $[\text{a},\text{bcd}]$. Token đầu của teacher nói "đoạn tiếp theo là ab", token đầu của student nói "đoạn tiếp theo là a". Lấy $\log p(\text{ab})-\log p(\text{a})$ thì vẫn ra một con số, nhưng nó không phải là số hạng KL nào cả. KL ở F2 so hai phân phối trên cùng một tập lựa chọn, và mỗi số hạng lấy xác suất hai bên gán cho *cùng một* kết quả. Ở đây hai xác suất thuộc về hai kết quả khác nhau.
 
-Lối thoát là chưng cất ở mức văn bản: teacher viết ra câu trả lời, student cắt lại theo tokenizer của mình rồi học bằng SFT. Tín hiệu lúc này chỉ còn là câu chữ, không có phân phối ở từng bước. Trước khi chạy một bài on-policy distillation, hãy giải mã thử từng token ở cả hai bên, và kiểm tra token đặc biệt, token kết thúc cùng cách xử lý khoảng trắng.
+Lối thoát là chưng cất ở mức văn bản: teacher viết ra câu trả lời, student cắt lại theo tokenizer của mình rồi học bằng SFT, tức học có giám sát trên văn bản ấy như trên mọi dữ liệu khác. Tín hiệu lúc này chỉ còn là câu chữ, không có phân phối ở từng bước. Trước khi chạy on-policy distillation, kiểu chưng cất mà teacher chấm từng token do student viết, hãy giải mã thử từng token ở cả hai bên, và kiểm tra token đặc biệt, token kết thúc cùng cách xử lý khoảng trắng.
 
 Thêm một chi tiết dễ bất ngờ: một token chưa chắc là một ký tự trọn vẹn. Một emoji gồm nhiều byte có thể nằm rải trên vài token. Giải mã từng token riêng bạn sẽ thấy ký tự lỗi, còn giải mã cả chuỗi thì đúng. Vì vậy hãy giữ văn bản gốc để chấm bài, và chỉ dùng số token để báo chi phí.
 
@@ -129,7 +131,7 @@ Khi nhận một tokenizer mới, hãy thử nó với bốn chuỗi: một câu
 
 Nếu không khớp, khoan kết luận là lỗi. Có tokenizer chủ động chuẩn hóa văn bản. Chữ "ế" có thể lưu thành một ký tự dựng sẵn, hoặc thành chữ "e" kèm hai dấu rời. Hai cách nhìn y hệt nhau nhưng khác byte, nên token ID khác nhau cũng là bình thường. Cũng vì vậy, đếm ký tự trên màn hình không cho bạn biết số byte hay số token.
 
-Lab ở cuối bài chỉ đổi văn bản thành byte rồi đổi ngược lại, chưa phải BPE, cũng không phải tokenizer của nanochat. Trong phiên bản nanochat mà khóa học dùng, lớp `RustBPETokenizer` học từ điển bằng rustbpe và mã hóa bằng tiktoken, còn token đặc biệt được đăng ký riêng. Dấu phân vai do phần dựng hội thoại chèn vào. Đừng bao giờ coi chữ người dùng gõ là token điều khiển chỉ vì nó trông giống.
+Lab ở cuối bài chỉ đổi văn bản thành byte rồi đổi ngược lại, chưa phải BPE, cũng không phải tokenizer của nanochat, dự án mã nguồn mở mà N5 sẽ đọc vì nó đi trọn con đường từ tokenizer tới RL. Trong phiên bản nanochat mà khóa học dùng, lớp `RustBPETokenizer` học từ điển bằng rustbpe và mã hóa bằng tiktoken, còn token đặc biệt được đăng ký riêng. Dấu phân vai do phần dựng hội thoại chèn vào. Đừng bao giờ coi chữ người dùng gõ là token điều khiển chỉ vì nó trông giống.
 
 ## B2.8 | Lần đầu mở mã nanochat, đọc gì trước?
 
@@ -139,7 +141,7 @@ Sau đó đọc `scripts/tok_train.py` và `scripts/tok_eval.py` để biết fi
 
 ## B2.9 | Dịch một vị trí, và đổi sang bit trên byte
 
-Ta làm hai phép tính nhỏ mà ai huấn luyện mô hình cũng phải làm đúng.
+Chuyện token nào được tính loss và chuyện so hai tokenizer ở B2.5 đều quy về một phép tính nhỏ mà ai huấn luyện mô hình cũng phải làm đúng.
 
 Phép thứ nhất là dịch nhãn. Cho ID $[256,10,257,20,258]$ và mặt nạ $[0,0,0,1,1]$, nghĩa là chỉ hai token cuối được tính loss. Mô hình đọc token này để đoán token kế tiếp, nên:
 
@@ -147,13 +149,21 @@ Phép thứ nhất là dịch nhãn. Cho ID $[256,10,257,20,258]$ và mặt nạ
 - nhãn bỏ token đầu: $[10,257,20,258]$;
 - mặt nạ đi theo *nhãn*, nên cũng bỏ phần tử đầu: $[0,0,1,1]$.
 
+:::slow Vì sao mặt nạ bỏ phần tử đầu chứ không bỏ phần tử cuối?
+Mỗi ô của mặt nạ gắn với một token và nói token ấy có đáng học không. Sau khi dịch, ô thứ nhất của nhãn chứa token thứ hai, là số 10, nên ô thứ nhất của mặt nạ mới phải là ô của token thứ hai. Các ô sau cũng lùi một bước như vậy. Token 256 đứng đầu câu không bao giờ là nhãn, vì trước nó chẳng có gì để dựa vào mà đoán, nên ô của nó bị bỏ.
+:::
+
 Nếu lỡ tay bỏ phần tử cuối của mặt nạ, bạn được $[0,0,0,1]$. Độ dài vẫn khớp, mã vẫn chạy, chỉ là một nhãn đáng học đã bị bỏ qua. Loại lỗi im lặng này rất khó tìm. Bạn thử chèn thêm kết quả trả về của một công cụ vào giữa, rồi chỉ ra token nào do mô hình viết, token nào do môi trường trả về, và token nào nên tính loss.
 
-Phép thứ hai là đổi đơn vị. Hai tokenizer cắt cùng một văn bản thành số token khác nhau, nên loss trung bình trên mỗi token không so được. Ta lấy tổng loss (đơn vị nat), chia $\ln2$ để ra bit, rồi chia cho số byte gốc. Với 10 nat trên 20 byte:
+Phép thứ hai là đổi đơn vị. Hai tokenizer cắt cùng một văn bản thành số token khác nhau, nên loss trung bình trên mỗi token không so được. Loss tính bằng log tự nhiên nên có đơn vị nat, và F2 đã cho biết đổi cơ số log chỉ là đổi đơn vị. Ta lấy tổng loss, chia $\ln2$ để ra bit, rồi chia cho số byte gốc, là thứ không phụ thuộc tokenizer. Với 10 nat trên 20 byte:
 
 $$\frac{10}{20\ln2}\approx0{,}72135\ \text{bit/byte}$$
 
 Đổi mẫu số chỉ giải quyết chuyện đơn vị. Bộ dữ liệu, cách cắt ngữ cảnh và cách tính token đặc biệt vẫn phải giống nhau thì so sánh mới công bằng.
+
+:::far Bit trên byte cũng là một tỉ lệ nén
+F2 đọc $-\log_2 p$ là số bit cần để báo một kết quả. Cộng trên cả văn bản, tổng loss tính bằng bit là độ dài lý tưởng của file nén khi dùng mô hình làm máy nén, và chia cho số byte gốc thì ra tỉ lệ nén. IT10 viết hẳn một máy nén như thế, rồi hỏi nén giỏi có phải là thông minh không. BPE cũng sinh ra từ việc nén dữ liệu.
+:::
 
 [[35 code]]
 .title Lab · Byte UTF-8, mặt nạ nhãn và bit trên byte

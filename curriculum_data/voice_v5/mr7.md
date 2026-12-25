@@ -18,8 +18,8 @@ Teacher bạn muốn học theo thuộc một họ mô hình khác, và nó cắ
 - Nói được vì sao KL theo từng token đòi hai bên phải chung một tập sự kiện.
 - Phân biệt ba hướng nối: qua văn bản, qua xác suất, và qua trạng thái ẩn.
 - Thiết kế một phép so có cả trường hợp cùng tokenizer lẫn khác tokenizer.
-.pre B2, F2, MR1 và MR2.
-.next MR9 và MR10.
+.pre B2 về token và tokenizer, TK3 về một chuỗi chữ có nhiều cách cắt, F2 về KL, MR1 và MR2 về hai kiểu dạy: qua câu chữ và qua xác suất.
+.next MR8 về giữ kỹ năng cũ khi thầy đến lần lượt, MR9 về đánh giá, MR10 về cách dựng một nghiên cứu.
 [[/]]
 
 ## MR7.1 | Hai bộ từ vựng, hai tập sự kiện
@@ -75,9 +75,15 @@ Teacher cắt thành “un” và “believable”. Student cắt thành “unbe
 
 Cách chắc chắn nhất về ý nghĩa là lùi về thứ cả hai cùng có: *đoạn văn hoàn chỉnh*. Teacher đưa ra chuỗi ký tự, student cắt lại bằng tokenizer của mình rồi tối đa likelihood trên token của chính nó. Số token và vị trí khác nhau chẳng sao. Cái mất là phần mềm: một câu teacher viết ra không cho biết teacher nghĩ gì về những câu nó đã không viết. Thêm nữa, nếu teacher dùng beam search hay nhiệt độ thấp, tập câu thu được phản ánh phân phối sau bộ giải mã, đã lệch so với phân phối gốc của teacher.
 
-Nếu vẫn muốn xác suất của một đoạn chữ thì sao? Khi đó phải cộng qua **mọi đường token** giải mã ra đoạn chữ ấy, cùng với điều kiện kết thúc. Bộ encode luôn trả về một cách cắt chuẩn, nhưng mô hình khi sinh chữ có thể đi đường khác mà vẫn ra cùng văn bản. Nhân các xác suất trên một đường chỉ cho xác suất của đường đó. Vì vậy một phương pháp nối hai tokenizer phải nói rõ nó đang xấp xỉ cái gì: xác suất của văn bản, ánh xạ token, hay sự tương ứng của trạng thái ẩn.
+Nếu vẫn muốn xác suất của một đoạn chữ, ta phải cộng qua **mọi đường token** giải mã ra đoạn chữ ấy, cùng với điều kiện kết thúc. Ở [TK3](lesson:tk-unigram), bạn đã cộng mọi cách cắt của một chuỗi theo đúng lối này. Bộ encode luôn trả về một cách cắt chuẩn, nhưng mô hình khi sinh chữ có thể đi đường khác mà vẫn ra cùng văn bản. Nhân các xác suất trên một đường chỉ cho xác suất của đường đó. Vì vậy một phương pháp nối hai tokenizer phải nói rõ nó đang xấp xỉ cái gì: xác suất của văn bản, ánh xạ token, hay sự tương ứng của trạng thái ẩn.
 
-Hướng ánh xạ theo ngữ cảnh ghép các token, hoặc nhóm token, của hai bên dựa vào chuỗi và phần đã viết trước đó. Một token teacher có thể ứng với vài token student. Lúc ấy phải quyết định chia xác suất của teacher ra sao và student nhận loss ở vị trí nào. Cách làm vội là nhân xác suất các mảnh lại rồi nhét vào một ô của vector softmax. Nó hỏng vì bỏ quên bước chuẩn hóa và những cách viết tiếp đang cạnh tranh. Hãy đo tỉ lệ token không tìm được cặp, số cặp bị trùng, số chỗ lệch ranh giới, và xem các con số ấy thay đổi thế nào theo ngôn ngữ hay miền. Code, toán và ký tự hiếm thường là nơi cần nhìn kỹ nhất.
+Hướng ánh xạ theo ngữ cảnh ghép các token, hoặc nhóm token, của hai bên dựa vào chuỗi và phần đã viết trước đó. Một token teacher có thể ứng với vài token student. Lúc ấy phải quyết định chia xác suất của teacher ra sao và student nhận loss ở vị trí nào. Cách làm vội là nhân xác suất các mảnh lại rồi nhét vào một ô của vector softmax. Nó hỏng vì bỏ quên bước chuẩn hóa và những cách viết tiếp đang cạnh tranh.
+
+:::slow Nhét 0,3 vào ô "ab" thì hỏng ở đâu?
+Teacher viết “a” với xác suất $0{,}6$, rồi sau “a” viết “b” hoặc “c”, mỗi bên một nửa. Vậy nó mở đầu bằng “ab” với xác suất $0{,}6\times0{,}5=0{,}3$. Student có cả token “ab” lẫn token “a”. Ghi $0{,}3$ vào ô “ab” và giữ $0{,}6$ ở ô “a”, cộng thêm $0{,}4$ của các chữ khác, tổng thành $1{,}3$. Trong $0{,}6$ ấy có một nửa đã đi vào “ab”, nên ô “a” chỉ còn $0{,}3$, dành cho trường hợp theo sau là “c”.
+:::
+
+Khi thử một ánh xạ, hãy đo tỉ lệ token không tìm được cặp, số cặp bị trùng, số chỗ lệch ranh giới, và xem các con số ấy thay đổi thế nào theo ngôn ngữ hay miền. Code, toán và ký tự hiếm thường là nơi cần nhìn kỹ nhất.
 
 Hướng trạng thái ẩn đổi bài toán thành học một phép chiếu. Ta có thể ghép theo *đoạn chữ* thay vì theo số thứ tự token, nhưng cần nói rõ lấy lớp nào của hai mô hình, chiều vector bao nhiêu, chuẩn hóa ra sao, gộp nhiều token thành một đoạn thế nào. Sai số bình phương của phép chiếu có thể rất đẹp trong khi thông tin quyết định token kế tiếp đã rơi mất. Vì vậy vẫn phải kiểm tra điểm nhiệm vụ và các ranh giới từ một cách độc lập với loss căn chỉnh. Còn bộ nhớ: lưu trạng thái ẩn của teacher có thể tốn hơn nhiều so với lưu vài log-xác suất đã lấy mẫu như khi hai bên chung tokenizer.
 
@@ -85,9 +91,9 @@ Một thí nghiệm sòng phẳng nên có hai mức: trước hết cùng văn 
 
 ## MR7.4 | Khóa đơn vị đo trước khi viết dòng mã đầu tiên
 
-Nếu bạn định làm một dự án nối hai tokenizer, hãy bắt đầu thật nhỏ: lấy vài chuỗi ngắn, căn theo byte hoặc ký tự, rồi xem mỗi token của từng bên phủ đoạn nào. Token thứ $i$ của teacher không có lý do gì ứng với token thứ $i$ của student. Hãy ghi lại các byte gốc, cách chuẩn hóa chữ, quy ước token đặc biệt và mẫu hội thoại, cách gộp xác suất và loss. Phiên bản tokenizer cũng là dữ liệu của thí nghiệm.
+Cây cầu nào cũng hỏng nếu hai đầu cầu đặt lệch nhau từ đầu. Nếu bạn định làm một dự án nối hai tokenizer, hãy bắt đầu thật nhỏ: lấy vài chuỗi ngắn, căn theo byte hoặc ký tự, rồi xem mỗi token của từng bên phủ đoạn nào. Token thứ $i$ của teacher không có lý do gì ứng với token thứ $i$ của student. Hãy ghi lại các byte gốc, cách chuẩn hóa chữ, quy ước token đặc biệt và mẫu hội thoại, cách gộp xác suất và loss. Phiên bản tokenizer cũng là dữ liệu của thí nghiệm.
 
-Dự án mẫu về byte trong khóa chỉ kiểm tra hai việc: mã hóa rồi giải mã có ra lại chữ ban đầu không, và nhãn có dịch đúng một vị trí không. Nó chưa giải bài toán distillation khác tokenizer. Muốn đề xuất một phương pháp mới, bạn còn phải mô tả phân phối đích, cách ước lượng, cách xử lý khi có nhiều kiểu căn, và ngân sách. Tokenizer sai có thể làm đổi cả tập hành động của mô hình, nên reshape logit không phải lúc nào cũng sửa được.
+Dự án mẫu về byte ở MR10 chỉ kiểm tra hai việc: mã hóa rồi giải mã có ra lại chữ ban đầu không, và nhãn có dịch đúng một vị trí không. Nó chưa giải bài toán distillation khác tokenizer. Muốn đề xuất một phương pháp mới, bạn còn phải mô tả phân phối đích, cách ước lượng, cách xử lý khi có nhiều kiểu căn, và ngân sách. Tokenizer sai có thể làm đổi cả tập hành động của mô hình, nên reshape logit không phải lúc nào cũng sửa được.
 
 [KD4](lesson:kd-contracts) trình bày cách chấm điểm khi hai bên chung tokenizer. Hãy coi đó là đường băng bằng phẳng: hiểu nó trước rất có ích, nhưng nó không làm thay việc căn chỉnh ở đây.
 
@@ -99,9 +105,9 @@ Nhiều API không cho bạn bắt teacher đi theo một đoạn chữ định 
 
 ## MR7.6 | Gộp token cho gọn có cứu được không?
 
-Có một định lý nghe rất hợp để dùng ở đây: nếu gộp các sự kiện lại cho thô hơn, KL không tăng. Vậy cứ gộp token thành nhóm rồi so là xong? Chưa xong. Định lý ấy cần hai phân phối **đã nằm trên cùng một tập**, và cùng một phép gộp áp dụng cho cả hai. Gộp “theo vị trí token” trên hai tokenizer khác nhau không đáp ứng được cả hai điều đó. Trước tiên phải chọn sự kiện chung: đoạn chữ, byte, hoặc một quy tắc căn. Nếu chỉ căn được thưa thớt vài chỗ, con số thu được là một đại lượng thay thế, chưa phải KL chính xác trên văn bản.
+Có một kết quả ở [IT4](lesson:it-relative-entropy) nghe rất hợp để dùng ở đây: nếu gộp các sự kiện lại cho thô hơn, KL không tăng. Thế là nhiều người nghĩ cứ gộp token thành nhóm rồi so là xong. Nhưng kết quả ấy cần hai phân phối **đã nằm trên cùng một tập**, và cùng một phép gộp áp dụng cho cả hai. Gộp “theo vị trí token” trên hai tokenizer khác nhau không đáp ứng được cả hai điều đó. Trước tiên phải chọn sự kiện chung: đoạn chữ, byte, hoặc một quy tắc căn. Nếu chỉ căn được thưa thớt vài chỗ, con số thu được là một đại lượng thay thế, chưa phải KL chính xác trên văn bản.
 
-Khi đã có tập chung, [KL1](lesson:kl-partitions) cho bạn một công cụ hay: tách độ lệch thành phần giữa các nhóm và phần bên trong nhóm. Nhờ đó bạn biết phép đo đang bỏ qua loại khác biệt nào, về từ hay về cách cắt. Còn lấy hai mảng dài ngắn khác nhau, đệm số 0 rồi cộng, thì không có định lý nào đứng sau.
+Khi đã có tập chung, [KL1](lesson:kl-partitions) cho bạn một công cụ hay: tách độ lệch thành phần giữa các nhóm và phần bên trong nhóm. Nhờ đó bạn biết phép đo đang bỏ qua loại khác biệt nào, về từ hay về cách cắt. Còn lấy hai mảng dài ngắn khác nhau, đệm số 0 rồi cộng, thì không có kết quả nào đứng sau.
 
 ## MR7.7 | $0{,}3$ hay $0{,}5$?
 
@@ -109,9 +115,13 @@ Ta đặt số cho câu chuyện nhiều đường ở trên. Teacher có thể 
 
 Giải mã rồi mã hóa lại không tự cộng các đường tương đương giúp bạn. Muốn gọi điểm của một đường là xác suất của chuỗi chữ, bạn cần biết mỗi chữ chỉ có đúng một đường, hoặc phải cộng hết các đường, việc thường rất tốn. Ngoài ra còn chuẩn hóa byte và Unicode, khoảng trắng, token đặc biệt, token kết thúc và chỗ cắt cụt. Hai chuỗi trông giống hệt trên màn hình vẫn có thể là hai sự kiện khác nhau dưới mắt mô hình.
 
+:::far Cộng mọi đường, hay chỉ lấy một đường?
+[CL3](lesson:cl-hmm) hỏi câu này với chuỗi trạng thái ẩn, TK3 với các cách cắt, còn [SD6](lesson:sd-decisions) với nhiều lời giải dẫn tới cùng một đáp án. Ở CL3 và TK3, quy hoạch động cộng hết được mà không phải liệt kê, vì phần sau chỉ cần biết ta đang đứng ở đâu. LLM thì nhớ cả đường đã đi: tới “ab” bằng một hay hai token, xác suất của chữ kế tiếp có thể khác nhau. Các đường không nhập lại được giữa chừng, nên phép cộng trở nên đắt.
+:::
+
 ## MR7.8 | Chọn cầu nào thì ghi rõ cầu ấy
 
-Đến đây ta có đủ hiểu biết để so ba cây cầu ở MR7.2. Cầu chiếu từ vựng dựng ánh xạ giữa xác suất hoặc đặc trưng. Cầu văn bản dùng câu trả lời đã giải mã làm nhãn. Cầu trạng thái ẩn phải căn lớp, vị trí và số chiều. Chúng không thay thế nhau, và gọi tất cả là "KL theo token" sẽ làm người đọc hiểu nhầm. X-Token Distillation v2 mô tả một phép chiếu từ vựng kèm bước tinh chỉnh tùy chọn; phần tóm tắt của bài không cho phép kết luận rằng hai tokenizer bất kỳ đều có ánh xạ giữ nguyên likelihood.
+Quay lại ba cây cầu ở MR7.2, giờ đã rõ mỗi cây chở được gì. Cầu chiếu từ vựng dựng ánh xạ giữa xác suất hoặc đặc trưng. Cầu văn bản dùng câu trả lời đã giải mã làm nhãn. Cầu trạng thái ẩn phải căn lớp, vị trí và số chiều. Chúng không thay thế nhau, và gọi tất cả là "KL theo token" sẽ làm người đọc hiểu nhầm. X-Token Distillation v2 mô tả một phép chiếu từ vựng kèm bước tinh chỉnh tùy chọn; phần tóm tắt của bài không cho phép kết luận rằng hai tokenizer bất kỳ đều có ánh xạ giữ nguyên likelihood.
 
 Bản quy ước nên ghi: chữ và byte gốc, cách chuẩn hóa, cách mã hóa của cả hai bên, ranh giới, đơn vị chấm điểm, phần nào của cầu được học và học trên dữ liệu nào. Rồi thử những ca khó với đúng bản cài đặt tokenizer của bạn: chữ “é” gõ liền và gõ tách dấu, khoảng trắng đầu dòng, dãy chữ số bị cắt, câu trả lời rỗng, token dừng. Khi báo ngân sách, ghi độ dài theo byte hoặc ký tự cùng số token của **từng** mô hình, vì một token của teacher không bằng một token của student. Trước khi diễn giải bất kỳ con số KL nào, xem lại các giả định về giao diện ở [KD4](lesson:kd-contracts).
 

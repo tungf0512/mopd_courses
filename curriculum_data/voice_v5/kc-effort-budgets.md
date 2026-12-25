@@ -22,13 +22,13 @@ Câu dễ mà nghĩ một nghìn token thì phí, câu khó mà nghĩ mười to
 - Phân biệt bốn thứ cùng được gọi là ngân sách: ngưỡng tương đối theo bài, phạt khi vượt, phí theo từng token, và giới hạn cứng cho mỗi yêu cầu.
 - Tính chất lượng và chi phí của một cách phân bổ, và nói được ví dụ ấy đã giả định những gì.
 - Lập một phép đánh giá theo lĩnh vực và mức nỗ lực, dùng chi phí thật và tính cả lỗi của bộ chọn.
-.pre Chương 10, MI1 và MI3, NE1. N6 sẽ bàn kỹ chuyện nghĩ thêm thì được gì.
-.next KC2 và KC3, SD6 và MR9.
+.pre Bài 10 về lưới teacher và ngân sách của Kimi, MI1 về đường biên Pareto, MI3 về nhãn mà student phải thấy, NE1 về cách tính chi phí. N6 sẽ bàn kỹ chuyện nghĩ thêm thì được gì.
+.next KC2 về tín hiệu bị chặn và KC3 về rollout viết dở; SD6 về cách chọn giữa nhiều câu trả lời; MR9 về đánh giá cho đáng tin.
 [[/]]
 
 ## KC1.1 | Nghe lời và tự quyết là hai chuyện
 
-Giả sử mô hình nhận prompt $x$ kèm nhãn $e$ là low, high hoặc max, rồi viết câu trả lời theo $p(y\mid x,e)$. Cùng một bộ trọng số, nó học được nhiều cách tiêu token. Vậy ai điền $e$? Có thể là người dùng, chương trình gọi API, một mô hình nhỏ đứng trước để phân loại, hoặc chính mô hình tự quyết định viết tiếp hay dừng. Việc huấn luyện với teacher theo từng mức không trả lời câu hỏi này giúp bạn.
+[Bài 10](lesson:kimi) để lại một chỗ hở: Kimi dạy student làm theo mức nỗ lực được yêu cầu, còn ai yêu cầu thì chưa nói. Giả sử mô hình nhận prompt $x$ kèm nhãn $e$ là low, high hoặc max, rồi viết câu trả lời theo $p(y\mid x,e)$. Cùng một bộ trọng số, nó học được nhiều cách tiêu token. Vậy ai điền $e$? Có thể là người dùng, chương trình gọi API, một mô hình nhỏ đứng trước để phân loại, hoặc chính mô hình tự quyết định viết tiếp hay dừng. Việc huấn luyện với teacher theo từng mức không trả lời câu hỏi này giúp bạn.
 
 Ngay cả phần nghe lời cũng cần điều kiện. Nếu trong lúc học, cùng một prompt được dạy bởi teacher low rồi teacher max mà student không hề thấy nhãn, nó chỉ có thể học một kiểu lưng chừng. [MI3](lesson:mi-conditioning-composition) phân tích tình huống thiếu thông tin này. Có nhãn rồi thì vẫn phải thử xem nhãn có tác dụng thật không: độ dài, tỉ lệ đúng, cách gọi công cụ có đổi theo ý bạn không? Đổi chữ low thành max chưa chắc làm mô hình giải được bài khó hơn, có khi nó chỉ viết dài hơn.
 
@@ -46,15 +46,15 @@ Ngay cả phần nghe lời cũng cần điều kiện. Nếu trong lúc học, 
 
 "Ngân sách 200 token" nghe rõ ràng cho tới khi bạn hỏi: token nào? Theo §4.1.2 của báo cáo Kimi, general tasks đếm token suy nghĩ, còn việc của agent đếm toàn bộ phần sinh ra, gồm suy luận và tham số gọi công cụ. Con số 200 ở hai bên vì thế không so thẳng được. Phần công cụ trả về cũng không tự động nằm trong ngân sách, trừ khi bạn quy định như vậy.
 
-Kimi không đặt một mức chung mà lấy mốc riêng cho từng bài. Họ đo xem mô hình ban đầu dùng khoảng bao nhiêu token cho bài $x$, gọi là $b_0(x)$, rồi đặt ngưỡng $\tau b_0(x)$. Với $\tau=2$, bài có $b_0=100$ được dùng tới 200 token, bài có $b_0=400$ được dùng tới 800. Cùng một hệ số $\tau$ mà ngưỡng thật khác nhau, đúng như ta muốn. Tổng số token đã dùng $T(y)$ vượt ngưỡng thì phần thưởng bị ghi đè thành $-1$.
+Đếm gì đã rõ, còn bao nhiêu thì Kimi lấy mốc riêng cho từng bài: đo xem mô hình ban đầu dùng khoảng bao nhiêu token cho bài $x$, gọi là $b_0(x)$, rồi đặt ngưỡng $\tau b_0(x)$. Với $\tau=2$, bài có $b_0=100$ được dùng tới 200 token, bài có $b_0=400$ được dùng tới 800. Cùng một hệ số $\tau$ mà ngưỡng thật khác nhau, đúng như ta muốn. Tổng số token đã dùng $T(y)$ vượt ngưỡng thì phần thưởng bị ghi đè thành $-1$.
 
 Điểm yếu của cách này là $b_0$ cũng chỉ là một ước lượng, có nhiễu, và có thể lệch ở vài lĩnh vực. Hãy ghi lại bạn đo $b_0$ thế nào, bằng phiên bản mô hình nào, và $\tau$ thay đổi ra sao. Gặp bài có $b_0$ bằng 0 hoặc bị thiếu thì phải định cách xử lý riêng, đừng thay bằng một số thật nhỏ cho xong.
 
 ## KC1.3 | Ba kiểu "đừng tiêu quá tay"
 
-Bố mẹ có thể giữ con khỏi tiêu quá tay bằng ba cách: vượt mức thì phạt, tiêu đồng nào trừ điểm đồng ấy, hoặc khóa thẻ khi chạm mức. Với mô hình cũng vậy, và ba cách cho ba hành vi khác nhau.
+Bố mẹ có thể giữ con khỏi tiêu quá tay bằng ba cách: vượt mức thì phạt, tiêu đồng nào trừ điểm đồng ấy, hoặc khóa thẻ khi chạm mức. Với mô hình cũng vậy, và ba cách cho ba hành vi khác nhau. [R17](lesson:rl-constraints-risk) đã gặp chuyện này khi hỏi câu "đừng tốn quá nhiều" có những nghĩa gì; ở đây chi phí là số token.
 
-Kiểu thứ nhất là ghi đè phần thưởng. Gọi $Y$ là kết quả đúng hay sai (1 hoặc 0), $T$ là số token, $B$ là ngưỡng. Trong ngưỡng thì nhận $Y$, vượt ngưỡng thì nhận $-1$:
+Kiểu thứ nhất là ghi đè phần thưởng. Gọi $Y$ là kết quả đúng hay sai (1 hoặc 0), $T$ là số token, $B$ là ngưỡng. Trong ngưỡng thì nhận $Y$, vượt ngưỡng thì nhận $-1$ dù đúng hay sai. Lấy trung bình hai trường hợp, với $\mathbf1(T\le B)$ là công tắc bằng 1 khi còn trong ngưỡng và bằng 0 khi đã vượt:
 
 [[10 formula]]
 % công thức (giữ nguyên): \mathbb E[r_B]=\mathbb E[Y\mathbf1(T\leq B)]-\Pr(T>B)\quad\text{với binary base reward và over-budget override }-1.
@@ -63,37 +63,49 @@ Kiểu thứ nhất là ghi đè phần thưởng. Gọi $Y$ là kết quả đ�
 
 Kiểu thứ hai là tính phí đều, $\mathbb E[Y]-\lambda\,\mathbb E[T]$: token nào cũng bị trừ $\lambda$, kể cả khi còn xa ngưỡng. Kiểu thứ ba là giới hạn cứng, $\Pr(T>B)=0$: không câu nào được phép vượt.
 
-Nhiều người nghĩ kiểu thứ nhất với mức phạt $-1$ là đủ để mô hình luôn ở trong ngưỡng. Ta thử hai chiến lược. Chiến lược A: 90% số lần làm đúng và trong ngưỡng, 10% số lần vượt ngưỡng. Phần thưởng trung bình là $0{,}9-0{,}1=0{,}8$. Chiến lược B: không bao giờ vượt, đúng 70% số lần, phần thưởng $0{,}7$. Huấn luyện theo phần thưởng này sẽ chọn A, dù cứ mười yêu cầu lại có một lần vượt ngân sách.
+Nhiều người nghĩ kiểu thứ nhất với mức phạt $-1$ là đủ để mô hình luôn ở trong ngưỡng. Ta thử hai chiến lược. Chiến lược A: 90% số lần làm đúng và trong ngưỡng, 10% số lần vượt ngưỡng. Phần thưởng trung bình là $0{,}9-0{,}1=0{,}8$. Chiến lược B: không bao giờ vượt, đúng 70% số lần, phần thưởng $0{,}7$.
+
+Huấn luyện theo phần thưởng này sẽ chọn A, dù cứ mười yêu cầu lại có một lần vượt ngân sách. Điều này không lạ. Lúc bắt đầu viết, mô hình chưa biết lời giải sẽ dài bao nhiêu. Nghĩ kỹ thì đúng nhiều hơn nhưng thỉnh thoảng lố tay, và mức phạt $-1$ chưa đủ đắt để bỏ phần lợi ấy.
 
 Vậy sao không cắt ngang khi chạm ngưỡng? Cắt được, nhưng câu trả lời có thể dừng giữa chừng, chưa có đáp án. Như thế cũng khác với để câu viết xong rồi mới phạt.
 
 ## KC1.4 | Một ví dụ tính tay: chia sức cho câu dễ và câu khó
 
-Giờ ta đóng vai người quyết định. Có 75% câu dễ, 25% câu khó. Mức low, high, max tốn 1, 3 và 6 đơn vị. Xác suất làm đúng câu dễ lần lượt là $0{,}8$, $0{,}9$, $0{,}92$. Với câu khó là $0{,}2$, $0{,}8$, $0{,}85$. Các số này do ta đặt ra, không phải kết quả của Kimi.
+Biết luật chơi rồi, giờ ta đóng vai người quyết định. Có 75% câu dễ, 25% câu khó. Mức low, high, max tốn 1, 3 và 6 đơn vị. Xác suất làm đúng câu dễ lần lượt là $0{,}8$, $0{,}9$, $0{,}92$. Với câu khó là $0{,}2$, $0{,}8$, $0{,}85$. Các số này do ta đặt ra, không phải kết quả của Kimi.
 
 Trước hết, thử dùng một mức cho mọi câu:
 
-- Luôn low: chi phí $1$, chất lượng $0{,}65$.
+- Luôn low: chi phí $1$, chất lượng $0{,}75\times0{,}8+0{,}25\times0{,}2=0{,}65$.
 - Luôn high: chi phí $3$, chất lượng $0{,}875$.
 - Luôn max: chi phí $6$, chất lượng $0{,}9025$.
 
 Từ high lên max tốn gấp đôi mà chỉ thêm chưa tới 3 điểm phần trăm. Bây giờ thử low cho câu dễ và high cho câu khó. Chi phí là $0{,}75\times1+0{,}25\times3=1{,}5$, chất lượng là $0{,}75\times0{,}8+0{,}25\times0{,}8=0{,}8$.
 
-Vì sao cách này lời? Nâng từ low lên high luôn tốn thêm 2 đơn vị. Với câu dễ, số tiền đó mua được $0{,}1$ chất lượng. Với câu khó, nó mua được $0{,}6$. Có cùng một đồng thì tiêu vào chỗ được nhiều hơn. Nếu chi phí trung bình không được quá $1{,}5$, đây là cách tốt nhất trong cả 9 cách gán mức cho hai loại câu.
+Vì sao cách này lời? Nâng từ low lên high luôn tốn thêm 2 đơn vị. Với câu dễ, số tiền đó mua được $0{,}1$ chất lượng. Với câu khó, nó mua được $0{,}6$. Có cùng một đồng thì tiêu vào chỗ được nhiều hơn.
+
+:::slow Đếm bằng 100 câu hỏi
+Có 75 câu dễ, 25 câu khó, và 150 đơn vị để tiêu. Cho tất cả mức low: hết 100 đơn vị, đúng $60+5=65$ câu.
+
+Còn 50 đơn vị. Mỗi lần nâng một câu từ low lên high tốn 2, vậy được nâng 25 câu. Nâng 25 câu dễ, mỗi câu thêm $0{,}1$ cơ hội đúng, được thêm khoảng $2{,}5$ câu. Nâng 25 câu khó, mỗi câu thêm $0{,}6$, được thêm 15 câu. Tổng là 80 câu đúng, chính là chất lượng $0{,}8$ ở trên.
+:::
+
+Nếu chi phí trung bình không được quá $1{,}5$, đây là cách tốt nhất trong cả 9 cách gán mức cho hai loại câu.
 
 Trước khi áp dụng, hãy nhìn lại những gì ví dụ đã cho không. Ta biết chắc câu nào khó *trước khi* trả lời. Ta biết chính xác các xác suất. Ngoài đời, bộ phân loại sẽ đoán sai, bản thân nó cũng tốn compute và phải tính vào chi phí. Thêm nữa, trung bình $1{,}5$ không có nghĩa câu nào cũng dưới $1{,}5$: mỗi câu khó vẫn tốn 3. Nếu yêu cầu là giới hạn cho từng câu thì cách này không đạt.
 
 ## KC1.5 | Vẽ các lựa chọn lên một tấm bản đồ
 
-Mỗi cách phân bổ là một điểm: trục ngang là chi phí, trục dọc là chất lượng. Một điểm bị coi là thua hẳn nếu có điểm khác không đắt hơn, không kém hơn, và tốt hơn thật sự ở ít nhất một mặt. Bỏ hết những điểm thua hẳn, phần còn lại gọi là đường biên chất lượng và chi phí. Nó cho bạn thấy: muốn thêm chất lượng thì phải trả thêm bao nhiêu.
+Ở mục trên ngân sách $1{,}5$ được cho sẵn. Thường thì chưa ai chốt con số ấy, và bạn muốn nhìn mọi lựa chọn trước khi chốt. Mỗi cách phân bổ là một điểm: trục ngang là chi phí, trục dọc là chất lượng. Một điểm bị coi là thua hẳn nếu có điểm khác không đắt hơn, không kém hơn, và tốt hơn thật sự ở ít nhất một mặt. Bỏ hết những điểm thua hẳn, phần còn lại gọi là đường biên chất lượng và chi phí, tức đường biên Pareto ở [MI1](lesson:mi-objectives) với hai trục mới. Nó cho bạn thấy: muốn thêm chất lượng thì phải trả thêm bao nhiêu.
 
 Đường biên phụ thuộc vào tập câu hỏi, cách đo và loại chi phí bạn chọn. Thêm giới hạn thời gian chờ hay số lần gọi công cụ, đường biên có thể đổi. Cũng đừng cộng phần trăm của các benchmark khác nhau thành một điểm khi chưa giải thích vì sao chúng nặng bằng nhau.
 
-Có người chọn điểm trên đường biên bằng cách tối đa hóa $Q-\lambda C$, với $\lambda$ là giá bạn sẵn lòng trả cho mỗi đơn vị chi phí. Cách này tiện, nhưng khi chỉ có vài lựa chọn rời rạc, có những điểm nằm trên đường biên mà không giá trị $\lambda$ nào chọn tới. Nếu bạn thật sự có một ngân sách cố định, hãy giải thẳng bài toán với ngân sách ấy. Ta cũng có thể trộn hai cách theo xác suất để đạt một chi phí *trung bình* ở giữa, dĩ nhiên từng yêu cầu riêng lẻ vẫn có thể vượt hạn. [MI1](lesson:mi-objectives) nói kỹ hơn về cộng có trọng số và đường biên Pareto.
+Có người chọn điểm trên đường biên bằng cách tối đa hóa $Q-\lambda C$, với $\lambda$ là giá bạn sẵn lòng trả cho mỗi đơn vị chi phí. Cách này tiện, nhưng khi chỉ có vài lựa chọn rời rạc, có những điểm nằm trên đường biên mà không giá trị $\lambda$ nào chọn tới. Bảng số ở KC1.4 có sẵn một điểm như thế: low cho câu dễ, max cho câu khó, chi phí $2{,}25$, chất lượng $0{,}8125$. Không cách nào vừa rẻ bằng nó vừa tốt hơn. Vậy mà nó nằm dưới đoạn thẳng nối hai điểm bên cạnh, $(1{,}5;\,0{,}8)$ và $(3;\,0{,}875)$, nên quét $\lambda$ kiểu gì cũng nhảy qua. Nếu bạn thật sự có một ngân sách cố định, hãy giải thẳng bài toán với ngân sách ấy.
+
+Ta cũng có thể tung đồng xu giữa hai điểm bên cạnh kia. Chi phí *trung bình* cũng là $2{,}25$ mà chất lượng lên $0{,}8375$. Dĩ nhiên từng yêu cầu riêng lẻ vẫn có thể vượt hạn.
 
 ## KC1.6 | Nghĩ dài hơn, thử nhiều lần, hay kiểm tra kỹ hơn?
 
-Có thêm ngân sách, bạn tiêu vào đâu? Viết một lời giải dài hơn, viết nhiều lời giải ngắn rồi bỏ phiếu, hoặc tìm kiếm có người kiểm tra. Cùng số token, ba cách cho kết quả khác nhau.
+Từ đầu bài, mỗi mức nỗ lực chỉ là một cái giá kèm một tỉ lệ đúng, và ta chưa hỏi số token ấy được dùng vào việc gì. Bạn có thể viết một lời giải dài hơn, viết nhiều lời giải ngắn rồi bỏ phiếu, hoặc tìm kiếm có người kiểm tra. Cùng số token, ba cách cho kết quả khác nhau.
 
 Với cách thử nhiều lần, có một con số hay làm người ta lạc quan quá mức: pass@k, tức xác suất có ít nhất một lời giải đúng trong $k$ lời giải. Nó giả định ai đó chỉ ra được lời giải đúng cho bạn. Ngoài thực tế bạn phải tự chọn, và chọn có thể sai. Các lời giải từ cùng một mô hình còn hay sai giống nhau, nên thêm phiếu bầu có khi chỉ làm đáp án sai thắng đậm hơn. [SD6](lesson:sd-decisions), [N6](lesson:n-reason) và [VR6](lesson:vr-evaluation) tách riêng chi phí và chất lượng của khâu chọn.
 
@@ -108,6 +120,12 @@ Câu thứ nhất: nhãn có điều khiển được không? Giữ nguyên prom
 Câu thứ hai: student có học được từ teacher không? So ở cùng nhãn là một phép so, so ở cùng số token thật là phép so khác. Student giỏi hơn nhờ viết dài gấp đôi thì chưa chắc đã giỏi hơn khi ngân sách bằng nhau.
 
 Nếu bạn tuyên bố hệ thống *tự* phân bổ, bộ chọn phải được đánh giá riêng: nó nhìn thấy gì, hay sai ở đâu, và ra sao khi loại câu hỏi thay đổi. Bài của Snell và cộng sự trong phần nguồn nghiên cứu việc phân bổ compute theo độ khó. Bảng số ở mục KC1.4 là của khóa học, không lấy từ bài đó. Bạn có thể mang bảng này quay lại [Chương 10](lesson:kimi) và đọc lưới teacher của Kimi lần nữa.
+
+:::far Bộ chọn mức là một contextual bandit
+Nhìn câu hỏi, chọn một trong ba mức, nhận về đúng hay sai trừ đi chi phí. Đó là contextual bandit ở [R5](lesson:rl-bandits): mỗi lượt được xem thêm thông tin trước khi chọn.
+
+Nó cũng mang theo cái khó của bandit. Bạn chỉ thấy kết quả của mức đã chọn. Câu này dùng low mà sai thì dùng high có đúng không, nhật ký không nói. Vì vậy bộ chọn phải thỉnh thoảng thử mức mà nó đang chê.
+:::
 
 [[20 code]]
 .title KC1 · Thử hết chín cách chia sức

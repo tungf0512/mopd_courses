@@ -6,7 +6,16 @@ Cần một tệp duy nhất để mang đi? Lấy `latest/mopd-course-v5-mot-te
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **học sâu hơn, không chỉ học thêm**.
+Mới nhất: **24 bài mới, và một lượt biên tập lại cả khóa cho hai kiểu người học**.
+
+- 24 bài cho tám mảng trước đây còn trống: tối ưu sau AdamW (OP4), ảnh vào Transformer (VL1–VL2), nén mô hình (QZ1–QZ3), gộp trọng số (MG1–MG3), suy luận lúc chạy (RS1–RS4), gọi công cụ (TC1–TC2), diễn giải mô hình (IN1–IN4) và an toàn sau huấn luyện (SA1–SA5). Bài nào cũng có ví dụ tính tay, lab, hoạt cảnh và sân chơi riêng, câu hỏi có lời giải cho từng đáp án sai, bảng ký hiệu và bài code.
+- Cả 341 bài cũ được đọc lại với hai người học trong đầu: một bạn hay hụt bước và một bạn muốn biết ý này nối với ý nào. Các phép biến đổi có thêm bước giữa, thuật ngữ được giải thích ở lần đầu gặp, và những ý trùng nhau giữa các chương được gọi tên.
+- Hai loại hộp mới trong bài: "Chậm lại một nhịp" giảng lại bước khó nhất bằng một ví dụ nhỏ hơn, "Nối rộng ra" chỉ sang một miền khác hay một bài khác.
+- Lời dẫn đầu bài và cuối bài của gần một trăm bài được viết lại. Mục "Cần biết trước" và "Được dùng lại ở" giờ nói lý do cho từng bài được dẫn.
+
+[Bài mới và nguồn](docs/ENRICHMENT_V5.md) · [Giọng văn và hai loại hộp](docs/VOICE_V5.md)
+
+Trước đó: **học sâu hơn, không chỉ học thêm**.
 
 - Trước khi hiện đáp án, trang hỏi bạn chắc tới đâu. Câu chắc chắn mà sai được đánh dấu riêng, vì sửa được chính những câu ấy thì nhớ lâu nhất. Muốn bỏ bước này thì tắt ở đầu phần câu hỏi.
 - Câu sai trong phần Ôn hôm nay quay lại cho tới khi bạn trả lời đúng. Trăng tròn giờ cần ba ngày khác nhau mà bạn vẫn nhớ được bài.

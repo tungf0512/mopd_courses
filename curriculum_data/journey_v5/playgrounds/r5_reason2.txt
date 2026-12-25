@@ -1,0 +1,2 @@
+rs-search | rs3bet | RS3.6 | Ví dụ vừa rồi chỉ có hai câu và một bộ chấm hoàn hảo. Giờ bạn cầm 32 đồng cho bốn câu, bộ chấm có thể nhầm, và nộp sai bị trừ điểm. Kéo nút cam để đặt số lần thử cho từng câu.
+rs-distill-reasoning | rs4seams | RS4.3 | Bạn soạn lại lời giải 12 bước cho từng student. Bấm vào khe giữa hai bước để gộp hoặc tách, rồi đổi student và xem bài giảng cũ còn vừa sức không.

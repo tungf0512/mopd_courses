@@ -18,11 +18,13 @@ Phương pháp mới hơn 4 điểm. Trước khi ăn mừng, có vài câu cầ
 - Dựng khoảng tin cậy theo cặp, lấy mẫu lại theo từng câu hỏi.
 - Lập một phép so giữ nguyên dữ liệu, ngân sách, cách sinh chữ và seed.
 - Đọc năng lực trên nhiều trục, không dồn hết vào một benchmark.
-.pre F1, A2, A6, C1 và D5.
-.next MR10.
+.pre F1 về khoảng tin cậy, A2 về so sánh công bằng, A6 về đánh giá agent, C1 về pass@k, D5 về cách tự làm một nghiên cứu.
+.next MR10 dùng đúng những câu hỏi vặn này để dựng một nghiên cứu nhỏ.
 [[/]]
 
 ## MR9.1 | Bản kế hoạch trước khi bấm nút chạy
+
+Phần lớn nghi ngờ về một kết quả phải được trả lời từ trước khi có kết quả. Chạy xong rồi mới chọn chỉ số, chọn ngân sách hay chọn cách tính sai số thì rất dễ chọn đúng cái làm mình thắng. Năm việc sau nên chốt trên giấy:
 
 1. **Đo cái gì.** Chọn bộ đánh giá đủ tách được toán, code, làm theo chỉ dẫn, agent, và dữ liệu lạ.
 2. **Ghi lại cái gì.** Checkpoint của student và teacher, mã băm dữ liệu, tokenizer, prompt, nhiệt độ, độ dài cắt, seed, và độ trễ giữa policy sinh dữ liệu với policy đang học.
@@ -42,7 +44,7 @@ Phương pháp mới hơn 4 điểm. Trước khi ăn mừng, có vài câu cầ
 
 ## MR9.2 | Cho thử $k$ lần thì đúng được không?
 
-Với bài toán khó, người ta hay cho mô hình thử nhiều lần và hỏi: có ít nhất một lần đúng trong $k$ lần không? Đó là pass@k. Cách lười để đo là lấy đúng $k$ mẫu rồi xem có mẫu nào đúng. Nếu bạn đã có sẵn $n$ mẫu, có cách tận dụng hết chúng: tính xem trong mọi cách bốc $k$ mẫu từ $n$, bao nhiêu phần toàn mẫu sai, rồi lấy 1 trừ đi.
+Việc đầu tiên trong danh sách là "đo cái gì", và một chỉ số quen vẫn có thể bị đọc sai. Với bài toán khó, người ta hay cho mô hình thử nhiều lần và hỏi: có ít nhất một lần đúng trong $k$ lần không? Đó là pass@k. Cách lười để đo là lấy đúng $k$ mẫu rồi xem có mẫu nào đúng. Nếu bạn đã có sẵn $n$ mẫu, có cách tận dụng hết chúng: tính xem trong mọi cách bốc $k$ mẫu từ $n$, bao nhiêu phần toàn mẫu sai, rồi lấy 1 trừ đi.
 
 Con số này luôn gắn với một ngân sách hữu hạn và một cách sinh chữ cố định. Tăng $k$ lên thật lớn mà vẫn sai cũng chưa nói được là mô hình *không bao giờ* làm được. Một xác suất cực nhỏ và số 0 trông y như nhau khi bạn chỉ thử vài trăm lần. Nên xem thêm lời giải có đúng từng bước không và các lời giải đa dạng tới đâu.
 
@@ -85,7 +87,11 @@ Khi kết quả đúng như ta mong, ta rất dễ ngừng nghi ngờ. Ba việc
 
 Mô hình cũ đúng 60 trên 100 câu, mô hình mới đúng 64. Hai con số này còn thiếu một thông tin quyết định: *từng câu* thay đổi ra sao. Có thể mô hình mới sửa đúng 4 câu và không làm hỏng câu nào. Cũng có thể nó sửa 20 câu và làm hỏng 16 câu. Trung bình đều hơn 4 điểm, nhưng ở trường hợp sau, chỉ cần đổi vài câu là kết quả lật ngược. Vì vậy hãy lưu đúng/sai của từng câu cho cả hai mô hình, và khi bootstrap thì bốc theo cặp.
 
-Ta tính tay một ví dụ pass@k. Sinh $n=10$ mẫu cho một bài, $c=2$ mẫu đúng, hỏi pass@3. Số cách bốc 3 mẫu toàn sai là $\binom{8}{3}=56$, tổng số cách bốc 3 mẫu là $\binom{10}{3}=120$. Vậy pass@3 ước lượng là $1-56/120\approx53{,}33\%$. Con số này mượt hơn nhiều so với việc chạy đúng ba mẫu rồi ghi "được" hoặc "không". Khi so hai mô hình, giữ cùng nhiệt độ, top-p, giới hạn token và bộ chấm; nếu không, bạn đang so hai cách lấy mẫu.
+:::slow Cùng hơn 4 điểm, sao một bên đáng tin hơn?
+Làm như ST2: bỏ những câu hai mô hình cho kết quả giống nhau. Trường hợp đầu còn 4 câu, mô hình mới thắng cả 4. Nếu hai bên ngang tài, đó là tung đồng xu ra 4 mặt ngửa liền, xác suất $1/16$, khoảng 6%. Trường hợp sau còn 36 câu, mô hình mới thắng 20. Tung 36 lần mà ra từ 20 mặt ngửa trở lên thì chẳng hiếm, khoảng 31%. Càng nhiều câu đổi qua đổi lại, 4 điểm càng dễ là may rủi.
+:::
+
+Điểm của từng câu cũng không nhất thiết phải là đúng hoặc sai. Lấy công thức pass@k ở MR9.2 và tính tay. Sinh $n=10$ mẫu cho một bài, $c=2$ mẫu đúng, hỏi pass@3. Số cách bốc 3 mẫu toàn sai là $\binom{8}{3}=56$, tổng số cách bốc 3 mẫu là $\binom{10}{3}=120$. Vậy pass@3 ước lượng là $1-56/120\approx53{,}33\%$. Con số này mượt hơn nhiều so với việc chạy đúng ba mẫu rồi ghi "được" hoặc "không". Khi so hai mô hình, giữ cùng nhiệt độ, top-p, giới hạn token và bộ chấm; nếu không, bạn đang so hai cách lấy mẫu.
 
 Pass@k chỉ nhìn đáp số. Một lời giải có thể đoán trúng, hoặc mắc hai lỗi bù trừ nhau. Nếu bạn muốn nói mô hình *lập luận* tốt hơn, cần người hoặc bộ kiểm tra chấm từng bước, kèm sai số của chính bộ kiểm tra đó. Ngược lại, pass@k không tăng cũng chưa chứng minh mô hình không có năng lực mới. Có thể lấy mẫu bỏ sót vùng xác suất nhỏ, bộ đề thiếu loại bài mới, hoặc cách sinh chữ đã đổi mức khám phá.
 
@@ -121,7 +127,7 @@ Về bất định, có ít nhất ba nguồn: teacher sinh nhãn ngẫu nhiên,
 
 ## MR9.8 | Đi được mấy phần của quãng đường?
 
-Từ 60 lên 65 điểm là nhiều hay ít? Còn tùy mức cao nhất có thể đạt. Vì vậy người ta hay chuẩn hóa theo khoảng còn lại, với $B_d$ là điểm xuất phát, $O_d$ là điểm của một mốc lý tưởng, $S_d$ là điểm của student ở miền $d$:
+Từ 60 lên 65 điểm là nhiều hay ít còn tùy mức cao nhất có thể đạt. Vì vậy người ta hay chuẩn hóa theo khoảng còn lại. Đây vẫn là phân số $H$ ở MR3, giờ tính riêng cho từng miền, với $B_d$ là điểm xuất phát, $O_d$ là điểm của một mốc lý tưởng, $S_d$ là điểm của student ở miền $d$:
 
 $$G_d=\frac{S_d-B_d}{O_d-B_d}$$
 
@@ -131,7 +137,7 @@ $G_d$ có thể vượt $1$, khi student vượt cả mốc; điểm cao nhất 
 
 ## MR9.9 | Hơn 0,2 điểm và thắng 8 trên 12
 
-Bảng ghi 93,9 và 94,1, chênh 0,2 điểm. Không có kết quả từng câu, không có lần chạy lặp lại, ta không biết mức chênh ấy dao động cỡ nào. Sai số do làm tròn là thứ tính được, nhưng nó khác khoảng tin cậy. Cũng vậy, đếm được 8 dòng cao hơn trong 12 dòng là một mô tả. Mỗi dòng có thể chênh rất ít hoặc rất nhiều, và bằng chứng ở mỗi dòng mạnh yếu khác nhau.
+Khi đọc bài của người khác, bạn thường chỉ có điểm trung bình. Giả sử bảng ghi 93,9 và 94,1, chênh 0,2 điểm. Không có kết quả từng câu, không có lần chạy lặp lại, ta không biết mức chênh ấy dao động cỡ nào. Sai số do làm tròn là thứ tính được, nhưng nó khác khoảng tin cậy. Cũng vậy, đếm được 8 dòng cao hơn trong 12 dòng là một mô tả. Mỗi dòng có thể chênh rất ít hoặc rất nhiều, và bằng chứng ở mỗi dòng mạnh yếu khác nhau.
 
 [CS2](lesson:cs-benchmark-evidence) làm hẳn hai bảng 100 câu có cùng mức chênh trung bình mà sai số chuẩn khác xa nhau. Bài học thực tế: giữ kết quả từng cặp, quy trình của từng nhiệm vụ, ngân sách sinh chữ và lịch sử chọn lựa. Có những thứ đó, bạn mới biết phép tính bất định nào dùng được.
 
@@ -139,7 +145,7 @@ Bảng ghi 93,9 và 94,1, chênh 0,2 điểm. Không có kết quả từng câu
 
 Bạn đo "mất bao lâu để đạt 80 điểm" trên năm lần chạy. Bốn lần tới đích, lần thứ năm hết giờ vẫn chưa tới. Ghi nó bằng đúng giới hạn thời gian là sai, lặng lẽ bỏ nó khỏi trung bình cũng sai. Đây là quan sát bị chặn (censored): ta chỉ biết nó cần *nhiều hơn* giới hạn ấy. Trước khi chạy, hãy chốt mục tiêu, bao lâu đánh giá một lần, tính giờ từ đâu tới đâu, loại máy, quyền gọi teacher, chi phí và cách chọn checkpoint. Muốn nói về dao động của thời gian huấn luyện thì giữ kết quả của từng lần chạy.
 
-Table 3 của Nemotron là ví dụ hay để tập đọc: MOPD ở bước 52 được đặt cạnh RLHF ở bước 100 và bước 160. Chọn một mốc để so rồi giữ nguyên nó, đọc riêng cột Hard và cột Creative. Số tổng không cho bất định theo cặp, số bước không cho thời gian thực. Gặp mức chênh $-0{,}2$ thì đừng đọc thành khác biệt đáng kể, cũng đừng tự đổi thành hòa. [CS2](lesson:cs-benchmark-evidence) bàn về việc chọn mốc và làm tròn, [NE1](lesson:ne-efficiency) bàn về chi phí để đạt mục tiêu.
+Table 3 của Nemotron, bạn đã gặp ở [chương 8](lesson:nemotron), là ví dụ hay để tập đọc: MOPD ở bước 52 được đặt cạnh RLHF ở bước 100 và bước 160. Chọn một mốc để so rồi giữ nguyên nó, đọc riêng cột Hard và cột Creative. Số tổng không cho bất định theo cặp, số bước không cho thời gian thực. Gặp mức chênh $-0{,}2$ thì đừng đọc thành khác biệt đáng kể, cũng đừng tự đổi thành hòa. [CS2](lesson:cs-benchmark-evidence) bàn về việc chọn mốc và làm tròn, [NE1](lesson:ne-efficiency) bàn về chi phí để đạt mục tiêu.
 
 ## MR9.11 | Máy chết giữa chừng thì số liệu có lệch không?
 
@@ -161,13 +167,17 @@ Nếu bạn dùng tỉ lệ khoảng còn cải thiện như ở MR9.8, hãy kè
 
 ## MR9.14 | So theo cặp có luôn thu hẹp sai số?
 
-Ở MR9.4 ta giữ hai phương pháp thành cặp trên cùng câu hỏi. Nhiều người nghĩ lý do là để khoảng tin cậy hẹp lại. Thường thì đúng vậy, nhưng không phải luôn luôn. Hãy nhìn công thức phương sai của hiệu:
+Ở MR9.4 ta giữ hai phương pháp thành cặp trên cùng câu hỏi. Nhiều người nghĩ lý do là để khoảng tin cậy hẹp lại. Thường thì đúng vậy, nhưng không phải luôn luôn. Lý do nằm trong công thức phương sai của hiệu mà [MC1](lesson:mc-design) đã dùng:
 
 $$\mathrm{Var}(X-Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)-2\,\mathrm{Cov}(X,Y)$$
 
 Khi hai mô hình cùng làm tốt câu dễ và cùng vấp câu khó, hiệp phương sai dương, và phương sai của hiệu nhỏ hơn so với hai lần đo độc lập. Nếu mô hình này giỏi đúng chỗ mô hình kia kém, hiệp phương sai âm và phương sai lại *tăng*. Dù vậy vẫn nên so theo cặp, vì dữ liệu vốn được thu theo cặp, và phân tích phải tôn trọng cách thu.
 
-Cùng tinh thần đó, hãy hỏi những dòng nào thật sự độc lập. Nhiều câu hỏi sinh từ một bài gốc, nhiều rollout từ một lần huấn luyện, tất cả dính với nhau, nên phải gộp theo cụm. Hàng triệu token vẫn chỉ là một lần huấn luyện. Ghi lại seed, họ prompt, lịch sử tìm kiếm và dừng, những lần hỏng, tổng chi phí cả đợt. Điểm số trong một bài báo là bằng chứng cho thiết lập của bài báo ấy; đoạn mã bootstrap ở trên chỉ minh họa phép tính, không dựng lại khoảng tin cậy cho họ. Trước khi chọn phương pháp tốt nhất, đọc [SY2](lesson:sy-selection-validity) để biết dùng lại một tập đánh giá nhiều lần gây ra chuyện gì.
+:::far Baseline của RL cũng làm việc này
+So theo cặp trừ đi điểm của mô hình kia trên cùng câu hỏi. Control variate ở MC1.4 trừ đi một đại lượng đã biết trung bình. Baseline ở [F3](lesson:g1-grad) trừ đi mức điểm mà mẫu nào cũng được hưởng. Cả ba đều bỏ bớt một phần dao động không liên quan tới điều đang hỏi, và chỉ có lợi khi phần bị trừ đi cùng nhịp với phần giữ lại. MC1 còn cho chọn trừ mạnh hay nhẹ, trong khi so theo cặp luôn trừ trọn một lần.
+:::
+
+Tôn trọng cách thu dữ liệu còn có nghĩa là hỏi những dòng nào thật sự độc lập. Nhiều câu hỏi sinh từ một bài gốc, nhiều rollout từ một lần huấn luyện, tất cả dính với nhau, nên phải gộp theo cụm. Hàng triệu token vẫn chỉ là một lần huấn luyện. Ghi lại seed, họ prompt, lịch sử tìm kiếm và dừng, những lần hỏng, tổng chi phí cả đợt. Điểm số trong một bài báo là bằng chứng cho thiết lập của bài báo ấy; đoạn mã bootstrap ở trên chỉ minh họa phép tính, không dựng lại khoảng tin cậy cho họ. Trước khi chọn phương pháp tốt nhất, đọc [SY2](lesson:sy-selection-validity) để biết dùng lại một tập đánh giá nhiều lần gây ra chuyện gì.
 
 [[47 quiz]]
 .qs

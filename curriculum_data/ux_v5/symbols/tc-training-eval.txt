@@ -1,0 +1,6 @@
+$-\ln0{,}3$ :: Loss tại token mở lời gọi khi mô hình cho nó xác suất $0{,}3$; khác với loss trung bình cả vết :: TC2.3
+$\text{pass}^k$ :: Xác suất cả $k$ lần đều đúng; ở đây dùng để so với việc năm lời gọi phải cùng đúng :: TC2.6
+$q$ :: Xác suất yêu cầu này thật sự cần công cụ; đừng nhầm với $q$ là phân phối sau che ở TC1 :: TC2.7
+$c_{\text{thừa}}$ :: Cái giá của một lần gọi công cụ khi không cần :: TC2.7
+$c_{\text{quên}}$ :: Cái giá của một lần không gọi khi cần :: TC2.7
+$q^*$ :: Ngưỡng nên gọi: $q$ vượt mức này thì gọi rẻ hơn im lặng :: TC2.7

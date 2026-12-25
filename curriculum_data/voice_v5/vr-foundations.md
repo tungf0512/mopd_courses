@@ -21,8 +21,8 @@ Lời giải viết rất trơn tru, lập luận nghe rất ổn, chỉ có đ�
 - Xếp RLHF, RLAIF, RLVR và PPO, GRPO vào đúng trục: nguồn chấm điểm hay thuật toán cập nhật.
 - Suy ra mục tiêu và gradient khi phần thưởng chỉ có ở cuối câu trả lời.
 - Phân biệt bốn thứ hay bị gộp làm một: được bộ chấm nhận, làm đúng nhiệm vụ, học từ bài mẫu, và thử nhiều lần rồi chọn.
-.pre R1–R3; F1 và F3 giúp bạn quen với kỳ vọng và gradient; B6 về reward.
-.next VR2 viết quy ước cho bộ chấm, VR3 theo dõi dữ liệu qua từng vòng, C1 bàn về giới hạn của pass@k.
+.pre R1 tới R3 về phần thưởng, policy và mẹo đạo hàm của log; F1 và F3 về kỳ vọng và cách ước lượng gradient của nó; B6 về chuyện điểm số lệch khỏi điều ta muốn.
+.next VR2 viết quy ước cho bộ chấm, VR3 theo dõi dữ liệu qua từng vòng, C1 hỏi RLVR có dạy được điều mới không.
 [[/]]
 
 ## VR1.1 | Điểm số đến từ đâu?
@@ -31,7 +31,7 @@ Muốn mô hình giải toán tốt lên, ta cần một tín hiệu nói rằng
 
 Dùng kết quả kiểm tra ấy làm phần thưởng để huấn luyện, đó là **Reinforcement Learning with Verifiable Rewards**, viết tắt là RLVR. Chương trình chấm gọi là verifier. Chữ "verifiable" nghe rất chắc chắn, song nó chỉ có nghĩa là có một quy tắc chấm chạy được. Quy tắc ấy có đo đúng điều bạn quan tâm không lại là câu hỏi khác, và ta sẽ quay lại nó ở mục 4.
 
-Trước hết hãy gỡ một chỗ rối về tên gọi. Có ba thứ độc lập với nhau: nhiệm vụ cần làm, nguồn chấm điểm, và thuật toán cập nhật policy. RLHF lấy điểm từ đánh giá của con người, RLAIF lấy từ một AI khác, RLVR lấy từ bộ kiểm tra. Còn PPO, GRPO và REINFORCE nói về cách dùng điểm để sửa mô hình.
+Trước hết hãy gỡ một chỗ rối về tên gọi. Có ba thứ độc lập với nhau: nhiệm vụ cần làm, nguồn chấm điểm, và thuật toán cập nhật policy (trong RL, policy là tên gọi của chính mô hình, nhìn như một bộ máy chọn câu trả lời). RLHF lấy điểm từ đánh giá của con người, RLAIF lấy từ một AI khác, RLVR lấy từ bộ kiểm tra. Còn PPO, GRPO và REINFORCE nói về cách dùng điểm để sửa mô hình.
 
 Vì thế câu "RLVR đã thay PPO" so hai thứ không cùng loại, giống như hỏi nên đi bằng xe máy hay đi Đà Nẵng. Một hệ thống RLVR hoàn toàn có thể dùng PPO với critic, và một hệ thống cũng có thể trộn cả ba nguồn điểm.
 
@@ -56,13 +56,15 @@ Ta gọi tên từng thứ trước. Đề bài $x$ được lấy từ phân ph
 .cap Bốc một đề, để mô hình trả lời, chấm điểm, rồi lấy trung bình trên rất nhiều lần như thế.
 [[/]]
 
-Nếu bạn còn muốn thêm số hạng KL, phí cho mỗi token hay điểm định dạng, hãy viết chúng thành những số hạng riêng, đừng giấu vào $r$.
+Nếu bạn còn muốn thêm số hạng KL (khoản phí khi mô hình đi xa bản ban đầu), phí cho mỗi token hay điểm định dạng, hãy viết chúng thành những số hạng riêng, đừng giấu vào $r$.
 
 Giờ thu nhỏ bài toán tới mức tính được bằng tay. Chỉ có một đề và hai kiểu trả lời: đúng, với xác suất $p$, được 1 điểm; sai, với xác suất $1-p$, được 0 điểm. Khi đó
 
 $$J=p\cdot1+(1-p)\cdot0=p$$
 
-Mục tiêu chính là xác suất trả lời đúng. Nếu mô hình điều khiển $p$ qua một logit $z$, tức $p=\sigma(z)$, thì $dJ/dz=p(1-p)$. Tại $p=0{,}2$ đạo hàm bằng $0{,}2\times0{,}8=0{,}16$.
+Vậy trong bài toán này, mục tiêu chính là xác suất trả lời đúng. Mô hình không chỉnh thẳng $p$ mà chỉnh một logit $z$, rồi hàm sigmoid $\sigma$ ép $z$ vào khoảng từ 0 tới 1: $p=\sigma(z)$. Đạo hàm của sigmoid là $\sigma(z)(1-\sigma(z))$, nên $dJ/dz=p(1-p)$. Tại $p=0{,}2$ nó bằng $0{,}2\times0{,}8=0{,}16$.
+
+Thừa số $p$ đứng đó có một hệ quả đáng nhớ: mô hình càng hiếm khi làm đúng thì gradient càng nhỏ, tức là càng yếu càng học chậm. [C2](lesson:rlvr-escape-dynamics) sẽ tính xem chậm tới mức nào.
 
 Hãy để ý điều công thức **không** nói. Nó thưởng cho đáp án đúng, và không hề nhìn vào từng bước suy nghĩ dẫn tới đáp án ấy.
 
@@ -70,22 +72,30 @@ Hãy để ý điều công thức **không** nói. Nó thưởng cho đáp án 
 
 Câu trả lời thật có hàng trăm token, còn phần thưởng chỉ xuất hiện sau token cuối cùng. Vậy mỗi token nhận tín hiệu gì?
 
-Xác suất của cả câu là tích xác suất từng token, mỗi token tính theo phần đứng trước nó. Lấy log thì tích thành tổng. Vì vậy gradient của log-xác suất cả câu cũng là một tổng, và phần thưởng cuối câu nhân vào toàn bộ tổng đó:
+Ta đi hai bước. Bước đầu dùng lại mẹo ở [R3](lesson:rl-pg): $\nabla\pi=\pi\,\nabla\log\pi$. Nhờ nó, gradient của phần thưởng trung bình viết được thành một trung bình khác, trong đó mỗi câu góp phần thưởng của nó nhân với gradient của log-xác suất cả câu.
+
+Bước sau là tách log-xác suất ấy ra. Xác suất của cả câu là tích xác suất từng token, mỗi token tính theo phần đứng trước nó. Lấy log thì tích thành tổng, nên phần thưởng cuối câu nhân vào từng số hạng của tổng đó:
 
 [[13 formula]]
 % công thức (giữ nguyên): \nabla_\theta J=\mathbb E\left[r(x,y)\sum_{t=1}^{T}\nabla_\theta\log\pi_\theta(y_t|x,y_{<t})\right]
 .cap Câu nào được điểm cao thì mọi token trong câu cùng được đẩy lên, với cùng một hệ số $r(x,y)$.
 [[/]]
 
-Nhờ vậy mô hình học được chỉ từ một đáp số cuối. Cái giá là nó không biết token nào thật sự làm nên thành công. Nếu những lời giải đúng hay bắt đầu bằng một câu mào đầu thừa thãi, câu mào đầu ấy cũng được thưởng theo. [Bài về chia công](lesson:g6-credit) so sánh thưởng theo kết quả, chấm từng bước và ước lượng giá trị.
+Nhờ vậy mô hình học được chỉ từ một đáp số cuối. Cái giá là nó không biết token nào thật sự làm nên thành công. Nếu những lời giải đúng hay bắt đầu bằng một câu mào đầu thừa thãi, câu mào đầu ấy cũng được thưởng theo. [A4](lesson:g6-credit) so sánh thưởng theo kết quả, chấm từng bước và ước lượng giá trị.
 
-Công thức này có điều kiện đi kèm: đổi được thứ tự đạo hàm và kỳ vọng, và $r$ không phụ thuộc trực tiếp vào $\theta$. Nếu bạn nhét một số hạng KL phụ thuộc policy vào phần thưởng, phải suy lại từ đầu, vì đạo hàm giờ có thêm phần đi qua chính số hạng đó. Ngoài ra, chỉ token do mô hình tự chọn mới được tính vào tổng. Prompt và kết quả công cụ trả về là thứ mô hình đọc, không phải thứ nó quyết định, nên cần một mặt nạ để loại chúng ra.
+:::slow Token vô can bị đẩy oan thì có sao không?
+Lấy câu hai token: "Ừm" rồi "42". Xác suất cả câu là $0{,}5\times0{,}4=0{,}2$, và $\ln0{,}2=\ln0{,}5+\ln0{,}4$. Câu đúng được 1 điểm, điểm ấy nhân vào cả hai số hạng, nên "Ừm" được đẩy lên cùng "42". Lần khác, "À" rồi "42" cũng đúng, và tới lượt "À" được đẩy. Nếu lời mào đầu thật sự không ảnh hưởng tới đáp số, các cú đẩy ấy bù nhau khi lấy trung bình. Trong một batch nhỏ thì chúng chưa kịp bù hết, và phần dư đó là nhiễu.
+:::
+
+Công thức này có điều kiện đi kèm: đổi được thứ tự đạo hàm và kỳ vọng, và $r$ không phụ thuộc trực tiếp vào $\theta$. Nếu bạn nhét một số hạng KL phụ thuộc policy vào phần thưởng, phải suy lại từ đầu, vì đạo hàm giờ có thêm phần đi qua chính số hạng đó.
+
+Tổng trong công thức cũng chỉ gồm những token do mô hình tự chọn. Prompt và kết quả công cụ trả về là thứ mô hình đọc, không phải thứ nó quyết định, nên cần một mặt nạ để loại chúng ra.
 
 ## VR1.4 | Được chấm đúng chưa chắc đã đúng
 
 Đây là lúc quay lại chữ "verifiable". Gọi $C$ là sự kiện câu trả lời thật sự đúng yêu cầu, $V$ là sự kiện verifier chấp nhận. Ta quan tâm tới $C$, nhưng quá trình huấn luyện chỉ nhìn thấy $V$.
 
-Hai sự kiện lệch nhau dễ tới mức nào? Giả sử verifier chỉ tìm xem có "42" ở đâu đó trong câu trả lời. Mô hình có thể in ra một loạt số và vẫn được thưởng, đó là nhận nhầm (false positive). Ngược lại, nếu verifier chỉ nhận đúng chuỗi "1/2", câu trả lời "0.5" bị loại oan, đó là bỏ sót (false negative). Optimizer không biết ý định của bạn. Nó tối ưu đúng quy tắc bạn đã viết.
+Hai sự kiện này lệch nhau rất dễ. Giả sử verifier chỉ tìm xem có "42" ở đâu đó trong câu trả lời. Mô hình có thể in ra một loạt số và vẫn được thưởng, đó là nhận nhầm (false positive). Ngược lại, nếu verifier chỉ nhận đúng chuỗi "1/2", câu trả lời "0.5" bị loại oan, đó là bỏ sót (false negative). Optimizer không biết ý định của bạn, nó chỉ tối ưu đúng quy tắc bạn đã viết. Đây lại là luật Goodhart ở [B6](lesson:b-reward): một thước đo tốt bắt đầu hỏng khi nó trở thành thứ duy nhất được theo đuổi.
 
 Sai sót kiểu này còn lớn dần theo thời gian. Lúc đầu, câu trả lời in một loạt số có thể hiếm tới mức bạn kiểm tra mà không gặp. Nhưng mỗi lần xuất hiện nó lại được thưởng, nên sau vài nghìn bước nó có thể thành thói quen. Nhiều người nghĩ bỏ mô hình reward bằng mạng nơ-ron đi thì hết chuyện lách luật. Chương trình chấm luôn cho cùng kết quả với cùng đầu vào thật, song một quy tắc sai chạy ổn định thì vẫn sai.
 
@@ -98,7 +108,7 @@ Do đó hãy luôn có một phép kiểm tra độc lập và ghi lại phiên 
 
 ## VR1.5 | RLVR, SFT, và mẹo thử nhiều lần
 
-Có verifier trong tay, bạn có tới mấy cách dùng nó. Phân biệt chúng giúp bạn biết khi nào mô hình thật sự học.
+Dùng verifier chưa chắc đã là làm RL. Có bốn việc hay bị kể lẫn vào nhau, và tách chúng ra thì bạn mới biết lúc nào mô hình thật sự học.
 
 SFT đưa cho mô hình bài mẫu và tăng xác suất của bài mẫu ấy. RLVR để mô hình tự viết, chấm, rồi cập nhật tham số theo điểm. Best-of-N cho mô hình viết $N$ bản lúc sử dụng rồi chọn một; trọng số đứng yên, mô hình không học gì. Còn rejection sampling giữ lại các bản được chấm đúng để làm bài mẫu cho một lượt SFT mới. Một công thức huấn luyện có thể dùng cả bốn, mỗi thứ với dữ liệu và chi phí riêng.
 
@@ -106,13 +116,17 @@ Thử nhiều lần có sức mạnh đáng nể. Cho một đề mà mô hình 
 
 $$1-0{,}8^4=0{,}5904$$
 
-Từ $20\%$ lên gần $60\%$ mà không cập nhật một tham số nào. Vì vậy khi thấy ai đó báo điểm tăng, hãy hỏi ngay số lần thử và số token đã dùng. Cũng nhớ rằng có một câu đúng trong bốn câu chưa có nghĩa là ta nhặt được đúng câu đó. [C1](lesson:rlvr) đi sâu vào cách đọc pass@k.
+Từ $20\%$ lên gần $60\%$ mà không cập nhật một tham số nào. Vì vậy khi thấy ai đó báo điểm tăng, hãy hỏi ngay số lần thử và số token đã dùng. Cũng nhớ rằng có một câu đúng trong bốn câu chưa có nghĩa là ta nhặt được đúng câu đó. [C1](lesson:rlvr) đi sâu vào cách đọc pass@k, tên gọi của xác suất ta vừa tính.
+
+:::far RLVR nhìn như SFT trên bài mình tự viết
+Với điểm 0 và 1, câu sai biến mất khỏi gradient ở VR1.3. Mỗi câu đúng góp $\nabla_\theta\log\pi_\theta(y\mid x)$, hệt như SFT trên câu ấy, đúng cách nhìn ở [R3](lesson:rl-pg). Hai bên khác nhau ở nguồn bài: SFT học bài người khác viết, RLVR học bài mô hình vừa viết, nên mỗi lần cập nhật cũng đổi luôn nguồn bài. Hệ quả là chưa tự viết được câu đúng nào thì chưa có gì để học, còn SFT thì không vướng chỗ này.
+:::
 
 ## VR1.6 | Bài nào thì học được bằng RLVR?
 
 Một nhiệm vụ hợp với RLVR cần đề bài rõ ràng, câu trả lời chấm được, và phân phối đề giống với việc bạn sẽ dùng thật. Toán có đáp số, lập trình có kiểm thử, làm theo chỉ dẫn có ràng buộc đếm được đều là những ví dụ tốt. Dù vậy, loại nào cũng còn một phần ý nghĩa nằm ngoài tầm mắt của bộ chấm. Yêu cầu "viết một bài giải hay" cần thêm định nghĩa về chữ "hay", và đếm số từ không thay được định nghĩa ấy. Ngay cả chứng minh hình thức cũng chỉ bảo đảm cho mệnh đề đã được viết lại dưới dạng hình thức, dưới các giả định đã nhận.
 
-Độ khó cũng phải vừa sức. Nếu mô hình gần như không bao giờ đúng, phần thưởng toàn số 0 và chẳng có gì để bắt chước. Ở đầu kia, nếu mọi câu trong nhóm đều đúng, GRPO lấy điểm trừ trung bình nhóm được toàn số 0, và nhóm ấy cũng không dạy gì. Điều sau là đặc điểm của cách GRPO chọn mốc so sánh; một thuật toán dùng mốc khác vẫn có thể có gradient trên cùng dữ liệu.
+Độ khó cũng phải vừa sức. Nếu mô hình gần như không bao giờ đúng, phần thưởng toàn số 0 và chẳng có gì để khuyến khích. Ở đầu kia, nếu mọi câu trong nhóm đều đúng, GRPO lấy điểm trừ trung bình nhóm được toàn số 0, và nhóm ấy cũng không dạy gì. Điều sau là đặc điểm của cách GRPO chọn mốc so sánh; một thuật toán dùng mốc khác vẫn có thể có gradient trên cùng dữ liệu.
 
 Vậy nên trước khi thuê thêm GPU, hãy đo thử mô hình ban đầu giải được bao nhiêu phần trăm số đề, và phần trăm ấy trải ra thế nào giữa đề dễ và đề khó.
 

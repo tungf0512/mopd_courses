@@ -22,25 +22,25 @@ Một mô hình vừa giỏi toán, vừa giỏi code, vừa nghe lời. Loss ch
 - Giải tay một bài toán hai nhiệm vụ, rồi phân biệt điểm Pareto, nghiệm tối ưu toàn cục và điểm dừng cục bộ.
 - Dựng một phương án dung hòa hợp lý mà không bộ trọng số nào tìm ra được.
 - Tính trọng số hiệu dụng của mỗi miền từ cách lấy mẫu, hệ số nhân và cách lấy trung bình.
-.pre Chương 6, gradient và loss bình phương; RM5 và PG5 có thể đọc song song.
-.next MI2 chọn teacher bổ sung cho nhau, MI3 bàn về thông tin đầu vào và kỹ năng kết hợp, MR5 xem hình học của bước cập nhật.
+.pre Chương 6 về nhiều teacher dạy một student; đạo hàm của loss bình phương. Có thể đọc song song RM5 về đường biên Pareto và PG5 về cách chia trung bình.
+.next MI2 chọn teacher bù cho nhau; MI3 hỏi student có đủ thông tin và có ghép được kỹ năng không; MR5 xem bước cập nhật thật sự làm miền nào thiệt.
 [[/]]
 
-Ở chương 6 bạn đã thấy nhiều teacher cùng dạy một student. Trước khi hỏi dạy bằng cách nào, ta cần trả lời một câu tưởng như hiển nhiên: thế nào là student đã học được *tất cả*?
+Ở chương 6 bạn đã thấy nhiều teacher cùng dạy một student. Trước khi bàn dạy bằng cách nào, có một câu tưởng như hiển nhiên mà ta chưa trả lời: thế nào là student đã học được *tất cả*?
 
 ## MI1.1 | Bắt đầu từ một bảng điểm, không phải một con số
 
 Cuối kỳ, một học sinh cầm bảng điểm ghi toán 9, văn 5, trung bình 7. Bạn khác cũng trung bình 7 nhưng hai môn đều 7. Nếu chỉ nhìn số 7, bạn không phân biệt được hai người.
 
-Mô hình học nhiều miền cũng vậy. Giả sử có $D$ miền; miền thứ $d$ có phân phối prompt $\mu_d$, teacher $q_d$ và loss $L_d(\theta)$. Muốn nói student giữ được nhiều năng lực, ta phải nhìn cả dãy $L_1,\dots,L_D$, vì một con số gộp có thể che mất miền đang tụt.
+Mô hình học nhiều miền cũng vậy. Giả sử có $D$ miền, chẳng hạn toán, code và hội thoại. Miền thứ $d$ có phân phối prompt $\mu_d$ (nguồn đề của nó), một teacher $q_d$, và loss $L_d(\theta)$ đo student còn cách teacher ấy bao xa. Muốn nói student giữ được nhiều năng lực, ta phải nhìn cả dãy $L_1,\dots,L_D$, vì một con số gộp có thể che mất miền đang tụt.
 
 Loss khớp teacher và chất lượng làm bài cũng là hai bảng điểm khác nhau. KL tới teacher giảm có khi chỉ vì student chép luôn cả lỗi của teacher. Vì vậy trước khi chọn optimizer, hãy viết rõ bạn muốn khớp teacher, tăng reward, hay giữ những ngưỡng chất lượng khi triển khai.
 
-Cách gộp đơn giản nhất là lấy tổng có trọng số, với các $w_d$ không âm và cộng lại bằng $1$:
+Dù vậy, optimizer chỉ biết hạ một con số, nên cả dãy loss vẫn phải gộp lại thành một. Cách đơn giản nhất là lấy tổng có trọng số, với các $w_d$ không âm và cộng lại bằng $1$:
 
 $$L(\theta)=\sum_d w_d\,L_d(\theta)$$
 
-Công thức trông trung lập, nhưng mỗi bộ trọng số đã là một lựa chọn: chịu mất bao nhiêu ở miền này để được bao nhiêu ở miền kia. Nếu điều bạn muốn là "giữ A trên một ngưỡng rồi cải thiện B", đó là bài toán có ràng buộc, và đặt hai trọng số bằng nhau không giải bài toán ấy.
+Công thức trông trung lập, nhưng mỗi bộ trọng số đã là một lựa chọn: chịu mất bao nhiêu ở miền này để được bao nhiêu ở miền kia. Nếu điều bạn muốn là "giữ A trên một ngưỡng rồi cải thiện B", đó là bài toán có ràng buộc, kiểu bài mà CA2 giải bằng nhân tử Lagrange. Đặt hai trọng số bằng nhau không giải bài toán ấy.
 
 Cũng có khi không tồn tại $\theta$ nào làm hài lòng mọi teacher. Khi loss mãi không xuống, bạn cần phân biệt ba khả năng: mục tiêu bất khả thi với họ mô hình này, optimizer chưa hội tụ, hoặc dữ liệu chưa hỏi tới những chỗ cần hỏi.
 
@@ -58,11 +58,11 @@ Cũng có khi không tồn tại $\theta$ nào làm hài lòng mọi teacher. Kh
 
 Để thấy sự đánh đổi bằng mắt, ta thu nhỏ mô hình xuống còn một tham số $\theta$. Nhiệm vụ A có loss $L_A(\theta)=(\theta-1)^2$, nên A muốn $\theta=1$. Nhiệm vụ B có loss $L_B(\theta)=(\theta+1)^2$, nên B muốn $\theta=-1$. Một con số không thể ở hai nơi cùng lúc.
 
-Gộp lại với trọng số $w$ cho A, ta có $wL_A+(1-w)L_B$. Lấy đạo hàm:
+Gộp lại với trọng số $w$ cho A và $1-w$ cho B, ta có $wL_A+(1-w)L_B$. Muốn tìm chỗ thấp nhất thì lấy đạo hàm. Đạo hàm của $(\theta-1)^2$ là $2(\theta-1)$, của $(\theta+1)^2$ là $2(\theta+1)$, nên đạo hàm của tổng là
 
 $$2w(\theta-1)+2(1-w)(\theta+1)=2\theta+2-4w$$
 
-Cho nó bằng $0$ là tìm được điểm tối ưu.
+Khi khai triển, $2w\theta$ và $-2w\theta$ triệt tiêu nhau. Cho vế phải bằng $0$ là được điểm tối ưu.
 
 [[9 formula]]
 % công thức (giữ nguyên): \theta^*=2w-1,\qquad (L_A,L_B)=\big((\theta-1)^2,(\theta+1)^2\big).
@@ -71,39 +71,57 @@ Cho nó bằng $0$ là tìm được điểm tối ưu.
 
 Thay số thử. Với $w=1/2$, ta được $\theta^*=0$ và hai loss là $(1;1)$. Tăng $w$ lên $3/4$, điểm tối ưu dời sang $\theta^*=1/2$ và hai loss thành $(1/4;9/4)$. Loss của A giảm được $0{,}75$, còn B phải trả bằng mức tăng $1{,}25$.
 
-Trong ví dụ này, mọi $\theta$ thuộc $[-1;1]$ đều là điểm **Pareto-optimal**: bạn không tìm được $\theta$ nào khác làm một loss giảm mà loss kia không tăng. Ra ngoài đoạn ấy thì khác. Tại $\theta=2$ chẳng hạn, lùi về $\theta=1$ là cả hai loss cùng giảm.
+Viết $2w-1$ thành $w\cdot1+(1-w)\cdot(-1)$, bạn nhận ra $\theta^*$ là trung bình có trọng số của hai đích. Trộn teacher bằng forward KL ở [KD3](lesson:kd-mixtures) cũng vậy: student bị kéo về trung bình cộng, một chỗ có khi chẳng teacher nào đứng.
+
+Trong ví dụ này, mọi $\theta$ thuộc $[-1;1]$ đều là điểm **Pareto-optimal**: bạn không tìm được $\theta$ nào khác làm một loss giảm mà loss kia không tăng. Ra ngoài đoạn ấy, chẳng hạn tại $\theta=2$, thì lùi về $\theta=1$ là cả hai loss cùng giảm.
 
 Chữ "optimal" ở đây dễ làm ta tưởng rằng mọi nhiệm vụ đều tốt. Tại $\theta=0$ cả hai loss vẫn bằng $1$, chẳng bên nào hài lòng. Pareto chỉ nói rằng *trong những gì mô hình này làm được*, không có phương án nào hơn hẳn. Cho mô hình hai tham số riêng, mỗi nhiệm vụ một tham số, thì cả hai loss về $0$ được ngay. Đường biên đánh đổi phụ thuộc họ mô hình bạn chọn.
 
 ## MI1.3 | Quét hết trọng số có tìm được mọi phương án không?
 
-Có một kết quả đẹp để dựa vào. Nếu $\theta$ là cực tiểu **toàn cục** của tổng có trọng số, với mọi $w_d$ dương, thì $\theta$ là điểm Pareto. Chứng minh chỉ một dòng: nếu có điểm khác hơn hẳn nó, tổng có trọng số ở điểm ấy phải nhỏ hơn, trái với giả thiết cực tiểu. Mạng nơ-ron thì thường chỉ dừng ở một điểm gradient nhỏ, hoặc đơn giản là hết số bước, nên không được hưởng kết quả này.
+Ở ví dụ vừa rồi, vặn $w$ từ $0$ tới $1$ là $\theta^*$ đi hết đoạn $[-1;1]$, không sót điểm Pareto nào. Nói chung thì chỉ một chiều là chắc. Nếu $\theta$ là cực tiểu **toàn cục** của tổng có trọng số, với mọi $w_d$ dương, thì $\theta$ là điểm Pareto. Chứng minh chỉ một dòng: nếu có điểm khác hơn hẳn nó, tổng có trọng số ở điểm ấy phải nhỏ hơn, trái với giả thiết cực tiểu. Mạng nơ-ron thì thường chỉ dừng ở một điểm gradient nhỏ, hoặc đơn giản là hết số bước, nên không được hưởng kết quả này.
 
-Chiều ngược lại còn đáng ngạc nhiên hơn. Quét mọi trọng số vẫn có thể bỏ sót phương án Pareto. Giả sử chỉ có ba phương án khả thi, với cặp loss $(0;2)$, $(1{,}2;1{,}2)$ và $(2;0)$. Không phương án nào thua hẳn phương án nào, nên cả ba đều là Pareto. Phương án giữa lại khá cân bằng, rất có thể là thứ bạn muốn.
+Chiều ngược lại thì hỏng: quét mọi trọng số vẫn có thể bỏ sót phương án Pareto, như RM5 đã nhắc. Giả sử chỉ có ba phương án khả thi, với cặp loss $(0;2)$, $(1{,}2;1{,}2)$ và $(2;0)$. Không phương án nào thua hẳn phương án nào, nên cả ba đều là Pareto. Phương án giữa lại khá cân bằng, rất có thể là thứ bạn muốn.
 
-Giờ tính tổng có trọng số. Phương án giữa luôn cho $1{,}2$, với mọi cặp trọng số cộng lại bằng $1$. Hai đầu cho $2(1-w)$ và $2w$; trung bình của hai số này là $1$, nên luôn có một số không vượt quá $1$. Vậy phương án giữa luôn thua một trong hai đầu. Quét trọng số bao nhiêu lần cũng không thấy nó. Chuyện này xảy ra khi tập các cặp loss khả thi không lồi.
+Tính tổng có trọng số của từng phương án, với $w$ cho loss thứ nhất và $1-w$ cho loss thứ hai. Phương án $(0;2)$ cho $2(1-w)$. Phương án $(2;0)$ cho $2w$. Phương án giữa cho $1{,}2w+1{,}2(1-w)=1{,}2$, dù $w$ là bao nhiêu. Hai số của hai đầu có trung bình bằng $1$, nên luôn có một số không vượt quá $1$, và phương án giữa luôn thua số ấy.
 
-Còn khi gradient của loss trộn bằng $0$ thì sao? Trở lại $\theta=0$ ở ví dụ trước: gradient của A là $-2$, của B là $+2$, trung bình bằng $0$. Mô hình đứng yên, nhưng không phải vì đã xong việc. Hai nhiệm vụ đang kéo về hai phía với lực bằng nhau.
+:::slow Vẽ ba điểm ra giấy thì thấy gì?
+Nối hai đầu $(0;2)$ và $(2;0)$ bằng một đoạn thẳng, trung điểm của nó là $(1;1)$. Phương án giữa $(1{,}2;1{,}2)$ nằm phía trên đoạn ấy. Với $w=1/2$, hai đầu đều có tổng $1$, nó có $1{,}2$. Nghiêng $w$ sang $3/4$ thì đầu $(0;2)$ chỉ còn $0{,}5$, càng dễ thắng. Muốn được chọn, một điểm phải nằm dưới đoạn thẳng nối hai đầu.
+:::
 
-Nói tổng quát, khi điểm $0$ nằm trong bao lồi của các gradient nhiệm vụ, không có hướng đi nào làm mọi loss cùng giảm ở bậc nhất. Người ta gọi đó là điểm dừng Pareto. Đây là tính chất cục bộ: với mạng nơ-ron không lồi, một điểm như thế chưa chắc là Pareto toàn cục. [MR5](lesson:mr5) sẽ đi thêm một bước, xem optimizer thật sự dịch chuyển tham số ra sao thay vì chỉ nhìn gradient thô.
+Người ta gọi tập các cặp loss như thế là không lồi: đoạn thẳng nối hai phương án đi qua những chỗ không có phương án nào.
+
+Còn khi gradient của loss trộn bằng $0$ thì sao? Trở lại $\theta=0$ ở ví dụ trước: gradient của A là $-2$, của B là $+2$, trung bình bằng $0$. Mô hình đứng yên vì hai nhiệm vụ kéo về hai phía với lực bằng nhau, trong khi việc của cả hai đều còn dở.
+
+Nói tổng quát, nếu trộn được các gradient bằng những trọng số không âm, tổng bằng $1$, để ra đúng $0$ (điểm $0$ nằm trong *bao lồi* của chúng), thì không hướng đi nào làm mọi loss cùng giảm ở bậc nhất. Điểm như thế gọi là điểm dừng Pareto. Đây là tính chất cục bộ: với mạng nơ-ron không lồi, một điểm như thế chưa chắc là Pareto toàn cục. [MR5](lesson:mr5) xem tiếp optimizer thật sự dịch chuyển tham số ra sao.
+
+:::far Hệ số phạt cũng vấp đúng chỗ này
+Lấy chất lượng trừ đi $\lambda$ lần chi phí cũng là một tổng có trọng số. [KC1](lesson:kc-effort-budgets) vì thế gặp lại chuyện trên: có cách chia mức suy nghĩ nằm trên đường biên mà không giá $\lambda$ nào chọn tới. Ở [R17](lesson:rl-constraints-risk), không hệ số phạt nào tự chỉ ra tỉ lệ trộn hai policy tiêu vừa đúng ngân sách. Cả hai bài khuyên như nhau: đã có ngân sách thì viết thẳng nó vào bài toán.
+:::
 
 ## MI1.4 | Trọng số thật nằm ở cách lấy mẫu và cách chia
 
-Bạn mở file cấu hình, thấy hai miền cùng hệ số $1$, và yên tâm rằng chúng ngang nhau. Chưa chắc.
+Tới đây ta coi như đặt $w$ bao nhiêu thì được bấy nhiêu. Trong mã thì khác. Bạn mở file cấu hình, thấy hai miền cùng hệ số $1$ và yên tâm rằng chúng ngang nhau, trong khi còn hai thứ nữa đang lặng lẽ nhân vào trọng số.
 
-Thứ nhất là tần suất lấy mẫu. Nếu mỗi batch chọn miền $d$ với xác suất $\rho_d$, rồi nhân loss trung bình của miền ấy với $\lambda_d$, thì mục tiêu kỳ vọng là $\sum_d\rho_d\lambda_d L_d$. Muốn trọng số mong muốn $w_d$, ta đặt $\lambda_d=w_d/\rho_d$. Cách này chỉ dùng được khi $\rho_d>0$ ở mọi miền bạn cần. Một miền chưa bao giờ được lấy mẫu thì nhân hệ số bao lớn cũng vẫn là không có thông tin. Còn miền có $\rho_d$ rất nhỏ thì hệ số bù sẽ lớn, kéo theo gradient nhiễu hơn.
+Thứ nhất là tần suất lấy mẫu. Nếu mỗi batch chọn miền $d$ với xác suất $\rho_d$, rồi nhân loss trung bình của miền ấy với $\lambda_d$, thì mục tiêu kỳ vọng là $\sum_d\rho_d\lambda_d L_d$. Trọng số hiệu dụng của miền $d$ vì thế là $\rho_d\lambda_d$. Muốn nó bằng trọng số mong muốn $w_d$, ta đặt $\lambda_d=w_d/\rho_d$.
 
-Thứ hai là cách lấy trung bình. Lấy một batch cố định có một câu trả lời miền A dài 1000 token và một câu miền B dài 100 token. Nếu chia đều trên mọi token, A chiếm $10/11$ và B chỉ còn $1/11$. Nếu tính trung bình riêng từng miền rồi mới gộp, mỗi bên được $1/2$. Cùng một dữ liệu, hai cách chia, hai mục tiêu huấn luyện.
+Phép chia ấy là importance weight ở F1.6: tỉ lệ ta muốn chia cho tỉ lệ ta thật sự lấy mẫu. Nó cũng mang theo hai lưu ý cũ. Miền nào bạn cần thì phải có $\rho_d>0$: chưa bao giờ lấy mẫu thì nhân hệ số bao lớn cũng vẫn là không có thông tin. Còn $\rho_d$ rất nhỏ thì hệ số bù sẽ lớn, kéo theo gradient nhiễu hơn.
+
+Thứ hai là cách lấy trung bình. Lấy một batch cố định có một câu trả lời miền A dài 1000 token và một câu miền B dài 100 token. Nếu chia đều trên mọi token, A chiếm $1000/1100=10/11$ và B chỉ còn $1/11$. Nếu tính trung bình riêng từng miền rồi mới gộp, mỗi bên được $1/2$. Dữ liệu y nguyên, chỉ đổi cách chia mà mục tiêu đã khác.
 
 Các phần này mới chỉ là *hệ số*. Chúng chưa cho biết gradient bên nào lớn hơn hay miền nào tiến bộ nhanh hơn. Khi độ dài thay đổi ngẫu nhiên giữa các batch, mẫu số cũng ngẫu nhiên, và kỳ vọng của một tỉ số nói chung khác tỉ số của hai kỳ vọng. Lúc đó hãy tính trên đại lượng mà mã nguồn thật sự dùng. [PG5](lesson:pg-weighting) và [TM2](lesson:tm-selection-bias) nói kỹ về cách chia sau khi đã áp mặt nạ.
 
 ## MI1.5 | Đổi đơn vị là đổi luôn mục tiêu
 
-Lấy lại hai loss bình phương, giữ hệ số ngang nhau, nhưng đo $L_A$ bằng một đơn vị nhỏ hơn 100 lần, tức là nhân $L_A$ với $100$. Điểm tối ưu nhảy từ $0$ lên $\theta=99/101$, gần như chiều hẳn theo A. Ta không đụng tới trọng số nào, vậy mà phương án dung hòa đã khác.
+Còn một thứ nữa cũng nhân vào trọng số là đơn vị đo. RM5 đã gặp nó khi một tiêu chí đổi từ thang 1 sang thang 10 và người thắng đổi theo.
+
+Với loss cũng vậy. Lấy lại hai loss bình phương, giữ hệ số ngang nhau, nhưng đo $L_A$ bằng một đơn vị nhỏ hơn 100 lần, tức là nhân $L_A$ với $100$. Loss trộn giờ tỉ lệ với $100L_A+L_B$, nên phần của A là $w=100/101$. Thay vào $\theta^*=2w-1$, điểm tối ưu nhảy từ $0$ lên $\theta=99/101$, gần như chiều hẳn theo A. Ta không đụng tới trọng số nào, vậy mà phương án dung hòa đã khác.
 
 Vì thế nhiều người chuẩn hóa loss theo giá trị ban đầu hoặc theo độ lớn gradient. Làm vậy được, miễn bạn ghi lại, vì đó cũng là một quy tắc phân bổ mới. Với Adam hay momentum, bước cập nhật còn phụ thuộc lịch sử, nên nhân loss lên cũng không giống hệt việc tăng learning rate. Cách chắc chắn nhất là luôn xem điểm từng miền bên cạnh loss chung.
 
-Chuyện tương tự xảy ra khi bạn dùng curriculum, tức thay đổi $\rho_d$ theo thời gian: mục tiêu cũng đang thay đổi theo thời gian. Nếu việc phân bổ tự điều chỉnh theo tiến bộ đo được, hãy coi nó như một bộ điều khiển và ghi lại độ trễ, nhiễu của phép đo, mức lấy mẫu tối thiểu cho mỗi miền, cùng lượng tính toán đã tiêu. Loss thấp ở một miền cũng chưa hẳn là học tốt, khi teacher miền đó sai hoặc thước đo không phản ánh kỹ năng bạn cần giữ. [MR3](lesson:mr3) tách riêng ba thứ hay bị gộp chung là "xung đột": tỉ lệ token, tốc độ học và phản hồi đến muộn.
+Dùng curriculum, tức thay đổi $\rho_d$ theo thời gian, cũng là thay đổi mục tiêu theo thời gian. Nếu việc phân bổ tự điều chỉnh theo tiến bộ đo được, hãy coi nó như một bộ điều khiển và ghi lại độ trễ, nhiễu của phép đo, mức lấy mẫu tối thiểu cho mỗi miền, cùng lượng tính toán đã tiêu.
+
+Khi một miền vẫn tụt, đừng vội gọi đó là "xung đột". [MR3](lesson:mr3) tách riêng ba thứ hay bị gộp dưới cái tên ấy: tỉ lệ token, tốc độ học và phản hồi đến muộn. Ngược lại, loss thấp ở một miền cũng chưa hẳn là học tốt, khi teacher miền đó sai hoặc thước đo không phản ánh kỹ năng bạn cần giữ.
 
 ## MI1.6 | Viết quy ước trước khi bấm chạy
 
@@ -117,7 +135,7 @@ Cuối cùng, khi một lần chạy cho kết quả đáng thất vọng, ba c�
 2. Phương án ấy có làm được không, với họ mô hình này và thông tin đầu vào này? Đây là chuyện *khả thi*.
 3. Các bước cập nhật có đang thật sự làm mục tiêu giảm không? Đây là chuyện *tối ưu*.
 
-Thêm teacher chỉ đổi nguồn hướng dẫn. Cả ba câu hỏi vẫn còn nguyên.
+Mời thêm teacher chỉ đổi nguồn hướng dẫn, nên bạn vẫn phải trả lời đủ ba câu này.
 
 [[24 code]]
 .title MI1 · Hai nhiệm vụ, một tham số
@@ -131,9 +149,9 @@ Chạy xong, đổi $(1{,}2;1{,}2)$ thành $(0{,}9;0{,}9)$ và xem lần này ph
 
 Có một bước nhảy rất hay gặp trong báo cáo: "ta đã đặt trọng số cho cả ba miền, trung bình tăng, vậy cả ba miền đều được giữ". Trọng số là thứ bạn *yêu cầu* lúc huấn luyện. Câu "mọi miền đều giữ được" là điều phải *đo*, trên từng miền, với một tập đánh giá, một mô hình để so và một mức sụt giảm chấp nhận được.
 
-Trung bình tăng hoàn toàn có thể đi kèm một miền bị hại, hoặc một miền mà dữ liệu chưa đủ để kết luận. Trọng số nhỏ trong loss cũng không cho phép suy ra "sụt chừng này là chấp nhận được".
+Trung bình tăng vẫn có thể đi kèm một miền bị hại, hoặc một miền chưa đủ dữ liệu để kết luận.
 
-[SY1](lesson:sy-retention-evidence) làm một ví dụ ba miền có khoảng tin cậy, và phân biệt việc dựng khoảng tin cậy đồng thời cho cả ba với việc kiểm định rằng cả ba cùng đạt. Nếu bạn chấp nhận mất một chút, hãy ghi mức chấp nhận đó ra. Kết luận khi ấy là "không kém hơn quá mức đã định", chứ chưa phải "bằng nhau", và một điểm dừng Pareto trong huấn luyện không thay được phép đo này.
+[SY1](lesson:sy-retention-evidence) làm một ví dụ ba miền có khoảng tin cậy, và phân biệt việc dựng khoảng tin cậy đồng thời cho cả ba với việc kiểm định rằng cả ba cùng đạt. Nếu bạn chấp nhận mất một chút, hãy ghi mức ấy ra, đừng để một trọng số nhỏ ngầm nói hộ. Kết luận khi ấy là "không kém hơn quá mức đã định", chưa phải "bằng nhau". Dừng ở một điểm Pareto lúc huấn luyện không thay được phép đo này.
 
 [[27 summary]]
 .items
@@ -148,7 +166,7 @@ Trung bình tăng hoàn toàn có thể đi kèm một miền bị hại, hoặc
 
 ## MI1.8 | Khi có thêm một chiều nữa: mức suy nghĩ
 
-Nhiều mô hình hiện nay cho chọn mức suy nghĩ (effort): thấp, vừa, cao. Với $3$ miền và $3$ mức, bạn không còn ba ô phải theo dõi mà là chín, mỗi ô có chất lượng và chi phí riêng. Một loss chung càng dễ che mất ô đang hỏng.
+Từ đầu bài, "nhiệm vụ" vẫn được hiểu là miền. Nhiều mô hình hiện nay còn cho chọn mức suy nghĩ (effort): thấp, vừa, cao. Với $3$ miền và $3$ mức, số ô phải theo dõi tăng từ ba lên chín, mỗi ô có chất lượng và chi phí riêng. Một loss chung càng dễ che mất ô đang hỏng.
 
 Cách lấy mẫu lúc này là $\rho(d,e)$, xác suất gặp miền $d$ ở mức $e$. Đừng mặc nhiên tách nó thành $\rho(d)\rho(e)$: có thể bài khó luôn đi với mức cao. Độ dài câu trả lời lại thay đổi theo mức, nên chia theo token hay theo câu cũng đổi trọng số hiệu dụng, đúng như [PG5](lesson:pg-weighting) đã phân tích.
 

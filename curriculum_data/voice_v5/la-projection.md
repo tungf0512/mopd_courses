@@ -19,7 +19,7 @@ Hệ phương trình vô nghiệm thì làm gì? Ta tìm câu trả lời gần 
 - Phân biệt $Q^\top Q$ với $QQ^\top$ khi $Q$ không vuông.
 - Tính tay nghiệm có norm nhỏ nhất và nghiệm ridge cho một hệ rộng.
 - Nói được thay đổi nào làm đổi bài toán, thay đổi nào chỉ đổi cách tính.
-.pre B1 và LA1. Đoạn dùng gradient chỉ cần đạo hàm phổ thông; CA1 và B7 sẽ nói kỹ hơn.
+.pre B1 về phép chiếu lên một đường thẳng, LA1 về không gian cột và hạt nhân. Đoạn dùng gradient chỉ cần đạo hàm phổ thông; CA1 và B7 sẽ nói kỹ hơn.
 .next LA3 giải thích vì sao có bài toán nhạy với sai số tới vậy. CL1 dùng hình học này cho phân cụm, SF4 cho cập nhật hạng thấp.
 [[/]]
 
@@ -47,9 +47,13 @@ Nhưng một điểm $\widehat b$ duy nhất không có nghĩa là chỉ một $
 
 ## LA2.2 | Vì sao phần dư phải vuông góc?
 
-Gọi phần dư là $r=b-Ax$. Giả sử bạn đang đứng ở một $x$ nào đó và nhích đi một chút theo hướng $\delta$, thành $x+\varepsilon\delta$. Dự đoán đổi một lượng $\varepsilon A\delta$. Khai triển loss, đạo hàm theo $\varepsilon$ tại 0 là $-\delta^\top A^\top r$.
+Gọi phần dư là $r=b-Ax$. Giả sử bạn đang đứng ở một $x$ nào đó và nhích đi một chút theo hướng $\delta$, thành $x+\varepsilon\delta$. Dự đoán đổi một lượng $\varepsilon A\delta$, nên phần dư thành $r-\varepsilon A\delta$. Khai triển bình phương:
 
-Nếu số này khác 0 với một $\delta$ nào đó, bạn còn đi tiếp để giảm loss được. Muốn hết đường đi, nó phải bằng 0 với *mọi* $\delta$, tức là
+$$\tfrac12\|r-\varepsilon A\delta\|^2=\tfrac12\|r\|^2-\varepsilon\,\delta^\top A^\top r+\tfrac12\varepsilon^2\|A\delta\|^2$$
+
+Số hạng cuối có $\varepsilon^2$, nên khi nhích rất ít thì chỉ số hạng giữa đáng kể. Đạo hàm theo $\varepsilon$ tại 0 là $-\delta^\top A^\top r$.
+
+Nếu số này khác 0 với một $\delta$ nào đó, bạn còn đi tiếp để giảm loss được. Muốn hết đường đi, nó phải bằng 0 với *mọi* $\delta$. Thử riêng hướng $\delta=A^\top r$, ta được $-\|A^\top r\|^2$, và số này chỉ bằng 0 khi chính $A^\top r$ bằng 0. Thay $r=b-Ax$ vào, điều kiện trở thành
 
 $$A^\top r=0\quad\Longleftrightarrow\quad A^\top A\,x=A^\top b$$
 
@@ -67,7 +71,7 @@ Lấy $A$ chỉ gồm một cột $a=(1,2)$, và $b=(2,0)$. Ta có $a^\top b=2$,
 
 Bình phương độ dài phần dư là $16/5$, nên loss bằng một nửa, $8/5$. Bình phương độ dài của $b$ là $4$, tách đúng thành $4/5$ của dự đoán và $16/5$ của phần dư. Pythagoras vẫn đúng ở đây.
 
-Phép chiếu này viết được thành một ma trận:
+Phép chiếu này viết được thành một ma trận. Hình chiếu là $a$ nhân với hệ số $\frac{a^\top b}{a^\top a}$, và $a\,(a^\top b)=(aa^\top)\,b$, nên ma trận đứng trước $b$ là
 
 $$P=\frac{aa^\top}{a^\top a}=\frac15\begin{pmatrix}1&2\\2&4\end{pmatrix}$$
 
@@ -78,11 +82,15 @@ Nó đối xứng ($P^\top=P$) và chiếu hai lần cũng như một lần ($P^
 .cap Dạng tổng quát cho không gian nhiều chiều: các cột của $Q$ dài 1 và vuông góc nhau, $Q^\top b$ đọc tọa độ của hình chiếu, rồi $Q$ dựng lại chính hình chiếu ấy.
 [[/]]
 
+:::far Lấy trung bình cũng là một phép chiếu
+Cho $a=(1,1,1,1)$ và $b=(1,0,0,1)$, bốn điểm số của nhóm câu trả lời "2+3=?" ở mục 1.9 của bài 1. Hệ số chiếu là $a^\top b/a^\top a=2/4=0{,}5$, đúng bằng trung bình của nhóm. Phần dư $(0{,}5;\,-0{,}5;\,-0{,}5;\,0{,}5)$ chính là các advantage của GRPO. Nó vuông góc với $a$, nghĩa là bốn advantage cộng lại bằng 0. [PB2](lesson:pb-moments) dùng lại phép chiếu này để giải thích vì sao trung bình là lời đoán tốt nhất theo sai số bình phương.
+:::
+
 ## LA2.4 | Cơ sở trực chuẩn và phân tích QR
 
 Trong công thức vừa rồi có một cái bẫy về kích thước. $Q^\top Q=I$ không kéo theo $QQ^\top=I$. Nếu $Q$ có 2 cột trong không gian 5 chiều, $Q^\top Q$ là ma trận đơn vị $2\times2$, còn $QQ^\top$ là ma trận $5\times5$ chiếu mọi thứ xuống mặt phẳng của hai cột kia. Chỉ khi $Q$ vuông thì hai tích mới cùng là đơn vị.
 
-Có cơ sở trực chuẩn thì chiếu rất dễ, vậy làm sao kiếm được nó? Khi các cột của $A$ độc lập, ta viết $A=QR$, với $Q$ có các cột trực chuẩn và $R$ là ma trận vuông, tam giác trên, khả nghịch. Least squares khi đó rút lại còn $Rx=Q^\top b$, giải bằng cách thế ngược từ dưới lên. Phần của $b$ nằm ngoài $\operatorname{Col}(Q)$ thì không cách nào giảm được.
+Có cơ sở trực chuẩn thì chiếu rất dễ, vậy làm sao kiếm được nó? Khi các cột của $A$ độc lập, ta viết $A=QR$, với $Q$ có các cột trực chuẩn và $R$ là ma trận vuông, tam giác trên, khả nghịch. Thay vào phương trình chuẩn, vế trái là $R^\top Q^\top QRx=R^\top Rx$, vế phải là $R^\top Q^\top b$. Bỏ $R^\top$ khả nghịch ở hai bên, least squares rút lại còn $Rx=Q^\top b$, giải bằng cách thế ngược từ dưới lên. Phần của $b$ nằm ngoài $\operatorname{Col}(Q)$ thì không cách nào giảm được.
 
 Gram–Schmidt là cách dễ hiểu nhất để dựng $Q$: lấy từng cột, trừ đi hình chiếu của nó lên các cột đã xử lý. Tiếc là dạng cổ điển dễ mất tính vuông góc khi máy làm tròn số, nên các thư viện thường dùng cách ổn định hơn như Householder.
 
@@ -94,7 +102,7 @@ $$t^2+(2-t)^2=2(t-1)^2+2$$
 
 nhỏ nhất tại $t=1$, vậy nghiệm được chọn là $(1,1)$.
 
-**Pseudoinverse** Moore–Penrose làm đúng việc này cho mọi ma trận. Từ SVD $A=U\Sigma V^\top$, ta đặt $A^+=V\Sigma^+U^\top$, trong đó giá trị kỳ dị dương thì lấy nghịch đảo, giá trị 0 thì giữ là 0. Nghiệm $x^+=A^+b$ có độ dài Euclid nhỏ nhất trong mọi nghiệm least squares. Các nghiệm khác là $x^+$ cộng thêm một vector trong hạt nhân.
+**Pseudoinverse** Moore–Penrose làm đúng việc này cho mọi ma trận. Từ SVD $A=U\Sigma V^\top$, cách tách ma trận theo từng hướng ở B1.4, ta đặt $A^+=V\Sigma^+U^\top$, trong đó giá trị kỳ dị dương thì lấy nghịch đảo, giá trị 0 thì giữ là 0. Nghiệm $x^+=A^+b$ có độ dài Euclid nhỏ nhất trong mọi nghiệm least squares. Các nghiệm khác là $x^+$ cộng thêm một vector trong hạt nhân.
 
 "Nhỏ nhất" ở đây nói về độ dài của bộ tham số. Nó không hứa rằng nghiệm ấy tổng quát hóa tốt nhất hay công bằng nhất.
 
@@ -102,15 +110,15 @@ Trên máy tính còn thêm một chuyện: giá trị kỳ dị đáng ra bằn
 
 ## LA2.6 | Ridge: chấp nhận sai một chút để hệ số nhỏ lại
 
-Ridge thêm vào loss một khoản phạt $\tfrac{\lambda}{2}\|x\|^2$ với $\lambda>0$. Phương trình trở thành
+Chọn nghiệm ngắn nhất là một cách để hệ số khỏi quá lớn. Ridge làm mạnh tay hơn: nó thêm vào loss một khoản phạt $\tfrac{\lambda}{2}\|x\|^2$ với $\lambda>0$. Phương trình trở thành
 
 $$(A^\top A+\lambda I)\,x=A^\top b$$
 
-và luôn có đúng một nghiệm. Quay lại $A=(1\ \ 1)$, $b=2$. Hai ẩn có vai trò như nhau nên $x_1=x_2=2/(2+\lambda)$. Với $\lambda=2$, ta được $x=(\tfrac12,\tfrac12)$ và dự đoán bằng 1.
+và luôn có đúng một nghiệm. Quay lại $A=(1\ \ 1)$, $b=2$. Mỗi hàng của hệ mới đọc là $(x_1+x_2)+\lambda x_i=2$. Hai ẩn có vai trò như nhau nên $x_1=x_2$, tức $(2+\lambda)x_1=2$ và $x_1=x_2=2/(2+\lambda)$. Với $\lambda=2$, ta được $x=(\tfrac12,\tfrac12)$ và dự đoán bằng 1.
 
 Dự đoán chỉ còn 1 trong khi đích là 2. Ridge đã cố ý chấp nhận sai số để đổi lấy hệ số nhỏ. Nó đang giải **một bài toán khác**, chứ không phải tìm nghiệm $(1,1)$ bằng đường vòng.
 
-Nhìn qua SVD sẽ thấy nó co chỗ nào. Trên hướng có giá trị kỳ dị $\sigma>0$, pseudoinverse nhân với $1/\sigma$, còn ridge nhân với $\sigma/(\sigma^2+\lambda)$. Hướng mạnh gần như không bị ảnh hưởng, còn hướng rất yếu thì không còn bị khuếch đại lên trời nữa.
+Nhìn qua SVD sẽ thấy nó co chỗ nào. Trên hướng có giá trị kỳ dị $\sigma>0$, pseudoinverse nhân với $1/\sigma$, còn ridge nhân với $\sigma/(\sigma^2+\lambda)$. Thử với $\lambda=1$. Hướng mạnh $\sigma=10$ được nhân với $10/101\approx0{,}099$, gần như vẫn là $0{,}1$. Hướng yếu $\sigma=0{,}01$ đáng lẽ bị nhân với $100$ thì nay chỉ còn khoảng $0{,}01$.
 
 Khi mượn giá trị $\lambda$ từ nơi khác, hãy xem loss của họ lấy tổng hay trung bình trên các mẫu, và các đặc trưng dùng đơn vị gì. Đổi tổng thành trung bình mà giữ nguyên $\lambda$ là bạn đã phạt nặng hơn nhiều. Nếu hệ số tự do (bias) được miễn phạt thì cũng nên ghi rõ.
 
@@ -132,7 +140,7 @@ Loại thứ hai **chỉ đổi cách tính**: QR, SVD hay giải phương trìn
 
 Đây là ví dụ đã hứa ở mục LA2.2. Ta có hai mẫu với đặc trưng $(1;\,1)$ và $(1;\,1{,}01)$, nhãn là $2$ và $2{,}01$. Nghiệm khớp chính xác là $w=(1,1)$.
 
-Bây giờ đổi nhãn thứ hai một chút, từ $2{,}01$ thành $2{,}02$. Trừ hai phương trình cho nhau: $0{,}01\,w_2=0{,}02$, nên $w_2=2$ và $w_1=0$. Nhãn chỉ nhích khoảng 0,5% mà hệ số đầu biến mất, hệ số sau tăng gấp đôi.
+Bây giờ đổi nhãn thứ hai một chút, từ $2{,}01$ thành $2{,}02$. Trừ hai phương trình cho nhau: $0{,}01\,w_2=0{,}02$, nên $w_2=2$ và $w_1=0$. Chia cho $0{,}01$ là nhân với $100$, nên một xê dịch nhỏ ở nhãn thành một xê dịch lớn ở hệ số. Nhãn chỉ nhích khoảng 0,5% mà hệ số đầu biến mất, hệ số sau tăng gấp đôi.
 
 Lạ là dự đoán thì gần như đứng yên: tại $(1;\,1)$, cả hai bộ hệ số đều cho 2. Hai cột gần song song, nên tổng đóng góp của chúng khá rõ, còn chia công cho cột nào bao nhiêu thì dữ liệu không nói được. **Dự đoán ổn định không có nghĩa là hệ số ổn định.**
 

@@ -1,0 +1,2 @@
+rs-cot | rs1pad,rs1chain | Mỗi cột là một lần chạy qua mạng. Nhìn token nháp chuyển kết quả của cột trước sang cột sau, rồi thử mạng 10 lớp để thấy khi nào không cần nháp.
+rs-faithfulness | rs2edit,rs2hint | Ba kiểu mô hình viết ra cùng một lời giải. Để ý ô đáp án sau mỗi lần ta chạm vào lời giải hoặc vào đề.

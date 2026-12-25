@@ -1,0 +1,23 @@
+{
+ "lessons": {
+  "in-probes": {
+   "from": ["g1-block", "n-ml"],
+   "to": "in-sae",
+   "role": "Đọc một khái niệm từ activation mà không tự lừa mình",
+   "start": "F7 vẽ mô hình thành một cuốn sổ chuyền tay, lớp nào cũng đọc rồi ghi thêm vài dòng. Lúc ấy ta quan tâm tới cách nó chạy. Giờ ta mở cuốn sổ ra ở giữa chừng và thử đọc. Dụng cụ thì N1 đã cho sẵn: một bài hồi quy logistic. Cái khó nằm ở chỗ biết khi nào nên tin điều mình đọc được.",
+   "recall": {"q": "Trong một khối pre-norm ở F7, mỗi lớp làm gì với vector của một token?", "a": "Đọc nó qua phép chuẩn hóa, tính ra một phần mới, rồi cộng phần ấy vào vector cũ. Vì chỉ cộng chứ không thay, ta có thể dừng ở lớp nào cũng được và đọc vector đang có."},
+   "end": "Bạn đã biết dựng probe, chấm nó bằng bài đối chứng, và dừng lại trước câu \"mô hình dùng nó\". Nhưng probe chỉ tìm được thứ bạn đã nghĩ ra và gán nhãn. Còn những khái niệm bạn không ngờ tới thì sao? IN2 tách activation thành từng mảnh mà không cần nhãn nào."
+  },
+  "in-sae": {
+   "from": ["in-probes", "la-spectrum"],
+   "to": "in-interventions",
+   "role": "Tìm các feature khi chưa biết phải tìm gì",
+   "start": "Ở IN1, khái niệm \"câu đúng\" nằm dọc theo một hướng chứ không nằm ở neuron nào. Vậy trong một activation có bao nhiêu hướng như thế? LA3 có sẵn một máy tìm hướng là PCA, nhưng nó không bao giờ đưa ra nhiều hướng hơn số chiều. Mô hình thì có vẻ không chịu bó mình trong giới hạn ấy.",
+   "recall": {"q": "Trong LA3, PCA chọn hướng theo tiêu chí nào, và các hướng phải thỏa điều gì với nhau?", "a": "Chọn hướng dữ liệu trải rộng nhất, và các hướng phải vuông góc. Lát nữa bạn sẽ gặp một đám điểm có ba hướng thật mà PCA không thấy hướng nào nổi bật."},
+   "end": "Giờ bạn tách được một activation thành vài feature, và biết danh sách ấy đổi theo cỡ từ điển. Một feature tên \"lịch sự\" vẫn có thể chỉ là cái nhãn đẹp. IN3 kiểm tra bằng tay: chép, xóa hoặc đẩy một con số bên trong, rồi xem câu trả lời có đổi theo không."
+  }
+ },
+ "chapters": {
+  "in-probes": "Đầu ra chỉ cho biết mô hình nói gì. Bốn bài này mở nó ra để hỏi vì sao. IN1 đọc một khái niệm bạn đã biết tên, IN2 tìm những khái niệm bạn chưa biết tên, IN3 sửa thẳng vào bên trong để xem thứ đọc được có thật sự được dùng. IN4 đem cả ba cách nhìn đặt lên hai checkpoint và hỏi: huấn luyện xong, cái gì đã đổi?"
+ }
+}

@@ -18,22 +18,22 @@ Nếu ta thưởng cho mô hình hoàn toàn ngẫu nhiên, hoặc tệ hơn, th
 - Hiểu kết quả Spurious Rewards, và vì sao nó chỉ thấy rõ ở một họ mô hình.
 - Biết khi nào các tín hiệu không cần đáp án, như bỏ phiếu đa số, đáng tin.
 - Dùng một danh sách kiểm tra để xác thực một cải tiến RLVR.
-.pre C1 (giới hạn RLVR), F1 (thống kê), VR6 (đánh giá).
-.next D5 (quy trình nghiên cứu), M2.5 (so sánh nhiều lần), B6 (reward hacking).
+.pre C1 về giới hạn của RLVR, VR6 về cách đánh giá, U4 về việc khen làm đậm thêm token vốn đã mạnh. M2.5 về chuyện thử nhiều lần thì thế nào cũng có lần thắng nhờ may.
+.next U6 vì so công thức huấn luyện ở nhiều mức chi phí cũng cần đối chứng. SI2 về bộ lọc nhầm ngẫu nhiên và nhầm có hệ thống, D5 về cả quy trình nghiên cứu.
 [[/]]
 
-Chương C1 để lại một câu hỏi: RLVR có thật sự mở rộng năng lực suy luận, hay chỉ giúp mô hình lấy mẫu trúng những lời giải nó vốn đã biết? Bài **"Spurious Rewards: Rethinking Training Signals in RLVR"** (Shao và cộng sự, 2025) thử trả lời bằng một thí nghiệm táo bạo. Họ giữ nguyên quy trình huấn luyện, chỉ thay phần thưởng đúng bằng những phần thưởng **vô nghĩa**, rồi xem điểm có còn tăng không.
+Chương C1 để lại một câu hỏi: RLVR có thật sự mở rộng năng lực suy luận, hay chỉ giúp mô hình lấy mẫu trúng những lời giải nó vốn đã biết? Bài **"Spurious Rewards: Rethinking Training Signals in RLVR"** (Shao và cộng sự, 2025) thử trả lời bằng một thí nghiệm táo bạo. Họ giữ nguyên quy trình huấn luyện, chỉ thay phần thưởng đúng bằng những phần thưởng vô nghĩa, rồi xem điểm có còn tăng không.
 
 :::analogy Lời khen ngẫu nhiên
 Một học sinh vốn hay giải toán bằng cách lập bảng tính, và cách đó khá hiệu quả. Cô giáo khen ngẫu nhiên, chẳng cần biết bài đúng hay sai. Mỗi lần được khen, em lại tự tin dùng cách quen thuộc nhiều hơn, và điểm tăng lên. Lời khen không dạy em điều gì mới. Nó chỉ làm một thói quen tốt sẵn có xuất hiện thường xuyên hơn.
 :::
 
-## U5.1 | Kết quả gây sốc
+## U5.1 | Thưởng ngẫu nhiên mà điểm vẫn tăng
 
 [[4 viz]]
 [[/]]
 
-Mô hình là Qwen2.5-Math-7B, bài kiểm tra là MATH-500. Khi thưởng theo đáp án đúng, điểm tăng $29{,}1$. Đó là mốc để so. Thưởng **ngẫu nhiên**, điểm vẫn tăng $21{,}4$. Thưởng cho **nhãn sai**, điểm tăng $24{,}1$. **Chỉ kiểm tra định dạng**, điểm tăng $13{,}8$. Lấy $21{,}4$ chia cho $29{,}1$, ta thấy phần thưởng ngẫu nhiên đạt được gần ba phần tư mức cải thiện, dù nó không hề mang thông tin đúng hay sai.
+Mô hình là Qwen2.5-Math-7B, bài kiểm tra là MATH-500. Khi thưởng theo đáp án đúng, điểm tăng $29{,}1$. Đó là mốc để so. Thưởng **ngẫu nhiên**, điểm vẫn tăng $21{,}4$. Thưởng cho nhãn sai, điểm tăng $24{,}1$. Chỉ kiểm tra định dạng, điểm tăng $13{,}8$. Lấy $21{,}4$ chia cho $29{,}1$, ta thấy phần thưởng ngẫu nhiên đạt được gần ba phần tư mức cải thiện, dù nó không hề mang thông tin đúng hay sai.
 
 [[6 anim]]
 % scene=goodhart id=anim-u-spurious-1
@@ -47,10 +47,16 @@ Mô hình là Qwen2.5-Math-7B, bài kiểm tra là MATH-500. Khi thưởng theo 
 
 ## U5.2 | Vì sao chỉ một họ mô hình được lợi?
 
-Đem các phần thưởng "giả" ấy sang Llama3 hay OLMo2, chúng thường **không giúp được gì**. Vậy bí mật nằm ở Qwen2.5-Math chứ không ở phần thưởng. Tác giả tìm ra một thói quen đặc biệt của mô hình này từ pretraining: **suy luận bằng code**, tức là viết code Python ngay trong lời giải dù không có ai chạy đoạn code đó. Sau RLVR, tỉ lệ lời giải kiểu này tăng từ $65\%$ lên hơn $90\%$, kể cả khi phần thưởng là ngẫu nhiên. Mà với Qwen2.5-Math, lời giải viết kiểu code lại hay đúng hơn. Thói quen được khuếch đại, thế là điểm tăng theo. Giả thuyết của nhóm là khi phần thưởng không cho thông tin gì, RLVR vẫn có thể "đánh thức" những cách suy luận tốt đã học từ trước.
+Đem các phần thưởng "giả" ấy sang Llama3 hay OLMo2, chúng thường **không giúp được gì**. Vậy phải tìm lời giải thích ở Qwen2.5-Math. Tác giả thấy mô hình này mang từ pretraining một thói quen đặc biệt: **suy luận bằng code**, tức là viết code Python ngay trong lời giải dù không có ai chạy đoạn code đó. Sau RLVR, tỉ lệ lời giải kiểu này tăng từ $65\%$ lên hơn $90\%$, kể cả khi phần thưởng là ngẫu nhiên. Mà với Qwen2.5-Math, lời giải viết kiểu code lại hay đúng hơn. Thói quen được khuếch đại, thế là điểm tăng theo.
+
+Giả thuyết của nhóm là khi phần thưởng không cho thông tin gì, RLVR vẫn có thể "đánh thức" những cách suy luận tốt đã học từ trước. Còn một chỗ chưa ổn: phần thưởng không cho thông tin thì cái gì khuếch đại thói quen?
 
 :::key Phần thưởng ngẫu nhiên lấy đâu ra tín hiệu?
-Phần thưởng hoàn toàn ngẫu nhiên thì tính trung bình, gradient đáng lẽ phải bằng 0: lúc khen, lúc chê, bù trừ cho nhau. Tác giả ngờ rằng **phép cắt trong GRPO** làm hỏng sự bù trừ ấy, và nghiêng về phía củng cố những hành vi mô hình vốn đã hay làm. Mô hình có sẵn thói quen tốt thì "thưởng ngẫu nhiên" hóa ra khuếch đại thói quen tốt. Đây vẫn là giả thuyết đang được nghiên cứu tiếp.
+Phần thưởng hoàn toàn ngẫu nhiên thì tính trung bình, gradient đáng lẽ phải bằng 0: lúc khen, lúc chê, bù trừ cho nhau. Tác giả ngờ rằng phép cắt trong GRPO làm hỏng sự bù trừ ấy, và nghiêng về phía củng cố những hành vi mô hình vốn đã hay làm. Mô hình có sẵn thói quen tốt thì "thưởng ngẫu nhiên" hóa ra khuếch đại thói quen tốt. Đây vẫn là giả thuyết đang được nghiên cứu tiếp.
+:::
+
+:::slow Phép cắt thì liên quan gì tới chuyện bù trừ?
+Hình dung một token được tung xu để thưởng, 100 lần. Khoảng 50 lần nó bị kéo lên, 50 lần bị kéo xuống, lực như nhau, nên cộng lại gần bằng 0. Nhưng [R4.5](lesson:rl-ppo) đã cho thấy phép cắt chỉ chặn một chiều: token đã vượt trần thì lần khen bị bỏ, còn lần chê vẫn có lực. Hai phe không còn đủ quân như nhau, và phần dư đẩy mô hình đi đâu đó. Đi về đâu thì tùy từng token đang ở phía nào của khoảng cắt.
 :::
 
 ## U5.3 | Học khi không có đáp án đúng
@@ -59,9 +65,9 @@ Nếu tín hiệu yếu cũng có ích cho một mô hình đủ giỏi, ta th�
 
 - **Bỏ phiếu đa số (TTRL):** sinh nhiều câu trả lời, lấy đáp án xuất hiện nhiều nhất làm "nhãn giả", rồi thưởng cho các câu trùng với nó. Không cần nhãn, nên dùng được ngay cả lúc kiểm tra.
 - **RL với một ví dụ duy nhất (1-shot RLVR):** huấn luyện trên đúng một bài toán mà vẫn làm tốt lên ở nhiều bài khác.
-- **Tối thiểu hóa entropy (như EMPO):** thưởng cho những câu trả lời mà mô hình tự nhất quán.
+- **Tối thiểu hóa entropy (như EMPO):** thưởng cho những câu trả lời mà mô hình tự nhất quán. Cách này cố ý làm điều mà cả bài U4 tìm cách kìm lại.
 
-Các cách này có chung một điều kiện: mô hình phải **khá giỏi sẵn**. Hãy tự kiểm tra điều đó với bỏ phiếu đa số trong bài tập dưới đây.
+Các cách này có chung một điều kiện: mô hình phải khá giỏi sẵn. Tin vào số đông của chính mình chỉ có lợi khi số đông ấy đúng, như [SD6](lesson:sd-decisions) đã lập luận bằng luật số lớn: đáp án phổ biến nhất mà sai thì thêm phiếu chỉ làm nó sai chắc hơn. Hãy tự kiểm tra trong bài tập dưới đây.
 
 [[14 code]]
 .title Nhãn từ bỏ phiếu đa số đáng tin đến đâu?
@@ -102,7 +108,11 @@ Gom lại những gì vừa thấy, đây là sáu việc nên làm khi bạn, h
 
 ## U5.5 | Mô hình đang tối ưu phần thưởng hay đang học làm toán?
 
-Hai chuyện này có thể đi cùng nhau rồi tách ra lúc nào không hay. Cứ hình dung phần thưởng luôn bằng 1 cho câu nào đúng định dạng. Độ chính xác thật có thể vẫn tăng, vì mô hình khám phá khác đi hoặc vì bộ đọc đáp án giờ đọc được nhiều câu hơn. Kết luận "vậy thì nhãn đúng vô ích" là đi quá xa. Để hỏi cho đúng, hãy chấm bằng đáp án thật sau huấn luyện, đừng dùng lại phần thưởng đã huấn luyện. Rồi giữ nguyên tập prompt, ngân sách token, checkpoint xuất phát và bộ chấm, chỉ đổi phần thưởng giữa các nhánh: đúng, đảo ngược, ngẫu nhiên, chỉ định dạng. Ở mỗi nhánh, ghi thêm độ dài, entropy, tỉ lệ câu mà bộ đọc đáp án chấp nhận, và dấu hiệu nhiễm dữ liệu. Nếu hiệu ứng chỉ có ở một họ mô hình nền, lời giải thích của bạn phải nhắc tới năng lực sẵn có và dữ liệu pretraining của họ đó. Phép thử nghiêm khắc nhất là đổi sang những bài có quy tắc hoặc số liệu hoàn toàn mới, nơi không thể đoán mò bằng định dạng, rồi xem lợi ích có còn không.
+Hai chuyện này có thể đi cùng nhau rồi tách ra lúc nào không hay. Cứ hình dung phần thưởng luôn bằng 1 cho câu nào đúng định dạng. Độ chính xác thật có thể vẫn tăng, vì mô hình khám phá khác đi hoặc vì bộ đọc đáp án giờ đọc được nhiều câu hơn. Kết luận "vậy thì nhãn đúng vô ích" là đi quá xa.
+
+Để hỏi cho đúng, hãy chấm bằng đáp án thật sau huấn luyện, đừng dùng lại phần thưởng đã huấn luyện. Rồi giữ nguyên tập prompt, ngân sách token, checkpoint xuất phát và bộ chấm, chỉ đổi phần thưởng giữa các nhánh: đúng, đảo ngược, ngẫu nhiên, chỉ định dạng. Ở mỗi nhánh, ghi thêm độ dài, entropy, tỉ lệ câu mà bộ đọc đáp án chấp nhận, và dấu hiệu nhiễm dữ liệu.
+
+Nếu hiệu ứng chỉ có ở một họ mô hình nền, lời giải thích của bạn phải nhắc tới năng lực sẵn có và dữ liệu pretraining của họ đó. Phép thử nghiêm khắc nhất là đổi sang những bài có quy tắc hoặc số liệu hoàn toàn mới, nơi không thể đoán mò bằng định dạng, rồi xem lợi ích có còn không.
 
 ## U5.6 | Học cùng video của Nathan Lambert
 
@@ -115,9 +125,15 @@ Hãy chọn video ứng với phần bạn đang học. Thử tự trả lời c
 
 ## U5.7 | Cùng tỉ lệ khen, khác hẳn thông tin
 
-Quay lại bài toán nhỏ nhất có thể: hành động A đúng, B sai, phần thưởng là 0 hoặc 1. Bây giờ xáo trộn các phần thưởng một cách độc lập, sao cho tỉ lệ được thưởng vẫn y nguyên. Nhìn vào thống kê phần thưởng, hai bản giống hệt nhau. Nhưng ở bản xáo trộn, được thưởng hay không chẳng còn liên quan gì tới việc chọn A hay B, nên hiệp phương sai giữa phần thưởng và hướng cập nhật bằng 0 khi lấy trung bình. Mô hình không có gì để học. Vậy nếu một lần chạy thật với phần thưởng nhiễu vẫn tiến bộ, hãy đi tìm chỗ thông tin rò vào: còn mối tương quan nào sót lại không, cách lấy mẫu, chuẩn hóa, phép cắt, hay phân phối dữ liệu huấn luyện? Chỉ nhìn tỉ lệ câu được thưởng thì không trả lời được.
+Ở U5.2 ta nói phần thưởng ngẫu nhiên thì khen chê bù nhau. Bài toán nhỏ nhất có thể cho thấy vì sao: hành động A đúng, B sai, phần thưởng là 0 hoặc 1. Bây giờ xáo trộn các phần thưởng một cách độc lập, sao cho tỉ lệ được thưởng vẫn y nguyên. Nhìn vào thống kê phần thưởng, hai bản giống hệt nhau. Nhưng ở bản xáo trộn, được thưởng hay không chẳng còn liên quan gì tới việc chọn A hay B, nên hiệp phương sai giữa phần thưởng và hướng cập nhật bằng 0 khi lấy trung bình. Mô hình không có gì để học. Đây vẫn là lý do baseline ở [R3](lesson:rl-pg) trừ đi mà không làm lệch gradient: một con số không phụ thuộc hành động thì trung bình không đẩy về đâu cả.
 
-Khi bộ chấm của bạn có nhiễu, một bộ đối chứng tốt gồm ba nhánh cùng prompt, cùng ngân sách, cùng trọng số ban đầu: phần thưởng từ đáp án chuẩn, phần thưởng từ bộ chấm đang dùng, và nhãn xáo trộn theo quy trình đã ghi trước. Báo cáo khoảng tin cậy theo seed huấn luyện, và chấm lại bằng một bộ chấm độc lập. Cũng nên nhớ rằng nhiễu xáo trộn là loại nhiễu hiền. Nhiễu nguy hiểm hơn là khi bộ chấm luôn chấm nhầm cùng một kiểu câu sai, vì khi đó mô hình sẽ học đúng cách sinh ra kiểu câu ấy.
+Vậy nếu một lần chạy thật với phần thưởng nhiễu vẫn tiến bộ, hãy đi tìm chỗ thông tin rò vào: còn mối tương quan nào sót lại không, cách lấy mẫu, chuẩn hóa, phép cắt, hay phân phối dữ liệu huấn luyện? Chỉ nhìn tỉ lệ câu được thưởng thì không trả lời được.
+
+Khi bộ chấm của bạn có nhiễu, một bộ đối chứng tốt gồm ba nhánh cùng prompt, cùng ngân sách, cùng trọng số ban đầu: phần thưởng từ đáp án chuẩn, phần thưởng từ bộ chấm đang dùng, và nhãn xáo trộn theo quy trình đã ghi trước. Báo cáo khoảng tin cậy theo seed huấn luyện, và chấm lại bằng một bộ chấm độc lập.
+
+:::far Hai kiểu chấm nhầm, hai kết cục
+Nhiễu xáo trộn là loại nhiễu hiền. Đáng sợ hơn là khi bộ chấm luôn nhầm cùng một kiểu câu sai, vì mô hình sẽ học đúng cách sinh ra kiểu câu ấy. [SI2](lesson:rsi-self-training) tính tận nơi hai trường hợp này qua nhiều vòng tự huấn luyện: bộ lọc nhầm ngẫu nhiên vẫn đưa tỉ lệ đúng lên cao, còn một lỗ hổng nhỏ mà cố định thì lớn dần cho tới khi lấn át lời giải đúng. Vì vậy, đo tỉ lệ nhầm xong hãy xem nó nhầm vào đâu.
+:::
 
 [[29 quiz]]
 .qs

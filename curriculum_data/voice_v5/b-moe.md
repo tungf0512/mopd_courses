@@ -18,11 +18,11 @@ DeepSeek-V3 có khoảng 671 tỉ tham số, nhưng mỗi token chỉ dùng ch�
 - Phân biệt tổng số tham số với số tham số thật sự làm việc cho mỗi token.
 - Đọc được công thức router top-k và loss cân bằng tải.
 - Biết MoE gây ra những rắc rối nào cho RL, và bài nào trong khóa xử lý từng rắc rối.
-.pre F7 về khối Transformer, F2 về softmax.
-.next N3 thực hành MoE trên GPU, U2 về GSPO, U3 về R3, chương 5 về IcePop, S4 về việc đặt expert lên nhiều GPU.
+.pre F7 về khối Transformer và cách đếm tham số của nó, F6 về softmax.
+.next MX1 tới MX5 mở từng phần của lớp này ra, N3 thực hành MoE trên GPU, S4 đặt expert lên nhiều GPU. Phía RL có U2 về GSPO, U3 về R3, chương 5 về IcePop.
 [[/]]
 
-Trong một khối Transformer thông thường, sau attention là một mạng feed-forward (MLP), và mọi token đều đi qua cùng một mạng ấy. Muốn mô hình có sức chứa lớn hơn, ta làm mạng này to ra, và mọi token đều phải trả thêm phép tính. MoE tìm một lối khác. Nó thay một mạng lớn bằng nhiều mạng nhỏ hơn gọi là *expert*, rồi cho mỗi token đi qua chỉ vài mạng trong số đó. Attention, embedding và các phần khác vẫn dùng chung như cũ.
+Trong một khối Transformer thông thường, sau attention là một mạng feed-forward (MLP), và mọi token đều đi qua cùng một mạng ấy. Theo phép đếm ở F7, phần này giữ khoảng hai phần ba tham số của khối. Muốn mô hình có sức chứa lớn hơn, ta làm mạng này to ra, và mọi token đều phải trả thêm phép tính. MoE tìm một lối khác. Nó thay một mạng lớn bằng nhiều mạng nhỏ hơn gọi là *expert*, rồi cho mỗi token đi qua chỉ vài mạng trong số đó. Attention, embedding và các phần khác vẫn dùng chung như cũ.
 
 :::analogy Quầy tiếp đón ở bệnh viện
 Bệnh viện có 64 bác sĩ chuyên khoa. Bệnh nhân không gặp cả 64 người. Quầy tiếp đón (*router*) xem qua triệu chứng rồi chuyển họ tới 2 bác sĩ hợp nhất. Bệnh viện có kiến thức của 64 người, còn mỗi ca chỉ tốn công của 2 người. Nhưng lương thì vẫn phải trả đủ 64 người: mọi expert đều phải nằm sẵn trong bộ nhớ.
@@ -36,7 +36,7 @@ Khi ai đó nói một mô hình MoE "to cỡ nào", hãy hỏi lại là to the
 - **DeepSeek-V3:** khoảng 671 tỉ tham số tất cả, mỗi token kích hoạt khoảng 37 tỉ.
 - **Qwen3-30B-A3B:** tên đã nói hết. Tổng cộng 30 tỉ, kích hoạt khoảng 3 tỉ (A3B là "active 3B").
 
-Nếu giữ nguyên số expert được chọn và kích thước mỗi expert, bạn có thêm bao nhiêu expert vào kho thì số phép nhân trong phần MLP của mỗi token cũng không đổi. Bộ nhớ và việc chuyển dữ liệu thì có tăng. Cũng đừng đọc tổng số tham số như lượng kiến thức mô hình nắm được, vì con số ấy chỉ cho biết sức chứa.
+Nếu giữ nguyên số expert được chọn và kích thước mỗi expert, bạn có thêm bao nhiêu expert vào kho thì số phép nhân trong phần MLP của mỗi token cũng không đổi. Bộ nhớ và việc chuyển dữ liệu thì có tăng, và [MX4](lesson:moe-cost) sẽ tính riêng từng khoản. Cũng đừng đọc tổng số tham số như lượng kiến thức mô hình nắm được, vì con số ấy chỉ cho biết sức chứa.
 
 Vậy ai quyết định token nào gặp expert nào? Một lớp tuyến tính rất nhỏ:
 
@@ -65,13 +65,19 @@ Vậy ai quyết định token nào gặp expert nào? Một lớp tuyến tính
 
 ## B5.2 | Khi một expert ôm hết việc
 
-Thử để router tự do học và quan sát. Vài expert may mắn được chọn nhiều hơn lúc đầu. Được chọn nhiều nên học được nhiều, học nhiều nên giỏi hơn, giỏi hơn nên lại được chọn. Chẳng mấy chốc phần còn lại của bệnh viện ngồi không, còn hàng người dài trước cửa phòng vài bác sĩ. Bạn trả bộ nhớ cho tất cả mà chỉ dùng vài expert.
+Router ở trên chỉ biết chọn người điểm cao nhất, không ai nhắc nó phải chia việc. Để nó tự do học thì chuyện gì xảy ra? Vài expert may mắn được chọn nhiều hơn lúc đầu. Được chọn nhiều nên học được nhiều, học nhiều nên giỏi hơn, giỏi hơn nên lại được chọn. Chẳng mấy chốc phần còn lại của bệnh viện ngồi không, còn hàng người dài trước cửa phòng vài bác sĩ. Bạn trả bộ nhớ cho tất cả mà chỉ dùng vài expert.
 
 Switch Transformer chống lại vòng xoáy này bằng cách thêm vào loss một khoản phạt. Với top-1 và $E$ expert, gọi $f_i$ là tỉ lệ token thật sự được gửi tới expert $i$, còn $P_i$ là xác suất trung bình mà router dành cho expert ấy. Khoản phạt là
 
 $$\alpha E\sum_i f_iP_i$$
 
-với $\alpha$ là hệ số nhỏ. Nó lớn khi expert vừa được router ưu ái vừa nhận nhiều token. Gradient đi qua $P_i$, vì $f_i$ là kết quả đếm nên không lấy đạo hàm được. Khi tải và xác suất đều chia đều, $f_i=P_i=1/E$, tổng $E\sum_i f_iP_i$ bằng 1. Số 1 vì thế là mốc của trạng thái cân bằng. Nó chưa phải mức thấp nhất: có những batch lệch tải mà tổng lại nhỏ hơn 1. Muốn biết tải ra sao, bạn vẫn nên vẽ biểu đồ số token của từng expert.
+với $\alpha$ là hệ số nhỏ. Nó lớn khi expert vừa được router ưu ái vừa nhận nhiều token. Gradient đi qua $P_i$, vì $f_i$ là kết quả đếm nên không lấy đạo hàm được.
+
+:::slow Khoản phạt này đẩy router về hướng nào?
+Lấy hai expert và 10 token. Chín token vào expert 1, một token vào expert 2, nên $f=(0{,}9;\,0{,}1)$. Router dành trung bình $P=(0{,}8;\,0{,}2)$. Khoản phạt, chưa nhân $\alpha$, là $2\times(0{,}9\times0{,}8+0{,}1\times0{,}2)=1{,}48$. Coi $f$ đứng yên, đạo hàm theo $P_1$ là $2\times0{,}9=1{,}8$, theo $P_2$ chỉ là $0{,}2$. Muốn giảm phạt, router có lợi nhất khi bớt xác suất của expert 1 rồi chuyển cho expert 2. Ai đang đông khách thì bị hạ điểm mạnh hơn.
+:::
+
+Khi tải và xác suất đều chia đều, $f_i=P_i=1/E$, tổng $E\sum_i f_iP_i$ bằng 1. Số 1 vì thế là mốc của trạng thái cân bằng. Nó chưa phải mức thấp nhất: có những batch lệch tải mà tổng lại nhỏ hơn 1. Muốn biết tải ra sao, bạn vẫn nên vẽ biểu đồ số token của từng expert. [MX3](lesson:moe-load-balance) đào sâu điểm mù này.
 
 DeepSeek-V3 đi đường khác. Mỗi expert có một độ lệch cộng vào điểm số, được chỉnh lên khi expert ít việc và chỉnh xuống khi quá tải. Họ vẫn giữ thêm một loss phụ nhỏ tính theo từng chuỗi, để tránh việc một chuỗi dồn hết token vào vài expert.
 
@@ -91,7 +97,7 @@ DeepSeek-V3 đi đường khác. Mỗi expert có một độ lệch cộng vào
 
 ## B5.3 | MoE làm khó RL ở những chỗ nào?
 
-Trong RL, ta sinh câu trả lời bằng một hệ thống, rồi tính lại xác suất của chính câu ấy ở hệ thống huấn luyện. Nhiều thuật toán dựa vào tỉ lệ giữa hai xác suất đó. Nếu trong mạng có những công tắc bật tắt theo chênh lệch rất nhỏ, tỉ lệ ấy sẽ chao đảo. Bốn thẻ dưới đây ghép từng rắc rối với bài xử lý nó.
+Cân bằng được tải rồi vẫn còn một rắc rối, và nó đến từ chính bước chọn top-k. Trong RL, ta sinh câu trả lời bằng một hệ thống, rồi tính lại xác suất của chính câu ấy ở hệ thống huấn luyện. Nhiều thuật toán, trong đó có PPO, dựa vào tỉ lệ giữa hai xác suất đó. Nếu trong mạng có những công tắc bật tắt theo chênh lệch rất nhỏ, tỉ lệ ấy sẽ chao đảo. Bốn thẻ dưới đây ghép từng rắc rối với bài xử lý nó.
 
 [[16 cards2]]
 .cards
@@ -129,9 +135,13 @@ Khi cần dò nguyên nhân, hãy cố định chuỗi token và phiên bản tr
 
 ## B5.6 | Một phần nghìn đủ để đổi expert
 
-Router cho hai expert điểm $0$ và $-0{,}001$. Chọn top-1 thì expert đầu thắng. Bây giờ thêm một nhiễu cực nhỏ: trừ $0{,}001$ ở expert đầu, cộng $0{,}001$ ở expert sau. Điểm mới là $-0{,}001$ và $0$, và expert sau thắng. Hai expert là hai mạng khác nhau, nên đầu ra của lớp có thể nhảy một đoạn dài dù điểm số chỉ nhích một phần nghìn. Biết sai số của router nhỏ vì thế chưa đủ để nói sai số ở logit cuối cũng nhỏ.
+Mục B5.1 bảo bạn nhớ rằng top-k rất cứng. Hãy xem nó cứng tới mức nào bằng số. Router cho hai expert điểm $0$ và $-0{,}001$. Chọn top-1 thì expert đầu thắng. Bây giờ thêm một nhiễu cực nhỏ: trừ $0{,}001$ ở expert đầu, cộng $0{,}001$ ở expert sau. Điểm mới là $-0{,}001$ và $0$, và expert sau thắng. Hai expert là hai mạng khác nhau, nên đầu ra của lớp có thể nhảy một đoạn dài dù điểm số chỉ nhích một phần nghìn. Biết sai số của router nhỏ vì thế chưa đủ để nói sai số ở logit cuối cũng nhỏ.
 
 R3 xử lý đúng chỗ này. Lúc sinh, nó ghi lại tập expert đã chọn. Lúc huấn luyện, nó dùng lại tập ấy, nhưng tính lại softmax của router từ logit hiện tại trên tập đó. Nhờ vậy gradient vẫn đi qua router được, còn việc chọn lệch thì giảm. R3 không chép lại mọi con số trung gian, nên hai hệ thống vẫn có thể khác nhau chút ít vì làm tròn. [TM3](lesson:tm-system-audit) có ví dụ và các phép kiểm tra đi kèm.
+
+:::far Bạn đã gặp chuyện này ở temperature 0
+Trong [F8](lesson:g1-sampling), hai lần chạy greedy ra hai câu khác nhau, vì hai token đứng đầu sát điểm nhau và phép tính trên GPU lệch một chút. Cơ chế ở đây giống hệt: lấy lớn nhất là một bậc thang, đứng sát mép thì một cú chạm nhẹ là rơi sang bên kia. Khác ở chỗ đặt bậc thang. Greedy có một bậc ở cuối mạng, mỗi token bước qua một lần. MoE có một bậc ở *mỗi lớp*, nên số lần có thể trượt nhân lên theo số lớp.
+:::
 
 [[30 quiz]]
 .qs

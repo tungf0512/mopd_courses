@@ -18,8 +18,8 @@ So mô hình trước và sau RL ở fp32: gần như mọi trọng số đã đ
 - Tính số bước để một trọng số vượt qua một vạch bf16.
 - Phân biệt đi nhiều với đi xa, bằng tỉ số giữa độ dịch cuối cùng và tổng quãng đường.
 - Dựng một đối chứng công bằng khi đo độ trùng giữa hai lần chạy.
-.pre S3 về định dạng số, OP3 về Adam.
-.next DS3 về đồng bộ trọng số.
+.pre S3 về vạch chia của từng định dạng số, OP2 về độ dài một bước của Adam.
+.next DS3 về việc gửi trọng số mới sang máy sinh, U7 về việc RL quên ít hơn SFT.
 [[/]]
 
 ## FN5.1 | "Chỉ vài phần trăm trọng số". Thật không?
@@ -33,32 +33,54 @@ Bạn lưu mô hình trước và sau RL, đếm số trọng số khác nhau, v
 
 ## FN5.2 | Vạch chia của bf16
 
-bf16 là định dạng số 16 bit mà mô hình thường dùng khi chạy. Nó dành 8 bit cho phần định trị, tính cả bit ngầm, nên các số nó biểu diễn được không dày đặc mà cách nhau từng nấc. Nấc rộng hay hẹp tùy vào độ lớn của số. Quanh $0{,}02$, một cỡ trọng số rất hay gặp, ta có:
+bf16 là định dạng số 16 bit mà mô hình thường dùng khi chạy. Nó dành 8 bit cho phần định trị, tính cả bit ngầm. Còn 7 bit thật sự được ghi, chia mỗi đoạn giữa hai lũy thừa liền nhau của 2 thành $2^7=128$ nấc đều nhau, như các vạch thước ở S3. Số càng lớn thì đoạn càng dài, nấc càng rộng.
+
+Số $0{,}02$, một cỡ trọng số rất hay gặp, nằm giữa $2^{-6}$ và $2^{-5}$. Đoạn ấy dài $2^{-6}$, chia cho 128 thì ra bề rộng một nấc. Máy làm tròn về vạch gần nhất, nên một trọng số đang đứng trên vạch chỉ cần đi quá nửa nấc là được ghi thành số khác:
 
 [[6 formula]]
 % công thức (giữ nguyên): \Delta(0{,}02)=2^{-6}\cdot 2^{-7}=2^{-13}\approx 1{,}22\times10^{-4},\qquad \text{số bước để đổi}\approx\frac{\Delta/2}{\text{lr}}\approx 61\ \text{ với lr}=10^{-6}
 .cap Vế trái là khoảng cách giữa hai số bf16 kề nhau. Vế phải đếm xem đi nửa khoảng ấy mất mấy bước.
 [[/]]
 
-Vì sao chia cho learning rate? Vì Adam dịch mỗi trọng số một lượng cỡ learning rate ở mỗi bước, gần như bất kể gradient to hay nhỏ. Với learning rate $10^{-6}$, trọng số phải đi khoảng 61 bước **cùng chiều** mới qua được nửa nấc để giá trị làm tròn thay đổi. Với $10^{-5}$ thì chỉ cần 6 bước. Trọng số lớn cỡ $0{,}2$ nằm trên lưới thưa hơn, cần tới 488 bước ở learning rate $10^{-6}$. Trọng số nhỏ cỡ $0{,}0005$ thì chỉ cần 2.
+Ta chia cho learning rate vì Adam chuẩn hóa gradient theo độ lớn của chính nó. Khi gradient giữ nguyên một hướng, mỗi bước dịch trọng số một lượng cỡ learning rate, gần như bất kể gradient to hay nhỏ. Với learning rate $10^{-6}$, trọng số phải đi khoảng 61 bước **cùng chiều** mới qua được nửa nấc. Với $10^{-5}$ thì chỉ cần 6 bước.
 
-Vậy câu "bao nhiêu phần trăm trọng số đã đổi" trộn ba thứ vào nhau: learning rate, số bước, và phân bố độ lớn của trọng số. Thí nghiệm của [iykshani](https://x.com/iykshani/status/2132494929977065958) cho thấy rõ điều này. Nhìn ở fp32, gần như 100% trọng số đã đổi, dù là RL hay SFT. Nhìn ở bf16, SFT đổi khoảng 35% còn RL khoảng 24%.
+Độ lớn của trọng số cũng quan trọng ngang như vậy. Trọng số cỡ $0{,}2$ nằm trên lưới thưa hơn, cần tới 488 bước ở learning rate $10^{-6}$. Trọng số nhỏ cỡ $0{,}0005$ thì chỉ cần 2.
+
+Vậy câu "bao nhiêu phần trăm trọng số đã đổi" trộn ba thứ vào nhau: learning rate, số bước, và trọng số của mô hình phần lớn to hay nhỏ. Thí nghiệm của [iykshani](https://x.com/iykshani/status/2132494929977065958) cho thấy rõ điều này. Nhìn ở fp32, gần như 100% trọng số đã đổi, dù là RL hay SFT. Nhìn ở bf16, SFT đổi khoảng 35% còn RL khoảng 24%.
 
 ## FN5.3 | Đi nhiều mà không xa
 
-Bạn có thể hỏi lại: cùng một cái thước, sao RL vẫn đổi ít hơn SFT? Câu hỏi đúng đấy, và câu trả lời không nằm ở thước nữa. Hãy so hai quãng: trọng số đã đi tổng cộng bao xa, và cuối cùng nó cách điểm xuất phát bao nhiêu. SFT kéo về một đích cố định nên các bước phần lớn cùng hướng. RL thì vừa đẩy vừa kéo: đề này muốn tăng, đề kia muốn giảm, lại thêm nhiễu lấy mẫu rất lớn. Giống một người đi tới đi lui cả ngày trong bếp, chân mỏi nhưng vẫn ở trong bếp. Thí nghiệm trên đo tỉ số giữa độ dịch cuối cùng và quãng đường là $0{,}24$ cho RL, và $0{,}44$ cho SFT trên các mẫu do chính mô hình sinh ra.
+Cùng đo bằng cây thước bf16, 24% của RL vẫn thấp hơn 35% của SFT. Muốn hiểu phần chênh này, hãy so hai quãng: trọng số đã đi tổng cộng bao xa, và cuối cùng nó cách điểm xuất phát bao nhiêu.
 
-Lab mô phỏng 4.000 trọng số qua 400 bước, mỗi bước dịch đúng một lượng cố định. Khi hướng đi yếu và nhiễu nhiều, tỉ số là $0{,}21$ và 81,4% trọng số đổi ở bf16. Khi các bước gần một chiều hơn, hai con số là $0{,}45$ và 97,2%. Rồi ta quay lại hướng yếu, chỉ tăng learning rate lên mười lần: tỉ số vẫn $0{,}21$ nhưng 100% trọng số đã đổi. Cách đi không khác gì, mà "phần trăm thay đổi" nhảy từ 81 lên 100. (Các tỉ lệ này cao hơn ở mô hình thật vì lab cho mọi trọng số nhận bước đều đặn. Hãy nhìn quan hệ giữa chúng.)
+SFT kéo về một đích cố định nên các bước phần lớn cùng hướng. RL thì vừa đẩy vừa kéo: đề này muốn tăng, đề kia muốn giảm, lại thêm nhiễu lấy mẫu rất lớn. Giống một người đi tới đi lui cả ngày trong bếp, chân mỏi nhưng vẫn ở trong bếp. Thí nghiệm trên đo tỉ số giữa độ dịch cuối cùng và quãng đường là $0{,}24$ cho RL, và $0{,}44$ cho SFT trên các mẫu do chính mô hình sinh ra.
+
+Lab mô phỏng 4.000 trọng số qua 400 bước, mỗi bước dịch đúng một lượng cố định. Khi hướng đi yếu và nhiễu nhiều, tỉ số là $0{,}21$ và 81,4% trọng số đổi ở bf16. Khi các bước gần một chiều hơn, hai con số là $0{,}45$ và 97,2%.
+
+Rồi ta quay lại hướng yếu, chỉ tăng learning rate lên mười lần: tỉ số vẫn $0{,}21$ nhưng 100% trọng số đã đổi. Cách đi không khác gì, mà "phần trăm thay đổi" nhảy từ 81 lên 100. (Các tỉ lệ này cao hơn ở mô hình thật vì lab cho mọi trọng số nhận bước đều đặn. Hãy nhìn quan hệ giữa chúng.)
+
+:::far Người say và căn bậc hai
+Nếu mỗi bước chỉ là tung đồng xu, sau $T$ bước độ dịch chỉ cỡ $\sqrt T$ còn quãng đường là $T$, nên tỉ số nhỏ dần như $1/\sqrt T$. Đây chính là $1/\sqrt n$ của sai số ở F1. Với $400$ bước nó khoảng $0{,}04$, vậy $0{,}21$ của lab vẫn mang một hướng thật. Và hai lần huấn luyện có số bước khác nhau thì chưa so thẳng tỉ số này được.
+:::
 
 ## FN5.4 | Đừng vứt bản fp32
 
-Cái lưới bf16 còn gây ra một lỗi rất thật khi huấn luyện. Giả sử bạn tiết kiệm bộ nhớ bằng cách chỉ giữ trọng số bf16 rồi cộng thẳng cập nhật vào đó. Một bước $10^{-6}$ nhỏ hơn nửa nấc nhiều lần, nên cộng xong là bị làm tròn về chỗ cũ, và bước sau lại bắt đầu từ đầu. Trong lab, không giữ bản fp32 thì chỉ 2,2% trọng số từng đổi, chủ yếu là các trọng số nhỏ. Vì vậy trainer phải giữ một bản chủ ở fp32, cộng dồn vào đó, rồi mới làm tròn để chạy forward. Nhiều người gặp cảnh "learning rate nhỏ thì loss không giảm" chính vì thiếu bản này.
+Cái lưới bf16 còn gây ra một lỗi rất thật khi huấn luyện. Giả sử bạn tiết kiệm bộ nhớ bằng cách chỉ giữ trọng số bf16 rồi cộng thẳng cập nhật vào đó. Một bước $10^{-6}$ nhỏ hơn nửa nấc nhiều lần, nên cộng xong là bị làm tròn về chỗ cũ, và bước sau lại bắt đầu từ đầu. Trong lab, không giữ bản fp32 thì chỉ 2,2% trọng số từng đổi, chủ yếu là các trọng số nhỏ.
+
+Vì vậy trainer phải giữ một bản chủ ở fp32, cộng dồn vào đó, rồi mới làm tròn để chạy forward. Nhiều người gặp cảnh "learning rate nhỏ thì loss không giảm" chính vì thiếu bản này.
 
 ## FN5.5 | Hai lần chạy trùng nhau nhiều hơn may rủi
 
-Người bảo vệ ý tưởng "mạch riêng" còn một lập luận nữa, nghe rất thuyết phục: chạy RL với hai seed khác nhau, các trọng số bị đổi trùng nhau nhiều hơn mức may rủi. Ta kiểm tra bằng một phép thử hơi tinh nghịch. Lab tạo hai lần cập nhật **hoàn toàn ngẫu nhiên và độc lập**, không học gì cả. Mỗi lần đổi 70% trọng số. Độ trùng Jaccard, tức phần chung chia cho phần gộp, là $0{,}61$. Nếu các trọng số được chọn đều ngẫu nhiên thì chỉ là $0{,}53$. Vậy là trùng nhiều hơn may rủi, mà chẳng có mạch nào.
+Quay lại cái "mạch riêng" ở đầu bài. Người bảo vệ nó còn một lập luận nữa, nghe rất thuyết phục: chạy RL với hai seed khác nhau, các trọng số bị đổi trùng nhau nhiều hơn mức may rủi. Ta kiểm tra bằng một phép thử hơi tinh nghịch. Lab tạo hai lần cập nhật **hoàn toàn ngẫu nhiên và độc lập**, không học gì cả, mỗi lần đổi 70% trọng số.
 
-Thủ phạm lại là cái lưới. Trọng số nhỏ nằm trên lưới mịn hơn nên dễ đổi hơn ở mọi lần chạy: nhóm có độ lớn dưới $0{,}004$ đổi tới 96%. Điều này không bác bỏ các báo cáo về mạng con. Nó chỉ ra rằng đối chứng phải công bằng: hãy so độ trùng với một cập nhật ngẫu nhiên **có cùng độ lớn**, đừng so với việc chọn đều.
+Độ trùng Jaccard, tức phần chung chia cho phần gộp, là $0{,}61$. Nếu các trọng số được chọn đều ngẫu nhiên thì chỉ là $0{,}53$. Vậy là trùng nhiều hơn may rủi, mà chẳng có mạch nào.
+
+Thủ phạm lại là cái lưới. Trọng số nhỏ nằm trên lưới mịn hơn nên dễ đổi hơn ở mọi lần chạy: nhóm có độ lớn dưới $0{,}004$ đổi tới 96%.
+
+:::slow Ngẫu nhiên thì sao lại trùng nhau?
+Lấy 10 trọng số, mỗi lần chạy đổi khoảng 7. Nếu cả 10 dễ đổi như nhau, trung bình phần chung là $10\times0{,}7\times0{,}7=4{,}9$ và phần gộp là $7+7-4{,}9=9{,}1$. Tỉ số khoảng $0{,}54$. Giờ cho 5 số nhỏ lần nào cũng đổi, 5 số lớn đổi với xác suất $0{,}4$. Phần chung thành $5+5\times0{,}4^2=5{,}8$, phần gộp $14-5{,}8=8{,}2$, tỉ số khoảng $0{,}71$. Hai lần chạy chỉ cùng gặp 5 số dễ đổi.
+:::
+
+Điều này không bác bỏ các báo cáo về mạng con. Nó chỉ ra rằng đối chứng phải công bằng: hãy so độ trùng với một cập nhật ngẫu nhiên **có cùng độ lớn**, đừng so với việc chọn đều.
 
 Còn muốn chứng minh một mạch thật sự tồn tại thì phải thử chức năng của nó. Chỉ áp những thay đổi ấy lên mô hình gốc và xem năng lực có hiện ra không. Rồi áp một tập khác cùng kích thước để đối chứng.
 
@@ -69,13 +91,15 @@ Còn muốn chứng minh một mạch thật sự tồn tại thì phải thử 
 
 ## FN5.6 | Phần rất hữu ích: gửi ít dữ liệu hơn
 
-Nãy giờ ta coi sự làm tròn như kẻ gây nhiễu. Nhưng với người xây hệ thống, nó là món quà. Máy sinh chỉ thấy bản bf16, nên trọng số nào chưa vượt vạch thì khỏi cần gửi. [Bài PULSE](https://arxiv.org/abs/2602.03839) báo cáo khoảng 99% cập nhật của từng bước là vô hình sau khi ép về bf16, và họ chỉ gửi phần còn lại. Tính nhẩm với 4 tỉ tham số: gửi đủ là 8 GB. Gửi 1% là 40 triệu số, mỗi số 2 byte kèm chỉ số 4 byte, tổng cộng $0{,}24$ GB. Bản dựng lại ở đầu kia khớp từng bit với bản gửi đủ, nên không mất gì về chất lượng. [DS3](lesson:ds-weight-sync) bàn phần còn lại của việc đồng bộ.
+Nãy giờ ta coi sự làm tròn như kẻ gây nhiễu. Nhưng với người xây hệ thống, nó lại có ích. Máy sinh chỉ thấy bản bf16, nên trọng số nào chưa vượt vạch thì khỏi cần gửi. [Bài PULSE](https://arxiv.org/abs/2602.03839) báo cáo khoảng 99% cập nhật của từng bước là vô hình sau khi ép về bf16, và họ chỉ gửi phần còn lại. Tính nhẩm với 4 tỉ tham số: gửi đủ là 8 GB. Gửi 1% là 40 triệu số, mỗi số 2 byte kèm chỉ số 4 byte, tổng cộng $0{,}24$ GB. Bản dựng lại ở đầu kia khớp từng bit với bản gửi đủ, nên không mất gì về chất lượng. [DS3](lesson:ds-weight-sync) bàn phần còn lại của việc đồng bộ.
 
 ## FN5.7 | Ít tham số chưa chắc dễ hiểu
 
-Hãy nhìn câu chuyện từ đầu kia. [Learning to Reason in 13 Parameters](https://arxiv.org/abs/2602.04118) cho thấy chỉ với 13 tham số học được, RL vẫn đưa một mô hình 8 tỉ tham số lên 91% trên GSM8K. Mười ba con số thì không thể chứa cách làm toán. Kết quả này nói nhiều về mô hình gốc hơn: năng lực đã có sẵn, và RL chỉ cần xoay một núm nhỏ để gọi nó ra. [U7](lesson:u-razor) nhìn hiện tượng này từ phía việc quên kiến thức cũ.
+Nếu phần trăm trọng số đã đổi nói được ít như vậy, thử hỏi ngược lại: chỉ cho phép đổi vài con số thì RL làm được tới đâu? [Learning to Reason in 13 Parameters](https://arxiv.org/abs/2602.04118) cho thấy chỉ với 13 tham số học được, RL vẫn đưa một mô hình 8 tỉ tham số lên 91% trên GSM8K. Mười ba con số thì không thể chứa cách làm toán. Kết quả này nói nhiều về mô hình gốc hơn: năng lực đã có sẵn, và RL chỉ cần xoay một núm nhỏ để gọi nó ra.
 
-Lần tới khi viết báo cáo về trọng số thay đổi, hãy ghi đủ bốn dòng: so ở định dạng số nào, learning rate và số bước bao nhiêu, tỉ số giữa độ dịch và quãng đường, và đối chứng có cùng độ lớn. Thiếu chúng, câu "RL chỉ đổi vài phần trăm trọng số" mới kể về cái thước, chưa kể gì về RL.
+[U7](lesson:u-razor) gặp cùng bài học ấy khi hỏi vì sao mô hình quên kiến thức cũ: đo trọng số thay đổi bao nhiêu thì không đoán được mức quên, còn đo hành vi thay đổi bao nhiêu, bằng KL, thì đoán được.
+
+Lần tới khi viết báo cáo về trọng số thay đổi, hãy ghi đủ bốn dòng: so ở định dạng số nào, learning rate và số bước bao nhiêu, tỉ số giữa độ dịch và quãng đường, và đối chứng có cùng độ lớn. Thiếu chúng, người đọc không biết phần nào trong "vài phần trăm" ấy là của RL, phần nào là của cái thước.
 
 [[24 code]]
 .title FN5 · Đi trên lưới bf16

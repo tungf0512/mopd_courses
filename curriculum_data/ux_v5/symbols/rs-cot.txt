@@ -1,0 +1,8 @@
+$n$ :: Số bước nối tiếp mà lời giải cần :: RS1.2
+$D$ :: Số bước nối tiếp một lần chạy làm được, bị giới hạn bởi số khối của mạng :: RS1.2
+$p$ :: Xác suất một bước đúng, khi các bước trước nó đã đúng :: RS1.4
+$p^n$ :: Xác suất cả lời giải $n$ bước đúng, nếu sai một bước là hỏng :: RS1.4
+$a$ :: Phần lỗi mà khâu soát bắt và sửa được; trong ví dụ là $0{,}8$ :: RS1.5
+$b$ :: Xác suất một bước đúng vẫn được giữ đúng sau khi soát; ví dụ cho $b=1$ :: RS1.5
+$q$ :: Xác suất đúng khi trả lời thẳng, không nháp :: RS1.6
+$\ln q/\ln p$ :: Ngưỡng số bước: nháp ít bước hơn mức này thì còn lợi :: RS1.6

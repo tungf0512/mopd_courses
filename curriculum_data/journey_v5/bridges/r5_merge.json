@@ -1,0 +1,49 @@
+{
+ "lessons": {
+  "mg-task-vectors": {
+   "from": [
+    "mi-conditioning-composition",
+    "mopd"
+   ],
+   "to": "mg-interference",
+   "role": "Cộng, trừ và chỉnh liều một kỹ năng ngay trên trọng số",
+   "start": "Từ bài 6 tới MI3, muốn gộp các bản chuyên môn ta đều phải dạy: student viết, teacher chấm, rồi kiểm tra prompt đã đủ thông tin chưa. Cách ấy giả định bạn còn prompt và còn máy để chạy teacher. Giờ giả sử bạn chỉ còn vài file trọng số nằm trên đĩa. Trong những con số ấy có sẵn kỹ năng để đem cộng không?",
+   "recall": {
+    "q": "Trong MOPD, trọng số của các teacher có được trộn với nhau hay với student không?",
+    "a": "Không. Các teacher giữ nguyên và chỉ gửi điểm chấm từng token. Bài này làm đúng cái việc MOPD không làm: cộng thẳng trọng số."
+   },
+   "end": "Bạn đã cộng hai kỹ năng mà không tốn một bước huấn luyện, và thấy phần chung bị đếm hai lần. Khi ấy hai vector ít ra còn cùng chiều. Nếu ở một ô chúng trái dấu thì sao, và nếu có ba, bốn, năm vector cùng tranh một ô? MG2 mổ từng ô để xem ai thắng, ai mất."
+  },
+  "mg-interference": {
+   "from": [
+    "mg-task-vectors",
+    "od-query-design"
+   ],
+   "to": "mg-merge-or-distill",
+   "role": "Biết mỗi cách gộp đang hy sinh việc nào",
+   "start": "Cosine ở MG1 là một con số cho cả vector. Nó báo hai việc chồng lên nhau, nhưng không chỉ ra ô nào đang cãi nhau. Với mô hình thật có hàng tỉ ô, phần lớn chỉ nhích một chút, còn vài ô thì hai việc kéo về hai phía. Ta phóng to tới từng ô, và đem theo mẹo nhân bù của OD3.",
+   "recall": {
+    "q": "Ở MG1, cộng $\\tau_A=(2;\\,0)$ và $\\tau_C=(2;\\,2)$ vào gốc thì sai số việc A lại bằng lúc chưa học. Vì sao?",
+    "a": "Cả hai vector cùng kéo $w_1$ lên $2$, nên phần chung bị cộng hai lần. Lần này ta gặp chiều ngược lại: hai số trái dấu ở cùng một ô xóa mất nhau."
+   },
+   "end": "Bạn đã có ba công cụ gộp, và biết rằng điểm trung bình đẹp có thể che một việc về 0%. Mọi cách trong bài đều chỉ nhìn trọng số, chưa cách nào hỏi mô hình gộp một câu thật. MG3 cho nó được hỏi, rồi tính xem câu trả lời ấy đáng giá bao nhiêu."
+  },
+  "mg-merge-or-distill": {
+   "from": [
+    "mg-interference",
+    "mi-objectives"
+   ],
+   "to": "fw-mldl",
+   "role": "Chọn giữa gộp, chưng cất, và làm cả hai",
+   "start": "Ở MG2, bầu dấu xong thì việc 1 giữ được 0%, và bạn chỉ có thể chọn bên nào thua. Nhưng thua ở một ô chưa chắc là hết đường: có thể còn một bộ trọng số khác làm được cả hai việc, chỉ là không công thức gộp nào chỉ tới. Ta sẽ vẽ một trường hợp như thế ra giấy, và dùng bảng điểm của MI1 để chấm.",
+   "recall": {
+    "q": "Theo MI1, một phương án là Pareto khi nào?",
+    "a": "Khi không có phương án khả thi nào tốt hơn ở một việc mà không kém đi ở việc khác. Lát nữa bạn sẽ dùng định nghĩa này để thấy một bản gộp không đạt."
+   },
+   "end": "Bạn đã cầm một bảng chọn đường theo dữ liệu, gốc và ngân sách, và biết ghép hai đường lại với nhau. Phần lõi của khóa tới đây là đủ trên giấy. Muốn chạy thật thì cần công cụ: thư viện nào lo việc gì, và lỗi nào không thư viện nào cứu được? FW1 vẽ tấm bản đồ ấy."
+  }
+ },
+ "chapters": {
+  "mg-task-vectors": "Chương trước gộp năng lực bằng cách dạy, chương này gộp bằng số học. MG1 trừ hai file trọng số để lấy ra một kỹ năng, rồi cộng, trừ, chỉnh liều nó. MG2 xem chuyện gì xảy ra khi nhiều kỹ năng tranh nhau cùng một trọng số, và ai bị hy sinh. MG3 đặt cách rẻ ấy cạnh chưng cất nhiều thầy của bài 6, rồi ghép hai cách thành một quy trình."
+ }
+}

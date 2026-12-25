@@ -23,8 +23,8 @@ Teacher biết chính xác mình lệch với student bao nhiêu ở từng toke
 - Xếp token vào ba nhóm bất đồng và áp dụng quyền phủ quyết của C-MOPD, kể cả khi con số nằm đúng biên.
 - Đọc bảng kết quả với những câu hỏi đúng: Avg@8 là gì, tiền tố do ai sinh, mẫu số đếm cái gì.
 - Thiết kế một thí nghiệm công bằng về chi phí teacher và có đo độ dao động.
-.pre OPD, MOPD, KD2, KD3, gradient của softmax, IT4 và IT8.
-.next Đọc lại KD2, KD3 và PG4 với con mắt mới, rồi tự viết quy trình tái lập trước khi huấn luyện.
+.pre Bài 3 và bài 6 về vòng lặp OPD, MOPD; KD2 về gradient của reverse KL qua softmax; KD3 về các cách gộp teacher; IT4 và IT8 về KL tại một token và trên cả chuỗi.
+.next KD7 chữa cùng chứng tỉ số quá lớn mà vẫn giữ độ lớn; PG4 nói vì sao giá trị của KL và gradient của nó là hai chuyện. Trước khi huấn luyện, hãy tự viết quy trình tái lập.
 [[/]]
 
 ## KD6.1 | Bài báo hỏi điều gì?
@@ -53,7 +53,7 @@ Bài này dài, nên bạn hãy đi ba lượt. Lượt đầu chỉ cần hiể
 
 Một **tiền tố** (hay trạng thái) $s_t$ gồm prompt và mọi token đã viết trước vị trí $t$. Student chọn token $a_t$, và cả chuỗi token tạo thành một rollout. Khi chấm, teacher đọc đúng những tiền tố student đã viết rồi cho biết xác suất của token kế tiếp. Nó không viết lời giải của riêng mình. Nhờ vậy teacher hướng dẫn được cả ở những nhánh mà nếu tự làm nó hiếm khi đi vào.
 
-Ta lấy một tình huống cụ thể. Student đang giải toán và viết dấu "$-$". Tại đúng chỗ đó, teacher cho dấu "$-$" xác suất cao hơn student cho. BinaryOPD ghi $+1$. Cuối cùng cả bài vẫn sai đáp án. Điểm $+1$ kia có đổi thành $-1$ không? Không. Teacher chỉ nói "ở chỗ này tôi thích token ấy hơn cậu". Bài đúng hay sai là một tín hiệu khác, tính trên cả lời giải. Giữ được sự phân biệt này, bạn sẽ không nhầm OPD với RLVR, nơi reward đến từ việc kiểm tra đáp án.
+Ta lấy một tình huống cụ thể. Student đang giải toán và viết dấu "$-$". Tại đúng chỗ đó, teacher cho dấu "$-$" xác suất cao hơn student cho. BinaryOPD ghi $+1$. Cuối cùng cả bài vẫn sai đáp án, nhưng điểm $+1$ kia giữ nguyên, vì teacher chỉ nói "ở chỗ này tôi thích token ấy hơn cậu". Bài đúng hay sai là một tín hiệu khác, tính trên cả lời giải. Giữ được sự phân biệt này, bạn sẽ không nhầm OPD với RLVR, nơi reward đến từ việc kiểm tra đáp án.
 
 Còn ba từ sẽ gặp nhiều. *Bất đồng* là độ chênh giữa hai xác suất cho cùng một token dưới cùng một tiền tố. *Teacher của miền* là teacher được chọn cho loại prompt đang xét, ví dụ teacher toán cho đề toán. *Dừng gradient* nghĩa là coi một con số như hằng số khi lan truyền ngược, không đạo hàm xuyên qua cách nó được tính ra.
 
@@ -61,7 +61,7 @@ Còn ba từ sẽ gặp nhiều. *Bất đồng* là độ chênh giữa hai xá
 
 ## KD6.3 | Chấm cả từ vựng hay chỉ chấm token vừa viết?
 
-Tại một tiền tố, KL đầy đủ cộng đóng góp của *mọi* token trong từ vựng. OPD theo mẫu chỉ nhìn đúng token student vừa viết. Một token làm sao thay được cả từ vựng? Nó không thay được trong từng lần. Nó chỉ đúng khi lấy trung bình qua nhiều lần, với điều kiện token được lấy từ đúng phân phối của student.
+Tại một tiền tố, KL đầy đủ cộng đóng góp của *mọi* token trong từ vựng. OPD theo mẫu chỉ nhìn đúng token student vừa viết. Trong từng lần, một token không thay được cả từ vựng. Lấy trung bình qua nhiều lần thì được, miễn là token rút từ đúng phân phối của student. Đây chính là ước lượng Monte Carlo ở F1, áp vào tổng của KL.
 
 Thử với ba token A, B, C, trong đó $p=(0{,}6;0{,}3;0{,}1)$ và $q=(0{,}2;0{,}3;0{,}5)$. Reverse KL là $0{,}6\ln3+0{,}1\ln0{,}2\approx0{,}498223$ nat. Giờ giả sử student viết C. Đóng góp của riêng token này là $\log[p(C)/q(C)]=-\ln5$, một số âm.
 
@@ -75,29 +75,29 @@ Muốn biết BinaryOPD bỏ đi cái gì, ta phải xem reverse KL đẩy stude
 
 $$D(p\,\|\,q)=\sum_a p(a)\log\frac{p(a)}{q(a)}$$
 
-Lấy đạo hàm theo quy tắc tích, ta được $\sum_a\nabla p(a)\,[\log(p(a)/q(a))+1]$. Tổng xác suất luôn bằng $1$ nên $\sum_a\nabla p(a)=0$, và số $1$ trong ngoặc biến mất. Cuối cùng thay $\nabla p=p\,\nabla\log p$ rồi đổi dấu:
+Lấy đạo hàm theo quy tắc tích, ta được $\sum_a\nabla p(a)\,[\log(p(a)/q(a))+1]$; số $1$ đến từ đạo hàm của log, vì $p\cdot\nabla p/p=\nabla p$. Tổng xác suất luôn bằng $1$ nên $\sum_a\nabla p(a)=0$, và số $1$ ấy biến mất. Cuối cùng dùng mẹo log của R3, $\nabla p=p\,\nabla\log p$, để tổng trở thành một kỳ vọng theo $p$, rồi đổi dấu:
 
 [[20 formula]]
 % công thức (giữ nguyên): -\nabla_\theta D_{\mathrm{KL}}(p_\theta\|q)=\mathbb E_{a\sim p_\theta}\left[\log\frac{q(a)}{p_\theta(a)}\,\nabla_\theta\log p_\theta(a)\right].
 .cap Để giảm KL: viết thử một token, xem teacher thích nó hơn hay kém student, rồi tăng hoặc giảm xác suất của nó theo đúng mức chênh ấy.
 [[/]]
 
-Đại lượng trong ngoặc là reward, ta gọi nó là $\ell(a)=\log q(a)-\log p(a)$. Teacher thích token hơn student thì $\ell$ dương, ngược lại thì âm. Khi viết mã, $\ell$ được dừng gradient, còn $\log p$ trong loss thì vẫn nhận gradient. Nhầm một trong hai chỗ là bạn đang tính một thứ khác. Đẳng thức trên cũng giả định token được lấy từ chính $p$; nếu bạn sinh với nhiệt độ khác hoặc cắt đuôi phân phối thì phải khai báo và xử lý phần lệch.
+Đại lượng trong ngoặc là reward, ta gọi nó là $\ell(a)=\log q(a)-\log p(a)$. Teacher thích token hơn student thì $\ell$ dương, ngược lại thì âm. Khi viết mã, $\ell$ được dừng gradient, còn $\log p$ trong loss thì vẫn nhận gradient. Nhầm một trong hai chỗ là bạn đang tính một thứ khác. Đẳng thức trên cũng giả định token rút từ chính $p$; sinh với nhiệt độ khác hoặc cắt đuôi thì phải xử lý phần lệch.
 
 BinaryOPD làm một việc duy nhất: thay $\ell$ bằng $\operatorname{sign}(\ell)$. Reward là $+1$ khi $q>p$, $-1$ khi $q<p$, và $0$ khi bằng nhau. Loss là số đối của trung bình $r\log p$ trên các token hợp lệ, với $r$ đã đóng băng.
 
-Nghe như chỉ đổi thang đo, nhưng hướng cũng đổi. Lấy lại ví dụ: log tỉ số là $(-\ln3;0;\ln5)$, reward nhị phân là $(-1;0;+1)$. Với logit tự do, hướng tăng kỳ vọng của logit thứ $j$ là $p_j(r_j-E_p r)$, mục sau sẽ suy ra từng bước. Trung bình reward nhị phân là $E_p r=-0{,}5$, nên ta được hai hướng:
+Nghe như chỉ đổi thang đo, nhưng hướng cũng đổi. Lấy lại ví dụ: log tỉ số là $(-\ln3;0;\ln5)$, reward nhị phân là $(-1;0;+1)$. Coi mỗi logit là một tham số riêng (ta gọi là logit tự do), hướng tăng kỳ vọng của logit thứ $j$ là $p_j(r_j-E_p r)$, mục sau sẽ suy ra từng bước. Trung bình reward nhị phân là $E_p r=-0{,}5$, nên ta được hai hướng:
 
 - BinaryOPD: $(-0{,}30;+0{,}15;+0{,}15)$.
 - Reverse KL: $(-0{,}360233;+0{,}149467;+0{,}210766)$.
 
 Cả hai cùng bảo giảm A và tăng B, C, nhưng không song song. Reverse KL muốn tăng C nhiều hơn B, vì C mới là chỗ teacher chê student nặng nhất. BinaryOPD tăng hai token bằng nhau.
 
-Hãy để ý token B. Teacher và student đồng ý hoàn toàn về nó, reward của nó bằng $0$, vậy mà logit của nó vẫn bị đẩy. Mục kế tiếp giải thích vì sao.
+Hãy để ý token B. Teacher và student đồng ý hoàn toàn về nó, reward của nó bằng $0$, vậy mà logit của nó vẫn bị đẩy.
 
 ## KD6.5 | Cộng tay từng đóng góp
 
-Softmax cho $\log p_a=z_a-\log\sum_k e^{z_k}$. Đạo hàm theo logit $z_j$ là $1-p_j$ nếu $j$ chính là token vừa viết, và $-p_j$ nếu không phải. Tức là tăng một token đồng nghĩa với hạ tất cả token còn lại. Nhân với reward rồi lấy trung bình theo token được viết, ta có $g_j=p_j(r_j-E_p r)$.
+Ai đẩy token B? Muốn biết, ta tính từng lần viết một. Softmax cho $\log p_a=z_a-\log\sum_k e^{z_k}$. Đạo hàm theo logit $z_j$ là $1-p_j$ nếu $j$ chính là token vừa viết, và $-p_j$ nếu không phải. Tức là tăng một token đồng nghĩa với hạ tất cả token còn lại. Nhân với reward rồi lấy trung bình theo token được viết, ta có $g_j=p_j(r_j-E_p r)$. Phép trừ trung bình ở R3 là do ta chủ động thêm vào làm baseline; ở đây nó tự sinh ra từ softmax.
 
 Công thức gọn quá thì khó thấy chuyện gì xảy ra, nên ta tách ba trường hợp:
 
@@ -105,11 +105,11 @@ Công thức gọn quá thì khó thấy chuyện gì xảy ra, nên ta tách ba
 - Student viết B, xác suất $0{,}3$. Hướng tăng B là $(-0{,}6;0{,}7;-0{,}1)$, nhưng reward bằng $0$. Đóng góp: $(0;0;0)$.
 - Student viết C, xác suất $0{,}1$. Hướng tăng C là $(-0{,}6;-0{,}3;0{,}9)$, reward $+1$. Đóng góp: $(-0{,}06;-0{,}03;+0{,}09)$.
 
-Cộng dọc lại được $(-0{,}30;+0{,}15;+0{,}15)$. Khi chính B được viết thì chẳng có gì xảy ra. Logit của B nhúc nhích là do những lần viết A và C. Các token chia nhau một tổng xác suất, nên không token nào đứng ngoài cuộc. Ba tọa độ cộng lại bằng $0$, đúng như mong đợi: cộng cùng một số vào mọi logit thì softmax không đổi.
+Cộng dọc lại được $(-0{,}30;+0{,}15;+0{,}15)$. Khi chính B được viết thì chẳng có gì xảy ra. Logit của B nhúc nhích là do những lần viết A và C. Các token chia nhau một tổng xác suất, nên không token nào đứng ngoài cuộc. Ba tọa độ cộng lại bằng $0$, vì cộng cùng một số vào mọi logit thì softmax không đổi.
 
-Logit đổi như vậy thì xác suất đổi ra sao? Với bước nhỏ $\eta$, xác suất token $j$ đổi khoảng $\eta\,p_j(g_j-E_p g)$. Ở đây $E_p g=-0{,}12$, nên hướng đổi của xác suất là $(-0{,}108;+0{,}081;+0{,}027)$. So với hướng của logit, B giờ lại tăng nhiều hơn C, chỉ vì B vốn có xác suất lớn hơn. Xác suất B ban đầu đã đúng bằng teacher mà vẫn bị đẩy đi. Đừng hình dung bước cập nhật như ba cái núm vặn riêng, mỗi cái xoay về đúng đích của nó.
+Logit đổi như vậy thì xác suất đổi ra sao? Đi qua đạo hàm của softmax thêm một lần, với bước nhỏ $\eta$, xác suất token $j$ đổi khoảng $\eta\,p_j(g_j-E_p g)$. Ở đây $E_p g=-0{,}12$, nên hướng đổi của xác suất là $(-0{,}108;+0{,}081;+0{,}027)$. So với hướng của logit, B giờ lại tăng nhiều hơn C, chỉ vì B vốn có xác suất lớn hơn. Xác suất B ban đầu đã đúng bằng teacher mà vẫn bị đẩy đi. Đừng hình dung bước cập nhật như ba cái núm vặn riêng, mỗi cái xoay về đúng đích của nó.
 
-Lấy $\eta=0{,}1$ cho dễ hình dung: xác suất mới xấp xỉ $(0{,}5892;0{,}3081;0{,}1027)$. Đây là xấp xỉ bậc nhất trên logit tự do. Muốn số chính xác, tính lại softmax của $z+\eta g$. Trong mạng thật còn phải đi qua các tham số dùng chung cho mọi ngữ cảnh, rồi Adam, rồi cắt gradient, nên một token có reward $+1$ vẫn có thể giảm xác suất sau cả bước cập nhật.
+Lấy $\eta=0{,}1$, xác suất mới xấp xỉ $(0{,}5892;0{,}3081;0{,}1027)$. Đây là xấp xỉ bậc nhất trên logit tự do. Muốn số chính xác, tính lại softmax của $z+\eta g$. Trong mạng thật còn phải đi qua các tham số dùng chung cho mọi ngữ cảnh, rồi Adam, rồi cắt gradient, nên một token có reward $+1$ vẫn có thể giảm xác suất sau cả bước cập nhật.
 
 ## KD6.6 | Dừng gradient ở đâu, và khi nào reward đã cũ?
 
@@ -129,16 +129,26 @@ Còn một cái bẫy khi nhìn log huấn luyện. Nhiều bản cài đặt d�
 
 Bỏ độ lớn đi, BinaryOPD còn là "khớp phân phối" không, hay chỉ là một mẹo? Ta có thể tự trả lời bằng vài dòng đạo hàm. Phần này là phép suy của bài học, không phải định lý của bài báo.
 
-Xét total variation, tức một nửa tổng các chênh lệch tuyệt đối: $\mathrm{TV}(p,q)=\frac12\sum_a|p(a)-q(a)|$. Với teacher cố định và $p(a)\ne q(a)$ ở mọi token, đạo hàm của trị tuyệt đối là dấu của nó, nên $\nabla\mathrm{TV}=\frac12\sum_a\operatorname{sign}(p-q)\,\nabla p$. Mà $\operatorname{sign}(\log(q/p))$ chính là $-\operatorname{sign}(p-q)$. Ghép lại:
+Xét total variation, tức một nửa tổng các chênh lệch tuyệt đối: $\mathrm{TV}(p,q)=\frac12\sum_a|p(a)-q(a)|$. Với teacher cố định và $p(a)\ne q(a)$ ở mọi token, đạo hàm của trị tuyệt đối là dấu của nó, nên $\nabla\mathrm{TV}=\frac12\sum_a\operatorname{sign}(p-q)\,\nabla p$.
+
+Giờ viết bước cập nhật của BinaryOPD dưới cùng dạng. Kỳ vọng theo $p$ của $r\,\nabla\log p$ là $\sum_a p\,r\,\nabla\log p$, tức $\sum_a r\,\nabla p$, vì $p\,\nabla\log p=\nabla p$. Reward $r=\operatorname{sign}(\log(q/p))$ lại chính là $-\operatorname{sign}(p-q)$. Thay vào, tổng này bằng $-\sum_a\operatorname{sign}(p-q)\,\nabla p$, đúng $-2$ lần gradient ở trên:
 
 [[38 formula]]
 % công thức (giữ nguyên): \mathbb E_{a\sim p_\theta}[\operatorname{sign}(\log(q(a)/p_\theta(a)))\nabla_\theta\log p_\theta(a)]=-2\nabla_\theta\mathrm{TV}(p_\theta,q).
 .cap Bước cập nhật kỳ vọng của BinaryOPD tại một tiền tố chính là bước đi giảm total variation, nhân với $2$.
 [[/]]
 
-Vậy "không dùng KL" chưa phải là "không khớp phân phối". Ta chỉ đổi thước đo khoảng cách. KL phạt theo tỉ số, còn TV phạt theo hiệu, và mỗi token dưới hay trên teacher đều bị kéo với cùng một mức.
+Vậy bỏ KL đi, ta vẫn đang khớp phân phối, chỉ đổi thước đo khoảng cách. KL phạt theo tỉ số. TV, mà bạn gặp ở IT4 cùng bất đẳng thức Pinsker, phạt theo hiệu, và mỗi token dưới hay trên teacher đều bị kéo với cùng một mức.
+
+:::slow Vì sao sát đích rồi mà vẫn bị đẩy mạnh như cũ?
+Chỉ có hai token, student là $(0{,}5;0{,}5)$, và $z$ là logit của token đầu. Teacher cho token đầu $0{,}8$: reward là $(+1;-1)$, lực đẩy lên $z$ là $0{,}5\times1\times0{,}5+0{,}5\times(-1)\times(-0{,}5)=0{,}5$. Giờ teacher chỉ cho $0{,}51$. Reward vẫn là $(+1;-1)$, lực vẫn là $0{,}5$. Reverse KL thì đẩy khoảng $0{,}347$ ở ca đầu và chỉ $0{,}010$ ở ca sau, vì tỉ số đã gần $1$. Trị tuyệt đối dốc đều nhau cho tới tận góc nhọn, nên TV không biết mình sắp tới nơi.
+:::
 
 Đẳng thức này đúng tại một tiền tố cố định, với token lấy từ chính $p$. Tại chỗ $p=q$, trị tuyệt đối có góc nhọn, và quy ước $\operatorname{sign}(0)=0$ là một lựa chọn hợp lệ ở góc ấy. Khi thêm mặt nạ theo ngưỡng, nhiều teacher, reward cũ hay cắt gradient, hướng đi có thể khác. Nó cũng chưa cho biết mạng nơ-ron có hội tụ không.
+
+:::far Từ giữ trọn độ lớn tới chỉ còn dấu
+Giữa OPD và BinaryOPD là cả một dải. [KC2](lesson:kc-clipped-signals) chặn điểm của teacher trong $[-c,c]$. Với $c$ rất lớn, không token nào bị chặn, ta có OPD. Với $c$ rất nhỏ, gần như token nào cũng chạm ngưỡng; chia kết quả cho $c$ thì chỉ còn lại dấu, tức BinaryOPD. Skew KL ở [KD7](lesson:paper-skew-kl) đi đường khác, sửa mẫu số ngay bên trong log. Một câu để nghĩ thêm: với $c$ ở quãng giữa, bước cập nhật đang giảm khoảng cách nào?
+:::
 
 ## KD6.8 | Sửa câu trả lời, hay tránh những câu khó?
 
@@ -173,7 +183,7 @@ Hai hành vi này đều có lý do riêng: "né chỗ khó" và "sửa cách l�
 
 ## KD6.10 | Một vòng huấn luyện, từ rollout tới bước cập nhật
 
-Giờ ta ghép các mảnh thành một vòng lặp hoàn chỉnh. Mỗi vòng gồm sáu bước:
+Ghép các mảnh lại, mỗi vòng gồm sáu bước:
 
 1. Chọn prompt và xác định teacher của miền. Nếu muốn đúng như phép suy, hãy sinh câu bằng chính phân phối $p$ sẽ dùng để tính reward; có chỉnh nhiệt độ hay cắt đuôi thì ghi lại.
 2. Student sinh rollout. Teacher chấm trên các câu ấy, không cần gradient. Student chấm lại các token của chính mình, lần này có gradient, để dùng trong loss.
@@ -189,11 +199,11 @@ Giờ ta ghép các mảnh thành một vòng lặp hoàn chỉnh. Mỗi vòng g
 
 Lỗi hay gặp nhất nằm ở bước 2: logit chấm token thứ $t$ phải lấy từ tiền tố *trước* token $t$. Lệch một vị trí là teacher và student đang nói về hai sự kiện khác nhau, còn mã thì vẫn chạy bình thường.
 
-Nếu đã học GRPO, bạn có thể thắc mắc: sao không cần nhiều rollout cho mỗi prompt? GRPO so các câu trong nhóm với nhau mới có advantage. Ở đây teacher chấm trực tiếp từng token, nên một câu mỗi prompt cũng đã có tín hiệu. Điều đó không làm gradient hết nhiễu; số prompt, độ dài câu và kích thước batch vẫn quyết định mỗi bước cập nhật học được từ bao nhiêu dữ liệu.
+Nếu đã học GRPO, bạn có thể thắc mắc: sao không cần nhiều rollout cho mỗi prompt? GRPO so các câu trong nhóm với nhau mới có advantage. Ở đây teacher chấm trực tiếp từng token, nên một câu mỗi prompt cũng đã có tín hiệu, dù gradient vẫn còn nhiễu.
 
-Thử một câu ngắn ba token, tỉ số teacher trên student lần lượt là $3$, $1$ và $0{,}25$. Log tỉ số là $(\ln3;0;-\ln4)$, reward nhị phân là $(+1;0;-1)$. Cả ba token đều hợp lệ thì mẫu số là $3$, dù chỉ hai token có reward khác $0$. Còn nếu token thứ ba chỉ là phần đệm, mặt nạ thành $(1;1;0)$: nó biến mất ở cả tử lẫn mẫu, và mẫu số còn $2$. Token kết thúc câu có được tính hay không là do quy ước mặt nạ của bạn, miễn lúc chấm và lúc tính loss dùng cùng một quy ước.
+Thử một câu ngắn ba token, tỉ số teacher trên student lần lượt là $3$, $1$ và $0{,}25$. Log tỉ số là $(\ln3;0;-\ln4)$, reward nhị phân là $(+1;0;-1)$. Cả ba token đều hợp lệ thì mẫu số là $3$, dù chỉ hai token có reward khác $0$. Còn nếu token thứ ba chỉ là phần đệm, mặt nạ thành $(1;1;0)$: nó biến mất ở cả tử lẫn mẫu, và mẫu số còn $2$. Token kết thúc câu tính hay không là tùy bạn, miễn lúc chấm và lúc tính loss dùng cùng một quy ước.
 
-Cách gộp microbatch cũng đáng tính một lần. Có hai microbatch, mỗi cái một câu, một câu 2 token, một câu 8 token. Nếu trung bình trong từng microbatch rồi gộp theo số câu, mỗi token ở câu ngắn nặng $1/4$, ở câu dài nặng $1/16$. Nếu lấy trung bình trên cả 10 token, mỗi token nặng $1/10$. Cùng dữ liệu, hai loss khác nhau, và câu ngắn được ưu ái gấp bốn lần ở cách thứ nhất.
+Cách gộp microbatch cũng đáng tính một lần. Có hai microbatch, mỗi cái một câu, một câu 2 token, một câu 8 token. Nếu trung bình trong từng microbatch rồi gộp theo số câu, mỗi token ở câu ngắn nặng $1/4$, ở câu dài nặng $1/16$. Nếu lấy trung bình trên cả 10 token, mỗi token nặng $1/10$. Cùng dữ liệu, hai loss khác nhau, và ở cách thứ nhất mỗi token của câu ngắn nặng gấp bốn. Đây là "trung bình của các trung bình" ở [PG5](lesson:pg-weighting).
 
 ## KD6.11 | Token nào mang tín hiệu?
 
@@ -207,7 +217,7 @@ Với $\epsilon=0{,}8$, nhóm A nghĩa là $q/p>e^{0{,}8}\approx2{,}23$, nhóm C
 
 Thí nghiệm thứ nhất chỉ dùng reward dương. Giữ $+1$ cho nhóm A, hoặc cho A và B, thì student vẫn học tốt trong thiết lập của bài báo. Thêm $+1$ cho cả nhóm C thì hỏng. Thí nghiệm thứ hai đối xứng: chỉ dùng $-1$. Nhóm C, hoặc B và C, học được; thêm nhóm A vào thì hỏng. Giữ ngẫu nhiên 95% token với reward cùng dấu cũng không thay được cách chọn theo bất đồng.
 
-Con số khiến nhiều người chú ý: trong một thiết lập cụ thể, nhóm A chỉ chiếm dưới 1,5% số token mà đã đủ để student tiến bộ. Rất dễ kể lại thành "chỉ cần 1,5% token". Tỉ lệ đó thay đổi theo mô hình, theo $\epsilon$ và theo giai đoạn huấn luyện. Nhóm C cũng có tín hiệu của riêng nó khi dùng reward âm.
+Trong một thiết lập cụ thể, nhóm A chỉ chiếm dưới 1,5% số token mà đã đủ để student tiến bộ. Rất dễ kể lại thành "chỉ cần 1,5% token". Tỉ lệ đó thay đổi theo mô hình, theo $\epsilon$ và theo giai đoạn huấn luyện. Nhóm C cũng có tín hiệu của riêng nó khi dùng reward âm.
 
 Tác giả thử cả hướng ngược lại, chỉ giữ reward trong nhóm B với $\epsilon$ nhỏ. Dù giữ phần lớn token, student vẫn học kém; nới $\epsilon$ ra thì khá hơn. "Kém" ở đây là thấp hơn mức OPD thường đạt, không phải lúc nào cũng là đứng yên. Các thí nghiệm này cho biết nên *đặt tín hiệu ở đâu*. Chúng chưa nói rằng token ít bất đồng thì vô dụng.
 
@@ -227,13 +237,13 @@ Khi so "chỉ A" với "A và B", ta tưởng mình chỉ đổi nhóm token. Th
 
 ## KD6.13 | Vì sao toàn $+1$ mà vẫn dạy được điều gì đó?
 
-Có một nghịch lý nho nhỏ: ở thí nghiệm "dương, A và B", gần như mọi token đều nhận $+1$. Khen gần hết thì student học được gì?
+Dãy "dương, A và B" ở mục trước có vẻ nghịch lý: gần như mọi token đều nhận $+1$. Khen gần hết thì student học được gì?
 
 Thử khen hết trước đã. Nếu mọi token đều có reward $c$, hướng của logit là $p_j(r_j-E_p r)=p_j(c-c)=0$. Khen đều tất cả thì trung bình ra không gì cả, dù từng lần viết riêng lẻ có đẩy token vừa viết lên.
 
 Giờ nhận ra rằng "$+1$ cho A và B, $0$ cho C" bằng "$+1$ cho tất cả" trừ đi "$1$ cho C". Phần khen đều triệt tiêu, còn lại đúng một thông điệp: *phạt nhóm C*. Tương tự, "$-1$ cho B và C" rút gọn thành "thưởng nhóm A". Thông tin nằm ở chỗ khác biệt giữa các nhóm.
 
-Mẹo này rất tiện: cộng một hằng số không phụ thuộc token vào reward thì hướng kỳ vọng tại tiền tố đó không đổi. Trừ đi một thứ *phụ thuộc* token vừa viết thì nói chung hướng sẽ đổi. Vì vậy bạn không thể tùy tiện chuẩn hóa reward theo nhóm rồi coi như vẫn phương pháp cũ. Tất cả lập luận này là về kỳ vọng tại một tiền tố; batch thật có nhiễu, có mặt nạ và có câu dài ngắn, nên đường học thực tế còn phải đo.
+Lý lẽ ở đây là lý lẽ của baseline: cộng một hằng số không phụ thuộc token vào reward thì hướng kỳ vọng tại tiền tố đó không đổi. [FN1](lesson:fn-binary-group) dùng đúng phép trừ này ở cấp cả câu, để so "chỉ khen" với "chỉ chê" trong một nhóm câu trả lời. Trừ đi một thứ *phụ thuộc* token vừa viết thì nói chung hướng sẽ đổi. Vì vậy bạn không thể tùy tiện chuẩn hóa reward theo nhóm rồi coi như vẫn phương pháp cũ. Tất cả lập luận này là về kỳ vọng tại một tiền tố; batch thật có nhiễu, có mặt nạ và có câu dài ngắn, nên đường học thực tế còn phải đo.
 
 ## KD6.14 | Reward gọn rồi thì gradient hết nhiễu chưa?
 
@@ -281,7 +291,7 @@ C-MOPD để mọi teacher cùng chấm mỗi token. Gọi $\ell_k$ là log-xác
 2. Nếu ý kiến trái nhau, theo teacher của miền, *trừ khi* có người phản đối quá mạnh. Teacher miền muốn tăng thì mọi người khác phải có $\ell_k>-\epsilon$. Teacher miền muốn giảm thì mọi người khác phải có $\ell_k<\epsilon$.
 3. Còn lại thì cho $0$, tức không ai quyết.
 
-Hình dung một cuộc họp: người phụ trách được quyết, nhưng ai phản đối gay gắt thì có quyền phủ quyết. Thử với $\epsilon=0{,}8$, teacher miền đứng đầu:
+Hình dung một cuộc họp: người phụ trách được quyết, nhưng ai phản đối gay gắt thì có quyền phủ quyết. Thử với $\epsilon=0{,}8$, số đầu tiên là $\ell$ của teacher miền:
 
 - $(0{,}9;-0{,}2;0{,}1)$: người thứ hai chỉ càu nhàu, kết quả $+1$.
 - $(0{,}9;-1{,}0;0{,}1)$: người thứ hai phủ quyết, kết quả $0$.
@@ -374,7 +384,7 @@ C-MOPD tốt hơn nhưng rất đắt: có thể do *luật* gộp hay hơn, cũ
 
 Vậy nên thử cái gì trước? BinaryOPD là phép thử rẻ nhất để biết độ lớn có cần trong bài toán của bạn không. Chỉ giữ nhóm A hoặc C giúp hỏi về vị trí tín hiệu. C-MOPD để dành cho lúc bạn thật sự có nhiều teacher với vai trò rõ ràng. Thay từng thứ một, và luôn giữ OPD định tuyến cùng hai cách trung bình làm mốc.
 
-## KD6.24 | Trả lời câu hỏi ở tiêu đề
+## KD6.24 | Trở lại câu hỏi của bài báo
 
 Có cần KL cho on-policy distillation không? Trong các thiết lập mà tác giả thử, không cần giữ nguyên *độ lớn* của reward kiểu reverse KL mà kết quả vẫn gần như OPD. Hướng của lời khuyên và chỗ đặt lời khuyên mới đáng để tâm. Nhưng KL chưa hết việc: ta vẫn dùng nó để định nghĩa mục tiêu, để suy ra cách ước lượng, và để đo xem mô hình đã trôi bao xa.
 

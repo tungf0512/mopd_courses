@@ -18,9 +18,9 @@ Ma trận attention của một chuỗi dài có thể nặng vài GiB, chỉ đ
 - Suy ra cách gộp hai khối bằng việc đưa chúng về cùng một thang đo.
 - Tính ví dụ nhỏ ra đúng $1{,}5$, và thấy vì sao lấy trung bình lại ra $1$.
 - Xử lý khối rỗng, và phân biệt "bằng nhau trên giấy" với "bằng nhau từng bit trên máy".
-- Tách bốn thứ hay bị gộp làm một: số phép tính, lưu lượng HBM, kết quả trung gian và KV cache.
-.pre AT1 và AT2 về attention, PB1 về log-sum-exp; BP3 về tính lại thay vì lưu.
-.next KV2 về bộ nhớ của cache; P3 và S2 về kernel và hệ thống phục vụ.
+- Tách bốn thứ hay bị gộp làm một: số phép tính, lượng đọc ghi bộ nhớ, kết quả trung gian và KV cache.
+.pre AT1 về một hàng attention và ví dụ $0$, $\ln3$ sẽ dùng lại; AT2 về số head K/V; IT9 về log-sum-exp; BP3 về tính lại thay vì lưu; P3 về cách gọi FlashAttention trong PyTorch.
+.next KV2 về bộ nhớ của cache; S2 về cả hệ thống phục vụ.
 [[/]]
 
 ## AT3.1 | Hai khối bằng nhau, lấy trung bình được không?
@@ -29,7 +29,7 @@ Cách cài attention thẳng thừng nhất là: tính một điểm số cho m�
 
 Ý nghĩ tự nhiên là cắt các key thành từng khối, xử lý lần lượt rồi ghép kết quả. Vướng mắc nằm ở mẫu số: softmax chia cho tổng của **cả hàng**, trong khi mỗi khối chỉ biết tổng của mình.
 
-Thử với ví dụ quen thuộc ở [AT1](lesson:at-operator): điểm số $0$ và $\ln3$, value $0$ và $2$, đầu ra đúng là $1{,}5$. Cắt thành hai khối, mỗi khối một phần tử. Khối nào cũng chỉ có một key nên trọng số bằng 1, đầu ra lần lượt là $0$ và $2$. Lấy trung bình được $1$. Sai.
+Thử với ví dụ quen thuộc ở [AT1](lesson:at-operator): điểm số $0$ và $\ln3$, value $0$ và $2$, đầu ra đúng là $1{,}5$. Cắt thành hai khối, mỗi khối một phần tử. Khối nào cũng chỉ có một key nên trọng số bằng 1, đầu ra lần lượt là $0$ và $2$. Lấy trung bình được $1$, lệch hẳn khỏi $1{,}5$.
 
 Hai khối có cùng số phần tử, nhưng phần tử thứ hai "nặng" gấp ba phần tử thứ nhất vì $e^{\ln3}=3$. Khi mỗi khối tự chia cho mẫu số của mình, thông tin về độ nặng ấy biến mất. Muốn ghép đúng, mỗi khối phải kể lại nó đã góp bao nhiêu khối lượng, trên cùng một thang đo với khối kia.
 
@@ -45,20 +45,24 @@ Hai khối có cùng số phần tử, nhưng phần tử thứ hai "nặng" g�
 
 ## AT3.2 | Ba con số cần mang theo
 
-Vậy mỗi khối cần nhớ gì? Với một nhóm key $A$ không rỗng, ta giữ ba đại lượng:
+Đầu ra của cả hàng là một phân số: tử số cộng các value đã nhân trọng số thô, mẫu số cộng các trọng số thô. Cả hai đều là tổng, mà tổng thì cộng dần từng khối được. Vậy mỗi khối chỉ cần kể lại phần tử số và phần mẫu số của mình, cộng thêm cái mốc đã dùng để đo chúng. Với một nhóm key $A$ không rỗng, ba đại lượng ấy là:
 
 $$m_A=\max_{j\in A} s_j,\qquad l_A=\sum_{j\in A}e^{s_j-m_A},\qquad u_A=\sum_{j\in A}e^{s_j-m_A}v_j$$
 
 Đọc lần lượt: $m_A$ là điểm cao nhất trong khối, $l_A$ là mẫu số, $u_A$ là tử số (một vector nếu value là vector). Đầu ra của riêng khối là $O_A=u_A/l_A$. Ta trừ $m_A$ trước khi lấy mũ để tránh số quá lớn làm tràn; tử và mẫu cùng bị chia một lượng nên tỉ số không đổi.
 
-Đến lúc gộp hai khối $A$ và $B$, có một cái bẫy: $l_A$ và $l_B$ được đo bằng hai thước khác nhau, một bên lấy $m_A$ làm mốc, bên kia lấy $m_B$. Cộng thẳng chúng cũng như cộng mét với xăng-ti-mét. Trước hết phải chọn một mốc chung $m=\max(m_A,m_B)$, rồi quy đổi từng bên bằng hệ số $e^{m_A-m}$ và $e^{m_B-m}$. Sau đó mới cộng.
+:::slow Sao không cộng thẳng $e^{s_j}$, khỏi cần mốc?
+Trên giấy thì được, và khi đó chẳng phải quy đổi gì. Trên máy thì hỏng: số thực 32 bit chỉ chứa được tới cỡ $e^{88}$. Hàng có điểm $100$ và $99$ đã cho hai số tràn thành vô cực, và vô cực chia vô cực là NaN. Trừ mốc $100$, hai điểm thành $0$ và $-1$, lấy mũ được $1$ và khoảng $0{,}37$. Điểm lớn nhất luôn thành $0$, nên không số nào vượt quá $1$.
+:::
+
+Đến lúc gộp hai khối $A$ và $B$, có một cái bẫy: $l_A$ và $l_B$ được đo bằng hai thước khác nhau, một bên lấy $m_A$ làm mốc, bên kia lấy $m_B$. Cộng thẳng chúng cũng như cộng mét với xăng-ti-mét. Trước hết phải chọn một mốc chung $m=\max(m_A,m_B)$. Vì $e^{s_j-m}=e^{s_j-m_A}\cdot e^{m_A-m}$, đổi khối $A$ sang mốc mới chỉ là nhân $l_A$ và $u_A$ với $e^{m_A-m}$. Khối $B$ thì nhân với $e^{m_B-m}$. Sau đó mới cộng.
 
 [[9 formula]]
 % công thức (giữ nguyên): m=\max(m_A,m_B),\quad l=e^{m_A-m}l_A+e^{m_B-m}l_B,\quad u=e^{m_A-m}u_A+e^{m_B-m}u_B,\quad O=u/l
 .cap Quy hai khối về cùng một mốc $m$, cộng mẫu với mẫu, tử với tử, và chỉ chia một lần ở cuối.
 [[/]]
 
-Điều cốt yếu là phép chia để dành tới cuối cùng. Nếu bạn cần cả log-sum-exp của hàng, nó có sẵn: $m+\ln l$.
+Điều cốt yếu là phép chia để dành tới cuối cùng. Bộ ba này còn cho sẵn log-sum-exp của hàng, tức log của tổng mọi $e^{s_j}$ mà bạn đã gặp ở IT9. Tổng ấy bằng $e^m\,l$, nên log của nó là $m+\ln l$.
 
 ## AT3.3 | Thử lại ví dụ vừa làm sai
 
@@ -74,9 +78,13 @@ Mốc chung là $m=\ln3$. Khối đầu phải nhân với $e^{0-\ln3}=1/3$, kh�
 
 Từ ví dụ này bạn rút ra được hai phép tự kiểm khi viết mã. Một là khi khối mới có điểm cao hơn mốc cũ, cả $l$ và $u$ cũ đều phải quy đổi; nếu chỉ cập nhật $m$, dữ liệu cũ vẫn nằm trên thước cũ. Hai là cộng cùng một số $c$ vào mọi điểm thì $m$ tăng $c$, còn $l$, $u$ và đầu ra đứng yên.
 
+:::far Loss của microbatch cũng hỏng đúng kiểu này
+Khi huấn luyện, batch lớn hay được chia thành nhiều microbatch. SF3 có một ví dụ hai phần: phần đầu 1 token, tổng loss $2$; phần sau 3 token, tổng loss $0$. Lấy trung bình của hai trung bình ra $1$, còn đáp số đúng là $2/4=0{,}5$. Tổng loss ở đó giữ vai $u$, số token giữ vai $l$, và cách chữa vẫn là cộng tử với tử, mẫu với mẫu rồi mới chia. Attention chỉ rắc rối hơn ở chỗ mỗi khối còn có mốc $m$ riêng.
+:::
+
 ## AT3.4 | Khối rỗng và sai số làm tròn
 
-Ví dụ trên quá sạch sẽ. Trong thực tế, một khối có thể nằm hoàn toàn trong tương lai của query, nên không có key nào hợp lệ. Cách xử lý đúng là coi nó góp khối lượng 0 và bỏ qua khi gộp. Nếu cứ máy móc tính $e^{-\infty-(-\infty)}$, bạn sẽ nhận NaN chứ không phải 0. Còn khi *cả hàng* không có key nào thì vẫn không có phân phối để chuẩn hóa, và bạn phải chọn quy ước như [AT1](lesson:at-operator) đã bàn.
+Ví dụ trên quá sạch sẽ. Trong thực tế, một khối có thể nằm hoàn toàn trong tương lai của query, nên không có key nào hợp lệ. Cách xử lý đúng là coi nó góp khối lượng 0 và bỏ qua khi gộp. Nếu cứ máy móc tính $e^{-\infty-(-\infty)}$, bạn sẽ nhận NaN, và NaN lan sang mọi khối gộp sau đó. Còn khi *cả hàng* không có key nào thì vẫn không có phân phối để chuẩn hóa, và bạn phải chọn quy ước như [AT1](lesson:at-operator) đã bàn.
 
 Trên giấy, chia khối kiểu gì cũng ra cùng một tổng. Trên máy thì cộng theo thứ tự khác nhau cho sai số làm tròn khác nhau, số quá nhỏ có thể mất hẳn, nên hai cách chia có thể lệch nhau chút ít. Khi người ta gọi FlashAttention là attention *chính xác* (exact), ý họ là nó tính cùng một hàm toán học, khác với các phương pháp xấp xỉ. Họ không hứa hai cách cài giống nhau từng bit.
 
@@ -84,18 +92,18 @@ Nếu có dropout, việc so sánh còn khó hơn. Hai lần chạy cùng xác s
 
 ## AT3.5 | FlashAttention tiết kiệm ở đâu?
 
-Trên GPU có một vùng nhớ nhỏ rất nhanh nằm ngay trong chip (SRAM) và một vùng lớn nhưng chậm hơn (HBM). FlashAttention cắt attention thành các khối vừa với SRAM, tính và cộng dồn ngay trong đó, không ghi cả ma trận điểm số hay xác suất ra HBM. Mẹo ba con số ở trên là thứ giúp nó làm vậy mà không mất chính xác.
+Phép gộp đã đúng, giờ mới tới chuyện nó giúp máy chạy nhanh hơn ra sao. Trên GPU có một vùng nhớ nhỏ rất nhanh nằm ngay trong chip (SRAM) và một vùng lớn nhưng chậm hơn (HBM). FlashAttention cắt attention thành các khối vừa với SRAM, tính và cộng dồn ngay trong đó, không ghi cả ma trận điểm số hay xác suất ra HBM. Mẹo ba con số ở trên là thứ giúp nó làm vậy mà không mất chính xác.
 
-Còn backward? Đường gradient đi qua softmax vẫn còn nguyên. Thay vì cất ma trận trọng số để dùng lại, nó lưu đầu ra cùng các số chuẩn hóa rồi tính lại điểm số của từng khối khi cần. Đây chính là đánh đổi giữa lưu và tính lại mà bạn đã gặp ở [BP3](lesson:bp-autograd).
+Ở lượt backward, đường gradient đi qua softmax vẫn còn nguyên. Thay vì cất ma trận trọng số để dùng lại, nó lưu đầu ra cùng các số chuẩn hóa rồi tính lại điểm số của từng khối khi cần. Đây chính là đánh đổi giữa lưu và tính lại mà bạn đã gặp ở [BP3](lesson:bp-autograd).
 
-Nhiều người nghe "attention nhanh hơn, tốn ít bộ nhớ hơn" rồi kết luận nó đã thành tuyến tính. Chưa đâu. Khi xử lý trọn một chuỗi, số cặp query và key vẫn tăng theo bình phương độ dài, và cặp nào cũng được tính. Chiều ngược lại, nói rằng thuật toán "chỉ đổi đường đọc ghi, số phép tính giữ y nguyên" cũng quá tay: tính lại làm tăng một số phép toán, còn FlashAttention 2 giảm các phép toán ngoài nhân ma trận và chia việc theo cách khác. Nhanh hơn bao nhiêu còn tùy shape, phần cứng, kiểu số, mask và backend.
+Nhiều người nghe "attention nhanh hơn, tốn ít bộ nhớ hơn" rồi kết luận nó đã thành tuyến tính. Thật ra khi xử lý trọn một chuỗi, số cặp query và key vẫn tăng theo bình phương độ dài, và cặp nào cũng được tính. Chiều ngược lại, nói rằng thuật toán "chỉ đổi đường đọc ghi, số phép tính giữ y nguyên" cũng quá tay: tính lại làm tăng một số phép toán, còn FlashAttention 2 giảm các phép toán ngoài nhân ma trận và chia việc theo cách khác. Nhanh hơn bao nhiêu còn tùy shape, phần cứng, kiểu số, mask và backend.
 
 ## AT3.6 | Ba loại bộ nhớ, đừng gộp làm một
 
 Khi ai đó nói "tiết kiệm bộ nhớ", hãy hỏi ngay: bộ nhớ nào?
 
 - **Ma trận attention trung gian** tăng theo bình phương độ dài. Softmax theo khối giúp ở đây.
-- **KV cache** tăng tuyến tính theo số token được giữ. GQA giúp ở đây, vì nó bớt số head K/V phải lưu.
+- **KV cache** tăng tuyến tính theo số token được giữ. GQA ở AT2 giúp ở đây, vì nó bớt số head K/V phải lưu.
 - **Trọng số mô hình** phụ thuộc số tham số, không liên quan tới độ dài chuỗi.
 
 Hai kỹ thuật đầu sửa hai chỗ khác nhau, nên một hệ thống có thể dùng cả hai. Bớt được ma trận trung gian lúc đọc prompt không có nghĩa là lúc sinh token bạn khỏi cần cache.

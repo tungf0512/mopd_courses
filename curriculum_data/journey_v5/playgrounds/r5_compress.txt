@@ -1,0 +1,3 @@
+qz-quantization | qz1clip | QZ1.4 | Bạn vừa tính rằng nhóm đông thì cắt ngọn mới có lời. Đây là 1.202 trọng số đồ chơi, hai số trong đó rất lớn. Kéo chấm tím để đặt vạch cuối, tìm chỗ tổng sai số thấp nhất, rồi đổi số bit và xem chỗ ấy chạy đi đâu.
+qz-calibration-qat | qz2round | QZ2.3 | GPTQ tự tìm chỗ nên làm tròn “sai”. Giờ bạn làm việc ấy bằng tay với năm trọng số: bấm vào một cột để đổi vạch, nhìn đầu ra trên sáu mẫu, rồi đem kết quả sang một miền khác.
+qz-pruning | qz3advise | QZ3.7 | Ba khách hàng, ba kiểu thiếu thốn. Bật tắt từng cách nén sao cho bộ nhớ, số phép nhân và chất lượng đều nằm trong vạch, và để ý cách nào làm một thanh đứng yên.

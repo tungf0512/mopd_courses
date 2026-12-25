@@ -22,8 +22,8 @@ Bạn trộn hai nguồn dữ liệu theo tỉ lệ một nửa, một nửa. T�
 - Ghi lại nguồn gốc, phiên bản, các bộ lọc và họ hàng của mỗi tài liệu.
 - Phân biệt trộn theo số tài liệu với trộn theo số token được chấm.
 - Nhận ra bốn chỗ dễ sai: ranh giới tài liệu, đóng gói, rò rỉ sang tập kiểm tra, và số lần đọc lại.
-.pre B2, TK1 và F8. Thêm SF3 nếu bạn muốn đối chiếu cách đóng gói trong SFT.
-.next LM2 đo xem mô hình dự đoán văn bản giữ riêng tốt tới đâu, vẫn theo các quy ước của bài này.
+.pre B2 về token, TK1 về việc cùng một đoạn chữ có thể tách thành những dãy token khác nhau, F8 về loss đoán token kế tiếp. PB1 nếu bạn muốn nhớ lại công thức Bayes trước mục LM1.6.
+.next LM2 đo xem mô hình dự đoán văn bản giữ riêng tốt tới đâu, vẫn theo các quy ước của bài này. SF3 gặp lại chuyện ghép chuỗi và mẫu số của loss, MT2 gặp lại chuyện trộn nguồn.
 [[/]]
 
 ## LM1.1 | Dữ liệu cũng là một phần của mục tiêu huấn luyện
@@ -46,7 +46,7 @@ Muốn biết bộ lọc thật sự làm gì, hãy đếm tỉ lệ giữ và b
 
 ## LM1.2 | Trùng lặp, và những câu hỏi thi bị lộ
 
-Web đầy bản sao. Lọc trùng tuyệt đối tìm những tài liệu giống nhau từng byte, sau khi đã chuẩn hóa theo một cách nào đó. Lọc gần trùng so dấu vân tay hoặc số n-gram chung để bắt các bản sửa nhẹ. Cách sau mạnh hơn nhưng có hai kiểu nhầm: gom các trang dùng chung một khuôn mà nội dung khác nhau, và bỏ sót bản dịch hay bản viết lại.
+Web đầy bản sao. Lọc trùng tuyệt đối tìm những tài liệu giống nhau từng byte, sau khi đã chuẩn hóa theo một cách nào đó. Lọc gần trùng thì so "dấu vân tay" của hai tài liệu, tức một bản tóm rất ngắn tính ra từ nội dung, hoặc đếm số n-gram chung, tức số cụm $n$ từ liền nhau mà cả hai cùng có. Nhờ vậy nó bắt được cả những bản chỉ sửa nhẹ. Cách sau mạnh hơn nhưng có hai kiểu nhầm: gom các trang dùng chung một khuôn mà nội dung khác nhau, và bỏ sót bản dịch hay bản viết lại.
 
 Vì sao trùng lặp nguy hiểm khi đánh giá? Giả sử một bài viết có bản gốc và một bản sửa vài chữ. Nếu bạn xáo mọi dòng rồi mới chia, bản gốc rơi vào tập huấn luyện, bản sửa rơi vào tập kiểm tra, và mô hình được chấm trên bài nó đã học. Cách tránh là **gom trước, chia sau**: xếp các tài liệu gần trùng hoặc cùng gốc vào một nhóm, rồi đưa cả nhóm về một phía.
 
@@ -54,11 +54,15 @@ Một câu hỏi họ hàng là dữ liệu huấn luyện có chứa đề củ
 
 ## LM1.3 | Một nửa tài liệu, bốn phần năm số token
 
-Đây là lời giải cho câu đố đầu bài. Nguồn A có tài liệu dài trung bình 100 token được chấm, nguồn B dài 400. Mỗi lần ta tung đồng xu để chọn nguồn. Sau rất nhiều lần, cứ một tài liệu A thì có một tài liệu B, nên phần token của B là
+Đây là lời giải cho câu đố đầu bài. Nguồn A có tài liệu dài trung bình 100 token được chấm, nguồn B dài 400. Mỗi lần ta tung đồng xu để chọn nguồn. Sau rất nhiều lần, cứ một tài liệu A thì có một tài liệu B. Một cặp như thế mang $100+400=500$ token, trong đó 400 là của B, nên phần token của B là
 
 $$\frac{400}{100+400}=0{,}8$$
 
 Muốn hai nguồn góp số token bằng nhau, phải chọn A thường xuyên gấp bốn lần: A với xác suất $0{,}8$, B với $0{,}2$. Kiểm tra lại: $0{,}8\times100=0{,}2\times400=80$. Trong thực tế còn có đóng gói, cắt bỏ phần thừa và trọng số loss, nên cách chắc chắn nhất là đếm ngay tại nơi optimizer nhận dữ liệu. Hãy giữ bốn cột riêng: số tài liệu, số token thô, số token đã đọc, và số token có loss.
+
+:::slow Vì sao lại là chọn A gấp bốn lần?
+Đếm trên mười lần bốc. Bốc đều thì được 5 tài liệu A và 5 tài liệu B, tức $500$ token của A so với $2000$ token của B. Bốc 8 lần A và 2 lần B thì được $800$ so với $800$. Tài liệu của B dài gấp bốn, nên A phải xuất hiện nhiều gấp bốn mới theo kịp.
+:::
 
 Đọc lại một nguồn nhỏ nhiều lần làm nó ảnh hưởng nhiều hơn, nhưng không làm nó giàu nội dung hơn. Vì vậy khi báo cáo, hãy ghi mỗi nguồn đã được đọc bao nhiêu lượt. Và khi thử nghiệm tỉ lệ trộn, đừng đổi hai thứ cùng lúc. Nếu bạn vừa tăng phần mã nguồn vừa huấn luyện lâu hơn, bạn sẽ không biết điểm tăng nhờ cái nào. Giữ nguyên mô hình và số token, rồi nhìn cả những nhóm **không** được tăng phần, vì chúng thường là bên trả giá.
 
@@ -90,14 +94,18 @@ Tiếp theo, chọn đúng một token ở ngay ranh giới và liệt kê nhữ
 
 ## LM1.6 | Bộ lọc giữ 90% trang tốt, mà gần nửa tập giữ lại là rác
 
-Giả sử trong số trang web thu về, chỉ 20% là trang tốt. Bộ lọc của bạn giữ được 90% trang tốt và chỉ giữ nhầm 20% trang kém. Nghe khá ổn. Ta đếm thử trên 1000 trang: có 200 trang tốt và 800 trang kém, nên bộ lọc giữ lại 180 trang tốt cùng 160 trang kém.
+Lọc dữ liệu là một bài toán Bayes giống hệt bài xét nghiệm ở [PB1](lesson:pb-events): bộ lọc là tín hiệu, còn tỉ lệ trang tốt ban đầu là tỉ lệ nền. Giả sử trong số trang web thu về, chỉ 20% là trang tốt. Bộ lọc của bạn giữ được 90% trang tốt và chỉ giữ nhầm 20% trang kém. Nghe khá ổn. Ta đếm thử trên 1000 trang: có 200 trang tốt và 800 trang kém, nên bộ lọc giữ lại 180 trang tốt cùng 160 trang kém.
 
 [[22 formula]]
 % công thức (giữ nguyên): \text{precision}=\frac{180}{180+160}\approx 0{,}529
-.cap Trong số trang được giữ lại, chỉ khoảng 53% là trang tốt.
+.cap Precision là phần trang tốt trong số trang được giữ lại. Ở đây chỉ khoảng 53%.
 [[/]]
 
 Lý do là trang kém đông gấp bốn từ đầu, nên một tỉ lệ nhỏ của đám đông ấy vẫn là một con số lớn. Vậy nên chỉnh cái gì? Hạ tỉ lệ giữ nhầm từ 20% xuống 5% thì chỉ còn 40 trang kém lọt qua, và precision lên $0{,}818$. Còn nếu cố vớt cho hết trang tốt, từ 90% lên 100%, precision chỉ nhích tới $0{,}556$. **Ở nguồn nhiều rác, siết phần giữ nhầm lợi hơn vớt thêm trang tốt.**
+
+:::far Cùng ba con số ấy còn quay lại nhiều lần
+Tỉ lệ nền, tỉ lệ giữ đúng và tỉ lệ giữ nhầm cũng quyết định chất lượng của dữ liệu suy luận tổng hợp ở [MT5](lesson:mt-reasoning-data), và của một vòng tự huấn luyện có bộ lọc ở [SI2](lesson:rsi-self-training). Ở đâu có một bộ chấm đứng trước dữ liệu huấn luyện, ở đó bạn nên hỏi ngay ba con số này.
+:::
 
 Siết ngưỡng cũng có giá của nó. Trang viết bằng phương ngữ, hoặc thuộc lĩnh vực hiếm, hay bị bộ lọc cho điểm thấp, và chúng sẽ biến mất đầu tiên. Vì vậy, như đã nói ở đầu bài, hãy đọc cả phần bị loại, chia theo ngôn ngữ và lĩnh vực.
 

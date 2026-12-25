@@ -19,13 +19,13 @@ Bạn đã biết công thức PPO, biết reward model, biết KL. Giờ có m�
 - Tính reward đã trừ KL, GAE, mức đích và hai loss cho ví dụ trong bài.
 - Phân biệt cờ nối giá trị, cờ nối advantage và mặt nạ loss; phân biệt kết thúc thật, hết giờ, padding và EOS do mô hình chọn.
 - Thấy được hậu quả của việc lấy chính mẫu hiện tại làm baseline, và của việc chia trung bình sai mẫu số.
-.pre HF2 và HF3; R4, R7 và R10. PG1–PG5 ngay sau đó mổ từng mảnh của công thức này.
+.pre HF3 về phí KL trên từng token; R4 về phép cắt; R7 và R10 về GAE và hai cờ. PG1–PG5 mổ từng mảnh của công thức này.
 .next FW3 đọc một nhật ký chạy thật; VR4 và VR5 về các biến thể ước lượng và rollout; HF7 về đánh giá độc lập.
 [[/]]
 
 ## HF4.1 | Bốn vai trò quanh một batch
 
-[R4](lesson:rl-ppo) đã giải thích PPO cùng bốn trường hợp của phép cắt, [R10](lesson:rl-actor-critic) đã giải thích GAE. Vậy còn thiếu gì? Thiếu sợi chỉ nối chúng lại: prompt vào, token sinh ra, reward được gắn vào token nào, critic dự đoán gì, và thứ nào phải đứng yên trong khi mô hình học. Hôm nay ta đi hết sợi chỉ ấy bằng một câu trả lời chỉ có hai token.
+[R4](lesson:rl-ppo) đã giải thích PPO cùng bốn trường hợp của phép cắt, [R10](lesson:rl-actor-critic) đã giải thích GAE. Còn thiếu sợi chỉ nối chúng lại: prompt vào, token sinh ra, reward được gắn vào token nào, critic dự đoán gì, và thứ nào phải đứng yên trong khi mô hình học. Hôm nay ta đi hết sợi chỉ ấy bằng một câu trả lời chỉ có hai token.
 
 Có bốn nhân vật. **Actor** sinh câu trả lời và được huấn luyện. **Mô hình tham chiếu** làm cái neo để tính KL. **Reward model** chấm điểm câu trả lời đã xong. **Critic** nhìn phần đã viết ở mỗi thời điểm và đoán tổng reward còn nhận được. Đó là bốn vai, không nhất thiết là bốn mô hình đầy đủ nằm cùng lúc trên GPU: chúng có thể dùng chung thân mô hình, hoặc lưu sẵn vài con số. Reward model và mô hình tham chiếu thường được đóng băng trong suốt giai đoạn này. Nếu bạn thay chúng giữa chừng, hãy ghi lại.
 
@@ -43,18 +43,20 @@ Có bốn nhân vật. **Actor** sinh câu trả lời và được huấn luy�
 
 Lấy một prompt, áp chat template, rồi cho $\pi_{\text{old}}$ sinh câu trả lời. $\pi_{\text{old}}$ là bản chụp của actor ngay lúc này. Cùng lúc, lưu lại ID các token, mặt nạ phần trả lời, log-xác suất của **từng token đã chọn**, và lý do dừng. Vì sao phải lưu ngay? Vì PPO cần so mô hình đang học với mô hình đã sinh dữ liệu. Nếu để tới sau khi actor đã cập nhật mới tính, bạn sẽ nhận được log-xác suất của một mô hình khác, và tỉ lệ sẽ sai mà không báo lỗi. Tương tự, nếu bộ sinh dùng top-p còn log-xác suất tính từ softmax đầy đủ, hai con số không cùng một phân phối, và bạn phải có cách xử lý chỗ lệch này.
 
-Token nào được coi là hành động? Chỉ những token do policy chọn. Prompt, padding và kết quả công cụ trả về phải được che đi. Riêng EOS do mô hình tự sinh **là** một hành động đàng hoàng: mô hình đã quyết định dừng ở đó. Về chỉ số, thời điểm $t$ là phần đã viết ngay trước token $a_t$, và $V_t$ là dự đoán từ phần ấy. Lệch đi một ô thì mọi tensor vẫn khớp kích thước, còn mức đích đã sai hết. Đây là kiểu lỗi khó tìm nhất trong cả vòng.
+Token nào được coi là hành động? Chỉ những token do policy chọn. Prompt, padding và kết quả công cụ trả về phải được che đi. Riêng EOS do mô hình tự sinh **là** một hành động đàng hoàng: mô hình đã quyết định dừng ở đó. Về chỉ số, trạng thái $s_t$ là phần đã viết ngay trước token $a_t$, và $V_t$ là dự đoán của critic từ phần ấy. Lệch đi một ô thì mọi tensor vẫn khớp kích thước, còn mức đích đã sai hết.
 
 ## HF4.3 | Bước 2: gắn reward cho từng token
 
-Reward model chỉ cho một điểm $S$ ở cuối câu. Phí KL thì tính được ở mỗi token: $k_t=\log\pi_{\text{old}}(a_t\mid s_t)-\log q(a_t\mid s_t)$, với $q$ là mô hình tham chiếu. Ghép lại, mỗi token bị trừ $\beta k_t$, và token cuối được cộng thêm $S$.
+Reward model chỉ cho một điểm $S$ ở cuối câu. Phí KL thì HF3 đã tách được về từng token: $k_t=\log\pi_{\text{old}}(a_t\mid s_t)-\log q(a_t\mid s_t)$, với $q$ là mô hình tham chiếu. Ghép lại, mỗi token bị trừ $\beta k_t$, và token cuối được cộng thêm $S$.
 
 [[11 formula]]
 % công thức (giữ nguyên): r_t=-\beta k_t+\mathbf 1\{t=T-1\}\,S
 .cap Ký hiệu $\mathbf 1\{\cdot\}$ bằng 1 khi điều kiện đúng, bằng 0 khi sai, nên chỉ token cuối nhận điểm $S$.
 [[/]]
 
-Câu trả lời của ta có hai token, token thứ hai là EOS thật. Cho $k=[0{,}2;\,-0{,}1]$, $\beta=0{,}5$, $S=1$. Token đầu nhận $-0{,}5\times0{,}2=-0{,}1$. Token cuối nhận $-0{,}5\times(-0{,}1)+1=1{,}05$. Tổng là $0{,}95$. Khoan, reward cuối lớn hơn cả điểm tối đa $1$? Không có gì sai. Ở token ấy, $\pi_{\text{old}}$ cho xác suất *thấp hơn* mô hình tham chiếu nên $k_t$ âm và khoản phí thành khoản thưởng nhỏ. KL chỉ chắc chắn không âm khi lấy trung bình. Để khỏi bối rối về sau, hãy ghi log điểm $S$ và phần KL thành hai cột riêng. Các reward này được đóng băng. Có cách cài đặt khác đặt KL thẳng trong loss, và đừng vô tình dùng cả hai cùng lúc.
+Câu trả lời của ta có hai token, token thứ hai là EOS thật. Cho $k=[0{,}2;\,-0{,}1]$, $\beta=0{,}5$, $S=1$. Token đầu nhận $-0{,}5\times0{,}2=-0{,}1$. Token cuối nhận $-0{,}5\times(-0{,}1)+1=1{,}05$. Tổng là $0{,}95$.
+
+Khoan, reward cuối lớn hơn cả điểm $S=1$? Không có gì sai. Ở token ấy, $\pi_{\text{old}}$ cho xác suất *thấp hơn* mô hình tham chiếu nên $k_t$ âm và khoản phí thành khoản thưởng nhỏ. KL chỉ chắc chắn không âm khi lấy trung bình. Để khỏi bối rối về sau, hãy ghi log điểm $S$ và phần KL thành hai cột riêng. Các reward này được đóng băng, theo lý do ở HF3.12. Có cách cài đặt khác đặt KL thẳng trong loss, và đừng vô tình dùng cả hai cùng lúc.
 
 ## HF4.4 | Bước 3: từ reward tới advantage
 
@@ -65,9 +67,9 @@ Giờ ta có reward cho mỗi token. Câu hỏi tiếp theo là token đó **t�
 .cap $b_t$ là cờ "có được cộng giá trị của bước sau không". $c_t$ là cờ "có được nối advantage của bước sau không". Trong ví dụ này hai cờ luôn bằng nhau, tới HF4.9 chúng sẽ tách ra.
 [[/]]
 
-Tính từ cuối. Token cuối là kết thúc thật nên hai cờ bằng 0: $\delta_1=1{,}05-0{,}6=0{,}45$ và $\hat A_1=0{,}45$. Token đầu còn bước sau nên hai cờ bằng 1: $\delta_0=-0{,}1+0{,}6-0{,}4=0{,}1$. Với $\lambda=1$, $\hat A_0=0{,}1+0{,}45=0{,}55$. Mức đích cho critic là $V+\hat A=[0{,}95;\,1{,}05]$. Kiểm lại bằng cách khác: cộng reward từ token đầu tới hết được $0{,}95$, từ token cuối được $1{,}05$. Khớp, vì với $\gamma=\lambda=1$ và câu kết thúc thật, mức đích chính là tổng reward thực nhận. Đổi sang $\lambda=0{,}8$ thì $\hat A_0=0{,}1+0{,}8\times0{,}45=0{,}46$, và mức đích thành $[0{,}86;\,1{,}05]$. Con số $0{,}86$ không phải tổng reward của ai cả, nó pha giữa reward thật và dự đoán của critic.
+Tính từ cuối. Token cuối là kết thúc thật nên hai cờ bằng 0: $\delta_1=1{,}05-0{,}6=0{,}45$ và $\hat A_1=0{,}45$. Token đầu còn bước sau nên hai cờ bằng 1: $\delta_0=-0{,}1+0{,}6-0{,}4=0{,}1$. Với $\lambda=1$, $\hat A_0=0{,}1+0{,}45=0{,}55$. Mức đích cho critic là $V+\hat A=[0{,}95;\,1{,}05]$.
 
-Còn khi câu bị cắt vì hết giới hạn độ dài? Có thể đó là luật chơi, hết giờ là hết bài. Cũng có thể bạn chỉ ngừng thu thập trong khi bài vẫn còn dở. Hai trường hợp cần cờ khác nhau, và một cờ "xong" duy nhất không đủ để mô tả. Ta sẽ quay lại chuyện này ở HF4.9.
+Kiểm lại bằng cách khác: cộng reward từ token đầu tới hết được $0{,}95$, từ token cuối được $1{,}05$. Khớp, vì với $\gamma=\lambda=1$ và câu kết thúc thật, mức đích chính là tổng reward thực nhận, tức mục tiêu Monte Carlo ở R7. Đổi sang $\lambda=0{,}8$ thì $\hat A_0=0{,}1+0{,}8\times0{,}45=0{,}46$, và mức đích thành $[0{,}86;\,1{,}05]$. Con số $0{,}86$ không phải tổng reward của ai cả, nó pha giữa reward thật và dự đoán của critic. Còn khi câu bị cắt vì hết giới hạn độ dài, hai cờ có thể khác nhau; HF4.9 sẽ nói rõ.
 
 [[18 anim]]
 % scene=gae id=anim-hf-ppo-2
@@ -75,13 +77,13 @@ Còn khi câu bị cắt vì hết giới hạn độ dài? Có thể đó là l
 
 ## HF4.5 | Bước 4: hai loss
 
-Tới lúc học. Log-xác suất cũ và advantage đứng yên. Chỉ có log-xác suất dưới actor hiện tại được tính lại, trên đúng những token đã sinh. Tỉ lệ của PPO là $\exp(\log\pi_\theta-\log\pi_{\text{old}})$, nhắc lại lần nữa, mẫu số là mô hình đã sinh dữ liệu chứ không phải mô hình tham chiếu. Actor tối đa mục tiêu đã cắt trên các token hợp lệ, critic hồi quy về mức đích đã đóng băng. Nhiều bản cài đặt còn cắt giá trị, chuẩn hóa advantage hay thêm thưởng entropy. Dùng thì được, nhưng ghi rõ hệ số.
+Tới lúc học. Log-xác suất cũ và advantage đứng yên. Chỉ có log-xác suất dưới actor hiện tại được tính lại, trên đúng những token đã sinh. Tỉ lệ của PPO là $\exp(\log\pi_\theta-\log\pi_{\text{old}})$. Đây là trọng số importance sampling ở F1, nên mẫu số phải là mô hình đã sinh dữ liệu, không phải mô hình tham chiếu. Actor tối đa mục tiêu đã cắt trên các token hợp lệ, critic hồi quy về mức đích đã đóng băng. Nhiều bản cài đặt còn cắt giá trị, chuẩn hóa advantage hay thêm thưởng entropy. Dùng thì được, nhưng ghi rõ hệ số.
 
 Giả sử sau vài bước, tỉ lệ ở hai token là $[1{,}1;\,0{,}9]$, với $\varepsilon=0{,}2$. Cả hai còn nằm trong khoảng $[0{,}8;\,1{,}2]$ nên chưa bị cắt. Nhân với advantage $[0{,}55;\,0{,}45]$ được $[0{,}605;\,0{,}405]$, trung bình $0{,}505$, vậy loss của actor là $-0{,}505$. Critic vẫn đoán $[0{,}4;\,0{,}6]$, lệch mức đích lần lượt $0{,}55$ và $0{,}45$. Nửa trung bình bình phương là $(0{,}55^2+0{,}45^2)/4=0{,}12625$. Thế là trọn một batch. Loss của actor âm là bình thường, nó không phải thước đo chất lượng.
 
 ## HF4.6 | Dùng lại batch tới bao giờ thì thôi?
 
-Sinh câu trả lời rất tốn, nên ai cũng muốn học đi học lại trên cùng một batch. Mỗi lần học, actor lại rời xa mô hình đã sinh dữ liệu thêm một chút, và phép cắt không chặn cứng được điều đó: sau một bước của optimizer, tỉ lệ hay KL vẫn có thể vượt mức bạn tưởng. Vì vậy hãy theo dõi KL so với $\pi_{\text{old}}$, tỉ lệ token bị cắt, độ lớn gradient và chất lượng trên tập giữ riêng. Đừng lẫn KL này với KL so với mô hình tham chiếu ở bước 2. Khi chạy nhiều GPU, phải chia cho tổng số token của **cả batch**. Lấy trung bình trên từng máy rồi trung bình các máy sẽ sai khi mỗi máy có số token khác nhau. HF4.11 sẽ tính cụ thể.
+Sinh câu trả lời rất tốn, nên ai cũng muốn học đi học lại trên cùng một batch. Mỗi lần học, actor lại rời xa mô hình đã sinh dữ liệu thêm một chút, và phép cắt không chặn cứng được điều đó: sau một bước của optimizer, tỉ lệ hay KL vẫn có thể vượt mức bạn tưởng. Vì vậy hãy theo dõi KL so với $\pi_{\text{old}}$, tỉ lệ token bị cắt, độ lớn gradient và chất lượng trên tập giữ riêng. Đừng lẫn KL này với KL so với mô hình tham chiếu ở bước 2.
 
 Một câu hỏi hay gặp là gradient được chảy tới đâu. Trong PPO như ta vừa dựng, nó không đi qua bước lấy mẫu token, không qua điểm reward, không qua mức đích của critic. Có những phương pháp khác cho gradient chảy qua thêm vài chỗ, theo một mục tiêu khác được suy ra riêng. Trước khi chạy lab, hãy thử một bài tập trên giấy: hai câu dài ngắn khác nhau, có padding, có một EOS thật. Với từng ô, ghi xem nó có reward không, có giá trị không, có loss actor không.
 
@@ -111,7 +113,7 @@ Những chỗ dừng cũng cần gọi đúng tên. EOS do mô hình chọn, tok
 
 ## HF4.9 | Hết giờ: nối giá trị hay cắt đứt?
 
-Đây là chỗ hai cờ $b_t$ và $c_t$ tách nhau. Bạn đang thu thập dữ liệu thì hết giờ, trong khi bài vẫn chưa xong. Bước cuối thu được có reward $1$, critic đoán trạng thái tiếp theo đáng giá $4$, $\gamma=0{,}9$. Bài còn dở, nên phần tương lai ấy có thật, và mức đích phải là $1+0{,}9\times4=4{,}6$. Vậy $b_t=1$. Nhưng ngay sau đó trong bộ đệm là một bài **khác**, bắt đầu từ đầu. Nếu nối advantage qua ranh giới, công trạng của bài sau sẽ chảy ngược vào bài trước. Vậy $c_t=0$. Một cờ "xong" không thể vừa bằng 1 vừa bằng 0, nên ta cần hai cờ.
+Đây là chỗ hai cờ $b_t$ và $c_t$ tách nhau, vẫn với bộ số bạn đã gặp ở R7 và R10. Bạn đang thu thập dữ liệu thì hết giờ, trong khi bài vẫn chưa xong. Bước cuối thu được có reward $1$, critic đoán trạng thái tiếp theo đáng giá $4$, $\gamma=0{,}9$. Bài còn dở, nên phần tương lai ấy có thật, và mức đích phải là $1+0{,}9\times4=4{,}6$. Vậy $b_t=1$. Nhưng ngay sau đó trong bộ đệm là một bài **khác**, bắt đầu từ đầu. Nếu nối advantage qua ranh giới, công trạng của bài sau sẽ chảy ngược vào bài trước. Vậy $c_t=0$. Một cờ "xong" không thể vừa bằng 1 vừa bằng 0, nên ta cần hai cờ.
 
 Còn nếu luật chơi nói hết giờ là hết bài thì không có tương lai nào cả, và mức đích chỉ là $1$. Cùng một dòng dữ liệu, hai cách hiểu cho $4{,}6$ và $1$, chênh nhau hơn bốn lần. Vì thế hãy quyết định luật trước, rồi mới đặt cờ. Khi batch có padding, các ô độn không được góp vào loss hay vào phép cộng dồn. Trạng thái dùng để đoán giá trị cuối phải là trạng thái **trước khi** khởi động bài mới, nếu không critic sẽ chấm nhầm mở đầu của bài sau.
 
@@ -119,19 +121,29 @@ Còn nếu luật chơi nói hết giờ là hết bài thì không có tương 
 
 Trừ baseline là mẹo quen thuộc để giảm nhiễu, và nó không làm lệch gradient trung bình, miễn là baseline không phụ thuộc vào hành động đang xét. Nhưng cách làm phổ biến là lấy trung bình reward của cả batch, mà trung bình ấy chứa cả mẫu hiện tại. Có $B$ mẫu độc lập của cùng một bài toán thì gradient trung bình chỉ còn $(1-1/B)$ lần gradient đúng. Trường hợp cực đoan cho thấy rõ nhất: $B=1$, mỗi mẫu tự so với chính nó, hiệu luôn bằng 0 và mô hình chẳng học được gì. Với $B=2$, còn đúng một nửa. $B$ lớn thì mất mát nhỏ dần.
 
-Muốn tránh, hãy so mỗi mẫu với trung bình của **những mẫu còn lại**, gọi là leave-one-out. Trong trường hợp các mẫu độc lập, cách này trả lại đủ gradient. Nó không hứa phương sai lúc nào cũng nhỏ hơn. Khi thêm chia độ lệch chuẩn, trộn nhiều prompt, phép cắt, câu dài ngắn khác nhau, thì mỗi thứ lại đổi ước lượng theo một kiểu. [PG3](lesson:pg-group-statistics) và [PG5](lesson:pg-weighting) phân tích từng thứ. Hai công thức cùng tên là "chuẩn hóa advantage" chưa chắc đang làm cùng một việc.
+Muốn tránh, hãy so mỗi mẫu với trung bình của **những mẫu còn lại**, gọi là leave-one-out. Trong trường hợp các mẫu độc lập, cách này trả lại đủ gradient.
+
+:::slow Một nửa ấy mất ở đâu?
+Hai mẫu được $1$ và $0$ điểm. Trung bình cả hai là $0{,}5$, nên mẫu đầu hơn mốc $0{,}5$. So với mẫu còn lại thì nó hơn hẳn $1$. Lúc nào cũng vậy: $r_1-\frac{r_1+r_2}2=\frac{r_1-r_2}2$. Một nửa cái mốc là điểm của chính mẫu đầu, nên nó tự trừ mất một nửa của mình. Với $B$ mẫu, phần tự trừ là $1/B$.
+:::
+
+Leave-one-out không hứa phương sai lúc nào cũng nhỏ hơn. Thêm chia độ lệch chuẩn, trộn nhiều prompt, phép cắt, câu dài ngắn khác nhau, thì mỗi thứ lại đổi ước lượng theo một kiểu; [PG3](lesson:pg-group-statistics) và [PG5](lesson:pg-weighting) phân tích từng thứ.
 
 ## HF4.11 | Chia cho 10 token hay chia cho 2 câu?
 
-Batch có hai câu. Câu một dài 2 token, loss trung bình $0{,}5$. Câu hai dài 8 token, loss trung bình $1$. Loss của batch là bao nhiêu? Tính theo token: $(2\times0{,}5+8\times1)/10=0{,}9$. Tính trung bình từng câu rồi trung bình hai câu: $0{,}75$. Cách đầu cho câu dài nhiều tiếng nói hơn, cách sau cho mỗi câu một phiếu. Cả hai đều chính đáng, miễn là bạn chọn có chủ ý. Chuyện hay xảy ra là bạn muốn cách đầu, nhưng mỗi câu nằm trên một GPU, mỗi máy tự lấy trung bình, rồi hệ thống trung bình hai máy. Bạn nhận về $0{,}75$ mà không hay biết.
+Tính xong loss của từng token rồi vẫn còn một phép chia. Batch có hai câu. Câu một dài 2 token, loss trung bình $0{,}5$. Câu hai dài 8 token, loss trung bình $1$. Loss của batch là bao nhiêu? Tính theo token: $(2\times0{,}5+8\times1)/10=0{,}9$. Tính trung bình từng câu rồi trung bình hai câu: $0{,}75$. Cách đầu cho câu dài nhiều tiếng nói hơn, cách sau cho mỗi câu một phiếu. Cả hai đều chính đáng, miễn là bạn chọn có chủ ý. Chuyện hay xảy ra là bạn muốn cách đầu, nhưng mỗi câu nằm trên một GPU, mỗi máy tự lấy trung bình, rồi hệ thống trung bình hai máy. Bạn nhận về $0{,}75$ mà không hay biết.
 
-Cộng dồn gradient qua nhiều microbatch cũng mắc đúng lỗi này. Muốn khớp với trung bình theo token của cả batch, phải biết trước tổng số token hợp lệ, chia cho nó, và tính cả việc framework có tự lấy trung bình gradient hay không. Cắt gradient ở từng microbatch rồi cộng cũng khác với cộng xong mới cắt. Nếu loss của actor chia theo token còn loss của critic chia theo câu, hệ số cân bằng giữa chúng cũng mất nghĩa ban đầu. Mỗi framework, mỗi phiên bản xử lý một kiểu, nên cách chắc nhất là tự thử với hai câu dài ngắn khác nhau như trên.
+Cộng dồn gradient qua nhiều microbatch cũng mắc đúng lỗi này, như SF3 đã tính cho SFT. Muốn khớp với trung bình theo token của cả batch, phải biết trước tổng số token hợp lệ, chia cho nó, và tính cả việc framework có tự lấy trung bình gradient hay không. Cắt gradient ở từng microbatch rồi cộng cũng khác với cộng xong mới cắt. Nếu loss của actor chia theo token còn loss của critic chia theo câu, hệ số cân bằng giữa chúng cũng mất nghĩa ban đầu. Mỗi framework, mỗi phiên bản xử lý một kiểu, nên cách chắc nhất là tự thử với hai câu dài ngắn khác nhau như trên.
 
 ## HF4.12 | Đọc nhật ký của một bước cập nhật
 
 Khi có chuyện, bạn sẽ mở nhật ký và gặp một loạt con số nghe na ná nhau. Tỉ lệ và phần trăm token bị cắt so actor hiện tại với mô hình đã sinh dữ liệu. KL ước lượng thường cũng so hai mô hình đó. Phí KL thì so với mô hình tham chiếu. Điểm nhiệm vụ đến từ reward model, còn entropy chỉ nói về độ phân tán của policy. Tỉ lệ đẹp trên những token đã sinh không cho biết gì về những chỗ chưa ai đi tới. Sinh dữ liệu mới thường xuyên giúp dữ liệu đỡ cũ, nhưng không sửa được một reward model chấm sai.
 
-Một nhật ký đủ để tìm lỗi gồm có: phiên bản mô hình đã sinh batch và phiên bản đang tính log-xác suất, ID token kèm mặt nạ, log-xác suất của token đã chọn, từng thành phần reward, giá trị cũ, hai cờ, advantage và mức đích, mẫu số của phép trung bình. Tách riêng con số chỉ để **xem** với con số thật sự **có gradient**, nhờ vậy bạn không tính KL hai lần. Điều hay là cả danh sách này kiểm được bằng tay trên batch hai token, trước khi thuê một GPU nào.
+Một nhật ký đủ để tìm lỗi gồm có: phiên bản mô hình đã sinh batch và phiên bản đang tính log-xác suất, ID token kèm mặt nạ, log-xác suất của token đã chọn, từng thành phần reward, giá trị cũ, hai cờ, advantage và mức đích, mẫu số của phép trung bình. Tách riêng con số chỉ để **xem** với con số thật sự **có gradient**, nhờ vậy bạn không tính KL hai lần. Cả danh sách này kiểm được bằng tay trên batch hai token, trước khi thuê một GPU nào.
+
+:::far Bỏ critic đi thì còn lại những gì?
+[GRPO](lesson:grpo) cho critic nghỉ việc và lấy trung bình điểm của nhóm câu cùng đề làm mốc. Khi đó GAE, $\lambda$, mức đích của critic và cờ nối giá trị đều biến mất, cả câu dùng chung một advantage. Chuyện tự so với chính mình ở HF4.10 thì quay lại, vì trung bình nhóm có chứa câu đang xét; [VR4](lesson:vr-estimators) tính đúng hệ số ấy cho nhóm $G$ câu. Log-xác suất cũ, mặt nạ và mẫu số thì vẫn phải canh như hôm nay.
+:::
 
 [[46 code]]
 .title HF4 · Hết giờ, baseline và mẫu số

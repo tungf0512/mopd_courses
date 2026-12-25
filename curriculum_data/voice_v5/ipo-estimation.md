@@ -19,7 +19,7 @@ Trong mã nguồn IPO có một con số bí ẩn: khoảng cách giữa câu th
 - Tính lực kéo ở hai phía của mức đích, và khoảng cách tối ưu khi người chấm bất đồng.
 - Giải một ví dụ mà ba cặp không thể cùng đạt mức đích.
 - Nhận ra khi nào mã nguồn lấy trung bình theo token, và vì sao khi đó $\tau$ mang nghĩa khác.
-.pre IP1; DP3 về cách chấm điểm và mặt nạ; DP5 về một cặp được chấm nhiều lần.
+.pre IP1 về mục tiêu và nghiệm của IPO; DP3 về cách chấm điểm và mặt nạ; DP5 về một cặp được chấm nhiều lần.
 .next SP1 đặt mức đích của IPO cạnh biên của SimPO; FW3 đọc mã nguồn theo phiên bản.
 [[/]]
 
@@ -31,11 +31,17 @@ $$\Big(h_\pi(W,L)-\frac1{2\tau}\Big)^2$$
 
 trong đó $h_\pi(W,L)$ là log-ratio so với mô hình tham chiếu của $W$ trừ của $L$. Còn ở [IP1](lesson:ipo-objective), mức đích của mỗi cặp là $(g_\mu(y)-g_\mu(z))/\tau$, phụ thuộc vào tỉ lệ thắng của hai câu. Làm sao một thứ thay đổi theo từng cặp lại biến thành một hằng số?
 
-Chìa khóa là kỳ vọng. Giả sử hai câu $y,z$ được rút **độc lập từ cùng một** $\mu$, và phiếu $I(y,z)$ bằng 1 với xác suất $p(y\succ z)$. Từng phiếu lẻ thì dĩ nhiên khác $g_\mu(y)-g_\mu(z)$. Nhưng khi nhân với $h_\pi$ rồi lấy trung bình trên mọi cặp, hai thứ cho cùng kết quả:
+Làm được vậy là nhờ lấy kỳ vọng. Giả sử hai câu $y,z$ được rút **độc lập từ cùng một** $\mu$, và phiếu $I(y,z)$ bằng 1 với xác suất $p(y\succ z)$. Từng phiếu lẻ thì dĩ nhiên khác $g_\mu(y)-g_\mu(z)$. Nhưng khi nhân với $h_\pi$ rồi lấy trung bình trên mọi cặp, hai thứ cho cùng kết quả:
 
 $$\mathbb E[h_\pi(y,z)\,I(y,z)]=\mathbb E\big[h_\pi(y,z)\,(g_\mu(y)-g_\mu(z))\big]$$
 
-Có được điều này là nhờ $h_\pi$ đổi dấu khi đổi chỗ hai câu, và hai chiều sở thích bù nhau. Khai triển bình phương ra, hai loss có cùng phần $h_\pi^2$, cùng phần chéo, chỉ khác một phần không dính tới policy. Vì vậy chúng có cùng nghiệm tối ưu.
+Có được điều này là nhờ $h_\pi$ là hiệu của hai số hạng, mỗi số hạng chỉ dính tới một câu, nên nó đổi dấu khi đổi chỗ hai câu; và nhờ hai chiều sở thích bù nhau.
+
+:::slow Thử đẳng thức ấy với hai câu
+Lấy ví dụ của IP1: $\mu$ chia đều, $80\%$ thích $A$, và gọi $h=h_\pi(A,B)$. Có bốn cách rút, mỗi cách $1/4$. Rút trùng câu thì $h_\pi=0$, bỏ qua. Rút $(A,B)$ thì tích trung bình là $0{,}8h$. Rút $(B,A)$ thì $h_\pi=-h$, phiếu trung bình $0{,}2$, được $-0{,}2h$. Vế trái: $\frac14(0{,}8h-0{,}2h)=0{,}15h$. Vế phải dùng hiệu điểm $0{,}3$ của IP1: $\frac14(0{,}3h+0{,}3h)=0{,}15h$. Khớp nhau.
+:::
+
+Giờ khai triển bình phương $(h_\pi-I/\tau)^2$ và $(h_\pi-(g_\mu(y)-g_\mu(z))/\tau)^2$. Hai loss có cùng phần $h_\pi^2$. Phần chéo cũng bằng nhau, theo đẳng thức trên. Chúng chỉ khác một phần không dính tới policy, nên có cùng nghiệm tối ưu. Vậy cứ thay hiệu tỉ lệ thắng bằng phiếu lẻ $I$ là được.
 
 Lập luận này dựa vào cách rút cặp. Nếu bạn đã lọc cặp theo phần thưởng, lấy hai câu từ hai mô hình khác nhau, hoặc đổi trọng số tùy ý, dữ liệu vẫn có đủ cột "thắng" và "thua", mã vẫn chạy, nhưng nó không còn chắc chắn hướng tới policy ở IP1 nữa.
 
@@ -51,7 +57,7 @@ Lập luận này dựa vào cách rút cặp. Nếu bạn đã lọc cặp theo
 
 ## IP2.2 | Số hai ở mẫu số từ đâu ra
 
-Một phiếu "$W$ thắng $L$" thật ra cho ta hai mẩu thông tin. Nhìn xuôi: $(W,L)$ có phiếu 1. Nhìn ngược: $(L,W)$ có phiếu 0. Gọi $h=h_\pi(W,L)$ thì chiều ngược lại là $-h$. Chiều xuôi muốn $h$ bằng $1/\tau$, chiều ngược muốn $-h$ bằng 0. Lấy trung bình hai yêu cầu:
+Thay phiếu vào thì mức đích của một cặp là $I/\tau$, tức $1/\tau$ khi thắng và 0 khi thua. Chưa thấy số hai đâu. Nó xuất hiện khi ta để ý rằng một phiếu "$W$ thắng $L$" thật ra cho hai mẩu thông tin. Nhìn xuôi: $(W,L)$ có phiếu 1. Nhìn ngược: $(L,W)$ có phiếu 0. Gọi $h=h_\pi(W,L)$ thì chiều ngược lại là $-h$. Chiều xuôi muốn $h$ bằng $1/\tau$, chiều ngược muốn $-h$ bằng 0. Lấy trung bình hai yêu cầu, bên trong là $h^2-h/\tau+1/(2\tau^2)$, rồi gom thành một bình phương:
 
 [[9 formula]]
 % công thức (giữ nguyên): \frac12\left[(h-\tau^{-1})^2+h^2\right]=\left(h-\frac{1}{2\tau}\right)^2+\frac{1}{4\tau^2}
@@ -66,7 +72,9 @@ Số hai chỉ là điểm giữa của hai yêu cầu ấy. Phần dư $1/(4\ta
 - $h=0{,}5$: loss và đạo hàm đều bằng 0, đứng yên.
 - $h=1$: loss $0{,}25$, đạo hàm $+1$, nên khoảng cách bị kéo xuống.
 
-Trường hợp cuối đáng dừng lại. Câu thắng vẫn là câu thắng, mà IPO lại giảm khoảng cách. DPO với nhãn cứng không bao giờ làm vậy; nó chỉ đẩy nhẹ dần. Mặt khác, loss bình phương có cái giá của nó: cặp càng xa mức đích thì lực càng lớn, không có giới hạn trên. Một cặp gán nhầm nhãn, nằm rất xa mức đích, có thể kéo cả mô hình rất mạnh. Vậy mức đích hữu hạn không đồng nghĩa với miễn nhiễm trước nhãn sai.
+Trường hợp cuối đáng dừng lại. Câu thắng vẫn là câu thắng, mà IPO lại giảm khoảng cách. DPO với nhãn cứng không bao giờ làm vậy; nó chỉ đẩy nhẹ dần.
+
+Loss bình phương cũng có cái giá của nó: cặp càng xa mức đích thì lực càng lớn, không có giới hạn trên. Ở [DP2](lesson:dpo-gradients), một cặp gán nhầm nhãn kéo mô hình với lực tối đa là $\beta$. Ở đây, cũng cặp ấy nếu nằm rất xa mức đích có thể kéo mạnh hơn nhiều. Vậy mức đích hữu hạn không đồng nghĩa với miễn nhiễm trước nhãn sai.
 
 ## IP2.3 | Khi tám người chọn A, hai người chọn B
 
@@ -77,21 +85,27 @@ Với một phiếu, IPO nhắm tới $c$. Với nhiều phiếu trái chiều t
 .cap Khoảng cách tối ưu là trung bình có trọng số của hai mức đích $c$ và $-c$: càng đồng thuận, càng gần $c$.
 [[/]]
 
+Muốn tự kiểm tra, cho đạo hàm bằng 0: $2p(h-c)+2(1-p)(h+c)=0$, gom lại được $h=pc-(1-p)c=(2p-1)c$. Loss bình phương luôn dừng ở trung bình như vậy, đúng điều [PB2](lesson:pb-moments) đã chỉ ra cho lời đoán tốt nhất.
+
 Với $p=0{,}8$ và $\tau=1$, $h^*=0{,}6\times0{,}5=0{,}3$, khớp đúng ví dụ ở IP1. Loss tại đó là $0{,}8\times(-0{,}2)^2+0{,}2\times(-0{,}8)^2=0{,}032+0{,}128=0{,}16$. Nó không về 0 được, vì không có $h$ nào chiều được cả hai nhóm người. Nếu loss của bạn chững lại ở một mức dương, có thể đó chỉ là mức bất đồng có sẵn trong nhãn.
 
-Có hai cách đọc sai hay gặp. Một là tính $\sigma(h^*)$ rồi mong nó bằng $0{,}8$; điều đó đúng với DPO, còn IPO khớp theo một cách khác. Hai là nghĩ $h=0$ nghĩa là hai câu có xác suất bằng nhau. Thật ra nó chỉ nghĩa là policy giữ nguyên tỉ lệ $q_A/q_B$ của mô hình tham chiếu.
+Có hai cách đọc sai hay gặp. Một là tính $\sigma(h^*)$ rồi mong nó bằng $0{,}8$. Kiểu đọc ấy là của DPO, nơi sigmoid của margin khớp với tỉ lệ phiếu như ở [DP5](lesson:dpo-noise-evaluation); IPO chỉ lấy trung bình hai mức đích. Hai là nghĩ $h=0$ nghĩa là hai câu có xác suất bằng nhau. Thật ra nó chỉ nghĩa là policy giữ nguyên tỉ lệ $q_A/q_B$ của mô hình tham chiếu.
 
 ## IP2.4 | Ba cặp không thể cùng hài lòng
 
-Giả sử dữ liệu nói $A>B$, $B>C$ và $A>C$. Hoàn toàn nhất quán, chẳng có vòng tròn nào. Thế mà IPO vẫn không thỏa mãn được cả ba.
+Loss không về 0 còn một lý do nữa, có mặt ngay cả khi mọi người đồng lòng. Giả sử dữ liệu nói $A>B$, $B>C$ và $A>C$. Hoàn toàn nhất quán, chẳng có vòng tròn nào. Thế mà IPO vẫn không thỏa mãn được cả ba.
 
 Lý do là khoảng cách cộng được: đi từ $A$ tới $C$ bằng đi từ $A$ tới $B$ rồi từ $B$ tới $C$. Nếu hai chặng đầu đều bằng $0{,}5$ thì cả quãng phải bằng $1$, trong khi IPO đòi $h_{AC}$ cũng bằng $0{,}5$. Với ba cặp có trọng số bằng nhau, nghiệm tốt nhất là thỏa hiệp. Lấy mô hình tham chiếu đều và điểm $[1/3;\ 0;\ -1/3]$, ba khoảng cách là $[1/3;\ 1/3;\ 2/3]$. Hai cặp đầu thiếu $1/6$, cặp cuối thừa $1/6$, và loss trung bình là $1/36$. Bạn có thể tự kiểm tra bằng cách giải bài toán với hai ẩn $h_{AB}$ và $h_{BC}$.
 
 Hãy nhớ hình ảnh này khi thấy một cặp bị *giảm* khoảng cách trong lúc huấn luyện. Có thể mã không hề đảo nhãn; cặp ấy chỉ đang nhường cho những cặp khác nối với nó. Với transformer, các câu còn dùng chung tham số nên việc nhường qua nhường lại càng phức tạp.
 
+:::far Thỏa hiệp ấy là một phép chiếu
+Ghép ba khoảng cách $(h_{AB},h_{BC},h_{AC})$ thành một vector. Vì khoảng cách cộng được, các vector làm được nằm trên một mặt phẳng, còn đích $(\frac12,\frac12,\frac12)$ nằm ngoài. IPO chọn điểm gần nhất trên mặt phẳng, đúng bài toán least squares ở [LA2](lesson:la-projection). Phần dư $(\frac16,\frac16,-\frac16)$ vuông góc với mặt phẳng, bạn thử kiểm tra. Đổi nhãn cặp cuối thành $C>A$ để có vòng tròn, đích thành $(\frac12,\frac12,-\frac12)$. Nó vuông góc hẳn với mặt phẳng, hình chiếu bằng 0, và policy đứng yên ở $q$, khớp với IP1.
+:::
+
 ## IP2.5 | Mã nguồn chia cho độ dài, bài toán thì không
 
-Mọi thứ ta suy ra tới giờ dùng log-xác suất của cả câu, tức tổng qua các token. Nhưng ở phiên bản TRL được ghim, nhánh IPO chia điểm của mỗi câu cho độ dài của nó trước khi tính bình phương. Ghi chú trong mã cho biết đây là quy ước triển khai đã trao đổi với nhóm tác giả. Vậy phần lý thuyết thuộc về dạng tổng, còn thứ bạn chạy là dạng trung bình, và khi hai câu dài ngắn khác nhau thì chia độ dài có thể đổi cả dấu của khoảng cách, như DP3 đã tính.
+Mọi thứ ta suy ra tới giờ dùng log-xác suất của cả câu, tức tổng qua các token. Nhưng ở phiên bản TRL được ghim, nhánh IPO chia điểm của mỗi câu cho độ dài của nó trước khi tính bình phương. Ghi chú trong mã cho biết đây là quy ước triển khai đã trao đổi với nhóm tác giả. Vậy phần lý thuyết thuộc về dạng tổng, còn thứ bạn chạy là dạng trung bình, và khi hai câu dài ngắn khác nhau thì chia độ dài có thể đổi cả dấu của khoảng cách, như ví dụ $+0{,}5$ thành $-0{,}5$ ở DP3.
 
 Thêm một chỗ dễ vấp nữa: API gọi tham số là `beta`, bài báo gọi là $\tau$. Hãy đối chiếu qua công thức: mức đích là một chia cho hai lần hệ số ấy. Đừng vì cùng tên `beta` mà chép giá trị từ DPO, SimPO hay KTO sang.
 

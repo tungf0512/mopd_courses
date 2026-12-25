@@ -19,11 +19,11 @@ Hai câu trả lời, một câu 1 token, một câu 3 token. Loss trung bình c
 - Suy ra vì sao chia cho độ dài thật làm baseline hết vô hại.
 - Thấy prompt nào nặng hơn khi số câu trả lời $G$ mỗi prompt khác nhau, và vì sao phải tính thống kê nhóm trước khi chia.
 - Chọn đúng mẫu số chung khi gộp gradient qua nhiều GPU hoặc nhiều microbatch.
-.pre R3 và R4; PG2 và PG3; HF4 có một batch dạng tensor để đối chiếu. VR5 và U1 sẽ bàn thêm các kiểu chuẩn hóa.
-.next FW3 đọc mã nguồn; KD4 về chấm điểm và mặt nạ; MR3 về kế toán token và dữ liệu cũ.
+.pre R3 về policy gradient và baseline; PG2 về phép cắt; PG3 về trung bình và độ lệch chuẩn của nhóm; HF4 có một batch dạng tensor để đối chiếu.
+.next VR5 và U1 bàn thêm các kiểu chuẩn hóa trong DAPO và Dr. GRPO; KD4 về chấm điểm và mặt nạ khi có teacher; FW3 đọc mã nguồn; MR3 về kế toán token và dữ liệu cũ.
 [[/]]
 
-Ở các bài trước, bạn đã có đủ mảnh ghép cho từng token: advantage, tỉ số, phép cắt. Bước cuối trông như thủ tục, `loss.mean()`. Hôm nay ta dừng lại đúng ở chữ `mean` ấy.
+Ở các bài trước, bạn đã có đủ mảnh ghép cho từng token: advantage (hành động này hơn mức trung bình bao nhiêu), tỉ số giữa policy đang học và policy đã sinh mẫu, rồi phép cắt của PPO. Bước cuối trông như thủ tục, `loss.mean()`. Hôm nay ta dừng lại đúng ở chữ `mean` ấy.
 
 ## PG5.1 | Một câu trả lời nặng bao nhiêu trong loss?
 
@@ -57,33 +57,39 @@ Muốn tính điểm trung bình của một trường, bạn có thể lấy tr
 
 Hai cách cuối chỉ hơn kém nhau hằng số $K$. Hai cách đầu lại phụ thuộc $T_i$, thứ mô hình vừa sinh ra và mỗi lần mỗi khác.
 
-Giờ thay số. Câu A có 1 token với loss 2. Câu B có 3 token, loss đều bằng 0. Trung bình theo câu là $(2+0)/2=1$. Trung bình theo token là $2/4=0{,}5$. Với $K=4$, cách dùng ngân sách cố định cho $2/(2\times4)=0{,}25$.
+Giờ thay số, với đúng hai câu bạn từng chia loss ở [SF3](lesson:sft-packing). Câu A có 1 token với loss 2. Câu B có 3 token, loss đều bằng 0. Trung bình theo câu là $(2+0)/2=1$. Trung bình theo token là $2/4=0{,}5$. Với $K=4$, cách dùng ngân sách cố định cho $2/(2\times4)=0{,}25$.
 
 Nhìn ba số này, bạn dễ nghĩ chỉ cần chỉnh learning rate là bù được. Với một hằng số chung thì gần đúng, dù ngay cả hằng số chung cũng có thể va vào Adam, vào ngưỡng cắt gradient, hay vào một số hạng phạt không được nhân cùng hệ số. Còn khi tương quan nặng nhẹ giữa các câu đã đổi thì không learning rate nào bù nổi.
 
+Ở SFT, chọn cách nào là chọn xem câu mẫu nào dạy nhiều hơn. Với RL thì còn thêm một tầng: độ dài $T_i$ do chính policy quyết định, nên chia cho nó là chạm vào thứ đang được học.
+
 ## PG5.3 | Vì sao phần thưởng cuối câu đi với tổng, không đi với trung bình?
 
-Để biết cách gộp nào bám đúng "phần thưởng kỳ vọng", ta quay về định nghĩa. Cố định một prompt. Câu trả lời $y$ được lấy từ $\pi_\theta$ và nhận phần thưởng $R(y)$. Gradient của phần thưởng kỳ vọng là $\mathbb E[R(y)\nabla\log\pi_\theta(y)]$. Xác suất cả câu là tích các xác suất token, nên log của nó là một **tổng**:
+Để biết cách gộp nào bám đúng "phần thưởng kỳ vọng", ta quay về định nghĩa. Cố định một prompt. Câu trả lời $y$ được lấy từ $\pi_\theta$ và nhận phần thưởng $R(y)$. Theo [R3](lesson:rl-pg), gradient của phần thưởng kỳ vọng là $\mathbb E[R(y)\nabla\log\pi_\theta(y)]$: câu nào được thưởng thì được làm cho dễ xảy ra hơn. Xác suất cả câu là tích các xác suất token, nên log của nó là một **tổng**:
 
 $$\nabla\log\pi_\theta(y)=\sum_t\nabla\log\pi_\theta(y_t\mid h_t)$$
 
 Ở đây $h_t$ là phần đã viết trước token thứ $t$. Vậy ước lượng cơ bản nhân $R$ với tổng, không có phép chia nào cho $T$. Nếu bạn chia thêm cho $T(y)$, mỗi câu bị giảm trọng số theo độ dài của chính nó.
 
-Vậy phép chia ấy đang tối ưu cái gì? Khi chưa có baseline và chưa cắt, $\mathbb E[(R/T)\nabla\log\pi]$ là gradient của $\mathbb E[R/T]$, tức phần thưởng tính trên mỗi token. Mục tiêu ấy có nghĩa, chỉ là khác mục tiêu ban đầu.
+Khi chưa có baseline và chưa cắt, phép chia ấy vẫn tối ưu một thứ gọi tên được. Coi $R(y)/T(y)$ là một phần thưởng mới của câu $y$ rồi dùng lại đúng công thức trên: $\mathbb E[(R/T)\nabla\log\pi]$ là gradient của $\mathbb E[R/T]$, tức phần thưởng tính trên mỗi token. Mục tiêu ấy có nghĩa, chỉ là khác mục tiêu ban đầu.
 
-Chuyện rắc rối hơn khi thêm baseline $b$, vốn chỉ phụ thuộc prompt. Bình thường $b$ biến mất khi lấy kỳ vọng. Nhưng giờ hệ số là $(R-b)/T$, và phần của $b$ để lại $-b\,\nabla\mathbb E[1/T]$. Lượng này nói chung khác 0, vì policy có thể thay đổi độ dài trung bình của câu trả lời. Mốc $b$ vẫn không phụ thuộc hành động, nhưng $b/T$ thì có.
+Chuyện rắc rối hơn khi thêm baseline $b$, mốc so sánh trừ vào phần thưởng cho đỡ nhiễu, vốn chỉ phụ thuộc prompt. Bình thường $b$ biến mất khi lấy kỳ vọng, vì $\mathbb E[\nabla\log\pi]=0$. Nhưng giờ hệ số là $(R-b)/T$, và phần của $b$ là $-b\,\mathbb E[\tfrac1T\nabla\log\pi]$. Lại dùng công thức trên, lần này với "phần thưởng" $1/T$, ta thấy nó bằng $-b\,\nabla\mathbb E[1/T]$. Lượng này nói chung khác 0, vì policy có thể thay đổi độ dài của câu trả lời.
+
+:::slow $b$ đâu có phụ thuộc câu trả lời, sao lại gây chuyện?
+Lấy $b=6$. Khi chưa chia, câu nào cũng bị trừ 6, không câu nào được lợi hơn câu nào. Giờ chia cho độ dài: câu 1 token bị trừ 6, câu 2 token bị trừ 3, câu 3 token chỉ bị trừ 2. Mốc $b$ vẫn giống nhau cho mọi câu, nhưng $b/T$ thì không. Câu dài bị trừ ít hơn, nên tính ra nó được nâng so với câu ngắn, dù bộ chấm chưa hề nói gì về độ dài.
+:::
 
 ## PG5.4 | Một phản ví dụ tính được trong đầu
 
-Ta kiểm lại lập luận trên bằng một trường hợp nhỏ nhất có thể. Mô hình chỉ biết trả lời hai câu. Câu A dài 1 token, được thưởng 1. Câu B dài 2 token, được thưởng 0. Hiện mỗi câu có xác suất $1/2$. Đạo hàm của log-xác suất theo logit của A là $+1/2$ nếu ra A và $-1/2$ nếu ra B. Gradient thật của phần thưởng kỳ vọng là $1/4$.
+Ta kiểm lại lập luận trên bằng một trường hợp nhỏ nhất có thể. Mô hình chỉ biết trả lời hai câu. Câu A dài 1 token, được thưởng 1. Câu B dài 2 token, được thưởng 0. Hiện mỗi câu có xác suất $1/2$. Đạo hàm của log-xác suất theo logit của A là $+1/2$ nếu ra A và $-1/2$ nếu ra B. Mỗi câu góp vào gradient một tích ba số: xác suất gặp nó, hệ số thưởng của nó, và đạo hàm vừa nói. Không có baseline thì chỉ A góp, vì B được thưởng 0. Gradient thật của phần thưởng kỳ vọng là $\frac12\cdot1\cdot\frac12=\frac14$.
 
-Lấy baseline $b=1/2$ và không chia độ dài: A góp $\frac12\cdot\frac12\cdot\frac12=\frac18$, B góp $\frac12\cdot(-\frac12)\cdot(-\frac12)=\frac18$. Tổng vẫn là $1/4$, đúng như lý thuyết về baseline.
+Lấy baseline $b=1/2$ và không chia độ dài, hai hệ số thưởng thành $+\frac12$ và $-\frac12$. A góp $\frac12\cdot\frac12\cdot\frac12=\frac18$, B góp $\frac12\cdot(-\frac12)\cdot(-\frac12)=\frac18$. Tổng vẫn là $1/4$, đúng như lý thuyết về baseline.
 
 Bây giờ chia hệ số cho độ dài. A dài 1 nên giữ nguyên. B dài 2 nên hệ số còn $-1/4$:
 
 $$\tfrac12\cdot\tfrac12\cdot\tfrac12+\tfrac12\cdot\left(-\tfrac14\right)\cdot\left(-\tfrac12\right)=\tfrac18+\tfrac1{16}=\tfrac3{16}$$
 
-Ta được $3/16$ thay vì $1/4$, dù baseline chẳng phụ thuộc gì vào việc chọn A hay B.
+Ta được $3/16$ thay vì $1/4$, dù baseline chẳng phụ thuộc gì vào việc chọn A hay B. Phần hụt $1/16$ nằm trọn ở B: câu dài này đáng lẽ góp $1/8$, giờ chỉ còn một nửa.
 
 Có một chi tiết dễ đánh lừa. Nếu bỏ baseline mà vẫn chia độ dài, ví dụ này lại cho đúng $1/4$. Đó là may mắn: câu dài duy nhất có phần thưởng 0, nên chia cho mấy cũng vẫn là 0. Vì vậy trước khi nói chia độ dài "chỉ để ổn định số học", hãy nói rõ bạn đang tối ưu mục tiêu nào.
 
@@ -99,11 +105,11 @@ Một lỗi hay gặp khác là tính thống kê nhóm quá muộn. Trung bình
 
 ## PG5.6 | Trung bình của các trung bình
 
-Giả sử batch được chia cho hai GPU. GPU 0 giữ tổng loss $S_0=2$ trên $D_0=1$ token. GPU 1 giữ $S_1=0$ trên $D_1=3$ token. Trung bình theo token toàn batch là $(S_0+S_1)/(D_0+D_1)=0{,}5$. Nhưng nếu mỗi GPU tự tính trung bình của mình rồi ta lấy trung bình hai số, kết quả là $(2+0)/2=1$. Hai GPU chạy cùng một hàm `masked_mean`, không dòng nào báo lỗi, và loss sai gấp đôi.
+Nguồn lệch thứ ba nằm ngoài công thức, ở chỗ bạn xếp dữ liệu lên máy. Giả sử batch được chia cho hai GPU. GPU 0 giữ tổng loss $S_0=2$ trên $D_0=1$ token. GPU 1 giữ $S_1=0$ trên $D_1=3$ token. Trung bình theo token toàn batch là $(S_0+S_1)/(D_0+D_1)=0{,}5$. Nhưng nếu mỗi GPU tự tính trung bình của mình rồi ta lấy trung bình hai số, kết quả là $(2+0)/2=1$. Hai GPU chạy cùng một hàm `masked_mean`, không dòng nào báo lỗi, và loss sai gấp đôi.
 
 Cách sửa phụ thuộc vào việc framework gộp gradient thế nào. Giả sử nó lấy trung bình gradient trên $W$ GPU và bạn muốn loss chung là $\sum_r S_r/D_{\text{global}}$. Khi đó mỗi GPU $r$ nên dùng loss $W\cdot S_r/D_{\text{global}}$, để phép chia cho $W$ về sau vừa khử hệ số $W$. Với ví dụ trên, hai GPU dùng $2\cdot2/4=1$ và 0, lấy trung bình được $0{,}5$. Nếu framework cộng thay vì lấy trung bình, hoặc đã tự nhân một hệ số tích lũy, thì hệ số $W$ này lại thành sai. Hãy tra cách nó gộp rồi mới nhân.
 
-Tích lũy gradient qua nhiều microbatch là cùng một câu chuyện. Cộng hết tử số rồi chia cho mẫu số chung thì đúng, miễn là trọng số mô hình không đổi giữa các lượt. Lấy trung bình của trung bình từng microbatch thì sai khi số token khác nhau.
+Tích lũy gradient qua nhiều microbatch, tức chia batch thành vài phần nhỏ chạy lần lượt cho vừa bộ nhớ, là cùng một câu chuyện. Cộng hết tử số rồi chia cho mẫu số chung thì đúng, miễn là trọng số mô hình không đổi giữa các lượt. Lấy trung bình của trung bình từng microbatch thì sai khi số token khác nhau.
 
 Còn nếu optimizer bước ngay sau mỗi minibatch, minibatch thứ hai đã gặp một mô hình khác. Bạn đang theo một lịch tối ưu khác, chứ không còn là chia nhỏ cho vừa bộ nhớ. [PG2](lesson:pg-clipping) cho thấy điều này còn ảnh hưởng tới cả tỉ số và phép cắt.
 
@@ -111,11 +117,11 @@ Còn nếu optimizer bước ngay sau mỗi minibatch, minibatch thứ hai đã 
 
 Nãy giờ ta nói "token hợp lệ" như thể ai cũng hiểu giống nhau. Token kết thúc câu (EOS) do mô hình tự sinh ra là một hành động, nên được tính. Token đệm (PAD) chỉ để lấp chỗ trống, nên không. Câu bị cắt vì quá dài cần có quy ước riêng.
 
-Khi ghép nhiều câu vào một hàng cho đỡ phí chỗ, che loss ở bước cuối là chưa đủ: attention và phép truy hồi của GAE cũng phải dừng đúng ranh giới giữa hai câu. [KD4](lesson:kd-contracts) mô tả kỹ cách đánh chỉ số và chấm điểm, còn R10 và HF4 nói về đích của critic và bootstrap. Trong PPO, advantage và đích của critic thường được giữ cố định; mọi bước chuẩn hóa hay cắt thêm nên ghi riêng.
+Khi ghép nhiều câu vào một hàng cho đỡ phí chỗ, che loss ở bước cuối là chưa đủ. Attention phải dừng đúng ranh giới giữa hai câu, và GAE cũng vậy: nó tính advantage bằng cách cộng dồn ngược từ cuối câu về đầu, nên nếu không dừng, phần thưởng của câu sau sẽ chảy sang câu trước. [KD4](lesson:kd-contracts) mô tả kỹ cách đánh chỉ số và chấm điểm, còn [R10](lesson:rl-actor-critic) và HF4 tách mặt nạ cho critic khỏi mặt nạ cho phép cộng dồn. Trong PPO, advantage và đích của critic thường được giữ cố định; mọi bước chuẩn hóa hay cắt thêm nên ghi riêng.
 
-Loss phụ cũng cần cùng kiểu trung bình. Nếu loss chính lấy trung bình theo câu còn KL lấy trung bình theo token, hệ số $\beta$ của bạn không còn cùng nghĩa với $\beta$ trong một công thức huấn luyện dùng chung một kiểu cho cả hai.
+Các loss đi kèm, như khoản phạt KL với hệ số $\beta$, cũng cần cùng kiểu trung bình. Nếu loss chính lấy trung bình theo câu còn KL lấy trung bình theo token, hệ số $\beta$ của bạn không còn cùng nghĩa với $\beta$ trong một công thức huấn luyện dùng chung một kiểu cho cả hai.
 
-Vậy nên khi so PPO với GRPO, hãy báo đủ: mục tiêu và cách gộp, số token hợp lệ thực tế, số prompt và số nhóm, số bước optimizer, chi phí sinh và chấm, cùng các thước đo chất lượng độc lập. Riêng đường loss đi xuống thì chưa cho biết phần thưởng kỳ vọng có tăng hay không.
+Khi so PPO với GRPO, hãy báo đủ: mục tiêu và cách gộp, số token hợp lệ thực tế, số prompt và số nhóm, số bước optimizer, chi phí sinh và chấm, cùng các thước đo chất lượng độc lập. Riêng đường loss đi xuống thì chưa cho biết phần thưởng kỳ vọng có tăng hay không.
 
 ## PG5.8 | Kẻ một tấm bảng trước khi viết mã
 
@@ -139,15 +145,16 @@ Trước khi nối vào một trainer thật, bạn nên kẻ bảng cho một b
 
 ## PG5.9 | Tính thử với hai prompt lệch số câu
 
-Mục PG5.5 nói prompt nhiều câu sẽ kéo loss về phía mình. Kéo bao nhiêu? Prompt A còn 2 câu, loss là $[1;1]$. Prompt B còn 4 câu, loss là $[3;3;3;3]$. Trung bình theo prompt là $(1+3)/2=2$. Trung bình theo câu là $(2+12)/6=7/3$. Không câu nào thay đổi, chỉ vì B được cấp nhiều chỗ hơn mà loss chung nghiêng về B.
+Mục PG5.5 nói prompt nhiều câu sẽ kéo loss về phía mình. Kéo bao nhiêu? Prompt A còn 2 câu, loss là $[1;1]$. Prompt B còn 4 câu, loss là $[3;3;3;3]$. Trung bình theo prompt là $(1+3)/2=2$. Trung bình theo câu là $(2+12)/6=7/3$. Không câu nào thay đổi, chỉ vì B được cấp nhiều chỗ hơn mà loss chung nghiêng về B. Nghịch lý Simpson ở [PB1](lesson:pb-events) có cùng gốc: số liệu từng nhóm giữ nguyên, trọng số khi gộp thì khác. Ở đó trọng số lệch làm bạn kết luận nhầm, còn ở đây nó đi thẳng vào gradient.
 
 Còn một cái bẫy tinh vi hơn. Giả sử bạn tính advantage cho cả nhóm xong mới phát hiện một câu bị bộ chấm báo ERROR và bỏ nó đi. Các câu còn lại vẫn mang trung bình và độ lệch chuẩn có phần đóng góp của câu đã biến mất. Hãy quyết định từ đầu: câu lỗi xử lý thế nào, và thống kê nhóm tính trước hay sau khi loại.
 
 Khi viết ra giấy, nên tách phép gộp thành ba tầng: tử số của từng token, mẫu số của từng câu (nếu có dùng), rồi mẫu số theo prompt hoặc toàn batch. Đối chiếu cả ba tầng trước và sau khi chia ra các GPU. [GR1](lesson:gr-group-design) bàn tiếp chuyện cấp chỗ cho từng prompt khác gì với loại prompt được giữ lại.
-
 ## PG5.10 | Che bớt token rồi thì chia cho cái gì?
 
-Mặt nạ thường được dùng cùng trọng số hiệu chỉnh khi mẫu đến từ một phân phối khác. Ta lấy một ví dụ hai hành động. Phân phối sinh mẫu là $b=(0{,}5;0{,}5)$, phân phối đích là $o=(0{,}8;0{,}2)$. Sau khi che hành động thứ hai, trọng số còn lại là $kM=(1{,}6;0)$. Phần loss là $f=(1;3)$.
+Tới giờ mọi token hợp lệ đều được tính như nhau. Khi mẫu đến từ một phân phối khác, mỗi token còn mang một trọng số hiệu chỉnh, và người ta hay che luôn những token có trọng số quá lệch. Lúc đó câu hỏi "chia cho cái gì" có thêm vài đáp án.
+
+Ta lấy một ví dụ hai hành động. Phân phối sinh mẫu là $b=(0{,}5;0{,}5)$, phân phối đích là $o=(0{,}8;0{,}2)$, nên trọng số importance sampling là $k=o/b=(1{,}6;0{,}4)$. Gọi $M$ là mặt nạ, bằng 1 nếu giữ và 0 nếu bỏ. Che hành động thứ hai thì $M=(1;0)$, trọng số còn lại là $kM=(1{,}6;0)$. Phần loss là $f=(1;3)$.
 
 Tử số trung bình là $0{,}5\times1{,}6\times1=0{,}8$. Từ đó có ba cách chia, đều nghe hợp lý:
 
@@ -155,15 +162,17 @@ Tử số trung bình là $0{,}5\times1{,}6\times1=0{,}8$. Từ đó có ba các
 - Chia cho tỉ lệ được giữ, $0{,}5$: ra $1{,}6$.
 - Chia cho tổng trọng số được giữ, $0{,}8$: ra $1$.
 
-Ba con số trả lời ba câu hỏi khác nhau. Hơn nữa, với batch hữu hạn, mẫu số cũng ngẫu nhiên nên tỉ số nói chung là một ước lượng có lệch. Khi gộp nhiều máy, hãy cộng tử số và mẫu số riêng rồi mới chia. Mặt nạ của loss chính cũng có thể khác mặt nạ của KL phụ hay của router.
+Trung bình thật theo $o$ là $0{,}8\times1+0{,}2\times3=1{,}4$, và không cách nào trong ba cách cho ra nó, vì phần của hành động bị che đã mất. Ba con số trả lời ba câu hỏi khác nhau. Con số cuối chẳng hạn là trung bình của đích, chỉ tính trên phần được giữ.
 
-Nếu mặt nạ xóa sạch batch thì sao? Cộng một $\epsilon$ nhỏ vào mẫu số sẽ tránh được phép chia cho 0, nhưng con số thu được không còn là trung bình của thứ gì, vì chẳng còn mẫu nào để lấy trung bình. [TM2](lesson:tm-selection-bias) đưa ra một cận sai số và cách xử lý riêng cho trường hợp rỗng.
+Với batch hữu hạn, mẫu số cũng ngẫu nhiên nên tỉ số nói chung là một ước lượng có lệch. Khi gộp nhiều máy, vẫn theo quy tắc ở PG5.6: cộng tử số và mẫu số riêng rồi mới chia. Mặt nạ của loss chính cũng có thể khác mặt nạ của KL phụ hay của router.
+
+Nếu mặt nạ xóa sạch batch thì sao? Cộng một $\epsilon$ nhỏ vào mẫu số sẽ tránh được phép chia cho 0, nhưng con số thu được không còn là trung bình của thứ gì, vì chẳng còn mẫu nào để lấy trung bình. [TM2](lesson:tm-selection-bias) dùng lại đúng ví dụ này, đưa ra một cận sai số và cách xử lý riêng cho trường hợp rỗng.
 
 ## PG5.11 | Hệ số của một lĩnh vực chưa phải là tiến bộ của lĩnh vực đó
 
 Trộn hai lĩnh vực vào một batch, ta gặp lại vấn đề cũ ở quy mô lớn hơn. Lĩnh vực A góp một câu 1000 token, lĩnh vực B góp một câu 100 token. Trung bình theo token cho A chiếm $10/11$, B chỉ còn $1/11$. Trung bình đều theo lĩnh vực cho mỗi bên $1/2$. Đây là trọng số trong phép gộp. Mô hình thật sự học được bao nhiêu ở mỗi bên còn tùy gradient trên từng token, entropy của teacher và trạng thái của optimizer.
 
-Với MOPD, bạn nên ghi xác suất lấy mẫu từng lĩnh vực, hệ số nhân loss, số token hợp lệ thực tế và mặt nạ, rồi từ đó tính hệ số hiệu dụng. [MI1](lesson:mi-objectives) nối các hệ số này với mục tiêu có trọng số. Muốn biết từng lĩnh vực tiến bộ ra sao thì phải đo, như [MR3](lesson:mr3) hướng dẫn, chứ đếm token không trả lời được.
+Với MOPD, nơi mỗi lĩnh vực có một teacher riêng dạy chung một student, bạn nên ghi xác suất lấy mẫu từng lĩnh vực, hệ số nhân loss, số token hợp lệ thực tế và mặt nạ, rồi từ đó tính hệ số hiệu dụng. [MI1](lesson:mi-objectives) nối các hệ số này với mục tiêu có trọng số. Muốn biết từng lĩnh vực tiến bộ ra sao thì phải đo, như [MR3](lesson:mr3) hướng dẫn, chứ đếm token không trả lời được.
 
 ## PG5.12 | Cắt một câu thành nhiều khúc
 

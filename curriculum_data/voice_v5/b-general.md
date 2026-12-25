@@ -18,8 +18,8 @@ Một học sinh thuộc lòng đáp án của mười đề cũ sẽ được �
 - Nhận ra underfit và overfit từ hai con số, rồi giải thích chúng bằng phân rã bias–variance.
 - Biết bốn cách điều chuẩn hay dùng và mỗi cách kìm mô hình ở chỗ nào.
 - Kể lại được double descent và grokking, và đặt đúng câu hỏi "nhớ hay hiểu" cho một mô hình ngôn ngữ.
-.pre N1 về loss và đánh giá, F1 về phương sai.
-.next W6 về kiểu tổng quát hóa theo trường hợp gần nhất, C1 về giới hạn của RLVR, U5 về nhiễm dữ liệu, và A6.6.
+.pre N1 cho loss và cách chấm điểm mô hình. N2 cho những mô hình đủ linh hoạt để học thuộc. F1 cho phương sai, thứ đo độ bấp bênh ở B3.2.
+.next CL1 bỏ luôn nhãn, nên "đúng" và "sai" phải định nghĩa lại. U5 và A6.6 soi chuyện mô hình đã thấy đề. C1 hỏi RL mở rộng năng lực hay chỉ làm lộ ra cái có sẵn. W6 cho thấy mô hình video làm theo ví dụ gần nhất thay vì theo quy luật.
 [[/]]
 
 Khả năng làm tốt trên dữ liệu mới được gọi là *generalization*, tức tổng quát hóa. Chữ "mới" cần nói rõ là mới theo nghĩa nào. Câu hỏi mới nhưng cùng dạng với lúc học là một chuyện. Câu hỏi thuộc một lĩnh vực mô hình chưa từng thấy là chuyện khác, thường khó hơn nhiều. Trước khi hỏi mô hình tổng quát hóa tốt không, hãy nói ra bạn đang nghĩ tới nhóm dữ liệu nào.
@@ -50,9 +50,11 @@ Hãy nghĩ tới việc vẽ một đường cong qua vài điểm đo có nhi�
 % id=polyfit
 [[/]]
 
-Trường hợp đầu gọi là *underfit*: mô hình chưa bắt được quy luật cần thiết. Lý do có thể là mô hình quá đơn giản, đầu vào thiếu thông tin, hoặc chỉ là tối ưu chưa tới nơi. Trường hợp sau gọi là *overfit*. Dấu hiệu của nó là sai số huấn luyện rất thấp mà sai số kiểm định lại cao. Khi so hai con số, nhớ đo chúng theo cùng một cách. Cũng đừng vội kết luận: khoảng cách ấy còn có thể đến từ việc tập kiểm định khó hơn, hoặc lấy từ một nguồn khác.
+Trường hợp đầu gọi là *underfit*: mô hình chưa bắt được quy luật cần thiết. Lý do có thể là mô hình quá đơn giản, đầu vào thiếu thông tin, hoặc chỉ là tối ưu chưa tới nơi.
 
-Vì sao mô hình quá đơn giản và mô hình quá linh hoạt đều cho kết quả kém? Tưởng tượng bạn thu thập lại dữ liệu nhiều lần, mỗi lần huấn luyện một mô hình $\hat f$ mới, rồi hỏi cả đám dự đoán tại cùng một điểm $x$. Trung bình của chúng có thể lệch khỏi giá trị thật $f(x)$. Bản thân chúng cũng có thể tản mát mỗi người một ý. Công thức dưới đây tách sai số thành đúng hai phần đó, cộng thêm nhiễu của dữ liệu.
+Trường hợp sau gọi là *overfit*. Dấu hiệu của nó là sai số huấn luyện rất thấp mà sai số kiểm định lại cao. Khi so hai con số, nhớ đo chúng theo cùng một cách. Cũng đừng vội kết luận: khoảng cách ấy còn có thể đến từ việc tập kiểm định khó hơn, hoặc lấy từ một nguồn khác.
+
+Vì sao mô hình quá đơn giản và mô hình quá linh hoạt đều cho kết quả kém? Tưởng tượng bạn thu thập lại dữ liệu nhiều lần, mỗi lần huấn luyện một mô hình $\hat f$ mới, rồi hỏi cả đám dự đoán tại cùng một điểm $x$. Trung bình của chúng có thể lệch khỏi giá trị thật $f(x)$. Bản thân chúng cũng có thể tản mát mỗi người một ý. Công thức dưới đây tách sai số thành đúng hai phần đó, cộng thêm phần nhiễu $\sigma^2$, vì nhãn $y$ ta đo được chỉ bằng $f(x)$ cộng một chút ngẫu nhiên.
 
 [[9 mathdeep]]
 % công thức (giữ nguyên): \mathbb{E}\big[(y-\hat{f}(x))^2\big]=\underbrace{\big(\mathbb{E}[\hat{f}(x)]-f(x)\big)^2}_{\text{bias}^2}+\underbrace{\operatorname{Var}\big(\hat{f}(x)\big)}_{\text{variance}}+\underbrace{\sigma^2}_{\text{nhiễu}}
@@ -66,6 +68,10 @@ Vì sao mô hình quá đơn giản và mô hình quá linh hoạt đều cho k�
 .origin Ta có phân rã này bằng cách khai triển bình phương sai số rồi lấy kỳ vọng trên các bộ dữ liệu huấn luyện ngẫu nhiên, với giả định nhiễu có trung bình 0 và độc lập với mô hình. Phần bias và variance ở bài M1–M2 đi từ cùng một ý.
 [[/]]
 
+:::slow Thử tách bằng hai mô hình
+Giá trị thật là $7$. Hai lần huấn luyện cho hai dự đoán, $4$ và $6$. Sai số bình phương trung bình là $(3^2+1^2)/2=5$. Giờ đi đường vòng. Trung bình hai dự đoán là $5$, lệch $2$ so với $7$, nên bias bình phương là $4$. Mỗi dự đoán cách trung bình ấy $1$, nên variance là $1$. Cộng lại $4+1=5$, khớp. Muốn giảm con số $5$ ấy, bạn có hai chỗ để sửa, và chúng cần hai cách chữa khác nhau.
+:::
+
 ## B3.3 | Bốn cách giữ mô hình khỏi học vẹt
 
 Khi mô hình có dấu hiệu bám vào nhiễu, ta tìm cách kìm nó lại. Các kỹ thuật làm việc này gọi chung là *điều chuẩn* (regularization). Mỗi cách trong bốn thẻ dưới đây đặt lực cản ở một chỗ khác: lên trọng số, lên đường truyền trong mạng, lên thời gian học, và lên chính dữ liệu.
@@ -78,18 +84,26 @@ Khi mô hình có dấu hiệu bám vào nhiễu, ta tìm cách kìm nó lại. 
 - Thêm dữ liệu :: Thường là cách mạnh nhất. Dữ liệu càng nhiều và đa dạng, học thuộc càng khó, học quy luật càng có lợi.
 [[/]]
 
+:::far Chịu lệch một chút để bớt tản mát
+Kéo trọng số về 0 làm mô hình lệch đi, đổi lại nó bớt nhảy theo từng bộ dữ liệu. PB2 đã gặp cuộc đổi chác này ở đồng xu công bằng: luôn đoán $0{,}4$ thì lệch, mà sai số vẫn nhỏ hơn tung một lần rồi tin kết quả. LA2.6 gọi nó là ridge, ST1.4 đọc nó như một prior. Sang RL, bạn sẽ gặp lại nó ở núm $\lambda$ của GAE (R10.2): $\lambda=0$ ít nhiễu nhưng tin hết vào critic, $\lambda=1$ thì ngược lại.
+:::
+
 ## B3.4 | Khi mô hình lớn hơn lại tốt lên lần nữa
 
 Theo câu chuyện vừa kể, tăng độ phức tạp thì sai số kiểm tra giảm, chạm đáy rồi tăng mãi. Belkin rồi Nakkiran cùng cộng sự quan sát thấy một đoạn nữa của câu chuyện. Trong một số thiết lập, sai số lên tới đỉnh quanh lúc mô hình vừa đủ sức khớp hết dữ liệu huấn luyện (ngưỡng nội suy), rồi *giảm xuống lần thứ hai* khi mô hình còn lớn hơn nữa. Vì thế hiện tượng này có tên *double descent*. Đỉnh nằm ở đâu, có rõ hay không là tùy dữ liệu, loại mô hình, cách huấn luyện và thước đo, nên bạn không thể lấy một đường cong rồi áp cho mọi mô hình. [Nakkiran và cộng sự](https://arxiv.org/abs/1912.02292) có nhiều hình đáng xem.
+
+Vì sao qua đỉnh lại có thể tốt lên? Khi tham số nhiều hơn mức cần để khớp, có vô số bộ tham số cùng khớp hoàn hảo, giống hệ có nhiều ẩn hơn phương trình ở LA2.5. Sai số huấn luyện không phân biệt được chúng nữa. Từ đó trở đi, chất lượng trên dữ liệu mới tùy vào việc cách huấn luyện dẫn ta tới bộ nào.
 
 :::key Trong phân phối và ngoài phân phối
 Bài W6 kể về các mô hình sinh video làm rất tốt khi đề giống lúc học (*trong phân phối*) nhưng hỏng khi gặp điều kiện lạ (*ngoài phân phối*, OOD), vì chúng bắt chước ví dụ gần nhất thay vì học quy luật. Bài U7 (RL's Razor) hỏi một câu khác: học điều mới mà không quên điều cũ thì làm thế nào? Cả hai đều thuộc về tổng quát hóa, chỉ khác ở chỗ "dữ liệu mới" nghĩa là gì.
 :::
 
+Lab dưới đây dựng lại nửa đầu của câu chuyện bằng những đa thức bạn đã kéo thử ở B3.2. Đa thức bậc 11 có 12 hệ số cho 12 điểm, tức vừa chạm ngưỡng nội suy. Lab dừng ở đó, nên bạn sẽ thấy sai số tăng trở lại chứ chưa thấy lần giảm thứ hai.
+
 [[15 code]]
 .title Đa thức: học chưa tới, vừa khít và quá tay
 .prompt Lấy 12 điểm từ hàm $\sin(3x)$ rồi cộng thêm nhiễu. Khớp đa thức bậc 1, 3, 5, 9, 11. Với mỗi bậc, so sai số trên 12 điểm huấn luyện với sai số trên đường cong thật. Trước khi chạy, hãy đoán bậc nào cho sai số kiểm tra thấp nhất.
-.explain Sai số kiểm tra lần lượt khoảng $0{,}1933$; $0{,}0068$; $0{,}0124$; $0{,}0219$; $0{,}0357$. Sai số huấn luyện thì chỉ có giảm, tới bậc 9 và 11 gần như bằng 0. Bậc 11 đi qua hầu hết 12 điểm nhưng đoán đường cong thật kém hơn bậc 3 khoảng năm lần. Ở đây ta so với hàm gốc không nhiễu; nếu so với các nhãn mới có nhiễu, mọi con số sẽ cao hơn.
+.explain Sai số kiểm tra lần lượt khoảng $0{,}1933$; $0{,}0068$; $0{,}0124$; $0{,}0219$; $0{,}0357$. Sai số huấn luyện thì chỉ có giảm, tới bậc 9 và 11 gần như bằng 0. Bậc 11 đi qua cả 12 điểm nhưng đoán đường cong thật kém hơn bậc 3 khoảng năm lần. Ở đây ta so với hàm gốc không nhiễu; nếu so với các nhãn mới có nhiễu, mọi con số sẽ cao hơn.
 [[/]]
 
 ## B3.5 | Grokking: bỗng nhiên hiểu ra sau rất lâu
@@ -98,7 +112,7 @@ Power và cộng sự (2022) huấn luyện mạng nhỏ trên những bài toá
 
 Vậy khớp hết dữ liệu huấn luyện chưa phải lúc việc học kết thúc. Có thể có nhiều lời giải cùng khớp dữ liệu, một số chỉ là ghi nhớ, một số nắm được quy luật, và điều chuẩn có thể đẩy mô hình từ loại đầu sang loại sau.
 
-Với mô hình ngôn ngữ, câu hỏi "nhớ hay hiểu" xuất hiện khắp nơi. Nó giải được bài này vì đã thấy lời giải trên mạng (bài U5) hay vì biết cách giải? Nó làm theo quy luật hay theo trường hợp giống nhất từng gặp (bài W6)? RL mở rộng năng lực hay chỉ làm rõ những gì đã có sẵn (chương C1)? Ba công cụ giúp bạn lần ra câu trả lời: giữ một tập đánh giá sạch, thử cả ngoài phân phối, và so điểm trên các câu hỏi công bố trước với sau thời điểm mô hình được huấn luyện.
+Với mô hình ngôn ngữ, câu hỏi "nhớ hay hiểu" xuất hiện khắp nơi. Nó giải được bài này vì đã thấy lời giải trên mạng (bài U5) hay vì biết cách giải? Nó làm theo quy luật hay theo trường hợp giống nhất từng gặp (bài W6)? RL mở rộng năng lực hay chỉ làm rõ những gì đã có sẵn (bài C1)? Ba công cụ giúp bạn lần ra câu trả lời: giữ một tập đánh giá sạch, thử cả ngoài phân phối, và so điểm trên các câu hỏi công bố trước với sau thời điểm mô hình được huấn luyện.
 
 [[19 summary]]
 .items
@@ -113,13 +127,13 @@ Với mô hình ngôn ngữ, câu hỏi "nhớ hay hiểu" xuất hiện khắp 
 
 ## B3.6 | Bạn cũng có thể làm lộ đề
 
-Nói tới lộ đề, ta thường nghĩ tới câu hỏi kiểm tra nằm lẫn trong dữ liệu huấn luyện. Còn một đường khác kín hơn, đi qua chính bạn. Mỗi lần nhìn điểm trên tập kiểm tra rồi sửa cấu hình, bạn đã chuyển một chút thông tin từ đề thi vào mô hình. Trong các bài về scaling law cũng vậy: cấu hình để dành kiểm tra dự đoán mà lại được dùng để chọn khoảng khớp, thì không còn là để dành nữa. Hãy tách riêng dữ liệu để dò lỗi, dữ liệu để chọn cách huấn luyện, và dữ liệu để chốt kết luận. Tỉ lệ chia thì tùy bạn có bao nhiêu dữ liệu.
+Nói tới lộ đề, ta thường nghĩ tới câu hỏi kiểm tra nằm lẫn trong dữ liệu huấn luyện. Còn một đường khác kín hơn, đi qua chính bạn. Mỗi lần nhìn điểm trên tập kiểm tra rồi sửa cấu hình, bạn đã chuyển một chút thông tin từ đề thi vào mô hình. SY2 sẽ tính bằng số: thử nhiều phương án rồi báo điểm cao nhất thì con số bị thổi lên bao nhiêu. Trong các bài về scaling law cũng vậy: cấu hình để dành kiểm tra dự đoán mà lại được dùng để chọn khoảng khớp, thì không còn là để dành nữa. Hãy tách riêng dữ liệu để dò lỗi, dữ liệu để chọn cách huấn luyện, và dữ liệu để chốt kết luận. Tỉ lệ chia thì tùy bạn có bao nhiêu dữ liệu.
 
 Mỗi loại kiểm tra cũng chỉ trả lời một câu hỏi. Ép mô hình khớp hoàn toàn một batch nhỏ là cách hay để biết mã chạy đúng, nhưng nó không cho biết mô hình hiểu ngôn ngữ, giữ được kỹ năng cũ hay làm được lĩnh vực mới. "Mã đúng", "đang học" và "làm được việc" là ba điều phải kiểm tra bằng ba cách.
 
 ## B3.7 | Điểm tổng tăng mà nhóm nào cũng giảm
 
-Mô hình A đạt $0{,}9$ ở câu dễ và $0{,}6$ ở câu khó. Đề có một nửa câu dễ, một nửa câu khó, nên điểm chung là $0{,}75$. Mô hình B chỉ đạt $0{,}88$ và $0{,}58$, kém A ở cả hai nhóm. Vậy mà B báo điểm $0{,}85$. Mẹo nằm ở đề của B: 90% là câu dễ, nên điểm chung là $0{,}9\times0{,}88+0{,}1\times0{,}58=0{,}85$. Chấm B trên đề 50/50 như A thì chỉ còn $0{,}73$. Vì vậy trước khi nói một bản cập nhật "tổng quát hóa tốt hơn", hãy báo điểm từng nhóm và quy về cùng tỉ lệ trộn.
+Mô hình A đạt $0{,}9$ ở câu dễ và $0{,}6$ ở câu khó. Đề có một nửa câu dễ, một nửa câu khó, nên điểm chung là $0{,}75$. Mô hình B chỉ đạt $0{,}88$ và $0{,}58$, kém A ở cả hai nhóm. Vậy mà B báo điểm $0{,}85$. Mẹo nằm ở đề của B: 90% là câu dễ, nên điểm chung là $0{,}9\times0{,}88+0{,}1\times0{,}58=0{,}85$. Chấm B trên đề 50/50 như A thì chỉ còn $0{,}73$. Đây là nghịch lý Simpson bạn đã gặp ở PB1.8. Vì vậy trước khi nói một bản cập nhật "tổng quát hóa tốt hơn", hãy báo điểm từng nhóm và quy về cùng tỉ lệ trộn.
 
 Cách chia dữ liệu cũng đánh lừa được bạn. Nếu nhiều dòng cùng đến từ một người dùng, một họ tài liệu hay một khuôn mẫu, chia ngẫu nhiên theo dòng sẽ đưa những dòng gần như giống nhau vào cả hai phía. Khi mô hình sẽ phục vụ người dùng mới, hãy chia theo người dùng. Khi nó phải chạy trong tương lai, hãy chia theo thời gian. Và giữ tập kiểm tra ngoài mọi quyết định, kể cả chọn khuôn prompt hay cách giải mã. [MC1](lesson:mc-design) dạy cách tính độ bất định khi so hai mô hình trên cùng câu hỏi, còn [LM1](lesson:lm-corpus) theo dấu dữ liệu trùng và nhiễm đề ở tầng dữ liệu gốc.
 

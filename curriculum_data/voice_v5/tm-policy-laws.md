@@ -22,13 +22,13 @@ Trong mã có một biến tên `old_logprobs`. "Old" ở đây là mô hình đ
 - Phân biệt phân phối đã sinh dữ liệu, mốc cũ, mô hình đang học, và teacher hoặc mô hình tham chiếu.
 - Tách tỉ số thành hai phần trước khi cắt ngưỡng, và nhận ra khi thiếu phần của tiền tố.
 - Biết cần lưu gì về bộ lấy mẫu và phiên bản trọng số để tính lại được xác suất.
-.pre Chương 5; F1 và PB2 về xác suất; PG1 và SD8.
+.pre Bài 5 về tỉ số $k$ của IcePop; F1 và PB2 về importance sampling; PG1 về mục tiêu của PPO; SD8 về log-xác suất lúc sinh.
 .next TM2 về việc lọc token làm lệch trung bình, TM3 về cách tìm nguyên nhân trong hệ thống.
 [[/]]
 
-## TM1.1 | Bốn vai diễn trên cùng một sân khấu
+## TM1.1 | Bốn xác suất cho cùng một token
 
-Ta đứng ở một tiền tố $h$, tức prompt cộng những token đã viết, và nhìn token tiếp theo $a$. Có bốn xác suất đáng quan tâm:
+Bài 5 đã dùng ba chữ $b$, $o$, $p_\theta$. Giờ ta định nghĩa chúng cho chặt, và thêm một chữ thứ tư. Ta đứng ở một tiền tố $h$, tức prompt cộng những token đã viết, và nhìn token tiếp theo $a$. Có bốn xác suất đáng quan tâm:
 
 - $b(a\mid h)$: phân phối đã **thật sự sinh ra** token này.
 - $o(a\mid h)$: mốc cũ, được giữ cố định để đo xem mô hình đi xa tới đâu.
@@ -46,9 +46,9 @@ Khi $b$ và $o$ khác nhau, ta tách phép chia thành hai chặng. $k=o/b$ sử
 
 Tỉ số giữa teacher và student không nằm trong hai chặng này. Nó là tín hiệu dạy. Và một mô hình tham chiếu đã đóng băng cũng không thay được cho $b$, dù cả hai cùng đứng yên.
 
-Tại sao phải tách, khi nhân lại vẫn ra một số? Vì ở giữa có phép cắt ngưỡng. Lấy $b(A)=0{,}5$, $o(A)=0{,}6$, $p_\theta(A)=0{,}66$. Ta có $k=1{,}2$, $r=1{,}1$, tích là $1{,}32$. Với khoảng clip $[0{,}8;\,1{,}2]$, $r=1{,}1$ còn nằm trong. Nhưng tích $1{,}32$ đã vượt. Cắt $r$ rồi nhân $k$ cho $1{,}32$ khi $A=1$; cắt thẳng tích thì chỉ còn $1{,}2$. Đó là hai loss khác nhau.
+Nhân lại vẫn ra một số, vậy mà ta vẫn phải tách, vì ở giữa có phép cắt ngưỡng của PPO. Lấy $b(A)=0{,}5$, $o(A)=0{,}6$, $p_\theta(A)=0{,}66$. Ta có $k=1{,}2$, $r=1{,}1$, tích là $1{,}32$. Với khoảng clip $[0{,}8;\,1{,}2]$, $r=1{,}1$ còn nằm trong. Nhưng tích $1{,}32$ đã vượt. Cắt $r$ rồi nhân $k$ cho $1{,}32$ khi $A=1$; cắt thẳng tích thì chỉ còn $1{,}2$. Đó là hai loss khác nhau.
 
-Khi $k\ge0$ và được giữ cố định, bạn có thể đưa $k$ vào trong: $k\min(rA,\operatorname{clip}(r)A)=\min(krA,\,k\operatorname{clip}(r)A)$. Nhánh bị cắt là $k$ nhân $\operatorname{clip}(r)$, tuyệt đối không phải $\operatorname{clip}(kr)$.
+Khi $k\ge0$ và được giữ cố định, bạn có thể đưa $k$ vào trong: $k\min(rA,\operatorname{clip}(r)A)=\min(krA,\,k\operatorname{clip}(r)A)$. Nhánh bị cắt là $k$ nhân $\operatorname{clip}(r)$, khác với $\operatorname{clip}(kr)$. Phép cắt sinh ra để giữ mô hình đừng rời mốc quá xa, nên nó chỉ nên nhìn vào $r$; đưa cả $kr$ vào thì độ lệch của hai máy cũng ăn mất một phần khoảng cho phép.
 
 [[7 anim]]
 % scene=versions id=anim-tm-policy-laws-1
@@ -62,7 +62,7 @@ Khi $k\ge0$ và được giữ cố định, bạn có thể đưa $k$ vào tron
 
 ## TM1.2 | Sửa đúng token mà vẫn sai trung bình
 
-Cố định một tiền tố $h$, rút token $a$ từ $b$. Nhân $k$ vào đóng góp $f$, ta được trung bình theo $o$: $\mathbb E_b[kf]=\mathbb E_o[f]$, miễn là $b$ có thể rút ra mọi token mà $o$ dùng. Đẹp. Nhưng đẳng thức chỉ nói về token tại $h$, còn chuyện $h$ xuất hiện bao nhiêu lần trong dữ liệu thì vẫn do $b$ quyết định.
+Gọi đúng tên rồi, ta kiểm tra xem $k$ sửa được tới đâu. Cố định một tiền tố $h$, rút token $a$ từ $b$. Gọi $f$ là đóng góp của token ấy vào trung bình cần tính, chẳng hạn advantage của nó. Nhân $k$ vào $f$, ta được trung bình theo $o$: $\mathbb E_b[kf]=\mathbb E_o[f]$, miễn là $b$ có thể rút ra mọi token mà $o$ dùng. Nhưng đẳng thức chỉ nói về token tại $h$, còn chuyện $h$ xuất hiện bao nhiêu lần trong dữ liệu thì vẫn do $b$ quyết định.
 
 Một cây hai bước cho thấy rõ. Ở bước đầu, $b$ chọn nhánh L hoặc R với xác suất $1/2$ mỗi bên, còn $o$ chọn L với xác suất $3/4$ và R với $1/4$. Ở bước hai, cả hai đều tung đồng xu cân bằng để chọn hành động $0$ hoặc $1$. Cho $f=1$ nếu đang ở L và $f=0$ nếu đang ở R.
 
@@ -70,20 +70,26 @@ Một cây hai bước cho thấy rõ. Ở bước đầu, $b$ chọn nhánh L h
 
 Chỗ thiếu nằm ở bước đầu. Tỉ số của nó là $k_1=1{,}5$ trên L và $0{,}5$ trên R. Nhân thêm vào: $\mathbb E_b[k_1k_2f]=\frac12\times1{,}5=3/4$. Khớp.
 
-Vậy phép sửa ở bước hai hoàn toàn đúng, chỉ là nó sửa sai chỗ. Trong mô hình ngôn ngữ, trạng thái chính là các token đã viết, nên chuyện này xảy ra ngay từ token thứ hai. Cộng qua cả từ điển cũng không giúp: khi ấy $f(h)$ không còn phụ thuộc việc rút token hiện tại, nhưng tỉ số của các token trước vẫn cần, và những tiền tố chưa ai ghé vẫn chưa có dữ liệu. [OD1](lesson:od-sequence-gradients) đi tiếp khi chính phân phối các tiền tố cũng thay đổi theo tham số.
+:::slow Đếm bằng $400$ câu
+Để $b$ sinh $400$ câu: chừng $200$ câu vào L, $200$ câu vào R. Nếu $o$ là người sinh thì phải là $300$ và $100$. Ở bước hai mọi câu đều có $k_2=1$, nên đếm lại vẫn $200$ và $200$. Chỉ khi mỗi câu ở L được đếm $1{,}5$ lần và mỗi câu ở R được đếm nửa lần, ta mới có $300$ và $100$.
+:::
+
+Phép sửa ở bước hai hoàn toàn đúng, chỉ là nó sửa sai chỗ. Trong mô hình ngôn ngữ, trạng thái chính là các token đã viết, nên chuyện này xảy ra ngay từ token thứ hai. Cộng qua cả từ điển cũng không giúp: khi ấy $f(h)$ không còn phụ thuộc việc rút token hiện tại, nhưng tỉ số của các token trước vẫn cần, và những tiền tố chưa ai ghé vẫn chưa có dữ liệu. [OD1](lesson:od-sequence-gradients) đi tiếp khi chính phân phối các tiền tố cũng thay đổi theo tham số.
 
 ## TM1.3 | Nhân dồn tỉ số từ đầu câu
 
-Tính cho cả câu thì sao? Giả sử hai bên dùng cùng phân phối prompt, cùng môi trường, cùng quy tắc dừng và độ dài hữu hạn. Khi đó tỉ số xác suất của câu là tích tỉ số của từng bước. Nếu đóng góp $f_t$ chỉ nhìn vào những gì xảy ra tới bước $t$, ta chỉ cần nhân tới bước $t$:
+Cây hai bước chỉ cần nhân thêm một tỉ số. Với câu dài hơn, giả sử hai bên dùng cùng phân phối prompt, cùng môi trường, cùng quy tắc dừng và độ dài hữu hạn. Khi đó tỉ số xác suất của câu là tích tỉ số của từng bước. Nếu đóng góp $f_t$ chỉ nhìn vào những gì xảy ra tới bước $t$, ta chỉ cần nhân tới bước $t$. Các tỉ số phía sau có trung bình bằng $1$ dù đoạn trước ra sao, nên nhân vào chỉ thêm nhiễu.
 
 [[15 formula]]
 % công thức (giữ nguyên): W_{1:t}=\prod_{j=1}^{t}\frac{o(a_j|h_j)}{b(a_j|h_j)},\qquad \mathbb E_b[W_{1:t}f_t(h_t,a_t)]=\mathbb E_o[f_t(h_t,a_t)].
 .cap Nhân tỉ số của mọi bước từ đầu câu tới bước $t$, ta đổi được cả tiền tố lẫn token hiện tại từ $b$ sang $o$.
 [[/]]
 
-Nếu $f_t$ còn chứa reward của các bước sau, bạn không được tùy tiện bỏ các tỉ số phía sau. Phải lập luận lại cho return hoặc cho hàm giá trị.
+Bạn đã gặp đúng công thức này ở R14 dưới tên PDIS: mỗi reward chỉ nhân các tỉ số tới lúc nó xảy ra. Ở đó hai policy là cũ và mới, ở đây là máy sinh câu và mốc của máy huấn luyện. Nếu $f_t$ còn chứa reward của các bước sau, bạn không được tùy tiện bỏ các tỉ số phía sau. Phải lập luận lại cho return hoặc cho hàm giá trị.
 
 Đẳng thức này nói về **giá trị** của một trung bình, khi hai phân phối đã cố định, $b$ phủ hết $o$ và kỳ vọng tồn tại. Một bản cài đặt thật còn có clip, mặt nạ, chia theo độ dài và advantage tách khỏi gradient, mỗi thứ một ảnh hưởng, nên đừng suy từ đây ra rằng gradient của nó không chệch. Nếu công cụ hay môi trường của hai bên cũng khác nhau, tỉ số của mô hình thôi là chưa đủ. [R14](lesson:rl-evaluation) dành riêng cho việc đánh giá một policy bằng dữ liệu của policy khác.
+
+Nhân dồn hàng trăm tỉ số còn có cái giá đã thấy ở [R22](lesson:rl-offpolicy): đúng về trung bình nhưng trọng số nổ rất nhanh. Đó là một lý do người ta hay chỉ sửa từng token, và chấp nhận rằng tiền tố vẫn thuộc về $b$.
 
 [[17 anim]]
 % scene=importance id=anim-tm-policy-laws-2
@@ -92,15 +98,15 @@ Nếu $f_t$ còn chứa reward của các bước sau, bạn không được tù
 
 ## TM1.4 | $b$ là phân phối sau khi đã nắn
 
-Mô hình cho ba token xác suất $(0{,}6;\,0{,}3;\,0{,}1)$. Bạn lấy mẫu với top-2. Vậy $b$ là gì? Nhiều người chép luôn ba số ấy. Nhưng thứ thật sự sinh ra dữ liệu là phân phối **sau** khi cắt: $(2/3;\,1/3;\,0)$.
+Mọi đẳng thức ở trên đòi $b$ rút được những gì $o$ dùng. Điều kiện ấy hỏng dễ hơn bạn tưởng. Mô hình cho ba token xác suất $(0{,}6;\,0{,}3;\,0{,}1)$, và bạn lấy mẫu với top-2. Khi ghi $b$, nhiều người chép luôn ba số ấy. Nhưng thứ thật sự sinh ra dữ liệu là phân phối **sau** khi cắt, chia lại cho tổng $0{,}9$: $(2/3;\,1/3;\,0)$.
 
-Nếu $o$ là phân phối gốc, tỉ số ở hai token còn lại đều bằng $0{,}9$. Trung bình của tỉ số theo $b$ cũng là $0{,}9$ thay vì $1$. Phần $0{,}1$ biến mất chính là token thứ ba. $b$ không bao giờ rút nó, nên không có cách đánh trọng số nào trên các mẫu đã có cho biết chuyện gì xảy ra với nó. Đây là thiếu dữ liệu, không phải sai số làm tròn.
+Nếu $o$ là phân phối gốc, tỉ số ở hai token còn lại đều bằng $0{,}9$, vì $0{,}6:\frac23=0{,}3:\frac13=0{,}9$. Trung bình của tỉ số theo $b$ cũng là $0{,}9$ thay vì $1$. Phần $0{,}1$ biến mất chính là token thứ ba. $b$ không bao giờ rút nó, nên không có cách đánh trọng số nào trên các mẫu đã có cho biết chuyện gì xảy ra với nó. Đây là thiếu dữ liệu, không phải sai số làm tròn.
 
 Temperature, mặt nạ ngữ pháp, repetition penalty, hay trộn thêm teacher vào lúc sinh đều tạo ra một $b$ mới. Lưu log-xác suất gốc rất tiện để so hai máy. Nhưng khi chia để hiệu chỉnh, mẫu số phải là xác suất mà bộ lấy mẫu đã thật sự dùng. Cái tên `old_logprobs` không nói cho bạn biết nó là số nào. [SD8](lesson:sd-protocol) liệt kê những gì cần ghi khi lấy mẫu, còn [GR3](lesson:gr-update-audit) có bảng tỉ số cho một lần cập nhật.
 
 ## TM1.5 | Tỉ số lệch, nhưng lệch vì đâu?
 
-Giả sử $k=o/b$ lớn bất thường. Riêng con số ấy không chỉ ra nguyên nhân, nên ta chèn thêm vài lần chấm ở giữa. Gọi $v$ là checkpoint đã sinh câu, $u$ là mốc cũ, $\theta$ là mô hình hiện tại. Trên cùng các mã token:
+Giả sử $k=o/b$ lớn bất thường. Riêng con số ấy không chỉ ra nguyên nhân, nên ta chèn thêm vài lần chấm ở giữa, như cách chèn mốc $o$ để tách $k$ khỏi $r$. Gọi $v$ là checkpoint đã sinh câu, $u$ là mốc cũ, $\theta$ là mô hình hiện tại. Trên cùng các mã token:
 
 - Máy huấn luyện chấm bằng $v$, so với máy sinh câu dùng $v$ và cùng cách chấm: đây là lệch giữa **hai máy**.
 - Máy huấn luyện chấm bằng $u$, so với bằng $v$: đây là lệch do **khác phiên bản**.
@@ -130,7 +136,7 @@ Sau bài này, bạn thử lập một phiếu tỉ số cho hệ thống của 
 
 ## TM1.6 | Một câu trả lời, hai tác giả
 
-Một câu đang viết dở bằng trọng số $v_1$ thì hệ thống nạp $v_2$ và viết tiếp. Xác suất thật của câu là tích các xác suất có điều kiện, mỗi đoạn theo đúng phiên bản đã viết nó. Chấm lại toàn bộ bằng phiên bản mới nhất $v_3$ cho bạn một con số hữu ích, nhưng nó không thay đổi được lịch sử: những token kia vẫn do $v_1$ và $v_2$ viết ra.
+Một câu đang viết dở bằng trọng số $v_1$ thì hệ thống nạp $v_2$ và viết tiếp. Xác suất thật của câu là tích các xác suất có điều kiện, mỗi đoạn theo đúng phiên bản đã viết nó. Lấy câu hai token: $v_1$ viết token đầu với xác suất $0{,}5$, $v_2$ viết token sau với xác suất $0{,}4$, thì $b$ của câu là $0{,}5\times0{,}4=0{,}2$. Chấm lại toàn bộ bằng phiên bản mới nhất $v_3$ cho bạn một con số hữu ích, nhưng nó không thay đổi được lịch sử: những token kia vẫn do $v_1$ và $v_2$ viết ra.
 
 Nhân tỉ số của từng token cũng chưa đủ, vì tiền tố nào xuất hiện, và câu nào kịp viết xong để vào batch, vẫn chịu ảnh hưởng của các phiên bản cũ. Hệ thống có thể giữ nguyên một phiên bản cho tới hết câu, hoặc cho phép đổi giữa chừng. Đó là hai thiết kế khác nhau, và phải biết mình đang dùng cái nào. [KC3](lesson:kc-partial-rollouts) chỉ ra những gì cần ghi cho từng đoạn: token, log-xác suất, phiên bản, và nhóm nào đủ điều kiện để học.
 

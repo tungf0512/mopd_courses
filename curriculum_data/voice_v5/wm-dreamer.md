@@ -13,17 +13,19 @@ Một vận động viên nhắm mắt, chạy lại cú nhảy trong đầu hà
 @body
 
 [[0 meaning]]
-.why W1 nói về ý tưởng luyện tập trong mô hình. Dòng PlaNet và Dreamer là nơi ý tưởng ấy thành một hệ thống chạy được từ hình ảnh. Tên gọi "Dreamer" dùng chung cho ba đời khá khác nhau, nên đọc mã mà không phân biệt được các mảnh ghép thì rất dễ trộn lẫn.
+.why W1 nói về ý tưởng luyện tập trong mô hình. Dòng PlaNet và Dreamer là nơi ý tưởng ấy thành một hệ thống chạy được từ hình ảnh. Tên gọi "Dreamer" dùng chung cho ba đời khá khác nhau, nên bài tách riêng từng mảnh ghép để khi đọc mã bạn biết mình đang nhìn đời nào.
 .learn
 - Theo dõi khi nào mô hình được nhìn quan sát thật, khi nào nó phải tự đoán.
 - Hiểu hai chiều kéo của KL và chỗ đặt sàn, nhìn qua đường đi của gradient.
 - Tính $\lambda$-return có tín hiệu kết thúc và giá trị cuối đoạn; phân biệt hai cách tính gradient cho actor.
 - Đọc symlog, two-hot, chuẩn hóa return, và biết bản lab trong bài đã lược bỏ những gì.
-.pre W1; F3 và BP3 về gradient, đóng băng và detach; R7, R10 về bootstrap và GAE; IT4 về KL.
-.next W3 dùng mô hình để tìm kiếm; O8 bàn về độ bất định của mô hình; PG4 cho thấy hai loss bằng nhau vẫn có thể khác gradient.
+.pre W1 về latent, belief và MPC; F3 về hai cách lấy gradient qua một phép gieo ngẫu nhiên; BP3 về đóng băng và detach; R7, R10 về $\lambda$-return, bootstrap và critic; IT4 về KL.
+.next W3 dùng mô hình để tìm kiếm ngay trước mỗi nước đi; PG4 cho thấy hai loss bằng nhau vẫn có thể khác gradient; U8 về critic trong RL cho LLM.
 [[/]]
 
-Mọi thành viên trong gia đình này đều có chung một trái tim: một mô hình dự đoán tương lai trong không gian latent, có bộ nhớ. Quanh nó là các phần được huấn luyện riêng. Mô hình học từ dữ liệu thật, actor và critic học từ tưởng tượng, mỗi phần có loss riêng và có những chỗ gradient bị chặn. Khi nghe chữ "end-to-end", đừng hình dung một loss duy nhất chảy qua tất cả.
+PlaNet và cả ba đời Dreamer dùng chung một bộ phận chính: một mô hình có bộ nhớ, dự đoán tương lai trong không gian latent. Ở Dreamer, quanh nó còn có actor (chọn hành động) và critic (đoán tổng reward tương lai). Mô hình học từ dữ liệu thật, actor và critic học từ tưởng tượng, mỗi phần có loss riêng và có những chỗ gradient bị chặn. Khi nghe chữ "end-to-end", đừng hình dung một loss duy nhất chảy qua tất cả.
+
+Bộ phận chính ấy tên là RSSM. Nó phải trả lời hai câu: tới giờ đã xảy ra những gì, và những gì còn chưa biết.
 
 [[2 mathdeep]]
 .name RSSM: trạng thái gồm một phần chắc chắn và một phần ngẫu nhiên
@@ -38,7 +40,9 @@ Mọi thành viên trong gia đình này đều có chung một trái tim: một
 
 ## W2.1 | PlaNet: có mô hình rồi thì tính ngay, chưa cần actor
 
-Có RSSM trong tay, cách dùng đơn giản nhất là cách bạn đã học ở W1: MPC. **PlaNet** lấy mẫu nhiều chuỗi hành động, cho mô hình tưởng tượng kết quả của từng chuỗi ngay trong latent, rồi dùng CEM để tìm chuỗi tốt nhất. Nó không học một mạng actor nào. Bộ giải mã ảnh cũng chỉ có mặt lúc huấn luyện để ép latent giữ thông tin; khi chấm điểm các chuỗi, chẳng cần vẽ ra tấm ảnh nào. PlaNet còn huấn luyện mô hình đoán trước nhiều bước, gọi là latent overshooting, vì khi lập kế hoạch nó sẽ phải đi nhiều bước.
+Có RSSM trong tay, cách dùng đơn giản nhất là cách bạn đã học ở W1: MPC. **PlaNet** lấy mẫu nhiều chuỗi hành động, cho mô hình tưởng tượng kết quả của từng chuỗi ngay trong latent, rồi dùng CEM (lấy mẫu, giữ nhóm tốt, dời về phía nhóm ấy, lặp lại) để tìm chuỗi tốt nhất. Nó không học một mạng actor nào.
+
+Bộ giải mã ảnh cũng chỉ có mặt lúc huấn luyện để ép latent giữ thông tin; khi chấm điểm các chuỗi, chẳng cần vẽ ra tấm ảnh nào. PlaNet còn huấn luyện mô hình đoán trước nhiều bước, gọi là latent overshooting, vì khi lập kế hoạch nó sẽ phải đi nhiều bước.
 
 [[5 anim]]
 % scene=rollouterr id=anim-wm-dreamer-1
@@ -52,7 +56,7 @@ Có RSSM trong tay, cách dùng đơn giản nhất là cách bạn đã học �
 
 ## W2.2 | Dreamer: thôi tính lại từ đầu, hãy học thành phản xạ
 
-PlaNet phải tìm kiếm lại ở từng bước, giống người chơi cờ tính từ đầu mỗi nước đi. **Dreamer** luyện sẵn một actor bằng rất nhiều ván tưởng tượng, để lúc cần thì phản xạ ngay. Ở DreamerV1 với hành động liên tục, cách luyện khá đẹp: vì mô hình là một hàm khả vi, ta lấy đạo hàm của return tưởng tượng xuyên qua mô hình và value, ngược về tới hành động. Trọng số của mô hình được giữ nguyên trong lúc ấy. Hai đời sau dùng cách khác, ta sẽ gặp ở W2.13.
+PlaNet phải tìm kiếm lại ở từng bước, giống người chơi cờ tính từ đầu mỗi nước đi. **Dreamer** luyện sẵn một actor bằng rất nhiều ván tưởng tượng, để lúc cần thì phản xạ ngay. Ở DreamerV1 với hành động liên tục, cách luyện khá đẹp: vì mô hình là một hàm khả vi, ta lấy đạo hàm của return tưởng tượng xuyên qua mô hình và value, ngược về tới hành động. Trọng số của mô hình được giữ nguyên trong lúc ấy. Bạn đã gặp ý này ở DDPG (R11.1), nơi actor hỏi critic "nhích hành động về phía nào thì điểm tăng?"; ở đây câu hỏi đi qua cả một đoạn đường tưởng tượng. Hai đời sau không còn giữ nguyên cách này, ta sẽ gặp ở W2.13.
 
 :::key DreamerV3 đã được thử trên những gì?
 DreamerV3 xuất hiện trên arXiv năm 2023 và được đăng trên Nature năm 2025 với tên "Mastering diverse control tasks through world models". Bài báo báo cáo kết quả trên hơn 150 nhiệm vụ với cùng một cấu hình, và đào được kim cương trong Minecraft mà không cần dữ liệu người chơi hay lộ trình bài tập. Đó là những gì nhóm tác giả đã thử. Với bài toán của bạn, hãy coi cấu hình ấy là điểm khởi đầu tốt, rồi đo lại.
@@ -64,19 +68,25 @@ Mỗi lần thử ngoài đời có thể làm mòn robot hoặc mất vài phú
 
 ## W2.3 | Ba thứ được huấn luyện, mỗi thứ một nguồn dữ liệu
 
+Actor muốn luyện trong mơ thì phải có giấc mơ, và phải có người chấm giấc mơ. Vì vậy ba mạng cùng được huấn luyện, xen kẽ nhau:
+
 1. **World model** học từ các đoạn dữ liệu thật trong bộ nhớ: nén quan sát, đoán bước kế tiếp, đoán reward.
 2. **Actor** học chọn hành động từ những đoạn tưởng tượng, bắt đầu ở các trạng thái suy ra từ quan sát thật. Cách tính gradient tùy phiên bản.
-3. **Critic** học đoán tổng reward tương lai. Mục tiêu của nó là $\lambda$-return, tính từ reward tưởng tượng, tín hiệu còn tiếp tục và chính dự đoán của critic ở cuối đoạn. Bạn đã gặp họ hàng của nó ở R7 và R10.
+3. **Critic** học đoán tổng reward tương lai. Mục tiêu của nó là $\lambda$-return, tính từ reward tưởng tượng, tín hiệu còn tiếp tục và chính dự đoán của critic ở cuối đoạn. Bạn đã gặp $\lambda$-return ở R7.2 và họ hàng của nó, GAE, ở R10.
 
 Thứ dễ nhầm nhất là actor. Mô hình khả vi nên *có thể* truyền đạo hàm qua nó, như DreamerV1. Không phải đời nào cũng làm vậy: bản DreamerV3 trên arXiv (v2) dùng REINFORCE cho cả hành động rời rạc lẫn liên tục. Trước khi so hai bản cài đặt, hãy tìm xem hành động được lấy mẫu thế nào, chỗ nào cắt gradient, và có số hạng entropy không.
 
 ## W2.4 | DreamerV2: latent chuyển từ con số sang lựa chọn
 
-Phần ngẫu nhiên $z$ trong RSSM có thể là một vector số thực theo phân phối Gauss, hoặc một dãy lựa chọn rời rạc kiểu "ô này thuộc loại 3". DreamerV2 đi theo hướng thứ hai. Khi đó mẹo tái tham số hóa của Gauss không dùng trực tiếp được, nên gradient qua $z$ đi bằng straight-through: lúc tính xuôi thì lấy mẫu rời rạc, lúc tính ngược thì coi như xác suất. Bản này còn giới thiệu KL balancing, ta sẽ mổ xẻ ở W2.12. Kết quả nổi bật của nó là trên Atari, theo quy trình đánh giá của bài báo.
+Phần ngẫu nhiên $z$ trong RSSM có thể là một vector số thực theo phân phối Gauss, hoặc một dãy lựa chọn rời rạc kiểu "ô này thuộc loại 3". DreamerV2 đi theo hướng thứ hai.
+
+Với Gauss, ta viết được mẫu thành "trung bình cộng độ lệch chuẩn nhân nhiễu" rồi lấy đạo hàm xuyên qua, tức là mẹo tái tham số hóa ở F3. Một lựa chọn rời rạc thì không nhích từng chút được, nên mẹo ấy không dùng trực tiếp được. DreamerV2 cho gradient qua $z$ đi bằng straight-through (F3.5): lúc tính xuôi thì lấy mẫu rời rạc, lúc tính ngược thì coi như xác suất. Bản này còn giới thiệu KL balancing, ta sẽ mổ xẻ ở W2.12. Kết quả nổi bật của nó là trên Atari, theo quy trình đánh giá của bài báo.
 
 ## W2.5 | DreamerV3: làm sao để một cấu hình chịu được nhiều thang điểm?
 
-Có trò chơi thưởng từng điểm lẻ, có trò thưởng hàng nghìn. Một cấu hình học tốt trò này thường vỡ ở trò kia. Trong các cách DreamerV3 dùng để chống lại chuyện đó, nổi tiếng nhất là $\operatorname{symlog}(x)=\operatorname{sign}(x)\log(1+|x|)$. Nó gần như để yên các số quanh $0$ (độ dốc tại $0$ bằng $1$) và nén mạnh các số lớn, dương hay âm đều được. Đi cùng nó là chuẩn hóa return, các đầu dự đoán cả phân phối, và vài điều chỉnh cho KL. Phải có cả nhóm phối hợp; một mình symlog không cứu được bài toán có reward quá thưa hay một optimizer chỉnh sai.
+Có trò chơi thưởng từng điểm lẻ, có trò thưởng hàng nghìn. Một cấu hình học tốt trò này thường vỡ ở trò kia. Trong các cách DreamerV3 dùng để chống lại chuyện đó, nổi tiếng nhất là $\operatorname{symlog}(x)=\operatorname{sign}(x)\log(1+|x|)$. Nó gần như để yên các số quanh $0$ (độ dốc tại $0$ bằng $1$) và nén mạnh các số lớn, dương hay âm đều được.
+
+Đi cùng nó là chuẩn hóa return, các đầu dự đoán cả phân phối, và vài điều chỉnh cho KL. Phải có cả nhóm phối hợp; một mình symlog không cứu được bài toán có reward quá thưa hay một optimizer chỉnh sai.
 
 ## W2.6 | Dreamer và RLHF giống nhau ở nỗi lo nào?
 
@@ -100,6 +110,8 @@ Lab dưới đây là một bản rút gọn theo tinh thần DreamerV1, chạy 
 
 ## W2.8 | Khi Dreamer không chịu học, xem ở đâu trước?
 
+Ba mạng cùng học nên khi return đứng yên, thủ phạm có thể ở nhiều chỗ. Đi theo đường của dữ liệu, từ quan sát tới lúc đánh giá:
+
 - **Biểu diễn:** nhìn loss dự đoán và KL theo từng mẫu. KL thấp chưa chắc là hỏng; có thể bộ nhớ đã đủ để đoán trước.
 - **Thang đo:** kiểm tra đơn vị của reward và value, và loss đang lấy tổng hay trung bình. Đổi thang đo không sửa được một reward viết sai.
 - **Độ dài giấc mơ:** đổi số bước $H$ cùng với cách ước lượng giá trị cuối. Con số $15$ trong lab chỉ là một thiết lập.
@@ -112,29 +124,49 @@ Nhiều người nghĩ chỉ cần thêm symlog vào vòng lặp trên là có V
 
 ## W2.10 | Mở mắt và nhắm mắt
 
-Ta quay lại hai phân phối trong RSSM, vì gần như mọi lỗi nghiêm trọng đều bắt đầu từ đây. Theo quy ước của bài, $h_t=f(h_{t-1},z_{t-1},a_{t-1})$. Posterior $q(z_t\mid h_t,o_t)$ là lúc mở mắt: có quan sát thật, ta chỉnh lại phỏng đoán. Prior $p(z_t\mid h_t)$ là lúc nhắm mắt: chỉ có trí nhớ. Có người tưởng posterior chỉ dùng lúc huấn luyện. Thật ra robot ngoài đời cũng phải mở mắt sau mỗi bước, cập nhật trạng thái rồi mới chọn hành động. Chỉ khi tưởng tượng mới buộc phải nhắm mắt. Nếu trong mã bạn lỡ đưa bản mã hóa của $o_{t+1}$ vào bước tưởng tượng, giấc mơ sẽ đúng một cách kỳ lạ, vì nó đang đọc trộm tương lai.
+Ta quay lại hai phân phối trong RSSM, vì gần như mọi lỗi nghiêm trọng đều bắt đầu từ đây. Theo quy ước của bài, $h_t=f(h_{t-1},z_{t-1},a_{t-1})$. Posterior $q(z_t\mid h_t,o_t)$ là lúc mở mắt: có quan sát thật, ta chỉnh lại phỏng đoán. Prior $p(z_t\mid h_t)$ là lúc nhắm mắt: chỉ có trí nhớ. Đây là hai nửa của phép cập nhật niềm tin ở R12: dự đoán trước, rồi sửa theo điều vừa thấy.
+
+Có người tưởng posterior chỉ dùng lúc huấn luyện. Thật ra robot ngoài đời cũng phải mở mắt sau mỗi bước, cập nhật trạng thái rồi mới chọn hành động. Chỉ khi tưởng tượng mới buộc phải nhắm mắt. Nếu trong mã bạn lỡ đưa bản mã hóa của $o_{t+1}$ vào bước tưởng tượng, giấc mơ sẽ đúng một cách kỳ lạ, vì nó đang đọc trộm tương lai.
 
 Bộ nhớ $h$ cũng cần được dựng cho đúng. Khi lấy một đoạn từ giữa episode mà cho $h=0$, mô hình như người vừa tỉnh dậy giữa phim. Một cách chữa là burn-in: cho nó xem trước một đoạn để có trí nhớ, rồi mới tính loss từ sau đó. Nhớ ghi rõ cách xóa bộ nhớ, chỗ cắt gradient và mask. Nối đuôi ván A vào đầu ván B như một bước đi bình thường thì tệ hơn nữa: mô hình sẽ học một thứ vật lý không tồn tại.
 
 ## W2.11 | Hai lực kéo ngược nhau trong loss
 
-World model phải làm hai việc hơi mâu thuẫn. Latent $z$ phải giữ đủ chi tiết để tái tạo quan sát và đoán reward. Nó cũng phải *đoán trước được*, vì lúc nhắm mắt ta chỉ có prior. Một dạng loss đơn giản viết ra hai lực ấy như sau:
+World model phải làm hai việc hơi mâu thuẫn. Latent $z$ phải giữ đủ chi tiết để tái tạo quan sát và đoán reward. Nó cũng phải *đoán trước được*, vì lúc nhắm mắt ta chỉ có prior. Một dạng loss đơn giản viết ra hai lực ấy: phần trong ngoặc phạt khi tái tạo kém, phần KL phạt khi posterior đi quá xa điều prior đoán được.
 
 $$\mathbb{E}_{q}\big[-\log p(o_t\mid h_t,z_t)-\log p(r_t\mid h_t,z_t)\big]+\beta\,\mathrm{KL}(q_t\,\|\,p_t)$$
 
-Để lực đầu thắng tuyệt đối, encoder ghi nhớ từng hạt bụi trong ảnh và prior không tài nào đoán nổi. Để lực sau thắng tuyệt đối, posterior khớp prior bằng cách vứt bỏ mọi thông tin có ích, và giấc mơ rất trơn tru nhưng trống rỗng. Hệ số $\beta$ đặt điểm cân bằng. Với phân phối Gauss phương sai cố định, số hạng log-likelihood trở thành MSE có hệ số; với mục tiêu rời rạc nó là cross-entropy. Công thức trên chỉ để minh họa, loss đầy đủ của DreamerV3 còn nhiều phần khác. Nếu thêm đầu đoán "ván còn tiếp tục", hãy quyết định nhãn ấy chỉ đánh dấu kết thúc thật hay tính cả hết giờ.
+Để lực đầu thắng tuyệt đối, encoder ghi nhớ từng hạt bụi trong ảnh và prior không tài nào đoán nổi. Để lực sau thắng tuyệt đối, posterior khớp prior bằng cách vứt bỏ mọi thông tin có ích, và giấc mơ rất trơn tru nhưng trống rỗng. Hệ số $\beta$ đặt điểm cân bằng. Nếu bạn đã học ELBO ở IT6.5, đây là ELBO đổi dấu và viết cho từng bước thời gian, thêm $\beta$ để chỉnh cán cân.
+
+Với phân phối Gauss phương sai cố định, số hạng log-likelihood trở thành MSE có hệ số; với mục tiêu rời rạc nó là cross-entropy. Công thức trên chỉ để minh họa, loss đầy đủ của DreamerV3 còn nhiều phần khác. Nếu thêm đầu đoán "ván còn tiếp tục", hãy quyết định nhãn ấy chỉ đánh dấu kết thúc thật hay tính cả hết giờ.
 
 ## W2.12 | KL balancing: cùng một con số, hai người bị kéo
 
-Khi posterior và prior lệch nhau, ai nên nhích lại gần ai? Ta muốn prior học đoán theo posterior là chính, vì posterior đã nhìn thấy sự thật. KL balancing làm điều đó bằng stop-gradient, viết là $\operatorname{sg}$, nghĩa là coi một phía như hằng số. Đặt $L_{\text{dyn}}=\mathrm{KL}(\operatorname{sg}(q)\,\|\,p)$, chỉ kéo prior; và $L_{\text{rep}}=\mathrm{KL}(q\,\|\,\operatorname{sg}(p))$, chỉ kéo posterior. Loss là $\alpha L_{\text{dyn}}+(1-\alpha)L_{\text{rep}}$. In ra màn hình thì hai số bằng nhau, và tổng cũng bằng $\mathrm{KL}(q\,\|\,p)$. Khác biệt nằm hoàn toàn ở gradient, nên nhìn log sẽ không thấy. Cẩn thận thêm một điều: cắt gradient ở phía $q$ không có nghĩa mọi mạng góp phần tạo ra $q$ đều đứng yên, vì $h$ còn được dùng chung ở phía $p$.
+Khi posterior và prior lệch nhau, ai nên nhích lại gần ai? Ta muốn prior học đoán theo posterior là chính, vì posterior đã nhìn thấy sự thật. KL balancing làm điều đó bằng stop-gradient, viết là $\operatorname{sg}$, nghĩa là coi một phía như hằng số. Đặt $L_{\text{dyn}}=\mathrm{KL}(\operatorname{sg}(q)\,\|\,p)$, chỉ kéo prior; và $L_{\text{rep}}=\mathrm{KL}(q\,\|\,\operatorname{sg}(p))$, chỉ kéo posterior. Loss là $\alpha L_{\text{dyn}}+(1-\alpha)L_{\text{rep}}$. In ra màn hình thì hai số bằng nhau, và tổng cũng bằng $\mathrm{KL}(q\,\|\,p)$. Khác biệt nằm hoàn toàn ở gradient, nên nhìn log sẽ không thấy.
 
-Kỹ thuật thứ hai là free nats, tức đặt một mức sàn: KL đã nhỏ hơn sàn thì thôi, không ép nữa. Chỗ đặt sàn rất đáng chú ý. Có hai mẫu với KL là $0{,}2$ và $2$, sàn bằng $1$. Đặt sàn từng mẫu rồi lấy trung bình: $(1+2)/2=1{,}5$, và mẫu đầu không nhận gradient. Lấy trung bình trước rồi mới đặt sàn: $\max(1;\ 1{,}1)=1{,}1$, và cả hai mẫu đều bị kéo. Một ví dụ nữa: hai phân phối Bernoulli $q=0{,}8$, $p=0{,}2$ có KL khoảng $0{,}8318$ nat, trông lệch khá xa mà vẫn dưới sàn $1$, nên phần KL không đẩy gì cả. Biểu diễn lúc đó chỉ còn học từ phần tái tạo và reward.
+:::slow Hai số bằng nhau thì khác nhau ở đâu?
+Thay KL bằng một thứ dễ hơn: $q=2$, $p=5$, loss là $(q-p)^2=9$. Bình thường, đạo hàm đẩy $p$ xuống với lực $6$ và đẩy $q$ lên với lực $6$, hai bên gặp nhau ở giữa. Giờ tách làm hai bản, bản đầu coi $q$ là hằng số, bản sau coi $p$ là hằng số, trộn với $\alpha=0{,}8$. Loss vẫn là $0{,}8\times9+0{,}2\times9=9$. Nhưng $p$ chịu lực $4{,}8$, còn $q$ chỉ chịu $1{,}2$, nên $p$ phải đi phần lớn quãng đường.
+:::
+
+Cẩn thận thêm một điều: cắt gradient ở phía $q$ không có nghĩa mọi mạng góp phần tạo ra $q$ đều đứng yên, vì $h$ còn được dùng chung ở phía $p$.
+
+Kỹ thuật thứ hai là free nats, tức đặt một mức sàn: KL đã nhỏ hơn sàn thì thôi, không ép nữa. Chỗ đặt sàn rất đáng chú ý. Có hai mẫu với KL là $0{,}2$ và $2$, sàn bằng $1$. Đặt sàn từng mẫu rồi lấy trung bình: $(1+2)/2=1{,}5$, và mẫu đầu không nhận gradient. Lấy trung bình trước rồi mới đặt sàn: $\max(1;\ 1{,}1)=1{,}1$, và cả hai mẫu đều bị kéo.
+
+Dưới sàn chưa có nghĩa là hai bên đã giống nhau. Hai phân phối Bernoulli $q=0{,}8$, $p=0{,}2$ có KL khoảng $0{,}8318$ nat, trông lệch khá xa mà vẫn dưới sàn $1$, nên phần KL không đẩy gì cả. Biểu diễn lúc đó chỉ còn học từ phần tái tạo và reward.
+
+:::far Prior là student, posterior là teacher
+$L_{\text{dyn}}$ là một bài toán chưng cất. Posterior giữ vai teacher: nó được xem đáp án, tức quan sát thật. Prior là student: nó phải đoán ra cùng một phân phối khi chưa được xem gì. Teacher đứng trước trong KL và bị cắt gradient, đúng hình dạng của forward KL ở [bài 4](lesson:kl). Chỗ lạ là $L_{\text{rep}}$: teacher cũng nhích một chút về phía student, để đừng dạy những chi tiết student không cách nào đoán được. Với mô hình ngôn ngữ, KD8 cũng dạy thầy giảng vừa sức trò.
+:::
 
 ## W2.13 | Actor học bằng cách nào? Ba đời, ba câu trả lời
 
-Có hai cách để actor biết mình nên đổi hướng nào. Cách một là hỏi mô hình: "nhích hành động sang phải một chút thì return tăng bao nhiêu?", rồi đi theo đạo hàm. DreamerV1 làm vậy với hành động liên tục. Cách hai là REINFORCE: thử, thấy tốt hơn mong đợi thì tăng xác suất của hành động vừa thử. Bản DreamerV3 arXiv v2 dùng cách này cho cả hành động rời rạc lẫn liên tục, với advantage và hệ số chuẩn hóa đều bị cắt gradient. DreamerV2 mô tả cả hai và chọn theo loại hành động. Đừng nhầm latent rời rạc với hành động rời rạc: đó là hai chỗ lấy mẫu khác nhau trong cùng một hệ thống, và gradient đi qua mỗi chỗ là một quyết định riêng.
+Có hai cách để actor biết mình nên đổi hướng nào. Cách một là hỏi mô hình: "nhích hành động sang phải một chút thì return tăng bao nhiêu?", rồi đi theo đạo hàm. DreamerV1 làm vậy với hành động liên tục. Cách hai là REINFORCE: thử, thấy tốt hơn mong đợi thì tăng xác suất của hành động vừa thử. Bản DreamerV3 arXiv v2 dùng cách này cho cả hành động rời rạc lẫn liên tục, với advantage và hệ số chuẩn hóa đều bị cắt gradient. DreamerV2 mô tả cả hai và chọn theo loại hành động. Đây đúng là hai cách ở F3: một cách cần biết hàm dốc về đâu, một cách chỉ cần điểm số.
 
-Với cách một, có một lỗi lập trình rất hay gặp. Lấy đồ thị nhỏ $z=wa$ và loss $L(z)$, trong đó $w$ là mô hình, $a$ là hành động. Đóng băng $w$ thì $w$ không đổi, nhưng $\partial L/\partial a=w\,L'(z)$ vẫn chảy về $a$, đúng như ta cần. Còn nếu detach $z$ hoặc bọc cả phần tưởng tượng trong `no_grad`, đường về $a$ đứt và actor không học được gì từ mô hình. Với cách hai thì đồ thị khác hẳn: loss là $-\log\pi$ nhân với advantage đã detach. Khi thấy hai bản cài đặt cho loss giống nhau, hãy kiểm tra đường gradient trước đã. [F3](lesson:g1-grad), [BP3](lesson:bp-autograd) và [PG4](lesson:pg-kl-gradients) luyện đúng kỹ năng này.
+Đừng nhầm latent rời rạc với hành động rời rạc: đó là hai chỗ lấy mẫu khác nhau trong cùng một hệ thống, và gradient đi qua mỗi chỗ là một quyết định riêng.
+
+Với cách một, có một lỗi lập trình rất hay gặp. Lấy đồ thị nhỏ $z=wa$ và loss $L(z)$, trong đó $w$ là mô hình, $a$ là hành động. Đóng băng $w$ thì $w$ không đổi, nhưng $\partial L/\partial a=w\,L'(z)$ vẫn chảy về $a$, đúng như ta cần. Còn nếu detach $z$ hoặc bọc cả phần tưởng tượng trong `no_grad`, đường về $a$ đứt và actor không học được gì từ mô hình.
+
+Với cách hai thì đồ thị khác hẳn: loss là $-\log\pi$ nhân với advantage đã detach. Khi thấy hai bản cài đặt cho loss giống nhau, hãy kiểm tra đường gradient trước đã. [F3](lesson:g1-grad), [BP3](lesson:bp-autograd) và [PG4](lesson:pg-kl-gradients) luyện đúng kỹ năng này.
 
 ## W2.14 | Giấc mơ hết ở bước 15, nhưng ván chơi thì chưa
 
@@ -142,19 +174,25 @@ Critic cần một mục tiêu để học, và ta dựng nó từ cuối giấc
 
 $$G_t^\lambda=r_t+d_t\big[(1-\lambda)V_{t+1}+\lambda G_{t+1}^\lambda\big],\qquad G_H^\lambda=V_H$$
 
-Trong ngoặc là một phép pha: một phần tin critic ở bước kế tiếp, một phần tin chuỗi reward dài hơn. Hai kiểu "hết" phải được xử lý khác nhau. Ván kết thúc thật thì $c_t=0$ và tương lai bị cắt. Giấc mơ hết độ dài thì thế giới vẫn chạy tiếp, nên phải có $V_H$ thay cho phần chưa mơ tới.
+Trong ngoặc là một phép pha: một phần tin critic ở bước kế tiếp, một phần tin chuỗi reward dài hơn. Đây là $\lambda$-return ở R7.2 viết ngược từ cuối lên, giống cách GAE đi ngược ở R10.
 
-Tính thử với reward $[1,2]$, giá trị kế tiếp $[0{,}5;\ 1]$, $\gamma=0{,}9$, $\lambda=0{,}5$, ván chưa kết thúc. Đi từ cuối: $G_1=2+0{,}9\times1=2{,}9$. Rồi $G_0=1+0{,}9\times(0{,}5\times0{,}5+0{,}5\times2{,}9)=1+0{,}9\times1{,}7=2{,}53$. Nếu bước cuối là kết thúc thật thì $G_1=2$, và $G_0=1+0{,}9\times(0{,}25+1)=2{,}125$. Để ý rằng $V$ có mặt ngay cả trong một giấc mơ hai bước. Critic sai thì mục tiêu sai, nên kéo dài hay rút ngắn giấc mơ là đổi giữa sai số của mô hình và sai số của critic.
+Hai kiểu "hết" phải được xử lý khác nhau, như R7.3 đã dặn. Ván kết thúc thật thì $c_t=0$ và tương lai bị cắt. Giấc mơ hết độ dài thì thế giới vẫn chạy tiếp, nên phải có $V_H$ thay cho phần chưa mơ tới.
+
+Tính thử với reward $[1,2]$, giá trị kế tiếp $[0{,}5;\ 1]$, $\gamma=0{,}9$, $\lambda=0{,}5$, ván chưa kết thúc. Đi từ cuối: $G_1=2+0{,}9\times1=2{,}9$. Rồi $G_0=1+0{,}9\times(0{,}5\times0{,}5+0{,}5\times2{,}9)=1+0{,}9\times1{,}7=2{,}53$. Nếu bước cuối là kết thúc thật thì $G_1=2$, và $G_0=1+0{,}9\times(0{,}25+1)=2{,}125$.
+
+Để ý rằng $V$ có mặt ngay cả trong một giấc mơ hai bước. Critic sai thì mục tiêu sai, nên kéo dài hay rút ngắn giấc mơ là đổi giữa sai số của mô hình và sai số của critic.
 
 ## W2.15 | Symlog, two-hot, chuẩn hóa return: ba việc khác nhau
 
-Ta đã gặp symlog; hàm ngược của nó là $\operatorname{symexp}(y)=\operatorname{sign}(y)(e^{|y|}-1)$. Đổi xuôi rồi đổi ngược một con số thì về đúng chỗ cũ: $\operatorname{symlog}(3)=\ln4\approx1{,}386$ rồi quay lại $3$. Nhưng đổi xuôi, *lấy trung bình*, rồi đổi ngược thì không. Thử với hai reward $0$ và $8$: symlog cho $0$ và $\ln9$, trung bình là $\ln3$, đổi ngược được $2$, trong khi trung bình thật là $4$. Vì vậy khi đọc mã, hãy hỏi đầu dự đoán đang trả về thứ gì: một số đã biến đổi, các logit trên một dãy mốc, hay một phân phối trên đơn vị gốc?
+Ba kỹ thuật này thường được kể chung một hơi, nên dễ tưởng chúng thay được cho nhau. Bắt đầu với symlog; hàm ngược của nó là $\operatorname{symexp}(y)=\operatorname{sign}(y)(e^{|y|}-1)$. Đổi xuôi rồi đổi ngược một con số thì về đúng chỗ cũ: $\operatorname{symlog}(3)=\ln4\approx1{,}386$ rồi quay lại $3$. Nhưng đổi xuôi, *lấy trung bình*, rồi đổi ngược thì không. Thử với hai reward $0$ và $8$: symlog cho $0$ và $\ln9$, trung bình là $\ln3$, đổi ngược được $2$, trong khi trung bình thật là $4$. Vì vậy khi đọc mã, hãy hỏi đầu dự đoán đang trả về thứ gì: một số đã biến đổi, các logit trên một dãy mốc, hay một phân phối trên đơn vị gốc?
 
-Two-hot trả lời một câu hỏi khác: làm sao dùng cross-entropy để học một số thực? Đặt sẵn một dãy mốc, ví dụ $[0,1,2]$. Số $1{,}25$ nằm giữa mốc $1$ và mốc $2$, nên chia trọng số $0{,}75$ cho mốc $1$ và $0{,}25$ cho mốc $2$; kiểm tra lại, $0{,}75\times1+0{,}25\times2=1{,}25$. Đừng làm tròn về mốc $1$, vì như thế là mất phần lẻ. Bản DreamerV3 arXiv v2 đặt các mốc thưa dần theo symexp ngay trên đơn vị gốc, rồi giải mã bằng trung bình có trọng số của các mốc. Cách này tránh được đúng cái bẫy lấy trung bình ở đoạn trên. Còn chuẩn hóa return lo việc thứ ba: giữ cho độ lớn của tín hiệu dạy actor ổn định khi thang điểm thay đổi.
+Two-hot trả lời một câu hỏi khác: làm sao dùng cross-entropy để học một số thực? Đặt sẵn một dãy mốc, ví dụ $[0,1,2]$. Số $1{,}25$ nằm giữa mốc $1$ và mốc $2$, nên chia trọng số $0{,}75$ cho mốc $1$ và $0{,}25$ cho mốc $2$; kiểm tra lại, $0{,}75\times1+0{,}25\times2=1{,}25$. Đừng làm tròn về mốc $1$, vì như thế là mất phần lẻ. C51 ở R21.3 chia khối lượng lên lưới cũng theo đúng quy tắc này, và cũng vì muốn giữ nguyên trung bình.
+
+Bản DreamerV3 arXiv v2 đặt các mốc thưa dần theo symexp ngay trên đơn vị gốc, rồi giải mã bằng trung bình có trọng số của các mốc. Cách này tránh được đúng cái bẫy lấy trung bình của symlog. Còn chuẩn hóa return lo việc thứ ba: giữ cho độ lớn của tín hiệu dạy actor ổn định khi thang điểm thay đổi.
 
 ## W2.16 | Đọc lại lab với con mắt tỉnh táo
 
-Giờ bạn đã đủ kiến thức để tự liệt kê những gì lab còn thiếu so với các bài báo: latent rời rạc, đầu đoán kết thúc ván, phần entropy đầy đủ, critic mục tiêu, và đoạn khởi động bộ nhớ. Reward nhân $0{,}1$ và $\gamma$ cố định là hai lựa chọn cho gọn. Pendulum chỉ dừng vì hết giờ nên thiếu đầu đoán kết thúc cũng chưa sao. Đem nguyên mã sang một trò chơi có thể thua giữa chừng thì critic sẽ cộng điểm cho cả phần sau khi đã thua.
+Quay lại lab, giờ bạn có thể tự liệt kê những gì nó còn thiếu so với các bài báo: latent rời rạc, đầu đoán kết thúc ván, phần entropy đầy đủ, critic mục tiêu, và đoạn khởi động bộ nhớ. Reward nhân $0{,}1$ và $\gamma$ cố định là hai lựa chọn cho gọn. Pendulum chỉ dừng vì hết giờ nên thiếu đầu đoán kết thúc cũng chưa sao. Đem nguyên mã sang một trò chơi có thể thua giữa chừng thì critic sẽ cộng điểm cho cả phần sau khi đã thua.
 
 Muốn kết luận được điều gì từ lab, bạn cần return thật trên các seed riêng, đặt cạnh policy ngẫu nhiên và một phương pháp không dùng mô hình có cùng số bước tương tác, kèm chi phí tính toán và thời gian chạy. Trong lúc huấn luyện, hãy vẽ cả khoảng cách giữa return trong mơ và return ngoài đời. Hai đường cùng lên là tin tốt. Return trong mơ lên một mình thường là dấu hiệu actor đã tìm ra chỗ mô hình sai.
 

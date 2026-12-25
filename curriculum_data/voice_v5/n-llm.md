@@ -18,15 +18,15 @@ Một cỗ máy chỉ biết làm đúng một việc, đoán chữ kế tiếp,
 - Giải thích vì sao đoán token kế tiếp lại đủ để mô tả xác suất của cả câu.
 - Tự cài một GPT chỉ có phần decoder, từ đầu tới cuối.
 - Huấn luyện nó theo công thức quen thuộc của LLM và sinh ra văn bản.
-.pre F6 tới F8 về Transformer và sampling, B2 về tokenization, P3 về tăng tốc PyTorch.
-.next S5 về scaling law, D2 để so với masked diffusion, chương 2 tới 6 về post-training. MT1 tới MT6 đi tiếp vào việc huấn luyện thêm trên một mô hình có sẵn: trộn dữ liệu, giữ kỹ năng cũ, ngữ cảnh dài, dữ liệu suy luận và cách đánh giá.
+.pre F6 về attention và causal mask, F7 về khối Transformer, F8 về sampling, B2 về tokenization, P3 về tăng tốc PyTorch.
+.next B5 thay phần MLP trong khối bằng nhiều expert, S5 hỏi nên làm mô hình to ra hay cho đọc nhiều hơn, D2 để so với masked diffusion, chương 2 tới 6 về post-training. MT1 tới MT6 đi tiếp vào việc huấn luyện thêm trên một mô hình có sẵn: trộn dữ liệu, giữ kỹ năng cũ, ngữ cảnh dài, dữ liệu suy luận và cách đánh giá.
 [[/]]
 
-Transformer có nhiều họ: có loại chỉ mã hóa, có loại mã hóa rồi giải mã, có loại học bằng cách đoán chữ bị che ([TF1](lesson:tf-architectures) phân biệt chúng). Ta xây loại phổ biến nhất trong các LLM ngày nay: chỉ có decoder, đọc từ trái sang phải và đoán token kế tiếp. Mục tiêu nghe đơn giản tới mức khó tin là đủ. Cũng nên nhớ rằng đoán chữ giỏi chưa bảo đảm suy luận đúng hay nói đúng sự thật; những năng lực ấy còn tùy dữ liệu, quy mô và các bước huấn luyện sau.
+Transformer có nhiều họ: có loại chỉ mã hóa, có loại mã hóa rồi giải mã, có loại học bằng cách đoán chữ bị che ([TF1](lesson:tf-architectures) phân biệt chúng). Ta xây loại phổ biến nhất trong các LLM ngày nay: chỉ có decoder, đọc từ trái sang phải và đoán token kế tiếp. Mục tiêu ấy nghe đơn giản quá, và mục đầu tiên sẽ xét xem nó có đủ không. Cũng nên nhớ rằng đoán chữ giỏi chưa bảo đảm suy luận đúng hay nói đúng sự thật; những năng lực ấy còn tùy dữ liệu, quy mô và các bước huấn luyện sau.
 
 ## N5.1 | Vì sao chỉ cần đoán token kế tiếp?
 
-Xác suất của cả một câu nghe rất khó tính, vì có vô số câu. Nhưng ta có thể tách nó ra thành những câu hỏi nhỏ. Giả sử câu có ba token, và mô hình lần lượt cho xác suất $0{,}2$ cho token đầu, $0{,}5$ cho token hai khi đã biết token đầu, $0{,}4$ cho token ba khi đã biết hai token trước. Xác suất cả câu là tích của chúng: $0{,}2\times0{,}5\times0{,}4=0{,}04$. Lấy log thì tích thành tổng, chia cho số token thì được loss trung bình: $-\ln(0{,}04)/3\approx1{,}073$.
+Xác suất của cả một câu nghe rất khó tính, vì có vô số câu. Quy tắc chuỗi, thứ bạn đã dùng từ F1 tới SD1, tách nó ra thành những câu hỏi nhỏ, mỗi câu hỏi chỉ về một token. Giả sử câu có ba token, và mô hình lần lượt cho xác suất $0{,}2$ cho token đầu, $0{,}5$ cho token hai khi đã biết token đầu, $0{,}4$ cho token ba khi đã biết hai token trước. Xác suất cả câu là tích của chúng: $0{,}2\times0{,}5\times0{,}4=0{,}04$. Lấy log thì tích thành tổng, chia cho số token thì được loss trung bình: $-\ln(0{,}04)/3\approx1{,}073$.
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): p_\theta(x_1,\dots,x_T)=\prod_{t=1}^{T}p_\theta(x_t\mid x_{\lt t}),\qquad \mathcal{L}=-\dfrac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t\mid x_{\lt t})
@@ -50,15 +50,19 @@ Xác suất của cả một câu nghe rất khó tính, vì có vô số câu. 
 .lens Đổi mặt nạ và vị trí đang hỏi. Trước khi xem softmax, hãy đoán vị trí đó được đọc những token nào. Chuyện gì xảy ra nếu mọi token đều bị che?
 [[/]]
 
+:::far Con số này đi theo bạn hết khóa
+Log-xác suất của một token khi biết phần đứng trước là nguyên liệu chung của các chương sau. [SF1](lesson:sft-objective) cộng nó trên câu trả lời mẫu, bỏ phần câu hỏi. [R4](lesson:rl-ppo) lấy tỉ số giữa xác suất của mô hình mới và mô hình cũ, tức mũ của hiệu hai log-xác suất. On-policy distillation ở chương 3 đem phân phối của student đặt cạnh phân phối của teacher, cũng tại từng vị trí như vậy. Mô hình bạn xây hôm nay tính được cả ba.
+:::
+
 ## N5.2 | Kiến trúc decoder-only, đi từ chữ tới chữ
 
-Hãy theo một đoạn văn bản đi xuyên qua mô hình. Bạn đã gặp riêng từng trạm ở các bài trước, giờ chỉ việc nối chúng lại:
+Mục tiêu đã rõ: ở mỗi vị trí, cho ra xác suất của token kế tiếp. Hãy theo $T$ token đi xuyên qua cỗ máy làm việc ấy, và để ý shape của chúng ở từng trạm:
 
-1. **Tokenization** (bài B2): văn bản thành một dãy ID. Lab dùng từng ký tự làm token cho đơn giản.
-2. **Embedding và vị trí:** mỗi ID thành một vector, kèm thông tin nó đứng ở đâu. Vị trí có thể là vector học được, hoặc RoPE (bài F7).
-3. **$N$ khối Transformer** (bài F7): mỗi khối có attention với causal mask để các token trao đổi, và MLP để từng token xử lý những gì vừa nhận. Cả hai đều có kết nối tắt và chuẩn hóa ở đầu vào (pre-norm).
-4. **Norm cuối và LM head:** chiếu vector về kích thước từ điển để có một logit cho mỗi token. LM head thường dùng chung trọng số với bảng embedding, gọi là tied embedding.
-5. **Softmax và sampling** (bài F8): biến logit thành xác suất, chọn một token, nối vào câu rồi quay lại từ đầu.
+1. **Tokenization** (bài B2): văn bản thành một dãy $T$ ID. Lab dùng từng ký tự làm token cho đơn giản.
+2. **Embedding và vị trí:** mỗi ID thành một vector $d$ chiều, kèm thông tin nó đứng ở đâu, nên cả dãy là một bảng $T\times d$. Vị trí có thể là vector học được, hoặc RoPE (bài F7).
+3. **$N$ khối Transformer** (bài F7): mỗi khối có attention với causal mask để các token trao đổi, và MLP để từng token xử lý những gì vừa nhận. Cả hai đều có kết nối tắt và chuẩn hóa ở đầu vào (pre-norm). Vào $T\times d$, ra vẫn $T\times d$, nên xếp chồng bao nhiêu khối cũng được.
+4. **Norm cuối và LM head:** chiếu mỗi vector về kích thước từ điển $V$, được bảng $T\times V$, mỗi vị trí một hàng logit. LM head thường dùng chung trọng số với bảng embedding, gọi là tied embedding.
+5. **Softmax và sampling** (bài F8): biến logit thành xác suất. Khi huấn luyện, cả $T$ hàng đều được chấm. Khi sinh, ta chỉ cần hàng cuối: chọn một token từ đó, nối vào câu rồi quay lại từ đầu.
 
 ## N5.3 | Vòng đời của một LLM thật
 
@@ -115,13 +119,19 @@ Sáu bài MT đi lần lượt qua các câu hỏi ấy: [MT1](lesson:mt-stage-o
 
 ## N5.5 | Hai lỗi làm loss đẹp mà mô hình hỏng
 
-Loss giảm nhanh bất thường thường là tin xấu. Có hai lỗi kinh điển làm mô hình trông rất giỏi mà thật ra chẳng học được gì. Lỗi thứ nhất nằm ở nhãn. Với chuỗi ABCD, đầu vào là ABC và nhãn là BCD: đứng ở A đoán B, đứng ở B đoán C. Nếu quên dịch và dùng luôn đầu vào làm nhãn, mô hình chỉ học chép lại token nó đang nhìn thấy. Lỗi ngược lại cũng hay xảy ra: `AutoModelForCausalLM` của Transformers nhận `labels=input_ids` rồi **tự dịch** bên trong, nên nếu bạn dịch sẵn thì nhãn bị dịch hai lần. Cách chắc ăn là in ra ID đầu vào, nhãn và vị trí được tính loss của một batch ngắn trước khi huấn luyện thật.
+Từng mảnh đúng chưa chắc bản ghép đúng, và lỗi ở mối nối thường không báo gì. Loss giảm nhanh bất thường thường là tin xấu. Có hai lỗi kinh điển làm mô hình trông rất giỏi mà thật ra chẳng học được việc cần học.
 
-Lỗi thứ hai là nhìn trộm tương lai. Đừng chỉ đọc code của mask, hãy kiểm tra bằng hành vi. Lấy hai chuỗi giống nhau ở ba token đầu và khác nhau ở token thứ tư, tắt dropout rồi chạy cả hai. Logit ở ba vị trí đầu phải giống nhau, chỉ lệch cỡ sai số làm tròn. Nếu đổi token thứ tư mà logit phía trước thay đổi, mô hình đang nhìn trộm. Nguyên nhân thường là mask bị lật chiều: có thư viện dùng `True` cho ô được nhìn, có thư viện dùng `True` cho ô bị che, nên phải đọc tài liệu chứ đừng đoán theo tên biến.
+Lỗi thứ nhất nằm ở nhãn. Với chuỗi ABCD, đầu vào là ABC và nhãn là BCD: đứng ở A đoán B, đứng ở B đoán C. Nếu quên dịch và dùng luôn đầu vào làm nhãn, mô hình chỉ học chép lại token nó đang nhìn thấy. Lỗi ngược lại cũng hay xảy ra: `AutoModelForCausalLM` của Transformers nhận `labels=input_ids` rồi **tự dịch** bên trong, nên nếu bạn dịch sẵn thì nhãn bị dịch hai lần. Cách chắc ăn là in ra ID đầu vào, nhãn và vị trí được tính loss của một batch ngắn trước khi huấn luyện thật.
 
-Làm sao biết loss lúc mới bắt đầu có hợp lý không? Với từ điển 65 ký tự, đoán đều cho loss $\ln 65\approx4{,}174$ nat. Đây là mốc để so, không phải con số chắc chắn bạn sẽ thấy. Bảng embedding trong bài được dùng hai lần, ở đầu vào và ở LM head, nên nếu khởi tạo quá lớn thì logit lệch mạnh và loss ban đầu cao hơn mốc nhiều. Khởi tạo Linear và Embedding với độ lệch chuẩn nhỏ giúp mô hình xuất phát gần mốc này. Các hệ số của lớp norm thì giữ cách khởi tạo riêng.
+:::slow Dịch hai lần thì mô hình học cái gì?
+Bạn đưa vào ABC, và tự dịch sẵn nhãn thành BCD. Bên trong, thư viện lại bỏ logit cuối và bỏ nhãn đầu để dịch thêm một ô: còn logit tại A và B, còn nhãn C và D. Vậy đứng ở A mô hình bị hỏi C, đứng ở B bị hỏi D. Nó đang tập đoán chữ *cách một ô*. Loss vẫn giảm, vì việc ấy vẫn học được phần nào. Tới lúc sinh chữ, câu nào cũng nhảy cóc mất một chữ.
+:::
 
-Cuối cùng, hãy đếm xem mô hình đã đọc bao nhiêu. Batch 64, ngữ cảnh 256, chạy 3000 bước là $64\times256\times3000=49\,152\,000$ lượt dự đoán. Bộ Shakespeare nhỏ hơn con số đó nhiều, nên mỗi ký tự được đọc đi đọc lại nhiều lần, và mô hình có thể bắt đầu học thuộc. Loss trên validation và văn bản sinh ra sẽ cho bạn biết điều đó. Khi đổi tokenizer, độ dài ngữ cảnh hay cách che loss, nhớ rằng một "token" không còn nghĩa như cũ, nên đừng so thẳng hai con số loss.
+Lỗi thứ hai là nhìn trộm tương lai. Đừng chỉ đọc code của mask, hãy kiểm tra bằng hành vi. Lấy hai chuỗi giống nhau ở ba token đầu và khác nhau ở token thứ tư, tắt dropout rồi chạy cả hai. Logit ở ba vị trí đầu phải giống nhau, chỉ lệch cỡ sai số làm tròn. Nếu đổi token thứ tư mà logit phía trước thay đổi, mô hình đang nhìn trộm. Nguyên nhân thường là mask bị lật chiều: có thư viện dùng `True` cho ô được nhìn, có thư viện dùng `True` cho ô bị che, nên phải đọc tài liệu chứ đừng đoán theo tên biến. [F7](lesson:g1-block) còn kể một trường hợp khó hơn, mask đúng mà tương lai vẫn lọt qua đường khác, nên phép thử bằng hành vi đáng tin hơn việc đọc mask.
+
+Trước cả khi loss kịp giảm, giá trị đầu tiên của nó cũng nói được nhiều điều. Với từ điển 65 ký tự, đoán đều cho loss $\ln 65\approx4{,}174$ nat, đúng bằng entropy của phân phối đều trên 65 khả năng. Đây là mốc để so, không phải con số chắc chắn bạn sẽ thấy. Bảng embedding trong bài được dùng hai lần, ở đầu vào và ở LM head, nên nếu khởi tạo quá lớn thì logit lệch mạnh và loss ban đầu cao hơn mốc nhiều. Khởi tạo Linear và Embedding với độ lệch chuẩn nhỏ giúp mô hình xuất phát gần mốc này. Các hệ số của lớp norm thì giữ cách khởi tạo riêng.
+
+Cuối cùng, hãy đếm xem mô hình đã đọc bao nhiêu. Batch 64, ngữ cảnh 256, chạy 3000 bước là $64\times256\times3000=49\,152\,000$ lượt dự đoán. Bộ Shakespeare nhỏ hơn con số đó nhiều, nên mỗi ký tự được đọc đi đọc lại nhiều lần. LM1 đã nói về một nguồn nhỏ bị đọc nhiều lượt: ảnh hưởng tăng, nội dung không giàu thêm, và mô hình có thể bắt đầu học thuộc. Loss trên validation và văn bản sinh ra sẽ cho bạn biết điều đó. Khi đổi tokenizer, độ dài ngữ cảnh hay cách che loss, nhớ rằng một "token" không còn nghĩa như cũ, nên đừng so thẳng hai con số loss.
 
 Nếu muốn đọc bản gốc của kiến trúc, hãy mở bài [Attention Is All You Need](https://arxiv.org/abs/1706.03762).
 

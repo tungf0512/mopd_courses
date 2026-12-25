@@ -17,23 +17,23 @@ Mô hình này có chạy nổi trên máy của bạn không? Trước khi bậ
 [[/]]
 
 [[1 meaning]]
-.why Trước khi chạy một thí nghiệm lớn, người làm nghiên cứu có kinh nghiệm **tính trên giấy** trước: mô hình bao nhiêu tham số, huấn luyện tốn bao nhiêu FLOP, cần bao nhiêu bộ nhớ, mất bao nhiêu giờ GPU. Vài dòng tính ấy cho biết thí nghiệm có vừa máy của bạn không. Chúng cũng giúp bạn giật mình đúng lúc khi một con số trong bài báo nghe không hợp lý.
+.why Trước khi chạy một thí nghiệm lớn, người làm nghiên cứu có kinh nghiệm **tính trên giấy** trước: mô hình bao nhiêu tham số, huấn luyện tốn bao nhiêu FLOP (mỗi phép cộng hay nhân hai số thực tính là một), cần bao nhiêu bộ nhớ, mất bao nhiêu giờ GPU. Vài dòng tính ấy cho biết thí nghiệm có vừa máy của bạn không. Chúng cũng giúp bạn giật mình đúng lúc khi một con số trong bài báo nghe không hợp lý.
 .learn
 - Tự đếm tham số của một mô hình kiểu LLaMA có GQA và SwiGLU.
 - Ước lượng FLOP huấn luyện bằng $6ND$ và biết phần attention nào bị bỏ qua.
 - Tính bộ nhớ cần cho huấn luyện, cho suy luận và cho KV cache.
-- Hiểu MFU là gì và dùng nó để đổi FLOP ra giờ GPU.
+- Hiểu MFU, tức tỉ lệ sức tính của GPU thật sự được dùng, và dùng nó để đổi FLOP ra giờ GPU.
 .pre F7.4 (đếm tham số GPT), F5.4 (vì sao backward tốn khoảng gấp đôi forward), P1 (mô hình roofline).
-.next S2 về suy luận, S4 về song song hóa, S5 về scaling laws, D5.4 về lập kế hoạch tính toán.
+.next S2 dùng con số KV cache của bài này để sinh chữ nhanh hơn. S4 chia mô hình ra nhiều GPU khi một máy không đủ. S5 hỏi có ngân sách FLOP rồi thì nên dồn vào tham số hay dữ liệu. D5.4 áp cả bài vào một máy tám GPU.
 [[/]]
 
 Các buổi phỏng vấn về hệ thống LLM hay hỏi kiểu này: "Mô hình 32 lớp, 4.096 chiều, train 15 nghìn tỉ token, tốn chừng bao nhiêu?" Người trả lời tốt không nhớ sẵn đáp án. Họ chỉ cần vài con số của kiến trúc ($n_{\text{layer}}$, $d_{\text{model}}$, cỡ từ điển, số token huấn luyện) và ba công thức ngắn. Hết bài này bạn cũng làm được như vậy.
 
 ## S1.1 | Đếm tham số: mỗi lớp khoảng $12d^2$
 
-Muốn đếm tham số, ta mở một khối Transformer (Bài F7) ra xem có những ma trận nào. Gọi $d$ là số chiều của mô hình.
+Muốn đếm tham số, ta mở lại khối Transformer ở [F7](lesson:g1-block) ra xem có những ma trận nào. Gọi $d$ là số chiều của mô hình.
 
-Phần attention có bốn ma trận $Q$, $K$, $V$, $O$, mỗi cái cỡ $d\times d$, tổng cộng khoảng $4d^2$. Phần MLP kinh điển mở rộng lên $4d$ chiều rồi thu về, gồm hai ma trận, tức $2\times4d^2=8d^2$. MLP kiểu SwiGLU có ba ma trận, nhưng chiều giữa thường chỉ khoảng $\tfrac83d$, nên $3\times\tfrac83d^2$ vẫn ra $8d^2$. Cộng lại, mỗi lớp góp khoảng $\mathbf{12d^2}$ tham số.
+Phần attention có bốn ma trận $Q$, $K$, $V$, $O$, mỗi cái cỡ $d\times d$, tổng cộng khoảng $4d^2$. Phần MLP kinh điển mở rộng lên $4d$ chiều rồi thu về, gồm hai ma trận, tức $2\times4d^2=8d^2$. MLP kiểu SwiGLU có ba ma trận, nhưng như [TF3](lesson:tf-block-geometry) đã tính, người ta thu chiều giữa về khoảng $\tfrac83d$ để $3\times\tfrac83d^2$ vẫn ra $8d^2$. Cộng lại, mỗi lớp góp khoảng $\mathbf{12d^2}$ tham số.
 
 Còn bảng embedding: mỗi token trong từ điển một vector $d$ chiều, vậy thêm $\text{vocab}\times d$. Nếu mô hình dùng chung bảng này cho đầu ra (tied weights) thì chỉ tính một lần. Đếm xong tham số, ta có luôn cách ước lượng số phép tính:
 
@@ -49,6 +49,10 @@ Còn bảng embedding: mỗi token trong từ điển một vector $d$ chiều, 
 .origin Kaplan và cộng sự (Scaling Laws for Neural LM, 2020) và Hoffmann và cộng sự (Chinchilla, 2022) đều dùng $C\approx 6ND$. Từ đó nó thành cách quen thuộc để so lượng tính toán giữa các mô hình.
 [[/]]
 
+:::slow Vì sao lượt về lại tốn gấp đôi lượt đi?
+Lấy một lớp bé xíu: đầu vào $2$ số, đầu ra $3$ số, ma trận $W$ có $6$ tham số. Lượt đi dùng mỗi tham số một lần, tức $6$ phép nhân. Lượt về nhận $3$ gradient của đầu ra và phải trả lời hai câu. Đầu vào nên đổi thế nào, để báo cho lớp dưới? Lại nhân với $W$, thêm $6$ phép. Còn $W$ nên đổi thế nào? Ghép $3$ gradient với $2$ đầu vào, thêm $6$ phép nữa. Đi $6$, về $12$.
+:::
+
 [[6 anim]]
 % scene=memstack id=anim-sys-accounting-1
 .lens Một mô hình 7 tỉ tham số chiếm bộ nhớ vào những việc gì? Xem từng tầng xếp lên, rồi đổi sang LoRA hoặc chỉ suy luận để thấy tầng nào biến mất.
@@ -61,12 +65,12 @@ Còn bảng embedding: mỗi token trong từ điển một vector $d$ chiều, 
 
 ## S1.2 | Vì sao mỗi tham số ngốn tới 16 byte khi huấn luyện?
 
-Một trọng số fp16 chỉ nặng 2 byte. Vậy một mô hình 1 tỉ tham số chắc chỉ cần 2 GB? Đúng khi suy luận. Còn khi huấn luyện mixed-precision với Adam, mỗi tham số phải giữ thêm nhiều thứ đi kèm:
+Có số tham số rồi, bước tiếp là đổi nó ra byte. Một trọng số fp16 (số thực ghi bằng 16 bit) chỉ nặng 2 byte. Vậy một mô hình 1 tỉ tham số chắc chỉ cần 2 GB? Đúng khi suy luận. Còn khi huấn luyện, người ta thường dùng mixed-precision, tức là tính bằng 16 bit cho nhanh nhưng cập nhật bằng 32 bit cho chính xác. Cộng thêm Adam, mỗi tham số phải kéo theo:
 
 - trọng số fp16: 2 byte;
 - gradient fp16: 2 byte;
 - **bản sao chủ fp32** của trọng số, để cập nhật cho chính xác: 4 byte;
-- hai moment $m$ và $v$ của Adam, dạng fp32: $4+4$ byte.
+- hai moment $m$ và $v$ của Adam, tức hai trung bình trượt mà [F4](lesson:g1-optim) dùng để chọn bước đi, dạng fp32: $4+4$ byte.
 
 Cộng lại là **16 byte mỗi tham số**. Con số này nổi tiếng từ bài báo ZeRO (Rajbhandari và cộng sự, 2020). Nó giải thích vì sao mô hình vài tỉ tham số đã cần hàng chục GB chỉ để giữ *trạng thái mô hình*, khi ta còn chưa cộng activation.
 
@@ -89,13 +93,17 @@ Hãy cộng một số rất nhỏ vào một số khá lớn khi chỉ có vài
 
 ## S1.3 | $6N$ bỏ quên điều gì?
 
-Ta vừa dùng $6N$ FLOP mỗi token rất thoải mái: forward một lần nhân và một lần cộng cho mỗi tham số, backward gấp đôi (Bài F5.4), nhân với $D$ token thành $C\approx6ND$. Nhưng để ý kỹ, cách đếm này chỉ nhìn vào *tham số*. Trong Transformer có một phép tính không dùng tham số nào: lấy query nhân key để ra bảng điểm attention.
+Con số $6N$ FLOP mỗi token chỉ nhìn vào *tham số*. Trong Transformer lại có một phép tính không dùng tham số nào: lấy query nhân key để ra bảng điểm attention.
 
-Tính cho mỗi token, phần ấy tỉ lệ với số lớp nhân độ dài ngữ cảnh nhân số chiều (Kaplan và cộng sự, 2020). Với ngữ cảnh vài nghìn token và mô hình vài tỉ tham số, nó nhỏ so với $6N$ nên bỏ qua được. Với ngữ cảnh hàng trăm nghìn token, nó trở nên đáng kể, và ai vẫn dùng $6ND$ sẽ ước lượng thiếu.
+Mỗi token phải so query của nó với key của các token trong ngữ cảnh, và mỗi lần so là một tích vô hướng dài $d$. Tính cho mỗi token, phần ấy vì thế tỉ lệ với số lớp nhân độ dài ngữ cảnh nhân số chiều (Kaplan và cộng sự, 2020). Với ngữ cảnh vài nghìn token và mô hình vài tỉ tham số, nó nhỏ so với $6N$ nên thường được bỏ qua. Với ngữ cảnh hàng trăm nghìn token, nó trở nên đáng kể, và ai vẫn dùng $6ND$ sẽ ước lượng thiếu.
+
+:::far Ngữ cảnh dài bao nhiêu thì attention đuổi kịp $6N$?
+Bạn tự tính được. Mỗi token và mỗi lớp, nhân query với $T$ key tốn khoảng $2dT$ FLOP, trộn $T$ value tốn thêm $2dT$; kể cả backward thì nhân ba, thành $12dT$. Phần có tham số của một lớp là $6\times12d^2=72d^2$. Hai bên bằng nhau khi $T=6d$, nếu máy tính đủ cả bảng điểm chứ không bỏ nửa tương lai. Với $d=4096$ thì đó là khoảng $24\,600$ token. [MT4](lesson:mt-long-context) đếm tiếp bảng điểm này khi chuỗi dài gấp bốn.
+:::
 
 ## S1.4 | Làm thử với một mô hình cỡ LLaMA-3-8B
 
-Giờ ta gom mọi thứ vào một mô hình thật hơn. Hai chi tiết làm phép đếm khác đi một chút: GQA thu nhỏ ma trận $K$ và $V$, còn embedding và đầu ra là hai bảng riêng. Lấy giấy ra tính trước, rồi so với code.
+Giờ ta gom mọi thứ vào một mô hình thật hơn. Hai chi tiết làm phép đếm khác đi một chút. Mô hình dùng GQA, tức là vài query head chung nhau một cặp K, V như ở [AT2](lesson:at-heads), nên ma trận $K$ và $V$ nhỏ lại. Embedding và đầu ra là hai bảng riêng. Lấy giấy ra tính trước, rồi so với code.
 
 [[16 code]]
 % code (giữ nguyên, rút gọn): L, d, V, n_heads, n_kv, ffn = 32, 4096, 128256, 32, 8, 14336
@@ -105,16 +113,18 @@ Giờ ta gom mọi thứ vào một mô hình thật hơn. Hai chi tiết làm p
 Tiếp theo, nếu mỗi GPU thực tế đạt 1 PFLOP/s thì cần bao nhiêu giờ GPU? Fine-tune toàn phần và suy luận cần bao nhiêu bộ nhớ? KV cache tốn bao nhiêu cho mỗi token? Và có bao nhiêu token huấn luyện cho mỗi tham số?
 .explain Khoảng 8,03 tỉ tham số, khớp với chữ "8B" trong tên. Huấn luyện tốn khoảng $7{,}2\times10^{23}$ FLOP, tức khoảng 200.000 giờ GPU ở mức 1 PFLOP/s. Fine-tune toàn phần cần khoảng 128 GB trạng thái mô hình, vừa trong một GPU B300; suy luận bf16 chỉ cần khoảng 16 GB cho trọng số.
 
-KV cache tốn 128 KiB mỗi token, nên 128k token chiếm khoảng 15,6 GiB, gần bằng cả bộ trọng số. Mỗi tham số được học khoảng 1.870 token, gần gấp 100 lần gợi ý của Chinchilla (Bài S5.3).
+KV cache tốn 128 KiB mỗi token, nên 128k token chiếm khoảng 15,6 GiB, gần bằng cả bộ trọng số. Mỗi tham số được học khoảng 1.870 token, gần gấp 100 lần gợi ý của Chinchilla (S5.3).
 [[/]]
 
 ## S1.5 | Từ FLOP trên giấy tới giờ GPU thật
 
-Tờ quảng cáo GPU ghi một con số FLOP/s rất to. Lấy tổng FLOP chia cho nó, bạn được một thời gian rất đẹp, và gần như chắc chắn là quá lạc quan. GPU còn phải chờ dữ liệu từ bộ nhớ (Bài P1), chờ GPU khác gửi kết quả, và có lúc ngồi không vì chưa có việc.
+Tờ quảng cáo GPU ghi một con số FLOP/s rất to. Lấy tổng FLOP chia cho nó, bạn được một thời gian rất đẹp, và gần như chắc chắn là quá lạc quan. GPU còn phải chờ dữ liệu từ bộ nhớ ([P1](lesson:pt-tensor)), chờ GPU khác gửi kết quả, và có lúc ngồi không vì chưa có việc.
 
-**Model FLOPs Utilization (MFU)** đo phần còn lại: lấy số FLOP hữu ích mô hình làm được mỗi giây, tức $6N$ nhân số token mỗi giây, chia cho đỉnh lý thuyết của phần cứng. MFU không bao giờ đạt 100%. Nó thay đổi theo mô hình, dtype, độ dài chuỗi, phần cứng và cả cách bạn đếm FLOP, nên đừng bê một khoảng MFU của người khác về dùng như lời bảo đảm.
+**Model FLOPs Utilization (MFU)** đo phần còn lại: lấy số FLOP hữu ích mô hình làm được mỗi giây, tức $6N$ nhân số token mỗi giây, chia cho đỉnh lý thuyết của phần cứng. Ví dụ mô hình $10^9$ tham số chạy được $20\,000$ token mỗi giây thì làm $1{,}2\times10^{14}$ FLOP hữu ích mỗi giây. Nếu đỉnh của GPU là $3\times10^{14}$, MFU là $40\%$.
 
-Khi lập kế hoạch, hãy chọn một MFU thận trọng. Khi đã có máy, hãy tự đo bằng các lab ở Bài G0 và P3.
+Con số này không bao giờ đạt 100%. Nó thay đổi theo mô hình, dtype, độ dài chuỗi, phần cứng và cả cách bạn đếm FLOP, nên đừng bê một khoảng MFU của người khác về dùng như lời bảo đảm.
+
+Khi lập kế hoạch, hãy chọn một MFU thận trọng. Khi đã có máy, hãy tự đo bằng các lab ở G0 và P3.
 
 [[19 summary]]
 .items
@@ -129,11 +139,13 @@ Khi lập kế hoạch, hãy chọn một MFU thận trọng. Khi đã có máy,
 
 ## S1.6 | Lập một bản ngân sách mà người khác kiểm tra lại được
 
-Cái tên "8B" không đủ để lập ngân sách, vì nó đã làm tròn và giấu hết chi tiết. Hãy đi từ kiến trúc. Lớp attention có $d$ chiều, $h$ query head và $k$ KV head, mỗi head rộng $d/h$. Khi đó $Q$ và $O$ có tổng $2d^2$ tham số, còn $K$ và $V$ có tổng $2d\cdot k\cdot d/h$. SwiGLU có chiều giữa $f$ dùng ba ma trận, tức $3df$ tham số. Cộng lại, nhân với số lớp, rồi thêm embedding và đầu ra tùy chúng dùng chung hay tách riêng. Khi tính nhẩm có thể bỏ bias và norm; khi so với `model.parameters()` thì phải cộng vào.
+Cái tên "8B" không đủ để lập ngân sách, vì nó đã làm tròn và giấu hết chi tiết. Hãy đi từ kiến trúc. Lớp attention có $d$ chiều, $h$ query head và $k$ KV head, mỗi head rộng $d/h$. Khi đó $Q$ và $O$ có tổng $2d^2$ tham số. $K$ và $V$ chỉ cần đủ chỗ cho $k$ head, nên có tổng $2d\cdot k\cdot d/h$; với $k=h$ nó trở lại $2d^2$ như ở S1.1.
+
+SwiGLU có chiều giữa $f$ dùng ba ma trận, tức $3df$ tham số. Cộng lại, nhân với số lớp, rồi thêm embedding và đầu ra tùy chúng dùng chung hay tách riêng. Khi tính nhẩm có thể bỏ bias và norm; khi so với `model.parameters()` thì phải cộng vào.
 
 Ta thử trên một mô hình giả định cho dễ tính: $10^9$ tham số dense, học $2\times10^{10}$ token. Coi một lần nhân cộng là hai FLOP thì $6ND=1{,}2\times10^{20}$ FLOP. Giả sử bạn đã đo được máy mình làm $10^{14}$ FLOP hữu ích mỗi giây. Thời gian là $1{,}2\times10^6$ giây, khoảng 333 giờ GPU. Có tám GPU thì chia tám? Chỉ khi hiệu năng tổng thật sự tăng tám lần, mà giao tiếp giữa các GPU và batch quá nhỏ thường phá điều đó.
 
-Bộ nhớ thì nên chia thành từng ngăn. Ngăn trạng thái mô hình: 16 byte mỗi tham số, vậy là 16 GB, trong đó hai moment Adam chiếm 8 GB. Các ngăn còn lại cộng sau: activation, vùng đệm giao tiếp, phần bộ cấp phát giữ dự phòng, và engine sinh rollout nếu có.
+Bộ nhớ thì nên chia thành từng ngăn. Ngăn trạng thái mô hình: 16 byte mỗi tham số, vậy là 16 GB, trong đó hai moment Adam chiếm 8 GB. Các ngăn còn lại cộng sau: activation (kết quả trung gian phải giữ cho lượt về), vùng đệm giao tiếp, phần bộ cấp phát giữ dự phòng, và engine sinh rollout nếu có.
 
 Có hai lỗi rất hay gặp ở bước này. Thứ nhất là trừ hao hai lần: tốc độ $10^{14}$ ở trên là tốc độ *đo được*, đã gồm mọi hao hụt, nên đừng nhân thêm MFU. Chỉ dùng MFU khi bạn xuất phát từ con số đỉnh của phần cứng. Thứ hai là lẫn GB với GiB: 16 GB chỉ bằng khoảng 14,9 GiB, và chênh lệch ấy đủ để một cấu hình "vừa khít" bị tràn.
 
@@ -141,7 +153,7 @@ Trước khi sang mục sau, thử câu này. Giữ $N$ và tổng số token, n
 
 ## S1.7 | So hai phương pháp thì phải cùng một thước đo
 
-"Phương pháp A và B đều chạy 1.000 bước, vậy là công bằng." Câu này nghe hợp lý nhưng có thể sai xa: nếu batch, độ dài ngữ cảnh hay cỡ mô hình khác nhau thì một bước của A có thể tốn gấp nhiều lần một bước của B.
+Bản ngân sách ấy còn dùng để so sánh. "Phương pháp A và B đều chạy 1.000 bước, vậy là công bằng." Câu này nghe hợp lý nhưng có thể sai xa: nếu batch, độ dài ngữ cảnh hay cỡ mô hình khác nhau thì một bước của A có thể tốn gấp nhiều lần một bước của B.
 
 Vì vậy khi lập bảng scaling hoặc so PPO với GRPO, hãy ghi thành các cột riêng: tổng tham số và tham số thật sự hoạt động, số token huấn luyện đã xử lý, số token rollout, số lần cập nhật, và công thức dùng để ước lượng FLOP. Ghi rõ $N$ có tính embedding hay không *trước khi* khớp đường cong. Bản thân $6ND$ cũng mang theo giả định về kiến trúc và về phần việc được đếm.
 
@@ -162,7 +174,7 @@ Cấu hình đầu chỉ có 30 bước, nghe nhẹ hơn hẳn 100 bước, vậ
 
 ## S1.9 | Cache nhỏ đi 32 lần, bộ nhớ có giảm 32 lần?
 
-Khi distill, ta thường muốn lưu lại đầu ra của teacher để dùng dần. Lưu gì cho rẻ? Gọi $M$ là số vị trí token, $d$ là số chiều hidden, $V$ là cỡ từ điển, $b$ là số byte mỗi phần tử. Lưu trọn logits tốn $M\cdot V\cdot b$. Lưu hidden state rồi nhân lại với ma trận đầu ra khi cần thì chỉ tốn $M\cdot d\cdot b$, cộng thêm chính ma trận ấy, $d\cdot V\cdot b$.
+Khi distill, ta thường muốn lưu lại đầu ra của teacher để dùng dần. Có hai cách lưu. Gọi $M$ là số vị trí token, $d$ là số chiều hidden, $V$ là cỡ từ điển, $b$ là số byte mỗi phần tử. Lưu trọn logits tốn $M\cdot V\cdot b$. Logits lại chỉ là hidden state (vector cuối cùng của mô hình) nhân với ma trận đầu ra. Vậy ta có thể lưu hidden state rồi nhân lại khi cần, tốn $M\cdot d\cdot b$, cộng thêm chính ma trận ấy, $d\cdot V\cdot b$.
 
 Thay số $M=8192$, $d=4096$, $V=131072$, $b=2$:
 

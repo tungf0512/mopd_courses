@@ -22,19 +22,21 @@ Bạn có một bảng dữ liệu, một thư mục ảnh và một LLM vừa t
 - Dùng scikit-learn với Pipeline, và chạy XGBoost trên GPU.
 - Dùng `transformers` và `datasets` để tải mô hình, chạy thử và xử lý dữ liệu.
 - Chọn công cụ theo loại dữ liệu và việc cần làm.
-.pre N1 về học máy cơ bản, P2 về vòng lặp huấn luyện trong PyTorch.
-.next FW2 và FW3 về framework cho RL, S2 về phục vụ LLM.
+.pre N1 về cách chia dữ liệu và chọn thước đo, P2 về vòng lặp huấn luyện trong PyTorch.
+.next FW2 về framework cho RL cổ điển, FW3 về post-training LLM trên nhiều GPU, S2 về phục vụ LLM thật nhanh.
 [[/]]
 
-Mở bản đồ ở trên, bạn sẽ thấy rất nhiều cái tên. Để khỏi rối, hãy xếp chúng vào ba tầng theo câu hỏi "tôi đang có gì trong tay?". Có một bảng số liệu thì dùng **học máy cổ điển**. Muốn tự xây một mạng nơ-ron thì dùng **framework deep learning**. Muốn đứng trên vai một mô hình người khác đã huấn luyện thì dùng **hệ sinh thái mô hình pretrained** để tải, tinh chỉnh và triển khai.
+Mở bản đồ ở trên, bạn sẽ thấy rất nhiều cái tên. Để khỏi rối, hãy xếp chúng vào ba tầng theo câu hỏi "tôi đang có gì trong tay?". Có một bảng số liệu thì dùng học máy cổ điển. Muốn tự xây một mạng nơ-ron thì dùng framework deep learning. Còn nếu muốn đứng trên vai một mô hình *pretrained*, tức mô hình người khác đã huấn luyện sẵn, thì có cả một hệ sinh thái để tải về, tinh chỉnh và triển khai.
 
 ## FW1.1 | Có một bảng số liệu: học máy cổ điển
 
 Phần lớn dữ liệu trong công ty nằm trong bảng: mỗi hàng một khách hàng, mỗi cột một thông tin. Với loại dữ liệu này, công cụ lâu năm thường vẫn là lựa chọn tốt nhất.
 
 - **scikit-learn** là chuẩn chung của học máy cổ điển. Mọi mô hình đều có `fit` để học và `predict` để dự đoán, nên đổi mô hình chỉ là đổi một dòng. `Pipeline` nối các bước tiền xử lý với mô hình, nhờ vậy thông tin của tập test khó lọt vào lúc huấn luyện. Thư viện này chạy trên CPU.
-- **XGBoost và LightGBM** dùng gradient boosting trên cây quyết định: xây từng cây nhỏ, cây sau sửa lỗi của các cây trước. Trên dữ liệu bảng, chúng thường ngang hoặc hơn deep learning mà lại nhanh và dễ dùng hơn. XGBoost chuyển sang GPU chỉ bằng tham số `device="cuda"`.
+- **XGBoost và LightGBM** dùng gradient boosting trên cây quyết định. Mỗi cây là một chuỗi câu hỏi có/không kiểu "thu nhập trên 20 triệu?", cuối mỗi nhánh là một con số. Thư viện xây từng cây nhỏ, cây sau sửa lỗi của các cây trước. Trên dữ liệu bảng, chúng thường ngang hoặc hơn deep learning mà lại nhanh và dễ dùng hơn. XGBoost chuyển sang GPU chỉ bằng tham số `device="cuda"`.
 - **RAPIDS cuML** có API gần giống scikit-learn nhưng chạy trên GPU, hữu ích khi dữ liệu lớn.
+
+Chữ "gradient" trong gradient boosting vẫn là gradient bạn đã biết. Với loss bình phương ở N1, muốn loss giảm nhanh nhất thì đẩy mỗi dự đoán về phía phần còn sai của nó, tức nhãn trừ dự đoán. Cây kế tiếp được học để đoán phần còn sai ấy, nên thêm một cây là đi một bước xuống dốc. Khác với mạng nơ-ron, bước này sửa thẳng dự đoán thay vì sửa một bộ tham số cố định.
 
 [[5 anim]]
 % scene=kmeans id=anim-fw-mldl-1
@@ -67,7 +69,7 @@ Rất ít người huấn luyện một LLM từ đầu. Thường bạn tải m
 [[/]]
 
 :::key Chọn nhanh theo thứ bạn đang có
-Bảng dữ liệu từ vài nghìn tới vài triệu dòng: thử **XGBoost hoặc LightGBM** trước. Ảnh, âm thanh, văn bản, hoặc cần mô hình tự thiết kế: **PyTorch**. Muốn dùng hay fine-tune một mô hình có sẵn: **transformers, peft và TRL**. Cần phục vụ LLM thật nhanh: **vLLM hoặc SGLang** (bài S2).
+Bảng dữ liệu từ vài nghìn tới vài triệu dòng: thử XGBoost hoặc LightGBM trước. Ảnh, âm thanh, văn bản, hoặc cần mô hình tự thiết kế: PyTorch. Muốn dùng hay fine-tune một mô hình có sẵn: transformers, peft và TRL. Cần phục vụ LLM thật nhanh: vLLM hoặc SGLang (bài S2).
 :::
 
 [[12 gpulab]]
@@ -93,27 +95,39 @@ Bảng dữ liệu từ vài nghìn tới vài triệu dòng: thử **XGBoost ho
 
 ## FW1.4 | Chọn thư viện là bước dễ, chia dữ liệu mới khó
 
-Giả sử bạn dự đoán khách hàng nào sắp rời dịch vụ, và kết quả trên test rất đẹp. Trước khi mừng, hãy hỏi: dữ liệu được chia thế nào? Nếu một khách hàng có mười dòng, và mười dòng ấy bị rải ngẫu nhiên vào cả train lẫn test, mô hình chỉ cần nhận ra người quen. Với dữ liệu có thời gian, test phải nằm **sau** train, vì ngoài đời bạn không được dùng tương lai để đoán quá khứ. Pipeline không sửa được các lỗi này. Vì vậy hãy chốt cách chia và thước đo trước, chạy một mô hình đơn giản làm mốc, rồi mới nghĩ tới mô hình phức tạp.
+Giả sử bạn dự đoán khách hàng nào sắp rời dịch vụ, và kết quả trên test rất đẹp. Trước khi mừng, hãy hỏi: dữ liệu được chia thế nào? Nếu một khách hàng có mười dòng, và mười dòng ấy bị rải ngẫu nhiên vào cả train lẫn test, mô hình chỉ cần nhận ra người quen. Với dữ liệu có thời gian, test phải nằm **sau** train, vì ngoài đời bạn không được dùng tương lai để đoán quá khứ.
 
-Pipeline giải quyết một kiểu rò rỉ khác, kín đáo hơn. Lấy một đặc trưng với train là $[0,2]$ và test là $[100]$. Học từ train, ta có trung bình $1$, độ lệch chuẩn $1$ (chia cho số mẫu), nên giá trị test thành $(100-1)/1=99$, một con số la lên rằng "tôi rất lạ". Nếu lỡ gộp cả test khi chuẩn hóa, trung bình thành $34$, độ lệch chuẩn khoảng $46{,}7$, và giá trị test chỉ còn khoảng $1{,}41$. Điểm bất thường biến mất, vì ta đã cho mô hình nhìn trước test. Đặt `StandardScaler` trong Pipeline, gọi `fit` trên train rồi `predict` trên test thì không dính lỗi này. Khi làm cross-validation, cả pipeline phải được học lại từ đầu trong từng fold.
+Pipeline không sửa được các lỗi này, vì nó nhận hai tập train và test sau khi bạn đã chia. Vậy nên hãy chốt cách chia và thước đo trước, chạy một mô hình đơn giản làm mốc, rồi mới nghĩ tới mô hình phức tạp.
+
+Pipeline giải quyết một kiểu rò rỉ khác, kín đáo hơn, nằm ở bước chuẩn hóa: trừ trung bình rồi chia cho độ lệch chuẩn. Trung bình và độ lệch chuẩn cũng là những con số *học từ dữ liệu*, nên phải hỏi chúng được học từ đâu.
+
+Lấy một đặc trưng với train là $[0,2]$ và test là $[100]$. Học từ train, ta có trung bình $1$, độ lệch chuẩn $1$ (chia cho số mẫu), nên giá trị test thành $(100-1)/1=99$, một con số la lên rằng "tôi rất lạ". Nếu lỡ gộp cả test khi chuẩn hóa, trung bình thành $34$, độ lệch chuẩn khoảng $46{,}7$, và giá trị test chỉ còn $(100-34)/46{,}7\approx1{,}41$. Điểm bất thường biến mất, vì ta đã cho mô hình nhìn trước test.
+
+Đặt `StandardScaler` trong Pipeline, gọi `fit` trên train rồi `predict` trên test thì không dính lỗi này. Khi làm cross-validation, tức chia dữ liệu thành vài phần (fold) rồi lần lượt để dành từng phần làm bài kiểm tra, cả pipeline phải được học lại từ đầu trong từng fold.
+
+:::far BatchNorm cũng phải trả lời câu hỏi ấy
+Khi đánh giá, BatchNorm không tính trung bình trên batch đang xét. Nó dùng running buffer, tức trung bình và phương sai đã tích lũy trong lúc train ([NM1](lesson:nm-statistics)). `StandardScaler` làm cùng một việc cho bảng dữ liệu: học số liệu chuẩn hóa lúc train, cất đi, rồi áp dụng nguyên như thế cho mẫu mới. Nhờ vậy điểm của một mẫu test không phụ thuộc những mẫu test đứng cạnh nó.
+:::
 
 Đổi thư viện hay đổi thiết bị cũng có thể làm số thay đổi. XGBoost trên CPU và GPU cộng số và dựng histogram theo cách hơi khác nhau, nên cùng seed vẫn không ra y hệt từng bit. GPU cũng không phải lúc nào cũng nhanh hơn: với dữ liệu nhỏ, thời gian khởi động và chép dữ liệu có thể lớn hơn phần tiết kiệm được. Muốn so công bằng, hãy giữ cùng tập train, siêu tham số và thước đo, và ghi rõ thời gian có tính phần chép dữ liệu hay không.
 
 Với mô hình pretrained, "cùng một mô hình" cũng cần nói rõ hơn bạn tưởng: tokenizer, phiên bản mô hình, chat template và phiên bản thư viện đều ảnh hưởng tới kết quả. Trước khi fine-tune, hãy đo mô hình gốc trên việc của bạn để có mốc so sánh. Sau khi fine-tune, đánh giá trên một tập chưa từng dùng để chọn siêu tham số. Và sau mỗi lần gọi `datasets.map`, mở vài mẫu ra xem bằng mắt: nhãn còn đó không, phần đệm và phần cắt có đúng ý không.
 
-Hai thí nghiệm nhỏ sau sẽ giúp bạn nhớ lâu. Thứ nhất, cố tình đưa bộ chuẩn hóa ra ngoài pipeline, học nó trên toàn bộ dữ liệu, rồi chỉ ra chính xác con số nào của test đã lọt vào train. Thứ hai, tạo một bộ dữ liệu có hai dòng gần giống nhau cho mỗi người, rồi so kết quả khi chia theo dòng với khi chia theo người. Sang LLM, bạn sẽ gặp lại đúng những lỗi ấy dưới hình dạng khác: văn bản trùng nằm ở cả hai tập, hoặc nhìn đáp án test để chọn prompt.
+Muốn nhớ các lỗi này, hãy tự gây ra chúng. Thứ nhất, cố tình đưa bộ chuẩn hóa ra ngoài pipeline, học nó trên toàn bộ dữ liệu, rồi chỉ ra chính xác con số nào của test đã lọt vào train. Thứ hai, tạo một bộ dữ liệu có hai dòng gần giống nhau cho mỗi người, rồi so kết quả khi chia theo dòng với khi chia theo người. Sang LLM, bạn sẽ gặp lại đúng những lỗi ấy dưới hình dạng khác: văn bản trùng nằm ở cả hai tập, hoặc nhìn đáp án test để chọn prompt, tức đường lộ đề đi qua chính bạn mà B3 đã nhắc.
 
 Trang [Common pitfalls của scikit-learn](https://scikit-learn.org/stable/common_pitfalls.html) có thêm nhiều ví dụ về các lỗi này, kèm code.
 
 ## FW1.5 | Bản tự viết và bản thư viện cho kết quả khác nhau, ai sai?
 
-Sau khi tự viết K-means ở CL1 và GMM ở CL2, bạn sẽ muốn so với scikit-learn, và rất có thể hai bên lệch nhau. Chưa chắc ai sai cả. Thư viện có nhiều giá trị mặc định mà bạn không để ý: cách khởi tạo, số lần chạy lại, ngưỡng dừng, dạng ma trận hiệp phương sai, và một lượng nhỏ cộng thêm vào phương sai cho ổn định. Nếu thư viện cộng thêm lượng ấy còn bạn thì không, hai chương trình đang giải hai bài toán hơi khác nhau.
+Chia dữ liệu đúng rồi, vẫn còn một lúc bạn sẽ ngờ vực thư viện. Sau khi tự viết K-means ở CL1 và GMM ở CL2 (mô hình coi dữ liệu là vài đám Gaussian trộn lại), bạn sẽ muốn so với scikit-learn, và rất có thể hai bên lệch nhau. Chưa chắc ai sai cả. Thư viện có nhiều giá trị mặc định mà bạn không để ý: cách khởi tạo, số lần chạy lại, ngưỡng dừng, dạng ma trận hiệp phương sai, và một lượng nhỏ cộng thêm vào phương sai cho ổn định. Nếu thư viện cộng thêm lượng ấy còn bạn thì không, hai chương trình đang giải hai bài toán hơi khác nhau.
 
 Cách tìm nguyên nhân nhanh nhất là đừng so nhãn cuối cùng vội. Hãy đặt cùng một bộ tham số vào cả hai và so giá trị hàm mục tiêu, hoặc cho cả hai chạy đúng một bước rồi so. Nhãn cuối cũng dễ gây hiểu lầm: K-means gọi cụm này là 0 hay 1 là chuyện tùy hứng, nên hai kết quả hoán đổi tên vẫn là một. Ngược lại, hai GMM có likelihood bằng nhau vẫn có thể chia thành phần khác nhau. Một thói quen tốt là lập bảng "giá trị mặc định nào có thể làm thay đổi kết luận của tôi", ghi kèm phiên bản thư viện và nơi đặt mã nguồn, rồi giải thích lúc nào bạn cần đặt lại nó.
 
 ## FW1.6 | Chuyển từ notebook sang framework mà không đổi kết quả
 
-Trong notebook, bạn chạy từng ô, nên rất dễ lỡ tay học một bước tiền xử lý trên toàn bộ dữ liệu. Thử với một phép trừ trung bình đơn giản: train là $[0,2]$, giá trị để dành là $10$. Học trên train thì trung bình là $1$, giá trị để dành thành $9$. Học trên cả ba số thì trung bình là $4$, giá trị ấy thành $6$. Chênh lệch từ $9$ xuống $6$ chính là phần thông tin đã bị lộ. Quy tắc này áp dụng cho mọi bước có học từ dữ liệu, kể cả bảng tra cho cột phân loại hay từ điển tự xây từ văn bản: nếu muốn biết mô hình làm thế nào với dữ liệu chưa thấy, bước ấy chỉ được học trên phần train của từng fold.
+Trong notebook, bạn chạy từng ô, nên rất dễ lỡ tay phạm lại lỗi ở FW1.4: học một bước tiền xử lý trên toàn bộ dữ liệu. Lần này thử với phép tính gọn hơn, chỉ trừ trung bình. Train là $[0,2]$, giá trị để dành là $10$. Học trên train thì trung bình là $1$, giá trị để dành thành $9$. Học trên cả ba số thì trung bình là $4$, giá trị ấy thành $6$. Chênh lệch từ $9$ xuống $6$ chính là dấu vết của phần thông tin đã bị lộ.
+
+Quy tắc này áp dụng cho mọi bước có học từ dữ liệu, kể cả bảng tra cho cột phân loại hay từ điển tự xây từ văn bản: nếu muốn biết mô hình làm thế nào với dữ liệu chưa thấy, bước ấy chỉ được học trên phần train của từng fold.
 
 Trước khi thay một bước tự viết bằng hàm thư viện, hãy đọc tài liệu với vài câu hỏi cụ thể. Nó có cần `fit` không? Nhãn phải là kiểu gì? Nó trả về logit hay xác suất? Trạng thái nào chỉ dùng lúc huấn luyện? Sau đó giữ nguyên cách chia, nhãn và thước đo, rồi so các mảng trung gian trên vài dòng. Đừng chỉ so accuracy: hai pipeline cùng accuracy vẫn có thể khác nhau ở ngưỡng hoặc thứ tự cột. Một dòng dữ liệu bạn tính tay được sẽ bắt lỗi nhanh hơn cả một batch lớn.
 

@@ -18,13 +18,13 @@ Bốn cách lấy mẫu khó
 - Tính tỉ lệ giữ lại của rejection sampling và biết khi nào nó gần như không giữ được gì.
 - Giải thích vì sao SNIS lệch khi $N$ nhỏ, và ESS không nhìn thấy điều gì.
 - Kiểm tra cân bằng chi tiết của một chuỗi Metropolis ba trạng thái.
-.pre MC1 về phương sai và PB2 về kỳ vọng.
-.next HF5 về Best-of-N, SD7 về speculative sampling.
+.pre PB2 đã sửa mẫu lấy lệch bằng trọng số $p/q$ và giới thiệu ESS, khi biết cả hai xác suất. MC1 lo giảm nhiễu khi rút mẫu trực tiếp được.
+.next IT6 và HF3 giải thích vì sao đích có dạng $q\exp(r/\beta)$. HF5 lấy mẫu từ đích ấy bằng rejection rồi so với Best-of-N. SD7 là rejection có thêm phần bù để không phí lượt bốc nào.
 [[/]]
 
 ## MC2.1 | Chấm được điểm mà không rút được mẫu
 
-Bạn có một policy $q$ đã huấn luyện xong và một hàm chấm điểm $r$. Bạn muốn những câu trả lời vẫn giống văn của $q$, nhưng nghiêng về phía điểm cao. Viết thành công thức, xác suất mong muốn là $p(y)\propto q(y)\exp(r(y)/\beta)$, với $\beta$ nhỏ thì nghiêng mạnh. Đưa một câu cụ thể, bạn tính được ngay vế phải. Nhưng để biến nó thành xác suất phải chia cho tổng trên *mọi câu có thể sinh ra*, và tổng ấy thì không ai cộng nổi.
+Bạn có một policy $q$, tức một mô hình đã huấn luyện xong, và một hàm chấm điểm $r$. Bạn muốn những câu trả lời vẫn giống văn của $q$, nhưng nghiêng về phía điểm cao. Viết thành công thức, xác suất mong muốn là $p(y)\propto q(y)\exp(r(y)/\beta)$, với $\beta$ nhỏ thì nghiêng mạnh. Dấu $\propto$ đọc là "tỉ lệ với": đưa một câu cụ thể, bạn tính được ngay vế phải, nhưng đó mới là một trọng số. Muốn thành xác suất phải chia cho tổng trên *mọi câu có thể sinh ra*, và tổng ấy thì không ai cộng nổi.
 
 [MC1](lesson:mc-design) giả sử ta rút mẫu được trực tiếp và chỉ lo giảm nhiễu. Bài này lo trường hợp còn lại. Có bốn cách: rút từ $q$ rồi loại bớt, rút từ $q$ rồi gắn trọng số, chọn lại theo trọng số, hoặc đi từng bước từ đáp án này sang đáp án khác. Khi đọc, bạn hãy để ý một điều: **cái giá của mỗi cách nằm ở đâu**.
 
@@ -39,7 +39,7 @@ Bạn có một policy $q$ đã huấn luyện xong và một hàm chấm điể
 
 Cách tự nhiên nhất là bốc đều, rồi thỉnh thoảng vứt đi những kết quả nhẹ ký. Kết quả càng nặng thì càng dễ được giữ.
 
-Để làm đúng, gọi $\tilde w(x)$ là trọng số đích và $\tilde q(x)$ là trọng số của nguồn (dấu ngã nghĩa là chưa chia cho tổng). Tìm một hằng số $M$ sao cho $\tilde w(x)\le M\,\tilde q(x)$ với mọi $x$, rồi giữ $x$ với xác suất $\tilde w(x)/(M\,\tilde q(x))$.
+Để làm đúng, gọi $\tilde w(x)$ là trọng số đích và $\tilde q(x)$ là trọng số của nguồn (dấu ngã nghĩa là chưa chia cho tổng). Tỉ số $\tilde w(x)/\tilde q(x)$ cho biết đích chuộng $x$ hơn nguồn bao nhiêu lần, nhưng nó có thể lớn hơn 1 nên chưa dùng làm xác suất được. Vì vậy ta tìm một hằng số $M$ đủ lớn để $\tilde w(x)\le M\,\tilde q(x)$ với mọi $x$, rồi giữ $x$ với xác suất $\tilde w(x)/(M\,\tilde q(x))$.
 
 Trong ví dụ, $\tilde q=1$ và ta chọn $M=5$, nên $A$ được giữ với xác suất $1/5$, $B$ là $4/5$, còn $C$ luôn được giữ. Trung bình giữ được bao nhiêu?
 
@@ -48,7 +48,7 @@ Trong ví dụ, $\tilde q=1$ và ta chọn $M=5$, nên $A$ được giữ với 
 .cap Mỗi kết quả được bốc với xác suất $1/3$, rồi được giữ với xác suất riêng của nó. Cộng lại ra tỉ lệ giữ chung.
 [[/]]
 
-Vậy cứ $1{,}5$ lần bốc thì có một mẫu dùng được. Kiểm tra thử $A$: trong số được giữ, nó chiếm $(1/15)/(2/3)=0{,}1$, đúng bằng đích. Mẫu nào đã được giữ thì đúng phân phối, độc lập với nhau, không phải sửa gì thêm. Đó là điểm mạnh lớn nhất của **rejection sampling**.
+Vậy cứ $1{,}5$ lần bốc thì có một mẫu dùng được. Kiểm tra thử $A$: nó được bốc với xác suất $1/3$ và giữ với $1/5$, tức qua cửa trong $1/15$ số lần bốc. Trong số được giữ, nó chiếm $(1/15)/(2/3)=0{,}1$, đúng bằng đích. Mẫu nào đã được giữ thì đúng phân phối, độc lập với nhau, không phải sửa gì thêm. Đó là điểm mạnh lớn nhất của **rejection sampling**.
 
 Cái giá là số lần bốc, và nó tăng rất nhanh khi chuỗi dài. Giả sử mỗi token được giữ với xác suất $0{,}9$ và cả câu 50 token đều phải qua. Xác suất giữ được cả câu chỉ còn $0{,}9^{50}\approx0{,}0052$, tức khoảng 194 lần thử cho một câu. Vì vậy cách này hợp để lọc một điều kiện dễ đạt, như "đúng định dạng", và đuối dần khi đích lệch xa nguồn.
 
@@ -56,28 +56,28 @@ Có một lỗi âm thầm cần tránh: chọn $M$ quá nhỏ. Khi đó vài k�
 
 ## MC2.3 | Cách hai: giữ hết, nhưng cho mỗi mẫu một trọng số
 
-Vứt mẫu đi thì tiếc. Ta có thể giữ tất cả, và cho mẫu thứ $i$ một trọng số $\tilde w_i=\tilde w(x_i)/\tilde q(x_i)$ khi tính trung bình. Vì không biết hằng số chuẩn hóa, ta chia luôn cho tổng các trọng số. Cách này tên là **self-normalized importance sampling** (SNIS).
+Vứt mẫu đi thì tiếc. Ta có thể giữ tất cả, và khi tính trung bình thì cho mẫu thứ $i$ một trọng số $\tilde w_i=\tilde w(x_i)/\tilde q(x_i)$. Đây vẫn là trọng số $p/q$ của importance sampling ở [PB2](lesson:pb-moments), chỉ khác là tử và mẫu đều chưa chia cho tổng. Vì không biết hằng số chuẩn hóa, ta chia luôn cho tổng các trọng số để nó tự triệt tiêu. Cách này tên là **self-normalized importance sampling** (SNIS).
 
 [[13 formula]]
 % công thức (giữ nguyên): \widehat{\mu}=\frac{\sum_i \tilde w_i f(x_i)}{\sum_i \tilde w_i},\qquad \mathrm{ESS}=\frac{(\sum_i \tilde w_i)^2}{\sum_i \tilde w_i^2}
 .cap Bên trái là trung bình có trọng số của $f$. Bên phải là cỡ mẫu hiệu dụng: trọng số càng dồn vào ít mẫu thì ESS càng nhỏ.
 [[/]]
 
-Không vứt gì cả, vậy trả giá ở đâu? Thử với đúng một mẫu, $N=1$. Trọng số ở tử và ở mẫu triệt tiêu, chỉ còn $f(x_1)$. Trung bình của nó là trung bình theo $q$, như thể ta chưa hề chỉnh gì. Lấy $f$ là "kết quả có phải $C$ không": đáp án đúng là $0{,}5$, mà ta nhận được $1/3$.
+Không vứt gì cả, vậy trả giá ở đâu? Thử với đúng một mẫu, $N=1$, như đã làm ở PB2. Trọng số ở tử và ở mẫu triệt tiêu, chỉ còn $f(x_1)$. Mà $x_1$ được bốc từ $q$, nên trung bình của $f(x_1)$ là trung bình theo $q$, như thể ta chưa hề chỉnh gì. Lấy $f$ là "kết quả có phải $C$ không": đáp án đúng là $0{,}5$, mà ta nhận được $1/3$.
 
 Với $N=2$, liệt kê cả chín cặp cho kỳ vọng $0{,}4198$, gần hơn rồi. Độ lệch giảm dần khi $N$ tăng, nhưng với $N$ hữu hạn thì vẫn còn.
 
-Để biết trọng số có dồn cục không, ta nhìn ESS. Ba mẫu với trọng số 1, 4, 5 cho $\mathrm{ESS}=100/42\approx2{,}38$, khá tốt trên tổng số 3. Nếu một mẫu chiếm gần hết, ESS xuống gần 1 dù bạn có hàng nghìn mẫu.
+Để biết trọng số có dồn cục không, ta nhìn ESS, cỡ mẫu hiệu dụng. Ba mẫu với trọng số 1, 4, 5 cho $\mathrm{ESS}=(1+4+5)^2/(1+16+25)=100/42\approx2{,}38$, khá tốt trên tổng số 3. Nếu một mẫu chiếm gần hết, ESS xuống gần 1 dù bạn có hàng nghìn mẫu.
 
-Nhưng ESS chỉ biết những mẫu *đã bốc được*. Nếu $q$ chưa từng sinh ra một vùng quan trọng, chẳng có trọng số nào nhắc bạn về vùng ấy. ESS vẫn đẹp, và kết quả vẫn sai.
+Nhưng ESS chỉ biết những mẫu *đã bốc được*. Nếu $q$ chưa từng sinh ra một vùng quan trọng, chẳng có trọng số nào nhắc bạn về vùng ấy, và ESS vẫn đẹp trong khi kết quả sai.
 
 ## MC2.4 | Cách ba: nhân bản mẫu tốt, bỏ mẫu yếu
 
-Nếu câu trả lời được sinh qua nhiều đoạn và đoạn nào cũng nhân thêm trọng số, chẳng mấy chốc một câu sẽ gánh gần hết. **Resampling** xử lý bằng cách bốc lại $N$ mẫu theo xác suất tỉ lệ với trọng số, rồi đặt mọi trọng số về bằng nhau. Mẫu nặng được chép thành nhiều bản, mẫu nhẹ thường biến mất. Tính trung bình, số bản sao của mỗi mẫu đúng bằng $N$ lần trọng số đã chuẩn hóa của nó.
+Khi câu trả lời được sinh qua nhiều đoạn và đoạn nào cũng nhân thêm trọng số, chẳng mấy chốc một câu sẽ gánh gần hết và ESS tụt xuống. **Resampling** xử lý bằng cách bốc lại $N$ mẫu theo xác suất tỉ lệ với trọng số, rồi đặt mọi trọng số về bằng nhau. Mẫu nặng được chép thành nhiều bản, mẫu nhẹ thường biến mất. Tính trung bình, số bản sao của mỗi mẫu đúng bằng $N$ lần trọng số đã chuẩn hóa của nó.
 
 Lặp lại "sinh thêm một đoạn, gắn trọng số, bốc lại", bạn có thuật toán sequential Monte Carlo.
 
-Lần này cái giá là sự đa dạng. Với trọng số $(0{,}1;\,0{,}4;\,0{,}5)$ và 3 lần bốc độc lập, khả năng $C$ mất hẳn là $0{,}5^3=0{,}125$, dù nó là kết quả tốt nhất. Có những cách bốc theo hệ thống giúp bớt rủi ro này.
+Lần này cái giá là sự đa dạng. Với trọng số $(0{,}1;\,0{,}4;\,0{,}5)$ và 3 lần bốc độc lập, mỗi lần trượt $C$ với xác suất $0{,}5$, nên khả năng $C$ mất hẳn là $0{,}5^3=0{,}125$, dù nó là kết quả tốt nhất. Có những cách bốc theo hệ thống giúp bớt rủi ro này.
 
 Khi sinh văn bản, sau vài lần bốc lại, nhiều câu trong tay bạn có thể chỉ là hậu duệ của cùng một phần mở đầu. Vì vậy chỉ nên bốc lại khi ESS xuống thấp, và hãy báo cả số phần mở đầu khác nhau bên cạnh số câu.
 
@@ -90,17 +90,21 @@ Khi sinh văn bản, sau vài lần bốc lại, nhiều câu trong tay bạn c�
 
 Ba cách trên đều bốc từ $q$. Cách cuối thì khác: bắt đầu ở một kết quả rồi đi dần sang những kết quả khác, sao cho chỗ nặng ký được ghé nhiều hơn. Đó là MCMC, và bản đơn giản nhất là thuật toán **Metropolis**.
 
-Mỗi bước, bạn đề xuất một chỗ mới. Nếu đề xuất đối xứng (từ đây sang đó dễ như từ đó về đây), hãy chấp nhận với xác suất $\min(1,\,\tilde w(\text{mới})/\tilde w(\text{cũ}))$. Chỗ mới nặng hơn thì luôn đi, nhẹ hơn thì thỉnh thoảng mới đi. Tỉ số này không cần hằng số chuẩn hóa.
+Mỗi bước, bạn đề xuất một chỗ mới. Nếu đề xuất đối xứng (từ đây sang đó dễ như từ đó về đây), hãy chấp nhận với xác suất $\min(1,\,\tilde w(\text{mới})/\tilde w(\text{cũ}))$. Chỗ mới nặng hơn thì luôn đi, nhẹ hơn thì thỉnh thoảng mới đi. Trong tỉ số ấy, hằng số chuẩn hóa ở tử và ở mẫu triệt tiêu nhau, nên ta không cần biết nó.
 
 Nếu bị từ chối, ta **đứng yên và đếm chỗ cũ thêm một lần**. Nhiều người viết mã bỏ qua lượt đứng yên vì tưởng nó không có thông tin, và phân phối thu được bị sai.
 
-Kiểm tra trên ví dụ, với đề xuất là chọn đều một trong hai chỗ còn lại. Từ $C$ sang $B$: $\tfrac12\times\tfrac45=0{,}4$. Từ $B$ sang $C$: $\tfrac12\times1=0{,}5$.
+:::slow Vì sao lượt đứng yên cũng phải đếm?
+Đứng ở $C$, chỗ nặng nhất. Đề xuất sang $A$ được nhận với xác suất $1/5$, sang $B$ với $4/5$, mỗi hướng được đề xuất nửa số lần. Xác suất rời $C$ là $\tfrac12\times\tfrac15+\tfrac12\times\tfrac45=0{,}5$, nên nửa số bước chuỗi đứng yên ở $C$. Chính những lượt ấy cho $C$ phần thời gian lớn nhất. Sổ nào chỉ ghi lúc đổi chỗ thì không phân biệt được nán lại một bước với nán lại mười bước.
+:::
 
-Giả sử đám đông đã phân bố đúng theo đích, $0{,}5$ ở $C$ và $0{,}4$ ở $B$. Mỗi bước có $0{,}5\times0{,}4=0{,}2$ đi từ $C$ sang $B$, và $0{,}4\times0{,}5=0{,}2$ đi ngược lại. Hai dòng bằng nhau nên phân bố đứng yên. Tính chất này gọi là cân bằng chi tiết, và [M3](lesson:math-markov) nói kỹ hơn về phân phối dừng.
+Kiểm tra trên ví dụ, với đề xuất là chọn đều một trong hai chỗ còn lại. Từ $C$ sang $B$, chỗ mới nhẹ hơn: $\tfrac12\times\tfrac45=0{,}4$. Từ $B$ sang $C$, chỗ mới nặng hơn nên luôn nhận: $\tfrac12\times1=0{,}5$.
+
+Hình dung rất nhiều người cùng đi theo luật này, và họ đã phân bố đúng theo đích, $0{,}5$ ở $C$ và $0{,}4$ ở $B$. Mỗi bước có $0{,}5\times0{,}4=0{,}2$ đi từ $C$ sang $B$, và $0{,}4\times0{,}5=0{,}2$ đi ngược lại. Hai dòng bằng nhau, và cặp nào cũng cân như vậy (bạn thử cặp $A$ và $C$), nên phân bố đứng yên. Tính chất này gọi là cân bằng chi tiết, và [M3](lesson:math-markov) nói kỹ hơn về phân phối dừng.
 
 Xuất phát từ $A$, sau một bước phân phối là $(0;\,0{,}5;\,0{,}5)$, sau hai bước là $(0{,}1125;\,0{,}3875;\,0{,}5)$, đã rất gần đích.
 
-Cái giá ở đây là *sự phụ thuộc*: bước sau dính với bước trước, nên 1000 bước thường không đáng giá bằng 1000 mẫu độc lập. Tệ hơn, nếu hai vùng tốt cách nhau bởi một vùng điểm rất thấp, chuỗi có thể ở mãi một phía. Nhìn vào, bạn thấy nó ổn định lắm, chỉ là nó chưa hề biết còn phía bên kia.
+Cái giá ở đây là *sự phụ thuộc*: bước sau dính với bước trước, nên 1000 bước thường không đáng giá bằng 1000 mẫu độc lập. Tệ hơn, nếu hai vùng tốt cách nhau bởi một vùng điểm rất thấp, chuỗi có thể ở mãi một phía. Nhìn vào, bạn thấy nó ổn định lắm, chỉ là nó chưa hề biết còn phía bên kia. Đây là cùng một điểm mù với ESS ở cách hai: con số chẩn đoán chỉ nói về những nơi đã tới.
 
 ## MC2.6 | Vậy nên chọn cách nào?
 
@@ -112,6 +116,10 @@ Hãy nhìn vào việc bạn cần làm, rồi chọn cái giá mà bạn chịu
 - Có sẵn một điểm xuất phát tốt và biết cách sửa nhỏ: dùng MCMC. Chạy từ nhiều điểm xuất phát rồi so chúng với nhau.
 
 Bạn có thể thắc mắc: [Best-of-N](lesson:hf-selection), tức sinh $N$ câu rồi lấy câu điểm cao nhất, có phải cách thứ năm không? Nó trông giống, nhưng nhắm tới một đích khác. Khi $N$ tăng, nó dồn dần vào câu điểm cao nhất mà $q$ sinh ra được, chứ không tiến về $q\cdot\exp(r/\beta)$. Từ nay, khi gặp một phương pháp "lấy mẫu theo reward", hãy hỏi: cho nó ngân sách vô hạn thì nó tiến về phân phối nào?
+
+:::far Đích $q\exp(r/\beta)$ từ đâu ra
+[IT6](lesson:it-variational) chỉ ra dạng đích ở đầu bài là lời giải của bài toán "điểm trung bình cao nhất, trừ một khoản phí KL vì đi xa $q$", và [HF3](lesson:hf-objective) lấy nó làm mốc cho RLHF. [HF5](lesson:hf-selection) lấy mẫu từ nó bằng đúng cách một, với xác suất giữ $\exp((r-M)/\beta)$. [SD7](lesson:sd-speculation) cũng là cách một, thêm một bước: khi từ chối thì bốc bù từ phần đích còn thiếu, nên không lượt bốc nào bị bỏ.
+:::
 
 [[27 code]]
 .title MC2 · Bốn cách trên cùng một ví dụ

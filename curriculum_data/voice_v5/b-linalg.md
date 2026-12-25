@@ -26,7 +26,7 @@ Mở một mô hình ngôn ngữ ra, bạn sẽ thấy gần như toàn phép nh
 .next LA1 đến LA3 đi sâu vào từng ý. B7 và CA2 dùng chúng cho gradient và độ cong, F6 cho attention, SF4 cho adapter hạng thấp, EM1 đến EM3 cho hình học của embedding.
 [[/]]
 
-Nếu chỉ được chọn một môn toán để học trước khi vào deep learning, hãy chọn **đại số tuyến tính**. Một mô hình ngôn ngữ về cơ bản là một chuỗi rất dài các phép nhân ma trận, xen giữa là vài phép biến đổi phi tuyến. Thấy được vector và ma trận "đang làm gì" thì attention, LoRA, MoE hay SEEM ở phía sau sẽ dễ hình dung hơn nhiều.
+Nếu chỉ được chọn một môn toán để học trước khi vào deep learning, hãy chọn **đại số tuyến tính**. Một mô hình ngôn ngữ về cơ bản là một chuỗi rất dài các phép nhân ma trận, xen giữa là vài phép biến đổi phi tuyến. Thấy được vector và ma trận "đang làm gì" thì attention hay LoRA ở phía sau sẽ dễ hình dung hơn nhiều.
 
 ## B1.1 | Vector: một danh sách số có ý nghĩa
 
@@ -64,7 +64,7 @@ Vì có độ dài lẫn vào, con số này dễ đánh lừa ta. Tích lớn c
 
 Muốn hỏi riêng về hướng, ta chia tích cho hai độ dài để còn lại $\cos\theta$, gọi là cosine similarity. Kéo dài hay rút ngắn một vector thì cosine không đổi. Chỉ cần nhớ vector 0 không có hướng, nên cosine không được định nghĩa cho nó.
 
-Attention chấm điểm giữa query và key bằng chính tích vô hướng này, rồi chia cho một hệ số cố định. Điểm cao nghĩa là khớp theo cách mô hình đã học, chưa chắc khớp về nghĩa như con người hiểu.
+Attention chấm điểm giữa query và key bằng chính tích vô hướng này, rồi chia cho một hệ số cố định mà F6 sẽ giải thích. Điểm cao nghĩa là khớp theo cách mô hình đã học, chưa chắc khớp về nghĩa như con người hiểu.
 
 ## B1.3 | Ma trận: một cỗ máy biến đổi vector
 
@@ -78,7 +78,9 @@ Nối hai cỗ máy lại thì được phép nhân ma trận. Trong tích $AB$,
 
 ## B1.4 | Hạng: có bao nhiêu hướng thật sự?
 
-Một ma trận $1000\times1000$ có một triệu con số. Nó có làm được một triệu việc khác nhau không? Chưa chắc. Hạng (rank) đếm số hướng độc lập mà đầu ra có thể trải tới, tức số chiều của không gian sinh bởi các cột. Đếm theo hàng cũng ra đúng con số ấy. Giả sử ma trận trên có hạng 5. Khi đó mọi đầu ra, dù đầu vào là gì, đều nằm trong một không gian con 5 chiều. Còn lại 995 hướng độc lập ở đầu vào bị đưa về 0.
+Một ma trận $1000\times1000$ có một triệu con số. Nghe như nó làm được một triệu việc khác nhau, nhưng chưa chắc. Hạng (rank) đếm số hướng độc lập mà đầu ra có thể trải tới, tức số chiều của không gian sinh bởi các cột. Đếm theo hàng cũng ra đúng con số ấy.
+
+Giả sử ma trận trên có hạng 5. Khi đó mọi đầu ra, dù đầu vào là gì, đều nằm trong một không gian con 5 chiều. Còn lại 995 hướng độc lập ở đầu vào bị đưa về 0.
 
 Dữ liệu thật có nhiễu nên thường chỉ "gần như" hạng thấp. Muốn nói "gần" thì phải có cách đo, và công cụ để đo là SVD.
 
@@ -123,7 +125,7 @@ Ma trận thực đối xứng là trường hợp đẹp nhất. Nó luôn vi�
 
 Ma trận đối xứng $A$ được gọi là **nửa xác định dương** (PSD) khi $v^\top Av\ge0$ với mọi $v$. Ma trận hiệp phương sai và $A^\top A$ đều có tính chất này. Hessian, tức ma trận đạo hàm bậc hai, cũng phải PSD tại một cực tiểu nằm bên trong miền. Chiều ngược lại thì không đúng: thấy Hessian PSD tại một điểm chưa đủ để kết luận đó là cực tiểu.
 
-Còn condition number so hướng bị kéo mạnh nhất với hướng yếu nhất. Với ma trận vuông khả nghịch, $\kappa_2=\sigma_{\max}/\sigma_{\min}$. Nếu ma trận còn đối xứng và xác định dương, ta thay được bằng $\lambda_{\max}/\lambda_{\min}$. Chẳng hạn $\operatorname{diag}(100,1)$ có $\kappa_2=100$: cùng một bước đi, hướng này phản ứng mạnh gấp trăm lần hướng kia.
+Còn condition number so hướng bị kéo mạnh nhất với hướng yếu nhất. Với ma trận vuông khả nghịch, $\kappa_2=\sigma_{\max}/\sigma_{\min}$. Nếu ma trận còn đối xứng và xác định dương, ta thay được bằng $\lambda_{\max}/\lambda_{\min}$. Chẳng hạn ma trận đường chéo $\operatorname{diag}(100,1)$ có $\kappa_2=100$: cùng một bước đi, hướng này phản ứng mạnh gấp trăm lần hướng kia.
 
 Hai khái niệm gặp nhau ở $A^\top A$: trị riêng của nó chính là bình phương các giá trị kỳ dị của $A$, có thể kèm vài số 0 cho đủ số chiều. LA3 và CA2 sẽ dùng tới điều này.
 
@@ -149,19 +151,25 @@ Khi đọc các bài sau mà quên một khái niệm, bạn quay lại đây.
 
 ## B1.7 | Hình chiếu: một bài toán nhỏ dẫn tới least squares
 
-Giờ ta tính tay một bài. Cho $a=(1,2)$ và $b=(2,0)$. Bạn chỉ được dùng các vector dạng $wa$, tức những điểm trên đường thẳng đi qua $a$. Chọn $w$ nào để $wa$ gần $b$ nhất?
+Hình động đầu bài tách một vector thành phần nằm trên đường thẳng và phần dư. Giờ ta tính tay hai phần ấy, cũng là câu hình học ở LT.8. Cho $a=(1,2)$ và $b=(2,0)$. Bạn chỉ được dùng các vector dạng $wa$, tức những điểm trên đường thẳng đi qua $a$. Chọn $w$ nào để $wa$ gần $b$ nhất?
 
 "Gần nhất" nghĩa là $\|wa-b\|^2$ nhỏ nhất. Lấy đạo hàm theo $w$ rồi cho bằng 0, ta được $2(w\,a^\top a-a^\top b)=0$, suy ra
 
 $$w=\frac{a^\top b}{a^\top a}=\frac{2}{5}$$
 
-Điểm gần nhất là $wa=(0{,}4;\,0{,}8)$. Phần dư là $b-wa=(1{,}6;\,-0{,}8)$. Nhân thử phần dư với $a$: $1{,}6\cdot1-0{,}8\cdot2=0$. Hai vector vuông góc, đúng như hình động đầu bài. Vậy "khớp nhất" có nghĩa là phần còn sai đã vuông góc với mọi thứ ta được phép tạo ra.
+:::slow Vì sao đạo hàm bằng 0 lại cho điểm gần nhất?
+Thay số vào cho dễ nhìn. Ta có $wa-b=(w-2;\,2w)$, nên bình phương khoảng cách là $(w-2)^2+(2w)^2=5w^2-4w+4$, một parabol mở lên. Ở $w=0$ nó bằng $4$, ở $w=1$ nó bằng $5$. Tại đáy, nhích $w$ sang bên nào cũng không giảm được nữa, nên độ dốc $10w-4$ phải bằng $0$. Từ đó $w=0{,}4$, và giá trị ở đáy là $3{,}2$.
+:::
+
+Điểm gần nhất là $wa=(0{,}4;\,0{,}8)$. Phần dư là $b-wa=(1{,}6;\,-0{,}8)$. Nhân thử phần dư với $a$: $1{,}6\cdot1-0{,}8\cdot2=0$. Hai vector vuông góc, đúng như hình vẽ. Vậy "khớp nhất" có nghĩa là phần còn sai đã vuông góc với mọi thứ ta được phép tạo ra.
 
 Khi ma trận $A$ có nhiều cột, bài toán least squares (bình phương tối thiểu) làm đúng việc ấy: chiếu $b$ lên không gian sinh bởi các cột của $A$. Có điều, nếu các cột phụ thuộc nhau thì điểm chiếu vẫn chỉ có một, còn bộ hệ số tạo ra nó thì có thể nhiều. Lấy $A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$, bạn tự kiểm tra được $A(-2,1)^\top=0$. Cộng thêm $(-2,1)$ vào bộ hệ số không làm dự đoán nhúc nhích. Nhiều tham số hơn vì thế chưa chắc là nhiều cách hành xử hơn.
 
 Đó cũng là lý do đừng quen tay viết nghịch đảo của $A^\top A$ trong mã: ma trận ấy có thể không khả nghịch, hoặc rất nhạy với sai số. Lab dưới đây gọi hàm least squares của thư viện, rồi kiểm tra phần dư có vuông góc thật không.
 
-Làm xong, bạn thử xoay cả hệ tọa độ bằng một ma trận trực giao: khoảng cách và hình chiếu giữ nguyên ý nghĩa. Rồi kéo giãn riêng một trục: bài toán đã khác, nghiệm cũng khác. LoRA cũng sống trong một không gian con như vậy. Nó chỉ đi được theo vài hướng, nhưng theo các hướng ấy nó vẫn có thể đi rất xa.
+Làm xong, bạn thử xoay cả hệ tọa độ bằng một ma trận trực giao: khoảng cách và hình chiếu giữ nguyên ý nghĩa. Rồi kéo giãn riêng một trục: bài toán đã khác, nghiệm cũng khác.
+
+LoRA cũng sống trong một không gian con như vậy. Nó chỉ đi được theo vài hướng, nhưng theo các hướng ấy nó vẫn có thể đi rất xa.
 
 [[29 code]]
 .title Lab · Hình chiếu, posterior và Monte Carlo

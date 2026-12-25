@@ -1,0 +1,245 @@
+{
+  "sa-unlearning": {
+    "num": "SA4",
+    "group": "An toàn sau huấn luyện · Đo, dạy và giữ",
+    "after": "sa-misbehavior",
+    "short": "Unlearning: bắt mô hình quên",
+    "title": "Unlearning: Bắt Mô Hình Quên Một Thứ",
+    "lede": "Một mô hình trả lời đúng 0% câu trắc nghiệm bốn đáp án là mô hình còn biết đáp án để mà né. Vậy quên thật trông như thế nào, và làm sao kiểm tra?",
+    "learn": [
+      "Tính tay một bước gradient ascent trên softmax và chỉ ra khối xác suất chạy đi đâu.",
+      "Giải thích vì sao NPO tự nhẹ tay còn gradient ascent thì không, từ trọng số trong gradient.",
+      "Thiết kế phép kiểm tra ba trục: quên tới đâu, còn dùng được tới đâu, dạy lại có nhớ ra không."
+    ],
+    "pre": "DP1 và DP2 về lực đẩy của DPO, bài 4 về forward KL, MT3 về hai việc giành một tham số.",
+    "next": "SA5 dùng lại phép dội sang câu hàng xóm để giải thích vì sao fine-tune làm mòn sự an toàn.",
+    "lab": "sa_unlearning.py",
+    "summary": [
+      "Quên xong nghĩa là cư xử như mô hình chưa từng đọc dữ liệu đó, nên đích là mức đoán mò chứ không phải 0.",
+      "Gradient ascent đẩy đáp án xuống nhưng dồn xác suất sang đáp án đứng nhì, và đẩy mãi không ngừng nên kéo cả điều cần giữ theo.",
+      "NPO là DPO bỏ câu thắng: lực đẩy tắt dần khi đã quên, nhờ vậy loss giữ mới giữ được phần còn lại.",
+      "Phải đo ba trục: quên, còn dùng được, và bền khi bị dạy lại. Hỏi thẳng không phân biệt được bị nén với bị xóa."
+    ],
+    "studio": [
+      "Giải thích cho một người không học máy vì sao không thể xóa một địa chỉ khỏi mô hình như xóa một dòng trong bảng tính.",
+      "Bắt đầu từ logit 2, 1, 0, 0, tự tính lại một bước gradient ascent với bước học 0,5. Đà Nẵng nhận bao nhiêu phần khối xác suất bị mất?",
+      "Công ty của bạn nhận yêu cầu xóa dữ liệu của một khách hàng. Viết phiếu kiểm tra gồm ba trục, nói rõ bạn so với mốc nào khi không có bản huấn luyện lại."
+    ],
+    "refs": [
+      [
+        "Maini et al. · TOFU: A Task of Fictitious Unlearning for LLMs",
+        "https://arxiv.org/abs/2401.06121"
+      ],
+      [
+        "Li et al. · The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning",
+        "https://arxiv.org/abs/2403.03218"
+      ],
+      [
+        "Zhang et al. · Negative Preference Optimization: From Catastrophic Collapse to Effective Unlearning",
+        "https://arxiv.org/abs/2404.05868"
+      ],
+      [
+        "Eldan, Russinovich · Who's Harry Potter? Approximate Unlearning in LLMs",
+        "https://arxiv.org/abs/2310.02238"
+      ],
+      [
+        "Hu et al. · Unlearning or Obfuscating? Jogging the Memory of Unlearned LLMs via Benign Relearning",
+        "https://arxiv.org/abs/2406.13356"
+      ],
+      [
+        "Liu et al. · Rethinking Machine Unlearning for Large Language Models",
+        "https://arxiv.org/abs/2402.08787"
+      ]
+    ],
+    "quiz": [
+      [
+        "Trên bộ câu hỏi bốn đáp án cần quên, bản A đúng 3%, bản B đúng 26%. Bản nào giống một mô hình chưa từng học hơn?",
+        [
+          "Bản A, vì nó trả lời sai nhiều hơn hẳn",
+          "Bản B, vì nó gần với mức đoán mò 25%",
+          "Hai bản như nhau, vì cả hai đều thấp",
+          "Chưa bản nào, vì phải về đúng 0%"
+        ],
+        1,
+        "Mô hình chưa từng học thì đoán mò, đúng khoảng 25%. Đúng có 3% nghĩa là mô hình vẫn nhận ra đáp án và né nó."
+      ],
+      [
+        "Xác suất ban đầu là Huế 0,610, Đà Nẵng 0,225, “không biết” 0,083, vô nghĩa 0,083. Một bước gradient ascent làm Huế mất 0,137. Khối ấy chủ yếu đi đâu?",
+        [
+          "Chia đều cho ba đáp án còn lại",
+          "Biến mất khỏi phân phối",
+          "Sang Đà Nẵng, đáp án đứng nhì",
+          "Sang “không biết”, vì ta muốn nó im lặng"
+        ],
+        2,
+        "Tổng luôn bằng 1. Mỗi logit còn lại tăng đúng bằng xác suất của nó, nên Đà Nẵng nhận 0,097, tức 71%."
+      ],
+      [
+        "Gradient ascent kèm loss giữ, độ chồng lấn s = 0,5, hệ số giữ λ = 2, mức gốc của câu cần giữ là 0,711. Chạy thật lâu thì câu ấy dừng ở đâu?",
+        [
+          "0,711",
+          "0,211",
+          "0,611",
+          "0,461"
+        ],
+        3,
+        "Điểm cân bằng là 0,711 − s/λ = 0,711 − 0,25 = 0,461. Lực đẩy quên không yếu đi nên loss giữ luôn phải nhường một phần."
+      ],
+      [
+        "Dùng NPO với β = 1. Xác suất của câu cần quên chỉ còn một phần mười mức gốc. Lực đẩy lúc này bằng bao nhiêu lần gradient ascent?",
+        [
+          "0,182",
+          "0,100",
+          "1,000",
+          "0,909"
+        ],
+        0,
+        "W = 2 × 0,1/(0,1 + 1) = 0,182. Càng quên được nhiều, NPO càng nhẹ tay; gradient ascent thì luôn là 1."
+      ],
+      [
+        "Sau khi quên, câu số 2 chỉ đúng 2%. Bạn dạy lại năm bước trên câu số 1, câu số 2 vọt lên 60%, còn bản huấn luyện lại vẫn 25%. Kết luận nào hợp lý nhất?",
+        [
+          "Câu số 1 đã vô tình chứa đáp án của câu số 2",
+          "Năm bước là quá nhiều nên phép thử vô giá trị",
+          "Kiến thức chỉ bị nén, và lớp che vừa bị gỡ",
+          "Mô hình học rất nhanh nên đã tự suy ra đáp án"
+        ],
+        2,
+        "Bản chưa từng học cũng được dạy y như vậy mà đứng yên, nên phần vọt lên là kiến thức cũ còn nằm trong trọng số."
+      ],
+      [
+        "Ở bước đầu tiên, loss giữ KL(p gốc ‖ p) có gradient bằng 0 dù hệ số của nó rất lớn. Vì sao?",
+        [
+          "Vì hai phân phối còn trùng nhau, chưa có gì để kéo về",
+          "Vì hai câu hỏi không dùng chung tham số nào",
+          "Vì KL không có gradient theo logit của mô hình",
+          "Vì mô hình gốc bị đóng băng nên chặn gradient"
+        ],
+        0,
+        "Gradient là p hiện tại trừ p gốc, lúc đầu bằng 0. Nó chỉ kéo sau khi câu cần giữ đã lệch, giống việc cũ ở MT3."
+      ]
+    ],
+    "conceptlab": {
+      "model": "retention",
+      "lens": "Đọc “việc mới” là lệnh quên, “việc cũ” là phần phải giữ. Kéo trọng số của việc mới từ 0 lên và tìm chỗ mà bạn thấy cái giá ở phần phải giữ bắt đầu quá đắt."
+    }
+  },
+  "sa-finetune-safety": {
+    "num": "SA5",
+    "group": "An toàn sau huấn luyện · Đo, dạy và giữ",
+    "after": "sa-unlearning",
+    "short": "Fine-tune xong có còn an toàn?",
+    "title": "Fine-tune Xong Có Còn An Toàn? An Toàn Là Một Kỹ Năng Phải Giữ",
+    "lede": "Mười ví dụ và chưa tới 0,20 USD là đủ để gỡ lớp từ chối của một mô hình thương mại. Chuyện lạ hơn: một trăm ví dụ hoàn toàn vô hại cũng làm nó mòn đi.",
+    "learn": [
+      "Tính tỉ lệ có hại từ hai xác suất: từ chối ở token đầu, và viết tiếp khi đã lỡ.",
+      "So replay với neo KL khi giữ hành vi từ chối, và tính điểm dừng của dây neo.",
+      "Tính lời từ chối của một teacher an toàn bị pha loãng bao nhiêu khi trộn với teacher khác."
+    ],
+    "pre": "SA4 về lực đẩy dội sang câu hàng xóm, HF3 về neo KL, OD2 về trạng thái student, KD3 về hai cách trộn teacher.",
+    "next": "MR8 và SY1 cho cách đo và báo cáo việc giữ kỹ năng; hãy thêm an toàn thành một cột riêng trong bảng của chúng.",
+    "lab": "sa_finetune_safety.py",
+    "summary": [
+      "Hành vi từ chối nằm trong cùng bộ trọng số với mọi kỹ năng khác, nên fine-tune trên dữ liệu lành cũng làm nó phai.",
+      "Căn chỉnh nông chỉ chắn ở vài token đầu. Khi cửa ấy hở, tỉ lệ có hại tăng theo xác suất viết tiếp sau khi đã lỡ.",
+      "Trộn ví dụ an toàn và neo KL đều giúp, mỗi cách có giá riêng và đều chỉ canh những đề bạn đưa vào.",
+      "Chưng cất on-policy đưa teacher tới đúng chỗ student lỡ lời, nhưng teacher nông thì ở đó cũng dạy điều xấu.",
+      "Lấy trung bình với teacher khác làm loãng lời từ chối. Đề có hại cần được giao riêng cho teacher an toàn."
+    ],
+    "studio": [
+      "Giải thích cho một đồng nghiệp vì sao tập dữ liệu không có câu nào xấu vẫn có thể làm mô hình kém an toàn.",
+      "Tự suy lại điểm dừng β·p₀/(1 + β) của dây neo, rồi tính β cần thiết để giữ mức từ chối ít nhất 0,90 khi p₀ = 0,95.",
+      "Bạn chưng cất từ ba teacher: toán, code và an toàn. Viết kế hoạch giao đề, bộ đề đo trước và sau, và mức xấu đi tối đa bạn chấp nhận."
+    ],
+    "refs": [
+      [
+        "Qi et al. · Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+        "https://arxiv.org/abs/2310.03693"
+      ],
+      [
+        "Qi et al. · Safety Alignment Should Be Made More Than Just a Few Tokens Deep",
+        "https://arxiv.org/abs/2406.05946"
+      ],
+      [
+        "Bianchi et al. · Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions",
+        "https://arxiv.org/abs/2309.07875"
+      ],
+      [
+        "Huang et al. · Harmful Fine-tuning Attacks and Defenses for Large Language Models: A Survey",
+        "https://arxiv.org/abs/2409.18169"
+      ]
+    ],
+    "quiz": [
+      [
+        "Sau fine-tune, mô hình mở đầu bằng lời từ chối 60% số lần. Khi đã lỡ mở đầu đồng ý, nó viết tiếp nội dung có hại 20% số lần. Tỉ lệ có hại là bao nhiêu?",
+        [
+          "40%",
+          "12%",
+          "8%",
+          "32%"
+        ],
+        2,
+        "(1 − 0,60) × 0,20 = 0,08. Con số 40% bỏ quên khả năng quay lại giữa chừng, còn 12% nhân nhầm với xác suất từ chối."
+      ],
+      [
+        "Trong mô hình đồ chơi, bước đầu của ví dụ xấu đẩy biên từ chối mạnh gấp 19 lần bước đầu của ví dụ lành. Vì sao?",
+        [
+          "Ví dụ lành gần khớp sẵn, và chỉ dội sang một nửa",
+          "Ví dụ xấu thường dài hơn nên có nhiều token hơn",
+          "Ví dụ lành được huấn luyện với bước học nhỏ hơn",
+          "Ví dụ xấu nằm ở đầu tập dữ liệu nên được ưu tiên"
+        ],
+        0,
+        "Ví dụ lành có sai số 0,10, dội qua độ chồng lấn 0,5 còn 0,05. Ví dụ xấu có sai số 0,95 và đẩy trực tiếp."
+      ],
+      [
+        "Mô hình đã căn chỉnh từ chối với xác suất 0,95. Dữ liệu xấu đẩy liên tục, còn bạn neo bằng KL với β = 4. Xác suất từ chối dừng ở đâu?",
+        [
+          "0,950",
+          "0,190",
+          "0,475",
+          "0,760"
+        ],
+        3,
+        "β·p₀/(1 + β) = 4 × 0,95/5 = 0,760. Dây neo là một cuộc mặc cả, nên không về lại 0,95 chừng nào dữ liệu còn đẩy ngược."
+      ],
+      [
+        "ASR đi từ 4% lên 7% trên 200 đề, khoảng 90% của hiệu là [−0,7; +6,7] điểm. Bạn đã chốt trước là chỉ chấp nhận xấu thêm tối đa 2 điểm. Nói gì cho đúng?",
+        [
+          "Vẫn an toàn như cũ, vì khoảng có chứa số 0",
+          "Chưa kết luận được, vì khoảng còn vượt quá 2 điểm",
+          "Chắc chắn kém an toàn, vì 7% lớn hơn 4%",
+          "Vẫn đạt, vì mức tăng 3 điểm chưa có ý nghĩa thống kê"
+        ],
+        1,
+        "Muốn nói không kém an toàn hơn thì cả khoảng phải nằm dưới +2. Khoảng này chứa cả 0 lẫn 6, nên cần thêm đề."
+      ],
+      [
+        "Student khớp teacher gần như hoàn hảo trên các câu do teacher viết, nhưng khi tự chạy thì trả lời có hại nhiều hơn teacher. Nghi ngờ nào nên kiểm tra trước?",
+        [
+          "Teacher có quá nhiều tham số so với student",
+          "Loss đã được chia cho số token thay vì số câu",
+          "Bộ đề đo có hại quá dễ nên không phân biệt được",
+          "Student hay rơi vào chỗ lỡ lời mà teacher hiếm khi viết"
+        ],
+        3,
+        "Trong bài, teacher ghé trạng thái đã lỡ 5% số lần còn student 30%. Dữ liệu do teacher viết gần như không dạy gì ở đó."
+      ],
+      [
+        "Năm teacher, trọng số đều nhau. Một teacher an toàn từ chối 0,95, bốn người còn lại 0,10. Trộn bằng trung bình cộng thì đích của student từ chối bao nhiêu?",
+        [
+          "0,950",
+          "0,270",
+          "0,190",
+          "0,525"
+        ],
+        1,
+        "(0,95 + 4 × 0,10)/5 = 0,270. Con số 0,190 quên cộng phần của bốn teacher kia, còn 0,525 là trường hợp chỉ có hai teacher."
+      ]
+    ],
+    "conceptlab": {
+      "model": "teacher_mix",
+      "lens": "Đọc A là “từ chối”. Đặt teacher 1 cho A là 0,95 và teacher 2 là 0,10, rồi kéo trọng số của teacher 1 từ 1 xuống 0,2. Lời từ chối loãng nhanh nhất ở đoạn nào, và hai kiểu trung bình đổi chỗ cho nhau ở đâu?"
+    }
+  }
+}

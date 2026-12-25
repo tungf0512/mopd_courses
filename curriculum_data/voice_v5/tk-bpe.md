@@ -19,15 +19,15 @@ Từ điển có sẵn mảnh "abc". Vậy khi gặp chuỗi "abcd", tokenizer c
 - Phân biệt tần suất lúc học với thứ tự ưu tiên cố định lúc mã hóa.
 - Dựng một ví dụ mà BPE và cách "chọn mảnh dài nhất" cho hai kết quả khác nhau trên cùng từ điển.
 - Đọc cách WordPiece của BERT cắt từ, đánh dấu mảnh nối tiếp và xử lý từ không cắt được.
-.pre TK1, B2 và cách đếm tần suất ở F1.
+.pre TK1 cho dãy byte sạch cùng khâu cắt sơ bộ mà bài này giữ cố định. B2 đã kể ý chính của BPE. Cách đếm tần suất thì như ở F1.
 .next TK3 về Unigram, nơi mỗi cách cắt có một xác suất. EM1 về ID và bảng embedding.
 [[/]]
 
 ## TK2.1 | Học từ điển và dùng từ điển là hai việc
 
-[B2](lesson:b-token) đã giới thiệu ý chính của BPE: gộp cặp hay gặp nhất, lặp lại nhiều lần. Từ câu đó, nhiều người hình dung rằng mỗi khi nhận một câu mới, BPE lại đếm xem cặp nào hay gặp trong câu ấy. Không phải vậy.
+[B2](lesson:b-token) đã giới thiệu ý chính của BPE: gộp cặp hay gặp nhất, lặp lại nhiều lần. Từ câu đó, nhiều người hình dung rằng mỗi khi nhận một câu mới, BPE lại đếm xem cặp nào hay gặp trong câu ấy. Nếu làm thế, cùng một từ có thể bị cắt khác nhau tùy câu chứa nó, và mô hình không còn một bộ mảnh ổn định để học. BPE tách việc ra làm hai giai đoạn.
 
-Lúc **huấn luyện**, ta có một kho chữ lớn. BPE bắt đầu từ các ký hiệu nhỏ nhất, đếm các cặp đứng cạnh nhau (nhân với số lần xuất hiện của từ), gộp cặp nhiều nhất, cập nhật rồi lặp lại tới khi đủ số lần. Kết quả là một danh sách quy tắc gộp *có thứ tự*.
+Lúc **huấn luyện**, ta có một kho chữ lớn. BPE bắt đầu từ các ký hiệu nhỏ nhất, đếm các cặp đứng cạnh nhau (nhân với số lần xuất hiện của từ), gộp cặp nhiều nhất, cập nhật rồi lặp lại tới khi đủ số lần. Kết quả là một danh sách quy tắc gộp *có thứ tự*: quy tắc học trước đứng trên, quy tắc học sau đứng dưới.
 
 Lúc **mã hóa**, kho chữ đã cất đi. BPE chỉ mở danh sách ấy ra và làm theo. Nó cũng không mặc định chọn mảnh dài nhất trong từ điển, như ta sẽ thấy ở mục TK2.3.
 
@@ -45,7 +45,7 @@ Các bản cài BPE còn khác nhau ở những lựa chọn nhỏ: có ký hi�
 
 ## TK2.2 | Tính tay hai bước học
 
-Cho kho chữ gồm "abab" xuất hiện 2 lần và "abac" xuất hiện 1 lần, bắt đầu từ từng chữ cái. Trong "abab" có hai cặp $ab$ và một cặp $ba$. Trong "abac" có một cặp $ab$, một $ba$, một $ac$. Nhân với tần suất:
+Ta làm giai đoạn học trước, trên một kho chữ đủ nhỏ để đếm hết bằng tay: "abab" xuất hiện 2 lần và "abac" xuất hiện 1 lần, bắt đầu từ từng chữ cái. Đọc "abab" từ trái sang, các cặp liền kề lần lượt là $ab$, $ba$, $ab$, tức hai cặp $ab$ và một cặp $ba$. Trong "abac" có một cặp $ab$, một $ba$, một $ac$. Nhân với tần suất:
 
 - $ab$: $2\cdot2+1=5$
 - $ba$: $1\cdot2+1=3$
@@ -59,17 +59,21 @@ Còn một chỗ dễ vấp là các cặp chồng lên nhau. Chuỗi "aaa" có 
 
 ## TK2.3 | Mã hóa: ai được gộp trước thì thắng
 
-Giờ có một câu mới. BPE tách nó thành những ký hiệu nhỏ nhất, rồi lặp lại một việc: trong các cặp đang đứng cạnh nhau, tìm cặp có thứ hạng ưu tiên cao nhất và gộp nó. Hết cặp gộp được thì dừng. Mã minh họa của tiktoken mà bài này đọc cũng làm đúng như vậy, và nếu hai chỗ cùng thứ hạng thì chọn chỗ bên trái nhất.
+Giờ có một câu mới. BPE tách nó thành những ký hiệu nhỏ nhất, rồi lặp lại một việc: trong các cặp đang đứng cạnh nhau, tìm cặp có thứ hạng ưu tiên cao nhất, tức cặp được học sớm nhất, và gộp nó. Hết cặp gộp được thì dừng. Mã minh họa của tiktoken mà bài này đọc cũng làm đúng như vậy, và nếu hai chỗ cùng thứ hạng thì chọn chỗ bên trái nhất.
 
-Ta trả lời được câu hỏi mở bài. Giả sử quy tắc đã học theo thứ tự là: $(\text{c},\text{d})$, rồi $(\text{a},\text{b})$, rồi $(\text{ab},\text{c})$. Từ điển vì thế có các chữ đơn cùng "cd", "ab" và "abc". Mã hóa "abcd":
+Ta trả lời được câu hỏi mở bài. Giả sử quy tắc đã học theo thứ tự là: $(\text{c},\text{d})$, rồi $(\text{a},\text{b})$, rồi $(\text{ab},\text{c})$, chẳng hạn vì trong kho chữ "cd" hay gặp hơn "ab". Từ điển vì thế có các chữ đơn cùng "cd", "ab" và "abc". Mã hóa "abcd":
 
 1. Cặp $(\text{c},\text{d})$ ưu tiên nhất, gộp thành $[\text{a},\text{b},\text{cd}]$.
 2. Tiếp theo $(\text{a},\text{b})$, thành $[\text{ab},\text{cd}]$.
 3. Muốn dùng $(\text{ab},\text{c})$ thì cần chữ "c" đứng riêng, mà "c" đã nằm trong "cd". Dừng.
 
-Còn cách "chọn mảnh dài nhất từ trái sang" thì lấy ngay "abc", còn thừa "d", cho $[\text{abc},\text{d}]$. **Cùng từ điển, hai kết quả.**
+Còn cách "chọn mảnh dài nhất từ trái sang" thì lấy ngay "abc", còn thừa "d", cho $[\text{abc},\text{d}]$. Vậy là **cùng một từ điển, hai cách cắt cho hai kết quả**.
 
-Vậy "abc" có trong từ điển để làm gì? Nó được học từ những chỗ "abc" không có "d" theo sau. Một mảnh có mặt trong từ điển nghĩa là nó *có thể* xuất hiện, không phải lúc nào khớp cũng được dùng.
+:::slow Sao BPE không chọn "abc" cho được mảnh dài?
+Vì lúc mã hóa BPE không so các cách cắt với nhau. Nó chỉ diễn lại trên câu mới đúng những gì đã xảy ra với kho chữ. Hồi học, mọi chỗ "c" đứng trước "d" đã bị dán thành "cd" từ quy tắc đầu tiên, rất lâu trước khi có ai nghĩ tới "abc". Câu mới cũng phải đi qua đúng trình tự ấy. Nhờ vậy văn bản lúc dùng được cắt giống hệt văn bản lúc học, và các số đếm ngày ấy vẫn còn nghĩa.
+:::
+
+Vậy "abc" có trong từ điển để làm gì? Nó được học từ những chỗ "abc" không có "d" theo sau. Một mảnh có mặt trong từ điển nghĩa là nó *có thể* xuất hiện, chứ không có nghĩa cứ khớp là được dùng.
 
 ## TK2.4 | WordPiece của BERT chọn cách khác
 
@@ -77,7 +81,7 @@ Cách "dài nhất trước" vừa bị BPE từ chối lại chính là cách W
 
 Ví dụ nếu từ điển có `un`, `##aff` và `##able`, từ "unaffable" được cắt thành đúng ba mảnh đó. Dấu `##` chỉ là ký hiệu "mảnh này nối vào mảnh trước"; văn bản gốc không có hai dấu thăng nào cả.
 
-Nếu tới một chỗ mà không mảnh nào khớp, hoặc từ dài quá giới hạn, cả từ bị thay bằng `[UNK]`. Khác với tokenizer bắt đầu từ byte, bản này không có đường lui về từng byte.
+Nếu tới một chỗ mà không mảnh nào khớp, hoặc từ dài quá giới hạn, cả từ bị thay bằng `[UNK]`, token dành cho mọi thứ "không biết". Khác với tokenizer bắt đầu từ byte, bản này không có đường lui về từng byte.
 
 Mọi điều vừa nói rút ra từ đúng đoạn mã BERT mà bài dẫn. Nó cho biết cách *cắt*, không cho biết từ điển được *học* ra sao, và cũng không đại diện cho mọi thứ mang tên WordPiece. Vì thế đừng lấy từ điển BPE nạp vào bộ cắt WordPiece rồi mong ra cùng ID.
 
@@ -87,7 +91,7 @@ Có một điều làm nhiều người bối rối: cùng chữ "hello" mà đ�
 
 Nó không hiểu, nhưng các ký tự xung quanh vẫn ảnh hưởng. Dấu cách thường được dính vào đầu từ, nên hai chuỗi thực ra khác nhau. Khâu cắt sơ bộ cũng góp phần: nếu nó tách "ab" và "cd" thành hai đoạn, BPE không bao giờ gộp xuyên qua chỗ tách ấy, dù quy tắc gộp có sẵn. Chữ hoa, chữ số cũng có thể làm đổi ranh giới.
 
-Còn bản thân con số ID thì sao? Nó thường gắn với thứ hạng gộp hoặc cách đánh số của bản cài, không nói gì về nghĩa. Hai tokenizer chỉ khác cách đánh số thì có thể sắp xếp lại hàng embedding và lớp đầu ra cho khớp. Khác quy tắc gộp thì không cứu được bằng cách ấy, vì chỗ cắt đã đổi. [EM1](lesson:em-lookup) sẽ bàn khi nào đổi số hiệu là vô hại.
+Bản thân con số ID thì thường gắn với thứ hạng gộp hoặc cách đánh số của bản cài, không nói gì về nghĩa. Hai tokenizer chỉ khác cách đánh số thì có thể sắp xếp lại hàng embedding và lớp đầu ra cho khớp. Khác quy tắc gộp thì không cứu được bằng cách ấy, vì chỗ cắt đã đổi. [EM1](lesson:em-lookup) sẽ bàn khi nào đổi số hiệu là vô hại.
 
 ## TK2.6 | BPE tối ưu điều gì, và không tối ưu điều gì?
 
@@ -111,15 +115,15 @@ Bạn hãy đoán kết quả của "abcd" theo từng thuật toán trước kh
 
 ## TK2.8 | Từ điển lớn hơn: lợi gì, tốn gì?
 
-Giả sử bạn tăng từ điển từ 32.000 lên 128.000 token, với chiều ẩn 4096. Bảng embedding có thêm
+BPE không biết gì về mô hình sẽ dùng nó, nhưng người chọn cỡ từ điển thì phải biết, vì mỗi mục trong từ điển là một hàng tham số của mô hình. Giả sử bạn tăng từ điển từ 32.000 lên 128.000 token, và mỗi hàng embedding dài 4096 số. Bảng embedding có thêm
 
 $$96\,000\times4096=393\,216\,000$$
 
 tham số. Nếu lớp đầu ra dùng bảng riêng thì con số này nhân đôi. Với một mô hình 7 tỉ tham số, như vậy là thêm hơn 10%.
 
-Đổi lại, văn bản ngắn đi khi tính bằng token. Cứ cho là giảm 15%. Mọi bước sinh, mọi vị trí trong cache và mọi lượt huấn luyện đều giảm theo. Với mô hình rất lớn, phần embedding thêm vào chẳng đáng bao nhiêu so với phần tiết kiệm. Với mô hình nhỏ thì có thể ngược lại.
+Đổi lại, văn bản ngắn đi khi tính bằng token. Cứ cho là giảm 15%. Số bước sinh, bộ nhớ đệm giữ cho từng token đã đọc và chi phí của mỗi lượt huấn luyện đều giảm theo. Với mô hình rất lớn, phần embedding thêm vào chẳng đáng bao nhiêu so với phần tiết kiệm. Với mô hình nhỏ thì có thể ngược lại.
 
-Cái giá khó thấy hơn nằm ở các token hiếm. Nhiều mục mới chỉ xuất hiện vài lần trong dữ liệu huấn luyện mô hình, nên embedding của chúng gần như còn nguyên giá trị khởi tạo. Đến lúc gặp chúng thật, mô hình cư xử thất thường. Vì vậy hãy đếm số lần xuất hiện của từng token **trong chính dữ liệu huấn luyện mô hình**, chứ đừng chỉ đếm trong kho chữ dùng để học tokenizer.
+Cái giá khó thấy hơn nằm ở các token hiếm. Nhiều mục mới chỉ xuất hiện vài lần trong dữ liệu huấn luyện mô hình, nên embedding của chúng gần như còn nguyên giá trị khởi tạo. EM1 sẽ chỉ ra vì sao: một hàng chỉ đổi khi có gradient đi qua nó. Đến lúc gặp các token ấy thật, mô hình cư xử thất thường. Vì vậy hãy đếm số lần xuất hiện của từng token **trong chính dữ liệu huấn luyện mô hình**, chứ đừng chỉ đếm trong kho chữ dùng để học tokenizer.
 
 [[28 summary]]
 .items

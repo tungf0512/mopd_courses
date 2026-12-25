@@ -23,11 +23,11 @@ Cùng một bộ trọng số, cùng một câu, cùng một token. Máy sinh c�
 - Viết đúng trọng số của Ring-1T là $w=kM$, và biết nó khác gì so với chỉ nhân mặt nạ $M$.
 - Tính các ví dụ nhỏ cho thấy lệch từng token cộng dồn ra sao, và việc lọc làm lệch trung bình thế nào.
 - Lập một phép kiểm tra hai máy mà không cập nhật tham số, rồi xếp TIS, R3, GSPO, KPop vào đúng tầng của chúng.
-.pre Chương 2 và 4; F1 và PB2 về xác suất, SD8 về lấy mẫu, B5 về số thực trên máy tính.
-.next TM1–TM3 đi sâu từng câu hỏi của bài này; U2 và U3, PG5 và OP3; rồi Chương 6 về nhiều teacher.
+.pre Bài 2 về tỉ số mới trên cũ; F1 và PB2 về importance sampling; SD8 về log-xác suất lúc sinh; S3 về sai số làm tròn; B5 về router của MoE.
+.next TM1 gọi tên từng policy, TM2 tính cái giá của việc lọc, TM3 tìm nguyên nhân; U2 và U3 so các cách sửa khác; bài 6 về nhiều teacher.
 [[/]]
 
-Ở Chương 4, công thức cập nhật chia xác suất mới cho xác suất cũ, và ta coi "xác suất cũ" là một con số có sẵn. Hôm nay ta hỏi con số ấy do ai tính. Máy sinh câu được tối ưu để chạy nhanh, máy huấn luyện được tối ưu để tính gradient, nên cùng một checkpoint chúng vẫn **có thể** trả về hai xác suất khác nhau. Muốn đổ lỗi cho số học thì trước hết phải chắc mọi thứ khác đã khớp: mã token, vị trí, mặt nạ, cách chấm và phiên bản trọng số. Temperature khác nhau hay checkpoint cũ hơn cũng gây lệch, nhưng đó là những bệnh khác, cần thuốc khác.
+Ở bài 2, công thức cập nhật chia xác suất mới cho xác suất cũ, và ta coi "xác suất cũ" là một con số có sẵn. Hôm nay ta hỏi con số ấy do ai tính. Máy sinh câu được tối ưu để chạy nhanh, máy huấn luyện được tối ưu để tính gradient, nên cùng một checkpoint chúng vẫn **có thể** trả về hai xác suất khác nhau. Muốn đổ lỗi cho số học thì trước hết phải chắc mọi thứ khác đã khớp: mã token, vị trí, mặt nạ, cách chấm và phiên bản trọng số. Temperature khác nhau hay checkpoint cũ hơn cũng gây lệch, nhưng phải chữa cách khác.
 
 :::analogy Hai chiếc cân
 Bạn cân cùng một túi gạo trên hai chiếc cân và thấy lệch nhau. Nếu lệch chút ít, bạn có thể tính ra hệ số quy đổi. Nếu một túi lệch tới mười lần, bạn nghi có trục trặc và gạt túi đó ra. IcePop làm đúng hai việc ấy với từng token. Nhưng gạt túi gạo ra không cho bạn biết chiếc cân nào đúng, và nếu những túi bị gạt toàn là loại gạo quý thì sổ sách của bạn đã lệch.
@@ -35,21 +35,25 @@ Bạn cân cùng một túi gạo trên hai chiếc cân và thấy lệch nhau.
 
 ## 5.1 | IcePop: lệch ít thì hiệu chỉnh, lệch nhiều thì bỏ
 
-Với mỗi token đã sinh, đặt $k$ là xác suất theo mốc cũ của máy huấn luyện chia cho xác suất mà máy sinh câu đã thật sự dùng. Hai máy đồng ý thì $k=1$. Ta chọn trước một dải $[\alpha,\beta]$ quanh $1$ và gọi $M$ là mặt nạ: $M=1$ nếu $k$ nằm trong dải, $M=0$ nếu nằm ngoài.
+Với mỗi token đã sinh, đặt $k$ là xác suất theo mốc cũ của máy huấn luyện chia cho xác suất mà máy sinh câu đã thật sự dùng. Hai máy đồng ý thì $k=1$. Nhân mỗi token với $k$ chính là importance sampling ở F1: mẫu do phân phối này sinh, nhưng ta muốn trung bình theo phân phối kia. Token bị rút quá nhiều thì đếm nhẹ đi, rút quá ít thì đếm nặng lên.
 
-Chỗ này nhiều người viết thiếu. Trọng số đầy đủ của Ring-1T là $w=kM$. Token trong dải vẫn được **nhân với $k$** để hiệu chỉnh, token ngoài dải nhận $0$. Nếu mã của bạn chỉ nhân $M$ mà không có $k$ ở chỗ nào khác trong loss, bạn đang chạy một biến thể khác.
+IcePop thêm một bước. Ta chọn trước một dải $[\alpha,\beta]$ quanh $1$ và gọi $M$ là mặt nạ: $M=1$ nếu $k$ nằm trong dải, $M=0$ nếu nằm ngoài. Trọng số đầy đủ của Ring-1T là $w=kM$, và nhiều người viết thiếu ở đây. Token trong dải vẫn được **nhân với $k$**, token ngoài dải nhận $0$. Nếu mã của bạn chỉ nhân $M$ mà không có $k$ ở chỗ nào khác trong loss, bạn đang chạy một biến thể khác.
 
 [[6 formula]]
 % công thức (giữ nguyên): -\mathbb E_{y\sim b}\!\left[\frac1G\sum_i\frac1{T_i}\sum_t w_{i,t}\min\!\left(r_{i,t}\widehat A_{i,t},\operatorname{clip}(r_{i,t},1-\varepsilon,1+\varepsilon)\widehat A_{i,t}\right)\right],\quad k=\frac{o}{b},\quad r=\frac{p_\theta}{o},\quad w=k\mathbf1[\alpha\le k\le\beta].
 .cap Vẫn là loss của PPO, thêm trọng số $w$ trước mỗi token. $b$ là phân phối đã sinh câu, $o$ là mốc cũ của máy huấn luyện, $p_\theta$ là mô hình đang học. Trong một lần cập nhật, $k$, mặt nạ và advantage đứng yên, chỉ $r$ thay đổi. Phần KL tới mô hình tham chiếu trong Eq.1 của Ring-1T nằm ngoài ngoặc này.
 [[/]]
 
+:::slow Vì sao có tới hai tỉ số?
+Theo một token: lúc sinh xác suất là $0{,}20$, máy huấn luyện chấm lại được $0{,}30$, học vài bước thành $0{,}36$. $k=0{,}30/0{,}20=1{,}5$ là hai máy bất đồng. $r=0{,}36/0{,}30=1{,}2$ là mô hình đã học. IcePop canh đoạn đầu, clip của PPO canh đoạn sau.
+:::
+
 :::note Mỗi mẹo ổn định chữa một chỗ
-Tính KL trên cả từ điển giúp khỏi phải lấy mẫu token tại một tiền tố, nhưng không làm hai máy khớp nhau, cũng không đổi việc các tiền tố do ai sinh ra. Cắt ngưỡng reward lấy từ teacher thì chỉnh tín hiệu dạy. IcePop so mốc cũ với phân phối đã sinh câu. Khi đọc một báo cáo, hãy tìm xem mỗi mẹo nằm ở đâu trong loss, đừng dừng ở cái tên.
+Tính KL trên cả từ điển giúp khỏi phải lấy mẫu token tại một tiền tố, nhưng không làm hai máy khớp nhau, cũng không đổi việc các tiền tố do ai sinh ra. Cắt ngưỡng reward lấy từ teacher thì chỉnh tín hiệu dạy. IcePop so mốc cũ với phân phối đã sinh câu. Khi đọc báo cáo, hãy tìm xem mỗi mẹo nằm ở đâu trong loss.
 :::
 
 :::key IcePop và phần clip của Kimi: hai mẹo dễ lẫn
-**IcePop** lọc theo chênh lệch giữa *máy huấn luyện và máy sinh câu*. **Kimi** cắt ngưỡng reward của OPD theo chênh lệch giữa *teacher và student*. Cả hai đều nhằm giữ ổn định, nhưng một bên lo về phép đo, một bên lo về lời dạy.
+**IcePop** lọc theo chênh lệch giữa *máy huấn luyện và máy sinh câu*. **Kimi** (bài 10) cắt ngưỡng reward của OPD theo chênh lệch giữa *teacher và student*. Một bên lo về phép đo, một bên lo về lời dạy.
 :::
 
 [[9 code]]
@@ -99,7 +103,7 @@ Nhiều người muốn có một ngưỡng kiểu "lệch dưới $5\%$ là an 
 
 Lệch chút xíu ở mỗi token nghe vô hại. Nhưng xác suất của cả câu là tích các xác suất từng token, nên tỉ số của cả câu cũng là tích các tỉ số. Nếu các sai lệch cùng chiều, $1{,}02$ nhân với chính nó $100$ lần cho khoảng $7{,}2$. Trong miền log, đó là một tổng cứ dài thêm theo câu.
 
-Có một điều hay bị hiểu nhầm ở đây: token có xác suất nhỏ thì tỉ số tự nhiên sẽ rất lớn. Nếu mọi logit cuối chỉ lệch tối đa $\delta$ thì mỗi log-xác suất lệch tối đa $2\delta$, dù token hiếm tới đâu. Muốn lệch nhiều hơn, chính các logit cuối phải lệch nhiều hơn. Router đổi expert là một cách để điều đó xảy ra, và TM3 đi qua từng tầng.
+Người ta hay nghĩ token càng hiếm thì tỉ số càng dễ rất lớn. S3 đã cho thấy không hẳn: nếu mọi logit cuối chỉ lệch tối đa $\delta$ thì mỗi log-xác suất lệch tối đa $2\delta$, dù token hiếm tới đâu. Muốn lệch nhiều hơn, chính các logit cuối phải lệch nhiều hơn. Router đổi expert là một cách để điều đó xảy ra, và TM3 đi qua từng tầng.
 
 [[18 code]]
 .title Tích các tỉ số của hai đồng xu đã chuẩn hóa
@@ -133,7 +137,7 @@ Năm token dưới đây chính là dữ liệu trong đoạn mã ở trên. V�
 - $0{,}001/0{,}01=0{,}1$: dưới $0{,}5$, bỏ.
 - $0{,}20/0{,}21\approx0{,}952$: giữ, trọng số $0{,}952$.
 
-Cả hai token bị bỏ đều có xác suất nhỏ. Đó là do ta chọn số như vậy cho dễ nhìn. Từ năm token tự đặt, bạn chưa kết luận được rằng mọi token hiếm đều lệch nhiều.
+Cả hai token bị bỏ đều có xác suất nhỏ. Đó là do ta chọn số như vậy cho dễ nhìn, chưa đủ để kết luận rằng mọi token hiếm đều lệch nhiều.
 
 ## 5.6 | Các cách khác, và chỗ chúng ra tay
 
@@ -181,7 +185,7 @@ Tỉ số $2$ ở một token xác suất $0{,}001$ và tỉ số $2$ ở một 
 
 ## 5.9 | Lưu gì để sau này còn điều tra được?
 
-Từ đây ta đi chậm lại và nhìn kỹ những chỗ dễ sai khi tự cài đặt. Chỗ đầu tiên là dữ liệu ghi lại. Với mỗi câu trả lời, hãy lưu phiên bản mô hình, phiên bản tokenizer, cấu hình lấy mẫu, phiên bản trọng số lúc sinh, mã token, mặt nạ và log-xác suất lúc sinh. Sau đó máy huấn luyện chấm lại **đúng những mã token ấy**. Đừng đổi ra chữ rồi tách token lại: chuỗi có thể khác đi, và tỉ số không còn đo độ lệch giữa hai máy nữa.
+Muốn tính được $k$ sau này, bạn phải ghi đủ dữ liệu từ lúc sinh câu, và đây là chỗ dễ sai đầu tiên khi tự cài đặt. Với mỗi câu trả lời, hãy lưu phiên bản mô hình, phiên bản tokenizer, cấu hình lấy mẫu, phiên bản trọng số lúc sinh, mã token, mặt nạ và log-xác suất lúc sinh. Sau đó máy huấn luyện chấm lại **đúng những mã token ấy**. Đừng đổi ra chữ rồi tách token lại: chuỗi có thể khác đi, và tỉ số không còn đo độ lệch giữa hai máy nữa.
 
 Nếu phát hiện phiên bản trọng số không khớp, đó là manh mối để điều tra, chưa phải thứ để tính ra trọng số hiệu chỉnh. Muốn hiệu chỉnh, bạn cần xác suất mà bộ lấy mẫu đã thật sự dùng, sau temperature và sau khi cắt top-k. Khi đọc mã của người khác, hãy ghi riêng hai cột: dòng nào giữ dữ liệu cho khớp, dòng nào hiệu chỉnh và vì thế đánh đổi giữa lệch với nhiễu. Và một ví dụ năm token tự gõ tay thì chưa cho biết hệ thống của bạn đã khớp hay chưa.
 
@@ -201,23 +205,27 @@ Còn một cái bẫy về ký hiệu. $M(k)$ trong Ring-1T §2.3.2 đã bao g�
 
 ## 5.12 | Ba căn bệnh, một triệu chứng
 
-Tỉ số $o/b$ lớn. Có thể hai máy tính khác nhau trên cùng trọng số. Có thể câu được sinh bằng checkpoint cũ hơn mốc. Cũng có thể bộ lấy mẫu đã dùng temperature hay cắt top-k. Nếu cả ba cùng xảy ra mà bạn chỉ báo "hai máy lệch nhau", sẽ không ai biết phải sửa gì. Để tách chúng, hãy cho máy huấn luyện chấm lại bằng đúng checkpoint đã sinh câu và cùng cách chấm thô, đồng thời lưu xác suất thật sau khi lấy mẫu. Mã token, vị trí, mặt nạ và dữ liệu cache đầu vào cũng phải khớp.
+Bạn thấy tỉ số $o/b$ lớn bất thường. Có thể hai máy tính khác nhau trên cùng trọng số, có thể câu được sinh bằng checkpoint cũ hơn mốc, cũng có thể bộ lấy mẫu đã dùng temperature hay cắt top-k. Nếu cả ba cùng xảy ra mà bạn chỉ báo "hai máy lệch nhau", sẽ không ai biết phải sửa gì. Để tách chúng, hãy cho máy huấn luyện chấm lại bằng đúng checkpoint đã sinh câu và cùng cách chấm thô, đồng thời lưu xác suất thật sau khi lấy mẫu. Mã token, vị trí, mặt nạ và dữ liệu cache đầu vào cũng phải khớp.
 
 Có hai thứ mà nhân tỉ số không chữa được. Thứ nhất, nếu top-k hay một mặt nạ ngữ pháp đã cắt bỏ hẳn một số token, máy sinh câu không bao giờ rút chúng, và không trọng số nào tạo ra dữ liệu chưa từng có. Thứ hai, nhân tỉ số của token hiện tại không đổi được việc các tiền tố do $b$ sinh ra. IcePop vì vậy là một phép hiệu chỉnh cục bộ có ích, còn cách nói "huấn luyện giờ đã hoàn toàn on-policy" là quá lời. [SD8](lesson:sd-protocol) và [R14](lesson:rl-evaluation) giữ rõ hai mức token và câu.
 
 ## 5.13 | Trung bình bằng 1, vậy mà đa số lại nhỏ hơn 1
 
-Lấy một tiền tố cố định và hai phân phối dương đã chuẩn hóa $o$, $b$. Theo $b$, trung bình của $k$ luôn bằng $1$, còn trung bình của $\log k$ bằng $-\mathrm{KL}(b\Vert o)\le0$. Vì thế, mô phỏng $\log k$ bằng nhiễu Gauss có trung bình $0$ là không khớp với bất kỳ cặp phân phối khác nhau nào. Bạn có thể dùng nhiễu ấy để minh họa phép cộng dồn, nhưng đừng gọi nó là tỉ số của hai policy. Trong bài này ta dùng hai đồng xu $b=(0{,}5;\,0{,}5)$, $o=(0{,}51;\,0{,}49)$, nên hai tỉ số $1{,}02$ và $0{,}98$ đều có nguồn gốc rõ ràng.
+Lấy một tiền tố cố định và hai phân phối dương đã chuẩn hóa $o$, $b$. Theo $b$, trung bình của $k$ là $\sum b\cdot\frac ob=\sum o=1$. Đây chính là phép tính đã cho $k_3$ kỳ vọng đúng ở KL3. Còn trung bình của $\log k$ bằng $-\mathrm{KL}(b\Vert o)\le0$, vì đổi dấu nó thì ra đúng định nghĩa KL. Vì thế, mô phỏng $\log k$ bằng nhiễu Gauss có trung bình $0$ là không khớp với bất kỳ cặp phân phối khác nhau nào. Bạn có thể dùng nhiễu ấy để minh họa phép cộng dồn, nhưng đừng gọi nó là tỉ số của hai policy. Trong bài này ta dùng hai đồng xu $b=(0{,}5;\,0{,}5)$, $o=(0{,}51;\,0{,}49)$, nên hai tỉ số $1{,}02$ và $0{,}98$ đều có nguồn gốc rõ ràng.
 
-Sau $T$ bước độc lập, tổng log-tỉ số có trung bình $\frac T2\ln(1-0{,}02^2)$, giảm dần theo $T$. Trong khi đó, trung bình của tích vẫn đúng bằng $1$. Nghe như mâu thuẫn, nhưng không phải: phần lớn các câu có tích nhỏ hơn $1$, một ít câu có tích rất lớn kéo trung bình trở lại.
+Mỗi bước, $\log k$ có trung bình $\frac12\ln1{,}02+\frac12\ln0{,}98=\frac12\ln(1-0{,}02^2)$. Sau $T$ bước độc lập, tổng log-tỉ số có trung bình $\frac T2\ln(1-0{,}02^2)$, giảm dần theo $T$. Trong khi đó, trung bình của tích vẫn đúng bằng $1$. Hai điều này cùng đúng vì phần lớn các câu có tích nhỏ hơn $1$, còn một ít câu có tích rất lớn kéo trung bình trở lại.
+
+:::far Vẫn là chuyện "đúng về trung bình"
+Ở [KL3](lesson:kl-estimation-audit), hơn $90\%$ số lần đo KL ra một số âm, và vài lần rất cao giữ cho trung bình đúng. Ở đây, đa số câu có trọng số nhỏ hơn $1$, và vài câu nặng ký giữ cho trung bình bằng $1$. Trọng số theo cả câu vì vậy đúng trên lý thuyết mà dễ hỏng trong thực tế: batch của bạn có thể không gặp câu nặng ký nào. [MC2](lesson:mc-hard-targets) dùng ESS để đo mức dồn cục ấy, và cũng chỉ ra điều ESS không nhìn thấy.
+:::
 
 Độ lệch chuẩn của tổng tăng theo $\sqrt T$ chỉ khi các bước độc lập và phương sai mỗi bước như nhau. Nếu log-tỉ số tương quan với nhau thì phải cộng thêm các hiệp phương sai. Độ dài câu phụ thuộc nội dung, hay policy phụ thuộc trạng thái, cũng buộc ta viết lại các giả định này.
 
 ## 5.14 | Bỏ một nửa số token mà vẫn giữ $80\%$ của đích
 
-Lấy $b=(0{,}5;\,0{,}5)$ và $o=(0{,}8;\,0{,}2)$. Hai tỉ số là $1{,}6$ và $0{,}4$, nên dải $[0{,}5;\,2]$ chỉ giữ kết quả đầu. Trong số token rút được, ta giữ $50\%$. Nhưng kết quả đầu chiếm $80\%$ xác suất dưới $o$. Tỉ lệ token giữ lại và phần của đích giữ lại là hai con số khác nhau, và ở ví dụ khác chiều lệch có thể ngược lại.
+Lấy hai kết quả A, B với $b=(0{,}5;\,0{,}5)$ và $o=(0{,}8;\,0{,}2)$. Hai tỉ số là $1{,}6$ và $0{,}4$, nên dải $[0{,}5;\,2]$ chỉ giữ A. Trong số token rút được, ta giữ $50\%$. Nhưng kết quả đầu chiếm $80\%$ xác suất dưới $o$. Tỉ lệ token giữ lại và phần của đích giữ lại là hai con số khác nhau, và ở ví dụ khác chiều lệch có thể ngược lại.
 
-Giờ gán mỗi kết quả một đóng góp, $f=(1;\,3)$. Trung bình thật theo $o$ là $1{,}4$. Sau khi lọc còn $0{,}8$. Có người thấy hụt nên chia cho tỉ lệ token giữ lại, được $1{,}6$. Người khác chia cho phần đích giữ lại, được $1$. Không ai ra $1{,}4$, và ba con số trả lời ba câu hỏi khác nhau. [TM2](lesson:tm-selection-bias) chặn được độ lệch này, và cho thấy mặt nạ còn có thể làm baseline hết triệt tiêu.
+Giờ gán mỗi kết quả một đóng góp, $f=(1;\,3)$. Trung bình thật theo $o$ là $1{,}4$. Sau khi lọc chỉ còn phần của A, $0{,}5\times1{,}6\times1=0{,}8$. Có người thấy hụt nên chia cho tỉ lệ token giữ lại, được $1{,}6$. Người khác chia cho phần đích giữ lại, được $1$. Không ai ra $1{,}4$. [TM2](lesson:tm-selection-bias) chặn được độ lệch này, và cho thấy mặt nạ còn có thể làm baseline hết triệt tiêu.
 
 Cũng nên nhớ rằng token bị lọc chưa bị đóng băng. Tham số dùng chung, các token khác, KL phụ, loss của router và optimizer vẫn có thể đổi xác suất của nó. Trong Eq.1 của Ring-1T, KL tới mô hình tham chiếu nằm ngoài phần bị lọc. Công thức huấn luyện của bạn có thể chọn khác, miễn là ghi rõ mặt nạ của actor, của teacher và của KL.
 

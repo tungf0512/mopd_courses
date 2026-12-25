@@ -19,15 +19,15 @@ Một mô hình vẽ ra quả bóng rơi trông rất thật. Nó đã nắm quy
 - Tách lỗi của mô hình khỏi thông tin bị che, nhiễu đo và sai số tính toán.
 - Tính động lượng, động năng, và thiết kế những cặp thử chỉ khác nhau một yếu tố.
 - Phát biểu kết luận đúng phạm vi, và nối thước đo vật lý với việc lập kế hoạch.
-.pre B3 về tổng quát hóa; W1 và R12 về quan sát không đầy đủ; PB2 về phương sai của phép đo. N4 sẽ giải thích mô hình sinh ảnh và video.
-.next W5 về đánh giá robot; O8 về việc mô hình bị khai thác chỗ sai; CS1 và CS2 về thiết kế thí nghiệm và bằng chứng.
+.pre B3 về tổng quát hóa; W1 và R12 về quan sát không đầy đủ; PB2 về phương sai của phép đo; W5 và O8 về lúc mô hình được dùng để hành động. N4 sẽ giải thích mô hình sinh ảnh và video.
+.next B6 bàn về cây thước dùng để chấm câu trả lời, thứ còn dễ sai hơn thước đo vận tốc; CS1 và CS2 biến lời khuyên "đổi một thứ mỗi lần" thành cách thiết kế thí nghiệm và đọc bằng chứng.
 [[/]]
 
-Khi các mô hình sinh video như Sora xuất hiện, nhiều người hỏi liệu chúng có đang trở thành trình mô phỏng thế giới. Kang, Yue và cộng sự thử trả lời một phần câu hỏi ấy trong bài **How Far Is Video Generation from World Model: A Physical Law Perspective** (ICML 2025, bản arXiv đầu tiên năm 2024). Họ huấn luyện mô hình diffusion dự đoán video trong một thế giới 2D đơn giản, nơi mọi quy luật đều biết trước.
+Khi các mô hình sinh video như Sora xuất hiện, nhiều người hỏi liệu chúng có đang trở thành trình mô phỏng thế giới. Kang, Yue và cộng sự thử trả lời một phần câu hỏi ấy trong bài **How Far Is Video Generation from World Model: A Physical Law Perspective** (ICML 2025, bản arXiv đầu tiên năm 2024). Họ huấn luyện mô hình diffusion (loại mô hình sinh ảnh bằng cách khử nhiễu dần) dự đoán video trong một thế giới 2D đơn giản, nơi mọi quy luật đều biết trước.
 
 ## W6.1 | Ba mức khó của một bài kiểm tra
 
-Muốn biết một học sinh hiểu bài hay học vẹt, bạn sẽ không cho lại đúng bài tập đã chữa. Bạn đổi số, ghép hai dạng bài với nhau, rồi hỏi một trường hợp chưa từng nhắc tới. PhyWorld kiểm tra mô hình theo ba mức tương tự.
+Muốn biết một học sinh hiểu bài hay học vẹt, bạn sẽ không cho lại đúng bài tập đã chữa. Bạn đổi số, ghép hai dạng bài với nhau, rồi hỏi một trường hợp chưa từng nhắc tới. Tập kiểm tra ở B3 thường chỉ làm việc đầu tiên: câu mới, cùng loại. PhyWorld đi tiếp hai việc sau, nên có ba mức.
 
 [[3 cards2]]
 .cards
@@ -68,13 +68,13 @@ Video trông có **thật** không? Dự đoán có **đúng** với những gì
 
 ## W6.2 | Vì sao phải dựng một thế giới đồ chơi?
 
-Với video quay ngoài đời, bạn không biết khối lượng, lực ma sát, và cũng khó biết mô hình đã từng xem cảnh tương tự hay chưa. Trong một thế giới 2D tự dựng thì biết hết. Tác giả có thể đổi riêng từng yếu tố, chia dữ liệu theo ý muốn, tăng dần cỡ mô hình và lượng dữ liệu, rồi xem ba mức kiểm tra thay đổi ra sao.
+Ví dụ hàm $\sin$ ở trên kết luận được gọn gàng vì ta biết sẵn đáp án ở mọi điểm. Với video quay ngoài đời, bạn không biết khối lượng, lực ma sát, và cũng khó biết mô hình đã từng xem cảnh tương tự hay chưa. Trong một thế giới 2D tự dựng thì biết hết. Tác giả có thể đổi riêng từng yếu tố, chia dữ liệu theo ý muốn, tăng dần cỡ mô hình và lượng dữ liệu, rồi xem ba mức kiểm tra thay đổi ra sao.
 
 Khi cần trích con số cụ thể, hãy mở bài báo gốc để lấy đúng thước đo và đúng phiên bản. Từ đây trở đi, các ví dụ là của khóa học, nhằm luyện cho bạn cách thiết kế phép thử.
 
 ## W6.3 | Hai học sinh, một bài toán chuyển động đều
 
-Ta cho hai "học sinh" cùng học một quy luật rất đơn giản. Học sinh thứ nhất nhớ các ví dụ và lấy trung bình 5 ví dụ gần nhất. Học sinh thứ hai tin rằng đáp án là một công thức bậc nhất và đi tìm hệ số. Trong lớp, hai bạn điểm ngang nhau. Hãy xem chuyện gì xảy ra khi đề thi ra ngoài phạm vi.
+Mô hình chép láng giềng thua khi ra ngoài. Câu hỏi tự nhiên là mô hình nào thì thắng, và nhờ đâu. Ta cho hai "học sinh" cùng học một quy luật rất đơn giản. Học sinh thứ nhất nhớ các ví dụ và lấy trung bình 5 ví dụ gần nhất. Học sinh thứ hai tin rằng đáp án là một công thức bậc nhất và đi tìm hệ số. Trong lớp, hai bạn điểm ngang nhau. Hãy xem chuyện gì xảy ra khi đề thi ra ngoài phạm vi.
 
 [[13 code]]
 .title Chuyển động đều: nhớ ví dụ hay tìm công thức?
@@ -91,9 +91,9 @@ Ta cho hai "học sinh" cùng học một quy luật rất đơn giản. Học s
 
 ## W6.5 | Đổi một thứ mỗi lần
 
-Mô hình trượt bài kiểm tra ngoài miền. Vì sao? Nếu bạn vừa tăng vận tốc, vừa đổi màu, vừa đổi hình dạng thì không ai trả lời được. Huấn luyện với $v\in[1,2]$ rồi hỏi $v=4$, giữ hình và màu quen thuộc, là kiểm khả năng ngoại suy vận tốc. Hỏi hình vuông màu đỏ khi trước đó chỉ thấy hình tròn đỏ và hình vuông xanh là kiểm khả năng ghép. Vì vậy, hãy lập bảng miền giá trị của từng yếu tố và chốt cách chia **trước** khi huấn luyện.
+Giả sử mô hình của bạn trượt bài kiểm tra ngoài miền, và bạn muốn biết vì sao. Nếu bạn vừa tăng vận tốc, vừa đổi màu, vừa đổi hình dạng thì không ai trả lời được. Huấn luyện với $v\in[1,2]$ rồi hỏi $v=4$, giữ hình và màu quen thuộc, là kiểm khả năng ngoại suy vận tốc. Hỏi hình vuông màu đỏ khi trước đó chỉ thấy hình tròn đỏ và hình vuông xanh là kiểm khả năng ghép. Vì vậy, hãy lập bảng miền giá trị của từng yếu tố và chốt cách chia **trước** khi huấn luyện.
 
-Trở lại ví dụ chuyển động đều với $x_0=2$, $v=4$. Sau 10 bước vị trí thật là $2+10\times4=42$. Nếu láng giềng gần nhất có $x_0=2$, $v=2$ thì mô hình chép ví dụ sẽ trả lời $2+10\times2=22$. Mô hình bậc nhất $y=w_0x_0+w_1v+b$ có thể tìm ra $[1,10,0]$ và trả lời đúng. Nhưng nếu quy luật thật là phi tuyến, cũng mô hình bậc nhất ấy sẽ ngoại suy sai một cách rất tự tin. "Học theo quy luật" chỉ tốt khi quy luật nó tin là đúng.
+Trở lại ví dụ chuyển động đều với $x_0=2$, $v=4$. Sau 10 bước vị trí thật là $2+10\times4=42$. Nếu láng giềng gần nhất có $x_0=2$, $v=2$ thì mô hình chép ví dụ sẽ trả lời $2+10\times2=22$. Mô hình bậc nhất $y=w_0x_0+w_1v+b$ có thể tìm ra $w_0=1$, $w_1=10$, $b=0$, viết gọn là $[1,10,0]$, và trả lời đúng. Nhưng nếu quy luật thật là phi tuyến, cũng mô hình bậc nhất ấy sẽ ngoại suy sai một cách rất tự tin. "Học theo quy luật" chỉ tốt khi quy luật nó tin là đúng.
 
 Còn chấm điểm bằng gì? Hãy đo trên trạng thái: vận tốc có đổi khi không có lực không, động lượng của hệ kín lệch bao nhiêu, vật ở đâu sau va chạm. Một video trông thật vẫn có thể giấu sai lệch nhỏ cộng dồn theo thời gian. Mỗi định luật lại có điều kiện áp dụng, và ta sẽ xem kỹ ở W6.8.
 
@@ -107,16 +107,16 @@ Sora là một phần lý do khiến câu hỏi này được quan tâm. Tuy v�
 
 Hai chiếc hộp giống hệt nhau nằm yên trên sàn. Một chiếc nặng 1 kg, chiếc kia 2 kg. Bạn xem video hai chiếc hộp nằm yên bao lâu cũng không phân biệt được chúng. Giờ ta đẩy mỗi hộp bằng lực 2 N, bỏ qua ma sát. Theo $a=F/m$, hộp nhẹ tăng tốc $2\ \text{m/s}^2$, hộp nặng tăng tốc $1\ \text{m/s}^2$.
 
-Mô hình chỉ được xem đoạn đứng yên thì không cách nào chắc chắn đoán đúng cho cả hai. Lỗi ở đây là **thiếu thông tin**, không phải thiếu dữ liệu huấn luyện. Vận tốc theo chiều sâu hay lực bên ngoài cũng có thể bị che như vậy. Muốn khắc phục, ta cho xem thêm lịch sử, cho phép tác động thử, hoặc để mô hình đưa ra một phân phối các khả năng.
+Mô hình chỉ được xem đoạn đứng yên thì không cách nào chắc chắn đoán đúng cho cả hai. Lỗi ở đây là **thiếu thông tin**, thêm bao nhiêu video hộp đứng yên cũng không chữa được. Tấm ảnh quả bóng ở W1.8 cũng vậy, chỉ khác là ở đó thứ bị che là vận tốc, còn ở đây là khối lượng. Vận tốc theo chiều sâu hay lực bên ngoài cũng có thể bị che như vậy. Muốn khắc phục, ta cho xem thêm lịch sử, cho phép tác động thử, hoặc để mô hình đưa ra một phân phối các khả năng.
 
 Vì thế, trước khi nói "mô hình vi phạm định luật Newton", hãy hỏi hai câu. Lực có được cho mô hình biết không? Khối lượng có suy ra được từ những gì nó đã xem không? Nếu câu trả lời là không, một dự đoán duy nhất bị sai chưa nói lên điều gì. Điều đáng chấm là mô hình có bày tỏ được sự không chắc chắn hay không.
 
 ## W6.8 | Định luật nào cũng có điều kiện đi kèm
 
-Một người viết bộ chấm tự động: "động năng thay đổi thì trừ điểm". Bộ chấm ấy sẽ trừ điểm cả một quả bóng rơi hoàn toàn đúng. Khi rơi, động năng tăng vì thế năng giảm, và cơ năng vẫn bảo toàn. Vậy trước khi chấm, phải biết định luật áp dụng khi nào:
+Đề bài đủ dữ kiện rồi thì vẫn còn một chỗ dễ kết tội oan: chính bộ chấm. Có người viết quy tắc "động năng thay đổi thì trừ điểm". Bộ chấm ấy sẽ trừ điểm cả một quả bóng rơi hoàn toàn đúng. Khi rơi, động năng tăng vì thế năng giảm, và cơ năng vẫn bảo toàn. Vậy trước khi chấm, phải biết định luật áp dụng khi nào:
 
-- Vận tốc không đổi chỉ khi tổng lực bằng 0, xét trong hệ quy chiếu quán tính.
-- Động lượng của **cả hệ** bảo toàn khi không có xung lực từ bên ngoài. Động lượng của riêng một vật thì đổi khi nó va vào vật khác.
+- Vận tốc không đổi chỉ khi tổng lực bằng 0, xét trong hệ quy chiếu quán tính, tức góc nhìn của người không bị tăng tốc.
+- Động lượng (khối lượng nhân vận tốc) của **cả hệ** bảo toàn khi không có xung lực từ bên ngoài. Động lượng của riêng một vật thì đổi khi nó va vào vật khác.
 - Động năng bảo toàn trong va chạm đàn hồi, còn va chạm nói chung thì không.
 
 Ta thử với số. Hai vật cùng khối lượng $m=1$, vận tốc trước va chạm là $u=(2,0)$. Động lượng bằng $1\times2+1\times0=2$, động năng bằng $\tfrac12\times2^2=2$. Mô hình đưa ra hai phương án:
@@ -128,11 +128,17 @@ Nếu chỉ kiểm động lượng, hai phương án ngang điểm. Một đạ
 
 ## W6.9 | Sai số đến từ mô hình hay từ cây thước?
 
-Video không ghi sẵn vận tốc. Ta phải tìm vị trí vật ở hai khung hình rồi lấy hiệu chia cho thời gian, và phép đo vị trí nào cũng có sai số. Gọi $\sigma_x$ là độ lệch chuẩn của sai số vị trí, độc lập giữa hai khung, và $\Delta t$ là khoảng cách giữa hai khung. Hiệu của hai sai số độc lập có phương sai $2\sigma_x^2$, chia cho $\Delta t$ thì phương sai chia cho $\Delta t^2$:
+Muốn kiểm động lượng thì phải có vận tốc, mà video không ghi sẵn vận tốc. Ta phải tìm vị trí vật ở hai khung hình rồi lấy hiệu chia cho thời gian, và phép đo vị trí nào cũng có sai số. Gọi $\sigma_x$ là độ lệch chuẩn của sai số vị trí, độc lập giữa hai khung, và $\Delta t$ là khoảng cách giữa hai khung. Hai sai số độc lập thì phương sai cộng lại, kể cả khi ta lấy hiệu, nên hiệu có phương sai $\sigma_x^2+\sigma_x^2=2\sigma_x^2$. Chia một số cho $\Delta t$ thì phương sai của nó chia cho $\Delta t^2$:
 
 $$\operatorname{Var}(\text{sai số vận tốc})=\frac{2\sigma_x^2}{\Delta t^2}$$
 
 Với $\sigma_x=0{,}01$ m và $\Delta t=0{,}1$ s, phương sai là $2\times0{,}0001/0{,}01=0{,}02\ (\text{m/s})^2$. Vị trí chỉ lệch cỡ một xentimét mà vận tốc đã lệch cỡ $0{,}14$ m/s. Điều trái trực giác là quay nhiều khung hình hơn mỗi giây, với cùng sai số vị trí, lại làm vận tốc tức thời **nhiễu hơn**, vì $\Delta t$ nhỏ đi.
+
+:::slow Trừ đi sao nhiễu không bớt?
+Cho mỗi lần đo lệch $+1$ hoặc $-1$ xentimét, may rủi như tung đồng xu. Phương sai của một lần đo là $1$. Lấy lần sau trừ lần trước, có bốn khả năng đều nhau: $0$, $+2$, $-2$, $0$. Bình phương rồi lấy trung bình: $(0+4+4+0)/4=2$.
+
+Gấp đôi chứ không triệt tiêu. Phép trừ chỉ xóa được sai số khi hai lần đo lệch **giống nhau**, ví dụ cây thước dán lệch một đoạn cố định.
+:::
 
 Do đó, hãy thử cây thước trước khi thử mô hình. Chạy bộ dò vị trí trên video từ trình mô phỏng, nơi biết trước đáp án, để biết nó nhiễu bao nhiêu và hỏng khi nào, chẳng hạn khi vật bị che. Bản thân trình mô phỏng cũng có sai số do chia thời gian thành bước: giảm bước xuống và xem kết quả có hội tụ không.
 
@@ -140,23 +146,27 @@ Ngưỡng đỗ trượt cũng cần đơn vị và thang đo. Lệch $0{,}1$ m 
 
 ## W6.10 | Những cặp video chỉ khác nhau đúng một điểm
 
-Giờ ta ráp các ý thành một bộ thử. Liệt kê các yếu tố: vận tốc, khối lượng, hình dạng, màu, ma sát, góc máy, độ dài video. Với từng yếu tố, ghi miền lúc huấn luyện và miền lúc kiểm tra. Bảng này cho thấy ngay đâu là tổ hợp mới (từng yếu tố vẫn trong miền cũ), đâu là ngoại suy (như vận tốc từ $[1,2]$ lên 4).
+Đề đủ dữ kiện, định luật đúng điều kiện, thước đã kiểm: giờ mới tới lúc ra đề. Liệt kê các yếu tố: vận tốc, khối lượng, hình dạng, màu, ma sát, góc máy, độ dài video. Với từng yếu tố, ghi miền lúc huấn luyện và miền lúc kiểm tra. Bảng này cho thấy ngay đâu là tổ hợp mới (từng yếu tố vẫn trong miền cũ), đâu là ngoại suy (như vận tốc từ $[1,2]$ lên 4).
 
 Tiếp theo, tạo các cặp video chỉ khác nhau một yếu tố. Đổi màu quả bóng, giữ nguyên mọi thứ: quỹ đạo phải **không đổi**. Giữ hình ảnh, đổi khối lượng hoặc lực: quỹ đạo phải **đổi đúng hướng và đúng mức**. Loại thứ nhất kiểm mô hình có bị vẻ ngoài đánh lừa không, loại thứ hai kiểm nó có phản ứng với nguyên nhân thật không. Thiếu loại thứ hai, một mô hình luôn trả lời giống nhau cũng qua được bài thử.
 
 Có một cái bẫy: màu chỉ là chuyện trang trí khi trình mô phỏng quy định như thế. Nếu trong thế giới ấy màu đỏ nghĩa là bề mặt trơn, quỹ đạo *phải* đổi theo màu. Hãy thiết kế phép thử theo cách dữ liệu được sinh ra, đừng theo cảm giác của mắt.
 
+:::far Cùng mẹo ấy, dùng để thử một bộ chấm
+Lấy một lời giải toán. Thêm vào một câu xã giao: điểm của bộ chấm nên đứng yên. Trả lại như cũ rồi đổi đáp số thành sai: điểm phải tụt. Câu xã giao là "màu quả bóng", đáp số là "khối lượng". B6 sẽ kể về những reward model hơi thích câu dài, tức là trượt ngay phép thử đầu. Với bộ chấm của mình, bạn xếp yếu tố nào vào nhóm "màu", và ai là người quyết định?
+:::
+
 ## W6.11 | Đừng chấm bằng mẫu đẹp nhất
 
-Khi trạng thái đã biết và thế giới là tất định, chỉ có một tương lai đúng, nên đo khoảng cách quỹ đạo là hợp lý. Khi điều kiện đầu bị che hoặc thế giới có ngẫu nhiên, nhiều tương lai cùng hợp lệ. Mẫu sinh ra không trùng với điều đã xảy ra thì chưa chắc là sai. Nhưng một mô hình đoán mọi thứ đều có thể cũng không đáng được điểm, dù trong đống dự đoán ấy có một cái đúng. Ta cần thước đo dành cho dự báo xác suất.
+Mỗi câu hỏi nên được mô hình trả lời mấy lần, và lấy lần nào để chấm? Khi trạng thái đã biết và thế giới là tất định, chỉ có một tương lai đúng, nên đo khoảng cách quỹ đạo là hợp lý. Khi điều kiện đầu bị che hoặc thế giới có ngẫu nhiên, nhiều tương lai cùng hợp lệ. Mẫu sinh ra không trùng với điều đã xảy ra thì chưa chắc là sai. Nhưng một mô hình đoán mọi thứ đều có thể cũng không đáng được điểm, dù trong đống dự đoán ấy có một cái đúng. Ta cần thước đo dành cho dự báo xác suất, kiểu log-loss ở IT3: rải xác suất khắp nơi cũng mất điểm, mà chắc nịch vào chỗ sai thì mất nhiều hơn.
 
-Hãy cẩn thận với các buổi trình diễn. Chất lượng trung bình, xác suất vi phạm vật lý và "mẫu tốt nhất trong $K$ mẫu" là ba con số khác nhau. Sinh $K$ video rồi chọn cái đẹp nhất, sau đó so với mô hình khác chỉ sinh một, là so hai ngân sách khác nhau. Báo cáo nên ghi $K$, seed, số mẫu hỏng, độ tin cậy của bộ dò và cách xử lý khi vật biến mất giữa chừng.
+Hãy cẩn thận với các buổi trình diễn. Chất lượng trung bình, xác suất vi phạm vật lý và "mẫu tốt nhất trong $K$ mẫu" là ba con số khác nhau. Con số thứ ba là anh em với pass@k ở R28: thử càng nhiều lần thì càng dễ có một lần đẹp. Sinh $K$ video rồi chọn cái đẹp nhất, sau đó so với mô hình khác chỉ sinh một, là so hai ngân sách khác nhau. Báo cáo nên ghi $K$, seed, số mẫu hỏng, độ tin cậy của bộ dò và cách xử lý khi vật biến mất giữa chừng.
 
 ## W6.12 | Phép thử cuối: có dùng để lập kế hoạch được không?
 
-Nếu mục đích là điều khiển, cách kiểm trực tiếp nhất là đặt mô hình vào một bộ lập kế hoạch cố định, để nó so các hành động, rồi xem kết quả trong trình mô phỏng hoặc trên robot thật. Hai mốc so sánh giúp đọc kết quả. So với bộ lập kế hoạch dùng trình mô phỏng chính xác, bạn biết mô hình làm mất bao nhiêu điểm. So với policy không lập kế hoạch, bạn biết việc tìm kiếm giúp được bao nhiêu. Giữ nguyên dữ liệu, lượng tính toán và số lần chọn, đồng thời để ý những vùng mà bộ lập kế hoạch lợi dụng chỗ mô hình sai.
+Nếu mục đích là điều khiển, cách kiểm trực tiếp nhất là đặt mô hình vào một bộ lập kế hoạch cố định, để nó so các hành động, rồi xem kết quả trong trình mô phỏng hoặc trên robot thật. Hai mốc so sánh giúp đọc kết quả, cũng là hai mốc ta đã đặt quanh MuZero ở W3.15. So với bộ lập kế hoạch dùng trình mô phỏng chính xác, bạn biết mô hình làm mất bao nhiêu điểm. So với policy không lập kế hoạch, bạn biết việc tìm kiếm giúp được bao nhiêu. Giữ nguyên dữ liệu, lượng tính toán và số lần chọn, đồng thời để ý những vùng mà bộ lập kế hoạch lợi dụng chỗ mô hình sai.
 
-Hai chiều đều có thể gây bất ngờ. Mô hình giữ đúng vài định luật vẫn có thể nhầm vật này với vật kia hoặc sai thời điểm, làm kế hoạch đổ vỡ. Ngược lại, điều khiển tốt trong một nhiệm vụ hẹp chưa cho thấy mô hình nắm mọi quy luật.
+Kết quả có thể gây bất ngờ theo cả hai chiều. Mô hình giữ đúng vài định luật vẫn có thể nhầm vật này với vật kia hoặc sai thời điểm, làm kế hoạch đổ vỡ. Ngược lại, điều khiển tốt trong một nhiệm vụ hẹp chưa cho thấy mô hình nắm mọi quy luật.
 
 Bài tập cuối: hãy viết một phiếu thử trước khi chạy bất cứ thứ gì. Phiếu gồm giả thuyết, biến quan sát được và biến bị che, yếu tố được đổi, miền huấn luyện và kiểm tra, thước đo kèm đơn vị, độ không chắc chắn, và kết quả nào thì coi là thất bại.
 

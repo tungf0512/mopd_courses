@@ -1,0 +1,1 @@
+op-beyond-adam | op4ruler | OP4.6 | Tới lượt bạn đi tìm bước tốt nhất. Trục ngang là hướng mạnh, trục dọc là hướng yếu của ma trận G. Kéo chấm xanh trong hình tròn, rồi bấm nút đổi thước để vùng cho phép thành hình vuông và tìm lại.

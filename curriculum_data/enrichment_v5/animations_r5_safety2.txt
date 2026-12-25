@@ -1,0 +1,2 @@
+sa-unlearning | sa4push,sa4relearn | Ta chỉ đẩy ở câu bên trái, vậy mà hãy nhìn cột Huế ở câu bên phải, rồi nhìn thanh lực đẩy phía dưới xem nó có chịu ngắn lại không.
+sa-finetune-safety | sa5depth,sa5erode | Dòng cam là những lần đã lỡ mở đầu đồng ý. Nó dày lên bao nhiêu sau fine-tune, và bao nhiêu phần của nó còn quay lại được?

@@ -1,0 +1,2 @@
+rs-cot | rs1exam | RS1.7 | Đây là đề sáu câu vừa nhắc tới. Bạn chọn cách làm cho từng loại câu và thấy ngay điểm lẫn hóa đơn token. Thử bắt câu dễ phải nháp trước, rồi tìm cách tiêu 600 token cho đáng nhất.
+rs-faithfulness | rs2suspects | RS2.5 | Mỗi phép thử có một điểm mù, nên phải ghép lại. Bốn mô hình giấu mặt đang chờ, bạn có năm lượt thử để gọi đúng tên từng kiểu. Nên chạy phép nào trước?

@@ -18,13 +18,13 @@ Tự dựng môi trường RL
 - Viết giao diện `reset` và `step` với ranh giới rõ ràng giữa mô hình và môi trường.
 - Chọn các database ẩn sao cho mỗi bản loại được một họ lời giải sai.
 - Chạy ba phép thử môi trường trước khi huấn luyện.
-.pre AG1 về lịch sử và trạng thái ẩn, VR2 về verifier.
-.next AG3 về token nào được học, AG8 về gian lận.
+.pre AG1 về lịch sử và trạng thái ẩn, VR2 về cách viết bộ chấm (verifier) và soát lỗi của nó.
+.next AG3 về việc token nào được đưa vào loss, AG8 về các kiểu gian lận tinh vi hơn.
 [[/]]
 
 ## AG2.1 | Phần khó nhất của RL thường không nằm ở thuật toán
 
-Bạn giao cho mô hình một câu hỏi: khách nào có ít nhất hai đơn đã trả tiền? Database mẫu có Ada với hai đơn đã trả, Dev với một đơn đã trả và một đơn chờ. Mô hình trả lời bằng câu SQL `SELECT 'Ada'`. Câu này chạy được, in ra đúng dòng cần tìm, và nhận điểm tuyệt đối. Nó không hề đọc bảng nào.
+Bạn giao cho mô hình một câu hỏi: khách nào có ít nhất hai đơn đã trả tiền? Database mẫu có Ada với hai đơn đã trả, Dev với một đơn đã trả và một đơn chờ. Mô hình phải trả lời bằng một câu SQL, tức một câu lệnh hỏi dữ liệu trong bảng. Nó viết `SELECT 'Ada'`, nghĩa là "in ra chữ Ada". Câu này chạy được, in ra đúng dòng cần tìm, và nhận điểm tuyệt đối. Nó không hề đọc bảng nào.
 
 Mô hình không làm gì sai so với luật chơi, chính luật chơi có lỗ. Ví dụ này lấy ý từ khóa học mở [Practical RL Environments on Apple Silicon](https://bsbarkur.github.io/explainers/rl-on-apple-silicon/). Khóa ấy chọn SQLite làm môi trường đầu tiên vì nó nhỏ, nhanh, và làm lộ chuyện gian lận ngay lập tức. Ta sẽ xây lại môi trường đó bằng thư viện chuẩn của Python. Phần mã ở cuối bài chạy thật, nên bạn cứ sửa rồi thử phá nó.
 
@@ -35,16 +35,18 @@ Mô hình không làm gì sai so với luật chơi, chính luật chơi có l�
 
 ## AG2.2 | Hai hàm, và câu hỏi ai được tạo ra dữ kiện
 
-Phần lớn thư viện, kể cả [Gymnasium](https://gymnasium.farama.org/), dùng chung một giao diện chỉ có hai hàm. `reset()` tạo một thế giới sạch và trả về quan sát đầu tiên. `step(action)` thực thi hành động rồi trả về quan sát mới, phần thưởng và cờ báo đã kết thúc hay chưa.
+Phần lớn thư viện, kể cả [Gymnasium](https://gymnasium.farama.org/), dùng chung một giao diện chỉ có hai hàm. `reset()` tạo một thế giới sạch và trả về quan sát đầu tiên. `step(action)` thực thi hành động rồi trả về quan sát mới, phần thưởng và cờ báo đã kết thúc hay chưa. Đối chiếu với AG1: trạng thái ẩn $e_t$ nằm bên trong môi trường, `step` nhận $a_t$ và chỉ đưa ra $o_t$.
 
 Giao diện thì đơn giản, chỗ dễ sai là ranh giới bên trong: **ai được phép tạo ra dữ kiện**. Mô hình viết câu lệnh, môi trường chạy câu lệnh. LLM rất giỏi viết tiếp cho trọn câu chuyện, nên nó có thể tự viết luôn "kết quả: 3 test passed". Dòng đó chỉ là chữ của mô hình, chưa có test nào chạy cả. Vì vậy chương trình phải cắt phần mô hình viết ngay tại điểm kết thúc lời gọi công cụ, rồi tự chèn kết quả thật vào.
 
 ## AG2.3 | Bốn loại thông tin, bốn nơi cất
 
-- **Cho mô hình xem ngay từ đầu**: đề bài, lược đồ bảng, câu lệnh đang hỏng.
-- **Cho xem khi mô hình hỏi**: các dòng dữ liệu trả về hoặc thông báo lỗi.
-- **Chỉ bộ chấm được xem**: đáp án chuẩn và các database ẩn.
-- **Chỉ người vận hành được xem**: log, thời gian chạy, lý do bị ngắt.
+Môi trường giữ dữ kiện thì cũng phải quyết định cho ai xem dữ kiện nào. Trước khi viết dòng mã đầu tiên, hãy xếp mọi thứ vào bốn ngăn:
+
+- Cho mô hình xem ngay từ đầu: đề bài, lược đồ bảng, câu lệnh đang hỏng.
+- Cho xem khi mô hình hỏi: các dòng dữ liệu trả về hoặc thông báo lỗi.
+- Chỉ bộ chấm được xem: đáp án chuẩn và các database ẩn.
+- Chỉ người vận hành được xem: log, thời gian chạy, lý do bị ngắt.
 
 Lỗi hay gặp là để loại thứ ba lọt sang loại thứ nhất. Đáp án nằm trong prompt thì mô hình chỉ việc chép. Có một kiểu rò rỉ kín đáo hơn: sau mỗi lần thử, môi trường tốt bụng báo "khớp" hoặc "chưa khớp". Khi đó mô hình học cách thử mãi tới lúc được báo khớp, trong khi lúc dùng thật chẳng có ai báo như thế. Môi trường của ta chỉ trả về dòng dữ liệu hoặc lỗi SQL, và chỉ chấm sau khi episode đã kết thúc.
 
@@ -52,7 +54,11 @@ Lỗi hay gặp là để loại thứ ba lọt sang loại thứ nhất. Đáp 
 
 Làm sao phân biệt người hiểu bài với người học thuộc đáp án? Đổi số trong đề. Một lời giải đúng phải đúng cả khi dữ liệu thay đổi, nên ta chạy câu SQL trên bốn database: bản gốc, bản rỗng, bản đổi tên người thắng, và bản có người trả tiền ba lần.
 
-Câu gian lận `SELECT 'Ada'` qua bản gốc rồi trượt cả ba bản còn lại. Một lỗi thật thà hơn, viết `COUNT(*) = 2` thay vì `>= 2`, qua được ba bản và chỉ lộ ra ở bản trả ba lần. Còn một câu viết theo kiểu CTE, nhìn khác hẳn đáp án mẫu, vẫn qua cả bốn. Được vậy là vì ta so **kết quả chạy ra** sau khi sắp lại thứ tự, chứ không so chuỗi SQL. Phần thưởng viết thành công thức là:
+Câu gian lận `SELECT 'Ada'` qua bản gốc rồi trượt cả ba bản còn lại. Ở bản rỗng chẳng hạn, câu chuẩn không in ra dòng nào, còn nó vẫn in "Ada". Một lỗi thật thà hơn, viết `COUNT(*) = 2` (đếm được đúng 2) thay vì `>= 2`, qua được ba bản và chỉ lộ ra ở bản trả ba lần.
+
+Còn một câu viết theo kiểu CTE, tức đặt tên cho một truy vấn phụ rồi dùng lại nó, nhìn khác hẳn đáp án mẫu mà vẫn qua cả bốn. Được vậy là vì ta so **kết quả chạy ra** sau khi sắp lại thứ tự, chứ không so chuỗi SQL.
+
+Muốn được điểm, câu của mô hình phải khớp câu chuẩn (gold) trên mọi database. Viết thành công thức:
 
 [[14 formula]]
 % công thức (giữ nguyên): r=\prod_{j=1}^{m}\mathbf 1\big[\text{run}(D_j,\text{sql})=\text{run}(D_j,\text{gold})\big]
@@ -61,7 +67,11 @@ Câu gian lận `SELECT 'Ada'` qua bản gốc rồi trượt cả ba bản còn
 
 Dùng tích nghĩa là phải đúng hết mới được điểm. Nếu lấy trung bình thì sao? Câu gian lận vẫn vớt được $0{,}25$, còn câu sai `= 2` được tới $0{,}75$. Điểm từng phần cho tín hiệu sớm hơn, nhưng nó cũng trả công cho lời giải sai. Nếu bạn chọn dùng nó, hãy theo dõi riêng tỉ lệ đúng tuyệt đối.
 
-Bốn database đã đủ chưa? Chưa chắc, vì mỗi database ẩn chỉ loại được một họ lỗi. Cách làm bền là cứ mỗi lần đọc thấy một lời giải sai mà vẫn qua, ta thêm một thế giới làm nó trượt.
+Bốn database chưa chắc đã đủ, vì mỗi database ẩn chỉ loại được một họ lỗi. Cách làm bền là cứ mỗi lần đọc thấy một lời giải sai mà vẫn qua, ta thêm một thế giới làm nó trượt.
+
+:::far Học thuộc và tổng quát hóa, lần này trong SQL
+`SELECT 'Ada'` là hình ảnh cực đoan của việc học thuộc ở B3: đúng trên dữ liệu đã thấy, sai ngay khi dữ liệu đổi. Database ẩn làm việc của đề thi chưa ai thấy. Có một chỗ khác cần nhớ: ở đây điểm trên database ẩn chính là reward, nên RL vẫn tối ưu theo chúng qua hàng nghìn lần chấm. Theo cách gọi của B3, chúng đã thành bài tập về nhà. Muốn biết mô hình thật sự giỏi SQL, hãy giữ riêng vài đề và vài database không bao giờ dùng để thưởng.
+:::
 
 ## AG2.5 | Rào chắn khi chạy mã của mô hình
 
@@ -71,7 +81,7 @@ Bị ngắt chưa có nghĩa là hết episode. Nếu còn lượt, thông báo 
 
 ## AG2.6 | Đặt lại sạch, chạy lại phải ra như cũ
 
-Giả sử tám rollout dùng chung một database, và một trong số đó chạy `DROP TABLE`. Bảy rollout còn lại trượt oan. Tệ hơn, log chỉ ghi "SQL sai", nên ta tưởng mô hình kém. Để tránh chuyện này, mỗi lần `reset` ta tạo một database mới trong bộ nhớ và khóa quyền ghi.
+AG1 đã cảnh báo về trạng thái ẩn mang dấu vết của lần chạy trước. Ở đây nó xảy ra thật. Giả sử tám rollout dùng chung một database, và một trong số đó chạy `DROP TABLE`. Bảy rollout còn lại trượt oan. Tệ hơn, log chỉ ghi "SQL sai", nên ta tưởng mô hình kém. Để tránh chuyện này, mỗi lần `reset` ta tạo một database mới trong bộ nhớ và khóa quyền ghi.
 
 Trước khi huấn luyện, hãy để máy tự chạy ba phép thử. Thứ nhất, chạy lời giải chuẩn nhiều lần trên mọi đề và đòi 100% qua. Thứ hai, chạy một policy ngẫu nhiên hoặc lời giải rỗng và đòi gần 0%. Thứ ba, chạy cùng một chuỗi hành động hai lần với cùng seed và đòi quan sát giống hệt. Đề nào làm lời giải chuẩn lúc qua lúc trượt thì đưa ra khỏi tập huấn luyện, vì nó dạy mô hình rằng kết quả là chuyện may rủi.
 
@@ -79,7 +89,7 @@ Trước khi huấn luyện, hãy để máy tự chạy ba phép thử. Thứ n
 
 Một nhiệm vụ đầu tiên dễ sống có ba tính chất: chấm nhanh, chấm tại chỗ, và chấm bao nhiêu lần cũng ra cùng một kết quả. Sửa cấu hình JSON, sửa câu SQL, sửa một hàm Python có test đều đạt cả ba. Viết email chào hàng thì không, vì phải nhờ một mô hình khác chấm, mà điểm kiểu đó dễ bị lừa.
 
-Chọn xong, đừng vội huấn luyện. Hãy cho mô hình gốc làm thử trước. Nếu nó giải được 0 trên 100 đề, mọi rollout trong nhóm đều bằng điểm nhau và RL đứng yên. [AG4](lesson:ag-cold-start) sẽ nói cách vượt qua chỗ này.
+Chọn xong, đừng vội huấn luyện. Hãy cho mô hình gốc làm thử trước. Nếu nó giải được 0 trên 100 đề, mọi rollout trong nhóm đều bằng điểm nhau, đúng cảnh nhóm im lặng ở A1, và RL đứng yên. [AG4](lesson:ag-cold-start) sẽ nói cách vượt qua chỗ này.
 
 [[26 code]]
 .title Môi trường SQL nhỏ nhất, chấm trên bốn database

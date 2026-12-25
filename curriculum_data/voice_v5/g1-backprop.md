@@ -21,14 +21,14 @@ Một mạng 12 tầng nhận tín hiệu ở đầu này và nhận lời sửa
 - Phân biệt BatchNorm, LayerNorm và RMSNorm qua câu hỏi: lấy thống kê trên những con số nào?
 - Phân biệt tham số đóng băng, tensor bị detach và đoạn tính toán không được ghi lại.
 .pre F1 (phương sai), F4 (gradient descent), quy tắc chuỗi của đạo hàm.
-.next BP1 tới BP3 đi sâu vào backprop, NM1 tới NM3 vào chuẩn hóa và khởi tạo; sau đó là P2, P3, TF2, TF3, SF4 và OP1 tới OP3.
+.next BP1 tới BP3 về backprop trên đồ thị và tensor, NM1 tới NM3 về chuẩn hóa và khởi tạo, TF2 và TF3 về gradient trong Transformer, SF4 về adapter.
 [[/]]
 
 Mạng nơ-ron là một chuỗi phép tính nhỏ nối nhau. Backprop trả lời câu hỏi: nếu nhích một tham số ở đầu chuỗi một chút thì loss ở cuối đổi bao nhiêu? Nó đi ngược từ loss, ở mỗi phép tính nhân với đạo hàm cục bộ của phép đó, và khi một giá trị được dùng ở nhiều nơi thì cộng mọi đóng góp lại. Việc của nó dừng ở đó. Dùng các con số ấy để sửa tham số là chuyện của optimizer.
 
 ## F5.1 | Khởi tạo: vì sao độ sâu làm vỡ tín hiệu
 
-Trước khi có gradient để đi ngược, tín hiệu phải đi xuôi được đã. Mỗi tầng nhân tín hiệu với một ma trận trọng số. Nếu trung bình mỗi tầng làm nó to lên một chút, qua vài chục tầng nó phình ra khổng lồ; nếu mỗi tầng làm nó nhỏ đi một chút, cuối đường chẳng còn gì. Vì thế ta chọn độ lớn của trọng số ban đầu sao cho mỗi tầng giữ tín hiệu ở mức gần như cũ. Chọn đúng chỉ cho mạng một điểm xuất phát lành mạnh. Mạng có học tốt hay không còn tùy dữ liệu, optimizer, các lớp chuẩn hóa và đường residual.
+Trước khi có gradient để đi ngược, tín hiệu phải đi xuôi được đã. Mỗi tầng nhân tín hiệu với một ma trận trọng số. Nếu trung bình mỗi tầng làm nó to lên một chút, qua vài chục tầng nó phình ra khổng lồ; nếu mỗi tầng làm nó nhỏ đi một chút, cuối đường chẳng còn gì. Vì thế ta chọn độ lớn của trọng số ban đầu sao cho mỗi tầng giữ tín hiệu ở mức gần như cũ. Đó mới là một điểm xuất phát lành mạnh, chưa hứa rằng mạng sẽ học tốt.
 
 [[4 mathdeep]]
 % công thức (giữ nguyên): W_{ij}\sim\mathcal{N}\!\Big(0,\;\dfrac{2}{n_{\text{in}}}\Big)
@@ -63,15 +63,17 @@ Trước khi có gradient để đi ngược, tín hiệu phải đi xuôi đư�
 
 ## F5.2 | Ba cách chuẩn hóa hay gặp
 
+Khởi tạo chỉ lo được lúc xuất phát. Sau vài bước học, trọng số đã khác, nên mạng sâu thường có thêm những lớp chuẩn hóa, giữ độ lớn của tín hiệu trong suốt quá trình huấn luyện.
+
 [[10 cards2]]
 .cards
 - BatchNorm :: Mỗi kênh lấy trung bình và phương sai qua nhiều mẫu trong batch. Lúc huấn luyện dùng số liệu của batch hiện tại, lúc đánh giá thường dùng số liệu đã tích lũy. Nó không tự biết token nào là padding.
 - LayerNorm :: Với đầu vào $[B,T,D]$, `LayerNorm(D)` chuẩn hóa từng token theo $D$ đặc trưng của chính nó. Khai báo `normalized_shape` khác đi thì nó gộp theo trục khác.
-- RMSNorm :: Chia cho căn của trung bình bình phương và bỏ bước trừ trung bình. Vì vậy nó phản ứng khác LayerNorm khi mọi đặc trưng cùng dịch một lượng. Nhanh hơn hay tốt hơn thì phải đo trên kiến trúc cụ thể.
+- RMSNorm :: Chia cho căn của trung bình bình phương và bỏ bước trừ trung bình. Vì vậy nó phản ứng khác LayerNorm khi mọi đặc trưng cùng dịch một lượng.
 [[/]]
 
 :::note Liên hệ ngược về SEEM
-Tới O5 bạn sẽ gặp LayerNorm trong một thiết lập offline Q-learning, nơi nó giúp giá trị $Q$ bớt phân kỳ. Đó là kết quả của thiết lập ấy, chưa cho phép kết luận rằng cứ thêm LayerNorm là $Q$ hết phân kỳ. NM1 tới NM3 sẽ tách riêng từng cơ chế để bạn thấy nó giúp được gì và tới đâu.
+Tới O5 bạn sẽ gặp LayerNorm trong một thiết lập offline Q-learning, nơi nó giúp giá trị $Q$ bớt phân kỳ. Đó là kết quả của thiết lập ấy, chưa cho phép kết luận rằng cứ thêm LayerNorm là $Q$ hết phân kỳ.
 :::
 
 ## F5.3 | Backprop từng bước trên một ví dụ có số
@@ -86,11 +88,13 @@ Nhìn lại bảng tính, có hai điều đáng giữ. Số $4$ ở bước 2 �
 
 ## F5.4 | Vì sao đi ngược mà không đi xuôi?
 
-Đạo hàm cũng có thể tính theo chiều xuôi: chọn một hướng nhích đầu vào $v$, một lượt cho bạn $Jv$, tức đầu ra đổi thế nào theo hướng ấy, với $J$ là ma trận đạo hàm (Jacobian). Đi ngược thì chọn một vector $u$ ở đầu ra và nhận về $J^\top u$. Khi huấn luyện, đầu vào là hàng triệu tham số còn đầu ra là một con số loss. Đi xuôi phải chạy một lượt cho mỗi tham số, đi ngược thì một lượt là đủ cho tất cả.
+Đạo hàm cũng có thể tính theo chiều xuôi: chọn một hướng nhích đầu vào $v$, một lượt cho bạn $Jv$, tức đầu ra đổi thế nào theo hướng ấy, với $J$ là ma trận đạo hàm (Jacobian). Đi ngược thì chọn một vector $u$ ở đầu ra và nhận về $J^\top u$. Đó là JVP và VJP ở B7. Khi huấn luyện, đầu vào là hàng triệu tham số còn đầu ra là một con số loss. Đi xuôi phải chạy một lượt cho mỗi tham số, đi ngược thì một lượt là đủ cho tất cả.
 
-Một lượt ngược tốn bao nhiêu? Với phép nhân ma trận, lượt đi có một phép nhân, còn lượt về có hai: một để tìm gradient của đầu vào, một cho trọng số. Tổng cộng khoảng $3$ lần forward. Từ đó có quy tắc nhẩm quen thuộc: mô hình $N$ tham số tốn khoảng $6N$ phép tính cho mỗi token huấn luyện, vì forward đã tốn khoảng $2N$. Đây là con số ước lượng. Đóng băng một phần, tính lại activation, phép thưa hay phép gộp, và cả optimizer đều làm thời gian thật lệch đi. [BP1](lesson:bp-graph) bàn kỹ hơn.
+Một lượt ngược tốn bao nhiêu? Với phép nhân ma trận, lượt đi có một phép nhân, còn lượt về có hai: một để tìm gradient của đầu vào, một cho trọng số. Tổng cộng khoảng $3$ lần forward. Forward tốn khoảng $2N$ phép tính cho mỗi token, vì mỗi trong $N$ trọng số cần một phép nhân và một phép cộng. Vậy huấn luyện tốn khoảng $3\cdot2N=6N$. Đây là con số ước lượng. Đóng băng một phần, tính lại activation, phép thưa hay phép gộp, và cả optimizer đều làm thời gian thật lệch đi. [BP1](lesson:bp-graph) bàn kỹ hơn.
 
 ## F5.5 | Hệ số 2 của He và công thức của Xavier từ đâu ra?
+
+F5.1 đưa ra phương sai $2/n_{\text{in}}$ mà mới giải thích bằng lời. Muốn suy ra nó, ta chỉ cần theo dõi một con số, trung bình của bình phương tín hiệu, qua hai phép: nhân ma trận, rồi ReLU.
 
 [[19 mathdeep]]
 % công thức (giữ nguyên): z_j=\sum_iW_{ji}x_i,\quad\mathbb E[z_j^2]=n_{\rm in}\operatorname{Var}(W)\mathbb E[x_i^2],\qquad\mathbb E[\operatorname{ReLU}(z)^2]=\tfrac12\mathbb E[z^2]
@@ -103,7 +107,17 @@ Một lượt ngược tốn bao nhiêu? Với phép nhân ma trận, lượt đ
 .origin Glorot và Bengio (2010) rồi He và cộng sự (2015) phân tích những cách khởi tạo này dưới các giả định riêng. Khi đọc mã, hãy xem hàm nhận độ lệch chuẩn hay phương sai và hiểu chiều nào là fan-in. [NM3](lesson:nm-initialization) tính lại bằng số.
 [[/]]
 
+:::slow Vì sao số đầu vào nhảy vào công thức?
+Lấy một nơ-ron có hai đầu vào: $z=w_1x_1+w_2x_2$. Bình phương lên được $w_1^2x_1^2+w_2^2x_2^2+2w_1w_2x_1x_2$.
+
+Giờ lấy trung bình theo cách rút trọng số. Hai trọng số độc lập, trung bình $0$, nên $w_1w_2$ có trung bình $0$ và số hạng cuối biến mất. Còn lại $\operatorname{Var}(W)(x_1^2+x_2^2)$: hai đầu vào, hai phần cộng lại. Có $n$ đầu vào thì có $n$ phần, nên phương sai trọng số phải chia cho $n$. ReLU bỏ một nửa, nên nhân lại với $2$.
+:::
+
+Bạn đã gặp phép lũy thừa $c^L$ này ở hai bài trước. Trong F4, sai số sau $t$ bước là $(1-\eta\lambda)^t$ lần ban đầu; ở OP1 hệ số nhân ấy là nghiệm $r$. Lần này phép nhân lặp lại theo độ sâu thay vì theo thời gian, và mục tiêu cũng đổi: optimizer muốn hệ số có độ lớn càng nhỏ càng tốt để mau tới đáy, còn tín hiệu đi qua mạng cần hệ số gần đúng $1$.
+
 ## F5.6 | Residual: một lối đi thẳng cho gradient
+
+Cách thứ ba để gradient sống sót là đổi luôn hình dạng của mạng: thay vì bắt mỗi khối tạo lại cả tín hiệu, cho nó cộng thêm vào tín hiệu cũ.
 
 [[21 mathdeep]]
 % công thức (giữ nguyên): x_{l+1}=x_l+F_l(x_l),\qquad g_l=\left(I+J_{F_l}(x_l)\right)^{\top}g_{l+1},\qquad g_l=\nabla_{x_l}\mathcal L
@@ -118,8 +132,10 @@ Một lượt ngược tốn bao nhiêu? Với phép nhân ma trận, lượt đ
 
 ## F5.7 | Lấy thống kê trên những con số nào?
 
+Quay lại ba lớp ở F5.2 với một câu hỏi: đổi một mẫu hay một token khác thì đầu ra của tôi có đổi không?
+
 - **BatchNorm** gộp nhiều mẫu lại cho từng kênh, nên đầu ra của một mẫu phụ thuộc vào các mẫu cùng batch. Huấn luyện dùng thống kê của batch, đánh giá thường dùng thống kê tích lũy; nếu đặt `track_running_stats=False` thì đánh giá cũng dùng batch hiện tại. Mẫu số của hai loại phương sai có thể khác nhau tùy phiên bản thư viện.
-- **LayerNorm** gộp theo các trục cuối mà bạn khai báo. Trên $[B,T,D]$, `LayerNorm(D)` xử lý riêng từng token, còn `LayerNorm(T,D)` trộn cả trục thời gian, và khi đó token trước có thể thấy token sau. Chỉ đọc tên lớp thì chưa biết được chuyện này.
+- **LayerNorm** gộp theo các trục cuối mà bạn khai báo. Trên $[B,T,D]$, `LayerNorm(D)` xử lý riêng từng token, còn `LayerNorm(T,D)` trộn cả trục thời gian, và khi đó token trước có thể thấy token sau.
 - **RMSNorm** không trừ trung bình nhưng vẫn chia, nên đầu ra của mỗi đặc trưng vẫn phụ thuộc vào các đặc trưng còn lại. Giá trị $\varepsilon$ và hệ số nhân sau đó tùy bản cài đặt. Nó gần giống LayerNorm về mục đích, còn về toán thì là một hàm khác.
 
 ## F5.8 | Mạng không học: tìm ở đâu trước?
@@ -136,7 +152,11 @@ Một lượt ngược tốn bao nhiêu? Với phép nhân ma trận, lượt đ
 [[/]]
 
 :::warn Những chỗ hay hiểu lầm
-**"Backprop là thuật toán học."** Backprop chỉ *tính* gradient. Việc học là của optimizer (Bài F4). **"Đã có chuẩn hóa thì khởi tạo thế nào cũng được."** Chuẩn hóa làm mạng bớt nhạy với khởi tạo, nhưng khởi tạo sai vẫn làm huấn luyện chậm hoặc hỏng. **"Mạng càng sâu càng tốt."** Thiếu residual và chuẩn hóa, thêm lớp có thể làm lỗi trên chính tập huấn luyện tăng lên. Chính quan sát này đã dẫn tới ResNet.
+"Backprop là thuật toán học." Backprop chỉ *tính* gradient. Việc học là của optimizer (Bài F4).
+
+"Đã có chuẩn hóa thì khởi tạo thế nào cũng được." Chuẩn hóa làm mạng bớt nhạy với khởi tạo, nhưng khởi tạo sai vẫn làm huấn luyện chậm hoặc hỏng.
+
+"Mạng càng sâu càng tốt." Thiếu residual và chuẩn hóa, thêm lớp có thể làm lỗi trên chính tập huấn luyện tăng lên. Chính quan sát này đã dẫn tới ResNet.
 :::
 
 [[28 reflist]]
@@ -155,13 +175,17 @@ Muốn đi sâu theo thứ tự, bạn có hai chặng. Chặng backprop: [BP1](
 
 ## F5.10 | Khi một giá trị đi theo hai nhánh
 
-Quy tắc cộng đóng góp nghe đơn giản, nhưng đây là chỗ người tự viết backward hay sai nhất. Đặt $v=wx$, $y=v+v^2$, $L=y^2/2$ với $w=2$, $x=1$. Đi tới: $v=2$, $y=6$. Đi về: $dL/dy=y=6$. Nhánh thẳng góp $6$ vào $dL/dv$, nhánh bình phương góp $6\cdot2v=24$, tổng là $30$. Vì $dv/dw=x=1$ nên $dL/dw=30$. Giờ cắt $v$ khỏi đồ thị ở nhánh bình phương: $y$ vẫn bằng $6$, loss in ra y hệt, nhưng gradient theo $w$ chỉ còn $6$.
+Quy tắc cộng đóng góp nghe đơn giản, nhưng đây là chỗ người tự viết backward hay sai nhất. Đặt $v=wx$, $y=v+v^2$, $L=y^2/2$ với $w=2$, $x=1$. Đi tới: $v=2$, $y=6$. Đi về: $dL/dy=y=6$. Nhánh thẳng góp $6$ vào $dL/dv$, nhánh bình phương góp $6\cdot2v=24$, tổng là $30$. Vì $dv/dw=x=1$ nên $dL/dw=30$.
 
-Ví dụ này còn báo trước một cái bẫy khi kiểm tra bằng sai phân. Nhích $w$ rồi tính lại toàn bộ thì nhánh bị cắt cũng đổi theo, và bạn nhận được $30$. Con số ấy là đạo hàm của hàm đầy đủ, còn autograd trả về $6$ cho hàm có nhánh giữ cố định. Cả hai đều đúng với câu hỏi của mình. Muốn so được, bạn phải giữ nhánh bị cắt ở giá trị cũ khi nhích. [BP1](lesson:bp-graph) và [BP3](lesson:bp-autograd) theo các nhánh như thế này kỹ hơn. Còn khi gradient của một khối residual nhỏ lạ thường, hãy xem đóng góp của từng nhánh trước khi nghĩ tới chuyện đổi khởi tạo.
+Giờ cắt $v$ khỏi đồ thị ở nhánh bình phương: $y$ vẫn bằng $6$, loss in ra y hệt, nhưng gradient theo $w$ chỉ còn $6$. CA3 đã gặp đúng hiện tượng này với `stop_gradient`.
+
+Ví dụ này còn báo trước một cái bẫy khi kiểm tra bằng sai phân. Nhích $w$ rồi tính lại toàn bộ thì nhánh bị cắt cũng đổi theo, và bạn nhận được $30$. Con số ấy là đạo hàm của hàm đầy đủ, còn autograd trả về $6$ cho hàm có nhánh giữ cố định. Cả hai đều đúng với câu hỏi của mình. Muốn so được, bạn phải giữ nhánh bị cắt ở giá trị cũ khi nhích. [BP1](lesson:bp-graph) và [BP3](lesson:bp-autograd) theo các nhánh như thế này kỹ hơn.
 
 ## F5.11 | Đóng băng tham số có chặn gradient đi qua không?
 
-Không. Cho $y=wx$, $L=y^2/2$, $w=2$ đóng băng, còn $x=3$ là đầu ra của một mạng đang học. Gradient theo $x$ là $w\cdot y=2\cdot6=12$. Ta không cập nhật $w$, nhưng vẫn cần giá trị của nó để đưa gradient về cho mạng phía trước. Nếu bạn bọc cả phép nhân trong `no_grad`, đường về ấy mất hẳn. Cho nên khi dùng teacher, backbone hay adapter, hãy tách ba việc: đóng băng tham số, detach một tensor, và không ghi đồ thị. Trường hợp ngược lại cũng đáng nhớ: một tham số xuất hiện hai lần thì cộng hai đóng góp rồi cập nhật một lần. Gom gradient qua nhiều micro-batch cũng là phép cộng vào cùng một bộ nhớ, và xóa bộ nhớ đó là việc của vòng huấn luyện. Vẽ đồ thị xong, bạn sẽ biết trước gradient nào phải bằng $0$, gradient nào không tồn tại, và gradient nào chỉ là chưa được tính.
+Không. Cho $y=wx$, $L=y^2/2$, $w=2$ đóng băng, còn $x=3$ là đầu ra của một mạng đang học. Gradient theo $x$ là $w\cdot y=2\cdot6=12$. Ta không cập nhật $w$, nhưng vẫn cần giá trị của nó để đưa gradient về cho mạng phía trước. Nếu bạn bọc cả phép nhân trong `no_grad`, đường về ấy mất hẳn. Cho nên khi dùng teacher, backbone hay adapter, hãy tách ba việc: đóng băng tham số, detach một tensor, và không ghi đồ thị.
+
+Trường hợp ngược lại cũng đáng nhớ: một tham số xuất hiện hai lần thì cộng hai đóng góp rồi cập nhật một lần. Phép gom gradient qua nhiều micro-batch ở OP3 cũng là cộng vào cùng một bộ nhớ như vậy, và xóa bộ nhớ đó là việc của vòng huấn luyện.
 
 ## F5.12 | Gradient đúng của một bài toán sai
 

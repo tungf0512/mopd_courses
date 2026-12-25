@@ -1,0 +1,9 @@
+$\tau_1,\ \tau_2,\ \tau_3$ :: Task vector của ba việc, mỗi vector sáu ô :: MG2.1
+$\hat\tau$ :: Task vector sau bước cắt: chỉ còn các phần tử lớn, chỗ khác bằng 0 :: MG2.2
+$A_i$ :: Phe thắng ở ô $i$: những việc cùng dấu với tổng của ô ấy :: MG2.2
+$p$ :: Trong DARE: xác suất một phần tử bị xóa; không phải phân phối như ở các chương KL :: MG2.4
+$\delta$ :: Một phần tử của task vector trước khi gieo xúc xắc :: MG2.4
+$\tilde\delta$ :: Phần tử ấy sau DARE: bằng 0, hoặc bằng $\delta/(1-p)$ :: MG2.4
+$\Omega$ :: Góc giữa hai vector đem trộn bằng SLERP :: MG2.6
+$t$ :: Đã đi bao nhiêu phần đường từ $u$ tới $v$, từ 0 tới 1 :: MG2.6
+$\lambda$ :: Liều nhân vào vector gộp, như ở MG1 :: MG2.6

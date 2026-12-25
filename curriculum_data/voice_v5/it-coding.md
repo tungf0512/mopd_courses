@@ -22,7 +22,7 @@ Thông tin và entropy: đo độ bất ngờ bằng bit
 - Giải thích vì sao phân phối đều có entropy lớn nhất trên một tập hữu hạn.
 - Dựng một bộ mã nhỏ, kiểm tra bằng bất đẳng thức Kraft và chặn độ dài trung bình của nó.
 - Phân biệt chi phí lý tưởng, độ dài mã thật, và chuyện nội dung có đúng hay không.
-.pre F1, F2 và PB1. TK3 ở phần sau tính tiếp trên văn bản thật.
+.pre F1 và PB1 về biến ngẫu nhiên và phân phối. F2 đã định nghĩa entropy, cross-entropy và KL; bài này cho chúng một nghĩa đếm được. TK3 ở phần sau tính tiếp trên văn bản thật.
 .next IT2 xét nhiều biến cùng lúc; IT3 dùng log-loss để học; IT7 bàn về độ chính xác khi biến là số thực.
 [[/]]
 
@@ -30,11 +30,11 @@ Thông tin và entropy: đo độ bất ngờ bằng bit
 
 Trước khi đo, phải biết đang đo cái gì. Ta cần một biến ngẫu nhiên và phân phối của nó: có những kết quả nào, mỗi kết quả xảy ra với xác suất bao nhiêu. Khi kết quả $x$ có xác suất $p(x)>0$ xảy ra, *độ bất ngờ* (surprisal) của nó là $-\log p(x)$. Kết quả chắc chắn có độ bất ngờ $0$; kết quả càng hiếm thì con số càng lớn.
 
-Vì sao lại là logarit? Hai kết quả độc lập có xác suất $p$ và $q$ thì cùng xảy ra với xác suất $pq$. Ta muốn độ bất ngờ của cả hai bằng tổng từng cái, và logarit làm đúng việc đó: $-\log(pq)=-\log p-\log q$. Đòi thêm hàm thay đổi đều đặn và chọn đơn vị, ta chỉ còn lại dạng logarit.
+Lý do chọn logarit thì F2 đã nói: hai kết quả độc lập có xác suất $p$ và $q$ cùng xảy ra với xác suất $pq$, còn độ bất ngờ ta muốn cộng lại, và $-\log(pq)=-\log p-\log q$ làm đúng việc đó. Bài này đi tìm xem con số ấy đếm cái gì.
 
-Đơn vị phụ thuộc cơ số. Log cơ số $2$ cho *bit*, log tự nhiên cho *nat*, và $1$ nat bằng $1/\ln2\approx1{,}443$ bit. Chuyện này có hậu quả thật: nếu bạn chép hệ số phạt từ một bản cài đặt tính KL bằng nat sang bản tính bằng bit mà không đổi lại, mức phạt thực tế đã khác đi.
+Đơn vị phụ thuộc cơ số. Log cơ số $2$ cho *bit*, log tự nhiên cho *nat*, và $1$ nat bằng $1/\ln2\approx1{,}443$ bit. Chuyện này có hậu quả thật: nếu bạn chép hệ số phạt từ một bản cài đặt tính KL bằng nat sang bản tính bằng bit mà không đổi lại, mức phạt thực tế đã nặng lên $1{,}443$ lần.
 
-Cũng nên thống nhất ngay từ "thông tin" ở đây hẹp hơn nghĩa đời thường. Một chuỗi ký tự gõ bừa rất bất ngờ và rất khó nén, nhưng không giúp ích gì cho ai. Độ bất ngờ chỉ cho biết mô hình xác suất ngạc nhiên cỡ nào, chưa nói nội dung quan trọng hay đúng.
+Từ "thông tin" ở đây cũng hẹp hơn nghĩa đời thường. Một chuỗi ký tự gõ bừa rất bất ngờ và rất khó nén, nhưng không giúp ích gì cho ai. Độ bất ngờ chỉ cho biết mô hình xác suất ngạc nhiên cỡ nào, chưa nói nội dung quan trọng hay đúng.
 
 [[5 anim]]
 % scene=codelen id=anim-it-coding-1
@@ -56,7 +56,7 @@ Kết quả có xác suất $0$ góp $0$, vì $x\log x$ tiến về $0$ khi $x$ 
 
 Lấy $p=(1/2;\,1/4;\,1/4)$. Độ bất ngờ của ba kết quả là $1$, $2$ và $2$ bit. Trung bình là $\tfrac12\cdot1+\tfrac14\cdot2+\tfrac14\cdot2=1{,}5$ bit. Để ý rằng không có kết quả nào cho đúng $1{,}5$ bit. Khi bạn thấy kết quả thứ hai và nhận $2$ bit, entropy của phân phối vẫn là $1{,}5$, giống như một học sinh được điểm 9 không làm điểm trung bình của lớp thành 9.
 
-Entropy có thể nằm trong khoảng nào? Với $K$ kết quả, $0\le H(p)\le\log K$. Nó bằng $0$ khi một kết quả chắc chắn xảy ra, và bằng $\log K$ khi mọi kết quả ngang nhau. Cận trên suy ra nhanh từ KL: $D(p\Vert\text{đều})=\log K-H(p)$, mà KL không âm.
+Entropy có thể nằm trong khoảng nào? Với $K$ kết quả, $0\le H(p)\le\log K$. Nó bằng $0$ khi một kết quả chắc chắn xảy ra, và bằng $\log K$ khi mọi kết quả ngang nhau. Cận trên suy ra nhanh từ KL. So $p$ với phân phối đều, nơi mọi xác suất bằng $1/K$: $D(p\Vert\text{đều})=\sum_i p_i\log(Kp_i)=\log K-H(p)$. KL không âm, nên $H(p)$ không vượt quá $\log K$.
 
 Khi tính $K$, chỉ đếm những kết quả thật sự có thể xảy ra. Nếu từ điển có 1.000 token nhưng ngữ pháp chỉ cho phép 8 token, cận đúng là $\log 8$. Còn khi tập kết quả là vô hạn đếm được, cận này biến mất và entropy có thể vô hạn.
 
@@ -70,11 +70,15 @@ Yêu cầu ấy có giá của nó: không thể cho mọi kết quả từ mã 
 
 Trở lại $p=(1/2;\,1/4;\,1/4)$, chọn ba từ mã "0", "10", "11". Tổng Kraft là $\tfrac12+\tfrac14+\tfrac14=1$, vừa hết ngân sách. Độ dài trung bình là $\tfrac12\cdot1+\tfrac14\cdot2+\tfrac14\cdot2=1{,}5$ bit, bằng đúng entropy.
 
+:::slow Vì sao từ mã ngắn lại đắt?
+Giới hạn từ mã ở tối đa $3$ bit, ta có một cây với $8$ chiếc lá, từ 000 tới 111. Dùng "0" làm từ mã là khóa mọi lá bắt đầu bằng 0, tức $4$ lá. "10" khóa thêm $2$ lá, "11" khóa nốt $2$ lá cuối. Hết chỗ. Nếu tham lấy cả "0" lẫn "1", bạn cũng tiêu hết $8$ lá mà mới đặt tên được cho hai kết quả. Tổng Kraft chính là số lá bị khóa chia cho $8$.
+:::
+
 Kết quả đẹp như vậy vì các xác suất đều là lũy thừa của $1/2$, nên $-\log_2p_i$ ra số nguyên. Với xác suất $0{,}9$, độ bất ngờ là $0{,}15$ bit, mà không từ mã nào dài $0{,}15$ bit cả. Khi đó entropy là mức sàn cho độ dài trung bình, và mã từng ký hiệu thường phải nằm trên sàn một chút.
 
 ## IT1.4 | Cao hơn mức sàn bao nhiêu, và cách hạ xuống
 
-"Một chút" là bao nhiêu? Gọi $L^*$ là độ dài trung bình nhỏ nhất của mã tiền tố nhị phân. Với tập hữu hạn ta có $H\le L^*<H+1$, trường hợp một kết quả chắc chắn thì xử lý riêng theo quy ước. Muốn đạt cận trên, chỉ cần làm tròn lên: cho kết quả $i$ từ mã dài $\lceil-\log_2p_i\rceil$. Thuật toán Huffman còn làm tốt hơn, nó tìm đúng bộ mã tối ưu cho phân phối đã cho. Nhớ rằng cận này nói về **trung bình**; một từ mã riêng lẻ trong bộ mã tối ưu vẫn có thể dài hơn độ bất ngờ của nó quá $1$ bit.
+"Một chút" là bao nhiêu? Gọi $L^*$ là độ dài trung bình nhỏ nhất của mã tiền tố nhị phân. Với tập hữu hạn ta có $H\le L^*<H+1$, trường hợp một kết quả chắc chắn thì xử lý riêng theo quy ước. Muốn đạt cận trên, chỉ cần làm tròn lên: cho kết quả $i$ từ mã dài $\lceil-\log_2p_i\rceil$. Từ mã này dài ít nhất $-\log_2p_i$, nên tổng Kraft không quá $\sum_ip_i=1$ và bộ mã dựng được. Mỗi từ mã lại chỉ dư chưa tới $1$ bit, nên trung bình cũng dư chưa tới $1$ bit. Thuật toán Huffman còn làm tốt hơn, nó tìm đúng bộ mã tối ưu cho phân phối đã cho. Nhớ rằng cận này nói về **trung bình**; một từ mã riêng lẻ trong bộ mã tối ưu vẫn có thể dài hơn độ bất ngờ của nó quá $1$ bit.
 
 Hao gần $1$ bit nghe ít, nhưng với $p=(0{,}9;\,0{,}1)$ thì entropy chỉ có $0{,}469$ bit, còn mã từng ký hiệu phải tốn ít nhất $1$ bit, hơn gấp đôi. Mẹo là mã nhiều ký hiệu một lúc. Gộp hai ký hiệu độc lập thành một khối, có bốn khối với xác suất $0{,}81$; $0{,}09$; $0{,}09$; $0{,}01$. Cho chúng từ mã dài $1$, $2$, $3$, $3$ thì trung bình là $1{,}29$ bit mỗi khối, tức $0{,}645$ bit mỗi ký hiệu.
 
@@ -82,13 +86,17 @@ Gộp càng dài, phần hao càng mỏng. Khối $n$ ký hiệu độc lập c�
 
 ## IT1.5 | Dùng nhầm bảng xác suất thì tốn thêm bao nhiêu?
 
-Mọi bộ mã ở trên đều giả định ta biết đúng $p$. Thực tế ta chỉ có một mô hình $q$. Dữ liệu đến từ $p$, còn mã được thiết kế theo $q$, nên chi phí lý tưởng trung bình là $H(p,q)=-\sum_i p_i\log q_i$. Đó chính là cross-entropy. Phần tốn thêm so với khi biết đúng $p$ là $D(p\Vert q)$.
+Mọi bộ mã ở trên đều giả định ta biết đúng $p$. Thực tế ta chỉ có một mô hình $q$. Dữ liệu đến từ $p$, còn mã được thiết kế theo $q$, nên chi phí lý tưởng trung bình là $H(p,q)=-\sum_i p_i\log q_i$. Đó chính là cross-entropy ở F2, và phần tốn thêm so với khi biết đúng $p$ là $D(p\Vert q)$. Độ bất ngờ bây giờ là độ dài từ mã: bạn cấp từ mã theo niềm tin $q$, rồi trả tiền theo tần suất thật $p$.
 
 Thử với $p=(1/2;\,1/4;\,1/4)$ và một mô hình lười biếng coi ba kết quả như nhau. Chi phí lý tưởng là $\log_2 3\approx1{,}585$ bit mỗi ký hiệu, tốn thêm khoảng $0{,}085$ bit so với entropy $1{,}5$.
 
 Nhưng nếu ai đó cài đặt bằng cách ghi mỗi ký hiệu cố định $2$ bit, phần tốn thêm là $0{,}5$ bit. Cùng một dữ liệu, cùng ý tưởng "coi như đều", hai con số khác nhau. Cross-entropy là chi phí lý tưởng mà bộ mã tốt tiến gần tới; kích thước file thật còn chịu làm tròn, chia khối và phần thông tin đi kèm. Đừng lấy cross-entropy nhân số ký hiệu rồi ngạc nhiên khi file to hơn.
 
 Có một lỗi không sửa được bằng cách gộp khối: $q$ gán xác suất $0$ cho một kết quả có thể xảy ra. Khi kết quả ấy tới, mô hình không có từ mã hữu hạn nào cho nó, và chi phí là vô hạn.
+
+:::far Huấn luyện mô hình ngôn ngữ là học cách nén
+Loss của mô hình ngôn ngữ là cross-entropy, tức chi phí trung bình khi mã văn bản theo xác suất của nó. Loss giảm thì lá thư gửi đi ngắn lại. [IT10](lesson:it-compression) làm thật việc này: gộp khối tới mức cả văn bản là một khối, và số bit thật chỉ hơn tổng độ bất ngờ chừng hai bit. Từ đó có một câu hỏi mở mà IT10 bàn tiếp: nén giỏi hơn thì có thông minh hơn không?
+:::
 
 ## IT1.6 | Entropy thấp có phải là hiểu bài?
 

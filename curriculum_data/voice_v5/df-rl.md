@@ -19,14 +19,14 @@ Một bộ đếm vật thể biết ngay ảnh có đủ bốn quả táo hay k
 - Thêm nhiễu vào flow model mà vẫn giữ nguyên phân phối.
 - Nêu ba khó khăn riêng khi dùng RL cho ảnh.
 .pre DF4 về ODE và SDE, R3 về policy gradient, bài 2 về GRPO.
-.next AG5 về chia công cho từng bước, AG8 về hack phần thưởng.
+.next D1 gom lại các góc nhìn về diffusion trước khi mang sang chữ. Muốn đào sâu phần RL: AG5 về chia công cho từng bước, AG8 về hack phần thưởng.
 [[/]]
 
 ## DF9.1 | Ảnh đẹp, nhưng đếm sai số quả táo
 
 Prompt viết "bốn quả táo". Mô hình vẽ năm quả, bóng loáng, ánh sáng tuyệt vời. Loss khử nhiễu không có chỗ nào phạt lỗi đếm, vì nó chỉ hỏi mạng đoán nhiễu có đúng không.
 
-Trong khi đó ta có sẵn một bộ đếm vật thể, chấm được đúng hay sai. Có phần thưởng, có mô hình cần dạy: đây là đất của RL. Trở ngại nằm ở chỗ khác. Policy gradient cần log-xác suất của hành động, mà mô hình dòng đi theo ODE thì mỗi bước là tất định. Trong lab, độ lệch chuẩn của một bước ODE bằng đúng $0$. Không có gì để lấy log cả.
+Trong khi đó ta có sẵn một bộ đếm vật thể, chấm được đúng hay sai. Có phần thưởng, có mô hình cần dạy: đây là đất của RL. Trở ngại nằm ở chỗ khác. Policy gradient dạy bằng cách tăng log-xác suất của hành động được điểm cao, mà mô hình dòng đi theo ODE thì mỗi bước là tất định. Trong lab, độ lệch chuẩn của một bước ODE bằng đúng $0$, nên không có mật độ nào để lấy log.
 
 [[3 anim]]
 % scene=flowrl id=anim-df-rl-1
@@ -35,7 +35,7 @@ Trong khi đó ta có sẵn một bộ đếm vật thể, chấm được đún
 
 ## DF9.2 | Khử nhiễu là một chuỗi quyết định
 
-Tạm gác ODE lại, ta xét diffusion trước, vì nó có sẵn nhiễu ở mỗi bước. [DDPO](https://arxiv.org/abs/2305.13301) nhìn quá trình lấy mẫu của diffusion như một MDP. Trạng thái là $(x_t,t,\text{prompt})$. Hành động là mẫu ít nhiễu hơn $x_{t-1}$. Policy là một Gaussian có trung bình do mạng tính. Phần thưởng chỉ đến ở cuối, khi ảnh đã hoàn thành.
+Tạm gác ODE lại, ta xét diffusion trước, vì nó có sẵn nhiễu ở mỗi bước. [DDPO](https://arxiv.org/abs/2305.13301) nhìn quá trình lấy mẫu của diffusion như một MDP, bài toán ra quyết định từng bước ở [R1](lesson:rl-basics). Trạng thái là $(x_t,t,\text{prompt})$. Hành động là mẫu ít nhiễu hơn $x_{t-1}$. Policy là một Gaussian có trung bình do mạng tính. Phần thưởng chỉ đến ở cuối, khi ảnh đã hoàn thành.
 
 Khi viết như vậy, log-xác suất của cả ảnh là tổng log-xác suất Gaussian của từng bước, giống như log-xác suất của một câu là tổng theo token. Mọi thứ bạn biết về [policy gradient](lesson:rl-pg) dùng được ngay. DDPM có sẵn nhiễu để làm chuyện này. Flow matching thì chưa có, nên ta phải tự thêm vào.
 
@@ -48,15 +48,23 @@ Thêm nhiễu thì dễ. Khó ở chỗ thêm xong, mô hình vẫn phải sinh 
 .cap $v$ là vận tốc đã học, $\sigma_t\,dw$ là nhiễu mới, và số hạng có $\sigma_t^2$ là lực kéo bù cho nhiễu ấy. Tham số $a$ chỉnh lượng nhiễu.
 [[/]]
 
+Cụm $x+(1-t)v$ trông lạ nhưng bạn đã quen nó. Theo quy ước này, $x=(1-t)\cdot\text{ảnh}+t\,\epsilon$ và $v=\epsilon-\text{ảnh}$. Cộng $(1-t)v$ vào $x$ thì phần ảnh triệt tiêu, chỉ còn lại $\epsilon$, tức nhiễu mà mô hình đang đoán. Chia cho $t$ rồi đổi dấu, ta được score, như ở DF3. Vậy số hạng bù chính là phần leo dốc thêm của DF4, viết bằng vận tốc. (Dấu cộng không nhầm: lúc sinh, $t$ chạy lùi nên $dt$ âm.)
+
 Lab thử công thức trên dữ liệu $\mathcal{N}(1;\,0{,}4^2)$. Khi $a=0$, mẫu có trung bình $0{,}996$ và độ lệch chuẩn $0{,}388$. Khi $a=0{,}5$, hai số là $1{,}007$ và $0{,}397$. Khi $a=1$, là $1{,}013$ và $0{,}401$. Ba kết quả như nhau trong phạm vi sai số. Mô hình trước khi học RL không bị đổi, chỉ khác là giờ mỗi bước đã có một mật độ Gaussian.
 
 Nếu bạn quên số hạng bù, mẫu sẽ nhòe vì thừa nhiễu. Khi đó RL phải tốn sức học cách sửa một lỗi do chính ta gây ra.
 
 ## DF9.4 | Phần còn lại là GRPO
 
-Có log-xác suất rồi, vòng lặp trông rất quen vì nó chính là [GRPO](lesson:grpo). Với mỗi prompt, sinh một nhóm ảnh và chấm điểm. Lấy điểm trừ trung bình nhóm rồi chia độ lệch chuẩn. Nhân với tổng đạo hàm log-xác suất dọc chuỗi. Trong lab, policy chỉ có một tham số làm dịch vận tốc, và phần thưởng cao khi mẫu gần $1{,}8$. Phần thưởng đi từ $0{,}13$ lên $0{,}55$ sau 20 vòng, rồi đứng quanh $0{,}53$ tới $0{,}62$. Trung bình mẫu dịch từ $0{,}91$ tới khoảng $1{,}8$.
+Có log-xác suất rồi, vòng lặp trông rất quen vì nó chính là [GRPO](lesson:grpo). Với mỗi prompt, sinh một nhóm ảnh và chấm điểm. Lấy điểm trừ trung bình nhóm rồi chia độ lệch chuẩn. Nhân với tổng đạo hàm log-xác suất dọc chuỗi.
 
-Vì sao phần thưởng dừng ở khoảng $0{,}6$ mà không tới 1? Mô hình chỉ biết dịch cả đám điểm sang phải trái, độ rộng $0{,}4$ thì giữ nguyên, nên luôn có những mẫu trượt khỏi đích. Trần này do loại policy ta chọn, thuật toán không có lỗi. Khi phần thưởng của bạn chững lại, hãy hỏi câu tương tự trước khi đi chỉnh learning rate.
+:::slow Đạo hàm log-xác suất của một bước nói gì?
+Giả sử tại một bước, mạng đưa ra trung bình $1{,}0$, phương sai của nhiễu là $0{,}04$, và xúc xắc rơi vào $1{,}1$. Với Gaussian, đạo hàm của log-xác suất theo trung bình là khoảng lệch chia cho phương sai: $0{,}1/0{,}04=2{,}5$. Nếu ảnh cuối hơn điểm trung bình nhóm, hệ số dương, và trung bình bị kéo về phía $1{,}1$. Nếu kém, nó bị đẩy ra xa. Với LLM ta tăng xác suất của token đã rút; ở đây ta dời trung bình về phía nhiễu đã rút.
+:::
+
+Trong lab, policy chỉ có một tham số làm dịch vận tốc, và phần thưởng cao khi mẫu gần $1{,}8$. Phần thưởng đi từ $0{,}13$ lên $0{,}55$ sau 20 vòng, rồi đứng quanh $0{,}53$ tới $0{,}62$. Trung bình mẫu dịch từ $0{,}91$ tới khoảng $1{,}8$.
+
+Vì sao phần thưởng dừng ở khoảng $0{,}6$ mà không tới 1? Mô hình chỉ biết dịch cả đám điểm sang phải trái, độ rộng $0{,}4$ thì giữ nguyên, nên luôn có những mẫu trượt khỏi đích. Trần này do loại policy ta chọn, như student Gaussian ở DF8 không vẽ nổi hai cụm; thuật toán không có lỗi. Khi phần thưởng của bạn chững lại, hãy hỏi câu tương tự trước khi đi chỉnh learning rate.
 
 Ở quy mô thật, theo báo cáo của tác giả, Flow-GRPO đưa điểm GenEval của một mô hình ảnh từ 63% lên 95%, và độ chính xác khi vẽ chữ từ 59% lên 92%. Đó là những thước đo có luật chấm rõ ràng, và chúng cũng chính là thứ được dùng làm phần thưởng. Vì vậy nên đọc chúng cùng một thước đo khác về chất lượng ảnh.
 
@@ -74,13 +82,19 @@ Vòng lặp giống LLM, nhưng ảnh có vài rắc rối riêng:
 
 ## DF9.6 | KL ở đây tính thế nào?
 
-Vừa nhắc tới phạt KL, vậy tính nó ra sao khi không có token? Dễ hơn bạn nghĩ. Ở mỗi bước, policy mới và policy cũ là hai Gaussian cùng phương sai, nên KL giữa chúng là bình phương khoảng cách hai trung bình, chia cho hai lần phương sai. Cộng qua các bước là xong.
+Phạt KL ở mục trước cần một con số, mà ở đây không có token để cộng theo từ điển. Phép tính lại dễ hơn bên LLM. Ở mỗi bước, policy mới và policy cũ là hai Gaussian cùng phương sai $s^2$, trung bình $\mu$ và $\mu'$, nên KL giữa chúng là $(\mu-\mu')^2/(2s^2)$: bình phương khoảng cách hai trung bình, chia cho hai lần phương sai. Cộng qua các bước là xong.
 
 Hãy để ý phương sai nằm ở mẫu số. Khi $a$ nhỏ, phương sai bé, nên chỉ một thay đổi nhỏ của vận tốc cũng thành KL rất lớn và tỉ số xác suất bùng nổ. Khi $a$ lớn, tỉ số ngoan hơn, nhưng mẫu nhiễu hơn và sai số do rời rạc hóa cũng tăng. Vì vậy hãy chỉnh $a$ như một siêu tham số của RL, đừng để nó ở giá trị mặc định của bộ lấy mẫu.
 
+:::far Ở đây forward hay reverse KL?
+Đổi chỗ $\mu$ và $\mu'$ thì công thức không đổi, nên tại một bước, hai chiều KL ở bài 4 bằng nhau. Chỉ còn câu hỏi $x_t$ do policy nào sinh ra, điều mà [MR2](lesson:mr2) tách riêng khỏi chiều KL. Thêm nữa, trung bình của một bước là hàm bậc nhất của vận tốc, nên KL ấy chỉ là sai số bình phương giữa hai vận tốc nhân một hệ số, cùng dáng với loss của DF5.
+:::
+
 ## DF9.7 | Khi nào không cần RL?
 
-RL là công cụ đắt, nên hãy hỏi trước xem có cách rẻ hơn không. Nếu phần thưởng khả vi, bạn có thể truyền gradient thẳng qua quá trình lấy mẫu. Cách ấy ít nhiễu hơn hẳn, đổi lại tốn bộ nhớ và dễ khai thác lỗ hổng của mô hình chấm. Nếu chỉ cần cải thiện lúc phục vụ, bạn có thể sinh 8 ảnh rồi chọn ảnh điểm cao nhất. Đây là đối chứng đơn giản mà mọi báo cáo nên có. RL đáng làm khi phần thưởng không khả vi, như bộ đếm vật thể hay bộ đọc chữ, và khi lợi ích phải nằm sẵn trong mô hình vì bạn không đủ tiền chọn mẫu mỗi lần.
+RL là công cụ đắt, nên hãy hỏi trước xem có cách rẻ hơn không. Nếu phần thưởng khả vi, bạn có thể truyền gradient thẳng qua quá trình lấy mẫu. Đó là cách reparameterization ở [F3](lesson:g1-grad), còn RL là cách score-function. Cách truyền thẳng ít nhiễu hơn hẳn, đổi lại tốn bộ nhớ và dễ khai thác lỗ hổng của mô hình chấm.
+
+Nếu chỉ cần cải thiện lúc phục vụ, bạn có thể sinh 8 ảnh rồi chọn ảnh điểm cao nhất, tức best-of-$N$ ở [HF5](lesson:hf-selection). Đây là đối chứng đơn giản mà mọi báo cáo nên có. RL đáng làm khi phần thưởng không khả vi, như bộ đếm vật thể hay bộ đọc chữ, và khi lợi ích phải nằm sẵn trong mô hình vì bạn không đủ tiền chọn mẫu mỗi lần.
 
 Trước khi tin một kết quả RL cho ảnh, hãy kiểm tra bốn điều. Phần thưởng có tăng trên những prompt chưa thấy không? Đa dạng trong một prompt có bị sụp không? Một thước đo nằm ngoài phần thưởng có giảm không? Và ở cùng chi phí, mô hình mới có thật sự thắng mô hình gốc cộng với cách chọn ảnh tốt nhất trong 8 ảnh không?
 

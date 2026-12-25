@@ -18,15 +18,15 @@ Bảy máy ngồi chơi chờ một máy. Bỏ việc chờ thì nhanh gần g�
 - Tính tỉ lệ máy bận từ thời gian trung bình và thời gian dài nhất.
 - Chọn cách xử lý dữ liệu cũ.
 - Phân biệt hết giờ, bị cắt giữa chừng và lỗi hạ tầng.
-.pre DS3 về đồng bộ trọng số, KC3 về partial rollout.
-.next AG8 về gian lận, R22 về hiệu chỉnh off-policy.
+.pre DS3 về đưa trọng số mới sang máy sinh câu, KC3 về cất một rollout dở dang rồi chạy tiếp, R7 về hết ván thật và hết giờ.
+.next AG8 về chuyện agent sửa luôn thước đo, R22 về cách học từ dữ liệu do policy khác sinh ra.
 [[/]]
 
 ## AG7.1 | Bảy máy ngồi chờ một máy
 
 Bạn chạy tám rollout song song. Bảy cái xong trong 2 đến 7 phút. Cái thứ tám kẹt trong một bộ test chậm và mất 28 phút. Tổng thời gian làm việc của cả tám là 56 phút. Nhưng nếu phải đợi đủ tám, mỗi máy đều bị giữ 28 phút, tổng cộng 224 phút. Máy chỉ bận 25% thời gian, ba phần tư tiền thuê máy trả cho việc ngồi chờ.
 
-Ở bài toán một lượt, câu trả lời cũng dài ngắn khác nhau nhưng không lệch xa đến thế. Với agent, thời gian còn tùy vào công cụ, mạng, bộ test và số lần thử lại, nên phân phối có đuôi rất dài. Chạy càng nhiều rollout cùng lúc thì càng chắc chắn có một cái rơi vào đuôi ấy.
+Ở bài toán một lượt, câu trả lời cũng dài ngắn khác nhau nhưng không lệch xa đến thế. Với agent, thời gian còn tùy vào công cụ, mạng, bộ test và số lần thử lại, nên phân phối có đuôi rất dài. Chạy càng nhiều rollout cùng lúc thì càng chắc chắn có một cái rơi vào đuôi ấy: [NE2](lesson:ne-scheduling) đã tính rằng nếu mỗi việc chỉ có 1% khả năng chậm, một batch 64 việc vẫn dính ít nhất một cái chậm gần một nửa số lần.
 
 [[4 anim]]
 % scene=tail id=anim-ag-async-1
@@ -35,7 +35,9 @@ Bạn chạy tám rollout song song. Bảy cái xong trong 2 đến 7 phút. Cá
 
 ## AG7.2 | Ai xong thì làm việc tiếp
 
-Cách sửa tự nhiên là đừng đợi nữa: máy nào xong thì nhận việc mới ngay. Kiểu này gọi là chạy cuốn chiếu. Thử với 48 việc có cùng kiểu thời gian như trên. Chạy đồng bộ phải đi qua 6 đợt, mỗi đợt 28 phút, mất $6\times28=168$ phút. Chạy cuốn chiếu mất 60 phút. Nhanh gần gấp ba mà không đổi thuật toán hay phần cứng. Trước khi bắt tay viết lại hệ thống, bạn có thể ước lượng nhanh phần lợi bằng một phân số:
+Cách sửa tự nhiên là đừng đợi nữa: máy nào xong thì nhận việc mới ngay. Kiểu này gọi là chạy cuốn chiếu. Thử với 48 việc có cùng kiểu thời gian như trên. Chạy đồng bộ phải đi qua 6 đợt, mỗi đợt 28 phút, mất $6\times28=168$ phút. Chạy cuốn chiếu mất 60 phút, nhanh gần gấp ba mà không đổi thuật toán hay phần cứng.
+
+Trước khi bắt tay viết lại hệ thống, bạn nên ước lượng phần lợi. Ở mục trước, tỉ lệ bận là $56/(8\times28)$. Chia cả tử lẫn mẫu cho 8 máy, tử thành trung bình thời gian, mẫu còn đúng thời gian dài nhất:
 
 [[7 formula]]
 % công thức (giữ nguyên): \text{tỉ lệ bận}_{\text{đồng bộ}}=\frac{\text{trung bình thời gian}}{\text{thời gian dài nhất}}
@@ -48,29 +50,29 @@ Nếu mọi rollout mất gần như nhau, tử và mẫu xấp xỉ bằng nhau
 
 Nhanh gấp ba thì phải trả giá ở đâu đó. Trong 28 phút rollout chậm đang chạy, bên huấn luyện (learner) đã kịp cập nhật trọng số vài lần. Trong mô phỏng của bài, cứ xong tám rollout là cập nhật một lần, và có rollout trở về khi policy đã đi thêm năm phiên bản. Độ cũ trung bình chỉ là $0{,}83$. Nhìn con số trung bình ấy, bạn sẽ không biết có những mẫu tệ tới vậy.
 
-Dữ liệu cũ chính là dữ liệu off-policy: hành động do phiên bản 3 chọn, còn gradient lại tính cho phiên bản 8. Có ba cách ứng phó, dùng riêng hoặc kết hợp đều được:
+Dữ liệu cũ chính là dữ liệu off-policy: hành động do phiên bản 3 chọn, còn gradient lại tính cho phiên bản 8. Về bản chất, đây là bài toán ở [F1](lesson:g1-prob), lấy mẫu từ chỗ này mà muốn tính trung bình cho chỗ khác. Có ba cách ứng phó, dùng riêng hoặc kết hợp đều được:
 
 - **Giới hạn độ cũ**: bỏ mẫu cũ hơn $k$ phiên bản, hoặc bắt bộ sinh đợi.
-- **Hiệu chỉnh bằng ratio**: dùng log-prob đã lưu lúc sinh, rồi clip như PPO. [R22](lesson:rl-offpolicy) giải thích V-trace, cách hiệu chỉnh ra đời cho đúng kiểu kiến trúc này trong hệ [IMPALA](https://arxiv.org/abs/1802.01561).
+- **Hiệu chỉnh bằng ratio**: nhân mỗi mẫu với xác suất mới chia xác suất lúc sinh (nhờ log-prob đã lưu), rồi clip như PPO. [R22](lesson:rl-offpolicy) giải thích V-trace, cách hiệu chỉnh ra đời cho đúng kiểu kiến trúc này trong hệ [IMPALA](https://arxiv.org/abs/1802.01561).
 - **Đo độ lệch thật**: theo dõi KL hoặc ESS (số mẫu hiệu dụng) theo từng nhóm độ cũ. Cũ năm phiên bản có thể vô hại nếu learning rate nhỏ.
 
 Với một rollout dài, trọng số còn có thể đổi ngay giữa chừng, khiến mỗi lượt do một phiên bản khác nhau viết ra. Vì vậy hãy lưu phiên bản và log-prob theo từng lượt. [DS3](lesson:ds-weight-sync) bàn việc này ở mức từng token.
 
 ## AG7.4 | Cái bẫy: bỏ mẫu chậm cho nhanh
 
-Có một cách "tối ưu" nghe rất hấp dẫn: rollout nào quá 10 phút thì hủy và bỏ khỏi batch. Tốc độ tăng ngay, điểm số cũng tăng luôn. Vậy có gì không ổn?
+Có một cách "tối ưu" nghe rất hấp dẫn: rollout nào quá 10 phút thì hủy và bỏ khỏi batch. Tốc độ tăng ngay, điểm số cũng tăng luôn. Chính chỗ điểm số tăng mới đáng ngờ, vì ta có dạy mô hình thêm gì đâu.
 
-Hãy xem ta đã bỏ những gì. Giả sử 75% số đề là loại nhanh, đúng 80%, còn 25% là loại chậm, đúng 30%. Tỉ lệ đúng thật là $0{,}75\times0{,}8+0{,}25\times0{,}3=0{,}675$. Bỏ hết mẫu chậm, ta chỉ còn nhìn thấy $0{,}80$. Đồ thị đẹp lên 12,5 điểm trong khi mô hình không đổi chút nào. Tệ hơn, mô hình không còn được học từ đề khó, và dần dần chỉ giỏi việc ngắn.
+Hãy xem ta đã bỏ những gì. Giả sử 75% số đề là loại nhanh, đúng 80%, còn 25% là loại chậm, đúng 30%. Tỉ lệ đúng thật là $0{,}75\times0{,}8+0{,}25\times0{,}3=0{,}675$. Đếm trên 200 đề cho dễ: 150 đề nhanh đúng 120, 50 đề chậm đúng 15, tổng là 135 trên 200. Bỏ hết mẫu chậm, ta chỉ còn nhìn thấy 120 trên 150, tức $0{,}80$. Đồ thị đẹp lên 12,5 điểm trong khi mô hình không đổi chút nào. Tệ hơn, mô hình không còn được học từ đề khó, và dần dần chỉ giỏi việc ngắn. Nhân bù trọng số như cách phân tầng ở [MC1](lesson:mc-design) cũng không cứu được, vì nhóm chậm đã bị bỏ sạch, không còn mẫu nào để nhân.
 
-Còn một hiệu ứng kín hơn. Ngay cả khi không bỏ mẫu nào, chạy cuốn chiếu vẫn làm **batch đầu tiên** đầy những mẫu xong sớm. Lần cập nhật đầu tiên vì thế nghiêng về việc ngắn. Mẫu dài tới sau, và lúc tới nơi thì đã cũ.
+Ngay cả khi không bỏ mẫu nào, chạy cuốn chiếu vẫn làm **batch đầu tiên** đầy những mẫu xong sớm. Lần cập nhật đầu tiên vì thế nghiêng về việc ngắn. Mẫu dài tới sau, và lúc tới nơi thì đã cũ. [AG12](lesson:ag-decoupled-async) sẽ quay lại chỗ này.
 
 ## AG7.5 | "Hết giờ" có ba nghĩa
 
-Vậy gặp rollout quá giờ thì làm gì? Còn tùy vì sao nó bị dừng, vì ba lý do dưới đây cần ba cách xử lý khác nhau.
+Không bỏ thì phải ghi điểm cho rollout quá giờ thế nào đó, và điểm ấy tùy vào lý do nó bị dừng. Hai trường hợp đầu chính là hết ván thật và bị cắt ở [R7](lesson:rl-td); trường hợp thứ ba chỉ gặp khi môi trường là máy móc thật.
 
 Nếu công việc thật sự có hạn 10 phút, hết giờ là **thất bại thật**. Hãy giữ mẫu lại với phần thưởng 0, để policy học làm nhanh hơn.
 
-Nếu hạn 10 phút chỉ vì ta muốn tiết kiệm máy, rollout đó **bị cắt giữa chừng**. Cho nó 0 điểm là dạy mô hình rằng con đường ấy xấu, trong khi ta chưa biết nó dẫn tới đâu. Tốt hơn là lưu trạng thái rồi chạy tiếp ở vòng sau như [KC3](lesson:kc-partial-rollouts), hoặc dùng value để ước lượng phần còn lại.
+Nếu hạn 10 phút chỉ vì ta muốn tiết kiệm máy, rollout đó **bị cắt giữa chừng**. Cho nó 0 điểm là dạy mô hình rằng con đường ấy xấu, trong khi ta chưa biết nó dẫn tới đâu. Tốt hơn là lưu trạng thái rồi chạy tiếp ở vòng sau như [KC3](lesson:kc-partial-rollouts), hoặc dùng value, lời đoán "từ đây thường còn được bao nhiêu điểm", để ước lượng phần còn lại.
 
 Nếu công cụ hỏng, chẳng hạn máy chủ test sập, đó là **lỗi hạ tầng**. Mẫu này không nói gì về policy, nên hãy đếm riêng, chạy lại và không đưa vào gradient. Có một ngoại lệ cần để ý: nếu chính agent làm máy chủ sập, thì đó lại là hậu quả của hành động.
 

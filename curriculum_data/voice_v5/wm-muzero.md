@@ -19,13 +19,15 @@ AlphaZero tính trước được nhiều nước vì nó thuộc luật cờ. N
 - Tự tính một lần backup có chiết khấu, cập nhật số lượt thăm và đổi lượt thăm thành policy.
 - Hiểu "value-equivalent" là tương đương với những gì, và mất tương đương khi nào.
 - Phân biệt gợi ý của mạng, kết quả tìm kiếm và nước đi thật; biết nhãn cũ được tính lại bằng gì.
-.pre W1; R2 và R5 về value và khám phá; F2 về học có giám sát; O8 về mô hình bị khai thác chỗ sai.
-.next W4 bàn policy có điều kiện; CS1, CS2 về cách tách nguyên nhân bằng thí nghiệm; A5 về tìm kiếm và trạng thái công cụ của agent.
+.pre W1 về mô hình latent và kế hoạch có giá trị cuối đoạn; R2 về value và policy; R5 về UCB; R15.8 về ai được chọn ở mỗi loại nút; O8 về mô hình bị khai thác chỗ sai.
+.next W4 bỏ cả value lẫn tìm kiếm, chỉ đoán hành động; CS1 về cách tách nguyên nhân bằng thí nghiệm bốn ô; AG13 dùng tìm kiếm có hàm giá trị để chứng minh định lý; A5 về trạng thái công cụ của agent.
 [[/]]
 
 Người ta hay tóm tắt MuZero là "chơi giỏi mà không biết luật". Câu này đúng ở một nghĩa hẹp: khi tính trước, nó không gọi tới bộ mô phỏng chính xác nào. Nó vẫn chơi thật để lấy dữ liệu, vẫn nhìn thấy bàn cờ, vẫn nhận kết quả, và với các trò cờ trong bài báo, nó còn được cho biết nước nào hợp lệ ở thế cờ đang đứng.
 
 ## W3.1 | Ba hàm đủ để suy nghĩ trong đầu
+
+Hãy nghĩ xem bạn cần gì để tính trước vài nước. Bạn phải hiểu thế cờ trước mặt, phải hình dung được đi nước này thì thành thế nào, và phải biết thế ấy đáng mừng hay đáng lo. MuZero học đúng ba việc đó bằng ba mạng:
 
 [[3 cards2]]
 .cards
@@ -35,7 +37,7 @@ Người ta hay tóm tắt MuZero là "chơi giỏi mà không biết luật". C
 [[/]]
 
 :::key Trạng thái latent không cần giống bàn cờ
-Không có loss nào bắt $s_k$ phải vẽ lại được bàn cờ hay khớp với trạng thái thật. Mạng được tự do giữ bất cứ thứ gì giúp nó đoán đúng reward, value và policy. Cái giá là nó cũng có thể bỏ đi những thông tin mà hôm nay chưa cần, còn nhiệm vụ ngày mai lại cần.
+Dreamer ở W2 dùng việc tái tạo quan sát để ép latent giữ thông tin. MuZero thì không: không có loss nào bắt $s_k$ phải vẽ lại được bàn cờ hay khớp với trạng thái thật. Mạng được tự do giữ bất cứ thứ gì giúp nó đoán đúng reward, value và policy. Cái giá là nó cũng có thể bỏ đi những thông tin mà hôm nay chưa cần, còn nhiệm vụ ngày mai lại cần.
 :::
 
 [[5 anim]]
@@ -50,7 +52,9 @@ Không có loss nào bắt $s_k$ phải vẽ lại được bàn cờ hay khớp
 
 ## W3.2 | Thử nhánh nào tiếp theo? Luật pUCT
 
-Mỗi thế cờ có thể có hàng chục nước đi, mỗi nước lại mở ra hàng chục nước nữa. Không thể thử hết, nên phải chọn lọc. Monte Carlo Tree Search (MCTS) lặp đi lặp lại một động tác nhỏ: đi từ gốc xuống một nhánh, thêm một nút mới, hỏi mạng xem nút ấy đáng giá bao nhiêu, rồi mang câu trả lời ngược lên. Câu hỏi quan trọng là lần tới nên đi xuống nhánh nào. Nhánh đang có điểm cao thì đáng đi tiếp, nhưng nhánh mới thử một lần cũng đáng được thêm cơ hội. Luật **pUCT** cộng hai lý do ấy lại:
+Mỗi thế cờ có thể có hàng chục nước đi, mỗi nước lại mở ra hàng chục nước nữa. Không thể thử hết, nên phải chọn lọc. Monte Carlo Tree Search (MCTS) lặp đi lặp lại một động tác nhỏ: đi từ gốc xuống một nhánh, thêm một nút mới, hỏi mạng xem nút ấy đáng giá bao nhiêu, rồi mang câu trả lời ngược lên.
+
+Câu hỏi quan trọng là lần tới nên đi xuống nhánh nào. Nhánh đang có điểm cao thì đáng đi tiếp, nhưng nhánh mới thử một lần cũng đáng được thêm cơ hội. Đây vẫn là bài toán chọn máy của UCB ở R5.2: trung bình đã thấy, cộng khoản thưởng cho máy ít được thử. Luật **pUCT** giữ hai phần ấy và thêm một thứ mà người chơi máy đánh bạc không có, là gợi ý của mạng policy về nhánh nào đáng xem:
 
 [[9 mathdeep]]
 .name Luật chọn nhánh pUCT
@@ -64,21 +68,31 @@ Mỗi thế cờ có thể có hàng chục nước đi, mỗi nước lại m�
 .origin MuZero kế thừa cách làm của AlphaZero: để mạng policy thu hẹp số nhánh đáng xét, và dùng mạng value chấm thế cờ thay vì chơi thử tới cuối ván.
 [[/]]
 
+:::slow Chọn một lần bằng tay
+Hai nhánh có $Q=(0{,}4;\ 0{,}5)$, gợi ý $P=(0{,}5;\ 0{,}5)$, số lượt đã thăm $N=(1;\ 3)$, và $c=1$. Tổng số lượt là $4$, căn của nó là $2$. Phần thưởng của nhánh một là $0{,}5\times2/(1+1)=0{,}5$; của nhánh hai là $0{,}5\times2/(1+3)=0{,}25$. Cộng với $Q$: $0{,}9$ so với $0{,}75$. Lượt tới đi xuống nhánh một, dù điểm hiện có của nó thấp hơn, vì nó mới được hỏi một lần.
+:::
+
 [[10 viz]]
 [[/]]
 
 ## W3.3 | Bốn thế hệ, mỗi thế hệ được cho ít hơn
 
-- **AlphaGo** học từ ván đấu của con người rồi tự chơi, và tìm kiếm trên bộ mô phỏng biết luật.
-- **AlphaZero** bỏ dữ liệu con người, chỉ tự chơi, vẫn dùng luật cờ có sẵn khi tìm kiếm.
-- **MuZero** bỏ luật khỏi cây tìm kiếm và thay bằng mô hình tự học. Quan sát, kết quả thật và nước hợp lệ ở gốc thì vẫn được cung cấp.
-- **EfficientZero** tập trung vào việc học từ ít dữ liệu hơn, bằng cách thêm các kỹ thuật về biểu diễn và mục tiêu học. Khi đọc kết quả Atari của nó, hãy nhìn cả số khung hình đã dùng lẫn lượng tính toán.
+Ba hàm và một luật chọn nhánh không xuất hiện cùng lúc. Nhìn lại dòng họ này, bạn sẽ thấy từng thứ được cho sẵn lần lượt bị lấy đi:
+
+- AlphaGo học từ ván đấu của con người rồi tự chơi, và tìm kiếm trên bộ mô phỏng biết luật.
+- AlphaZero bỏ dữ liệu con người, chỉ tự chơi, vẫn dùng luật cờ có sẵn khi tìm kiếm.
+- MuZero bỏ luật khỏi cây tìm kiếm và thay bằng mô hình tự học. Quan sát, kết quả thật và nước hợp lệ ở gốc thì vẫn được cung cấp.
+- EfficientZero tập trung vào việc học từ ít dữ liệu hơn, bằng cách thêm các kỹ thuật về biểu diễn và mục tiêu học. Khi đọc kết quả Atari của nó, hãy nhìn cả số khung hình đã dùng lẫn lượng tính toán.
 
 ## W3.4 | Vẽ một tấm bản đồ chỉ có những gì cần để đi
 
-Bản đồ tàu điện ngầm vẽ sai khoảng cách, sai cả hình dáng thành phố, mà vẫn dẫn bạn tới đúng ga. Mô hình của MuZero cũng theo tinh thần ấy: chỉ cần đúng ở những gì ảnh hưởng tới reward và value. Ý tưởng này có một tên chính thức là value equivalence, và nó luôn đi kèm câu hỏi "tương đương để làm gì". Bản đồ tàu điện sẽ vô dụng nếu bạn định đi bộ. Mục W3.14 dựng một ví dụ bằng số cho đúng chuyện này.
+Bản đồ tàu điện ngầm vẽ sai khoảng cách, sai cả hình dáng thành phố, mà vẫn dẫn bạn tới đúng ga. Mô hình của MuZero cũng theo tinh thần ấy: chỉ cần đúng ở những gì ảnh hưởng tới reward và value. Bạn đã thấy vì sao điều này hợp lý ở O8.8, nơi mô hình sai rất nặng ở một tọa độ vô ích lại cho đúng giá trị, còn mô hình có MSE đẹp thì không.
+
+Ý tưởng này có một tên chính thức là value equivalence, và nó luôn đi kèm câu hỏi "tương đương để làm gì". Bản đồ tàu điện sẽ vô dụng nếu bạn định đi bộ. Mục W3.14 dựng một ví dụ bằng số cho đúng chuyện này.
 
 ## W3.5 | Khi gợi ý ban đầu sai, tìm kiếm có sửa được không?
+
+pUCT nghe theo gợi ý $P$ của mạng. Mạng mới học thì gợi ý hay sai, nên ta muốn biết cần bao nhiêu lượt thử để tự thoát ra. Cho nó một gợi ý sai và đếm thử:
 
 [[16 code]]
 .title Ba nước đi, một gợi ý sai và luật pUCT
@@ -90,20 +104,28 @@ Tìm kiếm sửa được gợi ý ở đây vì mỗi lượt thử đều cho
 
 ## W3.6 | Suy nghĩ chậm để dạy phản xạ nhanh
 
-Sau khi tìm kiếm, ta có một phân phối lượt thăm thường tốt hơn gợi ý ban đầu. Vậy sao không dùng nó làm nhãn để dạy lại mạng policy? Lần sau mạng gợi ý tốt hơn, tìm kiếm bắt đầu từ chỗ tốt hơn, và cứ thế lặp lại. Khuôn mẫu này gọi là expert iteration, và nó rất gần với chưng cất: tìm kiếm là teacher, mạng là student. Với LLM, ta cũng có thể tìm kiếm trên nhiều lời giải rồi huấn luyện theo lời giải tốt. Nhãn tốt tới đâu thì vẫn do mô hình, bộ chấm và ngân sách tìm kiếm quyết định, nên cần một bài đánh giá độc lập để biết vòng lặp có thật sự đi lên không.
+Sau khi tìm kiếm, ta có một phân phối lượt thăm thường tốt hơn gợi ý ban đầu. Ta dùng luôn nó làm nhãn để dạy lại mạng policy. Lần sau mạng gợi ý tốt hơn, tìm kiếm bắt đầu từ chỗ tốt hơn, và cứ thế lặp lại. Khuôn mẫu này gọi là expert iteration.
+
+Nhãn tốt tới đâu thì vẫn do mô hình, bộ chấm và ngân sách tìm kiếm quyết định, nên cần một bài đánh giá độc lập để biết vòng lặp có thật sự đi lên không.
+
+:::far Teacher là chính mình, chỉ khác là được nghĩ lâu hơn
+Expert iteration rất gần với chưng cất: tìm kiếm là teacher, mạng policy là student. Nó còn giống OPD ở [bài 3](lesson:opd) một điểm nữa: các thế cờ được chấm do chính student hiện tại chơi ra, nên lời chỉ dẫn rơi đúng chỗ nó hay đứng. Điểm khác là không có mô hình lớn hơn nào cả, teacher chỉ là student cộng thêm thời gian suy nghĩ. Với LLM, ta cũng có thể tìm nhiều lời giải rồi huấn luyện theo lời giải tốt; SI2 xét khi nào vòng ấy hỏng.
+:::
 
 ## W3.7 | Một lượt mô phỏng, chậm từng bước
+
+Ví dụ ba nước đi chỉ có một tầng. Trong một cây thật, mỗi lượt mô phỏng gồm bốn việc:
 
 1. **Chọn.** Bắt đầu từ gốc, đi xuống theo luật pUCT cho tới khi gặp một nhánh chưa mở.
 2. **Mở rộng.** Dùng $g$ để tạo trạng thái latent mới và reward dự đoán, dùng $f$ để có gợi ý nước đi cho nút mới.
 3. **Đánh giá.** Lấy luôn giá trị $v$ do $f$ đưa ra. MCTS cổ điển phải chơi thử tới hết ván ở bước này; ở đây thì không.
 4. **Mang kết quả ngược lên.** Đi từ lá về gốc, cộng reward và nhân chiết khấu ở mỗi tầng, rồi cập nhật số lượt thăm và điểm trung bình của từng cạnh đã qua.
 
-Lúc huấn luyện, người ta còn cộng nhiễu Dirichlet vào gợi ý ở gốc để những nước bị mạng coi thường cũng có cơ hội. Số lượt có hạn nên vẫn không chắc nước nào cũng được thử. Khi so kết quả giữa hai bản cài đặt, hãy xem lúc đánh giá có bật nhiễu không, nhiệt độ chọn nước đi là bao nhiêu, và $Q$ được tính theo góc nhìn của người chơi nào.
+Lúc huấn luyện, người ta còn trộn một vector xác suất ngẫu nhiên (nhiễu Dirichlet) vào gợi ý ở gốc để những nước bị mạng coi thường cũng có cơ hội. Số lượt có hạn nên vẫn không chắc nước nào cũng được thử. Khi so kết quả giữa hai bản cài đặt, hãy xem lúc đánh giá có bật nhiễu không, nhiệt độ chọn nước đi là bao nhiêu, và $Q$ được tính theo góc nhìn của người chơi nào.
 
 ## W3.8 | Reanalyse: chấm lại bài cũ bằng con mắt mới
 
-Dữ liệu trong bộ nhớ được gán nhãn bởi MuZero của tuần trước, lúc nó còn chơi kém. Bỏ đi thì phí. Reanalyse lấy lại những thế cờ ấy, cho mạng *hiện tại* tìm kiếm lại, rồi thay nhãn cũ bằng nhãn mới. Bạn tận dụng được dữ liệu nhiều lần hơn mà không phải chơi thêm. Nhưng những nước chưa từng đi thì vẫn chưa từng đi: nhãn mới là ý kiến mới, còn dữ kiện thì vẫn cũ. EfficientZero đi xa hơn với loss tự giám sát giữ cho latent nhất quán và vài kỹ thuật khác.
+Dữ liệu trong bộ nhớ được gán nhãn bởi MuZero của tuần trước, lúc nó còn chơi kém. Bỏ đi thì phí. Reanalyse lấy lại những thế cờ ấy, cho mạng *hiện tại* tìm kiếm lại, rồi thay nhãn cũ bằng nhãn mới. Bạn tận dụng được dữ liệu nhiều lần hơn mà không phải chơi thêm. Nhưng những nước chưa từng đi thì vẫn chưa từng đi: nhãn mới là ý kiến mới, còn dữ kiện thì vẫn cũ. Trong giới hạn của dữ liệu cũ, ta trở lại đúng hoàn cảnh offline của O1. EfficientZero đi xa hơn với loss tự giám sát giữ cho latent nhất quán và vài kỹ thuật khác.
 
 ## W3.9 | Gumbel MuZero: chỉ được suy nghĩ vài lượt thì nghĩ sao cho đáng?
 
@@ -111,41 +133,53 @@ Trong ví dụ ở W3.5, một trăm lượt vẫn chưa đủ để sửa gợi
 
 ## W3.10 | Biết luật ở gốc, tự đoán trong cây
 
-Giờ ta quay lại câu "không biết luật" và nói cho chính xác. AlphaZero mở rộng cây bằng luật cờ thật: đi quân này thì bàn cờ thành thế kia, chắc chắn. MuZero mở rộng bằng $g$, tức bằng phỏng đoán. Riêng ở nút gốc, tức thế cờ đang có thật trước mặt, bài báo vẫn dùng môi trường để loại các nước không hợp lệ. Xuống sâu trong cây thì không ai nhắc nữa, mô hình phải tự học rằng nước vô lý chẳng đi tới đâu. Các trò Atari và trò cờ hai người còn khác nhau về reward, chiết khấu và cách tính lượt.
+Câu "không biết luật" ở đầu bài cần được nói cho chính xác. AlphaZero mở rộng cây bằng luật cờ thật: đi quân này thì bàn cờ thành thế kia, chắc chắn. MuZero mở rộng bằng $g$, tức bằng phỏng đoán. Riêng ở nút gốc, tức thế cờ đang có thật trước mặt, bài báo vẫn dùng môi trường để loại các nước không hợp lệ. Xuống sâu trong cây thì không ai nhắc nữa, mô hình phải tự học rằng nước vô lý chẳng đi tới đâu. Các trò Atari và trò cờ hai người còn khác nhau về reward, chiết khấu và cách tính lượt.
 
 Để tránh nhầm, hãy tách hai loại thời gian. Chỉ số $t$ đếm bước ngoài đời. Chỉ số $k$ trong $s^k$ đếm độ sâu của suy nghĩ: "nếu đi thế này, rồi thế này nữa". $s^k$ là một vector do mạng tạo ra, không có gì bảo đảm nó tương ứng với một thế cờ có thật. Ở những nhánh ít gặp trong dữ liệu, $g$ có thể trả lời rất trơn tru mà sai, và loss huấn luyện thấp sẽ không cho bạn thấy điều đó.
 
 ## W3.11 | Ba bài kiểm tra ở mỗi bước
 
-MuZero học ba hàm ấy bằng cách nào khi không ai cho nó xem trạng thái latent đúng? Nó lấy một vị trí $t$ trong dữ liệu, tính $s^0$ bằng $h$, rồi cho $g$ đi theo đúng những hành động *đã thật sự xảy ra* trong $K$ bước. Ở mỗi bước nó làm ba bài kiểm tra: reward đoán có khớp reward đã nhận, gợi ý nước đi có khớp kết quả tìm kiếm $\pi$, và giá trị có khớp return mục tiêu $z$ không. Cộng lại:
+MuZero học ba hàm ấy bằng cách nào khi không ai cho nó xem trạng thái latent đúng? Nó lấy một vị trí $t$ trong dữ liệu, tính $s^0$ bằng $h$, rồi cho $g$ đi theo đúng những hành động *đã thật sự xảy ra* trong $K$ bước. Ở mỗi bước nó làm ba bài kiểm tra: reward đoán có khớp reward đã nhận, gợi ý nước đi có khớp kết quả tìm kiếm $\pi$, và giá trị có khớp return mục tiêu $z$ không. Mỗi bài kiểm tra là một loss $\ell$; dấu mũ chỉ lời đoán của mạng. Cộng lại qua mọi bước:
 
 $$\mathcal{L}_t=\sum_{k=0}^{K}\Big[\ell_r(\hat r^{\,k},r_{\text{target}})+\ell_v(\hat v^{\,k},z_{\text{target}})+\ell_p(\hat p^{\,k},\pi_{\text{target}})\Big]$$
 
 thường kèm thêm phần điều chuẩn trọng số. Latent không có nhãn riêng; nó được định hình vì phải giúp cả ba bài kiểm tra ở mọi bước.
 
-Để ý nguồn của từng nhãn. Reward là sự thật quan sát được. $\pi$ là sản phẩm của một lần tìm kiếm, nên nó tốt ngang với mô hình và ngân sách lúc đó, chưa phải nước đi tối ưu. $z$ thường có phần bootstrap từ một phiên bản mạng nào đó. Muốn tái lập kết quả, bạn cần biết thêm vài quy ước: ở gốc chưa có reward thì điền gì, ván kết thúc giữa đoạn $K$ bước thì đệm ra sao, loss được chia trung bình thế nào, giá trị được đoán như một số hay một phân phối. Đổi số lượt tìm kiếm hay nhiệt độ lúc đánh giá cũng là đổi luôn người chơi đang được đo.
+Để ý nguồn của từng nhãn. Reward là sự thật quan sát được. $\pi$ là sản phẩm của một lần tìm kiếm, nên nó tốt ngang với mô hình và ngân sách lúc đó, chưa phải nước đi tối ưu. $z$ thường có phần bootstrap từ một phiên bản mạng nào đó.
+
+Muốn tái lập kết quả, bạn cần biết thêm vài quy ước: ở gốc chưa có reward thì điền gì, ván kết thúc giữa đoạn $K$ bước thì đệm ra sao, loss được chia trung bình thế nào, giá trị được đoán như một số hay một phân phối. Đổi số lượt tìm kiếm hay nhiệt độ lúc đánh giá cũng là đổi luôn người chơi đang được đo.
 
 ## W3.12 | Tính tay một lần mang kết quả ngược lên
 
-Cây tìm kiếm trông phức tạp, nhưng bước backup chỉ là cộng và nhân. Lấy bài toán một người chơi, $\gamma=0{,}9$. Một lượt mô phỏng đi qua hai cạnh có reward dự đoán $1$ và $2$, rồi dừng ở lá có giá trị $3$. Tính từ dưới lên: cạnh thứ hai được $2+0{,}9\times3=4{,}7$. Cạnh ở gốc được $1+0{,}9\times4{,}7=5{,}23$. Mỗi cạnh tăng số lượt $N$ thêm $1$, cộng return của *chính nó* vào tổng $W$, và điểm trung bình là $Q=W/N$. Giả sử cạnh ở gốc trước đó có $N=2$, $W=8$, tức $Q=4$. Sau lượt này $N=3$, $W=13{,}23$, $Q=4{,}41$. Lỗi hay gặp là mang nguyên con số $3$ ở lá cộng cho mọi tầng, bỏ quên reward và chiết khấu dọc đường.
+Cây tìm kiếm trông phức tạp, nhưng bước backup chỉ là cộng và nhân. Lấy bài toán một người chơi, $\gamma=0{,}9$. Một lượt mô phỏng đi qua hai cạnh có reward dự đoán $1$ và $2$, rồi dừng ở lá có giá trị $3$. Tính từ dưới lên: cạnh thứ hai được $2+0{,}9\times3=4{,}7$. Cạnh ở gốc được $1+0{,}9\times4{,}7=5{,}23$. Đây là return cộng từ cuối lên, y như $\lambda$-return ở W2.14 khi $\lambda=1$.
 
-Với cờ hai người, điều tốt cho bạn là điều xấu cho đối thủ. Giá trị thường được ghi theo góc nhìn của người sắp đi, nên khi đi ngược lên phải đổi dấu đúng chỗ đổi lượt. Đừng chép dấu trừ ấy sang một trò chơi một người. Còn trong môi trường có may rủi, một hành động có thể dẫn tới nhiều kết quả; một cây latent tất định chỉ đi theo một nhánh cho mỗi hành động. Muốn tính đủ các khả năng thì cần phương pháp mô hình hóa yếu tố ngẫu nhiên.
+Mỗi cạnh tăng số lượt $N$ thêm $1$, cộng return của *chính nó* vào tổng $W$, và điểm trung bình là $Q=W/N$. Giả sử cạnh ở gốc trước đó có $N=2$, $W=8$, tức $Q=4$. Sau lượt này $N=3$, $W=8+5{,}23=13{,}23$, $Q=13{,}23/3=4{,}41$. Lỗi hay gặp là mang nguyên con số $3$ ở lá cộng cho mọi tầng, bỏ quên reward và chiết khấu dọc đường.
+
+Với cờ hai người, điều tốt cho bạn là điều xấu cho đối thủ. Giá trị thường được ghi theo góc nhìn của người sắp đi, nên khi đi ngược lên phải đổi dấu đúng chỗ đổi lượt. Đừng chép dấu trừ ấy sang một trò chơi một người.
+
+Còn trong môi trường có may rủi, một hành động có thể dẫn tới nhiều kết quả. Ở R15.8, chỗ ấy là một nút may rủi, nơi ta lấy trung bình. Một cây latent tất định không có loại nút đó: nó chỉ đi theo một nhánh cho mỗi hành động. Muốn tính đủ các khả năng thì cần phương pháp mô hình hóa yếu tố ngẫu nhiên.
 
 ## W3.13 | Ba con số dễ lẫn: gợi ý, điểm, và số lượt thăm
 
-Tại mỗi nhánh có ba con số đi cùng nhau. $P(s,a)$ là ý kiến của mạng *trước* khi suy nghĩ. $Q$ là điểm trung bình thu được *trong khi* suy nghĩ. $N$ là số lần đã suy nghĩ về nhánh đó. Luật pUCT dùng cả ba để chọn nhánh cho lượt tiếp theo. Có một góc nhỏ thú vị: ở lượt đầu tiên, tổng số lượt bằng $0$, tử số trong căn cũng bằng $0$, nên phần thưởng của mọi nhánh đều bằng $0$. Gợi ý $P$ khi ấy không có tiếng nói nào, và nước được thử đầu tiên là do cách khởi tạo và quy tắc phá hòa trong mã. Đoạn mã ở W3.5 cộng thêm $1$ vào trong căn, nhờ vậy gợi ý có tác dụng ngay từ lượt đầu.
+Tại mỗi nhánh có ba con số đi cùng nhau. $P(s,a)$ là ý kiến của mạng *trước* khi suy nghĩ. $Q$ là điểm trung bình thu được *trong khi* suy nghĩ. $N$ là số lần đã suy nghĩ về nhánh đó. Luật pUCT dùng cả ba để chọn nhánh cho lượt tiếp theo.
 
-Nghĩ xong thì đi nước nào? MuZero dựa vào số lượt thăm. Nhiệt độ $\tau$ quyết định độ dứt khoát: xác suất tỉ lệ với $N^{1/\tau}$. Với lượt thăm $[1,3]$ và $\tau=1$, ta được $[0{,}25;\ 0{,}75]$. Với $\tau=0{,}5$ thì số mũ là $2$, trọng số thành $[1^2,3^2]=[1,9]$, và xác suất là $[0{,}1;\ 0{,}9]$. Cho $\tau$ tiến về $0$ thì gần như luôn chọn nước được thăm nhiều nhất. Nhãn để dạy mạng policy cũng lấy từ số lượt thăm, nên hãy ghi rõ nhiệt độ dùng khi tạo nhãn và khi đi nước thật, hai con số ấy có thể khác nhau.
+Có một góc khuất ở lượt đầu tiên: tổng số lượt bằng $0$, tử số trong căn cũng bằng $0$, nên phần thưởng của mọi nhánh đều bằng $0$. Gợi ý $P$ khi ấy không có tiếng nói nào, và nước được thử đầu tiên là do cách khởi tạo và quy tắc phá hòa trong mã. Đoạn mã ở W3.5 cộng thêm $1$ vào trong căn, nhờ vậy gợi ý có tác dụng ngay từ lượt đầu.
+
+Nghĩ xong thì đi nước nào? MuZero dựa vào số lượt thăm. Nhiệt độ $\tau$ quyết định độ dứt khoát: xác suất tỉ lệ với $N^{1/\tau}$. Với lượt thăm $[1,3]$ và $\tau=1$, ta được $[0{,}25;\ 0{,}75]$. Với $\tau=0{,}5$ thì số mũ là $2$, trọng số thành $[1^2,3^2]=[1,9]$, và xác suất là $[0{,}1;\ 0{,}9]$. Cho $\tau$ tiến về $0$ thì gần như luôn chọn nước được thăm nhiều nhất. Nó giống temperature lúc LLM sinh chữ (SD3): coi $\log N$ là logit thì $N^{1/\tau}$ chính là softmax của logit chia cho $\tau$.
+
+Nhãn để dạy mạng policy cũng lấy từ số lượt thăm, nên hãy ghi rõ nhiệt độ dùng khi tạo nhãn và khi đi nước thật, hai con số ấy có thể khác nhau.
 
 ## W3.14 | Tương đương với ai, và tương đương trong việc gì?
 
-Ở W3.4 ta nói bản đồ tàu điện chỉ đúng khi đi tàu. Giờ làm lại bằng số. Có hai trạng thái kế tiếp $x$ và $y$. Mô hình thứ nhất đưa ta tới $x$, mô hình thứ hai đưa tới $y$. Nếu hàm value hiện tại là $V_0(x)=V_0(y)=0$, hai mô hình cho cùng một kết quả Bellman, và ta nói chúng tương đương *đối với* $V_0$. Bây giờ policy thay đổi, value thành $V_1(x)=0$ và $V_1(y)=10$. Hai mô hình lập tức cách nhau $10$ điểm. Vì vậy định nghĩa của value equivalence luôn kèm một tập policy và một tập hàm value: hai mô hình tương đương khi cho cùng cập nhật Bellman trên các tập ấy. Tập càng rộng, yêu cầu càng chặt.
+Ở W3.4 ta nói bản đồ tàu điện chỉ đúng khi đi tàu. Giờ làm lại bằng số. Có hai trạng thái kế tiếp $x$ và $y$. Mô hình thứ nhất đưa ta tới $x$, mô hình thứ hai đưa tới $y$. Nếu hàm value hiện tại là $V_0(x)=V_0(y)=0$, hai mô hình cho cùng một kết quả Bellman, và ta nói chúng tương đương *đối với* $V_0$. Bây giờ policy thay đổi, value thành $V_1(x)=0$ và $V_1(y)=10$. Hai mô hình lập tức cách nhau $10$ điểm.
+
+Vì vậy định nghĩa của value equivalence luôn kèm một tập policy và một tập hàm value: hai mô hình tương đương khi cho cùng cập nhật Bellman trên các tập ấy. Tập càng rộng, yêu cầu càng chặt.
 
 MuZero lấy cảm hứng từ ý tưởng này, nhưng huấn luyện bằng các loss gần đúng trên dữ liệu đã thấy, nên không có chứng nhận tương đương nào kèm theo. Rủi ro cụ thể là thế này: hai tình huống đang đáng giá như nhau dưới policy hôm nay bị nén vào cùng một latent, rồi khi policy khá lên và cần phân biệt chúng thì thông tin đã mất. Vì thế khi đem latent của MuZero sang nhiệm vụ khác, bạn phải đo lại. Nó có thể dùng được, cũng có thể không.
 
 ## W3.15 | Suy nghĩ lâu hơn trên một điều sai
 
-Ta nối hai ví dụ lại. Ở W3.5, thử nhiều lượt giúp sửa gợi ý sai, vì mỗi lượt đều chạm vào giá trị thật. Bây giờ giả sử nước A thật ra đáng $1$, nước B đáng $0$, nhưng mô hình tin B đáng $2$. Tìm kiếm càng lâu, lượt thăm càng dồn về B, và nước đi cuối cùng càng tự tin. Suy nghĩ chỉ sửa được lỗi của gợi ý ban đầu; lỗi nằm ngay trong mô hình thì chỉ có trải nghiệm thật mới sửa.
+Ở W3.5, thử nhiều lượt giúp sửa gợi ý sai, vì mỗi lượt đều chạm vào giá trị thật. Bây giờ bỏ chỗ dựa ấy đi. Giả sử nước A thật ra đáng $1$, nước B đáng $0$, nhưng mô hình tin B đáng $2$. Tìm kiếm càng lâu, lượt thăm càng dồn về B, và nước đi cuối cùng càng tự tin. Suy nghĩ chỉ sửa được lỗi của gợi ý ban đầu; lỗi nằm ngay trong mô hình thì chỉ có trải nghiệm thật mới sửa.
 
 Khi điểm tăng, bạn sẽ muốn biết phần nào nhờ tìm kiếm. Hãy so ba người chơi dùng cùng mạng: đi ngay theo policy, tìm kiếm trên mô hình đã học, và nếu có thể, tìm kiếm trên bộ mô phỏng chính xác. Khoảng cách giữa hai người đầu cho biết tìm kiếm giúp bao nhiêu; khoảng cách giữa hai người sau cho biết mô hình học còn thiếu bao nhiêu. Giữ cố định số lần chơi thật, số lần gọi mô hình, các seed và cách chọn checkpoint. Thứ hạng của ba người chơi có thể thay đổi theo trò chơi.
 

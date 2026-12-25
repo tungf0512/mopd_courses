@@ -8,3 +8,5 @@ opt-training-step hf-ppo vr-estimators u-gspo b-moe tk-text rm-scorer mc-design 
 kd-language-gap it-coding ag-trajectory-audit kd-contracts opt-dynamics od-sequence-gradients rl-bandits pe-families
 la-spaces gr-update-audit df-solver-straight od-query-design kl-partitions at-operator mi-conditioning-composition vr-recipe
 kc-partial-rollouts kl-estimation-audit tm-policy-laws sd-decisions bp-graph kv-lifecycle
+# đợt 5: 24 bài mới
+op-beyond-adam vl-vit-clip vl-connector qz-quantization qz-calibration-qat qz-pruning mg-task-vectors mg-interference mg-merge-or-distill rs-cot rs-faithfulness rs-search rs-distill-reasoning tc-schema tc-training-eval in-probes in-sae in-interventions in-model-diffing sa-red-teaming sa-refusal sa-misbehavior sa-unlearning sa-finetune-safety

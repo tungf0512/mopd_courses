@@ -22,21 +22,23 @@ Bạn tung một đồng xu lạ ba lần và cả ba lần đều ngửa. Lần
 - Phân biệt likelihood, MLE, MAP và trung bình posterior.
 - Tính xác suất dự đoán cho một và cho hai quan sát mới.
 - Giữ đúng hệ số khi diễn giải L2 như một prior.
-.pre PB1 đến PB3, F2 và đạo hàm một biến.
-.next IT6 về ELBO và N1 về quyết định theo chi phí.
+.pre F2 về MLE của đồng xu, PB1 về likelihood và posterior, PB3 về đổi biến, và đạo hàm một biến.
+.next M1 dùng lại phép cập nhật Beta cho tỉ lệ đúng của một prompt; F4 về weight decay; N1 về quyết định theo chi phí.
 [[/]]
 
 ## ST1.1 | Giữ dữ liệu đứng yên, cho tham số chạy
+
+F2 đã kể trước kết cục của ba lần ngửa: MLE đòi $\theta=1$, còn lấy trung bình theo posterior thì mặt sấp vẫn được $0{,}2$. Giờ ta suy ra cả hai từ đầu, để thấy chúng rẽ khỏi nhau ở bước nào.
 
 Gọi $\theta$ là xác suất ngửa. Nếu các lần tung độc lập, xác suất thấy ba lần ngửa là $\theta^3$. Biểu thức này đọc được theo hai chiều. Khi biết $\theta$ và hỏi về dữ liệu $D$, nó là xác suất $p(D\mid\theta)$. Khi dữ liệu đã nằm trên bàn và ta cho $\theta$ thay đổi, nó là **likelihood**: mỗi giá trị $\theta$ giải thích dữ liệu này tốt tới đâu. Theo chiều thứ hai, nó không cần cộng lại hay tích phân thành 1.
 
 Nếu bạn chỉ ghi lại rằng có $k$ lần ngửa trong $n$ lần tung, likelihood nhân thêm một hệ số tổ hợp. Hệ số ấy ảnh hưởng tới xác suất của sự kiện "đếm được $k$", nhưng không chứa $\theta$ nên không làm đỉnh dịch đi đâu cả.
 
-Tìm đỉnh bằng cách nào? [F2](lesson:g1-info) đã làm việc này với log-likelihood
+Để tìm đỉnh, ta lấy log cho tích thành tổng, như [F2](lesson:g1-info) đã làm:
 
 $$\log L(\theta)=k\log\theta+(n-k)\log(1-\theta)+\text{hằng số}$$
 
-Cho đạo hàm bằng 0, ta được $\theta=k/n$ khi $0<k<n$. Đó là **MLE**, ước lượng hợp lý cực đại. Với ba lần ngửa thì $k=n$, và đỉnh nằm ngay ở biên $\theta=1$.
+Đạo hàm là $\frac k\theta-\frac{n-k}{1-\theta}$. Cho nó bằng 0 rồi nhân chéo, $k(1-\theta)=(n-k)\theta$, tức $\theta=k/n$ khi $0<k<n$. Đó là **MLE**, ước lượng hợp lý cực đại. Với ba lần ngửa thì $k=n$, và đỉnh nằm ngay ở biên $\theta=1$.
 
 Trường hợp ở biên này gây một chuyện bất ngờ khi huấn luyện. Nếu mô hình lưu $\theta$ qua một logit, muốn $\theta=1$ thì logit phải lớn vô hạn. Loss cứ giảm mãi mà optimizer không bao giờ tới nơi, vì chẳng có nghiệm hữu hạn nào để tới. Logistic regression trên dữ liệu tách được hoàn toàn cũng có thể gặp đúng cảnh này.
 
@@ -52,7 +54,9 @@ Trường hợp ở biên này gây một chuyện bất ngờ khi huấn luyệ
 
 ## ST1.2 | Từ niềm tin ban đầu tới dự đoán lần sau
 
-Ba lần tung là quá ít để kết luận chắc chắn, và ta muốn phép tính nói được điều đó. Cách của Bayes là giữ cả một phân phối trên $\theta$. Bắt đầu với prior $\mathrm{Beta}(\alpha,\beta)$, có mật độ tỉ lệ với $\theta^{\alpha-1}(1-\theta)^{\beta-1}$. Nhân với likelihood $\theta^k(1-\theta)^{n-k}$, gom số mũ rồi chuẩn hóa, ta được posterior $\mathrm{Beta}(\alpha+k,\ \beta+n-k)$. Tức là chỉ việc cộng số lần ngửa vào tham số đầu, số lần sấp vào tham số sau.
+Ba lần tung là quá ít để kết luận chắc chắn, và ta muốn phép tính nói được điều đó. Cách của Bayes là giữ cả một phân phối trên $\theta$: *prior* là niềm tin trước khi thấy dữ liệu, *posterior* là niềm tin sau khi thấy.
+
+Prior tiện nhất ở đây là $\mathrm{Beta}(\alpha,\beta)$, một họ mật độ trên đoạn từ $0$ tới $1$, tỉ lệ với $\theta^{\alpha-1}(1-\theta)^{\beta-1}$. Likelihood $\theta^k(1-\theta)^{n-k}$ có cùng hình dạng, nên nhân vào chỉ là cộng số mũ: $\theta^{\alpha+k-1}(1-\theta)^{\beta+n-k-1}$. Chuẩn hóa lại, ta được posterior $\mathrm{Beta}(\alpha+k,\ \beta+n-k)$. Tức là chỉ việc cộng số lần ngửa vào tham số đầu, số lần sấp vào tham số sau, đúng quy tắc bạn đã dùng ở F1.
 
 Với prior đều $\mathrm{Beta}(1,1)$ và ba lần ngửa, posterior là $\mathrm{Beta}(4,1)$, mật độ $4\theta^3$. Đỉnh của mật độ, gọi là **MAP**, vẫn nằm ở $\theta=1$, giống MLE. Nhưng toàn bộ khối lượng nằm trong $0<\theta<1$, với trung bình $4/5$.
 
@@ -63,13 +67,23 @@ Giờ mới tới câu hỏi ban đầu: lần sau ra gì? Nếu chép $\theta=1
 .cap Mỗi giá trị $\theta$ đưa ra một dự đoán, và posterior cho biết nên nghe nó bao nhiêu.
 [[/]]
 
-Kết quả là $4/5$ cho lần tới. Còn xác suất hai lần tới đều ngửa là $\mathbb{E}[\theta^2]=4/6=2/3$, lớn hơn $(4/5)^2=16/25$. Nhiều người sẽ bình phương $4/5$, vì các lần tung vốn độc lập mà. Chúng chỉ độc lập khi đã biết $\theta$. Ở đây ta chưa biết, và nếu lần tới ngửa thì ta càng tin đồng xu lệch, nên lần sau nữa cũng dễ ngửa hơn. Con số $16/25$ chỉ đúng nếu mỗi lần tung người ta đổi sang một đồng xu khác, rút độc lập từ posterior.
+Với lần tới ra ngửa, tích phân là $\int_0^1\theta\cdot4\theta^3\,d\theta=4/5$. Mặt sấp được chừa lại $1/5$, đúng con số F2 báo trước.
+
+Còn xác suất hai lần tới đều ngửa là $\mathbb{E}[\theta^2]=\int_0^1\theta^2\cdot4\theta^3\,d\theta=4/6=2/3$, lớn hơn $(4/5)^2=16/25$. Nhiều người sẽ bình phương $4/5$, vì các lần tung vốn độc lập mà. Chúng chỉ độc lập khi đã biết $\theta$. Con số $16/25$ chỉ đúng nếu mỗi lần tung người ta đổi sang một đồng xu khác, rút độc lập từ posterior.
+
+:::slow Vì sao không được bình phương $4/5$?
+Đi từng lần một. Lần thứ tư ngửa với xác suất $4/5$. Giả sử nó ngửa thật. Bạn vừa thấy thêm một mặt ngửa, nên niềm tin phải cập nhật: $\mathrm{Beta}(4,1)$ thành $\mathrm{Beta}(5,1)$, có trung bình $5/6$. Vậy lần thứ năm ngửa với xác suất $5/6$, cao hơn $4/5$. Nhân lại, $\frac45\cdot\frac56=\frac23$. Bình phương $4/5$ nghĩa là quên mất lần thứ tư cũng dạy ta một điều về đồng xu.
+:::
 
 Thử một prior dè dặt hơn, $\mathrm{Beta}(2,2)$. Posterior thành $\mathrm{Beta}(5,2)$, có MAP $=(5-1)/(5+2-2)=4/5$ và trung bình $5/7$. Hai con số khác nhau vì chúng trả lời hai câu hỏi: MAP tìm chỗ mật độ cao nhất, trung bình là lựa chọn có sai số bình phương kỳ vọng nhỏ nhất. Và chỉ với ba quan sát, đổi prior là kết quả đổi theo thấy rõ.
 
+:::far Bạn đã chạy một dự đoán Bayes rồi
+Với prior đều, xác suất ngửa lần tới sau $k$ lần ngửa trong $n$ lần tung là $\frac{k+1}{n+2}$: cộng sẵn 1 cho mỗi mặt rồi mới chia. Mô hình đếm trong máy nén của [IT10](lesson:it-compression) làm đúng thế với 6 ký hiệu, nhờ vậy ký tự chưa gặp không bao giờ tốn vô hạn bit. Smoothing ở [IT9](lesson:it-measurement) cũng là nó. Số đếm giả chính là prior, được viết ra dưới dạng những quan sát tưởng tượng.
+:::
+
 ## ST1.3 | Đổi cách đo $\theta$, đỉnh chạy sang chỗ khác
 
-MAP còn có một nhược điểm khó thấy: nó phụ thuộc vào việc bạn ghi tham số bằng thước nào. Lấy lại posterior $\mathrm{Beta}(4,1)$, mật độ theo $\theta$ tỉ lệ với $\theta^3$ nên tăng mãi tới biên $\theta=1$. Bây giờ ghi bằng logit $z=\operatorname{logit}(\theta)$. Khi đổi biến, mật độ phải nhân thêm $d\theta/dz=\theta(1-\theta)$, thành $\theta^4(1-\theta)$. Hàm này có đỉnh ở $\theta=4/5$, tức $z=\ln4$. Niềm tin vẫn là một, vậy mà "giá trị đáng tin nhất" đã nhảy từ $1$ về $4/5$.
+MAP còn có một nhược điểm khó thấy: nó phụ thuộc vào việc bạn ghi tham số bằng thước nào. Lấy lại posterior $\mathrm{Beta}(4,1)$, mật độ theo $\theta$ tỉ lệ với $\theta^3$ nên tăng mãi tới biên $\theta=1$. Bây giờ ghi bằng logit $z=\operatorname{logit}(\theta)$. Theo quy tắc đổi biến ở PB3, mật độ phải nhân thêm $d\theta/dz=\theta(1-\theta)$, thành $\theta^4(1-\theta)$. Đạo hàm của log hàm này bằng 0 khi $\frac4\theta=\frac1{1-\theta}$, tức $\theta=4/5$ và $z=\ln4$. Niềm tin vẫn là một, vậy mà "giá trị đáng tin nhất" đã nhảy từ $1$ về $4/5$.
 
 Thứ không nhảy là xác suất của một khoảng. Chẳng hạn $P(\theta\le\tfrac12\mid D)$ bằng tích phân của $4\theta^3$ từ $0$ tới $\tfrac12$, ra $1/16$. Theo logit, cùng sự kiện ấy viết là $z\le0$, và tính cẩn thận cũng phải ra $1/16$. Xác suất dự đoán cho lần tung tới cũng giữ nguyên như vậy.
 
@@ -77,7 +91,7 @@ Từ đây có một lời khuyên khi so hai phương pháp. Prior Gauss đặt
 
 ## ST1.4 | L2 là một prior, nếu bạn chia đúng mẫu số
 
-Bạn có thể đã nghe câu "thêm L2 cũng như đặt prior Gauss lên trọng số". Ta xem nó đúng tới đâu. Với mô hình Gauss có phương sai cố định $\sigma^2$, log-likelihood âm chứa tổng bình phương sai số nhân $1/(2\sigma^2)$. Prior Gauss phương sai $\tau^2$ cộng thêm $\lVert\theta\rVert^2/(2\tau^2)$. Vậy phạt L2 đúng là một MAP.
+Bạn có thể đã nghe câu "thêm L2 cũng như đặt prior Gauss lên trọng số". Ta xem nó đúng tới đâu. Posterior tỉ lệ với likelihood nhân prior, nên lấy log rồi đổi dấu, tìm MAP là cực tiểu một tổng hai phần: loss của dữ liệu và một khoản do prior góp vào. Với mô hình Gauss có phương sai cố định $\sigma^2$, log-likelihood âm chứa tổng bình phương sai số nhân $1/(2\sigma^2)$. Prior Gauss phương sai $\tau^2$ cộng thêm $\lVert\theta\rVert^2/(2\tau^2)$. Vậy phạt L2 đúng là một MAP, và ridge ở LA2 là trường hợp hồi quy tuyến tính của nó.
 
 Chỗ hay sai là khi viết mã. Công thức trên dùng **tổng** loss, còn mã thường lấy **trung bình** qua $n$ mẫu. Nếu chỉ chia phần dữ liệu cho $n$ mà quên chia phần phạt, prior của bạn vừa mạnh lên $n$ lần. Muốn giữ cùng một MAP thì phải chia cả hai. Khi optimizer dùng decoupled weight decay, hoặc khi phương sai cũng được học, sự tương đương này không tự động còn nữa.
 
@@ -85,7 +99,7 @@ Với văn bản cũng có một chỗ cần để ý. Ta viết likelihood củ
 
 ## ST1.5 | Một khoảng thật hẹp vẫn có thể sai
 
-Khoảng 95% có hai loại, nghe giống nhau nhưng hứa hai điều khác nhau. Khoảng tin cậy Bayes (credible interval) chứa 95% khối lượng posterior, theo mô hình và prior bạn đã chọn. Khoảng tin cậy tần suất (confidence interval) hứa về thủ tục: nếu lặp lại việc lấy mẫu nhiều lần, 95% số khoảng dựng ra sẽ chứa giá trị thật.
+Khoảng 95% có hai loại, nghe giống nhau nhưng hứa hai điều khác nhau. Khoảng tin cậy Bayes (credible interval) chứa 95% khối lượng posterior, theo mô hình và prior bạn đã chọn. Khoảng tin cậy tần suất (confidence interval) hứa về thủ tục: nếu lặp lại việc lấy mẫu nhiều lần, 95% số khoảng dựng ra sẽ chứa giá trị thật. PB2 đã nói về loại thứ hai này.
 
 Cả hai đều dựa vào mô hình. Nếu mô hình bỏ sót một nhóm người dùng, hoặc dữ liệu tưởng là ngẫu nhiên thật ra đã bị chọn lọc, posterior có thể rất hẹp quanh một giá trị sai. Trước khi tin một khoảng, hãy thử đổi prior, xem dự đoán trên từng nhóm, và hỏi dữ liệu này được thu thập thế nào.
 
@@ -101,7 +115,7 @@ Cuối cùng, biết xác suất rồi vẫn chưa biết phải làm gì. Giả
 
 Giờ thay đồng xu bằng một mô hình vừa vượt 20/20 bài kiểm tra. MLE nói tỉ lệ đạt là 100%. Bạn có dám hứa nó sẽ không bao giờ trượt?
 
-Với prior đều $\mathrm{Beta}(1,1)$, posterior là $\mathrm{Beta}(21,1)$. Từ đó ta đọc được ba con số. Trung bình là $21/22\approx0{,}955$. Cận dưới 95% một phía là $0{,}05^{1/21}\approx0{,}867$. Còn xác suất mười bài **kế tiếp** đều đạt là $21/31\approx0{,}677$. Nghĩa là sau 20 lần hoàn hảo, vẫn có khoảng một phần ba khả năng bạn thấy ít nhất một lần trượt trong mười bài tới.
+Với prior đều $\mathrm{Beta}(1,1)$, posterior là $\mathrm{Beta}(21,1)$. Từ đó ta đọc được ba con số. Trung bình là $21/22\approx0{,}955$. Cận dưới 95% một phía là chỗ mà phần posterior nằm bên trái chỉ còn 5%; phần ấy bằng $c^{21}$, nên $c=0{,}05^{1/21}\approx0{,}867$. Còn xác suất mười bài **kế tiếp** đều đạt là $\mathbb{E}[\theta^{10}]=21/31\approx0{,}677$. Nghĩa là sau 20 lần hoàn hảo, vẫn có khoảng một phần ba khả năng bạn thấy ít nhất một lần trượt trong mười bài tới.
 
 Khi phải quyết định, con số thứ ba thường có ích nhất, vì nó nói về chuyện sắp xảy ra chứ không nói về một tham số. Dĩ nhiên prior đều cũng là một giả định. Nếu các mô hình tương tự thường đạt khoảng 80%, một prior quanh $0{,}8$ sẽ kéo cả ba con số xuống. Khi dữ liệu ít, hãy báo kết quả với hai prior hợp lý, để người đọc thấy phần nào đến từ dữ liệu và phần nào đến từ bạn.
 

@@ -19,8 +19,8 @@ Một agent làm việc suốt mười tiếng rồi mới biết mình đúng h
 - Giải thích vì sao critic của TEMPO phải suy luận, và vì sao chỉ gọi nó ở cuối mỗi macro-step.
 - Mô tả cách dạy critic: mục tiêu TD, thưởng theo sai số, chia cho $\rho$, và giai đoạn khởi động bằng Monte Carlo.
 - Tự kiểm tra đẳng thức gradient của macro-step và trọng số sửa lệch cho phần tiền tố cũ.
-.pre U8 (bootstrapping), U12 (critic sinh), U16 (AC2), U13 (policy cũ và importance sampling), N6 (tính toán lúc suy luận).
-.next U19 đặt tất cả các critic đã học lên cùng một bản đồ.
+.pre U8 (lấy lời đoán thay cho phần chưa biết), U12 (critic trả lời bằng token), U16 (chấm ở cuối một đoạn, không chờ kết cục), U13 (dữ liệu do policy cũ sinh ra), N6 (tính toán nhiều hơn lúc suy luận).
+.next U18 huấn luyện một agent thật mà không cần critic, và U19 đặt tất cả các critic đã học lên cùng một bản đồ.
 [[/]]
 
 ## U17.1 | Chờ kết quả thì lâu, có kết quả rồi lại không biết thưởng ai
@@ -52,6 +52,8 @@ TEMPO viết tắt của Test-Time-Scaled Value Estimation with Macro-Step Polic
 
 Mỗi lần cập nhật diễn ra thế này. Actor tiếp tục từ một trạng thái giữa chừng đã lưu, môi trường được khôi phục về đúng trạng thái đó, giống như nạp lại một ván game. Actor đi tiếp $H$ vòng rồi dừng. Tại điểm dừng, critic đọc tình thế và ước lượng phần reward còn kiếm được về sau. Lấy con số này cộng với reward môi trường đã trả trong chặng, ta được return của chặng và dùng nó để cập nhật actor.
 
+Ai đã đọc [R23](lesson:rl-options) sẽ thấy quen: một chặng giống một option, tức một chuỗi hành động được coi như một bước lớn, chỉ khác là ở đây chặng dừng theo số vòng định trước.
+
 Một số trạng thái cuối chặng lại được lưu làm điểm xuất phát cho lần sau. Nhờ vậy, qua nhiều lần cập nhật, việc huấn luyện phủ dần toàn bộ độ dài $T$ của nhiệm vụ mà không lần nào phải chạy từ đầu tới cuối.
 
 [[9 cards2]]
@@ -68,8 +70,8 @@ Một số trạng thái cuối chặng lại được lưu làm điểm xuất 
 - \sum_{h=0}^{H-1}r_{t+h} :: Reward môi trường đã trả **trong** chặng. Nếu nhiệm vụ chỉ thưởng ở cuối thì phần này có thể bằng 0.
 - \hat V_{\text{critic}}(s_{t+H}) :: Critic đoán từ trạng thái cuối chặng còn kiếm được bao nhiêu nữa.
 - G_{\text{seg}} :: Return dùng để cập nhật actor cho chặng này, không cần đợi kết cục.
-.whole Phần đã đi qua thì dùng reward thật, phần chưa đi thì nhờ critic đoán. Ví dụ chặng này qua được 1 màn và critic đoán còn qua thêm 2,5 màn nữa, return của chặng là 3,5. Đây là ước lượng $n$ bước quen thuộc với $n=H$. Blog mô tả bằng lời và không nói tới hệ số chiết khấu; công thức ở đây là cách viết lại của bài học.
-.intuition Vẫn là bootstrapping ở Bài U8.4, chỉ khác hai điểm. Đơn vị là cả một chặng nhiều vòng, không phải một token. Và người đoán là một mô hình biết suy luận, không phải một đầu hồi quy.
+.whole Phần đã đi qua thì dùng reward thật, phần chưa đi thì nhờ critic đoán. Ví dụ chặng này qua được 1 màn và critic đoán còn qua thêm 2,5 màn nữa, return của chặng là 3,5. Đây là mục tiêu $n$ bước ở R7, đi $n$ bước thật rồi mới tin lời đoán, với $n=H$. Blog mô tả bằng lời và không nói tới hệ số chiết khấu; công thức ở đây là cách viết lại của bài học.
+.intuition Vẫn là chuyện dựa vào critic như ở Bài U8.4, chỉ khác hai điểm. Ở U8 mỗi bước là một token, còn đây là cả một chặng nhiều vòng. Và người đoán giờ là một mô hình biết suy luận.
 .origin Mục "TEMPO" trong blog kỹ thuật của dots lab (8/2026).
 [[/]]
 
@@ -86,7 +88,7 @@ Critic cho nhánh A **2,29** và nhánh B **3,80**, tính bằng số màn mà n
 
 ## U17.4 | Vì sao không gọi critic sau mỗi hành động?
 
-Critic giỏi như vậy, sao không hỏi nó liên tục? Vì mỗi lần hỏi rất đắt. Nó phải viết ra cả một chuỗi suy luận dài, có khi nghĩ lại, có khi gọi công cụ, tốn hơn rất nhiều so với một lượt truyền thẳng. Gọi sau mỗi token hay mỗi hành động là không kham nổi. TEMPO chỉ gọi **một** lần, ở cuối $H$ vòng.
+Critic giỏi như vậy, ta dễ muốn hỏi nó liên tục. Nhưng mỗi lần hỏi rất đắt. Nó phải viết ra cả một chuỗi suy luận dài, có khi nghĩ lại, có khi gọi công cụ, tốn hơn rất nhiều so với một lượt truyền thẳng. Gọi sau mỗi token hay mỗi hành động là không kham nổi. TEMPO chỉ gọi **một** lần, ở cuối $H$ vòng.
 
 Cách này hợp lý cả về nội dung chứ không riêng về tiền. Trong việc của agent, tình thế thường chỉ thật sự thay đổi sau khi một chuỗi suy nghĩ và gọi công cụ đã xong và môi trường trả lời. Dừng giữa chuỗi đó thì chưa có gì để chấm. Gom nhiều vòng lại, actor đủ chỗ để làm trọn một đợt khám phá, còn critic có đủ bối cảnh để đánh giá.
 
@@ -94,7 +96,7 @@ Vậy $H$ là một núm vặn: ngắn thì có tín hiệu sớm hơn nhưng t�
 
 ## U17.5 | Dạy một critic biết suy luận bằng cách nào?
 
-Ta cần một đáp án để dạy critic trước đã. Từ cùng một trạng thái, TEMPO chạy $n$ quỹ đạo, mỗi quỹ đạo $H$ vòng. Mỗi quỹ đạo cho một return gồm reward thật trong chặng cộng giá trị ước lượng ở cuối chặng. Trung bình của $n$ return này là **mục tiêu $y$** cho trạng thái đầu, tức một mục tiêu TD.
+Mọi thứ ở trên đều trông vào việc critic đoán khá đúng, mà ban đầu nó chưa biết đoán. Muốn dạy thì cần một đáp án. Từ cùng một trạng thái, TEMPO chạy $n$ quỹ đạo, mỗi quỹ đạo $H$ vòng. Mỗi quỹ đạo cho một return gồm reward thật trong chặng cộng giá trị ước lượng ở cuối chặng. Trung bình của $n$ return này là **mục tiêu $y$** cho trạng thái đầu. Nó là một mục tiêu TD, vì một phần của nó là lời đoán chứ chưa phải kết cục thật.
 
 Giờ tới chỗ khó. Critic viết ra cả một chuỗi suy luận rồi mới chốt một con số, còn ta chỉ có đáp án cho con số cuối. Chẳng ai biết chuỗi suy luận "đúng" trông ra sao. Loss hồi quy chỉ chấm được con số, không dạy được phần suy nghĩ phía trước.
 
@@ -113,11 +115,21 @@ Tình huống này bạn đã gặp: chỉ biết đáp án cuối, không có l
 .origin Phần huấn luyện critic (Value Training) trong blog của dots lab. Văn bản blog không nêu dạng hàm sai số và các hệ số.
 [[/]]
 
+:::slow Thử chấm ba lời đoán
+Mục tiêu là $y=3$ màn, còn có thể qua tối đa $\rho=5$ màn. Critic đoán ba lần: $2$, $3{,}5$ và $4{,}5$. Sai số là $1$, $0{,}5$ và $1{,}5$. Chia cho 5 rồi đổi dấu, reward là $-0{,}2$, $-0{,}1$ và $-0{,}3$, trung bình $-0{,}2$.
+
+Trừ trung bình, advantage lần lượt là $0$, $+0{,}1$ và $-0{,}1$. Lần đoán $3{,}5$ được khuyến khích dù nó vẫn sai, vì nó sai ít hơn hai lần kia. Không ai phải viết sẵn cho critic một chuỗi suy luận mẫu.
+:::
+
 Còn một cái bẫy ở vạch xuất phát. Mục tiêu $y$ được dựng một phần từ lời đoán của chính critic. Lúc đầu critic đoán bừa, nên $y$ cũng bừa, và cái sai ở chặng cuối lan ngược về các chặng trước. TEMPO tránh bẫy này bằng một giai đoạn **khởi động** (value warm-up): lấy sẵn các quỹ đạo đã chạy trọn vẹn, tính return **Monte Carlo** từ reward thật, và dạy critic đoán con số đó. Không có lời đoán nào của critic nằm trong mục tiêu cả. Khi critic đã đoán tàm tạm, TEMPO mới chuyển sang mục tiêu TD. Ở cả hai giai đoạn, sai số đều được đổi thành reward và cập nhật bằng GRPO như nhau.
+
+:::far Đo sai số kiểu nào thì critic học đoán cái ấy
+Giả sử $y$ là $0$ với xác suất $0{,}7$ và $1$ với xác suất $0{,}3$. Chấm bằng trị tuyệt đối, đoán đúng trung bình $0{,}3$ bị phạt $0{,}42$, còn đoán $0$ chỉ bị phạt $0{,}3$, nên critic học đoán trung vị. Chấm bằng bình phương thì $0{,}3$ mới thắng. Bạn đã gặp chuyện này ở [IT3](lesson:it-logloss) (cách chấm nào khiến người ta nói thật) và [R21](lesson:rl-distributional) (loss nào học được phân vị). TEMPO lấy trung bình $n$ nhánh nên $y$ bớt cực đoan, nhưng tự cài thì nên hỏi.
+:::
 
 ## U17.6 | Người làm cũng là người chấm
 
-Tới đây ước lượng giá trị đã trở thành một bài suy luận như mọi bài khác, nên TEMPO không nuôi riêng một critic nữa. Trong chặng, mô hình là actor. Tới điểm dừng, **cùng mô hình ấy** nhận một prompt khác và trở thành critic. Hai vai dùng chung tham số, chỉ khác prompt, ngữ cảnh và cách tính thưởng.
+Critic giờ cũng suy luận, cũng học bằng GRPO, y như actor. Ước lượng giá trị đã thành một bài suy luận như mọi bài khác, nên TEMPO không nuôi riêng một critic nữa. Trong chặng, mô hình là actor. Tới điểm dừng, **cùng mô hình ấy** nhận một prompt khác và trở thành critic. Hai vai dùng chung tham số, chỉ khác prompt, ngữ cảnh và cách tính thưởng.
 
 Lý do của blog là hai vai cần những năng lực rất giống nhau. Actor phải hiểu mục tiêu, theo dõi môi trường và lịch sử, giữ và sửa giả thuyết, lập kế hoạch. Critic phải biết mình đã đi được tới đâu, giả thuyết nào có vẻ sai, còn đường nào khả thi. Thử nghĩ tới nhánh A ở trên: kỹ năng giúp critic nhận ra nhánh ấy đang sai cũng chính là kỹ năng mà actor ở nhánh ấy đang thiếu.
 
@@ -128,6 +140,8 @@ Vì vậy tác giả kỳ vọng hai vai dạy lẫn nhau. Hiểu môi trường
 Có một câu hỏi đáng ngờ mà ta chưa trả lời. Mỗi lần chỉ nhìn một chặng, nhưng cái ta muốn tăng là return của cả hành trình. Gradient của từng chặng ghép lại có ra gradient của cả hành trình không?
 
 Còn một chuyện nữa. Mỗi vòng huấn luyện bắt đầu từ một batch trạng thái đã lưu, chạy tiếp $H$ vòng, học trên chặng mới, rồi lưu trạng thái cuối cho lần sau. Nhờ thế ta không phải chạy lại phần đầu. Đổi lại, phần đầu ấy có thể do một phiên bản actor cũ viết ra. Actor hôm nay có khi chẳng bao giờ đi tới trạng thái đó, hoặc đi tới thường xuyên hơn nhiều. Phân phối của tiền tố đã lệch, và cần một trọng số để sửa.
+
+Trọng số ấy là tỉ số bạn đã dùng ở [R22](lesson:rl-offpolicy): xác suất theo policy mới chia cho xác suất theo policy cũ. Khác một chỗ quan trọng. Ở đây ta lấy tỉ số của **cả tiền tố**, tức tích tỉ số của mọi bước từ đầu như ở [TM1](lesson:tm-policy-laws), để trả lời câu "actor hôm nay có hay đi tới đây không". Chỉ sửa xác suất của hành động ngay tại chặng thì chưa trả lời được câu đó, và FN3 sẽ cho thấy hậu quả.
 
 Phụ lục của blog gộp cả hai chuyện vào một đẳng thức:
 
@@ -146,9 +160,11 @@ Phụ lục của blog gộp cả hai chuyện vào một đẳng thức:
 
 ## U17.8 | Kết quả trên ARC-AGI-3
 
+Toán nói cách chia chặng có thể đúng. Còn nó có đáng công hay không thì phải xem agent chơi.
+
 - **Cách thử.** Bộ công khai của ARC-AGI-3 gồm 25 trò chơi, mỗi mô hình chơi mỗi trò 2 lần. Có ba mô hình: TEMPO, GRPO huấn luyện từ cùng điểm xuất phát, và Base là checkpoint chưa qua RL. Score tính cả hai mặt: qua được nhiều màn hơn thì điểm cao hơn, và với cùng số màn, ai dùng ít tương tác hơn thì điểm cao hơn.
 - **Con số tác giả báo cáo.** Với tối đa 2048 tương tác, Score trung bình của GRPO hơn Base 9,0%, TEMPO hơn Base 31,6% và hơn GRPO 20,7%. Ta kiểm tra được sự nhất quán: $1{,}316/1{,}09-1\approx20{,}7\%$. Đây là mức tăng **tương đối** của Score. Đọc nó thành "giải được thêm 31,6% số trò chơi" là sai.
-- **Ít tương tác hơn.** Khi so ở cùng tỉ lệ qua màn, TEMPO vẫn có Score cao hơn. Vậy nó không chỉ đi sâu hơn mà còn đi gọn hơn.
+- **Ít tương tác hơn.** Khi so ở cùng tỉ lệ qua màn, TEMPO vẫn có Score cao hơn, tức là nó đi gọn hơn.
 - **Lợi thế nằm ở đoạn sâu.** Theo mô tả của các bản tin, khi số vòng tăng lên, điểm của GRPO và Base có xu hướng đi ngang, còn TEMPO vẫn tiếp tục cải thiện.
 - **Tin tới đâu.** Kết quả do chính nhóm tác giả báo cáo, trên một bộ đánh giá, hai lần chạy mỗi trò. Văn bản blog không nêu khoảng tin cậy hay số seed huấn luyện. Vào tháng 8/2026, nhóm nói phương pháp còn đang hoàn thiện và một bài báo đầy đủ sẽ ra sau.
 

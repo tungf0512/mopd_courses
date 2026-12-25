@@ -1,0 +1,96 @@
+{
+  "vl-vit-clip": {
+    "num": "VL1",
+    "group": "Đa phương thức · Ảnh vào Transformer",
+    "after": "tf-block-geometry",
+    "short": "Ảnh thành token: ViT và CLIP",
+    "title": "Ảnh Thành Token: ViT Cắt Ô, CLIP Dạy Nghĩa Bằng Câu Chữ",
+    "lede": "Một tấm ảnh nhỏ có 50.176 pixel, vậy mà Transformer chỉ cần đọc 196 token. Và nó phân biệt được mèo với ghế mà không ai gán nhãn cho bức ảnh nào.",
+    "learn": [
+      "Tính số token và cỡ bảng attention của một ảnh khi biết cạnh ảnh và cạnh ô.",
+      "Tính tay loss CLIP hai chiều trên batch ba cặp, và giải thích vì sao cần cả hai chiều.",
+      "Dùng CLIP để phân loại bằng câu chữ, và nói được con số xác suất ấy so với cái gì."
+    ],
+    "pre": "EM1 về bảng embedding, EM3 về loss đối sánh, F6 và PE1 về attention và vị trí, N2 về CNN.",
+    "next": "VL2 lấy cả dãy token ảnh đưa vào LLM. W5 dùng đặc trưng của SigLIP cho robot.",
+    "lab": "vl_vit_clip.py",
+    "summary": [
+      "ViT cắt ảnh thành ô, duỗi mỗi ô thành một dãy số rồi nhân với một ma trận. Ảnh cạnh 224 với ô 16 cho 196 token.",
+      "Cạnh ảnh gấp đôi thì số token gấp bốn và bảng điểm attention gấp mười sáu.",
+      "ViT không được cài sẵn tính cục bộ như CNN, nên nó cần nhiều dữ liệu hơn mới vượt lên.",
+      "CLIP bắt ảnh chọn đúng chữ và chữ chọn đúng ảnh trong cùng một batch. SigLIP thay việc chọn bằng câu hỏi có hay không cho từng cặp.",
+      "CLIP nén cả ảnh vào một vector và ít bị ép học quan hệ, nên đếm, vị trí và chữ nhỏ là chỗ yếu."
+    ],
+    "studio": [
+      "Giải thích cho một bạn chỉ biết tokenizer của chữ: vì sao một ô ảnh trở thành token được dù không có trong từ điển nào.",
+      "Che bài lại, tính loss theo cột của câu \"ghế trống\" với nhiệt độ 0,2, rồi tính lại với nhiệt độ 1.",
+      "Bạn muốn dùng CLIP để lọc ảnh sản phẩm bị chụp thiếu phụ kiện. Viết các câu mô tả, đoán chỗ nó sẽ sai và cách bạn kiểm tra."
+    ],
+    "refs": [
+      ["Dosovitskiy et al. · An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale", "https://arxiv.org/abs/2010.11929"],
+      ["Radford et al. · Learning Transferable Visual Models From Natural Language Supervision", "https://arxiv.org/abs/2103.00020"],
+      ["Zhai et al. · Sigmoid Loss for Language Image Pre-Training", "https://arxiv.org/abs/2303.15343"],
+      ["Yuksekgonul et al. · When and why vision-language models behave like bags-of-words, and what to do about it?", "https://arxiv.org/abs/2210.01936"]
+    ],
+    "quiz": [
+      ["Ảnh 384 × 384, ô 16 × 16. Không kể token [class], ảnh thành bao nhiêu token?", ["384", "576", "2.304", "24"], 1, "Mỗi cạnh có 384/16 = 24 ô, cả ảnh có 24 × 24 = 576. Con số 24 mới là một cạnh."],
+      ["Bạn giữ cạnh ảnh 224 nhưng đổi ô từ 16 xuống 8. Bảng điểm attention có số ô gấp mấy lần?", ["2 lần", "4 lần", "8 lần", "16 lần"], 3, "Cạnh ô giảm một nửa thì số token gấp bốn, từ 196 lên 784. Bảng điểm là bình phương của số token nên gấp mười sáu."],
+      ["Ma trận cosine của hai ảnh (hàng) và hai câu (cột) là [0,9; 0,8] và [0,2; 0,6]. Lượt chọn nào sai?", ["Câu thứ hai chọn ảnh", "Ảnh thứ nhất chọn câu", "Ảnh thứ hai chọn câu", "Câu thứ nhất chọn ảnh"], 0, "Cột hai có 0,8 ở ảnh thứ nhất và 0,6 ở ảnh thứ hai, nên câu thứ hai chọn nhầm ảnh thứ nhất. Hai hàng đều có số lớn nhất ở đường chéo."],
+      ["CLIP cho ảnh của bạn 70% ở câu “mèo”. Bạn thêm vào danh sách câu “mèo con” rồi chạy lại. Điều gì chắc chắn xảy ra?", ["Vẫn là 70%, vì bức ảnh không đổi", "Con số của câu “mèo” giảm xuống", "Mọi con số của các câu cũ tăng lên", "Cosine giữa ảnh và câu “mèo” giảm"], 1, "Softmax có thêm một số hạng dương ở mẫu số nên phần của mọi câu cũ giảm. Cosine thì không đổi, vì ảnh và câu “mèo” vẫn như trước."],
+      ["Bạn chỉ có 50 nghìn ảnh có nhãn, học từ đầu, không có mô hình học trước. Vì sao CNN thường là điểm xuất phát an toàn hơn ViT?", ["CNN không cần gradient để học bộ lọc", "ViT không xử lý được ảnh có màu", "CNN có sẵn giả định cục bộ và dùng chung bộ lọc", "ViT bắt buộc phải có câu chữ đi kèm ảnh"], 2, "Giả định đúng về ảnh thay cho một phần dữ liệu. ViT phải tự học các quy luật ấy, và trong bài báo ViT, lợi thế của nó hiện ra khi dữ liệu học trước rất lớn."],
+      ["Với SigLIP, t = 5 và b = −3. Một cặp sai có cosine 0,2. Mô hình cho xác suất “là một cặp” gần bằng bao nhiêu?", ["0,88", "0,50", "0,20", "0,12"], 3, "5 × 0,2 − 3 = −2, và sigmoid của −2 là khoảng 0,12. Cặp này sai, nên con số nhỏ là điều ta muốn. Chọn 0,88 là quên dấu trừ."]
+    ],
+    "conceptlab": {
+      "model": "softmax",
+      "lens": "Coi ba logit là điểm của một ảnh với ba câu chữ. Giữ nguyên khoảng cách giữa chúng rồi hạ temperature: câu đứng đầu được thêm bao nhiêu phần trăm dù thứ tự không đổi?"
+    }
+  },
+  "vl-connector": {
+    "num": "VL2",
+    "group": "Đa phương thức · Ảnh vào Transformer",
+    "after": "vl-vit-clip",
+    "short": "Nối mắt vào LLM",
+    "title": "Nối Mắt Vào LLM: Lớp Nối, Token Ảnh Và Hai Giai Đoạn Huấn Luyện",
+    "lede": "Một lớp nối bé bằng 0,3% mô hình có thể làm hỏng cả LLM ngay ở bước học đầu tiên. Bài này nối bộ mã hóa ảnh vào LLM sao cho nó thấy được ảnh mà không quên chữ.",
+    "learn": [
+      "Tính số token và số tham số khi nối ảnh vào LLM bằng phép chiếu hoặc bằng bộ rút gọn.",
+      "Chỉ ra bằng một phép tính tay vì sao phải dạy lớp nối trước khi mở khóa LLM.",
+      "Đo ảo giác vật thể bằng câu hỏi có hay không, và nhận ra một mô hình chỉ biết nói có."
+    ],
+    "pre": "VL1 về token ảnh, EM1 về bảng embedding, TF1 về cross-attention, F5 về khởi tạo và đóng băng.",
+    "next": "SF2 dùng lại mặt nạ loss, KV2 tính bộ nhớ của token, W5 thay câu trả lời bằng hành động của robot.",
+    "lab": "vl_connector.py",
+    "summary": [
+      "LLM chỉ cần vector đúng số chiều và đọc hiểu được. Lớp nối tạo ra chúng từ đầu ra của bộ mã hóa ảnh.",
+      "Chiếu từng token giữ nguyên 576 token. Bộ rút gọn dùng cross-attention còn 32 hoặc 64, nhưng phải chọn giữ gì trước khi biết câu hỏi.",
+      "Lớp nối mới khởi tạo gây sai số lớn, nên giai đoạn đầu để LLM đứng yên và chỉ dạy lớp nối.",
+      "Năm mảnh ảnh là 2.880 token. Cắt mảnh giúp đọc chữ nhỏ và làm ngữ cảnh đầy nhanh.",
+      "Khi bằng chứng từ ảnh yếu, thói quen ngôn ngữ thắng và mô hình kể ra vật không có. Hãy đọc F1 của POPE cùng tỉ lệ nói có."
+    ],
+    "studio": [
+      "Giải thích cho người mới: loss không tính trên token ảnh, vậy lớp nối học từ đâu?",
+      "Làm lại ví dụ hai con số với p = 0,5 lúc đầu, giữ φ = 2 và đích 4. Tính hai gradient và một bước cập nhật.",
+      "Bạn làm trợ lý đọc hóa đơn với ngữ cảnh 8.192 token. Chọn cách cắt ảnh, số ảnh cho mỗi lượt, và cách kiểm tra mô hình có bịa ra khoản tiền nào không."
+    ],
+    "refs": [
+      ["Liu et al. · Visual Instruction Tuning", "https://arxiv.org/abs/2304.08485"],
+      ["Liu et al. · Improved Baselines with Visual Instruction Tuning", "https://arxiv.org/abs/2310.03744"],
+      ["Li et al. · BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models", "https://arxiv.org/abs/2301.12597"],
+      ["Alayrac et al. · Flamingo: a Visual Language Model for Few-Shot Learning", "https://arxiv.org/abs/2204.14198"],
+      ["Li et al. · Evaluating Object Hallucination in Large Vision-Language Models", "https://arxiv.org/abs/2305.10355"],
+      ["Liu et al. · LLaVA-NeXT: Improved reasoning, OCR, and world knowledge", "https://llava-vl.github.io/blog/2024-01-30-llava-next/"]
+    ],
+    "quiz": [
+      ["Bộ mã hóa trả ra 576 vector. Bạn thay phép chiếu bằng một bộ rút gọn có 64 query. LLM nhận bao nhiêu token ảnh?", ["576", "640", "64", "9"], 2, "Số token ra của cross-attention bằng số query. 576 token ảnh chỉ làm key và value. Con số 9 là số lần giảm."],
+      ["φ = 2, p = 1, z = 1, đích là 4. Nếu cho cả hai cùng học, gradient theo φ bằng bao nhiêu?", ["−2", "−4", "+2", "0"], 0, "Đầu ra là 2 nên e = −2, và gradient theo φ là e·p·z = −2. Con số −4 là gradient theo p, vì ở đó ta nhân với φ."],
+      ["Ở giai đoạn một, bạn đóng băng LLM nhưng lỡ bọc cả lượt chạy qua LLM trong no_grad. Chuyện gì xảy ra với lớp nối?", ["Học bình thường, vì LLM vốn đứng yên", "Học nhanh hơn vì bớt phép tính", "Học được nhưng LLM bị kéo lệch theo", "Không nhận được gradient nào"], 3, "Loss nằm sau LLM, nên gradient phải đi qua LLM mới về tới lớp nối. Đóng băng tham số thì đường về vẫn còn, còn no_grad thì cắt mất đường ấy."],
+      ["Ảnh được cắt thành lưới 1 × 3 mảnh cộng một bản thu nhỏ, mỗi mảnh 576 token. Ngữ cảnh 8.192 token. Sau hai ảnh còn bao nhiêu token?", ["4.736", "3.584", "5.888", "2.432"], 1, "Mỗi ảnh có 4 mảnh, tức 2.304 token, hai ảnh 4.608, còn 3.584. Đáp án 4.736 là quên bản thu nhỏ, 5.888 là mới tính một ảnh."],
+      ["Một mô hình đạt F1 67% trên POPE, với tỉ lệ nói có 98%. Bạn nên kết luận gì trước tiên?", ["Nó gần như luôn nói có, bất kể ảnh", "Nó nhận ra đúng khoảng hai phần ba số vật", "Nó hay bỏ sót những vật có thật trong ảnh", "Nó đáng tin hơn máy có tỉ lệ nói có 55%"], 0, "Máy luôn nói có đã được F1 66,7% vì một nửa đáp án là có. Tỉ lệ nói có 98% cho thấy mô hình này gần như chính là chiếc máy ấy."],
+      ["Mô hình hay kể ra nĩa trong ảnh bàn ăn không có nĩa. Bộ câu hỏi nào làm lộ lỗi này rõ nhất?", ["Hỏi về ngựa và máy bay trong ảnh bàn ăn", "Chỉ hỏi về những vật có thật trong ảnh", "Hỏi về dao, cốc, nĩa khi ảnh chỉ có đĩa", "Bảo mô hình mô tả ảnh thật ngắn gọn"], 2, "Lỗi đến từ thói quen đi cùng nhau, nên phải hỏi đúng những vật hay đi cùng mà lại vắng mặt. Hỏi về ngựa thì thói quen cũng nói không."]
+    ],
+    "conceptlab": {
+      "model": "kv",
+      "lens": "Đặt độ dài gần nhất với một ảnh năm mảnh là 4.096 token. Mỗi token ảnh giữ chỗ trong cache y như một token chữ: thử đổi số đầu KV rồi tính phần của 2.880 token."
+    }
+  }
+}

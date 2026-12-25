@@ -13,32 +13,32 @@ Bạn có nhật ký một năm của bác sĩ cũ và muốn biết: nếu bác
 @body
 
 [[0 meaning]]
-.why Huấn luyện xong chưa phải là biết kết quả. Bài này trả lời hai câu hỏi. Nếu được chạy policy mới, chạy bao nhiêu và báo cáo thế nào cho đáng tin? Nếu *không* được chạy, chỉ có dữ liệu của policy cũ, thì ước lượng ra sao, và lúc nào phải nói "không biết"? Bạn cũng sẽ thấy vì sao tỉ lệ xác suất trong PPO ở R4 chưa phải là câu trả lời cho câu hỏi thứ hai.
+.why Huấn luyện xong chưa phải là biết kết quả. Bài này trả lời hai câu hỏi. Nếu được chạy policy mới, chạy bao nhiêu và báo cáo thế nào cho đáng tin? Nếu *không* được chạy, chỉ có dữ liệu của policy cũ, thì ước lượng ra sao, và lúc nào phải nói "không biết"? Bạn cũng sẽ thấy vì sao tỉ số xác suất trong PPO ở R4 chưa phải là câu trả lời cho câu hỏi thứ hai.
 .learn
 - Viết trọng số cho cả quỹ đạo và cho từng reward khi đánh giá bằng dữ liệu của policy khác.
 - Nhận ra trường hợp dữ liệu không thể trả lời, và phân biệt nó với trường hợp trả lời được nhưng rất nhiễu.
 - Tách nhiễu của từng lần chơi, nhiễu của từng lần huấn luyện, và lỗi do chọn checkpoint trên tập test.
 - Tính tay ước lượng doubly robust một bước, biết nó cứu được gì và không cứu được gì.
-.pre R5 và R8; xác suất có điều kiện, Monte Carlo và importance sampling.
-.next O1 và O6 (học từ dữ liệu có sẵn); MR9 (đánh giá khoa học); đọc lại R4 về phạm vi của mục tiêu PPO.
+.pre R8 về policy tạo dữ liệu và policy đang được học; F1 về Monte Carlo và importance sampling; R4 về tỉ số trong PPO.
+.next O1 và O6 học hẳn một policy từ dữ liệu có sẵn; R22 dùng cùng các trọng số này để huấn luyện; MR9 bàn cách đánh giá cho đáng tin.
 [[/]]
 
 ## R14.1 | Được chạy thử thì chạy thế nào cho đúng?
 
 Trường hợp dễ trước: bạn được chạy policy. Giữ nó cố định, cho chơi trên các ván đánh giá riêng, không dính tới dữ liệu huấn luyện, dùng đúng reward và đúng quy ước kết thúc ván của bài toán. Báo cáo trung bình hoặc trung vị, độ phân tán, số ván, số seed huấn luyện và số bước tương tác đã dùng.
 
-Hai cái bẫy đang chờ ở đây. Cái thứ nhất: bạn lưu 20 checkpoint, chấm tất cả trên tập test, rồi báo cáo cái cao nhất. Tập test đã trở thành công cụ chọn mô hình, và con số ấy lạc quan hơn sự thật.
+Hai cái bẫy đang chờ ở đây. Cái thứ nhất: bạn lưu 20 checkpoint, chấm tất cả trên tập test, rồi báo cáo cái cao nhất. Tập test đã trở thành công cụ chọn mô hình, và con số ấy lạc quan hơn sự thật, vì cùng lý do khiến phép $\max$ ở R9 thổi phồng Q.
 
 Cái thứ hai tinh vi hơn. Chơi 1.000 ván với một checkpoint cho bạn biết rất rõ *checkpoint đó* tốt cỡ nào. Nó không cho biết *thuật toán* tốt cỡ nào, vì huấn luyện lại với seed khác có thể ra một checkpoint khác hẳn. Muốn nói về thuật toán thì phải có nhiều seed huấn luyện. Khi bootstrap để tính khoảng sai số, hãy lấy mẫu lại theo đúng tầng: chọn seed trước, rồi chọn ván trong seed. Từng bước trong một ván dính chặt vào nhau, đừng coi chúng là các mẫu độc lập.
 
-Giờ tới trường hợp khó: không được chạy policy mới $\pi$, chỉ có log của policy cũ $\mu$. Ý tưởng là quỹ đạo nào $\pi$ hay đi hơn $\mu$ thì tính nặng hơn, quỹ đạo nào $\pi$ ít đi thì tính nhẹ hơn. Hệ số ấy là tích các tỉ lệ xác suất dọc đường, gọi là **importance weight**.
+Giờ tới trường hợp khó: không được chạy policy mới $\pi$, chỉ có log của policy cũ $\mu$. Ý tưởng là quỹ đạo nào $\pi$ hay đi hơn $\mu$ thì tính nặng hơn, quỹ đạo nào $\pi$ ít đi thì tính nhẹ hơn. Hệ số ấy là tích các tỉ số xác suất dọc đường, gọi là **importance weight**. Đây vẫn là phép cân lại mẫu ở F1.6, chỉ khác là một "mẫu" bây giờ là cả một ván.
 
 [[4 mathdeep]]
 % công thức (giữ nguyên): \rho_{0:t}=\prod_{k=0}^{t}\frac{\pi(a_k|h_k)}{\mu(a_k|h_k)},\quad \hat J_{\rm IS}=\frac1N\sum_i\rho_{0:T_i-1}^{(i)}G_i,\quad \hat J_{\rm PDIS}=\frac1N\sum_i\sum_t\gamma^t\rho_{0:t}^{(i)}r_t^{(i)}
 .name Trọng số cho cả quỹ đạo, và cho từng reward
-.whole Cách thứ nhất (IS) nhân return cả ván với tích mọi tỉ lệ. Cách thứ hai (PDIS, per-decision) nhân từng reward $r_t$ chỉ với các tỉ lệ *tới bước $t$*, vì hành động về sau không thể ảnh hưởng một reward đã nhận. Cả hai cần: cùng cách bắt đầu và cùng môi trường, cùng cách tính reward, xác suất $\mu$ được ghi đúng, và hành động nào $\pi$ có thể chọn thì $\mu$ cũng phải có thể chọn. Ta viết theo lịch sử $h_k$ để dùng được cả khi quan sát không đủ Markov.
-.intuition Sao phải nhân cả dãy, không chỉ tỉ lệ ở bước hiện tại? Vì muốn *tới được* trạng thái này, quỹ đạo đã đi qua những lựa chọn trước đó, và $\pi$ có thể hiếm khi đi lối ấy.
-.origin Viết xác suất của quỹ đạo dưới $\pi$ và dưới $\mu$, chia cho nhau: phần của môi trường triệt tiêu, chỉ còn tỉ lệ của các hành động. PDIS có trong bài của Precup, Sutton và Singh (nguồn trong bài).
+.whole Cách thứ nhất (IS) nhân return cả ván với tích mọi tỉ số. Cách thứ hai (PDIS, per-decision) nhân từng reward $r_t$ chỉ với các tỉ số *tới bước $t$*, vì hành động về sau không thể ảnh hưởng một reward đã nhận. Cả hai cần: cùng cách bắt đầu và cùng môi trường, cùng cách tính reward, xác suất $\mu$ được ghi đúng, và hành động nào $\pi$ có thể chọn thì $\mu$ cũng phải có thể chọn. Ta viết theo lịch sử $h_k$ để dùng được cả khi quan sát không đủ Markov.
+.intuition Phải nhân cả dãy, không chỉ tỉ số ở bước hiện tại, vì muốn *tới được* trạng thái này, quỹ đạo đã đi qua những lựa chọn trước đó, và $\pi$ có thể hiếm khi đi lối ấy.
+.origin Viết xác suất của quỹ đạo dưới $\pi$ và dưới $\mu$, chia cho nhau: phần của môi trường triệt tiêu, chỉ còn tỉ số của các hành động. PDIS có trong bài của Precup, Sutton và Singh (nguồn trong bài).
 [[/]]
 
 [[5 anim]]
@@ -53,13 +53,13 @@ Giờ tới trường hợp khó: không được chạy policy mới $\pi$, ch�
 
 ## R14.2 | Có những câu hỏi mà dữ liệu không trả lời được
 
-Bác sĩ cũ chưa bao giờ kê thuốc X. Bác sĩ mới hay kê. Nhật ký cho biết gì về thuốc X? Không gì cả. Trong công thức, tỉ lệ có mẫu số bằng 0. Đây là chuyện *thiếu thông tin*, không phải chuyện tính toán khó, và không có trọng số nào bù được.
+Điều kiện cuối trong công thức, hành động nào $\pi$ có thể chọn thì $\mu$ cũng phải có thể chọn, nghe như một dòng ghi chú nhỏ. Thử bỏ nó đi. Bác sĩ cũ chưa bao giờ kê thuốc X, bác sĩ mới hay kê. Nhật ký không cho biết gì về thuốc X cả, và trong công thức, tỉ số có mẫu số bằng 0. Đây là chuyện *thiếu thông tin*, không phải chuyện tính toán khó, và không có trọng số nào bù được.
 
 Nếu bác sĩ cũ từng kê X vài lần thì khác. Có thông tin, nhưng ít. Mỗi lần ấy nhận trọng số rất lớn, và kết quả phụ thuộc vào vài ca may rủi. Đây là vấn đề phương sai. Hai bệnh khác nhau, đừng chữa bằng cùng một thuốc.
 
 Khi điều kiện đủ, IS cho kết quả đúng về trung bình. Nhưng trọng số là một *tích* dọc theo ván, nên ván càng dài nó càng dao động dữ dội. Người ta hay dùng hai cách làm dịu. Cách thứ nhất chia cho tổng trọng số, $\sum_i w_iG_i/\sum_iw_i$, gọi là weighted IS: ổn định hơn, đổi lại hơi lệch khi ít mẫu. Cách thứ hai cắt bớt trọng số quá lớn: cũng ổn định hơn, cũng lệch thêm. Nếu cắt, hãy thử vài mức cắt và báo cáo kết quả đổi ra sao. Cắt chỉ làm con số bớt nhảy, không làm nó đúng hơn.
 
-Làm sao biết kết quả đang dựa vào bao nhiêu dữ liệu thật?
+Vì trọng số có thể dồn vào vài ván, số ván $N$ không còn cho biết kết quả dựa vào bao nhiêu dữ liệu. Có một con số đếm lại giúp ta:
 
 [[10 mathdeep]]
 % công thức (giữ nguyên): \operatorname{ESS}=\frac{(\sum_i w_i)^2}{\sum_i w_i^2}
@@ -74,9 +74,9 @@ Làm sao biết kết quả đang dựa vào bao nhiêu dữ liệu thật?
 .lens Mỗi vạch là khoảng tin cậy của một lần làm lại thí nghiệm. Đếm xem có mấy vạch trượt khỏi số thật.
 [[/]]
 
-## R14.3 | Tỉ lệ trong PPO không dùng để chấm điểm được
+## R14.3 | Tỉ số trong PPO không dùng để chấm điểm được
 
-PPO cũng có tỉ lệ $\pi/\mu$, vậy nó có đang làm đúng việc này không? Không. PPO nhân tỉ lệ của *một* hành động với advantage, còn trạng thái thì vẫn lấy từ rollout của policy cũ. Chuyện policy mới sẽ ghé những trạng thái khác chưa được sửa, và phép cắt tỉ lệ lại đổi thêm một lần nữa. Nó là một mục tiêu tốt để bước từng bước nhỏ quanh policy cũ. Đem con số của nó ra nói "policy mới sẽ được chừng này điểm" thì sai chỗ.
+PPO ở R4 cũng có tỉ số $\pi/\mu$, nên rất dễ tưởng nó đang làm đúng việc này. Nó làm một việc khác. PPO nhân tỉ số của *một* hành động với advantage, còn trạng thái thì vẫn lấy từ rollout của policy cũ. Chuyện policy mới sẽ ghé những trạng thái khác chưa được sửa, và phép cắt tỉ số lại đổi thêm một lần nữa. Nó là một mục tiêu tốt để bước từng bước nhỏ quanh policy cũ. Đem con số của nó ra nói "policy mới sẽ được chừng này điểm" thì sai chỗ.
 
 Cũng nên tách hai việc hay bị gọi chung là "học từ dữ liệu có sẵn". Offline RL muốn *tìm* một policy tốt. Bài này chỉ muốn *chấm* một policy cho sẵn (off-policy evaluation, OPE). Cả hai cùng sợ một thứ là hành động dữ liệu chưa từng thử.
 
@@ -94,7 +94,7 @@ Lab dưới đây liệt kê hết mọi quỹ đạo của một bài toán hai
 
 ## R14.4 | Mở từng quỹ đạo ra xem
 
-Con số $1{,}52$ được ghép từ đâu? $\mu$ chọn đều $[0{,}5;\,0{,}5]$, $\pi$ là $[0{,}2;\,0{,}8]$. Xét quỹ đạo chọn hành động 1 ở cả hai bước.
+Lab in ra $1{,}52$. Ta ghép lại con số ấy từ từng quỹ đạo để thấy trọng số làm việc ra sao. $\mu$ chọn đều $[0{,}5;\,0{,}5]$, $\pi$ là $[0{,}2;\,0{,}8]$. Xét quỹ đạo chọn hành động 1 ở cả hai bước.
 
 - Return: $1+0{,}9=1{,}9$.
 - Xác suất dưới $\mu$: $0{,}25$. Dưới $\pi$: $0{,}64$. Trọng số: $0{,}64/0{,}25=2{,}56$.
@@ -102,7 +102,13 @@ Con số $1{,}52$ được ghép từ đâu? $\mu$ chọn đều $[0{,}5;\,0{,}5
 
 Ba quỹ đạo còn lại góp $0{,}304$, cộng lại được $1{,}52$. Để ý rằng riêng quỹ đạo này, trọng số nhân return là $4{,}864$, lớn hơn cả điểm tối đa có thể đạt. Không có gì sai cả. Từng số hạng không phải là giá trị của policy; chỉ trung bình của chúng mới là.
 
-PDIS nhẹ tay hơn thế nào? Với reward ở bước đầu, nó chỉ nhân tỉ lệ đầu $0{,}8/0{,}5=1{,}6$ thay vì $2{,}56$, vì hành động thứ hai chưa xảy ra. Bớt nhân thì bớt nhiễu. Nhưng đừng bớt quá đà: ở bước hai mà bỏ luôn tỉ lệ đầu thì sai, vì $\pi$ và $\mu$ tới bước hai với tần suất khác nhau.
+PDIS nhẹ tay hơn. Với reward ở bước đầu, nó chỉ nhân tỉ số đầu $0{,}8/0{,}5=1{,}6$ thay vì $2{,}56$, vì hành động thứ hai chưa xảy ra. Bớt nhân thì bớt nhiễu. Nhưng đừng bớt quá đà: ở bước hai mà bỏ luôn tỉ số đầu thì sai, vì $\pi$ và $\mu$ tới bước hai với tần suất khác nhau.
+
+:::slow Bỏ bớt một thừa số mà vẫn đúng sao?
+Xét riêng reward $1$ nhận ở bước đầu. PDIS cho nó trọng số $1{,}6$. IS còn nhân thêm tỉ số của bước hai, là $1{,}6$ nếu lần đó chọn hành động 1, hoặc $0{,}2/0{,}5=0{,}4$ nếu chọn hành động 0.
+
+Dưới $\mu$, hai khả năng ấy ngang nhau, nên tỉ số bước hai có trung bình $0{,}5\times1{,}6+0{,}5\times0{,}4=1$. Vậy IS cho trọng số lúc $2{,}56$, lúc $0{,}64$, trung bình vẫn là $1{,}6$. Nhân thêm một số có trung bình bằng 1 thì đáp án không đổi, chỉ thêm rung lắc.
+:::
 
 Còn ESS của ba trọng số trong lab: tổng là $3$, tổng bình phương là $7{,}86$, nên $\text{ESS}=9/7{,}86\approx1{,}145$. Ba quỹ đạo mà chỉ đáng giá hơn một chút.
 
@@ -110,13 +116,13 @@ Trong thực tế, chỗ hay sai nhất lại là $\mu$. Xác suất phải là 
 
 ## R14.5 | Loss giảm không phải là điểm tăng
 
-Khi mở log của một framework huấn luyện, bạn thấy sẵn reward trung bình, advantage, loss. Rất dễ coi đó là kết quả đánh giá. Nhưng reward trong buffer thuộc về các rollout dùng để học, và loss PPO hay GRPO chỉ là mục tiêu của một bước cập nhật. Chúng còn có thể đổi vì lý do rất tầm thường: thay cách mask phần đệm là mẫu số của phép trung bình đã khác. Muốn biết policy tốt hơn chưa, phải có những lần chơi riêng, hoặc một ước lượng OPE nói rõ giả định.
+Đọc tới đây có thể bạn nghĩ: phiền thế thì nhìn luôn vào log huấn luyện cho nhanh. Mở log của một framework, bạn thấy sẵn reward trung bình, advantage, loss. Rất dễ coi đó là kết quả đánh giá. Nhưng reward trong buffer thuộc về các rollout dùng để học, và loss PPO hay GRPO chỉ là mục tiêu của một bước cập nhật. Chúng còn có thể đổi vì lý do rất tầm thường: thay cách mask phần đệm là mẫu số của phép trung bình đã khác. Muốn biết policy tốt hơn chưa, phải có những lần chơi riêng, hoặc một ước lượng OPE nói rõ giả định.
 
-Khi viết kết quả, ghi đủ: bao nhiêu bài, bao nhiêu mẫu mỗi bài, giới hạn độ dài và cách sinh câu trả lời, bao nhiêu seed, chọn checkpoint theo tiêu chí nào. Nếu dùng IS thì phải lưu phân phối của $\mu$ và kiểm tra độ phủ. Việc trainer đã lưu sẵn một tỉ lệ cho từng token chưa có nghĩa là dữ liệu phủ đủ những gì policy mới muốn làm.
+Khi viết kết quả, ghi đủ: bao nhiêu bài, bao nhiêu mẫu mỗi bài, giới hạn độ dài và cách sinh câu trả lời, bao nhiêu seed, chọn checkpoint theo tiêu chí nào. Nếu dùng IS thì phải lưu phân phối của $\mu$ và kiểm tra độ phủ. Việc trainer đã lưu sẵn một tỉ số cho từng token chưa có nghĩa là dữ liệu phủ đủ những gì policy mới muốn làm.
 
 ## R14.6 | 400 câu trả lời, 50 câu hỏi
 
-Hai mô hình cùng trả lời 50 câu hỏi, mỗi câu 8 lần. Vậy mỗi mô hình có 400 câu trả lời. Có 400 mẫu độc lập không? Còn tùy bạn định nói về điều gì.
+Khoảng sai số nào cũng cần biết ta có bao nhiêu mẫu, và đếm mẫu không dễ như đếm dòng trong file. Hai mô hình cùng trả lời 50 câu hỏi, mỗi câu 8 lần. Vậy mỗi mô hình có 400 câu trả lời. Có 400 mẫu độc lập không? Còn tùy bạn định nói về điều gì.
 
 Nếu muốn nói về *câu hỏi mới*, thì chỉ có 50 mẫu. Tám câu trả lời cho cùng một bài khó đều dễ sai, chúng nói đi nói lại một chuyện. Cách làm: tính chênh lệch giữa hai mô hình trên từng câu hỏi, rồi bootstrap bằng cách bốc lại câu hỏi, mỗi lần bốc trúng câu nào thì mang theo cả tám lần trả lời của cả hai mô hình. Còn nếu chỉ muốn biết điểm trên đúng 50 câu này dao động ra sao khi sinh lại câu trả lời hoặc huấn luyện lại, thì giữ nguyên câu hỏi và lặp lại đúng phần ngẫu nhiên ấy.
 
@@ -126,13 +132,17 @@ Với OPE, hãy báo thêm: những hành động nào không có trong dữ li�
 
 Tới giờ ta chỉ sửa bằng trọng số. Có một cách tự nhiên khác: học một mô hình $m(a)$ đoán reward của từng hành động, rồi lấy trung bình theo $\pi$. Đó là direct method. Nó không nhiễu vì trọng số, nhưng $m$ sai đâu thì kết quả sai đó.
 
-Ghép hai cách lại thì sao? Lấy lời đoán của mô hình, rồi dùng dữ liệu thật để sửa phần nó đoán lệch. Với một bước và một tình huống cố định, mỗi mẫu $(A,R)$ cho:
+Hai cách ghép lại được với nhau: lấy lời đoán của mô hình, rồi dùng dữ liệu thật để sửa phần nó đoán lệch. Với một bước và một tình huống cố định, mỗi mẫu $(A,R)$ cho:
 
 $$\hat J=m_\pi+\frac{\pi(A)}{\mu(A)}\big(R-m(A)\big),\qquad m_\pi=\sum_a\pi(a)\,m(a)$$
 
-Cách này gọi là **doubly robust** (DR), vì nó có hai cơ hội để đúng. Nếu $\mu$ đúng và phủ đủ, phần sửa có kỳ vọng $\sum_a\pi(a)(r(a)-m(a))$, cộng với $m_\pi$ thì $m$ triệt tiêu, còn lại đúng giá trị thật, dù $m$ sai bao nhiêu. Nếu $m$ đúng, phần $R-m(A)$ trung bình bằng 0, nên trọng số có sai cũng nhân với 0. Nếu *cả hai* cùng sai thì không còn lời hứa nào.
+Cách này gọi là **doubly robust** (DR), vì nó có hai cơ hội để đúng. Gọi $r(a)$ là reward trung bình thật của hành động $a$. Nếu $\mu$ đúng và phủ đủ, hành động $a$ xuất hiện với xác suất $\mu(a)$ và được nhân $\pi(a)/\mu(a)$, nên $\mu(a)$ khử nhau và phần sửa có kỳ vọng $\sum_a\pi(a)(r(a)-m(a))$. Cộng với $m_\pi$ thì $m$ triệt tiêu, còn lại đúng giá trị thật, dù $m$ sai bao nhiêu. Nếu $m$ đúng, phần $R-m(A)$ trung bình bằng 0, nên trọng số có sai cũng nhân với 0. Nếu *cả hai* cùng sai thì không còn lời hứa nào.
 
-Có hai điều kiện nằm trong lập luận trên. $m$ và $\mu$ phải được cố định trước, không học từ chính những mẫu đang dùng để đánh giá; vì thế người ta chia dữ liệu, học ở phần này, đánh giá ở phần kia (cross-fitting). Và công thức chỉ dành cho một bước. Với nhiều bước, phải xử lý lịch sử và tỉ lệ ở từng bước như Jiang và Li đã làm. Chia dữ liệu khéo tới đâu cũng không tạo ra được thông tin về hành động chưa ai thử.
+Có hai điều kiện nằm trong lập luận trên. $m$ và $\mu$ phải được cố định trước, không học từ chính những mẫu đang dùng để đánh giá; vì thế người ta chia dữ liệu, học ở phần này, đánh giá ở phần kia (cross-fitting). Và công thức chỉ dành cho một bước. Với nhiều bước, phải xử lý lịch sử và tỉ số ở từng bước như Jiang và Li đã làm. Chia dữ liệu khéo tới đâu cũng không tạo ra được thông tin về hành động chưa ai thử.
+
+:::far Doubly robust là một control variate
+[MC1](lesson:mc-design) dạy cách trừ khỏi $Y$ một đại lượng dao động cùng nhịp với nó, miễn là ta biết trước trung bình để cộng trả. Ở đây $Y$ là reward đã nhân trọng số, đại lượng đem trừ là lời đoán $m(A)$ cũng nhân trọng số ấy, và trung bình biết trước là $m_\pi$. Baseline trong policy gradient ở [R4](lesson:rl-ppo) cũng thuộc họ này, với trung bình biết trước bằng 0. Mốc đoán càng sát thì phần còn lại càng nhỏ, và càng ít nhiễu.
+:::
 
 ## R14.8 | Thử cả ba trường hợp trên giấy
 
@@ -171,12 +181,12 @@ C) Vẫn đúng về trung bình, chỉ nhiễu hơn
 D) ESS sẽ bằng đúng $N$
 E: Chưa ai thử $a$ thì không ai biết nó đem lại gì. Thêm một số nhỏ là lặng lẽ thay thông tin thiếu bằng một giả định.
 
-Q: Vì sao PDIS chỉ nhân các tỉ lệ tới bước $t$ cho reward $r_t$?
+Q: Vì sao PDIS chỉ nhân các tỉ số tới bước $t$ cho reward $r_t$?
 *A) Vì hành động về sau không ảnh hưởng được reward đã nhận
 B) Vì không cần biết xác suất $\mu$
 C) Vì các trạng thái độc lập với nhau
 D) Vì $\gamma$ phải bằng 1
-E: Tỉ lệ của các bước sau có trung bình bằng 1 nên bỏ đi không làm lệch, mà lại bớt nhiễu.
+E: Tỉ số của các bước sau có trung bình bằng 1 nên bỏ đi không làm lệch, mà lại bớt nhiễu.
 
 Q: Bạn chơi 1.000 ván với một checkpoint. Có thay được cho việc huấn luyện lại với 10 seed không?
 A) Có, vì 1.000 lớn hơn 10

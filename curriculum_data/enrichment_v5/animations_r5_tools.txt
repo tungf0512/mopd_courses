@@ -1,0 +1,3 @@
+# lesson-id | cảnh[,cảnh thứ hai] | câu gắn cảnh với bài
+tc-schema | tc1mask | Để ý hai thanh xanh ở giữa. Đổi cách lấy lời gọi hợp lệ rồi xem công cụ nào vượt lên, và mỗi cách tốn mấy lần viết.
+tc-training-eval | tc2grade | Nhìn hai hàng ô cuối cùng. Mỗi bộ chấm sai ở một nhóm ô khác nhau, và viền cam chỉ đúng những ô ấy.

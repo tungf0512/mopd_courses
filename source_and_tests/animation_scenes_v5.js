@@ -401,7 +401,7 @@ const ANIM_V5 = (() => {
   S.flipchain={t:'Hỏi lại nhiều vòng thì tới đâu?',q:'Hiện đang đúng 60%. Mỗi vòng sửa lại kéo tỉ lệ này về đâu?',a:v=>{const [a,b]=v.m.split('/').map(Number);return `Về ${pc(a/(a+1-b))}, bất kể xuất phát từ đâu.`;},ctl:[['m','Sửa được / giữ được',[['0.1/0.8','10% / 80% · hay đổi ý'],['0.15/0.95','15% / 95% · tự soi'],['0.4/0.98','40% / 98% · có thông tin mới']]]],
     make(v){const [a,b]=v.m.split('/').map(Number),p=[.6];for(let i=0;i<5;i++)p.push(b*p.at(-1)+a*(1-p.at(-1)));const li=a/(a+1-b),X=i=>50+i*62,Y=y=>205-y*170,q=p.map((y,i)=>[X(i),Y(y)]),q2=[.2,.95].map(z=>{const r=[z];for(let i=0;i<5;i++)r.push(b*r.at(-1)+a*(1-r.at(-1)));return r.map((y,i)=>[X(i),Y(y)]);});return{caps:p.map((y,i)=>i?`Sau ${i} vòng, tỉ lệ đúng là ${pc(y)}.`:'Trước khi sửa, tỉ lệ đúng là 60%. Hai đường mờ xuất phát từ những điểm khác.'),draw(s){const z=at(q,s);return axes(50,30,320,175,'số vòng sửa','tỉ lệ đúng')+L(50,Y(li),370,Y(li),'g',{da:'6 4'})+T(372,20,'nét đứt: giới hạn '+pc(li),{a:'end',c:'g',z:13})+q2.map(r=>P(r,'l',{w:1.5})).join('')+P(trail(q,s),li<.6?'r':'b',{w:3.5})+C(z[0],z[1],8,li<.6?'r':'b')+seq(6,i=>T(X(i),246,i,{c:'d',z:12})).join('');}};}};
 
-  return {scenes:S,W,H,esc,N,plain,kit:{q,cl,T,R,C,L,P,N,pc,NM,mix,sum,seq,sig,clamp,soft,rng,gauss,box,axes,curve,bars}};
+  return {scenes:S,W,H,esc,N,plain,kit:{q,cl,T,R,C,L,P,N,pc,NM,mix,sum,seq,sig,clamp,soft,rng,gauss,box,axes,curve,bars,part,at,trail,stage,lerpA}};
 })();
 
 function animV5Values(spec) { return Object.fromEntries((spec.ctl||[]).map(c=>[c[0],c[2][0][0]])); }

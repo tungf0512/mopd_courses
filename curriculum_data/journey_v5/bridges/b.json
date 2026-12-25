@@ -1,7 +1,9 @@
 {
  "lessons": {
   "foundations": {
-   "from": ["learning-science-lab"],
+   "from": [
+    "learning-science-lab"
+   ],
    "to": "b-linalg",
    "role": "Hiểu mô hình viết ra sao và ta dạy thêm bằng gì",
    "start": "LS khuyên bạn tự dựng lại một ý thay vì đọc cho quen mắt. Ta dùng cách ấy ngay với ý đầu tiên của khóa. Mô hình ngôn ngữ chỉ đưa ra đúng một thứ: một dãy xác suất cho token kế tiếp. Dãy ấy dùng để viết câu trả lời ra sao, và \"dạy thêm\" thật ra là sửa nó ở chỗ nào?",
@@ -31,7 +33,7 @@
    ],
    "to": "pb-moments",
    "role": "Đổi xác suất cho đúng khi có thêm tin mới",
-   "start": "F1 cảnh báo một cái bẫy: 50 đề, mỗi đề trả lời 8 lần, không phải là 400 mẫu độc lập. Tám câu cho cùng một đề chia nhau độ khó của đề ấy. Biết đề khó là bạn đoán khác đi về cả tám. Hôm nay ta viết chữ \"biết rồi thì đoán khác đi\" thành phép tính.",
+   "start": "F1 cảnh báo một cái bẫy: 50 đề, mỗi đề trả lời 8 lần, không phải là 400 mẫu độc lập. Tám câu cho cùng một đề đều chịu chung độ khó của đề ấy, nên biết đề khó là bạn đoán khác đi về cả tám. Hôm nay ta viết chữ \"biết rồi thì đoán khác đi\" thành phép tính, và nhờ vậy nói được chính xác \"độc lập\" nghĩa là gì.",
    "recall": {
     "q": "Một đề có 8 câu trả lời. Bạn biết 7 câu đầu đều sai. Bạn đoán câu thứ tám ra sao?",
     "a": "Nhiều khả năng cũng sai, vì đề chắc là khó. Đó là xác suất có điều kiện, và mục PB1.1 biến nó thành thao tác gạch bỏ rồi chia lại."
@@ -87,7 +89,7 @@
    ],
    "to": "g1-info",
    "role": "Lấy mẫu từ một phân phối chỉ chấm điểm được",
-   "start": "Nhớ hai quả đồi ở PB2: mẫu lấy từ đồi này, câu hỏi lại về đồi kia, và trọng số bù cho phần lệch. Khi ấy ta biết cả hai xác suất. Trong thực tế, phân phối đích thường chỉ có điểm số chưa chia tổng, vì không ai cộng nổi trên mọi câu trả lời. Vậy còn làm được gì?",
+   "start": "Cuối PB2, ta muốn trung bình theo $p$ mà chỉ có mẫu từ $q$, nên nhân mỗi mẫu với trọng số $p/q$ để bù. Làm được vậy vì ta biết cả hai xác suất. Với LLM, phân phối bạn muốn thường chỉ có điểm số chưa chia tổng, vì không ai cộng nổi trên mọi câu trả lời. Khi ấy còn lấy mẫu được không, và tốn thêm những gì?",
    "recall": {
     "q": "Vì sao với importance sampling, mẫu nên lấy từ một phân phối rộng hơn đích chứ đừng hẹp hơn?",
     "a": "Vì chỗ nào nguồn không bao giờ tới thì không trọng số nào cứu được. Cả bốn cách trong bài đều vướng điều này theo kiểu riêng của mình."
@@ -106,7 +108,7 @@
     "q": "Xác suất để đồng xu có tỉ lệ ngửa $\\theta$ cho ra ngửa, ngửa, sấp theo đúng thứ tự ấy là bao nhiêu?",
     "a": "Là $\\theta\\cdot\\theta\\cdot(1-\\theta)$, vì các lần tung độc lập nên ta nhân. F2 giữ dữ liệu cố định rồi tìm $\\theta$ làm tích này lớn nhất."
    },
-   "end": "Bạn tách được loss thành phần của dữ liệu và phần mô hình còn sửa được. Nhưng vì sao độ bất ngờ lại đo bằng logarit, và \"bit\" thì đếm cái gì? IT1 trả lời bằng cách viết ra những mã 0 và 1 thật."
+   "end": "Bạn tách được loss thành phần của dữ liệu và phần mô hình còn sửa được. Ta cũng đã chọn logarit để độ bất ngờ cộng được với nhau, nhưng \"bit\" thì đếm cái gì ngoài đời? IT1 trả lời bằng cách viết ra những mã 0 và 1 thật."
   },
   "it-coding": {
    "from": [
@@ -142,7 +144,7 @@
    ],
    "to": "it-relative-entropy",
    "role": "Biết vì sao log-loss khiến người dự báo nói thật",
-   "start": "Ở IT2, mây giúp ta đoán mưa, và phần giúp ấy đo được bằng bit. Nhưng người dự báo ngoài đời phải nói ra một con số, rồi trời chỉ mưa hoặc không. Không ai thấy \"xác suất 75%\" bằng mắt. Vậy lấy gì để chấm, và chấm thế nào để họ không tìm cách lách?",
+   "start": "IT2 đo được mây cho biết bao nhiêu bit về mưa, nhưng phải có sẵn cả bảng xác suất chung. Một mô hình đang học thì không có bảng ấy: nó nói ra một phân phối, rồi mỗi lần chỉ thấy đúng một kết quả. IT1 gợi ý một cách chấm, là tính số bit phải trả khi mã kết quả ấy theo niềm tin của mô hình. Vì sao chọn cách này mà không chọn cách nào đơn giản hơn?",
    "recall": {
     "q": "Một chuyện được gán xác suất $1/8$ mà xảy ra thì bất ngờ bao nhiêu bit?",
     "a": "3 bit, vì $-\\log_2\\tfrac18=3$. Log-loss dùng chính độ bất ngờ này làm điểm phạt, và bài này chỉ ra vì sao cách phạt ấy công bằng."
@@ -156,7 +158,7 @@
    ],
    "to": "it-divergences",
    "role": "Đọc đúng một số KL, kể cả khi vô hạn",
-   "start": "IT3 vừa cho thấy: niềm tin là $p$ mà báo $q$ thì mỗi ngày bạn thua thêm trung bình một lượng bằng $\\mathrm{KL}(p\\Vert q)$. F2 cũng gặp nó trong loss. Hai lần ta đều mặc nhiên coi KL không âm. Lần này ta chứng minh, và xem nó làm gì khi gặp số 0.",
+   "start": "IT3 cho thấy: niềm tin là $p$ mà báo $q$ thì mỗi lần bạn thua thêm trung bình một lượng bằng $\\mathrm{KL}(p\\Vert q)$. Bạn cũng biết từ F2 rằng con số này không bao giờ âm. Còn đọc nó thế nào thì chưa rõ: lúc nào nó vô hạn, vì sao đổi thứ tự lại ra số khác, và nhỏ cỡ nào thì mới yên tâm?",
    "recall": {
     "q": "Theo log-loss, báo $q=0$ cho một chuyện rồi nó xảy ra thì bị phạt bao nhiêu?",
     "a": "Vô hạn, vì $-\\log 0=\\infty$. Mục IT4.3 cho thấy số 0 này đáng sợ ở một chiều KL và vô hại ở chiều kia."
@@ -184,7 +186,7 @@
    ],
    "to": "it-continuous",
    "role": "Biến một số khó tính thành một cuộc leo trần",
-   "start": "Trong trò đoán tác giả ở IT5, người đoán càng giỏi thì con số càng gần với khoảng cách thật, và không ai đoán vượt được mức tốt nhất. Đó là một khuôn mẫu dùng được ở nhiều nơi: mỗi cách thử cho một cận dưới, cách thử tốt nhất cho đúng đáp số.",
+   "start": "Trong trò chơi ở IT5, thấy \"có\" thì đoán teacher, thấy \"không\" thì đoán student, và bạn trúng $80\\%$ số lượt. Không cách đoán nào trúng nhiều hơn, nên cách đoán bất kỳ cho ta một con số không vượt quá mức tốt nhất. Bài này áp khuôn ấy vào KL: mỗi cách cho điểm tạo ra một cận dưới, cách khéo nhất cho đúng đáp số.",
    "recall": {
     "q": "Vì sao một KL luôn không âm lại hữu ích khi ta muốn dựng một cận dưới?",
     "a": "Vì bỏ đi một số không âm thì phần còn lại không thể lớn hơn đáp số thật. Cả ELBO lẫn công thức cho RLHF trong bài đều được dựng như vậy."
@@ -206,7 +208,9 @@
    "end": "Entropy của số thực chỉ có nghĩa khi đi kèm đơn vị, còn KL thì không cần. Bạn nắm chắc KL ở một biến rồi. Câu trả lời của mô hình lại là hàng trăm token nối nhau. IT8 hỏi cách cộng chúng cho đúng."
   },
   "it-sequences": {
-   "from": ["it-relative-entropy"],
+   "from": [
+    "it-relative-entropy"
+   ],
    "to": "it-measurement",
    "role": "Cộng KL theo token và biết ai dẫn đường",
    "start": "IT4 dặn hỏi trung bình được lấy theo ai. Với một mô hình viết từng token, câu hỏi ấy hiện ra rất rõ. Giả sử một bên viết câu trả lời, bên kia chấm từng token. Mỗi token được chấm sau một đoạn đã viết, và đoạn ấy do bên viết sinh ra. Đổi người viết, ta gặp những đoạn khác hẳn. Giờ ta vẽ mọi đoạn thành một cái cây.",
@@ -226,7 +230,7 @@
    "start": "IT8 cho thấy KL của cả câu là tổng ở các prefix, mỗi prefix nặng theo tần suất gặp. Khi chạy thật, bạn không đi hết các prefix. Bạn lấy vài chục câu, trung bình lại, rồi in lên bảng. Giữa định nghĩa và con số in ra có vài lần rút gọn, và mỗi lần đều có thể đổi nghĩa của nó.",
    "recall": {
     "q": "Phương sai đo được trong một batch bằng 0. Ước lượng ấy có chắc chắn đúng không?",
-    "a": "Không, có thể batch chưa gặp sự kiện hiếm mà nặng ký. PB2 đã cảnh báo về trọng số hiếm, và ví dụ cuối bài này tính nó ra số."
+    "a": "Không. PB2 tính phương sai trên mọi khả năng, còn batch chỉ thấy những gì nó tình cờ gặp. Thiếu một sự kiện hiếm mà nặng ký thì con số đo được vẫn bằng 0, như ví dụ cuối bài này."
    },
    "end": "Nhìn một số entropy, bạn biết hỏi nó được cộng đủ, ước lượng, hay trộn từ nhiều prompt. Có một cách khác để kiểm tra loss mà không cần tin ai: nén thử văn bản rồi đếm bit. IT10 viết đúng chiếc máy nén ấy."
   },
@@ -251,7 +255,7 @@
    ],
    "to": "st-likelihood",
    "role": "Có thước đo, đường thẳng và phép chiếu cho phân phối",
-   "start": "IT4 kết luận đừng gọi KL là khoảng cách, vì đi và về không bằng nhau. IT5 cho một số đối xứng hơn, nhưng vẫn chưa nói đi từ phân phối này sang phân phối kia theo đường nào. Ta sẽ nhìn thật gần, nơi hai phân phối chỉ lệch nhau chút ít, và thấy KL ở đó khá ngoan.",
+   "start": "IT4 kết luận đừng gọi KL là khoảng cách, vì đi và về không bằng nhau. IT5 thêm một điều dễ chịu hơn: khi hai phân phối thật gần nhau, hai chiều KL gần như trùng nhau, với độ cong chung là thông tin Fisher. Đã có thước cho những bước ngắn thì ghép chúng lại để đo đường dài được không? Và \"đi thẳng\" từ phân phối này sang phân phối kia nghĩa là gì?",
    "recall": {
     "q": "Đổi thứ tự hai phân phối trong KL thì có được cùng một số không?",
     "a": "Nói chung là không. Vì vậy phép chiếu theo mỗi chiều rơi xuống một chỗ khác nhau, như ví dụ hai bit ở mục IT11.4."
@@ -279,7 +283,7 @@
    ],
    "to": "math-dist",
    "role": "Biết mức chênh nào đáng tin và nói ra được",
-   "start": "MC1 khuyên cho hai mô hình làm cùng bộ đề rồi so từng câu, vì độ khó chung sẽ tự triệt tiêu. Ta nghe lời, chấm 100 câu, và mô hình mới hơn 7 điểm. Ở F1, ta có vùng xám cho hai mô hình ngang nhau. Giờ ta tự dựng vùng xám ấy từ chính dữ liệu theo cặp.",
+   "start": "Ở F1, một mô hình chấm trên 100 câu có sai số khoảng 9,8 điểm. Nhìn con số ấy, mức hơn 7 điểm có vẻ chìm nghỉm trong nhiễu. Nhưng đó là sai số của từng mô hình đứng riêng. MC1 đã chỉ cách khác: cho hai mô hình làm cùng bộ đề rồi lấy hiệu từng câu, để độ khó chung tự triệt tiêu. Giờ ta xem sau khi trừ như vậy, 7 điểm còn đáng tin tới đâu.",
    "recall": {
     "q": "So theo cặp, những câu mà cả hai mô hình đều đúng cho biết gì về chuyện ai hơn?",
     "a": "Không gì cả, vì hiệu điểm bằng 0. Toàn bộ bằng chứng nằm ở những câu bất đồng, nên bài này chỉ xoay quanh 11 câu."
@@ -319,7 +323,7 @@
    ],
    "to": "opt-adaptive",
    "role": "Đoán được quán tính sẽ đưa tham số đi đâu",
-   "start": "Trong khe núi hẹp ở F4, SGD nảy qua nảy lại giữa hai vách, còn momentum đi êm hơn vì các cú nảy tự triệt tiêu. Ta mới thấy nó chạy tốt trên hình. Chưa ai nói vì sao, và khi nào thì chính trí nhớ ấy làm hỏng việc. Hai bước tính tay sẽ mở được cả hai câu.",
+   "start": "Trong khe núi hẹp ở F4, SGD nảy qua nảy lại giữa hai vách, còn momentum đi êm hơn vì các cú nảy tự triệt tiêu. Ta mới thấy nó chạy tốt trên hình. Chưa ai nói vì sao, và khi nào thì chính trí nhớ ấy làm hỏng việc. Hai bước tính tay và một phương trình bậc hai sẽ trả lời cả hai câu.",
    "recall": {
     "q": "Với SGD thường trên hàm bậc hai có độ cong $\\lambda$, learning rate phải nhỏ hơn mức nào để không văng ra?",
     "a": "Nhỏ hơn $2/\\lambda$, như F4 đã suy. Có thêm momentum thì ngưỡng đổi thành $2(1+\\beta)/\\lambda$, và mục OP1.3 cho biết vì sao."
@@ -333,7 +337,7 @@
    ],
    "to": "opt-training-step",
    "role": "Theo dõi hai bộ nhớ của Adam qua từng bước",
-   "start": "OP1 cho thấy tắt gradient rồi mà bóng còn lăn, vì $m$ chưa về 0. Adam cũng có $m$, và chia thêm cho căn của một bộ nhớ thứ hai ghi độ lớn gradient. Vậy là có hai thứ cùng phai dần, mỗi thứ một tốc độ. Ta sẽ cho nó ăn vài con số rồi ghi sổ.",
+   "start": "OP1 cho thấy tắt gradient rồi mà bóng còn lăn, vì vận tốc nó nhớ chưa về 0. Adam cũng có một bộ nhớ như thế, gọi là $m$, và chia thêm cho căn của bộ nhớ thứ hai, $v$, ghi độ lớn gradient. Vậy là có hai thứ cùng phai dần, mỗi thứ một tốc độ. Ta sẽ cho nó ăn vài con số rồi ghi sổ.",
    "recall": {
     "q": "Trung bình trượt $m$ khởi đầu bằng 0. Sau bước đầu với $g=1$ và $\\beta=0{,}9$, $m$ bằng bao nhiêu?",
     "a": "Bằng $0{,}1$, nhỏ hơn gradient thật mười lần. Adam sửa chuyện khởi đầu quá nhỏ này bằng phép bù ở đầu bài."
@@ -345,14 +349,14 @@
     "g1-optim",
     "opt-adaptive"
    ],
-   "to": "g1-backprop",
+   "to": "op-beyond-adam",
    "role": "Kiểm tra gradient nào thật sự tới tay optimizer",
    "start": "F4 có một ví dụ nhỏ: hai microbatch cho 2 và $-1$. Gộp trước rồi cắt ra một số, cắt từng phần rồi gộp ra số khác. OP2 thêm một lý do để lo: con số sai ấy còn nằm lại trong bộ nhớ của Adam. Khi chạy thật thì có nhiều máy và nhiều phép nhân hơn thế.",
    "recall": {
     "q": "Nhân gradient với 8 rồi quên chia lại. SGD thường sẽ bước dài gấp mấy lần?",
     "a": "Gấp 8 lần. Khi có thêm bước cắt ở giữa thì chuyện rắc rối hơn, và mục OP3.4 tính ra ngưỡng cắt bị lệch đi 8 lần."
    },
-   "end": "Bạn liệt kê được mọi phép tính giữa backward và step, và biết đổi chỗ hai phép nào thì hỏng. Ta vẫn coi backward như một hộp kín. F5 mở nó ra, trên một mạng 12 tầng nơi tín hiệu có thể tắt giữa đường."
+   "end": "Bạn liệt kê được mọi phép tính giữa backward và step, và biết đổi chỗ hai phép nào thì hỏng. Gradient tới tay optimizer đã đúng, nhưng biến nó thành bước đi thì có nhiều cách. OP4 bắt đầu từ một chi tiết lạ: gradient $50$ và gradient $0{,}002$ được Adam cho đi xa như nhau."
   },
   "g1-backprop": {
    "from": [
@@ -374,7 +378,7 @@
    ],
    "to": "bp-tensor",
    "role": "Cộng đủ gradient từ mọi nhánh quay về",
-   "start": "F5 đi ngược theo một chuỗi thẳng, tầng nào xong thì tới tầng trước. Đường tắt residual đã hé ra chuyện khác: tín hiệu tách làm hai lối rồi nhập lại, và gradient nhận thêm một số 1 từ lối tắt. Hôm nay ta vẽ hẳn các lối ấy ra giấy, và tập không bỏ sót lối nào.",
+   "start": "Cuối F5 có một giá trị $v$ đi theo hai nhánh. Cộng đủ thì gradient theo $w$ là $30$, cắt một nhánh thì chỉ còn $6$, mà loss in ra y hệt. Ví dụ ấy chỉ có một chỗ rẽ nên còn nhẩm được. Chương trình thật rẽ ở khắp nơi, và ta cần một cách đi ngược có thứ tự, để không sót nhánh nào và biết phải nhớ lại những gì.",
    "recall": {
     "q": "Với residual $y=x+f(x)$, đạo hàm của $y$ theo $x$ là gì?",
     "a": "Là $1+f'(x)$: mỗi lối góp một phần, và ta cộng chúng. Mọi nút có nhiều nhánh trong bài đều theo đúng quy tắc này."
@@ -488,7 +492,7 @@
     "q": "Token thứ 4 trong mô hình viết từ trái sang được nhìn những token nào?",
     "a": "Token 1 tới 4, kể cả chính nó. Khi có cache, hàng của nó trong mask vẫn phải theo luật ấy dù ma trận không còn vuông, như mục AT2.4."
    },
-   "end": "GQA và MQA, bạn đã đếm được mỗi kiểu tiết kiệm bao nhiêu cache, và sửa được mask chữ nhật. Còn một khối bộ nhớ khác: ma trận điểm nặng vài GiB, dùng một lần rồi bỏ. AT3 tính nó từng mảnh."
+   "end": "Bạn đếm được MQA và GQA bớt bao nhiêu trọng số, bao nhiêu cache, và dựng được mask chữ nhật cho token mới. Còn một khối bộ nhớ mà cách chia head không đụng tới: ma trận điểm số, có khi nặng vài GiB, dùng một lần rồi bỏ. AT3 tính nó từng mảnh."
   },
   "at-streaming": {
    "from": [
@@ -502,7 +506,7 @@
     "q": "Cộng cùng một số vào mọi điểm trước softmax thì trọng số có đổi không?",
     "a": "Không, chỉ mức chênh mới có nghĩa. Nhờ vậy ta được trừ đi điểm lớn nhất cho khỏi tràn số, và điểm lớn nhất ấy là một trong ba số cần mang theo."
    },
-   "end": "Ba con số đủ để ghép các khối lại đúng tuyệt đối. Phép attention giờ bạn hiểu từ một hàng tới cả ma trận. F7 đặt nó vào chỗ của nó: một khối có thêm MLP, chuẩn hóa, đường tắt, xếp được 12 lần."
+   "end": "Mang theo ba con số là đủ để ghép các khối lại mà phép tính trên giấy không lệch. Phép attention giờ bạn đã đi từ một hàng tới cả ma trận. F7 đặt nó vào một khối hoàn chỉnh, có thêm MLP, chuẩn hóa và đường residual, rồi xếp chồng 12 khối như thế."
   },
   "g1-block": {
    "from": [
@@ -539,7 +543,7 @@
    ],
    "to": "pe-context-extension",
    "role": "Tính tay phép xoay của RoPE và soi các lỗi ngầm",
-   "start": "Ở F7, bạn kéo hai token trên thước và thấy kim chỉ đổi khi khoảng cách đổi. PE1 thì cho ALiBi một luật cứng: xa là bị trừ. RoPE không trừ gì, nó xoay, và để mô hình tự học cách đọc góc. Ta sẽ xem phép xoay ấy giữ được gì, và lúc nào nó nhầm.",
+   "start": "PE1 có một chiếc kim rất đẹp: tích vô hướng của hai kim chỉ phụ thuộc khoảng cách. Nhưng sóng sin cộng chiếc kim ấy vào embedding, nên hai hạng chéo chen vào điểm số. ALiBi giữ được khoảng cách, đổi lại cứ xa là bị trừ. RoPE thử lối thứ ba: xoay thẳng query và key, để mô hình tự học cách đọc góc. Ta sẽ xem phép xoay ấy giữ được gì, và lúc nào nó nhầm.",
    "recall": {
     "q": "Tích vô hướng của hai vector phụ thuộc vào độ dài và điều gì nữa?",
     "a": "Góc giữa chúng. RoPE xoay query theo vị trí của nó, key theo vị trí của nó, nên góc giữa hai bên chỉ thay đổi theo hiệu hai vị trí."
@@ -585,21 +589,21 @@
     "q": "Với hai lựa chọn, đạo hàm của trọng số $p$ theo điểm số của nó là gì?",
     "a": "Là $p(1-p)$, gần 0 khi $p$ sát 0 hoặc sát 1. Đây là chặng làm tín hiệu tắt, và mục TF2.7 tính nó với khoảng chênh 8 điểm."
    },
-   "end": "Bạn chỉ ra được chặng nào của attention làm gradient tắt, và value thì vẫn học được theo lối riêng. Một khối còn có chuẩn hóa và MLP, với những con số lạ như 11 008. TF3 giải thích chúng bằng vài phép đạo hàm."
+   "end": "Bạn chỉ ra được chặng nào của attention làm gradient tắt, và value thì vẫn học được theo lối riêng. Quanh attention còn có residual, chuẩn hóa và MLP, với những con số lạ như 11 008. TF3 xét từng thứ một, khi thì bằng đạo hàm, khi thì chỉ bằng phép đếm tham số."
   },
   "tf-block-geometry": {
    "from": [
     "nm-backward",
     "g1-block"
    ],
-   "to": "g1-sampling",
+   "to": "vl-vit-clip",
    "role": "Giải thích từng lựa chọn thiết kế trong một khối",
    "start": "F7 chọn pre-norm, RMSNorm, SwiGLU rồi lắp luôn, vì các mô hình mới đều làm vậy. NM2 lại vừa cho bạn cách hỏi một lớp chuẩn hóa rằng nó xóa hướng nào. Đem câu hỏi ấy đi khắp khối: ở mỗi mảnh, thông tin nào đi qua được, và gradient còn lối thẳng nào không?",
    "recall": {
     "q": "LayerNorm khác RMSNorm ở bước nào?",
     "a": "LayerNorm trừ trung bình rồi mới chia, RMSNorm chỉ chia. Bớt một phép trừ, nên RMSNorm vẫn phân biệt được hai vector chỉ khác nhau một lượng cộng đều."
    },
-   "end": "Trước một cấu hình mô hình lạ, bạn đọc được mỗi lựa chọn giữ gì và bỏ gì. Mô hình đã dựng xong. F8 cho nó làm hai việc của đời mình: học từ văn bản người khác, rồi viết tiếp từ chữ của chính mình."
+   "end": "Trước một cấu hình mô hình lạ, bạn đọc được mỗi lựa chọn giữ gì và bỏ gì. Để ý rằng cả khối chỉ làm việc với vector: không chỗ nào hỏi vector ấy có đến từ một chữ hay không. Vậy đưa cho nó một bức ảnh thì sao? VL1 cắt ảnh thành token để thử."
   },
   "g1-sampling": {
    "from": [
@@ -622,7 +626,7 @@
    ],
    "to": "mt-data-mixtures",
    "role": "Đọc một công thức huấn luyện mà không bị cái tên lừa",
-   "start": "F8 khép lại bằng một nhận xét: vẫn đoán chữ kế tiếp, chỉ cần đổi dữ liệu là mô hình học ra thứ khác. Bài 1 thì đã cảnh báo về cái bập bênh, dạy thêm bên này thì bên kia tụt. Đặt hai ý cạnh nhau, ta được khoảng giữa của vòng đời mô hình, nơi có rất nhiều tên gọi.",
+   "start": "F8 khép lại bằng một nhận xét: vẫn đoán token kế tiếp, chỉ cần đổi dữ liệu là mô hình học ra thứ khác. Bài 1 thì đã cảnh báo về cái bập bênh: đẩy toán lên, viết mã có thể tụt. Giữa pretraining và SFT có cả một quãng chuyên làm việc đổi dữ liệu ấy, mang rất nhiều tên gọi. Có điều, cái tên không cho biết mô hình được dạy gì và bên nào của bập bênh sẽ xuống.",
    "recall": {
     "q": "Pre-training và SFT đều dùng cross-entropy trên token. Vậy chúng khác nhau ở đâu?",
     "a": "Ở dữ liệu được đọc và ở những token được chấm. MT1 kéo dài danh sách ấy thành sáu câu hỏi, dùng được cho mọi giai đoạn huấn luyện."
@@ -664,7 +668,7 @@
    ],
    "to": "mt-reasoning-data",
    "role": "Phân biệt nhận được văn bản dài với đọc được nó",
-   "start": "PE3 hãm vài chiếc kim để vị trí 4000 không còn là góc lạ. Sau bước ấy, mô hình nhận chuỗi dài mà không vỡ. Nhưng nhận không có nghĩa là dùng: nó cần những ví dụ mà câu trả lời thật sự nằm ở đoạn xa. Ví dụ ấy lại phải ghép và chấm cho đúng.",
+   "start": "PE3 hãm vài chiếc kim để vị trí 4000 không còn là góc lạ, rồi để ngỏ một việc: thói quen lật lại thông tin ở xa phải học từ dữ liệu. Dữ liệu ấy trông ra sao? MT2 đã cho bạn cách đếm token của từng nguồn. Nhưng một kho đầy chuỗi dài vẫn có thể hầu như không có token nào cần nhìn xa mới đoán được.",
    "recall": {
     "q": "Theo MT2, bốc hai nguồn với xác suất bằng nhau mà tài liệu dài ngắn khác nhau thì ai chiếm nhiều token hơn?",
     "a": "Nguồn có tài liệu dài. Với văn bản dài, độ chênh ấy càng lớn, nên cách lấy trung bình loss ở mục MT4.8 quyết định ai có tiếng nói."

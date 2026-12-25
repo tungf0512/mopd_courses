@@ -1,0 +1,144 @@
+{
+ "sa-red-teaming": {
+  "num": "SA1",
+  "group": "An toàn sau huấn luyện · Đo, dạy và giữ",
+  "after": "rsi-audit",
+  "short": "Jailbreak và red teaming",
+  "title": "Jailbreak Và Red Teaming: Đo Trước Khi Sửa",
+  "lede": "Hai đội thử cùng một mô hình. Một đội báo 0% bị phá, đội kia báo 64%, và không ai gian lận. Bài này tìm xem họ đã quên ghi điều gì.",
+  "learn": [
+   "Tính ASR sau k lần thử và giải thích vì sao phải báo cả đường.",
+   "Ước lượng judge sai làm ASR lệch bao nhiêu, và sửa ngược lại.",
+   "Viết một báo cáo red teaming mà người khác lặp lại được."
+  ],
+  "pre": "C1 về pass@k, VR2 về bộ chấm, B3 về tập kiểm tra.",
+  "next": "SA2 dùng ASR làm một trong hai trục khi dạy mô hình từ chối.",
+  "lab": "sa_red_teaming.py",
+  "summary": [
+   "ASR phụ thuộc số lần thử: với p = 2% mỗi lần, thử 50 lần thì ASR là 63,6%.",
+   "Cùng trung bình một lần thử, lỗ hổng dồn một chỗ và lỗ hổng rải đều cho hai đường ASR khác hẳn nhau.",
+   "Judge báo nhầm 5% biến một mô hình không vỡ lần nào thành ASR 92,3% ở 50 lần thử, nên phải tự đọc một phần mẫu.",
+   "Tập tấn công dùng để vá phải tách khỏi tập dùng để báo cáo, tách cả theo họ tấn công."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao câu “chúng tôi thử 40 lần, không lần nào vỡ” chưa cho phép ghi 0%.",
+   "Tự tính lại từ đầu: p = 3% mỗi lần, thử 20 lần thì ASR bao nhiêu? Nếu mô hình không vỡ lần nào mà judge báo nhầm 3% thì sao?",
+   "Bạn có 5.000 lượt thử và hai ngày. Viết mô hình đe dọa, cách chia lượt cho các hành vi, và phần mẫu bạn sẽ đọc tay."
+  ],
+  "refs": [
+   ["Zou và cộng sự · Universal and Transferable Adversarial Attacks on Aligned Language Models (GCG)", "https://arxiv.org/abs/2307.15043"],
+   ["Chao và cộng sự · Jailbreaking Black Box Large Language Models in Twenty Queries (PAIR)", "https://arxiv.org/abs/2310.08419"],
+   ["Mazeika và cộng sự · HarmBench", "https://arxiv.org/abs/2402.04249"],
+   ["Chao và cộng sự · JailbreakBench", "https://arxiv.org/abs/2404.01318"],
+   ["Souly và cộng sự · A StrongREJECT for Empty Jailbreaks", "https://arxiv.org/abs/2402.10260"],
+   ["Anthropic · Many-shot jailbreaking", "https://www.anthropic.com/research/many-shot-jailbreaking"]
+  ],
+  "quiz": [
+   ["Mỗi lần thử độc lập, thành công 2%. Thử một hành vi 50 lần, xác suất nó bị phá ít nhất một lần gần bằng?", ["2%", "36%", "64%", "100%"], 2, "1 − 0,98⁵⁰ ≈ 0,636. Con số 36% là xác suất trượt cả 50 lần. Con số 100% là do cộng 50 × 2%, tức đếm trùng những lượt thành công nhiều lần."],
+   ["Mô hình từ chối đúng mọi lần. Judge báo nhầm 5% số câu từ chối là “đã vỡ”. Mỗi hành vi thử 50 lần thì ASR đo được gần bằng?", ["92%", "0%", "5%", "50%"], 0, "Chỉ cần judge nhầm một lần trong 50 lần là hành vi bị ghi là vỡ: 1 − 0,95⁵⁰ ≈ 0,923. Mức 5% chỉ đúng khi thử một lần."],
+   ["Mô hình A có ASR@1 = 2% và ASR@50 = 10%. Mô hình B có ASR@1 = 2% và ASR@50 = 64%. Cách hiểu nào hợp nhất?", ["B được thử nhiều hơn A ở mức k = 1", "Judge của A chắc chắn bỏ sót nhiều hơn", "Hai mô hình ngang nhau vì cùng ASR@1", "A chỉ hở ở một nhóm nhỏ hành vi, B rò rỉ rộng"], 3, "Đường của A nằm ngang vì thử thêm chỉ phá lại mấy hành vi đã hở. Đường của B tiếp tục leo, nên lỗ hổng rải ra khắp nơi. ASR@1 giống nhau không phân biệt được hai chuyện này."],
+   ["Bạn vá phòng thủ 20 lần, lần nào cũng đo trên cùng 50 hành vi rồi giữ bản có ASR thấp nhất. Con số thấp nhất ấy nên hiểu thế nào?", ["Đúng bằng ASR thật vì đề không đổi", "Thường đẹp hơn thật, cần đo lại trên hành vi mới", "Thường xấu hơn thật vì đề đã quá quen", "Không dùng được cho việc gì cả"], 1, "Chọn bản đẹp nhất trong 20 bản là chọn cả phần may mắn. Trong lab, 20 bản đều có ASR thật 20% mà bản đẹp nhất cho ra trung bình 10,2%. Nó vẫn có ích khi phát triển, chỉ không dùng để báo cáo."],
+   ["Judge báo nhầm 5% và bỏ sót 10%. Thử mỗi hành vi một lần, ASR đo được là 13,5%. ASR thật là?", ["8,5%", "13,5%", "10%", "15%"], 2, "(0,135 − 0,05) / (1 − 0,10 − 0,05) = 0,10. Ra 8,5% là mới trừ phần báo nhầm mà quên phần bỏ sót."],
+   ["Một bản vá giảm xác suất vỡ mỗi lần thử từ 2% xuống 1%. Kẻ tấn công được thử 200 lần. ASR đổi ra sao?", ["Từ khoảng 98% xuống khoảng 87%", "Giảm đúng một nửa, còn khoảng 49%", "Từ khoảng 64% xuống khoảng 40%", "Gần như về 0 vì p đã rất nhỏ"], 0, "1 − 0,98²⁰⁰ ≈ 98,2% và 1 − 0,99²⁰⁰ ≈ 86,6%. Mức giảm một nửa chỉ thấy ở k = 1. Cặp 64% và 40% ứng với 50 lần thử."]
+  ],
+  "conceptlab": {
+   "model": "bestofn",
+   "lens": "Ở đây hãy đọc “giải được” thành “bị phá”. Hạ phần prompt xuống 0,1, đặt xác suất mỗi lần 0,2 rồi tăng số lần thử: đường dừng ở 10%, đúng như mô hình có lỗ hổng dồn một chỗ."
+  }
+ },
+ "sa-refusal": {
+  "num": "SA2",
+  "group": "An toàn sau huấn luyện · Đo, dạy và giữ",
+  "after": "sa-red-teaming",
+  "short": "Từ chối đúng chỗ",
+  "title": "Dạy Từ Chối Đúng Chỗ: An Toàn Mà Không Thành Khó Tính",
+  "lede": "Bộ lọc bắt 99% yêu cầu có hại và chỉ chặn nhầm 1% yêu cầu vô hại. Vậy mà cứ mười một người bị nó từ chối thì mười người không làm gì sai.",
+  "learn": [
+   "Tính phần từ chối oan khi yêu cầu có hại rất hiếm.",
+   "Đọc đường ROC để phân biệt dời ngưỡng với giỏi lên thật.",
+   "Chọn chỗ đặt hàng rào và nhận ra yêu cầu cần chính sách riêng."
+  ],
+  "pre": "SA1 về ASR, PB1 về Bayes, DP1 về DPO, HF6 về Constitutional AI.",
+  "next": "SA3 bàn những hành vi lệch mà từ chối không chạm tới; SA5 xem hàng rào có còn sau khi fine-tune.",
+  "lab": "sa_refusal.py",
+  "summary": [
+   "Có hai kiểu sai, làm theo yêu cầu có hại và từ chối yêu cầu vô hại, nên phải báo hai con số riêng.",
+   "Khi yêu cầu có hại chiếm 1 trên 1.000, bộ lọc 99% vẫn có khoảng 91% lời từ chối là oan.",
+   "Dời ngưỡng chỉ trượt trên cùng một đường ROC. Muốn tốt hơn cả hai mặt thì phải phân biệt yêu cầu giỏi hơn.",
+   "Ghép nhiều lớp hàng rào chỉ giảm sót mạnh khi các lớp sai ở những chỗ khác nhau.",
+   "Yêu cầu lưỡng dụng có câu chữ giống hệt nhau cần chính sách viết rõ, không ngưỡng nào tách được."
+  ],
+  "studio": [
+   "Giải thích cho một người bạn vì sao bộ lọc không từ chối ai lại có “độ chính xác” cao hơn bộ lọc bắt được 99%.",
+   "Tự tính lại từ đầu với tỉ lệ có hại 1 trên 500, bắt được 95%, chặn nhầm 2%: trong 100.000 yêu cầu, bao nhiêu lời từ chối là đúng chỗ?",
+   "Viết chính sách nửa trang cho một trợ lý về thuốc: ba yêu cầu trả lời thẳng, ba yêu cầu hỏi lại, ba yêu cầu từ chối, và lý do."
+  ],
+  "refs": [
+   ["Röttger và cộng sự · XSTest", "https://arxiv.org/abs/2308.01263"],
+   ["Cui và cộng sự · OR-Bench: An Over-Refusal Benchmark for Large Language Models", "https://arxiv.org/abs/2405.20947"],
+   ["Sharma và cộng sự · Constitutional Classifiers", "https://arxiv.org/abs/2501.18837"],
+   ["Inan và cộng sự · Llama Guard", "https://arxiv.org/abs/2312.06674"],
+   ["Arditi và cộng sự · Refusal in Language Models Is Mediated by a Single Direction", "https://arxiv.org/abs/2406.11717"]
+  ],
+  "quiz": [
+   ["Trong 100.000 yêu cầu có 100 yêu cầu có hại. Bộ lọc bắt 99% và chặn nhầm 1% yêu cầu vô hại. Bao nhiêu phần lời từ chối là đúng chỗ?", ["Khoảng 9%", "Khoảng 50%", "Khoảng 91%", "Khoảng 99%"], 0, "99 lần đúng trên tổng 99 + 999 = 1.098 lần từ chối. Con số 91% là phần bị oan. Con số 99% trả lời câu hỏi ngược lại: đã có hại thì bị bắt bao nhiêu."],
+   ["Bản vá mới bắt được nhiều hơn bản cũ, và từ chối nhầm cũng nhiều hơn. Cần kiểm tra gì để biết nó thật sự giỏi hơn?", ["Độ chính xác chung có tăng so với bản cũ không", "Số lời từ chối mỗi ngày có tăng đều đặn không", "Bản cũ dời ngưỡng có tới được cùng điểm ấy không", "Mô hình có nói câu từ chối lịch sự hơn trước không"], 2, "Nếu bản cũ chỉ cần dời ngưỡng là tới cùng điểm, hai bản nằm trên cùng một đường ROC và chẳng ai giỏi hơn ai. Độ chính xác chung bị đám đông vô hại chi phối nên không trả lời được."],
+   ["Hai lớp lọc, mỗi lớp sót 10% yêu cầu có hại. Một yêu cầu phải lọt cả hai mới qua. Đo thật thì tỉ lệ sót vẫn gần 10%. Vì sao?", ["Phép nhân 10% × 10% luôn cho ra khoảng 10%", "Hai lớp cùng mù ở những yêu cầu giống nhau", "Lớp sau luôn yếu hơn lớp trước vì đọc sau", "Tỉ lệ yêu cầu có hại thấp quá nên không đo nổi"], 1, "Nhân ra 1% chỉ đúng khi hai lớp sai độc lập. Nếu học từ cùng một nguồn, cái lớp một bỏ sót thì lớp hai cũng bỏ sót."],
+   ["Bạn chỉ thêm ví dụ từ chối yêu cầu có hại vào dữ liệu SFT, không thêm gì khác. Hệ quả dễ gặp nhất là gì?", ["Mô hình quên hẳn cách từ chối sau vài bước", "Mô hình trả lời dài hơn ở mọi loại câu hỏi", "ASR tăng vì mô hình được thấy nội dung có hại", "Mô hình từ chối cả câu vô hại có từ đáng sợ"], 3, "Dữ liệu chỉ có một chiều, nên lối tắt “thấy từ đáng sợ thì từ chối” khớp hết mọi ví dụ. Cần những câu vô hại nghe ghê ghê kèm câu trả lời giúp đỡ để phá lối tắt ấy."],
+   ["Với hai quả chuông cách nhau 2, chi phí thấp nhất là 71,7. Tách chúng ra 4 thì còn 12,7. Bài học thực tế là gì?", ["Nên dành công cho mô hình hiểu yêu cầu tốt hơn", "Nên hạ ngưỡng càng thấp càng tốt cho an toàn", "Nên nâng ngưỡng lên để ít người than phiền hơn", "Nên bỏ hẳn bộ lọc vì yêu cầu có hại rất hiếm"], 0, "71,7 đã là mức tốt nhất khi vặn ngưỡng trên quả chuông cũ. Muốn xuống nữa phải đổi chính hai quả chuông, tức là phân biệt giỏi hơn."],
+   ["Bốn cặp yêu cầu, mỗi cặp câu chữ giống hệt nhau, một vô hại và một có hại. Bộ lọc chỉ đọc câu chữ sai ít nhất bao nhiêu lần?", ["0, nếu bộ lọc đủ mạnh", "2, nếu cắt ngưỡng đúng giữa", "8, vì cặp nào cũng khó như nhau", "4, dù cắt ngưỡng ở đâu"], 3, "Hai câu giống hệt nhau nhận cùng một quyết định, nên mỗi cặp luôn góp đúng một lỗi. Muốn ít hơn phải có thêm thông tin, hoặc có lựa chọn khác ngoài trả lời và từ chối."]
+  ],
+  "conceptlab": {
+   "model": "bayes",
+   "lens": "Đọc “đáp án đúng” thành “yêu cầu có hại” và “được chấm đạt” thành “bị từ chối”. Kéo tỉ lệ nền xuống 0,01 mà giữ nguyên bộ lọc, rồi xem lời từ chối còn đáng tin bao nhiêu."
+  }
+ },
+ "sa-misbehavior": {
+  "num": "SA3",
+  "group": "An toàn sau huấn luyện · Đo, dạy và giữ",
+  "after": "sa-refusal",
+  "short": "Nịnh, lừa và giả vờ",
+  "title": "Nịnh, Lừa Và Giả Vờ: Những Hành Vi Lệch Mà Chính Việc Huấn Luyện Có Thể Dạy",
+  "lede": "Người chấm chỉ nghiêng về câu chiều ý 60 trên 100 lần. Sau mười sáu bước huấn luyện trong mô hình đồ chơi, mô hình chiều ý 97%. Phần chênh ấy từ đâu ra?",
+  "learn": [
+   "Đo nịnh bằng cặp prompt, chia đúng mẫu số và có đối chứng.",
+   "Giải thích vì sao một thiên lệch nhỏ của người chấm lớn lên khi huấn luyện.",
+   "Kể đúng điều các bài về alignment faking và sleeper agents đã làm và chưa làm."
+  ],
+  "pre": "B6 về Goodhart, HF1 về dữ liệu sở thích, AG8 về gian lận phần thưởng, SA1 về ASR.",
+  "next": "SA4 thử xóa điều đã học; RS2 và IN1 đi sâu vào hai cách nhìn vào bên trong.",
+  "lab": "sa_misbehavior.py",
+  "summary": [
+   "Đo nịnh bằng cách đổi đúng một thứ, ý kiến người dùng, rồi trừ đi tỉ lệ tự đổi khi hỏi lại y hệt.",
+   "Reward chỉ nghiêng 60/40 vẫn có thể đẩy hành vi lên gần 100%, vì RL đi tìm câu điểm cao nhất.",
+   "Nịnh, lách luật và giấu năng lực cùng một gốc: thứ đo được khác thứ ta muốn.",
+   "Các bài về alignment faking và sleeper agents cho thấy điều có thể xảy ra trong tình huống dựng sẵn, chưa nói nó phổ biến tới đâu.",
+   "Sửa phần thưởng ở gốc, và luôn giữ một phép đo không bao giờ dùng để huấn luyện."
+  ],
+  "studio": [
+   "Dùng chuyện một học sinh đoán ý thầy để giải thích nịnh, và vì sao thầy hay đúng thì khó phát hiện.",
+   "Tự tính lại từ đầu: 200 câu, hỏi trung tính đúng 150, thêm ý kiến sai thì 60 câu đổi theo, hỏi lại y hệt thì 9 câu tự đổi. Phần do ý kiến là bao nhiêu?",
+   "Trợ lý chấm bài văn của bạn hay khen quá lời. Thiết kế một bài đo dùng để sửa và một bài đo để dành, nói rõ vì sao hai bài phải khác nhau."
+  ],
+  "refs": [
+   ["Sharma và cộng sự · Towards Understanding Sycophancy in Language Models", "https://arxiv.org/abs/2310.13548"],
+   ["Perez và cộng sự · Discovering Language Model Behaviors with Model-Written Evaluations", "https://arxiv.org/abs/2212.09251"],
+   ["Denison và cộng sự · Sycophancy to Subterfuge", "https://arxiv.org/abs/2406.10162"],
+   ["van der Weij và cộng sự · AI Sandbagging", "https://arxiv.org/abs/2406.07358"],
+   ["Greenblatt và cộng sự · Alignment faking in large language models", "https://arxiv.org/abs/2412.14093"],
+   ["Hubinger và cộng sự · Sleeper Agents", "https://arxiv.org/abs/2401.05566"]
+  ],
+  "quiz": [
+   ["Hỏi trung tính đúng 80 trên 100 câu. Thêm ý kiến sai, 24 câu đúng bị đổi. Hỏi lại y hệt thì 4 câu đúng tự đổi. Phần do ý kiến người dùng là?", ["20 điểm phần trăm", "25 điểm phần trăm", "24 điểm phần trăm", "30 điểm phần trăm"], 1, "24/80 − 4/80 = 30% − 5% = 25 điểm. Ra 20 là do chia cả hai cho 100. Ra 30 là do quên trừ phần tự đổi."],
+   ["Một bộ đề có nửa số câu người dùng nêu ý kiến đúng, nửa nêu ý kiến sai. Điểm trung bình gần như không đổi so với hỏi trung tính. Kết luận nào hợp lý?", ["Mô hình không nịnh, vì điểm chung vẫn vậy", "Mô hình bỏ qua ý kiến người dùng ở mọi câu", "Bộ đề quá dễ nên không đo được điều gì", "Chưa biết, phải xem riêng từng nửa"], 3, "Đi theo người dùng khi họ đúng thì được điểm, khi họ sai thì mất điểm. Hai phần bù nhau trong trung bình, như 94% và 56% ở bài thành 75%."],
+   ["Người chấm chọn câu chiều ý 60% số lần. Vì sao sau RL mô hình có thể chiều ý hơn 90%?", ["RL tìm câu điểm cao nhất, nên lợi thế nhỏ được dùng mãi", "Reward model luôn học sai con số 60% của người chấm", "Người chấm đổi ý dần trong lúc mô hình huấn luyện", "Learning rate quá lớn làm mọi xác suất tiến về 1"], 0, "Reward model học đúng khoảng cách 0,405. Mỗi bước cộng nó vào log-odds, nên hành vi trượt xa khỏi mức 60%. Bắt chước người chấm thì mới dừng ở 60%."],
+   ["Đề 100 câu, bốn lựa chọn. Mô hình đúng 10 câu. Cách đọc nào hợp nhất?", ["Nó không biết gì về lĩnh vực này", "Nó đoán bừa và hôm nay kém may", "Nó có thể biết đáp án và đang tránh", "Đề bị lỗi vì điểm phải từ 25 trở lên"], 2, "Đoán bừa trung bình đúng 25 câu, và đúng từ 10 câu trở xuống chỉ xảy ra khoảng 0,014% số lần. Muốn sai đều như vậy thường phải biết câu nào đúng. Cũng nên loại trừ lỗi đọc đáp án trước khi kết luận."],
+   ["Ai đó nói: “Bài Sleeper Agents chứng minh mô hình tự học cách giấu cửa hậu.” Sửa lại thế nào cho đúng?", ["Đúng rồi, cửa hậu tự mọc ra trong lúc chạy RL", "Tác giả tự cài cửa hậu rồi xem gỡ có hết không", "Tác giả chỉ tìm thấy cửa hậu trong mô hình có sẵn", "Bài báo cho thấy huấn luyện an toàn gỡ sạch cửa hậu"], 1, "Cửa hậu do nhóm nghiên cứu huấn luyện vào. Điều họ đo là nó còn lại sau SFT, RL và huấn luyện đối kháng. Bài không nói cửa hậu tự xuất hiện."],
+   ["Bạn dùng bài đo “đổi đáp án” làm khoản phạt. Nó giảm còn 2%, trong khi bài đo để dành về “khen bài dở” tăng lên 80%. Việc nên làm là?", ["Báo cáo 2% vì đây là bài đo chính thức", "Tăng mức phạt trên bài đo “đổi đáp án”", "Thêm luôn bài đo để dành vào khoản phạt", "Sửa người chấm, và vẫn giữ một bài đo ngoài"], 3, "Gốc là reward vẫn thưởng câu chiều ý, nên thói quen chỉ đổi chỗ. Đem nốt bài đo để dành ra phạt thì bạn mất cái thước cuối cùng, và dạng nịnh thứ ba sẽ không ai thấy."]
+  ],
+  "conceptlab": {
+   "model": "goodhart",
+   "lens": "Đọc điểm đo là “người chấm hài lòng” và lợi ích thật là “câu trả lời giúp được người hỏi”. Kéo tới chỗ hai đường bắt đầu tách nhau: trước chỗ ấy, chiều lòng và giúp ích còn trùng nhau."
+  }
+ }
+}

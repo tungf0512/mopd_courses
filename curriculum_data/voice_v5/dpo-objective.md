@@ -22,13 +22,13 @@ RLHF cần hai chặng: học một mô hình chấm điểm, rồi dùng RL đ�
 - Giải thích vì sao nhiều reward khác nhau cho cùng một policy, và vì sao điểm ngầm có $Z=1$.
 - Suy ra loss DPO từ Bradley–Terry, và chỉ đúng chỗ $\log Z$ triệt tiêu.
 - Tách điều đúng trong trường hợp lý tưởng khỏi điều xảy ra khi huấn luyện mạng nơ-ron trên dữ liệu có hạn.
-.pre B6 và HF2 về Bradley–Terry; HF3 về mục tiêu có KL; B7, F2 và F3.
+.pre B6 và HF2 về Bradley–Terry; HF3 về mục tiêu reward trừ KL và nghiệm của nó; F2 về KL.
 .next DP2 về gradient và $\beta$; DP3 về cách chấm điểm đúng đoạn văn; S6 nhìn lại toàn cảnh và chạy DPO trên GPU.
 [[/]]
 
 ## DP1.1 | Ba mảnh ghép
 
-Dữ liệu sở thích chỉ nói "người chấm chọn câu A thay vì câu B". Nó không cho biết A được mấy điểm. Vậy mà cuối cùng ta lại muốn có một policy, tức một phân phối trên các câu trả lời. Giữa hai đầu ấy có ba mảnh: dữ liệu so sánh, một mô hình xác suất cho việc so sánh, và một mục tiêu để chọn policy. Hai mảnh bạn đã gặp riêng: Bradley–Terry ở [HF2](lesson:hf-reward), mục tiêu reward trừ KL ở [HF3](lesson:hf-objective). Hôm nay ta ghép chúng lại thành công thức DPO, rồi tới [S6](lesson:sys-dpo) bạn sẽ chạy nó trọn vẹn.
+Dữ liệu sở thích chỉ nói "người chấm chọn câu A thay vì câu B". Nó không cho biết A được mấy điểm. Vậy mà cuối cùng ta lại muốn có một policy, tức một phân phối trên các câu trả lời. Giữa hai đầu ấy có ba mảnh: dữ liệu so sánh, một mô hình xác suất cho việc so sánh, và một mục tiêu để chọn policy. Hai mảnh sau bạn đã gặp riêng. [HF2](lesson:hf-reward) dùng Bradley–Terry để đổi chênh lệch điểm thành xác suất thắng. [HF3](lesson:hf-objective) chọn policy bằng cách lấy reward trừ đi phí KL. Hôm nay ta ghép chúng lại thành công thức DPO, rồi tới [S6](lesson:sys-dpo) bạn sẽ chạy nó trọn vẹn.
 
 Để tập trung vào ý chính, ta làm việc trong một thế giới thu nhỏ. Giữ một prompt $x$ cố định và một tập câu trả lời hữu hạn. Gọi $q(y\mid x)$ là mô hình tham chiếu, dương trên mọi câu trong tập. Gọi $\pi$ là policy cần tìm, được chọn tự do trong mọi phân phối. Gọi $r$ là reward, hữu hạn, và $\beta>0$ là một hệ số. Mạng nơ-ron thật thì bị ràng buộc hơn: các prompt dùng chung trọng số, dữ liệu có hạn, optimizer không hoàn hảo. Ta sẽ quay lại chuyện này ở cuối bài.
 
@@ -50,7 +50,13 @@ Giả sử có người đưa sẵn cho ta reward $r$. Ta muốn policy kiếm �
 
 $$J(\pi)=\mathbb{E}_{y\sim\pi}[r(y)]-\beta\,\mathrm{KL}(\pi\,\|\,q)$$
 
-Thử đoán lời giải: lấy $q$, nhân thêm trọng số cho câu có reward cao, rồi chuẩn hóa. Đặt $\pi_r(y)=q(y)\,e^{r(y)/\beta}/Z$, với $Z=\sum_y q(y)\,e^{r(y)/\beta}$. Để kiểm tra, lấy log hai vế và chuyển $r$ sang một bên: $r=\beta\log(\pi_r/q)+\beta\log Z$. Thay vào $J$. Số hạng $\log q$ trong reward và trong KL triệt tiêu nhau, còn lại $\beta\log Z$ trừ đi $\beta$ lần KL giữa $\pi$ và $\pi_r$.
+HF3 đã tìm ra nghiệm bằng đạo hàm. Ở đây ta đoán thẳng nghiệm rồi kiểm tra, vì chính bước kiểm tra sẽ được dùng lại ở mục sau. Lấy $q$, nhân thêm trọng số cho câu có reward cao, rồi chuẩn hóa: $\pi_r(y)=q(y)\,e^{r(y)/\beta}/Z$, với $Z=\sum_y q(y)\,e^{r(y)/\beta}$.
+
+Lấy log hai vế và chuyển $r$ sang một bên, ta được
+
+$$r(y)=\beta\log\frac{\pi_r(y)}{q(y)}+\beta\log Z$$
+
+Thay biểu thức này vào $J$, và viết KL ra thành $\mathbb{E}_{y\sim\pi}[\log\pi(y)-\log q(y)]$. Hai số hạng $\log q$ triệt tiêu nhau. Dưới dấu kỳ vọng chỉ còn $\beta[\log\pi_r(y)-\log\pi(y)]$, tức $-\beta\,\mathrm{KL}(\pi\,\|\,\pi_r)$, cộng với $\beta\log Z$ đứng ngoài.
 
 [[9 formula]]
 % công thức (giữ nguyên): \pi_r(y\mid x)=\frac{q(y\mid x)e^{r(x,y)/\beta}}{Z(x)},\qquad J(\pi)=\beta\log Z(x)-\beta D_{\mathrm{KL}}(\pi\Vert\pi_r)
@@ -65,7 +71,7 @@ Hệ số $\beta$ là *giá* phải trả cho mỗi đơn vị KL. Giá càng ca
 
 Đây là bước then chốt của DPO. Ta vừa đi từ reward sang policy. Công thức $r=\beta\log(\pi_r/q)+\beta\log Z$ cho phép đi chiều ngược lại: nhìn policy, đọc ra reward.
 
-Có điều, đọc ra được không trọn vẹn. Cộng cùng một hằng số $c$ vào reward của mọi câu trả lời cho prompt $x$, thì mọi trọng số đều nhân thêm $e^{c/\beta}$. Khi chuẩn hóa, thừa số ấy biến mất và policy không đổi. Vậy một policy ứng với cả một họ reward, chỉ hơn kém nhau một hằng số theo từng prompt. Nhìn policy, bạn biết câu này hơn câu kia bao nhiêu điểm, nhưng không biết mức điểm tuyệt đối.
+Có điều, đọc ra được không trọn vẹn. Cộng cùng một hằng số $c$ vào reward của mọi câu trả lời cho prompt $x$, thì mọi trọng số đều nhân thêm $e^{c/\beta}$. Khi chuẩn hóa, thừa số ấy biến mất và policy không đổi, y như khi ta cộng cùng một số vào mọi logit của softmax. Vậy một policy ứng với cả một họ reward, chỉ hơn kém nhau một hằng số theo từng prompt. Nhìn policy, bạn biết câu này hơn câu kia bao nhiêu điểm, nhưng không biết mức điểm tuyệt đối.
 
 DPO chọn trong họ ấy một đại diện tiện nhất, gọi là reward ngầm:
 
@@ -73,16 +79,24 @@ $$\tilde r_\pi(y)=\beta\log\frac{\pi(y)}{q(y)}$$
 
 Đại diện này có hằng số chuẩn hóa đúng bằng 1, vì $\sum_y q(y)\,e^{\tilde r_\pi(y)/\beta}=\sum_y\pi(y)=1$. Đó là do cách ta chọn; một reward thô bất kỳ thì $Z$ có thể khác 1. Cũng để ý rằng đổi $q$ mà giữ $\pi$ thì $\tilde r_\pi$ đổi theo. Nó chấm điểm *so với tham chiếu*, chưa phải thang đo chất lượng dùng chung cho mọi mô hình.
 
+:::slow Đọc ngược một policy thì ra những số nào?
+Mượn ví dụ ở HF3: $q=[1/2;\,1/2]$, $r=[0;\,\ln3]$, $\beta=1$, nghiệm là $[1/4;\,3/4]$. Bây giờ giấu $r$ đi, chỉ đưa bạn $q$ và nghiệm. Câu thứ nhất giảm còn một nửa, điểm ngầm là $\ln\frac12$. Câu thứ hai tăng gấp rưỡi, điểm ngầm là $\ln\frac32$. Hiệu của chúng là $\ln3$, đúng hiệu ban đầu. Còn từng số thì đều thấp hơn bản gốc $\ln2$. Đó là $\log Z$, phần mà policy không kể cho bạn.
+:::
+
+:::far Teacher trừ mô hình gốc cũng là một reward ngầm
+Về cuối khóa, [MR6](lesson:mr6) lấy logit của teacher trừ logit của mô hình gốc trước khi teacher được RL, rồi cộng phần chênh ấy vào student. Sai khác một hằng số theo từng vị trí, phần chênh chính là $\log(\pi/q)$ của mục này: reward mà RL đã ngầm dạy cho teacher, đo trong đơn vị $\beta$. Còn "cộng vào logit của student rồi đưa qua softmax" chính là phép nhân $q\,e^{r/\beta}$, với student đóng vai $q$.
+:::
+
 ## DP1.4 | Ghép với dữ liệu so sánh, và $\log Z$ biến mất
 
-Mảnh cuối là Bradley–Terry: xác suất A thắng B phụ thuộc vào hiệu điểm, $P(A\succ B\mid x)=\sigma(r(x,A)-r(x,B))$. Thay reward bằng biểu thức vừa đảo ngược. Cả hai câu cùng prompt nên cùng có $\beta\log Z(x)$, và khi lấy hiệu thì nó triệt tiêu. May mắn ở chỗ $Z(x)$ là tổng trên mọi câu trả lời, thứ mà với LLM ta không thể tính nổi. Phần còn lại chỉ gồm các log-xác suất tính được:
+Hằng số không đọc được ấy có cản đường ta không? Mảnh cuối, Bradley–Terry, chỉ dùng hiệu điểm: $P(A\succ B\mid x)=\sigma(r(x,A)-r(x,B))$, với $\sigma$ là hàm sigmoid. Thay reward bằng biểu thức vừa đảo ngược. Cả hai câu cùng prompt nên cùng có $\beta\log Z(x)$, và khi lấy hiệu thì nó triệt tiêu. Đây là chỗ may mắn nhất của phép suy, vì $Z(x)$ là tổng trên mọi câu trả lời, thứ mà với LLM ta không thể tính nổi. Phần còn lại chỉ gồm các log-xác suất tính được:
 
 [[16 formula]]
 % công thức (giữ nguyên): P_\theta(A\succ B\mid x)=\sigma(m_\theta),\quad m_\theta=\beta\log\frac{\pi_\theta(A\mid x)q(B\mid x)}{\pi_\theta(B\mid x)q(A\mid x)},\quad\ell=\operatorname{softplus}(-m_\theta)
-.cap $m_\theta$ là hiệu hai reward ngầm. Người chấm chọn A thì loss là $-\log\sigma(m_\theta)$, cũng chính là $\operatorname{softplus}(-m_\theta)$.
+.cap $m_\theta$ là hiệu hai reward ngầm. Người chấm chọn A thì loss là $-\log\sigma(m_\theta)=\log(1+e^{-m_\theta})$, viết gọn là $\operatorname{softplus}(-m_\theta)$.
 [[/]]
 
-Vậy DPO là đi tìm $\theta$ sao cho dữ liệu so sánh có khả năng xảy ra cao nhất, giống một bài toán phân loại. Nó không gán reward 1 cho câu thắng, 0 cho câu thua rồi chạy PPO.
+Vậy DPO là đi tìm $\theta$ sao cho dữ liệu so sánh có khả năng xảy ra cao nhất. Đây vẫn là loss của reward model ở HF2, tức cross-entropy hai lớp "A thắng" và "B thắng". Khác ở chỗ hiệu điểm bây giờ đọc ra từ chính policy, nên học chấm điểm và học trả lời là một việc. DPO không gán reward 1 cho câu thắng, 0 cho câu thua rồi chạy PPO.
 
 Phép triệt tiêu cần hai câu trả lời cho *cùng một prompt*. Hai câu thuộc hai prompt khác nhau có hai hằng số khác nhau, và $\log Z$ sẽ ở lại. Phép suy cũng dùng log-xác suất của *cả câu*. Nếu bạn đổi sang trung bình mỗi token, đó đã là một điểm số khác và phép suy này không còn áp dụng. [DP3](lesson:dpo-contracts) xem kỹ cách tính đúng log-xác suất của đoạn trả lời trong mã.
 
@@ -92,15 +106,15 @@ Phép triệt tiêu cần hai câu trả lời cho *cùng một prompt*. Hai câ
 
 ## DP1.5 | Sinh ra B một nửa số lần, nhưng B thắng bốn phần năm
 
-Giờ thay số. Hai câu trả lời A và B, tham chiếu nghiêng hẳn về A: $q(A)=0{,}8$, $q(B)=0{,}2$. Reward thì thích B hơn: $r(A)=0$, $r(B)=\ln4$. Lấy $\beta=1$. Trọng số chưa chuẩn hóa của A là $0{,}8\times e^0=0{,}8$, của B là $0{,}2\times4=0{,}8$. Hai bên bằng nhau, $Z=1{,}6$, nên policy tối ưu sinh mỗi câu với xác suất $0{,}5$.
+Có một điều dễ hiểu lầm: người chấm thích B hơn hẳn thì mô hình tối ưu cũng phải nói B hơn hẳn. Thay số vào sẽ thấy chưa chắc. Hai câu trả lời A và B, tham chiếu nghiêng hẳn về A: $q(A)=0{,}8$, $q(B)=0{,}2$. Reward thì thích B hơn: $r(A)=0$, $r(B)=\ln4$. Lấy $\beta=1$. Trọng số chưa chuẩn hóa của A là $0{,}8\times e^0=0{,}8$, của B là $0{,}2\times4=0{,}8$. Hai bên bằng nhau, $Z=1{,}6$, nên policy tối ưu sinh mỗi câu với xác suất $0{,}5$.
 
-Vậy hai câu hay ngang nhau chăng? Bradley–Terry trả lời khác: B thắng A với xác suất $\sigma(\ln4)=4/5$. Hai con số không mâu thuẫn. Reward kéo về B vừa đủ để bù cho việc tham chiếu nghiêng về A, nên xác suất *sinh ra* cân bằng, còn xác suất *được thích hơn* thì không.
+Nhìn hai số $0{,}5$ mà bảo hai câu hay ngang nhau thì sai. Theo Bradley–Terry, B thắng A với xác suất $\sigma(\ln4)=4/5$. Hai con số không mâu thuẫn. Reward kéo về B vừa đủ để bù cho việc tham chiếu nghiêng về A, nên xác suất *sinh ra* cân bằng, còn xác suất *được thích hơn* thì không.
 
 Con số thứ ba là reward ngầm. Với A là $\ln(0{,}5/0{,}8)\approx-0{,}4700$, với B là $\ln(0{,}5/0{,}2)\approx0{,}9163$. Hiệu của chúng đúng bằng $\ln4$. Cộng $\ln1{,}6$ vào cả hai, ta lấy lại được 0 và $\ln4$ ban đầu. Điểm của A âm không có nghĩa A là câu trả lời sai: dời cả thang điểm lên xuống thì phép so sánh vẫn thế. Khi đọc log huấn luyện, bạn hãy tập hỏi mình đang nhìn con số nào trong ba con số này. Và không con số nào cho biết câu trả lời có đúng sự thật hay không.
 
 ## DP1.6 | "DPO tương đương RLHF", đúng tới đâu?
 
-Câu này hay được trích dẫn, nên ta xem nó cần những gì. Sở thích của người chấm phải thật sự theo Bradley–Terry với một reward nào đó. Dữ liệu phải phủ đủ những câu cần so. Policy phải biểu diễn được lời giải tối ưu. Và bài toán tối ưu phải được giải tới nơi. Khi đủ cả bốn, khớp dữ liệu bằng DPO dẫn tới đúng policy tối ưu của mục tiêu có KL ở đầu bài. Cái lợi của DPO là khỏi phải huấn luyện một mô hình reward riêng rồi chạy RL. Còn việc thu thập, chấm dữ liệu và cái khó của chuyện suy ra điểm số từ các phép so sánh thì vẫn nguyên đó.
+Câu này hay được trích dẫn, nên ta xem nó cần những gì. Trước hết, sở thích của người chấm phải thật sự theo Bradley–Terry với một reward nào đó, và dữ liệu phải phủ đủ những câu cần so. Về phía mô hình, policy phải biểu diễn được lời giải tối ưu, và bài toán tối ưu phải được giải tới nơi. Khi đủ cả bốn điều, khớp dữ liệu bằng DPO dẫn tới đúng policy tối ưu của mục tiêu có KL ở đầu bài. Cái lợi của DPO là khỏi phải huấn luyện một mô hình reward riêng rồi chạy RL. Còn việc thu thập, chấm dữ liệu và cái khó của chuyện suy ra điểm số từ các phép so sánh thì vẫn nguyên đó.
 
 Ngoài đời, từng giả định đều có thể lung lay. Các câu trả lời có thể chia thành những nhóm chưa từng được so với nhau. Nhãn có thể một chiều tới mức điểm số cứ thế chạy ra vô cùng. Cũng có khi không thang điểm nào giải thích nổi các lựa chọn. Rồi mạng nơ-ron còn phải tối ưu được và áp dụng được cho prompt mới. Vì vậy, với một bộ dữ liệu hữu hạn, định lý ở trên chưa hứa rằng bạn sẽ thu được $\pi_r$ của "reward thật". [DP4](lesson:dpo-coverage) và [DP5](lesson:dpo-noise-evaluation) tính cụ thể những trường hợp này.
 

@@ -1,0 +1,8 @@
+$W,\ \widehat W$ :: Ma trận trọng số của một lớp, bản gốc và bản đã làm tròn :: QZ2.2
+$X$ :: Các đầu vào thật của lớp, mỗi cột là một mẫu hiệu chỉnh :: QZ2.2
+$d$ :: Sai số của một hàng trọng số, $w-\widehat w$ :: QZ2.2
+$H$ :: $XX^\top$: ô trên đường chéo đo đầu vào mạnh cỡ nào, ô ngoài đường chéo đo hai đầu vào đi cùng nhau tới đâu :: QZ2.2
+$d^\top Hd$ :: Tổng bình phương độ lệch ở đầu ra do sai số $d$ gây ra :: QZ2.2
+$x_1,\ x_2$ :: Giá trị của đầu vào thứ nhất và thứ hai trên tất cả các mẫu :: QZ2.3
+$\Delta w_2$ :: Độ dịch của trọng số thứ hai để bù cho phần sai của trọng số thứ nhất, không phải thang chia ở QZ1 :: QZ2.3
+$w$ :: Trong phần QAT: bản trọng số nhiều bit được giữ phía sau, còn lượt đi dùng bản đã làm tròn :: QZ2.5

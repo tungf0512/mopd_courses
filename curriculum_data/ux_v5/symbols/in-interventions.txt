@@ -1,0 +1,6 @@
+$\Delta$ :: Hiệu logit: logit của đáp án đúng trừ logit của đáp án sai, là thước đo câu trả lời trong cả bài :: IN3.2
+$A,\ B,\ C,\ D$ :: Bốn nút của mạng đồ chơi; $A$ cộng thẳng, $B$ và $C$ nhân với nhau, $D$ không nối tới đầu ra :: IN3.2
+$\Delta_{\text{sạch}},\ \Delta_{\text{hỏng}}$ :: Hiệu logit của lần chạy có đáp án rõ và của lần chạy đã đổi một chữ trong prompt :: IN3.2
+$\Delta_{\text{sau khi chép}}$ :: Hiệu logit khi chạy lần hỏng nhưng thay một vài nút bằng giá trị của lần sạch :: IN3.2
+$v$ :: Vector lái, bằng trung bình activation nhóm này trừ trung bình nhóm kia :: IN3.5
+$\alpha$ :: Hệ số nhân với $v$ trước khi cộng vào activation, tức liều lượng; không phải $\alpha$ của LoRA :: IN3.5

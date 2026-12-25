@@ -19,8 +19,8 @@ Pre-norm hay post-norm, LayerNorm hay RMSNorm, chiều ẩn vì sao lại là 11
 - Tính LayerNorm và RMSNorm trên cùng một vector, nói rõ trục nào, $\varepsilon$ và các hệ số học được làm gì.
 - Đếm tham số của MLP thường và SwiGLU từ shape của các ma trận.
 - Suy tính chất khoảng cách của RoPE và giữ đúng quy ước vị trí khi có cache.
-.pre F5 và F7 về residual và khối Transformer; B7 và TF2 về đạo hàm; F6 về cache theo từng khối token.
-.next N5 đọc mã nguồn và tự xây TinyGPT; SF1 và SF4 về gradient và adapter.
+.pre F7 về các bộ phận của khối; F5 về lối đi thẳng qua residual; NM2 về những hướng mà lớp chuẩn hóa xóa; PE2 về phép xoay của RoPE; B7 về Jacobian.
+.next F8 cho mô hình học và viết; N5 đọc mã nguồn và tự xây TinyGPT; SF4 gắn adapter vào các ma trận của khối.
 [[/]]
 
 ## TF3.1 | Bốn bộ phận, bốn công việc
@@ -46,7 +46,7 @@ $F$ có thể là attention, thứ trộn các token với nhau, hoặc FFN, th�
 
 ## TF3.2 | Lối đi thẳng của gradient
 
-Hai công thức trên chỉ khác nhau chỗ đặt chữ $N$. Lấy đạo hàm thì sự khác biệt lộ ra ngay:
+Hai công thức trên chỉ khác nhau chỗ đặt chữ $N$. Gọi $J_F$ và $J_N$ là Jacobian, tức ma trận đạo hàm, của $F$ và của $N$. Với pre-norm, đạo hàm của $h$ là $I$, còn $F(N(h))$ là hai hàm lồng nhau nên quy tắc chuỗi cho $J_FJ_N$. Với post-norm, phần bên trong $h+F(h)$ có đạo hàm $I+J_F$, rồi cả cụm đi qua $N$:
 
 [[8 formula]]
 % công thức (giữ nguyên): J_{\rm pre}=I+J_FJ_N,\qquad J_{\rm post}=J_N(I+J_F)
@@ -55,7 +55,11 @@ Hai công thức trên chỉ khác nhau chỗ đặt chữ $N$. Lấy đạo hà
 
 Với pre-norm, $J_F$ được tính tại $N(h)$. Số hạng $I$ nghĩa là có một phần gradient đi thẳng từ đầu ra về đầu vào, không qua chuẩn hóa. Với post-norm, $J_N$ được tính tại $h+F(h)$, và phần đi thẳng cũng phải chui qua nó. Đó là lý do người ta hay dùng công thức này để giải thích vì sao pre-norm thường dễ tối ưu.
 
-Tới đây rất dễ kết luận "pre-norm thì gradient luôn ổn, khỏi cần warmup". Công thức chưa nói thế. Hai số hạng $I$ và $J_FJ_N$ có thể cộng dồn hoặc triệt tiêu nhau, và qua nhiều tầng, các ma trận này còn nhân với nhau. Cách khởi tạo, hệ số của residual, độ sâu, phép chuẩn hóa cuối cùng và optimizer đều góp phần vào kết quả.
+:::slow Xếp 12 khối lên nhau thì chữ $I$ đáng giá bao nhiêu?
+Coi mọi thứ là số thường và tự đặt $J_F=0{,}1$, $J_N=0{,}5$ ở mọi khối. Pre-norm cho mỗi khối hệ số $1+0{,}1\times0{,}5=1{,}05$. Post-norm cho $0{,}5\times(1+0{,}1)=0{,}55$. Gradient đi qua 12 khối là nhân 12 lần: $1{,}05^{12}\approx1{,}8$, còn $0{,}55^{12}\approx0{,}0008$. Cùng hai con số, chỉ khác chỗ đặt $N$. Trong mạng thật $J_N$ không cố định như vậy; ví dụ này chỉ để thấy cơ chế.
+:::
+
+Tới đây rất dễ kết luận "pre-norm thì gradient luôn ổn, khỏi cần warmup" (warmup là đoạn đầu tăng dần learning rate). Công thức chưa nói thế. Hai số hạng $I$ và $J_FJ_N$ có thể cộng dồn hoặc triệt tiêu nhau, và qua nhiều tầng, các ma trận này còn nhân với nhau. Cách khởi tạo, hệ số của residual, độ sâu, phép chuẩn hóa cuối cùng và optimizer đều góp phần vào kết quả.
 
 Xiong và cộng sự phân tích chuyện này lúc khởi tạo, trong một thiết lập cụ thể. Transformer nguyên bản dùng post-norm. Nhiều decoder về sau dùng pre-norm, song không phải tất cả.
 
@@ -69,9 +73,9 @@ với $\mu$ là trung bình của các đặc trưng, và $\operatorname{var}(h)
 
 Thử với $h=[1;3]$ và $\varepsilon=0$. LayerNorm cho $[-1;+1]$. RMSNorm cho $[1/\sqrt5;\,3/\sqrt5]$. Bây giờ cộng $3$ vào cả hai đặc trưng, được $[4;6]$. LayerNorm vẫn cho $[-1;+1]$, vì nó trừ trung bình nên quên mất phần dời. RMSNorm không trừ trung bình nên cho kết quả khác.
 
-Còn nhân $h$ với một số dương thì sao? Khi $\varepsilon=0$, cả hai đều giữ nguyên kết quả, tức là cả hai quên độ lớn. Với $\varepsilon>0$, điều này chỉ còn gần đúng. $\varepsilon$ cũng cứu ta khỏi chia cho 0 khi phương sai hoặc RMS bằng 0.
+Nhân $h$ với một số dương thì khác: khi $\varepsilon=0$, cả hai đều giữ nguyên kết quả, tức là cả hai quên độ lớn. Với $\varepsilon>0$, điều này chỉ còn gần đúng. $\varepsilon$ cũng cứu ta khỏi chia cho 0 khi phương sai hoặc RMS bằng 0.
 
-Quên độ lớn ở nhánh phụ có làm mất nó khỏi mô hình không? Không, vì đường residual vẫn mang nguyên $h$. Sau phần lõi, nhiều kiến trúc còn nhân với hệ số $\gamma$ và cộng $\beta$ học được. Có mô hình dùng RMSNorm với $\gamma$, có mô hình không. Những hệ số này nằm trong checkpoint nên đừng bỏ sót khi chuyển mã.
+Quên độ lớn ở nhánh phụ không làm mất nó khỏi mô hình pre-norm, vì đường residual vẫn mang nguyên $h$. Sau phần lõi, nhiều kiến trúc còn nhân với hệ số $\gamma$ và cộng $\beta$ học được. Có mô hình dùng RMSNorm với $\gamma$, có mô hình không. Những hệ số này nằm trong checkpoint nên đừng bỏ sót khi chuyển mã.
 
 "Quên" có một dấu vết rất rõ trong đạo hàm: đẩy $h$ theo hướng bị quên thì đầu ra đứng yên. Với RMSNorm, đạo hàm là:
 
@@ -80,15 +84,19 @@ Quên độ lớn ở nhánh phụ có làm mất nó khỏi mô hình không? K
 .cap $\rho$ là độ lớn trung bình của $h$. Số hạng thứ hai trừ đi phần thay đổi dọc theo chính $h$.
 [[/]]
 
-Nhân ma trận này với $h$, ta được $\varepsilon h/\rho^3$. Khi $\varepsilon=0$ và $h\ne0$, kết quả bằng 0: kéo dài $h$ không đổi gì. Khi $\varepsilon>0$ thì còn lại một chút. LayerNorm có thêm một hướng bị quên là vector toàn số 1, ứng với việc cộng cùng một số vào mọi đặc trưng.
+Nhân ma trận này với $h$ để thử đẩy dọc theo chính nó. Số hạng đầu cho $h/\rho$. Số hạng sau cho $h\,(h^\top h)/(D\rho^3)$, mà $h^\top h/D=\rho^2-\varepsilon$ theo định nghĩa của $\rho$, nên nó bằng $h/\rho-\varepsilon h/\rho^3$. Trừ đi, còn lại $\varepsilon h/\rho^3$. Khi $\varepsilon=0$ và $h\ne0$, kết quả bằng 0: kéo dài $h$ không đổi gì. Khi $\varepsilon>0$ thì còn lại một chút. LayerNorm có thêm một hướng bị quên là vector toàn số 1, ứng với việc cộng cùng một số vào mọi đặc trưng.
 
 Vì vậy khi đi ngược, bạn không thể coi phép chuẩn hóa như không có. Nó xóa hẳn vài hướng của gradient trên nhánh của mình, còn residual và các nhánh khác vẫn phải tính riêng.
+
+:::far Chiều đi quên hướng nào, chiều về im lặng ở hướng ấy
+Softmax và LayerNorm đều quên phần cộng đều, nên gradient của một hàng điểm ở TF2 và gradient về $h$ ở đây đều có tổng bằng 0. RMSNorm với $\varepsilon=0$ quên độ lớn, nên gradient về $h$ vuông góc với chính $h$. Lý do chỉ có một: đi theo hướng bị quên thì loss đứng yên, mà tích vô hướng của gradient với hướng ấy chính là mức đổi của loss. Gặp một lớp mới, tìm xem nó bất biến với gì là bạn có ngay một phép kiểm cho backward.
+:::
 
 ## TF3.4 | FFN làm việc một mình, nhưng không mù ngữ cảnh
 
 Attention lo chuyện giữa các token. FFN thì áp cùng một hàm lên từng token, chẳng hạn $\varphi(hW_1+b_1)W_2+b_2$, trong đó $\varphi$ là hàm kích hoạt. Nó trộn các đặc trưng trong một vector và không đọc token nào khác.
 
-Nghe vậy, dễ tưởng FFN không biết gì về ngữ cảnh. Nhưng vector nó nhận đã đi qua attention, nên ngữ cảnh nằm sẵn trong đó. Attention gom tin về, FFN ngồi nghĩ về những gì đã gom.
+Nghe vậy, dễ tưởng FFN không biết gì về ngữ cảnh. Nhưng vector nó nhận đã đi qua attention, nên ngữ cảnh nằm sẵn trong đó. Attention gom tin về, FFN xử lý những gì đã gom.
 
 SwiGLU là FFN có cổng. Nó chiếu $h$ lên hai nhánh rộng $M$, lấy $\operatorname{SiLU}(hW_g)$ nhân từng phần tử với $hW_u$, rồi chiếu về $D$. Hai ma trận đi lên có shape $[D,M]$, ma trận đi xuống có shape $[M,D]$, nên bỏ bias thì tổng cộng là $3DM$ tham số. FFN thường rộng $4D$ có $8D^2$. Muốn ngang nhau thì $M\approx8D/3$, rồi làm tròn cho hợp phần cứng. Phép cân này chỉ bảo đảm hai bên cùng ngân sách, còn bên nào tốt hơn thì phải thử. Cuối bài ta sẽ thay số của một mô hình thật.
 
@@ -98,16 +106,16 @@ SwiGLU là FFN có cổng. Nó chiếu $h$ lên hai nhánh rộng $M$, lấy $\o
 
 ## TF3.5 | RoPE: xoay mà không kéo giãn
 
-Bộ phận cuối cùng là vị trí. RoPE xoay từng cặp đặc trưng của query và key theo vị trí của token. Gọi $R(a)$ là phép xoay góc $a$. Xoay lùi góc $a$ rồi xoay tới góc $b$ thì được $R(a)^\top R(b)=R(b-a)$. Áp vào query ở vị trí $m$ và key ở vị trí $n$:
+Bộ phận cuối cùng là vị trí. PE2 đã tính tay phép xoay của RoPE; ở đây ta đặt cho nó cùng câu hỏi vừa đặt cho lớp chuẩn hóa: nó quên gì và giữ gì? RoPE xoay từng cặp đặc trưng của query và key theo vị trí của token. Gọi $R(a)$ là phép xoay góc $a$. Xoay lùi góc $a$ rồi xoay tới góc $b$ thì được $R(a)^\top R(b)=R(b-a)$. Áp vào query ở vị trí $m$ và key ở vị trí $n$:
 
 [[22 formula]]
 % công thức (giữ nguyên): \langle R(m\theta)q,R(n\theta)k\rangle=q^\top R((n-m)\theta)k
 .cap Vị trí chỉ còn xuất hiện qua hiệu $n-m$. Nội dung của $q$ và $k$ vẫn góp phần như trước.
 [[/]]
 
-Phép xoay giữ nguyên độ dài vector, và ghép nhiều cặp với nhiều tốc độ xoay ta được RoPE đầy đủ. Dời cả hai token đi cùng $c$ bước, điểm số giữ nguyên, với điều kiện $q$ và $k$ gốc không đổi. Ở các tầng sâu, chúng phụ thuộc ngữ cảnh, nên đừng nới câu này thành "mọi logit đều bất biến khi dời văn bản".
+Vậy điểm số quên vị trí tuyệt đối và giữ khoảng cách. Phép xoay cũng giữ nguyên độ dài vector, và ghép nhiều cặp với nhiều tốc độ xoay ta được RoPE đầy đủ. Dời cả hai token đi cùng $c$ bước, điểm số giữ nguyên, với điều kiện $q$ và $k$ gốc không đổi. Ở các tầng sâu, chúng phụ thuộc ngữ cảnh, nên đừng nới câu này thành "mọi logit đều bất biến khi dời văn bản".
 
-Hai token càng xa thì điểm càng thấp chăng? Lấy $q=k=[1;0]$ và $\theta=\pi/2$. Với khoảng cách $0,1,2$, tích vô hướng là $1,0,-1$. Tới khoảng cách $4$, nó quay về $1$. Phép xoay có chu kỳ, nên từng điểm số lên xuống chứ không giảm đều.
+Khoảng cách được giữ lại, nhưng xa hơn không có nghĩa là điểm thấp hơn. Lấy $q=k=[1;0]$ và $\theta=\pi/2$. Với khoảng cách $0,1,2$, tích vô hướng là $1,0,-1$. Tới khoảng cách $4$, nó quay về $1$. Phép xoay có chu kỳ, nên từng điểm số lên xuống chứ không giảm đều.
 
 ## TF3.6 | Khi có cache, mọi thứ phải chung một hệ tọa độ
 
@@ -131,7 +139,7 @@ Giờ quay lại con số 11 008 ở đầu bài. FFN thường có hai ma trậ
 
 Với $d=4096$, phép chia cho $10\,922{,}67$. Chiều ẩn phải là số nguyên, và phần cứng thích những bội số tròn, nên người ta làm tròn lên bội của 256 thành $11\,008$. Tổng tham số là $3\times4096\times11\,008=135\,266\,304$, nhỉnh hơn mức $8d^2=134\,217\,728$ khoảng 0,8%. Đây chính là con số trong LLaMA 7B.
 
-Phép tính nhỏ này để lại một thói quen tốt khi đọc bài báo. Ai đó nói thành phần mới tốt hơn, hãy hỏi hai bên có cùng số tham số và cùng số phép tính không. Nếu vừa đổi hàm kích hoạt vừa tăng 50% tham số, ta không biết cải thiện đến từ đâu.
+Khi đọc bài báo, bạn có thể dùng lại đúng phép tính này. Ai đó nói thành phần mới tốt hơn, hãy hỏi hai bên có cùng số tham số và cùng số phép tính không. Nếu vừa đổi hàm kích hoạt vừa tăng 50% tham số, ta không biết cải thiện đến từ đâu.
 
 [[32 summary]]
 .items

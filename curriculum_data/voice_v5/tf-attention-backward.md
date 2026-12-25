@@ -19,13 +19,13 @@ Mô hình đoán sai vì attention nhìn nhầm chỗ. Tín hiệu sửa sai ph�
 - Suy gradient theo query và key, rồi gộp lại khi Q, K, V cùng sinh từ một $X$ hoặc khi nhiều head dùng chung K/V.
 - Tính tay ba trường hợp: trọng số đều, chỉ còn một key, và mọi value giống nhau.
 - Biết hàng bị che hết, dropout và sai số làm tròn làm thay đổi điều gì, và bản đồ attention cho biết được tới đâu.
-.pre F6 về forward của attention, B7 và F5 về quy tắc chuỗi, TF1 về kiến trúc.
-.next TF3 về chuẩn hóa, residual và vị trí; P3 về kernel; N5 tự xây mô hình từ đầu.
+.pre F6 và AT1 về attention theo chiều đi; BP2 về gradient của phép nhân ma trận và của softmax; TF1 về self-attention và cross-attention.
+.next TF3 về gradient qua residual và chuẩn hóa, hai thứ bọc quanh attention; SF4 về LoRA; N5 tự xây mô hình từ đầu.
 [[/]]
 
 ## TF2.1 | Chuẩn bị: bốn phép tính của chiều đi
 
-[F6](lesson:g1-attn) đã tính attention theo chiều đi: từ Q, K, V ra đầu ra. Bây giờ ta đi chiều ngược lại. Giả sử phần sau của mạng đã báo về "tôi muốn đầu ra thay đổi thế này". Lời nhắn đó phải được dịch thành yêu cầu cho Q, cho K và cho V.
+[F6](lesson:g1-attn) đã tính attention theo chiều đi: từ Q, K, V ra đầu ra. Bây giờ ta đi chiều ngược lại. Giả sử phần sau của mạng đã báo về "tôi muốn đầu ra thay đổi thế này". Lời nhắn đó phải được dịch thành yêu cầu cho Q, cho K và cho V. Các công cụ đã có đủ ở BP2; việc của bài này là ghép chúng đúng thứ tự.
 
 Trước hết viết gọn chiều đi, với một head:
 
@@ -49,7 +49,7 @@ Ta giữ ba giả định cho gọn: attention tính đầy đủ, tắt dropout
 
 ## TF2.2 | Chặng một: qua phép trộn value
 
-Gọi $G=\partial L/\partial Y$ là lời nhắn từ phía sau, cùng shape với $Y$. Phép tính sát đầu ra nhất là $Y=PV$, một phép nhân ma trận bình thường, nên gradient của hai thừa số là:
+Gọi $G=\partial L/\partial Y$ là lời nhắn từ phía sau, cùng shape với $Y$. Phép tính sát đầu ra nhất là $Y=PV$, một phép nhân ma trận bình thường. Value $v_j$ góp vào đầu ra của query $i$ với hệ số $P_{ij}$, nên nó nhận lại lời nhắn của query ấy cũng với hệ số $P_{ij}$. Cộng qua mọi query thì được $P^\top G$. Làm tương tự với $P$, ta có gradient của hai thừa số:
 
 [[8 formula]]
 % công thức (giữ nguyên): D_V=P^\top G,\qquad D_P=GV^\top
@@ -58,17 +58,17 @@ Gọi $G=\partial L/\partial Y$ là lời nhắn từ phía sau, cùng shape v�
 
 Vế trái đọc thành lời: value nào được đọc nhiều thì nhận tín hiệu mạnh. Vế phải: muốn biết có nên tăng một trọng số không, hãy xem value của key đó có cùng hướng với điều phía sau mong muốn không.
 
-Từ đây có một kết luận hơi bất ngờ. Nhìn vào một query, đầu ra là $y=\sum_j p_jv_j$. Giả sử mọi $v_j$ giống hệt nhau. Khi ấy trọng số chia kiểu gì thì $y$ vẫn vậy. Bản đồ attention có thể rất đậm nhạt rõ ràng mà chẳng ảnh hưởng gì tới kết quả. Gradient về Q và K của query này bằng 0, trong khi V vẫn học bình thường.
+Từ đây có một kết luận hơi bất ngờ. Nhìn vào một query, đầu ra là $y=\sum_j p_jv_j$. Giả sử mọi $v_j$ giống hệt nhau. Khi ấy trọng số chia kiểu gì thì $y$ vẫn vậy. Bản đồ attention có thể đậm nhạt rất rõ mà chẳng ảnh hưởng gì tới kết quả. Gradient về Q và K của query này bằng 0, trong khi V vẫn học bình thường.
 
 Vì thế một trọng số lớn chưa cho biết token ấy *quan trọng* với câu trả lời. Còn phải xét value của nó chứa gì, rồi phép chiếu, các head sau và nhánh residual dùng nó thế nào.
 
 ## TF2.3 | Chặng hai: qua softmax, chỉ là trừ trung bình
 
-Softmax trông đáng sợ vì mọi đầu ra phụ thuộc mọi đầu vào. Jacobian của một hàng là $\operatorname{diag}(p)-pp^\top$, ma trận $T_k\times T_k$. May là ta không cần dựng nó. Ta chỉ cần nhân nó với lời nhắn $a=\partial L/\partial p$, và phép nhân rút gọn thành:
+Softmax trông đáng sợ vì mọi đầu ra phụ thuộc mọi đầu vào. Jacobian của một hàng là $\operatorname{diag}(p)-pp^\top$, ma trận $T_k\times T_k$. May là ta không cần dựng nó. Ta chỉ cần nhân nó với lời nhắn $a=\partial L/\partial p$. Phần $\operatorname{diag}(p)\,a$ cho $p_ja_j$ ở vị trí $j$. Phần $p\,(p^\top a)$ cho $p_j$ nhân với một con số chung, $p^\top a=\sum_kp_ka_k$. Trừ hai phần rồi đặt $p_j$ ra ngoài:
 
 $$\frac{\partial L}{\partial s_j}=p_j\Big(a_j-\sum_k p_ka_k\Big)$$
 
-Tổng trong ngoặc là trung bình có trọng số của $a$. Vậy điều quyết định là lời nhắn cho key này **lệch bao nhiêu so với trung bình**. Viết cho cả ma trận:
+Tổng trong ngoặc là trung bình có trọng số của $a$. Vậy điều quyết định là lời nhắn cho key này **lệch bao nhiêu so với trung bình**. Bạn đã gặp phép trừ này hai lần: BP2 suy nó cho softmax bất kỳ, còn F6 viết nó là $w_j(v_j-o)$, tức value của key $j$ hơn mức trung bình hiện tại bao nhiêu. Khi học RL, bạn sẽ gặp lại nó dưới tên baseline. Viết cho cả ma trận:
 
 [[12 formula]]
 % công thức (giữ nguyên): D_{S,ij}=P_{ij}\left(D_{P,ij}-\sum_k P_{ik}D_{P,ik}\right)
@@ -85,7 +85,7 @@ Ta tính thử một ví dụ và sẽ dùng nó tới hết bài. Một query $
 
 Gradient dương ở key thứ hai nghĩa là tăng điểm của nó làm loss tăng, nên bước cập nhật sẽ hạ nó xuống và nâng key thứ nhất.
 
-Điều gì xảy ra nếu mask chỉ chừa lại một key? Trọng số của nó luôn bằng 1, điểm số là bao nhiêu cũng vậy. Gradient theo điểm bằng 0. Token đầu tiên trong causal attention luôn rơi vào trường hợp này. Nhưng gradient theo V vẫn còn, và các nhánh khác vẫn học, nên đừng vội nói cả khối đã ngừng học.
+Nếu mask chỉ chừa lại một key, trọng số của nó luôn bằng 1, điểm số là bao nhiêu cũng vậy. Gradient theo điểm bằng 0. Token đầu tiên trong causal attention luôn rơi vào trường hợp này. Nhưng gradient theo V vẫn còn, và các nhánh khác vẫn học, nên đừng vội nói cả khối đã ngừng học.
 
 ## TF2.4 | Chặng ba: về tới query và key
 
@@ -96,7 +96,11 @@ Chặng cuối lại là phép nhân ma trận $S=QK^\top/\sqrt{d_k}$, nên các
 .cap Query được kéo theo tổ hợp của các key, key được kéo theo tổ hợp của các query đã hỏi nó.
 [[/]]
 
-Tiếp tục ví dụ. $D_Q=-\tfrac12\cdot(-1)+\tfrac12\cdot1=1$. Còn $D_K=[0;0]$ vì nó tỉ lệ với $q$, mà $q=0$. Và $D_V=[1/2;\,1/2]$. Nhiều bạn ngạc nhiên khi query bằng 0 mà vẫn có gradient. Hãy nhớ đạo hàm của $qk$ theo $q$ là $k$, nên query bằng 0 không ngăn chính nó học. Nó chỉ làm các key tạm thời không học được gì từ nó.
+Tiếp tục ví dụ. $D_Q=-\tfrac12\cdot(-1)+\tfrac12\cdot1=1$. Còn $D_K=[0;0]$ vì nó tỉ lệ với $q$, mà $q=0$. Và $D_V=P^\top G=[1/2;\,1/2]$. Nhiều bạn ngạc nhiên khi query bằng 0 mà vẫn có gradient. Hãy nhớ đạo hàm của $qk$ theo $q$ là $k$, nên query bằng 0 không ngăn chính nó học. Nó chỉ làm các key tạm thời không học được gì từ nó.
+
+:::slow Query bằng 0 thì ai học được, ai phải chờ?
+Lấy $q=0$, $k=3$, điểm số $qk=0$. Nhích $q$ lên $0{,}1$: điểm thành $0{,}3$, tức $q$ có tác dụng. Nhích $k$ lên $3{,}1$: điểm vẫn là $0\times3{,}1=0$, tức $k$ chẳng có tác dụng gì. Gradient đo đúng chuyện đó: nhích tôi thì kết quả đổi bao nhiêu. Vì vậy trong một tích, thừa số bằng 0 vẫn học được, còn người đứng cạnh nó thì phải chờ.
+:::
 
 Giờ ghép vào mô hình thật. Trong self-attention, cả ba đều sinh từ một $X$: $Q=XW_Q$, $K=XW_K$, $V=XW_V$. Với vector viết theo hàng, gradient của phép chiếu query là $X^\top D_Q$, và phần gradient trả về $X$ qua nhánh Q là $D_QW_Q^\top$. K và V tương tự. Gradient của $X$ là **tổng ba nhánh**, cộng với residual và những nhánh khác nếu có.
 
@@ -106,6 +110,10 @@ Hai biến thể cần để ý:
 - Trong GQA, nhiều head query dùng chung một head K/V. Lúc tính, K/V được lặp lên cho đủ shape, nhưng các bản lặp là cùng một tham số, nên gradient của chúng phải cộng lại.
 
 Có người thử detach K và V cho đỡ tốn bộ nhớ. Làm vậy là cắt đi hai trong ba nhánh, và bạn đang tối ưu một bài toán khác. Nó chỉ hợp lý khi bạn cố ý coi phần ngữ cảnh là cố định. KV cache lúc inference không mang theo đồ thị gradient, nên cũng đừng đem nó vào huấn luyện rồi cho rằng gradient vẫn như cũ.
+
+:::far LoRA khởi động bằng đúng số 0 này
+LoRA ở SF4 thêm vào trọng số gốc một tích $BA$, với $B$ khởi tạo bằng 0 để lúc đầu mô hình không đổi gì. Theo lập luận về $q=0$ ở trên, $B$ học được ngay từ bước đầu, còn $A$ phải đợi tới khi $B$ khác 0. Nếu cho cả hai cùng bằng 0 thì ai cũng chờ người kia, và không ai nhúc nhích. Gặp một tích các tham số ở bất cứ đâu, câu đầu tiên nên hỏi là lúc khởi tạo thừa số nào đang bằng 0.
+:::
 
 ## TF2.5 | Che hết một hàng thì ra NaN
 
@@ -135,9 +143,9 @@ Lab bên dưới tính tay toàn bộ gradient cho một query, không dùng aut
 
 Công thức ở chặng hai có một thừa số $p_j$ đứng ngoài, và nó gây ra một hiện tượng đáng nhớ. Lấy hai key có điểm hơn nhau 8. Softmax cho key thắng xác suất 0,99966. Đạo hàm của xác suất ấy theo điểm của chính nó là $p(1-p)\approx0{,}000335$. Nếu hai điểm bằng nhau, đạo hàm là $0{,}25$, lớn hơn khoảng 750 lần.
 
-Khi head đang nhìn đúng chỗ thì chẳng sao. Khi nó nhìn sai mà lại rất chắc chắn, tín hiệu sửa cũng bị nhân với con số tí hon này, nên nó rất khó quay lại.
+Khi head đang nhìn đúng chỗ thì chẳng sao. Khi nó nhìn sai mà lại rất chắc chắn, tín hiệu sửa cũng bị nhân với con số tí hon này, nên nó rất khó quay lại. Thừa số $p(1-p)$ sẽ gây lại đúng chuyện ấy ở [C2](lesson:rlvr-escape-dynamics), khi mô hình gần như không bao giờ giải đúng một đề và RL chật vật kéo nó ra.
 
-Bây giờ bạn hiểu vì sao phải chia cho $\sqrt{d_k}$. Với các tọa độ độc lập, trung bình 0 và phương sai 1, tích vô hướng 64 chiều có độ lệch chuẩn 8. Nếu không chia, khoảng cách cỡ 8 giữa các điểm là chuyện thường ngày ngay từ lúc khởi tạo, và nhiều head kẹt ngay ở vạch xuất phát. Chia cho $\sqrt{64}$ đưa độ lệch chuẩn về 1.
+Đây là mặt gradient của phép chia cho $\sqrt{d_k}$, thứ mà F6 và AT1 đã giải thích bằng phương sai. Với các tọa độ độc lập, trung bình 0 và phương sai 1, tích vô hướng 64 chiều có độ lệch chuẩn 8. Nếu không chia, khoảng cách cỡ 8 giữa các điểm là chuyện thường ngày ngay từ lúc khởi tạo, và nhiều head kẹt ngay ở vạch xuất phát. Chia cho $\sqrt{64}$ đưa độ lệch chuẩn về 1.
 
 Phép chia ấy chỉ lo phần khởi tạo. Trong lúc huấn luyện, độ dài của Q và K vẫn có thể lớn dần và đẩy softmax trở lại vùng kẹt. Một số mô hình chuẩn hóa Q và K trước khi nhân để chặn điều đó. Nếu muốn theo dõi, hãy ghi entropy của attention theo từng head. Nhiều head cùng rơi về gần 0 một lúc là chỗ nên dừng lại xem.
 

@@ -19,13 +19,13 @@ Có một con số thật mà bạn không bao giờ thấy, và một con số 
 - Thấy được sự phụ thuộc giữa các mẫu làm trung bình nhiễu hơn hoặc ít nhiễu hơn.
 - Phân biệt độ lệch, phương sai và MSE, và biết LLN, CLT, sai số chuẩn cần điều kiện gì.
 - Phân biệt importance sampling thường, bản tự chuẩn hóa và chỉ số ESS.
-.pre F1, PB1 và B1. M1 và M2 mở rộng thêm về các phân phối và bất đẳng thức tập trung.
-.next CA3 về gradient của kỳ vọng, PG3 về thống kê theo nhóm, MR9 về đánh giá.
+.pre F1 về $\sigma/\sqrt n$ và importance sampling, PB1 về xác suất có điều kiện và độc lập, B1 về ma trận. M1 và M2 mở rộng thêm về các phân phối và bất đẳng thức tập trung.
+.next CA3 lấy đạo hàm của một kỳ vọng. PG3 dùng trung bình của nhóm làm baseline và hỏi nó bớt nhiễu tới đâu. MR9 dựng cả một kế hoạch đánh giá từ các thước đo ở đây.
 [[/]]
 
 ## PB2.1 | Con số ta muốn biết: kỳ vọng
 
-Trước khi đo, phải chắc thứ cần đo có tồn tại. Kỳ vọng $\mathbb{E}[g(X)]$ là trung bình của $g(X)$ theo phân phối của $X$. Một lỗi rất hay gặp là đem $g$ áp vào trung bình cho nhanh, tức tính $g(\mathbb{E}[X])$. Thử với $X=\pm1$, mỗi giá trị một nửa: $\mathbb{E}[X]=0$ nên bình phương của nó là 0, nhưng $X^2$ lúc nào cũng bằng 1 nên $\mathbb{E}[X^2]=1$.
+Trước khi đo, phải chắc thứ cần đo có tồn tại. Kỳ vọng $\mathbb{E}[g(X)]$ là trung bình của $g(X)$ theo phân phối của $X$. Một lỗi rất hay gặp là đem $g$ áp vào trung bình cho nhanh, tức tính $g(\mathbb{E}[X])$. Thử với $X=\pm1$, mỗi giá trị một nửa: $\mathbb{E}[X]=0$ nên bình phương của nó là 0, nhưng $X^2$ lúc nào cũng bằng 1 nên $\mathbb{E}[X^2]=1$. (M2 cho biết khi nào bên nào lớn hơn, với cái tên Jensen.)
 
 Kỳ vọng còn có thể không tồn tại. Phân phối Cauchy có đuôi nặng tới mức không có trung bình hữu hạn. Lấy một triệu mẫu rồi tính trung bình, bạn vẫn được một con số, nhưng nó cứ nhảy mãi mà không tiến về đâu.
 
@@ -45,23 +45,29 @@ Phương sai mang đơn vị bình phương, còn độ lệch chuẩn cùng đ�
 
 ## PB2.2 | Hai mẫu có luôn tốt hơn một mẫu?
 
-Ta hay nghĩ cứ lấy trung bình nhiều số thì nhiễu sẽ giảm. Cho $X$ và $Y$ cùng có phương sai 1 và hiệp phương sai $\rho$. Dùng công thức phương sai của tổng, $\operatorname{Var}\big(\tfrac{X+Y}{2}\big)=\tfrac14(1+1+2\rho)=\tfrac{1+\rho}{2}$. Giờ xem ba trường hợp:
+Ta hay nghĩ cứ lấy trung bình nhiều số thì nhiễu sẽ giảm. Cho $X$ và $Y$ cùng có phương sai 1 và hiệp phương sai $\rho$. Theo F1, phương sai của tổng là $1+1+2\rho$. Chia đôi một số thì phương sai của nó chia bốn, nên
+
+$$\operatorname{Var}\big(\tfrac{X+Y}{2}\big)=\tfrac14(1+1+2\rho)=\tfrac{1+\rho}{2}$$
+
+Giờ xem ba trường hợp:
 
 - $\rho=0$: phương sai còn $1/2$, đúng như công thức quen thuộc.
 - $\rho=1$, tức $Y$ là bản sao của $X$ khi hai biến cùng trung bình: phương sai vẫn bằng 1. Chép một số ra hai dòng không cho bạn thêm thông tin.
 - $\rho=-1$, chẳng hạn $Y=-X$ với trung bình 0: trung bình luôn bằng 0, nhiễu triệt tiêu hoàn toàn.
 
-Vậy phụ thuộc có thể làm hại, cũng có thể có lợi. Có hai dòng trong tensor chưa có nghĩa là có hai mẫu độc lập.
+Vậy phụ thuộc có thể làm hại, cũng có thể có lợi. Tám câu trả lời cho cùng một đề ở F1 nằm giữa hai trường hợp đầu: chúng chung độ khó nên $\rho$ dương, và tám câu ấy đáng giá ít hơn tám mẫu độc lập.
 
 Khi có cả một vector $X$ với trung bình $\mu$, ta gom mọi phương sai và hiệp phương sai vào ma trận $\Sigma=\mathbb{E}[(X-\mu)(X-\mu)^\top]$. Biến đổi $Y=AX+b$ cho trung bình $A\mu+b$ và hiệp phương sai $A\Sigma A^\top$. Phần cộng $b$ biến mất, vì dời cả đám đông sang bên không làm nó tản ra hơn.
 
-Từ đó có một tính chất hay dùng: với mọi vector $v$, $v^\top\Sigma v=\operatorname{Var}(v^\top X)\ge0$. Ta gọi $\Sigma$ là nửa xác định dương (PSD). Từng phần tử của $\Sigma$ vẫn có thể âm. Còn nếu một đặc trưng là tổ hợp tuyến tính chính xác của các đặc trưng khác, $\Sigma$ sẽ suy biến.
+Cho $A$ chỉ có một hàng $v^\top$, ta được $v^\top\Sigma v=\operatorname{Var}(v^\top X)\ge0$ với mọi vector $v$. Đó là lý do LA3 nói ma trận hiệp phương sai luôn nửa xác định dương (PSD). Từng phần tử của $\Sigma$ vẫn có thể âm. Còn nếu một đặc trưng là tổ hợp tuyến tính chính xác của các đặc trưng khác, $\Sigma$ sẽ suy biến.
 
 ## PB2.3 | Chia nhóm rồi gộp lại
 
-Điểm trung bình của mô hình trên một bộ đề trộn câu dễ và câu khó nên hiểu thế nào? Hãy chia nhóm. Gọi $Z$ là loại câu, $Y$ là kết quả 0/1. Trung bình của mỗi nhóm, $m(z)=\mathbb{E}[Y\mid Z=z]$, là một con số. Khi $Z$ còn ngẫu nhiên thì $m(Z)$ cũng ngẫu nhiên. Lấy trung bình của các trung bình nhóm, *có trọng số theo tỉ lệ nhóm*, ta được lại trung bình chung: $\mathbb{E}[\mathbb{E}[Y\mid Z]]=\mathbb{E}[Y]$. Trong tài liệu nó tên là tower law. Nếu bạn cố ý lấy nhiều câu khó hơn rồi quên chỉnh trọng số, bạn đang tính trung bình của một bộ đề khác.
+Nghịch lý ở PB1.8 nảy ra vì hai mô hình gộp nhóm bằng hai bộ trọng số khác nhau. Giờ ta viết phép gộp ấy ra cho đàng hoàng. Gọi $Z$ là loại câu, $Y$ là kết quả 0/1. Trung bình của mỗi nhóm, $m(z)=\mathbb{E}[Y\mid Z=z]$, là một con số. Khi $Z$ còn ngẫu nhiên thì $m(Z)$ cũng ngẫu nhiên.
 
-Phương sai cũng tách được như vậy. Cho câu dễ và câu khó xuất hiện ngang nhau, xác suất đúng là $0{,}8$ và $0{,}2$, nên trung bình chung là $0{,}5$. Trong mỗi nhóm, phương sai là $0{,}8\times0{,}2=0{,}16$. Giữa hai nhóm, mỗi trung bình cách $0{,}5$ một khoảng $0{,}3$, cho phương sai $0{,}09$. Cộng lại được $0{,}25$.
+Lấy trung bình của các trung bình nhóm, *có trọng số theo tỉ lệ nhóm*, ta được lại trung bình chung: $\mathbb{E}[\mathbb{E}[Y\mid Z]]=\mathbb{E}[Y]$. Trong tài liệu nó tên là tower law. Nếu bạn cố ý lấy nhiều câu khó hơn rồi quên chỉnh trọng số, bạn đang tính trung bình của một bộ đề khác.
+
+Phương sai cũng tách được, như bạn đã thử ở F1.10. Cho câu dễ và câu khó xuất hiện ngang nhau, xác suất đúng là $0{,}8$ và $0{,}2$, nên trung bình chung là $0{,}5$. Trong mỗi nhóm, phương sai là $0{,}8\times0{,}2=0{,}16$. Giữa hai nhóm, mỗi trung bình cách $0{,}5$ một khoảng $0{,}3$, cho phương sai $0{,}09$. Cộng lại được $0{,}25$.
 
 [[12 formula]]
 % công thức (giữ nguyên): \operatorname{Var}(Y)=\mathbb E[\operatorname{Var}(Y\mid Z)]+\operatorname{Var}(\mathbb E[Y\mid Z])
@@ -70,11 +76,19 @@ Phương sai cũng tách được như vậy. Cho câu dễ và câu khó xuất
 
 Với benchmark, phần đầu là nhiễu trong mỗi loại câu, phần sau là do câu hỏi khó dễ khác nhau. Chọn $Z$ khác đi thì hai phần cũng khác.
 
-Trung bình nhóm $m(Z)$ còn có một vai trò nữa: nếu chỉ được nhìn $Z$ mà phải đoán $Y$, nó là lời đoán tốt nhất theo sai số bình phương. Lấy bất kỳ lời đoán $h(Z)$ nào khác, viết $Y-h=(Y-m)+(m-h)$. Khi bình phương và lấy trung bình, số hạng chéo biến mất vì trong mỗi nhóm $Y-m$ có trung bình 0. Còn lại phần nhiễu không ai xóa được, cộng với $\mathbb{E}[(m-h)^2]$, phần phạt vì đoán khác $m$. Đây chính là phép chiếu ở LA2. Một critic được huấn luyện để tiến gần $m$, còn gần tới đâu thì phải đo.
+Trung bình nhóm $m(Z)$ còn có một vai trò nữa: nếu chỉ được nhìn $Z$ mà phải đoán $Y$, nó là lời đoán tốt nhất theo sai số bình phương. Lấy bất kỳ lời đoán $h(Z)$ nào khác, viết $Y-h=(Y-m)+(m-h)$. Khi bình phương và lấy trung bình, số hạng chéo biến mất vì trong mỗi nhóm $Y-m$ có trung bình 0. Còn lại phần nhiễu không ai xóa được, cộng với $\mathbb{E}[(m-h)^2]$, phần phạt vì đoán khác $m$.
+
+:::slow Thử đoán sai trong nhóm dễ
+Nhóm dễ đúng với xác suất $0{,}8$. Đoán $h=0{,}8$: khi đúng lệch $0{,}2$, khi sai lệch $0{,}8$, nên sai số bình phương trung bình là $0{,}8\times0{,}04+0{,}2\times0{,}64=0{,}16$. Đoán $h=0{,}5$: lần nào cũng lệch $0{,}5$, sai số là $0{,}25$. Phần tăng thêm $0{,}09$ đúng bằng $(0{,}8-0{,}5)^2$.
+:::
+
+Bạn đã thấy cảnh này ở LA2. Phần dư $Y-m$ "vuông góc" với mọi thứ tính được từ $Z$, nên $m(Z)$ là hình chiếu của $Y$, và phép tách phương sai ở trên là định lý Pythagoras. Trong RL, critic được huấn luyện để tiến gần một trung bình có điều kiện như $m$, còn gần tới đâu thì phải đo.
 
 ## PB2.4 | Hơi lệch mà ổn định, hay đúng mà lung lay?
 
-Công thức biến dữ liệu thành một con số gọi là **estimator**, ký hiệu $\hat\mu$. Dữ liệu ngẫu nhiên nên $\hat\mu$ cũng ngẫu nhiên. Hãy hình dung bạn làm lại cả cuộc đo rất nhiều lần. **Độ lệch** $\mathbb{E}[\hat\mu]-\mu$ cho biết trung bình các lần đo cách số thật bao nhiêu. Phương sai cho biết các lần đo tản ra bao nhiêu. Sai số bình phương trung bình gộp cả hai:
+Công thức biến dữ liệu thành một con số gọi là **estimator**, ký hiệu $\hat\mu$. Dữ liệu ngẫu nhiên nên $\hat\mu$ cũng ngẫu nhiên. Hãy hình dung bạn làm lại cả cuộc đo rất nhiều lần. **Độ lệch** $\mathbb{E}[\hat\mu]-\mu$ cho biết trung bình các lần đo cách số thật bao nhiêu. Phương sai cho biết các lần đo tản ra bao nhiêu.
+
+Tách sai số $\hat\mu-\mu$ thành phần dao động $\hat\mu-\mathbb{E}[\hat\mu]$ cộng với độ lệch, rồi bình phương và lấy trung bình. Số hạng chéo lại biến mất, vì phần dao động có trung bình 0. Còn lại sai số bình phương trung bình (MSE):
 
 $$\mathrm{MSE}=\mathbb{E}[(\hat\mu-\mu)^2]=\operatorname{Var}(\hat\mu)+\text{độ lệch}^2$$
 
@@ -91,7 +105,11 @@ Một chuyện nhỏ khi viết mã. Với $n$ lần thử Bernoulli độc lậ
 
 ## PB2.5 | "Khoảng tin cậy 95%" thật ra nói gì?
 
-Có ba khái niệm hay bị dùng lẫn cho nhau. **LLN** nói trung bình của các mẫu độc lập, cùng phân phối tiến về kỳ vọng, chỉ cần $\mathbb{E}|X|<\infty$. Nó không nói với $n$ mẫu thì sai bao nhiêu. **CLT** cần thêm phương sai hữu hạn và dương, đổi lại cho biết hình dạng: $\sqrt n(\bar X-\mu)/\sigma$ tiến về phân phối chuẩn. Nó không nói dữ liệu của bạn có phân phối chuẩn, cũng không hứa $n=30$ là đủ. **Sai số chuẩn** $\sigma/\sqrt n$ là độ lệch chuẩn của trung bình mẫu, một con số cụ thể.
+Ở F1 ta đã nhân sai số chuẩn với $1{,}96$ rồi gọi kết quả là khoảng tin cậy. Đằng sau phép nhân ấy có ba khái niệm hay bị dùng lẫn cho nhau:
+
+- LLN, luật số lớn, nói trung bình của các mẫu độc lập, cùng phân phối tiến về kỳ vọng, chỉ cần $\mathbb{E}|X|<\infty$. Nó không nói với $n$ mẫu thì sai bao nhiêu.
+- CLT, định lý giới hạn trung tâm, cần thêm phương sai hữu hạn và dương, đổi lại cho biết hình dạng: $\sqrt n(\bar X-\mu)/\sigma$ tiến về phân phối chuẩn. Nó không nói dữ liệu của bạn có phân phối chuẩn, cũng không hứa $n=30$ là đủ.
+- Sai số chuẩn $\sigma/\sqrt n$ là độ lệch chuẩn của trung bình mẫu, một con số cụ thể.
 
 Từ sai số chuẩn tới khoảng tin cậy còn một bước nữa: phải biết hoặc xấp xỉ được phân phối của sai số. Có khoảng 95% trong tay, ta rất dễ đọc nó thành "95% khả năng số thật nằm trong đây". Theo cách hiểu tần suất thì không phải. Con số 95% nói về **quy trình**: nếu lặp lại cả cuộc đo nhiều lần, khoảng 95% số khoảng dựng được sẽ chứa số thật. Khoảng bạn đang cầm hoặc chứa, hoặc không.
 
@@ -101,11 +119,15 @@ Muốn nói thẳng về xác suất của tham số, bạn cần đi đường 
 
 Giờ ta dùng các thước đo vừa học để chấm điểm importance sampling. Ta muốn $\mu=\mathbb{E}_p[f(X)]$ nhưng chỉ có mẫu từ $q$. Bản thường lấy trung bình của $w(X)f(X)$, với $w=p/q$. Nó không lệch, miễn là $q$ sinh ra được mọi chỗ cần thiết. Còn phương sai?
 
-Cho $X$ nhận 0 hoặc 1, $p(1)=0{,}9$, $q(1)=0{,}5$, và $f(x)=x$. Mỗi mẫu từ $q$ cho $0{,}9/0{,}5=1{,}8$ khi $X=1$, và 0 khi $X=0$. Trung bình là $0{,}9$, đúng. Phương sai là $0{,}9^2=0{,}81$, vì hai giá trị đều cách trung bình $0{,}9$. Nếu lấy mẫu thẳng từ $p$, phương sai chỉ $0{,}9\times0{,}1=0{,}09$. Cùng đúng về trung bình mà phương sai gấp chín lần.
+Cho $X$ nhận 0 hoặc 1, $p(1)=0{,}9$, $q(1)=0{,}5$, và $f(x)=x$. Mỗi mẫu từ $q$ cho $0{,}9/0{,}5=1{,}8$ khi $X=1$, và 0 khi $X=0$. Mỗi trường hợp xảy ra một nửa số lần, nên trung bình là $0{,}9$, đúng. Phương sai là $0{,}9^2=0{,}81$, vì hai giá trị đều cách trung bình $0{,}9$. Nếu lấy mẫu thẳng từ $p$, phương sai chỉ $0{,}9\times0{,}1=0{,}09$. Cùng đúng về trung bình mà phương sai gấp chín lần.
 
 Bản **tự chuẩn hóa** chia cho tổng trọng số: $\sum wf/\sum w$. Nó thường lệch khi ít mẫu. Lấy đúng một mẫu, trọng số ở tử và mẫu triệt tiêu, còn lại chính $X$. Kỳ vọng của nó là $0{,}5$, tức trung bình theo $q$, không phải $0{,}9$. Lấy nhiều mẫu thì độ lệch mới giảm dần.
 
-Chỉ số hay đi kèm là $\mathrm{ESS}=(\sum w)^2/\sum w^2$. Nó báo cho bạn biết trọng số có dồn vào vài mẫu hay không. Với chuỗi mẫu phụ thuộc theo thời gian cũng có một "ESS", nhưng đó là khái niệm khác. Lab dưới đây tính chính xác mọi con số vừa rồi để bạn đối chiếu.
+Chỉ số hay đi kèm là $\mathrm{ESS}=(\sum w)^2/\sum w^2$. Nó báo cho bạn biết trọng số có dồn vào vài mẫu hay không. Với chuỗi mẫu phụ thuộc theo thời gian cũng có một "ESS", nhưng đó là khái niệm khác.
+
+:::far Một phép chia, nhiều tên gọi
+Tỉ số "đích trên nguồn" này sẽ theo bạn suốt khóa. [R4](lesson:rl-ppo) gọi nó là tỉ số xác suất giữa policy mới và cũ, rồi cắt ngưỡng. [TM1](lesson:tm-policy-laws) tách nó làm hai chặng khi máy sinh dữ liệu và mốc cũ không trùng nhau. [MC2](lesson:mc-hard-targets) dùng nó khi cả tử lẫn mẫu đều chưa chuẩn hóa. Ở mỗi nơi, hãy hỏi lại hai câu của mục này: $q$ có phủ hết chỗ cần không, và trọng số có dồn vào vài mẫu không?
+:::
 
 [[25 code]]
 .title PB2 · Bốn phép tính trên một trang giấy
@@ -127,9 +149,11 @@ Thử đổi $q(1)$ từ $0{,}5$ thành $0{,}1$: phương sai lớn lên bao nhi
 
 ## PB2.7 | Bớt nhiễu mà không đổi đáp án
 
-Phép chia nhóm ở PB2.3 còn giúp bớt nhiễu. Cho $X$ là một đồng xu cân đối 0/1 và $Y=X+E$, trong đó $E$ là nhiễu độc lập, trung bình 0, phương sai 1. Ta muốn $\mathbb{E}[Y]=1/2$. Mỗi mẫu $Y$ có phương sai $\tfrac14+1=\tfrac54$. Nhưng ta biết $\mathbb{E}[Y\mid X]=X$. Dùng thẳng $X$ thay cho $Y$, trung bình vẫn là $1/2$ mà phương sai chỉ còn $\tfrac14$, giảm 5 lần. Phần nhiễu $E$ biến mất vì ta đã tính trung bình của nó bằng tay.
+Phép chia nhóm ở PB2.3 còn giúp bớt nhiễu. Cho $X$ là một đồng xu cân đối 0/1 và $Y=X+E$, trong đó $E$ là nhiễu độc lập, trung bình 0, phương sai 1. Ta muốn $\mathbb{E}[Y]=1/2$. Mỗi mẫu $Y$ có phương sai $\tfrac14+1=\tfrac54$. Nhưng ta biết $\mathbb{E}[Y\mid X]=X$. Dùng thẳng $X$ thay cho $Y$, trung bình vẫn là $1/2$ mà phương sai chỉ còn $\tfrac14$, giảm 5 lần. Theo cách tách ở PB2.3, ta giữ phần *giữa* các nhóm và bỏ phần *trong* nhóm: nhiễu $E$ biến mất vì ta đã tính trung bình của nó bằng tay.
 
-Điều kiện là phải biết *chính xác* $\mathbb{E}[Y\mid X]$. Thay bằng một mô hình xấp xỉ, bạn có thể làm lệch đáp án. Có một mẹo gần giống trong policy gradient, nhưng an toàn hơn: trừ đi một baseline chỉ phụ thuộc trạng thái. Dù baseline đoán sai giá trị, kỳ vọng của gradient vẫn giữ nguyên, vì phần trừ thêm có trung bình 0 theo đúng phân phối chọn hành động. Đoán hay hay dở chỉ ảnh hưởng tới phương sai. [MC1](lesson:mc-design) và [F3](lesson:g1-grad) dùng cả hai mẹo này.
+Điều kiện là phải biết *chính xác* $\mathbb{E}[Y\mid X]$. Thay bằng một mô hình xấp xỉ, bạn có thể làm lệch đáp án.
+
+Có một mẹo gần giống trong policy gradient, nhưng an toàn hơn: trừ đi một baseline chỉ phụ thuộc trạng thái. Dù baseline đoán sai giá trị, kỳ vọng của gradient vẫn giữ nguyên, vì phần trừ thêm có trung bình 0 theo đúng phân phối chọn hành động. Đoán hay hay dở chỉ ảnh hưởng tới phương sai. [MC1](lesson:mc-design) và [F3](lesson:g1-grad) dùng cả hai mẹo này.
 
 [[31 quiz]]
 .qs

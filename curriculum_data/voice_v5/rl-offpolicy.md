@@ -18,7 +18,7 @@ Có một công thức đúng tuyệt đối để dùng lại dữ liệu cũ, 
 - Tính được tích các tỉ số xác suất bùng lên nhanh cỡ nào theo độ dài chuỗi.
 - Tách hai mức cắt $\bar\rho$ và $\bar c$ của V-trace: mỗi cái ảnh hưởng tới điều gì.
 - Nói đúng mình đang đánh giá policy nào sau khi cắt.
-.pre MC2 về importance sampling, R7 về $\lambda$-return.
+.pre R14 về IS và PDIS trên chuỗi hai bước; PB2 và MC2 về importance sampling và cỡ mẫu hiệu dụng (ESS); R7 về $\lambda$-return.
 .next R23 về option; AG7 về dữ liệu cũ trong hệ bất đồng bộ.
 [[/]]
 
@@ -26,7 +26,7 @@ Có một công thức đúng tuyệt đối để dùng lại dữ liệu cũ, 
 
 Bạn có một kho dữ liệu do policy cũ $\mu$ tạo ra, và muốn biết policy mới $\pi$ tốt cỡ nào. Nếu cứ lấy trung bình phần thưởng trong kho, bạn đo được $\mu$, chưa đo được $\pi$. Lý thuyết có câu trả lời chính xác: nhân mỗi mẫu với tỉ số xác suất giữa hai policy. Có điều, khi chuỗi hành động dài ra, câu trả lời chính xác ấy gần như không dùng được.
 
-Ta sẽ đi qua ba cách làm: hai cách đầu đúng nhưng nhiễu, cách thứ ba chịu lệch một chút để ổn định hơn nhiều. Ý tưởng dùng tỉ số xác suất cũng nằm bên dưới PPO và mọi hệ RL bất đồng bộ như ở [AG7](lesson:ag-async).
+Bài này có hai cách đúng nhưng nhiễu, và một cách chịu lệch một chút để ổn định hơn nhiều. Tỉ số xác suất cũng nằm bên dưới PPO và các hệ RL bất đồng bộ như ở [AG7](lesson:ag-async).
 
 [[4 anim]]
 % scene=vtrace id=anim-rl-offpolicy-1
@@ -35,19 +35,25 @@ Ta sẽ đi qua ba cách làm: hai cách đầu đúng nhưng nhiễu, cách th�
 
 ## R22.2 | Nhân dồn thì nổ
 
-Ở mỗi bước, tỉ số là $\rho=\pi(a\mid s)/\mu(a\mid s)$. Hành động mà policy mới ưa hơn có $\rho>1$, hành động nó ít làm có $\rho<1$. Trọng số của cả một quỹ đạo là tích các tỉ số dọc đường. Kỳ vọng của $\rho$ dưới $\mu$ bằng 1, nên ước lượng không lệch. Nghe rất ổn, cho tới khi ta nhìn vào bình phương của nó, tức mức dao động.
+Ở mỗi bước, tỉ số là $\rho=\pi(a\mid s)/\mu(a\mid s)$. Hành động mà policy mới ưa hơn có $\rho>1$, hành động nó ít làm có $\rho<1$. Trọng số của cả một quỹ đạo là tích các tỉ số dọc đường. Nhân $\rho$ với xác suất $\mu$ sinh ra nó thì $\mu$ triệt tiêu, còn lại $\pi$, và $\pi$ cộng lại bằng 1. Vậy kỳ vọng của $\rho$ dưới $\mu$ bằng 1, và ước lượng không lệch. Nghe rất ổn, cho tới khi ta nhìn vào bình phương của nó, tức mức dao động.
 
-Cho $\pi$ chọn hành động 0 với xác suất $0{,}9$, còn $\mu$ chọn đều $0{,}5$. Kỳ vọng của $\rho^2$ ở một bước là
+Cho $\pi$ chọn hành động 0 với xác suất $0{,}9$, còn $\mu$ chọn đều $0{,}5$. Lần này $\mu\rho^2=\pi^2/\mu$, chỉ triệt tiêu được một nửa. Kỳ vọng của $\rho^2$ ở một bước là
 
 $$\frac{0{,}9^2}{0{,}5}+\frac{0{,}1^2}{0{,}5}=1{,}64$$
 
 Qua $T$ bước độc lập, nó nhân dồn thành $1{,}64^T$. Mười bước được 141. Hai mươi bước được khoảng 19.800. Về mặt hình ảnh, hầu hết quỹ đạo có trọng số gần 0, còn vài quỹ đạo gánh cả tổng.
 
-Trong lab, giá trị đúng là 9. Dùng cả tích trọng số trên 8.000 quỹ đạo, độ lệch chuẩn của mỗi mẫu là 124.
+:::slow Trung bình bằng 1 mà sao vẫn bùng?
+Mỗi bước, tỉ số là $1{,}8$ hoặc $0{,}2$, mỗi bên một nửa số lần, nên trung bình là 1. Đi ba bước. Quỹ đạo chọn hành động 0 cả ba lần có trọng số $1{,}8^3\approx5{,}83$, và cứ tám quỹ đạo mới có một cái như vậy. Phần nó góp vào trung bình là $5{,}83/8\approx0{,}73$.
+
+Một phần tám số mẫu gánh gần ba phần tư kết quả. Thêm bước thì phần gánh ấy dồn vào càng ít mẫu hơn.
+:::
+
+Trong lab, mỗi quỹ đạo dài mười bước và được 1 điểm mỗi lần chọn hành động 0, nên giá trị đúng của $\pi$ là $10\times0{,}9=9$. Dùng cả tích trọng số trên 8.000 quỹ đạo, độ lệch chuẩn của mỗi mẫu là 124.
 
 ## R22.3 | Chỉ nhân những tỉ số đã xảy ra
 
-Cách trên phí ở một chỗ. Phần thưởng nhận ở bước 3 không thể phụ thuộc hành động ở bước 7, vì bước 7 chưa xảy ra. Vậy trọng số của phần thưởng ấy chỉ cần các tỉ số từ đầu tới bước 3. Nhân thêm những tỉ số về sau chỉ mang thêm nhiễu.
+Cách trên phí ở một chỗ. Phần thưởng nhận ở bước 3 không thể phụ thuộc hành động ở bước 7, vì bước 7 chưa xảy ra. Vậy trọng số của phần thưởng ấy chỉ cần các tỉ số từ đầu tới bước 3. Nhân thêm những tỉ số về sau chỉ mang thêm nhiễu. Đây là PDIS mà bạn đã dùng ở R14 với chuỗi hai bước, và lý lẽ thì giống hệt reward-to-go ở R3: hành động hôm nay không sửa được phần thưởng hôm qua.
 
 [[11 formula]]
 % công thức (giữ nguyên): \hat V=\sum_{t}\gamma^t\Big(\prod_{k\le t}\rho_k\Big)r_t
@@ -65,18 +71,20 @@ Bài toán thực tế thúc đẩy bước này là [IMPALA](https://arxiv.org/
 .cap Đích $v_t$ là ước lượng cũ cộng các TD error phía sau. Mỗi TD error được nhân với tỉ số đã cắt của bước đó và tích các $c_i$ trên đường quay về.
 [[/]]
 
-Ở đây $\rho_k=\min(\bar\rho,\ \pi/\mu)$ và $c_i=\min(\bar c,\ \pi/\mu)$. Hai mức cắt trông giống nhau nhưng làm hai việc khác nhau, và nhiều người trộn lẫn chúng.
+Ở đây $\rho_k=\min(\bar\rho,\ \pi/\mu)$ và $c_i=\min(\bar c,\ \pi/\mu)$. Khung của công thức là $\lambda$-return ở R7: khi viết thành tổng các TD error, TD error cách $k$ bước mang trọng số $(\gamma\lambda)^k$. V-trace chỉ thay $\lambda$ cố định bằng một $c_i$ riêng cho từng bước, rồi nhân thêm $\rho_k$ vào mỗi TD error.
+
+Hai mức cắt trông giống nhau nhưng làm hai việc khác nhau.
 
 - $\bar c$ quyết định tin tức **đi ngược được xa bao nhiêu**. Nó đổi tốc độ học, không đổi đích đến.
 - $\bar\rho$ quyết định **đích đến**. Nó đổi chính policy đang được đánh giá.
 
 Ta tính tay ba bước, không chiết khấu, phần thưởng 1 ở cuối, mọi $V=0{,}5$, cả hai mức cắt bằng 1. Nếu dữ liệu đúng là của policy hiện tại thì mọi tỉ số bằng 1, và cả ba đích đều bằng 1, giống Monte Carlo.
 
-Giờ cho bước giữa có tỉ số $0{,}2$: policy mới rất ít khi làm hành động ấy. Đi từ cuối về. Bước cuối có TD error $1-0{,}5=0{,}5$, nên đích là 1. Ở bước giữa, TD error của chính nó bằng 0, còn phần tin từ phía sau bị nhân $0{,}2$, nên đích là $0{,}5+0{,}2\times0{,}5=0{,}6$. Bước đầu nhận nguyên phần tin $0{,}1$ ấy, đích cũng là $0{,}6$. V-trace đang nói: "thành công này đi qua một bước mà ta hiếm khi làm, nên ta chỉ tin một phần".
+Giờ cho bước giữa có tỉ số $0{,}2$: policy mới rất ít khi làm hành động ấy. Đi từ cuối về. Bước cuối có TD error $1-0{,}5=0{,}5$, nên đích là 1. Ở bước giữa, TD error của chính nó là $0+0{,}5-0{,}5=0$, còn phần tin từ phía sau bị nhân $0{,}2$, nên đích là $0{,}5+0{,}2\times0{,}5=0{,}6$. Bước đầu nhận nguyên phần tin $0{,}1$ ấy, đích cũng là $0{,}6$. V-trace đang nói: "thành công này đi qua một bước mà ta hiếm khi làm, nên ta chỉ tin một phần".
 
 ## R22.5 | Cắt thì lệch về đâu?
 
-Biết là có lệch thì hơi đáng lo. Nhưng ở đây ta biết chính xác lệch về đâu. Khi cắt ở $\bar\rho$, V-trace hội tụ tới giá trị của một policy cụ thể nằm giữa $\mu$ và $\pi$:
+Chấp nhận một độ lệch thì hơi đáng lo, nhưng ở đây ta biết chính xác lệch về đâu. Khi cắt ở $\bar\rho$, V-trace hội tụ tới giá trị của một policy cụ thể nằm giữa $\mu$ và $\pi$:
 
 [[21 formula]]
 % công thức (giữ nguyên): \pi_{\bar\rho}(a\mid s)\propto\min\big(\bar\rho\,\mu(a\mid s),\ \pi(a\mid s)\big)
@@ -85,7 +93,11 @@ Biết là có lệch thì hơi đáng lo. Nhưng ở đây ta biết chính xá
 
 Thử với $\pi=(0{,}9;\ 0{,}1)$ và $\mu=(0{,}5;\ 0{,}5)$. Cắt ở $\bar\rho=1$, ta có $\min(0{,}5;\ 0{,}9)=0{,}5$ và $\min(0{,}5;\ 0{,}1)=0{,}1$. Chia cho tổng $0{,}6$, policy đang được đánh giá là $(0{,}833;\ 0{,}167)$. Cắt ở $1{,}8$, đúng bằng tỉ số lớn nhất, thì không có gì bị cắt và ta được đúng $\pi$. Cắt ở $0{,}5$ thì được $(0{,}714;\ 0{,}286)$, gần $\mu$ hơn.
 
-[Retrace](https://arxiv.org/abs/1606.02647) dùng ý tương tự cho hàm $Q$. Hệ số lan ngược của nó là $\lambda\min(1,\ \pi/\mu)$, và nó giữ được đích đúng là giá trị của $\pi$.
+[Retrace](https://arxiv.org/abs/1606.02647) dùng ý tương tự cho hàm $Q$. Hệ số lan ngược của nó là $\lambda\min(1,\ \pi/\mu)$, và nó giữ được đích đúng là giá trị của $\pi$, vì phép cắt chỉ nằm trên đường lan ngược, không đụng vào TD error.
+
+:::far Cắt hay lọc đều là đổi câu hỏi
+Khi máy sinh và máy huấn luyện lệch nhau, người ta hay bỏ những token có tỉ số quá xa 1. [TM2](lesson:tm-selection-bias) tính cho thấy sau khi lọc, ta vẫn được một trung bình đàng hoàng, nhưng là trung bình của một thứ khác. V-trace làm nhẹ tay hơn, chặn tỉ số thay vì vứt mẫu, và kết cục cùng loại: một policy khác đang được chấm. Gặp phép cắt nào trên tỉ số, hãy thử viết ra xem đích mới của nó là gì.
+:::
 
 [[24 anim]]
 % scene=importance id=anim-rl-offpolicy-2
@@ -96,7 +108,7 @@ Thử với $\pi=(0{,}9;\ 0{,}1)$ và $\mu=(0{,}5;\ 0{,}5)$. Cắt ở $\bar\rho
 
 Cho tới giờ ta mới lo chuyện nhiễu và lệch. Còn một nguy cơ nặng hơn: giá trị học được có thể tăng mãi không dừng. Nó xuất hiện khi ba thứ gặp nhau: xấp xỉ hàm (dùng mạng thay cho bảng), bootstrap (học từ chính ước lượng của mình), và học off-policy. Từng thứ, hoặc từng cặp, thì thường ổn. Sutton và Barto gọi bộ ba này là *deadly triad*, ở chương 11.
 
-Vì sao lại cần đủ ba? Bootstrap làm sai số nhỏ dần nếu các trạng thái được cập nhật đúng theo tần suất mà policy ghé chúng. Dữ liệu off-policy làm sai tần suất ấy. Và xấp xỉ hàm khiến một lần sửa ở chỗ này kéo giá trị ở chỗ khác đi theo. Ba điều cộng lại, sai số có thể tự nuôi nó lớn lên. [R9](lesson:rl-dqn) có một ví dụ phân kỳ tính được bằng tay. DQN có đủ cả ba mà vẫn chạy được trong thực tế nhờ target network và bộ nhớ replay lớn, nhưng không có định lý nào bảo đảm điều đó.
+Mỗi thứ góp một phần vào vòng xoáy. Bootstrap làm sai số nhỏ dần nếu các trạng thái được cập nhật đúng theo tần suất mà policy ghé chúng. Dữ liệu off-policy làm sai tần suất ấy. Và xấp xỉ hàm khiến một lần sửa ở chỗ này kéo giá trị ở chỗ khác đi theo. Ba điều cộng lại, sai số có thể tự nuôi nó lớn lên. [R9](lesson:rl-dqn) có một ví dụ phân kỳ tính được bằng tay. DQN có đủ cả ba mà vẫn chạy được trong thực tế nhờ target network và bộ nhớ replay lớn, nhưng không có định lý nào bảo đảm điều đó.
 
 ## R22.7 | Khi policy là một LLM
 

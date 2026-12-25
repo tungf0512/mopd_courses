@@ -1,0 +1,11 @@
+$\Delta W$ :: Trọng số sau trừ trọng số trước của một lớp; không phải hiệu logit $\Delta$ ở IN3 :: IN4.2
+$\|\Delta W\|/\|W\|$ :: Chuẩn tương đối: lớp này đã đổi bao nhiêu so với độ lớn của chính nó :: IN4.2
+$\sigma_1,\ \sigma_2,\ \ldots$ :: Các giá trị kỳ dị của $\Delta W$, xếp từ hướng mạnh nhất xuống :: IN4.2
+$\|\cdot\|_F$ :: Chuẩn Frobenius, căn của tổng bình phương mọi phần tử trong ma trận :: IN4.2
+$r$ :: Hạng đặt sẵn của LoRA, cũng là trần cho hạng của $\Delta W$ :: IN4.2
+$w,\ x$ :: Trọng số của lớp tuyến tính đồ chơi, và vector đại diện cho một prompt :: IN4.3
+$\Delta w\cdot x$ :: Điểm số của prompt $x$ đổi bao nhiêu; bằng 0 khi thay đổi vuông góc với $x$ :: IN4.3
+$\sigma(\cdot)$ :: Hàm sigmoid, đổi điểm số thành xác suất; khác với giá trị kỳ dị $\sigma_i$ ở mục trước :: IN4.3
+$\mathrm{KL}(\text{trước}\,\|\,\text{sau})$ :: Mức lệch giữa hai phân phối token tại cùng một vị trí, mô hình trước cho trọng số :: IN4.4
+$X,\ Y$ :: Hai bảng activation của hai mô hình trên cùng $n$ prompt, đã trừ trung bình từng cột :: IN4.5
+$\mathrm{CKA}(X,Y)$ :: Độ giống nhau của hai bảng, từ 0 tới 1; không đổi khi xoay trục hoặc nhân cả bảng với một số :: IN4.5

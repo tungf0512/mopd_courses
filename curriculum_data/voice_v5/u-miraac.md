@@ -19,8 +19,8 @@ Nghiên cứu xong, sản phẩm tốt hơn hẳn. Trong hai mươi quyết đ�
 - Tự cài phép chiếu two-hot, kiểm tra nó giữ nguyên kỳ vọng và cho loss tương đương cross-entropy.
 - Hiểu vì sao GAE cần một "cầu nối" khi critic đổi phiên bản giữa chừng, và kiểm tra trường hợp $\lambda=1$.
 - Phân biệt loss theo quyết định với loss theo từng token, và nói được vì sao phần thực thi bị che.
-.pre U11 (MIRA), U8 (GAE, EV), U10 (TETHER), R4 (clip và tỉ lệ), U2 (importance ratio), U3 (độ lệch giữa các phiên bản).
-.next A4 và A5 (gán công, agent), D5, và đề tài của chính bạn nếu nó có agent chạy dài.
+.pre U11 (quyết định, kỷ lục và return), U8 (GAE và critic), R21 (học cả một phân phối trên lưới cố định), R4 (clip và tỉ lệ), U3 (tỉ lệ lệch vì phiên bản).
+.next U13 (bỏ nhóm, bất đồng bộ cho agent viết mã), A4 (các mức gán công), D5, và đề tài của chính bạn nếu nó có agent chạy dài.
 [[/]]
 
 ## U12.1 | Kết quả tức thì hay đánh lừa ta
@@ -59,6 +59,8 @@ Cách làm giống một đề trắc nghiệm có 11 đáp án. Mỗi đáp án
 .origin Mục 4.1 của bài báo, dựa trên Samanta và cộng sự (2026b) về cách đọc niềm tin của LLM qua log-xác suất của các nhãn một token.
 [[/]]
 
+Chẳng hạn mô hình dồn $0{,}6$ xác suất vào nhãn $0{,}2$ và $0{,}4$ xác suất vào nhãn $0{,}4$. Con số đọc ra là $0{,}6\times0{,}2+0{,}4\times0{,}4=0{,}28$, dù trong 11 đáp án không có $0{,}28$.
+
 ## U12.3 | Dạy critic trả lời $0{,}23$ khi đề chỉ có $0{,}2$ và $0{,}3$
 
 Episode kết thúc, ta biết return thật $G_t$ của từng quyết định và muốn critic học theo. Có một chỗ vướng: $G_t$ là số thực bất kỳ, còn critic chỉ có 11 đáp án. Nếu $G_t=0{,}23$ thì đáp án đúng là gì?
@@ -69,7 +71,11 @@ $$y_j=\frac{z_{j+1}-G_t}{z_{j+1}-z_j},\qquad y_{j+1}=\frac{G_t-z_j}{z_{j+1}-z_j}
 
 và bằng 0 ở mọi mức khác. Kiểu nhãn chỉ có hai ô khác 0 này gọi là two-hot. Với $G_t=0{,}23$ ta được $y_j=0{,}07/0{,}1=0{,}7$ cho mức $0{,}2$ và $y_{j+1}=0{,}03/0{,}1=0{,}3$ cho mức $0{,}3$. Lấy trung bình lại: $0{,}7\times0{,}2+0{,}3\times0{,}3=0{,}23$. Không mất gì cả.
 
-Có nhãn mục tiêu rồi, ta kéo phân phối của critic về phía nó bằng loss $D_{\mathrm{KL}}\big(y(G_t)\,\|\,p_\phi(\cdot\mid o_t)\big)$. Tách KL ra thành hai phần, bạn sẽ thấy một phần là entropy của $y$, vốn không phụ thuộc tham số. Phần còn lại, $-\sum_i y_i\log p_\phi(z_i\mid o_t)$, chính là cross-entropy quen thuộc khi huấn luyện mô hình ngôn ngữ. Critic vì vậy học bằng đúng loại loss mà LLM vẫn dùng.
+Có nhãn mục tiêu rồi, ta kéo phân phối của critic về phía nó bằng loss $D_{\mathrm{KL}}\big(y(G_t)\,\|\,p_\phi(\cdot\mid o_t)\big)$. Như ở F2, KL bằng cross-entropy trừ entropy của $y$, mà entropy của $y$ không phụ thuộc tham số. Phần còn lại để tối ưu, $-\sum_i y_i\log p_\phi(z_i\mid o_t)$, chính là cross-entropy quen thuộc khi huấn luyện mô hình ngôn ngữ. SFT đặt cả xác suất lên một token đích, ở đây ta chia cho hai token. Critic vì vậy học bằng đúng loại loss mà LLM vẫn dùng.
+
+:::far Phép chia này đến từ C51
+Trong [R21](lesson:rl-distributional), C51 cũng có một lưới cố định, cũng chia mỗi khối rơi giữa hai mắt lưới theo khoảng cách để giữ trung bình, rồi cũng học bằng cross-entropy. Khác ở thứ được chiếu: C51 chiếu cả phân phối của bước sau, đã co và dời theo Bellman, còn MIRA-AC chỉ chiếu một return thật. Lời dặn của R21 về mép lưới vẫn còn nguyên: return vượt ra ngoài lưới thì không nhãn nào nói được. MIRA-AC tránh được vì $q_t$ đã nằm sẵn trong $[0,1]$.
+:::
 
 ## U12.4 | Kinh nghiệm ở môi trường này có dùng được ở môi trường khác?
 
@@ -77,7 +83,7 @@ Critic cần dữ liệu, mà mỗi episode nghiên cứu lại rất đắt. N�
 
 Các môi trường nghiên cứu khác nhau về sản phẩm, công cụ và mục tiêu. Nhưng một cuộc nghiên cứu đang bế tắc có lẽ trông cũng hao hao nhau ở mọi nơi. Bài báo kiểm tra điều này bằng cách **chừa lại một môi trường** (leave-one-environment-out): huấn luyện trước critic trên mọi môi trường còn lại, cho nó làm quen với một ít episode của môi trường đích, rồi đánh giá trên những episode được giữ riêng.
 
-Kết quả ở mục 6.2 gồm hai phần. Về thiết kế, họ thử critic scalar, critic có đầu phân loại và critic sinh, ở cả cấp quyết định lẫn cấp token. Critic sinh cấp quyết định có RMSE thấp nhất, thấp hơn bản sinh cấp token $0{,}110$ (chênh lệch tuyệt đối).
+Kết quả ở mục 6.2 gồm hai phần, đo bằng RMSE, tức căn của sai số bình phương trung bình. Về thiết kế, họ thử critic scalar (đoán thẳng một số), critic có đầu phân loại và critic sinh, ở cả cấp quyết định lẫn cấp token. Critic sinh cấp quyết định có RMSE thấp nhất, thấp hơn bản sinh cấp token $0{,}110$ (chênh lệch tuyệt đối).
 
 Về chuyển giao, critic học trước trên nhiều môi trường dự báo tốt hơn ngay khi chưa thấy môi trường đích, và thích nghi nhanh hơn so với học trước từ một nguồn hoặc không học trước. Sau 5 episode đích, RMSE của nó thấp hơn $0{,}053$ so với critic chỉ học trên môi trường đích.
 
@@ -91,7 +97,7 @@ Bài báo nhìn loss của critic như một nhiệm vụ phụ có kết quả 
 
 ## U12.6 | Khi cái thước bị thay giữa lúc đo
 
-Giờ tới việc chia công. Ở U8 ta dùng GAE: lấy chênh lệch dự báo giữa hai thời điểm liền nhau rồi cộng dồn. Cách ấy ngầm giả định cả hai dự báo do cùng một critic đưa ra.
+Giờ tới việc chia công. Ở U8 ta dùng GAE: lấy chênh lệch dự báo giữa hai thời điểm liền nhau rồi cộng dồn. Cách ấy ngầm giả định cả hai dự báo do cùng một critic đưa ra; R2.7 đã ghi chú điều này khi giới thiệu GAE, và lúc đó nó có vẻ hiển nhiên.
 
 Trong MIRA-AC, giả định đó hỏng. Một episode kéo dài nhiều giờ, trong lúc ấy mô hình vẫn được cập nhật, nên quyết định thứ ba và quyết định thứ tư có thể được chấm bởi hai phiên bản critic khác nhau. Giống như đo chiều cao đứa trẻ hai lần bằng hai cái thước lệch nhau rồi kết luận nó cao thêm hai phân.
 
@@ -117,11 +123,17 @@ Bạn có thể tự thấy phép triệt tiêu ấy. Đặt $\gamma=\lambda=1$ 
 
 $$\hat A_t=r_t+\tilde v_{t+1}-v_t+\hat A_{t+1}+v_{t+1}-\tilde v_{t+1}=r_t-v_t+(\hat A_{t+1}+v_{t+1})$$
 
-Số đo của thước cũ $\tilde v_{t+1}$ xuất hiện hai lần, ngược dấu, và biến mất. Áp dụng tiếp cho $\hat A_{t+1}+v_{t+1}$ rồi đi tới cuối episode, ta còn lại tổng các phần thưởng trừ $v_t$, đúng bằng $G_t-v_t$.
+Số đo của thước cũ $\tilde v_{t+1}$ xuất hiện hai lần, ngược dấu, và biến mất. Chuyển $v_t$ sang trái thì thấy ngay quy luật: $\hat A_t+v_t=r_t+(\hat A_{t+1}+v_{t+1})$. Mỗi bước chỉ góp thêm phần thưởng của nó. Đi tới cuối episode, $\hat A_t+v_t$ bằng tổng các phần thưởng từ $t$, tức $G_t$, nên $\hat A_t=G_t-v_t$.
+
+:::slow Hai quyết định, hai cái thước
+Quyết định 1 không được thưởng, quyết định 2 được $0{,}6$ rồi hết. Lúc ở quyết định 1, critic cũ đoán $v_1=0{,}3$ và đoán cho chỗ kế tiếp $\tilde v_2=0{,}4$. Tới nơi, critic mới lạc quan hơn: $v_2=0{,}6$.
+
+Ta có $\delta_1=0+0{,}4-0{,}3=0{,}1$ và $\hat A_2=0{,}6-0{,}6=0$. Bỏ cầu nối, $\hat A_1=0{,}1+0=0{,}1$. Đáng ra phải là $0{,}6-0{,}3=0{,}3$. Phần thiếu $0{,}2$ đúng bằng khoảng lệch hai thước, $B_1=0{,}6-0{,}4$.
+:::
 
 ## U12.7 | Chỉ người ra quyết định mới phải học
 
-Mỗi quyết định giờ đã có một điểm công $\hat A_t$. Nhưng một quyết định là cả đoạn văn dài, gồm phần suy luận và lệnh làm việc. Công chia cho token nào? MIRA-AC chọn cách đơn giản: mọi token trong phản hồi quyết định nhận chung một advantage.
+Mỗi quyết định giờ đã có một điểm công $\hat A_t$. Nhưng một quyết định là cả đoạn văn dài, gồm phần suy luận và lệnh làm việc. MIRA-AC chia theo cách đơn giản: mọi token trong phản hồi quyết định nhận chung một advantage. GRPO cũng chép một điểm cho mọi token như vậy, chỉ khác là GRPO chép cho cả câu trả lời, còn ở đây mỗi quyết định trong episode có điểm riêng.
 
 Phần còn lại của loss lo chuyện an toàn. Dữ liệu được sinh từ phiên bản cũ, nên token nào có xác suất đã thay đổi quá nhiều thì không còn đáng tin để học theo.
 
@@ -146,7 +158,7 @@ MIRA-AC thu episode ngay khi chúng hoàn tất và đưa vào hai bộ đệm, 
 
 Episode đang chạy chỉ nhận tham số mới khi tới ranh giới quyết định kế tiếp. Vì thế một episode có thể đi qua nhiều phiên bản mô hình, và đó chính là lý do ta cần cầu nối ở U12.6.
 
-Cách làm này theo hướng tối ưu bất đồng bộ với một rollout mỗi episode (Hou và cộng sự, 2026), mà bạn sẽ học kỹ ở U13. Bài báo chỉ huấn luyện các bộ điều hợp LoRA, không huấn luyện toàn bộ tham số.
+Cách làm này theo hướng tối ưu bất đồng bộ với một rollout mỗi episode (Hou và cộng sự, 2026), mà bạn sẽ học kỹ ở U13. Bài báo chỉ huấn luyện các bộ điều hợp LoRA (những ma trận nhỏ gắn thêm vào mô hình, bài B4), không huấn luyện toàn bộ tham số.
 
 ## U12.9 | Kết quả: đọc cả những chỗ thua
 
@@ -157,11 +169,11 @@ Lượng dữ liệu rất khiêm tốn. Mỗi lần huấn luyện riêng cho m
 - **Symbolic regression:** số bài giải được tăng từ 50 với MIRA chưa huấn luyện lên 60 với MIRA-AC học từ phản hồi proxy.
 - **Physics Discovery:** tăng từ 8 lên 10 bài.
 - **HillClimbBench-CPU:** khi ghép cặp với MIRA chưa huấn luyện, MIRA-AC thắng 58 lần (50 nhiệm vụ, mỗi nhiệm vụ hai rollout khởi tạo độc lập).
-- **BNLearn:** ở đây câu chuyện đảo ngược. MIRA chưa huấn luyện giải được 76 bài. MIRA-AC huấn luyện riêng cho BNLearn chỉ giải được 48 bài (proxy) hoặc 56 bài (gold-binary), tức là **kém đi**. Biến thể đơn giản hơn, "Step regression", lại đạt 84.
+- **BNLearn:** ở đây câu chuyện đảo ngược. MIRA chưa huấn luyện giải được 76 bài. MIRA-AC huấn luyện riêng cho BNLearn chỉ giải được 48 bài (proxy) hoặc 56 bài (gold-binary), tức là **kém đi**. Biến thể đơn giản hơn mà bài báo gọi là "Step regression" (hồi quy từng bước) lại đạt 84.
 
 BNLearn còn một chi tiết nữa. Policy huấn luyện chéo môi trường cũng đạt 84, bằng Step regression, dù actor của nó chưa từng được cập nhật trên BNLearn. Trước khi gọi đó là chuyển giao trọn vẹn, hãy nhớ critic của nó đã thấy BNLearn trong lúc huấn luyện trước.
 
-Vậy rút ra được gì? Môi trường nào cũng có ít nhất một biến thể huấn luyện vượt MIRA chưa huấn luyện, nhưng không phải biến thể nào cũng vượt. Lợi thế của critic sinh so với hồi quy một số ở cấp quyết định cũng tùy nơi.
+Gộp cả bốn môi trường, nơi nào cũng có ít nhất một biến thể huấn luyện vượt MIRA chưa huấn luyện, nhưng không phải biến thể nào cũng vượt. Lợi thế của critic sinh so với hồi quy một số ở cấp quyết định cũng tùy nơi. Critic đoán chuẩn hơn ở U12.4 vì thế chưa bảo đảm policy tốt hơn; bạn đã thấy một phiên bản nhỏ của chuyện này ở U9, khi advantage bớt dao động mà gradient lại nhiễu hơn.
 
 Bài báo còn nhờ một LLM so 400 cặp quỹ đạo để xem hành vi khác đi ra sao. Nó nghiêng về MIRA-AC ở 203 cặp, về MIRA chưa huấn luyện ở 131 cặp, còn 66 cặp hòa hoặc không rõ. Tính riêng các cặp có kết luận thì MIRA-AC được $203/334\approx60{,}8\%$.
 

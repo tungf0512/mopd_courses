@@ -18,13 +18,13 @@ Mô hình học xong code thì toán kém đi. Nếu biết chắc cuối khóa 
 - Tính độ quên của từng kỹ năng so với đỉnh mà nó từng đạt.
 - Tìm điểm dừng của một giai đoạn, khi có và khi không có bước phục hồi.
 - So chưng cất phục hồi với các cách chống quên khác trên cùng một ngân sách.
-.pre Chương 8 về dây chuyền của Nemotron, NE1 về chi phí, MT3 về học tiếp mà không quên. MR8 sẽ đi sâu hơn.
-.next MI2 bàn kỹ hơn về chọn teacher, SY1 về cách kiểm tra năng lực cũ có còn không.
+.pre Chương 8 về dây chuyền của Nemotron, NE1 về chi phí, MT3 về học tiếp mà không quên, MI2 về chọn teacher theo chỗ student còn thiếu.
+.next Chương 9 lo chỗ chứa cho nhiều teacher cùng lúc, MR8 đi sâu hơn về đo sự quên, SY1 về cách kiểm tra năng lực cũ có còn không.
 [[/]]
 
 ## NE3.1 | Một mô hình đi qua ba công đoạn
 
-Hãy hình dung một mô hình học lần lượt ba thứ: toán, rồi code, rồi làm theo chỉ dẫn. Mỗi công đoạn nâng kỹ năng đang học lên, và thường bào mòn những kỹ năng đã học trước. [Chương 8](lesson:nemotron) kể cách Nemotron-Cascade 2 xử lý chuyện này: lấy chính các checkpoint trung gian làm teacher để dạy lại mô hình cuối.
+Hãy hình dung một mô hình học lần lượt ba thứ: toán, rồi code, rồi làm theo chỉ dẫn. Mỗi công đoạn nâng kỹ năng đang học lên, và thường bào mòn những kỹ năng đã học trước. [Chương 8](lesson:nemotron) kể cách Nemotron-Cascade 2 xử lý chuyện này: lấy chính các checkpoint cũ trong nhà làm teacher để dạy lại mô hình hiện tại, rồi mới huấn luyện tiếp.
 
 Ở đây ta tách riêng phần ra quyết định. Có ba câu hỏi: **giữ checkpoint nào, dừng mỗi công đoạn khi nào, và phục hồi có đáng tiền không?**
 
@@ -55,21 +55,23 @@ Vì vậy ta định nghĩa độ quên của một kỹ năng là điểm cao n
 
 Thay số vào: toán quên $75-66=9$ điểm, code quên $68-64=4$ điểm, còn chỉ dẫn quên $0$ vì nó vừa mới học xong.
 
-Phục hồi thì mong được bao nhiêu? Trung bình điểm cuối là $67{,}3$. Giả sử ghép được đỉnh của từng kỹ năng vào một mô hình, ta có $(75+68+72)/3\approx71{,}7$. Khoảng cách $4{,}3$ điểm là **phần tối đa** mà một bước phục hồi từ các checkpoint này có thể nhắm tới, nếu student không vượt được teacher.
+Phục hồi thì mong được bao nhiêu? Trung bình điểm cuối là $(66+64+72)/3\approx67{,}3$. Giả sử ghép được đỉnh của từng kỹ năng vào một mô hình, ta có $(75+68+72)/3\approx71{,}7$. Khoảng cách $4{,}3$ điểm là **phần tối đa** mà một bước phục hồi từ các checkpoint này có thể nhắm tới, nếu student không vượt được teacher.
 
-Có một cái bẫy trong chữ "đỉnh". Mỗi lần chấm đều có nhiễu, và khi chọn số lớn nhất trong nhiều lần chấm, bạn dễ chọn trúng lần gặp may. Vì thế đỉnh đo được thường cao hơn thực lực. Nếu bạn chấm 20 checkpoint rồi lấy cái cao nhất, hãy chấm lại riêng checkpoint đó trên một tập mới rồi mới gọi khoảng cách kia là "quên". [SY2](lesson:sy-selection-validity) giải thích kỹ hiện tượng này.
+Có một cái bẫy trong chữ "đỉnh". Mỗi lần chấm đều có nhiễu, và khi chọn số lớn nhất trong nhiều lần chấm, bạn dễ chọn trúng lần gặp may. Vì thế đỉnh đo được thường cao hơn thực lực, giống người thắng 55 điểm ở [CS2](lesson:cs-benchmark-evidence), và độ quên tính từ đỉnh ấy cũng bị phóng to theo. Nếu bạn chấm 20 checkpoint rồi lấy cái cao nhất, hãy chấm lại riêng checkpoint đó trên một tập mới rồi mới gọi khoảng cách kia là "quên". [SY2](lesson:sy-selection-validity) giải thích kỹ hiện tượng này.
 
 ## NE3.3 | Teacher tốt nhất của từng môn
 
-Checkpoint nào có điểm trung bình cao nhất? Là checkpoint cuối. Nhưng nếu lấy nó dạy lại toán thì vô ích, vì chính nó là đứa vừa quên toán.
+Biết đã quên gì rồi, ta đi tìm người dạy lại. Trong bảng, checkpoint có điểm trung bình cao nhất là checkpoint cuối. Nhưng nếu lấy nó dạy lại toán thì vô ích, vì chính nó là đứa vừa quên toán.
 
-Cách chọn đúng là đọc bảng theo cột. Teacher toán lấy ở checkpoint sau công đoạn toán, teacher code lấy sau công đoạn code. Ngoài điểm số, bạn còn cần thử teacher **trên đúng kiểu tiền tố mà student sẽ đưa cho nó**. Một teacher giỏi giải bài từ đầu chưa chắc biết nhận xét một lời giải dở dang do student viết.
+Cách chọn đúng là đọc bảng theo cột. Teacher toán lấy ở checkpoint sau công đoạn toán, teacher code lấy sau công đoạn code. Nemotron cũng theo lối ấy khi gọi bản SFT ban đầu về dạy toán.
+
+Ngoài điểm số, bạn còn cần thử teacher **trên đúng kiểu tiền tố mà student sẽ đưa cho nó**. Một teacher giỏi giải bài từ đầu chưa chắc biết nhận xét một lời giải dở dang do student viết. [MI2](lesson:mi-teacher-complementarity) có cách thử cụ thể.
 
 Dùng checkpoint của cùng một dây chuyền có cái tiện: chúng chung tokenizer, chung kiến trúc, và phân phối khá gần student nên tín hiệu dạy ít cực đoan. Mặt trái là chúng chung cả điểm mù. Nếu suốt dây chuyền mô hình chưa bao giờ biết hình học, không checkpoint nào dạy được phần đó.
 
 ## NE3.4 | Học code tới đâu thì nên dừng?
 
-Càng luyện code lâu, mỗi giờ luyện thêm càng lời ít, trong khi toán vẫn mòn đều. Tới một lúc nào đó, phần lời thêm không bù nổi phần mất thêm. Đó là lúc nên dừng.
+Checkpoint để dành cho teacher đã có, giờ tới câu hỏi thứ hai: dừng mỗi công đoạn khi nào. Càng luyện code lâu, mỗi giờ luyện thêm càng lời ít, trong khi toán vẫn mòn đều. Tới một lúc nào đó, phần lời thêm không bù nổi phần mất thêm. Đó là lúc nên dừng.
 
 Ta viết điều này thành số. Giả sử sau $n$ đơn vị huấn luyện, code tăng $20\left(1-e^{-n/50}\right)$ điểm, còn toán giảm $0{,}06n$ điểm. Lấy đạo hàm theo $n$, mỗi đơn vị luyện thêm đem về $\frac{20}{50}e^{-n/50}=0{,}4\,e^{-n/50}$ điểm code và lấy đi $0{,}06$ điểm toán. Cho hai bên bằng nhau:
 
@@ -78,13 +80,21 @@ Ta viết điều này thành số. Giả sử sau $n$ đơn vị huấn luyện
 .cap Vế trái là phần code được thêm, vế phải là phần toán mất thêm. Giải ra điểm dừng khoảng 95 đơn vị.
 [[/]]
 
-Tại đó code tăng $17{,}0$ điểm, toán mất $5{,}7$ điểm, lãi ròng $11{,}3$.
+Bước giải là chia hai vế cho $0{,}4$, lấy $\ln$, rồi nhân với $-50$. Tại đó code tăng $17{,}0$ điểm, toán mất $5{,}7$ điểm, lãi ròng $11{,}3$.
 
-Bây giờ thêm một chi tiết: cuối dây chuyền có bước chưng cất lấy lại được 80% phần toán đã mất. Thiệt hại thật chỉ còn $0{,}2\times0{,}06n=0{,}012n$. Giải lại phương trình, điểm dừng dời tới $n\approx175$. Lúc này code tăng $19{,}4$ điểm, toán mất ròng $2{,}1$ điểm, lãi $17{,}3$ trước khi trừ chi phí của chính bước phục hồi.
+:::slow Vẫn còn lãi, sao đã phải dừng?
+Lấy số tròn hơn. Bốn buổi học code lần lượt đem về 8, 4, 2, 1 điểm, và buổi nào cũng làm mất 3 điểm toán. Học cả bốn buổi: được 15, mất 12, vẫn lãi 3, nên nhìn tổng thì tưởng cứ học tiếp là tốt. Nhìn từng buổi thì khác: buổi thứ ba đem về 2 mà lấy đi 3. Dừng sau buổi thứ hai, bạn được 12, mất 6, lãi 6. Vì vậy ta so phần *thêm vào*, không so tổng.
+:::
+
+Bây giờ thêm một chi tiết: cuối dây chuyền có bước chưng cất lấy lại được 80% phần toán đã mất. Thiệt hại thật chỉ còn $0{,}2\times0{,}06n=0{,}012n$. Giải lại phương trình với $0{,}012$ thay cho $0{,}06$, ta được $n=50\ln\frac{0{,}4}{0{,}012}\approx175$. Lúc này code tăng $19{,}4$ điểm, toán mất ròng $2{,}1$ điểm, lãi $17{,}3$ trước khi trừ chi phí của chính bước phục hồi.
 
 Đây là ý quan trọng nhất của bài: **biết trước sẽ có bước phục hồi làm thay đổi cách bạn huấn luyện các bước trước đó.** Bạn có thể đẩy mỗi chuyên môn đi xa hơn, miễn là giữ lại checkpoint để kéo về.
 
-Nhưng đây cũng là một lần đặt cược. Thử hình dung bạn đã chạy tới $n\approx175$ mà bước phục hồi không lấy lại được gì: toán mất $10{,}5$ điểm, lãi chỉ còn khoảng $8{,}9$, tệ hơn cả khi dừng ở 95. Cho nên con số 80% phải đến từ một lần chạy thử nhỏ, không phải từ hy vọng.
+Nhưng đây cũng là một lần đặt cược. Thử hình dung bạn đã chạy tới $n\approx175$ mà bước phục hồi không lấy lại được gì: toán mất $10{,}5$ điểm, lãi chỉ còn khoảng $8{,}9$, tệ hơn cả khi dừng ở 95. Cho nên con số 80% phải đến từ một lần chạy thử nhỏ.
+
+:::far Tính ngược từ cuối về đầu
+Để chọn điểm dừng cho code, ta phải biết trước bước phục hồi phía sau làm được gì. Đó là cách nghĩ của lập trình động ở [R6](lesson:rl-dp): giá trị của một lựa chọn gồm cái nhận được ngay, cộng với giá trị của chỗ nó đưa ta tới. Ở bài ấy, ai chỉ nhìn phần thưởng trước mắt thì chọn $0{,}4$ và bỏ lỡ $0{,}9$. Ở đây, ai tối ưu riêng công đoạn code thì dừng ở 95 và bỏ lỡ 175.
+:::
 
 ## NE3.5 | Dạy môn nào trước?
 
@@ -98,7 +108,9 @@ Câu hỏi thứ ba ở đầu bài giờ mới trả lời được, và nó b�
 
 Còn tiền huấn luyện teacher? Checkpoint đã có sẵn, nên chi phí ấy bằng 0 **đối với quyết định này**. Nó không còn bằng 0 nếu bạn đem cả dây chuyền so với một phương án khác từ đầu. [NE1](lesson:ne-efficiency) phân biệt hai cách tính này.
 
-Tiếp theo là chọn đối thủ cho xứng. Với cùng ngân sách, ít nhất có bốn cách để đặt cạnh nhau: phục hồi bằng chưng cất, trộn lại một phần dữ liệu cũ ngay trong từng công đoạn, lấy trung bình trọng số các checkpoint, hoặc huấn luyện mọi kỹ năng cùng lúc. Nếu bạn chỉ so "có phục hồi" với "không làm gì", kết luận rút ra được cũng chỉ là phục hồi hơn không làm gì.
+Tiếp theo là chọn đối thủ cho xứng. Với cùng ngân sách, ít nhất có bốn cách để đặt cạnh nhau: phục hồi bằng chưng cất, trộn lại một phần dữ liệu cũ ngay trong từng công đoạn, lấy trung bình trọng số các checkpoint, hoặc huấn luyện mọi kỹ năng cùng lúc.
+
+Nếu bạn chỉ so "có phục hồi" với "không làm gì", kết luận rút ra được cũng chỉ là phục hồi hơn không làm gì.
 
 Khi lập bảng kết quả, hãy giữ đủ cả ba cột kỹ năng bên cạnh cột trung bình. Trung bình vẫn có thể tăng trong khi toán lặng lẽ tiếp tục giảm.
 

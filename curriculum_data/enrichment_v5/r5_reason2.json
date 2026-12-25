@@ -1,0 +1,156 @@
+{
+  "rs-search": {
+    "num": "RS3",
+    "group": "Suy luận lúc chạy · Nghĩ, tìm và chưng cất",
+    "after": "rs-faithfulness",
+    "short": "Tìm kiếm có bộ chấm dẫn đường",
+    "title": "Tìm Kiếm Lúc Chạy: Thử Nhiều Nhánh, Có Bộ Chấm Dẫn Đường",
+    "lede": "Một bộ chấm nhận đúng 90% câu đúng và chỉ nhận nhầm 5% câu sai. Cho mô hình thử một triệu lần, câu bạn nộp vẫn sai một phần ba số lần. Con số ấy từ đâu ra, và phải sửa ở đâu?",
+    "learn": [
+      "Phân biệt best-of-N, tìm theo chùm trên bước nghĩ và tìm trên cây.",
+      "Tính trần độ chính xác từ tỉ lệ đúng của mô hình và hai tỉ lệ lỗi của bộ chấm.",
+      "Chọn giữa thử rộng, nghĩ sâu và đổi sang mô hình lớn cho một ngân sách cho trước."
+    ],
+    "pre": "N6 về chain-of-thought và test-time compute, SD6 về cách chọn giữa nhiều câu trả lời, PB1 về Bayes. W3 giúp hiểu phần tìm trên cây.",
+    "next": "RS4 lấy kết quả tìm kiếm làm bài học cho vòng sau, và dùng lại đúng công thức trần của bài này.",
+    "lab": "rs_search.py",
+    "summary": [
+      "Tìm kiếm cần bộ chấm. Chấm sớm từng bước tiết kiệm nhiều công, nhưng chỉ khi chấm bước đủ đúng.",
+      "Với bộ chấm nhận hay loại, thử thêm chỉ lấp chỗ bỏ trống. Phần đúng trong các câu được nhận không phụ thuộc N.",
+      "Muốn nâng trần khi câu đúng hiếm, giảm nhận nhầm có ích hơn giảm bỏ sót.",
+      "Nếu có loại câu lách luôn được điểm cao nhất, tỉ lệ nộp đúng lên tới một đỉnh rồi tụt khi N lớn thêm.",
+      "Chia ngân sách rộng hay sâu tùy độ khó. Mô hình nhỏ chỉ thắng khi trần của nó cao hơn mô hình lớn."
+    ],
+    "studio": [
+      "Giải thích cho một bạn vì sao thử 64 lần làm bạn nộp sai nhiều hơn thử một lần, dù cũng nộp đúng nhiều hơn.",
+      "Mô hình đúng 20%, bộ chấm nhận 80% câu đúng và 10% câu sai. Tự tính trần, rồi tìm tỉ lệ nhận nhầm cần có để trần đạt 90%.",
+      "Chọn một việc bạn hay nhờ mô hình làm. Ai có thể chấm nó, chấm được từ lúc nào, và một câu lách sẽ trông ra sao? Viết quy tắc bỏ trống cho hệ thống ấy."
+    ],
+    "refs": [
+      ["Yao và cộng sự · Tree of Thoughts: Deliberate Problem Solving with Large Language Models", "https://arxiv.org/abs/2305.10601"],
+      ["Snell, Lee, Xu, Kumar · Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters", "https://arxiv.org/abs/2408.03314"],
+      ["Li và cộng sự · Competition-Level Code Generation with AlphaCode", "https://arxiv.org/abs/2203.07814"],
+      ["Wang và cộng sự · Self-Consistency Improves Chain of Thought Reasoning in Language Models", "https://arxiv.org/abs/2203.11171"],
+      ["Brown và cộng sự · Large Language Monkeys: Scaling Inference Compute with Repeated Sampling", "https://arxiv.org/abs/2407.21787"]
+    ],
+    "quiz": [
+      [
+        "Mô hình đúng 20%. Bộ chấm nhận 90% câu đúng và nhận nhầm 10% câu sai. Trong các câu được nhận, bao nhiêu phần là đúng?",
+        ["90%, bằng tỉ lệ nhận câu đúng", "Khoảng 69%", "20%, bằng tỉ lệ đúng ban đầu", "80%, tức 90% trừ 10%"],
+        1,
+        "Đếm trên 1000 câu: 180 câu đúng được nhận, 80 câu sai lọt. Vậy phần đúng là 180/260 ≈ 69%. Con số 90% trả lời câu hỏi ngược lại: gặp câu đúng thì nhận bao nhiêu."
+      ],
+      [
+        "Vẫn mô hình và bộ chấm ấy. Bạn tăng từ 16 lên 200 lần thử, nộp ngẫu nhiên một câu được nhận, không có thì bỏ trống. Điều gì xảy ra với xác suất nộp một câu sai?",
+        ["Giảm dần về 0 vì đã có thừa câu đúng", "Giảm một nửa rồi đứng yên ở mức đó", "Dao động ngẫu nhiên, không theo hướng nào", "Tăng nhẹ rồi dừng ở khoảng 31%"],
+        3,
+        "Thêm lần thử chỉ lấp những chỗ bỏ trống. Phần lấp vào chia theo cùng tỉ lệ 69% đúng và 31% sai, nên cả nộp đúng lẫn nộp sai đều tăng tới mức ấy rồi dừng."
+      ],
+      [
+        "Một bài ba bước, mỗi bước đúng với xác suất 0,5. Mỗi bước bạn thử hai cách và có bộ chấm hoàn hảo cho từng bước. Xác suất xong cả bài là bao nhiêu?",
+        ["Khoảng 0,42", "0,125", "0,75", "Khoảng 0,23"],
+        0,
+        "Mỗi bước hỏng khi cả hai cách đều sai, tức 0,25, nên qua được với 0,75. Ba bước cho 0,75³ ≈ 0,42. Con số 0,23 là khi viết hai lời giải trọn rồi mới chấm: 1 − (7/8)²."
+      ],
+      [
+        "Trên một bộ đề, tỉ lệ nộp đúng tăng tới N = 20 rồi giảm đều khi N lớn hơn. Nên nghi điều gì trước tiên?",
+        ["Mô hình mệt dần nên viết kém đi khi thử nhiều", "Các lần thử quá giống nhau nên phiếu bị chia nhỏ", "Có loại câu sai được bộ chấm cho điểm cao nhất", "Bộ chấm bỏ sót quá nhiều câu đúng trong đống"],
+        2,
+        "Bỏ sót hay các lần thử giống nhau chỉ làm đường cong đi ngang sớm. Đường cong quay đầu khi thử nhiều hơn lại dễ gặp thứ đánh bại câu đúng, tức câu khai thác lỗ hổng của bộ chấm."
+      ],
+      [
+        "Mô hình nhỏ đúng 10%, với bộ chấm hiện có thì trần là 67%. Mô hình lớn chạy một lần đúng 80%. Muốn mô hình nhỏ thắng, việc nào đáng làm trước?",
+        ["Tăng số lần thử lên gấp mười", "Làm bộ chấm bớt nhận nhầm", "Tăng temperature để thử đa dạng hơn", "Cho mỗi lần thử viết ngắn lại"],
+        1,
+        "Trần không phụ thuộc số lần thử, nên thử thêm mãi cũng dừng ở 67%. Hạ tỉ lệ nhận nhầm từ 5% xuống 2% đã đưa trần lên 83%."
+      ],
+      [
+        "Bộ chấm bước của bạn nhận 70% bước đúng nhưng cũng nhận 50% bước sai. Bộ chấm cuối bài thì gần như hoàn hảo. Với cùng ngân sách nhỏ, nên làm gì?",
+        ["Chấm từng bước, vì phát hiện lỗi sớm luôn lợi hơn", "Chấm từng bước rồi tăng gấp đôi số bước trong bài", "Bỏ cả hai bộ chấm và lấy lời giải dài nhất", "Viết vài lời giải trọn rồi dùng bộ chấm cuối bài"],
+        3,
+        "Trong ví dụ bốn bước, bộ chấm bước kém như vậy chỉ cho 0,112, thua 0,228 của cách chấm cuối bài. Chấm sớm tiết kiệm công, nhưng một bộ chấm hay nhầm sẽ dẫn ta đi tiếp trên bước hỏng."
+      ]
+    ],
+    "conceptlab": {
+      "model": "bayes",
+      "lens": "Coi tỉ lệ nền là khả năng mô hình viết đúng, báo dương là được bộ chấm nhận. Đặt nền 10%, nhận đúng 90%, rồi chỉ kéo tỉ lệ báo nhầm xuống và xem trần của cuộc tìm kiếm lên nhanh ra sao."
+    }
+  },
+  "rs-distill-reasoning": {
+    "num": "RS4",
+    "group": "Suy luận lúc chạy · Nghĩ, tìm và chưng cất",
+    "after": "rs-search",
+    "short": "Chưng cất suy luận",
+    "title": "Chưng Cất Suy Luận: Học Đáp Án, Học Lời Giải, Hay Học Cách Tìm?",
+    "lede": "Một student nhỏ học theo lời giải chi tiết nhất của teacher và làm đúng 21%. Bạn của nó chỉ học đáp án mà đúng 30%. Lời giải nhiều thông tin hơn, vậy cái gì đã hỏng?",
+    "learn": [
+      "So lượng tín hiệu khi student học đáp án và khi học cả lời giải.",
+      "Chọn độ dài lời giải vừa với sức của một student cụ thể.",
+      "Mô tả vòng tìm kiếm rồi chưng cất, và đoán khi nào nó đi xuống."
+    ],
+    "pre": "RS3 về tìm kiếm và trần của bộ chấm, bài 3 về OPD, KD5 về giới hạn của student. RS2 cho phần cảnh báo ở cuối bài.",
+    "next": "Khi tự làm distillation suy luận, bạn sẽ dùng lại bài này ở khâu chọn dữ liệu: gửi gói nào, dài bao nhiêu, lọc bằng gì.",
+    "lab": "rs_distill_reasoning.py",
+    "summary": [
+      "Lời giải cho nhiều token giám sát hơn, nhưng ích lợi thật nằm ở các bước loại được cách hiểu sai mà vẫn ra đúng đáp số.",
+      "Lời giải tốt nhất tùy student. Quá nhiều bước thì hết sức nhớ, quá ít bước thì mỗi bước thành cú nhảy.",
+      "SFT trên bài mẫu trơn tru là off-policy: student không thấy cách sửa lỗi của chính mình.",
+      "Tìm kiếm rồi chưng cất biến trần của vòng này thành điểm xuất phát của vòng sau, và cũng khuếch đại lỗ hổng của bộ chấm.",
+      "Student học cả độ dài lẫn giọng văn của teacher. Muốn biết nó học được cách nghĩ hay chưa thì phải thử riêng."
+    ],
+    "studio": [
+      "Giải thích cho người mới vì sao lời giải chi tiết nhất có thể là lời giải dạy kém nhất.",
+      "Student nhớ được 4 bước. Bài gốc 12 bước nhỏ, gộp ba thì mỗi bước đúng 0,88, gộp hai thì 0,94, bước ngoài sức nhớ nhân thêm 0,8. Tự tính xem nên dạy bằng 4 bước hay 6 bước.",
+      "Bạn có một bộ chấm tốt, một teacher chỉ có API trả văn bản, và một student 1 tỉ tham số. Thiết kế thí nghiệm so ba gói: đáp án, lời giải, kết quả tìm kiếm, ở cùng số token lúc chạy."
+    ],
+    "refs": [
+      ["Hsieh và cộng sự · Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes", "https://arxiv.org/abs/2305.02301"],
+      ["Li và cộng sự · Symbolic Chain-of-Thought Distillation: Small Models Can Also \"Think\" Step-by-Step", "https://arxiv.org/abs/2306.14050"],
+      ["Ho, Schmid, Yun · Large Language Models Are Reasoning Teachers", "https://arxiv.org/abs/2212.10071"],
+      ["Anthony, Tian, Barber · Thinking Fast and Slow with Deep Learning and Tree Search", "https://arxiv.org/abs/1705.08439"],
+      ["DeepSeek-AI · DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning", "https://arxiv.org/abs/2501.12948"]
+    ],
+    "quiz": [
+      [
+        "Quy tắc ẩn: lấy x nhân a, cộng b, giữ chữ số cuối, a và b từ 0 tới 9. Bạn chỉ thấy một ví dụ gồm x và đáp án. Còn bao nhiêu quy tắc hợp với ví dụ ấy?",
+        ["Đúng 1 quy tắc", "Cả 100 quy tắc", "10 quy tắc", "Khoảng 50 quy tắc"],
+        2,
+        "Với mỗi a trong 10 giá trị có đúng một b làm ra đáp án ấy, nên còn 10. Thấy thêm kết quả sau phép nhân thì mới tách được chúng."
+      ],
+      [
+        "Student giữ chắc được 6 bước; mỗi bước nằm ngoài bị nhân thêm 0,8. Mỗi bước nhỏ đúng 0,98. Dạy bằng lời giải 12 bước nhỏ thì nó đúng khoảng bao nhiêu?",
+        ["Khoảng 0,21", "Khoảng 0,78", "Khoảng 0,26", "Khoảng 0,89"],
+        0,
+        "0,98¹² ≈ 0,785, rồi nhân 0,8⁶ ≈ 0,262 cho sáu bước nằm ngoài sức nhớ, còn khoảng 0,206. Dừng ở 0,785 là quên giới hạn của student."
+      ],
+      [
+        "Bạn SFT student trên 100 nghìn lời giải trơn tru, đều đã kiểm đúng. Khi tự viết, nó lỡ sai một bước rồi cứ thế đi tiếp. Cách nào nhắm thẳng vào lỗi này?",
+        ["Thêm 100 nghìn lời giải trơn tru nữa của teacher", "Lọc lại dữ liệu bằng một bộ chấm chặt hơn", "Rút ngắn mọi lời giải xuống còn một nửa", "Cho nó tự viết và nhờ teacher chấm trên bài ấy"],
+        3,
+        "Dữ liệu không sai, nó chỉ thiếu những trang có lỗi của student. Thêm bài trơn tru hay lọc kỹ hơn không tạo ra các trang ấy; để student viết thì có."
+      ],
+      [
+        "Student đúng 25%. Bộ chấm nhận 80% câu đúng và 10% câu sai. Tìm kiếm, giữ các câu được nhận rồi học lại khớp hoàn toàn. Tỉ lệ đúng ngay lần đầu ở vòng sau là?",
+        ["Khoảng 80%", "Khoảng 73%", "Khoảng 25%", "Khoảng 33%"],
+        1,
+        "Phần đúng còn 0,25 × 0,8 = 0,2, phần sai còn 0,75 × 0,1 = 0,075. Chia lại: 0,2/0,275 ≈ 0,73. Đó cũng là trần của tìm kiếm ở vòng này."
+      ],
+      [
+        "Bộ chấm luôn cho qua một loại lời giải lách, lúc đầu chỉ chiếm 1%. Bạn tìm kiếm rồi chưng cất ba vòng và thấy điểm tăng đẹp. Nên hiểu ba vòng ấy thế nào?",
+        ["Chưa đủ để yên tâm, vì phần lách tăng chậm rồi mới lấn át", "Lỗ hổng 1% quá nhỏ nên các vòng sau sẽ tự xóa nó", "Lời giải lách đã biến mất, nếu không điểm phải giảm ngay", "Điểm tăng nghĩa là bộ chấm đã được sửa cùng với student"],
+        0,
+        "Mỗi vòng, lời giải lách lọt 100% còn lời giải đúng chỉ 90%, nên tỉ số nghiêng dần về phía lách. Trong lab, đỉnh nằm ở vòng 3 và lách vượt lên từ vòng 22."
+      ],
+      [
+        "Student viết lời giải giống teacher tới từng câu và đáp án cũng đúng. Phép thử nào cho biết đáp án có dựa vào lời giải không?",
+        ["Đo độ giống giữa hai lời giải bằng một mô hình chấm", "Đếm số token để xem nó có nghĩ dài như teacher không", "Sửa một con số ở bước giữa rồi cho nó viết tiếp", "Cho nó làm lại cùng đề nhiều lần rồi bỏ phiếu"],
+        2,
+        "Nếu đáp án không đổi khi bước giữa đã đổi, lời giải có thể chỉ là phần trang trí. Độ giống và độ dài đo cách viết, còn bỏ phiếu đo độ ổn định của đáp án."
+      ]
+    ],
+    "conceptlab": {
+      "model": "coverage",
+      "lens": "Coi hành động A là đi theo bài mẫu trơn tru, B là việc student phải làm khi đã lỡ sai. Dữ liệu của teacher không có B: tăng xác suất gặp B và xem hai thế giới cùng khớp dữ liệu tách nhau tới đâu."
+    }
+  }
+}

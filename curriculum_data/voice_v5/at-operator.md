@@ -23,7 +23,7 @@ Một token muốn biết các token khác nói gì. Nó hỏi, so câu hỏi v�
 - Giải thích vì sao chia cho $\sqrt{d_k}$, temperature làm gì, và vì sao cộng cùng một hằng số vào cả hàng không đổi kết quả.
 - Chỉ ra khi nào đầu ra nằm "giữa" các value, và khi nào phép chiếu hay dropout phá vỡ điều đó.
 - Phân biệt mask attention với mask loss, xử lý hàng rỗng, và biết attention nhạy với thứ tự tới mức nào.
-.pre F2 và F6 về softmax và attention, LA1 và PB1 về đại số và xác suất. TF2 ở phần sau tính lượt backward.
+.pre F6 cho công thức attention đầy đủ, F2 cho softmax. LA1 về phép tuyến tính (cho các phép chiếu), PB1 về xác suất. TF2 ở phần sau tính lượt backward.
 .next AT2 ghép nhiều head và nhiều trục tensor; AT3 tính softmax theo từng khối; PE1 bàn về các cách đưa vị trí vào.
 [[/]]
 
@@ -71,17 +71,21 @@ Nó cũng nhắc ta cẩn thận khi muốn đo ảnh hưởng của một token
 
 ## AT1.3 | Vì sao lại chia cho $\sqrt{d_k}$?
 
-Công thức ở trên có một mẫu số trông hơi tùy tiện. Lý do nằm ở chuyện cộng nhiều số ngẫu nhiên. Giả sử các tích $q_r k_r$ độc lập, trung bình bằng 0 và phương sai bằng 1. Cộng $d_k$ số như vậy, phương sai của tổng là $d_k$. Key càng nhiều chiều, điểm số càng văng xa khỏi 0, và softmax dễ dồn hết trọng số vào một key. Chia cho $\sqrt{d_k}$ đưa phương sai trở về 1.
+Hàng vừa rồi cho sẵn điểm đã chia tỉ lệ. Phép chia ấy đã được lý giải ở F6.4, ta nhắc lại gọn để xem nó đứng trên những giả định nào. Giả sử các tích $q_r k_r$ độc lập, trung bình bằng 0 và phương sai bằng 1. Cộng $d_k$ số như vậy, phương sai của tổng là $d_k$. Key càng nhiều chiều, điểm số càng văng xa khỏi 0, và softmax dễ dồn hết trọng số vào một key. Chia cho $\sqrt{d_k}$ đưa phương sai trở về 1.
 
 Lập luận này đứng trên các giả định vừa nêu. Sau khi huấn luyện, các tọa độ có thể tương quan với nhau, lệch khỏi 0 và có độ lớn khác nhau. Vì vậy hãy coi $1/\sqrt{d_k}$ là một điểm khởi đầu hợp lý. Nó không hứa rằng mọi hàng điểm trong mô hình thật sẽ có cùng độ lớn.
 
-Có một nút vặn khác cũng tác động lên độ nhọn, gọi là temperature. Với $\tau>0$, ta thay $s$ bằng $s/\tau$ trước khi lấy softmax. Nếu các điểm không bằng nhau, giảm $\tau$ làm phân phối tập trung hơn vào điểm cao nhất. Tập trung hơn không đồng nghĩa với đoán đúng hơn.
+Có một nút vặn khác cũng tác động lên độ nhọn, gọi là temperature. Với $\tau>0$, ta thay $s$ bằng $s/\tau$ trước khi lấy softmax. Đó là chữ $\tau$ trong loss tương phản ở EM3, và nhìn vậy thì $\sqrt{d_k}$ cũng là một temperature, chỉ khác là được chọn sẵn theo số chiều. Nếu các điểm không bằng nhau, giảm $\tau$ làm phân phối tập trung hơn vào điểm cao nhất. Tập trung hơn không đồng nghĩa với đoán đúng hơn.
 
 Độ lớn của vector cũng đi vào điểm số. Nhân cả $q$ và $k$ với $c$ thì tích vô hướng tăng $c^2$ lần, và nếu chỉ một key dài ra, thứ hạng giữa các key có thể đảo lộn. Đây là chỗ attention dùng tích vô hướng khác với cosine similarity, vốn chỉ nhìn hướng. Muốn hai cách trùng nhau, bạn phải chuẩn hóa độ dài và chọn hệ số tỉ lệ tương ứng. Nếu còn có bias vị trí thì dù các vector dài bằng nhau, kết quả vẫn có thể khác.
 
+:::far Bước E của GMM cũng là một hàng attention
+Ở CL2, điểm $x$ chia trách nhiệm cho các tâm $\mu_k$ theo tỉ trọng nhân mật độ. Cho mọi phương sai bằng 1, lấy log rồi bỏ phần chung cho mọi tâm, điểm của tâm $k$ là $x^\top\mu_k+b_k$, với $b_k=\log\pi_k-\tfrac12\|\mu_k\|^2$. Softmax các điểm ấy ra đúng bảng trách nhiệm. Vậy $x$ làm query, các tâm làm key, và $b_k$ là bias. Một tâm ở xa gốc bị trừ bớt điểm, còn attention thường thì không trừ, nên key dài dễ được lợi.
+:::
+
 ## AT1.4 | Đầu ra luôn nằm giữa các value, nhưng chỉ tới một chỗ
 
-Trong ví dụ trên, value là $0$ và $2$, đầu ra là $1{,}5$. Bạn có thể đổi điểm số tùy ý, đầu ra vẫn không thoát khỏi đoạn $[0,2]$. Lý do rất đơn giản: các trọng số không âm và cộng lại bằng 1, nên ta chỉ đang lấy trung bình có trọng số. Với value là vector, vùng "ở giữa" ấy gọi là **bao lồi** (convex hull) của các value được nhìn thấy.
+Điểm số thay đổi theo đủ kiểu như vậy, nhưng đầu ra thì có giới hạn. Trong ví dụ ở AT1.2, value là $0$ và $2$, đầu ra là $1{,}5$. Bạn có thể đổi điểm số tùy ý, đầu ra vẫn không thoát khỏi đoạn $[0,2]$. Lý do rất đơn giản: các trọng số không âm và cộng lại bằng 1, nên ta chỉ đang lấy trung bình có trọng số. Với value là vector, vùng "ở giữa" ấy gọi là **bao lồi** (convex hull) của các value được nhìn thấy.
 
 Tính chất này gọn gàng nên hay bị dùng quá tay. Nó đúng cho đầu ra của một head, khi $A$ không rỗng và không có dropout trên trọng số. Đi tiếp một bước là hết đúng:
 
@@ -95,7 +99,9 @@ Thêm một chi tiết về máy tính. Trên giấy, softmax của các điểm
 
 Đến giờ ta mới nói "tập $A$ các vị trí được phép" mà chưa nói ai quyết định $A$. Đó là việc của mask, và có vài loại hay xuất hiện cùng lúc.
 
-Causal mask cho query ở vị trí $i$ nhìn các key $j\le i$. Nhiều bạn thắc mắc: nhìn cả token $i$ thì có lộ đáp án không? Không, vì tại vị trí $i$ mô hình phải đoán token $i+1$, thứ nó chưa thấy. Padding mask loại các ô trống được thêm vào cho đủ độ dài. Khi nhiều tài liệu được xếp chung vào một chuỗi, mask còn phải chặn tài liệu này đọc tài liệu kia, dù chúng nằm sát nhau trong tensor.
+Causal mask cho query ở vị trí $i$ nhìn các key $j\le i$. Nhìn cả token $i$ nghe như lộ đáp án, nhưng tại vị trí $i$ mô hình phải đoán token $i+1$, thứ nó chưa thấy.
+
+Padding mask loại các ô trống được thêm vào cho đủ độ dài. Khi nhiều tài liệu được xếp chung vào một chuỗi, mask còn phải chặn tài liệu này đọc tài liệu kia, dù chúng nằm sát nhau trong tensor.
 
 Loss mask thì thuộc loại khác. Nó chỉ chọn những vị trí được tính loss, và **không ngăn attention nhìn** vào các vị trí bị loại. Lẫn hai thứ này là lỗi hay gặp khi huấn luyện SFT; [SF3](lesson:sft-packing) bàn kỹ hơn.
 
@@ -103,9 +109,13 @@ Vậy nếu mask chặn hết, một hàng không còn key nào thì sao? Mẫu 
 
 Có một cách "chữa" nguy hiểm: thay $-\infty$ bằng một số âm rất lớn nhưng hữu hạn. Khi cả hàng đều bằng số ấy, softmax cho ra phân phối đều, và thông tin đáng lẽ bị cấm lại lọt qua.
 
+:::slow Điểm $-10^9$ mà vẫn được nhìn sao?
+Nhớ lại phép thử cộng $7$ ở AT1.2: softmax chỉ thấy chênh lệch trong hàng. Nếu hàng có một key hợp lệ điểm $0$ và một key bị cấm điểm $-10^9$, chênh lệch rất lớn nên key bị cấm nhận trọng số $0$. Mask chạy đúng. Nếu cả hai key đều bị cấm, hai điểm bằng nhau, chênh lệch là $0$, và mỗi key nhận $1/2$. Với softmax, "cùng rất thấp" và "cùng bằng $0$" là một.
+:::
+
 ## AT1.6 | Attention có biết thứ tự không?
 
-Bạn có thể đã nghe câu "attention không biết thứ tự các từ". Hãy kiểm tra xem câu ấy đúng tới đâu. Bỏ hết thông tin vị trí và mask đi, rồi xáo trộn các cặp key và value. Tổng có trọng số không phụ thuộc thứ tự cộng, nên đầu ra của mỗi query giữ nguyên. Nếu xáo cả các query bằng một hoán vị $P$, các đầu ra cũng xáo theo đúng $P$. Điều kiện là mỗi key phải đi cùng value của nó; tách đôi cặp này ra là ta đã đổi nhãn các ngăn tủ.
+F6 nói bản thân attention không biết thứ tự, còn mask nhân quả thì để lại dấu vết. Nhìn từ một hàng, ta kiểm được cả hai vế. Bỏ hết thông tin vị trí và mask đi, rồi xáo trộn các cặp key và value. Tổng có trọng số không phụ thuộc thứ tự cộng, nên đầu ra của mỗi query giữ nguyên. Nếu xáo cả các query bằng một hoán vị $P$, các đầu ra cũng xáo theo đúng $P$. Điều kiện là mỗi key phải đi cùng value của nó; tách đôi cặp này ra là ta đã đổi nhãn các ngăn tủ.
 
 Nhưng một mô hình ngôn ngữ thì có causal mask. Token thứ năm nhìn được năm key, token thứ hai chỉ nhìn được hai. Riêng điều đó đã tạo ra sự khác biệt theo thứ tự. Positional encoding bổ sung thêm cấu trúc lên trên, chứ không phải nguồn thông tin thứ tự duy nhất.
 

@@ -18,17 +18,21 @@ Máy sập, bạn bật lại, mọi thứ chạy tiếp như chưa có gì xả
 - Tính được dữ liệu lệch đi bao nhiêu khi câu dở bị bỏ, và biết khi nào không lệch.
 - Kể ra những trạng thái cần lưu để viết tiếp, và để tái tạo y hệt một chuỗi.
 - Tách ba chuyện: agent bắt kịp trong sandbox còn nguyên, lệnh không chạy hai lần, và trainer không học hai lần cùng một batch.
-.pre Chương 9, SD8, KV3, TM1 và TM2, NE2.
-.next FW3, OP3, A5 và A6, MR9.
+.pre Chương 9 về WAL và sandbox của DeepSeek; SD8 về những gì cần ghi khi sinh, KV3 về khi nào cache còn đúng; TM1 về phiên bản đã viết từng token, TM2 về dữ liệu bị lọc; NE2 về câu bị bỏ và câu dang dở; FW3 và OP3 về phía trainer.
+.next DS3 về đổi trọng số khi câu còn viết dở, KC3 về rollout tạm dừng rồi chạy tiếp, A5 và A6 về agent và công cụ, MR9 về đánh giá.
 [[/]]
 
 ## DS2.1 | Bạn muốn phục hồi tới mức nào?
 
 Một máy chủ đang viết dở câu trả lời thì tắt. Khi bật lại, bạn có thể đòi hỏi ba điều, từ dễ tới khó: viết tiếp đúng yêu cầu cũ từ phần đã có; bảo đảm câu cuối cùng vẫn tuân theo đúng phân phối của mô hình; hoặc tái tạo chính xác từng bit chuỗi mà máy định viết.
 
-Đòi hỏi thứ hai nhẹ hơn thứ ba nhiều. Những token chưa được rút thì chưa tồn tại, nên rút chúng bằng số ngẫu nhiên mới, từ đúng xác suất có điều kiện, là hợp lệ. Chỉ khi cần y hệt chuỗi cũ bạn mới phải lưu trạng thái của bộ sinh số ngẫu nhiên và giữ nguyên cách tính.
+Đòi hỏi thứ hai nhẹ hơn thứ ba nhiều. Những token chưa được rút thì chưa tồn tại, nên rút chúng bằng số ngẫu nhiên mới, từ đúng xác suất có điều kiện, là hợp lệ. Giống như bạn đã tung đồng xu ba lần, ghi lại rồi làm rơi mất đồng xu: tung tiếp bằng một đồng xu cân khác, dãy kết quả vẫn là dãy ngẫu nhiên đúng luật. Chỉ khi cần y hệt chuỗi cũ bạn mới phải lưu trạng thái của bộ sinh số ngẫu nhiên và giữ nguyên cách tính.
 
-Sinh xong câu trả lời cũng chưa hết chuyện. Câu ấy phải tới trainer đúng số lần, và nếu là agent thì còn những việc nó đã làm ra bên ngoài. Ta sẽ đi theo thứ tự đó: dữ liệu có lệch không, trạng thái có khớp không, rồi mới tới công cụ. Học xong, bạn đọc lại phần WAL và sandbox ở [Chương 9](lesson:deepseek) sẽ thấy rõ hơn nhiều.
+Sinh xong câu trả lời cũng chưa hết chuyện. Câu ấy phải tới trainer đúng số lần, và nếu là agent thì còn những việc nó đã làm ra bên ngoài. Ta sẽ đi theo thứ tự đó: dữ liệu có lệch không, trạng thái có khớp không, rồi mới tới trainer và công cụ. WAL (nhật ký ghi trước) và sandbox mà [chương 9](lesson:deepseek) mới lướt qua sẽ được mở ra xem ở từng chặng.
+
+:::far Đúng phân phối mà không trùng từng chữ
+Khoảng cách giữa mức hai và mức ba bạn đã gặp ở [SD7](lesson:sd-speculation). Speculative sampling cho câu trả lời tuân đúng phân phối của mô hình lớn, nhưng cùng seed vẫn ra câu khác so với cách sinh thường, vì hai thuật toán tiêu số ngẫu nhiên theo cách khác nhau. Ai so từng token rồi kết luận nó sai thì đã đòi mức ba trong khi lời hứa chỉ ở mức hai. Phục hồi sau sự cố cũng vậy: hãy chọn mức trước, rồi mới viết bài kiểm tra.
+:::
 
 [[3 anim]]
 % scene=wal id=anim-ds-recovery-1
@@ -53,25 +57,29 @@ Thử với hai độ dài 2 và 6, mỗi loại chiếm $1/2$. Mỗi bước to
 
 $$\frac{(4/5)^2}{(4/5)^2+(4/5)^6}=\frac{1}{1+(4/5)^4}\approx0{,}7094$$
 
+:::slow Đếm bằng một trăm câu mỗi loại
+Cho mô hình viết 100 câu dài 2 và 100 câu dài 6. Câu dài 2 phải qua hai bước, còn lại $100\times0{,}8\times0{,}8=64$ câu. Câu dài 6 phải qua sáu bước, còn khoảng 26 câu. Trainer nhận được 90 câu, trong đó 64 câu ngắn, tức khoảng 71%. Chỗ bị ngắt được thử lại bằng câu mới, nhưng câu mới cũng qua đúng cái sàng ấy, nên chạy bao nhiêu vòng thì tỉ lệ vẫn quanh 71%.
+:::
+
 Độ dài trung bình tụt từ $4$ xuống khoảng $3{,}1623$. Trainer không hề biết: mọi câu nó nhận đều trọn vẹn, chỉ là câu dài đã vắng mặt bớt. Đây là ví dụ tự đặt. Ngoài thực tế, thời gian chạy còn phụ thuộc công cụ và mạng, nên mức lệch phải đo.
 
-Có phải cứ sinh lại là lệch không? Không. Nếu $a(\tau)$ là cùng một số dương cho mọi câu, nó triệt tiêu và phân phối giữ nguyên. Nếu bạn viết tiếp chính yêu cầu cũ cho tới khi xong, không câu nào bị loại, công thức trên cũng không áp dụng. Vì vậy khi đánh giá một hệ thống, hãy hỏi về luật chơi của nó: hỏng thì làm gì, thử lại mấy lần, hạn chót ra sao, câu nào được nhận.
+Bản thân việc sinh lại không gây lệch. Nếu $a(\tau)$ là cùng một số dương cho mọi câu, nó triệt tiêu và phân phối giữ nguyên. Nếu bạn viết tiếp chính yêu cầu cũ cho tới khi xong, không câu nào bị loại, công thức trên cũng không áp dụng. Vì vậy khi đánh giá một hệ thống, hãy hỏi về luật chơi của nó: hỏng thì làm gì, thử lại mấy lần, hạn chót ra sao, câu nào được nhận.
 
-Đã lỡ lệch rồi thì chia trọng số cho $a(\tau)$ để bù được không? Được trong vài trường hợp, khi bạn biết $a(\tau)$ và nó luôn dương. Loại câu chưa bao giờ sống sót thì không trọng số nào gọi về được. [TM2](lesson:tm-selection-bias) phân tích kỹ chuyện này.
+Nếu đã lỡ lệch, có khi bù được bằng cách chia trọng số cho $a(\tau)$, tức importance weight ở [F1](lesson:g1-prob). Điều kiện là bạn biết $a(\tau)$ và nó luôn dương. Loại câu chưa bao giờ sống sót thì không trọng số nào gọi về được. [TM2](lesson:tm-selection-bias) phân tích kỹ chuyện này.
 
 ## DS2.3 | Phải cất những gì để viết tiếp?
 
-Thử đóng vai chiếc máy vừa khởi động lại. Bạn cần biết mình đang trả lời ai (ID yêu cầu, prompt, template), đã viết tới đâu (các token đã ghi), ai đang viết (phiên bản trọng số và adapter), viết theo luật nào (nhiệt độ, các phép lọc, trạng thái ngữ pháp), đang ở vị trí nào (mặt nạ, vị trí, cửa sổ), và khi nào phải dừng (ngân sách, token kết thúc). Muốn ra y hệt chuỗi cũ thì thêm bộ đếm số ngẫu nhiên, ghi rõ nó ứng với token thứ mấy.
+Muốn không bỏ câu nào thì phải viết tiếp được. Thử đóng vai chiếc máy vừa khởi động lại. Bạn cần biết mình đang trả lời ai (ID yêu cầu, prompt, template), đã viết tới đâu (các token đã ghi), ai đang viết (phiên bản trọng số và adapter), viết theo luật nào (nhiệt độ, các phép lọc, trạng thái ngữ pháp), đang ở vị trí nào (mặt nạ, vị trí, cửa sổ), và khi nào phải dừng (ngân sách, token kết thúc). Muốn ra y hệt chuỗi cũ thì thêm bộ đếm số ngẫu nhiên, ghi rõ nó ứng với token thứ mấy.
 
 KV cache là phần có thể dựng lại. Còn bản lưu khớp với phần đã viết thì dùng, mất thì chạy lại phần đó qua mô hình. Riêng các kiến trúc attention lai còn vài trạng thái đệm khác, đừng cho rằng chỉ có K và V.
 
 Chuyện khó hơn là trọng số đổi giữa chừng. Cách dễ nhất là ghim phiên bản cho tới khi câu viết xong. Nếu cho phép đổi, câu trả lời sẽ là sản phẩm của nhiều phiên bản nối nhau, và mỗi đoạn phải ghi phiên bản cùng log-xác suất của đúng bản đã viết nó. Một lỗi hay gặp là khôi phục bằng checkpoint mới nhất, rồi dùng chính nó chấm lại mọi token và coi đó là log-xác suất lúc sinh. Con số vẫn ra, tỉ số vẫn tính được, chỉ là sai. [TM1](lesson:tm-policy-laws), [SD8](lesson:sd-protocol) và [KV3](lesson:kv-validity) đi sâu vào từng phần.
 
-Vậy có WAL theo token là xong chưa? Nhật ký giữ được phần đã viết. Để dữ liệu không lệch, hệ thống còn phải viết tiếp từ đúng xác suất, và không âm thầm loại những yêu cầu chạy chậm. Khi có hạn chót hay giới hạn số lần thử, sẽ luôn có việc dang dở, hãy báo cáo chúng theo cách của [NE2](lesson:ne-scheduling). Cùng seed cũng chưa đủ để ra từng bit giống nhau, vì cách gom batch, kernel hay thứ tự dùng số ngẫu nhiên có thể đã khác.
+Có WAL theo từng token vẫn chưa phải là xong. Nhật ký giữ được phần đã viết. Để dữ liệu không lệch, hệ thống còn phải viết tiếp từ đúng xác suất, và không âm thầm loại những yêu cầu chạy chậm. Khi có hạn chót hay giới hạn số lần thử, sẽ luôn có việc dang dở, hãy báo cáo chúng theo cách của [NE2](lesson:ne-scheduling). Cùng seed cũng chưa đủ để ra từng bit giống nhau, vì cách gom batch, kernel hay thứ tự dùng số ngẫu nhiên có thể đã khác.
 
 ## DS2.4 | Nhật ký tới token 3, cache tới token 5
 
-WAL là ý tưởng lâu đời của cơ sở dữ liệu: ghi nhật ký xuống nơi bền vững trước, rồi mới coi thay đổi là an toàn. Tài liệu PostgreSQL 18 trong phần nguồn giải thích nguyên lý đó. Nhật ký token của một dịch vụ sinh câu có định dạng và kiểu hỏng riêng, nhưng câu hỏi trung tâm thì giống: *đã ghi* nghĩa là đã nằm ở đâu? Nằm trong RAM, hay đã gửi đi mà chưa có xác nhận, thì mất điện là mất.
+Giữa các thứ phải cất, cặp hay lệch nhau nhất là nhật ký và cache. WAL là ý tưởng lâu đời của cơ sở dữ liệu: ghi nhật ký xuống nơi bền vững trước, rồi mới coi thay đổi là an toàn. Tài liệu PostgreSQL 18 trong phần nguồn giải thích nguyên lý đó. Nhật ký token của một dịch vụ sinh câu có định dạng và kiểu hỏng riêng, nhưng câu hỏi trung tâm thì giống: *đã ghi* nghĩa là đã nằm ở đâu? Nằm trong RAM, hay đã gửi đi mà chưa có xác nhận, thì mất điện là mất.
 
 Giờ tới tình huống trong tiêu đề. Máy bật lên, nhật ký bền vững có 3 token, còn bản lưu KV đã chứa 5. Nếu cứ dùng cache ấy rồi nạp thêm token 4 và 5, hai token này sẽ được tính hai lần. Lấy số lớn hơn cho nhanh cũng không ổn, vì token 4 và 5 chưa hề được ghi nhận. Cách đúng là bỏ cache lệch và dựng lại từ 3 token đã ghi, hoặc tìm một cặp nhật ký và cache khớp nhau.
 
@@ -89,11 +97,11 @@ Lọc trùng theo ID yêu cầu ở hàng đợi sinh câu không giải quyết
 
 ## DS2.6 | Lệnh đã chạy nhưng câu trả lời bị mất
 
-Một bộ đếm đang ở 0. Agent gửi lệnh "cộng 1". Máy chủ cộng xong, bộ đếm thành 1, nhưng câu trả lời rơi mất trên đường về. Agent chờ mãi không thấy, bèn gửi lại. Bộ đếm thành 2.
+Chuyện học hai lần còn nằm trong nhà mình. Với agent, thứ bị lặp có thể ở tận máy chủ của người khác. Một bộ đếm đang ở 0. Agent gửi lệnh "cộng 1". Máy chủ cộng xong, bộ đếm thành 1, nhưng câu trả lời rơi mất trên đường về. Agent chờ mãi không thấy, bèn gửi lại. Bộ đếm thành 2.
 
 Bạn đã gặp chuyện này khi bấm thanh toán, trang web đứng hình, và không biết có nên bấm lần nữa. Nhìn từ phía mình, "lệnh chưa tới" và "lệnh đã chạy nhưng tin về bị mất" giống hệt nhau. Ghi nhật ký "đã gửi" ở phía agent không phân biệt được hai trường hợp.
 
-Lời giải nằm ở phía máy chủ. Mỗi hành động mang một mã riêng. Máy chủ ghi mã cùng kết quả vào đúng lúc thực hiện, trong cùng một lần không thể tách rời. Lần sau thấy mã cũ, nó trả lại kết quả 1 đã lưu và không cộng nữa.
+Lời giải nằm ở phía máy chủ. Mỗi hành động mang một mã riêng. Máy chủ ghi mã cùng kết quả vào đúng lúc thực hiện, trong cùng một lần không thể tách rời. Lần sau thấy mã cũ, nó trả lại kết quả 1 đã lưu và không cộng nữa. Đây vẫn là cách đặt tên cho từng lần dùng ở mục DS2.5, chỉ khác là lần này phía nhận giữ cuốn sổ tên.
 
 Mã phải đại diện cho **ý định**, không phải nội dung. Hai lệnh "cộng 1" giống hệt nhau có thể là hai lần cộng cố ý, nên lấy hash của tham số làm mã là không đủ. Ngược lại, nếu cùng mã mà nội dung khác nhau thì nên từ chối, vì có gì đó đã sai.
 

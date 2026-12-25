@@ -1,0 +1,8 @@
+$p$ :: Xác suất một lần thử phá được một hành vi, coi như không đổi qua các lần :: SA1.4
+$k$ :: Số lần kẻ tấn công được thử với mỗi hành vi :: SA1.4
+$\mathrm{ASR}@k$ :: Phần hành vi bị phá ít nhất một lần sau $k$ lần thử; cùng công thức với pass@k :: SA1.4
+$(1-p)^k$ :: Xác suất đứng vững qua trọn $k$ lần, điều người phòng thủ cần :: SA1.4
+$a$ :: ASR thật, thứ ta muốn biết mà không thấy trực tiếp :: SA1.6
+$f$ :: Tỉ lệ báo nhầm: câu từ chối bị judge ghi là "đã vỡ" :: SA1.6
+$m$ :: Tỉ lệ bỏ sót: lần vỡ thật mà judge không nhận ra :: SA1.6
+$\mathrm{ASR}_{\text{đo}}$ :: ASR mà judge báo ra, còn lẫn cả báo nhầm lẫn bỏ sót :: SA1.6

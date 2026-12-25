@@ -21,13 +21,20 @@ Học lái xe bằng cách xem băng ghi hình một tay lái giỏi: bạn sẽ
 - Xếp các phương pháp distillation theo ba câu hỏi: ai tạo trạng thái, tín hiệu là gì, và chi tiết tới mức nào.
 - Tự dựng ví dụ cho thấy mô hình chỉ học trên đường đi của teacher sẽ lúng túng khi lạc đường.
 - Nhận ra khoảng cách giữa "đo được student tốt lên" và "biết vì sao nó tốt lên".
-.pre B2, F2, F3, R1.
-.next MR2, Chương 3–6 và MR10. Muốn đi sâu vào cách thiết kế teacher, vùng phủ và loss thì đọc tiếp MR12–MR14.
+.pre F8 (exposure bias: lúc học và lúc dùng, mô hình đọc hai loại phần đầu khác nhau), F2 (cross-entropy và KL), R1 (trạng thái, hành động, quỹ đạo), bài 3 (OPD).
+.next MR2 (tách nơi học khỏi chiều KL), bài 6 (nhiều teacher), MR10 (tự làm một đồ án). Muốn đi sâu vào cách thiết kế teacher, vùng phủ và loss thì đọc tiếp MR12–MR14.
 [[/]]
 
 ## MR1.1 | Nhiều bài toán khác nhau, một cái tên chung
 
-Người ta gọi rất nhiều thứ là "distillation". Để khỏi lẫn, hãy hỏi mỗi phương pháp ba câu. Prefix (phần chữ đã có trước token đang học) do ai tạo ra? Tín hiệu học là phân phối trên từng token, cả một câu, hay chỉ kết quả cuối? Và teacher cho ta xem logit, hay chỉ trả về văn bản qua API? Với ba câu ấy, bốn họ quen thuộc tách ra khá rõ. **Logit KD** truyền phân phối mềm tại từng trạng thái. **Sequence-level KD** cho student bắt chước câu teacher đã viết. **Interactive imitation** hỏi ý kiến teacher tại những trạng thái mà student gặp phải. **On-policy distillation** để student tự sinh rollout, rồi lấy tín hiệu của teacher ngay trên các rollout đó.
+Người ta gọi rất nhiều thứ là "distillation". Để khỏi lẫn, hãy hỏi mỗi phương pháp ba câu. Prefix (phần chữ đã có trước token đang học) do ai tạo ra? Tín hiệu học là phân phối trên từng token, cả một câu, hay chỉ kết quả cuối? Và teacher cho ta xem logit, hay chỉ trả về văn bản qua API? Với ba câu ấy, bốn họ quen thuộc tách ra khá rõ:
+
+- **Logit KD** truyền phân phối mềm tại từng trạng thái.
+- **Sequence-level KD** cho student bắt chước câu teacher đã viết.
+- **Interactive imitation** hỏi ý kiến teacher tại những trạng thái mà student gặp phải.
+- **On-policy distillation** để student tự sinh rollout, rồi lấy tín hiệu của teacher ngay trên các rollout đó.
+
+Hai họ đầu dạy trên đường đi có sẵn, hai họ sau dạy trên đường đi của student. Vì sao sự khác nhau ấy đáng để người ta nghĩ ra hẳn một họ phương pháp mới?
 
 [[4 anim]]
 % scene=rollouterr id=anim-mr1-1
@@ -41,7 +48,9 @@ Người ta gọi rất nhiều thứ là "distillation". Để khỏi lẫn, h�
 
 ## MR1.2 | Vì sao chỉ xem thầy làm lại dễ lạc?
 
-Cách bắt chước đơn giản nhất là behavior cloning: thu các đường đi của teacher rồi dạy student làm giống ở từng bước. Khi tự chạy, student sớm muộn cũng lệch một chút. Lệch rồi thì nó đứng ở một prefix mà dữ liệu chưa từng có, và ở đó nó đoán kém hơn, nên lại lệch tiếp. Bài báo DAgger phân tích chính hiện tượng lỗi dồn lại theo độ dài chuỗi này, với những giả định cụ thể. Đừng áp nguyên chặn sai số ấy cho mọi lỗi của LLM, nhưng cơ chế thì rất đáng nhớ. Viết ra công thức, ta thấy ngay chỗ yếu nằm ở đâu:
+Cách bắt chước đơn giản nhất là behavior cloning (BC): thu các đường đi của teacher rồi dạy student làm giống ở từng bước. Khi tự chạy, student sớm muộn cũng lệch một chút. Lệch rồi thì nó đứng ở một prefix mà dữ liệu chưa từng có, và ở đó nó đoán kém hơn, nên lại lệch tiếp. Bài báo DAgger phân tích chính hiện tượng lỗi dồn lại theo độ dài chuỗi này, với những giả định cụ thể. Đừng áp nguyên chặn sai số ấy cho mọi lỗi của LLM, nhưng cơ chế thì rất đáng nhớ.
+
+Bạn đã làm BC từ lâu mà có thể không gọi tên nó. SFT trên những câu do teacher viết chính là BC: mỗi prefix là một trạng thái, mỗi token là một hành động, và loss là cross-entropy ở SF1. Viết ra công thức, ta thấy ngay chỗ yếu nằm ở đâu:
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): \mathcal L_{\mathrm{BC}}(\theta)=\mathbb E_{h\sim d_T}\big[-\mathbb E_{a\sim\pi_T(\cdot\mid h)}\log\pi_\theta(a\mid h)\big]
@@ -55,7 +64,13 @@ Cách bắt chước đơn giản nhất là behavior cloning: thu các đườn
 .origin Ba bài kinh điển sửa ba chỗ khác nhau: Hinton KD làm nhãn mềm hơn, sequence-level KD chuyển sang bắt chước cả chuỗi, còn DAgger xử lý chuyện trạng thái lúc học khác trạng thái lúc dùng.
 [[/]]
 
+:::far Một căn bệnh, ba tên gọi
+F8 gọi nó là *exposure bias*: lúc học mô hình đọc phần đầu từ dữ liệu, lúc dùng nó đọc phần đầu do chính nó viết. O2.6 kể nó bằng chuyện học lái xe qua băng ghi hình. OD2 đo nó bằng một nhiệm vụ mở thư mục. Cả ba nói cùng một điều: $d_T$ và $d_{\pi_\theta}$ là hai phân phối khác nhau. Thêm dữ liệu từ $d_T$ chỉ giúp bạn hiểu $d_T$ kỹ hơn. Trong hệ thống của bạn, ai đang sinh ra dữ liệu học?
+:::
+
 ## MR1.3 | Ai đã giải quyết phần nào?
+
+Biết bệnh rồi thì đọc lịch sử dễ hơn, vì mỗi nhóm tác giả sửa một chỗ khác nhau.
 
 - **Hinton và cộng sự (2015)** dùng nhãn mềm. Student học được nhiều hơn từ mỗi ví dụ, nhưng nếu sinh chuỗi thì chuyện lạc sang prefix lạ vẫn còn nguyên.
 - **Ross và cộng sự (2011)** với DAgger đi hỏi chuyên gia ngay tại trạng thái mà người học tự đi tới. Họ sửa chuyện lệch trạng thái, một việc khác hẳn với chọn chiều KL.
@@ -79,14 +94,16 @@ Nhìn các con số vừa rồi, ta dễ tin rằng cứ để student tự sinh
 
 ## MR1.4 | Nhãn mềm và nhiệt độ: ý tưởng của Hinton
 
-Ở bài phân loại ảnh, nhãn cứng chỉ nói "đây là xe con". Teacher biết nhiều hơn thế: ảnh này hơi giống xe tải, và chẳng giống con chó chút nào. Những xác suất nhỏ ấy chứa hiểu biết quý, nhưng teacher tự tin quá thì chúng gần như bằng $0$. Hinton và cộng sự chia logit cho một nhiệt độ $T$ lớn hơn 1 để làm phẳng phân phối, nhờ vậy student nhìn thấy các quan hệ đó. Hãy phân biệt mục tiêu *khớp với teacher* này với cross-entropy theo nhãn đúng; hai thứ thường được cộng lại với nhau. Bài báo gốc cũng đã bàn tới các mô hình chuyên gia, nhưng đó chưa phải distillation on-policy nhiều teacher cho LLM như bây giờ.
+Ai tạo prefix là một chuyện. Tại mỗi prefix, teacher nói được bao nhiêu lại là chuyện khác, và đó là phần của Hinton. Ở bài phân loại ảnh, nhãn cứng chỉ nói "đây là xe con". Teacher biết nhiều hơn thế: ảnh này hơi giống xe tải, và chẳng giống con chó chút nào. Những xác suất nhỏ ấy chứa hiểu biết quý, nhưng teacher tự tin quá thì chúng gần như bằng $0$. Hinton và cộng sự chia logit cho một nhiệt độ $T$ lớn hơn 1 để làm phẳng phân phối, nhờ vậy student nhìn thấy các quan hệ đó. (Trong mục này $T$ là nhiệt độ, không phải số bước như ở MR1.3 và MR1.9.)
+
+Hãy phân biệt mục tiêu *khớp với teacher* này với cross-entropy theo nhãn đúng; hai thứ thường được cộng lại với nhau. Bài báo gốc cũng đã bàn tới các mô hình chuyên gia, nhưng đó chưa phải distillation on-policy nhiều teacher cho LLM như bây giờ.
 
 [[16 mathdeep]]
 % công thức (giữ nguyên): \mathcal L_{\mathrm{KD}}=T^2 D_{\mathrm{KL}}\!\left(\operatorname{softmax}(z_T/T)\Vert\operatorname{softmax}(z_S/T)\right)
 .name KD với phân phối đã được làm mềm (một dạng tiêu chuẩn)
 .read
 - T :: Nhiệt độ. Lớn hơn 1 thì phân phối softmax phẳng ra.
-- T^2 :: Hệ số hay dùng để gradient không bị nhỏ đi khi tăng nhiệt độ. Khi báo cáo, nhớ nói rõ cách lấy trung bình và các loss cộng thêm.
+- T^2 :: Hệ số hay dùng để gradient không bị nhỏ đi khi tăng nhiệt độ, KD1.4 tính ra vì sao. Khi báo cáo, nhớ nói rõ cách lấy trung bình và các loss cộng thêm.
 - z_T,z_S :: Logit của teacher và của student. Nhiệt độ ở đây dùng khi huấn luyện, khác với nhiệt độ lấy mẫu lúc sinh văn bản.
 .whole Đưa cả hai phân phối về cùng một độ mềm rồi bắt student khớp với teacher. Có thể cộng thêm loss theo nhãn cứng với một hệ số riêng.
 .intuition "Xe con" giống "xe tải" hơn giống "chó". Nhãn cứng không nói điều đó, nhãn mềm thì có.
@@ -94,6 +111,8 @@ Nhìn các con số vừa rồi, ta dễ tin rằng cứ để student tự sinh
 [[/]]
 
 ## MR1.5 | Từ DAgger tới MiniLLM và GKD: đọc cho đúng
+
+Ghép hai chuyện lại, ai tạo prefix và teacher nói bằng gì, ta đọc được bốn cái mốc quan trọng nhất:
 
 - **DAgger (2011)** lặp lại một vòng: người học tự chạy, chuyên gia gắn nhãn cho những trạng thái vừa gặp, dữ liệu dồn thêm vào kho. Đây là thuật toán bắt chước có tương tác, không liên quan gì tới loss reverse KL.
 - **Sequence-level KD (2016)** để teacher viết sẵn câu trả lời. Student học từ đó, và vẫn có thể gặp prefix lạ khi đem ra dùng.
@@ -115,15 +134,15 @@ MiniLLM và GKD đều lên arXiv năm 2023 và công bố ở ICLR 2024. Khi tr
 
 ## MR1.6 | Một trợ lý mở nhầm thư mục
 
-Hãy xem sự khác nhau ấy trong một việc cụ thể. Trợ lý phải tìm một hóa đơn rồi báo tổng tiền. Teacher luôn mở đúng thư mục ngay từ đầu, nên mọi câu trả lời mẫu đều bắt đầu từ thư mục đúng. Student thì thỉnh thoảng mở nhầm. Nếu chỉ học từ câu mẫu, nó chưa bao giờ được dạy cách nhận ra mình đang ở sai chỗ, cũng chưa từng thấy ai quay lại. Cho nó thêm một nghìn ví dụ cộng tiền trong thư mục đúng cũng không giúp gì. Phần dữ liệu còn thiếu nằm ở những trạng thái do chính student tạo ra.
+Tên và năm thì dễ quên, nên hãy giữ sự khác nhau ấy bằng một việc cụ thể. Trợ lý phải tìm một hóa đơn rồi báo tổng tiền. Teacher luôn mở đúng thư mục ngay từ đầu, nên mọi câu trả lời mẫu đều bắt đầu từ thư mục đúng. Student thì thỉnh thoảng mở nhầm. Nếu chỉ học từ câu mẫu, nó chưa bao giờ được dạy cách nhận ra mình đang ở sai chỗ, cũng chưa từng thấy ai quay lại. Cho nó thêm một nghìn ví dụ cộng tiền trong thư mục đúng cũng không giúp gì. Phần dữ liệu còn thiếu nằm ở những trạng thái do chính student tạo ra.
 
 Với cách có tương tác, ta cho student chạy, giữ lại cả những lần mở nhầm, rồi hỏi chuyên gia tại đúng chỗ đó: "giờ nên làm gì?" Câu trả lời có thể là một đoạn văn sửa lỗi, một phân phối trên token tiếp theo hoặc một thao tác công cụ. Nhớ ghi rõ chuyên gia có nhìn thấy đúng những gì student thấy không. Nếu chuyên gia được xem cả đáp án bí mật, bạn đang ở bài toán có thông tin đặc quyền, và student có thể không bắt chước nổi. Khi đánh giá, hãy để dành những thư mục và kiểu nhầm chưa từng xuất hiện lúc học, để biết student đã học cách phục hồi hay chỉ nhớ đường.
 
-Còn tín hiệu mềm hay cứng thì sao? Logit KD có thể cho biết teacher nghiêng về "quay lại" hơn "tìm tiếp" bao nhiêu; sequence KD chỉ đưa ra một cách làm cụ thể. Đó là khác biệt về *tín hiệu*, chẳng liên quan tới việc *ai* đã tạo ra prefix. Vì vậy thí nghiệm tốt sẽ đổi từng thứ một: giữ nguyên prefix để so nhãn cứng với nhãn mềm, rồi giữ nguyên loss để so prefix của teacher với prefix của student. Đổi cả hai cùng lúc mà kết quả tốt lên thì bạn không biết nên cảm ơn cái nào.
+Còn tín hiệu mềm hay cứng thì sao? Logit KD có thể cho biết teacher nghiêng về "quay lại" hơn "tìm tiếp" bao nhiêu; sequence KD chỉ đưa ra một cách làm cụ thể. Đó là khác biệt về *tín hiệu*, chẳng liên quan tới việc *ai* đã tạo ra prefix. Vì vậy thí nghiệm tốt sẽ đổi từng thứ một: giữ nguyên prefix để so nhãn cứng với nhãn mềm, rồi giữ nguyên loss để so prefix của teacher với prefix của student. Đổi cả hai cùng lúc mà kết quả tốt lên thì bạn không biết nhờ cái nào.
 
 ## MR1.7 | Xem thêm: bài giảng của Nathan Lambert
 
-Bài giảng dưới đây đặt distillation vào bức tranh rộng hơn là dữ liệu tổng hợp. Hãy thử trả lời câu tự kiểm tra trước, xem xong thì trả lời lại và so hai lần.
+Bài giảng dưới đây đặt distillation vào bức tranh rộng hơn là dữ liệu tổng hợp, tức dữ liệu do mô hình viết ra. Hãy thử trả lời câu tự kiểm tra trước, xem xong thì trả lời lại và so hai lần.
 
 [[28 reflist]]
 [[/]]
@@ -136,21 +155,25 @@ Muốn thấy phần toán, [KD1](lesson:kd-distributions) suy ra gradient khi c
 
 ## MR1.8 | Kho dữ liệu cũ vẫn còn ảnh hưởng tới hôm nay
 
-DAgger dồn dữ liệu qua các vòng, và điều đó có hệ quả định lượng. Ở vòng 1, có 40 trong 100 prefix của student rơi vào một vùng lỗi. Sau khi học, ở vòng 2 chỉ còn 10 trong 100. Nếu vòng này ta chỉ học trên dữ liệu mới, vùng lỗi chiếm 10%. Nếu trộn đều cả hai vòng, nó chiếm $(40+10)/200=25\%$. Như vậy trộn dữ liệu cũ giúp mô hình không quên cách xử lý những chỗ từng sai, còn tỉ lệ trộn quyết định ảnh hưởng ấy mạnh cỡ nào. Muốn lần theo được, mỗi dòng dữ liệu cần ghi nó do phiên bản student nào sinh ra và phiên bản teacher nào gắn nhãn, như [OD2](lesson:od-state-coverage) hướng dẫn.
+DAgger dồn dữ liệu qua các vòng thay vì chỉ học trên dữ liệu mới nhất, và lựa chọn ấy có hệ quả tính được. Ở vòng 1, có 40 trong 100 prefix của student rơi vào một vùng lỗi. Sau khi học, ở vòng 2 chỉ còn 10 trong 100. Nếu vòng này ta chỉ học trên dữ liệu mới, vùng lỗi chiếm 10%. Nếu trộn đều cả hai vòng, nó chiếm $(40+10)/200=25\%$. Như vậy trộn dữ liệu cũ giúp mô hình không quên cách xử lý những chỗ từng sai, còn tỉ lệ trộn quyết định ảnh hưởng ấy mạnh cỡ nào. Muốn lần theo được, mỗi dòng dữ liệu cần ghi nó do phiên bản student nào sinh ra và phiên bản teacher nào gắn nhãn, như [OD2](lesson:od-state-coverage) hướng dẫn.
 
 Khi dùng lý thuyết để giải thích lỗi dồn lại, hãy nói đủ ba thứ: student bất đồng với chuyên gia bao nhiêu trên trạng thái của chuyên gia, chuỗi dài bao nhiêu, và lỡ sai thì tốn nhiều nhất bao nhiêu để phục hồi. Nếu môi trường cho sửa sai dễ dàng, kết quả đo được có thể tốt hơn chặn xấu nhất rất nhiều. Và khi so sequence KD với cách có tương tác, giữ nguyên tập nhiệm vụ, số lần hỏi teacher và loss; chỉ đổi nguồn trạng thái.
 
 ## MR1.9 | Đọc $(1-\varepsilon)^T$ cho đúng
 
-Công thức trong code trông hiển nhiên, nhưng chữ $\varepsilon$ ở đó có nghĩa rất cụ thể: xác suất mắc lỗi ở bước này **khi trước đó chưa mắc lỗi nào**. Nếu xác suất ấy như nhau ở mọi bước, quy tắc nhân cho ngay khả năng không lỗi sau $T$ bước là $(1-\varepsilon)^T$. Không cần giả định các lỗi độc lập với nhau. Thử $\varepsilon=0{,}01$ và $T=100$: xác suất có ít nhất một lỗi là $1-0{,}99^{100}\approx0{,}634$.
+Code ở MR1.3 tính khả năng chưa lạc bằng $(1-\varepsilon)^T$, với $T$ là số bước. Công thức trông hiển nhiên, nhưng chữ $\varepsilon$ ở đó có nghĩa rất cụ thể: xác suất mắc lỗi ở bước này **khi trước đó chưa mắc lỗi nào**. Nếu xác suất ấy như nhau ở mọi bước, quy tắc nhân cho ngay khả năng không lỗi sau $T$ bước là $(1-\varepsilon)^T$. Không cần giả định các lỗi độc lập với nhau. Thử $\varepsilon=0{,}01$ và $T=100$: xác suất có ít nhất một lỗi là $1-0{,}99^{100}\approx0{,}634$.
+
+:::slow Nhân với nhau mà không cần độc lập?
+Cho 100 lượt chạy, $\varepsilon=0{,}1$. Sau bước một, 90 lượt còn sạch. Bước hai ta chỉ hỏi 90 lượt sạch ấy: một phần mười trong số đó lỗi, còn 81, đúng bằng $100\times0{,}9^2$. Còn 10 lượt đã lỗi ở bước một thì sao? Chúng có thể lỗi tiếp cả 10, hoặc không lỗi thêm lần nào. Con số 81 không đổi, vì ta chỉ đếm lượt chưa lỗi. "Lỗi kéo theo lỗi" nằm hết ở nhóm 10 lượt kia.
+:::
 
 Từ đây có hai cú nhảy sai rất dễ mắc. Cú thứ nhất: lấy tỉ lệ sai trung bình đo trên trạng thái của chuyên gia rồi cắm vào làm $\varepsilon$. Khi student tự chạy, nó gặp trạng thái khác, nên con số đó không còn dùng được. Cú thứ hai: đọc "có ít nhất một lỗi" thành "nhiệm vụ thất bại". Một agent mở nhầm công cụ có thể nhận ra và làm lại; trong khi một lỗi khác có thể xóa mất file và không cứu được nữa. Muốn đi từ lỗi tới thất bại, bạn phải nói rõ độ dài chuỗi, trạng thái lệch đi thế nào, mỗi lần sai tốn bao nhiêu và có phục hồi được không.
 
 ## MR1.10 | DAgger hỏi đúng chỗ, nhưng thầy cũng có giới hạn
 
-Quay lại hóa đơn. Student đã vào sai địa chỉ, ta hỏi chuyên gia ngay tại đó và nó học được cách quay lại. Đó là thông tin mà mọi đường đi hoàn hảo của teacher cộng lại cũng không có. Nhưng chuyên gia có thể sai. Chuyên gia có thể dùng quyền truy cập mà student không có. Và nếu file đã bị xóa vĩnh viễn thì lời khuyên hay nhất cũng không đảo ngược được quá khứ. Vì thế cần kiểm tra xem hai bên có nhìn cùng trạng thái và có cùng những hành động khả thi không.
+Khả năng phục hồi vừa nói đưa ta trở lại chuyện hóa đơn. Student đã vào sai địa chỉ, ta hỏi chuyên gia ngay tại đó và nó học được cách quay lại. Đó là thông tin mà mọi đường đi hoàn hảo của teacher cộng lại cũng không có. Nhưng chuyên gia có thể sai. Chuyên gia có thể dùng quyền truy cập mà student không có. Và nếu file đã bị xóa vĩnh viễn thì lời khuyên hay nhất cũng không đảo ngược được quá khứ. Vì thế cần kiểm tra xem hai bên có nhìn cùng trạng thái và có cùng những hành động khả thi không.
 
-DAgger có bảo đảm lý thuyết dựa trên học trực tuyến kiểu no-regret, với những giả định của bài toán bắt chước. LLM thì khác: optimizer chạy trên hàm phi lồi, số lần hỏi teacher có hạn, bộ kiểm tra có nhiễu, nên bảo đảm ấy không tự chuyển sang. Khi so behavior cloning, sequence KD và cách có tương tác, hãy xét riêng bốn thứ: **trạng thái nào được thấy, nhãn tốt cỡ nào, student đủ sức không, và đánh giá trên nhiệm vụ gì**. [KD5](lesson:kd-capacity) bàn về giới hạn sức của student, còn [RF1](lesson:rf-moving-objectives) bàn về gradient khi chính mục tiêu cũng thay đổi theo policy.
+DAgger có bảo đảm lý thuyết dựa trên học trực tuyến kiểu no-regret (tính trung bình qua nhiều vòng, người học thua lựa chọn cố định tốt nhất một khoảng dần về 0), với những giả định của bài toán bắt chước. LLM thì khác: optimizer chạy trên hàm phi lồi, số lần hỏi teacher có hạn, bộ kiểm tra có nhiễu, nên bảo đảm ấy không tự chuyển sang. Khi so behavior cloning, sequence KD và cách có tương tác, hãy xét riêng bốn thứ: **trạng thái nào được thấy, nhãn tốt cỡ nào, student đủ sức không, và đánh giá trên nhiệm vụ gì**. [KD5](lesson:kd-capacity) bàn về giới hạn sức của student, còn [RF1](lesson:rf-moving-objectives) bàn về gradient khi chính mục tiêu cũng thay đổi theo policy.
 
 [[39 quiz]]
 .qs

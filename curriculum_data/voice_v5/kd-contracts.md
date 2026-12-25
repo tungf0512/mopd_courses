@@ -19,7 +19,7 @@ Công thức distillation có thể đúng từng ký hiệu mà mô hình vẫn
 - Phân biệt việc chỉ cần điểm của một token với việc cần cả phân phối trên từ điển, và biết chi phí thật nằm ở đâu.
 - Giải thích được `eval()` khác `no_grad()` chỗ nào, và teacher đóng băng khác teacher EMA hay bản sao đang học ra sao.
 - Thiết kế khóa cache cho điểm của teacher, tách khỏi log-xác suất ghi lúc student sinh câu.
-.pre B2, R4 và HF4 về policy và rollout; KD1, KD2 về loss và ước lượng. MR7 và MR11 sẽ bàn về từ điển và quyền truy cập teacher.
+.pre B2 về tokenizer; SF2 về mặt nạ; R4 và HF4 về policy và rollout; KD1, KD2 về loss và ước lượng. MR7 và MR11 sẽ bàn về từ điển và quyền truy cập teacher.
 .next FW3 lần theo một bản cài đặt thật; MR12 nói về teacher được xem thêm thông tin; MR3 nói về dữ liệu cũ đi theo thời gian.
 [[/]]
 
@@ -45,7 +45,9 @@ Bạn có thể thắc mắc: đưa cả câu vào thì teacher có nhìn trộm
 
 ## KD4.2 | Dịch một ô, và chuyện của EOS với PAD
 
-Ta làm thử trên chuỗi ngắn nhất có đủ mọi thành phần: `[BOS, Q, A, EOS, PAD]`. Q là prompt gồm một token, A là token đầu tiên student viết, EOS báo kết thúc, PAD chỉ để lấp chỗ trống.
+Phép dịch nhãn và che token bạn đã làm ở SFT (SF1, SF2) và với cặp câu của DPO (DP3). Lần này có thêm một mô hình cùng chấm, nên chỉ cần một bên lệch ô là điểm của hai bên không còn nói về cùng một token.
+
+Ta làm thử trên chuỗi ngắn nhất có đủ mọi thành phần: `[BOS, Q, A, EOS, PAD]`. BOS mở đầu chuỗi, Q là prompt gồm một token, A là token đầu tiên student viết, EOS báo kết thúc, PAD chỉ để lấp chỗ trống.
 
 Mô hình ngôn ngữ đọc tới một token rồi đoán token **kế tiếp**. Vì thế ta bỏ token cuối để lấy đầu vào `[BOS, Q, A, EOS]`, và bỏ token đầu để lấy đích `[Q, A, EOS, PAD]`. Ghép theo cột sẽ thấy: logit tại Q dùng để chấm A, logit tại A dùng để chấm EOS. Lỗi hay gặp là lấy logit tại A để chấm chính A. Lúc đó mô hình đã đọc A rồi, nên con số ấy không còn là xác suất chọn A nữa.
 
@@ -57,7 +59,7 @@ Một cái bẫy khi viết mã: nhiều hàm đã tự dịch nhãn bên trong.
 
 Có chuỗi và mask rồi, giờ ta tính tín hiệu học. Gọi $q$ là xác suất của teacher, $p$ là xác suất của student lúc viết câu. Tại tiền tố kết thúc ở Q, giả sử $q(\text{A})=0{,}7$ còn $p(\text{A})=0{,}4$. Tại tiền tố có thêm A, giả sử $q(\text{EOS})=0{,}9$ còn $p(\text{EOS})=0{,}7$.
 
-Hệ số cho mỗi token là $\log q-\log p$:
+Hệ số cho mỗi token là $\log q-\log p$, chính là $A$ ở KD2.2, dương khi teacher thích token ấy hơn student:
 
 - Token A: $\ln(0{,}7/0{,}4)=\ln1{,}75\approx0{,}5596$.
 - Token EOS: $\ln(0{,}9/0{,}7)=\ln(9/7)\approx0{,}2513$.
@@ -66,13 +68,17 @@ Khi lấy trung bình, chỉ tính hai vị trí có mask bằng 1. Prompt và P
 
 Nếu bạn nhớ rằng kỳ vọng của hệ số này bằng $-\mathrm{KL}(p\,\|\,q)$, tức không bao giờ dương, bạn sẽ giật mình khi thấy cả hai số đều dương. Không có mâu thuẫn nào ở đây. Kỳ vọng tính trên mọi token student có thể chọn, còn ta mới nhìn hai lần chọn cụ thể. Từng mẫu có thể mang dấu khác với trung bình.
 
-Teacher trả về bao nhiêu thông tin cũng quyết định bạn làm được gì. Có cả phân phối trên từ điển, bạn tính được KL chính xác tại tiền tố ấy. Chỉ có log-xác suất của token được chọn thì chưa đủ để tính KL đó.
+:::slow Vậy phần âm nằm ở đâu?
+Đứng ở tiền tố kết thúc bằng Q và giả sử từ điển chỉ có A và B. Khi đó $q(\text{B})=0{,}3$ còn $p(\text{B})=0{,}6$, nên nếu student viết B, hệ số là $\ln0{,}5\approx-0{,}69$. Lấy trung bình theo student: $0{,}4\times0{,}56-0{,}6\times0{,}69\approx-0{,}19$, một số âm. Lần này student viết A nên bạn chỉ thấy vế dương.
+:::
+
+Teacher trả về bao nhiêu thông tin cũng quyết định bạn làm được gì. Có cả phân phối trên từ điển, bạn tính được KL chính xác tại tiền tố ấy. Chỉ có log-xác suất của token được chọn thì chưa đủ để tính KL đó, dù vẫn dùng được cho cách ước lượng từ mẫu ở KD2.2.
 
 Đổi lại, truyền và lưu một con số nhẹ hơn nhiều so với cả hàng xác suất. Nhưng đừng vội kết luận rằng teacher cũng chỉ phải tính một logit. Để biến logit thành xác suất, softmax thường phải cộng qua toàn bộ từ điển, nên phần tính toán tiết kiệm được còn tùy kiến trúc và kernel.
 
 ## KD4.4 | Đóng băng teacher gồm những việc gì?
 
-"Teacher đã đóng băng" thường được nói như một thao tác, nhưng nó gồm mấy chuyện tách rời. Đóng băng nghĩa là trọng số không được cập nhật trong giai đoạn đang xét. `eval()` đổi cách chạy của dropout và batch normalization, nhưng autograd vẫn ghi đồ thị như thường. `no_grad()` tắt việc ghi đồ thị, nhưng dropout vẫn chạy nếu mô hình còn ở chế độ huấn luyện.
+"Teacher đã đóng băng" thường được nói như một thao tác, nhưng nó gồm mấy chuyện tách rời. Đóng băng nghĩa là trọng số không được cập nhật trong giai đoạn đang xét. Hai chuyện kia là hai công tắc bạn đã thử ở P2. `eval()` đổi cách chạy của dropout và batch normalization, nhưng autograd vẫn ghi đồ thị như thường. `no_grad()` tắt việc ghi đồ thị, nhưng dropout vẫn chạy nếu mô hình còn ở chế độ huấn luyện.
 
 Nếu quên `eval()`, cùng một câu gửi hai lần có thể nhận hai điểm khác nhau vì dropout ngẫu nhiên. Hãy ghi teacher đang ở chế độ nào.
 
@@ -113,7 +119,13 @@ Gọi teacher tốn kém, nên ai cũng muốn lưu điểm để dùng lại. D
 
 Log-xác suất của student thì khác. Con số ghi lúc rollout thuộc về phiên bản student **đã viết câu đó**. Dán nhãn phiên bản mới lên nó không làm nó thành log-xác suất của mô hình mới. Hai chuyện "điểm teacher còn dùng được" và "rollout đã cũ" phải được theo dõi bằng hai trường riêng.
 
-Lab bên dưới dựng các cặp đã dịch, mask, log-tỉ số và một khóa cache trên dữ liệu nhỏ nhân tạo. Nó không chạy tokenizer, attention, GPU hay API nào. Làm xong, hãy thử thêm ba tình huống: một câu bị cắt vì hết giới hạn token, một teacher được xem thêm thông tin, và một bản chụp Self đóng băng. Với mỗi cái, ghi ra trường thông tin nào đổi, vị trí nào được chấm và mục tiêu nào còn hợp lệ. Hãy giữ tờ ghi đó để đối chiếu khi nối vào một framework thật.
+:::far Cùng một lời hứa với KV cache
+[KV3](lesson:kv-validity) coi việc dùng lại cache là một lời hứa: tính lại từ đầu ngay bây giờ cũng ra đúng những con số này. Cache điểm teacher hứa y như vậy, nên khóa của nó gồm gần đúng những thứ ấy: dãy token, trọng số, adapter, mask. Khác nhau ở lúc hỏng. KV cache của student hỏng khi student cập nhật, điểm của teacher đóng băng thì không. Còn log-xác suất lúc rollout không hứa gì về hiện tại. Nó chỉ ghi lại một chuyện đã xảy ra.
+:::
+
+Lab bên dưới dựng các cặp đã dịch, mask, log-tỉ số và một khóa cache trên dữ liệu nhỏ nhân tạo. Nó không chạy tokenizer, attention, GPU hay API nào.
+
+Làm xong, hãy thử thêm ba tình huống: một câu bị cắt vì hết giới hạn token, một teacher được xem thêm thông tin, và một bản chụp Self đóng băng. Với mỗi cái, ghi ra trường thông tin nào đổi, vị trí nào được chấm và mục tiêu nào còn hợp lệ. Hãy giữ tờ ghi đó để đối chiếu khi nối vào một framework thật.
 
 [[25 code]]
 .title KD4 · Dịch nhãn, che mask, tính hệ số
@@ -133,8 +145,6 @@ Lab bên dưới dựng các cặp đã dịch, mask, log-tỉ số và một kh
 
 ## KD4.8 | Ba phép thử để bắt lỗi lệch ô
 
-Phần còn lại của bài đi sâu vào những chỗ hay hỏng khi làm thật. Trước đó cần nhớ rằng một đoạn chữ có thể được tách thành token theo nhiều cách: [TK3](lesson:tk-unigram) phân biệt đường token chuẩn với đoạn chữ nó biểu diễn, còn [EM1](lesson:em-lookup) chỉ ra rằng đánh số lại từ điển không làm đổi cách tách. Khi so xác suất, hãy giữ nguyên đúng dãy token và đúng tiền tố.
-
 Làm sao biết phần chấm điểm của mình đúng, khi nó chạy trơn tru và ra số đẹp? Hãy cài vào câu trả lời một token dễ nhận ra ở khoảng giữa, để teacher ở chế độ tất định, rồi thay đổi từng thứ một:
 
 1. **Đổi một token phía sau.** Điểm của các token đứng trước phải giữ nguyên. Nếu thay đổi, mô hình đang nhìn thấy tương lai.
@@ -142,6 +152,8 @@ Làm sao biết phần chấm điểm của mình đúng, khi nó chạy trơn t
 3. **Đổi tiền tố.** Lần này cả phân phối được phép thay đổi.
 
 Ba phép thử này bắt được ba lỗi phổ biến nhất: dịch nhãn sai, lộ token tương lai, và ghép điểm vào nhầm token.
+
+Khi so hai lần chấm, hãy giữ nguyên đúng dãy token, đừng chỉ giữ nguyên đoạn chữ. Một đoạn chữ có thể được tách thành token theo nhiều cách: [TK3](lesson:tk-unigram) phân biệt đường token chuẩn với đoạn chữ nó biểu diễn, còn [EM1](lesson:em-lookup) chỉ ra rằng đánh số lại từ điển không làm đổi cách tách.
 
 Cũng nhớ rằng trọng số đóng băng chưa xác định hết điểm số. Ngữ cảnh, adapter, chế độ dropout hay soft prompt khác đi thì điểm khác đi, nên tất cả phải có mặt trong khóa cache. Nếu teacher được xem thêm thông tin, hãy lưu riêng `teacher_input` và `student_input`, kèm bảng ghép vị trí giữa hai bên. [OD2](lesson:od-state-coverage) bàn tiếp về trường hợp teacher biết một điều mà student không có cách nào đoán ra từ đầu vào.
 
@@ -185,7 +197,7 @@ Nhưng vector ẩn chỉ có nghĩa khi đi cùng **đúng head của nó**. L�
 
 ## KD4.13 | Mức suy nghĩ cũng thuộc về hồ sơ chấm điểm
 
-Một số hệ thống chọn teacher theo cặp $(d,e)$: mảng $d$ của câu hỏi và mức nỗ lực suy nghĩ $e$. Ghi lại cặp ấy đã đủ để chấm lại chưa? Chưa. Bạn còn cần biết student nhìn thấy mức $e$ được viết ra thế nào trong prompt, teacher nhận đầu vào gì, token và tiền tố nào được chấm, checkpoint teacher nào, và phiên bản student nào nằm ở mẫu số. Đổi chế độ suy nghĩ thì độ dài câu, mask và cách đếm ngân sách token cũng có thể đổi theo, nên khóa cache phải gồm cả điều kiện đó.
+Một số hệ thống chọn teacher theo cặp $(d,e)$: mảng $d$ của câu hỏi và mức nỗ lực suy nghĩ $e$. Ghi lại cặp ấy chưa đủ để chấm lại. Bạn còn cần biết student nhìn thấy mức $e$ được viết ra thế nào trong prompt, teacher nhận đầu vào gì, token và tiền tố nào được chấm, checkpoint teacher nào, và phiên bản student nào nằm ở mẫu số. Đổi chế độ suy nghĩ thì độ dài câu, mask và cách đếm ngân sách token cũng có thể đổi theo, nên khóa cache phải gồm cả điều kiện đó.
 
 Khi một câu trả lời kéo dài qua nhiều vòng, phiên bản student được ghi theo từng đoạn, còn teacher có bản chụp riêng của mình. [KC3](lesson:kc-partial-rollouts) phân biệt hai mốc hay bị gộp: "đã chấm được điểm" và "cả nhóm đã xong để đem đi huấn luyện". Khoảng cách teacher/student ở từng token cũng chưa phải phần thưởng cuối của nhiệm vụ, và nó không cho biết cả câu có do policy mới nhất viết hay không.
 

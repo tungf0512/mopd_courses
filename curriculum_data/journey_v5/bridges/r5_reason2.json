@@ -1,0 +1,21 @@
+{
+ "lessons": {
+  "rs-search": {
+   "from": ["rs-faithfulness", "sd-decisions"],
+   "to": "rs-distill-reasoning",
+   "role": "Tính xem thử thêm còn ích tới đâu khi bộ chấm có thể nhầm",
+   "start": "RS2 cho thấy một lời giải nghe xuôi tai chưa nói được gì về đáp án, nên chọn theo cảm giác là không ổn. SD6 đã có pass@$N$, nhưng con số ấy dành cho người chấm hoàn hảo. Hôm nay ta đưa vào một người chấm biết nhầm, rồi xem hai con số ấy cách nhau bao xa.",
+   "recall": {"q": "Theo SD6, vì sao pass@$N$ chỉ là mức trần chứ chưa phải kết quả của hệ thống?", "a": "Vì nó chỉ đòi có một câu đúng trong $N$ câu. Hệ thống còn phải chọn trúng câu đó, và bộ chấm thật có thể bỏ sót câu đúng hoặc mê một câu sai."},
+   "end": "Bạn đã tính được cuộc tìm kiếm dừng ở đâu, và biết nên sửa bộ chấm hay thử thêm. Nhưng tìm kiếm xong là quên: câu hỏi sau lại trả tiền từ đầu. RS4 giữ lại những lời giải tìm được để dạy mô hình, và hỏi nên dạy đáp án, lời giải, hay cả cách tìm."
+  },
+  "rs-distill-reasoning": {
+   "from": ["rs-search", "opd"],
+   "to": "rlvr",
+   "role": "Chọn gói bài học vừa sức cho một student học suy luận",
+   "start": "RS3 bỏ ra 16 lượt viết để nộp được một câu, và mô hình sau đó vẫn y như cũ. Bài 3 thì có cách thay đổi student: cho nó học từ teacher. Bài này ghép hai chuyện lại. Thầy có thể là một mô hình lớn, cũng có thể là chính cuộc tìm kiếm vừa rồi.",
+   "recall": {"q": "Mô hình đúng 10%, bộ chấm nhận 90% câu đúng và 5% câu sai. Trong các câu được nhận, bao nhiêu phần là đúng?", "a": "Hai phần ba: cứ 90 câu đúng được nhận thì 45 câu sai lọt theo. Lát nữa con số này trở lại với một vai khác, là tỉ lệ đúng của student ở vòng sau."},
+   "end": "Bạn đã chọn được gói bài học cho từng student, và thấy vòng tìm kiếm rồi chưng cất chỉ làm nổi lên những lời giải vốn đã có. RL với phần thưởng đúng sai có thoát được giới hạn ấy không? C1 cho mô hình gốc thử 256 lần để đo."
+  }
+ },
+ "chapters": {}
+}

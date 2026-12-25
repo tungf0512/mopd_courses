@@ -19,8 +19,8 @@ Tôi giấu tên hai mô hình, cho bạn xem một token và hỏi: mô hình n
 - Giải thích vì sao JS có trần, trần ấy phụ thuộc trọng số trộn, và JS khác căn bậc hai của JS ở chỗ nào.
 - Tìm lại forward KL và reverse KL như hai trường hợp giới hạn của JS, rồi suy đạo hàm theo logit.
 - Biết khi nào được thay một divergence bằng xấp xỉ Fisher và khi nào thì không.
-.pre IT2 về thông tin tương hỗ, IT4 về KL và CA2 về khai triển Taylor.
-.next IT6 về cách nhìn biến phân, IT8 về chuỗi token và KD3 về trộn phân phối.
+.pre IT2 về thông tin tương hỗ và ví dụ ba teacher, IT4 về lúc KL vô hạn, CA2 về khai triển Taylor.
+.next IT6 tìm lại KL bằng cách leo một cận dưới; IT8 cộng divergence trên cả câu; KD3 và KD7 trộn phân phối của teacher và student.
 [[/]]
 
 ## IT5.1 | Nhìn một token, đoán xem ai viết?
@@ -67,7 +67,7 @@ JS so mỗi mô hình với hỗn hợp này, thay vì so chúng trực tiếp v
 
 ## IT5.3 | Vì sao JS không bao giờ vô hạn?
 
-KL vô hạn khi mẫu số bằng $0$ ở nơi tử số dương. Với JS, mẫu số là $M_i$, mà $M_i\ge\lambda P_i$ vì hỗn hợp luôn chứa một phần của $P$. Suy ra $P_i/M_i\le1/\lambda$ ở mọi nơi $P_i>0$. Lấy log rồi lấy trung bình, $D(P\Vert M)\le-\ln\lambda$. Làm y như vậy với $Q$, $D(Q\Vert M)\le-\ln(1-\lambda)$. Vị trí nào cả hai cùng bằng $0$ thì bỏ qua. Ta không cần cộng $\varepsilon$ vào đâu cả.
+KL vô hạn khi mẫu số bằng $0$ ở nơi tử số dương. Với JS, mẫu số là $M_i$, mà $M_i\ge\lambda P_i$ vì hỗn hợp luôn chứa một phần của $P$. Suy ra $P_i/M_i\le1/\lambda$ ở mọi nơi $P_i>0$. $D(P\Vert M)$ là trung bình của $\ln(P_i/M_i)$, mà không số nào trong đó vượt quá $\ln(1/\lambda)$, nên $D(P\Vert M)\le-\ln\lambda$. Làm y như vậy với $Q$, $D(Q\Vert M)\le-\ln(1-\lambda)$. Vị trí nào cả hai cùng bằng $0$ thì bỏ qua. Ta không cần cộng $\varepsilon$ vào đâu cả.
 
 Ghép hai cận lại, JS nằm giữa $0$ và một cái trần chỉ phụ thuộc trọng số trộn:
 
@@ -82,18 +82,18 @@ Bây giờ trả lời câu đố ở lab. Giữ hai nguồn tách biệt và h�
 
 ## IT5.4 | Ba bộ mặt của cùng một đại lượng
 
-Trò chơi đoán nói rằng JS đo thông tin về nguồn. Công thức lại viết nó bằng hai KL. Ta kiểm tra xem hai cách nói có khớp nhau không. Khai triển các log trong hai KL, bạn sẽ thấy hệ số của $-\ln M_i$ là $\lambda P_i+(1-\lambda)Q_i$, tức chính $M_i$. Gom lại, trên một từ điển hữu hạn, ta được:
+Trò chơi đoán nói rằng JS đo thông tin về nguồn. Công thức lại viết nó bằng hai KL. Ta kiểm tra xem hai cách nói có khớp nhau không. Viết $\ln\frac{P_i}{M_i}=\ln P_i-\ln M_i$, và tương tự cho $Q$. Phần chứa $\ln P_i$ và $\ln Q_i$ gom thành $-\lambda H(P)-(1-\lambda)H(Q)$. Phần còn lại là $-\ln M_i$ với hệ số $\lambda P_i+(1-\lambda)Q_i$, tức chính $M_i$, nên nó gom thành $H(M)$. Trên một từ điển hữu hạn, ta được:
 
 [[20 formula]]
 % công thức (giữ nguyên): \mathrm{JS}_\lambda(P,Q)=H(M)-\lambda H(P)-(1-\lambda)H(Q)=H(X)-H(X\mid B)=I(B;X)
 .cap Độ mơ hồ về token khi giấu tên mô hình, trừ độ mơ hồ trung bình khi đã biết tên. Phần chênh là điều token và tên mô hình cho biết về nhau.
 [[/]]
 
-Ở đây $B$ là biến chọn mô hình, $X$ là token. Vế cuối là thông tin tương hỗ mà bạn đã gặp ở [IT2](lesson:it-dependence), chính là phép tính với ba teacher bất đồng. Tên "Jensen–Shannon" cũng lộ ra từ đây: đó là khoảng chênh trong bất đẳng thức Jensen áp dụng cho entropy của Shannon.
+Ở đây $B$ là biến chọn mô hình, $X$ là token. Vế cuối là thông tin tương hỗ ở [IT2](lesson:it-dependence). Ở đó ta lấy entropy của dự đoán trung bình trừ entropy trung bình của ba teacher; JS là đúng phép trừ ấy cho hai nguồn. Tên "Jensen–Shannon" cũng lộ ra từ đây: đó là khoảng chênh trong bất đẳng thức Jensen áp dụng cho entropy của Shannon.
 
 Thử với ví dụ đầu: $1-0{,}7219=0{,}2781$ bit, khớp với kết quả cũ. Còn nếu cả hai mô hình đều tung đồng xu cân bằng, entropy hỗn hợp vẫn là $1$ bit nhưng JS bằng $0$. Ngẫu nhiên nhiều không có nghĩa là khác nhau nhiều.
 
-**JS có phải khoảng cách không?** Suýt nữa thì phải. Lấy $A=(1;\,0)$, $B=(0{,}5;\,0{,}5)$, $C=(0;\,1)$, trộn đều và tính bằng bit. $\mathrm{JS}(A,C)=1$, còn $\mathrm{JS}(A,B)=\mathrm{JS}(B,C)\approx0{,}3113$. Đi vòng qua $B$ chỉ tốn $0{,}6226$, ngắn hơn đi thẳng, nên bất đẳng thức tam giác bị vi phạm. Nhưng lấy căn bậc hai thì ổn: hai đoạn ngắn cộng lại khoảng $1{,}116$, dài hơn $1$. Endres và Schindelin chứng minh điều này đúng tổng quát, nên căn của JS đối xứng là một khoảng cách thật sự.
+**JS có phải khoảng cách không?** Chưa hẳn. Lấy $A=(1;\,0)$, $B=(0{,}5;\,0{,}5)$, $C=(0;\,1)$, trộn đều và tính bằng bit. $\mathrm{JS}(A,C)=1$, còn $\mathrm{JS}(A,B)=\mathrm{JS}(B,C)\approx0{,}3113$. Đi vòng qua $B$ chỉ tốn $0{,}6226$, ngắn hơn đi thẳng, nên bất đẳng thức tam giác bị vi phạm. Nhưng lấy căn bậc hai thì ổn: hai đoạn ngắn cộng lại khoảng $1{,}116$, dài hơn $1$. Endres và Schindelin chứng minh điều này đúng tổng quát, nên căn của JS đối xứng là một khoảng cách thật sự.
 
 Chi tiết ấy gây ra một lỗi rất hay gặp trong code. Hàm [SciPy jensenshannon](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.jensenshannon.html) trả về **căn bậc hai**. Với `base=2`, cặp $A$, $B$ cho khoảng $0{,}558$, và bạn phải bình phương để có JS tính bằng bit. Nếu bạn viết test chỉ với hai phân phối giống hệt hoặc hai nguồn tách biệt, test sẽ qua dù bạn quên bình phương, vì căn của $0$ là $0$ và căn của $1$ là $1$.
 
@@ -112,6 +112,10 @@ Trọng số trộn là một cái núm. Vặn nó về hai đầu, ta gặp l�
 
 Khi $\lambda$ rất nhỏ, $M$ gần như trùng $Q$. Khi đó $D(P\Vert M)$ tiến về $D(P\Vert Q)$. Còn $D(Q\Vert M)$ nhỏ đi rất nhanh, cỡ $\lambda^2$, vì $M$ chỉ lệch khỏi $Q$ một lượng cỡ $\lambda$. Vậy **$\mathrm{JS}_\lambda/\lambda$ tiến về forward KL**. Vặn sang đầu kia, đổi vai hai mô hình, **$\mathrm{JS}_\lambda/(1-\lambda)$ tiến về reverse KL** khi $\lambda$ tiến về $1$. Phép chia là cần thiết: bản thân JS tiến về $0$ ở cả hai đầu, vì trần $h(\lambda)$ cũng về $0$.
 
+:::slow Vì sao một trong hai vế biến mất?
+Lấy cặp cũ, $P(\text{có})=0{,}8$, $Q(\text{có})=0{,}2$. Với $\lambda=0{,}1$ thì $M(\text{có})=0{,}26$, và hai vế của JS là $0{,}1\times0{,}637$ và $0{,}9\times0{,}0099$. Với $\lambda=0{,}01$, $M(\text{có})=0{,}206$, hai vế là $0{,}01\times0{,}810$ và $0{,}99\times0{,}00011$. Vế của $Q$ nhỏ đi gần một trăm lần khi $\lambda$ nhỏ đi mười lần, nên chia cho $\lambda$ rồi nó vẫn tắt. Vế của $P$ sau khi chia còn $0{,}637$, rồi $0{,}810$, đang bò tới $D(P\Vert Q)\approx0{,}832$.
+:::
+
 Có tác giả viết gọn thành $\mathrm{JS}_\lambda/[\lambda(1-\lambda)]$ để chứa cả hai giới hạn. Ở $\lambda=1/2$, biểu thức này bằng **bốn lần** JS thông thường. Vì thế trước khi so loss hay gradient giữa hai bài báo, hãy xem họ gắn $\lambda$ vào mô hình nào và có chia cho tích trọng số không. Điều kiện xác suất dương cũng không phải cho có: với hai nguồn tách biệt, $\mathrm{JS}_\lambda=h(\lambda)$, và $h(\lambda)/\lambda$ tăng mãi khi $\lambda$ về $0$, khớp với việc KL vô hạn.
 
 **Gradient khi distillation.** Giữ tiền tố cố định, $Q=\operatorname{softmax}(z)$. Khi $Q_i$ thay đổi thì $M_i$ cũng thay đổi theo, nên phải tính cả hai đường. Từ biểu thức entropy, đạo hàm theo $Q_i$ là $(1-\lambda)[-\ln M_i-1+\ln Q_i+1]$, hai số $1$ triệt tiêu. Đi tiếp qua đạo hàm của softmax:
@@ -123,7 +127,11 @@ Có tác giả viết gọn thành $\mathrm{JS}_\lambda/[\lambda(1-\lambda)]$ đ
 
 Với $P(\text{có})=0{,}8$, $Q(\text{có})=0{,}2$ và $\lambda=1/2$, đạo hàm theo logit của "có" là $0{,}1\times[\ln0{,}4-0{,}1927]\approx-0{,}1109$. Giữ các logit khác đứng yên, một bước giảm gradient sẽ tăng logit này, đúng hướng teacher muốn.
 
-Thừa số $Q_j$ có một mặt trái. Khi student gần như bỏ quên một token mà teacher vẫn thích, $Q_j$ gần $0$, và $Q_j\ln Q_j$ cũng về $0$. Tín hiệu yếu nhất lại rơi đúng vào chỗ cần sửa nhất. So với forward KL, đạo hàm là $Q_j-P_j$, vẫn còn khoảng $-P_j$ ở đó ([Chương 4](lesson:kl)). JS không bao giờ nổ, và cái giá là đôi khi nó quá im lặng.
+Thừa số $Q_j$ có một mặt trái. Khi student gần như bỏ quên một token mà teacher vẫn thích, $Q_j$ gần $0$, và $Q_j\ln Q_j$ cũng về $0$. Tín hiệu yếu nhất lại rơi đúng vào chỗ cần sửa nhất. So với forward KL, đạo hàm là $Q_j-P_j$, vẫn còn khoảng $-P_j$ ở đó ([Chương 4](lesson:kl)). JS không bao giờ nổ, đổi lại nó gần như im lặng ở đúng những token ấy.
+
+:::far Bỏ một vế của JS
+Nếu chỉ giữ vế thứ nhất, $D(P\Vert M)$ với $P$ là teacher, bạn có skew KL của DistiLLM ở [KD7](lesson:paper-skew-kl). Trần $-\ln\lambda$ của nó chính là cận vừa suy ở IT5.3. Thừa số xác suất student đứng ngoài gradient cũng theo sang, nên skew KL mua sự ổn định bằng cùng một giá: tín hiệu yếu ở token bị bỏ quên. Còn một câu để bạn tự nghĩ: bỏ một vế rồi, loss mới giữ được tính chất nào của JS và mất tính chất nào?
+:::
 
 **Khi sinh cả câu,** cần phân biệt hai trò chơi. Trò thứ nhất: tung đồng xu một lần, mô hình được chọn viết cả câu. Trò thứ hai: tung lại ở từng token. Ở trò thứ nhất, sau khi thấy "có", bạn đã nghiêng về teacher với xác suất $0{,}8$, nên phân phối của token thứ hai phải trộn theo $80/20$, chứ không còn $50/50$.
 
@@ -133,7 +141,7 @@ Theo quy tắc chuỗi, thông tin về $B$ từ cả câu bằng tổng thông 
 
 Nếu KL và JS khác nhau nhiều như vậy, vì sao nhiều phương pháp dùng chúng thay cho nhau được? Vì khi hai phân phối **rất gần nhau**, chúng gần như tỉ lệ với nhau. Cho $P$ cố định với mọi $P_i>0$, và $Q=P+\delta$ với $\sum_i\delta_i=0$, từng $\delta_i$ nhỏ so với $P_i$.
 
-Khai triển log quanh $1$. Các số hạng bậc nhất triệt tiêu vì tổng các $\delta_i$ bằng $0$. Còn lại số hạng bậc hai, giống nhau cho cả hai chiều KL: $\tfrac12\sum_i\delta_i^2/P_i$. Với JS đều, $M$ nằm chính giữa nên mỗi bên chỉ cách $M$ một nửa; bình phương lên còn một phần tư. Vậy **$\mathrm{JS}\approx\tfrac18\sum_i\delta_i^2/P_i$**, khoảng một phần tư KL. Với trọng số cố định bất kỳ, hệ số $\tfrac18$ thay bằng $\lambda(1-\lambda)/2$.
+Viết $D(P\Vert Q)=-\sum_iP_i\ln\big(1+\tfrac{\delta_i}{P_i}\big)$ rồi dùng $\ln(1+x)\approx x-\tfrac{x^2}2$. Các số hạng bậc nhất cộng lại thành $-\sum_i\delta_i=0$. Còn lại số hạng bậc hai, giống nhau cho cả hai chiều KL: $\tfrac12\sum_i\delta_i^2/P_i$. Với JS đều, $M$ nằm chính giữa nên mỗi bên chỉ cách $M$ một nửa; bình phương lên còn một phần tư. Vậy **$\mathrm{JS}\approx\tfrac18\sum_i\delta_i^2/P_i$**, khoảng một phần tư KL. Với trọng số cố định bất kỳ, hệ số $\tfrac18$ thay bằng $\lambda(1-\lambda)/2$.
 
 Thử với đồng xu có xác suất $\theta$. *Thông tin Fisher* của nó là $\frac{1}{\theta(1-\theta)}$, bằng $4$ tại $\theta=0{,}5$. Nhích xác suất thêm $0{,}01$: KL xấp xỉ $\tfrac12\cdot4\cdot0{,}01^2=0{,}0002$ nat, JS đều xấp xỉ $0{,}00005$ nat.
 
@@ -164,7 +172,7 @@ Vì vậy khi hai báo cáo cho hai con số "divergence" khác nhau, đừng v�
 
 ## IT5.8 | Giống nhau khi nhìn gần, khác nhau khi bước xa
 
-"Hai chiều KL có cùng hình học Fisher" là một câu đúng, và rất dễ bị hiểu quá tay thành "hai chiều KL như nhau". Lấy hai đồng xu không gần nhau lắm, $p=(1/2;\,1/2)$ và $q=(3/4;\,1/4)$:
+IT5.6 dễ để lại một ấn tượng sai. "Hai chiều KL có cùng hình học Fisher" là câu đúng, nhưng người ta hay hiểu quá tay thành "hai chiều KL như nhau". Lấy hai đồng xu không gần nhau lắm, $p=(1/2;\,1/2)$ và $q=(3/4;\,1/4)$:
 
 - $D(p\Vert q)=\tfrac12\ln\tfrac43\approx0{,}1438$ nat.
 - $D(q\Vert p)=\tfrac34\ln\tfrac32+\tfrac14\ln\tfrac12\approx0{,}1308$ nat.

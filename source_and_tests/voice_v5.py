@@ -14,8 +14,9 @@ from practical_curriculum_v5 import ANCHOR
 
 DATA_DIR = REPO_ROOT / 'curriculum_data/voice_v5'
 MARKER = '/* Course voice · prose and inline math */'
-TEXT = {'h3', 'p', 'ul', 'ol', 'key', 'note', 'warn', 'analogy'}
-BOXES = {'key', 'note', 'warn', 'analogy'}
+# `slow` re-explains the hardest step for a reader who got lost; `far` ties the idea to another field or lesson.
+TEXT = {'h3', 'p', 'ul', 'ol', 'key', 'note', 'warn', 'analogy', 'slow', 'far'}
+BOXES = {'key', 'note', 'warn', 'analogy', 'slow', 'far'}
 # Editable fields of anchored blocks. Lists are written as `- item` lines.
 FIELDS = {
     'meaning': ('why', 'learn', 'pre', 'next'), 'summary': ('items',), 'formula': ('cap',),

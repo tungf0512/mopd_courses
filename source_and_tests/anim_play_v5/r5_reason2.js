@@ -1,0 +1,8 @@
+ANIM_PLAY.rs3steps = {pick: ['Viết bốn lời giải trọn rồi chọn', 'Mỗi bước thử bốn cách rồi giữ một', 'Như nhau, vì cùng tốn 16 bước'], right: 1, show: {m: 's'},
+  hunt: [{ask: 'Đổi sang chấm khi viết xong, rồi tua tới cuối. Bao nhiêu bước được viết trên một bài đã hỏng?', ok: (v, t, film) => v.m === 'e' && t >= film.caps.length - 1.01, say: 'Có 9 trên 16 bước. Đó là chỗ tiền bị phí khi chỉ chấm lúc cuối.', win: {v: {m: 'e'}, t: 4}}]};
+ANIM_PLAY.rs3ceil = {pick: ['Tiến dần tới 100%', 'Dừng ở khoảng 95%', 'Lên rồi quay đầu đi xuống', 'Dừng ở khoảng 67%'], right: v => ({'0.05': 3, '0.005': 1, x: 2})[v.f],
+  hunt: [{ask: 'Tìm bộ chấm mà thử 256 lần còn tệ hơn thử 4 lần, và tua tới đó.', ok: (v, t, film) => v.f === 'x' && t >= film.caps.length - 1.01, say: 'Nộp đúng chỉ còn 5,1%, vì trong 256 câu gần như chắc chắn có một câu lách đứng đầu bảng điểm.', win: {v: {f: 'x'}, t: 4}}]};
+ANIM_PLAY.rs4reach = {pick: ['12 bước nhỏ, vì bước nào cũng dễ', '6 bước vừa', 'Nhảy thẳng tới đáp án'], right: v => v.w === '12' ? 0 : 1,
+  hunt: [{ask: 'Tìm một student hợp với lời giải chi tiết nhất.', ok: (v, t, film) => v.w === '12' && t >= film.caps.length - 1.01, say: 'Nhớ được 12 bước thì bản chi tiết lên 78,5%. Bài giảng không đổi chữ nào, chỉ người học đổi.', win: {v: {w: '12'}, t: 4}}]};
+ANIM_PLAY.rs4rounds = {pick: ['Lên gần 100% rồi ở đó', 'Đứng yên ở khoảng 67%', 'Lên cao rồi tụt dần'], right: v => v.m === 'n' ? 0 : 2,
+  hunt: [{ask: 'Bật câu lách, rồi dừng ở vòng mà tỉ lệ đúng cao nhất trên hình.', ok: (v, t) => v.m === 'x' && Math.abs(t - 2) < .05, say: 'Vòng 3 đạt 87,8%, trông không có gì đáng nghi. Phần lách lúc này đã là 12%.', win: {v: {m: 'x'}, t: 2}}]};

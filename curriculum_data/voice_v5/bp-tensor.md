@@ -29,7 +29,7 @@ Loss $L$ là một con số, $X$ là cả một bảng số. Nhích mỗi ô c�
 
 $$dL=\langle G_X,dX\rangle_F=\operatorname{tr}(G_X^\top dX)$$
 
-tức là nhân từng cặp ô tương ứng rồi cộng lại. Câu này cho ta một cách làm chắc chắn: viết $dL$ ra, biến đổi tới khi có dạng trên, và thứ đứng cạnh $dX$ chính là gradient.
+tức là nhân từng cặp ô tương ứng rồi cộng lại. Ký hiệu $\operatorname{tr}$ là vết ở LA1, tổng các ô trên đường chéo, và ở đây nó chỉ là cách viết gọn phép nhân từng ô ấy. Câu này cho ta một cách làm chắc chắn: viết $dL$ ra, biến đổi tới khi có dạng trên, và thứ đứng cạnh $dX$ chính là gradient.
 
 Bây giờ thống nhất cách xếp dữ liệu. Ma trận $X$ có shape $[N,D]$: $N$ mẫu, mỗi mẫu một hàng. Trọng số $W$ có shape $[K,D]$, bias $b$ có shape $[K]$. Lớp tuyến tính tính $Y=XW^\top+b$, ra shape $[N,K]$, trong đó $b$ được cộng vào mọi hàng. Gradient đi vào từ phía sau là $G=\partial L/\partial Y$, cũng có shape $[N,K]$. Nhớ rằng shape của $G$ không cho biết *giá trị* của nó. Muốn có giá trị, phải biết loss là gì.
 
@@ -45,26 +45,34 @@ Bây giờ thống nhất cách xếp dữ liệu. Ma trận $X$ có shape $[N,D
 
 ## BP2.2 | Lớp tuyến tính, từng bước một
 
-Khi $X$, $W$, $b$ cùng nhích, $Y$ đổi một lượng $dY=dX\,W^\top+X\,dW^\top+db$. Thay vào $dL=\operatorname{tr}(G^\top dY)$ rồi gom riêng phần đứng cạnh mỗi vi phân, ta đọc ra ba gradient. Mỗi hàng của $W$ được dùng cho cả $N$ mẫu nên tự nhiên có phép cộng qua các mẫu nằm trong $G^\top X$. Bias cũng vậy. Đây chính là quy tắc "cộng mọi nhánh" của BP1, viết bằng ma trận.
+Khi $X$, $W$, $b$ cùng nhích, $Y$ đổi một lượng $dY=dX\,W^\top+X\,dW^\top+db$. Thay vào $dL=\operatorname{tr}(G^\top dY)$ rồi gom riêng phần đứng cạnh mỗi vi phân. Làm thử với số hạng đầu: vết cho phép xoay vòng các thừa số, nên $\operatorname{tr}(G^\top dX\,W^\top)=\operatorname{tr}(W^\top G^\top dX)=\operatorname{tr}\big((GW)^\top dX\big)$, và thứ đứng cạnh $dX$ là $GW$. Hai số hạng kia đi y như vậy.
+
+Mỗi hàng của $W$ được dùng cho cả $N$ mẫu nên tự nhiên có phép cộng qua các mẫu nằm trong $G^\top X$. Bias cũng vậy. Đây chính là quy tắc "cộng mọi nhánh" của BP1, viết bằng ma trận.
 
 [[8 formula]]
 % công thức (giữ nguyên): \overline X=GW,\qquad \overline W=G^\top X,\qquad \overline b=\sum_nG_{n,:}
 .cap Kiểm tra shape: $[N,K][K,D]=[N,D]$ cho $X$, và $[K,N][N,D]=[K,D]$ cho $W$. Mỗi gradient có đúng shape của thứ nó thuộc về.
 [[/]]
 
-Thay số nhé. Hai mẫu là $(1,2)$ và $(3,4)$, $W=(2,-1)$, $b=0$, nhãn đều bằng $1$. Dự đoán là $2-2=0$ và $6-4=2$. Với loss $\tfrac12\sum_n(y_n-t_n)^2=1$, gradient đi vào là phần sai lệch: $G=(-1,1)$. Gradient của $W$ là $-1\cdot(1,2)+1\cdot(3,4)=(2,2)$. Gradient của bias là $-1+1=0$. Gradient của hai mẫu là $(-2,1)$ và $(2,-1)$. Con số $0$ ở bias dễ làm bạn tưởng nó bị rơi khỏi đồ thị. Thật ra mỗi mẫu đều kéo nó, chỉ là hai lực ngược nhau vừa khít.
+:::slow Chưa quen phép lấy vết thì nghĩ thế nào?
+Lấy một mẫu, một đầu ra: $y=w_1x_1+w_2x_2+b$, và gọi $g$ là gradient đi vào $y$. Theo quy tắc gửi chéo của phép nhân ở BP1.2, $x_1$ nhận $g\,w_1$ còn $w_1$ nhận $g\,x_1$; bias nhận nguyên $g$. Công thức $\overline X=GW$ chỉ xếp các số $g\,w$ ấy thành bảng, mỗi mẫu một hàng. Còn $\overline W=G^\top X$ cộng các số $g\,x$ của mọi mẫu lại, vì cùng một $w$ đã phục vụ tất cả.
+:::
 
-Giữ nguyên dự đoán, đổi loss thành tổng các dự đoán. Lúc này $G=(1,1)$, gradient của $W$ thành $(4,6)$, của bias thành $2$. Mọi shape y như cũ, mọi con số đã khác. Vì vậy điền toàn số $1$ vào `grad_outputs` không phải là một lựa chọn mặc định vô hại: bạn đang nói loss của mình là tổng các đầu ra. Khi tính tay, hãy ghi loss ngay cạnh phép tính.
+Thay số nhé. Hai mẫu là $(1,2)$ và $(3,4)$, $W=(2,-1)$, $b=0$, nhãn $t$ đều bằng $1$. Dự đoán là $2-2=0$ và $6-4=2$. Với loss $\tfrac12\sum_n(y_n-t_n)^2=1$, gradient đi vào là phần sai lệch $y_n-t_n$: $G=(-1,1)$. Gradient của $W$ là $-1\cdot(1,2)+1\cdot(3,4)=(2,2)$. Gradient của bias là $-1+1=0$. Gradient của hai mẫu là $(-2,1)$ và $(2,-1)$.
+
+Con số $0$ ở bias dễ làm bạn tưởng nó bị rơi khỏi đồ thị. Thật ra mỗi mẫu đều kéo nó, chỉ là hai lực ngược nhau vừa khít.
+
+Giữ nguyên dự đoán, đổi loss thành tổng các dự đoán. Lúc này $G=(1,1)$, gradient của $W$ thành $(4,6)$, của bias thành $2$. Mọi shape y như cũ, mọi con số đã khác. $G$ ở đây chính là vector $u$ của BP1.4, thứ quyết định ta đang hỏi gradient của con số nào. Vì vậy điền toàn số $1$ vào `grad_outputs` không hề là một mặc định vô hại: bạn đang nói loss của mình là tổng các đầu ra. Khi tính tay, hãy ghi loss ngay cạnh phép tính.
 
 ## BP2.3 | Lượt đi nhân bản, lượt về cộng lại
 
-Broadcast là khi thư viện tự chép một giá trị ra nhiều ô cho khớp shape. Một giá trị dùng ở nhiều ô thì lượt về phải cộng gradient của tất cả các ô đó. Ví dụ $a$ có shape $[2,1]$, $b$ có shape $[1,3]$, tổng $z=a+b$ có shape $[2,3]$. Với $L$ là tổng mọi ô của $z$, mỗi số trong $a$ được dùng $3$ lần nên nhận gradient $3$; mỗi số trong $b$ được dùng $2$ lần nên nhận $2$. Kết quả trả về phải có shape $[2,1]$ và $[1,3]$. Trả cả bảng $[2,3]$ rồi reshape cho vừa là sai.
+Bias ở mục trước được cộng vào mọi hàng mà ta chưa hề chép nó ra. Thư viện đã làm việc ấy: broadcast là khi nó tự chép một giá trị ra nhiều ô cho khớp shape. Một giá trị dùng ở nhiều ô thì lượt về phải cộng gradient của tất cả các ô đó, nên gradient của bias mới là tổng các hàng của $G$. Ví dụ $a$ có shape $[2,1]$, $b$ có shape $[1,3]$, tổng $z=a+b$ có shape $[2,3]$. Với $L$ là tổng mọi ô của $z$, mỗi số trong $a$ được dùng $3$ lần nên nhận gradient $3$; mỗi số trong $b$ được dùng $2$ lần nên nhận $2$. Kết quả trả về phải có shape $[2,1]$ và $[1,3]$. Trả cả bảng $[2,3]$ rồi reshape cho vừa là sai.
 
 Đổi tổng thành trung bình trên cả sáu ô thì mỗi ô chỉ còn nặng $1/6$. Gradient của $a$ thành $3/6=1/2$, của $b$ thành $2/6=1/3$. Mẫu số ở đây là số phần tử được chấm, không nhất thiết là batch size. Nếu có mask hay trọng số, lượt về phải dùng đúng số đếm mà lượt đi đã dùng. SF3 và OP3 nối tiếp chuyện này khi các câu dài ngắn khác nhau.
 
 ## BP2.4 | Vài phép khác, cùng một lối nghĩ
 
-Hãy tự hỏi: mỗi ô đầu vào đã đi tới những ô đầu ra nào? Phép cộng gộp nhiều ô thành một, nên lượt về chép gradient ra khắp các ô ấy; phép trung bình thì chia thêm cho số phần tử. Phép nhân từng ô $z=x\odot y$ gửi $G\odot y$ cho $x$ và $G\odot x$ cho $y$. Phép này khác hẳn phép nhân ma trận, dù trong mã giả cả hai có khi cùng viết bằng một dấu nhân. Và nếu lượt đi có broadcast thì vẫn phải cộng về shape gốc.
+Hai mục vừa rồi cùng dựa vào một câu hỏi, và câu hỏi ấy giải được hầu hết các phép còn lại: mỗi ô đầu vào đã đi tới những ô đầu ra nào? Phép cộng gộp nhiều ô thành một, nên lượt về chép gradient ra khắp các ô ấy; phép trung bình thì chia thêm cho số phần tử. Phép nhân từng ô $z=x\odot y$ gửi $G\odot y$ cho $x$ và $G\odot x$ cho $y$. Phép này khác hẳn phép nhân ma trận, dù trong mã giả cả hai có khi cùng viết bằng một dấu nhân. Và nếu lượt đi có broadcast thì vẫn phải cộng về shape gốc.
 
 Các phép chỉ xếp lại dữ liệu thì lượt về xếp ngược lại: chuyển vị thì chuyển vị ngược, reshape thì trả về shape cũ. Phép lấy hàng theo chỉ số, như tra embedding, có một điểm cần để ý: cùng một hàng được lấy hai lần thì nhận hai phần gradient và phải cộng, không được ghi đè. Còn bản thân các chỉ số là số nguyên, nên việc "chọn hàng nào" không có đạo hàm theo nghĩa thông thường.
 
@@ -74,13 +82,19 @@ Các phép ở trên đều xử lý từng ô riêng rẽ hoặc gộp đơn gi
 
 $$J^\top u=p\odot\big(u-\langle u,p\rangle\big)$$
 
-Đọc bằng lời: lấy gradient đi vào, trừ đi trung bình có trọng số của nó, rồi nhân với $p$. Thử với $p=(1/4,\,1/2,\,1/4)$ và $u=(1,0,0)$. Trung bình có trọng số là $1/4$, nên kết quả là $(3/16,\,-1/8,\,-1/16)$. Tổng ba số bằng $0$, và phải như thế, vì cộng cùng một lượng vào mọi logit không làm $p$ đổi. Nếu bạn chỉ dùng $p_i(1-p_i)$ cho từng ô, hai số âm kia biến mất. Công thức $p-\text{nhãn}$ quen thuộc của cross-entropy là khi ghép softmax với một loss cụ thể và nhãn cố định, đừng đem nó thay cho lượt về của softmax ở nơi khác. [TF2](lesson:tf-attention-backward) dùng lại công thức này trong attention.
+Đọc bằng lời: lấy gradient đi vào, trừ đi trung bình có trọng số của nó, tức $\langle u,p\rangle=\sum_iu_ip_i$, rồi nhân với $p$. Thử với $p=(1/4,\,1/2,\,1/4)$ và $u=(1,0,0)$. Trung bình có trọng số là $1/4$, nên kết quả là $(3/16,\,-1/8,\,-1/16)$. Tổng ba số bằng $0$, và phải như thế, vì cộng cùng một lượng vào mọi logit không làm $p$ đổi. Nếu bạn chỉ dùng $p_i(1-p_i)$ cho từng ô, hai số âm kia biến mất.
+
+Công thức $p-\text{nhãn}$ quen thuộc của cross-entropy là một trường hợp riêng: thay $u_i=-y_i/p_i$, gradient của $-\sum_iy_i\log p_i$ với nhãn $y$ cố định, vào công thức trên thì ra đúng $p-y$. Đừng đem nó thay cho lượt về của softmax ở nơi khác. [TF2](lesson:tf-attention-backward) dùng lại công thức tổng quát trong attention.
+
+:::far Phép trừ trung bình này là một baseline
+Coi $u_i$ là điểm của hành động $i$ và $p$ là policy. Khi đó $J^\top u$ là gradient của điểm kỳ vọng $\sum_ip_iu_i$ theo logit, và nó đẩy lên đúng những hành động có điểm cao hơn trung bình. Ở F3, ta chủ động trừ một baseline khỏi phần thưởng để gradient ước lượng từ mẫu bớt nhiễu, và R4 sẽ làm lại việc ấy với $V(s)$. Ở đây, khi tính chính xác trên mọi hành động, phép trừ tự hiện ra.
+:::
 
 ## BP2.6 | Tham số dùng chung
 
 Một ma trận trọng số được dùng ở mọi token, mọi bước thời gian, có khi ở hai lớp khác tên. Optimizer chỉ thấy tổng các đóng góp. Hai tên module khác nhau chưa chắc là hai tham số riêng, còn hai tensor có giá trị bằng nhau cũng chưa chắc là dùng chung. Cũng để ý: chia loss theo độ dài từng câu rồi cộng, hay cộng hết rồi chia cho tổng số token, sẽ cho mỗi đóng góp một trọng số khác nhau. Đó là khác biệt về loss, phép nhân ma trận không có lỗi gì.
 
-Tham số còn có thể dùng chung một cách kín đáo hơn. Lấy ma trận đối xứng có hàng đầu là $(a,b)$, hàng sau là $(b,c)$, và $L=A_{12}+A_{21}$. Nếu coi bốn ô là bốn số tự do, gradient tại mỗi ô lệch đường chéo là $1$. Nhưng cả hai ô ấy là cùng một số $b$, nên gradient theo $b$ là $1+1=2$. Bất cứ khi nào ma trận được dựng từ ít tham số hơn, chẳng hạn LoRA, bạn phải đi ngược thêm một bước qua chính phép dựng đó.
+Tham số còn có thể dùng chung một cách kín đáo hơn. Lấy ma trận đối xứng có hàng đầu là $(a,b)$, hàng sau là $(b,c)$, và $L=A_{12}+A_{21}$. Nếu coi bốn ô là bốn số tự do, gradient tại mỗi ô lệch đường chéo là $1$. Nhưng cả hai ô ấy là cùng một số $b$, nên gradient theo $b$ là $1+1=2$. Bất cứ khi nào ma trận được dựng từ ít tham số hơn, chẳng hạn LoRA ở SF4, bạn phải đi ngược thêm một bước qua chính phép dựng đó.
 
 Khi mỗi máy giữ một bản sao của tham số, công thức trên từng máy không đổi. Việc gộp gradient giữa các máy, lấy tổng hay trung bình, là chuyện của [OP3](lesson:opt-training-step). Đừng nhét số máy vào đạo hàm cục bộ để chữa một phép gộp bạn chưa rõ.
 

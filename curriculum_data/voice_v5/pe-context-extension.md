@@ -13,24 +13,28 @@ Mô hình học với văn bản 1000 token, còn bạn cần đọc 4000. Coi m
 @body
 
 [[0 meaning]]
-.why Kéo dài ngữ cảnh hay được giới thiệu như một công thức bí hiểm thêm vào file cấu hình. Thật ra có ba cách chính, và cả ba đều trả lời cùng một câu hỏi về những kim đồng hồ của RoPE. Hiểu câu hỏi ấy, bạn sẽ biết mỗi cách đánh đổi điều gì.
+.why Kéo dài ngữ cảnh hay được giới thiệu như một công thức bí hiểm thêm vào file cấu hình. Thật ra có ba cách chính, và cả ba đều trả lời cùng một câu hỏi: trong những kim đồng hồ của RoPE, kim nào phải chậm lại và chậm bao nhiêu. Nắm câu hỏi ấy, bạn sẽ biết mỗi cách đánh đổi điều gì.
 .learn
 - Tính bước sóng của từng kim và tìm ra những kim chưa quay hết vòng khi huấn luyện.
 - So sánh hệ số co của ba phương pháp trên cùng một ví dụ $D=8$.
 - Giải thích vì sao đổi tần số giữa chừng làm KV cache hỏng.
-.pre PE1 và PE2 về RoPE. KV3 sẽ bàn tiếp khi nào cache còn dùng lại được.
-.next MT4 về dữ liệu và cách đánh giá ngữ cảnh dài.
+.pre PE2 về phép xoay và lý do RoPE cần cả kim nhanh lẫn kim chậm; AT1 về temperature của softmax.
+.next KV3 về lúc nào cache còn dùng lại được; MT4 về dữ liệu và cách đánh giá ngữ cảnh dài.
 [[/]]
 
 ## PE3.1 | Mô hình học ở 1000 token, bạn muốn dùng ở 4000
 
-[PE2](lesson:pe-rotary) cho thấy RoPE xoay từng cặp tọa độ một góc tỉ lệ với vị trí. Công thức ấy tính được ở mọi vị trí, nên chạy 4000 token không gặp lỗi nào. Vậy mà chất lượng thường sụp. Chuyện gì đã xảy ra?
+[PE2](lesson:pe-rotary) cho thấy RoPE xoay từng cặp tọa độ một góc tỉ lệ với vị trí. Công thức ấy tính được ở mọi vị trí, nên chạy 4000 token không gặp lỗi nào. Vậy mà chất lượng thường sụp.
 
-Hãy nghĩ mỗi cặp tọa độ như một kim đồng hồ. Kim nhanh quay hết vòng sau vài token và cho biết khoảng cách gần. Kim chậm cần hàng nghìn token mới đi hết một vòng và cho biết khoảng cách xa. Trong 1000 token huấn luyện, kim chậm nhất mới đi được một đoạn cung ngắn. Tới token 4000, nó chỉ vào những góc mô hình **chưa từng thấy**.
+Muốn biết vì sao, hãy nghĩ mỗi cặp tọa độ như một kim đồng hồ. Kim nhanh quay hết vòng sau vài token và cho biết khoảng cách gần. Kim chậm cần hàng nghìn token mới đi hết một vòng và cho biết khoảng cách xa. Trong 1000 token huấn luyện, kim chậm nhất mới đi được một đoạn cung ngắn. Tới token 4000, nó chỉ vào những góc mô hình **chưa từng thấy**.
 
 Ta đặt số vào để thấy rõ. Với $D=8$ và base $10\,000$, bốn cặp có tần số $1$, $0{,}1$, $0{,}01$ và $0{,}001$ radian mỗi token. Lấy $2\pi$ chia cho từng tần số, ta được *bước sóng*, tức số token để quay hết một vòng: khoảng $6{,}3$, $63$, $628$ và $6283$.
 
 So với độ dài huấn luyện 1000, ba kim đầu đều đã quay trọn ít nhất một vòng nên đã đi qua mọi góc. Kim thứ tư thì mới tới 1 radian. Ở 4000 token, nó tới 4 radian, xa hẳn vùng quen thuộc. Rắc rối nằm ở kim chậm, và ba phương pháp dưới đây khác nhau ở cách đối xử với nó.
+
+:::far Hàm vẫn trả lời ở nơi chưa ai dạy nó
+Một mạng nơ-ron không có nút "tôi chưa gặp trường hợp này". Đưa cho nó góc 4 radian, nó vẫn cho ra một điểm số trông bình thường. Offline RL ở O1 gặp đúng chuyện ấy: $Q$ vẫn chấm điểm một hành động mà dữ liệu không có, và gọi đó là lỗi ngoại suy. Cách chữa cũng cùng một ý: offline RL thường giữ policy ở gần dữ liệu, còn ba phương pháp dưới đây kéo góc về gần vùng đã học.
+:::
 
 [[5 anim]]
 % scene=clocks id=anim-pe-context-extension-1
@@ -39,13 +43,13 @@ So với độ dài huấn luyện 1000, ba kim đầu đều đã quay trọn �
 
 ## PE3.2 | Cách 1: Position Interpolation, nén cả thước đo
 
-Cách thẳng thắn nhất là chia mọi vị trí cho $s=4$. Token 4000 giờ mang góc của token 1000 cũ, nên không kim nào ra khỏi vùng đã học. Đó là ý tưởng của Chen và cộng sự.
+Cách thẳng thắn nhất là chia mọi vị trí cho $s=4$. Token 4000 giờ mang góc của token 1000 cũ, nên không kim nào ra khỏi vùng đã học. Đó là ý tưởng của Chen và cộng sự, viết tắt là PI, và cũng là phép nén $t/s$ bạn đã gặp ở PE2.
 
 Nhưng ta vừa làm chậm *mọi* kim, kể cả những kim không gây rắc rối. Trước đây hai token cạnh nhau lệch 1 radian ở kim nhanh nhất, giờ chỉ còn 0,25 radian. Mô hình đã quen nhận ra "ngay trước" và "trước hai chữ" nhờ những góc lớn, nay phải đọc lại chúng từ những góc nhỏ xíu. Vì vậy phương pháp này thường đi kèm một đoạn fine-tuning ngắn.
 
 ## PE3.3 | Cách 2: đổi base, chỉ làm chậm kim chậm
 
-Nếu chỉ kim chậm có vấn đề, sao không để yên kim nhanh? Ta muốn kim nhanh nhất giữ nguyên tốc độ, còn kim chậm nhất chậm đúng $s$ lần. Tần số của RoPE sinh ra từ một con số duy nhất là base $b$, và chỉ cần thay $b$ bằng một $b'$ thích hợp là đạt được cả hai đầu.
+Nếu chỉ kim chậm có vấn đề, sao không để yên kim nhanh? Ta muốn kim nhanh nhất giữ nguyên tốc độ, còn kim chậm nhất chậm đúng $s$ lần. Tần số của RoPE sinh ra từ một con số duy nhất là base $b$: kim $j$ có $\theta_j=b^{-2j/D}$. Kim đầu có $j=0$ nên tần số luôn bằng $1$, thay base nào cũng vậy. Thế là chỉ còn một điều kiện ở kim cuối, $j=D/2-1$. Thay $b$ bằng $b'$ thì tốc độ của nó nhân với $(b'/b)^{-(D-2)/D}$. Cho số này bằng $1/s$ rồi giải ra, ta được $b'$.
 
 [[11 formula]]
 % công thức (giữ nguyên): b'=b\cdot s^{D/(D-2)},\qquad \theta'_j=\theta_j\cdot s^{-2j/(D-2)},\quad j=0,\dots,\tfrac D2-1
@@ -67,23 +71,23 @@ Kim có $r$ lớn đã gặp mọi góc nhiều lần, cứ để yên. Kim có 
 .cap $\gamma$ là mức "để yên": bằng 1 thì kim giữ nguyên tốc độ, bằng 0 thì kim chậm lại đủ $s$ lần.
 [[/]]
 
-Thay $\alpha=1$, $\beta=32$, $L=1000$, $s=4$. Bốn kim có $r$ lần lượt khoảng $159$, $15{,}9$, $1{,}59$ và $0{,}159$. Kim đầu vượt xa ngưỡng 32 nên hệ số là $1$. Kim thứ hai có $\gamma=(15{,}9-1)/31\approx0{,}48$, cho hệ số khoảng $0{,}611$. Hai kim sau nhận $0{,}264$ và $0{,}25$.
+Phép $\operatorname{clip}$ giữ $\gamma$ trong đoạn từ 0 tới 1: quay quá $\beta$ vòng thì coi như 1, chưa tới $\alpha$ vòng thì coi như 0. Với bốn kim của ta, lấy $\alpha=1$, $\beta=32$, $L=1000$, $s=4$. Bốn kim có $r$ lần lượt khoảng $159$, $15{,}9$, $1{,}59$ và $0{,}159$. Kim đầu vượt xa ngưỡng 32 nên hệ số là $1$. Kim thứ hai có $\gamma=(15{,}9-1)/31\approx0{,}48$, cho hệ số khoảng $0{,}611$. Hai kim sau nhận $0{,}264$ và $0{,}25$.
 
 Chỗ khác nhất so với cách 2 là kim thứ ba: $0{,}264$ thay vì $0{,}397$. Nó mới quay chưa tới hai vòng nên YaRN nén nó gần hết cỡ.
 
-YaRN còn chỉnh thêm một thứ. Ngữ cảnh dài gấp bốn nghĩa là softmax phải chia trọng số cho nhiều token hơn, và attention dễ bị loãng. Bài báo đề xuất nhân cả cos và sin với $0{,}1\ln(s)+1$, tức khoảng $1{,}139$ khi $s=4$. Vì query và key cùng được nhân, tích vô hướng tăng theo bình phương của số này, và softmax nhọn trở lại. Tác giả tìm ra công thức ấy bằng cách khớp với thực nghiệm, không suy từ lý thuyết.
+YaRN còn chỉnh thêm một thứ. Ngữ cảnh dài gấp bốn nghĩa là softmax phải chia trọng số cho nhiều token hơn, và attention dễ bị loãng. Bài báo đề xuất nhân cả cos và sin với $0{,}1\ln(s)+1$, tức khoảng $1{,}139$ khi $s=4$. Vì query và key cùng được nhân, tích vô hướng tăng theo bình phương của số này, và softmax nhọn trở lại. Theo cách nói ở AT1, đó là hạ temperature xuống một chút. Tác giả tìm ra công thức ấy bằng cách khớp với thực nghiệm, không suy từ lý thuyết.
 
 ## PE3.5 | Đổi tần số giữa chừng thì cache hỏng
 
 Giả sử request đang chạy, chuỗi vượt quá 1000 token, và bạn quyết định bật hệ số mới. Key trong KV cache đã xoay theo tần số cũ. Query mới xoay theo tần số mới. Hai bên cầm hai cây thước khác nhau, nên mọi khoảng cách giữa chúng đều đọc sai.
 
-Có hai cách an toàn: cố định hệ số ngay từ đầu request, hoặc tính lại K từ token gốc. Những biến thể "dynamic", đổi $s$ theo độ dài hiện tại, phải nói rõ quy tắc ở đúng điểm này. [KV3](lesson:kv-validity) có danh sách điều kiện để cache còn dùng được.
+Có hai cách an toàn: cố định hệ số ngay từ đầu request, hoặc tính lại K từ token gốc. Chỉ xoay lại K cũ thì chưa đủ, như PE2 đã nói: ở tầng sâu, hidden state sinh ra K cũng đã được tính bằng thước cũ. Những biến thể "dynamic", đổi $s$ theo độ dài hiện tại, phải nói rõ quy tắc ở đúng điểm này. [KV3](lesson:kv-validity) có danh sách điều kiện để cache còn dùng được.
 
 Khi lưu checkpoint, hãy lưu đủ base, $D$, $s$, $\alpha$, $\beta$, độ dài huấn luyện gốc và hệ số attention. Thiếu một trường, chương trình có thể vẫn nạp bình thường. Chất lượng chỉ kém dần khi văn bản dài ra, và đó là kiểu lỗi rất khó lần ra gốc.
 
 ## PE3.6 | Chạy dài hơn có phải là hiểu dài hơn?
 
-Mô hình đã chạy ở 4000 token mà không nói linh tinh. Trước khi mừng, hãy thử nó theo bốn hướng:
+Mô hình đã chạy ở 4000 token mà không nói linh tinh. Chạy được mới là nấc thấp nhất trong ba nấc kiểm tra ở PE2. Để biết nó có dùng được phần văn bản xa không, hãy thử theo bốn hướng:
 
 - **Tìm một câu được giấu** trong văn bản dài. Đây là bài dễ nhất. Điểm cao cho thấy mô hình với tới được vị trí xa.
 - **Ghép nhiều chi tiết nằm cách xa nhau.** Khó hơn nhiều, và gần với nhu cầu thật hơn.

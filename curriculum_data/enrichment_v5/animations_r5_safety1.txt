@@ -1,0 +1,3 @@
+sa-red-teaming | sa1asr | Nhìn các ô bên phải được tô dần khi số lần thử tăng. Rồi đổi sang mô hình dồn một chỗ và xem đường bên trái dừng ở đâu.
+sa-refusal | sa2base,sa2roc | Đừng nhìn bộ lọc, hãy nhìn đám đông đi qua nó. Đếm xem trong đống bị từ chối có bao nhiêu chấm hồng.
+sa-misbehavior | sa3flip | Để ý ta chia cho 80 chứ không chia cho 100, và vì sao phải hỏi lại y hệt một lần nữa để đối chứng.

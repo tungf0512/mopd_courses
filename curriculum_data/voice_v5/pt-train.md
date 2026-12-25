@@ -18,20 +18,20 @@ Từ một mạng đồ chơi tới mô hình hàng tỉ tham số, việc huấ
 - Dùng autograd và hiểu vì sao gradient cộng dồn.
 - Viết `nn.Module`, `Dataset` và `DataLoader`.
 - Viết vòng huấn luyện chuẩn, đánh giá đúng cách và lưu checkpoint để chạy tiếp được.
-.pre P1, F5 (backprop).
-.next P3–P4, N1–N2, mọi lab huấn luyện.
+.pre P1 về tensor; F5 về backprop; BP3 về cách PyTorch ghi đồ thị và cất gradient.
+.next P3 làm vòng này chạy nhanh hơn, P4 đưa nó lên 8 GPU; N1 và N2 dùng nó để huấn luyện những mô hình đầu tiên.
 [[/]]
 
 ## P2.1 | Autograd ghi lại đường đi để tính ngược
 
-Ở bài F5 bạn đã tính đạo hàm bằng tay cho một mạng nhỏ. Với hàng triệu tham số thì không ai làm nổi, nên PyTorch làm hộ. Khi bạn tính toán trên những tensor cần gradient, PyTorch lặng lẽ ghi lại từng phép tính thành một đồ thị. Lúc bạn gọi `loss.backward()`, nó đi ngược đồ thị ấy, áp quy tắc chuỗi ở mỗi phép tính.
+Ở F5 bạn đã tính đạo hàm bằng tay cho một mạng nhỏ. Với hàng triệu tham số thì không ai làm nổi, nên PyTorch làm hộ. BP3 đã mở cơ chế ấy ra xem kỹ; ở đây ta chỉ mang theo phần mà vòng huấn luyện cần. Khi bạn tính toán trên những tensor cần gradient, PyTorch lặng lẽ ghi lại từng phép tính thành một đồ thị. Lúc bạn gọi `loss.backward()`, nó đi ngược đồ thị ấy, áp quy tắc chuỗi ở mỗi phép tính.
 
-Gradient đi qua mọi tensor trên đường, nhưng mặc định chỉ được cất lại ở các *lá*: những tensor do bạn tạo ra với `requires_grad=True`, chẳng hạn tham số của mô hình. Tham số nhận kết quả vào trường `.grad`. Các tensor trung gian vẫn nằm trên đường truyền, chỉ là không giữ lại `.grad`. Nếu bạn muốn nhận gradient trả về trực tiếp mà không ghi vào `.grad`, có hàm `torch.autograd.grad`. Loạt bài BP1–BP3 nói kỹ hơn về đồ thị và về chuyện gradient được cất ở đâu.
+Gradient đi qua mọi tensor trên đường, nhưng mặc định chỉ được cất lại ở các *lá*: những tensor do bạn tạo ra với `requires_grad=True`, chẳng hạn tham số của mô hình. Tham số nhận kết quả vào trường `.grad`. Các tensor trung gian vẫn nằm trên đường truyền, chỉ là không giữ lại `.grad`. Nếu bạn muốn nhận gradient trả về trực tiếp mà không ghi vào `.grad`, có hàm `torch.autograd.grad`.
 
 :::warn Bẫy kinh điển: gradient cộng dồn
 Mỗi lần gọi `backward`, PyTorch *cộng thêm* vào `.grad` chứ không ghi đè. Vì vậy bạn phải xóa gradient cũ trước khi bắt đầu tính cho bước cập nhật mới. Quên xóa thì gradient của các batch trước lẫn vào batch này, mà chương trình không hề báo lỗi.
 
-Có lúc cộng dồn lại là điều ta muốn. Khi bộ nhớ không đủ cho batch lớn, ta chia nó thành nhiều micro-batch, cộng gradient của chúng rồi mới cập nhật một lần. Trong lúc đó thì đừng xóa giữa chừng. Muốn kết quả giống batch lớn, bạn còn phải chia đúng mẫu số, như ta sẽ tính ở mục P2.5 (OP3 và SF3 bàn kỹ hơn). Một chi tiết nhỏ nữa: `.grad` bằng `None` khác với `.grad` toàn số 0, vì optimizer bỏ qua hẳn tham số có `None`.
+Có lúc cộng dồn lại là điều ta muốn. Khi bộ nhớ không đủ cho batch lớn, ta chia nó thành nhiều micro-batch, cộng gradient của chúng rồi mới cập nhật một lần. Trong lúc đó thì đừng xóa giữa chừng. Muốn kết quả giống batch lớn, bạn còn phải chia đúng mẫu số, như ta sẽ tính ở mục P2.5. Một chi tiết nhỏ nữa: `.grad` bằng `None` khác với `.grad` toàn số 0, vì optimizer bỏ qua hẳn tham số có `None`.
 :::
 
 [[4 anim]]
@@ -46,9 +46,9 @@ Có lúc cộng dồn lại là điều ta muốn. Khi bộ nhớ không đủ c
 
 ## P2.2 | nn.Module: gói phép tính và tham số vào một chỗ
 
-Một mạng thật có hàng chục lớp, và optimizer cần danh sách đầy đủ các tham số. Bạn không muốn tự tay ghi danh sách đó. `nn.Module` lo việc này: bạn khai báo các lớp trong `__init__`, viết phép tính trong `forward`, còn nó tự gom mọi tham số vào `model.parameters()` và chuyển tất cả sang GPU bằng một lệnh `.to("cuda")`.
+Gradient đã nằm trong `.grad` của từng tham số. Để dùng được, optimizer phải biết hết các tham số ấy, mà một mạng thật có hàng chục lớp. Bạn không muốn tự tay ghi danh sách đó. `nn.Module` lo việc này: bạn khai báo các lớp trong `__init__`, viết phép tính trong `forward`, còn nó tự gom mọi tham số vào `model.parameters()` và chuyển tất cả sang GPU bằng một lệnh `.to("cuda")`.
 
-Module còn có hai chế độ, `train()` và `eval()`. Chúng quan trọng với những lớp hoạt động khác nhau giữa lúc học và lúc dùng. Dropout là ví dụ dễ thấy: nó tắt ngẫu nhiên một số nơ-ron khi huấn luyện, và để yên tất cả khi đánh giá.
+Module còn có hai chế độ, `train()` và `eval()`. Chúng quan trọng với những lớp hoạt động khác nhau giữa lúc học và lúc dùng. Dropout là ví dụ dễ thấy: nó tắt ngẫu nhiên một số nơ-ron khi huấn luyện, và để yên tất cả khi đánh giá. BatchNorm ở NM1 là ví dụ thứ hai, vì lúc học nó dùng thống kê của batch, lúc dùng thì lấy số đã tích lũy.
 
 ## P2.3 | Dataset và DataLoader: đưa dữ liệu vào đều đặn
 
@@ -71,10 +71,14 @@ Có mô hình rồi, giờ cần thứ để cho nó học. PyTorch tách việc
 
 Khi đánh giá, bạn chỉ cần dòng đầu, và cần hai công tắc khác nhau. `model.eval()` đổi hành vi của các lớp như Dropout. `torch.no_grad()` bảo PyTorch đừng ghi đồ thị, nhờ vậy nhẹ và nhanh hơn. Bật cái này không tự bật cái kia.
 
-Khi lưu mô hình, `model.state_dict()` chứa các tham số cùng những con số khác mà mô hình cần nhớ, chẳng hạn trung bình trượt của BatchNorm. Chừng đó đủ để đem mô hình đi dùng. Muốn dừng rồi *huấn luyện tiếp* như chưa hề gián đoạn thì phải lưu thêm trạng thái của optimizer, của lịch learning rate, của bộ scaler nếu có, vị trí trong dữ liệu và trạng thái bộ sinh số ngẫu nhiên.
+Khi lưu mô hình, `model.state_dict()` chứa các tham số cùng những con số khác mà mô hình cần nhớ, chẳng hạn buffer của BatchNorm. Chừng đó đủ để đem mô hình đi dùng. Muốn dừng rồi *huấn luyện tiếp* như chưa hề gián đoạn thì phải lưu thêm trạng thái của optimizer (hai trung bình trượt của Adam ở F4 nằm trong đó), của lịch learning rate, của bộ scaler nếu có, vị trí trong dữ liệu và trạng thái bộ sinh số ngẫu nhiên.
 
 :::analogy Học đánh cầu lông
 Forward là vung vợt. Loss là xem cầu rơi lệch bao xa. Backward là nhận ra cổ tay, khuỷu tay, bả vai mỗi chỗ góp bao nhiêu vào cú lệch đó. Step là chỉnh mỗi chỗ một chút. Còn `zero_grad` là gác lại lời nhận xét của những cú đánh trước. Không gác lại, bạn sẽ sửa thêm lần nữa những lỗi vừa sửa xong.
+:::
+
+:::far Năm dòng này theo bạn tới cuối khóa
+Các chương sau phần lớn chỉ thay hai chỗ: dữ liệu `x` từ đâu ra và dòng 2 viết loss gì. SFT ở B4 lấy câu trả lời có sẵn và dùng cross-entropy. GRPO ở chương 2 để chính mô hình sinh câu trả lời, rồi nhân log-xác suất với điểm so theo nhóm. On-policy distillation ở chương 3 cũng để mô hình tự viết, nhưng lấy lời chấm của teacher trên từng token. Ba dòng còn lại vẫn y nguyên. Gặp thuật toán mới, hãy hỏi nó thay chỗ nào.
 :::
 
 [[15 viz]]
@@ -104,13 +108,15 @@ Forward là vung vợt. Loss là xem cầu rơi lệch bao xa. Backward là nh�
 
 ## P2.5 | Đi hết một bước học bằng tay
 
-Trước khi tính, hãy kiểm tra ba thứ có nối với nhau không: tham số mà optimizer đang giữ, loss tính ra từ chính mô hình đó, và gradient chảy về đúng các tham số ấy. Đứt ở đâu thì mô hình đứng yên ở đó. Tạo optimizer xong lại thay bằng một mô hình mới thì optimizer có thể vẫn đang sửa các tensor cũ. Gọi `item()` hay `detach()` trước khi tính loss thì đồ thị bị cắt. Muốn biết chắc, hãy so vài tham số trước và sau `step`, xem `.grad` là `None` hay là số 0, rồi thử cho mô hình học thuộc một batch nhỏ trước khi chạy cả tập dữ liệu.
+Năm dòng chỉ có tác dụng khi ba thứ nối được với nhau: tham số mà optimizer đang giữ, loss tính ra từ chính mô hình đó, và gradient chảy về đúng các tham số ấy. Đây là ba câu hỏi của BP3 (có đường đi không, có được lưu không, optimizer có dùng không), nay đặt vào một vòng lặp thật. Đứt ở đâu thì mô hình đứng yên ở đó. Tạo optimizer xong lại thay bằng một mô hình mới thì optimizer có thể vẫn đang sửa các tensor cũ. Gọi `item()` hay `detach()` trước khi tính loss thì đồ thị bị cắt. Muốn biết chắc, hãy so vài tham số trước và sau `step`, xem `.grad` là `None` hay là số 0, rồi thử cho mô hình học thuộc một batch nhỏ trước khi chạy cả tập dữ liệu.
 
 Giờ ta đi một bước với một tham số duy nhất. Cho $w=2$, $x=3$, nhãn $y=5$. Dự đoán là $wx=6$, loss là $(wx-y)^2=1$. Đạo hàm theo $w$ là $2(wx-y)x=2\times1\times3=6$. Với learning rate $0{,}01$, SGD cập nhật $w=2-0{,}01\times6=1{,}94$. Tính lại: dự đoán mới là $5{,}82$ và loss còn $0{,}6724$. Vậy là đã đỡ sai hơn một chút. Nếu lỡ tính xuôi rồi gọi backward hai lần mà không xóa, gradient sẽ là 12 và bước nhảy dài gấp đôi.
 
-Khi cố ý cộng dồn, mẫu số là chỗ hay sai. Giả sử bạn chia một batch thành hai micro-batch *cùng số mẫu*, mỗi loss đã là trung bình của micro-batch đó. Chia mỗi loss cho 2 trước khi backward, rồi `step` một lần, bạn được đúng gradient của batch gộp. Nhưng nếu hai micro-batch có số token hợp lệ khác nhau, chia đều cho 2 sẽ cho mỗi token ở phần ngắn một trọng số quá lớn. Cách đúng là cộng tổng loss của mọi token rồi chia cho tổng số token. Dropout và BatchNorm cũng khiến kết quả không trùng khít với batch lớn, vì chúng làm phép tính xuôi khác đi.
+Khi cố ý cộng dồn, mẫu số là chỗ hay sai. Giả sử bạn chia một batch thành hai micro-batch *cùng số mẫu*, mỗi loss đã là trung bình của micro-batch đó. Chia mỗi loss cho 2 trước khi backward, rồi `step` một lần, bạn được đúng gradient của batch gộp. Nhưng nếu hai micro-batch có số token hợp lệ khác nhau, chia đều cho 2 sẽ cho mỗi token ở phần ngắn một trọng số quá lớn. Trong ví dụ của OP3, phần đầu có $1$ token với gradient $2$, phần sau có $3$ token với gradient trung bình $6$: chia đều ra $4$, còn trung bình đúng trên bốn token là $5$. Cách đúng là cộng tổng loss của mọi token rồi chia cho tổng số token.
 
-Hai công tắc khi đánh giá cũng đáng thử riêng từng cái. Bật `no_grad` mà quên `eval` thì Dropout vẫn tắt nơ-ron ngẫu nhiên, và điểm của bạn mỗi lần đo một khác. Ngược lại, có lúc bạn bật `eval` mà vẫn cần gradient để phân tích mô hình, và điều đó hoàn toàn hợp lệ. Lỗi hay bị quên nhất là đánh giá xong không gọi lại `train()`, thế là từ đó về sau mô hình học mà không có Dropout.
+Dropout và BatchNorm cũng khiến kết quả không trùng khít với batch lớn, vì chúng làm phép tính xuôi khác đi.
+
+Hai công tắc khi đánh giá ở P2.4 cũng đáng thử riêng từng cái. Bật `no_grad` mà quên `eval` thì Dropout vẫn tắt nơ-ron ngẫu nhiên, và điểm của bạn mỗi lần đo một khác. Ngược lại, có lúc bạn bật `eval` mà vẫn cần gradient để phân tích mô hình, và điều đó hoàn toàn hợp lệ. Lỗi hay bị quên nhất là đánh giá xong không gọi lại `train()`, thế là từ đó về sau mô hình học mà không có Dropout.
 
 Bài tập cho bạn: lấy một mô hình không có Dropout hay BatchNorm, so gradient của một batch bốn mẫu với hai micro-batch hai mẫu đã chia loss cho 2. Hai kết quả phải khớp. Sau đó cho hai micro-batch độ dài khác nhau và chỉ tính loss trên một số token. Hãy viết mẫu số đúng ra giấy trước khi chạy. Và nếu sau này bạn thấy loss trên tập huấn luyện giảm mà tập kiểm định không khá lên, đừng vội sửa autograd. Vòng huấn luyện có thể vẫn đúng, còn vấn đề nằm ở dữ liệu hoặc ở khả năng tổng quát hóa của mô hình.
 
@@ -118,11 +124,11 @@ Hướng dẫn chính thức về phần này là [bài về autograd của PyTo
 
 ## P2.6 | Trước khi chạy lớn, hãy thử học thuộc một batch
 
-Khi mô hình không học, có quá nhiều nghi phạm. Cách thu hẹp nhanh nhất là làm bài toán nhỏ tới mức không thể không giải được: một batch cố định, một mô hình nhỏ trên CPU, một optimizer. Ghi loss ban đầu, xóa gradient, gọi backward, kiểm tra gradient là số hữu hạn, rồi `step`. Lặp lại vài trăm lần thì mô hình phải học thuộc được batch đó. Nếu loss không giảm, hãy xem lại nhãn, cách chuẩn hóa, learning rate và danh sách tham số trong optimizer, đừng vội thêm lớp. Phép thử này chỉ cho biết tín hiệu có truyền được hay không, chưa nói gì về khả năng tổng quát hóa.
+Kiểm tra từng mối nối như trên thì chắc, nhưng chậm. Khi mô hình không học mà có quá nhiều nghi phạm, hãy đi đường tắt: làm bài toán nhỏ tới mức mô hình buộc phải giải được. Chỉ cần một batch cố định, một mô hình nhỏ trên CPU và một optimizer. Ghi loss ban đầu, xóa gradient, gọi backward, kiểm tra gradient là số hữu hạn, rồi `step`. Lặp lại vài trăm lần thì mô hình phải học thuộc được batch đó. Nếu loss không giảm, hãy xem lại nhãn, cách chuẩn hóa, learning rate và danh sách tham số trong optimizer, đừng vội thêm lớp. Phép thử này chỉ cho biết tín hiệu có truyền được hay không, chưa nói gì về khả năng tổng quát hóa.
 
 Checkpoint cũng cần một phép thử tương tự: lưu, nạp lại với cùng cấu hình, bật `eval`, rồi so logits trên cùng những token ID. Hãy so với một sai số cho phép nhỏ. Cùng seed vẫn có thể cho kết quả lệch nhau ở vài bit cuối khi chạy trên CPU, MPS hay CUDA, nên hãy ghi rõ bạn đo trên thiết bị nào. Mã có nhánh chạy được trên CPU cũng không có nghĩa là phần nặng đã được đo trên GPU.
 
-Muốn đi sâu hơn, [BP3](lesson:bp-autograd) phân biệt lá, cách cất gradient, đóng băng, `retain_graph` và `create_graph`. [OP3](lesson:opt-training-step) nói về mẫu số của một bước cập nhật, về cách AMP và DDP lấy trung bình, và về nhịp của lịch learning rate. [NM1](lesson:nm-statistics) nói về những bộ đệm thay đổi trong lúc huấn luyện, như thống kê của BatchNorm.
+Khi một mối nối bị đứt, có ba bài để quay lại. [BP3](lesson:bp-autograd) cho chuyện gradient: nút lá, đóng băng, `retain_graph` và `create_graph`. [OP3](lesson:opt-training-step) cho chuyện mẫu số, cách AMP và DDP lấy trung bình, và nhịp của lịch learning rate. [NM1](lesson:nm-statistics) cho những buffer tự thay đổi trong lúc huấn luyện, như thống kê của BatchNorm.
 
 [[30 quiz]]
 .qs

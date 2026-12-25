@@ -22,13 +22,17 @@ Trước khi bước xuống một bậc thang tối, bạn đã hình dung bàn
 - Mô tả đầy đủ một bước chuyển, và nói được vì sao đoán giỏi từng bước chưa chắc đoán giỏi cả đoạn dài.
 - Tính phương sai tổng của một nhóm mô hình, và điểm của một kế hoạch có giá trị cuối đoạn.
 - Chọn cách đánh giá phù hợp: vùng dữ liệu, độ bất định, và kết quả thật của nhiệm vụ.
-.pre R1 và R12 về MDP, POMDP; F1, F2 về phân phối có điều kiện; O1, O7, O8 về độ phủ dữ liệu và sai số mô hình.
+.pre R1 về MDP; R12 về niềm tin khi chỉ thấy một phần; R15 về Dyna và cách dùng một mô hình không hoàn hảo; F1, F2 về phân phối có điều kiện; O8 về planner khai thác chỗ mô hình sai.
 .next W2 học hành vi trong tưởng tượng; W3 dùng mô hình để tìm kiếm; W4 bàn policy có điều kiện; W5 và W6 bàn về điều khiển robot và kiểm tra quy luật vật lý.
 [[/]]
 
-Từ trước tới nay, agent của ta học bằng cách làm rồi xem được bao nhiêu điểm. **Model-based RL** thêm một bước ở giữa: xây một mô hình về cách môi trường phản ứng, rồi dùng nó để lập kế hoạch hoặc để luyện policy và value. Mô hình có thể được cho sẵn, như luật cờ, hoặc phải học từ dữ liệu. Khi học được, agent có thể cần ít lần thử thật hơn ở một số bài toán. Đổi lại ta tốn công huấn luyện và tính toán với mô hình, và phải sống chung với những chỗ nó sai.
+Phần lớn agent bạn đã gặp học bằng cách làm rồi xem được bao nhiêu điểm. **Model-based RL**, mà R15 và O8 đã mở đầu, thêm một bước ở giữa: xây một mô hình về cách môi trường phản ứng, rồi dùng nó để lập kế hoạch hoặc để luyện policy và value. Mô hình có thể được cho sẵn, như luật cờ, hoặc phải học từ dữ liệu.
+
+Có mô hình tốt, agent có thể cần ít lần thử thật hơn ở một số bài toán. Đổi lại ta tốn công huấn luyện và tính toán với mô hình, và phải sống chung với những chỗ nó sai.
 
 ## W1.1 | Ba nỗi lo khi tin vào trí tưởng tượng
+
+Mô hình nào cũng sai, nên trước khi dùng ta cần biết cái sai ấy làm hại mình theo những đường nào. Có ba đường, và cả bài sẽ quay lại từng đường một.
 
 [[4 cards2]]
 .cards
@@ -37,7 +41,11 @@ Từ trước tới nay, agent của ta học bằng cách làm rồi xem đư�
 - Đẹp chưa chắc có ích :: Vẽ lại hình ảnh giúp mô hình học biểu diễn, còn điều khiển lại cần thông tin khác. Dreamer có phần tái tạo quan sát; MuZero và TD-MPC2 lập kế hoạch mà không cần bộ giải mã ảnh.
 [[/]]
 
-Có mô hình rồi thì dùng nó ra quyết định thế nào? Cách phổ biến là Model Predictive Control (MPC): tại mỗi bước, tìm một chuỗi hành động ngắn cho điểm tốt nhất *trong mô hình*, chỉ thực hiện hành động đầu tiên, nhìn lại thế giới, rồi tính lại từ đầu. Để tìm chuỗi hành động, cách đơn giản nhất là thử ngẫu nhiên thật nhiều chuỗi, gọi là random shooting. **Cross-Entropy Method (CEM)** thông minh hơn một chút: lấy mẫu, giữ lại nhóm tốt nhất, dời phân phối lấy mẫu về phía nhóm ấy, rồi lặp lại. Cách nào cũng vướng một câu hỏi: nhìn xa bao nhiêu bước? Gần quá thì thiển cận, xa quá thì ta đang tin vào phần tưởng tượng sai nhiều nhất.
+Biết vậy rồi, ta vẫn muốn dùng mô hình để ra quyết định. Cách phổ biến là Model Predictive Control (MPC), kiểu lái xe trong sương mù ở R15.6: tại mỗi bước, tìm một chuỗi hành động ngắn cho điểm tốt nhất *trong mô hình*, chỉ thực hiện hành động đầu tiên, nhìn lại thế giới, rồi tính lại từ đầu.
+
+Để tìm chuỗi hành động, cách đơn giản nhất là thử ngẫu nhiên thật nhiều chuỗi, gọi là random shooting. **Cross-Entropy Method (CEM)** khéo hơn một chút: lấy mẫu, giữ lại nhóm tốt nhất, dời phân phối lấy mẫu về phía nhóm ấy, rồi lặp lại.
+
+Cách nào cũng vướng một câu hỏi: nhìn xa bao nhiêu bước? Gần quá thì thiển cận, xa quá thì ta đang tin vào phần tưởng tượng sai nhiều nhất.
 
 [[6 viz]]
 [[/]]
@@ -54,7 +62,7 @@ Có mô hình rồi thì dùng nó ra quyết định thế nào? Cách phổ bi
 
 ## W1.2 | Một agent học lái trong giấc mơ (Ha & Schmidhuber, 2018)
 
-Để thấy các mảnh ghép với nhau, ta xem một công trình cụ thể. World Models (2018) chia agent thành ba phần: một phần để nhìn, một phần để nhớ và đoán, một phần để hành động. Model-based RL có từ lâu trước đó; bài báo này là một mốc quen thuộc của nhánh dùng mạng nơ-ron và không gian latent, tức một không gian vector nhỏ gọn thay cho ảnh gốc.
+Để thấy các mảnh ghép với nhau, ta xem một công trình cụ thể. World Models (2018) chia agent thành ba phần: một phần để nhìn, một phần để nhớ và đoán, một phần để hành động. Cả ba làm việc trong không gian latent, tức một không gian vector nhỏ gọn thay cho ảnh gốc. Model-based RL có từ lâu trước đó; bài báo này là một mốc quen thuộc của nhánh dùng mạng nơ-ron và latent.
 
 [[11 cards2]]
 .cards
@@ -66,7 +74,7 @@ Có mô hình rồi thì dùng nó ra quyết định thế nào? Cách phổ bi
 :::key Huấn luyện ngay trong giấc mơ
 Ở thí nghiệm với game Doom, phần C được huấn luyện hoàn toàn trong môi trường do M sinh ra, rồi đem về game gốc. Không cần vẽ lại hình ảnh cho mỗi quyết định; bộ giải mã chỉ dùng khi con người muốn xem giấc mơ trông thế nào.
 
-Agent cũng từng tìm ra mánh lợi dụng chỗ M đoán sai. Tăng nhiệt độ để giấc mơ khó đoán hơn giúp giảm một số mánh như vậy trong thí nghiệm của bài báo. Điều này không có nghĩa nhiệt độ càng cao thì giấc mơ càng giống thật.
+Agent cũng từng tìm ra mánh lợi dụng chỗ M đoán sai. Tăng nhiệt độ để giấc mơ khó đoán hơn giúp giảm một số mánh như vậy trong thí nghiệm của bài báo: giấc mơ càng ngẫu nhiên thì một mánh dựa vào lỗi của M càng khó lặp lại. Dù vậy, nhiệt độ càng cao không có nghĩa giấc mơ càng giống thật.
 :::
 
 [[13 viz]]
@@ -80,6 +88,8 @@ Agent cũng từng tìm ra mánh lợi dụng chỗ M đoán sai. Tăng nhiệt 
 
 ## W1.3 | Tính trước, hoặc luyện trước
 
+MPC ở W1.1 và phần C của World Models dùng mô hình theo hai kiểu khác hẳn nhau. Một bên suy nghĩ ngay lúc phải quyết định, một bên tập từ trước để tới lúc thì phản xạ. Gần như mọi phương pháp trong chương này rơi vào một trong hai kiểu ấy.
+
 [[16 cards2]]
 .cards
 - Dùng mô hình để tính trước :: Ngay lúc cần quyết định, agent thử nhiều chuỗi hành động trong mô hình. MPC làm bước đầu rồi tính lại; MCTS tìm trên một cái cây. Kết quả kém có thể do mô hình sai, cũng có thể do tìm chưa kỹ.
@@ -87,6 +97,8 @@ Agent cũng từng tìm ra mánh lợi dụng chỗ M đoán sai. Tăng nhiệt 
 [[/]]
 
 ## W1.4 | Đo sai số qua một trăm bước
+
+Dù tính trước hay luyện trước, ta đều phải để mô hình tự đi nhiều bước. Ở ví dụ trong W1.2, độ lệch lên cao nhất rồi giảm. Lần này ta thử một hệ không chịu lắng về $0$ nhanh như thế.
 
 [[18 code]]
 .title Lệch một chút ở hệ số, lệch bao nhiêu sau 100 bước?
@@ -98,7 +110,7 @@ Nhìn dãy số trên, bạn có thể tự nghĩ ra vài cách giảm thiệt h
 
 ## W1.5 | Planner giỏi tìm ra chỗ mô hình ngây thơ
 
-Khi mô hình lạc quan nhầm về một hành động, planner sẽ chọn đúng hành động đó. Hiện tượng này gọi là **model exploitation**. Nó cùng họ với hai thứ bạn đã gặp: critic đoán lố ở hành động lạ trong offline RL, và policy lách luật để ăn điểm reward model. Cả ba đều là chuyện tối ưu quá mạnh một thứ chỉ gần đúng, khác nhau ở chỗ cái gì bị sai. MOPO xử lý bằng cách trừ reward ở nơi mô hình bất định; [O8](lesson:orl-model-based) giải thích cách này cần những giả định nào.
+Sai số cộng dồn là chuyện mô hình tự đi lạc. Nỗi lo thứ hai tệ hơn, vì có người chủ động đi tìm chỗ sai. Khi mô hình lạc quan nhầm về một hành động, planner sẽ chọn đúng hành động đó. Bạn đã thấy nó ở O8.2 với cái tên **model exploitation**. Nó cùng họ với critic đoán lố ở hành động lạ (O1), và với chuyện policy lách luật để ăn điểm reward model mà phần sau của khóa sẽ kể (B6). Cả ba đều là tối ưu quá mạnh một thứ chỉ gần đúng, khác nhau ở chỗ cái gì bị sai. MOPO xử lý bằng cách trừ reward ở nơi mô hình bất định; [O8](lesson:orl-model-based) giải thích cách này cần những giả định nào.
 
 ## W1.6 | Mô hình ngôn ngữ có phải là world model không?
 
@@ -106,55 +118,89 @@ Khi mô hình lạc quan nhầm về một hành động, planner sẽ chọn đ
 
 ## W1.7 | Sai số tăng nhanh hay chậm là do hệ
 
-Hai thí nghiệm bằng mã vừa rồi cho hai dáng đường cong khác nhau. Có cách nào biết trước không? Gọi $e_t$ là độ lệch sau $t$ bước. Ở mỗi bước có hai nguồn: độ lệch cũ được hệ thật khuếch đại nhiều nhất $L$ lần ($L$ là hệ số Lipschitz), cộng với sai số mới của mô hình, nhiều nhất $\varepsilon$. Bất đẳng thức tam giác cho $e_{t+1}\le L\,e_t+\varepsilon$. Bắt đầu từ $e_0=0$ và cộng lại, ta được
+Hai thí nghiệm bằng mã vừa rồi cho hai dáng đường cong khác nhau. Có cách nào biết trước không? Gọi $e_t$ là độ lệch sau $t$ bước. Ở mỗi bước có hai nguồn: độ lệch cũ được hệ thật khuếch đại nhiều nhất $L$ lần ($L$ là hệ số Lipschitz), cộng với sai số mới của mô hình, nhiều nhất $\varepsilon$. Bất đẳng thức tam giác cho $e_{t+1}\le L\,e_t+\varepsilon$.
+
+Bắt đầu từ $e_0=0$ và thay dần: $e_1\le\varepsilon$, rồi $e_2\le L\varepsilon+\varepsilon$, rồi $e_3\le L^2\varepsilon+L\varepsilon+\varepsilon$. Mỗi sai số mới gây ra ở bước nào thì bị nhân thêm $L$ ở mỗi bước sau đó. Tổng này là một cấp số nhân, nên
 
 $$e_t\le\varepsilon\,\frac{L^t-1}{L-1}\quad(L\ne1),\qquad e_t\le t\,\varepsilon\quad(L=1)$$
 
-Thử với số. Khi $L=0{,}9$ và $\varepsilon=0{,}01$, ta có $e_1\le0{,}01$, $e_2\le0{,}9\times0{,}01+0{,}01=0{,}019$, và cận không bao giờ vượt $\varepsilon/(1-L)=0{,}1$. Hệ tự dập tắt sai số cũ. Khi $L=1{,}1$ với cùng $\varepsilon$, cận sau $10$ bước đã là $0{,}01(1{,}1^{10}-1)/0{,}1\approx0{,}1594$ và còn tăng nhanh. Đây là cận trên: nó cho biết trường hợp xấu nhất, còn sai số thật có thể nhỏ hơn, thậm chí giảm. Nó cũng chỉ đúng khi mô hình sai không quá $\varepsilon$ ở *mọi nơi* mà đường đi ghé qua, kể cả những nơi chưa có dữ liệu.
+:::slow Thử với $L=2$ và $\varepsilon=1$
+Mỗi bước, độ lệch cũ gấp đôi rồi cộng thêm $1$. Từ $0$ ta được $1$, rồi $2\times1+1=3$, rồi $2\times3+1=7$. Công thức cho $2^3-1=7$, khớp. Trong số $7$ ấy, bước sai đầu tiên góp tới $4$, bước hai góp $2$, bước cuối chỉ góp $1$. Vậy trong một hệ khuếch đại, lỗi mắc sớm mới là lỗi đắt. Nếu $L$ nhỏ hơn $1$ thì ngược lại, lỗi cũ phai dần và lỗi mới nhất nặng nhất.
+:::
 
-MPC chống sai số bằng cách nhìn lại thế giới sau mỗi hành động, nên độ lệch không kịp tích lại. Cách này rất hiệu quả, trừ khi hành động đầu tiên đã đẩy robot xuống cầu thang. Sau đó tính lại giỏi mấy cũng muộn. Tăng công sức tìm kiếm cũng có mặt trái: khi mô hình chưa đáng tin, tìm kỹ hơn có thể chỉ là tìm ra chỗ sai kỹ hơn. Bạn thử tự trả lời một câu: một bộ sinh video rất đẹp nhưng không nhận hành động của agent thì có dùng để lập kế hoạch được không? Chưa được, vì nó không trả lời được câu "nếu tôi chọn khác đi thì sao".
+Giờ lấy những con số gần thực tế hơn. Khi $L=0{,}9$ và $\varepsilon=0{,}01$, ta có $e_1\le0{,}01$, $e_2\le0{,}9\times0{,}01+0{,}01=0{,}019$, và cận không bao giờ vượt $\varepsilon/(1-L)=0{,}1$. Hệ tự dập tắt sai số cũ. Khi $L=1{,}1$ với cùng $\varepsilon$, cận sau $10$ bước đã là $0{,}01(1{,}1^{10}-1)/0{,}1\approx0{,}1594$ và còn tăng nhanh.
+
+Đây là cận trên: nó cho biết trường hợp xấu nhất, còn sai số thật có thể nhỏ hơn, thậm chí giảm. Nó cũng chỉ đúng khi mô hình sai không quá $\varepsilon$ ở *mọi nơi* mà đường đi ghé qua, kể cả những nơi chưa có dữ liệu.
+
+MPC chống sai số bằng cách nhìn lại thế giới sau mỗi hành động, nên độ lệch không kịp tích lại. Cách này rất hiệu quả, trừ khi hành động đầu tiên đã đẩy robot xuống cầu thang; sau đó tính lại giỏi mấy cũng muộn. Tăng công sức tìm kiếm cũng có mặt trái: khi mô hình chưa đáng tin, tìm kỹ hơn có thể chỉ là tìm ra chỗ sai kỹ hơn.
+
+Tất cả những điều này đòi mô hình phải nhận hành động làm đầu vào. Một bộ sinh video rất đẹp mà không nhận hành động của agent thì chưa dùng để lập kế hoạch được, vì nó không trả lời được câu "nếu tôi chọn khác đi thì sao".
 
 ## W1.8 | Một bức ảnh không nói cho bạn quả bóng đang lăn về đâu
 
-Trở lại với quả bóng ở giữa sân. Nhìn một tấm ảnh, bạn không biết nó đang lăn sang trái hay sang phải, mà thủ môn thì phải biết. Thứ đủ để dự đoán bước tiếp theo, gồm cả vị trí và vận tốc, gọi là trạng thái $s$. Thứ bạn nhìn thấy gọi là quan sát $o$. Khi quan sát không đủ, bài toán chỉ quan sát được một phần, và mạng to hơn cũng không đọc được vận tốc từ một tấm ảnh không chứa nó. Phải nhìn vào lịch sử $H_t$, gồm các quan sát, hành động và phản hồi đã có. Từ đó ta giữ một phân phối về trạng thái ẩn, gọi là belief: $b_t(s)=P(s_t=s\mid H_t)$. [R12](lesson:rl-pomdp) đã hướng dẫn cách cập nhật belief; W2 sẽ dùng một bộ nhớ học được để xấp xỉ nó.
+Tới giờ ta giả sử agent biết mình đang ở đâu. Thường thì không. Hãy nhìn tấm ảnh một quả bóng ở giữa sân: bạn không biết nó đang lăn sang trái hay sang phải, mà thủ môn thì phải biết. Thứ đủ để dự đoán bước tiếp theo, gồm cả vị trí và vận tốc, gọi là trạng thái $s$. Thứ bạn nhìn thấy gọi là quan sát $o$. Mạng to hơn cũng không đọc được vận tốc từ một tấm ảnh không chứa nó.
 
-Trong thực tế ta nén lịch sử thành $z_t=e(H_t)$ rồi học $p(z_{t+1}\mid z_t,a_t)$. Đặt tên $z$ là "trạng thái" không làm nó đủ thông tin. Nếu encoder bỏ mất vận tốc, mô hình sẽ dự đoán "nửa trái, nửa phải". Dự đoán ấy hợp lý với những gì còn lại trong $z$, nhưng thủ môn không dùng được. Vì thế khi mô hình tỏ ra không chắc, hãy hỏi nguyên nhân nào: quan sát thiếu thông tin, bản thân môi trường ngẫu nhiên, hay mô hình chưa thấy đủ dữ liệu. Mỗi nguyên nhân cần một cách chữa khác.
+Phải nhìn vào lịch sử $H_t$, gồm các quan sát, hành động và phản hồi đã có. Từ đó ta giữ một phân phối về trạng thái ẩn, gọi là belief: $b_t(s)=P(s_t=s\mid H_t)$. Đây chính là "niềm tin" mà [R12](lesson:rl-pomdp) đã dạy cách cập nhật bằng Bayes; W2 sẽ dùng một bộ nhớ học được để xấp xỉ nó.
+
+Trong thực tế ta nén lịch sử bằng một encoder $e$ thành $z_t=e(H_t)$ rồi học $p(z_{t+1}\mid z_t,a_t)$. Đặt tên $z$ là "trạng thái" không làm nó đủ thông tin. Nếu encoder bỏ mất vận tốc, mô hình sẽ dự đoán "nửa trái, nửa phải". Dự đoán ấy hợp lý với những gì còn lại trong $z$, nhưng thủ môn không dùng được.
+
+Vì thế khi mô hình tỏ ra không chắc, hãy hỏi nguyên nhân nào: quan sát thiếu thông tin, bản thân môi trường ngẫu nhiên, hay mô hình chưa thấy đủ dữ liệu. Mỗi nguyên nhân cần một cách chữa khác.
 
 ## W1.9 | Ghi lại một bước cho đúng thứ tự
 
-Rất nhiều lỗi của world model không nằm ở mạng nơ-ron mà ở cách ghi dữ liệu. Ta chốt quy ước: ở thời điểm $t$, agent biết $H_t$, chọn $a_t$, rồi mới nhận $r_t$ và $o_{t+1}$. Một mô hình đầy đủ dự đoán trạng thái kế tiếp, reward và việc ván có kết thúc không. Reward có thể phụ thuộc trạng thái *sau* khi hành động, nên đừng mặc định rằng chỉ cần nhìn trạng thái trước. Mỗi dòng dữ liệu nên có mã episode, thời gian, hành động thật sự đã thực thi, quan sát trước và sau, reward, và hai cờ riêng cho kết thúc thật và hết giờ. Lệnh đã phát ra nhưng chưa tới động cơ thì chưa thể là nguyên nhân của quan sát kế tiếp.
+Rất nhiều lỗi của world model không nằm ở mạng nơ-ron mà ở cách ghi dữ liệu. Ta chốt quy ước: ở thời điểm $t$, agent biết $H_t$, chọn $a_t$, rồi mới nhận $r_t$ và $o_{t+1}$. Một mô hình đầy đủ dự đoán trạng thái kế tiếp, reward và việc ván có kết thúc không. Reward có thể phụ thuộc trạng thái *sau* khi hành động, nên đừng mặc định rằng chỉ cần nhìn trạng thái trước.
 
-Nhịp thời gian cũng là một cái bẫy. Giả sử cảm biến cập nhật $10$ Hz còn bộ điều khiển chạy $20$ Hz: cứ hai lần điều khiển thì có một lần thấy lại ảnh cũ. Mô hình "đoán ảnh kế tiếp" không biết $\Delta t$ sẽ học lẫn lộn giữa chuyển động thật và ảnh lặp. Với nhiệm vụ có giới hạn thời gian, thời gian còn lại cũng có thể là một phần của trạng thái. [O1](lesson:orl-intro) đã phân biệt kết thúc thật với hết giờ thu dữ liệu; ở đây nhớ thêm rằng ảnh sau khi reset thuộc về ván mới, đừng nối nó vào đuôi ván cũ.
+Mỗi dòng dữ liệu nên có mã episode, thời gian, hành động thật sự đã thực thi, quan sát trước và sau, reward, và hai cờ riêng cho kết thúc thật và hết giờ. Lệnh đã phát ra nhưng chưa tới động cơ thì chưa thể là nguyên nhân của quan sát kế tiếp.
+
+Nhịp thời gian cũng là một cái bẫy. Giả sử cảm biến cập nhật $10$ Hz còn bộ điều khiển chạy $20$ Hz: cứ hai lần điều khiển thì có một lần thấy lại ảnh cũ. Mô hình "đoán ảnh kế tiếp" không biết $\Delta t$ (khoảng thời gian giữa hai ảnh) sẽ học lẫn lộn giữa chuyển động thật và ảnh lặp.
+
+Với nhiệm vụ có giới hạn thời gian, thời gian còn lại cũng có thể là một phần của trạng thái. [O1](lesson:orl-intro) đã phân biệt kết thúc thật với hết giờ thu dữ liệu; ở đây nhớ thêm rằng ảnh sau khi reset thuộc về ván mới, đừng nối nó vào đuôi ván cũ.
 
 ## W1.10 | Dự đoán giỏi khác với biết nguyên nhân
 
-Mô hình thường được huấn luyện để gán xác suất cao cho những gì đã xảy ra. Nếu dùng MSE, tức ngầm giả định nhiễu Gauss có phương sai cố định, dự đoán tốt nhất là giá trị trung bình. Với quả bóng có thể lăn trái hoặc phải, trung bình là một quả bóng đứng yên ở giữa, nơi nó không bao giờ tới. Bởi vậy lấy một mẫu từ các tương lai có thể khác hẳn với lấy trung bình các tương lai.
+Mô hình thường được huấn luyện để gán xác suất cao cho những gì đã xảy ra. Nếu dùng MSE, tức ngầm giả định nhiễu Gauss có phương sai cố định, dự đoán tốt nhất là giá trị trung bình. Với quả bóng có thể lăn trái hoặc phải, trung bình là một quả bóng đứng yên ở giữa, nơi nó không bao giờ tới. Cái bẫy này bạn đã gặp hai lần: chiếc xe lao vào cây ở O2.7 và cột điện ở R15.4. Bởi vậy lấy một mẫu từ các tương lai có thể khác hẳn với lấy trung bình các tương lai.
 
-Khó hơn nữa là câu hỏi nhân quả. Trong nhật ký, tài xế chỉ phanh khi thấy vật cản. Mô hình sẽ thấy phanh hay đi cùng va chạm, và có thể kết luận ngược rằng phanh nguy hiểm. Nếu có một yếu tố ẩn vừa ảnh hưởng tới lựa chọn của người thu dữ liệu, vừa ảnh hưởng tới kết quả, mà lịch sử $H_t$ không ghi lại, thì dự đoán khớp dữ liệu vẫn có thể sai khi ta chủ động đổi hành động. Còn hành động chưa ai thử thì dữ liệu im lặng hoàn toàn, dù likelihood ở các hành động khác cao tới đâu. [O7](lesson:orl-policy-constraints) và [O8](lesson:orl-model-based) đi sâu vào hai cách sống chung với giới hạn này.
+Khó hơn nữa là câu hỏi nhân quả. Trong nhật ký, tài xế chỉ phanh khi thấy vật cản. Mô hình sẽ thấy phanh hay đi cùng va chạm, và có thể kết luận ngược rằng phanh nguy hiểm. Nếu có một yếu tố ẩn vừa ảnh hưởng tới lựa chọn của người thu dữ liệu, vừa ảnh hưởng tới kết quả, mà lịch sử $H_t$ không ghi lại, thì dự đoán khớp dữ liệu vẫn có thể sai khi ta chủ động đổi hành động.
+
+Còn hành động chưa ai thử thì dữ liệu im lặng hoàn toàn, dù likelihood ở các hành động khác cao tới đâu. [O7](lesson:orl-policy-constraints) và [O8](lesson:orl-model-based) đi sâu vào hai cách sống chung với giới hạn này.
 
 ## W1.11 | Đúng từng bước, và đúng khi tự đi
 
-Có hai cách kiểm tra mô hình, giống hai cách học bơi: có người đỡ sau mỗi sải tay, và tự bơi hết bể. Cách thứ nhất, teacher forcing, đưa trạng thái *thật* vào ở mỗi bước rồi so dự đoán kế tiếp. Cách thứ hai, open-loop, chỉ cho một đoạn đầu rồi để mô hình đi tiếp bằng chính dự đoán của nó. Khi tưởng tượng, agent ở trong tình huống thứ hai, nên hãy đo cả hai với cùng chuỗi hành động và cùng độ dài. Cũng đừng chia ngẫu nhiên các khung hình liền nhau của một episode vào train và test. Hai khung cách nhau một phần mười giây gần như giống hệt, và điểm kiểm tra sẽ đẹp một cách giả tạo.
+Có hai cách kiểm tra mô hình, giống hai cách học bơi: có người đỡ sau mỗi sải tay, và tự bơi hết bể. Cách thứ nhất, teacher forcing, đưa trạng thái *thật* vào ở mỗi bước rồi so dự đoán kế tiếp, y như khi huấn luyện mô hình ngôn ngữ ở F8. Cách thứ hai, open-loop, chỉ cho một đoạn đầu rồi để mô hình đi tiếp bằng chính dự đoán của nó, như khi LLM tự sinh cả câu. Khi tưởng tượng, agent ở trong tình huống thứ hai, nên hãy đo cả hai với cùng chuỗi hành động và cùng độ dài.
+
+Cũng đừng chia ngẫu nhiên các khung hình liền nhau của một episode vào train và test. Hai khung cách nhau một phần mười giây gần như giống hệt, và điểm kiểm tra sẽ đẹp một cách giả tạo.
 
 Nên giữ riêng nhiều con số: chất lượng tái tạo, độ đúng của reward và tín hiệu kết thúc, sai số sau nhiều bước, và điểm thật khi planner dùng mô hình ngoài đời. Sai số pixel dễ bị phông nền chi phối, trong khi sai một chút ở cái nút cần bấm lại làm hỏng cả nhiệm vụ. Nếu môi trường ngẫu nhiên, so một tương lai tưởng tượng với một tương lai đã xảy ra cũng chưa công bằng; hãy dùng likelihood, kiểm tra khoảng dự đoán, hoặc sinh nhiều tương lai nếu bộ mô phỏng cho phép.
 
 ## W1.12 | Không chắc vì đời ngẫu nhiên, hay vì chưa học đủ?
 
-Ta đã nói mô hình nên biết lúc nào nó không chắc. Có hai kiểu không chắc. Tung một đồng xu công bằng, bạn không đoán được mặt nào dù đã tung cả triệu lần: đó là bất định aleatoric, nằm trong bản thân sự việc với thông tin đang có. Còn khi gặp một đồng xu lạ, bạn chưa biết nó có lệch không, và tung thêm sẽ biết: đó là bất định epistemic, do ta chưa đủ dữ liệu. Ranh giới này tùy vào những gì ta quan sát được. Đo được vận tốc rồi thì hướng lăn của quả bóng không còn là ngẫu nhiên nữa. Và nếu mô hình thuộc loại sai, thêm dữ liệu cũng chưa chắc chữa được.
+Mô hình nên biết lúc nào nó không chắc, để ta bớt tin nó ở đó. Nhưng "không chắc" có hai kiểu. Tung một đồng xu công bằng, bạn không đoán được mặt nào dù đã tung cả triệu lần: đó là bất định aleatoric, nằm trong bản thân sự việc với thông tin đang có. Còn khi gặp một đồng xu lạ, bạn chưa biết nó có lệch không, và tung thêm sẽ biết: đó là bất định epistemic, do ta chưa đủ dữ liệu.
 
-Với một nhóm mô hình, ta có thể tách hai phần bằng một phép cộng. Mô hình thứ $i$ dự đoán trung bình $\mu_i$ và phương sai $\sigma_i^2$. Trộn đều chúng lại, phương sai tổng bằng $\operatorname{mean}(\sigma_i^2)+\operatorname{Var}(\mu_i)$: phần mỗi mô hình tự nhận là nhiễu, cộng phần các mô hình cãi nhau. Lấy hai mô hình có trung bình $0$ và $2$, mỗi cái phương sai $1$. Trung bình chung là $1$. Phần thứ nhất là $1$. Phần thứ hai là $\frac{(0-1)^2+(2-1)^2}{2}=1$. Tổng bằng $2$. Nếu gộp thành một phân phối Gauss trung bình $1$, phương sai $1$, bạn đã lặng lẽ xóa mất nửa số bất định.
+Ranh giới này tùy vào những gì ta quan sát được. Đo được vận tốc rồi thì hướng lăn của quả bóng không còn là ngẫu nhiên nữa. Và nếu mô hình thuộc loại sai, thêm dữ liệu cũng chưa chắc chữa được.
 
-PETS dùng một nhóm mô hình xác suất và rải nhiều quỹ đạo mẫu qua đó khi lập kế hoạch, nhờ vậy cả hai kiểu bất định đều ảnh hưởng tới điểm của kế hoạch. Dù vậy, độ bất đồng là một dấu hiệu, không phải thước đo chuẩn của sự thiếu hiểu biết. Các mô hình học chung dữ liệu có thể cùng tự tin và cùng sai. Hãy kiểm tra độ hiệu chuẩn ở đúng vùng mà rollout sẽ đi qua.
+Với một nhóm mô hình, ta có thể tách hai phần bằng một phép cộng. Mô hình thứ $i$ dự đoán trung bình $\mu_i$ và phương sai $\sigma_i^2$. Trộn đều chúng lại, phương sai tổng bằng $\operatorname{mean}(\sigma_i^2)+\operatorname{Var}(\mu_i)$: phần mỗi mô hình tự nhận là nhiễu, cộng phần các mô hình cãi nhau.
+
+Lấy hai mô hình có trung bình $0$ và $2$, mỗi cái phương sai $1$. Trung bình chung là $1$. Phần thứ nhất là $1$. Phần thứ hai là $\frac{(0-1)^2+(2-1)^2}{2}=1$. Tổng bằng $2$. Nếu gộp thành một phân phối Gauss trung bình $1$, phương sai $1$, bạn đã lặng lẽ xóa mất nửa số bất định.
+
+PETS dùng một nhóm mô hình xác suất và rải nhiều quỹ đạo mẫu qua đó khi lập kế hoạch, nhờ vậy cả hai kiểu bất định đều ảnh hưởng tới điểm của kế hoạch. Dù vậy, độ bất đồng là một dấu hiệu, không phải thước đo chuẩn của sự thiếu hiểu biết. Các mô hình học chung dữ liệu có thể cùng tự tin và cùng sai, như hai chuyên gia ở O8.5. Hãy kiểm tra độ hiệu chuẩn ở đúng vùng mà rollout sẽ đi qua.
+
+:::far Phép tách này bạn đã làm ở F1.10
+Ở F1.10, ta tách nhiễu của một điểm benchmark thành phần *trong* mỗi loại đề và phần *giữa* các loại đề. Ở đây "loại đề" đổi thành "mô hình nào trong nhóm", còn đẳng thức thì y nguyên: phương sai chung bằng trung bình các phương sai cộng phương sai của các trung bình. RM3.4 làm lại lần nữa cho reward model, thay phương sai bằng entropy. Phần nào xóa được bằng thêm dữ liệu, phần nào không, luôn là câu nên hỏi đầu tiên.
+:::
 
 ## W1.13 | Kế hoạch ngắn cần một lời nhắc về tương lai xa
 
-Nếu chỉ nhìn vài bước trước mặt, làm sao agent biết đường nào dẫn tới kho báu ở xa? Người ta cộng vào cuối kế hoạch một giá trị ước lượng $\gamma^H V(z_H)$ thay cho mọi thứ nằm ngoài tầm nhìn. Lấy ví dụ một bước, $\gamma=0{,}9$. Hành động A cho reward $1$ rồi tới nơi có $V=10$; hành động B cho reward $2$ rồi tới nơi có $V=0$. Có giá trị cuối, A được $1+0{,}9\times10=10$, B được $2$. Bỏ nó đi, planner chỉ thấy $1$ và $2$ nên chọn B, tham một điểm trước mắt. Ở đây ta giả sử $V$ đúng tuyệt đối. Ngoài đời, nhìn ngắn thì đỡ phải tin mô hình nhưng phải tin $V$ nhiều hơn.
+Nếu chỉ nhìn vài bước trước mặt, làm sao agent biết đường nào dẫn tới kho báu ở xa? Người ta cộng vào cuối kế hoạch $H$ bước một giá trị ước lượng $\gamma^H V(z_H)$ thay cho mọi thứ nằm ngoài tầm nhìn. Đó vẫn là bootstrap ở R7: đi vài bước, rồi hỏi critic phần còn lại đáng bao nhiêu.
+
+Lấy ví dụ một bước, $\gamma=0{,}9$. Hành động A cho reward $1$ rồi tới nơi có $V=10$; hành động B cho reward $2$ rồi tới nơi có $V=0$. Có giá trị cuối, A được $1+0{,}9\times10=10$, B được $2$. Bỏ nó đi, planner chỉ thấy $1$ và $2$ nên chọn B, tham một điểm trước mắt. Ở đây ta giả sử $V$ đúng tuyệt đối. Ngoài đời, nhìn ngắn thì đỡ phải tin mô hình nhưng phải tin $V$ nhiều hơn.
 
 CEM tìm quanh nhóm tốt nhất nên có thể kẹt ở một phương án khá thay vì phương án tốt nhất. MPC thì sửa sai bằng quan sát mới sau mỗi hành động. Khi so hai planner, hãy ghi số lần gọi mô hình, số ứng viên, số vòng lặp, số hạt, độ dài nhìn trước và cách ước lượng giá trị cuối. Chữ "simulation" trong MCTS và một quỹ đạo trong CEM tốn công rất khác nhau, nên so theo số lượng của mỗi bên là không công bằng.
 
 ## W1.14 | Tấm bản đồ các phương pháp
 
-Giờ bạn đã đủ khái niệm để đọc tên các phương pháp mà không bị rối. PETS học động lực học có xác suất rồi lập kế hoạch bằng MPC ngay lúc chạy. MBPO sinh rollout ngắn để bổ sung dữ liệu cho một thuật toán học khác. Dreamer học actor và value trong tưởng tượng. MuZero học đúng những tín hiệu mà tìm kiếm cần, không vẽ lại ảnh. TD-MPC2 cũng bỏ bộ giải mã: nó học một latent nhất quán theo thời gian, dự đoán reward và value, và dùng một policy để gợi ý cho MPC. Muốn xếp loại, hãy hỏi ba câu tách rời: biểu diễn trạng thái bằng gì, mô hình được huấn luyện để đoán gì, và hành động được chọn ra sao. Chỉ hỏi "có dùng latent không" thì quá thô.
+Giờ bạn đã đủ khái niệm để xếp các phương pháp hay gặp vào chỗ của chúng. PETS học động lực học có xác suất rồi lập kế hoạch bằng MPC ngay lúc chạy. MBPO sinh rollout ngắn để bổ sung dữ liệu cho một thuật toán học khác. Dreamer học actor và value trong tưởng tượng. MuZero học đúng những tín hiệu mà tìm kiếm cần, không vẽ lại ảnh. TD-MPC2 cũng bỏ bộ giải mã: nó học một latent nhất quán theo thời gian, dự đoán reward và value, và dùng một policy để gợi ý cho MPC.
+
+Muốn xếp loại một phương pháp lạ, hãy hỏi ba câu tách rời: biểu diễn trạng thái bằng gì, mô hình được huấn luyện để đoán gì, và hành động được chọn ra sao. Chỉ hỏi "có dùng latent không" thì quá thô.
 
 Khi ai đó nói hệ thống của họ có world model, dù đó là một LLM, một mô hình điều khiển robot hay một bộ sinh video, bạn cũng có sẵn vài câu để hỏi. Nó nhận hành động nào? Nó giữ lịch sử hay trạng thái gì? Nó dự đoán phản hồi nào? Và người ta đã thử thay đổi hành động để kiểm tra nó chưa? Những câu này cho biết mô hình dùng được vào việc gì, còn chuyện nó có "hiểu" thế giới hay không là một câu hỏi khác.
 

@@ -1,0 +1,29 @@
+{
+ "lessons": {
+  "tc-schema": {
+   "from": ["g6-agent", "sd-constraints"],
+   "to": "tc-training-eval",
+   "role": "Biến chuỗi token thành một lời gọi máy đọc được",
+   "start": "A5 kể rằng agent viết lệnh, chương trình bên ngoài chạy hộ. SD5 cho bạn cách cấm một token ngay lúc sinh. Đặt hai điều ấy cạnh nhau, một câu hỏi hiện ra: nếu cấm hết những token làm hỏng định dạng, ta được một agent gọi công cụ giỏi hơn, hay chỉ được một agent viết sạch hơn?",
+   "recall": {
+    "q": "Sau khi cấm vài token, vì sao phải chia lại xác suất của những token còn lại?",
+    "a": "Vì tổng của chúng nhỏ hơn 1. Lát nữa chính cái tổng ấy sẽ cho biết mô hình đang bị ép tới đâu, và vì sao công cụ sai có thể vượt lên."
+   },
+   "end": "Bạn đã chặn được mọi lời gọi hỏng định dạng, và thấy lỗi chỉ lùi vào trong: vẫn chọn sai công cụ, vẫn điền sai ngày. Muốn sửa những lỗi ấy thì phải dạy, mà dạy thì cần dữ liệu và một cách chấm. Bài tới cho hai bộ chấm cùng nhìn 100 lời gọi rồi báo hai con số khác nhau."
+  },
+  "tc-training-eval": {
+   "from": ["tc-schema", "vr-verifiers"],
+   "to": "ag-pomdp",
+   "role": "Dạy mô hình khi nào nên gọi, và chấm cho đúng",
+   "start": "TC1 dừng ở một lời gọi khớp schema mà vẫn sai ý. VR2 thì đã cho bạn thói quen soi lại bộ chấm: nó nhận nhầm ai, loại oan ai? Hôm nay ta mang thói quen ấy sang lời gọi công cụ, nơi có một kiểu lỗi mới mà nhìn vào lời gọi không bao giờ thấy: đáng lẽ phải gọi thì mô hình lại im.",
+   "recall": {
+    "q": "Một bộ chấm có hai kiểu sai nào, và vì sao phải đếm riêng?",
+    "a": "Nhận nhầm câu sai và loại oan câu đúng. Hôm nay mỗi cách chấm lời gọi mắc đúng một kiểu, nên gộp lại thành một tỉ lệ thì không biết phải sửa bên nào."
+   },
+   "end": "Bạn đã biết dạy, chấm và đặt giá cho từng lời gọi. Nhưng ở đây mỗi yêu cầu gần như chỉ có một quyết định. Agent thật gọi hàng chục lần, mỗi lần chỉ đọc được vài dòng công cụ in ra. Bài tới viết lại bài toán cho đúng khi agent không nhìn thấy hết thế giới."
+  }
+ },
+ "chapters": {
+  "tc-schema": "Agent làm được việc là nhờ những lời gọi công cụ, mà mỗi lời gọi chỉ là một đoạn chữ do mô hình viết. Chương này đi hai chặng. Chặng đầu giữ cho đoạn chữ ấy đúng luật và xem cái giá của việc ép. Chặng sau dạy mô hình lúc nào nên gọi, rồi tìm cách chấm không oan mà cũng không dễ dãi."
+ }
+}

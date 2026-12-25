@@ -19,17 +19,17 @@ Robot nghe lời: mô hình VLA
 - Kiểm tra đơn vị, hệ tọa độ, chuẩn hóa, và tính được khoảng thời gian robot chạy mà không nhìn lại.
 - Giải thích vì sao lấy trung bình hai cách làm đúng có thể ra một cách làm sai.
 - Thiết kế cách lấy mẫu từ nhiều robot, cách đánh giá trong vòng kín và cách so chi phí với chất lượng.
-.pre O2 và O6 về bắt chước và trọng số dữ liệu; W1 về mô hình môi trường; SF2 về phần nào của chuỗi được giám sát. N4 sẽ dạy diffusion từ đầu.
-.next W6 về kiểm tra quy luật vật lý; R17 về chi phí và ràng buộc; A5 về ranh giới giữa agent và môi trường.
+.pre O2 về bắt chước và chuyện lấy trung bình hai hướng đi; O6 về trọng số dữ liệu; W1 về mô hình môi trường; SF2 về phần nào của chuỗi được giám sát. N4 sẽ dạy diffusion từ đầu.
+.next W6 thử xem mô hình sinh video có nắm quy luật vật lý không; R17 về chi phí và ràng buộc, thứ robot thật không né được; A5 về ranh giới giữa agent và môi trường.
 [[/]]
 
 ## W5.1 | Dạy robot bằng cách làm mẫu
 
-Cách tự nhiên nhất để dạy robot là làm mẫu cho nó xem. Người điều khiển cánh tay nhấc cốc vài trăm lần, ta ghi lại ảnh và hành động, rồi huấn luyện mạng đoán hành động từ ảnh. Đó là bắt chước hành vi (behavior cloning).
+Cách tự nhiên nhất để dạy robot là làm mẫu cho nó xem. Người điều khiển cánh tay nhấc cốc vài trăm lần, ta ghi lại ảnh và hành động, rồi huấn luyện mạng đoán hành động từ ảnh. Đó chính là behavior cloning (BC) ở O2, với trạng thái là ảnh camera và hành động là lệnh cho cánh tay.
 
-Chỗ khó lộ ra khi robot tự làm. Nó lệch một chút, rơi vào một tư thế mà người làm mẫu chưa từng gặp, rồi từ đó lệch thêm. Phương pháp DAgger xử lý bằng cách để robot tự chạy, rồi hỏi chuyên gia "ở chỗ này thì nên làm gì?". Cách này đem về thông tin mới, nên không còn là học từ một bộ dữ liệu cố định nữa.
+Chỗ khó cũng là chỗ khó cũ. Robot tự làm thì lệch một chút, rơi vào một tư thế mà người làm mẫu chưa từng gặp, rồi từ đó lệch thêm. Phương pháp DAgger xử lý bằng cách để robot tự chạy, rồi hỏi chuyên gia "ở chỗ này thì nên làm gì?". Cách này đem về thông tin mới, nên không còn là học từ một bộ dữ liệu cố định nữa.
 
-Một hướng khác là **action chunking**: mỗi lần nhìn, robot dự đoán cả một đoạn hành động thay vì một bước. Số lần ra quyết định ít đi, nhưng chuyển động chưa chắc mượt và sai số vẫn có thể cộng dồn. Ngay từ đây, hãy tách hai con số: dự đoán bao nhiêu bước, và thực hiện bao nhiêu bước trước khi nhìn lại.
+Một hướng khác là giảm số lần phải quyết định. Với **action chunking**, mỗi lần nhìn, robot dự đoán cả một đoạn hành động thay vì một bước. Đổi lại, chuyển động chưa chắc mượt và sai số vẫn có thể cộng dồn. Ngay từ đây, hãy tách hai con số: dự đoán bao nhiêu bước, và thực hiện bao nhiêu bước trước khi nhìn lại.
 
 [[3 anim]]
 % scene=vla id=anim-wm-vla-1
@@ -48,7 +48,7 @@ Một mạng học từ vài trăm lần làm mẫu biết nhấc đúng chiếc
 - **RT-1** là một Transformer điều khiển robot, biểu diễn hành động dưới dạng rời rạc. Kết quả của nó gắn với loại robot, dữ liệu quan sát và tần số điều khiển trong bài báo.
 - **RT-2** tiếp tục huấn luyện một mô hình ngôn ngữ và thị giác trên cả dữ liệu robot lẫn dữ liệu web, và viết hành động dưới dạng token. Bài báo quan sát thấy hiểu biết ngữ nghĩa chuyển được sang một số nhiệm vụ của họ, chưa phải sang mọi kỹ năng mới.
 - **Open X-Embodiment** gộp hơn một triệu quỹ đạo từ 22 loại robot về chung một định dạng, kèm nghiên cứu mô hình trên đó. Chuẩn hóa hành động và ý nghĩa của từng loại robot vẫn phải xử lý riêng.
-- **OpenVLA bản gốc (2024)** có 7B tham số, dùng Llama 2 cùng đặc trưng ảnh ghép từ DINOv2 và SigLIP, huấn luyện trên 970 nghìn lần làm mẫu theo bài báo. Các bản sau với hành động liên tục hoặc nén token là những công thức khác.
+- **OpenVLA bản gốc (2024)** có 7B (bảy tỉ) tham số, dùng Llama 2 cùng đặc trưng ảnh ghép từ DINOv2 và SigLIP, huấn luyện trên 970 nghìn lần làm mẫu theo bài báo. Các bản sau với hành động liên tục hoặc nén token là những công thức khác.
 
 :::key Viết hành động thành token thì được gì?
 Khi hành động là token, ta dùng lại được nguyên khung mô hình ngôn ngữ cùng một phần hiểu biết nó đã học. Đổi lại, ta vẫn cần dữ liệu robot, chuẩn hóa hành động và cách dịch token thành lệnh cho bộ điều khiển. Sau khi tinh chỉnh, mô hình cũng có thể quên bớt những gì nó từng biết.
@@ -56,9 +56,9 @@ Khi hành động là token, ta dùng lại được nguyên khung mô hình ng�
 
 ## W5.3 | DeeR-VLA: việc dễ thì nghĩ ít
 
-Đưa tay qua khoảng trống khác hẳn với luồn chìa vào ổ khóa. Vậy có cần chạy cả mô hình lớn cho mọi khoảnh khắc không? DeeR-VLA (Yang Yue và cộng sự) đặt nhiều lối ra ở các tầng khác nhau. Khi tiêu chí dừng được thỏa, mô hình trả lời sớm và bỏ qua các tầng còn lại.
+Mượn khung mô hình ngôn ngữ cũng là mượn luôn cái giá phải chạy nó, nhiều lần mỗi giây. Mà đưa tay qua khoảng trống khác hẳn với luồn chìa vào ổ khóa, nên không phải khoảnh khắc nào cũng cần cả mô hình lớn. DeeR-VLA (Yang Yue và cộng sự) đặt nhiều lối ra ở các tầng khác nhau. Khi tiêu chí dừng được thỏa, mô hình trả lời sớm và bỏ qua các tầng còn lại.
 
-Trên CALVIN, bài báo báo cáo giảm 5,2 tới 6,5 lần lượng tính toán của phần **LLM** và giảm 2 tới 6 lần bộ nhớ GPU của phần LLM, với chất lượng theo cách so sánh của tác giả. Hãy để ý chữ "phần LLM". Một robot thật còn tốn thời gian cho bộ mã hóa ảnh, bộ điều khiển và truyền dữ liệu, nên tính toán giảm 6 lần chưa có nghĩa là phản ứng nhanh hơn 6 lần hay tốn điện ít hơn 6 lần. Cũng đừng coi mọi nhiệm vụ đều phần lớn là dễ, hay coi một điểm tự tin là đủ để dừng sớm an toàn.
+Trên CALVIN, một bộ bài thử tay máy làm theo câu lệnh trong mô phỏng, bài báo báo cáo giảm 5,2 tới 6,5 lần lượng tính toán của phần **LLM** và giảm 2 tới 6 lần bộ nhớ GPU của phần LLM, với chất lượng theo cách so sánh của tác giả. Hãy để ý chữ "phần LLM". Một robot thật còn tốn thời gian cho bộ mã hóa ảnh, bộ điều khiển và truyền dữ liệu, nên tính toán giảm 6 lần chưa có nghĩa là phản ứng nhanh hơn 6 lần hay tốn điện ít hơn 6 lần. Cũng đừng coi mọi nhiệm vụ đều phần lớn là dễ, hay coi một điểm tự tin là đủ để dừng sớm an toàn.
 
 [[12 viz]]
 % id=deer
@@ -81,11 +81,11 @@ Trên CALVIN, bài báo báo cáo giảm 5,2 tới 6,5 lần lượng tính toá
 - Phân phối dạng nào? :: Hồi quy ra một giá trị, sinh từng token, dùng biến ẩn, hoặc diffusion và flow. Mỗi cách giữ được mức độ đa dạng khác nhau, và đều có thể kết hợp với dự đoán theo đoạn.
 [[/]]
 
-Câu hỏi thứ ba hay bị xem nhẹ. Nếu mô hình chỉ đưa ra một giá trị và học bằng MSE, nó sẽ học trung bình của các cách làm. W5.11 sẽ cho thấy trung bình của hai đường vòng quanh vật cản lại đâm thẳng vào vật cản. Một mô hình giữ được nhiều cách làm sẽ tránh chuyện đó nếu học đúng, còn an toàn và khả thi thì vẫn phải kiểm riêng.
+Câu hỏi thứ ba hay bị xem nhẹ. Nếu mô hình chỉ đưa ra một giá trị và học bằng sai số bình phương trung bình (MSE), nó sẽ học trung bình của các cách làm. W5.11 sẽ cho thấy trung bình của hai đường vòng quanh vật cản lại đâm thẳng vào vật cản. Một mô hình giữ được nhiều cách làm sẽ tránh chuyện đó nếu học đúng, còn an toàn và khả thi thì vẫn phải kiểm riêng.
 
 ## W5.5 | Vì sao dữ liệu robot đắt đến thế?
 
-Văn bản thì ta có cả Internet. Còn mỗi lần làm mẫu của robot cần một robot thật, một người điều khiển, ảnh và lệnh ghi đồng bộ, cùng thông tin về chính robot ấy. Vì thế người ta tìm nguồn bổ sung, và nguồn nào cũng thiếu một thứ:
+Chọn đầu ra kiểu nào thì cũng phải có dữ liệu để học, và ở đây robot thiệt thòi so với LLM. Văn bản thì ta có cả Internet. Còn mỗi lần làm mẫu của robot cần một robot thật, một người điều khiển, ảnh và lệnh ghi đồng bộ, cùng thông tin về chính robot ấy. Vì thế người ta tìm nguồn bổ sung, và nguồn nào cũng thiếu một thứ:
 
 - Video con người cho thấy cách làm, nhưng không kèm lệnh cho động cơ.
 - Trình mô phỏng cho nhiều dữ liệu, nhưng va chạm trong đó chưa chắc giống ngoài đời.
@@ -94,21 +94,27 @@ Văn bản thì ta có cả Internet. Còn mỗi lần làm mẫu của robot c�
 
 ## W5.6 | Sau khi bắt chước xong, dùng RL để giỏi thêm
 
-Bắt chước chỉ đưa robot tới gần trình độ người làm mẫu. RL cho nó cơ hội tự thử và sửa, với kinh nghiệm lấy từ robot thật, trình mô phỏng hoặc mô hình môi trường học được. Mỗi nguồn có vùng phủ và sai số riêng.
+Bắt chước thường chỉ đưa robot tới gần trình độ người làm mẫu, cũng như SFT đưa LLM tới gần người viết đáp án. RL cho nó cơ hội tự thử và sửa, với kinh nghiệm lấy từ robot thật, trình mô phỏng hoặc mô hình môi trường học được. Mỗi nguồn có vùng phủ và sai số riêng.
 
 Ở robot, vài khó khăn trở nên rất cụ thể: phần thưởng thưa, ai đó phải xếp đồ lại sau mỗi lần thử, va chạm có thể làm hỏng máy, và kỹ năng cũ có thể bị quên. Không phải VLA nào cũng đi theo một con đường tiền huấn luyện, SFT rồi RL, và tinh chỉnh thêm cũng không bảo đảm robot giỏi hơn ngoài những gì đã được dạy.
 
 ## W5.7 | Token 128 nghĩa là gì, và một giây nhìn được mấy lần?
 
-Giả sử mô hình in ra token 128. Đó là vị trí khớp, vận tốc, mô-men xoắn hay một độ dời? Tự token không trả lời được. Phải dịch ngược theo đúng bộ thống kê, đúng robot và đúng hệ tọa độ của tập dữ liệu. Nếu lúc huấn luyện độ dời tính theo hệ của camera mà lúc dùng lại hiểu là hệ của căn phòng, lệnh vẫn đúng định dạng, còn tay robot đi sai hướng.
+Giả sử mô hình in ra token 128. Đó là vị trí khớp, vận tốc, mô-men xoắn hay một độ dời? Tự token không trả lời được, cũng như ID 128 của hai tokenizer là hai mẩu chữ khác nhau. Phải dịch ngược theo đúng bộ thống kê, đúng robot và đúng hệ tọa độ của tập dữ liệu. Nếu lúc huấn luyện độ dời tính theo hệ của camera mà lúc dùng lại hiểu là hệ của căn phòng, lệnh vẫn đúng định dạng, còn tay robot đi sai hướng.
 
 Việc chia ô cũng làm mất chút độ chính xác, và ta tính được mất bao nhiêu. Chia đều khoảng $[-1,1]$ thành 256 ô thì mỗi ô rộng $2/256=0{,}0078125$. Nếu dịch ngược về tâm ô, sai số mỗi chiều tối đa là nửa ô, khoảng $0{,}00390625$. Gộp 7 chiều, khoảng cách Euclid tối đa là $\sqrt7\times0{,}00390625\approx0{,}01033$. Con số này sống trong tọa độ đã chuẩn hóa, và chưa có nghĩa vật lý chung vì các chiều mang đơn vị khác nhau. Nó cũng chưa tính lỗi nhìn, lỗi của policy hay lỗi hiệu chỉnh robot.
 
-Còn thời gian thì sao? Dự đoán đoạn dài giúp gọi mạng ít hơn, nhưng robot phải hành động theo hình ảnh cũ lâu hơn. Ở tần số 20 Hz, thực hiện liền 10 hành động nghĩa là nửa giây không nhìn lại. Nếu có người đặt tay vào giữa đường trong nửa giây ấy, kế hoạch cũ trở nên nguy hiểm. Trộn các đoạn chồng nhau, hoặc chỉ làm vài bước đầu rồi lập lại kế hoạch, có thể giúp, và cần đo trên bài toán cụ thể.
+:::slow Nửa ô và $\sqrt7$ từ đâu ra?
+Lấy số tròn. Chia đoạn từ 0 tới 8 thành 4 ô, mỗi ô rộng 2, tâm ở 1, 3, 5, 7. Giá trị $2{,}4$ rơi vào ô thứ hai và được đọc lại là 3, lệch $0{,}6$. Tệ nhất là khi nó nằm sát mép ô: lệch 1, đúng nửa ô.
+
+Có hai chiều cùng lệch tệ nhất thì theo Pythagoras, khoảng cách là $\sqrt{1^2+1^2}=\sqrt2$. Bảy chiều cho $\sqrt7$ lần nửa ô.
+:::
+
+Nửa sau của câu hỏi là thời gian. Dự đoán đoạn dài giúp gọi mạng ít hơn, nhưng robot phải hành động theo hình ảnh cũ lâu hơn. Tần số 20 Hz là 20 hành động mỗi giây, nên thực hiện liền 10 hành động nghĩa là nửa giây không nhìn lại. Nếu có người đặt tay vào giữa đường trong nửa giây ấy, kế hoạch cũ trở nên nguy hiểm. Trộn các đoạn chồng nhau, hoặc chỉ làm vài bước đầu rồi lập lại kế hoạch, có thể giúp, và cần đo trên bài toán cụ thể.
 
 ## W5.8 | Biết cử động chưa phải là biết mô phỏng
 
-Một VLA học từ ảnh, câu lệnh, có khi thêm cảm giác khớp và lịch sử, để ra hành động. Nó không cần vẽ được khung hình tiếp theo mà vẫn điều khiển tốt. Chiều ngược lại cũng thế: một mô hình sinh video rất đẹp, nếu không gắn với hành động đã hiệu chỉnh, chưa điều khiển được robot nào. Mô hình môi trường cho điều khiển phải trả lời được "nếu làm khác đi thì sao", và đó là điều ta gặp ở Dreamer chứ không mặc định có ở mọi VLA.
+W4.8 đã tách hai việc: biết nên làm gì, và biết chuyện gì sẽ xảy ra. VLA đứng về phía thứ nhất. Nó học từ ảnh, câu lệnh, có khi thêm cảm giác khớp và lịch sử, để ra hành động. Nó không cần vẽ được khung hình tiếp theo mà vẫn điều khiển tốt. Chiều ngược lại cũng thế: một mô hình sinh video rất đẹp, nếu không gắn với hành động đã hiệu chỉnh, chưa điều khiển được robot nào. Mô hình môi trường cho điều khiển phải trả lời được "nếu làm khác đi thì sao", và đó là điều ta gặp ở Dreamer (W2) chứ không mặc định có ở mọi VLA.
 
 Cũng nên nhớ rằng ảnh chỉ là một phần của tình huống. Vận tốc khớp, lực tiếp xúc, món đồ bị che đều nằm ngoài khung hình. Câu "nhấc chiếc cốc" lại càng không quy định lực cho từng động cơ. Vì vậy, khi so hai VLA về khả năng tổng quát hóa, hãy tách phần hiểu cảnh và mục tiêu khỏi phần thực thi ở cấp thấp.
 
@@ -120,7 +126,7 @@ Hãy xem một lần nhầm đơn vị tốn kém ra sao. Vận tốc $0{,}1$ m/
 
 Hệ tọa độ cũng vậy. Nếu camera xoay $90^\circ$ quanh trục $z$ so với căn phòng, độ dời $(1,0,0)$ theo camera trở thành $(0,1,0)$ theo phòng, với quy ước xoay ta chọn. Còn độ xoay thì không thể cứ cộng từng thành phần như vị trí: phải hợp các phép xoay theo đúng thứ tự.
 
-Cuối cùng, cùng một tư thế đích, bộ điều khiển theo vị trí, theo vận tốc hay theo trở kháng sẽ cho chuyển động khác nhau. Vậy tập dữ liệu cần đi kèm tần số, hệ tọa độ, quy ước xoay, giới hạn của robot và cách đồng bộ thời gian.
+Cuối cùng, cùng một tư thế đích, bộ điều khiển theo vị trí, theo vận tốc hay theo trở kháng (chỉnh cánh tay cứng hay mềm khi chạm vật) sẽ cho chuyển động khác nhau. Vậy tập dữ liệu cần đi kèm tần số, hệ tọa độ, quy ước xoay, giới hạn của robot và cách đồng bộ thời gian.
 
 ## W5.10 | Cùng 256 ô, hai độ chính xác khác nhau
 
@@ -128,37 +134,41 @@ Phép tính nửa ô ở W5.7 dựa trên khoảng đã chuẩn hóa. Đổi v�
 
 Còn một nguồn sai số nữa mà phép tính trên bỏ qua. Nhiều công thức huấn luyện cắt dữ liệu theo phân vị trước khi chuẩn hóa. Hành động nằm ngoài khoảng bị cắt mất phần thừa, và phần mất ấy có thể lớn hơn nửa ô nhiều.
 
-Nhớ giữ tách hai trục đã nói ở W5.4. Rời rạc hay liên tục là chuyện biểu diễn. Giữ được một hay nhiều cách làm là chuyện phân phối: policy sinh từng token cũng có thể giữ nhiều cách làm. ACT dự đoán theo đoạn và dùng biến ẩn khi huấn luyện. Diffusion Policy thì kết hợp diffusion trên hành động với việc chỉ thực hiện vài bước rồi lập lại kế hoạch. Đoạn hành động và diffusion rõ ràng đi cùng nhau được.
+Độ chính xác là chuyện của trục thứ nhất ở W5.4: rời rạc hay liên tục. Giữ được một hay nhiều cách làm lại thuộc về trục phân phối, và chia ô không làm mất khả năng ấy: policy sinh từng token cũng có thể giữ nhiều cách làm. ACT dự đoán theo đoạn và dùng biến ẩn khi huấn luyện. Diffusion Policy thì kết hợp diffusion trên hành động với việc chỉ thực hiện vài bước rồi lập lại kế hoạch. Đoạn hành động và diffusion rõ ràng đi cùng nhau được.
 
 ## W5.11 | Hai cách đều đúng, trung bình lại sai
 
-Trước mặt robot là một vật cản. Ở đúng tình huống ấy, người làm mẫu đi vòng trái (hành động $-1$) một nửa số lần, vòng phải ($+1$) nửa còn lại. Ta bắt mô hình đưa ra một con số $u$ duy nhất và tính sai số bình phương kỳ vọng:
+Chiếc xe ở O2.7 đã lao vào cái cây vì học trung bình. Robot gặp đúng chuyện ấy, và lần này ta viết hẳn hàm loss ra để thấy vì sao không chọn được chỗ khác. Trước mặt robot là một vật cản. Ở đúng tình huống ấy, người làm mẫu đi vòng trái (hành động $-1$) một nửa số lần, vòng phải ($+1$) nửa còn lại. Ta bắt mô hình đưa ra một con số $u$ duy nhất và tính sai số bình phương kỳ vọng:
 
 $$\frac{(u+1)^2+(u-1)^2}{2}=u^2+1$$
 
-Giá trị nhỏ nhất nằm ở $u=0$, tức là đi thẳng vào vật cản. Chọn $\pm1$ thì sai số là 2, còn chọn 0 chỉ là 1. Mô hình đã tối ưu đúng loss ta giao; loss ấy không biết gì về vật cản.
+Khai triển hai bình phương, $+2u$ và $-2u$ triệt tiêu nhau nên chỉ còn $u^2$ và $1$. Giá trị nhỏ nhất nằm ở $u=0$, tức là đi thẳng vào vật cản. Chọn $\pm1$ thì sai số là 2, còn chọn 0 chỉ là 1. Mô hình đã tối ưu đúng loss ta giao; loss ấy không biết gì về vật cản.
 
 Có hai lối thoát. Một là dùng mô hình giữ được cả hai cách đi. Hai là cho thêm thông tin để biết lúc nào nên đi trái, lúc nào nên đi phải. Giữ được cả hai cách vẫn chưa đủ: robot có thể đổi ý giữa chừng, hoặc trộn hai đoạn hợp lệ thành một đoạn không hợp lệ. Trước khi lấy trung bình, hãy hỏi con số đang được trung bình là lệnh động cơ, tư thế đích hay một biến ẩn, vì hình học của chúng khác nhau.
 
+:::far Forward KL cũng đi vào giữa
+Dùng MSE là ngầm giả định nhiễu Gauss (F2), và tối đa likelihood trên dữ liệu là làm nhỏ forward KL từ dữ liệu tới mô hình. Mục 4.13 của [bài 4](lesson:kl) sẽ cho một student Gauss học teacher có hai đỉnh ở $-m$ và $m$: tâm tốt nhất của nó là 0, giữa hai đỉnh, y như robot ở đây. Đổi Gauss thành bảng xác suất trên các ô hành động thì cross-entropy giữ được cả hai đỉnh. Lúc ấy bạn sẽ bốc mẫu, lấy ô cao nhất, hay lại lấy trung bình?
+:::
+
 ## W5.12 | Nhìn bao xa, làm bao lâu
 
-Gọi $O$ là số quan sát được nhìn, $H$ là số hành động được dự đoán, và $E\le H$ là số hành động được thực hiện trước khi lấy quan sát mới. Với bộ điều khiển 20 Hz, $H=10$, $E=2$, ta có hai khoảng thời gian: dự đoán xa $10/20=0{,}5$ giây, nhưng chỉ chạy "nhắm mắt" $2/20=0{,}1$ giây. Nhìn thấy $H=10$ mà kết luận robot mù trong mười bước là đọc nhầm số.
+Nửa giây "mù" ở W5.7 xảy ra vì robot làm hết những gì nó dự đoán. Tách hai con số ra thì tránh được. Gọi $O$ là số quan sát được nhìn, $H$ là số hành động được dự đoán, và $E\le H$ là số hành động được thực hiện trước khi lấy quan sát mới. Với bộ điều khiển 20 Hz, $H=10$, $E=2$, ta có hai khoảng thời gian: dự đoán xa $10/20=0{,}5$ giây, nhưng chỉ chạy "nhắm mắt" $2/20=0{,}1$ giây. Nhìn thấy $H=10$ mà kết luận robot mù trong mười bước là đọc nhầm số.
 
-Độ trễ thật còn lớn hơn $E$ chia cho tần số. Nếu tính toán mất 80 ms và hình ảnh khi tới nơi đã cũ 30 ms, cả hai phải được cộng vào. Chạy tính toán song song với chuyển động giúp robot không đứng chờ, nhưng hình ảnh vẫn cũ đi.
+Độ trễ thật còn lớn hơn $E$ chia cho tần số. Nếu tính toán mất 80 ms và hình ảnh khi tới nơi đã cũ 30 ms, cả hai phải được cộng vào: chạy hết đoạn hai hành động thì robot đang dựa vào cảnh của $0{,}03+0{,}08+0{,}1=0{,}21$ giây trước. Chạy tính toán song song với chuyển động giúp robot không đứng chờ, nhưng hình ảnh vẫn cũ đi.
 
 Vì vậy cần quy định rõ: các đoạn chồng nhau thì trộn thế nào, đoạn quá cũ thì bỏ khi nào, hành động thực hiện lúc nào được ghi giờ ra sao. Khi tỉ lệ thành công thấp, hãy tách bốn nguyên nhân: nhìn sai, dịch hành động sai, lệnh quá cũ, hay tình huống khác lúc huấn luyện.
 
 ## W5.13 | Gộp dữ liệu nhiều robot mà không trộn nhầm
 
-Open X-Embodiment cho nhiều robot một định dạng chung. Định dạng chung nghĩa là các tệp mở được như nhau; đơn vị hành động, góc đặt camera và quy ước kẹp vẫn có thể khác. Vì thế mã chạy OpenVLA chính thức có bước đảo chuẩn hóa theo từng tập dữ liệu. Lấy nhầm bộ thống kê của robot khác, bạn được một hành động đúng kích thước mà sai độ lớn.
+Mọi quy ước ở trên đều phải nhân lên khi dữ liệu tới từ nhiều robot. Open X-Embodiment cho chúng một định dạng chung. Định dạng chung nghĩa là các tệp mở được như nhau; đơn vị hành động, góc đặt camera và quy ước kẹp vẫn có thể khác. Vì thế mã chạy OpenVLA chính thức có bước đảo chuẩn hóa theo từng tập dữ liệu. Lấy nhầm bộ thống kê của robot khác, bạn được một hành động đúng kích thước mà sai độ lớn.
 
-Tiếp theo là chuyện robot nào được học nhiều. Robot thứ nhất có 1.000 bước, robot thứ hai có 100. Bốc đều theo bước, robot thứ nhất nhận trọng số gấp khoảng 10 lần. Bốc robot trước rồi mới bốc bước, hai robot ngang nhau. Cách nào đúng tùy bạn định dùng mô hình trên robot nào.
+Tiếp theo là chuyện robot nào được học nhiều. Phép tính y hệt chuyện bốc theo ván hay theo bước ở W4.11, chỉ thay ván bằng robot. Robot thứ nhất có 1.000 bước, robot thứ hai có 100. Bốc đều theo bước, robot thứ nhất nhận trọng số gấp khoảng 10 lần. Bốc robot trước rồi mới bốc bước, hai robot ngang nhau. Cách nào đúng tùy bạn định dùng mô hình trên robot nào.
 
 Khi chia tập kiểm tra, hãy chia theo buổi thu, theo đồ vật, theo cảnh hoặc theo robot, đúng với điều bạn muốn kiểm. Hai khung hình cạnh nhau gần như giống hệt, nên chia chúng về hai phía thì điểm kiểm tra sẽ đẹp mà không nói gì về robot mới. Biến đổi ảnh để tăng dữ liệu cũng không dạy được robot về những va chạm nó chưa từng gặp.
 
 ## W5.14 | Thêm thông tin hay chỉ đổi loss?
 
-Trở lại vấn đề ở W5.1: học từ tình huống của chuyên gia, nhưng phải làm trong tình huống do chính robot gây ra. DAgger bù vào chỗ thiếu bằng cách hỏi chuyên gia ở những nơi robot thật sự đi tới. Đó là quyền tiếp cận thêm thông tin, và không phải lúc nào cũng có: tình huống nguy hiểm hoặc không khôi phục lại được thì khó mà hỏi. Nếu bạn chỉ có dữ liệu cố định, đừng tự gán nhãn chuyên gia cho những tình huống chưa ai làm mẫu.
+Trở lại vấn đề ở W5.1: học từ tình huống của chuyên gia, nhưng phải làm trong tình huống do chính robot gây ra. DAgger bù vào chỗ thiếu bằng cách hỏi chuyên gia ở những nơi robot thật sự đi tới. Bài 3 sẽ dùng lại ý này cho LLM: student tự viết, teacher chấm ngay trên bài student viết. Đó là quyền tiếp cận thêm thông tin, và không phải lúc nào cũng có: tình huống nguy hiểm hoặc không khôi phục lại được thì khó mà hỏi. Nếu bạn chỉ có dữ liệu cố định, đừng tự gán nhãn chuyên gia cho những tình huống chưa ai làm mẫu.
 
 RL cũng thêm thông tin, với sai số của từng nguồn. Bộ chấm tự động có thể nhầm thất bại thành thành công. Trình mô phỏng lệch với vật lý thật. Mô hình học được thì có thể bị robot khai thác chỗ sai. Vì vậy hãy chấm bằng kết quả nhiệm vụ thật trong một ngân sách thời gian, và ghi riêng va chạm, vi phạm ràng buộc, số lần người phải can thiệp và cách robot tự phục hồi. Điểm cao trong mô phỏng chưa phải điểm của robot ngoài đời.
 

@@ -1,0 +1,3 @@
+qz-quantization | qz1stretch,numerics | Nhìn các vạch đứng giãn ra khi trọng số đầu thành 2,80, rồi đếm xem năm số kia còn đứng ở mấy chỗ.
+qz-calibration-qat | qz2valley,projection | Tìm hướng dài của các đường cong. Đi dọc hướng ấy thì hai lỗi làm tròn bù nhau.
+qz-pruning | qz3wanda,svd | So cột xanh với cột cam ở hàng đầu và hàng cuối: số lớn nhất lại góp ít nhất vào đầu ra.

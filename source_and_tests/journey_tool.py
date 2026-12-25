@@ -94,6 +94,8 @@ def open_page(play, phone=False):
     page.wait_for_function('!!(window.katex && window.renderMathInElement)', timeout=20000)
     # Rebuild the registries from the working files, inside one scope like the course does.
     code = ['for (const k in PLAY) delete PLAY[k]; for (const k in ANIM_PLAY) delete ANIM_PLAY[k];']
+    from enrichment_v5 import SCENE_DIR  # scenes written after the page was built
+    code += ['{ const K = ANIM_V5.kit, SCENE = ANIM_V5.scenes;\n' + path.read_text(encoding='utf-8') + '\n}\n//# sourceURL=' + path.name for path in sorted(SCENE_DIR.glob('*.js'))]
     for folder in ('anim_play_v5', 'playgrounds_v5'):
         code += ['{ const K = ANIM_V5.kit;\n' + path.read_text(encoding='utf-8') + '\n}\n//# sourceURL=' + path.name for path in _files(folder)]
     page.on('pageerror', lambda error: print('Script error:', error, (error.stack or '').split('\n')[1:2]))

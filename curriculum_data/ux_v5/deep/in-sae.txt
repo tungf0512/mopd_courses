@@ -1,0 +1,1 @@
+# Mục sau dựa vào mục trước: xếp chồng, PCA chịu thua, từ điển, cách chấm. IN4 dùng lại phạt L1 và giới hạn của SAE, nên cả bài là phần lõi.

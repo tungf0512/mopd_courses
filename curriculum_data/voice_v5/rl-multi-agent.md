@@ -19,15 +19,15 @@ Phiên bản nào của agent cũng thắng phiên bản trước 100%, vậy m�
 - Tính mức bị khai thác của một chiến lược, và hiểu cân bằng Nash hứa điều gì.
 - Giải thích ý tưởng huấn luyện chung, chạy riêng trong bài toán hợp tác.
 - Nhận ra những "trò chơi" ẩn trong việc huấn luyện LLM.
-.pre R8 về control. W3 sẽ quay lại chuyện tìm kiếm trên cây.
-.next R25 suy ngược phần thưởng từ hành vi; SI4 về mô hình tự ra đề cho mình.
+.pre R8 về SARSA và Q-learning, cùng các điều kiện để chúng hội tụ.
+.next R25 suy ngược phần thưởng từ hành vi; SI4 về mô hình tự ra đề cho mình; RF2 về cách chia công khi cả đội chung một điểm; W3 về tìm kiếm trên cây trong các trò chơi như cờ vây.
 [[/]]
 
 ## R24.1 | Luôn thắng bản trước, mà vẫn không giỏi lên
 
 Bạn dạy agent chơi oẳn tù tì bằng cách cho nó luyện để thắng phiên bản mới nhất của chính nó. Bản đầu chỉ ra búa. Bản hai học ra bao, thắng 100%. Bản ba học ra kéo, lại thắng 100%. Bản bốn ra búa. Ta đã trở về chỗ cũ.
 
-Nếu bạn vẽ đồ thị "tỉ lệ thắng bản trước", nó nằm ở 100% suốt, trông tuyệt vời. Nhưng cho từng bản đấu với cả nhóm gồm búa, bao và kéo, bản nào cũng được đúng 50%. Tiến bộ chỉ là ảo. Khi có nhiều tác tử, câu hỏi **"tốt hơn ai?"** quan trọng không kém câu "tốt hơn bao nhiêu".
+Nếu bạn vẽ đồ thị "tỉ lệ thắng bản trước", nó nằm ở 100% suốt, trông tuyệt vời. Nhưng cho từng bản đấu với cả nhóm gồm búa, bao và kéo, bản nào cũng được đúng 50%. Khi có nhiều tác tử, câu hỏi **"tốt hơn ai?"** quan trọng không kém câu "tốt hơn bao nhiêu".
 
 [[4 anim]]
 % scene=rpscycle id=anim-rl-multi-agent-1
@@ -36,7 +36,7 @@ Nếu bạn vẽ đồ thị "tỉ lệ thắng bản trước", nó nằm ở 1
 
 ## R24.2 | Môi trường giờ có người khác trong đó
 
-Vì sao cách học quen thuộc lại chạy vòng? Vì mặt đất dưới chân agent đang chuyển động. Khi nhiều agent cùng học, môi trường của mỗi agent gồm cả những agent còn lại. Hôm nay ra bao là hay, ngày mai đối thủ đổi sang kéo thì ra bao lại dở. Giả định "luật chơi đứng yên" mà [R7](lesson:rl-td) và [R8](lesson:rl-control) dựa vào không còn đúng nữa.
+Cách học ấy đã chạy tốt ở mọi bài trước, giờ lại chạy vòng, vì mặt đất dưới chân agent đang chuyển động. Khi nhiều agent cùng học, môi trường của mỗi agent gồm cả những agent còn lại. Hôm nay ra bao là hay, ngày mai đối thủ đổi sang kéo thì ra bao lại dở. [R7](lesson:rl-td) và [R8](lesson:rl-control) sửa value dần dần về một con số đúng, và ngầm giả định con số ấy đứng yên trong lúc ta sửa. Giả định đó không còn nữa.
 
 Người ta mở rộng MDP thành *Markov game*. Vẫn có một trạng thái chung, nhưng mỗi agent $i$ chọn hành động $a^i$ của mình và nhận phần thưởng $r^i$ của mình.
 
@@ -53,6 +53,16 @@ Hỏi "ra gì là tốt nhất trong oẳn tù tì?" thì không ai trả lời 
 
 Với oẳn tù tì, cân bằng là ra mỗi thứ $1/3$ số lần. Chiến lược này không thắng nhiều, nhưng cũng không ai lợi dụng được nó. Từ đó ta có một thước đo hay hơn tỉ lệ thắng: **mức bị khai thác**, tức đối thủ giỏi nhất có thể thắng ta trung bình bao nhiêu. Tại cân bằng của trò này, con số ấy bằng 0. Thước đo này không phụ thuộc vào việc hôm nay bạn gặp ai.
 
+:::slow Tính thử mức bị khai thác
+Bạn ra búa hơi nhiều: búa $0{,}4$, bao $0{,}3$, kéo $0{,}3$. Thắng được 1, thua mất 1, hòa 0. Tính xem mỗi lựa chọn của đối thủ được trung bình bao nhiêu:
+
+- Bao: thắng búa của bạn $0{,}4$, thua kéo $0{,}3$, được $0{,}1$.
+- Búa: thắng kéo $0{,}3$, thua bao $0{,}3$, được $0$.
+- Kéo: thắng bao $0{,}3$, thua búa $0{,}4$, mất $0{,}1$.
+
+Đối thủ giỏi nhất chọn bao, nên mức bị khai thác là $0{,}1$. Kéo ba con số về $1/3$ thì cả ba dòng đều bằng 0.
+:::
+
 Đừng nhầm "cân bằng" với "tốt cho mọi người". Trong bài toán tù nhân, hai người bị hỏi cung riêng, mỗi người chọn im hoặc khai. Dù người kia làm gì, khai vẫn có lợi hơn cho bản thân. Thế nên cân bằng là cả hai cùng khai, tổng điểm 2, trong khi cùng im thì tổng được 6. Chuyện tương tự có thể xảy ra khi huấn luyện nhiều agent: mỗi agent tối ưu phần thưởng riêng, và cả nhóm trôi tới một chỗ tệ.
 
 ## R24.4 | Cách chữa: nhớ cả lịch sử đối thủ
@@ -67,7 +77,11 @@ Các hệ thống lớn dùng cùng ý tưởng: giữ một kho đối thủ c�
 
 Giờ chuyển sang phía hợp tác. Một đội robot cùng khiêng đồ, mỗi con chỉ thấy phần trước mặt mình. Lúc chạy thật, mỗi con phải tự quyết. Nhưng lúc huấn luyện, ta có quyền cho critic nhìn hết: trạng thái chung và hành động của mọi con. Critic biết đồng đội vừa làm gì, nên nó không còn thấy môi trường "tự dưng đổi". Mỗi actor vẫn chỉ dùng quan sát của mình, nên sau này chạy độc lập được. Cách tổ chức này rất phổ biến.
 
-Vẫn còn một câu hỏi khó: cả đội được 1 điểm, công của ai? Một cách trả lời là so với điều đã không xảy ra: nếu agent này làm khác đi còn những người khác giữ nguyên, điểm của đội sẽ thay đổi bao nhiêu? Bạn sẽ gặp đúng câu hỏi này ở [AG5](lesson:ag-turn-credit), chỉ thay chữ "ai" bằng "lượt nào".
+Vẫn còn một câu hỏi khó: cả đội được 1 điểm, công của ai? Một cách trả lời là so với điều đã không xảy ra: nếu agent này làm khác đi còn những người khác giữ nguyên, điểm của đội sẽ thay đổi bao nhiêu? Đây vẫn là phép trừ baseline ở R3, với một baseline riêng cho từng người; [RF2](lesson:rf-collective-credit) viết nó thành công thức. Ở [AG5](lesson:ag-turn-credit) bạn sẽ gặp lại câu hỏi này, chỉ thay chữ "ai" bằng "lượt nào".
+
+:::far Người chấm được nhìn nhiều hơn người làm
+Critic nhìn hết còn actor chỉ thấy phần của mình: cách tổ chức này không riêng gì cho nhiều agent. [U9](lesson:u-pvf) dùng nó cho một LLM duy nhất, khi critic được xem đáp án của đề toán còn mô hình đang giải thì không. Cả hai nơi dựa vào cùng một lý do: critic chỉ có mặt lúc huấn luyện. U9 còn trả lời một câu mà ở đây ta bỏ qua, là critic được xem những gì thì gradient vẫn đúng.
+:::
 
 ## R24.6 | LLM cũng đang ở trong những trò chơi
 
@@ -77,7 +91,7 @@ Bạn có thể nghĩ chuyện này xa với LLM. Thật ra nó xuất hiện kh
 - Mô hình và reward model: một bên tìm điểm yếu của bên kia. Cập nhật luân phiên hai bên giống hệt tự chơi, và cũng có thể chạy vòng.
 - Nhiều agent cùng sửa một kho mã: hợp tác, mỗi agent thấy một phần, chung một kết quả.
 
-Trong mọi trường hợp, hãy giữ một nhóm đối thủ **đóng băng** để đo. Nếu chỉ đo với đối thủ đang cùng học, bạn không phân biệt được "ta mạnh lên" với "nó yếu đi". Điểm Elo cũng dễ đánh lừa khi quan hệ thắng thua là vòng tròn, vì nó ép mọi người lên một thang duy nhất. Muốn đọc sâu hơn, cuốn [Multi-Agent Reinforcement Learning](https://www.marl-book.com/) của Albrecht, Christianos và Schäfer được phát hành miễn phí, đi từ trò chơi ma trận tới các thuật toán dùng mạng sâu.
+Trong mọi trường hợp, hãy giữ một nhóm đối thủ **đóng băng** để đo. Nếu chỉ đo với đối thủ đang cùng học, bạn không phân biệt được "ta mạnh lên" với "nó yếu đi". Điểm Elo cũng dễ đánh lừa khi quan hệ thắng thua là vòng tròn, vì nó ép mọi người lên một thang duy nhất. Reward model học từ so sánh cặp cũng chịu giới hạn này, như [RM2](lesson:rm-observations) sẽ chỉ ra. Muốn đọc sâu hơn, cuốn [Multi-Agent Reinforcement Learning](https://www.marl-book.com/) của Albrecht, Christianos và Schäfer được phát hành miễn phí, đi từ trò chơi ma trận tới các thuật toán dùng mạng sâu.
 
 Để bắt đầu, hãy làm lại ví dụ oẳn tù tì với một thay đổi nhỏ: ai thắng bằng búa thì được 2 điểm, và người thua mất 2. Mới nghe, có lẽ bạn đoán nên ra búa nhiều hơn. Tính tay thì cân bằng lại là búa $1/4$, bao $1/2$, kéo $1/4$: ai cũng biết búa lời nên bao trở thành lựa chọn đáng giá nhất. Hãy sửa bảng điểm trong lab và xem fictitious play có tìm ra điều đó không.
 

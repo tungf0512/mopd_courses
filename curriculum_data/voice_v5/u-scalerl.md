@@ -18,19 +18,19 @@ Pretraining đã có scaling law từ lâu. Còn RL thì sao: đổ thêm GPU c�
 - Dùng đường cong sigmoid để tách trần $A$ khỏi độ dốc $B$.
 - Biết công thức ScaleRL gồm những thành phần nào.
 - Tự khớp đường cong trên các lần chạy của mình.
-.pre S5 (scaling laws của pretraining), U2 (CISPO/GSPO). A1 sẽ bàn về cách lọc prompt.
-.next D5 (lập kế hoạch nghiên cứu), A2.3 (so sánh có kiểm soát).
+.pre S5 về scaling law của pretraining, NE1 về hai cách so chi phí, U2 về CISPO và GSPO, U3 về độ lệch số học.
+.next A1 về cách lọc prompt theo độ khó, A2.3 về so sánh có kiểm soát, D5 về lập kế hoạch nghiên cứu.
 [[/]]
 
-Ở Bài S5, ta thấy pretraining có các scaling law để dự đoán loss trước khi huấn luyện một mô hình lớn. RL cho LLM thì chưa có công cụ tương tự, dù ngân sách dành cho nó tăng rất nhanh. Bài **"The Art of Scaling Reinforcement Learning Compute for LLMs"** (Khatri và cộng sự, Meta, 2025) là nghiên cứu có hệ thống đầu tiên ở quy mô lớn, dùng hơn **400.000 giờ GPU**, để lấp khoảng trống này.
+Ở Bài S5, ta thấy pretraining có các scaling law để dự đoán loss trước khi huấn luyện một mô hình lớn. Sang RL, S5.4 mới chỉ báo trước rằng đường cong đổi hình. Với LLM, thứ còn thiếu là số đo ở quy mô lớn, dù ngân sách dành cho RL tăng rất nhanh. Bài **"The Art of Scaling Reinforcement Learning Compute for LLMs"** (Khatri và cộng sự, Meta, 2025) là nghiên cứu có hệ thống đầu tiên ở quy mô lớn, dùng hơn **400.000 giờ GPU**, để lấp khoảng trống này.
 
 :::analogy Hai vận động viên chạy nước rút
-X xuất phát rất nhanh nhưng tốc độ tối đa chỉ vừa phải. Y khởi động chậm hơn nhưng tốc độ tối đa cao hơn. Chỉ xem 20 mét đầu, bạn sẽ chọn X. Xem hết 100 mét, Y thắng. So các công thức RL cũng gặp đúng chuyện ấy: phải phân biệt **đi nhanh** với **đi được xa**.
+X xuất phát rất nhanh nhưng tốc độ tối đa chỉ vừa phải. Y khởi động chậm hơn nhưng tốc độ tối đa cao hơn. Chỉ xem 20 mét đầu, bạn sẽ chọn X. Xem hết 100 mét, Y thắng. So các công thức RL cũng gặp đúng chuyện ấy: phải phân biệt đi nhanh với đi được xa.
 :::
 
 ## U6.1 | Vì sao là chữ S?
 
-Trong pretraining, loss giảm theo quy luật lũy thừa và cứ thế giảm chậm dần. Trong RL cho toán hay code, thứ ta đo lại là tỉ lệ giải đúng. Tỉ lệ thì không vượt quá 1, nên sớm muộn đường cong cũng phải chững lại. Đầu đường cong cũng thường phẳng, vì mô hình cần thời gian mới bắt được tín hiệu. Phẳng, dốc, rồi lại phẳng: đó là hình chữ S, và ScaleRL viết nó như sau.
+Trong pretraining, loss giảm theo quy luật lũy thừa và cứ thế giảm chậm dần. Trong RL cho toán hay code, thứ ta đo lại là tỉ lệ giải đúng. Tỉ lệ thì không vượt quá 1, nên sớm muộn đường cong cũng phải chững lại. Đầu đường cong cũng thường phẳng, và [C2](lesson:rlvr-escape-dynamics) đã giải thích vì sao: khi mô hình hiếm khi làm đúng, tín hiệu quá thưa để học nhanh. Phẳng, dốc, rồi lại phẳng thì thành hình chữ S. ScaleRL viết nó bằng một công thức có bốn số cần khớp:
 
 [[4 mathdeep]]
 % công thức (giữ nguyên): r_C=r_0+\dfrac{A-r_0}{1+\left(C_{\text{mid}}/C\right)^{B}}
@@ -46,6 +46,10 @@ Trong pretraining, loss giảm theo quy luật lũy thừa và cứ thế giảm
 .origin Tác giả thấy dạng sigmoid khớp dữ liệu RL ổn định hơn quy luật lũy thừa. Họ bỏ qua giai đoạn đầu, khoảng 1.500 giờ GPU, để việc khớp bớt chao đảo.
 [[/]]
 
+:::slow Thay số cho quen tay
+Lấy một lần chạy tự đặt: $r_0=0{,}2$, $A=0{,}6$, $B=1$, $C_{\text{mid}}=1000$ giờ GPU. Tổng mức có thể tăng là $0{,}4$. Tại $C=1000$, mẫu số bằng $1+1=2$, được nửa quãng: $0{,}2+0{,}2=0{,}4$. Tại $C=3000$, mẫu số bằng $1+\frac13$, được ba phần tư quãng: $0{,}5$. Tại $C=9000$, được chín phần mười: $0{,}56$. Tiền cứ gấp ba mà phần thêm được nhỏ dần, và $0{,}6$ thì không bao giờ chạm tới.
+:::
+
 [[5 viz]]
 [[/]]
 
@@ -59,7 +63,13 @@ Trong pretraining, loss giảm theo quy luật lũy thừa và cứ thế giảm
 .lens Thêm máy thì thời gian chờ giảm, nhưng tổng số giờ máy có giảm không? Thử kéo chi phí phối hợp lên để thấy vì sao phải nói rõ mình đo theo trục nào.
 [[/]]
 
+:::far Vẫn là sigmoid, chỉ đổi trục
+Viết $(C_{\text{mid}}/C)^B$ thành $e^{-B(\ln C-\ln C_{\text{mid}})}$, bạn thấy $1$ chia cho mẫu số chính là $\sigma\big(B(\ln C-\ln C_{\text{mid}})\big)$, hàm sigmoid của hồi quy logistic, với đầu vào là log của chi phí. $C_{\text{mid}}$ dời đường cong sang ngang, $B$ chỉnh độ gắt, còn $r_0$ và $A$ kéo nó vào giữa hai mức sàn và trần. Vì trục là log nên muốn thấy đoạn sau, bạn phải *nhân* ngân sách lên, cộng thêm một ít thì đường cong gần như đứng yên.
+:::
+
 ## U6.2 | Ba phát hiện chính
+
+Khớp đường cong ấy cho nhiều công thức huấn luyện, nhóm tác giả rút ra ba điều:
 
 1. **Các công thức huấn luyện không có chung một trần.** Trong phạm vi họ thử, mỗi công thức tiến tới một mức tiệm cận khác nhau. Đổi dữ liệu, mô hình hay độ dài câu trả lời thì các mức ấy cũng có thể đổi.
 2. **Nhiều chi tiết chủ yếu đổi tốc độ, ít đổi trần.** Cách gộp loss, cách chuẩn hóa, curriculum hay thuật toán off-policy làm thay đổi hiệu quả tính toán ($B$) nhiều hơn là $A$.
@@ -67,10 +77,16 @@ Trong pretraining, loss giảm theo quy luật lũy thừa và cứ thế giảm
 
 ## U6.3 | Trong công thức ScaleRL có gì?
 
-Bạn sẽ không tìm thấy thuật toán nào mới ở đây. ScaleRL **ghép những thực hành tốt đã được kiểm chứng**, mỗi món giải quyết một chuyện. (1) Huấn luyện bất đồng bộ kiểu PipelineRL để máy đỡ phải chờ nhau. (2) Hàm loss kiểu CISPO; theo bài báo, CISPO và GSPO (Bài U2) cho trần cao hơn DAPO. (3) Tính LM head bằng FP32, một thay đổi nhỏ mà nâng trần đáng kể, liên quan tới độ lệch số học ở Bài U3. (4) Bỏ các nhóm có phương sai bằng 0, tức toàn đúng hoặc toàn sai, vì chúng không cho tín hiệu; đây cũng là tinh thần của dynamic sampling ở Bài A1. (5) Lọc thích ứng: ở các epoch sau, bỏ những prompt đã đạt tỉ lệ đúng từ $0{,}9$ trở lên để dành sức cho prompt còn khó.
+Bạn sẽ không tìm thấy thuật toán nào mới ở đây. ScaleRL **ghép những thực hành tốt đã được kiểm chứng**, mỗi món giải quyết một chuyện, và phần lớn bạn đã gặp:
+
+1. Huấn luyện bất đồng bộ kiểu PipelineRL, tức vừa sinh câu vừa học, để máy đỡ phải chờ nhau.
+2. Hàm loss kiểu CISPO. Theo bài báo, CISPO và GSPO (U2) cho trần cao hơn DAPO.
+3. Tính LM head, lớp cuối đổi vector thành logit, bằng FP32. Thay đổi nhỏ này nâng trần đáng kể, và liên quan tới độ lệch số học ở U3.
+4. Bỏ các nhóm có phương sai bằng 0, tức toàn đúng hoặc toàn sai, vì chúng không cho tín hiệu. Đây cũng là tinh thần của dynamic sampling ở VR5.
+5. Lọc thích ứng: ở các epoch sau, bỏ những prompt đã đạt tỉ lệ đúng từ $0{,}9$ trở lên để dành sức cho prompt còn khó.
 
 :::key Câu hỏi nên mang theo
-Khi so hai phương pháp RL, hãy hỏi: nó **nâng trần** ($A$), hay chỉ giúp **tới trần nhanh hơn** ($B$, $C_{\text{mid}}$)? Với ngân sách nhỏ, đi nhanh có khi là đủ. Với ngân sách lớn, trần mới đáng tiền. Đây cũng là tinh thần so sánh công bằng của các Bài A2 và A6.
+Khi so hai phương pháp RL, hãy hỏi: nó nâng trần ($A$), hay chỉ giúp tới trần nhanh hơn ($B$, $C_{\text{mid}}$)? Với ngân sách nhỏ, đi nhanh có khi là đủ. Với ngân sách lớn, trần mới đáng tiền. Hai câu hỏi ấy cũng là hai cách so ở [NE1](lesson:ne-efficiency): cố định mức chất lượng rồi so chi phí, hoặc cố định ngân sách rồi so chất lượng.
 :::
 
 [[13 code]]
@@ -108,17 +124,23 @@ Bạn không cần 400.000 giờ GPU để dùng ý này. Quy trình dưới đ�
 
 ## U6.5 | Đọc tham số khớp được cho khỏi nhầm
 
-Người ta hay gọi $B$ là "hiệu quả tính toán", nhưng nếu chỉ nhìn $B$ bạn có thể chọn sai. Lấy hai công thức cùng $A$, cùng $B$, chỉ khác $C_{\text{mid}}$: đường thứ hai có hình dạng y hệt, chỉ bị dời sang phải trên trục log. Nó cần nhiều giờ GPU hơn hẳn để đạt cùng một điểm. Vậy muốn nói về tốc độ thì phải đọc $B$ cùng với $C_{\text{mid}}$. Chữ "trần" cũng dễ gây hiểu lầm. $A$ là mức tiệm cận của đường cong khớp được, trong điều kiện đã đo. Thuật toán không bị khóa ở đó khi bạn đổi dữ liệu, mô hình hay độ dài câu trả lời. Rắc rối nhất là khi đường cong chưa kịp chững lại. Lúc ấy một trần cao đi với $C_{\text{mid}}$ lớn và một trần thấp đi với $C_{\text{mid}}$ nhỏ có thể khớp dữ liệu gần như nhau, nên hãy báo cáo khoảng tin cậy cho $A$, đừng chỉ một con số. Có một phép thử đơn giản mà nghiêm khắc: chỉ khớp trên các mốc đầu, dự đoán đoạn sau mà bạn đã giấu đi, rồi mở ra so. Chấm điểm đường cong trên chính những điểm đã dùng để khớp thì đường nào cũng đẹp.
+Người ta hay gọi $B$ là "hiệu quả tính toán", nhưng nếu chỉ nhìn $B$ bạn có thể chọn sai. Lấy hai công thức cùng $A$, cùng $B$, chỉ khác $C_{\text{mid}}$: đường thứ hai có hình dạng y hệt, chỉ bị dời sang phải trên trục log. Nó cần nhiều giờ GPU hơn hẳn để đạt cùng một điểm. Vậy muốn nói về tốc độ thì phải đọc $B$ cùng với $C_{\text{mid}}$.
+
+Chữ "trần" cũng dễ gây hiểu lầm. $A$ là mức tiệm cận của đường cong khớp được, trong điều kiện đã đo. Thuật toán không bị khóa ở đó khi bạn đổi dữ liệu, mô hình hay độ dài câu trả lời.
+
+Rắc rối nhất là khi đường cong chưa kịp chững lại. Lúc ấy một trần cao đi với $C_{\text{mid}}$ lớn và một trần thấp đi với $C_{\text{mid}}$ nhỏ có thể khớp dữ liệu gần như nhau, nên hãy báo cáo khoảng tin cậy cho $A$, đừng chỉ một con số. Có một phép thử đơn giản mà nghiêm khắc: chỉ khớp trên các mốc đầu, dự đoán đoạn sau mà bạn đã giấu đi, rồi mở ra so. Chấm điểm đường cong trên chính những điểm đã dùng để khớp thì đường nào cũng đẹp.
 
 ## U6.6 | Khi hai đường cong cùng khớp mà dự báo khác nhau
 
-Tình huống này rất thật. Bạn khớp được hai đường, cả hai đi sát mọi điểm đã đo. Đường thứ nhất nói điểm sẽ bão hòa ở 70, đường thứ hai nói 85. Không có điểm nào gần đoạn chững lại thì dữ liệu không phân xử được. Việc nên làm là chạy thêm một mốc xa hơn một chút rồi xem đường nào đoán trúng, báo cáo khoảng dự đoán, và khớp lại từ nhiều giá trị khởi đầu để biết thuật toán khớp có bị kẹt không. Con số tiệm cận luôn là ước lượng dưới một dạng đường cong do ta chọn.
+Rắc rối vừa nêu xảy ra thường hơn bạn nghĩ. Bạn khớp được hai đường, cả hai đi sát mọi điểm đã đo. Đường thứ nhất nói điểm sẽ bão hòa ở 70, đường thứ hai nói 85. Không có điểm nào gần đoạn chững lại thì dữ liệu không phân xử được. Việc nên làm là chạy thêm một mốc xa hơn một chút rồi xem đường nào đoán trúng, báo cáo khoảng dự đoán, và khớp lại từ nhiều giá trị khởi đầu để biết thuật toán khớp có bị kẹt không. Con số tiệm cận luôn là ước lượng dưới một dạng đường cong do ta chọn.
 
 Trục hoành cũng đáng nghi như trục tung. Tính theo số token đã sinh, theo số bước cập nhật hay theo FLOPs, mỗi trục trả lời một câu hỏi. Một công thức sinh câu trả lời rất dài có thể ngốn nhiều token hơn hẳn dù số bước optimizer bằng nhau. Vì vậy hãy nhìn điểm và chi phí cùng lúc trước khi tuyên bố một ngưỡng cắt hay một kiểu số "nâng được trần". [GR3](lesson:gr-update-audit) ghép phần kế toán chi phí với bảng theo dõi.
 
 ## U6.7 | Một bước không phải lúc nào cũng tốn bằng một bước
 
-Một bước OPD phải trả tiền cho teacher chấm điểm. Một bước GRPO phải sinh nhiều câu cho mỗi prompt rồi chạy verifier. Nhân số bước với một hằng số duy nhất để ra FLOPs chỉ đúng khi mỗi bước tốn như nhau, mà độ dài câu, cỡ nhóm và bộ lọc thường làm nó thay đổi ngay giữa lần chạy. Cách chắc hơn là cộng dồn chi phí đo được theo từng đoạn, chỗ nào phải ước lượng thì ghi độ bất định. Còn những lần chạy hết tiền mà chưa tới đích thì sao? Đừng bỏ chúng khỏi biểu đồ. Chúng cho biết "với chừng này chi phí thì chưa đủ", và nếu chỉ lấy trung bình các lần thành công, bức tranh sẽ lạc quan quá mức. [NE1](lesson:ne-efficiency) phân biệt hai cách báo cáo: thời gian để chạm đích, trong đó có những lần chưa chạm, và điểm cuối khi mọi lần chạy có cùng ngân sách. Đổi teacher hay dữ liệu thì cũng phải đo lại đường cong.
+Số bước cập nhật là trục dễ vẽ nhất, và cũng dễ đánh lừa nhất. Một bước OPD phải trả tiền cho teacher chấm điểm. Một bước GRPO phải sinh nhiều câu cho mỗi prompt rồi chạy verifier. Nhân số bước với một hằng số duy nhất để ra FLOPs chỉ đúng khi mỗi bước tốn như nhau, mà độ dài câu, cỡ nhóm và bộ lọc thường làm nó thay đổi ngay giữa lần chạy. Cách chắc hơn là cộng dồn chi phí đo được theo từng đoạn, chỗ nào phải ước lượng thì ghi độ bất định.
+
+Còn những lần chạy hết tiền mà chưa tới đích, đừng bỏ chúng khỏi biểu đồ. Chúng cho biết "với chừng này chi phí thì chưa đủ", và nếu chỉ lấy trung bình các lần thành công, bức tranh sẽ lạc quan quá mức. [NE1](lesson:ne-efficiency) phân biệt hai cách báo cáo: thời gian để chạm đích, trong đó có những lần chưa chạm, và điểm cuối khi mọi lần chạy có cùng ngân sách. Đổi teacher hay dữ liệu thì cũng phải đo lại đường cong.
 
 [[26 quiz]]
 .qs

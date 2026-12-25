@@ -21,15 +21,19 @@ Một mô hình có thêm hai cải tiến và điểm tăng 15. Mỗi cải ti�
 - Tính tác dụng của một thành phần trong từng hoàn cảnh, và tính phần tương tác giữa hai thành phần.
 - Nhận ra khi nào ba đường ablation vẫn còn thiếu ô thứ tư.
 - Chọn ngân sách để so cho công bằng, và phân biệt so một bước cập nhật với so cả quá trình huấn luyện.
-.pre Chương 7; MI1 và MC1 đọc phần nào cần thì đọc. MR9 và MR10 sẽ dùng lại cách thiết kế này.
-.next CS2 về đọc bảng benchmark, MR10 về thiết kế nghiên cứu.
+.pre Chương 7 về ba đường trong Figure 6; MI1 về việc giữ điểm từng miền; MC1 về cách so hai mô hình cho ít nhiễu.
+.next CS2 về đọc bảng benchmark; MR9 và MR10 dùng lại cách thiết kế này cho cả một nghiên cứu.
 [[/]]
 
 ## CS1.1 | Trước khi so sánh, bạn đang hỏi câu gì?
 
-Ở chương trước ta gặp MiMo-V2-Flash, trộn OPD với phần thưởng kết quả (ORM), và GLM-5, chỉ dùng tín hiệu từ teacher ở bước chưng cất. Rất dễ buột miệng: "So hai bên là biết ORM có ích không." Nhưng hai hệ thống khác nhau từ mô hình gốc, dữ liệu, teacher, loss tới hạ tầng. Chênh lệch giữa chúng là của tất cả những thứ đó cộng lại. Ngay cả khi chỉ có một hệ thống, câu "ORM có giúp không" cũng còn mơ hồ. Bạn muốn hỏi về chất lượng cuối cùng với một ngân sách cố định, về tốc độ đạt tới một mức điểm, hay về hướng của một bước cập nhật trên cùng một batch? Ba câu hỏi này có thể cho ba đáp án khác nhau mà không hề mâu thuẫn.
+Ở chương trước ta gặp MiMo-V2-Flash, trộn OPD với phần thưởng kết quả (ORM), và GLM-5, chỉ dùng tín hiệu từ teacher ở bước chưng cất. Rất dễ buột miệng: "So hai bên là biết ORM có ích không." Nhưng hai hệ thống khác nhau từ mô hình gốc, dữ liệu, teacher, loss tới hạ tầng. Chênh lệch giữa chúng là của tất cả những thứ đó cộng lại.
 
-Vậy ta đặt tên cho rõ. Gọi $o$ là công tắc của teacher (bật là 1, tắt là 0), $r$ là công tắc của phần thưởng kết quả. $Y_{or}$ là điểm đánh giá trung bình của công thức huấn luyện ứng với hai công tắc đó, đo trên cùng bộ đề và cùng cách chấm. Đây là điểm cuối cùng mà bạn đã chọn từ trước, đừng nhầm với training loss hay advantage của một token. Muốn đọc hiệu của hai ô thành "tác dụng của một thành phần", hai ô ấy phải thật sự chỉ khác nhau ở thành phần đó, và phải được chạy đủ số lần. Gọi thí nghiệm là "ablation" chưa làm cho nó có được những điều kiện này.
+Ngay cả khi chỉ có một hệ thống, câu "ORM có giúp không" cũng còn mơ hồ. Bạn muốn hỏi về chất lượng cuối cùng với một ngân sách cố định, về tốc độ đạt tới một mức điểm, hay về hướng của một bước cập nhật trên cùng một batch? Ba câu hỏi này có thể cho ba đáp án khác nhau mà không hề mâu thuẫn.
+
+Vậy ta đặt tên cho rõ. Gọi $o$ là công tắc của teacher, tức phần OPD (bật là 1, tắt là 0), $r$ là công tắc của phần thưởng kết quả. $Y_{or}$ là điểm đánh giá trung bình của công thức huấn luyện ứng với hai công tắc đó, đo trên cùng bộ đề và cùng cách chấm. Chỉ số viết theo thứ tự teacher trước, phần thưởng sau, nên $Y_{10}$ là "có teacher, không phần thưởng". Đây là điểm cuối cùng mà bạn đã chọn từ trước, đừng nhầm với training loss hay advantage của một token.
+
+Muốn đọc hiệu của hai ô thành "tác dụng của một thành phần", hai ô ấy phải thật sự chỉ khác nhau ở thành phần đó, và phải được chạy đủ số lần. Gọi thí nghiệm là "ablation" chưa làm cho nó có được những điều kiện này.
 
 [[5 anim]]
 % scene=factorial id=anim-cs-ablation-design-1
@@ -43,20 +47,36 @@ Vậy ta đặt tên cho rõ. Gọi $o$ là công tắc của teacher (bật là
 
 ## CS1.2 | Bốn ô, và một thành phần có hai tác dụng
 
-Thiết kế thử đủ mọi tổ hợp của hai công tắc gọi là factorial $2\times2$. Giả sử bạn chạy đủ bốn ô và được các điểm trung bình sau (số tự đặt): không bật gì $Y_{00}=50$, chỉ teacher $Y_{10}=58$, chỉ ORM $Y_{01}=54$, bật cả hai $Y_{11}=65$. ORM giúp được bao nhiêu? Nếu chưa có teacher, nó nâng điểm từ 50 lên 54, tức 4 điểm. Nếu đã có teacher, nó nâng từ 58 lên 65, tức 7 điểm. Teacher cũng vậy: 8 điểm khi đứng một mình, 11 điểm khi có ORM. Vì thế câu "ORM tăng bao nhiêu" chỉ có nghĩa khi bạn nói thêm "trong hoàn cảnh nào". Viết thành công thức:
+Hai công tắc có bốn tổ hợp. Thiết kế thử đủ cả bốn gọi là factorial $2\times2$. Giả sử bạn chạy đủ và được các điểm trung bình sau (số tự đặt): không bật gì $Y_{00}=50$, chỉ teacher $Y_{10}=58$, chỉ ORM $Y_{01}=54$, bật cả hai $Y_{11}=65$.
+
+ORM giúp được bao nhiêu? Nếu chưa có teacher, nó nâng điểm từ 50 lên 54, tức 4 điểm. Nếu đã có teacher, nó nâng từ 58 lên 65, tức 7 điểm. Teacher cũng vậy: 8 điểm khi đứng một mình, 11 điểm khi có ORM. Vì thế câu "ORM tăng bao nhiêu" chỉ có nghĩa khi bạn nói thêm "trong hoàn cảnh nào". Viết thành công thức:
 
 [[9 formula]]
 % công thức (giữ nguyên): \Delta_{R|O=0}=Y_{01}-Y_{00},\quad\Delta_{R|O=1}=Y_{11}-Y_{10},\quad I=Y_{11}-Y_{10}-Y_{01}+Y_{00}.
 .cap Hai số đầu là tác dụng của ORM khi chưa có và khi đã có teacher. Phần tương tác $I$ là hiệu của hai số đó.
 [[/]]
 
-Với số ở trên, $I=65-58-54+50=3$. Có một cách khác để thấy con số này. Nếu hai thành phần chỉ đơn giản cộng dồn, bạn sẽ chờ $50+8+4=62$. Kết quả thật là 65, dư ra 3 điểm nhờ hai thứ đi cùng nhau. Bạn cũng hay gặp cách viết $Y_{or}=\beta_0+\beta_O\,o+\beta_R\,r+\beta_{OR}\,or$, với bốn hệ số lần lượt là 50, 8, 4 và 3. Các hệ số ấy đúng với cách mã hóa công tắc là 0 và 1. Phần mềm thống kê đôi khi mã hóa là $-1$ và $+1$, khi đó hệ số ra số khác và phải quy đổi trước khi đọc.
+Với số ở trên, $I=65-58-54+50=3$. Có một cách khác để thấy con số này. Nếu hai thành phần chỉ đơn giản cộng dồn, bạn sẽ chờ $50+8+4=62$. Kết quả thật là 65, dư ra 3 điểm nhờ hai thứ đi cùng nhau.
 
-Đừng đọc quá tay con số 3. Nó cho biết trên thang điểm này, hai tác dụng không cộng thẳng vào nhau. Nó chưa giải thích vì sao, và cũng không nói rằng hai gradient lúc nào cũng cùng hướng. Đổi thang đo, chẳng hạn lấy log của điểm, thì phần tương tác có thể khác đi. Chiều ngược lại cũng thế: $I=0$ trên điểm trung bình không có nghĩa là không miền nào có tương tác, vì một miền dư 5 và một miền thiếu 5 sẽ triệt tiêu nhau. Do đó hãy giữ điểm theo từng miền, như [MI1](lesson:mi-objectives) đã khuyên.
+:::slow Vậy 15 điểm tăng thêm chia cho ai?
+Đi từ 50 lên 65 có hai đường. Bật teacher trước: teacher được 8, ORM bật sau được 7. Bật ORM trước: ORM được 4, teacher bật sau được 11. Cả hai đường đều cộng thành 15, nhưng chia công khác nhau, và chỗ xê dịch đúng bằng 3 điểm tương tác. Ba điểm ấy cần cả hai công tắc cùng bật mới có, nên nó không thuộc riêng ai. Câu trả lời trung thực gồm ba con số: 8 cho riêng teacher, 4 cho riêng ORM, 3 cho việc đi cùng nhau.
+:::
+
+Bạn cũng hay gặp cách viết $Y_{or}=\beta_0+\beta_O\,o+\beta_R\,r+\beta_{OR}\,or$, với bốn hệ số lần lượt là 50, 8, 4 và 3. Các hệ số ấy đúng với cách mã hóa công tắc là 0 và 1. Phần mềm thống kê đôi khi mã hóa là $-1$ và $+1$, khi đó hệ số ra số khác và phải quy đổi trước khi đọc.
+
+Đừng đọc quá tay con số 3. Nó cho biết trên thang điểm này, hai tác dụng không cộng thẳng vào nhau. Nó chưa giải thích vì sao, và cũng không nói rằng hai gradient lúc nào cũng cùng hướng. Đổi thang đo, chẳng hạn lấy log của điểm, thì phần tương tác có thể khác đi.
+
+Chiều ngược lại cũng thế: $I=0$ trên điểm trung bình không có nghĩa là không miền nào có tương tác, vì một miền dư 5 và một miền thiếu 5 sẽ triệt tiêu nhau. Do đó hãy giữ điểm theo từng miền, như [MI1](lesson:mi-objectives) đã khuyên.
+
+:::far Phần tương tác là một đạo hàm bậc hai
+Coi điểm là hàm $Y(o,r)$ của hai núm vặn. $Y_{01}-Y_{00}$ là "đạo hàm" theo $r$ khi $o=0$, $Y_{11}-Y_{10}$ là đạo hàm ấy khi $o=1$, và $I$ là hiệu của chúng: đạo hàm theo $r$ đổi bao nhiêu khi vặn $o$. Đó là vai của phần tử *ngoài đường chéo* trong ma trận Hessian ở [CA2](lesson:ca-curvature). Ở đó, xem từng trục một thì bỏ sót hướng chéo. Ở đây cũng thế: bật từng thành phần riêng thì không bao giờ thấy $I$.
+:::
 
 ## CS1.3 | Ba đường chưa phải là bốn ô
 
-Nhiều bài báo vẽ ba đường: chỉ ORM, chỉ OPD, và cả hai. Trông rất đầy đủ, nhưng đó là các ô 01, 10 và 11. Từ chúng bạn tính được hai hiệu, $Y_{11}-Y_{10}$ và $Y_{11}-Y_{01}$, miễn là ba lần chạy so được với nhau. Phần tương tác thì chưa tính được, vì còn thiếu $Y_{00}$. Cách chữa cháy hay gặp là lấy điểm của mô hình gốc ở một bảng khác điền vào. Làm thế không ổn: ba ô kia đã được huấn luyện thêm một thời gian, còn mô hình gốc thì không. Hãy nói rõ ô gốc làm gì trong khoảng thời gian ấy. Nó giữ nguyên trọng số, tối ưu một loss phụ, hay chạy một baseline khác? Mỗi lựa chọn cho một ý nghĩa khác của chữ "tác dụng".
+Chạy đủ bốn ô thì tốn, nên nhiều bài báo chỉ vẽ ba đường: chỉ ORM, chỉ OPD, và cả hai. Trông rất đầy đủ, nhưng đó là các ô 01, 10 và 11. Từ chúng bạn tính được hai hiệu, $Y_{11}-Y_{10}$ và $Y_{11}-Y_{01}$, miễn là ba lần chạy so được với nhau. Phần tương tác thì chưa tính được, vì còn thiếu $Y_{00}$.
+
+Cách chữa cháy hay gặp là lấy điểm của mô hình gốc ở một bảng khác điền vào. Làm thế không ổn: ba ô kia đã được huấn luyện thêm một thời gian, còn mô hình gốc thì không. Hãy nói rõ ô gốc làm gì trong khoảng thời gian ấy. Nó giữ nguyên trọng số, tối ưu một loss phụ, hay chạy một baseline khác? Mỗi lựa chọn cho một ý nghĩa khác của chữ "tác dụng".
 
 Figure 6 của MiMo là đúng trường hợp này: có ba đường chỉ ORM, MOPD không có phần thưởng, và MOPD kết hợp. Vậy nói báo cáo không có ablation là sai, mà nói nó đã tách trọn vẹn công của từng phần thì cũng quá lời. Muốn đi xa hơn, bạn cần biết dữ liệu, lịch huấn luyện, số seed, trọng số và ngân sách của từng đường. Còn so MiMo với GLM thì yếu hơn nữa, vì đó là hai công trình khác nhau. [Chương 7](lesson:mimo) đã tách phần tác giả công bố, phần ta tự tính và phần chưa rõ.
 
@@ -64,17 +84,25 @@ Figure 6 của MiMo là đúng trường hợp này: có ba đường chỉ ORM,
 
 Cùng số bước cập nhật nghe rất công bằng, cho tới khi bạn nhìn hóa đơn. Bản có OPD phải chạy thêm teacher. Bản có ORM phải trả cho mô hình chấm. Bản kết hợp trả cả hai. Giữ cho mọi loại chi phí bằng nhau cùng lúc thường là bất khả thi, nên bạn phải chọn một loại làm chuẩn rồi báo cáo các loại còn lại: số token sinh ra và được chấm, số lần gọi teacher và ORM, số bước cập nhật, thời gian thật. Nếu bạn bớt số prompt của bản đắt để cân tổng GPU-giờ, thì hai bản đã khác nhau cả về lượng dữ liệu. Chuyện đó chấp nhận được, miễn là bạn ghi rõ mình đang so hai công thức dưới cùng một chi phí.
 
-Còn dữ liệu thì sao, có nên cho mọi bản học trên cùng những câu trả lời không? Tùy câu hỏi. Nếu muốn so hướng gradient hay hành vi của optimizer, một kho câu trả lời đóng băng là lựa chọn rất tốt. Nếu muốn so cả quá trình huấn luyện on-policy, mỗi bản phải tự sinh dữ liệu bằng policy của mình, vì dữ liệu thay đổi theo policy cũng là một phần tác dụng của công thức. Bắt mọi bản học mãi trên câu trả lời của một bản duy nhất, bạn đã lặng lẽ đổi đề tài sang học off-policy. Hai bản không cần có rollout giống hệt nhau. Cái cần giữ giống nhau là cách thu dữ liệu, tập prompt và phiên bản mã.
+Có nên cho mọi bản học trên cùng những câu trả lời không thì còn tùy câu hỏi. Nếu muốn so hướng gradient hay hành vi của optimizer, một kho câu trả lời đóng băng là lựa chọn rất tốt. Nếu muốn so cả quá trình huấn luyện on-policy, mỗi bản phải tự sinh dữ liệu bằng policy của mình, vì dữ liệu thay đổi theo policy cũng là một phần tác dụng của công thức. Bắt mọi bản học mãi trên câu trả lời của một bản duy nhất, bạn đã lặng lẽ đổi đề tài sang học off-policy, với đủ những rắc rối ở [R22](lesson:rl-offpolicy). Hai bản không cần có rollout giống hệt nhau. Cái cần giữ giống nhau là cách thu dữ liệu, tập prompt và phiên bản mã.
 
 ## CS1.5 | Chạy lặp ở tầng nào?
 
-Bạn có một checkpoint và cho nó trả lời 1.000 lần. Đó là 1.000 mẫu của cái gì? Chúng cho biết checkpoint ấy dao động ra sao khi sinh câu, chứ không cho biết nếu huấn luyện lại từ đầu thì điểm có còn như vậy không. Muốn biết điều sau, bạn phải huấn luyện lại nhiều lần độc lập. Có một mẹo để giảm nhiễu là cho các ô dùng chung mô hình ban đầu và chung seed. Mẹo này có ích, nhưng chỉ khớp được một phần: vừa khác nhau vài token, hai lần chạy sẽ rẽ sang hai hướng. Hãy lưu mã số của từng lần chạy và cách bạn ghép cặp chúng.
+Bốn điểm 50, 58, 54, 65 ở trên được coi như chính xác tuyệt đối. Điểm thật thì dao động, và phải biết nó dao động vì cái gì. Bạn có một checkpoint và cho nó trả lời 1.000 lần. Con số 1.000 ấy cho biết checkpoint dao động ra sao khi sinh câu, chứ không cho biết nếu huấn luyện lại từ đầu thì điểm có còn như vậy không. Muốn biết điều sau, bạn phải huấn luyện lại nhiều lần độc lập. Ở KD10 bạn đã thấy SDPO rơi từ 6,70% xuống 2,53% khi đi từ một seed lên ba seed.
+
+Có một mẹo để giảm nhiễu là cho các ô dùng chung mô hình ban đầu và chung seed. Đây là cách so theo cặp ở [MC1](lesson:mc-design), mang từ cấp câu hỏi lên cấp lần huấn luyện. Nó chỉ khớp được một phần: vừa khác nhau vài token, hai lần chạy sẽ rẽ sang hai hướng. Hãy lưu mã số của từng lần chạy và cách bạn ghép cặp chúng.
 
 Mỗi ô một lần chạy thì ta không biết mức dao động của ô đó, vì chẳng có gì để so. Một cái bẫy tinh vi hơn: khớp mô hình bốn hệ số ở mục CS1.2 vào bốn điểm trung bình, lúc nào bạn cũng được một kết quả khớp hoàn hảo. Bốn ẩn, bốn số, không còn dư ra gì để ước lượng nhiễu. Khớp hoàn hảo ở đây chỉ là đại số. Bạn vẫn có thể tính sai số từ các câu hỏi trong bộ đề, nhưng sai số đó trả lời câu "nếu đổi bộ đề thì sao", chưa trả lời câu "nếu huấn luyện lại thì sao". [MR9](lesson:mr9) phân biệt hai loại sai số này.
 
 ## CS1.6 | Biến lời giải thích thành điều có thể sai
 
-Giả sử ablation cho thấy ORM giúp tăng điểm. Bạn muốn nói thêm vì sao, và mỗi "vì sao" cần một phép thử riêng. Nếu bạn cho rằng ORM sửa lỗi của teacher, hãy lấy những câu teacher trả lời sai (đã kiểm chứng độc lập) xem student có khá lên không, rồi nhìn cả những câu teacher đúng xem student có tệ đi không. Nếu bạn cho rằng bản chụp Self chống trôi, hãy thay nó bằng một cái neo khác, trên cùng những prompt và cùng lịch huấn luyện. Nếu bạn cho rằng checkpoint cũ giúp phục hồi, hãy đo từng kỹ năng trước và sau, bên cạnh hai baseline: không cập nhật gì, và chỉ ôn lại dữ liệu cũ. Điểm trung bình toàn bộ bộ đề tăng lên thì phù hợp với cả ba lời giải thích, nên nó không chọn được cái nào.
+Giả sử ablation cho thấy ORM giúp tăng điểm. Bốn ô nói *bao nhiêu*, chưa nói *vì sao*, và mỗi "vì sao" cần một phép thử riêng:
+
+- "ORM sửa lỗi của teacher": lấy những câu teacher trả lời sai (đã kiểm chứng độc lập) xem student có khá lên không, rồi nhìn cả những câu teacher đúng xem student có tệ đi không.
+- "Bản chụp Self chống trôi": thay nó bằng một cái neo khác, trên cùng những prompt và cùng lịch huấn luyện.
+- "Checkpoint cũ giúp phục hồi": đo từng kỹ năng trước và sau, bên cạnh hai baseline là không cập nhật gì và chỉ ôn lại dữ liệu cũ.
+
+Điểm trung bình toàn bộ bộ đề tăng lên thì phù hợp với cả ba lời giải thích, nên nó không chọn được cái nào.
 
 Hãy chọn trước những hiệu số bạn sẽ báo cáo, trước khi nhìn vào bộ kiểm tra cuối. Ghi lại cả chi phí dò siêu tham số, quy tắc chọn checkpoint và những bản chạy thất bại. Nếu một thành phần giúp miền này mà hại miền kia, hãy viết đúng như vậy, đừng đổi trọng số gộp sau khi đã thấy kết quả để có một con số đẹp.
 
@@ -86,7 +114,9 @@ Hãy chọn trước những hiệu số bạn sẽ báo cáo, trước khi nhì
 
 ## CS1.7 | Chọn kết quả đẹp nhất sau khi đã nhìn
 
-Còn một cách tự lừa mình rất phổ biến. Bạn chạy đúng thiết kế, đo trên hai mươi miền, rồi thấy tương tác lớn nhất ở miền thứ mười ba và viết cả bài về nó. Phép tính cho miền ấy vẫn đúng. Nhưng một con số được chọn vì nó lớn nhất trong hai mươi con số thì thường cao hơn sự thật, và phải được đọc khác với một con số bạn đã hẹn trước. Vì vậy hãy ghi trước hiệu số chính, mức chênh bao nhiêu mới đáng kể trong thực tế, kỹ năng cũ được phép tụt tới đâu, và lịch sử những gì bạn đã nhìn. [SY2](lesson:sy-selection-validity) chỉ cách tách giai đoạn khám phá khỏi giai đoạn xác nhận độc lập. [SY1](lesson:sy-retention-evidence) chỉ cách đặt tiêu chí thành công có biên. Cả hai đều cần tới điều bạn vừa học: so sánh có cùng ngân sách, để không nhầm tác dụng của cả công thức thành tác dụng của một thành phần.
+Còn một cách tự lừa mình rất phổ biến. Bạn chạy đúng thiết kế, đo trên hai mươi miền, rồi thấy tương tác lớn nhất ở miền thứ mười ba và viết cả bài về nó. Phép tính cho miền ấy vẫn đúng. Nhưng một con số được chọn vì nó lớn nhất trong hai mươi con số thì thường cao hơn sự thật, và phải được đọc khác với một con số bạn đã hẹn trước. Nhóm tiếng Lào ở KD9 cũng cần viết quy tắc chọn trước khi nhìn điểm vì đúng lý do ấy.
+
+Vì vậy hãy ghi trước hiệu số chính, mức chênh bao nhiêu mới đáng kể trong thực tế, kỹ năng cũ được phép tụt tới đâu, và lịch sử những gì bạn đã nhìn. [SY2](lesson:sy-selection-validity) chỉ cách tách giai đoạn khám phá khỏi giai đoạn xác nhận độc lập. [SY1](lesson:sy-retention-evidence) chỉ cách đặt tiêu chí thành công có biên. Cả hai đều cần tới điều bạn vừa học: so sánh có cùng ngân sách, để không nhầm tác dụng của cả công thức thành tác dụng của một thành phần.
 
 [[27 summary]]
 .items

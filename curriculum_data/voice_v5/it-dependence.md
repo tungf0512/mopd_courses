@@ -19,7 +19,7 @@ Trời âm u thì dễ mưa: biết một chuyện giúp bạn đoán chuyện k
 - Tính các ví dụ sao chép bit, hai bit độc lập và XOR.
 - Phân biệt "trung bình thì bớt mơ hồ" với "lần nào cũng bớt mơ hồ".
 - Hiểu vì sao xử lý dữ liệu không tạo thêm thông tin, và khi nào khẳng định ấy áp dụng được.
-.pre IT1 và F2; PB1 về xác suất có điều kiện.
+.pre IT1 về entropy của một biến, F2 về KL và lý do nó không âm; PB1 về xác suất có điều kiện.
 .next IT4 cho thấy xử lý dữ liệu làm KL giảm; IT8 dùng quy tắc chuỗi cho câu; RM3 bàn về hỗn hợp nhiều mô hình.
 [[/]]
 
@@ -33,7 +33,7 @@ $$H(Y\mid X)=\sum_x p(x)\,H\big(p(Y\mid x)\big)$$
 
 Đọc công thức từ trong ra ngoài: với mỗi giá trị $x$, tính độ mơ hồ còn lại về $Y$, rồi lấy trung bình theo mức hay gặp của $x$. Chữ "trung bình" này sẽ quan trọng ở mục IT2.4.
 
-Hai đại lượng nối với nhau rất tự nhiên. Vì $p(x,y)=p(x)\,p(y\mid x)$, lấy $-\log$ hai vế rồi lấy trung bình, ta được $H(X,Y)=H(X)+H(Y\mid X)$. Muốn biết cả cặp, bạn tìm hiểu $X$ trước, rồi tìm nốt phần của $Y$ mà $X$ chưa cho biết.
+Hai đại lượng nối với nhau rất tự nhiên. Vì $p(x,y)=p(x)\,p(y\mid x)$, lấy $-\log$ hai vế thì độ bất ngờ của cả cặp bằng độ bất ngờ của $x$ cộng độ bất ngờ của $y$ khi đã biết $x$. Lấy trung bình, ta được $H(X,Y)=H(X)+H(Y\mid X)$. Muốn biết cả cặp, bạn tìm hiểu $X$ trước, rồi tìm nốt phần của $Y$ mà $X$ chưa cho biết.
 
 Làm lại nhiều lần thì có *quy tắc chuỗi* $H(X_1,\dots,X_T)=\sum_t H(X_t\mid X_{<t})$, trong đó $X_{<t}$ là mọi biến đứng trước. Công thức này không cần các biến độc lập. Nếu chúng độc lập, phần điều kiện mới bỏ đi được. Trong bài ta chỉ dùng tập kết quả hữu hạn, để không phải lo những phép trừ có vô cực.
 
@@ -57,21 +57,25 @@ Lấy vài đồng xu cân đối ra thử, vì ở đây mọi phép tính đ�
 
 **XOR.** Vẫn hai đồng xu độc lập $X$, $Y$, nhưng thêm $Z=X\oplus Y$, bằng $1$ khi hai đồng xu khác mặt. Nhìn riêng $Z$ và $X$: dù $X$ là gì, $Z$ vẫn là $0$ hoặc $1$ với xác suất như nhau. Biết $X$ không cho biết gì về $Z$. Nhưng nếu bạn đã biết $Y$, thì từ $X$ suy ra ngay $Z$. Một mối liên hệ vốn vô hình bỗng hiện ra trọn vẹn $1$ bit khi có thêm biến thứ ba.
 
-XOR phá vỡ hai trực giác hay gặp. Một là "biết thêm thì liên hệ chỉ có thể yếu đi". Hai là "từng cặp độc lập thì cả nhóm độc lập". Hãy giữ ví dụ này trong túi, ta sẽ còn dùng.
+:::slow XOR nhìn trên bốn dòng
+Viết hết bốn khả năng theo thứ tự $X$, $Y$, $Z$: 000, 011, 101, 110. Che cột giữa đi. Với $X=0$ còn hai dòng, $Z$ là $0$ ở dòng này và $1$ ở dòng kia; với $X=1$ cũng vậy. Giờ mở cột giữa và chỉ giữ những dòng có $Y=1$: còn 011 và 110. Thấy $X=0$ là biết $Z=1$, thấy $X=1$ là biết $Z=0$. Không dòng nào thay đổi, ta chỉ gạch đi những dòng không hợp với $Y=1$.
+:::
+
+XOR phá vỡ hai trực giác hay gặp: "biết thêm thì liên hệ chỉ có thể yếu đi", và "từng cặp độc lập thì cả nhóm độc lập". IT2.7 sẽ quay lại viết nó thành công thức.
 
 ## IT2.3 | Thông tin tương hỗ: bớt mơ hồ được bao nhiêu
 
-Phần "biết $X$ giúp bớt mơ hồ về $Y$" chính là hiệu $H(Y)-H(Y\mid X)$. Ta gọi nó là *thông tin tương hỗ* (mutual information, viết tắt MI) và ký hiệu $I(X;Y)$. Dùng quy tắc chuỗi, hiệu ấy bằng $H(X)+H(Y)-H(X,Y)$, một biểu thức đối xứng. Vậy $X$ cho biết về $Y$ bao nhiêu thì $Y$ cho biết về $X$ bấy nhiêu.
+Phần "biết $X$ giúp bớt mơ hồ về $Y$" chính là hiệu $H(Y)-H(Y\mid X)$. Ta gọi nó là *thông tin tương hỗ* (mutual information, viết tắt MI) và ký hiệu $I(X;Y)$. Quy tắc chuỗi cho $H(Y\mid X)=H(X,Y)-H(X)$; thay vào, hiệu ấy thành $H(X)+H(Y)-H(X,Y)$, một biểu thức đối xứng. Vậy $X$ cho biết về $Y$ bao nhiêu thì $Y$ cho biết về $X$ bấy nhiêu.
 
-Còn một cách nhìn thứ hai, dùng KL:
+Còn một cách nhìn thứ hai. Viết ba entropy ấy theo định nghĩa rồi gom log lại, mỗi cặp $(x,y)$ góp $p(x,y)\log\frac{p(x,y)}{p(x)\,p(y)}$, và tổng của chúng là một KL:
 
 $$I(X;Y)=D\big(p_{XY}\,\Vert\,p_X\,p_Y\big)$$
 
-Vế phải so phân phối chung thật với phân phối chung mà ta sẽ có **nếu** hai biến độc lập. Từ đây thấy ngay $I\ge0$, và $I=0$ đúng khi hai biến độc lập.
+Vế phải so phân phối chung thật với phân phối chung mà ta sẽ có **nếu** hai biến độc lập. KL không âm, và chỉ bằng $0$ khi hai phân phối trùng nhau (F2). Vậy $I\ge0$, và $I=0$ đúng khi hai biến độc lập.
 
 Với từng cặp giá trị cụ thể, số hạng $\log\frac{p(x,y)}{p(x)\,p(y)}$ vẫn có thể âm. Nó âm khi cặp ấy xuất hiện ít hơn mức ta trông đợi nếu độc lập. Chỉ trung bình của các số hạng mới được bảo đảm không âm.
 
-Cũng đừng đọc MI thành quan hệ nhân quả. Số người cầm ô và số vũng nước trên đường có MI lớn, nhưng cầm ô không tạo ra vũng nước. Cả hai cùng do trời mưa. MI thấy sự phụ thuộc, nó không thấy mũi tên.
+Cũng đừng đọc MI thành quan hệ nhân quả. Số người cầm ô và số vũng nước trên đường có MI lớn, nhưng cầm ô không tạo ra vũng nước. Cả hai cùng do trời mưa, còn MI chỉ báo rằng chúng có liên quan.
 
 ## IT2.4 | Biết thêm mà lại mơ hồ hơn?
 
@@ -81,13 +85,15 @@ Hãy nghĩ tới một bệnh hiếm. Trước khi xét nghiệm, bạn gần nh
 
 Làm thành số: $X=1$ là thuộc nhóm hiếm, với xác suất $1/4$. Khi $X=0$ thì $Y=0$ chắc chắn. Khi $X=1$ thì $Y$ như tung đồng xu cân đối. Xác suất $Y=1$ nói chung là $\tfrac14\cdot\tfrac12=\tfrac18$, nên $H(Y)\approx0{,}544$ bit. Biết mình thuộc nhóm hiếm, độ mơ hồ nhảy lên $1$ bit, cao hơn $0{,}544$. Còn trung bình thì $H(Y\mid X)=\tfrac34\cdot0+\tfrac14\cdot1=0{,}25$ bit, vẫn thấp hơn $0{,}544$ như công thức hứa.
 
-Vậy khi viết, hãy phân biệt $H(Y\mid X)$, một trung bình, với $H(Y\mid X=x)$, một tình huống cụ thể. Dấu "$=x$" bé xíu ấy quyết định câu của bạn đúng hay sai.
+Vậy khi viết, hãy phân biệt $H(Y\mid X)$, một trung bình, với $H(Y\mid X=x)$, một tình huống cụ thể. Bất đẳng thức ở đầu mục chỉ nói về cái thứ nhất.
 
 ## IT2.5 | Xử lý dữ liệu không tạo thêm thông tin
 
-Bạn chụp ảnh một trang sách ($X$ thành $Y$), rồi làm mờ bức ảnh ($Y$ thành $Z$). Bức ảnh mờ có thể cho biết về trang sách nhiều hơn ảnh gốc không? Không thể, và định lý tên *data processing inequality* (DPI) nói đúng điều đó: $I(X;Z)\le I(X;Y)$.
+Bạn chụp ảnh một trang sách ($X$ thành $Y$), rồi làm mờ bức ảnh ($Y$ thành $Z$). Bức ảnh mờ không thể cho biết về trang sách nhiều hơn ảnh gốc. Định lý tên *data processing inequality* (DPI) nói đúng điều đó: $I(X;Z)\le I(X;Y)$.
 
-Điều kiện là ba biến tạo thành chuỗi Markov $X\to Y\to Z$, nghĩa là $Z$ chỉ biết về $X$ thông qua $Y$. Chứng minh chỉ cần quy tắc chuỗi viết theo hai thứ tự. Một mặt, $I(X;Y,Z)=I(X;Y)+I(X;Z\mid Y)$, và số hạng cuối bằng $0$ do tính Markov. Mặt khác, $I(X;Y,Z)=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$. Ghép hai dòng lại là xong.
+Điều kiện là ba biến tạo thành chuỗi Markov $X\to Y\to Z$, nghĩa là $Z$ chỉ biết về $X$ thông qua $Y$. Để chứng minh, ta hỏi cả hai bức ảnh $(Y,Z)$ gộp lại cho biết bao nhiêu về $X$, rồi đếm số ấy theo hai thứ tự. Viết $I(X;Z\mid Y)$ cho phần $Z$ còn cho biết thêm về $X$ khi đã có $Y$; IT2.7 định nghĩa nó đầy đủ.
+
+Xem ảnh gốc trước: $I(X;Y,Z)=I(X;Y)+I(X;Z\mid Y)$. Có ảnh gốc rồi thì ảnh mờ không thêm được gì, nên số hạng cuối bằng $0$ do tính Markov. Xem ảnh mờ trước: $I(X;Y,Z)=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$, vì số hạng cuối không âm. Hai dòng cùng đếm một lượng, nên $I(X;Y)\ge I(X;Z)$.
 
 Thêm nhiễu ngẫu nhiên độc lập khi xử lý vẫn được. Thứ phá định lý là một đường tắt. Nếu bước tạo ra $Z$ còn lén nhìn $X$, hoặc nhận thêm thông tin phụ nào khác, bất đẳng thức không còn áp dụng. Khi vẽ sơ đồ một hệ thống, hãy vẽ đủ mọi đầu vào trước khi gọi tên DPI.
 
@@ -99,9 +105,13 @@ Câu cuối vừa rồi đáng được nói rõ hơn. Nếu chỉ đổi tên c
 
 Ở giữa có một trường hợp đẹp. Gọi $T(Y)$ là một bản tóm tắt của $Y$. Nếu đã biết $T$ mà $Y$ không cho biết thêm gì về $X$, tức $I(X;Y\mid T)=0$, thì $T$ giữ trọn thông tin về $X$. Người ta gọi $T$ là một *thống kê đủ*. Đủ ở đây là đủ cho $X$ này, theo phân phối này. Một embedding đủ để phân loại chủ đề chưa chắc đủ để trả lời câu hỏi về ngày tháng trong cùng đoạn văn.
 
+:::far Trí nhớ của một agent cũng là $T(Y)$
+Agent chỉ thấy từng mảnh của thế giới có thể giữ cả lịch sử, hoặc nén nó thành một phân phối trên các trạng thái, gọi là niềm tin. [R12](lesson:rl-pomdp) cho thấy niềm tin tính từ mô hình đúng là đủ để quyết định, giống $T$ ở đây. Bản tóm tắt hội thoại của một agent LLM cũng là một $T(Y)$, nhưng không có gì bảo đảm nó đủ. Muốn bắt lỗi, hãy tìm hai lịch sử cần hai quyết định khác nhau mà cho ra cùng một bản tóm tắt.
+:::
+
 ## IT2.7 | Thông tin tương hỗ khi đã biết biến thứ ba
 
-Giờ quay lại XOR và viết cho đàng hoàng điều đã thấy ở đó. *Thông tin tương hỗ có điều kiện* làm đúng như tên gọi: với mỗi giá trị $z$, đo mức phụ thuộc giữa $X$ và $Y$ trong thế giới ấy, rồi lấy trung bình theo $p(z)$:
+Mục IT2.5 đã mượn tạm ký hiệu $I(X;Z\mid Y)$, còn XOR thì vẫn chờ một công thức. *Thông tin tương hỗ có điều kiện* làm đúng như tên gọi: với mỗi giá trị $z$, đo mức phụ thuộc giữa $X$ và $Y$ trong thế giới ấy, rồi lấy trung bình theo $p(z)$:
 
 $$I(X;Y\mid Z)=\sum_z p(z)\,D\big(p(X,Y\mid z)\,\Vert\,p(X\mid z)\,p(Y\mid z)\big)$$
 
@@ -121,7 +131,7 @@ Lab dưới đây lập bảng xác suất chung cho ba trường hợp: sao ch�
 
 Bây giờ dùng thông tin tương hỗ cho một câu hỏi thật trong distillation. Ba teacher dự đoán xác suất của token "có" lần lượt là $0{,}9$; $0{,}1$ và $0{,}1$. Chọn ngẫu nhiên một teacher rồi lấy mẫu token từ nó. Kết quả khá khó đoán. Nhưng khó đoán vì mỗi teacher tự phân vân, hay vì các teacher không đồng ý với nhau?
 
-Xác suất "có" trung bình là $0{,}367$, và entropy của phân phối trung bình ấy là $0{,}657$ nat. Trong khi đó mỗi teacher đều khá chắc chắn, entropy riêng chỉ $0{,}325$ nat. Phần chênh $0{,}332$ nat không đến từ teacher nào cả. Nó đến từ sự bất đồng, và chính là thông tin tương hỗ giữa "teacher nào" và "token nào".
+Xác suất "có" trung bình là $0{,}367$, và entropy của phân phối trung bình ấy là $0{,}657$ nat. Trong khi đó mỗi teacher đều khá chắc chắn, entropy riêng chỉ $0{,}325$ nat. Phần chênh $0{,}332$ nat không đến từ teacher nào cả. Nó đến từ sự bất đồng, và chính là thông tin tương hỗ $H(Y)-H(Y\mid T)$ giữa "token nào" ($Y$) và "teacher nào" ($T$).
 
 [[28 formula]]
 % công thức (giữ nguyên): I(T;Y)=H\!\left(\bar p\right)-\frac13\sum_{t}H(p_t)\approx 0{,}657-0{,}325=0{,}332
@@ -131,6 +141,8 @@ Xác suất "có" trung bình là $0{,}367$, và entropy của phân phối trun
 Để thấy con số này phân biệt được gì, hãy tưởng tượng cả ba teacher đều nói $0{,}367$. Dự đoán trung bình vẫn vậy, entropy vẫn $0{,}657$, nhưng thông tin tương hỗ bằng $0$ vì biết tên teacher chẳng giúp gì.
 
 Hai tình huống trông giống nhau ở phân phối trung bình mà cần cách xử lý khác hẳn. Khi mỗi teacher tự phân vân, thêm teacher cùng loại không giúp nhiều. Khi các teacher bất đồng, câu hỏi nên là **ai đáng tin ở loại prompt này**. Lấy trung bình lúc ấy sẽ dạy student một thái độ nửa vời mà không teacher nào có.
+
+Bạn sẽ còn gặp phép trừ này hai lần. [IT5](lesson:it-divergences) dùng nó cho hai nguồn và gọi là Jensen–Shannon, [RM3](lesson:rm-uncertainty) dùng nó để tách "nhãn vốn mơ hồ" khỏi "các reward model bất đồng".
 
 [[30 summary]]
 .items

@@ -18,8 +18,8 @@ Công tắc và đường cong reward
 - Tách một đường trung bình thành các nhóm đề theo trạng thái.
 - Giải thích ba tham số $A$, $B$ và $C_{\text{mid}}$ phụ thuộc vào bộ đề ra sao.
 - Đánh giá xem một dự báo làm từ dữ liệu sớm đáng tin tới đâu.
-.pre FN1 về nhóm đồng nhất, U6 về ScaleRL.
-.next AG10 về cách tạo thêm đề ở mức vừa sức.
+.pre FN1 về nhóm đồng nhất, C2 về việc $p$ gần 0 thì tăng rất chậm, U6 về công thức đường cong của ScaleRL.
+.next FN3 về một kiểu đứng yên mà thêm dữ liệu không chữa được, AG10 về cách tạo thêm đề ở mức vừa sức.
 [[/]]
 
 ## FN2.1 | Đường mượt có thể ghép từ những cú nhảy
@@ -37,9 +37,15 @@ Cách nhìn này đến từ các thí nghiệm nhỏ trong bài viết của [i
 
 ## FN2.2 | Vì sao một đề lại hành xử như công tắc?
 
-Lấy một đề mà mô hình đang giải đúng với xác suất $p$. Với policy gradient, tốc độ tăng của $p$ tỉ lệ với $p(1-p)$, nhân thêm một yếu tố về độ lớn gradient. Hãy xem $p(1-p)$ làm gì ở ba chặng.
+Lấy một đề mà mô hình đang giải đúng với xác suất $p$. Với policy gradient, tốc độ tăng của $p$ tỉ lệ với $p(1-p)$, nhân thêm một yếu tố về độ lớn gradient. [C2](lesson:rlvr-escape-dynamics) đã suy ra điều này trên một mô hình có một tham số. Hãy xem $p(1-p)$ làm gì ở ba chặng.
 
 Khi $p$ rất nhỏ, câu đúng hiếm khi xuất hiện, mô hình không có gì để bắt chước nên gần như đứng yên. Khi $p$ quanh một nửa, trong nhóm lúc nào cũng có cả câu đúng lẫn câu sai để so, nên nó đi nhanh nhất. Khi $p$ gần 1, chẳng còn lỗi nào để sửa. Đứng yên, vọt lên, rồi lại đứng yên: đó chính là một đường chữ S dốc.
+
+:::slow Đếm xem bao nhiêu nhóm có gì để dạy
+Dùng lại phép tính ở FN1: nhóm tám câu chỉ dạy được khi có cả câu đúng lẫn câu sai, và xác suất ấy là $1-p^8-(1-p)^8$.
+
+Với $p=0{,}01$, con số là khoảng $8\%$. Cứ mười hai, mười ba nhóm mới có một nhóm lên tiếng. Với $p=0{,}5$, nó vọt lên hơn $99\%$. Với $p=0{,}99$, nó lại về $8\%$. Cùng một đề, cùng một thuật toán, mà lượng nhóm có ích chênh nhau hơn mười lần tùy đề đang ở chặng nào.
+:::
 
 Lab dựng một bộ đề như vậy. Mỗi đề có một mức compute riêng để bật, rút ngẫu nhiên từ phân phối log-chuẩn, và khoảng 30% số đề được đặt là bất khả, không bao giờ bật. Khi compute tăng dần, ta thấy:
 
@@ -48,7 +54,7 @@ Lab dựng một bộ đề như vậy. Mỗi đề có một mức compute riê
 - Ở $4{,}0$: trung bình $0{,}614$, 56,3% đã bật, 9,5% đang chuyển.
 - Ở $32$: trung bình $0{,}692$, 69,2% đã bật, không còn đề nào đang chuyển.
 
-Hãy nhìn riêng cột "đang chuyển". Lúc đông nhất trong bốn mốc này cũng chỉ có chừng một phần sáu số đề đang thật sự học. Compute bạn đổ vào những đề còn lại hầu như không mua được gì.
+Hãy nhìn riêng tỉ lệ "đang chuyển". Lúc đông nhất trong bốn mốc này cũng chỉ có chừng một phần sáu số đề đang thật sự học. Compute bạn đổ vào những đề còn lại hầu như không mua được gì.
 
 ## FN2.3 | Khớp một đường cong, và ba tham số của nó
 
@@ -71,6 +77,10 @@ Giờ đến phần đáng lo. Ta giữ nguyên các công tắc, tức là gi�
 
 Cả $A$ lẫn $B$ đều đổi mạnh mà không ai đụng tới thuật toán. Vì thế, khi hai báo cáo đưa ra hai giá trị $A$ khác nhau, hãy kiểm tra xem họ có dùng cùng bộ đề không trước khi khen thuật toán nào.
 
+:::far Đường reward là một hàm phân phối tích lũy
+Coi mỗi đề có một "thời điểm bật". Nếu công tắc thật gắt thì độ cao của đường trung bình tại $C$ chính là tỉ lệ đề đã bật trước $C$, tức CDF của thời điểm bật, như ở [PB3](lesson:pb-density). Khi ấy $A$ là phần đề có ngày bật, $C_{\text{mid}}$ là trung vị của chúng, còn $B$ cho biết các thời điểm tụ lại hay rải ra. Đoán trần từ nửa đầu là đoán cái đuôi của một phân phối khi mới thấy phần đầu của nó.
+:::
+
 ## FN2.4 | Dự báo từ nửa đầu nguy hiểm tới mức nào?
 
 Ai cũng muốn chạy một phần ngân sách rồi đoán phần còn lại. Ta thử trong lab, nơi ta biết sẵn đáp án. Chỉ khớp phần dữ liệu có compute không quá 1, phép khớp cho $A=0{,}49$, trong khi trần thật là $0{,}69$. Thêm nhiễu đo như khi chấm trên 256 đề và lặp lại 12 lần, $A$ ước lượng chạy từ $0{,}37$ tới $1{,}00$. Một dự báo rộng như vậy thì gần như chưa nói gì.
@@ -92,7 +102,7 @@ Muốn làm được phép đếm này, bạn phải lưu kết quả của từ
 
 ## FN2.6 | Cách nhìn này sai ở đâu?
 
-Có một thử thách cho chính ý tưởng công tắc. Lấy một đề mà mô hình đúng đều đều với $p=0{,}5$, không học thêm cũng không quên. Mỗi lần đo bạn cho nó thử 8 lần. Vì may rủi, kết quả sẽ nhảy lung tung giữa các lần đo, và trên đồ thị nó trông y như một đề đang bật tắt. Muốn không bị lừa, hãy vẽ thêm khoảng tin cậy hoặc gom nhiều lần đo liền nhau.
+Trước khi đem bảng đếm ấy ra dùng, hãy thử phá chính ý tưởng công tắc. Lấy một đề mà mô hình đúng đều đều với $p=0{,}5$, không học thêm cũng không quên. Mỗi lần đo bạn cho nó thử 8 lần. Vì may rủi, tỉ lệ đúng đo được dao động với độ lệch chuẩn $\sqrt{0{,}25/8}\approx0{,}18$, nên kết quả sẽ nhảy lung tung giữa các lần đo, và trên đồ thị nó trông y như một đề đang bật tắt. Muốn không bị lừa, hãy vẽ thêm khoảng tin cậy hoặc gom nhiều lần đo liền nhau.
 
 Ngoài ra, các đề không độc lập với nhau. Học được một kỹ năng có thể bật cả trăm đề cùng lúc, tạo ra một bậc thang trong đường trung bình. Lab giả định mỗi đề bật riêng lẻ nên sẽ không cho bạn thấy hiện tượng đó. Vậy hãy dùng công tắc như một mô hình tiện để đặt câu hỏi, đừng coi nó là định luật.
 

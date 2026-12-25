@@ -1,0 +1,16 @@
+{
+ "lessons": {
+  "op-beyond-adam": {
+   "from": ["opt-adaptive", "la-spectrum"],
+   "to": "g1-backprop",
+   "role": "Đổi cách biến gradient thành bước đi",
+   "start": "OP2 cho thấy nhân mọi gradient với một hằng số thì Adam đi gần như y hệt: phép chia cho $\\sqrt{\\hat v}$ xóa mất độ lớn. LA3 thì tách một ma trận thành từng hướng, mỗi hướng một độ mạnh. Adam chưa bao giờ nhìn thấy các hướng ấy, vì nó xử lý từng con số riêng lẻ. Ta sẽ ghép hai ý này lại.",
+   "recall": {
+    "q": "Ma trận $\\operatorname{diag}(3,1)$ có hai giá trị kỳ dị nào, và chúng đo điều gì?",
+    "a": "Là $3$ và $1$: độ kéo giãn của hai hướng vuông góc. Lát nữa ta sẽ đưa cả hai về $1$ mà giữ nguyên các hướng."
+   },
+   "end": "Từ cùng một gradient, giờ bạn dựng được bước của SGD, Lion và Muon, và biết so chúng mà không tự lừa mình. Optimizer nào cũng cần gradient tới nơi còn đọc được. F5 cho tín hiệu đi qua một mạng 12 tầng, nơi nó có thể tắt hoặc nổ giữa đường."
+  }
+ },
+ "chapters": {}
+}

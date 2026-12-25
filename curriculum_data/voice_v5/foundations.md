@@ -22,16 +22,16 @@ Một mô hình vừa pre-train xong đã đọc rất nhiều văn bản, nhưn
 - Kể được các giai đoạn post-training và nói được "bập bênh năng lực" là gì.
 - Dùng ba câu hỏi để xếp loại bất kỳ phương pháp post-training nào bạn gặp.
 .pre Không cần gì trước. Phần toán và học sâu được dựng ngay sau bài này.
-.next Chương 2 (GRPO), Chương 3 (OPD), Chương 6 (MOPD) và trang Lộ trình.
+.next B1, bài kế tiếp, mở phần toán. Chương 2 (GRPO), Chương 3 (OPD) và Chương 6 (MOPD) dùng các từ này nhiều nhất.
 [[/]]
 
-Cả khóa học xoay quanh một việc: **huấn luyện tiếp một mô hình ngôn ngữ sau khi nó đã được pre-train**, gọi là post-training. Muốn nói chuyện về việc đó, ta cần thống nhất vài từ. Hãy bắt đầu bằng cách xem mô hình viết ra một câu như thế nào.
+Khóa học xoay quanh một việc: **huấn luyện tiếp một mô hình ngôn ngữ sau khi nó đã được pre-train**, gọi là post-training. Muốn nói chuyện về việc đó, ta cần thống nhất vài từ, bắt đầu từ cách mô hình viết một câu.
 
 ## 1.1 | Mô hình viết từng mẩu chữ một
 
-Khi bạn thấy một câu trả lời hiện dần trên màn hình, đó đúng là cách mô hình làm việc: nó sinh từng **token**, tức một mẩu chữ, có thể là cả một từ hoặc một phần của từ. Ở mỗi bước, mô hình nhìn phần đã viết rồi cho *mọi* token trong từ điển một điểm số thô. Điểm thô đó gọi là **logit**.
+Câu trả lời hiện dần trên màn hình vì mô hình đúng là viết như vậy: nó sinh từng **token**, tức một mẩu chữ, có thể là cả một từ hoặc một phần của từ. Ở mỗi bước, mô hình nhìn phần đã viết rồi cho *mọi* token trong từ điển một điểm số thô. Điểm thô đó gọi là **logit**.
 
-Điểm thô chưa dùng ngay được, vì nó có thể âm, có thể lớn tùy ý. Hàm softmax biến cả dãy điểm thành một **phân phối xác suất**: các số không âm, cộng lại bằng 1, cho biết token nào nên đến tiếp theo với xác suất bao nhiêu.
+Điểm thô có thể âm, có thể lớn tùy ý nên chưa dùng ngay được. Hàm softmax biến cả dãy điểm thành một **phân phối xác suất**: các số không âm, cộng lại bằng 1, cho biết token nào nên đến tiếp theo với xác suất bao nhiêu. Cách làm là lấy $e$ mũ từng điểm rồi chia cho tổng. Ba token có điểm $2$, $1$, $0$ sẽ nhận xác suất khoảng $0{,}67$, $0{,}24$ và $0{,}09$.
 
 Vậy mô hình là một hàm: đưa vào phần văn bản đã có, nhận về phân phối của token tiếp theo. Trong khóa này ta gọi hàm đó là ==policy==, ký hiệu $\pi$. Nó phụ thuộc vào các tham số $\theta$ (những con số được chỉnh khi huấn luyện), nên ta viết $\pi_\theta$.
 
@@ -40,14 +40,14 @@ Vậy mô hình là một hàm: đưa vào phần văn bản đã có, nhận v�
 .cap Xác suất mà policy $\pi_\theta$ gán cho token $y_t$, **khi đã biết** câu hỏi $x$ và các token viết trước đó $y_{<t}$. Dấu gạch đứng đọc là "khi đã biết".
 [[/]]
 
-Hãy nhớ mặt công thức này, vì gần như mọi công thức sau đều được ghép từ nó. Ở hình dưới có năm token với điểm thô cố định. Bạn thử kéo nhiệt độ $T$, con số mà mọi điểm được chia cho trước khi qua softmax, và xem phân phối nhọn lên hay phẳng ra.
+Gần như mọi công thức sau đều được ghép từ công thức này. Ở hình dưới có năm token với điểm thô cố định. Bạn thử kéo nhiệt độ $T$, con số mà mọi điểm được chia cho trước khi qua softmax, và xem phân phối nhọn lên hay phẳng ra.
 
 [[7 viz]]
 % id=softmax
 [[/]]
 
 :::analogy Một nhạc công đang ứng tấu
-Policy giống một nhạc công ứng tấu. Dựa vào những nốt vừa chơi, họ thấy vài nốt tiếp theo hợp tai hơn các nốt khác: nốt Sol 40%, nốt Mi 25%, nốt Đô 10%, và cứ thế. Phân phối xác suất là cảm giác đó viết thành số. Mỗi lần chơi, họ chọn một nốt theo các tỉ lệ ấy, nên hai lần ứng tấu có thể ra hai giai điệu khác nhau.
+Policy giống một nhạc công ứng tấu. Dựa vào những nốt vừa chơi, họ thấy vài nốt hợp tai hơn các nốt khác: nốt Sol 40%, nốt Mi 25%, nốt Đô 10%, và cứ thế. Mỗi lần chơi, họ chọn một nốt theo các tỉ lệ ấy, nên hai lần ứng tấu có thể ra hai giai điệu khác nhau.
 :::
 
 [[9 anim]]
@@ -70,16 +70,16 @@ Pre-training dạy mô hình đoán token kế tiếp trên một kho văn bản
 - **RLVR (RL with Verifiable Rewards):** RL trên những bài mà *máy kiểm tra được đúng sai*, như toán và lập trình. Chỉ cần so đáp án hoặc chạy thử mã.
 
 :::note Nên học RL trước khi đi tiếp
-Hai phương pháp chính của khóa là GRPO và OPD. GRPO tối ưu bằng policy gradient, một kỹ thuật của RL. OPD để mô hình trò (student) tự viết, rồi học từ phân phối mà mô hình thầy (teacher) đưa ra trên chính bài viết đó. Bạn có thể xem OPD như chưng cất trên dữ liệu do trò sinh ra, không cần mô hình chấm điểm riêng.
+Hai phương pháp chính của khóa là GRPO và OPD. GRPO tối ưu bằng policy gradient, một kỹ thuật của RL. OPD để mô hình trò (student) tự viết, rồi học từ phân phối mà mô hình thầy (teacher) đưa ra trên chính bài viết đó, không cần mô hình chấm điểm riêng.
 
-Module RL sẽ cho bạn các khái niệm score gradient, advantage, importance ratio và clipping. Có chúng rồi thì so sánh các mục tiêu này dễ hơn nhiều.
+Module RL sẽ giải thích các từ như advantage (câu này hơn mức trung bình bao nhiêu) và clipping (đi đủ xa thì thôi thưởng thêm).
 :::
 
 ## 1.3 | Đo xem hai phân phối khác nhau bao nhiêu
 
-Trò học theo thầy, vậy làm sao biết trò còn cách thầy bao xa? Cả hai đều đưa ra phân phối trên cùng một từ điển, nên ta cần một thước đo giữa hai phân phối. Thước đo dùng khắp khóa học là **KL divergence**.
+OPD cho trò học theo thầy, vậy làm sao biết trò còn cách thầy bao xa? Cả hai đều đưa ra phân phối trên cùng một từ điển, nên ta cần một thước đo giữa hai phân phối. Khóa học dùng **KL divergence**.
 
-Ý tưởng khá tự nhiên. Lấy những kết quả $y$ mà phân phối $P$ hay sinh ra. Với mỗi kết quả, hỏi $P$ gán cho nó xác suất gấp mấy lần $Q$, lấy log của tỉ số ấy, rồi tính trung bình.
+Lấy những kết quả $y$ mà phân phối $P$ hay sinh ra. Với mỗi kết quả, hỏi $P$ gán cho nó xác suất gấp mấy lần $Q$, lấy log của tỉ số ấy, rồi tính trung bình.
 
 [[17 formula]]
 % công thức (giữ nguyên): \mathrm{KL}[\,P \,\|\, Q\,] = \mathbb{E}_{y \sim P}\!\left[\log \frac{P(y)}{Q(y)}\right]
@@ -88,10 +88,10 @@ Trò học theo thầy, vậy làm sao biết trò còn cách thầy bao xa? C�
 
 Trên một từ điển hữu hạn, KL bằng 0 khi hai phân phối giống hệt nhau. Ở đầu kia, nếu có một kết quả mà $P$ có thể sinh ra còn $Q$ lại cho xác suất đúng bằng 0, KL bằng vô hạn: $Q$ đã tuyên bố điều đó không thể xảy ra, thế mà nó xảy ra.
 
-Vì trung bình được lấy theo $P$, đổi chỗ $P$ và $Q$ nói chung sẽ cho một số khác. Chương 4 dành trọn cho hệ quả của điều này.
+Bạn đã tính thử thước đo này ở HS.7. Với hai bảng $(0{,}9;\,0{,}1)$ và $(0{,}5;\,0{,}5)$, lấy trung bình theo bảng đầu được khoảng $0{,}368$ nat, theo bảng sau được khoảng $0{,}511$ nat (nat là đơn vị khi dùng log tự nhiên). Chương 4 bàn kỹ hệ quả của sự khác nhau này.
 
 :::key KL có chiều, nên luôn hỏi: trung bình theo ai?
-Đổi chỗ $P$ và $Q$ là đổi phân phối làm trọng số, và có thể đổi cả gradient lẫn những chỗ KL vô hạn. Đôi khi hai chiều tình cờ cho cùng một giá trị, nhưng đừng trông vào đó. Khi so hai số KL, hãy chắc chúng cùng chiều, cùng cách lấy trung bình và cùng cơ số log.
+Đổi chỗ $P$ và $Q$ là đổi phân phối làm trọng số, và có thể đổi cả gradient lẫn những chỗ KL vô hạn. Hai chiều có khi bằng nhau, nhưng chỉ là tình cờ. Khi so hai số KL, hãy chắc chúng cùng chiều, cùng cách lấy trung bình và cùng cơ số log.
 :::
 
 ## 1.4 | Giỏi toán lên, viết mã kém đi: cái bập bênh
@@ -116,7 +116,7 @@ Câu trả lời tùy vào dữ liệu, teacher và mục tiêu huấn luyện. 
 
 ## 1.5 | Ba câu hỏi để hiểu mọi phương pháp
 
-Khóa học có hàng chục phương pháp với những cái tên viết tắt rất giống nhau. Bạn không cần thuộc hết. Gặp cái tên nào, hãy hỏi ba câu này trước.
+Khóa học có hàng chục phương pháp với những cái tên viết tắt rất giống nhau. Gặp cái tên nào, hãy hỏi ba câu này trước.
 
 [[26 cards2]]
 .cards
@@ -129,12 +129,12 @@ Thử áp dụng ngay. **GRPO**: dữ liệu do mô hình tự viết thành t�
 
 ## 1.6 | Nên học theo thứ tự nào?
 
-Khóa học khá dài và bạn không phải đi thẳng một mạch. Đây là một thứ tự mà bài sau dùng được kiến thức của bài trước:
+Đây là bản rút gọn của bản đồ LT, xếp để bài sau dùng được kiến thức của bài trước:
 
-1. **Nền toán và mô hình:** đi theo menu từ B1 và CA1, qua F1–F8 cùng các bài nối MC1, ST1, rồi tới LM1–LM2. Các bài thực hành P1–P4, N1, N2 và N5 nằm xen giữa để bạn được chạm vào mã.
+1. **Nền toán và mô hình:** đi theo menu từ B1 và CA1, qua F1–F8 cùng MC1, ST1, rồi tới LM1–LM2. Các bài thực hành P1–P4, N1, N2 và N5 nằm xen giữa.
 2. **RL nền tảng:** R1–R4.
 3. **Lõi của khóa học:** Chương 2 (GRPO) → 3 (OPD) → 4 (KL) → 5 (IcePop) → 6 (MOPD) → các case study 7–10 → C1.
-4. **Nghiên cứu gần đây:** U1–U7 về cải tiến GRPO, ổn định và quên. U8–U12 về value function, PVF, TETHER và agent nghiên cứu dài hạn MIRA. U13–U19 về RL bất đồng bộ, critic, action chunk, macro-step, search agent và bản đồ tổng hợp. Sau đó là A1–A6.
+4. **Nghiên cứu gần đây:** U1–U7 về cải tiến GRPO, ổn định và quên. U8–U12 về value function và agent nghiên cứu dài hạn. U13–U19 về RL bất đồng bộ, critic và search agent. Sau đó là A1–A6.
 5. **Mở rộng theo sở thích:** Offline RL (O1–O6), World Models (W1–W6), Diffusion (D1–D5), Hệ thống (S1–S6), Toán (M1–M4).
 6. **Kết thúc:** Chương 11 (Tổng kết) và D5, nơi bạn tự làm một nghiên cứu nhỏ.
 
@@ -167,17 +167,21 @@ Trước khi vào HF4, bạn nên đọc R3, R4 và R10.
 
 ## 1.9 | Một câu hỏi, ba cách dạy
 
-Giờ ta theo đúng một prompt, "2+3=?", qua ba phương pháp. Tại vị trí ngay trước đáp án, mô hình đang cho token "5" xác suất $0{,}4$, còn $0{,}6$ dành cho một token khác. Nó hơi nghiêng về câu trả lời sai. Ta sửa thế nào?
+Ta thử ba câu hỏi ở 1.5 trên cùng một prompt, "2+3=?", với ba phương pháp. Tại vị trí ngay trước đáp án, mô hình đang cho token "5" xác suất $0{,}4$, còn $0{,}6$ dành cho một token khác. Nó đang nghiêng về câu sai.
 
-**Với [SFT](lesson:sft-objective)**, bài mẫu đã ghi sẵn đáp án "5". Loss tại vị trí này là $-\ln(0{,}4)\approx0{,}916$ nat, và gradient đẩy xác suất của "5" lên. Mô hình không cần tự viết ra "5" lần nào, vì bài mẫu nói thẳng phải viết gì. Phần văn bản đứng trước cũng lấy từ bài mẫu.
+**Với [SFT](lesson:sft-objective)**, bài mẫu đã ghi sẵn đáp án "5". Loss tại vị trí này là $-\ln(0{,}4)\approx0{,}916$ nat, và gradient đẩy xác suất của "5" lên. Mô hình không cần tự viết ra "5" lần nào. Phần văn bản đứng trước cũng lấy từ bài mẫu.
 
-**Với [GRPO](lesson:grpo)**, mô hình tự viết một nhóm câu trả lời, rồi một bộ kiểm tra chấm đúng sai. Giả sử bốn câu được điểm $(1,0,0,1)$. Trung bình là $0{,}5$. Lấy điểm trừ trung bình, ta có advantage $(+0{,}5;\,-0{,}5;\,-0{,}5;\,+0{,}5)$: câu trên trung bình được tăng xác suất, câu dưới bị giảm. Nhiều biến thể còn chia tiếp cho độ lệch chuẩn. Để ý rằng tín hiệu chỉ nói câu này đúng hay sai. Nó không nói ở từng vị trí, mỗi token nên có xác suất bao nhiêu.
+**Với [GRPO](lesson:grpo)**, mô hình tự viết một nhóm câu trả lời, rồi một bộ kiểm tra chấm đúng sai. Giả sử bốn câu được điểm $(1,0,0,1)$. Trung bình là $0{,}5$. Lấy điểm trừ trung bình, ta có advantage $(+0{,}5;\,-0{,}5;\,-0{,}5;\,+0{,}5)$: câu trên trung bình được tăng xác suất, câu dưới bị giảm. Nhiều biến thể còn chia tiếp cho độ lệch chuẩn. Tín hiệu này chỉ nói cả câu đúng hay sai, không nói từng token nên có xác suất bao nhiêu.
 
 **Với [OPD](lesson:opd)**, mô hình cũng tự viết, nhưng lần này có teacher đọc theo. Tại vị trí ấy, nếu teacher cho "5" xác suất $0{,}8$, ta có $\ln(0{,}8/0{,}4)=\ln2$, một số dương: teacher thích token này hơn student, nên tăng nó lên. Ở vị trí khác tín hiệu có thể âm. [KD2](lesson:kd-estimators) chỉ ra khi nào điểm tính trên một token được lấy mẫu như vậy thật sự cho gradient của KL.
 
-Ở đây có một chỗ dễ lẫn. Teacher là nguồn chỉ dẫn, còn mô hình tham chiếu là cái neo để không đi quá xa. Đôi khi cùng một checkpoint giữ cả hai vai, nhưng khi viết loss, bạn hãy tách chúng ra.
+:::far Ba cách dạy, một khuôn cập nhật
+Cả ba đều sửa $\log\pi$ của các token, chỉ khác con số nhân phía trước. SFT nhân $1$ cho mọi token của bài mẫu. GRPO nhân advantage: mọi token của câu thứ hai cùng nhận $-0{,}5$. Một dạng OPD thường gặp nhân số riêng cho từng token, ở đây là $\ln2$. [R3](lesson:rl-pg) lập hẳn một bảng theo cách nhìn này, và nhắc rằng công thức giống nhau chưa chắc tối ưu cùng một thứ.
+:::
 
-Quay lại bập bênh: giả sử một báo cáo ghi điểm toán tăng 3, điểm code giảm 2. Có phải học toán đã làm hỏng code không? Hai con số trung bình chưa nói được. Trước hết hãy chắc rằng điểm được đo trên cùng câu hỏi, cùng mức token khi sinh. Sau đó thử một can thiệp, chẳng hạn bỏ một teacher hoặc đổi cách giao câu hỏi, giữ nguyên student và lượng dữ liệu, rồi so từng câu. Bài [B3](lesson:b-general) nói khi nào thì nên gọi kết quả đó là "quên".
+Có một chỗ dễ lẫn: teacher là nguồn chỉ dẫn, còn mô hình tham chiếu là cái neo để không đi quá xa. Một checkpoint có thể giữ cả hai vai, nhưng khi viết loss, hãy tách chúng ra.
+
+Quay lại bập bênh: giả sử một báo cáo ghi điểm toán tăng 3, điểm code giảm 2. Hai con số trung bình ấy chưa đủ để kết luận học toán đã làm hỏng code. Hãy đo trên cùng câu hỏi, cùng mức token khi sinh. Rồi thử một can thiệp, chẳng hạn bỏ một teacher mà giữ nguyên student và lượng dữ liệu, và so từng câu. Bài [B3](lesson:b-general) nói khi nào thì nên gọi kết quả đó là "quên".
 
 ## 1.10 | Bài tiếp theo của bạn là bài nào?
 

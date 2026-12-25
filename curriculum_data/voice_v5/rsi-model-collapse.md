@@ -18,8 +18,8 @@ Photocopy một bản photocopy, rồi lại photocopy bản mới ấy. Không 
 - Tính tốc độ co lại của phương sai qua các thế hệ.
 - So sánh hai cách dùng dữ liệu: thay mới hoàn toàn và cộng dồn.
 - Giải thích vì sao tự huấn luyện có bộ lọc vẫn tiến bộ được.
-.pre PB2 về kỳ vọng, SI2 về tự huấn luyện.
-.next SI4 về tự ra đề, U4 về entropy.
+.pre PB2 về ước lượng từ ít mẫu và cách tách phương sai, SI2 về vòng tự học có bộ lọc.
+.next SI4 để mô hình tự ra đề mới cho mình. Muốn đọc lại chuyện entropy giảm khi chạy RL thì xem U4.
 [[/]]
 
 ## SI3.1 | Bản sao của bản sao
@@ -28,7 +28,7 @@ Hồi xưa, muốn có tài liệu ôn thi thì đi photocopy, mà thường là
 
 Chuyện tương tự có thể xảy ra khi một mô hình học từ văn bản do phiên bản trước của nó sinh ra. Bài [The Curse of Recursion](https://arxiv.org/abs/2305.17493) gọi hiện tượng này là **model collapse**, và cho thấy phần đuôi của phân phối gốc, tức những điều hiếm gặp, biến mất.
 
-Với tự cải tiến, đây là câu hỏi sống còn. Một vòng lặp ăn dữ liệu của chính nó thì sẽ đi lên hay nhạt dần?
+Muốn nói tới tự cải tiến thì phải trả lời câu này trước: một vòng lặp ăn dữ liệu của chính nó sẽ đi lên hay nhạt dần?
 
 [[4 anim]]
 % scene=collapse id=anim-rsi-model-collapse-1
@@ -39,18 +39,28 @@ Với tự cải tiến, đây là câu hỏi sống còn. Một vòng lặp ăn
 
 Để nhìn rõ cơ chế, ta bỏ hết ngôn ngữ đi, chỉ giữ một đường cong chuông có trung bình 0 và phương sai 1. Mỗi thế hệ làm đúng ba việc: lấy 20 mẫu từ mô hình trước, ước lượng trung bình và phương sai từ 20 mẫu ấy, rồi dùng hai con số đó làm mô hình mới.
 
-Thuật toán không có lỗi nào. Nhưng công thức ước lượng phương sai theo maximum likelihood (chọn tham số khiến dữ liệu dễ xảy ra nhất) có một thói quen nhỏ: tính trung bình qua nhiều lần, nó chỉ cho ra $(n-1)/n$ phương sai thật. Lý do là ta đo độ lệch so với trung bình của chính các mẫu, mà trung bình ấy luôn nằm gần các mẫu hơn trung bình thật. Với $n=20$, mỗi thế hệ giữ lại 95%. Nghe chẳng đáng gì, cho tới khi nhân 20 lần:
+Thuật toán không có lỗi nào. Nhưng công thức ước lượng phương sai theo maximum likelihood (chọn tham số khiến dữ liệu dễ xảy ra nhất) có một thói quen nhỏ: tính trung bình qua nhiều lần, nó chỉ cho ra $(n-1)/n$ phương sai thật. Lý do là ta đo độ lệch so với trung bình của chính các mẫu, mà trung bình ấy luôn nằm gần các mẫu hơn trung bình thật. [PB2](lesson:pb-moments) đã nhắc chuyện này khi so hai cách chia cho $n$ và $n-1$. Với $n=20$, mỗi thế hệ giữ lại 95%. Nghe chẳng đáng gì, cho tới khi nhân 20 lần:
 
 [[8 formula]]
 % công thức (giữ nguyên): \left(\tfrac{19}{20}\right)^{20}\approx 0{,}358
 .cap Mỗi thế hệ mất 5%, sau hai mươi thế hệ phương sai kỳ vọng chỉ còn hơn một phần ba.
 [[/]]
 
+:::slow Vì sao đo quanh trung bình của mẫu thì ra số nhỏ hơn?
+Trung bình thật là 0, và bạn rút được hai mẫu: 1 và 3. Trung bình của chúng là 2. Mỗi mẫu cách 2 đúng một đơn vị, nên phương sai ước lượng là $(1+1)/2=1$.
+
+Đo quanh trung bình thật thì được $(1^2+3^2)/2=5$. Hai mẫu tình cờ cùng nằm bên phải, và trung bình của chúng chạy theo sang phải, nên cả hai trông "gần tâm" hơn sự thật. Mẫu càng ít, tâm càng dễ bị kéo theo như vậy.
+:::
+
 Cùng lúc đó, trung bình cũng đi lang thang. Mỗi thế hệ thêm vào một chút sai số ngẫu nhiên, và không có gì kéo nó về 0. Trong mô phỏng 3.000 lần, bình phương độ lệch của trung bình lên tới 0,64. Vậy có hai kiểu hỏng khác nhau diễn ra cùng lúc: phân phối **hẹp lại**, và nó **trôi đi**.
+
+:::far Phần phương sai đã mất đi đâu?
+Cộng phương sai còn lại với độ trôi: $0{,}358+0{,}64$, xấp xỉ 1, bằng phương sai lúc đầu. Đây là phép tách ở [PB2](lesson:pb-moments), phương sai chung bằng phần *trong* mỗi nhóm cộng phần *giữa* các nhóm, với mỗi nhóm là một chuỗi photocopy. Mỗi thế hệ chuyển một ít từ phần trong sang phần giữa. Gom cả 3.000 chuỗi lại thì, tính trung bình, độ phong phú còn nguyên. Có điều mỗi mô hình chỉ còn giữ một góc hẹp của nó, mà bạn thì chỉ có một mô hình.
+:::
 
 ## SI3.3 | Chuyện hiếm mất trước
 
-Hẹp lại nghĩa là gì khi dữ liệu là ngôn ngữ? Là những chuyện hiếm biến mất trước. Lấy một cách diễn đạt chỉ chiếm 1% dữ liệu, và giả sử thế hệ sau học từ 100 mẫu. Xác suất không mẫu nào chứa nó là $0{,}99^{100}\approx0{,}366$. Hơn một phần ba khả năng là nó mất sạch chỉ trong một thế hệ. Mà đã vắng hoàn toàn thì mô hình học rằng xác suất của nó bằng 0, và nó không bao giờ quay lại.
+Trở lại với ngôn ngữ. Một kho văn bản không có độ lệch chuẩn để đo, nên ở đây hẹp lại nghĩa là những chuyện hiếm biến mất trước. Lấy một cách diễn đạt chỉ chiếm 1% dữ liệu, và giả sử thế hệ sau học từ 100 mẫu. Xác suất không mẫu nào chứa nó là $0{,}99^{100}\approx0{,}366$. Hơn một phần ba khả năng là nó mất sạch chỉ trong một thế hệ. Mà đã vắng hoàn toàn thì mô hình học rằng xác suất của nó bằng 0. SI2.2 đã cho biết phần tiếp theo: thứ có xác suất 0 thì vòng lặp không bao giờ lấy lại được.
 
 Chỗ nguy hiểm là điểm trung bình gần như không đổi. Benchmark thường hỏi những điều phổ biến, và mô hình vẫn trả lời tốt. Thứ đã mất là phương ngữ, lỗi hiếm gặp, cách giải lạ, đúng những thứ mà các vòng khám phá sau sẽ cần tới.
 
@@ -65,7 +75,7 @@ Họ phân tích một mô hình hồi quy tuyến tính. Khi thay mới hoàn t
 .cap Các số hạng nhỏ đi rất nhanh, nên dù cộng thêm bao nhiêu thế hệ, tổng cũng không vượt $1{,}645$.
 [[/]]
 
-Sau 20 thế hệ, cách thay mới cho sai số gấp 20 lần thế hệ đầu, còn cách cộng dồn chỉ gấp 1,6. Lý do khá dễ hiểu: dữ liệu của thế hệ thứ $i$ chỉ chiếm $1/i$ kho, nên nhiễu mới ngày càng bị pha loãng.
+Sau 20 thế hệ, cách thay mới cho sai số gấp 20 lần thế hệ đầu, còn cách cộng dồn chỉ gấp 1,6. Lý do nằm ở phép pha loãng. Dữ liệu của thế hệ thứ $i$ chỉ chiếm $1/i$ kho, nên nhiễu mà nó mang theo bị nhân với $1/i$. Sai số ở đây tính theo bình phương, vậy thế hệ ấy chỉ góp thêm một lượng tỉ lệ với $1/i^2$, đúng số hạng trong tổng ở trên.
 
 Đường cong chuông của ta cũng cho hình dạng ấy. Trong mô phỏng 20 thế hệ, thay mới để lại phương sai 0,32 và độ trôi 0,64. Cộng dồn giữ được phương sai 0,91, độ trôi chỉ 0,08. (Con số 0,32 thấp hơn 0,358 một chút vì mô phỏng còn ước lượng thêm một lần ở cuối, và vì nó có sai số ngẫu nhiên.)
 
@@ -73,7 +83,7 @@ Sau 20 thế hệ, cách thay mới cho sai số gấp 20 lần thế hệ đầ
 
 ## SI3.5 | Vậy sao STaR vẫn chạy được?
 
-Ở [SI2](lesson:rsi-self-training), mô hình cũng học từ bài mình viết mà lại giỏi lên. Mâu thuẫn chăng? Khác biệt nằm ở **thông tin mới**. Máy photocopy không nhận gì từ bên ngoài. Còn trong STaR, bộ kiểm tra đáp số bơm thêm một mẩu thông tin vào mỗi bài: đúng hay sai. Ta đặt các trường hợp cạnh nhau:
+Ở [SI2](lesson:rsi-self-training), mô hình cũng học từ bài mình viết mà lại giỏi lên. Hai chuyện nghe mâu thuẫn, nhưng chúng khác nhau ở **thông tin mới**. Máy photocopy không nhận gì từ bên ngoài. Còn trong STaR, bộ kiểm tra đáp số bơm thêm một mẩu thông tin vào mỗi bài: đúng hay sai. Ta đặt các trường hợp cạnh nhau:
 
 - Không lọc, thay mới hoàn toàn: hẹp lại và trôi đi.
 - Không lọc, cộng dồn: sai số có trần, nhưng cũng không tiến bộ.

@@ -18,8 +18,8 @@ Hai người cùng làm một việc, chỉ được điểm khi cả hai làm �
 - Suy ra vì sao gradient của cả đội cộng score của mọi hành động, theo thứ tự nhân quả.
 - Tính chính xác trung bình và phương sai của gradient khi có và không có baseline phản thực, rồi xem một phản ví dụ khi các agent hành động nối tiếp.
 - Phân biệt mặt nạ loss với đóng băng, và importance ratio của cả đội với ratio của một người.
-.pre R3, R4, PG3, PG5 và MR15; xác suất có điều kiện ở B2.
-.next MR15, MR9, SY1 và SY2.
+.pre R3 về REINFORCE và baseline; R4 về tỉ số của PPO; PG3 về baseline theo nhóm; PG5 về tử số và mẫu số; MR15 về thưởng cho cả đội; xác suất có điều kiện ở B2.
+.next Đọc lại bảng kết quả của MR15 với tờ ghi chú ở RF2.9 trong tay; MR9, SY1 và SY2 về cách chứng minh một hệ thống thật sự tốt lên.
 [[/]]
 
 ## RF2.1 | Nhiều lần gọi, một policy, một xác suất chung
@@ -28,7 +28,7 @@ Một đội có CEO và vài chuyên gia, tất cả là cùng một mô hình 
 
 Mỗi quyết định thứ $j$ do một agent đưa ra khi đã thấy lịch sử $h_j$ và đang đóng một vai, với xác suất $\pi_\theta(a_j\mid h_j,\text{vai}_j)$. Xếp mọi quyết định theo thứ tự thời gian. Xác suất của cả lần chạy là tích của các xác suất này, nhân với phần của môi trường. Tin nhắn của người trước nằm trong lịch sử của người sau, nên ta không cần giả định các agent độc lập với nhau.
 
-Lấy log, tích thành tổng. Nếu phần của môi trường không chứa $\theta$, đạo hàm của nó bằng 0, và ta còn lại
+Lấy log, tích thành tổng. Nếu phần của môi trường không chứa $\theta$, đạo hàm của nó bằng 0. Áp mẹo log-derivative như ở [R3](lesson:rl-pg), tức lấy điểm nhân với đạo hàm của log-xác suất (đạo hàm ấy gọi là score), ta còn lại
 
 $$\nabla_\theta\,\mathbb E[R]=\mathbb E\Big[R\sum_j\nabla_\theta\log\pi_\theta(a_j\mid h_j)\Big]$$
 
@@ -48,22 +48,24 @@ Phép suy luận trên dựa vào hai điều ngầm. Một là $R$ chỉ phụ 
 
 ## RF2.2 | Hai người, bốn khả năng, một gradient
 
-Ta lấy đội nhỏ nhất có thể. Hai người A và B hành động cùng lúc và độc lập, mỗi người chọn 1 với xác suất $p$, chọn 0 với xác suất $1-p$. Cả hai dùng chung một logit $z$. Đội được điểm khi cả hai cùng chọn 1, tức $R=AB$.
+Công thức trên nói điểm chung vẫn dạy được mọi người. Muốn tin, ta tính trọn một trường hợp, với đội nhỏ nhất có thể. Hai người A và B hành động cùng lúc và độc lập, mỗi người chọn 1 với xác suất $p$, chọn 0 với xác suất $1-p$. Cả hai dùng chung một logit $z$, với $p=\sigma(z)$. Đội được điểm khi cả hai cùng chọn 1, tức $R=AB$.
 
 Tính thẳng trước. Điểm trung bình là $J=p^2$. Đạo hàm của $p$ theo $z$ là $p(1-p)$, nên $dJ/dz=2p\cdot p(1-p)=2p^2(1-p)$. Tại $p=0{,}5$, gradient thật bằng $0{,}25$.
 
-Giờ xem REINFORCE có tìm ra con số ấy không. Score của mỗi người là $A-p$ và $B-p$, nên mỗi lần chạy cho ước lượng $R[(A-p)+(B-p)]$. Có bốn khả năng, mỗi khả năng xác suất $0{,}25$:
+Giờ xem REINFORCE có tìm ra con số ấy không. Khi A chọn 1, score là đạo hàm của $\log p$ theo $z$, bằng $1-p$. Khi A chọn 0, nó là đạo hàm của $\log(1-p)$, bằng $-p$. Viết gọn cả hai là $A-p$. Của B tương tự là $B-p$, nên mỗi lần chạy cho ước lượng $R[(A-p)+(B-p)]$. Có bốn khả năng, mỗi khả năng xác suất $0{,}25$:
 
 - $(0,0)$, $(0,1)$ và $(1,0)$: điểm bằng 0 nên ước lượng bằng $0$.
 - $(1,1)$: điểm bằng 1 nên ước lượng bằng $0{,}5+0{,}5=1$.
 
-Trung bình là $0{,}25$, đúng bằng gradient thật. Vậy điểm chung dạy được, đúng về kỳ vọng. Nhưng nhìn từng lần chạy: ba phần tư thời gian ta không học được gì, phần còn lại nhận một cú đẩy lớn gấp bốn lần giá trị thật. Phương sai là $3/16$.
+Trung bình là $0{,}25$, đúng bằng gradient thật. Vậy điểm chung dạy được, đúng về kỳ vọng. Nhưng nhìn từng lần chạy: ba phần tư thời gian ta không học được gì, phần còn lại nhận một cú đẩy lớn gấp bốn lần giá trị thật. Phương sai là trung bình của bình phương trừ bình phương của trung bình: $0{,}25\times1^2-0{,}25^2=3/16$.
 
-Còn một chuyện nữa: ở lần $(1,0)$, A đã làm đúng phần của mình mà không nhận được tín hiệu nào. Gọi phần thưởng là "tập thể" không làm loại nhiễu ấy biến mất. Các công thức thực tế như GRPO hay CISPO còn chuẩn hóa theo nhóm, chặn ratio, lọc mẫu và dùng lại dữ liệu cũ, mỗi bước đều làm ước lượng khác đi, nên tính đúng về kỳ vọng ở đây không tự động chuyển sang chúng. Những con số này tính trọn trên ví dụ hai người, không phải phương sai đo từ Avalon.
+Còn một chuyện nữa: ở lần $(1,0)$, A đã làm đúng phần của mình mà không nhận được tín hiệu nào. Gọi phần thưởng là "tập thể" không làm loại nhiễu ấy biến mất.
+
+Các công thức thực tế như GRPO hay CISPO còn chuẩn hóa theo nhóm, chặn ratio, lọc mẫu và dùng lại dữ liệu cũ, mỗi bước đều làm ước lượng khác đi, nên tính đúng về kỳ vọng ở đây không tự động chuyển sang chúng. Những con số này tính trọn trên ví dụ hai người, không phải phương sai đo từ Avalon.
 
 ## RF2.3 | "Nếu tôi làm khác đi thì sao?"
 
-Muốn bớt nhiễu, ta trừ điểm của đội cho một baseline. Baseline tốt cho A nên trả lời câu hỏi: nếu B vẫn làm như vừa rồi, còn A hành động ngẫu nhiên theo policy, thì đội được bao nhiêu? Phần chênh so với mức ấy mới là do lựa chọn của A.
+Muốn bớt nhiễu, ta lấy điểm của đội trừ đi một baseline, như đã làm ở R3. Cái mới là mỗi người có baseline của riêng mình. Baseline tốt cho A nên trả lời câu hỏi: nếu B vẫn làm như vừa rồi, còn A hành động ngẫu nhiên theo policy, thì đội được bao nhiêu? Phần chênh so với mức ấy mới là do lựa chọn của A.
 
 Viết tổng quát cho agent $i$, giữ hành động $a_{-i}$ của người khác và lấy trung bình theo hành động của $i$:
 
@@ -71,13 +73,17 @@ $$b_i=\sum_{a_i'}\pi_i(a_i'\mid o_i)\,Q(s,(a_{-i},a_i'))$$
 
 Vì $b_i$ không phụ thuộc vào hành động mà $i$ thật sự đã chọn, nhân nó với score rồi lấy trung bình thì ra 0. Trừ nó đi không làm lệch gradient. Đây là ý tưởng của COMA; phương pháp này học một critic tập trung để ước lượng $Q$.
 
-Trong ví dụ của ta, $Q(A,B)=AB$ đã biết chính xác. Baseline của A là $b_A=pB$, của B là $b_B=pA$. Tính lại bốn khả năng với $p=0{,}5$:
+Trong ví dụ của ta, $Q(A,B)=AB$ đã biết chính xác. Giữ nguyên $B$ và để A chọn lại: với xác suất $p$ A chọn 1 và đội được $B$ điểm, còn lại đội được 0. Vậy baseline của A là $b_A=pB$, và tương tự của B là $b_B=pA$. Tính lại bốn khả năng với $p=0{,}5$:
 
 - $(0,0)$: $0$.
 - $(1,0)$ và $(0,1)$: mỗi trường hợp cho $0{,}25$. Lấy $(1,0)$: phần của A bằng 0 vì B đã hỏng nên A làm gì cũng thế; phần của B là $(0-0{,}5)(0-0{,}5)=0{,}25$, tức B nên chọn 1 nhiều hơn.
 - $(1,1)$: $0{,}5\times0{,}5+0{,}5\times0{,}5=0{,}5$.
 
-Trung bình vẫn là $0{,}25$. Phương sai còn $1/32$, nhỏ hơn 6 lần so với $3/16$. Lần chạy thất bại giờ cũng dạy được điều gì đó, và dạy đúng người.
+:::slow Hai số âm nhân nhau, sao lại thành "nên chọn 1"?
+Xét B ở lần $(1,0)$: B đã chọn 0. Thừa số thứ hai là score, $0-0{,}5=-0{,}5$. Dấu âm nghĩa là muốn lựa chọn vừa rồi dễ xảy ra hơn thì phải *hạ* logit, vì lựa chọn ấy là 0. Thừa số thứ nhất, $0-0{,}5=-0{,}5$, nói kết quả kém hơn mức đáng chờ đợi, nên ta làm ngược lại. Ngược của hạ là nâng: tích $+0{,}25$ nâng logit, và B sẽ chọn 1 nhiều hơn.
+:::
+
+Trung bình vẫn là $0{,}25$. Phương sai còn $(0{,}25^2+0{,}25^2+0{,}5^2)/4-0{,}25^2=1/32$, nhỏ hơn 6 lần so với $3/16$. Lần chạy thất bại giờ cũng dạy được điều gì đó, và dạy đúng người.
 
 Đừng vội tin rằng lúc nào cũng thế. Ta đang biết $Q$ một cách hoàn hảo; ngoài thực tế critic phải học và có sai số, agent chỉ thấy một phần trạng thái, đội đông hơn và việc dài hơn. Ngay trong ví dụ này, chỉ cần đổi $p$ là câu chuyện có thể đảo ngược, và lab cuối bài sẽ cho bạn thấy.
 
@@ -85,11 +91,15 @@ Trung bình vẫn là $0{,}25$. Phương sai còn $1/32$, nhỏ hơn 6 lần so 
 
 Ở trên, baseline của A dùng hành động của B, và mọi thứ ổn. Vậy cứ thông tin của người khác là dùng được? Ta đổi một chi tiết: B không còn hành động cùng lúc, mà đọc lựa chọn của A rồi lặp lại y nguyên. Vậy $B=A$, và điểm cuối cùng là $R=A$.
 
-Gradient thật theo logit của A là đạo hàm của $p$, tức $p(1-p)$, bằng $0{,}25$ khi $p=0{,}5$. Giờ dùng $b=B$ làm baseline cho A. Ước lượng là $(R-B)(A-p)$. Nhưng $R=A=B$, nên hiệu đầu tiên luôn bằng 0. Mọi lần chạy đều cho 0. A không bao giờ học được gì, và không có thông báo lỗi nào.
+Gradient thật theo logit của A là đạo hàm của $p$, tức $p(1-p)$, bằng $0{,}25$ khi $p=0{,}5$. Giờ dùng $b=B$ làm baseline cho A. Ước lượng là $(R-B)(A-p)$. Nhưng $R=A=B$, nên hiệu đầu tiên luôn bằng 0. Lần chạy nào cũng cho 0, nên A không bao giờ học được gì, mà chương trình cũng chẳng báo lỗi.
 
 Chỗ hỏng nằm ở quan hệ nhân quả. Câu của B là hệ quả của A, nên biết B là biết A đã làm gì. Trừ đi B là trừ luôn công của A. Khi hai người hành động cùng lúc, chuyện này không xảy ra. Khi các agent LLM nói chuyện nối tiếp hoặc bất đồng bộ, nó xảy ra thường xuyên.
 
 Vì vậy đừng bê nguyên công thức "giữ hành động người khác cố định" của COMA vào một cuộc trò chuyện nhiều lượt. Hãy hỏi: tại lúc A quyết định, thông tin này đã có chưa? Nếu chưa, muốn dùng nó thì phải có một critic hoặc một phép can thiệp phản thực được thiết kế cho đúng trình tự ấy. [PG3](lesson:pg-group-statistics) có một kiểu rò rỉ họ hàng, xảy ra khi các mẫu trong nhóm tương quan với nhau.
+
+:::far Critic được xem đáp án, sao lại không sao?
+Ở [U9](lesson:u-pvf), critic cầm cả đáp án của đề bài mà gradient vẫn không lệch. Nghe thì đó là thông tin "mạnh" hơn nhiều so với lời của B. Khác biệt nằm ở chỗ thông tin ấy có thay đổi theo hành động không. Đáp án đã có từ trước, A viết gì nó cũng vậy, nên trừ nó đi vẫn ra 0 về trung bình. Lời của B thì đổi theo A. U9 xếp những token phía sau của chính câu đang chấm vào loại không hợp lệ, cũng vì lý do này.
+:::
 
 ## RF2.5 | Baseline đúng về xác suất, vẫn có thể sai trong mã
 
@@ -108,7 +118,7 @@ Vậy có hai câu hỏi độc lập cho mỗi baseline. Nó có biết trướ
 
 ## RF2.6 | Cùng một tin nhắn, hai cách đối xử
 
-B viết cho A: "Hàm này thiếu trường hợp danh sách rỗng." Với B, mỗi token là một hành động, có score và được tính loss. Với A, đó là thứ đọc được, giống như kết quả của một công cụ. Nếu bạn gộp nhật ký của hai người rồi tính loss trên mọi token, tin nhắn này bị đếm hai lần.
+Baseline xong rồi, còn lại câu hỏi ở RF2.1: hành động nào được cộng vào tổng? B viết cho A: "Hàm này thiếu trường hợp danh sách rỗng." Với B, mỗi token là một hành động, có score và được tính loss. Với A, đó là thứ đọc được, giống như kết quả của một công cụ. Nếu bạn gộp nhật ký của hai người rồi tính loss trên mọi token, tin nhắn này bị đếm hai lần.
 
 A không bị chấm trên tin nhắn ấy, nhưng những gì A viết *sau khi đọc nó* thì có. Gradient từ các token đó chạy ngược qua attention, qua embedding của tin nhắn, về trọng số chung. Vì vậy mặt nạ loss bằng 0 không có nghĩa là phần ấy bị đóng băng.
 
@@ -122,7 +132,7 @@ Chỉ trường hợp $(1,1)$ có điểm. Đội cũ rơi vào đó với xác 
 
 Nếu chỉ lấy ratio của A, bằng 2, ta được $1/16\times2=0{,}125$. Con số này chỉ còn một nửa, vì nó trả lời câu hỏi khác: chuyện gì xảy ra nếu một mình A đổi policy. Dùng chung trọng số không cho phép chọn một "đại diện" rồi lấy ratio của người ấy.
 
-Tổng quát, ratio của cả lần chạy là tích các ratio ở mọi hành động do policy đang học đưa ra, với điều kiện môi trường không đổi và đội cũ có khả năng đi tới mọi nơi đội mới đi. Với đội đông hay lần chạy dài, tích của hàng nghìn số như vậy sẽ dồn trọng số vào vài lần chạy. Vì thế khi huấn luyện LLM người ta thường chặn ratio hoặc chỉ dùng ratio từng token. Các cách ấy đổi cả độ lệch lẫn phương sai, nên hãy gọi chúng là mục tiêu thay thế. Ví dụ ở đây chỉ cho biết phép hiệu chỉnh đúng trông ra sao, chưa khuyên bạn dùng nguyên tích ấy để huấn luyện.
+Tổng quát, ratio của cả lần chạy là tích các ratio ở mọi hành động do policy đang học đưa ra, với điều kiện môi trường không đổi và đội cũ có khả năng đi tới mọi nơi đội mới đi. Đây là cùng một phép nhân với tỉ số của cả câu ở [TM1](lesson:tm-policy-laws), nơi mỗi token góp một thừa số; ở đây thừa số đến từ nhiều người. Với đội đông hay lần chạy dài, tích của hàng nghìn số như vậy sẽ dồn trọng số vào vài lần chạy. Vì thế khi huấn luyện LLM người ta thường chặn ratio hoặc chỉ dùng ratio từng token. Các cách ấy đổi cả độ lệch lẫn phương sai, nên hãy gọi chúng là mục tiêu thay thế. Ví dụ ở đây chỉ cho biết phép hiệu chỉnh đúng trông ra sao, chưa khuyên bạn dùng nguyên tích ấy để huấn luyện.
 
 ## RF2.8 | Khi số người trong đội cũng thay đổi
 

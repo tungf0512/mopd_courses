@@ -20,27 +20,27 @@ Tung một đồng xu mười lần, thấy bảy lần ngửa. Bạn đoán đ�
 - Suy ra MLE cho vài ví dụ đơn giản, từ đó thấy MSE và cross-entropy có chung một gốc.
 - Chứng minh KL không âm, và biết code RL ước lượng KL từ mẫu ra sao.
 - Phân biệt loss trên dữ liệu, loss trên nguồn sinh dữ liệu, và loss tốt nhất mà một họ mô hình đạt được.
-.pre F1 (kỳ vọng, phân phối); đạo hàm cơ bản và các tính chất của log.
-.next F8 (perplexity), Chương 3–4 (OPD và các cách ước lượng KL), Chương 6 (MOPD), B4 (SFT), B6 (Bradley–Terry cũng là MLE), U7 (dùng KL để dự đoán mức quên).
+.pre F1 về kỳ vọng và phân phối; đạo hàm cơ bản; hai tính chất của log là luôn tăng và biến tích thành tổng.
+.next B4 dùng đúng loss này cho SFT, F8 đổi nó thành perplexity. Chương 3–4 và Chương 6 lấy KL làm loss khi học từ teacher. B6 cho thấy Bradley–Terry cũng là MLE, U7 dùng KL để dự đoán mức quên.
 [[/]]
 
 Quay lại đồng xu ở trên. Có vô số giá trị "xác suất ngửa" có thể sinh ra bảy lần ngửa trong mười lần tung, nhưng chúng không hợp lý ngang nhau. Một đồng xu với xác suất ngửa $0{,}01$ gần như không bao giờ cho kết quả ấy. Vậy ta chọn giá trị làm cho dữ liệu đã thấy **dễ xảy ra nhất**. Cách chọn này tên là *maximum likelihood estimation*, viết tắt MLE.
 
-Xác suất của cả tập dữ liệu là tích của rất nhiều số nhỏ, dễ bé tới mức máy làm tròn về $0$. Lấy log thì tích thành tổng. Vì $\log$ là hàm tăng, tham số tốt nhất không thay đổi. Thêm một dấu trừ, bài toán "tìm lớn nhất" thành "tìm nhỏ nhất", và ta có *negative log-likelihood* (NLL), đúng là loss mà ta vẫn huấn luyện mô hình để giảm.
+Xác suất của cả tập dữ liệu, coi như một hàm của tham số, gọi là *likelihood*. Nó là tích của rất nhiều số nhỏ, dễ bé tới mức máy làm tròn về $0$. Lấy log thì tích thành tổng, và vì $\log$ là hàm tăng nên tham số tốt nhất không thay đổi. Thêm một dấu trừ, bài toán "tìm lớn nhất" thành "tìm nhỏ nhất". Ta có *negative log-likelihood* (NLL), chính là loss mà mô hình ngôn ngữ được huấn luyện để giảm.
 
 [[2 mathdeep]]
 .name Từ likelihood tới cross-entropy
 .read
 - \log p_\theta(y_i\mid x_i) :: Log của xác suất mà mô hình gán cho nhãn đúng $y_i$ khi thấy đầu vào $x_i$.
 - -\tfrac{1}{N}\sum_i \log p_\theta :: NLL trung bình trên $N$ mẫu, cũng là cross-entropy giữa nhãn quan sát được và phân phối mô hình dự đoán.
-.whole Tìm tham số làm dữ liệu dễ xảy ra nhất cũng là tìm tham số có NLL trung bình nhỏ nhất. Hai việc cho cùng một nghiệm khi trọng số của các mẫu giữ nguyên. Khi nhãn cố định và là một phân phối hợp lệ, gradient của NLL còn trùng với gradient của KL.
-.intuition Nhãn chỉ có hai giá trị thì NLL rút gọn thành **binary cross-entropy**. Nhãn có nhiều lớp và mô hình dùng softmax thì nó thành **softmax cross-entropy**. Hai cái tên quen thuộc, cùng một ý.
+.whole Tìm tham số làm dữ liệu dễ xảy ra nhất cũng là tìm tham số có NLL trung bình nhỏ nhất. Hai việc cho cùng một nghiệm khi trọng số của các mẫu giữ nguyên.
+.intuition Nhãn chỉ có hai giá trị thì NLL rút gọn thành **binary cross-entropy**. Nhãn có nhiều lớp và mô hình dùng softmax thì nó thành **softmax cross-entropy**.
 .origin Nếu các mẫu độc lập, likelihood của tập dữ liệu là tích các likelihood. Với một chuỗi token, ta dùng quy tắc nhân xác suất có điều kiện nên không cần giả định các token độc lập. Trọng số, mặt nạ và cách lấy trung bình quyết định bạn đang tối ưu đúng mục tiêu nào; IT3 và IT8 tách từng trường hợp.
 [[/]]
 
 ## F2.1 | Ba đại lượng: entropy, cross-entropy và KL
 
-Cái tên "cross-entropy" vừa xuất hiện mà chưa được giải thích, nên giờ ta dừng lại ở nó. Lấy một ví dụ có ba kết quả: phân phối thật là $p=(0{,}7;\,0{,}2;\,0{,}1)$, còn mô hình tin là $q=(0{,}5;\,0{,}3;\,0{,}2)$.
+Cái tên "cross-entropy" vừa xuất hiện mà chưa được giải thích. Lấy một ví dụ có ba kết quả: phân phối thật là $p=(0{,}7;\,0{,}2;\,0{,}1)$, còn mô hình tin là $q=(0{,}5;\,0{,}3;\,0{,}2)$.
 
 Ta sẽ gọi $-\log$ của xác suất là *độ bất ngờ*: chuyện càng hiếm thì khi xảy ra càng bất ngờ. Từ đó có ba câu hỏi, mỗi câu cho một đại lượng.
 
@@ -48,7 +48,11 @@ Ta sẽ gọi $-\log$ của xác suất là *độ bất ngờ*: chuyện càng 
 - Nếu tôi tin vào $q$ trong khi sự thật là $p$, trung bình tôi bất ngờ bao nhiêu? Đó là **cross-entropy** $H(p,q)=-\sum_i p_i\log q_i$. Ở đây nó bằng khoảng $0{,}8869$ nat.
 - Phần bất ngờ thừa ra vì tin sai là bao nhiêu? Đó là **KL**, $D_{KL}(p\Vert q)=\sum_i p_i\log\frac{p_i}{q_i}$, bằng khoảng $0{,}0851$ nat.
 
-Bạn thử trừ hai số đầu: $0{,}8869-0{,}8018=0{,}0851$. Không phải trùng hợp, và công thức bên dưới nói vì sao.
+Bạn thử trừ hai số đầu: $0{,}8869-0{,}8018=0{,}0851$, đúng bằng KL. Trùng khớp này luôn xảy ra, với mọi $p$ và $q$.
+
+:::slow Sao lại trung bình theo $p$ mà bất ngờ theo $q$?
+Bốn ngày thì ba nắng, một mưa, còn bạn đinh ninh là $50/50$. Sự thật quyết định mỗi loại ngày tới mấy lần. Niềm tin của bạn quyết định mỗi lần bất ngờ bao nhiêu: ngày nào cũng $-\log_2\tfrac12=1$ (log cơ số $2$, đơn vị là bit). Nếu biết đúng tỉ lệ, ngày nắng chỉ còn $0{,}415$ bit, ngày mưa lên $2$ bit, trung bình $(3\times0{,}415+2)/4\approx0{,}811$. Phần hơn, $1-0{,}811=0{,}189$ bit, là KL.
+:::
 
 [[5 mathdeep]]
 .name Cross-entropy tách làm hai phần
@@ -56,7 +60,7 @@ Bạn thử trừ hai số đầu: $0{,}8869-0{,}8018=0{,}0851$. Không phải t
 - H(p) :: Entropy của phân phối đích. Khi đích cố định, số này không đổi dù mô hình thay đổi thế nào.
 - D_{KL}(p\Vert q)\ge 0 :: Phần thừa ra do $q$ lệch khỏi $p$. Nó không bao giờ âm và chỉ bằng $0$ khi $p=q$.
 .whole Loss bằng phần bất định có sẵn của dữ liệu cộng với phần sai của mô hình. Nếu đích cố định, giảm cross-entropy và giảm KL kéo mô hình theo cùng một gradient, dù hai con số khác nhau.
-.intuition Hai bài toán có $H(p)$ khác nhau thì cross-entropy của chúng cũng khác nhau, kể cả khi mô hình đều khớp hoàn hảo. Vì vậy cross-entropy cao hơn chưa chắc là khớp kém hơn. Nếu chính đích cũng đang được học, $H(p)$ thay đổi theo và không bỏ qua được nữa; IT3 có một ví dụ.
+.intuition Hai bài toán có $H(p)$ khác nhau thì cross-entropy của chúng cũng khác nhau, kể cả khi mô hình đều khớp hoàn hảo. Vì vậy cross-entropy cao hơn chưa chắc là khớp kém hơn.
 .origin Viết $\log\tfrac{p}{q}=\log p-\log q$ trong công thức KL, nhân với $p$ rồi cộng lại, bạn sẽ thu được đẳng thức này.
 [[/]]
 
@@ -76,7 +80,7 @@ Entropy còn có một cách đọc quen thuộc là độ dài mã trung bình 
 
 ## F2.2 | Đổi chiều KL thì được một mô hình khác
 
-Trong ví dụ trên, $p$ đứng trước và $q$ đứng sau. Đổi chỗ chúng có sao không? Có: nói chung $D_{KL}(p\Vert q)\ne D_{KL}(q\Vert p)$, vì phân phối đứng trước là phân phối được dùng để lấy trung bình.
+Trong ví dụ trên, $p$ đứng trước và $q$ đứng sau. Đổi chỗ chúng thì con số nói chung cũng đổi, $D_{KL}(p\Vert q)\ne D_{KL}(q\Vert p)$, vì phân phối đứng trước là phân phối được dùng để lấy trung bình.
 
 Khác biệt lộ rõ nhất khi mô hình quá đơn giản so với đích. Giả sử đích $p$ có hai quả đồi tách biệt, còn $q$ chỉ được phép là một quả đồi. Nó phải chọn: trải rộng ra để phủ cả hai, hay ôm gọn một quả? Bấm thử trong hình dưới để xem mỗi chiều KL chọn cách nào.
 
@@ -98,11 +102,9 @@ Từ đó có hai biệt danh *mode-covering* (phủ các đỉnh) và *mode-see
 
 ## F2.3 | Vì sao thông tin lại là $-\log p$?
 
-Nãy giờ ta dùng $-\log p$ làm độ bất ngờ mà chưa hỏi vì sao không phải $1-p$ hay $1/p$. Hãy nghĩ tới hai chuyện không liên quan gì tới nhau, chẳng hạn hôm nay trời mưa và đội bóng bạn thích thắng. Nếu cả hai cùng xảy ra, ta muốn tổng độ bất ngờ là hai độ bất ngờ cộng lại. Nhưng xác suất của hai sự kiện độc lập thì **nhân** với nhau. Hàm biến tích thành tổng (với điều kiện đủ đều đặn) chính là logarit, còn dấu trừ để chuyện hiếm có giá trị lớn.
+Nãy giờ ta dùng $-\log p$ làm độ bất ngờ mà chưa hỏi vì sao không phải $1-p$ hay $1/p$. Hãy nghĩ tới hai chuyện không liên quan gì tới nhau, chẳng hạn hôm nay trời mưa và đội bóng bạn thích thắng. Nếu cả hai cùng xảy ra, ta muốn tổng độ bất ngờ là hai độ bất ngờ cộng lại. Nhưng xác suất của hai sự kiện độc lập thì **nhân** với nhau. Hàm biến tích thành tổng, nếu ta đòi thêm nó thay đổi liên tục, chỉ có thể là logarit. Dấu trừ để chuyện hiếm có giá trị lớn.
 
 Cơ số của log chỉ quyết định đơn vị. Dùng $\log_2$ ta có *bit*, dùng log tự nhiên ta có *nat*. Tung đồng xu cân đối cho đúng $1$ bit. Một kết quả có xác suất $1/8$ mang $3$ bit, như thể phải trả lời ba câu hỏi có/không để đoán ra nó. Hình ảnh ấy đúng về mặt trung bình lý tưởng; một bộ mã thật với độ dài nguyên có thể lệch đi, và [IT1](lesson:it-coding) dựng hẳn một bộ mã ba ký hiệu để bạn thấy.
-
-Nhìn lại từ đây, entropy là độ bất ngờ trung bình khi bạn biết đúng $p$. Cross-entropy vẫn lấy trung bình theo $p$, nhưng độ bất ngờ được tính bằng niềm tin $q$. KL là cái giá phải trả thêm vì dùng nhầm niềm tin.
 
 ## F2.4 | Tính tay vài entropy cho quen
 
@@ -115,9 +117,9 @@ Một công thức chỉ trở nên quen khi ta đã thay số vào nó vài l�
 
 ## F2.5 | Từ đồng xu tới MSE: cùng một ý tưởng
 
-Bây giờ ta trả lời câu hỏi đầu bài. Đồng xu có xác suất ngửa $\theta$, các lần tung độc lập, bảy ngửa ba sấp. NLL là $-7\ln\theta-3\ln(1-\theta)$. Đạo hàm bằng $0$ khi $\frac{7}{\theta}=\frac{3}{1-\theta}$, suy ra $\theta=0{,}7$. MLE đúng bằng tần suất ta đã thấy.
+Trở lại câu hỏi đầu bài. Đồng xu có xác suất ngửa $\theta$, các lần tung độc lập, bảy ngửa ba sấp. Mỗi lần ngửa góp một thừa số $\theta$, mỗi lần sấp góp $1-\theta$, nên likelihood là $\theta^7(1-\theta)^3$ và NLL là $-7\ln\theta-3\ln(1-\theta)$. Đạo hàm bằng $0$ khi $\frac{7}{\theta}=\frac{3}{1-\theta}$, tức $7-7\theta=3\theta$, suy ra $\theta=0{,}7$. MLE đúng bằng tần suất ta đã thấy.
 
-Đổi sang bài toán hồi quy. Giả sử nhãn bằng giá trị dự đoán cộng nhiễu Gauss độc lập, có phương sai $\sigma^2$ cố định. Log của hàm mật độ Gauss chứa bình phương sai số, nên NLL bằng $\frac{1}{2\sigma^2}\sum_i(\text{sai số}_i)^2$ cộng một hằng số. Tối ưu nó cho cùng nghiệm với MSE. Như vậy khi dùng MSE, bạn đang ngầm giả định nhiễu Gauss với độ lớn như nhau ở mọi mẫu. Nếu phương sai cũng được học, hoặc thay đổi theo từng mẫu, loss sẽ có thêm số hạng $\log\sigma^2$ và trọng số riêng, và không còn là MSE đơn thuần.
+Đổi sang bài toán hồi quy. Giả sử nhãn bằng giá trị dự đoán cộng nhiễu Gauss độc lập, có phương sai $\sigma^2$ cố định. Mật độ Gauss tỉ lệ với $e^{-(\text{sai số})^2/(2\sigma^2)}$. Lấy $-\log$ thì phép mũ biến mất, nên NLL bằng $\frac{1}{2\sigma^2}\sum_i(\text{sai số}_i)^2$ cộng một hằng số. Tối ưu nó cho cùng nghiệm với MSE. Như vậy khi dùng MSE, bạn đang ngầm giả định nhiễu Gauss với độ lớn như nhau ở mọi mẫu. Nếu phương sai cũng được học, hoặc thay đổi theo từng mẫu, loss sẽ có thêm số hạng $\log\sigma^2$ và trọng số riêng, và không còn là MSE đơn thuần.
 
 Với nhãn nhiều lớp, cùng cách làm đó cho cross-entropy. Ba loss trông khác nhau hóa ra chỉ khác ở giả định về cách dữ liệu được sinh ra.
 
@@ -142,13 +144,15 @@ Không âm, bằng $0$ khi hai phân phối trùng nhau: nghe rất giống mộ
 
 Muốn tính KL đúng theo định nghĩa, bạn phải cộng qua toàn bộ từ điển ở mọi vị trí. Code RL thường chỉ giữ log-xác suất của token đã được lấy mẫu, nên phải ước lượng.
 
-Cố định một phần tiền tố. Policy đang chạy là $p$, mô hình tham chiếu là $q$, và token được lấy mẫu từ $p$. Đặt $\ell=\log p-\log q$ tại token đó. Có ba công thức hay gặp:
+Cố định một phần tiền tố. Policy đang chạy là $p$, mô hình tham chiếu (bản gốc dùng làm mốc) là $q$, và token được lấy mẫu từ $p$. Đặt $\ell=\log p-\log q$ tại token đó. Có ba công thức hay gặp:
 
 - $k_1=\ell$. Trung bình theo $p$ đúng bằng KL, vì đó chính là định nghĩa. Nhưng từng mẫu có thể âm.
 - $k_2=\ell^2/2$. Đây là xấp xỉ, chỉ tốt khi hai phân phối ở gần nhau.
-- $k_3=e^{-\ell}-1+\ell$. Để ý $e^{-\ell}=q/p$, và trung bình của $q/p$ theo $p$ bằng $1$ khi hai phân phối dương ở cùng các token. Vậy ta chỉ cộng thêm một lượng có trung bình bằng $0$, đổi lại từng mẫu không bao giờ âm.
+- $k_3=e^{-\ell}-1+\ell$. Để ý $e^{-\ell}=q/p$, và trung bình của $q/p$ theo $p$ bằng $1$ khi hai phân phối dương ở cùng các token. Vậy ta chỉ cộng thêm một lượng có trung bình bằng $0$, đổi lại từng mẫu không bao giờ âm, vì $e^x\ge1+x$ với mọi $x$ (ở đây $x=-\ell$).
 
-Thay số để thấy: $\pi=(0{,}40;\,0{,}30;\,0{,}20;\,0{,}10)$ và tham chiếu $(0{,}35;\,0{,}30;\,0{,}25;\,0{,}10)$. Gặp token thứ ba, $q/p=1{,}25$, nên $k_1=-\ln1{,}25\approx-0{,}223$, một số âm, còn $k_3\approx0{,}25-0{,}223=0{,}027$. Lấy trung bình theo $\pi$, cả hai đều cho đúng KL, khoảng $0{,}0088$.
+Thêm một số hạng đã biết trung bình để sửa từng mẫu mà giữ nguyên kỳ vọng, đó vẫn là ý của control variate ở [MC1](lesson:mc-design), với $C=q/p$ và $\mu_C=1$.
+
+Thay số để thấy: policy $\pi=(0{,}40;\,0{,}30;\,0{,}20;\,0{,}10)$ giữ vai $p$, còn tham chiếu $(0{,}35;\,0{,}30;\,0{,}25;\,0{,}10)$ giữ vai $q$. Gặp token thứ ba, $q/p=1{,}25$, nên $k_1=-\ln1{,}25\approx-0{,}223$, một số âm, còn $k_3\approx0{,}25-0{,}223=0{,}027$. Lấy trung bình theo $\pi$, cả hai đều cho đúng KL, khoảng $0{,}0088$.
 
 Hai lưu ý trước khi mang về dùng. Nếu $q$ đặt xác suất vào token mà $p$ không bao giờ sinh ra, trung bình của $q/p$ nhỏ hơn $1$ và $k_3$ bị lệch. Và một công thức cho đúng **giá trị** KL chưa chắc cho đúng **gradient** khi bạn gọi backward thẳng qua nó. PG4 xử lý chuyện gradient, còn [IT9](lesson:it-measurement) bàn về sai số và cách gọi API.
 
@@ -165,6 +169,10 @@ Hai lưu ý trước khi mang về dùng. Nếu $q$ đặt xác suất vào toke
 Mô hình gán xác suất $0{,}25$ cho token đúng. NLL ở vị trí đó là $-\ln 0{,}25\approx1{,}386$ nat. Nếu loss trung bình của cả đoạn cũng bằng $1{,}386$ thì *perplexity* là $e^{1{,}386}\approx4$: mô hình phân vân như thể mỗi bước có bốn lựa chọn ngang nhau.
 
 Vậy loss bao nhiêu là tốt? Bạn có thể nghe nói khoảng $1{,}5$–$2{,}5$, nhưng không có khoảng nào đúng chung cho mọi tokenizer và mọi loại văn bản. Trên tập huấn luyện hữu hạn, mô hình có thể học thuộc và đưa loss về gần $0$. Trên dữ liệu mới thì có một mức sàn: bản thân ngôn ngữ có nhiều cách viết tiếp hợp lý, nên loss tốt nhất cũng không thấp hơn entropy có điều kiện của nguồn dữ liệu.
+
+:::far Một loss, ba chương
+Trong SFT, nhãn ở mỗi vị trí là đúng một token, entropy của nhãn bằng $0$, nên loss vừa là cross-entropy vừa là KL. Distillation thay nhãn ấy bằng cả phân phối của teacher ([KD1](lesson:kd-distributions)). Entropy của nhãn khi đó khác $0$, và hai con số tách nhau. Reward model ở [HF2](lesson:hf-reward) chỉ có hai kết quả, câu này thắng hay câu kia thắng, và vẫn học bằng cross-entropy. Thứ đổi từ chương này sang chương kia là nguồn của nhãn.
+:::
 
 [[28 reflist]]
 [[/]]
@@ -191,7 +199,7 @@ Mỗi ý trong bài này được đào sâu ở một bài khác, bạn ghé kh
 
 Tung đồng xu ba lần, cả ba đều ngửa. MLE trả lời $\theta=1$: đồng xu này luôn ngửa. Bạn có dám cược như vậy không? Nếu dùng $\theta=1$ để dự đoán lần sau, mô hình gán xác suất $0$ cho mặt sấp. Chỉ một lần sấp xuất hiện là log-loss vô hạn.
 
-Có một cách thận trọng hơn. Trước khi nhìn dữ liệu, coi mọi giá trị $\theta$ hợp lý như nhau, tức prior $\text{Beta}(1,1)$. Sau ba lần ngửa, niềm tin trở thành posterior $\text{Beta}(4,1)$. Lấy trung bình dự đoán theo cả posterior, xác suất sấp là $0{,}2$, và nếu sấp thật thì log-loss là $\ln5$, đau nhưng hữu hạn. Trong khi đó, chọn một điểm có mật độ posterior cao nhất (MAP) vẫn cho $\theta=1$. Bài học ở đây là chọn **một** tham số tốt nhất và xây dựng một dự đoán tốt là hai việc khác nhau. [ST1](lesson:st-likelihood) suy từng bước và nối MAP với regularization.
+Có một cách thận trọng hơn. Trước khi nhìn dữ liệu, coi mọi giá trị $\theta$ hợp lý như nhau, tức prior $\text{Beta}(1,1)$. Sau ba lần ngửa, niềm tin trở thành posterior $\text{Beta}(4,1)$. Lấy trung bình dự đoán theo cả posterior, xác suất sấp là $0{,}2$, và nếu sấp thật thì log-loss là $\ln5$, đau nhưng hữu hạn. Trong khi đó, chọn một điểm có mật độ posterior cao nhất (MAP) vẫn cho $\theta=1$. Vậy chọn **một** tham số tốt nhất và đưa ra một dự đoán tốt là hai việc khác nhau. [ST1](lesson:st-likelihood) suy từng bước và nối MAP với regularization.
 
 Với mô hình ngôn ngữ cũng có một câu hỏi kiểu ấy: loss này được trung bình trên những phần tiền tố nào? NLL quen thuộc đo khả năng đoán token tiếp theo tại các tiền tố **có trong dữ liệu**. Nếu bạn chỉ đo trên một lát dữ liệu, hoặc đo trên tiền tố do chính mô hình sinh ra, con số vẫn tên là loss nhưng đang trả lời câu hỏi khác. Khi báo cáo, hãy ghi rõ cả hai: mô hình nào dự đoán, và trung bình trên cái gì. [LM2](lesson:lm-likelihood-eval) cho thấy chuyện này khi văn bản dài phải cắt thành cửa sổ.
 
@@ -201,7 +209,7 @@ Với mô hình ngôn ngữ cũng có một câu hỏi kiểu ấy: loss này đ
 
 Nhưng khi **so hai con số** thì $H(q)$ lại hiện về. Cho teacher $q=(1/2;\,1/2)$ và student bắt chước hoàn hảo: cross-entropy bằng $\ln2$, KL bằng $0$. Đổi sang teacher $q=(1;\,0)$ và student cũng hoàn hảo: cả hai bằng $0$. Hai student đều khớp tuyệt đối, vậy mà loss một bên là $0{,}693$, một bên là $0$. Nếu chỉ nhìn cross-entropy, bạn sẽ khen nhầm.
 
-Vậy hãy nhớ xem số hạng nào là hằng số *đối với cái gì*. Nếu teacher cũng đang được học, hoặc tập tiền tố thay đổi theo $\theta$, phải kiểm tra lại đường đi của đạo hàm trước khi bỏ một số hạng. [KL1](lesson:kl-partitions) và [KL3](lesson:kl-estimation-audit) nói tiếp về việc gộp các kết quả và điều kiện của phép đo.
+Vậy trước khi bỏ một số hạng, hãy hỏi nó là hằng số *đối với cái gì*. Nếu teacher cũng đang được học (IT3 có ví dụ), hoặc tập tiền tố thay đổi theo $\theta$, phải kiểm tra lại đường đi của đạo hàm. [KL1](lesson:kl-partitions) và [KL3](lesson:kl-estimation-audit) nói tiếp về việc gộp các kết quả và điều kiện của phép đo.
 
 ## F2.12 | Khi mô hình không thể nói ra sự thật
 
@@ -211,7 +219,7 @@ $$\frac{q-0{,}7}{q(1-q)}$$
 
 Với mọi $q$ dưới $0{,}6$, tử số âm, nên tăng $q$ luôn làm loss giảm. Ta tăng cho tới khi đụng trần và dừng ở $q=0{,}6$. Thêm một triệu lần tung nữa cũng vẫn dừng ở đó, vì $0{,}7$ không nằm trong những gì mô hình diễn đạt được.
 
-Từ ví dụ này bạn có ba câu hỏi nên tách riêng mỗi khi loss cao hơn mong đợi. Mô hình có đủ khả năng biểu diễn không? Optimizer đã tới nghiệm chưa? Dữ liệu có đủ và có đại diện không? Mỗi câu có một cách chữa khác nhau. Cũng nên nhớ rằng dữ liệu chỉ cho biết về những nơi nó đã đi qua: khớp rất tốt trên các tình huống đã thấy vẫn chưa nói gì về xác suất ở vùng chưa có mẫu nào. [ST1](lesson:st-likelihood) đi tiếp phía thống kê, còn [KD4](lesson:kd-capacity) nói về giới hạn khả năng của student.
+Từ ví dụ này bạn có ba câu hỏi nên tách riêng mỗi khi loss cao hơn mong đợi. Mô hình có đủ khả năng biểu diễn không? Optimizer đã tới nghiệm chưa? Dữ liệu có đủ và có đại diện không? Mỗi câu có một cách chữa khác nhau. Dữ liệu cũng chỉ cho biết về những nơi nó đã đi qua, chưa nói gì về vùng chưa có mẫu nào. [ST1](lesson:st-likelihood) đi tiếp phía thống kê, còn [KD5](lesson:kd-capacity) nói về giới hạn khả năng của student.
 
 ## F2.13 | Đúng đáp án chưa chắc đúng xác suất
 

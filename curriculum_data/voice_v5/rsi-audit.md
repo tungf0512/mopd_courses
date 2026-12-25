@@ -18,8 +18,8 @@ Sản phẩm tăng 28 điểm. Nhưng nếu giữ nguyên điểm xuất phát v
 - Đọc bảng bốn ô: người cải tiến nào, bắt đầu từ bản nào.
 - Giải thích vì sao phải chạy lại cả vòng nhiều lần.
 - Đổi một time horizon ở mức 50% sang mức tin cậy cao hơn.
-.pre SI1 và SI5, ST2 về kiểm định.
-.next R18 mở đầu phần RL nâng cao, VR6 về đánh giá.
+.pre SI1 về hai loại tuyên bố, SI5 về tiến bộ giả do chọn bản may nhất, ST2 về kiểm định, CS1 về ablation bốn ô.
+.next N4 mở sang nhánh diffusion. SY2 trở lại chuyện đánh giá sau khi đã lựa chọn.
 [[/]]
 
 ## SI7.1 | Tăng 28 điểm, nhưng ai giỏi lên?
@@ -35,7 +35,7 @@ Câu ấy chưa có cơ sở. Vòng hai **bắt đầu từ chỗ cao hơn**, n�
 
 ## SI7.2 | Bốn ô, hai câu hỏi
 
-Có hai người cải tiến (cũ, mới) và hai điểm xuất phát (bản 0 đạt 20 điểm, bản 1 đạt 35 điểm). Ghép lại được bốn ô. Ta chạy mỗi ô năm lần, cùng một ngân sách, và ghi điểm cuối:
+Muốn đổi một thứ mà giữ nguyên thứ kia, ta cần đủ mọi cách ghép. Có hai người cải tiến (cũ, mới) và hai điểm xuất phát (bản 0 đạt 20 điểm, bản 1 đạt 35 điểm). Ghép lại được bốn ô. Ta chạy mỗi ô năm lần, cùng một ngân sách, và ghi điểm cuối:
 
 - Người cải tiến cũ, bắt đầu từ bản 0: trung bình 35.
 - Người cải tiến mới, bắt đầu từ bản 0: trung bình 36.
@@ -47,9 +47,13 @@ Có hai người cải tiến (cũ, mới) và hai điểm xuất phát (bản 0
 .cap Bên trái so bản cuối với bản đầu. Bên phải so hai người cải tiến khi cùng bắt đầu từ bản 0.
 [[/]]
 
-Trong 28 điểm tăng, chỉ có 1 điểm quy được cho việc người cải tiến giỏi hơn. Mà 1 điểm ấy cũng chưa chắc có thật: nếu coi các lần chạy là độc lập, sai số chuẩn của hiệu này cũng đúng bằng 1. Hệ thống có ích, điều đó rõ ràng. Còn "đệ quy" thì chưa có bằng chứng.
+Trong 28 điểm tăng, chỉ có 1 điểm quy được cho việc người cải tiến giỏi hơn. Mà 1 điểm ấy cũng chưa chắc có thật. Trong mỗi ô, điểm của năm lần chạy có phương sai $2{,}5$, nên trung bình của ô có phương sai $2{,}5/5=0{,}5$. Lấy hiệu hai ô độc lập thì phương sai cộng lại, $0{,}5+0{,}5=1$, và sai số chuẩn của hiệu cũng đúng bằng 1. Hệ thống có ích, điều đó rõ ràng. Còn "đệ quy" thì chưa có bằng chứng.
 
 Phép so này gọi là **cùng điểm xuất phát, cùng ngân sách**. Khi ai đó tuyên bố quy trình cải tiến đã tốt lên, đây là phép thử trực tiếp nhất.
+
+:::far Hai ô còn lại dùng để làm gì?
+Bảng này là thiết kế $2\times2$ ở [CS1](lesson:cs-ablation-design), với hai công tắc là người cải tiến và điểm xuất phát. Xuất phát từ bản 1, người mới cũng hơn đúng $48-47=1$ điểm, nên phần tương tác là $48-47-36+35=0$: người mới hơn chừng ấy ở cả hai chỗ. Nếu họ chỉ giỏi khi được giao một bản đã tốt, tương tác sẽ khác 0, và so ở một điểm xuất phát thôi thì bạn không thấy được chuyện đó.
+:::
 
 ## SI7.3 | Có mấy ai làm phép thử này?
 
@@ -65,24 +69,30 @@ Các bài còn lại không vì thế mà sai. Chỉ là bằng chứng của h�
 
 Có người sẽ nói: tôi đã đo bản cuối trên một nghìn bài kiểm tra, sai số rất nhỏ, cần gì chạy lại nữa. Một nghìn bài ấy chỉ cho biết **bản cuối đó** tốt cỡ nào. Vòng tự cải tiến là một chuỗi quyết định ngẫu nhiên. Một thay đổi may mắn ở bước hai có thể kéo theo mọi thứ về sau, và nếu chạy lại từ đầu, may mắn ấy có thể không đến.
 
-Nên đơn vị độc lập ở đây là **một lần chạy cả vòng**. Giả sử người cải tiến mới và cũ thật ra ngang nhau, mỗi lần chạy bên nào thắng cũng như tung đồng xu. Bản mới vẫn thắng cả ba lần với xác suất $0{,}5^3=12{,}5\%$. Thắng cả năm lần thì còn khoảng 3%.
+Nên đơn vị độc lập ở đây là **một lần chạy cả vòng**. [VR6](lesson:vr-evaluation) có câu tương tự cho benchmark: 100 câu trả lời cho một đề vẫn chỉ là một đề. Giả sử người cải tiến mới và cũ thật ra ngang nhau, mỗi lần chạy bên nào thắng cũng như tung đồng xu. Bản mới vẫn thắng cả ba lần với xác suất $0{,}5^3=12{,}5\%$. Thắng cả năm lần thì còn khoảng 3%.
 
 Chạy đủ vòng như vậy rất tốn. Cách làm thực tế là thu nhỏ bài toán tới mức chạy được nhiều lần, chọn ra cấu hình tốt nhất, rồi mới mở rộng.
 
 ## SI7.5 | Đo năng lực bằng thời gian
 
-Còn một rắc rối nữa với cái thước. Agent mạnh lên thì benchmark cũ bão hòa, và chênh nhau vài phần trăm không còn nói lên điều gì. METR đề xuất một thước khác, gọi là [time horizon](https://arxiv.org/abs/2503.14499): agent hoàn thành được công việc dài cỡ nào với xác suất 50%? Độ dài công việc tính bằng thời gian một chuyên gia cần để làm nó. Họ khớp dữ liệu bằng một đường logistic theo log của thời gian $t$:
+So sánh đã công bằng, số lần chạy đã đủ, vẫn còn rắc rối với chính cái thước. Agent mạnh lên thì benchmark cũ bão hòa, và chênh nhau vài phần trăm không còn nói lên điều gì. METR đề xuất một thước khác, gọi là [time horizon](https://arxiv.org/abs/2503.14499): agent hoàn thành được công việc dài cỡ nào với xác suất 50%? Độ dài công việc tính bằng thời gian một chuyên gia cần để làm nó. Họ khớp dữ liệu bằng một đường logistic theo log của thời gian $t$:
 
 [[20 formula]]
 % công thức (giữ nguyên): P(\text{xong})=\sigma\big(\alpha-b\log_2 t\big)
 .cap Việc càng dài thì xác suất làm xong càng thấp. $b$ cho biết nó giảm nhanh cỡ nào mỗi khi công việc dài gấp đôi.
 [[/]]
 
-Thử với số tự đặt: mốc 50% là 60 phút, độ dốc $b=0{,}6$. Muốn làm xong với xác suất 80%, log-odds phải tăng thêm $\ln4\approx1{,}386$, tức là chia đôi thời gian $1{,}386/0{,}6\approx2{,}31$ lần. Công việc chỉ còn được dài khoảng 12 phút. Muốn 95% thì còn 2 phút.
+Thử với số tự đặt: mốc 50% là 60 phút, độ dốc $b=0{,}6$. Ở mốc 50%, biểu thức trong ngoặc (log-odds, tức log của tỉ số giữa xong và không xong) bằng 0. Muốn làm xong với xác suất 80%, tức tỉ số $0{,}8/0{,}2=4$, log-odds phải lên $\ln4\approx1{,}386$. Mỗi lần chia đôi thời gian chỉ mua được $0{,}6$, nên phải chia đôi $1{,}386/0{,}6\approx2{,}31$ lần. Công việc chỉ còn được dài khoảng 12 phút. Muốn 95% thì còn 2 phút.
+
+:::slow Chia đôi 2,31 lần là chia thế nào?
+Đi từng nấc một. Việc 60 phút: xác suất xong 50%. Chia đôi còn 30 phút, log-odds là $0{,}6$, xác suất lên khoảng 65%. Chia đôi nữa còn 15 phút, log-odds $1{,}2$, xác suất khoảng 77%.
+
+Còn thiếu một chút nữa mới tới 80%, nên phải rút ngắn thêm chừng một phần năm: từ 15 xuống 12 phút. Hai lần chia đôi cộng một lần rút nhẹ, đó là 2,31.
+:::
 
 Vậy "làm được việc một giờ" ở mốc 50% còn cách rất xa "giao được cho nó việc một giờ". Khi trích con số này, nhớ ghi kèm mức xác suất.
 
-Báo cáo năm 2025 thấy mốc 50% nhân đôi khoảng mỗi bảy tháng. Nếu xu hướng ấy giữ nguyên, tăng gấp mười cần khoảng 23 tháng. Chữ "nếu" ở đây rất nặng, và chính các tác giả cũng bàn kỹ về giới hạn của phép ngoại suy.
+Báo cáo năm 2025 thấy mốc 50% nhân đôi khoảng mỗi bảy tháng. Nếu xu hướng ấy giữ nguyên, tăng gấp mười cần $\log_2 10\approx3{,}3$ lần nhân đôi, khoảng 23 tháng. Chữ "nếu" ở đây rất nặng, và chính các tác giả cũng bàn kỹ về giới hạn của phép ngoại suy.
 
 [[23 anim]]
 % scene=ci id=anim-rsi-audit-2
@@ -103,7 +113,7 @@ Báo cáo năm 2025 thấy mốc 50% nhân đôi khoảng mỗi bảy tháng. N�
 
 Bây giờ bạn quay lại câu "hệ thống ngày càng giỏi cải tiến chính nó" và viết lại nó cho đúng. Nên tách thành bốn câu: sản phẩm có tốt hơn trên bài chưa dùng không, lợi ích có cộng dồn qua các vòng không, chạy lại có ra kết quả tương tự không, và người cải tiến có giỏi hơn không. Mỗi câu cần một loại bằng chứng riêng.
 
-Trả lời được hai câu rồi ghi "chưa kiểm tra" cho hai câu còn lại vẫn đáng quý. Người đọc biết chính xác mình có thể tin phần nào, điều mà một chữ "đệ quy" không kèm số liệu chẳng bao giờ cho họ.
+Trả lời được hai câu rồi ghi "chưa kiểm tra" cho hai câu còn lại vẫn đáng quý, vì người đọc biết chính xác mình có thể tin phần nào.
 
 [[29 code]]
 .title SI7 · Bảng bốn ô và time horizon

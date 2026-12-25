@@ -1,0 +1,10 @@
+$d_1,\ d_2,\ d_3$ :: Hướng của ba feature trong mặt phẳng, mỗi mũi tên dài 1 và lệch nhau 120 độ :: IN2.2
+$p$ :: Xác suất một feature đang bật; càng nhỏ thì càng thưa :: IN2.3
+$x$ :: Activation được đưa vào SAE :: IN2.5
+$\hat x$ :: Bản dựng lại của activation từ bộ mã :: IN2.5
+$f$ :: Bộ mã: mỗi số cho biết một feature đang bật mạnh cỡ nào :: IN2.5
+$W_e,\ b_e$ :: Trọng số và bias của encoder, thứ đoán bộ mã :: IN2.5
+$W_d,\ b_d$ :: Từ điển và bias của decoder; mỗi cột của $W_d$ là hướng của một feature :: IN2.5
+$\lambda$ :: Mức phạt L1: lớn thì ít feature bật hơn, nhưng hệ số cũng bị co nhiều hơn :: IN2.5
+$a$ :: Hệ số đúng ra phải có trước khi bị L1 co lại :: IN2.5
+$k$ :: Số feature nhiều nhất được bật cho mỗi activation trong TopK; khác với số cụm của K-means :: IN2.5

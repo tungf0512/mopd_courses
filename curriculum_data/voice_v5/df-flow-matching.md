@@ -18,7 +18,7 @@ Tại một điểm, 69% số đường đi lên và 31% đi xuống. Mạng ch�
 - Viết trọn thuật toán huấn luyện flow matching.
 - Tính vận tốc chung tại một điểm từ các cặp đi qua nó.
 - Giải thích vì sao loss nhỏ nhất vẫn khác 0, và vì sao đường sinh ra vẫn cong.
-.pre DF1 về vận chuyển, DF3 về hồi quy theo mục tiêu nhiễu.
+.pre DF1 về trường vận tốc và phương trình liên tục, DF3 về hồi quy theo mục tiêu nhiễu.
 .next DF6 làm cho đường thẳng để đi ít bước.
 [[/]]
 
@@ -26,11 +26,11 @@ Tại một điểm, 69% số đường đi lên và 31% đi xuống. Mạng ch�
 
 ## DF5.1 | Hai người đi ngược chiều gặp nhau giữa đường
 
-Ta bắt đầu bằng cách ngây thơ nhất. Nguồn là nhiễu $\mathcal{N}(0,1)$, đích là hai điểm $-1$ và $+1$. Rút ngẫu nhiên một điểm nhiễu $x_0$ và một đích $x_1$, rồi nối chúng bằng một đoạn thẳng. Vận tốc trên đoạn ấy không đổi và bằng $x_1-x_0$. Làm vậy với rất nhiều cặp.
+Ta bắt đầu bằng cách ngây thơ nhất. Nguồn là nhiễu $\mathcal{N}(0,1)$, đích là hai điểm $-1$ và $+1$. Rút ngẫu nhiên một điểm nhiễu $x_0$ và một đích $x_1$, rồi nối chúng bằng một đoạn thẳng. Vận tốc trên đoạn ấy không đổi và bằng $x_1-x_0$. Làm vậy với rất nhiều cặp. (Coi chừng ký hiệu: ở đây $x_0$ là nhiễu và $x_1$ là dữ liệu, còn ở DF2 và DF3 thì $x_0$ là dữ liệu.)
 
 Giờ hãy đứng ở $x=0{,}2$ lúc $t=0{,}5$, giống như đứng ở ngã tư, và nhìn những ai đi ngang qua. Lab đếm được 7.602 cặp. Khoảng 69% đang đi lên với vận tốc quanh $+1{,}60$, số còn lại đi xuống quanh $-2{,}40$. Mạng $v(x,t)$ thì chỉ được trả lời **một** con số tại chỗ này. Nó nên nói gì?
 
-Nếu ta huấn luyện bằng sai số bình phương, câu trả lời tốt nhất là trung bình: $0{,}69\times1{,}60-0{,}31\times2{,}40\approx0{,}36$. Nghe có vẻ tệ, vì không có cặp nào đi với vận tốc ấy. Thế nhưng khi mọi điểm cùng đi theo vận tốc trung bình đó, đám cát vẫn tới đúng đích. Phần sau giải thích vì sao.
+Nếu ta huấn luyện bằng sai số bình phương, câu trả lời tốt nhất là trung bình: $0{,}69\times1{,}60-0{,}31\times2{,}40\approx0{,}36$. Nghe có vẻ tệ, vì không có cặp nào đi với vận tốc ấy. Thế nhưng khi mọi điểm cùng đi theo vận tốc trung bình đó, đám cát vẫn tới đúng đích.
 
 [[5 anim]]
 % scene=avgvel id=anim-df-flow-matching-1
@@ -48,19 +48,27 @@ Viết lại những gì vừa làm bằng ký hiệu, ta có trọn thuật to�
 
 Mỗi vòng học gồm bốn việc: rút $x_0$, $x_1$ và $t$; nội suy ra $x_t$; cho mạng đoán; hồi quy theo hiệu $x_1-x_0$. Bạn không cần lịch nhiễu riêng, cũng không phải mô phỏng ODE trong lúc học.
 
-Vì sao trung bình lại đúng? [Lipman và cộng sự](https://arxiv.org/abs/2210.02747) chứng minh điều này qua hai phần. Phần một nói về cái ta muốn có: vận tốc trung bình có điều kiện tạo ra đúng dãy phân phối $p_t$. Lý do là phương trình liên tục tuyến tính theo dòng chảy, nên cộng dòng của từng cặp lại thì được đúng dòng chung. Ở ngã tư, số người qua lại mỗi phút chỉ phụ thuộc vào tổng lưu lượng, không cần biết ai đi đâu.
+Vì sao trung bình lại đúng? [Lipman và cộng sự](https://arxiv.org/abs/2210.02747) chứng minh điều này qua hai phần. Phần một nói về cái ta muốn có: vận tốc trung bình có điều kiện tạo ra đúng dãy phân phối $p_t$. Nhớ lại phương trình liên tục ở DF1.3: nó chỉ quan tâm tới dòng chảy, tức mật độ nhân vận tốc. Dòng của các nhóm cộng được với nhau. Tại ngã tư của ta, gọi mật độ là $p$, nhóm đi lên góp $0{,}69p\times1{,}60$, nhóm đi xuống góp $-0{,}31p\times2{,}40$, tổng là $0{,}36p$. Đó đúng bằng dòng của một đám người cùng đi với vận tốc $0{,}36$, nên cát dồn hay vơi ở đâu cũng y như nhau.
 
 Phần hai nói về cách học. Loss theo từng cặp và loss theo vận tốc chung chỉ lệch nhau một hằng số không phụ thuộc tham số. Vậy gradient của chúng giống hệt nhau, và ta được phép học từ từng cặp dù cái ta muốn là vận tốc chung.
+
+:::slow Hằng số ấy từ đâu ra?
+Cho đúng hai cặp qua một chỗ, vận tốc $1$ và $3$, trung bình là $2$. Mạng đoán $v$. Loss theo cặp là trung bình của $(v-1)^2$ và $(v-3)^2$, loss theo vận tốc chung là $(v-2)^2$. Đoán $v=0$ thì được $5$ và $4$. Đoán $v=2$: $1$ và $0$. Đoán $v=5$: $10$ và $9$. Lần nào cũng chênh đúng $1$. Hai đường cong cùng dáng, một đường được nhấc lên $1$, nên ở đâu độ dốc cũng bằng nhau.
+:::
 
 Lab kiểm tra cả hai phần. Tại $x=0{,}2$, $t=0{,}5$, công thức kín cho $\mathbb{E}[x_1\mid x]=0{,}3799$ và vận tốc $0{,}3599$; trung bình trên các cặp đi qua là $0{,}367$. Còn gradient theo một tham số thử nghiệm là $+0{,}702$ khi học từ từng cặp và $+0{,}703$ khi học từ vận tốc chung.
 
 ## DF5.3 | Loss không về 0, và điều đó bình thường
 
-Lần đầu huấn luyện flow matching, nhiều người thấy loss đứng ở quanh một mức rồi tưởng mã có lỗi. Thật ra luôn có phần dư: nhiều cặp đi qua cùng một chỗ với vận tốc khác nhau, mà mạng chỉ nói được một số.
+Hằng số vừa rồi hiện ra ngay trên màn hình: lần đầu huấn luyện flow matching, nhiều người thấy loss đứng ở quanh một mức rồi tưởng mã có lỗi. Mức sàn ấy có vì nhiều cặp đi qua cùng một chỗ với vận tốc khác nhau, mà mạng chỉ nói được một số. DF3.3 cũng có một mức sàn như vậy, và cùng một lý do.
 
 Trong ví dụ của ta, loss nhỏ nhất có thể đạt là $1{,}000$ ở $t=0$, $1{,}468$ ở $t=0{,}2$, $1{,}785$ ở $t=0{,}5$ và $0{,}001$ ở $t=0{,}8$. Khúc giữa khó nhất, vì các đường cắt nhau nhiều ở đó. Gần cuối thì vị trí đã nói rõ điểm này sẽ về đâu, nên gần như hết chỗ để đoán sai.
 
-Có hai điều rút ra khi thực hành. Thứ nhất, đừng so loss của hai mô hình lấy mẫu $t$ theo hai cách khác nhau, vì mức sàn của chúng khác nhau. Thứ hai, nếu ít tài nguyên, dồn thêm mẫu huấn luyện vào khúc giữa thường có ích, vì ở đó mạng còn nhiều thứ để học.
+Có hai điều rút ra khi thực hành. Thứ nhất, đừng so loss của hai mô hình lấy mẫu $t$ theo hai cách khác nhau, vì mức sàn của chúng khác nhau. Thứ hai, nếu ít tài nguyên, dồn thêm mẫu huấn luyện vào khúc giữa thường có ích, vì mục tiêu ở đó tản mát nhất, cần nhiều mẫu mới thấy rõ trung bình.
+
+:::far Teacher chỉ đưa một token cũng dạy được như vậy
+Ở [KD1](lesson:kd-distributions), cross-entropy và forward KL lệch nhau đúng entropy của teacher, một hằng số đối với student, nên chung gradient. Cũng ở bài ấy, nếu API rút ngẫu nhiên từng token theo teacher, gradient trung bình đúng bằng gradient của nhãn mềm. Đổi "token được rút" thành "cặp được rút", "phân phối của teacher" thành "vận tốc chung", bạn có flow matching: học từ từng mẫu lẻ mà ra được cái chung.
+:::
 
 ## DF5.4 | Đi theo dòng đã học
 
@@ -72,7 +80,7 @@ Cái giá là dòng thu được **không thẳng**, dù từng cặp thì thẳ
 
 ## DF5.5 | Nó có khác diffusion không?
 
-Nếu nguồn là Gaussian thì khác ít hơn bạn tưởng. Nhìn lại $x_t=(1-t)x_0+t\,x_1$: đây cũng là "tín hiệu nhân một hệ số, cộng nhiễu nhân một hệ số", chỉ là với một lịch riêng. Tại mỗi $(x,t)$, vận tốc, score và $\epsilon$ đổi qua lại được bằng công thức tuyến tính.
+Nếu nguồn là Gaussian thì khác ít hơn bạn tưởng. Nhìn lại $x_t=(1-t)x_0+t\,x_1$: đây cũng là "tín hiệu nhân một hệ số, cộng nhiễu nhân một hệ số", chỉ là với một lịch riêng. Chia cả hai vế cho $t$, ta được dữ liệu cộng nhiễu có độ lệch chuẩn $\sigma=(1-t)/t$, đúng dạng ở DF3. Vì vậy tại mỗi $(x,t)$, vận tốc, score và $\epsilon$ đổi qua lại được bằng công thức tuyến tính.
 
 Hai họ khác nhau ở ba lựa chọn: lịch, trọng số của loss theo $t$, và đại lượng mà mạng phải đoán. Cả ba đều ảnh hưởng tới kết quả thật, nên có hai cái tên là hợp lý. Chỉ có điều, câu "flow matching thay thế diffusion" dễ làm bạn tưởng phía sau là một nguyên lý mới hoàn toàn.
 
@@ -84,7 +92,7 @@ Ta đã ghép ngẫu nhiên từ đầu bài và chấp nhận các đường c�
 
 Đổi lại, batch nhỏ chỉ cho một cách ghép gần đúng. Với bài toán có điều kiện như sinh ảnh theo prompt, bạn còn phải cẩn thận để việc ghép không làm lệch phân phối của nhiễu trong từng điều kiện.
 
-Muốn đi tiếp, [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264) là tài liệu đầy đủ nhất, có cả bản cho dữ liệu rời rạc. Trước khi mở nó, hãy tự làm lại con số $0{,}3599$ bằng tay. Bước một, tính đích trung bình: $\mathbb{E}[x_1\mid x]=\tanh\!\big(t x/(1-t)^2\big)=\tanh(0{,}4)\approx0{,}3799$. Bước hai, lấy quãng đường còn lại chia cho thời gian còn lại:
+Muốn đi tiếp, [Flow Matching Guide and Code](https://arxiv.org/abs/2412.06264) là tài liệu đầy đủ nhất, có cả bản cho dữ liệu rời rạc. Trước khi mở nó, hãy tự làm lại con số $0{,}3599$ bằng tay. Bước một, tính đích trung bình. DF3.1 cho sẵn $\tanh(x/\sigma^2)$; thay $x$ bằng $x/t$ và $\sigma$ bằng $(1-t)/t$ như vừa nói, ta được $\mathbb{E}[x_1\mid x]=\tanh\!\big(t x/(1-t)^2\big)=\tanh(0{,}4)\approx0{,}3799$. Bước hai, lấy quãng đường còn lại chia cho thời gian còn lại:
 
 $$v=\frac{\mathbb{E}[x_1\mid x]-x}{1-t}=\frac{0{,}3799-0{,}2}{0{,}5}\approx0{,}3599$$
 

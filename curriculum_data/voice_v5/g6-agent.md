@@ -13,7 +13,7 @@ Một mô hình ngôn ngữ chỉ biết viết chữ. Làm sao để nó tra c�
 @body
 
 [[0 meaning]]
-.why Agent là một LLM được đặt vào **vòng lặp** với công cụ và môi trường: nghĩ, làm, nhìn kết quả, rồi lại nghĩ. Các khái niệm RL bạn đã học trở nên rất cụ thể ở đây, và cũng khó hơn hẳn. Môi trường không còn đoán trước được như khi nối token, phần thưởng thưa, một quỹ đạo có thể dài hàng trăm lượt. Hiểu kiến trúc này, bạn sẽ thấy vì sao Kimi K3 và DeepSeek-V4 phải xây hạ tầng riêng cho agentic RL.
+.why Agent là một LLM được đặt vào **vòng lặp** với công cụ và môi trường: nghĩ, làm, nhìn kết quả, rồi lại nghĩ. Các khái niệm RL bạn đã học trở nên rất cụ thể ở đây, và cũng khó hơn hẳn. Môi trường không còn đoán trước được như khi nối token, phần thưởng thưa, một quỹ đạo (toàn bộ các lượt từ lúc nhận việc tới lúc xong) có thể dài hàng trăm lượt. Hiểu kiến trúc này, bạn sẽ thấy vì sao Kimi K3 và DeepSeek-V4 phải xây hạ tầng riêng cho agentic RL.
 .learn
 - Mô tả agent như một MDP và chỉ ra nó khác việc sinh văn bản thuần ở đâu.
 - Hiểu mô hình gọi công cụ bằng lệnh có cấu trúc ra sao, và vì sao cần một giao thức chung.
@@ -27,7 +27,21 @@ Một mô hình ngôn ngữ chỉ biết viết chữ. Làm sao để nó tra c�
 
 Bạn hỏi mô hình một câu cần số liệu thật. Nếu chỉ suy luận trong đầu (chain-of-thought thuần), nó dễ nhớ nhầm ở bước đầu, rồi xây các bước sau lên trên chỗ nhầm ấy. **ReAct** (Yao và cộng sự, ICLR 2023) cho mô hình một lối ra: đan xen suy luận với hành động. Mỗi vòng, nó viết một *Thought* để đánh giá tình hình và lên kế hoạch, một *Action* để gọi công cụ hay API, rồi nhận về một *Observation* là kết quả thật. Sau đó vòng lặp chạy tiếp.
 
-Hai phần này đỡ cho nhau. Suy luận giúp mô hình sửa kế hoạch khi có tin mới. Hành động đem thông tin thật về, chẳng hạn từ Wikipedia, nên bớt ảo giác và bớt lỗi dây chuyền. Trong bài báo, ReAct vượt các baseline imitation và RL tới 34 điểm phần trăm trên ALFWorld và 10 điểm phần trăm trên WebShop. Còn để vòng lặp chạy được trong thực tế, bạn cần thêm vài thứ kém hào nhoáng hơn: một bản đặc tả tên và tham số của từng công cụ (tool schema), cách xử lý khi mô hình viết lệnh sai cú pháp hoặc khi lệnh chạy lỗi, và một cách ghi trạng thái đủ gọn để đưa lại vào ngữ cảnh.
+:::slow Một vòng trông ra sao?
+Khách hỏi: "Cửa hàng còn đủ 5 áo size M không?" Đây là những gì nằm trong ngữ cảnh.
+
+- Thought: mình không biết tồn kho, phải tra.
+- Action: `tra_kho("áo M")`
+- Observation: `3`
+- Thought: chỉ còn 3, thiếu 2, phải báo khách.
+- Trả lời: còn 3 áo, thiếu 2.
+
+Mô hình chỉ viết bốn dòng. Dòng Observation do chương trình đứng ngoài chạy hàm rồi dán vào. Với mô hình, tất cả đều là chữ để đọc tiếp.
+:::
+
+Hai phần này đỡ cho nhau. Suy luận giúp mô hình sửa kế hoạch khi có tin mới. Hành động đem thông tin thật về, chẳng hạn từ Wikipedia, nên bớt ảo giác và bớt lỗi dây chuyền. Trong bài báo, ReAct vượt các baseline imitation và RL tới 34 điểm phần trăm trên ALFWorld và 10 điểm phần trăm trên WebShop.
+
+Còn để vòng lặp chạy được trong thực tế, bạn cần thêm vài thứ kém hào nhoáng hơn: một bản đặc tả tên và tham số của từng công cụ (tool schema), cách xử lý khi mô hình viết lệnh sai cú pháp hoặc khi lệnh chạy lỗi, và một cách ghi trạng thái đủ gọn để đưa lại vào ngữ cảnh.
 
 [[4 anim]]
 % scene=rlloop id=anim-g6-agent-1
@@ -43,15 +57,21 @@ Hai phần này đỡ cho nhau. Suy luận giúp mô hình sửa kế hoạch kh
 
 ReAct dạy mô hình dùng công cụ ngay trong prompt, lúc suy luận. Vậy có thể để mô hình *học* kỹ năng này vào trọng số không, mà không phải thuê người gán nhãn từng chỗ nên gọi công cụ?
 
-**Toolformer** (Schick và cộng sự, Meta, NeurIPS 2023) có một mẹo tự giám sát khá đẹp. Đầu tiên, dùng vài ví dụ mẫu trong prompt để mô hình tự chèn thử các lời gọi API vào văn bản có sẵn. Tiếp theo, chạy thật các lời gọi đó. Rồi đặt một câu hỏi đơn giản cho từng lời gọi: có kết quả này, mô hình đoán các token kế tiếp có dễ hơn không? Lời gọi nào **làm giảm loss** thì giữ, còn lại bỏ. Cuối cùng, fine-tune mô hình trên phần văn bản đã được chèn thêm như vậy.
+**Toolformer** (Schick và cộng sự, Meta, NeurIPS 2023) có một mẹo tự giám sát khá đẹp. Đầu tiên, dùng vài ví dụ mẫu trong prompt để mô hình tự chèn thử các lời gọi API vào văn bản có sẵn. Tiếp theo, chạy thật các lời gọi đó. Rồi đặt một câu hỏi đơn giản cho từng lời gọi: có kết quả này, mô hình đoán các token kế tiếp có dễ hơn không? Lời gọi nào **làm giảm loss** thì giữ, còn lại bỏ. Chẳng hạn trước câu "Dân số thành phố là 1,2 triệu người", kết quả tra dân số làm con số phía sau dễ đoán hẳn, còn kết quả tra lịch thì không.
 
-Nhờ thế mô hình tự học được nên gọi công cụ nào, vào lúc nào, với tham số gì, mà vẫn giữ khả năng ngôn ngữ chung.
+Cuối cùng, fine-tune mô hình trên phần văn bản đã được chèn thêm như vậy. Nhờ thế mô hình tự học được nên gọi công cụ nào, vào lúc nào, với tham số gì, mà vẫn giữ khả năng ngôn ngữ chung.
+
+:::far Một lời gọi đáng giá bao nhiêu bit?
+Gọi $z$ là kết quả công cụ và $y$ là đoạn chữ phía sau. Loss giảm đi khi có $z$ chính là $\log p(y\mid z)-\log p(y)$. Ở IT2, đây là phần mà mỗi cặp $(z,y)$ góp vào thông tin tương hỗ. Toolformer đang giữ những lời gọi mang thông tin về đoạn chữ sắp viết. IT2 cũng nhắc rằng từng số hạng có thể âm: một kết quả lạc đề làm phần sau khó đoán hơn, và lời gọi ấy bị loại.
+:::
 
 ## A5.3 | Trí nhớ, kế hoạch, và Reflexion
 
 Có công cụ rồi, agent vẫn lặp lại cái sai của lần trước nếu nó không nhớ gì. Vì vậy các agent mạnh thường có nhiều loại trí nhớ: giấy nháp ngắn hạn (scratchpad), ký ức về những lần thử trước (episodic memory), và khả năng tra cứu kho tri thức (retrieval). Nhiều hệ thống còn lập kế hoạch trước rồi mới thực thi, gọi là plan-and-execute.
 
 **Reflexion** (Shinn và cộng sự, NeurIPS 2023) dùng trí nhớ ấy để học từ thất bại. Sau mỗi lần làm hỏng, agent tự viết một đoạn phê bình: mình sai ở đâu, lần sau nên làm gì khác. Đoạn này được cất vào episodic memory và đọc lại ở lần thử kế tiếp. Trọng số của mô hình không hề đổi, nên các tác giả gọi đây là "verbal reinforcement learning", học tăng cường bằng lời.
+
+SD9 đã cho thấy hỏi "bạn có chắc không?" suông thì mô hình có thể sửa đúng thành sai. Reflexion đứng vững hơn khi giữa hai lần thử có tin mới từ môi trường: test nào hỏng, trang nào không mở được. Lời phê bình khi ấy bám vào một sự kiện có thật.
 
 Ví dụ nhỏ dưới đây so cách ấy với việc cứ thử lại độc lập nhiều lần.
 
@@ -74,12 +94,14 @@ Ví dụ nhỏ dưới đây so cách ấy với việc cứ thử lại độc 
 
 ## A5.4 | Nhìn agent như một MDP, và chỗ nó khó hơn
 
-Để huấn luyện agent bằng RL, ta phải gọi tên được bốn thành phần quen thuộc của một MDP:
+Cả ba cách trên dùng được mà không cần RL. Muốn đi tiếp và huấn luyện agent bằng RL, ta phải gọi tên được bốn thành phần quen thuộc của một MDP, khung trạng thái, hành động, phần thưởng ở R1:
 
-- **Trạng thái**: toàn bộ lịch sử hội thoại, gồm cả suy nghĩ, lệnh gọi công cụ và kết quả trả về.
-- **Hành động**: một lượt sinh của mô hình. Đó có thể là một đoạn suy nghĩ, một lệnh gọi công cụ, hoặc câu trả lời cuối.
-- **Chuyển trạng thái**: *không còn tất định* như ở Bài R1.5. Công cụ, trang web, trình biên dịch có thể trả kết quả khác nhau, có độ trễ, và để lại tác dụng phụ như ghi file hay gửi request.
-- **Phần thưởng**: thường chỉ có ở cuối, khi biết nhiệm vụ xong hay chưa. Đôi khi có thêm vài mốc giữa đường kiểm chứng được.
+- Trạng thái: toàn bộ lịch sử hội thoại, gồm cả suy nghĩ, lệnh gọi công cụ và kết quả trả về.
+- Hành động: một lượt sinh của mô hình. Đó có thể là một đoạn suy nghĩ, một lệnh gọi công cụ, hoặc câu trả lời cuối.
+- Chuyển trạng thái: *không còn tất định* như ở Bài R1.5. Công cụ, trang web, trình biên dịch có thể trả kết quả khác nhau, có độ trễ, và để lại tác dụng phụ như ghi file hay gửi request.
+- Phần thưởng: thường chỉ có ở cuối, khi biết nhiệm vụ xong hay chưa. Đôi khi có thêm vài mốc giữa đường kiểm chứng được.
+
+Dòng đầu tiên là một cách nói gọn. Lịch sử hội thoại chỉ là những gì agent đọc được, còn ổ đĩa hay máy chủ phía sau có nhiều thứ nó không thấy. AG1 sẽ sửa lại chỗ này.
 
 Dòng thứ ba gây ra nhiều rắc rối nhất. Khi sinh văn bản thuần, nối thêm một token thì ta biết chắc trạng thái mới là gì. Với agent, chạy lại cùng một quỹ đạo có thể ra kết quả khác. Nếu một thao tác không idempotent, tức là làm hai lần thì khác làm một lần, chạy lại còn có thể làm hỏng môi trường. Đây là lý do DeepSeek-V4 phải ghi log rồi phát lại kết quả của sandbox (Chương 9.7).
 
@@ -91,12 +113,16 @@ Còn một phiền phức nữa: mười ứng dụng với mười công cụ t
 
 ## A5.6 | Khi ngữ cảnh cứ dài ra mãi
 
-- **Vì sao nó phình nhanh:** nội dung một trang web, một file log hay một file mã có thể dài hàng nghìn token. Sau vài chục lượt, ngữ cảnh chạm giới hạn và KV cache chiếm rất nhiều bộ nhớ (Bài F7.6).
-- **Tóm tắt và cắt bớt:** thay đoạn lịch sử cũ bằng bản tóm tắt, và chỉ giữ phần cần thiết của kết quả công cụ dài.
-- **Bộ nhớ ngoài:** ghi kế hoạch, ghi chú và kết quả trung gian ra file hoặc cơ sở dữ liệu, khi nào cần mới đọc lại. Đây chính là trí nhớ ở A5.3 trong hình dạng thực tế.
-- **Điều dễ quên khi huấn luyện:** nếu ngữ cảnh đã bị nén lúc chạy, policy đã quyết định dựa trên bản nén chứ không phải lịch sử đầy đủ. Dữ liệu huấn luyện phải khớp đúng những gì mô hình đã thấy.
+Mỗi kết quả công cụ dán vào là ngữ cảnh dài thêm. Một trang web, một file log hay một file mã có thể dài hàng nghìn token. Sau vài chục lượt, ngữ cảnh chạm giới hạn và KV cache, phần nhớ lại các token đã đọc, chiếm rất nhiều bộ nhớ (Bài F7.6). Có hai cách hay dùng:
+
+- Tóm tắt và cắt bớt: thay đoạn lịch sử cũ bằng bản tóm tắt, và chỉ giữ phần cần thiết của kết quả công cụ dài.
+- Bộ nhớ ngoài: ghi kế hoạch, ghi chú và kết quả trung gian ra file hoặc cơ sở dữ liệu, khi nào cần mới đọc lại. Đây chính là trí nhớ ở A5.3 trong hình dạng thực tế.
+
+Khi huấn luyện thì có một điều dễ quên. Nếu ngữ cảnh đã bị nén lúc chạy, policy đã quyết định dựa trên bản nén, nên dữ liệu huấn luyện phải khớp đúng những gì mô hình đã thấy lúc ấy. AG6 dành cả bài cho chuyện này.
 
 ## A5.7 | Bốn khó khăn riêng của RL cho agent
+
+Gom lại những gì vừa thấy, ta được bốn chỗ mà vòng RL quen thuộc sẽ vướng khi đem sang agent. Mỗi chỗ đều có một bài hay một chương lo riêng.
 
 [[21 cards2]]
 .cards
@@ -128,7 +154,7 @@ Chọn video theo phần bạn đang học. Thử trả lời câu hỏi bên d�
 
 ## A5.9 | Gọi lại một lệnh: an toàn hay làm hai lần?
 
-Agent gửi lệnh "cộng thêm 1" tới máy chủ. Lệnh đã chạy xong, nhưng câu trả lời bị mất trên đường về. Nếu gửi lại, bộ đếm có thể tăng hai lần. Log phía agent cũng không giúp gì, vì dòng "đã gửi" không cho biết máy chủ đã thực hiện hay chưa.
+A5.4 có nhắc tới thao tác làm hai lần thì khác làm một lần. Đây là lúc nó gây chuyện. Agent gửi lệnh "cộng thêm 1" tới máy chủ. Lệnh đã chạy xong, nhưng câu trả lời bị mất trên đường về. Nếu gửi lại, bộ đếm có thể tăng hai lần. Log phía agent cũng không giúp gì, vì dòng "đã gửi" không cho biết máy chủ đã thực hiện hay chưa.
 
 Cách thường dùng là gắn cho mỗi thao tác một mã riêng, gọi là operation ID. Gửi lại với cùng mã thì an toàn, với điều kiện máy chủ nhận ra mã trùng, và việc ghi nhận mã xảy ra cùng một lúc với chính thao tác đó. Chỉ so tham số thì chưa đủ: hai lệnh giống hệt nhau nhưng mang hai mã khác nhau có thể là hai ý định hoàn toàn hợp lệ.
 

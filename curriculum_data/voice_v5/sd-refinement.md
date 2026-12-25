@@ -18,7 +18,7 @@ Tự sửa hay bỏ phiếu?
 - Đo riêng hai khả năng: sửa được bài sai, và giữ được bài đúng.
 - Tính tỉ lệ đúng sẽ dừng ở đâu nếu sửa rất nhiều vòng.
 - So tự sửa với bỏ phiếu khi cả hai tốn cùng số lần gọi mô hình.
-.pre SD6 về cách chọn đáp án, ST2 về ước lượng một tỉ lệ.
+.pre SD6 về bỏ phiếu và cách chọn đáp án; M3 về chuỗi Markov hai trạng thái; ST2 về độ tin cậy của một tỉ lệ đo được.
 .next SI2 về tự huấn luyện trên những lời giải đã lọc.
 [[/]]
 
@@ -35,14 +35,20 @@ Câu hỏi này là chủ đề chương 5 trong [mã nguồn cuốn Build a Rea
 
 ## SD9.2 | Hai con số, một giới hạn
 
-Một vòng sửa có thể làm hai việc trái ngược: cứu một bài sai, hoặc phá một bài đúng. Ta gọi $a$ là xác suất một bài **sai được sửa thành đúng**, và $b$ là xác suất một bài **đúng vẫn giữ đúng**. Nếu hiện tại tỉ lệ đúng là $p_n$, thì sau một vòng, số bài đúng đến từ hai nguồn: bài vốn đúng và được giữ, $b\,p_n$, cộng với bài vốn sai và được cứu, $a(1-p_n)$. Đây là một chuỗi Markov chỉ có hai trạng thái, đúng và sai.
+Một vòng sửa có thể làm hai việc trái ngược: cứu một bài sai, hoặc phá một bài đúng. Ta gọi $a$ là xác suất một bài **sai được sửa thành đúng**, và $b$ là xác suất một bài **đúng vẫn giữ đúng**.
+
+Nếu hiện tại tỉ lệ đúng là $p_n$, thì sau một vòng, số bài đúng đến từ hai nguồn: bài vốn đúng và được giữ, $b\,p_n$, cộng với bài vốn sai và được cứu, $a(1-p_n)$. Coi $a$ và $b$ không đổi qua các vòng, ta có một chuỗi Markov như ở [M3](lesson:math-markov), chỉ gồm hai trạng thái, đúng và sai.
 
 [[7 formula]]
 % công thức (giữ nguyên): p_{n+1}=b\,p_n+a\,(1-p_n),\qquad p_\infty=\frac{a}{a+1-b}
 .cap Vế trái là tỉ lệ đúng sau thêm một vòng. Vế phải là nơi nó dừng lại nếu ta sửa mãi.
 [[/]]
 
-Giới hạn $p_\infty$ là mức mà số bài được cứu vừa bằng số bài bị phá. Cho $p_{n+1}=p_n$ rồi giải ra, bạn sẽ có công thức bên phải. Điều đáng chú ý là trong đó không có $p_0$: giới hạn **không phụ thuộc điểm xuất phát**. Vậy nếu mô hình đang đúng nhiều hơn $p_\infty$, mỗi vòng sửa sẽ kéo nó xuống.
+Giới hạn $p_\infty$ là mức mà số bài được cứu vừa bằng số bài bị phá. Số bài được cứu là $a(1-p)$, số bài bị phá là $(1-b)\,p$. Cho hai bên bằng nhau, chuyển vế thành $a=(a+1-b)\,p$, bạn có công thức bên phải. Trong đó không có tỉ lệ đúng ban đầu $p_0$: giới hạn **không phụ thuộc điểm xuất phát**. Vậy nếu mô hình đang đúng nhiều hơn $p_\infty$, mỗi vòng sửa sẽ kéo nó xuống.
+
+:::slow Cùng một mô hình, sao nhóm này lên mà nhóm kia xuống?
+Lấy $a=0{,}1$, $b=0{,}8$ và 100 bài. Nếu đang đúng 60 bài, một vòng sửa phá $60\times0{,}2=12$ bài và cứu $40\times0{,}1=4$ bài, còn 52. Nếu đang đúng 30 bài, nó phá 6 và cứu 7, thành 31. Mô hình vẫn vậy. Càng đúng nhiều thì càng có nhiều bài để phá và ít bài để cứu. Hai dòng ấy cân nhau ở khoảng 33 bài.
+:::
 
 Ta thử ba mô hình, cùng bắt đầu ở 60%:
 
@@ -52,9 +58,11 @@ Ta thử ba mô hình, cùng bắt đầu ở 60%:
 
 Hai trường hợp cuối có $a$ khá gần nhau. Thứ tách chúng ra chủ yếu là $b$, khả năng không phá bài đúng. Khi giới thiệu một phương pháp tự sửa, người ta thường khoe những bài sai được cứu, tức là $a$. Bạn hãy hỏi thêm về $b$.
 
+M3 còn dạy hỏi thêm chuỗi về giới hạn nhanh hay chậm. Ở đây, sau mỗi vòng, khoảng cách tới $p_\infty$ được nhân với $b-a$, chính là trị riêng thứ hai trong M3. Với mô hình hay đổi ý, $b-a=0{,}7$: khoảng cách từ $0{,}60$ tới $0{,}333$ là $0{,}267$, sau một vòng còn $0{,}187$. Vì thế vòng đầu luôn đổi nhiều nhất, dù theo hướng tốt hay xấu.
+
 ## SD9.3 | Hai bài báo nói ngược nhau?
 
-Đọc tài liệu, bạn sẽ thấy hai kết luận có vẻ chọi nhau. [Self-Refine](https://arxiv.org/abs/2303.17651) báo cáo mức cải thiện trung bình khoảng 20 điểm phần trăm trên bảy nhiệm vụ. [Bài của Huang và cộng sự](https://arxiv.org/abs/2310.01798) lại nói LLM chưa tự sửa được lỗi suy luận khi không có phản hồi từ bên ngoài, có lúc điểm còn giảm.
+Hai con số ấy giúp gỡ một chỗ rối trong tài liệu, nơi hai kết luận có vẻ chọi nhau. [Self-Refine](https://arxiv.org/abs/2303.17651) báo cáo mức cải thiện trung bình khoảng 20 điểm phần trăm trên bảy nhiệm vụ. [Bài của Huang và cộng sự](https://arxiv.org/abs/2310.01798) lại nói LLM chưa tự sửa được lỗi suy luận khi không có phản hồi từ bên ngoài, có lúc điểm còn giảm.
 
 Nhìn qua $a$ và $b$ thì cả hai có thể cùng đúng. Phần lớn nhiệm vụ của Self-Refine là viết và chỉnh văn, nơi đọc lại là dễ thấy chỗ nào chưa ổn, nên $a$ lớn và $b$ gần 1. Với toán thì khác. Một lời giải sai trông vẫn hợp lý trong mắt chính người viết ra nó, nên $a$ nhỏ.
 
@@ -68,15 +76,21 @@ Dù tự sửa có lợi, nó vẫn phải thắng được phương án rẻ nh
 - 5 lần gọi: $0{,}654$ và $0{,}683$.
 - 11 lần gọi: $0{,}701$ và $0{,}753$.
 
-Bỏ phiếu thắng ở cả ba mức, lại còn chạy song song được. Nhưng nó có hai điểm yếu. Thứ nhất, như [SD6](lesson:sd-decisions) đã chỉ ra, nó khuếch đại xu hướng sẵn có: với đề chỉ có hai đáp án mà mô hình đúng 40%, 11 phiếu kéo tỉ lệ đúng xuống còn $0{,}247$. Thứ hai, phép tính trên giả định các phiếu độc lập. Lab thử một tình huống trong đó 35% số đề khiến mô hình thường xuyên nghiêng về cùng một đáp án sai. Khi ấy 11 phiếu chỉ được $0{,}65$, trong khi công thức hứa $0{,}75$. Phần hụt đó cho bạn biết các mẫu lệ thuộc nhau tới đâu.
+Bỏ phiếu thắng ở cả ba mức, lại còn chạy song song được. Nhưng nó có hai điểm yếu.
+
+Thứ nhất, như [SD6](lesson:sd-decisions) đã chỉ ra, nó khuếch đại xu hướng sẵn có: với đề chỉ có hai đáp án mà mô hình đúng 40%, 11 phiếu kéo tỉ lệ đúng xuống còn $0{,}247$.
+
+Thứ hai, phép tính trên giả định các phiếu độc lập. Lab thử một tình huống trong đó 35% số đề khiến mô hình thường xuyên nghiêng về cùng một đáp án sai. Khi ấy 11 phiếu chỉ được $0{,}65$, trong khi công thức hứa $0{,}75$. Phần hụt đó cho bạn biết các mẫu lệ thuộc nhau tới đâu.
 
 Lựa chọn còn tùy đề. [Nghiên cứu về chi tiêu lúc suy luận](https://arxiv.org/abs/2408.03314) kết luận rằng cách chia ngân sách tốt nhất phụ thuộc độ khó: đề dễ hơn thì sửa tuần tự hay có lợi, đề khó thì cần nhiều hướng đi song song hơn.
 
 ## SD9.5 | Đừng sửa thứ không hỏng
 
-Nếu $b$ quan trọng như vậy, có cách rẻ nào để tăng nó không? Có: đừng đụng vào bài đang ổn. Ta đặt một bộ kiểm tra đứng trước và chỉ gửi đi sửa những bài bị nó đánh dấu. Giả sử nó bắt được 90% bài sai và báo nhầm 5% bài đúng.
+SD9.2 cho thấy $b$ quyết định nhiều chuyện. Cách rẻ nhất để tăng $b$ là đừng đụng vào bài đang ổn. Ta đặt một bộ kiểm tra đứng trước và chỉ gửi đi sửa những bài bị nó đánh dấu. Giả sử nó bắt được 90% bài sai và báo nhầm 5% bài đúng.
 
-Dùng đúng mô hình hay đổi ý ở trên, $a=0{,}10$ và $b=0{,}80$. Sửa mọi bài thì từ $0{,}60$ rơi xuống $0{,}52$. Giờ tính lại khi có bộ kiểm tra. Số bài được cứu là $0{,}4\times0{,}9\times0{,}1=0{,}036$. Số bài bị phá là $0{,}6\times0{,}05\times0{,}2=0{,}006$. Kết quả là $0{,}6+0{,}036-0{,}006=0{,}63$. Cùng mô hình, cùng câu lệnh sửa, mà từ giảm thành tăng.
+Dùng đúng mô hình hay đổi ý ở trên, $a=0{,}10$ và $b=0{,}80$. Sửa mọi bài thì từ $0{,}60$ rơi xuống $0{,}52$. Giờ tính lại khi có bộ kiểm tra. Muốn được cứu, một bài phải đang sai, bị đánh dấu, rồi được sửa đúng: $0{,}4\times0{,}9\times0{,}1=0{,}036$. Muốn bị phá, nó phải đang đúng, bị báo nhầm, rồi bị sửa hỏng: $0{,}6\times0{,}05\times0{,}2=0{,}006$. Kết quả là $0{,}6+0{,}036-0{,}006=0{,}63$. Cùng mô hình, cùng câu lệnh sửa, mà từ giảm thành tăng.
+
+Nhìn bằng hai con số của ta, bộ kiểm tra hạ $a$ chút ít, còn $0{,}9\times0{,}1=0{,}09$, và nâng $b$ lên $1-0{,}05\times0{,}2=0{,}99$. Nếu hai số ấy giữ nguyên qua các vòng, giới hạn nhảy từ $0{,}333$ lên $0{,}09/(0{,}09+0{,}01)=0{,}9$.
 
 Bộ kiểm tra không cần thông minh. Đơn vị có khớp không? Đáp án có phải số nguyên như đề đòi không? Mã có chạy không? Mỗi phép thử như vậy bảo vệ các bài đúng mà không cần mô hình hiểu thêm điều gì.
 
@@ -86,7 +100,7 @@ Bộ kiểm tra không cần thông minh. Đơn vị có khớp không? Đáp á
 
 ## SD9.6 | Tự đo trong một buổi
 
-Bạn có thể làm phép đo này ngay với mô hình của mình. Lấy 200 đề có đáp án, chạy một lần, rồi cho sửa một vòng. Xếp mỗi bài vào một trong bốn ô: sai thành đúng, sai vẫn sai, đúng vẫn đúng, đúng thành sai. Hai ô đầu cho bạn $a$, hai ô sau cho bạn $b$, và từ đó ra $p_\infty$.
+Bạn có thể làm phép đo này ngay với mô hình của mình. Lấy 200 đề có đáp án, chạy một lần, rồi cho sửa một vòng. Xếp mỗi bài vào một trong bốn ô: sai thành đúng, sai vẫn sai, đúng vẫn đúng, đúng thành sai. Hai ô đầu cho bạn $a$, hai ô sau cho bạn $b$, và từ đó ra $p_\infty$. Nhớ rằng $b$ chỉ được đo trên những bài ban đầu đúng, nên khi tính sai số chuẩn $\sqrt{b(1-b)/n}$, $n$ là số bài ấy, nhỏ hơn 200.
 
 Nếu $p_\infty$ thấp hơn mức hiện tại, bạn vừa tiết kiệm được công xây cả một tính năng. Nếu cao hơn, hãy đo lại ở vòng hai. Khi $a$ giảm mạnh, tức là các bài dễ sửa đã hết, mô hình hai con số không còn đúng cho các vòng sau và giới hạn thật sẽ thấp hơn tính toán. Lúc báo cáo, hãy đưa đủ bốn ô. Tăng ròng 3 bài có thể là cứu 3 và không phá bài nào, cũng có thể là cứu 20 và phá 17.
 

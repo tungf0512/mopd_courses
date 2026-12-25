@@ -18,7 +18,7 @@ Phải bấm đúng mười nút liên tiếp mới thấy phần thưởng. B�
 - Tính cơ hội tới đích khi thử ngẫu nhiên, rồi so với cách thưởng theo số lần ghé.
 - Giải thích RND hoạt động như một bộ đếm mềm.
 - Phân biệt "mình chưa biết" với "thế giới vốn ngẫu nhiên" qua cái bẫy tivi nhiễu.
-.pre R5 về bandit, R8 về Q-learning.
+.pre R5 về UCB, khoản thưởng cho cái máy ít được kéo; R8 về Q-learning và $\varepsilon$-greedy.
 .next R19 học từ những lần thất bại; R26 xem sự lạc quan được chứng minh thế nào.
 [[/]]
 
@@ -26,7 +26,7 @@ Phải bấm đúng mười nút liên tiếp mới thấy phần thưởng. B�
 
 Hãy hình dung một hành lang có 10 ô, phần thưởng lớn nằm ở ô cuối. Ở mỗi ô có hai nút: một nút tiến thêm một ô, một nút đưa bạn về đầu và cho ngay $0{,}01$ điểm. Agent chưa biết gì nên bấm bừa. Muốn tới đích nó phải chọn đúng cả mười lần, nên cơ hội trong một lần chạy là $(1/2)^{10}$, tức 1 trên 1.024.
 
-Chuyện còn tệ hơn khi agent bắt đầu học. Nó nhanh chóng biết rằng nút quay về cho $0{,}01$ điểm, còn nút tiến chưa cho gì. Thế là $\varepsilon$-greedy bấm nút quay về gần như mọi lúc, chỉ thỉnh thoảng mới thử nút kia. Trong mô phỏng của bài, lần chạy trung vị dùng hết 3.000 lượt vẫn chưa tới đích. Thêm một khoản thưởng cho điều mới lạ, con số này còn khoảng 7.
+Chuyện còn tệ hơn khi agent bắt đầu học. Nó nhanh chóng biết rằng nút quay về cho $0{,}01$ điểm, còn nút tiến chưa cho gì. Thế là $\varepsilon$-greedy, vốn chọn nút đang có điểm cao nhất và lâu lâu mới thử bừa, bấm nút quay về gần như mọi lúc. Trong mô phỏng của bài, ta chạy nhiều lần rồi lấy lần đứng giữa: nó dùng hết 3.000 lượt vẫn chưa tới đích. Thêm một khoản thưởng cho điều mới lạ, con số này còn khoảng 7.
 
 Ở [R5](lesson:rl-bandits), kéo một máy là biết kết quả ngay. Ở đây, một lần thử lẻ loi chẳng cho biết gì; phải thử **cả một chuỗi** mới có thông tin. Người ta gọi loại này là khám phá sâu.
 
@@ -44,9 +44,15 @@ Làm sao để agent muốn đi tới nơi nó chưa từng tới? Cách thẳng
 .cap Reward thật, cộng thêm khoản thưởng cho sự mới lạ. Hệ số $\beta$ chỉnh mức tò mò.
 [[/]]
 
-Vì sao lại là căn bậc hai? Khi đo một đại lượng $n$ lần rồi lấy trung bình, sai số của trung bình giảm theo $1/\sqrt n$. Vậy khoản thưởng đang nói: "chỗ này có thể tốt hơn ta tưởng chừng này". Hành động chưa thử lần nào được coi là tốt nhất có thể.
+Đây vẫn là khoản thưởng của UCB ở R5, bỏ phần logarit và gắn cho từng cặp trạng thái, hành động thay cho từng máy. Căn bậc hai cũng đến từ cùng một chỗ. Khi đo một đại lượng $n$ lần rồi lấy trung bình, sai số của trung bình giảm theo $1/\sqrt n$. Vậy khoản thưởng đang nói: "chỗ này có thể tốt hơn ta tưởng chừng này". Hành động chưa thử lần nào được coi là tốt nhất có thể.
 
-Cộng thưởng thôi vẫn chưa đủ. Khoản thưởng này phải được **lan ngược** qua phương trình Bellman, y như reward thật. Khi đó ô thứ ba trở nên hấp dẫn vì nó *dẫn tới* ô thứ tư chưa ai ghé. Nếu agent chỉ nhìn khoản thưởng ở ngay bước hiện tại, nó không có lý do gì để đi xuyên qua những ô đã quen mà tới chỗ lạ.
+Với bandit thì tới đây là xong. Với một hành lang thì chưa: khoản thưởng còn phải được **lan ngược** qua phương trình Bellman, y như reward thật. Khi đó ô thứ ba trở nên hấp dẫn vì nó *dẫn tới* ô thứ tư chưa ai ghé. Nếu agent chỉ nhìn khoản thưởng ở ngay bước hiện tại, nó không có lý do gì để đi xuyên qua những ô đã quen mà tới chỗ lạ.
+
+:::slow Lan ngược làm ô quen đáng giá lên bao nhiêu?
+Lấy ba ô liền nhau, $\beta=0{,}5$, $\gamma=0{,}9$, chưa thấy reward thật nào. Nút tiến ở ô 1 và ô 2 đã thử 100 lần, nên thưởng còn $0{,}5/10=0{,}05$. Nút tiến ở ô 3 mới thử một lần, thưởng $0{,}5$.
+
+Chỉ nhìn trước mắt, nút tiến ở ô 1 đáng $0{,}05$. Cho lan ngược thì ô 3 đáng $0{,}5$, ô 2 đáng $0{,}05+0{,}9\times0{,}5=0{,}5$, và ô 1 cũng $0{,}5$. Gấp mười lần, dù bản thân nó chẳng còn gì mới.
+:::
 
 ## R18.3 | Khi không đếm được
 
@@ -67,9 +73,13 @@ Có lẽ bạn đang nghĩ: cần gì mạng ngẫu nhiên, cứ cho agent đoá
 
 Đặt trong phòng một chiếc tivi chỉ phát nhiễu. Khung hình tiếp theo hoàn toàn ngẫu nhiên, nên đoán mãi vẫn sai, và phần thưởng không bao giờ cạn. Trong lab, sau 4.000 lần đoán một đồng xu, sai số vẫn là $0{,}25$. Agent sẽ ngồi xem tivi mãi.
 
-Cái bẫy này dạy ta tách hai loại không chắc chắn. Loại thứ nhất do **chưa biết**, học thêm thì hết. Loại thứ hai do **thế giới vốn ngẫu nhiên**, học bao nhiêu cũng còn. Chỉ loại thứ nhất đáng để khám phá.
+R5 đã tách hai loại không chắc chắn, và chiếc tivi cho thấy hậu quả khi gộp chúng làm một. Loại thứ nhất do **chưa biết**, học thêm thì hết. Loại thứ hai do **thế giới vốn ngẫu nhiên**, học bao nhiêu cũng còn. Chỉ loại thứ nhất đáng để khám phá, mà sai số dự đoán thì đo cả hai cộng lại.
 
 RND tránh được phần lớn cái bẫy, vì thứ nó phải đoán là một hàm cố định: cùng một khung hình thì luôn cùng một đáp án. Nhưng nếu chiếc tivi liên tục phát ra những khung hình *chưa từng có*, thì với RND chúng vẫn là trạng thái lạ, và cái bẫy còn đó.
+
+:::far Phần loss học mãi không hết
+[F2](lesson:g1-info) tách cross-entropy thành $H(p)+\mathrm{KL}(p\,\|\,q)$. Phần KL là chỗ mô hình còn đoán sai, học thì giảm. Phần $H(p)$ là độ ngẫu nhiên của chính dữ liệu, và đó là chiếc tivi. Vì vậy, một câu có loss cao chưa chắc là câu đáng học thêm: có thể mô hình còn yếu, cũng có thể câu ấy vốn đi tiếp kiểu nào cũng được. Lần tới khi định chọn dữ liệu huấn luyện theo loss, bạn hãy nhớ tới căn phòng này.
+:::
 
 [[19 anim]]
 % scene=bandit id=anim-rl-exploration-2
@@ -80,10 +90,10 @@ RND tránh được phần lớn cái bẫy, vì thứ nó phải đoán là m�
 
 Ý tưởng thì ngắn, nhưng khi cài đặt có bốn chỗ dễ vấp.
 
-- **Thang đo.** Lúc đầu, sai số của RND có thể lớn gấp nhiều lần reward thật và lấn át nó. Hãy chia cho độ lệch chuẩn được cập nhật dần trong lúc chạy.
-- **Phần thưởng thay đổi theo thời gian.** Cùng một trạng thái, hôm nay được thưởng, mai thì không. Bài báo xử lý bằng hai đầu value, một cho reward thật, một cho thưởng khám phá, mỗi đầu có hệ số chiết khấu riêng.
-- **Ranh giới ván chơi.** Thưởng khám phá thường được cộng xuyên qua lúc agent chết. Nếu cứ chết là mất hết điều mới lạ phía sau, agent sẽ sợ thử.
-- **Lúc báo điểm.** Tắt thưởng khám phá đi. Ta quan tâm agent làm nhiệm vụ giỏi tới đâu, không quan tâm nó thấy bao nhiêu thứ mới.
+- Thang đo. Lúc đầu, sai số của RND có thể lớn gấp nhiều lần reward thật và lấn át nó. Hãy chia cho độ lệch chuẩn được cập nhật dần trong lúc chạy.
+- Phần thưởng thay đổi theo thời gian. Cùng một trạng thái, hôm nay được thưởng, mai thì không. Bài báo xử lý bằng hai đầu value, một cho reward thật, một cho thưởng khám phá, mỗi đầu có hệ số chiết khấu riêng.
+- Ranh giới ván chơi. Thưởng khám phá thường được cộng xuyên qua lúc agent chết. Nếu cứ chết là mất hết điều mới lạ phía sau, agent sẽ sợ thử.
+- Lúc báo điểm. Tắt thưởng khám phá đi, vì nó không thuộc loại phần thưởng thêm được R13 bảo đảm giữ nguyên thứ hạng. Ta quan tâm agent làm nhiệm vụ giỏi tới đâu, không quan tâm nó thấy bao nhiêu thứ mới.
 
 ## R18.6 | Với LLM thì sao?
 

@@ -18,15 +18,15 @@ Cho mô hình tự viết câu trả lời, nhờ một giám khảo chọn câu
 - Tính xác suất để một cặp câu trả lời thật sự dạy được điều gì đó.
 - Theo dõi tỉ lệ câu đạt qua các vòng khi judge đúng $100\%$, $50\%$ hoặc $40\%$.
 - Giải thích vì sao tham chiếu di động khiến hệ số phạt KL yếu dần theo số vòng.
-.pre PO1; HF5 về cách lựa chọn và HF6 về AI làm giám khảo.
-.next OD2 bàn về dữ liệu thu theo vòng, SI2 về tự huấn luyện.
+.pre PO1 về lực đẩy và điểm dừng của từng loss; HF5 về best-of-N và lọc dữ liệu; HF6 về AI làm giám khảo.
+.next Bài 2 chấm điểm từng câu rồi so với trung bình nhóm; OD2 bàn về dữ liệu thu theo vòng khi có teacher; SI2 về tự huấn luyện có bộ lọc.
 [[/]]
 
 ## PO2.1 | Dữ liệu cũ chỉ dạy sửa lỗi cũ
 
 Giả sử bạn huấn luyện DPO trên các cặp câu do mô hình tháng trước sinh ra. Sau vài trăm bước, những lỗi có trong dữ liệu gần như biến mất. Rồi một kiểu lỗi khác xuất hiện, chẳng hạn mô hình bắt đầu trả lời dài dòng. Bạn lục lại dữ liệu và không thấy cặp nào nhắc tới chuyện đó. Chạy thêm vài epoch nữa thì mô hình chỉ càng chắc chắn về những điều nó đã biết, giống một học sinh làm lại mãi đề năm ngoái.
 
-Muốn sửa lỗi hôm nay thì phải có ví dụ của hôm nay. Vòng lặp trực tuyến làm đúng việc đó: để **mô hình hiện tại** sinh ra các câu trả lời, nhờ người hoặc một mô hình làm giám khảo (gọi là judge) chọn câu hay hơn, cập nhật mô hình, rồi lặp lại. Nếu bạn đã học [OPD](lesson:opd), bạn sẽ nhận ra cùng một ý: phản hồi phải nằm ở nơi mô hình đang thật sự đi tới.
+Muốn sửa lỗi hôm nay thì phải có ví dụ của hôm nay. Vòng lặp trực tuyến làm đúng việc đó: để **mô hình hiện tại** sinh ra các câu trả lời, nhờ người hoặc một mô hình làm giám khảo (gọi là judge) chọn câu hay hơn, cập nhật mô hình, rồi lặp lại. Loss vẫn là DPO, chỉ đường đi của dữ liệu đổi, như [HF5](lesson:hf-selection) đã tách bạch. Ở chương sau, [OPD](lesson:opd) dựa trên đúng ý này với một teacher thay cho judge: phản hồi phải nằm ở nơi mô hình đang thật sự đi tới.
 
 [[4 anim]]
 % scene=judgeloop id=anim-po-online-iterative-1
@@ -44,11 +44,11 @@ Mỗi vòng ta sinh rất nhiều cặp, nhưng bao nhiêu cặp trong số đó
 
 Với $p=0{,}5$, một nửa số cặp có ích. Với $p=0{,}95$ chỉ còn $9{,}5\%$, và với $p=0{,}02$ chỉ còn $3{,}9\%$. Prompt quá dễ hay quá khó đều gần như không dạy được gì, dù bạn vẫn trả đủ tiền sinh câu và tiền chấm.
 
-Rút nhiều câu hơn cho mỗi prompt thì sao? Có đỡ hơn. Một nhóm $N$ câu dùng được nếu trong đó có ít nhất một câu đạt và ít nhất một câu hỏng. Ta lấy 1 trừ đi hai trường hợp vô ích, tức là tất cả cùng đạt hoặc tất cả cùng hỏng. Với $p=0{,}95$ và $N=8$, kết quả là $1-0{,}95^8-0{,}05^8\approx0{,}337$. Từ $9{,}5\%$ lên khoảng một phần ba là đáng kể, nhưng bạn phải sinh gấp bốn lần số câu. [Cách chọn nhóm trong GRPO](lesson:gr-group-design) cũng dựa trên đúng phép tính này. Bài học chung là hãy chọn prompt vừa sức trước khi nghĩ tới việc sinh thêm.
+Rút nhiều câu hơn cho mỗi prompt thì đỡ hơn. Một nhóm $N$ câu dùng được nếu trong đó có ít nhất một câu đạt và ít nhất một câu hỏng. Ta lấy 1 trừ đi hai trường hợp vô ích, tức là tất cả cùng đạt hoặc tất cả cùng hỏng. Với $p=0{,}95$ và $N=8$, kết quả là $1-0{,}95^8-0{,}05^8\approx0{,}337$. Từ $9{,}5\%$ lên khoảng một phần ba là đáng kể, nhưng bạn phải sinh gấp bốn lần số câu. [Cách chọn nhóm trong GRPO](lesson:gr-group-design) cũng dựa trên đúng phép tính này. Bài học chung là hãy chọn prompt vừa sức trước khi nghĩ tới việc sinh thêm.
 
 ## PO2.3 | Vòng lặp khuếch đại điều judge tin
 
-Giờ đến câu hỏi ở đầu bài: judge không hoàn hảo thì sao? Ta xét một vòng thật đơn giản. Rút hai câu, judge chọn một, rồi mô hình học để bắt chước hoàn hảo câu được chọn. Gọi $a$ là xác suất judge chọn đúng khi hai câu khác nhau.
+Mục trước ngầm coi judge luôn chọn đúng khi hai câu khác nhau. Giờ bỏ giả định ấy. Ta xét một vòng thật đơn giản. Rút hai câu, judge chọn một, rồi mô hình học để bắt chước hoàn hảo câu được chọn. Gọi $a$ là xác suất judge chọn đúng khi hai câu khác nhau.
 
 Tỉ lệ câu đạt ở vòng sau, ký hiệu $p'$, đến từ hai nguồn. Hoặc cả hai câu cùng đạt, xác suất $p^2$, khi đó chọn câu nào cũng được. Hoặc hai câu khác nhau, xác suất $2p(1-p)$, và judge phải chọn đúng. Cộng lại:
 
@@ -63,18 +63,32 @@ Bắt đầu từ $p=0{,}2$ và thử ba vị giám khảo:
 - Judge tung đồng xu, $a=0{,}5$: thay vào công thức ta được $p'=p$. Lặp bao nhiêu vòng cũng đứng yên, chỉ tốn tiền.
 - Judge hơi lệch, $a=0{,}4$: $0{,}2\to0{,}168$. **Vòng lặp làm mô hình tệ đi**, và mỗi vòng sau lại tệ thêm.
 
+Trừ $p$ khỏi hai vế, nhớ rằng $p^2-p=-p(1-p)$, bạn thấy vì sao ranh giới nằm đúng ở một nửa:
+
+$$p'-p=p(1-p)(2a-1)$$
+
+Thừa số $p(1-p)$ là một nửa tỉ lệ cặp có ích ở mục trước. Thừa số $2a-1$ đo judge hơn đồng xu bao nhiêu, và nó âm khi $a<0{,}5$. Thử lại với $p=0{,}2$, $a=0{,}4$: $0{,}16\times(-0{,}2)=-0{,}032$, đúng quãng tụt từ $0{,}2$ xuống $0{,}168$. Vậy judge quyết định đi lên hay đi xuống, còn độ khó của prompt quyết định đi nhanh hay chậm.
+
 Cùng một cơ chế vừa giúp mô hình tiến bộ nhanh, vừa có thể làm nó hỏng nhanh. Nếu judge thích câu dài, độ dài sẽ tăng ở mỗi vòng. Với một bộ dữ liệu cố định, thiên lệch ấy chỉ tác động một lần, còn trong vòng lặp nó được nhân lên. Vì vậy bạn cần một tập kiểm định nhỏ do người chấm, và sau mỗi vòng phải đo lại **độ chính xác của judge trên các câu mới**. Một judge từng chấm tốt câu của mô hình cũ vẫn có thể chấm kém câu của mô hình mới, vì câu bây giờ đã khác.
+
+:::far Lọc từng câu cũng theo luật này
+[SI2](lesson:rsi-self-training) lặp theo kiểu khác: không so cặp mà lọc từng lời giải, và mỗi vòng nhân xác suất của lời giải với tỉ lệ lọt lọc. Điều kiện để khá lên vẫn vậy: câu tốt phải được ưu ái hơn câu dở. SI2 còn cho thấy điều mà mô hình "đạt hoặc không đạt" ở đây che mất. Một kiểu sai lần nào cũng qua mặt được bộ chấm sẽ lớn dần rồi chiếm chỗ, dù vài vòng đầu biểu đồ trông rất đẹp.
+:::
 
 ## PO2.4 | Tham chiếu đứng yên hay đi theo?
 
 Còn một lựa chọn nữa mà người ta hay bỏ qua vì trông như chi tiết kỹ thuật. DPO luôn có một mô hình tham chiếu để giữ mô hình đang học không đi quá xa. Khi lặp nhiều vòng, tham chiếu nên là mô hình gốc hay là mô hình của vòng trước?
 
-Xét bài toán lý tưởng với reward $r$ và hệ số phạt KL là $\beta$. Nghiệm của một vòng là lấy tham chiếu nhân với $\exp(r/\beta)$ rồi chuẩn hóa. Nếu tham chiếu luôn là mô hình gốc $\pi_0$ thì giải lại bao nhiêu lần cũng ra cùng một nghiệm. Nếu sau mỗi vòng ta lấy nghiệm vừa tìm được làm tham chiếu mới, các hệ số nhân sẽ dồn lại. Sau $T$ vòng:
+Xét bài toán lý tưởng ở [HF3](lesson:hf-objective), với reward $r$ và hệ số phạt KL là $\beta$. Nghiệm của một vòng là lấy tham chiếu nhân với $\exp(r/\beta)$ rồi chuẩn hóa. Nếu tham chiếu luôn là mô hình gốc $\pi_0$ thì giải lại bao nhiêu lần cũng ra cùng một nghiệm. Nếu sau mỗi vòng ta lấy nghiệm vừa tìm được làm tham chiếu mới, vòng hai nhân $\exp(r/\beta)$ lên một thứ đã được nhân $\exp(r/\beta)$ từ vòng một, và cứ thế dồn lại. Sau $T$ vòng:
 
 [[16 formula]]
 % công thức (giữ nguyên): \pi_T(y)\propto \pi_0(y)\exp\!\left(\frac{T\,r(y)}{\beta}\right)
 .cap Mỗi vòng nhân thêm một lần $\exp(r/\beta)$, nên $T$ vòng đưa $T$ lên số mũ.
 [[/]]
+
+:::slow Đếm bằng tỉ lệ cho dễ thấy
+Lấy hai câu ban đầu ngang nhau, tỉ lệ $1:1$. Giả sử mỗi vòng, câu có reward cao được nhân thêm 3 lần. Tham chiếu đứng yên thì vòng nào cũng xuất phát lại từ $1:1$ và dừng ở $3:1$. Tham chiếu đi theo thì vòng hai xuất phát từ $3:1$ và tới $9:1$, vòng ba tới $27:1$. IT6.8 gọi đó là mỏ neo đi theo thuyền.
+:::
 
 So với nghiệm một vòng, đây đúng là nghiệm của bài toán gốc nhưng với hệ số phạt chỉ còn $\beta/T$. Mười vòng với $\beta=1$ tương đương một lần tối ưu với $\beta=0{,}1$. Từng bước chân trông rất thận trọng, còn tổng quãng đường thì không. Vì vậy khi báo cáo, hãy ghi KL tới **mô hình gốc**, đừng chỉ ghi KL của từng vòng.
 
@@ -85,7 +99,7 @@ So với nghiệm một vòng, đây đúng là nghiệm của bài toán gốc 
 
 ## PO2.5 | Giữ lại bao nhiêu dữ liệu cũ?
 
-Nếu mỗi vòng vứt hết dữ liệu cũ, mô hình có thể quên những lỗi đã sửa. Nếu giữ tất cả, dữ liệu mới bị loãng dần. Một cách thường dùng là cửa sổ trượt: giữ vài vòng gần nhất, cộng thêm một phần cố định gồm các cặp do người chấm. Với mỗi cặp, hãy lưu checkpoint đã sinh ra nó, phiên bản judge, prompt và thời điểm. Thiếu những thông tin này, khi biểu đồ đi lên bạn sẽ không biết mô hình giỏi hơn hay chỉ là judge đã đổi.
+Vòng lặp còn để lại một câu hỏi về kho dữ liệu, và [OD2](lesson:od-state-coverage) sẽ gặp lại nó khi teacher thay judge. Nếu mỗi vòng vứt hết dữ liệu cũ, mô hình có thể quên những lỗi đã sửa. Nếu giữ tất cả, dữ liệu mới bị loãng dần. Một cách thường dùng là cửa sổ trượt: giữ vài vòng gần nhất, cộng thêm một phần cố định gồm các cặp do người chấm. Với mỗi cặp, hãy lưu checkpoint đã sinh ra nó, phiên bản judge, prompt và thời điểm. Thiếu những thông tin này, khi biểu đồ đi lên bạn sẽ không biết mô hình giỏi hơn hay chỉ là judge đã đổi.
 
 Có một trường hợp cần để ý riêng: cùng một mô hình vừa viết vừa tự chấm, như trong Self-Rewarding Language Models. Lúc đó sai lầm của người viết và người chấm có thể trùng nhau. Một câu sai mà mô hình tin là đúng sẽ được chính nó thưởng, và không ai trong vòng lặp nhận ra. Muốn phát hiện thì phải có một nguồn đánh giá độc lập từ bên ngoài.
 
@@ -93,7 +107,7 @@ Có một trường hợp cần để ý riêng: cùng một mô hình vừa vi�
 
 Vòng lặp không tự biết dừng, nên bạn hãy đặt điều kiện trước khi chạy. Dừng khi điểm trên tập kiểm định do người chấm không tăng trong hai vòng liên tiếp, khi độ chính xác của judge trên câu mới xuống dưới ngưỡng đã định, hoặc khi KL tới mô hình gốc vượt ngân sách. Điểm do judge chấm vẫn tăng thì chưa phải lý do để chạy tiếp, vì đó chính là thứ mô hình đang học cách làm hài lòng. Để biết vòng lặp có đáng công hay không, hãy so nó với một lần DPO duy nhất dùng cùng tổng số nhãn và cùng tổng chi phí sinh câu.
 
-Khi trình bày kết quả, bạn chỉ cần một biểu đồ với ba đường theo số vòng: điểm judge, điểm người chấm và KL tới mô hình gốc. Nếu đường thứ nhất vẫn đi lên mà đường thứ hai đã nằm ngang, mô hình không còn học điều bạn muốn nữa. Nó đang học thói quen của judge.
+Khi trình bày kết quả, bạn chỉ cần một biểu đồ với ba đường theo số vòng: điểm judge, điểm người chấm và KL tới mô hình gốc. Nếu đường thứ nhất vẫn đi lên mà đường thứ hai đã nằm ngang, nhiều khả năng mô hình đang học thói quen của judge thay vì học điều bạn muốn.
 
 [[25 code]]
 .title PO2 · Cặp có ích và ba vị giám khảo

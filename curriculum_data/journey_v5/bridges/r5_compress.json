@@ -1,0 +1,40 @@
+{
+ "lessons": {
+  "qz-quantization": {
+   "from": ["sys-precision", "sys-accounting"],
+   "to": "qz-calibration-qat",
+   "role": "Ghi mỗi trọng số bằng một vạch trên thước chung",
+   "start": "S3 cho bạn thấy một phép cộng nhỏ biến mất vì rơi giữa hai vạch của bf16. Ở đó các vạch do kiểu số đặt sẵn, ta chỉ biết tránh. Hôm nay ta tự đặt vạch cho từng nhóm trọng số. Còn thiếu hai thứ: một công thức cho biết sai bao nhiêu, và một quy tắc để chọn vạch cuối.",
+   "recall": {
+    "q": "Vì sao cộng $0{,}0001$ vào 1 bằng bf16 mà tổng vẫn là 1?",
+    "a": "Vạch kế tiếp của 1 cách khoảng $0{,}0078$, nên kết quả bị kéo về vạch cũ. Lát nữa mọi trọng số đều chịu đúng phép kéo ấy, trên một cây thước thưa hơn nhiều."
+   },
+   "end": "Bạn đoán được sai số của từng trọng số và biết khi nào nên cắt một ngoại lai. Nhưng cả bài ta mới nhìn trọng số, chưa hỏi chúng nhân với cái gì. Có hai lỗi làm tròn triệt tiêu nhau ở đầu ra không? QZ2 mang dữ liệu vào để tìm chúng."
+  },
+  "qz-calibration-qat": {
+   "from": ["qz-quantization", "la-projection"],
+   "to": "qz-pruning",
+   "role": "Dùng dữ liệu để các lỗi làm tròn bù nhau",
+   "start": "Ở QZ1, mỗi trọng số về vạch gần nhất và sai số trung bình là $\\Delta^2/12$. Con số ấy không nhắc gì tới đầu vào. Còn LA2 dạy cách tìm điểm gần nhất khi thứ được đo là đầu ra $Ax$, không phải bản thân $x$. Ghép hai bài lại, ta có một cách làm tròn khác.",
+   "recall": {
+    "q": "Trong least squares, phần dư ở nghiệm tốt nhất có quan hệ gì với các hướng ta điều chỉnh được?",
+    "a": "Nó vuông góc với tất cả các hướng ấy. GPTQ dùng đúng ý này: bù được phần nào thì bù hết, phần còn lại không trọng số nào phía sau chữa nổi."
+   },
+   "end": "Bạn đã biết để dữ liệu quyết định làm tròn lên hay xuống, và biết cái giá khi hiệu chỉnh sai miền. Cho tới giờ mọi trọng số vẫn còn đó, chỉ ngắn đi. QZ3 thử bỏ hẳn một số trọng số, rồi hỏi bỏ như vậy có thật sự nhẹ và nhanh hơn không."
+  },
+  "qz-pruning": {
+   "from": ["qz-calibration-qat", "la-spectrum"],
+   "to": "b-sft",
+   "role": "Chọn cách nén theo thứ mình đang thiếu",
+   "start": "QZ2 để lại một công cụ dùng được cho nhiều việc: đo sai số ở đầu ra, trên dữ liệu thật. Thay câu hỏi \"làm tròn lên hay xuống\" bằng \"giữ hay bỏ\", công cụ ấy vẫn chạy. LA3 góp thêm một cách bỏ khác, bỏ theo hướng. Khó hơn là biết lúc nào nên dùng cách nào.",
+   "recall": {
+    "q": "Trong AWQ, kênh nào được nương tay khi làm tròn, và vì sao?",
+    "a": "Kênh có activation lớn, vì cùng một lỗi ở trọng số sẽ được nhân lên theo đầu vào. Wanda dùng lại đúng lý do này để chọn trọng số nên giữ."
+   },
+   "end": "Bạn chọn được cách nén theo bộ nhớ, tốc độ, phần cứng và dữ liệu đang có, và biết phải soi riêng các kỹ năng hiếm. Mô hình giờ vừa máy bạn, nhưng nó vẫn chỉ biết viết tiếp văn bản. B4 dạy nó trả lời câu hỏi bằng các ví dụ mẫu."
+  }
+ },
+ "chapters": {
+  "qz-quantization": "Mô hình đã huấn luyện xong mà không vừa máy của bạn thì làm gì? QZ1 ghi mỗi trọng số bằng ít bit hơn và tính cái giá phải trả. QZ2 dùng một nhúm dữ liệu để làm tròn khéo hơn. QZ3 bỏ hẳn trọng số, hạ rank hoặc dạy một mô hình nhỏ, rồi cho bạn một bảng để chọn giữa bốn cách."
+ }
+}

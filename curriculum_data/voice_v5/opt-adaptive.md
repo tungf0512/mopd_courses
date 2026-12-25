@@ -19,13 +19,13 @@ Gradient của bước này bằng 0, vậy mà Adam vẫn dời trọng số. M
 - Tính hai bước Adam và nói được phép bù sửa điều gì, không sửa điều gì.
 - Giải thích ảnh hưởng của $\varepsilon$, và vì sao gradient bằng 0 khác với không có gradient.
 - Suy ra L2 trong Adam khác weight decay tách riêng ở đâu, và vì sao decay phụ thuộc số bước.
-.pre F4 và OP1, PB2 về moment, B7 về gradient.
+.pre F4 về công thức Adam, OP1 về momentum và quán tính, PB2 về moment, B7 về gradient.
 .next OP3 về gộp gradient, huấn luyện hỗn hợp độ chính xác và lịch learning rate; BP3 về lưu trữ trạng thái; NM3 về hình học của thang đo.
 [[/]]
 
 ## OP2.1 | Hai bộ nhớ của Adam giữ cái gì?
 
-[F4](lesson:g1-optim) đã cho công thức Adam. Nhìn lại lịch sử một chút sẽ thấy nó được ghép từ những ý đơn giản. AdaGrad cộng dồn bình phương gradient để biết chiều nào hay có gradient lớn. RMSProp thay tổng ấy bằng trung bình trượt, để những bước quá xa được quên dần. Adam giữ thêm một trung bình trượt của chính gradient, rồi sửa phần khởi đầu. Với $m_0=v_0=0$, mỗi tọa độ được cập nhật như sau:
+[F4](lesson:g1-optim) đã cho công thức Adam, còn OP1 đã theo dõi một bộ nhớ. Bộ nhớ thứ hai của Adam có gốc gác riêng. AdaGrad cộng dồn bình phương gradient để biết chiều nào hay có gradient lớn. RMSProp thay tổng ấy bằng trung bình trượt, để những bước quá xa được quên dần. Adam giữ thêm một trung bình trượt của chính gradient, tức momentum dạng EMA ở OP1, rồi sửa phần khởi đầu. Coi chừng ký hiệu: $v$ ở OP1 là vận tốc, còn $v$ của Adam là bộ nhớ của gradient bình phương. Với $m_0=v_0=0$, mỗi tọa độ được cập nhật như sau:
 
 $$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$$
 
@@ -43,18 +43,24 @@ Chỗ dễ đọc nhầm nhất là $v$. Nó là trung bình của $g^2$, chưa 
 .lens Giữ gradient không đổi và tăng số bước. So $m$ chưa bù với $\hat m$, rồi xem hướng cập nhật có đổi theo số bước không.
 [[/]]
 
+:::far Bóng dáng của ma trận Fisher
+[KL2](lesson:kl-trust-geometry) sẽ đo khoảng cách giữa hai phân phối bằng ma trận Fisher, trung bình của score nhân với chính nó. Đường chéo của nó là trung bình của score *bình phương*, nghe rất giống $v$. Nhưng đừng vội gọi Adam là natural gradient. $v$ bình phương gradient sau khi đã lấy trung bình cả batch, chứ không bình phương từng mẫu rồi mới lấy trung bình. Adam lại chia cho căn của $v$, còn natural gradient nhân với nghịch đảo của Fisher, không có căn.
+:::
+
 ## OP2.2 | Phép bù sửa điều gì, và không sửa điều gì?
 
-Vì $m$ bắt đầu từ 0, mấy bước đầu nó luôn quá nhỏ. Nhỏ bao nhiêu thì tính được: nếu kỳ vọng của gradient giữ nguyên bằng $\mu$ theo thời gian, thì $\mathbb{E}[m_t]=(1-\beta_1^t)\mu$. Chia cho $1-\beta_1^t$ là trả lại đúng $\mu$. Với $v$ cũng vậy, khi trung bình bình phương gradient ổn định. Trong huấn luyện thật, phân phối gradient đổi theo từng bước, nên phép bù chỉ xóa phần hụt do khởi đầu từ 0, không biến một lịch sử cũ thành ước lượng đúng cho hiện tại.
+Vì $m$ bắt đầu từ 0, mấy bước đầu nó luôn quá nhỏ. Nhỏ bao nhiêu thì tính được. Mở công thức truy hồi ra, $m_t$ là tổng các gradient cũ với trọng số $(1-\beta_1)$, $(1-\beta_1)\beta_1$, $(1-\beta_1)\beta_1^2$, và cứ thế lùi về bước đầu. Cộng $t$ trọng số ấy lại được $1-\beta_1^t$, thiếu mất $\beta_1^t$ mới đủ $1$.
 
-Từ tên gọi "bias correction", nhiều người suy ra bước đi của Adam là một ước lượng không lệch của gradient. Không phải vậy, kể cả khi $\hat m$ và $\hat v$ đều không lệch. Chia một đại lượng ngẫu nhiên cho căn của một đại lượng ngẫu nhiên khác, lại có liên quan với nó, thì trung bình của thương nói chung không bằng thương của các trung bình. Tử số được sửa đúng, mẫu số được sửa đúng, còn tỉ số là một thứ khác hẳn gradient.
+Vậy nếu kỳ vọng của gradient giữ nguyên bằng $\mu$ theo thời gian, thì $\mathbb{E}[m_t]=(1-\beta_1^t)\mu$, và chia cho $1-\beta_1^t$ là trả lại đúng $\mu$. Với $v$ cũng vậy, khi trung bình bình phương gradient ổn định. Trong huấn luyện thật, phân phối gradient đổi theo từng bước, nên phép bù chỉ xóa phần hụt do khởi đầu từ 0, không biến một lịch sử cũ thành ước lượng đúng cho hiện tại.
+
+Từ tên gọi "bias correction", nhiều người suy ra bước đi của Adam là một ước lượng không lệch của gradient. Không phải vậy, kể cả khi $\hat m$ và $\hat v$ đều không lệch. Chia một đại lượng ngẫu nhiên cho căn của một đại lượng ngẫu nhiên khác, lại có liên quan với nó, thì trung bình của thương nói chung không bằng thương của các trung bình. Và dù có bằng đi nữa, một tỉ số quanh quẩn cỡ $1$ cũng đã bỏ mất độ lớn của gradient.
 
 ## OP2.3 | Gradient bằng 0 mà Adam vẫn đi
 
-Ta lấy $g_1=1$, $g_2=0$, $\beta_1=\beta_2=\tfrac12$ và tạm cho $\varepsilon=0$ để số đẹp.
+Ở OP1.8, tắt gradient rồi mà quả bóng vẫn lăn. Adam cũng vậy, chỉ khác là mẫu số của nó cũng phai theo. Ta lấy $g_1=1$, $g_2=0$, $\beta_1=\beta_2=\tfrac12$ và tạm cho $\varepsilon=0$ để số đẹp.
 
-- Bước 1: $m_1=v_1=\tfrac12$. Chia cho $1-\tfrac12$ được $\hat m_1=\hat v_1=1$, nên hướng đi bằng $1$.
-- Bước 2: $m_2=v_2=\tfrac14$. Chia cho $1-\tfrac14=\tfrac34$ được $\hat m_2=\hat v_2=\tfrac13$, nên hướng đi bằng $\tfrac13\big/\sqrt{\tfrac13}=1/\sqrt3\approx0{,}57735$.
+- Bước 1: $m_1=v_1=\tfrac12\cdot0+\tfrac12\cdot1=\tfrac12$. Chia cho $1-\tfrac12$ được $\hat m_1=\hat v_1=1$, nên hướng đi bằng $1$.
+- Bước 2: $m_2=v_2=\tfrac12\cdot\tfrac12+\tfrac12\cdot0=\tfrac14$. Chia cho $1-\tfrac14=\tfrac34$ được $\hat m_2=\hat v_2=\tfrac13$, nên hướng đi bằng $\tfrac13\big/\sqrt{\tfrac13}=1/\sqrt3\approx0{,}57735$.
 
 Ở bước 2 gradient bằng 0, vậy mà tham số vẫn đi hơn nửa quãng đường của bước trước, hoàn toàn nhờ bộ nhớ. Vì vậy cho gradient bằng 0 **không** đóng băng được tham số. Muốn đóng băng thật thì tham số phải không có gradient, tức `.grad` là `None`: khi ấy PyTorch có thể bỏ qua hẳn tham số này, cả trạng thái lẫn weight decay. Tài liệu của `zero_grad` nêu rõ sự khác nhau giữa hai trường hợp.
 
@@ -80,7 +86,7 @@ và $m$, $v$ chỉ nhận gradient của dữ liệu. Cùng ví dụ, $\theta$ c
 
 Với SGD thường, không momentum, khai triển ra là thấy ngay: $\theta-\eta(g+\lambda\theta)=(1-\eta\lambda)\theta-\eta g$. L2 và decay là một. Chỉ cần thêm momentum, phần phạt đã chui vào bộ nhớ và hai đường tách nhau. Nên câu "với SGD thì L2 giống weight decay" cần thêm chữ "thường" vào sau SGD.
 
-Decay còn phụ thuộc một thứ ít ai để ý: số bước. Nếu gradient dữ liệu và bộ nhớ đều bằng 0 nhưng tham số vẫn tham gia, thì sau $T$ bước $\theta_T=\theta_0\prod_t(1-\eta_t\lambda)$. Với $\eta=\lambda=0{,}1$, một bước để lại $0{,}99$, hai bước để lại $0{,}99^2=0{,}9801$. Vậy cùng một lượng dữ liệu, nếu bạn gộp nhiều microbatch hơn vào mỗi bước thì số bước ít đi, và trọng số được co ít hơn. Mỗi nhóm tham số cũng có thể có learning rate và $\lambda$ riêng. Bias và các lớp norm được miễn decay hay không là lựa chọn của người thiết kế, và cần được ghi lại.
+Decay còn phụ thuộc một thứ ít ai để ý: số bước. Nếu gradient dữ liệu và bộ nhớ đều bằng 0 nhưng tham số vẫn tham gia, thì sau $T$ bước $\theta_T=\theta_0\prod_t(1-\eta_t\lambda)$. Với $\eta=\lambda=0{,}1$, một bước để lại $0{,}99$, hai bước để lại $0{,}99^2=0{,}9801$. Vậy cùng một lượng dữ liệu, nếu bạn gộp nhiều microbatch hơn vào mỗi bước thì số bước ít đi, và trọng số được co ít hơn. Mỗi nhóm tham số cũng có thể có learning rate và $\lambda$ riêng. Bias và các lớp norm được miễn decay hay không là lựa chọn của người thiết kế, và cần được ghi lại. Với những trọng số nằm ngay trước một lớp chuẩn hóa, co chúng lại còn có một tác dụng lạ: bước đi hiệu dụng lớn lên. [NM3](lesson:nm-initialization) giải thích chuyện đó.
 
 ## OP2.7 | Những chi tiết khiến hai bản Adam khác nhau
 
@@ -96,9 +102,13 @@ Lab dưới đây viết Adam cho đúng một con số, nên bạn nhìn thấy
 
 ## OP2.8 | Adam nghe tín hiệu lặp lại, bỏ qua tín hiệu lắc qua lắc lại
 
-Hai tham số đều có gradient độ lớn $1$ ở mọi bước. Tham số thứ nhất luôn nhận $+1$. Tham số thứ hai nhận $+1$, $-1$, $+1$, $-1$. Adam đối xử với chúng khác nhau thế nào? Mẫu số thì giống: bình phương lên là mất dấu, nên sau đủ nhiều bước $v$ của cả hai đều gần $1$. Khác biệt nằm hết ở tử số.
+Tới đây ta mới nhìn một tham số mỗi lần. Đặt hai tham số cạnh nhau sẽ thấy phép chia cho $\sqrt{\hat v}$ thật ra đang so sánh cái gì.
 
-Với $\beta_1=0{,}9$, tham số thứ nhất có $m$ tiến tới $1$. Ở tham số thứ hai, các cú đẩy ngược chiều triệt tiêu nhau, và $m$ chỉ dao động quanh 0 với biên độ $(1-0{,}9)/(1+0{,}9)\approx0{,}053$. Bước đi của nó nhỏ hơn khoảng 19 lần, dù từng gradient lớn như nhau. Có thể xem Adam đang hỏi: **gradient này có nhất quán về hướng không?**
+Cả hai đều có gradient độ lớn $1$ ở mọi bước. Tham số thứ nhất luôn nhận $+1$. Tham số thứ hai nhận $+1$, $-1$, $+1$, $-1$. Mẫu số của chúng giống nhau: bình phương lên là mất dấu, nên sau đủ nhiều bước $v$ của cả hai đều gần $1$. Khác biệt nằm hết ở tử số.
+
+Với $\beta_1=0{,}9$, tham số thứ nhất có $m$ tiến tới $1$. Ở tham số thứ hai, các cú đẩy ngược chiều triệt tiêu nhau, và $m$ đổi dấu qua lại giữa $a$ và $-a$. Từ $-a$, nhận thêm $+1$ thì phải lên tới $a$: $a=-0{,}9a+0{,}1$, nên biên độ là $a=(1-0{,}9)/(1+0{,}9)\approx0{,}053$. Bước đi của nó nhỏ hơn khoảng 19 lần, dù từng gradient lớn như nhau. Adam thưởng cho những gradient **nhất quán về hướng**.
+
+Nói bằng ngôn ngữ của PB2 thì gọn hơn. Trung bình của $g^2$ bằng bình phương trung bình cộng phương sai, nên khi bộ nhớ đủ dài và gradient ổn định, tỉ số $\hat m/\sqrt{\hat v}$ gần bằng $\mu/\sqrt{\mu^2+\sigma^2}$. Tín hiệu át nhiễu thì tỉ số gần $\pm1$; nhiễu át tín hiệu thì nó gần $0$.
 
 Điều này gợi ý cách đọc bệnh khi huấn luyện. Nhân cả loss với 100 hầu như không giúp Adam đi nhanh hơn, vì tử và mẫu cùng tăng 100 lần. Làm gradient bớt nhiễu, chẳng hạn dùng batch lớn hơn, thì có. Nếu một tham số đứng yên trong khi loss liên quan vẫn cao, hãy so $|m|$ với $\sqrt v$ trước khi vội tăng learning rate. Tỉ số nhỏ gợi ý rằng gradient đang rất nhiễu, hoặc hai nhiệm vụ đang kéo nó về hai phía.
 

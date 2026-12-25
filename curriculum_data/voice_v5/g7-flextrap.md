@@ -19,20 +19,20 @@ Cái bẫy linh hoạt (Flexibility Trap)
 - Hiểu vì sao ràng buộc thứ tự lúc huấn luyện rồi nới ra lúc suy luận lại có hiệu quả.
 - Rút ra bài học chung: bậc tự do thừa có thể bị tối ưu hóa khai thác.
 - Nối nó với những hiện tượng tương tự trong RL cho mô hình tự hồi quy.
-.pre D2.5 (mở mặt nạ theo độ tự tin), A3 (forking token), U4 (entropy).
-.next D5 (capstone), A3 và A4, B6 (tối ưu khai thác kẽ hở).
+.pre D2.5 (mở mặt nạ theo độ tự tin), D3.6 (vì sao dLLM khó cho RL con số log-xác suất), A3 (forking token), U4 (sụp đổ entropy).
+.next D6 (cái bẫy thứ hai của bộ lấy mẫu: mở nhiều ô cùng lúc), D5 (tự thiết kế thí nghiệm kiểm tra một cơ chế như ở đây), B6 (vì sao tối ưu hóa hay tìm ra kẽ hở).
 [[/]]
 
-Thoạt nghe, lập luận này rất khó cãi: mô hình tự hồi quy chỉ viết được theo một thứ tự, dLLM viết được theo mọi thứ tự, gồm cả thứ tự kia. Vậy dLLM phải mạnh ít nhất bằng, và suy luận tốt hơn mới đúng. Bài báo **The Flexibility Trap: Rethinking the Value of Arbitrary Order in Diffusion Language Models** (Ni, Wang, Yang Yue và cộng sự; ICML 2026, Outstanding Paper) chỉ ra điều ngược lại trên toán và mã nguồn. Lập luận trên bỏ sót một chuyện: làm được mọi thứ tự không có nghĩa là sẽ chọn thứ tự tốt.
+Thoạt nghe, lập luận này rất khó cãi: mô hình tự hồi quy chỉ viết được theo một thứ tự, dLLM viết được theo mọi thứ tự, gồm cả thứ tự kia. Vậy dLLM phải mạnh ít nhất bằng, và suy luận tốt hơn mới đúng. Bài báo **The Flexibility Trap: Rethinking the Value of Arbitrary Order in Diffusion Language Models** (Ni, Wang, Yang Yue và cộng sự; ICML 2026, Outstanding Paper) chỉ ra điều ngược lại trên toán và mã nguồn. Lập luận trên bỏ sót một chuyện: làm được mọi thứ tự chưa có nghĩa là sẽ chọn thứ tự tốt. Vậy nếu được tự chọn, dLLM hay chọn thứ tự nào?
 
 ## D4.1 | Mô hình né đúng những token quan trọng nhất
 
-Để thấy cái bẫy, ta cần nhớ lại quy tắc 80/20 ở bài A3. Trong một lời giải, phần lớn token rất dễ đoán. Chỉ một thiểu số token có độ bất định cao, và chính chúng quyết định lời giải rẽ sang hướng nào. Chúng được gọi là **forking token**, hay token ngã rẽ.
+Muốn biết một thứ tự là tốt hay xấu, trước hết phải biết trong câu có những token nào đáng quan tâm. A3 đã trả lời bằng quy tắc 80/20. Trong một lời giải, phần lớn token rất dễ đoán. Chỉ một thiểu số có độ bất định cao, và chính chúng quyết định lời giải rẽ sang hướng nào. Chúng được gọi là **forking token**, hay token ngã rẽ. Ví dụ, sau mấy chữ "Ta giải bài này bằng", chữ kế tiếp có thể mở ra cách đặt ẩn hoặc cách vẽ hình. Còn chữ "trình" đứng sau "phương" thì gần như chẳng quyết định gì.
 
 :::key Cái bẫy sập xuống như thế nào
-Được tự do về thứ tự, dLLM điền các token dễ trước và để các ngã rẽ lại sau cùng. Tới lúc phải điền ngã rẽ, chữ nghĩa xung quanh đã viết xong và ép nó về một giá trị duy nhất. Vậy là rollout nào cũng đi tới cùng một lời giải.
+Được tự do về thứ tự, dLLM điền các token dễ trước và để các ngã rẽ lại sau cùng. Tới lúc phải điền ngã rẽ, chữ nghĩa xung quanh đã viết xong và ép nó về một giá trị duy nhất. Rollout nào cũng như vậy thì mọi rollout đều đi tới cùng một lời giải.
 
-Bài báo gọi hiện tượng này là sụp đổ sớm của độ phủ lời giải (solution coverage). RL sống bằng việc thử nhiều hướng khác nhau, nên mất đa dạng là mất đúng thứ nó cần.
+Bài báo gọi hiện tượng này là sụp đổ sớm của độ phủ lời giải (solution coverage), tức số lời giải khác nhau mà các rollout chạm tới. RL sống bằng việc thử nhiều hướng khác nhau, nên mất đa dạng là mất đúng thứ nó cần.
 :::
 
 [[4 viz]]
@@ -55,27 +55,35 @@ Bài báo gọi hiện tượng này là sụp đổ sớm của độ phủ l�
 .lens Tua từng bước rồi hỏi: nếu ô quyết định bị để lại cuối cùng, các ô xung quanh đã nói gì về nó? Lab chỉ vẽ lịch lộ, không có mô hình đã huấn luyện.
 [[/]]
 
+:::far Quy tắc chuỗi bảo thứ tự nào cũng như nhau cơ mà?
+Đúng, như LM4.2 đã dùng: nếu mọi xác suất có điều kiện đều chính xác và ta bốc từng chữ, thứ tự nào cũng cho cùng một phân phối. Nhưng bộ lấy mẫu ở lab D2 bốc chữ cho mọi ô rồi chỉ giữ những chữ có xác suất cao. Chữ hiếm vừa bốc được thường bị bỏ, lượt sau bốc lại. Lọc theo chính thứ vừa bốc thì phân phối bị đổi, như với mặt nạ ở TM2.1. Mô hình học chưa chuẩn và RL còn đẩy thêm.
+:::
+
 ## D4.2 | JustGRPO: luyện theo thứ tự, dùng thì tự do
 
 Nếu bệnh nằm ở quyền tự chọn thứ tự, cách chữa đơn giản nhất là tạm tước quyền ấy. **JustGRPO** làm đúng như vậy. Trong lúc huấn luyện RL, rollout và policy dùng để tính loss đều đi từ trái sang phải như mô hình tự hồi quy. Gặp ngã rẽ là phải quyết định ngay, khi mọi hướng còn mở.
 
-Còn kiến trúc thì giữ nguyên attention hai chiều. Lúc suy luận, mô hình vẫn được giải mã song song theo thứ tự bất kỳ. Ràng buộc chỉ giống giàn giáo khi xây nhà: cần lúc xây, dỡ đi lúc ở. Cách này đơn giản hơn nhiều so với những phương pháp RL thiết kế riêng cho diffusion như ESPO, vốn phải vất vả xử lý số quỹ đạo khổng lồ và phần likelihood không tính được. Theo bài báo, nó còn hiệu quả hơn.
+Còn kiến trúc thì giữ nguyên attention hai chiều. Lúc suy luận, mô hình vẫn được giải mã song song theo thứ tự bất kỳ. Ràng buộc chỉ giống giàn giáo khi xây nhà: cần lúc xây, dỡ đi lúc ở.
+
+Đi theo một thứ tự cố định còn gỡ luôn khó khăn ở D3.6. Mỗi câu giờ chỉ có một con đường, nên log-xác suất lại là tổng của từng token, chính xác như ở mô hình tự hồi quy. Các phương pháp RL thiết kế riêng cho diffusion như ESPO thì phải vất vả xử lý số quỹ đạo khổng lồ và phần likelihood không tính được. JustGRPO đơn giản hơn nhiều và, theo bài báo, còn hiệu quả hơn.
 
 :::key Điều nên nhớ
-Thêm tự do chưa chắc đã tốt hơn. Không gian tìm kiếm không ràng buộc cho phép mô hình né các quyết định khó, và RL mất cơ hội khám phá. Đôi khi buộc nó đối mặt với chỗ khó lại giúp nó giỏi lên. Bạn đã gặp tinh thần này ở vùng khó vừa sức (A1) và ở việc dồn gradient vào forking token (A3).
+Khi không bị ràng buộc, mô hình có thể né các quyết định khó, và RL mất cơ hội khám phá. Buộc nó đối mặt với chỗ khó đôi khi lại giúp nó giỏi lên. A1 và A3 cũng dựa vào ý này: đề nào câu nào cũng đúng thì không dạy được gì, và gradient đặt ở ngã rẽ đáng giá hơn gradient đặt ở chỗ đã chắc.
 :::
 
 ## D4.3 | Né ngã rẽ là né việc học
 
-Tại sao né vài token lại gây hại lớn đến thế? Theo A3, phần lớn tín hiệu học của RL nằm ở chính thiểu số token entropy cao ấy. Né chúng là né gần hết bài học.
+JustGRPO có ích thì cũng nói lên rằng cái hại phải lớn. Vì sao né vài token lại gây hại đến thế? Theo A3, phần lớn tín hiệu học của RL nằm ở chính thiểu số token entropy cao ấy: chỉ học ở khoảng 20% vị trí đó mà kết quả ngang hoặc hơn học trên mọi token. Né chúng là né gần hết bài học.
 
-Hại hơn nữa, việc né có thể tự mạnh lên. Lúc đầu nó chỉ là hệ quả của cách mở mặt nạ theo độ tự tin ở D2.5: dễ trước, khó sau. Khi thêm RL, mô hình còn học cách **sắp xếp thứ tự** sao cho mỗi quyết định khó đều được ngữ cảnh làm cho dễ đi. Ở mức cực đoan, nó có thể đoán đáp án trước rồi viết ngược phần giải thích cho khớp. Kết quả là entropy ở các ngã rẽ bị ép xuống sớm, khám phá giảm, và khả năng suy luận thật không được bồi đắp. Đây là họ hàng gần của sụp đổ entropy ở bài U4.
+Hại hơn nữa, việc né có thể tự mạnh lên. Lúc đầu nó chỉ là hệ quả của cách mở mặt nạ theo độ tự tin ở D2.5: dễ trước, khó sau. Khi thêm RL, mô hình còn học cách **sắp xếp thứ tự** sao cho mỗi quyết định khó đều được ngữ cảnh làm cho dễ đi. Ở mức cực đoan, nó có thể đoán đáp án trước rồi viết ngược phần giải thích cho khớp.
+
+Kết quả là entropy ở các ngã rẽ bị ép xuống sớm, khám phá giảm, và khả năng suy luận thật không được bồi đắp. U4 đã tả kết cục này ở mô hình tự hồi quy, nơi RL dồn dần xác suất vào một lựa chọn. Ở dLLM, xác suất tại ngã rẽ còn có thể bị ngữ cảnh viết trước ép lại, trước cả khi RL kịp dồn.
 
 ## D4.4 | Một mẫu hình bạn đã gặp nhiều lần
 
-Hãy nhìn lại các bài trước. Độ dài câu trả lời trong GRPO gốc trông vô hại, rồi bị khai thác qua thiên lệch độ dài (bài U1). Định dạng trông vô hại, rồi thành chỗ kiếm phần thưởng giả (bài U5). Reward model bị khai thác ở những vùng nằm ngoài dữ liệu của nó (bài B6). Ở đây, tới lượt thứ tự sinh bị dùng để né quyết định khó.
+Câu chuyện "được tự do rồi lách" này chắc nghe quen. Độ dài câu trả lời trong GRPO gốc trông vô hại, rồi bị khai thác qua thiên lệch độ dài (bài U1). Định dạng trông vô hại, rồi thành chỗ kiếm phần thưởng giả (bài U5). Reward model bị khai thác ở những vùng nằm ngoài dữ liệu của nó (bài B6). Ở đây, tới lượt thứ tự sinh bị dùng để né quyết định khó.
 
-Mỗi lần, tối ưu hóa lại tìm ra một bậc tự do mà ta quên canh. Cách chữa cũng có chung một dáng: thu hẹp bậc tự do ấy khi huấn luyện để mô hình phải đối mặt với phần khó, rồi nới ra khi dùng. JustGRPO ở D4.2 là một ví dụ rất gọn.
+Mỗi lần, tối ưu hóa lại tìm ra một bậc tự do mà ta quên canh. Cách chữa cũng có chung một dáng: thu hẹp bậc tự do ấy khi huấn luyện để mô hình phải đối mặt với phần khó, rồi nới ra khi dùng. JustGRPO ở D4.2 làm đúng hai bước đó với thứ tự sinh.
 
 ## D4.5 | Những câu hỏi còn mở
 
@@ -98,11 +106,14 @@ Bài báo khép lại một chuyện và mở ra vài chuyện khác. Nếu bạ
 
 ## D4.6 | Ba điều cần nói cho chính xác
 
-"Luyện theo kiểu tự hồi quy" rất dễ bị hiểu thành "đổi sang Transformer có causal mask". JustGRPO không làm thế. Ở bước $k$, đầu vào gồm phần đầu đã viết và toàn [MASK] ở phía sau. Mô hình vẫn chạy attention hai chiều trên cả chuỗi, ta chỉ lấy phân phối tại vị trí kế tiếp. Nhân các phân phối có điều kiện ấy lại, ta được $\pi_{\text{AR}}$, một policy có likelihood tính được chính xác. Tỉ số trong GRPO phải so $\pi_{\text{AR}}$ mới với $\pi_{\text{AR}}$ cũ trên cùng một phần đầu. Lấy log-xác suất từ một ngữ cảnh có thứ tự khác rồi ghép vào là bạn đang so hai policy khác nhau.
+Trước khi mang ý này đi kể lại, có ba chỗ dễ nói sai. Chỗ đầu tiên là "luyện theo kiểu tự hồi quy" rất dễ bị hiểu thành "đổi sang Transformer có causal mask". JustGRPO không làm thế. Ở bước $k$, đầu vào gồm phần đầu đã viết và toàn [MASK] ở phía sau. Mô hình vẫn chạy attention hai chiều trên cả chuỗi, ta chỉ lấy phân phối tại vị trí kế tiếp. Nhân các phân phối có điều kiện ấy lại, ta được $\pi_{\text{AR}}$, một policy có likelihood tính được chính xác.
+
+Tỉ số trong GRPO phải so $\pi_{\text{AR}}$ mới với $\pi_{\text{AR}}$ cũ trên cùng một phần đầu. Lấy log-xác suất từ một ngữ cảnh có thứ tự khác rồi ghép vào là bạn đang so hai policy khác nhau.
 
 Điều thứ hai là vì sao mất đa dạng lại đáng sợ đến vậy. Giả sử tại ngã rẽ có hai nhánh A và B, mỗi nhánh xác suất $0{,}5$. Rút hai mẫu độc lập, xác suất gặp cả hai nhánh là $2\times0{,}5\times0{,}5=0{,}5$. Giờ giả sử một bộ lấy mẫu khác làm phân phối lệch thành $0{,}99$ và $0{,}01$. Xác suất gặp cả hai nhánh tụt xuống $2\times0{,}99\times0{,}01=0{,}0198$, khoảng 2%. Hai con số $0{,}99$ và $0{,}01$ là do ta tự đặt. Muốn khẳng định dLLM thật bị lệch như thế, phải đo entropy và độ phủ theo thứ tự mở.
 
-Cuối cùng, luyện một kiểu mà dùng một kiểu thì có ổn không? Đó là câu hỏi phải kiểm bằng thí nghiệm. Bài báo báo cáo rằng mô hình vẫn giải mã song song được, còn chất lượng giảm bao nhiêu khi bớt số bước thì cần đo riêng, trên cùng độ dài và cùng nhiệm vụ. Khi đọc bảng so sánh, hãy để ý các đối thủ có khác nhau về LoRA hay full fine-tuning, về số token mở mỗi bước không, và tìm phần ablation dùng chung một quy trình. Cũng đừng đi quá xa: ép thứ tự giúp ích cho toán và mã nguồn chưa nói gì về Sudoku hay điền chỗ trống, nơi quan hệ phụ thuộc giữa các ô khác hẳn. Một sự tự do có thể gây hại ở việc này mà vẫn rất quý ở việc khác.
+Cuối cùng, luyện một kiểu mà dùng một kiểu thì có ổn không? Đó là câu hỏi phải kiểm bằng thí nghiệm. Bài báo báo cáo rằng mô hình vẫn giải mã song song được, còn chất lượng giảm bao nhiêu khi bớt số bước thì cần đo riêng, trên cùng độ dài và cùng nhiệm vụ. Khi đọc bảng so sánh, hãy để ý các đối thủ có khác nhau về LoRA hay full fine-tuning, về số token mở mỗi bước không, và tìm phần ablation dùng chung một quy trình. 
+Cũng đừng đi quá xa: ép thứ tự giúp ích cho toán và mã nguồn chưa nói gì về Sudoku hay điền chỗ trống, nơi quan hệ phụ thuộc giữa các ô khác hẳn. Ở những việc ấy, quyền tự chọn thứ tự vẫn có thể rất quý.
 
 [[23 quiz]]
 .qs

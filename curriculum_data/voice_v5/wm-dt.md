@@ -19,13 +19,13 @@ Nếu GPT viết tiếp được một câu văn, liệu nó có viết tiếp �
 - Đọc thứ tự token, vị trí dự đoán và các loại mặt nạ để phát hiện chỗ nhãn bị lộ.
 - Giải thích ví dụ vé số, điều kiện để ghép các đoạn quỹ đạo, và ảnh hưởng của cách lấy mẫu.
 - Thiết kế một phép so sánh công bằng giữa Decision Transformer, bắt chước hành vi, phương pháp dựa trên giá trị và Trajectory Transformer.
-.pre O2 và O9 về bắt chước hành vi và học có điều kiện theo return; N5 và F6 về Transformer nhân quả; R2 về return kỳ vọng.
-.next W5 bàn về cách biểu diễn hành động của robot; W6 về cách đánh giá; SD4 cho thấy chuỗi có xác suất cao chưa chắc là chuỗi có phần thưởng cao.
+.pre O2 về bắt chước hành vi; O9 về học có điều kiện theo return; N5 và F6 về Transformer nhân quả; R2 để phân biệt return của một ván với giá trị trung bình $V$.
+.next W5 đem ý chuỗi hành động sang robot, nơi mỗi con số có đơn vị; W6 về cách thử một mô hình ngoài miền đã học; SD4 cho thấy chuỗi có xác suất cao chưa chắc là chuỗi có phần thưởng cao.
 [[/]]
 
 Bạn có một kho ván chơi đã ghi lại: ván hay có, ván dở có. Cách làm quen thuộc trong RL là học xem mỗi trạng thái đáng giá bao nhiêu. Chen và cộng sự (NeurIPS 2021) thử một lối khác với **Decision Transformer**: viết mỗi ván thành một chuỗi token rồi huấn luyện một Transformer nhân quả, kiểu GPT, để đoán hành động kế tiếp.
 
-Chuỗi ấy có ba loại token xen kẽ nhau: trạng thái, hành động, và một token đặc biệt cho biết từ đây tới cuối ván còn thu được bao nhiêu thưởng. Token thứ ba gọi là **return-to-go**. Cả quá trình không có Bellman backup, không có critic, không có policy gradient, chỉ có học có giám sát trên chuỗi.
+Chuỗi ấy có ba loại token xen kẽ nhau: trạng thái, hành động, và một token đặc biệt cho biết từ đây tới cuối ván còn thu được bao nhiêu thưởng. Token thứ ba gọi là **return-to-go**. So với các bài trước, vài thứ quen thuộc đã biến mất: không còn Bellman backup (lấy giá trị ngày mai để sửa giá trị hôm nay, như ở R2), không còn critic, cũng không có policy gradient. Chỉ còn học có giám sát trên chuỗi, giống cách mini-GPT ở N5 học đoán ký tự kế tiếp.
 
 [[2 mathdeep]]
 % công thức (giữ nguyên): \hat{R}_t=\sum_{t^{\prime}=t}^{T} r_{t^{\prime}},\qquad \tau=\big(\hat{R}_1,s_1,a_1,\;\hat{R}_2,s_2,a_2,\;\dots\big)
@@ -49,7 +49,7 @@ Con số bạn đặt vào chỉ là một điều kiện đầu vào. Khi nó v
 Với những bài toán cần ghép nhiều đoạn quỹ đạo lại, phương pháp dựa trên giá trị có thể hợp hơn, nếu trạng thái đủ thông tin và dữ liệu phủ đủ rộng. Dù vậy, đừng suy ra một mức trần cứng chỉ từ tên phương pháp.
 :::
 
-Trước khi bàn tiếp, hãy tự tính return-to-go một lần cho quen tay. Mẹo là cộng dồn từ cuối ván ngược về đầu.
+Bạn nên tự tính return-to-go một lần cho quen tay. Cộng dồn từ cuối ván ngược về đầu thì mỗi bước chỉ tốn một phép cộng.
 
 [[5 code]]
 .title Tính return-to-go từ chuỗi phần thưởng
@@ -59,11 +59,11 @@ Trước khi bàn tiếp, hãy tự tính return-to-go một lần cho quen tay.
 
 ## W4.1 | Một vị trí token, hai ý nghĩa
 
-Trong dữ liệu huấn luyện, return-to-go là tổng thưởng không chiết khấu của phần còn lại trong ván đã ghi. Ván chơi xong rồi nên ta biết chính xác con số ấy. Khi đem mô hình ra dùng, tương lai chưa xảy ra, nên ở đúng vị trí đó ta đặt con số mình muốn đạt. Mô hình nhìn mục tiêu, lịch sử, trạng thái hiện tại và đưa ra hành động.
+Bạn vừa cộng được return-to-go vì ván chơi đã xong. Trong dữ liệu huấn luyện, nó là tổng thưởng không chiết khấu của phần còn lại trong ván đã ghi, một con số ta biết chính xác. Khi đem mô hình ra dùng, tương lai chưa xảy ra, nên ở đúng vị trí đó ta đặt con số mình muốn đạt. Mô hình nhìn mục tiêu, lịch sử, trạng thái hiện tại và đưa ra hành động.
 
-Vì vậy đừng đọc token mục tiêu như giá trị $V(s)$, cũng đừng đọc nó như kết quả đã được bảo đảm. Hành động tốt tới đâu còn tùy môi trường, dữ liệu có phủ tới tình huống này không, và mô hình khớp dữ liệu giỏi cỡ nào.
+Con số ấy cũng dễ bị đọc nhầm thành giá trị $V(s)$ ở R2. $V(s)$ là trung bình trên mọi tương lai có thể xảy ra từ $s$, còn token mục tiêu chỉ là kết quả của một ván, hoặc một điều ta mong. Hành động tốt tới đâu còn tùy môi trường, dữ liệu có phủ tới tình huống này không, và mô hình khớp dữ liệu giỏi cỡ nào.
 
-Ba quỹ đạo nhỏ dưới đây cho thấy dữ liệu "biết" những mức điểm nào.
+Vậy trước khi đặt mục tiêu, nên xem dữ liệu từng đạt những mức điểm nào. Ta thử với ba quỹ đạo nhỏ.
 
 [[8 code]]
 .title Return-to-go của ba quỹ đạo
@@ -81,30 +81,30 @@ Ba quỹ đạo nhỏ dưới đây cho thấy dữ liệu "biết" những mứ
 .lens Chọn những mẫu có return cao nhất rồi đem hành động ấy ra chơi lại. Hãy so điểm lúc được chọn với điểm trung bình khi kết quả được rút thăm lại từ đầu.
 [[/]]
 
-## W4.2 | Huấn luyện một đằng, triển khai một nẻo
+## W4.2 | Một mạng, hai giai đoạn làm việc khác nhau
 
-Hai giai đoạn dùng chung một mạng nhưng làm hai việc khác nhau:
+Vì ô mục tiêu đổi nghĩa, lúc huấn luyện và lúc triển khai cũng chạy theo hai quy trình, dù trọng số là một:
 
-1. **Huấn luyện:** mô hình đoán hành động, dùng cross-entropy nếu hành động rời rạc, hoặc một loss phù hợp nếu hành động liên tục. Không có bước bootstrap Bellman, nhưng việc học vẫn có thể hỏng vì tối ưu kém, vì dữ liệu, hoặc vì mô hình nhìn thấy thứ không được phép nhìn.
+1. **Huấn luyện:** mô hình đoán hành động, dùng cross-entropy nếu hành động rời rạc, hoặc một loss phù hợp nếu hành động liên tục. Không có bootstrap, tức là mô hình không học theo chính ước lượng của nó, nhưng việc học vẫn có thể hỏng vì tối ưu kém, vì dữ liệu, hoặc vì mô hình nhìn thấy thứ không được phép nhìn.
 2. **Triển khai:** đặt mục tiêu, chọn hành động, nhận phần thưởng thật, rồi cập nhật mục tiêu còn lại theo đúng đơn vị lúc huấn luyện. W4.9 sẽ tính cụ thể.
 
 ## W4.3 | Ba chỗ cách làm này dễ vấp
 
-Bỏ được hàm giá trị nghe rất nhẹ nhõm. Cái giá phải trả nằm ở ba chỗ, và phần sau của bài sẽ quay lại từng chỗ:
+Bỏ được hàm giá trị nghe rất nhẹ nhõm. Nhưng hàm giá trị vốn làm vài việc cho ta, và khi nó đi rồi thì ba chỗ sau bị hở:
 
-- **Mục tiêu ngoài dữ liệu.** Khi mục tiêu vượt miền đã thấy, chưa có gì bảo đảm về điểm đạt được.
-- **Ghép đoạn (stitching).** Đoán hành động không kèm bước Bellman nào truyền giá trị của đoạn cuối tốt về các đoạn đầu. Phương pháp dựa trên giá trị có bước đó, nhưng cũng cần dữ liệu và ước lượng đủ tốt.
-- **Kết quả ngẫu nhiên.** Những ván điểm cao có thể chỉ là những ván gặp may, chứ chưa chắc hành động ở đó có giá trị kỳ vọng cao.
+- **Mục tiêu ngoài dữ liệu (W4.14).** Khi mục tiêu vượt miền đã thấy, chưa có gì bảo đảm về điểm đạt được.
+- **Ghép đoạn, tiếng Anh là stitching (W4.13).** Đoán hành động không kèm bước Bellman nào truyền giá trị của đoạn cuối tốt về các đoạn đầu. Phương pháp dựa trên giá trị có bước đó, nhưng cũng cần dữ liệu và ước lượng đủ tốt.
+- **Kết quả ngẫu nhiên (W4.12).** Những ván điểm cao có thể chỉ là những ván gặp may, chứ chưa chắc hành động ở đó có giá trị kỳ vọng cao.
 
 ## W4.4 | Bạn đã gặp ý tưởng này ở LLM rồi
 
-Khi ta huấn luyện LLM với nhãn như "chất lượng cao" hoặc "suy nghĩ kỹ", rồi lúc dùng thì chọn nhãn mình thích, ta đang làm điều rất giống Decision Transformer.
+Đặt kết quả mong muốn vào đầu vào không phải chuyện riêng của trò chơi. Khi ta huấn luyện LLM với nhãn như "chất lượng cao" hoặc "suy nghĩ kỹ", rồi lúc dùng thì chọn nhãn mình thích, ta đang làm điều rất giống Decision Transformer. Lúc học, nhãn mô tả câu trả lời đã có. Lúc dùng, nó là một lời yêu cầu.
 
-Mô hình có thể tổng quát hóa tới những nhãn ít gặp, tùy biểu diễn nó học được. Nhưng đổi nhãn không tự tạo ra năng lực mới, và cũng không hứa hẹn điểm kỳ vọng bằng con số trên nhãn. Mô hình làm được tới đâu thì phải thử trên từng bài toán.
+Vì thế ba chỗ hở ở trên cũng đi theo sang đây. Mô hình có thể tổng quát hóa tới những nhãn ít gặp, tùy biểu diễn nó học được, nhưng đổi nhãn không tự tạo ra năng lực mới. KC1 sẽ gặp lại đúng chuyện này với nhãn mức nỗ lực: đổi chữ "low" thành "max" có khi chỉ làm câu trả lời dài hơn, nên phải đo trên từng bài toán.
 
 ## W4.5 | Tự huấn luyện một Decision Transformer nhỏ
 
-Giờ ta ráp mọi thứ lại. Đoạn mã bên dưới tạo dữ liệu CartPole với nhiều mức chơi giỏi dở khác nhau, rồi huấn luyện một Transformer nhỏ đoán hành động theo mục tiêu.
+Muốn biết điểm có đi theo mục tiêu hay không, cách nhanh nhất là tự thử. Đoạn mã bên dưới tạo dữ liệu CartPole (giữ một cây gậy đứng thẳng trên xe, mỗi bước chỉ đẩy trái hoặc đẩy phải) với nhiều mức chơi giỏi dở khác nhau, rồi huấn luyện một Transformer nhỏ đoán hành động theo mục tiêu.
 
 Khi xem kết quả, hãy đặt mỗi mục tiêu cạnh hai mốc: khoảng return có trong dữ liệu, và điểm tối đa mà CartPole cho phép. Khóa học chưa chạy đoạn mã này nên không có đường điểm mẫu để bạn so; W4.14 sẽ giúp bạn đọc kết quả của mình.
 
@@ -123,43 +123,47 @@ Khi xem kết quả, hãy đặt mỗi mục tiêu cạnh hai mốc: khoảng re
 
 Đọc thêm về hướng này, bạn sẽ gặp một cái tên rất giống: Trajectory Transformer. Nó cũng xếp quỹ đạo thành chuỗi token, nhưng mô hình hóa **cả** trạng thái, hành động lẫn phần thưởng, rồi dùng tìm kiếm trên chuỗi để lập kế hoạch. Decision Transformer thì chủ yếu chỉ đoán hành động.
 
-Có một điểm cần cẩn thận: chuỗi mà mô hình cho xác suất cao là chuỗi *hay gặp*, chưa chắc là chuỗi *nhiều thưởng*. Vì thế, khi mô tả một phương pháp tìm kiếm, hãy nói rõ nó chấm điểm các chuỗi ứng viên bằng gì.
+Hễ có tìm kiếm trên chuỗi thì bài học của SD4 lại áp dụng: beam search tìm ra chuỗi mô hình cho xác suất cao, tức chuỗi *hay gặp*, và chuỗi ấy chưa chắc *nhiều thưởng*. Vì thế, khi mô tả một phương pháp tìm kiếm, hãy nói rõ nó chấm điểm các chuỗi ứng viên bằng gì.
 
 ## W4.7 | Vậy khi nào nên thử Decision Transformer?
 
-Không có luật chung nào quyết định thay bạn, nhưng vài câu hỏi sau giúp khoanh vùng:
+Tới đây bạn có ba họ phương pháp trên bàn. Không có luật chung nào chọn thay bạn, nhưng có thể khoanh vùng như sau:
 
-- **Decision Transformer đáng thử** khi bạn có sẵn dữ liệu với nhiều mức return và muốn huấn luyện kiểu có giám sát. Môi trường gần như tất định thôi thì chưa đủ để bảo đảm.
+- **Decision Transformer đáng thử** khi bạn có sẵn dữ liệu với nhiều mức return và muốn huấn luyện kiểu có giám sát. Môi trường ít may rủi là một điểm cộng, vì khi ấy điểm cao hiếm khi do ăn may, song một mình điều đó chưa bảo đảm thành công.
 - **Phương pháp dựa trên giá trị** như IQL hay CQL là những ứng viên khác. Hãy so trên chính bài toán của bạn, đừng mặc định chúng luôn tốt hơn.
 - **Phương pháp lai** thêm hàm giá trị, mô hình môi trường hoặc tìm kiếm. Mục tiêu học, thông tin và lượng tính toán đều đã đổi, nên hãy báo cáo chúng như một công thức huấn luyện riêng.
 
 ## W4.8 | Biết nên làm gì khác với biết chuyện gì sẽ xảy ra
 
-Một người lái xe giỏi có thể đánh lái rất đúng mà không vẽ ra được hình ảnh con đường ba giây sau. Decision Transformer cũng vậy. Nó học $\pi(a_t\mid H_t,G_t)$, tức là phân phối của hành động. Nó không cần học $p(s_{t+1},r_t\mid H_t,a_t)$, tức là chuyện gì xảy ra sau hành động đó.
+Bài này nằm trong chương về world model, nên có một chỗ phải nói cho rõ: Decision Transformer tự nó không phải world model. Một người lái xe giỏi có thể đánh lái rất đúng mà không vẽ ra được hình ảnh con đường ba giây sau, và mô hình này cũng vậy. Nó học $\pi(a_t\mid H_t,G_t)$, tức là phân phối của hành động. Nó không cần học $p(s_{t+1},r_t\mid H_t,a_t)$, tức là chuyện gì xảy ra sau hành động đó.
 
 Vì vậy, một mạng chọn hành động tốt chưa cho ta trình mô phỏng để thử "nếu lúc ấy rẽ trái thì sao". Cùng một Transformer nhân quả có thể làm policy, làm mô hình môi trường, hoặc làm cả hai, tùy ta bắt nó dự đoán gì.
 
 Trajectory Transformer có mô hình hóa trạng thái và phần thưởng. Nếu bạn dùng nó để so các tương lai khác nhau, hãy kiểm ba điều: dự đoán có thật sự phụ thuộc vào hành động không, phần thưởng được cộng thế nào, và các ràng buộc có được giữ không.
 
-[O9](lesson:orl-sequence-modeling) trình bày nền tảng của điều khiển có điều kiện, nên đọc trước. Phần còn lại của bài này đi vào những chi tiết mà người cài đặt hay sai.
+Phần ý tưởng tới đây là đủ, và nếu chỗ nào còn lạ thì [O9](lesson:orl-sequence-modeling) có bản giảng từ đầu. Từ mục sau, ta làm việc như người cài đặt: tính tay từng chỗ mà một dòng mã viết hơi lệch cũng đủ làm hỏng cả thí nghiệm.
 
 ## W4.9 | Cập nhật mục tiêu mà không nhầm đơn vị
 
-Ta ký hiệu $G_t$ là tổng thưởng còn lại đã thật sự xảy ra trong dữ liệu, còn $\tilde G_t$ là mục tiêu còn lại do người triển khai chọn. Chúng nằm cùng một chỗ trong chuỗi đầu vào nhưng khác nhau về nghĩa thống kê. $G_t$ là kết quả của **một** ván, nên nó không phải $V(s_t)$, vốn là trung bình trên nhiều ván. Còn $\tilde G_t$ chỉ là mong muốn. Nếu cả tập dữ liệu có return bằng 0, việc đổi đầu vào thành 10 không mang lại chút thông tin nào về cách đạt 10.
+Hai nghĩa của ô mục tiêu cần hai ký hiệu. Ta viết $G_t$ cho tổng thưởng còn lại đã thật sự xảy ra trong dữ liệu (chính là $\hat R_t$ ở đầu bài), và $\tilde G_t$, có dấu ngã, cho mục tiêu còn lại do người triển khai chọn. $G_t$ là sự thật về **một** ván, còn $\tilde G_t$ chỉ là mong muốn. Nếu cả tập dữ liệu có return bằng 0, việc đổi đầu vào thành 10 không mang lại chút thông tin nào về cách đạt 10.
 
-Giờ tới phép cập nhật. Khi không chiết khấu, sau mỗi bước ta trừ đi phần thưởng vừa nhận:
+Đặt mục tiêu xong, mỗi lần nhận thưởng thì phần còn muốn phải bớt đi đúng chừng ấy. Khi không chiết khấu:
 
 $$\tilde G_{t+1}=\tilde G_t-r_t$$
 
 Nhưng các bản cài đặt thường chia mục tiêu cho một hằng số $c$ để đầu vào không quá lớn, tức là dùng $g=\tilde G/c$. Khi ấy phần thưởng cũng phải chia cho $c$: $g_{t+1}=g_t-r_t/c$. Thử với $\tilde G=8$, $c=10$, $r=1$. Mục tiêu chuẩn hóa đang là $0{,}8$, bước sau phải là $0{,}8-0{,}1=0{,}7$. Quên chia, bạn được $0{,}8-1=-0{,}2$, một mục tiêu âm mà mô hình có thể chưa từng gặp, chỉ sau đúng một bước.
 
-Nếu mục tiêu có chiết khấu, $G_t=r_t+\gamma G_{t+1}$ với $\gamma>0$, thì chuyển vế ta được $G_{t+1}=(G_t-r_t)/\gamma$, tức là phải chia thêm cho $\gamma$. Dịch phần thưởng, cắt ngưỡng hay dùng thưởng trung bình còn lại đều kéo theo quy tắc riêng. Cách chắc ăn là viết lại định nghĩa lúc huấn luyện rồi suy ra phép cập nhật từ đó.
+Nếu mục tiêu có chiết khấu, $G_t=r_t+\gamma G_{t+1}$ với $\gamma>0$, thì chuyển vế ta được $G_t-r_t=\gamma G_{t+1}$, rồi $G_{t+1}=(G_t-r_t)/\gamma$. Phải chia thêm cho $\gamma$ vì khi đã đi tới bước sau, mọi phần thưởng còn lại đều gần hơn một bước và bớt một lần chiết khấu. Dịch phần thưởng, cắt ngưỡng hay dùng thưởng trung bình còn lại đều kéo theo quy tắc riêng. Cách chắc ăn là viết lại định nghĩa lúc huấn luyện rồi suy ra phép cập nhật từ đó.
 
 ## W4.10 | Đọc dự đoán ở đâu để không lộ đáp án
 
-Đây là một lỗi rất khó chịu, vì nó làm loss đẹp hẳn lên. Xét sáu token $[G_0,s_0,a_0,G_1,s_1,a_1]$ và giả sử ta muốn đoán $a_1$. Chỗ đúng để đọc dự đoán là trạng thái ẩn tại token $s_1$. Với mặt nạ nhân quả, vị trí này nhìn được $G_0,s_0,a_0,G_1,s_1$ và không nhìn được $a_1$.
+Lỗi đơn vị làm policy chơi dở. Lỗi tiếp theo còn khó chịu hơn, vì nó làm loss đẹp hẳn lên. Xét sáu token $[G_0,s_0,a_0,G_1,s_1,a_1]$ và giả sử ta muốn đoán $a_1$. Chỗ đúng để đọc dự đoán là trạng thái ẩn tại token $s_1$. Với mặt nạ nhân quả, vị trí này nhìn được $G_0,s_0,a_0,G_1,s_1$ và không nhìn được $a_1$.
 
 Bây giờ giả sử ai đó đọc trạng thái ẩn tại chính token $a_1$ rồi bắt nó đoán $a_1$. Mặt nạ tam giác vẫn còn nguyên, nhưng một token luôn được nhìn chính nó, mà embedding của nó chứa sẵn đáp án. Mô hình chỉ cần chép lại, còn khi triển khai thì không có gì để chép. Vì vậy, mỗi khi kiểm tra mặt nạ, hãy kiểm tra luôn vị trí đọc dự đoán.
+
+:::slow Mặt nạ còn nguyên, sao đáp án vẫn lộ?
+Thử với ba chữ "tôi", "ăn", "cơm". Mặt nạ nhân quả cho mỗi ô nhìn mọi ô bên trái và **chính nó**. Muốn đoán "cơm", GPT đọc ở ô "ăn", nơi chưa thấy chữ "cơm". Nếu lỡ đọc ở ô "cơm", mô hình chỉ việc nhắc lại chữ đang đứng đó. Mặt nạ không sai, ta đọc lệch một ô. N5.5 gọi đây là lỗi quên dịch nhãn. Trong Decision Transformer, ô "ăn" là $s_1$ và ô "cơm" là $a_1$.
+:::
 
 Còn vài chi tiết khác nên ghi rõ: mặt nạ cho phần đệm, mặt nạ cho loss, embedding thời gian, và cách cắt đoạn lịch sử. Nếu đệm bên phải và dùng mặt nạ nhân quả, các vị trí thật đứng trước phần đệm nên vốn không nhìn thấy nó; đệm bên trái thì khác, phải chặn riêng.
 
@@ -167,17 +171,17 @@ Cắt ngắn lịch sử cũng có thể làm mất một dấu hiệu cần cho
 
 ## W4.11 | Cách lấy mẫu cũng là một phần của mục tiêu học
 
-Mã giống hệt nhau, dữ liệu giống hệt nhau, vậy mà hai người huấn luyện ra hai mô hình khác nhau. Một nguyên nhân ít ai để ý là cách bốc mẫu. Khi bốc đều theo **ván**, ván dài và ván ngắn được chọn như nhau, nên mỗi bước trong ván dài nhận trọng số nhỏ hơn so với khi bốc đều theo **bước**. Vị trí bắt đầu đoạn, độ dài ngữ cảnh và cách lấy trung bình cũng có tác động tương tự. Với mô hình dung lượng hữu hạn, trọng số khác có thể dẫn tới policy khác.
+Mã giống hệt nhau, dữ liệu giống hệt nhau, vậy mà hai người huấn luyện ra hai mô hình khác nhau. Một nguyên nhân ít ai để ý là cách bốc mẫu. Lấy hai ván, một ván dài 9 bước và một ván chỉ có 1 bước. Bốc đều theo **bước** thì bước nào cũng có cơ hội $1/10$. Bốc đều theo **ván** rồi mới bốc bước thì bước duy nhất của ván ngắn có cơ hội $1/2$, còn mỗi bước của ván dài chỉ có $\frac12\cdot\frac19=\frac1{18}$. SF3 đã gặp đúng chuyện này khi chọn giữa trung bình theo token và trung bình theo câu. Vị trí bắt đầu đoạn và độ dài ngữ cảnh cũng có tác động tương tự. Với mô hình dung lượng hữu hạn, trọng số khác có thể dẫn tới policy khác.
 
-Loại loss cũng quyết định mô hình học cái gì. Với hành động liên tục và sai số bình phương, một mô hình đủ linh hoạt sẽ học **trung bình** có điều kiện. Hãy hình dung ở cùng một tình huống, nửa số người chơi rẽ trái, nửa rẽ phải để tránh vật cản. Trung bình của hai cách là đi thẳng vào nó.
+Loại loss cũng quyết định mô hình học cái gì. Với hành động liên tục và sai số bình phương, một mô hình đủ linh hoạt sẽ học **trung bình** có điều kiện. Bạn đã thấy hậu quả ở O2.7: nửa số người chơi rẽ trái, nửa rẽ phải để tránh vật cản, và trung bình của hai cách là đi thẳng vào nó.
 
 Transformer không tự chữa được chuyện này. Ta cần một phân phối đầu ra giữ được cả hai lựa chọn, hoặc một ngữ cảnh giàu hơn để biết khi nào rẽ bên nào, rồi kiểm tra bằng cách cho policy chạy thật trong môi trường.
 
 ## W4.12 | Vé số: khi mô hình nhầm may mắn với giỏi
 
-Có hai lựa chọn. Lựa chọn an toàn luôn trả $0{,}5$. Vé số trả 1 với xác suất $0{,}1$ và trả 0 với xác suất $0{,}9$. Người chơi trong dữ liệu chọn hai bên ngang nhau.
+Đây là chỗ hở thứ ba ở W4.3, và ví dụ thì bạn đã gặp ở O9.4. Ta làm lại nó bằng cách đếm ván. Lựa chọn an toàn luôn trả $0{,}5$. Vé số trả 1 với xác suất $0{,}1$ và trả 0 với xác suất $0{,}9$. Người chơi trong dữ liệu chọn hai bên ngang nhau, nên trong 200 ván có khoảng 100 ván an toàn và 100 ván vé số, trong đó chừng 10 ván trúng.
 
-Bây giờ ta đặt mục tiêu $G=1$ và hỏi: trong dữ liệu, những ván đạt đúng 1 đã làm gì? Tất cả đều là vé số, vì lựa chọn an toàn không bao giờ trả 1. Một mô hình bắt chước hoàn hảo vì thế sẽ chọn vé số. Đem ra chơi lại, vé số vẫn chỉ trúng một phần mười số lần, nên phần thưởng kỳ vọng là $0{,}1$, kém xa mức $0{,}5$ của lựa chọn an toàn.
+Bây giờ ta đặt mục tiêu $G=1$ và lọc ra những ván đạt đúng 1. Còn lại 10 ván, và cả 10 đều là vé số, vì lựa chọn an toàn không bao giờ trả 1. Chín mươi ván vé số trắng tay đã rơi khỏi tầm mắt. Một mô hình bắt chước hoàn hảo vì thế sẽ chọn vé số. Đem ra chơi lại, vé số vẫn chỉ trúng một phần mười số lần, nên phần thưởng kỳ vọng là $0{,}1$, kém xa mức $0{,}5$ của lựa chọn an toàn.
 
 Mô hình không học sai. Nó trả lời đúng câu hỏi "người thắng đã làm gì?", trong khi ta cần câu trả lời cho "làm gì thì hay thắng?". Tăng kích thước mô hình hoặc thu thêm dữ liệu theo đúng cách cũ không gỡ được chỗ lệch này, vì câu hỏi vẫn thế.
 
@@ -185,9 +189,13 @@ Mô hình không học sai. Nó trả lời đúng câu hỏi "người thắng 
 
 Bạn thử đổi xác suất trúng lên $0{,}9$ xem: lúc này vé số lại là lựa chọn tốt hơn. Cách mô hình suy luận từ mục tiêu thì vẫn y nguyên, chỉ là lần này nó gặp may.
 
+:::far Dán nhãn sau khi đã biết kết quả
+HER ở R19 thay mục tiêu của một ván bằng nơi agent thật sự đã tới. Return-to-go cũng là một nhãn như thế: chơi xong mới biết được bao nhiêu điểm, rồi mới ghi con số ấy vào đầu ván. Hai cách chung cái hay, là ván nào cũng dạy được điều gì đó. Chúng cũng chung chỗ hỏng: cánh cửa chỉ mở 10% ở R19.5 chính là tấm vé số này. Trong môi trường tất định thì cả hai hết lo. Bạn thử nói vì sao.
+:::
+
 ## W4.13 | Khi nào ghép được hai nửa quỹ đạo?
 
-Dữ liệu có hai ván. Ván một đi từ $A$ tới $B$ rồi thất bại. Ván hai đi từ $C$ tới $B$ rồi tới đích. Chưa ván nào đi từ $A$ tới đích, nhưng ta thấy ngay đường đi: từ $A$ tới $B$, rồi theo ván hai. Quy hoạch động làm được điều đó bằng cách truyền giá trị của đoạn từ $B$ tới đích ngược về $A$.
+Tới chỗ hở thứ hai. Dữ liệu có hai ván. Ván một đi từ $A$ tới $B$ rồi thất bại. Ván hai đi từ $C$ tới $B$ rồi tới đích. Chưa ván nào đi từ $A$ tới đích, nhưng ta thấy ngay đường đi: từ $A$ tới $B$, rồi theo ván hai. Quy hoạch động làm được điều đó bằng cách truyền giá trị của đoạn từ $B$ tới đích ngược về $A$.
 
 Phép ghép này dựa vào một giả định dễ bỏ qua: hai điểm $B$ phải thật sự là **cùng một trạng thái**. Nếu chúng chỉ giống nhau trên ảnh, còn vận tốc khác nhau hoặc chỉ một ván đang cầm chìa khóa, đoạn sau của ván hai không áp dụng được cho ván một. Q-learning trên dữ liệu có sẵn cũng cần điều này, cộng thêm dữ liệu đủ phủ, phần thưởng đúng và ước lượng ổn định.
 
@@ -197,7 +205,7 @@ Nhớ ghi rõ mục tiêu return được chọn thế nào. Nếu bạn thử n
 
 ## W4.14 | Muốn đo ngoại suy thì phải còn chỗ để vượt
 
-Trở lại đoạn mã CartPole. CartPole-v1 cho 1 điểm mỗi bước và dừng ở 500 bước. Đặt mục tiêu 1.000 rồi thấy điểm không vượt 500, ta học được gì về khả năng ngoại suy? Không gì cả, vì chẳng mô hình nào vượt được.
+Chỗ hở còn lại là mục tiêu vượt ra ngoài dữ liệu, và đoạn mã CartPole ở W4.5 có vẻ như đo được nó. CartPole-v1 cho 1 điểm mỗi bước và dừng ở 500 bước. Đặt mục tiêu 1.000 rồi thấy điểm không vượt 500, ta vẫn chưa biết gì về khả năng ngoại suy, vì chẳng mô hình nào vượt được 500.
 
 Một thí nghiệm đàng hoàng cần bài toán mà điểm cao hơn mức tốt nhất trong dữ liệu là *có thể đạt được*. Hãy chốt dữ liệu và danh sách mục tiêu trước khi đánh giá, rồi dùng nhiều seed độc lập. Trong báo cáo, ghi phân phối điểm, tỉ lệ thất bại, mức độ điểm thay đổi theo mục tiêu, và lượng dữ liệu quanh từng mức mục tiêu. Đường điểm không nhất thiết phải tăng đều.
 

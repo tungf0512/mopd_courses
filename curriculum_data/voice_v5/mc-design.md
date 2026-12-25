@@ -21,17 +21,19 @@ Bạn chỉ còn đủ tiền cho 100 lần chấm nữa. Chấm câu nào, ch�
 - Lấy mẫu theo nhóm rồi ghép lại đúng trọng số, và tính phương sai của kết quả.
 - So hai mô hình theo từng prompt, và phân biệt ba cấp: prompt, lần sinh, seed huấn luyện.
 - Giảm nhiễu bằng control variate và bằng trung bình có điều kiện.
-.pre F1 và PB2: kỳ vọng, phương sai, hiệp phương sai, LLN và CLT.
-.next F3 dùng ý tưởng này làm baseline cho gradient, B3 bàn về độ tin cậy của đánh giá.
+.pre F1 về sai số chuẩn và khoảng tin cậy, PB2 về hiệp phương sai và cách tách phương sai theo nhóm.
+.next F3 dùng ý tưởng control variate làm baseline cho gradient. B3 bàn về độ tin cậy của đánh giá khi chính bộ đề có thể đã bị lộ.
 [[/]]
 
 ## MC1.1 | Hai cách tiêu cùng một ngân sách
 
-Bạn muốn biết decoder mới có hơn decoder cũ không. Có thể sinh thêm câu trả lời, hoặc thêm prompt, hoặc cho cả hai làm cùng một bộ prompt. Mỗi lựa chọn làm giảm một nguồn nhiễu khác nhau, nên phải trả lời vài câu trước đã: bạn muốn kết luận về tập câu hỏi nào, đo đại lượng gì, đơn vị lấy mẫu là gì, và mỗi mẫu tốn bao nhiêu? [F1](lesson:g1-prob) và [PB2](lesson:pb-moments) đã cho ta công cụ tính sai số. Giờ ta dùng chúng để *lên kế hoạch*.
+Bạn muốn biết decoder mới có hơn decoder cũ không. Có thể sinh thêm câu trả lời, hoặc thêm prompt, hoặc cho cả hai làm cùng một bộ prompt. (Decoder ở đây là cách chọn token khi sinh, chẳng hạn luôn lấy token xác suất cao nhất hay bốc ngẫu nhiên.) Mỗi lựa chọn làm giảm một nguồn nhiễu khác nhau, nên phải trả lời vài câu trước đã: bạn muốn kết luận về tập câu hỏi nào, đo đại lượng gì, đơn vị lấy mẫu là gì, và mỗi mẫu tốn bao nhiêu? [F1](lesson:g1-prob) và [PB2](lesson:pb-moments) đã cho ta công cụ tính sai số. Giờ ta dùng chúng để *lên kế hoạch*.
 
 Mốc so sánh là cách làm thẳng: lấy trung bình $N$ mẫu độc lập, phương sai là $\operatorname{Var}(Y)/N$. Muốn sai số chuẩn từ 2 điểm xuống 1 điểm thì cần khoảng gấp bốn số mẫu.
 
-Có một cách đo khác chỉ có nửa phương sai mỗi mẫu, nhưng mỗi mẫu tốn gấp ba. Nên đổi không? Với cùng ngân sách, bạn có một phần ba số mẫu, nên phương sai của trung bình là $\tfrac12\times3=1{,}5$ lần cách cũ. Vậy là lỗ. Bởi thế khi báo cáo, hãy ghi số lần gọi mô hình, số token và số đơn vị độc lập. Số dòng trong bảng kết quả một mình nó không nói lên nhiều.
+Giả sử có một cách đo khác chỉ có nửa phương sai mỗi mẫu, nhưng mỗi mẫu tốn gấp ba. Nên đổi không? Với cùng ngân sách, bạn chỉ lấy được $N/3$ mẫu. Phương sai của trung bình là $\tfrac12\operatorname{Var}(Y)$ chia cho $N/3$, tức $\tfrac12\times3=1{,}5$ lần cách cũ. Vậy là lỗ.
+
+Bởi thế khi báo cáo, hãy ghi số lần gọi mô hình, số token và số đơn vị độc lập. Số dòng trong bảng kết quả một mình nó không nói lên nhiều.
 
 [[5 anim]]
 % scene=ci id=anim-mc-design-1
@@ -47,17 +49,21 @@ Có một cách đo khác chỉ có nửa phương sai mỗi mẫu, nhưng mỗi
 
 Người dùng của bạn gửi 80% câu dễ và 20% câu khó. Mô hình đúng $0{,}9$ ở câu dễ, $0{,}4$ ở câu khó, nên điểm thật là $0{,}8\times0{,}9+0{,}2\times0{,}4=0{,}80$. Bạn muốn nhìn kỹ câu khó, nên chọn 50 câu mỗi loại. Nếu cứ thế lấy trung bình 100 câu, bạn được khoảng $0{,}65$, và tưởng mô hình tệ đi.
 
-Mô hình vẫn vậy, chỉ có bộ đề đã khác. Cách sửa rất gọn: tính tỉ lệ đúng *riêng từng nhóm*, rồi ghép bằng trọng số thật $0{,}8$ và $0{,}2$. Kết quả trở về $0{,}80$, mà bạn vẫn có 50 câu khó để soi. Cách làm này gọi là **phân tầng**.
+Mô hình vẫn vậy, chỉ có bộ đề đã khác, đúng cái bẫy trọng số trong nghịch lý Simpson ở PB1.8. Cách sửa rất gọn: tính tỉ lệ đúng *riêng từng nhóm*, rồi ghép bằng trọng số thật $0{,}8$ và $0{,}2$. Kết quả trở về $0{,}80$, mà bạn vẫn có 50 câu khó để soi. Cách làm này gọi là **phân tầng**.
 
-Vậy nên lấy bao nhiêu câu mỗi nhóm? Gọi $W_h$ là trọng số thật của nhóm $h$, $\sigma_h$ là độ lệch chuẩn trong nhóm, $n_h$ là số mẫu. Khi các mẫu độc lập, phương sai của điểm ghép là $\sum_h W_h^2\sigma_h^2/n_h$. Nếu mỗi mẫu tốn như nhau, cách chia tốt nhất là **$n_h$ tỉ lệ với $W_h\sigma_h$**: dồn công vào nhóm vừa đông vừa khó đoán.
+Nhìn từng câu một, bạn sẽ nhận ra importance sampling. Câu dễ chiếm $0{,}8$ ngoài đời nhưng chỉ $0{,}5$ trong mẫu, nên được nhân $0{,}8/0{,}5=1{,}6$; câu khó nhân $0{,}2/0{,}5=0{,}4$. Trung bình có trọng số là $0{,}5\times1{,}6\times0{,}9+0{,}5\times0{,}4\times0{,}4=0{,}80$, cùng đáp số.
+
+Ta còn phải quyết định lấy bao nhiêu câu mỗi nhóm. Gọi $W_h$ là trọng số thật của nhóm $h$, $\sigma_h$ là độ lệch chuẩn trong nhóm, $n_h$ là số mẫu. Khi các mẫu độc lập, phương sai của điểm ghép là $\sum_h W_h^2\sigma_h^2/n_h$.
+
+Thêm một mẫu vào nhóm $h$ làm phương sai giảm chừng $W_h^2\sigma_h^2/n_h^2$. Nếu nhóm nào đang cho mức giảm lớn hơn, hãy chuyển mẫu sang đó, cho tới khi mọi nhóm cho mức giảm bằng nhau. Lúc ấy $W_h\sigma_h/n_h$ như nhau ở mọi nhóm. Vậy khi mỗi mẫu tốn như nhau, cách chia tốt nhất là **$n_h$ tỉ lệ với $W_h\sigma_h$**: dồn công vào nhóm vừa đông vừa khó đoán.
 
 Bạn không biết trước $\sigma_h$, nên hãy chạy thử một ít để ước lượng, và luôn giữ mức tối thiểu cho mỗi nhóm quan trọng. Còn nếu bộ đề đã cố định và bạn chấm hết mọi câu, thì chẳng có nhiễu nào do chọn đề để phải tính.
 
 ## MC1.3 | So từng câu một
 
-Giờ so hai mô hình. Bốn prompt, kết quả $A=[1,1,0,0]$ và $B=[1,0,1,1]$. Thay vì tính hai trung bình rồi mới so, ta lấy hiệu trên từng prompt: $B-A=[0,-1,1,1]$, trung bình $0{,}25$.
+Mục trước lo điểm của một mô hình. Khi cần so hai mô hình, ta còn một nguồn nhiễu nữa có thể bỏ: độ khó của đề. Lấy bốn prompt, kết quả $A=[1,1,0,0]$ và $B=[1,0,1,1]$. Thay vì tính hai trung bình rồi mới so, ta lấy hiệu trên từng prompt: $B-A=[0,-1,1,1]$, trung bình $0{,}25$.
 
-Mọi phép tính sai số sau đó làm trên bốn hiệu này. Vì sao nên làm vậy? Hãy nhìn phương sai:
+Mọi phép tính sai số sau đó làm trên bốn hiệu này. Lý do nằm ở phương sai của một hiệu:
 
 $$\operatorname{Var}(B-A)=\operatorname{Var}(A)+\operatorname{Var}(B)-2\operatorname{Cov}(A,B)$$
 
@@ -65,17 +71,17 @@ Prompt nào khó thì thường khó với cả hai, prompt dễ thì cả hai c
 
 Nếu hai mô hình lại hay trái ngược nhau, hiệp phương sai âm và phép so theo cặp nhiễu hơn. Dù vậy, dùng chung prompt vẫn cho một câu hỏi rõ ràng: *trên cùng câu này, ai tốt hơn?*
 
-Thường thì mỗi prompt còn được sinh nhiều lần, chẳng hạn tám. Hãy gộp tám lần đó thành một điểm cho mỗi mô hình trên mỗi prompt rồi mới so. Khi làm bootstrap, bốc nguyên cả prompt, kéo theo mọi lần sinh của cả hai mô hình.
+Thường thì mỗi prompt còn được sinh nhiều lần, chẳng hạn tám. Hãy gộp tám lần đó thành một điểm cho mỗi mô hình trên mỗi prompt rồi mới so. Khi làm bootstrap, tức bốc lại từ chính dữ liệu đã có nhiều lần để xem kết quả dao động ra sao, hãy bốc nguyên cả prompt, kéo theo mọi lần sinh của cả hai mô hình.
 
 Nếu bạn chỉ muốn biết kết quả dao động ra sao trên đúng bộ đề này, thì thứ được bốc lại là các lần sinh. Prompt, lần sinh và seed huấn luyện là ba cấp khác nhau. Tám câu trả lời của một mô hình không cho biết gì về việc huấn luyện lại nó tám lần sẽ ra sao.
 
 ## MC1.4 | Trừ đi phần nhiễu mà ta đã biết
 
-Đôi khi một phần nhiễu là thứ ta biết rõ. Giả sử $Y$ đắt, còn $C$ thì rẻ, dao động cùng nhịp với $Y$, và ta biết trước trung bình $\mu_C=\mathbb{E}[C]$.
+So theo cặp trừ được độ khó mà không cần biết nó là bao nhiêu. Đôi khi ta còn may hơn: một phần nhiễu là thứ ta biết rõ. Giả sử $Y$ đắt, còn $C$ thì rẻ, dao động cùng nhịp với $Y$, và ta biết trước trung bình $\mu_C=\mathbb{E}[C]$.
 
-Lần này $C$ cao hơn trung bình? Vậy chắc $Y$ cũng đang bị đẩy lên một chút, ta trừ bớt đi. Cụ thể, thay $Y$ bằng $Y-b(C-\mu_C)$. Phần trừ thêm có trung bình 0, nên với $b$ cố định, kỳ vọng không đổi.
+Khi thấy $C$ cao hơn trung bình, ta đoán $Y$ cũng đang bị đẩy lên một chút, và trừ bớt đi. Cụ thể, thay $Y$ bằng $Y-b(C-\mu_C)$. Phần trừ thêm có trung bình 0, nên với $b$ cố định, kỳ vọng không đổi.
 
-Đại lượng $C$ dùng như vậy gọi là **control variate**. Còn lại câu hỏi: trừ mạnh tay cỡ nào?
+Đại lượng $C$ dùng như vậy gọi là **control variate**. Còn lại câu hỏi: trừ mạnh tay cỡ nào? Khai triển phương sai của $Y-bC$ ta được một hàm bậc hai theo $b$. Cho đạo hàm $2b\operatorname{Var}(C)-2\operatorname{Cov}(Y,C)$ bằng 0 là tìm ra đáy:
 
 [[15 formula]]
 % công thức (giữ nguyên): \operatorname{Var}(Y-bC)=\operatorname{Var}(Y)+b^2\operatorname{Var}(C)-2b\operatorname{Cov}(Y,C),\qquad b^*=\frac{\operatorname{Cov}(Y,C)}{\operatorname{Var}(C)}.
@@ -84,11 +90,19 @@ Lần này $C$ cao hơn trung bình? Vậy chắc $Y$ cũng đang bị đẩy l�
 
 Thử một ví dụ. $C$ là đồng xu cân đối 0/1, và $Y=2+3C+\text{nhiễu}$, với nhiễu có trung bình 0, độc lập với $C$. Chọn $b=3$, ta được $Y-3(C-0{,}5)=3{,}5+\text{nhiễu}$. Phần dao động do $C$, bằng $3^2\times0{,}25=2{,}25$, biến mất. Phần nhiễu riêng thì vẫn còn, vì $C$ không biết gì về nó.
 
-Chọn $b$ quá xa giá trị tốt nhất thì phương sai có thể còn tăng. Cũng cần cẩn thận nếu bạn ước lượng $b$ từ chính dữ liệu dùng để đo: lúc đó $b$ không còn cố định, và lập luận "kỳ vọng không đổi" mất chỗ dựa. Cách dễ kiểm nhất là tìm $b$ trên một ít dữ liệu riêng rồi khóa lại. [F3](lesson:g1-grad) dùng đúng ý này khi trừ baseline khỏi gradient.
+:::slow Hai lần đo cụ thể
+Lần đầu xu ra 1, nhiễu là $0{,}2$, nên $Y=2+3+0{,}2=5{,}2$. Lần sau xu ra 0, nhiễu là $-0{,}1$, nên $Y=1{,}9$. Hai số cách nhau $3{,}3$. Giờ chỉnh: lần đầu trừ $3\times0{,}5=1{,}5$, còn $3{,}7$; lần sau $C$ thấp hơn trung bình nên cộng $1{,}5$, thành $3{,}4$. Hai số chỉ còn cách nhau $0{,}3$, đúng bằng chênh lệch của hai lần nhiễu.
+:::
+
+Chọn $b$ quá xa giá trị tốt nhất thì phương sai có thể còn tăng. Cũng cần cẩn thận nếu bạn ước lượng $b$ từ chính dữ liệu dùng để đo: lúc đó $b$ không còn cố định, và lập luận "kỳ vọng không đổi" mất chỗ dựa. Cách dễ kiểm nhất là tìm $b$ trên một ít dữ liệu riêng rồi khóa lại.
+
+:::far Baseline của RL cũng là control variate
+Trong [F3](lesson:g1-grad), vai $C$ thuộc về score, hướng làm mẫu vừa bốc dễ xuất hiện hơn. Mẫu đến từ chính policy thì score có trung bình 0, nên trừ baseline nhân score không làm lệch gradient. Khi máy sinh lệch khỏi policy, trung bình ấy khác 0, và [FN4](lesson:fn-score-centering) chữa bằng cách trừ nó đi, cùng dạng với $C-\mu_C$ ở đây. Còn $b^*$ là hệ số least squares khi hồi quy $Y$ theo $C$ (cả hai đã trừ trung bình), tức một phép chiếu như ở [LA2](lesson:la-projection).
+:::
 
 ## MC1.5 | Tính thay vì bốc, và biết khi nào nên dừng
 
-Nếu một phần ngẫu nhiên tính được bằng tay thì khỏi bốc mẫu. Chẳng hạn ở một vị trí chỉ có bốn hành động hợp lệ, bạn cộng cả bốn theo xác suất thay vì bốc thử vài lần. Nói gọn, ta thay $Y$ bằng $\mathbb{E}[Y\mid X]$. Kỳ vọng giữ nguyên, còn phần phương sai $\mathbb{E}[\operatorname{Var}(Y\mid X)]$ được bỏ đi.
+Nếu một phần ngẫu nhiên tính được bằng tay thì khỏi bốc mẫu. Chẳng hạn ở một vị trí chỉ có bốn hành động hợp lệ, bạn cộng cả bốn theo xác suất thay vì bốc thử vài lần. Đây là mẹo ở cuối PB2: thay $Y$ bằng $\mathbb{E}[Y\mid X]$. Kỳ vọng giữ nguyên, còn phần phương sai $\mathbb{E}[\operatorname{Var}(Y\mid X)]$ được bỏ đi.
 
 Nhưng nếu tính trung bình ấy phải chạy thêm một mô hình lớn thì hãy so theo tổng chi phí, và ghi rõ trong báo cáo phần nào tính chính xác, phần nào vẫn là ước lượng.
 
@@ -116,7 +130,7 @@ Trở lại câu hỏi ở đầu bài với số cụ thể. Một nửa bộ �
 
 Quy tắc $n_h$ tỉ lệ với $W_h\sigma_h$ cho tỉ lệ $0{,}5\times0{,}5$ so với $0{,}5\times0{,}2$, tức 5:2, chính là cách chia 71/29. Điểm của nhóm dễ ít dao động nên chấm thêm cũng không biết thêm bao nhiêu.
 
-Lợi được bao nhiêu? Khoảng 16% phương sai, ngang với được tặng chừng 18 lần chấm. Không nhiều, và bạn phải ước lượng $\sigma$ trước. Nếu nhầm nhóm nào khó, bạn rơi vào dòng thứ ba, tệ hơn hẳn chia đều. Một cách làm an toàn: chấm thử 10 lần mỗi nhóm, rồi mới chia phần còn lại, và luôn chừa mức tối thiểu cho từng nhóm.
+So với chia đều, cách này bớt được khoảng 16% phương sai, ngang với được tặng chừng 18 lần chấm. Không nhiều, và bạn phải ước lượng $\sigma$ trước. Nếu nhầm nhóm nào khó, bạn rơi vào dòng thứ ba, tệ hơn hẳn chia đều. Một cách làm an toàn: chấm thử 10 lần mỗi nhóm, rồi mới chia phần còn lại, và luôn chừa mức tối thiểu cho từng nhóm.
 
 [[26 summary]]
 .items

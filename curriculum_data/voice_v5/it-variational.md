@@ -19,7 +19,7 @@ Có những con số ta không tính thẳng được, nhưng luôn tìm đượ
 - Tính hằng số chuẩn hóa $Z$ và phân phối nghiêng theo hàm mũ trên ví dụ nhỏ.
 - Phân biệt nghiệm trong không gian mọi phân phối với thứ mà một policy thật đạt được.
 - Suy ELBO và giải thích khoảng hở giữa nó với log-evidence.
-.pre IT3, IT4 và PB1. CL2 ở phần sau dùng đúng ý này cho mô hình có biến ẩn.
+.pre IT4 về KL không âm và lúc nó bằng $0$, IT3 về cross-entropy, PB1 về prior và posterior. CL2 ở phần sau dùng đúng ý này cho mô hình có biến ẩn.
 .next HF3 dùng nghiệm này cho reward và KL; IT7 bàn về ràng buộc với biến liên tục; IT9 về ước lượng từ mẫu hữu hạn.
 [[/]]
 
@@ -31,11 +31,11 @@ $$q_f(i)=\frac{q_i\,e^{f_i}}{Z},\qquad Z=\sum_i q_i\,e^{f_i}$$
 
 Phép này gọi là *exponential tilt*, nghiêng theo hàm mũ. Số $Z$ giữ cho tổng bằng $1$. Có lúc nó là hằng số đối với biến bạn đang tối ưu nên bỏ qua được, nhưng khi cần xác suất thật thì không thể bỏ.
 
-Giờ tới dòng khai triển quan trọng nhất bài. Lấy một phân phối $p$ bất kỳ, thay $\log q_f=\log q+f-\log Z$ vào KL từ $p$ tới $q_f$:
+Giờ tới dòng khai triển mà cả bài dựa vào. Lấy một phân phối $p$ bất kỳ và đo KL từ $p$ tới $q_f$. Vì $\log q_f=\log q+f-\log Z$, log-tỉ số bên trong là $\log\frac{p}{q_f}=\log\frac pq-f+\log Z$. Lấy trung bình theo $p$, ba số hạng cho:
 
 $$D(p\Vert q_f)=D(p\Vert q)-\mathbb E_p f+\log Z$$
 
-Vế trái là một KL, nên không âm. Chuyển vế, ta được với **mọi** hàm điểm $f$:
+Vế trái là một KL, nên không âm. Chuyển $\mathbb E_pf$ và $\log Z$ sang bên kia, nhớ rằng $Z=\mathbb E_q e^f$, ta được với **mọi** hàm điểm $f$:
 
 $$\mathbb E_p f-\log\mathbb E_q e^f\le D(p\Vert q)$$
 
@@ -55,7 +55,7 @@ Nếu $f$ là một mạng nơ-ron chỉ biểu diễn được một số hàm,
 
 ## IT6.2 | Leo lên cái trần bằng tay
 
-Ta chọn số đủ nhỏ để tính trên giấy: $q=(1/2;\,1/2)$ và đích $p=(3/4;\,1/4)$. KL giữa chúng là $D(p\Vert q)\approx0{,}130812$ nat. Giả vờ ta chưa biết số này và đi tìm nó bằng các hàm $f$.
+Ta chọn số đủ nhỏ để tính trên giấy: $q=(1/2;\,1/2)$ và đích $p=(3/4;\,1/4)$. KL giữa hai phân phối này đã được tính ở IT3 và IT4: $D(p\Vert q)\approx0{,}130812$ nat. Giả vờ chưa biết số này và đi tìm nó bằng các hàm $f$.
 
 - Chọn $f=(0;\,0)$: cận cho $0$. Đúng, nhưng vô dụng.
 - Chọn $f=(2;\,0)$: $\tfrac34\cdot2-\ln\frac{e^2+1}{2}\approx1{,}5-1{,}434=0{,}066$. Đã khá hơn.
@@ -63,7 +63,7 @@ Ta chọn số đủ nhỏ để tính trên giấy: $q=(1/2;\,1/2)$ và đích 
 
 Vì sao $\ln3$? Đó là chênh lệch giữa hai log-tỉ số, $\ln\frac{0{,}75}{0{,}5}-\ln\frac{0{,}25}{0{,}5}$. Cộng thêm $7$ vào cả hai thành phần của $f$ thì phân phối nghiêng và giá trị cận đều y nguyên.
 
-Ở đây mọi kỳ vọng được tính chính xác. Ngoài đời, người ta thường ước lượng $\log\mathbb E_q e^f$ từ một ít mẫu rồi tối ưu $f$ trên chính các mẫu đó. Khi ấy $f$ có thể học thuộc mẫu, và con số thu được có thể **vượt** cả KL thật. Tên gọi "cận dưới" thuộc về đẳng thức với kỳ vọng đúng, không tự truyền sang ước lượng. [IT9](lesson:it-measurement) giải thích vì sao lấy log của một trung bình mẫu gây lệch.
+Ở đây mọi kỳ vọng được tính chính xác. Ngoài đời, người ta thường ước lượng $\log\mathbb E_q e^f$ từ một ít mẫu rồi tối ưu $f$ trên chính các mẫu đó. Khi ấy $f$ có thể học thuộc mẫu, và con số thu được có thể **vượt** cả KL thật. Lời hứa "cận dưới" chỉ có khi các kỳ vọng được tính đúng, không tự truyền sang ước lượng. [IT9](lesson:it-measurement) giải thích vì sao lấy log của một trung bình mẫu gây lệch.
 
 ## IT6.3 | Cùng dòng khai triển ấy cho ta nghiệm của RLHF
 
@@ -71,7 +71,13 @@ Vẫn đẳng thức cũ, nhưng đổi vai: lần này giữ $f$ cố định v
 
 $$\log\mathbb E_q e^f=\sup_p\big\{\mathbb E_p f-D(p\Vert q)\big\}$$
 
-và người thắng là $p=q_f$. Đọc vế phải thành lời: hãy kiếm điểm cao, nhưng mỗi bước rời xa $q$ phải trả phí. Đây tên là *nguyên lý biến phân Gibbs*. Nếu $q$ là phân phối đều trên $K$ kết quả thì $D(p\Vert q)=\log K-H(p)$, và bài toán trở thành "điểm cao cộng entropy cao". Với $q$ không đều, phạt KL có thêm một phần phụ thuộc $\log q$, nên thưởng entropy và phạt KL về tham chiếu nói chung là hai chuyện khác nhau.
+và người thắng là $p=q_f$. Đọc vế phải thành lời: hãy kiếm điểm cao, nhưng mỗi bước rời xa $q$ phải trả phí. Kết quả này tên là *nguyên lý biến phân Gibbs*.
+
+:::slow Thử ba người chơi
+Vẫn $q=(1/2;\,1/2)$ và $f=(\ln3;\,0)$. Người thứ nhất ở yên tại $q$: điểm $\tfrac12\ln3\approx0{,}549$, phí $0$, còn $0{,}549$. Người thứ hai dồn hết vào kết quả đầu: điểm $\ln3\approx1{,}0986$, nhưng phí là $\ln2\approx0{,}6931$, còn $0{,}4055$. Người thứ ba chọn $(3/4;\,1/4)$: điểm $0{,}824$, phí $0{,}131$, còn $0{,}693$. Đó là $\ln2=\log Z$, và không phân phối nào khác vượt được.
+:::
+
+Nếu $q$ là phân phối đều trên $K$ kết quả thì $D(p\Vert q)=\log K-H(p)$, và bài toán trở thành "điểm cao cộng entropy cao". Với $q$ không đều, phạt KL có thêm một phần phụ thuộc $\log q$, nên thưởng entropy và phạt KL về tham chiếu nói chung là hai chuyện khác nhau.
 
 RLHF viết đúng bài toán ấy với reward $r$ và hệ số $\beta>0$: tối đa $\mathbb E_p r-\beta D(p\Vert q)$. Chia cho $\beta$ rồi áp dụng kết quả trên, nghiệm là $p^*(i)\propto q_i\,e^{r_i/\beta}$. Với $q=(1/2;\,1/2)$ và $r=(\ln3;\,0)$: $\beta=1$ cho $(0{,}75;\,0{,}25)$, còn $\beta=2$ kéo nghiệm về gần $q$ hơn, khoảng $(0{,}63;\,0{,}37)$. Vì $r$ được chia cho $\beta$, nhân đôi mọi reward cũng giống như chia đôi $\beta$. Con số $\beta$ chỉ có nghĩa khi biết thang đo của reward.
 
@@ -79,9 +85,13 @@ Hãy nhớ nghiệm này sống trong không gian **mọi** phân phối. Policy
 
 Có một điều phép nghiêng không làm được: hồi sinh số $0$. Nếu $q_i=0$ thì nhân với $e^{f_i}$ hữu hạn nào cũng vẫn là $0$. Reward cao tới đâu, $\beta$ nhỏ tới đâu, câu trả lời mà mô hình gốc coi là không thể sẽ vẫn không thể. Muốn mở nó ra, phải thay $q$.
 
+:::far Softmax với temperature cũng là một phép nghiêng
+Lấy $q$ đều trên từ điển và $f=z/\tau$, với $z$ là các logit. Phân phối nghiêng khi ấy chính là softmax ở temperature $\tau$. Theo mục này, nó là lời giải của "logit trung bình cao, cộng $\tau$ lần entropy", nên $\tau$ lớn thì trải rộng, $\tau$ nhỏ thì dồn vào logit cao nhất. [SD3](lesson:sd-transforms) chứng minh entropy tăng theo $\tau$. Vậy $\beta$ của RLHF và temperature lúc sinh chữ giữ cùng một vai, chỉ khác phân phối gốc.
+:::
+
 ## IT6.4 | Entropy cực đại: ngẫu nhiên nhất trong phạm vi cho phép
 
-Bạn biết một con xúc xắc có trung bình $4{,}5$ thay vì $3{,}5$, ngoài ra không biết gì khác. Nên đoán phân phối nào? Nguyên lý entropy cực đại khuyên: trong mọi phân phối khớp điều đã biết, chọn cái mơ hồ nhất, vì như vậy bạn không lén thêm điều mình không biết.
+Mục trước cho sẵn điểm số rồi tìm phân phối. Có khi ta không có điểm số nào, chỉ biết vài điều về dữ liệu. Bạn biết một con xúc xắc có trung bình $4{,}5$ thay vì $3{,}5$, ngoài ra không biết gì khác. Nên đoán phân phối nào? Nguyên lý entropy cực đại khuyên: trong mọi phân phối khớp điều đã biết, chọn cái mơ hồ nhất, vì như vậy bạn không lén thêm điều mình không biết.
 
 Nếu ngoài "tổng bằng $1$" không có ràng buộc nào, đáp án trên tập hữu hạn là phân phối đều. Thêm ràng buộc về trung bình như ví dụ xúc xắc, đáp án (khi các ràng buộc thỏa được và không quá sát biên) là phân phối đều bị nghiêng theo hàm mũ, lại chính là phép nghiêng ở đầu bài. Những phân phối kiểu này tạo thành *họ mũ*.
 
@@ -95,7 +105,7 @@ Phần quyết định nằm ở ràng buộc. Đổi ràng buộc là đổi đ
 
 Giờ tới công thức thứ ba. Ta có một mô hình sinh dữ liệu $x$ qua một biến ẩn $z$ không quan sát được, chẳng hạn $z$ là chủ đề của một bài báo, $x$ là các từ trong bài. Để huấn luyện, ta cần $\log p_\theta(x)$, gọi là *log-evidence*. Tính nó phải cộng qua mọi $z$ có thể, và thường là quá nhiều.
 
-Mẹo cũ dùng lại được: tìm một con số nhỏ hơn rồi đẩy lên. Chọn một phân phối $v(z)$ mà ta tính được, coi như lời đoán về $z$ khi đã thấy $x$. Khi các kỳ vọng hữu hạn và $v$ không đặt xác suất vào nơi posterior bằng $0$:
+Mẹo cũ dùng lại được: tìm một con số nhỏ hơn rồi đẩy lên. Chọn một phân phối $v(z)$ mà ta tính được, coi như lời đoán về $z$ khi đã thấy $x$. Quy tắc nhân cho $\log p_\theta(x)=\log p_\theta(x,z)-\log p_\theta(z\mid x)$ với mọi $z$. Lấy trung bình theo $v$, rồi trừ và cộng $\log v(z)$ để mỗi nửa thành một đại lượng có nghĩa. Khi các kỳ vọng hữu hạn và $v$ không đặt xác suất vào nơi posterior bằng $0$:
 
 $$\log p_\theta(x)=\underbrace{\mathbb E_v\big[\log p_\theta(x,z)-\log v(z)\big]}_{\text{ELBO}}+D\big(v(z)\,\Vert\,p_\theta(z\mid x)\big)$$
 
@@ -110,6 +120,8 @@ Mở một bài báo khác, bạn có thể thấy ELBO được viết trông c
 $$\text{ELBO}=\mathbb E_v\log p_\theta(x\mid z)-D\big(v(z)\,\Vert\,p_\theta(z)\big)$$
 
 Đọc là: hãy chọn $z$ giải thích tốt dữ liệu, nhưng đừng rời xa prior. KL ở đây đi tới **prior** và là một phần của ELBO. KL ở mục trước đi tới **posterior** và là khoảng hở nằm ngoài ELBO. Tráo hai cái cho nhau là mất luôn số hạng likelihood.
+
+Viết như thế này, ta thấy ELBO chính là cận ở IT6.1. Lấy $q$ là prior và điểm số $f(z)=\log p_\theta(x\mid z)$. Khi đó $Z=\sum_zp_\theta(z)\,p_\theta(x\mid z)=p_\theta(x)$, phân phối nghiêng $q_f$ là posterior, và $\mathbb E_vf-D(v\Vert q)\le\log Z$ đọc thành "ELBO không vượt quá log-evidence". Vậy công thức Bayes cũng là một phép nghiêng: nghiêng prior theo log-likelihood. Policy tối ưu của RLHF và posterior có cùng dạng, một bên lấy reward chia $\beta$ làm điểm, một bên lấy log-likelihood.
 
 Cách viết theo khoảng hở còn giải thích vì sao thuật toán EM không bao giờ đi lùi. Bước E: đặt $v$ bằng đúng posterior ở $\theta_{\text{old}}$, khoảng hở về $0$. Bước M: tìm $\theta_{\text{new}}$ làm ELBO không giảm, giữ nguyên $v$. Khi đó
 

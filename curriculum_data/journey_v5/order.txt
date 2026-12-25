@@ -21,7 +21,7 @@ M1-M4 |
 
 @ Học sâu | Một mạng học ra sao: gradient, tối ưu, lan truyền ngược, PyTorch
 F3 CA3 F4 | Giai đoạn 1 · Toán, học sâu và Transformer
-OP1-OP3 |
+OP1-OP4 |
 F5 |
 BP1-BP3 |
 NM1-NM3 |
@@ -37,6 +37,7 @@ AT1-AT3 |
 F7 |
 PE1-PE3 |
 TF1-TF3 |
+VL1 VL2 |
 F8 |
 S1 S2 | Hệ thống LLM · Đếm chi phí và sinh chữ nhanh
 KV1-KV3 |
@@ -46,6 +47,7 @@ SD1-SD9 |
 LM1-LM4 N5 | Giai đoạn 1 · Tiền huấn luyện LLM
 B5 MX1-MX5 N3 | Mixture of Experts từ gốc
 S3-S5 | Hệ thống LLM · Kiểu số, song song và scaling law
+QZ1-QZ3 |
 B4 SF1-SF4 | SFT · Mục tiêu, dữ liệu và cập nhật
 MT1-MT6 |
 
@@ -78,6 +80,7 @@ KL1-KL3 |
 TM1-TM3 |
 6 |
 MI1-MI3 |
+MG1-MG3 |
 FW1-FW3 |
 KD6-KD10 |
 7 |
@@ -91,12 +94,16 @@ KC1-KC3 |
 
 @ Suy luận, agent và các nhánh mới | RLVR, agent, tự cải tiến, diffusion
 VR1-VR6 N6 | RLVR · Từ nền tảng đến thực hành
+RS1-RS4 |
 C1 C2 |
 U1-U19 |
 FN1-FN5 |
 A1-A6 |
+TC1 TC2 |
 AG1-AG13 |
 SI1-SI7 |
+IN1-IN4 |
+SA1-SA5 |
 N4 DF1-DF9 | Diffusion và flow matching từ gốc
 D1-D4 D6 D5 |
 

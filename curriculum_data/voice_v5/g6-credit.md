@@ -44,7 +44,9 @@ Giữa hai thái cực ấy còn một cách bạn vừa gặp ở [A3](lesson:g
 
 ## A4.1 | Với agent, bài toán còn khó hơn
 
-Một lời giải toán ít ra còn nằm gọn trong một câu trả lời. Agent thì gọi công cụ, đọc kết quả, sửa rồi thử lại qua nhiều lượt. Người ta có vài cách đưa tín hiệu vào: **chỉ chấm kết quả cuối**; **trừ một chút điểm mỗi bước** để khuyến khích làm gọn; **kiểm tra giữa chừng** ở những mốc máy chấm được; **chấm từng bước** bằng PRM; hoặc **tăng dần độ dài nhiệm vụ**, bắt đầu từ những việc chỉ cần vài bước.
+Một lời giải toán ít ra còn nằm gọn trong một câu trả lời. Agent thì gọi công cụ, đọc kết quả, sửa rồi thử lại qua nhiều lượt, và một chữ "đúng" ở cuối phải chia cho cả chuỗi việc ấy.
+
+Người ta có vài cách đưa thêm tín hiệu vào. Rẻ nhất là vẫn chỉ chấm kết quả cuối, có thể trừ một chút điểm mỗi bước để khuyến khích làm gọn. Công phu hơn thì kiểm tra giữa chừng ở những mốc máy chấm được, hoặc chấm từng bước bằng PRM, mô hình chấm từng bước vừa nhắc ở trên. Cũng có thể để yên cách chấm và tăng dần độ dài nhiệm vụ, bắt đầu từ những việc chỉ cần vài bước.
 
 :::warn Điểm từng bước cũng bị lách
 Một PRM học được có thể cho điểm cao những bước trông hợp lý mà sai hoặc vô nghĩa. Cách cắt lời giải thành bước và cách thu nhãn cũng mang theo sai lệch riêng. Nhưng đừng vì vậy mà coi việc chấm kết quả là an toàn: bộ chấm đáp án cũng bị khai thác khi đề mô tả lỏng lẻo hoặc phép kiểm tra không phủ hết.
@@ -64,7 +66,7 @@ Vì thế hãy chọn theo nhiệm vụ, theo chi phí gán nhãn, và theo kế
 
 ## A4.2 | Ba mức gán công, và ai đang dùng mức nào
 
-Các thuật toán bạn đã học thật ra có thể xếp theo đúng một tiêu chí: khen chê ở độ mịn nào.
+PPO, GRPO, OPD trông rất khác nhau khi đọc riêng từng bài. Đặt cạnh nhau, ta xếp được chúng theo đúng một tiêu chí: khen chê ở độ mịn nào.
 
 [[11 cards2]]
 .cards
@@ -72,6 +74,8 @@ Các thuật toán bạn đã học thật ra có thể xếp theo đúng một 
 - Từng token :: Mỗi token có tín hiệu riêng. PPO lấy nó từ critic (bài R4), OPD lấy nó từ log tỉ số giữa teacher và student (Chương 3).
 - Từng bước :: Một mô hình chấm điểm ở cuối mỗi bước lập luận. Advantage của một token là tổng điểm đã chuẩn hóa của các bước kết thúc từ chỗ nó trở đi (DeepSeekMath, Chương 2.6).
 [[/]]
+
+Mức thứ ba cần một công thức để nói cho rõ "từ chỗ nó trở đi". Ý bên dưới là ý của R3: hành động hôm nay không sửa được phần thưởng hôm qua, nên một token chỉ nhận điểm của những bước kết thúc sau nó.
 
 [[12 mathdeep]]
 % công thức (giữ nguyên): \hat{A}_{i,t}=\sum_{j\,:\,\text{index}(j)\ge t}\tilde{r}_i^{\,\text{index}(j)},\qquad \tilde{r}=\dfrac{r-\operatorname{mean}(\mathbf{R})}{\operatorname{std}(\mathbf{R})}
@@ -87,7 +91,7 @@ Các thuật toán bạn đã học thật ra có thể xếp theo đúng một 
 
 ## A4.3 | Khen cả câu thì nhiễu tới mức nào?
 
-Nói "nhiễu" thì dễ, ta đo thử. Dựng một chuỗi 50 token, mỗi token là một lần tung đồng xu, và chỉ một token duy nhất quyết định đúng sai. 49 token kia hoàn toàn vô can. Rồi ta chia công theo hai cách và xem 49 token vô can ấy nhận về cái gì.
+Từ đầu bài ta cứ bảo khen cả câu thì nhiễu. Nhiễu bao nhiêu, và nó có làm mô hình học sai hướng không? Dựng một chuỗi 50 token, mỗi token là một lần tung đồng xu, và chỉ một token duy nhất quyết định đúng sai. 49 token kia hoàn toàn vô can. Rồi ta chia công theo hai cách và xem 49 token vô can ấy nhận về cái gì.
 
 [[14 code]]
 .title Một token quyết định, 49 token đi ké
@@ -95,17 +99,25 @@ Nói "nhiễu" thì dễ, ta đo thử. Dựng một chuỗi 50 token, mỗi tok
 .explain Hai cách cho cùng một gradient ở token quyết định, $0{,}25$. Vậy khen cả câu không hề làm lệch hướng học. Cái giá nằm ở chỗ khác: tổng phương sai ở 49 token vô can là khoảng $3{,}06$, trong khi cách kia bằng 0. Ở những token đó gradient trung bình bằng 0, nên mọi thứ chúng nhận được đều là nhiễu. Chuỗi càng dài, nhiễu càng nhiều. Vì thế tín hiệu theo từng token của OPD và phát hiện 80/20 ở bài A3 mới được quan tâm đến vậy.
 [[/]]
 
+:::slow Bị khen oan mãi mà sao không học sai?
+Rút còn hai token, mỗi token là một đồng xu. Đúng hay sai chỉ do token 1. Trừ trung bình $0{,}5$ thì cả câu nhận $+0{,}5$ hoặc $-0{,}5$; score của token 2 cũng là $+0{,}5$ khi ngửa, $-0{,}5$ khi sấp.
+
+Bốn trường hợp đều dễ gặp như nhau, và token 2 nhận tích của hai số: $+0{,}25$; $-0{,}25$; $-0{,}25$; $+0{,}25$. Cộng lại bằng $0$, nên về lâu dài nó không bị kéo đi đâu. Nhưng lần nào nó cũng bị xô một cú cỡ $0{,}25$, và đó là nhiễu.
+:::
+
 ## A4.4 | Thuê người chấm từng bước, hay để máy tự đoán?
 
 Nếu chấm từng bước trỏ đúng chỗ hơn, sao không làm luôn? Lightman và cộng sự (2023, "Let's Verify Step by Step") đã làm: họ thuê người gán nhãn cho từng bước, tạo ra bộ dữ liệu PRM800K, rồi huấn luyện một bộ chấm trên đó. Trong thiết lập MATH và ngân sách nhãn mà họ nghiên cứu, bộ chấm từng bước chọn lời giải đúng tốt hơn bộ chấm kết quả. Kết quả này chưa nói gì về nhiệm vụ khác hay ngân sách khác.
 
-Vấn đề là thuê người chấm từng bước rất đắt. Math-Shepherd (Wang và cộng sự, 2023) thay người bằng một mẹo: đứng ở cuối mỗi bước, cho mô hình viết tiếp nhiều lần và đếm bao nhiêu lần ra đáp án đúng. Tỉ lệ ấy là một ước lượng Monte Carlo cho "giá trị" của bước đó (bài R2), và nó trở thành nhãn.
+Vấn đề là thuê người chấm từng bước rất đắt. Math-Shepherd (Wang và cộng sự, 2023) thay người bằng một mẹo: đứng ở cuối mỗi bước, cho mô hình viết tiếp nhiều lần và đếm bao nhiêu lần ra đáp án đúng. Tỉ lệ ấy là một ước lượng Monte Carlo cho value của trạng thái ở cuối bước đó, tức số điểm trung bình sẽ nhận được nếu đi tiếp từ đây (bài R2), và nó trở thành nhãn.
 
 Dù nhãn đến từ người hay máy, PRM vẫn là một mô hình học được, nên nó **có thể bị khai thác** (bài B6). Policy có thể học cách viết những bước trông rất giống đúng. Và cắt một lời giải thành các bước cũng không phải lúc nào cũng rõ ràng.
 
 ## A4.5 | Agent: lượt nào làm nên chuyện?
 
-Quay lại với agent (bài A5). Một quỹ đạo của nó gồm nhiều lượt suy nghĩ, gọi công cụ, nhận kết quả, và phần thưởng thường chỉ đến khi nhiệm vụ xong. Vậy trước khi hỏi token nào có công, ta phải hỏi **lượt nào** có công. Các lựa chọn hay gặp là cho mọi lượt cùng một advantage, hoặc thưởng thêm ở những mốc máy kiểm chứng được, như test chạy qua hay file được tạo đúng. Dù chọn cách nào, loss chỉ tính trên token do mô hình viết, không tính trên kết quả công cụ trả về. Phần này vẫn còn rất mở, nhất là với những nhiệm vụ dài hàng trăm lượt.
+Quay lại với agent (bài A5). Một quỹ đạo của nó gồm nhiều lượt suy nghĩ, gọi công cụ, nhận kết quả, và phần thưởng thường chỉ đến khi nhiệm vụ xong. Vậy trước khi hỏi token nào có công, ta phải hỏi **lượt nào** có công. Các lựa chọn hay gặp là cho mọi lượt cùng một advantage, tức phép khen cả câu ở A4.3 nâng lên một tầng, hoặc thưởng thêm ở những mốc máy kiểm chứng được, như test chạy qua hay file được tạo đúng.
+
+Dù chọn cách nào, loss chỉ tính trên token do mô hình viết, không tính trên kết quả công cụ trả về. Phần này vẫn còn rất mở, nhất là với những nhiệm vụ dài hàng trăm lượt. AG5 sẽ tính tay vài cách chia công theo lượt.
 
 [[19 summary]]
 .items
@@ -121,13 +133,13 @@ Quay lại với agent (bài A5). Một quỹ đạo của nó gồm nhiều lư
 
 ## A4.6 | Con số 3,06 từ đâu ra, và nó nói được tới đâu?
 
-Ta kiểm lại mô phỏng bằng giấy bút. Lấy $p=0{,}5$ và baseline $b=0{,}5$. Phần thưởng trừ baseline chỉ có thể là $+0{,}5$ hoặc $-0{,}5$, bình phương luôn bằng $0{,}25$. Score của một token vô can cũng vậy, và hai thứ này độc lập với nhau. Tích của chúng có trung bình 0 và phương sai $0{,}25\times0{,}25=0{,}0625$. Có 49 token như thế, cộng lại được $49\times0{,}0625=3{,}0625$, khớp với mô phỏng. Còn ở token quyết định, $(R-0{,}5)(a-0{,}5)$ luôn bằng $0{,}25$, vì $R$ chính là $a$.
+Ta kiểm lại mô phỏng bằng giấy bút. Lấy $p=0{,}5$ và baseline $b=0{,}5$. Phần thưởng trừ baseline chỉ có thể là $+0{,}5$ hoặc $-0{,}5$, bình phương luôn bằng $0{,}25$. Score của một token vô can, $a-p$ với $a$ là mặt đồng xu $0$ hoặc $1$, cũng vậy, và hai thứ này độc lập với nhau. Tích của chúng có trung bình 0, nên phương sai chính là trung bình của bình phương: $0{,}25\times0{,}25=0{,}0625$. Có 49 token như thế, cộng lại được $49\times0{,}0625=3{,}0625$, khớp với mô phỏng. Còn ở token quyết định, $(R-0{,}5)(a-0{,}5)$ luôn bằng $0{,}25$, vì $R$ chính là $a$.
 
 Có một điều trong mô phỏng mà ngoài đời không bao giờ có: ta **biết trước** token nào quyết định. Nhờ vậy ta mới dám đặt gradient ở các chỗ khác bằng 0. Trong một lời giải thật, không ai chỉ cho bạn token then chốt, một bước đầu có thể ảnh hưởng tới mọi bước sau, và mọi token dùng chung một bộ tham số. Cho nên thí nghiệm này cho thấy cái giá của việc khen đại trà. Nó không hứa rằng tín hiệu của teacher hay PRM sẽ trỏ đúng chỗ. Teacher cung cấp một kiểu hướng dẫn khác, còn hiệu quả thì phải đo bằng kết quả của nhiệm vụ.
 
 Điểm của một bước cũng dễ bị hiểu nhầm. Nếu nhãn được tạo bằng cách viết tiếp như Math-Shepherd, nó đo khả năng hoàn thành **khi một policy cụ thể viết nốt**. Một bước đúng nhưng mở ra đoạn khó có thể bị chấm thấp vì người viết tiếp yếu. Một bước sai được sửa lại ở phía sau có thể được chấm cao. "Dễ tới đích" và "đúng về logic" là hai câu hỏi khác nhau.
 
-Thử một câu tự kiểm. PRM cho điểm ở bước 2 và bước 5. Một token nằm trước khi bước 2 kết thúc nhận điểm nào? Theo công thức của DeepSeekMath, nó nhận tổng cả hai, vì cả hai bước đều kết thúc sau nó. Còn token do công cụ trả về thì không nhận gì trong loss của actor, vì mô hình không viết ra nó. Nó vẫn hữu ích cho critic và bộ chấm khi cần nhìn bối cảnh. [RM6](lesson:rm-process) đi sâu vào nhãn, ranh giới các bước và cách gộp điểm, kể cả chuyện thưởng từng bước có thể làm đổi mục tiêu cuối.
+Một câu tự kiểm: PRM cho điểm ở bước 2 và bước 5, vậy một token nằm trước khi bước 2 kết thúc nhận điểm nào? Theo công thức ở A4.2, nó nhận tổng cả hai, vì cả hai bước đều kết thúc sau nó. Còn token do công cụ trả về thì không nhận gì trong loss của actor, vì mô hình không viết ra nó. Nó vẫn hữu ích cho critic và bộ chấm khi cần nhìn bối cảnh. [RM6](lesson:rm-process) đi sâu vào nhãn, ranh giới các bước và cách gộp điểm, kể cả chuyện thưởng từng bước có thể làm đổi mục tiêu cuối.
 
 ## A4.7 | Muốn biết một bước có ích, hãy thử thay nó
 
@@ -135,9 +147,13 @@ Một lời giải đúng có thể chứa một bước vụng về được b�
 
 Cũng nên tự hỏi bạn định dùng PRM vào việc gì. Nếu để **chọn** lời giải, hãy đo xem nó xếp hạng tốt không, và nói rõ xếp theo "bước hợp lệ" hay theo "khả năng tới đích". Nếu để **cập nhật** actor, nhớ rằng thưởng thêm cho mỗi bước đúng có thể làm mục tiêu lệch khỏi phần thưởng cuối. Loss khi huấn luyện PRM không trả lời được hai câu này. Phải đo riêng độ chính xác cuối, cấu trúc lời giải và số token đã tốn.
 
+:::far Thưởng từng bước mà không lệch đích
+R13 có một cách thưởng dọc đường giữ nguyên policy tối ưu: thưởng theo *hiệu* của một hàm $\Phi$ giữa hai trạng thái liền nhau. Nhãn của Math-Shepherd là ứng viên rất hợp cho $\Phi$, vì nó đo khả năng tới đích. Lấy điểm cuối bước trừ điểm đầu bước, bạn được một thứ rất giống advantage: bước ấy làm cơ hội tăng hay giảm bao nhiêu. Cộng thẳng chính điểm ấy vào mỗi bước thì khác hẳn, và RM6 cho thấy mô hình sẽ học cách viết thêm bước.
+:::
+
 ## A4.8 | Lời giải bị tạm dừng thì chưa sai
 
-Khi huấn luyện với rollout dài, hệ thống có thể ngắt một lời giải giữa chừng rồi viết tiếp ở vòng sau. Lúc ngắt, ta chưa biết nó đúng hay sai. Gán điểm 0 cho đoạn ấy là bịa ra một nhãn "sai", nếu điều ta muốn vẫn là thành công cuối cùng. Có hai cách đàng hoàng: chờ lời giải xong rồi mới dùng, hoặc dùng critic để ước lượng phần còn lại.
+Mọi cách chia công ở trên đều cần điểm cuối đã có trong tay. Khi huấn luyện với rollout dài, hệ thống có thể ngắt một lời giải giữa chừng rồi viết tiếp ở vòng sau. Lúc ngắt, ta chưa biết nó đúng hay sai. Gán điểm 0 cho đoạn ấy là bịa ra một nhãn "sai", nếu điều ta muốn vẫn là thành công cuối cùng. Có hai cách đàng hoàng: chờ lời giải xong rồi mới dùng, hoặc dùng critic để ước lượng phần còn lại.
 
 [KC3](lesson:kc-partial-rollouts) có một ví dụ nhỏ. Phần thưởng tới lúc dừng là $0$, giá trị còn lại là $1$, hệ số chiết khấu là $0{,}9$. Đích đúng cho bước này là $0+0{,}9\times1=0{,}9$. Nếu nhầm chỗ tạm dừng với kết thúc thật, bạn sẽ dạy critic rằng đích bằng $0$.
 

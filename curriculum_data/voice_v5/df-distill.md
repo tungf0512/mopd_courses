@@ -19,14 +19,14 @@ Teacher vẽ một ảnh mất năm mươi bước, student chỉ được đi m
 - Suy ra gradient của reverse KL từ hiệu hai score.
 - Đoán student sẽ bỏ mode nào khi biết nó xuất phát ở đâu.
 .pre Bài 3 về OPD, bài 4 về forward và reverse KL, DF6 về đi ít bước.
-.next DF9 về RL cho flow model.
+.next DF9 dùng phần thưởng để đi xa hơn teacher.
 [[/]]
 
 ## DF8.1 | Từ năm mươi bước xuống một bước
 
 Teacher cần 50 lần gọi mạng cho một ảnh, còn bạn muốn student chỉ cần một lần. Cách nghĩ ra đầu tiên thường là: chạy teacher để có thật nhiều cặp (nhiễu, ảnh), rồi cho student hồi quy từ nhiễu ra ảnh. Nếu các cặp do ODE tạo ra thì về lý thuyết là ổn, vì mỗi nhiễu có đúng một ảnh.
 
-Thực tế, ánh xạ ấy rất gập ghềnh: nhích nhiễu một chút, ảnh có thể đổi hẳn. Sai số bình phương lại không phân biệt được "đúng nội dung nhưng lệch vài điểm ảnh" với "sai nội dung". Student chọn cách an toàn là trả lời lưng chừng, và ảnh nhòe đi. Có ba hướng tốt hơn. Ta sẽ dừng lâu nhất ở hướng thứ ba, vì nó chính là on-policy distillation dưới một cái tên khác.
+Thực tế, ánh xạ ấy rất gập ghềnh: nhích nhiễu một chút, ảnh có thể đổi hẳn. Sai số bình phương lại không phân biệt được "đúng nội dung nhưng lệch vài điểm ảnh" với "sai nội dung". Mạng có hạn, không theo kịp từng khúc gập, nên nó chọn cách an toàn là trả lời lưng chừng. Kết quả vẫn là cái ảnh nhòe ở DF6.1. Có ba hướng tốt hơn. Ta sẽ dừng lâu nhất ở hướng thứ ba, vì nó chính là on-policy distillation dưới một cái tên khác.
 
 [[4 anim]]
 % scene=dmd id=anim-df-distill-1
@@ -41,7 +41,7 @@ Nếu nhảy một phát từ 50 bước xuống 1 là quá khó, hãy chia nh�
 
 Hướng thứ hai bỏ hẳn chuyện đếm bước. [Consistency Models](https://arxiv.org/abs/2303.01469) dựa vào một tính chất đơn giản của ODE: đã ở trên cùng một quỹ đạo thì đi tiếp từ đâu cũng về một chỗ. Lab lấy một quỹ đạo, đứng ở các mức nhiễu $3$, $1{,}5$, $0{,}5$ và $0$, rồi từ mỗi chỗ đi tới cuối. Cả bốn lần đều ra $0{,}3288$.
 
-Vậy ta huấn luyện một hàm $f(x,\sigma)$ đoán thẳng điểm cuối, với hai yêu cầu. Tại $\sigma=0$, nó phải trả lại chính $x$. Tại hai điểm kề nhau trên cùng quỹ đạo, nó phải cho cùng đáp án. Yêu cầu đầu neo giá trị ở đích, yêu cầu sau truyền giá trị ấy ngược lên dọc theo đường. Nếu bạn thấy quen thì đúng rồi, đây là khuôn mẫu của [học theo sai khác thời gian](lesson:rl-td): bước sau làm đáp án cho bước trước, còn đáp án thì lấy từ một bản sao chậm của chính mạng. Nó cũng thừa hưởng luôn tính khí thất thường của phương pháp ấy.
+Vậy ta huấn luyện một hàm $f(x,\sigma)$ đoán thẳng điểm cuối, với hai yêu cầu. Tại $\sigma=0$, nó phải trả lại chính $x$. Tại hai điểm kề nhau trên cùng quỹ đạo, nó phải cho cùng đáp án. Yêu cầu đầu neo giá trị ở đích, yêu cầu sau truyền giá trị ấy ngược lên dọc theo đường. Nếu bạn thấy quen thì đúng rồi, đây là khuôn mẫu của [học theo sai khác thời gian](lesson:rl-td): bước sau làm đáp án cho bước trước, còn đáp án thì lấy từ một bản sao chậm của chính mạng. Chỗ $\sigma=0$ giữ vai trạng thái kết thúc, nơi duy nhất giá trị được biết chắc. Nó cũng thừa hưởng luôn tính khí thất thường của phương pháp ấy.
 
 ## DF8.4 | Hướng 3: chỉ cần giống về phân phối
 
@@ -52,13 +52,19 @@ Hai hướng trên đều bắt student đi theo quỹ đạo của teacher. Nh�
 .cap Lấy score của student trừ score của teacher ngay tại mẫu student vừa sinh, rồi truyền hiệu ấy ngược về tham số.
 [[/]]
 
-Hai score này lấy ở đâu ra? Score của teacher chính là mạng teacher. Score của student thì chưa ai có, nên phải nuôi thêm một mạng phụ, liên tục huấn luyện trên những ảnh student vừa sinh. Hiệu của chúng chỉ hướng cho student: hãy đi về nơi teacher cho là dễ xảy ra, và tránh nơi mẫu của chính bạn đang chen chúc.
+Công thức này suy ra được trong hai bước. Reverse KL là trung bình của $\log p_\theta(x)-\log p_T(x)$ trên mẫu của student. Nhích $\theta$ thì hai thứ thay đổi: mẫu $x$ dời chỗ, và chính hàm $\log p_\theta$ cũng đổi. Phần dời chỗ cho hiệu hai độ dốc nhân với $\partial x/\partial\theta$. Phần còn lại có trung bình bằng 0, đúng tính chất đã cho phép ta trừ baseline ở [R3](lesson:rl-pg), nên biến mất.
 
-Công thức gọn tới mức đáng nghi, nên lab kiểm tra nó trên một ví dụ tính được bằng tay. Đạo hàm của reverse KL theo trung bình ra $+0{,}0628$ khi tính từ hiệu score, và cũng ra $+0{,}0628$ khi tính bằng sai phân trực tiếp.
+:::slow Thử với hai Gaussian
+Student là $\mathcal N(0,1)$, teacher là $\mathcal N(2,1)$. Tại một mẫu $x$, score của student là $-x$, của teacher là $2-x$. Hiệu là $-x-(2-x)=-2$, ở mẫu nào cũng vậy. Tham số ở đây là trung bình của student, nhích nó $1$ thì mẫu dời $1$, nên gradient bằng $-2$. Đi ngược gradient, trung bình tăng lên, tức tiến về phía teacher. Kiểm lại: hai Gaussian này có $\mathrm{KL}=(\mu-2)^2/2$, đạo hàm tại $\mu=0$ đúng là $-2$.
+:::
+
+Còn hai score thì lấy ở đâu ra? Score của teacher chính là mạng teacher. Score của student thì chưa ai có, nên phải nuôi thêm một mạng phụ, liên tục huấn luyện trên những ảnh student vừa sinh. Hiệu của chúng chỉ hướng cho student: hãy đi về nơi teacher cho là dễ xảy ra, và tránh nơi mẫu của chính bạn đang chen chúc.
+
+Lab kiểm tra công thức trên teacher hai cụm mà bạn sẽ gặp ngay ở mục sau. Đạo hàm của reverse KL theo trung bình ra $+0{,}0628$ khi tính từ hiệu score, và cũng ra $+0{,}0628$ khi tính bằng sai phân trực tiếp.
 
 ## DF8.5 | Nhận ra người quen
 
-Hãy đặt cách làm vừa rồi cạnh [OPD](lesson:opd) cho LLM. Student tự sinh mẫu. Teacher chấm từng chỗ trên chính mẫu ấy. Gradient là của reverse KL. Ba ý trùng nhau. Điểm khác là LLM đọc được log-xác suất của mình, nên hiệu $\log\pi_S-\log\pi_T$ tính trực tiếp được, còn mô hình ảnh phải nuôi thêm một mạng mới biết score của chính student.
+Hãy đặt cách làm vừa rồi cạnh [OPD](lesson:opd) cho LLM. Cả hai bên, student tự sinh mẫu, teacher chấm từng chỗ trên chính mẫu ấy, và gradient là của reverse KL. Điểm khác là LLM đọc được log-xác suất của mình, nên hiệu $\log\pi_S-\log\pi_T$ tính trực tiếp được, còn mô hình ảnh phải nuôi thêm một mạng mới biết score của chính student.
 
 Giống nhau ở cách học thì cũng giống nhau ở nhược điểm. Teacher trong lab có hai cụm: 70% ở $-2$ và 30% ở $+2$. Student một bước là một Gaussian. Nó dừng ở đâu tùy vào chỗ xuất phát:
 
@@ -66,9 +72,9 @@ Giống nhau ở cách học thì cũng giống nhau ở nhược điểm. Teach
 - Từ $+3{,}0$: về $+1{,}88$, độ lệch chuẩn $0{,}56$. Nó kẹt ở cụm chỉ có 30%.
 - Từ $0{,}3$: ở $-0{,}93$, độ lệch chuẩn $1{,}53$. Sau 500 bước nó phủ lên cả hai cụm.
 
-Thế dùng forward KL thì sao? Khi ấy Gaussian tốt nhất có trung bình $-0{,}80$ và độ lệch chuẩn $1{,}90$. Nó không bỏ cụm nào, nhưng tâm của nó rơi vào nơi mật độ teacher chỉ là $0{,}0314$, so với $0{,}559$ ở đỉnh. Ta gặp lại lựa chọn quen thuộc: chịu bỏ bớt mode, hoặc chịu sinh ra những mẫu không ai muốn.
+Thế dùng forward KL thì sao? Như đã giải ở bài 4, nó bắt Gaussian khớp đúng trung bình và phương sai của teacher. Trung bình là $0{,}7\times(-2)+0{,}3\times2=-0{,}80$, độ lệch chuẩn $1{,}90$. Student này không bỏ cụm nào, nhưng tâm của nó rơi vào nơi mật độ teacher chỉ là $0{,}0314$, so với $0{,}559$ ở đỉnh. Ta gặp lại lựa chọn quen thuộc: chịu bỏ bớt mode, hoặc chịu sinh ra những mẫu không ai muốn.
 
-Generator thật mạnh hơn một Gaussian nhiều, nên nó có thể phủ nhiều mode. Áp lực bỏ mode thì vẫn còn đó. Vì vậy DMD gốc thêm một loss hồi quy trên các cặp có sẵn để giữ các mode, còn các bản sau đổi sang loss đối kháng với ảnh thật.
+Generator thật mạnh hơn một Gaussian nhiều, nên nó có thể phủ nhiều mode, nhưng áp lực bỏ mode vẫn còn đó. Vì vậy DMD gốc thêm một loss hồi quy trên các cặp có sẵn để giữ các mode, còn các bản sau đổi sang loss đối kháng với ảnh thật.
 
 [[21 anim]]
 % scene=klfit id=anim-df-distill-2
@@ -76,7 +82,7 @@ Generator thật mạnh hơn một Gaussian nhiều, nên nó có thể phủ nh
 
 ## DF8.6 | Vì sao phải cộng nhiễu trước khi so?
 
-Trong công thức ở DF8.4 có một chi tiết nhỏ dễ lướt qua: $x$ là ảnh của student **cộng thêm nhiễu**. Bỏ nhiễu đi thì sao? Lúc đầu, ảnh của student và ảnh của teacher có thể nằm ở hai vùng không chạm nhau. Khi đó KL vô hạn, và score của teacher tại ảnh student là rác, vì teacher chưa bao giờ được huấn luyện ở nơi ấy. Cộng nhiễu làm hai phân phối loang ra và chồng lên nhau, nên mũi tên chỉ hướng mới có nghĩa. Lab dùng bốn mức nhiễu từ $2{,}0$ xuống $0{,}2$: mức lớn cho hướng tổng quát, mức nhỏ cho chi tiết, đúng như bài học ở [DF3](lesson:df-score).
+Trong công thức ở DF8.4 có một chi tiết nhỏ dễ lướt qua: $x$ là ảnh của student **cộng thêm nhiễu**. Bỏ nhiễu đi thì hỏng ngay từ đầu, vì lúc ấy ảnh của student và ảnh của teacher có thể nằm ở hai vùng không chạm nhau. Khi đó KL vô hạn, và score của teacher tại ảnh student là rác, vì teacher chưa bao giờ được huấn luyện ở nơi ấy. Cộng nhiễu làm hai phân phối loang ra và chồng lên nhau, nên mũi tên chỉ hướng mới có nghĩa. Lab dùng bốn mức nhiễu từ $2{,}0$ xuống $0{,}2$: mức lớn cho hướng tổng quát, mức nhỏ cho chi tiết, đúng như bài học ở [DF3](lesson:df-score).
 
 ## DF8.7 | Chấm một student ít bước
 

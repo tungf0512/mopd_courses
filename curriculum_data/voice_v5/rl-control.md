@@ -19,7 +19,7 @@ Một người tập đi dây học được hai điều khác nhau: "người h
 - Nhận ra on-policy hay off-policy bằng cách hỏi: ai tạo dữ liệu, và ta đang học giá trị của ai?
 - Nêu các điều kiện để những thuật toán này hội tụ, thay vì nói gọn "Q-learning luôn hội tụ".
 - Tự kiểm bằng một ví dụ rằng $\varepsilon$ giảm về 0 vẫn có thể bỏ sót một nhánh.
-.pre R5 tới R7; bảng Q hữu hạn và cách chọn $\varepsilon$-greedy (phần lớn thời gian chọn hành động tốt nhất đang biết, thỉnh thoảng chọn bừa).
+.pre R5 về khám phá; R6 về phép $\max$ trong value iteration; R7 về mục tiêu TD. Cần nhớ thêm bảng Q và cách chọn $\varepsilon$-greedy: phần lớn thời gian chọn hành động tốt nhất đang biết, thỉnh thoảng (với xác suất $\varepsilon$) chọn bừa.
 .next R9 thay bảng bằng mạng nơ-ron (DQN); O1 tới O6 học từ dữ liệu có sẵn; R14 đánh giá một policy bằng dữ liệu của policy khác.
 [[/]]
 
@@ -27,7 +27,7 @@ Một người tập đi dây học được hai điều khác nhau: "người h
 
 Khi agent vừa học vừa khám phá, trong đầu nó có hai cách chơi. Một là **behavior policy** $\mu$, cách nó thật sự đi để sinh ra dữ liệu, có cả những bước thử bừa. Hai là **target policy** $\pi$, cách chơi mà ta muốn chấm điểm hoặc cải thiện. Hai cái trùng nhau thì gọi là on-policy, khác nhau thì gọi là off-policy. Off-policy cho phép học về $\pi$ từ dữ liệu của $\mu$, nhưng nó không biến mọi dữ liệu cũ thành dữ liệu tốt: hành động nào chưa từng được thử thì con số trong bảng Q vẫn chỉ là số khởi tạo.
 
-Phân biệt này hiện ra ngay ở mục tiêu TD. Ta đang ở $s$, chọn $a$, nhận $r$ và sang $s'$. Phần tương lai nên lấy Q của hành động nào tại $s'$?
+Phân biệt này hiện ra ngay ở mục tiêu TD. Ở R7 ta học $V(s)$, và mục tiêu $r+\gamma V(s')$ không cần nhắc tới hành động. Muốn sửa policy thì phải so được các nước đi với nhau, nên giờ ta học $Q(s,a)$, giá trị của việc chọn $a$ ở $s$. Ta đang ở $s$, chọn $a$, nhận $r$ và sang $s'$. Ở $s'$ có nhiều hành động, mỗi hành động một con số Q. Phần tương lai nên lấy số nào?
 
 - **SARSA** lấy hành động $A'$ mà agent thật sự chọn tiếp theo. Nó học giá trị của chính cách chơi đang dùng.
 - **Expected SARSA** lấy trung bình Q theo một policy bạn chỉ định. Nhờ vậy mất đi phần nhiễu do bốc thăm $A'$. Policy ấy có thể là $\mu$, cũng có thể là policy khác.
@@ -57,11 +57,11 @@ Ví dụ kinh điển cho khác biệt này là cliff walking. Con đường ng�
 
 SARSA học giá trị của chính cách chơi có bước bừa đó. Trong mắt nó, các ô sát mép thật sự nguy hiểm, nên nó có thể ngả về đường vòng. Q-learning giả định từ bước sau mình luôn chọn đúng, nên nó thấy đường sát mép là tốt nhất. Có điều trong lúc tập, chân nó vẫn bước theo $\varepsilon$-greedy, và nó vẫn rơi.
 
-Vậy ai giỏi hơn? Còn tùy bạn đo lúc nào. Đo điểm trong lúc tập, SARSA có thể cao hơn. Tắt khám phá rồi đo policy greedy, Q-learning có thể cao hơn. Cho $\varepsilon$ giảm dần, hoặc đổi sang môi trường không có vách, kết luận lại khác. Một biểu đồ cliff walking vì thế chưa nói lên thuật toán nào tốt hơn nói chung.
+Ai giỏi hơn thì còn tùy bạn đo lúc nào. Đo điểm trong lúc tập, SARSA có thể cao hơn. Tắt khám phá rồi đo policy greedy, Q-learning có thể cao hơn. Cho $\varepsilon$ giảm dần, hoặc đổi sang môi trường không có vách, kết luận lại khác. Một biểu đồ cliff walking vì thế chưa nói lên thuật toán nào tốt hơn nói chung.
 
 ## R8.3 | Khi nào thì chắc chắn học đúng?
 
-Có định lý hội tụ cho các thuật toán này, và điều kiện của nó đáng để đọc kỹ. Bài toán phải có số trạng thái, hành động hữu hạn và có chiết khấu. Mọi cặp trạng thái–hành động phải được ghé vô hạn lần. Learning rate phải có tổng vô hạn, để còn đi đủ xa, nhưng tổng bình phương hữu hạn, để nhiễu tắt dần.
+Biểu đồ không phân xử được, nhưng toán học thì nói được một phần. Có định lý hội tụ cho các thuật toán này, và điều kiện của nó đáng để đọc kỹ. Bài toán phải có số trạng thái, hành động hữu hạn và có chiết khấu. Mọi cặp trạng thái–hành động phải được ghé vô hạn lần. Learning rate phải có tổng vô hạn, để dù lời đoán đầu tiên sai xa tới đâu cũng còn đủ bước mà đi tới đáp án, nhưng tổng bình phương hữu hạn, để nhiễu tắt dần. Bước $1/n$ của phép tính trung bình ở R5.7 thỏa cả hai.
 
 Với SARSA, muốn tới policy tối ưu còn cần thêm một điều kiện, vì nó học giá trị của chính cách chơi đang dùng. Cách chơi ấy phải khám phá mãi mãi, nhưng cũng phải dần trở thành greedy. Người ta gọi tắt là **GLIE** (greedy in the limit with infinite exploration).
 
@@ -71,7 +71,9 @@ Với SARSA, muốn tới policy tối ưu còn cần thêm một điều kiện
 
 Cặp $\mu$ và $\pi$ sẽ theo bạn suốt khóa học, nên hãy tập thói quen hỏi "dữ liệu do ai tạo, đang học về ai" với mọi bài báo.
 
-PPO dùng rollout của policy cũ và nhân tỉ lệ $\pi/\mu$ của từng hành động. Tỉ lệ ấy chỉ sửa xác suất của hành động tại một trạng thái, chưa sửa chuyện hai policy ghé các trạng thái với tần suất khác nhau. Vì thế mục tiêu của PPO chỉ đáng tin ở gần policy cũ; R14 sẽ nói cách sửa xác suất của cả lịch sử khi cần đánh giá. Còn on-policy distillation (OPD) thì sao? Dữ liệu đúng là do student sinh ra, nhưng tín hiệu dạy đến từ teacher chứ không từ phép $\max$ trên Q, nên nó không phải Q-learning.
+PPO dùng rollout của policy cũ, tức $\mu$, để sửa policy mới $\pi$. Nó bù cho khác biệt ấy bằng tỉ số $\pi/\mu$ của từng hành động, chính là importance weight ở F1.6: hành động nào policy mới chuộng hơn thì được tính nặng hơn. Tỉ số ấy chỉ sửa xác suất của hành động tại một trạng thái, chưa sửa chuyện hai policy ghé các trạng thái với tần suất khác nhau. Vì thế mục tiêu của PPO chỉ đáng tin ở gần policy cũ; R14 sẽ nói cách sửa xác suất của cả lịch sử khi cần đánh giá.
+
+On-policy distillation (OPD) trả lời cặp câu hỏi ấy theo cách khác. Dữ liệu do student sinh ra, và người đang được học cũng là student, nên nó đúng với chữ "on-policy". Tín hiệu dạy thì đến từ teacher chứ không từ phép $\max$ trên Q, nên nó không phải Q-learning.
 
 [[15 code]]
 .title Lab R8 · SARSA, Expected SARSA và Q-learning
@@ -91,23 +93,37 @@ Ta tính tiếp ví dụ trong lab. SARSA cho mục tiêu $1{,}8$ nếu bốc đ
 
 Expected SARSA bỏ được đúng phần xui đó. Nó không bỏ được nhiễu của reward, của bước chuyển trạng thái, hay sai số khi Q là một mạng. Câu "Expected SARSA không có phương sai" chỉ đúng khi bạn đã cố định trạng thái kế tiếp và cả bảng Q.
 
-Giờ kiểm tra lại bằng ba câu hỏi nhanh. Bước cuối của ván, SARSA có cần bốc $A'$ không? Không, vì phần tương lai bằng 0. Expected SARSA lấy trung bình theo policy greedy trong khi agent đi theo $\varepsilon$-greedy thì là loại nào? Off-policy. Bộ dữ liệu cố định chỉ có đúng một hành động ở mỗi trạng thái thì Q-learning thiếu gì để tìm policy tối ưu? Thiếu độ phủ: không có gì để so sánh.
+:::far Tính được thì đừng bốc
+SARSA bốc một hành động, Expected SARSA cộng đủ mọi hành động theo xác suất. [MC1](lesson:mc-design) gọi đó là "tính thay vì bốc": trung bình giữ nguyên, phần nhiễu do bốc thăm biến mất. [KD2](lesson:kd-estimators) gặp lại cặp này khi chưng cất: gradient tính trên cả bộ từ vựng, hoặc ước lượng từ đúng một token mà student vừa viết. Hai cách cùng trung bình, và người ta chọn theo giá phải trả. Ở đây cộng đủ chỉ tốn vài phép nhân; với hàng chục nghìn token của một teacher lớn thì phải cân nhắc.
+:::
+
+Ba câu để bạn tự kiểm, hãy che phần trả lời lại:
+
+- Bước cuối của ván, SARSA có cần bốc $A'$ không? Không, vì phần tương lai bằng 0.
+- Expected SARSA lấy trung bình theo policy greedy trong khi agent đi theo $\varepsilon$-greedy thì là loại nào? Off-policy.
+- Bộ dữ liệu cố định chỉ có đúng một hành động ở mỗi trạng thái thì Q-learning thiếu gì để tìm policy tối ưu? Thiếu độ phủ: không có gì để so sánh.
 
 Learning rate cũng là một lựa chọn có hậu quả. Giữ nó cố định thì Q cứ dao động mãi quanh đáp án. Điều này tiện khi môi trường thay đổi và ta cần bám theo, nhưng nó không thuộc phạm vi của định lý hội tụ ở trên.
 
-Khi viết báo cáo, hãy ghi cả $\varepsilon$ lúc thu dữ liệu lẫn $\varepsilon$ lúc đánh giá. Đổi $\varepsilon$ đánh giá từ $0{,}1$ về $0$ mà điểm tăng thì có thể chỉ vì agent thôi bước bừa, bảng Q không hề tốt lên. Cứ nghĩ tới vách đá là thấy ngay.
+Khi viết báo cáo, hãy ghi cả $\varepsilon$ lúc thu dữ liệu lẫn $\varepsilon$ lúc đánh giá. Đổi $\varepsilon$ đánh giá từ $0{,}1$ về $0$ mà điểm tăng thì có thể chỉ vì agent thôi bước bừa, như người đi sát vách đá không còn trượt chân, còn bảng Q không hề tốt lên.
 
 ## R8.6 | $\varepsilon$ về 0 mà vẫn bỏ sót một nhánh
 
-Ta đã hứa một phép tính. Xét một mê cung có nhánh chỉ tới được khi agent khám phá đúng hai lần liên tiếp. Ở ván $t$, mỗi lần khám phá trúng hướng có xác suất $\varepsilon_t/2$, nên xác suất ghé nhánh ấy là $\varepsilon_t^2/4$.
+R8.3 còn nợ bạn một phép tính. Xét một mê cung có nhánh chỉ tới được khi agent khám phá đúng hai lần liên tiếp. Mỗi ngã rẽ có hai hướng, nên khi bước bừa agent trúng hướng cần đi một nửa số lần. Ở ván $t$, mỗi lần khám phá trúng hướng vì thế có xác suất $\varepsilon_t/2$, và xác suất ghé nhánh ấy là $\varepsilon_t^2/4$.
 
-Chọn $\varepsilon_t=1/t$. Tổng $\sum_t\varepsilon_t$ phân kỳ, trông như khám phá mãi không hết. Nhưng số lần ghé nhánh trung bình là $\sum_t\varepsilon_t^2/4$, và tổng này hữu hạn. Trung bình đã hữu hạn thì xác suất ghé vô hạn lần phải bằng 0. Nói gọn: $\varepsilon$ luôn dương, mà hầu như chắc chắn tới một lúc nào đó agent không bao giờ quay lại nhánh kia nữa. Vì vậy GLIE là điều kiện về *số lần ghé*, không phải về một dòng mã giảm $\varepsilon$.
+Chọn $\varepsilon_t=1/t$. Tổng $\sum_t\varepsilon_t$ phân kỳ, trông như khám phá mãi không hết. Nhưng số lần ghé nhánh trung bình là $\sum_t\varepsilon_t^2/4$, và tổng này hữu hạn. Nếu có một xác suất dương, dù nhỏ, để agent ghé vô hạn lần, thì riêng khả năng ấy đã kéo trung bình lên vô hạn. Trung bình hữu hạn, vậy xác suất ấy phải bằng 0. Nghĩa là $\varepsilon$ luôn dương, mà hầu như chắc chắn tới một lúc nào đó agent không bao giờ quay lại nhánh kia nữa.
+
+:::slow Cộng thử xem được mấy lần ghé
+Ván 1 có $\varepsilon=1$, xác suất ghé là $1/4$. Ván 2 có $\varepsilon=1/2$, còn $1/16$. Ván 10 chỉ còn $1/400$. Cộng từ ván 1 tới vô tận được khoảng $0{,}41$: cả đời agent, trung bình chưa tới nửa lần ghé. Cộng từ ván 10 trở đi chỉ được khoảng $0{,}026$. Vậy nếu chín ván đầu chưa gặp nhánh ấy, cơ hội còn gặp nó về sau không tới $3\%$, dù bạn cho chạy thêm bao nhiêu triệu ván.
+:::
+
+Vì vậy, khi kiểm tra GLIE, bạn hãy đếm *số lần ghé* từng cặp trạng thái–hành động. Nhìn dòng mã giảm $\varepsilon$ thì không biết được.
 
 Learning rate cũng có cái bẫy tương tự. Hai điều kiện $\sum_n\alpha_n=\infty$ và $\sum_n\alpha_n^2<\infty$ tính theo số lần cập nhật của *từng ô* trong bảng. Nếu bạn dùng một bộ đếm chung cho cả bảng, ô hiếm khi được ghé sẽ nhận learning rate đã nhỏ xíu ngay từ những lần đầu, và có thể không đi nổi tới đáp án.
 
-## R8.7 | Vì sao Q-learning không cần nhân tỉ lệ?
+## R8.7 | Vì sao Q-learning không cần nhân tỉ số?
 
-Bạn có thể thắc mắc: off-policy sao Q-learning không nhân $\pi/\mu$ như các phương pháp khác? Hãy nhìn xem mẫu nào phụ thuộc $\mu$. Ta cập nhật ô $Q(s,a)$ với $s$ và $a$ đã biết. Trạng thái $s'$ do môi trường sinh ra, không phải do $\mu$. Còn hành động ở $s'$ thì ta lấy $\max$ bằng tính toán, không bốc thăm. Không có xác suất nào của $\mu$ cần sửa cả. Điều ta cần từ $\mu$ chỉ là nó ghé đủ mọi ô.
+Ở R8.4, PPO phải nhân $\pi/\mu$ để dùng dữ liệu của policy cũ. Q-learning cũng off-policy, sao công thức của nó không có tỉ số nào? Hãy nhìn xem mẫu nào phụ thuộc $\mu$. Ta cập nhật ô $Q(s,a)$ với $s$ và $a$ đã biết. Trạng thái $s'$ do môi trường sinh ra, không phải do $\mu$. Còn hành động ở $s'$ thì ta lấy $\max$ bằng tính toán, không bốc thăm. Không có xác suất nào của $\mu$ cần sửa cả. Điều ta cần từ $\mu$ chỉ là nó ghé đủ mọi ô.
 
 Lập luận này dừng ở đúng chỗ đó. Khi mục tiêu dùng nhiều bước thật, các hành động ở giữa là do $\mu$ chọn, và chúng cần được sửa. Khi chấm điểm một policy ngẫu nhiên cho trước, hoặc khi Q là một mạng, bài toán cũng đã khác. Vậy trước khi chép công thức qua lại giữa Q-learning, PPO và R14, hãy viết ra kỳ vọng mình muốn và xem mẫu nào được bốc theo policy nào.
 
@@ -149,10 +165,10 @@ B) Tổng luôn bằng 1
 D) Không tính được tổng này
 E: $\sum1/t$ phân kỳ nhưng $\sum1/t^2$ hội tụ. Số lần ghé trung bình hữu hạn thì không thể ghé vô hạn lần với xác suất dương.
 
-Q: Q-learning trên bảng dùng $\max$ tại $s'$. Có phải nhân tỉ lệ $\pi/\mu$ để mô tả tương lai greedy không?
+Q: Q-learning trên bảng dùng $\max$ tại $s'$. Có phải nhân tỉ số $\pi/\mu$ để mô tả tương lai greedy không?
 A) Luôn phải nhân
 B) Chỉ khi $\varepsilon>0$
-C) Phải, vì mọi mục tiêu TD đều cần tỉ lệ này
+C) Phải, vì mọi mục tiêu TD đều cần tỉ số này
 *D) Không, nhưng vẫn cần dữ liệu ghé đủ mọi ô
 E: $s'$ do môi trường sinh, còn hành động ở $s'$ được tính bằng $\max$ chứ không bốc theo $\mu$. Với mục tiêu nhiều bước hay khi chấm một policy ngẫu nhiên cho trước thì phải suy lại từ đầu.
 [[/]]

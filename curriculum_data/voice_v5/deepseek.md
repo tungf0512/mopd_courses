@@ -23,8 +23,8 @@ Máy hỏng giữa chừng, ta bỏ câu đang viết dở và sinh câu mới. 
 - Phân biệt chỗ nào dùng FP4, chỗ nào tính bằng FP8, chỗ nào giữ FP32, và chữ "lossless" áp dụng cho bước nào.
 - Suy ra phân phối của các câu được nhận khi câu dở bị bỏ, và biết khi nào chúng nghiêng về câu ngắn.
 - Tách bốn việc hay bị gọi chung là "phục hồi": nối tiếp phần đã viết, tái tạo đúng chuỗi ngẫu nhiên, giữ sandbox, và không lặp lại tác động ra bên ngoài.
-.pre Chương 3 tới 6; KD2 và KD4; S1 tới S4; KV3; SD8; NE1 và NE2.
-.next DS1 đi sâu vào bộ nhớ khi tính đủ từ vựng, DS2 đi sâu vào phục hồi, rồi tới Chương 10 và MR9.
+.pre Chương 3 tới 6 về OPD và MOPD; KD2 về gradient của reverse KL, KD4 về chấm đúng token; S1 về đếm byte, S3 về kiểu số, S4 về chia mô hình ra nhiều GPU; KV3 về khi nào cache còn đúng, SD8 về chạy lại cho ra cùng kết quả; NE1 và NE2 về chi phí và lịch chạy.
+.next DS1 đi sâu vào bộ nhớ khi tính đủ từ vựng, DS2 đi sâu vào phục hồi, DS3 về đưa trọng số sang máy sinh, rồi tới chương 10 về Kimi và MR9 về đánh giá.
 [[/]]
 
 Kế hoạch huấn luyện ở §5.1 của báo cáo nghe khá quen: fine-tune và chạy RL để có các chuyên gia theo từng lĩnh vực và từng mức nỗ lực suy luận, rồi dùng OPD nhiều teacher để gộp tất cả vào một student. Cái đáng học nằm ở chỗ khác. Khi quy mô đủ lớn, ý tưởng ấy vấp vào những câu hỏi rất đời thường: để teacher ở đâu, đọc từ đĩa mất bao lâu, máy hỏng thì sao. Ta sẽ đọc các lời giải của DeepSeek như một ví dụ cụ thể, còn chúng có hợp với hệ thống của bạn không thì phải tính lại.
@@ -39,7 +39,7 @@ Báo cáo ghi V4-Pro có tổng cộng 1,6T tham số, mỗi lần chạy kích 
 
 ## 9.1 | Hơn mười teacher khổng lồ thì để ở đâu?
 
-Đây là câu hỏi đầu tiên của người làm hạ tầng, và báo cáo trả lời bằng bốn thiết kế. Trọng số teacher được cất ở bộ nhớ ngoài, cần tới mới nạp. Thay vì lưu toàn bộ logit, hệ thống lưu hidden state của tầng cuối. Các mẫu được gom theo teacher để khỏi nạp đi nạp lại phần đầu dự đoán (prediction head). Cuối cùng, một kernel chuyên dụng tính KL trên toàn bộ từ vựng.
+Đây là câu hỏi đầu tiên của người làm hạ tầng, và báo cáo trả lời bằng bốn thiết kế. Trọng số teacher được cất ở bộ nhớ ngoài, cần tới mới nạp. Thay vì lưu toàn bộ logit, hệ thống lưu hidden state của tầng cuối, tức vector mà mạng tính ra ngay trước khi đổi thành điểm cho từng token. Phép đổi ấy là việc của prediction head, một ma trận riêng của mỗi teacher, nên các mẫu được gom theo teacher để khỏi nạp đi nạp lại nó. Cuối cùng, một kernel chuyên dụng tính KL trên toàn bộ từ vựng.
 
 Báo cáo có dùng cụm từ "effectively unbounded", tạm hiểu là gần như không giới hạn về số teacher. Dung lượng đĩa và băng thông thì vẫn có hạn. Nếu muốn dựng lại hệ thống này, bạn còn phải tự làm rõ: đang dùng phiên bản teacher nào, hidden state được cắt ra ở đúng chỗ nào của mạng, và loss được chia trung bình ra sao.
 
@@ -48,7 +48,7 @@ Báo cáo có dùng cụm từ "effectively unbounded", tạm hiểu là gần n
 [[/]]
 
 :::note FP4 nằm ở đâu trong mô hình?
-Theo §5.2.1, FP4 áp dụng cho trọng số expert của MoE và nhánh QK của bộ indexer trong CSA, chứ không phải cho mọi phép tính.
+Theo §5.2.1, FP4 áp dụng cho trọng số expert của MoE và nhánh QK (query và key) của bộ indexer trong CSA, một thành phần của attention, chứ không phải cho mọi phép tính.
 
 Với expert, lúc huấn luyện trọng số đi theo đường FP32 (bản chính), xuống FP4, rồi đổi sang FP8 để tính. Chiều ngược dùng STE (straight-through estimator), một mẹo để gradient đi qua được phép làm tròn, sẽ giải thích ở mục 9.12. Lúc suy luận và sinh rollout, hệ thống dùng thẳng dạng đã lượng tử hóa. Bước FP4 sang FP8 không mất gì khi thỏa điều kiện về thang và khoảng giá trị nêu trong báo cáo. Phần đã mất ở bước FP32 xuống FP4 thì không lấy lại được.
 :::
@@ -65,7 +65,9 @@ Với expert, lúc huấn luyện trọng số đi theo đường FP32 (bản ch
 
 ## 9.2 | Máy bị ngắt khi câu đang viết dở
 
-Trên một cụm máy dùng chung, việc của bạn có thể bị nhường chỗ hoặc phần cứng hỏng bất cứ lúc nào. Khi đó có những câu trả lời mới viết được nửa chừng. Hệ thống phải chọn: viết tiếp, dựng lại trạng thái rồi viết tiếp, hay bỏ đi sinh câu mới. Chọn cách nào cũng phải ghi lại câu nào được nhận, hạn chót ra sao, phiên bản policy nào đã viết. SFT cũng có chuyện tương tự: sau sự cố, trọng số và vị trí đọc dữ liệu phải khớp nhau, nếu không vài batch sẽ bị học lại hoặc bỏ sót.
+Trên một cụm máy dùng chung, việc của bạn có thể bị nhường chỗ hoặc phần cứng hỏng bất cứ lúc nào. Khi đó có những câu trả lời mới viết được nửa chừng. Hệ thống phải chọn: viết tiếp, dựng lại trạng thái rồi viết tiếp, hay bỏ đi sinh câu mới. Chọn cách nào cũng phải ghi lại câu nào được nhận, hạn chót ra sao, phiên bản policy nào đã viết.
+
+SFT cũng có chuyện tương tự: sau sự cố, trọng số và vị trí đọc dữ liệu phải khớp nhau, nếu không vài batch sẽ bị học lại hoặc bỏ sót.
 
 Cách thứ ba nghe đơn giản nhất: bỏ đi làm lại. Sinh lại bằng số ngẫu nhiên mới tự nó không có gì sai. Vấn đề nằm ở chỗ **câu nào sống sót để được nhận**. Ta đi từng bước:
 
@@ -85,17 +87,17 @@ Agent chạy lệnh trong sandbox, nên giữ được văn bản thôi thì ch�
 
 ## 9.3 | Chỉ mang theo thứ cần để xếp lịch
 
-Muốn xáo trộn, gom và chia hàng triệu mẫu, hệ thống có cần đọc hết nội dung từng mẫu không? Không. Để xếp lịch, chỉ cần vài thông tin nhẹ: ID, độ dài, teacher phụ trách và vị trí trong file. Phần nặng, tức dữ liệu theo từng token, chỉ được tải khi tới lượt chấm hoặc huấn luyện. Vì hai phần đi riêng, mỗi bản ghi nhẹ cần có phiên bản và cách kiểm tra toàn vẹn, kẻo sau khi xáo trộn ta ghép nhầm nội dung của mẫu này với nhãn của mẫu kia. Khi gom nhiều mẫu vào một hàng, mặt nạ, vị trí và mẫu số của loss cũng phải được giữ đúng.
+Mục 9.1 nói các mẫu được gom theo teacher. Muốn xáo trộn, gom và chia hàng triệu mẫu như vậy, hệ thống không cần đọc hết nội dung từng mẫu. Để xếp lịch, chỉ cần vài thông tin nhẹ: ID, độ dài, teacher phụ trách và vị trí trong file. Phần nặng, tức dữ liệu theo từng token, chỉ được tải khi tới lượt chấm hoặc huấn luyện. Vì hai phần đi riêng, mỗi bản ghi nhẹ cần có phiên bản và cách kiểm tra toàn vẹn, kẻo sau khi xáo trộn ta ghép nhầm nội dung của mẫu này với nhãn của mẫu kia. Khi gom nhiều mẫu vào một hàng, mặt nạ, vị trí và mẫu số của loss cũng phải được giữ đúng.
 
 §5.2.4 mô tả đúng cách làm ấy: nạp thông tin nhẹ của cả tập rollout để lập kế hoạch chung, dùng bộ nhớ chia sẻ để tải phần nặng, rồi giải phóng theo từng mini-batch đã dùng xong. Bộ nhớ chia sẻ giúp các tiến trình trên cùng một máy khỏi giữ nhiều bản sao, nhưng chỉ được giải phóng khi mọi bên đã dùng xong. Tải trước nhiều batch thì GPU ít phải chờ, đổi lại tốn bộ nhớ hơn.
 
 ## 9.4 | Tính đủ từ vựng mà không lưu đủ logit
 
-Hai việc này rất dễ bị coi là một. Báo cáo chọn tính KL trên toàn bộ từ vựng vì thấy huấn luyện ổn định hơn và ít nhiễu hơn trong thiết lập của họ. Để làm vậy, tại mỗi vị trí ta cần logit của mọi token, nhưng chỉ cần trong chốc lát, lúc đang cộng. Lưu sẵn cả bảng logit cho mọi vị trí là việc khác, và rất tốn. DeepSeek lưu hidden state tầng cuối của teacher, tới lúc cần mới nhân với đúng prediction head để dựng lại logit. DS1 chỉ cách cộng theo từng mảnh mà vẫn ra tổng chính xác, và tính riêng từng khoản bộ nhớ.
+Tính đủ và lưu đủ rất dễ bị coi là một việc. Báo cáo chọn tính KL trên toàn bộ từ vựng vì thấy huấn luyện ổn định hơn và ít nhiễu hơn trong thiết lập của họ. Để làm vậy, tại mỗi vị trí ta cần logit của mọi token, nhưng chỉ cần trong chốc lát, lúc đang cộng. Lưu sẵn cả bảng logit cho mọi vị trí là việc khác, và rất tốn. DeepSeek lưu hidden state tầng cuối của teacher, tới lúc cần mới nhân với đúng prediction head để dựng lại logit. DS1 chỉ cách cộng theo từng mảnh mà vẫn ra tổng chính xác, và tính riêng từng khoản bộ nhớ.
 
 ## 9.5 | Hỏi "độ chính xác bao nhiêu" thì phải hỏi của cái gì
 
-Nghe câu "mô hình chạy FP4", bạn nên hỏi lại ngay: phần nào, và ở giai đoạn nào? Bản trọng số chính, trọng số expert đã lượng tử hóa, kiểu số dùng khi nhân và cộng dồn, nhánh indexer: mỗi thứ có thể một kiểu. Trong báo cáo, teacher và mô hình tham chiếu cũng được huấn luyện với lượng tử hóa. Dù vậy, hai engine cùng nhắm tới một hàm vẫn cần được đo xem có cho ra con số giống nhau không. Mục 9.12 sẽ đi theo một trọng số qua từng lần đổi định dạng.
+Nghe câu "mô hình chạy FP4", bạn nên hỏi lại ngay: phần nào, và ở giai đoạn nào? Bản trọng số chính, trọng số expert đã lượng tử hóa, kiểu số dùng khi nhân và cộng dồn, nhánh indexer: mỗi thứ có thể một kiểu. Trong báo cáo, teacher và mô hình tham chiếu cũng được huấn luyện với lượng tử hóa, tức làm tròn trọng số về kiểu số ít bit hơn. Dù vậy, hai engine cùng nhắm tới một hàm vẫn cần được đo xem có cho ra con số giống nhau không. Mục 9.12 sẽ đi theo một trọng số qua từng lần đổi định dạng.
 
 ## 9.6 | Bỏ câu dở lệch bao nhiêu? Thử tính
 
@@ -156,7 +158,13 @@ Báo cáo còn mô tả việc nạp và cất trọng số chạy ngầm để 
 
 Vì sao phải đi vòng FP32, FP4 rồi FP8? Khi triển khai, expert chạy bằng FP4 cho nhẹ. Nếu lúc huấn luyện mô hình không hề biết chuyện đó, trọng số tốt ở FP32 có thể kém đi sau khi làm tròn. QAT (huấn luyện có tính đến lượng tử hóa) cho mô hình nếm trước sai số ấy: lấy bản chính FP32, làm tròn xuống FP4, đổi sang FP8 để tính loss, rồi cập nhật ngược về bản FP32. Đó là đường đi mà §5.2.1 mô tả cho trọng số expert. FP4 còn được dùng ở nhánh QK của indexer trong CSA, các phần khác có độ chính xác riêng.
 
-Có hai chỗ hay bị hiểu nhầm. Thứ nhất, "lossless" nói về bước FP4 sang FP8: mọi giá trị FP4 đều viết được chính xác bằng FP8, với điều kiện về hệ số thang mà báo cáo nêu. Sai số lúc làm tròn từ FP32 thì đã xảy ra rồi. Thứ hai, phép làm tròn là hàm bậc thang, đạo hàm bằng 0 hầu khắp nơi, nên STE cho gradient đi xuyên qua như thể bước làm tròn không tồn tại. Cách này có ích trong thực hành, nhưng nó là gradient thay thế.
+Có hai chỗ hay bị hiểu nhầm. Thứ nhất, "lossless" nói về bước FP4 sang FP8: mọi giá trị FP4 đều viết được chính xác bằng FP8, với điều kiện về hệ số thang mà báo cáo nêu. Sai số lúc làm tròn từ FP32 thì đã xảy ra rồi.
+
+Thứ hai, phép làm tròn là hàm bậc thang, đạo hàm bằng 0 hầu khắp nơi, nên STE cho gradient đi xuyên qua như thể bước làm tròn không tồn tại. Cách này có ích trong thực hành, nhưng nó là gradient thay thế.
+
+:::slow Đạo hàm bằng 0 thì hỏng chỗ nào?
+Làm tròn tới số nguyên cho dễ thấy. Bản chính $w=1{,}3$ được dùng như số 1. Giả sử loss muốn trọng số lớn hơn. Nhích $w$ lên $1{,}4$ thì số được dùng vẫn là 1, loss không đổi, nên đạo hàm thật bằng 0 và optimizer không biết phải đi đâu. STE bảo nó cứ coi như số được dùng tăng đúng bằng $w$. Nhờ vậy $w$ nhích dần $1{,}3$, $1{,}4$, rồi qua $1{,}5$, và lúc ấy số được dùng mới nhảy sang 2.
+:::
 
 Còn một lưu ý cho RL: log-xác suất của policy sinh dữ liệu phải lấy từ chính engine đã sinh ra token. Hai kernel khác nhau, dù cùng nhắm một hàm lượng tử hóa, vẫn có thể lệch nhau. [S3](lesson:sys-precision), [TM3](lesson:tm-system-audit) và [SD8](lesson:sd-protocol) giúp bạn kiểm tra riêng từng chuyện: mất độ chính xác, lệch giữa các engine, và khả năng chạy lại ra cùng kết quả.
 
@@ -170,9 +178,13 @@ Với câu dài 2, $a=0{,}8^2=0{,}64$. Với câu dài 6, $a=0{,}8^6\approx0{,}2
 
 Công thức cũng cho thấy khi nào không có chuyện gì: nếu $a$ là hằng số, nó triệt tiêu ở tử và mẫu. Vì thế không phải cứ sinh lại từ đầu là sai. Độ lệch chỉ xuất hiện khi khả năng sống sót phụ thuộc vào chính câu trả lời. [DS2](lesson:ds-recovery) bàn tiếp về hạn chót, giới hạn số lần thử, và những gì WAL cần có thêm.
 
+:::far Rejection sampling mà không ai chọn luật
+Bạn đã gặp công thức này ở [MC2](lesson:mc-hard-targets): bốc từ một phân phối, giữ mỗi mẫu với một xác suất, thì những mẫu còn lại tuân theo tích của hai thứ ấy sau khi chuẩn hóa. Ở MC2, ta chọn xác suất giữ một cách có chủ đích, để phần còn lại đúng bằng phân phối mình muốn. Ở đây thời điểm máy hỏng quyết định thay ta, nên phần còn lại là một phân phối không ai định nhắm tới.
+:::
+
 ## 9.14 | Ba mức của chữ "phục hồi"
 
-Khi ai đó nói hệ thống của họ phục hồi được, hãy hỏi họ phục hồi tới mức nào.
+Tránh bỏ câu dở nghĩa là phải viết tiếp được, và "viết tiếp" có nhiều mức. Khi ai đó nói hệ thống của họ phục hồi được, hãy hỏi họ phục hồi tới mức nào.
 
 Mức thứ nhất là **giữ phần đã viết**: các token đã ghi vào WAL không mất. Mức thứ hai là **viết tiếp đúng phân phối**: rút các token sau từ đúng xác suất có điều kiện, bằng số ngẫu nhiên mới cũng được. Mức thứ ba là **ra y hệt chuỗi cũ**: cần thêm bộ đếm số ngẫu nhiên, trạng thái bộ giải mã, phiên bản mô hình được ghim cố định, và phép tính không đổi theo cách gom batch.
 

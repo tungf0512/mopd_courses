@@ -22,28 +22,32 @@ Bạn vừa được giao một server 8 GPU. Trước khi chạy bài lab nào,
 - Hiểu mỗi thông số của B300 ảnh hưởng tới việc gì.
 - Cài đúng chồng phần mềm cho compute capability 10.3.
 - Tự kiểm tra một GPU, rồi kiểm tra giao tiếp giữa 8 GPU.
-.pre Không cần.
-.next P1–P4 (PyTorch), S1 (ước lượng compute), mọi GPU lab.
+.pre Không cần biết gì về phần cứng. F4 về hai con số Adam nhớ cho mỗi tham số, để hiểu vì sao huấn luyện tốn bộ nhớ hơn chạy.
+.next P1 dùng sức tính và băng thông đo ở đây để đoán mã nhanh hay chậm; S1 tính bộ nhớ và số phép tính cho cả một mô hình; mọi GPU lab đều chạy trên môi trường này.
 [[/]]
 
-**NVIDIA B300** là GPU cho trung tâm dữ liệu, thuộc thế hệ **Blackwell Ultra**. Thường thì 8 chiếc được lắp chung trên một bo mạch **HGX B300** (hoặc trong một máy DGX B300) và nói chuyện với nhau qua NVLink thế hệ 5. Bảng thông số của nó rất dài, nhưng bạn chỉ cần để ý bốn mục dưới đây. Với mỗi mục, hãy thử đoán xem nó giúp được việc gì trước khi đọc phần giải thích.
+**NVIDIA B300** là GPU cho trung tâm dữ liệu, thuộc thế hệ **Blackwell Ultra**. Thường thì 8 chiếc được lắp chung trên một bo mạch **HGX B300** (hoặc trong một máy DGX B300) và nói chuyện với nhau qua NVLink thế hệ 5. Bảng thông số của nó rất dài, nhưng bạn chỉ cần để ý bốn mục dưới đây: chứa được bao nhiêu, lấy dữ liệu ra nhanh cỡ nào, các GPU nói chuyện với nhau nhanh cỡ nào, và tính nhanh cỡ nào. Với mỗi mục, hãy thử đoán xem nó giúp được việc gì trước khi đọc phần giải thích.
 
 [[3 cards2]]
 .cards
 - Bộ nhớ: 288 GB HBM3e mỗi GPU :: Gấp khoảng $3{,}6$ lần H100 (80 GB). Cả node 8 GPU có khoảng $2{,}3$ TB. Con số này quyết định mô hình to cỡ nào thì còn chứa được.
 - Băng thông bộ nhớ: khoảng 8 TB/s :: Tốc độ đưa dữ liệu từ bộ nhớ tới chỗ tính. Nó quan trọng với những việc đọc nhiều mà tính ít, như sinh từng token của LLM.
-- NVLink 5: $1{,}8$ TB/s mỗi GPU :: Đường nói chuyện giữa các GPU trong cùng node. Bạn cần nó khi chia một mô hình ra nhiều GPU theo kiểu tensor hay expert parallelism (bài S4).
-- Tính toán độ chính xác thấp :: Tensor Core thế hệ 5 hỗ trợ FP8 và FP4. NVIDIA công bố khoảng 15 PFLOPS ở định dạng NVFP4, tính cho phép nhân ma trận dày (dense).
+- NVLink 5: $1{,}8$ TB/s mỗi GPU :: Đường nói chuyện giữa các GPU trong cùng node. Bạn cần nó khi chia một mô hình ra nhiều GPU mà các mảnh phải trao đổi liên tục, như tensor hay expert parallelism (bài S4).
+- Tính toán độ chính xác thấp :: Tensor Core, phần chuyên nhân ma trận của GPU, ở thế hệ 5 hỗ trợ cả số FP8 (1 byte) và FP4 (nửa byte). NVIDIA công bố khoảng 15 PFLOPS ở định dạng NVFP4, tính cho phép nhân ma trận dày (dense).
 [[/]]
 
 ## G0.1 | Đổi thông số thành câu trả lời cho việc của bạn
 
-Con số trong bảng thông số chỉ có ích khi nó giúp bạn quyết định điều gì. Ta lấy lại từng con số ở trên và hỏi: nhờ nó, mình biết trước được chuyện gì?
+Con số trong bảng thông số chỉ có ích khi nó giúp bạn quyết định điều gì. Ta lấy lại từng con số ở trên và hỏi nhờ nó mình biết trước được chuyện gì.
 
-- **288 GB cho bạn biết cái gì vừa.** Fine-tune toàn bộ một mô hình 7B bằng Adam cần khoảng 16 byte cho mỗi tham số, tức khoảng 112 GB (bài S1). Một GPU B300 chứa được, còn dư chỗ cho activation. Với GPU 80 GB thì bạn buộc phải chia ra nhiều GPU.
-- **8 TB/s cho bạn biết sinh chữ nhanh tới đâu.** Khi sinh token với batch nhỏ, mỗi token đòi đọc lại toàn bộ trọng số từ bộ nhớ. GPU tính xong rất nhanh rồi ngồi chờ dữ liệu, nên băng thông mới là thứ chặn tốc độ (bài S2 và hình roofline ở bài P1).
+- **288 GB cho bạn biết cái gì vừa.** Ở F4, Adam phải nhớ thêm hai con số cho mỗi tham số. Cộng chúng với trọng số, gradient và một bản sao chính xác của trọng số, ta được khoảng 16 byte cho mỗi tham số (S1 đếm từng khoản). Fine-tune toàn bộ một mô hình 7B, tức 7 tỉ tham số, vì vậy cần khoảng 112 GB. Một GPU B300 chứa được, còn dư chỗ cho activation. Với GPU 80 GB thì bạn buộc phải chia ra nhiều GPU.
+- **8 TB/s cho bạn biết sinh chữ nhanh tới đâu.** LLM sinh chữ lần lượt từng token, và với batch nhỏ, mỗi token đòi đọc lại toàn bộ trọng số từ bộ nhớ. GPU tính xong rất nhanh rồi ngồi chờ dữ liệu, nên băng thông mới là thứ chặn tốc độ. P1 vẽ chuyện này thành hình roofline, S2 dùng nó cho cả hệ thống phục vụ.
 - **NVLink cho bạn biết nên chia việc thế nào.** Hai GPU trong cùng node trao đổi dữ liệu nhanh hơn rất nhiều so với hai GPU ở hai máy nối qua mạng. Vì vậy những kiểu song song phải trao đổi liên tục, như tensor parallelism, nên nằm gọn trong một node.
-- **FP8 và FP4 là một cuộc đánh đổi.** Dùng ít bit hơn thì nhanh hơn và nhẹ hơn, nhưng số kém chính xác hơn (bài S3). Các lab bên dưới dùng bf16, lựa chọn an toàn và phổ biến khi huấn luyện.
+- **FP8 và FP4 là một cuộc đánh đổi.** Dùng ít bit hơn thì nhanh hơn và nhẹ hơn, nhưng số kém chính xác hơn (bài S3). Các lab bên dưới dùng bf16, kiểu số 2 byte an toàn và phổ biến khi huấn luyện.
+
+:::slow Băng thông chặn tốc độ sinh chữ thế nào?
+Lấy một mô hình 7 tỉ tham số lưu bằng số 2 byte, nặng 14 GB. Mỗi token phải đọc hết 14 GB ấy một lần. Với $8$ TB/s, tức $8000$ GB/s, riêng việc đọc đã mất $14/8000=0{,}00175$ giây. Một giây vì thế được nhiều nhất khoảng $570$ token cho một câu, dù GPU có tính nhanh tới đâu. Thay bằng GPU tính nhanh gấp đôi mà băng thông như cũ, con số $570$ vẫn đứng yên.
+:::
 
 [[6 anim]]
 % scene=memstack id=anim-lab-b300-1
@@ -57,22 +61,22 @@ Con số trong bảng thông số chỉ có ích khi nó giúp bạn quyết đ�
 
 ## G0.2 | Bốn tầng phần mềm, từ dưới lên
 
-Phần lớn lỗi khi cài đặt đến từ hai tầng phần mềm không khớp phiên bản với nhau. Biết có những tầng nào thì khi gặp lỗi, bạn biết phải nhìn vào đâu.
+Những con số trên chỉ thành sự thật khi phần mềm biết dùng phần cứng này. Phần lớn lỗi khi cài đặt đến từ hai tầng phần mềm không khớp phiên bản với nhau. Biết có những tầng nào thì khi gặp lỗi, bạn biết phải nhìn vào đâu.
 
 1. **Driver NVIDIA**, cài trên máy chủ, là lớp nói chuyện trực tiếp với phần cứng. CUDA 13 cần driver đời mới, dòng R580 trở lên. Kiểm tra bằng lệnh `nvidia-smi`.
-2. **CUDA runtime, cuBLAS, cuDNN, NCCL** là các thư viện tính toán và giao tiếp. Khi bạn cài PyTorch bằng pip, chúng được **tải kèm**. Bạn không cần tự cài CUDA Toolkit, trừ khi muốn tự biên dịch kernel.
+2. **CUDA runtime, cuBLAS, cuDNN, NCCL** là các thư viện tính toán và giao tiếp. Khi bạn cài PyTorch bằng pip, chúng được **tải kèm**. Bạn không cần tự cài CUDA Toolkit, trừ khi muốn tự biên dịch kernel, tức chương trình nhỏ chạy trên GPU.
 3. **PyTorch** là framework chính cho mọi bài lab.
 4. **Các thư viện phía trên** gồm transformers, datasets, TRL, vLLM và những thứ tương tự (bài FW1–FW3).
 
 :::key Vì sao phải chọn đúng bản PyTorch
-Mỗi thế hệ GPU có một mã kiến trúc, và kernel (chương trình chạy trên GPU) phải được biên dịch cho đúng mã đó. B300 là **sm_103**, còn gọi là compute capability 10.3. CUDA 12.9 là bản đầu tiên cho biên dịch tới sm_103, và CUDA 13.0 hỗ trợ đầy đủ.
+Mỗi thế hệ GPU có một mã kiến trúc, và kernel phải được biên dịch cho đúng mã đó. B300 là **sm_103**, còn gọi là compute capability 10.3. CUDA 12.9 là bản đầu tiên cho biên dịch tới sm_103, và CUDA 13.0 hỗ trợ đầy đủ.
 
 Nếu bản PyTorch của bạn không có kernel cho kiến trúc này, bạn sẽ gặp lỗi *"no kernel image is available for execution on the device"*. Cách an toàn là cài bản PyTorch dựng với CUDA 13 (**cu130**), rồi chạy script kiểm tra bên dưới. Các bản phát hành thay đổi thường xuyên, nên hãy lấy lệnh cài mới nhất từ trang "Get Started" của PyTorch.
 :::
 
 ## G0.3 | Cài đặt theo thứ tự, kiểm tra từng chặng
 
-Giờ bắt tay vào cài. Đừng làm một mạch tới cuối rồi mới thử, vì khi đó bạn khó biết bước nào hỏng. Mỗi bước dưới đây đều có thứ để nhìn hoặc để kiểm tra.
+Bốn tầng ấy được cài từ dưới lên, và mỗi bước nên kiểm tra xong mới sang bước sau. Làm một mạch tới cuối rồi mới thử thì khó biết bước nào hỏng.
 
 1. Chạy `nvidia-smi`. Bạn phải thấy đủ 8 GPU B300, phiên bản driver và dòng "CUDA Version". Dòng này cho biết bản CUDA cao nhất mà driver hỗ trợ, chưa nói gì về bản bạn đang dùng.
 2. Chạy `nvidia-smi topo -m` để xem các GPU nối với nhau qua NVLink (ký hiệu bắt đầu bằng NV) hay chỉ qua PCIe.

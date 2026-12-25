@@ -19,17 +19,17 @@ GRPO phải đợi cả nhóm câu trả lời của một prompt viết xong th
 - Viết được mask hai phía của DIS và chỉ ra nó khác clip của PPO ở đâu.
 - Kể ba cách làm critic đủ giỏi để dùng một rollout mỗi prompt: cập nhật critic nhanh hơn, đóng băng attention, huấn luyện trước với nhiều dữ liệu.
 - Cài GAE bỏ qua token quan sát cho agent nhiều lượt, và biết lập luận của nó dừng ở đâu.
-.pre U8 (critic, GAE), U3 (độ lệch giữa engine sinh và engine huấn luyện), R4 (clip của PPO). A5 sẽ nói kỹ về agent nhiều lượt.
-.next U14 (BPCO, công thức huấn luyện critic), U15 (EasyPPO), U19 (bản đồ tổng hợp).
+.pre U8 (critic, GAE), U3 (độ lệch giữa engine sinh và engine huấn luyện), bài 5 (IcePop, mặt nạ theo tỉ lệ), R4 (clip của PPO). A5 sẽ nói kỹ về agent nhiều lượt.
+.next U14 (BPCO, tìm từng lỗi làm critic hỏng), AG7 và AG12 (rollout bất đồng bộ nhìn từ phía hệ thống), U19 (bản đồ tổng hợp).
 [[/]]
 
 ## U13.1 | Cả nhóm chờ một người
 
-Hãy nhìn đồng hồ của một cụm GPU đang huấn luyện agent viết mã. Nó phát đi một batch prompt. Phần lớn câu trả lời xong sớm. Vài câu thì cứ chạy lệnh, đọc lỗi, sửa, rồi lại chạy lệnh. Trong pipeline **đồng bộ xen kẽ**, bước tối ưu chỉ bắt đầu khi câu cuối cùng viết xong. Những câu chậm ấy có tên riêng là **straggler**, và chúng bắt cả cụm đứng đợi.
+Hãy nhìn đồng hồ của một cụm GPU đang huấn luyện agent viết mã. Nó phát đi một batch prompt. Phần lớn câu trả lời xong sớm. Vài câu thì cứ chạy lệnh, đọc lỗi, sửa, rồi lại chạy lệnh. Trong pipeline *đồng bộ xen kẽ*, bước tối ưu chỉ bắt đầu khi câu cuối cùng viết xong. Những câu chậm ấy có tên riêng là *straggler*, và chúng bắt cả cụm đứng đợi.
 
-Cách chữa hiển nhiên là đừng đợi. RL **bất đồng bộ** dùng rollout nào vừa xong thì học luôn rollout đó, máy lúc nào cũng có việc. Nhưng bỏ được cái chờ thì hai rắc rối mới xuất hiện:
+Cách chữa hiển nhiên là đừng đợi. RL *bất đồng bộ* dùng rollout nào vừa xong thì học luôn rollout đó, máy lúc nào cũng có việc. Nhưng bỏ được cái chờ thì hai rắc rối mới xuất hiện:
 
-1. **Dữ liệu cũ đi, và cũ không đều.** Trong lúc một rollout dài đang được viết, mô hình sinh đã cập nhật mấy lần. Đầu câu có thể do phiên bản này viết, cuối câu do phiên bản khác. Khoảng cách giữa dữ liệu và policy đang huấn luyện gọi là **policy lag**, vừa lớn vừa khó đoán.
+1. **Dữ liệu cũ đi, và cũ không đều.** Trong lúc một rollout dài đang được viết, mô hình sinh đã cập nhật mấy lần. Đầu câu có thể do phiên bản này viết, cuối câu do phiên bản khác. Khoảng cách giữa dữ liệu và policy đang huấn luyện gọi là *policy lag*, vừa lớn vừa khó đoán.
 2. **GRPO cần nhóm, mà nhóm thì phải chờ.** GRPO lấy trung bình nhóm làm baseline nên phải đợi thành viên chậm nhất. Trong lúc đợi, những câu xong sớm cũng cũ dần. Tệ hơn, nhiều môi trường trực tuyến hoặc agent phức tạp chỉ cho đúng một rollout có phản hồi mỗi prompt, nên không có nhóm mà lấy.
 
 Hai mục tiếp theo lần lượt xử lý hai rắc rối này.
@@ -46,11 +46,11 @@ Hai mục tiếp theo lần lượt xử lý hai rắc rối này.
 
 ## U13.2 | Dữ liệu quá cũ thì bỏ, bất kể nó khen hay chê
 
-Khi dữ liệu do một policy khác viết ra, cách sửa quen thuộc là nhân với tỉ lệ xác suất mới trên cũ. Phiên bản PPO tách rời cho LLM dùng tới ba policy: $\pi_\theta$ đang học, $\pi_{\theta_{\text{old}}}$ của lần cập nhật trước, và $\pi_{\text{rollout}}$ đã sinh ra dữ liệu. Tỉ lệ $\pi_\theta/\pi_{\theta_{\text{old}}}$ sửa độ cũ. Tỉ lệ $\pi_{\theta_{\text{old}}}/\pi_{\text{rollout}}$ sửa độ lệch giữa engine huấn luyện và engine sinh mà bạn đã gặp ở U3.
+Khi dữ liệu do một policy khác viết ra, cách sửa quen thuộc là nhân với tỉ lệ xác suất mới trên cũ. Đó là importance weight bạn đã dùng từ [PB2](lesson:pb-moments): mượn mẫu của phân phối này để tính trung bình theo phân phối kia. Phiên bản PPO tách rời cho LLM dùng tới ba policy: $\pi_\theta$ đang học, $\pi_{\theta_{\text{old}}}$ của lần cập nhật trước, và $\pi_{\text{rollout}}$ đã sinh ra dữ liệu. Tỉ lệ $\pi_\theta/\pi_{\theta_{\text{old}}}$ sửa độ cũ. Tỉ lệ $\pi_{\theta_{\text{old}}}/\pi_{\text{rollout}}$ sửa độ lệch giữa engine huấn luyện và engine sinh mà bạn đã gặp ở U3.
 
 Trong thế giới bất đồng bộ, cách này vướng ngay. Một rollout có thể đi qua nhiều phiên bản mô hình, nên muốn biết đúng $\pi_{\theta_{\text{old}}}$ của từng token, bạn phải giữ lại hàng loạt checkpoint. Trên thực tế không ai làm nổi.
 
-SAO bỏ luôn người ở giữa. Lúc sinh, engine đã ghi lại xác suất của từng token. Vậy cứ so thẳng policy hiện tại với con số đã ghi ấy. Tên của cách này là DIS, viết tắt của Direct Double-sided Importance Sampling.
+SAO bỏ luôn người ở giữa. Nhân hai tỉ lệ trên với nhau thì $\pi_{\theta_{\text{old}}}$ nằm ở mẫu của số này, ở tử của số kia, và triệt tiêu, chỉ còn $\pi_\theta/\pi_{\text{rollout}}$. Mà lúc sinh, engine đã ghi lại xác suất của từng token. Vậy cứ so thẳng policy hiện tại với con số đã ghi ấy. Tên của cách này là DIS, viết tắt của Direct Double-sided Importance Sampling.
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): r_t(\theta)=\dfrac{\pi_\theta(a_t\mid s_t)}{\pi_{\text{rollout}}(a_t\mid s_t)},\qquad f(x;\epsilon_\ell,\epsilon_h)=\begin{cases}x,&1-\epsilon_\ell\lt x\lt1+\epsilon_h\\0,&\text{ngược lại}\end{cases}
@@ -66,17 +66,21 @@ SAO bỏ luôn người ở giữa. Lúc sinh, engine đã ghi lại xác suất
 
 Thay số vào cho cụ thể. Với cấu hình cho toán, khoảng được giữ là $(0{,}7;\ 6{,}0)$. Một token lúc sinh có xác suất $0{,}10$, giờ còn $0{,}02$, thì $r=0{,}2$ và bị loại. Nếu giờ nó lên $0{,}50$ thì $r=5$, vẫn được giữ. Khoảng này rộng tay ở phía trên và chặt ở phía dưới.
 
-Có thật sự cần tới nó không? Bài báo cho thấy có. GRPO chuẩn (bản clip-higher, lấy policy cũ mới nhất) sụp ở khoảng bước 160. VAPO không có DIS sụp ở khoảng bước 90, mà lúc ấy tỉ lệ token bị clip gần như bằng 0. Nghĩa là clip kiểu PPO không hề báo động trong khi các cập nhật đã lệch. Thêm DIS vào thì GRPO chạy ổn định, còn SAO chạy ổn định khoảng 1.000 bước.
+Bỏ mặt nạ này đi thì bài báo thấy huấn luyện sụp. GRPO chuẩn (bản clip-higher, lấy policy cũ mới nhất) sụp ở khoảng bước 160. VAPO, một phương pháp có critic thuộc họ PPO, khi không có DIS thì sụp ở khoảng bước 90, mà lúc ấy tỉ lệ token bị clip gần như bằng 0. Nghĩa là clip kiểu PPO không hề báo động trong khi các cập nhật đã lệch. Thêm DIS vào thì GRPO chạy ổn định, còn SAO chạy ổn định khoảng 1.000 bước.
+
+:::far Che token rồi thì baseline còn vô hại không?
+[F3](lesson:g1-grad) cho phép trừ baseline vì score có trung bình bằng 0 trên *mọi* token có thể chọn. DIS bỏ bớt một số token, và bỏ hay giữ lại tùy chính token được chọn. Phép triệt tiêu mất một phần, nên baseline đoán lệch có thể làm lệch cả hướng học. [TM2](lesson:tm-selection-bias) đã tính tay một trường hợp như vậy. Có lẽ vì thế SAO càng cần critic giỏi. Nếu mặt nạ chỉ loại rất ít token, bạn nghĩ độ lệch ấy lớn cỡ nào?
+:::
 
 ## U13.3 | Không còn nhóm thì lấy gì làm mốc?
 
-Giờ tới rắc rối thứ hai. Bỏ nhóm là bỏ luôn baseline của GRPO. Chỉ còn một rollout cho mỗi prompt, gradient dao động dữ dội như REINFORCE. Ta cần một mốc so sánh khác, và ứng viên tự nhiên là critic ở U8.
+Giờ tới rắc rối thứ hai. Bỏ nhóm là bỏ luôn baseline của GRPO. Chỉ còn một rollout cho mỗi prompt, gradient dao động dữ dội như REINFORCE, tức policy gradient trần không có mốc để trừ. Ta cần một mốc so sánh khác, và ứng viên tự nhiên là critic ở U8.
 
 Khổ nỗi policy và critic phụ thuộc lẫn nhau. Critic đoán sai thì advantage nhiễu. Advantage nhiễu thì policy cập nhật bậy. Policy đổi lung tung thì critic càng khó đoán. Bài báo coi vòng xoáy này là nguồn bất ổn chính, và cắt nó bằng ba cách.
 
 [[12 cards2]]
 .cards
-- Cho critic học nhanh hơn policy :: Cứ mỗi bước cập nhật policy thì critic được $K=2$ bước, để nó bắt kịp policy vừa đổi trước khi được dùng tính advantage. Bỏ thiết kế này, AIME2025 giảm từ $97{,}3$ xuống $95{,}0$, BeyondAIME từ $74{,}8$ xuống $69{,}8$, và explained variance thấp hơn rõ sau khoảng 400 bước.
+- Cho critic học nhanh hơn policy :: Cứ mỗi bước cập nhật policy thì critic được $K=2$ bước ($K$ ở đây là số bước, không phải cỡ nhóm), để nó bắt kịp policy vừa đổi trước khi được dùng tính advantage. Bỏ thiết kế này, AIME2025 giảm từ $97{,}3$ xuống $95{,}0$, BeyondAIME từ $74{,}8$ xuống $69{,}8$, và explained variance thấp hơn rõ sau khoảng 400 bước.
 - Đóng băng attention của critic :: Gradient của critic lớn hơn hẳn của policy, và phân tích cho thấy bất ổn chủ yếu đến từ các lớp full attention, còn các lớp MoE thì ổn định. Vì vậy chỉ các phép chiếu MoE được tối ưu, với giả thuyết rằng attention đã đủ hiểu ngữ nghĩa từ lúc tiền huấn luyện. Bỏ thiết kế này, AIME2025 giảm từ $97{,}3$ xuống $90{,}6$.
 - Huấn luyện trước critic với nhiều dữ liệu :: Critic bắt đầu từ con số không là một nút thắt lớn. Tăng mạnh dữ liệu huấn luyện trước cho nó một điểm xuất phát vững, để cách dùng một rollout phát huy từ sớm. Bài báo không đưa số đo riêng cho việc bỏ thành phần này.
 [[/]]
@@ -87,7 +91,7 @@ Còn một chỗ critic hay đoán sai, và nó chỉ lộ ra ở agent nhiều 
 
 GAE chuẩn đi qua từng token, lấy chênh lệch dự báo giữa hai token liền nhau, kể cả ở chỗ giáp ranh giữa $a_i$ và $o_i$. Đứng từ phía mô hình, chỗ giáp ranh ấy là một cú nhảy. Mô hình đâu có viết $o_i$. Vậy mà critic vẫn bị bắt đoán giá trị ngay tại token đầu tiên của nó.
 
-SAO nhảy qua luôn: nối token cuối của hành động này thẳng với token đầu của hành động sau.
+SAO nhảy qua luôn: nối token cuối của hành động này thẳng với token đầu của hành động sau. Trong công thức dưới đây, $r_t$ là phần thưởng như ở GAE, đừng lẫn với tỉ lệ $r_t(\theta)$ của U13.2.
 
 [[15 mathdeep]]
 % công thức (giữ nguyên): \hat{A}(a_{i,N})=\delta+\gamma\lambda\,\hat{A}(a_{i+1,0}),\qquad \delta=r_t+\gamma V(a_{i+1,0})-V(a_{i,N})
@@ -101,13 +105,19 @@ SAO nhảy qua luôn: nối token cuối của hành động này thẳng với 
 .origin Phương trình (4) và (5) của bài báo, với lập luận dựa trên thực nghiệm chứ không có định lý. Phụ lục A.1 thử coi mỗi lượt là một hành động và thấy kém hơn mức token, ở cùng 400 bước (AIME2025 / BeyondAIME): theo token $89{,}8$ / $66{,}8$; theo lượt, lấy giá trị token cuối $87{,}3$ / $62{,}8$; theo lượt, lấy giá trị trung bình $85{,}8$ / $60{,}5$.
 [[/]]
 
-SAO còn cho $\lambda$ thay đổi theo độ dài $l$: $\lambda_{\text{policy}}=1-\frac{1}{\alpha\,l}$ với $\alpha=1{,}5$, còn mục tiêu của critic dùng $\lambda_{\text{critic}}=1$. Vì sao lại là công thức này thì U14 sẽ trả lời.
+:::slow Lời đoán sai ở giữa chui vào bằng đường nào?
+Ba token: $a$ mô hình viết, $o$ môi trường trả về, rồi $a'$ mô hình viết. Critic đoán đúng $0{,}5$ ở $a$ và $a'$, nhưng đoán nhầm $0{,}9$ ở $o$. Không có thưởng, nên advantage của $a$ đáng ra bằng 0 (coi như sau $a'$ không còn bất ngờ nào).
+
+GAE chuẩn có hai bất ngờ: $0{,}9-0{,}5=0{,}4$ rồi $0{,}5-0{,}9=-0{,}4$. Cộng lại là $0{,}4-0{,}4\lambda$. Với $\lambda=1$, cái sai tự triệt tiêu. Với $\lambda=0{,}95$ còn sót $0{,}02$. Nhảy thẳng từ $a$ sang $a'$ thì luôn được 0.
+:::
+
+SAO còn cho $\lambda$ thay đổi theo độ dài $l$: $\lambda_{\text{policy}}=1-\frac{1}{\alpha\,l}$ với $\alpha=1{,}5$, còn mục tiêu của critic dùng $\lambda_{\text{critic}}=1$. Bạn vừa gặp dạng này ở U12, nơi độ dài đếm bằng số quyết định; ở đây đếm bằng token. U14 sẽ cho thấy vì sao độ dài phải nằm ở mẫu số như vậy.
 
 ## U13.5 | Sao không lấy trung bình các phần thưởng gần đây cho rẻ?
 
 Nuôi critic tốn kém. Có một cách rẻ hơn nhiều: nhớ vài chục hay vài trăm phần thưởng gần nhất rồi lấy trung bình làm mốc, $\hat{A}=r-\mathbb{E}[r_{\text{window}}]$. Khi mọi thứ đứng yên, cách này ổn. Rắc rối đến khi thế giới thay đổi.
 
-Bài báo dựng một nhiệm vụ viết văn giả lập, trong đó gu của người chấm lần lượt đổi qua ba phong cách: cute, chuunibyou, classical. Phần thưởng là $r=r_{\text{quality}}\times r_{\text{style}}$, do một LLM chấm. Mỗi lần đổi gu, cửa sổ 128 phần thưởng gần nhất vẫn đầy điểm của gu cũ, nên baseline chậm một nhịp. Critic của SAO bám theo nhanh hơn và hội tụ ở mức cao hơn.
+Bài báo dựng một nhiệm vụ viết văn giả lập, trong đó gu của người chấm lần lượt đổi qua ba phong cách: cute, chuunibyou, classical. Phần thưởng là $r=r_{\text{quality}}\times r_{\text{style}}$, do một LLM chấm. Mỗi lần đổi gu, cửa sổ 128 phần thưởng gần nhất vẫn đầy điểm của gu cũ, nên baseline chậm một nhịp. Critic của SAO bám theo nhanh hơn và hội tụ ở mức cao hơn. Trong bandit, R5.7 đã chỉ ra đánh đổi này: nhớ hết quá khứ thì con số êm, nhưng khi máy đổi thì nó theo không kịp.
 
 Ở thí nghiệm toán cũng vậy. Lấy trung bình 8 phần thưởng gần nhất của mỗi prompt làm baseline, kết quả chỉ đạt $79{,}8$ trên AIME2025 và $55{,}3$ trên BeyondAIME, trong khi SAO đạt $97{,}3$ và $74{,}8$.
 
@@ -117,7 +127,7 @@ Bài báo dựng một nhiệm vụ viết văn giả lập, trong đó gu của
 
 ## U13.6 | Con số, và chúng được đo ở đâu
 
-Các thí nghiệm dùng mô hình nền Qwen3-30B-A3B. Với toán có dùng Python, độ chính xác tăng dần từ SFT sang GRPO rồi SAO:
+Đủ các mảnh rồi, giờ xem chúng cộng lại được gì. Các thí nghiệm dùng mô hình nền Qwen3-30B-A3B. Với toán có dùng Python, độ chính xác tăng dần từ SFT sang GRPO rồi SAO:
 
 - **AIME2025:** $80{,}4$, $84{,}2$, $97{,}3$.
 - **BeyondAIME:** $53{,}3$, $54{,}8$, $74{,}8$.

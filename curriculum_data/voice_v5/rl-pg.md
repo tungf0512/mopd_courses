@@ -20,17 +20,19 @@ Bạn chỉnh một con xúc xắc để nó hay ra mặt 6 hơn. Nhưng làm sa
 - Nhìn policy gradient như SFT có trọng số trên mẫu tự sinh, theo khung của DeepSeekMath, và biết khung này dừng ở đâu.
 - Hiểu vì sao cần một "vùng tin cậy", ý tưởng dẫn tới TRPO và PPO.
 - Đặt đúng hệ số chiết khấu trong gradient, và nhận ra khi nào còn thiếu một đường đạo hàm.
-.pre F3 (mẹo log-derivative, baseline); R1 và R2.
-.next R4 (PPO); chương 2 (GRPO); chương 3 (OPD nhìn như policy gradient với tín hiệu từ teacher); U1 (Dr. GRPO); FW2 (tự viết REINFORCE).
+.pre F3 (mẹo log-derivative, baseline); R1 (mục tiêu $J$ và return); R2 (advantage, tức phần hơn mức trung bình).
+.next R4 (PPO: thêm mốc so sánh và hãm bước đi); chương 2 (GRPO lấy mốc từ một nhóm); chương 3 (OPD nhìn như policy gradient với tín hiệu từ teacher); U1 (Dr. GRPO, khi hệ số trước $\nabla\log\pi$ mang thiên lệch); FW2 (tự viết REINFORCE).
 [[/]]
 
 Ở R1, ta đã viết mục tiêu $J(\theta)=\mathbb{E}_{\tau\sim\pi_\theta}[R(\tau)]$: làm cho phần thưởng trung bình lớn nhất. Ta cũng để lại một chỗ vướng. Tham số $\theta$ chỉ tác động qua việc lấy mẫu quỹ đạo, mà một mẫu đã rút ra thì không có gì để đạo hàm. Hôm nay ta gỡ chỗ vướng ấy.
 
 ## R3.1 | Một dòng với hàm log gỡ được nút thắt
 
-Ta không đạo hàm được cú tung, nhưng xác suất của từng mặt xúc xắc thì đạo hàm được. Mẹo nằm ở một đẳng thức quen thuộc: vì $\nabla\log p=\nabla p/p$, nên $\nabla_\theta\,p_\theta=p_\theta\,\nabla_\theta\log p_\theta$.
+Ta không đạo hàm được cú tung, nhưng xác suất của từng mặt xúc xắc thì đạo hàm được. F3.2 đã dùng ý này cho một lần bốc mẫu; ở đây mỗi mẫu là cả một quỹ đạo.
 
-Giờ viết kỳ vọng thành tổng rồi đạo hàm: $\nabla_\theta\sum_\tau p_\theta(\tau)R(\tau)=\sum_\tau p_\theta(\tau)\,R(\tau)\,\nabla_\theta\log p_\theta(\tau)$. Bạn nhìn vế phải xem. Trọng số $p_\theta(\tau)$ đã quay lại, tức là vế phải lại là một kỳ vọng, và kỳ vọng thì ước lượng được bằng cách lấy mẫu. Kết quả này là ==định lý policy gradient==:
+Viết kỳ vọng thành tổng rồi đưa đạo hàm vào trong, ta được $\sum_\tau R(\tau)\,\nabla_\theta p_\theta(\tau)$. Tới đây thì kẹt. Trước mỗi số hạng không còn xác suất $p_\theta(\tau)$, nên tổng này không phải một trung bình, và lấy mẫu không ước lượng được nó.
+
+Lối ra là một đẳng thức quen thuộc: vì $\nabla\log p=\nabla p/p$, nên $\nabla_\theta\,p_\theta=p_\theta\,\nabla_\theta\log p_\theta$. Thay vào, tổng trở thành $\sum_\tau p_\theta(\tau)\,R(\tau)\,\nabla_\theta\log p_\theta(\tau)$. Trọng số $p_\theta(\tau)$ đã quay lại, tức là ta lại có một kỳ vọng, và kỳ vọng thì ước lượng được bằng cách lấy mẫu. Kết quả này là ==định lý policy gradient==:
 
 [[4 mathdeep]]
 % công thức (giữ nguyên): \nabla_\theta J(\theta) \;=\; \mathbb{E}_{\tau\sim\pi_\theta}\!\Big[\, R(\tau)\,\nabla_\theta \log \pi_\theta(\tau)\,\Big]
@@ -63,10 +65,10 @@ Xác suất cả câu là tích xác suất các token, nên log của nó là t
 
 Từ công thức sang thuật toán không còn xa. Mỗi vòng huấn luyện gồm:
 
-1. **Sinh mẫu:** để policy tự viết một hoặc nhiều quỹ đạo $\tau$.
-2. **Chấm điểm:** tính return $R(\tau)$, hoặc $G_t$ cho từng bước.
-3. **Viết loss:** $\mathcal{L} = -\sum_t \log\pi_\theta(a_t\mid s_t)\cdot G_t$. Có dấu trừ vì optimizer đi tìm chỗ thấp, còn ta muốn điểm cao.
-4. **Cập nhật:** lan truyền ngược, đi một bước, rồi quay lại sinh mẫu mới.
+1. Sinh mẫu: để policy tự viết một hoặc nhiều quỹ đạo $\tau$.
+2. Chấm điểm: tính return $R(\tau)$, hoặc $G_t$ cho từng bước.
+3. Viết loss: $\mathcal{L} = -\sum_t \log\pi_\theta(a_t\mid s_t)\cdot G_t$. Có dấu trừ vì optimizer đi tìm chỗ thấp, còn ta muốn điểm cao.
+4. Cập nhật: lan truyền ngược, đi một bước, rồi quay lại sinh mẫu mới. Mẻ cũ bỏ đi, vì policy vừa đổi thì nó không còn là mẫu của policy hiện tại nữa.
 
 [[10 code]]
 .title REINFORCE loss bằng PyTorch
@@ -78,9 +80,9 @@ Từ công thức sang thuật toán không còn xa. Mỗi vòng huấn luyện 
 
 Hãy hình dung mọi câu trả lời đều được từ 90 tới 100 điểm. REINFORCE sẽ đẩy tất cả lên, câu 90 cũng được đẩy mạnh gần bằng câu 100. Trung bình trên vô số mẫu thì các lực ấy bù trừ và chỉ còn hướng đúng. Trên vài mẫu thì hướng đi phụ thuộc nhiều vào chuyện bạn tình cờ rút trúng câu nào. Học vì thế chậm và dễ chao đảo.
 
-R4 sẽ đưa ra hai cách chữa: trừ đi một mốc so sánh (baseline, advantage) và giữ mỗi bước trong một vùng tin cậy. Từ đó ta tới PPO rồi GRPO.
+R4 sẽ đưa ra hai cách chữa. Một là trừ đi một mốc so sánh, tức thay return bằng advantage của R2. Hai là giữ mỗi bước trong một vùng tin cậy. Từ đó ta tới PPO rồi GRPO.
 
-Các phép tính từ đây tới R3.10 dùng episode hữu hạn và không chiết khấu, tức $\gamma=1$. Nếu mục tiêu là $J=\mathbb{E}[\sum_t\gamma^tr_t]$, mỗi bước $t$ còn cần thêm trọng số $\gamma^t$. R3.11 làm một ví dụ số, còn R10 bàn kỹ hơn.
+Trước khi mổ xẻ công thức, ta thống nhất một quy ước. Các phép tính từ đây tới R3.10 dùng episode hữu hạn và không chiết khấu, tức $\gamma=1$. Nếu mục tiêu là $J=\mathbb{E}[\sum_t\gamma^tr_t]$, mỗi bước $t$ còn cần thêm trọng số $\gamma^t$. R3.11 làm một ví dụ số, còn R10 bàn kỹ hơn.
 
 [[13 viz]]
 % id=pg
@@ -88,7 +90,7 @@ Các phép tính từ đây tới R3.10 dùng episode hữu hạn và không chi
 
 ## R3.4 | Vì sao không cần biết môi trường vận hành ra sao?
 
-Có một điều đáng ngạc nhiên trong công thức trên. Môi trường có thể là một trình biên dịch hay một người dùng khó tính, vậy mà ta không cần công thức mô tả nó. Nó biến đi đâu? Hãy viết xác suất của cả quỹ đạo ra đầy đủ rồi lấy log.
+Nhìn lại định lý ở R3.1, có một thứ vắng mặt. Môi trường có thể là một trình biên dịch hay một người dùng khó tính, vậy mà ta không cần công thức mô tả nó. Nó biến đi đâu? Hãy viết xác suất của cả quỹ đạo ra đầy đủ rồi lấy log.
 
 [[15 mathdeep]]
 % công thức (giữ nguyên): \log p_\theta(\tau)=\log\rho(s_0)+\sum_{t}\Big[\log\pi_\theta(a_t\mid s_t)+\log P(s_{t+1}\mid s_t,a_t)\Big]\;\Rightarrow\;\nabla_\theta\log p_\theta(\tau)=\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)
@@ -110,7 +112,13 @@ Toán học cũng đồng ý. Với $t'\lt t$, phần thưởng $r_{t'}$ đã bi
 
 $$\mathbb{E}[r_{t'}\nabla\log\pi(a_t\mid s_t)]=\mathbb{E}\big[r_{t'}\,\mathbb{E}[\nabla\log\pi(a_t\mid s_t)\mid s_t]\big]=0$$
 
-Bước cuối dùng kết quả ở F3.3: score có trung bình bằng 0. Vậy bỏ hẳn các phần thưởng quá khứ, gradient trung bình vẫn nguyên, mà bớt được một nguồn nhiễu. Phần còn giữ lại, tổng phần thưởng **từ $t$ trở đi**, gọi là *reward-to-go*.
+Bước cuối dùng kết quả ở F3.3: score có trung bình bằng 0, vì các xác suất luôn cộng lại bằng 1 nên đẩy lựa chọn này lên thì lựa chọn khác phải xuống.
+
+:::slow Bảy điểm cũ đi đâu mất?
+Bước trước bạn đã nhận 7 điểm. Bước này policy chọn X với xác suất $0{,}25$, chọn Y với $0{,}75$. Tính theo logit của X, score là $+0{,}75$ khi ra X và $-0{,}25$ khi ra Y. Nhân với 7 điểm cũ, bạn được $+5{,}25$ hoặc $-1{,}75$. Trung bình là $0{,}25\times5{,}25-0{,}75\times1{,}75=0$. Bảy điểm ấy không chỉ ra hướng nào, nó chỉ làm từng mẫu giật mạnh hơn.
+:::
+
+Vậy bỏ hẳn các phần thưởng quá khứ, gradient trung bình vẫn nguyên, mà bớt được một nguồn nhiễu. Phần còn giữ lại, tổng phần thưởng **từ $t$ trở đi**, gọi là *reward-to-go*.
 
 [[18 code]]
 .title Reward-to-go bớt nhiễu được bao nhiêu?
@@ -122,7 +130,7 @@ Với LLM chỉ được chấm ở cuối và $\gamma=1$, mọi token có cùng
 
 ## R3.6 | Nhìn policy gradient như SFT có trọng số
 
-Đặt loss của REINFORCE cạnh loss của SFT, bạn sẽ thấy chúng giống nhau tới lạ: đều là tổng $\log\pi$ của các token, mỗi token nhân một con số. Bài báo DeepSeekMath gọi con số đó là hệ số gradient, viết tắt $GC$. Nhìn theo cách này, nhiều phương pháp xếp được vào cùng một bảng.
+Đặt loss của REINFORCE cạnh loss của SFT, bạn sẽ thấy chúng giống nhau tới lạ: đều là tổng $\log\pi$ của các token, mỗi token nhân một con số. Với SFT, con số ấy luôn bằng 1, và ta có lại cross-entropy ở F2. Bài báo DeepSeekMath gọi con số đó là hệ số gradient, viết tắt $GC$. Nhìn theo cách này, nhiều phương pháp xếp được vào cùng một bảng.
 
 [[21 cards2]]
 .cards
@@ -140,6 +148,10 @@ Trong SFT, một bước cập nhật tệ làm mô hình kém đi, nhưng bộ 
 
 Vậy nên giới hạn mỗi bước, nhưng đo độ dài bước bằng gì? Khoảng cách giữa hai bộ tham số không nói nhiều, vì một thay đổi nhỏ ở chỗ nhạy có thể làm hành vi đổi hẳn. Natural gradient và các phương pháp vùng tin cậy đo khoảng cách giữa hai *phân phối hành động*, thường bằng KL. TRPO và PPO là hai cách làm gần đúng ý tưởng đó trong thực tế, và là chủ đề của R4.
 
+:::far Score vừa chỉ hướng, vừa làm thước đo
+Trong bài này, score $\nabla\log\pi$ cho biết nên đi hướng nào. Lấy trung bình của tích score với chính nó, bạn được ma trận Fisher, và [KL2](lesson:kl-trust-geometry) chỉ ra rằng đó là độ cong của KL ngay tại chỗ đang đứng. Vậy cùng một đại lượng cho cả hướng đi lẫn cây thước để đo bước đi. Natural gradient dùng cả hai cùng lúc, như [IT11](lesson:it-geometry) đã làm với một đồng xu.
+:::
+
 [[25 reflist]]
 [[/]]
 
@@ -149,7 +161,9 @@ Trước khi sang PPO, bạn nên tự viết được một bước REINFORCE h
 
 Rồi tới log-xác suất. Từ logit hiện tại, tính `log_softmax`, sau đó `gather` đúng token đã chọn. Log-xác suất cũ thì chỉ là dữ liệu đóng băng. Có một lỗi âm thầm ở đây: bạn tạo một tensor tên `logp` nhưng nó không nối với policy. Code vẫn chạy, loss vẫn in ra, chỉ có mô hình là không học gì.
 
-Tiếp theo, hãy suy lại score và reward-to-go trước khi gõ code, rồi mới thêm baseline. Nếu dùng trung bình của nhóm làm baseline, nhớ rằng trung bình ấy có chứa điểm của chính mẫu đang xét, nên không được gọi nó là mốc độc lập. Trong lab, advantage được `detach`, tức là ta chủ động coi nó là hằng số. Khi mục tiêu thật còn phụ thuộc tham số qua đường khác, hãy ghi rõ mình đang bỏ qua đường đó; F3, B7 và MR2 có ví dụ. Làm xong, bạn đi tiếp với [bài thực hành đầy đủ ở chương 2](lesson:grpo).
+Tiếp theo, hãy suy lại score và reward-to-go trước khi gõ code, rồi mới thêm baseline. Nếu dùng trung bình của nhóm làm baseline, nhớ rằng trung bình ấy có chứa điểm của chính mẫu đang xét, nên không được gọi nó là mốc độc lập.
+
+Trong lab, advantage được `detach`, tức là ta chủ động coi nó là hằng số. Khi mục tiêu thật còn phụ thuộc tham số qua đường khác, hãy ghi rõ mình đang bỏ qua đường đó; F3, B7 và MR2 có ví dụ. Làm xong, bạn đi tiếp với [bài thực hành đầy đủ ở chương 2](lesson:grpo).
 
 ## R3.9 | Xem video của Nathan Lambert
 
@@ -178,7 +192,7 @@ Ta quay lại lời hứa ở R3.3: khi có chiết khấu, $\gamma^t$ đứng �
 
 Mục tiêu là $J=\mathbb{E}[r_0+\gamma r_1]=0{,}5+0{,}5\times1=1$. Đạo hàm của $p$ theo logit là $p(1-p)=0{,}25$, nên gradient thật bằng $(0{,}25;\ 0{,}5\times2\times0{,}25)=(0{,}25;\ 0{,}25)$.
 
-Bây giờ tính theo reward-to-go. Ở bước 1, $G_1=2a_1$. Nhân score với $G_1$ rồi lấy trung bình, ta được $2\times0{,}25=0{,}5$, gấp đôi đáp án đúng. Thứ còn thiếu là $\gamma^1$ đứng *ngoài* score. Viết đúng thì là $\sum_t\gamma^tG_t\nabla\log\pi(a_t\mid s_t)$. Cách tương đương là lấy trạng thái theo phân phối đã chiết khấu, và phải theo dõi hằng số chuẩn hóa đi kèm.
+Bây giờ tính theo reward-to-go. Ở bước 1, $G_1=2a_1$. Trung bình của $a_1$ nhân với score chính là đạo hàm của $p_1$, tức $0{,}25$. Có thêm số 2 đứng trước, ta được $2\times0{,}25=0{,}5$, gấp đôi đáp án đúng. Thứ còn thiếu là $\gamma^1$ đứng *ngoài* score. Viết đúng thì là $\sum_t\gamma^tG_t\nabla\log\pi(a_t\mid s_t)$. Cách tương đương là lấy trạng thái theo phân phối đã chiết khấu, và phải theo dõi hằng số chuẩn hóa đi kèm.
 
 Nhiều bản cài đặt bỏ $\gamma^t$. Lấy thêm mẫu không chữa được khác biệt này, vì đó không phải nhiễu: gradient đang chỉ về một mục tiêu coi trọng các bước sau hơn. Nếu bạn cố ý chọn vậy thì được, nhưng hãy ghi ra. Với $\gamma=1$ thì $\gamma^t=1$ và chuyện này biến mất.
 

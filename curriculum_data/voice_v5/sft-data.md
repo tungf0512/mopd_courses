@@ -19,13 +19,13 @@ Một cuộc hội thoại rất dễ đọc với người. Để mô hình h�
 - Đánh dấu đúng đoạn được chấm, kể cả khi có gọi công cụ và khi ranh giới token bị xô lệch.
 - Xử lý việc cắt ngắn, ví dụ không còn nhãn, và ba token hay bị lẫn là EOS, EOT, PAD.
 - Kiểm tra nguồn gốc, tỉ lệ trộn, bản trùng và cách chia tập, và biết kết quả "ít dữ liệu mà tốt" áp dụng tới đâu.
-.pre B2, B4 và SF1. HF1 sẽ nói về dữ liệu phản hồi và tiêu chí chấm.
-.next SF3 ghép nhiều ví dụ vào một hàng và đếm token. SF4 bàn cách chọn công thức và đánh giá. FW3 có ví dụ khuôn hội thoại cụ thể.
+.pre SF1 về mặt nạ và phép dịch nhãn một ô, B2 về cách chữ bị tách thành token, B4 về khuôn hội thoại.
+.next SF3 ghép nhiều ví dụ vào một hàng và đếm token. SF4 bàn cách chọn công thức và đánh giá. FW3 có ví dụ khuôn hội thoại cụ thể, HF1 nói về dữ liệu phản hồi và tiêu chí chấm.
 [[/]]
 
 ## SF2.1 | Một mẫu dữ liệu cần nhiều hơn hai cột chữ
 
-"Có, bạn nên uống." Câu trả lời này đúng hay sai? Không ai biết, nếu không thấy câu hỏi và hoàn cảnh. Dữ liệu SFT cũng thế. Một mẫu tốt phải giữ được nhiệm vụ, các lượt lời kèm vai (hệ thống, người dùng, trợ lý, công cụ), câu trả lời mẫu, và nguồn gốc của nó. Cùng một câu trả lời có thể đúng dưới chỉ dẫn hệ thống này mà sai dưới chỉ dẫn khác. Nếu trong lúc xử lý bạn làm rơi chỉ dẫn hay đổi mô tả công cụ, nhãn không còn nói điều mà người viết nó muốn nói. [HF1](lesson:hf-data) bàn về nguồn phản hồi và tiêu chí chấm, bài này lo phần từ hội thoại tới token.
+"Có, bạn nên uống." Câu trả lời này đúng hay sai? Không ai biết, nếu không thấy câu hỏi và hoàn cảnh. Dữ liệu SFT cũng thế. Một mẫu tốt phải giữ được nhiệm vụ, các lượt lời kèm vai (hệ thống, người dùng, trợ lý, công cụ), câu trả lời mẫu, và nguồn gốc của nó. Nếu trong lúc xử lý bạn làm rơi chỉ dẫn hệ thống hay đổi mô tả công cụ, nhãn không còn nói điều mà người viết nó muốn nói. [HF1](lesson:hf-data) bàn về nguồn phản hồi và tiêu chí chấm, bài này lo phần từ hội thoại tới token.
 
 Trên đường đi, một mẫu dữ liệu có ba hình dạng. Đầu tiên là danh sách lượt lời có cấu trúc. Khuôn hội thoại (*chat template*) biến danh sách ấy thành một chuỗi chữ có xen token đặc biệt. Rồi bộ tách token biến chuỗi thành dãy số. Mỗi họ mô hình có khuôn riêng, một mô hình cũng có thể học nhiều khuôn. Điều bạn cần giữ là khuôn lúc dùng khớp với khuôn lúc học, kể cả đoạn mở đầu báo cho mô hình "tới lượt bạn nói".
 
@@ -41,7 +41,7 @@ Trên đường đi, một mẫu dữ liệu có ba hình dạng. Đầu tiên l
 
 ## SF2.2 | Chấm cả chuỗi, chấm phần cuối, hay chỉ chấm trợ lý?
 
-Lấy một cuộc hội thoại: người dùng hỏi thời tiết, trợ lý gọi công cụ, công cụ trả về nhiệt độ, trợ lý trả lời. Có ba cách chấm thường gặp:
+SF1 cho sẵn mặt nạ `[0, 0, 1, 1]`. Bây giờ ta phải tự quyết định đặt số 1 vào đâu. Lấy một cuộc hội thoại: người dùng hỏi thời tiết, trợ lý gọi công cụ, công cụ trả về nhiệt độ, trợ lý trả lời. Có ba cách chấm thường gặp:
 
 - **Cả chuỗi:** mọi token đều được chấm, kể cả câu hỏi.
 - **Phần hoàn thành:** mỗi mẫu chia thành prompt và phần còn lại, chỉ phần còn lại được chấm. Nếu phần ấy chứa cả lời gọi, kết quả công cụ lẫn câu trả lời thì tất cả đều bị chấm.
@@ -51,17 +51,25 @@ Khi hội thoại chỉ có một câu hỏi và một câu trả lời, hai cá
 
 ## SF2.3 | Đánh dấu từ cấu trúc, đừng dò tìm trong chữ
 
-Làm sao biết đoạn nào là của trợ lý? Cách nghĩ ra đầu tiên thường là tìm chữ "assistant" trong chuỗi. Cách này hỏng ngay khi người dùng dán một đoạn hội thoại khác vào câu hỏi của họ. Hãy để chính bước dựng khuôn, nơi vẫn còn biết lượt nào của ai, ghi lại vị trí từng đoạn.
+Đã chọn chỉ chấm trợ lý, ta cần biết đoạn nào là của trợ lý. Cách nghĩ ra đầu tiên thường là tìm chữ "assistant" trong chuỗi. Cách này hỏng ngay khi người dùng dán một đoạn hội thoại khác vào câu hỏi của họ. Hãy để chính bước dựng khuôn, nơi vẫn còn biết lượt nào của ai, ghi lại vị trí từng đoạn.
 
 Có một cái bẫy tinh vi hơn. Bạn tách token riêng phần prompt, đếm được bao nhiêu token thì che bấy nhiêu ở đầu chuỗi đầy đủ. Nghe hợp lý, nhưng bộ tách token có thể gộp ký tự cuối của prompt với ký tự đầu của câu trả lời thành một token. Khi ấy dãy số của prompt không còn là phần đầu của dãy số đầy đủ. Khuôn hội thoại đôi khi cũng dựng prompt đứng một mình hơi khác so với khi có câu trả lời theo sau.
+
+:::slow Một dấu cách nuốt mất câu trả lời
+Prompt kết thúc bằng `Đáp:` rồi một dấu cách, câu trả lời là `Có`. Tách riêng prompt, giả sử ta được hai token: `Đáp:` và `␣` (dấu cách). Bạn ghi nhớ "che hai token đầu". Tách cả chuỗi, dấu cách dính vào chữ sau, cũng được hai token: `Đáp:` và `␣Có`. Che hai token đầu là che luôn câu trả lời, mẫu này không dạy gì nữa. Đếm đúng mà che sai, vì hai lần tách không cắt ở cùng một chỗ.
+:::
 
 Bản TRL mà bài này đọc xử lý bằng cách lấy phần đầu chung dài nhất của hai dãy, và cảnh báo khi prompt không phải là phần đầu của chuỗi đầy đủ. Khi gặp cảnh báo đó, đừng cộng thêm một độ lệch cho vừa kích thước. Lấy một hội thoại ngắn, có công cụ và có đoạn trích dẫn, in từng token kèm nhãn, rồi sửa ở bước dựng khuôn.
 
 ## SF2.4 | Ba token hay bị lẫn, và chuyện cắt ngắn
 
-EOS báo hết cả chuỗi. EOT báo hết một lượt nói. PAD chỉ là miếng độn cho các hàng dài bằng nhau. Tùy mô hình, EOS và EOT có thể là một hoặc hai token, và nhiều khi người ta dùng luôn EOS làm PAD cho tiện. Lúc đó, nếu bạn che mọi vị trí có mã bằng mã của PAD, bạn che luôn EOS thật ở cuối câu trả lời. Mô hình học xong có thể nói mãi không dừng. Hãy che theo độ dài thật của từng hàng, đừng che theo mã token. Cũng kiểm tra xem khuôn đã tự thêm token kết thúc chưa, để khỏi thêm hai lần.
+Token đáng canh nhất trong phần được chấm là token cuối cùng, vì nó dạy mô hình dừng. Khổ nỗi có ba token trông giống nhau. EOS báo hết cả chuỗi, EOT báo hết một lượt nói, còn PAD chỉ là miếng độn cho các hàng dài bằng nhau. Tùy mô hình, EOS và EOT có thể là một hoặc hai token, và nhiều khi người ta dùng luôn EOS làm PAD cho tiện.
 
-Khi chuỗi quá dài phải cắt, phần bị mất thường lại là câu trả lời, vì nó nằm cuối. Có mẫu mất hẳn câu trả lời và không còn gì để chấm. Bạn cần quyết định trước: bỏ mẫu ấy, hay giữ với loss bằng 0, nhưng đừng để phép chia cho 0 quyết định hộ. Có mẫu bị cắt giữa chừng, thậm chí giữa một đoạn JSON. Giữ lại cũng được, miễn là đừng dán thêm token kết thúc vào chỗ cắt, vì như thế là dạy mô hình dừng ngang câu. Sau cùng, đếm số mẫu và token trước và sau khi xử lý. Mẫu dài hay tập trung ở vài loại nhiệm vụ, nên bước cắt có thể lặng lẽ xóa gần hết một loại.
+Lúc đó, nếu bạn che mọi vị trí có mã bằng mã của PAD, bạn che luôn EOS thật ở cuối câu trả lời. Mô hình học xong có thể nói mãi không dừng. Hãy che theo độ dài thật của từng hàng, đừng che theo mã token. Cũng kiểm tra xem khuôn đã tự thêm token kết thúc chưa, để khỏi thêm hai lần.
+
+Dấu dừng còn có thể mất theo cách khác. Khi chuỗi quá dài phải cắt, phần bị mất thường lại là câu trả lời, vì nó nằm cuối. Có mẫu mất hẳn câu trả lời và không còn gì để chấm. Bạn cần quyết định trước: bỏ mẫu ấy, hay giữ với loss bằng 0, nhưng đừng để phép chia cho 0 quyết định hộ. Có mẫu bị cắt giữa chừng, thậm chí giữa một đoạn JSON. Giữ lại cũng được, miễn là đừng dán thêm token kết thúc vào chỗ cắt, vì như thế là dạy mô hình dừng ngang câu.
+
+Sau cùng, đếm số mẫu và token trước và sau khi xử lý. Mẫu dài hay tập trung ở vài loại nhiệm vụ, nên bước cắt có thể lặng lẽ xóa gần hết một loại.
 
 ## SF2.5 | Thêm dữ liệu là thêm điều gì?
 
@@ -71,15 +79,19 @@ LIMA hay được dẫn ra để nói rằng ít mà tốt là đủ. Bài báo 
 
 ## SF2.6 | Tỉ lệ trộn chính là phân phối bạn dạy
 
-Có hai nguồn, bạn bốc đều mỗi bên một nửa số mẫu. Mô hình có học hai nguồn ngang nhau không? Chưa chắc. Gọi $p_j$ là xác suất bốc nguồn $j$ và $T_j$ là số token được chấm trung bình của một mẫu trong nguồn ấy. Khi loss lấy trung bình trên mọi token, phần đóng góp của nguồn $j$ tỉ lệ với $p_jT_j$. Nguồn có câu trả lời dài gấp mười sẽ chiếm phần lớn loss dù số mẫu bằng nhau.
+Có hai nguồn, bạn bốc đều mỗi bên một nửa số mẫu. Mô hình có học hai nguồn ngang nhau không? Chưa chắc. Gọi $p_j$ là xác suất bốc nguồn $j$ và $T_j$ là số token được chấm trung bình của một mẫu trong nguồn ấy. Khi loss lấy trung bình trên mọi token, phần đóng góp của nguồn $j$ tỉ lệ với $p_jT_j$. Bốc đều, nguồn A có câu trả lời 40 token, nguồn B 400 token: $0{,}5\times40=20$ so với $0{,}5\times400=200$, tức B chiếm $200/220\approx91\%$ của loss. Đây đúng là phép tính ở [LM1](lesson:lm-corpus), chỉ đổi tài liệu thành cuộc hội thoại.
 
 Dữ liệu đã qua chọn lọc cũng là một phân phối riêng. Nếu bạn sinh nhiều câu trả lời rồi giữ lại những câu được mô hình phần thưởng chấm cao, tập thu được phản ánh cả sở thích của bộ lọc, không giống phân phối câu hỏi ngoài đời. [HF5](lesson:hf-selection) phân biệt cách làm này với RL. Hãy lưu phiên bản của mô hình sinh, bộ lọc, bộ kiểm tra và tỉ lệ được giữ.
 
 Cuối cùng là xung đột. Hai nguồn dạy hai kiểu trả lời trái ngược cho cùng một ngữ cảnh thì mô hình không có cách nào biết nên theo ai. Nó sẽ trộn lẫn, hoặc nghiêng về nguồn nặng hơn. Muốn nó phân biệt, ngữ cảnh phải chứa manh mối, chẳng hạn một chỉ dẫn hệ thống khác nhau cho mỗi kiểu.
 
+:::far Hai nguồn cãi nhau cũng là hai teacher cãi nhau
+Cross-entropy kéo mô hình tới phân phối của dữ liệu. Nếu 70% dữ liệu trả lời A và 30% trả lời B cho cùng một câu hỏi, đích là $(0{,}7;\,0{,}3)$, chẳng phải A cũng chẳng phải B. [KD3](lesson:kd-mixtures) tính đúng như vậy khi trộn forward KL từ nhiều teacher: đích là trung bình cộng của họ. Điều đáng ngẫm là loss thấp nhất vẫn dương dù mô hình đã khớp hoàn hảo. Bạn có thể tính mức sàn ấy bằng entropy ở F2.
+:::
+
 ## SF2.7 | Tên cờ nói một đằng, nhãn nói một nẻo
 
-Trong bản TRL mà bài đọc, thư viện lấy mặt nạ của trợ lý khi khuôn hội thoại hỗ trợ, đặt nhãn $-100$ ở những chỗ không chấm, và có chốt kiểm tra cho dữ liệu tiền xử lý sẵn mang mặt nạ mà thiếu nhãn. Phiên bản khác hoặc bộ gom batch khác có thể làm khác. Vì vậy bật `assistant_only_loss` mới chỉ là nói ra ý muốn. Bằng chứng nằm ở dãy nhãn cuối cùng, sau khi đã dựng khuôn, tách token và cắt ngắn.
+Các thư viện SFT có sẵn cờ để làm hộ bạn những việc trên. Trong bản TRL mà bài đọc, thư viện lấy mặt nạ của trợ lý khi khuôn hội thoại hỗ trợ, đặt nhãn $-100$ (giá trị quy ước mà hàm loss sẽ bỏ qua) ở những chỗ không chấm, và có chốt kiểm tra cho dữ liệu tiền xử lý sẵn mang mặt nạ mà thiếu nhãn. Phiên bản khác hoặc bộ gom batch khác có thể làm khác. Vì vậy bật `assistant_only_loss` mới chỉ là nói ra ý muốn. Bằng chứng nằm ở dãy nhãn cuối cùng, sau khi đã dựng khuôn, tách token và cắt ngắn.
 
 Lab bên dưới cho sẵn các mặt nạ rồi để bạn dựng nhãn, đếm số token được chấm, thử cắt ngắn và tính trọng số nguồn. Nó không chạy bộ tách token thật. Với dữ liệu của mình, bạn hãy làm một việc trước khi nghĩ tới learning rate hay số GPU: in ra một mẫu, chỉ vào từng token được chấm và nói vì sao nó được chấm. Nói trôi chảy được hết thì hãy huấn luyện.
 

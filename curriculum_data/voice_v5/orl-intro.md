@@ -23,8 +23,8 @@ Một bệnh viện có mười năm hồ sơ điều trị và không ai cho ph
 - Chỉ ra một câu hỏi mà bộ dữ liệu không thể trả lời, bằng hai thế giới cùng khớp dữ liệu.
 - Đọc ranh giới episode và biết khi nào được bootstrap, khi nào không.
 - Phân biệt ba chuyện hay bị gộp làm một: ngoại suy sai, hội tụ tới số sai, và cập nhật phân kỳ.
-.pre R1/R2, R7/R9/R12/R14; F1 về kỳ vọng và support.
-.next O2–O9 đi vào từng cách chữa; MT2/PG5 bàn về trọng số dữ liệu.
+.pre R2 về $Q$ và Bellman; R9 về $Q$ bằng mạng nơ-ron và phép $\max$ hay thổi phồng; R14 về cách chấm một policy từ dữ liệu cũ; R12 về trạng thái chỉ thấy một phần.
+.next O2–O9 đi vào từng cách chữa; DP4 gặp lại lỗ hổng dữ liệu trong DPO.
 [[/]]
 
 Trong offline RL, dữ liệu đã được thu xong từ trước. Nó có thể đến từ một policy, hoặc từ nhiều policy khác nhau trộn lại, và ta gọi chung nguồn ấy là behavior policy. Nhiệm vụ của bạn là học ra một policy có return càng cao càng tốt mà không được tương tác thêm một lần nào để huấn luyện.
@@ -32,14 +32,20 @@ Trong offline RL, dữ liệu đã được thu xong từ trước. Nó có th�
 Thoạt nghe, điều tốt nhất có thể mong là bắt chước người đã tạo ra dữ liệu. Nhưng đôi khi ta làm được hơn thế, và đó là lý do lĩnh vực này đáng học.
 
 :::key Lời hứa và cái bẫy
-Giả sử trong dữ liệu có người đi từ A tới B rất khéo, và một người khác đi từ B tới C rất khéo, nhưng chưa ai đi trọn A tới C. Quy hoạch động có thể **ghép** (stitch) hai đoạn ấy lại qua trạng thái chung B, cho ra một đường đi tốt hơn mọi đường từng được ghi. Đó là lời hứa. Nó chỉ thành sự thật khi dữ liệu phủ đủ những chỗ cần ghép. Cái bẫy là ở những chỗ dữ liệu không phủ, thuật toán vẫn đưa ra một con số, và con số ấy trông tự tin y như những con số khác.
+Giả sử trong dữ liệu có người đi từ A tới B rất khéo, và một người khác đi từ B tới C rất khéo, nhưng chưa ai đi trọn A tới C. Quy hoạch động, tức các phép cập nhật Bellman ở R6, có thể **ghép** (stitch) hai đoạn ấy lại qua trạng thái chung B, cho ra một đường đi tốt hơn mọi đường từng được ghi. Đó là lời hứa. Nó chỉ thành sự thật khi dữ liệu phủ đủ những chỗ cần ghép. Cái bẫy là ở những chỗ dữ liệu không phủ, thuật toán vẫn đưa ra một con số, và con số ấy trông tự tin y như những con số khác.
 :::
 
 ## O1.1 | Chỗ dữ liệu im lặng, mạng Q vẫn trả lời
 
 Hãy nhớ lại cách ta cập nhật $Q$ ở bài R2. Target là $r+\gamma\,Q(s',a')$, trong đó $a'=\pi(s')$ là hành động do policy **mới** chọn. Chính chữ "mới" gây chuyện: policy mới có thể chọn một hành động mà ở trạng thái $s'$ chưa ai từng thử. Cặp $(s',a')$ khi ấy nằm ngoài phân phối dữ liệu, gọi tắt là **OOD** (out-of-distribution). Mạng $Q$ không từ chối trả lời. Nó ngoại suy, tức là đoán dựa trên những điểm lân cận, và có thể đoán sai bao nhiêu cũng được.
 
-Sai đều hai phía thì còn đỡ. Nhưng policy luôn tìm hành động có $Q$ cao nhất, nên nó nhặt đúng những chỗ bị đoán **quá cao**. Giá trị ảo đó đi vào target, rồi qua Bellman lan ngược về những cặp có thật trong dữ liệu. Người ta gọi đây là extrapolation error, lỗi ngoại suy. Khi học online, agent sẽ thử hành động ấy và vỡ mộng. Khi học offline, chẳng có trải nghiệm mới nào để vỡ mộng cả.
+Mạng đoán sai cả hai phía, chỗ cao chỗ thấp. Nhưng policy luôn tìm hành động có $Q$ cao nhất, nên nó nhặt đúng những chỗ bị đoán **quá cao**. Giá trị ảo đó đi vào target, rồi qua Bellman lan ngược về những cặp có thật trong dữ liệu. Người ta gọi đây là extrapolation error, lỗi ngoại suy.
+
+:::slow Đoán sai đều hai phía, sao lại thành quá cao?
+Ba hành động có giá trị thật đều bằng $0$. Mạng đoán lệch $+2$, $0$ và $-2$, trung bình các lỗi vừa đúng bằng $0$. Policy chọn hành động có điểm cao nhất, và con số nó mang vào target là $+2$. Phép chọn đã vứt hai lời đoán kia đi, nên lỗi không còn gì để bù trừ.
+:::
+
+Bạn đã gặp căn bệnh này của phép $\max$ ở [R9](lesson:rl-dqn), nơi Double DQN tách người chọn khỏi người chấm để giảm bớt. Khác biệt ở đây là đường thoát. Khi học online, agent sẽ thử hành động ấy, nhận điểm thấp và vỡ mộng. Khi học offline, chẳng có trải nghiệm mới nào để vỡ mộng cả.
 
 :::warn Vậy cứ chạy DQN hay SAC trên dữ liệu cố định thì chắc chắn hỏng?
 Không chắc. DQN, TD3 hay SAC có chạy tốt không còn tùy dữ liệu phủ rộng tới đâu, mạng tổng quát hóa thế nào và quy tắc cập nhật ra sao. Ngược lại, học online cũng không tự động sửa mọi lỗi, vì agent vẫn phải thật sự ghé qua chỗ sai. Điều chắc chắn chỉ là: khi học offline, bạn mất đi cơ chế chủ động đi lấy thêm bằng chứng.
@@ -77,7 +83,7 @@ Vì không dòng dữ liệu nào chạm tới, hai con số ấy sẽ đứng n
 [[16 code]]
 .title Một giá trị đoán sai kéo lệch cả bảng Q
 .prompt Chương trình học $Q$ theo hai cách, từ cùng một điểm khởi đầu. Cách một chỉ lấy max trên hai hành động có trong dữ liệu. Cách hai lấy max trên cả bốn hành động. Trước khi chạy, hãy tự tính $Q(s_0,a_0)$ mà cách hai sẽ hội tụ tới, biết phần thưởng là $1$, $\gamma=0{,}9$ và trạng thái kế tiếp có một ô bằng $15$.
-.explain Cách một cho $Q(s_0,a_0)\approx9{,}0526$. Cách hai cho $1+0{,}9\times15=14{,}5$: một con số bịa đã đi thẳng vào giá trị của một cặp có thật. Để ý rằng cách hai vẫn hội tụ êm đẹp. Nó dừng ở một điểm cố định sai, chứ không nổ tung.
+.explain Cách một cho $Q(s_0,a_0)\approx9{,}0526$: hai trạng thái dẫn qua lại nhau, nên $V_0=1+0{,}9V_1$ và $V_1=0{,}8+0{,}9V_0$, giải ra $V_0=1{,}72/0{,}19$. Cách hai cho $1+0{,}9\times15=14{,}5$: một con số bịa đã đi thẳng vào giá trị của một cặp có thật. Để ý rằng cách hai vẫn hội tụ êm đẹp. Nó dừng ở một điểm cố định sai, chứ không nổ tung.
 [[/]]
 
 ## O1.5 | Từ một con số sai tới một con số nổ tung
@@ -110,17 +116,23 @@ Luật chơi cũng tách khỏi thuật toán. SFT và DPO trên cặp cố đ�
 
 ## O1.8 | Có những câu hỏi mà dữ liệu không thể trả lời
 
-Giờ ta xét trường hợp đơn giản tới mức không còn chỗ nào để đổ lỗi cho thuật toán. Một bài toán bandit có hai nút A và B. Dữ liệu chỉ toàn lần bấm A, và lần nào phần thưởng cũng bằng 0. Nút B thì sao? Có thể có một thế giới mà B cho $+1$, và một thế giới khác mà B cho $-1$. Cả hai đều sinh ra **đúng** bộ dữ liệu bạn đang cầm.
+Ví dụ $14{,}5$ còn có thể đổ cho phép $\max$. Giờ ta xét một trường hợp đơn giản tới mức không còn thuật toán nào để đổ lỗi. Một bài toán bandit có hai nút A và B. Dữ liệu chỉ toàn lần bấm A, và lần nào phần thưởng cũng bằng 0. Nút B thì sao? Có thể có một thế giới mà B cho $+1$, và một thế giới khác mà B cho $-1$. Cả hai đều sinh ra **đúng** bộ dữ liệu bạn đang cầm.
 
-Vậy không có phép tính nào trên bộ dữ liệu ấy phân biệt được hai thế giới. Bấm B là món hời ở thế giới thứ nhất và là tai họa ở thế giới thứ hai. Bấm A thì lỡ cơ hội trong thế giới đầu, tránh được rủi ro trong thế giới sau. Lỗi ở đây là *thiếu thông tin*; chỉnh learning rate hay chạy thêm epoch đều vô ích. Bạn có thể thêm giả định từ bên ngoài, như kiến thức chuyên môn hay tính trơn của phần thưởng, và nên gọi tên giả định đó ra. Đặt $Q(B)$ thật thấp cho an toàn cũng là một giả định, không phải giá trị thật của B.
+Vậy không có phép tính nào trên bộ dữ liệu ấy phân biệt được hai thế giới. Bấm B là món hời ở thế giới thứ nhất và là tai họa ở thế giới thứ hai. Bấm A thì lỡ cơ hội trong thế giới đầu, tránh được rủi ro trong thế giới sau. Lỗi ở đây là *thiếu thông tin*; chỉnh learning rate hay chạy thêm epoch đều vô ích.
+
+Muốn đi tiếp, bạn phải thêm giả định từ bên ngoài, như kiến thức chuyên môn hay tính trơn của phần thưởng, và nên gọi tên giả định đó ra. Đặt $Q(B)$ thật thấp cho an toàn cũng là một giả định. Nó có thể khôn ngoan, nhưng nó không cho bạn biết giá trị thật của B.
 
 Với bài toán nhiều bước, ta cần một cách đo xem policy có đi vào vùng dữ liệu phủ hay không. Đại lượng thường dùng là tần suất ghé thăm có chiết khấu:
 
 $$d^\pi(s,a)=(1-\gamma)\sum_t\gamma^t\,\Pr\nolimits_\pi(s_t=s,\,a_t=a)$$
 
-Nó cho biết policy $\pi$ dành bao nhiêu phần thời gian ở cặp $(s,a)$. Tỉ số $d^\pi/d^{\mathcal D}$ so phần thời gian ấy với phần dữ liệu có, và nó chỉ hữu hạn khi dữ liệu có mặt ở mọi nơi $\pi$ muốn tới. Một triệu dòng dữ liệu vẫn có thể thiếu đúng nhánh mà policy của bạn cần.
+Nó cho biết policy $\pi$ dành bao nhiêu phần thời gian ở cặp $(s,a)$, với các bước xa được tính nhẹ hơn; thừa số $1-\gamma$ chỉ để tổng bằng 1. Gọi $d^{\mathcal D}(s,a)$ là phần dữ liệu nằm ở cặp ấy. Tỉ số $d^\pi/d^{\mathcal D}$ chính là importance weight ở [F1](lesson:g1-prob), chỉ khác là đặt lên cặp trạng thái–hành động, và nó chỉ hữu hạn khi dữ liệu có mặt ở mọi nơi $\pi$ muốn tới. Một triệu dòng dữ liệu vẫn có thể thiếu đúng nhánh mà policy của bạn cần.
 
 Khi hành động là số thực, gần như không hành động nào lặp lại y hệt, nên "chưa từng xuất hiện" không còn là định nghĩa dùng được cho OOD. Lúc đó bạn phải nói rõ mình đo độ lạ bằng gì: mật độ, khoảng cách tới điểm gần nhất, hay độ bất định của mô hình.
+
+:::far DPO cũng có một nút B
+Bộ dữ liệu sở thích chỉ gồm cặp "câu A hơn câu B". Câu C chưa ai đem ra so. Loss của DPO buộc A gấp mấy lần B, nhưng để ngỏ phần xác suất rơi vào C, nên hai mô hình có loss bằng nhau có thể đối xử với C khác hẳn nhau. [DP4](lesson:dpo-coverage) tính tay chuyện này. Không có Bellman, không có phép $\max$, mà lỗ hổng vẫn là một: dữ liệu im lặng, còn mô hình vẫn phải chọn.
+:::
 
 [[29 anim]]
 % scene=ood id=anim-orl-intro-1
@@ -169,7 +181,9 @@ Hai bệnh đầu nguy hiểm vì chúng im lặng. TD loss có thể rất th�
 
 Lỗi phổ biến nhất là xáo trộn mọi transition rồi chia ngẫu nhiên thành tập huấn luyện và tập kiểm tra. Hai bước liền nhau của cùng một episode gần như giống hệt, nên tập kiểm tra của bạn thực ra đã bị nhìn thấy. Hãy chia theo đơn vị độc lập: theo episode, theo người dùng, hoặc theo đợt thu thập. Trung bình và độ lệch chuẩn dùng để chuẩn hóa cũng chỉ tính trên phần huấn luyện.
 
-Kế đến, hãy chốt trước những thứ có thể làm điểm thay đổi: cách biến đổi reward, phiên bản dữ liệu và môi trường, trạng thái ban đầu, độ dài episode, thước đo. Điểm chuẩn hóa của D4RL là một thang tương đối, nên $100$ không phải mức trần, và lấy trung bình điểm giữa các phiên bản khác nhau thì không có nghĩa gì rõ ràng. Luôn để BC trong bảng so sánh, thêm return của behavior policy nếu biết. Checkpoint được chọn bằng cách nào (ước lượng từ dữ liệu cũ, tập giữ riêng, hay simulator) cũng cần nói trước.
+Kế đến, hãy chốt trước những thứ có thể làm điểm thay đổi: cách biến đổi reward, phiên bản dữ liệu và môi trường, trạng thái ban đầu, độ dài episode, thước đo. Điểm chuẩn hóa của D4RL là một thang tương đối, nên $100$ không phải mức trần, và lấy trung bình điểm giữa các phiên bản khác nhau thì không có nghĩa gì rõ ràng. Checkpoint được chọn bằng cách nào (ước lượng từ dữ liệu cũ, tập giữ riêng, hay simulator) cũng cần nói trước.
+
+Luôn để BC trong bảng so sánh, thêm return của behavior policy nếu biết. Một phương pháp cầu kỳ mà không hơn được việc chép lại dữ liệu thì phần cầu kỳ chưa làm được gì.
 
 Nếu sau đó bạn cho policy tương tác thêm để tinh chỉnh, câu hỏi đã đổi sang offline-to-online. Khi ấy hãy báo đủ các khoản đã tiêu: bao nhiêu dữ liệu cũ, bao nhiêu bước tương tác mới, bao nhiêu rollout để đánh giá, mỗi bước mới được cập nhật mấy lần, optimizer và replay giữ lại hay làm mới. Đừng chỉ báo điểm cuối; cả đường cong mới cho thấy policy có bị tụt lúc chuyển tiếp hay không.
 

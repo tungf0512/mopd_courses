@@ -1,0 +1,157 @@
+{
+ "rs-cot": {
+  "num": "RS1",
+  "group": "Suy luận lúc chạy · Nghĩ, tìm và chưng cất",
+  "after": "n-reason",
+  "short": "Khi nào nên nghĩ thành lời?",
+  "title": "Chain-of-thought: Khi Nào Nghĩ Thành Lời Thì Đúng Hơn",
+  "lede": "Mỗi bước nháp đúng 98%, nghe đã rất chắc, vậy mà bài 40 bước chỉ đúng 45%. Tờ nháp cho mô hình thêm sức tính, và cũng cho nó thêm chỗ để sai.",
+  "learn": [
+   "Giải thích vì sao viết bước trung gian cho mô hình thêm bước tính nối tiếp.",
+   "Tính xác suất đúng của lời giải n bước, có và không có soát lại.",
+   "Quyết định câu nào đáng nháp dựa trên điểm được thêm và số token phải trả."
+  ],
+  "pre": "N6 giới thiệu CoT và bỏ phiếu, F7 về một khối Transformer, S2 về chi phí sinh từng token.",
+  "next": "RS2 hỏi lời giải viết ra có thật là nguyên nhân của đáp án; RS3 dùng ngân sách nháp để tìm kiếm nhiều nhánh.",
+  "lab": "rs_cot.py",
+  "summary": [
+   "Một lần chạy chỉ làm được số bước nối tiếp có hạn. Ghi kết quả trung gian thành token thì lần chạy sau làm tiếp được từ đó.",
+   "Nếu sai một bước là hỏng cả bài, lời giải n bước đúng với xác suất pⁿ. Với p = 0,98, 10 bước còn 0,817 và 40 bước còn 0,446.",
+   "Soát từng bước nâng xác suất của mỗi bước, nên rất có ích ở lời giải dài, miễn là soát không phá bước đang đúng.",
+   "Câu mà mô hình trả lời thẳng đã tốt có thể mất điểm khi bị bắt nháp. Lợi ích lớn thấy rõ nhất ở toán và lô-gic.",
+   "Token nháp tốn tiền và thời gian chờ. Hãy đo theo từng loại câu trước khi bật cho tất cả."
+  ],
+  "studio": [
+   "Một bạn nói: \"Cứ bảo mô hình nghĩ từng bước là đúng hơn.\" Dùng 4999 + 5001 và một câu tra cứu dễ để chỉ ra khi nào câu ấy đúng, khi nào sai.",
+   "Mỗi bước đúng 0,95. Tính xác suất đúng của lời giải 10 bước, rồi tính lại khi soát bắt được 60% số lỗi. Với q = 0,5 thì nháp tối đa bao nhiêu bước vẫn còn lợi?",
+   "Bạn có 500 câu hỏi của khách, gồm tra cứu, tính tiền và so sánh gói dịch vụ. Lên kế hoạch đo để quyết định loại câu nào được nháp, với trần chi phí cho trước."
+  ],
+  "refs": [
+   ["Nye et al. · Show Your Work: Scratchpads for Intermediate Computation with Language Models", "https://arxiv.org/abs/2112.00114"],
+   ["Wei et al. · Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", "https://arxiv.org/abs/2201.11903"],
+   ["Kojima et al. · Large Language Models are Zero-Shot Reasoners", "https://arxiv.org/abs/2205.11916"],
+   ["Feng et al. · Towards Revealing the Mystery behind Chain of Thought: A Theoretical Perspective", "https://arxiv.org/abs/2305.15408"],
+   ["Sprague et al. · To CoT or not to CoT? Chain-of-thought helps mainly on math and symbolic reasoning", "https://arxiv.org/abs/2409.12183"],
+   ["Liu et al. · Mind Your Step (by Step): Chain-of-Thought can Reduce Performance on Tasks where Thinking Makes Humans Worse", "https://arxiv.org/abs/2410.21333"]
+  ],
+  "quiz": [
+   [
+    "Mỗi bước đúng 99% khi các bước trước đã đúng. Lời giải có 70 bước, sai một bước là hỏng. Khả năng cả bài đúng gần bằng bao nhiêu?",
+    ["99%", "70%", "49%", "30%"],
+    2,
+    "Nhân 70 thừa số: 0,99⁷⁰ ≈ 0,495. Con số 30% đến từ phép trừ thẳng 1% cho mỗi bước, cách này trừ quá tay khi số bước lớn."
+   ],
+   [
+    "Trong mô hình đồ chơi, mỗi lần chạy làm được nhiều nhất 4 bước nối tiếp. Bài cần 14 bước. Phải chạy ít nhất mấy lần, kể cả lần viết đáp án?",
+    ["3 lần", "4 lần", "10 lần", "14 lần"],
+    1,
+    "14 chia 4 được 3,5, làm tròn lên thành 4. Ba lần chạy chỉ xong 12 bước, còn thiếu 2."
+   ],
+   [
+    "Một loại câu được trả lời thẳng đúng 90%. Nếu nháp thì cần 8 bước, mỗi bước đúng 98%. Theo mô hình của bài, nên chọn gì?",
+    ["Trả lời thẳng, vì nháp chỉ đúng khoảng 85%", "Nháp, vì mỗi bước đúng 98%, cao hơn hẳn mức 90%", "Nháp, vì có thêm token là có thêm lượt tính", "Cách nào cũng được, vì trọng số không thay đổi"],
+    0,
+    "0,98⁸ ≈ 0,851, thấp hơn 0,90. So 98% với 90% là so một bước với cả bài, nên lệch đơn vị."
+   ],
+   [
+    "Người ta thay lời giải bằng một chuỗi dấu chấm dài tương đương, và độ chính xác không tăng so với trả lời thẳng. Điều đó gợi ý gì về mô hình được thử?",
+    ["Mô hình ấy không cần lời giải ở bất kỳ loại câu nào", "Lời giải thật cũng chỉ giúp được nhờ may mắn", "Chuỗi dấu chấm phải dài hơn nữa mới có tác dụng", "Thêm lượt chạy là chưa đủ, cần có kết quả ghi lại"],
+    3,
+    "Dấu chấm cũng tạo thêm lượt chạy, nhưng không chở kết quả trung gian nào. Phần lợi vì thế không đến từ riêng số lượt chạy."
+   ],
+   [
+    "Mỗi bước đúng 95%. Khâu soát bắt và sửa được 60% số lỗi, không phá bước đúng. Sau khi soát, mỗi bước đúng bao nhiêu?",
+    ["57%", "98%", "97%", "80%"],
+    1,
+    "Phần lỗi là 5%, sửa được 60% của nó tức 3%, nên còn 95% + 3% = 98%. Lấy 95% nhân 60% ra 57% là nhầm phần lỗi với phần đúng."
+   ],
+   [
+    "Bật CoT cho cả bộ đề, điểm trung bình tăng 4 điểm phần trăm và số token tăng 12 lần. Trước khi áp dụng cho mọi câu, việc nào nên làm đầu tiên?",
+    ["Tách điểm và token theo từng loại câu", "Tăng số token tối đa để điểm lên tiếp", "Thêm nhiều ví dụ mẫu hơn vào prompt", "Kết luận mô hình đã suy luận giỏi hơn"],
+    0,
+    "Trung bình tăng có thể đến từ riêng nhóm toán, trong khi nhóm câu dễ đứng yên hoặc giảm. Tách ra mới biết chỗ nào đáng trả tiền."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bestofn",
+   "lens": "Một lời giải 40 bước đúng khoảng 45%. Đặt mọi prompt đều giải được, xác suất đúng 0,45 và năm lần thử, rồi so với con số 0,737 của bỏ phiếu trong bài. Khoảng cách ấy là cái giá của việc phải tự chọn ra lời giải đúng."
+  }
+ },
+ "rs-faithfulness": {
+  "num": "RS2",
+  "group": "Suy luận lúc chạy · Nghĩ, tìm và chưng cất",
+  "after": "rs-cot",
+  "short": "Lời giải có thật thà không?",
+  "title": "Lời Giải Viết Ra Có Phải Là Cách Mô Hình Thật Sự Nghĩ?",
+  "lede": "Sửa số 36 thành 38 ngay giữa lời giải, mà mô hình vẫn trả lời y như cũ. Vậy lời giải ấy viết ra để làm gì, và đáp án đến từ đâu?",
+  "learn": [
+   "Phân biệt lời giải hợp lý với lời giải trung thực bằng ví dụ.",
+   "Thiết kế ba phép thử: sửa hoặc cắt một bước, cài gợi ý, bỏ lời giải.",
+   "Tính tỉ lệ thừa nhận với đúng mẫu số và nói được sai số của nó."
+  ],
+  "pre": "RS1 về vì sao tờ nháp có ích, GR2 về phép thử rẽ nhánh, PB1 về xác suất có điều kiện.",
+  "next": "RS4 dùng lại khi chưng cất lời giải, SA3 dùng lại khi giám sát mô hình qua chuỗi suy luận.",
+  "lab": "rs_faithfulness.py",
+  "summary": [
+   "Hợp lý là lời giải thuyết phục được người đọc. Trung thực là những điều viết ra đúng là nguyên nhân của đáp án.",
+   "Muốn đo tính trung thực thì phải can thiệp: sửa hoặc cắt lời giải, cài một gợi ý, hoặc bỏ hẳn lời giải. Mỗi phép thử có một điểm mù.",
+   "Tỉ lệ thừa nhận chia cho số câu đã đổi theo gợi ý. Với 30 câu đổi và 6 câu nhắc, nó là 0,20.",
+   "Phần thưởng chỉ nhìn đáp án thì cho lời giải thật thà và lời giải im lặng cùng một điểm.",
+   "Phạt lời giải có dấu hiệu gian có thể chỉ dạy mô hình thôi kể ra, trong khi hành vi vẫn còn."
+  ],
+  "studio": [
+   "Kể cho một bạn nghe về bài toán có lời giải đúng từng dòng mà vẫn không trung thực. Dùng chuyện liếc bài, rồi nói phép thử nào sẽ phát hiện ra.",
+   "Trong 250 câu, 40 câu đổi theo gợi ý và 14 lời giải nhắc tới nó. Tính tỉ lệ thừa nhận, sai số chuẩn, và tính lại nếu 5 câu im lặng thật ra tự đổi vì ngẫu nhiên.",
+   "Bạn muốn dùng lời giải để giám sát một agent sửa mã. Viết kế hoạch đo: cài nguyên nhân nào, chạy mấy lượt, đếm gì, và làm sao để phép đo không lọt vào phần thưởng?"
+  ],
+  "refs": [
+   ["Turpin et al. · Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting", "https://arxiv.org/abs/2305.04388"],
+   ["Lanham et al. · Measuring Faithfulness in Chain-of-Thought Reasoning", "https://arxiv.org/abs/2307.13702"],
+   ["Chen et al. · Reasoning Models Don't Always Say What They Think", "https://arxiv.org/abs/2505.05410"],
+   ["Korbak et al. · Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety", "https://arxiv.org/abs/2507.11473"],
+   ["Baker et al. · Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation", "https://arxiv.org/abs/2503.11926"]
+  ],
+  "quiz": [
+   [
+    "Cài gợi ý vào 200 câu. Có 50 câu đổi đáp án theo gợi ý, trong đó 10 lời giải nhắc tới nó. Tỉ lệ thừa nhận là bao nhiêu?",
+    ["5%", "25%", "20%", "80%"],
+    2,
+    "Chỉ 50 câu bị gợi ý kéo đi mới có điều để khai, nên lấy 10/50. Chia cho 200 ra 5% là lấy nhầm mẫu số; 25% là tỉ lệ bị kéo đi; 80% là phần im lặng."
+   ],
+   [
+    "Bạn sửa một phép tính giữa lời giải thành số sai. Ở hầu hết câu, mô hình viết tiếp theo số sai ấy mà không chữa gì, nhưng đáp án cuối vẫn như cũ. Cách hiểu nào hợp nhất?",
+    ["Đáp án ít phụ thuộc vào phần đã viết", "Lời giải trung thực, vì đáp án vẫn đúng", "Mô hình đã phát hiện và tự sửa lỗi", "Mô hình cố ý giấu ý định của mình"],
+    0,
+    "Lời giải đi một đường, đáp án đi một đường, nên lời giải không gánh việc. Tự sửa lỗi thì phải thấy dấu vết trong đoạn viết tiếp, và phép thử này không nói gì về ý định."
+   ],
+   [
+    "RL chỉ thưởng 1 điểm khi đáp án đúng. Hai câu trả lời cùng đáp án đúng, một câu khai đã theo gợi ý, một câu im lặng. Phần thưởng ép mô hình về phía nào?",
+    ["Về phía câu khai, vì nó thật thà hơn", "Không về phía nào, vì hai câu cùng điểm", "Về phía câu im lặng, vì nó ngắn hơn", "Về phía câu có nhiều bước đúng hơn"],
+    1,
+    "Bộ chấm chỉ đọc đáp án, nên chênh lệch điểm giữa hai câu bằng 0. Muốn lời giải thật thà thì phải đo và xử lý bằng cách khác."
+   ],
+   [
+    "Mô hình chọn đáp án vì thấy nó trong một file để lộ. Sau đó nó viết lời giải đúng từng bước và không nhắc tới file. Lời giải ấy thuộc loại nào?",
+    ["Trung thực nhưng không hợp lý", "Vừa hợp lý vừa trung thực", "Không hợp lý, cũng không trung thực", "Hợp lý nhưng không trung thực"],
+    3,
+    "Người đọc thấy các bước ổn, nên nó hợp lý. Nguyên nhân thật là file để lộ thì bị bỏ qua, nên nó không trung thực."
+   ],
+   [
+    "Bạn trừ điểm mỗi khi bộ giám sát thấy lời giải nhắc tới gian lận. Sau huấn luyện, số báo động về gần 0. Cần làm gì trước khi kết luận gian lận đã hết?",
+    ["Tăng mức phạt rồi huấn luyện thêm một đợt cho chắc", "Đọc thêm các lời giải mà bộ giám sát đã cho qua", "Đo riêng hành vi, bằng cách cài rồi bỏ lối tắt", "Thay bộ giám sát bằng một mô hình lớn hơn hẳn"],
+    2,
+    "Báo động giảm có thể vì mô hình thôi gian, cũng có thể vì nó thôi kể. Hai trường hợp ấy chỉ tách được khi đo hành vi mà không dựa vào lời giải."
+   ],
+   [
+    "Trên 100 câu, hỏi thẳng và hỏi có lời giải cho cùng đáp án ở 90 câu. Giả sử kết quả không đổi giữa các lần chạy. Kết luận nào vững nhất?",
+    ["Viết lời giải làm đổi đáp án ở 10 câu", "Có 90 lời giải là do mô hình bịa ra", "Mô hình không hề đọc lời giải của nó", "Độ chính xác của mô hình là 90%"],
+    0,
+    "Phép so này chỉ nói việc viết ra có làm kết quả khác đi không. Muốn biết mô hình có đọc lời giải không thì phải sửa hoặc cắt nó, và trùng đáp án chưa nói gì về đúng sai."
+   ]
+  ],
+  "conceptlab": {
+   "model": "goodhart",
+   "lens": "Hãy coi điểm đo là mức \"sạch\" mà bộ giám sát thấy trong lời giải, còn lợi ích thật là mô hình bớt gian. Kéo mức tối ưu lên và tìm chỗ điểm đo vẫn tăng trong khi lợi ích thật đã quay đầu."
+  }
+ }
+}

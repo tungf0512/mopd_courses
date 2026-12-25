@@ -19,17 +19,17 @@ Không được chạm vào môi trường thật, ta dựng một bản mô ph�
 - Dùng khoảng cách TV để chặn sai số của giá trị kỳ vọng, và phân biệt một cận thật với một dấu hiệu bất định.
 - Hiểu MOPO và MOReL xây một bài toán bi quan ra sao, và vì sao nhiều mô hình cùng đồng ý vẫn có thể cùng sai.
 - Biết cần ghi lại những gì về rollout, dữ liệu mô phỏng và cách đánh giá.
-.pre O1, O3 và O7 về offline RL; R15 về mô hình môi trường và lập kế hoạch. W1 mở tiếp chủ đề này.
-.next O9 học policy bằng mô hình chuỗi. O1 và R14 bàn tiếp cách chọn policy và chuyển từ offline sang online.
+.pre O1 về chỗ dữ liệu im lặng; O3 về critic bi quan; O7 về phạt mềm và cấm cứng; R15 về mô hình môi trường, planner và tưởng tượng ngắn.
+.next O9 học policy bằng mô hình chuỗi; W1 dùng mô hình khi được phép tương tác thật; RM4 gặp cùng căn bệnh ở reward model; R14 về cách đánh giá policy.
 [[/]]
 
-Bài trước giữ policy an toàn bằng cách giới hạn những hành động nó được chọn. Hôm nay ta thử một hướng khác: dùng chính dữ liệu ấy để học xem môi trường phản ứng thế nào, rồi cho policy luyện tập trong bản sao đó.
+Bài trước giữ policy an toàn bằng cách giới hạn những hành động nó được chọn. Cái giá là policy không bao giờ được tập những chuỗi hành động chưa ai làm. Hôm nay ta thử một hướng khác: dùng chính dữ liệu ấy để học xem môi trường phản ứng thế nào, rồi cho policy luyện tập trong bản sao đó.
 
 ## O8.1 | Luyện trong bản mô phỏng có còn là offline không?
 
 Cách làm gồm hai bước. Trước hết, từ dữ liệu cố định, ta học một mô hình dự đoán trạng thái kế tiếp và reward. Sau đó ta dùng mô hình để lập kế hoạch, hoặc để sinh thêm các bước chuyển tưởng tượng cho policy học. Trong suốt quá trình này không có tương tác thật nào được thu thêm, nên đây vẫn là offline RL.
 
-Các bước chuyển tưởng tượng ấy là kết quả tính toán từ những gì mô hình tin. Sinh thêm một triệu bước cũng không cho bạn thêm một quan sát mới nào về thế giới. Cái được là policy có thể thử những chuỗi hành động chưa ai làm; cái mất là nó cũng có thêm cơ hội lợi dụng chỗ mô hình sai. [R15](lesson:rl-model-based) đã giải thích vai trò của mô hình, critic và planner. Câu hỏi riêng của bài này là: khi không có phản hồi thật để sửa sai, ta nên tin mô hình *ở vùng nào*?
+Các bước chuyển tưởng tượng ấy là kết quả tính toán từ những gì mô hình tin. Sinh thêm một triệu bước cũng không cho bạn thêm một quan sát mới nào về thế giới. Cái được là policy có thể thử những chuỗi hành động chưa ai làm; cái mất là nó cũng có thêm cơ hội lợi dụng chỗ mô hình sai. [R15](lesson:rl-model-based) đã giải thích vai trò của mô hình (đoán chuyện gì xảy ra), critic (đoán được bao nhiêu điểm) và planner (dùng mô hình để tính trước). Câu hỏi riêng của bài này là: khi không có phản hồi thật để sửa sai, ta nên tin mô hình *ở vùng nào*?
 
 Kiểm tra trên dữ liệu giữ lại chưa trả lời được câu ấy. Dữ liệu giữ lại cũng do policy cũ tạo ra, nên sai số thấp ở đó chỉ nói mô hình đúng trên đường đi cũ. Policy mới có thể rẽ sang đường khác.
 
@@ -37,9 +37,9 @@ Kiểm tra trên dữ liệu giữ lại chưa trả lời được câu ấy. D
 
 Có hai hành động A và B. Mỗi hành động dẫn tới trạng thái tốt, đáng $10$ điểm, hoặc trạng thái xấu, đáng $0$ điểm. Xác suất tới trạng thái tốt ngoài đời là $(0{,}6;\ 0{,}1)$, còn mô hình tin là $(0{,}6;\ 0{,}9)$. Nó đúng về A và quá lạc quan về B.
 
-Giá trị kỳ vọng thật là $(6,1)$. Giá trị theo mô hình là $(6,9)$. Một planner tính toán hoàn hảo sẽ chọn B và nhận về $1$ điểm thay vì $6$. Planner không làm sai phép tính nào cả; nó trả lời đúng câu hỏi, nhưng câu hỏi được đặt trong một thế giới không có thật.
+Nhân xác suất với $10$ điểm, giá trị kỳ vọng thật là $(6,1)$, còn giá trị theo mô hình là $(6,9)$. Một planner tính toán hoàn hảo sẽ chọn B và nhận về trung bình $1$ điểm thay vì $6$. Planner không làm sai phép tính nào cả; nó trả lời đúng câu hỏi, nhưng câu hỏi được đặt trong một thế giới không có thật.
 
-Hiện tượng này gọi là model exploitation, tức khai thác lỗi của mô hình. Nó trái với trực giác thông thường: tối ưu mạnh hơn chưa chắc đã tốt hơn. Phép max luôn đi tìm con số lớn nhất, mà chỗ mô hình đoán lố lại chính là nơi có con số lớn. Vì thế, nếu chỉ nhìn điểm số do mô hình báo về, bạn sẽ không bao giờ phát hiện ra lỗi này.
+Hiện tượng này gọi là model exploitation, tức khai thác lỗi của mô hình. Phép max luôn đi tìm con số lớn nhất, mà chỗ mô hình đoán lố lại chính là nơi có con số lớn. Bạn đã thấy phép max nhặt lỗi như vậy ở O1, khi $Q$ quá lạc quan về hành động lạ. Lần này lỗi nằm ở mô hình thay vì ở critic, và hệ quả vẫn trái trực giác: tối ưu mạnh hơn chưa chắc đã tốt hơn. Nếu chỉ nhìn điểm số do mô hình báo về, bạn sẽ không bao giờ phát hiện ra.
 
 [[7 anim]]
 % scene=rollouterr id=anim-orl-model-based-1
@@ -53,19 +53,25 @@ Hiện tượng này gọi là model exploitation, tức khai thác lỗi của 
 
 ## O8.3 | Sai số nào của mô hình thật sự làm hại policy?
 
-Mô hình nào cũng sai chỗ này chỗ kia, nên ta cần biết sai kiểu nào thì đáng lo. Với việc ra quyết định, thứ đáng lo là độ lệch giữa hai giá trị kỳ vọng, một tính trong thế giới thật $P$, một tính trong mô hình $\hat P$:
+Mô hình nào cũng sai chỗ này chỗ kia, nên ta cần biết sai kiểu nào thì đáng lo. Gọi $V(s')$ là giá trị của trạng thái kế tiếp. Với việc ra quyết định, thứ đáng lo là độ lệch giữa hai giá trị kỳ vọng, một tính trong thế giới thật $P$, một tính trong mô hình $\hat P$:
 
 $$\mathbb{E}_{s'\sim P}[V(s')]-\mathbb{E}_{s'\sim\hat P}[V(s')]$$
 
-Đoán đúng trạng thái trung bình vẫn chưa đủ, vì $V$ thường không tuyến tính. Giữa hai kết quả "rơi xuống vực bên trái" và "rơi xuống vực bên phải", trạng thái trung bình lại là đi giữa đường.
+Đoán đúng trạng thái trung bình vẫn chưa đủ, vì $V$ thường không tuyến tính. Giữa hai kết quả "rơi xuống vực bên trái" và "rơi xuống vực bên phải", trạng thái trung bình lại là đi giữa đường, giống chiếc xe và cột điện ở R15.4.
 
-Có một cách chặn gọn gàng. Nếu $V$ nằm trong một khoảng có bề rộng $S$, độ lệch trên không vượt quá $S\cdot\mathrm{TV}(P,\hat P)$, với TV là một nửa tổng chênh lệch tuyệt đối giữa hai phân phối. Quay lại ví dụ: $S=10$, TV của A và B là $(0;\ 0{,}8)$. Trừ $10\times\mathrm{TV}$ khỏi giá trị theo mô hình, ta được $(6,\ 9-8)=(6,1)$. Planner quay lại chọn A.
+Có một cách chặn gọn gàng, dùng khoảng cách total variation (TV) đã gặp ở R15.5: một nửa tổng chênh lệch tuyệt đối giữa hai phân phối. Nếu $V$ nằm trong một khoảng có bề rộng $S$, độ lệch trên không vượt quá $S\cdot\mathrm{TV}(P,\hat P)$.
 
-Nhưng ai cho ta biết con số $0{,}8$? Trong bài, ta biết vì tự đặt ra thế giới thật. Ngoài đời, ta chỉ có một ước lượng. Giả sử nó báo sai số $0{,}05$ cho cả hai hành động. Điểm sau phạt thành $(5{,}5;\ 8{,}5)$, và planner vẫn chọn B. Công thức phạt không đổi, chỉ con số đưa vào là sai. Muốn gọi một điểm bất định là **cận của sai số**, bạn phải có giả định, có kiểm định hoặc có dữ liệu ở đúng vùng đó làm chỗ dựa.
+:::slow Vì sao là bề rộng nhân với TV?
+Hãy coi xác suất như $100$ hạt đậu chia vào hai cốc "tốt" và "xấu". Với B, thế giới thật để $10$ hạt ở cốc tốt, mô hình để $90$. Muốn sửa mô hình cho đúng, bạn phải dời $80$ hạt, tức $0{,}8$ tổng số đậu. Con số $0{,}8$ ấy chính là TV. Mỗi lần dời, giá trị đổi nhiều nhất bằng khoảng cách giữa cốc tốt nhất và cốc tệ nhất, ở đây là $10$. Vậy độ lệch không quá $10\times0{,}8=8$.
+:::
+
+Trong ví dụ của ta $S=10$, TV của A và B là $(0;\ 0{,}8)$. Trừ $10\times\mathrm{TV}$ khỏi giá trị theo mô hình, ta được $(6,\ 9-8)=(6,1)$. Planner quay lại chọn A.
+
+Nhưng ai cho ta biết con số $0{,}8$? Trong bài, ta biết vì tự đặt ra thế giới thật. Ngoài đời, ta chỉ có một ước lượng. Giả sử nó báo sai số $0{,}05$ cho cả hai hành động. Mỗi bên bị trừ $10\times0{,}05=0{,}5$, điểm sau phạt thành $(5{,}5;\ 8{,}5)$, và planner vẫn chọn B. Công thức phạt không đổi, chỉ con số đưa vào là sai. Muốn gọi một điểm bất định là **cận của sai số**, bạn phải có giả định, có kiểm định hoặc có dữ liệu ở đúng vùng đó làm chỗ dựa.
 
 ## O8.4 | MOPO phạt điểm, MOReL dựng hàng rào
 
-Hiểu vấn đề rồi, ta xem hai bài báo xử lý ra sao. Cả hai đều cố tình làm cho thế giới tưởng tượng kém hấp dẫn đi ở những chỗ mô hình không chắc, nhưng bằng hai cách khác nhau.
+Hai bài báo dưới đây đều cố tình làm cho thế giới tưởng tượng kém hấp dẫn đi ở những chỗ mô hình không chắc. Cách làm thì khác nhau, và bạn sẽ nhận ra cặp "phạt mềm hay cấm cứng" của O7, lần này áp lên thế giới thay vì áp lên policy.
 
 MOPO trừ thẳng vào reward: bước chuyển nào mô hình thấy bất định thì reward bị giảm, theo một hệ số do ta chọn. Phần lý thuyết của bài nối sai số động lực học với chênh lệch giá trị, theo tinh thần của mục vừa rồi. Khi cài đặt, độ bất định được lấy từ một nhóm mô hình, và phép đo ấy chưa chắc thỏa các giả định của định lý.
 
@@ -79,24 +85,30 @@ Cách phổ biến để đo độ bất định là huấn luyện vài mô hì
 
 Chuyện này xảy ra vì các mô hình thường học từ cùng một bộ dữ liệu, cùng kiến trúc, cùng cách tối ưu, nên chúng chia sẻ cùng một định kiến. Độ bất đồng đo xem các mô hình khác nhau bao nhiêu, còn cả nhóm cách sự thật bao xa thì nó không thấy.
 
-Bạn có thể kiểm tra thêm bằng likelihood trên dữ liệu giữ lại, phân phối của sai số, độ hiệu chuẩn, và các nhóm dữ liệu cố ý lấy xa vùng quen thuộc. Nếu mọi phép kiểm tra đều nằm gần đường đi cũ, hãy viết thẳng điều đó trong báo cáo. Vùng nào không có dữ liệu để kiểm tra thì kết luận là "chưa biết", đừng để độ bất định ở đó mặc định thành $0$.
+Bạn có thể kiểm tra thêm bằng likelihood trên dữ liệu giữ lại, phân phối của sai số, độ hiệu chuẩn (khi mô hình nói "chắc $90\%$" thì có đúng khoảng $90\%$ số lần không), và các nhóm dữ liệu cố ý lấy xa vùng quen thuộc. Nếu mọi phép kiểm tra đều nằm gần đường đi cũ, hãy viết thẳng điều đó trong báo cáo. Vùng nào không có dữ liệu để kiểm tra thì kết luận là "chưa biết", đừng để độ bất định ở đó mặc định thành $0$.
 
 [[18 conceptlab]]
 % model=coverage id=orl-model-based-lab-2
 .lens Hai thế giới đều khớp hoàn toàn với dữ liệu nhưng cho reward của B trái dấu nhau. Hãy nghĩ xem mười mô hình học từ dữ liệu này có cách nào biết mình đang ở thế giới nào không.
 [[/]]
 
+:::far Thay mô hình môi trường bằng reward model
+Đổi "mô hình môi trường" thành "reward model", đổi "planner" thành "RLHF hoặc best-of-$N$", bạn có nguyên câu chuyện của [RM4](lesson:rm-overoptimization): tối ưu đi tìm chỗ bộ chấm cho điểm lố. Cách chữa cũng giống, lấy trung bình của một nhóm mô hình rồi trừ độ lệch chuẩn. Và nó hỏng theo cùng một kiểu: ở RM4.5, mọi reward model cùng chấm câu lách luật cao hơn, độ lệch bằng $0$, khoản trừ cũng bằng $0$.
+:::
+
 ## O8.6 | Tưởng tượng bao nhiêu bước thì vừa?
 
-Ta mới xét một bước. Rollout nhiều bước thì sai số cộng dồn. Giả sử ở mỗi bước, dù lịch sử trước đó là gì, phân phối mô hình cũng lệch phân phối thật không quá $\varepsilon$ theo TV. Khi ấy phân phối của cả đường đi sau $H$ bước lệch không quá $\min(1,H\varepsilon)$: mỗi bước có tối đa $\varepsilon$ khả năng "tách đường", và ta cộng các khả năng lại.
+Ta mới xét một bước. Rollout nhiều bước thì sai số cộng dồn. Giả sử ở mỗi bước, dù lịch sử trước đó là gì, phân phối mô hình cũng lệch phân phối thật không quá $\varepsilon$ theo TV. Hãy cho đường tưởng tượng và đường thật đi song song. Ở mỗi bước, khả năng hai đường tách nhau tối đa là $\varepsilon$, nên khả năng chúng đã tách ở đâu đó trong $H$ bước tối đa là $H\varepsilon$. Vì vậy phân phối của cả đường đi lệch không quá $\min(1,H\varepsilon)$, bởi TV không bao giờ vượt quá $1$.
 
 Thay $\varepsilon=0{,}1$. Đi một bước, cận là $0{,}1$. Đi $5$ bước, cận đã là $0{,}5$. Đi $20$ bước, cận chạm $1$, nghĩa là ta không còn bảo đảm được gì. Nhớ rằng $\varepsilon$ ở đây là một cận đúng ở mọi bước. Bạn không được lấy độ bất đồng giữa các mô hình thế vào rồi gọi kết quả là cận.
 
-Vì vậy nhiều phương pháp chọn rollout ngắn, bắt đầu từ các trạng thái có thật trong dữ liệu. Policy ít bị kéo vào vùng tưởng tượng xa xôi hơn, đổi lại nó học trên một phân phối trạng thái khác và tầm nhìn cũng ngắn hơn. Khi viết báo cáo, hãy ghi rõ trạng thái xuất phát, độ dài rollout, bao lâu cập nhật mô hình một lần, hệ số phạt, và tỉ lệ dữ liệu thật so với dữ liệu mô phỏng trong mỗi batch. Số bước mô phỏng phải để ở một cột riêng, đừng cộng chung với số bước thật.
+Vì vậy nhiều phương pháp chọn rollout ngắn, bắt đầu từ các trạng thái có thật trong dữ liệu. Policy ít bị kéo vào vùng tưởng tượng xa xôi hơn, đổi lại nó học trên một phân phối trạng thái khác và tầm nhìn cũng ngắn hơn.
+
+Khi viết báo cáo, hãy ghi rõ trạng thái xuất phát, độ dài rollout, bao lâu cập nhật mô hình một lần, hệ số phạt, và tỉ lệ dữ liệu thật so với dữ liệu mô phỏng trong mỗi batch. Số bước mô phỏng phải để ở một cột riêng, đừng cộng chung với số bước thật.
 
 ## O8.7 | Những phần dễ quên của một mô hình môi trường
 
-Mô hình đoán trạng thái rất chuẩn mà policy vẫn tệ, lỗi có thể nằm ở đâu? Trước hết là reward: chấm sai thì policy học sai mục tiêu, dù động lực học đúng. Kế đến là tín hiệu kết thúc. Bỏ sót một trạng thái kết thúc thật thì giá trị tương lai bị cộng nhầm; báo kết thúc quá sớm thì reward đến muộn bị cắt mất.
+Mô hình đoán trạng thái rất chuẩn mà policy vẫn tệ, lỗi có thể nằm ở đâu? Trước hết là reward: chấm sai thì policy học sai mục tiêu, dù động lực học (cách trạng thái chuyển từ bước này sang bước kế) hoàn toàn đúng. Kế đến là tín hiệu kết thúc. Bỏ sót một trạng thái kết thúc thật thì giá trị tương lai bị cộng nhầm; báo kết thúc quá sớm thì reward đến muộn bị cắt mất.
 
 Lỗi cũng có thể nằm ở cách biểu diễn trạng thái. Nếu một quan sát đơn lẻ không đủ, mô hình cần nhìn cả lịch sử. Tái tạo lại hình ảnh đẹp chưa cho biết biểu diễn ẩn có giữ đủ thông tin để điều khiển hay không. Các câu hỏi về giới hạn thời gian và biến ẩn ở O1 vẫn còn nguyên ở đây; học thêm một mô hình không làm chúng biến mất.
 
@@ -108,11 +120,11 @@ Có thể bạn vẫn muốn chọn mô hình bằng MSE, vì nó là con số q
 
 Sai số bình phương của A là $10^2=100$, của B là $1^2=1$. Theo thước đo này B hơn hẳn. Nhưng tính $V$ thì A cho $1$, đúng tuyệt đối, còn B cho $0$, lệch $1$. A sai rất nặng ở một tọa độ chẳng ảnh hưởng gì tới điểm số.
 
-Bài học ở đây không phải là bỏ MSE đi. Ngoài đời ta thường chưa biết $V$, và biểu diễn ẩn còn thay đổi cùng policy, nên khó biết trước tọa độ nào quan trọng. Điều nên làm là nói rõ thước đo của bạn liên hệ với nhiệm vụ ra sao. Cũng cần ghi cách chuẩn hóa tọa độ, vì đổi đơn vị của $z$ thôi cũng đủ đảo thứ hạng hai mô hình, hoặc làm khoản phạt nặng nhẹ khác đi.
+Ví dụ này chưa đủ để bỏ MSE. Ngoài đời ta thường chưa biết $V$, và biểu diễn ẩn còn thay đổi cùng policy, nên khó biết trước tọa độ nào quan trọng. Điều nên làm là nói rõ thước đo của bạn liên hệ với nhiệm vụ ra sao. Cũng cần ghi cách chuẩn hóa tọa độ, vì đổi đơn vị của $z$ thôi cũng đủ đảo thứ hạng hai mô hình, hoặc làm khoản phạt nặng nhẹ khác đi. Ở W3 bạn sẽ gặp MuZero, một hệ thống đi hẳn theo hướng của mô hình A: chỉ học những gì giúp đoán reward, value và policy.
 
 ## O8.9 | Chọn phiên bản nào để đem ra dùng?
 
-Cuối cùng bạn có vài phiên bản policy và phải chọn một. Lấy cái có điểm cao nhất trong mô hình thì ta rơi lại đúng cái bẫy ở mục O8.2. Dùng mô hình để đánh giá policy từ dữ liệu cũ có thể có ích, nhưng nếu đó là chính mô hình đã dùng để huấn luyện thì hai con số cùng mang một định kiến, chúng không xác nhận cho nhau được.
+Huấn luyện xong, bạn có vài phiên bản policy và phải chọn một. Lấy cái có điểm cao nhất trong mô hình thì ta rơi lại đúng cái bẫy ở mục O8.2. Dùng mô hình để đánh giá policy từ dữ liệu cũ có thể có ích, nhưng nếu đó là chính mô hình đã dùng để huấn luyện thì hai con số cùng mang một định kiến, chúng không xác nhận cho nhau được.
 
 Một phép so sánh công bằng đặt phương pháp dùng mô hình cạnh phương pháp không dùng mô hình, với cùng dữ liệu và cùng tài nguyên. Chi phí học mô hình phải được tính vào. Nếu bạn có chạy thử vài lần ngoài môi trường thật để chọn phiên bản, hãy ghi số lần ấy ra. Khi chuyển sang giai đoạn được thu thêm dữ liệu, ghi tiếp số tương tác thật, và kiểm tra lại mô hình trên dữ liệu mới.
 

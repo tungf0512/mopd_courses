@@ -1,7 +1,7 @@
 @lesson kl | 4 | Reverse KL và Forward KL
 @sig frameworkmap.meaning.p.h3.p.kldemo.anim.conceptlab.h3.cards2.analogy.h3.p.p.mathdeep.code.h3.p.h3.mathdeep.code.h3.ul.h3.p.h3.cards2.h3.p.mathdeep.warn.reflist.summary.reflist.note.h3.p.reflist.p.p.p.p.h3.p.p.conceptlab.h3.p.p.p.h3.p.p.p.h3.p.p.h3.p.p.h3.p.p.ul.p.h3.p.p.p.h3.p.p.ul.p.quiz
 @title
-Forward KL và reverse KL: hai cách đo một khoảng cách
+Forward KL và reverse KL: cùng hai phân phối, hai con số
 @short
 Forward KL và reverse KL
 @lede
@@ -22,11 +22,11 @@ Cùng một teacher, hai student. Đo theo một chiều KL thì student này g�
 - Giải thích từ công thức vì sao forward KL sợ bỏ sót, còn reverse KL sợ đi lạc, rồi tự kiểm tra bằng số.
 - Phân biệt KL tính trên cả từ điển với ước lượng từ một token được rút ra.
 - Biết các divergence khác trong GKD và bốn vai khác nhau của KL sau pretraining.
-.pre F2 (KL, bất đẳng thức Gibbs, ước lượng k1/k3), Chương 3 (OPD).
-.next Chương 5–6, các case study 7–10, U7 (KL dự đoán mức quên), B6 ($\beta$ chống reward hacking), S6 (DPO).
+.pre F2 về KL và bất đẳng thức Gibbs, bài 3 về vòng học OPD, KD5 về student bị bó buộc. B6 và HF3 đã dùng KL làm dây neo.
+.next KL1–KL3 về gộp nhóm, hình học và cách đo KL. Bài 5–6 về hai bên lệch nhau và nhiều teacher. U7 dùng KL để dự đoán mức quên.
 [[/]]
 
-Bạn đã dùng reverse KL ở chương trước mà chưa hỏi vì sao lại chọn chiều đó. Giờ ta dừng lại ở câu hỏi này. Tại cùng một tiền tố, gọi $T$ là phân phối của teacher và $S$ là phân phối của student.
+Từ bài 3 tới giờ bạn dùng reverse KL mà chưa hỏi vì sao lại chọn chiều đó. Tại cùng một tiền tố, gọi $T$ là phân phối của teacher và $S$ là phân phối của student.
 
 - **Forward KL**, $D(T\,\|\,S)$, lấy trung bình $\ln(T/S)$ theo $T$.
 - **Reverse KL**, $D(S\,\|\,T)$, lấy trung bình $\ln(S/T)$ theo $S$.
@@ -93,7 +93,7 @@ Vậy điều gì chắc chắn? Là ai cho trọng số. Reverse KL trên cả 
 
 ## 4.4 | Khi teacher cố định, forward KL chính là cross-entropy
 
-Nếu bạn từng fine-tune một mô hình trên dữ liệu có sẵn, bạn đã tối ưu forward KL mà không gọi tên nó. Tách định nghĩa ra: $D(T\,\|\,S)$ bằng cross-entropy trừ đi entropy của $T$. Teacher cố định thì entropy ấy là hằng số, nên làm nhỏ KL cũng là làm nhỏ cross-entropy trên các câu lấy từ teacher.
+Nếu bạn từng fine-tune một mô hình trên dữ liệu có sẵn, bạn đã tối ưu forward KL mà không gọi tên nó. MLE ở F2, loss SFT ở SF1 và loss nhãn mềm ở KD1 là cùng một thứ, chỉ khác ai đứng ở vị trí $T$. Tách định nghĩa ra: $D(T\,\|\,S)$ bằng cross-entropy trừ đi entropy của $T$. Teacher cố định thì entropy ấy là hằng số, nên làm nhỏ KL cũng là làm nhỏ cross-entropy trên các câu lấy từ teacher.
 
 Reverse KL không có đường tắt đó, vì student nằm ở cả hai nơi: trong log, và trong chính phân phối đang lấy trung bình. Đạo hàm phải đi qua cả hai.
 
@@ -111,7 +111,7 @@ Các tên "zero-avoiding" và "zero-forcing" nghe khó, nhưng chỉ cần nhìn
 - q\to0\text{ ở nơi }p\gt0 :: Teacher vẫn hay chọn kết quả này mà student gần như bỏ hẳn. Forward KL tăng không giới hạn, nên student tránh cho xác suất bằng 0 (zero-avoiding).
 - q\gt0\text{ ở nơi }p\to0 :: Student vẫn chọn kết quả này mà teacher gần như không bao giờ. Reverse KL tăng không giới hạn, nên student bị ép về 0 ở đó (zero-forcing).
 .whole Mỗi số hạng là một trọng số nhân với log của một tỉ số. Loss nổ khi trọng số còn dương mà mẫu số tiến về 0. Đổi chiều KL là đổi xem ai đứng ở mẫu số, tức là đổi xem lỗi của ai bị phạt không giới hạn.
-.intuition Forward KL hỏi student có bỏ sót không, reverse KL hỏi student có đi lạc không. "Đi lạc" ở đây là lạc khỏi teacher. Teacher cũng có thể sai hoặc tự tin quá mức, nên xác suất thấp dưới teacher không có nghĩa là phát biểu ấy sai.
+.intuition Forward KL hỏi student có bỏ sót không, reverse KL hỏi student có đi lạc khỏi teacher không.
 .origin Cách phân tích này có trong sách học máy xác suất kinh điển, ví dụ Bishop, PRML, mục 10.1. MiniLLM (Gu và cộng sự) dùng chính hình ảnh này để lập luận cho reverse KL khi chưng cất LLM.
 [[/]]
 
@@ -205,7 +205,7 @@ Sau đó có thể đọc [KD6 · BinaryOPD và C-MOPD](lesson:paper-kl-free-opd
 
 ## 4.11 | Một token cho số âm, KL vẫn dương
 
-Khi theo dõi log huấn luyện, bạn có thể thấy "KL" ở một token bằng $-1{,}1$ và nghĩ mã có lỗi, vì KL đâu có âm. Ta xem lại bằng ví dụ. Student cho $S=(1/4;\,3/4)$, teacher cho $T=(3/4;\,1/4)$ trên hai token A, B.
+Khi theo dõi log huấn luyện, bạn có thể thấy "KL" ở một token bằng $-1{,}1$ và nghĩ mã có lỗi, vì KL đâu có âm. Ta xem lại bằng cặp số đã dùng ở bài tính tay 3.11. Student cho $S=(1/4;\,3/4)$, teacher cho $T=(3/4;\,1/4)$ trên hai token A, B.
 
 Nếu student rút trúng A, $\ln(S/T)=-\ln3$. Rút trúng B, được $+\ln3$. Student rút A một phần tư số lần, nên trung bình là $\frac14(-\ln3)+\frac34\ln3=\frac{\ln3}2$, một số dương. Từng lần rút có thể âm, chỉ có trung bình theo đúng $S$ mới chắc chắn không âm.
 
@@ -224,7 +224,7 @@ Giờ ta tính gradient. Chỉ có hai token A và B, teacher cố định ở $
 
 $$\frac{d}{dz}D(T\,\|\,S)=u-\tfrac34,\qquad \frac{d}{dz}D(S\,\|\,T)=u(1-u)\ln\frac{u(1-\frac34)}{(1-u)\frac34}$$
 
-Hai công thức khác hẳn nhau, dù tiền tố, từ điển và tham số đều giống. Thay $u=1/2$ để so:
+Cả hai đều là đạo hàm theo $u$ nhân với $du/dz=u(1-u)$. Ở chiều forward, thừa số ấy khử đúng mẫu số nên biến mất, còn lại hiệu "student trừ teacher" quen thuộc của cross-entropy. Ở chiều reverse nó vẫn nằm đó. Mục 4.17 viết ra từng bước và cho thấy thừa số này gây chuyện gì. Thay $u=1/2$ để so:
 
 - **Forward:** giá trị $\frac34\ln\frac32+\frac14\ln\frac12\approx0{,}130812$ nat, đạo hàm $-\frac14$.
 - **Reverse:** giá trị $\frac12\ln\frac43\approx0{,}143841$ nat, đạo hàm $-\frac{\ln3}4$.
@@ -247,9 +247,9 @@ Entropy của teacher là hằng số nên bỏ qua. Bỏ thêm hằng số củ
 
 $$\tfrac12\ln v+\frac{\mathbb E_T[(X-\mu)^2]}{2v}$$
 
-Tử số bằng $\mathrm{Var}_T(X)+(\mathbb E_T X-\mu)^2$, nên tâm tốt nhất là $\mu^*=\mathbb E_T X=0$, ngay giữa hai đỉnh. Sau đó chọn $v$, được $v^*=\mathrm{Var}_T(X)=s^2+m^2$.
+Tử số bằng $\mathrm{Var}_T(X)+(\mathbb E_T X-\mu)^2$, nên tâm tốt nhất là $\mu^*=\mathbb E_T X=0$, ngay giữa hai đỉnh. Với tâm ấy, đạo hàm theo $v$ là $\frac1{2v}-\frac{\mathrm{Var}_T(X)}{2v^2}$. Cho bằng 0, ta được $v^*=\mathrm{Var}_T(X)=s^2+m^2$.
 
-Đọc kết quả bằng lời: student chép lại trung bình và phương sai của teacher. Phương sai ấy gồm bề rộng của mỗi quả đồi, $s^2$, cộng với khoảng cách giữa hai quả, $m^2$. Với $m=3$, $s=1$, nghiệm là $\mathcal N(0,10)$. Tâm nằm đúng chỗ teacher hiếm khi tới. Đó là nguồn gốc của chữ "mean-seeking".
+Đọc kết quả bằng lời: student chép lại trung bình và phương sai của teacher. Phương sai ấy gồm bề rộng của mỗi quả đồi, $s^2$, cộng với khoảng cách giữa hai quả, $m^2$. Với $m=3$, $s=1$, nghiệm là $\mathcal N(0,10)$. Tâm nằm đúng chỗ teacher hiếm khi tới. Đó là nguồn gốc của chữ "mean-seeking". Bạn đã thấy cùng kiểu hành xử ở [KD5](lesson:kd-capacity): student chỉ biết chia đều vẫn giữ đúng tổng $0{,}9$ của hai hành động A và B. Trong cả hai ví dụ, forward KL chép lại chính xác những con số mà student có núm vặn để chỉnh, rồi chịu sai ở phần còn lại.
 
 Hai trường hợp cho thấy giới hạn của câu chuyện. Nếu $m=0$ (vẫn giữ $s=1$), teacher chỉ là $\mathcal N(0,1)$, cả hai chiều cùng đạt 0, chẳng có đỉnh nào để chọn. Và nếu student được phép là hỗn hợp hai Gaussian, cả hai chiều cũng đạt 0 tại $T$, dù hai đỉnh xa nhau tới đâu.
 
@@ -257,13 +257,13 @@ Còn reverse KL? Log của một tổng nằm bên trong trung bình theo $S$, n
 
 ## 4.14 | Khi student chỉ được chọn một trong hai
 
-Ví dụ tiếp theo gọn hơn nữa và không cần tích phân. Teacher cho $T=(0{,}6;\,0{,}4)$. Student cực kỳ cứng nhắc: hoặc luôn trả lời A, hoặc luôn trả lời B.
+Câu "reverse KL chọn một đỉnh" đến từ đâu? Ví dụ nhỏ ở cuối KD5 trả lời được. Teacher cho $T=(0{,}6;\,0{,}4)$. Student cực kỳ cứng nhắc: hoặc luôn trả lời A, hoặc luôn trả lời B.
 
 Theo reverse KL, luôn trả lời A tốn $-\ln0{,}6$, luôn trả lời B tốn $-\ln0{,}4$. A rẻ hơn, nên nó chọn A, đỉnh cao hơn. Theo forward KL, cả hai lựa chọn đều vô hạn, vì cái nào cũng bỏ mất một kết quả mà teacher có dùng. Forward KL không chọn nổi.
 
 Giờ cho student được chia xác suất tùy ý cho A và B. Cả hai chiều lập tức chọn đúng $T$. Vậy "chọn một đỉnh" sinh ra từ việc student bị bó buộc, còn chiều KL chỉ quyết định nó xoay xở thế nào trong khuôn khổ ấy.
 
-Mô hình thật nằm ở đâu? Softmax với logit hữu hạn cho mọi token xác suất dương, trừ token bị che, nên "luôn trả lời A" chỉ là điểm tới hạn khi logit tiến ra vô cùng. Ngược lại, mask của tokenizer, số quá nhỏ bị làm tròn về 0, hay việc chỉ xét vài ứng viên lại có thể tạo ra số 0 thật. Trước khi dùng ví dụ này để giải thích một lần huấn luyện, hãy viết rõ student của bạn được phép làm gì.
+Mô hình thật thì ở giữa. Softmax với logit hữu hạn cho mọi token xác suất dương, nên "luôn trả lời A" chỉ là điểm tới hạn khi logit tiến ra vô cùng. Nhưng token bị che, số quá nhỏ bị làm tròn, hay việc chỉ xét vài ứng viên lại tạo ra số 0 thật.
 
 ## 4.15 | Trước khi chọn chiều KL, viết bốn dòng này
 
@@ -303,7 +303,15 @@ Vì sao vậy? Đặt $S(\text{A})=u$, $T(\text{A})=t$. Đạo hàm của revers
 
 Với forward, đạo hàm theo $u$ là $\frac{u-t}{u(1-u)}$. Nhân với $u(1-u)$ thì mẫu số biến mất, còn $u-t$, tiến về $-t$. Lực kéo vẫn còn nguyên.
 
-Nói bằng hình ảnh quen thuộc: reverse KL học từ những gì student làm, mà student hầu như không bao giờ làm A, nên chẳng có dịp nào để học về A. Nhớ rằng kết luận này tính theo logit của hai token. Trong mạng thật, các logit dùng chung trọng số và optimizer còn chỉnh lại độ lớn, nên tốc độ học thật có thể khác.
+:::slow Log lớn vô cùng mà vẫn thua $u(1-u)$?
+Thử hai số, vẫn với $t=0{,}8$. Ở $u=0{,}01$, hiệu hai log khoảng $-5{,}98$, nhân $0{,}0099$ ra $-0{,}059$. Lùi xuống $u=0{,}0001$: hiệu hai log chỉ dài thêm thành khoảng $-10{,}6$, còn thừa số nhỏ đi gần một trăm lần, nên tích chỉ còn khoảng $-0{,}001$.
+:::
+
+Nói bằng hình ảnh quen thuộc: reverse KL học từ những gì student làm, mà student hầu như không bao giờ làm A, nên chẳng có dịp nào để học về A. Kết luận này tính theo logit của hai token; mạng thật có trọng số dùng chung và optimizer, nên tốc độ có thể khác.
+
+:::far RL cũng kẹt vì đúng thừa số này
+[C2](lesson:rlvr-escape-dynamics) sẽ xét một mô hình làm đúng với xác suất $p$ rất nhỏ. Tối đa $p$ thì lực kéo là $p(1-p)$, gần như tắt. Tối đa $\log p$ thì lực là $1-p$, vẫn mạnh, nhưng phải có sẵn lời giải đúng. Reverse KL giống vế đầu: học từ điều mình tự làm ra. Forward KL giống vế sau: cần teacher bày sẵn.
+:::
 
 ## 4.18 | Ba con số khác nhau cho cùng một câu hai token
 
@@ -317,7 +325,7 @@ Tại A, hai phân phối con chỉ đổi chỗ $0{,}9$ và $0{,}1$, nên cả 
 - **Reverse trên cả câu:** $0{,}5108+0{,}5\times1{,}7578\approx1{,}3897$ nat. Số đầu đổi thành $D(S_1\,\|\,T_1)$, trọng số $0{,}5$ là của student.
 - **Tiền tố của student, forward tại từng token:** $0{,}3681+0{,}5\times1{,}7578\approx1{,}2470$ nat. Đây là cách ghép ở mục 4.9, và nó không bằng con số nào ở trên.
 
-Ba mục tiêu, ba con số, trên cùng một cặp mô hình. Vì thế khi đọc mã OPD, hãy tìm hai dòng. Dòng sinh tiền tố cho biết nhánh A được ghé bao nhiêu lần. Dòng lấy trung bình trên token cho biết tại A đang dùng chiều KL nào. Nếu mã còn chia cho độ dài câu, hãy ghi rõ kết quả tính theo token hay theo câu. [KD2](lesson:kd-estimators) giải thích thêm cách ước lượng gradient khi bạn chỉ thấy token đã được rút.
+Ba mục tiêu, ba con số, trên cùng một cặp mô hình. Vì thế khi đọc mã OPD, hãy tìm hai dòng. Dòng sinh tiền tố cho biết nhánh A được ghé bao nhiêu lần. Dòng lấy trung bình trên token cho biết tại A đang dùng chiều KL nào. [KD2](lesson:kd-estimators) giải thích thêm cách ước lượng gradient khi bạn chỉ thấy token đã được rút.
 
 [[74 quiz]]
 .qs

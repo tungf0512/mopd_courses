@@ -19,7 +19,7 @@ Một mô hình suy luận giỏi thường đi qua nhiều giai đoạn huấn 
 - Chia tập theo bài gốc trước khi tạo biến thể và lời giải; giữ đúng vai trò của validation và test.
 - Ghi lại policy sinh dữ liệu, policy tham chiếu, khuôn prompt, bộ chấm và toàn bộ chi phí tạo dữ liệu.
 - Thiết kế phép so cho bước khởi động và đo xem kỹ năng ngoài nhiệm vụ được thưởng có bị sút không.
-.pre B4 về SFT; VR1 và VR2; bài GRPO để đọc vòng cập nhật.
+.pre B4 về SFT; VR1 về mục tiêu của RLVR và VR2 về bộ chấm; chương 2 về GRPO để đọc được vòng cập nhật.
 .next VR4 bàn về cách ước lượng gradient, VR5 về vận hành batch, MR8 về giữ kỹ năng cũ.
 [[/]]
 
@@ -29,7 +29,9 @@ Một mô hình suy luận giỏi thường đi qua nhiều giai đoạn huấn 
 
 Cách đọc tốt nhất là vẽ sơ đồ. Mỗi ô là một thứ có phiên bản: một checkpoint hoặc một tập dữ liệu. Mỗi mũi tên ghi thao tác tạo ra ô kế tiếp. Vẽ xong bạn sẽ thấy ngay GRPO chỉ là một mũi tên trong số đó.
 
-Thử với DeepSeek-R1, theo bản báo cáo v1. Có hai nhánh. Nhánh R1-Zero bắt đầu RL thẳng từ mô hình nền, không có SFT mở đầu. Nhánh R1 đi đường dài hơn: SFT khởi động (cold start), RL cho suy luận, lọc mẫu rồi SFT, và một vòng RL cho các tình huống rộng hơn. Vậy khởi động bằng SFT nhằm tạo một điểm xuất phát thuận lợi, còn RLVR thì không bắt buộc phải có nó. Cũng đừng suy ra rằng một mô hình nền nhỏ bất kỳ cộng với một script ngắn sẽ lặp lại được hành vi của R1-Zero.
+Thử với DeepSeek-R1, theo bản báo cáo v1. Có hai nhánh. Nhánh R1-Zero bắt đầu RL thẳng từ mô hình nền, không có SFT mở đầu. Nhánh R1 đi đường dài hơn: SFT khởi động (cold start), RL cho suy luận, lọc mẫu rồi SFT, và một vòng RL cho các tình huống rộng hơn.
+
+Khởi động bằng SFT tạo một điểm xuất phát thuận lợi. Một lý do bạn đã gặp ở VR1: mô hình gần như chưa bao giờ làm đúng thì phần thưởng toàn số 0, và RL không có gì để khuyến khích. Nhưng RLVR không bắt buộc phải có bước ấy, R1-Zero là bằng chứng. Cũng đừng suy ra rằng một mô hình nền nhỏ bất kỳ cộng với một script ngắn sẽ lặp lại được hành vi của R1-Zero.
 
 Trong sơ đồ ấy có một chi tiết dễ vẽ sai. Ở bước SFT dùng dữ liệu đã lọc, báo cáo v1 cho biết họ fine-tune lại từ **DeepSeek-V3-Base**. Nghĩa là dữ liệu đến từ checkpoint đã qua RL, nhưng trọng số thì quay về mô hình nền. Nếu mặc định mỗi mũi tên là "huấn luyện tiếp", bạn đã hiểu sai công thức. Vì vậy hãy ghi hai cột riêng: trọng số lấy từ đâu, và dữ liệu do ai sinh.
 
@@ -45,19 +47,19 @@ Trong sơ đồ ấy có một chi tiết dễ vẽ sai. Ở bước SFT dùng d
 
 ## VR3.2 | Học được gì từ công thức của người khác?
 
-Tülu 3 đi một đường khác: SFT, rồi học từ dữ liệu sở thích, rồi RLVR. Phần RLVR của họ dùng cả toán lẫn các nhiệm vụ làm theo chỉ dẫn có thể kiểm tra được. Đặt cạnh DeepSeek-R1, ta thấy RLVR không gắn chặt với GRPO, và cũng không chỉ dành cho toán thi đấu.
+Tülu 3 đi một đường khác: SFT, rồi học từ dữ liệu sở thích (các cặp câu trả lời kèm lời cho biết câu nào được thích hơn), rồi RLVR. Phần RLVR của họ dùng cả toán lẫn các nhiệm vụ làm theo chỉ dẫn có thể kiểm tra được. Đặt cạnh DeepSeek-R1, ta thấy RLVR không gắn chặt với GRPO, và cũng không chỉ dành cho toán thi đấu.
 
 Vậy có thể chép thứ tự các bước của họ cho mô hình của mình không? Thứ tự là phần dễ chép nhất và nói ít nhất. Tokenizer, khuôn prompt, tỉ lệ trộn dữ liệu, phần thưởng, optimizer và cách đánh giá đều có thể khác, và chỉ cần một thứ lệch là kết quả đổi.
 
 Điều đáng mang theo là vai trò của từng loại dữ liệu. SFT cho mô hình thấy câu trả lời mong muốn trông ra sao. RL cho nó tự thử rồi nhận phản hồi trên chính câu nó viết. Dữ liệu sở thích bổ sung những tiêu chí mà bộ chấm chính xác không đo được, như giọng văn hay mức hữu ích.
 
-Còn mỗi phần đóng góp bao nhiêu thì phải có thí nghiệm bỏ từng phần mới biết. Một công thức thành công không cho thấy mọi bước của nó đều cần. Và nếu báo cáo mô tả sơ sài một bước nào đó, đừng vội coi bước ấy là không quan trọng.
+Còn mỗi phần đóng góp bao nhiêu thì phải có thí nghiệm bỏ từng phần, như [CS1](lesson:cs-ablation-design) đã dựng, mới biết. Một công thức thành công không cho thấy mọi bước của nó đều cần. Và nếu báo cáo mô tả sơ sài một bước nào đó, đừng vội coi bước ấy là không quan trọng.
 
 ## VR3.3 | Cùng một bài toán, đừng để ở hai phía
 
-Đây là lỗi làm hỏng nhiều thí nghiệm nhất mà người làm không hề biết. Bạn có một bài toán gốc. Bạn dịch nó, thay số, nhờ teacher viết lời giải, cho policy sinh thêm vài lời giải nữa. Rồi bạn trộn tất cả và chia ngẫu nhiên thành train và test. Kết quả: bản dịch nằm ở train, bản thay số nằm ở test. Mô hình đã thấy gần như chính bài nó phải thi.
+Trước khi chép hay so công thức nào, tập đánh giá phải sạch đã. Có một lỗi rất dễ làm bẩn nó mà người làm không hề biết. Bạn có một bài toán gốc. Bạn dịch nó, thay số, nhờ teacher viết lời giải, cho policy sinh thêm vài lời giải nữa. Rồi bạn trộn tất cả và chia ngẫu nhiên thành train và test. Kết quả: bản dịch nằm ở train, bản thay số nằm ở test. Mô hình đã thấy gần như chính bài nó phải thi.
 
-Lấy số cụ thể: 12 bài gốc, mỗi bài 5 biến thể, tổng cộng 60 dòng. Trông như 60 bài, thật ra vẫn chỉ có 12. Cách chữa là đảo thứ tự hai việc: **chia trước, tạo biến thể sau**. Gắn cho mỗi bài gốc một mã `problem_family_id`, chia 8/2/2 bài gốc cho train, validation và test, rồi mới sinh biến thể trong từng phần. Ta được 40/10/10 dòng, và không họ bài nào nằm ở hai phía.
+Lấy số cụ thể: 12 bài gốc, mỗi bài 5 biến thể, tổng cộng 60 dòng. Trông như 60 bài, thật ra vẫn chỉ có 12. [ST2](lesson:st-testing-bootstrap) đã nói điều này khi tính sai số: các câu viết lại từ một bài gốc phải được rút cùng nhau, vì đơn vị độc lập là bài gốc. Ở đây cũng vậy, chỉ khác là ta đang chia tập. Cách chữa là đảo thứ tự hai việc: **chia trước, tạo biến thể sau**. Gắn cho mỗi bài gốc một mã `problem_family_id`, chia 8/2/2 bài gốc cho train, validation và test, rồi mới sinh biến thể trong từng phần. Ta được 40/10/10 dòng, và không họ bài nào nằm ở hai phía.
 
 Cách này chặn kiểu rò rỉ dễ thấy nhất. Hai bài gốc khác mã vẫn có thể giống nhau về ý, nên bạn vẫn cần rà thêm.
 
@@ -65,11 +67,17 @@ Dữ liệu từ teacher cũng theo đúng quy tắc ấy. Nếu lời giải c�
 
 ## VR3.4 | Một vòng RL, nhìn từ phía dữ liệu
 
-Giờ ta đi theo một batch qua trọn một vòng. Chốt một bản chụp của policy. Lấy đề từ tập train, đặt vào khuôn prompt đã cố định. Policy sinh $G$ câu trả lời cho mỗi đề; ta lưu mã token cùng log-xác suất lúc sinh. Bộ chấm trả về trạng thái, phần thưởng và lý do. Từ đó dựng mặt nạ, advantage và loss, cập nhật mô hình, lưu checkpoint mới, rồi đánh giá trên validation theo lịch. Hệ thống bất đồng bộ còn phải theo dõi thêm dữ liệu đã cũ bao nhiêu và do phiên bản nào sinh.
+Giờ ta đi theo một batch qua trọn một vòng. Chốt một bản chụp của policy. Lấy đề từ tập train, đặt vào khuôn prompt đã cố định. Policy sinh $G$ câu trả lời cho mỗi đề; ta lưu mã token cùng log-xác suất lúc sinh. Bộ chấm trả về trạng thái, phần thưởng và lý do.
+
+Từ đó dựng mặt nạ (token nào được tính vào loss), advantage (câu này hơn mốc so sánh bao nhiêu, VR4 sẽ bàn kỹ) và loss, cập nhật mô hình, lưu checkpoint mới, rồi đánh giá trên validation theo lịch. Hệ thống bất đồng bộ còn phải theo dõi thêm dữ liệu đã cũ bao nhiêu và do phiên bản nào sinh.
 
 Trong vòng này có hai policy rất hay bị gộp làm một. **Policy sinh dữ liệu** là mô hình đã thật sự viết ra các token. **Policy tham chiếu** là mốc để đo KL, giữ cho mô hình không đi quá xa. Ngày đầu chúng có thể là cùng một checkpoint, nên lưu chung một biến vẫn chạy đúng. Vài trăm bước sau, policy sinh dữ liệu đã đổi nhiều lần còn mốc tham chiếu thường vẫn đứng yên, và biến dùng chung ấy âm thầm làm sai công thức.
 
-Log-xác suất cũng phải lấy đúng nguồn. Nếu lúc sinh có dùng nhiệt độ hoặc top-p, phân phối thật sự đã chọn token khác với softmax gốc. Chấm lại bằng một mô hình đã cập nhật, hay bằng một phần mềm suy luận khác, cũng cho số khác. Hãy ghi rõ xác suất nào được lưu và thuật toán xử lý độ lệch thế nào. [Bài về độ lệch giữa huấn luyện và suy luận](lesson:icepop) bàn kỹ chuyện này.
+:::slow Sao một token lại có tới ba xác suất?
+Vài trăm bước sau, hãy lấy một token bất kỳ. Policy sinh dữ liệu đã viết ra nó với xác suất $0{,}4$. Mốc tham chiếu cho nó $0{,}2$. Mô hình đang cập nhật cho nó $0{,}5$. Hỏi dữ liệu này còn khớp với mô hình hiện tại không, ta chia cho số đầu: $0{,}5/0{,}4=1{,}25$. Hỏi mô hình đã rời mốc bao xa, ta chia cho số thứ hai: $\ln(0{,}5/0{,}2)\approx0{,}92$. Hai câu hỏi cần hai mẫu số, nên một biến không thể trả lời cả hai.
+:::
+
+Log-xác suất cũng phải lấy đúng nguồn. Nếu lúc sinh có dùng nhiệt độ hoặc top-p, phân phối thật sự đã chọn token khác với softmax gốc. Chấm lại bằng một mô hình đã cập nhật, hay bằng một phần mềm suy luận khác, cũng cho số khác. Hãy ghi rõ xác suất nào được lưu và thuật toán xử lý độ lệch thế nào. [Chương 5](lesson:icepop) bàn kỹ độ lệch giữa máy sinh và máy huấn luyện.
 
 [[16 anim]]
 % scene=textpipe id=anim-vr-recipe-2
@@ -84,11 +92,15 @@ Chuyện thứ nhất: dữ liệu mới không còn giống những gì mô hì
 
 Chuyện thứ hai: 70 câu bị loại vẫn tốn token để sinh và tốn thời gian để chấm. Nếu chỉ báo chi phí của 30 câu giữ lại, công thức của bạn trông rẻ hơn thực tế nhiều. Hãy lưu cả 70 câu ấy, vừa để tính tiền cho đúng, vừa để soi lỗi bộ chấm.
 
-Khi lời giải do teacher viết thì còn một món nợ nữa. Student có thể giỏi lên nhờ kiến thức truyền qua dữ liệu, nên khi so với một mô hình tự khám phá bằng RL, bạn phải ghi rõ teacher là ai và tốn bao nhiêu để tạo dữ liệu. Và một lời giải đọc trôi chảy chưa chắc phản ánh cách mô hình thật sự tính ra đáp án. Hãy đánh giá mô hình bằng những nhiệm vụ độc lập, còn lời giải thì xem như một tài liệu để phân tích thêm.
+Khi lời giải do teacher viết thì còn một món nợ nữa. Student có thể giỏi lên nhờ kiến thức truyền qua dữ liệu, nên khi so với một mô hình tự khám phá bằng RL, bạn phải ghi rõ teacher là ai và tốn bao nhiêu để tạo dữ liệu. Một lời giải đọc trôi chảy cũng chưa chắc phản ánh cách mô hình thật sự tính ra đáp án, nên hãy đánh giá student bằng những nhiệm vụ độc lập, còn lời giải thì xem như một tài liệu để phân tích thêm.
+
+:::far Lọc cũng là một cách lấy mẫu
+Ba mươi câu giữ lại là mẫu của "câu mô hình viết, với điều kiện được bộ chấm nhận". Đó là phép bốc rồi vứt ở [MC2](lesson:mc-hard-targets), với xác suất giữ chỉ là 0 hoặc 1. SFT trên chúng kéo mô hình về phân phối đã lọc ấy, nên [HF5](lesson:hf-selection) xem nó như một dạng chưng cất, trong đó teacher là policy cũ cộng với bộ lọc. Lặp lại nhiều vòng thì lỗ hổng của bộ lọc được nhân lên qua từng vòng, chuyện mà [SI2](lesson:rsi-self-training) sẽ tính bằng số.
+:::
 
 ## VR3.6 | Giỏi toán lên, còn những thứ khác?
 
-Thưởng cho toán suốt vài nghìn bước, mô hình có thể đổi cả cách viết, độ dài câu trả lời và cách nó xử lý những việc chẳng liên quan tới toán. Muốn biết, bạn phải đo. Hãy lập một bảng các kỹ năng cần giữ, mỗi kỹ năng có cách chấm riêng, và đo lại ở những mốc định trước.
+Bộ chấm toán chỉ nhìn đáp số, nên nó không thấy gì đang xảy ra ở phần còn lại của mô hình. Thưởng cho toán suốt vài nghìn bước, mô hình có thể đổi cả cách viết, độ dài câu trả lời và cách nó xử lý những việc chẳng liên quan tới toán. Hãy lập một bảng các kỹ năng cần giữ, mỗi kỹ năng có cách chấm riêng, và đo lại ở những mốc định trước.
 
 Giả sử điểm toán tăng còn điểm làm theo chỉ dẫn giảm. Đó là một sự đánh đổi, hãy báo cả hai con số. Gộp chúng thành một điểm trung bình sẽ giấu đi đúng điều người đọc cần biết. Nếu bạn trộn thêm SFT hoặc thêm KL để giữ kỹ năng cũ, hãy ghi trọng số, lịch dùng và chi phí của phần thêm ấy.
 
@@ -96,7 +108,7 @@ Còn câu hỏi "có cần khởi động bằng SFT không?" thì cần ít nh�
 
 ## VR3.7 | Để lại gì cho người đọc sau?
 
-Sáu tháng sau, bạn (hoặc người khác) mở lại thí nghiệm này. Cần những gì để hiểu nó? Một file manifest nối được mô hình, tokenizer và khuôn prompt; họ bài và cách chia tập; bộ chấm; seed và cấu hình lấy mẫu; policy đã sinh dữ liệu và checkpoint được cập nhật; từng thành phần phần thưởng; chi phí. Thêm phiên bản thư viện, phần cứng nếu đã chạy thật, và một cờ nói rõ mục nào **chưa** thực hiện.
+Sáu tháng sau, bạn (hoặc người khác) mở lại thí nghiệm này. Cần những gì để hiểu nó? Một file manifest, tức bản kê của thí nghiệm, nối được mô hình, tokenizer và khuôn prompt; họ bài và cách chia tập; bộ chấm; seed và cấu hình lấy mẫu; policy đã sinh dữ liệu và checkpoint được cập nhật; từng thành phần phần thưởng; chi phí. Thêm phiên bản thư viện, phần cứng nếu đã chạy thật, và một cờ nói rõ mục nào **chưa** thực hiện.
 
 Đoạn mã bên dưới tạo một manifest như thế và chia dữ liệu tổng hợp theo họ bài. Nó không tải mô hình nào, và trong manifest có ghi thẳng là chưa chạy huấn luyện.
 

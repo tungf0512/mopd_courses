@@ -22,8 +22,8 @@ Bốn điểm nằm ở 0, 2, 8 và 10. Mắt bạn thấy ngay hai nhóm. Làm 
 - Cài thuật toán Lloyd bằng NumPy, đọc quá trình giảm và phân biệt nghiệm tốt cục bộ với nghiệm tốt nhất.
 - Phân tích ảnh hưởng của đơn vị đo, điểm cách đều hai tâm và điểm ngoại lai.
 - Phân biệt K-means với Gaussian mixture và với router học được trong MoE hay MOPD.
-.pre B1 về độ dài và hình chiếu, N1 về hàm mục tiêu. B7 giúp bạn suy ra vì sao tâm mới là trung bình.
-.next CL2 về cách gán mềm và biến ẩn. B5 và MR4 cho thấy việc định tuyến có mục tiêu khác với chia nhóm.
+.pre B1 cho độ dài vector, tức cách đo khoảng cách. N1 cho thói quen viết hàm mục tiêu trước rồi mới chọn thuật toán. B7 cho phép đạo hàm giúp bạn suy ra vì sao tâm mới là trung bình.
+.next CL2 cho mỗi điểm thuộc về nhiều nhóm cùng lúc, mỗi nhóm một phần. B5 và MR4 cho thấy việc định tuyến có mục tiêu khác với chia nhóm.
 [[/]]
 
 ## CL1.1 | Khi không ai dán nhãn cho bạn
@@ -57,11 +57,21 @@ Gọi $x_i$ là điểm thứ $i$, một vector $D$ chiều. Gọi $\mu_k$ là t
 
 ## CL1.3 | Vì sao tổng chỉ giảm chứ không tăng?
 
-Hãy xét từng bước một. Khi các tâm đứng yên, mỗi điểm chuyển sang tâm gần nhất, nên phần đóng góp của nó không thể lớn hơn trước. Khi các nhóm đứng yên, ta hỏi: đặt tâm ở đâu thì tổng bình phương khoảng cách trong nhóm nhỏ nhất? Lấy đạo hàm theo $\mu$ rồi cho bằng 0, ta được $2\sum_i(\mu-x_i)=0$, và nghiệm là trung bình cộng. Bước nào cũng chỉ có thể giữ nguyên hoặc làm giảm $J$, nên cả quá trình không bao giờ đi lên, nếu bỏ qua lỗi làm tròn.
+Hãy xét từng bước một. Khi các tâm đứng yên, mỗi điểm chuyển sang tâm gần nhất, nên phần đóng góp của nó không thể lớn hơn trước. Khi các nhóm đứng yên, ta hỏi: đặt tâm ở đâu thì tổng bình phương khoảng cách trong nhóm nhỏ nhất? Lấy đạo hàm theo $\mu$ rồi cho bằng 0, ta được $2\sum_i(\mu-x_i)=0$. Nhóm có $n$ điểm thì đó là $n\mu=\sum_ix_i$, tức $\mu$ bằng tổng chia cho số điểm, đúng là trung bình cộng.
 
-Không đi lên thì có chắc tới được chỗ thấp nhất không? Không. Lấy bốn đỉnh của một hình chữ nhật nằm ngang: $(0,0)$, $(0,1)$, $(3,0)$, $(3,1)$. Đặt hai tâm ở $(1{,}5;\,0)$ và $(1{,}5;\,1)$. Hai điểm dưới theo tâm dưới, hai điểm trên theo tâm trên, trung bình của mỗi nhóm trùng luôn với tâm, thế là thuật toán dừng ngay với $J=4\times1{,}5^2=9$. Trong khi đó, chia theo bên trái và bên phải chỉ tốn $J=4\times0{,}5^2=1$. Thuật toán mắc kẹt vì mỗi lần nó chỉ sửa một thứ, hoặc nhóm hoặc tâm.
+:::slow Sao lại là trung bình mà không phải chỗ khác?
+Lấy nhóm $\{8,10\}$ rồi thử đặt tâm. Ở $8$, tổng là $0+4=4$. Ở $10$ cũng là $4$. Ở $9$, tổng là $1+1=2$. Bình phương phạt khoảng cách dài rất nặng: đang ở $8$ mà nhích sang phải một chút, điểm $8$ mất rất ít còn điểm $10$ được lợi nhiều. Cứ thế ta còn muốn nhích, cho tới khi các độ lệch hai bên triệt tiêu nhau, $(8-9)+(10-9)=0$.
+:::
+
+Bước nào cũng chỉ có thể giữ nguyên hoặc làm giảm $J$, nên cả quá trình không bao giờ đi lên, nếu bỏ qua lỗi làm tròn.
+
+Dù vậy, đi xuống mãi vẫn có thể dừng ở lưng chừng. Lấy bốn đỉnh của một hình chữ nhật nằm ngang: $(0,0)$, $(0,1)$, $(3,0)$, $(3,1)$. Đặt hai tâm ở $(1{,}5;\,0)$ và $(1{,}5;\,1)$. Hai điểm dưới theo tâm dưới, hai điểm trên theo tâm trên, trung bình của mỗi nhóm trùng luôn với tâm, thế là thuật toán dừng ngay với $J=4\times1{,}5^2=9$. Trong khi đó, chia theo bên trái và bên phải chỉ tốn $J=4\times0{,}5^2=1$. Thuật toán mắc kẹt vì mỗi lần nó chỉ sửa một thứ, hoặc nhóm hoặc tâm.
 
 Bởi vậy người ta chạy nhiều lần với các chỗ đặt tâm khác nhau. Khi báo cáo, hãy ghi rõ số lần chạy và điều kiện dừng: dừng vì không điểm nào đổi nhóm, vì tâm gần như đứng yên, hay chỉ vì hết số vòng? Một chữ "converged" in ra màn hình không cho biết điều đó.
+
+:::far Nhịp hai bước này còn trở lại
+Giữ một nửa, tối ưu nửa kia, rồi đổi vai: EM ở CL2 đi đúng nhịp ấy, và policy iteration ở R6.2 cũng vậy, với "chấm điểm policy" rồi "sửa policy". Cả ba đều không thụt lùi, miễn mỗi nửa được làm đúng. Khác ở chỗ dừng. Với bảng giá trị chính xác và hữu hạn trạng thái, policy iteration dừng ở policy tốt nhất, còn K-means và EM có thể kẹt. Trước khi tới R6, thử đoán xem bài toán kia có gì mà bài này thiếu.
+:::
 
 ## CL1.4 | Nhóm rỗng và điểm đứng chính giữa
 
@@ -71,19 +81,25 @@ Chỗ thứ hai: một điểm cách đều hai tâm thì theo ai? Theo bên nà
 
 ## CL1.5 | Đổi đơn vị là đổi luôn bài toán
 
-Nhân một đặc trưng với 100, chẳng hạn đổi mét sang centimet, thì phần đóng góp của nó vào bình phương khoảng cách tăng 10.000 lần. Dữ liệu ngoài đời vẫn vậy, nhưng cách chia nhóm có thể khác hẳn. Chuẩn hóa vì thế không phải thủ tục làm cho đẹp: nó quyết định đặc trưng nào có tiếng nói. Hãy tính trung bình và độ lệch chuẩn trên phần dữ liệu dùng để học, rồi áp dụng đúng phép biến đổi ấy cho phần dữ liệu đánh giá. Nếu tính trên tất cả, bạn đã để lộ thông tin của phần đánh giá.
+Nhân một đặc trưng với 100, chẳng hạn đổi mét sang centimet, thì phần đóng góp của nó vào bình phương khoảng cách tăng 10.000 lần. Dữ liệu ngoài đời vẫn vậy, nhưng cách chia nhóm có thể khác hẳn. Ở N1.5, chuẩn hóa đặc trưng chỉ giúp gradient descent đi nhanh hơn, còn đường thẳng khớp nhất vẫn cho cùng dự đoán. Ở đây nó đổi cả đáp án, vì nó quyết định đặc trưng nào có tiếng nói.
+
+Khi chuẩn hóa, hãy tính trung bình và độ lệch chuẩn trên phần dữ liệu dùng để học, rồi áp dụng đúng phép biến đổi ấy cho phần dữ liệu đánh giá. Nếu tính trên tất cả, bạn đã để lộ thông tin của phần đánh giá.
 
 Có những phép biến đổi vô hại. Dời hay xoay toàn bộ các điểm và các tâm thì mọi khoảng cách giữ nguyên, còn co giãn từng trục khác nhau thì không. Với embedding, nhiều người muốn dùng cosine thay cho khoảng cách Euclid. Khi các vector dài ngắn khác nhau, tâm gần nhất theo hai cách đo có thể là hai tâm khác nhau. Đó là một bài toán khác, có tên là spherical clustering, với hàm mục tiêu và bước dời tâm riêng. Bạn không thể chỉ thay một dòng tính khoảng cách rồi mang theo mọi lập luận ở CL1.3.
 
 ## CL1.6 | Chọn $K$ bằng cách nào, và khi nào thì nên bỏ cuộc?
 
-Câu hỏi hay gặp nhất: lấy $K$ bằng mấy? Phản xạ tự nhiên là thử nhiều giá trị rồi chọn $J$ nhỏ nhất. Cách này luôn chọn $K$ lớn nhất, vì thêm một tâm thì nghiệm tốt nhất chỉ có thể tốt lên hoặc giữ nguyên. Cho mỗi điểm một tâm riêng thì $J=0$, và bạn chẳng học được gì. Muốn chọn $K$, phải có thêm một tiêu chí ở bên ngoài: phạt độ phức tạp, hoặc xem nhóm có giúp ích cho việc bạn định làm không. Chọn chỗ đặt tâm ban đầu cũng vậy. Lấy vài điểm dữ liệu làm tâm rồi chạy nhiều lần là một khởi đầu ổn, nhưng lần chạy có $J$ thấp nhất chưa chắc là lần hữu ích nhất.
+Câu hỏi hay gặp nhất: lấy $K$ bằng mấy? Phản xạ tự nhiên là thử nhiều giá trị rồi chọn $J$ nhỏ nhất. Cách này luôn chọn $K$ lớn nhất, vì thêm một tâm thì nghiệm tốt nhất chỉ có thể tốt lên hoặc giữ nguyên. Cho mỗi điểm một tâm riêng thì $J=0$, và bạn chẳng học được gì. $J$ ở đây giống sai số huấn luyện ở B3: mô hình càng linh hoạt thì con số ấy càng nhỏ, bất kể nó học được gì. Muốn chọn $K$, phải có thêm một tiêu chí ở bên ngoài: phạt độ phức tạp, hoặc xem nhóm có giúp ích cho việc bạn định làm không.
+
+Chọn chỗ đặt tâm ban đầu cũng vậy. Lấy vài điểm dữ liệu làm tâm rồi chạy nhiều lần là một khởi đầu ổn, nhưng lần chạy có $J$ thấp nhất chưa chắc là lần hữu ích nhất.
 
 Cũng có những hình dạng mà K-means không hợp, dù chọn $K$ khéo tới đâu. Bình phương khoảng cách phạt rất nặng những điểm ở xa, nên một điểm ngoại lai đủ sức kéo cả tâm đi. Mỗi nhóm luôn là vùng "gần tâm này nhất", nên hai vành tròn lồng nhau, một dải cong, hay hai nhóm đông thưa rất khác nhau đều dễ bị chia sai. Hãy vẽ thử hai vành tròn ra giấy và đoán K-means sẽ cắt chúng ở đâu. Thuật toán khác có thể hợp hơn ở đó và kém hơn ở chỗ khác. Điều cần xét là hàm mục tiêu có khớp với hình dạng dữ liệu và câu hỏi của bạn không.
 
 ## CL1.7 | Từ gán cứng tới gán mềm
 
-Trong K-means, một điểm chỉ thuộc đúng một nhóm, kể cả khi nó nằm gần như chính giữa. CL2 sẽ nới điều đó bằng Gaussian mixture: mỗi điểm thuộc về từng nhóm với một tỉ lệ, tính từ tỉ trọng, tâm và độ rộng của nhóm. Hai cách gặp nhau trong một trường hợp giới hạn, khi mọi nhóm cùng độ rộng và độ rộng ấy co về 0. Riêng K-means thì không ước lượng độ rộng và cũng không cho ra xác suất. Khoảng cách từ một điểm tới tâm chưa phải là độ tin cậy. Nếu bạn định dùng nhóm để quyết định câu hỏi nào gửi cho teacher nào, vẫn phải đo xem cách gửi ấy có làm kết quả tốt hơn không.
+Trong K-means, một điểm chỉ thuộc đúng một nhóm, kể cả khi nó nằm gần như chính giữa. CL2 sẽ nới điều đó bằng Gaussian mixture: mỗi điểm thuộc về từng nhóm với một tỉ lệ, tính từ tỉ trọng, tâm và độ rộng của nhóm. Hai cách gặp nhau trong một trường hợp giới hạn, khi mọi nhóm cùng độ rộng và độ rộng ấy co về 0; CL2.3 sẽ thử bằng số.
+
+Riêng K-means thì không ước lượng độ rộng và cũng không cho ra xác suất. Khoảng cách từ một điểm tới tâm chưa phải là độ tin cậy. Nếu bạn định dùng nhóm để quyết định câu hỏi nào gửi cho teacher nào, vẫn phải đo xem cách gửi ấy có làm kết quả tốt hơn không.
 
 Nhìn sang MoE, bạn sẽ thấy router cũng "chia token cho các nhóm", và rất dễ nghĩ hai thứ là một. Khác nhau ở mục tiêu: router được học cùng các expert để giảm loss của tác vụ, có thể kèm giới hạn sức chứa hay khoản phạt lệch tải, trong khi K-means chỉ quan tâm khoảng cách. Khi gặp một cách chia nhóm mới, ba câu hỏi này giúp bạn định vị nó: gán cứng hay mềm, điểm số nào quyết định, và nếu đổi cách biểu diễn thì kết quả đổi ra sao?
 

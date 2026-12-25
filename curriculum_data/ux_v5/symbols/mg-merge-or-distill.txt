@@ -1,0 +1,7 @@
+$w_1,\ w_2$ :: Hai trọng số của mô hình đồ chơi, cũng là hai trục trên hình :: MG3.2
+$\tau_A,\ \tau_B$ :: Task vector của hai teacher, tính từ gốc $(1;\,1)$ :: MG3.2
+$a,\ b$ :: Đầu vào của việc A và việc B :: MG3.3
+$w_A,\ w_B$ :: Trọng số của teacher A và teacher B; đừng lẫn với $w_1,\ w_2$ là hai ô của một mô hình :: MG3.3
+$\alpha$ :: Trọng số loss của việc A; việc B nhận $1-\alpha$ :: MG3.3
+$L(w)$ :: Loss chưng cất: so câu trả lời của student với từng teacher, không so trọng số :: MG3.3
+$\theta$ :: Tham số duy nhất trong ví dụ hai nhiệm vụ của MI1 :: MG3.4

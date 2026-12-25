@@ -1,0 +1,3 @@
+# bài | cảnh1[,cảnh2] | câu dẫn
+vl-vit-clip | vl1grid,vl1clip | Hãy nhìn hình bên phải lớn lên nhanh hơn số token bao nhiêu. Tới cảnh ba ảnh ba câu, so hàng của ảnh mèo với cột của câu “ghế trống”.
+vl-connector | vl2pipe,vl2freeze | Theo dõi phần xanh lá bé xíu ở cuối chuỗi: đó là chỗ duy nhất có loss. Ở cảnh hai đường cong, nhìn đường của chữ trong lúc mô hình chỉ học từ ảnh.

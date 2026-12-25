@@ -18,19 +18,21 @@ Mô hình giải toán đúng 90%, viết code đúng 90%. Đưa cho nó một �
 - Phân biệt "student thiếu thông tin" với "student có thông tin mà chưa biết dùng".
 - Tính khoảng có thể của tỉ lệ thành công cả hai kỹ năng, từ tỉ lệ của từng kỹ năng.
 - Dựng hai student cùng khớp hoàn hảo dữ liệu huấn luyện nhưng khác nhau ở tổ hợp mới.
-.pre Chương 6, KD5, xác suất có điều kiện và OD2.
-.next MR8, MR9 và các dự án đánh giá nhiệm vụ kết hợp.
+.pre Chương 6 về nhiều teacher; xác suất có điều kiện ở PB1; KD5 về giới hạn của student; OD2 về những tiền tố student ghé qua.
+.next MR8 về đo việc giữ và lấy lại kỹ năng cũ, MR9 về cách đánh giá cho đáng tin.
 [[/]]
 
 ## MI3.1 | Người chọn teacher biết gì, student thấy gì?
 
 Hai thầy cùng chấm một bài văn. Thầy A thích viết ngắn, thầy B thích viết dài. Hôm nay ai chấm thì chỉ phòng giáo vụ biết, còn học sinh không được báo. Em ấy nên viết ngắn hay dài? Học chăm tới mấy cũng không trả lời được, vì thông tin cần thiết không nằm trong tay em.
 
-Pipeline nhiều teacher rất dễ tạo ra tình huống ấy. Bộ định tuyến chọn teacher bằng nhãn miền, tên chuyên gia, đáp án ẩn hoặc mức suy nghĩ. Những thứ đó giúp *chọn teacher*, nhưng không tự chui vào prompt của *student*.
+Pipeline nhiều teacher rất dễ tạo ra tình huống ấy. Bộ định tuyến, tức phần quyết định prompt nào gửi cho teacher nào, thường dựa vào nhãn miền, tên chuyên gia, đáp án ẩn hoặc mức suy nghĩ. Những thứ đó giúp *chọn teacher*, nhưng không tự chui vào prompt của *student*.
 
-Đặt vào con số. Với cùng một prompt $x$, một nửa số lần ta dùng teacher A, một nửa dùng teacher B. A cho $q_A(Y=1)=0{,}9$, B cho $q_B(Y=1)=0{,}1$. Student chỉ thấy $x$, nên nó chỉ có một phân phối $p(Y\mid x)$ cho cả hai trường hợp. Với forward KL, lựa chọn tốt nhất là ở giữa: $p(Y=1\mid x)=1/2$. Không giống thầy nào cả.
+Thử với hai teacher ở MI2. Cùng một prompt $x$, một nửa số lần ta dùng teacher A, một nửa dùng teacher B. A cho $q_A(Y=1)=0{,}9$, B cho $q_B(Y=1)=0{,}1$. Student chỉ thấy $x$, nên nó chỉ có một phân phối $p(Y\mid x)$ cho cả hai trường hợp. Với forward KL, lựa chọn tốt nhất là trung bình cộng của hai đích: $p(Y=1\mid x)=\frac12\cdot0{,}9+\frac12\cdot0{,}1=1/2$. Nó không giống thầy nào cả, và loss kẹt ở mức sàn khoảng $0{,}368$ nat mà bạn đã tính.
 
-Giờ thêm vào prompt một nhãn $Z$ cho biết đang theo A hay B, có mặt cả lúc huấn luyện lẫn lúc triển khai. Student đủ linh hoạt sẽ học hai phân phối riêng và khớp cả hai. Mâu thuẫn biến mất mà không cần mô hình to hơn. Vì vậy trước khi đổ cho năng lực của mô hình, hãy lập một bảng bốn cột: teacher, bộ định tuyến, student và người chấm, mỗi bên thấy những gì.
+Giờ thêm vào prompt một nhãn $Z$ cho biết đang theo A hay B, có mặt cả lúc huấn luyện lẫn lúc triển khai. Student đủ linh hoạt sẽ học hai phân phối riêng, khớp cả hai, và mức sàn về $0$ mà không cần mô hình to hơn.
+
+Con robot ở [R12](lesson:rl-pomdp) từng kẹt y như vậy: trạm sạc chỉ nằm ở một phía hành lang, mà nhìn hai phía thì giống hệt nhau. Thứ cứu được nó là thêm thông tin, chứ không phải thêm sức tính. Vì vậy trước khi đổ cho năng lực của mô hình, hãy lập một bảng bốn cột: teacher, bộ định tuyến, student và người chấm, mỗi bên thấy những gì.
 
 [[4 anim]]
 % scene=route id=anim-mi-conditioning-composition-1
@@ -54,36 +56,46 @@ Khi điểm tăng, hãy chấm ở vài mức ngân sách token khác nhau. Nh�
 
 ## MI3.3 | 90% và 90% thì ra bao nhiêu?
 
-Một student làm tốt đề toán, tốt đề code và biết nghe chỉ dẫn, mỗi thứ trong một đề riêng. Ta gọi đó là *tích hợp* kỹ năng. *Kết hợp* kỹ năng đòi hỏi nhiều hơn: trong cùng một đề phải suy ra công thức, viết code chạy đúng, rồi trả kết quả đúng định dạng cho công cụ. Điểm từng cột tăng chưa nói được đề kết hợp cũng tăng.
+Giả sử chuyện thông tin đã ổn, student thấy đủ những gì nó cần. Giờ mới tới câu hỏi ở đầu bài. Một student làm tốt đề toán, tốt đề code và biết nghe chỉ dẫn, mỗi thứ trong một đề riêng. Ta gọi đó là *tích hợp* kỹ năng. *Kết hợp* kỹ năng đòi hỏi nhiều hơn: trong cùng một đề phải suy ra công thức, viết code chạy đúng, rồi trả kết quả đúng định dạng cho công cụ. Điểm từng cột tăng chưa nói được đề kết hợp cũng tăng.
 
-Gọi $A$ là "phần toán đúng", $B$ là "phần code đúng", cùng đo trên một bộ đề kết hợp. Xác suất cả hai cùng đúng bị kẹp như sau:
+Gọi $A$ là "phần toán đúng", $B$ là "phần code đúng", cùng đo trên một bộ đề kết hợp. Ở MI2, ta tính tỉ lệ ít nhất một người đúng bằng cách cộng hai phần rồi trừ phần chung. Chuyển vế, phần chung là $P(A)+P(B)-P(A\cup B)$. Vì $P(A\cup B)$ không vượt quá $1$, phần chung ít nhất phải bằng $P(A)+P(B)-1$. Nó cũng không thể lớn hơn phần nhỏ hơn trong hai phần. Vậy nó bị kẹp như sau:
 
 $$\max\big(0,\;P(A)+P(B)-1\big)\;\le\;P(A\cap B)\;\le\;\min\big(P(A),P(B)\big)$$
 
-Với $P(A)=P(B)=0{,}9$, tỉ lệ cả hai cùng đúng nằm đâu đó từ $0{,}8$ tới $0{,}9$. Đầu thấp ứng với việc hai lỗi luôn rơi vào hai đề khác nhau; đầu cao ứng với việc hai lỗi luôn đi cùng nhau. Phép nhân $0{,}9\times0{,}9=0{,}81$ mà ta hay làm theo phản xạ chỉ đúng khi hai lỗi độc lập.
+Với $P(A)=P(B)=0{,}9$, tỉ lệ cả hai cùng đúng nằm đâu đó từ $0{,}8$ tới $0{,}9$.
+
+:::slow Đếm trên mười đề
+Student làm mười đề, mỗi đề có phần toán và phần code. Toán sai đúng một đề, code cũng sai đúng một đề. Nếu toán sai ở đề 3 còn code sai ở đề 7 thì hỏng mất hai đề, còn tám đề trọn vẹn: $0{,}8$. Nếu cả hai cùng sai ở đề 3 thì chỉ hỏng một, còn chín đề: $0{,}9$. Hai bảng điểm từng phần giống hệt nhau trong cả hai trường hợp, nên chỉ nhìn chúng thì không biết mình đang ở đâu.
+:::
+
+Phép nhân $0{,}9\times0{,}9=0{,}81$ mà ta hay làm theo phản xạ chỉ đúng khi hai lỗi độc lập.
 
 Còn nếu $90\%$ toán đo trên bộ đề toán và $90\%$ code đo trên bộ đề code thì sao? Khi đó ngay cả khoảng $[0{,}8;0{,}9]$ cũng không dùng được, vì hai con số không nói về cùng một bộ đề. Hãy định nghĩa thế nào là một đề kết hợp rồi đo thẳng trên nó.
 
 ## MI3.4 | Khớp hoàn hảo dữ liệu mà vẫn có hai cách hiểu
 
-Giả sử KL huấn luyện đã về đúng $0$. Student giờ là bản sao của teacher chưa? Ta dựng một ví dụ nhỏ để thử.
+Đo thẳng trên đề kết hợp thì tốn công, nên dễ nảy ra ý tìm một đường tắt: cứ hạ KL huấn luyện về đúng $0$, student thành bản sao của teacher, mà teacher thì ghép được. Ta dựng một ví dụ nhỏ để thử xem đường tắt ấy có đi được không.
 
 Đầu vào gồm hai bit $x=(u,v)$, có bốn khả năng. Dữ liệu huấn luyện chỉ chứa $00$ và $11$. Teacher cho xác suất $Y=1$ là $0{,}1$ ở $00$ và $0{,}9$ ở $11$. Hai student sau đều hợp lệ:
 
 - Student thứ nhất nhìn bit đầu: $p_{\text{first}}(Y=1\mid u,v)=0{,}1+0{,}8u$.
 - Student thứ hai nhìn bit sau: $p_{\text{second}}(Y=1\mid u,v)=0{,}1+0{,}8v$.
 
-Trên $00$ và $11$ hai bit luôn bằng nhau, nên hai student trả lời y hệt teacher, KL bằng $0$ cả hai. Đưa đầu vào $10$: student thứ nhất nói $0{,}9$, student thứ hai nói $0{,}1$. Với $01$ thì đảo lại. Ai đúng? Tùy quy tắc thật dựa vào $u$ hay $v$, và dữ liệu huấn luyện không hé lộ điều đó.
+Trên $00$ và $11$ hai bit luôn bằng nhau, nên hai student trả lời y hệt teacher, KL bằng $0$ cả hai. Đưa đầu vào $10$: student thứ nhất nói $0{,}9$, student thứ hai nói $0{,}1$. Với $01$ thì đảo lại. Bên nào đúng còn tùy quy tắc thật dựa vào $u$ hay $v$, và dữ liệu huấn luyện không hé lộ điều đó.
 
 Ví dụ này không nói rằng mạng nơ-ron không thể tổng quát hóa. Kiến trúc, cách huấn luyện hoặc chỉ một ví dụ $10$ có thể đẩy mô hình về đúng quy tắc. Nó chỉ cho thấy rằng loss huấn luyện bằng $0$ không phân xử được hai cách hiểu. Muốn biết student chọn cách nào, bạn phải hỏi nó ở $10$ và $01$.
 
+:::far Hai cột luôn bằng nhau, vô số nghiệm
+Trong dữ liệu huấn luyện, $u$ và $v$ là hai cột giống hệt nhau. [LA2](lesson:la-projection) đã gặp cảnh ấy: một phương trình cho hai ẩn thì có vô số nghiệm khớp hoàn hảo, và pseudoinverse chọn nghiệm ngắn nhất. Ở đây nghiệm ngắn nhất chia đều công, $0{,}1+0{,}4u+0{,}4v$. Nó cũng có KL huấn luyện bằng $0$, và trả lời $0{,}5$ tại $10$: một cách hiểu thứ ba. Cách chữa ở LA2 cũng là cách chữa ở đây, kiếm dữ liệu trong đó hai bit thay đổi riêng rẽ.
+:::
+
 ## MI3.5 | On-policy có tự lấp chỗ trống không?
 
-Bạn có thể hy vọng: on-policy để student tự sinh, nó sẽ ghé nhiều nơi hơn, vậy chỗ trống tự được lấp. Đúng một nửa.
+Bạn có thể hy vọng rằng on-policy sẽ lo việc ấy: student tự sinh thì ghé nhiều nơi hơn, chỗ trống dần được lấp. Hy vọng này đúng với tiền tố, còn với prompt thì không.
 
 Rollout của student mở ra những *tiền tố* mới bên dưới các prompt đã có, trong đó có những đoạn viết dở và sai mà bài giải mẫu không bao giờ chứa. Đó là lợi ích thật. Nhưng nếu bộ lấy mẫu chưa từng đưa ra một *prompt* vừa toán vừa công cụ, student cũng chẳng tự nghĩ ra prompt ấy để luyện. Vậy nên hãy ghi riêng ba thứ: phủ được những prompt nào, phủ được những tiền tố nào, và ở đó teacher có trả lời được không. [OD2](lesson:od-state-coverage) nói kỹ về phân phối tiền tố và việc dùng lại dữ liệu cũ.
 
-Khi đề đã là đề kết hợp, việc chọn teacher cũng khó hơn. Giao cả đề cho teacher toán thì chưa chắc nó chấm được phản hồi của công cụ. Đổi teacher theo từng token thì phần viết tiếp có thể thiếu nhất quán. [KD3](lesson:kd-mixtures) phân biệt việc chọn một teacher cho cả câu với việc trộn ở từng token. Nên xem kỹ nhãn của teacher ở những chỗ chuyển từ kỹ năng này sang kỹ năng kia, rồi so các cách định tuyến cứng, trộn đích và dạy theo giai đoạn trên cùng một bộ đề kết hợp.
+Khi đề đã là đề kết hợp, việc chọn teacher cũng khó hơn. Giao cả đề cho teacher toán thì chưa chắc nó chấm được phản hồi của công cụ. Đổi teacher theo từng token thì phần viết tiếp có thể thiếu nhất quán: ở [KD3](lesson:kd-mixtures), một teacher luôn viết AA, một teacher luôn viết BB, mà trộn từng token thì nửa số câu là AB và BA, thứ chẳng teacher nào viết. Nên xem kỹ nhãn của teacher ở những chỗ chuyển từ kỹ năng này sang kỹ năng kia, rồi so các cách định tuyến cứng, trộn đích và dạy theo giai đoạn trên cùng một bộ đề kết hợp.
 
 ## MI3.6 | Bảng đánh giá phải có những ô giao nhau
 

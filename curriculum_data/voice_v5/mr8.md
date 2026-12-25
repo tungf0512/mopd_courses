@@ -18,13 +18,13 @@ Student học toán xong thì học code, học code xong thì học làm theo c
 - Tính mức quên và mức ảnh hưởng ngược từ bảng điểm theo giai đoạn.
 - So học lần lượt, học có ôn lại, học xen kẽ và MOPD.
 - Thiết kế thí nghiệm không lẫn ảnh hưởng của thứ tự học với ảnh hưởng của cách giao teacher.
-.pre B3, U7, O1 và MR3 đến MR6.
-.next MR9 và MR10.
+.pre B3 về học thật và học thuộc, U7 về lý do RL quên ít hơn SFT, O1 về những chỗ dữ liệu không phủ tới, MR3 đến MR6 về ngân sách, teacher, bước cập nhật và loại đích.
+.next MR9 dạy cách hỏi vặn từng con số trong bảng này, MR10 biến một miền đứng yên thành thí nghiệm.
 [[/]]
 
 ## MR8.1 | Vừa học được cái mới, vừa giữ được cái cũ
 
-Ai từng học hai ngoại ngữ liền nhau đều biết cảm giác này: tiếng mới vào thì tiếng cũ mòn đi. Mô hình cũng phải cân bằng giữa **dẻo** (học được cái mới) và **ổn định** (giữ được cái cũ). Với toán, code, làm theo chỉ dẫn và agent cùng nằm trong một bộ tham số, điểm trung bình có thể đẹp trong khi một kỹ năng đang sụp. Vì vậy ta theo dõi vài con số cùng lúc: điểm tốt nhất từng đạt, điểm cuối cùng, ảnh hưởng ngược lên việc cũ, điểm của miền yếu nhất, và diện tích dưới đường học. Con số đầu tiên cần định nghĩa cẩn thận là *mức quên*.
+Ai từng học hai ngoại ngữ liền nhau đều biết cảm giác này: tiếng mới vào thì tiếng cũ mòn đi. Mô hình cũng phải cân bằng giữa **dẻo** (học được cái mới) và **ổn định** (giữ được cái cũ). Với toán, code, làm theo chỉ dẫn và agent cùng nằm trong một bộ tham số, điểm trung bình có thể đẹp trong khi một kỹ năng đang sụp. Vì vậy ta theo dõi vài con số cùng lúc: điểm tốt nhất từng đạt, điểm cuối cùng, ảnh hưởng ngược lên việc cũ, điểm của miền yếu nhất, và diện tích dưới đường học. Con số đầu tiên cần định nghĩa cẩn thận là *mức quên*. Ở [NE3](lesson:ne-stage-selection), bạn đã đo nó cho từng kỹ năng qua ba công đoạn: đỉnh từng đạt trừ điểm hiện tại. Ở đây ta lấy trung bình của nó trên mọi nhiệm vụ cũ:
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): F=\frac1{D-1}\sum_{d=1}^{D-1}\left(\max_{d\le t\le D}R_{t,d}-R_{D,d}\right),\qquad D>1.
@@ -70,29 +70,33 @@ Giả sử MOPD giữ kỹ năng cũ tốt hơn. Nhờ có nhiều teacher, nh�
 
 ## MR8.3 | Đọc một bảng điểm như đọc bệnh án
 
-Student học lần lượt A, B rồi C. Sau mỗi giai đoạn, ta kiểm tra lại mọi thứ nó đã học và ghi thành bảng: mỗi hàng một checkpoint, mỗi cột một nhiệm vụ. Một con số duy nhất ở cuối giống như chỉ xem nhiệt độ lúc ra viện: bạn không biết A bắt đầu tụt từ khi nào, hay B đã từng tốt tới đâu. Mức quên của A là đỉnh từng đạt sau khi học A, trừ điểm A ở cuối. Hãy ghi rõ được tìm đỉnh ở những mốc nào. Nếu bạn dò đỉnh trên tập test hết lần này tới lần khác, chính việc dò ấy làm con số bị lệch.
+Student học lần lượt A, B rồi C. Sau mỗi giai đoạn, ta kiểm tra lại mọi thứ nó đã học và ghi thành bảng: mỗi hàng một checkpoint, mỗi cột một nhiệm vụ. Một con số duy nhất ở cuối giống như chỉ xem nhiệt độ lúc ra viện: bạn không biết A bắt đầu tụt từ khi nào, hay B đã từng tốt tới đâu. Mức quên của A là đỉnh từng đạt sau khi học A, trừ điểm A ở cuối. Hãy ghi rõ được tìm đỉnh ở những mốc nào. Nếu bạn dò đỉnh trên tập test hết lần này tới lần khác, chính việc dò ấy làm con số bị lệch: số lớn nhất trong nhiều lần đo nhiễu thường cao hơn thực lực, đúng "lời nguyền của người thắng" ở [SY2](lesson:sy-selection-validity).
 
 Đọc bảng trong đoạn mã, tính theo điểm phần trăm. A đạt 80 sau giai đoạn đầu, còn 73 sau khi học B, còn 61 sau khi học C. Vậy A quên $80-61=19$ điểm. B đạt 76, cuối cùng còn 72, quên 4 điểm. Trung bình là $(19+4)/2=11{,}5$ điểm, và điểm thấp nhất ở cuối là 61. Bây giờ thêm một chi tiết: trước khi học gì, student chỉ được 40 ở A. Vậy 61 vẫn là tiến bộ. *Đã quên* và *vẫn giỏi hơn lúc đầu* cùng đúng một lúc. Báo cáo chỉ khoe mức tăng so với ban đầu sẽ giấu mất 19 điểm kia.
 
-Cách chống quên quen thuộc nhất là ôn lại (replay): trộn dữ liệu cũ vào khi học cái mới. Một cách khác là thêm loss giữ student gần phân phối của mô hình cũ hoặc teacher cũ. Cả hai đều phải chọn prompt nào để ôn. Nếu chỉ ôn vài câu dễ, KL nhỏ ở mấy câu ấy chẳng nói gì về cả miền rộng. Có khi dữ liệu cũ không giữ được, vì chi phí hoặc vì quyền truy cập. Hãy nói rõ bạn đang ôn bằng dữ liệu thật, dữ liệu tổng hợp, hay chỉ còn teacher cũ để hỏi. Đó là ba bài toán khác nhau.
+Cách chống quên quen thuộc nhất là ôn lại (replay): trộn dữ liệu cũ vào khi học cái mới. Một cách khác là thêm loss giữ student gần phân phối của mô hình cũ hoặc teacher cũ. Cả hai đều phải chọn prompt nào để ôn. Nếu chỉ ôn vài câu dễ, KL nhỏ ở mấy câu ấy chẳng nói gì về cả miền rộng. Kho ôn tập giống bộ dữ liệu của offline RL ở [O1](lesson:orl-intro): nó im lặng ở những chỗ nó không phủ, còn mô hình thì vẫn đổi ở đó.
+
+Có khi dữ liệu cũ không giữ được, vì chi phí hoặc vì quyền truy cập. Hãy nói rõ bạn đang ôn bằng dữ liệu thật, dữ liệu tổng hợp, hay chỉ còn teacher cũ để hỏi. Đó là ba bài toán khác nhau.
 
 MOPD có thêm một thứ quý: kho checkpoint teacher. Nhưng có teacher trong kho chưa đủ. Nếu suốt giai đoạn C bạn không hỏi teacher A lần nào, tham số dùng chung vẫn bị đẩy đi và student vẫn quên A. Còn nếu bạn hỏi A bằng những câu của miền C, câu trả lời có thể chẳng đụng tới kỹ năng cần giữ. Chọn prompt nào, hỏi ai, dựng đích ra sao: ba quyết định ấy cộng lại mới cho biết vùng nào được neo giữ. Thêm chính student cũ vào danh sách teacher cũng vậy, nó là một thiết kế cần đo, chưa phải tấm bảo hiểm.
 
 Vì sao điểm trung bình hay đánh lừa ta? Phương pháp X đạt 90, 90 và 30, trung bình 70. Phương pháp Y đạt 68 ở cả ba, trung bình 68. X thắng về trung bình, nhưng nếu nhiệm vụ thứ ba là bắt buộc thì bạn sẽ chọn Y. Hãy báo cả trung bình, điểm miền yếu nhất và từng cột, rồi để người đọc tự cân nhắc. Khi các điểm có thang đo khác nhau, đừng cộng thẳng. Chọn một cách chuẩn hóa, công khai nó, và đừng đổi trọng số sau khi đã nhìn kết quả.
 
-Thứ tự học có thể làm nên cả sự khác biệt. Ít nhất hãy chạy A→B→C và C→B→A, cùng ngân sách mỗi miền, cùng các bản teacher, cùng cách chọn checkpoint. Thêm nhánh học xen kẽ để tách ảnh hưởng của lịch học khỏi ảnh hưởng của loại đích. Nếu một phương pháp chỉ thắng ở một thứ tự, coi chừng nó chỉ đang hưởng lợi từ miền học sau cùng. Đánh giá thêm một mô hình không hề cập nhật để biết bộ test dao động bao nhiêu. Dùng bootstrap theo cặp trên các prompt khi so hai checkpoint, và nhiều seed huấn luyện để biết việc học dao động ra sao. Đó là hai nguồn bất định riêng, đừng nhét chung vào một thanh sai số.
+Còn một thứ nữa không hiện trong bảng là thứ tự học. Ít nhất hãy chạy A→B→C và C→B→A, cùng ngân sách mỗi miền, cùng các bản teacher, cùng cách chọn checkpoint. Thêm nhánh học xen kẽ để tách ảnh hưởng của lịch học khỏi ảnh hưởng của loại đích. Nếu một phương pháp chỉ thắng ở một thứ tự, coi chừng nó chỉ đang hưởng lợi từ miền học sau cùng. Cũng đánh giá lại một mô hình không hề cập nhật để biết riêng phép đo dao động bao nhiêu.
+
+Khi tính sai số, dùng bootstrap theo cặp trên các prompt khi so hai checkpoint, và nhiều seed huấn luyện để biết việc học dao động ra sao. Đó là hai nguồn bất định riêng, đừng nhét chung vào một thanh sai số.
 
 Trong thực tế, hãy chốt trước ba thứ: kỹ năng nào bắt buộc phải giữ, cho phép tụt bao nhiêu, và ôn lại tốn tối đa bao nhiêu. Khi huấn luyện, dùng một tập validation nhỏ để chọn lịch và điểm dừng. Chỉ mở tập test khi công thức huấn luyện đã khóa. Nếu KL trên prompt mới đi cùng với mức quên, nó có thể làm chuông báo động rẻ tiền, nhưng vẫn phải định kỳ kiểm tra lại việc cũ. Và khi viết kết luận, hãy nói đúng phần đã đo: các kỹ năng này được giữ, theo quy trình này.
 
 ## MR8.4 | Một ví dụ cố tình không thể giữ cả hai
 
-Để nhìn sự quên ở dạng trần trụi nhất, ta thu nhỏ mô hình còn đúng một tham số $\theta$. Miền A có logit $\theta$, miền B có logit $-\theta$. A càng dễ thành công thì B càng khó, hai xác suất luôn cộng lại bằng 1. Trong dự án mẫu ở MR10, ta học A trước: xác suất thành công của A lên khoảng $0{,}79$. Rồi học B: B lên $0{,}69$, còn A rơi xuống $0{,}31$. Nếu lúc học B vẫn dành 25% để ôn A, kết quả là khoảng $0{,}45$ cho A và $0{,}55$ cho B. Ôn lại giữ được một phần A, và B phải trả giá. Ví dụ này được dựng cho hai miền giành nhau một tham số. Mô hình thật rộng hơn nhiều, nên đừng đọc nó như bằng chứng rằng MOPD luôn phải quên như thế.
+Để nhìn sự quên ở dạng trần trụi nhất, ta thu nhỏ mô hình còn đúng một tham số $\theta$. Miền A có logit $\theta$, miền B có logit $-\theta$. A càng dễ thành công thì B càng khó, hai xác suất luôn cộng lại bằng 1. Trong dự án mẫu ở MR10, ta học A trước: xác suất thành công của A lên khoảng $0{,}79$. Rồi học B: B lên $0{,}69$, còn A rơi xuống $0{,}31$. Nếu lúc học B vẫn dành 25% để ôn A, kết quả là khoảng $0{,}45$ cho A và $0{,}55$ cho B. Ôn lại giữ được một phần A, và B phải trả giá. [MT3](lesson:mt-continuation-retention) đã vẽ cùng một cảnh bằng hai parabol trên một tham số, với phần dữ liệu cũ là lực kéo ngược lại. Ví dụ này được dựng cho hai miền giành nhau một tham số. Mô hình thật rộng hơn nhiều, nên đừng đọc nó như bằng chứng rằng MOPD luôn phải quên như thế.
 
 Khi chuyển sang mô hình thật, bảng cần có là checkpoint nhân với miền, kèm một đối chứng không cập nhật, các lịch học một miền và học xen kẽ, và nhánh ôn lại, tất cả cùng ngân sách. Ghi cả những miền mà ôn lại làm tệ đi. Cũng để riêng ba loại số: xác suất tính từ ví dụ nhỏ, số câu đúng đếm được trên mô hình thật, và khoảng bất định từ bootstrap. Một xác suất ra từ hàm sigmoid không phải là độ chính xác trên benchmark.
 
 ## MR8.5 | Nghe Nathan Lambert bàn về regularization
 
-Vì sao SFT hay làm mô hình quên, còn RL thì có vẻ ít hơn? Bài giảng dưới đây bàn đúng câu này. Trước khi xem, hãy thử viết ra dự đoán của bạn.
+Vì sao SFT hay làm mô hình quên, còn RL thì có vẻ ít hơn? U7 trả lời bằng khoảng cách KL: RL thường tìm được lời giải nằm gần mô hình gốc hơn. Bài giảng dưới đây bàn thêm về câu này. Trước khi xem, hãy thử viết ra dự đoán của bạn.
 
 [[23 reflist]]
 % khối giữ nguyên, không sửa
@@ -102,13 +106,13 @@ Vì sao SFT hay làm mô hình quên, còn RL thì có vẻ ít hơn? Bài giả
 
 ## MR8.6 | Ít ngã hơn hay đứng dậy giỏi hơn?
 
-Một agent trước đây hay mở nhầm thư mục nhưng biết quay lại. Sau đợt huấn luyện mới, nó hiếm khi mở nhầm, và điểm trung bình tăng. Tuy nhiên, nếu lỡ mở nhầm, nó lại không biết quay lại nữa. Điểm chung không cho bạn thấy điều đó. Hãy giữ một bộ kiểm tra gồm sẵn những tình huống đã lỡ sai, bên cạnh việc chạy thử như khi triển khai. Bộ đầu đo khả năng gỡ lỗi, bộ sau đo cả hai thứ trộn lại.
+Bảng checkpoint nhân với miền vẫn có thể giấu một kiểu quên, vì mỗi ô gộp hai khả năng khác nhau. Một agent trước đây hay mở nhầm thư mục nhưng biết quay lại. Sau đợt huấn luyện mới, nó hiếm khi mở nhầm, và điểm trung bình tăng. Tuy nhiên, nếu lỡ mở nhầm, nó lại không biết quay lại nữa. Điểm chung không cho bạn thấy điều đó. Hãy giữ một bộ kiểm tra gồm sẵn những tình huống đã lỡ sai, bên cạnh việc chạy thử như khi triển khai. Bộ đầu đo khả năng gỡ lỗi, bộ sau đo cả hai thứ trộn lại.
 
 Còn một cái bẫy trong kho ôn tập. Khi teacher được cập nhật mà nhãn cũ vẫn nằm trong kho, bạn đang dạy theo hai người thầy. Ghi phiên bản teacher cho từng dòng. Khi điểm tụt, hãy tách ba nguyên nhân: nhãn đổi, trạng thái không được ghé tới, hay mô hình hết sức chứa. [OD2](lesson:od-state-coverage) có một bảng tính xem mỗi nhóm trạng thái chiếm bao nhiêu ảnh hưởng giữa dữ liệu mới và dữ liệu ôn.
 
 ## MR8.7 | Giữ gần ai, và giữ ở đâu?
 
-"Giữ student gần mô hình cũ" nghe rõ ràng cho tới khi bạn hỏi: cũ là bản nào? Có thể là bản khởi đầu đóng băng, bản của giai đoạn trước, bản trung bình động (EMA), hoặc chính bản đang học. Bốn điểm neo này hành xử khác nhau. EMA đi theo student nên sau nhiều bước có thể đã rời xa điểm khởi đầu. Còn neo vào chính bản đang học thì hai bên luôn trùng nhau, chẳng tạo ra lực kéo nào. Vậy trước khi gọi một teacher là "neo", hãy chốt ba điều: giữ ở miền và trạng thái nào, điểm neo được cập nhật theo lịch nào, cho phép tụt bao nhiêu.
+"Giữ student gần mô hình cũ" nghe rõ ràng cho tới khi bạn hỏi: cũ là bản nào? Có thể là bản khởi đầu đóng băng, bản của giai đoạn trước, bản trung bình động (EMA), hoặc chính bản đang học. Mục 6.5 đã gặp bốn kiểu này khi teacher là chính student, và chúng hành xử khác nhau. EMA đi theo student nên sau nhiều bước có thể đã rời xa điểm khởi đầu. Còn neo vào chính bản đang học thì hai bên luôn trùng nhau, chẳng tạo ra lực kéo nào. Vậy trước khi gọi một teacher là "neo", hãy chốt ba điều: giữ ở miền và trạng thái nào, điểm neo được cập nhật theo lịch nào, cho phép tụt bao nhiêu.
 
 Cũng đừng lẫn giữ kỹ năng với ghép kỹ năng. Làm tốt từng việc cũ chưa cho biết student có làm được việc cần cả hai kỹ năng cùng lúc hay không. [MI3](lesson:mi-conditioning-composition) tách các ô kỹ năng đơn khỏi những tổ hợp chưa từng thấy. Nếu muốn khẳng định cả hai, hãy báo cả bảng checkpoint theo miền lẫn bộ nhiệm vụ ghép.
 
@@ -181,6 +185,10 @@ E: Cùng câu hỏi nhưng thầy khác thì bài học khác. Những đoạn d
 ## MR8.13 | "Gần như không đổi" cần bao nhiêu bằng chứng?
 
 Quay lại câu khẳng định khó nhất: kỹ năng cũ đã được giữ. Với mỗi miền, đặt $\Delta_d$ là điểm mô hình mới trừ điểm mô hình cũ, và chốt mức tụt chấp nhận được $\delta_d$ trước khi đo. Từ dữ liệu, tính cận dưới $L_d$ của $\Delta_d$. Nếu $L_d>-\delta_d$, ta có cơ sở để nói miền $d$ không kém hơn quá mức cho phép. Còn nếu $\Delta_d$ ước lượng gần 0 mà khoảng bất định rất rộng, bạn vẫn chưa biết gì nhiều.
+
+:::slow Tụt 1 điểm thì đạt, không tụt điểm nào thì chưa?
+Cho phép tụt $\delta=3$ điểm, và lấy cận dưới một phía 95% như ở SY1. Miền toán đo được $-1$, sai số chuẩn $0{,}5$: cận dưới là $-1-1{,}645\times0{,}5\approx-1{,}8$, nằm trên $-3$, nên đạt. Miền code đo được đúng $0$, nhưng sai số chuẩn là $3$: cận dưới là $-1{,}645\times3\approx-4{,}9$, nên chưa đạt. Ta không phạt code. Ta chỉ thừa nhận rằng phép đo thô này chưa loại trừ được một cú tụt hơn 3 điểm.
+:::
 
 Trung bình các miền có thể tăng trong khi một miền chưa đủ bằng chứng. Chiều ngược lại cũng phải cẩn thận: không đạt tiêu chuẩn này chưa có nghĩa là miền đó đã tụt quá mức. [SY1](lesson:sy-retention-evidence) phân biệt bốn loại khẳng định: tốt hơn, không kém hơn, tương đương, và đúng cho nhiều miền cùng lúc. Giữ nguyên checkpoint, tập câu hỏi và điểm neo đã chọn, và đừng nới $\delta_d$ sau khi đã thấy đường cong đi xuống. Kết quả trên một bộ đề hữu hạn cũng chưa bao gồm các kỹ năng ghép nằm ngoài bộ đề.
 

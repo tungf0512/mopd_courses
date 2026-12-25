@@ -19,8 +19,8 @@ Nhiều người bỏ critic vì PPO cho LLM cứ chạy là sụp. Nhưng lỗi
 - Hiểu đầu giá trị chặn bằng arctan, và vì sao mục tiêu của critic nên là phần thưởng thật ($\lambda_V=1$).
 - Nhận ra một explained variance cao giả tạo, và hiểu vì sao chuẩn hóa advantage theo batch lại khuếch đại nhiễu.
 - Nối $\lambda$ theo độ dài ($1-1/(\alpha L)$) với $\lambda=0{,}4^{1/L}$ của Le Critique ở Bài U8.
-.pre U8 (GAE, EV), U9 (critic đặc quyền), R4 (clip của PPO), U13 (SAO).
-.next U15 (EasyPPO, cách khác để giữ critic ổn định), U19 (tổng hợp và công cụ kiểm tra công thức huấn luyện).
+.pre U8 (GAE, EV và $\lambda$ theo độ dài), U9 (critic được xem đáp án), R4 (clip của PPO), U13 (SAO, nơi critic hỏng kéo điểm xuống rõ rệt).
+.next U15 (EasyPPO, khi critic hỏng vì dữ liệu bị lọc và nhiễu), U19 (tổng hợp và công cụ kiểm tra công thức huấn luyện).
 [[/]]
 
 ## U14.1 | Một bài kiểm tra mà ai cũng phải đỗ
@@ -29,7 +29,7 @@ Khi một lần huấn luyện RL thất bại, bạn khó biết tại sao. Mô
 
 Nhóm tác giả gỡ rối bằng cách loại sẵn hai nguyên nhân đầu. Họ lấy DeepSeek-R1-Distill-Qwen-1.5B và chọn ra 1.460 bài toán mà mô hình này **vốn đã giải được**. Đủ năng lực, đủ tín hiệu. Vậy một công thức tốt phải đẩy phần thưởng trên tập nhỏ ấy lên gần $100\%$. Không lên được thì chỉ còn một nghi phạm là phần tối ưu.
 
-Sau đó họ sửa mỗi lần một thành phần, giữ lại những gì đã sửa trước đó. Thí nghiệm bắt đầu từ một commit của verl ngày 16/6/2026. Mỗi iteration có 1.024 quỹ đạo, minibatch 256, đi một epoch, tức bốn minibatch. Learning rate là `1e-6` cho policy và `1e-5` cho critic, chạy 1.500 iteration. Song song đó, AIME 2025 avg@32 được theo dõi như thước đo giữ riêng, để biết mô hình học thật hay chỉ thuộc bài.
+Sau đó họ sửa mỗi lần một thành phần, giữ lại những gì đã sửa trước đó. Thí nghiệm bắt đầu từ một commit ngày 16/6/2026 của verl, một framework RL cho LLM mà nhiều người dùng làm bản gốc. Mỗi iteration có 1.024 quỹ đạo, minibatch 256, đi một epoch, tức bốn minibatch. Learning rate là `1e-6` cho policy và `1e-5` cho critic, chạy 1.500 iteration. Song song đó, AIME 2025 avg@32 được theo dõi như thước đo giữ riêng, để biết mô hình học thật hay chỉ thuộc bài.
 
 [[3 anim]]
 % scene=gae id=anim-u-bpco-1
@@ -43,9 +43,9 @@ Sau đó họ sửa mỗi lần một thành phần, giữ lại những gì đ�
 
 ## U14.2 | Bước 1: cho mọi token cùng một khoảng đi lại
 
-PPO đặt một ngưỡng tỉ lệ $\varepsilon$ chung cho mọi token: đi quá $\pm20\%$ chẳng hạn thì surrogate phẳng ra, không còn khuyến khích đi tiếp. Nghe công bằng, cho tới khi bạn đổi sang xác suất tuyệt đối. Token có xác suất $0{,}7$ được đi thêm $0{,}14$. Token có xác suất $0{,}001$ chỉ được đi thêm $0{,}0002$. Với từ điển cỡ lớn, những token hiếm gần như không được khuyến khích nhích đi đâu cả.
+PPO đặt một ngưỡng tỉ lệ $\varepsilon$ chung cho mọi token: đi quá $\pm20\%$ chẳng hạn thì surrogate, tức mục tiêu mà PPO thật sự tối ưu, phẳng ra và không còn khuyến khích đi tiếp. Nghe công bằng, cho tới khi bạn đổi sang xác suất tuyệt đối. Token có xác suất $0{,}7$ được đi thêm $0{,}14$. Token có xác suất $0{,}001$ chỉ được đi thêm $0{,}0002$. Với từ điển cỡ lớn, những token hiếm gần như không được khuyến khích nhích đi đâu cả.
 
-**DPPO** (Divergence PPO, biến thể total variation nhị phân) sửa bằng cách thay $\varepsilon$ bằng $\varepsilon/\mu(y_t\mid s_t)$, trong đó $\mu$ là policy đã sinh ra dữ liệu. Chia như vậy rồi thì ngưỡng nằm ở
+**DPPO** (Divergence PPO, biến thể total variation nhị phân) sửa bằng cách thay $\varepsilon$ bằng $\varepsilon/\mu(y_t\mid s_t)$, trong đó $\mu$ là policy đã sinh ra dữ liệu. Tỉ lệ chạm ngưỡng khi $\pi_\theta/\mu=1\pm\varepsilon/\mu$. Nhân cả hai vế với $\mu$ được $\pi_\theta=\mu\pm\varepsilon$, nên ngưỡng nằm ở
 
 $$|\pi_\theta(y_t\mid s_t)-\mu(y_t\mid s_t)|=\varepsilon$$
 
@@ -73,6 +73,10 @@ Vậy critic sai kiểu gì mà gây hại đến thế? Nhìn vào các dự đ
 
 Thử vài số với phần thưởng nhị phân: $z=0$ cho $V=0{,}5$, $z=1$ cho $0{,}75$, $z=5$ cho $0{,}937$, và $z=50$ vẫn chỉ là $0{,}9936$. Đạo hàm thì tụt từ $0{,}318$ tại $z=0$ xuống $0{,}0122$ tại $z=5$.
 
+:::far Kẹp bằng gì thì cũng phải xem loss đi cùng
+Critic đang ở $z=5$, đoán $0{,}937$, mà câu trả lời hóa ra sai, $R=0$. Nếu học bằng nửa bình phương sai số, gradient theo $z$ là sai lệch nhân đạo hàm của hàm kẹp: $0{,}937\times0{,}0122\approx0{,}011$. Sai nặng mà gần như không bị kéo về. Với sigmoid và cross-entropy ở [U8](lesson:u-value), gradient theo logit là $p-R$, tức cả $0{,}937$, vì đạo hàm của sigmoid đã triệt tiêu với đạo hàm của log. [IT3](lesson:it-logloss) cho thấy softmax cũng có dạng gọn ấy. Vậy hàm kẹp và loss nên được chọn thành một cặp.
+:::
+
 ## U14.4 | Bước 3: critic đang tự chấm bài của mình
 
 Chặn khoảng giá trị xong, ta hỏi tiếp: critic học theo đáp án nào? Nhiều bản cài dựng đáp án như sau:
@@ -83,13 +87,21 @@ Hãy để ý số hạng cuối. Đáp án có chứa chính dự đoán của 
 
 Hậu quả là explained variance, con số ta vẫn dùng để xem critic giỏi tới đâu, có thể tiến gần 1 trong khi huấn luyện vẫn lảo đảo. Bạn sẽ tự tạo ra tình huống này ở cuối bài: EV bằng $0{,}989$ theo đáp án tự ra, và bằng $-0{,}195$ khi chấm theo phần thưởng thật.
 
-Cách sửa, theo VC-PPO, là **tách hai $\lambda$**. Policy dùng $\lambda_\pi$, critic dùng $\lambda_V$ riêng, và đặt $\lambda_V=1$. Với $\gamma=1$ và phần thưởng chỉ có ở cuối, mọi dự đoán cũ triệt tiêu nhau, đáp án rút lại còn $\hat V_t=R(x,y)$. Đó là một mẫu không lệch của $V^\mu(s_t)$. EV giờ cũng được đo theo phần thưởng thật.
+:::slow Bốn câu trả lời, một critic đoán bừa
+Phần thưởng thật là $1;0;1;0$. Critic cũ đoán bừa $0{,}2;0{,}8;0{,}3;0{,}7$, và ở token kế tiếp nó vẫn đoán y như vậy. Lấy $\lambda=0$ và xét một token giữa câu: chưa có thưởng, nên đáp án chỉ là lời đoán cũ ở token kế tiếp.
+
+Critic mới chép lại bốn số ấy. Theo đáp án tự ra, sai số bằng 0, EV bằng 1. Theo phần thưởng thật, sai số là $0{,}8;-0{,}8;0{,}7;-0{,}7$, phương sai $0{,}565$, lớn hơn cả $0{,}25$ của phần thưởng. EV là $1-0{,}565/0{,}25=-1{,}26$.
+:::
+
+Cách sửa, theo một biến thể PPO đi trước tên là VC-PPO, là **tách hai $\lambda$**. Policy dùng $\lambda_\pi$, critic dùng $\lambda_V$ riêng, và đặt $\lambda_V=1$.
+
+Số 1 ấy gỡ được vòng tự chấm nhờ các lời đoán triệt tiêu nhau. Với $\gamma=1$, mỗi bất ngờ $\delta_t$ là phần thưởng cộng lời đoán ở bước sau trừ lời đoán ở bước này. Cộng tất cả từ $t$ tới cuối, các lời đoán ở giữa gạch nhau, còn $R(x,y)-V_{\phi_{\text{old}}}(s_t)$. Đáp án cộng lại đúng $V_{\phi_{\text{old}}}(s_t)$, nên lời đoán cuối cùng cũng biến mất và $\hat V_t=R(x,y)$. Đó là một mẫu không lệch của $V^\mu(s_t)$. EV giờ cũng được đo theo phần thưởng thật.
 
 ## U14.5 | Bước 4: có những lúc advantage nên nhỏ
 
 Lỗi thứ tư nằm trong một dòng mà gần như ai cũng chép: chuẩn hóa advantage theo batch, $\tilde A=(\hat A-\bar A)/\sigma_A$. Trông nó vô hại, thậm chí có vẻ là thói quen tốt.
 
-Nghĩ xem chuyện gì xảy ra khi policy đã gần tối ưu. Mọi câu trả lời đều tốt gần như nhau, advantage thật tiến về 0, và bước cập nhật đáng ra phải nhỏ dần rồi tắt. Nhưng chia cho $\sigma_A$ thì độ lớn luôn được kéo về 1. Khi tín hiệu thật đã gần hết, thứ được phóng to chỉ còn là nhiễu ước lượng.
+Nghĩ xem chuyện gì xảy ra khi policy đã gần tối ưu. Mọi câu trả lời đều tốt gần như nhau, advantage thật tiến về 0, và bước cập nhật đáng ra phải nhỏ dần rồi tắt. Nhưng chia cho $\sigma_A$ thì độ lớn luôn được kéo về 1. Khi tín hiệu thật đã gần hết, thứ được phóng to chỉ còn là nhiễu ước lượng. [U1](lesson:u-drgrpo) có một chuyện họ hàng: GRPO chia cho độ lệch chuẩn của nhóm, nên nhóm nào điểm gần bằng nhau thì bị phóng to, và Dr. GRPO bỏ phép chia ấy.
 
 Trừ $\bar A$ cũng có chuyện. Lấy ba advantage $0{,}9;\ 0{,}2;\ 0{,}1$, cả ba đều dương, trung bình là $0{,}4$. Trừ đi, hai số sau thành $-0{,}2$ và $-0{,}3$. Hai câu trả lời tốt hơn mong đợi bỗng bị dạy là nên tránh, và mô hình bớt dám khám phá.
 
@@ -103,7 +115,7 @@ Gọi $q(x)$ là thông tin chấm điểm của prompt $x$, như đáp án, l�
 
 $$V^\mu_\phi(s_t,q(x))\approx\mathbb{E}_\mu[R(x,y;q(x))\mid s_t,q(x)]$$
 
-Vì $q(x)$ cố định theo $x$, nó không thay đổi giá trị đúng cần đoán, chỉ làm hàm ấy dễ xấp xỉ hơn. Đây chính là PVF, với đáp án tham chiếu thỏa điều kiện hợp lệ.
+Vì $q(x)$ cố định theo $x$, nó không đổi giá trị đúng cần đoán, chỉ làm hàm ấy dễ xấp xỉ hơn. Đây chính là PVF ở U9: đáp án không đổi theo token policy chọn, nên khi chỉ làm mốc để trừ, lời đoán dựa trên nó không làm lệch gradient.
 
 Kết quả thì tùy nơi. Trên tập nhỏ, huấn luyện nhanh hơn và EV cao hơn, nhưng điểm giữ riêng lên đỉnh sớm rồi giảm, một dấu hiệu của overfit. Khi dùng lời giải chính thức, vốn chỉ có cho 7,3 nghìn trong 40,3 nghìn bài, kết quả vẫn khá lên một chút. Với phần thưởng theo rubric, EV cao hơn mà phần thưởng không tốt hơn. Bài báo kết luận rằng lợi ích tùy nhiệm vụ, nên trong BPCO đây là phần tùy chọn.
 
@@ -115,7 +127,7 @@ Lời giải của VAPO và SAO, được BPCO dùng lại, là cho $\lambda$ l�
 
 $$\lambda_\pi(L)=1-\frac{1}{\alpha L}$$
 
-Khi đó phần còn lại ở token đầu là $(1-\frac{1}{\alpha L})^L\approx e^{-1/\alpha}$. Độ dài $L$ biến mất khỏi kết quả. Câu 1.000 token hay 32.000 token đều giữ được cùng một tỉ lệ, và $\alpha$ trở thành núm vặn duy nhất.
+Khi đó phần còn lại ở token đầu là $(1-\frac{1}{\alpha L})^L$. Vì $\log(1-u)\approx-u$ khi $u$ nhỏ, log của nó xấp xỉ $-L\cdot\frac{1}{\alpha L}=-\frac1\alpha$. Vậy còn lại khoảng $e^{-1/\alpha}$, và độ dài $L$ biến mất khỏi kết quả. Câu 1.000 token hay 32.000 token đều giữ được cùng một tỉ lệ, và $\alpha$ trở thành núm vặn duy nhất.
 
 Bài kiểm tra cho thấy đánh đổi rất rõ. $\lambda_\pi=0{,}99$ cố định khớp tập huấn luyện nhanh nhất nhưng điểm giữ riêng tụt hẳn. $\lambda_\pi=1$ không bị tụt nhưng học chậm. Bản theo độ dài với $\alpha=0{,}4$ cân bằng tốt nhất.
 
@@ -124,6 +136,8 @@ Bạn có thể nhận ra đây là cùng một núm vặn ở ba bài báo, m�
 - **Le Critique** dùng $\lambda=0{,}4^{1/L}$, giữ đúng $40\%$ ở token đầu, tương ứng $\alpha=-1/\ln 0{,}4\approx1{,}09$.
 - **SAO** dùng $\alpha=1{,}5$, giữ khoảng $51\%$.
 - **BPCO** dùng $\alpha=0{,}4$, giữ khoảng $8\%$.
+
+MIRA-AC ở U12 cũng dùng đúng dạng này, chỉ thay số token bằng số quyết định trong episode.
 
 ## U14.8 | Ra khỏi bài kiểm tra nhỏ thì sao?
 

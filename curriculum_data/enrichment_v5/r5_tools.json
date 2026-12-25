@@ -1,0 +1,246 @@
+{
+ "tc-schema": {
+  "num": "TC1",
+  "group": "Gọi công cụ · Định dạng, dữ liệu, cách chấm",
+  "after": "g6-eval",
+  "short": "Từ token tới lời gọi hợp lệ",
+  "title": "Gọi Công Cụ: Từ Chuỗi Token Tới Một Lời Gọi Hợp Lệ",
+  "lede": "Che hai token sai luật, mọi lời gọi đều khớp định dạng, và công cụ sai lại vượt lên trên công cụ đúng. Bài này theo dõi từng bước xem chuyện đó xảy ra thế nào.",
+  "learn": [
+   "Phân loại một lời gọi hỏng: không đọc được, sai schema, hay hợp lệ mà sai ý.",
+   "Chỉ ra token nào được phép ở một trạng thái, kể cả token dài nhiều ký tự.",
+   "Tính độ lệch giữa che từng bước và điều kiện hóa cả lời gọi."
+  ],
+  "pre": "SD5 về ngữ pháp khi sinh, TK2 về cách cắt token, KL1 về cắt đuôi, A5 về vòng lặp agent.",
+  "next": "TC2 dạy và chấm lời gọi, AG3 gặp lại ratio giả, AG6 trả giá cho ngữ cảnh dài.",
+  "lab": "tc_schema.py",
+  "summary": [
+   "Mô hình chỉ viết ra đoạn chữ theo định dạng đã hẹn. Chương trình bên ngoài đọc, chạy và dán kết quả vào ngữ cảnh.",
+   "Máy trạng thái che những token không đi tiếp được. Phải cho cả token đi qua máy, vì một token có thể chứa nhiều ký tự.",
+   "Che từng bước bảo đảm định dạng nhưng cho một phân phối khác với các lời gọi hợp lệ mà mô hình tự viết được.",
+   "Tổng xác suất còn lại sau khi che là một tín hiệu đáng ghi: nó nhỏ khi mô hình đang muốn viết thứ khác.",
+   "Mô tả công cụ chiếm chỗ trong ngữ cảnh ở mọi lượt, kể cả khi có cache."
+  ],
+  "studio": [
+   "Giải thích cho một bạn chưa biết gì: khi trợ lý \"tra thời tiết\", ai viết, ai chạy, và ai đọc kết quả?",
+   "Tự đặt bốn xác suất và hai tỉ lệ viết nốt hợp lệ, rồi tính hai phân phối. Tìm một bộ số khiến hai cách cho kết quả giống nhau và nói vì sao.",
+   "Trợ lý của bạn có 200 công cụ và cửa sổ 32.000 token. Hãy quyết định đưa mô tả nào vào prompt, và cách phát hiện khi công cụ cần dùng bị bỏ sót."
+  ],
+  "refs": [
+   [
+    "Willard, Louf · Efficient Guided Generation for Large Language Models",
+    "https://arxiv.org/abs/2307.09702"
+   ],
+   [
+    "Park và cộng sự · Grammar-Aligned Decoding",
+    "https://arxiv.org/abs/2405.21047"
+   ],
+   [
+    "Patil và cộng sự · Gorilla: Large Language Model Connected with Massive APIs",
+    "https://arxiv.org/abs/2305.15334"
+   ],
+   [
+    "Schick và cộng sự · Toolformer: Language Models Can Teach Themselves to Use Tools",
+    "https://arxiv.org/abs/2302.04761"
+   ],
+   [
+    "JSON Schema · What is a schema?",
+    "https://json-schema.org/understanding-json-schema/about"
+   ]
+  ],
+  "quiz": [
+   [
+    "Sau khi bật ràng buộc ngữ pháp, tỉ lệ lời gọi khớp schema tăng từ 60% lên 100%. Tỉ lệ khách hài lòng gần như đứng yên. Giải thích nào hợp nhất?",
+    [
+     "Bộ ràng buộc bị lỗi nên nhiều lời gọi vẫn sai kiểu dữ liệu",
+     "Khớp schema không bảo đảm đúng công cụ và đúng giá trị",
+     "Mô hình cần temperature cao hơn để thoát khỏi ràng buộc",
+     "Schema quá chặt nên mô hình không viết nổi lời gọi nào"
+    ],
+    1,
+    "Ràng buộc chỉ lo định dạng. Một lời gọi có day bằng 0 vẫn khớp schema dù người dùng hỏi về ngày mai."
+   ],
+   [
+    "Mô hình đã viết {\"day\":1 và schema chỉ có một trường day kiểu số nguyên. Token nào phải bị che?",
+    [
+     "Token \"2\", vì đã có một chữ số rồi",
+     "Token \"}\", vì cần thêm một trường nữa",
+     "Token \"2}\", vì nó gồm hai loại ký tự",
+     "Token \"2,\", vì dấu phẩy mở ra trường lạ"
+    ],
+    3,
+    "Ba token kia đều đi tiếp được qua máy trạng thái. Chỉ \"2,\" hỏng ở ký tự thứ hai, nên người chỉ nhìn ký tự đầu sẽ bỏ lọt nó."
+   ],
+   [
+    "Bốn token có xác suất 0,40; 0,30; 0,20; 0,10. Token thứ nhất và thứ tư bị che. Token 0,30 thành bao nhiêu?",
+    [
+     "0,60",
+     "0,30",
+     "0,55",
+     "0,75"
+    ],
+    0,
+    "Phần còn lại là 0,30 + 0,20 = 0,50, nên 0,30/0,50 = 0,60."
+   ],
+   [
+    "Sau khi che, A có 0,5 và B có 0,5. Nếu viết tự do, mô hình viết nốt hợp lệ 30% số lần sau A và 90% sau B. Trong các lời gọi hợp lệ tự viết được, A chiếm bao nhiêu?",
+    [
+     "50%",
+     "30%",
+     "25%",
+     "15%"
+    ],
+    2,
+    "0,5 × 0,3 = 0,15 và 0,5 × 0,9 = 0,45, nên A chiếm 0,15/0,60 = 25%. Con số 15% là phần chưa chia lại."
+   ],
+   [
+    "Rollout được sinh có che token, log-prob lưu theo phân phối sau che. Lúc huấn luyện lại tính log-prob không che. Trọng số chưa đổi. Chuyện gì xảy ra?",
+    [
+     "Ratio vẫn bằng 1, vì trọng số chưa đổi",
+     "Ratio nhỏ hơn 1 ở những bước có token bị che",
+     "Ratio lớn hơn 1 ở những bước có token bị che",
+     "Ratio không tính được, vì có token xác suất 0"
+    ],
+    1,
+    "Che làm token được chọn có xác suất lớn hơn, chẳng hạn 0,30 thành 0,60. Lấy 0,30 chia 0,60 ra 0,50, một ratio giả."
+   ],
+   [
+    "Có 40 công cụ, mỗi mô tả 200 token, cửa sổ 32.000 token, mỗi lượt thêm 2.000 token. Agent chạy được mấy lượt trọn vẹn trước khi đầy?",
+    [
+     "12 lượt",
+     "16 lượt",
+     "15 lượt",
+     "4 lượt"
+    ],
+    0,
+    "Mô tả chiếm 8.000 token, còn 24.000, chia 2.000 được 12. Kết quả 16 là khi quên phần mô tả."
+   ]
+  ],
+  "conceptlab": {
+   "model": "bayes",
+   "lens": "Đọc ví dụ bốn token bằng công thức Bayes. Coi “đáp án đúng” là chọn get_forecast và “đạt” là viết nốt hợp lệ. Đặt tỉ lệ ban đầu 0,40, TPR 0,90, FPR 0,20: kết quả có ra 0,75 như phép tính tay không?"
+  }
+ },
+ "tc-training-eval": {
+  "num": "TC2",
+  "group": "Gọi công cụ · Định dạng, dữ liệu, cách chấm",
+  "after": "tc-schema",
+  "short": "Dạy và chấm việc gọi công cụ",
+  "title": "Dạy Và Chấm Việc Gọi Công Cụ",
+  "lede": "Cùng 100 lời gọi, một bộ chấm báo 88, một bộ chấm báo 95, còn con số thật là 93. Cả hai đều chạy đúng như thiết kế.",
+  "learn": [
+   "Đếm riêng năm kiểu lỗi gọi công cụ, gồm cả gọi thừa và quên gọi.",
+   "Nói được so cây cú pháp và chạy thật bỏ sót điều gì, rồi sửa từng cách.",
+   "Tính ngưỡng nên gọi công cụ từ giá của hai loại sai."
+  ],
+  "pre": "TC1 về lời gọi hợp lệ, SF2 về mặt nạ loss, MT5 về lọc dữ liệu, VR1 về thưởng từ bộ chấm.",
+  "next": "AG2 dựng môi trường để chấm, AG3 tính mặt nạ cho nhiều lượt, MR13 đi sâu vào token quyết định.",
+  "lab": "tc_training_eval.py",
+  "summary": [
+   "Lỗi lớn nhất có thể nằm trước cả lời gọi: gọi khi không cần, hoặc không gọi khi cần. Hãy đếm riêng cả năm kiểu.",
+   "Dữ liệu tổng hợp phải qua kiểm định dạng, chạy thật và kiểm ý nghĩa, rồi thêm tay các ví dụ không gọi và hỏi lại.",
+   "So cây cú pháp loại oan những cách viết khác. Chạy thật một lần thì cho qua những lời gọi trúng nhờ may.",
+   "Loss trung bình che mất token quyết định gọi hay không, nên phải ghi riêng token ấy.",
+   "Ngưỡng nên gọi bằng giá gọi thừa chia cho tổng giá gọi thừa và quên gọi."
+  ],
+  "studio": [
+   "Giải thích cho một bạn vì sao \"gọi công cụ đúng 93%\" có thể đi cùng với 80,5% yêu cầu được xử lý đúng.",
+   "Tự đặt 50 lời gọi, trong đó 8 khác đáp án về cú pháp. Chọn bao nhiêu cái chạy ra đúng, bao nhiêu cái nhờ may, rồi tính ba con số.",
+   "Trợ lý của bạn có hai công cụ: xem số dư và khóa thẻ. Đặt giá cho gọi thừa và quên gọi của từng cái, tính hai ngưỡng, rồi viết 6 yêu cầu thử."
+  ],
+  "refs": [
+   [
+    "Qin và cộng sự · ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+    "https://arxiv.org/abs/2307.16789"
+   ],
+   [
+    "Liu và cộng sự · APIGen: Automated Pipeline for Generating Verifiable and Diverse Function-Calling Datasets",
+    "https://arxiv.org/abs/2406.18518"
+   ],
+   [
+    "Li và cộng sự · API-Bank: A Comprehensive Benchmark for Tool-Augmented LLMs",
+    "https://arxiv.org/abs/2304.08244"
+   ],
+   [
+    "Yao và cộng sự · τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+    "https://arxiv.org/abs/2406.12045"
+   ],
+   [
+    "Berkeley Function-Calling Leaderboard",
+    "https://gorilla.cs.berkeley.edu/blogs/8_berkeley_function_calling_leaderboard.html"
+   ]
+  ],
+  "quiz": [
+   [
+    "Có 100 lời gọi, 20 cái khác đáp án về cú pháp. Trong 20 cái ấy, 12 cái chạy ra đúng kết quả, và 3 trong 12 cái chỉ trúng nhờ may. Bao nhiêu lời gọi thật sự đúng?",
+    [
+     "80",
+     "92",
+     "89",
+     "97"
+    ],
+    2,
+    "80 cái khớp, cộng 12 − 3 = 9 cái viết khác mà cùng ý, được 89. Chạy một lần sẽ báo 92."
+   ],
+   [
+    "Lời gọi quên điều kiện lọc nhưng vẫn cho đúng kết quả trên dữ liệu thử. Cách nào trực tiếp làm lộ ra lỗi này?",
+    [
+     "Chạy lại trên bộ dữ liệu khác, nơi điều kiện lọc có tác dụng",
+     "Chạy lại nhiều lần trên cùng bộ dữ liệu rồi lấy trung bình",
+     "Bật ràng buộc schema để lời gọi luôn đủ tham số bắt buộc",
+     "Giảm temperature để mô hình viết giống nhau ở mọi lần"
+    ],
+    0,
+    "Kết quả trùng là do dữ liệu, nên phải đổi dữ liệu. Chạy lại y nguyên thì vẫn trùng, và tham số lọc tùy chọn thì schema không bắt."
+   ],
+   [
+    "Dữ liệu tổng hợp được giữ lại nếu lời gọi chạy thành công. Huấn luyện xong, mô hình gọi công cụ cả với lời chào. Nguyên nhân hợp lý nhất?",
+    [
+     "Loss đã tính nhầm lên kết quả công cụ trả về",
+     "Bước chạy thật để lọt quá nhiều lời gọi sai tham số",
+     "Số vết còn lại sau khi lọc quá ít để mô hình học",
+     "Bộ lọc không giữ được ví dụ nào mà không có lời gọi"
+    ],
+    3,
+    "Vết không có lời gọi thì chẳng có gì để chạy, nên dữ liệu chỉ còn những câu cần công cụ. Phải tự thêm ví dụ trả lời thẳng."
+   ],
+   [
+    "Gọi thừa thiệt 2, quên gọi thiệt 6. Mô hình ước lượng xác suất cần công cụ là 0,35. Nên làm gì?",
+    [
+     "Không gọi, vì xác suất cần công cụ dưới một nửa",
+     "Gọi, vì ngưỡng ở đây chỉ là 0,25",
+     "Không gọi, vì ngưỡng ở đây là 0,75",
+     "Gọi, vì cứ quên gọi là luôn tệ hơn"
+    ],
+    1,
+    "Ngưỡng là 2/(2 + 6) = 0,25 và 0,35 vượt ngưỡng. Con số 0,75 là khi đặt nhầm giá quên gọi lên tử số."
+   ],
+   [
+    "Bốn lời gọi: A không cần gì, B cần A, C cần A, D cần C. Cần ít nhất mấy lượt nếu mỗi lượt được gọi nhiều cái?",
+    [
+     "1 lượt",
+     "2 lượt",
+     "3 lượt",
+     "4 lượt"
+    ],
+    2,
+    "Chuỗi phụ thuộc dài nhất là A, C, D. B đi cùng lượt với C. Gộp hết vào một lượt thì mô hình phải bịa tham số."
+   ],
+   [
+    "Loss trung bình trên phần mô hình viết chỉ còn 0,037 nhưng mô hình vẫn hay quên gọi công cụ. Nên xem gì đầu tiên?",
+    [
+     "Loss trên phần kết quả do công cụ trả về",
+     "Loss trung bình sau khi chạy thêm một epoch",
+     "Tổng số token của mỗi vết trong dữ liệu",
+     "Loss riêng tại token mở lời gọi công cụ"
+    ],
+    3,
+    "Một token quyết định bị chia cho hàng chục token dễ đoán, nên số trung bình không cho thấy nó đang sai."
+   ]
+  ],
+  "conceptlab": {
+   "model": "information",
+   "lens": "Gọi A là “mở lời gọi”. Thử câu không cần công cụ: p(A) = 0,01, q(A) = 0,20. Rồi thử câu cần công cụ: p(A) = 0,97, q(A) = 0,30. So xem quên gọi hay gọi thừa làm KL lớn hơn trong hai trường hợp ấy."
+  }
+ }
+}

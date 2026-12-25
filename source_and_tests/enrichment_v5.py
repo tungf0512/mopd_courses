@@ -13,14 +13,19 @@ DATA_DIR = REPO_ROOT / 'curriculum_data/enrichment_v5'
 LAB_DIR = REPO_ROOT / 'labs/enrichment_v5'
 SOURCE_DIR = REPO_ROOT / 'source_and_tests'
 # Each pack is a pair of files: prose (`.md`) and metadata (`.json`), keyed by lesson id.
-LESSON_PACKS = ('lessons', 'agentic_rl', 'self_improvement', 'rl_extended', 'moe', 'diffusion_flow', 'field_notes')
+LESSON_PACKS = ('lessons', 'agentic_rl', 'self_improvement', 'rl_extended', 'moe', 'diffusion_flow', 'field_notes',
+                'r5_optim', 'r5_vision', 'r5_compress', 'r5_merge', 'r5_reason1', 'r5_reason2', 'r5_tools', 'r5_interp1', 'r5_interp2', 'r5_safety1', 'r5_safety2')
+# Later scenes live one file per pack in this folder, as `SCENE.name = {...};`, with the drawing kit in `K`.
+SCENE_DIR = SOURCE_DIR / 'anim_scenes_v5'
 MARKER = '/* Course enrichment · lessons, depth, animation */'
 
 
 def animation_assignments():
     """Read `lesson | scene[,scene] | lens`; each content page appears exactly once."""
     output = {}
-    for line in (DATA_DIR / 'animations.txt').read_text(encoding='utf-8').splitlines():
+    lines = [line for path in (DATA_DIR / 'animations.txt', *sorted(DATA_DIR.glob('animations_*.txt')))
+             for line in path.read_text(encoding='utf-8').splitlines()]
+    for line in lines:
         if not line.strip() or line.startswith('#'):
             continue
         lesson_id, scenes, lens = [part.strip() for part in line.split(' | ')]
@@ -35,7 +40,16 @@ def animation_assignments():
 
 def scene_names():
     source = (SOURCE_DIR / 'animation_scenes_v5.js').read_text(encoding='utf-8')
-    return set(re.findall(r'^  S\.(\w+)=', source, re.M))
+    found = re.findall(r'^  S\.(\w+)=', source, re.M) + re.findall(r'(?m)^SCENE\.(\w+)\s*=', extra_scenes())
+    if len(found) != len(set(found)):
+        raise ValueError('Repeated scene name: ' + ', '.join(sorted({n for n in found if found.count(n) > 1})))
+    return set(found)
+
+
+def extra_scenes():
+    """Scene files written after the first set, each in its own scope with the kit at hand."""
+    return '\n'.join('{ const K = ANIM_V5.kit, SCENE = ANIM_V5.scenes;\n' + path.read_text(encoding='utf-8') + '\n}'
+                     for path in sorted(SCENE_DIR.glob('*.js')))
 
 
 def curriculum_data():
@@ -76,7 +90,11 @@ def curriculum_data():
         'Hai chuỗi học từ gốc: **Mixture of Experts** (' + packs['moe'] + ') đi tiếp từ B5, và **Diffusion & Flow Matching** ('
         + packs['diffusion_flow'] + ') đứng ngay trước phần Diffusion LLM. Học theo thứ tự, vì bài sau dùng công thức của bài trước.',
         '**Ghi chép từ các bài viết và mã nguồn 2026**: ' + packs['field_notes']
-        + '. Các bài này nằm rải ở chương liên quan. Bản đồ nối khóa này với CS285, CS8803 và hai cuốn sách của Raschka ở cuối [SD9](lesson:sd-refinement).')]
+        + '. Các bài này nằm rải ở chương liên quan. Bản đồ nối khóa này với CS285, CS8803 và hai cuốn sách của Raschka ở cuối [SD9](lesson:sd-refinement).',
+        'Tám mảng thêm ngày 25/12/2026: **tối ưu sau AdamW** (' + packs['r5_optim'] + '), **ảnh vào Transformer** (' + packs['r5_vision']
+        + '), **nén mô hình** (' + packs['r5_compress'] + '), **gộp trọng số** (' + packs['r5_merge'] + '), **suy luận lúc chạy** ('
+        + packs['r5_reason1'] + ', ' + packs['r5_reason2'] + '), **gọi công cụ** (' + packs['r5_tools'] + '), **diễn giải mô hình** ('
+        + packs['r5_interp1'] + ', ' + packs['r5_interp2'] + ') và **an toàn sau huấn luyện** (' + packs['r5_safety1'] + ', ' + packs['r5_safety2'] + ').')]
     animations = animation_assignments()
     unknown = {block['scene'] for blocks in animations.values() for block in blocks} - scene_names()
     if unknown:
@@ -158,7 +176,7 @@ def enrichment_html(html):
     html = _replace_once(html, '</head>', '<style>\n' + style + '\n</style>\n</head>')
     payload = json.dumps(curriculum_data(), ensure_ascii=False).replace('</', '<\\/')
     runtime = (SOURCE_DIR / 'animation_scenes_v5.js').read_text(encoding='utf-8')
-    script = MARKER + '\n' + runtime + '\nconst ENRICHMENT_V5 = ' + payload + ';\n' + r"""{
+    script = MARKER + '\n' + runtime + '\n' + extra_scenes() + '\nconst ENRICHMENT_V5 = ' + payload + ';\n' + r"""{
   const data = ENRICHMENT_V5, lookup = new Map(LESSONS.map(l => [l.id, l]));
   const need = id => { const l = lookup.get(id); if (!l) throw new Error('Missing enrichment lesson: ' + id); return l; };
   for (const [id, blocks] of Object.entries(data.expansions)) {

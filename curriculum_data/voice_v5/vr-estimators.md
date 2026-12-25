@@ -19,7 +19,7 @@ Bạn được 1 điểm. Thế là giỏi hay thường? Còn tùy những ngư
 - Tính bằng tay advantage của RLOO, của điểm trừ trung bình nhóm và của GRPO có chuẩn hóa.
 - Giải thích mốc greedy của ReMax và lý do phải ngắt gradient qua mốc.
 - So PPO với GRPO qua cách ước lượng, mặt nạ, cách lấy trung bình, KL và chi phí.
-.pre R3 và R4; R10 về GAE; bài GRPO và B7.
+.pre R3 về policy gradient và R4 về PPO; R10 về critic và GAE; chương 2 về GRPO; B7 về đạo hàm nhiều biến.
 .next U8 và U19 vẽ bản đồ critic; U1 bàn về chuẩn hóa; VR5 đi vào rollout và cách lấy trung bình loss.
 [[/]]
 
@@ -27,12 +27,18 @@ Bạn được 1 điểm. Thế là giỏi hay thường? Còn tùy những ngư
 
 Trong [VR1](lesson:vr-foundations), phần thưởng nhân thẳng vào gradient của log-xác suất. Với điểm 0 và 1, câu đúng được đẩy lên, còn câu sai thì... không có gì xảy ra, vì nhân với 0. Sẽ hợp lý hơn nếu câu sai bị đẩy xuống. Cách làm là trừ đi một mốc: câu nào trên mốc thì tăng, dưới mốc thì giảm.
 
-Trừ như vậy có làm sai mục tiêu không? Ta kiểm tra. Đặt $s(y)=\nabla_\theta\log\pi_\theta(y\mid x)$. Tổng xác suất của mọi câu trả lời luôn bằng 1, nên đạo hàm của tổng ấy bằng 0. Viết lại điều đó dưới dạng kỳ vọng, ta được $\mathbb E[s(y)\mid x]=0$. Bây giờ nhân với một mốc $b(x)$ chỉ phụ thuộc đề bài. Nó là hằng số khi $x$ đã cố định, nên trung bình của $b(x)s(y)$ vẫn là 0. Phần trừ đi biến mất sau khi lấy trung bình:
+Trừ như vậy có làm sai mục tiêu không? Ta kiểm tra. Đặt $s(y)=\nabla_\theta\log\pi_\theta(y\mid x)$. Tổng xác suất của mọi câu trả lời luôn bằng 1, nên đạo hàm của tổng ấy bằng 0: $\sum_y\nabla_\theta\pi_\theta(y\mid x)=0$. Mẹo đạo hàm của log ở VR1.3 cho phép thay $\nabla_\theta\pi_\theta(y\mid x)$ bằng $\pi_\theta(y\mid x)\,s(y)$. Tổng trở thành trung bình của $s(y)$ theo chính policy, tức là $\mathbb E[s(y)\mid x]=0$.
+
+Bây giờ nhân với một mốc $b(x)$ chỉ phụ thuộc đề bài. Nó là hằng số khi $x$ đã cố định, nên trung bình của $b(x)s(y)$ vẫn là 0. Phần trừ đi biến mất sau khi lấy trung bình:
 
 [[4 formula]]
 % công thức (giữ nguyên): \mathbb E[(r(x,y)-b(x))s(y)\mid x]=\mathbb E[r(x,y)s(y)\mid x]
 .cap Trừ mốc hay không trừ mốc, gradient trung bình vẫn như nhau. Thứ thay đổi là độ dao động quanh trung bình ấy.
 [[/]]
+
+:::slow Câu đúng bị trừ điểm, sao tổng vẫn như cũ?
+Lấy lại bài toán hai lựa chọn ở VR1, $p=0{,}2$. Theo logit $z$, score $s$ của câu đúng là $1-p=0{,}8$, của câu sai là $-p=-0{,}2$. Không trừ mốc, trung bình là $0{,}2\times1\times0{,}8=0{,}16$, câu sai góp 0. Trừ mốc $0{,}5$, câu đúng chỉ còn góp $0{,}2\times0{,}5\times0{,}8=0{,}08$. Nhưng câu sai bắt đầu lên tiếng: $0{,}8\times(-0{,}5)\times(-0{,}2)=0{,}08$. Cộng lại vẫn là $0{,}16$.
+:::
 
 Lập luận này dựa vào hai điều. Mốc không được phụ thuộc vào chính câu trả lời đang chấm. Và khi viết mã, mốc phải được coi là một con số cố định: nó có thể được tính từ $\theta$, nhưng ta ngắt gradient qua nó. Nếu để autodiff chạy xuyên qua mốc, một số hạng lạ sẽ chui vào mà phép suy ở trên không hề tính tới.
 
@@ -59,15 +65,17 @@ Vì sao phải bỏ câu $i$ ra? Vì ở mục trước, mốc không được p
 .cap Vế giữa là định nghĩa. Vế phải cho thấy chỉ cần lấy điểm trừ trung bình cả nhóm rồi nhân với $G/(G-1)$.
 [[/]]
 
+Vế phải ra từ một phép thay. Tổng điểm cả nhóm là $G\bar r$, nên tổng điểm của các câu còn lại là $G\bar r-r_i$. Thay vào vế giữa rồi quy đồng: $\frac{(G-1)r_i-(G\bar r-r_i)}{G-1}=\frac{G\,r_i-G\bar r}{G-1}$.
+
 Thử với $G=4$ và điểm $[1,0,0,0]$. Trung bình nhóm là $0{,}25$, nên điểm trừ trung bình là $[0{,}75;\,-0{,}25;\,-0{,}25;\,-0{,}25]$. Còn RLOO: câu đúng so với ba câu 0 điểm, được $1-0=1$. Mỗi câu sai so với nhóm có một câu đúng, được $0-1/3=-1/3$. Hai dãy số tỉ lệ với nhau, hệ số đúng bằng $4/3$.
 
-Có thể bạn hỏi: lấy trung bình cả nhóm (có tính cả mình) thì sai à? Khi đó bạn tự kéo mốc về phía mình một chút, và gradient trung bình bị nhân với $(G-1)/G$, tức hơi nhỏ hơn. Hướng vẫn đúng. Điều này nói về kỳ vọng, dưới các giả định ở trên. Hai lần huấn luyện thật bằng hai cách vẫn có thể cho hai bộ trọng số khác nhau.
+Có thể bạn hỏi: lấy trung bình cả nhóm (có tính cả mình) thì sai à? Khi đó $1/G$ của mốc là điểm của chính bạn, nên bạn tự trừ mất $1/G$ tín hiệu của mình. Gradient trung bình bị nhân với $(G-1)/G$, tức hơi nhỏ hơn, còn hướng vẫn đúng. Điều này nói về kỳ vọng, dưới các giả định ở trên. Hai lần huấn luyện thật bằng hai cách vẫn có thể cho hai bộ trọng số khác nhau.
 
 Bài gốc trình bày RLOO cho RLHF. Thay nguồn điểm bằng verifier thì phép tính mốc giữ nguyên, còn các chi tiết cài đặt khác vẫn phải kiểm tra lại.
 
 ## VR4.3 | GRPO: chia thêm cho độ lệch chuẩn
 
-GRPO cũng lấy điểm trừ trung bình nhóm, nhưng sau đó chia cho độ lệch chuẩn của nhóm, rồi đưa vào một loss có tỉ số xác suất và clipping.
+GRPO cũng lấy điểm trừ trung bình nhóm, nhưng sau đó chia cho độ lệch chuẩn của nhóm, rồi đưa vào một loss có tỉ số xác suất và clipping (hai thứ này để dành cho VR4.6).
 
 Vẫn nhóm $[1,0,0,0]$. Phương sai là $(0{,}75^2+3\times0{,}25^2)/4=3/16$, nên độ lệch chuẩn là $\sqrt3/4$. Chia ra ta được $[\sqrt3;\,-1/\sqrt3;\,-1/\sqrt3;\,-1/\sqrt3]$. Đây là kết quả khi chia phương sai cho $G$ và không cộng $\epsilon$. Thư viện chia cho $G-1$ hoặc cộng $\epsilon$ vào mẫu số sẽ ra số khác, nên khi so kết quả hãy ghi rõ quy ước nào.
 
@@ -88,9 +96,13 @@ Với điểm 0 và 1, có hai tình huống:
 
 Vậy khi greedy đã đúng, việc học chưa dừng lại. Cũng đừng nghĩ cứ có mốc là phương sai giảm. Phép suy ở mục đầu chỉ bảo đảm gradient trung bình không đổi. Độ dao động có thể giảm hoặc tăng tùy phân phối, và cách duy nhất để biết là đo.
 
+:::far Mốc là một control variate
+Thống kê có một mẹo cũ: muốn bớt nhiễu thì trừ đi một đại lượng đã biết trung bình. [MC1](lesson:mc-design) gọi nó là control variate, và ở đây nó là $b(x)s(y)$, trung bình 0. Nhìn vậy, "mốc nào tốt nhất" thành một bài toán có lời giải: ở đồng xu $p=0{,}2$, [PG3](lesson:pg-group-statistics) tính ra mốc $0{,}8$, chứ không phải điểm trung bình $0{,}2$. Điều kiện cũng lộ ra. Trung bình của $s$ chỉ bằng 0 khi mẫu đến từ chính policy đang tính gradient; [FN4](lesson:fn-score-centering) xem chuyện gì xảy ra khi nó lệch.
+:::
+
 ## VR4.5 | Vậy còn cần critic không?
 
-Đã có ba cách lấy mốc mà không cần mạng nơ-ron nào thêm, PPO với critic có vẻ thừa. Hãy xem critic cho ta điều gì: nó nhìn phần câu trả lời đã viết và ước lượng phần thưởng sắp tới, nên có thể cho **mỗi vị trí** một mốc riêng. Cùng với GAE, nó trải tín hiệu theo thời gian. RLOO, GRPO và ReMax chỉ có một mốc chung cho cả câu.
+Đã có ba cách lấy mốc mà không cần mạng nơ-ron nào thêm, PPO với critic có vẻ thừa. Nhưng critic làm được một việc mà ba cách kia không làm: nó nhìn phần câu trả lời đã viết và ước lượng phần thưởng sắp tới, nên có thể cho **mỗi vị trí** một mốc riêng. Cùng với GAE, nó trải tín hiệu theo thời gian. RLOO, GRPO và ReMax chỉ có một mốc chung cho cả câu.
 
 Với một bài toán ngắn, sự khác biệt có thể nhỏ. Với một nhiệm vụ nhiều lượt gọi công cụ, biết được mình bắt đầu sai từ lượt nào rất đáng giá. Vì vậy phần thưởng kiểm chứng được không làm critic trở nên vô ích; đây vẫn là bài toán cân giữa chi phí, độ chệch và phương sai. Bạn có thể đọc thêm [Actor–Critic và GAE](lesson:rl-actor-critic) và [bản đồ critic](lesson:u-critic-map).
 
@@ -98,9 +110,11 @@ Một cảnh báo cho lúc làm thí nghiệm. Khi viết "chỉ đổi cách t�
 
 ## VR4.6 | Clipping giữ được gì, không giữ được gì?
 
-Dữ liệu được sinh bởi policy cũ $\pi_{\text{old}}$, còn ta đang cập nhật $\pi_\theta$. Tỉ số trên mỗi token là $\exp(\log\pi_\theta-\log\pi_{\text{old}})$. PPO và GRPO cắt tỉ số ấy trong một khoảng quanh 1: khi token đã được đẩy đủ xa, loss không thưởng thêm cho việc đẩy tiếp nữa.
+Chọn mốc xong, trong loss của PPO và GRPO vẫn còn một bộ phận không liên quan gì tới mốc. Dữ liệu được sinh bởi policy cũ $\pi_{\text{old}}$, còn ta đang cập nhật $\pi_\theta$. Muốn dùng mẫu của người này để tính trung bình cho người kia, ta nhân mỗi token với tỉ số $\pi_\theta/\pi_{\text{old}}$, trong mã viết là $\exp(\log\pi_\theta-\log\pi_{\text{old}})$. Đây là trọng số của importance sampling ở [PB2](lesson:pb-moments), áp cho từng token.
 
-Nhiều người hiểu nó như một hàng rào: xác suất không thể ra khỏi khoảng đã chọn. Thực tế, clipping chỉ tắt động lực của từng số hạng. Token khác dùng chung tham số vẫn có thể kéo token này đi tiếp, và một bước optimizer vẫn có thể nhảy qua ngưỡng. Lặp nhiều epoch, batch nhỏ, hay bộ sinh khác bộ huấn luyện đều có thể làm policy trôi khá xa. Vì vậy hãy theo dõi tỉ lệ token bị cắt, một phép đo KL được định nghĩa rõ, và độ cũ của dữ liệu.
+Tỉ số quá lớn hay quá nhỏ thì phép mượn mẫu ấy không còn đáng tin. PPO và GRPO cắt tỉ số ấy trong một khoảng quanh 1: khi token đã được đẩy đủ xa, loss không thưởng thêm cho việc đẩy tiếp nữa.
+
+Nhiều người hiểu nó như một hàng rào: xác suất không thể ra khỏi khoảng đã chọn. Nhưng clipping chỉ tắt động lực của từng số hạng. Token khác dùng chung tham số vẫn có thể kéo token này đi tiếp, và một bước optimizer vẫn có thể nhảy qua ngưỡng. Lặp nhiều epoch, batch nhỏ, hay bộ sinh khác bộ huấn luyện đều có thể làm policy trôi khá xa. Vì vậy hãy theo dõi tỉ lệ token bị cắt, một phép đo KL được định nghĩa rõ, và độ cũ của dữ liệu.
 
 Bài tập trước khi mở mã: đổi điểm thành $[1,1,0,0]$, tự tính trung bình, độ lệch chuẩn và RLOO. Quan hệ tỉ lệ nào còn giữ? So với nhóm $[1,0,0,0]$, hệ số chuẩn hóa đã đổi ra sao?
 

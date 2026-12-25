@@ -15302,5 +15302,524 @@
       "snapshot": "v5-voice-2026-12-23",
       "scope": "Prose rewritten in a teacher voice; every inline formula in KaTeX; code, answers and section order checked against the previous text."
     }
+  },
+  {
+    "id": "op-beyond-adam",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1827,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "op4spec",
+        "op4ns"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "vl-vit-clip",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1692,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "vl1grid",
+        "vl1clip"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "vl-connector",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1710,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "vl2pipe",
+        "vl2freeze"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "qz-quantization",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1540,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "qz1stretch",
+        "numerics"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "qz-calibration-qat",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1597,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "qz2valley",
+        "projection"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "qz-pruning",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1581,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "qz3wanda",
+        "svd"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "mg-task-vectors",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1773,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "mg1valley"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "mg-interference",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1647,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "mg2vote"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "mg-merge-or-distill",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1707,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "mg3lines"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "rs-cot",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1710,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "rs1pad",
+        "rs1chain"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "rs-faithfulness",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1737,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "rs2edit",
+        "rs2hint"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "rs-search",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1733,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "rs3ceil",
+        "rs3steps"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "rs-distill-reasoning",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1688,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "rs4reach",
+        "rs4rounds"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "tc-schema",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1684,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "tc1mask"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "tc-training-eval",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1692,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "tc2grade"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "in-probes",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1716,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "in1layers",
+        "in1lens"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "in-sae",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1763,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "in2pack",
+        "in2dict"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "in-interventions",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1700,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "in3swap"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "in-model-diffing",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1687,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "in4twin"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "sa-red-teaming",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1740,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "sa1asr"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "sa-refusal",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1712,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "sa2base",
+        "sa2roc"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "sa-misbehavior",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1793,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "sa3flip"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "sa-unlearning",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1725,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "sa4push",
+        "sa4relearn"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "sa-finetune-safety",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1710,
+    "verification_limit": "Worked numbers, worksheet and page rendering checked locally. Source pages were opened and titles matched; most papers were read at abstract level only. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "kind": "new_lesson",
+      "scenes": [
+        "sa5depth",
+        "sa5erode"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-round5-2026-12-25",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
   }
 ]

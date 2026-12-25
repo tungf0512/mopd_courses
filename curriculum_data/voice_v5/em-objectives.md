@@ -19,7 +19,7 @@ Embedding học được gì?
 - Suy điểm số tối ưu của negative sampling và thấy phân phối mẫu âm nằm ngay trong đó.
 - Tạo ví dụ mà tích vô hướng và cosine xếp hạng ngược nhau, rồi giải thích vì sao.
 - Chỉ ra vì sao hai bộ embedding rất khác nhau vẫn cho cùng dự đoán.
-.pre EM1, B1, B7 và cross-entropy ở F2.
+.pre EM1 về đường gradient tới từng hàng của bảng, B1 về tích vô hướng và cosine, B7 về đạo hàm, F2 về cross-entropy.
 .next EM3 gộp vector thành embedding của câu và dùng cho tìm kiếm. TF1 cho thấy biểu diễn thay đổi theo ngữ cảnh.
 [[/]]
 
@@ -58,13 +58,13 @@ Giờ quay lại "nóng" và "lạnh". Chúng xuất hiện trong những câu g
 
 Mẫu số của softmax phải cộng qua cả từ điển, với hàng trăm nghìn từ thì mỗi bước rất tốn. Negative sampling đổi câu hỏi. Thay vì "trong cả từ điển, từ nào đứng cạnh?", nó hỏi "cặp này là cặp thật hay cặp bịa?".
 
-Với mỗi cặp thật, ta bốc thêm $k$ từ từ một phân phối nhiễu $q$ làm mẫu âm, rồi tối thiểu
+Với mỗi cặp thật, ta bốc thêm $k$ từ theo một phân phối nhiễu $q$ và gọi chúng là mẫu âm. Gọi $u$ là vector của từ trung tâm, $v_+$ của từ ngữ cảnh thật, $v_1,\dots,v_k$ của các từ bốc thêm. Hàm $\sigma(s)=1/(1+e^{-s})$ đổi điểm thành xác suất "đây là cặp thật", và ta muốn nó gần 1 ở cặp thật, gần 0 ở cặp bịa. Vì $1-\sigma(s)=\sigma(-s)$, loss cần tối thiểu là
 
 $$-\log\sigma(u^\top v_{+})-\sum_{n=1}^{k}\log\sigma(-u^\top v_{n})$$
 
-Vì câu hỏi đã đổi, $\sigma(u^\top v)$ **không phải** là $P(c\mid w)$ của softmax. Nó là xác suất để cặp này là cặp thật trong hỗn hợp thật và bịa mà ta tự pha. Mikolov và cộng sự cũng tách phương pháp này khỏi NCE và hierarchical softmax. Chúng là những mục tiêu khác nhau, chứ không phải ba cách tính nhanh cùng một công thức.
+Vì câu hỏi đã đổi, $\sigma(u^\top v)$ **không phải** là $P(c\mid w)$ của softmax. Nó là xác suất để cặp này là cặp thật trong hỗn hợp thật và bịa mà ta tự pha. Mikolov và cộng sự cũng tách phương pháp này khỏi NCE và hierarchical softmax, hai cách khác để tránh mẫu số quá lớn. Chúng là những mục tiêu khác nhau, chứ không phải ba cách tính nhanh cùng một công thức.
 
-Gradient rất dễ đọc. Gọi $s=u^\top v$. Cặp thật cho hệ số $\sigma(s)-1$, cặp bịa cho hệ số $\sigma(s)$. Nhân hệ số với $v$ thì được gradient về $u$, nhân với $u$ thì được gradient về $v$.
+Gradient vẫn là "dự đoán trừ nhãn" như ở EM1, chỉ khác là nhãn bây giờ là 1 cho cặp thật và 0 cho cặp bịa. Gọi $s=u^\top v$. Cặp thật cho hệ số $\sigma(s)-1$, cặp bịa cho hệ số $\sigma(s)$. Nhân hệ số với $v$ thì được gradient về $u$, nhân với $u$ thì được gradient về $v$.
 
 Thử với các vector một chiều: $u=0$, $v_+=1$, $v_-=-1$. Cả hai điểm đều bằng 0 nên $\sigma=\tfrac12$. Gradient theo $u$ là $-\tfrac12\cdot1+\tfrac12\cdot(-1)=-1$, còn gradient theo hai vector ngữ cảnh đều bằng 0 vì chúng được nhân với $u=0$. Vậy ở bước đầu này chỉ có một phía học.
 
@@ -78,20 +78,26 @@ Cố định $w$ và $c$, viết $p=P_{\text{data}}(c\mid w)$. Phần loss liên
 
 $$-p\log\sigma(s)-k\,q(c)\log\sigma(-s)$$
 
-Lấy đạo hàm theo $s$ được $(p+kq)\,\sigma(s)-p$. Cho bằng 0 thì $\sigma(s^*)=\dfrac{p}{p+kq}$. Đổi ngược từ $\sigma$ về $s$, với $p$ và $q$ đều dương:
+Số hạng đầu là cặp thật, xuất hiện với tần suất $p$; số hạng sau là cặp bịa, trung bình được bốc $k\,q(c)$ lần. Dùng hai hệ số ở mục trước, đạo hàm theo $s$ là $p\,(\sigma(s)-1)+kq\,\sigma(s)$, gom lại thành $(p+kq)\,\sigma(s)-p$. Cho bằng 0 thì $\sigma(s^*)=\dfrac{p}{p+kq}$.
+
+Còn phải đổi ngược từ $\sigma$ về $s$. Từ định nghĩa của $\sigma$ ta có $s=\log\dfrac{\sigma}{1-\sigma}$, và ở đây $1-\sigma(s^*)=\dfrac{kq}{p+kq}$. Chia hai phân số thì mẫu chung mất đi. Với $p$ và $q$ đều dương:
 
 [[16 formula]]
 % công thức (giữ nguyên): s^*(w,c)=\log\frac{P_{\rm data}(c|w)}{kq(c)}
 .cap Điểm tối ưu so sánh hai tần suất: từ $c$ đứng cạnh $w$ thường xuyên tới đâu, so với số lần nó bị bốc làm mẫu âm.
 [[/]]
 
-Thay số: $p=0{,}5$, $q=0{,}25$, $k=4$. Khi đó $kq=1$, nên $s^*=\ln0{,}5=-\ln2$ và $\sigma(s^*)=1/3$. Có mâu thuẫn không, khi xác suất thật là $1/2$? Không. Cứ một cặp thật ta trộn vào bốn cặp bịa, nên cặp thật trở nên hiếm hơn trong hỗn hợp, và $\sigma$ trả lời về hỗn hợp ấy.
+Thay số: $p=0{,}5$, $q=0{,}25$, $k=4$. Khi đó $kq=1$, nên $s^*=\ln0{,}5=-\ln2$ và $\sigma(s^*)=1/3$. Con số này nhỏ hơn xác suất thật $1/2$ mà không có gì mâu thuẫn. Cứ một cặp thật ta trộn vào bốn cặp bịa, nên cặp thật trở nên hiếm hơn trong hỗn hợp, và $\sigma$ trả lời về hỗn hợp ấy.
+
+:::slow Đếm thử cho thấy $1/3$ từ đâu ra
+Cho từ $w$ xuất hiện 100 lần. Vì $p=0{,}5$, có 50 lần từ $c$ thật sự đứng cạnh nó. Mỗi lần gặp $w$, ta bốc thêm 4 từ, vậy có 400 lượt bốc. Vì $q=0{,}25$, khoảng 100 lượt trúng đúng từ $c$. Giờ gom mọi cặp $(w,c)$ lại: 50 cặp thật, 100 cặp bịa. Nhắm mắt nhặt một cặp thì khả năng nó là cặp thật bằng $50/150=1/3$.
+:::
 
 Thực tế thì không đẹp như vậy. Các cặp dùng chung vector có số chiều hữu hạn nên không thể chọn điểm độc lập. Nếu mã nguồn loại những từ đúng ra khỏi mẫu âm thì $q$ đã khác, và phải suy lại. Còn khi $p=0$ hoặc $q=0$, điểm tối ưu hữu hạn không tồn tại nữa. Cộng thêm một số $\varepsilon$ nhỏ giúp mã khỏi lỗi, nhưng không biến một cặp chưa từng thấy thành đã thấy.
 
 ## EM2.5 | "Gần" theo tích vô hướng hay theo cosine?
 
-Có vector rồi, ta đi tìm láng giềng. Query là $[1;\,0]$, hai ứng viên là $A=[2;\,2]$ và $B=[0{,}9;\,0]$. Ai gần hơn?
+Loss quyết định vector nằm đâu, nhưng "gần" hay "xa" còn tùy cái thước ta cầm lúc đi tìm láng giềng. Query là $[1;\,0]$, hai ứng viên là $A=[2;\,2]$ và $B=[0{,}9;\,0]$. Ai gần hơn?
 
 - Tích vô hướng: $A$ được $2$, $B$ được $0{,}9$. $A$ thắng.
 - Cosine: $A$ được $1/\sqrt2\approx0{,}707$, $B$ được $1$. $B$ thắng.
@@ -102,11 +108,11 @@ Vì vậy "gần" luôn phải đi kèm cách đo và cách chuẩn hóa. Nên c
 
 ## EM2.6 | Hai hình học khác nhau, cùng một dự đoán
 
-Đây là phần gây ngạc nhiên nhất của bài. Lấy mô hình hai bảng tách riêng, xếp các vector thành hàng của $U$ và $V$. Mọi điểm số nằm trong $UV^\top$. Giờ chọn một ma trận khả nghịch $A$ bất kỳ rồi thay
+Đổi thước đo thì láng giềng đổi. Mục này còn đi xa hơn: giữ nguyên cả thước đo lẫn mọi dự đoán của mô hình, láng giềng vẫn đổi được. Lấy mô hình hai bảng tách riêng, xếp các vector thành hàng của $U$ và $V$. Mọi điểm số nằm trong $UV^\top$. Giờ chọn một ma trận khả nghịch $A$ bất kỳ rồi thay
 
 $$U\to UA,\qquad V\to VA^{-\top}$$
 
-Tích mới là $UA\,(VA^{-\top})^\top=UA\,A^{-1}V^\top=UV^\top$. Mọi điểm số giữ nguyên, loss cũng giữ nguyên. Nhưng khoảng cách giữa các từ thì không.
+Ký hiệu $A^{-\top}$ là nghịch đảo của $A$ rồi chuyển vị, nên khi chuyển vị thêm lần nữa ta được lại $A^{-1}$. Tích mới là $UA\,(VA^{-\top})^\top=UA\,A^{-1}V^\top=UV^\top$. Mọi điểm số giữ nguyên, loss cũng giữ nguyên. Nhưng khoảng cách giữa các từ thì không.
 
 Lấy $u_1=[1;\,0]$ và $u_2=[1;\,1]$, cosine giữa chúng là $1/\sqrt2\approx0{,}707$. Dùng $A=\operatorname{diag}(10,1)$, chúng thành $[10;\,0]$ và $[10;\,1]$, với cosine $10/\sqrt{101}\approx0{,}995$. Hai từ vừa "hơi giống" bỗng thành "gần như trùng nhau", trong khi mô hình không hề đổi ý về bất cứ dự đoán nào.
 
@@ -130,11 +136,15 @@ Ta còn chưa nói $q$ nên chọn thế nào. Thử một kho chữ chỉ có h
 
 Cách chữa là nâng tần suất lên lũy thừa $0{,}75$ rồi chuẩn hóa. Ta có $0{,}9^{0{,}75}\approx0{,}924$ và $0{,}1^{0{,}75}\approx0{,}178$, chia cho tổng thì được 83,9% và 16,1%. Từ hiếm được chọn nhiều hơn khoảng 1,6 lần so với trước. Số mũ 1 giữ nguyên tần suất, số mũ 0 cho mọi từ cơ hội bằng nhau. Giá trị $0{,}75$ nằm giữa hai cực và được word2vec chọn bằng thực nghiệm.
 
-Lựa chọn này còn làm đổi chính điều mô hình học được. Theo công thức ở mục EM2.4, điểm lý tưởng của một cặp là
+Lựa chọn này còn làm đổi chính điều mô hình học được. Lấy công thức ở mục EM2.4, thay $P(c\mid w)=P(w,c)/P(w)$ và gọi phân phối nhiễu là $P_{\text{neg}}$, điểm lý tưởng của một cặp là
 
 $$\log\frac{P(w,c)}{P(w)\,P_{\text{neg}}(c)}-\log k$$
 
 Nếu $P_{\text{neg}}$ đúng bằng tần suất thật thì số hạng đầu là PMI (thông tin tương hỗ theo điểm), và điểm chỉ bị dời một hằng số $\log k$. Dùng số mũ $0{,}75$ thì phần dời khác nhau cho từng từ. Vì vậy không thể đem điểm của hai bộ embedding dùng hai số mũ khác nhau ra so trực tiếp.
+
+:::far Bộ phân loại thật/bịa học được một tỉ số
+Bỏ hằng số $\log k$ đi, điểm tối ưu là $\log(p/q)$. Tỉ số $p/q$ ấy chính là trọng số của importance sampling ở F1, và log của nó là thứ mà KL ở F2 lấy trung bình. Lấy trung bình PMI trên các cặp thật, bạn được thông tin tương hỗ ở IT2. Bộ phân loại không hề được cho biết $p$ hay $q$, nó chỉ thấy mẫu từ hai bên, vậy mà vẫn học ra tỉ số của chúng.
+:::
 
 [[32 summary]]
 .items

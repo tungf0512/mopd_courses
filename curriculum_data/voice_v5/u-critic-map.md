@@ -19,18 +19,24 @@ Mười một bài vừa qua cho bạn cả một túi phương pháp có critic
 - Đi từ một triệu chứng khi huấn luyện tới nguyên nhân có thể có, và tới bài dạy cách sửa.
 - Dùng bộ soát cấu hình để bắt những lỗi thiết kế đã biết.
 - Đọc một bài báo RL mới với một danh sách câu hỏi trong tay.
-.pre U8–U18.
-.next D5 (tự làm một nghiên cứu từ đầu tới cuối), FW3 (lab GRPO).
+.pre U8 (GAE, EV và phần tín hiệu còn giữ được), U9–U10 (thông tin hợp lệ, trộn critic với nhóm), U13–U15 (giữ critic đứng vững), U12, U16 và U17 (critic thay reward cuối), U18 (đọc số liệu để tìm bệnh).
+.next FN1 mổ xẻ họ không cần critic, bắt đầu từ một nhóm chỉ có đúng và sai. D5 cho bạn tự làm một nghiên cứu từ đầu tới cuối, FW3 có lab GRPO.
 [[/]]
 
 ## U19.1 | Bốn câu hỏi để đặt một phương pháp lên bản đồ
 
-Critic là một mô hình đoán trước phần thưởng. Nói vậy thì phương pháp nào trong chuỗi bài cũng giống nhau. Chúng chỉ tách ra khi bạn hỏi kỹ hơn, và bốn câu hỏi sau là đủ để phân biệt.
+Critic là một mô hình đoán trước phần thưởng. Nói vậy thì mọi phương pháp từ U8 tới U17 đều giống nhau. Chúng chỉ tách ra khi bạn hỏi kỹ hơn, và bốn câu hỏi sau là đủ để phân biệt.
 
 1. **Critic dùng để làm gì?** Có khi nó chỉ là baseline: advantage vẫn dựa trên phần thưởng cuối, critic chỉ giúp giảm phương sai ($\lambda\approx1$). Có khi nó thay hẳn một phần phần thưởng cuối bằng ước lượng của mình ($\lambda$ nhỏ). Cách thứ hai gọi là bootstrap.
 2. **Công được gán theo đơn vị nào?** Có thể là từng token, từng lượt, từng đoạn, từng macro-step gồm nhiều vòng, hay cả một quyết định nghiên cứu.
 3. **Vì sao ta tin được critic?** Câu trả lời có thể là kỹ thuật tối ưu (chặn đầu ra, chuẩn hóa nhiễu), trộn với baseline của nhóm (TETHER), một công tắc bật riêng cho từng bài toán khi critic đã đủ giỏi, tiền huấn luyện trên nhiều môi trường, hoặc cho critic suy nghĩ lâu hơn lúc chấm.
 4. **Dữ liệu đến thế nào?** Đồng bộ hay bất đồng bộ, mỗi prompt một rollout hay cả một nhóm.
+
+:::slow Làm mốc và đứng thay khác nhau ra sao?
+Critic đoán $0{,}4$ trước một đoạn và $0{,}7$ sau đoạn ấy. Chạy tới cùng thì bài sai, reward là $0$.
+
+Critic làm mốc: advantage là $0-0{,}4=-0{,}4$, đoạn này bị chê. Critic đứng thay: advantage là $0{,}7-0{,}4=+0{,}3$, đoạn này được khen, và ta không cần biết kết cục. Nếu $0{,}7$ là lời đoán chuẩn thì khen là phải, bài chỉ hỏng ở phần sau. Nếu critic đoán bừa thì ta vừa khen nhầm. Vì vậy câu 3 bên trên quan trọng nhất với loại thứ hai.
+:::
 
 [[3 anim]]
 % scene=gae id=anim-u-critic-map-1
@@ -44,17 +50,23 @@ Critic là một mô hình đoán trước phần thưởng. Nói vậy thì ph�
 
 ## U19.2 | Tám phương pháp, mỗi phương pháp một chỗ đứng
 
-Giờ ta đem bốn câu hỏi ấy đi hỏi từng phương pháp. Đừng cố thuộc lòng danh sách dưới đây. Hãy che phần giải thích, tự trả lời câu 1 và câu 2 trước, rồi mới đọc.
+Đem bốn câu hỏi ấy đi hỏi từng phương pháp, mỗi cái sẽ có một chỗ đứng riêng. Danh sách dưới đây không phải để học thuộc. Hãy che phần giải thích, tự trả lời câu 1 và câu 2 trước, rồi mới đọc.
 
 - **PVF (U9) và TETHER (U10), cùng từ bài Le Critique.** Critic chỉ làm baseline, đích là kết quả Monte Carlo ($\lambda=1$), gán công theo token. PVF cho critic xem thêm thông tin đặc quyền, miễn là hợp lệ. TETHER trộn baseline của các câu còn lại trong nhóm với critic, theo hệ số $\rho$ khớp từ dữ liệu của từng batch. Hai điều làm ta yên tâm: mục tiêu RL gốc giữ nguyên, và $\rho$ bắt đầu từ 0.
-- **SAO (U13).** Mỗi prompt chỉ có **một** rollout và hệ thống chạy bất đồng bộ, nên critic vừa làm baseline vừa bootstrap qua LA-GAE, tức GAE có $\lambda$ co giãn theo độ dài, với $\alpha=1{,}5$. GAE nhảy qua các token quan sát. Mặt nạ DIS chặn tỉ số ở cả hai phía. Mỗi bước của policy đi kèm 2 bước của critic, và phần attention của critic được đóng băng.
-- **BPCO (U14).** Critic cũng vừa làm baseline vừa bootstrap cho advantage của policy qua LA-GAE, với $\alpha=0{,}4$, theo token. Nhưng đích để dạy critic vẫn là Monte Carlo ($\lambda_V=1$). Đi kèm là DPPO, đầu ra bị chặn bằng arctan, advantage không chuẩn hóa, và tùy chọn cho critic xem thông tin đặc quyền.
+- **SAO (U13).** Mỗi prompt chỉ có **một** rollout và hệ thống chạy bất đồng bộ, nên critic vừa làm baseline vừa bootstrap qua LA-GAE, tức GAE có $\lambda$ co giãn theo độ dài, với $\alpha=1{,}5$. GAE nhảy qua các token quan sát, những chữ do môi trường viết. Mặt nạ DIS bỏ các token mà xác suất đã đổi quá xa so với lúc sinh, theo cả hai phía. Mỗi bước của policy đi kèm 2 bước của critic, và phần attention của critic được đóng băng.
+- **BPCO (U14).** Critic cũng vừa làm baseline vừa bootstrap cho advantage của policy qua LA-GAE, với $\alpha=0{,}4$, theo token. Nhưng đích để dạy critic vẫn là Monte Carlo ($\lambda_V=1$). Đi kèm là DPPO (cho mọi token cùng một khoảng đi lại), đầu ra bị chặn bằng arctan, advantage không chuẩn hóa, và tùy chọn cho critic xem thông tin đặc quyền.
 - **EasyPPO (U15).** Critic làm baseline với $\lambda=1$. Rollout bị cắt cụt chỉ bị lọc ở actor. Critic học bằng hồi quy có chuẩn hóa nhiễu, chia 4 mini-batch và cắt gradient ở mỗi mini-batch.
 - **AC2 (U16).** Critic thay hẳn phần thưởng cuối ($\lambda=0$), nhưng **chỉ** trên những bài toán nó đã chứng tỏ là đoán giỏi. Đơn vị là một đoạn hành động dài 10k token. Có công tắc sẵn sàng cho từng bài và có khâu kiểm toán.
 - **TEMPO (U17).** Kết quả của một đoạn bằng phần thưởng trong đoạn cộng với ước lượng của một critic biết viết ra lời suy luận, và được phép tính toán thêm lúc chấm. Đơn vị là macro-step gồm $H$ vòng. Cùng một mô hình đổi vai giữa actor và critic.
 - **MIRA-AC (U12).** Critic sinh ra nhãn dài đúng một token, đơn vị là một quyết định nghiên cứu. GAE có cầu nối giữa các phiên bản critic, với $\lambda_T=1-1/(\alpha T)$. Actor và critic dùng chung tham số.
 
 Đọc lại một lượt, bạn sẽ thấy phương pháp nào để critic thay phần thưởng cuối càng nhiều thì càng phải trả lời câu 3 kỹ hơn.
+
+:::far Teacher trong OPD đứng ở đâu trên bản đồ này?
+Thử hỏi [bài 3](lesson:opd) bốn câu ấy. Hệ số log-tỉ số giữa teacher và student nằm đúng chỗ của advantage, nên teacher đứng thay phần thưởng cuối. Đơn vị là token. Dữ liệu chỉ cần một câu mỗi đề, vì teacher đã cho sẵn mốc tại từng chỗ.
+
+Câu khó vẫn là câu 3. Critic được đối chiếu với phần thưởng thật, còn hệ số của teacher chỉ nói student có giống teacher không. [MR4](lesson:mr4) dành cả bài để kiểm tra một teacher trước khi tin.
+:::
 
 ## U19.3 | Bệnh nào, nguyên nhân nào, chữa ở bài nào
 
@@ -73,6 +85,8 @@ Lúc 2 giờ sáng, thứ bạn có trên màn hình là một triệu chứng c
 - Agent nhiều lượt: critic phải đoán cả lời của môi trường :: Cho GAE nhảy qua token quan sát, và không gán advantage cho token do môi trường viết. Xem U13.
 - Muốn tận dụng đáp án hay lời giải có sẵn :: Đưa chúng cho **critic**, đừng đưa cho policy, và chỉ khi chúng độc lập có điều kiện với token hiện tại. Xem U9, U14 và U16.
 [[/]]
+
+Có những bệnh không nằm trong bảng này vì lỗi không ở critic. U18 chẳng có critic nào mà vẫn gặp reward cao nhất đi cùng F1 thấp nhất, và thói gọi công cụ sai mẫu lan ra gần như mọi episode. Cả hai chỉ lộ ra khi có người mở rollout ra đọc, nên hãy làm việc đó trước khi đi chỉnh critic.
 
 ## U19.4 | Bảy nguyên tắc còn lại khi quên hết tên phương pháp
 
@@ -115,7 +129,7 @@ Nếu một mục phía trên có chữ nào làm bạn khựng lại, có lẽ 
 
 ## U19.7 | Lab 1: để máy soát lỗi giúp ta
 
-Bảng tra lỗi ở U19.3 có một điểm yếu: bạn phải nhớ mở nó ra. Nhưng phần lớn các dòng trong đó có dạng "nếu cấu hình thế này thì coi chừng thế kia", tức là viết được thành lệnh `if`. Vậy hãy giao việc nhớ cho máy.
+Bảng tra lỗi ở U19.3 có một điểm yếu: bạn phải nhớ mở nó ra. Nhưng phần lớn các dòng trong đó có dạng "nếu cấu hình thế này thì coi chừng thế kia", tức là viết được thành lệnh `if`, và ta có thể giao việc nhớ cho máy.
 
 [[17 code]]
 .title Hàm audit: soát một cấu hình có critic
@@ -166,7 +180,9 @@ Bạn có thể bất ngờ ở cột RMSE: trên bài toán đồ chơi này, �
 
 ## U19.9 | Thêm một phương pháp mới vào bản đồ
 
-Khi gặp một phương pháp chưa có ở đây, bạn tự điền cho nó một dòng. Ngoài bốn câu hỏi ban đầu, hãy ghi thêm những chi tiết quyết định công thức: critic được nhìn thấy gì, đích là Monte Carlo hay TD, mặt nạ nào chặn bootstrap và mặt nạ nào ngắt vết của GAE, có thông tin đặc quyền không. Tách riêng hai cột "làm baseline" và "bootstrap", vì một phương pháp có thể làm cả hai. Mỗi ô nên trỏ về một công thức, một dòng mã hay một đoạn trong nguồn gốc. Hai đoạn mã cùng có biến tên `advantage` chưa chắc đang tính cùng một thứ.
+Bản đồ này sẽ cũ đi, nên bạn cần biết tự vẽ tiếp. Khi gặp một phương pháp chưa có ở đây, hãy điền cho nó một dòng. Ngoài bốn câu hỏi ban đầu, ghi thêm những chi tiết quyết định công thức: critic được nhìn thấy gì, đích là Monte Carlo hay TD, có thông tin đặc quyền không. Ghi cả hai mặt nạ mà R7 đã tách: một cái cho biết có được cộng lời đoán ở bước sau không, một cái cho biết vết của GAE có đi tiếp không.
+
+Tách riêng hai cột "làm baseline" và "bootstrap", vì một phương pháp có thể làm cả hai. Mỗi ô nên trỏ về một công thức, một dòng mã hay một đoạn trong nguồn gốc. Hai đoạn mã cùng có biến tên `advantage` chưa chắc đang tính cùng một thứ.
 
 Có một bài tập nhỏ để thử xem mình đã hiểu chưa. Lấy bảng tính tay ở R4 hoặc Chương 2, chọn một phương pháp trên bản đồ, tạo một buffer ba dòng có một chỗ kết thúc quỹ đạo nằm ở giữa. Rồi đoán: nếu đặt nhầm mặt nạ GAE ở chỗ ấy, con số nào sẽ sai đầu tiên? Làm được bài này nghĩa là bạn đã nắm phép truy hồi. Từ đó tới việc tái lập được cả phương pháp thì vẫn còn một quãng dài.
 

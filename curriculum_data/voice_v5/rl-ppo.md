@@ -21,14 +21,14 @@ REINFORCE đúng về lý thuyết nhưng nhiễu, tốn mẫu và dễ trượt
 - Biết những chi tiết cài đặt hay quyết định PPO chạy ổn hay không.
 - Phân biệt "mục tiêu thay thế tăng" với "điểm thật tăng".
 .pre R2 (advantage, GAE); R3 (policy gradient, vùng tin cậy); F1.6 (importance sampling).
-.next Chương 2 (GRPO); A1 (DAPO nâng trần cắt); U2 (GSPO, CISPO); U3 (TIS); chương 5 (IcePop).
+.next Chương 2 (GRPO giữ phép cắt, bỏ critic); VR5 (DAPO nâng trần cắt); U2 (GSPO tính tỉ số cho cả câu, CISPO cắt mà vẫn giữ gradient); U3 (TIS) và chương 5 (IcePop), khi tỉ số lệch vì máy sinh mẫu.
 [[/]]
 
 Bài R3 kết thúc với một thuật toán chạy được và hai lời than phiền: gradient quá nhiễu, và một bước quá dài có thể làm hỏng luôn dữ liệu về sau. Còn một phiền toái nữa là mỗi mẫu chỉ dùng được một lần rồi bỏ. Ta sẽ gỡ từng cái.
 
 ## R4.1 | Trừ đi một mốc cho bớt nhiễu
 
-Nhớ lại ví dụ ở R3: mọi câu trả lời đều được từ 90 tới 100 điểm. Thay vì đẩy tất cả lên, ta hỏi mỗi câu hơn hay kém mức thường thấy, rồi đẩy theo phần chênh ấy. Câu 100 được đẩy lên, câu 90 bị kéo xuống. Mức thường thấy đó gọi là baseline.
+Nhớ lại ví dụ ở R3: mọi câu trả lời đều được từ 90 tới 100 điểm. Thay vì đẩy tất cả lên, ta hỏi mỗi câu hơn hay kém mức thường thấy, rồi đẩy theo phần chênh ấy. Câu 100 được đẩy lên, câu 90 bị kéo xuống. Mức thường thấy đó gọi là baseline, cùng phép trừ bạn đã làm ở F3.3. Điều mới là chọn mốc nào: ta lấy $V(s)$, và phần chênh thành một ước lượng của advantage ở R2.
 
 [[2 mathdeep]]
 % công thức (giữ nguyên): \nabla_\theta J \;=\; \mathbb{E}\big[\,(R - b)\,\nabla_\theta \log \pi_\theta\,\big], \qquad \text{chọn } b = V(s)\ \Rightarrow\ \text{dùng } A = R - V
@@ -57,7 +57,7 @@ Trong thực tế $V(s)$ do một critic đoán. Mốc đoán chưa chuẩn vẫ
 
 ## R4.2 | Dùng lại mẫu cũ bằng importance sampling
 
-Cho một LLM viết ra hàng nghìn lời giải tốn nhiều thời gian hơn hẳn một bước cập nhật. Thật tiếc nếu mỗi mẻ chỉ dùng một lần. Nhưng ngay sau bước đầu tiên, policy đã khác, và mẻ mẫu trở thành "lời của người cũ". Muốn dùng tiếp, ta cân lại từng mẫu theo **tỉ số xác suất**: hành động nào policy mới thích hơn thì được tính nặng hơn.
+Cho một LLM viết ra hàng nghìn lời giải tốn nhiều thời gian hơn hẳn một bước cập nhật. Thật tiếc nếu mỗi mẻ chỉ dùng một lần. Nhưng ngay sau bước đầu tiên, policy đã khác, và mẻ mẫu trở thành "lời của người cũ". Muốn dùng tiếp, ta cân lại từng mẫu theo **tỉ số xác suất**: hành động nào policy mới thích hơn thì được tính nặng hơn. Ở F1.6 bạn đã làm việc này với hai câu trả lời: câu $A$ được policy mới chọn 80% thay vì 50%, nên mỗi mẫu $A$ nhân $1{,}6$.
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): r_t(\theta) = \frac{\pi_\theta(a_t\mid s_t)}{\pi_{\theta_{\text{old}}}(a_t\mid s_t)}, \qquad J^{\text{IS}}(\theta) = \mathbb{E}\big[\,r_t(\theta)\,A_t\,\big]
@@ -95,6 +95,10 @@ Làm sao giữ policy ở gần mà không phải giải một bài toán tối 
 .origin Schulman và cộng sự (2017) đề xuất PPO để chỉ cần gradient bậc nhất mà vẫn cập nhật được nhiều minibatch trên một mẻ mẫu. Nó mượn tinh thần vùng tin cậy của TRPO nhưng không giải ràng buộc KL.
 [[/]]
 
+:::slow Đã cắt rồi, còn cần $\min$ làm gì?
+Lấy $A=+1$, $\varepsilon=0{,}2$. Một hành động tốt lỡ bị giảm xác suất, tỉ số còn $0{,}7$. Nếu chỉ dùng bản đã cắt, mục tiêu là $0{,}8$ và nằm ngang: kéo tỉ số từ $0{,}7$ lên $0{,}75$ cũng chẳng thêm điểm, nên không có lực nào cứu hành động ấy. Phép $\min$ chọn $0{,}7$ thay cho $0{,}8$. Số này nhỏ hơn, nhưng nó tăng theo tỉ số, và lực kéo lên trở lại.
+:::
+
 :::key Cầu nối sang GRPO
 Một số công thức huấn luyện GRPO giữ nguyên phép cắt này và chỉ thay advantage của critic bằng điểm so với nhóm. Chúng còn có thể khác nhau ở chỗ đặt KL, mặt nạ, cách lấy trung bình và cách lấy mẫu; VR4 sẽ so từng điểm. OPD thì dựa vào phản hồi của teacher, với mục tiêu riêng.
 :::
@@ -126,23 +130,25 @@ Phép cắt trông hơi tùy tiện. Để thấy nó đến từ đâu, ta nhì
 .origin TRPO (Schulman và cộng sự, 2015) có lý thuyết đi kèm, nhưng lý thuyết dùng KL lớn nhất trên mọi trạng thái, còn bản chạy thật dùng KL trung bình trên mẫu và tối ưu gần đúng. Nó cần thông tin bậc hai nên khá phức tạp. PPO thay ràng buộc bằng phép cắt, chỉ cần gradient bậc nhất, và được dùng rất rộng rãi.
 [[/]]
 
+TRPO đặt *trần* cho KL. RLHF ở HF3 lại thu *phí*: cứ mỗi đơn vị KL thì trừ đi $\beta$ điểm. R17 sẽ đặt hai lối này cạnh nhau. Bạn cũng nên để ý chúng đo KL tới hai nơi khác nhau: TRPO đo tới policy vừa sinh mẫu, nơi này dời theo từng vòng, còn HF3 đo tới một mô hình tham chiếu thường đứng yên.
+
 [[18 anim]]
 % scene=importance id=anim-rl-ppo-2
 [[/]]
 
-## R4.5 | Bốn trường hợp, và một chi tiết ai cũng từng nhầm
+## R4.5 | Bốn trường hợp, và một chỗ rất hay nhầm
 
 Hỏi một người vừa học PPO: "Tỉ số ra ngoài khoảng $[0{,}8;\ 1{,}2]$ thì gradient bằng 0, đúng không?" Phần lớn sẽ gật đầu. Ta xét kỹ mục tiêu của một token, $\min\big(rA,\;\operatorname{clip}(r,1-\varepsilon,1+\varepsilon)A\big)$, với $\varepsilon=0{,}2$:
 
-- **$A>0$, $r<1{,}2$:** còn gradient, tiếp tục tăng xác suất của hành động tốt.
-- **$A>0$, $r>1{,}2$:** gradient bằng 0, vì đã tăng đủ trong vòng này.
-- **$A<0$, $r>0{,}8$:** còn gradient, tiếp tục giảm xác suất của hành động dở.
-- **$A<0$, $r<0{,}8$:** gradient bằng 0, vì đã giảm đủ.
+- $A>0$, $r<1{,}2$: còn gradient, tiếp tục tăng xác suất của hành động tốt.
+- $A>0$, $r>1{,}2$: gradient bằng 0, vì đã tăng đủ trong vòng này.
+- $A<0$, $r>0{,}8$: còn gradient, tiếp tục giảm xác suất của hành động dở.
+- $A<0$, $r<0{,}8$: gradient bằng 0, vì đã giảm đủ.
 
 :::key Phép cắt chỉ chặn một chiều
 Nhìn dòng thứ ba: nếu $A<0$ mà $r=1{,}3$, tỉ số đã ra ngoài khoảng nhưng gradient vẫn đầy đủ. Policy vừa lỡ *tăng* xác suất của một hành động dở, nên nó phải được kéo về. Phép $\min$ chỉ lấy đi động lực đi xa thêm theo hướng có lợi.
 
-Với LLM, điều này có một hệ quả. Token tốt nào đã vượt $1+\varepsilon$ thì không còn được đẩy trực tiếp trong vòng đó, dù tỉ số của nó vẫn có thể trôi tiếp do các token khác dùng chung tham số. DAPO (bài A1) nâng riêng trần trên $\varepsilon_{\text{high}}$ để những token rẽ hướng hiếm gặp có chỗ lớn lên. CISPO (bài U2) thì giữ lại gradient thay vì bỏ hẳn.
+Với LLM, điều này có một hệ quả. Token tốt nào đã vượt $1+\varepsilon$ thì không còn được đẩy trực tiếp trong vòng đó, dù tỉ số của nó vẫn có thể trôi tiếp do các token khác dùng chung tham số. DAPO (bài VR5) nâng riêng trần trên $\varepsilon_{\text{high}}$ để những token rẽ hướng hiếm gặp có chỗ lớn lên. CISPO (bài U2) thì giữ lại gradient thay vì bỏ hẳn.
 :::
 
 [[23 code]]
@@ -155,12 +161,14 @@ Với LLM, điều này có một hệ quả. Token tốt nào đã vượt $1+\
 
 Trong bài tập, ta có sẵn advantage. Trong RLHF thật, phải có nhiều vai phối hợp mới tạo ra được nó:
 
-1. **Policy (actor):** mô hình đang được huấn luyện, viết câu trả lời.
-2. **Reference:** bản SFT đóng băng, dùng để tính phần phạt KL khi policy trôi xa.
-3. **Reward model:** đọc câu trả lời hoàn chỉnh và chấm điểm (bài B6).
-4. **Value model (critic):** đoán giá trị tại từng token để tính advantage bằng GAE (bài R2).
+1. Policy, còn gọi là *actor*: mô hình đang được huấn luyện, viết câu trả lời.
+2. Reference: bản SFT đóng băng, dùng để tính phần phạt KL khi policy trôi xa.
+3. Reward model: đọc câu trả lời hoàn chỉnh và chấm điểm (bài B6).
+4. Value model, tức *critic*: đoán giá trị tại từng token để tính advantage bằng GAE (bài R2).
 
-Bốn vai không nhất thiết là bốn mạng riêng; bạn có thể dùng chung thân mạng hoặc lưu sẵn kết quả. Một vòng thường diễn ra thế này. Actor viết câu trả lời. Mỗi token nhận phần thưởng $-\beta\log(\pi_{\text{old}}/\pi_{\text{ref}})$, token cuối cộng thêm điểm của reward model. Từ đó tính advantage, đóng băng nó, rồi cập nhật actor và critic qua nhiều minibatch.
+Bốn vai không nhất thiết là bốn mạng riêng; bạn có thể dùng chung thân mạng hoặc lưu sẵn kết quả.
+
+Một vòng thường diễn ra thế này. Actor viết câu trả lời. Mỗi token nhận phần thưởng $-\beta\log(\pi_{\text{old}}/\pi_{\text{ref}})$, tức phần phí KL của riêng token đó, và token cuối cộng thêm điểm của reward model. Từ đó tính advantage, đóng băng nó, rồi cập nhật actor và critic qua nhiều minibatch.
 
 GRPO bỏ vai critic. Phần KL thì có công thức đặt trong phần thưởng, có công thức đặt trong loss; hãy kiểm tra để không tính hai lần. HF4 làm trọn một batch với đủ con số.
 
@@ -168,11 +176,11 @@ GRPO bỏ vai critic. Phần KL thì có công thức đặt trong phần thư�
 
 Hai nhóm cùng nói "chúng tôi chạy PPO" mà kết quả khác hẳn nhau. Thường thì khác biệt nằm trong mấy dòng ít được nhắc tới:
 
-- **Tính tỉ số bằng log:** $r=\exp(\log\pi_\theta-\log\pi_{\text{old}})$ ổn định hơn chia hai xác suất rất nhỏ.
-- **Chuẩn hóa advantage** theo batch, tức trừ trung bình rồi chia độ lệch chuẩn. Bài U1 cho thấy làm theo từng câu hỏi lại sinh ra thiên lệch.
-- **Cắt gradient và cắt value:** một số công thức huấn luyện dùng để hãm các bước đột ngột. Hãy ghi lại cấu hình và đo tác động, vì chúng không đảm bảo mọi lần chạy đều ổn.
-- **Theo dõi đúng thứ:** KL xấp xỉ theo chiều nào và tính trên mẫu nào, tỉ lệ token nằm ngoài khoảng, tỉ lệ token đang có gradient bằng 0, độ lớn gradient, độ cũ của dữ liệu. Khi KL vọt lên, learning rate chỉ là một trong nhiều nghi phạm. PG2 và PG4 có định nghĩa cụ thể.
-- **Số epoch trên một mẻ:** dùng lại càng nhiều, dữ liệu càng xa policy hiện tại. Phép cắt giảm động lực đi xa nhưng không làm dữ liệu cũ trở nên mới. Khi sinh mẫu và huấn luyện chạy song song, khoảng cách này còn lớn hơn (bài U3 và U6).
+- Tính tỉ số bằng log: $r=\exp(\log\pi_\theta-\log\pi_{\text{old}})$ ổn định hơn chia hai xác suất rất nhỏ.
+- Chuẩn hóa advantage theo batch, tức trừ trung bình rồi chia độ lệch chuẩn. Bài U1 cho thấy làm theo từng câu hỏi lại sinh ra thiên lệch.
+- Cắt gradient và cắt value: một số công thức huấn luyện dùng để hãm các bước đột ngột. Hãy ghi lại cấu hình và đo tác động, vì chúng không đảm bảo mọi lần chạy đều ổn.
+- Theo dõi đúng thứ: KL xấp xỉ theo chiều nào và tính trên mẫu nào, tỉ lệ token nằm ngoài khoảng, tỉ lệ token đang có gradient bằng 0, độ lớn gradient, độ cũ của dữ liệu. Khi KL vọt lên, learning rate chỉ là một trong nhiều nghi phạm. PG2 và PG4 có định nghĩa cụ thể.
+- Số epoch trên một mẻ: dùng lại càng nhiều, dữ liệu càng xa policy hiện tại. Phép cắt giảm động lực đi xa nhưng không làm dữ liệu cũ trở nên mới. Khi sinh mẫu và huấn luyện chạy song song, khoảng cách này còn lớn hơn (bài U3 và U6).
 
 [[29 reflist]]
 [[/]]
@@ -189,6 +197,10 @@ Hai nhóm cùng nói "chúng tôi chạy PPO" mà kết quả khác hẳn nhau. 
 "Phẳng" ở đây là nói về mục tiêu của riêng token đó. Không có bước nào ép xác suất quay lại trong khoảng. Các token dùng chung tham số, nên gradient từ token khác, hay quán tính của optimizer, vẫn có thể làm tỉ số ở ô phẳng thay đổi.
 
 Lab đi kèm tách hai cách nhìn. Phần bảng coi log của tỉ số là một biến tự do để vẽ đạo hàm. Phần batch thì tính xác suất từ logit của hai hành động, đúng như mô hình thật. Đừng ngạc nhiên khi thấy log của tỉ số dương: tỉ số lớn hơn 1 là chuyện bình thường, còn log của một xác suất thì không bao giờ dương.
+
+:::far Hai phép cắt cùng tên, hai công việc
+V-trace ở [R22](lesson:rl-offpolicy) cũng cắt tỉ số, nhưng cắt mọi tỉ số vượt trần, chẳng cần biết hành động tốt hay dở. Mẫu bị cắt vẫn dạy mô hình, chỉ là không được nặng quá. PPO nhìn dấu của $A$ trước, và mẫu nào đi đủ xa theo hướng có lợi thì thôi dạy hẳn. CISPO ở [U2](lesson:u-gspo) đi theo lối thứ nhất. Gặp chữ "clip" trong một bài báo, bạn thử hỏi: cắt để bớt nhiễu, hay cắt để dừng bước?
+:::
 
 ## R4.9 | Một batch nhỏ, tính tới con số cuối cùng
 

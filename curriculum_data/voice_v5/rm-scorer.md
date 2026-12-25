@@ -23,7 +23,7 @@ Reward model chấm điểm ra sao
 - Tìm đúng token hợp lệ cuối dù padding ở bên trái hay bên phải, và xử lý EOS hoặc câu bị cắt.
 - Suy gradient của lớp head và giải thích vì sao bias chung biến mất.
 - Tách ba việc hay bị gọi chung một tên: dời điểm sau khi huấn luyện, phạt tổng điểm của cặp, và đổi thang điểm.
-.pre HF2; B7 về quy tắc chuỗi; SF2 về token và mặt nạ.
+.pre HF2 về loss Bradley–Terry; B7 về quy tắc chuỗi; SF2 về token và mặt nạ.
 .next RM2 bàn về likelihood cho từng loại nhãn; RM3 bàn về hiệu chuẩn và cách gộp nhiều reward model.
 [[/]]
 
@@ -33,7 +33,7 @@ Reward model chấm điểm ra sao
 
 Reward model là một mô hình học đoán theo nhãn của người chấm. Nó khác actor, vốn dự đoán token tiếp theo, và khác critic, vốn dự đoán tổng phần thưởng sẽ nhận về sau. Việc của nó gọn hơn: đọc prompt $x$ cùng câu trả lời $y$ rồi cho một điểm.
 
-Cách làm phổ biến là mượn một transformer có sẵn. Transformer đọc cả chuỗi và tạo ra một vector ẩn cho mỗi token, gọi là $h_1,\ldots,h_T$. Ta chọn một vị trí $\kappa$ đã thống nhất trước, lấy vector $h_\kappa$ ở đó, nhân với vector trọng số $w$ rồi cộng $b$. Lớp nhỏ biến vector thành số này gọi là head.
+Cách làm phổ biến là mượn một transformer có sẵn. Transformer đọc cả chuỗi và tạo ra một vector ẩn cho mỗi token, gọi là $h_1,\ldots,h_T$. Ta chọn một vị trí $\kappa$ đã thống nhất trước, lấy vector $h_\kappa$ ở đó, nhân vô hướng với vector trọng số $w$ rồi cộng bias $b$. Lớp nhỏ biến vector thành số này gọi là head. Mô hình ngôn ngữ cũng có một head ở đúng chỗ ấy, chỉ khác là nó trả ra một logit cho mỗi token trong từ điển, còn head của ta trả ra đúng một số.
 
 [[5 formula]]
 % công thức (giữ nguyên): r_\phi(x,y)=w^\top h_\kappa(x,y)+b,\qquad p_\phi(W\succ L|x)=\sigma(r_W-r_L)
@@ -42,7 +42,7 @@ Cách làm phổ biến là mượn một transformer có sẵn. Transformer đ�
 
 Bạn có thể thắc mắc: sao không cho điểm qua sigmoid luôn để nó nằm gọn trong $[0,1]$? Ta thử xem. Nếu mỗi điểm đều thuộc $[0,1]$ thì hiệu hai điểm chỉ còn trong $[-1,1]$. Đưa hiệu ấy qua sigmoid lần nữa, xác suất chỉ chạy từ $\sigma(-1)\approx0{,}269$ tới $\sigma(1)\approx0{,}731$. Giả sử hỏi đi hỏi lại nhiều lần và câu $W$ thắng 90% số lần, mô hình này không có cách nào nói ra được con số $0{,}9$.
 
-Vì vậy head cứ để điểm tự do trên cả trục số, còn sigmoid chỉ đặt lên **hiệu** của hai điểm. Vẫn có thể thiết kế một reward bị chặn, miễn là đổi likelihood hoặc thang điểm cho khớp. Và nhớ rằng một điểm số tự do thì chưa phải xác suất, cũng chưa có đơn vị gì.
+Vì vậy head cứ để điểm tự do trên cả trục số, còn sigmoid chỉ đặt lên **hiệu** của hai điểm. Vẫn có thể thiết kế một reward bị chặn, miễn là đổi likelihood hoặc thang điểm cho khớp. Đổi lại sự tự do ấy, điểm của một câu đứng riêng chưa phải xác suất và cũng chưa có đơn vị gì. Điểm 7 chỉ có nghĩa khi đặt cạnh điểm của một câu khác cho cùng prompt.
 
 [[7 anim]]
 % scene=btpair id=anim-rm-scorer-1
@@ -62,26 +62,28 @@ Lấy một câu có 2 token thật và 2 ô padding, tức các ô độn cho �
 
 Cách sửa hay gặp là lấy số token thật trừ đi 1: $2-1=1$, đúng vị trí (đếm từ 0) của số $3$. Bây giờ đẩy padding sang trái, giá trị $[99;99;2;3]$, mặt nạ $[0;0;1;1]$. Công thức ấy vẫn cho vị trí $1$ và trúng ngay $99$. Cách đúng cho cả hai trường hợp là lấy **chỉ số lớn nhất có mặt nạ bằng 1**, ở đây là $3$. Nếu mặt nạ toàn số 0 thì đừng đoán, hãy báo lỗi hoặc có quy ước riêng.
 
-Tìm đúng ô mới là một nửa công việc. Muốn điểm không đổi khi thêm padding, transformer còn phải che đúng các ô độn trong attention và đánh số position ID nhất quán.
+Tìm đúng ô mới là một nửa công việc. Vector ẩn ở ô ấy được tính từ các ô khác, nên muốn điểm không đổi khi thêm padding, transformer còn phải che đúng các ô độn trong attention và đánh số vị trí (position ID) nhất quán.
 
-EOS là chỗ dễ vấp tiếp theo. Nhiều tokenizer dùng chung một ID cho PAD và EOS. Nếu bạn tạo mặt nạ bằng cách loại mọi ô có ID của PAD, dấu kết thúc thật cũng bị xóa theo. Hãy kiểm xem EOS do chat template thêm vào hay do bước tiền xử lý thêm vào, để không thêm hai lần.
+EOS là chỗ dễ vấp tiếp theo. Nhiều tokenizer dùng chung một ID cho PAD và EOS. Nếu bạn tạo mặt nạ bằng cách loại mọi ô có ID của PAD, dấu kết thúc thật cũng bị xóa theo. Cái bẫy này bạn đã gặp ở [SF2](lesson:sft-data): ở đó mô hình học xong thì viết mãi không dừng, còn ở đây điểm bị đọc sớm một ô, trước khi mô hình thấy câu trả lời đã khép lại. Hãy kiểm xem EOS do chat template thêm vào hay do bước tiền xử lý thêm vào, để không thêm hai lần.
 
 Còn câu bị cắt vì hết giới hạn độ dài thì sao? Token cuối của nó chỉ là chỗ dao cắt xuống, không mang nghĩa "đã trả lời xong". Tệ hơn nữa, phần bị bỏ có thể chính là chỗ sai khiến người chấm loại câu đó. Giữ nhãn cũ cho đoạn văn đã cắt nghĩa là bạn đang dạy mô hình một điều người chấm chưa từng nói.
 
 ## RM1.3 | Một cặp câu dạy cho head điều gì?
 
-Điểm đã có, giờ xem nó được sửa ra sao. Đặt $d=r_W-r_L$, trong đó $W$ là câu được chọn. Loss của một cặp là $\ell=\operatorname{softplus}(-d)$, và đạo hàm theo hiệu điểm là $\partial\ell/\partial d=-\sigma(-d)$. Hai câu dùng chung một head nên $d=w^\top(h_W-h_L)+(b-b)$. Nhìn vế phải, bạn thấy ngay điều sắp xảy ra: $b$ tự khử.
+Điểm đã đọc đúng chỗ, giờ xem nó được sửa ra sao. Đặt $d=r_W-r_L$, trong đó $W$ là câu được chọn. Loss của một cặp vẫn là $-\log\sigma(d)$ như ở HF2, viết gọn thành $\ell=\operatorname{softplus}(-d)$. Đạo hàm theo hiệu điểm là xác suất dự đoán trừ 1, tức $\partial\ell/\partial d=\sigma(d)-1=-\sigma(-d)$. Mô hình càng chắc câu $W$ thắng thì con số này càng gần 0, và cặp ấy càng ít dạy thêm điều gì.
+
+Muốn đi tiếp từ $d$ về $w$ và $b$, ta viết $d$ theo chúng. Hai câu dùng chung một head nên $d=w^\top(h_W-h_L)+(b-b)$. Phần $b$ tự khử, còn đạo hàm của $d$ theo $w$ là $h_W-h_L$. Nhân hai đạo hàm theo quy tắc chuỗi:
 
 [[15 formula]]
 % công thức (giữ nguyên): \nabla_w\ell=-\sigma(-d)(h_W-h_L),\qquad \frac{\partial\ell}{\partial b}=0
 .cap Head chỉ học từ chỗ hai câu **khác nhau**. Bias chung nằm trong cả hai điểm nên không nhận tín hiệu nào.
 [[/]]
 
-Thay số thử: $h_W=2$, $h_L=1$, $w=0$, $b=7$. Cả hai câu cùng được 7 điểm, $d=0$, loss bằng $\ln2$. Gradient theo $w$ là $-\sigma(0)\times(2-1)=-0{,}5$, nên bước cập nhật sẽ tăng $w$ và kéo điểm câu $W$ lên cao hơn. Gradient theo $b$ bằng 0, dù $b$ đang lớn cỡ nào.
+Thay số thử: $h_W=2$, $h_L=1$, $w=0$, $b=7$. Cả hai câu cùng được 7 điểm, $d=0$, loss bằng $\ln2$. Gradient theo $w$ là $-\sigma(0)\times(2-1)=-0{,}5$, nên bước cập nhật sẽ tăng $w$ và kéo điểm câu $W$ lên cao hơn. Gradient theo $b$ bằng 0, dù $b$ đang lớn cỡ nào. Softmax cũng có đúng tính này: cộng cùng một số vào mọi logit thì phân phối đứng yên ([SD3](lesson:sd-transforms)). Bradley–Terry là một softmax trên hai câu, nên nó thừa hưởng luôn.
 
 Nếu transformer phía dưới cũng được huấn luyện, gradient còn chảy tiếp qua $h_W$ và $h_L$. Đóng băng transformer rồi chỉ học head thì nhẹ, nhưng mô hình chỉ được phép dùng những đặc trưng có sẵn. Huấn luyện toàn bộ hay dùng LoRA sẽ cho những mô hình khác, nên hãy ghi rõ bạn chọn cách nào.
 
-Khi một prompt có nhiều câu trả lời, mỗi câu có thể góp mặt trong nhiều cặp. Bạn chỉ cần chấm mỗi câu một lần rồi dùng lại điểm cho các cặp, cộng gradient theo đúng trọng số. Điều phải giữ chặt là danh tính của cặp. Ghép nhầm câu thắng của prompt này với câu thua của prompt khác thì shape vẫn khớp, và không có thông báo lỗi nào cứu bạn.
+Khi một prompt có nhiều câu trả lời, mỗi câu có thể góp mặt trong nhiều cặp. Bạn chỉ cần chấm mỗi câu một lần rồi dùng lại điểm cho các cặp, cộng gradient theo đúng trọng số. Điều phải giữ chặt là câu nào đi với câu nào. Ghép nhầm câu thắng của prompt này với câu thua của prompt khác thì kích thước tensor vẫn khớp, nên chương trình chạy êm mà không báo lỗi.
 
 ## RM1.4 | Ba thao tác cùng mang tiếng là "đưa điểm về 0"
 
@@ -89,11 +91,11 @@ Vì $b$ không nhận tín hiệu, điểm của một reward model có thể tr
 
 Cách thứ nhất là dời điểm **sau khi** huấn luyện: trừ mọi điểm cho cùng một số $c$. Log dễ đọc hơn, mọi hiệu điểm giữ nguyên, nên mọi xác suất cũng giữ nguyên. InstructGPT làm một bước như vậy trước khi chạy RL, chọn $c$ sao cho điểm trung bình của các câu mẫu do người viết bằng 0. Đừng đọc số 0 ấy thành ranh giới đúng sai. Đổi bộ câu mẫu thì $c$ đổi, trong khi mô hình vẫn thích đúng những câu cũ.
 
-Cách thứ hai là phạt **trong lúc** huấn luyện, chẳng hạn cộng $\alpha(r_W+r_L)^2$ vào loss. Viết hai điểm thành $m+d/2$ và $m-d/2$, với $m$ là điểm giữa. Tổng của chúng là $2m$, nên phần phạt bằng $4\alpha m^2$ và đạo hàm theo $m$ là $8\alpha m$. Lực này kéo điểm giữa của từng cặp về 0. Khi các câu dùng chung đặc trưng và nằm trong nhiều cặp, lực ấy có thể lan sang cả các hiệu điểm.
+Cách thứ hai là phạt **trong lúc** huấn luyện, chẳng hạn cộng $\alpha(r_W+r_L)^2$ vào loss. Viết hai điểm thành $m+d/2$ và $m-d/2$, với $m$ là điểm giữa. Chẳng hạn $5$ và $3$ là $4+1$ và $4-1$: $d=2$ nói câu nào thắng bao xa, $m=4$ nói cả cặp đang nằm cao hay thấp trên trục số. Tổng của chúng là $2m$, nên phần phạt bằng $4\alpha m^2$ và đạo hàm theo $m$ là $8\alpha m$. Lực này kéo điểm giữa của từng cặp về 0. Khi các câu dùng chung đặc trưng và nằm trong nhiều cặp, lực ấy có thể lan sang cả các hiệu điểm.
 
 Phạt từng cặp cũng khác với phạt trung bình của cả batch. Lấy hai cặp có điểm giữa là $+1$ và $-1$. Trung bình cả batch bằng 0, nên phạt trung bình chẳng thấy gì. Phạt từng cặp thì vẫn dương, vì mỗi cặp đều đang lệch khỏi 0.
 
-Cách thứ ba là chia điểm cho độ lệch chuẩn. Lần này hiệu điểm đổi, xác suất Bradley–Terry đổi, và nếu điểm được đưa vào RL thì cán cân giữa reward và KL cũng đổi theo. Nếu bạn chỉ muốn xác suất báo ra đáng tin hơn, hãy dùng một nhiệt độ riêng cho việc đó. Nếu muốn đổi thang reward mà vẫn giữ nghiệm tối ưu của bài toán reward trừ KL, hãy xem cách chỉnh $\beta$ đi kèm ở HF3.
+Cách thứ ba là chia điểm cho độ lệch chuẩn. Lần này hiệu điểm đổi, xác suất Bradley–Terry đổi, và nếu điểm được đưa vào RL thì cán cân giữa reward và KL cũng đổi theo. Nếu bạn chỉ muốn xác suất báo ra đáng tin hơn, hãy dùng một nhiệt độ riêng cho việc đó, như HF2 đã gợi ý. Nếu muốn đổi thang reward mà vẫn giữ nghiệm tối ưu của bài toán reward trừ KL, hệ số $\beta$ đứng trước KL phải được nhân theo cùng tỉ lệ; [HF3](lesson:hf-objective) sẽ cho thấy vì sao.
 
 ## RM1.5 | Đối chiếu với một trainer thật
 
@@ -116,6 +118,10 @@ Mọi chi tiết kỹ thuật đã đúng, reward model vẫn có thể học nh
 Thử nghiệm $(0{,}5;\,0{,}5)$ trên một cặp lạ: một câu dài dòng, chất lượng kém hơn 1 đơn vị nhưng dài hơn 3 đơn vị. Hiệu điểm của nó so với câu tốt là $-0{,}5+1{,}5=+1$. Câu kém thắng. Đáng ngại là tập kiểm tra giữ riêng vẫn báo đúng 100%, vì tập đó được lấy cùng cách nên câu tốt trong đó cũng luôn dài hơn.
 
 Muốn phát hiện, hãy tự tạo những cặp phá vỡ mối liên hệ: câu ngắn mà tốt đấu với câu dài mà kém, hoặc một câu đấu với chính nó cộng thêm vài đoạn lặp vô ích. Cách sửa tốt nhất cũng là đưa những cặp như vậy vào dữ liệu huấn luyện. Phạt độ dài ở cuối chỉ chặn được một đường tắt bạn đã biết. Đường tắt kế tiếp có thể là định dạng đẹp, giọng văn tự tin, hay danh sách gạch đầu dòng.
+
+:::far Một hệ phương trình thiếu hạng
+Xếp hiệu đặc trưng của các cặp thành ma trận, mỗi cặp một hàng $(1;\,1)$. Hai cột giống hệt nhau nên hạng chỉ bằng 1, và hướng $(1;\,-1)$ nằm trong hạt nhân ([LA1](lesson:la-spaces)): chuyển trọng số từ chất lượng sang độ dài mà mọi dự đoán trên dữ liệu vẫn y nguyên. [LA2](lesson:la-projection) gặp đúng cảnh này ở dạng nhẹ hơn, khi hai cột chỉ gần giống nhau. Những cặp phá mối liên hệ chính là hàng mới nâng hạng lên 2.
+:::
 
 [[29 summary]]
 .items

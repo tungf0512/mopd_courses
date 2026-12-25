@@ -22,8 +22,8 @@ Bảng theo dõi báo KL bằng 0, vậy mà mô hình đã đảo ngược hai 
 - Tách KL thành phần giữa các nhóm và phần bên trong nhóm, rồi nói được khi nào phần thứ hai biến mất.
 - Phân biệt việc gom đuôi vào một ô với việc bỏ đuôi rồi chuẩn hóa lại.
 - Dùng KL để chặn xác suất của một sự kiện, và biết cận ấy yếu ở đâu.
-.pre Chương 4 và IT4 về KL; xác suất có điều kiện.
-.next KL2 xem KL trông ra sao khi hai phân phối ở rất gần nhau; OD3 và KD2 nói về những gì teacher cho xem và gradient khi chỉ có một phần từ điển.
+.pre Bài 4 và IT4 về KL, PB1 về xác suất có điều kiện, OD3 về teacher chỉ cho xem vài token đầu bảng, KD2 về gradient khi cắt bớt từ điển.
+.next KL2 xem KL trông ra sao khi hai phân phối ở rất gần nhau; MR13 quay lại top-k trong một quyết định gọi tool.
 [[/]]
 
 ## KL1.1 | Chỉ biết tổng của từng nhóm thì đo được gì?
@@ -45,9 +45,13 @@ Giờ lấy trung bình theo $p$. Số hạng đầu giống nhau với mọi to
 
 Hai trường hợp ở rìa cũng cần nói cho rõ. Nhóm có $P_g>0$ mà $Q_g=0$ làm KL vô hạn. Nhóm có $P_g=0$ thì không góp gì, và ta cũng không cần định nghĩa $p(i\mid g)$ ở đó.
 
-Phần bên trong nhóm không bao giờ âm, nên KL giữa các nhóm luôn là một **cận dưới** của KL đầy đủ. Hai số bằng nhau đúng khi mọi nhóm có $P_g>0$ được chia bên trong giống hệt nhau dưới $p$ và $q$. Nhờ vậy câu "gộp nhóm làm mất thông tin" có nghĩa rất cụ thể: thứ bị mất là khả năng phân biệt $p$ với $q$ ở bên trong mỗi nhóm, và nhóm nào $p$ hay ghé thì mất nhiều hơn.
+Phần bên trong nhóm không bao giờ âm, nên KL giữa các nhóm luôn là một **cận dưới** của KL đầy đủ. [IT4](lesson:it-relative-entropy) đã nói điều này dưới dạng "xử lý xong thì KL không tăng"; ở đây ta còn biết đúng nó hụt đi bao nhiêu. Hai số bằng nhau đúng khi mọi nhóm có $P_g>0$ được chia bên trong giống hệt nhau dưới $p$ và $q$. Nhờ vậy câu "gộp nhóm làm mất thông tin" có nghĩa rất cụ thể: thứ bị mất là khả năng phân biệt $p$ với $q$ ở bên trong mỗi nhóm, và nhóm nào $p$ hay ghé thì mất nhiều hơn.
 
 Khi đảo chiều thành $D(q\Vert p)$, trọng số đứng trước phần bên trong cũng đổi từ $P_g$ sang $Q_g$. Vì thế đừng chỉ đổi chỗ hai chữ ở số hạng đầu rồi giữ nguyên phần còn lại.
+
+:::far Cái cây hai bước ở OD1, nhìn lại
+Ở [OD1](lesson:od-sequence-gradients), KL cả câu là $D_{\text{root}}+\alpha D_A+(1-\alpha)D_B$. Đặt cạnh đẳng thức vừa rồi, bạn sẽ thấy chúng là một: "chọn nhóm rồi chọn token trong nhóm" cũng là "chọn token đầu rồi chọn token sau". Cái sàn $0{,}310$ nat ở [KD5](lesson:kd-capacity) cũng nằm trong công thức này. Student ấy khớp đúng tổng của nhóm $\{A,B\}$, nên toàn bộ phần còn sai là KL bên trong nhóm, nhân $0{,}9$.
+:::
 
 [[7 anim]]
 % scene=truncate id=anim-kl-partitions-1
@@ -61,7 +65,7 @@ Khi đảo chiều thành $D(q\Vert p)$, trọng số đứng trước phần b�
 
 ## KL1.2 | Hai ví dụ: một lần thấy hết, một lần không thấy gì
 
-Bốn token là đủ để gặp cả hai thái cực. Chia chúng thành $G=\{1,2\}$ và $H=\{3,4\}$.
+Phần bị khuất có thể bằng không, và cũng có thể là tất cả. Bốn token là đủ để gặp cả hai thái cực. Chia chúng thành $G=\{1,2\}$ và $H=\{3,4\}$.
 
 Ví dụ thứ nhất: $p=(0{,}4;\,0{,}4;\,0{,}1;\,0{,}1)$ và $q=(0{,}1;\,0{,}1;\,0{,}4;\,0{,}4)$. Tổng theo nhóm là $P=(0{,}8;\,0{,}2)$ và $Q=(0{,}2;\,0{,}8)$. Bên trong mỗi nhóm, cả $p$ lẫn $q$ đều chia đôi $(1/2;\,1/2)$, nên phần bên trong bằng $0$. KL đầy đủ vì thế bằng KL giữa các nhóm:
 
@@ -69,7 +73,7 @@ $$0{,}8\ln4+0{,}2\ln\tfrac14=0{,}6\ln4\approx0{,}831777\text{ nat}$$
 
 Chỉ lưu hai tổng mà không mất gì. Nếu bạn đảo chiều KL ở ví dụ này thì vẫn ra cùng một số, nhưng đó là do các con số được chọn đối xứng. KL nói chung không đối xứng.
 
-Ví dụ thứ hai: $p=(0{,}45;\,0{,}05;\,0{,}25;\,0{,}25)$ và $q=(0{,}05;\,0{,}45;\,0{,}25;\,0{,}25)$, vẫn chia nhóm như cũ. Lần này $P$ và $Q$ đều là $(1/2;\,1/2)$, nên KL giữa các nhóm bằng đúng $0$. Nhưng nhìn vào trong $G$: $p$ chia $(0{,}9;\,0{,}1)$, còn $q$ chia $(0{,}1;\,0{,}9)$. KL đầy đủ là
+Ví dụ thứ hai: $p=(0{,}45;\,0{,}05;\,0{,}25;\,0{,}25)$ và $q=(0{,}05;\,0{,}45;\,0{,}25;\,0{,}25)$, vẫn chia nhóm như cũ. Lần này $P$ và $Q$ đều là $(1/2;\,1/2)$, nên KL giữa các nhóm bằng đúng $0$. Nhưng nhìn vào trong $G$: $p$ chia $(0{,}9;\,0{,}1)$, còn $q$ chia $(0{,}1;\,0{,}9)$. KL giữa hai cách chia ấy là $0{,}9\ln9-0{,}1\ln9=0{,}8\ln9$, nhân với $P_G=\tfrac12$. KL đầy đủ là
 
 $$\tfrac12\times0{,}8\ln9=0{,}4\ln9\approx0{,}878890\text{ nat}$$
 
@@ -81,25 +85,35 @@ Khi ai đó nói đã tính "top-k KL", bạn nên hỏi lại họ làm gì v�
 
 **Gom đuôi vào một ô.** Mỗi token trong $K$ là một nhóm, phần còn lại là một nhóm. Biết xác suất từng token được giữ và tổng phần đuôi của cả $p$ lẫn $q$ là tính được. Theo đẳng thức ở trên, phần còn thiếu là $P_{\text{tail}}$ nhân với KL bên trong đuôi.
 
+Hai teacher ở [OD3](lesson:od-query-design) là ví dụ có sẵn. Gom đuôi lại, cả hai đều thành $(0{,}8;\,0{,}2)$, nên KL gom đuôi từ student $(0{,}5;\,0{,}5)$ đều là $0{,}223$ nat. Với teacher thứ nhất, đó đã là KL đầy đủ. Với teacher thứ hai, còn thiếu $0{,}5\times0{,}830\approx0{,}415$ nat nằm trong đuôi, cộng lại mới ra $0{,}638$.
+
 Nhiều người thấy phần giữ lại đã chiếm $99\%$ thì yên tâm bỏ qua phần thiếu. Đáng tiếc là tỉ lệ ấy chưa chặn được gì. Chỉ cần $q$ gán xác suất cực nhỏ cho một token trong đuôi mà $p$ vẫn hay dùng, log-tỉ số ở đó lớn tới mức nào cũng được, và phần thiếu lớn theo.
 
 **Bỏ đuôi rồi chuẩn hóa lại.** Ta chia lại $p$ và $q$ trong $K$ cho đủ $1$ rồi mới tính KL. Cách này quên mất $p$ và $q$ dành tổng cộng bao nhiêu xác suất cho $K$. Muốn trở về KL đầy đủ phải cộng đủ ba phần: KL hai ngả giữa "trong $K$" và "ngoài $K$", cộng $P_K$ nhân KL bên trong $K$, cộng $P_{\text{tail}}$ nhân KL bên trong đuôi. Con số sau khi chuẩn hóa lại chỉ là KL bên trong $K$, chưa nhân $P_K$. Nó khác KL gom đuôi, và cũng không chắc là cận dưới của KL đầy đủ.
 
 **KL đầy đủ** là thứ thứ ba, và thường là thứ ta tưởng mình đang có. Cách tránh nhầm rất đơn giản: viết hẳn biểu thức ra trước khi đặt tên cho nó.
 
-Còn một chi tiết nữa khi dùng làm loss. Nếu $K$ là top-k của teacher tại từng tiền tố, nhóm được chia cố định theo teacher và đẳng thức áp dụng bình thường. Nếu $K$ được chọn theo student, nó đổi khi tham số đổi. Đẳng thức vẫn đúng về giá trị tại mỗi điểm, nhưng gradient thì phải nói rõ thêm: chỗ hai token bằng điểm xử lý ra sao, các token bị bỏ có nhận gradient không. [OD3](lesson:od-query-design) bàn teacher cho xem những gì, [KD2](lesson:kd-estimators) bàn đường đi của gradient.
+Còn một chi tiết nữa khi dùng làm loss. Nếu $K$ là top-k của teacher tại từng tiền tố, nhóm được chia cố định theo teacher và đẳng thức áp dụng bình thường. Nếu $K$ được chọn theo student, nó đổi khi tham số đổi. Đẳng thức vẫn đúng về giá trị tại mỗi điểm, nhưng gradient thì phải nói rõ thêm: chỗ hai token bằng điểm xử lý ra sao, các token bị bỏ có nhận gradient không. [KD2](lesson:kd-estimators) bàn đường đi của gradient.
 
 ## KL1.4 | Từ một con số KL tới một câu hỏi có thể kiểm tra
 
 "KL bằng $0{,}02$" nghe khá trừu tượng. Người dùng thì hỏi những câu cụ thể: xác suất trả lời sai định dạng thay đổi nhiều nhất là bao nhiêu? Phép gộp nối được hai câu này với nhau.
 
-Chọn một sự kiện $A$ cố định và chỉ chia hai nhóm: $A$ và phần bù của nó. Đặt $a=p(A)$, $b=q(A)$. KL hai ngả $d(a\Vert b)$ chính là KL giữa các nhóm, nên nó không vượt KL đầy đủ. Giả sử bạn đã chứng minh được KL đầy đủ không quá $\delta$. Khi ấy mọi cặp $(a,b)$ có $d(a\Vert b)>\delta$ đều bị loại. Biết $b$, bạn giải ra được khoảng mà $a$ có thể nằm trong đó, cho đúng sự kiện bạn quan tâm. Không có cách nào đổi KL thành một "phần trăm độ chính xác" chung cho mọi nhiệm vụ.
+Chọn một sự kiện $A$ cố định và chỉ chia hai nhóm: $A$ và phần bù của nó. Đặt $a=p(A)$, $b=q(A)$. KL giữa hai nhóm này gọi là KL hai ngả:
+
+$$d(a\Vert b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$$
+
+Nó là KL giữa các nhóm, nên không vượt KL đầy đủ. Giả sử bạn đã chứng minh được KL đầy đủ không quá $\delta$. Khi ấy mọi cặp $(a,b)$ có $d(a\Vert b)>\delta$ đều bị loại. Biết $b$, bạn giải ra được khoảng mà $a$ có thể nằm trong đó, cho đúng sự kiện bạn quan tâm. Không có cách nào đổi KL thành một "phần trăm độ chính xác" chung cho mọi nhiệm vụ.
 
 Muốn nhanh hơn, bất đẳng thức Pinsker cho $|a-b|\le\sqrt{\delta/2}$, với KL tính bằng nat. Khi $\delta=0{,}02$, xác suất của mọi sự kiện lệch nhau không quá $0{,}1$.
 
 Cận $0{,}1$ có ích với một sự kiện xảy ra khoảng một nửa số lần. Với sự kiện hiếm thì nó gần như không nói gì. Từ $10^{-6}$ lên $10^{-3}$ chỉ lệch khoảng $0{,}001$, thoải mái nằm trong cận, nhưng sự kiện đã xảy ra nhiều gấp khoảng một nghìn lần. Nếu $A$ là một lỗi an toàn, con số bạn cần theo dõi là tỉ lệ tăng ấy.
 
-Điều tương tự áp dụng cho reward. Nếu cùng một hàm reward nằm trong đoạn $[m,M]$, chênh lệch reward trung bình không vượt $(M-m)\times\mathrm{TV}$, rồi ta chặn TV bằng Pinsker. Chữ "cùng một hàm" rất đáng để ý: teacher và student được chấm bằng hai thang điểm khác nhau thì không dùng được. Reward không bị chặn cũng vậy, vì KL nhỏ không giữ được trung bình của một đại lượng có đuôi lớn.
+:::slow Gấp nghìn lần mà KL vẫn nhỏ được sao?
+Thay thẳng vào công thức hai ngả với $a=0{,}001$ và $b=0{,}000001$. Số hạng đầu là $0{,}001\times\ln1000\approx0{,}0069$. Số hạng sau khoảng $-0{,}001$. Tổng chừng $0{,}006$ nat, chưa tới một phần ba của $0{,}02$. Log-tỉ số thì lớn thật, gần $6{,}9$, nhưng nó bị nhân với $a$, mà sự kiện này một nghìn lần mới xảy ra một lần. KL là một trung bình, nên chuyện hiếm có thay đổi dữ dội cũng chỉ nhích nó lên một chút.
+:::
+
+Điều tương tự áp dụng cho reward. Nếu cùng một hàm reward nằm trong đoạn $[m,M]$, chênh lệch reward trung bình không vượt $(M-m)\times\mathrm{TV}$. TV ở đây là độ lệch xác suất lớn nhất trên mọi sự kiện, đúng thứ Pinsker vừa chặn cho ta. Chữ "cùng một hàm" rất đáng để ý: teacher và student được chấm bằng hai thang điểm khác nhau thì không dùng được. Reward không bị chặn cũng vậy, vì KL nhỏ không giữ được trung bình của một đại lượng có đuôi lớn.
 
 ## KL1.5 | Trước khi ghi một con số KL vào báo cáo
 

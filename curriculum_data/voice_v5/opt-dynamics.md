@@ -23,13 +23,15 @@ Gradient vừa đổi chiều mà tham số vẫn trôi tiếp theo hướng cũ
 - Đọc nghiệm của phương trình đặc trưng để biết khi nào hội tụ, khi nào dao động, khi nào phân kỳ.
 - Nhận ra các quy ước Nesterov khác nhau dù trùng tên.
 - Phân biệt hướng giảm tại chỗ, độ cong mà Newton dùng, và chi phí thật của mỗi bước.
-.pre F4, B7, LA3 và CA2; PB2 về lấy mẫu và moment.
+.pre F4 về các optimizer, B7 về gradient, LA3 về trị riêng và condition number, CA2 về giới hạn learning rate; PB2 về lấy mẫu và moment.
 .next OP2 về trạng thái của Adam và weight decay, OP3 về một bước huấn luyện đầy đủ, SF4 về tham số hóa của optimizer.
 [[/]]
 
 ## OP1.1 | Gradient và bước đi là hai thứ khác nhau
 
-[F4](lesson:g1-optim) đã giới thiệu các optimizer, còn [CA2](lesson:ca-curvature) đã tìm giới hạn learning rate cho hàm bậc hai. Ở đó ta xem từng bước một. Bây giờ ta xem cả chuỗi. Gọi $g_t=\nabla L(\theta_{t-1})$ là gradient tại chỗ đang đứng, và $\Delta\theta$ là quãng tham số thật sự dịch đi. Với gradient descent thường, hai thứ này chỉ khác một hệ số: $\Delta\theta=-\eta g$. Khi ấy theo xấp xỉ bậc nhất, loss đổi một lượng $g^\top\Delta\theta=-\eta\lVert g\rVert^2$, luôn âm, tức là đi xuống. Dù vậy một bước quá dài vẫn có thể làm loss tăng vì độ cong, như CA2 đã cho thấy.
+[F4](lesson:g1-optim) đã giới thiệu các optimizer, còn [CA2](lesson:ca-curvature) đã tìm giới hạn learning rate cho hàm bậc hai. Ở đó mỗi bước chỉ phụ thuộc chỗ đang đứng. Có thêm trí nhớ thì phải theo dõi cả chuỗi.
+
+Gọi $g_t=\nabla L(\theta_{t-1})$ là gradient tại chỗ đang đứng, và $\Delta\theta$ là quãng tham số thật sự dịch đi. Với gradient descent thường, hai thứ này chỉ khác một hệ số: $\Delta\theta=-\eta g$. Khi ấy theo xấp xỉ bậc nhất, tức là coi mặt loss phẳng quanh điểm đang đứng, loss đổi một lượng $g^\top\Delta\theta=-\eta\lVert g\rVert^2$. Số này luôn âm khi $g\ne0$, nên loss đi xuống. Dù vậy một bước quá dài vẫn có thể làm loss tăng vì độ cong, như CA2 đã cho thấy.
 
 Thêm momentum vào thì ngay cả quan hệ đơn giản kia cũng mất. Bước đi giờ phụ thuộc cả những gradient cũ mà optimizer còn nhớ. Bộ nhớ ấy gọi là **trạng thái** của optimizer; nó nằm bên cạnh trọng số, không phải một phần của mô hình. Vì vậy, lan truyền ngược đúng chưa đủ để nói bước này làm loss giảm trên batch hiện tại, càng chưa nói được gì về dữ liệu mới. Muốn biết, ta phải viết hẳn ra trạng thái thay đổi thế nào qua từng bước.
 
@@ -56,22 +58,32 @@ Lấy $L(\theta)=\theta^2/2$, nên gradient bằng chính $\theta$. Xuất phát
 
 Gradient descent thường ở bước 2 sẽ dừng ở $0{,}81$. Đạo hàm giống hệt, chỉ khác là momentum còn mang theo cú đẩy của bước đầu. Cũng vì thế, khi gradient đổi dấu, $v$ có thể vẫn giữ dấu cũ thêm vài bước và đẩy loss hiện tại tăng lên.
 
-Nếu gradient cứ giữ nguyên bằng $g$ thì $v_t=\dfrac{1-\beta^t}{1-\beta}\,g$, lớn dần tới $g/(1-\beta)$. Nhiều thư viện và bài báo lại viết dạng EMA, $m_t=\beta m_{t-1}+(1-\beta)g_t$, trong đó hệ số ấy bị triệt mất. Muốn hai dạng đi cùng một đường, bạn phải đổi thang learning rate và trạng thái ban đầu cho khớp.
+Nếu gradient cứ giữ nguyên bằng $g$ thì $v_t=\dfrac{1-\beta^t}{1-\beta}\,g$, lớn dần tới $g/(1-\beta)$. Nhiều thư viện và bài báo lại viết dạng EMA, $m_t=\beta m_{t-1}+(1-\beta)g_t$, trong đó hệ số $1/(1-\beta)$ ấy bị triệt mất. So hai công thức từ cùng trạng thái đầu bằng 0, ta thấy $m_t=(1-\beta)v_t$ ở mọi bước. Vậy muốn hai dạng đi cùng một đường, learning rate của dạng EMA phải lớn gấp $1/(1-\beta)$ lần, và trạng thái ban đầu cũng phải đổi thang theo.
 
 ## OP1.3 | Khi nào nó hội tụ, khi nào nó lắc?
 
-Hai bước thì tính tay được, còn hai nghìn bước thì cần cách khác. Trên hàm bậc hai có độ cong $\lambda>0$, ta khử $v$ khỏi hai phương trình trên và được một truy hồi chỉ còn $\theta$:
+Hai bước thì tính tay được, còn hai nghìn bước thì cần cách khác. Trên hàm bậc hai có độ cong $\lambda>0$, gradient là $g_t=\lambda\theta_{t-1}$, và ta có thể bỏ hẳn $v$ khỏi hai phương trình trên. Bước trước cho $\eta v_{t-1}=\theta_{t-2}-\theta_{t-1}$, tức quãng vừa đi, đổi dấu. Thay vào $\theta_t=\theta_{t-1}-\beta\,\eta v_{t-1}-\eta\lambda\theta_{t-1}$ rồi gom lại, chỉ còn $\theta$:
 
 $$\theta_t=(1+\beta-\eta\lambda)\,\theta_{t-1}-\beta\,\theta_{t-2}$$
 
-Kiểu truy hồi này có nghiệm dạng $r^t$. Thay vào, ta được một phương trình bậc hai theo $r$, và số phận của cả quá trình nằm trong hai nghiệm của nó:
+Mỗi vị trí được tính từ hai vị trí trước đó. Ta thử tìm nghiệm có dạng $\theta_t=r^t$, tức mỗi bước nhân với cùng một số $r$, giống hệ số $1-\eta\lambda$ của gradient descent. Thay vào và chia cho $r^{t-2}$, ta được một phương trình bậc hai theo $r$:
 
 [[12 formula]]
 % công thức (giữ nguyên): r^2-(1+\beta-\eta\lambda)r+\beta=0,\qquad 0\le\beta<1,\quad 0<\eta\lambda<2(1+\beta)
 .cap Trong khoảng này cả hai nghiệm có độ lớn nhỏ hơn 1, nên $\theta$ co dần về đáy.
 [[/]]
 
-Nếu hai nghiệm là số phức, $\theta$ vừa co vừa lắc qua lại, và loss có thể tăng ở vài bước trước khi về đáy. Vậy một đường loss lắc lư chưa đủ để kết luận gradient sai hay phải hạ learning rate. Cũng để ý rằng momentum nới giới hạn từ $2$ lên $2(1+\beta)$. Chọn $\beta$ khéo có thể hội tụ nhanh hơn, nhưng $\beta$ lớn không tự xóa đi khó khăn của thung lũng hẹp. Toàn bộ phân tích này dành cho hàm bậc hai, không nhiễu, tham số cố định. Với Adam hay mạng nơ-ron, nó giúp bạn có trực giác, chưa phải một giới hạn dùng được.
+Giới hạn $2(1+\beta)$ đến từ lúc một nghiệm chạm $r=-1$: mỗi bước nhảy sang bên kia, xa y như cũ. Thay $r=-1$ vào phương trình được $1+(1+\beta-\eta\lambda)+\beta=0$, tức $\eta\lambda=2(1+\beta)$. Gradient descent thường, $\beta=0$, trả lại đúng giới hạn $2$ của F4.
+
+Nếu hai nghiệm là số phức, $\theta$ vừa co vừa lắc qua lại, và loss có thể tăng ở vài bước trước khi về đáy. Vậy một đường loss lắc lư chưa đủ để kết luận gradient sai hay phải hạ learning rate.
+
+:::slow Con số $r$ cho biết điều gì?
+Quên dấu và số phức đi, chỉ nhìn độ lớn của $r$: đó là phần khoảng cách tới đáy còn lại sau mỗi bước. Tích hai nghiệm bằng $\beta$, nên khi chúng là số phức, cả hai có độ lớn $\sqrt\beta$.
+
+Ví dụ của ta có $\beta=0{,}9$, $\eta\lambda=0{,}1$, rơi đúng trường hợp ấy. Mỗi bước còn lại khoảng $\sqrt{0{,}9}\approx0{,}95$. Gradient descent thường còn $1-0{,}1=0{,}9$. Về lâu dài, momentum ở đây chậm hơn.
+:::
+
+Vậy momentum lợi ở đâu? Ở lòng thung lũng thoải, nơi $\eta\lambda$ rất nhỏ. Với $\eta\lambda=0{,}001$, gradient descent mỗi bước còn $0{,}999$, tức gần như đứng yên. Momentum có nghiệm lớn nhất khoảng $0{,}989$, co nhanh hơn chừng 11 lần, vì những cú đẩy nhỏ cùng chiều được cộng dồn. Nhưng $\beta$ lớn không tự xóa đi khó khăn của thung lũng hẹp. Toàn bộ phân tích này dành cho hàm bậc hai, không nhiễu, tham số cố định. Với Adam hay mạng nơ-ron, nó giúp bạn có trực giác, chưa phải một giới hạn dùng được.
 
 ## OP1.4 | Nesterov: nhìn trước một chút rồi mới đo dốc
 
@@ -81,9 +93,9 @@ Khi mở mã nguồn, đừng dừng lại ở chữ "Nesterov". Tài liệu SGD
 
 ## OP1.5 | Bẻ hướng bước đi: preconditioning và Newton
 
-Cho tới giờ ta chỉ đổi độ dài và quán tính. Một cách khác là đổi luôn hướng, bằng cách nhân gradient với một ma trận: $\Delta\theta=-\eta Pg$. Nếu $P$ đối xứng và xác định dương thì $g^\top\Delta\theta=-\eta\,g^\top Pg<0$ với mọi $g$ khác 0, tức là vẫn đi xuống, ít nhất khi bước đủ nhỏ. $P$ đường chéo thì co giãn riêng từng tọa độ, $P$ đầy đủ còn trộn các tọa độ với nhau. Muốn biết $P$ có giúp không, hãy xét độ cong của bài toán **sau khi** đã biến đổi, đừng chỉ nhìn độ lớn gradient ở một batch.
+Cho tới giờ mọi hướng vẫn dùng chung một learning rate, và đó là gốc của khó khăn trong thung lũng hẹp. Một cách khác là đổi luôn hướng đi, bằng cách nhân gradient với một ma trận: $\Delta\theta=-\eta Pg$. Nếu $P$ đối xứng và xác định dương thì $g^\top\Delta\theta=-\eta\,g^\top Pg<0$ với mọi $g$ khác 0, tức là vẫn đi xuống, ít nhất khi bước đủ nhỏ. $P$ đường chéo thì co giãn riêng từng tọa độ, $P$ đầy đủ còn trộn các tọa độ với nhau. Muốn biết $P$ có giúp không, hãy xét độ cong của bài toán **sau khi** đã biến đổi, đừng chỉ nhìn độ lớn gradient ở một batch.
 
-Phương pháp Newton chọn $P=H^{-1}$, nghịch đảo của ma trận độ cong. Trên một cái bát bậc hai, nó tới đáy trong một bước. Nhưng thử với $L(x)=-x^2/2$ tại $x=1$: $g=-1$, $H=-1$, bước Newton là $\Delta=-1$. Nó đưa $x$ về $0$, và loss **tăng** từ $-\tfrac12$ lên $0$, đúng đỉnh đồi. Newton đi tìm chỗ gradient bằng 0, mà đỉnh đồi cũng là một chỗ như thế. Vì loss của mạng nơ-ron có nhiều vùng cong xuống, người ta phải thêm damping hoặc dùng một xấp xỉ độ cong bảo đảm xác định dương.
+Phương pháp Newton chọn $P=H^{-1}$, nghịch đảo của ma trận độ cong. Trên một cái bát bậc hai, nó tới đáy trong một bước. Nhưng thử với $L(x)=-x^2/2$ tại $x=1$: $g=-1$, $H=-1$, bước Newton là $\Delta=-H^{-1}g=-(-1)(-1)=-1$. Nó đưa $x$ về $0$, và loss **tăng** từ $-\tfrac12$ lên $0$, đúng đỉnh đồi. Newton đi tìm chỗ gradient bằng 0, mà đỉnh đồi cũng là một chỗ như thế. Vì loss của mạng nơ-ron có nhiều vùng cong xuống, người ta phải thêm damping (cộng một số dương vào độ cong trước khi nghịch đảo) hoặc dùng một xấp xỉ độ cong bảo đảm xác định dương.
 
 Có hướng rồi, còn phải chọn đi bao xa. Line search thử thẳng: bắt đầu với $\alpha$ lớn, giảm dần cho tới khi loss giảm đủ nhiều theo điều kiện Armijo
 
@@ -93,7 +105,7 @@ trong đó $d$ là một hướng đi xuống. Khác với lịch learning rate 
 
 ## OP1.6 | "Ít bước hơn" có phải là rẻ hơn không?
 
-Gradient thật luôn có nhiễu. Nếu $B$ mẫu được bốc độc lập, cùng phân phối, tại cùng $\theta$, thì gradient trung bình có hiệp phương sai $\Sigma/B$, với $\Sigma$ là hiệp phương sai của một mẫu. Bốc không hoàn lại từ tập hữu hạn thì cần một hệ số hiệu chỉnh. Trọng số thích ứng, dữ liệu tương quan hay lớp phụ thuộc batch thì có thể đổi cả hàm mục tiêu, nên trước khi gọi gradient mini-batch là "không lệch", hãy nói rõ nó không lệch so với mục tiêu nào. Nhiễu đôi khi có ích trong thí nghiệm, nhưng chưa có định lý nào hứa rằng thêm nhiễu sẽ luôn thoát điểm yên ngựa hay giúp mô hình giữ kỹ năng cũ.
+Mọi phép tính ở trên giả định gradient chính xác. Gradient thật luôn có nhiễu: như F4 đã nói, trung bình của $B$ mẫu độc lập, cùng phân phối, tại cùng $\theta$ có hiệp phương sai $\Sigma/B$, với $\Sigma$ là hiệp phương sai của một mẫu. Bốc không hoàn lại từ tập hữu hạn thì cần một hệ số hiệu chỉnh. Trọng số thích ứng, dữ liệu tương quan hay lớp phụ thuộc batch thì có thể đổi cả hàm mục tiêu, nên trước khi gọi gradient mini-batch là "không lệch", hãy nói rõ nó không lệch so với mục tiêu nào. Nhiễu đôi khi có ích trong thí nghiệm, nhưng chưa có định lý nào hứa rằng thêm nhiễu sẽ luôn thoát điểm yên ngựa hay giúp mô hình giữ kỹ năng cũ.
 
 Khi so hai optimizer, số bước là thước đo dễ gây hiểu lầm nhất. Một phương pháp bậc hai có thể cần ít bước hơn hẳn, trong khi mỗi bước lại tính loss và gradient nhiều lần. Để so cho công bằng, hãy giữ giống nhau điểm khởi đầu, thứ tự dữ liệu, số lần tính gradient, số token, và cả công sức tinh chỉnh dành cho mỗi bên.
 
@@ -111,11 +123,15 @@ Trong một báo cáo thật, hãy ghi hàm mục tiêu, cách lấy mẫu, côn
 
 ## OP1.8 | Tắt gradient, quả bóng còn lăn bao xa?
 
-Giả sử vận tốc đang là $1$, và từ giờ gradient bằng $0$. Theo quy ước của bài, $v\leftarrow0{,}9v+g$, nên các bước tiếp theo dài $0{,}9$; $0{,}81$; $0{,}729$ và cứ thế, tính theo đơn vị learning rate. Cộng cả chuỗi lại, quả bóng còn trôi thêm $0{,}9/(1-0{,}9)=9$ lần learning rate dù không còn ai đẩy.
+Bảng ở mục trước cho thấy $v$ còn đó khi $g$ đã đổi. Ta đo riêng phần còn sót ấy. Giả sử vận tốc đang là $1$, và từ giờ gradient bằng $0$. Theo quy ước của bài, $v\leftarrow0{,}9v+g$, nên các bước tiếp theo dài $0{,}9$; $0{,}81$; $0{,}729$ và cứ thế, tính theo đơn vị learning rate. Cộng cả chuỗi lại, quả bóng còn trôi thêm $0{,}9/(1-0{,}9)=9$ lần learning rate dù không còn ai đẩy.
 
 Vì thế momentum hay vượt quá đáy rồi mới quay lại. Với $\beta=0{,}99$, quãng trôi là $99$ lần. Còn khi gradient giữ nguyên bằng $1$, vận tốc tiến tới $1/(1-0{,}9)=10$ với $\beta=0{,}9$, và tới $100$ với $\beta=0{,}99$. Nên trong quy ước này, đổi $\beta$ từ $0{,}9$ sang $0{,}99$ mà quên chỉnh learning rate cũng giống như tăng bước đi lên 10 lần. Trong quy ước EMA với $\beta=0{,}9$, hệ số $1-\beta$ làm vận tốc nhỏ đi 10 lần, nên learning rate của hai quy ước không chép sang nhau được.
 
-Điều này đáng nhớ nhất khi bạn đổi dữ liệu hay nhiệm vụ giữa chừng. Vận tốc cũ vẫn đẩy mô hình về phía nhiệm vụ trước trong vài chục bước đầu. Giữ hay xóa trạng thái optimizer lúc chuyển giai đoạn đều có lý do riêng, miễn là bạn chọn có chủ ý và ghi lại.
+Điều này đáng nhớ nhất khi bạn đổi dữ liệu hay nhiệm vụ giữa chừng. Vận tốc cũ vẫn đẩy mô hình về phía nhiệm vụ trước trong vài chục bước đầu. Giữ hay xóa trạng thái optimizer lúc chuyển giai đoạn đều có lý do riêng, miễn là bạn chọn có chủ ý và ghi lại. [MT3](lesson:mt-continuation-retention) quay lại chuyện này khi huấn luyện tiếp từ một checkpoint.
+
+:::far Cùng công thức ấy, nhớ một thứ khác
+Bộ nhớ $v\leftarrow\beta v+g$ sẽ trở lại ở [R7](lesson:rl-td) dưới tên eligibility trace. Mỗi trạng thái mang một dấu vết: cộng $1$ khi được ghé, rồi phai theo hệ số $\gamma\lambda$ sau mỗi bước ($\lambda$ ở đó là một tham số của TD, không phải độ cong). Momentum nhớ các gradient vừa qua để biết nên đi đâu. Trace nhớ các trạng thái vừa qua để biết sai số hôm nay phải chia về cho những ai.
+:::
 
 [[32 summary]]
 .items

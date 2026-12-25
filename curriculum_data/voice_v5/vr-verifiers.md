@@ -19,7 +19,7 @@ Mô hình trả lời "0.5", đáp án ghi "1/2", bộ chấm cho 0 điểm. Ai 
 - Chấm số hữu tỉ an toàn mà không dùng `eval`; biết khi nào so đúng tuyệt đối, khi nào cho phép sai số.
 - Nói được kiểm thử code, trình kiểm tra chứng minh và kiểm tra chỉ dẫn mỗi thứ bảo đảm điều gì.
 - Lập một tập mẫu để kiểm tra chính bộ chấm, và biết cần cô lập những gì khi chạy code do mô hình viết.
-.pre VR1; B2 về phân tích chuỗi; F1 về xác suất có điều kiện.
+.pre VR1 về khoảng cách giữa "được chấm nhận" và "đúng thật"; B2 về cách một chuỗi ký tự được cắt ra và đọc; F1 về xác suất có điều kiện.
 .next VR3 gắn phiên bản cho dữ liệu và bộ chấm; VR6 đo precision, recall và ảnh hưởng của tỉ lệ câu đúng ban đầu.
 [[/]]
 
@@ -36,7 +36,7 @@ Hai nhãn "đúng" và "sai" không đủ, vì bài làm sai khác với máy ch
 - **INVALID**: câu trả lời sai định dạng hoặc nằm ngoài miền cho phép.
 - **ERROR**: hỏng ở phía ta, do hạ tầng hoặc do đề bài.
 
-Nếu định dạng là một phần của yêu cầu, INVALID có thể nhận 0 điểm. ERROR thì phải ghi riêng, thử lại vài lần có giới hạn, hoặc dừng batch theo quy tắc đã định. Lỗi thường gặp nhất là một câu `except: return 0`. Nó trông vô hại, nhưng nó phạt mô hình vì những đề mà máy chấm bị sập, và làm con số độ chính xác của bạn sai theo.
+Nếu định dạng là một phần của yêu cầu, INVALID có thể nhận 0 điểm. ERROR thì phải ghi riêng, thử lại vài lần có giới hạn, hoặc dừng batch theo quy tắc đã định. Lỗi thường gặp nhất là một câu `except: return 0`. Nó trông vô hại, nhưng nó phạt mô hình vì những đề mà máy chấm bị sập, và làm con số độ chính xác của bạn sai theo. [KC3](lesson:kc-partial-rollouts) đã gặp đúng lỗi này dưới dạng khác, khi điền 0 cho câu trả lời chưa viết xong. Ở cả hai nơi, một điều chưa biết bị ghi thành "sai".
 
 [[4 anim]]
 % scene=verify id=anim-vr-verifiers-1
@@ -52,7 +52,7 @@ Nếu định dạng là một phần của yêu cầu, INVALID có thể nhận
 
 Ta làm thử với nhiệm vụ nhỏ nhất: đáp án là một số hữu tỉ, viết dưới dạng số nguyên, số thập phân hữu hạn hoặc phân số. Theo quy ước ấy, "1/2", "0.5" và "2/4" là cùng một đáp án. Còn câu "đáp án là một nửa" thì không được nhận. Người đọc hiểu nó, nhưng nó nằm ngoài dạng viết ta đã chọn, và quy ước phải áp dụng như nhau cho mọi người.
 
-So sánh bằng gì? Nếu đổi hết sang float rồi dùng dấu bằng, bạn sẽ dính sai số làm tròn. Python có kiểu `Fraction` lưu đúng tử và mẫu, nhưng hãy tạo nó **từ chuỗi**. Nếu đi vòng qua float, bạn nhận được phân số của con số nhị phân gần đó, có thể khác với số thập phân mà người viết định nói. Tài liệu Python giải thích kỹ chỗ này.
+Đọc được rồi thì so bằng gì? Nếu đổi hết sang float rồi dùng dấu bằng, bạn sẽ dính sai số làm tròn: trong Python, `0.1 + 0.2 == 0.3` trả về `False`. Kiểu `Fraction` lưu đúng tử và mẫu nên tránh được chuyện ấy, với điều kiện bạn tạo nó **từ chuỗi**. `Fraction("0.1")` cho đúng $1/10$. Còn `Fraction(0.1)` đi vòng qua float, nên bạn nhận được phân số của con số nhị phân nằm gần $0{,}1$ nhất, với mẫu số dài 17 chữ số. Tài liệu Python giải thích kỹ chỗ này.
 
 Phần còn lại là phòng thủ. Mã trong bài giới hạn độ dài chuỗi trước khi đọc, chỉ nhận chữ số ASCII và vài dấu đã định, giới hạn số chữ số, từ chối mẫu số 0, và tuyệt đối không dùng `eval`. Hàm `eval` sẽ chạy bất cứ thứ gì mô hình viết ra.
 
@@ -71,7 +71,13 @@ Cách hay dùng là cộng hai loại sai số cho phép. Sai số tuyệt đố
 
 Cho $a=100$, $\mathrm{atol}=0{,}01$, $\mathrm{rtol}=0{,}001$. Ngưỡng là $0{,}01+0{,}001\times100=0{,}11$. Vậy $100{,}1$ đạt vì lệch $0{,}1$, còn $100{,}2$ không đạt vì lệch $0{,}2$.
 
-Vì sao cần cả hai? Khi đáp án gần 0, phần tương đối gần như biến mất và chỉ còn ngưỡng tuyệt đối giữ cho phép so có nghĩa. Khi đáp án rất lớn, một ngưỡng tuyệt đối cố định lại quá khắt khe. Lưu ý là một số thư viện lấy số lớn hơn trong hai hạng thay vì cộng chúng, nên cùng tham số có thể cho kết quả khác. Hãy ghi rõ bạn dùng cách nào, và kiểm tra NaN, vô cực trước khi so.
+Vì sao cần cả hai? Khi đáp án gần 0, phần tương đối gần như biến mất và chỉ còn ngưỡng tuyệt đối giữ cho phép so có nghĩa. Khi đáp án rất lớn, một ngưỡng tuyệt đối cố định lại quá khắt khe.
+
+:::slow Bỏ bớt một trong hai hạng thì sao?
+Thử hai đáp án nằm ở hai đầu. Đáp án là $0$, chỉ dùng $\mathrm{rtol}$: ngưỡng bằng $0{,}001\times0=0$, nên trả lời $0{,}0000001$ cũng bị loại. Đáp án là một triệu, chỉ dùng $\mathrm{atol}=0{,}01$: câu trả lời lệch nửa đơn vị bị loại, dù so với một triệu thì nửa đơn vị chẳng đáng gì. Cộng hai hạng lại, trường hợp đầu có ngưỡng $0{,}01$ và được nhận, trường hợp sau có ngưỡng khoảng $1000$ và cũng được nhận.
+:::
+
+Một số thư viện lấy số lớn hơn trong hai hạng thay vì cộng chúng, nên cùng tham số có thể cho kết quả khác. Hãy ghi rõ bạn dùng cách nào, và kiểm tra NaN, vô cực trước khi so.
 
 Hai điều nên tránh. Đừng nới sai số sau khi đã nhìn thấy mô hình nào thắng. Và đừng cho phép sai số ở những bài đếm, nơi 7 và 8 là hai đáp án khác hẳn.
 
@@ -81,27 +87,31 @@ Với biểu thức đại số, người ta hay thay vài giá trị ngẫu nhi
 
 Hãy nghĩ tới một bài lập trình có ba ví dụ trong đề, và ba ví dụ ấy cũng là toàn bộ kiểm thử. Lời giải ngắn nhất là ba câu `if`, mỗi câu trả về đúng đáp án đã cho. Nó qua hết và chẳng giải gì cả.
 
-Qua kiểm thử chỉ bảo đảm chương trình đúng trên những đầu vào đã thử, trong môi trường đã chạy. Nó vẫn có thể sai ở biên hoặc chạy quá chậm với dữ liệu lớn. Để đo gần hơn với điều mình muốn, bạn nên giữ một bộ kiểm thử ẩn tách khỏi các ví dụ công khai, và thêm kiểm thử theo tính chất khi có, chẳng hạn "sắp xếp hai lần phải giống sắp xếp một lần". Đừng để nội dung kiểm thử ẩn lọt vào prompt, vào phản hồi chi tiết hay vào log mà mô hình đọc lại được.
+Tình thế này giống việc thay số vào biểu thức ở mục trước: trượt một lần là đủ để bác bỏ, còn qua hết thì chưa chứng minh được gì cho những chỗ chưa thử. Chương trình vẫn có thể sai ở biên hoặc chạy quá chậm với dữ liệu lớn. Để đo gần hơn với điều mình muốn, bạn nên giữ một bộ kiểm thử ẩn tách khỏi các ví dụ công khai, và thêm kiểm thử theo tính chất khi có, chẳng hạn "sắp xếp hai lần phải giống sắp xếp một lần". Đừng để nội dung kiểm thử ẩn lọt vào prompt, vào phản hồi chi tiết hay vào log mà mô hình đọc lại được.
 
-Còn chuyện chạy code. Code do mô hình viết là code của người lạ. Nó có thể xóa file, gọi mạng, sinh ra hàng nghìn tiến trình. Một nơi chạy an toàn phải cô lập thật sự và giới hạn quyền, mạng, hệ thống file, thời gian, bộ nhớ, số tiến trình và kích thước đầu ra. Đặt timeout, bắt ngoại lệ hay lọc cú pháp bằng AST đều hữu ích, nhưng cộng lại vẫn chưa thành sandbox. Chính kho mã HumanEval cũng dặn người dùng phải có môi trường an toàn trước khi chạy. Mã trong bài này chỉ chấm chuỗi số và không chạy code của ai.
+Chạy code lại là một chuyện khác, vì code do mô hình viết là code của người lạ. Nó có thể xóa file, gọi mạng, sinh ra hàng nghìn tiến trình. Một nơi chạy an toàn phải cô lập với bên ngoài và giới hạn quyền, mạng, hệ thống file, thời gian, bộ nhớ, số tiến trình và kích thước đầu ra. Đặt timeout, bắt ngoại lệ hay lọc mã qua cây cú pháp (AST) đều hữu ích, nhưng cộng lại vẫn chưa thành sandbox, tức một nơi bị nhốt kín thật sự. Chính kho mã HumanEval cũng dặn người dùng phải có môi trường an toàn trước khi chạy. Mã trong bài này chỉ chấm chuỗi số và không chạy code của ai.
 
 ## VR2.5 | Chứng minh hình thức và kiểm tra chỉ dẫn
 
-Trình kiểm tra chứng minh có vẻ là bộ chấm hoàn hảo: nó soi từng bước suy luận. Điều nó soi là chứng minh có khớp với **mệnh đề đã được viết ra** và các tiên đề đã khai báo hay không. Nếu lúc dịch đề sang ngôn ngữ hình thức, ta lỡ viết nhầm mệnh đề, nó vẫn vui vẻ xác nhận một chứng minh đúng cho một câu hỏi không ai hỏi. Vì vậy phải kiểm tra thêm mệnh đề, các phụ thuộc, và những lối tắt bỏ qua chứng minh mà dự án cấm. Biên dịch thành công cũng không nói gì về những lời giải thích bằng tiếng Việt viết bên cạnh.
+Kiểm thử chỉ xem được vài đầu vào. Trình kiểm tra chứng minh thì soi từng bước suy luận, nên nó có vẻ là bộ chấm hoàn hảo. Điều nó soi là chứng minh có khớp với **mệnh đề đã được viết ra** và các tiên đề đã khai báo hay không. Nếu lúc dịch đề sang ngôn ngữ hình thức, ta lỡ viết nhầm mệnh đề, nó vẫn vui vẻ xác nhận một chứng minh đúng cho một câu hỏi không ai hỏi. Vì vậy phải kiểm tra thêm mệnh đề, các phụ thuộc, và những lối tắt bỏ qua chứng minh mà dự án cấm. Biên dịch thành công cũng không nói gì về những lời giải thích bằng tiếng Việt viết bên cạnh. [AG13](lesson:ag-lean) dành cả bài cho loại bộ chấm này.
 
-Chỉ dẫn viết thì có vẻ khó chấm bằng máy, nhưng một phần của nó lại rất dễ: đủ số đoạn chưa, có từ khóa bắt buộc không, đầu ra có đúng schema không. IFEval là bộ đánh giá gốc tiêu biểu cho loại yêu cầu này; bạn nên đọc quy trình của họ để biết chính xác những ràng buộc nào được đo.
+Chỉ dẫn viết thì có vẻ khó chấm bằng máy, nhưng một phần của nó lại rất dễ: đủ số đoạn chưa, có từ khóa bắt buộc không, đầu ra có đúng schema (khuôn dữ liệu đã khai báo) không. IFEval là bộ đánh giá gốc tiêu biểu cho loại yêu cầu này; bạn nên đọc quy trình của họ để biết chính xác những ràng buộc nào được đo.
 
 Phần khó là đừng quên những gì không đo được bằng cách ấy. Một JSON hợp lệ hoàn toàn có thể chứa một câu trả lời sai. Hãy đo riêng "đúng khuôn" và "đúng nội dung", rồi mới quyết định gộp chúng vào phần thưởng ra sao.
 
 ## VR2.6 | Ai chấm bộ chấm?
 
-Bộ chấm cũng là phần mềm nên cũng có lỗi. Để tìm lỗi, bạn cần một tập mẫu với nhãn lấy từ nguồn độc lập, gồm đủ loại: câu đúng, câu sai, câu đúng viết khác dạng, câu rất dài, câu mơ hồ, và cả lỗi hạ tầng giả lập. Chạy bộ chấm trên tập ấy rồi đếm hai kiểu sai: nhận nhầm câu sai và loại oan câu đúng. Khi báo precision hay recall, nói rõ nhãn chuẩn do ai gán và tập mẫu được chọn thế nào.
+Bộ chấm cũng là phần mềm nên cũng có lỗi. Để tìm lỗi, bạn cần một tập mẫu với nhãn lấy từ nguồn độc lập, gồm đủ loại: câu đúng, câu sai, câu đúng viết khác dạng, câu rất dài, câu mơ hồ, và cả lỗi hạ tầng giả lập. Chạy bộ chấm trên tập ấy rồi đếm hai kiểu sai: nhận nhầm câu sai và loại oan câu đúng. Hai kiểu sai ấy thường được báo qua precision (trong các câu được nhận, bao nhiêu phần đúng thật) và recall (trong các câu đúng, bao nhiêu phần được nhận). Khi báo chúng, nói rõ nhãn chuẩn do ai gán và tập mẫu được chọn thế nào.
 
 Có một chi tiết khiến việc này không thể làm một lần rồi thôi. Câu trả lời của mô hình ban đầu thường hiền lành. Sau vài nghìn bước huấn luyện, mô hình có thể đã tìm ra một kiểu trả lời lạ mà bộ chấm sơ hở. Tập mẫu lấy từ mô hình ban đầu sẽ không có kiểu ấy. Do đó hãy chọn trước vài checkpoint và kiểm tra lại bộ chấm tại từng mốc.
 
 Cuối cùng là chuyện ghi chép. Phiên bản của bộ đọc chuỗi, đáp án chuẩn, bộ chấm, môi trường chạy và container đều cần lưu. Đổi bộ chấm giữa chừng thì điểm trước và điểm sau được đo bằng hai cây thước; phải chấm lại các checkpoint cần so, hoặc ghi rõ chỗ đứt gãy. Và nếu lỗi chấm dồn vào một họ bài, hãy sửa dữ liệu hoặc bộ chấm rồi báo lại kết quả, thay vì lặng lẽ xóa những mẫu làm mô hình của mình mất điểm.
 
 Bài kiểm tra cho chính bạn: chỉ vào một phần thưởng 0 bất kỳ, bạn có nói được nó là sai nội dung, sai dạng hay lỗi hệ thống, và mỗi loại phải làm gì tiếp không?
+
+:::far Bộ chấm cũng cần mẫu on-policy
+Ở [OD2](lesson:od-state-coverage), student học bài mẫu rất ngoan rồi lạc vào một thư mục mà teacher chưa từng mở nhầm. Bộ chấm gặp cảnh tương tự: ta thử nó trên câu trả lời của mô hình ban đầu, còn lúc huấn luyện nó phải chấm câu trả lời của một mô hình đã khác. Cách chữa cũng giống nhau: lấy mẫu từ chính policy đang chạy, rồi hỏi một nguồn đáng tin tại đúng những chỗ policy ấy đi tới. Với bộ chấm, nguồn đáng tin là nhãn độc lập.
+:::
 
 [[22 code]]
 .title VR2 · Bộ chấm số hữu tỉ
@@ -130,9 +140,9 @@ Khi xem, hãy để ý phần khung chạy (harness) của những nhiệm vụ 
 
 Kết quả từ bộ chấm còn có thể dùng làm dữ liệu để huấn luyện một mô hình chấm điểm. [RM6](lesson:rm-process) phân biệt ba loại nhãn dễ lẫn khi làm việc đó: kết quả cuối đúng hay sai, từng bước có hợp lệ không, và mức ưa thích. Phiên bản nhãn, phiên bản bộ chấm và những chỗ thiếu nhãn vẫn phải được ghi lại như ở trên.
 
-## VR2.8 | Điểm kết quả cũng chỉ là một ý kiến
+## VR2.8 | Khi người chấm là một mô hình học được
 
-Ở nhiều hệ thống, điểm đến từ một mô hình chấm kết quả được học từ dữ liệu, gọi là ORM. Nó khác verifier: verifier chấm theo quy tắc chạy được hoặc mệnh đề hình thức, còn ORM chấm theo những gì nó đã học. Hai loại có kiểu sai khác nhau, nên phải kiểm tra riêng từng loại.
+Ở nhiều hệ thống, điểm cuối câu đến từ một mô hình học từ dữ liệu, gọi là ORM (outcome reward model, mô hình chấm kết quả). Nó khác verifier ở nguồn gốc của lời phán: verifier chấm theo quy tắc chạy được hoặc mệnh đề hình thức, còn ORM chấm theo những gì nó đã học. Hai loại có kiểu sai khác nhau, nên phải kiểm tra riêng từng loại.
 
 Chuyện này quan trọng khi bạn đọc những công thức cộng thêm điểm kết quả vào tín hiệu từ teacher, như biểu thức advantage trong báo cáo của MiMo. Công thức cho biết tín hiệu được đưa vào cập nhật **ra sao**. Nó không xác nhận rằng mọi điểm thưởng đều đúng sự thật, hay mọi bước ở giữa đều hợp lệ.
 

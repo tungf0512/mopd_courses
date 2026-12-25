@@ -18,7 +18,7 @@ Bắt đầu với 450.000 pull request, cuối cùng chỉ còn 21.336 đề d�
 - Xếp từng bài test vào nhóm F2P hoặc P2P, và nói được mỗi nhóm chặn kiểu gian lận nào.
 - Tính thiệt hại do test chập chờn gây ra ở cả hai phía: đề giả lọt vào và bản vá đúng bị chấm trượt.
 - Tính chi phí trên mỗi rollout có ích, thay vì trên mỗi môi trường.
-.pre AG2 về cách dựng một môi trường, AG10 về độ khó.
+.pre AG2 về cách dựng một môi trường, AG10 về độ khó vừa sức, AG4 về tỉ lệ nhóm có tín hiệu.
 .next AG12 về cách chạy hàng loạt rollout mà không để máy ngồi chờ.
 [[/]]
 
@@ -50,7 +50,7 @@ Một đề hợp lệ phải thỏa ba điều kiện. Nhóm F2P có ít nhất
 
 Điều kiện thứ ba trông như phần phụ, cho tới khi bạn gặp một agent lười. Lab dựng một ví dụ tí hon: hàm tính trung bình bị sập khi nhận danh sách rỗng. Test "danh sách rỗng" thuộc F2P, hai test còn lại ("trung bình thường" và "một phần tử") thuộc P2P.
 
-Bây giờ có người nộp một bản vá luôn trả về 0, bất kể đầu vào là gì. Danh sách rỗng hết sập thật. Nếu chỉ chấm F2P, bản vá này được trọn 1 điểm. Chấm đủ cả hai nhóm, nó được 0, vì trung bình của mọi danh sách khác đã sai bét. P2P chính là **hàng rào** giữ cho agent không chữa chỗ này bằng cách phá chỗ kia.
+Bây giờ có người nộp một bản vá luôn trả về 0, bất kể đầu vào là gì. Danh sách rỗng hết sập thật. Nếu chỉ chấm F2P, bản vá này được trọn 1 điểm. Chấm đủ cả hai nhóm, nó được 0, vì trung bình của mọi danh sách khác đã sai bét. P2P chính là **hàng rào** giữ cho agent không chữa chỗ này bằng cách phá chỗ kia. Bốn database ở AG2 cũng làm việc theo lối ấy: mỗi phép thử loại một kiểu lời giải sai, và phải qua hết mới có điểm.
 
 ## AG11.3 | Hơn 95% rơi ở đâu?
 
@@ -68,11 +68,11 @@ Trong năm lý do, mô tả mơ hồ là thứ khó lọc tự động nhất v�
 
 Lý do cuối trong danh sách nghe có vẻ vặt vãnh. Ta thử tính xem nó gây hại bao nhiêu, lần lượt ở hai phía.
 
-Phía thứ nhất là lúc làm đề. Lấy một test chẳng liên quan gì tới lỗi, trượt ngẫu nhiên với tỉ lệ $f$. Nó lọt vào F2P khi tình cờ trượt ở lần chạy "trước" rồi đạt ở lần chạy "sau", tức với xác suất $f(1-f)$. Con số này là $0{,}02$ khi $f=2\%$ và $0{,}09$ khi $f=10\%$. Lúc đó ta có một đề trông hợp lệ mà thật ra chẳng có lỗi nào để sửa.
+Phía thứ nhất là lúc làm đề. Lấy một test chẳng liên quan gì tới lỗi, trượt ngẫu nhiên với tỉ lệ $f$. Nó lọt vào F2P khi tình cờ trượt ở lần chạy "trước", xác suất $f$, rồi đạt ở lần chạy "sau", xác suất $1-f$. Hai lần chạy độc lập nên ta nhân lại: $f(1-f)$. Con số này là $0{,}02$ khi $f=2\%$ và $0{,}09$ khi $f=10\%$. Lúc đó ta có một đề trông hợp lệ mà thật ra chẳng có lỗi nào để sửa.
 
 May là chữa được. Chạy lặp ba lần ở mỗi phía và chỉ nhận khi cả ba lần cho cùng kết quả, xác suất lọt thành $f^3(1-f)^3$. Với $f=10\%$, nó tụt từ $0{,}09$ xuống $0{,}00073$.
 
-Phía thứ hai là lúc chấm bài. Bộ chấm có 40 test, mỗi test chỉ chập chờn 1%, nghe rất ổn. Nhưng bản vá đúng phải qua **cả** 40 test cùng lúc, nên xác suất được chấm đạt là $0{,}99^{40}\approx0{,}67$. Một phần ba số bản vá đúng bị chấm trượt oan. Agent nhận tín hiệu nhiễu, còn bạn thì tưởng đề khó.
+Phía thứ hai là lúc chấm bài. Bộ chấm có 40 test, mỗi test chỉ chập chờn 1%, nghe rất ổn. Nhưng bản vá đúng phải qua **cả** 40 test cùng lúc, nên xác suất được chấm đạt là $0{,}99^{40}\approx0{,}67$. Đây lại là phép nhân đã kéo agent 20 lượt về gần 0 ở [AG4](lesson:ag-cold-start), chỉ khác là lần này nó phạt người làm đúng. Một phần ba số bản vá đúng bị chấm trượt oan. Agent nhận tín hiệu nhiễu, còn bạn thì tưởng đề khó.
 
 ## AG11.5 | Thiếu lỗi thật thì tự tạo lỗi
 
@@ -80,13 +80,17 @@ Khi pull request không đủ, ta có thể đi ngược dây chuyền: lấy m�
 
 Đổi lại, lỗi nhân tạo không giống lỗi thật. Lỗi do luật tạo ra thường nằm gọn trong một dòng, liếc qua là thấy chỗ lạ. Lỗi thật hay bắt nguồn từ việc hiểu sai yêu cầu và trải ra nhiều file. Vì thế, nếu chỉ chấm agent trên lỗi tổng hợp, bạn sẽ lạc quan quá mức. Luôn giữ riêng một tập kiểm tra gồm lỗi thật, lấy từ những kho **không có** trong tập huấn luyện.
 
+:::far Phá đi rồi bắt dựng lại
+Mẹo này sẽ trở lại ở [DF2](lesson:df-ddpm): lấy một bức ảnh thật, cộng nhiễu cho hỏng dần, rồi dạy mạng đi ngược về ảnh sạch. Hai nơi cùng được một món lợi. Phá thì dễ, và vì ta giữ bản gốc nên đáp án có sẵn, khỏi thuê ai viết. Chúng cũng cùng một chỗ phải canh: mô hình chỉ được tập sửa những kiểu hỏng mà ta biết cách gây ra.
+:::
+
 [[19 anim]]
 % scene=evtree id=anim-ag-env-factory-2
 [[/]]
 
 ## AG11.6 | Một môi trường 20.000 USD là đắt hay rẻ?
 
-SemiAnalysis nêu mức giá khoảng 20.000 USD cho một website giả lập. Đắt hay rẻ là tùy ta dùng nó bao nhiêu lần, và bao nhiêu lần trong số đó dạy được điều gì. Nếu cả nhóm rollout của một đề cùng đúng hoặc cùng sai thì chẳng có gì để so sánh, tức là không có tín hiệu.
+SemiAnalysis nêu mức giá khoảng 20.000 USD cho một website giả lập. Đắt hay rẻ là tùy ta dùng nó bao nhiêu lần, và bao nhiêu lần trong số đó dạy được điều gì. Nhắc lại từ AG4: nếu cả nhóm rollout của một đề cùng đúng hoặc cùng sai thì chẳng có gì để so sánh, tức là không có tín hiệu.
 
 Lab tính với 50 việc, mỗi việc 8 rollout mỗi lượt, mỗi lần chạy tốn 0,02 USD. Một lượt là $50\times8=400$ rollout. Nếu chỉ 20% số nhóm có tín hiệu thì còn 80 rollout có ích, và 20.000 USD chia cho 80 ra khoảng 250 USD mỗi cái. Đổi hai giả định, ta được:
 
@@ -94,7 +98,7 @@ Lab tính với 50 việc, mỗi việc 8 rollout mỗi lượt, mỗi lần ch�
 - Chạy mười lượt, vẫn 20%: khoảng 25 USD.
 - Chạy mười lượt, 70% nhóm có tín hiệu: 7,17 USD.
 
-So hai dòng cuối: chỉ cần chỉnh độ khó cho vừa tầm, chi phí giảm hơn ba lần mà không phải mặc cả với ai.
+So hai dòng cuối: chỉ cần chỉnh độ khó cho vừa tầm, chi phí giảm hơn ba lần mà không phải mặc cả với ai. Và mức chỉnh ấy không lớn. Theo công thức ở AG4 với nhóm 8 câu, 20% nhóm có tín hiệu ứng với đề mà mô hình đạt khoảng 3%, còn 70% ứng với đề đạt khoảng 14%.
 
 Dùng lại nhiều lượt thì có giới hạn. Đến một lúc nào đó mô hình thuộc lòng website: tín hiệu vẫn còn, nhưng không có năng lực mới nào hình thành. Muốn biết khi nào nên mua cái mới, hãy theo dõi điểm trên một website mà nó chưa từng thấy.
 

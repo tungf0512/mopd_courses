@@ -19,7 +19,7 @@ Greedy, beam search, điểm dừng
 - Theo dõi beam qua từng bước: mở rộng, cắt tỉa, và tách các chuỗi đã xong.
 - Lập luận khi nào được phép dừng tìm, và điều kiện nào làm lập luận ấy đúng.
 - Nhận ra chia điểm cho độ dài là đổi sang một mục tiêu khác.
-.pre SD1 và SD3; KV2 về việc mỗi nhánh beam sở hữu phần cache nào.
+.pre SD1 về xác suất cả câu, tính cả bước dừng; SD3 về "temperature 0", tức greedy; KV2 về việc mỗi nhánh beam sở hữu phần cache nào.
 .next SD5 tìm kiếm khi có ràng buộc; SD6 về cách chọn giữa nhiều câu trả lời.
 [[/]]
 
@@ -27,11 +27,13 @@ Cho tới giờ, ta sinh văn bản bằng cách bốc token theo xác suất. B
 
 ## SD4.1 | Tìm một chuỗi tốt không giống bốc một chuỗi ngẫu nhiên
 
-Có ba cách đi qua cây các khả năng. Greedy ở mỗi bước lấy token có xác suất cao nhất rồi đi tiếp. Lấy mẫu thông thường bốc ngẫu nhiên theo $q$ ở từng bước. Beam search giữ cùng lúc vài chuỗi dở dang, hy vọng một trong số đó dẫn tới chuỗi điểm cao.
+Có ba cách đi qua cây các khả năng. Greedy ở mỗi bước lấy token có xác suất cao nhất rồi đi tiếp. Lấy mẫu thông thường bốc ngẫu nhiên theo $q$, phân phối đã nắn xong ở SD3. Beam search giữ cùng lúc $B$ chuỗi dở dang, hy vọng một trong số đó dẫn tới chuỗi điểm cao.
 
 Người mới hay coi beam rộng $B$ như $B$ lần lấy mẫu. Hai việc này khác hẳn nhau: các chuỗi trong beam được chọn vì điểm cao, không phải được bốc độc lập, và thứ hạng trong beam cũng không phải xác suất câu ấy đúng.
 
-Đích lý tưởng của việc tìm kiếm là chuỗi có xác suất cao nhất, gọi là *sequence MAP*. Muốn nói rõ đích này, bạn phải trả lời vài câu: chuỗi có buộc kết thúc bằng EOS không, dài tối đa bao nhiêu, có ràng buộc gì, và điểm là tổng log-xác suất hay đã chỉnh theo độ dài. Nếu là tổng log-xác suất, token kết thúc cũng phải được cộng vào. [SD1](lesson:sd-sequences) đã giải thích lý do: một đoạn đang viết dở và một câu trả lời đã xong là hai sự kiện khác nhau.
+Đích lý tưởng của việc tìm kiếm là chuỗi có xác suất cao nhất, gọi là *sequence MAP* (MAP, như ở ST1, là chỗ phân phối cao nhất). Muốn nói rõ đích này, bạn phải trả lời vài câu: chuỗi có buộc kết thúc bằng EOS (token báo hết câu) không, dài tối đa bao nhiêu, có ràng buộc gì, và điểm được tính ra sao.
+
+Cách tính điểm quen thuộc nhất là cộng log-xác suất của từng token, vì log biến tích thành tổng. Khi ấy token kết thúc cũng phải được cộng vào. [SD1](lesson:sd-sequences) đã giải thích lý do: một đoạn đang viết dở và một câu trả lời đã xong là hai sự kiện khác nhau.
 
 [[4 anim]]
 % scene=beam id=anim-sd-search-1
@@ -60,9 +62,13 @@ Beam rộng 2 giữ cả $A$ lẫn $B$ sau bước đầu, nên tìm ra $Bc$ ở
 
 ## SD4.3 | Beam search đánh rơi gì khi cắt tỉa?
 
-Ta xem kỹ một bước của beam. Đang có $B$ chuỗi dở dang và từ vựng cỡ $V$. Nối mỗi chuỗi với mọi token, ta được $B\times V$ ứng viên. Cộng thêm log-xác suất của token mới vào điểm, xếp hạng, giữ lại $B$ chuỗi đầu bảng, bỏ phần còn lại.
+Ta xem kỹ một bước của beam. Đang có $B$ chuỗi dở dang và từ vựng cỡ $V$. Nối mỗi chuỗi với mọi token, ta được $B\times V$ ứng viên. Cộng thêm log-xác suất của token mới vào điểm, xếp hạng, giữ lại $B$ chuỗi đầu bảng, bỏ phần còn lại. Trên cây vừa rồi, $B=2$ và mỗi nhánh có hai token để nối, nên bước hai có bốn ứng viên; $Bc$ và $Aa$ được giữ.
 
 Chữ "bỏ" ở đây là bỏ hẳn. Một chuỗi hiện đang điểm thấp có thể chính là khởi đầu của câu tốt nhất, nhưng đã bị cắt thì không quay lại. Vì vậy beam chỉ là phép tìm gần đúng. Tăng $B$ thường bớt đánh rơi, nhưng không có gì bảo đảm điểm hay chất lượng ở tác vụ thật luôn tăng theo.
+
+:::far Sao không dùng Viterbi cho chắc?
+Viterbi ở [CL3](lesson:cl-hmm) cũng tìm đường có xác suất cao nhất, và luôn tìm đúng. Nó làm được vì trong HMM, tương lai chỉ nhìn vào trạng thái hiện tại: hai đường cùng tới một trạng thái thì từ đó tiếp diễn như nhau, nên chỉ cần giữ đường tốt hơn. Mô hình ngôn ngữ nhìn cả tiền tố. Hai tiền tố khác nhau một token đã có thể có tương lai khác nhau, nên không gộp được, và số đường tăng theo hàm mũ. Beam cắt bớt đường vì không có cách nào gộp chúng.
+:::
 
 Chỗ dễ viết sai nhất là EOS. Một chuỗi đã kết thúc cần được cất sang danh sách riêng. Nếu để nó sinh tiếp như chuỗi đang mở, "kết thúc" không còn nghĩa gì. Nếu chỉ giữ $B$ chuỗi đang mở mà quên lưu đủ các chuỗi đã xong, bạn có thể vứt đi đúng câu đáng ra thắng. Các thư viện còn khác nhau ở số ứng viên mở rộng và luật đồng hạng, nên hai chương trình cùng tên "beam search" vẫn có thể trả về hai câu khác nhau.
 
@@ -70,21 +76,23 @@ Chỗ dễ viết sai nhất là EOS. Một chuỗi đã kết thúc cần đư�
 
 Giả sử bạn đã có một câu hoàn chỉnh khá tốt, trong khi vài chuỗi dở dang vẫn còn đó. Có cần chạy tiếp không?
 
-Với điểm là tổng log-xác suất, có một lập luận gọn. Log của một xác suất không bao giờ dương, nên mỗi token nối thêm chỉ giữ nguyên hoặc kéo điểm xuống. Điểm hiện tại của một chuỗi dở dang vì thế là **cận trên** cho mọi câu hoàn chỉnh mọc ra từ nó. Nếu câu tốt nhất đã xong có điểm không thua bất kỳ cận trên nào trong số các chuỗi còn mở, không chuỗi nào trong đó có thể vượt nó. Dừng được.
+Với điểm là tổng log-xác suất, có một lập luận gọn. Log của một xác suất không bao giờ dương, nên mỗi token nối thêm chỉ giữ nguyên hoặc kéo điểm xuống. Điểm hiện tại của một chuỗi dở dang vì thế là **cận trên** cho mọi câu hoàn chỉnh mọc ra từ nó. Nếu câu tốt nhất đã xong có điểm không thua bất kỳ cận trên nào trong số các chuỗi còn mở, không chuỗi nào trong đó có thể vượt nó, và ta được phép dừng.
+
+Nói bằng xác suất thì dễ thấy hơn. Câu đã xong có $0{,}396$, còn chuỗi đang mở cao nhất chỉ có $0{,}3$. Viết thêm token nào cũng là nhân với một số không quá 1, nên chuỗi ấy không bao giờ vượt được $0{,}3$. Nếu nó đang ở $0{,}45$ thì ta phải chạy tiếp.
 
 Lập luận này có hai giới hạn. Nó chỉ nói về những chuỗi còn sống, không cứu được những chuỗi đã bị cắt trước đó. Và nó dựa vào việc nối thêm token không bao giờ làm điểm tăng. Chỉ cần bạn chia cho độ dài, thưởng thêm cho câu dài, hay cộng một reward bên ngoài, điểm có thể tăng trở lại và cận trên cũ mất hiệu lực. Khi đó bạn phải tự tìm một cận khác hợp với cách chấm mới.
 
 ## SD4.5 | Chia cho độ dài là đổi mục tiêu
 
-Mỗi token thêm một số không dương vào tổng, nên điểm thô thường có xu hướng thích câu ngắn. Xu hướng thôi, không phải định luật: nếu mô hình cho EOS xác suất rất thấp, câu ngắn vẫn thua. Dù vậy, độ lệch này đủ rõ để nhiều hệ thống phải chỉnh điểm theo độ dài.
+Vì sao người ta lại muốn chia cho độ dài, để rồi mất cận trên vừa có? Mỗi token thêm một số không dương vào tổng, nên điểm thô thường có xu hướng thích câu ngắn. Xu hướng này có ngoại lệ: nếu mô hình cho EOS xác suất rất thấp, câu ngắn vẫn thua. Dù vậy, độ lệch đủ rõ để nhiều hệ thống phải chỉnh điểm theo độ dài.
 
-Xem điều gì xảy ra khi chỉnh. Câu ngắn có log-xác suất $-2$ và dài 1 token; câu dài có $-3$ và dài 3 token. Theo điểm thô, câu ngắn thắng vì $-2>-3$. Theo trung bình mỗi token, câu ngắn được $-2/1=-2$, câu dài được $-3/3=-1$, và câu dài thắng.
+Một ví dụ nhỏ cho thấy việc chỉnh làm đổi kết quả. Câu ngắn có log-xác suất $-2$ và dài 1 token; câu dài có $-3$ và dài 3 token. Theo điểm thô, câu ngắn thắng vì $-2>-3$. Theo trung bình mỗi token, câu ngắn được $-2/1=-2$, câu dài được $-3/3=-1$, và câu dài thắng.
 
-Người thắng đổi vì luật chơi đổi. Khi chia cho độ dài, bạn không còn đi tìm câu có xác suất cao nhất nữa. Điều đó hoàn toàn chính đáng, miễn là bạn nói ra. Hãy ghi cả hai chi tiết nhỏ mà ảnh hưởng thật: độ dài có tính EOS không, và công thức cụ thể là gì, chẳng hạn chia cho $\text{length}^{\alpha}$ hay dùng cách chuẩn hóa của GNMT.
+Khi chia cho độ dài, bạn không còn đi tìm câu có xác suất cao nhất nữa. Điều đó hoàn toàn chính đáng, miễn là bạn nói ra. Hãy ghi cả hai chi tiết nhỏ mà ảnh hưởng thật: độ dài có tính EOS không, và công thức cụ thể là gì. Người ta có thể dùng cách chuẩn hóa của GNMT, hoặc chia cho $\text{length}^{\alpha}$, với $\alpha$ là số mũ tự chọn: $\alpha=0$ là điểm thô, $\alpha=1$ là trung bình mỗi token.
 
 ## SD4.6 | Điểm cao chưa chắc là câu người dùng cần
 
-Giả sử bạn có một thuật toán tìm kiếm hoàn hảo, luôn trả về câu có xác suất cao nhất. Bài toán đã xong chưa? Nghĩ tới một đề toán có nhiều cách giải cùng ra một đáp số. Xác suất của đáp số ấy bị chia nhỏ cho nhiều lời giải, nên lời giải đơn lẻ có xác suất cao nhất có thể lại dẫn tới một đáp số khác. Một câu dịch cũng thường có nhiều cách nói đều hay.
+Giả sử bạn có một thuật toán tìm kiếm hoàn hảo, luôn trả về câu có xác suất cao nhất. Ngay cả khi ấy bài toán vẫn chưa xong. Nghĩ tới một đề toán có nhiều cách giải cùng ra một đáp số. Xác suất của đáp số ấy bị chia nhỏ cho nhiều lời giải, nên lời giải đơn lẻ có xác suất cao nhất có thể lại dẫn tới một đáp số khác. Một câu dịch cũng thường có nhiều cách nói đều hay.
 
 Các nghiên cứu về văn bản lặp, nhạt và về độ lệch theo độ dài của beam search đều chỉ vào khoảng cách này giữa điểm số và điều ta muốn. Chúng là lý do để kiểm tra kỹ mục tiêu, chưa đủ để nói beam luôn dở hay lấy mẫu luôn hay.
 
@@ -92,7 +100,7 @@ Cũng đừng trông chờ beam rộng cho ra các câu đa dạng. Các chuỗi
 
 ## SD4.7 | Mỗi nhánh mang theo cả hành trang của nó
 
-Còn một lỗi lập trình kinh điển. Mỗi chuỗi trong beam có tokens, điểm, cờ đã xong, phần cache và đôi khi cả trạng thái ràng buộc. Giả sử sau một bước, ba chuỗi được giữ lần lượt mọc từ các nhánh cha số $[2,0,2]$. Khi đó mọi món trong hành trang phải được sắp lại theo đúng $[2,0,2]$. Nếu bạn chỉ sắp lại logit mà quên cache, chuỗi mang lịch sử của nhánh này nhưng lại nhớ nội dung của nhánh khác. Chương trình vẫn chạy, chỉ có câu văn là hỏng dần.
+Các mục trên coi mỗi nhánh chỉ là một dãy chữ và một con số. Khi viết thành mã, nhánh còn mang nhiều thứ hơn, và đây là chỗ sinh ra một lỗi kinh điển. Mỗi chuỗi trong beam có token, điểm, cờ đã xong, phần cache (key và value đã tính cho các token trước) và đôi khi cả trạng thái ràng buộc. Giả sử sau một bước, ba chuỗi được giữ lần lượt mọc từ các nhánh cha số $[2,0,2]$. Khi đó mọi món trong hành trang phải được sắp lại theo đúng $[2,0,2]$. Nếu bạn chỉ sắp lại logit mà quên cache, chuỗi mang lịch sử của nhánh này nhưng lại nhớ nội dung của nhánh khác. Chương trình vẫn chạy, chỉ có câu văn là hỏng dần.
 
 Ở đây nhánh số 2 có hai con. Hai con được dùng chung phần đầu đã cố định, nhưng phần viết mới thì phải tách riêng, đúng như [KV2](lesson:kv-layout) đã bàn.
 

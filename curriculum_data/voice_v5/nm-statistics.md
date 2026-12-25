@@ -23,13 +23,13 @@ Cùng một bức ảnh, cùng một mô hình, mà kết quả đổi khi bạn
 - Tính tay BatchNorm lúc train, lúc cập nhật buffer và lúc eval, với đúng mẫu số ở mỗi chỗ.
 - Giải thích vì sao gom gradient từ các micro-batch không biến chúng thành một batch lớn khi có BatchNorm.
 - Kiểm tra xem padding và token tương lai có lọt vào thống kê không.
-.pre F5 đã giới thiệu các lớp chuẩn hóa; PB2 về trung bình và phương sai; BP2 về shape.
+.pre F5 đã giới thiệu các lớp chuẩn hóa; PB2 về trung bình, phương sai và cách tách phương sai theo nhóm; BP2 về shape.
 .next NM2 suy gradient của lớp chuẩn hóa; NM3 nối với khởi tạo; OP3 bàn về gom gradient.
 [[/]]
 
 ## NM1.1 | "Chuẩn hóa" là chuẩn hóa cái gì?
 
-Từ này được dùng cho ba việc khác nhau. Trừ trung bình của cả bộ dữ liệu trước khi huấn luyện là tiền xử lý. Biến điểm số thành các xác suất cộng lại bằng $1$ là softmax. Còn các lớp trong [F5](lesson:g1-backprop) thì chuẩn hóa activation ngay giữa mạng: trừ trung bình, chia cho độ lệch chuẩn. Kết quả của việc thứ ba có thể âm và không cần cộng thành $1$. Sau đó lớp thường còn nhân với $\gamma$ và cộng $\beta$, hai bộ tham số học được, nên trung bình và độ lớn cuối cùng lại khác nữa.
+Trước khi hỏi ai được tính chung với ai, cần thống nhất tên gọi, vì từ "chuẩn hóa" được dùng cho ba việc khác nhau. Trừ trung bình của cả bộ dữ liệu trước khi huấn luyện là tiền xử lý. Biến điểm số thành các xác suất cộng lại bằng $1$ là softmax. Còn các lớp trong [F5](lesson:g1-backprop) thì chuẩn hóa activation ngay giữa mạng: trừ trung bình, chia cho độ lệch chuẩn. Bài này chỉ nói về việc thứ ba. Kết quả của nó có thể âm và không cần cộng thành $1$. Sau đó lớp thường còn nhân với $\gamma$ và cộng $\beta$, hai bộ tham số học được, nên trung bình và độ lớn cuối cùng lại khác nữa.
 
 Lấy một batch câu có shape $[B,T,D]$: $B$ câu, $T$ token, mỗi token $D$ đặc trưng. `LayerNorm(D)` tính trung bình trên $D$ đặc trưng của từng token, nên các token không dính gì tới nhau. Khai báo `(T,D)` thì nó gộp cả trục thời gian, và token đầu câu giờ bị token cuối câu ảnh hưởng. Hai lớp này cùng tên LayerNorm. Vì vậy trước khi nói "lớp này không phụ thuộc batch" hay "lớp này giữ tính nhân quả", hãy viết ra trục được gộp.
 
@@ -45,13 +45,13 @@ Lấy một batch câu có shape $[B,T,D]$: $B$ câu, $T$ token, mỗi token $D$
 
 ## NM1.2 | BatchNorm: các mẫu trong batch nhìn thấy nhau
 
-Với đầu vào $[N,C]$, BatchNorm lấy từng kênh trong $C$ kênh và tính trung bình, phương sai qua $N$ mẫu. Nếu đầu vào là $[N,C,L]$ thì độ dài $L$ cũng được gộp vào; trong CNN, các chiều không gian cũng vậy. Những con số được gộp không cần phải độc lập theo nghĩa thống kê, chúng đơn giản là những gì đang có trong tensor.
+LayerNorm theo từng token là trường hợp dễ chịu, vì không ai dính tới ai. BatchNorm nằm ở đầu kia. Với đầu vào $[N,C]$, tức $N$ mẫu, mỗi mẫu có $C$ kênh (mỗi kênh là một đặc trưng), nó lấy từng kênh rồi tính trung bình và phương sai qua $N$ mẫu. Nếu đầu vào là $[N,C,L]$ thì độ dài $L$ cũng được gộp vào; trong CNN, các chiều không gian cũng vậy. Những con số được gộp không cần phải độc lập theo nghĩa thống kê, chúng đơn giản là những gì đang có trong tensor.
 
 Hệ quả là khi một mẫu thay đổi, trung bình của kênh đổi, và đầu ra của mọi mẫu khác đổi theo. Gradient cũng vướng vào nhau như thế, NM2 sẽ suy ra cụ thể. Với mô hình sinh văn bản, điều này đặc biệt nguy hiểm. Nếu các vị trí tương lai được tính chung vào trung bình, thông tin rò về quá khứ theo một lối mà mask trong attention không hề chặn. Chuẩn hóa từng token thì không mở lối này, dù các phần khác của mô hình vẫn phải tự lo mask của mình.
 
 ## NM1.3 | Lúc train và lúc eval, hai nguồn thống kê
 
-Khi đánh giá, có lúc bạn chỉ đưa vào một mẫu. Lấy trung bình của batch lúc này thật vô nghĩa. Vì vậy BatchNorm giữ một bộ **running buffer**, tức trung bình và phương sai tích lũy dần trong lúc train. Theo PyTorch 2.15, mặc định là lúc train dùng thống kê của batch hiện tại và cập nhật buffer, lúc eval dùng buffer. Nếu đặt `track_running_stats=False` thì lúc eval cũng dùng batch hiện tại. Như vậy lớp này mang hai loại trạng thái: $\gamma,\beta$ học bằng gradient, và buffer cập nhật bằng cách cộng dồn.
+Nếu kết quả phụ thuộc vào các mẫu cùng batch thì khi đánh giá mỗi lần một mẫu, trung bình của batch chẳng còn nghĩa gì. Vì vậy BatchNorm giữ một bộ **running buffer**, tức trung bình và phương sai tích lũy dần trong lúc train. Theo PyTorch 2.15, mặc định là lúc train dùng thống kê của batch hiện tại và cập nhật buffer, lúc eval dùng buffer. Nếu đặt `track_running_stats=False` thì lúc eval cũng dùng batch hiện tại. Như vậy lớp này mang hai loại trạng thái: $\gamma,\beta$ học bằng gradient, còn buffer được trộn dần với số liệu mới sau mỗi batch và không cần gradient nào.
 
 LayerNorm và RMSNorm không cần buffer, vì mỗi token luôn có đủ đặc trưng để tự tính. Chúng làm y hệt nhau lúc train và eval, còn cả mô hình vẫn có thể khác do dropout. GroupNorm chia các kênh thành nhóm rồi gộp trong từng mẫu, InstanceNorm gộp riêng từng kênh của từng mẫu; cả hai đều không gộp qua batch trong cách dùng phổ biến.
 
@@ -59,9 +59,11 @@ Chỗ hay vấp là tưởng `no_grad` khóa được mọi thứ. Buffer đư�
 
 ## NM1.4 | Hai phương sai, hai mẫu số
 
-Có một chi tiết nhỏ mà người tự cài BatchNorm hay lệch. Với $m$ giá trị trong một kênh, lượt forward khi train chia tổng bình phương cho $m$. Còn phương sai đem đi cập nhật buffer lại chia cho $m-1$, tức ước lượng không chệch mà bạn gặp trong thống kê. Hai con số phục vụ hai việc, đừng dùng lẫn. Số $\varepsilon$ dương giữ cho phép chia không gặp $0$, nhưng thư viện vẫn có thể từ chối train với một kênh chỉ có một giá trị.
+Có một chi tiết nhỏ mà người tự cài BatchNorm hay lệch. Với $m$ giá trị trong một kênh, lượt forward khi train chia tổng bình phương cho $m$. Còn phương sai đem đi cập nhật buffer lại chia cho $m-1$, tức ước lượng không chệch mà bạn gặp ở PB2. Hai mẫu số khác nhau vì hai việc khác nhau: forward muốn chính $m$ con số đang có ra phương sai đúng $1$, còn buffer muốn đoán phương sai của cả nguồn dữ liệu từ $m$ mẫu. Số $\varepsilon$ dương giữ cho phép chia không gặp $0$, nhưng thư viện vẫn có thể từ chối train với một kênh chỉ có một giá trị.
 
-Thử với hai giá trị $1$ và $3$. Trung bình $\mu=2$, tổng bình phương độ lệch là $1+1=2$, nên phương sai cho forward là $1$, còn phương sai không chệch là $2$. Giả sử buffer đang là trung bình $0$, phương sai $1$, và $\alpha=0{,}1$. Quy tắc cập nhật là $\text{mới}=(1-\alpha)\cdot\text{cũ}+\alpha\cdot\text{vừa đo}$. Buffer trung bình thành $0{,}2$, buffer phương sai thành $0{,}9+0{,}2=1{,}1$. Cẩn thận với tên gọi: thư viện cũng gọi $\alpha$ là momentum, nhưng nó nhân với giá trị *mới*, còn momentum $\beta$ của optimizer nhân với giá trị *cũ*. Hiểu lộn thì buffer sẽ nhớ quá lâu hoặc quên quá nhanh.
+Thử với hai giá trị $1$ và $3$. Trung bình $\mu=2$, tổng bình phương độ lệch là $1+1=2$, nên phương sai cho forward là $1$, còn phương sai không chệch là $2$. Giả sử buffer đang là trung bình $0$, phương sai $1$, và $\alpha=0{,}1$. Quy tắc cập nhật là $\text{mới}=(1-\alpha)\cdot\text{cũ}+\alpha\cdot\text{vừa đo}$. Buffer trung bình thành $0{,}9\cdot0+0{,}1\cdot2=0{,}2$, buffer phương sai thành $0{,}9\cdot1+0{,}1\cdot2=1{,}1$.
+
+Cẩn thận với tên gọi: thư viện cũng gọi $\alpha$ là momentum, nhưng nó nhân với giá trị *mới*, còn momentum $\beta$ của optimizer nhân với giá trị *cũ*. Hiểu lộn thì buffer sẽ nhớ quá lâu hoặc quên quá nhanh.
 
 Để dễ tính, ta đặt $\varepsilon=0$. Lúc train, đầu ra là $(-1,\,1)$. Chuyển ngay sang eval, đầu ra là $(1-0{,}2)/\sqrt{1{,}1}\approx0{,}76$ và $(3-0{,}2)/\sqrt{1{,}1}\approx2{,}67$. Khác hẳn! Không có lỗi nào ở đây cả. Buffer mới nhìn đúng một batch nên còn xa số liệu thật, và nó cần nhiều batch nữa mới theo kịp.
 
@@ -69,11 +71,11 @@ Thử với hai giá trị $1$ và $3$. Trung bình $\mu=2$, tổng bình phươ
 
 OP3 nói rằng gom gradient chỉ khớp với batch lớn khi mỗi mẫu được tính độc lập. BatchNorm phá điều kiện ấy, và ta đo được nó phá tới đâu. Bốn giá trị $0,2,4,6$ đi chung có trung bình $3$, phương sai $5$, đầu ra là $(-3,-1,1,3)/\sqrt5$. Tách thành $(0,2)$ và $(4,6)$ thì mỗi nửa có phương sai $1$, và đầu ra là $(-1,1,-1,1)$. Số $0$ và số $4$ giờ cho cùng một kết quả! Hai lượt forward đã là hai hàm khác nhau, nên không cách chia gradient nào hàn lại được.
 
-Vậy muốn ghép thống kê của hai nửa thì sao? Lấy trung bình hai phương sai chỉ được $1$, vì bạn đã bỏ quên khoảng cách giữa hai nửa. Trung bình của chúng là $1$ và $5$, hai số này có phương sai $4$. Cộng phần bên trong với phần ở giữa: $1+4=5$, đúng bằng phương sai của cả bốn. Các bản BatchNorm đồng bộ giữa nhiều máy phải gộp theo kiểu này. Việc DDP gộp *gradient* giữa các máy không kéo theo việc gộp thống kê.
+Vậy muốn ghép thống kê của hai nửa thì sao? Lấy trung bình hai phương sai chỉ được $1$, vì bạn đã bỏ quên khoảng cách giữa hai nửa. Trung bình của chúng là $1$ và $5$, hai số này có phương sai $4$. Cộng phần bên trong với phần ở giữa: $1+4=5$, đúng bằng phương sai của cả bốn. Đây là phép tách phương sai ở PB2, phương sai chung bằng phần trong nhóm cộng phần giữa các nhóm, chỉ khác là nhóm bây giờ là một micro-batch. Các bản BatchNorm đồng bộ giữa nhiều máy phải gộp theo kiểu này. Việc DDP gộp *gradient* giữa các máy không kéo theo việc gộp thống kê.
 
 ## NM1.6 | Padding có lọt vào trung bình không?
 
-Một lớp chuẩn hóa thông thường không biết token nào là padding, vì không ai nói cho nó. `LayerNorm(D)` vô can: padding tự tính phần của mình và không đụng tới token khác, dù vector của nó vẫn khác $0$ và vẫn cần được mask ở những chỗ sau. BatchNorm gộp qua batch và độ dài, hay LayerNorm gộp cả $(T,D)$, thì khác: câu càng nhiều padding, thống kê càng bị kéo lệch.
+Biết ai được tính chung với ai rồi, ta dùng ngay cho một lỗi hay gặp ở batch câu dài ngắn khác nhau. Một lớp chuẩn hóa thông thường không biết token nào là padding, vì không ai nói cho nó. `LayerNorm(D)` vô can: padding tự tính phần của mình và không đụng tới token khác, dù vector của nó vẫn khác $0$ và vẫn cần được mask ở những chỗ sau. BatchNorm gộp qua batch và độ dài, hay LayerNorm gộp cả $(T,D)$, thì khác: câu càng nhiều padding, thống kê càng bị kéo lệch.
 
 Nếu bạn cần chuẩn hóa có mask, hãy chia cho số phần tử *hợp lệ*, và quyết định trước sẽ làm gì khi chỉ còn một phần tử hoặc không còn phần tử nào. Một kiểu rò khác nằm ngoài mô hình: tính trung bình tiền xử lý trên cả tập đánh giá. Khi ấy bài kiểm tra đã góp phần vào việc học. Trung bình tiền xử lý phải lấy từ tập huấn luyện rồi giữ cố định.
 
@@ -94,6 +96,10 @@ Mọi phép chuẩn hóa đều vứt bớt một thứ, và ta nên biết đó
 RMSNorm giữ lại nhiều hơn một chút. Hai vector đầu vẫn trùng nhau vì chỉ khác một hệ số nhân. Vector thứ ba thì được nhận ra: chia cho căn trung bình bình phương $12{,}03$, nó thành $(0{,}914;\,0{,}998;\,1{,}081)$. Không trừ trung bình nên mức nền vẫn còn thấy được.
 
 Mất độ lớn có hại không? Thường thì không, vì đường residual đi vòng qua lớp chuẩn hóa và mang độ lớn gốc theo. Nhưng nếu bạn đặt lớp chuẩn hóa ngay trước đầu ra dự đoán một đại lượng có thang đo, chẳng hạn giá trị của một trạng thái, thì các lớp sau phải đoán lại thang đo chỉ từ hình dạng. Cho nên trước khi thêm một lớp như vậy, hãy thử tìm hai đầu vào khác nhau mà nó sẽ biến thành một.
+
+:::far GRPO cũng chuẩn hóa, nhưng chuẩn hóa điểm thưởng
+Ở chương 2, GRPO lấy một nhóm câu trả lời cho cùng một prompt, trừ điểm trung bình của nhóm rồi chia cho độ lệch chuẩn. Đó là phép tính của BatchNorm, đem áp lên điểm thưởng, và nó cũng xóa độ lớn: nhóm có điểm $(0;\,0{,}01)$ và nhóm $(0;\,1)$ cho cùng tín hiệu $(-1;\,1)$ khi chưa thêm $\varepsilon$. Ở đó không có đường residual nào mang độ lớn theo. U1 sẽ hỏi có nên giữ phép chia ấy không.
+:::
 
 [[31 summary]]
 .items

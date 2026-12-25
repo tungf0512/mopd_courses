@@ -18,7 +18,7 @@ Teacher code giỏi nhất nhóm vẫn có thể viết sai một bài code cụ
 - Phân biệt giao cứng một teacher, trộn teacher theo trọng số, và chỉ nhận teacher đã qua kiểm tra.
 - Biết khi nào một điểm tin cậy đáng gọi là xác suất đúng, và cách hiệu chuẩn nó.
 - Đo khoảng cách từ router của bạn tới cách chọn lý tưởng, và xem kết quả nhạy với lỗi của bộ kiểm tra ra sao.
-.pre MR1 đến MR3, B6 và chương 6.
+.pre MR2 về KL tại từng token, MR3 về cách chia ngân sách giữa các miền, chương 6 về các kiểu trộn thầy, B6 về bộ chấm có thể bị lách.
 .next MR6 bàn về việc nên học gì từ teacher, MR9 về cách đánh giá, MR10 về cách biến thắc mắc thành nghiên cứu.
 [[/]]
 
@@ -46,6 +46,8 @@ Nếu không muốn chọn hẳn một người, ta có thể trộn lời của
 .origin Đây là khung chung để so ba kiểu chọn teacher: giao cứng, kiểm tra theo từng câu, và gán trọng số theo từng token. Công thức cụ thể của TrustMOPD khác, ta sẽ gặp ở MR4.8.
 [[/]]
 
+Lấy một token làm ví dụ. Teacher toán cho nó xác suất $0{,}9$, teacher code cho $0{,}2$. Nếu ở đoạn này ta tin teacher toán gấp ba, trọng số là $0{,}75$ và $0{,}25$, và đích là $0{,}75\times0{,}9+0{,}25\times0{,}2=0{,}725$.
+
 [[5 anim]]
 % scene=route id=anim-mr4-1
 .lens Hoạt cảnh này mượn router của mô hình MoE: nó chia token cho các chuyên gia. Hãy thử hình dung mỗi chuyên gia là một teacher. Khi mọi việc dồn về một người, những người còn lại đóng góp được gì?
@@ -58,14 +60,14 @@ Nếu không muốn chọn hẳn một người, ta có thể trộn lời của
 
 ## MR4.2 | Đáng tin chưa chắc đã đúng
 
-Ta muốn biết "teacher có đúng không", nhưng thứ đo được thường chỉ là dấu hiệu gián tiếp. Có bốn chỗ dấu hiệu và sự thật hay tách nhau:
+Trọng số ấy lấy ở đâu ra? Ta muốn biết "teacher có đúng không", nhưng thứ đo được thường chỉ là dấu hiệu gián tiếp. Có bốn chỗ dấu hiệu và sự thật hay tách nhau:
 
 - **Teacher tự tin.** Log-xác suất cao không có nghĩa là lời giải đúng, nhất là khi câu hỏi khác xa dữ liệu teacher từng học.
 - **Bộ kiểm tra gật đầu.** Nó có thể nhận nhầm câu sai và loại nhầm câu đúng. Nó còn khiến dữ liệu nghiêng về những dạng bài dễ kiểm tra.
 - **Teacher dịch chuyển nhiều so với tham chiếu.** Đó là dấu hiệu của sự chuyên môn hóa. Muốn đọc nó thành xác suất đúng thì phải hiệu chuẩn trước.
 - **Hai teacher khác tokenizer.** Khi đó không thể cộng thẳng logit theo chỉ số, phải căn chỉnh đã. MR7 sẽ nói kỹ.
 
-Đoạn mã dưới đây cho thấy cái giá của việc chọn không chuẩn. Hai teacher làm bốn câu, mỗi câu một mức giỏi khác nhau. Khoảng cách từ cách chọn của bạn tới cách chọn lý tưởng gọi là **regret** (phần nuối tiếc).
+Đoạn mã dưới đây cho thấy cái giá của việc chọn không chuẩn. Hai teacher làm bốn câu, mỗi câu một mức giỏi khác nhau. Khoảng cách từ cách chọn của bạn tới cách chọn lý tưởng gọi là **regret** (phần nuối tiếc). [R5](lesson:rl-bandits) dùng cùng chữ này cho người chọn máy đánh bạc: lấy điểm của lựa chọn tốt nhất trừ điểm của lựa chọn mình đã theo.
 
 [[9 code]]
 .title Router của bạn còn cách lý tưởng bao xa?
@@ -92,17 +94,25 @@ Router theo miền trả lời câu "ai thường hợp với loại bài này".
 
 Ta thử với số giả định. Có 100 đáp án của teacher, một bộ test độc lập cho biết 60 đúng và 40 sai. Bộ kiểm tra nhận ra 90% đáp án đúng (độ nhạy) và chặn được 80% đáp án sai (độ đặc hiệu). Nó cho qua $0{,}9\times60=54$ đáp án đúng, cùng $0{,}2\times40=8$ đáp án sai, tổng cộng 62. Tỉ lệ đúng trong số được cho qua là $54/62\approx87{,}1\%$. Khá hơn mức 60% ban đầu, nhưng vẫn còn $12{,}9\%$ lời dạy sai, và 6 đáp án đúng bị loại oan.
 
-Giờ giữ nguyên bộ kiểm tra, chỉ đổi sang một miền khó mà teacher chỉ đúng 10%. Trong 100 câu, nó cho qua 9 đáp án đúng và $0{,}2\times90=18$ đáp án sai. Tỉ lệ đúng rơi xuống $9/27\approx33{,}3\%$. Cùng một bộ kiểm tra, vậy mà ở đây phần lớn thứ nó cho qua lại là sai, đơn giản vì đáp án sai quá nhiều. Bởi thế một con số chính xác chung chưa đủ. Bạn cần bảng nhầm lẫn theo từng miền và từng kiểu lỗi, đo đúng ở ngưỡng đang dùng. Với code, hãy hỏi thêm: các unit test có phủ hết yêu cầu của đề, hay chỉ chạy vài ví dụ dễ?
+Giờ giữ nguyên bộ kiểm tra, chỉ đổi sang một miền khó mà teacher chỉ đúng 10%. Trong 100 câu, nó cho qua 9 đáp án đúng và $0{,}2\times90=18$ đáp án sai. Tỉ lệ đúng rơi xuống $9/27\approx33{,}3\%$. Cùng một bộ kiểm tra, vậy mà ở đây phần lớn thứ nó cho qua lại là sai, đơn giản vì đáp án sai quá nhiều. Bạn đã gặp chuyện này ở [PB1](lesson:pb-events) khi kéo tỉ lệ nền xuống thật thấp: độ nhạy và tỉ lệ báo nhầm giữ nguyên, mà một lần báo dương mất dần giá trị.
+
+Bởi thế một con số chính xác chung chưa đủ. Bạn cần bảng nhầm lẫn theo từng miền và từng kiểu lỗi, đo đúng ở ngưỡng đang dùng. Với code, hãy hỏi thêm: các unit test có phủ hết yêu cầu của đề, hay chỉ chạy vài ví dụ dễ? Kiểu lỗi đáng xem riêng vì hai bộ kiểm tra sai nhiều như nhau vẫn có thể hại khác nhau. [SI2](lesson:rsi-self-training) cho thấy khi lọc qua nhiều vòng, lỗi nhầm ngẫu nhiên tự vơi đi, còn một lỗ hổng cố định, luôn cho qua đúng một kiểu sai, thì cứ lớn dần.
 
 Độ dịch chuyển của teacher là một câu chuyện khác. Nó hỏi: ở đoạn này, teacher đã đổi bao nhiêu so với mô hình tham chiếu? Đổi nhiều có thể vì giỏi chuyên môn, cũng có thể vì học vẹt hay lách reward. Đổi ít có thể vì không biết thêm gì, hoặc vì mô hình gốc vốn đã đúng. Muốn dùng nó, bạn phải nói rõ tham chiếu là ai, đo bằng gì, hiệu chuẩn thế nào, rồi xem nó có đi cùng đúng/sai trên một tập chưa từng dùng để dựng trọng số hay không. Chưa làm các bước ấy thì đừng gọi nó là "xác suất teacher đúng".
 
-Quay lại công thức trộn. Trọng số không âm, cộng bằng 1, bảo đảm $q$ là một phân phối hợp lệ. Nó không bảo đảm $q$ là một lời dạy tốt: hai teacher có thể cùng sai một chỗ, hoặc mỗi người một ý khiến câu ghép ra đầu Ngô mình Sở. Bốc thăm một teacher cho cả câu thì giữ được mạch văn, đổi lại kết quả dao động nhiều hơn giữa các câu. Kiểu trộn còn phụ thuộc loss. Với forward KL và trọng số cố định, lấy trung bình các loss tương ứng với trung bình cộng. Với reverse KL, đích lại là **trung bình nhân** đã chuẩn hóa, và chỉ tồn tại khi các teacher có trọng số dương cùng chấp nhận ít nhất một token. Lấy $q_1=(1,0)$ và $q_2=(0,1)$: nhân lại được 0 ở mọi token, không chuẩn hóa được, và tổng reverse KL vô hạn. Softmax thường cho mọi token xác suất dương nên ít gặp chuyện này, nhưng cắt top-k hoặc che cứng token thì tạo ra đúng tình huống đó.
+Quay lại công thức trộn. Trọng số không âm, cộng bằng 1, bảo đảm $q$ là một phân phối hợp lệ. Nó không bảo đảm $q$ là một lời dạy tốt: hai teacher có thể cùng sai một chỗ, hoặc mỗi người một ý khiến câu ghép ra đầu Ngô mình Sở. Bốc thăm một teacher cho cả câu thì giữ được mạch văn, đổi lại kết quả dao động nhiều hơn giữa các câu.
+
+Kiểu trộn còn phụ thuộc loss, kể cả khi trong mã bạn chỉ viết "lấy trung bình các loss". Với forward KL và trọng số cố định, việc ấy kéo student về trung bình cộng của các teacher. Với reverse KL, đích lại là **trung bình nhân**: nhân các xác suất với nhau (mỗi cái lũy thừa theo trọng số của nó) rồi chia lại cho tổng bằng 1. Đích này chỉ tồn tại khi các teacher có trọng số dương cùng chấp nhận ít nhất một token. Lấy $q_1=(1,0)$ và $q_2=(0,1)$: nhân lại được 0 ở mọi token, không chuẩn hóa được, và tổng reverse KL vô hạn. Softmax thường cho mọi token xác suất dương nên ít gặp chuyện này, nhưng cắt top-k hoặc che cứng token thì tạo ra đúng tình huống đó.
+
+:::slow Vì sao chỉ một số 0 cũng đủ hỏng cả tích?
+Token X được teacher 1 cho $0{,}9$, teacher 2 cho $0$, trọng số bằng nhau. Trung bình cộng là $0{,}45$: có một người thích là X còn chỗ. Trung bình nhân là $\sqrt{0{,}9\times0}=0$: có một người cấm là X biến mất. Vậy phép cộng hỏi "có ai muốn token này không", phép nhân hỏi "có phải ai cũng chịu được nó không". Khi token nào cũng bị ít nhất một người cấm, chẳng còn token nào để chia lại xác suất.
+:::
 
 Muốn biết một dấu hiệu tin cậy có ích thật không, hãy so bốn cách chọn teacher với **cùng số lần hỏi teacher**: chọn lý tưởng (biết trước đúng sai, chỉ để phân tích), giao cứng theo miền, chọn theo dấu hiệu, và chọn ngẫu nhiên. Đo student sau huấn luyện, ở cả miền quen lẫn miền mới. Tính riêng chi phí kiểm tra và chi phí distillation, kèm số mẫu bị loại, độ đa dạng mất đi và điểm của nhóm yếu nhất. Nếu cách của bạn chỉ thắng khi bộ kiểm tra gần như hoàn hảo, thì kết luận đúng là "cần bộ kiểm tra mạnh", chưa phải một cách chung để gộp teacher bất kỳ.
 
 ## MR4.4 | Nghe thêm Nathan Lambert về dữ liệu phản hồi
 
-Chất lượng lời dạy và chất lượng dữ liệu phản hồi là hai mặt của cùng một câu hỏi, nên bài giảng dưới đây rất hợp để xem lúc này. Thử trả lời câu tự kiểm tra trước khi bấm xem.
+Câu hỏi "lời dạy này có đáng tin không" cũng là câu hỏi của người đi thu dữ liệu phản hồi, chỉ khác là người chấm đứng vào chỗ của teacher. Bài giảng dưới đây nói về phía ấy. Thử trả lời câu tự kiểm tra trước khi bấm xem.
 
 [[22 reflist]]
 % khối giữ nguyên, không sửa
@@ -114,9 +124,9 @@ Nếu đoạn về trung bình cộng và trung bình nhân ở MR4.3 còn mới
 
 ## MR4.5 | Được phép dạy và được hỏi tới là hai chuyện
 
-Giả sử teacher đủ tin cậy ở một câu, nhưng ngân sách hôm nay đã hết. Câu ấy không được hỏi. Vậy có hai xác suất khác nhau: teacher có **đủ tư cách** dạy câu này không, và ta có **bỏ tiền ra hỏi** câu này không. Nếu bạn quyết định hỏi dựa trên một dấu hiệu có trước khi thấy nhãn, hãy ghi lại xác suất hỏi và để dành một tập nhỏ hỏi ngẫu nhiên. Nhờ tập đó bạn mới thấy việc chọn lọc đã làm lệch dữ liệu ra sao.
+Từ đầu bài ta coi như muốn hỏi teacher lúc nào cũng được. Giả sử teacher đủ tin cậy ở một câu, nhưng ngân sách hôm nay đã hết. Câu ấy không được hỏi. Vậy có hai xác suất khác nhau: teacher có **đủ tư cách** dạy câu này không, và ta có **bỏ tiền ra hỏi** câu này không. Nếu bạn quyết định hỏi dựa trên một dấu hiệu có trước khi thấy nhãn, hãy ghi lại xác suất hỏi và để dành một tập nhỏ hỏi ngẫu nhiên. Nhờ tập đó bạn mới thấy việc chọn lọc đã làm lệch dữ liệu ra sao.
 
-[OD3](lesson:od-query-design) cho một cách sửa: chia mỗi đóng góp cho xác suất được hỏi thì khôi phục được trung bình của cả tập, miễn là mọi xác suất đều dương và ghi đúng với cách chọn thật. Nhưng nếu quy tắc gạt hẳn một nhóm trạng thái, xác suất của nhóm ấy bằng 0 và không phép chia nào cứu được. Bởi vậy tập kiểm tra cần có cả những câu hiếm khi được hỏi.
+[OD3](lesson:od-query-design) cho một cách sửa: chia mỗi đóng góp cho xác suất được hỏi thì khôi phục được trung bình của cả tập, miễn là mọi xác suất đều dương và ghi đúng với cách chọn thật. Đây vẫn là phép bù $\lambda_d=w_d/\rho_d$ ở MR3.7, chỉ thay "miền được chọn" bằng "câu được hỏi". Nhưng nếu quy tắc gạt hẳn một nhóm trạng thái, xác suất của nhóm ấy bằng 0 và không phép chia nào cứu được. Bởi vậy tập kiểm tra cần có cả những câu hiếm khi được hỏi.
 
 ## MR4.6 | Thêm teacher thứ hai: chọn người giỏi hay người bù được chỗ yếu?
 
@@ -126,7 +136,7 @@ Con số $8/8$ giả định rằng ta biết ai đúng ở từng bài, điều
 
 ## MR4.7 | Người giải giỏi nhất có phải người dạy giỏi nhất?
 
-Bảng benchmark so xem ai *làm bài* tốt. Câu ta cần lại là ai *dạy* tốt cho student này. Muốn trả lời, bạn phải huấn luyện: giữ nguyên student, cách lấy prompt và trạng thái, cách ước lượng mục tiêu, và ngân sách, rồi mỗi lần chỉ đổi teacher. Nếu người giải giỏi nhất lại dạy kém, có thể do họ hiệu chuẩn tệ, không biết gỡ từ một đoạn viết sai, hoặc văn phong quá xa student. Đó là những giả thuyết, và mỗi cái cần dữ liệu riêng để kiểm tra.
+Cả MR4.6 vẫn chọn người theo bài họ giải được. Bảng benchmark cũng vậy, nó so xem ai *làm bài* tốt. Câu ta cần lại là ai *dạy* tốt cho student này. Muốn trả lời, bạn phải huấn luyện: giữ nguyên student, cách lấy prompt và trạng thái, cách ước lượng mục tiêu, và ngân sách, rồi mỗi lần chỉ đổi teacher. Nếu người giải giỏi nhất lại dạy kém, có thể do họ hiệu chuẩn tệ, không biết gỡ từ một đoạn viết sai, hoặc văn phong quá xa student. Đó là những giả thuyết, và mỗi cái cần dữ liệu riêng để kiểm tra.
 
 [CS1](lesson:cs-ablation-design) chỉ cách dựng một phép so có kiểm soát, còn [CS2](lesson:cs-benchmark-evidence) giải thích vì sao người thắng trong một bảng điểm nhiễu thường trông giỏi hơn thực lực. Và một lỗi cần tránh: đừng dùng đáp án của bộ đánh giá để chọn teacher, vì khi triển khai bạn không có thông tin đó.
 
@@ -144,7 +154,7 @@ Khi trọng số $w_k$, điểm teacher $q_k$ và tập ứng viên đều cố 
 
 $$\sum_k w_k\,\mathrm{KL}(p\,\|\,q_k)=\mathrm{KL}(p\,\|\,q_{\text{geo}})-\log Z$$
 
-Vậy tổng các KL chỉ lệch khỏi $\mathrm{KL}(p\,\|\,q_{\text{geo}})$ một hằng số. Hai loss cho giá trị khác nhau, nhưng gradient theo student thì giống hệt. Nếu bạn để gradient chảy qua trọng số hoặc qua bước chọn tập ứng viên, $Z$ không còn là hằng số và kết luận này mất hiệu lực.
+Vì sao có nó? Trong vế trái, các teacher chỉ xuất hiện qua $\sum_k w_k\log q_k$, mà trung bình của các log là log của một tích. Chia tích ấy cho tổng $Z$ của nó thì được $q_{\text{geo}}$, còn $\log Z$ bị tách ra ngoài. Vậy tổng các KL chỉ lệch khỏi $\mathrm{KL}(p\,\|\,q_{\text{geo}})$ một hằng số. Hai loss cho giá trị khác nhau, nhưng gradient theo student thì giống hệt. Nếu bạn để gradient chảy qua trọng số hoặc qua bước chọn tập ứng viên, $Z$ không còn là hằng số và kết luận này mất hiệu lực.
 
 ## MR4.9 | Nếu không teacher nào đạt thì sao?
 
@@ -154,7 +164,7 @@ Rồi sẽ có câu mà mọi teacher đều trượt. "Lấy trung bình các t
 
 Khi gỡ lỗi, thử chụp lại trọn một dòng dữ liệu: prompt, đoạn dở của student, các đáp án ứng viên, kết quả và phiên bản của bộ kiểm tra, mã của teacher và tham chiếu, trọng số cuối cùng. Rồi tự hỏi: với đoạn dở này, trọng số có phụ thuộc student hiện tại không? Nếu có, gradient sẽ có thêm một nhánh, như [RF1](lesson:rf-moving-objectives) phân tích.
 
-Cuối cùng, thước đo của một cách chọn teacher là kết quả của **student** trên các prompt chưa thấy, gồm cả những đoạn dở hiếm hoặc đang hỏng, cùng cái giá của việc nhận nhầm và loại nhầm. Độ chính xác của teacher chỉ cho bạn biết một nửa câu chuyện.
+Cuối cùng, thước đo của một cách chọn teacher là kết quả của **student** trên các prompt chưa thấy, gồm cả những đoạn dở hiếm hoặc đang hỏng, cùng cái giá của việc nhận nhầm và loại nhầm. Còn từ lời dạy tới student vẫn phải qua optimizer, và MR5 sẽ xem chặng ấy có thể làm hỏng một lời dạy tốt ra sao.
 
 [[38 quiz]]
 .qs

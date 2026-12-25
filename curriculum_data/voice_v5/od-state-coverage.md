@@ -18,7 +18,7 @@ Teacher làm mẫu lúc nào cũng đúng, nên bài mẫu chẳng bao giờ có
 - Tính một chặn trên đơn giản cho lỗi tích lũy, và nói rõ nó dựa vào những giả định nào.
 - Đọc được một batch trộn dữ liệu mới và cũ, kèm phiên bản teacher đã chấm từng hàng.
 - Phân biệt ba kiểu trộn: trộn cả câu, trộn từng token, trộn mục tiêu.
-.pre Chương 3, KD4 và xác suất có điều kiện (PB1). MR1 nối tiếp ở phần nghiên cứu.
+.pre Bài 3 về vòng học OPD, OD1 về việc student tự quyết định đường đi, KD4 về phiên bản teacher và student, PB1 về xác suất có điều kiện. MR1 nối tiếp ở phần nghiên cứu.
 .next OD3 về ngân sách hỏi teacher, MR8 về giữ kỹ năng cũ, MR9 về bằng chứng rằng kỹ năng đã được truyền.
 [[/]]
 
@@ -26,7 +26,7 @@ Teacher làm mẫu lúc nào cũng đúng, nên bài mẫu chẳng bao giờ có
 
 Một agent được giao tìm một hóa đơn. Teacher làm mẫu: mở đúng thư mục, đọc tổng tiền, xong. Student học theo rất ngoan, nhưng khi tự làm, nó có 10% khả năng mở nhầm thư mục. Đứng trong thư mục sai, nó có thể đọc nhầm số, quay lại, hoặc gọi công cụ tìm kiếm. Nên làm gì? Bài mẫu không nói, vì teacher chưa từng mở nhầm.
 
-Vì thế, hai student cùng sai rất ít khi chấm trên bài mẫu vẫn có thể khác nhau một trời một vực khi tự làm. [MR1](lesson:mr1) đã gọi tên hiện tượng này là exposure bias và giới thiệu DAgger, cách làm hỏi chuyên gia ngay tại những trạng thái mà người học gặp. Ở đây ta nhìn nó như một vòng lặp:
+Vì thế, hai student cùng sai rất ít khi chấm trên bài mẫu vẫn có thể khác nhau một trời một vực khi tự làm. Bạn đã gặp chuyện này hai lần: [F8](lesson:g1-sampling) gọi nó là exposure bias, và [O2](lesson:orl-bc) kể cách ngành robot chữa bằng DAgger, tức là để người học tự lái rồi hỏi chuyên gia ngay tại chỗ nó đang đứng. OPD làm y như vậy với token, và [MR1](lesson:mr1) sẽ xếp các phương pháp ấy lên cùng một dòng lịch sử. Ở đây ta nhìn nó như một vòng lặp:
 
 1. Student tự làm bài. Việc này quyết định ta có những **trạng thái** nào.
 2. Ta hỏi teacher tại các trạng thái ấy. Việc này quyết định student được **dạy điều gì**.
@@ -46,9 +46,11 @@ Bước 2 có một lỗi rất khó phát hiện. Muốn teacher chỉ đúng, 
 
 ## OD2.2 | Một lỗi nhỏ mỗi bước có thể lớn tới đâu?
 
-Ta thử ước lượng trường hợp xấu nhất. Một nhiệm vụ có $T$ bước, teacher luôn làm một cách duy nhất. Tại các trạng thái của teacher, student làm khác teacher với xác suất không quá $\varepsilon$ ở mỗi bước.
+Không dạy student ở những chỗ lạ thì thiệt hại tới đâu? Ta thử ước lượng trường hợp xấu nhất. Một nhiệm vụ có $T$ bước, teacher luôn làm một cách duy nhất. Tại các trạng thái của teacher, student làm khác teacher với xác suất không quá $\varepsilon$ ở mỗi bước.
 
-Cho student đi song song với teacher cho tới lần đầu làm khác. Xác suất nó đã lệch ở bước $t$ hoặc trước đó không quá $t\varepsilon$, vì ta cộng từng khả năng lệch ở từng bước. Giờ giả sử điều tệ nhất: đã lệch là mất trắng, mỗi bước sau đó tốn thêm một khoản trong $[0,1]$. Cộng các $t\varepsilon$ qua $T$ bước, tổng thiệt hại có thể lớn cỡ $\varepsilon T^2$, và không bao giờ quá $T$. Bước nhiều gấp đôi thì thiệt hại có thể gấp bốn.
+Cho student đi cùng đường với teacher tới lần đầu làm khác. Xác suất nó đã lệch ở bước $t$ hoặc trước đó không quá $t\varepsilon$, vì ta cộng từng khả năng lệch ở từng bước. Đây là union bound ở [M2](lesson:math-ineq): thô hơn phép tính $1-0{,}99^{200}$ ở OD1, bù lại không cần mỗi bước lệch với cùng một xác suất.
+
+Giờ giả sử điều tệ nhất: đã lệch là mất trắng, mỗi bước sau đó tốn thêm một khoản trong $[0,1]$. Vậy bước $t$ tốn trung bình không quá $t\varepsilon$. Cộng qua $T$ bước được $\varepsilon(1+2+\dots+T)=\varepsilon T(T+1)/2$, tức lớn cỡ $\varepsilon T^2$, và không bao giờ quá $T$. Bước nhiều gấp đôi thì thiệt hại có thể gấp gần bốn.
 
 Thử với $T=10$ và $\varepsilon=0{,}01$. Cộng $t\varepsilon$ từ $t=1$ tới $10$ được $0{,}55$. Đây là chặn trên của chi phí trong một kịch bản rất bi quan, đừng đọc nó thành "agent hỏng 55% số lần". Nếu student lỡ sai mà sửa lại được ngay ở bước sau, thiệt hại thật nhỏ hơn nhiều.
 
@@ -67,6 +69,10 @@ Nên chọn bên nào? Dữ liệu mới bám sát hiện tại. Dữ liệu cũ
 
 Muốn biết có đáng không thì đo ba bộ riêng: một bộ trong vùng $E$, một bộ lấy từ những câu student hiện tại viết, và một bộ nhiệm vụ để dành. Mỗi hàng dữ liệu nên ghi vòng thu, phiên bản student, prompt, toàn bộ tiền tố, phiên bản teacher và trọng số. Cũng nhớ có hai việc khác nhau: **gộp thêm dữ liệu** và **chấm lại nhãn cũ bằng teacher mới**. Mỗi việc chạy theo lịch riêng.
 
+:::far Replay buffer, phiên bản có thầy
+DQN ở [R9](lesson:rl-dqn) cũng giữ một kho bước đi cũ, và cũng trả giá y như thế: kho chứa dữ liệu của những policy cũ nên phân phối trạng thái lệch khỏi hiện tại. Khác ở phần nhãn. Đích của DQN tính từ bản sao chậm của chính mạng đang học, nên phải làm mới luôn. Đích ở đây do teacher cho, và theo KD4, điểm của teacher đóng băng tại một tiền tố không cũ đi khi student đổi.
+:::
+
 ## OD2.4 | Trộn cả câu khác trộn từng token
 
 Một cách khác để có trạng thái đa dạng là cho teacher tham gia viết. "Trộn teacher và student theo tỉ lệ một nửa" nghe rõ ràng, nhưng có hai cách làm và chúng cho hai loại dữ liệu khác nhau.
@@ -74,11 +80,11 @@ Một cách khác để có trạng thái đa dạng là cho teacher tham gia vi
 Lấy ví dụ cực đoan: student luôn viết 00, teacher luôn viết 11.
 
 - **Tung đồng xu một lần cho cả câu**, rồi để người được chọn viết hết. Ta chỉ có 00 và 11, mỗi câu xác suất $1/2$.
-- **Tung lại đồng xu ở mỗi token.** Giờ cả bốn câu 00, 01, 10, 11 đều có xác suất $1/4$. Hai câu 01 và 10 không ai trong hai người từng viết.
+- **Tung lại đồng xu ở mỗi token.** Mỗi token là 0 hoặc 1 với xác suất $1/2$, bất kể token trước là gì. Giờ cả bốn câu 00, 01, 10, 11 đều có xác suất $1/4$. Hai câu 01 và 10 không ai trong hai người từng viết.
 
-Trong dự án thật, cách thứ hai tạo ra những tiền tố nửa này nửa kia, có khi rất hữu ích, có khi không ai gặp bao giờ.
+[KD3](lesson:kd-mixtures) đã cho thấy đúng hiện tượng này khi trộn hai teacher. Trong dự án thật, cách thứ hai tạo ra những tiền tố nửa này nửa kia, có khi rất hữu ích, có khi không ai gặp bao giờ. Đừng lẫn hai cách trên với một kiểu trộn thứ ba, là cộng loss của nhiều teacher tại cùng một tiền tố: kiểu ấy đổi mục tiêu, còn người viết vẫn là student.
 
-Vậy học từ dữ liệu trộn này thế nào? Có hai đường. Đường thứ nhất: vẫn muốn mục tiêu tính theo student $p$, thì phải hiệu chỉnh bằng trọng số, vì dữ liệu sinh từ một phân phối khác, gọi là $\mu$. Khi ấy phải kiểm tra trọng số, và kiểm tra $\mu$ có chạm tới mọi chỗ student có thể tới không. Đường thứ hai: hỏi teacher trên các trạng thái đã trộn rồi học tại chỗ, coi trạng thái là cố định. Cách này đơn giản hơn, và mục tiêu của nó tính theo phân phối trộn mà bạn đã chọn.
+Vậy học từ dữ liệu trộn này thế nào? Có hai đường. Đường thứ nhất: vẫn muốn mục tiêu tính theo student $p$, thì phải hiệu chỉnh, vì dữ liệu sinh từ một phân phối khác, gọi là $\mu$. Đó là trọng số $p/\mu$ của [PB2](lesson:pb-moments), nhân dồn qua mọi token đã viết. Khi ấy phải kiểm tra trọng số có quá lớn không, và kiểm tra $\mu$ có chạm tới mọi chỗ student có thể tới không. Đường thứ hai: hỏi teacher trên các trạng thái đã trộn rồi học tại chỗ, coi trạng thái là cố định. Cách này đơn giản hơn, và mục tiêu của nó tính theo phân phối trộn mà bạn đã chọn.
 
 GKD cho phép trộn nguồn dữ liệu và chọn divergence. MiniLLM cũng cho teacher tham gia lấy mẫu, nhưng có cách hiệu chỉnh và giảm nhiễu riêng. Cùng có teacher và student trong dữ liệu chưa đủ để coi hai phương pháp là một.
 
@@ -93,7 +99,7 @@ Tới đây bạn có thể nghĩ: cứ đưa teacher tới mọi chỗ student 
 
 **Lỗi không thể sửa.** Student lỡ xóa tập tin duy nhất chứa câu trả lời. Teacher giỏi tới đâu, đứng ở trạng thái sau đó cũng không trả lời được nữa. Nó vẫn có thể dạy student báo lỗi, dừng lại, hoặc khôi phục nếu môi trường cho phép. Nhưng khi chấm điểm nhiệm vụ, lỗi phải tính cho hành động xóa, không phải cho những bước sau. Trong suy luận bằng chữ cũng vậy: student đặt một tiền đề sai, teacher viết tiếp rất trôi chảy mà không nhận ra tiền đề có vấn đề. Đi tới nhiều trạng thái hơn không tự làm nhãn tốt hơn.
 
-**Thông tin student không bao giờ có.** Giả sử hai trường hợp có đầu vào $x$ giống hệt nhau, đáp án ẩn là A hoặc B, mỗi bên một nửa. Teacher biết đáp án nên luôn chỉ đúng, student thì không. Với forward KL, điều tốt nhất student làm được là trả lời $(1/2,\,1/2)$. Bộ phân loại nào chỉ nhìn $x$ rồi chọn một đáp án cũng không vượt quá 50% trên dữ liệu này. Teacher biết nhiều hơn chỉ có ích khi phần nhìn thấy còn để lại manh mối gì đó cho student lần theo.
+**Thông tin student không bao giờ có.** Đây là cái sàn bạn đã gặp ở [KD5](lesson:kd-capacity). Hai trường hợp có đầu vào $x$ giống hệt nhau, đáp án ẩn là A hoặc B, mỗi bên một nửa. Teacher biết đáp án nên luôn chỉ đúng, student thì không, và với forward KL, điều tốt nhất nó làm được là trả lời $(1/2,\,1/2)$. Bộ phân loại nào chỉ nhìn $x$ rồi chọn một đáp án cũng không vượt quá 50% trên dữ liệu này. Teacher biết nhiều hơn chỉ có ích khi phần nhìn thấy còn để lại manh mối gì đó cho student lần theo.
 
 ## OD2.6 | Đo xem mình đã dạy tới đâu
 
@@ -123,7 +129,7 @@ Còn nếu bạn muốn biết cải thiện đến từ đâu, hãy đổi từ
 
 ## OD2.7 | Lạc giữa đường, và đề chưa gặp bao giờ
 
-Còn một điểm mù nữa. Để student tự viết, ta có thêm nhiều tiền tố mới, nhất là các tiền tố cần phục hồi. Nhưng mọi tiền tố ấy đều bắt đầu từ những **đề bài** ta đã chọn. Nếu bộ đề chỉ có hai loại 00 và 11, student có tự viết bao nhiêu câu cũng không gặp đề 10 hay 01. Hai student có thể khớp teacher hoàn hảo trên 00 và 11 mà trả lời khác hẳn nhau trên 10 và 01.
+Cả bài này nói về những chỗ student lạc tới *sau khi* đã nhận đề. Còn một điểm mù nằm trước đó. Để student tự viết, ta có thêm nhiều tiền tố mới, nhất là các tiền tố cần phục hồi. Nhưng mọi tiền tố ấy đều bắt đầu từ những **đề bài** ta đã chọn. Nếu bộ đề chỉ có hai loại 00 và 11, student có tự viết bao nhiêu câu cũng không gặp đề 10 hay 01. Hai student có thể khớp teacher hoàn hảo trên 00 và 11 mà trả lời khác hẳn nhau trên 10 và 01.
 
 [MI3](lesson:mi-conditioning-composition) dựng hẳn một ví dụ như thế, với KL huấn luyện đúng bằng 0. Vì vậy hãy giữ hai bộ kiểm tra riêng: một bộ cho khả năng phục hồi giữa chừng, một bộ cho những tổ hợp đề chưa từng thấy. Và nếu trong lúc thử nghiệm bạn đổi cả bộ đề, hãy ghi lại, kẻo công của bộ đề mới lại được tính cho việc để student tự viết.
 

@@ -16,7 +16,7 @@ Cho mô hình trả lời cùng một câu hỏi nhiều lần. Có lần đúng
 [[/]]
 
 [[1 meaning]]
-.why PPO thường cần một critic để biết câu trả lời "tốt hơn mức thường" bao nhiêu. GRPO lấy luôn mức thường đó từ chính nhóm câu trả lời cho cùng một prompt. Bài này đọc GRPO theo phần 4 của bài báo DeepSeekMath, tách riêng phần cắt và phần KL, rồi cân cái được với cái mất. OPD và MOPD còn có tín hiệu từ teacher với cách ước lượng riêng, nên bạn hãy xem GRPO là nền để so sánh, đừng nghĩ chỉ thay một tensor advantage là xong. Năm bài PG1–PG5 đi sâu vào từng phép suy.
+.why PPO thường nuôi một critic, tức một mạng đoán trước điểm trung bình, để biết câu trả lời hơn mức thường bao nhiêu. GRPO lấy luôn mức thường ấy từ chính nhóm câu trả lời cho cùng một prompt. Bài này đọc GRPO theo phần 4 của bài báo DeepSeekMath, tách phần cắt khỏi phần KL, rồi cân cái được với cái mất. Sau này OPD và MOPD lấy tín hiệu từ teacher và có cách ước lượng riêng, nên hãy coi GRPO là mốc để so, đừng nghĩ chỉ thay tensor advantage là xong.
 .learn
 - Nói được GRPO bỏ critic để làm gì và thay nó bằng gì.
 - Nắm các chi tiết của bài báo gốc: KL nằm trong loss, ước lượng k3 và bộ siêu tham số.
@@ -42,9 +42,9 @@ Công thức dưới đây trông dài, nhưng bạn đã gặp gần hết các
 - r_{i,t} :: Tỉ số xác suất mới trên cũ của token, đúng như ở R4.2.
 - \hat{A}_{i,t} :: Hệ số khen hay chê cho token. Khi chỉ chấm kết quả cuối, mọi token trong câu dùng chung một hệ số. Chấm theo bước hay học từ teacher thì có cách tính riêng.
 - \min(\cdot,\text{clip}) :: Phép cắt của PPO ở R4.3.
-.whole Đây là loss có phép cắt của PPO, viết lại cho một nhóm câu trả lời: trung bình theo token trong câu, rồi trung bình theo câu trong nhóm. Khoản phạt KL của GRPO gốc chưa nằm ở đây. Khi so với một pipeline PPO, hãy nhớ hai bên còn có thể khác ở cách lấy mẫu, chuẩn hóa, mặt nạ và lịch cập nhật, chứ không riêng advantage.
+.whole Đây là loss có phép cắt của PPO, viết lại cho một nhóm câu trả lời: trung bình theo token trong câu, rồi trung bình theo câu trong nhóm. Khi so với một pipeline PPO, hãy nhớ hai bên còn có thể khác ở cách lấy mẫu, chuẩn hóa, mặt nạ và lịch cập nhật, chứ không riêng advantage.
 .intuition Câu có hệ số dương thì các token của nó được khuyến khích, hệ số âm thì bị kìm lại. Đó là lực đẩy của riêng số hạng này. Vì mọi token dùng chung bộ tham số, và còn KL cùng optimizer tham gia, xác suất cuối cùng của từng token có thể nhích theo hướng khác.
-.origin Ở R4.1, mốc so sánh là $V(s)$ do một critic học ra, và critic ấy khá đắt. GRPO thay nó bằng **trung bình của chính nhóm câu trả lời**. Cách này gọn và rất hợp với việc sinh nhiều mẫu cho mỗi prompt. Có một chỗ cần để ý: lập luận "trừ mốc không làm lệch gradient" đòi hỏi mốc không phụ thuộc hành động đang xét, mà trung bình nhóm lại chứa phần thưởng của chính câu đó. Vì vậy không thể bê nguyên lập luận cũ sang.
+.origin Ở R4.1, mốc so sánh là $V(s)$ do một critic học ra, và critic ấy khá đắt. GRPO thay nó bằng **trung bình của chính nhóm câu trả lời**. Cách này gọn và rất hợp với việc sinh nhiều mẫu cho mỗi prompt. Có một chỗ cần để ý: lập luận "trừ mốc không làm lệch gradient" đòi hỏi mốc không phụ thuộc hành động đang xét, mà trung bình nhóm lại chứa phần thưởng của chính câu đó. PG3 đã tính cái giá: khi các câu độc lập, riêng phép trừ này giữ đúng hướng gradient nhưng làm nó ngắn lại còn $(G-1)/G$.
 [[/]]
 
 Hai ký hiệu dễ lẫn nhất là $\hat A$ và $r$. Advantage $\hat A$ trả lời "câu này đáng khen hay đáng chê", và khi chỉ chấm kết quả cuối thì nó được tính cho cả câu. Tỉ số $r$ trả lời "kể từ lúc lấy mẫu, mô hình đã đổi ý về token này bao nhiêu", nên mỗi token một khác.
@@ -61,7 +61,7 @@ Hai ký hiệu dễ lẫn nhất là $\hat A$ và $r$. Advantage $\hat A$ trả 
 
 ## 2.2 | Chấm điểm theo mặt bằng của nhóm
 
-Vậy $\hat A$ được tính thế nào? Lấy phần thưởng của câu, trừ trung bình nhóm, chia cho độ lệch chuẩn của nhóm.
+Trong loss ở trên, $\hat A$ vẫn là một ô trống. GRPO điền nó bằng cách lấy phần thưởng $R_i$ của câu, trừ trung bình nhóm, rồi chia cho độ lệch chuẩn của nhóm. Với nhóm có điểm $[1,0]$, trung bình và độ lệch chuẩn đều bằng $0{,}5$, nên hai câu nhận $+1$ và $-1$.
 
 [[10 formula]]
 % công thức (giữ nguyên): \hat{A}_{i,t} = \frac{R_i - \operatorname{mean}(R_1,\dots,R_G)}{\operatorname{std}(R_1,\dots,R_G)}
@@ -69,24 +69,32 @@ Vậy $\hat A$ được tính thế nào? Lấy phần thưởng của câu, tr�
 [[/]]
 
 :::analogy Như chấm một đề thi khó
-Được 6 điểm là giỏi hay kém? Nếu cả lớp quanh mức 4 thì 6 là rất tốt, nếu cả lớp được 9 thì ngược lại. GRPO chấm như vậy, với "lớp" là các câu trả lời cho cùng một đề. Khi cả lớp bằng điểm nhau thì không còn gì để so. Và mặt bằng này do chính các câu vừa lấy mẫu tạo ra, nên lấy mẫu lần khác nó sẽ khác.
+Được 6 điểm là giỏi hay kém? Nếu cả lớp quanh mức 4 thì 6 là rất tốt, nếu cả lớp được 9 thì ngược lại. GRPO chấm như vậy, với "lớp" là các câu trả lời cho cùng một đề. Mặt bằng này do chính các câu vừa lấy mẫu tạo ra, nên lấy mẫu lần khác nó sẽ khác.
 :::
 
-Khi chỉ chấm kết quả cuối, mọi token trong một câu nhận cùng một hệ số. Gradient của chúng vẫn khác nhau vì mỗi token có xác suất và tỉ số riêng, nhưng lời khen chê thì chung. Một câu đúng có bước thừa thì bước thừa cũng được khen. Đây là hạn chế của cách chấm theo kết quả, không phải của mọi GRPO: bài báo gốc có cả phiên bản chấm từng bước. OPD cho tín hiệu dày hơn vì teacher nhận xét từng token. Dày hơn thì tiện, nhưng teacher vẫn có thể sai, và một nhận xét ở mỗi token chưa cho biết token nào thật sự làm nên kết quả.
+Hai phép tính trong công thức làm hai việc khác nhau. Phép trừ vẫn là baseline bạn đã gặp ở R4, chỉ đổi người đặt mốc. Phép chia thì có thể bẻ cả hướng gradient, như ví dụ ba mức thưởng ở PG3.
+
+Khi chỉ chấm kết quả cuối, mọi token trong một câu nhận cùng một hệ số. Gradient của chúng vẫn khác nhau vì mỗi token có xác suất và tỉ số riêng, nhưng lời khen chê thì chung. Một câu đúng có bước thừa thì bước thừa cũng được khen. Hạn chế này đến từ cách chấm theo kết quả; bài báo gốc có cả phiên bản chấm từng bước. OPD cho tín hiệu dày hơn vì teacher nhận xét từng token, nhưng teacher vẫn có thể sai, và một nhận xét ở mỗi token chưa cho biết token nào làm nên kết quả.
 
 ## 2.3 | Tỉ số xác suất và phép cắt
 
-Mảnh còn lại là $r_{i,t}$. Nhóm câu trả lời do policy cũ viết, còn ta đang cập nhật policy mới, nên phải biết hai bên lệch nhau bao nhiêu ở từng token.
+Mảnh còn lại là $r_{i,t}$. Nhóm câu trả lời do policy cũ viết, còn ta đang cập nhật policy mới. Muốn dùng mẫu của người này để nói về người kia, ta nhân mỗi mẫu với tỉ số hai xác suất, đúng phép importance sampling ở R4.2.
 
 [[14 formula]]
 % công thức (giữ nguyên): r_{i,t}(\theta) = \frac{\pi_\theta(y_{i,t}\mid x, y_{i,<t})}{\pi_{\theta_{\text{old}}}(y_{i,t}\mid x, y_{i,<t})}
 .cap Cùng một token, cùng phần đã viết trước đó, chia xác suất mới cho xác suất cũ. Nếu mẫu thật ra do một engine hay một cách lấy mẫu khác sinh ra, hãy ghi thêm log-xác suất của nơi đã sinh.
 [[/]]
 
-Giả sử một token được khen và $r$ đã vượt $1+\varepsilon$. Mẫu này đã đẩy đủ rồi, nên phép $\min$ làm phẳng loss và thôi khuyến khích tiếp. Tương tự với token bị chê khi $r<1-\varepsilon$. Ý đồ là không để một mẫu duy nhất kéo mô hình đi quá xa. Điều hay bị hiểu nhầm là phép cắt nhốt $r$ trong khoảng $[1-\varepsilon,\,1+\varepsilon]$. Nó không nhốt: mẫu này ngừng đẩy, nhưng các mẫu khác vẫn đẩy trên cùng bộ tham số, và $r$ của token này vẫn có thể trôi ra ngoài.
+Giả sử một token được khen và $r$ đã vượt $1+\varepsilon$. Mẫu này đã đẩy đủ rồi, nên phép $\min$ làm phẳng loss và thôi khuyến khích tiếp. Tương tự với token bị chê khi $r<1-\varepsilon$. Ý đồ là không để một mẫu duy nhất kéo mô hình đi quá xa.
+
+:::slow Token bị chê thì phẳng ở phía nào?
+Lấy $\hat A=-1$ và khoảng cắt $[0{,}8;\,1{,}2]$. Khi $r=0{,}7$, tích chưa cắt là $-0{,}7$, tích đã cắt là $-0{,}8$, và $\min$ chọn $-0{,}8$. Số ấy không còn chứa $r$, nên gradient bằng 0: token đã bị kìm đủ. Khi $r=1{,}3$, hai số là $-1{,}3$ và $-1{,}2$. Lần này $\min$ chọn $-1{,}3$, và token vẫn bị kéo xuống.
+:::
+
+Nhiều người tưởng phép cắt nhốt $r$ trong khoảng $[1-\varepsilon,\,1+\varepsilon]$. Thật ra mẫu này chỉ ngừng đẩy; các mẫu khác vẫn đẩy trên cùng bộ tham số, nên $r$ của token này vẫn có thể trôi ra ngoài.
 
 :::note Những biến thể bạn sẽ gặp
-Bài này giữ nguyên công thức gốc để có một mốc đối chiếu. Ở nơi khác bạn sẽ thấy người ta bỏ phép chia độ lệch chuẩn, đổi cách chia độ dài, dời KL sang chỗ khác hay lấy nhóm theo cách khác. Mỗi thay đổi đều có thể làm gradient khác đi, nên hãy ghi rõ. PG3 tới PG5 có ví dụ tính tay cho từng trường hợp.
+Bài này giữ nguyên công thức gốc để có một mốc đối chiếu. Ở nơi khác, người ta bỏ phép chia độ lệch chuẩn, đổi cách chia độ dài, dời KL hay lấy nhóm theo cách khác. Mỗi thay đổi đều có thể đổi gradient; PG3 tới PG5 tính tay từng trường hợp.
 :::
 
 [[17 viz]]
@@ -105,25 +113,29 @@ Trong bối cảnh của DeepSeekMath, critic là một mô hình cỡ ngang pol
 
 Cái giá của GRPO nằm ở chỗ khác: mỗi prompt cần nhiều câu trả lời hơn và nhiều lần chấm hơn. Bạn cũng mất một thứ mà critic có thể giúp: chỉ ra lời giải bắt đầu hỏng từ đoạn nào. Muốn so công bằng, hãy cho hai bên cùng ngân sách và cùng cách đánh giá. Bài báo còn nêu một lý do nữa khiến việc so trong nhóm tự nhiên: reward model vốn thường được học từ các cặp so sánh cho cùng một prompt.
 
+:::far Phần điểm mà phép trừ nhóm xóa đi
+Ở HF2, cộng cùng một số vào điểm mọi câu của một prompt không làm loss của reward model đổi chút nào, nên điểm gốc của từng prompt là thứ dữ liệu không quyết định được. Nếu bạn trừ trung bình của cả batch, phần tùy ý ấy lọt vào advantage. Trừ trung bình nhóm thì nó tự triệt tiêu, vì câu nào trong nhóm cũng mang cùng một số cộng thêm. GRPO chỉ dùng đúng phần thông tin mà các cặp so sánh thật sự dạy cho reward model.
+:::
+
 ## 2.5 | Những chi tiết trong bài báo gốc
 
 Khi đọc DeepSeekMath hoặc cố chạy lại, có bốn chi tiết đáng ghi vào sổ:
 
 - **KL nằm trong loss.** Phương trình 3 đặt khoản phạt so với mô hình tham chiếu thẳng vào mục tiêu, không trộn vào phần thưởng dùng để tính advantage. HF4 mô tả cách trộn vào phần thưởng. Hãy chọn một trong hai, đừng phạt cùng một KL hai lần.
-- **KL được ước lượng bằng k3.** Phương trình 4 dùng $q/p-1+\log(p/q)$, với $q$ là mô hình tham chiếu và $p$ là actor. Giá trị này không bao giờ âm, và trung bình của nó bằng $\mathrm{KL}(p\,\|\,q)$ khi mẫu thật sự lấy từ $p$ và hai phân phối cùng phủ những token cần thiết. Giá trị đúng chưa kéo theo gradient đúng khi mẫu đã đóng băng; PG4 suy từng trường hợp.
+- **KL được ước lượng bằng k3,** công thức bạn đã gặp ở F2.7. Phương trình 4 dùng $q/p-1+\log(p/q)$, với $q$ là mô hình tham chiếu và $p$ là actor. Giá trị này không bao giờ âm, và trung bình của nó bằng $\mathrm{KL}(p\,\|\,q)$ khi mẫu thật sự lấy từ $p$ và hai phân phối cùng phủ những token cần thiết. Giá trị đúng chưa kéo theo gradient đúng khi mẫu đã đóng băng; PG4 suy từng trường hợp.
 - **Siêu tham số của DeepSeekMath-RL:** learning rate $10^{-6}$ (`1e-6`), hệ số KL $0{,}04$, 64 câu trả lời mỗi câu hỏi, dài tối đa 1.024 token, batch 1.024, khoảng 144.000 câu hỏi dạng GSM8K/MATH.
 - **Mỗi lần khám phá chỉ cập nhật một lần.** Mục 4.2 viết như vậy về cấu hình thí nghiệm. Câu này chưa cho biết chính xác số bước optimizer hay cách chia minibatch, nên khi chạy lại bạn cần kiểm tra thêm.
 
 :::key Lần backward đầu tiên, phép cắt có làm gì không?
-Giả sử policy đang học còn giống hệt policy cũ, chưa bước optimizer nào, và hai bên chấm điểm theo cùng một cách. Khi đó mọi tỉ số bằng 1. Với $\varepsilon>0$, số 1 nằm giữa khoảng cắt, nên phép cắt chưa làm phẳng gì và gradient vẫn có thể khác 0. Sau bước ấy, tỉ số được phép vượt biên. Nếu bạn chia nhiều minibatch, sinh mẫu bất đồng bộ, hoặc engine sinh và engine học lệch nhau, tình hình có thể khác ngay từ đầu. Vậy đừng đọc chữ "cập nhật một lần" thành "phép cắt không bao giờ hoạt động"; PG2 có ví dụ.
+Giả sử policy đang học còn giống hệt policy cũ, chưa bước optimizer nào, và hai bên chấm điểm theo cùng một cách. Khi đó mọi tỉ số bằng 1. Với $\varepsilon>0$, số 1 nằm giữa khoảng cắt, nên phép cắt chưa làm phẳng gì và gradient vẫn có thể khác 0. Sau bước ấy, tỉ số được phép vượt biên. Chia nhiều minibatch, sinh mẫu bất đồng bộ, hay hai engine lệch nhau đều có thể làm tỉ số khác 1 sớm hơn. Vậy đừng đọc "cập nhật một lần" thành "phép cắt không bao giờ hoạt động"; PG2 có ví dụ.
 :::
 
 ## 2.6 | Chấm kết quả, chấm từng bước, và RL lặp
 
-DeepSeekMath thử nhiều hơn một cách cho điểm:
+Mục 2.2 để lại một chỗ khó chịu: bước thừa trong câu đúng cũng được khen. DeepSeekMath có thử một cách chấm bớt được chuyện đó, và một cách chạy RL qua nhiều vòng lớn:
 
 - **Chấm kết quả cuối:** mỗi câu có một phần thưởng, chuẩn hóa trong nhóm, rồi gán cho mọi token hợp lệ của câu. Nhóm có độ lệch chuẩn bằng 0 cần quy ước riêng.
-- **Chấm từng bước:** theo mục 4.1.3, điểm của mọi bước trong cả $G$ lời giải được gom lại để chuẩn hóa chung. Advantage của một token là tổng điểm đã chuẩn hóa của các bước kết thúc từ token ấy trở về sau, trong chính lời giải đó. Nhờ vậy một token chỉ chịu trách nhiệm cho phần đi sau nó.
+- **Chấm từng bước:** theo mục 4.1.3, điểm của mọi bước trong cả $G$ lời giải được gom lại để chuẩn hóa chung. Advantage của một token là tổng điểm đã chuẩn hóa của các bước kết thúc từ token ấy trở về sau, trong chính lời giải đó. Đây là reward-to-go ở R3, tính trên điểm từng bước: một token chỉ chịu trách nhiệm cho phần đi sau nó.
 - **RL lặp:** Thuật toán 1 đặt mô hình tham chiếu bằng actor ở đầu mỗi vòng lớn, làm mới policy cũ ở mỗi lần sinh mẫu, và cập nhật reward model sau vòng lớn bằng dữ liệu ôn lại. Dữ liệu ôn này gồm 10% dữ liệu lịch sử. Khi đọc công thức, hãy nhớ policy cũ và mô hình tham chiếu chạy theo hai chiếc đồng hồ khác nhau.
 
 ## 2.7 | RL làm mô hình giỏi hơn, hay chỉ ổn định hơn?
@@ -132,7 +144,7 @@ DeepSeekMath có một phép đo gợi mở cho câu hỏi này. Hình 7 so Deep
 
 ## 2.8 | Khi cả nhóm cùng đúng hoặc cùng sai
 
-Nếu bốn câu cùng được 1 điểm, tử số $R_i-\operatorname{mean}$ bằng 0 với mọi câu, và mẫu số cũng bằng 0. Phép chia $0/0$ không có nghĩa, nên mã phải cộng thêm $\epsilon$ hoặc có một nhánh riêng trả về tín hiệu 0. Nhóm như vậy không dạy được gì qua phần thưởng: mọi câu bằng nhau thì không có câu nào để nghiêng về. Tuy thế KL, entropy và các loss phụ vẫn có thể làm mô hình thay đổi. Lấy mẫu động bỏ các nhóm này đi để đỡ phí, nhưng cách đó tốn thêm lượt sinh và làm lệch loại prompt còn lại trong dữ liệu; VR5 và PG3 bàn tiếp.
+Nếu bốn câu cùng được 1 điểm, tử số $R_i-\operatorname{mean}$ bằng 0 với mọi câu, và mẫu số cũng bằng 0. Phép chia $0/0$ không có nghĩa, nên mã phải cộng thêm $\epsilon$ hoặc có một nhánh riêng trả về tín hiệu 0. Nhóm như vậy không dạy được gì qua phần thưởng. Tuy thế KL, entropy và các loss phụ vẫn có thể làm mô hình thay đổi. Lấy mẫu động bỏ các nhóm này đi để đỡ phí, nhưng cách đó tốn thêm lượt sinh và làm lệch loại prompt còn lại trong dữ liệu; VR5 và PG3 bàn tiếp.
 
 [[30 code]]
 .title Bốn nhóm điểm và lần backward đầu tiên
@@ -172,7 +184,7 @@ Có hai việc nên tự làm. Thứ nhất, viết ra vì sao trung bình và �
 
 ## 2.11 | Xem cùng Nathan Lambert
 
-Sau khi tự điền khung ở trên, bạn sẽ nghe bài giảng này bằng đôi tai khác: hãy để ý những chi tiết mà công thức trên slide không nói ra.
+Bài giảng này đáng xem nhất sau khi bạn đã tự điền khung ở trên, vì lúc ấy bạn sẽ nhận ra những chi tiết mà công thức trên slide không nói tới.
 
 [[42 reflist]]
 [[/]]
@@ -189,13 +201,14 @@ Giờ ta ghép tất cả vào một ví dụ. Cùng một prompt có hai câu. 
 - **Câu B, advantage $-1$.** Tích chưa cắt là $[-0{,}7;\,-1{,}1;\,-1{,}0]$, sau khi cắt là $[-0{,}8;\,-1{,}1;\,-1{,}0]$. Lấy số nhỏ hơn: $[-0{,}8;\,-1{,}1;\,-1{,}0]$. Token đầu cũng nằm ở phần phẳng, vì tỉ số của nó đã tụt qua biên dưới.
 - **Gộp lại.** Trung bình theo câu rồi theo nhóm: $\frac12\left(\frac{2{,}1}{2}+\frac{-2{,}9}{3}\right)=\frac1{24}$. Nếu gộp cả năm token rồi chia đều thì được $-0{,}8/5=-0{,}16$. Hai cách cho hai số trái dấu chỉ vì trọng số khác nhau; dấu ấy không nói mô hình đang tốt lên hay xấu đi. Khi dùng làm loss để cực tiểu hóa, nhớ đổi dấu.
 
-Bước cuối là gradient, tính theo log-xác suất hiện tại của từng token và ở dạng cực đại hóa. Token thứ hai của A nhận $0{,}9/(2\times2)=0{,}225$: chia 2 vì câu có 2 token, chia 2 nữa vì nhóm có 2 câu. Hai token còn hoạt động của B nhận $-1{,}1/(2\times3)$ và $-1/(2\times3)$. Các hệ số này còn được nhân với gradient của log-xác suất theo tham số dùng chung, nên nhìn dấu của ba số chưa đủ để đoán xác suất từng token sẽ đi đâu. Và nếu ta soi đúng lúc policy mới còn bằng policy cũ, mọi tỉ số bằng 1 và hai chỗ phẳng kia chưa xuất hiện.
-
+Bước cuối là gradient, tính theo log-xác suất hiện tại của từng token và ở dạng cực đại hóa. Token thứ hai của A nhận $0{,}9/(2\times2)=0{,}225$: chia 2 vì câu có 2 token, chia 2 nữa vì nhóm có 2 câu. Hai token còn hoạt động của B nhận $-1{,}1/(2\times3)$ và $-1/(2\times3)$. Các hệ số này còn được nhân với gradient của log-xác suất theo tham số dùng chung, nên nhìn dấu của ba số chưa đủ để đoán xác suất từng token sẽ đi đâu.
 ## 2.13 | Chọn thuật toán nào cho bài toán của bạn?
 
-Hãy bắt đầu từ thứ bạn có. Nếu sinh nhiều câu trả lời là chuyện dễ và bộ chấm đáng tin, một mục tiêu so trong nhóm là điểm xuất phát tốt, miễn là bạn khai báo đủ $G$, cách tính độ lệch chuẩn, $\epsilon$, mặt nạ, KL và cách lấy trung bình. Nếu mỗi lời giải rất dài, ít nhóm có cả đúng lẫn sai, hoặc bạn cần biết đoạn nào đáng khen, hãy thử thêm critic hoặc ước lượng giá trị ở giữa chừng với cùng ngân sách sinh mẫu. Còn nếu bạn có một teacher giỏi và muốn học từ phân phối của nó ngay trên những gì student viết, hãy sang [OPD](lesson:opd): lúc này nguồn tín hiệu đã đổi hẳn. Dù chọn gì, hãy ghi riêng số token đã sinh, số lần chấm, số bước optimizer và thời gian chạy, để khi kết quả khác nhau bạn còn biết vì sao.
+Hãy bắt đầu từ thứ bạn có. Nếu sinh nhiều câu trả lời là chuyện dễ và bộ chấm đáng tin, một mục tiêu so trong nhóm là điểm xuất phát tốt, miễn là bạn khai báo đủ $G$, cách tính độ lệch chuẩn, $\epsilon$, mặt nạ, KL và cách lấy trung bình. Nếu mỗi lời giải rất dài, ít nhóm có cả đúng lẫn sai, hoặc bạn cần biết đoạn nào đáng khen, hãy thử thêm critic hoặc ước lượng giá trị ở giữa chừng với cùng ngân sách sinh mẫu. Còn nếu bạn có một teacher giỏi và muốn học từ phân phối của nó ngay trên những gì student viết, hãy sang [OPD](lesson:opd): lúc này nguồn tín hiệu đã đổi hẳn.
 
-Ba bài tiếp theo gỡ ba thắc mắc hay gặp khi chạy GRPO thật. Vì sao batch có rất nhiều nhóm mà gradient vẫn yếu? Đọc [GR1](lesson:gr-group-design) về cỡ nhóm và cách lấy mẫu. Vì sao một câu thắng vẫn có thể chứa bước đi kém? Đọc [GR2](lesson:gr-credit-design) về công trạng ở từng đoạn. Khi có gì đó sai, lỗi nằm ở khâu sinh mẫu hay khâu gộp nhóm? Đọc [GR3](lesson:gr-update-audit) về truy vết một lần cập nhật.
+Dù chọn gì, hãy ghi riêng số token đã sinh, số lần chấm, số bước optimizer và thời gian chạy, để khi kết quả khác nhau bạn còn biết vì sao.
+
+Ba bài tiếp theo gỡ ba thắc mắc hay gặp khi chạy GRPO thật. [GR1](lesson:gr-group-design) giải thích vì sao batch có rất nhiều nhóm mà gradient vẫn yếu, bằng cách tính cỡ nhóm và cách lấy mẫu. [GR2](lesson:gr-credit-design) nhìn vào bên trong một câu thắng để tìm những bước đi kém được khen lây. Còn khi có gì đó sai mà bạn chưa biết lỗi ở khâu sinh mẫu hay khâu gộp nhóm, [GR3](lesson:gr-update-audit) truy vết cả một lần cập nhật.
 
 [[52 quiz]]
 .qs

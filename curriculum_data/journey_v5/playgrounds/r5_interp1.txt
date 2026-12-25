@@ -1,0 +1,2 @@
+in-probes | in1break | IN1.4 | Đây đúng là bốn câu A, B, C, D của bài. Xoay nút xanh lá để tìm hướng tách được chúng, rồi bấm vào từng chấm để bịa nhãn mới. Bộ nhãn nào làm probe tuyến tính bó tay?
+in-sae | in2atoms | IN2.6 | Bạn vừa đọc kết quả máy học từ điển trên 400 activation. Giờ tự xoay các hướng bằng tay. Thử đoán trước: hướng thứ tư nên đặt vào đâu, và có mấy chỗ đặt tốt gần như nhau?

@@ -52,3 +52,12 @@
 .fade-end{flex-basis:100%;margin:0 0 10px;font-weight:600;line-height:1.6}
 @media(max-width:640px){.fade,.recall{padding:16px 15px}.fade-steps{padding-left:20px}}
 @media print{.sure,.recall .bact,.fade-ask{display:none!important}.fade-opts,.fade-r{display:block!important}}
+
+/* slow down / reach across */
+.box.pace{border-left:3px solid var(--line)}
+.box.pace .box-head{flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.pace-k{padding:2px 9px;border:1px solid currentColor;border-radius:99px;font:600 12.5px var(--f-body);letter-spacing:.02em}
+.pace-t{color:var(--text)}
+.pace-b p{margin:0 0 10px;line-height:1.7}.pace-b p:last-child{margin:0}
+.box.pace-slow{border-left-color:var(--glm)}.pace-slow .pace-k{color:var(--glm)}
+.box.pace-far{border-left-color:var(--kimi)}.pace-far .pace-k{color:var(--kimi)}

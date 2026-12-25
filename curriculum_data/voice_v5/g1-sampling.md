@@ -20,19 +20,19 @@ Khi học, mô hình đọc văn bản của người khác và đoán chữ k�
 - Đổi qua lại giữa cross-entropy, perplexity, bit/token, bit/byte, và nhận ra lúc nào so perplexity là vô nghĩa.
 - Nắm các cách giải mã và hệ quả của chúng với RL: log-xác suất, temperature, tính tất định.
 - Phân biệt đoạn văn bị cắt giữa chừng với chuỗi mô hình tự kết thúc, rồi kiểm lại bằng một ví dụ tính tay.
-.pre F2 (cross-entropy, entropy), F6–F7 (Transformer), B2 (tokenization).
-.next Chương 3 (OPD), Chương 6 (MOPD), C1 (pass@k và temperature), U3 (độ lệch giữa huấn luyện và suy luận), N5 (GPT từ đầu), N6 (self-consistency). MT1–MT6 đi tiếp sang huấn luyện tiếp tục, trộn dữ liệu, giữ kỹ năng cũ, ngữ cảnh dài, dữ liệu suy luận tổng hợp và cách đánh giá từng giai đoạn.
+.pre F2 về cross-entropy và entropy, F6–F7 về cỗ máy tạo ra logit, B2 về cách chữ thành token.
+.next SD1–SD8 mổ kỹ từng cách sinh chữ. Chương 3 (OPD) cho student học trên chữ nó tự viết. C1 dùng temperature trong pass@k, U3 lo chuyện máy sinh và máy học lệch nhau, N5 cho bạn tự dựng một GPT. MT1–MT6 vẫn đoán token kế tiếp như ở đây, chỉ đổi dữ liệu và cách đánh giá.
 [[/]]
 
 ## F8.1 | Học bằng cách đoán token kế tiếp
 
-Che phần cuối của câu "Hà Nội là thủ đô của ..." rồi hỏi mô hình chữ tiếp theo là gì. Đó là toàn bộ trò chơi. Mô hình đưa ra xác suất cho từng token trong từ vựng, ta nhìn token thật trong dữ liệu, và phạt nó theo $-\log$ của xác suất nó đã dành cho token ấy.
+Che phần cuối của câu "Hà Nội là thủ đô của ..." rồi hỏi mô hình chữ tiếp theo là gì. Đó là toàn bộ trò chơi. Mô hình đưa ra xác suất cho từng token trong từ vựng, ta nhìn token thật trong dữ liệu, và phạt nó theo $-\log$ của xác suất nó đã dành cho token ấy. Đây chính là cross-entropy ở [F2](lesson:g1-info), với đáp án là chữ kế tiếp.
 
-Trong lúc chơi, dù mô hình vừa đoán sai, ở bước sau nó vẫn được đọc phần đầu câu lấy từ dữ liệu chứ không phải chữ nó đoán. Cách làm này gọi là **teacher forcing**. Nhờ vậy ta chấm được rất nhiều vị trí cùng một lúc: attention nhân quả chặn việc nhìn về sau, còn dãy target chỉ là dãy đầu vào dịch đi một vị trí.
+Dù mô hình vừa đoán sai, ở bước sau nó vẫn được đọc phần đầu câu lấy từ dữ liệu chứ không phải chữ nó đoán. Cách làm này gọi là **teacher forcing**. Nhờ vậy ta chấm được rất nhiều vị trí cùng một lúc: attention nhân quả chặn việc nhìn về sau, còn dãy target (các token cần đoán) chỉ là dãy đầu vào dịch đi một vị trí.
 
-Có hai điều nên nhớ. Dữ liệu là văn bản quan sát được, nên nó có thể nhiễu hoặc sai. Và mô hình nhìn thấy một token chưa có nghĩa là token đó được chấm: mặt nạ (mask) và trọng số mới quyết định vị trí nào góp vào loss.
+Mô hình đọc một token chưa có nghĩa là nó bị chấm ở token đó. Một mặt nạ (mask) gồm các số $0$ và $1$ quyết định vị trí nào góp vào loss.
 
-Loss trung bình là một con số hơi trừu tượng, nên người ta hay lấy mũ của nó để có một đại lượng dễ hình dung hơn, gọi là perplexity.
+Loss trung bình khó hình dung, nên người ta lấy mũ của nó, gọi là perplexity. Nếu chữ đúng lần nào cũng được xác suất $0{,}25$, loss là $\ln4$ và perplexity là $4$: mức phạt ngang với việc đoán đều giữa bốn token.
 
 [[3 mathdeep]]
 % công thức (giữ nguyên): \text{PPL}=\exp\Big(-\tfrac{1}{N}\sum_{t=1}^{N}\log p_\theta(x_t\mid x_{\lt t})\Big)=\exp(\text{cross-entropy})
@@ -61,7 +61,7 @@ Học xong, mô hình trả về một dãy logit, tức điểm số thô cho t
 
 Con xúc xắc ấy chỉnh được. Temperature chia mọi logit cho một số $t>0$ để phân phối nhọn hơn hoặc phẳng hơn (chữ $t$ ở mục này là nhiệt độ, không phải vị trí). Top-k và top-p thì cắt bỏ một phần token rồi chia lại xác suất cho phần còn lại.
 
-Greedy hay bị hiểu lầm theo hai hướng. Nó chọn token tốt nhất ở *từng bước*, nên chưa chắc cho ra cả câu có xác suất cao nhất. Và nó cũng không phải lúc nào cũng làm văn bản lặp lại. Vì vậy khi báo cáo một cách sinh, hãy ghi đủ tên thuật toán, thứ tự các phép biến đổi và quy tắc dừng. Các bài SD1–SD4 sẽ suy lại từng điểm này.
+Greedy hay bị hiểu lầm: nó chọn token tốt nhất ở *từng bước*, nên chưa chắc cho ra cả câu có xác suất cao nhất, và cũng không phải lúc nào nó cũng viết lặp. [SD4](lesson:sd-search) dựng một cây nhỏ cho bạn thấy greedy đi lạc.
 
 [[8 mathdeep]]
 % công thức (giữ nguyên): p_i=\dfrac{\exp(z_i/t)}{\sum_j \exp(z_j/t)}
@@ -74,6 +74,10 @@ Greedy hay bị hiểu lầm theo hai hướng. Nó chọn token tốt nhất �
 .intuition Cho $t$ giảm dần về 0, mọi xác suất dồn vào token đứng đầu, hoặc chia đều nếu có nhiều token cùng đứng đầu. Cho $t\to\infty$, các token còn được phép có xác suất bằng nhau. Riêng "temperature 0" là một quy tắc đặc biệt để gọi greedy, vì không ai chia được cho 0. Token đã bị chặn hẳn thì ở nhiệt độ nào cũng vẫn bị chặn.
 .origin Mượn từ phân phối Boltzmann trong vật lý thống kê.
 [[/]]
+
+:::slow Chia cho số nhỏ hơn 1, sao phân phối lại nhọn hơn?
+Softmax chỉ nhìn khoảng cách giữa các logit. Lấy hai logit $2$ và $1$: cách nhau $1$, nên token đầu có xác suất gấp $e^1\approx2{,}7$ lần token sau. Chia cả hai cho $0{,}5$ được $4$ và $2$. Khoảng cách thành $2$, token đầu giờ gấp $e^2\approx7{,}4$ lần. Chia cho $2$ thì ngược lại, chỉ còn gấp $e^{0{,}5}\approx1{,}6$ lần.
+:::
 
 [[9 viz]]
 % id=sampling
@@ -92,30 +96,30 @@ Greedy hay bị hiểu lầm theo hai hướng. Nó chọn token tốt nhất �
 [[/]]
 
 :::note Nối sang pass@k và RLVR
-Pass@k hỏi: trong $k$ lần thử có lần nào đúng không? Nhiều người suy ra ngay rằng cần temperature cao để các lần thử khác nhau, nhưng không có định lý nào bảo đảm điều đó. Mức tốt nhất tùy mô hình, nhiệm vụ, cách chọn đáp án và ngân sách. Pass@1 cũng có thể đo khi đang gieo ngẫu nhiên, không bắt buộc greedy.
-
-Khi báo số, hãy kèm cách giải mã, quy tắc dừng, số mẫu, độ bất định, và chọn temperature trên tập dev chứ không phải tập test. SD6 và SD8 tách hai câu hỏi hay bị trộn: trong các mẫu *có* câu đúng hay không, và ta có *chọn ra* được câu đúng ấy không.
+Pass@k hỏi: trong $k$ lần thử có lần nào đúng không? Nhiều người suy ra ngay rằng cần temperature cao để các lần thử khác nhau, nhưng không có định lý nào bảo đảm điều đó. Mức tốt nhất tùy mô hình và nhiệm vụ, và phải chọn trên tập dev chứ không phải tập test. Có câu đúng trong các mẫu rồi, ta còn phải *chọn ra* được nó; SD6 bàn việc này.
 :::
 
 ## F8.3 | Một lỗi nhỏ ở đầu câu, và gốc rễ của on-policy
 
 Hãy hình dung bạn tập lái xe với một người ngồi cạnh, hễ xe lệch là họ chỉnh lại ngay. Bạn lái rất đẹp trên những đoạn đường chuẩn, nhưng hiếm khi phải tự xoay xở lúc xe đã lệch. Teacher forcing giống như vậy: phần đầu câu luôn đến từ dữ liệu, nên mô hình ít được luyện trên những phần đầu do chính nó viết hỏng.
 
-Khi đem ra dùng, một token lỡ sai sẽ nằm luôn trong ngữ cảnh của mọi bước sau. Khoảng lệch giữa hai loại phần đầu ấy gọi là **exposure bias**. Cũng đừng hiểu quá đà thành "mô hình chưa từng thấy câu sai", vì dữ liệu thật có nhiều đoạn nhiễu. Nó đã quen với những lỗi nào là do dữ liệu và cách huấn luyện quyết định.
+Khi đem ra dùng, một token lỡ sai sẽ nằm luôn trong ngữ cảnh của mọi bước sau. Khoảng lệch giữa hai loại phần đầu ấy gọi là **exposure bias**. Cũng đừng hiểu quá đà thành "mô hình chưa từng thấy câu sai", vì dữ liệu thật có nhiều đoạn nhiễu.
 
-Cách chữa tự nhiên là cho mô hình học ngay trên những gì nó tự viết ra. Đó là ý tưởng của on-policy. Nó làm khoảng lệch nhỏ đi, còn việc mô hình có biết gỡ lỗi, có giỏi hơn hay có quên kỹ năng cũ không thì phải kiểm tra riêng.
+Ngành robot gặp đúng chuyện này từ trước, khi dạy máy bằng cách bắt chước một chuyên gia. [O2](lesson:orl-bc) kể cách họ chữa: để máy tự lái, rồi hỏi chuyên gia ngay ở chỗ nó đang lệch.
+
+Với LLM, on-policy đi theo hướng ấy: cho mô hình học trên những gì nó tự viết ra. Khoảng lệch nhỏ đi, còn mô hình có giỏi hơn hay có quên kỹ năng cũ không thì phải kiểm tra riêng.
 
 :::key Vì sao cả khóa học xoay quanh chuyện này
 SFT và distillation kiểu off-policy học trên phần đầu câu lấy từ dữ liệu có sẵn. OPD để student tự viết, rồi hỏi teacher nghĩ gì về từng chỗ student đã viết. RL on-policy cũng gom dữ liệu từ chính policy đang học.
 
-Muốn làm đúng, cách lấy mẫu, phiên bản mô hình và mục tiêu cập nhật phải khớp với nhau. SD8 nối phần này sang policy gradient và distillation.
+SD8 nối phần này sang policy gradient và distillation.
 :::
 
 ## F8.4 | Từ một đống tài liệu tới một batch
 
 Ta vừa nói về dữ liệu như thể nó tự chảy vào mô hình. Thật ra trước đó có bốn bước, và mỗi bước đều có thể lặng lẽ đổi thứ mà mô hình được học:
 
-1. Tách mọi tài liệu thành token (Bài B2), rồi chèn token kết thúc EOS giữa các tài liệu.
+1. Tách mọi tài liệu thành token ([B2](lesson:b-token)), rồi chèn token kết thúc EOS giữa các tài liệu.
 2. **Packing:** ghép tài liệu thành các khối dài bằng nhau, hoặc xếp nhiều tài liệu độc lập vào một khối với ranh giới, attention và loss được quy định rõ. Ghép khối giúp dùng hết chiều dài ngữ cảnh, nhưng phần đuôi lẻ, EOS và mặt nạ vẫn quyết định token nào được chấm. Hai cách ghép có thể cho hai phân phối dữ liệu khác nhau.
 3. Nếu cần, dùng **mặt nạ theo tài liệu** để token của tài liệu này không nhìn sang tài liệu khác trong cùng khối.
 4. Đếm số target hợp lệ. Nếu bạn tự tách `inputs=ids[:-1]` và `targets=ids[1:]` trong một khối $T$ token thì chỉ có $T-1$ cặp. Nếu target cuối được lấy từ ngoài khối, hoặc mô hình tự dịch bên trong, con số sẽ khác. Khi báo kích thước batch, hãy nói rõ đang đếm prompt, token hay target hợp lệ.
@@ -126,7 +130,7 @@ Cùng một cross-entropy có thể viết theo nhiều đơn vị. Với $2{,}0
 
 Rắc rối xuất hiện khi so hai mô hình dùng hai tokenizer khác nhau. Tokenizer nào cắt văn bản thành ít mảnh hơn thì mỗi mảnh dài hơn và khó đoán hơn, nên perplexity theo token cao hơn. Mô hình có thể chẳng kém chút nào, nó chỉ bị hỏi những câu to hơn.
 
-Cách so công bằng là quay về thứ không phụ thuộc tokenizer: chính văn bản. Lấy tổng số bit cho cả văn bản rồi chia cho số byte (hoặc số ký tự) của nó, ta được **bit trên mỗi byte**. Trong bài tập bên dưới, một tokenizer có perplexity theo token tệ hơn gần 4 lần, vậy mà tính ra lại nén văn bản tốt hơn.
+Cách so công bằng là quay về thứ không phụ thuộc tokenizer: chính văn bản. Lấy tổng số bit cho cả văn bản rồi chia cho số byte (hoặc số ký tự) của nó, ta được **bit trên mỗi byte**. Trong bài tập bên dưới, một tokenizer có perplexity theo token tệ hơn gần 4 lần mà vẫn nén văn bản tốt hơn. Cũng nhờ đơn vị này mà [IT10](lesson:it-compression) so được một LLM với trình nén zstd.
 
 [[20 anim]]
 % scene=truncate id=anim-g1-sampling-2
@@ -147,7 +151,11 @@ Giờ ta mang các mẫu vừa sinh sang RL. Công cụ quen thuộc ở đây l
 
 Nếu lúc sinh bạn dùng temperature hoặc top-p, thứ đã sinh ra mẫu là phân phối sau biến đổi. Lấy log-xác suất của mô hình gốc bỏ vào mẫu số là tính sai tỉ số. Bạn cũng phải nói rõ policy nào mới là mục tiêu cần tối ưu.
 
-Top-p còn gây một khó khăn không sửa được bằng cách nhân lại. Nó gán xác suất 0 cho phần đuôi, nên các token ở đó không bao giờ xuất hiện trong mẫu. Nếu phân phối mục tiêu vẫn dành xác suất dương cho chúng, phần đóng góp ấy mất hẳn, dù bạn đặt trọng số thế nào cho những mẫu còn lại. Một số framework có phép hiệu chỉnh hoặc cố ý dùng mục tiêu thay thế, nên hãy đọc cấu hình của đúng phiên bản bạn đang chạy.
+Thử với ba token có xác suất gốc $(0{,}6;\ 0{,}3;\ 0{,}1)$. Cắt còn hai token đầu rồi chia lại, bộ lấy mẫu gieo theo $(2/3;\ 1/3)$. Muốn quay về phân phối gốc, trọng số của token đầu là $0{,}6/(2/3)=0{,}9$, của token thứ hai là $0{,}3/(1/3)=0{,}9$. Trọng số trung bình là $0{,}9$ trong khi lẽ ra phải bằng $1$. Phần hụt $0{,}1$ chính là xác suất của token đã bị cắt.
+
+Khoản hụt này không sửa được bằng cách nhân lại. Token ở phần đuôi có xác suất $0$ nên không bao giờ xuất hiện trong mẫu, và mẫu không có thì chẳng có gì để nhân. Một số framework có phép hiệu chỉnh hoặc cố ý dùng mục tiêu thay thế, nên hãy đọc cấu hình của đúng phiên bản bạn đang chạy.
+
+Bạn sẽ còn gặp lại tỉ số đích trên nguồn này nhiều lần. PPO ở [R4](lesson:rl-ppo) có đích là policy mới, nguồn là policy cũ. Ở [TM1](lesson:tm-policy-laws), nguồn là máy sinh chữ và đích là máy huấn luyện. Lần nào cũng nên hỏi: có token nào đích cần mà nguồn không bao giờ sinh ra không?
 
 ## F8.8 | Temperature 0 mà hai lần chạy vẫn khác nhau
 
@@ -155,7 +163,7 @@ Bạn đặt temperature 0, gửi cùng một prompt hai lần, và nhận hai c
 
 Năm 2025, Thinking Machines phân tích chuyện kết quả phụ thuộc vào batch trong một bối cảnh suy luận và RL cụ thể. Đó là một nguyên nhân được chỉ ra rõ ràng, chưa phải lời giải thích cho mọi dịch vụ.
 
-Với RL còn một tầng nữa. Dù máy sinh và máy học tính ra những con số trùng khít, hai bên vẫn phải dùng cùng phép biến đổi và cùng quy tắc sinh thì mới là cùng một policy. Nếu phân phối sinh khác đi, KL giữa hai bên khác 0. SD2 và SD8 tách ba câu hỏi: cùng phân phối, lặp lại được với cùng seed, và không phụ thuộc vào batch.
+Với RL còn một tầng nữa. Dù máy sinh và máy học tính ra những logit trùng khít, hai bên vẫn phải dùng cùng phép biến đổi và cùng quy tắc sinh thì mới là cùng một policy. SD2 và SD8 tách ba câu hỏi: cùng phân phối, lặp lại được với cùng seed, và không phụ thuộc vào batch.
 
 [[27 code]]
 .title Đổi đơn vị và so hai tokenizer cho công bằng
@@ -178,7 +186,7 @@ Với RL còn một tầng nữa. Dù máy sinh và máy học tính ra những 
 
 **Beam hay sampling** hợp hơn là tùy nhiệm vụ.
 
-**Log-xác suất trong RL** phải đi kèm đúng phân phối đã lấy mẫu. SF1–SF4 tách riêng chỉ số khi học có giám sát, cách sinh và quy tắc cập nhật.
+**Log-xác suất trong RL** phải đi kèm đúng phân phối đã lấy mẫu.
 :::
 
 [[29 reflist]]
@@ -188,7 +196,9 @@ Với RL còn một tầng nữa. Dù máy sinh và máy học tính ra những 
 
 Đây là một lỗi rất dễ mắc khi tự viết vòng huấn luyện cho dữ liệu hội thoại. Bạn có một mặt nạ đánh dấu token nào thuộc câu trả lời, chẳng hạn $[0,0,0,1,1]$ cho năm token. Bạn dịch dữ liệu bằng `inputs=ids[:-1]` và `targets=ids[1:]`, còn lại bốn cặp. Mặt nạ thì cắt đầu nào?
 
-Loss được tính trên *target*, nên mặt nạ phải đi cùng target: `raw_mask[1:]`, cho ra $[0,0,1,1]$. Nếu lỡ dùng `raw_mask[:-1]`, bạn được $[0,0,0,1]$ và bỏ mất token đầu tiên của câu trả lời. Kích thước tensor vẫn khớp, chương trình không báo lỗi gì, chỉ có mô hình học nhầm chỗ. Kết quả trả về từ công cụ và lời người dùng thường cũng cần quy định riêng, nên hãy đọc đoạn mã dựng hội thoại, đừng coi mọi token đều là nhãn.
+Loss được tính trên *target*, nên mặt nạ phải đi cùng target: `raw_mask[1:]`, cho ra $[0,0,1,1]$. Nếu lỡ dùng `raw_mask[:-1]`, bạn được $[0,0,0,1]$ và bỏ mất token đầu tiên của câu trả lời. Kích thước tensor vẫn khớp, chương trình không báo lỗi gì, chỉ có mô hình học nhầm chỗ.
+
+Lời người dùng và kết quả trả về từ công cụ thường cũng cần quy định riêng, nên hãy đọc đoạn mã dựng hội thoại, đừng coi mọi token đều là nhãn.
 
 Sang RL có thêm một loại mặt nạ nữa. Ngoài mặt nạ attention và mặt nạ loss, bạn cần biết token nào do mô hình **thật sự sinh ra**. Dấu mở đầu vai trò được khuôn hội thoại chèn vào thì không phải là hành động của mô hình, nên không có log-xác suất hành động để ghép với reward. Lab tokenizer minh họa ý này bằng các mã số giả định và bộ mã hóa byte. Với tokenizer thật, bạn vẫn phải kiểm cách nó xử lý token đặc biệt và những đoạn chữ lạ trông giống dấu vai trò.
 
@@ -200,27 +210,37 @@ Về phía sinh văn bản, [SD1](lesson:sd-sequences) và [SD2](lesson:sd-categ
 
 ## F8.10 | Một mô hình, ba câu hỏi về cùng một token
 
-Cho mô hình đọc một đoạn đầu, nó trả về phân phối $(0{,}6;\ 0{,}3;\ 0{,}1)$ trên ba token. Token thật trong dữ liệu là token thứ ba. Ta hỏi ba câu:
+Quay lại phân phối $(0{,}6;\ 0{,}3;\ 0{,}1)$ ở F8.7, và cho token thật trong dữ liệu là token thứ ba. Ta hỏi ba câu:
 
-Mô hình đoán token thật tốt tới đâu? Loss là $-\ln(0{,}1)\approx2{,}303$. Nếu sinh với top-k, $k=2$, thì sao? Token thứ ba bị loại, hai token còn lại chia lại thành $(2/3;\ 1/3;\ 0)$, nên token thật không thể xuất hiện ở lần gieo này. Còn với greedy, toàn bộ xác suất dồn vào token đầu. Cùng một dãy logit, ba con số khác nhau, và con số nào cũng đúng cho câu hỏi của nó.
+- Mô hình đoán token thật tốt tới đâu? Loss là $-\ln(0{,}1)\approx2{,}303$.
+- Nếu sinh với top-k, $k=2$, token ấy có xác suất bao nhiêu? Bằng $0$: nó bị loại, hai token còn lại chia lại thành $(2/3;\ 1/3;\ 0)$.
+- Còn với greedy? Cũng bằng $0$, vì toàn bộ xác suất dồn vào token đầu.
 
-Lẫn chúng với nhau thì hỏng theo hai kiểu. Rollout chỉ lưu log-xác suất gốc trong khi bên học cần log-xác suất của bộ lấy mẫu, thế là tỉ số sai ngay trên token đã sinh. Hoặc bạn chấm văn bản kiểm tra bằng phân phối đã cắt, token thật có xác suất 0, và perplexity thành vô hạn. Vì vậy hãy lưu riêng log-xác suất gốc, log-xác suất lúc lấy mẫu, quy tắc, thứ tự biến đổi và tập token còn được phép. [LM1](lesson:lm-corpus) theo dữ liệu tới loss, [LM2](lesson:lm-likelihood-eval) theo target tới phép đo, còn [SD8](lesson:sd-protocol) giữ các quy ước này khi đưa rollout sang RL.
+Cùng một dãy logit mà token thật có xác suất $0{,}1$ hay $0$ là tùy bạn đang hỏi về mô hình hay về cách sinh.
+
+Lẫn hai thứ với nhau thì hỏng theo hai kiểu. Rollout chỉ lưu log-xác suất gốc trong khi bên học cần log-xác suất của bộ lấy mẫu, thế là tỉ số sai ngay trên token đã sinh. Hoặc bạn chấm văn bản kiểm tra bằng phân phối đã cắt, token thật có xác suất 0, và perplexity thành vô hạn.
+
+Vì vậy hãy lưu riêng log-xác suất gốc, log-xác suất lúc lấy mẫu, quy tắc, thứ tự biến đổi và tập token còn được phép. [LM1](lesson:lm-corpus) theo dữ liệu tới loss, [LM2](lesson:lm-likelihood-eval) theo target tới phép đo, còn [SD8](lesson:sd-protocol) giữ các quy ước này khi đưa rollout sang RL.
 
 ## F8.11 | Hai engine cho hai câu khác nhau: tìm lỗi ở đâu trước?
 
-Phản xạ đầu tiên là đặt cùng seed rồi so hai đoạn chữ. Cách này dễ dẫn bạn đi lạc. Hai bộ sinh có thể tiêu thụ số ngẫu nhiên theo thứ tự khác nhau, hoặc áp phép biến đổi khác nhau, dù logit bên dưới giống hệt. Chiều ngược lại cũng vậy: hai đoạn greedy trùng nhau chưa cho biết xác suất có khớp không, vì greedy chỉ nhìn token đứng đầu. Nên bắt đầu bằng việc cố định một dãy token, không cập nhật mô hình, và so log-xác suất hai bên chấm cho dãy ấy. Phép so này gạt hết phần ngẫu nhiên của việc sinh.
+Phản xạ đầu tiên là đặt cùng seed rồi so hai đoạn chữ. Cách này dễ dẫn bạn đi lạc. Hai bộ sinh có thể tiêu thụ số ngẫu nhiên theo thứ tự khác nhau, hoặc áp phép biến đổi khác nhau, dù logit bên dưới giống hệt. Chiều ngược lại cũng vậy: hai đoạn greedy trùng nhau chưa cho biết xác suất có khớp không, vì greedy chỉ nhìn token đứng đầu.
 
-Khi đọc kết quả, đừng chờ log của tỉ số có trung bình bằng 0. Nếu mẫu sinh từ phân phối $b$ và ta so với phân phối $o$, cả hai đã chuẩn hóa, thì $\mathbb{E}_b[\log(o/b)]=-\mathrm{KL}(b\,\|\,o)$, tức là luôn nghiêng về phía âm khi hai phân phối khác nhau. [Chương 5](lesson:icepop) dùng ví dụ Bernoulli để cho thấy độ lệch này cộng dồn ra sao. [TM3](lesson:tm-system-audit) đặt riêng từng phép đo cho độ khớp số học, ảnh hưởng của batch và bộ nhớ cache.
+Nên bắt đầu bằng việc cố định một dãy token, không cập nhật mô hình, và so log-xác suất hai bên chấm cho dãy ấy. Phép so này gạt hết phần ngẫu nhiên của việc sinh.
+
+Khi đọc kết quả, đừng chờ log của tỉ số có trung bình bằng 0. Gọi $b$ là phân phối đã sinh ra mẫu, $o$ là phân phối ta đem so, cả hai đã chuẩn hóa. KL ở F2 là trung bình của $\log(b/o)$ trên mẫu từ $b$. Lật ngược tỉ số thì đổi dấu: $\mathbb{E}_b[\log(o/b)]=-\mathrm{KL}(b\,\|\,o)$. KL không bao giờ âm, nên trung bình này luôn nghiêng về phía âm khi hai phân phối khác nhau. [Chương 5](lesson:icepop) dùng ví dụ Bernoulli để cho thấy độ lệch này cộng dồn ra sao. [TM3](lesson:tm-system-audit) đặt riêng từng phép đo cho độ khớp số học, ảnh hưởng của batch và bộ nhớ cache.
 
 ## F8.12 | Chạy lại ra chữ khác, vậy có phải là hỏng?
 
-Gieo xúc xắc hai lần được 3 rồi 5, bạn đâu kết luận con xúc xắc đã đổi. Tương tự, hệ thống khởi động lại từ đầu rồi viết ra câu khác thì phân phối vẫn có thể đúng như cũ. Thứ làm hỏng phân phối là việc **chọn lọc**: chỉ giữ những lượt chạy kịp hạn, chẳng hạn, sẽ nghiêng về các câu ngắn. Viết thành công thức, $P_{\text{accept}}\propto P\times\text{tỉ lệ được giữ}$. Nếu mọi câu có cùng tỉ lệ được giữ thì phân phối không đổi, và [DS2](lesson:ds-recovery) dùng đúng trường hợp này làm phản ví dụ.
+Gieo xúc xắc hai lần được 3 rồi 5, bạn đâu kết luận con xúc xắc đã đổi. Tương tự, hệ thống khởi động lại từ đầu rồi viết ra câu khác thì phân phối vẫn có thể đúng như cũ. Thứ làm hỏng phân phối là việc **chọn lọc**: chỉ giữ những lượt chạy kịp hạn, chẳng hạn, sẽ nghiêng về các câu ngắn. Viết thành công thức, $P_{\text{accept}}\propto P\times\text{tỉ lệ được giữ}$. Nếu mọi câu có cùng tỉ lệ được giữ thì phân phối không đổi, và [DS2](lesson:ds-recovery) dùng đúng trường hợp này làm phản ví dụ. Vứt bớt token lúc huấn luyện cũng làm lệch theo cùng cơ chế; [TM2](lesson:tm-selection-bias) tính cho bạn xem lệch bao nhiêu.
 
-Nếu bạn cần nhiều hơn, tức là lặp lại y hệt từng token, thì cùng seed vẫn chưa đủ: thứ tự dùng số ngẫu nhiên, kernel theo batch, khuôn prompt hay phiên bản mô hình đều có thể đã đổi. Hệ thống ghi nhật ký trước (WAL) giữ được phần đầu đã chốt, còn phần viết tiếp phải tuân theo đúng phân phối có điều kiện, hoặc khớp cả số ngẫu nhiên lẫn môi trường chạy nếu mục tiêu đòi hỏi. Trước khi nói một cơ chế khôi phục đúng hay sai, hãy hỏi mình đang cần mức nào: đúng phân phối, đúng phần đầu, hay trùng từng bit.
+Nếu bạn cần nhiều hơn, tức là lặp lại y hệt từng token, thì cùng seed vẫn chưa đủ: thứ tự dùng số ngẫu nhiên, kernel theo batch, khuôn prompt hay phiên bản mô hình đều có thể đã đổi. Có hệ thống ghi từng token vào nhật ký trước khi đi tiếp (WAL). Nhật ký giữ được phần đầu đã chốt, còn phần viết tiếp vẫn phải gieo đúng phân phối có điều kiện, hoặc khớp cả số ngẫu nhiên lẫn môi trường chạy nếu mục tiêu đòi hỏi.
+
+Trước khi nói một cơ chế khôi phục đúng hay sai, hãy hỏi mình đang cần mức nào: đúng phân phối, đúng phần đầu, hay trùng từng bit.
 
 ## F8.13 | Cách dừng cũng thay đổi xác suất
 
-Lấy một mô hình tí hon. Từ prompt, nó kết thúc ngay (EOS) với xác suất $0{,}5$, hoặc viết $x$ với xác suất $0{,}5$. Đã viết $x$ rồi thì nó kết thúc với xác suất $0{,}5$. Bây giờ ta giới hạn chỉ sinh một token mới. API trả về chữ "x" bao nhiêu phần trăm số lần? Một nửa, vì vừa viết $x$ là chạm giới hạn.
+Tới giờ ta vẫn coi câu trả lời là đã viết xong, mà trong API thì chưa chắc. Lấy một mô hình tí hon: từ prompt, nó kết thúc ngay (EOS) với xác suất $0{,}5$, hoặc viết $x$ với xác suất $0{,}5$. Đã viết $x$ rồi thì nó kết thúc với xác suất $0{,}5$. Bây giờ ta giới hạn chỉ sinh một token mới. API trả về chữ "x" bao nhiêu phần trăm số lần? Một nửa, vì vừa viết $x$ là chạm giới hạn.
 
 Còn xác suất để mô hình *tự* viết $x$ rồi tự kết thúc là $0{,}5\times0{,}5=0{,}25$. Trên màn hình cả hai chỉ hiện "x", nhưng một bên là bị cắt ngang, một bên là nói xong. Nếu bạn gắn thêm EOS vào log của trường hợp bị cắt rồi coi như xác suất vẫn thế, bạn đã ghi sai gấp đôi.
 
@@ -228,9 +248,9 @@ Chuỗi dừng (stop string) cũng gây chuyện tương tự: sau khi xóa ph�
 
 ## F8.14 | Nhìn thấy một token không có nghĩa là được chấm trên nó
 
-Một khối dài $T$ token cho bao nhiêu câu hỏi "đoán token kế tiếp"? Câu trả lời tự nhiên là $T$, và nó hay sai.
+Giờ trở lại phía huấn luyện với một câu hỏi đếm. Một khối dài $T$ token cho bao nhiêu lần "đoán token kế tiếp"? Câu trả lời tự nhiên là $T$, và nó hay sai.
 
-Nếu bạn tự dịch nhãn trong khối thì token cuối không còn gì để đoán, vậy chỉ có $T-1$. Lấy thêm một token từ ngoài khối, thêm BOS hay EOS, hoặc đổi cách ghép, con số lại khác. Mặt nạ cho phép nhìn giữa các tài liệu cũng độc lập với mặt nạ loss.
+Nếu bạn tự dịch nhãn trong khối thì token cuối không còn gì để đoán, vậy chỉ có $T-1$. Lấy thêm một token từ ngoài khối, thêm BOS (dấu mở đầu) hay EOS, hoặc đổi cách ghép, con số lại khác. Mặt nạ cho phép nhìn giữa các tài liệu cũng độc lập với mặt nạ loss.
 
 Vì thế, khi so loss hay perplexity giữa hai công thức huấn luyện, hãy bắt đầu từ mẫu số: đã chia cho bao nhiêu target hợp lệ? Và nhớ rằng teacher forcing chỉ dùng phần đầu câu *có trong dữ liệu*. Phần đầu ấy có thể là một lời giải sai mà bộ chấm sẽ đánh trượt.
 

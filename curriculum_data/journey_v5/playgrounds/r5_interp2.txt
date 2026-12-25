@@ -1,0 +1,3 @@
+# bài | sân chơi | mục đặt vào cuối | câu dẫn riêng cho bài
+in-interventions | in3dose | IN3.5 | Lab chỉ đẩy dọc theo một mũi tên. Ở đây bạn cầm chấm cam và đẩy hướng nào cũng được. Sang phải thì lịch sự hơn, ra khỏi vùng xám thì câu vỡ. Thử tìm một chỗ tốt hơn hiệu của hai trung bình.
+in-model-diffing | in4hunt | IN4.4 | Mỗi điểm là một prompt, đám chấm xám là các prompt thường gặp. Kéo chấm cam tới đâu thì hỏi hai mô hình ở đó. Bạn có tám lượt để tìm góc hẹp nơi chúng trả lời khác hẳn nhau.
