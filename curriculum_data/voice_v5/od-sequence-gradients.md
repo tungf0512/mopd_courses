@@ -22,7 +22,7 @@ Token đầu tiên của student đã giống hệt teacher. Vậy mà gradient 
 - So gradient tại chỗ với gradient đầy đủ, và chỉ ra phần chênh lệch đến từ đâu.
 - Suy ra reward-to-go và biết khi nào được ngắt gradient ở phần thưởng.
 .pre Bài 3 về vòng học OPD, KD2 về gradient tại một tiền tố, R3 về reward-to-go, IT8 về cách cộng KL trên cả câu. MR2 nối tiếp ở phần nghiên cứu.
-.next OD2 về việc thu trạng thái qua nhiều vòng, OD3 về cách hỏi teacher.
+.next OD2 về việc thu trạng thái qua nhiều vòng, OD3 về cách hỏi teacher. OV9 bỏ hẳn phần cộng dồn này và giải thích vì sao.
 [[/]]
 
 ## OD1.1 | Một cái cây đủ nhỏ để tính hết

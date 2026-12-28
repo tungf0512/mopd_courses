@@ -1,0 +1,1 @@
+ov-rewards | ov9blame | OV9.6 | Bạn vừa thấy tổng được giữ mà đích vẫn có thể lệch. Giờ hãy tự chia phần phạt của một câu sai: kéo từng cột, ba cột kia tự bù cho đủ tổng. So cách chia của bạn với cách chia của teacher, rồi tìm token mà teacher nhầm.

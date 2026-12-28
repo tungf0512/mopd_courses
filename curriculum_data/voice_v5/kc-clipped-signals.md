@@ -19,7 +19,7 @@ Một token bị teacher chê thậm tệ có thể kéo lệch cả bước h�
 - Tính tay độ lệch của gradient với ba token, rồi suy ra chặn trên cho độ lệch ấy.
 - Giải thích vì sao gradient có thể quay đầu khi nhiều tiền tố dùng chung tham số, và biết nên theo dõi những con số nào.
 .pre Bài 10 về Eq. 15, KD2 về gradient của log-tỉ số, PG4 về chuyện giá trị KL khác gradient của KL; thêm OP3 để hiểu optimizer làm gì với gradient.
-.next KC3 về lúc nào một token được đem đi học, MR5 về đoạn đường từ gradient tới bước đi thật, MR10 về cách thiết kế thí nghiệm. KL1 đáng đọc lại nếu bạn dùng top-k.
+.next KC3 về lúc nào một token được đem đi học, MR5 về đoạn đường từ gradient tới bước đi thật, MR10 về cách thiết kế thí nghiệm. KL1 đáng đọc lại nếu bạn dùng top-k. OV7 chặn một thứ khác, từng số hạng của loss, và hậu quả cũng khác.
 [[/]]
 
 ## KC2.1 | Bốn chỗ cùng gọi là "clip"

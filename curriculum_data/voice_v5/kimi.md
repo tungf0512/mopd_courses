@@ -24,7 +24,7 @@ Cùng một câu hỏi, có lúc bạn muốn mô hình trả lời nhanh, có l
 - Giải thích khi nào một câu viết dở được đem đi học, và vì sao phải nhớ đoạn nào do phiên bản nào viết.
 - Thiết kế một phép so sánh công bằng về chất lượng theo chi phí, và giữa rút token với top-k.
 .pre Bài 3 về tín hiệu log-tỉ số và bài 6 về nhiều teacher; KD2 về gradient của tín hiệu ấy; MI3 về nhãn mà student phải nhìn thấy; TM1 về phiên bản đã sinh dữ liệu; NE2 về lịch sinh câu; DS2 và DS3 về câu viết dở. KD4, MI1, TM2 và NE1 giúp bạn đọc sâu hơn.
-.next KC1 về mức nỗ lực và ngân sách, KC2 về tín hiệu bị chặn, KC3 về rollout viết dở; sau đó là MR9 và MR10.
+.next KC1 về mức nỗ lực và ngân sách, KC2 về tín hiệu bị chặn, KC3 về rollout viết dở; sau đó là MR9 và MR10. OV11 đặt Kimi cạnh bốn hệ thống khác để xem mỗi bên vặn chỗ nào.
 [[/]]
 
 Nhìn từ xa, Kimi K3 đi theo ba bước mà bạn đã quen: SFT để có một agent nền, RL để tạo ra các chuyên gia, rồi MOPD (chưng cất on-policy từ nhiều teacher) để gộp các chuyên gia ấy vào một mô hình. DeepSeek ở bài 9 cũng có chuyên gia theo lĩnh vực và mức nỗ lực. Kimi cho ta thấy kỹ hơn phần này: **các teacher được xếp theo hai trục thành một bảng**, và mỗi mức nỗ lực gắn với một ngân sách đo được. Ta bắt đầu từ cái bảng.

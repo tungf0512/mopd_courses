@@ -1,0 +1,1 @@
+ov-failures | ov10pad | OV10.3 | Giờ bạn đóng vai student vừa làm sai. Hai dải ô là câu đúng và câu sai trong ví dụ, mỗi ô một token. Kéo chốt cam để cắt sớm hoặc độn chữ, đổi luật gộp điểm, và tìm xem mỗi luật còn hở cửa nào.

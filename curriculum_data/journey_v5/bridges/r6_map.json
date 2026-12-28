@@ -1,0 +1,35 @@
+{
+ "lessons": {
+  "ov-map": {
+   "from": [
+    "opd",
+    "kd-estimators"
+   ],
+   "to": "ov-rollouts",
+   "role": "Xếp mọi biến thể OPD vào sáu núm vặn",
+   "start": "Bài 3 đưa cho bạn một vòng OPD hoàn chỉnh: student viết, teacher chấm từng token, một phép trừ hai log-xác suất. KD2 cho thấy phép trừ ấy lấy trung bình ra đúng gradient của KL. Nhưng trong vòng ấy có nhiều chỗ ta đã chọn mà không bàn: ai viết câu, so bao nhiêu token, teacher được xem gì. Mỗi chỗ như thế giờ là một nhánh nghiên cứu.",
+   "recall": {
+    "q": "Trong OPD chỉ chấm token vừa viết, vì sao phải chặn gradient ở log-tỉ số?",
+    "a": "Vì log-tỉ số chỉ là một con số cân nặng cho $\\nabla\\log p$. Lát nữa ta gọi nó là điểm dạng B và vặn từng thứ nằm trong nó."
+   },
+   "end": "Bạn đã có tấm bản đồ và biết hỏi một bài báo mới đang vặn núm nào. Giờ đi vào từng núm. OV2 bắt đầu ở chỗ tốn tiền nhất: teacher có cần đọc mọi câu, ở mọi lượt, để dạy từng token không?"
+  },
+  "ov-recipes": {
+   "from": [
+    "ov-map",
+    "ov-failures"
+   ],
+   "to": "vr-foundations",
+   "role": "Đi từ triệu chứng qua phép đo tới kế hoạch có giá tiền",
+   "start": "OV10 dạy bạn khám bệnh: câu phình ra, token dừng lệch, hóa đơn mỗi token, trần pass@K. OV1 thì cho bạn sáu núm. Còn thiếu đoạn nối ở giữa: thấy triệu chứng này thì vặn núm nào, và các hệ thống lớn đã trả lời câu ấy ra sao khi bị ràng buộc bởi bộ nhớ, bởi tiền và bởi những việc không có bộ chấm?",
+   "recall": {
+    "q": "Báo cáo nói chưng cất từ checkpoint GRPO của chính student rẻ hơn 50 lần. Con số ấy bỏ sót khoản nào?",
+    "a": "Tiền chạy GRPO để có teacher. Lát nữa, khi lập hóa đơn cho hai kế hoạch, ta cũng phải ghi rõ khoản nào chưa tính."
+   },
+   "end": "Bạn đã đi từ một triệu chứng tới một kế hoạch có giá, và biết bộ chấm chỉ đáng tin tới mức bạn đã đo. Giờ thử bỏ hẳn teacher: nếu một chương trình tự kiểm được đáp số, riêng điểm đúng sai ấy có đủ dạy cả câu không? VR1 bắt đầu từ đó."
+  }
+ },
+ "chapters": {
+  "ov-map": "Hàng chục bài báo cùng mang đuôi OPD, vậy chúng khác nhau ở đâu? OV1 vẽ bản đồ sáu núm vặn. OV2 tới OV9 đi qua từng núm: hỏi teacher ở câu nào, so những token nào, so bằng thước nào, chọn thầy nào, cho thầy xem gì, và để đúng sai chen vào ra sao. OV10 mổ xẻ những lần chạy hỏng, rồi OV11 gom tất cả thành một cách chọn núm theo triệu chứng và ngân sách."
+ }
+}

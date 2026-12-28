@@ -1,0 +1,152 @@
+{
+ "ov-teacher-fit": {
+  "num": "OV5",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-divergence",
+  "short": "Teacher giỏi và teacher hợp",
+  "title": "Teacher Giỏi Nhất Không Chắc Là Teacher Hợp Nhất",
+  "lede": "Một teacher được luyện thêm RL, tự giải tốt hơn gần 4 điểm, vậy mà khi viết tiếp bài dở của student chỉ khá hơn nửa điểm. Bài này đưa ra thước đo độ hợp và hai cách sửa.",
+  "learn": [
+   "Tính độ trùng top-k, phần xác suất chung và khoảng cách entropy từ hai phân phối.",
+   "Phân biệt teacher không hợp với teacher hợp nhưng không có gì mới để dạy.",
+   "Tách điểm tự giải khỏi điểm nối bài khi chọn hoặc luyện teacher."
+  ],
+  "pre": "KD2 về top-k và phần đuôi, KD5 về teacher trong tầm với, OD2 về trạng thái student tự đi tới, bài 2 về GRPO.",
+  "next": "OV6 dùng lại phần xác suất chung để chọn teacher ở từng token.",
+  "lab": "ov_teacher_fit.py",
+  "summary": [
+   "Độ trùng top-k đếm ứng viên chung tại tiền tố của student. Phải đọc nó cùng phần xác suất chung và khoảng cách entropy, vì mỗi số bỏ sót một kiểu lệch.",
+   "Teacher dạy được khi vừa có lối nghĩ gần student, vừa mang tới điều student chưa có. Bản sao của student hợp tuyệt đối và không dạy được gì.",
+   "Có thể kéo student lại gần bằng SFT trên bài của teacher và bằng prompt giống lúc teacher được luyện.",
+   "Prep-OPD luyện teacher viết tiếp từ tiền tố của student. Trong bài báo, RL từ đề bài tăng điểm tự giải 3,80 nhưng chỉ tăng điểm nối bài 0,50."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao chỗ chỉ trùng 1/3 ứng viên lại có thể lệch ít hơn chỗ trùng 2/3.",
+   "Thầy X tự giải 0,85 và cứu được 0,10 số bài dở. Thầy Y tự giải 0,75 và cứu được 0,50. Tìm mức sai của student làm hai thầy ngang nhau.",
+   "Bạn có ba teacher và chỉ đủ tiền chạy OPD một lần. Viết kế hoạch đo trên 300 tiền tố để chọn, và nói rõ kết quả nào sẽ làm bạn đổi ý."
+  ],
+  "refs": [
+   ["Yaxuan Li và cộng sự · Rethinking On-Policy Distillation of Large Language Models: Phenomenology, Mechanism, and Recipe", "https://arxiv.org/abs/2604.13016"],
+   ["Xiaoyu Ma và cộng sự · How Should Teachers Be Prepared? RL on Student-Induced States for On-Policy Distillation", "https://arxiv.org/abs/2610.04950"],
+   ["Wenhan Ma và cộng sự · MOPD: Multi-Teacher On-Policy Distillation for Capability Integration in LLM Post-Training", "https://arxiv.org/abs/2606.30406"]
+  ],
+  "quiz": [
+   [
+    "Với k = 4, student thích nhất A, B, C, D và teacher thích nhất B, D, E, F. Độ trùng top-k tại vị trí này là bao nhiêu?",
+    ["1/4", "1/2", "2/6", "2/3"],
+    1,
+    "Chung hai token B và D, chia cho k = 4. Chia cho 6 là lấy hợp của hai danh sách, một thước đo khác."
+   ],
+   [
+    "Vị trí P chung 1/3 ứng viên nhưng token chung chiếm 0,92 xác suất ở cả hai bên. Vị trí Q chung 2/3 nhưng phần chung chỉ có 0,50. Nên lo chỗ nào hơn?",
+    ["Chỗ P, vì số ứng viên chung ít hơn", "Hai chỗ như nhau, vì đều có token chung", "Chưa so được nếu không biết entropy", "Chỗ Q, vì một nửa xác suất nằm ngoài phần chung"],
+    3,
+    "Phép đếm coi mọi token ngang nhau. Ở P, phần không chung chỉ còn 0,08 xác suất. Ở Q, mỗi bên để một nửa ý định vào những token bên kia không đưa vào danh sách."
+   ],
+   [
+    "OPD với teacher T cho độ trùng đứng yên, loss nhỏ ngay từ đầu, gradient yếu, điểm không tăng. Cách đọc nào hợp với bài học nhất?",
+    ["T có thể không mang tới tín hiệu nào mới cho student", "Student đã học xong T nên có thể dừng", "Learning rate chắc chắn đang quá lớn", "T quá khác student nên loss bị chặn dưới"],
+    0,
+    "Lần chạy hỏng trong bài báo có đúng các dấu hiệu này. Loss nhỏ không có nghĩa là học tốt: teacher cùng công thức huấn luyện có thể chẳng kéo student đi đâu."
+   ],
+   [
+    "Thầy X tự giải 0,90, cứu bài dở 0,20. Thầy Y tự giải 0,80, cứu bài dở 0,60. Student viết sai 50% số tiền tố. Điểm nối bài của X và Y là?",
+    ["0,90 và 0,80", "0,45 và 0,40", "0,55 và 0,70", "0,18 và 0,48"],
+    2,
+    "X: 0,5 × 0,90 + 0,5 × 0,20 = 0,55. Y: 0,5 × 0,80 + 0,5 × 0,60 = 0,70. Lấy 0,90 và 0,80 là quên rằng một nửa số tiền tố đã sai."
+   ],
+   [
+    "Student 1.7B: OPD thường 39,37%. Chỉ đổi sang teacher đã luyện nối bài: 41,26%. Thêm việc cho teacher xen vào viết: 47,65%. Câu nào đúng?",
+    ["Luyện nối bài một mình đem lại 8,28 điểm", "Luyện nối bài một mình đem lại khoảng 1,9 điểm", "Cho teacher xen vào làm student kém đi", "Hai thay đổi đóng góp đúng bằng nhau"],
+    1,
+    "41,26 − 39,37 ≈ 1,9. Con số 8,28 là hiệu giữa 47,65 và 39,37, gồm cả việc teacher viết một phần rollout."
+   ],
+   [
+    "Hai bên có khoảng cách entropy bằng 0 ở mọi vị trí. Kết luận nào an toàn?",
+    ["Hai phân phối giống hệt nhau", "Độ trùng top-k phải bằng 1", "Hai bên phân vân ngang nhau, chưa rõ có cùng ý", "KL giữa hai bên bằng 0"],
+    2,
+    "(0,9; 0,1) và (0,1; 0,9) có cùng entropy mà chọn ngược nhau, KL khoảng 1,76 nat. Entropy chỉ đo độ phân vân."
+   ]
+  ],
+  "conceptlab": {
+   "model": "kl_gradient",
+   "lens": "Coi hai phân phối là student và teacher tại một tiền tố. Kéo cho chúng gần trùng nhau rồi nhìn gradient: càng hợp thì lực dạy càng nhỏ."
+  }
+ },
+ "ov-teacher-pool": {
+  "num": "OV6",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-teacher-fit",
+  "short": "Nhiều teacher và checkpoint cũ",
+  "title": "Nhiều Teacher: Chọn Từng Token, Và Những Checkpoint Cũ Của Chính Mình",
+  "lede": "Checkpoint có điểm thấp nhất trong bốn bản lại là người nên dạy trước. Bài này chọn thầy ở từng token, chọn thầy theo bài còn sai, rồi hỏi điều gì mất đi khi ra khỏi vùng đã dạy.",
+  "learn": [
+   "Tính trọng số ExpertAlign của từng teacher tại một token.",
+   "Chọn checkpoint cũ làm teacher theo phần student còn thiếu, và cập nhật sau mỗi vòng.",
+   "Phân biệt phần trăm điểm với phần trăm tiến bộ, trong vùng đã dạy với ngoài vùng."
+  ],
+  "pre": "OV5 về phần xác suất chung, bài 6 về MOPD, MI2 về teacher bổ sung cho nhau, NE3 về quên giữa các giai đoạn.",
+  "next": "OV7 giữ một teacher là chính mình và đổi thứ nó được nhìn thấy.",
+  "lab": "ov_teacher_pool.py",
+  "summary": [
+   "MOPD-Router cộng advantage của mọi teacher với trọng số đổi theo từng token. Ba tín hiệu đã thử là entropy của teacher, độ khác student trên phần với tới, và độ thẳng hàng với chuyên môn.",
+   "ExpertAlign loại một teacher khi lời sửa của nó đi ngược điều nó học được từ RL. Khi student còn giống mô hình gốc, nó trở thành chia đều.",
+   "Các checkpoint của cùng một lần chạy giải được những bài khác nhau. Nên gọi checkpoint bù nhiều bài nhất cho student, dù điểm chung của nó thấp.",
+   "Hợp của nhiều checkpoint có lẫn may rủi, và lấy lại bài cũ có thể làm mất bài khác.",
+   "Đạt gần bằng teacher trong vùng đã dạy không bảo đảm student còn giữ được mức của mô hình gốc ở ngoài vùng."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao checkpoint kém điểm nhất có thể là người thầy nên gọi đầu tiên.",
+   "Mô hình gốc cho ba token xác suất 1/4, 1/4, 1/8. Teacher cho 1/8, 1/2, 1/8. Student cho 1/8, 1/4, 1/4. Tính e, d và cosine bằng log cơ số 2.",
+   "Dự án của bạn có 20 checkpoint RL và một bộ 500 bài kiểm định. Thiết kế cách tách bài thật sự bị quên khỏi bài từng trúng nhờ may."
+  ],
+  "refs": [
+   ["Tianze Xu và cộng sự · MOPD-Router: Rethinking Teacher Routing in Multi-Teacher On-Policy Distillation", "https://arxiv.org/abs/2609.30837"],
+   ["Tingcheng Bian và cộng sự · Agentic-OPD: Recovering Forgotten Agent Capabilities via On-Policy Distillation for Agentic Tasks", "https://arxiv.org/abs/2611.12799"],
+   ["Wenhan Ma và cộng sự · MOPD: Multi-Teacher On-Policy Distillation for Capability Integration in LLM Post-Training", "https://arxiv.org/abs/2606.30406"],
+   ["Yichen Wang và cộng sự · On the Generalization Limitation of On-Policy Distillation for Post-RL Consolidation", "https://arxiv.org/abs/2611.05609"]
+  ],
+  "quiz": [
+   [
+    "Hai teacher còn được giữ có cosine 0,3 và 0,6, teacher thứ ba có cosine −0,5. Trọng số của ba teacher theo ExpertAlign là?",
+    ["1/3, 2/3 và 0", "0,3, 0,6 và −0,5", "1/3, 1/3 và 1/3", "0,75, 1,5 và −1,25"],
+    0,
+    "Cosine âm đưa về 0, rồi chia cho tổng 0,3 + 0,6 = 0,9. Để nguyên số âm thì teacher thứ ba sẽ dạy ngược."
+   ],
+   [
+    "RL dạy một teacher tăng xác suất token B từ 1/8 lên 1/4. Student hiện cho B xác suất 1/2. Chỉ xét token B, ExpertAlign làm gì với teacher này?",
+    ["Nghe nhiều hơn, vì hai bên khác nhau xa", "Giữ trọng số bằng các teacher khác", "Bỏ, vì teacher có entropy cao hơn", "Bỏ, vì lời sửa ngược với điều teacher đã học"],
+    3,
+    "e = +1 nhưng d = log(1/4) − log(1/2) = −1. Student đã đi quá teacher theo đúng hướng chuyên môn ấy, nên lời sửa kéo nó lùi lại."
+   ],
+   [
+    "Student còn sai bài 5, 7, 9. Checkpoint P giải đúng 80 bài, trong đó có bài 5. Checkpoint Q giải đúng 60 bài, trong đó có 7 và 9. Vòng này gọi ai?",
+    ["P, vì giải được nhiều bài hơn", "Q, vì bù được hai bài còn thiếu", "Cả hai, mỗi bên một nửa số token", "Không ai, vì chưa ai bù đủ ba bài"],
+    1,
+    "Đếm phần bù: P một bài, Q hai bài. Những bài P giỏi mà student cũng làm được thì không dạy thêm gì."
+   ],
+   [
+    "Mỗi checkpoint trúng một bài khó với xác suất 5%, các lần trúng độc lập. Có 20 checkpoint. Khả năng bài ấy lọt vào hợp là khoảng?",
+    ["5%", "100%", "64%", "36%"],
+    2,
+    "1 − 0,95²⁰ ≈ 0,64. Con số 36% là khả năng cả 20 lần đều trượt. Hợp lớn hơn checkpoint tốt nhất chưa có nghĩa là đã từng biết rồi quên."
+   ],
+   [
+    "Mô hình gốc 60 điểm, teacher 80, student sau OPD 76. Câu nào mô tả đúng?",
+    ["Student giữ 95% tiến bộ của teacher", "Student đạt 95% điểm và 80% phần tiến bộ", "Student đạt 80% điểm của teacher", "Student mất 20% điểm so với teacher"],
+    1,
+    "76/80 = 95% là tỉ số điểm. Phần tiến bộ là (76 − 60)/(80 − 60) = 80%. Mô hình gốc càng cao thì tỉ số điểm càng dễ đẹp."
+   ],
+   [
+    "Sau OPD bằng đề toán dễ, student gần bằng teacher ở đề dễ nhưng thua mô hình gốc ở đề khó. Theo thí nghiệm trong bài, thay đổi nào đáng thử nhất?",
+    ["Trộn thêm đề rộng hơn, với một teacher giỏi cả đề khó", "Chạy thêm nhiều bước trên cùng bộ đề dễ", "Chỉ đổi sang teacher lớn hơn, giữ nguyên đề", "Báo cáo riêng điểm đề dễ cho gọn"],
+    0,
+    "Đổi teacher mạnh hơn mà giữ đề hẹp thì student vẫn dưới mô hình gốc. Khi vừa có teacher mạnh vừa thêm 10% đề rộng, cả năm bộ đề đều vượt mô hình gốc."
+   ]
+  ],
+  "conceptlab": {
+   "model": "routing",
+   "lens": "So ba cách giao thầy: trộn, chọn một người, và hỏi đúng người. Đổi tỉ lệ các miền rồi xem giao nhầm thầy đắt nhất ở chỗ nào."
+  }
+ }
+}

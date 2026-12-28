@@ -1,0 +1,1 @@
+ov-failures | ov10eos | Nhìn token dừng quen thuộc của student mất dần xác suất trong lúc token của teacher vẫn nằm sát 0. Rồi đổi sang cách gộp hai token và so số token viết thừa.

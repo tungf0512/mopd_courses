@@ -1,0 +1,8 @@
+$c_T$ :: Ngữ cảnh teacher được đọc khi chấm một lượt; câu hỏi của cả bài :: OV8.1
+$\ln(\text{teacher}/\text{student})$ :: Điểm của một hành động: âm là chê, dương là khen, gần $0$ là hai bên nghĩ giống nhau :: OV8.2
+$t$ :: Số thứ tự của lượt, không phải của token :: OV8.3
+$g$ :: Đề bài, tức việc agent được giao :: OV8.3
+$a_t$ :: Hành động ở lượt $t$; đừng nhầm với log-tỉ số $a$ ở KC2 :: OV8.3
+$o_t$ :: Quan sát mới nhất mà môi trường đã trả về trước khi lượt $t$ bắt đầu :: OV8.3
+$s_t$ :: Trạng thái tương tác: đề bài, mọi hành động và quan sát, không có suy nghĩ cũ :: OV8.3
+$66{,}02/12$ :: Số điểm trung bình mất đi vì một mục sập trong bảng 12 mục :: OV8.7

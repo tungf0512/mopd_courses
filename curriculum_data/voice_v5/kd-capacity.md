@@ -20,7 +20,7 @@ Teacher chấm chuẩn, dữ liệu nhiều, optimizer chạy tốt, vậy mà l
 - Giải thích vì sao thêm nhiều teacher chưa chắc giữ được mọi kỹ năng của từng teacher.
 - Thiết kế đánh giá tách riêng bốn chuyện: khớp teacher, cách decode, chất lượng nhiệm vụ và công của từng teacher.
 .pre KD1–KD3 về phân phối, gradient và trộn teacher; B3 về khái quát hóa. MR8 và MR9 sẽ giúp thiết kế đánh giá.
-.next Bài 3 (OPD) ghép các mảnh của KD1–KD5 thành một vòng học. MR3–MR5 đi vào ngân sách, độ tin cậy của teacher và xung đột cập nhật; MR8–MR10 vào giữ kỹ năng cũ, đánh giá và dựng dự án.
+.next Bài 3 (OPD) ghép các mảnh của KD1–KD5 thành một vòng học. MR3–MR5 đi vào ngân sách, độ tin cậy của teacher và xung đột cập nhật; MR8–MR10 vào giữ kỹ năng cũ, đánh giá và dựng dự án. OV5 biến câu "thầy giỏi chưa chắc dạy hay" thành một phép đo.
 [[/]]
 
 ## KD5.1 | Loss thấp, kiến thức đã sang chưa?

@@ -1,0 +1,14 @@
+$\pi_0$ :: Student ban đầu, trước khi chưng cất; nó viết sẵn các câu mà Semi-OPD dùng lại :: OV2.2
+$\hat y,\ \hat y_{<t}$ :: Câu student viết, và phần của câu đứng trước token thứ $t$ :: OV2.2
+$\hat A_t$ :: Điểm của token thứ $t$: log-xác suất teacher trừ log-xác suất student hiện tại :: OV2.2
+$s_i$ :: Độ giống giữa vector ẩn của câu sai và câu đúng tại mốc $i$, từ 0 tới 1; đừng lẫn với $s_\beta$ :: OV2.4
+$d_j$ :: Phần tụt tại mốc $j$: mức giống cao nhất đã đạt trừ mức hiện tại :: OV2.4
+$M$ :: Số mốc đo trên mỗi câu; 16 trong bài báo, 5 trong ví dụ :: OV2.4
+$A_n$ :: Diện tích phần tụt của câu sai $n$; không phải advantage :: OV2.4
+$C_n,\ C_{\min}$ :: Số token teacher phải đọc cho câu $n$, tính cả đề, và mức rẻ nhất trong các câu sai của đề ấy :: OV2.4
+$S_n$ :: Điểm chọn câu của SR-OPD: diện tích phần tụt, giảm giá cho câu dài :: OV2.4
+$p,\ q$ :: Xác suất student và teacher cho đúng token vừa viết :: OV2.6
+$r$ :: Log-tỉ số $\log q-\log p$: dương khi teacher thích token hơn student :: OV2.6
+$L(p,q)$ :: Trung bình logarit của $p$ và $q$; nhỏ khi cả hai cùng nhỏ :: OV2.6
+$\beta$ :: Núm của DIAL-OPD: 0 chỉ nhìn tỉ số, 1 nhìn hiệu xác suất :: OV2.6
+$s_\beta$ :: Điểm chọn token của DIAL-OPD ở mức $\beta$ :: OV2.6

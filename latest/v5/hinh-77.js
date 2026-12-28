@@ -1,153 +1,288 @@
 { const K = ANIM_V5.kit;
-/* Diffusion trong không gian: nhiễu rơi về dữ liệu, các lượt lộ ô, dòng chảy, nhân hai gợi ý, score, ODE và SDE. */
-const {N, NM, pc, mix, sum, seq, clamp, trail} = K;
-const ease = u => u * u * (3 - 2 * u), minus = x => N(x).replace('-', '−');
+/* Nén mô hình và nhìn vào bên trong: bậc thang lượng tử, thung lũng sai số, probe theo tầng, bản đồ logit lens, ba hướng trong hai chiều. */
+const {NM, pc, mix, sum, seq, clamp, stage, soft, sig, rng, gauss} = K, N = (x, d) => K.N(x, d).replace('-', '−');
+const ease = x => x * x * (3 - 2 * x), late = (x, i, n) => ease(clamp(x * (1 + (n - 1) * .25) - i * .25, 0, 1)), snap = (x, d) => Math.round(Math.round(x / d) * d * 1e6) / 1e6;
+const vec = a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)], ip = (a, b) => sum(a.map((x, i) => x * b[i]));
 
-/* Độ cao là lượng nhiễu còn lại: các hạt rơi từng tầng xuống mặt dữ liệu. */
-SPACE.denoise = {
-  view: {at: [0, -.05, 1.28], span: 5.4, yaw: -20, pitch: 24, floor: -.02},
-  own: () => ({p: [-.5, .9]}),
+/* Vạch lượng tử là mặt bậc thang. Chiều sâu là sáu trọng số, mỗi số một hàng. Số to nhất quyết định bậc rộng bao nhiêu. */
+SPACE.qz1stretch = {
+  view: ({v}) => v.m === 'a' ? {at: [.02, -.05, -.08], span: 2.35, yaw: -16, pitch: 36, floor: -.42} : {at: [1.1, 0, .52], span: 4.15, yaw: -16, pitch: 32, floor: -.42},
+  own: () => ({big: 2.8}),
   make(v, u) {
-    const n = +v.n, r = K.rng(31), P0 = seq(46, () => [K.gauss(r) * 1.2, K.gauss(r) * 1.2]), c = [[-1.6, .6], [1.6, -.6]];
-    const step = (a, t0, t1) => { const w = K.soft(c.map(z => -((a[0] - z[0] * (1 - t0)) ** 2 + (a[1] - z[1] * (1 - t0)) ** 2) / (2 * (.05 + t0 * t0 * 1.4)))), k = t0 ? t1 / t0 : 0; return a.map((z, j) => { const x = w[0] * c[0][j] + w[1] * c[1][j], d = z - x * (1 - t0); return x * (1 - t1) + d * k + (t1 === 0 ? d * .45 : 0); }); };
-    const run = a => { if (n === 1) return [a, a.map(z => z * .18)]; const q = [a]; for (let i = 0; i < n; i++) q.push(step(q[i], 1 - i / n, 1 - (i + 1) / n)); return q; };
-    const top = 2.7, Z = i => top * (1 - i / n) + .06, put = (a, z) => [clamp(a[0], -2.6, 2.6), clamp(-a[1], -1.6, 1.6), z];
-    const all = P0.map(run), mine = run(u.p), away = a => Math.min(...c.map(z => Math.hypot(a[0] - z[0], a[1] - z[1]))), home = a => c.findIndex(z => Math.hypot(a[0] - z[0], a[1] - z[1]) < .5834);
-    return {mine, home, draw(w, s, {k}) {
-      const frame = (z, col) => w.line([[-2.7, -1.7, z], [2.7, -1.7, z], [2.7, 1.7, z], [-2.7, 1.7, z], [-2.7, -1.7, z]], col, {r: .01});
-      frame(Z(0) - .06, 'l'); [[-2.7, -1.7], [2.7, -1.7], [2.7, 1.7], [-2.7, 1.7]].forEach(q => w.rod([...q, 0], [...q, top], .01, 'l')); w.sheet([-2.7, -1.7, 0], [5.4, 0, 0], [0, 3.4, 0], 's3', {o: .75});
-      c.forEach((z, i) => { const q = put(z, .012); w.disc(q, .583, [0, 0, 1], 'g', {o: .4}); w.ring(q, .583, [0, 0, 1], 'g', {r: .016}); w.text(q, i ? 'cụm phải' : 'cụm trái', {c: 'g', w: 700, dy: 27}); });
-      const fall = ease(s(k)), z = k ? mix(Z(k - 1), Z(k), fall) : Z(0), at = q => k ? put(q[k - 1].map((a, j) => mix(a, q[k][j], fall)), z) : put(q[0], z);
-      all.forEach((q, i) => { const p = at(q); for (let j = 1; j <= k; j++) w.rod(put(q[j - 1], Z(j - 1)), j === k ? p : put(q[j], Z(j)), .007, 'l', {soft: 1}); w.ball(p, .062, 'b', {tip: k < n ? `Hạt ${i + 1}: còn lại $${NM(100 * (1 - k / n), 0)}\\%$ nhiễu` : `Hạt ${i + 1}: cách tâm cụm gần nhất $${NM(away(q[n]))}$`}); });
-      if (z > .1) frame(z - .06, 'd'); const m = at(mine); if (k) { w.line([...seq(k, j => put(mine[j], Z(j))), m], 'r', {r: .025}); w.ball(m, .1, 'r', {tip: 'Hạt của bạn'}); }
-      w.grip('mine', put(u.p, Z(0)), {r: .11, c: 'r', label: 'Hạt của bạn'});
-      w.text([2.7, 1.7, top], 'toàn nhiễu', {c: 'd', a: 'end', dx: -6, dy: -10}); w.text([2.7, -1.7, 0], 'dữ liệu', {c: 'd', a: 'end', dy: 14});
-    }};
-  },
-  say({k, u, v, film}) { const {mine, home} = SPACE.denoise.make(v, u); if (k < film.caps.length - 1) return 'Kéo hạt đỏ ở tầng trên cùng tới chỗ khác, rồi xem nó rơi theo đường nào.'; const h = home(mine.at(-1)); return h < 0 ? 'Hạt đỏ dừng ở khoảng trống, nơi không có dữ liệu thật.' : `Hạt đỏ đáp xuống cụm ${h ? 'phải' : 'trái'}. Thử tìm chỗ xuất phát khiến nó đổi cụm.`; },
-  grab: {mine(p, {u}) { u.p = [clamp(p[0], -2.5, 2.5), clamp(-p[1], -1.5, 1.5)].map(x => Math.round(x * 20) / 20); }}
-};
-
-/* Mỗi lượt chạy là một hàng. Hàng cũ lùi ra xa, mũi tên là những ô đã được nhìn thấy. */
-SPACE.reveal = {
-  view: ({v, x}) => { const l = x * (v.m === '1' ? .52 : 1.25); return {at: [0, l * .42, .12], span: 4.25 + l * .22, yaw: -13, pitch: 42, floor: -.01}; },
-  own: () => ({sel: -1}),
-  make(v, u) {
-    const W = ['Hà', 'Nội', 'là', 'thủ', 'đô', 'Việt', 'Nam', '.'], one = v.m === '1', ord = one ? [[1], [0], [2], [4], [3], [6], [5], [7]] : [[0, 2, 4, 6], [1, 3, 5, 7]], bad = one ? {} : {0: 'Hồ', 4: 'phố'}, G = W.map((_, i) => ord.findIndex(o => o.includes(i)) + 1), d = one ? .52 : 1.25, X = i => (i - 3.5) * .66;
-    return {G, W: W.map((a, i) => bad[i] || a), draw(w, s, {k, x}) {
-      const done = s(ord.length) === 1, y = r => Math.max(0, x - r) * d, dep = one ? .36 : .5;
-      for (let r = 0; r <= k; r++) seq(8, i => {
-        const now = G[i] === r && r > 0, open = G[i] <= r, up = now && r === k ? ease(s(k)) : 1, h = open ? mix(.07, .3, up) : .07, front = r === k, wrong = bad[i] && done && open;
-        const o = {tip: open ? `“${bad[i] || W[i]}”: lộ ở lượt ${G[i]}, lúc đó đã thấy $${G.filter(g => g < G[i]).length}$ ô` : 'Ô này còn bị che'}; if (front && open && up > .5) Object.assign(o, {tap: 'o' + i, label: `Ô “${bad[i] || W[i]}” đã nhìn thấy gì`});
-        w.box([X(i), y(r) + (front ? -.003 : 0), h / 2 + (front ? .003 : 0)], [.58, dep, h], !open || up < .15 ? 's3' : wrong ? 'r' : now ? 'g' : 'b', o);
-        if (front) w.text([X(i), y(r) - dep / 2, 0], open && up > .5 ? bad[i] || W[i] : '?', {z: open && up > .5 ? 16 : 13, w: 700, c: open && up > .5 ? wrong ? 'r' : 't' : 'd', dy: 12});
-      });
-      const link = (i, q) => { const g = G[i]; G.forEach((a, j) => { if (a >= g) return; const p = [X(j), y(g - 1), .3], e = [X(i), y(g), .32], m = seq(13, t => { const z = w.lerp(p, e, t / 12); z[2] += Math.sin(Math.PI * t / 12) * (.42 + .05 * Math.abs(i - j)); return z; }), n = Math.max(1, Math.round(12 * q)); w.line(m.slice(0, n + 1), 'o', {r: .017}); if (n > 11) w.cone(m[11], m[12], .055, 'o'); }); };
-      if (u.sel >= 0 && G[u.sel] <= k && s(G[u.sel]) > .5) { link(u.sel, 1); w.ring([X(u.sel), y(k), .32], .2, [0, 0, 1], 'o', {r: .02, m: 24}); }
-      else if (k) ord[k - 1].forEach(i => link(i, s(k)));
-      w.hud(200, 290, `đã chạy ${k} lượt`, {c: 'd'});
-    }};
-  },
-  say({k, u, v}) { const m = SPACE.reveal.make(v, u); if (u.sel >= 0 && m.G[u.sel] <= k) { const n = m.G.filter(g => g < m.G[u.sel]).length; return n ? `Ô “${m.W[u.sel]}” được chọn sau khi đã nhìn thấy ${n} ô. Mỗi mũi tên là một ô nó dựa vào.` : `Không có mũi tên nào tới “${m.W[u.sel]}”: lúc được chọn, nó chưa thấy ô nào.`; } return k ? 'Chạm một ô đã lộ ở hàng gần nhất để xem lúc đó nó dựa vào đâu.' : 'Mỗi lượt chạy sẽ thêm một hàng ở phía trước, hàng cũ lùi ra xa.'; },
-  press(id, {u}) { const i = +id.slice(1); u.sel = u.sel === i ? -1 : i; }
-};
-
-/* Thời gian đi ra xa, mật độ là độ cao: cả ngọn đồi trượt đi và đổi bề rộng. */
-SPACE.flowmap = {
-  view: {at: [0, 0, .5], span: 6.2, yaw: -13, pitch: 38, floor: -.02},
-  own: () => ({x: 1.5}),
-  make(v, u) {
-    const e = +v.s, ts = [0, .25, .5, .75, 1], sd = t => 1 + (e - 1) * t, mu = t => 2 * t, X = x => (x - 1.75) * .8, Y = t => (t - .5) * 3.8, f = (x, t) => Math.exp(-((x - mu(t)) ** 2) / 2 / sd(t) ** 2) / sd(t) * .85, P = (a, t, up = .04) => { const x = mu(t) + a * sd(t); return [X(x), Y(t), f(x, t) + up]; };
+    const x = [v.m === 'a' ? .7 : u.big, -.33, .18, -.06, .56, .22], groups = v.m === 'c' ? [[0, 1, 2], [3, 4, 5]] : [[0, 1, 2, 3, 4, 5]], step = [];
+    groups.forEach(g => { const d = Math.max(...g.map(i => Math.abs(x[i]))) / 7; g.forEach(i => { step[i] = d; }); });
+    const lv = x.map((a, i) => Math.floor(a / step[i] + .5)), back = lv.map((k, i) => k * step[i]), mse = sum(x.map((a, i) => (a - back[i]) ** 2)) / 6, ds = groups.map(g => step[g[0]]), used = new Set(lv.slice(1)).size, S = .33, Y = i => (2.5 - i) * S, base = -.4, F = .62, r = v.m === 'a' ? .07 : .095;
     return {
-      caps: ts.map(t => `Lúc $t=${NM(t)}$: tâm ở $${NM(mu(t))}$, độ rộng $${NM(sd(t))}$. Hạt cam đang ở $${NM(mu(t) + u.x * sd(t))}$.`),
-      draw(w, s, {k}) {
-        const t = K.stage(ts.map(a => [a]), s)[0], n = Math.max(2, Math.ceil(t * 28)), lane = a => seq(n + 1, i => P(a, t * i / n, .025));
-        w.grid({x: [X(-2.6), X(6.15)], y: [Y(0), Y(1)], step: .95, z: 0}); [-2, 0, 2, 4, 6].forEach(a => w.text([X(a), Y(0), 0], minus(a), {c: 'd', z: 12, dy: 13}));
-        if (t > .01) w.skin((a, b) => { const x = mix(-2.6, 6.15, a), q = t * b; return [X(x), Y(q), f(x, q)]; }, {n: [48, Math.max(2, Math.round(t * 30))], c: 's3', c2: 'b', lo: 0, hi: 1, wire: 0, o: .93});
-        const cut = (q, c, r) => w.line(seq(61, i => { const x = mix(-2.6, 6.15, i / 60); return [X(x), Y(q), f(x, q) + .01]; }), c, {r}); cut(0, 'd', .018); cut(t, 'b', .035);
-        if (t > .01) [-2, -1.5, -.5, .5, 1, 2].forEach(a => w.line(lane(a), 'l', {r: .009}));
-        [[-1, 'g'], [0, 'p'], [u.x, 'o']].forEach(([a, c], i) => { if (t > .01) w.line(lane(a), c, {r: .032}); const p = P(a, t, .1); if (i < 2) w.ball(p, .1, c, {tip: `Xuất phát ở $${NM(a)}$, đã đi $${NM(mu(t) + a * sd(t) - a)}$`}); else if (t > .01 && k < 4) w.ball(p, .11, c, {tip: `Hạt cam, cách tâm $${NM(Math.abs(a * sd(t)))}$`}); });
-        w.grip('from', P(u.x, 0, .1), {r: .12, c: 'o', move: 'x', label: 'Chỗ xuất phát của hạt cam', val: N(u.x)});
-        if (k === 4) { if (Math.abs(u.x) >= .4) w.grip('to', P(u.x, t, .1), {r: .12, c: 'o', move: 'x', label: 'Chỗ hạt cam tới', val: N(mu(t) + u.x * sd(t))}); else w.ball(P(u.x, t, .1), .11, 'o'); }
-        w.text([X(5), Y(0), 0], 't = 0', {c: 'd', z: 12, dy: 13}); if (t > .2) w.text([X(6.15), Y(t), 0], `t = ${N(t)}`, {c: 'b', z: 12, a: 'end', dy: -11});
+      used,
+      caps: [
+        `Sáu trọng số, số lớn nhất là $${NM(x[0], 2)}$. Mỗi hàng là một số trên cùng trục.`,
+        ds.length > 1 ? `Hai thang riêng: ba hàng xa có $\\Delta=${NM(ds[0], 2)}$, ba hàng gần có $\\Delta=${NM(ds[1], 2)}$.` : `Bậc thứ 7 phải chạm số lớn nhất, nên $\\Delta=${NM(x[0], 2)}/7=${NM(ds[0], 2)}$.`,
+        ds.length > 1 ? 'Mỗi số nhảy về bậc gần nhất của nhóm mình.' : `Mỗi số nhảy về bậc gần nhất. Năm số nhỏ dùng ${used} bậc khác nhau.`,
+        `Sai số bình phương trung bình là $${NM(mse, 5)}$. Đoạn đỏ là phần bị mất của từng số.`
+      ],
+      draw(w, s) {
+        groups.forEach(g => {
+          const d = step[g[0]], y = (Y(g[0]) + Y(g.at(-1))) / 2, deep = g.length * S - (groups.length > 1 ? .05 : 0), hit = new Set(g.map(i => lv[i]));
+          for (let k = -7; k <= 7; k++) { if (k * d < -.52) continue; const up = late(s(1), (k + 7) * .25, 5), top = mix(base + .02, k * d * F, up); w.box([k * d, y, (base + top) / 2], [d * .97, deep, Math.max(.02, top - base)], s(2) > .5 && hit.has(k) ? 'g' : 's3', {o: s(1) ? 1 : 0, tip: `Bậc $${NM(k)}$, đứng ở $${NM(k)}\\times${NM(d, 2)}=${NM(k * d, 2)}$${hit.has(k) ? '' : ', không số nào dùng'}`}); }
+        });
+        if (s(1) < 1) x.forEach((a, i) => w.rod([-.5, Y(i), -.5 * F], [Math.max(.75, x[0]), Y(i), Math.max(.75, x[0]) * F], .008, 'd', {o: .5 * (1 - s(1))}));
+        x.forEach((a, i) => {
+          const q = ease(s(2)), p = mix(a, back[i], q), h = back[i] * F + r, z = mix(a * F + .16 * s(1), back[i] * F, q) + r + Math.sin(Math.PI * s(2)) * .15, out = !i && v.m !== 'a', tip = `Số gốc $${NM(a, 2)}$${s(2) === 1 ? `, bị đổi thành $${NM(back[i], 2)}$` : ''}`;
+          if (s(3)) { w.rod([a, Y(i), h], w.lerp([a, Y(i), h], [back[i], Y(i), h], ease(s(3))), .035, 'r', {tip: `Mất $${NM(Math.abs(a - back[i]), 3)}$`}); w.ball([a, Y(i), h], .045, 'd', {tip: `Chỗ cũ: $${NM(a, 2)}$`}); }
+          if (out) w.grip('big', [p, Y(i), z], {r: .11, c: 'o', move: 'x', label: 'Trọng số ngoại lai', val: N(a, 2)}); else w.ball([p, Y(i), z], r, 'b', {tip});
+          w.text([-.66, Y(i), base], N(a, 2), {a: 'end', w: 700, c: out ? 'o' : 't', z: 12});
+        });
+        if (s(1) > .5) w.hud(200, 291, s(3) > .5 ? `sai số trung bình ${N(mse, 5)}` : s(2) > .5 ? 'bậc xanh lá: có số đứng' : ds.length > 1 ? `bậc rộng ${N(ds[0], 2)} và ${N(ds[1], 2)}` : `bậc rộng ${N(ds[0], 2)}`, {w: 700, c: s(3) > .5 ? 'r' : s(2) > .5 ? 'g' : 'b'});
       }};
   },
-  say({k, u, v}) { return k < 4 ? 'Độ cao là mật độ. Thời gian đi ra xa bạn. Nắm hạt cam để đổi chỗ xuất phát.' : `Hạt cam cách tâm cũ $${NM(Math.abs(u.x))}$, giờ cách tâm mới $${NM(Math.abs(u.x * v.s))}$. Kéo đầu xa của vệt cam để đổi độ rộng của đích.`; },
-  grab: {
-    from(p, {u}) { u.x = clamp(Math.round((p[0] / .8 + 1.75) * 10) / 10, -2, 2); },
-    to(p, {u, set}) { set('s', (p[0] / .8 + 1.75 - 2) / u.x); }
-  }
-};
-
-/* Chiều sâu là giá trị nhiễu: độ nghiêng của sống núi cho thấy ai được nghe nhiều hơn. */
-SPACE.ddpmpost = {
-  view: {at: [0, -.3, .5], span: 5.9, yaw: -20, pitch: 40, floor: -.02},
-  make(v) {
-    const xt = +v.x, a = Math.sqrt(.9), M = [() => a, y => y / Math.sqrt(.8), y => (10 * a + 4 * y / Math.sqrt(.8)) / 14], pr = [10, 4, 14], col = ['b', 'o', 'g'], name = ['từ x₀', 'từ xₜ', 'gộp lại'], X = x => (x - .47) * 1.5, Y = y => (y - .4) * 1.35, f = (j, x, y) => Math.sqrt(pr[j]) * Math.exp(-pr[j] * (x - M[j](y)) ** 2 / 2) * .5;
-    return {draw(w, s) {
-      w.grid({x: [X(-1.35), X(2.3)], y: [Y(-1), Y(1.8)], step: .54}); [-1, 0, 1, 2].forEach(q => w.text([X(q), Y(-1), 0], minus(q), {c: 'd', z: 12, dy: 13}));
-      [0, 1, 2].forEach(j => {
-        const q = ease(s(j + 1)); if (!q) return; const m = M[j](xt), show = q * (1 - (j < 2 ? s(j + 2) : 0));
-        if (show > .02 && xt < 1.75) w.skin((b, c) => { const x = mix(-1.35, 2.3, b), y = mix(xt, 1.8, c); return [X(x), Y(y), f(j, x, y) * q]; }, {n: [48, 20], c: 's3', c2: col[j], lo: 0, hi: f(j, m, xt) * .8, o: .9 * show, wire: 4});
-        w.line([[X(M[j](-1)), Y(-1), .015], [X(M[j](1.8)), Y(1.8), .015]], col[j], {r: .022, o: q});
-        w.line(seq(81, i => { const x = mix(-1.35, 2.3, i / 80); return [X(x), Y(xt) - .02, f(j, x, xt) * q + .012]; }), col[j], {r: .034});
-        w.ball([X(m), Y(xt) - .02, f(j, m, xt) * q], .075, col[j], {tip: `${['Gợi ý từ $x_0$', 'Gợi ý từ $x_t$', 'Gộp lại'][j]}: tâm $${NM(m, 3)}$, độ chính xác $${pr[j]}$`});
-        w.hud([90, 200, 310][j], 291, '● ' + name[j], {c: col[j], w: 700, o: q});
-      });
-      if (s(3)) w.dash([X(M[2](xt)), Y(xt) - .03, 0], [X(M[2](xt)), Y(xt) - .03, f(2, M[2](xt), xt)], 'g', {r: .014, o: s(3)});
-      w.line([[X(-1.35), Y(xt), .012], [X(2.3), Y(xt), .012]], 't', {r: .016}); w.grip('xt', [X(2.3) + .12, Y(xt), .03], {r: .12, c: 'o', move: 'y', label: 'Giá trị nhiễu xₜ', val: N(xt)}); w.text([X(2.3) + .12, Y(xt), 0], `xₜ = ${minus(xt)}`, {c: 'o', w: 700, a: 'end', dy: -18, dx: 14});
-    }};
+  say({k, u, v}) {
+    if (k < 1) return 'Quả bóng càng lên cao và sang phải thì trọng số càng lớn. Mỗi hàng chỉ có một quả.';
+    if (v.m === 'a') return 'Chưa có ngoại lai nên bậc thang mịn. Chọn ngoại lai $2{,}80$ để thấy bậc giãn ra.';
+    if (v.m === 'c') return 'Ba hàng gần có cầu thang riêng nên bậc vẫn mịn, dù quả bóng cam có đi đâu.';
+    const n = SPACE.qz1stretch.make(v, u).used; return k < 2 ? 'Nắm quả bóng cam kéo ra xa: cả cầu thang giãn theo nó.' : `Kéo quả bóng cam lại gần để bậc mịn trở lại. Lúc này năm số nhỏ dùng ${n} bậc.`;
   },
-  say({k}) { return k < 3 ? 'Mặt cắt có đường đậm ứng với $x_t$ hiện tại. Kéo núm cam ra xa hoặc lại gần để đổi $x_t$.' : `Nhìn ba vạch dưới sàn: $x_t$ dời 1 đơn vị thì vạch cam dời $${NM(1 / Math.sqrt(.8))}$, vạch xanh lá chỉ dời $${NM(4 / 14 / Math.sqrt(.8))}$.`; },
-  grab: {xt(p, {set}) { set('x', p[1] / 1.35 + .4); }}
+  grab: {big(p, {u}) { u.big = clamp(snap(p[0], .05), .7, 2.8); }}
 };
 
-/* Chiều sâu là mức nhiễu: hai đỉnh núi nhập làm một, điểm đoán trôi về giữa. */
-SPACE.tweedie = {
-  view: {at: [.1, -.42, .44], span: 5.9, yaw: -17, pitch: 40, floor: -.02},
-  make(v) {
-    const g = +v.s, xs = [2.4, 1, .3, -.3, -1.8], X = x => x * .98, Y = s => (s - 1.45) * 1.75, D = (x, s) => Math.tanh(x / s / s), f = (x, s) => (Math.exp(-((x - 1) ** 2) / 2 / s / s) + Math.exp(-((x + 1) ** 2) / 2 / s / s)) / 2 / s * 1.5;
+/* Độ cao là sai số đầu ra. Hai trọng số là hai chiều của mặt đất. */
+SPACE.qz2valley = {
+  view: {at: [0, -.05, .42], span: 4.3, yaw: 34, pitch: 42, floor: -.04},
+  own: () => ({w: [1.4, 2.4]}),
+  make(v, u) {
+    const a = u.w, err = p => { const x = a[0] - p[0], y = a[1] - p[1]; return 5 * x * x + 6 * x * y + 2 * y * y; }, S = 1.5, X = x => (x - 1.5) * S, Y = y => (y - 2.5) * S, high = e => .62 * (Math.sqrt(1 + e) - 1);
+    const r0 = Math.floor(a[0] + .5), shift = (a[0] - r0) * 1.5, g = v.m === 'g', mid = [r0, a[1] + (g ? shift : 0)], end = [r0, Math.floor(mid[1] + .5)], pts = [[1, 2], [2, 2], [1, 3], [2, 3]], best = pts.reduce((p, q) => err(q) < err(p) - 1e-9 ? q : p);
+    const th = Math.atan2(6, 3) / 2, c = Math.cos(th), q = Math.sin(th), l1 = 3.5 + Math.sqrt(11.25), l2 = 3.5 - Math.sqrt(11.25);
+    return {
+      end, best, err,
+      caps: [
+        'Quả bóng cam là trọng số thật. Bốn quả xám là bốn điểm nguyên quanh nó.',
+        'Mặt đất cao lên theo sai số đầu ra $d^\\top Hd$. Nó thành khe hẹp vì hai đầu vào gần cùng hướng.',
+        `Làm tròn số thứ nhất: $${NM(a[0], 2)}$ thành $${r0}$. Lúc này sai số là $${NM(err([r0, a[1]]), 2)}$.`,
+        g ? `GPTQ dịch số thứ hai ${shift < 0 ? 'bớt' : 'thêm'} $${NM(Math.abs(shift), 2)}$, từ $${NM(a[1], 2)}$ ${shift < 0 ? 'xuống' : 'lên'} $${NM(mid[1], 2)}$, để về lại đáy thung lũng.` : 'Số thứ hai được làm tròn một mình, không ai báo cho nó biết số thứ nhất vừa bị hụt.',
+        `Dừng ở $(${end[0]};\\,${end[1]})$, sai số đầu ra $${NM(err(end), 2)}$.`
+      ],
+      draw(w, s, {x: t}) {
+        const f = ease(s(1)), P = (p, up = 0) => [X(p[0]), Y(p[1]), high(err(p)) * f + up];
+        w.surf((x, y) => high(err([x / S + 1.5, y / S + 2.5])) * f, {x: [X(.5), X(2.5)], y: [Y(1.5), Y(3.5)], n: [40, 40], c: 'b', c2: 'p', lo: 0, hi: 1.7, o: .93, wire: 4});
+        if (f) [.08, .68, 2.08].forEach((e, i) => { let run = []; const put = () => { if (run.length > 1) w.line(run, i ? 't' : 'g', {r: i ? .009 : .018, o: f * (i ? .55 : 1)}); run = []; }; seq(73, j => { const m = j / 36 * Math.PI, A = Math.sqrt(e / l1) * Math.cos(m), B = Math.sqrt(e / l2) * Math.sin(m), p = [a[0] + A * c - B * q, a[1] + A * q + B * c]; if (p[0] > .5 && p[0] < 2.5 && p[1] > 1.5 && p[1] < 3.5) run.push(P(p, .012)); else put(); }); put(); });
+        const done = s(4) > .9;
+        pts.forEach(p => { const hit = done && p[0] === end[0] && p[1] === end[1], z = P(p); w.ball(w.add(z, [0, 0, .06]), .085, hit ? 'g' : 'd', {tip: f > .9 ? `Điểm $(${p[0]};\\,${p[1]})$, sai số $${NM(err(p), 2)}$` : `Điểm nguyên $(${p[0]};\\,${p[1]})$`}); w.text(w.add(z, [0, 0, .14]), f > .5 ? N(err(p), 2) : `(${p[0]}; ${p[1]})`, {dy: hit ? -22 : -8, z: 13, w: 700, c: f > .5 && err(p) < .1 ? 'g' : 't'}); });
+        const way = [a, [r0, a[1]], mid, end], now = s(4) ? [r0, mix(mid[1], end[1], ease(s(4)))] : s(3) ? [r0, mix(a[1], mid[1], ease(s(3)))] : [mix(a[0], r0, ease(s(2))), a[1]];
+        const leg = (p, z, col) => { if (Math.hypot(z[0] - p[0], z[1] - p[1]) > .01) w.line(seq(13, i => P([mix(p[0], z[0], i / 12), mix(p[1], z[1], i / 12)], .03)), col, {r: .024}); };
+        if (s(2)) leg(way[0], s(2) < 1 ? now : way[1], 'o'); if (s(3)) leg(way[1], s(3) < 1 ? now : way[2], 'p'); if (s(4)) leg(way[2], now, 'g');
+        if (t < .02) w.grip('w', P(a, .12), {r: .12, c: 'o', label: 'Trọng số thật', val: `${N(a[0], 2)}; ${N(a[1], 2)}`}); else { w.ball(P(a, .03), .05, 'o', {tip: `Trọng số thật $(${NM(a[0], 2)};\\,${NM(a[1], 2)})$`}); w.ball(P(now, .13), .12, 'o', {tip: `Đang ở $(${NM(now[0], 2)};\\,${NM(now[1], 2)})$, sai số $${NM(err(now), 2)}$`}); }
+        w.text([X(1.5), Y(1.5) - .1, 0], 'trọng số thứ nhất', {c: 'd', z: 12, dy: 14}); w.text([X(2.5) + .1, Y(2.5), 0], 'trọng số thứ hai', {c: 'd', z: 12, dy: 14, dx: 6});
+        w.hud(14, 290, `bóng cam: sai số ${N(err(now), 2)}`, {a: 'start', w: 700, c: 'o', o: s(1)});
+      }};
+  },
+  say({k, u, v}) {
+    const m = SPACE.qz2valley.make(v, u), ok = m.err(m.end) <= m.err(m.best) + 1e-9;
+    return k < 1 ? 'Nắm quả bóng cam để đổi trọng số thật, rồi chạy phim xem nó rơi về điểm nguyên nào.' : k < 2 ? 'Chỗ càng cao thì đầu ra càng lệch. Chạm vào một quả xám để đọc sai số.' : k < 4 ? 'Bước ngang làm bóng leo lên vách. Muốn hạ xuống thì phải dịch số còn lại theo lòng khe.' : ok ? `Điểm $(${m.end[0]};\\,${m.end[1]})$ đúng là điểm thấp nhất trong bốn điểm nguyên.` : `Điểm thấp nhất lại là $(${m.best[0]};\\,${m.best[1]})$, sai số chỉ $${NM(m.err(m.best), 2)}$.`;
+  },
+  grab: {w(p, {u}) { u.w = [clamp(snap(p[0] / 1.5 + 1.5, .05), 1.1, 1.9), clamp(snap(p[1] / 1.5 + 2.5, .05), 2.3, 2.8)]; }}
+};
+
+/* Sang phải: trọng số lớn. Ra xa: đầu vào to. Cao: tích của hai thứ. Hai cách chấm điểm là hai nhát cắt khác nhau. */
+SPACE.qz3wanda = {
+  view: {at: [1.62, 1.1, .42], span: 4.25, yaw: -28, pitch: 32, floor: 0},
+  own: () => ({n: [.2, 1, 2, 8]}),
+  make(v, u) {
+    const a = [.9, -.5, .3, .1], n = u.n, hit = a.map((x, i) => Math.abs(x) * n[i]), wan = v.m === 'w', score = wan ? hit : a.map(Math.abs), ord = [0, 1, 2, 3].sort((i, j) => score[i] - score[j]), cut = ord.slice(0, 2), err = sum(cut.map(i => hit[i] ** 2)), names = cut.slice().sort().map(i => '$' + NM(a[i], 1) + '$').join(' và ');
+    const A = 3.4, B = .33, H = 1.75, X = i => Math.abs(a[i]) * A, line = (score[ord[1]] + score[ord[2]]) / 2;
+    return {
+      cut, err,
+      caps: [
+        'Bốn trọng số. Càng sang phải thì độ lớn càng cao.',
+        'Càng ra xa thì đầu vào đi qua trọng số ấy càng to, đo trên câu mẫu.',
+        `Chiều cao là tích của hai thứ: phần mỗi trọng số góp vào đầu ra. Số $${NM(.9, 1)}$ góp $${NM(hit[0], 2)}$.`,
+        `${wan ? 'Bỏ hai số có tích nhỏ nhất' : 'Bỏ hai số có độ lớn nhỏ nhất'}: ${names}.`,
+        `Sai số đầu ra bình phương là $${NM(err, 2)}$, tổng diện tích hai hình vuông đỏ.`
+      ],
+      draw(w, s) {
+        const b = ease(s(1)), h = ease(s(2)), c = ease(s(3)), d = ease(s(4));
+        w.grid({x: [0, A], y: [0, 8 * B], step: A / 5, o: .8}); w.arrow([0, 0, .01], [A + .4, 0, .01], 'b', {r: .018}); w.text([A + .4, 0, 0], 'độ lớn', {c: 'b', dy: 18, dx: -2}); w.arrow([0, 0, .01], [0, 8 * B + .3, .01], 'p', {r: .018, o: b}); w.text([0, 4.6 * B, 0], 'đầu vào', {c: 'p', a: 'end', dx: -8, o: s(1)});
+        a.forEach((x, i) => {
+          const y = n[i] * B * b, off = cut.includes(i) ? c : 0, z = Math.max(.03, hit[i] * H * h), col = off > .5 ? 'r' : h ? 'o' : 'b', fade = off ? 1 - .45 * off : 1;
+          if (h && h < 1) w.box([X(i) / 2, y / 2, .012], [X(i), Math.max(.01, y), .012], 'o', {o: .35 * Math.sin(Math.PI * h)});
+          w.box([X(i), y, z / 2], [.17, .17, z], col, {o: fade, tip: h === 1 ? `$${NM(Math.abs(x), 1)}\\times${NM(n[i], 1)}=${NM(hit[i], 2)}$${off ? ', đã bị bỏ' : ''}` : `Trọng số $${NM(x, 1)}$`}); if (!b) w.ball([X(i), y, .1], .1, 'b', {tip: `Trọng số $${NM(x, 1)}$, độ lớn $${NM(Math.abs(x), 1)}$`});
+          if (b) { w.line([[X(i), 0, .012], [X(i), y, .012]], 'p', {r: .014, o: b}); if (b === 1) w.grip('n' + i, [X(i), y, .06], {r: .115, c: 'p', move: 'y', label: `Đầu vào của trọng số ${N(x, 1)}`, val: N(n[i], 1)}); }
+          w.text([X(i), 0, 0], N(x, 1), {dy: 15, w: 700, c: off > .5 ? 'd' : 't'}); w.text([X(i), y, z], h > .5 ? N(hit[i], 2) : N(n[i], 1), {dy: b && h < .3 ? -18 : -11, w: 700, c: h > .5 ? (off > .5 ? 'r' : 'o') : 'p', o: b});
+          if (d && cut.includes(i)) w.box([X(i) + z / 2 * d + .09, y, z / 2], [z * d, .03, z], 'r', {o: .42, tip: `Hình vuông cạnh $${NM(hit[i], 2)}$, diện tích $${NM(hit[i] ** 2, 2)}$`});
+        });
+        if (c) { if (wan) { const z = mix(1.5, line * H, c); w.sheet([-.05, -.15, z], [A + .1, 0, 0], [0, 8 * B + .35, 0], 'g', {o: .22 * c}); w.line([[-.05, -.15, z], [A + .05, -.15, z], [A + .05, 8 * B + .2, z], [-.05, 8 * B + .2, z], [-.05, -.15, z]], 'g', {r: .011, o: c}); } else { const x = mix(0, line * A, c); w.sheet([x, -.15, 0], [0, 8 * B + .35, 0], [0, 0, 1.5], 'g', {o: .25 * c}); w.line([[x, -.15, 0], [x, -.15, 1.5], [x, 8 * B + .2, 1.5], [x, 8 * B + .2, 0]], 'g', {r: .011, o: c}); } }
+        if (c) w.hud(200, 291, d > .5 ? `sai số đầu ra bình phương: ${N(err, 2)}` : wan ? 'nhát cắt ngang: bỏ cột thấp' : 'nhát cắt dọc: bỏ cột bên trái', {w: 700, c: d > .5 ? 'r' : 'g', o: c});
+      }};
+  },
+  say({k, u}) {
+    if (k < 1) return 'Mới nhìn độ lớn thì $0{,}9$ có vẻ quan trọng nhất.'; if (k < 3) return 'Nắm quả bóng tím kéo ra xa hay lại gần để đổi đầu vào của một trọng số.';
+    const e = m => SPACE.qz3wanda.make({m}, u).err, x = e('w'), y = e('a'); return x < y - 1e-9 ? `Cắt ngang theo tích mất $${NM(x, 2)}$, cắt dọc theo độ lớn mất $${NM(y, 2)}$.` : `Với đầu vào này hai nhát cắt cùng mất $${NM(x, 2)}$. Kéo bóng tím để chúng khác nhau.`;
+  },
+  grab: Object.fromEntries([.9, .5, .3, .1].map((a, i) => ['n' + i, (p, {u}) => { u.n = u.n.map((x, j) => j === i ? clamp(snap(p[1] / .33, .1), .1, Math.min(8, snap(1 / a, .1))) : x); }]))
+};
+
+/* Cùng dữ liệu và cùng probe với cảnh phẳng. Thêm: mỗi từ đứng cách bức tường của probe bao xa. */
+const probes = (() => {
+  let memo = null;
+  return () => {
+    if (memo) return memo;
+    const V = 20, D = 6, PER = 8, STR = [0, .3, .8, 1.5, 2.2, 2.4], r = rng(22);
+    const E = seq(V, () => seq(D, () => gauss(r))), real = seq(V, t => t % 2), ctrl = seq(3, () => { const k = seq(V, () => r()), top = new Set(seq(V).sort((a, b) => k[a] - k[b] || a - b).slice(0, V / 2)); return seq(V, t => +top.has(t)); }), labs = [real, ...ctrl];
+    const tokens = (l, seed) => { const q = rng(seed), out = []; for (let t = 0; t < V; t++) for (let i = 0; i < PER; i++) out.push([t, seq(D, j => E[t][j] + STR[l] * (2 * real[t] - 1) / Math.sqrt(D) + .3 * gauss(q))]); return out; };
+    const dot = (a, b) => { let s = 0; for (let i = 0; i < D; i++) s += a[i] * b[i]; return s; };
+    const fit = (X, y) => { let w = Array(D).fill(0), b = 0; for (let s = 0; s < 300; s++) { const g = Array(D).fill(0); let gb = 0; X.forEach((x, i) => { const e = sig(dot(w, x) + b) - y[i]; gb += e; for (let j = 0; j < D; j++) g[j] += e * x[j]; }); w = w.map((a, j) => a - .5 * g[j] / X.length); b -= .5 * gb / X.length; } return {w, b}; };
+    const near = (tr, x) => { let best = 1e9, k = 0; tr.forEach((z, i) => { let d = 0; for (let j = 0; j < D; j++) d += (z[1][j] - x[j]) ** 2; if (d < best) { best = d; k = i; } }); return tr[k][0]; };
+    memo = {labs, at: seq(6, l => {
+      const tr = tokens(l, 100 + l), te = tokens(l, 200 + l), who = te.map(([, x]) => near(tr, x));
+      return labs.map(lab => {
+        const {w, b} = fit(tr.map(z => z[1]), tr.map(z => lab[z[0]])), n = Math.hypot(...w), side = w.map(x => x / n), j = side.reduce((a, x, i) => Math.abs(x) < Math.abs(side[a]) ? i : a, 0), e = seq(D, i => +(i === j) - side[j] * side[i]), m = Math.hypot(...e);
+        const spot = seq(V, t => { const z = te.filter(q => q[0] === t).map(q => q[1]); return [sum(z.map(x => (dot(w, x) + b) / n)) / PER, sum(z.map(x => dot(e, x) / m)) / PER]; });
+        return {spot, lin: sum(te.map(([t, x]) => +(+(dot(w, x) + b > 0) === lab[t]))) / te.length, mem: sum(te.map(([t], i) => +(lab[who[i]] === lab[t]))) / te.length};
+      });
+    })};
+    return memo;
+  };
+})();
+
+/* Mỗi tầng là một lớp. Tháp trái tô màu theo nhãn thật, tháp phải tô theo nhãn bốc thăm. Bóng sai phía tường là từ bị đoán sai. */
+SPACE.in1layers = {
+  view: {at: [0, 0, 1.42], span: 4.7, yaw: -9, pitch: 17, floor: -.05},
+  own: () => ({c: 0, t: -1}),
+  make(v, u) {
+    const T = probes(), lin = v.m === 'lin', Z = l => l * .62, cx = [-1.42, 1.42], acc = (l, j) => T.at[l][j][v.m], two = l => [acc(l, 0), (acc(l, 1) + acc(l, 2) + acc(l, 3)) / 3], tall = .42;
     return {draw(w, s, {k}) {
-      const x = K.stage(xs.map(a => [a]), s)[0], d = D(x, g), y = Y(g), fr = Y(.4) - .5, drift = k > 1 && g > .45;
-      w.sheet([X(-3), fr, 0], [X(6), 0, 0], [0, Y(2.5) - fr, 0], 's3', {o: .6});
-      [-1, 1].forEach(a => { w.rod([X(a), fr, .012], [X(a), Y(2.5), .012], .02, 'g', {tip: `Điểm gốc $${a > 0 ? '+1' : '-1'}$`}); w.text([X(a), fr, 0], a > 0 ? '+1' : '−1', {c: 'g', w: 700, dy: 13}); });
-      if (g < 2.48) w.skin((a, b) => { const q = mix(-3, 3, a), z = mix(g, 2.5, b); return [X(q), Y(z), f(q, z)]; }, {n: [48, Math.max(3, Math.round((2.5 - g) * 15))], c: 's3', c2: 'b', lo: 0, hi: 1, o: .95, wire: 4});
-      w.skin((a, b) => { const q = mix(-3, 3, a); return [X(q), y, f(q, g) * b]; }, {n: [48, 1], c: 'b', o: .5, wire: 0}); w.line(seq(81, i => { const q = mix(-3, 3, i / 80); return [X(q), y, f(q, g) + .01]; }), 'b', {r: .032});
-      const top = [X(x), y - .02, f(x, g) + .11], low = y - .22; w.dash(top, [X(x), low, .03], 'o', {r: .013}); w.ball(top, .12, 'o', {tip: `Đang đứng ở $x=${NM(x)}$, score là $${NM(Math.round((d - x) / g / g * 100) / 100 || 0)}$`});
-      w.ball([X(x), low, .04], .05, 'o'); if (Math.abs(d - x) > .03) w.arrow([X(x), low, .05], [X(d), low, .05], 'o', {r: .045, tip: `Mũi tên dài $${NM(Math.abs(d - x))}$, tới $${NM(d)}$`}); w.ring([X(d), low, .03], .13, [0, 0, 1], 'o', {r: .02, m: 24});
-      if (drift) w.line(seq(41, i => { const z = mix(.4, g, i / 40); return [X(D(x, z)), Y(z) - .22, .02]; }), 'p', {r: .02});
-      w.grip('sig', [X(3) + .1, y, .04], {r: .12, c: 'b', move: 'y', label: 'Mức nhiễu σ', val: N(g)}); w.text([X(3), y, 0], `σ = ${N(g)}`, {c: 'b', w: 700, dy: -18, dx: 4});
-      w.hud(200, 291, drift ? 'vệt tím: điểm đoán đã trôi thế nào khi σ tăng dần' : 'độ cao: mật độ sau khi cộng nhiễu', {c: drift ? 'p' : 'd', z: 12});
+      const spot = (l, j, t) => { const [a, b] = T.at[l][j].spot[t]; return [cx[j ? 1 : 0] + .9 * Math.tanh(a * .62), .52 * Math.tanh(b * .6), Z(l) + .1]; };
+      seq(6, l => {
+        const o = l ? ease(s(l)) : 1, [a, b] = two(l); if (!o) return;
+        [0, 1].forEach(q => {
+          const j = q ? 1 + u.c : 0, lab = T.labs[j]; w.box([cx[q], 0, Z(l)], [2.05, 1.25, .03], l === k ? 's3' : 'l', {o: l === k ? o : .55 * o, tip: `Lớp ${l}, ${q ? `nhãn bốc thăm lần ${u.c + 1}` : 'nhãn thật'}: đúng ${pc(acc(l, j))}`});
+          if (lin) w.box([cx[q], 0, Z(l) + tall / 2], [.025, 1.25, tall], 'g', {o: .4 * o});
+          seq(20, t => {
+            const p0 = spot(Math.max(0, l - 1), j, t), p1 = spot(l, j, t), p = w.lerp(p0, p1, l ? ease(s(l)) : 1), me = u.t === t, right = lin ? (T.at[l][j].spot[t][0] > 0) === !!lab[t] : true, c = lab[t] ? 'b' : 'o';
+            if (!lin) w.box([p[0], p[1], Z(l) + .025], [.2, .2, .02], c, {o: .45 * o});
+            w.ball(p, me ? .1 : .062, c, {o, tap: 'w' + t, label: `Từ số ${t + 1}`, tip: `Từ số ${t + 1}, nhãn ${lab[t] ? 'xanh' : 'cam'}${lin ? right ? ', đứng đúng phía' : ', đứng sai phía' : ', có ô nhớ riêng'}`});
+            if (me && l && s(l) === 1) w.rod(p0, p1, .018, 't', {o: .8});
+          });
+        });
+        w.box([0, 0, Z(l) + .06], [Math.max(.012, (a - b) * 1.7) * o, .12, .12], 'g', {o, tip: `Lớp ${l}: nhãn thật hơn đối chứng ${N(100 * (a - b), 1)} điểm`});
+      });
+      const now = two(k); w.text([cx[0] - 1.06, 0, Z(k)], 'lớp ' + k, {a: 'end', dx: -4, w: 700});
+      w.hud(98, 268, 'nhãn thật', {c: 'b', w: 700}); w.hud(98, 288, pc(now[0]), {c: 'b', w: 700, z: 16}); w.hud(302, 268, 'nhãn bốc thăm', {c: 'o', w: 700}); w.hud(302, 288, pc(now[1]), {c: 'o', w: 700, z: 16}); w.hud(200, 288, `chênh ${N(100 * (now[0] - now[1]), 1)} điểm`, {c: 'g', w: 700});
+      w.box([cx[1] + .9, -.95, .1], [.24, .24, .24], 'p', {spin: .4, tap: 'lab', label: 'Bốc thăm nhãn lại', tip: `Đang xem lần bốc ${u.c + 1} trong 3. Con số dưới tháp là trung bình cả ba.`});
     }};
   },
-  say({k, v}) { const x = [2.4, 1, .3, -.3, -1.8][k], d = Math.tanh(x / v.s / v.s); return `Mũi tên dưới sàn đi từ $${NM(x)}$ tới $${NM(d)}$. Kéo núm xanh ra xa để tăng $\\sigma$.`; },
-  grab: {sig(p, {set}) { set('s', p[1] / 1.75 + 1.45); }}
+  say({k, u, v}) { const T = probes(); if (u.t >= 0) return `Từ số ${u.t + 1}: nhãn thật là ${T.labs[0][u.t] ? 'xanh' : 'cam'}, nhãn bốc thăm lần này là ${T.labs[1 + u.c][u.t] ? 'xanh' : 'cam'}.`; return v.m === 'mem' ? 'Probe này cho mỗi từ một ô nhớ riêng, nên nhãn nào nó cũng thuộc.' : k < 1 ? 'Tường xanh lá là probe. Bóng xanh nên đứng bên phải, bóng cam bên trái. Chạm khối tím để bốc nhãn khác.' : 'Càng lên cao, tháp trái càng tách hẳn hai màu. Chạm vào một quả bóng để theo nó qua các lớp.'; },
+  press(id, {u}) { if (id === 'lab') u.c = (u.c + 1) % 3; else { const t = +id.slice(1); u.t = u.t === t ? -1 : t; } }
 };
 
-/* Từ trái sang phải nhiễu giảm dần. Mặt đất gợn thành hai dãy núi, mỗi lần chạy trèo lên một dãy. */
-SPACE.odesde = {
-  view: {at: [.1, -.15, .35], span: 6.1, yaw: -22, pitch: 42, floor: -.02},
-  own: () => ({x: 1.2, seed: 0}),
+/* Mặt đất là activation, độ cao là xác suất. Màu của vùng là token đang dẫn đầu. */
+SPACE.in1lens = {
+  view: {at: [.62, .5, .55], span: 4.5, yaw: -22, pitch: 44, floor: -.05},
+  own: () => ({d: [1.2, 0]}),
   make(v, u) {
-    const sde = v.m === 's', n = 60, sg = i => 3 * (.06 / 3) ** (i / n), parts = (x, g) => { const q = g * g + .03; return [.4 * Math.exp(-((x - 1) ** 2) / 2 / q), .6 * Math.exp(-((x + 1) ** 2) / 2 / q), q]; };
-    const sc = (x, g) => { const [a, b, q] = parts(x, g); return ((a * (1 - x) + b * (-1 - x)) / (a + b + 1e-300)) / q; }, den = (x, g) => { const [a, b, q] = parts(x, g); return ((a + b) / Math.sqrt(q)) ** .6 * .85; };
-    const run = j => { const r = K.rng(11 + j * 37 + u.seed * 1009); let x = u.x; const p = [x]; for (let i = 0; i < n; i++) { const d = sg(i) ** 2 - sg(i + 1) ** 2; x += sde ? d * sc(x, sg(i)) + Math.sqrt(d) * K.gauss(r) : d / 2 * sc(x, sg(i)); p.push(x); } return p; };
-    const rs = seq(4, run), X = i => (i / n - .5) * 5.2, Y = y => clamp(y, -4, 4) * .5, up = rs.filter(p => p.at(-1) > 0).length, col = ['b', 'o', 'p', 'r'];
+    const U = [[2, 0], [0, 2], [-1, -1]], W = ['Hà Nội', 'Huế', 'là'], col = ['g', 'o', 'd'], wr = [[.2, .4], [.4, .6], v.w === 'on' ? u.d : [0, 0]], hs = [[0, 0]], H = 1.6; wr.forEach(d => hs.push([hs.at(-1)[0] + d[0], hs.at(-1)[1] + d[1]]));
+    const prob = h => soft(U.map(q => ip(q, h))), top = h => Math.max(...prob(h)) * H, land = (i, h) => { const p = prob(h); return Math.max(p[i], Math.max(...p) - .03) * H; };
     return {
-      up, caps: [`Bốn lần chạy cùng bắt đầu ở ${minus(u.x)}, tại mức nhiễu cao nhất.`, sde ? 'Nhiễu còn lớn, và các đường tách nhau ngay.' : 'Nhiễu còn lớn, nhưng bốn đường vẫn là một.', sde ? 'Mỗi bước kéo điểm về phía dữ liệu rồi thêm chút nhiễu mới.' : 'Không có nhiễu mới nên không có gì để tách chúng ra.', sde ? 'Nhiễu nhỏ dần và mỗi đường chọn một cụm.' : 'Nhiễu nhỏ dần và cả bốn đường cùng chọn một cụm.', `Kết quả: ${up} lần về cụm $+1$, ${4 - up} lần về cụm $-1$.`],
+      hs, prob,
+      caps: hs.map((h, i) => { const p = prob(h); return i === 0 ? 'Chưa lớp nào ghi gì: activation ở gốc, ba token ngang nhau.' : `Lớp ${i} ghi (${N(wr[i - 1][0])}; ${N(wr[i - 1][1])}), activation tới (${N(h[0])}; ${N(h[1])}). Hà Nội ${pc(p[0])}, Huế ${pc(p[1])}.`; }),
       draw(w, s, {k}) {
-        const t = K.stage([0, .25, .5, .75, 1].map(a => [a]), s)[0], P = (x, i, z) => [X(i), Y(x), den(clamp(x, -4, 4), sg(i)) + z];
-        w.skin((a, b) => { const i = a * n, y = mix(-4, 4, b); return [X(i), Y(y), den(y, sg(i))]; }, {n: [44, 50], c: 's3', c2: 'g', lo: 0, hi: 1.6, wire: 0, o: .95});
-        rs.forEach((p, j) => { const m = K.part(p.map((x, i) => [i, x]), t).map(([i, x]) => P(x, i, sde ? .035 : .03 + j * .035)); if (m.length > 1) w.line(m, col[j], {r: sde ? .026 : .085 - j * .021}); if (k) w.ball(w.add(m.at(-1), [0, 0, .04]), sde ? .085 : .12 - j * .02, col[j], {tip: `Lần chạy ${j + 1}: đang ở $${NM(p[Math.round(t * n)])}$`}); });
-        [-1, 1].forEach(a => w.text([X(n), Y(a), den(a, .06)], a > 0 ? 'cụm +1' : 'cụm −1', {c: 'g', w: 700, a: a > 0 ? 'middle' : 'start', dx: a > 0 ? 0 : 9, dy: a > 0 ? -20 : 6}));
-        w.grip('start', P(u.x, 0, .1), {r: .13, c: 't', move: 'y', label: 'Điểm đầu chung', val: N(u.x)});
-        w.box([X(0) + .5, Y(-4) - .1, .14], [.28, .28, .28], 'o', {tap: 'again', label: 'Gieo lại nhiễu cho cả bốn lần', spin: u.seed * .7 + .4}); w.text([X(0) + .5, Y(-4) - .1, .1], 'gieo lại', {c: 'o', w: 700, a: 'start', dx: 16});
-        w.text([X(0), Y(4), 0], 'nhiều nhiễu', {c: 'd', dy: -10}); w.text([X(n), Y(-4), 0], 'sạch', {c: 'd', dy: 13});
+        const h = stage(hs, s), p = prob(h), up = (q, z = .04) => [q[0], q[1], top(q) + z];
+        U.forEach((q, i) => w.surf((x, y) => land(i, [x, y]), {x: [-1.2, 2.4], y: [-1.1, 2], n: [40, 36], c: col[i], lo: 0, hi: H, o: 1, wire: 4}));
+        [[2.05, -.45, 0], [-.55, 1.75, 1], [-.8, -.65, 2]].forEach(([x, y, i]) => w.text([x, y, prob([x, y])[i] * H], W[i], {w: 700, c: i === 2 ? 't' : col[i], dy: -10}));
+        hs.forEach((q, i) => { if (!i || !s(i) || (q[0] === hs[i - 1][0] && q[1] === hs[i - 1][1])) return; const e = i === k ? h : q, a = hs[i - 1]; w.line(seq(17, j => up([mix(a[0], e[0], j / 16), mix(a[1], e[1], j / 16)])), 'b', {r: .03}); });
+        hs.forEach((q, i) => { if (i < k || s(i) === 1) w.ball(up(q), .055, 'b', {tip: i ? `Sau lớp ${i}: ${W.map((n, j) => `${n} ${pc(prob(q)[j])}`).join(', ')}` : 'Gốc: ba token ngang nhau'}); });
+        if (k === 3 && s(3) === 1) w.grip('d', up(h, .13), {r: .13, c: 'b', label: 'Lớp 3 đẩy activation tới đâu', val: `${N(wr[2][0])}; ${N(wr[2][1])}`}); else w.ball(up(h, .13), .13, 'b', {tip: 'Activation của token cuối'});
+        const lead = p.indexOf(Math.max(...p)); w.hud(200, 290, k ? `nếu dừng ở đây: ${W[lead]} ${pc(p[lead])}` : 'nếu dừng ở đây: ba token bằng nhau', {w: 700, c: k ? (lead === 2 ? 't' : col[lead]) : 'd'});
       }};
   },
-  say({k, u, v}) { const {up} = SPACE.odesde.make(v, u); return k < 4 ? 'Kéo chấm đậm để đổi điểm đầu, chạm khối cam để gieo nhiễu khác.' : v.m === 's' ? `Lần gieo này: ${up} đường về $+1$, ${4 - up} đường về $-1$. Chạm khối cam để gieo lại.` : `Gieo lại bao nhiêu lần cũng vậy: cả bốn về $${up ? '+1' : '-1'}$. Chỉ dời điểm đầu mới đổi được kết quả.`; },
-  grab: {start(p, {u}) { u.x = clamp(Math.round(p[1] / .5 * 10) / 10, -3, 3); }},
-  press(id, {u}) { u.seed++; }
+  say({k, u, v}) { const m = SPACE.in1lens.make(v, u), p = m.prob(m.hs[3]), g = p[0] > p[1]; return k < 1 ? 'Bóng đứng ở vùng màu nào thì token ấy dẫn đầu. Chỗ càng cao thì nó càng chắc chắn.' : k < 3 ? 'Mỗi lớp đẩy quả bóng đi một đoạn trên bản đồ này. Bản đồ thì đứng yên.' : v.w === 'off' ? 'Lớp 3 bị tắt nên bóng không đi tiếp. Nắm bóng kéo đi là bật lớp 3 lại.' : g ? 'Lớp 3 đã đưa bóng qua khỏi rãnh giữa hai vùng. Kéo bóng lùi lại xem lúc nào Huế thắng.' : 'Bóng còn ở phía Huế. Kéo nó sang phải, qua khỏi rãnh, thì Hà Nội dẫn đầu.'; },
+  grab: {d(p, {u, v, set}) { if (v.w === 'off') set('w', 'on'); u.d = [clamp(snap(p[0] - .6, .1), -1.2, 1.6), clamp(snap(p[1] - 1, .1), -1.6, .8)]; }}
+};
+
+/* Ba hướng chen trong mặt phẳng. Nhấc chúng lên chiều thứ ba thì đứng vuông góc được và thôi ăn bớt nhau. */
+const LIFT = Math.asin(Math.sqrt(1 / 3)) * 180 / Math.PI;
+SPACE.in2pack = {
+  view: ({u, v}) => { const f = u.up / LIFT, all = v.f === '111'; return {at: [0, -.04, -.02 + f * (all ? .7 : .3)], span: 2.55 + f * (all ? 1.1 : .45), yaw: 20, pitch: 40 - 12 * f, floor: -.03}; },
+  own: () => ({up: 0}),
+  make(v, u) {
+    const [c, z] = vec(u.up), D = [0, 120, 240].map(a => { const d = vec(a); return [c * d[0], c * d[1], z]; }), f = [...v.f].map(Number), x = [0, 1, 2].map(j => sum(f.map((a, i) => a * D[i][j]))), g = ip(D[0], D[1]), raw = D.map(d => { const a = ip(d, x); return Math.abs(a) < 1e-9 ? 0 : a; }), out = raw.map(a => Math.max(0, a)), err = sum(out.map((a, i) => (a - f[i]) ** 2)), col = ['b', 'o', 'g'], on = seq(3).filter(i => f[i]), flat = u.up < .01, nice = (a, d = .005) => Math.abs(a) < d ? 0 : a, show = l => l.map(a => N(nice(a), 2)).join('; ');
+    const steps = [[0, 0, 0]]; on.forEach(i => steps.push(steps.at(-1).map((a, j) => a + D[i][j])));
+    return {
+      err, g,
+      caps: [`Ba hướng lệch nhau ${N(Math.acos(clamp(g, -1, 1)) * 180 / Math.PI, 0)} độ. Tích vô hướng của hai hướng bất kỳ là ${N(nice(g), 2)}.`, `Cộng các hướng được bật, activation là (${(flat ? x.slice(0, 2) : x).map(a => N(nice(a, .0005), 3)).join('; ')}).`, `Lấy tích vô hướng với từng hướng, đọc thô ra ${show(raw)}.`, `ReLU bỏ phần âm, còn ${show(out)}. Tổng bình phương sai số là ${N(nice(err), 2)}.`],
+      draw(w, s) {
+        w.disc([0, 0, -.02], 1.2, [0, 0, 1], 's3', {o: .75}); w.ring([0, 0, -.015], 1, [0, 0, 1], 'd', {r: .006, o: .6});
+        const q = s(1) * on.length, k = Math.floor(q), path = steps.slice(0, k + 1); if (q % 1 > 0) path.push(w.lerp(steps[k], steps[k + 1], q - k)); const tip = path.at(-1);
+        D.forEach((d, i) => {
+          const val = mix(raw[i] * ease(s(2)), out[i], ease(s(3))), e = d.map(a => a * val);
+          w.arrow([0, 0, 0], d, col[i], {r: .02, head: .13, o: f[i] ? 1 : .5, tap: 'f' + i, label: `Bật tới feature ${i + 1}`, tip: `Hướng của feature ${i + 1}, ${f[i] ? 'đang bật với độ lớn $1$' : 'đang tắt'}`}); if (!flat) w.dash(d, [d[0], d[1], 0], 'd', {r: .006, gap: .1});
+          w.text(d.map((a, j) => a * 1.13 + (j === 2 ? .02 : 0)), s(2) > .5 ? `${i + 1}: ${N(nice(val), 2)}` : i + 1, {w: 700, c: val < -.01 ? 'r' : col[i], z: 15, dy: i === 1 ? -8 : i === 2 ? 8 : 14, dx: i === 2 ? -14 : i ? 0 : 16});
+          if (Math.abs(val) > .01) w.rod([0, 0, 0], e, .05, val < 0 ? 'r' : col[i], {tip: `Đọc lại feature ${i + 1} được $${NM(val, 2)}$`}); if (s(2) && !s(3) && w.len(w.sub(x, e)) > .05) w.dash(x, d.map(a => a * raw[i]), 'd', {r: .009, gap: .09, o: s(2)});
+        });
+        if (s(1)) { w.line(path, 'p', {r: .012}); w.ball(tip, .085, 'p', {tip: `Activation, tổng của ${on.length} hướng đang bật`}); }
+        w.grip('up', D[0].map(a => a * .99), {r: .075, c: 'b', move: 'z', label: 'Nhấc ba hướng lên chiều thứ ba', val: N(u.up, 0) + ' độ'});
+        w.hud(200, 290, s(3) > .5 ? `sai số ${N(nice(err), 2)}` : s(1) > .5 ? 'bóng tím: activation' : flat ? 'chỉ có hai chiều để đặt ba hướng' : 'đang mượn chiều thứ ba', {w: s(3) > .5 ? 700 : 500, c: s(3) > .5 ? (err > .01 ? 'r' : 'g') : s(1) > .5 ? 'p' : 'd', z: s(3) > .5 ? 16 : 13});
+      }};
+  },
+  say({k, u, v}) { const e = SPACE.in2pack.make(v, u).err; return u.up > LIFT - .5 ? 'Có đủ ba chiều thì ba hướng vuông góc với nhau, đọc lại đúng hoàn toàn.' : u.up ? `Đang nhấc lên ${N(u.up, 0)} độ. Ba hướng bớt chen nhau${k > 2 ? `, sai số còn $${NM(e, 2)}$` : ''}.` : k < 2 ? 'Nắm quả bóng xanh ở đầu hướng 1 rồi nhấc lên: ba hướng sẽ mượn thêm một chiều.' : 'Thanh đậm là phần đọc lại được, mũi tên mảnh dài đúng bằng 1. Thử nhấc quả bóng xanh lên cao.'; },
+  press(id, {set}) { set('f', ['100', '110', '111'][+id.slice(1)]); },
+  grab: {up(p, {u}) { const a = Math.asin(clamp(p[2], 0, .5774)) * 180 / Math.PI; u.up = a > LIFT - 1.5 ? LIFT : Math.round(a); }}
+};
+
+/* 400 activation của cảnh phẳng. Độ cao là phần sai khi dựng lại bằng một hướng: mỗi hướng khoét một rãnh. */
+const cloud = (() => { const r = rng(5), D = []; while (D.length < 400) { const f = seq(3, () => r() < .15 ? .5 + .5 * r() : 0), d = vec([76, 104][+(r() < .5)]); if (f.some(a => a)) D.push([0, 1].map(j => f[0] * d[j] + f[1] * vec(210)[j] + f[2] * vec(330)[j])); } return D; })();
+const power = sum(cloud.map(x => ip(x, x))), pickOne = A => cloud.map(x => { let k = -1, b = 0; A.forEach((a, i) => { const c = ip(a, x); if (c > b) { b = c; k = i; } }); return [k, b]; }), learnt = {};
+const learn = (m, rot) => learnt[m + '/' + rot] || (learnt[m + '/' + rot] = (() => {
+  let A = seq(m, i => vec(rot + 360 * i / m)); const keep = [A];
+  for (let t = 1; t <= 40; t++) { const S = A.map(() => [0, 0]); pickOne(A).forEach(([k, c], n) => { if (k >= 0) { S[k][0] += c * cloud[n][0]; S[k][1] += c * cloud[n][1]; } }); A = S.map((s, i) => { const n = Math.hypot(...s); return n > 0 ? [s[0] / n, s[1] / n] : A[i]; }); if (t <= 3 || t === 40) keep.push(A); }
+  return keep.map(B => { const z = pickOne(B), used = new Set(z.map(q => q[0])); return {ang: B.map(a => (Math.atan2(a[1], a[0]) * 180 / Math.PI + 360) % 360), err: 1 - sum(z.map(q => q[1] ** 2)) / power, dead: B.map((_, i) => !used.has(i))}; });
+})());
+SPACE.in2dict = {
+  view: {at: [0, .02, .2], span: 3.45, yaw: -16, pitch: 50, floor: -.03},
+  own: () => ({rot: 20}),
+  make(v, u) {
+    const S = learn(+v.m, u.rot), last = S.at(-1), far = (a, b) => Math.abs((a - b + 540) % 360 - 180), kind = last.ang.map((a, i) => last.dead[i] ? 'd' : [76, 90, 104, 210, 330].some(b => far(a, b) < 6) ? 'b' : 'o'), n = c => kind.filter(k => k === c).length, R = 1.25, Q = .85;
+    const turn = S.reduce((l, q) => { l.push(q.ang.map((a, i) => l.length ? l.at(-1)[i] + ((a - l.at(-1)[i] + 900) % 360 - 180) : a)); return l; }, []);
+    return {
+      last,
+      caps: S.map((q, i) => i === 0 ? `Đặt ${v.m} hướng cách đều nhau. Sai số dựng lại là ${pc(q.err)}.` : i < 4 ? `Vòng ${i}: mỗi hướng xoay về phía các điểm đã chọn nó. Sai số còn ${pc(q.err)}.` : `Sau 40 vòng, sai số ${pc(q.err)}: ${n('b')} hướng trúng feature, ${n('o')} hướng nằm chỗ khác, ${n('d')} hướng không ai chọn.`),
+      draw(w, s, {x: t}) {
+        const A = stage(turn, s), dir = A.map(vec), e = stage(S.map(q => [q.err]), s)[0], end = s(4) > .5, miss = (x, y) => { let b = 0; for (const d of dir) b = Math.max(b, d[0] * x + d[1] * y); return Math.max(0, x * x + y * y - b * b); };
+        w.skin((a, r) => { const x = R * r * Math.cos(a * 2 * Math.PI), y = R * r * Math.sin(a * 2 * Math.PI); return [x, y, miss(x, y) * Q]; }, {n: [96, 10], c: 's3', c2: 'r', lo: 0, hi: .95, o: .95, wire: 0});
+        cloud.forEach((p, i) => { if (i % 3 === 0) { const m = miss(...p); w.ball([p[0], p[1], m * Q + .02], .026, 't', {tip: `Một activation, phần sai là $${NM(100 * m / ip(p, p), 0)}\\%$`}); } });
+        dir.forEach((d, i) => { const c = end ? kind[i] : 'b', tip = end ? c === 'd' ? 'Không activation nào chọn hướng này' : c === 'b' ? 'Hướng này trúng một feature thật' : 'Hướng này không trùng feature nào' : `Hướng ${i + 1} của từ điển`; w.arrow([0, 0, .03], [d[0] * 1.36, d[1] * 1.36, .03], c, {r: end && c === 'd' ? .012 : .022, head: .13, tip}); });
+        [76, 104, 210, 330].forEach(a => { const d = vec(a); w.box([d[0] * 1.5, d[1] * 1.5, .1], [.09, .09, .22], 'g', {spin: a * Math.PI / 180, tip: 'Một feature thật đã tạo ra dữ liệu'}); });
+        if (t < .02) w.grip('rot', [dir[0][0] * 1.4, dir[0][1] * 1.4, .05], {r: .09, c: 'b', label: 'Xoay chỗ đặt ban đầu', val: u.rot + ' độ'});
+        w.hud(14, 290, 'cọc xanh lá: feature thật', {a: 'start', z: 12, c: 'g'}); w.hud(386, 290, `sai số ${pc(e)}`, {a: 'end', w: 700, z: 16, c: 'r'}); if (end && n('o')) w.hud(14, 272, 'cam: nằm chỗ khác', {a: 'start', z: 12, c: 'o'});
+      }};
+  },
+  say({k, u, v}) { const m = SPACE.in2dict.make(v, u).last; return k < 1 ? 'Chỗ càng đỏ và cao thì dựng lại càng sai. Nắm đầu mũi tên để đổi chỗ xuất phát.' : k < 4 ? 'Mỗi hướng khoét một rãnh. Cả vòng cùng xoay để các chấm rơi vào đáy rãnh.' : `Xuất phát từ ${u.rot} độ, sai số cuối là $${NM(100 * m.err, 1)}\\%$. Đổi chỗ xuất phát rồi chạy lại, các hướng có thể dừng ở chỗ khác.`; },
+  grab: {rot(p, {u}) { u.rot = (snap(Math.atan2(p[1], p[0]) * 180 / Math.PI, 5) + 360) % 360; }}
+};
+
+/* Mặt đất là mọi prompt có thể có, độ cao là xác suất trả lời "có". Sửa trọng số là nghiêng cả mặt này. */
+SPACE.in4twin = {
+  view: {at: [1.2, .7, .52], span: 4.75, yaw: -24, pitch: 36, floor: -.03},
+  own: () => ({q: [4.2, 2.8]}),
+  make(v, u) {
+    const a = [.5, -1], d = v.m === 'a' ? [-1, 0] : [0, 5], b = [a[0] + d[0], a[1] + d[1]], use = [4, 0], odd = [0, 2], S = .62, H = 1.45, Z0 = H + .3, many = seq(8, i => [2 + .4 * i, .09 * (i % 2 ? -1 : 1) * (1 + i % 3)]), pr = (w, x) => sig(ip(w, x)), P0 = [use, odd].map(x => pr(a, x)), P1 = [use, odd].map(x => pr(b, x));
+    return {
+      caps: [`Trước khi sửa: prompt thường được trả lời “có” $${NM(100 * P0[0], 0)}\\%$, prompt lạ $${NM(100 * P0[1], 0)}\\%$.`, `Cộng vào trọng số một mũi tên dài $${NM(Math.hypot(...d), 0)}$.`, `Prompt thường: điểm số đổi $${NM(ip(d, use), 0)}$, xác suất “có” thành $${NM(100 * P1[0], 0)}\\%$.`, `Prompt lạ: điểm số đổi $${NM(ip(d, odd), 0)}$, xác suất “có” thành $${NM(100 * P1[1], P1[1] > .99 ? 2 : 0)}\\%$.`],
+      draw(w, s) {
+        const e = ease(s(2)), c = [mix(a[0], b[0], e), mix(a[1], b[1], e)], at = (x, m = c) => [x[0] * S, x[1] * S, pr(m, x) * H], two = x => `$${NM(100 * pr(a, x), 0)}\\%$ ${e ? `thành $${NM(100 * pr(c, x), 0)}\\%$` : ''}`;
+        w.surf((x, y) => pr(c, [x / S, y / S]) * H, {x: [-1 * S, 5 * S], y: [-1.6 * S, 4.2 * S], n: [36, 36], c: 's3', c2: 'g', lo: 0, hi: H, o: .9, wire: 4});
+        many.forEach(x => w.ball(w.add(at(x), [0, 0, .05]), .055, 'b', {tip: `Một prompt thường gặp, trả lời “có” ${two(x)}`}));
+        [[use, 'b', 'thường', s(2)], [odd, 'p', 'lạ', s(3)]].forEach(([x, col, name, on], i) => {
+          const z = at(x), o = at(x, a); if (e && Math.abs(z[2] - o[2]) > .06) { w.rod(o, z, .02, col, {o: .8}); w.ring(o, .09, [0, 0, 1], col, {r: .012, m: 20}); }
+          w.ball(w.add(z, [0, 0, .09]), .1, col, {tip: `Prompt ${name}: “có” ${two(x)}`}); w.text(w.add(z, [0, 0, .2]), `${name} ${N(100 * (i && on < .5 ? P0[i] : pr(c, x)), 0)}%`, {w: 700, c: col, dy: -10, o: i && e && on < 1 ? Math.max(1 - e, on) : 1});
+        });
+        const g = ease(s(1)), W0 = [2.6 * S, v.m === 'a' ? 0 : -1 * S, Z0], tip = [W0[0] + d[0] * S * g, W0[1] + d[1] * S * g, Z0];
+        if (s(1)) { w.arrow(W0, tip, 'o', {r: .035, tip: `Thay đổi trọng số, dài $${NM(Math.hypot(...d), 0)}$`}); w.text(w.lerp(W0, tip, v.m === 'a' ? 1 : .75), 'thay đổi: ' + N(Math.hypot(...d), 0), {w: 700, c: 'o', a: 'end', dx: v.m === 'a' ? -9 : -14, dy: 2, o: s(1)}); }
+        const q = at(u.q); w.grip('q', w.add(q, [0, 0, .08]), {r: .09, c: 'r', label: 'Prompt của bạn', val: `có ${N(100 * pr(c, u.q), 0)}%`}); if (e && Math.abs(q[2] - at(u.q, a)[2]) > .06) w.rod(at(u.q, a), q, .015, 'r', {o: .8});
+        w.hud(14, 290, 'cao = xác suất trả lời “có”', {a: 'start', c: 'd', z: 12});
+      }};
+  },
+  say({k, u, v}) { const a = [.5, -1], b = v.m === 'a' ? [-.5, -1] : [.5, 4], p = m => 100 * sig(ip(m, u.q)); return k < 2 ? `Quả bóng đỏ là prompt của bạn, đang được trả lời “có” $${NM(p(a), 0)}\\%$. Kéo nó đi khắp mặt này.` : `Prompt của bạn: từ $${NM(p(a), 0)}\\%$ thành $${NM(p(b), 0)}\\%$. ${v.m === 'a' ? 'Kéo nó sang trái, về mép dốc, xem chỗ nào không đổi.' : 'Kéo nó về hàng bóng xanh xem nó đổi bao nhiêu.'}`; },
+  grab: {q(p, {u}) { u.q = [clamp(snap(p[0] / .62, .1), -.8, 4.8), clamp(snap(p[1] / .62, .1), -1.4, 4)]; }}
 };
 
 }

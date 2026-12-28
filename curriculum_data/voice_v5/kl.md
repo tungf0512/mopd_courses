@@ -23,7 +23,7 @@ Cùng một teacher, hai student. Đo theo một chiều KL thì student này g�
 - Phân biệt KL tính trên cả từ điển với ước lượng từ một token được rút ra.
 - Biết các divergence khác trong GKD và bốn vai khác nhau của KL sau pretraining.
 .pre F2 về KL và bất đẳng thức Gibbs, bài 3 về vòng học OPD, KD5 về student bị bó buộc. B6 và HF3 đã dùng KL làm dây neo.
-.next KL1–KL3 về gộp nhóm, hình học và cách đo KL. Bài 5–6 về hai bên lệch nhau và nhiều teacher. U7 dùng KL để dự đoán mức quên.
+.next KL1–KL3 về gộp nhóm, hình học và cách đo KL. Bài 5–6 về hai bên lệch nhau và nhiều teacher. U7 dùng KL để dự đoán mức quên. OV4 chọn chiều KL.
 [[/]]
 
 Từ bài 3 tới giờ bạn dùng reverse KL mà chưa hỏi vì sao lại chọn chiều đó. Tại cùng một tiền tố, gọi $T$ là phân phối của teacher và $S$ là phân phối của student.

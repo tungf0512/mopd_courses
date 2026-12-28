@@ -1,0 +1,1 @@
+OV10.6 :: Dành cho bạn sắp tự cài OPD và muốn soát token đặc biệt, cách lấy mẫu và top-k trong mã trước khi đổi thuật toán.

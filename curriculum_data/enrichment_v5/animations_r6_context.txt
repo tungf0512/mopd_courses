@@ -1,0 +1,2 @@
+ov-self-distill | ov7ceil | Theo dõi chữ “Đầu” từ lúc teacher đọc lời giải tới khi trần hạ xuống, rồi so tổng lực của vị trí mở câu với phép tính.
+ov-agents | ov8pull | So lượt 2 với lượt 4: cùng một lỗi, cùng xác suất của student. Nhìn xem teacher đứng ở đâu khi số đoạn suy nghĩ cũ tăng lên.

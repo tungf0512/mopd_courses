@@ -1,0 +1,19 @@
+{
+ "lessons": {
+  "ov-failures": {
+   "from": [
+    "ov-rewards",
+    "sd-sequences"
+   ],
+   "to": "ov-recipes",
+   "role": "Đọc độ dài, hóa đơn và pass@K để biết OPD hỏng ở đâu",
+   "start": "OV9 cho bộ chấm và teacher cùng đặt advantage, và chỉ ra một điều hơi lạ: tại mỗi chỗ, điểm teacher chấm có trung bình không dương, nên cộng dồn thì đường ngắn thắng oan. SD1 thì cho thấy dừng câu cũng là một lần chọn token, có xác suất riêng. Ghép hai điều ấy lại, độ dài câu trở thành chỗ đầu tiên nên nhìn khi một lần chạy có vẻ không ổn.",
+   "recall": {
+    "q": "Nếu mỗi bước mô hình dừng với xác suất 0,01 thì câu dài trung bình bao nhiêu token? Giảm xác suất ấy còn một nửa thì sao?",
+    "a": "Trung bình 100 token, rồi thành 200. Lát nữa bạn sẽ thấy một lỗi chấm điểm kéo đúng xác suất này xuống gần 0."
+   },
+   "end": "Bạn đã đọc được câu ngắn dần, câu dài mãi, hóa đơn và đường pass@K, và biết nên soát chỗ nào trước khi đổi thuật toán. Nhưng khi máy móc đã đúng mà điểm vẫn đứng yên thì vặn núm nào? OV11 xem năm hệ thống thật đã chọn ra sao, rồi dựng một cây quyết định đi từ triệu chứng tới núm."
+  }
+ },
+ "chapters": {}
+}

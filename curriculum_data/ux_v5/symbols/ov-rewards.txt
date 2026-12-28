@@ -1,0 +1,10 @@
+$\gamma$ :: Hệ số chiết khấu; $\gamma=0$ nghĩa là mỗi token chỉ nhận điểm của chính nó :: OV9.2
+$\ell_t$ :: Log-tỉ số của token đã viết ở chỗ $t$: log xác suất teacher trừ log xác suất student :: OV9.3
+$R$ :: Phán quyết của bộ chấm cho cả câu: $+1$ nếu đúng, $-1$ nếu sai; riêng ví dụ A và B ở OV9.6 dùng thang $0$ và $1$ :: OV9.3
+$\hat A_t$ :: Điểm cuối cùng mà token $t$ nhận, dương thì đẩy lên, âm thì đẩy xuống :: OV9.3
+$p,\ q$ :: Xác suất của student và của teacher tại cùng một chỗ :: OV9.4
+$A^d_t$ :: Điểm tại chỗ của Residual Advantage: hiệu xác suất $q-p$ của token đã viết, trừ trung bình của hiệu ấy theo student :: OV9.4
+$\lambda$ :: Trọng số của phần teacher trong Residual Advantage; không nhân vào điểm của bộ chấm :: OV9.4
+$A^S_t$ :: Trong SD-OPD: student hiện tại so với mô hình gốc của nó, đã trừ trung bình; cho độ lớn :: OV9.7
+$A^T_t$ :: Trong SD-OPD: teacher so với student, đã trừ trung bình; chỉ dùng cái dấu :: OV9.7
+$\mathbf 1[\cdot]$ :: Bằng $1$ khi điều kiện trong ngoặc đúng, bằng $0$ khi sai :: OV9.7

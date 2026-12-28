@@ -1,0 +1,9 @@
+$\pi_\theta(v),\ \pi_T(v)$ :: Xác suất student và teacher dành cho token $v$ tại cùng một tiền tố :: OV4.2
+$D$ :: Reverse KL tại tiền tố đang xét, tức trung bình log-tỉ số student chia teacher, lấy theo student :: OV4.2
+$\ln\frac{\pi_\theta(v)}{\pi_T(v)}$ :: Log-tỉ số của một token: âm khi student cho ít hơn teacher :: OV4.2
+$H(\pi_T)$ :: Entropy của teacher tại một tiền tố, cao khi teacher thấy nhiều cách viết tiếp đều ổn :: OV4.4
+$\mathbb 1[\cdot]$ :: Cái khóa: bằng 1 khi điều kiện trong ngoặc đúng, bằng 0 khi sai :: OV4.4
+$0{,}8$ :: Ngưỡng entropy (nat) của EOPD. Ở OV4.6 cùng con số này còn là mức chênh xác suất để gọi là bỏ sót nặng :: OV4.4
+$\mathrm{JS}$ :: Mức bất đồng giữa hai bên, đo qua bản trộn đều của teacher và student :: OV4.6
+$K$ :: Số token đứng đầu của teacher được đem ra xếp hạng :: OV4.7
+$v_i$ :: Token đứng thứ $i$ trong bảng xếp hạng của teacher :: OV4.7

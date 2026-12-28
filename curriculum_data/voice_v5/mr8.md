@@ -18,7 +18,7 @@ Student học toán xong thì học code, học code xong thì học làm theo c
 - Tính mức quên và mức ảnh hưởng ngược từ bảng điểm theo giai đoạn.
 - So học lần lượt, học có ôn lại, học xen kẽ và MOPD.
 - Thiết kế thí nghiệm không lẫn ảnh hưởng của thứ tự học với ảnh hưởng của cách giao teacher.
-.pre B3 về học thật và học thuộc, U7 về lý do RL quên ít hơn SFT, O1 về những chỗ dữ liệu không phủ tới, MR3 đến MR6 về ngân sách, teacher, bước cập nhật và loại đích.
+.pre B3 về học thật và học thuộc, U7 về lý do RL quên ít hơn SFT, O1 về những chỗ dữ liệu không phủ tới, MR3 đến MR6 về ngân sách, teacher, bước cập nhật và loại đích. OV6 về lấy lại kỹ năng từ checkpoint cũ.
 .next MR9 dạy cách hỏi vặn từng con số trong bảng này, MR10 biến một miền đứng yên thành thí nghiệm.
 [[/]]
 

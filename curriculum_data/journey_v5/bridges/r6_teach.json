@@ -1,0 +1,27 @@
+{
+ "lessons": {
+  "ov-teacher-fit": {
+   "from": ["ov-divergence", "kd-capacity"],
+   "to": "ov-teacher-pool",
+   "role": "Đo xem teacher có hợp với tiền tố của student không",
+   "start": "OV4 cho thấy cùng một teacher, đổi chiều KL thì token bị bỏ sót mới được kéo lên. Suốt bài ấy teacher là thứ cho sẵn. Nhưng KD5 đã ngờ rằng thầy điểm cao chưa chắc dạy hay, mà chưa có cách kiểm. Giờ ta giữ nguyên loss, đổi người dạy, rồi đo xem lời dạy có tới được student không.",
+   "recall": {
+    "q": "Reverse KL kéo rất yếu lên token nào của student?",
+    "a": "Token mà student cho xác suất gần 0, vì lực bị nhân với chính xác suất ấy. Lát nữa ta đo xem bao nhiêu xác suất của teacher nằm ngoài những token student đang nghĩ tới."
+   },
+   "end": "Bạn đã có ba cây thước để chọn một teacher, và biết tách điểm tự giải khỏi điểm nối bài. Nhưng một câu trả lời có thể vừa làm toán, vừa viết mã, vừa theo khuôn. Một thầy có hợp với cả ba đoạn không? OV6 cho phép đổi thầy ngay giữa câu, và tìm thêm thầy ở chỗ ít ai ngờ."
+  },
+  "ov-teacher-pool": {
+   "from": ["ov-teacher-fit", "mi-teacher-complementarity"],
+   "to": "ov-self-distill",
+   "role": "Chọn thầy theo từng token và theo bài còn sai",
+   "start": "Ở OV5, thầy X và thầy Y đổi ngôi chỉ vì student sai nhiều hay ít, nên không có thầy nào tốt nhất cho mọi lúc. MI2 thì đếm được một thầy yếu bù thêm hai bài mà thầy mạnh bó tay. Ghép hai ý lại, ta cần một luật gọi thầy biết thay đổi theo chỗ student đang đứng.",
+   "recall": {
+    "q": "Ở MI2, vì sao ghép A với C phủ đủ 8 bài, còn ghép A với B vẫn chỉ được 6?",
+    "a": "Vì B đúng y hệt những bài A đúng, còn C đúng ở hai bài A sai. Lát nữa ta dùng đúng phép đếm này, nhưng đếm lại sau mỗi vòng vì student đã đổi."
+   },
+   "end": "Bạn đã biết gọi thầy theo token, theo bài còn sai, và biết kiểm điểm ở ngoài vùng đã dạy. Mọi cách ấy đều cần một mô hình thứ hai, dù chỉ là checkpoint cũ. Nếu trong tay chỉ có chính student thì sao? OV7 cho nó đọc thêm lời giải rồi quay lại chấm chính mình."
+  }
+ },
+ "chapters": {}
+}

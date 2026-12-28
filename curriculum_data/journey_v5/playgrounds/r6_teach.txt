@@ -1,0 +1,2 @@
+ov-teacher-fit | ov5relay | OV5.7 | Giờ bạn là người luyện thầy. Có sáu buổi, mỗi buổi chọn tự giải hoặc nối bài. Diện tích xanh lá là tỉ lệ nối bài thành công. Kéo vạch để đổi mức sai của student, rồi xem cách chia nào còn đúng.
+ov-teacher-pool | ov6route | OV6.4 | Thay ba token bằng hai để vẽ được lên mặt phẳng. Mỗi thầy là một điểm, vạch đứt qua thầy là chỗ tích vô hướng đổi dấu. Kéo student đi quanh và xem ai còn được nghe.

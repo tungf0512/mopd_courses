@@ -1,0 +1,2 @@
+ov-teacher-fit | ov5fit | Ba vị trí, ba kiểu lệch khác nhau. So số ứng viên chung với phần xác suất chung ở vị trí 2 và 3, rồi đổi xác suất của A để hai cách đếm đồng ý với nhau.
+ov-teacher-pool | ov6pool | Nhìn bốn bài cuối mà student còn thiếu, và xem checkpoint nào giải được chúng. Đổi luật gọi thầy để thấy điểm cao dẫn tới một người không còn gì để dạy.

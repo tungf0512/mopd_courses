@@ -25,7 +25,7 @@ Một thầy giỏi toán, một thầy giỏi code, một thầy giỏi trò ch
 - Phân biệt bốn kiểu "teacher là chính mình": bản đóng băng, bản vòng trước, trung bình trượt, và bản đang học.
 - Tách hai câu hỏi: giỏi từng việc, và làm được nhiều việc trong cùng một bài.
 .pre Bài 3 về OPD với một teacher; KD3 về các cách trộn teacher; bài 4 về hai chiều KL; TM1 khi dữ liệu do phiên bản khác sinh ra.
-.next MI1–MI3 đi sâu vào việc gộp năng lực, bài 7–10 là các hệ thống thật, MR3–MR14 là các hướng nghiên cứu.
+.next MI1–MI3 đi sâu vào việc gộp năng lực, bài 7–10 là các hệ thống thật, MR3–MR14 là các hướng nghiên cứu. OV6 về router teacher.
 [[/]]
 
 Ở bài 3, student viết câu trả lời rồi một teacher chấm từng token. MOPD, viết tắt của multi-teacher on-policy distillation, giữ nguyên vòng ấy và thay một teacher bằng cả một nhóm. Mỗi prompt thường được gửi tới teacher hợp với lĩnh vực của nó. Nếu các teacher cùng xuất phát từ một mô hình và dùng chung tokenizer, việc đối chiếu token trở nên dễ hơn nhiều. Chi phí thì vẫn còn: phải chạy nhiều teacher, phải truyền logit, và mọi lĩnh vực vẫn cùng kéo trên một bộ tham số.

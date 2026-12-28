@@ -1,0 +1,21 @@
+{
+ "lessons": {
+  "ov-rollouts": {
+   "from": ["ov-map", "od-query-design"],
+   "to": "ov-vocabulary",
+   "role": "Bớt viết, bớt hỏi, bớt học, và biết mình đã bỏ phần nào",
+   "start": "Ở OV1, bạn dời tiền tố sang chỗ student ít sai và thấy khoảng cách tụt từ 0,417 xuống 0,032, dù student không giỏi lên chút nào. Vậy chọn chỗ để học là một quyết định có thể giấu lỗi. OD3 đã cho cách hỏi thưa mà vẫn đúng trung bình. Giờ ta xem ba bài báo chọn chỗ theo kiểu khác, và ai còn giữ được lời hứa ấy.",
+   "recall": {"q": "Ở OD3, chỉ hỏi teacher một phần tư số hàng thì làm sao để tổng không bị hụt?", "a": "Tung đồng xu với xác suất biết trước rồi chia đóng góp cho xác suất ấy. Lát nữa bạn sẽ dùng nó làm thước để soát ba phương pháp chọn câu, chọn token."},
+   "end": "Bạn đã lập được hóa đơn cho bốn cách học và chỉ ra phần dữ liệu không còn ai đại diện. Tới đây ta mới chọn câu và chọn vị trí. Đứng ở một vị trí rồi vẫn còn cả trăm nghìn token để so, và cắt nhầm chỗ thì student bị kéo sai hướng. OV3 chọn giữa những token ấy."
+  },
+  "ov-vocabulary": {
+   "from": ["ov-rollouts", "kd-estimators"],
+   "to": "ov-divergence",
+   "role": "Cắt bớt từ vựng mà không bỏ đúng chỗ cần sửa",
+   "start": "OV2 chọn câu nào và vị trí nào đáng học. Tại vị trí đã chọn, KD2 cho bạn hai cách tính gradient: cộng qua mọi token, hoặc rút một token làm mẫu. KD2 cũng cho thấy giữ top-k rồi chuẩn hóa lại có thể làm loss bằng 0 khi vẫn còn nhiều thứ phải học. Hôm nay ta nhìn vào chính các token bị cắt.",
+   "recall": {"q": "Theo KD2, khi nào logit của một token bị gradient của reverse KL đẩy xuống?", "a": "Khi nó lệch teacher nhiều hơn mức lệch trung bình $D$. Lát nữa mức trung bình này giải thích vì sao Sydney gần như đứng yên."},
+   "end": "Bạn đã thấy cùng một phép so, chỉ đổi tập token là student bị kéo về hướng khác, và hai từ điển khác nhau thì phải chọn chỗ mà so. Suốt cả bài ta giữ nguyên reverse KL. Nhưng chính thước đo này coi nhẹ những token student gần như bỏ quên. OV4 đổi thước."
+  }
+ },
+ "chapters": {}
+}

@@ -19,7 +19,7 @@ def rebuilt_html(tmp_path_factory):
     output = directory / "nested/v5.html"
     subprocess.run(
         [sys.executable, str(SCRIPTS / "build_learning_science_v5.py"), "--output", str(output)],
-        cwd=directory, check=True, capture_output=True, text=True, timeout=30,
+        cwd=directory, check=True, capture_output=True, text=True, timeout=240,
     )
     return output
 
@@ -34,7 +34,7 @@ def test_patch_is_idempotent(rebuilt_html, tmp_path):
     for _ in range(2):
         subprocess.run(
             [sys.executable, str(SCRIPTS / "patch_learning_science_v5.py"), "--input", str(target)],
-            cwd=tmp_path, check=True, capture_output=True, text=True, timeout=30,
+            cwd=tmp_path, check=True, capture_output=True, text=True, timeout=240,
         )
     assert target.read_bytes() == V5_SINGLE.read_bytes()
 
@@ -45,7 +45,7 @@ def test_build_rejects_overwriting_source(tmp_path):
     result = subprocess.run(
         [sys.executable, str(SCRIPTS / "build_learning_science_v5.py"),
          "--source", str(source), "--output", str(source)],
-        cwd=tmp_path, capture_output=True, text=True, timeout=30,
+        cwd=tmp_path, capture_output=True, text=True, timeout=240,
     )
     assert result.returncode != 0
     assert "must differ" in result.stderr

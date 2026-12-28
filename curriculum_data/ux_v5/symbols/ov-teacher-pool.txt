@@ -1,0 +1,9 @@
+$i$ :: Số thứ tự của teacher trong hồ, ví dụ thầy toán, thầy code, thầy chỉ dẫn :: OV6.2
+$\hat A_t$ :: Lời chấm đã trộn cho token thứ $t$: dương thì token được khen, âm thì bị chê :: OV6.2
+$w_{i,t}$ :: Phần nghe theo teacher $i$ tại vị trí $t$; đổi được theo từng token :: OV6.2
+$\pi_{T_i}$ :: Phân phối của teacher thứ $i$ :: OV6.2
+$\hat y_{<t}$ :: Tiền tố: phần câu student đã viết trước token thứ $t$ :: OV6.2
+$e_i$ :: Hướng chuyên môn: log-xác suất của teacher $i$ trừ của mô hình gốc :: OV6.3
+$d_i$ :: Hướng sửa: log-xác suất của teacher $i$ trừ của student hiện tại :: OV6.3
+$c_i$ :: Cosine giữa $e_i$ và $d_i$, số âm được đưa về $0$ :: OV6.3
+$k$ :: Số token student thích nhất, dùng để lập hai vector $e_i$ và $d_i$; ví dụ tính tay dùng 3 :: OV6.3

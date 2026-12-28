@@ -6,14 +6,15 @@ import sys
 import pytest
 
 from course_paths import REPO_ROOT
+from journey_v5 import scenes
 from enrichment_v5 import curriculum_data, scene_names
 
 
 def test_authoring_contract():
     data = curriculum_data()
-    assert len(data['lessons']) == 95
+    assert len(data['lessons']) == 106
     assert len(data['expansions']) == 48  # 47 deepened lessons and the roadmap note
-    used = {block['scene'] for blocks in data['animations'].values() for block in blocks}
+    used = {block['scene'] for blocks in data['animations'].values() for block in blocks} | {use['scene'] for uses in scenes().values() for use in uses}
     assert used == scene_names()
     for item in data['lessons']:
         quiz = item['lesson']['blocks'][-1]['qs']

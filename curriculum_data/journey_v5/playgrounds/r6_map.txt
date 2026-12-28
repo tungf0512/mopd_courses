@@ -1,0 +1,2 @@
+ov-map | ov1credit | OV1.8 | Bạn vừa thấy Prep-OPD chia công nhờ có đủ bốn ô. Giờ tới lượt bạn soát một bài báo tưởng tượng chỉ cho hai con số. Mỗi lần chạy mua điểm của một cấu hình, và bạn chỉ còn ba lần. Bấm vào các vòng tròn, để ý cạnh nào sáng lên.
+ov-recipes | ov11clinic | OV11.4 | Đây là ba người ở đầu bài, nhưng với ba student khác nhau. Cả ba đường điểm đều đứng yên. Bấm từng ô để đo, rồi chọn núm để chữa. Đo rẻ, vặn đắt, và số ngày GPU thì có hạn.

@@ -1,0 +1,2 @@
+ov-map | ov1knobs | Theo dõi token “30”: teacher muốn 30%, còn student bắt đầu ở 5%. Đổi núm rồi xem nó đi tới đâu, và hướng đẩy ở bước đầu có báo trước điều đó không.
+ov-recipes | ov11prefix | Nhìn cột lượt 6. Đổi nguồn lịch sử rồi hỏi hai câu: teacher có còn quen chỗ ấy không, và student có được tập trên lỗi của chính mình không?

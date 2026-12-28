@@ -1,0 +1,46 @@
+{
+ "ov-divergence": {
+  "num": "OV4",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-vocabulary",
+  "short": "Chiều KL theo từng chỗ",
+  "title": "Chiều KL Theo Từng Chỗ: Khi Reverse KL Không Kéo Nổi",
+  "lede": "Teacher cho một token 40%, student chỉ cho 1%. Loss thấy rõ chỗ sai ấy, vậy mà lại đi đẩy một token khác vốn đã khớp. Bài này tính ra vì sao, rồi xem ba cách sửa.",
+  "learn": [
+   "Tính tay lực của hai chiều KL lên từng token và chỉ ra thừa số làm lực tắt.",
+   "Phân biệt chỗ teacher phân vân với chỗ student bỏ sót, và biết mỗi cách chọn sẽ lấy chỗ nào.",
+   "Chọn giữa reverse KL, forward KL và loss chỉ dạy thứ tự dựa trên thứ student đang thiếu."
+  ],
+  "pre": "Bài 4 về hai chiều KL, KD2 về gradient theo logit, KD5 về student bị bó buộc, IT5 về Jensen–Shannon.",
+  "next": "OV5 hỏi sang núm khác: teacher có hợp với tiền tố của student không. MR12 dùng reverse KL với teacher có soft prompt, nên câu hỏi kỹ năng hay kiến thức quay lại ở đó.",
+  "lab": "ov_divergence.py",
+  "summary": [
+   "Lực của reverse KL lên một token bị nhân với xác suất student dành cho nó, nên token bị bỏ sót nặng gần như không được kéo lên. Forward KL thì kéo đủ.",
+   "EOPD thêm forward KL ở chỗ teacher phân vân, DrOPD thêm ở chỗ hai bên bất đồng nhất. Hai tín hiệu ấy khác nhau rõ nhất khi teacher chắc chắn mà student bỏ sót.",
+   "O³PD bỏ con số xác suất, chỉ dạy thứ tự top-K, nên không phụ thuộc nhiệt độ của teacher.",
+   "Trong thí nghiệm của Zucchet và Linderman, reverse KL làm entropy giảm, còn việc student tự viết câu đẩy entropy lên một chút.",
+   "Trong thí nghiệm của Tang và Yang, reverse KL dạy được cách ghép các bước nhưng hầu như không dạy được kiến thức mới."
+  ],
+  "studio": [
+   "Giải thích cho một bạn mới học: vì sao reverse KL \"thấy\" token B sai rất nặng mà vẫn kéo nó yếu hơn token C đã khớp?",
+   "Teacher cho (0,6; 0,3; 0,1), student cho (0,88; 0,02; 0,10). Tự tính D, rồi lực của hai chiều KL lên token thứ hai và tỉ số giữa chúng.",
+   "Bạn chưng cất một mô hình y khoa. Student lập luận tốt nhưng không biết tên các thuốc mới. Hãy đề xuất nên thêm forward KL ở chỗ nào, và một phép đo cho biết cách của bạn có hiệu quả không."
+  ],
+  "refs": [
+   ["Jin et al. · Entropy-Aware On-Policy Distillation of Language Models", "https://arxiv.org/abs/2603.07079"],
+   ["Peng et al. · Divergence-Routed On-Policy Distillation for Language Models", "https://arxiv.org/abs/2610.19572"],
+   ["Han, Wu, Huang · Order-Only On-Policy Distillation", "https://arxiv.org/abs/2611.02112"],
+   ["Zucchet, Linderman · Divergence controls entropy in distillation", "https://arxiv.org/abs/2610.03529"],
+   ["Tang, Yang · On-Policy Distillation Teaches New Skills but Not New Knowledge", "https://arxiv.org/abs/2610.09639"]
+  ],
+  "quiz": [
+   ["Teacher cho token v xác suất 0,6. Student cho nó 0,002, và reverse KL tại đó là 0,9. Lực reverse KL kéo v lên gần bằng bao nhiêu? (ln(0,002/0,6) ≈ −5,7)", ["6,6", "0,598", "0,013", "0,9"], 2, "Lấy 0,002 × (0,9 + 5,7) ≈ 0,013. Số 6,6 là phần trong ngoặc khi quên nhân xác suất student, còn 0,598 là lực của forward KL."],
+   ["Token C đã khớp hoàn toàn với teacher, mà reverse KL vẫn đẩy C lên. Vì sao?", ["C lệch ít hơn mức trung bình D", "Teacher cho C cao hơn student", "Gradient bị tính sai dấu ở C", "Forward KL cũng luôn đẩy C lên"], 0, "Lực của reverse KL so log-tỉ số của từng token với trung bình D. Token khớp có log-tỉ số bằng 0, thấp hơn D, nên được đẩy lên với lực bằng xác suất của nó nhân D."],
+   ["Xác suất student dành cho token cần học giảm từ 1% xuống 0,1%. Trong mô hình đồ chơi của bài, số bước để đưa nó lên 20% đổi thế nào?", ["Cả hai chiều đều tăng gấp mười", "Forward gấp mười, reverse thêm vài bước", "Cả hai chiều gần như không đổi", "Forward thêm vài bước, reverse gấp nhiều lần"], 3, "Forward đi từ 12 lên 20 bước, vì lực của nó vẫn gần 0,4. Reverse đi từ 39 lên 217 bước, vì lực giảm theo chính xác suất của token."],
+   ["Ở một vị trí, teacher cho đáp án đúng 0,97 còn student cho 0,01. Cách nào sẽ thêm forward KL vào đây?", ["Ngưỡng entropy 0,8, vì teacher rất tự tin", "Top 20% JS, vì hai bên bất đồng mạnh", "Cả hai cách, vì đây là lỗi nặng", "Không cách nào, vì teacher đã chắc chắn"], 1, "Teacher chắc chắn nên entropy thấp, dưới ngưỡng, và EOPD bỏ qua. JS nhìn cả hai bên nên thấy bất đồng rất lớn."],
+   ["Bạn chia mọi logit của teacher cho 2 trước khi chưng cất. Loss nào giữ nguyên mục tiêu?", ["Forward KL trên cả từ điển", "Reverse KL trên cả từ điển", "Loss thứ tự của O³PD", "JS trên top-8 của teacher"], 2, "Chia logit cho một số dương đổi mọi xác suất nhưng không đổi thứ tự. Chỉ loss đọc thứ tự là không nhận ra khác biệt."],
+   ["Cùng dùng reverse KL, nhóm A học trên câu student viết, nhóm B học trên câu teacher viết. Theo thí nghiệm của Zucchet và Linderman, entropy của student hai nhóm so với nhau ra sao?", ["Nhóm A cao hơn một chút", "Nhóm B cao hơn một chút", "Hai nhóm bằng hệt nhau", "Nhóm A sụp về gần 0"], 0, "Chiều KL ảnh hưởng mạnh nhất, nhưng việc student tự viết câu vẫn đẩy entropy lên, với mức nhỏ hơn hai tới ba lần. Vì vậy không nên đổ lỗi entropy thấp cho on-policy."]
+  ],
+  "conceptlab": {"model": "kl_gradient", "lens": "Đặt teacher ở 0,40 rồi kéo student từ 0,10 xuống 0,01. Theo dõi hai gradient chứ đừng nhìn hai loss: chiều nào im dần trong khi khoảng cách tới teacher lại rộng ra?"}
+ }
+}

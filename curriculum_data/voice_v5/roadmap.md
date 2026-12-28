@@ -265,3 +265,5 @@ Nhóm thứ ba thêm ngày 25/12/2026, gồm tám mảng mà khóa trước đó
 - **Gọi công cụ:** [TC1](lesson:tc-schema) → [TC2](lesson:tc-training-eval), đứng trước chương Agentic RL.
 - **Diễn giải mô hình:** [IN1](lesson:in-probes) → [IN2](lesson:in-sae) → [IN3](lesson:in-interventions) → [IN4](lesson:in-model-diffing).
 - **An toàn sau huấn luyện:** [SA1](lesson:sa-red-teaming) → [SA2](lesson:sa-refusal) → [SA3](lesson:sa-misbehavior) → [SA4](lesson:sa-unlearning) → [SA5](lesson:sa-finetune-safety).
+
+Nhóm thứ tư thêm ngày 28/12/2026 là một chương trọn vẹn: **các biến thể của OPD**, từ [OV1](lesson:ov-map) tới [OV11](lesson:ov-recipes), đứng ngay sau chương Kimi. OV1 là tấm bản đồ, nên hãy đọc nó trước. Nếu vội, đọc thêm OV5 (chọn teacher), OV9 (ghép với phần thưởng) và OV10 (khi OPD hỏng).

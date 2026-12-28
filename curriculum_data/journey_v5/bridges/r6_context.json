@@ -1,0 +1,27 @@
+{
+ "lessons": {
+  "ov-self-distill": {
+   "from": ["ov-teacher-pool", "kd-pedagogical"],
+   "to": "ov-agents",
+   "role": "Tự dạy mình bằng lời giải mẫu, rồi kiểm xem công thuộc về ai",
+   "start": "OV6 có cả một hồ thầy để chọn. Giả sử hồ cạn, bạn chỉ còn một mô hình và một tập lời giải mẫu. KD8 từng cho thầy xem đáp án rồi phải luyện thầy cách giảng. Ở đây ta không luyện thầy, chỉ cho nó đọc lời giải và chấm thẳng câu student viết.",
+   "recall": {
+    "q": "Theo KD8, vì sao một token dễ viết với trò vẫn có thể là rò rỉ?",
+    "a": "Vì thầy có thể chọn nó nhờ đã xem đáp án. Người ta đo bằng cách hỏi token ấy dễ viết hơn bao nhiêu khi được xem đáp án. Lát nữa đúng phép trừ ấy lại trở thành tín hiệu dạy."
+   },
+   "end": "Bạn đã tính được tín hiệu của một teacher biết lời giải, và biết ô nào phải chạy trước khi khen lời giải. Đó mới là một câu trả lời. Với agent, câu chuyện dài hàng chục lượt, và teacher có thể đọc cả những lời student từng nghĩ. OV8 hỏi nên cho nó đọc gì."
+  },
+  "ov-agents": {
+   "from": ["ov-self-distill", "od-state-coverage"],
+   "to": "ov-rewards",
+   "role": "Chọn thứ teacher được đọc khi chấm từng lượt của agent",
+   "start": "OV7 kết bằng một thói quen: bỏ ngữ cảnh đặc quyền đi rồi so lại. OD2 thì cho thấy những chỗ student lạc tới là nơi cần lời dạy nhất. Ghép hai điều ấy vào một ván nhiều lượt, ta gặp chuyện mới: chính đoạn đường lạc cũng nằm trong thứ teacher đọc.",
+   "recall": {
+    "q": "Ở OV7, muốn biết lời giải mẫu có công không, phải so hai lần chạy nào?",
+    "a": "Hai lần có teacher y hệt nhau, cùng chế độ suy nghĩ, chỉ khác là một bên được đọc lời giải. So với mô hình gốc thì đã gộp hai thay đổi. Lát nữa ta làm đúng phép so ấy với những đoạn suy nghĩ cũ."
+   },
+   "end": "Bạn đã biết thứ nào làm lời chấm rõ hơn và thứ nào kéo teacher lệch đi. Nhưng dù đọc gì, teacher vẫn chỉ nói mình có viết như thế không. Ván ấy thắng hay thua thì môi trường biết. OV9 đưa kết quả thật vào điểm của từng token, và hỏi ai nên quyết định dấu."
+  }
+ },
+ "chapters": {}
+}

@@ -1,5 +1,5 @@
 {
-  "snapshot": "v5-round5-2026-12-25",
+  "snapshot": "v5-opd-variants-2026-12-28",
   "new_lessons": [
     "mc-hard-targets",
     "st-testing-bootstrap",
@@ -95,19 +95,30 @@
     "sa-refusal",
     "sa-misbehavior",
     "sa-unlearning",
-    "sa-finetune-safety"
+    "sa-finetune-safety",
+    "ov-map",
+    "ov-rollouts",
+    "ov-vocabulary",
+    "ov-divergence",
+    "ov-teacher-fit",
+    "ov-teacher-pool",
+    "ov-self-distill",
+    "ov-agents",
+    "ov-rewards",
+    "ov-failures",
+    "ov-recipes"
   ],
   "deepened_existing_lessons": 47,
   "additional_quiz_questions": 131,
-  "animation_scenes": 252,
-  "animation_blocks": 563,
-  "navigation_entries": 367,
-  "content_pages": 365,
-  "quiz_lessons": 363,
-  "embedded_python_examples": 419,
+  "animation_scenes": 263,
+  "animation_blocks": 574,
+  "navigation_entries": 378,
+  "content_pages": 376,
+  "quiz_lessons": 374,
+  "embedded_python_examples": 430,
   "embedded_gpu_scripts": 28,
   "interactive_blocks": 355,
-  "standalone_python_labs": 274,
+  "standalone_python_labs": 285,
   "lesson_packs": {
     "lessons": 14,
     "agentic_rl": 8,
@@ -126,13 +137,20 @@
     "r5_interp1": 2,
     "r5_interp2": 2,
     "r5_safety1": 3,
-    "r5_safety2": 2
+    "r5_safety2": 2,
+    "r6_map": 2,
+    "r6_where": 2,
+    "r6_div": 1,
+    "r6_teach": 2,
+    "r6_context": 2,
+    "r6_reward": 1,
+    "r6_fail": 1
   },
-  "playgrounds": 265,
-  "fill_in_exercises": 148,
-  "quiz_questions": 1966,
+  "playgrounds": 276,
+  "fill_in_exercises": 159,
+  "quiz_questions": 2032,
   "pace_boxes": {
-    "slow": 310,
-    "far": 327
+    "slow": 321,
+    "far": 338
   }
 }

@@ -24,7 +24,7 @@ Hai mô hình lớn, hai nhóm tác giả, và cùng một nước đi ở cuố
 - Giải thích vì sao chưng cất chạy được với nhóm một câu trả lời, còn GRPO thì không.
 - Thiết kế một thí nghiệm bốn ô thay vì đoán nguyên nhân từ hai mô hình cuối.
 .pre Chương 3 tới 6 về OPD và MOPD; KD2, KD4 về gradient và việc chấm đúng token; TM1, TM2 về các policy và mặt nạ; MI1 tới MI3 về gộp năng lực.
-.next CS1 tách công từng thành phần, CS2 đọc bảng điểm; MR4 chọn teacher, MR8 đo quên, MR9 và MR10 về đánh giá và thiết kế nghiên cứu; chương 8 tới 10 đọc thêm ba báo cáo.
+.next CS1 tách công từng thành phần, CS2 đọc bảng điểm; MR4 chọn teacher, MR8 đo quên, MR9 và MR10 về đánh giá và thiết kế nghiên cứu; chương 8 tới 10 đọc thêm ba báo cáo. OV11 đi tiếp tới MiMo-V2.6.
 [[/]]
 
 Tới giờ bạn đã biết cách một teacher chấm từng token mà student viết ra. Hai nhóm dưới đây dùng ý tưởng ấy trong thực tế. Xiaomi, với MiMo-V2-Flash, dùng nó để gộp nhiều teacher và cộng thêm tín hiệu từ phần thưởng. Z.ai, với GLM-5, dùng nó sau một chuỗi giai đoạn RL để phục hồi những gì các giai đoạn trước đã dạy. Hai bên khác nhau từ dữ liệu, mô hình gốc tới hệ thống, nên ta so sánh để hiểu các lựa chọn thiết kế, chứ chưa thể coi đây là một thí nghiệm có đối chứng.

@@ -14,7 +14,8 @@ LAB_DIR = REPO_ROOT / 'labs/enrichment_v5'
 SOURCE_DIR = REPO_ROOT / 'source_and_tests'
 # Each pack is a pair of files: prose (`.md`) and metadata (`.json`), keyed by lesson id.
 LESSON_PACKS = ('lessons', 'agentic_rl', 'self_improvement', 'rl_extended', 'moe', 'diffusion_flow', 'field_notes',
-                'r5_optim', 'r5_vision', 'r5_compress', 'r5_merge', 'r5_reason1', 'r5_reason2', 'r5_tools', 'r5_interp1', 'r5_interp2', 'r5_safety1', 'r5_safety2')
+                'r5_optim', 'r5_vision', 'r5_compress', 'r5_merge', 'r5_reason1', 'r5_reason2', 'r5_tools', 'r5_interp1', 'r5_interp2', 'r5_safety1', 'r5_safety2',
+                'r6_map', 'r6_where', 'r6_div', 'r6_teach', 'r6_context', 'r6_reward', 'r6_fail')
 # Later scenes live one file per pack in this folder, as `SCENE.name = {...};`, with the drawing kit in `K`.
 SCENE_DIR = SOURCE_DIR / 'anim_scenes_v5'
 MARKER = '/* Course enrichment · lessons, depth, animation */'
@@ -94,7 +95,7 @@ def curriculum_data():
         'Tám mảng thêm ngày 25/12/2026: **tối ưu sau AdamW** (' + packs['r5_optim'] + '), **ảnh vào Transformer** (' + packs['r5_vision']
         + '), **nén mô hình** (' + packs['r5_compress'] + '), **gộp trọng số** (' + packs['r5_merge'] + '), **suy luận lúc chạy** ('
         + packs['r5_reason1'] + ', ' + packs['r5_reason2'] + '), **gọi công cụ** (' + packs['r5_tools'] + '), **diễn giải mô hình** ('
-        + packs['r5_interp1'] + ', ' + packs['r5_interp2'] + ') và **an toàn sau huấn luyện** (' + packs['r5_safety1'] + ', ' + packs['r5_safety2'] + ').')]
+        + packs['r5_interp1'] + ', ' + packs['r5_interp2'] + ') và **an toàn sau huấn luyện** (' + packs['r5_safety1'] + ', ' + packs['r5_safety2'] + '). Thêm ngày 28/12/2026: chương **các biến thể của OPD** (từ [OV1](lesson:ov-map) tới [OV11](lesson:ov-recipes)), ngay sau chương Kimi.')]
     animations = animation_assignments()
     unknown = {block['scene'] for blocks in animations.values() for block in blocks} - scene_names()
     if unknown:

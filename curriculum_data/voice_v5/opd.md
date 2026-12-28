@@ -23,7 +23,7 @@ Với GRPO, mô hình viết cả bài rồi mới nhận một điểm. Nếu c
 - Tự tính hệ số cho từng token từ xác suất của teacher và student.
 - Nắm các điều kiện khi triển khai (token phải khớp nhau, chi phí teacher) và giới hạn lớn nhất: student học cả lỗi của teacher.
 .pre Bài 2 (GRPO) về mốc của nhóm, KD2 về gradient từ token lấy mẫu, F2 về KL, F3 và R3 về policy gradient, F8.3 về exposure bias.
-.next OD1–OD3 đi sâu vào gradient trên cả câu, cách thu trạng thái và cách hỏi teacher. Chương 4–6 bàn về chiều KL, trường hợp hai bên không khớp và nhiều teacher.
+.next OD1–OD3 đi sâu vào gradient trên cả câu, cách thu trạng thái và cách hỏi teacher. Chương 4–6 bàn về chiều KL, trường hợp hai bên không khớp và nhiều teacher. OV1 vẽ bản đồ các biến thể.
 [[/]]
 
 Ở bài 2, GRPO cho mô hình viết nhiều câu trả lời cho cùng một đề, chấm từng câu, rồi lấy trung bình nhóm làm mốc: câu nào trên mốc thì được đẩy lên. Cách đó chạy tốt, nhưng cả câu dài chỉ nhận một con số. Đoạn nào hay, đoạn nào hỏng, mô hình phải tự mò.

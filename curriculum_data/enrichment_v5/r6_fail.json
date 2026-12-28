@@ -1,0 +1,79 @@
+{
+  "ov-failures": {
+    "num": "OV10",
+    "group": "Các biến thể của OPD · Sáu núm vặn",
+    "after": "ov-rewards",
+    "short": "Khi OPD hỏng: đọc triệu chứng",
+    "title": "Khi OPD Hỏng: Đọc Độ Dài Câu, Hóa Đơn FLOPs Và Cái Trần",
+    "lede": "Student và teacher cùng muốn dừng câu, vậy mà student bị phạt −6,68 điểm vì đã dừng. Bài này đi khám những ca OPD như thế: nhìn triệu chứng, lần ra nguyên nhân, rồi tính xem chạy tiếp có đáng tiền không.",
+    "learn": [
+      "Tính điểm một câu theo tổng và theo trung bình, rồi chỉ ra student lách được ở đâu.",
+      "Giải thích vì sao lệch token dừng làm câu dài mãi, và vì sao phải sửa ở chỗ chấm.",
+      "Lập hóa đơn FLOPs cho GRPO và OPD, và đọc pass@K để biết OPD đã cho thêm điều gì."
+    ],
+    "pre": "KD2 về cách chấm từng token, SD1 về xác suất dừng, S1 về cách đếm FLOP, OV9 về dấu của tổng điểm.",
+    "next": "OV11 dùng các triệu chứng ở đây để chọn núm vặn. C1 đo RLVR bằng cùng thước pass@k, MR9 bàn cách so hai phương pháp cho công bằng.",
+    "lab": "ov_failures.py",
+    "summary": [
+      "Điểm teacher chấm có thể tăng trong lúc độ chính xác rơi, nên luôn xem kèm độ dài câu, tỉ lệ bị cắt và độ chính xác.",
+      "Cộng tổng thì dừng sớm có lợi. Lấy trung bình thì dừng sớm vẫn có lợi, và độn chữ vô hại còn pha loãng được hình phạt.",
+      "Hai mô hình quen hai token dừng khác nhau thì student bị phạt vì dừng. Gộp các token dừng cùng nghĩa ở chỗ chấm mới chữa được, thêm vào danh sách dừng thì chưa.",
+      "Mỗi token, GRPO tốn 10N_s và OPD tốn 10N_s + 2N_t. Teacher ngoài to làm OPD đắt, còn gộp các chuyên gia cùng gốc thì rẻ.",
+      "OPD thường giúp trúng sớm hơn. Tập đề giải được có rộng ra không thì tùy lĩnh vực và cặp mô hình, phải đo pass@K ở cả K nhỏ lẫn K lớn."
+    ],
+    "studio": [
+      "Giải thích cho người mới vì sao hai mô hình dùng chung tokenizer, cùng muốn dừng, mà học xong student lại viết mãi.",
+      "Một câu có 4 token mở đầu điểm +0,3 và 8 token lập luận điểm −0,4. Tính tổng và trung bình khi viết đủ, khi dừng sau mở đầu, và khi thêm 20 token điểm 0.",
+      "Bạn có student 2 tỉ tham số và hai teacher để chọn: một mô hình ngoài 30 tỉ, hoặc checkpoint RL của chính student. Lập hóa đơn mỗi token cho từng cách, rồi kể ba số bạn sẽ theo dõi trong 50 bước đầu."
+    ],
+    "refs": [
+      ["Wang et al. · Demystifying On-Policy Distillation: Roles, Pathologies, and Regulations", "https://arxiv.org/abs/2607.13399"],
+      ["Yang et al. · When EOS Tokens Disagree: Understanding Length Inflation in On-Policy Distillation", "https://arxiv.org/abs/2609.20511"],
+      ["Fu et al. · Revisiting On-Policy Distillation: Empirical Failure Modes and Simple Fixes", "https://arxiv.org/abs/2603.25562"],
+      ["Liu et al. · Unpacking the Compute Efficiency of Strong-to-Weak OPD against GRPO", "https://arxiv.org/abs/2611.08453"],
+      ["Ge et al. · Towards Understanding On-Policy Distillation through the Lens of Test-Time Scaling", "https://arxiv.org/abs/2608.11829"]
+    ],
+    "quiz": [
+      [
+        "Một câu có 5 token điểm +0,2 rồi 10 token điểm −0,5. Student thêm 25 token điểm 0 vào cuối. Điểm trung bình đổi thế nào?",
+        ["Từ −0,267 xuống −0,667", "Từ −0,267 lên −0,100", "Giữ nguyên ở mức −0,267", "Từ −0,267 lên +0,200"],
+        1,
+        "Tổng vẫn là 1 − 5 = −4. Mẫu số đi từ 15 lên 40, nên trung bình từ −0,267 thành −4/40 = −0,1. Lập luận không khá hơn, chỉ có phép chia thay đổi."
+      ],
+      [
+        "Student dừng bằng token A, teacher quen dừng bằng B. Bạn báo cho máy sinh câu dừng ở cả A lẫn B, loss giữ nguyên. Câu có thôi dài ra không?",
+        ["Có, vì giờ teacher chấm A và B bằng nhau", "Có, vì student sẽ dần chuyển sang dừng bằng token B", "Không, vì máy sinh câu bỏ qua token A", "Không, vì A vẫn bị phạt còn B hiếm khi hiện ra"],
+        3,
+        "Danh sách dừng chỉ quyết định khi nào máy ngừng sinh. Điểm của A không đổi, còn B có xác suất khoảng 10⁻¹¹ nên gần như không xuất hiện để được khen."
+      ],
+      [
+        "Student 8 tỉ tham số, teacher 32 tỉ. Theo cách kê sổ của bài, mỗi token OPD đắt gấp mấy lần GRPO?",
+        ["1,8 lần", "2,3 lần", "4,0 lần", "5,0 lần"],
+        0,
+        "GRPO tốn 10 × 8 = 80. OPD tốn 80 + 2 × 32 = 144. Tỉ số là 1,8. Ra 2,3 là do chỉ tính 6N_s cho student, quên lượt sinh và lượt tính lại log-xác suất."
+      ],
+      [
+        "Báo cáo viết: “chưng cất từ checkpoint GRPO của chính student rẻ hơn 50 lần”. Bạn chỉ cần mô hình giỏi toán. Nên hiểu thế nào?",
+        ["Bỏ được GRPO, chỉ cần chạy bước chưng cất", "Tổng chi phí từ đầu tới cuối giảm 50 lần", "Mới tính bước chưng cất, chưa kể tiền tạo teacher", "Teacher lớn hơn student thì bước này còn rẻ hơn nữa"],
+        2,
+        "Muốn có teacher phải chạy GRPO trước, và checkpoint ấy đã là mô hình toán bạn cần. Bước chưng cất chỉ thật sự có lời khi gộp nhiều chuyên gia vào một student."
+      ],
+      [
+        "Sau OPD, pass@1 tăng từ 11% lên 18% còn pass@1024 giảm từ 73% xuống 65%. Cách giải thích nào khớp với cả hai số?",
+        ["Mọi đề đều dễ hơn một chút sau khi học", "Đề vừa sức thì trúng nhiều hơn, đề khó thì hiếm hơn", "Mọi đề đều khó hơn, pass@1 tăng là do may", "Đề khó thì trúng nhiều hơn, đề vừa sức thì hiếm đi một chút"],
+        1,
+        "Với từng đề, pass@K tăng hay giảm cùng chiều với xác suất đúng. K nhỏ nghe theo các đề vừa sức, K lớn nghe theo các đề hiếm khi đúng. Hai nhóm đi ngược chiều thì hai con số cũng ngược chiều."
+      ],
+      [
+        "Điểm teacher chấm tăng đều, còn 90% câu chạm giới hạn độ dài. Việc nào nên làm trước tiên?",
+        ["Tăng giới hạn độ dài để các câu viết xong", "Đổi sang một teacher lớn hơn hẳn", "Tăng learning rate cho qua đoạn này", "So token dừng của hai mô hình và đếm đoạn lặp"],
+        3,
+        "Đây là triệu chứng của việc không biết dừng. So token dừng và đếm đoạn lặp thì rẻ và tách được hai nguyên nhân. Nới giới hạn chỉ làm mỗi câu đắt hơn."
+      ]
+    ],
+    "conceptlab": {
+      "model": "bestofn",
+      "lens": "Coi c là phần đề nằm trong tầm với, p là xác suất trúng mỗi lần. Tăng p rồi tăng k: đường cong lên sớm hơn nhưng vẫn dừng ở c. Sau đó tăng p mà hạ c một chút, và tìm số lần thử mà mô hình mới bắt đầu thua."
+    }
+  }
+}

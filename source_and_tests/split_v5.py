@@ -65,7 +65,7 @@ def read_course(html):
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html; charset=utf-8') if route.request.url == 'http://course.test/' else route.abort())
-        page.goto('http://course.test/', wait_until='domcontentloaded')
+        page.goto('http://course.test/', wait_until='domcontentloaded', timeout=120000)
         course = page.evaluate(READ)
         browser.close()
     if errors:

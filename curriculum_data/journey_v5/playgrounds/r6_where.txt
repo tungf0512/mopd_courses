@@ -1,0 +1,2 @@
+ov-rollouts | ov2gate | OV2.5 | Batch trong bài có thêm đề D với ba câu sai. Bạn làm người gác cửa: bấm ô nào thì teacher đọc câu ấy. Hãy lấy diện tích ở hình nhỏ chia cho số token phải đọc rồi mới quyết.
+ov-vocabulary | ov3cuts | OV3.6 | Đoạn “là 1536 mét” ở ngay trên. Lần này bạn cầm kéo của teacher: thêm hoặc bỏ từng nhát cắt rồi xem nhóm nào còn khớp 1:1 và chữ nào của đáp số bị bỏ lại.

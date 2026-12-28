@@ -15821,5 +15821,236 @@
       "snapshot": "v5-round5-2026-12-25",
       "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
     }
+  },
+  {
+    "id": "ov-map",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1853,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov1knobs"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-rollouts",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1905,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov2dial"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-vocabulary",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1946,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov3aim"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-divergence",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 2036,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov4pull"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-teacher-fit",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1822,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov5fit"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-teacher-pool",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1894,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov6pool"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-self-distill",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 2030,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov7ceil"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-agents",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1916,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov8pull"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-rewards",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 2092,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov9verdict"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-failures",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 1958,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov10eos"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
+  },
+  {
+    "id": "ov-recipes",
+    "status": "AUTHORED_LOCAL_CHECKS",
+    "instructional_words_before": 0,
+    "expanded": true,
+    "correction_count": 0,
+    "needs_depth": false,
+    "instructional_words_after": 2053,
+    "verification_limit": "Paper numbers were read from the full text of each paper (arXiv HTML or PDF) and spot-checked a second time. Worked numbers, worksheet and page rendering checked locally. No language model was trained.",
+    "enrichment_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "kind": "new_lesson",
+      "scenes": [
+        "ov11prefix"
+      ]
+    },
+    "voice_update": {
+      "snapshot": "v5-opd-variants-2026-12-28",
+      "scope": "Written in the teacher voice from the start; every inline formula in KaTeX."
+    }
   }
 ]

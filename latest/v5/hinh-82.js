@@ -1,329 +1,249 @@
 { const K = ANIM_V5.kit;
-/* Đường quên, cây cầu trí nhớ, thành phố cặp ký tự, sườn nhiễu nền, ba mảnh code, mặt scaling, sân token, bốn ô thí nghiệm, khối câu hỏi. */
-const {N, NM, pc, mix, sum, seq, clamp} = K;
+/* Token, câu, dữ liệu: xác suất thành khối đếm được, câu thành gạch xếp, câu hỏi thành cực của một quả cầu. */
+const {N, NM, pc, mix, sum, seq, clamp, trail} = K;
 const ease = u => u * u * (3 - 2 * u), part = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
 
-/* Mỗi lần ôn đưa ta sang một dải lùi ra sau. Phần nhạt là số phận của trí nhớ nếu không có lần ôn ấy. */
-const DAYS = [0, 3, 7.5, 15, 22.5, 30], SPW = 4.8;
-// Đã quên bao nhiêu lúc ôn thì quyết định lần quên sau chậm đi mấy lần. Hai lịch của cảnh phẳng cho đúng 1,9 và 1,12.
-const boost = q => q <= .06 ? 1.12 : q < .38 ? mix(1.12, 1.9, (q - .06) / .32) : q <= .6 ? 1.9 : q < .95 ? mix(1.9, 1.12, (q - .6) / .35) : 1.12;
-const reviews = (v, u) => u.at[v.m] || {s: [1, 3, 7, 14], c: [.1, .2, .3, .4], n: []}[v.m];
-const lanesOf = days => days.reduce((l, d) => { const a = l.at(-1), left = Math.exp(-(d - a.st) / a.k), up = boost(1 - left); return [...l, {st: d, k: a.k * up, left, up}]; }, [{st: 0, k: 2, left: 1, up: 1}]);
-SPACE.spacing = {
-  view: {at: [.12, -.1, .55], span: 5.05, yaw: 17, pitch: 28, floor: -.02},
-  own: () => ({at: {}}),
+/* 100 khối nhỏ là 100% xác suất. Mỗi token cắt khối theo một chiều, nên phần còn lại đúng bằng tích. */
+SPACE.tokentree = {
+  view: {at: [0, 0, 1.48], span: 5.35, yaw: -10, pitch: 23, floor: -.14},
+  own: () => ({p: 6, q: 9}),
   make(v, u) {
-    const D = reviews(v, u), L = lanesOf(D), H = 1.95, X = t => (t / 30 - .5) * SPW, Y = i => (i - 2) * .58, yf = -1.72, f = (i, t) => Math.exp(-(t - L[i].st) / L[i].k), who = t => L.reduce((a, l, i) => l.st <= t + 1e-9 ? i : a, 0), mem = t => f(who(t), t);
+    const p = u.p / 10, q = u.q / 10, P = [p / 2, p / 2, (1 - p) * q, (1 - p) * (1 - q)], top = Math.max(...P), win = P.map(x => Math.abs(x - top) < 1e-9), first = p > .5 ? 0 : p < .5 ? 1 : -1, same = first < 0 || win[first * 2] || win[first * 2 + 1];
+    const c = .24, X = [0, 0, 0], Z = [3.3, 1.7, 0], g1 = .7, g2 = .9, gy = .4, nm = ['cái nhà', 'cái xe', 'một ngày', 'một giờ'], last = ['nhà', 'xe', 'ngày', 'giờ'], pr = [.5, .5, q, 1 - q];
+    const leaf = (i, j) => i < u.p ? (j < 5 ? 0 : 1) : (j < u.q ? 2 : 3);
+    const at = (st, i, j) => { const a = (i - 4.5) * c, b = (j - 4.5) * c, l = leaf(i, j); return st === 0 ? [X[0] + a, b, Z[0]] : st === 1 ? [X[1] + a + (l < 2 ? -g1 : g1) / 2, b, Z[1]] : [X[2] + a + (l < 2 ? -g2 : g2) / 2, b + (l % 2 ? gy : -gy) / 2, Z[2]]; };
+    const mid = (st, ok) => { const l = []; seq(10, i => seq(10, j => { if (ok(i, j)) l.push(at(st, i, j)); })); const lo = [0, 1].map(k => Math.min(...l.map(z => z[k]))), hi = [0, 1].map(k => Math.max(...l.map(z => z[k]))); return {p: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, Z[st] - .12], size: [hi[0] - lo[0] + c, hi[1] - lo[1] + c, .05], lo, hi}; };
     return {
-      L,
-      caps: DAYS.map(t => `Tới ngày ${N(t, 0)}, trong mô hình minh họa này bạn còn nhớ ${pc(mem(t))}.`),
-      draw(w, s, {k}) {
-        const T = k ? mix(DAYS[k - 1], DAYS[k], s(k)) : 0, now = who(T);
-        seq(5, i => w.box([0, Y(i), 0], [SPW + .1, .4, .02], 's3', {o: i < L.length ? 1 : .35, tip: i ? `Dải sau lần ôn thứ ${i}` : 'Dải lúc mới học, chưa ôn lần nào'}));
-        w.rod([X(0), yf, 0], [X(30), yf, 0], .014, 'd'); [0, 10, 20, 30].forEach(t => { w.rod([X(t), yf, 0], [X(t), yf + .1, 0], .014, 'd'); w.text([X(t), yf, 0], t === 30 ? 'ngày 30' : String(t), {c: 'd', dy: 18, z: 12}); });
-        const wall = (i, a, b, c, o) => { if (b - a < .01) return; w.skin((x, y) => { const t = mix(a, b, x); return [X(t), Y(i), y * H * f(i, t)]; }, {n: [28, 1], wire: 0, c, o}); };
-        const rim = (i, a, b, c, r, o, tip) => { if (b - a < .01) return; const n = Math.max(2, Math.round((b - a) * 1.6)); w.line(seq(n + 1, j => { const t = mix(a, b, j / n); return [X(t), Y(i), H * f(i, t)]; }), c, {r, o, tip}); };
-        L.forEach((l, i) => {
-          if (T < l.st) return; const end = Math.min(T, i + 1 < L.length ? L[i + 1].st : 30);
-          wall(i, l.st, end, 'b', .62); rim(i, l.st, end, 'b', .034, 1, i ? `Sau lần ôn ${i}: quên chậm hơn lúc đầu $${NM(l.k / 2, 1)}$ lần` : 'Lúc mới học: quên nhanh nhất');
-          if (end < T) { wall(i, end, T, 'd', .14); rim(i, end, T, 'd', .013, .7, `Nếu không ôn lần ${i + 1}, trí nhớ sẽ trượt theo đường này`); }
-          if (i) { const a = [X(l.st), Y(i - 1), H * l.left], b = [X(l.st), Y(i), H]; w.arrow(a, b, 'g', {r: .022, head: .16, tip: `Ôn ngày ${N(l.st, 1)}: lúc ấy còn nhớ ${pc(l.left)}, lần quên sau chậm hơn $${NM(l.up, 2)}$ lần`}); }
-        });
-        // Ngày ôn nằm trên thước phía trước, có vạch chỉ tới dải của nó.
-        D.forEach((d, i) => { w.rod([X(d), yf, .012], [X(d), Y(i + 1), .012], .012, 'g', {o: .75}); if (v.m === 's' || i === D.length - 1) w.grip('r' + i, [X(d), yf, .06], {r: .1, c: 'g', move: 'x', label: `Lần ôn thứ ${i + 1}`, val: `ngày ${N(d, 1)}`}); });
-        const nx = L[now + 1], lead = nx ? Math.min(.5, (nx.st - L[now].st) / 2) : 0, j = nx ? part(T, nx.st - lead, nx.st) : 0, at = [X(T), Y(now), H * f(now, T)], p = j ? w.add(w.lerp(at, [X(T), Y(now + 1), H], ease(j)), [0, 0, .25 * Math.sin(Math.PI * j)]) : at;
-        w.ball(w.add(p, [0, 0, .1]), .12, 'o', {tip: `Còn nhớ ${pc(mem(T))}`}); w.text(w.add(p, [0, 0, .2]), `nhớ ${pc(Math.round(mem(T) * 100) / 100)}`, {w: 700, c: 'o', dy: -13, dx: T > 26 ? -14 : T < 2 ? 12 : 0});
-        if (!k) w.text([X(0), yf, .1], D.length ? 'các ngày ôn' : 'không ôn ngày nào', {c: 'g', a: 'start', dx: D.length ? 92 : 30, dy: -14, z: 12});
-        if (k > 3 && L.length > 1) { w.text([X(30), Y(0), 0], 'chưa ôn', {c: 'd', a: 'start', dx: 8, z: 12}); w.text([X(30), Y(4), 0], 'ôn 4 lần', {c: 'b', a: 'start', dx: 8, z: 12}); }
+      caps: ['Ta bắt đầu từ prompt.', `Bước một: “cái” có xác suất $${NM(p)}$, “một” có $${NM(1 - p)}$.`, 'Bước hai: sau “cái”, hai nhánh chia đều, mỗi nhánh $0{,}5$.', u.q === 9 ? 'Sau “một” thì gần như chắc chắn là “ngày”, với xác suất $0{,}9$.' : `Sau “một”, “ngày” có xác suất $${NM(q)}$.`,
+        `Nhân dọc đường: ${P.map(x => `$${NM(x)}$`).join('; ')}. ${same ? 'Lần này câu mạnh nhất có mở đầu mạnh nhất.' : 'Câu mạnh nhất lại không bắt đầu bằng token mạnh nhất.'}`],
+      draw(w, s) {
+        const e = s(4), pad = (m, col, o) => w.box(m.p, m.size, col, {o}), low = (m, st) => [m.p[0], m.p[1], Z[st] - .16];
+        pad(mid(0, () => true), 's3', 1); if (s(1)) { pad(mid(1, i => i < u.p), 's3', s(1) * (1 - .4 * s(2))); pad(mid(1, i => i >= u.p), 's3', s(1) * (1 - .4 * s(3))); }
+        [0, 1, 2, 3].forEach(l => { const t = s(l < 2 ? 2 : 3); if (t) pad(mid(2, (i, j) => leaf(i, j) === l), 's3', t); });
+        seq(10, i => seq(10, j => {
+          const l = leaf(i, j), late = (i * 3 + j) / 36, a = ease(part(s(1), late * .5, .5 + late * .5)), b = ease(part(s(l < 2 ? 2 : 3), late * .5, .5 + late * .5)), k = b ? 1 : 0, t = b || a;
+          const z = w.lerp(at(k, i, j), at(k + 1, i, j), t); z[2] += Math.sin(Math.PI * t) * .55 + (win[l] ? .1 * Math.sin(Math.PI * e) : 0);
+          w.box(z, [c * .84, c * .84, c * .84], !s(1) ? 'b' : e > .5 && win[l] ? 'g' : l < 2 ? 'b' : 'o', {o: e && !win[l] ? 1 - .55 * e : 1, tip: s(l < 2 ? 2 : 3) === 1 ? `Một trong $${NM(100 * P[l], 0)}$ khối của câu “${nm[l]}”` : 'Một khối nhỏ là $1\\%$ xác suất'});
+        }));
+        w.text([-1.3, 0, Z[0]], 'prompt', {a: 'end', dx: -8, w: 700});
+        [0, 1].forEach(l => { const m = mid(1, i => l ? i >= u.p : i < u.p); const o = part(s(1), .7, 1); w.text([l ? m.hi[0] + .12 : m.lo[0] - .12, 0, Z[1]], `${l ? 'một' : 'cái'} ${N(l ? 1 - p : p)}`, {a: l ? 'start' : 'end', dx: l ? 8 : -8, c: l ? 'o' : 'b', w: 700, o}); if (o) w.rod([m.p[0], 0, Z[0] - .16], [m.p[0], 0, Z[1] + .3], .012, 'd', {o: .5 * o}); });
+        [0, 1, 2, 3].forEach(l => { const t = s(l < 2 ? 2 : 3); if (t < .7) return; const m = mid(2, (i, j) => leaf(i, j) === l), up = low(m, 1); w.rod(up, [m.p[0], m.p[1], .3], .012, 'd', {o: .5 * part(t, .7, 1)}); w.text([l < 2 ? m.lo[0] - .12 : m.hi[0] + .12, m.p[1], Z[2]], e > .5 ? `${last[l]} = ${N(P[l])}` : `${last[l]} ${N(pr[l])}`, {a: l < 2 ? 'end' : 'start', dx: l < 2 ? -8 : 8, w: e > .5 && win[l] ? 700 : 500, c: e > .5 ? (win[l] ? 'g' : 'd') : l < 2 ? 'b' : 'o', o: part(t, .7, 1)}); });
+        if (s(1) === 1) w.grip('p', [(u.p - 5) * c, -1.2, Z[1]], {r: .11, c: 'r', move: 'x', label: 'Chỗ cắt giữa cái và một', val: N(p)});
+        if (s(3) === 1) w.grip('q', [(u.p - 5) * c, (u.q - 5) * c, Z[2]], {r: .11, c: 'r', move: 'y', label: 'Chỗ cắt giữa ngày và giờ', val: N(q)});
+        w.hud(14, 290, 'mỗi khối nhỏ là 1% xác suất', {a: 'start', c: 'd', z: 12});
       }};
   },
-  say({k, u, v}) {
-    const L = SPACE.spacing.make(v, u).L, e = L.at(-1); if (v.m === 'n') return k < 1 ? 'Lịch này không có lần ôn nào, nên trí nhớ chỉ có một con dốc để trượt.' : 'Con dốc đầu tiên cũng là con dốc duy nhất. Những dải phía sau để trống vì không có lần ôn nào.';
-    if (k < 1) return 'Bốn chấm xanh lá là bốn ngày ôn. Mỗi lần ôn, trí nhớ được đưa sang một dải lùi ra sau.';
-    if (v.m === 'c') return `Bốn lần ôn dồn vào ngày đầu, lúc chưa kịp quên gì, nên đường quên cuối chỉ thoải hơn lúc đầu $${NM(e.k / 2, 1)}$ lần. Kéo chấm xanh ra xa để rải lịch.`;
-    return `Đường quên cuối cùng thoải gấp $${NM(e.k / 2, 1)}$ lần đường đầu. ${u.at.s ? 'Ôn quá sớm hoặc quá muộn thì con số này nhỏ lại.' : 'Thử dời các ngày ôn sát lại nhau rồi xem con số này.'}`;
-  },
-  grab: Object.fromEntries([0, 1, 2, 3].map(i => ['r' + i, (p, {u, v, set}) => { const t = (p[0] / SPW + .5) * 30; if (v.m === 'c') { if (t > 3) set('m', 's'); return; } if (v.m !== 's') return; const d = [...reviews(v, u)], lo = i ? d[i - 1] + .5 : .5, hi = i < 3 ? d[i + 1] - .5 : 22; d[i] = clamp(Math.round(t * 2) / 2, lo, hi); u.at = {...u.at, s: d}; }]))
-};
-
-/* Bước lên từng tấm ván mới biết tấm nào mục. Trang sách phủ lên thì chỗ nào trông cũng lành. */
-SPACE.recall = {
-  view: {at: [.38, -.12, -.5], span: 5.35, yaw: 42, pitch: 34, floor: -1.22},
-  own: () => ({p: 0, fix: []}),
-  make(v, u) {
-    const nm = ['định nghĩa', 'ví dụ số', 'điều kiện', 'phản ví dụ'], ok = [1, 1, 0, 0], Y = i => (i - 1.5) * 1.02, G = -1.2, W = 1.15;
-    return {draw(w, s, {k}) {
-      const fixed = i => u.fix.includes(i), broke = i => ok[i] ? 0 : part(s(i + 1), .5, 1), all = u.fix.length === 2 && s(4) === 1, cover = ease(u.p);
-      [[-2.52, 'đề bài'], [2.52, 'tự giải được']].forEach(([y, t], i) => { w.box([0, y, G / 2], [W, .6, -G + .16], i && all ? 'g' : 's3', {tip: i ? 'Bên kia cầu: tự giải được mà không cần sách' : 'Bạn xuất phát từ đề bài, sách đã gấp lại'}); w.text(i ? [0, y, .1] : [-W / 2, y, .1], t, {c: i && all ? 'g' : 'd', w: 700, dy: i ? all ? -32 : -16 : -4, dx: i ? 4 : -8, a: i ? 'middle' : 'end'}); });
-      seq(4, i => {
-        const b = broke(i), y = Y(i), done = s(i + 1) === 1, c = !done && b < .02 ? 's3' : ok[i] ? 'g' : fixed(i) ? 'b' : 'r';
-        if (ok[i] || b < .02 || fixed(i)) w.box([0, y, 0], [W, .9, .16], c, {tip: done ? ok[i] ? `Bạn tự viết ra được ${nm[i]}` : `Vừa đọc lại đúng phần ${nm[i]}` : 'Chưa bước lên thì chưa biết tấm này chắc hay mục', ...(fixed(i) ? {tap: 'f' + i, label: `Bỏ phần vừa đọc lại: ${nm[i]}`} : {})});
-        else {
-          seq(6, j => { const a = j % 3, e = Math.floor(j / 3), late = j * .06, q = part(b, late, .7 + late); w.box([(a - 1) * W / 3 + (a - 1) * .1 * q, y + (e - .5) * .45 + (e - .5) * .12 * q, mix(0, G + .08, q * q)], [W / 3 * .9, .4, .14], 'r', {o: 1 - cover, spin: (j - 2.5) * .35 * q, tip: `Mảnh vỡ của phần ${nm[i]}`}); });
-          if (b === 1) { w.box([0, y, 0], [W, .9, .06], 'r', {o: .16 * (1 - .8 * cover), tap: 'f' + i, label: `Đọc lại phần ${nm[i]}`, tip: `Lỗ hổng: ${nm[i]}. Chạm để đọc lại đúng chỗ này`}); w.line([[-W / 2, y - .45, 0], [W / 2, y - .45, 0], [W / 2, y + .45, 0], [-W / 2, y + .45, 0], [-W / 2, y - .45, 0]], 'r', {r: .018, o: 1 - cover}); }
-        }
-        if (cover < .5) w.text([-W / 2, y, .08], nm[i] + (done ? ok[i] || fixed(i) ? ' ✓' : ' ?' : ''), {a: 'end', dx: -8, dy: -4, c: done ? c : 'd', w: done ? 700 : 500, o: 1 - 2 * cover});
-      });
-      // Người đi: bước lên, đứng vững hoặc rơi.
-      const st = i => i === 0 ? [0, -2.52, .24] : [ok[i - 1] ? 0 : .15, Y(i - 1), ok[i - 1] ? .24 : G + .3], t = s(k);
-      let p = st(0); if (k) { const a = st(k - 1), top = [0, Y(k - 1), .24], h = ease(part(t, 0, .5)); p = w.add(w.lerp(a, top, h), [0, 0, (a[2] < 0 ? .3 : .55) * Math.sin(Math.PI * h)]); if (!ok[k - 1]) { const q = broke(k - 1); p[2] = mix(p[2], G + .3, q * q); p[0] += .15 * q; } }
-      if (all) p = [0, 2.52, .24]; if (cover && Math.abs(p[1]) < 2) p = w.lerp(p, [0, p[1], .34], cover); w.ball(p, .16, 'o', {tip: 'Bạn, đang đi mà không nhìn sách'});
-      // Trang sách trượt vào che kín.
-      const x = mix(2.05, 0, cover), z = mix(-.95, .14, part(cover, 0, .35)); w.box([x, 0, z], [1.35, 4.2, .05], 's', {tip: 'Trang sách in đủ cả bốn phần'});
-      seq(4, i => { w.box([x - .38, Y(i) + .26, z + .03], [.42, .09, .02], 'b'); [.05, -.13, -.31].forEach((d, j) => w.box([x - (j === 2 ? .16 : 0), Y(i) + d, z + .03], [j === 2 ? .84 : 1.16, .055, .02], 'd', {o: .6})); if (cover > .5) w.text([x - .68, Y(i), z], nm[i], {a: 'end', dx: -8, dy: -4, c: 'b', w: 700, o: 2 * cover - 1}); });
-      w.grip('page', [x + .68, -1.2, z + .04], {r: .12, c: 'b', move: 'x', label: 'Trang sách', val: cover > .6 ? 'đang mở, che lên cầu' : 'đang gấp sang bên'}); if (!cover) w.text([x + .68, -1.2, z], 'sách', {c: 'b', dy: 22, w: 700});
-    }};
-  },
   say({k, u}) {
-    if (u.p > .6) return 'Sách mở ra thì phần nào cũng có chữ, nhìn đâu cũng thấy quen. Tấm ván bên dưới chắc hay mục thì bạn không thấy được. Kéo trang sách ra để nhìn lại.';
-    if (k < 1) return 'Bốn tấm ván trông y như nhau. Muốn biết tấm nào chịu được thì phải bước lên.';
-    if (k < 4) return 'Thử kéo trang sách che lên cầu ở bất kỳ lúc nào, xem bạn còn nhận ra chỗ hỏng không.';
-    return u.fix.length === 2 ? 'Bạn chỉ đọc lại hai phần trong bốn, và đã sang được bên kia. Vài ngày nữa hãy gấp sách đi lại lần nữa.' : u.fix.length ? 'Đã vá một chỗ. Còn một lỗ hổng nữa.' : 'Chạm vào hai lỗ hổng để chỉ đọc lại đúng hai chỗ ấy.';
+    const cai = u.p * 5, mot = (10 - u.p) * Math.max(u.q, 10 - u.q);
+    return k < 1 ? 'Cả khối là $100\\%$ xác suất, sẽ được cắt dần theo từng token.' : k < 4 ? 'Nắm chốt đỏ để dời chỗ cắt. Cắt lần một theo chiều ngang, lần hai theo chiều sâu.' : mot > cai ? (u.p > 5 ? '“một” yếu hơn ở bước đầu mà vẫn thắng, vì khối của nó gần như không bị cắt nữa.' : 'Ở đây một câu bắt đầu bằng “một” có khối to nhất.') : 'Khối của “cái” bị cắt đôi mà vẫn to nhất. Thử dời chốt để đổi người thắng.';
   },
-  grab: {page(p, {u}) { u.p = clamp(Math.round((2.73 - p[0]) / 2.05 * 20) / 20, 0, 1); }},
-  press(id, {u}) { const i = +id.slice(1); u.fix = u.fix.includes(i) ? u.fix.filter(x => x !== i) : [...u.fix, i]; }
+  grab: {p(p, {u}) { u.p = clamp(Math.round(p[0] / .24 + 5), 1, 9); }, q(p, {u}) { u.q = clamp(Math.round(p[1] / .24 + 5), 1, 9); }}
 };
 
-/* Giữa hai mảnh kề nhau dựng một cột, cao bằng số lần cặp ấy xuất hiện. Cột cao nhất thắng, hàng mới bước ra phía trước. */
-const pairsOf = r => { const m = new Map(); r.slice(1).forEach((b, i) => { const key = r[i] + ' ' + b; m.set(key, (m.get(key) || 0) + 1); }); return m; };
-const bpeRun = first => {
-  const rows = [[...'banana_bandana']], picks = [];
-  for (let g = 0; g < 3; g++) { const o = rows.at(-1), m = pairsOf(o), best = !g && first ? first : [...m].reduce((a, b) => b[1] > a[1] ? b : a)[0], [x, y] = best.split(' '), r = []; for (let i = 0; i < o.length; i++) if (o[i] === x && o[i + 1] === y) { r.push(x + y); i++; } else r.push(o[i]); picks.push([x, y, m.get(best)]); rows.push(r); }
-  return {rows, picks};
-};
-SPACE.bpe = {
-  view: {at: [.55, -.08, .3], span: 5.3, yaw: -9, pitch: 41, floor: -.02},
-  own: () => ({first: 'a n'}),
+/* Cùng một quy tắc cắt, áp lên nhiều phân phối: từ phân vân (gần) tới chắc chắn (xa). */
+SPACE.truncate = {
+  view: {at: [.02, .08, .72], span: 4.95, yaw: 22, pitch: 30, floor: -.02},
+  own: () => ({row: 3, k: 3, p: .8, m: .2}),
   make(v, u) {
-    const {rows, picks} = bpeRun(u.first), S = .35, X = c => (c - 6.5) * S, Y = r => 1.7 - r * 1.2, h = .3, B = .26, name = t => t === '_' ? 'dấu cách' : `“${t}”`;
+    const base = [.42, .24, .16, .09, .06, .03], G = [.25, .5, .75, 1, 1.5, 2.2, 3.2], H = 2.1, S = .52, X = i => -2.05 + i * S, Y = r => (r - 3) * .52, nm = 'ABCDEF';
+    const rows = G.map(g => { const a = base.map(x => x ** g), z = sum(a), p = a.map(x => x / z); let c = 0; const keep = p.map((x, i) => { if (v.m === 'k') return i < u.k; if (v.m === 'm') return x >= u.m * p[0] - 1e-12; const ok = c < u.p - 1e-12; c += x; return ok; }), t = sum(p.filter((_, i) => keep[i])); return {p, keep, t, e: p.map((x, i) => keep[i] ? x / t : 0), n: keep.filter(Boolean).length}; }), R = rows[u.row];
     return {
       rows,
-      caps: ['Bắt đầu từ từng ký tự: ta có 14 token.', ...picks.map(([x, y], i) => `Ghép ${name(x)} với ${name(y)} thành “${x + y}”: còn ${rows[i + 1].length} token.`)],
-      draw(w, s, {k}) {
-        rows.forEach((row, r) => {
-          const t = r ? s(r) : 1, go = ease(part(t, .5, 1)); if (r && !go) return; const y = mix(Y(Math.max(0, r - 1)), Y(r), go), z = .3 * Math.sin(Math.PI * go), next = r < 3 ? s(r + 1) : 0, rise = ease(part(next, 0, .42)), pick = picks[r], counts = pairsOf(row), old = next === 1; let c = 0; const seen = new Set();
-          row.forEach((tok, i) => {
-            const n = tok.length, x = X(c) + (n - 1) * S / 2, fresh = r && tok === picks[r - 1][0] + picks[r - 1][1], col = n === 1 ? 's3' : fresh ? 'o' : 'b', tip = n > 1 ? `Một token gồm ${n} ký tự` : tok === '_' ? 'Dấu cách, viết là _' : 'Một ký tự là một token';
-            if (fresh && go < 1) { const a = picks[r - 1][0].length, g = .05 * (1 - go); w.box([X(c) + (a - 1) * S / 2 - g, y, B / 2 + z], [a * S - .05, .42, B], col); w.box([X(c + a) + (n - a - 1) * S / 2 + g, y, B / 2 + z], [(n - a) * S - .05, .42, B], col); }
-            else w.box([x, y, B / 2 + z], [n * S - .05, .42, B], col, {tip});
-            w.text([x, y - .1, B + z], tok, {w: 700, z: 13, dy: 1, o: old ? .75 : 1}); c += n;
-            if (i + 1 < row.length && rise) {
-              const key = tok + ' ' + row[i + 1], q = counts.get(key), win = key === pick[0] + ' ' + pick[1], H = q * h * rise * (r && !win ? 1 - ease(part(next, .5, .95)) : 1), tap = !r && !seen.has(key) ? {tap: key, label: `Ghép ${name(tok)} với ${name(row[i + 1])} trước`} : {};
-              if (H > .01) w.box([X(c) - S / 2, y + .1, B + H / 2], [.17, .17, H], win ? 'o' : 'd', {o: win ? 1 : .55, tip: `${name(tok)} rồi ${name(row[i + 1])}: gặp ${q} lần`, ...tap});
-              if (win && !r && !seen.has(key) && rise > .8) w.text([X(c) - S / 2, y + .1, B + H], `${q} lần`, {c: 'o', w: 700, dy: -12}); seen.add(key);
-            }
-          });
-          w.text([X(13) + .4, y - .1, B / 2 + z], `${row.length} token`, {a: 'start', dx: 4, c: 'b', w: 700, o: r ? go : 1});
-        });
-        if (!k) w.text([X(6.5), Y(1), 0], 'đếm từng cặp đứng cạnh nhau', {c: 'd', dy: 6});
+      caps: ['Sáu token được xếp từ mạnh tới yếu.', `Quy tắc này giữ lại ${R.n} token, có tổng xác suất $${NM(R.t)}$.`, `Chia mỗi xác suất cho $${NM(R.t)}$ để tổng trở lại bằng 1.`],
+      draw(w, s) {
+        const f = ease(s(1)), g = ease(s(2)), cx = 2.2, cy = Y(u.row);
+        rows.forEach((q, r) => q.p.forEach((x, i) => { const me = r === u.row, h = q.keep[i] ? mix(x, q.e[i], g) : x * (1 - f), cut = !q.keep[i] && f > .02;
+          w.box([X(i), Y(r), Math.max(.03, h * H) / 2], [S * .74, .36, Math.max(.03, h * H)], cut ? 'r' : me ? 'b' : 'l', {o: cut && !me ? .5 : 1, tip: f > .5 && !q.keep[i] ? `${nm[i]} bị cắt, trước đó có $${NM(x, 3)}$` : `${nm[i]}: $${NM(q.keep[i] ? mix(x, q.e[i], g) : x, 3)}$`}); }));
+        seq(6, i => w.text([X(i), Y(0) - .3, 0], nm[i], {dy: 8, c: 'd'}));
+        // Cột tổng của hàng đang chọn.
+        const top = z => [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => [cx + a * .23, cy + b * .23, z]); w.line(top(H), 'd', {r: .012}); top(0).slice(0, 4).forEach((q, i) => w.rod(q, top(H)[i], .008, 'd', {o: .7}));
+        let z = 0; R.p.forEach((x, i) => { const h = (R.keep[i] ? mix(x, R.e[i], g) : x) * H, out = R.keep[i] ? 0 : f; if (out < 1) w.box([cx + out * .9, cy, z + h / 2 - out * out * z * .6], [.38, .38, Math.max(.01, h - .015)], R.keep[i] ? 'b' : out > .02 ? 'r' : 'b', {o: 1 - out, tip: `Phần của ${nm[i]} trong tổng`}); z += h; });
+        const now = f ? mix(1, R.t, f) : 1, sh = mix(now, 1, g); w.text([cx, cy, H], `tổng ${N(sh)}`, {dy: -16, w: 700, c: sh > .999 ? 'g' : 'r'});
+        // Tay nắm nằm đúng chỗ của ngưỡng.
+        if (v.m === 'k') { const x = X(u.k - .5); w.sheet([x, Y(0) - .25, 0], [0, Y(6) - Y(0) + .5, 0], [0, 0, .5], 'o', {o: .28}); w.grip('cut', [x, Y(0) - .3, .3], {r: .1, c: 'o', move: 'x', label: 'Số token giữ lại', val: 'k = ' + u.k}); }
+        else if (v.m === 'p') { const y = u.p * H; w.sheet([cx - .36, cy - .36, y], [.72, 0, 0], [0, .72, 0], 'o', {o: .5}); w.grip('cut', [cx + .42, cy - .3, y], {r: .1, c: 'o', move: 'z', label: 'Ngưỡng tổng p', val: 'p = ' + N(u.p)}); }
+        else { const y = u.m * R.p[0] * H; w.sheet([X(0) - .3, cy - .24, y], [S * 5 + .6, 0, 0], [0, .48, 0], 'o', {o: .4}); w.grip('cut', [X(5) + .4, cy - .2, y], {r: .1, c: 'o', move: 'z', label: 'Ngưỡng so với token mạnh nhất', val: 'min-p = ' + N(u.m)}); }
+        w.grip('row', [X(5) + .84, cy, .1], {r: .1, c: 'b', move: 'y', label: 'Mô hình phân vân hay chắc chắn', val: `hàng ${u.row + 1} trên 7`});
+        w.rod([X(5) + .84, Y(0), .02], [X(5) + .84, Y(6), .02], .014, 'd'); w.text([X(5) + .84, Y(0), 0], 'phân vân', {c: 'd', z: 12, dy: 16, dx: 6}); w.text([X(5) + .84, Y(6), 0], 'chắc chắn', {c: 'd', z: 12, a: 'end', dy: -8, dx: 2, o: u.row > 4 ? 0 : 1});
       }};
   },
-  say({k, u, v}) {
-    const n = SPACE.bpe.make(v, u).rows, end = n[3].length; if (k < 1) return 'Hãy đếm bằng mắt trước: cặp chữ nào đứng cạnh nhau nhiều lần nhất?';
-    if (u.first !== 'a n') return `Ghép “${u.first.replace(' ', '')}” trước thì lần đầu chỉ bớt được ${14 - n[1].length} token, sau ba lần còn ${end}. Bắt đầu bằng “an” thì bớt ngay 4 và còn 6.`;
-    return k < 2 ? 'Cột giữa hai mảnh cao bằng số lần cặp ấy xuất hiện. Chạm một cột ở hàng xa nhất để thử ghép cặp đó trước.' : k < 3 ? 'Hai cặp đang hòa nhau ở 2 lần. Ở đây ta lấy cặp gặp trước, tính từ đầu câu.' : 'Hai lần ghép sau chỉ gặp cặp có 2 lần nên bớt ít hơn: cột càng cao thì mỗi lần ghép bớt được càng nhiều token. Giờ thì cặp nào cũng chỉ còn gặp một lần.';
-  },
-  press(id, {u}) { u.first = id; }
-};
-
-/* Sườn dốc là mức nhiễu nền của từng learning rate. Quả cầu rơi nhanh ở phía xa, nhưng chỉ xuống thấp được ở phía gần. */
-const lrOf = (m, h) => u => m === 'c' ? .005 + (h - .005) / 2 * (1 + Math.cos(Math.PI * u)) : h;
-const lrRun = (m, h) => { const f = lrOf(m, h), l = []; let e = 4; for (let i = 0; i <= 240; i++) { l.push(e); const a = f(i / 240); e = (1 - a) ** 2 * e + a * a; } return l; };
-const LR0 = {c: .2, k: .2, s: .01}, LRN = {c: 'cosine', k: 'giữ lớn', s: 'nhỏ'};
-SPACE.lrsched = {
-  view: {at: [.55, -.05, .9], span: 5.15, yaw: -22, pitch: 26, floor: -.03},
-  own: () => ({h: {...LR0}}),
-  make(v, u) {
-    const h = u.h[v.m], lr = lrOf(v.m, h), ls = lrRun(v.m, h), ks = [0, .2, .4, .6, .8, 1], X = a => (a - .5) * 4.2, Y = a => mix(-1.55, 1.55, Math.log(a / .005) / Math.log(80)), Z = a => (Math.log10(a) + 2.72) * .72, base = a => a / (2 - a);
-    return {
-      ls,
-      caps: ks.map(k => k ? `Đi được ${pc(k)} chặng: learning rate là ${N(lr(k), 3)}, sai số còn ${N(ls[Math.round(k * 240)], 4)}.` : 'Ta tối ưu một parabol có nhiễu. Quả cầu càng cao thì sai số càng lớn (thang log), đứng càng xa thì learning rate càng lớn.'),
-      draw(w, s, {k}) {
-        const U = k ? mix(ks[k - 1], ks[k], s(k)) : 0, err = (l, a) => { const i = Math.min(239, Math.floor(a * 240)); return mix(l[i], l[i + 1], a * 240 - i); }, last = k === 5 ? s(5) : 0;
-        w.box([0, 0, -.015], [4.35, 3.25, .02], 's3'); [.005, .02, .08, .32].forEach(a => w.rod([X(0), Y(a), 0], [X(1), Y(a), 0], .006, 'd', {o: .5}));
-        if (U > .004) w.skin((a, b) => { const q = .005 * 80 ** b; return [X(a * U), Y(q), Z(base(q))]; }, {n: [24, 24], c: 'g', c2: 'o', lo: Z(.0025), hi: Z(.2), o: .8, wire: 4});
-        const m = Math.max(1, Math.round(U * 70)), P = seq(m + 1, i => { const a = U * i / m; return [X(a), Y(lr(a)), Z(err(ls, a))]; });
-        if (U > .004) { w.skin((a, b) => { const t = a * U, q = lr(t), z0 = Z(base(q)); return [X(t), Y(q), mix(Math.min(z0, Z(err(ls, t))), Z(err(ls, t)), b)]; }, {n: [48, 1], wire: 0, c: 'b', o: .3}); w.line(P, 'b', {r: .032}); }
-        const p = P.at(-1), e = err(ls, U), q = lr(U); w.ball(w.add(p, [0, 0, .07]), .12, 'b', {tip: `Sai số $${NM(e, 4)}$, mức nền ở đây $${NM(base(q), 4)}$`});
-        if (!last) w.text(w.add(p, [0, 0, .2]), `sai số ${N(e, e < .1 ? 3 : 2)}`, {c: 'b', w: 700, dy: -12, a: U < .1 ? 'start' : 'middle', dx: U < .1 ? 8 : 0});
-        if (last) ['c', 'k', 's'].forEach(j => { const mine = j === v.m, l = mine ? ls : lrRun(j, LR0[j]), f = mine ? lr : lrOf(j, LR0[j]), g = a => [X(a), Y(f(a)), Z(err(l, a)) + .01]; if (!mine) { w.line(seq(49, i => g(i / 48 * last)), 'd', {r: .016, o: .85}); w.ball(g(1), .07, 'd', {o: last, tip: `Lịch ${LRN[j]}: sai số cuối $${NM(l[240], 4)}$`}); } w.text(g(1), `${mine && j !== 'c' && h !== LR0[j] ? 'cố định' : LRN[j]} ${N(l[240], v.m !== 'c' && h !== LR0[v.m] && l[240] < .02 ? 4 : 3)}`, {a: 'start', dx: mine ? 14 : 10, dy: mine ? 10 : j === 's' ? -4 : 2, z: 12, c: mine ? 'b' : 'd', w: mine ? 700 : 500, o: last}); });
-        w.rod([X(0), Y(h), 0], [X(0), Y(h), Z(4)], .01, 'd', {o: .6}); w.grip('lr', [X(0) - .16, Y(h), .03], {r: .11, c: 'o', move: 'y', label: v.m === 'c' ? 'Learning rate lúc bắt đầu' : 'Learning rate', val: N(h, 3)});
-        w.text([X(0) - .16, Y(h), 0], k ? N(h, 3) : `learning rate ${N(h, 3)}`, {c: 'o', w: 700, a: k ? 'end' : 'start', dx: k ? -11 : 14, dy: k ? 4 : 6}); if (!k) { w.text([X(1), Y(.4), 0], 'lớn', {c: 'd', z: 12, a: 'start', dx: 8}); w.text([X(1), Y(.005), 0], 'nhỏ', {c: 'd', z: 12, a: 'start', dx: 8}); }
-        if (U > .55 && !last) w.text([X(.24), Y(.03), Z(base(.03))], 'mức nhiễu nền', {c: 't', dy: 3}); w.text([X(1), Y(.005), 0], 'tiến độ', {c: 'd', z: 12, dy: 18, dx: -20});
-      }};
-  },
-  say({k, u, v}) {
-    const h = u.h[v.m], e = SPACE.lrsched.make(v, u).ls[240], best = lrRun('c', .2)[240], low = lrRun('c', .1)[240]; if (k < 1) return 'Chấm cam là learning rate. Kéo nó ra xa hoặc lại gần trước khi thả quả cầu.';
-    if (v.m === 'c') return k < 4 ? 'Lúc đầu quả cầu đi ở phía learning rate lớn nên rơi rất nhanh.' : 'Learning rate nhỏ dần, quả cầu trượt theo sườn dốc xuống chỗ thấp mà learning rate lớn không tới được.';
-    const b = h / (2 - h), stuck = e < 1.1 * b; if (k < 5) return `Giữ learning rate ở $${NM(h, 3)}$ thì mặt sườn ngay dưới quả cầu cao $${NM(b, 4)}$. Nó không xuống thấp hơn mức ấy được.`;
-    if (e < best) return `Bạn vừa thắng cosine sát nút: $${NM(e, 4)}$ so với $${NM(best, 4)}$. Nhưng số đẹp này chỉ hợp với đúng số bước ở đây, và cosine bắt đầu từ $0{,}1$ còn xuống tới $${NM(low, 4)}$.`;
-    return `${stuck ? 'Quả cầu đã nằm trên mức nền của mình' : 'Hết giờ mà quả cầu còn lơ lửng phía trên mức nền'}, sai số $${NM(e, 4)}$. Thử tìm một learning rate cố định thắng được cosine ($${NM(best, 4)}$).`;
-  },
-  grab: {lr(p, {u, v}) { const a = .005 * 80 ** clamp((p[1] + 1.55) / 3.1, 0, 1); u.h = {...u.h, [v.m]: clamp(a < .03 ? Math.round(a * 1000) / 1000 : Math.round(a * 100) / 100, v.m === 'c' ? .03 : .008, .35)}; }}
-};
-
-/* Sang ngang là thứ tự đọc, lùi ra xa là chỗ đứng trong file. Hai thứ tự ấy không cần trùng nhau. */
-const CODE = ['def', 'f', '(x)', ':', 'y', '=', 'x', '*', '2', 'return', 'y'], CW = CODE.map(t => .2 + .105 * t.length), CGAP = .3, CJ = .04;
-const inFile = seq(11), pieceOf = (u, i) => i < u.a ? 0 : i < u.b ? 1 : 2, fimOf = u => [0, 2, 1].flatMap(g => inFile.filter(i => pieceOf(u, i) === g));
-// Mép phải của từng mảnh khi xếp theo một thứ tự, có khe giữa hai phần.
-const rowOf = (u, ord, gap) => { const x = [], end = []; let q = 0; ord.forEach((i, j) => { if (j && pieceOf(u, i) !== pieceOf(u, ord[j - 1])) q += gap; x[i] = q + CW[i] / 2; q += CW[i]; end[j] = q; q += CJ; }); return {x: x.map(a => a - q / 2), end: end.map(a => a - q / 2 + CJ / 2)}; };
-const closest = (l, x) => l.reduce((a, b, j) => Math.abs(b - x) < Math.abs(l[a] - x) ? j : a, 0);
-SPACE.fim = {
-  view: {at: [0, 0, .22], span: 4.5, yaw: -14, pitch: 35, floor: -.02},
-  own: () => ({a: 4, b: 9, c: null}),
-  make(v, u) {
-    const grp = i => pieceOf(u, i), fim = fimOf(u), start = u.a + 11 - u.b, A = rowOf(u, inFile, 0).x, B = rowOf(u, inFile, CGAP).x, {x: F, end} = rowOf(u, fim, CGAP);
-    return {
-      fim, start,
-      draw(w, s, {k}) {
-        const cut = ease(s(1)), sw = ease(s(2)), wr = s(3), n = k < 3 ? 11 : wr < 1 ? start + wr * (11 - start) : u.c ?? 11, col = ['b', 'o', 'g'], nm = ['phần đầu', 'phần giữa', 'phần cuối'];
-        const pos = i => { const g = grp(i); return [mix(mix(A[i], B[i], cut), F[i], sw), (g - 1) * .92 * cut, .17 + (g === 1 ? .28 : 0) * Math.sin(Math.PI * sw)]; };
-        [0, 1, 2].forEach(g => w.box([0, (g - 1) * .92 * cut, 0], [5.1, .56, .015], 's3', {o: g === 1 ? 1 : cut, tip: `Làn của ${nm[g]}: càng xa thì càng nằm sau trong file`}));
-        const cur = fim[clamp(Math.ceil(n) - 1, 0, 10)];
-        fim.forEach((i, r) => { const g = grp(i), read = k < 3 || r < n, p = pos(i), t = k === 3 && g === 1 && wr < 1 ? part(n, r, r + .7) : 1; if (!read) { w.box(p, [CW[i], .38, .3], 'd', {o: .16, tip: 'Chưa đọc tới, mô hình chưa biết gì về mảnh này'}); return; }
-          w.box(w.add(p, [0, 0, (1 - ease(t)) * .7]), [CW[i], .38, .3], col[g], {tip: k === 3 && g === 1 ? 'Mảnh do mô hình viết ra' : `Thuộc ${nm[g]}`}); if (t > .5) w.text(w.add(p, [0, -.1, .15]), CODE[i], {z: 13, w: 700, dy: 2}); });
-        [0, 1, 2].forEach(g => { const l = inFile.filter(i => grp(i) === g).map(pos), o = part(cut, .5, 1); if (o) w.text([sum(l.map(q => q[0])) / l.length, l[0][1] + (g === 2 ? .2 : -.3), g === 2 ? .32 : 0], nm[g], {c: col[g], w: 700, dy: g === 2 ? -9 : 11, o}); });
-        if (k === 1) [['a', u.a], ['b', u.b]].forEach(([id, i]) => { const x = (B[i - 1] + CW[i - 1] / 2 + B[i] - CW[i] / 2) / 2, y = -1.32; w.sheet([x, y, 0], [0, 2.64, 0], [0, 0, .75 * cut], 'r', {o: .28}); if (cut === 1) w.grip(id, [x, y, .75], {r: .1, c: 'r', move: 'x', label: id === 'a' ? 'Chỗ cắt thứ nhất' : 'Chỗ cắt thứ hai', val: `trước “${CODE[i]}”`}); });
-        if (k === 3) {
-          const j = clamp(n - 1, 0, 10), x = mix(end[Math.floor(j)], end[Math.ceil(j)], j % 1); w.sheet([x, -1.2, 0], [0, 2.45, 0], [0, 0, .95], 'p', {o: .3}); w.rod([x, 1.25, 0], [x, 1.25, .95], .018, 'p');
-          if (grp(cur) === 1) { const to = pos(cur); fim.filter(i => grp(i) !== 1).forEach(i => { const a = w.add(pos(i), [0, 0, .16]), b = w.add(to, [0, 0, .16]), hi = .35 + .13 * Math.abs(b[0] - a[0]); w.line(seq(13, q => { const t = q / 12; return w.add(w.lerp(b, a, t), [0, 0, hi * Math.sin(Math.PI * t)]); }), col[grp(i)], {r: .013, o: .85}); }); }
-          if (wr === 1) w.grip('c', [x, 1.25, .95], {r: .11, c: 'p', move: 'x', label: 'Chỗ mô hình đang viết tới', val: `sau ${n} mảnh`});
-        }
-        if (!k) { w.text([A[0] - CW[0] / 2, -.3, 0], 'đầu file', {c: 'd', a: 'start', dy: 20}); w.text([A[10] + CW[10] / 2, -.3, 0], 'cuối file', {c: 'd', a: 'end', dy: 20}); } if (k > 1) w.hud(200, 290, 'trái sang phải: thứ tự đọc · gần tới xa: chỗ trong file', {c: 'd', z: 12});
-      }};
-  },
-  say({k, u}) {
-    if (k < 1) return 'Cả đoạn code đang là một hàng mảnh, xếp đúng thứ tự trong file.'; if (k < 2) return 'Kéo hai lưỡi cắt để chọn phần giữa dài ngắn tùy ý.'; if (k < 3) return 'Phần cuối vẫn nằm ở làn xa nhất, vì trong file nó vẫn đứng cuối. Chỉ có thứ tự đọc thay đổi.';
-    const n = u.c ?? 11; if (n <= u.a) return 'Mới đọc tới phần đầu, chưa biết gì về phần cuối.'; if (n <= u.a + 11 - u.b) return 'Đang đọc phần cuối, trước khi viết bất cứ mảnh nào của phần giữa.';
-    return `Khi viết “${CODE[fimOf(u)[n - 1]]}” trong phần giữa, bên trái đã có ${u.a} mảnh của phần đầu và ${11 - u.b} mảnh của phần cuối.`;
-  },
+  say({k, u, v}) { const r = SPACE.truncate.make(v, u).rows, what = {k: `top-k với $k=${u.k}$`, p: `top-p với $p=${NM(u.p)}$`, m: `min-p bằng $${NM(u.m)}$`}[v.m]; return k < 1 ? 'Mỗi hàng là một lúc khác nhau của mô hình. Hàng gần thì phân vân, hàng xa thì gần như đã chắc.' : `Cùng ${what}: hàng phân vân nhất giữ ${r[0].n} token, hàng chắc chắn nhất giữ ${r[6].n}.`; },
   grab: {
-    a(p, {u}) { u.a = clamp(closest(rowOf(u, inFile, CGAP).end, p[0]) + 1, 1, u.b - 1); u.c = null; },
-    b(p, {u}) { u.b = clamp(closest(rowOf(u, inFile, CGAP).end, p[0]) + 1, u.a + 1, 10); u.c = null; },
-    c(p, {u}) { u.c = closest(rowOf(u, fimOf(u), CGAP).end, p[0]) + 1; }
+    row(p, {u}) { u.row = clamp(Math.round(p[1] / .52 + 3), 0, 6); },
+    cut(p, {u, v}) { if (v.m === 'k') u.k = clamp(Math.round((p[0] + 2.05) / .52 + .5), 1, 6); else if (v.m === 'p') u.p = clamp(Math.round(p[2] / 2.1 * 20) / 20, .1, 1); else { const top = SPACE.truncate.make(v, u).rows[u.row].p[0]; u.m = clamp(Math.round(p[2] / 2.1 / top * 20) / 20, .05, .95); } }
   }
 };
 
-/* Mỗi số mũ là một đường, ghép lại thành cả một mặt dốc. Đường đang xem chỉ là một lát của nó. */
-SPACE.scaling = {
-  view: {at: [-.08, -.05, .95], span: 5, yaw: -25, pitch: 25, floor: -.02},
+/* Cao là xác suất của cả đường đã đi. Vạch cắt quyết định ai được đi tiếp. */
+SPACE.beam = {
+  view: {at: [.08, 0, .76], span: 4.7, yaw: -33, pitch: 30, floor: 0},
   make(v) {
-    const b = +v.b, H = 2.25, X = k => (k - 2) * 1.12, Y = q => (.065 - q) / .045 * 1.4, f = (k, q = b) => 10 ** (-q * k), at = (k, q = b) => [X(k), Y(q), f(k, q) * H];
-    return {draw(w, s, {k}) {
-      const T = k ? k - 1 + ease(s(k)) : 0, last = k === 4 ? s(4) : 0;
-      w.box([0, 0, -.01], [4.7, 3, .015], 's3'); seq(5, i => { w.rod([X(i), Y(.11), 0], [X(i), Y(.02), 0], .007, 'd', {o: .6}); if (i) w.text([X(i), Y(.11), 0], ['', '×10', '×100', '×1.000', '×10.000'][i], {c: i <= T + .01 && i ? 'o' : 'd', z: 12, dy: 18, w: i === k ? 700 : 500}); });
-      w.line([at(0, .02), at(0, .11)], 'd', {r: .014}); if (T > .01) w.skin((a, c) => at(a * T, mix(.02, .11, c)), {n: [32, 18], c: 'g', c2: 'b', lo: .36 * H, hi: H, o: .55, wire: 3});
-      w.dash([X(0), Y(b), H], [X(4), Y(b), H], 'd', {r: .009, o: .7}); if (T > .01) { w.line(seq(33, i => at(T * i / 32)), 'b', {r: .036}); w.skin((a, c) => { const p = at(a * T); return [p[0], p[1], p[2] * c]; }, {n: [24, 1], wire: 0, c: 'b', o: .16}); }
-      seq(4, i => { const j = i + 1, o = part(T, i + .75, j); if (!o) return; const lo = f(j) * H, hi = f(i) * H; w.rod([X(j), Y(b), lo], [X(j), Y(b), mix(lo, hi, o)], .075, 'g', {tip: `Trả gấp 10 lần nữa, loss bớt được $${NM(100 * (f(i) - f(j)), 1)}$ điểm phần trăm`}); w.rod([X(i), Y(b), hi], [mix(X(i), X(j), o), Y(b), hi], .014, 'g'); w.ball(at(j), .075, 'o', {tip: `Compute gấp $${NM(10 ** j, 0)}$ lần: loss còn ${pc(f(j))}`}); });
-      const p = at(T); w.ball(p, .12, 'o', {tip: `Loss còn ${pc(f(T))}`}); w.rod(p, [p[0], p[1], 0], .01, 'o', {o: .8}); w.text(w.add(p, [0, 0, .1]), `loss ${pc(f(T))}`, {c: 'o', w: 700, dy: -14 - (T > .5 ? 26 : 0), dx: T > 3.5 ? -8 : 4, z: 14});
-      if (last) { w.line(seq(21, i => { const q = mix(Math.log10(2) / 4, .11, i / 20); return w.add([X(Math.log10(2) / q), Y(q), .5 * H], [0, 0, .012]); }), 'r', {r: .024, o: last, tip: 'Vạch loss chỉ còn một nửa. Phía gần bạn hơn vạch này thì loss còn dưới 50%'}); w.text([X(3.35), Y(.0899), .5 * H], 'còn một nửa', {c: 'r', w: 700, dy: 20, dx: -8, o: last}); }
-      w.rod([X(0) - .32, Y(.02), 0], [X(0) - .32, Y(.11), 0], .012, 'd'); w.grip('b', [X(0) - .32, Y(b), .05], {r: .11, c: 'b', move: 'y', label: 'Số mũ', val: N(b)}); w.text([X(0) - .32, Y(b), 0], `số mũ ${N(b)}`, {c: 'b', w: 700, a: 'start', dy: 5, dx: 14, z: 13});
+    const B = +v.b, pr = [1, .6, .4, .3, .3, .36, .04], par = [0, 0, 0, 1, 1, 2, 2], H = 2.3, X = [-2.1, 0, 0, 2.25, 2.25, 2.25, 2.25], Y = [0, .85, -.85, 1.35, .45, -.45, -1.35], top = (i, z = pr[i]) => [X[i], Y[i], z * H];
+    return {draw(w, s, {x: t}) {
+      const seen = i => i < 3 || B === 2 || par[i] === 1, up = i => i === 0 ? 1 : ease(s(i < 3 ? 1 : 3)), wins = B === 1 ? [0, 1, 3] : [0, 2, 5], e = s(4), wide = [.52, .52];
+      seq(7, i => {
+        const win = e && wins.includes(i), dead = B === 1 && i === 2 ? s(2) : 0;
+        if (!seen(i) && s(2)) { const h = Math.max(.06, pr[i] * H * ease(e)); w.box([X[i], Y[i], h / 2], [...wide, h], 'd', {o: e ? .28 : .16, tip: e === 1 ? `Chưa từng được mở, vốn có xác suất $${NM(pr[i])}$` : 'Greedy không mở nhánh này'}); w.dash(top(2), [X[i], Y[i], h], 'd', {r: .012, o: .55 * s(2)}); if (e) w.text([X[i], Y[i], h], '? ' + N(pr[i]), {c: 'd', dy: -12, o: e}); return; }
+        const u = up(i); if (!u) { w.box([X[i], Y[i], .02], [...wide, .04], 's3'); return; } const h = pr[i] * H * u;
+        w.box([X[i], Y[i], h / 2], [...wide, h], win ? 'g' : dead > .5 ? 'd' : 'b', {o: 1 - .62 * dead, tip: i ? `Xác suất cả đường tới đây: $${NM(pr[i])}$` : 'Prompt, xác suất $1$'});
+        if (i) { const a = top(par[i]), b = [X[i], Y[i], h]; w.rod(a, w.lerp(a, b, u), win ? .045 : .026, win ? 'g' : dead > .5 ? 'd' : 'b', {o: 1 - .6 * dead}); if (u > .8) w.text(b, N(pr[i]), {w: 700, dy: win ? -12 - 12 * e : -12, dx: 4, c: win ? 'g' : dead > .5 ? 'd' : 't', o: part(u, .8, 1)}); }
+        else w.text(top(0), 'prompt', {dy: -12, w: 700});
+      });
+      if (s(2)) { const z = mix(1, B === 1 ? .5 : .2, ease(s(2))) * H; w.sheet([-.55, -1.45, z], [1.1, 0, 0], [0, 2.9, 0], 'o', {o: .34 * s(2)}); w.line([[-.55, -1.45, z], [.55, -1.45, z], [.55, 1.45, z], [-.55, 1.45, z], [-.55, -1.45, z]], 'o', {r: .012, o: s(2)}); if (s(2) === 1) w.grip('cut', [.15, -1.45, z], {r: .11, c: 'o', move: 'z', label: 'Vạch cắt', val: B === 1 ? 'giữ một đường' : 'giữ hai đường'}); }
+      if (e) { const P = wins.map(i => w.add(top(i), [0, 0, .13])), m = ease(e) * 1.999; w.ball(w.add(w.lerp(P[Math.floor(m)], P[Math.floor(m) + 1], m % 1), [0, 0, .25 * Math.sin(Math.PI * (m % 1))]), .12, 'r', {tip: `Câu được chọn, xác suất $${NM(pr[wins[2]])}$`}); }
+      if (t > 1.2) w.hud(14, 290, t < 3 ? 'vạch cam: thấp hơn vạch thì bị bỏ' : `đã chấm ${B === 1 ? 4 : 6} nhánh`, {a: 'start', c: 'd', z: 12});
     }};
   },
-  say({k, v}) { const b = +v.b, f = 10 ** -b; return k < 1 ? 'Chấm xanh là số mũ. Mỗi bước đi sang phải là trả compute gấp 10.' : k < 4 ? `Mỗi bước nhân loss với cùng một số $10^{-${NM(b)}}\\approx${NM(f, 3)}$. Bậc xanh lá vì thế thấp dần.` : f ** 4 < .5 ? 'Đường đang xem đã vượt qua vạch một nửa. Kéo số mũ nhỏ lại, xem lúc nào thì hết qua được.' : 'Đã trả gấp 10.000 lần mà chưa tới vạch một nửa. Kéo chấm xanh lại gần để thử số mũ lớn hơn.'; },
-  grab: {b(p, {set}) { set('b', .065 - p[1] / 1.4 * .045); }}
+  say({k, v}) { return k < 2 ? 'Cột càng cao thì đường đi tới đó càng có xác suất lớn.' : k < 4 ? 'Nắm vạch cam kéo lên xuống để đổi số đường được giữ.' : v.b === '1' ? 'Các cột mờ là phần greedy không hề mở ra. Kéo vạch cam xuống thấp để giữ cả hai đường.' : 'Cột $0{,}36$ mọc lên từ cột thấp hơn. Nó chỉ xuất hiện vì cột ấy chưa bị cắt.'; },
+  grab: {cut(p, {set}) { set('b', p[2] > .4 * 2.3 ? 1 : 2); }}
 };
 
-/* Bề ngang là số câu, lùi ra xa là số token của câu. Diện tích trên sàn chính là số token. */
-SPACE.mixture = {
-  view: ({k, x}) => { const t = ease(clamp(x ?? k, 0, 1)); return {at: [mix(.1, 0, t), mix(.3, -.12, t), .12], span: mix(3.3, 4.75, t), yaw: -6, pitch: 42, floor: -.02}; },
-  own: () => ({L: 4}),
-  make(v, u) {
-    const w0 = +v.w, L = u.L, pat = []; let a = 0; for (let i = 0; i < 20; i++) { a += w0; if (a >= 1 - 1e-9) { pat.push(1); a -= 1; } else pat.push(0); }
-    const S = .25, D = .36, X = i => (i - 9.5) * S, y0 = -.2, ks = [0, 5, 10, 15, 20], tok = (m, o) => L * m / (L * m + o || 1);
-    return {
-      caps: ks.map(k => { const m = sum(pat.slice(0, k)), o = k - m; return k ? `Sau ${k} câu: toán chiếm ${pc(m / k)} số câu ${L > 1 ? 'nhưng' : 'và cũng'} chiếm ${pc(tok(m, o))} số token.` : `Mỗi câu toán dài ${L} token, mỗi câu trò chuyện dài 1 token.`; }),
-      draw(w, s, {k}) {
-        const cube = (x, t, z, c, tip) => w.box([x, y0 + t * D, .11 + z], [.215, D - .035, .215], c, {tip}); let m = 0, o = 0;
-        if (!k) {
-          seq(L, t => cube(-1.1, t, 0, 'b', `Token thứ ${t + 1} của câu toán`)); cube(1.1, 0, 0, 'g', 'Câu trò chuyện này chỉ có 1 token'); w.text([-1.1, y0 - .15, 0], `câu toán: ${L} token`, {c: 'b', w: 700, dy: 16}); w.text([1.1, y0 - .15, 0], 'câu trò chuyện: 1 token', {c: 'g', w: 700, dy: 16});
-          w.grip('L', [-1.1, y0 + (L - .5) * D + .1, .11], {r: .1, c: 'o', move: 'y', label: 'Độ dài một câu toán', val: `${L} token`}); return;
-        }
-        pat.forEach((z, i) => { const x = z ? m : 19 - o, g = Math.floor(i / 5) + 1, t = s(g), fall = ease(part(t, (i % 5) * .13, (i % 5) * .13 + .48)); z ? m++ : o++; if (g > k || t < .02 || !fall) return;
-          seq(z ? L : 1, q => cube(X(x), q, (1 - fall) * (1.7 + q * .12), z ? 'b' : 'g', z ? `Câu toán: một câu, ${L} token` : 'Câu trò chuyện: một câu, 1 token')); });
-        const seen = pat.slice(0, ks[k]), prev = pat.slice(0, ks[k - 1]), M = sum(seen), O = seen.length - M, mm = sum(prev), oo = prev.length - mm, q = ease(s(k)), first = k === 1, bs = mix(first ? M / 5 : mm / (mm + oo), M / (M + O), q), bt = mix(first ? tok(M, O) : tok(mm, oo), tok(M, O), q), grow = first ? q : 1;
-        // Khung nền của hai phần: bề ngang × chiều dài.
-        if (M) w.box([X(0) - S / 2 + M * S / 2, y0 + (L - 1) * D / 2, 0], [M * S, L * D, .02], 'b', {o: .3 * q}); if (O) w.box([X(19) + S / 2 - O * S / 2, y0, 0], [O * S, D, .02], 'g', {o: .3 * q});
-        const bar = (y, p, name, unit) => { if (!grow) return; const W = 5, h = .32, l = W * p * grow, r = W * (1 - p) * grow; if (l > .005) w.box([-2.5 + l / 2, y, h / 2], [l, .3, h], 'b', {tip: `Toán chiếm ${pc(p)} số ${unit}`}); if (r > .005) w.box([-2.5 + l + r / 2, y, h / 2], [r, .3, h], 'g', {tip: `Trò chuyện chiếm ${pc(1 - p)} số ${unit}`}); w.text([-2.5, y - .15, h / 2], `${name}: toán ${pc(Math.round(p * 1000) / 1000)}`, {a: 'start', dy: -1, dx: 8, w: 700, z: 14, o: grow}); };
-        bar(-.88, bs, 'theo câu', 'câu'); bar(-1.6, bt, 'theo token', 'token');
-        if (q > .7 && M) w.text([X(0) - S / 2 + M * S / 2, y0 + (L - .5) * D, .2], `${M} câu, ${M * L} token`, {c: 'b', w: 700, dy: M < 3 ? -14 : -12, a: M < 5 ? 'start' : 'middle', dx: M < 5 ? -8 : 0, o: part(q, .7, 1)}); if (q > .7 && O && O < 19) w.text([X(19) + S / 2 - O * S / 2, y0 + .5 * D, .2], `${O} câu, ${O} token`, {c: 'g', w: 700, dy: -14, a: O < 5 ? 'end' : 'middle', dx: O < 5 ? 26 : 0, o: part(q, .7, 1)});
-        if (k === 4 && s(4) === 1) w.grip('w', [-2.5 + 5 * w0, -.88, .38], {r: .1, c: 'o', move: 'x', label: 'Tỉ lệ câu toán', val: pc(w0)});
-        if (M && s(k) === 1) w.grip('L', [X(0) - S / 2, y0 + (L - .5) * D + .02, .11], {r: .09, c: 'o', move: 'y', label: 'Độ dài một câu toán', val: `${L} token`});
-      }};
+/* Mô hình lớn là khối nhiều tầng phía sau: một lượt sáng lên là đọc xong mọi vị trí. */
+SPACE.spec = {
+  view: {at: [.02, .05, .5], span: 4.6, yaw: -13, pitch: 27, floor: -.85},
+  make(v) {
+    const m = +v.m, d = ['trời', 'hôm', 'nay', 'rất'], fix = m === 4 ? 'đẹp' : ['Trời', '', 'qua'][m] || 'qua', X = i => (i - 2) * 1.02, L = 6, zz = l => .3 + l * .28, yb = 1.3, yr = -1.35;
+    return {draw(w, s, {k}) {
+      const a = s(1), b = s(2), e = s(3), front = a < 1 ? a * (L + .6) : 0;
+      seq(L, l => w.box([0, yb, zz(l)], [5.1, .8, .19], a && a < 1 && Math.abs(front - l) < .8 ? 'g' : 'b', {o: k === 0 ? .35 : 1, tip: 'Một tầng của mô hình lớn, chạy cho mọi vị trí cùng lúc'}));
+      w.text([0, yb, zz(L - 1) + .12], a ? 'mô hình lớn: một lượt' : 'mô hình lớn', {c: 'b', dy: -12, w: 700});
+      d.forEach((word, i) => {
+        const ok = i < m, f = ok ? 0 : ease(part(b, clamp((i - m) * .16, 0, .5), clamp((i - m) * .16, 0, .5) + .5)), z = .16 - f * .75;
+        w.box([X(i), .52, .1], [.5, .16, .12], 'o', {tip: 'Mô hình nhỏ, chạy riêng một lượt cho token này'}); w.box([X(i), .52, .26], [.5, .16, .12], 'o', {tip: 'Mô hình nhỏ chỉ có ít tầng'}); w.rod([X(i), .44, .16], [X(i), .2, .16], .02, 'o');
+        w.box([X(i), 0, z], [.84, .3, .4], b < .3 ? 'o' : ok ? 'g' : 'r', {o: (1 - .6 * f) * (ok ? 1 : 1 - e), tip: b < 1 ? 'Token nháp' : ok ? 'Được nhận' : i === m ? 'Bị từ chối' : 'Bị bỏ theo, vì viết tiếp một token đã hỏng'});
+        w.text([X(i), -.16, z], word, {w: 700, o: (1 - .5 * f) * (ok ? 1 : 1 - e), dy: 1});
+        if (a) w.line(trail([[X(i), .15, .36], [X(i), yb - .46, .3], [X(i), yb - .46, zz(L - 1) + .1]], j => part(a, j ? (j - 1) * .3 : 0, j ? .3 + (j - 1) * .7 : 1)), 's3', {r: .03, o: 1 - e});
+      });
+      if (e) [...d.slice(0, m), fix].forEach((word, i) => { const mine = i === m, u = ease(part(e, mine ? .35 : 0, mine ? 1 : .6)); if (!u && mine) return; const p = mine ? w.add(w.lerp([X(i), yb - .1, zz(L - 1) + .3], [X(i), yr, .05], u), [0, 0, .35 * Math.sin(Math.PI * u)]) : w.lerp([X(i), 0, .16], [X(i), yr, .05], u);
+        w.box(p, [.88, .32, .42], mine ? 'b' : 'g', {tip: mine ? 'Token do chính mô hình lớn viết' : 'Token nháp đã được nhận'}); w.text(w.add(p, [0, -.18, 0]), word, {w: 700, dy: 1}); });
+      if (e === 1) w.text([X(m) + .48, yr, .05], `${m + 1} token`, {a: 'start', dx: 8, c: 'g', w: 700, o: m === 4 ? 0 : 1});
+      if (!a) w.text([X(0) - .4, 0, 0], 'nháp', {c: 'o', dy: 24, dx: 14});
+      if (b === 1) w.grip('cut', [X(m) - .51, -.32, .5], {r: .1, c: 'r', move: 'x', label: 'Chỗ bắt đầu bị từ chối', val: `nhận ${m} token`});
+    }};
   },
-  say({k, u, v}) {
-    const w = +v.w, t = u.L * w / (u.L * w + 1 - w); if (k < 1) return 'Câu dài thì lùi ra xa. Nhìn từ phía trước, cả hai đều chỉ là một câu.';
-    if (u.L === 1) return 'Hai loại câu dài bằng nhau, nên đếm theo câu hay theo token cũng ra một kết quả.'; if (k < 4) return 'Bề ngang của mỗi khối là số câu, còn diện tích trên sàn là số token.';
-    return Math.abs(t - .5) < .01 ? 'Hai khối đang có diện tích bằng nhau: một bên ít câu mà dài, một bên nhiều câu mà ngắn.' : 'Kéo chấm cam trên thanh “theo câu” để đổi tỉ lệ, hoặc kéo mép xa của khối toán để đổi độ dài câu.';
-  },
-  grab: {w(p, {set}) { set('w', (p[0] + 2.5) / 5); }, L(p, {u}) { u.L = clamp(Math.round((p[1] + .2) / .36 + .35), 1, 6); }}
+  say({k, v}) { const m = +v.m; return k < 1 ? 'Khối cam là mô hình nhỏ, chạy bốn lượt rất nhẹ. Khối xanh phía sau là mô hình lớn, chạy một lượt là nặng.' : k < 2 ? 'Cả bốn token đi qua các tầng cùng lúc, nên chỉ tốn một lượt.' : k < 3 ? 'Kéo chốt đỏ để đổi chỗ bắt đầu bị từ chối.' : m ? `Nếu tự viết, mô hình lớn cần ${m + 1} lượt cho ${m + 1} token này. Ở đây nó chỉ chạy một.` : 'Một lượt được một token, ngang với tự viết. Công viết nháp thì mất.'; },
+  grab: {cut(p, {set}) { set('m', p[0] / 1.02 + 2.5); }}
 };
 
-/* Hai công tắc là hai chiều của sàn, mỗi khối nhỏ là một điểm vượt trên 60. Bước cuối thử ghép khối của từng bên lại. */
-const cells = (v, u) => u.at[v.m] || (v.m === 'a' ? [4, 3] : [0, 1]);
-SPACE.factorial = {
-  view: {at: [-.06, .05, .9], span: 4.7, yaw: -28, pitch: 28, floor: -.02},
+/* Batch là khay, câu là thanh gạch. Tự xếp lấy. */
+const LEN = [7, 5, 9, 3, 8], rowsOf = (u, v) => u.at[v.m] || (v.m === 'pack' ? [0, 0, 1, 1, 2] : [0, 1, 2, 3, 4]);
+SPACE.packing = {
+  view: {at: [.28, .42, .6], span: 5.45, yaw: -15, pitch: 41, floor: -.05},
   own: () => ({at: {}}),
   make(v, u) {
-    const [A, B] = cells(v, u), G = 7, I = G - A - B, c = .25, P = [[-1.05, -.85], [1.05, -.85], [-1.05, .85], [1.05, .85]], base = .2, z = j => base + (j + .5) * c;
+    const row = rowsOf(u, v), off = row.map((r, i) => sum(LEN.filter((_, j) => j < i && row[j] === r))), nr = new Set(row).size, tot = nr * 12, col = ['b', 'o', 'g', 'p', 'r'];
+    const c = .4, X = j => (j - 5.5) * c, Y = r => 1.05 - r * .62, rack = i => [1.95, .22 + (4 - i) * .4], fill = seq(5, r => sum(LEN.filter((_, i) => row[i] === r)));
     return {
-      I, A, B,
-      caps: ['Mô hình gốc được 60 điểm.', 'Đổi cả loss lẫn dữ liệu, ta được 67 điểm. Công thuộc về bên nào?', `Chỉ đổi loss thì được ${60 + A} điểm.`, `Chỉ đổi dữ liệu thì được ${60 + B} điểm.`,
-        I ? `Tương tác là $67-${60 + A}-${60 + B}+60=${I}$. ${I < 0 ? 'Đi cùng nhau, hai thay đổi lại giẫm chân nhau.' : I > 3 ? 'Phần lớn lợi ích đến từ việc hai thay đổi đi cùng nhau.' : 'Phần này chỉ có khi hai thay đổi đi cùng nhau.'}` : `Loss thêm ${A} điểm, dữ liệu thêm ${B} điểm. Cộng lại vừa đủ, nên tương tác bằng 0.`],
+      caps: ['Năm câu dài 7, 5, 9, 3 và 8 token. Mỗi hàng có 12 ô.', ...LEN.map((l, i) => `Đặt câu ${i + 1} (${l} token) vào hàng ${row[i] + 1}${off[i] ? ', ngay sau câu trước' : ''}.`), `Đã dùng $32/${tot}$ ô, tức $${NM(3200 / tot, 1)}\\%$. ${nr < 5 ? 'Nhớ chặn attention giữa hai câu trong cùng một hàng.' : 'Các ô trống vẫn tốn bộ nhớ.'}`],
       draw(w, s, {k}) {
-        const known = [1, s(2), s(3), s(1)], nm = ['gốc', 'chỉ đổi loss', 'chỉ đổi dữ liệu', 'đổi cả hai'], n = [0, A, B, G], col = ['d', 'b', 'o', 'g'], fly = s(4), size = [.52, .52, c * .9];
-        P.forEach(([x, y], i) => {
-          const t = known[i]; w.box([x, y, base / 2], [1.25, 1.1, base], t ? 's3' : 'd', {o: t ? 1 : .25, tip: t ? `Ô ${nm[i]}: nền chung 60 điểm` : `Ô ${nm[i]}: chưa ai chạy`});
-          seq(n[i], j => { const q = ease(part(t, j * .08, j * .08 + .44)); if (q < .02) return; const got = i === 3 && fly ? part(fly, .1 + j * .08, .45 + j * .08) : 0, c1 = got > .85 ? j < A ? 'b' : j < A + B ? 'o' : 'p' : col[i]; w.box([x, y, z(j) + (1 - q) * .9], size, c1, {tip: i < 3 ? `Một điểm nhờ ${nm[i]}` : fly === 1 ? j < A ? 'Một điểm mà riêng loss đã giải thích được' : j < A + B ? 'Một điểm mà riêng dữ liệu đã giải thích được' : 'Một điểm chỉ có khi đổi cả hai' : 'Một điểm hơn mô hình gốc, chưa biết công của ai'}); });
-          const top = base + n[i] * c * Math.min(1, t * 1.2); w.text([x, y, t ? top : base], t > .6 || !i ? String(60 + n[i]) : '?', {w: 700, z: 18, c: t > .6 && i ? col[i] : t ? 't' : 'd', dy: -14, dx: i === 1 && k > 1 || i === 2 && k > 2 ? 24 : i === 3 && I < 0 && fly > .6 ? -34 : 0});
+        const e = s(6);
+        seq(5, r => { const live = fill[r] > 0; seq(12, j => { const idle = live && j >= fill[r] && e > .3; w.box([X(j), Y(r), .02], [c * .9, .46, .04], idle ? 'd' : 's3', {o: idle ? .55 : live ? 1 : .3, tip: live ? (idle ? 'Ô trống, vẫn phải tính' : 'Một ô trong khay') : 'Hàng này không cần tới'}); }); if (e && live) w.text([X(11) + .3, Y(r), 0], `trống ${12 - fill[r]}`, {a: 'start', z: 12, dx: 2, c: fill[r] === 12 ? 'g' : 't', o: e}); });
+        LEN.forEach((l, i) => { const u1 = ease(s(i + 1)), [yy, zr] = rack(i), y = mix(yy, Y(row[i]), part(u1, 0, .75)), z = mix(zr, .22, u1 * u1) + Math.sin(Math.PI * u1) * .5, x0 = off[i] * part(u1, 0, .75);
+          seq(l, j => w.box([X(x0 + j), y, z], [c * .88, .34, .3], col[i], {tip: `Câu ${i + 1}, token ${j + 1} trên ${l}`}));
+          if (u1 < .02) w.text([X(l - 1) + .3, yy, zr], String(l), {a: 'start', w: 700, c: col[i]});
+          if (s(i + 1) === 1) w.grip('c' + i, [X(off[i] + (l - 1) / 2), Y(row[i]), .47], {r: .1, c: 't', label: `Câu ${i + 1}`, val: `hàng ${row[i] + 1}`});
+          if (e) { const a = X(off[i]), b = X(off[i] + l - 1); w.line(seq(15, q => { const f = q / 14 * e; return [mix(b, a, f), Y(row[i]) - .06, .38 + .34 * Math.sin(Math.PI * f)]; }), col[i], {r: .014}); if (off[i]) w.box([X(off[i] - .5), Y(row[i]), .42 * e], [.035, .5, .84 * e], 't', {o: .75, tip: 'Tường mặt nạ: hai câu không được nhìn sang nhau'}); }
         });
-        // Bản sao của các khối bay sang ô "cả hai".
-        if (fly && fly < 1) [...seq(A, j => [1, j, j]), ...seq(B, j => [2, j, A + j])].forEach(([from, j, to]) => { const q = ease(part(fly, .04 + to * .08, .42 + to * .08)); if (!q || q === 1) return; w.box(w.add(w.lerp([...P[from], z(j)], [...P[3], z(to)], q), [0, 0, .8 * Math.sin(Math.PI * q)]), size, col[from]); });
-        if (fly > .6 && I < 0) seq(-I, j => w.box([...P[3], z(G + j)], size, 'r', {o: .3 * part(fly, .6, 1), tip: 'Cộng lại thì phải có điểm này, nhưng thực tế không có'}));
-        if (fly > .7) { const o = part(fly, .7, 1), mid = base + (I > 0 ? A + B + I / 2 : G) * c, x = P[3][0] + .36, yy = P[3][1] - .24; if (I > 0) w.line([[x - .06, yy, base + (A + B) * c], [x, yy, base + (A + B) * c], [x, yy, base + G * c], [x - .06, yy, base + G * c]], 'p', {r: .016, o}); w.text([x, yy, mid], `tương tác ${I}`, {a: 'start', dx: 7, dy: 4, c: I > 0 ? 'p' : I < 0 ? 'r' : 'g', w: 700, o}); }
-        w.text([P[0][0], -1.45, 0], 'loss cũ', {c: 'd', dy: 16}); w.text([P[1][0], -1.45, 0], 'loss mới', {c: 'b', dy: 16}); w.text([-1.72, P[0][1], 0], 'dữ liệu cũ', {c: 'd', a: 'end', dx: -3, dy: 4, z: 12}); w.text([-1.72, P[2][1], 0], 'dữ liệu mới', {c: 'o', a: 'end', dx: -3, dy: 2, z: 12});
-        if (k > 1 && s(2) === 1) w.grip('A', [...P[1], base + A * c + .11], {r: .11, c: 'r', move: 'z', label: 'Điểm khi chỉ đổi loss', val: `${60 + A} điểm`}); if (k > 2 && s(3) === 1) w.grip('B', [...P[2], base + B * c + .11], {r: .11, c: 'r', move: 'z', label: 'Điểm khi chỉ đổi dữ liệu', val: `${60 + B} điểm`});
+        if (e) w.hud(14, 290, 'cung nối: token cuối chỉ nhìn lại trong câu của nó', {a: 'start', c: 'd', z: 12}); else if (!k) w.hud(14, 290, 'kệ phía sau: năm câu đang chờ', {a: 'start', c: 'd', z: 12});
       }};
   },
-  say({k, u, v}) {
-    const {I, A, B} = SPACE.factorial.make(v, u); return k < 1 ? 'Sàn có hai chiều: sang phải là đổi loss, lùi ra xa là đổi dữ liệu. Ba ô còn lại chưa ai chạy.' : k < 2 ? 'Bảy khối này có thể là công của loss, của dữ liệu, hoặc của việc đi cùng nhau. Hai ô chưa đủ để biết.' : k < 4 ? 'Chấm đỏ trên đỉnh cột kéo được. Thử một kết quả khác, đoán xem bước cuối sẽ ra sao.'
-      : I > 0 ? `Ghép ${A} khối của loss với ${B} khối của dữ liệu mới được ${A + B}. ${I} khối còn lại chỉ có khi đổi cả hai.` : I < 0 ? `Cộng riêng từng bên thì phải được ${A + B} khối, thực tế chỉ có 7.` : `Ghép ${A} khối của loss với ${B} khối của dữ liệu là vừa đủ 7. Kéo một chấm đỏ xuống để thấy phần dôi ra.`;
-  },
-  grab: Object.fromEntries(['A', 'B'].map((id, i) => [id, (p, {u, v}) => { const d = [...cells(v, u)]; d[i] = clamp(Math.round((p[2] - .31) / .25), 0, Math.min(7, 10 - d[1 - i])); u.at = {...u.at, [v.m]: d}; }]))
+  say({k, u, v}) { const n = new Set(rowsOf(u, v)).size; return k < 1 ? 'Mỗi thanh trên kệ là một câu. Khay phía trước là batch sắp đưa vào mô hình.' : k < 6 ? 'Câu nào đã vào khay thì nắm được. Thử kéo nó sang hàng khác.' : n <= 3 ? '32 token không thể nằm gọn trong 2 hàng, nên 3 hàng là ít nhất rồi.' : `Đang tốn ${n} hàng, trống ${n * 12 - 32} ô. Kéo các câu để bớt hàng.`; },
+  grab: Object.fromEntries(LEN.map((l, i) => ['c' + i, (p, {u, v}) => { const row = [...rowsOf(u, v)], r = clamp(Math.round((1.05 - p[1]) / .62), 0, 4); if (r === row[i] || sum(LEN.filter((_, j) => j !== i && row[j] === r)) + l > 12) return; row[i] = r; u.at[v.m] = row; }]))
 };
 
-/* Câu hỏi rộng là cả một khối đầy những phép so sánh. Mỗi điều kiện thêm vào bỏ bớt một chiều, cho tới khi còn một đường thẳng có vạch đúng sai. */
-const DOTS = (() => { const r = K.rng(41); return seq(170, i => { const kind = i < 20 ? 2 : i < 62 ? 1 : 0; return {kind, d: kind === 2 ? -5.4 + i * .86 + r() * .3 : -5.6 + r() * 17.2, y: kind ? 0 : (r() < .5 ? -1 : 1) * (.25 + r() * 1.2), z: kind === 2 ? 0 : .25 + r() * 1.75, lag: r()}; }); })();
-SPACE.question = {
-  view: ({k, x}) => { const t = ease(clamp((x ?? k) - 1, 0, 1)); return {at: [0, mix(0, -.3, t), mix(.95, .3, t)], span: mix(5.15, 4.5, t), yaw: mix(-23, -17, t), pitch: mix(23, 30, t), floor: -.03}; },
-  own: () => ({d: 0, w: 1.5}),
+/* Mọi câu nằm trên một quả cầu, query là cực trên. Màu hồng là chỗ lực đẩy mạnh. */
+const RAD = Math.PI / 180, on = (a, f, r = 1) => [r * Math.sin(a * RAD) * Math.cos(f * RAD), r * Math.sin(a * RAD) * Math.sin(f * RAD), r * Math.cos(a * RAD)];
+const back = p => { const n = Math.hypot(...p) || 1; return [Math.acos(clamp(p[2] / n, -1, 1)) / RAD, Math.atan2(p[1], p[0]) / RAD]; };
+SPACE.contrast = {
+  view: {at: [0, 0, .22], span: 4.35, yaw: 0, pitch: 20, floor: -1.62},
+  own: () => ({a: [75, 30, 110, 170, 110], f: [-38, -128, -148, -80, -62]}),
   make(v, u) {
-    const X = d => (d - 3) * .29, lo = u.d - u.w, hi = u.d + u.w, state = hi < 3 ? 'r' : lo >= 3 ? 'g' : 'o';
-    return {
-      state,
+    const T0 = +v.T, A = [u.a], F = [];
+    for (let k = 0; k < 6; k++) { const a = A.at(-1), p = K.soft(a.map(t => Math.cos(t * RAD) / T0)); F.push(p); if (k < 5) A.push(a.map((t, i) => i ? clamp(t + 42 * p[i], 0, 180) : t - 14 * (1 - p[0]) - 2)); }
+    const R = 1.5;
+    return {A, F, draw(w, s, {k, x: t}) { const q = s(k);
+      const a = A[k].map((z, i) => k ? mix(A[k - 1][i], z, q) : z), heat = s(1), ring = Math.acos(clamp(1 + T0 * Math.log(.5), -1, 1)) / RAD;
+      w.skin((x, y) => on(y * 180, x * 360, R), {n: [40, 28], c: 's3', c2: 'r', o: .42, wire: 4, shade: (x, y) => heat * Math.exp((Math.cos(y * Math.PI) - 1) / T0)});
+      w.arrow([0, 0, 0], [0, 0, R + .42], 'b', {r: .045, tip: 'Query'}); w.text([0, 0, R + .42], 'query', {c: 'b', w: 700, dx: 12, a: 'start'}); w.ball([0, 0, 0], .05, 't');
+      a.forEach((z, i) => {
+        const c = i ? 'r' : 'g', P = on(z, u.f[i], R), neg = sum(F[k].slice(1)), sh = F[k][i] / neg; w.rod([0, 0, 0], P, .011, c, {o: .6});
+        if (k) w.line(seq(13, j => on(mix(A[0][i], z, j / 12), u.f[i], R + .01)), c, {r: .022, o: .75});
+        if (t < .02) w.grip(i ? 'n' + i : 'pos', P, {r: .12, c, move: 'wall', label: i ? `Câu sai ${i}` : 'Câu đúng', val: `lệch query ${N(z, 0)} độ`, tip: i ? `Câu sai, lệch query $${NM(z, 0)}$ độ` : `Câu đúng, lệch query $${NM(z, 0)}$ độ`});
+        else w.ball(P, .12, c, {tip: i ? `Câu sai, chịu $${NM(100 * sh, 0)}\\%$ lực đẩy` : `Câu đúng, còn lệch query $${NM(Math.abs(z), 0)}$ độ`});
+        const l = 42 * F[k][i] * RAD * R; if (i && k && q === 1 && l > .1) { const n = on(z + 90, u.f[i]), st = w.add(P, on(z, u.f[i]), .1); w.arrow(w.add(st, n, .1), w.add(st, n, .3 + l * 1.2), 'r', {r: .03}); }
+      });
+      w.text(on(a[0], u.f[0], R), 'câu đúng', {c: 'g', w: 700, a: 'start', dx: 12, dy: -2});
+      if (heat === 1) { w.line(seq(49, j => on(ring, j * 7.5, R + .01)), 'o', {r: .013}); w.grip('heat', on(ring, -90, R + .02), {r: .09, c: 'o', move: 'z', label: 'Vùng bị đẩy mạnh, tức temperature', val: N(T0)}); }
+      w.hud(14, 290, k ? `temperature ${N(T0)}` : 'bốn chấm hồng: câu sai', {a: 'start', c: 'd', z: 12}); if (k) w.hud(386, 290, 'nền hồng: chỗ bị đẩy mạnh', {a: 'end', c: 'r', z: 12});
+    }};
+  },
+  say({k, u, v}) { if (!k) return 'Xoay quả cầu, rồi kéo các câu tới chỗ bạn muốn trước khi bấm bước tiếp.'; const f = SPACE.contrast.make(v, u).F[k - 1].slice(1), m = Math.max(...f) / sum(f); return `Trong bước này, câu sai gần query nhất chịu $${NM(100 * m, 0)}\\%$ lực đẩy. Kéo vòng cam để đổi temperature.`; },
+  grab: {
+    pos(p, {u}) { const [a, f] = back(p); u.a = u.a.map((x, i) => i ? x : a); u.f = u.f.map((x, i) => i ? x : f); },
+    ...Object.fromEntries([1, 2, 3, 4].map(n => ['n' + n, (p, {u}) => { const [a, f] = back(p); u.a = u.a.map((x, i) => i === n ? a : x); u.f = u.f.map((x, i) => i === n ? f : x); }])),
+    heat(p, {set}) { set('T', (1 - p[2] / 1.52) / Math.LN2); }
+  }
+};
+
+/* 100 viên bi rơi qua bốn tấm rây. Viên bị loại dồn sang bên phải thành đống đếm được. */
+SPACE.textpipe = {
+  view: {at: [-.12, 0, 1.78], span: 5.5, yaw: -12, pitch: 22},
+  own: () => ({ord: [0, 1, 2, 3]}),
+  make(v, u) {
+    const nm = ['đúng ngôn ngữ', 'bỏ trùng', 'lọc chất lượng', 'bỏ câu đề thi'], cut = [15, 40, 15, 2], note = ['Bỏ phần viết bằng ngôn ngữ khác', 'Bỏ phần giống hệt hoặc gần giống phần khác', 'Bỏ phần rác, chữ lặp, văn bản vỡ', 'Bỏ phần chứa câu của đề kiểm tra'], n = [100]; u.ord.forEach(f => n.push(n.at(-1) - cut[f]));
+    const r = K.rng(5), mixd = seq(100).map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(z => z[1]), why = Array(100).fill(4); let q = 0; cut.forEach((c, f) => { for (let i = 0; i < c; i++) why[mixd[q++]] = f; }); const nth = why.map((f, i) => why.slice(0, i).filter(g => g === f).length);
+    const g = .2, Z = l => (4 - l) * .92, home = (i, l) => [-.75 + (i % 10 - 4.5) * g, (Math.floor(i / 10) - 4.5) * g, Z(l) + .1], heap = (i, l) => [.72 + Math.floor(nth[i] / 5) * .23, (nth[i] % 5 - 2) * .3, Z(l) + .1];
+    return {n,
+      caps: n.map((a, i) => i ? `Qua tầng “${nm[u.ord[i - 1]]}”: còn ${a} phần, đã bỏ ${n[i - 1] - a} phần.` : 'Bắt đầu với 100 phần dữ liệu thô.'),
       draw(w, s, {k}) {
-        const a = ease(s(1)), b = ease(s(2)), c = ease(s(3)), e = ease(s(4)), dy = mix(1.55, .26, a), top = mix(2.1, .2, b);
-        w.box([0, 0, -.012], [5.24, dy * 2, .015], 's3'); [-2.62, 2.62].forEach(x => [-dy, dy].forEach(y => w.rod([x, y, 0], [x, y, top], .011, 'd', {o: .8})));
-        [0, top].forEach(z => { [-dy, dy].forEach(y => w.rod([-2.62, y, z], [2.62, y, z], .011, 'd', {o: .8})); [-2.62, 2.62].forEach(x => w.rod([x, -dy, z], [x, dy, z], .011, 'd', {o: .8})); });
-        DOTS.forEach(q => { const out = q.kind === 0 ? part(a, q.lag * .5, q.lag * .5 + .5) : q.kind === 1 ? part(b, q.lag * .5, q.lag * .5 + .5) : 0; if (out === 1) return; const right = q.d >= 3, col = q.kind === 2 && (right ? c : e) > .5 ? right ? 'g' : 'r' : k > 1 || k === 1 && q.kind ? 'b' : 'd';
-          w.ball([X(q.d), q.kind === 0 ? q.y * (1 + .25 * out) : 0, q.z + (q.kind === 2 ? .09 : 0) - (q.kind === 1 ? out * .2 : 0)], mix(.062, .085, b), col, {o: 1 - out, tip: `Một phép so sánh có thể có (minh họa): OPD ${q.d < 0 ? 'kém' : 'hơn'} SFT $${NM(Math.abs(q.d), 1)}$ điểm`}); });
-        // Nhãn của từng chiều, mất đi khi chiều ấy đã được chốt.
-        w.text([2.62, mix(-dy, -1, e), 0], 'OPD hơn', {c: 'd', a: 'end', dy: 20, z: 12}); w.text([mix(-2.2, -2.62, e), mix(-dy, -1, e), 0], 'OPD kém', {c: 'd', a: 'start', dx: mix(16, 4, e), dy: 20, z: 12}); if (!k) w.text([0, dy, top], '“OPD có tốt không?”', {w: 700, dy: -14, z: 15});
-        if (a > .5 && b < .5) { w.sheet([-2.62, 0, 0], [5.24, 0, 0], [0, 0, top], 'b', {o: .16}); w.text([0, 0, top], 'cùng số giờ máy', {c: 'b', w: 700, dy: -14, o: (2 * a - 1) * (1 - 2 * b)}); }
-        if (b > .5 && c < .5) w.text([0, 0, .2], 'chỉ đo trên bài chưa thấy', {c: 'o', w: 700, dy: -20, o: (2 * b - 1) * (1 - 2 * c)});
-        if (c) { w.box([X(7.52), 0, .02], [2.62 * c, .52, .03], 'g', {o: .4}); w.sheet([0, -1.35, 0], [0, 1.8, 0], [0, 0, 1.05 * c], 'g', {o: .3}); w.line([[0, -1.35, 0], [0, -1.35, 1.05 * c], [0, .45, 1.05 * c], [0, .45, 0]], 'g', {r: .018}); w.text([0, .45, 1.05 * c], 'vạch 3 điểm', {c: 'g', w: 700, dy: -12, o: c}); w.hud(200, 290, 'cùng số giờ máy · bài chưa thấy · hơn ít nhất 3 điểm', {c: 'd', z: 12, o: c}); }
-        if (e) {
-          w.box([X(-1.52), 0, .02], [2.62 * e, .52, .03], 'r', {o: .4}); const y = -1, z = .3; w.rod([X(-6), y, .02], [X(12), y, .02], .01, 'd'); w.rod([X(u.d - u.w * e), y, z], [X(u.d + u.w * e), y, z], .07, state, {tip: `Khoảng 95% của kết quả đo: từ $${NM(lo, 1)}$ tới $${NM(hi, 1)}$ điểm`}); [lo, hi].forEach(q => w.rod([X(mix(u.d, q, e)), y, .02], [X(mix(u.d, q, e)), y, z], .012, state));
-          if (s(4) === 1) { w.grip('d', [X(u.d), y, z], {r: .14, c: state, move: 'x', label: 'Kết quả đo được', val: `${N(u.d, 1)} điểm`}); w.grip('w', [X(hi), y, z], {r: .11, c: 't', move: 'x', label: 'Độ rộng của khoảng 95%', val: `${N(lo, 1)} tới ${N(hi, 1)}`}); }
-          w.text([X(u.d), y, z], {r: 'bị bác', g: 'đứng vững', o: 'chưa kết luận'}[state], {c: state, w: 700, dy: 34, z: 15, o: e});
-        }
+        const lv = u.ord; w.box([-.75, 0, Z(0) - .02], [2.1, 2.1, .03], 's3', {o: s(1) ? .5 : 1});
+        lv.forEach((f, j) => { const z = Z(j + 1) - .02, x0 = -1.8, x1 = .3, y = 1.05; w.box([-.75, 0, z], [2.1, 2.1, .02], 'd', {o: .2, tip: note[f]}); w.line([[x0, -y, z], [x1, -y, z], [x1, y, z], [x0, y, z], [x0, -y, z]], 'd', {r: .018});
+          w.text([x0, -y, z], nm[f], {a: 'end', dx: -12, z: 12, c: k > j ? 't' : 'd', w: k === j + 1 ? 700 : 500}); w.grip('f' + f, [x0, -y, z], {r: .085, c: 'o', move: 'z', label: 'Tầng ' + nm[f], val: `thứ ${j + 1}`, tip: note[f]});
+          const u1 = s(j + 1); if (u1 > .7) w.text([.72 + Math.ceil(cut[f] / 5) * .23, 0, z + .1], 'bỏ ' + cut[f], {a: 'start', dx: 2, w: 700, c: 'r', o: part(u1, .7, 1)}); });
+        seq(100, i => {
+          const l = why[i] < 4 ? lv.indexOf(why[i]) + 1 : 5; let p = home(i, 0), c = 'b';
+          for (let j = 1; j <= Math.min(4, l); j++) { const u1 = s(j); if (!u1) break; const fall = part(u1, (i % 7) * .025, .45 + (i % 7) * .025); p = w.lerp(home(i, j - 1), home(i, j), fall * fall); if (j === l) { const o = ease(part(u1, .6, 1)); if (o) { p = w.add(w.lerp(home(i, j), heap(i, j), o), [0, 0, .22 * Math.sin(Math.PI * o)]); c = 'r'; } } }
+          if (why[i] === 4 && s(4) === 1) c = 'g'; w.ball(p, .082, c, {tip: c === 'r' ? `Bị loại ở tầng “${nm[why[i]]}”` : c === 'g' ? 'Qua được cả bốn tầng' : 'Một phần dữ liệu'});
+        });
+        w.text([-.75, -1.05, Z(k) - .02], `còn ${N(n[k])}`, {w: 700, dy: 15, c: k === 4 ? 'g' : 'b', o: k && s(k) < .7 ? 0 : 1});
       }};
   },
-  say({k, u, v}) {
-    const {state} = SPACE.question.make(v, u); return ['Mỗi chấm là một cách so sánh có thể xảy ra. Câu hỏi rộng chấp nhận mọi chấm, nên chấm nào cũng không bác được nó.', 'Chỉ giữ những phép so sánh mà hai bên dùng cùng số giờ máy. Cả khối dẹt lại thành một tấm.', 'Chỉ giữ những bài mô hình chưa thấy. Tấm phẳng co lại thành một đường.', 'Trên đường ấy có một vạch: hơn ít nhất 3 điểm mới đáng quan tâm.',
-      {r: 'Cả khoảng 95% nằm dưới 3, nên ta phải nhận là mình sai. Kéo kết quả sang phải để thử trường hợp khác.', g: 'Cả khoảng 95% nằm từ 3 trở lên. Câu hỏi có thể sai, mà lần này nó đứng vững.', o: 'Khoảng 95% vắt qua mức 3, chưa đủ để nói gì. Kéo mép của nó hẹp lại, như khi đo trên nhiều bài hơn.'}[state]][k];
+  say({k, u, v}) { const n = SPACE.textpipe.make(v, u).n, at = u.ord.indexOf(2); return k < 4 ? 'Mỗi viên bi là một phần dữ liệu. Nắm chốt cam để đổi thứ tự các tầng.' : `Đổi thứ tự thì vẫn còn 28 phần. Nhưng tầng lọc chất lượng, thường là tầng đắt nhất, ở đây phải đọc ${n[at]} phần${at > 1 ? '' : ', thử đưa nó xuống thấp hơn'}.`; },
+  grab: Object.fromEntries([0, 1, 2, 3].map(f => ['f' + f, (p, {u}) => { const j = clamp(Math.round(3 - p[2] / .92), 0, 3), o = u.ord.filter(x => x !== f); o.splice(j, 0, f); u.ord = o; }]))
+};
+
+/* Ngày đi sang phải, hai trạng thái là hai làn, cao là điểm của đường tốt nhất tới đó. */
+const seenOn = (u, v) => u.o[v.o] || [...v.o].map(Number);
+SPACE.hmm = {
+  view: {at: [0, -.1, .4], span: 4.95, yaw: -18, pitch: 40, floor: 0},
+  own: () => ({o: {}}),
+  make(v, u) {
+    const ob = seenOn(u, v), E = [[.8, .2], [.3, .7]], A = [[.7, .3], [.3, .7]], nm = ['mưa', 'nắng'], d = [[.5 * E[0][ob[0]], .5 * E[1][ob[0]]]], C = [null], bk = [null];
+    for (let t = 1; t < 3; t++) { const c = [0, 1].map(j => [0, 1].map(i => d[t - 1][i] * A[i][j] * E[j][ob[t]])), b = c.map(z => z[0] >= z[1] ? 0 : 1); C.push(c); bk.push(b); d.push(c.map((z, j) => z[b[j]])); }
+    const path = [d[2][0] >= d[2][1] ? 0 : 1]; for (let t = 2; t > 0; t--) path.unshift(bk[t][path[0]]);
+    const X = t => (t - 1) * 2.05, Y = j => j ? -.55 : 1.2, H = t => 1.25 / Math.max(...d[t]);
+    return {
+      caps: ['Ngày đầu: điểm của mỗi trạng thái bằng xác suất ban đầu nhân khả năng thấy đồ vật đó.', 'Ngày hai: mỗi trạng thái chỉ giữ lại đường tới tốt nhất (nét đậm).', 'Ngày ba: ta làm tiếp như vậy.', `Lần ngược từ điểm cao nhất, ta được đường ${path.map(j => nm[j]).join(' → ')}.`],
+      draw(w, s) {
+        const e = s(3);
+        seq(3, t => {
+          const o = ob[t], x = X(t), y = -1.75, u1 = t ? s(t) : 1, n = `Ngày ${t + 1}: thấy ${o ? 'kính râm' : 'ô'}`;
+          w.box([x, y, .04], [1, .7, .08], 's3', {tap: 'd' + t, label: n + '. Chạm để đổi', tip: n + '. Chạm để đổi'});
+          if (o) { [-1, 1].forEach(a => { w.disc([x + a * .19, y, .36], .16, [0, -1, .25], 't'); w.ring([x + a * .19, y - .01, .36], .16, [0, -1, .25], 'o', {r: .018, m: 20}); w.rod([x + a * .35, y, .4], [x + a * .35, y + .3, .4], .016, 'o'); }); w.rod([x - .05, y, .4], [x + .05, y, .4], .018, 'o'); }
+          else { w.rod([x, y, .08], [x, y, .62], .02, 't'); w.cone([x, y, .42], [x, y, .72], .33, 'o'); }
+          [0, 1].forEach(j => {
+            const grow = t ? ease(part(u1, .55, 1)) : 1, h = Math.max(.03, d[t][j] * H(t) * grow), win = e && path[t] === j;
+            w.box([x, Y(j), h / 2], [.66, .66, h], win && e > .5 ? 'g' : grow < .05 ? 's3' : 'b', {tip: grow === 1 ? `Đường tốt nhất tới “${nm[j]}” ngày ${t + 1} có điểm $${NM(d[t][j], 3)}$` : 'Chưa tính tới ngày này'});
+            if (grow > .8) w.text([x, Y(j), h], N(d[t][j], 3), {w: 700, dy: -9, c: win && e > .5 ? 'g' : 't'});
+            if (t && u1) [0, 1].forEach(i => { const keep = bk[t][j] === i, go = ease(part(u1, 0, .5)), fall = keep ? 0 : part(u1, .5, 1), top = C[t][j][i] * H(t), a = [X(t - 1) + .33, Y(i), d[t - 1][i] * H(t - 1)], b = [x - .33, Y(j), mix(top, .03, fall * fall)], fin = e > .5 && path[t] === j && path[t - 1] === i;
+              if (fall) a[2] = mix(a[2], .03, fall * fall); w.rod(a, w.lerp(a, b, go), fin ? .06 : keep ? .036 : .016, fin ? 'g' : keep ? 'b' : 'r', {o: keep ? 1 : 1 - .6 * fall, tip: `Từ “${nm[i]}” sang “${nm[j]}”: điểm $${NM(C[t][j][i], 3)}$${keep ? ', được giữ' : ', bị bỏ'}`}); if (go < 1 || (!keep && fall < 1)) w.ball(w.lerp(a, b, go), .075, keep ? 'b' : 'r'); });
+          });
+        });
+        [0, 1].forEach(j => w.text([X(0) - .42, Y(j), 0], nm[j], {a: 'end', c: 'd', dx: -4, dy: -4}));
+      }};
   },
-  grab: {d(p, {u}) { u.d = clamp(Math.round((p[0] / .29 + 3) * 2) / 2, -3, 7.5); }, w(p, {u}) { u.w = clamp(Math.round((p[0] / .29 + 3 - u.d) * 2) / 2, .5, 3.5); }}
+  say({k}) { return k < 1 ? 'Chạm vào chiếc ô hoặc cặp kính để đổi thứ nhìn thấy mỗi ngày.' : k < 3 ? 'Mỗi cột có hai đường tới. Đường thấp hơn rơi xuống và không bao giờ cần xét lại.' : 'Ba ngày có 8 đường, còn ta chỉ giữ một đường cho mỗi cột. Chạm vào ô hoặc kính để thử chuỗi khác.'; },
+  press(id, {u, v}) { const t = +id.slice(1); u.o[v.o] = seenOn(u, v).map((x, i) => i === t ? 1 - x : x); }
 };
 
 }

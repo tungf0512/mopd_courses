@@ -19,7 +19,7 @@ Teacher giỏi thường đắt, và bạn chỉ có tiền hỏi một phần n
 - Dựng hai teacher có cùng lựa chọn hàng đầu mà KL khác nhau gần ba lần.
 - Suy ra trung bình và phương sai khi chỉ hỏi ngẫu nhiên một phần dữ liệu.
 .pre Bài 3 và KD1–KD2 về loss và gradient từ mẫu, KD4 về việc chấm đúng token, PB2 về trọng số khi lấy mẫu lệch. MR11 và MR13 sẽ bàn tiếp khi chỉ gọi được teacher qua API.
-.next MR3 về chi phí, MR4 về độ tin cậy của teacher, MR9 về cách đánh giá kỹ năng được truyền.
+.next MR3 về chi phí, MR4 về độ tin cậy của teacher, MR9 về cách đánh giá kỹ năng được truyền. OV2 chọn câu và chọn token theo luật cứng thay vì tung đồng xu.
 [[/]]
 
 ## OD3.1 | Teacher cho bạn xem tới đâu?

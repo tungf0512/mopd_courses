@@ -1,0 +1,1 @@
+ov-divergence | ov4pull | Để ý riêng token B và token C. Forward KL dồn sức vào B, còn reverse KL thấy B sai rất nặng mà vẫn kéo yếu. Đổi mức student cho B rồi xem khoảng cách giữa hai lực giãn ra tới đâu.

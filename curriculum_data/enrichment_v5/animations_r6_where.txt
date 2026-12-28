@@ -1,0 +1,2 @@
+ov-rollouts | ov2dial | Dừng ở bước hai rồi vặn β từ từ. Nhìn E và F: một token rớt sớm vì cả hai bên đều coi là hiếm, token kia chỉ rớt khi bạn vặn quá tay.
+ov-vocabulary | ov3aim | Xem hết ba cách chọn. Mỗi lần, tìm lực lớn nhất trong phép sửa đầy đủ mà cách ấy không đụng tới.

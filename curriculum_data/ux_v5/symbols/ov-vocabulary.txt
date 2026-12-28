@@ -1,0 +1,9 @@
+$V_t$ :: Tập token được đưa vào phép so tại vị trí $t$ :: OV3.1
+$p_v,\ q_v$ :: Xác suất student và teacher cho token $v$ :: OV3.2
+$r_v$ :: Log-tỉ số $\log(p_v/q_v)$, student trên teacher; ngược dấu với $r$ ở OV2 :: OV3.2
+$D$ :: Reverse KL tại vị trí đang xét, cũng là mức lệch trung bình của $r_v$ theo student :: OV3.2
+$C_v$ :: Phép sửa cho logit của token $v$: dương là bị đẩy xuống, âm là được kéo lên :: OV3.2
+$S^{+},\ S^{-}$ :: Các token được giữ ở phía đẩy xuống và phía kéo lên :: OV3.4
+$R^{+},\ R^{-}$ :: Phần lực bị bỏ ở mỗi phía, đem chia lại cho token được giữ :: OV3.4
+$k^{+},\ k^{-}$ :: Số token được giữ ở mỗi phía :: OV3.4
+$\widetilde C_v$ :: Phép sửa sau khi chọn và bù; tổng hai phía giữ như ban đầu :: OV3.4

@@ -1,6 +1,6 @@
 # Hoạt cảnh trong không gian ba chiều
 
-242 trong 252 hoạt cảnh và 16 sân chơi được dựng trong không gian 3D, và bài nào cũng có ít nhất một cảnh như vậy. Bản phẳng vẫn còn nguyên: cùng cảnh, cùng số bước, cùng câu hỏi đoán trước. Học viên đổi qua lại bằng nút "Xem phẳng" / "Xem 3D", và trang nhớ lựa chọn đó.
+253 trong 263 hoạt cảnh và 16 sân chơi được dựng trong không gian 3D, và bài nào cũng có ít nhất một cảnh như vậy. Bản phẳng vẫn còn nguyên: cùng cảnh, cùng số bước, cùng câu hỏi đoán trước. Học viên đổi qua lại bằng nút "Xem phẳng" / "Xem 3D", và trang nhớ lựa chọn đó.
 
 Trong một cảnh 3D, học viên có thể:
 

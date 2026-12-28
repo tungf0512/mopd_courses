@@ -1,0 +1,15 @@
+{
+ "lessons": {
+  "ov-divergence": {
+   "from": ["ov-vocabulary", "kl"],
+   "to": "ov-teacher-fit",
+   "role": "Chọn chiều KL theo từng chỗ, thay vì một chiều cho cả câu",
+   "start": "OV3 tính phép sửa trên cả từ vựng rồi giữ những token có phép sửa lớn nhất. Cách ấy ngầm tin rằng chỗ nào sai nặng thì phép sửa ở đó lớn. Với reverse KL, niềm tin này có một lỗ hổng: token mà student gần như không bao giờ chọn sẽ nhận phép sửa rất nhỏ, dù teacher rất thích nó. Lần này ta giữ nguyên tập token và đổi chính cây thước.",
+   "recall": {
+    "q": "Ở bài 4, student cho A 1% trong khi teacher cho 80%. Chiều KL nào kéo A lên mạnh hơn, và vì sao?",
+    "a": "Forward KL. Đạo hàm theo logit của nó là student trừ teacher, còn của reverse KL bị nhân thêm $u(1-u)$, gần bằng 0 khi $u$ nhỏ. Lát nữa thừa số ấy quay lại với ba token."
+   },
+   "end": "Giờ bạn biết đặt lực kéo vào đâu: chỗ teacher phân vân, chỗ hai bên bất đồng, hay chỉ kéo thứ tự. Cả ba cách đều tin rằng teacher nói đúng ngay trên câu dở dang của student. Nếu thầy giỏi khi tự giải mà lúng túng khi viết tiếp bài của trò thì sao? OV5 đo chuyện đó."
+  }
+ }
+}

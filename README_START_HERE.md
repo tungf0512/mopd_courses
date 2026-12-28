@@ -6,7 +6,15 @@ Cần một tệp duy nhất để mang đi? Lấy `latest/mopd-course-v5-mot-te
 
 **Phát triển local:** xem [hướng dẫn cài dependencies, build và test v5](docs/LOCAL_DEVELOPMENT.md).
 
-Mới nhất: **bài nào cũng có cảnh 3D, và 68 bài có thêm cảnh của riêng mình**.
+Mới nhất: **chương mới về các biến thể của on-policy distillation**.
+
+- 11 bài, OV1 tới OV11, đứng ngay sau chương Kimi. OV1 là tấm bản đồ: hai dạng công thức và sáu chỗ có thể vặn. Chín bài tiếp theo đi vào từng chỗ, và OV11 giúp chọn cách làm theo triệu chứng.
+- Có mặt trong chương: Semi-OPD, SR-OPD, DIAL-OPD, SparseOPD, OPD khác tokenizer, EOPD, DrOPD, O³PD, Prep-OPD, MOPD-Router, Agentic-OPD, OPSD, BOPD, State-OPD, HINT, Composer 2.5, OPDVR, Residual Advantage, SD-OPD và MiMo-V2.6.
+- Số liệu lấy từ chính các bài báo, kèm điều kiện đo. Mỗi bài có ví dụ tính tay, lab, hoạt cảnh 3D, sân chơi và bài code như các bài khác.
+
+[Nguồn và mức kiểm chứng](docs/ENRICHMENT_V5.md)
+
+Trước đó: **bài nào cũng có cảnh 3D, và 68 bài có thêm cảnh của riêng mình**.
 
 - Trước đây 64 bài chỉ có hình phẳng. 46 hoạt cảnh phẳng của các bài ấy giờ có bản 3D, nên cả 365 bài đều có ít nhất một cảnh xoay và kéo được. Tổng cộng 242 trong 252 hoạt cảnh đã ở trong không gian ba chiều.
 - 68 bài trước đây chỉ có một cảnh dùng chung với nhiều bài khác. Mỗi bài có thêm một cảnh mới về đúng ý khó hình dung nhất của bài, đặt ngay cuối mục vừa giảng ý đó, dùng lại con số của ví dụ tính tay trong bài.

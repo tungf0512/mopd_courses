@@ -280,14 +280,14 @@
     "kc-clipped-signals",
     "ds-weight-sync"
    ],
-   "to": "vr-foundations",
+   "to": "ov-map",
    "role": "Tạm dừng câu dài mà không làm lệch bài học",
    "start": "Từng điểm giữ nguyên dấu mà tổng vẫn quay đầu, vì chặn đã đổi tương quan giữa chúng. Cắt một câu dài ra nhiều đoạn cũng đổi tương quan theo cách kín đáo như KC2 vừa cho thấy: mỗi đoạn mang một mẫu số riêng, và trung bình của các trung bình thì không còn là trung bình của cả câu.",
    "recall": {
     "q": "Trọng số đổi khi câu đang viết dở. Tỉ số importance của một token ở nửa sau phải chia cho xác suất của phiên bản nào?",
     "a": "Của phiên bản đã sinh ra đúng token ấy, tức bản mới. Bài này đi tiếp: cả câu có nhiều phiên bản thì tỉ số từng token còn bỏ sót điều gì."
    },
-   "end": "Bốn mô hình thật khép lại ở đây. Suốt phần này ta mượn điểm của teacher. Nhóm bài tới dùng một nguồn điểm khác: một chương trình tự kiểm được đáp số. VR1 bắt đầu bằng câu hỏi điểm ấy sinh ra từ đâu."
+   "end": "Bạn đã biết tạm dừng một câu dài, chạy tiếp và học trên nó mà không làm lệch dữ liệu. Bốn mô hình thật khép lại ở đây. Mỗi hệ thống chỉnh OPD theo một kiểu, và các bài báo năm 2026 còn thêm hàng chục kiểu nữa. OV1 xếp chúng lên một tấm bản đồ sáu núm vặn, bắt đầu từ một phép nhân mà student hay viết sai."
   },
   "vr-foundations": {
    "from": [
@@ -296,7 +296,7 @@
    ],
    "to": "vr-verifiers",
    "role": "Tách nguồn phần thưởng khỏi thuật toán dùng nó",
-   "start": "KC3 dặn rằng teacher chấm được ngay từng token, còn điểm cuối câu thì phải đợi. RLVR sống hoàn toàn bằng loại điểm thứ hai. Một chương trình xem đáp số, trả về 1 hoặc 0, và con số ấy phải dạy được cả một câu dài hàng trăm token. Ta bắt đầu với bài toán nhỏ nhất viết được ra giấy.",
+   "start": "OV11 vừa đo một bộ chấm cho qua nhầm 2% câu sai, và thấy rổ câu được khen sạch hay bẩn còn tùy student đúng bao nhiêu. Ở đó bộ chấm mới đứng cạnh teacher để giúp thêm. RLVR bỏ hẳn teacher: một chương trình xem đáp số, trả về 1 hoặc 0, và con số ấy phải dạy được cả một câu dài hàng trăm token. Ta bắt đầu với bài toán nhỏ nhất viết được ra giấy.",
    "recall": {
     "q": "Trong Kimi K3, một prompt được đem đi học khi nào?",
     "a": "Khi đã đủ $K$ câu trả lời. Tạm dừng việc sinh câu là một mốc khác, sớm hơn."

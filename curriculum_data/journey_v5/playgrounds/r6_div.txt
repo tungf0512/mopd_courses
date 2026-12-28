@@ -1,0 +1,1 @@
+ov-divergence | ov4slots | OV4.6 | Tám chỗ trên một câu student vừa viết: cột là student, vạch ngang là teacher. Chỗ nào cũng đã có reverse KL. Bạn có hai suất forward KL để bấm vào hai chỗ, rồi cho học 20 bước và xem chỗ nào vẫn bị bỏ sót.

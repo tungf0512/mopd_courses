@@ -1,0 +1,11 @@
+$x$ :: Đề bài, thứ cả student lẫn teacher đều đọc :: OV1.2
+$\hat y,\ \hat y_{<t}$ :: Câu student viết, và tiền tố: phần đứng trước bước $t$ :: OV1.2
+$\pi_\theta,\ \pi_T$ :: Student đang học và teacher đứng yên :: OV1.2
+$c_T$ :: Những gì teacher được nhìn thấy; có thể nhiều hơn hoặc ít hơn student :: OV1.2
+$V_t$ :: Tập token được đem ra so ở bước $t$: cả từ vựng, vài token, hay một token :: OV1.2
+$D(\pi_\theta\,\|\,\pi_T)$ :: Thước đo độ lệch giữa hai bên; ở bản gốc là reverse KL :: OV1.2
+$p,\ q$ :: Xác suất student và teacher cho cùng một token, sau cùng tiền tố :: OV1.2
+$\hat A_t$ :: Điểm dạng B của token vừa viết: log của teacher trừ log của student :: OV1.2
+$R$ :: Phần thưởng thật từ bộ chấm hay kết quả cuối, không đến từ teacher :: OV1.3
+$z$ :: Logit của một token; trọng số trong softmax là $e^z$ :: OV1.5
+$\alpha$ :: Hệ số của phần thưởng $R$ khi cộng vào điểm của teacher :: OV1.5

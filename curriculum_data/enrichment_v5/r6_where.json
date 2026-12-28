@@ -1,0 +1,224 @@
+{
+ "ov-rollouts": {
+  "num": "OV2",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-map",
+  "short": "Viết câu nào, hỏi câu nào, học token nào",
+  "title": "Ai Viết Tiền Tố, Và Hỏi Teacher Ở Đâu: Semi-OPD, SR-OPD, DIAL-OPD",
+  "lede": "Mười hai câu trả lời, 8.500 token teacher phải đọc. Ba bài báo cắt hóa đơn ấy ở ba chỗ khác nhau, và một trong ba thật ra không bớt cho teacher token nào.",
+  "learn": [
+   "Nói được Semi-OPD, SR-OPD và DIAL-OPD mỗi bên bỏ khoản nào trong vòng OPD, chọn bằng tín hiệu gì.",
+   "Tính tay điểm chọn câu của SR-OPD và điểm chọn token của DIAL-OPD.",
+   "Lập hóa đơn token teacher cho một batch, và chỉ ra phần dữ liệu không còn ai đại diện."
+  ],
+  "pre": "Bài 3 về vòng OPD, KD2 về gradient từ token lấy mẫu, OD2 về dữ liệu cũ và mới, OD3 về chia cho xác suất được hỏi, KD6 về chọn token theo mức bất đồng.",
+  "next": "OV3 hỏi câu tiếp theo: tại một vị trí đã chọn, so bao nhiêu token của từ vựng. OV5 dùng lại độ trùng top-k.",
+  "lab": "ov_rollouts.py",
+  "summary": [
+   "Semi-OPD học trên câu do student ban đầu viết sẵn, nên từ lượt thứ hai teacher không phải đọc gì. Nó hay thắng khi độ trùng top-k thấp, và cần student ban đầu đủ tốt.",
+   "SR-OPD chỉ gửi một câu sai của mỗi đề vừa có câu đúng vừa có câu sai: câu lạc lâu nhất tính trên mỗi token phải đọc.",
+   "DIAL-OPD chấm hết rồi mới chọn token. Nhân thêm độ lớn của xác suất giúp tránh những token mà cả hai mô hình đều coi là gần như không thể.",
+   "Không phương pháp nào nhân lại trọng số cho phần bị bỏ, nên mục tiêu đã đổi. Hãy ghi rõ loại đề, loại token nào không còn ai đại diện."
+  ],
+  "studio": [
+   "Giải thích cho một bạn vì sao DIAL-OPD giữ 40% token mà teacher vẫn đọc đủ 100%.",
+   "Câu sai dài của đề B dài bao nhiêu token thì hai câu sai bằng điểm nhau? Lập phương trình từ công thức điểm rồi thử lại bằng lab.",
+   "Bạn có 2.000 đề, một teacher đắt, và student đúng 95% số đề. Chọn một trong ba cách, ước lượng tỉ lệ nhóm hỗn hợp, và viết ra ba điều phải đo trước khi tin kết quả."
+  ],
+  "refs": [
+   [
+    "Zhao et al. · When Do We Need On-Policy Distillation? Distilling on Offline Student Rollouts Is Often Better",
+    "https://arxiv.org/abs/2610.11291"
+   ],
+   [
+    "Chen et al. · Spend Teacher Tokens Where They Matter: Success-Referenced On-Policy Distillation",
+    "https://arxiv.org/abs/2610.02678"
+   ],
+   [
+    "Zhao et al. · DIAL-OPD: Learning More from Fewer Tokens in On-Policy Distillation",
+    "https://arxiv.org/abs/2610.11659"
+   ]
+  ],
+  "quiz": [
+   [
+    "Batch có hai đề, mỗi đề hai câu, mỗi câu dài 400 token, đề dài 100 token. Chạy bốn lượt với cùng độ dài. Teacher đọc bao nhiêu token với OPD thường và với Semi-OPD?",
+    [
+     "8.000 và 8.000",
+     "8.000 và 2.000",
+     "2.000 và 8.000",
+     "6.400 và 1.600"
+    ],
+    1,
+    "Mỗi lượt là 4 × (100 + 400) = 2.000 token. OPD đọc bốn lượt, Semi-OPD chỉ đọc lượt đầu. 6.400 và 1.600 là khi quên tính phần đề."
+   ],
+   [
+    "Trong SR-OPD, câu sai M có diện tích tụt 0,20 và tốn 500 token, câu sai N có diện tích 0,30 và tốn 1.000 token. Câu nào được gửi?",
+    [
+     "N, vì nó lạc lâu hơn hẳn câu M",
+     "Cả hai, vì đề này là đề hỗn hợp",
+     "Không câu nào, vì cả hai đều sai",
+     "M, vì lạc nhiều trên mỗi token"
+    ],
+    3,
+    "So A/C: M được 0,20/500 = 0,0004, N được 0,30/1.000 = 0,0003. Mỗi đề chỉ gửi một câu."
+   ],
+   [
+    "Student sai cả bốn câu của một đề rất khó. SR-OPD làm gì với đề ấy?",
+    [
+     "Bỏ qua, vì không có câu đúng để so",
+     "Gửi câu ngắn nhất cho tiết kiệm",
+     "Gửi cả bốn câu, vì đều là lỗi",
+     "Viết thêm câu tới khi có câu đúng"
+    ],
+    0,
+    "Cửa thứ nhất chỉ giữ đề có cả câu đúng lẫn câu sai. Đề toàn sai vì vậy không bao giờ được dạy bằng cách này."
+   ],
+   [
+    "Token X có p = 0,001 và q = 0,01. Token Y có p = 0,05 và q = 0,5. DIAL-OPD với β = 0 và với β = 1 xếp hạng hai token ra sao?",
+    [
+     "Y hơn ở β = 0, bằng nhau ở β = 1",
+     "X hơn ở β = 0, Y hơn ở β = 1",
+     "Bằng nhau ở β = 0, Y hơn ở β = 1",
+     "Bằng nhau ở cả hai mức β"
+    ],
+    2,
+    "Cả hai có tỉ số 10 nên |r| bằng nhau. Với β = 1, điểm là |q − p|: 0,009 so với 0,45."
+   ],
+   [
+    "Bạn giữ 40% token theo điểm của DIAL-OPD. Chi phí token đầu vào của teacher thay đổi thế nào so với OPD thường?",
+    [
+     "Còn khoảng 40%",
+     "Giữ nguyên",
+     "Còn khoảng 16%",
+     "Tăng thêm 40%"
+    ],
+    1,
+    "Phải chấm mọi token thì mới tính được điểm để chọn. Chỉ số token đi vào loss giảm."
+   ],
+   [
+    "Bạn luôn giữ hai token có điểm cao nhất trong sáu token, rồi chia tổng loss cho hai. Kết quả so với trung bình của cả sáu thì sao?",
+    [
+     "Bằng đúng con số ấy, vì đã chia cho hai",
+     "Bằng nhau nếu nhân thêm với 2/6",
+     "Bằng nhau về kỳ vọng, chỉ khác ở phương sai",
+     "Là trung bình của phần được chọn, thường lệch"
+    ],
+    3,
+    "Luật cứng không có xác suất chọn để chia như ở OD3. Trong bài, hai con số là −5,41 và −2,31."
+   ]
+  ],
+  "conceptlab": {
+   "model": "resampling",
+   "lens": "Kéo độ ưu tiên lên từ 1 và xem trung bình rời khỏi giá trị thật bao xa. SR-OPD và DIAL-OPD cũng ưu tiên một loại câu, một loại token, và không bù lại độ lệch này."
+  }
+ },
+ "ov-vocabulary": {
+  "num": "OV3",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-rollouts",
+  "short": "Đẩy bao nhiêu token của từ vựng",
+  "title": "Tính Trên Phần Nào Của Từ Vựng: Chọn Sau Khi Nhìn, Và Khi Hai Tokenizer Khác Nhau",
+  "lede": "Student tưởng thủ đô của Úc là Sydney. Bạn chỉ được sửa hai token, và cách chọn quen tay nhất lại đẩy Sydney lên cao thêm.",
+  "learn": [
+   "Tính phép sửa trên cả từ vựng và so nó với hai kiểu cắt top-k bằng cosine.",
+   "Chọn rồi bù như SparseOPD, và nói được phép bù giữ gì, mất gì.",
+   "Tìm nhóm khớp 1:1 giữa hai cách cắt token, rồi tính tỉ lệ phủ theo từng mẫu số."
+  ],
+  "pre": "KD2 về gradient theo logit và top-k, KL1 về ba phần của KL khi cắt đuôi, DS1 về giữ đủ từ vựng, TK2 về BPE.",
+  "next": "OV4 giữ nguyên tập token và đổi chính phép so. MR7 xét kỹ hơn chuyện teacher khác tokenizer, MR13 xét top-k và lời gọi công cụ.",
+  "lab": "ov_vocabulary.py",
+  "summary": [
+   "Gradient của reverse KL theo logit là một phép sửa có tổng bằng 0 trên cả từ vựng. Token cần sửa nhiều nhất chưa chắc là token xác suất cao nhất của bên nào.",
+   "Cắt top-k trước rồi mới tính là trả lời một câu hỏi khác. SparseOPD tính trên cả từ vựng trước, chọn theo độ lớn của phép sửa, rồi bù để giữ tổng hai phía.",
+   "Con số 99% là cosine của gradient tham số, con số 70,5% là bộ nhớ tăng thêm ở lượt về với câu 8.192 token. Tổng đỉnh bộ nhớ chỉ giảm 14,4%.",
+   "Khi hai tokenizer khác nhau, chỉ so ở nhóm mà mỗi bên có đúng một token. Trong bài báo, cố phủ nốt phần lệch bằng sai số bình phương làm điểm giảm."
+  ],
+  "studio": [
+   "Giải thích cho một bạn vì sao top-2 của teacher bỏ sót Melbourne, dù teacher biết đáp án đúng.",
+   "Tự tính lại phép sửa của Melbourne và Canberra từ hai phân phối, rồi thực hiện bước bù bằng tay. Kiểm tra tổng bằng 0.",
+   "Teacher của bạn gộp ba chữ số một, student cắt từng chữ số, và bạn dạy toán. Đề xuất cách đo xem phần bị bỏ có làm hại không, rồi một cách sửa đáng thử."
+  ],
+  "refs": [
+   [
+    "Miao et al. · Look Before You Select: Rethinking Vocabulary Sparsification in On-Policy Distillation",
+    "https://arxiv.org/abs/2609.34386"
+   ],
+   [
+    "Hou et al. · Rethinking Cross-Tokenizer On-Policy Distillation: From Alignment Coverage to Supervision Reliability",
+    "https://arxiv.org/abs/2610.08448"
+   ]
+  ],
+  "quiz": [
+   [
+    "Một token có p = 0,20, log-tỉ số r = 1,5, còn KL tại vị trí ấy là D = 0,5. Phép sửa C của nó bằng bao nhiêu, và logit đi hướng nào?",
+    [
+     "0,20, bị đẩy xuống",
+     "0,30, bị đẩy xuống",
+     "0,20, được kéo lên",
+     "1,00, được kéo lên"
+    ],
+    0,
+    "C = 0,20 × (1,5 − 0,5) = 0,20. Dương nghĩa là gradient descent hạ logit. Con số 0,30 là khi quên trừ D."
+   ],
+   [
+    "Teacher rất thích một token mà student chỉ cho 0,08, và token này nằm ngoài top-2 của student. Cắt top-2 của student rồi chuẩn hóa lại thì token ấy được dạy thế nào?",
+    [
+     "Được kéo lên, nhưng yếu hơn",
+     "Bị đẩy xuống như phần đuôi",
+     "Không nhận phép sửa trực tiếp nào",
+     "Được kéo lên mạnh hơn trước"
+    ],
+    2,
+    "Hai phân phối được chuẩn hóa trong tập hai token, nên loss không chứa logit của nó và phép sửa tại đó bằng 0."
+   ],
+   [
+    "SparseOPD giữ một token ở phía đẩy xuống. Tổng phía ấy là 0,40, token được giữ có C = 0,31. Sau khi bù, phép sửa của nó là bao nhiêu?",
+    [
+     "0,31",
+     "0,09",
+     "0,22",
+     "0,40"
+    ],
+    3,
+    "Phần bị bỏ là 0,09, chia cho một token rồi cộng vào: 0,31 + 0,09 = 0,40."
+   ],
+   [
+    "Bài báo ghi bộ nhớ lượt về giảm 70,5%. GPU của bạn đang ở đỉnh 98 GiB với cùng thiết lập. Bạn nên trông đợi đỉnh còn khoảng bao nhiêu?",
+    [
+     "Khoảng 29 GiB",
+     "Khoảng 84 GiB",
+     "Khoảng 69 GiB",
+     "Khoảng 98 GiB"
+    ],
+    1,
+    "70,5% tính trên phần tăng thêm so với trước bước, từ 20,05 xuống 5,91 GiB. Phần đã nằm sẵn trên GPU không đổi, nên tổng đỉnh là 84,32 GiB."
+   ],
+   [
+    "Student cắt thành ab | c | d, teacher cắt thành a | bc | d. Có bao nhiêu nhóm, và mấy nhóm khớp 1:1?",
+    [
+     "Ba nhóm, một nhóm khớp",
+     "Ba nhóm, cả ba đều khớp",
+     "Hai nhóm, một nhóm khớp",
+     "Một nhóm, không nhóm nào khớp"
+    ],
+    2,
+    "Hai bên chỉ có chung ranh giới sau abc và sau d. Vậy có nhóm abc (2:2, lệch) và nhóm d (1:1). Hai bên đều có ba token không có nghĩa là khớp."
+   ],
+   [
+    "Bạn thêm loss cho các nhóm lệch, tỉ lệ phủ lên 100% mà điểm giảm. Lời giải thích nào hợp với phép đo của bài báo?",
+    [
+     "Gradient phần thêm gần như không cùng hướng với phần khớp",
+     "Các nhóm khớp mất gradient vì phải chia chỗ cho nhóm lệch",
+     "Hai từ điển chung quá ít mục nên phần khớp không học được",
+     "Phủ 100% làm teacher phải đọc thêm nhiều token đầu vào"
+    ],
+    0,
+    "Cosine giữa hai gradient gần 0 hoặc âm ở các checkpoint được đo, và phần thêm lớn dần. Tác giả coi đây là lời giải thích có thể đúng, chưa phải bằng chứng nhân quả."
+   ]
+  ],
+  "conceptlab": {
+   "model": "kl_gradient",
+   "lens": "Đặt student ở 0,08 và teacher ở 0,5, như Canberra khi gộp năm thành phố kia làm một. Đọc gradient của reverse KL rồi so với −0,191 mà bài sẽ tính trên cả sáu ô."
+  }
+ }
+}

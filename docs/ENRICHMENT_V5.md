@@ -1,4 +1,32 @@
-# Bài mới, phần đào sâu và hoạt hình · 22–25/12/2026
+# Bài mới, phần đào sâu và hoạt hình · 22–28/12/2026
+
+## Các biến thể của OPD · 28/12/2026
+
+11 bài, đứng sau KC3 và trước chương RLVR. Cùng khuôn với các bài khác: ví dụ tính tay, lab, hoạt cảnh có bản phẳng và bản 3D, sân chơi, 6 câu quiz có phản hồi cho từng đáp án sai, bảng ký hiệu và bài code.
+
+| Bài | Nội dung | Bài báo |
+|---|---|---|
+| OV1 | Bản đồ: hai dạng công thức, sáu núm vặn | tổng hợp |
+| OV2 | Ai viết tiền tố, hỏi teacher ở đâu | [Semi-OPD](https://arxiv.org/abs/2610.11291), [SR-OPD](https://arxiv.org/abs/2610.02678), [DIAL-OPD](https://arxiv.org/abs/2610.11659) |
+| OV3 | Tính trên phần nào của từ vựng | [SparseOPD](https://arxiv.org/abs/2609.34386), [khác tokenizer](https://arxiv.org/abs/2610.08448) |
+| OV4 | Chiều và dạng của KL theo từng chỗ | [EOPD](https://arxiv.org/abs/2603.07079), [DrOPD](https://arxiv.org/abs/2610.19572), [O³PD](https://arxiv.org/abs/2611.02112), [entropy](https://arxiv.org/abs/2610.03529), [kỹ năng và kiến thức](https://arxiv.org/abs/2610.09639) |
+| OV5 | Teacher có hợp với tiền tố của student không | [Rethinking OPD](https://arxiv.org/abs/2604.13016), [Prep-OPD](https://arxiv.org/abs/2610.04950) |
+| OV6 | Nhiều teacher, và checkpoint cũ làm thầy | [MOPD-Router](https://arxiv.org/abs/2609.30837), [Agentic-OPD](https://arxiv.org/abs/2611.12799), [MOPD](https://arxiv.org/abs/2606.30406), [giới hạn tổng quát hóa](https://arxiv.org/abs/2611.05609) |
+| OV7 | Tự chưng cất với lời giải mẫu | [OPSD](https://arxiv.org/abs/2601.18734), [BOPD](https://arxiv.org/abs/2611.13680), [kiểm toán](https://arxiv.org/abs/2611.16064) |
+| OV8 | Agent nhiều lượt | [State-OPD](https://arxiv.org/abs/2610.13238), [HINT](https://arxiv.org/abs/2606.11559), [Composer 2.5](https://cursor.com/blog/composer-2-5), [so sánh mười phương pháp](https://arxiv.org/abs/2610.19789) |
+| OV9 | Ghép với phần thưởng thật | [OPDVR](https://arxiv.org/abs/2608.24696), [Residual Advantage](https://arxiv.org/abs/2610.11519), [SD-OPD](https://arxiv.org/abs/2611.07722) |
+| OV10 | Khi OPD hỏng, và chi phí | [Demystifying OPD](https://arxiv.org/abs/2607.13399), [EOS lệch](https://arxiv.org/abs/2609.20511), [Revisiting OPD](https://arxiv.org/abs/2603.25562), [FLOPs](https://arxiv.org/abs/2611.08453), [pass@1024](https://arxiv.org/abs/2608.11829) |
+| OV11 | Năm hệ thống thật, chọn cách làm theo triệu chứng | [MiMo-V2.6](https://arxiv.org/abs/2610.11959) và các bài 7, 9, 10 |
+
+Danh sách phương pháp và ý chia sáu núm lấy từ một bản tổng hợp dạng ảnh trên Xiaohongshu. Nội dung bài lấy từ bản chữ của các bài báo (trang HTML của arXiv, riêng hai bài đọc từ PDF). Khi ảnh và bài báo khác nhau thì theo bài báo. Những chỗ đáng nhớ:
+
+- Residual Advantage dùng hiệu xác suất, không dùng log-tỉ số. SD-OPD không dùng phần thưởng.
+- Chi phí mỗi token là 10N của student cho GRPO, cộng 2N của teacher cho OPD. Teacher 32B dạy student 4B thì gấp 2,6 lần.
+- Mode A là câu dài mãi, Mode B là câu bị cắt sớm.
+- Mức hơn 8,28 điểm của Prep-OPD gộp hai thay đổi; riêng phần luyện teacher được 1,90 điểm.
+- Các số sau có trong ảnh mà không tìm thấy trong bản chữ đã đọc, nên không đưa vào bài: 5,3% và 16,9% (Rethinking OPD), 62,1% xuống 46,0%, 29,2% lên 43,8% (Prep-OPD), 10–81% (Agentic-OPD), 99,4% / 38% / 5,4% (câu dài mất kiểm soát).
+
+Phần lớn các bài báo này là bản in trước, mới vài tháng, chưa được nhiều nhóm lặp lại. Mỗi bài trong chương có nói điều đó.
 
 ## Tám mảng mới · 25/12/2026
 
@@ -105,7 +133,7 @@ Hoạt cảnh không tự chạy. Từ bản mới, người học chọn một 
 
 ## Số đếm
 
-367 mục điều hướng, 365 trang nội dung, 363 bài có quiz với 1.966 câu hỏi, 419 ví dụ Python nhúng, 148 bài code tự điền, 28 GPU scripts, 252 hoạt cảnh đặt vào 563 chỗ, 265 sân chơi đặt vào 389 chỗ, 379 khối thử tham số. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
+378 mục điều hướng, 376 trang nội dung, 374 bài có quiz với 2.032 câu hỏi, 430 ví dụ Python nhúng, 159 bài code tự điền, 28 GPU scripts, 263 hoạt cảnh đặt vào 574 chỗ, 276 sân chơi đặt vào 400 chỗ, 390 khối thử tham số. Bản máy đọc nằm ở `curriculum_data/enrichment_v5/inventory.json`.
 
 ## Sửa ở đâu
 

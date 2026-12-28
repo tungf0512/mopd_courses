@@ -1,0 +1,19 @@
+{
+ "lessons": {
+  "ov-rewards": {
+   "from": [
+    "ov-agents",
+    "mimo"
+   ],
+   "to": "ov-failures",
+   "role": "Chia việc giữa bộ chấm và teacher ở từng token",
+   "start": "OV8 chọn cho teacher thấy đúng thứ cần thấy, để lời chấm hợp với lượt đang xét. Nhưng teacher chấm khéo tới đâu cũng chỉ nói được mình có thích token ấy không. Ở bài 7, ta đã cộng thêm điểm kết quả với một trọng số, và hướng học lật hẳn khi trọng số ấy vượt khoảng $1{,}386$. Có cách ghép nào mà bộ chấm và teacher mỗi bên giữ một việc riêng, khỏi giành nhau một con số?",
+   "recall": {
+    "q": "Ở dạng \"chỉ chấm token vừa viết\", một token nhận điểm $+0{,}47$. Ta biết gì, và chưa biết gì?",
+    "a": "Biết teacher cho token ấy xác suất cao hơn student. Chưa biết cả câu có đúng không, vì công thức không hỏi tới đáp án. Bài này đưa câu hỏi ấy vào."
+   },
+   "end": "Bạn đã chấm một câu bốn token theo ba cách và biết mỗi cách trao hướng, trao độ lớn cho ai. Bạn cũng thấy tổng điểm của OPD có trung bình âm, nên cộng dồn thì câu ngắn được lợi. Khi chạy thật, câu của student có thể ngắn dần, mà cũng có thể dài mãi. OV10 đi tìm từng kiểu hỏng và cách nhận ra nó."
+  }
+ },
+ "chapters": {}
+}

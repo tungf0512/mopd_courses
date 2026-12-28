@@ -19,7 +19,7 @@ Teacher làm mẫu lúc nào cũng đúng, nên bài mẫu chẳng bao giờ có
 - Đọc được một batch trộn dữ liệu mới và cũ, kèm phiên bản teacher đã chấm từng hàng.
 - Phân biệt ba kiểu trộn: trộn cả câu, trộn từng token, trộn mục tiêu.
 .pre Bài 3 về vòng học OPD, OD1 về việc student tự quyết định đường đi, KD4 về phiên bản teacher và student, PB1 về xác suất có điều kiện. MR1 nối tiếp ở phần nghiên cứu.
-.next OD3 về ngân sách hỏi teacher, MR8 về giữ kỹ năng cũ, MR9 về bằng chứng rằng kỹ năng đã được truyền.
+.next OD3 về ngân sách hỏi teacher, MR8 về giữ kỹ năng cũ, MR9 về bằng chứng rằng kỹ năng đã được truyền. OV2 thử dùng lại những câu student viết từ ngày đầu.
 [[/]]
 
 ## OD2.1 | Bài mẫu thiếu mất cảnh gì?

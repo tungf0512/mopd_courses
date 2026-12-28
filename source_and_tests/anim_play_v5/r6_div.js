@@ -1,0 +1,3 @@
+const ov4 = v => ANIM_V5.scenes.ov4pull.calc(v);
+ANIM_PLAY.ov4pull = {pick: ['B, vì nó đang thiếu nhiều nhất', 'C, dù nó đã khớp với teacher', 'Hai token được đẩy ngang nhau'], right: v => { const c = ov4(v); return c.rev[1] > c.rev[2] ? 0 : 1; }, show: {b: '0.01'},
+  hunt: [{ask: 'Tìm mức bỏ sót khiến reverse KL kéo B yếu hơn forward KL từ 50 tới 100 lần.', ok: (v, t) => { const r = ov4(v).ratio; return r > 50 && r < 100 && t >= 3.9; }, say: 'Khi student cho B $0{,}1\\%$, forward mạnh gấp khoảng $61$ lần. Ở $1\\%$ chỉ gấp $9$ lần, ở $0{,}01\\%$ thì gấp hơn $450$ lần. Ai nêu một tỉ số mà không nói student đang cho token ấy bao nhiêu thì con số chưa có nghĩa.', win: {v: {b: '0.001'}, t: 4}}]};

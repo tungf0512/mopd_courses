@@ -1,0 +1,234 @@
+{
+ "ov-self-distill": {
+  "num": "OV7",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-teacher-pool",
+  "short": "Teacher là mình, có đáp án",
+  "title": "Tự Làm Teacher Của Mình: Cho Xem Đáp Án Rồi Chấm",
+  "lede": "Cùng một mô hình, một bản được đọc lời giải mẫu và quay ra chấm bản kia. Điểm tăng thật. Nhưng khi người ta giấu lời giải đi, có chỗ điểm còn tăng nhiều hơn.",
+  "learn": [
+   "Tính loss của OPSD tại một vị trí, trước và sau khi chặn từng số hạng.",
+   "Giải thích vì sao teacher đóng băng dần lạc nhịp với student, và BOPD chữa bằng hai giai đoạn nào.",
+   "Dựng ô đối chứng để tách công của lời giải khỏi công của chế độ suy nghĩ."
+  ],
+  "pre": "Bài 4 về hai chiều KL, KD8 về thầy biết đáp án, CS1 về bốn ô, OV5 về độ trùng top-k.",
+  "next": "OV8 đem ngữ cảnh đặc quyền sang agent nhiều lượt; MR12 thay lời giải bằng soft prompt; U13 cũng dùng một rollout mỗi đề nhưng phải nuôi critic.",
+  "lab": "ov_self_distill.py",
+  "summary": [
+   "OPSD dùng chính mô hình ban đầu, đọc thêm lời giải mẫu, làm teacher và tối ưu forward KL trên câu student tự viết.",
+   "Chặn một số hạng của loss làm token ấy mất hẳn đạo hàm, khác với chặn log-tỉ số ở KC2.",
+   "Mức đỉnh 43,4 trên Qwen3-1.7B gộp đỉnh của những bước khác nhau; ở bước 100 là 42,5.",
+   "Teacher đứng yên lạc nhịp dần khi student thay đổi, nên BOPD dừng sớm, đóng băng bản trung gian rồi dạy lại từ mô hình gốc.",
+   "Muốn nói lời giải có công, phải so với teacher y hệt mà không có lời giải."
+  ],
+  "studio": [
+   "Giải thích cho một người bạn vì sao từ \"Ta\" ở đầu câu bị teacher chê nặng hơn con số 92 tính sai.",
+   "Tự tính lại lực đẩy lên ba logit ở vị trí mở câu khi trần là 0,3, rồi thử với trần 0,05. Dấu nào đổi?",
+   "Bạn định cho teacher xem kết quả chạy test khi chấm mã nguồn. Viết ra bốn ô cần chạy và con số nào sẽ khiến bạn bỏ ý tưởng này."
+  ],
+  "refs": [
+   [
+    "Zhao và cộng sự · Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models",
+    "https://arxiv.org/abs/2601.18734"
+   ],
+   [
+    "Wu, Zhou, Hu, Huang · Bootstrapped On-Policy Distillation",
+    "https://arxiv.org/abs/2611.13680"
+   ],
+   [
+    "Qiu, Agarwal · Privileged Information Does Not Guarantee Privileged Guidance: Auditing On-Policy Self-Distillation for Reasoning Models",
+    "https://arxiv.org/abs/2611.16064"
+   ]
+  ],
+  "quiz": [
+   [
+    "Tại một vị trí, teacher cho token A xác suất 0,60 còn student cho 0,30. Token A góp bao nhiêu vào forward KL?",
+    [
+     "0,30 × ln(0,5) ≈ −0,208",
+     "ln(0,6 / 0,3) ≈ 0,693",
+     "0,60 × ln(2) ≈ 0,416",
+     "0,60 − 0,30 = 0,300"
+    ],
+    2,
+    "Trong KL(teacher ‖ student), mỗi token góp q ln(q/p) với q là teacher: 0,60 × ln 2 ≈ 0,416. Con số 0,693 quên nhân với q, còn −0,208 là số hạng của chiều KL ngược lại."
+   ],
+   [
+    "Số hạng của token A là 0,9 và trần là 0,3. Khi loss được cập nhật, chuyện gì xảy ra với lực kéo A lên?",
+    [
+     "Còn đúng một phần ba lực ban đầu",
+     "Số hạng thành hằng số, A mất lực kéo",
+     "Giữ nguyên, vì phép chặn không đổi dấu",
+     "Mạnh hơn, vì các token khác bị cắt bớt"
+    ],
+    1,
+    "min(số hạng, trần) trả về 0,3 dù student có đổi chút ít, nên đạo hàm bằng 0. Ý \"còn một phần ba\" đúng cho kiểu chặn log-tỉ số ở KC2, nơi điểm bị chặn vẫn nhân vào gradient."
+   ],
+   [
+    "Đồng nghiệp viết: \"OPSD đưa Qwen3-1.7B lên 43,4\". Đọc bảng của bài báo, bạn nên sửa câu này thế nào?",
+    [
+     "43,4 gộp đỉnh từng bộ; bước 100 đạt 42,5",
+     "43,4 là điểm của GRPO, còn OPSD đạt 37,7",
+     "43,4 đo ở bước 500, sau khi điểm đã ổn định",
+     "43,4 là điểm khi mô hình được xem lời giải"
+    ],
+    0,
+    "Mỗi bộ đề lấy checkpoint tốt nhất của riêng nó, và ba checkpoint ấy không cùng một bước. Ở bước 100, trung bình ba bộ là 42,5."
+   ],
+   [
+    "Vì sao giai đoạn hai của BOPD bắt đầu lại từ mô hình gốc và không cho teacher xem lời giải nữa?",
+    [
+     "Để tiết kiệm bộ nhớ vì chỉ phải giữ một mô hình",
+     "Để student chép lại nguyên văn các lời giải mẫu",
+     "Để có thể bỏ bước student tự viết câu trả lời",
+     "Để teacher và student đều chỉ đọc đề bài"
+    ],
+    3,
+    "Phần có ích của lời giải đã nằm trong trọng số bản trung gian, nên teacher chấm được khi chỉ đọc đề. Khi trả lời giải lại cho teacher ở giai đoạn hai, điểm trên Qwen3-4B giảm từ 23,15 còn 12,22."
+   ],
+   [
+    "Điểm bốn ô (số tự đặt): gốc 20; teacher có lời giải và tắt suy nghĩ 21; có lời giải và bật 32; không lời giải và bật 35. Khi teacher bật suy nghĩ, thêm lời giải làm điểm đổi bao nhiêu?",
+    [
+     "+12 điểm",
+     "+1 điểm",
+     "−3 điểm",
+     "+11 điểm"
+    ],
+    2,
+    "Giữ nguyên chế độ bật rồi mới so: 32 − 35 = −3. Số +12 so với mô hình gốc và đã gộp cả hai thay đổi; +11 là công của chế độ suy nghĩ khi có lời giải."
+   ],
+   [
+    "Một báo cáo cho thấy teacher giải đúng nhiều hơn hẳn khi có lời giải. Điều đó đủ để kết luận gì?",
+    [
+     "Student sẽ học được cách giải ấy",
+     "Teacher dùng được lời giải: qua chặng đầu",
+     "Mục tiêu từng token đã nghiêng về câu đúng",
+     "Student sẽ tự sửa lỗi khi không có lời giải"
+    ],
+    1,
+    "Đó mới là chặng đầu. Ba chặng sau phải đo riêng, và trong bài kiểm toán chính ba chặng ấy mới là chỗ tắc."
+   ]
+  ],
+  "conceptlab": {
+   "model": "interaction",
+   "lens": "Coi A là lời giải mẫu, B là chế độ suy nghĩ của teacher. Kéo phần tương tác xuống −10 rồi tính: khi đã có B, thêm A còn được mấy điểm? Trong bài kiểm toán, con số ấy còn âm."
+  }
+ },
+ "ov-agents": {
+  "num": "OV8",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-self-distill",
+  "short": "Agent: teacher nên thấy gì",
+  "title": "Agent Nhiều Lượt: Teacher Nên Thấy Gì",
+  "lede": "Một robot mở đúng cái ngăn kéo trống ấy hai lần. Lần sau teacher chê nhẹ hơn lần trước, vì nó đã đọc hết những lời robot tự thuyết phục mình.",
+  "learn": [
+   "Kể được một ván của agent gồm suy nghĩ, hành động, quan sát, và chỉ ra phần nào nên giấu teacher.",
+   "Tính điểm log-tỉ số của cùng một lỗi khi teacher đọc đủ lịch sử và khi chỉ đọc trạng thái.",
+   "Đọc một bảng so sánh có nhiều phương pháp mà không bị số lần thắng đánh lừa."
+  ],
+  "pre": "OV7 về ngữ cảnh đặc quyền và ô đối chứng, OD2 về tiền tố nơi student lạc, OD3 về ngân sách hỏi teacher, CS1 về bốn ô.",
+  "next": "OV9 thêm phần thưởng thật vào điểm của teacher; AG1 gọi tên trạng thái ẩn của căn nhà; AG4 xử lý lúc mọi ván đều thất bại.",
+  "lab": "ov_agents.py",
+  "summary": [
+   "Suy nghĩ cũ của student kéo teacher về phía student, nên KL nhỏ dần theo lượt có thể là tin xấu.",
+   "State-OPD giấu teacher các suy nghĩ cũ, giữ nguyên mọi hành động và quan sát; student vẫn đọc đủ lịch sử.",
+   "Cho teacher xem trọn một ván mẫu có thể dạy tệ hơn không dạy, vì teacher thưởng cho việc chép.",
+   "HINT đổi ván mẫu lấy lời góp ý ngắn cho từng lượt, thắng nhẹ GRPO với một phần tám số rollout nhưng khoảng một nửa giờ GPU.",
+   "Khi mười phương pháp tự chưng cất chạy cùng điều kiện, không cái nào thắng GRPO ở mọi nơi."
+  ],
+  "studio": [
+   "Giải thích cho người chưa biết agent là gì vì sao đọc nhiều hơn lại khiến teacher chấm kém đi.",
+   "Đổi mức kéo mỗi đoạn suy nghĩ từ 30% xuống 10% rồi tự tính lại điểm của lượt 2 và lượt 4. Tỉ số giữa chúng còn bao nhiêu?",
+   "Bạn huấn luyện một agent đặt vé. Liệt kê mọi thứ có thể đưa cho teacher xem, đánh dấu thứ nào giấu, và viết ô đối chứng cho một thứ bạn định giữ."
+  ],
+  "refs": [
+   [
+    "Zhang và cộng sự · State-OPD: State-Grounded On-Policy Distillation for Multi-Turn Agents",
+    "https://arxiv.org/abs/2610.13238"
+   ],
+   [
+    "Liu và cộng sự · Multi-Turn Agent Self-Distillation with Compressed Hindsight",
+    "https://arxiv.org/abs/2606.11559"
+   ],
+   [
+    "Zhong và cộng sự · More Methods, Better Agents? A Reality Check on Self-Distillation in Agentic Reinforcement Learning",
+    "https://arxiv.org/abs/2610.19789"
+   ],
+   [
+    "Cursor · Introducing Composer 2.5",
+    "https://cursor.com/blog/composer-2-5"
+   ]
+  ],
+  "quiz": [
+   [
+    "Lượt 5, student lặp một hành động hỏng với xác suất 0,50. Teacher đọc trạng thái cho 0,05; teacher đọc đủ lịch sử cho 0,40. Hai điểm log-tỉ số là?",
+    [
+     "−0,45 và −0,10",
+     "−2,30 và −0,22",
+     "+2,30 và +0,22",
+     "−0,22 và −2,30"
+    ],
+    1,
+    "ln(0,05/0,50) ≈ −2,30 và ln(0,40/0,50) ≈ −0,22. Cặp −0,45 và −0,10 là hiệu xác suất, chưa lấy log."
+   ],
+   [
+    "Trong State-OPD, khi chấm lượt 4, thứ nào bị giấu khỏi teacher?",
+    [
+     "Kết quả của các hành động đã làm",
+     "Các hành động ở lượt 1 tới 3",
+     "Suy nghĩ ở chính lượt 4",
+     "Suy nghĩ ở lượt 1 tới 3"
+    ],
+    3,
+    "Chỉ suy nghĩ của các lượt trước bị bỏ. Suy nghĩ của lượt 4 nằm trong câu đang chấm nên teacher vẫn đọc từng token của nó."
+   ],
+   [
+    "KL đo trên token mẫu giảm dần từ lượt 1 tới lượt 30 khi teacher đọc đủ lịch sử. Phép thử nào giúp biết đó là tin tốt hay xấu?",
+    [
+     "Chấm lại bằng teacher không đọc suy nghĩ cũ",
+     "Huấn luyện thêm vài trăm bước rồi vẽ lại đường này",
+     "Đổi sang forward KL để mọi con số đều lớn hơn",
+     "Bỏ các lượt cuối vì KL ở đó đã đủ nhỏ rồi"
+    ],
+    0,
+    "Giữ nguyên câu và student, chỉ đổi ngữ cảnh của teacher. Nếu KL ở các lượt cuối bật lên, teacher trước đó đã bị lịch sử kéo về phía student."
+   ],
+   [
+    "Teacher được đọc trọn một ván mẫu thành công. Ở lượt 4 student chưa có chìa. Rủi ro lớn nhất là gì?",
+    [
+     "Teacher không đọc nổi vì ván mẫu quá dài",
+     "Teacher chê mọi hành động như nhau",
+     "Teacher thưởng cho việc chưa làm được",
+     "Teacher quên mất đề bài ban đầu"
+    ],
+    2,
+    "Ván mẫu cho teacher những hành động ở các lượt sau để so. Hành động giống ván mẫu được điểm cao dù chỗ student đang đứng chưa cho phép."
+   ],
+   [
+    "Phương pháp X hòa baseline ở 3 mục, hơn 2 điểm ở 6 mục, và về 0 ở 1 mục nơi baseline đạt 60. Trung bình 10 mục của X so với baseline?",
+    [
+     "Cao hơn 1,2 điểm",
+     "Thấp hơn 4,8 điểm",
+     "Bằng nhau",
+     "Thấp hơn 6,0 điểm"
+    ],
+    1,
+    "(6 × 2 − 60) / 10 = −4,8. Số +1,2 quên mục sập, còn −6,0 quên sáu mục thắng."
+   ],
+   [
+    "HINT dùng một rollout mỗi đề, GRPO dùng tám, nhưng giờ GPU chỉ còn khoảng một nửa. Vì sao không giảm tám lần?",
+    [
+     "Mỗi ván tốn thêm lời góp ý và lượt chấm",
+     "GRPO bỏ bớt bảy rollout trước khi tính gradient",
+     "Một rollout của HINT dài gấp tám lần của GRPO",
+     "HINT phải huấn luyện thêm một teacher lớn từ đầu"
+    ],
+    0,
+    "Số rollout chỉ là một khoản. HINT tốn thêm một lần đọc lại ván để viết góp ý và một lần chấm cho mỗi lượt được góp ý."
+   ]
+  ],
+  "conceptlab": {
+   "model": "evidence",
+   "lens": "Đặt chênh lệch 4,6, đúng mức PCSD hơn GRPO tính trung bình. Rồi tăng dần sai số chuẩn: khi điểm mỗi mục lên xuống hàng chục điểm, cận dưới còn dương tới lúc nào?"
+  }
+ }
+}

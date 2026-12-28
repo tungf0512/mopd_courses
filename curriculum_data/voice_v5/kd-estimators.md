@@ -20,7 +20,7 @@ Có một đoạn mã OPD in ra ước lượng KL rất chuẩn, nhưng gradien
 - Phân biệt gradient tại một chỗ với gradient của cả câu, và biết khi nào cross-entropy khác KL.
 - Tính ba loại loss khi chỉ giữ một tập con token, và thấy chúng cho ba kết quả khác nhau.
 .pre KD1 về loss tại một đoạn cố định; F3 và R3 về mẹo đạo hàm của log; B7 về quy tắc chuỗi; R4 về dùng lại mẫu cũ. MR2 sẽ theo student tới những đoạn nó thật sự đi qua.
-.next MR2 về cả câu; MR13 về việc giữ lại token nào; KD4 về quy ước chấm điểm.
+.next MR2 về cả câu; MR13 về việc giữ lại token nào; KD4 về quy ước chấm điểm. OV3 tính phép sửa trên cả từ vựng rồi mới chọn vài token.
 [[/]]
 
 ## KD2.1 | Trước hết, gradient đúng trông thế nào?

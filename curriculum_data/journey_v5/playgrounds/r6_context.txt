@@ -1,0 +1,2 @@
+ov-self-distill | ov7audit | OV7.7 | Bạn là người kiểm toán. Mỗi ô là một lần huấn luyện thật trong bài báo, đang úp mặt. Bấm hai ô để so chúng với nhau, rồi tìm cặp nói đúng về công của lời giải.
+ov-agents | ov8context | OV8.6 | Lượt 4, student chưa có chìa và vừa mở lại ngăn kéo trống. Bạn chọn giấy tờ đặt lên bàn teacher: bấm từng thẻ và xem nó chê, bênh hay đòi điều student chưa làm được.

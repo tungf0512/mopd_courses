@@ -18,7 +18,7 @@ from practical_curriculum_v5 import read_sections
 KEYS = {'num', 'group', 'after', 'short', 'title', 'lede', 'learn', 'pre', 'next', 'lab', 'summary', 'studio', 'refs', 'quiz', 'conceptlab'}
 MODELS = set(json.loads((REPO_ROOT / 'curriculum_data/interactive_labs_v5/models.json').read_text(encoding='utf-8')))
 VOICE = REPO_ROOT / 'curriculum_data/voice_v5'
-PLANNED = set('sa-red-teaming sa-refusal sa-misbehavior sa-unlearning sa-finetune-safety in-probes in-sae in-interventions in-model-diffing mg-task-vectors mg-interference mg-merge-or-distill qz-quantization qz-calibration-qat qz-pruning rs-cot rs-faithfulness rs-search rs-distill-reasoning tc-schema tc-training-eval vl-vit-clip vl-connector op-beyond-adam'.split())
+PLANNED = set('sa-red-teaming sa-refusal sa-misbehavior sa-unlearning sa-finetune-safety in-probes in-sae in-interventions in-model-diffing mg-task-vectors mg-interference mg-merge-or-distill qz-quantization qz-calibration-qat qz-pruning rs-cot rs-faithfulness rs-search rs-distill-reasoning tc-schema tc-training-eval vl-vit-clip vl-connector op-beyond-adam ov-map ov-rollouts ov-vocabulary ov-divergence ov-teacher-fit ov-teacher-pool ov-self-distill ov-agents ov-rewards ov-failures ov-recipes'.split())
 
 
 def words(blocks):
@@ -33,7 +33,7 @@ def check(pack):
     if list(meta) != list(prose):
         bad.append(f'{pack}.json và {pack}.md phải có cùng các mã bài, cùng thứ tự: {list(meta)} / {list(prose)}')
     known = {p.stem for p in VOICE.glob('*.md')}
-    for other in DATA_DIR.glob('r5_*.json'):  # lessons of the packs written beside this one
+    for other in DATA_DIR.glob('r[0-9]_*.json'):  # lessons of the packs written beside this one
         try:
             known |= set(json.loads(other.read_text(encoding='utf-8')))
         except ValueError:

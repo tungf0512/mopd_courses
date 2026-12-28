@@ -1,0 +1,322 @@
+{
+ "ov-map": {
+  "num": "OV1",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "kc-partial-rollouts",
+  "short": "Bản đồ OPD: sáu núm vặn",
+  "title": "Bản Đồ Các Biến Thể OPD: Hai Công Thức, Sáu Núm Vặn",
+  "lede": "Hàng chục bài báo cùng mang đuôi \"-OPD\", mỗi bài đổi một thứ. Lấy một chỗ phân vân giữa \"51\", \"41\" và \"30\", vặn từng núm một, và xem con số nào nhúc nhích.",
+  "learn": [
+   "Tính loss dạng A và điểm dạng B trên cùng một chỗ, và chỉ ra vì sao chúng khớp nhau.",
+   "Xếp một biến thể OPD vào đúng núm nó vặn, và nhận ra khi nó vặn hơn một núm.",
+   "Tách ba câu hỏi: ai viết tiền tố, chiều KL nào, tính từ mẫu hay từ cả phân phối."
+  ],
+  "pre": "Bài 3 về OPD, KD2 về gradient từ token lấy mẫu, bài 4 về hai chiều KL, CS1 về ablation bốn ô.",
+  "next": "OV2 tới OV9 đi sâu từng núm, OV10 xem khi nào OPD hỏng, OV11 dùng bản đồ để chọn núm theo triệu chứng.",
+  "lab": "ov_map.py",
+  "summary": [
+   "Dạng A cộng trên cả tập token, dạng B chỉ chấm token vừa viết. Trung bình của dạng B theo student đúng bằng dạng A đổi dấu.",
+   "Sáu núm: tiền tố do ai viết, tập token, chiều của D, teacher nào, teacher thấy gì, và phần thưởng thật.",
+   "Có núm chỉ đổi đường đi, có núm đổi luôn đích. Chỉ so hai token thì token thứ ba tụt từ 5% xuống 3,6% dù teacher muốn 30%.",
+   "\"On-policy\" nói về người viết tiền tố. Nó không bắt buộc reverse KL, cũng không bắt buộc lấy mẫu một token.",
+   "Khi một phương pháp vặn nhiều núm, chỉ bảng bật tắt đủ ô mới cho biết công thuộc về núm nào."
+  ],
+  "studio": [
+   "Một bạn nói: \"OPD là reverse KL trên token lấy mẫu.\" Hãy tách câu ấy thành ba lựa chọn và cho mỗi lựa chọn một phương án khác.",
+   "Student cho (0,5; 0,3; 0,2), teacher cho (0,2; 0,3; 0,5). Tự tính ba phần của dạng A, ba điểm của dạng B, rồi kiểm tra hai bên khớp nhau.",
+   "Chọn một bài báo OPD bạn vừa thấy, chưa có trong chương. Nó vặn những núm nào? Viết ra ô thí nghiệm bạn cần thêm để biết công thuộc về núm nào."
+  ],
+  "refs": [
+   [
+    "Zhao et al. · When Do We Need On-Policy Distillation? Distilling on Offline Student Rollouts Is Often Better",
+    "https://arxiv.org/abs/2610.11291"
+   ],
+   [
+    "Chen et al. · Spend Teacher Tokens Where They Matter: Success-Referenced On-Policy Distillation",
+    "https://arxiv.org/abs/2610.02678"
+   ],
+   [
+    "Zhao et al. · DIAL-OPD: Learning More from Fewer Tokens in On-Policy Distillation",
+    "https://arxiv.org/abs/2610.11659"
+   ],
+   [
+    "Miao et al. · Look Before You Select: Rethinking Vocabulary Sparsification in On-Policy Distillation",
+    "https://arxiv.org/abs/2609.34386"
+   ],
+   [
+    "Hou et al. · Rethinking Cross-Tokenizer On-Policy Distillation: From Alignment Coverage to Supervision Reliability",
+    "https://arxiv.org/abs/2610.08448"
+   ],
+   [
+    "Jin et al. · Entropy-Aware On-Policy Distillation of Language Models",
+    "https://arxiv.org/abs/2603.07079"
+   ],
+   [
+    "Peng et al. · Divergence-Routed On-Policy Distillation for Language Models",
+    "https://arxiv.org/abs/2610.19572"
+   ],
+   [
+    "Han et al. · Order-Only On-Policy Distillation",
+    "https://arxiv.org/abs/2611.02112"
+   ],
+   [
+    "Ma et al. · How Should Teachers Be Prepared? RL on Student-Induced States for On-Policy Distillation",
+    "https://arxiv.org/abs/2610.04950"
+   ],
+   [
+    "Xu et al. · MOPD-Router: Rethinking Teacher Routing in Multi-Teacher On-Policy Distillation",
+    "https://arxiv.org/abs/2609.30837"
+   ],
+   [
+    "Bian et al. · Agentic-OPD: Recovering Forgotten Agent Capabilities via On-Policy Distillation for Agentic Tasks",
+    "https://arxiv.org/abs/2611.12799"
+   ],
+   [
+    "Zhao et al. · Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models",
+    "https://arxiv.org/abs/2601.18734"
+   ],
+   [
+    "Wu et al. · Bootstrapped On-Policy Distillation",
+    "https://arxiv.org/abs/2611.13680"
+   ],
+   [
+    "Zhang et al. · State-OPD: State-Grounded On-Policy Distillation for Multi-Turn Agents",
+    "https://arxiv.org/abs/2610.13238"
+   ],
+   [
+    "Liu et al. · Multi-Turn Agent Self-Distillation with Compressed Hindsight",
+    "https://arxiv.org/abs/2606.11559"
+   ],
+   [
+    "Lin et al. · On-policy Distillation with Verifiable Reward",
+    "https://arxiv.org/abs/2608.24696"
+   ],
+   [
+    "Chen, Pang · Residual Advantage: Student-Relative Teacher Guidance for RL with Verifiable Rewards",
+    "https://arxiv.org/abs/2610.11519"
+   ],
+   [
+    "Fang et al. · Reinforcing What the Student Has Learned: Teacher-Guided On-Policy Distillation",
+    "https://arxiv.org/abs/2611.07722"
+   ]
+  ],
+  "quiz": [
+   [
+    "Student cho token \"41\" xác suất 0,40, teacher cho 0,10. Student vừa viết \"41\". Điểm dạng B của token này là bao nhiêu?",
+    [
+     "+1,386, vì teacher ít tin hơn",
+     "−1,386, vì ln(0,10/0,40)",
+     "−0,555, vì còn nhân với 0,40",
+     "−0,300, vì 0,10 trừ 0,40"
+    ],
+    1,
+    "Dạng B là ln của teacher chia student: ln 0,25 ≈ −1,386. Nhân thêm 0,40 thì ra phần của token trong dạng A, đổi dấu. Còn −0,300 là lực kéo của forward KL."
+   ],
+   [
+    "Một phương pháp để student hiện tại viết câu, rồi tại mỗi chỗ tính forward KL trên cả từ vựng. Gọi nó là on-policy có đúng không?",
+    [
+     "Không, on-policy phải đi với reverse KL",
+     "Không, tính cả từ vựng là off-policy",
+     "Chỉ đúng nếu teacher cùng họ student",
+     "Đúng, student hiện tại viết câu"
+    ],
+    3,
+    "On-policy chỉ nói về người viết tiền tố. Chiều KL và cách tính là hai núm khác, chọn sao cũng được."
+   ],
+   [
+    "Chỉ so hai token đứng đầu của student rồi chia lại cho đủ 1. Token thứ ba teacher cho 30%, student cho 5%. Học rất lâu ở chỗ này thì token ấy ra sao?",
+    [
+     "Tụt nhẹ dưới 5%",
+     "Tăng dần tới 30%",
+     "Giữ đúng 5% mãi",
+     "Tụt hẳn về 0%"
+    ],
+    0,
+    "Nó không có mặt trong phép so nên logit không nhận lực nào. Hai token kia chỉnh nhau làm mẫu số lớn lên một chút, nên nó còn khoảng 3,6%."
+   ],
+   [
+    "Cho teacher xem lời giải mẫu viết theo lối 30 + 21. Điểm của token \"51\", vốn là đáp án đúng, đổi từ +0,087 thành −0,788. Cách hiểu nào hợp lý nhất?",
+    [
+     "Lời giải mẫu tính sai kết quả",
+     "Teacher phát hiện \"51\" là sai",
+     "Teacher giờ thích lối khác",
+     "Phép tính log-tỉ số bị tràn"
+    ],
+    2,
+    "Teacher dồn xác suất sang \"30\" vì lời giải viết như vậy, nên phần dành cho \"51\" giảm. Điểm âm ở đây nói về lối viết, chưa nói gì về đúng sai."
+   ],
+   [
+    "Một bài báo vừa cho teacher viết hộ vài đoạn, vừa luyện teacher riêng, rồi báo hơn OPD thường 8 điểm. Cần thêm gì để biết phần luyện teacher đáng bao nhiêu?",
+    [
+     "Thêm nhiều bộ đề toán khó hơn",
+     "Bản chỉ bật một trong hai núm",
+     "Thêm ba seed cho bản đầy đủ",
+     "Một teacher to gấp đôi để so"
+    ],
+    1,
+    "Phải có các ô chỉ khác nhau đúng một núm. Thêm đề hay thêm seed làm con số 8 chắc hơn, nhưng vẫn không chia được công."
+   ],
+   [
+    "Hai kỹ sư cùng nói \"tôi dùng top-2 KL\" mà một người ra 0,507, người kia ra 0,228 trên cùng xác suất. Vì sao có thể như vậy?",
+    [
+     "Một người đã dùng nhầm chiều KL",
+     "Một người lấy mẫu token, người kia không",
+     "Chắc chắn một trong hai người tính sai",
+     "Họ xử lý phần bị cắt khác nhau"
+    ],
+    3,
+    "Cộng thẳng hai phần được 0,507, chia lại cho đủ 1 rồi mới tính được 0,228. Cả hai đều hợp lệ nhưng là hai loss khác nhau, nên phải viết hẳn công thức ra."
+   ]
+  ],
+  "conceptlab": {
+   "model": "kl_gradient",
+   "lens": "Đặt student ở 0,05 và teacher ở 0,30, như token \"30\" trong bài. So hai gradient rồi đẩy student về gần 0: chiều nào vẫn còn kéo?"
+  }
+ },
+ "ov-recipes": {
+  "num": "OV11",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-map",
+  "short": "Từ triệu chứng tới công thức",
+  "title": "Từ Triệu Chứng Tới Công Thức: Năm Hệ Thống Thật Và Cách Chọn Núm",
+  "lede": "Điểm student đứng yên và ba người trong nhóm đề nghị ba cách chữa, cách nào cũng có bài báo chống lưng. Với 20 USD và vài phép đo rẻ, bạn chọn thế nào?",
+  "learn": [
+   "Chỉ ra mỗi hệ thống GLM-5, MiMo, DeepSeek-V4, Kimi K3 và Composer 2.5 vặn núm nào, dưới ràng buộc gì.",
+   "Giải thích ba nguồn tiền tố của MOPD2 và điều student không học được khi mượn lịch sử.",
+   "Đi từ triệu chứng, qua phép đo, tới một kế hoạch có giá tiền."
+  ],
+  "pre": "OV1 về sáu núm, bài 7, 9, 10 về các hệ thống, OD2 về lỗi dồn qua các bước, CS1 về ablation bốn ô.",
+  "next": "VR2 dạy cách đo một bộ chấm, AG5 chia công theo lượt cho agent, MR9 và MR10 về đánh giá và thiết kế nghiên cứu.",
+  "lab": "ov_recipes.py",
+  "summary": [
+   "Mỗi hệ thống vặn núm mà ràng buộc của nó đòi hỏi: quên kỹ năng, thiếu bộ nhớ, nhiều mức nỗ lực, phiên làm việc quá dài.",
+   "MOPD2 của MiMo-V2.6 cho student tự đi cả phiên ở miền có teacher RL, và mượn lịch sử rồi viết một lượt ở miền khó chấm.",
+   "Cùng một triệu chứng có thể có nhiều nguyên nhân. Đo độ trùng, đo phần teacher biết thêm, soát bộ chấm rồi mới chọn núm.",
+   "Trong ví dụ 20 USD, chấm một lần câu cố định tốn 14,40 USD và cho luôn dữ liệu để thử cách chỉ học một câu sai mỗi đề.",
+   "Các quy tắc này ghép từ những thí nghiệm riêng lẻ. Chưa ai so mọi núm với nhau trong cùng điều kiện."
+  ],
+  "studio": [
+   "Giải thích cho một bạn mới: MOPD2 lấy tiền tố từ bài mẫu SFT, vậy sao student vẫn không phải đang chép bài mẫu?",
+   "Tính lại ví dụ 20 USD khi giá teacher tăng gấp đôi và chỉ 20% số đề có cả câu đúng lẫn câu sai. Kế hoạch nào còn vừa ngân sách?",
+   "Chọn một dự án của bạn. Viết bốn dòng: triệu chứng, phép đo, núm định vặn, và kết quả nào sẽ khiến bạn đổi ý."
+  ],
+  "refs": [
+   [
+    "LLM-Core Xiaomi · MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement",
+    "https://arxiv.org/abs/2610.11959"
+   ],
+   [
+    "Cursor Team · Introducing Composer 2.5",
+    "https://cursor.com/blog/composer-2-5"
+   ],
+   [
+    "GLM-5 Team · GLM-5: from Vibe Coding to Agentic Engineering",
+    "https://arxiv.org/html/2602.15763"
+   ],
+   [
+    "LLM-Core Xiaomi · MiMo-V2-Flash Technical Report",
+    "https://arxiv.org/html/2601.02780v2"
+   ],
+   [
+    "DeepSeek-AI · DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence",
+    "https://arxiv.org/html/2606.19348"
+   ],
+   [
+    "Kimi Team · Kimi K3: Open Frontier Intelligence",
+    "https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf"
+   ],
+   [
+    "Zhao et al. · When Do We Need On-Policy Distillation? Distilling on Offline Student Rollouts Is Often Better",
+    "https://arxiv.org/abs/2610.11291"
+   ],
+   [
+    "Chen et al. · Spend Teacher Tokens Where They Matter: Success-Referenced On-Policy Distillation",
+    "https://arxiv.org/abs/2610.02678"
+   ],
+   [
+    "Li et al. · Rethinking On-Policy Distillation of Large Language Models: Phenomenology, Mechanism, and Recipe",
+    "https://arxiv.org/abs/2604.13016"
+   ],
+   [
+    "Liu et al. · Unpacking the Compute Efficiency of Strong-to-Weak OPD against GRPO",
+    "https://arxiv.org/abs/2611.08453"
+   ],
+   [
+    "Zhong et al. · More Methods, Better Agents? A Reality Check on Self-Distillation in Agentic Reinforcement Learning",
+    "https://arxiv.org/abs/2610.19789"
+   ]
+  ],
+  "quiz": [
+   [
+    "Một phiên mẫu trong dữ liệu SFT có 6 lượt của agent. Theo cách của MOPD2, nó cho student mấy lượt mới để tập, và ai viết các lượt ấy?",
+    [
+     "1 lượt, do student viết",
+     "6 lượt, do bài mẫu viết",
+     "6 lượt, student viết",
+     "5 lượt, do teacher viết"
+    ],
+    2,
+    "Phiên được cắt thành 6 đoạn lịch sử, mỗi đoạn dừng ngay trước một lượt. Ở mỗi đoạn, student tự viết lượt kế tiếp và teacher chấm lượt đó."
+   ],
+   [
+    "Student đứng yên. Độ trùng top-k đã 94%, và ở những đề student sai thì teacher cũng sai gần hết. Nên thử gì trước?",
+    [
+     "Đổi sang teacher biết điều mới",
+     "Dùng câu cố định của student ban đầu",
+     "Tính KL trên cả từ vựng cho bớt nhiễu",
+     "Chạy thêm bước với cùng thiết lập"
+    ],
+    0,
+    "Hai bên đã gần giống nhau và teacher không giải thêm được gì, nên không còn nhiều để truyền. Câu cố định chữa bệnh độ trùng thấp, ở đây không có bệnh ấy."
+   ],
+   [
+    "Ở mỗi lượt, agent lạc khỏi đường quen với xác suất 0,2. Trước lượt 4, lịch sử còn nguyên với xác suất bao nhiêu?",
+    [
+     "0,80",
+     "0,41",
+     "0,20",
+     "0,51"
+    ],
+    3,
+    "Đã qua 3 lượt nên là 0,8 × 0,8 × 0,8 ≈ 0,51. Số 0,41 là sau 4 lượt, tức trước lượt 5."
+   ],
+   [
+    "2.000 đề, 8 câu mỗi đề, 1.500 token mỗi câu, teacher giá 0,50 USD một triệu token. Chỉ chấm một câu sai ở 55% số đề thì tiền chấm là bao nhiêu?",
+    [
+     "12,00 USD",
+     "0,83 USD",
+     "6,60 USD",
+     "3,23 USD"
+    ],
+    1,
+    "1.100 câu nhân 1.500 token là 1,65 triệu, nhân 0,50 được khoảng 0,83 USD. Số 6,60 quên rằng mỗi đề chỉ chấm một câu, còn 3,23 đã cộng cả tiền viết câu."
+   ],
+   [
+    "Bộ chấm cho qua nhầm 2% câu sai. Khi student chỉ đúng 2% số câu, gần một nửa rổ \"được cho qua\" là câu sai. Vì sao?",
+    [
+     "Vì bộ chấm kém đi khi đề khó",
+     "Vì 2% cộng với 2% là quá nhỏ",
+     "Vì câu sai đông hơn câu đúng nhiều",
+     "Vì student đã học cách đánh lừa bộ chấm"
+    ],
+    2,
+    "98% số câu là sai. Lấy 2% của đám đông ấy được 1,96%, xấp xỉ 2% câu đúng. Bộ chấm vẫn y như cũ, chỉ có tỉ lệ đầu vào đổi."
+   ],
+   [
+    "Bản A học 16.000 câu, bản B chỉ học 1.100 câu chọn kỹ, và B thua A 2 điểm. Kết luận nào vừa mức?",
+    [
+     "Chọn câu theo cách của B là vô ích",
+     "Chưa rõ B thua do chọn câu hay do ít câu",
+     "B thắng, vì điểm chia cho số tiền đã chi cao hơn",
+     "A thắng, nên ta luôn chấm mọi câu"
+    ],
+    1,
+    "Hai bản khác nhau cả cách chọn lẫn số câu. Muốn tách, thêm một bản học 1.100 câu lấy ngẫu nhiên từ cùng kho đã chấm."
+   ]
+  ],
+  "conceptlab": {
+   "model": "evidence",
+   "lens": "Coi chênh lệch là điểm bản B trừ bản A. Chọn trước mức thua bạn chấp nhận được để đổi lấy tiền teacher, rồi xem sai số lớn cỡ nào thì hết kết luận được."
+  }
+ }
+}

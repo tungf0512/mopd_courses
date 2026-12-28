@@ -83,7 +83,7 @@ def test_scenes_of_their_own_close_the_section_they_belong_to(page):
         for (const u of list) { const i = b.findIndex(x => x.t === 'anim' && x.id === u.id), next = b[i + 1], head = b.slice(0, i).reverse().find(x => x.t === 'h3');
           if (i < 0 || !b[i].lens || b.filter(x => x.t === 'anim' && x.scene === u.scene).length !== 1) { bad.push(`${id}: ${u.scene} is not there once, with a lens`); continue; }
           if (!head || head.idx !== u.at) bad.push(`${id}: ${u.scene} sits under ${head && head.idx}, not ${u.at}`);
-          if (next && !['h3', 'summary', 'quiz', 'reflist', 'play', 'anim'].includes(next.t)) bad.push(`${id}: ${u.scene} is not at the end of its section`);
+          if (next && !['h3', 'summary', 'quiz', 'reflist', 'play', 'anim', 'run'].includes(next.t)) bad.push(`${id}: ${u.scene} is not at the end of its section`);
           if (!ANIM_PLAY[u.scene] || !ANIM_PLAY[u.scene].pick) bad.push(`${id}: ${u.scene} has nothing to guess`); } }
       return bad; }""", uses)
     assert wrong == []
@@ -145,12 +145,16 @@ def test_guess_first_then_the_scene_answers(page):
 
 
 def test_scene_time_moves_with_the_finger(page):
+    """A flat scene: dragging across it moves time. In 3D the same drag turns the picture (test_space_v5)."""
+    go(page, 'fn-score-centering')
+    grab(page, '.anim[data-scene=drift] .anim-stage', 160)
+    bar = page.locator('.anim[data-scene=drift] .ap-range')
+    assert 0 < float(bar.input_value()) < float(bar.get_attribute('max'))
+
+
+def test_a_slider_can_win_the_hunt(page):
     go(page, 'g1-optim')
     host = page.locator('.anim[data-scene=descent]').first
-    if not host.count():
-        pytest.skip('descent moved to another lesson')
-    grab(page, '.anim[data-scene=descent] .anim-stage', 160)
-    assert 0 < float(host.locator('.ap-range').input_value()) < 6
     slider = host.locator('[data-slide=e]')
     slider.evaluate("(n) => { n.value = '1'; n.dispatchEvent(new Event('input', {bubbles: true})); }")
     host.locator('.ap-range').evaluate("(n) => { n.value = n.max; n.dispatchEvent(new Event('input', {bubbles: true})); }")

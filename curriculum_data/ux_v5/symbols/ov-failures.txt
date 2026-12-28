@@ -1,0 +1,9 @@
+$\pi_\theta,\ \pi_T$ :: Student đang học và teacher đứng yên; điểm mỗi token là $\log\pi_T-\log\pi_\theta$ :: OV10.2
+$T_0,\ T$ :: Độ dài phần lập luận và độ dài cả câu sau khi độn thêm chữ :: OV10.3
+$A_{\text{core}}$ :: Tổng điểm (âm) của phần lập luận; chữ $A$ này khác token $A$ ở OV10.4 :: OV10.3
+$\bar a,\ \bar a_{\text{filler}}$ :: Điểm trung bình của cả câu, và của riêng chữ độn :: OV10.3
+$A,\ B$ :: Hai token dừng: $A$ là token student quen dùng, $B$ là token teacher quen dùng :: OV10.4
+$s$ :: Xác suất student dừng ở mỗi bước; số token viết thừa trung bình là $(1-s)/s$ :: OV10.4
+$N_s,\ N_t$ :: Số tham số của student và của teacher :: OV10.7
+$f_{\text{GRPO}},\ f_{\text{OPD}}$ :: Số phép tính cho mỗi token sinh ra ở hai phương pháp :: OV10.7
+$K$ :: Số lần thử mỗi đề trong pass@$K$; riêng ở OV10.6 là số token giữ lại trong top-$K$ :: OV10.9

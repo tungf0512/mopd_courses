@@ -1,0 +1,116 @@
+{
+ "ov-rewards": {
+  "num": "OV9",
+  "group": "Các biến thể của OPD · Sáu núm vặn",
+  "after": "ov-agents",
+  "short": "Bộ chấm định hướng, teacher chia công",
+  "title": "Khi Có Bộ Chấm: Để Reward Quyết Định Hướng, Để Teacher Chia Công",
+  "lede": "Bài làm đúng mà teacher vẫn gạch đỏ hai chữ, bài làm sai mà teacher vẫn khen hai chữ. Bài này tính tay một câu bốn token để xem bộ chấm có thể sửa chuyện đó bằng những cách nào.",
+  "learn": [
+   "Tính điểm của từng token theo OPD thường, OPDVR và Residual Advantage, rồi kiểm tổng của cả câu.",
+   "Giải thích vì sao cộng dồn log-tỉ số thưởng cho việc dừng sớm, và γ = 0 đánh đổi điều gì.",
+   "Chỉ ra ai đặt hướng, ai đặt độ lớn trong một cách ghép, và đoán nó làm gì khi teacher sai."
+  ],
+  "pre": "Bài 3 về log-tỉ số từng token, OD1 về cộng dồn trên cả câu, GR2 về Q − V, bài 7 về teacher và phần thưởng kéo ngược nhau.",
+  "next": "OV10 xem OPD hỏng ra sao khi độ dài câu trôi đi. VR4 dạy cách tính chính advantage của bộ chấm mà bài này coi là có sẵn.",
+  "lab": "ov_rewards.py",
+  "summary": [
+   "OPD chỉ hỏi giống teacher hay không, nên nó phạt token trong câu đúng và khen token trong câu sai.",
+   "Log-tỉ số có trung bình âm. Cộng dồn nó làm câu ngắn được lợi, nên mỗi token chỉ nhận điểm của chính nó, và tin về cả câu phải đến từ bộ chấm.",
+   "OPDVR cho 0 khi teacher và phán quyết trái dấu, còn lại giữ nguyên độ lớn của teacher.",
+   "Residual Advantage dùng hiệu xác suất, trừ hai lần trung bình, nên teacher chỉ chia lại một tổng do bộ chấm quyết. Đích đến của student vẫn có thể bị teacher kéo lệch.",
+   "SD-OPD không dùng bộ chấm: độ lớn lấy từ student so với mô hình gốc, teacher chỉ gật hoặc lắc."
+  ],
+  "studio": [
+   "Giải thích cho người mới vì sao một token bị teacher chê vẫn có thể được khen trong Residual Advantage.",
+   "Đổi token 3 thành student 0,2 và teacher 0,1. Tính lại cả ba cách cho câu đúng và câu sai, rồi kiểm tổng.",
+   "Bạn có bộ chấm cho mã nguồn và một teacher hay viết chú thích dài. Chọn một cách ghép, nói bạn sẽ vẽ những đường nào để biết teacher có đang kéo student sai hướng."
+  ],
+  "refs": [
+   [
+    "Lin et al. · On-policy Distillation with Verifiable Reward",
+    "https://arxiv.org/abs/2608.24696"
+   ],
+   [
+    "Chen và Pang · Residual Advantage: Student-Relative Teacher Guidance for RL with Verifiable Rewards",
+    "https://arxiv.org/abs/2610.11519"
+   ],
+   [
+    "Fang et al. · Reinforcing What the Student Has Learned: Teacher-Guided On-Policy Distillation",
+    "https://arxiv.org/abs/2611.07722"
+   ]
+  ],
+  "quiz": [
+   [
+    "Một token có student 0,4 và teacher 0,2, nằm trong một câu được chấm đúng. OPD thường và OPDVR cho nó điểm nào?",
+    [
+     "OPD −0,69, OPDVR −0,69",
+     "OPD −0,69, OPDVR 0",
+     "OPD 0, OPDVR +0,69",
+     "OPD +0,69, OPDVR +0,69"
+    ],
+    1,
+    "ln(0,2/0,4) = −0,69. Câu đúng mà log-tỉ số âm là trái dấu, nên cổng của OPDVR đóng và token nhận 0. OPDVR không lật dấu thành lời khen."
+   ],
+   [
+    "Một câu sai nhận −1 từ bộ chấm và có 5 token. Theo Residual Advantage với λ = 3, tổng điểm của 5 token là bao nhiêu?",
+    [
+     "−15, vì mỗi token bị nhân với λ",
+     "Không biết được nếu chưa có xác suất của teacher",
+     "0, vì phần của teacher đã trừ trung bình",
+     "−5, vì phần của teacher cộng lại bằng 0"
+    ],
+    3,
+    "Mỗi token nhận −1 cộng phần teacher. Phần teacher đã trừ trung bình trong câu nên cộng lại bằng 0 với mọi λ. Còn lại 5 × (−1) = −5."
+   ],
+   [
+    "Tại một chỗ có hai lựa chọn, student cho token đã viết 0,9 và teacher cho 0,5. Điểm tại chỗ A^d bằng bao nhiêu?",
+    [
+     "−0,08",
+     "−0,40",
+     "−0,59",
+     "−0,72"
+    ],
+    0,
+    "2 × (1 − 0,9) × (0,5 − 0,9) = −0,08. Số −0,40 là hiệu xác suất chưa trừ trung bình, −0,59 là log-tỉ số. Student đã rất chắc nên thừa số 0,1 làm teacher nói nhỏ đi."
+   ],
+   [
+    "Bạn đổi OPD một token sang cộng dồn log-tỉ số tới cuối câu. Teacher không hề thích câu ngắn, nhưng câu của student ngắn dần. Vì sao?",
+    [
+     "Cộng dồn làm gradient lớn lên nên mô hình phân kỳ",
+     "Teacher cho token kết thúc xác suất cao hơn student",
+     "Mỗi bước viết thêm mang về trung bình một số âm",
+     "Token đầu câu không còn nhận được tín hiệu nào"
+    ],
+    2,
+    "Trung bình của log-tỉ số theo student là KL đổi dấu, không bao giờ dương. Viết càng dài thì cộng càng nhiều số âm, nên dừng sớm có lợi dù teacher không ưu tiên nó."
+   ],
+   [
+    "Teacher thích A nhưng chỉ B được điểm. Student phân vân 0,5 và 0,5. Dạy bằng OPDVR thì student đi về đâu?",
+    [
+     "Về B, vì phán quyết đặt dấu nên bộ chấm luôn thắng",
+     "Đứng yên, vì cả hai trường hợp đều trái dấu và bị tắt",
+     "Về A, vì độ lớn của tín hiệu vẫn do teacher đặt",
+     "Về B rồi quay lại A khi student vượt teacher"
+    ],
+    1,
+    "Chọn A thì câu sai mà log-tỉ số dương, chọn B thì câu đúng mà log-tỉ số âm. Cả hai cổng đóng. OPDVR không dạy ngược bộ chấm, nhưng cũng không học được từ bộ chấm ở chỗ teacher phản đối."
+   ],
+   [
+    "Bạn chạy SD-OPD và lỡ bỏ điều kiện cùng dấu với teacher. Điều gì đáng lo nhất?",
+    [
+     "Student quay về y hệt mô hình gốc của nó",
+     "Student học quá nhiều token kiểu cách của teacher",
+     "Tín hiệu thành 0 ở mọi token nên không học được gì",
+     "Student tự khuếch đại mọi chỗ nó khác mô hình gốc"
+    ],
+    3,
+    "Độ lớn và dấu lúc ấy đều là student so với bản gốc, nên mô hình khen chính những gì nó đã lệch đi, vòng sau lệch thêm. Trong thí nghiệm của bài báo, bản này rơi về 0 điểm với các câu chỉ 5 đến 13 token."
+   ]
+  ],
+  "conceptlab": {
+   "model": "shaping",
+   "lens": "Kéo thế năng ở giữa đường: tổng không đổi, vì cộng rồi trừ lại đúng bấy nhiêu. Residual Advantage cũng giữ tổng, nhưng bằng cách trừ trung bình của câu. Hãy tự hỏi vì sao ở đây policy tốt nhất được giữ, còn ở OV9.6 thì không."
+  }
+ }
+}

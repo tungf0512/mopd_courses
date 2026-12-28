@@ -1,0 +1,6 @@
+$\alpha$ :: Hệ số của tín hiệu kết quả khi MiMo-V2-Flash cộng nó vào tín hiệu teacher :: OV11.2
+$3\times3$ :: Bảng teacher của Kimi K3: ba lĩnh vực nhân ba mức nỗ lực :: OV11.2
+$0{,}8^5$ :: Khả năng lịch sử còn nguyên sau năm lượt, khi mỗi lượt lạc với xác suất $0{,}2$ :: OV11.3
+$k$ :: Có ba nghĩa trong bài: số lượt của một phiên, số token đứng đầu đem so (top-k), và số lần thử mỗi đề (pass@k) :: OV11.3
+$\text{A},\ \text{B}$ :: Hai kế hoạch: chấm mọi câu một lần, hoặc chỉ một câu sai ở mỗi đề có cả đúng lẫn sai :: OV11.5
+$24\times0{,}60$ :: Tiền của kế hoạch A: 24 triệu token nhân tổng giá viết và chấm :: OV11.5

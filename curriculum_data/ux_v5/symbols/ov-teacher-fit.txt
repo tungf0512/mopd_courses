@@ -1,0 +1,5 @@
+$k$ :: Số token đứng đầu mà mỗi bên đưa vào danh sách; ví dụ dùng 3, bài báo dùng 16 :: OV5.2
+$\operatorname{TopK}(\pi)$ :: Danh sách $k$ token mà mô hình $\pi$ cho xác suất cao nhất tại một vị trí :: OV5.2
+$\pi_\theta$ :: Student, mô hình đang học và cũng là bên viết tiền tố :: OV5.2
+$\pi_T$ :: Teacher, chỉ chấm trên tiền tố của student, không viết ra tiền tố ấy :: OV5.2
+$\mathbb E_t$ :: Trung bình trên các vị trí $t$ trong câu student viết :: OV5.2

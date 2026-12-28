@@ -1,0 +1,10 @@
+$c_T$ :: Ngữ cảnh teacher được đọc; ở bài này là đề cộng lời giải mẫu :: OV7.1
+$y^\star$ :: Lời giải mẫu, thứ teacher thấy còn student thì không :: OV7.1
+$\hat y,\ \hat y_{<t}$ :: Câu student tự viết, và phần đã viết trước bước $t$ :: OV7.1
+$D$ :: Phép đo khoảng cách giữa hai phân phối; OPSD chọn forward KL, teacher đứng trước :: OV7.1
+$p,\ q$ :: Xác suất của student và của teacher tại cùng một tiền tố :: OV7.2
+$q\ln(q/p)$ :: Phần một token góp vào forward KL; có thể âm khi teacher thích token ấy ít hơn student :: OV7.2
+$\tau$ :: Trần cho mỗi số hạng của loss; không phải temperature :: OV7.3
+$\min(\text{số hạng},\tau)$ :: Phép chặn của OPSD; chạm trần rồi thì số hạng thành hằng số :: OV7.3
+$+12{,}58$ :: Chênh lệch gộp cả lời giải lẫn chế độ suy nghĩ của teacher :: OV7.7
+$-15{,}21$ :: Phần của riêng lời giải khi teacher đang bật suy nghĩ :: OV7.7
